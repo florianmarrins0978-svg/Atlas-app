@@ -18,7 +18,7 @@ import * as entreprisesRepo from "../src/server/repositories/entreprises";
 import { avecCompteurLLM, avecCompteurTranscription, pourLeCompteDe } from "../src/server/ai/compteur";
 import { creditsIADeLEntreprise, depenseDuMois } from "../src/server/repositories/consommation-ia";
 import { MICRO, moisDu } from "../src/lib/credits-ia";
-import type { FournisseurLLM } from "../src/server/ai/providers/llm/interface";
+import type { FournisseurLLM, ResultatLLM } from "../src/server/ai/providers/llm/interface";
 
 // Le montage traverse la RLS (le propriétaire, lui, ne la traverse pas) : il
 // pose l'abonnement et la dépense de départ, rien d'autre.
@@ -133,7 +133,7 @@ async function main() {
         });
       for (const type of ["credit_fournisseur_epuise", "cle_api_refusee", "quota_depasse", "fournisseur_indisponible"] as const) {
         await refuse(type).genererTexte("consigne ".repeat(1000), "dictée");
-        await refuse(type).lireImages!("consigne", "ticket", [{ base64: "AAAA", mimeType: "image/jpeg" }]);
+        await refuse(type).lireImages!("consigne", "ticket", [{ base64: "AAAA", mimeType: "image/jpeg" }], { maxTokens: 100 });
       }
       const t = avecCompteurTranscription({
         nom: "openai",
@@ -143,6 +143,21 @@ async function main() {
       });
       await t.transcrire(Buffer.alloc(100_000));
       assert.equal(await depenseDuMois(ctx, new Date()), 0, "un refus du fournisseur a été compté à l'artisan");
+    });
+
+    await essai("une lecture coupée se compte comme la même lecture entière : elle a été écrite", async () => {
+      const ecrit = "x".repeat(8000);
+      const cout = async (r: ResultatLLM) => {
+        await remettreAZero();
+        const f = avecCompteurLLM({ nom: "anthropic", genererTexte: async () => r, lireImages: async () => r });
+        await f.lireImages!("consigne", "ticket", [{ base64: "AAAA", mimeType: "image/jpeg" }], { maxTokens: 100 });
+        return depenseDuMois(ctx, new Date());
+      };
+      const entiere = await cout({ succes: true, texte: ecrit });
+      const vide = await cout({ succes: true, texte: "" });
+      const coupee = await cout({ succes: false, debut: ecrit, erreur: { type: "reponse_coupee", message: "coupée" } });
+      assert.ok(entiere > vide, "le témoin ne coûte rien : ce cas ne prouverait rien");
+      assert.equal(coupee, entiere);
     });
 
     await essai("une réponse arrivée trop tard, elle, se compte : le fournisseur a pu la facturer", async () => {

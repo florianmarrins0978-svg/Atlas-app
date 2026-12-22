@@ -30,11 +30,12 @@ import { receptionsDesFactures } from "@/server/repositories/envois-factures";
 import { receptionEnMots } from "@/lib/reception-facture";
 import { acomptesSansTvaFigee, facturesEnAttente } from "@/server/repositories/paiements-facture";
 import { phraseDesAcomptesEnAttente } from "@/lib/exigibilite-tva";
-import { achatsAuPayeParADemander, listerAchatsTva, totalAutoliquide, totalTvaDeductible, type AchatTva } from "@/server/repositories/achats-tva";
+import { achatsAuPayeParADemander, achatsEnDoubleDeLaPeriode, listerAchatsTva, totalAutoliquide, totalTvaDeductible, type AchatTva } from "@/server/repositories/achats-tva";
 import { casesDeLaDeclaration, natureEnMots, recuperation, tvaDue } from "@/lib/achat-tva";
 import CasesDeLaDeclaration from "./CasesDeLaDeclaration";
 import CompleterRepas from "./CompleterRepas";
 import PayeParDuTicket from "./PayeParDuTicket";
+import EnDouble from "./EnDouble";
 import { facturesAvecAncienIban } from "@/server/repositories/factures";
 import { garderLaPage } from "@/server/garde-page";
 
@@ -137,12 +138,13 @@ export default async function ReleveTvaPage({
   // une facture d'avril qu'on n'a jamais encaissée doit se voir en août, sinon
   // elle se perd — et une TVA jamais déclarée finit par se remarquer ailleurs.
   const maintenant = new Date();
-  const [releve, deductible, autoliquide, achats, payeParADire, enAttente, aPrevenir, virements, sansDevis] = await Promise.all([
+  const [releve, deductible, autoliquide, achats, payeParADire, enDouble, enAttente, aPrevenir, virements, sansDevis] = await Promise.all([
     releveTvaCollectee(ctx, periode.debut, periode.fin),
     totalTvaDeductible(ctx, periode.debut, periode.fin),
     totalAutoliquide(ctx, periode.debut, periode.fin),
     listerAchatsTva(ctx, periode.debut, periode.fin),
     achatsAuPayeParADemander(ctx, periode.debut, periode.fin),
+    achatsEnDoubleDeLaPeriode(ctx, periode.debut, periode.fin),
     facturesEnAttente(ctx),
     // Ce qui reste à signaler après un changement d'IBAN. Vide presque
     // toujours — et rien ne s'affiche alors.
@@ -480,6 +482,10 @@ export default async function ReleveTvaPage({
                       facture autoliquidée n'a que son hors taxe. */}
                   {a.totalTtc && <Paire quoi="Montant" combien={`${enEuros(Number(a.totalTtc))} ${a.autoliquidation ? "HT" : "TTC"}`} />}
                   <LigneTvaAchat achat={a} />
+                  {(() => {
+                    const autre = enDouble.get(a.id);
+                    return autre && <EnDouble factureId={a.id} autre={autre} attendLePaiement={payeParADire.has(a.id)} />;
+                  })()}
                   {payeParADire.has(a.id) && <PayeParDuTicket id={a.id} />}
                 </li>
               ))}

@@ -116,6 +116,8 @@ export type OptionsFacturePdf = {
   autresLogos?: OptionsDocument["autresLogos"];
   /** L'image propre du fond de page (migration 0227), quand la place figée la porte. */
   imageDuFond?: LogoDocument | null;
+  /** La page sans son fond peint : l'écran « Placer mon logo » seul (`OptionsDocument.sansPapier`). */
+  sansPapier?: boolean;
   /** L'attestation décennale figée sur cette facture, lue par le dépôt. */
   attestation?: AttestationDocument | null;
   /** Le logo et la mention des services à la personne, quand la case est retenue (migration 0178). */
@@ -199,6 +201,7 @@ export async function composerFacturePdf(
     places: options.places ?? null,
     autresLogos: options.autresLogos ?? [],
     imageDuFond: options.imageDuFond ?? null,
+    sansPapier: options.sansPapier,
     attestation: options.attestation ?? null,
     servicesALaPersonne: options.servicesALaPersonne ?? null,
     // Le brouillon porte le même titre que l'émise : sa décision du

@@ -46,6 +46,11 @@ export async function creerPuisFiche(page: Page, _base = BASE): Promise<string> 
   const id = page.url().match(/\/chantiers\/([0-9a-f-]{36})/)?.[1];
   if (!id) throw new Error(`création : l'adresse n'annonce aucun chantier — ${page.url()}`);
 
+  // **L'adresse change avant que le devis existe** : elle bascule dès « Chargement… », et c'est
+  // le rendu de la page qui crée le devis. Une suite repartie là-dessus retrouvait un chantier
+  // sans devis (`test-reprise-chantier-e2e`, rouge en batterie le 22 décembre 2026).
+  await page.locator('[data-atlas="titre-devis"]').waitFor({ timeout: 30_000 });
+
   // Le paramètre survit à son usage : quatre-vingt-deux suites le passent, et
   // les corriger toutes pour une adresse qu'on ne visite plus aurait fait
   // quatre-vingt-deux diffs pour aucun changement de comportement.

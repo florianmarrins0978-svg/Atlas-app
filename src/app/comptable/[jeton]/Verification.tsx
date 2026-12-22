@@ -10,6 +10,7 @@ import { adresseDeLAttestation, adresseDeLaPiece, poserParLaPorte, type PorteDeL
 import Icone, { type NomIcone } from "@/components/atlas/IconeTrait";
 import { useRouter } from "next/navigation";
 import { MOT_DE_LA_CONCLUSION, type Conclusion } from "@/lib/attestation-comptable";
+import { colonneDuPaiement } from "@/lib/dossier-du-comptable";
 import Attestation from "./Attestation";
 import Renvoi from "./Renvoi";
 import BoutonTelechargerDocument from "@/components/atlas/BoutonTelechargerDocument";
@@ -43,6 +44,8 @@ export type LigneAVerifier = {
   jourCourt: string;
   jourLong: string;
   libelle: string;
+  /** Un achat entré par sa seule pièce : la colonne s'appelle alors « Paiement » (`colonneDuPaiement`). */
+  parSaPiece: boolean;
   montant: string;
   /** Le montant tel qu'en base, positif : l'attestation le relit et le signe elle-même. */
   montantBrut: string;
@@ -297,7 +300,7 @@ export default function Verification({
             <table className="mt-4 block w-full border-collapse md:table" data-atlas="lignes-du-comptable">
               <thead className="hidden md:table-header-group">
                 <tr>
-                  {(["Date", "Ligne de banque", "Montant", "Justificatif", "Vérification"] as const).map((t) => (
+                  {(["Date", colonneDuPaiement(lignes.some((l) => l.parSaPiece)), "Montant", "Justificatif", "Vérification"] as const).map((t) => (
                     <th
                       key={t}
                       scope="col"
@@ -429,7 +432,9 @@ export default function Verification({
                   {ligne.montant}
                 </span>
                 <span className="mt-1 block text-[13.5px]" style={{ color: colors.inkSoft }}>
-                  {ligne.jourLong} à la banque, {NOM_CATEGORIE[ligne.categorie].toLowerCase()}
+                  {/* Un achat entré par sa pièce n'est pas passé par la banque : son nom dit comment il a été payé. */}
+                  {ligne.jourLong}
+                  {ligne.parSaPiece ? "" : " à la banque"}, {NOM_CATEGORIE[ligne.categorie].toLowerCase()}
                 </span>
               </div>
 

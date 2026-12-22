@@ -51,20 +51,25 @@ export type FactureEnAttente = { id: string; qui: string | null; numero: string;
 /** Une facture de fournisseur qu'une sortie peut prendre. */
 export type Facture = { id: string; nom: string; societe: string; montant: string | null; montantBrut: string | null };
 
+/**
+ * Ce que la ligne attend : un virement envoyé, sa facture ; un paiement par
+ * carte, son ticket. Le relevé le dit avec les mêmes mots que la carte (« Sans
+ * facture » sous un virement, sa demande du 22 décembre 2026,
+ * `appli/soignee/sans-banque-quatre-choix.html`).
+ */
+export function genreDeLaLigne(l: LigneDuReleve): ARegarder["genre"] {
+  if (l.origine === "ticket") return "ticket";
+  if (l.sens === "entree") return "entree";
+  return ressembleAUnVirement(l.libelle) || l.justification === "facture" || l.justification === "motif" ? "virement" : "carte";
+}
+
 export function carteDeLaLigne(
   l: LigneDuReleve,
   tickets: readonly TicketDeLaLigne[],
   enAttente: readonly FactureARapprocher[],
   rejet?: string | null
 ): ARegarder {
-  const genre =
-    l.origine === "ticket"
-      ? "ticket"
-      : l.sens === "entree"
-        ? "entree"
-        : ressembleAUnVirement(l.libelle) || l.justification === "facture" || l.justification === "motif"
-          ? "virement"
-          : "carte";
+  const genre = genreDeLaLigne(l);
   return {
     id: l.id,
     genre,

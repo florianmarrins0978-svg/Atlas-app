@@ -4,9 +4,10 @@ import { declarerLEcriture } from "@/server/declarer-l-ecriture";
 import { getCurrentCtx } from "@/server/session-ctx";
 import { exigerProprietaire } from "@/server/autorisation";
 import { refusDuPdfDepose } from "@/server/pdf/attestation-deposee";
-import { enregistrerObjet } from "@/server/storage";
+import { enregistrerObjet, lireObjet } from "@/server/storage";
 import { verifierLimite, LIMITES } from "@/server/rate-limit";
 import { preparerPhotoEntrante } from "@/server/photo-entrante";
+import { morceauxALire } from "@/server/morceaux-a-lire";
 import { logger } from "@/server/logger";
 import { lireDevisFournisseur } from "@/server/ai/services/lire-devis-fournisseur";
 import { lireFichierTarifs } from "@/server/import/lire-fichier-tarifs";
@@ -30,6 +31,7 @@ import { getEntreprise } from "@/server/repositories/entreprises";
 import { normaliserPourRecherche } from "@/lib/recherche-client";
 import { lireUnMontantTape, montantLu } from "@/lib/import-tarifs";
 import {
+  LIGNES_DU_DEVIS_MAX,
   lignesDuTableau,
   rapprocherDuPrix,
   sourceDeLaFactureLue,
@@ -44,7 +46,10 @@ import {
 // 8 Mo. Une seconde liste de formats finirait par diverger de la première.
 import { refusDuDocumentVehicule } from "@/lib/vehicules";
 import { jourIso, jourNumerique } from "@/lib/jour";
-import { achatDeLaFacture } from "@/lib/achat-tva";
+import { achatDeLaFacture, montantSaisi, refusDuTicket, totauxATaper, tvaDuTicket } from "@/lib/achat-tva";
+import { estUnIdentifiant } from "@/lib/identifiant";
+import { typeDepuisCle } from "@/lib/type-de-fichier";
+import { extname } from "node:path";
 import { dossierDesTickets } from "@/server/repositories/achats-tva";
 
 // La borne de l'import des tarifs : un tableur plus lourd n'est plus une liste de prix.
@@ -301,7 +306,8 @@ async function preparerLeFichier(
 async function lireLeFichier(pret: FichierPret, rubrique: RubriqueAchat): Promise<DevisLu | null> {
   if (pret.nature === "tableur") return pret.luDuTableur;
   try {
-    return await lireDevisFournisseur(pret.octets.toString("base64"), pret.mimeRange, rubrique);
+    const lu = await lireDevisFournisseur(await morceauxALire({ octets: pret.octets, mimeType: pret.mimeRange, redressee: false }), rubrique);
+    return lu.ok ? lu.devis : null;
   } catch (err) {
     journaliser("Lecture d'un devis reçu impossible", err);
     return null;
@@ -373,7 +379,54 @@ export async function deposerDevisRecuAction(
   }
 }
 
+/**
+ * TAPER LES TOTAUX D'UNE FACTURE ILLISIBLE — son choix du 22 décembre 2026
+ * (`appli/soignee/sans-banque-quatre-choix.html`, « Facture illisible ») :
+ * déposée sans totaux lus, elle n'entrait nulle part. Tapés sur la feuille d'un
+ * achat (son total, son taux, sa TVA), ils se posent comme des totaux lus
+ * (`poserTotauxDuDevisRecu`) : elle entre à Ma TVA et au dossier, comme une
+ * facture lue, par la même règle (`achatDeLaFacture`).
+ *
+ * Les nombres se relisent par la règle de la feuille (`refusDuTicket`,
+ * `tvaDuTicket`) : une requête forgée entend la même phrase. Une facture sans
+ * TVA n'y entre pas plus qu'une facture lue sans TVA : rien ne dit si elle est
+ * autoliquidée ou en franchise, et Ma TVA le demande.
+ */
+export async function taperLesTotauxAction(factureId: string, formData: FormData): Promise<{ ok: true } | Refus> {
+  const garde = await patron("taper les totaux d'une facture reçue");
+  if (!garde.ok) return garde;
+  const { ctx } = garde;
+  if (!estUnIdentifiant(factureId)) return { ok: false, raison: "Cette facture n’existe plus." };
+  const champs = { ttc: String(formData.get("totalTtc") ?? ""), taux: String(formData.get("tauxTva") ?? ""), tva: String(formData.get("tvaTicket") ?? "") };
+  const refus = refusDuTicket(champs);
+  if (refus) return { ok: false, raison: refus };
+  const totalTtc = montantSaisi(champs.ttc);
+  const tva = tvaDuTicket(champs.tva, totalTtc);
+  if (totalTtc === null || tva === null) return { ok: false, raison: "Il manque le total de la facture." };
+  const totaux = { totalHt: ((Math.round(totalTtc * 100) - Math.round(tva * 100)) / 100).toFixed(2), totalTtc: totalTtc.toFixed(2) };
+  try {
+    const facture = await getDevisRecu(ctx, factureId);
+    const societe = facture ? await getSociete(ctx, facture.societeId) : undefined;
+    if (!facture || !societe || facture.genre !== "facture") return { ok: false, raison: "Cette facture n’existe plus." };
+    if (!totauxATaper(facture)) return { ok: false, raison: "Ses totaux sont déjà connus." };
+    if (!achatDeLaFacture(totaux, societe.rubrique)) {
+      return { ok: false, raison: tva === 0 ? "Une facture sans TVA se note dans Ma TVA, où l’autoliquidation se choisit." : "Cette TVA dépasse le total de la facture." };
+    }
+    // Sa pièce est une copie de son fichier parmi les tickets, comme au dépôt
+    // (`entrerLaFactureAuxAchats` dit pourquoi elle ne se partage pas).
+    const copie = await enregistrerObjet(dossierDesTickets(ctx.entrepriseId), await lireObjet(facture.fichierCle), extname(facture.fichierCle), typeDepuisCle(facture.fichierCle));
+    await poserTotauxDuDevisRecu(ctx, facture.id, totaux, copie.storageKey);
+    declarerLEcriture();
+    return { ok: true };
+  } catch (err) {
+    journaliser("Totaux tapés d'une facture reçue impossibles à enregistrer", err);
+    return { ok: false, raison: "Les totaux n’ont pas pu être enregistrés. Réessayez." };
+  }
+}
+
 type LigneAPrendre = { designation: string; reference?: string | null; unite: string; prixHt: string };
+
+const TROP_DE_PRIX: Refus = { ok: false, raison: `Pas plus de ${LIGNES_DU_DEVIS_MAX} prix à la fois. Déposez ce document en plusieurs fois.` };
 
 /**
  * Ce qu'il a accepté d'un devis ou d'une facture lus passe dans ses prix, la
@@ -402,7 +455,7 @@ async function prendreLesLignes(
   let connus: PrixConnu[] = await prixDeLaSociete(ctx, societe.id);
   let ajoutes = 0;
   let refuses = 0;
-  for (const l of lignes.slice(0, 200)) {
+  for (const l of lignes) {
     const nom = l.designation?.replace(/\s+/g, " ").trim().slice(0, 160);
     // La règle qui a lu la ligne la relit ici (`montantLu`) : un prix à zéro
     // venu du navigateur est refusé comme il l'aurait été sur le devis.
@@ -441,6 +494,7 @@ export async function accepterLignesDuDevisAction(
 ): Promise<{ ok: true; ajoutes: number; refuses: number } | Refus> {
   const garde = await patron("prendre les prix d'un devis reçu");
   if (!garde.ok) return garde;
+  if (lignes.length > LIGNES_DU_DEVIS_MAX) return TROP_DE_PRIX;
   try {
     const devis = await getDevisRecu(garde.ctx, devisId);
     if (!devis) return { ok: false, raison: "Ce document n’existe plus." };
@@ -524,6 +578,7 @@ export async function rangerLeDevisLuAction(
     journaliser("Lignes d'un devis lu illisibles", err);
     return { ok: false, raison: "Les prix cochés ne se lisent pas. Rechargez l’écran." };
   }
+  if (lignes.length > LIGNES_DU_DEVIS_MAX) return TROP_DE_PRIX;
   const mail = lireAdresseMail(texte("email"));
   if (!mail.ok) return mail;
   const tel = lireTelephone(texte("telephone"));

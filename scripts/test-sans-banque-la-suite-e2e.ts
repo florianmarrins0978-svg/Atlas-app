@@ -29,6 +29,15 @@ import { enregistrerObjet } from "../src/server/storage";
  *      relevé comme une facture, son fichier s'ouvre, et « Payé par » s'y dit
  *      (choix B).
  *
+ * Et ses choix du 22 décembre 2026 (planche
+ * `appli/soignee/sans-banque-quatre-choix.html`) :
+ *
+ *   5. « En double ? » sous la facture, face à l'achat pris en photo du même
+ *      montant : ses deux réponses attendent « Payé par » (sa demande), puis
+ *      « La même » retire la photo (choix B) ;
+ *   6. une facture aux totaux illisibles dit « Totaux non lus » sur la fiche
+ *      du fournisseur, et « Taper les totaux » la fait entrer à Ma TVA.
+ *
  * Le dépôt de la facture et sa lecture par l'IA ne se jouent pas ici : la
  * batterie coupe les clés (`SANS_CLES_IA`), et sans lecture aucun total, donc
  * aucun achat. Cette porte-là est éprouvée par `test-sans-banque-la-suite-db.ts`,
@@ -131,6 +140,10 @@ async function main() {
   assert.equal(entree.length, 1, "la facture n'est pas entrée aux achats : la suite ne mesurerait rien");
   const achatDeLaFacture = entree[0].id as string;
   const courante = periodeCourante("mensuelle");
+  // La même facture, prise en photo au premier jour du mois et écrite à la main.
+  const enPhoto = await achat({ jour: courante.debut, fournisseur: PEPINIERE, ttc: 1234.56, tva: 205.76, moyen: "carte" });
+  // Une seconde facture, que la lecture n'a pas su lire : ses totaux sont vides.
+  const illisible = await ajouterDevisRecu(ctx, pepiniere.id, { nom: "Terreau", fichierCle: fichier.storageKey, fichierNom: "terreau.pdf", nature: "pdf", genre: "facture" });
 
   const navigateur = await lancerNavigateur();
   const page = await (await navigateur.newContext({ ...ECRAN_DU_PATRON })).newPage();
@@ -233,9 +246,10 @@ async function main() {
     });
 
     // ─── 4. La facture d'un fournisseur ──────────────────────────────────────
+    const laFacture = () => page.locator("li", { hasText: PEPINIERE }).filter({ hasText: "Facture." });
     await test("Ma TVA montre la facture du fournisseur comme une facture, avec sa TVA, et demande « Payé par »", async () => {
       await page.goto(`${BASE}/termines/tva?annee=${courante.annee}&t=${courante.numero}`, { waitUntil: "networkidle" });
-      const carte = page.locator("li", { hasText: PEPINIERE }).filter({ has: page.locator('[data-atlas="paye-par-du-ticket"]') });
+      const carte = laFacture().filter({ has: page.locator('[data-atlas="paye-par-du-ticket"]') });
       await carte.waitFor({ timeout: 20_000 });
       const texte = await carte.innerText();
       assert.match(texte, /Facture\./);
@@ -243,11 +257,30 @@ async function main() {
       assert.match(texte, /205,76\s€/);
     });
 
-    await test("« Payé par » se dit sur elle aussi", async () => {
-      const carte = page.locator("li", { hasText: PEPINIERE });
+    await test("« En double ? » se pose sous elle, et ses deux réponses attendent « Payé par »", async () => {
+      const question = laFacture().locator('[data-atlas="en-double"]');
+      await question.waitFor({ timeout: 10_000 });
+      assert.match(await question.innerText(), /En double \?[\s\S]*Le même montant que l’achat du[\s\S]*Dites d’abord comment elle a été payée\./);
+      assert.ok(await question.locator('[data-atlas="la-meme"]').isDisabled(), "« La même » se touche avant « Payé par »");
+      assert.ok(await question.locator('[data-atlas="une-autre"]').isDisabled(), "« Une autre » se touche avant « Payé par »");
+    });
+
+    await test("« Payé par » se dit sur elle aussi, et libère les deux réponses", async () => {
+      const carte = laFacture();
       await carte.locator('[data-atlas="paye-par-du-ticket"] [data-moyen="virement"]').click();
       await carte.locator('[data-atlas="paye-par-du-ticket"]').waitFor({ state: "detached", timeout: 20_000 });
       assert.equal(await colonne(achatDeLaFacture, "moyen_paiement"), "virement");
+      const question = carte.locator('[data-atlas="en-double"]');
+      assert.ok(await question.locator('[data-atlas="la-meme"]').isEnabled(), "« La même » reste fermée une fois « Payé par » dit");
+      assert.doesNotMatch(await question.innerText(), /Dites d’abord/);
+    });
+
+    await test("« La même » : la photo se retire, la facture reste, et la question part", async () => {
+      await laFacture().locator('[data-atlas="la-meme"]').click();
+      await laFacture().locator('[data-atlas="en-double"]').waitFor({ state: "detached", timeout: 20_000 });
+      assert.notEqual(await colonne(enPhoto, "deleted_at"), null, "l'achat pris en photo n'est pas retiré");
+      assert.equal(await colonne(achatDeLaFacture, "deleted_at"), null, "la facture est partie");
+      assert.equal(await page.locator("li", { hasText: PEPINIERE }).count(), 1, "Ma TVA montre encore deux achats");
     });
 
     await test("le relevé du mois dit « Facture », en 601, payée par virement, et son fichier s'ouvre", async () => {
@@ -261,6 +294,22 @@ async function main() {
       const reponse = await page.request.get(`${BASE}${await ouvrir.getAttribute("href")}`);
       assert.equal(reponse.status(), 200, "le fichier de la facture ne s'ouvre pas");
       assert.match(reponse.headers()["content-type"] ?? "", /application\/pdf/);
+    });
+
+    // ─── 6. Une facture illisible ────────────────────────────────────────────
+    await test("sur la fiche du fournisseur, la facture illisible dit « Totaux non lus », et « Taper les totaux » la fait entrer à Ma TVA", async () => {
+      await page.goto(`${BASE}/reglages/fournisseurs`, { waitUntil: "networkidle" });
+      await page.locator('[data-atlas="societe"]', { hasText: PEPINIERE }).first().click();
+      await page.locator('[data-atlas="fiche-societe"]').waitFor();
+      await page.locator('[data-atlas="partie-factures"]').click();
+      assert.match(await page.locator('[data-atlas="fiche-societe"]').innerText(), /Terreau\s+Reçue le [^\n]*\. Totaux non lus\./);
+      await page.locator('[data-atlas="taper-les-totaux"]').click();
+      await page.getByLabel("Total TTC").fill("312,00");
+      await page.getByLabel("TVA de la facture").fill("52,00");
+      await page.click('[data-atlas="ajouter-aux-achats"]');
+      await page.locator('[data-atlas="taper-les-totaux"]').waitFor({ state: "detached", timeout: 20_000 });
+      const { rows: nee } = await pool.query(`SELECT total_ttc, tva_deductible FROM achats_tva WHERE facture_recue_id = $1 AND deleted_at IS NULL`, [illisible.id]);
+      assert.deepEqual(nee.map((r) => [r.total_ttc, r.tva_deductible]), [["312.00", "52.00"]]);
     });
   } finally {
     await nettoyer();

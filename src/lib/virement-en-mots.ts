@@ -1,5 +1,6 @@
 import { LIBELLES_MOYEN, type MoyenDePaiement, type MoyenPropose, type ReglementDejaNote } from "./acomptes-facture";
 import { avecCivilite } from "./civilite";
+import { enMinuscule } from "./capitale";
 import { deOuD } from "./contrats-entretien";
 import { enEuros } from "./euros";
 import { jourEtMois } from "./jour";
@@ -109,7 +110,7 @@ function raisonDe({ cible, proposition: p }: PropositionUtile, sur: string): str
 function pieceDuVirement(cible: PropositionDuVirement["cible"], f: FactureARapprocher | AcompteARapprocher): string {
   if (cible === "facture" || !("nom" in f)) return `la facture ${f.numero}`;
   const client = clientDuDevis(f);
-  return `l'${f.nom.charAt(0).toLowerCase()}${f.nom.slice(1)} du devis ${client ? deOuD(client) : `n° ${f.numero}`}`;
+  return `l'${enMinuscule(f.nom)} du devis ${client ? deOuD(client) : `n° ${f.numero}`}`;
 }
 
 /** Le client nommé comme ses papiers le nomment (`avecCivilite`) ; vide sans nom. */

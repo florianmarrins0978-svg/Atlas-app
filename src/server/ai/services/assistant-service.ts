@@ -298,7 +298,8 @@ export async function poserQuestion(
     }
 
     if (resultat.type === "texte") {
-      const { texte, pieces } = piecesCitees(resultat.texte, registre);
+      const { texte: ecrit, pieces } = piecesCitees(resultat.texte, registre);
+      const texte = resultat.fin === "tronque" ? `${ecrit}\n\n(Réponse coupée ici. Demandez-moi la suite.)` : ecrit;
       return { succes: true, texte, sources, ...(pieces.length > 0 ? { pieces } : {}) };
     }
 

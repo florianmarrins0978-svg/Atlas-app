@@ -52,10 +52,10 @@ async function seConnecter(context: BrowserContext): Promise<Page> {
   return page;
 }
 
-async function sansTicket(page: Page): Promise<number> {
+async function aJustifier(page: Page): Promise<number> {
   await page.goto(`${BASE}/termines`, { waitUntil: "networkidle" });
   const texte = (await page.locator('[data-atlas="carte-comptable"]').textContent()) ?? "";
-  const m = /(\d+) sans ticket/.exec(texte);
+  const m = /(\d+) à justifier/.exec(texte);
   if (m) return Number(m[1]);
   // Rien à justifier : « Tout est justifié » avec une banque reliée, sinon le
   // compte de ce qu'il a noté (`etatDeLaCaseDuDossier`) : le compte de démonstration n'a pas de banque reliée.
@@ -95,8 +95,8 @@ async function main() {
 
   let avant = 0;
   await test("Terminés porte la carte « Pour mon comptable »", async () => {
-    avant = await sansTicket(page);
-    assert.ok(avant >= 3, `la carte annonce ${avant} sans ticket, il en faut au moins trois`);
+    avant = await aJustifier(page);
+    assert.ok(avant >= 3, `la carte annonce ${avant} à justifier, il en faut au moins trois`);
   });
 
   await test("la carte mène au dossier, qui montre les lignes à regarder", async () => {
@@ -142,7 +142,7 @@ async function main() {
     assert.equal(
       await page.locator('[data-atlas="periodes"] [data-atlas="etat-de-la-periode"]').count(),
       0,
-      "un état « sans ticket » s'affiche sur l'année, alors que seul le dossier part au comptable"
+      "un état « à justifier » s'affiche sur l'année, alors que seul le dossier part au comptable"
     );
 
     await caseDossier.click();
@@ -185,7 +185,7 @@ async function main() {
   });
 
   await test("Terminés dit désormais trois de moins, comme le dossier", async () => {
-    assert.equal(await sansTicket(page), avant - 3);
+    assert.equal(await aJustifier(page), avant - 3);
   });
 
   await test("le relevé du mois montre chaque pièce, la plus récente en haut", async () => {
@@ -211,6 +211,17 @@ async function main() {
     assert.match(texte, /CB SANS PIECE E2E/);
     assert.doesNotMatch(texte, /CB STATION E2E/);
     assert.doesNotMatch(texte, /CB BOULANGERIE E2E/);
+  });
+
+  // Sa demande du 22 décembre 2026 (planche sans-banque-quatre-choix, « Sans
+  // facture ») : un virement attend sa facture, une carte son ticket.
+  await test("un virement sans pièce dit « Sans facture », une carte « Sans ticket »", async () => {
+    await mouvement("VIR-SANS-PIECE", aujourdhui, "1250.00", "VIR SEPA SANS FACTURE E2E");
+    await page.reload({ waitUntil: "networkidle" });
+    const preuve = (libelle: string) => page.locator('[data-atlas="releve"] li', { hasText: libelle }).first().innerText();
+    assert.match(await preuve("VIR SEPA SANS FACTURE E2E"), /Sans facture/);
+    assert.doesNotMatch(await preuve("VIR SEPA SANS FACTURE E2E"), /Sans ticket/);
+    assert.match(await preuve("CB SANS PIECE E2E"), /Sans ticket/);
   });
 
   // Sa demande du 27 octobre 2026 (option B de la planche) : la ligne à

@@ -4,6 +4,7 @@ import { getCurrentCtx } from "@/server/session-ctx";
 import { exigerOuverture } from "@/server/garde-route";
 import { withEntreprise } from "@/server/db/with-entreprise";
 import { photos, notesVocales, entreprises, logosDocuments } from "@/server/db/schema";
+import { imagesDesAllures } from "@/server/repositories/allures-documents";
 import { lireObjet } from "@/server/storage";
 import { typeDepuisCle } from "@/lib/type-de-fichier";
 import type { Ctx } from "@/server/repositories/context";
@@ -122,7 +123,10 @@ export async function autoriseLectureDuFichier(ctx: Ctx, storageKey: string): Pr
       .from(logosDocuments)
       .where(and(eq(logosDocuments.storageKey, storageKey), eq(logosDocuments.entrepriseId, ctx.entrepriseId)))
       .limit(1);
-    return Boolean(enPlus);
+    if (enPlus) return true;
+    // Les images de sa facture, et celles qu'il n'a pas encore validées
+    // (migration 0253).
+    return (await imagesDesAllures(tx, ctx.entrepriseId)).includes(storageKey);
   });
 }
 

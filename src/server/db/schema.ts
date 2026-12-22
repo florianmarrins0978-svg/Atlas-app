@@ -8,6 +8,7 @@
 // RLS, contraintes composites, triggers et CHECK sont des mécanismes PostgreSQL,
 // indépendants de l'ORM utilisé pour les déclarer.
 
+import type { ReglagesDuPapier } from "../../lib/reglages-du-papier";
 import type { LigneAvoirStockee } from "../../lib/avoir";
 import type { AttestationLue } from "../../lib/attestation-lue";
 import type { PrestationContrat } from "../../lib/contrats-entretien";
@@ -899,6 +900,29 @@ export const logosDocuments = pgTable(
     creeLe: timestamp("cree_le", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index("logos_documents_entreprise_idx").on(t.entrepriseId, t.creeLe)]
+);
+
+/**
+ * L'ALLURE DE LA FACTURE, ET CE QUI ATTEND « VALIDER » (migration 0253, sa
+ * demande du 22 décembre 2026). Une ligne par document et par état. L'allure
+ * validée du DEVIS n'y vit pas : elle reste dans `entreprises` et
+ * `logos_documents`, et la base refuse qu'elle s'écrive ici. Sans ligne
+ * (`facture`, `valide`), la facture porte celle du devis.
+ *
+ * `reglages` se relit par `lireReglages` (`src/lib/reglages-du-papier.ts`).
+ */
+export const alluresDocuments = pgTable(
+  "allures_documents",
+  {
+    entrepriseId: uuid("entreprise_id")
+      .notNull()
+      .references(() => entreprises.id, { onDelete: "cascade" }),
+    document: text("document").$type<"devis" | "facture">().notNull(),
+    etat: text("etat").$type<"brouillon" | "valide">().notNull(),
+    reglages: jsonb("reglages").$type<ReglagesDuPapier>().notNull(),
+    majLe: timestamp("maj_le", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ name: "allures_documents_pk", columns: [t.entrepriseId, t.document, t.etat] })]
 );
 
 // Correction v2.1 §3 : "prochain_numero_devis" représente le PROCHAIN numéro
@@ -3799,6 +3823,23 @@ export const achatsTva = pgTable("achats_tva", {
   deletedAt: timestamp("deleted_at", { withTimezone: true }),
   createdBy: uuid("created_by").references(() => users.id),
 });
+
+/**
+ * « Une autre » dans Ma TVA (migration 0254, son choix B du 22 décembre 2026) :
+ * l'achat né d'une facture déposée et l'achat qu'il a dit être un autre. La
+ * question « En double ? » ne revient plus sur ce couple (`achatsEnDouble`).
+ */
+export const achatsDistincts = pgTable(
+  "achats_distincts",
+  {
+    entrepriseId: uuid("entreprise_id").notNull(),
+    factureId: uuid("facture_id").notNull(),
+    autreId: uuid("autre_id").notNull(),
+    ditLe: timestamp("dit_le", { withTimezone: true }).notNull().defaultNow(),
+    ditPar: uuid("dit_par"),
+  },
+  (t) => [primaryKey({ columns: [t.entrepriseId, t.factureId, t.autreId] })]
+);
 
 // ═══════════════════════════════════════════════════════════════════════════
 // Diagnostic végétal (migration 0056) — deux mondes qui ne se mélangent jamais

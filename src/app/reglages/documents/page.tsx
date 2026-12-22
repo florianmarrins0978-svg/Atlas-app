@@ -8,6 +8,7 @@ import { colors, font } from "@/lib/design-tokens";
 import { getCurrentCtx } from "@/server/session-ctx";
 import { estProprietaire } from "@/server/autorisation";
 import { getEntreprise } from "@/server/repositories/entreprises";
+import { sesAllures } from "@/server/repositories/allures-documents";
 import { conditionsDepuisEntreprise } from "@/lib/conditions-documents";
 import { conditionsGeneralesRemplies, crochetsRestants } from "@/lib/conditions-generales";
 import { allureDepuisColonnes, ALLURE_PAR_DEFAUT } from "@/lib/allure-documents";
@@ -88,8 +89,10 @@ export default async function DocumentsPage() {
       mediateurCoordonnees: entreprise?.mediateurCoordonnees,
     })
   );
-  // Rien de réglé, c'est le doré de ses documents : la règle de l'écran de
-  // l'allure, qui s'ouvre sur ce que ses documents portent aujourd'hui.
+  // Rien de réglé, c'est le doré de ses documents. La ligne dit ce que son
+  // devis porte ; un réglage laissé sans « Valider » passe devant, sans quoi il
+  // croirait ses documents changés.
+  const { aValider } = await sesAllures(ctx);
   const accent =
     allureDepuisColonnes({
       typographie: entreprise?.docTypographie ?? null,
@@ -101,7 +104,10 @@ export default async function DocumentsPage() {
     "/reglages/documents/conditions": resumeConditions(conditions, crochets),
     "/reglages/documents/message": { texte: resumeMessages(), aFaire: false },
     "/reglages/documents/numero": { texte: resumeNumero(entreprise?.formatNumero), aFaire: false },
-    "/reglages/documents/allure": { texte: resumeAllure(!!entreprise?.logoStorageKey, accent), aFaire: false },
+    "/reglages/documents/allure": {
+      texte: aValider.length > 0 ? "À valider" : resumeAllure(!!entreprise?.logoStorageKey, accent),
+      aFaire: aValider.length > 0,
+    },
   };
 
   return (

@@ -16,8 +16,12 @@ export type LigneImprimee = {
   droite: string | null;
 };
 
-/** Un ticket de caisse de supermarché dépasse rarement cent lignes ; au-delà, c'est une lecture qui boucle. */
-export const LIGNES_MAX = 200;
+/**
+ * Dix pages de facture bien remplies, le plus long papier que Cause accepte
+ * (`PAGES_MAX_A_LIRE`). À deux cents, un vrai papier plus long perdait sa fin
+ * sans le dire ; une lecture qui boucle, elle, est arrêtée par son plafond.
+ */
+export const LIGNES_MAX = 1000;
 const LONGUEUR_MAX = 80;
 
 function propre(v: unknown): string | null {
@@ -58,6 +62,22 @@ export function montantEcrit(texte: string | null): number | null {
   const m = texte.match(/(-?\d{1,6}(?:[ .  ]\d{3})*)[,.](\d{2})(?!\d)/);
   if (!m) return null;
   return Math.round(Number(m[1].replace(/[ .  ]/g, "")) * 100 + (m[1].startsWith("-") ? -1 : 1) * Number(m[2]));
+}
+
+/**
+ * Ce montant est-il imprimé quelque part sur le ticket, à gauche ou à droite,
+ * de l'une des façons dont une caisse l'écrit : « 45,30 », « 45.3 », « 45€30 »,
+ * « 1'234.50 », « 45 € » quand il est rond ? Large exprès : un « non » fait
+ * refuser la lecture entière (`lire-ticket.ts`).
+ */
+export function montantImprime(lignes: LigneImprimee[], montant: number): boolean {
+  const [euros, centimes] = montant.toFixed(2).split(".") as [string, string];
+  const milliers = euros.replace(/\B(?=(\d{3})+$)/g, "[\\s.,'’]?");
+  const fins = [`\\s?[.,€]\\s?${centimes}`];
+  if (centimes.endsWith("0")) fins.push(`\\s?[.,€]\\s?${centimes[0]}`);
+  if (centimes === "00") fins.push("(?![.,€]\\s?\\d)");
+  const ecrit = new RegExp(`(?<!\\d|\\d[.,])${milliers}(?:${fins.join("|")})(?!\\d)`);
+  return lignes.some((l) => ecrit.test(l.gauche) || ecrit.test(l.droite ?? ""));
 }
 
 /**

@@ -1,13 +1,14 @@
 import { getFournisseurLLM } from "../providers/llm/fabrique";
 import type { Ctx } from "../../repositories/context";
-import { getEntreprise, mettreAJourEntreprise } from "../../repositories/entreprises";
+import { mettreAJourEntreprise } from "../../repositories/entreprises";
+import { reglerUnDocument, sesReglages, type Changement } from "../../repositories/allures-documents";
+import { allureAEcrire, type DocumentHabille } from "@/lib/reglages-du-papier";
 import {
   accentLisible,
   couleurNettoyee,
   fondClair,
   normaliserAllure,
   TYPOGRAPHIES,
-  type Allure,
 } from "@/lib/allure-documents";
 import { FAMILLES_MISE_EN_FORME } from "@/lib/mise-en-forme";
 import { BORNES, type ConditionsLues } from "@/lib/conditions-documents";
@@ -51,10 +52,8 @@ import { enCapitale } from "@/lib/capitale";
  * clé ni réseau (`scripts/test-lecture-allure-devis.ts`), là où vivent les
  * pièges : une couleur mal écrite, une police inventée, un acompte à 300 %.
  *
- * **L'appel au fournisseur de vision, lui, n'est PAS éprouvé ici** : aucune clé
- * dans cet environnement. Il se prouve sur le banc du patron, avec un vrai
- * devis — comme la dictée. Tant que ce n'est pas fait, ça reste « non vérifié »
- * (`AGENTS.md`).
+ * L'appel lui-même a été joué chez OpenAI le 22 décembre 2026, jamais chez
+ * Anthropic.
  */
 
 /** Ce que la lecture rend : chaque champ peut être `null` — non trouvé se dit. */
@@ -76,6 +75,8 @@ export type AllureLue = {
    * donne pas).
    */
   reserves: readonly string[];
+  /** Les mêmes, pour les seules mentions : une photo de facture ne les reprend pas, et n'en dit rien. */
+  reservesDesMentions: readonly string[];
   /** Où est le logo de l'entreprise sur la page, ou `null` : pas de logo, une case vide, rien de lisible. */
   logo: CadreDeLaPage | null;
   /**
@@ -254,6 +255,7 @@ export function lireReponseAllure(texte: string): ResultatAllure {
     n !== null && n >= b.min && n <= b.max ? n : null;
 
   const reserves: string[] = [];
+  const reservesDesMentions: string[] = [];
 
   const fondLu = couleurNettoyee(chaine(brut.fond));
   const accent = couleurNettoyee(chaine(brut.accent));
@@ -289,7 +291,7 @@ export function lireReponseAllure(texte: string): ResultatAllure {
   );
   const moyensPaiement = moyensEcrits === null ? null : moyenAccepteLu(moyensEcrits);
   if (moyensEcrits !== null && moyensPaiement === null) {
-    reserves.push("les moyens de paiement sont à choisir à la main");
+    reservesDesMentions.push("les moyens de paiement sont à choisir à la main");
   }
   let textePied = chaine(c.pied);
   if (textePied !== null && SANS_CONTENU.test(textePied)) {
@@ -298,13 +300,13 @@ export function lireReponseAllure(texte: string): ResultatAllure {
   } else if (textePied !== null && citeLaFranchise(textePied)) {
     // La franchise se dit par SON réglage de TVA, jamais par une photo.
     textePied = null;
-    reserves.push("la mention de TVA n’est pas reprise (elle suit vos réglages de TVA)");
+    reservesDesMentions.push("la mention de TVA n’est pas reprise (elle suit vos réglages de TVA)");
   } else if (textePied !== null && porte(textePied, COORDONNEES)) {
     textePied = null;
-    reserves.push("le bas de page n’est pas repris (il portait les coordonnées d’une entreprise)");
+    reservesDesMentions.push("le bas de page n’est pas repris (il portait les coordonnées d’une entreprise)");
   } else if (textePied !== null && PARLE_DE_CE_QUI_EST_IMPRIME.test(textePied)) {
     textePied = null;
-    reserves.push("le bas de page n’est pas repris (il redisait la signature ou le numéro de page, que vos devis impriment déjà)");
+    reservesDesMentions.push("le bas de page n’est pas repris (il redisait la signature ou le numéro de page, que vos devis impriment déjà)");
   }
   const validiteJours = dansBornes(nombre(c.validite_jours), BORNES.validiteJours);
   const acompteBrut = dansBornes(nombre(c.acompte_pourcent), BORNES.acomptePourcent);
@@ -338,6 +340,7 @@ export function lireReponseAllure(texte: string): ResultatAllure {
       typographie,
       conditions,
       reserves,
+      reservesDesMentions,
       logo,
       fondDeLaPage,
     },
@@ -351,9 +354,8 @@ export function lireReponseAllure(texte: string): ResultatAllure {
  * réglage à la main, qui reste dessous. Un fournisseur peut ne pas porter
  * `lireImages` : c'est un état prévu, pas une panne.
  *
- * **1 024 jetons, et non les 512 d'un ticket** : la réponse porte désormais le
- * logo et le fond en plus des couleurs et des mentions, et un plafond trop bas
- * la couperait au milieu du JSON, qui ne se relirait plus (`OptionsVision`).
+ * **1 024 jetons** : la réponse porte le logo et le fond en plus des couleurs
+ * et des mentions. Elle en a pris 164, mesurée le 22 décembre 2026.
  */
 export async function lireAllureDevis(base64: string, mimeType: string): Promise<ResultatAllure> {
   const fournisseur = getFournisseurLLM();
@@ -373,22 +375,27 @@ export async function lireAllureDevis(base64: string, mimeType: string): Promise
  * elle vit ici, et non dans l'action, pour qu'une suite la joue contre une base
  * montée, telle que l'écran l'emploie (`scripts/test-allure-photo-db.ts`).
  *
+ * **La photo ne règle que son document** : celle de la facture ne touche pas à
+ * l'allure du devis, ni l'inverse. L'allure attend « Valider », comme un
+ * réglage à la main.
+ *
+ * **Les mentions ne se reprennent que du devis** (sa réponse du 22 décembre
+ * 2026) : elles sont celles de l'entreprise, communes aux deux papiers, et une
+ * photo de facture changerait la validité ou l'acompte de ses devis. Elles
+ * s'écrivent tout de suite : « Ce qui s'imprime » les montre et les corrige.
+ *
  * **L'écriture se déclare dans l'action, pas ici** : `declarerLEcriture` ne
  * vit que dans les fichiers d'action, sans quoi un rendu qui l'appellerait
  * lèverait (`scripts/test-ecritures-declarees.ts`).
  */
 export async function reprendreAllureLue(
   ctx: Ctx,
+  document: DocumentHabille,
   lue: AllureLue
-): Promise<{ repris: string[]; reserve: string | null; allure: Allure }> {
+): Promise<{ repris: string[]; reserve: string | null; changement: Changement }> {
   // **On fusionne : le lu prime, l'existant comble.** Un champ non lu (`null`)
   // ne doit pas écraser ce qu'il avait posé.
-  const e = await getEntreprise(ctx);
-  const actuelle = normaliserAllure({
-    typographie: e?.docTypographie ?? undefined,
-    fond: e?.docFond ?? undefined,
-    accent: e?.docAccent ?? undefined,
-  });
+  const actuelle = normaliserAllure((await sesReglages(ctx, document)).allure);
   const fond = lue.fond ?? actuelle.fond;
   const accentVoulu = lue.accent ?? actuelle.accent;
   // **L'accent se mesure contre le fond qui s'imprimera** : celui de la photo,
@@ -396,11 +403,7 @@ export async function reprendreAllureLue(
   // ne touche pas à la paire qu'il a choisie au nuancier.
   const couleursLues = lue.fond !== null || lue.accent !== null;
   const accent = couleursLues ? accentLisible(accentVoulu, fond) : accentVoulu;
-  const allure: Allure = {
-    typographie: lue.typographie ?? actuelle.typographie,
-    fond,
-    accent,
-  };
+  const allure = allureAEcrire({ typographie: lue.typographie ?? actuelle.typographie, fond, accent });
 
   // **Ce que la photo n'a pas lu (`null`) ne s'ENVOIE pas**, et c'est le dépôt
   // qui garde le reste tel quel (`normaliserConditions`, 14 septembre 2026).
@@ -408,28 +411,14 @@ export async function reprendreAllureLue(
   // photo — et n'avait pas appris la clef née le 13 (0090) : ses conditions
   // générales repartaient à « effacé », plus rien ne s'imprimait au dos du
   // devis. Une relecture ici ne peut que retomber dans cet oubli.
-  const cl = lue.conditions;
-  const conditions: ConditionsLues = {
-    ...(cl.validiteJours !== null ? { validiteJours: cl.validiteJours } : {}),
-    ...(cl.acomptePourcent !== null ? { acomptePourcent: cl.acomptePourcent } : {}),
-    ...(cl.delaiPaiementJours !== null ? { delaiPaiementJours: cl.delaiPaiementJours } : {}),
-    ...(cl.moyensPaiement !== null ? { moyensPaiement: cl.moyensPaiement } : {}),
-    ...(cl.rappelerPenalites !== null ? { rappelerPenalites: cl.rappelerPenalites } : {}),
-    ...(cl.textePied !== null ? { textePied: cl.textePied } : {}),
-  };
+  const conditions: ConditionsLues =
+    document === "facture" ? {} : Object.fromEntries(Object.entries(lue.conditions).filter(([, v]) => v !== null));
+  const aDesConditions = Object.keys(conditions).length > 0;
+  if (aDesConditions) await mettreAJourEntreprise(ctx, { conditions });
 
-  await mettreAJourEntreprise(ctx, { allure, conditions });
+  const changement = await reglerUnDocument(ctx, document, (r) => ({ ...r, allure }));
+  if (!changement) throw new Error("L'allure lue sur la photo n'a pas été rangée.");
 
-  // **On relit la base, jamais ce qu'on vient de demander.** Une couleur mal
-  // formée y est retombée sur le défaut, et l'écran doit montrer ce qui
-  // s'imprimera, comme les autres actions de l'écran de l'allure
-  // (`src/app/reglages/documents/actions.ts`).
-  const apres = await getEntreprise(ctx);
-  const allureRelue = normaliserAllure({
-    typographie: apres?.docTypographie ?? undefined,
-    fond: apres?.docFond ?? undefined,
-    accent: apres?.docAccent ?? undefined,
-  });
   // Ce qui a réellement été repris — pour que l'écran le montre, et ne
   // laisse pas croire qu'il a pris ce que la photo n'a pas vu.
   const repris: string[] = [];
@@ -441,30 +430,16 @@ export async function reprendreAllureLue(
   else if (lue.fond !== null) repris.push("votre couleur de fond");
   else if (lue.accent !== null) repris.push("votre couleur d’accent");
   if (lue.typographie !== null) repris.push("votre police");
-  const aDesConditions =
-    cl.validiteJours !== null ||
-    cl.acomptePourcent !== null ||
-    cl.delaiPaiementJours !== null ||
-    cl.moyensPaiement !== null ||
-    cl.rappelerPenalites !== null ||
-    cl.textePied !== null;
   if (aDesConditions) repris.push("vos mentions");
 
-  // Les mentions relues ne repartent pas vers l'écran : celui de l'allure ne
-  // les montre plus depuis le découpage du 7 septembre, et un retour que
-  // personne ne lit finit par mentir — celui-ci ignorait déjà les conditions
-  // générales.
   // Les couleurs d'abord, dans l'ordre où la lecture dit le reste.
   const reserves = [
     ...(accent !== accentVoulu ? ["la couleur d’accent est ajustée pour rester lisible"] : []),
     ...lue.reserves,
+    ...(document === "devis" ? lue.reservesDesMentions : []),
   ];
   // Une phrase, qui commence comme une phrase (la planche du 16 décembre) :
   // l'écran la met à la suite d'une autre.
   const phrase = reserves.join(", ");
-  return {
-    repris,
-    reserve: phrase === "" ? null : `${enCapitale(phrase)}.`,
-    allure: allureRelue,
-  };
+  return { repris, reserve: phrase === "" ? null : `${enCapitale(phrase)}.`, changement };
 }

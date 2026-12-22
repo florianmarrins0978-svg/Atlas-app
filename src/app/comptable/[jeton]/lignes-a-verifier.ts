@@ -1,7 +1,7 @@
 import { enEuros } from "@/lib/euros";
 import { ligneDuTotal } from "@/lib/ticket-imprime";
 import { jourDeLettre, jourEtMois, jourEtMoisEnChiffres, jourIso } from "@/lib/jour";
-import { libelleMotif, categorieDeLaLigne, ecartSignale, fournisseurDeLaPiece, motDeLaPiece, suiteDeLaPiece, titreDeLEntree } from "@/lib/pour-mon-comptable";
+import { libelleMotif, categorieDeLaLigne, ecartSignale, fournisseurDeLaPiece, motDeLaPiece, nomChezLeComptable, suiteDeLaPiece } from "@/lib/pour-mon-comptable";
 import type { AttestationDuDossier } from "@/server/repositories/verification-comptable";
 import type { LignePourLeComptable } from "@/server/repositories/lignes-verifiees";
 import { pieceDeLaLigne } from "@/server/repositories/pour-mon-comptable";
@@ -87,7 +87,8 @@ export function lignesAVerifier(lignes: LignePourLeComptable[]): LigneAVerifier[
       jour: l.jour,
       jourCourt: jourEtMoisEnChiffres(l.jour),
       jourLong: jourDeLettre(l.jour),
-      libelle: titreDeLEntree(l),
+      libelle: nomChezLeComptable(l),
+      parSaPiece: l.origine === "ticket",
       montant: `${l.sens === "entree" ? "+" : "−"}${enEuros(l.montant)}`,
       montantBrut: l.montant,
       sens: l.sens,

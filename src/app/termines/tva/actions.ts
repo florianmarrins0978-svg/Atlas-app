@@ -4,7 +4,7 @@ import { estUnIdentifiant } from "@/lib/identifiant";
 import { exigerFacturation } from "@/server/garde-action";
 import { getCurrentCtx } from "@/server/session-ctx";
 import type { Ctx } from "@/server/repositories/context";
-import { achatACorriger, completerRepasAchat, corrigerAchat, creerAchatTva, dossierDesTickets, fournisseursAutoliquides, joindrePhotoAchat, poserMoyenDuPaiement, supprimerAchatTva, type AchatACorriger, type ChiffresDeLAchat } from "@/server/repositories/achats-tva";
+import { achatACorriger, completerRepasAchat, corrigerAchat, creerAchatTva, dossierDesTickets, fournisseursAutoliquides, joindrePhotoAchat, poserMoyenDuPaiement, supprimerAchatTva, trancherLeDouble, type AchatACorriger, type ChiffresDeLAchat } from "@/server/repositories/achats-tva";
 import { cleDuDossier } from "@/lib/cle-de-stockage";
 import { getEntreprise } from "@/server/repositories/entreprises";
 import { enregistrerObjet } from "@/server/storage";
@@ -25,6 +25,7 @@ import {
 } from "@/server/repositories/paiements-facture";
 import { preparerPhotoEntrante } from "@/server/photo-entrante";
 import { preparerDocumentALire } from "@/server/document-a-lire";
+import { morceauxALire } from "@/server/morceaux-a-lire";
 import { dossierEnCours } from "@/server/repositories/dossiers-comptables";
 import { appliquerCheckUp, ecartAvecLaLigne, relierTicket } from "@/server/repositories/pour-mon-comptable";
 import { lignesImprimees } from "@/lib/ticket-imprime";
@@ -323,6 +324,22 @@ export async function supprimerAchatAction(id: string): Promise<{ ok: true } | {
   return r;
 }
 
+/**
+ * « La même » ou « Une autre », sous « En double ? » dans Ma TVA (son choix B
+ * du 22 décembre 2026). La règle, et son refus tant que le paiement n'est pas
+ * dit, sont dans `trancherLeDouble`.
+ */
+export async function trancherLeDoubleAction(factureId: string, autreId: string, reponse: "la_meme" | "une_autre"): Promise<{ ok: true } | { ok: false; raison: string }> {
+  if (!estUnIdentifiant(factureId) || !estUnIdentifiant(autreId) || (reponse !== "la_meme" && reponse !== "une_autre")) {
+    return { ok: false, raison: "Cet achat n'existe plus." };
+  }
+  const ctx = await getCurrentCtx();
+  await exigerFacturation(ctx, "dire si un achat est en double");
+  const r = await trancherLeDouble(ctx, factureId, autreId, reponse);
+  if (r.ok) declarerLEcriture();
+  return r;
+}
+
 export type ResultatTicket =
   | { ok: true; cle: string; cleNette: string | null; lu: TicketLu | null; lecture: string | null }
   | { ok: false; raison: string };
@@ -353,7 +370,7 @@ export async function rangerTicketAction(formData: FormData): Promise<ResultatTi
   let lu: TicketLu | null = null;
   let lecture: string | null = null;
   try {
-    const r = await lireTicket(lue.octets.toString("base64"), lue.mimeType);
+    const r = await lireTicket(await morceauxALire(lue));
     if (r.ok) {
       lu = r.ticket;
       lecture = r.ticket.reserve;
@@ -426,8 +443,8 @@ async function rangerLaPhoto(ctx: Ctx, formData: FormData) {
   const objet = await enregistrerObjet(dossier, prete.document.octets, prete.document.extension);
   const objetNet = preteNette?.ok ? await enregistrerObjet(dossier, preteNette.photo.octets, preteNette.photo.extension) : null;
   // L'IA lit la photo nettoyée quand il y en a une : le ticket seul, droit,
-  // sans le genou ni l'ombre. Une seule lecture, comme avant.
-  const lue = preteNette?.ok ? preteNette.photo : prete.document;
+  // sans le genou ni l'ombre, coupé en morceaux quand il est long.
+  const lue = preteNette?.ok ? { ...preteNette.photo, redressee: true } : { ...prete.document, redressee: false };
   return { ok: true as const, cle: objet.storageKey, cleNette: objetNet?.storageKey ?? null, lue };
 }
 

@@ -96,7 +96,9 @@ export async function faireLaFactureDAcompte(ctx: Ctx, paiementId: string, maint
     const numero = await attribuerNumero(tx, ctx.entrepriseId, "facture", maintenant);
     const date = jourIso(maintenant);
     const emetteur = await emetteurDuJour(tx, ctx.entrepriseId);
-    const { allure, logo, places, autresLogos, imageDuFond } = await allureDesDocuments(tx, ctx.entrepriseId);
+    // Une facture d'acompte est une facture : elle porte l'allure de la
+    // facture (0253), pas celle du devis.
+    const { allure, logo, places, autresLogos, imageDuFond } = await allureDesDocuments(tx, ctx.entrepriseId, "facture");
     const { pdf } = await composerFactureDAcomptePdf(
       {
         ...emetteur,

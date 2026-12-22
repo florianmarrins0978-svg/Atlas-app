@@ -3,8 +3,7 @@ import { colors, font } from "@/lib/design-tokens";
 import { getCurrentCtx } from "@/server/session-ctx";
 import { estProprietaire } from "@/server/autorisation";
 import { getEntreprise } from "@/server/repositories/entreprises";
-import { normaliserAllure, ALLURE_PAR_DEFAUT } from "@/lib/allure-documents";
-import { sesLogos } from "@/server/repositories/logos-documents";
+import { sesAllures } from "@/server/repositories/allures-documents";
 import RubriqueReservee from "../../RubriqueReservee";
 import AllureClient from "./AllureClient";
 import { garderLaPage } from "@/server/garde-page";
@@ -12,7 +11,7 @@ import { garderLaPage } from "@/server/garde-page";
 export const dynamic = "force-dynamic";
 
 /** « L'allure de mes devis » — sa demande du 23 août 2026, écran à part. */
-export default async function AllurePage() {
+export default async function AllurePage({ searchParams }: { searchParams: Promise<{ document?: string }> }) {
   await garderLaPage();
   const ctx = await getCurrentCtx();
   if (!(await estProprietaire(ctx))) {
@@ -24,7 +23,7 @@ export default async function AllurePage() {
     );
   }
 
-  const [entreprise, logos] = await Promise.all([getEntreprise(ctx), sesLogos(ctx)]);
+  const [entreprise, allures, { document }] = await Promise.all([getEntreprise(ctx), sesAllures(ctx), searchParams]);
 
   return (
     <div style={{ backgroundColor: colors.cream, color: colors.ink, fontFamily: font.body, minHeight: "100%" }}>
@@ -34,21 +33,8 @@ export default async function AllurePage() {
         retour={{ href: "/reglages/documents", libelle: "Retour à Devis & factures" }}
       />
       <AllureClient
-        // **Rien de réglé rend le DÉFAUT, pas du vide.** L'écran doit s'ouvrir
-        // sur ce que ses documents portent aujourd'hui, sinon il croit devoir
-        // tout choisir pour ne rien changer.
-        allureInitiale={
-          entreprise?.docTypographie || entreprise?.docFond || entreprise?.docAccent
-            ? normaliserAllure({
-                typographie: entreprise.docTypographie ?? undefined,
-                fond: entreprise.docFond ?? undefined,
-                accent: entreprise.docAccent ?? undefined,
-              })
-            : { ...ALLURE_PAR_DEFAUT }
-        }
-        logosInitiaux={logos.logos}
-        placesInitiales={logos.places}
-        fondInitial={logos.fond}
+        alluresInitiales={allures}
+        documentInitial={document === "facture" ? "facture" : "devis"}
         entrepriseNom={entreprise?.nom ?? ""}
         // L'aperçu porte le numéro à droite du titre, comme le PDF, et au
         // format qu'il a choisi.

@@ -108,6 +108,7 @@
 <li><a href="#34-que-se-passe-t-il-quand-je-rattache-un-diagnostic-à-un-chantier-">Que se passe-t-il quand je rattache un diagnostic à un chantier ?</a></li>
 <li><a href="#35-si-labonnement-se-prend-dans-lappli-iphone-combien-apple-prend-il-">Si l'abonnement se prend dans l'appli iPhone, combien Apple prend-il ?</a></li>
 <li><a href="#36-quand-un-client-me-paie-faut-il-photographier-un-justificatif-">Quand un client me paie, faut-il photographier un justificatif ?</a></li>
+<li><a href="#37-combien-me-coûte-un-client-qui-utilise-cause-">Combien me coûte un client qui utilise Cause ?</a></li>
 </ol>
 <hr>
 <h2 id="1-le-compte-développeur-apple--qui-paie-et-combien-de-temps-">1. Le compte développeur Apple : qui paie, et combien de temps ?</h2>
@@ -1910,6 +1911,270 @@
 <li>en première page du PDF, « Encaissé 0,00 € » à côté de « Reste dû 0,00 € ».</li>
 </ul>
 <p>Aujourd'hui, seul vous pouvez relier une banque : pour les autres artisans, il faut d'abord le contrat avec le prestataire bancaire (<code>A-FAIRE.md</code> §13). Ce trou touche donc tous les autres comptes, celui de votre patron compris. La correction demande votre choix sur la façon d'écrire ces paiements dans le FEC ; elle est notée dans <code>TODO.md</code>.</p>
+<hr>
+<h2 id="37-combien-me-coûte-un-client-qui-utilise-cause-">37. Combien me coûte un client qui utilise Cause ?</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p><em>Votre question du 21 décembre 2026 : « un artisan seul qui fait un devis par jour, une facture par jour, 20 croquis dans le mois ; vérifie s'il ne manque pas des prix additionnels ; combien va me coûter un client, en tout et pour tout ».</em> Ce que chaque geste envoie à l'IA a été pesé ce jour-là sur le code, avec un faux fournisseur, sans un appel payant.</p>
+<h3 id="la-réponse-courte">La réponse courte</h3>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th>par mois, HT</th>
+</tr></thead><tbody>
+<tr>
+<td><strong>ce qu'un client vous coûte</strong></td>
+<td><strong>environ 8 €</strong></td>
+</tr>
+<tr>
+<td>le même, s'il ne se sert pas de l'assistant</td>
+<td>environ 5 €</td>
+</tr>
+<tr>
+<td><strong>le pire possible</strong> (l'IA coupée à son plafond de 10 €)</td>
+<td><strong>environ 12 €</strong></td>
+</tr>
+<tr>
+<td>ce qu'il vous paie (Artisan 39 € et outils de paysage 6 €, nécessaires aux croquis)</td>
+<td>45 €</td>
+</tr>
+<tr>
+<td><strong>ce qu'il vous reste</strong>, avant l'hébergement</td>
+<td><strong>environ 37 €</strong></td>
+</tr>
+</tbody></table></div>
+<p><strong>Le poste le plus cher est l'assistant</strong>, pas les croquis ni les devis.</p>
+<h3 id="le-client-imaginé">Le client imaginé</h3>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th>dans le mois</th>
+</tr></thead><tbody>
+<tr>
+<td>jours travaillés</td>
+<td>22</td>
+</tr>
+<tr>
+<td>devis dictés, avec deux retouches à la voix chacun</td>
+<td>22</td>
+</tr>
+<tr>
+<td>factures, tirées du devis</td>
+<td>22</td>
+</tr>
+<tr>
+<td>nouveaux clients, dictés</td>
+<td>15</td>
+</tr>
+<tr>
+<td>croquis d'arrosage</td>
+<td>20</td>
+</tr>
+<tr>
+<td>tickets de caisse photographiés</td>
+<td>15</td>
+</tr>
+<tr>
+<td>diagnostics végétaux (deux photos chacun)</td>
+<td>4</td>
+</tr>
+<tr>
+<td>questions à l'assistant</td>
+<td>2 par jour, soit 44</td>
+</tr>
+</tbody></table></div>
+<h3 id="ce-que-coûte-chaque-geste">Ce que coûte chaque geste</h3>
+<div class="tablewrap"><table><thead><tr>
+<th>Le geste</th>
+<th>Coût</th>
+<th>Pourquoi</th>
+</tr></thead><tbody>
+<tr>
+<td>un devis dicté</td>
+<td>4,1 centimes</td>
+<td>1 min 30 de dictée, puis une consigne de 16 000 caractères pour en faire des lignes</td>
+</tr>
+<tr>
+<td>une retouche dictée du devis</td>
+<td>1,7 centime</td>
+<td>une consigne de 9 000 caractères, plus le devis en cours</td>
+</tr>
+<tr>
+<td><strong>un devis complet, avec deux retouches</strong></td>
+<td><strong>7,5 centimes</strong></td>
+<td></td>
+</tr>
+<tr>
+<td>un client dicté</td>
+<td>0,6 centime</td>
+<td>une consigne courte</td>
+</tr>
+<tr>
+<td>une facture</td>
+<td>0</td>
+<td>elle se tire du devis, sans IA</td>
+</tr>
+<tr>
+<td><strong>un croquis d'arrosage</strong></td>
+<td><strong>2,9 centimes</strong>, 7,2 au plus</td>
+<td>une photo et une consigne de 7 000 caractères</td>
+</tr>
+<tr>
+<td>un ticket de caisse</td>
+<td>0,9 centime</td>
+<td>une photo, une consigne courte</td>
+</tr>
+<tr>
+<td>un diagnostic végétal</td>
+<td>2,1 centimes</td>
+<td>deux photos</td>
+</tr>
+<tr>
+<td><strong>une question à l'assistant</strong></td>
+<td><strong>3 à 11 centimes</strong></td>
+<td>il renvoie 30 000 caractères de consignes et de descriptions d'outils à chaque aller-retour, et une question en demande souvent trois</td>
+</tr>
+</tbody></table></div>
+<h3 id="le-mois-de-ce-client">Le mois de ce client</h3>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th>par mois</th>
+</tr></thead><tbody>
+<tr>
+<td>22 devis complets</td>
+<td>1,65 €</td>
+</tr>
+<tr>
+<td>15 clients dictés</td>
+<td>0,09 €</td>
+</tr>
+<tr>
+<td>20 croquis</td>
+<td>0,58 € (1,45 € au plus)</td>
+</tr>
+<tr>
+<td>15 tickets</td>
+<td>0,13 €</td>
+</tr>
+<tr>
+<td>4 diagnostics</td>
+<td>0,08 €</td>
+</tr>
+<tr>
+<td>44 questions à l'assistant</td>
+<td>3,52 €</td>
+</tr>
+<tr>
+<td><strong>IA, en tout</strong></td>
+<td><strong>6,05 €</strong> (2,53 € sans l'assistant)</td>
+</tr>
+<tr>
+<td>Stripe, pour prélever ses 54 € TTC (1,5 % plus 0,25 €, et 0,7 % d'abonnement)</td>
+<td>1,44 €</td>
+</tr>
+<tr>
+<td>la plateforme de facture électronique (Super PDP : 1 centime par facture, 22 émises et une dizaine reçues, plus 2 € une seule fois pour vérifier son identité, étalés sur un an)</td>
+<td>0,49 €</td>
+</tr>
+<tr>
+<td>les courriels (devis, factures, relances)</td>
+<td>0 à 0,25 €, gratuits tant que tous vos clients ensemble restent sous 300 par jour chez Brevo</td>
+</tr>
+<tr>
+<td>le stockage des photos et des PDF</td>
+<td>moins de 0,05 €</td>
+</tr>
+<tr>
+<td><strong>en tout</strong></td>
+<td><strong>environ 8,30 €</strong> (4,80 € sans l'assistant)</td>
+</tr>
+</tbody></table></div>
+<p><strong>Le pire est borné.</strong> L'appli coupe l'IA à 10 € par mois pour la formule Artisan (20 € Entreprise, 60 € Illimité ; <code>src/lib/credits-ia.ts</code>). Un client Artisan ne peut donc pas vous coûter plus d'environ 12 € par mois.</p>
+<h3 id="ce-qui-est-fixe-et-se-partage-entre-vos-clients">Ce qui est fixe, et se partage entre vos clients</h3>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th></th>
+</tr></thead><tbody>
+<tr>
+<td>Scaleway : la base, les conteneurs, les sauvegardes, le registre</td>
+<td>le vrai montant est sur votre facture Scaleway, menu Facturation</td>
+</tr>
+<tr>
+<td>le forfait Brevo, si les courriels dépassent 300 par jour</td>
+<td>quelques euros à quelques dizaines d'euros par mois selon le volume</td>
+</tr>
+<tr>
+<td>le nom de domaine</td>
+<td>quelques euros par mois</td>
+</tr>
+<tr>
+<td>le compte développeur Apple, le jour où Cause sera sur l'App Store</td>
+<td>99 dollars par an (question 1)</td>
+</tr>
+<tr>
+<td>la liaison bancaire (Bridge ou Powens), si un jour elle est branchée</td>
+<td>plusieurs centaines d'euros par mois, d'après leurs premières réponses</td>
+</tr>
+</tbody></table></div>
+<p>La règle : le montant fixe divisé par le nombre de clients. Avec 50 € de fixe par mois, 10 clients en paient 5 € chacun, 100 clients 0,50 €. Apple ne prend rien aujourd'hui sur l'abonnement (question 35).</p>
+<h3 id="ce-qui-ferait-baisser-la-note">Ce qui ferait baisser la note</h3>
+<p><strong>L'assistant pèse plus que tout le reste réuni.</strong> À chaque aller-retour, il renvoie les mêmes 30 000 caractères. Anthropic propose de garder ce bloc en mémoire de son côté pendant cinq minutes (la mise en cache) : le premier envoi coûte un quart de plus, chaque renvoi dix fois moins.</p>
+<div class="tablewrap"><table><thead><tr>
+<th>la question</th>
+<th>aujourd'hui</th>
+<th>en cache</th>
+</tr></thead><tbody>
+<tr>
+<td>un aller-retour, seul depuis cinq minutes</td>
+<td>3 centimes</td>
+<td>3,7 centimes</td>
+</tr>
+<tr>
+<td>trois allers-retours</td>
+<td>8,9 centimes</td>
+<td>4,3 centimes</td>
+</tr>
+<tr>
+<td>une autre question dans les cinq minutes</td>
+<td>3 centimes par aller-retour</td>
+<td>0,3 centime par aller-retour</td>
+</tr>
+</tbody></table></div>
+<p>Soit <strong>environ la moitié de l'assistant en moins</strong>, confiance moyenne. Rien n'est codé, c'est noté dans <code>TODO.md</code>. <strong>Corrigé le lendemain</strong> : je l'avais annoncé à 70 % de moins, en oubliant que le premier envoi coûte plus cher.</p>
+<h3 id="ce-qui-reste-incertain">Ce qui reste incertain</h3>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th></th>
+</tr></thead><tbody>
+<tr>
+<td>la confiance</td>
+<td><strong>moyenne</strong> : le bon ordre de grandeur, à 50 % près dans un sens ou dans l'autre</td>
+</tr>
+<tr>
+<td>ce qui est mesuré</td>
+<td>la taille de ce que chaque geste envoie à l'IA</td>
+</tr>
+<tr>
+<td>ce qui est estimé</td>
+<td>la longueur des réponses, la durée des dictées, et surtout combien de questions il pose à l'assistant</td>
+</tr>
+<tr>
+<td>les prix</td>
+<td>ceux que l'appli emploie pour son plafond : 3 dollars le million de jetons envoyés, 15 dollars le million reçus, 0,6 centime la minute de dictée. Un dollar est compté pour un euro, ce qui surestime d'environ 10 %</td>
+</tr>
+<tr>
+<td>ce qui le changerait</td>
+<td>sa vraie consommation : l'appli compte la dépense de chaque entreprise, chaque mois ; au bout d'un mois de vrai client, ce chiffre remplace celui-ci</td>
+</tr>
+<tr>
+<td>la facture électronique aux particuliers</td>
+<td>compter 1 centime par facture est une hypothèse : Super PDP n'a pas encore dit si une facture à un particulier se paie pareil</td>
+</tr>
+</tbody></table></div>
+<p><strong>Corrigé le jour même</strong> : un croquis d'arrosage avait d'abord été annoncé à 4 à 8 centimes. Mesuré, c'est environ 3 centimes, et 7 au plus.</p>
+<h3 id="pour-vérifier-en-vrai">Pour vérifier en vrai</h3>
+<ol>
+<li>La console d'Anthropic (console.anthropic.com), page de l'usage : ce que l'appli a dépensé ce mois-ci. Vous en êtes aujourd'hui le seul vrai utilisateur, c'est donc le coût d'un artisan qui s'en sert beaucoup.</li>
+<li>Votre facture Scaleway du mois : le coût fixe à partager.</li>
+<li>Au premier vrai client, son compteur d'IA du mois, que l'appli tient déjà.</li>
+</ol>
 </main>
 </body>
 </html>

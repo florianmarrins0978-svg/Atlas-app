@@ -59,6 +59,7 @@ relues à chaque session) :
 34. [Que se passe-t-il quand je rattache un diagnostic à un chantier ?](#34-que-se-passe-t-il-quand-je-rattache-un-diagnostic-à-un-chantier-)
 35. [Si l'abonnement se prend dans l'appli iPhone, combien Apple prend-il ?](#35-si-labonnement-se-prend-dans-lappli-iphone-combien-apple-prend-il-)
 36. [Quand un client me paie, faut-il photographier un justificatif ?](#36-quand-un-client-me-paie-faut-il-photographier-un-justificatif-)
+37. [Combien me coûte un client qui utilise Cause ?](#37-combien-me-coûte-un-client-qui-utilise-cause-)
 
 ---
 
@@ -2423,3 +2424,126 @@ faut d'abord le contrat avec le prestataire bancaire (`A-FAIRE.md` §13). Ce
 trou touche donc tous les autres comptes, celui de votre patron compris. La
 correction demande votre choix sur la façon d'écrire ces paiements dans le
 FEC ; elle est notée dans `TODO.md`.
+
+---
+
+## 37. Combien me coûte un client qui utilise Cause ?
+
+*Votre question du 21 décembre 2026 : « un artisan seul qui fait un devis par
+jour, une facture par jour, 20 croquis dans le mois ; vérifie s'il ne manque
+pas des prix additionnels ; combien va me coûter un client, en tout et pour
+tout ».* Ce que chaque geste envoie à l'IA a été pesé ce jour-là sur le code,
+avec un faux fournisseur, sans un appel payant.
+
+### La réponse courte
+
+| | par mois, HT |
+|---|---|
+| **ce qu'un client vous coûte** | **environ 8 €** |
+| le même, s'il ne se sert pas de l'assistant | environ 5 € |
+| **le pire possible** (l'IA coupée à son plafond de 10 €) | **environ 12 €** |
+| ce qu'il vous paie (Artisan 39 € et outils de paysage 6 €, nécessaires aux croquis) | 45 € |
+| **ce qu'il vous reste**, avant l'hébergement | **environ 37 €** |
+
+**Le poste le plus cher est l'assistant**, pas les croquis ni les devis.
+
+### Le client imaginé
+
+| | dans le mois |
+|---|---|
+| jours travaillés | 22 |
+| devis dictés, avec deux retouches à la voix chacun | 22 |
+| factures, tirées du devis | 22 |
+| nouveaux clients, dictés | 15 |
+| croquis d'arrosage | 20 |
+| tickets de caisse photographiés | 15 |
+| diagnostics végétaux (deux photos chacun) | 4 |
+| questions à l'assistant | 2 par jour, soit 44 |
+
+### Ce que coûte chaque geste
+
+| Le geste | Coût | Pourquoi |
+|---|---|---|
+| un devis dicté | 4,1 centimes | 1 min 30 de dictée, puis une consigne de 16 000 caractères pour en faire des lignes |
+| une retouche dictée du devis | 1,7 centime | une consigne de 9 000 caractères, plus le devis en cours |
+| **un devis complet, avec deux retouches** | **7,5 centimes** | |
+| un client dicté | 0,6 centime | une consigne courte |
+| une facture | 0 | elle se tire du devis, sans IA |
+| **un croquis d'arrosage** | **2,9 centimes**, 7,2 au plus | une photo et une consigne de 7 000 caractères |
+| un ticket de caisse | 0,9 centime | une photo, une consigne courte |
+| un diagnostic végétal | 2,1 centimes | deux photos |
+| **une question à l'assistant** | **3 à 11 centimes** | il renvoie 30 000 caractères de consignes et de descriptions d'outils à chaque aller-retour, et une question en demande souvent trois |
+
+### Le mois de ce client
+
+| | par mois |
+|---|---|
+| 22 devis complets | 1,65 € |
+| 15 clients dictés | 0,09 € |
+| 20 croquis | 0,58 € (1,45 € au plus) |
+| 15 tickets | 0,13 € |
+| 4 diagnostics | 0,08 € |
+| 44 questions à l'assistant | 3,52 € |
+| **IA, en tout** | **6,05 €** (2,53 € sans l'assistant) |
+| Stripe, pour prélever ses 54 € TTC (1,5 % plus 0,25 €, et 0,7 % d'abonnement) | 1,44 € |
+| la plateforme de facture électronique (Super PDP : 1 centime par facture, 22 émises et une dizaine reçues, plus 2 € une seule fois pour vérifier son identité, étalés sur un an) | 0,49 € |
+| les courriels (devis, factures, relances) | 0 à 0,25 €, gratuits tant que tous vos clients ensemble restent sous 300 par jour chez Brevo |
+| le stockage des photos et des PDF | moins de 0,05 € |
+| **en tout** | **environ 8,30 €** (4,80 € sans l'assistant) |
+
+**Le pire est borné.** L'appli coupe l'IA à 10 € par mois pour la formule
+Artisan (20 € Entreprise, 60 € Illimité ; `src/lib/credits-ia.ts`). Un client
+Artisan ne peut donc pas vous coûter plus d'environ 12 € par mois.
+
+### Ce qui est fixe, et se partage entre vos clients
+
+| | |
+|---|---|
+| Scaleway : la base, les conteneurs, les sauvegardes, le registre | le vrai montant est sur votre facture Scaleway, menu Facturation |
+| le forfait Brevo, si les courriels dépassent 300 par jour | quelques euros à quelques dizaines d'euros par mois selon le volume |
+| le nom de domaine | quelques euros par mois |
+| le compte développeur Apple, le jour où Cause sera sur l'App Store | 99 dollars par an (question 1) |
+| la liaison bancaire (Bridge ou Powens), si un jour elle est branchée | plusieurs centaines d'euros par mois, d'après leurs premières réponses |
+
+La règle : le montant fixe divisé par le nombre de clients. Avec 50 € de fixe
+par mois, 10 clients en paient 5 € chacun, 100 clients 0,50 €. Apple ne prend
+rien aujourd'hui sur l'abonnement (question 35).
+
+### Ce qui ferait baisser la note
+
+**L'assistant pèse plus que tout le reste réuni.** À chaque aller-retour, il
+renvoie les mêmes 30 000 caractères. Anthropic propose de garder ce bloc en
+mémoire de son côté pendant cinq minutes (la mise en cache) : le premier envoi
+coûte un quart de plus, chaque renvoi dix fois moins.
+
+| la question | aujourd'hui | en cache |
+|---|---|---|
+| un aller-retour, seul depuis cinq minutes | 3 centimes | 3,7 centimes |
+| trois allers-retours | 8,9 centimes | 4,3 centimes |
+| une autre question dans les cinq minutes | 3 centimes par aller-retour | 0,3 centime par aller-retour |
+
+Soit **environ la moitié de l'assistant en moins**, confiance moyenne. Rien
+n'est codé, c'est noté dans `TODO.md`. **Corrigé le lendemain** : je l'avais
+annoncé à 70 % de moins, en oubliant que le premier envoi coûte plus cher.
+
+### Ce qui reste incertain
+
+| | |
+|---|---|
+| la confiance | **moyenne** : le bon ordre de grandeur, à 50 % près dans un sens ou dans l'autre |
+| ce qui est mesuré | la taille de ce que chaque geste envoie à l'IA |
+| ce qui est estimé | la longueur des réponses, la durée des dictées, et surtout combien de questions il pose à l'assistant |
+| les prix | ceux que l'appli emploie pour son plafond : 3 dollars le million de jetons envoyés, 15 dollars le million reçus, 0,6 centime la minute de dictée. Un dollar est compté pour un euro, ce qui surestime d'environ 10 % |
+| ce qui le changerait | sa vraie consommation : l'appli compte la dépense de chaque entreprise, chaque mois ; au bout d'un mois de vrai client, ce chiffre remplace celui-ci |
+| la facture électronique aux particuliers | compter 1 centime par facture est une hypothèse : Super PDP n'a pas encore dit si une facture à un particulier se paie pareil |
+
+**Corrigé le jour même** : un croquis d'arrosage avait d'abord été annoncé à
+4 à 8 centimes. Mesuré, c'est environ 3 centimes, et 7 au plus.
+
+### Pour vérifier en vrai
+
+1. La console d'Anthropic (console.anthropic.com), page de l'usage : ce que
+   l'appli a dépensé ce mois-ci. Vous en êtes aujourd'hui le seul vrai
+   utilisateur, c'est donc le coût d'un artisan qui s'en sert beaucoup.
+2. Votre facture Scaleway du mois : le coût fixe à partager.
+3. Au premier vrai client, son compteur d'IA du mois, que l'appli tient déjà.

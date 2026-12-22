@@ -9,6 +9,7 @@ import { ajouterAuFilAssistant, lireFilAssistant, viderFilAssistant } from "@/se
 import { logger } from "@/server/logger";
 import { preparerAudioEntrant } from "@/server/audio-entrant";
 import { preparerDocumentALire } from "@/server/document-a-lire";
+import { morceauxALire } from "@/server/morceaux-a-lire";
 import { getFournisseurTranscription } from "@/server/ai/providers/transcription/fabrique";
 import { indicePourDictee } from "@/server/ai/indice-dictee";
 import { regarderPhoto } from "@/server/ai/services/regarder-photo";
@@ -168,7 +169,7 @@ export async function regarderPhotoAction(formData: FormData): Promise<{ ok: tru
     });
     if (!pret.ok) return { ok: false, raison: pret.raison };
 
-    const lu = await regarderPhoto(pret.document.octets.toString("base64"), pret.document.mimeType);
+    const lu = await regarderPhoto(await morceauxALire({ ...pret.document, redressee: false }));
     if (!lu.ok) return { ok: false, raison: lu.raison };
     return { ok: true, lecture: lu.lecture };
   } catch (erreur) {

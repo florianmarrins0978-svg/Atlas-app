@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { LIGNES_MAX, ligneDuTotal, lignesImprimees, montantEcrit } from "../src/lib/ticket-imprime";
+import { LIGNES_MAX, ligneDuTotal, lignesImprimees, montantEcrit, montantImprime } from "../src/lib/ticket-imprime";
 
 // POUR MON COMPTABLE, LOT 5 — le ticket recopié ligne par ligne. Les lignes
 // viennent de son vrai ticket Intermarché du 22 octobre 2026.
@@ -50,8 +50,8 @@ test("ce qui n'est pas une liste de lignes ne rend rien", () => {
   assert.equal(lignesImprimees([{ g: " ", d: "null" }, 42]), null);
 });
 
-test("une lecture qui boucle est bornée, et une ligne trop longue coupée", () => {
-  const l = lignesImprimees(Array.from({ length: 500 }, (_, i) => `ligne ${i}`));
+test("un papier de dix pages garde toutes ses lignes ; au-delà c'est borné, et une ligne trop longue coupée", () => {
+  const l = lignesImprimees(Array.from({ length: LIGNES_MAX + 100 }, (_, i) => `ligne ${i}`));
   assert.equal(l?.length, LIGNES_MAX);
   assert.equal(lignesImprimees(["x".repeat(300)])?.[0].gauche.length, 80);
   assert.deepEqual(lignesImprimees(["A\nB\u0007C"]), [{ gauche: "A B C", droite: null }]);
@@ -64,6 +64,15 @@ test("les montants écrits se lisent au centime", () => {
   assert.equal(montantEcrit("-19,88 EUR"), -1988);
   assert.equal(montantEcrit("0,675 kg"), null);
   assert.equal(montantEcrit("TOTAL"), null);
+});
+
+// Un « non » fait refuser la lecture entière : chaque façon d'imprimer un total compte.
+test("un total est reconnu de toutes les façons dont une caisse l'imprime, et un autre montant ne passe pas pour lui", () => {
+  const imprime = (texte: string, montant: number) => montantImprime([{ gauche: "TOTAL", droite: null }, { gauche: texte, droite: null }], montant) && montantImprime([{ gauche: "", droite: texte }], montant);
+  const oui: [string, number][] = [["45,30 EUR", 45.3], ["€45.30", 45.3], ["45.3", 45.3], ["45€30", 45.3], ["45 , 30", 45.3], ["45 €", 45], ["CB 45", 45], ["45,00", 45], ["1 234,50 €", 1234.5], ["1'234.50", 1234.5], ["1.234,50", 1234.5], ["1,234.50", 1234.5], ["1234,50", 1234.5], ["12 345 678,90", 12345678.9], ["HT 913,75 TTC 1 096,50 €", 1096.5], ["0,99", 0.99]];
+  for (const [texte, montant] of oui) assert.ok(imprime(texte, montant), `« ${texte} » porte ${montant}`);
+  const non: [string, number][] = [["145,30", 45.3], ["45,31", 45.3], ["45,305", 45.3], ["45,30", 45], ["450", 45], ["12,45", 45], ["1 234,50", 1234.51], ["", 45], ["TOTAL", 45]];
+  for (const [texte, montant] of non) assert.ok(!imprime(texte, montant), `« ${texte} » ne porte pas ${montant}`);
 });
 
 test("la ligne du total est celle qui le DIT, pas la première qui tombe juste", () => {

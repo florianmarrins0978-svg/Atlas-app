@@ -129,6 +129,28 @@ export function lireReponseDevisFournisseur(texte: string, rubrique: RubriqueAch
   return { emetteur: emetteurLu(brut.fournisseur, chaine), lignes, ecartees, totalHt: total(brut.total_ht), totalTtc: total(brut.total_ttc) };
 }
 
+/**
+ * Le plus de prix pris d'un document : vingt pages d'une soixantaine de
+ * lignes. Au-delà, un refus qui se dit ; à deux cents, la fin s'oubliait.
+ */
+export const LIGNES_DU_DEVIS_MAX = 1200;
+
+/**
+ * Un devis lu page par page, réuni : les lignes à la suite, l'en-tête de la
+ * première page qui en porte un, et les totaux de la DERNIÈRE qui en porte,
+ * parce que les pages d'avant n'impriment qu'un report.
+ */
+export function reunirLesPages(pages: DevisLu[]): DevisLu {
+  const derniere = pages.findLast((p) => p.totalHt !== null || p.totalTtc !== null);
+  return {
+    emetteur: pages.find((p) => p.emetteur !== null)?.emetteur ?? null,
+    lignes: pages.flatMap((p) => p.lignes),
+    ecartees: pages.reduce((n, p) => n + p.ecartees, 0),
+    totalHt: derniere?.totalHt ?? null,
+    totalTtc: derniere?.totalTtc ?? null,
+  };
+}
+
 /** L'en-tête lu, chaque champ revérifié : un mail qui n'en est pas un, un numéro qui n'en est pas un, valent `null`. */
 function emetteurLu(v: unknown, chaine: (v: unknown) => string | null): EmetteurLu | null {
   if (!v || typeof v !== "object") return null;

@@ -10,7 +10,7 @@ import type {
 import { erreurIA } from "../../errors";
 import { getConfigIA } from "../../config";
 import { schemaJsonDeLOutil } from "./schema-outils";
-import { appelerLeFournisseur } from "../appel-fournisseur";
+import { appelerLeFournisseur, DELAI_LECTURE_IMAGE_MS, finDeReponse, lectureDImage, MAX_TOKENS_TEXTE } from "../appel-fournisseur";
 
 type BlocContenuAnthropic =
   | { type: "text"; text: string }
@@ -54,21 +54,6 @@ function construireMessagesAnthropic(historique: MessageConversation[]): { role:
  */
 const MODELE_PAR_DEFAUT = "claude-sonnet-4-6";
 
-/**
- * Le plafond de la génération de texte — extraction de dictée comprise.
- *
- * **1 024 était trop court, et le défaut était muet.** La sortie grandit avec le
- * nombre de prestations dictées ; une dictée de chantier complet — haie,
- * démontage, dessouchage, évacuation, tonte — la dépasse, et le JSON était
- * coupé en plein milieu. Le patron voyait alors un brouillon pauvre, sans que
- * rien ne distingue ce cas d'une panne de clé.
- *
- * **Relever le plafond ne suffit pas, et ce n'est pas la correction** : une
- * dictée plus longue le dépassera aussi. La correction, c'est que la coupure se
- * VOIE (`stop_reason` ci-dessous). Ce chiffre-ci ne fait que rendre le cas rare.
- */
-const MAX_TOKENS_TEXTE = 4096;
-
 function enTetesAnthropic(cle: string): Record<string, string> {
   return { "Content-Type": "application/json", "x-api-key": cle, "anthropic-version": "2023-06-01" };
 }
@@ -78,21 +63,6 @@ function enTetesAnthropic(cle: string): Record<string, string> {
 // fonctionnera normalement une fois ANTHROPIC_API_KEY définie.
 export const fournisseurLLMAnthropic: FournisseurLLM = {
   nom: "anthropic",
-  /**
-   * Lire une image — un ticket de caisse, en l'occurrence.
-   *
-   * **Ce n'est plus qu'un raccourci vers `lireImages`, et c'est délibéré.** Les
-   * deux portaient la même requête, à un tableau près : deux copies de la même
-   * règle finissent toujours par diverger (`CLAUDE.md` §3), et la divergence se
-   * serait manifestée le jour où l'une gagne un correctif que l'autre n'a pas —
-   * un délai, un code d'erreur, un en-tête d'API. Le plafond de 512 jetons
-   * reste ici, parce qu'il appartient au ticket : on attend un objet de cinq
-   * champs, pas un commentaire sur la photo.
-   */
-  async lireImage(systeme: string, consigne: string, image: ImagePourLecture): Promise<ResultatLLM> {
-    return this.lireImages!(systeme, consigne, [image], { maxTokens: 512 });
-  },
-
   /**
    * Lire une ou plusieurs images.
    *
@@ -110,7 +80,7 @@ export const fournisseurLLMAnthropic: FournisseurLLM = {
     systeme: string,
     consigne: string,
     images: ImagePourLecture[],
-    options?: OptionsVision
+    options: OptionsVision
   ): Promise<ResultatLLM> {
     const cle = getConfigIA().anthropicApiKey;
     if (!cle) {
@@ -120,8 +90,8 @@ export const fournisseurLLMAnthropic: FournisseurLLM = {
       return { succes: false, erreur: erreurIA("reponse_invalide", "Aucune image à lire.") };
     }
     const corps = JSON.stringify({
-      model: options?.modele ?? getConfigIA().visionModele ?? MODELE_PAR_DEFAUT,
-      max_tokens: options?.maxTokens ?? 1024,
+      model: options.modele ?? getConfigIA().visionModele ?? MODELE_PAR_DEFAUT,
+      max_tokens: options.maxTokens,
       temperature: 0,
       system: systeme,
       messages: [
@@ -139,22 +109,20 @@ export const fournisseurLLMAnthropic: FournisseurLLM = {
         },
       ],
     });
-    // Plus long que pour du texte : une photo pèse, et le patron est souvent
-    // sur le réseau du bord de route.
     const r = await appelerLeFournisseur(
       "Anthropic",
       "lecture d'image",
       `${getConfigIA().anthropicBaseUrl}/v1/messages`,
       { headers: enTetesAnthropic(cle), body: corps },
-      45_000
+      DELAI_LECTURE_IMAGE_MS
     );
     if (!r.ok) return { succes: false, erreur: r.erreur };
-    const donnees = r.donnees as { content?: { type: string; text?: string }[] };
+    const donnees = r.donnees as { content?: { type: string; text?: string }[]; stop_reason?: string };
     const texte = donnees.content?.find((b) => b.type === "text")?.text;
     if (!texte) {
       return { succes: false, erreur: erreurIA("reponse_invalide", "Le fournisseur n'a rien renvoyé de lisible.") };
     }
-    return { succes: true, texte };
+    return lectureDImage("Anthropic", texte, donnees.stop_reason === "max_tokens", options.maxTokens);
   },
 
   async genererTexte(systeme: string, message: string, contexte?: string): Promise<ResultatLLM> {
@@ -208,7 +176,7 @@ export const fournisseurLLMAnthropic: FournisseurLLM = {
     // coupé la réponse en plein milieu ; sans cette lecture, une troncature
     // devient indiscernable d'une réponse hors sujet, et aucun correctif en
     // aval ne peut retrouver l'information.
-    return { succes: true, texte, fin: donnees.stop_reason === "max_tokens" ? "tronque" : "complet" };
+    return { succes: true, texte, fin: finDeReponse("Anthropic", "texte", donnees.stop_reason === "max_tokens", MAX_TOKENS_TEXTE) };
   },
 
   async genererAvecOutils(
@@ -242,7 +210,8 @@ export const fournisseurLLMAnthropic: FournisseurLLM = {
       30_000
     );
     if (!r.ok) return { succes: false, erreur: r.erreur };
-    const donnees = r.donnees as { content?: BlocContenuAnthropic[] };
+    const donnees = r.donnees as { content?: BlocContenuAnthropic[]; stop_reason?: string };
+    const fin = finDeReponse("Anthropic", "outils", donnees.stop_reason === "max_tokens", MAX_TOKENS_TEXTE);
     const blocsOutil = (donnees.content ?? []).filter(
       (b): b is Extract<BlocContenuAnthropic, { type: "tool_use" }> => b.type === "tool_use"
     );
@@ -257,6 +226,6 @@ export const fournisseurLLMAnthropic: FournisseurLLM = {
     if (!blocTexte) {
       return { succes: false, erreur: erreurIA("reponse_invalide", "Réponse du fournisseur vide.") };
     }
-    return { succes: true, type: "texte", texte: blocTexte.text };
+    return { succes: true, type: "texte", texte: blocTexte.text, fin };
   },
 };

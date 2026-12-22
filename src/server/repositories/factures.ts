@@ -26,7 +26,8 @@ import { refusDesReglementsAuDelaDuTotal, type ReglementRecu } from "../../lib/a
 import type { Ctx } from "./context";
 import { lireDevisQuiFaitFoi } from "./devis";
 import { porterLesAcomptesNotes } from "./paiements-facture";
-import { genererPdfFacture, type FacturePdfData } from "../pdf/facture-pdf";
+import { composerFacturePdf, genererPdfFacture, type FacturePdfData } from "../pdf/facture-pdf";
+import { composerLePapierAPlacer, type PapierAPlacer } from "./papier-a-placer";
 import { fabriquerFactureX, pieceDeLaFacture } from "../pdf/facture-x-pdf";
 import { deposerDansLaTransaction, marquerLaPlateformeCoupee, plateformePourDeposer } from "./plateforme-facture";
 import { transmettreALUrssafDansLaTransaction } from "./avance-immediate";
@@ -2418,7 +2419,7 @@ async function habillageDeLaFacture(
   f: CaseDuDocument & { entrepriseAttestationDecennaleCle: string | null; entrepriseAttestationDecennaleMime: string | null }
 ) {
   return {
-    ...(await allureDesDocuments(tx, entrepriseId)),
+    ...(await allureDesDocuments(tx, entrepriseId, "facture")),
     attestation: await attestationLue(f.entrepriseAttestationDecennaleCle, f.entrepriseAttestationDecennaleMime),
     // Le logo et la mention des services à la personne, quand la case est
     // retenue (migration 0178). La facture d'exemple ne porte pas la case.
@@ -2430,18 +2431,40 @@ export async function genererPdfFacturePourApercu(ctx: Ctx, factureId: string): 
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
     const [f] = await tx.select().from(factures).where(eq(factures.id, factureId)).limit(1);
     if (!f) throw new Error("Facture introuvable");
-    const lignes = await tx
+    const { donnees, habillage } = await cetteFactureAImprimer(tx, ctx.entrepriseId, f);
+    return genererPdfFacture(donnees, habillage);
+  });
+}
+
+async function cetteFactureAImprimer(tx: DbOrTx, entrepriseId: string, f: typeof factures.$inferSelect) {
+  const lignes = await tx.select().from(lignesFacture).where(eq(lignesFacture.factureId, f.id));
+  // Un brouillon s'affiche avec l'émetteur qu'il emportera (`emettreFacture`) ;
+  // une pièce émise, avec celui qu'elle porte, et rien d'autre.
+  const papier =
+    f.statut === "brouillon"
+      ? { ...f, ...(await emetteurDuJour(tx, entrepriseId)), ...(await adressesDuJour(tx, f)) }
+      : f;
+  return {
+    donnees: donneesFacture(papier, lignes, await complementsDeLaFacture(tx, entrepriseId, f)),
+    habillage: await habillageDeLaFacture(tx, entrepriseId, papier),
+  };
+}
+
+/**
+ * La page de « Placer mon logo », pour la facture : la règle du devis
+ * (`papierPourPlacerLeLogo`). Sa dernière facture envoyée, sinon son dernier
+ * brouillon ; sans aucune, `null` : jamais une facture d'exemple.
+ */
+export async function papierDeLaFacturePourPlacerLeLogo(ctx: Ctx): Promise<PapierAPlacer | null> {
+  return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
+    const [f] = await tx
       .select()
-      .from(lignesFacture)
-      .where(eq(lignesFacture.factureId, factureId));
-    // Un brouillon s'affiche avec l'émetteur qu'il emportera (`emettreFacture`) ;
-    // une pièce émise, avec celui qu'elle porte, et rien d'autre.
-    const papier =
-      f.statut === "brouillon"
-        ? { ...f, ...(await emetteurDuJour(tx, ctx.entrepriseId)), ...(await adressesDuJour(tx, f)) }
-        : f;
-    const habillage = await habillageDeLaFacture(tx, ctx.entrepriseId, papier);
-    return genererPdfFacture(donneesFacture(papier, lignes, await complementsDeLaFacture(tx, ctx.entrepriseId, f)), habillage);
+      .from(factures)
+      .orderBy(desc(sql`${factures.statut} <> 'brouillon'`), sql`${factures.emiseLe} desc nulls last`, desc(factures.createdAt))
+      .limit(1);
+    if (!f) return null;
+    const { donnees, habillage } = await cetteFactureAImprimer(tx, ctx.entrepriseId, f);
+    return composerLePapierAPlacer(tx, ctx.entrepriseId, "facture", habillage, (h) => composerFacturePdf(donnees, h));
   });
 }
 

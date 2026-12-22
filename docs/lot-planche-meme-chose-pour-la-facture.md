@@ -83,4 +83,4 @@ Les fichiers de l'inventaire ci-dessous, à relire au codage :
 
 ## Ce qui reste ouvert
 
-La planche : à lui de dire si elle lui va. Le code ensuite, niveau 3.
+Rien : codée le même jour (`docs/lot-la-meme-chose-pour-la-facture.md`). Ses sources, `appli/scripts/devis-et-facture/`, sont parties avec le code : elles s'accrochaient aux deux écrans tels qu'ils étaient avant, et ne se rejouent plus. Elles restent dans git ; la page publiée reste.

@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas — La même chose pour la facture : codé</title>
+<style>
+  :root{
+    --ground:#f5f3ee; --surface:#faf9f5; --raised:#ece9e1;
+    --ink:#1c1c1a; --ink-soft:#4a4a44; --muted:#8a8578;
+    --accent:#2f3b2f; --alert:#b5562a; --line:rgba(28,28,26,0.13);
+    --serif:Georgia,'Times New Roman',serif;
+    --sans:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --ground:#161815; --surface:#1d201c; --raised:#252924;
+      --ink:#eae7df; --ink-soft:#c2bdb1; --muted:#948f83;
+      --accent:#9fbd82; --alert:#e0885a; --line:rgba(234,231,223,0.17);
+    }
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);
+    line-height:1.65;}
+  main{max-width:44rem;margin:0 auto;padding:2.5rem 1.2rem 5rem;}
+  h1,h2,h3,h4{font-family:var(--serif);font-weight:600;line-height:1.2;
+    text-wrap:balance;margin:2rem 0 0.6rem;scroll-margin-top:1rem;}
+  h1{font-size:2rem;margin-top:0;}
+  h2{font-size:1.5rem;padding-top:1.2rem;border-top:1px solid var(--line);}
+  h3{font-size:1.12rem;}
+  h4{font-size:1rem;}
+  p{margin:0 0 0.9rem;}
+  a{color:var(--accent);text-underline-offset:3px;}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px;}
+  ul,ol{margin:0 0 1rem;padding-left:1.3rem;}
+  li{margin-bottom:0.4rem;}
+  li::marker{color:var(--muted);}
+  /* Le sommaire : des cibles larges, confortables au doigt sur téléphone. */
+  ol li a{display:inline-block;padding:0.15rem 0;}
+  blockquote{margin:1rem 0;padding:0.85rem 1.05rem;background:var(--raised);
+    border-left:3px solid var(--accent);border-radius:0 10px 10px 0;color:var(--ink-soft);}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:0.87em;
+    background:var(--raised);padding:0.1rem 0.35rem;border-radius:5px;}
+  hr{border:0;border-top:1px solid var(--line);margin:2rem 0;}
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;
+    background:var(--surface);margin:0 0 1.2rem;}
+  table{border-collapse:collapse;width:100%;font-size:0.92rem;min-width:22rem;}
+  th,td{text-align:left;padding:0.55rem 0.8rem;border-bottom:1px solid var(--line);
+    vertical-align:top;}
+  th{font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;
+    color:var(--muted);white-space:nowrap;}
+  tr:last-child td{border-bottom:none;}
+  .retour{display:inline-block;font-size:0.76rem;color:var(--muted);
+    text-decoration:none;margin:-0.3rem 0 1rem;}
+  .retour:hover{color:var(--accent);text-decoration:underline;}
+</style>
+</head>
+<body>
+<main>
+<h1 id="la-même-chose-pour-la-facture--codé">La même chose pour la facture : codé</h1>
+<p>22 décembre 2026. Niveau 3 (<code>npm run niveau</code>). Sur <code>claude/pensive-allen-yv7gm8</code>. Seconde batterie commune verte le 22 décembre 2026 (764 base, 266 navigateur, la connexion ; <code>docs/lot-grand-ticket.md</code>, « La batterie commune »), sur <code>main</code>.</p>
+<h2 id="la-demande">La demande</h2>
+<blockquote>« Je viens de changer l'allure de mon devis en prenant celui que j'avais en photo. Et si j'ai envie qu'ils reprennent par exemple la même chose pour la facture, il faudrait rajouter un bouton pour dire qu'en gros, ce que je veux pour le devis, et ben, je veux la même chose pour la facture. Et du coup, après, on peut pareil régler tout ce qu'on peut régler pour le devis. On peut également le régler pour la facture. Donc si on veut déplacer les logos, les fonds de forme, voilà, la même chose. Et ensuite, on valide les deux comme ça. »</blockquote>
+<blockquote>« 2 fait ce que tu conseil / Code pas de batterie »</blockquote>
+<p>Le conseil du point 2 : les mentions restent communes, seule l'allure est séparée, photographier la facture ne touche plus aux mentions.</p>
+<h2 id="point-par-point">Point par point</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Point</th>
+<th>Verdict</th>
+<th>Où</th>
+</tr></thead><tbody>
+<tr>
+<td>le bouton</td>
+<td>fait : « La même chose pour la facture » ; depuis la facture, « La même chose que le devis »</td>
+<td><code>src/app/reglages/documents/allure/AllureClient.tsx:493</code></td>
+</tr>
+<tr>
+<td>régler la facture à part</td>
+<td>fait : onglets « Devis » et « Facture », tout s'y règle</td>
+<td><code>src/app/reglages/documents/allure/AllureClient.tsx:448</code></td>
+</tr>
+<tr>
+<td>déplacer logos et fond sur la facture</td>
+<td>fait, sur sa vraie facture ; sans facture, l'écran le dit</td>
+<td><code>src/server/repositories/papier-a-placer.ts:51</code></td>
+</tr>
+<tr>
+<td>valider les deux</td>
+<td>fait : rien ne change sur les documents avant « Valider »</td>
+<td><code>src/lib/reglages-du-papier.ts:143</code></td>
+</tr>
+<tr>
+<td>la photo de la facture</td>
+<td>fait : elle ne touche ni au devis, ni aux mentions</td>
+<td><code>src/server/ai/services/lire-allure-devis.ts:418</code></td>
+</tr>
+</tbody></table></div>
+<p><strong>Au déploiement, rien ne bouge</strong> : tant que rien n'est validé, la facture garde l'allure du devis, comme aujourd'hui.</p>
+<h2 id="ce-qui-est-supprimé">Ce qui est supprimé</h2>
+<ul>
+<li>« Enregistré au fur et à mesure » sur les deux écrans, et l'écriture directe dans les réglages de l'entreprise à chaque geste.</li>
+<li><code>src/server/repositories/logos-documents.ts</code>, remplacé par des règles pures et une seule écriture.</li>
+<li><code>allureSeuleDesDocuments</code>, que plus personne n'appelait.</li>
+<li><code>appli/scripts/devis-et-facture/</code>, les sources de la planche : elles s'accrochaient aux écrans d'avant. La page publiée reste.</li>
+</ul>
+<h2 id="fait-autrement-et-pourquoi">Fait autrement, et pourquoi</h2>
+<ul>
+<li><strong>Les mentions d'une photo du devis s'écrivent tout de suite</strong>, sans « Valider », comme avant ce lot : elles vivent dans « Ce qui s'imprime », qui a son propre bouton.</li>
+<li><strong>Le contrat d'entretien suit le devis</strong>, l'avoir suit la facture.</li>
+<li><strong>Le titre « L'allure de mes devis » n'a pas changé</strong> : il n'a pas été demandé.</li>
+<li><strong>Un réglage laissé sans « Valider »</strong> se signale « À valider » dans « Devis &amp; factures ».</li>
+</ul>
+<h2 id="les-inventaires">Les inventaires</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Liste</th>
+<th>Commande qui l'a tirée du code</th>
+<th>Nombre</th>
+</tr></thead><tbody>
+<tr>
+<td>fichiers de <code>src/</code> qui touchent à l'allure</td>
+<td><code>grep -rlE "docPlaces|docAccent|docFond\b|docTypographie|logosDocuments|alluresDocuments|allureDesDocuments|allures-documents|reglages-du-papier" src</code></td>
+<td>23</td>
+</tr>
+<tr>
+<td>endroits qui prennent l'habillage d'un document, chacun nomme le sien</td>
+<td><code>grep -rn "allureDesDocuments(" src</code></td>
+<td>5 appels et la fonction</td>
+</tr>
+<tr>
+<td>écrans qui portent la barre du bas</td>
+<td><code>git grep -n "&lt;BarreEnregistrer" -- src</code></td>
+<td>6</td>
+</tr>
+<tr>
+<td>suites base et PDF des appelants</td>
+<td><code>grep -lE "repositories/(factures|avoirs|devis|contrats-entretien|entreprises|export-entreprise|fermeture-compte)" scripts/test-*.ts</code>, réduites aux noms du sujet, plus <code>test-acces-roles</code></td>
+<td>78</td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-que-chaque-modification-peut-casser-ailleurs">Ce que chaque modification peut casser ailleurs</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Modification</th>
+<th>Le même défaut ailleurs</th>
+<th>Qui emploie ce qui a été touché</th>
+<th>Ce qui y a été joué</th>
+</tr></thead><tbody>
+<tr>
+<td>l'allure par document</td>
+<td>un appel qui ne dirait pas lequel : <code>grep -rn "allureDesDocuments(" src</code>, aucun, le paramètre est obligatoire</td>
+<td><code>grep -rn "allureDesDocuments(" src</code> : devis, factures, avoirs, contrats</td>
+<td><code>npx tsx scripts/test-allure-de-la-facture-db.ts</code>, <code>test-facture-reprend-le-devis-db</code>, et les 78 suites des appelants : 78 vertes</td>
+</tr>
+<tr>
+<td>les images rangées dans <code>allures_documents</code></td>
+<td>qui liste les fichiers : <code>grep -rln "logos_documents|logosDocuments" src</code> : le droit de lire, l'export, la fermeture, la sauvegarde</td>
+<td><code>git grep -n imagesDesAllures -- src</code> : la route des fichiers et la fermeture</td>
+<td><code>npx tsx scripts/test-fichiers-autorisation-db.ts</code>, <code>test-fermeture-compte-db</code>, <code>test-objets-stockes</code> : verts</td>
+</tr>
+<tr>
+<td>« Valider » avant d'imprimer</td>
+<td>les suites qui lisent la base après un geste : <code>grep -ln "doc_accent|doc_places|doc_typographie" scripts/<em>.ts scripts/</em>.mts</code></td>
+<td><code>git grep -n "validerLesAllures" -- src</code> : l'action seule</td>
+<td><code>npm run test:e2e -- --seulement allure-de-mes-devis,placer-mon-logo</code> : vertes</td>
+</tr>
+<tr>
+<td>la barre du bas et <code>src/app/globals.css:190</code></td>
+<td>les autres écrans qui la portent : <code>git grep -n "&lt;BarreEnregistrer" -- src</code></td>
+<td><code>git grep -n "barre-enregistrer" -- src</code> : la barre et cette règle</td>
+<td><code>npm run test:e2e -- --seulement barre-enregistrer,message-au-client-e2e,compte-connexion-e2e</code> : vertes</td>
+</tr>
+<tr>
+<td>la photo</td>
+<td>une autre lecture de photo qui écrirait des mentions : <code>git grep -n "reprendreAllureLue" -- src</code> : l'action seule</td>
+<td><code>git grep -n "reprendreAllureLue" -- src</code></td>
+<td><code>npx tsx scripts/eprouver-photo-du-devis.mts</code> : 0 échec, photo du devis puis de la facture, au doigt</td>
+</tr>
+<tr>
+<td>le mode d'emploi</td>
+<td>les fiches qui promettaient l'enregistrement automatique : <code>git grep -n "au fur et à mesure" -- src/lib/fiches-mode-emploi</code></td>
+<td><code>git grep -ln "fiches-mode-emploi" -- src</code></td>
+<td><code>npx tsx scripts/test-mode-emploi.ts</code> : vert</td>
+</tr>
+</tbody></table></div>
+<h2 id="les-contrôles">Les contrôles</h2>
+<ul>
+<li>Base et PDF : 78 suites sur 78. Navigateur, hors batterie : 14 sur 14, puis, après les corrections de la revue, 6 sur 7 : <code>test-placer-mon-logo-e2e</code> rouge sur son cas neuf (le compte d'essai n'avait aucune facture), corrigé et rejoué seul, vert.</li>
+<li>Types et contrôle de style : sans erreur.</li>
+<li><strong>Les contrôles neufs savent rougir</strong> : quatre sabotages (la première validation oublie la facture, une image partagée s'efface, la facture prend l'allure du devis, le verrou retiré), quatre rouges. Le dernier passait inaperçu : son contrôle a été durci.</li>
+<li><strong>Un vrai défaut trouvé au navigateur</strong> : sur un petit téléphone, l'aperçu, les onglets et « Valider » ne laissaient que soixante pixels de réglages. Il en reste toujours deux cents (<code>test-apercu-colle-e2e</code>).</li>
+<li>Écrans regardés : l'allure (devis et facture), « Placer mon logo » sur une facture et sans facture, « Devis &amp; factures ».</li>
+<li><strong>Pas vérifié</strong> : ton iPhone ; la lecture d'une vraie photo par le vrai modèle (ici, un faux modèle répond).</li>
+</ul>
+<h2 id="la-revue-indépendante">La revue indépendante</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Ce qu'elle a cherché</th>
+<th>Ce qu'elle a trouvé</th>
+<th>Ce que la session en a fait, et ce qu'elle a lu pour le dire</th>
+</tr></thead><tbody>
+<tr>
+<td>le même défaut ailleurs : <code>git grep -nE "logos_documents|logosDocuments"</code></td>
+<td>l'épreuve de la photo lisait la base sans « Valider »</td>
+<td>corrigée, et la photo de la facture ajoutée : <code>npx tsx scripts/eprouver-photo-du-devis.mts</code>, 0 échec</td>
+</tr>
+<tr>
+<td>la liste des fichiers stockés : <code>git grep -n "allures_documents" -- src/lib</code></td>
+<td>les images de la facture manquaient au contrôle de sauvegarde</td>
+<td>ajoutées : <code>src/lib/objets-stockes.ts:95</code>, tenu par <code>npx tsx scripts/test-objets-stockes.ts</code> (vu rouge)</td>
+</tr>
+<tr>
+<td>sa demande contre <code>src/server/ai/services/lire-allure-devis.ts:420</code></td>
+<td>les mentions d'une photo du devis n'attendent pas « Valider »</td>
+<td>gardé, dit plus haut ; le commentaire qui promettait l'inverse est corrigé dans <code>src/app/reglages/documents/allure/AllureClient.tsx</code></td>
+</tr>
+<tr>
+<td>le résumé de « Devis &amp; factures », en lisant <code>src/app/reglages/documents/page.tsx</code></td>
+<td>un réglage oublié sans « Valider » n'y paraissait pas</td>
+<td>corrigé : <code>src/app/reglages/documents/page.tsx:108</code></td>
+</tr>
+<tr>
+<td>les gestes jamais joués : <code>git grep -nE "document=facture" -- scripts</code></td>
+<td>déplacer le logo et le fond sur la facture</td>
+<td>joués au doigt : <code>scripts/test-placer-mon-logo-e2e.ts</code>, « sur la facture »</td>
+</tr>
+<tr>
+<td>les écrans de la barre : <code>git grep -n "&lt;BarreEnregistrer" -- src</code></td>
+<td>quatre autres écrans touchés par la règle de défilement</td>
+<td>ouverts, et <code>test-barre-enregistrer-e2e</code> vert</td>
+</tr>
+<tr>
+<td>la mémoire : <code>node scripts/verifier-memoire.mjs</code>, <code>git diff --name-only -- '*.md'</code></td>
+<td>six oublis : <code>HANDOVER.md</code>, <code>ARCHITECTURE.md</code>, <code>TODO.md</code>, les questions de l'assistant, ce document, les sources de la planche</td>
+<td>tous corrigés : <code>node scripts/verifier-memoire.mjs</code> vert</td>
+</tr>
+<tr>
+<td>ce qu'elle n'a pas pu vérifier</td>
+<td>les suites, la migration, le rendu des écrans, l'accord sur les mentions</td>
+<td>joués et regardés ici : <code>npx tsx scripts/test-allure-de-la-facture-db.ts</code>, captures ouvertes, et « Les contrôles » ; l'accord : sa réponse « fait ce que tu conseil » vaut pour les mentions communes, le moment où elles s'écrivent lui est dit</td>
+</tr>
+</tbody></table></div>
+<h2 id="la-mesure">La mesure</h2>
+<ul>
+<li>trouvé par la revue : 12</li>
+<li>trouvé par le patron après livraison : 0</li>
+</ul>
+<h2 id="ce-qui-reste-ouvert">Ce qui reste ouvert</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Quoi</th>
+<th>Qui</th>
+</tr></thead><tbody>
+<tr>
+<td>~~la batterie, puis <code>main</code>~~</td>
+<td>faits le 22 décembre 2026. La première batterie avait deux rouges venus de ce lot : sa suite de l'allure laissait la base en Merriweather, et celle du logo supposait un compte sans facture ; corrigés</td>
+</tr>
+<tr>
+<td>abandonner un réglage pas validé : aucun bouton, il faut le défaire à la main</td>
+<td>toi, s'il te manque</td>
+</tr>
+</tbody></table></div>
+</main>
+</body>
+</html>

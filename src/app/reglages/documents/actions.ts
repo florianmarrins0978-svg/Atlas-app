@@ -1,20 +1,35 @@
 "use server";
 
+import { randomUUID } from "node:crypto";
 import { declarerLEcriture } from "@/server/declarer-l-ecriture";
 import { getCurrentCtx } from "@/server/session-ctx";
 import { exigerProprietaire } from "@/server/autorisation";
 import { mettreAJourEntreprise, getEntreprise } from "@/server/repositories/entreprises";
 import {
-  ajouterUnLogoEnPlus,
-  changerLesPlaces,
-  changerUnLogoEnPlus,
-  logosEnPlusDe,
-  placerLesLogos,
-  poserLImageDuFond,
-  prendreLeLogoDUnePhoto,
-  retirerUnLogo,
-  sesLogos,
-} from "@/server/repositories/logos-documents";
+  reglerUnDocument,
+  reprendreLeDevis,
+  sesReglages,
+  validerLesAllures,
+  type Changement,
+} from "@/server/repositories/allures-documents";
+import {
+  allureAEcrire,
+  avecLeLogoDeLaPhoto,
+  avecSonLogo,
+  avecUnAutreLogo,
+  avecUneAutreImage,
+  avecUneImageDeFond,
+  estUnDocumentHabille,
+  fondBascule,
+  fondSurSonLogo,
+  placesGardees,
+  sansCeLogo,
+  sonLogo,
+  type AlluresMontrees,
+  type DocumentHabille,
+  type ImageRangee,
+  type ReglagesDuPapier,
+} from "@/lib/reglages-du-papier";
 import type { Ctx } from "@/server/repositories/context";
 import { tailleDuLogo } from "@/server/pdf/document-commun";
 import { conditionsDepuisEntreprise, type ConditionsLues } from "@/lib/conditions-documents";
@@ -24,24 +39,18 @@ import {
   MESSAGES_PAR_DEFAUT,
   type GenreDocument,
 } from "@/lib/message-client";
-import { normaliserAllure, refusDuLogo, type Allure } from "@/lib/allure-documents";
+import { refusDuLogo, type Allure } from "@/lib/allure-documents";
 import {
-  apresLeChangementDe,
-  avecUnLogoEnPlus,
   boitesAllumees,
   estUnIdentifiantDeLogo,
-  fondAvecUneAutreImage,
-  fondDuJour,
-  lirePlaces,
   LOGOS_AU_PLUS,
   placeDuJour,
   placeDUnNouveau,
-  type LogoPose,
   type PlacesDuPapier,
   type TailleImage,
 } from "@/lib/places-du-papier";
 import { FORMAT_PAR_DEFAUT } from "@/lib/numero-documents";
-import { cadreDeLaPage, placesDeLaPhoto, type CadreDeLaPage } from "@/lib/logo-de-la-photo";
+import { cadreDeLaPage, type CadreDeLaPage } from "@/lib/logo-de-la-photo";
 import { lireAllureDevis, reprendreAllureLue } from "@/server/ai/services/lire-allure-devis";
 import { enregistrerObjet, lireObjet, supprimerObjet } from "@/server/storage";
 import { verifierLimite, LIMITES } from "@/server/rate-limit";
@@ -162,34 +171,23 @@ export async function majMessagesAction(
 }
 
 /**
- * Enregistre L'ALLURE de ses documents — typographie, fond, accent.
+ * Enregistre L'ALLURE d'un de ses documents — typographie, fond, accent.
  *
  * **Séparée de celle des conditions, et c'est voulu.** Les conditions engagent
  * l'entreprise ; l'allure ne fait que peindre. Les mêler obligerait à
  * réenregistrer des conditions pour changer une couleur, et une erreur sur
  * l'une ferait perdre l'autre.
  *
- * **Elle rend l'allure RELUE en base**, jamais celle qu'on lui a demandé
- * d'écrire : une couleur mal formée retombe sur le défaut, et l'écran doit
- * montrer ce qui s'imprimera, pas ce qu'il a tapé.
+ * **Elle rend l'allure RELUE**, jamais celle qu'on lui a demandé d'écrire : une
+ * couleur mal formée retombe sur le défaut, et l'écran doit montrer ce qui
+ * s'imprimera, pas ce qu'il a tapé.
  */
-export async function majAllureAction(
-  saisie: Allure | null
-): Promise<{ ok: true; allure: Allure } | { ok: false; raison: string }> {
+export async function majAllureAction(document: DocumentHabille, saisie: Allure | null): Promise<EtatDesAllures> {
   const ctx = await getCurrentCtx();
   try {
     await exigerProprietaire(ctx, "modifier l'allure des documents");
-    await mettreAJourEntreprise(ctx, { allure: saisie });
-    declarerLEcriture();
-    const e = await getEntreprise(ctx);
-    return {
-      ok: true,
-      allure: normaliserAllure({
-        typographie: e?.docTypographie ?? undefined,
-        fond: e?.docFond ?? undefined,
-        accent: e?.docAccent ?? undefined,
-      }),
-    };
+    const allure = allureAEcrire(saisie);
+    return repondre(await reglerUnDocument(ctx, exigerUnDocument(document), (r) => ({ ...r, allure })));
   } catch (err) {
     logger.error("Enregistrement de l'allure impossible", {
       erreur: err instanceof Error ? err.message : String(err),
@@ -198,6 +196,34 @@ export async function majAllureAction(
       ok: false,
       raison: "Cette allure n'a pas pu être enregistrée. Réessayez dans un instant.",
     };
+  }
+}
+
+/** « La même chose pour la facture » : elle reprend tout du devis, tel qu'il est réglé. */
+export async function memeChosePourLaFactureAction(): Promise<EtatDesAllures> {
+  const ctx = await getCurrentCtx();
+  try {
+    await exigerProprietaire(ctx, "donner à la facture l'allure du devis");
+    return repondre(await reprendreLeDevis(ctx));
+  } catch (err) {
+    logger.error("Reprise de l'allure du devis par la facture impossible", {
+      erreur: err instanceof Error ? err.message : String(err),
+    });
+    return { ok: false, raison: "La facture n'a pas pu reprendre le devis. Réessayez dans un instant." };
+  }
+}
+
+/** « Valider » : ce qu'il a réglé s'imprime désormais. Avant ce geste, aucun document ne change. */
+export async function validerLesAlluresAction(): Promise<EtatDesAllures> {
+  const ctx = await getCurrentCtx();
+  try {
+    await exigerProprietaire(ctx, "valider l'allure des documents");
+    return repondre(await validerLesAllures(ctx));
+  } catch (err) {
+    logger.error("Validation de l'allure des documents impossible", {
+      erreur: err instanceof Error ? err.message : String(err),
+    });
+    return { ok: false, raison: "Rien n'a été validé. Réessayez dans un instant." };
   }
 }
 
@@ -233,20 +259,44 @@ export async function majFormatNumeroAction(
 }
 
 /**
- * SES LOGOS : le sien, et ceux qu'il ajoute à côté (sa demande du 9 décembre
- * 2026, *« faut aussi la possibilité d'ajouter plusieurs logo »*, planche
- * `appli/logo-a-sa-place.html`). Chaque geste rend ses logos et leurs places
- * **relus en base**, jamais ce que l'écran croit avoir envoyé.
+ * CHAQUE GESTE NE RÈGLE QU'UN DOCUMENT, le devis ou la facture, et rend les
+ * deux **relus en base**, jamais ce que l'écran croit avoir envoyé : leurs
+ * réglages, et ceux qui attendent « Valider » (migration 0253).
  */
-export type EtatDesLogos =
-  | {
-      ok: true;
-      logos: LogoPose[];
-      places: PlacesDuPapier | null;
-      /** L'image propre du fond de page (migration 0227), ou `null` : il porte son logo. */
-      fond: string | null;
-    }
-  | { ok: false; raison: string };
+export type EtatDesAllures = ({ ok: true } & AlluresMontrees) | { ok: false; raison: string };
+
+/** Le document qu'un geste désigne ; autre chose n'est pas venu de l'écran. */
+function exigerUnDocument(v: unknown): DocumentHabille {
+  if (!estUnDocumentHabille(v)) throw new Error(`Document inconnu : ${String(v)}`);
+  return v;
+}
+
+/**
+ * La fin commune de chaque geste : les images que plus rien ne porte
+ * s'effacent, APRÈS l'écriture, et l'écran reçoit les deux documents.
+ * `null` : le geste est refusé, rien n'a été écrit ; `raison` le dit.
+ */
+async function repondre(changement: Changement | null, raison = NON_ENREGISTREE): Promise<EtatDesAllures> {
+  if (!changement) return { ok: false, raison };
+  for (const cle of changement.aEffacer) await supprimerObjet(cle);
+  declarerLEcriture();
+  return { ok: true, ...changement.allures };
+}
+
+/** Range l'image, règle le document, et reprend l'image si le geste est refusé (`null`). */
+async function avecSonImage(
+  ctx: Ctx,
+  document: DocumentHabille,
+  dossier: "logo" | "logos" | "fond",
+  recue: ImageRecue,
+  transformer: (r: ReglagesDuPapier, image: ImageRangee) => ReglagesDuPapier | null
+): Promise<Changement | null> {
+  const objet = await enregistrerObjet(`entreprises/${ctx.entrepriseId}/${dossier}`, recue.octets, recue.extension, recue.mime);
+  const image = { cle: objet.storageKey, mime: recue.mime };
+  const changement = await reglerUnDocument(ctx, document, (r) => transformer(r, image));
+  if (!changement) await supprimerObjet(objet.storageKey);
+  return changement;
+}
 
 const IMAGE_ILLISIBLE = "Cette image ne s'ouvre pas. Essayez un PNG ou un JPEG.";
 const QUATRE_AU_PLUS = "Quatre logos au plus.";
@@ -316,24 +366,20 @@ async function imageRecue(
 }
 
 /**
- * La taille d'un logo déjà rangé, ou `null` : illisible, sa place ne suit pas
- * le changement, et le document le pose comme avant. Le défaut se journalise
- * (`AGENTS.md` : un défaut muet se rend d'abord bavard).
+ * La taille d'une image déjà rangée, ou `null` : illisible, sa place ne suit
+ * pas le changement, et le document la pose comme avant. Le défaut se
+ * journalise (`AGENTS.md` : un défaut muet se rend d'abord bavard).
  */
-async function tailleDe(storageKey: string | null, mime: string | null): Promise<TailleImage | null> {
-  if (!storageKey || !mime) return null;
-  const octets = await lireObjet(storageKey).catch((err: unknown) => {
+async function tailleDe(image: ImageRangee | null | undefined): Promise<TailleImage | null> {
+  if (!image) return null;
+  const octets = await lireObjet(image.cle).catch((err: unknown) => {
     logger.warn("Logo illisible : sa place n'a pas pu suivre", {
-      storageKey,
+      storageKey: image.cle,
       erreur: err instanceof Error ? err.message : String(err),
     });
     return null;
   });
-  return octets ? tailleDuLogo({ octets, mime }) : null;
-}
-
-async function etatDesLogos(ctx: Ctx): Promise<EtatDesLogos> {
-  return { ok: true, ...(await sesLogos(ctx)) };
+  return octets ? tailleDuLogo({ octets, mime: image.mime }) : null;
 }
 
 /**
@@ -344,65 +390,30 @@ async function etatDesLogos(ctx: Ctx): Promise<EtatDesLogos> {
  * **L'image d'abord, la ligne ensuite** ; un refus (déjà quatre) efface
  * l'image rangée pour rien.
  */
-export async function ajouterLogoAction(formData: FormData): Promise<EtatDesLogos> {
+export async function ajouterLogoAction(formData: FormData): Promise<EtatDesAllures> {
   const ctx = await getCurrentCtx();
   try {
     await exigerProprietaire(ctx, "ajouter un logo aux documents");
+    const document = exigerUnDocument(formData.get("document"));
     const recue = await imageRecue(ctx, formData);
     if (!recue.ok) return recue;
 
-    const entreprise = await getEntreprise(ctx);
-    if (!entreprise?.logoStorageKey) {
-      const objet = await enregistrerObjet(
-        `entreprises/${ctx.entrepriseId}/logo`,
-        recue.octets,
-        recue.extension,
-        recue.mime
-      );
-      await mettreAJourEntreprise(ctx, { logo: { storageKey: objet.storageKey, mime: recue.mime } });
-      declarerLEcriture();
-      return etatDesLogos(ctx);
-    }
-
-    const enPlus = await logosEnPlusDe(ctx);
-    if (enPlus.length >= LOGOS_AU_PLUS - 1) return { ok: false, raison: QUATRE_AU_PLUS };
-    const tailleDuSien = await tailleDe(entreprise.logoStorageKey, entreprise.logoMime);
-    const tailles = [
-      { id: null, taille: tailleDuSien },
-      ...(await Promise.all(
-        enPlus.map(async (l) => ({ id: l.id, taille: await tailleDe(l.storageKey, l.mime) }))
-      )),
-    ];
-    const place = placeDUnNouveau(
-      boitesAllumees(lirePlaces(entreprise.docPlaces), tailles),
-      recue.taille.largeur,
-      recue.taille.hauteur
-    );
+    const avant = await sesReglages(ctx, document);
+    if (!sonLogo(avant)) return repondre(await avecSonImage(ctx, document, "logo", recue, avecSonLogo));
+    if (avant.logos.length >= LOGOS_AU_PLUS) return { ok: false, raison: QUATRE_AU_PLUS };
+    const tailles = await Promise.all(avant.logos.map(async (l) => ({ id: l.id, taille: await tailleDe(l) })));
+    const place = placeDUnNouveau(boitesAllumees(avant.places, tailles), recue.taille.largeur, recue.taille.hauteur);
     // Le sien s'écrit à la place du jour s'il n'en avait pas : le nouveau a
     // besoin d'une page où se tenir. Illisible, le sien ne se dessine pas, et
     // n'importe quelle taille fait l'affaire.
-    const sienDuJour = placeDuJour(
-      tailleDuSien?.largeur ?? recue.taille.largeur,
-      tailleDuSien?.hauteur ?? recue.taille.hauteur
+    const tailleDuSien = tailles.find((t) => t.id === null)?.taille ?? recue.taille;
+    const sienDuJour = placeDuJour(tailleDuSien.largeur, tailleDuSien.hauteur);
+    const id = randomUUID();
+    // Le compte se refait DANS la transaction : l'écran a pu en ajouter un entre-temps.
+    return repondre(
+      await avecSonImage(ctx, document, "logos", recue, (r, image) => avecUnAutreLogo(r, id, image, sienDuJour, place)),
+      QUATRE_AU_PLUS
     );
-
-    const objet = await enregistrerObjet(
-      `entreprises/${ctx.entrepriseId}/logos`,
-      recue.octets,
-      recue.extension,
-      recue.mime
-    );
-    const ajoute = await ajouterUnLogoEnPlus(
-      ctx,
-      { storageKey: objet.storageKey, mime: recue.mime },
-      (places, id) => avecUnLogoEnPlus(places, sienDuJour, id, place)
-    );
-    if (!ajoute) {
-      await supprimerObjet(objet.storageKey);
-      return { ok: false, raison: QUATRE_AU_PLUS };
-    }
-    declarerLEcriture();
-    return etatDesLogos(ctx);
   } catch (err) {
     logger.error("Ajout d'un logo impossible", {
       erreur: err instanceof Error ? err.message : String(err),
@@ -415,64 +426,26 @@ export async function ajouterLogoAction(formData: FormData): Promise<EtatDesLogo
  * « Changer » : le sien (pas de champ `logo`) ou un logo en plus (son
  * identifiant). **Il garde sa place et sa hauteur ; sa largeur suit l'image**
  * (la planche, `apresLeChangementDe`).
- *
- * **L'ancien fichier est supprimé APRÈS que le nouveau soit écrit en base.**
- * L'inverse — effacer puis écrire — laisse, si l'écriture tombe, une entreprise
- * qui pointe vers une image qui n'existe plus : le devis partirait sans logo et
- * personne ne saurait pourquoi.
  */
-export async function changerLogoAction(formData: FormData): Promise<EtatDesLogos> {
+export async function changerLogoAction(formData: FormData): Promise<EtatDesAllures> {
   const ctx = await getCurrentCtx();
   try {
     await exigerProprietaire(ctx, "changer le logo des documents");
+    const document = exigerUnDocument(formData.get("document"));
     const id = formData.get("logo");
     if (id !== null && !estUnIdentifiantDeLogo(id)) return { ok: false, raison: LOGO_PARTI };
     const recue = await imageRecue(ctx, formData);
     if (!recue.ok) return recue;
 
-    if (id === null) {
-      const avant = await getEntreprise(ctx);
-      const tailleAvant = await tailleDe(avant?.logoStorageKey ?? null, avant?.logoMime ?? null);
-      const places = lirePlaces(avant?.docPlaces);
-      const objet = await enregistrerObjet(
-        `entreprises/${ctx.entrepriseId}/logo`,
-        recue.octets,
-        recue.extension,
-        recue.mime
-      );
-      await mettreAJourEntreprise(ctx, {
-        logo: { storageKey: objet.storageKey, mime: recue.mime },
-        ...(places && tailleAvant
-          ? { places: apresLeChangementDe(places, null, tailleAvant, recue.taille) }
-          : {}),
-      });
-      if (avant?.logoStorageKey) await supprimerObjet(avant.logoStorageKey);
-      declarerLEcriture();
-      return etatDesLogos(ctx);
-    }
-
-    const avant = (await logosEnPlusDe(ctx)).find((l) => l.id === id);
+    const avant = (await sesReglages(ctx, document)).logos.find((l) => l.id === id);
     if (!avant) return { ok: false, raison: LOGO_PARTI };
-    const tailleAvant = await tailleDe(avant.storageKey, avant.mime);
-    const objet = await enregistrerObjet(
-      `entreprises/${ctx.entrepriseId}/logos`,
-      recue.octets,
-      recue.extension,
-      recue.mime
+    const tailleAvant = await tailleDe(avant);
+    return repondre(
+      await avecSonImage(ctx, document, id === null ? "logo" : "logos", recue, (r, image) =>
+        avecUneAutreImage(r, id, image, tailleAvant, recue.taille)
+      ),
+      LOGO_PARTI
     );
-    const ancienne = await changerUnLogoEnPlus(
-      ctx,
-      id,
-      { storageKey: objet.storageKey, mime: recue.mime },
-      (places) => (tailleAvant ? apresLeChangementDe(places, id, tailleAvant, recue.taille) : places)
-    );
-    if (ancienne === null) {
-      await supprimerObjet(objet.storageKey);
-      return { ok: false, raison: LOGO_PARTI };
-    }
-    await supprimerObjet(ancienne);
-    declarerLEcriture();
-    return etatDesLogos(ctx);
   } catch (err) {
     logger.error("Enregistrement du logo impossible", {
       erreur: err instanceof Error ? err.message : String(err),
@@ -491,43 +464,22 @@ export async function changerLogoAction(formData: FormData): Promise<EtatDesLogo
  * plus son rapport : la place reste, l'image seule change.
  *
  * **L'image passe par la porte du logo** (`imageRecue`) : elle part sur chaque
- * page de chaque devis, ses métadonnées n'ont pas à voyager avec. L'ancien
- * fichier s'efface APRÈS l'écriture, comme pour le logo.
+ * page de chaque document, ses métadonnées n'ont pas à voyager avec.
  */
-export async function changerFondAction(formData: FormData): Promise<EtatDesLogos> {
+export async function changerFondAction(formData: FormData): Promise<EtatDesAllures> {
   const ctx = await getCurrentCtx();
   try {
     await exigerProprietaire(ctx, "changer l'image du fond des documents");
+    const document = exigerUnDocument(formData.get("document"));
     const recue = await imageRecue(ctx, formData);
     if (!recue.ok) return recue;
 
-    const avant = await getEntreprise(ctx);
-    const places = lirePlaces(avant?.docPlaces);
+    const avant = await sesReglages(ctx, document);
     // L'image que le fond portait jusqu'ici : la sienne propre, ou son logo.
-    const tailleAvant =
-      places?.fond?.autre && avant?.fondStorageKey
-        ? await tailleDe(avant.fondStorageKey, avant.fondMime)
-        : await tailleDe(avant?.logoStorageKey ?? null, avant?.logoMime ?? null);
-    const rapportApres = recue.taille.largeur / recue.taille.hauteur;
-
-    const objet = await enregistrerObjet(
-      `entreprises/${ctx.entrepriseId}/fond`,
-      recue.octets,
-      recue.extension,
-      recue.mime
+    const tailleAvant = await tailleDe(avant.fond ?? sonLogo(avant));
+    return repondre(
+      await avecSonImage(ctx, document, "fond", recue, (r, image) => avecUneImageDeFond(r, image, tailleAvant, recue.taille))
     );
-    const ancienne = await poserLImageDuFond(ctx, { storageKey: objet.storageKey, mime: recue.mime }, (lues) => {
-      const fond = lues?.fond;
-      const place = !fond
-        ? fondDuJour(rapportApres, true)
-        : tailleAvant
-          ? fondAvecUneAutreImage(fond, tailleAvant.largeur / tailleAvant.hauteur, rapportApres, true)
-          : { ...fond, autre: true };
-      return { ...(lues ?? {}), fond: { ...place, visible: true } };
-    });
-    if (ancienne && ancienne !== objet.storageKey) await supprimerObjet(ancienne);
-    declarerLEcriture();
-    return etatDesLogos(ctx);
   } catch (err) {
     logger.error("Enregistrement de l'image du fond impossible", {
       erreur: err instanceof Error ? err.message : String(err),
@@ -540,32 +492,17 @@ export async function changerFondAction(formData: FormData): Promise<EtatDesLogo
  * « Mon logo » : le fond reprend son logo, à la même largeur et au même
  * centre, et l'image qu'il lui avait donnée s'efface (rien ne la lit plus).
  */
-export async function fondSurMonLogoAction(): Promise<EtatDesLogos> {
+export async function fondSurMonLogoAction(document: DocumentHabille): Promise<EtatDesAllures> {
   const ctx = await getCurrentCtx();
   try {
     await exigerProprietaire(ctx, "rendre son logo au fond des documents");
-    const avant = await getEntreprise(ctx);
-    if (!avant?.logoStorageKey) return { ok: false, raison: "Choisissez d'abord votre logo." };
-    const tailleDuSien = await tailleDe(avant.logoStorageKey, avant.logoMime);
-    const tailleAvant = await tailleDe(avant.fondStorageKey, avant.fondMime);
-
-    const ancienne = await poserLImageDuFond(ctx, null, (lues) => {
-      const fond = lues?.fond;
-      if (!fond) return lues;
-      const place =
-        tailleAvant && tailleDuSien
-          ? fondAvecUneAutreImage(
-              fond,
-              tailleAvant.largeur / tailleAvant.hauteur,
-              tailleDuSien.largeur / tailleDuSien.hauteur,
-              false
-            )
-          : { ...fond, autre: false };
-      return { ...lues, fond: place };
-    });
-    if (ancienne) await supprimerObjet(ancienne);
-    declarerLEcriture();
-    return etatDesLogos(ctx);
+    exigerUnDocument(document);
+    const avant = await sesReglages(ctx, document);
+    const sien = sonLogo(avant);
+    if (!sien) return { ok: false, raison: "Choisissez d'abord votre logo." };
+    const tailleDuSien = await tailleDe(sien);
+    const tailleAvant = await tailleDe(avant.fond);
+    return repondre(await reglerUnDocument(ctx, document, (r) => fondSurSonLogo(r, tailleAvant, tailleDuSien)));
   } catch (err) {
     logger.error("Retour du fond sur son logo impossible", {
       erreur: err instanceof Error ? err.message : String(err),
@@ -584,28 +521,16 @@ export async function fondSurMonLogoAction(): Promise<EtatDesLogos> {
  * éteint avec une place, seule la visibilité change : sa place, son angle et
  * son intensité l'attendent.
  */
-export async function basculerFondAction(visible: boolean): Promise<EtatDesLogos> {
+export async function basculerFondAction(document: DocumentHabille, visible: boolean): Promise<EtatDesAllures> {
   const ctx = await getCurrentCtx();
   try {
     await exigerProprietaire(ctx, "allumer le fond des documents");
+    exigerUnDocument(document);
     if (typeof visible !== "boolean") return { ok: false, raison: NON_ENREGISTREE };
-    const e = await getEntreprise(ctx);
-    const deja = lirePlaces(e?.docPlaces)?.fond;
-    let premiere: PlacesDuPapier["fond"] | undefined;
-    if (!deja && visible) {
-      const autre = !!e?.fondStorageKey;
-      const taille = autre
-        ? await tailleDe(e?.fondStorageKey ?? null, e?.fondMime ?? null)
-        : await tailleDe(e?.logoStorageKey ?? null, e?.logoMime ?? null);
-      premiere = fondDuJour(taille ? taille.largeur / taille.hauteur : 1, autre);
-    }
-    await changerLesPlaces(ctx, (lues) => {
-      const fond = lues?.fond ?? premiere;
-      return fond ? { ...(lues ?? {}), fond: { ...fond, visible } } : lues;
-    });
-    // L'aperçu de L'allure se relit, comme après « Placer mon logo ».
-    declarerLEcriture();
-    return etatDesLogos(ctx);
+    const avant = await sesReglages(ctx, document);
+    // L'image ne se lit que pour la première place, la seule qui en dépende.
+    const image = visible && !avant.places?.fond ? await tailleDe(avant.fond ?? sonLogo(avant)) : null;
+    return repondre(await reglerUnDocument(ctx, document, (r) => fondBascule(r, visible, image)));
   } catch (err) {
     logger.error("Bascule du fond de page impossible", {
       erreur: err instanceof Error ? err.message : String(err),
@@ -643,22 +568,22 @@ export async function basculerFondAction(visible: boolean): Promise<EtatDesLogos
 export async function reprendreAllurePhotoAction(
   formData: FormData
 ): Promise<
-  | {
+  | ({
       ok: true;
       repris: string[];
       reserve: string | null;
-      allure: Allure;
       /** Où la page montre le logo, à découper sur le téléphone ; `null` : aucun. */
       logo: CadreDeLaPage | null;
       /** Où la page le reprend en fond, ou `null`. */
       fondDeLaPage: CadreDeLaPage | null;
-    }
+    } & AlluresMontrees)
   | { ok: false; raison: string }
 > {
   const ctx = await getCurrentCtx();
   try {
     await exigerProprietaire(ctx, "reprendre l'allure d'un document photographié");
 
+    const document = exigerUnDocument(formData.get("document"));
     const fichier = formData.get("fichier");
     if (!(fichier instanceof File)) return { ok: false, raison: "Aucune image reçue." };
 
@@ -674,9 +599,10 @@ export async function reprendreAllurePhotoAction(
     const lu = await lireAllureDevis(pret.document.octets.toString("base64"), pret.document.mimeType);
     if (!lu.ok) return { ok: false, raison: lu.raison };
 
-    const repris = await reprendreAllureLue(ctx, lu.allure);
-    declarerLEcriture();
-    return { ok: true, ...repris, logo: lu.allure.logo, fondDeLaPage: lu.allure.fondDeLaPage };
+    const { repris, reserve, changement } = await reprendreAllureLue(ctx, document, lu.allure);
+    const etat = await repondre(changement);
+    if (!etat.ok) return etat;
+    return { ...etat, repris, reserve, logo: lu.allure.logo, fondDeLaPage: lu.allure.fondDeLaPage };
   } catch (err) {
     logger.error("Reprise de l'allure depuis une photo impossible", {
       erreur: err instanceof Error ? err.message : String(err),
@@ -698,13 +624,13 @@ export async function reprendreAllurePhotoAction(
  * **L'image passe par la porte du logo** (`imageRecue`) : le format, la
  * limite, le nettoyage, la taille lue par le PDF. **Les cadres se relisent**
  * (`cadreDeLaPage`), et les places se bornent comme sur « Placer mon logo »
- * (`placesDeLaPhoto`) : rien n'est cru sur parole. Les anciens fichiers
- * s'effacent APRÈS l'écriture, la règle du logo.
+ * (`placesDeLaPhoto`) : rien n'est cru sur parole.
  */
-export async function prendreLeLogoDeLaPhotoAction(formData: FormData): Promise<EtatDesLogos> {
+export async function prendreLeLogoDeLaPhotoAction(formData: FormData): Promise<EtatDesAllures> {
   const ctx = await getCurrentCtx();
   try {
     await exigerProprietaire(ctx, "prendre le logo d'un document photographié");
+    const document = exigerUnDocument(formData.get("document"));
     const enCadre = (v: FormDataEntryValue | null) => (typeof v === "string" ? cadreDeLaPage(v.split(",").map(Number)) : null);
     const cadre = enCadre(formData.get("cadre"));
     const fondEnvoye = formData.get("fond");
@@ -716,20 +642,9 @@ export async function prendreLeLogoDeLaPhotoAction(formData: FormData): Promise<
     const recue = await imageRecue(ctx, formData);
     if (!recue.ok) return recue;
 
-    const objet = await enregistrerObjet(
-      `entreprises/${ctx.entrepriseId}/logo`,
-      recue.octets,
-      recue.extension,
-      recue.mime
+    return repondre(
+      await avecSonImage(ctx, document, "logo", recue, (r, image) => avecLeLogoDeLaPhoto(r, image, recue.taille, cadre, fond))
     );
-    const anciennes = await prendreLeLogoDUnePhoto(ctx, { storageKey: objet.storageKey, mime: recue.mime }, fond !== null, (lues) =>
-      placesDeLaPhoto(lues, recue.taille.largeur / recue.taille.hauteur, cadre, fond)
-    );
-    for (const cle of anciennes) await supprimerObjet(cle);
-    // L'aperçu de L'allure se relit, comme après « Placer mon logo » : toute
-    // écriture se déclare par une seule porte (§717).
-    declarerLEcriture();
-    return etatDesLogos(ctx);
   } catch (err) {
     logger.error("Le logo de la photo n'a pas pu être pris", {
       erreur: err instanceof Error ? err.message : String(err),
@@ -739,19 +654,17 @@ export async function prendreLeLogoDeLaPhotoAction(formData: FormData): Promise<
 }
 
 /**
- * « Retirer » : le sien (`id` à `null`) ou un logo en plus. Le fichier part
- * avec la ligne : rien ne le lit plus. Le sien retiré, le suivant devient le
- * premier, là où il était (`retirerUnLogo`).
+ * « Retirer » : le sien (`id` à `null`) ou un logo en plus. Le sien retiré, le
+ * suivant devient le premier, là où il était (`sansCeLogo`).
  */
-export async function retirerLogoAction(id: string | null): Promise<EtatDesLogos> {
+export async function retirerLogoAction(document: DocumentHabille, id: string | null): Promise<EtatDesAllures> {
   const ctx = await getCurrentCtx();
   try {
     await exigerProprietaire(ctx, "retirer le logo des documents");
+    exigerUnDocument(document);
     if (id !== null && !estUnIdentifiantDeLogo(id)) return { ok: false, raison: LOGO_PARTI };
-    const ancienne = await retirerUnLogo(ctx, id);
-    if (ancienne) await supprimerObjet(ancienne);
-    declarerLEcriture();
-    return etatDesLogos(ctx);
+    // Déjà retiré ailleurs : rien à faire, et l'écran reçoit ce que la base porte.
+    return repondre(await reglerUnDocument(ctx, document, (r) => sansCeLogo(r, id)));
   } catch (err) {
     logger.error("Retrait du logo impossible", {
       erreur: err instanceof Error ? err.message : String(err),
@@ -763,26 +676,20 @@ export async function retirerLogoAction(id: string | null): Promise<EtatDesLogos
 /**
  * LE LOGO À SA PLACE — sa planche du 8 décembre 2026, codée le 9.
  *
- * L'écran « Placer mon logo » enregistre au fur et à mesure, à la fin de
- * chaque geste : `null` quand il revient à la place d'aujourd'hui (c'est
- * l'écran qui le sait, il a les images sous les yeux), sinon leurs places.
- *
- * **Rien n'est cru sur parole** : `placerLesLogos` ne garde que les logos qui
- * existent, et relit le tout par `lirePlaces` ; ce qui ne se relit pas
- * s'écrit `null`.
+ * L'écran « Placer mon logo » envoie à la fin de chaque geste : `null` quand
+ * il revient à la place d'aujourd'hui (c'est l'écran qui le sait, il a les
+ * images sous les yeux), sinon leurs places. Rien n'est cru sur parole
+ * (`placesGardees`).
  */
-export async function placerLogoAction(
-  saisie: PlacesDuPapier | null
-): Promise<{ ok: true } | { ok: false; raison: string }> {
+export async function placerLogoAction(document: DocumentHabille, saisie: PlacesDuPapier | null): Promise<EtatDesAllures> {
   const ctx = await getCurrentCtx();
   try {
     await exigerProprietaire(ctx, "placer le logo sur les documents");
-    await placerLesLogos(ctx, saisie);
+    exigerUnDocument(document);
     // **L'aperçu de L'allure se relit au retour** (9 décembre 2026). La flèche
     // y ramène en reculant (`FlecheRetour`), et Next rend alors la page telle
-    // qu'il l'avait gardée : le logo y restait à son ancienne place, ou caché.
-    declarerLEcriture();
-    return { ok: true };
+    // qu'il l'avait gardée : `repondre` déclare l'écriture.
+    return repondre(await reglerUnDocument(ctx, document, (r) => ({ ...r, places: placesGardees(saisie, r) })));
   } catch (err) {
     logger.error("Enregistrement de la place du logo impossible", {
       erreur: err instanceof Error ? err.message : String(err),

@@ -1,12 +1,12 @@
 import { adresseEnvoyable, adresseNormalisee } from "@/lib/donner-un-acces";
 import { nombreAccorde } from "@/lib/accord";
 import { nombreEcrit } from "@/lib/chiffre-saisi";
-import { fournisseurDeLaPiece, motDeLaPiece, rienAArreter, titreDeLaPiece, titreDeLEntree, type PieceDeLaLigne } from "@/lib/pour-mon-comptable";
+import { fournisseurDeLaPiece, motDeLaPiece, nomChezLeComptable, rienAArreter, titreDeLaPiece, titreDeLEntree, type PieceDeLaLigne } from "@/lib/pour-mon-comptable";
 import type { RangDuRegistre } from "@/lib/dossier-du-comptable";
 import { enEuros } from "@/lib/euros";
 import { exerciceDuJour, finDExerciceEnMots } from "@/lib/exercice";
 import { duJourAuJourEnEntier, jourDeLettre, jourEtMois } from "@/lib/jour";
-import { enCapitale } from "@/lib/capitale";
+import { enCapitale, enMinuscule } from "@/lib/capitale";
 
 /**
  * L'ACCÈS PERMANENT DU COMPTABLE — les règles, sans base ni écran.
@@ -210,7 +210,6 @@ export type LigneEnCours = PieceDeLaLigne & {
  */
 export type RangDuCabinet = { cle: string; jour: string; nom: string; situation: string; montant: string; sansPiece: boolean; ouvre: string | null };
 
-const minuscule = (t: string) => t.charAt(0).toLocaleLowerCase("fr-FR") + t.slice(1);
 const leJour = (jour: string) => `Le ${jourEtMois(jour)}`;
 const signe = (l: Pick<LigneEnCours, "sens" | "montant">) => `${l.sens === "entree" ? "+" : "\u2212"}${enEuros(l.montant)}`;
 
@@ -241,7 +240,10 @@ export function rangsDuDossierEnCours(a: { lignes: readonly LigneEnCours[]; vent
     .filter((l) => l.sens === "sortie" && !l.paieUnAchatDAilleurs)
     .filter((l) => (l.justification === "ticket" && l.ticket) || (l.justification === "facture" && l.factureRecue) || (l.justification === "facture_hors_atlas" && l.pieceJointe))
     .map((l) => {
-      return { cle: l.id, jour: l.jour, nom: titreDeLaPiece(l), situation: `${leJour(l.jour)}.`, montant: signe(l), sansPiece: false, ouvre: l.piece ? l.id : null };
+      // Un ticket entré seul dit comment il a été payé (son choix B du
+      // 22 décembre 2026) ; payé par une ligne, c'est la rangée de la banque
+      // qui le dit.
+      return { cle: l.id, jour: l.jour, nom: l.origine === "ticket" ? nomChezLeComptable(l) : titreDeLaPiece(l), situation: `${leJour(l.jour)}.`, montant: signe(l), sansPiece: false, ouvre: l.piece ? l.id : null };
     });
   const banque = a.lignes.filter((l) => l.origine === "banque").map((l) => {
     const fournisseur = fournisseurDeLaPiece(l);
@@ -249,7 +251,7 @@ export function rangsDuDossierEnCours(a: { lignes: readonly LigneEnCours[]; vent
       cle: l.id,
       jour: l.jour,
       nom: titreDeLEntree(l) || "Ligne sans libellé",
-      situation: l.aJustifier ? `${leJour(l.jour)}, sans pièce.` : `${leJour(l.jour)}, ${minuscule(motDeLaPiece(l))}${fournisseur ? ` ${fournisseur}` : ""}.`,
+      situation: l.aJustifier ? `${leJour(l.jour)}, sans pièce.` : `${leJour(l.jour)}, ${enMinuscule(motDeLaPiece(l))}${fournisseur ? ` ${fournisseur}` : ""}.`,
       montant: signe(l),
       sansPiece: l.aJustifier,
       // Le virement d'un client montre la facture qu'il paie, même émise avant le dossier.

@@ -1,4 +1,5 @@
 import { intituleDuCompte, nomCategorie, type CleCompta } from "./categories-comptables";
+import { enMinuscule } from "./capitale";
 import { codeDuTiers, surplusDeLaLigne, tauxEnMots, type CleDuMoyen, type LigneComptable, type RangDuRegistre, type ReglementDeFacture, type ReglementDuDossier } from "./dossier-du-comptable";
 import type { MoyenDePaiement } from "./acomptes-facture";
 import type { Correction } from "./ecritures-correctives";
@@ -457,7 +458,7 @@ export function libelleDuReglement(r: Pick<ReglementDuDossier, "moyen" | "numero
 export function libelleDeLAnnulation(c: Pick<Correction, "moyen" | "numero" | "jourDOrigine" | "client" | "acompteHt">): string {
   const mots = reglementEnMots(c.acompteHt === null ? "Règlement" : "Acompte", c.moyen, c.numero);
   const article = c.acompteHt === null ? "du " : "de l'";
-  return `Annulation ${article}${mots.charAt(0).toLowerCase()}${mots.slice(1)} du ${jourNumerique(c.jourDOrigine)}, ${c.client}`;
+  return `Annulation ${article}${enMinuscule(mots)} du ${jourNumerique(c.jourDOrigine)}, ${c.client}`;
 }
 
 /** « Règlement par chèque n° 1234567 », « Acompte par virement » : ce que le comptable lit sur sa ligne. */

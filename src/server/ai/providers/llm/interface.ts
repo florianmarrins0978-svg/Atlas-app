@@ -17,7 +17,12 @@ export type FinDeReponse = "complet" | "tronque";
 
 export type ResultatLLM =
   | { succes: true; texte: string; fin?: FinDeReponse }
-  | { succes: false; erreur: ErreurIA };
+  // `debut` : ce qu'une lecture d'image avait écrit quand son plafond l'a
+  // arrêtée. **Un échec, et non une réussite à vérifier** : onze lecteurs
+  // devaient penser à regarder `fin`, et sept l'oubliaient, en accusant la
+  // photo. Seul celui qui sait se servir d'un début (le document montré à
+  // l'assistant) le réclame.
+  | { succes: false; erreur: ErreurIA; debut?: string };
 
 // --- Extension additive (Lot IA-02) : usage d'outils --------------------
 // N'affecte pas genererTexte() ni ses appelants existants (extraction).
@@ -45,7 +50,7 @@ export type DefinitionOutil = {
 };
 
 export type ResultatLLMAvecOutils =
-  | { succes: true; type: "texte"; texte: string }
+  | { succes: true; type: "texte"; texte: string; fin?: FinDeReponse }
   // **Plusieurs appels d'un coup** : « Huguette Groupiron » demande à la fois
   // le client, ses chantiers et ses devis. Les servir un par un coûtait un
   // aller-retour chacun sur un budget de huit.
@@ -127,22 +132,20 @@ export type ImagePourLecture = {
  * l'application pour changer de modèle. Absent, le fournisseur garde son
  * défaut : rien ne change pour la lecture des tickets.
  *
- * **`maxTokens` se règle parce qu'un ticket et une observation ne pèsent pas
- * pareil.** 512 suffit à cinq champs de ticket ; une observation de diagnostic
- * porte une liste de signes, et un plafond trop bas la tronque au milieu d'un
- * JSON — qui devient alors illisible, sans que rien ne dise pourquoi.
+ * **`maxTokens` est obligatoire : chaque lecture dit la place de SA réponse.**
+ * Un raccourci (`lireImage`) la fixait à 512 pour tout le monde, du temps où un
+ * ticket rendait cinq champs. Le croquis y a été coupé (21 octobre 2026), puis
+ * le ticket lui-même le jour où il a recopié ses lignes (22 décembre), chaque
+ * fois sans que l'appelant voie ce plafond. Il n'y a plus de raccourci, ni de
+ * valeur par défaut.
  */
 export type OptionsVision = {
-  maxTokens?: number;
+  maxTokens: number;
   modele?: string;
 };
 
 export interface FournisseurVision {
-  lireImage?(systeme: string, consigne: string, image: ImagePourLecture): Promise<ResultatLLM>;
-
-  // --- Extension additive (20 août 2026) : PLUSIEURS images ----------------
-  //
-  // **Pourquoi elle est arrivée après `lireImage`.** Le diagnostic végétal peut
+  // **Une ou plusieurs images** (20 août 2026) : le diagnostic végétal peut
   // demander UNE photo complémentaire — « photographiez le dessous de la
   // feuille » — et doit alors présenter les deux ensemble : séparées, la
   // seconde perdrait le contexte de la première, et c'est justement leur
@@ -155,6 +158,6 @@ export interface FournisseurVision {
     systeme: string,
     consigne: string,
     images: ImagePourLecture[],
-    options?: OptionsVision
+    options: OptionsVision
   ): Promise<ResultatLLM>;
 }

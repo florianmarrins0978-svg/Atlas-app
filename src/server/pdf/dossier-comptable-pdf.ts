@@ -14,7 +14,7 @@ import { motDuTicket } from "@/lib/achat-tva";
 import { libelleMotif, motDeLAcompte, suiteDeLaPiece, ecartSignale, totalSigne, type Categorie, type Ecart, type Motif } from "@/lib/pour-mon-comptable";
 import { duJourAuJour, duJourAuJourEnEntier, jourDeLettre, jourEtMoisEnChiffres, jourNumerique } from "@/lib/jour";
 import { periodeDuDossier } from "@/lib/acces-comptable";
-import { enCapitale } from "@/lib/capitale";
+import { enCapitale, enMinuscule } from "@/lib/capitale";
 
 /**
  * LE DOSSIER DU COMPTABLE, EN PDF : rangé par catégorie, avec son registre des
@@ -259,8 +259,6 @@ const signe = (l: LignePourLeDossier) => `${l.sens === "entree" ? "+" : "-"}${eu
 const somme = <X>(xs: readonly X[], f: (x: X) => number) => xs.reduce((s, x) => s + f(x), 0);
 /** Un total avec son signe, la règle des écrans (`totalSigne`), le trait d'union en plus. */
 const signeDuTotal = (c: number, sens: LignePourLeDossier["sens"]) => totalSigne(c, sens, "-");
-/** « impôts, cotisations » : le mot d'un motif au milieu d'une phrase. */
-const enMinuscule = (t: string) => `${t.charAt(0).toLocaleLowerCase("fr-FR")}${t.slice(1)}`;
 
 /**
  * « du 1ᵉʳ janvier au 25 octobre » dans une même année, « le 1ᵉʳ décembre »
@@ -700,7 +698,7 @@ function categorie(c: Composition, d: DonneesDossier, k: CleCompta, lignes: Lign
     { t: signeDuTotal(ttc, sens), police: p.gras, teinte: sens === "entree" ? ENTREE : SORTIE },
   ];
   const compte = lignes[0]!.compte;
-  const colonne = colonneDuPaiement(lignes);
+  const colonne = colonneDuPaiement(lignes.some((l) => l.sansLigne));
   let pg = pageDeCategorie(c, k, compte, false, bilan, motDeLaCategorie(k, lignes, d), colonne);
   const premiere = pg.page;
   const changer = () => {

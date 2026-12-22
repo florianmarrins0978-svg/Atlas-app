@@ -195,6 +195,26 @@ async function main() {
     }
   });
 
+  await test("une réponse coupée par son plafond le dit, au lieu de s'arrêter au milieu d'une phrase", async () => {
+    try {
+      for (const [fin, attendu] of [["tronque", "Voici vos trois cha\n\n(Réponse coupée ici. Demandez-moi la suite.)"], ["complet", "Voici vos trois cha"]] as const) {
+        _reinitialiserFabriqueLLM({
+          nom: "coupe",
+          async genererTexte() {
+            return { succes: true, texte: "" };
+          },
+          async genererAvecOutils() {
+            return { succes: true, type: "texte", texte: "Voici vos trois cha", fin };
+          },
+        });
+        const reponse = await poserQuestion(A, null, [], "Mes chantiers ?");
+        assert.equal(reponse.succes && reponse.texte, attendu);
+      }
+    } finally {
+      _reinitialiserFabriqueLLM(null);
+    }
+  });
+
   // --- Ce que seule la capture avait vu -----------------------------------
 
   await test("JAMAIS de JSON à l'écran — sa capture en montrait deux, accolades comprises", async () => {

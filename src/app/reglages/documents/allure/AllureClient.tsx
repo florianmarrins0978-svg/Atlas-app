@@ -19,7 +19,11 @@ import { ACCEPT_PHOTOS_OU_PDF } from "@/lib/exif";
 import { logoPret } from "@/components/atlas/logo-pret";
 import { logoEnPng, preparerLeDocument } from "@/components/atlas/photo-du-devis";
 import { decouperLeLogo, type CadreDeLaPage } from "@/lib/logo-de-la-photo";
-import { LOGOS_AU_PLUS, type LogoPose, type PlacesDuPapier } from "@/lib/places-du-papier";
+import { LOGOS_AU_PLUS } from "@/lib/places-du-papier";
+import { adresseDe, motDeValider, reglagesPareils, type AlluresMontrees, type DocumentHabille } from "@/lib/reglages-du-papier";
+import { retoucherLAdresse } from "@/components/atlas/journal-navigateur";
+import BarreEnregistrer from "@/components/atlas/BarreEnregistrer";
+import RailDeChoix from "@/components/atlas/RailDeChoix";
 import Interrupteur from "@/components/atlas/Interrupteur";
 import {
   ajouterLogoAction,
@@ -28,16 +32,18 @@ import {
   changerLogoAction,
   fondSurMonLogoAction,
   majAllureAction,
+  memeChosePourLaFactureAction,
   prendreLeLogoDeLaPhotoAction,
   reprendreAllurePhotoAction,
   retirerLogoAction,
-  type EtatDesLogos,
+  validerLesAlluresAction,
+  type EtatDesAllures,
 } from "../actions";
 import PastilleAjout from "@/components/atlas/PastilleAjout";
 import Paquet from "@/components/atlas/reglages/Paquet";
 import PlageTon, { teintesDuTon } from "@/components/atlas/reglages/PlageTon";
 import { Couleur } from "@/components/atlas/Couleur";
-import { Enregistre, EXEMPLE_NUMERO, Feuille } from "../pieces";
+import { EXEMPLE_NUMERO, Feuille, ombrePapier } from "../pieces";
 import Picto from "@/components/atlas/reglages/Picto";
 
 /**
@@ -52,9 +58,13 @@ import Picto from "@/components/atlas/reglages/Picto";
  * sort pas : cet écran vit SOUS « Devis & factures ». **Le devis et la facture
  * seulement** : la feuille de chantier est interne, et il ne l'a pas demandée.
  *
- * **L'allure s'enregistre SEULE, dès qu'il touche une couleur.** Les conditions
- * engagent l'entreprise ; une couleur ne lie personne. Les faire attendre le
- * même bouton obligerait à valider des conditions pour changer un fond de page.
+ * **Le devis et la facture ont chacun la leur, et « Valider » les applique**
+ * (sa demande du 22 décembre 2026, planche
+ * `appli/soignee/la-meme-chose-pour-la-facture.html`). Chaque geste s'écrit
+ * tout de suite dans un brouillon, gardé en base : fermer le téléphone ne perd
+ * rien, et l'allure d'aucun document ne change avant son « Valider ». Les
+ * mentions lues sur une photo du devis, elles, s'écrivent aussitôt
+ * (`reprendreAllureLue`) : elles vivent dans « Ce qui s'imprime ».
  *
  * **Rangée d'après la planche des Réglages soignés** (26 octobre 2026) : les
  * deux photos côte à côte, chacune sa couleur ; les polices écrites dans leur
@@ -86,30 +96,28 @@ const PHOTOS = [
   { quoi: "facture", libelle: "Photographier ma facture", ton: "vert" },
 ] as const;
 
+const DOCUMENTS = [
+  { valeur: "devis", repere: "allure-document-devis", contenu: "Devis" },
+  { valeur: "facture", repere: "allure-document-facture", contenu: "Facture" },
+] as const;
+
 export default function AllureClient({
-  allureInitiale,
-  logosInitiaux,
-  placesInitiales,
-  fondInitial,
+  alluresInitiales,
+  documentInitial,
   entrepriseNom,
   formatNumero,
 }: {
-  allureInitiale: Allure;
-  /** Ses logos, le sien d'abord (`sesLogos`). */
-  logosInitiaux: LogoPose[];
-  /** Où il les a placés, sur l'écran « Placer mon logo ». */
-  placesInitiales: PlacesDuPapier | null;
-  /** L'image propre du fond de page, ou `null` : il porte son logo. */
-  fondInitial: string | null;
+  /** Ses deux documents, tels qu'il les règle, et ceux qui attendent « Valider ». */
+  alluresInitiales: AlluresMontrees;
+  documentInitial: DocumentHabille;
   entrepriseNom: string;
   /** Le format de ses numéros : l'aperçu le montre à droite du titre. */
   formatNumero: string | null;
 }) {
-  const [allure, setAllure] = useState<Allure>(allureInitiale);
-  // Ses logos et leurs places, tels que chaque geste les rend RELUS en base.
-  const [logos, setLogos] = useState<LogoPose[]>(logosInitiaux);
-  const [places, setPlaces] = useState<PlacesDuPapier | null>(placesInitiales);
-  const [fondCle, setFondCle] = useState<string | null>(fondInitial);
+  // Les deux documents, tels que chaque geste les rend RELUS en base.
+  const [etat, setEtat] = useState<AlluresMontrees>(alluresInitiales);
+  const [quoi, setQuoi] = useState<DocumentHabille>(documentInitial);
+  const { allure, logos, places, fond: fondCle } = etat.reglages[quoi];
   // Un seul champ de fichier pour tous les gestes : celui qui l'ouvre dit ce
   // que l'image deviendra. Par défaut, un logo de plus.
   const cible = useRef<{ geste: "ajouter" } | { geste: "changer"; id: string | null } | { geste: "fond" }>({
@@ -117,11 +125,16 @@ export default function AllureClient({
   });
   const [refus, setRefus] = useState<string | null>(null);
   const [enCours, demarrer] = useTransition();
+  // « Valider » a la sienne : toucher une couleur ne dit pas « Enregistré » sur la barre.
+  const [validation, demarrerLaValidation] = useTransition();
+  const [echec, setEchec] = useState<string | null>(null);
+  /** Le dernier geste envoyé : la réponse d'un geste dépassé ne remet pas la couleur d'avant. */
+  const dernierGeste = useRef(0);
   const choixImage = useRef<HTMLInputElement | null>(null);
   const choixPhoto = useRef<HTMLInputElement | null>(null);
   // Le geste qui a ouvert le choix de la photo : c'est lui qui dit « Lecture… ».
-  const photoVoulue = useRef<"devis" | "facture">("devis");
-  const [lecture, setLecture] = useState<"devis" | "facture" | null>(null);
+  const photoVoulue = useRef<DocumentHabille>("devis");
+  const [lecture, setLecture] = useState<DocumentHabille | null>(null);
 
   // ── Reprendre l'allure d'un document PHOTOGRAPHIÉ, sa demande du 25 août ──
   // Ce que la photo a repris (couleurs, police, mentions) et ce qu'elle n'a pas
@@ -131,9 +144,33 @@ export default function AllureClient({
   // Le logo découpé de la photo, PROPOSÉ (sa planche du 16 décembre 2026) :
   // rien ne remplace le sien sans « Prendre ce logo ». `cadre` est sa place sur
   // la page, `fond` celle du fond de page qui le reprend.
-  const [propose, setPropose] = useState<{ url: string; fichier: File; cadre: CadreDeLaPage; fond: CadreDeLaPage | null } | null>(
-    null
-  );
+  const [propose, setPropose] = useState<{
+    /** Le document photographié : c'est lui qui reçoit le logo, quel que soit l'onglet. */
+    document: DocumentHabille;
+    url: string;
+    fichier: File;
+    cadre: CadreDeLaPage;
+    fond: CadreDeLaPage | null;
+  } | null>(null);
+
+  /** L'autre onglet. L'adresse le retient : « Placer mon logo » y ramène. */
+  function montrer(document: DocumentHabille) {
+    setQuoi(document);
+    retoucherLAdresse(adresseDe("/reglages/documents/allure", document));
+  }
+
+  /** Un geste sur un document, et les deux documents qu'il rend. */
+  async function suivre(geste: () => Promise<EtatDesAllures>): Promise<boolean> {
+    const numero = ++dernierGeste.current;
+    const r = await geste();
+    if (!r.ok) {
+      setRefus(r.raison);
+      return false;
+    }
+    setRefus(null);
+    if (numero === dernierGeste.current) setEtat({ reglages: r.reglages, aValider: r.aValider });
+    return true;
+  }
 
   function oublierLaProposition() {
     if (propose) URL.revokeObjectURL(propose.url);
@@ -144,25 +181,28 @@ export default function AllureClient({
     setRefus(null);
     setReprise(null);
     oublierLaProposition();
-    setLecture(photoVoulue.current);
+    const document = photoVoulue.current;
+    setLecture(document);
     demarrer(async () => {
       // La page part, remise droite : c'est sur ELLE que le cadre du logo sera
       // lu, puis découpé (`photo-du-devis.ts`).
       const prepare = await preparerLeDocument(f);
       const formulaire = new FormData();
       formulaire.append("fichier", prepare.envoi);
+      formulaire.append("document", document);
       const r = await reprendreAllurePhotoAction(formulaire);
       setLecture(null);
       if (!r.ok) {
         setRefus(r.raison);
         return;
       }
-      // On affiche ce que la base porte (l'allure et les mentions relues),
-      // jamais ce que la photo a cru voir : c'est ce qui s'imprimera.
-      setAllure(r.allure);
+      // On affiche ce que la base porte, jamais ce que la photo a cru voir :
+      // c'est ce qui s'imprimera.
+      setEtat({ reglages: r.reglages, aValider: r.aValider });
+      montrer(document);
       const decoupe = r.logo && prepare.page ? decouperLeLogo(prepare.page, r.logo) : null;
       const png = decoupe && (await logoEnPng(decoupe));
-      if (decoupe && png) setPropose({ url: URL.createObjectURL(png), fichier: png, cadre: decoupe.cadre, fond: r.fondDeLaPage });
+      if (decoupe && png) setPropose({ document, url: URL.createObjectURL(png), fichier: png, cadre: decoupe.cadre, fond: r.fondDeLaPage });
       // Un logo vu mais pas découpé se dit : il le chercherait sinon.
       const manque = r.logo && !png ? "Le logo n’a pas pu être découpé de cette photo, ajoutez-le à la main." : null;
       // **Les mentions relues, elles, ne sont plus affichées ICI** : elles
@@ -187,11 +227,11 @@ export default function AllureClient({
       }
       const formulaire = new FormData();
       formulaire.append("fichier", pret.logo);
+      formulaire.append("document", p.document);
       formulaire.append("cadre", p.cadre.join(","));
       if (p.fond) formulaire.append("fond", p.fond.join(","));
-      const r = await prendreLeLogoDeLaPhotoAction(formulaire);
-      suivreLesLogos(r);
-      if (!r.ok) return;
+      if (!(await suivre(() => prendreLeLogoDeLaPhotoAction(formulaire)))) return;
+      montrer(p.document);
       oublierLaProposition();
       const pris = ["votre logo", "sa place", ...(p.fond ? ["le fond de page"] : [])];
       setReprise((avant) => avant && { ...avant, repris: [...pris, ...avant.repris] });
@@ -207,17 +247,6 @@ export default function AllureClient({
   // Le fond porte l'image qu'il lui a donnée, sinon son logo.
   const imageDuFond = fondCle ?? logos.find((l) => l.id === null)?.cle ?? null;
 
-  function suivreLesLogos(r: EtatDesLogos) {
-    if (!r.ok) {
-      setRefus(r.raison);
-      return;
-    }
-    setRefus(null);
-    setLogos(r.logos);
-    setPlaces(r.places);
-    setFondCle(r.fond);
-  }
-
   function ouvrirLeChoix(voulu: typeof cible.current) {
     cible.current = voulu;
     choixImage.current?.click();
@@ -225,20 +254,27 @@ export default function AllureClient({
 
   function poserAllure(partiel: Partial<Allure>) {
     const prochaine = { ...allure, ...partiel };
-    setAllure(prochaine);
+    // La feuille suit le doigt ; la réponse montre ensuite ce que la base
+    // porte : une couleur mal formée y est retombée sur le défaut.
+    const peindre = (a: Allure) =>
+      setEtat((avant) => ({ ...avant, reglages: { ...avant.reglages, [quoi]: { ...avant.reglages[quoi], allure: a } } }));
+    peindre(prochaine);
     demarrer(async () => {
-      // **On envoie `null` quand c'est le défaut** : la base garde alors ses
-      // colonnes vides, et ses documents suivront la charte si elle bouge.
-      const r = await majAllureAction(estLAllureParDefaut(prochaine) ? null : prochaine);
-      setRefus(r.ok ? null : r.raison);
-      // On réaffiche ce que la base porte : une couleur mal formée y est
-      // retombée sur le défaut, et l'écran doit montrer ce qui s'imprimera.
-      if (r.ok) setAllure(r.allure);
+      if (!(await suivre(() => majAllureAction(quoi, prochaine)))) peindre(allure);
+    });
+  }
+
+  function valider() {
+    setEchec(null);
+    demarrerLaValidation(async () => {
+      const r = await validerLesAlluresAction();
+      if (r.ok) setEtat({ reglages: r.reglages, aValider: r.aValider });
+      else setEchec(r.raison);
     });
   }
 
   return (
-    <div className="pb-10">
+    <div className={etat.aValider.length > 0 || validation ? "pb-40" : "pb-10"}>
       {/* **Les vraies polices, servies depuis les fichiers du PDF.** Sans elles,
           ce choix est un mensonge : le navigateur ne connaît aucune des
           familles, et « Merriweather » s'afficherait en Georgia. Vu à la
@@ -246,7 +282,7 @@ export default function AllureClient({
       <style>{FACES}</style>
 
       <p className="mx-6 mt-4 text-[14.5px] leading-[1.45]" style={{ color: colors.inkSoft }}>
-        Elle habille votre devis et votre facture. La feuille de chantier, elle, ne change pas : personne
+        Votre devis et votre facture ont chacun la leur. La feuille de chantier, elle, ne change pas : personne
         d&apos;autre que vous ne la lit.
       </p>
 
@@ -305,7 +341,7 @@ export default function AllureClient({
         ))}
       </div>
       <p className="mx-6 mt-2.5 text-[14px] leading-[1.45]" style={{ color: colors.inkSoft }}>
-        Le logo, les couleurs, la police et les mentions. Ni les lignes, ni les prix.
+        Le logo, les couleurs et la police. Les mentions, du devis seulement. Ni les lignes, ni les prix.
       </p>
 
       {reprise && (
@@ -349,7 +385,7 @@ export default function AllureClient({
             >
               Prendre ce logo
             </button>
-            {logos.some((l) => l.id === null) && (
+            {etat.reglages[propose.document].logos.some((l) => l.id === null) && (
               <button
                 type="button"
                 data-atlas="photo-logo-garder"
@@ -407,15 +443,67 @@ export default function AllureClient({
         {/* **Un aperçu d'APPARENCE, et rien d'autre.** Il ne porte aucun
             montant calculé, aucune condition : ce serait une seconde écriture
             du devis, qui finirait par ne plus dire ce que le PDF dit. */}
-        <Feuille
-          allure={allure}
-          logos={logos}
-          places={places}
-          fond={fondCle}
-          nom={entrepriseNom}
-          numero={ecrireNumero(formatNumero, "devis", EXEMPLE_NUMERO)}
+        <RailDeChoix
+          libelle="Le document réglé"
+          repere="allure-document"
+          className="mb-2.5"
+          pareilles
+          options={DOCUMENTS}
+          valeur={quoi}
+          onChoix={montrer}
         />
+        {/* **Elle ne prend jamais l'écran entier.** Deux logos et un texte la
+            grandissent ; avec les onglets au-dessus et « Valider » en bas, un
+            petit téléphone ne montrait plus un seul réglage. Il en reste
+            toujours deux cents pixels : 66 d'onglets, 14 de marge, 85 de
+            « Valider ». C'est le bas de l'exemple qui se coupe, jamais son haut. */}
+        <div
+          className="overflow-hidden rounded-[8px]"
+          style={{ maxHeight: "max(170px, calc(100svh - var(--atlas-barre) - 365px))", boxShadow: ombrePapier }}
+        >
+          <Feuille
+            document={quoi}
+            allure={allure}
+            logos={logos}
+            places={places}
+            fond={fondCle}
+            nom={entrepriseNom}
+            numero={ecrireNumero(formatNumero, quoi, EXEMPLE_NUMERO)}
+          />
+        </div>
       </div>
+
+      {/* Le bouton demandé, toujours du devis vers la facture. Pareils, il n'a
+          plus rien à faire : il le dit. */}
+      {reglagesPareils(etat.reglages.devis, etat.reglages.facture) ? (
+        <p
+          data-atlas="allure-pareils"
+          className="mx-6 mt-[18px] flex min-h-[44px] items-center justify-center gap-2 text-[14.5px]"
+          style={{ color: colors.inkSoft }}
+        >
+          <span style={{ color: colors.carteVertTexte }}>
+            <Picto nom="coche" taille={18} epaisseur={2.2} />
+          </span>
+          Le devis et la facture sont pareils
+        </p>
+      ) : (
+        <div className="mx-[22px] mt-[18px]">
+          <button
+            type="button"
+            data-atlas="allure-meme-chose"
+            disabled={enCours}
+            onClick={() =>
+              demarrer(async () => {
+                if (await suivre(memeChosePourLaFactureAction)) montrer("facture");
+              })
+            }
+            className="min-h-[52px] w-full rounded-full text-[16px] font-semibold"
+            style={{ color: colors.or, boxShadow: `inset 0 0 0 1.5px ${voile(colors.or, 0.7)}` }}
+          >
+            {quoi === "devis" ? "La même chose pour la facture" : "La même chose que le devis"}
+          </button>
+        </div>
+      )}
 
       <Paquet titre="Mon logo">
         <div className="py-[18px]">
@@ -444,13 +532,14 @@ export default function AllureClient({
                 }
                 const formulaire = new FormData();
                 formulaire.append("fichier", pret.logo);
+                formulaire.append("document", quoi);
                 if (voulu.geste === "changer" && voulu.id) formulaire.append("logo", voulu.id);
-                suivreLesLogos(
+                await suivre(() =>
                   voulu.geste === "fond"
-                    ? await changerFondAction(formulaire)
+                    ? changerFondAction(formulaire)
                     : voulu.geste === "changer"
-                      ? await changerLogoAction(formulaire)
-                      : await ajouterLogoAction(formulaire)
+                      ? changerLogoAction(formulaire)
+                      : ajouterLogoAction(formulaire)
                 );
               });
             }}
@@ -492,7 +581,7 @@ export default function AllureClient({
                   data-atlas="logo-retirer"
                   aria-label={logos.length > 1 ? `Retirer le logo ${rang + 1}` : undefined}
                   disabled={enCours}
-                  onClick={() => demarrer(async () => suivreLesLogos(await retirerLogoAction(l.id)))}
+                  onClick={() => demarrer(async () => void (await suivre(() => retirerLogoAction(quoi, l.id))))}
                   className="min-h-[44px] rounded-full px-3 text-[16px] font-semibold"
                   style={{ color: colors.ink }}
                 >
@@ -528,7 +617,7 @@ export default function AllureClient({
               libelle="Le fond de page"
               repere="fond-de-page"
               enCours={enCours}
-              onChange={(visible) => demarrer(async () => suivreLesLogos(await basculerFondAction(visible)))}
+              onChange={(visible) => demarrer(async () => void (await suivre(() => basculerFondAction(quoi, visible))))}
             />
           </div>
           {places?.fond?.visible && (
@@ -566,7 +655,7 @@ export default function AllureClient({
                     data-atlas="fond-mon-logo"
                     aria-label="Reprendre mon logo pour le fond"
                     disabled={enCours}
-                    onClick={() => demarrer(async () => suivreLesLogos(await fondSurMonLogoAction()))}
+                    onClick={() => demarrer(async () => void (await suivre(() => fondSurMonLogoAction(quoi))))}
                     className="min-h-[44px] rounded-full px-3 text-[16px] font-semibold"
                     style={{ color: colors.ink }}
                   >
@@ -580,7 +669,7 @@ export default function AllureClient({
               page, avec son texte et son fond. « En haut à gauche » n'est donc
               plus une règle à lui dire. */}
           <Link
-            href="/reglages/documents/allure/placer"
+            href={adresseDe("/reglages/documents/allure/placer", quoi)}
             data-atlas="logo-placer"
             className="mt-1.5 flex min-h-[48px] w-full items-center justify-center rounded-full text-[15px] font-semibold"
             style={{ color: colors.or, boxShadow: `inset 0 0 0 1.5px ${voile(colors.or, 0.7)}` }}
@@ -668,7 +757,13 @@ export default function AllureClient({
         </div>
       )}
 
-      <Enregistre enCours={enCours} />
+      <BarreEnregistrer
+        aEcrire={etat.aValider.length > 0}
+        enCours={validation}
+        libelle={motDeValider(etat.aValider)}
+        echec={echec}
+        onEnregistrer={valider}
+      />
     </div>
   );
 }

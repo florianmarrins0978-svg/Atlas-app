@@ -10,8 +10,8 @@ import type { LectureDocumentVehicule } from "@/lib/vehicules";
  * illisible) : l'écran demande alors au patron ce qu'est le papier, plutôt
  * que de le ranger au hasard.
  *
- * **L'appel au fournisseur n'est pas éprouvé dans cet environnement** : il n'y
- * a aucune clé ici. La relecture du texte rendu l'est (`test-vehicules.ts`).
+ * L'appel lui-même a été joué chez OpenAI le 22 décembre 2026, jamais chez
+ * Anthropic. La relecture du texte rendu : `test-vehicules.ts`.
  */
 
 const SYSTEME = `Tu lis un document déposé par un artisan paysagiste pour un véhicule de son entreprise.

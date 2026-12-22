@@ -8,7 +8,6 @@ import { jourIso, moisDuPatron } from "@/lib/jour";
 import { withEntreprise } from "../db/with-entreprise";
 import { allureDesDocuments, attestationLue, formatNumeroDe, reconfirmerLeSiret } from "./entreprises";
 import { conditionsDepuisEntreprise } from "@/lib/conditions-documents";
-import { ALLURE_PAR_DEFAUT } from "@/lib/allure-documents";
 import { totauxAvecReduction, pourcentValide, tauxTvaValide } from "@/lib/reduction-devis";
 import { mainDoeuvreDesLignes } from "@/lib/main-doeuvre-devis";
 import { ibanEnGroupes } from "@/lib/modalites-paiement";
@@ -29,7 +28,8 @@ import { AUCUNE_PROMESSE, type PromesseDuDevis } from "@/lib/acomptes-facture";
 import type { Ctx } from "./context";
 import { composerDevisPdf, genererPdfDevis, type DevisPdfData, type OptionsDevisPdf } from "../pdf/devis-pdf";
 import { basculerSaut, cleDeSaut, sansEspacesDevant, unEspaceDePlus } from "@/lib/sauts-de-page";
-import { PIED_DOCUMENT, tailleDuLogo, type LogoDocument, type TraceDocument } from "../pdf/document-commun";
+import { PIED_DOCUMENT } from "../pdf/document-commun";
+import { composerLePapierAPlacer, type PapierAPlacer } from "./papier-a-placer";
 import { enregistrerObjet } from "../storage";
 import { ecrireNumero, numeroDuDevisSurLePapier, repartChaqueAnnee } from "@/lib/numero-documents";
 import { categoriesDeLaFacture, type CategoriePiece } from "@/lib/tva-par-taux";
@@ -910,7 +910,7 @@ async function habillageDuDevis(
   d: CaseDuDocument & { entrepriseAttestationDecennaleCle: string | null; entrepriseAttestationDecennaleMime: string | null }
 ) {
   return {
-    ...(await allureDesDocuments(tx, entrepriseId)),
+    ...(await allureDesDocuments(tx, entrepriseId, "devis")),
     attestation: await attestationLue(d.entrepriseAttestationDecennaleCle, d.entrepriseAttestationDecennaleMime),
     servicesALaPersonne: await papierServicesALaPersonne(tx, entrepriseId, d),
   };
@@ -967,22 +967,10 @@ async function composerCeDevis(
  * plus récent ne passe pas devant l'envoyé.
  *
  * Composée par `composerCeDevis`, le chemin même de l'aperçu et de l'envoi :
- * une seule fabrique, aucun dessin à part. **Sans ses logos, ni le fond
- * peint, ni le logo des services à la personne** : l'écran les pose lui-même.
- * Celui des services suit les siens (`placeDesServices`) : peint dans la
- * page, il restait à la place de son logo, sous lui, et poussait le nom une
- * seconde fois. Il est rendu à part ; sa mention, elle, reste dans la page.
- *
- * Rend aussi les deux blocs de l'en-tête et son trait, tels que la fabrique
- * les a mesurés (`trace.enTete`) : l'écran ne remesure rien. **Rien ne
- * s'écrit** : ni devis, ni fichier, ni numéro.
+ * une seule fabrique, aucun dessin à part. Ce que la page ne peint pas :
+ * `composerLePapierAPlacer`.
  */
-export async function papierPourPlacerLeLogo(ctx: Ctx): Promise<{
-  pdf: Uint8Array;
-  enTete: NonNullable<TraceDocument["enTete"]>;
-  fond: string;
-  services: LogoDesServicesAPoser | null;
-} | null> {
+export async function papierPourPlacerLeLogo(ctx: Ctx): Promise<PapierAPlacer | null> {
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
     const [d] = await tx
       .select()
@@ -990,34 +978,10 @@ export async function papierPourPlacerLeLogo(ctx: Ctx): Promise<{
       .orderBy(desc(sql`${devis.statut} = 'envoye'`), sql`${devis.envoyeLe} desc nulls last`, desc(devis.createdAt))
       .limit(1);
     if (!d) return null;
-    const habillage = await habillageDuDevis(tx, ctx.entrepriseId, d);
-    const services = habillage.servicesALaPersonne;
-    const { pdf, trace } = await composerCeDevis(tx, ctx.entrepriseId, d, {
-      ...habillage,
-      logo: null,
-      places: null,
-      autresLogos: [],
-      sansPapier: true,
-      servicesALaPersonne: services && { ...services, logo: null },
-    });
-    if (!trace.enTete) throw new Error("La fabrique n'a pas tracé l'en-tête de son devis.");
-    return {
-      pdf,
-      enTete: trace.enTete,
-      fond: (habillage.allure ?? ALLURE_PAR_DEFAUT).fond,
-      services: await logoAPoser(services?.logo ?? null),
-    };
+    return composerLePapierAPlacer(tx, ctx.entrepriseId, "devis", await habillageDuDevis(tx, ctx.entrepriseId, d), (h) =>
+      composerCeDevis(tx, ctx.entrepriseId, d, h)
+    );
   });
-}
-
-/** Le logo des services à la personne, tel que l'écran le peint : l'image et ses pixels. */
-export type LogoDesServicesAPoser = { image: string; largeur: number; hauteur: number };
-
-/** Une image que le PDF ne lit pas ne se pose pas non plus à l'écran : il la saute aussi. */
-async function logoAPoser(logo: LogoDocument | null): Promise<LogoDesServicesAPoser | null> {
-  const taille = logo && (await tailleDuLogo(logo));
-  if (!logo || !taille) return null;
-  return { image: `data:${logo.mime};base64,${Buffer.from(logo.octets).toString("base64")}`, ...taille };
 }
 
 /**
@@ -1370,7 +1334,7 @@ export async function genererDevisSansPrix(
     const d = await devisÀImprimer(tx, chantierId);
     if (!d) return null;
     const lignes = await lignesDuDevis(tx, d.id);
-    const habillage = await allureDesDocuments(tx, ctx.entrepriseId);
+    const habillage = await allureDesDocuments(tx, ctx.entrepriseId, "devis");
     // Les mêmes données que le devis chiffré : c'est `sansChiffrage` qui
     // décide de ce qui ne s'imprime pas (prix, totaux, acomptes, IBAN,
     // conditions), pas une copie amputée de ce bloc.

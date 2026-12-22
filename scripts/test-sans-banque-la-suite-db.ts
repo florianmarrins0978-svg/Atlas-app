@@ -2,8 +2,10 @@ import assert from "node:assert/strict";
 import * as entreprisesRepo from "../src/server/repositories/entreprises";
 import { ajouterMouvements } from "../src/server/repositories/banque";
 import { appliquerCheckUp, facturesRecuesLibres, pieceDuPatron, relierTicket, releveDesJours, ticketsLibres } from "../src/server/repositories/pour-mon-comptable";
-import { creerSociete, poserTotauxDuDevisRecu } from "../src/server/repositories/fournisseurs-partenaires";
-import { deposerDevisRecuAction } from "../src/app/reglages/fournisseurs/actions";
+import { creerSociete, getDevisRecu, poserTotauxDuDevisRecu } from "../src/server/repositories/fournisseurs-partenaires";
+import { deposerDevisRecuAction, taperLesTotauxAction } from "../src/app/reglages/fournisseurs/actions";
+import { totauxATaper } from "../src/lib/achat-tva";
+import { lireObjet } from "../src/server/storage";
 import { _reinitialiserFabriqueLLM } from "../src/server/ai/providers/llm/fabrique";
 import { lendemain, titreDeLaPiece } from "../src/lib/pour-mon-comptable";
 import { PDFDocument, StandardFonts } from "pdf-lib";
@@ -11,8 +13,8 @@ import { listerDossiers } from "../src/server/repositories/dossiers-comptables";
 import { creerLienComptable, dossierParJeton, poserVerdictParJeton, verificationsDesDossiers } from "../src/server/repositories/verification-comptable";
 import { carteDeLaLigne } from "../src/app/termines/comptable/a-regarder";
 import { arreterLeDossier, composerLeDossier, type DossierCompose } from "../src/server/dossier-comptable";
-import { achatsAuPayeParADemander, dossierDesTickets, listerAchatsTva, totalTvaDeductible } from "../src/server/repositories/achats-tva";
-import { achatACorrigerAction, ajouterAchatAction, corrigerAchatAction, direLePaiementAction, joindrePhotoAchatAction, rangerPhotoSeuleAction, rangerTicketAction } from "../src/app/termines/tva/actions";
+import { achatsAuPayeParADemander, achatsEnDoubleDeLaPeriode, dossierDesTickets, listerAchatsTva, totalTvaDeductible } from "../src/server/repositories/achats-tva";
+import { achatACorrigerAction, ajouterAchatAction, corrigerAchatAction, direLePaiementAction, joindrePhotoAchatAction, rangerPhotoSeuleAction, rangerTicketAction, trancherLeDoubleAction } from "../src/app/termines/tva/actions";
 import { photoDeTicket } from "./_photo-de-ticket";
 import { joindreFactureAction, poserCategorieAction } from "../src/app/termines/comptable/actions";
 import { fermerLimiteur } from "../src/server/rate-limit";
@@ -288,7 +290,7 @@ async function main() {
     _reinitialiserFabriqueLLM({
       nom: "compteur de lectures",
       genererTexte: async () => ({ succes: true, texte: "" }),
-      lireImage: async () => {
+      lireImages: async () => {
         lectures++;
         return { succes: true, texte: "{}" };
       },
@@ -300,7 +302,7 @@ async function main() {
       assert.ok(r.ok, `la photo n'est pas rangée : ${!r.ok ? r.raison : ""}`);
       assert.equal(lectures, 0, "la photo a été lue, et sa lecture jetée");
       await rangerTicketAction(fd);
-      assert.equal(lectures, 1, "le compteur ne voit pas les lectures : il ne mesure rien");
+      assert.ok(lectures > 0, "le compteur ne voit pas les lectures : il ne mesure rien");
     } finally {
       _reinitialiserFabriqueLLM(null);
     }
@@ -440,6 +442,149 @@ async function main() {
     const terrassement = await deposer(sousTraitant.id, "Terrassement");
     assert.ok(!(await listerAchatsTva(ctxF, "2000-01-01", "2100-12-31")).some((x) => x.fournisseur === "Terrassement Roux"), "elle est entrée avec une TVA de zéro, sans son autoliquidation");
     assert.ok((await facturesRecuesLibres(ctxF)).some((f) => f.id === terrassement), "sans achat, elle doit se joindre comme avant");
+    const lue = await getDevisRecu(ctxF, terrassement);
+    assert.equal(totauxATaper(lue!), false, "lue sans TVA, ses totaux sont là : la fiche ne doit pas dire « Totaux non lus »");
+  });
+  // Son choix du 22 décembre 2026 (planche sans-banque-quatre-choix, « Facture
+  // illisible ») : ses totaux se tapent, et elle entre comme une facture lue.
+  let terreau = "";
+  await test("illisible, ses totaux se tapent : elle entre à Ma TVA comme une facture lue, avec une copie de son fichier", async () => {
+    lu = { total_ht: null as unknown as string, total_ttc: null as unknown as string };
+    terreau = await deposer(pepiniere.id, "Terreau, chantier Moreau");
+    const avant = await getDevisRecu(ctxF, terreau);
+    assert.ok(avant && totauxATaper(avant), "illisible, elle ne demande pas ses totaux");
+    const fd = new FormData();
+    fd.set("totalTtc", "312,00");
+    fd.set("tauxTva", "20");
+    fd.set("tvaTicket", "52,00");
+    assert.deepEqual(await taperLesTotauxAction(terreau, fd), { ok: true });
+    const achats = (await listerAchatsTva(ctxF, "2000-01-01", "2100-12-31")).filter((a) => a.totalTtc === "312.00");
+    assert.deepEqual(achats.map((a) => [a.fournisseur, a.tvaDeductible, a.facture, a.nature]), [["Pépinière des Coteaux", "52.00", true, "materiel"]]);
+    assert.ok(achats[0]!.photoCle?.startsWith(dossierDesTickets(ctxF.entrepriseId)), "sa pièce n'est pas une copie parmi les tickets");
+    assert.ok((await lireObjet(achats[0]!.photoCle!)).length > 0, "la copie de son fichier est vide");
+    const date = achats[0]!.dateAchat;
+    assert.ok((await achatsAuPayeParADemander(ctxF, `${date.slice(0, 8)}01`, date)).has(achats[0]!.id), "« Payé par » ne se demande pas sous elle");
+    const apres = await getDevisRecu(ctxF, terreau);
+    assert.deepEqual([apres?.totalHt, apres?.totalTtc, totauxATaper(apres!)], ["260.00", "312.00", false]);
+  });
+
+  await test("tapés deux fois, sans TVA, négatifs, ou sur une facture inconnue : refusés, et rien ne naît", async () => {
+    const compter = async () => (await listerAchatsTva(ctxF, "2000-01-01", "2100-12-31")).length;
+    const avant = await compter();
+    const fd = (ttc: string, tva: string) => {
+      const f = new FormData();
+      f.set("totalTtc", ttc);
+      f.set("tauxTva", "");
+      f.set("tvaTicket", tva);
+      return f;
+    };
+    assert.deepEqual(await taperLesTotauxAction(terreau, fd("312,00", "52,00")), { ok: false, raison: "Ses totaux sont déjà connus." });
+    lu = { total_ht: null as unknown as string, total_ttc: null as unknown as string };
+    const autre = await deposer(pepiniere.id, "Graviers");
+    assert.deepEqual(await taperLesTotauxAction(autre, fd("200,00", "")), { ok: false, raison: "Une facture sans TVA se note dans Ma TVA, où l’autoliquidation se choisit." });
+    assert.equal((await taperLesTotauxAction(autre, fd("-200,00", "10,00"))).ok, false);
+    assert.deepEqual(await taperLesTotauxAction(autre, fd("200,00", "250,00")), { ok: false, raison: "Cette TVA dépasse le total de la facture." });
+    assert.deepEqual(await taperLesTotauxAction("00000000-0000-0000-0000-000000000000", fd("200,00", "33,33")), { ok: false, raison: "Cette facture n’existe plus." });
+    assert.deepEqual(await taperLesTotauxAction("pas-un-id", fd("200,00", "33,33")), { ok: false, raison: "Cette facture n’existe plus." });
+    assert.equal(await compter(), avant, "un refus a fait naître un achat");
+  });
+
+  // ─── « En double ? » : son choix B du 22 décembre 2026 ─────────────────────
+  // Pris en photo en novembre, la même facture déposée sur la fiche : deux
+  // achats, deux fois sa TVA. Ma TVA le demande sous la facture, une fois
+  // « Payé par » dit (sa demande : « il faut d'abord sélectionner le mode de
+  // paiement avant de pouvoir la valider ou non »).
+  const double = await entreprisesRepo.creerEntreprise({ nom: "Atelier En Double" }, { email: `en-double-${marque}@t.test` });
+  const ctxD: Ctx = { utilisateurId: double.utilisateurId, entrepriseId: double.entreprise.id };
+  process.env.AUTH_TEST_UTILISATEUR_ID = double.utilisateurId;
+  // Écrit à la main, sans accent ni majuscules : le même fournisseur.
+  const enPhoto = await acheter({ fournisseur: "pepiniere des  coteaux", date: "2026-11-03", ttc: "1250", tva: "208,33" });
+  const plein = await acheter({ fournisseur: "Station Total", date: "2026-11-04", ttc: "1250", tva: "208,33", moyen: "carte" });
+  lu = { total_ht: "1041.67", total_ttc: "1250.00" };
+  const pepiniereD = await creerSociete(ctxD, "fournisseur", "Pépinière des Coteaux");
+  await deposer(pepiniereD.id, "Arbustes de novembre");
+  const factureD = (await listerAchatsTva(ctxD, "2000-01-01", "2100-12-31")).find((a) => a.facture)!;
+  assert.ok(factureD, "la facture déposée n'est pas entrée aux achats : la suite ne mesure rien");
+  const tout = ["2000-01-01", "2100-12-31"] as const;
+  const enDouble = async () => [...(await achatsEnDoubleDeLaPeriode(ctxD, ...tout)).entries()].map(([f, a]) => [f, a.id]);
+  const deductibleD = () => totalTvaDeductible(ctxD, ...tout);
+
+  await test("« En double ? » se pose sous la facture, face à l'achat du même fournisseur et du même montant, jamais face au plein d'un autre", async () => {
+    assert.deepEqual(await enDouble(), [[factureD.id, enPhoto]]);
+    assert.equal(await deductibleD(), 624.99, "les trois achats ne comptent pas leur TVA avant la réponse");
+  });
+
+  await test("tant que « Payé par » n'est pas dit sous elle, ni « La même » ni « Une autre » ne passent, et rien ne change", async () => {
+    const attendre = { ok: false, raison: "Dites d'abord comment elle a été payée." };
+    assert.deepEqual(await trancherLeDoubleAction(factureD.id, enPhoto, "la_meme"), attendre);
+    assert.deepEqual(await trancherLeDoubleAction(factureD.id, enPhoto, "une_autre"), attendre);
+    assert.deepEqual(await enDouble(), [[factureD.id, enPhoto]]);
+    assert.equal((await listerAchatsTva(ctxD, ...tout)).length, 3);
+  });
+
+  await test("une autre entreprise, deux achats qui ne se ressemblent pas, une adresse fausse ou une réponse inconnue : refusés", async () => {
+    assert.deepEqual(await direLePaiementAction(factureD.id, "carte"), { ok: true });
+    assert.deepEqual(await trancherLeDoubleAction(factureD.id, plein, "la_meme"), { ok: false, raison: "Ces deux achats ne se ressemblent pas." });
+    assert.deepEqual(await trancherLeDoubleAction(enPhoto, factureD.id, "la_meme"), { ok: false, raison: "Cet achat n'existe plus." });
+    assert.deepEqual(await trancherLeDoubleAction("pas-un-id", enPhoto, "la_meme"), { ok: false, raison: "Cet achat n'existe plus." });
+    assert.deepEqual(await trancherLeDoubleAction(factureD.id, enPhoto, "les_deux" as "la_meme"), { ok: false, raison: "Cet achat n'existe plus." });
+    process.env.AUTH_TEST_UTILISATEUR_ID = utilisateurId;
+    assert.deepEqual(await trancherLeDoubleAction(factureD.id, enPhoto, "la_meme"), { ok: false, raison: "Cet achat n'existe plus." });
+    process.env.AUTH_TEST_UTILISATEUR_ID = double.utilisateurId;
+    assert.equal((await listerAchatsTva(ctxD, ...tout)).length, 3, "un refus a retiré un achat");
+  });
+
+  await test("« La même » : la facture reste, payée par carte, l'achat en photo se retire, et sa TVA ne compte plus qu'une fois", async () => {
+    assert.deepEqual(await trancherLeDoubleAction(factureD.id, enPhoto, "la_meme"), { ok: true });
+    const restent = await listerAchatsTva(ctxD, ...tout);
+    assert.deepEqual(restent.map((a) => a.id).sort(), [factureD.id, plein].sort());
+    assert.equal(await deductibleD(), 416.66);
+    assert.deepEqual(await enDouble(), []);
+    const ecrits = lireFec((await composer(ctxD, "2026-11-01", "2026-11-30", "2026-12-02")).fec);
+    assert.ok(!ecrits.some((l) => /COTEAUX/i.test(l.CompAuxLib ?? "") && l.EcritureDate === "20261103"), "le dossier de novembre écrit encore l'achat retiré");
+  });
+
+  await test("« Une autre » : les deux restent, et la question ne revient plus", async () => {
+    const encore = await acheter({ fournisseur: "Pépinière des Coteaux", date: "2026-11-20", ttc: "1250", tva: "208,33", moyen: "especes" });
+    assert.deepEqual(await enDouble(), [[factureD.id, encore]], "un second achat du même montant ne pose pas la question");
+    assert.deepEqual(await trancherLeDoubleAction(factureD.id, encore, "une_autre"), { ok: true });
+    assert.deepEqual(await enDouble(), []);
+    assert.equal((await listerAchatsTva(ctxD, ...tout)).length, 3);
+    assert.deepEqual(await trancherLeDoubleAction(factureD.id, encore, "une_autre"), { ok: true }, "redite, la même réponse ne doit pas lever");
+  });
+
+  await test("l'achat en photo qu'un dossier arrêté a écrit ne se retire plus : « La même » retire la facture, dont la TVA n'a compté nulle part", async () => {
+    const arrete = await entreprisesRepo.creerEntreprise({ nom: "Atelier Double Arrêté" }, { email: `double-arrete-${marque}@t.test` });
+    const ctxA: Ctx = { utilisateurId: arrete.utilisateurId, entrepriseId: arrete.entreprise.id };
+    process.env.AUTH_TEST_UTILISATEUR_ID = arrete.utilisateurId;
+    const vieux = await acheter({ fournisseur: "Pépinière des Coteaux", date: "2026-11-03", ttc: "1250", tva: "208,33", moyen: "carte" });
+    assert.ok((await arreterLeDossier(ctxA, { du: "2026-11-01", au: "2026-11-30", maintenant: le("2026-12-02") })).ok, "le dossier de novembre ne s'arrête pas");
+    await deposer((await creerSociete(ctxA, "fournisseur", "Pépinière des Coteaux")).id, "Arbustes déjà comptés");
+    const facture = (await listerAchatsTva(ctxA, ...tout)).find((a) => a.facture)!;
+    assert.deepEqual([...(await achatsEnDoubleDeLaPeriode(ctxA, ...tout)).keys()], [facture.id]);
+    assert.deepEqual(await direLePaiementAction(facture.id, "carte"), { ok: true });
+    assert.deepEqual(await trancherLeDoubleAction(facture.id, vieux, "la_meme"), { ok: true });
+    assert.deepEqual((await listerAchatsTva(ctxA, ...tout)).map((a) => a.id), [vieux]);
+    assert.equal(await totalTvaDeductible(ctxA, ...tout), 208.33);
+    process.env.AUTH_TEST_UTILISATEUR_ID = double.utilisateurId;
+  });
+
+  await test("les deux déjà tenus (la photo dans un dossier arrêté, la facture payée par sa ligne) : aucune réponse n'y peut rien, la question ne se pose pas", async () => {
+    const tenus = await entreprisesRepo.creerEntreprise({ nom: "Atelier Double Tenu" }, { email: `double-tenu-${marque}@t.test` });
+    const ctxT: Ctx = { utilisateurId: tenus.utilisateurId, entrepriseId: tenus.entreprise.id };
+    process.env.AUTH_TEST_UTILISATEUR_ID = tenus.utilisateurId;
+    const vieux = await acheter({ fournisseur: "Pépinière des Coteaux", date: "2026-11-03", ttc: "1250", tva: "208,33", moyen: "carte" });
+    assert.ok((await arreterLeDossier(ctxT, { du: "2026-11-01", au: "2026-11-30", maintenant: le("2026-12-02") })).ok, "le dossier de novembre ne s'arrête pas");
+    const deposee = await deposer((await creerSociete(ctxT, "fournisseur", "Pépinière des Coteaux")).id, "Arbustes payés par virement");
+    const facture = (await listerAchatsTva(ctxT, ...tout)).find((a) => a.facture)!;
+    assert.deepEqual([...(await achatsEnDoubleDeLaPeriode(ctxT, ...tout)).keys()], [facture.id], "avant sa ligne, la facture se retire encore : la question doit se poser");
+    await ajouterMouvements(ctxT, [ligneBanque("tenu-virement", facture.dateAchat, "1250.00", "sortie", "VIR PEPINIERE DES COTEAUX")]);
+    const ligne = await ligneDe(ctxT, "VIR PEPINIERE DES COTEAUX", `${facture.dateAchat.slice(0, 8)}01`, facture.dateAchat);
+    assert.deepEqual(await joindreFactureAction(ligne.id, deposee), { ok: true });
+    assert.deepEqual([...(await achatsEnDoubleDeLaPeriode(ctxT, ...tout)).keys()], [], "la question reste, quand rien ne peut plus se retirer");
+    assert.deepEqual(await trancherLeDoubleAction(facture.id, vieux, "la_meme"), { ok: false, raison: "Les deux sont déjà dans un dossier ou payés par la banque. Dites-le à votre comptable." });
+    assert.equal((await listerAchatsTva(ctxT, ...tout)).length, 2);
+    process.env.AUTH_TEST_UTILISATEUR_ID = double.utilisateurId;
   });
   _reinitialiserFabriqueLLM(null);
 

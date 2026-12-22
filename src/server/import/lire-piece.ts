@@ -26,8 +26,8 @@ import { peinteSansSonTour, type MatricePdf } from "../../lib/orientation-image"
  * pour un scan** sans texte. C'est la clé de l'artisan qui paie : on n'envoie
  * l'image que quand rien d'autre ne marche.
  *
- * **L'appel au fournisseur n'est pas éprouvé ici** : ce poste n'a aucune clé.
- * La relecture de sa réponse l'est (`scripts/test-import-pieces.ts`).
+ * L'appel lui-même a été joué chez OpenAI le 22 décembre 2026, jamais chez
+ * Anthropic. La relecture de sa réponse : `scripts/test-import-pieces.ts`.
  */
 
 const SYSTEME = `Tu lis un devis ou une facture qu'un artisan a envoyé à son client.
@@ -96,7 +96,7 @@ async function reponseDeLIA(texte: string, octets: Uint8Array): Promise<string |
   const vision = getFournisseurVision();
   if (!vision.lireImages) return null;
   const r = await vision.lireImages(SYSTEME, CONSIGNE, [{ base64: Buffer.from(octets).toString("base64"), mimeType: "application/pdf" }], {
-    maxTokens: 400,
+    maxTokens: 1024,
   });
   return r.succes ? r.texte : null;
 }

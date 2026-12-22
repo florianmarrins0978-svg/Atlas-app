@@ -1,5 +1,6 @@
 import { getFournisseurLLM } from "../providers/llm/fabrique";
-import { lireReponseDevisFournisseur, type DevisLu } from "@/lib/devis-fournisseur-lu";
+import type { ImagePourLecture } from "../providers/llm/interface";
+import { lireReponseDevisFournisseur, reunirLesPages, type DevisLu } from "@/lib/devis-fournisseur-lu";
 import type { RubriqueAchat } from "@/lib/prix-achat";
 
 /**
@@ -9,12 +10,12 @@ import type { RubriqueAchat } from "@/lib/prix-achat";
  * qui l'a émis : son nom, son mail et son téléphone, pour créer sa fiche ou le
  * reconnaître. Même patron que `lire-document-vehicule.ts`.
  *
- * Rend `null` quand elle ne peut rien dire (pas de fournisseur, réponse
- * illisible) : le devis reste gardé, et les prix se tapent à la main.
+ * Sans lecture, elle dit pourquoi : un compte sans crédit, un fournisseur trop
+ * lent ou une réponse coupée ne se réparent pas en reprenant la photo. Sur la
+ * fiche d'un fournisseur, le devis reste gardé et les prix se tapent à la main.
  *
- * **L'appel au fournisseur n'est pas éprouvé dans cet environnement** : il n'y
- * a aucune clé ici. La relecture du texte rendu l'est
- * (`test-devis-fournisseur-lu.ts`).
+ * La relecture du texte rendu s'éprouve dans `test-devis-fournisseur-lu.ts`,
+ * l'appel et son plafond dans `test-appel-fournisseurs-ia.ts`.
  */
 
 const SYSTEME = `Tu lis un devis ou une facture qu'un fournisseur ou un sous-traitant a envoyé à un artisan paysagiste.
@@ -31,12 +32,33 @@ Règles :
 - Les lignes de total, de TVA, de frais de port et d'acompte ne sont pas des articles : tu ne les rends pas.
 - total_ht et total_ttc : les totaux du document, recopiés tels qu'ils sont imprimés, sinon null.`;
 
-const CONSIGNE = "Lis ce devis et rends l'objet JSON demandé.";
+const CONSIGNE = "Lis ce devis et rends l'objet JSON demandé. S'il n'y a aucun article sur cette page, « lignes » est un tableau vide.";
 
-export async function lireDevisFournisseur(base64: string, mimeType: string, rubrique: RubriqueAchat): Promise<DevisLu | null> {
+/**
+ * La place d'un morceau, une page jusqu'à la vingtième (`morceaux-a-lire.ts`) :
+ * environ 69 jetons par ligne d'article (mesuré le 22 décembre 2026), une
+ * centaine de lignes. Lu d'un seul tenant, un devis de trois pages la
+ * dépassait, et sa lecture entière était perdue.
+ */
+const PLACE_DU_DEVIS = 8192;
+
+export type LectureDuDevis = { ok: true; devis: DevisLu } | { ok: false; raison: string };
+
+/**
+ * Chaque page se lit en même temps que les autres (`morceaux-a-lire.ts`). Une
+ * seule qui manque, et rien n'est rendu : un devis dont une page s'est perdue
+ * passerait pour le devis entier.
+ */
+export async function lireDevisFournisseur(pages: ImagePourLecture[], rubrique: RubriqueAchat): Promise<LectureDuDevis> {
   const fournisseur = getFournisseurLLM();
-  if (!fournisseur.lireImages) return null;
-  const r = await fournisseur.lireImages(SYSTEME, CONSIGNE, [{ base64, mimeType }], { maxTokens: 4096 });
-  if (!r.succes) return null;
-  return lireReponseDevisFournisseur(r.texte, rubrique);
+  if (!fournisseur.lireImages) return { ok: false, raison: "La lecture automatique n’est pas disponible ici." };
+  const lire = fournisseur.lireImages.bind(fournisseur);
+  const lues: DevisLu[] = [];
+  for (const r of await Promise.all(pages.map((p) => lire(SYSTEME, CONSIGNE, [p], { maxTokens: PLACE_DU_DEVIS })))) {
+    if (!r.succes) return { ok: false, raison: r.erreur.message };
+    const devis = lireReponseDevisFournisseur(r.texte, rubrique);
+    if (!devis) return { ok: false, raison: "Le devis n’a pas pu être lu. Reprenez la photo, bien à plat." };
+    lues.push(devis);
+  }
+  return { ok: true, devis: reunirLesPages(lues) };
 }

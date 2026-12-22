@@ -50,8 +50,10 @@ import {
   type StyleDuTexte,
   type TailleImage,
 } from "@/lib/places-du-papier";
-import { changerFondAction, fondSurMonLogoAction, placerLogoAction, type EtatDesLogos } from "../../actions";
-import { Enregistre } from "../../pieces";
+import { motDeValider, type AlluresMontrees, type DocumentHabille } from "@/lib/reglages-du-papier";
+import BarreEnregistrer from "@/components/atlas/BarreEnregistrer";
+import RailDeChoix from "@/components/atlas/RailDeChoix";
+import { changerFondAction, fondSurMonLogoAction, placerLogoAction, validerLesAlluresAction, type EtatDesAllures } from "../../actions";
 import { composerALEcran, fichierDuTexte, quandPret, TexteDessine, useFichierPret, useTexteALEcran, type FichiersDuDocument } from "../../texte-encadre";
 import OutilsDuTexte from "./OutilsDuTexte";
 
@@ -68,15 +70,16 @@ import OutilsDuTexte from "./OutilsDuTexte";
  * derrière tout et ne pousse rien.
  *
  * **La page vient du serveur** (`/api/reglages/papier-a-placer`) : son vrai
- * devis, le dernier envoyé, sinon son dernier brouillon, jamais un exemple ;
+ * devis, ou sa vraie facture, le dernier envoyé, sinon son dernier brouillon, jamais un exemple ;
  * sans logo, sans fond ni texte, et les deux blocs de l'en-tête tels que la
  * fabrique les a mesurés.
  * pdf.js la peint ici sur une toile transparente, coupée en quatre morceaux
  * posés sur le fond de son allure : deux morceaux qui se chevauchent ne se
  * cachent pas.
  *
- * **Il enregistre au fur et à mesure**, à la fin de chaque geste ; la page du
- * jour s'écrit `null`, comme l'allure par défaut.
+ * **Il garde au fur et à mesure**, à la fin de chaque geste, un brouillon que
+ * « Valider » applique (`reglages-du-papier.ts`) ; la page du jour s'écrit
+ * `null`, comme l'allure par défaut.
  */
 
 /** Le doigt qui bouge de moins que ça n'a pas glissé : il a choisi. */
@@ -141,19 +144,26 @@ function couper(toile: HTMLCanvasElement, x0: number, t0: number, x1: number, t1
   return { url: c.toDataURL("image/png") };
 }
 
-async function chargerLePapier(): Promise<Papier | { refus: string }> {
-  const reponse = await fetch("/api/reglages/papier-a-placer", { credentials: "same-origin", cache: "no-store" });
+async function chargerLePapier(quoi: DocumentHabille): Promise<Papier | { refus: string }> {
+  const reponse = await fetch(`/api/reglages/papier-a-placer?document=${quoi}`, { credentials: "same-origin", cache: "no-store" });
   if (!reponse.ok) return { refus: `La page ne s'ouvre pas (réponse ${reponse.status}).` };
   const lu = (await reponse.json()) as
-    | { aucunDevis: true }
+    | { aucun: true }
     | {
         pdf: string;
         enTete: Papier["enTete"];
         fond: string;
         services: { image: string; largeur: number; hauteur: number } | null;
       };
-  // Sans aucun devis, pas de page : un devis d'exemple serait un client inventé.
-  if ("aucunDevis" in lu) return { refus: "Faites d'abord un devis : le logo se place sur le vôtre." };
+  // Sans aucun papier, pas de page : un exemple serait un client inventé.
+  if ("aucun" in lu) {
+    return {
+      refus:
+        quoi === "facture"
+          ? "Faites d'abord une facture : le logo se place sur la vôtre."
+          : "Faites d'abord un devis : le logo se place sur le vôtre.",
+    };
+  }
   const { pdf, enTete, fond, services } = lu;
   const octets = Uint8Array.from(atob(pdf), (c) => c.charCodeAt(0));
   const pdfjs = await import("pdfjs-dist/webpack.mjs");
@@ -255,11 +265,15 @@ function versLesPlaces(
  * conditions générales, en annexe ; le bloc des notes vit sur la page du devis
  * et suit son interrupteur.
  */
-const PAGES_DU_FOND: readonly [GenreDePage, string][] = [
-  ["document", "Sur le devis et la facture"],
-  ["conditions", "Sur les conditions générales"],
-  ["retractation", "Sur le formulaire de rétractation"],
-];
+const PAGES_DU_FOND: Record<DocumentHabille, readonly [GenreDePage, string][]> = {
+  devis: [
+    ["document", "Sur le devis"],
+    ["conditions", "Sur les conditions générales"],
+    ["retractation", "Sur le formulaire de rétractation"],
+  ],
+  // Les conditions et la rétractation partent avec le devis, jamais avec la facture.
+  facture: [["document", "Sur la facture"]],
+};
 
 /** Le premier allumé, dans l'ordre de la planche : ses logos, le texte, le fond. */
 function premierAllume(logos: string[], texte: boolean, fond: boolean): string | null {
@@ -291,15 +305,21 @@ function Curseur({ repere, nom, intensite, gamme, poser }: { repere: string; nom
 }
 
 export default function PlacerClient({
+  document,
+  aValiderInitial,
   logos,
   placesInitiales,
   fondInitial,
   typographie,
 }: {
-  /** Ses logos, le sien d'abord (`sesLogos`). */
+  /** Le devis ou la facture : l'écran ne place que sur celui-là. */
+  document: DocumentHabille;
+  /** Les documents qui attendent déjà « Valider » en arrivant. */
+  aValiderInitial: AlluresMontrees["aValider"];
+  /** Ses logos, le sien d'abord. */
   logos: LogoPose[];
   placesInitiales: PlacesDuPapier | null;
-  /** L'image propre du fond (`entreprises.fond_storage_key`), ou `null` : il porte son logo. */
+  /** L'image propre du fond, ou `null` : il porte son logo. */
   fondInitial: string | null;
   /** Les fichiers de la typographie de ses documents : le texte « du document » s'écrit dedans. */
   typographie: FichiersDuDocument;
@@ -331,6 +351,11 @@ export default function PlacerClient({
   // toucher ; au bas de l'écran, il ne le voyait pas (14 décembre 2026).
   const [refusDuFond, setRefusDuFond] = useState<string | null>(null);
   const [enCours, demarrer] = useTransition();
+  const [validation, demarrerLaValidation] = useTransition();
+  const [aValider, setAValider] = useState(aValiderInitial);
+  const [echec, setEchec] = useState<string | null>(null);
+  /** La place pas encore partie (la pause de 300 ms) : « Valider » l'envoie d'abord. */
+  const enAttente = useRef<(() => Promise<EtatDesAllures>) | null>(null);
 
   const pageRef = useRef<HTMLDivElement | null>(null);
   const choixDuFond = useRef<HTMLInputElement | null>(null);
@@ -344,7 +369,7 @@ export default function PlacerClient({
 
   const sien = logos.find((l) => l.id === null) ?? null;
   // Le fond porte l'image qu'il lui a donnée, sinon son logo : c'est la base
-  // qui le dit (`placerLesLogos`), pas l'écran.
+  // qui le dit (`placesGardees`), pas l'écran.
   const srcDuFond = fondCle ? `/api/fichiers/${fondCle}` : sien ? `/api/fichiers/${sien.cle}` : null;
   const tailleFond = tailleDuFond && tailleDuFond.src === srcDuFond ? tailleDuFond.taille : null;
   const rapportFond = tailleFond ? tailleFond.largeur / tailleFond.hauteur : null;
@@ -379,13 +404,13 @@ export default function PlacerClient({
 
   useEffect(() => {
     let abandonne = false;
-    chargerLePapier()
+    chargerLePapier(document)
       .then((p) => !abandonne && setPapier(p))
       .catch(() => !abandonne && setPapier({ refus: "La page ne s'ouvre pas. Rechargez l'écran." }));
     return () => {
       abandonne = true;
     };
-  }, []);
+  }, [document]);
 
   useEffect(() => {
     if (logos.length === 0) return;
@@ -441,23 +466,38 @@ export default function PlacerClient({
   // **La taille du sien dit si la page est celle d'aujourd'hui** (`placesAEcrire`) ;
   // illisible ici, la place du sien part telle quelle.
   const tailleDuSien = tailles[SIEN] ?? null;
-  const enregistrer = useCallback(
-    (p: Record<string, PlaceDuLogo>, f: PlaceDuFond | null, t: PlaceDuTexte | null) => {
-      demarrer(async () => {
-        const r = await placerLogoAction(placesAEcrire(versLesPlaces(p, f, t), tailleDuSien));
-        setRefus(r.ok ? null : r.raison);
-      });
-    },
-    [tailleDuSien]
-  );
+  const suivre = useCallback((r: EtatDesAllures) => {
+    setRefus(r.ok ? null : r.raison);
+    if (r.ok) setAValider(r.aValider);
+    return r.ok;
+  }, []);
 
   // Au fur et à mesure : à la fin d'un geste, d'un clic, d'un cran du curseur,
   // d'une pause dans ce qu'il écrit.
   useEffect(() => {
     if (!poses || gesteEnCours || !touche.current) return;
-    const minuterie = window.setTimeout(() => enregistrer(poses, fond, texte), 300);
+    const envoyer = () => placerLogoAction(document, placesAEcrire(versLesPlaces(poses, fond, texte), tailleDuSien));
+    enAttente.current = envoyer;
+    const minuterie = window.setTimeout(() => {
+      // « Valider » l'a déjà emportée.
+      if (enAttente.current !== envoyer) return;
+      enAttente.current = null;
+      demarrer(async () => void suivre(await envoyer()));
+    }, 300);
     return () => window.clearTimeout(minuterie);
-  }, [poses, fond, texte, gesteEnCours, enregistrer]);
+  }, [document, poses, fond, texte, gesteEnCours, tailleDuSien, suivre]);
+
+  const valider = () => {
+    setEchec(null);
+    const envoyer = enAttente.current;
+    enAttente.current = null;
+    demarrerLaValidation(async () => {
+      if (envoyer && !suivre(await envoyer())) return;
+      const r = await validerLesAlluresAction();
+      if (r.ok) setAValider(r.aValider);
+      else setEchec(r.raison);
+    });
+  };
 
   const poserLogo = (c: string, v: PlaceDuLogo) => {
     touche.current = true;
@@ -537,14 +577,15 @@ export default function PlacerClient({
   };
 
   /** Les gestes sur l'image du fond rendent le fond relu en base, et son image. */
-  const suivreLeFond = (r: EtatDesLogos) => {
+  const suivreLeFond = (r: EtatDesAllures) => {
     if (!r.ok) {
       setRefusDuFond(r.raison);
       return;
     }
     setRefusDuFond(null);
-    setFondCle(r.fond);
-    setFond(r.places?.fond ?? null);
+    setAValider(r.aValider);
+    setFondCle(r.reglages[document].fond);
+    setFond(r.reglages[document].places?.fond ?? null);
     choisir(FOND);
   };
 
@@ -845,53 +886,39 @@ export default function PlacerClient({
   const rang = (premier: boolean): CSSProperties | undefined => (premier ? undefined : { boxShadow: `inset 0 1px 0 ${colors.lineSoft}` });
 
   return (
-    <div className="pb-10">
+    <div className={aValider.length > 0 || validation ? "pb-40" : "pb-10"}>
       <style>{STYLE_DU_CURSEUR}</style>
       {/* Le rail de `ChoixCivilite` : il ne montre que ce qui est sur la page,
           dès qu'il y en a deux. À plusieurs, chaque logo par sa vignette (sa
           planche). */}
       {allumes.length >= 2 && (
-        <div
-          role="group"
-          aria-label="Ce que le doigt déplace"
-          data-atlas="placer-choix"
-          className="mx-4 mb-2.5 mt-0.5 flex gap-[2px] rounded-full p-[3px]"
-          style={{ backgroundColor: colors.rustTint }}
-        >
-          {allumes.map((quoi) => {
-            const actif = quoi === choisi;
+        <RailDeChoix
+          libelle="Ce que le doigt déplace"
+          repere="placer-choix"
+          className="mx-4 mb-2.5 mt-0.5"
+          options={allumes.map((quoi) => {
             const logo = logosAllumes.find((l) => l.c === quoi);
-            const repere = logo ? String(logo.rang + 1) : quoi;
-            return (
-              <button
-                key={quoi}
-                type="button"
-                aria-pressed={actif}
-                aria-label={logo && plusieurs ? `Logo ${logo.rang + 1}` : undefined}
-                data-atlas={`placer-choisir-${repere}`}
-                onClick={() => choisir(quoi)}
-                className="min-h-[38px] flex-auto rounded-full px-[10px] text-[15px] transition-[background-color,box-shadow] duration-200 ease-out"
-                style={{
-                  backgroundColor: actif ? colors.card : "transparent",
-                  color: actif ? colors.ink : colors.inkSoft,
-                  boxShadow: actif ? `0 1px 3px ${voile(colors.ink, 0.12)}, inset 0 0 0 1px ${colors.or}` : "none",
-                }}
-              >
-                {logo && plusieurs ? (
+            return {
+              valeur: quoi,
+              repere: `placer-choisir-${logo ? String(logo.rang + 1) : quoi}`,
+              aria: logo && plusieurs ? `Logo ${logo.rang + 1}` : undefined,
+              contenu:
+                logo && plusieurs ? (
                   <img alt="" src={`/api/fichiers/${logo.cle}`} draggable={false} className="pointer-events-none mx-auto block h-[22px] w-auto max-w-[56px] object-contain" />
                 ) : (
-                  { [TEXTE]: "Le texte", [FOND]: "Le fond" }[quoi] ?? "Le logo"
-                )}
-              </button>
-            );
+                  ({ [TEXTE]: "Le texte", [FOND]: "Le fond" }[quoi] ?? "Le logo")
+                ),
+            };
           })}
-        </div>
+          valeur={choisi}
+          onChoix={choisir}
+        />
       )}
       <div
         ref={pageRef}
         data-atlas="placer-page"
         role="group"
-        aria-label="La première page de votre devis"
+        aria-label={document === "facture" ? "La première page de votre facture" : "La première page de votre devis"}
         className="relative mx-4 mt-1.5 select-none overflow-hidden rounded-[2px]"
         style={{
           height: HAUTEUR_PAGE * k,
@@ -1190,7 +1217,7 @@ export default function PlacerClient({
                       data-atlas="placer-fond-mon-logo"
                       aria-label="Reprendre mon logo pour le fond"
                       disabled={enCours}
-                      onClick={() => demarrer(async () => suivreLeFond(await fondSurMonLogoAction()))}
+                      onClick={() => demarrer(async () => suivreLeFond(await fondSurMonLogoAction(document)))}
                       className="min-h-[44px] rounded-full px-3 text-[16px] font-semibold"
                       style={{ color: colors.ink }}
                     >
@@ -1211,7 +1238,7 @@ export default function PlacerClient({
                 gamme="fond"
                 poser={(o) => poserFond({ ...fond, intensite: o })}
               />
-              {PAGES_DU_FOND.map(([genre, mot]) => (
+              {PAGES_DU_FOND[document].map(([genre, mot]) => (
                 <div key={genre} className="flex min-h-[60px] items-center justify-between gap-3.5" style={rang(false)}>
                   <span className="text-[16px]">{mot}</span>
                   <Interrupteur
@@ -1246,6 +1273,7 @@ export default function PlacerClient({
                 }
                 const formulaire = new FormData();
                 formulaire.append("fichier", prete.logo);
+                formulaire.append("document", document);
                 suivreLeFond(await changerFondAction(formulaire));
               });
             }}
@@ -1273,7 +1301,13 @@ export default function PlacerClient({
         </p>
       )}
 
-      <Enregistre enCours={enCours} />
+      <BarreEnregistrer
+        aEcrire={aValider.length > 0}
+        enCours={validation}
+        libelle={motDeValider(aValider)}
+        echec={echec}
+        onEnregistrer={valider}
+      />
     </div>
   );
 }

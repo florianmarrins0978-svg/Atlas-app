@@ -19,10 +19,10 @@
  *     et bruyamment dans le journal. Un modèle qui invente « moisissure » perd
  *     ce signe, il ne le fait pas entrer par la porte de service.
  *
- * **Ce qui n'est PAS éprouvable ici.** Il n'y a aucune clé d'IA dans cet
- * environnement : l'appel réel au fournisseur n'y sera jamais vérifié, comme
- * pour la lecture des tickets (`lire-ticket.ts`). Ce qui l'est, et c'est là que
- * vivent les vrais pièges : `lireObservation`, fonction pure, confrontée à ce
+ * **L'appel réel n'a pas été joué ici** : aucune photo de végétal n'a été
+ * montrée à un vrai fournisseur depuis ce dépôt (une session distante peut
+ * joindre OpenAI, `HANDOVER.md`). Ce qui est éprouvé, et c'est là que vivent
+ * les vrais pièges : `lireObservation`, fonction pure, confrontée à ce
  * qu'un modèle rend RÉELLEMENT — de la prose autour du JSON, des mots hors
  * vocabulaire, un objet vide, un tableau à la place d'un objet.
  */

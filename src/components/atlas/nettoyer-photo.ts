@@ -6,8 +6,8 @@ import { toileEnFichier } from "./logo-pret";
 const COTE_ORIGINALE = 1600;
 /**
  * La photo lue pour trouver et redresser le ticket : la pleine finesse du
- * téléphone, bornée pour sa mémoire. Le ticket gardé monte à 2 400 pixels
- * (`COTE_GARDE`) : le ramener à 1 000, c'était perdre la moitié de sa netteté
+ * téléphone, bornée pour sa mémoire. Le ticket gardé en garde presque tout
+ * (`SURFACE_GARDEE`) : le ramener à 1 000, c'était perdre la moitié de sa netteté
  * (sa photo du 24 novembre 2026).
  */
 const COTE_LU = 4000;

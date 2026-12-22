@@ -1,14 +1,25 @@
 # Prochaines tâches
 
-## ⏳ LA MÊME CHOSE POUR LA FACTURE (22 décembre 2026) : PLANCHE FAITE, SA RÉPONSE ATTENDUE
+## ⏳ LE TICKET COUPÉ, PUIS LE GRAND TICKET (22 décembre 2026) : SUR `main`, BATTERIE VERTE, À ESSAYER PAR LUI
 
-Sa demande : *« ce que je veux pour le devis, je veux la même chose pour la facture [...] on peut également le régler pour la facture [...] et ensuite, on valide les deux »*. Planche `appli/soignee/la-meme-chose-pour-la-facture.html`, document `docs/lot-planche-meme-chose-pour-la-facture.md` (ce que le code devra toucher y est inventorié).
+`docs/lot-grand-ticket.md`, `ARCHITECTURE.md` §758. Sa demande : *« si je scanne un grand ticket faut que ça fonctionne aussi »*. Un long ticket se lit en bandes, une facture page par page ; de 30 à 200 lignes, total, TVA et date justes chez OpenAI.
+
+`docs/lot-ticket-coupe.md`, `ARCHITECTURE.md` §757. Sa question : *« Pourquoi les ticket ne fonctionne toujours pas ? »*. La réponse de l'IA était coupée à 512 jetons, son ticket en demande 561 ; tout était perdu et l'écran accusait la photo. Sa photo rejouée chez OpenAI : lue en entier, trois fois sur trois.
 
 | | |
 |---|---|
-| aujourd'hui | une seule allure pour les deux : « Photographier ma facture » change aussi le devis |
-| à lui de dire | la planche lui va-t-elle ; elle remplace « Enregistré au fur et à mesure » par « Valider » |
-| au code | niveau 3 : migration (étendre seulement), devis et factures |
+| à lui | 1. rescanner ce ticket, puis un vrai grand ticket, sur `app.cause.fr` ; 2. s'il veut réunir deux photos d'un même ticket : un geste neuf, une maquette d'abord |
+| pas vérifiable ICI | un vrai appel chez Anthropic, qui lit ses tickets en production (les deux clés y sont, `LLM_PROVIDER` non), ni la limite d'appels par minute de son compte ; de vrais longs tickets photographiés |
+| vu en mesurant, à étudier à part | sur deux documents inventés, de basse qualité, OpenAI a lu 5 880 € au lieu de 5 580 € (facture scannée) et pris deux jours d'école isolés pour une semaine ; l'import et le calendrier montrent la lecture avant de l'enregistrer |
+
+## ⏳ LA MÊME CHOSE POUR LA FACTURE (22 décembre 2026) : SUR `main`, BATTERIE VERTE, À REGARDER SUR SON ESPACE
+
+Sa réponse à la planche : *« 2 fait ce que tu conseil / Code pas de batterie »*. Codé sur `claude/pensive-allen-yv7gm8` (`docs/lot-la-meme-chose-pour-la-facture.md`, `ARCHITECTURE.md` §756, migration 0253). Batterie commune verte et sur `main` le 22 décembre.
+
+| | |
+|---|---|
+| à lui | régler l'allure de sa facture sur son iPhone, avec une vraie photo |
+| laissé tel quel | les mentions lues sur une photo du devis s'écrivent tout de suite, sans « Valider », comme avant ; aucun bouton pour abandonner un réglage pas validé |
 
 ## ⏳ UNE REQUÊTE À LA FOIS SUR UNE CONNEXION (sa réponse du 21 décembre 2026) : SUR `main`, BATTERIE VERTE, À REGARDER SUR SON ESPACE
 
@@ -32,6 +43,17 @@ Sa demande : *« ce que je veux pour le devis, je veux la même chose pour la fa
 | à lui, s'il les veut | l'adresse de l'éditeur, Google et Apple à la connexion, l'agenda Google, Pennylane : absents de la production (relevé du 21 décembre, `docs/scaleway-a-transmettre.md`, étape 7) |
 | à coder | la production ne dit nulle part quel réglage lui manque : il l'a appris par un bouton grisé, après des heures à chercher dans son espace. Une page de santé qui nomme les réglages absents et ce que chacun éteint, sans valeur |
 
+## ⏳ L'ASSISTANT COÛTE LE PLUS (22 décembre 2026) : LA MISE EN CACHE, À CODER
+
+`docs/QUESTIONS.md` §37 (le coût d'un client, ses chiffres). L'assistant renvoie les mêmes 30 000 caractères (sa consigne, 11 381 ; ses outils, 18 224) à chaque aller-retour, jusqu'à huit par question (`MAX_APPELS_OUTILS`, `assistant-service.ts`) : 3,52 € sur 6,05 € d'IA par mois pour le client imaginé. `src/server/ai/providers/llm/anthropic.ts` ne pose aucun `cache_control`.
+
+| | |
+|---|---|
+| quoi | un `cache_control` sur la consigne et le dernier outil de `genererAvecOutils` |
+| ce que ça rend | environ la moitié de l'assistant (§37) : premier envoi 1,25 fois, renvois 0,1 fois, pendant cinq minutes. Une question d'un seul aller-retour, sans autre question dans les cinq minutes, coûte un peu plus |
+| à ne pas oublier | le compteur de l'IA (`credits-ia.ts`) estime d'après les caractères envoyés : il compterait la partie en cache au prix plein, et couperait l'IA avant le vrai plafond de 10 € |
+| qui | Claude ; touche l'argent, niveau 3, batterie sur son « oui » |
+
 ## ⏳ LA DICTÉE ENTEND SES MOTS (16 décembre 2026) : CODÉ, BATTERIE UNIQUE VERTE, SUR `main`
 
 `ARCHITECTURE.md` §745, `docs/la-dictee-entend-mieux.md`. Corrigé et éprouvé ici, rouges d'abord : ses mots et les essences de sa grille s'écrivent en fin d'indice, là où Whisper écoute ; le micro du devis les reçoit ; le nom du fichier envoyé sort du format lu (ogg, mp3, wav, flac) ; plus aucun fournisseur de transcription ne reçoit le type annoncé. Le lot touche le devis : niveau 3, la batterie entière attend son « oui ».
@@ -42,7 +64,7 @@ Sa demande : *« ce que je veux pour le devis, je veux la même chose pour la fa
 | ~~2~~ | ~~**Jouer la série de 65 phrases**~~ : jouée le 21 décembre, deux voix (§745) | Claude | |
 | ~~3~~ | ~~**Corriger les mots mal entendus**~~ : 35 mots en tête de `MOTS_DU_METIER`, 154 à 180 sur 189 (onyx), aucun juste devenu faux | Claude | |
 | ~~4~~ | ~~**Comparer les modèles**~~ : `gpt-4o-transcribe` 368 sur 378, `whisper-1` 353, `gpt-4o-mini-transcribe` 354 (§745) | Claude | |
-| 4 bis | **Brancher `gpt-4o-transcribe` ?** Avant : son prix réel sur une facture (il se facture au jeton ; `credits-ia.ts` l'estime à 0,6 centime la minute, comme `whisper-1`), sa durée maximale, et l'extraction du devis sur des nombres écrits en lettres (« neuf euros quatre-vingt-dix ») | Claude, sur son « oui » | deux fois et demie moins de mots faux ; touche l'argent : niveau 3 |
+| 4 bis | **Brancher `gpt-4o-transcribe` ?** Avant : rejouer ses vraies dictées, enregistrées sur son espace, avec les deux modèles (le seul essai qui tranche pour sa voix) ; son prix réel sur une facture (il se facture au jeton ; `credits-ia.ts` l'estime à 0,6 centime la minute, comme `whisper-1`), sa durée maximale, et l'extraction du devis sur des nombres écrits en lettres (« neuf euros quatre-vingt-dix ») | Claude, sur son « oui » | deux fois et demie moins de mots faux ; touche l'argent : niveau 3 |
 | 5 | **Un aac brut** est-il lu par OpenAI ? Hors de la liste éprouvée | Claude, après le 1 | non vérifié |
 | 6 | **Avec sa vraie voix**, une dictée de photinia et de bouleau | lui | la voix de synthèse n'est pas la sienne |
 
@@ -53,9 +75,9 @@ Sa demande : *« ce que je veux pour le devis, je veux la même chose pour la fa
 | | |
 |---|---|
 | codé (niveau 3, migrations 0247 à 0249) | les cinq choix ; la revue (douze points) et ses corrections |
-| à lui, ~~à dessiner~~ dessinés le 22 décembre, **à choisir** : `appli/soignee/sans-banque-quatre-choix.html` (`docs/lot-planche-sans-banque-quatre-choix.md`) | l'écran de sa comptable titre « Ligne de banque » la colonne d'un ticket sans banque et ne dit pas comment il a été payé (`src/app/comptable/[jeton]/Verification.tsx:292`) ; une facture dont l'IA n'a pas lu les deux totaux, ou sans TVA, n'a aucun geste pour les taper ; au relevé, « Sans ticket » sous un virement qui attend une facture (`[periode]/page.tsx:135`, d'avant le lot) |
+| ~~à choisir~~ choisis le 22 décembre (*« Chez ta comptable B / Le reste je valide les proposer / POur en double la B Mai's faut d'abord sélectionner le mode de paiement »*), **codés (migration 0254), batterie commune verte, sur `main` le 22 décembre** : `docs/lot-quatre-choix-sans-banque.md` | « Paiement » en tête et « Ticket Point P, payé par carte » chez sa comptable ; « Totaux non lus » et « Taper les totaux » sur la fiche ; « Sans facture » sous un virement ; « En double ? » dans Ma TVA, ses réponses après « Payé par » ; l'attestation qu'elle signe et son « En cours » disent le même nom (revue du lot) |
 | à lui ou à sa comptable : ~~à rédiger~~ rédigées le 22 décembre, questions 10 et 11 de `appli/soignee/questions-au-comptable.html`, **à lui envoyer** | une facture de partenaire, comme tout ticket « Autre », est déduite dans Ma TVA et écrite TTC au 471 sans TVA (`categories-comptables.ts:99`) ; une facture jointe à une ligne d'un autre montant : le FEC prend la TVA au prorata du payé (206,25 €), Ma TVA garde celle de la pièce (208,33 €) |
-| limites connues | la même facture déposée sur la fiche ET photographiée dans Ma TVA compte deux fois (dessiné le 22 décembre, « En double » de la même planche, **à choisir**) ; la date d'une facture est celle de son dépôt, pas celle qu'elle imprime |
+| limites connues | ~~la même facture déposée sur la fiche ET photographiée dans Ma TVA compte deux fois~~ (« En double ? », lot `quatre-choix`) ; la date d'une facture est celle de son dépôt, pas celle qu'elle imprime ; une facture dont « La même » retire l'achat (sa photo déjà écrite par un dossier arrêté) redevient proposable à une ligne de banque du même montant, comme après la croix |
 
 ## ⏳ CORRIGER UN IMPORT (ses réponses du 21 décembre 2026) : BATTERIE VERTE AVEC LES SESSIONS 3 ET 8, SUR `main`
 
@@ -101,11 +123,11 @@ Sa demande : *« ce que je veux pour le devis, je veux la même chose pour la fa
 |---|---|
 | fait | la planche sur le vrai écran Ma TVA, refaite le 21 décembre sur sa réponse (*« on me propose les choses comme avant et en plus scan automatique »*, *« régler les pointes »*) : « Scanner un ticket » propose « Scan automatique » ou « Photo ou fichier » (le menu d'avant, tel quel) ; le viseur trouve le ticket en direct et se déclenche seul, net et immobile, puis montre la vraie feuille « Le ticket gardé » et ses coins à régler ; l'exemple filmé sans caméra. Jouée avec la fausse caméra de Chromium, flou compris ; **codé le 21 décembre** sur ses réponses (*« 1 ok, 2 ok mais si le scan la pris correctement il faut pas qu'il ce dégrade volontairement »*, *« Quand le tel est sur de lui je veux qu'il ouvre quand même »*) : le choix, le viseur `ViseurDuTicket.tsx`, la règle `jugerUneImage`, « Le ticket gardé » montré même sûr de lui (`docs/lot-scan-automatique-code.md`, `ARCHITECTURE.md` §744) |
 | à lui | ~~1. le go de la batterie~~ fait : sur `main` le 22 décembre (`675311206`), par la batterie unique des sessions, verte (759 sur 759, 266 sur 266), avec la reprise des 503 (`docs/lot-pages-reprise.md`) ; 2. une fois livré, l'essayer sur son iPhone, depuis l'icône de l'écran d'accueil ; ~~par « Photo ou fichier », quand le téléphone est sûr~~ tranché le 21 décembre : « Le ticket gardé » s'ouvre aussi ; ~~A ou B, l'aperçu après le déclic, le sens de « scan automatique »~~ tranchés le 21 décembre |
-| à lui, hors planche | scanner un vrai ticket sur `app.cause.fr` : la correction du 16 décembre (`93bc969`, §709) y est servie, pas encore vue chez lui ; le crédit Anthropic de la production reste à vérifier par lui (point 3 de « BILAN DE LA PRODUCTION SCALEWAY ») |
+| à lui, hors planche | ~~scanner un vrai ticket sur `app.cause.fr`~~ fait le 22 décembre : la lecture tombait avant l'enregistrement, sa réponse coupée (« LE TICKET COUPÉ », en tête) ; le crédit Anthropic de la production reste à vérifier par lui (point 3 de « BILAN DE LA PRODUCTION SCALEWAY ») |
 | ~~au codage, après son choix~~ fait le 21 décembre | ~~retirer les recopies de la planche, le suivi en règle pure, le viseur qui remet sa photo à la prise, la caméra refusée, une suite avec la fausse caméra~~ : la planche monte le vrai crochet `usePriseDuTicket` (`planche.tsx`, assemblé avec React par `composer.mjs`) ; ses copies du viseur et des feuilles sont supprimées ; `jouer.mts` la rejoue sur trois appareils |
 | ~~à lui, trouvé par la revue~~ fait le 21 décembre, sur son « 1 oui » | ~~la facture faite hors de Cause, jointe à un virement du relevé (`photoRedresseeOuEntiere`), part encore sans rien montrer quand le téléphone est sûr. Hors de sa demande (« le scan des tickets ») : la montrer aussi ?~~ : elle passe par la même prise, « La facture gardée » (`ARCHITECTURE.md` §744) |
 | ~~trouvé en vérifiant la publication, à trancher par lui~~ tranché le 21 décembre (« 2 ok »), corrigé : `docs/lot-pages-reprise.md`, sur `main` avec la batterie commune du 21 décembre | la vérification de `pages.yml` (« Vérifier que chaque écran est servi ») est rouge sur `main` depuis le 19 décembre au soir (`607df23`, `08418bb`, `822828d`, `4f0c947`) : chaque fois UNE page au hasard répond 503 (`allure-de-mes-devis.html`, `devis-fournisseur-pour-vous-seul.html`, `accueil-codes-couleur.html`, `le-bouton-moins-lourd.html`), qui répond 200 juste après. La boucle fait environ 500 `curl` sans reprise et s'arrête au premier code autre que 200 ; la « Batterie de tests contre le site en ligne » qui suit est donc sautée depuis. Correction proposée : `curl --retry 3 --retry-delay 3` (reprend 503 et les autres erreurs passagères, jamais un 404). Non faite : hors de sa demande, et elle touche la CI commune |
-| limite connue | en 1080 × 1920, un ticket plus de trois fois plus long que large ne tient pas entier en dépassant `LARGEUR_MIN` (650 px) : il reste sur « Plus près ». Le déclencheur à la main et « Photo ou fichier » restent |
+| limite connue | en 1080 × 1920, un ticket plus de quatre fois plus long que large (trois, avant le 22 décembre) ne tient pas entier en dépassant `LARGEUR_MIN` (450 px) : il reste sur « Plus près ». Le déclencheur à la main et « Photo ou fichier » restent |
 
 ## ⏳ LES ACOMPTES NOTÉS AU FIL DU CHANTIER (sa demande du 19 décembre 2026) : BATTERIE VERTE, SUR `main` (20 décembre 2026) ; LA VAGUE 2 RESTE
 

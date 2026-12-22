@@ -70,6 +70,7 @@ async function main() {
   const entreprisesRepo = await import("../src/server/repositories/entreprises");
   const { pool } = await import("../src/server/db/client");
   const { nettoyerBase, prouverIdentite } = await import("./_test-db");
+  const { habiller, relire } = await import("./_allures");
 
   // L'un des trois choix (sa décision du 18 septembre 2026), et pas celui que
   // les photos ci-dessous rangent : on voit ainsi ce qui a bougé.
@@ -90,21 +91,24 @@ async function main() {
   async function photographier(
     ctx: Awaited<ReturnType<typeof monter>>,
     conditions: Record<string, unknown>,
-    couleurs: CouleursLues = {}
+    couleurs: CouleursLues = {},
+    document: "devis" | "facture" = "devis"
   ) {
     reponseDuModele = reponse(conditions, couleurs);
     const avant = appels;
     const lu = await lireAllureDevis(IMAGE, "image/png");
     assert.equal(appels, avant + 1, "la lecture n'est pas passée par le fournisseur");
     assert.ok(lu.ok, lu.ok ? "" : lu.raison);
-    const repris = await reprendreAllureLue(ctx, lu.allure);
+    const repris = await reprendreAllureLue(ctx, document, lu.allure);
     const e = await entreprisesRepo.getEntreprise(ctx);
+    // L'allure attend « Valider » : elle se lit là où l'écran la règle.
+    const { allure } = await relire(ctx, document);
     return {
       repris,
       moyens: e?.moyensPaiement ?? null,
       pied: e?.textePiedDocuments ?? null,
-      fond: e?.docFond ?? null,
-      accent: e?.docAccent ?? null,
+      fond: allure?.fond ?? null,
+      accent: allure?.accent ?? null,
     };
   }
 
@@ -176,7 +180,7 @@ async function main() {
       // Le contraste se mesure contre le fond qui s'imprimera, le sien : la
       // photo ne lui reprend pas son papier blanc.
       const ctx = await monter();
-      await entreprisesRepo.mettreAJourEntreprise(ctx, { allure: { ...ALLURE_PAR_DEFAUT, fond: "#1c2b1c" } });
+      await habiller(ctx, { allure: { ...ALLURE_PAR_DEFAUT, fond: "#1c2b1c" } });
       const r = await photographier(ctx, {}, { fond: "#FFFFFF", accent: "#2F3B2F" });
       assert.equal(r.fond, "#1c2b1c", "la photo a touché à son fond");
       assert.ok(r.accent !== null && r.accent !== "#2f3b2f", `accent écrit : ${r.accent}`);
@@ -188,7 +192,7 @@ async function main() {
       // Au nuancier, c'est sa décision (`accentLisible`) : une photo qui n'a
       // rien lu n'a rien à corriger.
       const ctx = await monter();
-      await entreprisesRepo.mettreAJourEntreprise(ctx, { allure: { ...ALLURE_PAR_DEFAUT, fond: "#1c2b1c", accent: "#2f3b2f" } });
+      await habiller(ctx, { allure: { ...ALLURE_PAR_DEFAUT, fond: "#1c2b1c", accent: "#2f3b2f" } });
       const r = await photographier(ctx, {}, { fond: null, accent: null });
       assert.equal(r.fond, "#1c2b1c");
       assert.equal(r.accent, "#2f3b2f");
@@ -208,7 +212,7 @@ async function main() {
       const sonFond = r.fond ?? ALLURE_PAR_DEFAUT.fond;
       assert.ok(r.accent !== null && r.accent !== "#f2dc9a", `accent écrit : ${r.accent}`);
       assert.ok(contraste(r.accent ?? "", sonFond) >= CONTRASTE_ACCENT_MINIMAL, `${r.accent} illisible sur ${sonFond}`);
-      assert.equal(r.repris.allure.accent, r.accent, "l'écran ne montre pas ce qui s'imprimera");
+      assert.equal(r.repris.changement.allures.reglages.devis.allure.accent, r.accent, "l'écran ne montre pas ce qui s'imprimera");
       assert.match(r.repris.reserve ?? "", /couleur d’accent est ajustée pour rester lisible/);
     });
 
@@ -217,6 +221,29 @@ async function main() {
       const r = await photographier(ctx, {}, { accent: "#6E2433" });
       assert.equal(r.accent, "#6e2433");
       assert.doesNotMatch(r.repris.reserve ?? "", /accent/);
+    });
+
+    await essai("la photo de sa FACTURE ne règle que la facture : ni l'allure du devis, ni ses mentions, ni un mot dessus", async () => {
+      const ctx = await monter();
+      const r = await photographier(
+        ctx,
+        { moyens_paiement: "Virement IBAN FR76 3000 6000 0112 3456 7890 189", pied: "TVA non applicable, art. 293 B du CGI" },
+        { accent: "#6E2433" },
+        "facture"
+      );
+      assert.equal(r.accent, "#6e2433", "la facture n'a pas pris la couleur de sa photo");
+      assert.equal((await relire(ctx, "devis")).allure, null, "le devis a changé d'allure");
+      assert.equal(r.moyens, SES_MOYENS, "la photo de la facture a changé les moyens de paiement du devis");
+      assert.equal(r.pied, SON_PIED);
+      assert.ok(!r.repris.repris.includes("vos mentions"), r.repris.repris.join(", "));
+      assert.doesNotMatch(r.repris.reserve ?? "", /moyens de paiement|TVA|bas de page/);
+      assert.deepEqual(r.repris.changement.allures.aValider, ["facture"]);
+    });
+
+    await essai("une photo ne change rien à ce qui s'imprime avant « Valider »", async () => {
+      const ctx = await monter();
+      await photographier(ctx, {}, { accent: "#6E2433" });
+      assert.equal((await entreprisesRepo.getEntreprise(ctx))?.docAccent, null, "l'accent de la photo est parti sans « Valider »");
     });
 
     await essai("une entreprise voisine ne voit rien bouger chez elle", async () => {

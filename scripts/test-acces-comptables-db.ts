@@ -516,7 +516,7 @@ async function main() {
     assert.equal(await pieceDuDossierAuCabinet(jeton, accesB, DOSSIER_EN_COURS, seul.id, MAINTENANT), null);
     // La recherche de l'exercice lit les mêmes entrées : le ticket sans banque s'y trouve.
     assert.deepEqual(piecesTrouvees((await piecesDeLExercice(jeton, accesA, 2026, MAINTENANT))!, "brico").map((p) => [p.nom, p.cle]), [
-      ["Ticket BRICO DEPOT", seul.id],
+      ["Ticket BRICO DEPOT, payé par carte", seul.id],
       ["CB NOVEMBRE", novembre.id],
     ]);
   });

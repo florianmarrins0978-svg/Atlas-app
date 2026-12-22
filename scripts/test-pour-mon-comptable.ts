@@ -264,7 +264,7 @@ test("les périodes vont de la plus récente à la plus ancienne", () => {
 });
 
 test("les phrases d'état de la planche", () => {
-  assert.equal(etatDeLaPeriode({ aJustifier: 3, ticketsPerdus: 0 }), "3 sans ticket");
+  assert.equal(etatDeLaPeriode({ aJustifier: 3, ticketsPerdus: 0 }), "3 à justifier");
   assert.equal(etatDeLaPeriode({ aJustifier: 0, ticketsPerdus: 0 }), "Tout est justifié");
   // Les tickets perdus se disent à part, en bas de la période (planche du 25 octobre).
   assert.equal(etatDeLaPeriode({ aJustifier: 0, ticketsPerdus: 1 }), "Tout est justifié");
@@ -649,7 +649,7 @@ test("la case de Terminés dit le point de son écran : sans banque, ce qu'il a 
   assert.deepEqual(etatDeLaCaseDuDossier({ banqueReliee: false, aJustifier: 0, pieces: [sortie, sortie, entree] }), { texte: "2 achats, 1 règlement", ton: "neutre" });
   assert.deepEqual(etatDeLaCaseDuDossier({ banqueReliee: false, aJustifier: 0, pieces: [] }), { texte: "Aucune banque reliée", ton: "neutre" });
   // Une ligne lue autrefois qui attend sa pièce se dit toujours, banque ou non.
-  assert.deepEqual(etatDeLaCaseDuDossier({ banqueReliee: false, aJustifier: 2, pieces: [sortie, sortie] }), { texte: "2 sans ticket", ton: "rouge" });
+  assert.deepEqual(etatDeLaCaseDuDossier({ banqueReliee: false, aJustifier: 2, pieces: [sortie, sortie] }), { texte: "2 à justifier", ton: "rouge" });
   assert.deepEqual(etatDeLaCaseDuDossier({ banqueReliee: true, aJustifier: 0, pieces: [sortie] }), { texte: "Tout est justifié", ton: "vert" });
   assert.deepEqual(etatDeLaCaseDuDossier({ banqueReliee: true, aJustifier: 0, pieces: [] }), { texte: "Tout est justifié", ton: "vert" });
   assert.equal(pointSansBanque({ banqueReliee: true, aJustifier: 0, pieces: [sortie] }), null);

@@ -2,8 +2,8 @@ import EnTeteEcran from "@/components/atlas/EnTeteEcran";
 import { colors, font } from "@/lib/design-tokens";
 import { getCurrentCtx } from "@/server/session-ctx";
 import { estProprietaire } from "@/server/autorisation";
-import { getEntreprise } from "@/server/repositories/entreprises";
-import { sesLogos } from "@/server/repositories/logos-documents";
+import { sesAllures } from "@/server/repositories/allures-documents";
+import { adresseDe } from "@/lib/reglages-du-papier";
 import { typographieDe } from "@/lib/allure-documents";
 import RubriqueReservee from "../../../RubriqueReservee";
 import PlacerClient from "./PlacerClient";
@@ -19,7 +19,7 @@ export const dynamic = "force-dynamic";
  * Sous « L'allure de mes devis », d'où le bouton « Placer sur la page » y mène.
  * Réservé au propriétaire, comme elle : l'adresse se tape.
  */
-export default async function PlacerPage() {
+export default async function PlacerPage({ searchParams }: { searchParams: Promise<{ document?: string }> }) {
   await garderLaPage();
   const ctx = await getCurrentCtx();
   if (!(await estProprietaire(ctx))) {
@@ -31,22 +31,26 @@ export default async function PlacerPage() {
     );
   }
 
-  const [{ logos, places, fond }, entreprise] = await Promise.all([sesLogos(ctx), getEntreprise(ctx)]);
+  const [{ reglages, aValider }, demande] = await Promise.all([sesAllures(ctx), searchParams]);
+  const document = demande.document === "facture" ? "facture" : "devis";
+  const { allure, logos, places, fond } = reglages[document];
 
   return (
     <div style={{ backgroundColor: colors.cream, color: colors.ink, fontFamily: font.body, minHeight: "100%" }}>
       <EnTeteEcran
         allure="soignee"
         titre="Placer mon logo"
-        retour={{ href: "/reglages/documents/allure", libelle: "Retour à L'allure de mes devis" }}
+        retour={{ href: adresseDe("/reglages/documents/allure", document), libelle: "Retour à L'allure de mes devis" }}
       />
       <PlacerClient
+        document={document}
+        aValiderInitial={aValider}
         logos={logos}
         placesInitiales={places}
         fondInitial={fond}
         // Le texte « dans la police du document » s'écrit dans les fichiers
         // mêmes que le PDF embarque pour sa typographie.
-        typographie={typographieDe(entreprise?.docTypographie).fichiers}
+        typographie={typographieDe(allure.typographie).fichiers}
       />
     </div>
   );

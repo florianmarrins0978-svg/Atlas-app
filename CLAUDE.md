@@ -91,8 +91,9 @@ n'exécute de commande chez lui : le canal est à sens unique. Rappel automatiqu
 ## 1 ter. L'IA est branchée chez lui
 
 Ses clés (Anthropic, OpenAI) sont posées sur son espace : dictée, devis, photos
-marchent. C'est le poste de l'agent qui n'en a pas. Jamais « impossible, pas de
-clé » : « pas vérifiable ICI ; à jouer sur ton espace » (`npm run verifier:ia`).
+marchent. C'est le poste de l'agent qui n'en a pas, sauf une session distante qui
+atteint OpenAI (l'essayer : `HANDOVER.md`). Jamais « impossible, pas de clé » :
+« pas vérifiable ICI ; à jouer sur ton espace » (`npm run verifier:ia`).
 La batterie coupe les clés exprès (`SANS_CLES_IA`).
 
 ## 2. La mémoire du dépôt

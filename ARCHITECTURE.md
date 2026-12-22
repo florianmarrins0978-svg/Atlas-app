@@ -6516,7 +6516,7 @@ manipulait que du texte** — `genererTexte(systeme, message)`, aucun passage
 d'image. La vision existe chez les deux fournisseurs ; notre code ne la leur
 demandait pas.
 
-`lireImage` est **optionnelle**, comme `genererAvecOutils` avant elle : un
+`lireImages` est **optionnelle**, comme `genererAvecOutils` avant elle : un
 fournisseur qui ne la porte pas reste valide, et l'écran retombe sur la saisie à
 la main — un parcours entier, pas une panne. Les deux implémentations diffèrent
 sur un détail que l'interface commune existe pour cacher : Anthropic veut les
@@ -11959,11 +11959,10 @@ configuration existante : rien ne change pour une installation en place.
 refusé, et le diagnostic aurait rendu des observations fabriquées sur de vraies
 photos.
 
-`lireImages` est une extension **additive** de l'interface, comme `lireImage`
-l'avait été : plusieurs images (la photo initiale et son complément partent
-ENSEMBLE — séparée, la seconde perdrait le contexte de la première) et un modèle
-réglable. `lireImage` en est désormais un raccourci : les deux portaient la même
-requête à un tableau près.
+`lireImages` est une extension **additive** de l'interface : plusieurs images
+(la photo initiale et son complément partent ENSEMBLE — séparée, la seconde
+perdrait le contexte de la première) et un modèle réglable. C'est la seule
+porte vers une image, et chaque lecture y dit la place de sa réponse (§757).
 
 ### 135.12 Les sources sont hors d'atteinte d'ici — et ce qu'on en fait
 
@@ -22733,7 +22732,8 @@ près*. C'est le cas de tous tant qu'ils n'y ont pas touché.
 dans le gabarit racine, et la page en « Nuit » est identique à la page par
 défaut — photographié, pas supposé.
 
-**Une seconde porte, pas une seconde règle.** `allureSeuleDesDocuments` évite
+**Une seconde porte, pas une seconde règle** (retirée le 22 décembre 2026, §756 : plus personne ne l'appelait).
+`allureSeuleDesDocuments` évitait
 d'aller chercher le logo dans le stockage à chaque consultation — un
 aller-retour réseau pour une image que la page n'affiche pas, payé en secondes
 d'attente sur un téléphone au bord d'une route. Les deux portes passent par
@@ -38462,7 +38462,7 @@ certification ISO 27001 (ou SecNumCloud).
 
 **L'Excel s'écrit à la main** (`src/lib/xlsx.ts`, sur `archive-zip.ts`), pour la raison de `lire-classeur.ts` : une dépendance qui sait tout Office pour quatre onglets de chiffres serait une surface d'attaque. Son onglet Comptes est la balance tirée des écritures du FEC : elle doit retomber à zéro, et `test-dossier-trois-fichiers.ts` le vérifie.
 
-**Le ticket se recadre dans le téléphone, par UNE règle** (`src/lib/redresser-ticket.ts`), celle de la planche, qui remplace celle d'octobre : blancheur et deux seuils d'Otsu, trous bouchés, tache la plus pleine, bords pris parallèles à leur vis-à-vis (le coin sous un pouce se retrouve), finesse gardée jusqu'à 2 400 pixels, netteté mesurée. **L'originale ne se remplace plus** : elle part à côté du ticket nettoyé (`achats_tva.photo_nette_cle`) et reste la pièce ; la nettoyée est celle que l'IA lit et que le PDF pose sous le ticket réécrit, et au bout du dossier. Dans le doute (`sur` faux), seule l'originale part.
+**Le ticket se recadre dans le téléphone, par UNE règle** (`src/lib/redresser-ticket.ts`), celle de la planche, qui remplace celle d'octobre : blancheur et deux seuils d'Otsu, trous bouchés, tache la plus pleine, bords pris parallèles à leur vis-à-vis (le coin sous un pouce se retrouve), finesse gardée jusqu'à quatre millions de pixels (2 400 de haut jusqu'au §758), netteté mesurée. **L'originale ne se remplace plus** : elle part à côté du ticket nettoyé (`achats_tva.photo_nette_cle`) et reste la pièce ; la nettoyée est celle que l'IA lit et que le PDF pose sous le ticket réécrit, et au bout du dossier. Dans le doute (`sur` faux), seule l'originale part.
 
 ## §612 : La visite guidée est servie par l'appli elle-même, depuis le fichier du site
 
@@ -39821,7 +39821,7 @@ Un ticket est rangé une fois, puis montré à cinq endroits : le relevé, la pa
 - **Le sien retiré, le premier ajouté devient le sien, là où il était** (sa ligne part, sa clé passe dans `entreprises`). Le dernier retiré rend la page d'aujourd'hui (`null`).
 - **`placesAEcrire` n'écrit `null` que sans logo en plus** : éteints, ils gardent leur place pour le jour où il les rallume.
 - **Le logo des services suit la boîte de tous ses logos allumés** (`placeDesServices`).
-- **L'écran « Placer mon logo » n'écrit que les places des logos qui existent** (`placerLesLogos`) : resté ouvert pendant un retrait, il renverrait une place orpheline, et `lirePlaces` n'en garde que trois.
+- **L'écran « Placer mon logo » n'écrit que les places des logos qui existent** (`placesGardees`, depuis le §756) : resté ouvert pendant un retrait, il renverrait une place orpheline, et `lirePlaces` n'en garde que trois.
 - **Rangés comme le sien** : `entreprises/<id>/logos/`, lus par `api/fichiers`, emportés par l'export et la fermeture du compte (`objets-stockes.ts`).
 - **L'aperçu de « L'allure » pose les autres à leur écart au premier, à l'échelle du premier** (la planche) : à la part de la place libre, deux logos voisins se chevauchaient.
 
@@ -40488,7 +40488,7 @@ fait ses lignes, le dossier la TVA de chacun (`reglementDe`,
 `src/lib/dossier-du-comptable.ts`). Une ligne de banque porte le règlement que
 son « oui » a noté (`virements_recus.paiement_id`) : c'est sa TVA, jamais celle
 du montant viré, et un règlement retiré de la facture n'en rend aucune.
-`tvaDuPaiement` et `factureApresAvoirs` sont partis. Depuis §756, un acompte
+`tvaDuPaiement` et `factureApresAvoirs` sont partis. Depuis §760, un acompte
 reçu avant la facture garde la part figée le jour reçu, et les règlements se
 partagent le reste.
 
@@ -40595,7 +40595,7 @@ comptable. Reproduit en base avant d'être corrigé.
 
 **La règle** : `reglementSaisiLe` (`src/lib/pour-mon-comptable.ts`), la plus
 tardive de sa saisie et de l'émission de sa facture ; un acompte à TVA figée,
-sa saisie seule (§756). Posée là où l'heure de
+sa saisie seule (§760). Posée là où l'heure de
 saisie d'un règlement naît (`lireFacturesAvecPaiements`) ; seul le dossier la
 lit.
 
@@ -40610,7 +40610,7 @@ Un règlement retiré APRÈS l'arrêt du dossier qui l'a rangé
 arrêté le garde, le suivant n'en sait rien. Deux voies, écrites dans
 `TODO.md` : une écriture d'annulation au dossier suivant, ou un refus.
 `majReglementRecu` n'en fait pas partie : il ne corrige qu'un acompte de
-brouillon, que le point 3 ci-dessus range désormais à l’émission. Depuis §756,
+brouillon, que le point 3 ci-dessus range désormais à l’émission. Depuis §760,
 un acompte à TVA figée se range au jour reçu : rangé par un dossier arrêté, il
 ne se corrige plus (`refusDeCorrigerUnAcompteRange`).
 
@@ -43033,7 +43033,7 @@ une question** (`retirerPaiementDans`, puis le déclencheur
 `reglement_parti_rend_son_virement`, §735) : le rond, « Annuler » et
 « Facture acquittée » éteinte passent par là. Pour le comptable,
 l'acompte reçu avant sa facture reste à justifier et chaque geste le dit
-(`refusDuVirementConfirme`) ; depuis §757, l'acompte à TVA figée la justifie. Le détail du lot : `docs/lot-acompte-coche.md`.
+(`refusDuVirementConfirme`) ; depuis §761, l'acompte à TVA figée la justifie. Le détail du lot : `docs/lot-acompte-coche.md`.
 
 **Le solde d'une facture partie passe par la même feuille** (sa réponse du
 19 décembre 2026, « oui même tuile » ; celui d'un brouillon aussi depuis le
@@ -43229,7 +43229,8 @@ Une photo couchée choisie aujourd'hui se range telle qu'elle arrive.
 fichiers chez chaque artisan pour un défaut que la lecture corrige seule.
 Redresser à l'entrée de chaque porte : sept portes, et la huitième referait le
 défaut. Ajouter sharp à `src/` pour tourner les pixels : un module natif de
-plus sur chaque espace, pour un calcul de matrice. Une photo PNG : son
+plus sur chaque espace, pour un calcul de matrice (il y est entré au §758, où
+il faut lire les pixels ; ce calcul-ci s'en passe toujours). Une photo PNG : son
 étiquette (bloc `eXIf`) est rare et pdf-lib ne la lit pas ; elle reste posée
 telle qu'elle est rangée.
 
@@ -43633,7 +43634,7 @@ pas ne change pas, la règle des couleurs et des mentions.
 `imageRecue` au serveur : format, limite, nettoyage, orientation), relit les
 cadres (`cadreDeLaPage`), borne les places comme « Placer mon logo »
 (`placesDeLaPhoto`), écrit le tout dans une transaction
-(`prendreLeLogoDUnePhoto`) et n'efface les anciens fichiers qu'après.
+(`reglerUnDocument`, depuis le §756) et n'efface les anciens fichiers qu'après.
 
 **La page préparée sert le logo, elle ne retient jamais la lecture**
 (`photo-du-devis.ts`). Un téléphone qui ne sait pas la peindre (PDF que pdf.js
@@ -43806,7 +43807,7 @@ codés sur le socle du §747.
 |---|---|---|
 | « Payé par » sous un ticket (A) | demandé sous un ticket qui ne dit pas son moyen, jamais sous un ticket qu'une ligne paie ni sous un ticket d'un dossier arrêté, sauf rejeté | `payeParADemander` (`src/lib/achats-par-la-piece.ts`), `PayeParDuTicket.tsx` |
 | un ticket « Autre » se range (0247) | `achats_tva.categorie_comptable`, posée d'un appui sur le relevé ; la ligne qui le paie ensuite garde ce choix (`relierTicket` le copie si elle n'en a pas), le sien l'emporte, « Reprendre celle que dit la pièce » rend la nature | `poserCategorieDuTicket` (`achats-tva.ts`), `relierTicket` (`pour-mon-comptable.ts`) |
-| l'apport sur le PDF et l'Excel (B) | la colonne d'un dossier sans banque s'appelle « Paiement », et la ligne d'un achat dit « dont un apport personnel de … » : deux règles lues par le PDF et l'Excel | `colonneDuPaiement`, `libelleAvecLApport` (`src/lib/dossier-du-comptable.ts`) |
+| l'apport sur le PDF et l'Excel (B) | la colonne d'un dossier sans banque s'appelle « Paiement », et la ligne d'un achat dit « dont un apport personnel de … » : deux règles lues par le PDF et l'Excel ; la première, depuis le 22 décembre, par l'écran de sa comptable aussi (§756) | `colonneDuPaiement`, `libelleAvecLApport` (`src/lib/dossier-du-comptable.ts`) |
 | la facture d'un fournisseur (B, 0248) | ses deux totaux lus, elle entre aux achats à son dépôt (`achats_tva.facture_recue_id`), sa TVA par `tvaDeLaFacture` seule (HT nul, au-dessus du TTC ou égal : rien n'entre, la TVA « à lire sur la pièce ») ; elle reste offerte aux lignes (`facturesRecuesLibres`) tant qu'aucune ne paie son achat et qu'il n'est pas payé en espèces, et la ligne qui la prend paie l'achat sans le recompter | `entrerLaFactureAuxAchats` (`achats-tva.ts`), `achatDeLaFacture` (`src/lib/achat-tva.ts`) |
 | le ticket rejeté se reprend | en photo, rangée sans être relue (`rangerPhotoSeuleAction`), l'ancienne photo dans la file à purger ; ou corrigé sur sa feuille rouverte ; il revient « corrigé » à sa date de retouche | `joindrePhotoAchat`, `corrigerAchat` (`achats-tva.ts`) |
 
@@ -44389,7 +44390,243 @@ l'avertissement mot pour mot), et rouge quand la file oublie d'avancer après
 une erreur, de rendre un rappel, quand elle fige l'envoi, quand elle observe
 la promesse de l'appelant, et quand le pool ne la pose pas (sept échecs).
 
-## §756 : La TVA d'un acompte, au mois où il est reçu
+## §756 : Le devis et la facture ont chacun leur allure, et « Valider » les applique
+
+Sa demande du 22 décembre 2026 : *« ce que je veux pour le devis, je veux la
+même chose pour la facture. Et du coup, après, [...] on peut également le
+régler pour la facture. [...] Et ensuite, on valide les deux »*. Jusqu'ici une
+seule allure servait les deux, et chaque geste s'écrivait aussitôt.
+
+**Où vit chaque état.** Le devis validé reste dans `entreprises` et
+`logos_documents`, que tout le reste connaît déjà. La facture validée et les
+deux brouillons vivent dans `allures_documents` (migration 0253, étendre
+seulement, `FORCE` RLS). La base refuse une ligne « devis, valide » : elle
+ferait une seconde vérité.
+
+**Sans ligne, la facture porte l'allure du devis**, comme avant ce lot : aucune
+donnée n'est à reprendre, et ses factures ne changent pas au déploiement. **La
+première validation écrit toujours la ligne de la facture**, même quand seul le
+devis a bougé : sans elle, valider le devis aurait changé la facture en silence.
+
+**Une seule écriture** : `reglerUnDocument` verrouille l'entreprise, applique
+une règle pure (`src/lib/reglages-du-papier.ts`) et range le brouillon. Les
+règles des logos, du fond et des places ont quitté les actions pour y vivre ;
+le dépôt `logos-documents` est supprimé.
+
+**Un fichier peut servir aux deux documents et à leurs brouillons.** Il n'est
+rendu à effacer que si plus aucun des quatre états ne le porte.
+
+**Les mentions restent communes** (son accord : *« fait ce que tu conseil »*) :
+la photo de la facture ne reprend que l'allure. Celles d'une photo du devis
+s'écrivent tout de suite, comme avant : elles vivent dans « Ce qui s'imprime ».
+
+**L'aperçu collé se borne à l'écran** : avec les onglets au-dessus et
+« Valider » en bas, un petit téléphone ne montrait plus que soixante pixels de
+réglages. Il en reste toujours deux cents ; c'est le bas de l'exemple qui se
+coupe.
+
+## §757 : Chaque lecture d'image dit la place de sa réponse, et une réponse coupée se dit coupée
+
+Sa question du 22 décembre 2026, devant un ticket de gazole de 10 € : *« Pourquoi
+les ticket ne fonctionne toujours pas ? »*. L'écran répondait « La lecture n'a
+rien rendu d'exploitable. Gardez le papier, la photo ne le remplace pas. »
+
+**La cause.** Un modèle s'arrête au nombre de jetons qu'on lui accorde. Un
+raccourci des deux fournisseurs, `lireImage`, en accordait 512, du temps où un
+ticket rendait cinq champs. Depuis « Pour mon comptable » (octobre), la lecture
+recopie chaque ligne imprimée : son ticket en demande 561. La réponse s'arrêtait
+au milieu d'une ligne, le JSON ne se refermait pas, et tout était perdu, total
+compris. Rejoué chez OpenAI avec sa photo : `finish_reason: "length"` à 512,
+puis la phrase de sa capture. Le croquis était tombé dans le même trou le
+21 octobre, corrigé alors chez lui seul : le raccourci restait.
+
+**Ce qui est décidé.**
+
+- **`lireImage` n'existe plus, et `maxTokens` est obligatoire** (`OptionsVision`,
+  `src/server/ai/providers/llm/interface.ts`). Ni raccourci ni valeur par
+  défaut : le compilateur refuse une lecture qui ne dit pas sa place.
+- **Une lecture d'image coupée est un échec** (`lectureDImage`,
+  `appel-fournisseur.ts`, type `reponse_coupee`), avec sa phrase et le `debut`
+  qu'elle avait écrit. La première version rendait une réussite marquée
+  « tronquée », que chacun des onze lecteurs devait penser à regarder : sept
+  l'oubliaient, le végétal, l'allure et le calendrier en accusant la photo. Le
+  croquis, lui, la regardait depuis octobre sur une valeur que `lireImages` ne
+  rendait jamais. Maintenant personne n'a rien à penser ; seul le document
+  montré à l'assistant réclame le début (le ticket aussi, jusqu'au §758).
+- **La fin se lit au même endroit pour les deux fournisseurs** (`finDeReponse`) :
+  `stop_reason` chez Anthropic, `finish_reason` chez OpenAI. Toute coupure
+  s'écrit au journal (`ia_reponse_coupee`, l'usage et le plafond). Un texte et
+  une conversation gardent la réussite marquée `fin` : la dictée et l'assistant
+  la lisent, et l'assistant dit sa réponse coupée.
+- **Des lignes illisibles ne coûtent pas le total d'un ticket.** Elles
+  s'oublient alors toutes, parce qu'un ticket recopié à moitié passerait pour le
+  ticket entier dans le dossier. La feuille dit qu'elles n'ont pas pu être
+  recopiées, facture autoliquidée comprise. Le jour même, le total et les lignes
+  se demandent à part (§758).
+- **Un devis lu pour le plan d'arrosage dit pourquoi il ne l'a pas été**
+  (`lireDevisFournisseur` rend sa raison) : « Reprenez la photo, bien à plat » se
+  disait aussi pour un compte sans crédit ou un fournisseur trop lent.
+- **Une lecture coupée se compte au plafond de l'artisan** comme la même lecture
+  entière (`coutDuTexte`) : elle a été écrite.
+
+**La place de chaque réponse, mesurée le 22 décembre 2026 chez OpenAI.**
+
+| lecture | besoin mesuré | avant | maintenant |
+|---|---|---|---|
+| ticket | 561 jetons pour 20 lignes, environ 27 par ligne | 512 | par morceau (§758) : 500 pour le total, 4 096 pour les lignes |
+| devis ou facture d'un fournisseur | environ 69 par ligne d'article | 4 096, coupé vers la 58ᵉ ligne | 8 192 par page (§758) |
+| document montré à l'assistant | le document recopié | 512, vingt lignes | 4 096 par page (§758) |
+| pièce importée | 200, champs longs | 400 | 1 024 |
+| calendrier d'école | 780 pour 86 jours | 3 000 | inchangé |
+| facture hors de Cause, véhicule, attestation, allure | 22, 98, 33, 164 | 512, 512, 256, 1 024 | inchangé |
+| croquis, observation d'un végétal | pas mesuré | 4 096, 1 500 | inchangé |
+
+**Le ticket à 2 400 n'a tenu qu'un matin.** Une image a 55 secondes
+(`DELAI_LECTURE_IMAGE_MS`), et une seule réponse y portait tout le ticket. Un
+ticket de 180 lignes y perdait ses lignes, et son total : 3 760,80 € rendus pour
+3 760,00 €, écrits ici « total juste » sans avoir été comparés. Le §758 le
+remplace.
+
+**Pas vérifié : Anthropic, qui lit ses tickets en production.** Les deux clés y
+sont posées et `LLM_PROVIDER` n'y figure pas (`docs/scaleway-a-transmettre.md`) :
+`src/server/env.ts` choisit alors Anthropic. Aucune clé ici. Le plafond de 512
+était le même chez les deux, et sa capture porte la phrase d'une réponse coupée.
+Restent inconnus le nombre de jetons qu'Anthropic compte pour le même ticket et
+son débit : une facture fournisseur d'une cinquantaine de lignes peut y dépasser
+le délai, et l'écran dit alors qu'il n'a pas répondu à temps.
+
+**Ce qui le tient.** `scripts/test-appel-fournisseurs-ia.ts` : son faux
+fournisseur coupe au `max_tokens` que la requête porte, comme un vrai, et la
+coupure est suivie chez les onze lecteurs. Un modèle qui rendrait toujours sa
+réponse entière laissait passer ce défaut.
+
+## §758 : Un long papier se lit en morceaux, chacun à la taille que l'IA voit
+
+Sa demande du 22 décembre 2026 : *« si je scanne un grand ticket faut que ça
+fonctionne aussi »*. Le §757 sauvait le total d'un long ticket ; ses lignes
+restaient perdues, et parfois son total était faux.
+
+**La cause.** Deux limites tiennent à la taille du papier. Un modèle réduit une
+grande image avant de la lire (Anthropic : 1 568 pixels de côté et 1,15 million
+en tout ; OpenAI : 2 048 de côté, puis 768 pour le petit) : un ticket haut et
+étroit y arrive illisible. Et une réponse a un plafond et un délai. Relever l'un
+ou l'autre repousse la limite d'un ticket.
+
+**Ce qui est décidé.**
+
+- **Une pièce se coupe avant de partir** (`morceauxALire`,
+  `src/server/morceaux-a-lire.ts`) : un ticket redressé en bandes, un PDF page
+  par page, vingt morceaux au plus (une page de devis garde ainsi sa place
+  entière jusqu'à la vingtième). Le ticket, la facture d'un fournisseur, le devis
+  du plan d'arrosage et le document montré à l'assistant passent par elle ; une
+  photo non redressée reste entière, on ne sait pas où passent ses lignes.
+- **`sharp` entre dans `src/`, que le §737 avait écarté.** Il s'agissait alors
+  de tourner une photo, une matrice y suffisait ; ici il faut les pixels, sur le
+  serveur. Il était déjà installé, par Next : il est maintenant déclaré.
+- **La coupe suit le blanc entre deux lignes, et chaque bande se remet
+  d'aplomb** (`src/lib/bandes-du-ticket.ts`). Un ticket reste penché ou creusé
+  de quelques pixels après le redressement : coupé droit, le prix d'un article
+  tombait dans la bande du voisin, ou en face d'un autre. Une bande fait 1,6 fois
+  la largeur (mesuré : 1,2 n'est pas mieux et coûte un tiers d'appels en plus,
+  2,0 perd des lignes).
+- **Le total se demande à part, sur tous les morceaux à la fois**
+  (`lire-ticket.ts`) : un total ne se lit pas sur une bande qui n'en porte qu'un
+  bout, et ne dépend plus de la longueur du ticket. Les lignes se recopient
+  bande par bande, toutes en même temps.
+- **Un total écrit sur aucune ligne n'est pas proposé, ni rien d'autre.** Sur la
+  photo entière d'un long ticket, OpenAI répond quand même : 173,78 € pour
+  4 039,51 €, 1 996,73 € pour 1 956,73 €, un magasin et 482,70 € inventés. Le
+  total et les lignes viennent de deux lectures, l'une contrôle l'autre
+  (`montantImprime`). Une première version posait une réserve à côté du faux
+  montant : écartée, un montant faux déjà dans la case s'ajoute d'un appui. Sur
+  vingt-deux papiers remis droits, le total était toujours sur une ligne : aucun
+  refus à tort. Un morceau en panne n'est pas une preuve, il garde le total.
+- **Plus de soixante lignes sur une seule image ne se gardent pas**
+  (`LIGNES_LISIBLES`). Mesuré sur la photo entière : 43 justes sur 56, 30 sur 76,
+  6 sur 81. Elles servent à vérifier le total, qui reste juste jusqu'à 80. Une
+  recopie coupée est « illisible » sur une image (188 lignes écrites, deux
+  vraies) et une simple « panne » sur un PDF, dont le texte est toujours net.
+- **Une page de devis qui manque, et le devis n'est pas lu** : il passerait pour
+  entier. Un ticket garde son total quand un morceau tombe en panne, et perd
+  toutes ses lignes, pour la même raison.
+- **Le ticket gardé se borne en surface** (`SURFACE_GARDEE`, quatre millions de
+  pixels), plus en hauteur : 2 400 de haut ôtait à un long ticket la moitié de sa
+  finesse. `LARGEUR_MIN` passe de 650 à 450 pixels, mesuré : au-dessous, la
+  lecture se trompe vraiment ; à 650, un ticket de 100 lignes pris entier était
+  refusé, et l'écran conseillait de le prendre en deux fois, ce dont
+  l'application faisait deux achats.
+- **Mille lignes gardées par achat, douze cents prix pris d'un devis**
+  (`LIGNES_MAX`, `LIGNES_DU_DEVIS_MAX`) : à deux cents, la fin d'un papier enfin
+  lu en entier se perdait sans un mot. Au-delà de douze cents, l'écran refuse et
+  le dit.
+- **Le document montré à l'assistant se recopie avant de se décrire**
+  (`regarder-photo.ts`). « En quelques lignes » contredisait « mot pour mot » :
+  23 références rendues sur 130, sans le dire.
+
+**Mesuré chez OpenAI, sur des papiers inventés.** De 30 à 200 lignes, total, TVA
+et date justes partout ; 156 lignes sur 156 à 160 articles, 188 sur 196 à 200,
+144 sur 146 penché et flou, 100 sur 126 très flou (la feuille dit « photo
+floue »). Une facture de 130 lignes sur trois pages : un échec d'un bloc, 130
+prix justes sur 130 page par page, et 130 références sur 130 devant
+l'assistant. 6 à 9 secondes pour un long ticket.
+
+**Ce que ça coûte.** Chaque bande part deux fois. Par la règle du compteur, un
+petit ticket passe de 1,7 à 2,4 centimes ; un ticket de 160 lignes en coûte 15.
+
+**Pas vérifié.** Anthropic, qui lit ses tickets en production : ni sa lecture, ni
+la limite d'appels par minute de son compte, qu'un long ticket sollicite davantage
+(une panne garde le total). Et de vrais longs tickets photographiés.
+
+**Ce qui le tient.** `scripts/test-grand-ticket-db.ts` va de la photo à la base et
+au PDF du comptable, sous `atlas_app`, avec un faux modèle qui réduit l'image et
+ne rend que les lignes qu'il y retrouve ; `test-bandes-du-ticket.ts`,
+`test-lecture-ticket.ts`, `test-ticket-imprime.ts`, `test-redresser-ticket.ts`,
+`test-coins-du-ticket-e2e.ts`.
+
+## §759 : Quatre choix sans banque : son nom chez la comptable, les totaux tapés, « Sans facture », « En double ? »
+
+Ses choix du 22 décembre 2026 sur `appli/soignee/sans-banque-quatre-choix.html` :
+*« Chez ta comptable B / Le reste je valide les proposer / Pour en double la B
+mais faut d'abord sélectionner le mode de paiement avant de pouvoir la valider
+ou non »*.
+
+**Chez la comptable, un ticket entré seul porte sa pièce et son paiement.**
+`nomChezLeComptable` (`src/lib/pour-mon-comptable.ts`) écrit « Ticket Point P,
+payé par carte » ; une ligne de banque garde son libellé. Trois lecteurs, une
+règle : son écran (`lignes-a-verifier.ts`), l'attestation qu'elle signe
+(`verification-comptable.ts`, `dossierASigner`) et sa rangée « Achats » de
+l'« En cours » (`acces-comptable.ts`). Le PDF et le FEC gardent
+`titreDeLEntree` : leur colonne « Paiement » dit déjà le moyen. La colonne de
+son écran s'appelle comme celle du PDF, par `colonneDuPaiement`, qui prend
+désormais « un achat par sa pièce » et non plus le dossier entier.
+
+**« Totaux non lus. »** `totauxATaper` (`src/lib/achat-tva.ts`) : une facture
+reçue dont la lecture n'a pas rendu ses deux totaux. Sa fiche le dit, et
+« Taper les totaux » ouvre `FeuilleAchat` en mode facture ;
+`taperLesTotauxAction` (`src/app/reglages/fournisseurs/actions.ts`) pose les
+totaux, copie la pièce parmi les tickets et la fait entrer aux achats par la
+même porte qu'au dépôt. Une facture lue SANS TVA a ses totaux : elle se note
+dans Ma TVA, où l'autoliquidation se choisit.
+
+**« Sans facture. »** Sous une ligne sans pièce, le relevé dit « Sans facture »
+quand la ligne est un virement au sens de `genreDeLaLigne`
+(`src/app/termines/comptable/a-regarder.ts`), la règle même qui choisit le
+bouton de sa carte. L'état d'une période dit « N à justifier », comme le
+filtre et la case du haut (`etatDeLaPeriode`).
+
+**« En double ? »** La table `achats_distincts` (migration 0254, FORCE RLS)
+garde les paires qu'il a dites « Une autre ». `achatsEnDouble`
+(`src/lib/achat-en-double.ts`) pose la question sous l'achat né d'une facture
+déposée, face à l'achat du même fournisseur et du même total le plus proche
+par sa date, sauf une paire dite distincte, et sauf deux achats déjà TENUS
+(dans un dossier rangé, ou payés par une ligne) : aucune réponse n'y pourrait
+rien. Les deux boutons restent gris tant que « Payé par » n'est pas dit
+(`payeParADemander`), et le serveur le refuse aussi (`trancherLeDouble`).
+« La même » retire l'achat qui n'est pas tenu, l'autre d'abord
+(`achatARetirer`) ; si la photo est déjà dans un dossier arrêté, c'est la
+facture qui part.
+
+## §760 : La TVA d'un acompte, au mois où il est reçu
 
 Sa décision du 20 décembre 2026 : *« Elle doit rentrer au relevé de tva et son
 justificatif c'est l'acompte »* ; ses réponses du 22 : « Oui ça me va » (sans
@@ -44419,9 +44656,9 @@ acomptes du 4191 et de la TVA de la facture vers le 411. Retiré après l'arrêt
 du dossier qui l'a rangé, l'acompte s'annule au dossier suivant par le 4191
 (`ecritures_correctives.acompte_ht`, `facture_id` devenu facultatif).
 
-**Le lot 2** : §757.
+**Le lot 2** : §761.
 
-## §757 : La ligne de banque d'un acompte, justifiée par lui
+## §761 : La ligne de banque d'un acompte, justifiée par lui
 
 Sa décision du 20 décembre 2026 : *« son justificatif c'est l'acompte »*. Le
 plan : `docs/plan-acomptes-vague-2.md`, lot 2 ; le détail :
@@ -44453,9 +44690,9 @@ facture couverte par des acomptes figés ne baisse la TVA nulle part, ni dans
 Ma TVA ni au FEC (le 44574 en garde le débit) ; la loi la rend récupérable au
 remboursement (CGI art. 272), que l'appli ne note pas.
 
-**Le lot 3** : §758.
+**Le lot 3** : §762.
 
-## §758 : La facture d'acompte, faite à la demande
+## §762 : La facture d'acompte, faite à la demande
 
 Sa B du 22 décembre 2026 (`appli/soignee/facture-d-acompte.html`) et sa
 décision : *« il faut pouvoir les envoyer aussi par le même chemin qu'une

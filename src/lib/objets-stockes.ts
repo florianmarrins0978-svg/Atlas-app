@@ -4,7 +4,7 @@
 // **POURQUOI CE FICHIER EXISTE.**
 //
 // Atlas range ses octets dans un stockage objet (S3), et la base ne garde que
-// la CLÉ qui y mène. Trente-six colonnes, réparties sur vingt-six tables, portent une de ces
+// la CLÉ qui y mène. Les colonnes de `COLONNES_OBJET` portent une de ces
 // clés. Personne ne peut deviner cette liste : ni PostgreSQL, ni l'hébergeur, ni
 // un outil de sauvegarde. C'est la seule chose, dans tout le sujet
 // « sauvegarde », que le produit doit savoir à la place de sa machine.
@@ -53,10 +53,12 @@ export type ColonneObjet = {
   absenceNormale: boolean;
   /** Pourquoi l'absence est normale — vide quand elle ne l'est pas. */
   raisonAbsence?: string;
+  /** Vrai quand la colonne est un `jsonb` qui range ses clés sous « cle », à n'importe quelle profondeur. */
+  dansUnJson?: true;
 };
 
 /**
- * Les trente-deux colonnes, dans l'ordre où on les lit dans `schema.ts`.
+ * Les colonnes, dans l'ordre où on les lit dans `schema.ts`.
  *
  * **Cette liste se vérifie contre le schéma**, elle ne se maintient pas à la
  * main : `scripts/test-objets-stockes.ts` relit `schema.ts` et refuse toute
@@ -86,6 +88,15 @@ export const COLONNES_OBJET: readonly ColonneObjet[] = [
     quoi: "la photo d'un salarié",
     absenceNormale: true,
     raisonAbsence: "un salarié n'est pas obligé d'avoir une photo",
+  },
+  // Les images de l'allure de la facture, et celles des réglages pas encore
+  // validés (migration 0253).
+  {
+    table: "allures_documents",
+    colonne: "reglages",
+    quoi: "un logo ou un fond de la facture, ou d'un réglage à valider",
+    absenceNormale: false,
+    dansUnJson: true,
   },
   {
     table: "logos_documents",
@@ -378,5 +389,8 @@ export function colonnesOuUneAbsenceEstGrave(): ColonneObjet[] {
  * utilisateur.
  */
 export function requeteDesCles(c: ColonneObjet): string {
+  if (c.dansUnJson) {
+    return `SELECT DISTINCT trouvee #>> '{}' AS cle FROM ${c.table}, jsonb_path_query(${c.colonne}, 'strict $.**.cle', silent => true) AS trouvee`;
+  }
   return `SELECT ${c.colonne} AS cle FROM ${c.table} WHERE ${c.colonne} IS NOT NULL AND ${c.colonne} <> ''`;
 }
