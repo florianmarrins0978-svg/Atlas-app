@@ -32,6 +32,17 @@ Sa demande : *« ce que je veux pour le devis, je veux la même chose pour la fa
 | à lui, s'il les veut | l'adresse de l'éditeur, Google et Apple à la connexion, l'agenda Google, Pennylane : absents de la production (relevé du 21 décembre, `docs/scaleway-a-transmettre.md`, étape 7) |
 | à coder | la production ne dit nulle part quel réglage lui manque : il l'a appris par un bouton grisé, après des heures à chercher dans son espace. Une page de santé qui nomme les réglages absents et ce que chacun éteint, sans valeur |
 
+## ⏳ L'ASSISTANT COÛTE LE PLUS (22 décembre 2026) : LA MISE EN CACHE, À CODER
+
+`docs/QUESTIONS.md` §37 (le coût d'un client, ses chiffres). L'assistant renvoie les mêmes 30 000 caractères (sa consigne, 11 381 ; ses outils, 18 224) à chaque aller-retour, jusqu'à huit par question (`MAX_APPELS_OUTILS`, `assistant-service.ts`) : 3,52 € sur 6,05 € d'IA par mois pour le client imaginé. `src/server/ai/providers/llm/anthropic.ts` ne pose aucun `cache_control`.
+
+| | |
+|---|---|
+| quoi | un `cache_control` sur la consigne et le dernier outil de `genererAvecOutils` |
+| ce que ça rend | environ la moitié de l'assistant (§37) : premier envoi 1,25 fois, renvois 0,1 fois, pendant cinq minutes. Une question d'un seul aller-retour, sans autre question dans les cinq minutes, coûte un peu plus |
+| à ne pas oublier | le compteur de l'IA (`credits-ia.ts`) estime d'après les caractères envoyés : il compterait la partie en cache au prix plein, et couperait l'IA avant le vrai plafond de 10 € |
+| qui | Claude ; touche l'argent, niveau 3, batterie sur son « oui » |
+
 ## ⏳ LA DICTÉE ENTEND SES MOTS (16 décembre 2026) : CODÉ, BATTERIE UNIQUE VERTE, SUR `main`
 
 `ARCHITECTURE.md` §745, `docs/la-dictee-entend-mieux.md`. Corrigé et éprouvé ici, rouges d'abord : ses mots et les essences de sa grille s'écrivent en fin d'indice, là où Whisper écoute ; le micro du devis les reçoit ; le nom du fichier envoyé sort du format lu (ogg, mp3, wav, flac) ; plus aucun fournisseur de transcription ne reçoit le type annoncé. Le lot touche le devis : niveau 3, la batterie entière attend son « oui ».
@@ -42,7 +53,7 @@ Sa demande : *« ce que je veux pour le devis, je veux la même chose pour la fa
 | ~~2~~ | ~~**Jouer la série de 65 phrases**~~ : jouée le 21 décembre, deux voix (§745) | Claude | |
 | ~~3~~ | ~~**Corriger les mots mal entendus**~~ : 35 mots en tête de `MOTS_DU_METIER`, 154 à 180 sur 189 (onyx), aucun juste devenu faux | Claude | |
 | ~~4~~ | ~~**Comparer les modèles**~~ : `gpt-4o-transcribe` 368 sur 378, `whisper-1` 353, `gpt-4o-mini-transcribe` 354 (§745) | Claude | |
-| 4 bis | **Brancher `gpt-4o-transcribe` ?** Avant : son prix réel sur une facture (il se facture au jeton ; `credits-ia.ts` l'estime à 0,6 centime la minute, comme `whisper-1`), sa durée maximale, et l'extraction du devis sur des nombres écrits en lettres (« neuf euros quatre-vingt-dix ») | Claude, sur son « oui » | deux fois et demie moins de mots faux ; touche l'argent : niveau 3 |
+| 4 bis | **Brancher `gpt-4o-transcribe` ?** Avant : rejouer ses vraies dictées, enregistrées sur son espace, avec les deux modèles (le seul essai qui tranche pour sa voix) ; son prix réel sur une facture (il se facture au jeton ; `credits-ia.ts` l'estime à 0,6 centime la minute, comme `whisper-1`), sa durée maximale, et l'extraction du devis sur des nombres écrits en lettres (« neuf euros quatre-vingt-dix ») | Claude, sur son « oui » | deux fois et demie moins de mots faux ; touche l'argent : niveau 3 |
 | 5 | **Un aac brut** est-il lu par OpenAI ? Hors de la liste éprouvée | Claude, après le 1 | non vérifié |
 | 6 | **Avec sa vraie voix**, une dictée de photinia et de bouleau | lui | la voix de synthèse n'est pas la sienne |
 
