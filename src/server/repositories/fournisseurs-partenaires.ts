@@ -34,8 +34,6 @@ export async function listerSocietes(ctx: Ctx, rubrique: RubriqueAchat): Promise
       .orderBy(asc(societesAchat.createdAt));
     if (societes.length === 0) return [];
     const ids = societes.map((s) => s.id);
-    // L'une après l'autre : une transaction n'a qu'une connexion, et trois
-    // requêtes lancées ensemble s'y bousculent (pg le refusera en version 9).
     const prix = await tx.select().from(prixAchat).where(and(inArray(prixAchat.societeId, ids), isNull(prixAchat.deletedAt))).orderBy(desc(prixAchat.createdAt));
     const devis = await tx.select().from(devisRecus).where(and(inArray(devisRecus.societeId, ids), isNull(devisRecus.deletedAt))).orderBy(desc(devisRecus.createdAt));
     const demandes = await tx.select().from(demandesEnvoyees).where(inArray(demandesEnvoyees.societeId, ids)).orderBy(desc(demandesEnvoyees.envoyeeLe));

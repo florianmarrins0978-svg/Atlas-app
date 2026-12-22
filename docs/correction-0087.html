@@ -61,14 +61,12 @@
 <p><em>Rapport de la correction demandée après le diagnostic (<code>docs/diagnostic-trois-ecrans.md</code>). Rien n'est fusionné sur <code>main</code> à ce stade.</em></p>
 <hr>
 <h2 id="cause-exacte">Cause exacte</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><code>diagnostics</code> vit sous <strong>FORCE ROW LEVEL SECURITY</strong>, et le rôle qui applique les migrations (<code>atlas_owner</code>) n'a pas le droit de la traverser — c'est délibéré, et la CI le vérifie. <strong>Sans contexte d'entreprise, il ne voit AUCUNE ligne.</strong></p>
 <p>Les trois <code>UPDATE</code> de conversion de la migration 0087 ne touchaient donc rien : zéro ligne mise à jour, aucune erreur, en silence. La contrainte ajoutée juste après, elle, est vérifiée par PostgreSQL sur <strong>toutes</strong> les lignes, RLS ou pas. Elle trouvait les lignes non converties, et refusait :</p>
 <p>``<code> échec : check constraint "diagnostics_refus_complet_ck" of relation "diagnostics" is violated by some row </code>``</p>
 <p>Le script de migration annule alors le fichier entier et s'arrête : <strong>0088, 0089 et 0090 n'ont jamais été tentées.</strong> Le code servi lisait <code>entreprises.conditions_generales</code> (0090) sur une base restée en 0086.</p>
 <blockquote><strong>Ce défaut dépasse 0087.</strong> Toute migration de ce dépôt qui écrit des DONNÉES sur une table sous FORCE RLS est inopérante de la même façon. 0087 est la seule à s'en être aperçue, parce qu'elle vérifie son propre travail par une contrainte ; les autres échouent sans le dire.</blockquote>
 <h2 id="correction-appliquée--cinq-lignes-de-sql">Correction appliquée — cinq lignes de SQL</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>```sql ALTER TABLE "diagnostics" NO FORCE ROW LEVEL SECURITY;   -- le propriétaire voit sa table</p>
 <p>UPDATE "diagnostics" SET "panne" = 'Motif non enregistré.' WHERE "statut" = 'inconclusif' AND "refus" IS NULL AND "panne" IS NULL;</p>
 <p>ALTER TABLE "diagnostics" FORCE ROW LEVEL SECURITY;      -- la garde est rendue ```</p>
@@ -95,7 +93,6 @@
 </tbody></table></div>
 <p>Le commentaire de la migration, qui affirmait de ces lignes « il n'en existe pas », est corrigé noir sur blanc : c'était une supposition, jamais confrontée à une vraie base.</p>
 <h2 id="test-ajouté">Test ajouté</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><code>scripts/test-migration-0087-base-habitee.ts</code> — il joue le <strong>vrai</strong> fichier de migration sur une table peuplée, <strong>sous FORCE RLS</strong>.</p>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
@@ -113,7 +110,6 @@
 <p>Parmi eux : les lignes sont toutes là, la phrase connue retrouve sa clé, la ligne sans phrase reste lisible sans clé inventée, <strong>la garde RLS est remise</strong>, et la contrainte refuse toujours ce qu'elle doit refuser.</p>
 <blockquote><strong>Sa première version ne portait pas la RLS.</strong> Elle est passée au vert sur une correction qui ne réparait rien. Corrigée, elle est redevenue rouge — et c'est ce qui a fait trouver la vraie cause.</blockquote>
 <h2 id="migrations-0087-à-0090-sur-une-base-habitée">Migrations 0087 à 0090, sur une base HABITÉE</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>``<code> faites : 4 migration(s) rattrapée(s) </code>``</p>
 <div class="tablewrap"><table><thead><tr>
 <th>Vérification</th>
@@ -149,7 +145,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="les-écrans">Les écrans</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Même base, même parcours, connecté :</p>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
@@ -169,7 +164,6 @@
 </tbody></table></div>
 <p>Erreurs <code>conditions_generales</code> dans le journal du serveur pendant le parcours : <strong>3 avant, 0 après.</strong></p>
 <h2 id="fichiers-modifiés">Fichiers modifiés</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th></th>
@@ -196,7 +190,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="aucun-changement-hors-périmètre">Aucun changement hors périmètre</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th></th>
@@ -220,13 +213,11 @@
 </tbody></table></div>
 <p>Batterie : types, lint, mémoire, 370/370 en base, connexion derrière le proxy verts. 15 rouges navigateur : les mêmes qu'avant ce travail, déjà relevés sur <code>main</code> le soir même par une autre session.</p>
 <h2 id="la-raison-de-léchec-publiée-sans-rien-exposer">La raison de l'échec, publiée sans rien exposer</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>La fiche annonçait que la base était en retard, sans dire ce qu'elle refusait. Elle le dit désormais :</p>
 <p>``<code> Base             : EN RETARD DE 4 — 0087, 0088, 0089, 0090 La base refuse   : des lignes déjà en base refusent la contrainte « diagnostics_refus_complet_ck » de la table « diagnostics » </code>``</p>
 <p><strong>Rien du message d'origine ne sort.</strong> Le module ne censure pas : il reconnaît la FORME de l'échec et écrit sa propre phrase, où ne passent que des noms de contraintes et de tables. Une forme inconnue ne publie rien du message. Éprouvé contre des messages portant une adresse e-mail, un mot de passe, une clé d'IA et le nom d'un client : aucun ne traverse.</p>
 <hr>
 <h2 id="ce-qui-reste-et-qui-attend-une-décision">Ce qui reste, et qui attend une décision</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>Le mécanisme sûr demandé</strong> — <em>migration vérifiée → nouvelle version servie ; échec → ancienne version conservée</em> — n'est pas codé. Proposition :</p>
 <p>Aujourd'hui le démarrage fait : <em>code neuf → dépendances → migrations → construction → bascule</em>, et la bascule ne regarde pas si les migrations ont réussi. Il suffit de <strong>conditionner la construction</strong> :</p>
 <div class="tablewrap"><table><thead><tr>

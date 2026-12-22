@@ -10,6 +10,15 @@ Sa demande : *« ce que je veux pour le devis, je veux la même chose pour la fa
 | à lui de dire | la planche lui va-t-elle ; elle remplace « Enregistré au fur et à mesure » par « Valider » |
 | au code | niveau 3 : migration (étendre seulement), devis et factures |
 
+## ⏳ UNE REQUÊTE À LA FOIS SUR UNE CONNEXION (sa réponse du 21 décembre 2026) : SUR `main`, BATTERIE VERTE, À REGARDER SUR SON ESPACE
+
+`docs/lot-une-requete-a-la-fois.md`, `ARCHITECTURE.md` §755. Sa réponse : *« Corrige le »*. L'avertissement de `pg` vu à l'import venait de seize dépôts qui lancent leurs lectures ensemble sur la connexion unique d'une transaction ; la file se pose à la naissance de chaque connexion (`src/server/db/une-requete-a-la-fois.ts`).
+
+| | |
+|---|---|
+| ~~reste, à lui~~ | ~~la batterie entière~~ : **verte le 22 décembre 2026** (760 base, 266 navigateur, la connexion), jouée avec le lot de la photo ; sur `main` |
+| reste, sur son espace | le journal ne doit plus dire « already executing a query » en ouvrant l'import ; pas vérifiable ICI |
+
 ## ⏳ LE PAIEMENT EN PRODUCTION (21 décembre 2026) : CLÉ DE TEST POSÉE, LE RESTE À LUI
 
 `docs/scaleway-a-transmettre.md`, étape 7.
@@ -57,7 +66,7 @@ Sa demande : *« ce que je veux pour le devis, je veux la même chose pour la fa
 | codé | 1. la croix devant chaque pièce lue la retire, « Remettre » la rend ; retirée, elle part au rangement, fichier par la file de purge ; 2. le crayon d'un client ouvre son nom, son adresse et son numéro, les clients qu'il a déjà proposés pendant la frappe ; 3. « Supprimer aussi <le client> », décochée, sur la confirmation d'une pièce qui est tout ce que sa fiche porte |
 | ~~reste, à lui~~ | ~~la batterie commune de la branche~~ : verte le 21 décembre 2026, avec les sessions 3 et 8 (`docs/lot-fusion-sessions-2-3-8.md`) |
 | tranché le 21 décembre 2026 | ~~les noms proposés~~ : *« 1 garde »*, la règle de toute l'appli (le début d'un mot) reste ; ~~son « etc »~~ : *« seulement les infos du client celle qui crée sa fiche, les infos des devis ou facture ne doivent pas pouvoir ce modifier »*, ce que le code faisait déjà, désormais tenu par `test-import-tableau.ts` ; l'e-mail ne se lit pas à l'import, il s'ajoute sur la fiche |
-| trouvé en chemin, hors de ce lot | un avertissement de `pg` au chargement de l'import (*« Calling client.query() when the client is already executing a query »*) : deux requêtes en même temps sur une même transaction, quelque part dans le rendu ; sans effet aujourd'hui, refusé par `pg@9`. Plusieurs dépôts le font (`git grep -n -A3 "Promise.all(\[" -- src/server \| grep "tx\."` : 18 lignes, dans 8 fichiers, le 21 décembre 2026 ; la commande lit les trois lignes qui suivent chaque `Promise.all`, une ligne de la fenêtre peut lui être extérieure : chacune se relit) ; un lot à part, accepté (*« 3 ok »*, 21 décembre 2026), à ouvrir depuis `main` après la batterie de la branche |
+| ~~trouvé en chemin, hors de ce lot~~ | ~~un avertissement de `pg` au chargement de l'import~~ : **codé le 21 décembre 2026** sur son *« Corrige le »* (`docs/lot-une-requete-a-la-fois.md`, `ARCHITECTURE.md` §755) : la file à la naissance de chaque connexion ; la batterie attend son oui |
 
 ## ⏳ TOURNER UNE PIÈCE IMPORTÉE (sa demande du 21 décembre 2026) : PLANCHE PUBLIÉE, À LUI DE CHOISIR, PUIS CODE
 

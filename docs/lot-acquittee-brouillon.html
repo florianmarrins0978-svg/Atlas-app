@@ -61,7 +61,6 @@
 <p><strong>20 décembre 2026 : la batterie commune est jouée, verte (742 suites base, 262 suites navigateur), et ce lot est sur <code>main</code></strong> : <code>docs/lot-batterie-commune-20-decembre.md</code>.</p>
 <p>20 décembre 2026, branche <code>lot/acomptes-notes</code> (sur le lot des acomptes notés, <code>docs/lot-acomptes-notes.md</code>). Niveau 3 : il part avec les deux lots de la branche, sur ton « oui » à la batterie. Rien n'est sur <code>main</code>.</p>
 <h2 id="le-verdict-point-par-point">Le verdict, point par point</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Ce que tu as dit</th>
 <th>Verdict</th>
@@ -79,12 +78,10 @@
 </tr>
 </tbody></table></div>
 <h2 id="la-demande">La demande</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Mot pour mot, ta réponse du 20 décembre 2026 :</p>
 <blockquote>2 oui met les 4 tuiles ici aussi</blockquote>
 <p>La question 2 était : « avant l'envoi, « Facture acquittée » écrit encore « virement » d'office : les tuiles là aussi ? »</p>
 <h2 id="ce-que-la-correction-a-supprimé">Ce que la correction a supprimé</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
 <li>le « virement » écrit d'office sur le solde d'un brouillon (<code>moyen: "virement"</code>, l'ancienne ligne 1128 de <code>paiements-facture.ts</code>) ;</li>
 <li>la condition <code>emise &amp;&amp;</code> de l'interrupteur, qui réservait la feuille à la facture partie ;</li>
@@ -92,13 +89,11 @@
 <li>le second calcul du refus d'un moyen dans <code>refusDuMoyenTouche</code> (il recopiait la liste des tuiles) : une seule lecture, <code>lireLeMoyenTouche</code>, d'où le refus se déduit.</li>
 </ul>
 <h2 id="ce-qui-a-été-fait-autrement-ou-refusé">Ce qui a été fait autrement, ou refusé</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
 <li><strong>Allumer note ce qui reste, solde déjà noté compris</strong>, comme <code>soldera</code> le fait après l'envoi. Un brouillon soldé dont une ligne monte s'éteint (le net n'est plus nul) ; rallumé, la tuile touchée note la différence avec son moyen. Éteindre retire tous les soldes.</li>
 <li><strong>« + Règlement reçu » pose encore « chèque » d'office</strong>, corrigeable sur sa ligne (<code>ReglementsRecus.tsx:159</code>). La revue l'a vu ; ta réponse visait « Facture acquittée », je n'y ai pas touché et je te le pose (<code>TODO.md</code>, « à lui » 5).</li>
 </ul>
 <h2 id="les-inventaires">Les inventaires</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Liste</th>
 <th>Commande</th>
@@ -151,7 +146,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="ce-que-chaque-modification-peut-casser-ailleurs">Ce que chaque modification peut casser ailleurs</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Modification</th>
 <th>Le même défaut ailleurs</th>
@@ -190,7 +184,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="les-chiffres">Les chiffres</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
 <li><code>npx tsc --noEmit</code> : 0 ;</li>
 <li>les 38 suites base (la commande des inventaires, plus <code>test-mode-emploi</code>, <code>test-boutons-pleins</code>, <code>test-pas-de-doublon</code>, <code>test-pas-de-pansement</code>, <code>test-pas-de-code-mort</code>, <code>test-chartes-lisibles</code>, <code>test-couches</code>) : <strong>38/38</strong>, code 0 et aucun ❌, avant la revue puis après ses corrections ;</li>
@@ -200,7 +193,6 @@
 <li>regardé : la feuille « Solde » ouverte sur le brouillon, sur la facture (« 1 200,00 €, reçu aujourd'hui ») et là où il remplit (« 1 337,28 €, reçu aujourd'hui »), quatre tuiles.</li>
 </ul>
 <h2 id="la-revue-indépendante">La revue indépendante</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Jouée une fois sur le diff (<code>.claude/skills/revue-des-oublis</code>), avant ce document. Neuf trouvailles, relues dans le code.</p>
 <div class="tablewrap"><table><thead><tr>
 <th>Ce qu'elle a cherché</th>
@@ -259,13 +251,11 @@
 </tr>
 </tbody></table></div>
 <h2 id="la-mesure">La mesure</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
 <li>trouvé par la revue : 9 (9 vraies : 8 corrigées, 1 posée à toi)</li>
 <li>trouvé par le patron après livraison : 0</li>
 </ul>
 <h2 id="ce-qui-reste-ouvert">Ce qui reste ouvert</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Point</th>
 <th>Qui tranche</th>

@@ -62,7 +62,6 @@
 <blockquote>## ⚠ Document dépassé sur deux points — lire <code>docs/lot-sauvegarde-cloture.md</code>  L'audit du 29 août 2026 a corrigé deux choses <strong>fausses</strong> ci-dessous. La numérotation <code>SCW-…</code> de ce document n'est plus la bonne non plus : celle qui fait foi est dans le document de clôture.  | Ce qui est écrit ici | Ce qui est vrai | |---|---| | <strong>§4 et SCW-06</strong> : la copie logique « doit se faire avec un rôle <strong>superutilisateur</strong> » | <strong>Faux, et inapplicable chez Scaleway</strong>, qui n'en donne aucun. Il faut un rôle dédié <code>atlas_sauvegarde</code> sans privilèges, des politiques de lecture, et <code>--enable-row-security</code> | | <strong>SCW-15</strong> : la copie logique horaire est « obligatoire <strong>si</strong> Block Storage » | Elle est <strong>obligatoire dans tous les cas</strong> — c'est elle qui porte le RPO d'une heure, quel que soit le volume |  Le reste — capacités de Scaleway, absence de PITR, Object Lock, <code>AUTH_SECRET</code> — reste exact.</blockquote>
 <hr>
 <h2 id="lessentiel-en-cinq-lignes">L'essentiel, en cinq lignes</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ol>
 <li><strong>Scaleway N'A PAS de restauration au point dans le temps</strong> pour PostgreSQL. L'objectif de perdre au plus 15 minutes <strong>n'est pas atteignable</strong> tel quel. Le RPO réel est de <strong>24 heures</strong> avec les sauvegardes seules — et de <strong>1 heure</strong> avec l'ajout décrit au §4, qui reste simple.</li>
 <li>Tout le reste de ce qu'il faut existe chez Scaleway, et bien : versionnage, immutabilité, chiffrement, restauration vers une base neuve.</li>
@@ -74,7 +73,6 @@
 <h1 id="1-ce-que-scaleway-sait-faire--vérifié-pas-supposé">1. Ce que Scaleway sait faire — vérifié, pas supposé</h1>
 <p>Le brief demandait de ne rien inventer. La documentation officielle de Scaleway n'est <strong>pas joignable</strong> depuis cet environnement (le mandataire réseau la refuse), mais son <strong>code source est public sur GitHub</strong> et il a été lu directement. Chaque ligne ci-dessous vient de là.</p>
 <h2 id="11-postgresql-géré">1.1 PostgreSQL géré</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Capacité</th>
 <th>Réponse</th>
@@ -140,7 +138,6 @@
 </tbody></table></div>
 <p>C'est décisif pour nous : <strong>pouvoir télécharger une sauvegarde est le seul moyen d'en garder une copie hors de Scaleway.</strong> Sans elle, perdre le compte Scaleway, c'est tout perdre — sauvegardes comprises. Voir la décision 1 du §9.</p>
 <h2 id="12-stockage-objet">1.2 Stockage objet</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Capacité</th>
 <th>Réponse</th>
@@ -179,14 +176,12 @@
 </tr>
 </tbody></table></div>
 <h2 id="13-redis-géré">1.3 Redis géré</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Des instantanés existent, mais la documentation de Scaleway prévient elle-même que <em>« le mécanisme de persistance ne garantit pas la récupération des données en cas d'incident »</em>.</p>
 <p><strong>Et ça n'a aucune importance pour Atlas.</strong> Redis n'y porte que des compteurs de limitation de débit — « cette adresse a tenté trois connexions dans le quart d'heure ». Rien qui appartienne à un artisan. <strong>Redis n'est pas à sauvegarder</strong>, et le dire évite d'y consacrer du temps et de l'argent.</p>
 <hr>
 <h1 id="2-ce-qui-change-dans-mon-rapport-précédent-et-pourquoi">2. Ce qui change dans mon rapport précédent, et pourquoi</h1>
 <p>Le brief demandait de ne pas revenir en arrière sans raison, et d'expliquer chaque changement. Il y en a <strong>deux</strong>.</p>
 <h2 id="21-le-rpo-de-15-minutes-tombe-je-ne-le-prétendrai-pas">2.1 Le RPO de 15 minutes tombe. <strong>Je ne le prétendrai pas.</strong></h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Mon rapport précédent recommandait un RPO ≤ 15 minutes, en écrivant que ce serait « gratuit avec un PostgreSQL géré qui fait du PITR ». <strong>La condition n'est pas remplie chez Scaleway.</strong> Sans restauration au point dans le temps, la seule granularité est celle des sauvegardes.</p>
 <div class="tablewrap"><table><thead><tr>
 <th>Ce qu'on met en place</th>
@@ -208,7 +203,6 @@
 <p><strong>Ce qu'il faudrait pour faire mieux</strong>, et je ne le recommande pas aujourd'hui : gérer PostgreSQL nous-mêmes sur une machine, avec l'archivage des journaux de transactions. On gagnerait la minute près, et on perdrait la tranquillité — c'est-à-dire exactement ce qu'on est venu chercher chez un hébergeur géré.</p>
 <p><strong>Mon avis, et c'est une recommandation, pas une contrainte :</strong> pour un artisan qui saisit ses chantiers dans la journée, <strong>une heure est le bon compromis</strong>. Perdre une heure de saisie se rattrape ; perdre une journée ne se rattrape pas.</p>
 <h2 id="22-la-seconde-copie-nest-plus-optionnelle-elle-devient-le-cœur-du-dispositif">2.2 La seconde copie n'est plus optionnelle. Elle devient le cœur du dispositif.</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Mon rapport précédent la recommandait « pour la base seulement ». Deux faits découverts depuis la renforcent :</p>
 <ul>
 <li>les sauvegardes de Scaleway vivent <strong>dans Scaleway</strong>, pas dans un compartiment qu'on choisit — une demande de fonctionnalité publique le réclame encore ;</li>
@@ -321,7 +315,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="ce-que-eprouver-restaurationts-contrôle-un-par-un">Ce que <code>eprouver-restauration.ts</code> contrôle, un par un</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ol>
 <li>la base restaurée <strong>n'est pas vide</strong> — refus de conclure sur zéro ;</li>
 <li>les <strong>volumes</strong> correspondent, table par table ;</li>
@@ -338,7 +331,6 @@
 <h1 id="7-ce-qui-a-été-éprouvé--et-les-trois-défauts-trouvés-en-chemin">7. Ce qui a été éprouvé — et les trois défauts trouvés en chemin</h1>
 <p>Une sauvegarde non restaurée ne compte pas. Tout ce qui suit a été <strong>joué</strong>, sur la base du banc.</p>
 <h2 id="les-essais-qui-ont-réussi">Les essais qui ont réussi</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Essai</th>
 <th>Résultat</th>
@@ -365,7 +357,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="les-essais-négatifs--un-contrôle-qui-na-jamais-rougi-ne-prouve-rien">Les essais NÉGATIFS — un contrôle qui n'a jamais rougi ne prouve rien</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Essai</th>
 <th>Le contrôle a-t-il rougi ?</th>
@@ -392,7 +383,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="les-trois-défauts-trouvés-dont-deux-dans-mes-propres-outils">Les trois défauts trouvés, dont deux dans mes propres outils</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <h3 id="❶-le-plus-grave--mon-gel-des-écritures-cassait-m9">❶ Le plus grave : mon gel des écritures <strong>cassait M9</strong></h3>
 <p>La première version retirait les droits d'écriture (<code>REVOKE</code>) et les rendait au dégel (<code>GRANT INSERT, UPDATE, DELETE ON ALL TABLES</code>).</p>
 <p><strong>La batterie l'a attrapé</strong> : <em>« le rôle applicatif peut encore ÉCRIRE un condensat »</em>. Le mécanisme est contre-intuitif et mérite d'être écrit : M9 retire à <code>atlas_app</code> l'accès à la <strong>colonne</strong> <code>users.password_hash</code> ; un <code>GRANT</code> sur la <strong>table entière</strong> écrase cette restriction. Mon dégel rendait donc <strong>plus</strong> que ce que mon gel avait retiré, et rouvrait en silence la porte que M9 avait fermée.</p>
@@ -747,7 +737,6 @@
 <hr>
 <h1 id="verdict">Verdict</h1>
 <h2 id="prêt-à-implémenter">PRÊT À IMPLÉMENTER</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Les outils sont écrits, éprouvés, et joués pour de vrai — y compris dans leurs cas d'échec. La liste Scaleway est prête à dérouler.</p>
 <p><strong>Deux décisions t'appartiennent</strong>, et une seule change le résultat :</p>
 <ol>

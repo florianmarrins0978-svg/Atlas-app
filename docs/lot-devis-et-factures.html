@@ -64,7 +64,6 @@
 <p>Touchez les interrupteurs, puis basculez sur <strong>« Aujourd'hui »</strong> : le défaut se voit tout seul.</p>
 <hr>
 <h2 id="ce-que-jai-mesuré-avant-de-toucher-quoi-que-ce-soit">Ce que j'ai mesuré avant de toucher quoi que ce soit</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>À 390 × 664, dans un navigateur :</p>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
@@ -86,13 +85,11 @@
 <p>Et pendant qu'on règle l'allure, trois bandes collées prenaient <strong>392 px des 664</strong> : l'aperçu du devis (259), la barre d'enregistrement (85), la barre du bas (48). <strong>Il restait 272 px pour lire</strong> — 41 % de l'écran.</p>
 <hr>
 <h2 id="le-défaut-et-il-est-sur-le-premier-écran">Le défaut, et il est sur le PREMIER écran</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>La barre « Enregistré ✓ » était rendue <strong>en permanence</strong>, opaque, même quand elle n'avait rien à enregistrer. Le contenu passait dessous : dès l'arrivée sur l'écran, elle coupait <strong>« Moyens de paiement acceptés » en deux, son interrupteur compris</strong>. Un réglage qu'on ne peut pas viser.</p>
 <p><strong>Elle ne servait qu'à un seul bloc.</strong> Tout le reste de cet écran s'enregistre seul — chaque interrupteur, l'allure, le format des numéros —, et l'écran l'écrit lui-même : <em>« Enregistré au fur et à mesure »</em>. Une barre permanente pour un bloc, qui recouvrait les cinq autres.</p>
 <p><strong>Aucun test ne pouvait le voir</strong>, et ce n'est pas un reproche aux suites : elles cliquent des réglages, elles ne mesurent pas ce qui recouvre quoi. C'est la capture qui l'a montré — la cinquième fois dans ce dépôt.</p>
 <hr>
 <h2 id="ce-que-jai-corrigé">Ce que j'ai corrigé</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>1. La barre n'apparaît que s'il y a quelque chose à enregistrer.</strong> Elle revient d'elle-même dès que vous touchez au message, affiche « Enregistré ✓ » deux secondes et demie après l'envoi, puis rend la place. Rien ne se découvre, rien ne se devine.</p>
 <p><strong>2. « Ce que votre devis dira » est remonté sous les interrupteurs qu'il résume.</strong> Ce récapitulatif porte sur les six premiers réglages et vivait <strong>3 000 px plus bas</strong>, après le message, le numéro et l'allure. On le lisait sans savoir de quoi il parlait, ou — quatre écrans plus loin — on ne le lisait jamais.</p>
 <h3 id="ce-que-ça-donne">Ce que ça donne</h3>
@@ -134,7 +131,6 @@
 </tbody></table></div>
 <hr>
 <h2 id="ce-que-je-nai-pas-touché-et-pourquoi">Ce que je n'ai PAS touché, et pourquoi</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>Rien n'est sorti de cet écran.</strong> Tout ce qui y vit y est parce que vous l'avez demandé, planche en main :</p>
 <div class="tablewrap"><table><thead><tr>
 <th>Ce qui est ici</th>
@@ -160,20 +156,17 @@
 <p>Trois contrôles du dépôt tiennent ces décisions, et c'est très bien : ils m'auraient arrêté si j'avais essayé.</p>
 <hr>
 <h2 id="ce-qui-reste-sur-la-table--et-cest-vous-qui-tranchez">Ce qui reste sur la table — et c'est vous qui tranchez</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>1. L'écran restera long : 6,2 écrans.</strong> Mes corrections rendent de la place, elles ne raccourcissent pas la page — raccourcir voudrait dire sortir quelque chose d'ici, et vous avez décidé deux fois le contraire.</p>
 <p>Ce que je veux vous dire sans le décider à votre place : <strong>ces deux décisions ont été prises quand l'écran portait deux blocs. Il en porte six.</strong> Si vous voulez qu'on le coupe — les conditions d'un côté, l'allure de l'autre — dites-le, et ce sera un lot à part. Sinon on n'y touche plus.</p>
 <p><strong>2. Deux façons d'enregistrer dans le même écran.</strong> L'allure s'écrit toute seule ; le message attend un bouton. Les unifier demande de choisir laquelle des deux, et ce n'est pas une correction de mise en page.</p>
 <p><strong>3. L'aperçu collé recouvre le contenu qui passe dessous</strong> — « Mon logo », « Aucun », « Choisir une image » lui passent sous le nez pendant le défilement. C'est le prix de votre réponse B, et je ne l'ai pas touché : c'est votre choix, pas un défaut. Vous savez maintenant ce qu'il coûte.</p>
 <hr>
 <h2 id="un-contrôle-ajouté-et-un-cas-retiré-plutôt-que-livré-vert">Un contrôle ajouté, et un cas RETIRÉ plutôt que livré vert</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>Ajouté :</strong> <code>scripts/test-barre-enregistrer-e2e.ts</code> — la barre n'existe que quand elle sert, et elle revient dès qu'on touche au message. Il sait échouer : remise en permanence, le premier cas rougit ; jamais rendue, le second.</p>
 <p><strong>Retiré :</strong> un troisième cas, « aucun réglage n'est recouvert par une bande collée ». Écrit d'abord comme une comparaison de position, il rendait le <strong>même verdict avec et sans le défaut</strong> — une barre posée par-dessus ne déplace rien, elle recouvre. Réécrit sur le vrai recouvrement, il n'avait plus rien à mesurer en haut de l'écran ; et plus bas, il aurait rougi sur l'aperçu collé, c'est-à-dire sur votre décision.</p>
 <p><strong>Je ne livre pas un contrôle qui ne peut pas mesurer.</strong> Le recouvrement est mesuré à la main, et ses chiffres sont plus haut.</p>
 <hr>
 <h2 id="les-chiffres-de-la-batterie">Les chiffres de la batterie</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><code>npm run verifier:avant-livraison</code>, jouée en entier sur votre poste.</p>
 <div class="tablewrap"><table><thead><tr>
 <th>Étape</th>
@@ -215,7 +208,6 @@
 <p><strong>Des rouges qui vont et viennent sur le même code, ce sont des suites qui se gênent sous la batterie</strong>, pas des défauts du produit — c'est déjà consigné dans <code>TODO.md</code> depuis le 26 août. Je ne les compte donc pas comme des régressions, et je ne les compte pas non plus comme réglés.</p>
 <hr>
 <h2 id="ce-qui-reste-des-réglages">Ce qui reste des Réglages</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Lot</th>
 <th>Quoi</th>

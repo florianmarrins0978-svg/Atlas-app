@@ -61,11 +61,9 @@
 <p><em>Aucune correction n'a été faite. Ce document est le diagnostic demandé avant d'y toucher.</em></p>
 <hr>
 <h2 id="en-une-phrase">En une phrase</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>L'application n'est pas cassée : la base de l'espace de travail est restée quatre migrations en arrière du code qu'il sert</strong>, parce que la migration 0087 refuse de s'appliquer sur une base qui contient déjà des données.</p>
 <hr>
 <h2 id="1-ce-qui-a-été-reproduit-dans-les-mêmes-conditions">1. Ce qui a été reproduit, dans les mêmes conditions</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>La fiche publiée par l'espace à 19 h 11 donne l'état réel :</p>
 <p>``<code> Code récupéré    : de4f1c9 Code SERVI       : 3c5bda7 Base             : EN RETARD DE 4 — 0087, 0088, 0089, 0090 </code>``</p>
 <p>Une base arrêtée à la migration 0086 a été montée, le code de <code>main</code> servi par-dessus, et les écrans parcourus dans un navigateur, connecté :</p>
@@ -100,17 +98,14 @@
 </tbody></table></div>
 <p>Même base dans les trois cas. Seul le code change.</p>
 <h2 id="2-la-référence-affichée-à-lécran-3833697705">2. La référence affichée à l'écran (3833697705)</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>Non retrouvée, et elle ne peut pas l'être à distance.</strong> C'est un identifiant opaque que Next.js substitue au message d'erreur ; le journal de l'espace n'est délibérément pas publié sur la fiche, parce que le dépôt est public.</p>
 <p>Le message a été reproduit à la place :</p>
 <p>``<code> column "conditions_generales" does not exist </code>``</p>
 <h2 id="3-les-trois-pages-et-ce-quelles-ont-en-commun">3. Les trois pages, et ce qu'elles ont en commun</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>Planning · Terminés · Réglages.</strong></p>
 <p>« Tarifs indisponibles » est le titre de l'écran d'erreur de <strong>Réglages</strong> — un intitulé resté de l'époque où cet écran <em>était</em> les tarifs. Il envoie chercher au mauvais endroit ; les tarifs eux-mêmes fonctionnent.</p>
 <p>Ces trois écrans, et eux seuls, appellent <code>getEntreprise</code>, qui lit l'entreprise <strong>entière</strong> — les 44 colonnes du schéma, dont <code>conditions_generales</code>. Les cinq autres écrans ne lisent jamais l'entreprise : ils tiennent debout.</p>
 <h2 id="4-ce-qui-a-basculé-aujourdhui">4. Ce qui a basculé aujourd'hui</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th></th>
@@ -125,23 +120,19 @@
 </tr>
 </tbody></table></div>
 <h2 id="5-pourquoi-la-base-est-bloquée">5. Pourquoi la base est bloquée</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Le script de migration s'arrête au premier échec, en annulant le fichier entier. Rejoué sur une base à 0086 :</p>
 <p>``<code> échec : check constraint "diagnostics_refus_complet_ck" of relation "diagnostics" is violated by some row </code>``</p>
 <p>La migration <strong>0087</strong> ajoute une contrainte que viole toute ligne de <code>diagnostics</code> au statut <code>inconclusif</code> ne portant pas de phrase de refus. Son commentaire affirme « il n'en existe pas » — une supposition, jamais vérifiée contre une vraie base. 0088, 0089 et 0090 n'ont donc <strong>jamais été tentées</strong>.</p>
 <blockquote><strong>Reproduit, pas observé sur l'espace.</strong> Le confirmer demande la ligne <code>migrations : échec : …</code> du journal de démarrage, qui n'est pas publiée.</blockquote>
 <p>Tout le reste a été écarté : RLS, rôles, contexte entreprise, mandataire, variables d'environnement. La même base sous le code de ce matin sert les six pages sans une erreur.</p>
 <h2 id="6-pourquoi-les-vérifications-sont-passées">6. Pourquoi les vérifications sont passées</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>La batterie applique les migrations <strong>avant</strong> de mesurer. La CI aussi. Le cas « code neuf sur base en retard » n'est joué nulle part : le code a été éprouvé contre un schéma toujours à jour, donc jamais contre celui de l'espace.</p>
 <h2 id="7-le-trou-exact-dans-la-couverture">7. Le trou exact dans la couverture</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ol>
 <li><strong>Aucune migration n'est éprouvée sur une base HABITÉE.</strong> Elles tournent sur une base vide, où une contrainte ne peut pas être violée par des lignes existantes. 0087 était donc verte partout et infranchissable en vrai.</li>
 <li><strong>Rien ne confronte le schéma attendu au schéma réel.</strong> L'écart se découvre par un écran mort et un numéro à six chiffres.</li>
 </ol>
 <h2 id="8-correction-minimale-proposée">8. Correction minimale proposée</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th></th>
@@ -159,7 +150,6 @@
 <p><strong>Ordre retenu :</strong> test de non-régression qui applique 0087 sur une base habitée → il échoue → correction (a) → test vert → les six pages vérifiées sur l'espace réel.</p>
 <hr>
 <h2 id="ce-qui-attend-non-livré">Ce qui attend, non livré</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Un lot est prêt sur la branche de session, <strong>volontairement pas fusionné</strong> :</p>
 <ul>
 <li>le veilleur mesure l'écart code/base tous les quarts d'heure et applique ce qui manque — la réparation ne dépend alors plus d'un geste ;</li>

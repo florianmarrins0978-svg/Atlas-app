@@ -62,7 +62,6 @@
 <p>La maquette reste essayable : <code>https://florianmarrins0978-svg.github.io/Atlas-app/vos-clients.html</code></p>
 <hr>
 <h2 id="vos-trois-remarques-une-par-une">Vos trois remarques, une par une</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <h3 id="1--quatre-clients-sappellent-martins--rien-ne-me-dit-lequel-cest-">1. « Quatre clients s'appellent Martins : rien ne me dit lequel c'est »</h3>
 <p><strong>Fait.</strong> La deuxième ligne porte désormais <strong>le lieu</strong>, puis le nombre de chantiers : « 10 rue d'Enfer, Nantes · 5 chantiers ».</p>
 <p><strong>Et voici ce qui n'était pas su, et qui compte plus que le correctif :</strong> cette adresse était <strong>déjà dans votre base</strong>. La fiche d'un client l'affiche depuis le début. La seule requête de toute l'application qui ne la chargeait pas était celle de la liste — c'est-à-dire le seul endroit où quatre noms identiques se côtoient.</p>
@@ -89,7 +88,6 @@
 <p><strong>Trois mois nommés, pas neuf.</strong> Un titre par mois donnerait neuf titres pour vingt et un clients : le repère deviendrait le bruit qu'il devait réduire.</p>
 <hr>
 <h2 id="ce-qui-a-été-fait-sans-que-vous-le-demandiez-et-pourquoi">Ce qui a été fait sans que vous le demandiez, et pourquoi</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th>Pourquoi</th>
@@ -117,13 +115,11 @@
 </tbody></table></div>
 <hr>
 <h2 id="ce-que-ça-vous-retire--une-seule-chose-et-il-faut-la-dire">Ce que ça vous RETIRE — une seule chose, et il faut la dire</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>Le total facturé par client (« 2 940,00 € facturés ») quitte la ligne.</strong></p>
 <p><strong>Pourquoi :</strong> deux sommes d'argent sur une même ligne, l'une grise l'autre rouge, se confondent au premier coup d'œil — et c'est la rouge qui demande un geste.</p>
 <p><strong>Ce que ça coûte, et vous le saviez avant de répondre :</strong> depuis que la fiche d'un client a été allégée le 2 septembre, ce total <strong>ne se lit plus nulle part ailleurs</strong>. Il est toujours calculé, toujours en base : le remettre est l'affaire de dix minutes si vous le regrettez.</p>
 <hr>
 <h2 id="ce-qui-a-été-mesuré-et-qui-a-changé-une-couleur">Ce qui a été mesuré, et qui a changé une couleur</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Le gris de la deuxième ligne</th>
 <th>Contraste sur votre fond crème</th>
@@ -145,7 +141,6 @@
 <p><strong>Et le détail qui dit tout :</strong> sur la charte <strong>Nuit</strong>, ce même gris tenait 5,19. <strong>Votre liste était plus lisible la nuit qu'en plein jour.</strong></p>
 <hr>
 <h2 id="ce-que-javais-dit-et-qui-était-faux">Ce que j'avais dit et qui était FAUX</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>Deux corrections, noir sur blanc.</strong></p>
 <ol>
 <li>Vous m'aviez écrit que la charte d'Atlas était <strong>Playfair Display et Inter</strong>. Le code dit l'inverse : <code>src/app/globals.css</code> emploie la <strong>serif de votre téléphone</strong> (<code>ui-serif</code>) et une sans du système. Vous aviez comparé les deux le 10 août 2026 et retenu celle de l'iPhone, pas Playfair. La maquette et l'écran suivent le code.</li>
@@ -153,7 +148,6 @@
 </ol>
 <hr>
 <h2 id="ce-que-les-contrôles-ont-attrapé--y-compris-contre-moi">Ce que les contrôles ont attrapé — y compris contre moi</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>Le contrôle a corrigé mon code, pas l'inverse.</strong> Le surlignage et le filtre sont deux façons de lire le même nom. J'ai écrit une suite qui les confronte sur une centaine de combinaisons ; <strong>elle a rougi au premier passage</strong>, sur un écart réel : en tapant « martins freres », la ligne « Martins » était écartée de la liste — mais son nom se serait éclairé si l'écran l'avait affichée. C'est le code qui a cédé.</p>
 <p><strong>Deux défauts vus en CAPTURE, par aucun test :</strong></p>
 <ul>
@@ -163,7 +157,6 @@
 <p>C'est la sixième fois dans ce dépôt qu'un défaut sort d'une image et d'aucun test.</p>
 <hr>
 <h2 id="la-batterie--les-chiffres-exacts-et-ce-quils-valent">La batterie — les chiffres exacts, et ce qu'ils valent</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><code>npm run verifier:avant-livraison</code>, jouée en entier sur votre poste :</p>
 <div class="tablewrap"><table><thead><tr>
 <th>Étape</th>
@@ -226,7 +219,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="ce-qui-ma-fait-recommencer-la-vérification">Ce qui m'a fait recommencer la vérification</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>Un vert qui ne prouvait rien.</strong> Dans la batterie, la suite navigateur de la recherche est passée <strong>sans rien vérifier</strong> : elle a une échappatoire pour le cas où la page ne s'anime pas, elle l'a prise, et elle a rendu un vert vide. Mes cinq contrôles neufs n'ont donc jamais été joués.</p>
 <p><strong>Trouvé en regardant une capture</strong> : l'image montrait « martins » dans le champ, dix-huit clients en dessous, aucune croix et aucune marque.</p>
 <p>J'ai monté un serveur bâti et tout rejoué contre lui :</p>
@@ -250,7 +242,6 @@
 <p><strong>Et l'écran a été regardé</strong>, pas seulement testé : au repos, en cherchant « martins » (les homonymes se distinguent par leur commune, la marque s'allume), sur une recherche vide, et défilé jusqu'en bas (la barre reste en haut). Mesuré sur ces images : 46 lignes, 69 px de haut au minimum, <strong>aucun libellé coupé</strong>, aucune boîte de zéro pixel, aucun débordement, et les cinq bandes dans l'ordre.</p>
 <hr>
 <h2 id="ce-qui-reste-ouvert">Ce qui reste ouvert</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th>Qui peut le trancher</th>

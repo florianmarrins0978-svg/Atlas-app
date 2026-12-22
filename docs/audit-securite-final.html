@@ -61,7 +61,6 @@
 <p><em>29 août 2026. Document autonome, à transmettre tel quel.</em></p>
 <hr>
 <h2 id="en-six-lignes">En six lignes</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ol>
 <li><strong>Neuf défauts réels trouvés</strong>, dont <strong>une fuite entre entreprises</strong> et <strong>une porte ouverte au bourrage de mots de passe</strong>. Tous corrigés.</li>
 <li>Chacun a été <strong>mesuré</strong>, jamais déduit : la fuite a été reproduite en base, le déni de service chronométré, la porte dérobée lue dans le code d'Auth.js.</li>
@@ -74,7 +73,6 @@
 <hr>
 <h1 id="1-verdict">1. Verdict</h1>
 <h2 id="prêt-sous-conditions">PRÊT SOUS CONDITIONS</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Le code peut être mis entre les mains d'artisans réels <strong>une fois les points du §4 réglés</strong>. Aucun d'eux ne demande d'écrire du code.</p>
 <p><strong>Ce qui a changé la nature du verdict.</strong> Avant cet audit, deux défauts rendaient la réponse « non » : un artisan pouvait lire le logo d'une autre société, et n'importe qui pouvait essayer des mots de passe en boucle sans qu'aucun compteur n'avance. Les deux sont fermés et éprouvés.</p>
 <p><strong>Ce qui empêche de dire « prêt » tout court</strong> n'est pas dans le code : la purge des données n'est appelée par aucun planificateur, et les variables d'environnement de production n'ont pas encore été posées.</p>
@@ -95,7 +93,6 @@
 <hr>
 <h1 id="3-défauts-corrigés">3. Défauts corrigés</h1>
 <h2 id="31--fuite-entre-entreprises--le-logo-dun-autre-artisan">3.1 — FUITE ENTRE ENTREPRISES : le logo d'un autre artisan</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th></th>
@@ -130,7 +127,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="32--bourrage-didentifiants--la-porte-dà-côté-nétait-pas-gardée">3.2 — BOURRAGE D'IDENTIFIANTS : la porte d'à côté n'était pas gardée</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th></th>
@@ -161,7 +157,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="33--trente-quatre-actions-sans-garde-de-rôle">3.3 — TRENTE-QUATRE ACTIONS SANS GARDE DE RÔLE</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th></th>
@@ -196,7 +191,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="34--déni-de-service-à-258-octets">3.4 — DÉNI DE SERVICE À 258 OCTETS</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th></th>
@@ -227,7 +221,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="35--même-famille-autre-porte--les-cotes-du-plan-darrosage">3.5 — MÊME FAMILLE, AUTRE PORTE : les cotes du plan d'arrosage</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th></th>
@@ -250,7 +243,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="36--ce-qui-arrive-à-la-prochaine-table">3.6 — CE QUI ARRIVE À LA PROCHAINE TABLE</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th></th>
@@ -273,7 +265,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="37--trois-replis-permissifs-dans-la-configuration">3.7 — Trois replis permissifs dans la configuration</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Variable</th>
 <th>Ce qui se passait</th>
@@ -296,16 +287,13 @@
 </tr>
 </tbody></table></div>
 <h2 id="38--deux-fermetures-à-trois-caractères">3.8 — Deux fermetures à trois caractères</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
 <li><strong>Le filtre du middleware</strong> n'ancrait pas <code>api/health</code> à la fin d'un segment : <code>/api/healthXYZ</code> n'aurait traversé ni la garde de session, ni la pose de l'en-tête dont dépend la garde des routes. Aucune route de ce nom n'existe — la porte est fermée avant qu'elle serve.</li>
 <li><strong><code>jeton</code> rejoint les clés que le journal masque.</strong> La liste ne portait que <code>token</code> : dans un dépôt entièrement en français, le premier <code>logger.info(…, { jeton })</code> serait parti en clair — et un jeton d'envoi ouvre à lui seul la page publique d'un devis, nom et montants du client compris.</li>
 </ul>
 <h2 id="39--une-clé-de-stockage-crue-sur-parole">3.9 — Une clé de stockage crue sur parole</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><code>ajouterAchatAction</code> reprenait <code>photoCle</code> du formulaire sans rien vérifier : <strong>la seule clé de stockage d'origine client de tout le dépôt</strong>. Aucune route ne sert cette colonne aujourd'hui, donc rien ne fuit — mais <code>TODO.md</code> prescrit noir sur blanc d'ajouter les photos de tickets à l'export « Mes données ». Le jour où cette ligne sera écrite, la clé sera lue et servie <strong>sans contrôle d'appartenance</strong>. La fuite était armée, et se serait déclenchée avec un correctif que le dépôt s'est lui-même prescrit.</p>
 <h2 id="310--un-en-tête-forgé-battait-ladresse-déclarée">3.10 — Un en-tête forgé battait l'adresse déclarée</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th></th>
@@ -328,7 +316,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="311--un-outil-de-diagnostic-qui-mentait">3.11 — Un outil de diagnostic qui mentait</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th></th>
@@ -353,7 +340,6 @@
 <hr>
 <h1 id="4-points-ouverts">4. Points ouverts</h1>
 <h2 id="41--ce-qui-demande-une-décision-du-patron">4.1 — Ce qui demande une décision du patron</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Point</th>
 <th>Pourquoi nous ne tranchons pas</th>
@@ -372,7 +358,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="42--ce-qui-demande-de-linfrastructure">4.2 — Ce qui demande de l'infrastructure</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Point</th>
 <th></th>
@@ -395,7 +380,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="43--ce-que-nous-navons-pas-corrigé-et-pourquoi">4.3 — Ce que nous n'avons <strong>pas</strong> corrigé, et pourquoi</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>Trois constats réels restent ouverts, délibérément.</strong> Les taire aurait été pire que de les laisser.</p>
 <div class="tablewrap"><table><thead><tr>
 <th>Constat</th>
@@ -498,7 +482,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="les-essais-négatifs-un-par-un">Les essais négatifs, un par un</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Un contrôle qui n'a jamais échoué ne prouve rien. Chacun de ceux-ci a été confronté à l'état dégradé qu'il prétend détecter.</p>
 <div class="tablewrap"><table><thead><tr>
 <th>Ce qui a été cassé exprès</th>
@@ -550,7 +533,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="deux-choses-apprises-en-écrivant-les-contrôles">Deux choses apprises en écrivant les contrôles</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Écrites parce qu'elles ont failli produire un vert faux.</p>
 <ol>
 <li><strong>Ma première borne sur les files de purge était devinée, pas relevée.</strong> Elle énumérait les colonnes attendues et a rougi à sa première exécution sur trois colonnes parfaitement légitimes. Une liste de noms se corrige en l'élargissant — et l'on finit par l'élargir sans la lire. Elle a été refaite <strong>par la forme</strong> : un identifiant et une date ne peuvent pas porter le nom d'un client.</li>

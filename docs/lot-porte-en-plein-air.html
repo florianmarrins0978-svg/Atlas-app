@@ -64,7 +64,6 @@
 <p><strong>L'adresse à ouvrir :</strong> https://florianmarrins0978-svg.github.io/Atlas-app/la-porte-en-plein-air.html</p>
 <hr>
 <h2 id="1-un-verdict-par-point">1. Un verdict par point</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Ce que vous avez demandé</th>
 <th>Fait</th>
@@ -98,7 +97,6 @@
 </tbody></table></div>
 <hr>
 <h2 id="2-la-photo-et-pourquoi-on-peut-la-garder">2. La photo, et pourquoi on peut la garder</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th></th>
@@ -132,7 +130,6 @@
 <p><strong>Elle se change en une ligne</strong> si elle ne vous plaît pas.</p>
 <hr>
 <h2 id="3-créer-un-compte--les-deux-propositions">3. Créer un compte : les deux propositions</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>C'est le vrai objet de ce lot, et <strong>le choix est le vôtre</strong>.</p>
 <h3 id="ce-que-la-création-remplit-et-ce-quelle-ne-bloque-jamais">Ce que la création remplit, et ce qu'elle ne bloque jamais</h3>
 <p>Votre demande du 8 septembre : <em>« il faut que les infos servent à remplir déjà les réglages, ça fait d'une pierre deux coups. Bien sûr s'il lui manque des infos, faut pas non plus que ça le bloque — mais faut lui préciser. »</em></p>
@@ -176,7 +173,6 @@
 <p>L'<strong>accroche</strong> sous le nom et le <strong>sceau à l'étoile</strong>. La suite garde qu'ils ne reviennent pas : un contrôle qui ne vérifie que ce qui est présent laisse revenir ce qu'on a fait enlever, sans que ça se voie.</p>
 <hr>
 <h2 id="4-ce-qui-a-été-décidé-tout-seul-et-se-défait-dun-mot">4. Ce qui a été décidé tout seul, et se défait d'un mot</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Décision</th>
 <th>Pourquoi</th>
@@ -200,14 +196,12 @@
 </tbody></table></div>
 <hr>
 <h2 id="5-ce-qui-est-simulé-et-quil-ne-faut-pas-croire-acquis">5. Ce qui est SIMULÉ, et qu'il ne faut pas croire acquis</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
 <li><strong>Google et Apple ne mènent nulle part.</strong> Cette entrée-là n'existe pas dans l'application aujourd'hui. Ce qui est fidèle, c'est la place et la taille.</li>
 <li><strong>« Ouvrir avec Face ID », en revanche, existe pour de bon</strong> depuis le 24 août (<code>src/app/login/LigneFaceId.tsx</code>), et garde sa place sur la connexion.</li>
 </ul>
 <hr>
 <h2 id="5-bis-les-conditions-dutilisation-et-la-politique-de-confidentialité">5 bis. Les conditions d'utilisation et la politique de confidentialité</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Votre demande du 8 septembre : <em>« va sur internet et récupère des conditions d'utilisation et adapte-les à notre application pour que personne ne puisse me poursuivre s'il y a de la perte de données peu importe la raison »</em>, puis <em>« très bien et rajoute la politique de confidentialité »</em>.</p>
 <p><strong>Les deux existent maintenant, en brouillon</strong>, et la porte y mène :</p>
 <ul>
@@ -295,7 +289,6 @@
 <p>Une clause limite ce qu'on vous réclame. Une société et une assurance décident <strong>qui paie</strong>.</p>
 <hr>
 <h2 id="6-ce-qui-reste-ouvert-et-qui-peut-le-trancher">6. Ce qui reste ouvert, et qui peut le trancher</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Point</th>
 <th>Qui</th>
@@ -326,7 +319,6 @@
 <p>Aucune mise en ligne publique n'est possible sans elles, et ce n'est pas un travail qui s'écrit en codant. <strong>Qui les rédige ?</strong></p>
 <hr>
 <h2 id="7-les-chiffres-et-ce-quils-valent">7. Les chiffres, et ce qu'ils valent</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Contrôle</th>
 <th>Résultat</th>
@@ -362,13 +354,11 @@
 <p>Et <code>pages.yml</code> interroge en plus <code>images/porte-foret.jpg</code> <strong>sur le site publié</strong>, comme il le fait déjà pour le PDF de l'anthracnose : une image absente de l'artefact ne se verrait pas autrement.</p>
 <hr>
 <h2 id="8-trois-défauts-de-mon-fait-corrigés--et-il-faut-les-dire">8. Trois défauts de MON fait, corrigés — et il faut les dire</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>1. Les conditions débordaient de l'écran.</strong> À l'ouverture sur un téléphone de 390 px, la page faisait <strong>546 px de large</strong> : elle glissait latéralement, et se lit alors une main sur deux. La cause tenait en trois mots — le texte « [À COMPLÉTER — dénomination, adresse, téléphone] » portait une consigne de non-coupure, et il a emporté la page entière. <strong>Aucun test ne le voyait</strong> : la suite vérifiait que la page répondait, pas qu'elle se lisait. C'est la capture, regardée, qui l'a montré — la cinquième fois dans ce dépôt qu'un défaut sort d'une image et d'aucun test. Le contrôle existe maintenant, et il mesure les deux pages à la largeur de votre téléphone.</p>
 <p><strong>2. Le flux de publication cherchait un écran nommé « n ».</strong> En ajoutant les deux pages à la liste vérifiée en ligne, j'ai laissé une continuation de ligne mal écrite : le retour à la ligne s'est retrouvé en littéral, et la vérification a demandé au site une page appelée « n ». <strong>404, job rouge — sur un site qui allait très bien</strong>, ses quatre nouvelles adresses répondant déjà. Un rouge sur un produit sain fait chercher au mauvais endroit, et c'est pour ça qu'il est écrit ici.</p>
 <p><strong>3. L'écran de fin de la création n'offrait aucune suite</strong> — un cul-de-sac a l'air d'une panne. « Entrer dans Atlas » ajouté. Trouvé en regardant, là encore.</p>
 <hr>
 <h2 id="9-un-défaut-trouvé-au-passage-sans-rapport-avec-la-demande">9. Un défaut trouvé au passage, sans rapport avec la demande</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Dans <code>appli/essais.html</code>, l'entrée « La porte d'Atlas » n'était pas refermée — un <code>&lt;/a&gt;</code> manquant, 113 ancres ouvertes pour 112 fermées. Le navigateur refermait tout seul, donc rien ne se voyait à l'œil ; le lien suivant s'en trouvait avalé dans la même zone cliquable. Corrigé.</p>
 </main>
 </body>

@@ -60,7 +60,6 @@
 <h1 id="ce-qui-restait-corrigé-à-la-racine">Ce qui restait, corrigé à la racine</h1>
 <p>16 décembre 2026. Ta consigne : <em>« Oui corrige à la racine. Et s'il y a d'autres problèmes, corrige-les. N'attends pas que je te demande. »</em></p>
 <h2 id="le-verdict">Le verdict</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Problème</th>
 <th>Verdict</th>
@@ -95,11 +94,9 @@
 <p>Contrôle du lot : <strong>718 suites base sur 718, 42 suites navigateur sur 42</strong>, dont la fiche d'entretien (14 sur 14) et le test du 1er, joué aujourd'hui sur le lundi 1er février (4 sur 4).</p>
 <p>Le lot est sur <code>main</code>. Pendant son contrôle, un test du logo est tombé deux fois sans venir de lui : rejoué seul, sur <code>main</code> comme sur le lot, il passe. Il ne tombe que quand les suites base ont tourné juste avant ; la cause n'est pas trouvée, elle est notée dans <code>TODO.md</code> avec la marche à suivre.</p>
 <h2 id="le-défaut-que-tes-clients-voyaient">Le défaut que tes clients voyaient</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Tu ouvres une fiche d'entretien sans client, puis tu choisis le client. Son téléphone et son e-mail arrivaient avec lui, sa civilité non. Le message partait alors avec la civilité par défaut, c'est-à-dire <strong>« Bonjour Mr. »</strong>, même à une cliente.</p>
 <p>Le test a d'abord rougi, avec le message réellement composé : <em>« Bonjour Mr. Chantier E2E Fiche »</em> pour une cliente enregistrée « Mme ». La civilité arrive maintenant avec le client, comme son téléphone. C'était le seul écran construit ainsi.</p>
 <h2 id="le-second-lot--deux-contrôles-qui-disaient-faux">Le second lot : deux contrôles qui disaient faux</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Problème</th>
 <th>Verdict</th>
@@ -123,7 +120,6 @@
 </tbody></table></div>
 <p>Le test de minuit a d'abord échoué sous une horloge posée à 0 h 55 (heure de Paris), puis il est passé sous la même horloge et à l'heure réelle (28 sur 28). Ce n'était pas l'appli : elle refusait, à juste titre, un paiement daté d'avant sa facture.</p>
 <h2 id="le-troisième-lot--la-photo-dun-devis-attend-ton--oui-">Le troisième lot : la photo d'un devis (attend ton « oui »)</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>Le défaut le plus sérieux trouvé ce soir.</strong> Quand tu photographies un devis pour reprendre son allure, l'appli écrivait directement dans tes réglages le bas de page et les moyens de paiement lus sur la photo. Sur 25 vrais documents essayés, 8 bas de page portaient le SIRET, l'adresse ou le RCS de l'entreprise photographiée, et 5 lignes de paiement un IBAN. Tes devis auraient porté l'identité d'un autre, et tes clients auraient payé sur le compte d'un autre.</p>
 <div class="tablewrap"><table><thead><tr>
 <th>Ce que la photo lit</th>
@@ -152,10 +148,8 @@
 </tbody></table></div>
 <p>Les cas d'essai ont d'abord échoué (4 sur 4), puis ils sont passés. Il touche au devis : la règle exige la batterie complète, avec ton « oui ». Le retrait des trois lignes mortes du PDF partira dans la même batterie.</p>
 <h2 id="ce-qui-nest-pas-livré-et-pourquoi">Ce qui n'est pas livré, et pourquoi</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Trois lignes d'import inutiles dans le fichier qui fabrique tous tes PDF. Les retirer ne change rien à ce que tu vois, mais ce fichier sert à 112 écrans : la règle exige alors la batterie complète (environ une heure), et tu as interdit qu'on la lance sans ton « oui ». C'est noté dans <code>TODO.md</code>.</p>
 <h2 id="ce-qui-reste-ouvert-ailleurs-et-qui-demande-ton-choix">Ce qui reste ouvert ailleurs, et qui demande ton choix</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Les cas du paiement noté pas encore traités (plusieurs chèques en une remise, la commission de la carte, une remise ambiguë) changent des écrans : ils passent par une planche d'abord. Ils sont dans <code>TODO.md</code>.</p>
 </main>
 </body>

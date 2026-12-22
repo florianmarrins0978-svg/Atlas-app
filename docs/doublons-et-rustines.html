@@ -61,11 +61,9 @@
 <p>Sa demande : <em>« qu'il aille me chercher partout dans l'application où il y a des doublons, des rustines, et qu'on corrige ça […] et qu'une fois qu'il les a corrigés, qu'il fasse des tests pour voir si ça n'a pas cassé quelque chose d'autre ailleurs. »</em></p>
 <p>Ce document porte <strong>tout</strong> ce qui a été trouvé, une ligne par cas. Il se met à jour à chaque vague : une ligne corrigée se barre, avec sa date et ce que la correction a supprimé. Les trois relevés bruts, tels que trois lectures parallèles les ont rendus le 16 décembre, sont dans <code>docs/doublons-et-rustines/</code> (<code>inventaire-A.md</code> : les noms exportés en double ; <code>inventaire-B.md</code> : la même règle sous d'autres noms ; <code>inventaire-C.md</code> : les rustines). <strong>Ce fichier-ci fait foi</strong> : une ligne n'y est dite « vérifiée » que lue dans le code par la session qui l'écrit.</p>
 <h2 id="sa-décision-du-16-décembre--on-corrige-la-cause-pas-les-données">Sa décision du 16 décembre : on corrige la cause, pas les données</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><em>« Pour l'instant, l'application est en phase de test. Donc les utilisateurs, c'est des utilisateurs fictifs. Donc l'idée, c'est de corriger tous les problèmes, mais on n'est pas obligé de modifier ce qui est déjà en cours. Les PDF qui gardent l'ancien montant avec 1 centime de moins, c'est pas grave. Ce qui compte, c'est que les problèmes soient corrigés. »</em></p>
 <p>Aucune migration de données ne suit ces fusions : un montant déjà enregistré reste ce qu'il est, seul ce qui s'écrit désormais est juste.</p>
 <h2 id="le-compteur">Le compteur</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Ce que <code>scripts/test-pas-de-doublon.ts</code> mesure, et qui ne peut que baisser (<code>scripts/_doublons.mjs</code>) :</p>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
@@ -93,7 +91,6 @@
 <p>La vague 2 a fondu des règles écrites sous des noms DIFFÉRENTS (le chiffrage et le devis, trois lectures d'un montant) : le compteur ne les voyait pas, il ne pouvait donc pas baisser pour elles. Ce qu'il a perdu, c'est le nom <code>nombre</code>, que l'écran du devis complet exportait : les neuf fonctions locales du même nom ne copient plus une fonction exportée. Trois d'entre elles (<code>lire-ticket.ts</code>, <code>lire-allure-devis.ts</code>, <code>lire-croquis.ts</code>) restent une vraie copie l'une de l'autre, et sont inscrites plus bas (« Argent, suite »).</p>
 <p>Ce que le compteur ne voit pas (une même règle sous deux noms, un calcul recopié en ligne, un <code>?? 0</code> qui cache un manque) est relevé à la main plus bas.</p>
 <h2 id="déjà-corrigé">Déjà corrigé</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Cas</th>
 <th>Ce que les copies faisaient de faux</th>
@@ -234,7 +231,6 @@
 <p>Sur 660 231 paires à deux décimales (la précision de la base) : l'écran et la dictée se trompaient d'un centime <strong>8 231 fois</strong>, la reprise <strong>379 fois</strong>.</p>
 <p>Le PDF et les totaux du devis lisent le montant ENREGISTRÉ de chaque ligne. Une ligne ajoutée à la dictée, ou reprise des prix, sur un demi-centime, était enregistrée un centime à côté : elle le reste (sa décision plus haut), et ce qui s'enregistre désormais est juste.</p>
 <h2 id="les-dix-premiers-cas-qui-restent-argent-dabord">Les dix premiers cas qui restent, argent d'abord</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>« Vérifié » : lu dans le code par cette session. « Relevé » : mesuré par une lecture parallèle, à confronter au code avant d'y toucher.</p>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
@@ -315,7 +311,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="le-reste-par-domaine-les-vagues-suivantes">Le reste, par domaine (les vagues suivantes)</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Une vague, un domaine, trois à cinq corrections, chacune avec son test rouge.</p>
 <h3 id="argent-suite">Argent, suite</h3>
 <div class="tablewrap"><table><thead><tr>

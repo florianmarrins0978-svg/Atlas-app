@@ -61,7 +61,6 @@
 <p>Ta demande : <em>« tu peux coder ça, mais ne lance pas de batterie »</em>, après tes choix du jour sur les deux planches de la note (<code>appli/soignee/devis-note-client.html</code>, <code>appli/soignee/devis-note-avant-envoi.html</code>).</p>
 <p><strong>Où c'est :</strong> sur <code>main</code> le 4 novembre, par la batterie commune des quatre lots (<code>docs/batterie-commune-4-novembre.md</code>). Le lot ajoute une case en base et touche la page devis de ton client : il lui fallait la batterie complète, jouée pour les quatre lots ensemble.</p>
 <h2 id="ce-qui-est-codé-point-par-point">Ce qui est codé, point par point</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Ton choix</th>
 <th>Verdict</th>
@@ -100,20 +99,17 @@
 </tbody></table></div>
 <p>Rien de neuf à remplir pour toi : c'est le même champ « Notes / conditions », celui que le PDF imprimait déjà.</p>
 <h2 id="ce-qui-a-été-fait-autrement-et-pourquoi">Ce qui a été fait autrement, et pourquoi</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
 <li><strong>« Une seule fois » se retient dans la base, par compte</strong>, et pas dans le téléphone : sinon la fenêtre reviendrait sur ton PC, ou après un nettoyage du navigateur. Chaque compte de ton entreprise (un commercial, la facturation) la voit lui aussi une fois, puisqu'il écrit des devis.</li>
 <li><strong>L'image de la page du client est la même pour tous</strong> : c'est celle de la planche, ta note d'exemple entourée d'or. Une image vivante de CE devis n'est pas possible avant que le devis parte.</li>
 </ul>
 <h2 id="ce-que-jai-trouvé-en-le-codant-et-corrigé-avant-toi">Ce que j'ai trouvé en le codant, et corrigé avant toi</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ol>
 <li><strong>La note longue restait coupée sans s'ouvrir.</strong> Le navigateur ne signale pas qu'un texte coupé de cette façon déborde, et en plus la note, une fois reconnue coupée, se remplaçait elle-même, ce qui annulait la reconnaissance. Corrigé, et vérifié à l'écran.</li>
 <li><strong>La fenêtre restait noire ses premières secondes</strong> : l'image arrivait après elle. Elle est maintenant chargée dès l'ouverture du devis.</li>
 <li><strong>L'application n'avait pas le droit de lire la nouvelle case</strong>, sur la table des comptes, protégée colonne par colonne. Le contrôle en base l'a vu rouge avant la correction.</li>
 </ol>
 <h2 id="ce-qui-a-été-éprouvé">Ce qui a été éprouvé</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Contrôle</th>
 <th>Résultat</th>
@@ -152,7 +148,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="ce-qui-reste-ouvert">Ce qui reste ouvert</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
 <li>~~<strong>La batterie, puis <code>main</code></strong>~~ : faite le 4 novembre.</li>
 <li><strong>La place de la note sur le PDF</strong> (sous les totaux aujourd'hui) : la planche de mise en page du devis d'une autre session la touche.</li>

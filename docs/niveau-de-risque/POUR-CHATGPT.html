@@ -61,13 +61,11 @@
 <p><strong>Document unique, autonome.</strong> 14 septembre 2026. Tout ce qui suit a été mesuré sur le dépôt, sauf ce qui est explicitement marqué « estimation ».</p>
 <hr>
 <h2 id="1-le-problème">1. Le problème</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>La règle actuelle vit dans <code>scripts/_niveau-de-risque.mjs</code> :</p>
 <p>``<code>js if (/^(src|drizzle)\//.test(c) || c === "package.json" || c === "next.config.ts") return 3; </code>``</p>
 <p>Un mot changé dans un écran déclenche la batterie complète (~50 min). Un garde-fou (<code>scripts/garde-fusion-main.mjs</code>) refuse la fusion vers <code>main</code> si le contrôle du niveau calculé n'a pas été joué au vert sur cet état de l'arbre.</p>
 <p><strong>Le grief est fondé :</strong> 339 fichiers de <code>src/</code> sur 697 n'atteignent qu'un seul point d'entrée de l'application.</p>
 <h2 id="2-ce-qui-a-été-proposé-et-ce-qui-est-refusé">2. Ce qui a été proposé, et ce qui est refusé</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Point du brief</th>
 <th>Verdict</th>
@@ -120,7 +118,6 @@
 <p><strong>Le niveau 2 « types + lint + suites ciblées » est insuffisant</strong> : c'est exactement ce qui a coûté vingt allers-retours sur « Invalid Server Actions request. » — tous les voyants verts, et aucun contrôle ne parcourait ce que l'utilisateur parcourt. Une action serveur neuve sans passage navigateur réel n'est pas éprouvée.</p>
 <p><strong>L'annonce par Claude est refusée</strong> parce qu'elle rendrait le niveau <strong>déclaratif</strong>, c'est-à-dire exactement ce que le brief dit vouloir éviter. La ligne doit être <strong>calculée et imprimée par le garde-fou</strong> depuis le diff : une sortie, jamais une entrée.</p>
 <h2 id="3-ce-quest-un--point-dentrée---sans-liste">3. Ce qu'est un « point d'entrée » — sans liste</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Une objection juste avait été soulevée : compter les écrans manque les routes API, les Server Actions, la génération de documents, les traitements serveur. C'est exact — le premier calcul manquait 24 routes API, <code>middleware.ts</code> et trois entrées serveur.</p>
 <p><strong>Mais la réponse n'est pas d'énumérer les catégories.</strong> Un point d'entrée est une <strong>propriété du graphe : un fichier que personne n'importe</strong>. Il est donc appelé de l'extérieur du code — routeur Next, cron, script. Rien à tenir à jour : un générateur PDF ou un cron ajouté demain devient un point d'entrée tout seul.</p>
 <div class="tablewrap"><table><thead><tr>
@@ -153,7 +150,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="4-le-rayon-ne-dit-rien-de-la-gravité">4. Le rayon ne dit rien de la gravité</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Fichier</th>
 <th>Rayon</th>
@@ -191,7 +187,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="5-les-angles-morts-et-ce-quon-en-fait">5. Les angles morts, et ce qu'on en fait</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Le graphe mesure le <strong>couplage de code</strong>, pas le couplage d'exécution.</p>
 <div class="tablewrap"><table><thead><tr>
 <th>Angle mort</th>
@@ -216,7 +211,6 @@
 </tbody></table></div>
 <p><strong>Traitement :</strong> ce que le calcul ne sait pas résoudre <strong>remonte à 3</strong>, et les routes API se relient par leur <strong>chemin d'URL</strong> cherché dans le code. Une mesure impossible n'est jamais un vert.</p>
 <h2 id="6-la-règle-proposée">6. La règle proposée</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>``<code> niveau = MAX( plancher , rayon , gravité ) </code>``</p>
 <p>Jamais un minimum, jamais une moyenne.</p>
 <div class="tablewrap"><table><thead><tr>
@@ -245,7 +239,6 @@
 <blockquote>le niveau 2 joue les suites des points d'entrée atteints ; <strong>quand ce paquet dépasse la moitié de la batterie, on joue la batterie</strong> — c'est moins cher que la comptabilité. Le seuil devient un repli, pas une vérité.</blockquote>
 <p><strong>C'est faisable</strong> : les 151 suites navigateur citent toutes leur route en clair — 7 d'entre elles citent <code>"/clients"</code>. La correspondance point d'entrée → suite se <strong>dérive</strong>, elle ne s'écrit pas. <strong>Réserve non levée :</strong> une suite qui navigue au clic plutôt qu'à l'URL échappe à ce repérage. À mesurer avant d'y compter.</p>
 <h2 id="7-le-lot-en-cours-classé-sur-son-vrai-diff">7. Le lot en cours, classé sur son vrai diff</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Branche <code>claude/modifications-breaking-elsewhere-fp0x04</code>, commit <code>d0fc128c</code> — <em>« Ouvrir une porte "Modifier" sur la fiche du client »</em>.</p>
 <div class="tablewrap"><table><thead><tr>
 <th>Fichier</th>
@@ -289,13 +282,11 @@
 <p>Huit suites au lieu de cent cinquante et une.</p>
 <p><strong>Ce qui rend ce niveau 2 acceptable :</strong> le lot introduit une <strong>action serveur neuve</strong> — la famille exacte de « Invalid Server Actions request. ». Sans passage navigateur réel, un niveau 2 la laisserait filer. Le lot porte déjà sa suite, et c'est elle qui l'autorise.</p>
 <h2 id="8-deux-limites-à-ne-pas-cacher">8. Deux limites à ne pas cacher</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ol>
 <li><strong>Un fichier neuf est toujours à rayon 1</strong>, puisque personne ne l'importe encore. Le rayon ne peut donc pas juger un ajout à lui seul : ce sont les fichiers <strong>modifiés</strong> qui portent le risque de régression.</li>
 <li><strong>Une erreur de ce dossier, corrigée.</strong> Le premier cas de référence donnait un fichier <em>chantier</em> pour un lot <em>client</em> : <code>src/app</code> avait été listé avec un <code>| head -40</code>, la sortie était tronquée, et l'absence de <code>src/app/clients</code> en avait été conclue. La mesure était réelle, elle portait sur le mauvais fichier. C'est la faute que ce dépôt a déjà payée — <em>une recherche vide n'est pas une absence</em>.</li>
 </ol>
 <h2 id="9-les-chiffres-et-comment-les-rejouer">9. Les chiffres, et comment les rejouer</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>``<code>bash node -e "import('./scripts/_rayon-impact.mjs')" </code>``</p>
 <div class="tablewrap"><table><thead><tr>
 <th>Rayon</th>
@@ -352,7 +343,6 @@
 <p>Soit un facteur <strong>3,4</strong>. L'estimation d'origine (~50 min contre ~10 à 15) était juste ; elle n'est plus une estimation.</p>
 <p>Le détail du niveau 2 : typecheck 40 s · lint 52 s · mémoire 1 s · suites base 8 min 41 s · suites navigateur ciblées 3 min 36 s.</p>
 <h2 id="10-ce-qui-reste-à-trancher-et-par-qui">10. Ce qui reste à trancher, et par qui</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th>Tranché</th>

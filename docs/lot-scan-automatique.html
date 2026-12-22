@@ -59,14 +59,12 @@
 <main>
 <h1 id="le-scan-du-ticket--remarche-t-il-et-le-scan-automatique-20-et-21-décembre-2026">Le scan du ticket : remarche-t-il, et le scan automatique (20 et 21 décembre 2026)</h1>
 <h2 id="la-demande">La demande</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <blockquote>Le scan des tickets ne fonctionnais pas il fonctionne maintenant ? Et j'aimerais bien avoir le scan automatique en plus de ce qu'on a déjà</blockquote>
 <p>Puis, pendant le lot :</p>
 <blockquote>Oublie pas, je ne veux pas de rustine, pas de doublon et vérification en base réel à la fin voir si la correction n'a rien casser ailleurs et que tout fonctionne correctement</blockquote>
 <p>Puis, le 21 décembre, après avoir vu la première planche :</p>
 <blockquote>Alors ouais, il faut que quand je clique sur le scan, on me propose les choses comme avant et en plus scan automatique. Comme ça je choisis par exemple hop, scan automatique, ça scanne. Et ensuite il faut aussi comme avant pouvoir régler les pointes pour ne prendre que le ticket et pouvoir supprimer par exemple mon doigt.</blockquote>
 <h2 id="1-le-scan-du-ticket-remarche-t-il-">1. Le scan du ticket remarche-t-il ?</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>Verdict : corrigé et servi en production ; pas encore vu marcher chez lui.</strong></p>
 <div class="tablewrap"><table><thead><tr>
 <th>Point</th>
@@ -106,7 +104,6 @@
 </tbody></table></div>
 <p>Confiance que le défaut du 16 décembre ne revient pas : forte (la clé a une seule fabrique, son contrôle joue l'adaptateur S3). Ce qui la ferait tomber : un refus qui ne serait pas « Cette photo de ticket n'est pas reconnue. ». Il dit alors la phrase exacte.</p>
 <h2 id="2-le-scan-automatique--une-planche-rien-de-codé">2. Le scan automatique : une planche, rien de codé</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><code>CLAUDE.md</code> §3 bis : un geste neuf se dessine d'abord. La planche : <code>appli/soignee/ticket-scan-automatique.html</code>, posée sur le <strong>vrai écran Ma TVA figé</strong> (<code>appli/scripts/ticket-scan-automatique/figer.mjs</code>, données de démonstration), composée par <code>composer.mjs</code>.</p>
 <h3 id="ce-que-sa-réponse-du-21-décembre-suppose-corrigé">Ce que sa réponse du 21 décembre suppose, corrigé</h3>
 <div class="tablewrap"><table><thead><tr>
@@ -231,7 +228,6 @@
 <li>Pas de rafale (plusieurs tickets à la suite) : non demandée.</li>
 </ul>
 <h2 id="ce-qui-reste-et-qui-le-tranche">Ce qui reste, et qui le tranche</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Quoi</th>
 <th>Qui</th>

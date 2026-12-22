@@ -44319,3 +44319,67 @@ l'un l'autre, la lecture descend dans son propre module (`lignesVerifiees`,
 `avecVerification`, `lignesDuDossierRange`, `verdictsDuDossier`), que les deux
 importent. Seuls les dossiers qui portent un rejet se relisent
 (`dossiersAvecUnRejet`) : ce sont les seuls où une ligne peut être corrigée.
+
+## §755 : Une connexion à la base sert une requête à la fois, quoi qu'on lui envoie
+
+Le journal de son espace, au chargement de l'import (21 décembre 2026) :
+*« Calling client.query() when the client is already executing a query is
+deprecated and will be removed in pg@9.0 »*. Sa réponse : *« Corrige le »*.
+
+**D'où il part.** Une transaction n'a qu'une connexion. Seize dépôts y lancent
+plusieurs lectures ensemble (`Promise.all`), et `lireLEcran` (§667) y fait
+passer celles de tout un écran. `pg` les mettait en file lui-même, et
+l'annonce : sa version 9 ne le fera plus. Mesuré par une sonde posée sur
+`pg.Client.prototype.query`, sur le chemin connexion, accueil, import : une
+requête envoyée sur une connexion occupée, la lecture des règlements que
+`lireFacturesAvecPaiements` (`paiements-facture.ts`) lance avec celle des
+factures. `pg` n'avertit qu'une fois par processus, et à partir de la
+troisième : la sonde voit aussi la deuxième.
+
+**Corrigé à la naissance de la connexion, pas chez les appelants**
+(`uneRequeteALaFois`, `src/server/db/une-requete-a-la-fois.ts`) : le pool de
+l'application (`client.ts`) pose sur chaque connexion qu'il ouvre une file qui n'envoie une requête qu'une fois la
+précédente rendue, réussie ou non, dans l'ordre des appels. Trois dépôts
+avaient été remis « l'une après l'autre » un par un (`banque.ts`,
+`dossier-client.ts`, `fournisseurs-partenaires.ts`), et le défaut revenait dans
+le suivant : c'est la forme d'une correction chez l'appelant. Leurs trois
+commentaires, qui invoquaient un refus de `pg` qui n'arrivera plus, sont
+retirés ; leur code reste, il n'est pas plus lent. Rien ne l'est : `pg`
+attendait déjà la réponse avant d'envoyer la suivante.
+
+**Le même défaut ailleurs** : la sonde, jouée sur toutes les suites base
+(164), l'a trouvé dans un pool qui n'est pas celui de l'application, celui de `scripts/importer-fiches-phyto.ts`, dont la
+relecture d'une fiche lance cinq lectures ensemble sur une connexion. Il pose
+la même file, par la même fonction. Aucun autre outil ne le fait (`git grep -n
+-A6 "Promise.all(" -- scripts appli`, filtré sur `.query(` et `tx.` : ce seul
+fichier).
+
+**Ce qu'elle sert** : la promesse (drizzle) et le rappel (`pool.query`, que
+prennent la limite de débit et la sonde de santé). Une requête « soumise »
+(curseur, flux) n'est employée nulle part dans `src/`. **Ce qu'elle retire
+aussi** : `surveillerLesErreurs` (`with-entreprise.ts`) savait rendre une
+connexion qui n'avait pas sa propre méthode ; elles l'ont toutes, désormais.
+Ce retrait ne tient que si chaque pool pose la file : sans elle, `lireLEcran`
+laisserait sur la connexion la méthode qu'il a trouvée, et un espion posé
+ensuite ne verrait plus rien (vu en dégradant). D'où le cas qui refuse un
+pool de `src/` sans la file.
+
+**Deux choses qu'elle ne change pas, et que la suite tient.** L'envoi se lit
+au moment d'envoyer (`Object.getPrototypeOf(client).query`), pas à la naissance
+de la connexion : une mesure ou un espion posé plus tard sur
+`pg.Client.prototype.query` voit chaque requête. La première version le figeait,
+et `test-personne-db`, qui compte ses allers ainsi (`_compter-les-allers.ts`),
+était tombé à zéro. Et l'appelant reçoit sa propre promesse, que la file
+n'observe pas : une requête en échec que personne n'attend se signale encore
+(`unhandledRejection`), comme avec `pg` ; la revue l'a trouvé.
+
+**Ce qui le tient.** `scripts/test-une-requete-a-la-fois-db.ts`, sous
+`atlas_app`, dix cas : trois lectures ensemble dans une transaction, la
+lecture des factures et de leurs règlements, deux dépôts ensemble dans la
+transaction d'un écran, l'ordre des appels, une erreur qui ne retient pas la
+suivante, un échec que personne n'attend qui se signale, la forme à rappel, un
+espion posé après coup, chaque pool de `src/` avec sa file, et l'avertissement
+de `pg` absent. Vu rouge avant la correction (cinq échecs, dont
+l'avertissement mot pour mot), et rouge quand la file oublie d'avancer après
+une erreur, de rendre un rappel, quand elle fige l'envoi, quand elle observe
+la promesse de l'appelant, et quand le pool ne la pose pas (sept échecs).

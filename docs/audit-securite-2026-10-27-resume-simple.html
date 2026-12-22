@@ -59,15 +59,12 @@
 <main>
 <h1 id="le-test-dintrusion-du-27-octobre-2026--en-clair">Le test d'intrusion du 27 octobre 2026 — en clair</h1>
 <h2 id="ce-quon-a-fait">Ce qu'on a fait</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>On a essayé de pirater Atlas, pour de vrai. Pas en lisant le code pour dire « ça a l'air bien » — en créant deux fausses entreprises, A et B, et en essayant, depuis le compte de A, de lire les clients, les devis, les factures, les photos de chantier de B. C'est exactement ce qui se passerait si un artisan malveillant, ou quelqu'un qui aurait volé un mot de passe, essayait d'espionner un autre artisan sur Atlas.</p>
 <h2 id="ce-quon-a-trouvé">Ce qu'on a trouvé</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>Une vraie faille, et elle est corrigée.</strong></p>
 <p>La page qui envoie les photos et les enregistrements vocaux aux artisans avait un trou : dans certaines conditions particulières, une entreprise aurait pu recevoir la photo d'un chantier d'une autre entreprise.</p>
 <p><strong>Bonne nouvelle : ce n'était pas exploitable aujourd'hui, sur l'application que vous utilisez.</strong> Les conditions qui l'auraient rendu possible n'existent pas encore chez vous — elles n'arriveraient que si quelqu'un configurait mal votre futur hébergement, ou se trompait sérieusement en maintenance. Mais le principe de base de ce genre d'application, c'est d'avoir <strong>deux serrures</strong> sur chaque porte, pas une seule — comme on l'avait déjà fait pour le logo de l'entreprise après un problème similaire en août. Ici, il manquait la deuxième serrure sur les photos et les enregistrements vocaux. Elle est posée maintenant.</p>
 <h2 id="ce-quon-a-vérifié-et-qui-tient-bon">Ce qu'on a vérifié, et qui tient bon</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
 <li><strong>Les clients, devis, factures, chantiers</strong> d'une entreprise ne sont jamais visibles par une autre. Testé sur des dizaines de cas différents, pas seulement sur l'écran principal.</li>
 <li><strong>L'argent</strong> (les paiements de facture) ne peut pas être détourné ou mélangé entre deux entreprises, même en forçant la main au système avec des données fabriquées.</li>
@@ -76,13 +73,11 @@
 <li><strong>Les mots de passe et secrets techniques</strong> ne sont plus écrits en clair dans le code source, là où quelqu'un pourrait les lire sur GitHub.</li>
 </ul>
 <h2 id="ce-qui-reste-à-faire-et-qui-nest-pas-urgent">Ce qui reste à faire, et qui n'est pas urgent</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
 <li>Une vérification de fond sur d'anciennes données, pour être certain à 100 % qu'aucune ligne ancienne ne lie par erreur deux entreprises entre elles (un contrôle neuf empêche déjà que ça se reproduise ; il reste à vérifier que ça n'existait pas déjà avant).</li>
 <li>Certains tests ne peuvent se faire que sur un vrai hébergement en production, qui n'existe pas encore — ils attendront ce moment-là.</li>
 </ul>
 <h2 id="ce-quon-vous-demande-de-retenir">Ce qu'on vous demande de retenir</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>On ne vous dira jamais qu'une application est « inviolable » — personne ne peut le garantir honnêtement. Ce qu'on peut dire : on a essayé, sérieusement, de faire sortir les données d'une entreprise vers une autre, on a trouvé un vrai trou, on l'a réparé et on a posé un garde-fou pour qu'il ne revienne jamais sans qu'on le voie.</p>
 <p><em>Détail technique complet, pour un développeur : <code>docs/audit-securite-2026-10-27-redteam.md</code>.</em></p>
 </main>

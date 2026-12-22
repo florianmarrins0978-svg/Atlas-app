@@ -60,11 +60,9 @@
 <h1 id="les-tests-neffacent-plus-ta-base">Les tests n'effacent plus ta base</h1>
 <p><em>25 octobre 2026.</em></p>
 <h2 id="le-défaut">Le défaut</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Avant chaque essai, les tests vident la base. Ils vidaient celle que la machine désignait. Sur ton espace, c'est <code>atlas_dev</code>, là où vivent tes chantiers et tes clients.</p>
 <p>La batterie complète posait déjà la base d'essai, elle était donc sûre. Un <code>npm test</code> ou <code>npm run test:e2e</code> tapé à la main, par toi ou par une session, effaçait tout.</p>
 <h2 id="ce-qui-est-fait">Ce qui est fait</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Point</th>
 <th>Verdict</th>
@@ -92,7 +90,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="la-preuve">La preuve</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><code>scripts/test-nettoyage-epargne-sa-base.ts</code> crée une vraie base <code>atlas_dev</code>, y met une ligne, puis lance le nettoyage avec ton environnement.</p>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
@@ -111,7 +108,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="la-suite-le-même-jour--dbseed">La suite le même jour : <code>db:seed</code></h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><code>npm run db:seed</code> tapé à la main effaçait aussi ta base : il ne regardait que son nom. Il demande maintenant lui-même si elle contient du travail, et refuse si oui, ou s'il ne peut pas le savoir.</p>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
@@ -131,7 +127,6 @@
 </tbody></table></div>
 <p>Preuve : <code>scripts/test-base-habitee.ts</code>, sur une vraie base <code>atlas_dev</code>.</p>
 <h2 id="ce-que-tu-dois-faire">Ce que tu dois faire</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Rien.</p>
 </main>
 </body>

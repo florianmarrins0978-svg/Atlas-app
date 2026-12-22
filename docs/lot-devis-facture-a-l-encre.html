@@ -62,11 +62,9 @@
 <p>*<em>État : codé, suites du lot jouées contre une base montée (base et navigateur). Niveau 3 (l'argent, et <code>globals.css</code>, <code>npm run niveau</code>). Son « oui » du 18 décembre (</em>« Une fois que toutes les corrections ont été faites, testées et approuvées, tu peux lancer la batterie »<em>) : la batterie se joue sur une vague, ce lot et celui du glisser (<code>docs/lot-facture-comme-le-devis.md</code>) posés ensemble sur <code>main</code> à jour. Jouée une première fois : un rouge que <code>main</code> n'avait pas, une course de la suite elle-même, mesurée sur <code>main</code> aussi et corrigée dans la suite ; puis rejouée (« Les suites jouées »).</em>*</p>
 <p><strong>Revu le 18 décembre, après livraison, sur sa réponse :</strong> l'exemple d'une case vide reste pâle (<em>« Oui ils doivent rester pâle »</em>). Ce document dit ce qui a été livré le 17 ; le retour au gris est un lot à part, <code>docs/lot-exemples-pales.md</code>. Ce lot-là a appris que la suite de l'encre lisait une couleur par ses chiffres et prenait une couleur rendue en <code>oklab(…)</code> pour du noir : rejouée en peignant chaque couleur sur une toile d'un pixel, elle n'a trouvé aucun autre gris que l'exemple du titre.</p>
 <h2 id="la-demande">La demande</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <blockquote>« Autre chose, pour la facture et le devis il faut que tout soit écrit en noir minimum rien en gris si c pas le cas il faut corriger avec les même règles obligatoire »</blockquote>
 <p>« Les mêmes règles » sont celles de sa demande précédente du même jour : <em>« pas de rustine Correction à la racine, vérification obligatoire dans une base de teste réel et correction à chaque pb et vérification qu'il n'y a pas de casse ailleurs »</em>.</p>
 <h2 id="le-verdict-point-par-point">Le verdict, point par point</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Point</th>
 <th>Verdict</th>
@@ -195,7 +193,6 @@
 </tbody></table></div>
 <p>Aucun code ne compensait le gris : il n'y avait pas de couche à retirer.</p>
 <h2 id="les-inventaires">Les inventaires</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Liste</th>
 <th>Commande qui l'a tirée du code</th>
@@ -323,7 +320,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="ce-que-chaque-modification-peut-casser-ailleurs">Ce que chaque modification peut casser ailleurs</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Modification</th>
 <th>Le même défaut ailleurs</th>
@@ -410,7 +406,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="ce-qui-a-été-fait-autrement-et-pourquoi">Ce qui a été fait autrement, et pourquoi</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
 <li><strong>Une règle, pas cent soixante-quatre remplacements</strong> (82 <code>inkSoft</code> et 82 <code>muted</code>, inventaire ci-dessus). Remplacer chaque <code>colors.muted</code> et <code>colors.inkSoft</code> de la pièce par <code>colors.ink</code> aurait laissé la règle nulle part : la case suivante, écrite avec la teinte habituelle, aurait repris le gris. La règle vit à un endroit, comme celle du papier (§378).</li>
 <li><strong>Une vague, une batterie.</strong> Ce lot et celui du glisser (<code>docs/lot-facture-comme-le-devis.md</code>) sont ses deux corrections du même soir sur la pièce (<code>CLAUDE.md</code> §6, l'exception de la vague) : la règle de l'encre couvre l'écran où vit le glissé, leur rencontre devait se mesurer de toute façon, et une heure de batterie est épargnée. Un rouge qui ne tient qu'à l'un des deux le fait sortir de la vague.</li>
@@ -420,7 +415,6 @@
 <li><strong>Un bouton éteint reste pâle.</strong> En noir, il aurait l'air appuyable (le bouton « E-mail » d'un client sans adresse, <code>ChoixCanal.tsx</code>).</li>
 </ul>
 <h2 id="ce-qui-reste-ouvert">Ce qui reste ouvert</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th>Qui</th>
@@ -455,7 +449,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="les-écrans-regardés">Les écrans regardés</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Sur la version construite du lot, servie comme le lanceur la sert, avec <code>npm run voir -- &lt;l'écran&gt;</code> (la commande de <code>main</code>, qui refuse de photographier un autre écran que celui demandé).</p>
 <div class="tablewrap"><table><thead><tr>
 <th>Écran</th>
@@ -491,7 +484,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="les-suites-jouées-et-la-batterie">Les suites jouées, et la batterie</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Toutes contre la base montée de la session (<code>source scripts/monter-base-locale.sh</code>), les suites navigateur par le lanceur officiel (<code>npm run test:e2e -- --seulement "&lt;motifs&gt;"</code>, qui bâtit puis sert la version construite).</p>
 <div class="tablewrap"><table><thead><tr>
 <th>Quoi</th>
@@ -595,7 +587,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="la-revue-indépendante">La revue indépendante</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Deux passes du skill <code>revue-des-oublis</code>, chacune par un agent qui ne voyait ni la conversation ni les conclusions : la première sur la première version (classe posée à la racine de cinq écrans), la seconde sur la version au gabarit. Puis une troisième relecture, par un agent en lecture seule sur la même consigne, du correctif de suite que la batterie de la vague a demandé. Chaque trouvaille a été relue dans le code avant d'être corrigée ou écartée.</p>
 <p><strong>Première passe : 11 trouvailles.</strong></p>
 <div class="tablewrap"><table><thead><tr>
@@ -779,7 +770,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="la-mesure">La mesure</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
 <li>trouvé par la revue : 30 (11 à la première passe, 10 à la seconde, 9 à la relecture du correctif de suite)</li>
 <li>trouvé par le patron après livraison : 0</li>

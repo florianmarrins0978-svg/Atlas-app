@@ -62,7 +62,6 @@
 <blockquote><strong>AVERTISSEMENT.</strong> La question A a fait apparaître une <strong>vulnérabilité exploitable, reproduite dans un navigateur</strong>, qui dépasse le périmètre de M11. Elle est décrite en partie C.</blockquote>
 <hr>
 <h2 id="question-a--quest-ce-qui-identifie-une-session-atlas-">QUESTION A — Qu'est-ce qui identifie une session Atlas ?</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <h3 id="ce-que-fait-authcore--lu-puis-mesuré">Ce que fait <code>@auth/core</code> — lu, puis mesuré</h3>
 <p>``<code>js // node_modules/@auth/core/jwt.js — encode() return await new EncryptJWT(token) .setProtectedHeader({ alg, enc, kid: thumbprint }) .setIssuedAt()                    // ← iat REMIS À L'INSTANT PRÉSENT .setExpirationTime(now() + maxAge) .setJti(crypto.randomUUID())      // ← jti REGÉNÉRÉ .encrypt(encryptionSecret); </code>``</p>
 <p><strong>Mesuré</strong> (<code>scripts/sonde-jeton-session.mts</code>), en rejouant la réémission telle qu'Auth.js la fait — il redonne à <code>encode</code> le contenu décodé :</p>
@@ -108,7 +107,6 @@
 <p><strong>Mais cela ne tient qu'à un usage, pas à une garantie</strong> — et c'est exactement le sujet de la partie C.</p>
 <hr>
 <h2 id="question-b--que-deviennent-les-clés-webauthn-">QUESTION B — Que deviennent les clés WebAuthn ?</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <h3 id="constaté-dans-le-code-fonction-par-fonction">Constaté dans le code, fonction par fonction</h3>
 <div class="tablewrap"><table><thead><tr>
 <th>Événement</th>
@@ -158,7 +156,6 @@
 <p>Rien à l'écran ne le lui dirait : la liste des appareils montrerait un appareil de plus, sans qu'on sache qu'il n'est pas à lui.</p>
 <hr>
 <h2 id="c--la-vulnérabilité-trouvée-en-cherchant-hors-périmètre-m11">C — LA VULNÉRABILITÉ TROUVÉE EN CHERCHANT (hors périmètre M11)</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <h3 id="-me-déconnecter-partout--se-contourne">« Me déconnecter partout » se contourne</h3>
 <p><code>GET /api/auth/session</code> est montée (<code>src/app/api/auth/[...nextauth]/route.ts</code>). Elle décode le cookie, rejoue les rappels, et <strong>repose un cookie neuf</strong> dont l'<code>iat</code> vaut <em>maintenant</em> — donc postérieur à la coupure. Elle ne consulte jamais <code>jetons_valides_depuis</code>.</p>
 <p><strong>Reproduit dans un vrai navigateur</strong> (<code>scripts/sonde-coupure-contournable.mts</code>) :</p>
@@ -171,7 +168,6 @@
 <p>La sonde est un <code>.mts</code>, <strong>hors de la batterie</strong>, et c'est délibéré : elle constate un défaut ouvert, et un rouge permanent s'apprend à être ignoré. Elle deviendra une suite le jour où le défaut sera fermé.</p>
 <hr>
 <h2 id="ce-que-ces-constatations-changent-pour-larchitecture-de-m11">Ce que ces constatations changent pour l'architecture de M11</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>Il faut un identifiant de session posé par Atlas</strong>, puisque la pile n'en offre aucun de stable. Le plus petit geste possible :</p>
 <ul>
 <li>le rappel <code>jwt</code> d'Auth.js pose, <strong>à la connexion seulement</strong>, un <code>sessionId = crypto.randomUUID()</code> dans le jeton ;</li>

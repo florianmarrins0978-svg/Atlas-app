@@ -60,7 +60,6 @@
 <h1 id="audit-de-sécurité-doctobre-2026-étape-2--ce-qui-tient-des-audits-précédents">Audit de sécurité d'octobre 2026, étape 2 : ce qui tient des audits précédents</h1>
 <p><em>25 octobre 2026. Lecture du code, sans modification. Les suites avaient été jouées vertes le jour même (506 suites base, 194 navigateur sur 195).</em></p>
 <h2 id="le-bilan">Le bilan</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>Lots 2, 2B et 3 : 31 points</strong> déclarés corrigés, instruits un par un (fichier de la protection et test ouverts) :</p>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
@@ -85,7 +84,6 @@
 </tbody></table></div>
 <p><strong>Audit final du 29 août : 11 points.</strong> Les quatre tests principaux existent et sont joués par la batterie (<code>test-toute-table-est-cloisonnee</code>, <code>test-bourrage-porte-derobee-e2e</code>, <code>test-actions-gardees-db</code>, <code>test-classeur-bombe</code>), tous verts ce jour. Les sept autres n'ont pas été instruits ligne par ligne : <strong>NON VÉRIFIÉ</strong> dans le détail, à reprendre à l'étape 3.</p>
 <h2 id="ce-qui-est-rouvert">Ce qui est rouvert</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>#</th>
 <th>Faille</th>
@@ -116,10 +114,8 @@
 </tr>
 </tbody></table></div>
 <h2 id="la-décision-qui-tattend">La décision qui t'attend</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>F11, les adresses e-mail dans les journaux du serveur.</strong> À chaque échec de connexion, l'adresse est écrite en clair (<code>src/app/login/actions.ts</code>). C'est délibéré (<code>src/server/logger.ts</code>) : c'est ce qui permet de comprendre un « je n'arrive pas à entrer ». L'audit du 29 août l'avait déjà posé (§4.1) : la question n'est pas de masquer la ligne, c'est <strong>combien de temps garder le journal</strong>. Elle se tranche avec l'hébergeur.</p>
 <h2 id="les-protections-fragiles-à-couvrir-par-un-test">Les protections fragiles (à couvrir par un test)</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Point</th>
 <th>Ce qui manque</th>
@@ -150,7 +146,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="déjà-ouvert-depuis-août-toujours-ouvert">Déjà ouvert depuis août, toujours ouvert</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Point</th>
 <th>État</th>
@@ -173,10 +168,8 @@
 </tr>
 </tbody></table></div>
 <h2 id="une-erreur-relevée-dans-un-ancien-document">Une erreur relevée dans un ancien document</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><code>docs/lot-3-cloture-definitive.md</code> §3 donne pour F4, F7, F10 et F11 des raisons qui sont celles du lot 2. Le code n'est pas en cause, seulement le document.</p>
 <h2 id="la-suite">La suite</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ol>
 <li><strong>R1 : CORRIGÉ le 25 octobre.</strong> La preuve d'identité est exigée par l'écriture de l'IBAN elle-même, quelle que soit la porte. L'écran du devis ouvre la même fenêtre de mot de passe que Réglages. Test rouge avant, vert après (<code>ARCHITECTURE.md</code> §500).</li>
 <li><strong>R2 et R3 : CORRIGÉS le 25 octobre</strong>, et un contrôle vérifie désormais que <strong>chaque</strong> route plafonne son corps.</li>

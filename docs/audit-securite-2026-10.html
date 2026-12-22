@@ -60,10 +60,8 @@
 <h1 id="audit-de-sécurité-doctobre-2026--le-rapport-final">Audit de sécurité d'octobre 2026 : le rapport final</h1>
 <p><em>Du 25 au 26 octobre 2026. Il suit le prompt renforcé (<code>docs/audit-securite-prompt-renforce.md</code>, §6). Chaque faille corrigée a été reproduite d'abord par un test rouge, corrigée là où elle naît, puis vue verte ; le test reste dans la batterie.</em></p>
 <h2 id="ce-quon-ne-promet-pas">Ce qu'on ne promet pas</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Ni « aucune faille », ni « l'application est sûre ». Ce document dit ce qui a été attaqué, ce qui a tenu, ce qui a été corrigé, et ce qui n'a pas été regardé.</p>
 <h2 id="le-verdict-en-cinq-lignes">Le verdict en cinq lignes</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ol>
 <li><strong>Le cloisonnement entre artisans tient.</strong> Aucune lecture ni écriture d'une entreprise chez une autre n'a été trouvée ; la base le garantit désormais aussi pour les liens entre tables (E10).</li>
 <li><strong>Les failles étaient DANS une entreprise</strong> (ce qu'un commercial ou un salarié pouvait faire en écrivant sa requête à la main) <strong>et sur ton espace</strong> (deux clés écrites dans le dépôt public). Toutes corrigées.</li>
@@ -72,7 +70,6 @@
 <li><strong>Un test d'intrusion par un professionnel extérieur</strong> reste recommandé avant le premier artisan payant : cet audit a été fait par l'outil qui a écrit le code.</li>
 </ol>
 <h2 id="ce-qui-a-été-corrigé">Ce qui a été corrigé</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Quoi</th>
 <th>Gravité</th>
@@ -170,7 +167,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="les-onze-scénarios-dattaque">Les onze scénarios d'attaque</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Scénario</th>
 <th>Verdict</th>
@@ -221,7 +217,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="ce-qui-a-été-refusé-et-pourquoi">Ce qui a été refusé, et pourquoi</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Proposition</th>
 <th>Pourquoi non</th>
@@ -244,7 +239,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="ce-qui-reste-et-qui-le-fait">Ce qui reste, et qui le fait</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Quoi</th>
 <th>Qui</th>
@@ -282,7 +276,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="ce-qui-na-pas-été-vérifié">Ce qui n'a PAS été vérifié</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
 <li>un scan automatique d'une application en ligne (ZAP) et un test de charge : il n'y a pas encore de production ;</li>
 <li>les réglages du site GitHub (protection de la branche <code>main</code>, droits par défaut des flux) : pas lisibles d'ici ;</li>
@@ -290,7 +283,6 @@
 <li>tout ce qui dépend de l'hébergeur de production.</li>
 </ul>
 <h2 id="ce-quun-test-dintrusion-extérieur-devrait-couvrir">Ce qu'un test d'intrusion extérieur devrait couvrir</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ol>
 <li>les rôles dans une entreprise, en écrivant les requêtes à la main (le gros des failles trouvées ici) ;</li>
 <li>les liens publics (devis, facture, contrat, comptable) : rejeu, détournement, énumération ;</li>

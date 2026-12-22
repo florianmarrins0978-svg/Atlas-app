@@ -61,7 +61,6 @@
 <p><em>7 septembre 2026. Trois défauts signalés dans un seul message, et un quatrième trouvé en cherchant les trois premiers.</em></p>
 <hr>
 <h2 id="ce-que-tu-as-dit-point-par-point">Ce que tu as dit, point par point</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>#</th>
 <th>Ce que tu as signalé</th>
@@ -95,7 +94,6 @@
 </tbody></table></div>
 <hr>
 <h2 id="1-la-hauteur-était-demandée-au-mauvais-endroit">1. La hauteur était demandée au mauvais endroit</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>Ce qui se passait.</strong> La question vivait sur la ligne du <strong>fendage</strong> depuis le 8 août — et c'est toi qui l'y avais mise : <em>« pour la fente ils devraient demander la hauteur de l'arbre et son diamètre »</em>. La raison tient toujours : ta grille de fendage se lit « hauteur × diamètre », c'est du volume de bois.</p>
 <p>L'erreur n'était donc pas de demander la hauteur. C'était de te la demander <strong>sous le titre « Fente du gros bois »</strong> : sur un objet qui n'a pas de hauteur.</p>
 <p><strong>Ce qui a été fait.</strong> La question <strong>change de ligne, elle ne disparaît pas.</strong></p>
@@ -121,7 +119,6 @@
 <p><em>Le fichier : <code>src/lib/questions-chiffrage.ts</code>. Le contrôle : <code>scripts/test-questions-chiffrage.ts</code>, qui rejoue ta dictée du 7 septembre.</em></p>
 <hr>
 <h2 id="2-ta-réponse-nétait-pas-perdue--et-cest-le-point-le-plus-utile-du-lot">2. Ta réponse n'était PAS perdue — et c'est le point le plus utile du lot</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Tu as écrit : <em>« moi je lui ai écrit la hauteur de l'arbre vingt mètres, il n'a pas réussi à la retranscrire dans la case »</em>.</p>
 <p><strong>Le 20 était bien enregistré.</strong> Il est allé dans sa colonne, correctement. C'est le <strong>nettoyage du libellé</strong> qui l'a mangé, juste avant l'impression :</p>
 <p>« Fente du gros bois — 20 m de haut »   →   « Fente du gros bois de m de haut »</p>
@@ -131,7 +128,6 @@
 <p><em>Le fichier : <code>src/lib/libelle-client.ts</code>. Le contrôle : <code>scripts/test-libelle-client.ts</code> — 27 cas, dont le tien.</em></p>
 <hr>
 <h2 id="3-le-rond-barré-ne-bouge-pas-dans-lapplication">3. Le rond barré ne bouge pas dans l'application</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><em>« Quand on parle de diamètre, s'il peut à chaque fois mettre ce signe-là. »</em></p>
 <p>C'est <strong>déjà</strong> ce que fait Atlas partout où une mesure de diamètre s'écrit, et rien n'a été touché. Une seule exception, et elle est expliquée au point suivant : <strong>sur le PDF</strong>, le signe devient <strong>Ø</strong> au lieu de <strong>⌀</strong>.</p>
 <p>Les deux dessinent le même rond barré. Ton client ne verra pas la différence, et Atlas sait relire les deux formes.</p>
@@ -163,7 +159,6 @@
 <p><strong>Et l'autre moitié de ta phrase était DÉJÀ faite</strong>, je l'ai vérifiée plutôt que de la supposer : Atlas lit déjà « souche de 60 » et « 60 au pied » comme des diamètres depuis le 31 août — et il refuse toujours « 60 cm de circonférence », qui n'en est pas un. Il comprenait ta langue ; il ne te la rendait pas.</p>
 <hr>
 <h2 id="4-le-devis-ne-partait-pas--cétait-le-rond-barré-et-cétait-la-troisième-fois">4. Le devis ne partait pas : c'était le rond barré, et c'était la troisième fois</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>Le message exact :</strong> <code>WinAnsi cannot encode "⌀" (0x2300)</code>.</p>
 <p>Les polices d'un PDF ne connaissent que <strong>224 caractères</strong>. Le ⌀ n'en fait pas partie — et quand un seul caractère manque, ce n'est pas lui qui saute, c'est <strong>tout le document</strong> qui refuse de se fabriquer.</p>
 <p><strong>Ce n'était pas la première fois.</strong> Deux autres caractères avaient déjà bloqué un document, et les deux avaient été réparés un par un, là où ils étaient apparus :</p>
@@ -190,11 +185,9 @@
 <p><em>Les fichiers : <code>src/lib/texte-pdf.ts</code> (neuf), <code>src/server/pdf/document-commun.ts</code>. Le contrôle : <code>scripts/test-texte-pdf.ts</code>, qui compose ton devis du 7 septembre en entier, avec ton ⌀ dedans.</em></p>
 <hr>
 <h2 id="ce-que-jai-trouvé-en-cherchant-et-que-tu-navais-pas-signalé">Ce que j'ai trouvé en cherchant, et que tu n'avais pas signalé</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>Mesurer un texte échoue autant que l'écrire.</strong> Le premier correctif ne protégeait que le moment où l'encre se pose. Or Atlas calcule d'abord la largeur du texte pour caler les colonnes de chiffres à droite — et ce calcul plantait lui aussi, avant même d'écrire. Deux endroits sur cinq restaient ouverts.</p>
 <hr>
 <h2 id="ce-que-ça-a-coûté-et-ce-qui-reste">Ce que ça a coûté, et ce qui reste</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>Ce qui a été vérifié :</strong></p>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
@@ -227,10 +220,8 @@
 <h1 id="la-suite--la-dictée-de-la-fiche-client-7-septembre-15-h--16-h-30">La suite : la dictée de la fiche client (7 septembre, 15 h → 16 h 30)</h1>
 <p><em>Tu as continué d'essayer pendant que je corrigeais, et chaque essai a sorti un défaut de plus. Ils sont tous réparés. Aucun n'a été trouvé par une suite de tests : tous par toi.</em></p>
 <h2 id="dabord-ce-quil-faut-savoir-avant-de-lire-la-suite">D'abord, ce qu'il faut savoir avant de lire la suite</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>Rien de tout ça n'est encore chez toi.</strong> Ton écran de 16 h 20 portait le bandeau « Version rapide en construction — vous voyez celle d'avant ». Tu as donc essayé, quatre fois, une version qui ne contient aucune de ces corrections — c'est normal qu'elle échoue de la même façon.</p>
 <h2 id="1--elle-ne-comprend-pas-larobase-">1. « Elle ne comprend pas l'arobase »</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>Ce n'est pas la transcription qui comprend mal — c'est Atlas qui lisait mal ce qu'elle avait écrit.</strong> Et quand cette lecture échoue, c'est le modèle qui prend la main et invente une adresse plausible. D'où tes trois captures.</p>
 <p>Mesuré sur tes phrases exactes, avant correction :</p>
 <div class="tablewrap"><table><thead><tr>
@@ -281,7 +272,6 @@
 <p>Et une <strong>seconde ligne de défense</strong> : ce que le modèle propose n'entre plus que si ça a la forme d'une adresse. <code>flo-speed-hotmail.fr</code> laisse maintenant le champ <strong>vide</strong> — un champ vide se voit et se corrige ; une adresse plausible part avec le devis.</p>
 <p>Ta règle est codée telle quelle : <strong>aucun espace dans une adresse, jamais.</strong></p>
 <h2 id="2-ladresse-coupée-par-des-virgules">2. L'adresse coupée par des virgules</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>tu dictes</th>
 <th>avant</th>
@@ -306,21 +296,17 @@
 <p>La virgule entre le code postal et la ville vient du modèle : elle est retirée. <strong>Celle qui suit la rue reste</strong> — c'est du français, une enveloppe s'écrit ainsi.</p>
 <p><strong>« Dierud et Marguerite » pour « rue des marguerites », je ne peux pas le réparer</strong>, et je préfère te le dire que de te laisser l'essayer : c'est une faute d'oreille de la transcription, pas du code. Tu la corriges à la main.</p>
 <h2 id="3--60-cm-de-circonférence--et-il-redemandait-le-diamètre">3. « 60 cm de circonférence » et il redemandait le diamètre</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>Tu as raison, et le refus était pourtant volontaire.</strong> Atlas refusait de prendre une circonférence pour un diamètre — confondre les deux <strong>triple</strong> la mesure et range le prix trois cases plus loin dans ta grille.</p>
 <p>Mais refuser ne suffisait pas : <strong>sur un tronc debout, on ne mesure pas un diamètre, on passe un ruban autour.</strong> C'est ça que tu dis, et c'est ça qu'il faut savoir utiliser.</p>
 <p>Ce n'est pas une devinette, c'est une division : <code>diamètre = tour ÷ π</code>.</p>
 <p><strong>60 cm de tour font 19 cm de tronc.</strong> L'écart avec 60 dit à quel point s'en passer coûtait cher. Ton chêne ne pose plus aucune question.</p>
 <p>Et si tu donnes les deux, <strong>le diamètre l'emporte toujours</strong>.</p>
 <h2 id="4--1-arbre--dans-le-libellé">4. « (1 arbre) » dans le libellé</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Ta règle : la quantité a sa colonne, elle n'a rien à faire dans le texte.</p>
 <p>La règle existait depuis le 30 août — <strong>elle ne regardait que la fin du libellé</strong>. Une parenthèse posée au milieu passait sans être vue. Maintenant toutes sont examinées, et celle qui apprend quelque chose reste : « Taille <strong>(haie mixte)</strong> » ne bouge pas.</p>
 <h2 id="5-le--qui-ne-passe-toujours-pas">5. Le ⌀ qui ne passe toujours pas</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>C'est le premier défaut de la journée, réparé depuis ce matin. <strong>Il n'est pas chez toi</strong>, comme le reste. Rien à refaire de ton côté.</p>
 <h2 id="ce-qui-reste-et-ce-que-jattends-de-toi">Ce qui reste, et ce que j'attends de toi</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th></th>
@@ -344,14 +330,12 @@
 </tbody></table></div>
 <p><strong>Il me faut une phrase de ta part :</strong> je peux lancer la batterie et pousser sur <code>main</code> ? Sans ça, tu continueras à essayer une version qui ne contient aucune de ces corrections.</p>
 <h2 id="et-ta-question-sur-la-note-vocale">Et ta question sur la note vocale</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Tu demandais si tu pouvais supprimer une note vocale envoyée par erreur.</p>
 <p><strong>Oui, mais pas depuis l'endroit où tu étais.</strong> La suppression existe sur l'écran de la note vocale du chantier, avec un « Annuler » qui la rend si tu te ravises. Depuis le rond de dictée, la poubelle n'apparaît que <strong>pendant</strong> l'enregistrement — une fois envoyée, elle disparaît.</p>
 <p>Si tu ne l'as pas trouvée, c'est un défaut à part entière : chez toi, ce qui est important doit être visible. <strong>Dis-moi depuis quel écran tu cherchais</strong> et je te fais une maquette du geste manquant avant d'y toucher.</p>
 <hr>
 <h1 id="le-soir-du-7-septembre--trois-fils-de-plus">Le soir du 7 septembre : trois fils de plus</h1>
 <h2 id="6-un-devis-accepté-ne-se-disait-nulle-part--cest-corrigé">6. Un devis accepté ne se disait nulle part — c'est corrigé</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Ta demande : <em>« il faut aussi rajouter une notification lorsqu'un client accepte un devis, elle doit apparaître en haut dans les retours client ! »</em></p>
 <p><strong>Ce que j'ai trouvé, et je te le dis parce que c'était volontaire :</strong> Atlas <strong>taisait</strong> exprès une acceptation sur l'une des dates que tu proposes. Le raisonnement écrit dans le code : « ça ne surprend personne, et ça noierait les refus et les demandes de correction, qui, eux, appellent un geste ».</p>
 <p><strong>Il oubliait l'essentiel : c'est la nouvelle que tu attends.</strong> Un chantier gagné ne s'apprend pas en ouvrant une fiche.</p>
@@ -370,7 +354,6 @@
 </tbody></table></div>
 <p><strong>« En haut » ne demandait aucun code</strong> : les cartes sont rangées par date de réponse, la plus récente d'abord. Une acceptation qui vient d'arriver est en tête toute seule.</p>
 <h2 id="7-les-deux-flèches-qui-tournaient-en-rond--cest-corrigé">7. Les deux flèches qui tournaient en rond — c'est corrigé</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Ta remarque : <em>« j'appuie une fois sur le retour du devis, j'arrive sur la fiche client, et si je refais retour arrière je retourne sur le devis et non sur la page chantier. »</em></p>
 <p><strong>C'était une boucle, et elle venait de deux règles que tu avais posées le 31 août</strong> — justes chacune de son côté :</p>
 <div class="tablewrap"><table><thead><tr>
@@ -389,7 +372,6 @@
 <p>Mises bout à bout, les deux flèches se pointaient l'une l'autre. <strong>Aucune sortie</strong> sans fermer l'onglet.</p>
 <p><strong>Ce que j'ai gardé, et c'est la moitié qui compte :</strong> quand tu <strong>enregistres</strong> la fiche, tu reviens sur ton devis — complété. C'est là que ta règle a du sens. Ce qui change, c'est seulement la <strong>flèche</strong> : elle sert à renoncer. Renoncer, c'est sortir — donc la liste des chantiers.</p>
 <h2 id="8-ta-note-vocale--le-geste-existe-déjà-dans-lautre-sens">8. Ta note vocale : le geste existe déjà, dans l'autre sens</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Ta question : <em>« déplacer la note vocale de droite vers la gauche, ça ferait apparaître la suppression ? »</em></p>
 <p><strong>Il existe déjà.</strong> Et voilà pourquoi tu ne l'as pas trouvé :</p>
 <div class="tablewrap"><table><thead><tr>
@@ -410,7 +392,6 @@
 <p><strong>Cette troisième n'est pas là pour faire nombre.</strong> C'est ta propre règle du 5 septembre : <em>« la plupart des patrons qui vont utiliser l'app sont des vieux qui ont du mal à se servir de leur téléphone »</em> — un glissement ne s'apprend pas tout seul, quel que soit son sens. Les deux règles se contredisent, et c'est toi qui tranches.</p>
 <p><strong>Je te donnerai l'adresse dès que ce sera en ligne</strong> — pas avant : une adresse qui répond 404 t'a déjà coûté un aller-retour, et la planche ne sera publiée qu'une fois poussée.</p>
 <h2 id="où-on-en-est">Où on en est</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th></th>
@@ -441,15 +422,12 @@
 <hr>
 <h1 id="ta-réponse--2--et-pourquoi-le-diamètre-ne-bouge-toujours-pas">Ta réponse « 2 », et pourquoi le diamètre ne bouge toujours pas</h1>
 <h2 id="le-geste--fait">Le geste : fait</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Tu as répondu 2. La note se glisse maintenant <strong>vers la gauche</strong>, comme dans la liste des chantiers. Elle allait vers le haut depuis le 30 août — deux sens pour le même geste dans la même application, et tu cherchais celui que tu connais.</p>
 <h2 id="mais-ça-ne-règle-pas-ton-essai-et-je-préfère-te-le-dire">Mais ça ne règle pas ton essai, et je préfère te le dire</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><em>« Aujourd'hui, lever la note vocale ne propose pas de la supprimer, je viens d'essayer. »</em> Tu as raison, et la cause n'est pas le sens du geste.</p>
 <p><strong>Sur cet écran-là, après l'envoi, il n'y a aucune note affichée.</strong> Ni objet, ni glisseur : seulement le micro au repos et « Atlas prépare votre devis… ». Le geste corrigé n'a donc rien à saisir.</p>
 <p><strong>Ce qui manque est un objet, pas un geste :</strong> faire apparaître la note que tu viens d'envoyer pendant que le devis se prépare, et que la retirer <strong>interrompe</strong> la préparation. Ça touche la chaîne du devis — je te fais une maquette avant d'y toucher, comme d'habitude.</p>
 <h2 id="le-diamètre-de-la-fente--rien-na-changé-chez-toi-et-cest-normal">Le diamètre de la fente : rien n'a changé chez toi, et c'est normal</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Tu as rechargé ton espace, et c'est bien. <strong>Mais seule la maquette est partie sur <code>main</code>.</strong> Le code — le ⌀ du PDF, la hauteur sur l'arbre, la dictée, la circonférence, les parenthèses, les deux flèches, la notification d'acceptation — est prêt, vert, et <strong>toujours sur ce poste</strong>.</p>
 <p>Tant qu'il n'est pas poussé, ton espace continue de servir la version d'avant, quel que soit le nombre de rechargements.</p>
 <p><strong>Ce qui bloque, et c'est la seule chose :</strong> tu m'as demandé de ne pas lancer la batterie, elle tourne ailleurs. Je ne pousse pas un lot de cette taille sans elle — c'est la règle du dépôt, et elle t'a déjà évité des régressions.</p>

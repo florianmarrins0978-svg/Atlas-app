@@ -59,14 +59,12 @@
 <main>
 <h1 id="corriger-un-import--la-planche-21-décembre-2026">Corriger un import : la planche (21 décembre 2026)</h1>
 <h2 id="la-demande">La demande</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Sa question, sur le lot « Supprimer une pièce importée » :</p>
 <blockquote>Si jamais il importe une facture qui n'est pas la facture de son entreprise, il s'est trompé, il peut pas la supprimer.</blockquote>
 <p>puis, aux trois choix laissés ouverts par ce lot (retirer une pièce avant de ranger, changer un nom lu, la fiche vide qui reste) :</p>
 <blockquote>1 oui / 2 oui / 3 rajouter un bouton cliquable supprimer le client en même temps</blockquote>
 <p>Un geste se dessine d'abord (<code>CLAUDE.md</code> §3 bis) : ce lot-ci est la planche, rien dans <code>src/</code>.</p>
 <h2 id="ce-qui-est-livré">Ce qui est livré</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
 <li><code>appli/soignee/corriger-un-import.html</code>, lien dans <code>appli/essais.html</code>. Les VRAIS écrans figés de la démonstration : l'import « Par client » de deux factures, la fiche d'un client né d'une facture étrangère, la feuille de sa pièce, la confirmation, Vos clients.</li>
 <li><strong>Geste 1, retirer une pièce avant de ranger.</strong> Une croix devant chaque pièce lue, dans la marge sous l'initiale. Touchée, la pièce se barre, « Remettre » passe dessous, et les comptes du haut comme « Ranger N documents » suivent. Un client dont toutes les pièces sont retirées pâlit : il ne sera pas créé.</li>
@@ -75,10 +73,8 @@
 <li>Les scripts : <code>appli/scripts/corriger-un-import/figer.mjs</code> (importe par l'écran de l'appli, range, ouvre la pièce comme lui, fige) et <code>composer.mjs</code> (ajoute les trois gestes).</li>
 </ul>
 <h2 id="ce-que-le-lot-a-supprimé">Ce que le lot a supprimé</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Rien : une planche ne touche pas <code>src/</code>, et aucun script de planche n'existait pour ces écrans.</p>
 <h2 id="ce-qui-a-été-fait-autrement-et-pourquoi">Ce qui a été fait autrement, et pourquoi</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
 <li><strong>La croix à gauche, pas au bout de la ligne.</strong> Au bout, elle repoussait « Facture n° F-OLF3-31 » sur deux lignes (vu sur la capture du parcours). La marge sous l'initiale est vide.</li>
 <li><strong>« Remettre » sous la pièce retirée, pas à la place de la croix.</strong> À la place, ses huit lettres serraient encore le numéro.</li>
@@ -90,14 +86,12 @@
 <li><strong>Le « Issue » du serveur de développement</strong> sur les captures : l'avertissement <code>eval</code> du mode développement, absent de la planche.</li>
 </ul>
 <h2 id="les-contrôles">Les contrôles</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
 <li>Parcours de la planche à 390 px (<code>node scripts/planche-figee/parcourir.mjs &lt;planche&gt; &lt;dossier&gt; '[data-atlas="client-lu"]:nth-of-type(2) [data-atlas="retirer-piece"]=&gt;importe' '[data-atlas="changer-nom"]=&gt;importe' '[data-atlas="nom-propose"]=&gt;importe' '[data-atlas="ranger-tableau"]=&gt;importe' '[data-atlas="client-lu"]:nth-of-type(2) [data-atlas="remettre-piece"]=&gt;importe' '.planche-etapes [data-va="piece"]=&gt;piece' '[data-va="fiche"]=&gt;fiche' '[data-atlas="piece"]=&gt;piece' '[data-atlas="supprimer-piece"]=&gt;confirmer' 'button:text-is("Annuler")=&gt;piece' '[data-atlas="supprimer-piece"]=&gt;confirmer' '[data-atlas="confirmer-suppression"]=&gt;apres'</code>) : chaque geste arrive où il doit, « gestes sans mot ni réponse : 0 », « erreurs : aucune ».</li>
 <li>Le même parcours avec la bascule cochée : <code>'[data-atlas="supprimer-aussi-le-client"]=&gt;confirmer' '[data-atlas="confirmer-suppression"]=&gt;liste'</code> dit « Mr. Garnier et sa facture sont supprimés. », et Vos clients compte 4 clients, sans lui.</li>
 <li>Regardé à l'écran, sur les captures du parcours : la pièce retirée barrée avec « Remettre » dessous, « 1 facture, 1 nouveau client, Ranger 1 document » ; après « M. Bernard » proposé, « Déjà client, ses pièces s'ajoutent » et « 1 déjà client » ; la confirmation cochée ; la fiche vide.</li>
 </ul>
 <h2 id="ce-qui-reste-ouvert-et-qui-le-tranche">Ce qui reste ouvert, et qui le tranche</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
 <li>~~Lui : les trois gestes, leur place, leurs mots.~~ Tranché le 21 décembre 2026 (<em>« 1 oui / 2 oui / 3 rajouter un bouton cliquable supprimer le client en même temps »</em>, puis <em>« il faut pouvoir modifier toute les infos nom adresse num etc »</em>) ; codé sur la branche du lot « Supprimer une pièce importée », dans la même batterie (<code>docs/lot-corriger-un-import.md</code>).</li>
 </ul>

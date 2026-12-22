@@ -60,7 +60,6 @@
 <h1 id="le-dossier-comptable-se-remplit-sans-banque">Le dossier comptable se remplit sans banque</h1>
 <p>21 décembre 2026. Ta règle du 20 décembre, ton choix B du 21 et tes quatre réponses du soir, codés. Niveau 3 : pas de batterie, à ta demande ; rien n'est sur <code>main</code>.</p>
 <h2 id="le-verdict">Le verdict</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th>Verdict</th>
@@ -147,7 +146,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="la-demande">La demande</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <blockquote>« Ok fais ça, et ce que j'avais demander d'avoir accès en temps réel au dossier comptable autant elle que moi n'ai toujours pas d'actualité car les facture qui sont rentrer au relever de tva je peux les voir nul par sur le dossier comptable ( ma banque n'ai pas relier ) a part si je le ferme »</blockquote>
 <blockquote>« Même si j'ai pas de banque relier le dossier comptable doit pouvoir ce remplir manuellement »</blockquote>
 <blockquote>« Ah mais un ticket scanné ou rempli, enfin ou pris en photo, même si j'ai pas de banque, il faut qu'il arrive. Il faut qu'il rentre dans la TVA déductible. Ou collecté, je sais plus. Collecté, je crois. »</blockquote>
@@ -158,7 +156,6 @@
 <blockquote>« 1 ok 2 ok 3 non 4 ok elle changera si besoin tout est modifiable  On corrige ça d'abord pas de batterie »</blockquote>
 <p>Sur « collectée » : un achat porte de la TVA <strong>déductible</strong> (celle que tu récupères) ; la collectée est celle de tes factures. Ma TVA range déjà tes tickets en déductible.</p>
 <h2 id="les-inventaires">Les inventaires</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Liste</th>
 <th>Commande qui l'a tirée du code</th>
@@ -282,7 +279,6 @@
 </tbody></table></div>
 <p><strong>Les dix lecteurs qui ne lisent que la banque, un par un</strong> (lus dans le code) : l'écran Banque des réglages (<code>reglages/banque/page.tsx:280</code>), les dépôts d'espèces de la caisse (<code>dossier-comptable.ts:163</code>), les numéros de pièce des lignes d'avant (<code>:266</code>, les tickets d'avant y sont comptés à part), <code>lignesDuReleve</code> et <code>lignesDuDossier</code> eux-mêmes (<code>pour-mon-comptable.ts:175</code>, <code>:180</code>), la lecture du dossier et du relevé qui les assemble (<code>:374</code>, <code>:417</code>, <code>:446</code>), le check-up qui relie une ligne à un ticket (<code>:778</code>) et la pièce d'une ligne lue par son identifiant (<code>:817</code>). Chacun parle d'une ligne de banque par nature. Le onzième de la première revue, la case de Terminés (<code>termines/page.tsx</code>), lit désormais le relevé (<code>etatDuDossier</code>).</p>
 <h2 id="les-sabotages">Les sabotages</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Chacun rouge sur le bon test, le fichier rendu ensuite (31, plus deux reprises de S3) :</p>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
@@ -481,7 +477,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="ce-que-chaque-modification-peut-casser-ailleurs">Ce que chaque modification peut casser ailleurs</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Modification</th>
 <th>Le même défaut ailleurs</th>
@@ -564,7 +559,6 @@
 <p>Joué en base montée, après les corrections de la seconde revue : les 35 suites base de la liste des 37, plus l'épreuve des migrations, <strong>36 sur 36 en code 0</strong> ; après la dernière correction (<code>texteDeLaLigne</code>), les 12 suites qui lisent la composition ou la règle du titre (<code>grep -lE 'src/server/dossier-comptable"\|src/lib/pour-mon-comptable"\|src/lib/acces-comptable"' scripts/test-*.ts \| grep -v e2e</code>), <strong>12 sur 12 en code 0</strong>. <code>npx tsc --noEmit</code> : 0 erreur. Les gardes (<code>test-pas-de-doublon</code>, <code>test-pas-de-pansement</code>, <code>test-pas-de-code-mort</code>, <code>test-couches</code>, <code>test-chartes-lisibles</code>, <code>test-nom-cause</code>, <code>test-aucune-fleche</code>, <code>test-chiffre-dans-la-case</code>, <code>test-une-seule-recherche</code>, <code>test-aucun-tiret</code>, <code>test-todo-sans-titre-menteur</code>, <code>test-accord</code>, <code>verifier-memoire</code>) : toutes en code 0. <code>eslint</code> sur les fichiers du lot : 0 erreur, 1 avertissement d'avant le lot (<code>&lt;img&gt;</code>, <code>Releve.tsx:216</code>, déjà sur <code>main</code>). <code>garde-tirets</code> et <code>garde-doublons</code> sont des crochets qui lisent un appel d'outil : lancés seuls, ils ne contrôlent rien, et ne sont pas comptés. Pas joué : les 27 suites navigateur, les écrans.</p>
 <p>Joué pour l'apport, en base montée, après la correction de la troisième revue : les 43 suites qui lisent un module touché (la commande plus haut), <strong>43 sur 43 en code 0</strong> (<code>test-dossier-sans-banque-db</code> 35 sur 35, <code>test-dossier-trois-fichiers</code> 30, <code>test-achats-par-la-piece</code> 18, <code>test-dossier-comptable-pdf</code> 26, <code>test-dossiers-comptables-db</code> 23, <code>test-dossier-deux-mois-db</code> 16, <code>test-dossier-simule-db</code> 19, <code>test-fec-au-hasard</code> 1500 dossiers sans écart). <code>npx tsc --noEmit</code> : 0. Les gardes <code>test-pas-de-doublon</code>, <code>test-pas-de-code-mort</code>, <code>test-couches</code>, <code>test-pas-de-pansement</code>, <code>test-aucun-tiret</code>, <code>test-chiffre-dans-la-case</code>, <code>test-todo-sans-titre-menteur</code>, <code>verifier-memoire</code> : code 0. Pas joué : les écrans de l'aperçu et de l'arrêt, les suites navigateur.</p>
 <h2 id="ce-qui-a-été-fait-autrement-ou-refusé">Ce qui a été fait autrement, ou refusé</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
 <li><strong>A n'est pas codé</strong> : tu as choisi B.</li>
 <li><strong>Avec une banque reliée, le relevé reste ses lignes seules.</strong> Y ajouter les tickets en espèces et les règlements doublerait l'argent qui passe par un retrait ou un dépôt. Le dossier (FEC, Excel, PDF), lui, écrit les tickets seuls avec ou sans banque.</li>
@@ -579,7 +573,6 @@
 <li><strong>La carte d'un ticket seul rejeté dans Mes dossiers</strong> n'a pas été redessinée : ses gestes sont ceux d'une ligne de banque (<code>dossiers/page.tsx:102</code>), et ce qu'il faut à la place (compléter, reprendre la photo, effacer) est un geste à dessiner d'abord. Corrigé sans attendre : elle nomme son fournisseur.</li>
 </ul>
 <h2 id="la-revue-indépendante">La revue indépendante</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Deux revues : une après les lots 1 et 2 (14 trouvailles), une sur le lot entier (plus bas).</p>
 <div class="tablewrap"><table><thead><tr>
 <th>Ce qu'elle a cherché</th>
@@ -782,13 +775,11 @@
 </tr>
 </tbody></table></div>
 <h2 id="la-mesure">La mesure</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
 <li>trouvé par la revue : 33 (14 à la première, 11 à la seconde, 8 à la troisième)</li>
 <li>trouvé par le patron après livraison : 0</li>
 </ul>
 <h2 id="ce-qui-reste-ouvert-et-qui-le-tranche">Ce qui reste ouvert, et qui le tranche</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>quoi</th>
 <th>qui</th>

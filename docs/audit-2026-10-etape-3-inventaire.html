@@ -60,11 +60,9 @@
 <h1 id="audit-de-sécurité-doctobre-2026-étape-3--linventaire">Audit de sécurité d'octobre 2026, étape 3 : l'inventaire</h1>
 <p><em>25 octobre 2026. Quatre relevés en lecture seule (routes, actions serveur, base, flux extérieurs et CI). Chaque point classé « confirmé » a été relu dans le code par moi, pas seulement rapporté.</em></p>
 <h2 id="le-verdict">Le verdict</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>Le cloisonnement ENTRE artisans tient.</strong> 86 tables sous RLS forcée, le contexte posé de façon transactionnelle, aucune action ne prend l'entreprise dans la requête, aucun jeton public n'ouvre plus que son document. Aucune fuite d'une entreprise vers une autre n'a été trouvée.</p>
 <p><strong>Les failles sont DANS une même entreprise</strong> (quel rôle peut faire quoi, quels champs une action accepte), <strong>et sur ton espace lui-même</strong>.</p>
 <h2 id="ce-qui-est-à-corriger-par-gravité">Ce qui est à corriger, par gravité</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>#</th>
 <th>Faille</th>
@@ -175,7 +173,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="ce-qui-a-été-vérifié-et-qui-tient">Ce qui a été vérifié et qui tient</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th></th>
@@ -210,7 +207,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="ce-qui-na-pas-été-vérifié">Ce qui n'a pas été vérifié</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
 <li>les cookies de session réels (valeurs par défaut d'Auth.js supposées) ;</li>
 <li>les droits par défaut des workflows GitHub du dépôt (réglage du site GitHub) ;</li>
@@ -218,7 +214,6 @@
 <li>tout ce qui dépend de l'hébergeur de production, qui n'existe pas encore.</li>
 </ul>
 <h2 id="la-fin-le-26-octobre">La fin, le 26 octobre</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
 <li><strong>Les conditions à accepter</strong> arrêtent désormais aussi le clic suivant, et plus seulement le rechargement de la page. Même chose pour la vérification de l'adresse d'un compte neuf.</li>
 <li><strong>La clé de la purge planifiée</strong> de ton espace ne vient plus du dépôt public : comme la clé de session, elle est propre à ton espace.</li>
@@ -226,32 +221,26 @@
 <li><strong>Une pièce importée sans crédits IA</strong> passe en « à vérifier » avec ce que le texte a pu dire : tu la complètes à la main, rien n'est perdu.</li>
 </ul>
 <h2 id="e10-et-e12-le-26-octobre">E10 et E12, le 26 octobre</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>E10, corrigé.</strong> La base refuse désormais qu'un paiement, un acompte, une photo ou un retour d'intervention d'une entreprise vise une ligne d'une autre entreprise. Vingt-six liens sont concernés. Aucun code ne le faisait : c'est une protection pour la porte que personne n'a encore écrite. Les anciennes lignes ne sont pas revérifiées tout de suite, pour qu'une donnée ancienne imprévue ne bloque pas la mise à jour de ton espace ; c'est noté pour plus tard.</p>
 <p><strong>E12, gardé tel quel.</strong> Les liens envoyés à tes clients (devis, factures, contrats, rapports de passage) restent comme ils sont. Les faire expirer ferait perdre à ton client le contrat qu'il a reçu ; les stocker autrement t'empêcherait de recopier le lien d'un devis déjà envoyé. Chaque lien est impossible à deviner, et n'ouvre que son propre document. Le lien du comptable était déjà protégé autrement, et il dure un exercice.</p>
 <h2 id="les-crédits-ia-du-mois-faits-le-26-octobre">Les crédits IA du mois, faits le 26 octobre</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Tes plafonds : essai 5 €, Artisan 10 €, Entreprise 20 €, Illimité 60 €, sans abonnement 10 €. Chaque appel à l'IA payante se compte (une estimation, toujours un peu au-dessus de la vraie facture) ; au plafond, il ne part plus, et la saisie à la main continue. Sur Abonnement, la barre de ta planche, en rouge une fois épuisée. Une dictée refusée le dit : « Crédits IA épuisés. Atlas IA reprend le 1er novembre. D'ici là, tout s'écrit à la main. »</p>
 <p><strong>Pour ton entreprise, sans plafond</strong>, une fois sur ton espace : <code>npm run ia:sans-plafond -- ton@adresse</code>, puis rallumer l'espace.</p>
 <p>Pas vérifiable ICI : la phrase dans l'écran de dictée avec une vraie transcription (pas de clé sur ce poste). La barre, elle, a été regardée à l'écran dans ses trois états.</p>
 <h2 id="e13-fait-le-26-octobre-moitié">E13, fait le 26 octobre (moitié)</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Quand tu dictes une correction sur un devis, l'IA reçoit les lignes du devis. Elles arrivaient au milieu de nos propres règles, avec la même autorité. Or une ligne peut venir d'un devis fournisseur importé : une phrase rédigée comme un ordre y aurait été obéie. Le devis passe désormais à part, comme une donnée, et une ligne ne peut plus en fabriquer une fausse. C'était déjà fait ainsi pour la lecture des dictées de chantier.</p>
 <p>Pas vérifiable ICI avec la vraie IA (pas de clé sur ce poste) ; sur ton espace : <code>npm run verifier:dictee</code>.</p>
 <p><strong>Le plafond de dépense d'IA par mois attend ta décision</strong> : combien par artisan, et ce qui se passe quand il est atteint (l'IA se coupe jusqu'au mois suivant, ou seulement un avertissement). Sans plafond, un compte volé ou un abus peut faire monter ta facture chez le fournisseur.</p>
 <h2 id="e11-fait-le-26-octobre">E11, fait le 26 octobre</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Donner un accès, changer un rôle et retirer un accès redemandent désormais le mot de passe, avec la même fenêtre que pour l'IBAN. La raison : quelqu'un qui volerait ta session pourrait se créer son propre compte, ou se nommer patron, et garder la porte même après que tu as changé ton mot de passe. Reproduit rouge (les trois gestes passaient sans rien demander), vert après, et joué dans un vrai navigateur.</p>
 <p>Une saisie fausse (confirmation qui diffère) se corrige d'abord, sans te demander ton mot de passe pour rien.</p>
 <p><strong>La résiliation n'est pas protégée, et c'est voulu.</strong> Ta décision d'avant était qu'elle reste facile. Elle ne coupe rien avant la date payée, et « Ne pas arrêter » l'annule. Un mot de passe de plus ne protégerait presque rien et gênerait le vrai cas.</p>
 <p><strong>Ce qui n'est pas protégé non plus</strong> : régler ce qu'une personne voit du planning, et relier un compte à son nom de salarié. Ces deux gestes n'ouvrent ni les prix ni l'entreprise.</p>
 <h2 id="e8-fait-le-25-octobre">E8, fait le 25 octobre</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>La garde des rôles vivait dans le gabarit commun à tous les écrans. Next.js ne le rejoue pas quand on passe d'un écran à l'autre par un clic : un commercial connecté, parti de Chantiers, recevait l'écran Ma TVA avec la TVA collectée et déductible. L'adresse tapée à la main, elle, était bien refusée ; c'est pourquoi rien ne l'avait montré.</p>
 <p>Chaque écran pose désormais sa garde en première ligne (90 écrans). <code>scripts/test-garde-des-pages-e2e.ts</code> refait le geste dans un vrai navigateur (commercial vers Ma TVA, salarié vers Clients, et le patron qui y arrive toujours), rouge avant, vert après. <code>scripts/test-pages-gardees.ts</code> refuse tout écran neuf qui oublierait la garde ou la poserait après une lecture.</p>
 <p>Même faiblesse, moins grave, pour la vérification de l'adresse et l'acceptation des conditions : ces deux gardes restent dans le gabarit, notées dans <code>TODO.md</code>.</p>
 <h2 id="la-vague-2-faite-le-25-octobre">La vague 2, faite le 25 octobre</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>E2 à E7 sont corrigés. Chaque faille a été reproduite sous le vrai rôle (commercial, salarié réglé sur son équipe), avec la requête qu'un attaquant écrirait, vue rouge, corrigée là où la donnée s'écrit, puis vue verte : <code>scripts/test-roles-dans-l-entreprise-db.ts</code>, onze cas. Sur l'écran du devis, un commercial lit l'en-tête de l'entreprise sans pouvoir l'écrire (vérifié à l'écran). Le contrôle des gardes refuse désormais une garde qui vit dans une seule branche.</p>
 </main>
 </body>

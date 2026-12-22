@@ -59,7 +59,6 @@
 <main>
 <h1 id="le-scan-automatique-codé-21-décembre-2026">Le scan automatique, codé (21 décembre 2026)</h1>
 <h2 id="le-verdict">Le verdict</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>Codé, éprouvé, sur <code>main</code> le 22 décembre 2026 (<code>675311206</code>), par la batterie unique des sessions, verte.</strong> Le lot est de niveau 3, parce qu'il touche l'écran Ma TVA (<code>npm run niveau</code>). La batterie entière est donc exigée avant la poussée (<code>CLAUDE.md</code> §5).</p>
 <div class="tablewrap"><table><thead><tr>
 <th>Point</th>
@@ -133,14 +132,12 @@
 </tr>
 </tbody></table></div>
 <h2 id="la-demande">La demande</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Sa réponse du 21 décembre 2026 aux trois prémisses corrigées, et à la question restée ouverte sur la planche :</p>
 <blockquote>1ok 2 ok mais si le scan la pris correctement il faut pas qu'il ce dégrade volontairement pour que lon corrige au doigt 3 ok  Quand le tel est sur de lui je veux qu'il ouvre quand même et si ça va à l'utilisateur il valide et ça part</blockquote>
 <p>Puis, à la question de la revue (la facture faite hors de Cause, jointe à un virement : la montrer aussi quand le téléphone est sûr ?) :</p>
 <blockquote>1 oui 2 mon oui ou non sur quoi ?</blockquote>
 <p>Avant, le 21 décembre : <em>« Alors ouais, il faut que quand je clique sur le scan, on me propose les choses comme avant et en plus scan automatique. Comme ça je choisis par exemple hop, scan automatique, ça scanne. Et ensuite il faut aussi comme avant pouvoir régler les pointes pour ne prendre que le ticket et pouvoir supprimer par exemple mon doigt. »</em> Et sa règle, pendant le lot du 20 : <em>« je ne veux pas de rustine, pas de doublon et vérification en base réel à la fin »</em>.</p>
 <h2 id="les-inventaires">Les inventaires</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Liste</th>
 <th>Commande qui l'a tirée du code</th>
@@ -213,7 +210,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="ce-que-chaque-modification-peut-casser-ailleurs">Ce que chaque modification peut casser ailleurs</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Modification</th>
 <th>Le même défaut ailleurs</th>
@@ -300,7 +296,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="ce-que-la-correction-a-supprimé">Ce que la correction a supprimé</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
 <li>La décision « une prise automatique ne rend que du sûr », écrite dans l'écran (<code>automatique &amp;&amp; photo.e !== "sure"</code>, <code>ViseurDuTicket.tsx</code>) : elle est la règle <code>priseGardee</code> de <code>src/lib/viseur-du-ticket.ts</code>, où la main gagne aussi la prise déjà en cours.</li>
 <li>L'aiguillage d'une photo enfermé dans <code>prendre</code> (<code>PriseDuTicket.tsx</code>), et sa promesse résolue à la main (<code>resoudre</code>) : il est <code>aiguillerLaPhoto</code>, une fois, pour la photo choisie et pour le viseur.</li>
@@ -316,7 +311,6 @@
 <li>La lecture d'un avis au texte de sa phrase (<code>startsWith("Photo floue")</code>, les deux <code>replace</code> et <code>enCapitale</code> dans <code>PriseDuTicket.tsx</code>) : l'avis est une valeur, la feuille dit les mots.</li>
 </ul>
 <h2 id="ce-qui-a-été-fait-autrement-et-pourquoi">Ce qui a été fait autrement, et pourquoi</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
 <li><strong>La carte du Check up a le choix aussi.</strong> Elle partage la prise de Ma TVA ; lui laisser l'ancienne prise aurait demandé une seconde prise.</li>
 <li><strong>Le viseur se referme quand le téléphone est mis de côté</strong>, au lieu de rallumer la caméra au retour : sur iPhone, la caméra coupée en arrière plan laisse un viseur noir. Rouvrir coûte un appui.</li>
@@ -325,7 +319,6 @@
 <li><strong>La facture faite hors de Cause</strong> (ton « 1 oui ») prend la même prise, mais ses boutons ouvrent le menu du téléphone directement (<code>choisir</code>), sans la feuille « Scan automatique » : la question portait sur la montrer quand le téléphone est sûr, pas sur un scan des factures. Le viseur est réglé sur un ticket ; l'étendre à la facture se demande.</li>
 </ul>
 <h2 id="la-revue-indépendante">La revue indépendante</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Jouée une fois (le skill <code>revue-des-oublis</code>), le lot écrit, la demande, les inventaires et « ce que chaque modification peut casser ailleurs » rédigés. Dix-sept trouvailles, toutes relues dans le code : quinze corrigées, une écartée avec sa raison, une posée à lui puis faite sur sa réponse.</p>
 <div class="tablewrap"><table><thead><tr>
 <th>Ce qu'elle a cherché</th>
@@ -424,7 +417,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="les-contrôles">Les contrôles</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Contrôle</th>
 <th>Résultat</th>
@@ -527,13 +519,11 @@
 </tr>
 </tbody></table></div>
 <h2 id="la-mesure">La mesure</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
 <li>trouvé par la revue : 17</li>
 <li>trouvé par le patron après livraison : 0</li>
 </ul>
 <h2 id="ce-qui-reste-ouvert-et-qui-le-tranche">Ce qui reste ouvert, et qui le tranche</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Quoi</th>
 <th>Qui</th>

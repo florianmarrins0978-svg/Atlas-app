@@ -62,13 +62,11 @@
 <p><strong>7 septembre 2026.</strong> Votre message du matin, sous votre facture F2026-000001.</p>
 <hr>
 <h2 id="ce-qui-se-passait">Ce qui se passait</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Le lien <strong>était</strong> juste, et le serveur répondait bien « range ce fichier ». Ce qui manquait, c'est ce qu'on lui disait du fichier : on l'annonçait comme un <strong>PDF</strong>. Or un PDF, Safari sait le peindre — alors il le peint, et il n'enregistre rien. Le geste paraît sans effet : il montre au lieu de ranger.</p>
 <p>C'est réparé : une adresse de téléchargement annonce désormais un fichier que le navigateur <strong>ne sait pas afficher</strong>. Il ne lui reste qu'à l'enregistrer.</p>
 <p>L'aperçu (« Voir la facture en PDF ») n'a pas changé d'un pouce.</p>
 <hr>
 <h2 id="ce-que-je-ne-peux-pas-vous-promettre-et-je-préfère-lécrire">Ce que je ne peux pas vous promettre, et je préfère l'écrire</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>Je n'ai pas pu reproduire votre panne, et je n'ai pas pu éprouver le correctif là où il compte.</strong> Le moteur de Safari ne s'installe pas sur ma machine — le réseau me le refuse. Chromium, lui, rangeait déjà le fichier <strong>avant</strong> la correction : il ne pouvait pas voir le défaut, et il ne peut pas prouver qu'il est parti.</p>
 <p><strong>Ce sur quoi je m'appuie n'est pas une intuition.</strong> Le 7 août, sur votre iPhone, votre sauvegarde était arrivée sous le nom « reglages », sans extension : votre Safari ne lit pas le nom que le serveur lui donne. Un navigateur qui ignore le nom n'a aucune raison de respecter la consigne « enregistre-le » — et ce jour-là le fichier descendait quand même, parce qu'un <code>.zip</code> ne s'affiche pas. Un PDF, si.</p>
 <p><strong>Donc c'est vous qui tranchez.</strong> Rechargez la page de la facture, appuyez sur « Télécharger ».</p>
@@ -91,7 +89,6 @@
 </tbody></table></div>
 <hr>
 <h2 id="ce-qui-a-été-corrigé-en-même-temps-sans-que-vous-layez-demandé">Ce qui a été corrigé en même temps, sans que vous l'ayez demandé</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Cinq écrans servaient ce même téléchargement, chacun à sa façon — et ils avaient déjà pris des chemins différents.</p>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
@@ -117,12 +114,10 @@
 <p>La règle vit maintenant à <strong>un seul endroit</strong> (<code>src/lib/remise-de-fichier.ts</code>). Écrite cinq fois, elle se corrigeait une fois sur cinq.</p>
 <hr>
 <h2 id="ce-que-jai-refusé-de-faire-et-ce-que-ça-vous-aurait-coûté">Ce que j'ai refusé de faire, et ce que ça vous aurait coûté</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>Faire passer le téléchargement par du code, pour pouvoir afficher une erreur.</strong> C'était tentant : aujourd'hui, si quelque chose se refuse, votre écran ne dit <strong>rien</strong> du tout. Mais cela remplacerait un mécanisme natif — qui marche partout ailleurs — par un mécanisme qui dépend de ce que ce même Safari fait d'un fichier fabriqué dans la page. On soignerait un doute avec un second doute, et sur l'écran qui engage votre comptabilité.</p>
 <p>Si vous me dites qu'il ne se passe toujours <strong>rien</strong>, c'est ce qu'il faudra faire — mais dans ce sens-là : d'abord rendre le refus visible, puis corriger ce qu'il désigne.</p>
 <hr>
 <h2 id="ce-que-ce-défaut-apprend-sur-mes-contrôles">Ce que ce défaut apprend sur mes contrôles</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>Trois contrôles vérifiaient ce téléchargement. Les trois étaient verts.</strong> Ils interrogeaient le serveur sans jamais appuyer sur le lien — la moitié que je venais d'écrire, jamais le chemin que vous prenez, vous.</p>
 <p>Deux choses ont changé :</p>
 <ul>
@@ -132,7 +127,6 @@
 <p>Un huitième contrôle, sans base ni réseau, tient la règle elle-même (<code>scripts/test-remise-de-fichier.ts</code>). Je l'ai confronté à la version qui vous a gêné : il rougit dessus.</p>
 <hr>
 <h2 id="les-chiffres">Les chiffres</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Étape</th>
 <th>Verdict</th>
@@ -163,7 +157,6 @@
 <p><strong>Et la batterie complète n'a pas pu être jouée d'une traite sur ma machine :</strong> le serveur d'essai y meurt en mémoire au bout de deux suites — panne connue, un outil existe pour la contourner (<code>scripts/jouer-suites-par-groupes.mjs</code>, écrit le 30 août pour ça). Le rejeu par groupes était au sixième sur vingt-deux quand vous avez demandé l'envoi ; je l'ai arrêté pour jouer d'abord les cinq suites qui touchent ce lot. <strong>Trois rouges y étaient apparus, aucun sur ce lot</strong> (une dictée, un lien de planning, un appui intercepté).</p>
 <hr>
 <h2 id="ce-qui-reste-ouvert">Ce qui reste ouvert</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Quoi</th>
 <th>Qui peut trancher</th>

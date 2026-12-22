@@ -61,14 +61,12 @@
 <p><em>4 septembre 2026. Lot joué depuis le prompt « Rends impeccable LA FACTURE ». Le code fait foi ; ce document dit ce qui a été fait, ce qui a été refusé, et ce qui reste ouvert.</em></p>
 <hr>
 <h2 id="ce-qui-était-faux-dans-le-brief-et-quil-faut-corriger-noir-sur-blanc">Ce qui était FAUX dans le brief, et qu'il faut corriger noir sur blanc</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>1. « La forme des travaux supplémentaires n'est pas tranchée. »</strong> Elle l'est. Le 1ᵉʳ septembre 2026 à 01 h 25, trois décisions ont été prises et sont écrites en tête de <code>appli/ts-sur-la-facture.html</code> : le bloc <strong>se déroule sous le bouton</strong> (l'écran à part est retiré, et l'interrupteur avec), <strong>les raccourcis de prestations sont retirés</strong>, <strong>tous les boutons s'alignent sur « Envoyer la facture »</strong>. Le taux se pose à la ligne, et les totaux le ventilent — sans quoi l'article 268 bis du CGI fait passer toute la facture au taux le plus élevé.</p>
 <p>Repartir de zéro sur cette question aurait fait rechoisir quelque chose de déjà choisi. Ce qui reste réellement ouvert est ailleurs, et se trouve plus bas.</p>
 <p><strong>2. « Le lien du PDF, le Total TTC, le paragraphe gris… »</strong> — les sept corrections du 24 août sont toutes en place, vérifiées ligne à ligne dans <code>FactureClient.tsx</code> et <code>TransmettreLaFacture.tsx</code>. Rien n'a été touché.</p>
 <p><strong>3. Un défaut du brief était SOUS-ESTIMÉ.</strong> Le brief dit que <code>terminerChantier</code> « ne regarde pas s'il existe un devis plus récent ». C'est vrai, et c'est pire : le cas courant n'est pas de rappuyer sur « Créer la facture », c'est d'ouvrir l'écran — et <code>getFacturePourChantier</code> servait alors le brouillon périmé <strong>sans un mot</strong>, sur un écran qui ne nommait même pas le devis dont il reprenait les lignes.</p>
 <hr>
 <h2 id="les-trois-défauts-corrigés">Les trois défauts corrigés</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <h3 id="1-le-total-ne-se-recomposait-pas--et-le-papier-lui-le-décomposait">1. Le total ne se recomposait pas — et le papier, lui, le décomposait</h3>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
@@ -158,7 +156,6 @@
 <p><strong>Un second défaut a été trouvé en chemin, et il refusait des chantiers facturables.</strong> <code>terminerChantier</code> prenait la <strong>dernière version</strong> du devis, puis refusait si elle n'était pas envoyée : un devis v1 parti chez le client et une v2 laissée en brouillon rendaient « Le devis de ce chantier n'a jamais été envoyé ». Phrase fausse, chantier bloqué, aucun geste pour en sortir. Il prend désormais la dernière version <strong>envoyée</strong> (<code>lireDevisQuiFaitFoi</code>), et les deux refus — aucun devis, aucun devis envoyé — sont distingués.</p>
 <hr>
 <h2 id="deux-défauts-trouvés-sur-la-capture-et-par-aucun-test">Deux défauts trouvés SUR LA CAPTURE, et par aucun test</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><code>CLAUDE.md</code> §5 : <em>« et surtout, regarder l'écran »</em>. Cinquième et sixième fois dans ce dépôt qu'un défaut sort d'une image.</p>
 <ol>
 <li><strong>Deux fois le même numéro de devis, l'un dit périmé et l'autre pas.</strong> Les versions d'un devis partagent leur numéro commercial : l'écran affichait « Reprise du devis 2026-000006 » juste au-dessus de « Le devis 2026-000006 v2 est parti depuis ». Illisible. La version s'écrit désormais <strong>toujours</strong>, même la première — trois caractères lèvent toute l'ambiguïté.</li>
@@ -166,7 +163,6 @@
 </ol>
 <hr>
 <h2 id="ce-qui-a-été-mesuré-et-non-corrigé--parce-que-ça-se-dessine-dabord">Ce qui a été MESURÉ et non corrigé — parce que ça se dessine d'abord</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>« Envoyer la facture » finit à 951 px, soit 287 px sous le pli</strong> sur votre écran de 390 × 664. <code>scripts/capture-facture-impeccable.mts</code> le mesure à chaque passage, et <strong>refuse de conclure sur une boîte de zéro pixel</strong> — une capture prise avant la mise en page mesurerait 0, et « 0 est au-dessus du pli » serait un vert qui ne prouve rien (<code>CLAUDE.md</code> §5).</p>
 <p><strong>CORRECTION : j'ai d'abord annoncé 309 px, et c'était faux.</strong> Le chiffre venait d'une capture où le nom du client d'essai passait à la ligne, ce qui ajoutait une vingtaine de pixels. La mesure refaite bloc par bloc donne 287.</p>
 <p><strong>VOTRE VERDICT DU 4 SEPTEMBRE : « on laisse et on descend comme aujourd'hui ».</strong> Le bouton ne bouge pas.</p>
@@ -212,7 +208,6 @@
 <p><strong>La carte qui pèse est celle des totaux, et elle a grossi ce jour-là</strong> : elle décompose le total au lieu de l'affirmer, ce qui est très exactement la correction demandée. La resserrer déferait ce qu'on venait de réparer.</p>
 <hr>
 <h2 id="les-gestes-comptés">Les gestes, comptés</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>De « le chantier est fait » à « la facture est partie », depuis « Terminés » :</p>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
@@ -248,7 +243,6 @@
 <p><strong>Aucun geste ne tombe : ils sont déjà quatre, et chacun décide de quelque chose.</strong> Ce qui coûte, ce n'est pas un appui de trop — c'est le défilement du point ci-dessus, et c'est ce que la planche propose de rendre.</p>
 <hr>
 <h2 id="ce-qui-a-été-refusé-et-ce-que-ça-aurait-coûté">Ce qui a été REFUSÉ, et ce que ça aurait coûté</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Refusé</th>
 <th>Pourquoi</th>
@@ -284,7 +278,6 @@
 </tbody></table></div>
 <hr>
 <h2 id="les-invariants-tenus">Les invariants, tenus</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Invariant</th>
 <th>Comment il est tenu</th>
@@ -324,7 +317,6 @@
 </tbody></table></div>
 <hr>
 <h2 id="ce-qui-reste-ouvert-et-qui-peut-le-trancher">Ce qui reste ouvert, et qui peut le trancher</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Point</th>
 <th>Qui tranche</th>
@@ -356,7 +348,6 @@
 </tbody></table></div>
 <hr>
 <h2 id="ce-que-ce-lot-ne-couvre-pas-et-pourquoi">Ce que ce lot NE couvre pas, et pourquoi</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>Trois sessions écrivent dans le même dossier en ce moment.</strong> Au moment de livrer, l'arbre porte, en plus de ce lot : le retrait de la fiche du chantier (<code>src/lib/chantier-etat.ts</code>, <code>src/app/chantiers/[id]/…</code>) et la feuille du planning (<code>src/app/planning/…</code>). Leur travail est <strong>en cours et rouge</strong> :</p>
 <ul>
 <li><code>npx tsc --noEmit</code> échoue sur <code>scripts/test-hub-repo.ts</code> (il importe <code>getSecondarySteps</code>, que l'autre lot vient de retirer) et sur <code>src/app/planning/page.tsx</code> (une propriété que son composant n'accepte pas encore) ;</li>
@@ -366,7 +357,6 @@
 <p>Sur les fichiers de ce lot : <code>tsc</code> est propre, <code>eslint</code> ne dit rien.</p>
 <hr>
 <h2 id="sa-correction-du-4-septembre-et-elle-annule-ma-première-proposition">SA CORRECTION DU 4 SEPTEMBRE, ET ELLE ANNULE MA PREMIÈRE PROPOSITION</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>La première version de la planche portait, sous une ligne de travaux en plus sans accord écrit : <strong>« Faire signer le bon, ou lui renvoyer le devis. »</strong></p>
 <p><strong>Il a relevé deux fautes dans cette seule phrase, et les deux sont justes.</strong></p>
 <ol>
@@ -396,7 +386,6 @@
 </tbody></table></div>
 <hr>
 <h2 id="correction--jai-écrit-que-votre-facture-nétait-peut-être-pas-protégée-cétait-faux">CORRECTION : j'ai écrit que votre facture n'était peut-être pas protégée. C'était faux.</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>Ce que j'avais écrit :</strong> un contrôle devait prouver que la base refuse de réécrire une facture émise ; il ne passait pas ; je l'ai retiré et j'ai mis le point en attente, en écrivant que la protection ne tenait peut-être que dans un sens.</p>
 <p><strong>Votre réponse :</strong> <em>« si la base refuse la réécriture mais que le même geste passe par le code, alors ma facture n'est pas figée — c'est justement ce que je promets à mon client. Va au fond. »</em> Vous aviez raison d'exiger ça.</p>
 <p><strong>Ce que la mesure dit, angle par angle :</strong></p>
@@ -429,7 +418,6 @@
 <p><strong>Et le contrôle sait échouer</strong> : garde-fou désactivé sur la base d'essai, il rougit ; réactivé, il repasse au vert. Sans cette confrontation, un test vert ne prouve rien.</p>
 <hr>
 <h2 id="les-chiffres-exacts">Les chiffres exacts</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>Sur les fichiers de ce lot</strong></p>
 <div class="tablewrap"><table><thead><tr>
 <th>Contrôle</th>
@@ -543,7 +531,6 @@
 <p><strong>Ce lot ne les répare pas, et ne prétend pas le contraire.</strong> Le fichier en cause (<code>DevisCompletClient.tsx</code>) n'est pas touché ici, et l'arbre porte au même moment deux lots en cours qui réécrivent le chemin d'accès à cet écran. Les rejouer une fois ces lots posés est dans <code>TODO.md</code>.</p>
 <hr>
 <h2 id="les-fichiers">Les fichiers</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>Neufs</strong> — <code>drizzle/0074_allure_figee_sur_la_facture.sql</code>, <code>src/lib/facture-face-au-devis.ts</code>, <code>scripts/test-facture-face-au-devis.ts</code>, <code>scripts/test-facture-reprend-le-devis-db.ts</code>, <code>scripts/capture-facture-impeccable.mts</code>, <code>appli/ts-la-trace-de-laccord.html</code>.</p>
 <p><strong>Touchés</strong> — <code>src/app/chantiers/[id]/facture/{FactureClient,page,actions}.tsx|ts</code>, <code>src/app/factures/[jeton]/page.tsx</code>, <code>src/lib/allure-documents.ts</code>, <code>src/server/db/schema.ts</code>, <code>src/server/repositories/{factures,devis,entreprises,envois-factures}.ts</code>, <code>appli/essais.html</code>.</p>
 <p><strong>La migration est appliquée sur <code>atlas_test</code> ET sur <code>atlas_dev</code></strong> — sans quoi l'écran de facture tomberait sur « column does not exist » dès la prochaine ouverture locale. Elle n'ajoute que trois colonnes et ne reprend aucune donnée : la base ne portait aucune facture.</p>

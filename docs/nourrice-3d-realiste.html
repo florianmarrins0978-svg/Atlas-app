@@ -62,7 +62,6 @@
 <p><strong>La planche :</strong> <code>appli/arrosage-nourrice-3d.html</code> &lt;https://florianmarrins0978-svg.github.io/Atlas-app/arrosage-nourrice-3d.html&gt;</p>
 <p>Rien dans <code>src/</code>. C'est le niveau 1 : aucune batterie.</p>
 <h2 id="le-verdict-point-par-point">Le verdict, point par point</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Ce que tu demandais</th>
 <th>Verdict</th>
@@ -135,7 +134,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="les-pièces-une-par-une">Les pièces, une par une</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Les noms sont ceux du catalogue. Le sommet du filetage 1" (33,25 mm) sert d'étalon quand la photo en montre un.</p>
 <div class="tablewrap"><table><thead><tr>
 <th>Pièce</th>
@@ -229,7 +227,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="ce-qui-a-été-fait-autrement-et-pourquoi">Ce qui a été fait autrement, et pourquoi</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ol>
 <li><strong>L'HDRI vient de npm, pas de Poly Haven.</strong> Le réseau de ce poste refuse polyhaven.com. Le paquet <code>@pmndrs/assets</code> (CC0) porte une sélection des HDRI de Poly Haven, ramenées à 512 x 256 : j'ai pris son studio photo, 111 ko, sans retouche. Si elle ne se charge pas, la scène garde un éclairage de secours et la nourrice reste visible.</li>
 <li><strong>Aucun modèle de fabricant.</strong> Cherché, sans pouvoir ouvrir leurs sites (refusés eux aussi) : les conclusions viennent de résultats de recherche, la confiance est moyenne.</li>
@@ -247,7 +244,6 @@
 <li><strong>Le code est rangé dans <code>appli/nourrice-3d/</code></strong>, pas dans la page : les pièces font un millier de lignes à elles seules (<code>ARCHITECTURE.md</code> §600).</li>
 </ol>
 <h2 id="ce-qui-nest-pas-fait-et-ce-qui-nest-pas-vérifié">Ce qui n'est pas fait, et ce qui n'est pas vérifié</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
 <li><strong>La fluidité sur iPhone n'est pas vérifiable ici.</strong> Ce poste n'a pas de carte graphique : une image y prend une demi-seconde. Ce qui est en place : la densité plafonnée à 2, les pièces pareilles dessinées en une fois, rien qui se redessine au repos, les ombres refaites seulement quand les pièces bougent, et un régulateur qui baisse la qualité le temps d'un mouvement si l'appareil peine.</li>
 </ul>
@@ -262,7 +258,6 @@
 <li><strong>Un contraste sous le seuil</strong> : les deux petits titres dorés (« Combien de voies ») font 2,8 pour 1 sur le fond crème. C'est le doré des surtitres de l'appli, celui que tu as choisi : laissé.</li>
 </ul>
 <h2 id="ce-que-jai-dit-ou-fait-de-faux-en-route">Ce que j'ai dit ou fait de faux en route</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
 <li><strong>La page restait sur « Chargement » sans rien dire.</strong> J'avais posé la carte des imports après un préchargement de module : le navigateur l'ignore, et le module ne démarre pas. Corrigé, et la page dit maintenant tout échec de chargement au lieu d'attendre.</li>
 <li><strong>Ma mesure des axes s'est trompée deux fois</strong>, sur des pièces parfaitement centrées : de 0,28 mm d'abord, puis de 0,2 mm sur le régulateur en pièces légères. Les deux fois elle moyennait des sommets mal répartis. Elle cherche maintenant le centre commun des cercles de chaque face de bout, que la place des sommets ne peut plus tirer.</li>
@@ -272,7 +267,6 @@
 <li><strong>Un premier atelier d'agents a été coupé net par la limite d'usage du compte</strong>, avant de rendre son rapport. Son travail était sur le disque ; je l'ai repris, et le second atelier a été resserré.</li>
 </ul>
 <h2 id="les-contrôles">Les contrôles</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Joués dans Chromium sans écran, à 390 points de large, au doigt. <strong>63 contrôles, tous verts.</strong></p>
 <div class="tablewrap"><table><thead><tr>
 <th>Ce qui est vérifié</th>
@@ -345,7 +339,6 @@
 </tbody></table></div>
 <p>Du dépôt : <code>test-aucun-tiret.ts</code> et <code>test-aucune-fleche.ts</code> verts, <code>npm run niveau</code> dit 1, <code>verifier:memoire</code> vert.</p>
 <h2 id="ce-qui-reste-ouvert-et-qui-tranche">Ce qui reste ouvert, et qui tranche</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th>Qui</th>

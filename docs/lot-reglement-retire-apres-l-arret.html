@@ -60,7 +60,6 @@
 <h1 id="un-règlement-retiré-après-larrêt-sannule-au-dossier-suivant">Un règlement retiré après l'arrêt s'annule au dossier suivant</h1>
 <p>21 décembre 2026. Votre décision du 15 décembre : <em>« Oui, on suit ta recommandation »</em>. Le choix était entre refuser le retrait d'un règlement qu'un dossier arrêté a déjà rangé, ou l'annuler au dossier suivant : c'est l'annulation. Codé une première fois le 15, retiré le 20 parce que <code>main</code> avait changé la façon dont un règlement entre au dossier, <strong>refait le 21 sur ce socle</strong>, dans le même lot que le dossier sans banque, pour une seule batterie.</p>
 <h2 id="le-verdict">Le verdict</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Point</th>
 <th>Verdict</th>
@@ -93,7 +92,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="ce-qui-change-pour-vous">Ce qui change pour vous</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Rien à l'écran. Vous retirez un règlement comme avant. Ce qui change, c'est ce que reçoit votre comptable :</p>
 <div class="tablewrap"><table><thead><tr>
 <th>Vous retirez</th>
@@ -123,7 +121,6 @@
 </tbody></table></div>
 <p>Aux encaissements, la TVA que le règlement rendait due repasse en attente ; aux débits ou en franchise, rien ne bouge.</p>
 <h2 id="ce-que-la-correction-a-supprimé">Ce que la correction a supprimé</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
 <li>le premier mécanisme du 15 décembre (retiré de la branche le 20, commit 42ab46e14) : une correction par virement seulement, à côté de la règle de <code>main</code> ;</li>
 <li>le refus du « oui » qui se décidait sur « la ligne se retouche-t-elle ? » : il se décide désormais sur « l'argent attend-il au 471 ? » ;</li>
@@ -132,7 +129,6 @@
 <li>la lecture « ce règlement est-il rangé ? » écrite dans <code>refusDuReglementRangeSurLaLigne</code> seulement (<code>reglementRange</code>, lue aussi par « Annuler »).</li>
 </ul>
 <h2 id="ce-qui-a-été-fait-autrement-ou-refusé-et-pourquoi">Ce qui a été fait autrement, ou refusé, et pourquoi</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Décision</th>
 <th>Pourquoi</th>
@@ -163,11 +159,9 @@
 </tr>
 </tbody></table></div>
 <h2 id="la-demande">La demande</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <blockquote>« Oui, on suit ta recommandation et j'ai pas compris la construction ratée du 4 décembre. Qu'est-ce que c'est? » (sa réponse du 15 décembre 2026 à la question de <code>docs/lot-dossier-arrete-fige.md</code>, ligne 45 : « Un règlement retiré après l'arrêt du dossier qui l'a rangé [...] Deux voies : une écriture d'annulation au dossier suivant, datée du jour du retrait ; ou un refus qui dit pourquoi. Ma recommandation : l'annulation. Le refus vous empêcherait de corriger un « oui » donné à la mauvaise facture »)</blockquote>
 <blockquote>« Je veux qu'une batterie je veux pas qu'à la fin elle me dise qu'il reste encore qlqc à corriger ou un lot à coder et à jouer » (21 décembre 2026), puis, à la question de porter ici les lots de la comptable et de refaire celui-ci : « Les intégrer (Recommandé) ».</blockquote>
 <h2 id="les-inventaires">Les inventaires</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Liste</th>
 <th>Commande qui l'a tirée du code</th>
@@ -215,7 +209,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="ce-que-chaque-modification-peut-casser-ailleurs">Ce que chaque modification peut casser ailleurs</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Modification</th>
 <th>Le même défaut ailleurs</th>
@@ -272,7 +265,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="la-revue-indépendante">La revue indépendante</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Faite par le skill <code>revue-des-oublis</code> sur le commit a595a8d0b, sans la conversation. Quatorze trouvailles ; chacune relue dans le code.</p>
 <div class="tablewrap"><table><thead><tr>
 <th>Ce qu'elle a cherché</th>
@@ -356,7 +348,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="les-essais">Les essais</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Suite</th>
 <th>Ce qu'elle tient</th>
@@ -384,7 +375,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="la-batterie-unique">La batterie unique</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Jouée le 21 décembre au soir sur tout le lot réuni (dossier sans banque, lots de la comptable, ce règlement retiré, scan, dictée, <code>main</code> du soir) : 756 suites base sur 759, 265 suites navigateur sur 266. Les quatre rouges, chacun lu dans le code puis corrigé avant de la rejouer :</p>
 <div class="tablewrap"><table><thead><tr>
 <th>rouge</th>
@@ -418,14 +408,12 @@
 </tr>
 </tbody></table></div>
 <h2 id="la-mesure">La mesure</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
 <li>trouvé par la revue : 14 (11 corrigés, 3 écartés avec leur raison ; 2 défauts de plus trouvés en les relisant, corrigés)</li>
 <li>trouvé par le patron après livraison : 0</li>
 </ul>
 <p>Les suites navigateur jouées : <code>tva-au-paiement</code>, <code>acces-comptable</code>, <code>tva-virement-de-la-banque</code>, <code>retrait-differe</code>, <code>retrait-ne-revient-pas</code>, <code>retirer-sans-casser-le-lien</code>, <code>rapprochement-client</code>, <code>acompte-coche</code>, <code>acomptes-notes</code>, <code>dossiers-comptables</code>, <code>pour-mon-comptable</code>, <code>verification-comptable</code>, <code>attestation-comptable</code>, <code>retour-comptable</code>, <code>sans-banque-la-suite</code>, <code>fin-d-exercice</code>, <code>photo-du-check-up</code>, <code>numeros-du-comptable</code>, <code>plafond-des-especes</code>, <code>avoir-et-non-payee</code>, <code>saisie-ne-retire-pas-la-ligne</code>.</p>
 <h2 id="ce-qui-reste-ouvert-et-qui-le-tranche">Ce qui reste ouvert, et qui le tranche</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th>Qui</th>

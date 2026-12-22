@@ -61,9 +61,7 @@
 <p><em>29 août 2026. Document autonome, à transmettre tel quel.</em></p>
 <hr>
 <h2 id="a-verdict">A. Verdict</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <h2 id="prêt-sous-conditions">PRÊT SOUS CONDITIONS</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>Et les conditions ne sont plus que d'infrastructure.</strong> Il ne reste, dans le code, aucune faiblesse connue qui devrait empêcher Atlas de recevoir son premier artisan.</p>
 <p>Ce qui empêche d'écrire « prêt » tout court tient en <strong>deux gestes chez l'hébergeur</strong> et <strong>une décision de votre part</strong>. Rien d'autre.</p>
 <div class="tablewrap"><table><thead><tr>
@@ -81,7 +79,6 @@
 </tbody></table></div>
 <hr>
 <h2 id="b-ce-que-jai-corrigé">B. Ce que j'ai corrigé</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <h3 id="b1--la-purge-était-invisible-pas-seulement-débranchée">B.1 — La purge était invisible, pas seulement débranchée</h3>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
@@ -242,7 +239,6 @@
 <p>Deux autres corrections du même ordre : <code>RETENTION.journauxJours</code> ne peut pas être appliquée par Atlas — les journaux appartiennent à l'hébergeur, et le dire vaut mieux que de le laisser croire ; et <code>RETENTION.compteFermeJours</code> décrit une <strong>opération qui n'est pas codée</strong> — il n'existe aucun chemin de fermeture de compte dans le produit.</p>
 <hr>
 <h2 id="c-décisions-patron-restantes">C. Décisions patron restantes</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>Une seule, et elle est formulable en une phrase.</strong></p>
 <blockquote>### Un salarié peut-il supprimer un chantier ? <strong>OUI / NON</strong></blockquote>
 <p><strong>Pourquoi je ne l'ai pas tranchée.</strong> Le dépôt ne contient aucune règle qui le permette. Vos phrases relevées portent toutes sur ce qu'un salarié <strong>voit</strong> — « juste le planning et les devis, mais sans les prix », « accès qu'à la catégorie planning ». Aucune ne dit ce qu'il a le droit <strong>d'écrire</strong>. La seule qui s'en approche — <em>« il ne doit évidemment pas pouvoir modifier les tarifs ou les coordonnées bancaires »</em> — ne nomme que les tarifs et l'IBAN.</p>
@@ -267,7 +263,6 @@
 <p><strong>Si vous répondez NON</strong>, la correction est d'une ligne : <code>/planning</code> rejoint la liste des écrans gardés. Il faudra alors décider aussi s'il peut <em>déplacer</em> et <em>déplanifier</em> — mêmes actions, même écran.</p>
 <hr>
 <h2 id="d-infrastructure-restant-à-faire">D. Infrastructure restant à faire</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <h3 id="bloquant-avant-le-premier-artisan">Bloquant avant le premier artisan</h3>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
@@ -326,7 +321,6 @@
 <p>Appeler la purge <strong>sans</strong> l'en-tête de secret doit rendre <strong>401</strong>. Les deux autres contrôles échouent bruyamment ; celui-là non — s'il rend 200, la route est ouverte à tout l'internet.</p>
 <hr>
 <h2 id="e-ia">E. IA</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <h3 id="restructuré">Restructuré</h3>
 <ul>
 <li><strong>Trois emplacements déclarés</strong> dans l'interface du fournisseur : les règles, la donnée à traiter, les exemples appris. Chez Anthropic et OpenAI, le contexte est un <strong>tour utilisateur distinct</strong> — il reste séparable, ce qu'une concaténation ne serait pas.</li>
@@ -362,7 +356,6 @@
 <p>Ce qu'un vrai modèle fait du bloc <code>&lt;exemples_passes&gt;</code> : le respecte-t-il comme une donnée ? La séparation est <strong>structurelle</strong> — le bloc n'est plus dans la position d'autorité, et c'est vrai indépendamment de ce que le modèle en pense — mais son effet sur la <strong>qualité</strong> des extractions demande votre espace de travail. <code>npm run verifier:ia</code> et une dictée réelle le diront.</p>
 <hr>
 <h2 id="f-batterie">F. Batterie</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th>Résultat</th>
@@ -453,7 +446,6 @@
 </tbody></table></div>
 <hr>
 <h2 id="g-la-question-finale">G. La question finale</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <blockquote><em>Connaissons-nous encore aujourd'hui une faiblesse raisonnablement corrigeable qui devrait empêcher Atlas de recevoir son premier artisan ?</em></blockquote>
 <h3 id="non--sous-réserve-des-deux-gestes-dinfrastructure-du-d">Non — sous réserve des deux gestes d'infrastructure du §D.</h3>
 <p><strong>Ce qui reste ouvert, et pourquoi ce n'est pas une faiblesse au sens de la question :</strong></p>
@@ -477,7 +469,6 @@
 <p><strong>Ce que je ne sais pas.</strong> Ce lot a fermé ce que deux audits avaient trouvé. Il n'a pas cherché ce que personne n'a encore cherché — et je ne peux pas affirmer qu'il ne reste rien. Ce que je peux affirmer : <strong>aucun défaut connu ne reste ouvert dans le code</strong>, et les contrôles qui les tiennent ont tous été vus rouges au moins une fois.</p>
 <hr>
 <h2 id="ce-que-jai-fait-de-travers-et-qui-est-écrit-ici-plutôt-que-taire">Ce que j’ai fait de travers, et qui est écrit ici plutôt que taire</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Trois fautes de ce lot, parce qu'elles apprennent plus que les corrections.</p>
 <ol>
 <li><strong>Ma correction d'invite était fausse</strong> (§B.6), et ce sont trois suites qui ne parlaient pas de sécurité qui l'ont trouvée. J'avais raisonné sur la position d'autorité sans regarder ce qui <strong>lisait</strong> ce message.</li>

@@ -61,7 +61,6 @@
 <p><strong>30 août 2026.</strong> Un test téléphone réel, deux défauts d'affichage, et un défaut de chaîne qui rendait toutes les suites vertes menteuses.</p>
 <hr>
 <h2 id="1-ce-quil-a-constaté-en-vrai">1. Ce qu'il a constaté, en vrai</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Il redicte son chantier dans l'application :</p>
 <blockquote>« Taille de 800 mètres linéaires de haie de laurier, démontage d'un érable de <strong>40 centimètres au pied</strong> et 12 mètres de haut avec rétention, dessouchage de <strong>deux souches de 60</strong>, évacuation des déchets et tonte de 1 200 mètres carrés de pelouse, prévoir deux hommes pendant une journée. »</blockquote>
 <p>Ce qui marche désormais : la méthode « en rétention » n'est plus redemandée.</p>
@@ -70,7 +69,6 @@
 <p>Sa consigne : <em>« Cherche pourquoi les tests passent alors que le parcours téléphone réel ne reçoit pas ces diamètres. Ne corrige pas seulement le symptôme de l'écran. »</em></p>
 <hr>
 <h2 id="2-le-résultat-de-la-remontée-et-il-nest-pas-celui-quon-cherchait">2. Le résultat de la remontée, et il n'est pas celui qu'on cherchait</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>On cherchait <strong>où la valeur se perd</strong>. Elle ne se perd nulle part.</p>
 <div class="tablewrap"><table><thead><tr>
 <th>étape</th>
@@ -111,7 +109,6 @@
 <p><strong>C'est le verdict de ce dossier, et il corrige ce que le dossier 16 laissait croire.</strong> Celui-ci annonçait la convention « une souche de 60 » comme acquise. Elle l'était — dans <code>mesures-arbre.ts</code>, jamais dans le parcours réel. Une convention qu'aucun appelant ne consulte n'existe pas.</p>
 <hr>
 <h2 id="3-pourquoi-cinquante-suites-vertes-ne-voyaient-rien">3. Pourquoi cinquante suites vertes ne voyaient rien</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Chaque maillon était couvert, et bien couvert :</p>
 <ul>
 <li><code>test-mesures-arbre</code> : « souches de 60 » → 60. ✅</li>
@@ -121,7 +118,6 @@
 <p>C'est la leçon qui compte, plus que le correctif : <strong>on peut avoir une batterie verte sur une chaîne cassée</strong>, dès lors que chaque suite part de données qu'elle fabrique elle-même plutôt que de ce que l'étape précédente produit vraiment.</p>
 <hr>
 <h2 id="4-la-correction">4. La correction</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <h3 id="41-la-mesure-se-lit-là-où-elle-existe-encore">4.1 La mesure se lit là où elle existe encore</h3>
 <p>``<code>ts function mesuresDeLaDictee(ligne: LigneExtraite): Record&lt;string, number&gt; | null { // <strong>Le libellé ET la description.</strong> Le modèle range volontiers la mesure // dans l'une ou dans l'autre, et rien dans le contrat ne l'oblige à choisir. const texte = [ligne.libelle, ligne.description ?? ""].join(" "); const mesures: Record&lt;string, number&gt; = {}; const diametre = diametreLu(texte); if (diametre !== null) mesures.diametreCm = diametre; const hauteur = hauteurLue(texte); if (hauteur !== null) mesures.hauteurM = hauteur; return Object.keys(mesures).length &gt; 0 ? mesures : null; } </code>``</p>
 <p><strong>Pourquoi à cet endroit précis :</strong> <code>ligne.description</code> vit dans le JSON du modèle et <strong>meurt à l'insertion</strong> — <code>ajouterPrestation</code> n'écrit que le libellé et les colonnes. La lire plus tard, dans <code>questions-chiffrage.ts</code>, serait la chercher là où elle n'est plus. Et corriger l'écran aurait laissé le trou intact — <strong>avec le prix</strong>, puisque le chiffrage lit la même colonne.</p>
@@ -136,7 +132,6 @@
 <p>Poser l'objet entier effacerait une hauteur qu'il a saisie lui-même le jour où la dictée ne porte qu'un diamètre — et l'écrasement ne se verrait nulle part, la colonne étant un seul JSON.</p>
 <hr>
 <h2 id="5-ce-que-le-contrôle-de-bout-en-bout-a-immédiatement-attrapé">5. Ce que le contrôle de bout en bout a immédiatement attrapé</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><code>scripts/test-son-cas-reel.ts</code> part de ce que le <strong>modèle</strong> rend et va jusqu'à ce que le patron <strong>lit</strong>. Dès sa première exécution, il a fait rougir une régression que le correctif venait d'introduire :</p>
 <p>``` ✗ les trois autres libellés qu'il a validés ne bougent PAS + actual   "Démontage d'un érable de arbre de 40 cm"</p>
 <ul>
@@ -147,7 +142,6 @@
 <p><strong>Aucune suite unitaire ne l'aurait vu</strong>, et c'est exactement le défaut que ce lot corrige, reproduit à l'intérieur du correctif lui-même. Sur une des trois lignes qu'il venait justement de valider.</p>
 <hr>
 <h2 id="6-les-deux-points-daffichage">6. Les deux points d'affichage</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>il voyait</th>
 <th>il voit</th>
@@ -184,14 +178,12 @@
 <p>L'étiquette est calée à droite : un mot plus long commence plus à gauche, il ne pousse rien. Le seul risque — cogner la colonne voisine — a été mesuré : « PRIX UNITAIRE HT » finit à 424,28, « MONTANT HT » commence à 509,10, soit <strong>85 points d'écart</strong>.</p>
 <hr>
 <h2 id="7-les-mesures">7. Les mesures</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>``<code> scripts/test-son-cas-reel.ts        15 / 15   (sa dictée, de bout en bout) suites base                        289 / 289 suites navigateur, groupe A         15 / 15 npx tsc --noEmit                      0 erreur npm run lint                          0 error (16 warnings préexistants) npm run verifier:memoire              ✅ </code>``</p>
 <p>Sur sa dictée exacte, jouée d'un bout à l'autre :</p>
 <p>``<code> l'érable      « 40 centimètres au pied »  → diametreCm 40, hauteurM 12  → 0 question les souches   « souches de 60 »            → diametreCm 60              → 0 question la haie, l'évacuation, la tonte            → aucune mesure inventée un dessouchage SANS mesure                 → la question revient (le garde-fou tient) le devis      → « Dessouchage de souches de 60 cm », sans le « deux » </code>``</p>
 <p><strong>Ce qui n'est PAS prouvé ici, et il faut le dire :</strong> ce que le modèle répond vraiment. Cet environnement n'a aucune clé d'IA. Les sorties de modèle du contrôle sont des <strong>hypothèses</strong> — la plus dure d'abord (tout rangé en colonnes, un seul mot de libellé), puis la variante bavarde. Le contrôle réel reste <code>npm run verifier:chaine-dictee</code>, sur son espace.</p>
 <hr>
 <h2 id="8-questions-pour-toi-chatgpt">8. Questions pour toi, ChatGPT</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ol>
 <li><strong>Contredis-moi sur le diagnostic.</strong> J'affirme que <code>diametreCm</code> n'était jamais créé, en m'appuyant sur le schéma d'extraction, sur le fait que <code>ajouterPrestation</code> n'écrit pas <code>description</code>, et sur un commentaire du dépôt qui le dit. Mais je n'ai pas pu appeler le modèle. Est-ce que je n'aurais pas dû exiger une trace réelle du JSON avant de conclure — et si oui, qu'est-ce que mon raisonnement structurel ne couvre pas ?</li>
 </ol>

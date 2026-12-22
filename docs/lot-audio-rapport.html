@@ -62,7 +62,6 @@
 <blockquote>## ✅ ESSAI RÉEL SUR IPHONE — RÉUSSI, le 26 août 2026  <strong>Le patron a dicté depuis son propre iPhone, dans Safari, sur son banc.</strong> Pas un témoin fabriqué, pas une simulation : une note vocale telle qu'il s'en sert pour rédiger un devis.  | | | |---|---| | l'enregistrement | a fonctionné | | le fichier | <strong>a été accepté</strong> | | la note | a été traitée | | le parcours | est allé jusqu'à la génération des informations du devis |  <strong>La réserve du §10.1 est LEVÉE.</strong> Le durcissement ne casse pas la dictée réelle sur iPhone/Safari — ce n'est plus une déduction, c'est une mesure.  <strong>Ce que cet essai a fait apparaître, et qui n'est PAS de ce lot :</strong> la qualité de ce qui sort du traitement — organisation des prestations, quantités et unités, reprise des prix historiques. <strong>Lot séparé</strong>, décidé par lui le 26 août. Le mélanger à celui-ci rendrait les deux illisibles.</blockquote>
 <hr>
 <h2 id="1-les-formats-finalement-reconnus">1. Les formats finalement reconnus</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Format</th>
 <th>Ce qui le produit</th>
@@ -98,7 +97,6 @@
 </tbody></table></div>
 <hr>
 <h2 id="2-comment-chacun-est-reconnu">2. Comment chacun est reconnu</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>Aucune bibliothèque. Aucun parseur de conteneur.</strong> Des en-têtes lus à des positions fixes, sur quelques kilo-octets au plus. Le précédent était dans le dépôt : <code>src/lib/exif.ts</code> vérifie déjà des signatures d'images en TypeScript nu.</p>
 <div class="tablewrap"><table><thead><tr>
 <th>Format</th>
@@ -139,18 +137,15 @@
 <p><strong>Et MPEG-2 en couche III compte 72 échantillons par trame, pas 144.</strong> L'oublier décale la trame suivante et casse la chaîne sur un fichier parfaitement valable.</p>
 <hr>
 <h2 id="3-les-formats-refusés">3. Les formats refusés</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Tout le reste. Éprouvé nommément : HTML, SVG, ZIP, texte quelconque, fichier vide, fichiers de 1, 2, 3 et 7 octets, faux MP3 (une synchro plausible, aucune trame derrière), faux AAC (même piège).</p>
 <hr>
 <h2 id="4-le-comportement-si-le-format-est-inconnu">4. Le comportement si le format est inconnu</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>REFUS.</strong> C'est votre correction à ce que j'avais proposé, et elle était juste : « laisser passer quand la signature est illisible » aurait gardé une moitié du défaut.</p>
 <p>Le refus arrive <strong>avant</strong> le stockage et <strong>avant</strong> l'appel au fournisseur d'IA.</p>
 <p>Le message nomme ce que le téléphone avait annoncé — <em>« le téléphone a annoncé audio/webm »</em> — parce que sans cela, un format que son appareil produit et que la reconnaissance ignore resterait introuvable.</p>
 <p><strong>Et la marche à suivre est écrite dans le code, pas seulement ici :</strong> si un format légitime venait à être refusé, <strong>on n'ouvre pas de repli sur <code>fichier.type</code>, on élargit <code>signature-audio.ts</code>.</strong></p>
 <hr>
 <h2 id="5-le-mime-et-lextension-finalement-rangés">5. Le MIME et l'extension finalement rangés</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Format reconnu</th>
 <th>Type retenu</th>
@@ -196,7 +191,6 @@
 <p>Deux contrôles tiennent l'accord avec le reste du dépôt : chaque type rangé figure dans la liste blanche de l'application, et chaque extension rangée est connue de la route qui sert les fichiers.</p>
 <hr>
 <h2 id="6-les-quatre-chemins-couverts">6. Les quatre chemins couverts</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Chemin</th>
 <th>Route / action</th>
@@ -223,11 +217,9 @@
 <p><strong>Trois contrôles structurels empêchent qu'un cinquième chemin refasse sa propre cuisine</strong> — la leçon de M3, où cinq chemins d'image devaient traverser une porte unique : chaque chemin emploie la porte, aucun ne lit les octets en dehors d'elle, et personne ne déduit plus une extension d'un type MIME.</p>
 <hr>
 <h2 id="7-lia-nest-jamais-appelée-avant-la-validation">7. L'IA n'est jamais appelée avant la validation</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Éprouvé en base, à travers le service réel : cinq fichiers hostiles, cinq refus, <strong>aucune note écrite</strong> et aucun appel de transcription. Les deux chemins qui ne stockent pas — coordonnées et retouches — refusent également avant le fournisseur : c'est une facture qui ne part plus.</p>
 <hr>
 <h2 id="8-les-tests-rouges-avant-verts-après">8. Les tests, rouges avant, verts après</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Suite</th>
 <th>Contrôles</th>
@@ -257,7 +249,6 @@
 <p><code>test-upload-limits.ts</code> exigeait qu'un tampon de zéros annoncé <code>audio/webm</code> soit accepté — <strong>c'est-à-dire le défaut lui-même</strong>. Ce n'est pas une régression du produit : c'est la prémisse du contrôle qui était fausse. Il porte désormais un vrai WebM. Exactement la leçon des photos au lot 2B, un lot plus tard.</p>
 <hr>
 <h2 id="9-la-batterie">9. La batterie</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Étape</th>
 <th>Résultat</th>
@@ -304,7 +295,6 @@
 </ul>
 <hr>
 <h2 id="10-les-limites-restantes-dites-franchement">10. Les limites restantes, dites franchement</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>1. ~~Aucun iPhone n'a été essayé~~ — LEVÉE le 26 août 2026.</strong> L'essai réel a eu lieu sur son iPhone, dans Safari, sur son banc : l'enregistrement est passé, la note a été traitée, et le parcours est allé jusqu'à la génération des informations du devis.</p>
 <p><em>Ce qui reste vrai, et qu'il ne faut pas oublier :</em> cette machine n'a toujours ni iPhone ni Safari. Le témoin MP4 des suites reste une reproduction de la spécification. <strong>C'est un essai humain qui a levé la réserve, pas un test automatique</strong> — et un futur changement de la reconnaissance demandera le même essai.</p>
 <p><strong>2. Reconnaître n'est pas garantir qu'un son se décode.</strong> Un enregistrement coupé garde son en-tête et reste reconnaissable. S'il porte du son, c'est la transcription qui le dira. Le promettre serait mentir.</p>
@@ -313,7 +303,6 @@
 <p><strong>5. Un enregistrement très court</strong> — moins de trois trames MP3, soit environ un dixième de seconde — serait refusé. Aucune dictée réelle n'est aussi courte, et un enregistrement de cette longueur ne porte de toute façon aucune parole.</p>
 <hr>
 <h2 id="ce-qui-reste-ouvert">Ce qui reste ouvert</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th>Pour qui</th>

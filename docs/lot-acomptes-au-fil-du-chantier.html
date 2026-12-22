@@ -61,11 +61,9 @@
 <p><strong>Le 19 décembre 2026.</strong> Un lot de planche : rien n'est codé dans <code>src/</code> (<code>CLAUDE.md</code> §3 bis). Niveau 1 (<code>npm run niveau</code>, mesuré sur ce seul lot).</p>
 <p><strong>La planche :</strong> <code>https://florianmarrins0978-svg.github.io/Atlas-app/soignee/acomptes-au-fil-du-chantier.html</code></p>
 <h2 id="la-demande">La demande</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <blockquote>« Ok, donc ça c'est un problème parce que il faut qu'il soit noté en tant que chèque. Et comment on peut faire pour l'ajouter avant la facture? Si c'est un chantier qui dure sur 6 mois, il faut pouvoir noter tous les acomptes. Il y en aura peut-être 5 ou 6. Il faut les noter au fur et à mesure. »</blockquote>
 <p>« ça » : la remise d'un chèque que la banque reconnaît est notée « virement ».</p>
 <h2 id="ce-qui-se-passe-aujourdhui-lu-dans-le-code">Ce qui se passe aujourd'hui, lu dans le code</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Point</th>
 <th>Ce que fait l'appli</th>
@@ -103,7 +101,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="ce-que-la-planche-propose">Ce que la planche propose</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Quatre états, sur ses vrais écrans figés (<code>appli/scripts/acomptes-au-fil-du-chantier/figer.mjs</code>) :</p>
 <ol>
 <li><strong>Le chantier.</strong> Au planning, la feuille du chantier porte une ligne de plus, « Les acomptes », avec leur total. Un appui la déplie : chaque acompte noté (son jour, son moyen avec son dessin, son montant), puis « Noter un acompte ». Ce bouton ouvre <strong>la feuille du moyen de l'appli</strong>, ses quatre tuiles, avec un montant à taper et « reçu aujourd'hui », qu'un appui change en calendrier. Sans montant, une tuile ne note rien. Une tuile touchée ajoute l'acompte à la liste, et le total change. <strong>Aucune limite de nombre.</strong> Un acompte touché rouvre la même feuille pour le corriger, avec « Retirer cet acompte ».</li>
@@ -112,7 +109,6 @@
 <li><strong>À la facture.</strong> La vraie facture, ses cinq acomptes cochés, chacun avec son jour et son moyen, et le net à payer qui en tient compte.</li>
 </ol>
 <h2 id="ce-que-ça-demanderait-au-code-sil-la-choisit">Ce que ça demanderait au code, s'il la choisit</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th></th>
@@ -135,10 +131,8 @@
 </tr>
 </tbody></table></div>
 <h2 id="ce-que-la-correction-a-supprimé">Ce que la correction a supprimé</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Dans <code>src/</code>, rien : c'est une planche. Ce qu'un lot codé supprimerait est dans le tableau ci-dessus (le moyen écrit d'office).</p>
 <h2 id="fait-autrement-ou-refusé">Fait autrement, ou refusé</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th>Pourquoi</th>
@@ -177,7 +171,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="ses-réponses-du-19-décembre-après-la-planche">Ses réponses du 19 décembre, après la planche</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Il a écrit</th>
 <th>Ce que ça décide</th>
@@ -200,7 +193,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="les-contrôles">Les contrôles</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Contrôle</th>
 <th>Résultat</th>
@@ -219,7 +211,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="ce-qui-reste-ouvert-et-qui-le-tranche">Ce qui reste ouvert, et qui le tranche</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th>Qui</th>

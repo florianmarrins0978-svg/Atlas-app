@@ -61,13 +61,11 @@
 <p><strong>Le 19 décembre 2026.</strong> Un lot de planche : rien n'est codé dans <code>src/</code> (<code>CLAUDE.md</code> §3 bis). Niveau 1 (<code>npm run niveau</code> : « rien qui s'exécute »).</p>
 <p><strong>La planche :</strong> <code>https://florianmarrins0978-svg.github.io/Atlas-app/soignee/facture-acompte-a-cocher.html</code></p>
 <h2 id="la-demande">La demande</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <blockquote>« Ensuite il faudrais que l'acompte soit décocher par défaut ! mais facilement recochable, si il a été payer ou si un virement a été reçu que lappli capte que c'est sur ce devis une fois que l'utilisateur la accepter il ce remet automatiquement »</blockquote>
 <p>Avec sa capture de l'écran « Facture » : « Règlements reçus », une ligne « Acompte 30 %, 17/12/2026, chèque, 450,00 € », et le net à payer réduit d'autant.</p>
 <p>Puis, devant la première planche, le 19 décembre :</p>
 <blockquote>« Fait qlqc de plus jolie pour choisir le mode de règlement »</blockquote>
 <h2 id="ce-qui-se-passe-aujourdhui-lu-dans-le-code">Ce qui se passe aujourd'hui, lu dans le code</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Point</th>
 <th>Ce que fait l'appli</th>
@@ -90,7 +88,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="ce-que-la-planche-propose">Ce que la planche propose</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Quatre états, sur ses vrais écrans figés (<code>appli/scripts/facture-acompte-a-cocher/figer.mjs</code>) :</p>
 <ol>
 <li><strong>La facture.</strong> Chaque acompte du devis arrive dans « Règlements reçus », <strong>décoché</strong> : un rond vide, « à la signature » sous son nom, rien dans la colonne du moyen, et le net à payer reste entier. Un appui sur le rond demande le moyen ; un moyen touché se remplit, le coche, le date du jour, et le net baisse. Un second appui le décoche. Le moyen se choisit sur quatre tuiles, chacune avec son dessin (chèque, banque, billet, carte), en deux formes à comparer : - <strong>A, la feuille</strong> : elle monte du bas, la coquille de <code>BottomSheet.tsx:19-28</code> (voile, coins arrondis, poignée « Refermer »), avec « Acompte 30 % » en titre, « 573,12 €, reçu aujourd'hui » dessous, quatre grandes tuiles en carré et « Annuler ». Défaut : elle cache la ligne qu'elle coche. - <strong>B, sous la ligne</strong> : quatre tuiles en rangée s'ouvrent sous l'acompte, à sa place ; un second appui sur le rond la referme. Défaut : des tuiles plus petites.</li>
@@ -98,11 +95,9 @@
 <li><strong>Après « Oui ».</strong> Sur la facture, l'acompte est coché tout seul : virement, le jour du virement, le net à payer baissé.</li>
 </ol>
 <h2 id="ce-que-la-correction-a-supprimé">Ce que la correction a supprimé</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Dans <code>src/</code>, rien : c'est une planche. Ce qu'un lot codé supprimerait, s'il la choisit : l'acompte posé comme reçu par « Règlement reçu » (<code>ReglementsRecus.tsx:132-136</code>).</p>
 <p>Dans la planche, pour sa seconde demande : le choix du moyen copié des pastilles de « Facture acquittée » (<code>ReglementsRecus.tsx:410-428</code>), son figeage (l'étape « moyen » de <code>figer.mjs</code>, sur une facture partie) et sa donnée <code>moyen.json</code>. Les tuiles le remplacent.</p>
 <h2 id="fait-autrement-ou-refusé">Fait autrement, ou refusé</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th>Pourquoi</th>
@@ -129,7 +124,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="les-contrôles">Les contrôles</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Contrôle</th>
 <th>Résultat</th>
@@ -160,7 +154,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="ce-qui-reste-ouvert-et-qui-le-tranche">Ce qui reste ouvert, et qui le tranche</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Question</th>
 <th>Qui</th>

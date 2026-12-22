@@ -61,7 +61,6 @@
 <p><em>29 août 2026. Revue hostile du lot livré le 27, à sa demande.</em></p>
 <hr>
 <h2 id="en-une-ligne">En une ligne</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>Le rapport du 27 août contenait une erreur qui aurait rendu la sauvegarde IMPOSSIBLE chez Scaleway, et l'outil livré aurait accepté une sauvegarde amputée de 28 % sans rien dire.</strong> Les deux sont corrigés et éprouvés.</p>
 <hr>
 <h1 id="1-ce-qui-a-été-conservé">1. Ce qui a été CONSERVÉ</h1>
@@ -106,12 +105,10 @@
 <hr>
 <h1 id="2-le-défaut-capital--la-sauvegarde-était-impossible-chez-scaleway">2. LE DÉFAUT CAPITAL — la sauvegarde était impossible chez Scaleway</h1>
 <h2 id="ce-que-le-rapport-du-27-disait">Ce que le rapport du 27 disait</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <blockquote>« Une sauvegarde de la base d'Atlas ne peut être prise QUE par un rôle superutilisateur. »</blockquote>
 <p>C'était <strong>exact comme mesure</strong> et <strong>faux comme conclusion</strong> : un PostgreSQL géré, chez Scaleway comme ailleurs, <strong>ne donne aucun superutilisateur</strong>.</p>
 <p>Le rapport recommandait donc une architecture dans laquelle <strong>personne n'aurait jamais pu sauvegarder Atlas.</strong> Aucun de mes outils ne tournait sans superutilisateur ; tous auraient refusé de démarrer en production.</p>
 <h2 id="la-parade-mesurée">La parade, mesurée</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Trois éléments, dont aucun ne demande de privilège spécial :</p>
 <ol>
 <li>un rôle dédié <code>atlas_sauvegarde</code>, <strong>ni superutilisateur ni BYPASSRLS</strong> ;</li>
@@ -144,7 +141,6 @@
 <hr>
 <h1 id="3-le-second-défaut--loutil-aurait-gardé-une-sauvegarde-amputée">3. LE SECOND DÉFAUT — l'outil aurait gardé une sauvegarde amputée</h1>
 <h2 id="le-piège">Le piège</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><code>--enable-row-security</code> rend <code>pg_dump</code> <strong>obéissant</strong> : il ne refuse plus, il copie ce que le rôle a le droit de voir. Sans la politique de l'étape 2 :</p>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
@@ -165,7 +161,6 @@
 </tbody></table></div>
 <p><strong>Aucun de mes garde-fous ne l'attrapait</strong> : ni le code de sortie, ni la taille, ni « au moins une ligne de données ». La sauvegarde du banc, telle que livrée le 27, aurait gardé ce fichier et annoncé un succès.</p>
 <h2 id="la-correction-et-le-faux-vert-quelle-a-dabord-produit">La correction, et le faux vert qu'elle a d'abord produit</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Premier réflexe : comparer les comptes du fichier à ceux de la base. <strong>Ça ne marchait pas</strong>, et l'essai négatif l'a montré tout de suite — le script interrogeait la base <strong>avec le même rôle borgne</strong> qui avait fait la copie. 136 dans le fichier, 136 vus en base : « tout concorde ». <em>Un aveugle qui se compare à lui-même conclut toujours qu'il voit tout.</em></p>
 <p>La bonne correction vérifie <strong>la condition, pas la conséquence</strong> : avant de compter quoi que ce soit, le contrôle demande à PostgreSQL si ce rôle peut réellement tout voir — soit qu'il traverse la RLS, soit que <strong>chaque</strong> table sous RLS lui accorde une politique de lecture complète. Sinon il refuse, et il <strong>nomme les tables</strong> en cause.</p>
 <p>Éprouvé : politique retirée de deux tables sur quarante-deux → le contrôle refuse et écrit « chantiers, clients ». Fichier effacé.</p>
@@ -209,7 +204,6 @@
 <hr>
 <h1 id="6-ce-que-jai-réellement-exécuté">6. Ce que j'ai réellement exécuté</h1>
 <h2 id="essais-normaux">Essais normaux</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th></th>
@@ -236,7 +230,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="essais-négatifs--chacun-a-rougi">Essais négatifs — chacun a rougi</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Ce qu'on casse</th>
 <th>Le contrôle rougit-il ?</th>
@@ -280,7 +273,6 @@
 </tbody></table></div>
 <p>Ce dernier mérite d'être dit : ma correction a d'abord rendu un vert sur une mesure qui n'avait pas eu lieu. Le garde-fou qui l'attrape est né de là.</p>
 <h2 id="batterie">Batterie</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th></th>
@@ -361,7 +353,6 @@
 <hr>
 <h1 id="verdict">Verdict</h1>
 <h2 id="prêt-à-implémenter--et-cette-fois-réellement-applicable-chez-scaleway">PRÊT À IMPLÉMENTER — et cette fois, réellement applicable chez Scaleway</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>La chaîne complète a été parcourue : <strong>sauvegarde → restauration isolée → contrôles Atlas → détection des cas dégradés</strong>, avec neuf essais négatifs qui rougissent tous.</p>
 <p><strong>Ce que l'audit a rattrapé, et qu'il fallait rattraper :</strong> le lot du 27 août était éprouvé, vert, et <strong>inapplicable là où il devait servir</strong>. Il reposait sur un superutilisateur qu'aucun hébergeur géré ne donne, et son garde-fou le plus important laissait passer précisément la sauvegarde qu'il fallait refuser.</p>
 <p>Deux décisions restent ouvertes : <strong>le volume de l'instance PostgreSQL — Local Storage ou Block Storage</strong>, et <strong>où va la seconde copie</strong>.</p>

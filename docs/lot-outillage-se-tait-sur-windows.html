@@ -61,10 +61,8 @@
 <p><em>20 septembre 2026. Lot <code>lot/outillage-se-tait-sur-windows</code>, deux commits (<code>f017a5c0</code>, <code>eb7aa833</code>), joué dans un dossier à part. <strong>Pas encore sur <code>main</code></strong> : niveau 3, la batterie entière attend ton feu vert.</em></p>
 <hr>
 <h2 id="ce-que-tu-as-demandé">Ce que tu as demandé</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Vérifier que les suites d'outillage se <strong>taisent</strong> sur ta machine au lieu de rougir, lire la dernière ligne de <code>npm test</code>, corriger celles qui rougissent encore.</p>
 <h2 id="ce-que-ça-a-donné">Ce que ça a donné</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th>La dernière ligne de <code>npm test</code></th>
@@ -84,7 +82,6 @@
 <p>Le mécanisme du matin ne faisait taire que <strong>trois</strong> suites : celles qui appellent <code>npx</code>. Tout le reste répond sur ton PC — <code>bash</code>, <code>gh</code>, <code>curl</code> sont là — donc les suites tournaient, et treize tombaient pour <strong>d'autres raisons</strong>.</p>
 <hr>
 <h2 id="les-treize-rouges-et-doù-ils-venaient">Les treize rouges, et d'où ils venaient</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>La suite</th>
 <th>La vraie cause</th>
@@ -118,14 +115,11 @@
 </tbody></table></div>
 <p>Et un rouge apparu <strong>par</strong> la correction : <code>portee-batterie</code> éprouvait la rustine retirée. La règle qu'il défend (une commande proposée se recopie sans barre inversée) n'a pas changé ; le contrôle la mesure désormais là où elle vit.</p>
 <h2 id="ce-que-la-mesure-a-laissé-derrière-et-qui-est-réglé">Ce que la mesure a laissé derrière, et qui est réglé</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Pendant la première mesure, les six suites « Windows n'a pas ça » ont laissé <strong>cinq processus orphelins</strong> sur ton PC — des veilleurs d'essai que la suite croyait avoir arrêtés, et qui écrivaient dans un dossier temporaire toutes les deux secondes. Ils sont arrêtés, par leur numéro. Un contrôle refuse désormais une suite qui arrête un groupe de processus sans le déclarer : ça ne peut plus se reproduire.</p>
 <h2 id="ce-qui-nest-pas-une-liste-dexemptions">Ce qui n'est PAS une liste d'exemptions</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Aucune suite n'est « dispensée sur Windows ». Chacune déclare <strong>ce qu'elle emploie</strong> — un fait sur elle, vrai partout — et c'est ta machine qu'on interroge. Sur ton espace Linux, les huit muettes mesurent exactement comme avant. Un contrôle vérifie qu'un mécanisme déclaré est un mécanisme réellement employé dans la suite, et l'inverse pour les groupes de processus.</p>
 <hr>
 <h2 id="ce-qui-reste-et-qui-décide">Ce qui reste, et qui décide</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th>Qui</th>

@@ -154,5 +154,24 @@ cas("ni md-en-page ni le contrôle du document ne coupent une ligne à leur faç
   }
 });
 
+// Trouvé le 21 décembre 2026 en vérifiant les ancres d'une page : 291 pages de
+// `docs/` portaient sous chaque titre un « ↑ Sommaire » qui ne menait nulle part.
+console.log("\n=== Le retour au sommaire ===");
+
+cas("une page sans sommaire n'offre pas d'y revenir", () => {
+  const html = page(["# Essai", "", "## Le verdict", "", "Vert.", "", "## La mesure", "", "Rien.", ""].join("\n"));
+  attendre(!html.includes('href="#sommaire"'), "un « ↑ Sommaire » vise une ancre que la page n'a pas");
+});
+
+cas("une page avec sommaire y ramène de chaque section, et chaque lien a sa cible", () => {
+  const html = page(
+    ["# Essai", "", "## Sommaire", "", "1. [Le verdict](#le-verdict)", "", "## Le verdict", "", "Vert.", "", "## La mesure", "", "Rien.", ""].join("\n")
+  );
+  attendre(compter(html, /href="#sommaire"/g) === 2, `2 retours attendus, ${compter(html, /href="#sommaire"/g)} rendus`);
+  const cibles = new Set([...html.matchAll(/id="([^"]+)"/g)].map((m) => m[1]));
+  const morts = [...html.matchAll(/href="#([^"]+)"/g)].map((m) => m[1]).filter((c) => !cibles.has(c));
+  attendre(morts.length === 0, `liens sans cible : ${morts.join(", ")}`);
+});
+
 console.log(echecs === 0 ? "\n✅ Tableaux : aucun échec." : `\n❌ Tableaux : ${echecs} échec(s).`);
 process.exit(echecs === 0 ? 0 : 1);

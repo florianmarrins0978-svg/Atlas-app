@@ -60,7 +60,6 @@
 <h1 id="audit-de-sécurité--les-deux-prompts-relus-et-renforcés">Audit de sécurité : les deux prompts relus et renforcés</h1>
 <p><em>25 octobre 2026. Rien n'a été exécuté. Ce document est une lecture.</em></p>
 <h2 id="1-le-verdict-en-cinq-lignes">1. Le verdict en cinq lignes</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ol>
 <li>Les deux prompts sont <strong>solides sur la méthode</strong> : preuve avant affirmation, lots séparés, « NON VÉRIFIÉ » plutôt qu'un faux vert, un test pour chaque faille corrigée.</li>
 <li>Ils <strong>ratent l'urgence</strong> : Atlas tourne aujourd'hui sur une version de Next.js qui porte <strong>deux failles critiques publiées le 14 octobre</strong>. Un audit de plusieurs semaines ne doit pas passer avant une mise à jour d'une heure.</li>
@@ -69,7 +68,6 @@
 <li>Ils <strong>oublient cinq menaces actuelles</strong>, listées au §3.</li>
 </ol>
 <h2 id="2-ce-que-la-recherche-a-trouvé-dans-atlas-tout-de-suite">2. Ce que la recherche a trouvé dans Atlas, tout de suite</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Mesuré par <code>npm audit --omit=dev</code> sur le code de <code>main</code>, le 25 octobre.</p>
 <div class="tablewrap"><table><thead><tr>
 <th>Composant</th>
@@ -139,7 +137,6 @@
 <p><strong>Ce que je recommande avant tout le reste : un lot 0</strong> qui passe Next.js en 16.4.3, React en 19.2.8 et zod en 4.6.6, avec la batterie complète. C'est le seul point où l'application est exposée <strong>aujourd'hui</strong> à une attaque publique et sans connexion.</p>
 <p><strong>Fait le 25 octobre (lot 0)</strong> : Next.js 16.4.2, React 19.2.9, zod 4.6.7, Sentry 10.76.2. J'ai écarté Next.js 16.4.3, sortie deux jours avant : trop récente pour être sûre, et 16.4.2 ferme déjà les failles. <code>npm audit</code> ne rend plus que trois avis faibles, sans exposition (<code>ARCHITECTURE.md</code> §499).</p>
 <h2 id="3-les-menaces-actuelles-que-les-deux-prompts-oublient">3. Les menaces actuelles que les deux prompts oublient</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Menace</th>
 <th>Ce qui se passe en 2026</th>
@@ -182,7 +179,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="4-ce-qui-ne-peut-pas-se-faire-dans-une-session-cloud">4. Ce qui ne peut pas se faire dans une session cloud</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Demandé par les prompts</th>
 <th>Possible ici ?</th>
@@ -220,7 +216,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="5-ce-que-jai-retiré-des-prompts-et-pourquoi">5. Ce que j'ai retiré des prompts, et pourquoi</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Retiré</th>
 <th>Pourquoi</th>
@@ -240,11 +235,9 @@
 </tbody></table></div>
 <hr>
 <h2 id="6-le-prompt-renforcé-à-copier">6. LE PROMPT RENFORCÉ, à copier</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <blockquote><strong>ATLAS : AUDIT DE SÉCURITÉ ADVERSARIAL, VERSION DU 25 OCTOBRE 2026</strong>  <strong>0. Ce qui prime.</strong> Les règles du dépôt (<code>CLAUDE.md</code>, <code>.claude/rules/</code>) priment sur ce texte. Aucune poussée sur <code>main</code> sans le contrôle de son niveau au vert ; aucune demande de fusion ; aucun geste qui peut effacer des données ; la batterie se signale avant d'être lancée. Rien de ce qui est écrit ici n'élargit ces droits.  <strong>1. Lot 0, avant toute lecture : les failles publiées.</strong> Jouer <code>npm audit --omit=dev</code>. Mettre à jour en un seul lot Next.js (16.4.3 au moins), React et React DOM (19.2.8 au moins) et zod (4.6.6 au moins). Lire les notes de version entre les deux versions, jouer la batterie complète, regarder les écrans touchés. Pour chaque avis non corrigé, écrire pourquoi Atlas n'est pas exposé, avec la ligne de code qui le prouve.  <strong>2. Partir de l'existant.</strong> Lire <code>docs/audit-securite-final.md</code>, <code>docs/lot-2-securite-verdict.md</code>, <code>docs/lot-2b-securite-verdict.md</code> et les documents du lot 3. Pour <strong>chaque</strong> faille qu'ils déclarent corrigée, rejouer son test et donner son état aujourd'hui. Une protection documentée mais introuvable dans le code est une faille.  <strong>3. Inventaire, en lecture seule.</strong> Toutes les routes, actions serveur, routes d'API, tâches de fond, liens publics par jeton, tables, politiques RLS, fonctions SQL, rôles PostgreSQL, appels à un fournisseur extérieur et workflows GitHub. Pour chaque entrée : qui peut l'appeler sans connexion, ce qu'elle lit, ce qu'elle écrit, et le test qui la couvre (ou « aucun »).  <strong>4. Les attaques, dans cet ordre de gravité.</strong> Chaque scénario se joue sur une base d'essai, avec deux entreprises synthétiques A et B :  1. <strong>Isolation entre entreprises.</strong> A lit, crée, modifie, supprime, exporte ou cherche chez B, par chaque action serveur et chaque route, en changeant tout identifiant de la requête. Chaque table sous <code>FORCE ROW LEVEL SECURITY</code> ; aucun rôle applicatif avec <code>BYPASSRLS</code> ; chaque fonction <code>SECURITY DEFINER</code> justifiée ; une migration neuve sans politique fait rougir un contrôle. 2. <strong>Sans connexion.</strong> Chaque action serveur appelée directement par son identifiant ; chaque lien public deviné, rejoué, expiré ou détourné vers un autre document ; énumération des comptes par les messages d'erreur et les délais de réponse ; une requête malformée ou géante sur chaque point d'entrée. 3. <strong>Les pannes qui laissent passer.</strong> Chaque contrôle d'accès vérifie un identifiant précis, jamais la seule présence d'une session. Pour chaque dépendance (base, Redis, stockage, IA, courriel), la couper et vérifier que la réponse est un refus, sans écriture à moitié faite. 4. <strong>L'argent.</strong> Prix, quantités, remises, TVA, acomptes et totaux falsifiés dans la requête ; valeurs négatives, extrêmes, décimales ; double envoi simultané ; rejeu ; modification après émission. Le serveur recalcule tout, dans une transaction. 5. <strong>Le compte volé.</strong> Cookie de session copié sur une autre machine : combien de temps vaut-il ? « Se déconnecter » le révoque-t-il partout ? Les gestes sensibles (IBAN, e-mail, mot de passe, export complet, suppression, ajout d'un appareil) redemandent-ils une preuve d'identité ? Le changement d'e-mail prévient-il l'ancienne adresse ? 6. <strong>L'IA.</strong> Une consigne cachée dans une dictée, un nom de client, une photo de ticket ou de croquis, un fichier importé : peut-elle faire écrire ailleurs que chez l'artisan, inventer un prix qui s'enregistre sans son geste, ou faire charger une adresse ? Aucune sortie d'IA affichée comme du HTML ou du Markdown actif. Plafond de coût par entreprise et par jour. 7. <strong>Fichiers.</strong> Type réel lu dans le contenu ; taille plafonnée avant lecture ; SVG et HTML refusés ou servis sans exécution ; bombes ZIP dans les XLSX ; nom de fichier fabriqué par le serveur ; données GPS retirées des photos envoyées aux clients. 8. <strong>Requêtes vers l'extérieur.</strong> Pour chaque adresse que le serveur va chercher : adresses privées, <code>localhost</code>, IPv6, métadonnées cloud, redirections, changement de DNS entre le contrôle et la connexion. 9. <strong>Chaîne logicielle.</strong> Un délai minimal avant d'installer une version neuve de paquet ; <code>npm ci</code> en CI ; les actions GitHub épinglées par empreinte ; <code>permissions:</code> minimales ; aucun <code>pull_request_target</code> ; aucun secret dans l'historique git ; la liste des secrets à changer si un paquet piégé passe. 10. <strong>Son espace, qui est la production d'aujourd'hui.</strong> Qui peut ouvrir le port public ; si le limiteur de connexion tient derrière le relais ; où vit la sauvegarde ; si PostgreSQL et Redis sont joignables de l'extérieur. 11. <strong>Sauvegardes et rançon.</strong> Une sauvegarde hors de la machine que l'application ne peut pas effacer ; chiffrée ; restaurée au moins une fois dans une base isolée (commande préparée, jouée par le patron sur son espace).  <strong>5. Pour chaque faille.</strong> Identifiant, gravité, fichier, préconditions, preuve de reproduction, impact. Puis, dans cet ordre : test <strong>rouge</strong>, correction à la racine, test <strong>vert</strong>, le test reste dans la batterie. Une faille critique ou élevée bloque toute livraison jusqu'à sa correction ou une décision écrite du patron.  <strong>6. Ce qui ne se fait pas ici se dit.</strong> Scan ZAP, test de charge, en-têtes de production, restauration réelle : soit un workflow GitHub qui le joue, soit « NON VÉRIFIÉ » avec le lieu où le faire. Jamais un vert supposé.  <strong>7. Livraison.</strong> Un lot par zone, la plus grave d'abord, chacun sur <code>main</code> dès son contrôle vert. À la fin : <code>docs/audit-securite-2026-10.md</code> avec l'inventaire, un verdict par scénario, les failles trouvées et corrigées, ce qui reste ouvert et qui doit le trancher, ce qui est NON VÉRIFIÉ, et ce qu'un test d'intrusion externe doit couvrir.  <strong>8. Ce qu'on ne promet pas.</strong> Ni « aucune faille », ni « l'application est sûre ». Seulement : ce qui a été attaqué, ce qui a tenu, ce qui a été corrigé, et ce qui n'a pas été regardé.</blockquote>
 <hr>
 <h2 id="7-ce-qui-reste-à-décider-et-qui-le-décide">7. Ce qui reste à décider, et qui le décide</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Question</th>
 <th>Qui</th>
@@ -263,7 +256,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="sources">Sources</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
 <li><a href="https://www.csa.gov.sg/alerts-and-advisories/alerts/al-2026-148/" target="_blank" rel="noopener">Next.js, mise à jour de sécurité du 14 octobre 2026 (relais CSA Singapour)</a></li>
 <li><a href="https://docs.pantheon.io/release-notes/2026/10/nextjs-security-release" target="_blank" rel="noopener">Pantheon, versions corrigées et contournement par sharp</a></li>

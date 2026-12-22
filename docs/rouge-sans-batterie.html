@@ -60,7 +60,6 @@
 <h1 id="corriger-un-rouge-coûtait-cinquante-minutes">Corriger un rouge coûtait cinquante minutes</h1>
 <p><strong>17 septembre 2026, 23 h.</strong> Ta phrase : <em>« ça recommence et c'est ça à chaque fois ! »</em>, devant une session qui repartait pour une batterie entière après avoir corrigé <strong>une ligne de documentation</strong>.</p>
 <h2 id="ce-que-tu-as-vu-et-pourquoi-ça-bouclait">Ce que tu as vu, et pourquoi ça bouclait</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>La batterie finit : <strong>158 suites vertes sur 159</strong>. Deux rouges seulement — un rouge de documentation (à corriger en trois secondes) et un rouge venu de <code>main</code>. La session corrige la documentation. Et elle repart pour cinquante minutes.</p>
 <p><strong>Deux murs, et aucun ne se voyait depuis la conversation :</strong></p>
 <div class="tablewrap"><table><thead><tr>
@@ -78,7 +77,6 @@
 </tbody></table></div>
 <p>Le seul chemin restant était donc la batterie complète — dont le produit est le rouge suivant. C'est la boucle, et elle était mécanique.</p>
 <h2 id="ce-qui-a-été-corrigé-à-la-racine">Ce qui a été corrigé, à la racine</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>La liste des étapes est sortie du script de la batterie.</strong> Elle vit maintenant à part, et deux commandes la lisent : la batterie, qui les joue toutes, et le rattrapage, qui en joue <strong>une</strong>.</p>
 <p>``<code>bash npx tsx scripts/verifier-ce-qui-a-bouge.ts </code>``</p>
 <p>Il répond à une seule question : <strong>qu'est-ce qui a bougé depuis la mesure, et que peut-il casser ?</strong></p>
@@ -105,13 +103,10 @@
 </tbody></table></div>
 <p>Ton cas — un rouge « Mémoire du dépôt » corrigé dans un document — rejoue désormais <strong>trois étapes</strong> : Types, Lint, Mémoire du dépôt. Quelques minutes.</p>
 <h2 id="ce-qui-a-été-supprimé-et-non-recouvert">Ce qui a été supprimé, et non recouvert</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><code>verifier-apres-fusion.ts</code> disparaît, avec deux de ses fonctions. Il n'était qu'un cas particulier de la même question (« ce qui a bougé vient de <code>main</code> »), et sa condition d'entrée était précisément le mur. Un correctif qui n'enlève rien est un pansement ; celui-ci enlève.</p>
 <h2 id="ce-qui-a-été-refusé">Ce qui a été refusé</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>Laisser un rouge s'effacer tout seul.</strong> Un rouge qui n'est pas remesuré garde son rouge — même après une correction qui « devrait » l'avoir réglé. Sinon on livrerait sur une supposition, ce qui est pire que cinquante minutes.</p>
 <h2 id="chiffres-de-ce-lot">Chiffres de ce lot</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th></th>
@@ -138,7 +133,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="ce-qui-reste-vrai">Ce qui reste vrai</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>La batterie entière reste obligatoire <strong>avant la première poussée d'un lot</strong>. Ce qui change, c'est qu'un rouge corrigé ne la fait plus recommencer.</p>
 <hr>
 <h1 id="suite--18-septembre-2026-00-h-27---ça-continue-">Suite — 18 septembre 2026, 00 h 27 : « ça continue »</h1>
@@ -146,11 +140,9 @@
 <blockquote><em>« <code>main</code> a apporté 30 commits, dont du code qui touche l'argent (devis, acomptes). La rencontre atteint le niveau 3 → batterie entière. »</em></blockquote>
 <p>Elle appliquait la règle correctement. <strong>La règle était fausse.</strong></p>
 <h2 id="lerreur-et-elle-était-à-moi">L'erreur, et elle était à moi</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Le calcul de risque répond à <strong>une</strong> question : <em>quel danger ce lot introduit-il ?</em> Je la posais aussi sur les fichiers que <code>main</code> apporte. Or ces commits-là <strong>ont déjà payé leur batterie</strong> — la session qui a écrit les acomptes a joué la mesure complète pour eux.</p>
 <p>Résultat : à trois sessions, <strong>chacune repayait la mesure des deux autres</strong>. C'est la même boucle, par une autre porte.</p>
 <h2 id="ce-qui-a-été-corrigé">Ce qui a été corrigé</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>La rencontre se partage en deux, et chaque moitié ne doit pas la même chose :</p>
 <div class="tablewrap"><table><thead><tr>
 <th>Ce qui a bougé</th>
@@ -175,10 +167,8 @@
 </tbody></table></div>
 <p>La troisième ligne est le cœur : la gravité de <code>main</code> <strong>change ce qu'on rejoue, pas si l'on rejoue tout</strong>.</p>
 <h2 id="ce-qui-a-été-refusé">Ce qui a été refusé</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>Ignorer complètement ce que <code>main</code> apporte.</strong> Ce serait plus rapide encore, et faux : la rencontre entre ton lot et le code voisin n'a jamais été mesurée par personne. Elle se rejoue — en minutes, pas en heure.</p>
 <h2 id="chiffres">Chiffres</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th></th>
@@ -205,7 +195,6 @@
 <p>Ta phrase : <em>« ça commence vraiment à me soûler ! »</em>. Tu avais raison, et c'était le même défaut, d'un cran plus profond.</p>
 <p>Le document de l'autre lot le disait au chiffre près : <em>« <code>main</code> avait avancé de 53 commits, dont le gabarit racine. Le garde-fou exige la batterie. »</em> Quarante-cinq minutes, pour du code qu'une session voisine avait <strong>déjà</strong> prouvé.</p>
 <h2 id="la-règle-désormais">La règle, désormais</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>La batterie entière prouve un LOT, jamais une rencontre.</strong> Il ne reste qu'une seule cause pour les cinquante minutes : <strong>le risque de ton lot à lui</strong>.</p>
 <p>Ce que <code>main</code> apporte a déjà été prouvé par celui qui l'a écrit. Ce qui n'avait jamais été mesuré, c'est <strong>ton lot sur ce nouveau sol</strong> — et ça se nomme :</p>
 <div class="tablewrap"><table><thead><tr>
@@ -230,10 +219,8 @@
 </tr>
 </tbody></table></div>
 <h2 id="ce-que-jai-corrigé-de-ma-propre-main">Ce que j'ai corrigé de ma propre main</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Le paragraphe écrit <strong>quarante minutes plus tôt</strong> gardait encore le gabarit racine comme cause de batterie, et un contrôle l'affirmait. C'était la même erreur. Le contrôle a été réécrit <strong>avec sa raison</strong>, pas effacé.</p>
 <h2 id="les-quatre-murs-de-la-soirée--tous-la-même-forme">Les quatre murs de la soirée — tous la même forme</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th>La question posée</th>
@@ -261,11 +248,9 @@
 </tr>
 </tbody></table></div>
 <h2 id="ce-qui-reste-et-qui-ne-peut-pas-se-faire-dici">Ce qui reste, et qui ne peut pas se faire d'ici</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Les <strong>dix-neuf suites d'outillage rouges sur ton PC Windows</strong> coûtent encore ~30 min de comparaison par lot. Elles ne mesurent rien chez toi — elles cherchent <code>bash</code>, <code>ps</code>, <code>gh</code>. Une suite qui ne peut pas mesurer doit <strong>refuser de conclure</strong>, pas rougir : un « non applicable » n'entre pas dans les rouges et ne déclenche aucune comparaison.</p>
 <p><strong>Ça se corrige sur TA machine, pas ici</strong> — ce poste est sous Linux, je ne verrais pas ce qu'elles rendent chez toi. C'est écrit dans <code>TODO.md</code> avec la marche à suivre. Lance <code>claude</code> dans ton espace Windows et demande-lui ce point-là.</p>
 <h2 id="chiffres">Chiffres</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th></th>

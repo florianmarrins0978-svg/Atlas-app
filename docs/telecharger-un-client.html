@@ -60,7 +60,6 @@
 <h1 id="tout-télécharger-dun-client-et-la-conservation-dix-ans">Tout télécharger d'un client, et la conservation dix ans</h1>
 <p><em>Lecture du 22 octobre 2026, puis codé le même jour sur sa réponse : « la A, et tout en PDF ».</em></p>
 <h2 id="en-cinq-lignes">En cinq lignes</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ol>
 <li><strong>Le bouton est codé</strong>, place A (sous « Modifier ses coordonnées »). Il reprend l'archive zip de « Télécharger mes données ». Planche : <code>appli/telecharger-un-client.html</code>.</li>
 <li><strong>Les fiches d'entretien ont désormais leur PDF</strong>, fabriqué depuis ce que le client a lu sur son lien.</li>
@@ -69,7 +68,6 @@
 <li><strong>La notification à l'échéance : je la déconseille maintenant.</strong> La première échéance d'une facture tombe en 2036 ; ce qu'il faut protéger aujourd'hui, c'est la perte, pas la date de fin.</li>
 </ol>
 <h2 id="1-le-bouton--tout-télécharger-">1. Le bouton « Tout télécharger »</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Point</th>
 <th>Verdict</th>
@@ -127,7 +125,6 @@
 <p><strong>Ce qui a été fait autrement que sur la planche</strong> : les fichiers gardent le nom qu'ils ont quand on les télécharge un par un (<code>facture-2026-0009.pdf</code>) plutôt que « Facture F2026‑0009.pdf » : un même document sous deux noms ne se retrouve plus. Et le bouton disparaît chez un client sans aucune pièce, plutôt que de donner un fichier vide.</p>
 <p><strong>Éprouvé</strong> : <code>scripts/test-dossier-du-client.ts</code> (rôles, chemins, PDF du compte rendu, vu rouge sans le filtre), <code>scripts/test-dossier-client-db.ts</code> (sous la RLS réelle : une autre entreprise ne tire rien, un brouillon ne part pas), <code>scripts/test-tout-telecharger-client-e2e.ts</code> (le geste, jusqu'au zip ouvert par <code>unzip</code>).</p>
 <h2 id="2-la-conservation-dix-ans--ce-qui-est-tenu-ce-qui-ne-lest-pas">2. La conservation dix ans : ce qui est tenu, ce qui ne l'est pas</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Pièce</th>
 <th>Durée</th>
@@ -176,7 +173,6 @@
 <p><code>src/server/retention.ts</code> garde un devis accepté <strong>5 ans</strong>. Pour un paysagiste qui construit un ouvrage (muret, terrasse, arrosage enterré), la garantie décennale court <strong>10 ans</strong> à compter de la réception, et le devis signé est ce qui prouve ce qui était commandé. Je recommande de l'aligner sur 10 ans. <strong>Tranché le 22 octobre 2026 : 10 ans, codé.</strong> Confiance moyenne : c'est une lecture juridique, à faire confirmer par son expert‑comptable ou un juriste ; ce qui la ferait changer, c'est un avis contraire de leur part. Le coût de se tromper dans ce sens est faible (on garde un peu plus).</p>
 <p>Ce changement touche l'effacement d'un client : lot à part, niveau 3.</p>
 <h2 id="3-la-notification-à-léchéance">3. La notification à l'échéance</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>Refusée pour l'instant, et voici pourquoi.</strong></p>
 <ul>
 <li>À l'échéance, rien ne se passe en droit : la pièce <strong>peut</strong> être supprimée, elle ne le <strong>doit</strong> pas. Une alerte ne protège donc rien.</li>
@@ -185,7 +181,6 @@
 </ul>
 <p><strong>Si vous la voulez quand même</strong>, la forme sûre : un rappel dans « Ce qui vous attend » qui dit « ces pièces ont passé leur durée légale », sans jamais rien supprimer seul. Et la date de fin est déjà calculée (<code>echeanceConservation</code>), donc l'ajout est petit le jour venu.</p>
 <h2 id="ce-qui-reste-ouvert-et-qui-tranche">Ce qui reste ouvert, et qui tranche</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Question</th>
 <th>Qui</th>

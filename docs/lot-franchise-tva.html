@@ -61,10 +61,8 @@
 <p><strong>6 décembre 2026.</strong> Sa question : <em>« si on est en franchise de TVA, normalement ça doit être des prix hors taxe qui partent, c'est ça ? »</em>. Puis son choix, la A de la planche, corrigée par la recherche, et : <em>« Si ça y est tu peux coder »</em>.</p>
 <p>Planche : https://florianmarrins0978-svg.github.io/Atlas-app/soignee/franchise-de-tva.html La loi : <code>docs/franchise-tva-ce-que-dit-la-loi.md</code></p>
 <h2 id="en-une-ligne">En une ligne</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>En franchise, plus aucune TVA ne part</strong> : ni à l'écran, ni sur le papier, ni dans les totaux. <strong>Sur <code>main</code> le 7 décembre 2026</strong>, batterie verte.</p>
 <h2 id="ce-qui-change-point-par-point">Ce qui change, point par point</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Point</th>
 <th>Verdict</th>
@@ -132,7 +130,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="fait-autrement-que-prévu-et-pourquoi">Fait autrement que prévu, et pourquoi</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th>Pourquoi</th>
@@ -151,14 +148,12 @@
 </tr>
 </tbody></table></div>
 <h2 id="ce-qui-a-été-dit-et-qui-était-faux">Ce qui a été dit et qui était faux</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
 <li><strong>Le dépôt disait que la franchise retirait la TVA</strong> (<code>appli/soignee/franchise-plafond.html</code>, un commentaire de l'écran de la facture). C'était faux jusqu'à ce lot : seule la mention s'imprimait, sous une TVA à 20 %. Corrigé.</li>
 <li><strong>Mon propre code avait un défaut, trouvé par la suite base</strong> : un devis en préparation passé en franchise gardait « 20 % » écrit sur l'en-tête, avec des totaux à zéro. Le taux décidé n'était écrit qu'à la création, pas en refaisant le brouillon. Corrigé dans <code>getOuCreerDevisBrouillon</code> (<code>devis.ts</code>).</li>
 <li><strong><code>docs/QUESTIONS.md</code> écrivait « Atlas le fait déjà »</strong> pour la franchise. C'était faux ; corrigé le 7 décembre sur son accord (question 31), avec la sous-traitance qu'il disait impossible alors qu'elle se fait depuis le 3 octobre.</li>
 </ul>
 <h2 id="les-épreuves">Les épreuves</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Contrôle</th>
 <th>Résultat</th>
@@ -209,7 +204,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="ce-qui-reste-ouvert-et-qui-tranche">Ce qui reste ouvert, et qui tranche</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th>Qui</th>

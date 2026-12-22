@@ -62,7 +62,6 @@
 <p><strong>État : codé, suites du lot vertes contre une base montée (base et navigateur), la batterie entière verte sur son « oui » (§4), sur <code>main</code>.</strong> Niveau 3 (l'argent, <code>npm run niveau</code>). Les chiffres sont en §4.</p>
 <p><strong>Ce que la revue a ajouté</strong> : un acompte déjà reçu pouvait dépasser le total une fois une ligne retirée, et la facture partait avec « Net à payer 0,00 € ». L'envoi le refuse désormais, avec une phrase qui dit quoi corriger (§2).</p>
 <h2 id="la-demande">La demande</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <blockquote>« Ce que je veux, c'est que avant d'envoyer la facture, je puisse supprimer des lignes si je le souhaite et je puisse modifier le prix des lignes si je le souhaite. Et qu'en fonction de si je supprime une ligne ou si je modifie le prix, que le total bouge en conséquence. Pas de rustine ! Corrige tout à la racine, vérifie chaque ligne tape sur base de teste réel pas inventé ! Vérifie que ce que tu modifie ne casse rien ailleurs »</blockquote>
 <p>Elle suit ses questions du même jour : <em>« Il faut la possibilité de pouvoir supprimer la ligne qui n'a pas été faite. Est-ce que l'on peut modifier le prix d'une tâche sur la facture ? Si je supprime le prix d'une tâche de ma facture, est-ce que le total change en conséquence ? »</em></p>
 <p>Elle remplace sa règle du 9 septembre 2026 : <em>« le devis ne se réécrit pas, seulement la case travaux supplémentaires ; le reste, impossible de les modifier »</em> (<code>ARCHITECTURE.md</code> §326). Le devis lui-même ne bouge toujours pas (<code>trg_devis_immuable</code>) : c'est sa recopie sur la facture en brouillon qui se corrige.</p>
@@ -70,7 +69,6 @@
 <blockquote>« Change par modifier la facture 2 non 3 non 4 oui Et oui pour la batterie »</blockquote>
 <p>Le bouton dit donc « Modifier la facture » ; « Annuler » reste sous les lignes et le brouillon trop payé garde son affichage ; le prix négatif se refuse ; la batterie entière est jouée.</p>
 <h2 id="les-inventaires">Les inventaires</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Liste</th>
 <th>Commande qui l'a tirée du code</th>
@@ -198,7 +196,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="ce-que-chaque-modification-peut-casser-ailleurs">Ce que chaque modification peut casser ailleurs</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Modification</th>
 <th>Le même défaut ailleurs</th>
@@ -341,7 +338,6 @@
 <p>Et partout : <code>npx tsc --noEmit</code> à 0, ESLint à 0 sur les fichiers touchés, <code>verifier:memoire</code> vert, et les gardes du dépôt vertes (<code>test-pas-de-doublon</code>, <code>test-pas-de-pansement</code>, <code>test-pas-de-code-mort</code>, <code>test-couches</code>, <code>test-aucun-tiret</code>, <code>test-aucune-fleche</code>, <code>test-chiffre-dans-la-case</code>, <code>test-nom-cause</code>, <code>test-todo-sans-titre-menteur</code>, <code>test-une-seule-recherche</code>, <code>test-chartes-lisibles</code>).</p>
 <hr>
 <h2 id="1-ce-qui-se-passait">1. Ce qui se passait</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Sur une facture née d'un devis, l'écran des lignes (« Travaux en plus ») dessinait les lignes du devis en texte, sans case ni croix, et le dépôt les excluait de ses écritures : quatre <code>WHERE</code> portaient <code>seulesLesLignesCorrigeables</code> (<code>factures.ts</code> sur <code>main</code> : 1387, 1469, 1518, 1575). Changer un prix ou retirer une ligne du devis ne touchait donc aucune ligne, sans erreur. La seule façon d'enlever une ligne non faite était d'en ajouter une négative.</p>
 <p>Vu rouge avant toute correction, contre une base montée :</p>
 <div class="tablewrap"><table><thead><tr>
@@ -362,7 +358,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="2-la-correction-à-la-racine">2. La correction, à la racine</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th>Fichier</th>
@@ -451,7 +446,6 @@
 </tbody></table></div>
 <p><strong>Ce qui n'a pas changé, et protège toujours</strong> : une facture émise refuse toute écriture (<code>factureEncoreEnBrouillon</code>, et <code>trg_lignes_facture_immuable</code>, <code>drizzle/0018_factures.sql:139</code>). Aucune migration.</p>
 <h2 id="3-fait-autrement-et-pourquoi">3. Fait autrement, et pourquoi</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
 <li><strong>La garde n'a pas été gardée « par prudence » à côté du geste neuf.</strong> Garder <code>seulesLesLignesCorrigeables</code> et ajouter une porte pour les lignes du devis aurait fait deux règles pour une question (le brouillon) : une rustine.</li>
 <li><strong>Le bouton d'entrée n'a changé de mot que sur sa réponse.</strong> Une demande d'affichage change le texte, et le texte se décide avec lui : la question lui a été posée, il a répondu « Modifier la facture » (<code>FactureClient.tsx:1058</code>).</li>
@@ -470,7 +464,6 @@
 <li><strong>« dont main d'œuvre » ne fait que tenir sous le total.</strong> Le suivre ligne à ligne demande le drapeau de la main d'œuvre sur <code>lignes_facture</code>, une migration : sa décision (§5).</li>
 </ul>
 <h2 id="4-les-chiffres">4. Les chiffres</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th>Résultat</th>
@@ -509,7 +502,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="la-revue-indépendante">La revue indépendante</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Le skill <code>revue-des-oublis</code>, un second agent qui n'a vu ni la conversation ni ses conclusions : sa demande, le diff et les inventaires. Chaque trouvaille a été relue dans le code avant d'être corrigée ou écartée.</p>
 <div class="tablewrap"><table><thead><tr>
 <th>Ce qu'elle a cherché</th>
@@ -725,7 +717,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="la-mesure">La mesure</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th></th>
@@ -740,7 +731,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="5-ce-qui-reste-ouvert">5. Ce qui reste ouvert</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th>Qui tranche</th>

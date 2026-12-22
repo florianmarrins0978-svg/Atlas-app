@@ -61,7 +61,6 @@
 <p><strong>20 décembre 2026 : la batterie commune est jouée, verte (742 suites base, 262 suites navigateur), et ce lot est sur <code>main</code></strong> : <code>docs/lot-batterie-commune-20-decembre.md</code>.</p>
 <p>19 décembre 2026, branche <code>lot/acompte-decoche</code> (sur le lot de l'acompte, <code>docs/lot-acompte-coche.md</code>). Niveau 3 : il attend ton « oui » à la batterie avec lui, rien n'est sur <code>main</code>.</p>
 <h2 id="le-verdict-point-par-point">Le verdict, point par point</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Ce que tu as dit</th>
 <th>Verdict</th>
@@ -89,12 +88,10 @@
 </tr>
 </tbody></table></div>
 <h2 id="la-demande">La demande</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Mot pour mot, ta réponse du 19 décembre 2026 :</p>
 <blockquote>1 non 3 oui même tuile 4 non D'ailleurs un chèque reçu au premier jour des travaux comment l'utilisateur le note dans lappli ?</blockquote>
 <p>La question 3 était : « « Facture acquittée » après l'envoi demande encore le moyen avec des petits boutons : on met les mêmes tuiles ? »</p>
 <h2 id="ta-question--le-chèque-reçu-au-premier-jour-des-travaux">Ta question : le chèque reçu au premier jour des travaux</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>Aujourd'hui, pendant les travaux, il ne se note nulle part.</strong> Regardé à l'écran sur un chantier au devis parti, sans facture :</p>
 <ul>
 <li>la facture n'existe pas encore : l'écran « Facture » demande « Le chantier est réalisé ? » et « Créer la facture » ;</li>
@@ -109,14 +106,12 @@
 </ol>
 <p>Entre les deux, Cause ne garde pas trace du chèque. D'où la question 2, toujours ouverte.</p>
 <h2 id="ce-que-la-correction-a-supprimé">Ce que la correction a supprimé</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
 <li>les quatre pastilles sous l'interrupteur (<code>data-atlas="moyen-du-solde"</code>) et l'état <code>choixDuMoyen</code> qui les montrait ;</li>
 <li>la table locale du dessin de chaque moyen dans <code>ReglementsRecus.tsx</code>, et celle du ruban « Comment » de « Il m'a payé » (<code>PaiementClient.tsx</code>, le crayon pour le chèque, l'euro pour les espèces) : une seule reste, <code>ICONE_DU_MOYEN</code> (<code>IconeTrait.tsx</code>) ;</li>
 <li>les repères <code>feuille-moyen-acompte</code> et <code>moyen-acompte</code>, faux depuis que la feuille note aussi le solde : <code>feuille-du-moyen</code> et <code>tuile-moyen</code>.</li>
 </ul>
 <h2 id="ce-qui-a-été-fait-autrement-ou-refusé">Ce qui a été fait autrement, ou refusé</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
 <li><strong>La feuille prend ce qu'elle note</strong> (<code>ANoter</code> : un nom, un montant, l'action), plutôt qu'une seconde feuille pour le solde : une seule coquille, un seul refus dans la feuille, une seule tuile touchée qui se remplit.</li>
 <li><strong>« Solde » vient de <code>nomAcompte</code></strong>, la fonction qui écrit déjà « Solde » sur la ligne et le papier : pas de mot recopié.</li>
@@ -124,7 +119,6 @@
 <li><strong>Le dessin du chèque et des espèces change sur « Il m'a payé »</strong> (le chèque et le billet de ta planche du 19 décembre, au lieu du crayon et de l'euro) : c'était deux dessins pour le même moyen. L'ordre du ruban, celui de ta planche du 2 novembre, ne bouge pas.</li>
 </ul>
 <h2 id="les-inventaires">Les inventaires</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Liste</th>
 <th>Commande</th>
@@ -182,7 +176,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="ce-que-chaque-modification-peut-casser-ailleurs">Ce que chaque modification peut casser ailleurs</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Modification</th>
 <th>Le même défaut ailleurs</th>
@@ -228,7 +221,6 @@
 </tbody></table></div>
 <p>Et partout : <code>npx tsc --noEmit</code> à 0 ; ESLint à 0 sur les fichiers du lot ; <code>test-pas-de-doublon</code> (« Aucun doublon neuf »), <code>test-pas-de-pansement</code>, <code>test-pas-de-code-mort</code>, <code>test-couches</code>, <code>test-chartes-lisibles</code> (17), <code>test-aucune-fleche</code>, <code>test-chiffre-dans-la-case</code> (6), <code>test-nom-cause</code>, <code>test-une-seule-recherche</code>, <code>test-todo-sans-titre-menteur</code>, <code>garde-tirets</code>, <code>garde-doublons</code> : verts. Aucune fonction du serveur n'a changé : les suites base n'ont pas été rejouées pour ce lot.</p>
 <h2 id="les-chiffres">Les chiffres</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
 <li>les 39 suites navigateur qui ouvrent la facture : <strong>39/39</strong> (<code>npm run test:e2e -- --seulement …</code>, code 0), sur le code d'avant la table unique des dessins ;</li>
 <li>après elle et la vérification de l'envoi acquitté, les 8 suites touchées (« Il m'a payé », l'acompte, le papier de la facture) : <strong>8/8</strong> ;</li>
@@ -238,7 +230,6 @@
 </ul>
 <p>La base de l'atelier s'est arrêtée une fois (le conteneur a redémarré) : la première mutation n'a rien mesuré, la base a été remontée (<code>scripts/monter-base-locale.sh</code>) et la mutation rejouée.</p>
 <h2 id="la-revue-indépendante">La revue indépendante</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Jouée une fois sur le diff (<code>.claude/skills/revue-des-oublis</code>), avant ce document. Sept trouvailles, relues dans le code.</p>
 <div class="tablewrap"><table><thead><tr>
 <th>Ce qu'elle a cherché</th>
@@ -287,13 +278,11 @@
 </tr>
 </tbody></table></div>
 <h2 id="la-mesure">La mesure</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
 <li>trouvé par la revue : 7 (7 vraies : 5 corrigées, 1 posée à toi, 1 notée hors du lot)</li>
 <li>trouvé par le patron après livraison : 0</li>
 </ul>
 <h2 id="ce-qui-reste-ouvert">Ce qui reste ouvert</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Point</th>
 <th>Qui tranche</th>
