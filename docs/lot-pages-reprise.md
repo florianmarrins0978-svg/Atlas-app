@@ -2,9 +2,10 @@
 
 ## Le verdict
 
-**Corrigé et éprouvé ici. Pas encore sur `main`** : le lot est de niveau 2
-(`npm run niveau` : « l'outillage »), réuni avec le scan automatique (niveau 3) ;
-la batterie attend ton go, commune avec les autres sessions.
+**Corrigé, éprouvé, sur `main` le 22 décembre 2026 (`675311206`)**, réuni avec
+le scan automatique, par la batterie unique des sessions, verte. Chez GitHub, la
+publication suivante est verte de bout en bout, et la batterie en ligne, sautée
+depuis le 19 décembre, rejoue : 264 sur 264.
 
 | Point | Verdict | Ce qui le fonde |
 |---|---|---|
@@ -186,7 +187,8 @@ ce lot »).
 | `scripts/relever-palette.mjs` contre le vrai site, par une copie jetable qui lui donne le navigateur de ce poste | code 0, quatre pages relevées, leurs adresses d'origine dans le rapport |
 | `test-pages-servies-reprise.ts`, la reprise retirée de la racine | 1 rouge, le cas 5 ; fichier rendu à l'identique (`cmp`) |
 | gardes : `test-pas-de-doublon`, `test-pas-de-pansement`, `test-pas-de-code-mort`, `test-couches`, `test-aucun-tiret`, `test-nom-cause`, `test-aucune-fleche`, `test-outil-requis`, `test-todo-sans-titre-menteur`, `test-scripts-entree-non-importes`, `garde-doublons.mjs`, `npx tsc --noEmit` | tous verts, rejoués avec le relais |
-| `npm run verifier:avant-livraison` (niveau 3, qui couvre le niveau 2), réuni avec le scan | lancée le 21 décembre sur ton message, arrêtée à ta demande (« Stop la ») après les suites sans navigateur : aucun rouge de ce lot (les deux rouges vus sont du scan, corrigés : `docs/lot-scan-automatique-code.md`) ; la batterie entière, sur ton go, commune avec les autres sessions |
+| `npm run verifier:avant-livraison` (niveau 3, qui couvre le niveau 2), réuni avec le scan | lancée le 21 décembre sur ton message, arrêtée à ta demande (« Stop la ») après les suites sans navigateur : aucun rouge de ce lot (les deux rouges vus sont du scan, corrigés : `docs/lot-scan-automatique-code.md`)  ; puis la batterie unique des sessions, rejouée verte après ses quatre rouges corrigés : 759 suites base sur 759, 266 suites navigateur sur 266 (`PROJECT_STATE.md`, en tête ; `docs/lot-reglement-retire-apres-l-arret.md`, « La batterie unique ») |
+| chez GitHub, une fois sur `main` | publication `pages.yml` de `675311206` (exécution 50948376347) : verte, chaque étape ; « Vérifier que chaque écran est servi » passe, et « Batterie de tests contre le site en ligne », sautée depuis le 19 décembre, joue : `PASS: 264 FAIL: 0`, « relais : 548 demandes au site, 0 reprises » (journal du job) ; `relever-palette.yml` (exécution 50948375881), vert |
 
 ## La mesure
 
@@ -197,5 +199,6 @@ ce lot »).
 
 | Quoi | Qui |
 |---|---|
-| La batterie, puis `main` | lui : son go, batterie commune avec les autres sessions |
-| Voir la vérification et la batterie en ligne vertes chez GitHub à la publication suivante, et une reprise du relais dans un journal le jour où GitHub rend un 503 | la session, une fois sur `main` |
+| ~~La batterie, puis `main`~~ | faites le 22 décembre : la batterie unique, verte ; sur `main` à `675311206` |
+| ~~Voir la vérification et la batterie en ligne vertes chez GitHub à la publication suivante~~ | vu le 22 décembre : vertes, 264 sur 264 (« Les contrôles ») |
+| Une reprise du relais dans un vrai journal, le jour où GitHub rend un 503 | personne : rien à faire. Cette publication n'en a pas eu (0 reprise) ; la reprise elle-même est éprouvée contre le faux site (cas 7 et 8 de `test-pages-servies-reprise`) |

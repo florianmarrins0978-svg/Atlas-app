@@ -2,7 +2,7 @@
 
 ## Le verdict
 
-**Codé, éprouvé ici, tous les défauts trouvés corrigés. La batterie attend ton go : commune avec les autres sessions, puis `main`.**
+**Codé, éprouvé, sur `main` le 22 décembre 2026 (`675311206`), par la batterie unique des sessions, verte.**
 Le lot est de niveau 3, parce qu'il touche l'écran Ma TVA (`npm run niveau`). La
 batterie entière est donc exigée avant la poussée (`CLAUDE.md` §5).
 
@@ -192,7 +192,7 @@ Dix-sept trouvailles, toutes relues dans le code : quinze corrigées, une
 | après ces deux corrections : `npm run lint`, `node scripts/verifier-memoire.mjs` | 0 erreur (81 alertes, aucune bloquante), code 0 ; « Mémoire du dépôt cohérente » |
 | les mêmes : `npm run test:e2e -- --seulement "test-scan-automatique,test-coins-du-ticket,test-achat-hors-periode,test-photo-du-check-up,test-pour-mon-comptable,test-prix-negatif-partout"` | 6 suites sur 6 |
 | les mêmes : `test-photos-acceptees`, `test-document-a-lire`, `test-mode-emploi`, `test-aucune-couleur-en-clair`, `npx tsc --noEmit` | tous verts |
-| la batterie entière | sur ton go, commune avec les autres sessions (ton message du 21 décembre) |
+| la batterie entière | la batterie unique des sessions, rejouée verte après ses quatre rouges corrigés : 759 suites base sur 759, 266 suites navigateur sur 266 (`PROJECT_STATE.md`, en tête ; `docs/lot-reglement-retire-apres-l-arret.md`, « La batterie unique ») |
 
 ## La mesure
 
@@ -203,7 +203,7 @@ Dix-sept trouvailles, toutes relues dans le code : quinze corrigées, une
 
 | Quoi | Qui |
 |---|---|
-| La batterie (niveau 3), puis `main` : lancée sur ton message du 21 décembre, arrêtée à ta demande ; puis *« Une fois que tout est bon on lancera une batterie avec les autres sessions donc attend mon go »* | lui : le go de la batterie commune |
+| ~~La batterie (niveau 3), puis `main`~~ | faites le 22 décembre : la batterie unique des sessions, rejouée verte après ses quatre rouges corrigés : 759 suites base sur 759, 266 suites navigateur sur 266 (`PROJECT_STATE.md`, en tête ; `docs/lot-reglement-retire-apres-l-arret.md`, « La batterie unique ») ; sur `main` à `675311206` |
 | L'essayer sur son iPhone, depuis l'icône de l'écran d'accueil | lui, une fois livré |
 | ~~La vérification en ligne de `pages.yml` (une page au hasard qui répond 503)~~ | tranché le 21 décembre (« 2 ok ») : corrigé dans un lot à part, `docs/lot-pages-reprise.md` |
 | ~~La facture faite hors de Cause, jointe à un virement : la montrer aussi quand le téléphone est sûr ?~~ | tranché par lui le 21 décembre (« 1 oui ») : fait |
