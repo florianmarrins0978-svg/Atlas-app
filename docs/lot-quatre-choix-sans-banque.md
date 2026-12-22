@@ -156,6 +156,13 @@ Tous joués sur ce lot, après les corrections de la revue, base montée
   `test-attestation-comptable-e2e` 7/7, `test-autoliquidation-e2e` 4/4, et
   vertes : `test-fournisseurs-devis-e2e`, `test-montants-tapes-e2e`,
   `test-achat-hors-periode-e2e`, `test-assistant-joint-le-devis-e2e`.
+- **Après la fusion de `main`** (`6e9433ec5`, dont « une connexion sert une
+  requête à la fois » ; aucun fichier de code en commun avec le lot,
+  `comm -12` des deux diffs) : `npx tsc --noEmit` propre, et rejouées vertes
+  `test-sans-banque-la-suite-db`, `test-dossier-sans-banque-db`,
+  `test-acces-comptables-db`, `test-attestation-comptable-db`,
+  `test-export-entreprise`, `test-numeros-migrations`, `test-couches`,
+  `test-pas-de-doublon`, `test-pas-de-code-mort`.
 - **Les écrans regardés**, par le serveur que montent les suites (une capture
   jetable, effacée avant le commit ; `npm run voir` sert le dossier de la
   session, sur une autre branche que ce lot) : Ma TVA, « En double ? » grisé

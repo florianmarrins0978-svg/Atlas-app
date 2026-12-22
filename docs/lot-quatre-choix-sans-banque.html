@@ -59,13 +59,11 @@
 <main>
 <h1 id="sans-banque-quatre-choix--codés-22-décembre-2026">Sans banque, quatre choix : codés (22 décembre 2026)</h1>
 <h2 id="la-demande">La demande</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Sur la planche <code>appli/soignee/sans-banque-quatre-choix.html</code>, ses réponses du 22 décembre 2026, mot pour mot :</p>
 <blockquote>Chez ta comptable B Le reste je valide les proposer POur en double la B Mai's faut d'abord sélectionner le mode de paiement avant de pouvoir la valider ou non</blockquote>
 <p>Puis, pendant le lot : <em>« Pas de batterie ! »</em></p>
 <p>« Le reste », ce sont les deux sujets qui n'avaient qu'une proposition : « Facture illisible » et « Sans facture ».</p>
 <h2 id="le-verdict">Le verdict</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th>Verdict</th>
@@ -107,7 +105,6 @@
 <li><strong>Le PDF et le FEC gardent <code>titreDeLEntree</code></strong> : leur colonne « Paiement » dit déjà le moyen, le nom B le répéterait sur la même ligne.</li>
 </ul>
 <h2 id="les-inventaires">Les inventaires</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Liste</th>
 <th>Commande</th>
@@ -175,7 +172,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="ce-que-chaque-modification-peut-casser-ailleurs">Ce que chaque modification peut casser ailleurs</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Modification</th>
 <th>Le même défaut ailleurs</th>
@@ -232,7 +228,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="la-revue-indépendante">La revue indépendante</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Le skill <code>revue-des-oublis</code>, un agent qui ne voyait ni la conversation ni mes conclusions : quatorze trouvailles. Chacune relue dans le code, puis corrigée ou écartée.</p>
 <div class="tablewrap"><table><thead><tr>
 <th>Ce qu'elle a cherché</th>
@@ -316,13 +311,11 @@
 </tr>
 </tbody></table></div>
 <h2 id="la-mesure">La mesure</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
 <li>trouvé par la revue : 14 (12 corrigés, 2 écartés avec leur raison)</li>
 <li>trouvé par le patron après livraison : 0</li>
 </ul>
 <h2 id="les-contrôles">Les contrôles</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Tous joués sur ce lot, après les corrections de la revue, base montée (<code>source scripts/monter-base-locale.sh</code>), jamais deux à la fois.</p>
 <ul>
 <li><code>npx tsc --noEmit</code> : propre. <code>npx eslint</code> sur les 38 fichiers TypeScript du lot : 0 erreur, 1 avertissement d'avant le lot (<code>&lt;img&gt;</code> dans <code>Verification.tsx</code>, déjà sur <code>main</code>).</li>
@@ -332,11 +325,11 @@
 <li>Les gardes du dépôt, vertes : <code>test-une-seule-capitale</code> (vue rouge sur une minuscule recopiée dans <code>avoir.ts</code>, puis le fichier rendu), <code>test-couches</code>, <code>test-pas-de-doublon</code>, <code>test-pas-de-code-mort</code>, <code>test-pas-de-pansement</code>, <code>test-chartes-lisibles</code>, <code>test-numeros-migrations</code>, <code>test-nom-cause</code>, <code>test-aucune-fleche</code>, <code>test-chiffre-dans-la-case</code>, <code>test-aucun-tiret</code>, et les tirets des 49 fichiers du lot (<code>tiretsDuLot</code>, la règle du garde de <code>main</code>) : 0. <code>garde-tirets</code> et <code>garde-doublons</code>, que je croyais avoir joués, sont des crochets qui lisent leur entrée : lancés seuls, ils ne vérifient rien ; ils ne comptent pas ici.</li>
 <li>Les mutations, chacune rouge comme attendu puis le code rendu : sans la garde du paiement, 3 rouges ; sans le filtre des paires distinctes, 1 rouge ; en retirant toujours l'autre achat, 1 rouge (le dossier arrêté).</li>
 <li>Les suites navigateur du lot, <strong>10 sur 10</strong> (80 essais) : <code>test-sans-banque-la-suite-e2e</code> 14/14, <code>test-pour-mon-comptable-e2e</code> 15/15, <code>test-verification-comptable-e2e</code> 15/15, <code>test-acces-comptable-e2e</code> 16/16, <code>test-attestation-comptable-e2e</code> 7/7, <code>test-autoliquidation-e2e</code> 4/4, et vertes : <code>test-fournisseurs-devis-e2e</code>, <code>test-montants-tapes-e2e</code>, <code>test-achat-hors-periode-e2e</code>, <code>test-assistant-joint-le-devis-e2e</code>.</li>
+<li><strong>Après la fusion de <code>main</code></strong> (<code>6e9433ec5</code>, dont « une connexion sert une requête à la fois » ; aucun fichier de code en commun avec le lot, <code>comm -12</code> des deux diffs) : <code>npx tsc --noEmit</code> propre, et rejouées vertes <code>test-sans-banque-la-suite-db</code>, <code>test-dossier-sans-banque-db</code>, <code>test-acces-comptables-db</code>, <code>test-attestation-comptable-db</code>, <code>test-export-entreprise</code>, <code>test-numeros-migrations</code>, <code>test-couches</code>, <code>test-pas-de-doublon</code>, <code>test-pas-de-code-mort</code>.</li>
 <li><strong>Les écrans regardés</strong>, par le serveur que montent les suites (une capture jetable, effacée avant le commit ; <code>npm run voir</code> sert le dossier de la session, sur une autre branche que ce lot) : Ma TVA, « En double ? » grisé puis libéré par « Payé par » ; la fiche de Pépinière des Coteaux, « Totaux non lus » et la feuille réduite ; celle de Terrassement Roux, « 800,00 € TTC » sans « Totaux non lus » ; le relevé, « Sans facture » sous le virement et « Sans ticket » sous la carte ; la carte de Terminés et « Pour mon comptable », « 2 à justifier » ; chez sa comptable, sur téléphone et sur ordinateur, « Paiement » en tête, « Ticket Point P, payé par carte », et son panneau « 12 juin 2025, matériel », sans « à la banque ».</li>
 <li><strong>Pas regardés</strong> : le PDF de l'attestation signée (la suite en base vérifie les noms qu'il reçoit, <code>dossierASignerParJeton</code>) et son « En cours » dans son espace (la suite <code>test-acces-comptable</code> vérifie la rangée qu'il affiche).</li>
 </ul>
 <h2 id="ce-qui-reste-ouvert">Ce qui reste ouvert</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th>Qui le tranche</th>
