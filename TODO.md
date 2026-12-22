@@ -1,12 +1,12 @@
 # Prochaines tâches
 
-## ⏳ UNE REQUÊTE À LA FOIS SUR UNE CONNEXION (sa réponse du 21 décembre 2026) : CODÉ, LA BATTERIE À SON OUI
+## ⏳ UNE REQUÊTE À LA FOIS SUR UNE CONNEXION (sa réponse du 21 décembre 2026) : SUR `main`, BATTERIE VERTE, À REGARDER SUR SON ESPACE
 
 `docs/lot-une-requete-a-la-fois.md`, `ARCHITECTURE.md` §755. Sa réponse : *« Corrige le »*. L'avertissement de `pg` vu à l'import venait de seize dépôts qui lancent leurs lectures ensemble sur la connexion unique d'une transaction ; la file se pose à la naissance de chaque connexion (`src/server/db/une-requete-a-la-fois.ts`).
 
 | | |
 |---|---|
-| reste, à lui | la batterie entière (niveau 3 : la connexion sert tous les écrans), son « oui » ; puis Claude, la poussée sur `main` |
+| ~~reste, à lui~~ | ~~la batterie entière~~ : **verte le 22 décembre 2026** (760 base, 266 navigateur, la connexion), jouée avec le lot de la photo ; sur `main` |
 | reste, sur son espace | le journal ne doit plus dire « already executing a query » en ouvrant l'import ; pas vérifiable ICI |
 
 ## ⏳ LE PAIEMENT EN PRODUCTION (21 décembre 2026) : CLÉ DE TEST POSÉE, LE RESTE À LUI

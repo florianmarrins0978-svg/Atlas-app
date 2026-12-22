@@ -5,6 +5,17 @@ de `main` (`b660f6804`). L'avertissement de `pg` vu au chargement de l'import,
 pendant le lot « corriger un import » (`docs/lot-corriger-un-import.md`), mis
 de côté avec ton « 3 ok ».
 
+**22 décembre 2026 : sur `main`.** Sur ta demande (*« Fusionne avec le lot 2
+et joue une batterie pour vous deux, n'oublie rien »*), fusionné avec `main`
+dans la branche de la session 3, `claude/modest-pascal-0zyb06`. Le lot de la
+session 3 (la photo reprend le logo) y était déjà, par la batterie commune des
+sessions 2, 3 et 8 : la batterie de ce jour mesure donc les deux ensemble.
+Deux choses faites à la fusion : ce lot et `main` avaient pris le même §747,
+celui de ce lot devient **§755** (ses six renvois relus un à un) ; et quatorze
+pages de `docs/` arrivées sur `main` après ce lot portaient encore le
+« ↑ Sommaire » sans cible, chacune remise exactement comme le générateur
+corrigé la produit (liens morts restants : 0).
+
 ## Sommaire
 
 1. [Le verdict](#le-verdict)
@@ -29,7 +40,7 @@ de côté avec ton « 3 ok ».
 | un second défaut de ma version, trouvé par la revue | **une requête lancée sans être attendue échouait en silence** : la file observait la promesse rendue à l'appelant, et Node ne signalait plus son rejet. Corrigé : la file observe sa propre promesse, l'appelant reçoit la sienne, que personne d'autre n'observe, comme avec `pg` seul | `src/server/db/une-requete-a-la-fois.ts` (`envoi`, `reponse`) ; le cas « un échec non attendu reste signalé », vu rouge avant (« rejets signalés : 0 ») |
 | la suite qui tient la règle | `test-une-requete-a-la-fois-db` : dix cas sous `atlas_app`. **Rouge avant la correction** (cinq échecs, dont l'avertissement de `pg` mot pour mot) ; rouge quand la file oublie d'avancer après une erreur, quand elle oublie un rappel (la suite reste suspendue), quand elle fige l'envoi, quand elle avale un échec non attendu, et quand `client.ts` ne la pose plus (le cas qui exige la file sur chaque pool de `src/`) | `npx tsx scripts/test-une-requete-a-la-fois-db.ts` : « ✅ 0 échec(s) », deux fois |
 | trouvé en chemin : les pages des documents | en vérifiant les ancres de cette page, **291 pages de `docs/` et `appli/` portaient sous chaque titre un « ↑ Sommaire » qui ne menait nulle part** (elles n'ont pas de sommaire). Corrigé dans le générateur : le retour n'est posé que si la page a un sommaire. 274 pages régénérées (la nouvelle ne diffère de l'ancienne que par ces liens) ; sur les 17 autres, dont la source a changé depuis, seuls ces liens sont retirés | `scripts/md-en-page.mjs` (`aUnSommaire`) ; `npx tsx scripts/test-tableau-markdown.ts`, vu rouge avant (« un « ↑ Sommaire » vise une ancre que la page n'a pas ») ; liens morts restants sur les pages du dépôt : 0 |
-| la batterie | **pas jouée** : le lot touche la connexion à la base, donc tous les écrans (niveau 3). Elle attend ton « oui » ; sans elle, `main` refuse le lot | `npm run niveau` : « l'accès à la base : schéma, client, isolation », 87 écrans |
+| la batterie | **verte, le 22 décembre 2026**, jouée une seule fois pour ce lot et celui de la photo : 760 suites base sur 760, 266 navigateur sur 266, la connexion derrière un proxy | `npm run verifier:avant-livraison` ; `npm run niveau` : « l'accès à la base : schéma, client, isolation » |
 
 ## Ce que la correction a supprimé
 
@@ -133,7 +144,7 @@ dans le code.
 
 | | Qui |
 |---|---|
-| la batterie entière (niveau 3 : la connexion sert tous les écrans), puis la poussée sur `main` | toi, ton « oui » ; puis Claude |
+| ~~la batterie entière, puis la poussée sur `main`~~ | **faites le 22 décembre 2026** (plus haut) |
 | sur ton espace, le journal du serveur ne doit plus jamais dire « already executing a query » | toi, en ouvrant l'import une fois le lot sur `main` ; pas vérifiable ICI sur ta machine |
 
 ## La mesure
