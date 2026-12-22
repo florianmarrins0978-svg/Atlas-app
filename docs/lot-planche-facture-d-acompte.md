@@ -121,7 +121,7 @@ code puis corrigée ou écartée.
 
 | Point | Qui |
 |---|---|
-| A ou B | lui |
+| ~~A ou B~~ | **sa réponse du 22 décembre : la B**, et la facture d'acompte s'envoie par le même chemin qu'une facture (« Envoyer à… ») |
 | Le 19 décembre il avait répondu « non » à une facture d'acompte « pour le comptable » (`TODO.md:116`) ; le 20, « 4. Oui » pour ses clients professionnels. La planche suit la seconde réponse | lui, s'il la voulait autrement |
 | La mention de chaque facture d'acompte sur la facture des travaux, les mentions de la facture d'acompte (CGI ann. II art. 242 nonies A), et si la facture des travaux reprend la TVA déjà facturée plutôt que de déduire l'acompte sous le total | sa comptable, à confirmer |
 | La poussée sur `main`, qui publie la planche | lui : son go (sa règle du 21 décembre) |
