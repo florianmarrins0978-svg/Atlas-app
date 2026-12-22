@@ -172,11 +172,42 @@ Onze trouvailles, toutes relues dans le code et corrigées.
 | les listes et leurs commandes : celles de `docs/lot-ticket-coupe.md` rejouées | 11. deux nombres du lot précédent ne se retrouvent plus | vrai, `git grep -n "\.lireImages(" 2a4c57b7a -- src` rend bien 11, et 8 aujourd'hui : le document dit maintenant sur quel code il a compté |
 | ce qu'elle n'a pas pu vérifier | Anthropic, l'image de production, de vrais longs tickets | pas vérifiable ICI non plus : dit dans le verdict et dans ce qui reste ouvert ; la planche `appli/soignee/ticket-scan-automatique.html` porte encore l'ancien conseil, une planche déjà codée raconte le chemin (`CLAUDE.md` §3 bis) |
 
+## La batterie commune du 22 décembre 2026
+
+Ta demande : *« Prend la session mise en page et la 6 avec toi et joue la
+batterie »*. Ce lot, celui du ticket coupé, « La même chose pour la facture »
+(`docs/lot-la-meme-chose-pour-la-facture.md`) et « Quatre choix sans banque »
+(`docs/lot-quatre-choix-sans-banque.md`), réunis avec le `main` du jour. Aucun
+conflit dans le code ; deux chapitres d'`ARCHITECTURE.md` portaient le numéro
+756, celui de la session 6 est devenu le §759.
+
+`npm run verifier:avant-livraison` : 764 suites base sur 764, **263 suites
+navigateur sur 266**, tout le reste vert, la connexion comprise. Les trois rouges
+sont dans les contrôles, aucun dans l'application :
+
+| Le rouge | La cause, et ce qui la prouve | Ce qui a été corrigé |
+|---|---|---|
+| `test-entreprises-et-sous-traitance-e2e` : « le SIRET manque au PDF » | la suite de l'allure, jouée avant, laissait la facture en Merriweather dans la base commune à toutes les suites, et ce contrôle ne sait pas lire une police embarquée. Rejouées à deux, rouge à chaque fois ; le même PDF relu par `pdf.js` porte le SIRET et le code service | `sansAllure` (`scripts/_allures-e2e.ts`) remet l'allure du jour en entrant et en sortant des deux suites qui la règlent |
+| `test-placer-mon-logo-e2e` : « Faites d'abord une facture » n'apparaît pas | la suite supposait un compte sans facture ; en batterie, une autre en a déjà fait une | la réponse « aucune facture » du serveur se pose dans la suite ; que le serveur la rende, `test-allure-de-la-facture-db.ts` le tient |
+| `test-reprise-chantier-e2e` : un chantier neuf se rouvre sur la fiche du client | `creerPuisFiche` rendait la main sur « Chargement… », avant que le devis existe : mesuré 6 fois sur 6, 0 fois sur 6 après | elle attend le devis (`scripts/_creer-chantier-e2e.ts`), pour les 104 suites qui l'emploient |
+
+Le même défaut ailleurs : `git grep -n "waitForURL(.*devis-complet" -- 'scripts/*e2e.ts'`
+rend 42 attentes ; celles qui lisent la base juste après n'y cherchent jamais un
+devis. `git grep -ln "documents/allure" -- 'scripts/*e2e*'` : quatre suites
+ouvrent l'allure, deux la règlent.
+
+Rejouées dans l'ordre de la batterie, les quatre suites concernées sont vertes.
+Les 107 suites que ces corrections touchent se rejouent ; leur résultat s'écrit ici.
+
+`npx tsx scripts/verifier-ce-qui-a-bouge.ts` refuse le rattrapage (« ce que le lot
+a changé atteint le niveau 3 » : une suite corrigée porte « devis » dans son nom).
+Une seconde batterie est donc due avant `main`, et elle attend ton « oui ».
+
 ## Ce qui reste ouvert
 
 | Quoi | Qui |
 |---|---|
-| la batterie, puis `main` | ton go |
+| la seconde batterie, puis `main` | ton « oui » |
 | un vrai grand ticket sur `app.cause.fr`, lu par Anthropic | toi, une fois en ligne |
 | réunir deux photos d'un même ticket de plus de 200 lignes | ta réponse ; une maquette d'abord |
 

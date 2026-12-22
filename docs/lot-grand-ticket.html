@@ -394,14 +394,41 @@
 <td>pas vérifiable ICI non plus : dit dans le verdict et dans ce qui reste ouvert ; la planche <code>appli/soignee/ticket-scan-automatique.html</code> porte encore l'ancien conseil, une planche déjà codée raconte le chemin (<code>CLAUDE.md</code> §3 bis)</td>
 </tr>
 </tbody></table></div>
+<h2 id="la-batterie-commune-du-22-décembre-2026">La batterie commune du 22 décembre 2026</h2>
+<p>Ta demande : <em>« Prend la session mise en page et la 6 avec toi et joue la batterie »</em>. Ce lot, celui du ticket coupé, « La même chose pour la facture » (<code>docs/lot-la-meme-chose-pour-la-facture.md</code>) et « Quatre choix sans banque » (<code>docs/lot-quatre-choix-sans-banque.md</code>), réunis avec le <code>main</code> du jour. Aucun conflit dans le code ; deux chapitres d'<code>ARCHITECTURE.md</code> portaient le numéro 756, celui de la session 6 est devenu le §759.</p>
+<p><code>npm run verifier:avant-livraison</code> : 764 suites base sur 764, <strong>263 suites navigateur sur 266</strong>, tout le reste vert, la connexion comprise. Les trois rouges sont dans les contrôles, aucun dans l'application :</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Le rouge</th>
+<th>La cause, et ce qui la prouve</th>
+<th>Ce qui a été corrigé</th>
+</tr></thead><tbody>
+<tr>
+<td><code>test-entreprises-et-sous-traitance-e2e</code> : « le SIRET manque au PDF »</td>
+<td>la suite de l'allure, jouée avant, laissait la facture en Merriweather dans la base commune à toutes les suites, et ce contrôle ne sait pas lire une police embarquée. Rejouées à deux, rouge à chaque fois ; le même PDF relu par <code>pdf.js</code> porte le SIRET et le code service</td>
+<td><code>sansAllure</code> (<code>scripts/_allures-e2e.ts</code>) remet l'allure du jour en entrant et en sortant des deux suites qui la règlent</td>
+</tr>
+<tr>
+<td><code>test-placer-mon-logo-e2e</code> : « Faites d'abord une facture » n'apparaît pas</td>
+<td>la suite supposait un compte sans facture ; en batterie, une autre en a déjà fait une</td>
+<td>la réponse « aucune facture » du serveur se pose dans la suite ; que le serveur la rende, <code>test-allure-de-la-facture-db.ts</code> le tient</td>
+</tr>
+<tr>
+<td><code>test-reprise-chantier-e2e</code> : un chantier neuf se rouvre sur la fiche du client</td>
+<td><code>creerPuisFiche</code> rendait la main sur « Chargement… », avant que le devis existe : mesuré 6 fois sur 6, 0 fois sur 6 après</td>
+<td>elle attend le devis (<code>scripts/_creer-chantier-e2e.ts</code>), pour les 104 suites qui l'emploient</td>
+</tr>
+</tbody></table></div>
+<p>Le même défaut ailleurs : <code>git grep -n "waitForURL(.<em>devis-complet" -- 'scripts/</em>e2e.ts'</code> rend 42 attentes ; celles qui lisent la base juste après n'y cherchent jamais un devis. <code>git grep -ln "documents/allure" -- 'scripts/<em>e2e</em>'</code> : quatre suites ouvrent l'allure, deux la règlent.</p>
+<p>Rejouées dans l'ordre de la batterie, les quatre suites concernées sont vertes. Les 107 suites que ces corrections touchent se rejouent ; leur résultat s'écrit ici.</p>
+<p><code>npx tsx scripts/verifier-ce-qui-a-bouge.ts</code> refuse le rattrapage (« ce que le lot a changé atteint le niveau 3 » : une suite corrigée porte « devis » dans son nom). Une seconde batterie est donc due avant <code>main</code>, et elle attend ton « oui ».</p>
 <h2 id="ce-qui-reste-ouvert">Ce qui reste ouvert</h2>
 <div class="tablewrap"><table><thead><tr>
 <th>Quoi</th>
 <th>Qui</th>
 </tr></thead><tbody>
 <tr>
-<td>la batterie, puis <code>main</code></td>
-<td>ton go</td>
+<td>la seconde batterie, puis <code>main</code></td>
+<td>ton « oui »</td>
 </tr>
 <tr>
 <td>un vrai grand ticket sur <code>app.cause.fr</code>, lu par Anthropic</td>
