@@ -72,6 +72,76 @@ const SCRIPT = `
 `;
 
 /**
+ * LES SUJETS ET LEURS VARIANTES (`o.sujets`) : une planche qui pose plusieurs
+ * choix, chacun avec « Aujourd'hui » et ses propositions. Chaque sujet est une
+ * étape ; sous les étapes, les variantes du sujet montré, et la phrase de
+ * celle qui est vue. La première variante d'un sujet est son étape : les états
+ * d'un sujet portent `etape` = son `va`. `sous` nomme les états qu'une
+ * variante ouvre plus loin (une feuille, un papier), qui la gardent allumée.
+ */
+const STYLE_VARIANTES = `
+.planche-variantes { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.planche-variantes button { min-height: 36px; padding: 0 13px; border-radius: 999px; border: 0; font: inherit; font-size: 13.5px; font-weight: 600;
+  background: transparent; box-shadow: inset 0 0 0 1px var(--atlas-line, rgba(28,28,26,0.12)); color: var(--atlas-inkSoft, #4a4a44); cursor: pointer; }
+.planche-variantes button[aria-current="true"] { box-shadow: inset 0 0 0 2px var(--atlas-ink, #1c1c1a); color: var(--atlas-ink, #1c1c1a); }
+.planche-variante-dit { margin: 8px 0 0; font-size: 14px; line-height: 1.4; color: var(--atlas-inkSoft, #4a4a44); letter-spacing: 0; text-transform: none; font-weight: 400; }
+[data-sujet][hidden] { display: none; }
+`;
+
+const attribut = (t) => String(t).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+
+function teteDesVariantes(sujets) {
+  return sujets
+    .map((s) => `<div data-sujet="${s.cle}" hidden><nav class="planche-variantes" aria-label="${attribut(s.mot)}">${s.variantes
+      .map((v) => `<button type="button" data-variante data-va="${v.va}" data-sous="${(v.sous ?? []).join(" ")}" data-phrase="${attribut(v.dit)}">${v.mot}</button>`)
+      .join("")}</nav><div class="planche-variante-dit" role="note"></div></div>`)
+    .join("");
+}
+
+// La variante allumée suit l'état montré. Une feuille de l'appli (son voile,
+// `.fixed.inset-0.z-40`) se cale sous la tête, et toucher son voile la
+// referme sur l'état que `data-planche-retour` nomme.
+const SCRIPT_VARIANTES = `
+(() => {
+  document.addEventListener("submit", (ev) => ev.preventDefault(), true);
+  const tete = document.querySelector(".planche-tete");
+  const barres = [...tete.querySelectorAll("[data-sujet]")];
+  const suivre = () => {
+    const vu = document.querySelector("[data-planche]:not([hidden])");
+    if (!vu) return;
+    const etape = vu.dataset.etape || vu.dataset.planche;
+    barres.forEach((b) => { const oui = b.querySelector("[data-variante]").dataset.va === etape; if (b.hidden === oui) b.hidden = !oui; });
+    tete.querySelectorAll("[data-variante]").forEach((x) => {
+      const oui = x.dataset.va === vu.dataset.planche || (x.dataset.sous || "").split(" ").includes(vu.dataset.planche);
+      x.setAttribute("aria-current", String(oui));
+      if (oui) x.closest("[data-sujet]").querySelector(".planche-variante-dit").textContent = x.dataset.phrase;
+    });
+  };
+  new MutationObserver((m) => { if (m.some((r) => r.target.matches("[data-planche]"))) suivre(); }).observe(document.body, { attributes: true, subtree: true, attributeFilter: ["hidden"] });
+  document.addEventListener("click", (ev) => {
+    if (ev.target.closest("label")?.querySelector("input")) { ev.stopImmediatePropagation(); return; }
+    const voile = ev.target.closest(".fixed.inset-0.z-40");
+    if (voile && !ev.target.closest(".atlas-feuille")) {
+      ev.preventDefault(); ev.stopImmediatePropagation();
+      const b = document.createElement("button");
+      if (voile.dataset.plancheRetour) b.dataset.va = voile.dataset.plancheRetour;
+      else b.dataset.dit = "Dans l’appli : la feuille se referme.";
+      document.body.append(b); b.click(); b.remove();
+    }
+  }, true);
+  const caler = () => document.querySelectorAll("[data-planche] .fixed.inset-0.z-40").forEach((o) => {
+    o.style.top = tete.offsetHeight + "px";
+    const f = o.querySelector(".atlas-feuille");
+    if (f) f.style.maxHeight = "100%";
+  });
+  caler();
+  addEventListener("resize", caler);
+  new ResizeObserver(caler).observe(tete);
+  suivre();
+})();
+`;
+
+/**
  * Le style de la racine figée, tel qu'il entre dans la planche.
  *
  * `--atlas-barre` y est la hauteur que la barre d'onglets a publiée en
@@ -90,7 +160,8 @@ export function styleDeLaRacine(styleHtml) {
  * @param {object} o
  * @param {string} o.css feuilles de l'appli
  * @param {{nom: string, etape?: string, corps: {html: string, classeBody: string, styleHtml: string}}[]} o.etats
- * @param {{va: string, mot: string}[]} o.etapes
+ * @param {{va: string, mot: string}[]} [o.etapes] sans `o.sujets`
+ * @param {{cle: string, mot: string, variantes: {va: string, mot: string, dit: string, sous?: string[]}[]}[]} [o.sujets]
  * @param {string} o.titre
  * @param {string} o.surtitre
  * @param {Function} o.retouches exécutée dans la page, reçoit `etat(nom)`
@@ -98,16 +169,17 @@ export function styleDeLaRacine(styleHtml) {
  */
 export async function composer(o) {
   const premier = o.etats[0].corps;
+  const etapes = o.sujets ? o.sujets.map((s) => ({ va: s.variantes[0].va, mot: s.mot })) : o.etapes;
   const blocs = o.etats
     .map((e) => `<div data-planche="${e.nom}"${e.etape ? ` data-etape="${e.etape}"` : ""}>${e.corps.html}</div>`)
     .join("\n");
   const brut = `<!doctype html><html lang="fr" style="${styleDeLaRacine(premier.styleHtml)}"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>${o.titre}</title>
-<style>${o.css}</style><style>${STYLE_PLANCHE}</style></head>
+<style>${o.css}</style><style>${STYLE_PLANCHE}${o.sujets ? STYLE_VARIANTES : ""}</style></head>
 <body class="${premier.classeBody}">
 <header class="planche-tete"><p>${o.surtitre}</p><h1>${o.titre}</h1>
-<nav class="planche-etapes" aria-label="Étapes">${o.etapes.map((e) => `<button type="button" data-va="${e.va}">${e.mot}</button>`).join("")}</nav></header>
+<nav class="planche-etapes" aria-label="Étapes">${etapes.map((e) => `<button type="button" data-va="${e.va}">${e.mot}</button>`).join("")}</nav>${o.sujets ? teteDesVariantes(o.sujets) : ""}</header>
 ${blocs}
 <div class="planche-dit" role="status"></div>
 </body></html>`;
@@ -120,7 +192,7 @@ ${blocs}
   );
   let html = await page.evaluate(() => document.documentElement.outerHTML);
   await nav.close();
-  html = `<!doctype html>\n${html.replace("</body>", `<script>${o.scriptEnPlus ?? ""}${SCRIPT}</script></body>`)}`;
+  html = `<!doctype html>\n${html.replace("</body>", `<script>${o.sujets ? SCRIPT_VARIANTES : ""}${o.scriptEnPlus ?? ""}${SCRIPT}</script></body>`)}`;
   writeFileSync(o.sortie, html);
   return html.length;
 }
