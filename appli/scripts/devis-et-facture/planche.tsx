@@ -7,11 +7,10 @@ import { createRoot } from "react-dom/client";
 import AllureClient from "@/app/reglages/documents/allure/AllureClient";
 import PlacerClient from "@/app/reglages/documents/allure/placer/PlacerClient";
 import BarreEnregistrer from "@/components/atlas/BarreEnregistrer";
-import PastilleAjout from "@/components/atlas/PastilleAjout";
 import Picto from "@/components/atlas/reglages/Picto";
-import { ALLURE_PAR_DEFAUT, typographieDe } from "@/lib/allure-documents";
+import { encreSurFond, typographieDe } from "@/lib/allure-documents";
 import { colors, voile } from "@/lib/design-tokens";
-import { abonner, aValider, courant, laVersion, montre, montrer, pareils, reprendre, valider, type Quoi } from "./memoire";
+import { abonner, aValider, courant, laVersion, montre, montrer, pareils, reprendre, reprises, valider, type Quoi } from "./memoire";
 
 const useMemoire = () => useSyncExternalStore(abonner, laVersion);
 const NOMS: Record<Quoi, string> = { devis: "Devis", facture: "Facture" };
@@ -123,8 +122,8 @@ function Planche() {
     <>
       {createPortal(
         ecran === "allure" ? (
-          // La clef : chaque document rouvre l'écran sur ses propres réglages.
-          <AllureClient key={`${montre.quoi}`} allureInitiale={allure} logosInitiaux={logos} placesInitiales={places} fondInitial={fond} entrepriseNom="Atelier Démo" formatNumero={null} />
+          // La clef : chaque document, et chaque recopie, rouvre l'écran sur ses réglages.
+          <AllureClient key={`${montre.quoi}-${reprises}`} allureInitiale={allure} logosInitiaux={logos} placesInitiales={places} fondInitial={fond} entrepriseNom="Atelier Démo" formatNumero={null} />
         ) : (
           <PlacerClient key={`placer-${montre.quoi}`} logos={logos} placesInitiales={places} fondInitial={fond} typographie={typographieDe(allure.typographie).fichiers} />
         ),
@@ -142,20 +141,21 @@ globalThis.__planche = {
   quoi: () => montre.quoi,
   titre: () => NOMS[montre.quoi].toUpperCase(),
   photo: (q: Quoi) => void (montre.photo = q),
+  page: () => (montre.quoi === "facture" ? "La première page de votre facture" : "La première page de votre devis"),
   aller,
   motDeLaBarre: "",
   pagesDuFond: <T extends readonly [string, string]>(pages: readonly T[]) =>
     montre.quoi === "facture" ? [["document", "Sur la facture"] as unknown as T] : pages.map((p) => (p[0] === "document" ? (["document", "Sur le devis"] as unknown as T) : p)),
   papier: () => {
     const { allure } = courant();
-    const cle = `${montre.quoi}-${allure.typographie === ALLURE_PAR_DEFAUT.typographie ? "origine" : "photo"}`;
-    globalThis.__pageAPeindre = globalThis.__donnees.pages[cle]!.url;
+    const cle = `${montre.quoi}-${typographieDe(allure.typographie).clef}`;
+    globalThis.__pageAPeindre = { url: globalThis.__donnees.pages[cle]!.url, encre: encreSurFond(allure.fond).encre, accent: allure.accent };
     return { ok: true, status: 200, json: async () => ({ pdf: btoa("page"), enTete: globalThis.__donnees.pages[cle]!.enTete, fond: allure.fond, services: null }) };
   },
 };
 declare global {
   var __planche: Record<string, unknown> & { motDeLaBarre: string };
-  var __pageAPeindre: string;
+  var __pageAPeindre: { url: string; encre: string; accent: string };
 }
 
 // Ce qui n'est pas de ces deux écrans le dit, sans mener nulle part.

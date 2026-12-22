@@ -103,7 +103,7 @@ type Reprise =
 
 /** Une planche n'a pas d'IA : la photo n'est pas lue, et elle dit ce qu'elle ferait. */
 export async function reprendreAllurePhotoAction(_f: FormData): Promise<Reprise> {
-  const quoi = montre.photo === "facture" ? "votre facture, sans toucher au devis" : "votre devis, sans toucher à la facture";
+  const quoi = montre.photo === "facture" ? "l'allure de votre facture, sans toucher à celle du devis" : "l'allure de votre devis, sans toucher à celle de la facture";
   return { ok: false, raison: `Sur cette planche, la photo n'est pas lue. Dans l'appli, elle réglera ${quoi}.` };
 }
 

@@ -66,8 +66,11 @@ export function montrer(quoi: Quoi) {
   prevenir();
 }
 export const pareils = () => pareil(brouillon.devis, brouillon.facture);
+/** Combien de fois l'un a recopié l'autre : l'écran se rouvre à chaque fois. */
+export let reprises = 0;
 export function reprendre(de: Quoi, vers: Quoi) {
   brouillon[vers] = structuredClone(brouillon[de]);
+  reprises++;
   prevenir();
 }
 export const aValider = () => (["devis", "facture"] as const).filter((q) => !pareil(brouillon[q], valide[q]));

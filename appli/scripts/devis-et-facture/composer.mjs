@@ -7,6 +7,10 @@
 // composants de l'appli, retouchés ici, chaque retouche refusée si son point
 // d'accroche a bougé. Rien ne s'enregistre nulle part.
 //
+// Les deux logos sont inventés, tirés du dépôt par `logo-a-sa-place/logo-en-png.mjs` :
+// `logo-a-sa-place/logo-demo.svg` (avant) et `photo-reprend-le-logo/logo-photo.svg`
+// (la photo).
+//
 // Usage : node appli/scripts/devis-et-facture/composer.mjs <dossier> <logo-d-avant.png> <logo-de-la-photo.png>
 import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
@@ -24,6 +28,7 @@ const enPng = (f) => `data:image/png;base64,${readFileSync(f).toString("base64")
 // ─── Les retouches : [ce qui est dans l'appli, ce que la planche y met] ─────
 const RETOUCHES = {
   "allure/AllureClient.tsx": [
+    ["Elle habille votre devis et votre facture. La feuille", "Votre devis et votre facture ont chacun la leur. La feuille"],
     ["        <Feuille\n          allure={allure}", "        {globalThis.__planche.onglets()}\n        <Feuille\n          allure={allure}"],
     ['      <Paquet titre="Mon logo">', '      {globalThis.__planche.memeChose()}\n      <Paquet titre="Mon logo">'],
     ['ecrireNumero(formatNumero, "devis",', "ecrireNumero(formatNumero, globalThis.__planche.quoi(),"],
@@ -31,6 +36,7 @@ const RETOUCHES = {
     ["      <Enregistre enCours={enCours} />", '      <div style={{ height: 70 }} />'],
   ],
   "allure/placer/PlacerClient.tsx": [
+    ['aria-label="La première page de votre devis"', "aria-label={globalThis.__planche.page()}"],
     ['await fetch("/api/reglages/papier-a-placer", { credentials: "same-origin", cache: "no-store" })', "globalThis.__planche.papier()"],
     ["{PAGES_DU_FOND.map(", "{globalThis.__planche.pagesDuFond(PAGES_DU_FOND).map("],
     ["      <Enregistre enCours={enCours} />", '      <div style={{ height: 70 }} />'],
@@ -60,12 +66,18 @@ const FAUX = {
     export default function Link({ href, ...p }) { return createElement("a", { ...p, href, onClick: (e) => { e.preventDefault(); globalThis.__planche.aller("placer"); } }); }`,
   "next/image": `import { createElement } from "react";
     export default function Image({ unoptimized, priority, ...p }) { return createElement("img", p); }`,
-  // La page du papier est rendue d'avance (\`rendre.mts\`), son blanc transparent.
-  "pdfjs-dist/webpack.mjs": `const peindre = (viewport, canvas, canvasContext) => { const im = new Image(); im.src = globalThis.__pageAPeindre;
-      return im.decode().then(() => canvasContext.drawImage(im, 0, 0, canvas.width, canvas.height)); };
+  // La page du papier est rendue d'avance (\`rendre.mts\`) : son blanc devient
+  // transparent, son rouge l'accent choisi, le reste l'encre du fond choisi.
+  "pdfjs-dist/webpack.mjs": `const rvb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+    const peindre = async (canvas, x) => { const { url, encre, accent } = globalThis.__pageAPeindre; const im = new Image(); im.src = url; await im.decode();
+      x.drawImage(im, 0, 0, canvas.width, canvas.height);
+      const d = x.getImageData(0, 0, canvas.width, canvas.height), p = d.data, e = rvb(encre), a = rvb(accent);
+      for (let i = 0; i < p.length; i += 4) { const force = 255 - Math.min(p[i], p[i + 1], p[i + 2]);
+        const c = p[i] - p[i + 1] > force / 2 ? a : e; p[i] = c[0]; p[i + 1] = c[1]; p[i + 2] = c[2]; p[i + 3] = force; }
+      x.putImageData(d, 0, 0); };
     export const getDocument = ({ data }) => ({ promise: data.length > 4 ? Promise.reject(new Error("pdf")) : Promise.resolve({ destroy: async () => {}, getPage: async () => ({
       getViewport: ({ scale }) => ({ width: 595.28 * scale, height: 841.89 * scale }),
-      render: ({ canvas, canvasContext, viewport }) => ({ promise: peindre(viewport, canvas, canvasContext) }) }) }) });`,
+      render: ({ canvas, canvasContext, viewport }) => ({ promise: peindre(canvas, canvasContext) }) }) }) });`,
   // La photo n'est pas lue : rien à redresser.
   "@/components/atlas/photo-du-devis": `export const preparerLeDocument = async (f) => ({ envoi: f, page: null }); export const logoEnPng = async () => null;`,
 };
@@ -106,7 +118,7 @@ const script = r.outputFiles[0].text;
 const oubli = script.match(/\/api\/(?!v)[a-z-]+/g);
 if (oubli) throw new Error(`Une adresse du serveur reste dans la planche : ${[...new Set(oubli)].join(", ")}`);
 
-// ─── Les données : images, polices, pages au blanc transparent ──────────────
+// ─── Les données : images, polices, pages du papier ─────── ──────────────
 const DOSSIER = path.join(RACINE, "src/server/pdf/polices");
 const polices = Object.fromEntries(
   readdirSync(DOSSIER).filter((f) => f.endsWith(".ttf")).map((f) => [f, `data:font/ttf;base64,${readFileSync(path.join(DOSSIER, f)).toString("base64")}`])
@@ -114,33 +126,18 @@ const polices = Object.fromEntries(
 const enTetes = JSON.parse(readFileSync(`${S}/en-tetes.json`, "utf8"));
 const nav = await lancer();
 const page = await nav.newPage();
-const lire = (src, blancTransparent) =>
-  page.evaluate(
-    async ([src, transparent]) => {
-      const im = new Image();
-      im.src = src;
-      await im.decode();
-      const c = document.createElement("canvas");
-      c.width = im.naturalWidth;
-      c.height = im.naturalHeight;
-      const x = c.getContext("2d");
-      x.drawImage(im, 0, 0);
-      if (transparent) {
-        const d = x.getImageData(0, 0, c.width, c.height);
-        const p = d.data;
-        for (let i = 0; i < p.length; i += 4) {
-          const a = 255 - Math.min(p[i], p[i + 1], p[i + 2]);
-          if (a) for (let j = 0; j < 3; j++) p[i + j] = Math.max(0, 255 - ((255 - p[i + j]) * 255) / a);
-          p[i + 3] = a;
-        }
-        x.putImageData(d, 0, 0);
-      }
-      return { url: transparent ? c.toDataURL("image/png") : src, taille: { largeur: c.width, hauteur: c.height } };
-    },
-    [src, blancTransparent]
-  );
-const donnees = { images: { "logo-d-avant": await lire(enPng(LOGO_D_AVANT), false), "logo-de-la-photo": await lire(enPng(LOGO_DE_LA_PHOTO), false) }, polices, pages: {} };
-for (const [cle, enTete] of Object.entries(enTetes)) donnees.pages[cle] = { url: (await lire(enPng(`${S}/${cle}.png`), true)).url, enTete };
+const lire = async (fichier) => {
+  const url = enPng(fichier);
+  const taille = await page.evaluate(async (src) => {
+    const im = new Image();
+    im.src = src;
+    await im.decode();
+    return { largeur: im.naturalWidth, hauteur: im.naturalHeight };
+  }, url);
+  return { url, taille };
+};
+const donnees = { images: { "logo-d-avant": await lire(LOGO_D_AVANT), "logo-de-la-photo": await lire(LOGO_DE_LA_PHOTO) }, polices, pages: {} };
+for (const [cle, enTete] of Object.entries(enTetes)) donnees.pages[cle] = { url: enPng(`${S}/${cle}.png`), enTete };
 await nav.close();
 
 // ─── La page ────────────────────────────────────────────────────────────────

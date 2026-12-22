@@ -1,6 +1,6 @@
 # Planche : la même chose pour la facture
 
-22 décembre 2026. Niveau 1 (`npm run niveau` : rien qui s'exécute). Rien dans `src/`.
+22 décembre 2026. Niveau 2 (`npm run niveau`, lot commité : les scripts de la planche passent par `tsc`). Rien dans `src/`.
 
 ## La demande
 
@@ -27,23 +27,59 @@
 
 **Ce qui est supprimé** : rien, la planche est neuve. Au code, partiront la ligne « Enregistré au fur et à mesure » de ces deux écrans et l'enregistrement à chaque geste.
 
-**Fait autrement que d'habitude** : les vrais composants `AllureClient` et `PlacerClient` tournent dans l'enveloppe du vrai écran figé, leurs actions tenues en mémoire (`actions.ts`), au lieu d'un dessin retouché. `composer.mjs` s'arrête si un point d'accroche a bougé dans `src/`. **Ce que la planche ne fait pas** : lire une photo (elle le dit), et, sur « Placer », récrire la page dans une autre police que celle de la photo ou celle d'origine.
+**Fait autrement que d'habitude** : les vrais composants `AllureClient` et `PlacerClient` tournent dans l'enveloppe du vrai écran figé, leurs actions tenues en mémoire (`actions.ts`), au lieu d'un dessin retouché. `composer.mjs` s'arrête si un point d'accroche a bougé dans `src/`. **Ce que la planche ne fait pas** : lire une photo (elle le dit).
 
 ## Ce que le code devra toucher
 
-Tiré de `grep -rnE "docPlaces|docAccent|docFond\b|docTypographie|sesLogos|logosDocuments" src`, à refaire au codage :
+Les fichiers de l'inventaire ci-dessous, à relire au codage :
 
 - `schema.ts` et une migration qui étend : l'allure, les places, le logo et le fond de la facture. Vides, la facture porte l'allure commune d'aujourd'hui ; au premier réglage du devis seul, elle garde ce qu'elle portait, comme sur la planche.
 - `entreprises.ts`, `logos-documents.ts`, `lire-allure-devis.ts`, `reglages/documents/actions.ts` : dire de quel document on parle.
 - `factures.ts` : l'émission, la page du client et la facture d'exemple prennent l'allure de la facture. Une facture déjà émise ne change pas. L'avoir suit la facture (`avoirs.ts:138`, déjà ainsi).
 - `api/fichiers/[...key]/route.ts` (le droit de lire l'image) et `export-entreprise.ts`.
+- **Les mentions** (validité, acompte, bas de page) que la photo reprend sont celles de l'entreprise, communes aux deux documents (`lire-allure-devis.ts:421`). Une photo de la facture les changera donc aussi pour le devis, sauf s'il en veut deux jeux.
+- Le contrat d'entretien (`contrats-entretien.ts:452`) prend l'allure commune : il suivra celle du devis, sauf avis contraire.
+- Le titre « L'allure de mes devis » reste, sur la planche, au-dessus de l'onglet « Facture ».
 - Un même fichier d'image servira aux deux : l'effacer au « Changer » de l'un ne doit pas l'enlever à l'autre.
+
+## Les inventaires
+
+| Liste | Commande qui l'a tirée du code | Nombre |
+|---|---|---|
+| fichiers du lot | `git diff --name-only origin/main` | 14 |
+| fichiers de `src/` qui lisent ou écrivent l'allure, les places ou les logos | `grep -rlE "docPlaces\|docAccent\|docFond\b\|docTypographie\|sesLogos\|logosDocuments\|allureDesDocuments" src` | 18 |
+| pages du papier rendues | `npx tsx appli/scripts/devis-et-facture/rendre.mts` (chaque police de `TYPOGRAPHIES`, deux documents) | 36 |
+
+## Ce que chaque modification peut casser ailleurs
+
+| Modification | Le même défaut ailleurs | Qui emploie ce qui a été touché | Ce qui y a été joué |
+|---|---|---|---|
+| `appli/scripts/devis-et-facture/`, neuf | sans objet, rien n'est corrigé | personne : `git grep devis-et-facture` ne rend que le lot | `npm run verifier:avant-fusion`, `parcourir.mjs` |
+| `appli/essais.html`, un lien de plus | sans objet | le site des planches | l'adresse publiée, après la poussée |
 
 ## Les contrôles
 
-- `node appli/scripts/devis-et-facture/parcourir.mjs` : 33 vérifications, toutes vertes. Le parcours entier sur téléphone, chaque réglage de la facture, et le devis identique à la fin.
-- `npx tsc --noEmit` : aucune erreur.
+- `node appli/scripts/devis-et-facture/parcourir.mjs` : 44 vérifications, toutes vertes. Le parcours entier sur téléphone, chaque réglage de la facture, et le devis identique à la fin.
+- `npm run verifier:avant-fusion` : exigé par le garde-fou, qui refuse la poussée sans son vert.
 - Batterie : pas jouée, aucun code de l'appli ne change. Son iPhone : pas vérifié ici.
+
+## La revue indépendante
+
+| Ce qu'elle a cherché | Ce qu'elle a trouvé | Ce que la session en a fait |
+|---|---|---|
+| les textes qui supposent une seule allure | « Elle habille votre devis et votre facture » contredisait les onglets ; la page de la facture s'annonçait « votre devis » | corrigés (`composer.mjs`, `RETOUCHES`) |
+| régler tout ce qu'on peut régler | sur « Placer », la page gardait la police et l'accent de la photo | corrigé : chaque police est rendue, l'accent et l'encre suivent |
+| la photo de la facture | elle promettait de ne pas toucher au devis, or les mentions sont communes | la phrase ne parle plus que de l'allure ; la question est écrite plus haut |
+| les boutons jamais touchés par le parcours | huit repères, dont « La même chose que le devis » depuis la facture | tous touchés ; **le dernier cachait un vrai défaut**, l'écran ne se redessinait pas : corrigé (`reprises`) |
+| le code mort | un import jamais employé | retiré |
+| refaire la planche | l'origine des deux logos n'était pas dite | écrite en tête de `composer.mjs` |
+| les inventaires | absents | cette section et la précédente |
+| ce qu'elle n'a pas pu vérifier | la page composée, le parcours, les types, l'adresse | joués par la session, l'adresse après la poussée |
+
+## La mesure
+
+- trouvé par la revue : 9
+- trouvé par le patron après livraison : 0
 
 ## Ce qui reste ouvert
 

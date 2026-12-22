@@ -2,17 +2,16 @@
 // « La même chose pour la facture » : l'écran « Placer mon logo » les découpe
 // et les remet en page sous le doigt. Sans base ni serveur, la fabrique seule.
 //
-// Deux allures par document : celle que la photo a donnée au devis, et celle
-// d'origine que la facture porte encore. Sur fond blanc : la planche rend le
-// blanc transparent, l'écran peint le fond dessous.
+// Chaque police que l'écran propose, pour chaque document. Le fond est blanc et
+// l'accent rouge vif : la planche rend le blanc transparent et remplace le
+// rouge par l'accent choisi, donc la page suit chaque réglage.
 //
 // Usage : npx tsx appli/scripts/devis-et-facture/rendre.mts <dossier>
 import { execFileSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { composerDevisPdf, type DevisPdfData } from "../../../src/server/pdf/devis-pdf";
 import { composerFacturePdf, type FacturePdfData } from "../../../src/server/pdf/facture-pdf";
-import { ALLURE_PAR_DEFAUT } from "../../../src/lib/allure-documents";
-import { ALLURE_DE_LA_PHOTO } from "./depart";
+import { TYPOGRAPHIES } from "../../../src/lib/allure-documents";
 
 const S = process.argv[2]!;
 mkdirSync(S, { recursive: true });
@@ -40,18 +39,30 @@ const DEVIS: DevisPdfData = { ...commun, numeroCommercial: "2026-000012", numero
 const FACTURE: FacturePdfData = { ...commun, numeroCommercial: "F2026-000012", dateEmission: "2026-12-18", dateEcheance: "2027-01-17", numeroDevis: "2026-000012" };
 
 const enTetes: Record<string, unknown> = {};
-for (const [allureNom, allure] of [["photo", ALLURE_DE_LA_PHOTO], ["origine", { ...ALLURE_PAR_DEFAUT }]] as const) {
-  const options = { allure: { ...allure, fond: "#ffffff" } };
+for (const { clef } of TYPOGRAPHIES) {
+  const options = { allure: { typographie: clef, fond: "#ffffff", accent: "#ff0000" } };
   for (const [nom, r] of [
     ["devis", await composerDevisPdf(DEVIS, options)],
     ["facture", await composerFacturePdf(FACTURE, options)],
   ] as const) {
     if (!r.trace.enTete) throw new Error(`${nom} : la fabrique n'a pas tracé l'en-tête`);
-    const cle = `${nom}-${allureNom}`;
+    const cle = `${nom}-${clef}`;
     writeFileSync(`${S}/${cle}.pdf`, r.pdf);
     execFileSync("pdftocairo", ["-png", "-singlefile", "-f", "1", "-r", "144", `${S}/${cle}.pdf`, `${S}/${cle}`]);
     enTetes[cle] = r.trace.enTete;
   }
 }
 writeFileSync(`${S}/en-tetes.json`, JSON.stringify(enTetes));
-console.log("4 pages rendues :", Object.keys(enTetes).join(", "));
+// Huit gris et huit rouges suffisent à du texte, et la planche s'ouvre sur un
+// téléphone. La palette se donne : choisie par l'outil, elle perdait le rouge.
+execFileSync("python3", ["-c", `
+import sys, glob
+from PIL import Image
+p = Image.new("P", (1, 1))
+n = [round(i * 255 / 7) for i in range(8)]
+p.putpalette([v for i in n for v in (i, i, i)] + [v for i in n for v in (255, i, i)])
+for f in glob.glob(sys.argv[1] + "/*-*.png"):
+    if "devis-" in f or "facture-" in f:
+        Image.open(f).convert("RGB").quantize(palette=p, dither=Image.Dither.NONE).save(f, optimize=True)
+`, S]);
+console.log(`${Object.keys(enTetes).length} pages rendues`);
