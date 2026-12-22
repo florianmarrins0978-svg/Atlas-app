@@ -23,15 +23,11 @@ import { composerDossierComptable, type DonneesDossier, type LignePourLeDossier 
 import type { RangDuRegistre } from "../../../src/lib/dossier-du-comptable";
 import { ecrituresDuDossier } from "../../../src/lib/fec-import";
 import type { Correction } from "../../../src/lib/ecritures-correctives";
+import { l, ticket } from "../_lignes-du-dossier-fictif";
 
 const S = resolve(process.argv[2]!);
 mkdirSync(S, { recursive: true });
 const RACINE = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
-
-const base = { tvaNonLue: false, tiers: null, pieceDate: null, achat: true, facture: null, justificatif: "ticket" as const, pieceEnMots: "Ticket", ticketPerdu: false, motif: null, ecart: { genre: "inconnu" as const } };
-const ticket = (fournisseur: string, date: string, totalTtc: string, tva: string) => ({ genre: "ticket" as const, fournisseur, facture: false, date, totalTtc, tva, photo: null, photoNette: null, lignes: null });
-const l = (x: Partial<LignePourLeDossier> & { ref: string; jour: string; libelle: string; ttc: number }): LignePourLeDossier =>
-  ({ sens: "sortie", ht: x.ttc, tva: 0, cle: "aClasser", compte: "471", compteTva: null, piece: null, ...base, ...x }) as LignePourLeDossier;
 
 const paiement = { numero: "F2026-000047", client: "M. Petit", tvaDue: 20000, paiement: { moyen: "virement" as const, montant: 120000, cle: "banque" as const } };
 const lignes: LignePourLeDossier[] = [

@@ -126,6 +126,8 @@
 <li><strong>« Encaissé », en première page</strong> : il reste à +1 200,00 € dans les quatre états. L'annulation n'y est pas retranchée (<code>encaisseDuDossier</code>, <code>src/lib/dossier-du-comptable.ts:316</code>) : additionnés, novembre et décembre comptent 600,00 € que le client n'a pas payés. Laissé tel quel ici : c'est votre choix, à dire avec A, B ou C.</li>
 <li><strong>Une annulation ne doit pas compter dans « Dépenses »</strong> : passée au PDF comme une sortie ordinaire, elle ajouterait 600,00 € (<code>estUneDepense</code>). La planche l'en écarte ; le code aura besoin d'une donnée à part.</li>
 <li><strong>« Acompte » et « dossier de novembre » ne sont pas dans l'annulation</strong> (<code>Correction</code>) : le premier se lit sur le règlement retiré (<code>nomAcompte</code>, <code>reglements_retires</code>), le second sur l'arrêt qui l'avait rangé. Un dossier qui n'est pas un mois plein dira ses dates.</li>
+<li><strong>La dernière phrase du registre</strong> (« Chaque facture se retrouve sous son numéro dans l'onglet Ventes de l'Excel ») est fausse pour une facture d'avant, déjà aujourd'hui sous « facturées avant » : l'onglet ne porte que les ventes de la période. C en ajoute un cas ; la phrase est à corriger avec le code.</li>
+<li><strong>Au 471</strong>, la ligne de A ou B partagerait la page « À classer » avec des lignes de banque : le signe du total s'y lit sur la première ligne.</li>
 <li><strong>Une annulation qui ne touche pas le client</strong> (<code>reprise</code>) n'a pas de « Reste dû » qui change ; une facture sans registre ce mois-là devra l'ouvrir.</li>
 </ul>
 <h2 id="ce-que-la-correction-a-supprimé">Ce que la correction a supprimé</h2>
@@ -141,7 +143,7 @@
 <tr>
 <td>fichiers du lot</td>
 <td><code>git diff --name-only origin/main...HEAD</code></td>
-<td>9</td>
+<td>13</td>
 </tr>
 <tr>
 <td>états de la planche</td>
@@ -172,6 +174,12 @@
 <td><code>ls appli/scripts/apport-sur-le-pdf</code> : le modèle, qui réécrivait un texte par-dessus la page ; ici une copie du code, qui lève si un repère a disparu</td>
 <td><code>git grep -n "annulations-sur-le-pdf" -- scripts src</code> : aucun appelant</td>
 <td>joués de bout en bout ; <code>npx tsc --noEmit</code></td>
+</tr>
+<tr>
+<td><code>appli/scripts/_lignes-du-dossier-fictif.ts</code>, sorti de <code>apport-sur-le-pdf/exemple.ts</code></td>
+<td><code>grep -ln "_lignes-du-dossier-fictif" appli/scripts/*/exemple.ts</code> : 2</td>
+<td>les deux <code>exemple.ts</code></td>
+<td><code>apport-sur-le-pdf/exemple.ts</code> joué avant et après : même PDF « aujourd'hui ». Il s'arrête ensuite, avant comme après, sur « Le bandeau est introuvable » : son choix a été codé le 21 décembre, sa planche garde ses images</td>
 </tr>
 <tr>
 <td><code>appli/essais.html</code>, un lien de plus</td>
@@ -215,11 +223,47 @@
 </tbody></table></div>
 <h2 id="la-revue-indépendante">La revue indépendante</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
-<p>@@REVUE@@</p>
+<p>Le skill <code>revue-des-oublis</code>, un agent en lecture seule qui ne voyait pas la conversation. Cinq trouvailles, chacune relue dans le code.</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Ce qu'elle a cherché</th>
+<th>Ce qu'elle a trouvé</th>
+<th>Ce que la session en a fait, et ce qu'elle a lu pour le dire</th>
+</tr></thead><tbody>
+<tr>
+<td>les chiffres : <code>sed -n 310,318p src/lib/dossier-du-comptable.ts</code></td>
+<td>1. « Encaissé » reste à +1 200,00 € et la planche n'en dit rien</td>
+<td>corrigé : A, B et C disent « Encaissé ne change pas » (<code>composer.mjs</code>) ; le choix est dans « Ce que le code devra trancher »</td>
+</tr>
+<tr>
+<td><code>grep -n "onglet Ventes de l'Excel" src/server/pdf/dossier-comptable-pdf.ts</code></td>
+<td>2. la dernière phrase du registre est fausse pour la facture de novembre</td>
+<td>écarté de la planche, qui montre la phrase du code ; inscrit dans « Ce que le code devra trancher » (<code>dossier-comptable.ts:460</code> : l'Excel reçoit <code>ventes.periode</code>)</td>
+</tr>
+<tr>
+<td><code>grep -n "planche" docs/lot-reglement-retire-apres-l-arret.md</code></td>
+<td>3. le document du lot d'origine disait encore « une planche d'abord »</td>
+<td>corrigé : ses deux lignes renvoient ici, sa page est réécrite</td>
+</tr>
+<tr>
+<td><code>grep -n '@@' docs/lot-planche-annulations-sur-le-pdf.md</code></td>
+<td>4. des repères à remplir</td>
+<td>corrigé : ce tableau, le contrôle et la mesure</td>
+</tr>
+<tr>
+<td><code>grep -n 'const base = ' appli/scripts/a*-sur-le-pdf/exemple.ts</code></td>
+<td>5. trois définitions recopiées de la planche de l'apport</td>
+<td>corrigé : <code>appli/scripts/_lignes-du-dossier-fictif.ts</code>, lu par les deux</td>
+</tr>
+<tr>
+<td>ce qu'elle n'a pas pu vérifier</td>
+<td>le 471 et la <code>reprise</code>, les contrôles, les boutons, l'adresse</td>
+<td>lus : <code>annulationDuReglement</code> (<code>src/lib/ecritures-correctives.ts</code>), les deux cas sont dans « Ce que le code devra trancher » ; contrôles et boutons : voir « Les contrôles » ; l'adresse se vérifie après la poussée</td>
+</tr>
+</tbody></table></div>
 <h2 id="la-mesure">La mesure</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
-<li>trouvé par la revue : @@N@@</li>
+<li>trouvé par la revue : 5</li>
 <li>trouvé par le patron après livraison : 0</li>
 </ul>
 <h2 id="ce-qui-reste-ouvert-et-qui-le-tranche">Ce qui reste ouvert, et qui le tranche</h2>

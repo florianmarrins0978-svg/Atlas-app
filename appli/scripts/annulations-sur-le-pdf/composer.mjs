@@ -21,9 +21,9 @@ const figure = (fichier, legende) => {
 };
 const ETATS = [
   { nom: "aujourdhui", mot: "Aujourd’hui", dit: "L’acompte de 600,00 € par chèque de Mme Durand, rangé en novembre, a été retiré le 9 décembre. Le PDF de décembre n’en dit rien.", morceaux: [["sommaire", "Page 1"], ["registre", "Page 2"]] },
-  { nom: "a", mot: "A", dit: "A : une page « Chèques à encaisser », 5112, avec la ligne de l’acompte retiré.", morceaux: [["5112", "Page 6"], ["sommaire", "Page 1"]] },
-  { nom: "b", mot: "B", dit: "B : la page de A, et « Les annulations » au sommaire.", morceaux: [["sommaire", "Page 1"], ["5112", "Page 6"]] },
-  { nom: "c", mot: "C", dit: "C : « Les annulations » au sommaire, et un tableau sous le registre des ventes, avec ce que le client redoit.", morceaux: [["sommaire", "Page 1"], ["registre", "Page 2"]] },
+  { nom: "a", mot: "A", dit: "A : une page « Chèques à encaisser », 5112, avec la ligne de l’acompte retiré. « Encaissé » ne change pas.", morceaux: [["5112", "Page 6"], ["sommaire", "Page 1"]] },
+  { nom: "b", mot: "B", dit: "B : la page de A, et « Les annulations » au sommaire. « Encaissé » ne change pas.", morceaux: [["sommaire", "Page 1"], ["5112", "Page 6"]] },
+  { nom: "c", mot: "C", dit: "C : « Les annulations » au sommaire, et un tableau sous le registre des ventes, avec ce que le client redoit. « Encaissé » ne change pas.", morceaux: [["sommaire", "Page 1"], ["registre", "Page 2"]] },
 ];
 
 await composer({

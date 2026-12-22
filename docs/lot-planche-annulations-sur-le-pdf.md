@@ -57,6 +57,12 @@ votre comptable : si elle pointe compte par compte, B lui parlera mieux.
   (`Correction`) : le premier se lit sur le règlement retiré (`nomAcompte`,
   `reglements_retires`), le second sur l'arrêt qui l'avait rangé. Un dossier qui
   n'est pas un mois plein dira ses dates.
+- **La dernière phrase du registre** (« Chaque facture se retrouve sous son
+  numéro dans l'onglet Ventes de l'Excel ») est fausse pour une facture d'avant,
+  déjà aujourd'hui sous « facturées avant » : l'onglet ne porte que les ventes
+  de la période. C en ajoute un cas ; la phrase est à corriger avec le code.
+- **Au 471**, la ligne de A ou B partagerait la page « À classer » avec des
+  lignes de banque : le signe du total s'y lit sur la première ligne.
 - **Une annulation qui ne touche pas le client** (`reprise`) n'a pas de « Reste
   dû » qui change ; une facture sans registre ce mois-là devra l'ouvrir.
 
@@ -68,7 +74,7 @@ Rien : une planche, aucune ligne de `src/`.
 
 | Liste | Commande qui l'a tirée du code | Nombre |
 |---|---|---|
-| fichiers du lot | `git diff --name-only origin/main...HEAD` | 9 |
+| fichiers du lot | `git diff --name-only origin/main...HEAD` | 13 |
 | états de la planche | `grep -o '<div data-planche="' appli/soignee/annulations-sur-le-pdf.html \| wc -l` | 4 |
 | comptes où une annulation peut aller | `grep -n 'compte: text("compte", { enum' src/server/db/schema.ts` | 5 |
 | écrans atteints | `npm run niveau` | 0 |
@@ -78,6 +84,7 @@ Rien : une planche, aucune ligne de `src/`.
 | Modification | Le même défaut ailleurs | Qui emploie ce qui a été touché | Ce qui y a été joué (la suite, ou « pas vérifié ») |
 |---|---|---|---|
 | `appli/scripts/annulations-sur-le-pdf/`, trois fichiers neufs | `ls appli/scripts/apport-sur-le-pdf` : le modèle, qui réécrivait un texte par-dessus la page ; ici une copie du code, qui lève si un repère a disparu | `git grep -n "annulations-sur-le-pdf" -- scripts src` : aucun appelant | joués de bout en bout ; `npx tsc --noEmit` |
+| `appli/scripts/_lignes-du-dossier-fictif.ts`, sorti de `apport-sur-le-pdf/exemple.ts` | `grep -ln "_lignes-du-dossier-fictif" appli/scripts/*/exemple.ts` : 2 | les deux `exemple.ts` | `apport-sur-le-pdf/exemple.ts` joué avant et après : même PDF « aujourd'hui ». Il s'arrête ensuite, avant comme après, sur « Le bandeau est introuvable » : son choix a été codé le 21 décembre, sa planche garde ses images |
 | `appli/essais.html`, un lien de plus | `grep -c "annulations-sur-le-pdf" appli/essais.html` : 1 | `grep -l "essais.html" scripts/test-*.ts` | `npm run verifier:avant-fusion` |
 | `TODO.md`, la ligne du PDF | `grep -n "ne liste pas les annulations" TODO.md` : 1 | `scripts/test-todo-sans-titre-menteur.ts` | `npm run verifier:avant-fusion` |
 
@@ -93,11 +100,21 @@ Rien : une planche, aucune ligne de `src/`.
 
 ## La revue indépendante
 
-@@REVUE@@
+Le skill `revue-des-oublis`, un agent en lecture seule qui ne voyait pas la
+conversation. Cinq trouvailles, chacune relue dans le code.
+
+| Ce qu'elle a cherché | Ce qu'elle a trouvé | Ce que la session en a fait, et ce qu'elle a lu pour le dire |
+|---|---|---|
+| les chiffres : `sed -n 310,318p src/lib/dossier-du-comptable.ts` | 1. « Encaissé » reste à +1 200,00 € et la planche n'en dit rien | corrigé : A, B et C disent « Encaissé ne change pas » (`composer.mjs`) ; le choix est dans « Ce que le code devra trancher » |
+| `grep -n "onglet Ventes de l'Excel" src/server/pdf/dossier-comptable-pdf.ts` | 2. la dernière phrase du registre est fausse pour la facture de novembre | écarté de la planche, qui montre la phrase du code ; inscrit dans « Ce que le code devra trancher » (`dossier-comptable.ts:460` : l'Excel reçoit `ventes.periode`) |
+| `grep -n "planche" docs/lot-reglement-retire-apres-l-arret.md` | 3. le document du lot d'origine disait encore « une planche d'abord » | corrigé : ses deux lignes renvoient ici, sa page est réécrite |
+| `grep -n '@@' docs/lot-planche-annulations-sur-le-pdf.md` | 4. des repères à remplir | corrigé : ce tableau, le contrôle et la mesure |
+| `grep -n 'const base = ' appli/scripts/a*-sur-le-pdf/exemple.ts` | 5. trois définitions recopiées de la planche de l'apport | corrigé : `appli/scripts/_lignes-du-dossier-fictif.ts`, lu par les deux |
+| ce qu'elle n'a pas pu vérifier | le 471 et la `reprise`, les contrôles, les boutons, l'adresse | lus : `annulationDuReglement` (`src/lib/ecritures-correctives.ts`), les deux cas sont dans « Ce que le code devra trancher » ; contrôles et boutons : voir « Les contrôles » ; l'adresse se vérifie après la poussée |
 
 ## La mesure
 
-- trouvé par la revue : @@N@@
+- trouvé par la revue : 5
 - trouvé par le patron après livraison : 0
 
 ## Ce qui reste ouvert, et qui le tranche
