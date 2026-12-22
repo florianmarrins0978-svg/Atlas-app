@@ -62,11 +62,9 @@
 <p>Fait suite à <code>docs/lot-3-f1-f13-lecture.md</code> (l'instruction, sans code) et à <code>docs/lot-3-m11-rapport.md</code> (la clôture de M11).</p>
 <hr>
 <h2 id="0-avertissement">0. Avertissement</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>Le rapport d'audit qui nomme F1 à F13 n'est pas dans le dépôt.</strong> Deux points seulement citaient un fichier ; les onze autres ont été traités comme des hypothèses à mesurer, jamais comme des constats acquis. C'est ce qui a permis d'en écarter quatre sans rien casser — et l'un d'eux, F6, aurait fait rejouer partout une migration déjà passée s'il avait été « corrigé ».</p>
 <hr>
 <h2 id="1-traitement-point-par-point">1. Traitement point par point</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th>Verdict</th>
@@ -155,7 +153,6 @@
 <p><strong>Aucun des sept fondés n'était une fuite de données.</strong> F5 est une panne d'écran, F12 de la surface, F13 une demande polie aux moteurs. Le dire est délibéré : une alerte qui exagère s'apprend à être ignorée, et l'on perd le garde-fou sans s'en apercevoir.</p>
 <hr>
 <h2 id="2-les-quatre-refus-et-ce-quils-auraient-coûté">2. Les quatre refus, et ce qu'ils auraient coûté</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th>Pourquoi c'est refusé</th>
@@ -179,7 +176,6 @@
 </tbody></table></div>
 <hr>
 <h2 id="3-trois-enseignements-tirés-derreurs-commises-dans-ce-lot">3. Trois enseignements, tirés d'erreurs commises dans ce lot</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <h3 id="31-la-revue-hostile-a-corrigé-mon-propre-correctif--f9">3.1 La revue hostile a corrigé mon propre correctif — F9</h3>
 <p>Deux compteurs avaient été posés : par jeton, et par source. Or sans <code>ATLAS_PROXY_SAUTS</code> posé, <code>sourceDuVisiteur</code> rend <strong>délibérément</strong> une valeur commune — rien ne permet de savoir qui a écrit <code>x-forwarded-for</code>. Tous les clients partageaient donc un seul seau.</p>
 <p><strong>Soixante appels depuis n'importe où, et plus aucun client de plus aucun artisan ne peut signer son devis pendant une minute.</strong> Le seuil devenait une arme retournée : une dépense de calcul échangée contre un blocage commercial.</p>
@@ -210,11 +206,9 @@
 <p>Elle <strong>n'a pas été branchée</strong> pour autant : un <code>layout</code> déduit du sommaire fermerait <code>/reglages/prix/mesures</code> et <code>/reglages/vocabulaire</code>, qui n'y figurent pas. Ce qui tient à la place, c'est une garde par page <strong>plus</strong> le contrôle structurel qui refuse qu'on en oublie une.</p>
 <hr>
 <h2 id="4-une-mesure-qui-a-surpris">4. Une mesure qui a surpris</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Sans son exclusion du <code>matcher</code>, <strong><code>GET /robots.txt</code> rend 307</strong>. Le middleware renvoie à <code>/login</code> tout ce qui n'est pas explicitement écarté : un moteur aurait reçu une redirection au lieu de la consigne. Le fichier aurait existé, et n'aurait servi à rien — un garde-fou qu'on croit en place.</p>
 <hr>
 <h2 id="5-batterie-finale--le-tour-de-clôture">5. Batterie finale — le tour de clôture</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Jouée sur l'état exact à fusionner (<code>a798770</code>, arbre propre). PostgreSQL et Redis étaient tombés : remontés avant de lancer.</p>
 <div class="tablewrap"><table><thead><tr>
 <th>Étape</th>
@@ -276,7 +270,6 @@
 <p><code>drizzle-kit</code> est une dépendance de <strong>développement</strong>, et l'avis ne vise que le serveur de développement d'esbuild : rien de cela n'est servi en production. <code>npm audit fix --force</code> rétrograderait <code>drizzle-kit</code> de 0.31 à <strong>0.18</strong> — une cassure majeure sur l'outil qui engendre les migrations. Non exécuté.</p>
 <hr>
 <h2 id="6-revue-hostile-du-diff-f1f13">6. Revue hostile du diff F1–F13</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th>Ce qui a été vérifié</th>
@@ -325,7 +318,6 @@
 </ul>
 <hr>
 <h2 id="7-régressions">7. Régressions</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>Aucune.</strong></p>
 <p><code>test-envoi-client-e2e</code> rougit parce qu'on est le <strong>26 août</strong>. Le mois affiché s'ouvre au 1er ; le contrôle écarte les trois jours à venir (délai minimal) et ne garde que les jours ouvrables. Il ne reste que le lundi 31 — les 29 et 30 sont un samedi et un dimanche. Un seul jour acceptable, et les deux contrôles refusent de conclure, sur du code parfaitement juste.</p>
 <p><strong>Prouvé, pas supposé.</strong> <code>src/</code> et <code>scripts/</code> ont été ramenés au commit <code>2f66b00</code> — c'est-à-dire <strong>avant</strong> F1 à F13 — et la suite rejouée :</p>
@@ -334,7 +326,6 @@
 <p><em>Troisième fois que cette famille de défaut coûte une soirée. <code>main</code> porte depuis le 25 août un commit nommé « Ne plus dépendre de la place qu'il reste dans le mois courant » — il n'avait pas couvert cette suite-ci.</em></p>
 <hr>
 <h2 id="8-verdict">8. Verdict</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <h1 id="f1f13--clos">F1–F13 : <strong>CLOS</strong></h1>
 <ul>
 <li><strong>F7</strong> — classé <strong>décision produit / RGPD</strong></li>
@@ -343,7 +334,6 @@
 <p><strong>Une réserve, dite noir sur blanc :</strong> la batterie n'a pas rendu un tour entièrement vert. Le 111/111 existe — au tour précédent, sur le même code. Le seul écart de ce tour-ci est la suite calendaire ci-dessus, dont l'indépendance au lot a été prouvée par exécution, non par raisonnement.</p>
 <hr>
 <h2 id="9-ce-qui-reste-ouvert">9. Ce qui reste ouvert</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th>Pour qui</th>

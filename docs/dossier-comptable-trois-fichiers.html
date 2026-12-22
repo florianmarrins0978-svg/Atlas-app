@@ -60,7 +60,6 @@
 <h1 id="le-dossier-du-comptable-en-trois-fichiers--la-planche-et-ses-vérifications">Le dossier du comptable en trois fichiers : la planche et ses vérifications</h1>
 <p>Demande du 24 novembre 2026. Planche : https://florianmarrins0978-svg.github.io/Atlas-app/soignee/comptable-trois-fichiers.html (fichier <code>appli/soignee/comptable-trois-fichiers.html</code>). <strong>Codé le 25 novembre 2026</strong> : voir la première partie ci-dessous ; le reste du document est la planche et ses vérifications, telles qu'elles lui ont été montrées le 24.</p>
 <h2 id="le-codage-du-25-novembre-2026--verdict-point-par-point">Le codage du 25 novembre 2026 : verdict point par point</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Ses réponses : <em>« B ticket, 2 catégories cotisation. On code tout et à la fin on jouera une seule batterie pour l'ensemble. »</em></p>
 <div class="tablewrap"><table><thead><tr>
 <th>Point</th>
@@ -139,7 +138,6 @@
 <p><strong>Les chiffres de la batterie</strong> (une seule pour l'ensemble, le 29 novembre 2026) : types, style, mémoire du dépôt, construction et connexion derrière un proxy au vert ; <strong>621 suites de dépôt sur 621</strong> ; <strong>216 suites navigateur sur 218</strong>. Les deux rouges (<code>test-planning-e2e</code>, <code>test-poser-une-date-e2e</code>) le sont aussi sur <code>main</code> seul, rejoués par <code>verifier-rouge-prealable.ts</code> : ils ne viennent pas de ce lot, et <code>TODO.md</code> les connaît (un décor qui n'attend pas le devis de l'écran, un calendrier de fin de mois).</p>
 <p>Une première batterie, le 25, a été coupée par un redémarrage de la machine ; elle avait trouvé six rouges, tous de ce lot, tous corrigés à leur racine : les nouvelles adresses fermées au commercial comme la facturation, un bouton arrondi, la mention de franchise prise de sa seule règle (elle change au 1er janvier 2027), les trois nouvelles colonnes de fichiers déclarées pour la sauvegarde, l'écran des numéros préchauffé, et la rubrique posée au bout de son paquet pour qu'aucune autre ne change de place. En regardant le vrai fichier d'un dossier arrêté, un défaut de plus : l'onglet Comptes nommait le 44574 avec un taux ; corrigé. La migration a été renumérotée 0200 : deux branches voisines avaient pris 0198.</p>
 <h2 id="ce-que-la-planche-montre">Ce que la planche montre</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Demandé</th>
 <th>Sur la planche</th>
@@ -208,7 +206,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="les-numéros-de-compte--verdict-source-confiance">Les numéros de compte : verdict, source, confiance</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Source principale : le plan de comptes PCG 2025 de l'ANC (https://www.anc.gouv.fr/files/anc/files/1_Normes_fran%C3%A7aises/Plans%20comptables/Plan-de-comptes-PCG-2025.pdf), lu par extraits (le site de l'ANC est bloqué depuis ce poste). <strong>À faire relire par un comptable avant le codage</strong>, comme <code>TODO.md</code> le demandait déjà.</p>
 <div class="tablewrap"><table><thead><tr>
 <th>Catégorie</th>
@@ -458,7 +455,6 @@
 <p><strong>Le paysage cotise à la MSA, pas à l'URSSAF</strong> (code rural, L. 722-1 et L. 722-2 ; <a href="https://questions.assemblee-nationale.fr/dyn/12/questions/QANR5L12QE33996.pdf" target="_blank" rel="noopener">réponse ministérielle</a>) : la ligne d'essai de la planche était fausse pour un paysagiste, elle est corrigée. Le compte (431) ne change pas.</p>
 <p><strong>Toujours pas couvert, et dit tel quel :</strong> des plants revendus sans pose (achat 607, vente 707), les cadeaux aux clients (6234), les amendes (non déductibles). Ils tombent en À classer, et le comptable les range.</p>
 <h2 id="le-fec--ce-qui-est-normé-et-ce-que-cause-en-fait">Le FEC : ce qui est normé, et ce que Cause en fait</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Textes : article A47 A-1 du LPF, BOI-CF-IOR-60-40-20 (lu en entier).</p>
 <div class="tablewrap"><table><thead><tr>
 <th>Point</th>
@@ -509,7 +505,6 @@
 <p><strong>Pourquoi le fichier de Cause n'est pas « le » FEC.</strong> Le BOFiP (§ 40) définit le FEC comme le livre journal unique de l'exercice, couvrant tous les journaux du système comptable, avec les à nouveaux et les écritures d'inventaire (§ 50). Une appli de facturation n'en tient qu'une partie et ne fait aucune clôture. Pennylane l'écrit pour ses propres exports : ils « n'ont pas la valeur réglementaire d'un FEC ». Le fichier de Cause est donc un <strong>fichier d'import au format FEC</strong>. Lui donner le nom légal l'aurait fait passer pour le FEC de l'exercice : il porte un nom à lui.</p>
 <p><strong>Les écritures.</strong> Trois journaux : VT les ventes (client au 411, TVA en attente au 44574), HA les achats qui ont une pièce de fournisseur (lettrés avec leur paiement), BQ la banque. Au paiement d'un client, la TVA de ce qui est payé passe du 44574 au 44571, au prorata pour un paiement partiel : c'est la règle de l'exigibilité aux encaissements que <code>src/lib/exigibilite-tva.ts</code> applique déjà.</p>
 <h2 id="ce-que-font-les-autres">Ce que font les autres</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Outil</th>
 <th>Ce qui en est retenu</th>
@@ -533,7 +528,6 @@
 </tbody></table></div>
 <p>Les quatre se rejoignent : un fichier d'écritures, les pièces à côté nommées par leur numéro, une correspondance catégorie et compte que l'utilisateur règle, et le FEC légal laissé au logiciel comptable.</p>
 <h2 id="fait-autrement-que-demandé-et-pourquoi">Fait autrement que demandé, et pourquoi</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Demandé ou supposé</th>
 <th>Fait</th>
@@ -561,14 +555,12 @@
 </tr>
 </tbody></table></div>
 <h2 id="ajouté-sans-demande">Ajouté sans demande</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
 <li><strong>TVA versée (44551).</strong> Sans elle, le paiement de la TVA tombait dans Impôts et taxes (635) et passait pour une charge.</li>
 <li><strong>Les autres entrées</strong> (apport, prêt reçu, aide, entre mes comptes, remboursement) : le FEC ne peut pas laisser une ligne de banque sans compte, et l'appli connaît déjà ces motifs (<code>MOTIFS_RECUS</code>).</li>
 <li><strong>La TVA en attente du paiement (44574)</strong>, pour suivre l'exigibilité aux encaissements.</li>
 </ul>
 <h2 id="ce-qui-reste-ouvert-et-qui-le-tranche">Ce qui reste ouvert, et qui le tranche</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Point</th>
 <th>Qui</th>
@@ -600,7 +592,6 @@
 </tbody></table></div>
 <p><strong>Vu en lisant les sources, hors de ce lot :</strong> l'appli ne déduit pas la TVA d'un repas sans client (<code>src/lib/achat-tva.ts</code>, « repas perso, 0 % »). Le repas d'un salarié sur un chantier n'est ni « perso » ni « d'affaires » : la règle peut faire perdre une TVA déductible. Non tranché ici, à regarder avec son comptable.</p>
 <h2 id="limites-de-la-vérification">Limites de la vérification</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Légifrance, l'ANC, impots.gouv.fr et les sites de Pennylane et des cabinets étaient bloqués depuis ce poste : seul le BOFiP a été lu en entier. Le reste vient d'extraits de moteur de recherche de ces pages. Les verdicts « moyenne » sont ceux où les sources se contredisent.</p>
 </main>
 </body>

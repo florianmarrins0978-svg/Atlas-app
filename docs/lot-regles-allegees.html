@@ -60,7 +60,6 @@
 <h1 id="les-règles-du-dépôt-allégées">Les règles du dépôt allégées</h1>
 <p>17 décembre 2026. Branche <code>claude/busy-galileo-rdhf5h</code>.</p>
 <h2 id="le-verdict">Le verdict</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Point</th>
 <th>Verdict</th>
@@ -103,7 +102,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="ce-que-la-correction-a-supprimé">Ce que la correction a supprimé</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
 <li>De <code>CLAUDE.md</code> : 1 553 lignes. Les récits (« sa colère du… », les leçons, les tableaux d'exemples) sont partis ; ils restent dans git et dans <code>CHANGELOG.md</code>.</li>
 <li>De <code>AGENTS.md</code> : 137 lignes ; de <code>.claude/rules/testing.md</code> : 291 lignes (les deux tableaux du niveau, que <code>npm run niveau</code> affiche lui-même) ; de <code>migrations.md</code>, <code>deployment-safety.md</code>, <code>regarder-l-ecran.md</code> : 165 lignes.</li>
@@ -111,7 +109,6 @@
 <li>Deux notes de la mémoire du dépôt (103, 104).</li>
 </ul>
 <h2 id="ses-choix-un-par-un">Ses choix, un par un</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>N°</th>
 <th>Règle</th>
@@ -199,7 +196,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="la-seconde-passe--les-règles-quune-session-tient-sans-règle-écrite">La seconde passe : les règles qu'une session tient sans règle écrite</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Sa réponse : <em>« Fait ce que tu estime être le mieux »</em>. Le critère : une règle part quand un garde-fou la fait déjà tenir et dit pourquoi en refusant, ou quand une autre règle la dit déjà.</p>
 <div class="tablewrap"><table><thead><tr>
 <th>Règle</th>
@@ -283,11 +279,9 @@
 </tr>
 </tbody></table></div>
 <h2 id="la-demande">La demande</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <blockquote>je pense que il y a trop de règles dans ce dossier pour cette application, et que du coup déjà avant de faire ce que je vous demande, vous êtes obligé de relire toutes les règles et ça prend énormément de tokens, et je pense que vous vous perdez dans toutes les règles qu'il y a. Si tu es d'accord avec moi, il faudrait que tu me fasses un petit document et tu me listes toutes les règles que vous avez notées et que vous relisez à chaque fois. Et tu me mets la possibilité de te les valider ou non. Comme ça, moi, je vais faire une sélection de celles qu'on garde et de celles qu'on vire. Celles que je te valide via le petit document que tu vas me donner, tu les gardes, et les autres, je voudrais que tu les supprimes pour alléger un peu les règles du dossier. Qu'est-ce que tu en penses ?</blockquote>
 <p>Puis ses choix : « Version courte : oui », quinze règles à supprimer (12, 21, 26, 29, 36, 49, 66, 73, 77, 78, 79, 80, 94, 103, 104), « Tout le reste est gardé », et « La 20 on peux pas la supprimer et la garder dans la mémoire plutôt que dans une règle ? ». Puis : « Si certaine règle tu pense que les session peuvent le faire sans avoir de règle proposé moi de les supprimer aussi ». Puis, aux quinze propositions : « Fait ce que tu estime être le mieux ».</p>
 <h2 id="les-inventaires">Les inventaires</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Liste</th>
 <th>Commande qui l'a tirée du code</th>
@@ -345,7 +339,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="ce-que-chaque-modification-peut-casser-ailleurs">Ce que chaque modification peut casser ailleurs</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Modification</th>
 <th>Le même défaut ailleurs</th>
@@ -396,7 +389,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="la-revue-indépendante">La revue indépendante</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Le skill <code>revue-des-oublis</code>, sur le diff et les trois premières sections : treize trouvailles, toutes relues dans le code.</p>
 <div class="tablewrap"><table><thead><tr>
 <th>Ce qu'elle a cherché</th>
@@ -475,7 +467,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="les-contrôles">Les contrôles</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Contrôle</th>
 <th>Résultat</th>
@@ -510,13 +501,11 @@
 </tr>
 </tbody></table></div>
 <h2 id="la-mesure">La mesure</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
 <li>trouvé par la revue : 13</li>
 <li>trouvé par le patron après livraison : 0</li>
 </ul>
 <h2 id="ce-qui-reste-ouvert">Ce qui reste ouvert</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
 <li><strong>La règle 20</strong> : la mettre en mémoire allège la lecture, mais ne cache rien. Son adresse et son téléphone sont aussi dans le code (<code>src/server/documents-legaux/versions.ts</code>, <code>src/lib/attestation-caisse.ts</code>) et dans l'historique de git, sur un dépôt public. Pas vérifié : qu'une session lancée sur son PC lise la mémoire du dépôt.</li>
 <li>Les deux points sortis des règles (le démarrage qui sert du code neuf après une migration en échec ; le verrou de batterie unique) sont dans <code>TODO.md</code>, en attente de sa décision.</li>

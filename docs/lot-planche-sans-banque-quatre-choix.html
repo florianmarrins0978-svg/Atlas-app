@@ -59,11 +59,9 @@
 <main>
 <h1 id="sans-banque-quatre-choix--la-planche-et-deux-questions-pour-ta-comptable-22-décembre-2026">Sans banque, quatre choix : la planche, et deux questions pour ta comptable (22 décembre 2026)</h1>
 <h2 id="la-demande">La demande</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <blockquote>4. Mes choix en attente. Pour chacun, une planche d'abord, je choisis, puis tu codes :    - chez la comptable, la colonne « Ligne de banque » d'un ticket sans banque, qui ne dit pas comment il a été payé (Verification.tsx) ;    - un geste pour taper les totaux d'une facture illisible ;    - « Sans ticket » ou « Sans facture » sous un virement ;    - un avertissement quand une même facture est déposée sur la fiche ET photographiée dans Ma TVA.    Les questions pour ma comptable (la TVA d'une facture payée d'un autre montant, celle d'un partenaire) : rédige-les pour moi, ne tranche pas.</blockquote>
 <p>Puis, quand la session « 6 » a pris les lots de la comptable : <em>« Fait ce que tu peux »</em>, <em>« Sans la gêner »</em>. Les planches et les questions ne touchent que <code>appli/</code> ; les acomptes (vague 2) attendaient sa poussée, arrivée sur <code>main</code> le 22 décembre (<code>675311206</code>).</p>
 <h2 id="ce-qui-est-livré">Ce qui est livré</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Rien dans <code>src/</code>.</p>
 <ol>
 <li><strong>La planche</strong> <code>appli/soignee/sans-banque-quatre-choix.html</code>, en tête de « L'appli soignée » dans <code>appli/essais.html</code>. Quatre sujets ; chacun montre l'écran d'aujourd'hui (le code de <code>main</code> à <code>675311206</code>), puis ce qui est proposé.</li>
@@ -118,7 +116,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="les-inventaires">Les inventaires</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Liste</th>
 <th>Commande qui l'a tirée du code</th>
@@ -151,7 +148,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="ce-que-chaque-modification-peut-casser-ailleurs">Ce que chaque modification peut casser ailleurs</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Modification</th>
 <th>Le même défaut ailleurs</th>
@@ -191,7 +187,6 @@
 </tbody></table></div>
 <p>Contrôles du dépôt joués aussi, verts : <code>test-chartes-lisibles</code>, <code>test-une-seule-recherche</code>, <code>test-pas-de-pansement</code>, <code>test-pas-de-doublon</code>, <code>test-pas-de-code-mort</code>, <code>test-couches</code>.</p>
 <h2 id="ce-qui-a-été-fait-autrement-et-pourquoi">Ce qui a été fait autrement, et pourquoi</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
 <li><strong>Le sujet 1 entre en image.</strong> Le tableau de sa comptable n'a ses en-têtes qu'au-delà de 768 px (<code>Verification.tsx:295</code>, <code>hidden md:table-header-group</code>) : figé, il se replierait sur un téléphone, sans la colonne en question. La planche montre la vraie page à 1 180 px, prise dans le navigateur et retouchée sur place, qu'on fait glisser.</li>
 <li><strong>Le moyen montré chez sa comptable</strong> est celui de chaque ticket : « Payé par carte » pour deux, « Paiement non dit » pour celui qui ne l'a pas dit, le mot du PDF.</li>
@@ -199,13 +194,11 @@
 <li><strong>« La même » garde la facture et retire l'achat écrit à la main</strong> : la facture est la pièce du fournisseur. Lu, pas tranché : si l'achat du 3 est dans un dossier déjà arrêté, il ne peut plus se retirer ; le code le dira.</li>
 </ul>
 <h2 id="ce-que-je-recommande">Ce que je recommande</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
 <li><strong>Sujet 1 : A.</strong> La catégorie et le moyen sont deux informations ; les mettre dans le nom l'allonge sur toutes les lignes. Confiance moyenne.</li>
 <li><strong>Sujet 4 : A et B ensemble.</strong> La facture peut arriver dans les deux ordres (déposée puis photographiée, ou l'inverse) : la question se pose là où arrive la seconde. Confiance haute sur le besoin, moyenne sur le geste.</li>
 </ul>
 <h2 id="les-contrôles">Les contrôles</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Contrôle</th>
 <th>Résultat</th>
@@ -232,7 +225,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="la-revue-indépendante">La revue indépendante</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Le skill <code>revue-des-oublis</code>, un agent en lecture seule qui ne voyait pas la conversation, sur <code>origin/main...HEAD</code>. Neuf trouvailles, chacune relue dans le code puis corrigée ou écartée. Elle a aussi lu, par une commande trop large, deux sections qu'elle ne devait pas lire (« Ce qui a été fait autrement », « Ce que je recommande ») ; sa trouvaille 4 recoupe la première, elle l'a vérifiée dans le code.</p>
 <div class="tablewrap"><table><thead><tr>
 <th>Ce qu'elle a cherché</th>
@@ -291,13 +283,11 @@
 </tr>
 </tbody></table></div>
 <h2 id="la-mesure">La mesure</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
 <li>trouvé par la revue : 9</li>
 <li>trouvé par le patron après livraison : 0</li>
 </ul>
 <h2 id="ce-qui-reste-ouvert-et-qui-le-tranche">Ce qui reste ouvert, et qui le tranche</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
 <li>~~<strong>Lui</strong> : A ou B pour les sujets 1 et 4 ; oui ou non pour les sujets 2 et 3.~~ Choisis le 22 décembre : <em>« Chez ta comptable B / Le reste je valide les proposer / POur en double la B Mai's faut d'abord sélectionner le mode de paiement avant de pouvoir la valider ou non »</em>. Codés : <code>docs/lot-quatre-choix-sans-banque.md</code>.</li>
 <li><strong>Lui</strong> : envoyer les questions 10 et 11 à sa comptable.</li>

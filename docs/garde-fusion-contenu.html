@@ -60,7 +60,6 @@
 <h1 id="le-garde-fou-qui-relançait-des-batteries-pour-rien">Le garde-fou qui relançait des batteries pour rien</h1>
 <p><strong>17 septembre 2026.</strong> Ce qui suit est le retour sur le garde-fou de fusion — celui qui a été mis en place avec ChatGPT, et qui s'est mis à bloquer plus qu'il ne protégeait.</p>
 <h2 id="ce-qui-nallait-pas">Ce qui n'allait pas</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Le garde-fou vérifie qu'un lot a bien été éprouvé avant de partir sur <code>main</code>. Pour savoir si l'arbre a bougé depuis la vérification, il comparait <strong>la date de la dernière écriture</strong> des fichiers.</p>
 <p>Or une fusion <strong>réécrit</strong> les fichiers qu'elle apporte, et parfois à l'identique. Donc :</p>
 <div class="tablewrap"><table><thead><tr>
@@ -86,7 +85,6 @@
 </tbody></table></div>
 <p>À trois ou quatre sessions, chacune faisait perdre son verdict aux autres en fusionnant. C'est la boucle.</p>
 <h2 id="ce-qui-a-été-corrigé-à-la-racine">Ce qui a été corrigé, à la racine</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>La date est supprimée.</strong> Rien ne la recouvre : elle est retirée du code, pas contournée.</p>
 <p>Ce qui décide est désormais le <strong>contenu</strong> du fichier. La batterie le faisait déjà depuis le 9 septembre — un fichier réécrit à l'identique n'a pas bougé — mais le garde-fou ne pouvait pas s'en servir : c'est un déclencheur, il tourne sans l'outillage TypeScript. Il gardait donc sa propre façon de dire « ce fichier a changé », et les deux ont fini par se contredire. Il n'y en a plus qu'une, et les deux la prennent au même endroit.</p>
 <p><strong>Et ce qui a bougé ne se vaut plus.</strong> Le garde-fou sait déjà ce que le lot ajoute à <code>main</code> : ce qui n'y figure pas n'a pas été écrit ici, c'est arrivé par la fusion.</p>
@@ -113,14 +111,11 @@
 </tbody></table></div>
 <p>Le complément existait déjà depuis ce matin. <strong>Le garde-fou ne le nommait jamais</strong> : il fallait y penser soi-même au bout de trois heures. Il le nomme désormais dans son refus.</p>
 <h2 id="ce-qui-a-été-refusé">Ce qui a été refusé</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>Laisser passer une fusion sans rien mesurer</strong> quand <code>main</code> a avancé. Ce que <code>main</code> apporte est passé par son propre contrôle ; ce qui n'a jamais été mesuré, c'est <strong>la rencontre des deux</strong>. Elle coûte une minute — et le plus souvent zéro, quand les deux lots ne se croisent nulle part. La supprimer aurait échangé une boucle de batteries contre un trou.</p>
 <h2 id="ce-qui-prouve-que-ça-tient">Ce qui prouve que ça tient</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><code>scripts/test-garde-fusion-main.ts</code> rejoue la soirée dans un dépôt d'essai à part : un lot vert, <code>main</code> qui avance dessous, la fusion. Il <strong>refuse</strong> que le message de refus contienne « verifier:avant-livraison ».</p>
 <p>Confronté au code d'avant, six de ses cas rougissent. C'est ce qui prouve qu'il mesure quelque chose.</p>
 <h2 id="chiffres-de-ce-lot">Chiffres de ce lot</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th></th>
@@ -147,7 +142,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="ce-qui-reste-ouvert">Ce qui reste ouvert</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Le lot est sur sa branche, pas sur <code>main</code>. Pour qu'il arrive sur ton espace, il faut jouer <code>npm run verifier:avant-fusion</code> (quelques minutes, pas cinquante) et pousser.</p>
 </main>
 </body>

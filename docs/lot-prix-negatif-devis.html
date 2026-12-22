@@ -62,11 +62,9 @@
 <p><strong>Le 17 décembre 2026.</strong> Chaque affirmation porte le fichier qui la fonde ou la commande jouée.</p>
 <p><strong>État : codé, suites du lot vertes contre une base montée (base et navigateur), §4.</strong> Niveau 3 (l'argent, <code>npm run niveau</code>) : la batterie entière attend son « oui ».</p>
 <h2 id="la-demande">La demande</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <blockquote>« Un prix négatif doit être refusé et pas affiché. Donc corrige ce défaut. En appliquant les règles pas de rustine, corriger à la racine et vérification obligatoire à chaque fois. »</blockquote>
 <p>« Ce défaut » : celui que le lot de la facture avait relevé sur le devis (<code>TODO.md</code>, « le même défaut sur le devis, hors du lot »). Sur l'écran du devis, « -50 » tapé dans le prix d'une ligne était refusé par le serveur, mais la case gardait « -50 », le total le comptait, et aucune phrase ne le disait.</p>
 <h2 id="les-inventaires">Les inventaires</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Liste</th>
 <th>Commande qui l'a tirée du code</th>
@@ -134,7 +132,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="ce-que-chaque-modification-peut-casser-ailleurs">Ce que chaque modification peut casser ailleurs</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Modification</th>
 <th>Le même défaut ailleurs</th>
@@ -203,7 +200,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="1-ce-qui-se-passait">1. Ce qui se passait</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Écran</th>
 <th>Ce qu'il tapait</th>
@@ -227,7 +223,6 @@
 </tbody></table></div>
 <p>La racine du devis : <code>modifierLignePrix</code> refusait en levant un refus de <strong>droit</strong> (<code>ActionRefuseeError</code>, « Action indisponible »), que Next remplace par un identifiant ; l'écran envoyait la ligne par <code>void persisterLigne</code> et ne lisait aucune réponse.</p>
 <h2 id="2-la-correction-à-la-racine">2. La correction, à la racine</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Point</th>
 <th>Verdict</th>
@@ -296,7 +291,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="3-fait-autrement-et-pourquoi">3. Fait autrement, et pourquoi</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
 <li><strong>Ce que l'écran efface d'avance revient avec le refus.</strong> Taper un prix fait tomber l'ancien prix barré (une ligne reprise) et le fournisseur écrit sous la ligne, avant la réponse du serveur. Remettre la seule case aurait laissé ces deux mentions disparues de l'écran alors que la base les garde : le refus les rend aussi (<code>enBase</code>).</li>
 <li><strong>Seule la case envoyée revient.</strong> Une autre case de la même ligne peut être en train de s'écrire ; la remettre effacerait ce qu'il tape. La même règle que la facture, désormais écrite une fois.</li>
@@ -306,7 +300,6 @@
 <li><strong>Le même prix négatif hors des lignes n'est pas dans ce lot.</strong> Le relevé de toutes les cases de prix (inventaire) en trouve huit écrans, dont un achat de TVA qui s'enregistre à -50 € et deux cases qui effacent un montant déjà posé. Chacun demande sa phrase (« retirez plutôt la ligne avec sa croix » ne convient pas à un tarif ni à un achat) et ses suites : une tâche, un lot (<code>CLAUDE.md</code> §6). Inscrit dans <code>TODO.md</code>, avec chaque ligne relue.</li>
 </ul>
 <h2 id="4-les-chiffres">4. Les chiffres</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Contrôle</th>
 <th>Résultat</th>
@@ -357,7 +350,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="la-revue-indépendante">La revue indépendante</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Le skill <code>revue-des-oublis</code>, un agent qui ne voyait ni la conversation ni les conclusions : sa demande mot pour mot, le diff, les inventaires. Treize trouvailles ; chacune relue dans le code avant d'être corrigée ou écartée.</p>
 <div class="tablewrap"><table><thead><tr>
 <th>Ce qu'elle a cherché, et comment</th>
@@ -436,7 +428,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="la-mesure">La mesure</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th></th>
@@ -451,7 +442,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="5-ce-qui-reste-ouvert">5. Ce qui reste ouvert</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th>Qui tranche</th>

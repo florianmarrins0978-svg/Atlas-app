@@ -1,5 +1,14 @@
 # Reprendre le travail
 
+## UNE CONNEXION À LA BASE SERT UNE REQUÊTE À LA FOIS (21 décembre 2026)
+
+`ARCHITECTURE.md` §755, aucune migration, document de retour `docs/lot-une-requete-a-la-fois.md`. Avant d'y toucher :
+
+- **un pool ouvert dans `src/` pose la file sur ses connexions** : `pool.on("connect", uneRequeteALaFois)` (`src/server/db/une-requete-a-la-fois.ts`). `test-une-requete-a-la-fois-db` refuse un `new Pool(` de `src/` sans elle. Un outil de `scripts/` qui lance plusieurs requêtes ensemble sur une connexion la pose aussi (`importer-fiches-phyto.ts`) ;
+- **plusieurs lectures ensemble dans une transaction (`Promise.all`) sont permises** : la connexion les passe une à une, dans l'ordre des appels. Ne pas les remettre en série dépôt par dépôt, c'était la correction qui revenait ;
+- **la méthode `query` propre à une connexion, c'est la file** : un espion ou une mesure se pose sur `pg.Client.prototype.query` (`scripts/_compter-les-allers.ts`), que la file relit à chaque envoi. `surveillerLesErreurs` (`with-entreprise.ts`) rend toujours la méthode qu'il a remplacée : c'est la file ;
+- **l'appelant reçoit sa propre promesse**, que la file n'observe pas : une requête en échec que personne n'attend se signale encore (`unhandledRejection`).
+
 ## UN ACHAT ENTRE AU DOSSIER PAR SA PIÈCE, LA BANQUE NE FAIT QUE LE PAYER (21 décembre 2026)
 
 `ARCHITECTURE.md` §747, `docs/lot-dossier-sans-banque.md`. Avant d'y toucher :

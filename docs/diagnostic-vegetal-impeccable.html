@@ -60,7 +60,6 @@
 <h1 id="diagnostic-végétal--rendre-loutil-impeccable">Diagnostic végétal — rendre l'outil impeccable</h1>
 <p><em>Document de retour du lot ouvert le 11 septembre 2026. Il se tient à jour jusqu'à la clôture ; ce qui est écrit ici prime sur tout récapitulatif de conversation.</em></p>
 <h2 id="ce-qui-a-été-vérifié-avant-décrire-une-ligne">Ce qui a été vérifié avant d'écrire une ligne</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th>Verdict</th>
@@ -108,14 +107,12 @@
 </tr>
 </tbody></table></div>
 <h2 id="les-trois-choses-les-moins-compréhensibles-pour-quelquun-qui-naime-pas-les-téléphones">Les trois choses les moins compréhensibles pour quelqu'un qui n'aime pas les téléphones</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ol>
 <li><strong>Tout refus finit par la même phrase</strong> — <em>« Une photo plus proche, ou prise sous un autre angle, peut suffire »</em> (<code>[id]/page.tsx:305</code>), y compris sous <em>« aucune autre photo ne permettrait de les départager »</em>. Il reprendra trois photos pour rien. Et l'écran ne dit jamais ce qui a été vu.</li>
 <li><strong>« Personne n'a regardé » n'offre qu'un geste : « Nouvelle photo »</strong> (<code>[id]/page.tsx:77</code>), juste sous <em>« ce n'est pas la photo qui est en cause »</em>. Rien vers Réglages › IA ; la photo rangée ne peut pas être réessayée.</li>
 <li><strong>Du jargon en première ligne</strong> — <em>« CONFIANCE INCERTAINE »</em> en capitales dorées (<code>[id]/page.tsx:121</code>) ; titres doublés (« Sans conclusion » deux fois, <code>:59</code> et <code>:297</code>) ; et l'essence lue — la règle la plus structurante du moteur — n'apparaît nulle part.</li>
 </ol>
 <h2 id="les-trois-endroits-où-lécran-affiche-ce-quaucune-source-ne-fonde">Les trois endroits où l'écran affiche ce qu'aucune source ne fonde</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th>Où</th>
@@ -143,7 +140,6 @@
 </tbody></table></div>
 <p>Et le commentaire de <code>schema.ts:2705</code> — <em>« vient d'une liste fermée du code »</em> — est faux pour <code>echoue</code> : c'est le texte du fournisseur.</p>
 <h2 id="ce-que-la-documentation-promettait-et-que-le-code-ne-fait-pas">Ce que la documentation promettait et que le code ne fait pas</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>La doc dit</th>
 <th>Le code fait</th>
@@ -166,15 +162,12 @@
 </tr>
 </tbody></table></div>
 <h2 id="tranché-par-lui-le-11-septembre-2026">Tranché par lui, le 11 septembre 2026</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>Le coude à coude après la relance REFUSE.</strong> <code>arbitrer</code> concluait « incertaine » sur la première dès qu'elle valait 0,5 — le seul chemin où un nom sortait malgré un concurrent égal, et sans qu'aucune photo de confusion ait été posée (la relance unique peut avoir servi à l'essence). Ses mots : <em>« en cas de doute, bloquer »</em>, et le coût n'est pas symétrique — une photo de plus contre un traitement appliqué pour rien.</p>
 <p><strong>Codé</strong> : <code>src/lib/diagnostic-vegetal.ts</code> (la branche a disparu, elle n'a pas été recouverte), <code>scripts/test-diagnostic-vegetal.ts</code> (le cas retourné, plus un témoin qui garde la conclusion sur un écart net), <code>ARCHITECTURE.md</code> §135.5.</p>
 <h2 id="la-planche-et-sa-réponse">La planche, et sa réponse</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><code>appli/diagnostic-le-refus-est-l-ecran.html</code>, liée depuis <code>appli/essais.html</code> — https://florianmarrins0978-svg.github.io/Atlas-app/diagnostic-le-refus-est-l-ecran.html. Les quatre issues, Aujourd'hui / Proposé, Origine / Nuit ; les sept refus un par un ; le nom de l'outil en trois options.</p>
 <p><strong>Sa réponse, le 12 septembre 2026 :</strong> <em>« C'est bien »</em> ; la date de consultation reste (<em>« c'est ce qui vaut devant un client »</em>) ; <strong>le nom reste « Diagnostic végétal »</strong> — <em>« moi diagnostic végétal je pense »</em>, et c'est aussi mon avis : « reconnaissance des maladies » deviendrait faux le jour où l'outil reconnaît une galerie de ravageur.</p>
 <h2 id="ce-qui-est-codé-12-septembre-2026">Ce qui est codé (12 septembre 2026)</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Point</th>
 <th>Verdict</th>
@@ -236,7 +229,6 @@
 <p><strong>Ce que 0057 promettait et qui reste faux :</strong> <code>informations_requises</code> « affiché quand Atlas refuse de conclure ». Sur un refus, aucune fiche n'est retenue ; le champ s'affiche avec le résultat, sous « ce qui reste à confirmer ». La migration est appliquée et n'est pas réécrite ; <code>ARCHITECTURE.md</code> §337.5 porte la correction.</p>
 <p><strong>Les suites :</strong> <code>test-diagnostic-quatre-issues-e2e</code> (nouvelle) photographie les quatre issues à 390 × 664 sur Origine et Nuit, en fixant des règles et non des libellés ; <code>test-diagnostic-ecrans-e2e</code> vise les repères <code>diagnostic-echoue</code> et <code>diagnostic-reessayer</code> ; <code>test-diagnostic-vegetal</code> et <code>test-diagnostic-base</code> suivent la clé.</p>
 <h2 id="ce-qui-reste-ouvert-et-qui-le-tranche">Ce qui reste ouvert, et qui le tranche</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th>Qui</th>
@@ -267,7 +259,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="la-batterie--sur-son-poste-windows-deux-fois">La batterie — sur son poste Windows, deux fois</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><code>TODO.md</code> le dit depuis le 11 septembre : dix-huit suites navigateur tombent sur <code>main</code> sur cette machine, et aucun lot ne peut plus se donner « batterie au vert » sans comparer AVANT et APRÈS. C'est ce qui a été fait — même machine, même atelier (rang 0, port 3000), la veille sur <code>main</code> et le lendemain sur le lot.</p>
 <div class="tablewrap"><table><thead><tr>
 <th></th>

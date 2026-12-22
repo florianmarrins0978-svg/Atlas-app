@@ -61,12 +61,10 @@
 <p><em>Lot du 3 septembre 2026. Périmètre : les quatre surfaces du devis. Ni l'arrosage, ni le planning, ni la facture — sauf pour dire ce que le devis leur casse.</em></p>
 <hr>
 <h2 id="en-cinq-lignes">En cinq lignes</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Trois défauts réparés, un mesuré et laissé à votre arbitrage, une planche à regarder. Le compteur « (96 s) » a une explication, trouvée dans le code et non supposée : l'écran d'attente ne savait reconnaître qu'une seule des six issues de la chaîne. L'envoi écrivait en deux temps sans filet, et son refus accusait une journée prise là où la date était simplement passée. Un bouton s'éteignait sans un mot chez vous, alors que la même règle était tenue chez votre client.</p>
 <p><strong>La planche à regarder, adresse entière :</strong> https://florianmarrins0978-svg.github.io/Atlas-app/ecran-de-son-client.html</p>
 <hr>
 <h2 id="1--atlas-prépare-toujours-votre-devis-96-s---expliqué-pas-deviné">1. « Atlas prépare toujours votre devis… (96 s) » — expliqué, pas deviné</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>Verdict : défaut réel, réparé. La cause était dans le code, pas dans une hypothèse sur votre machine.</strong></p>
 <p>Le fichier qui le prouve : <a href="../src/lib/attente-devis.ts" target="_blank" rel="noopener"><code>src/lib/attente-devis.ts</code></a>, [<code>src/app/api/chantiers/[chantierId]/devis-pret/route.ts</code>](../src/app/api/chantiers/%5BchantierId%5D/devis-pret/route.ts).</p>
 <h3 id="ce-que-votre-capture-prouvait-déjà">Ce que votre capture prouvait déjà</h3>
@@ -117,7 +115,6 @@
 <p><strong>Ce qui n'est PAS affirmé.</strong> La panne n'a toujours pas été reproduite ici : ce qui est réparé, c'est l'impossibilité d'en sortir. Si la réponse se perd encore sur votre espace, l'écran vous montrera désormais où en est le travail au lieu de compter.</p>
 <hr>
 <h2 id="2-lenvoi-écrivait-en-deux-temps-sans-filet">2. L'envoi écrivait en deux temps, sans filet</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>Verdict : défaut réel, réparé — et le refus mentait sur la cause.</strong></p>
 <p>Le fichier qui le fonde : [<code>src/app/chantiers/[id]/export/actions.ts</code>](../src/app/chantiers/%5Bid%5D/export/actions.ts), <a href="../src/lib/dates-envoi.ts" target="_blank" rel="noopener"><code>src/lib/dates-envoi.ts</code></a>.</p>
 <p><code>envoyerDevis</code> fige le devis pour de bon — statut « envoyé », PDF archivé, numéro consommé, document immuable — <strong>puis</strong> le lien du client se crée. Quand la seconde moitié refusait une date, la première avait déjà eu lieu : le devis était parti pour l'application et <strong>n'existait nulle part pour le client</strong>. En rouvrant, vous lisiez « Ce devis est parti chez votre client : il ne se modifie plus » — faux, sur une pièce qui ne se réécrit pas.</p>
@@ -131,7 +128,6 @@
 <p><strong>Une règle, deux appelants</strong> : l'action et le dépôt appellent la même fonction. La suite qui l'éprouvait n'utilisait qu'une date à −30 jours et ne regardait jamais la phrase ; <code>scripts/test-dates-envoi.ts</code> regarde les deux bords et refuse le mot « libre ».</p>
 <hr>
 <h2 id="3-un-bouton-éteint-sans-un-mot--chez-vous-pas-chez-votre-client">3. Un bouton éteint sans un mot — chez vous, pas chez votre client</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>Verdict : défaut réel, réparé.</strong></p>
 <p>Le fichier : [<code>src/app/chantiers/[id]/export/EnvoiAuClient.tsx</code>](../src/app/chantiers/%5Bid%5D/export/EnvoiAuClient.tsx).</p>
 <p>Sur l'écran de votre client, vous aviez fait retirer le bouton éteint : <em>« il n'est plus éteint, et il ne porte plus sa phrase grise »</em>. Sur <strong>votre</strong> écran d'envoi, l'inverse : « Envoyer le devis » s'éteignait dès qu'aucune date n'était retenue, sans un mot.</p>
@@ -140,7 +136,6 @@
 <p>Le bouton répond désormais, et c'est sa réponse qui dit ce qui manque.</p>
 <hr>
 <h2 id="4-lécran-de-votre-client-débordait--vous-avez-tranché-cest-codé">4. L'écran de votre client débordait — vous avez tranché, c'est codé</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>Verdict : défaut réel, mesuré, puis corrigé par votre réponse — le 4 septembre.</strong></p>
 <p>Trois formes vous ont été soumises sur planche. Votre réponse : <em>« J'aime bien la À la feuille »</em>. Le calendrier monte du bas, par-dessus, et la page derrière garde exactement la hauteur qu'elle avait.</p>
 <div class="tablewrap"><table><thead><tr>
@@ -206,7 +201,6 @@
 <p><strong>Un avertissement, et il compte :</strong> il ne reste plus un pixel. Le contrôle éprouve maintenant ce pire cas — calendrier ouvert, date proche, case affichée. S'il rougit après un ajout sur cet écran, il aura raison.</p>
 <hr>
 <h2 id="4-bis-ce-que-la-planche-elle-même-a-coûté--deux-fautes-à-moi">4 bis. Ce que la planche elle-même a coûté — deux fautes à moi</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>« Rien ne change quand je clique sur A B C »</strong> — vous aviez raison. Mon gestionnaire refermait le calendrier à chaque changement de choix : refermés, les quatre états rendaient exactement le même écran, et la planche ne montrait rien de ce qu'elle demandait de comparer. Reproduit à son adresse, avec votre geste, puis corrigé.</p>
 <p><strong>Et le cadre annonçait « 390 × 664 pour de vrai »</strong> en faisant 346 px de large sur un écran de 390 : les marges le rognaient. Une phrase fausse à l'endroit exact où vous alliez la lire.</p>
 <p>Votre règle du 31 août tient tant que la contre-proposition reste repliée. Dès qu'elle s'ouvre, mesuré sur votre écran de 390 × 664 (<code>scripts/mesurer-pli-devis-client.mts</code>) :</p>
@@ -236,7 +230,6 @@
 <p><strong>Et la suite qui l'éprouvait annonçait cette mesure sans la faire.</strong> Son commentaire disait « et la contre-proposition ouverte » ; elle ne l'ouvrait jamais. Elle dit désormais exactement ce qu'elle mesure, et porte les trois chiffres ci-dessus pour que personne ne les redécouvre.</p>
 <hr>
 <h2 id="5-sa-page-et-son-pdf-ne-portent-pas-la-même-identité--vous-avez-dit-non">5. Sa page et son PDF ne portent pas la même identité — vous avez dit non</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>Verdict : constat réel. Vous avez tranché le 4 septembre : on ne touche à rien.</strong></p>
 <p><em>« Non, garde les couleurs d'origine. »</em> La page de votre client garde donc ses couleurs, et ne suit pas l'allure que vous réglez pour vos documents. Les deux identités cohabitent, et c'est assumé — écrit dans <code>ARCHITECTURE.md</code> §248 pour qu'aucune session ne vienne « faire propre » en défaisant votre choix.</p>
 <p><strong>Ce qui ne change pas :</strong> votre charte ne fuit toujours pas sur cette page. Un devis ne part pas en noir parce que vous avez choisi « Nuit ».</p>
@@ -246,7 +239,6 @@
 <p>C'est un changement d'apparence sur ce que voit votre client : il se dessine avant de se coder. La planche porte la bascule.</p>
 <hr>
 <h2 id="ce-qui-a-été-vérifié-et-qui-tient--pour-ne-pas-le-rouvrir">Ce qui a été VÉRIFIÉ et qui tient — pour ne pas le rouvrir</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Invariant</th>
 <th>Comment il a été vérifié</th>
@@ -262,7 +254,6 @@
 </tbody></table></div>
 <hr>
 <h2 id="ce-qui-a-été-refusé-et-ce-que-ça-aurait-coûté">Ce qui a été REFUSÉ, et ce que ça aurait coûté</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Refusé</th>
 <th>Ce que ça aurait coûté</th>
@@ -286,11 +277,9 @@
 </tbody></table></div>
 <hr>
 <h2 id="ce-que-je-vous-ai-promis-de-ne-pas-rouvrir-et-qui-na-pas-bougé">Ce que je vous ai promis de ne pas rouvrir, et qui n'a pas bougé</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Les deux arrêts, l'envoi depuis votre messagerie, l'acceptation en ligne sans devis signé renvoyé, le devis accepté sans date retenue, l'envoi non bloqué par un SIRET ou un IBAN manquant, le devis envoyé figé, et les écrans de retour « refus » et « correction » sans téléchargement.</p>
 <hr>
 <h2 id="ce-qui-reste-ouvert-et-qui-peut-le-trancher">Ce qui reste ouvert, et qui peut le trancher</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Point</th>
 <th>Qui</th>
@@ -314,7 +303,6 @@
 </tbody></table></div>
 <hr>
 <h2 id="les-chiffres-exacts-de-la-batterie">Les chiffres exacts de la batterie</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Jouée sur <code>atlas_test</code> — jamais sur <code>atlas_dev</code>, que <code>nettoyerBase()</code> aurait vidé.</p>
 <div class="tablewrap"><table><thead><tr>
 <th>Étape</th>
@@ -426,14 +414,12 @@
 <p><strong>Et la batterie navigateur COMPLÈTE n'a pas pu être rendue depuis ce poste.</strong> Le serveur d'essai meurt en cours de route — deux fois, à la 81ᵉ suite puis à la 3ᵉ, sans rien écrire dans son journal. Le dépôt connaît déjà ce genre de limite (<code>TODO.md</code> : « la batterie e2e complète ne tient pas dans le conteneur »). Les huit suites ci-dessus ont donc été jouées <strong>une par une</strong>, chacune avec son propre serveur et sa propre base amorcée.</p>
 <hr>
 <h2 id="ce-que-jai-dit-et-qui-sest-révélé-faux">Ce que j'ai dit et qui s'est révélé FAUX</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>Un premier passage de la batterie navigateur a rendu vingt-quatre suites rouges. Aucune ne l'était à cause du produit : la faute était la mienne.</strong></p>
 <p>J'avais branché les suites sur le rôle <code>atlas_owner</code>. Or les tables portent <strong>FORCE ROW LEVEL SECURITY</strong> : un propriétaire qui n'est pas superutilisateur y reste soumis. Les suites, qui inspectent la base pour vérifier ce qu'elles affirment, ne voyaient donc <strong>aucune ligne</strong> — d'où des cascades du genre « impossible de lire <code>entreprise_id</code> » ou « aucun client avec un devis parti dans le jeu de démonstration », qui accusaient le produit.</p>
 <p><code>CLAUDE.md</code> §5 le disait déjà, noir sur blanc : pour <code>test:e2e</code>, un rôle qui <strong>traverse</strong> la RLS — le superutilisateur <code>postgres</code>. Je ne l'ai pas suivi. Rejouées avec le bon rôle, les suites du devis sont vertes.</p>
 <p><strong>Ce que ça a coûté</strong>, et pourquoi c'est écrit ici : une heure, et failli faire chercher un défaut dans du code juste. C'est exactement la faute que ce dépôt paie en boucle — un environnement de vérification qui diffère du vrai ne vérifie pas ce qu'on croit.</p>
 <hr>
 <h2 id="ce-que-jai-regardé-en-image">Ce que j'ai regardé, en image</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>L'écran du devis figé <strong>sans lien parti</strong> — l'état que le point 2 rend enfin honnête — a été atteint pour de bon et photographié : le bandeau dit « Ce devis a été figé, mais aucun lien n'est parti : votre client n'a rien reçu », et la porte dessous dit « Reprendre et envoyer ». Aucune suite ne l'atteignait ; il a fallu fabriquer l'état à la main (<code>capturer-devis</code>, jeté après usage).</p>
 </main>
 </body>

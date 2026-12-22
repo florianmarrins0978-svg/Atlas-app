@@ -59,12 +59,10 @@
 <main>
 <h1 id="le-dossier-se-remplit-sans-banque--la-planche-20-décembre-2026">Le dossier se remplit sans banque : la planche (20 décembre 2026)</h1>
 <h2 id="la-demande">La demande</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <blockquote>Ok fais ça, et ce que j'avais demander d'avoir accès en temps réel au dossier comptable autant elle que moi n'ai toujours pas d'actualité car les facture qui sont rentrer au relever de tva je peux les voir nul par sur le dossier comptable ( ma banque n'ai pas relier ) a part si je le ferme</blockquote>
 <blockquote>Même si j'ai pas de banque relier le dossier comptable doit pouvoir ce remplir manuellement</blockquote>
 <blockquote>Fait ce qu'il faut faire mais ne joue pas de batterie</blockquote>
 <h2 id="ce-qui-est-livré">Ce qui est livré</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Une planche, rien dans <code>src/</code> : <code>appli/soignee/dossier-sans-banque.html</code>, avec son lien en tête de <code>appli/essais.html</code>. Le fond, la décision et ce qui se codera ensuite : <code>docs/dossier-sans-banque.md</code>.</p>
 <div class="tablewrap"><table><thead><tr>
 <th>Point</th>
@@ -103,17 +101,14 @@
 </tr>
 </tbody></table></div>
 <h2 id="ce-que-le-lot-a-supprimé">Ce que le lot a supprimé</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Rien dans l'appli : aucune ligne de <code>src/</code> ne change. Le calage de la feuille sous la tête de la planche est d'abord monté dans le composeur commun, la copie de l'autoliquidation retirée ; je l'ai redescendu (voir plus bas), et rien n'a été supprimé.</p>
 <h2 id="ce-qui-a-été-fait-autrement-et-pourquoi">Ce qui a été fait autrement, et pourquoi</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
 <li><strong>Le calage de la feuille reste dans la planche.</strong> Le monter dans <code>scripts/planche-figee/composer.mjs</code> fait passer le lot au niveau 2, qui joue toutes les suites base : une batterie, qu'il a exclue. Il reste donc copié dans quatre planches, marqué <code>pansement assumé</code> et inscrit dans <code>TODO.md</code> (« LE DOSSIER COMPTABLE SE REMPLIT SANS BANQUE », dernière ligne) pour le prochain lot de niveau 2.</li>
 <li><strong>Ses factures d'avant payées pendant le dossier</strong> ne sont pas sur la planche « Chez elle » : le compte d'essai n'en a pas (son dossier commence le 1ᵉʳ janvier). Le changement ne touche que leur texte (« payée le … ») : il se verra au codage.</li>
 <li><strong>Le « 1 Issue » du serveur de développement</strong> vu sur une capture de son écran à elle ne s'est pas reproduit : console propre sur trois rechargements. Le plus probable est la première compilation de la route. Confiance moyenne ; ce qui la changerait : une erreur dans la console au prochain passage.</li>
 </ul>
 <h2 id="les-contrôles">Les contrôles</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Contrôle</th>
 <th>Résultat</th>
@@ -136,7 +131,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="le-21-décembre--ses-retouches">Le 21 décembre : ses retouches</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <blockquote>2 oui tu peux remplacer par ça</blockquote>
 <blockquote>Les boutons, je les trouve pas très jolis. Et je veux pas que quand on clique, ça se sélectionne en noir.</blockquote>
 <blockquote>B mais je veux les bouton en vert pas les tuiles 2 non, garde le même aspect qui existe déjà</blockquote>
@@ -172,7 +166,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="ce-qui-reste-ouvert-et-qui-le-tranche">Ce qui reste ouvert, et qui le tranche</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Quoi</th>
 <th>Qui</th>

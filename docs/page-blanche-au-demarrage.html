@@ -61,16 +61,13 @@
 <p>2 septembre 2026. Document de retour du lot.</p>
 <hr>
 <h2 id="en-trois-lignes">En trois lignes</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><code>npm ci</code> effaçait <code>node_modules</code> <strong>pendant</strong> qu'un serveur y travaillait. Le dossier restait à moitié détruit, <code>next</code> disparaissait, et l'application ne pouvait plus démarrer du tout — en boucle, toutes les quinze secondes, sans que rien ne le dise.</p>
 <p>C'est corrigé à la racine. Et deux garde-fous qui auraient dû l'attraper ont été corrigés aussi.</p>
 <hr>
 <h2 id="correction-de-ce-que-jai-dit-plus-tôt">Correction de ce que j'ai dit plus tôt</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>J'ai d'abord écrit que la panne n'était pas trouvée</strong>, et que seule la fiche avait été réparée. C'était vrai à ce moment-là, et ce ne l'est plus : ton journal, lu depuis ton espace, portait la réponse. Ce document remplace la version précédente.</p>
 <hr>
 <h2 id="ce-qui-sest-réellement-passé">Ce qui s'est réellement passé</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>À 21 h 13, pendant la mise à jour de ton espace :</p>
 <p>``<code> npm error ENOTEMPTY: directory not empty, rmdir '.../scope-manager/dist' npm error ENOTEMPTY: directory not empty, rename '.../zod' -&gt; '.../.zod-Nu9WQpaH' </code>``</p>
 <p>puis, trente fois d'affilée :</p>
@@ -79,7 +76,6 @@
 <p>Ensuite, tout est cohérent : sans <code>next</code>, le serveur meurt à la seconde ; le veilleur fait son travail et le relance ; il remeurt. Une heure.</p>
 <hr>
 <h2 id="un-point-un-verdict">Un point, un verdict</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>#</th>
 <th>Le point</th>
@@ -119,7 +115,6 @@
 </tbody></table></div>
 <hr>
 <h2 id="ce-que-ça-change-pour-toi">Ce que ça change pour toi</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th>avant</th>
@@ -143,14 +138,12 @@
 </tbody></table></div>
 <hr>
 <h2 id="ce-qui-le-tient-et-comment-on-sait-que-ça-marche">Ce qui le tient, et comment on sait que ça marche</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>La panne a été <strong>rejouée</strong>, pas raisonnée : <code>next</code> écarté, cache de npm vidé, registre injoignable — les deux commandes échouent, et le banc rend :</p>
 <p>``<code> ⚠️  LES DÉPENDANCES N'ONT PAS PU ÊTRE RÉPARÉES — next, eslint-config-next manque encore. Depuis un terminal de l'espace :  rm -rf node_modules &amp;&amp; npm ci </code>``</p>
 <p>avec la trace déposée pour la fiche.</p>
 <p>Quatre contrôles neufs, <strong>tous vérifiés rouges contre la version d'avant</strong> — un contrôle qui n'a jamais échoué ne prouve rien. Le premier jet de celui qui fixe l'ordre des opérations était d'ailleurs <strong>inutile</strong> : il se laissait berner par une ligne du haut du script et passait au vert sur le code cassé. Il est écrit noir sur blanc ici parce que c'est le genre d'erreur qui rend tout le reste douteux.</p>
 <hr>
 <h2 id="ce-qui-reste-et-que-je-nai-pas-fait">Ce qui reste, et que je n'ai pas fait</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Rien sur cette panne. Si elle revenait malgré tout, la fiche de ton espace dira cette fois quoi taper — elle ne se contentera plus de « ne répond pas ».</p>
 <p>Raisons et pièges, pour une prochaine session : <code>ARCHITECTURE.md</code> §237 et §238.</p>
 </main>

@@ -61,7 +61,6 @@
 <p>21 décembre 2026. Ta planche <code>appli/heures-des-rappels.html</code>, ta décision du 20 (aucune limite), puis ton « tu peux coder pas de batterie ».</p>
 <blockquote><strong>21 décembre 2026 : fusionné.</strong> Ce lot a été pris tel quel dans la branche <code>claude/hopeful-lovelace-852ypw</code>, avec ceux des sessions 2 et 3, pour une seule batterie, sur ta demande (<em>« tu vas d'abord fusionner avec la session 8 et la session 3 […] tu joues une seule batterie pour vous trois »</em>) : ses 1 702 lignes s'y retrouvent toutes. Sa migration garde le numéro 0244. La batterie et la livraison sur <code>main</code> : <code>docs/lot-fusion-sessions-2-3-8.md</code>.</blockquote>
 <h2 id="le-verdict">Le verdict</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th>Verdict</th>
@@ -136,11 +135,9 @@
 </tr>
 </tbody></table></div>
 <h2 id="ce-qui-se-passait">Ce qui se passait</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Deux constantes, 8 et 20, vivaient dans <code>src/lib/notifications-telephone.ts</code>, et la tournée horaire s'arrêtait en tête pour tout le monde hors de ces heures. Personne ne pouvait les changer.</p>
 <p>En lisant la tournée, un point que la planche ne montrait pas : « Lien de devis expiré », rangé dans « Ce qui vous est toujours signalé », ne sonne pas à l'instant. Il passe par la même tournée que les rappels (<code>tourneeDeLEntreprise</code>, <code>envoisCaducs</code>), donc il obéissait déjà aux 8 h à 20 h. Seule la réponse d'un client sonne à toute heure.</p>
 <h2 id="la-correction">La correction</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
 <li><strong>La règle</strong> (<code>src/lib/notifications-telephone.ts</code>) : <code>HeuresDesRappels</code>, <code>HEURES_DES_RAPPELS_PAR_DEFAUT</code> (8, 20), <code>heureDePousserLesRappels(maintenant, heures)</code> en une seule formule (le cas « toute la journée » tombe dans la branche qui franchit minuit), <code>sonnentToutLeJour</code> (aucune heure fermée, lu dans la règle même, heure par heure), <code>heuresRecevables</code> (entières, de 0 à 23, sinon refusées), <code>heureVoisine</code> (le tour du cadran), <code>laTourneeSonne</code> (la ligne paraît-elle).</li>
 <li><strong>La base</strong> : <code>rappels_heure_debut</code> et <code>rappels_heure_fin</code>, <code>smallint</code> de 0 à 23, 8 et 20 par défaut, chacune bornée par un <code>CHECK</code>. Ajout seul, défaut constant.</li>
@@ -153,7 +150,6 @@
 <li><strong>Les suites ralentissent le réseau comme un téléphone</strong> (<code>scripts/_reseau-du-telephone-e2e.ts</code>) : réponses retardées de 300 ms, puis attente qu'aucune écriture ne soit en route. Le banc, sur la même machine, répond trop vite pour montrer le défaut.</li>
 </ul>
 <h2 id="ce-qui-a-été-fait-autrement-et-pourquoi">Ce qui a été fait autrement, et pourquoi</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th>Pourquoi</th>
@@ -180,13 +176,11 @@
 </tr>
 </tbody></table></div>
 <h2 id="la-demande">La demande</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Le 16 décembre : <em>« je veux bien un réglage heure des rappels dans réglage notification, comme ça eux ils choisiront. Sinon par défaut tu peux laisser 20h 8h »</em>.</p>
 <p>Le 20 décembre, devant la planche : <em>« Je veux pas de limite de temps pour les rappelle les utilisateur choisirons d'eux même »</em>.</p>
 <p>Le 21 décembre : <em>« Tu peux coder pas de batterie »</em>.</p>
 <p>Puis, sur la ligne qui paraît pour le seul lien expiré : <em>« Laisse la »</em>. Et sur la batterie : <em>« Pas de batterie »</em>.</p>
 <h2 id="les-inventaires">Les inventaires</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Liste</th>
 <th>Commande</th>
@@ -289,7 +283,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="ce-que-chaque-modification-peut-casser-ailleurs">Ce que chaque modification peut casser ailleurs</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Modification</th>
 <th>Le même défaut ailleurs</th>
@@ -371,7 +364,6 @@
 </tbody></table></div>
 <p>Et partout : <code>npx tsc --noEmit</code> à 0, ESLint à 0 sur les fichiers touchés, et les gardes pures du dépôt vertes (<code>test-pas-de-doublon</code>, <code>test-pas-de-code-mort</code>, <code>test-couches</code>, <code>test-pas-de-pansement</code>, <code>test-chiffre-dans-la-case</code>, <code>test-chartes-lisibles</code>, <code>test-aucune-fleche</code>, <code>test-nom-cause</code>, <code>test-aucun-tiret</code>, <code>test-une-seule-recherche</code>, <code>test-ecritures-declarees</code>, <code>test-todo-sans-titre-menteur</code>, <code>garde-tirets</code>, <code>garde-doublons</code>).</p>
 <h2 id="la-revue-indépendante">La revue indépendante</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Le skill <code>revue-des-oublis</code>, en lecture seule, sur l'arbre de travail avant le commit. Douze trouvailles, chacune relue dans le code.</p>
 <div class="tablewrap"><table><thead><tr>
 <th>Ce qu'elle a cherché</th>
@@ -445,7 +437,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="les-tests">Les tests</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Test</th>
 <th>Ce qu'il tient</th>
@@ -483,17 +474,14 @@
 </tr>
 </tbody></table></div>
 <h2 id="la-batterie">La batterie</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>Jouée avec la fusion du 21 décembre</strong>, sur ton « oui » à une seule batterie pour les trois sessions : ses suites y sont vertes (<code>docs/lot-fusion-sessions-2-3-8.md</code>). Avant cela, <strong>pas jouée</strong> : tu l'avais exclue deux fois (« pas de batterie », puis « Pas de batterie » quand je te l'ai redemandée). Le niveau du lot est 3 (<code>npm run niveau</code> : une migration, le schéma, une route d'API), et <code>main</code> exige alors <code>npm run verifier:avant-livraison</code>. Le lot reste donc sur la branche <code>claude/zen-johnson-74d5i5</code>.</p>
 <p>Joué à la place, contre PostgreSQL et Redis montés dans ce conteneur : les suites pures et base du lot (sous <code>atlas_app</code> pour les suites base), les suites qui emploient ce qui a changé, et 14 suites navigateur, celles des deux écrans touchés et celle de l'agenda, avec la commande que <code>scripts/monter-base-locale.sh:122</code> donne. Une tentative sous <code>atlas_app</code> pour les suites navigateur a échoué au montage : leurs propres requêtes lisent à travers les entreprises, elles ne sont pas faites pour ce rôle ; la RLS du lot est tenue par les suites base sous <code>atlas_app</code>.</p>
 <h2 id="la-mesure">La mesure</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
 <li>trouvé par la revue : 12</li>
 <li>trouvé par le patron après livraison : 0</li>
 </ul>
 <h2 id="ce-qui-reste-ouvert">Ce qui reste ouvert</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th>Qui</th>

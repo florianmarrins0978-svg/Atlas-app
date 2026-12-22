@@ -59,12 +59,10 @@
 <main>
 <h1 id="lot-outillage--npm-run-voir-et-la-page-dun-document-17-décembre-2026">Lot outillage : <code>npm run voir</code> et la page d'un document (17 décembre 2026)</h1>
 <h2 id="la-demande">La demande</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <blockquote>« Fait les corrections »</blockquote>
 <p>Sa réponse au récapitulatif du lot de la photo d'un devis, qui mettait trois défauts de côté sans les toucher. Deux sont de l'outillage et font ce lot ; le troisième (l'écran de l'allure qui disait encore « Émetteur ») est corrigé dans le lot de la photo, parce qu'il touche ses écrans (<code>docs/lot-photo-d-un-devis.md</code>).</p>
 <p>Et sa règle du 17 décembre : corriger à la racine, rejouer ce que la correction peut casser, citer le code, dire « pas vérifié » de ce qui ne l'est pas.</p>
 <h2 id="le-verdict">Le verdict</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th>Verdict</th>
@@ -112,7 +110,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="la-cause-mesurée">La cause, mesurée</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong><code>npm run voir</code>.</strong> Le journal du serveur froid, et un essai qui chronomètre chaque étape :</p>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
@@ -144,7 +141,6 @@
 <p><strong>Le contrôle du niveau 2.</strong> Il relevait l'empreinte de l'arbre à la fin (<code>empreinte: empreinteDesSources(RACINE)</code>, au dépôt du verdict). Pendant sa première mesure de ce lot, j'ai corrigé trois scripts : son verdict vert (729 sur 729) a été tamponné sur l'arbre corrigé, et le rattrapage n'a plus vu que les documents comme changés. La batterie relevait déjà la sienne avant ses étapes (<code>scripts/verifier-avant-livraison.ts:180</code>) et refusait un arbre qui avait bougé (<code>:265</code>). Les suites touchées par les trois scripts avaient été rejouées à la main ; c'est la règle qui manquait.</p>
 <p><strong><code>md-en-page.mjs</code>.</strong> Une ligne qui commence par <code>|</code> sans <code>|---|</code> sous elle n'était ni un tableau (le tableau exigeait la séparation) ni un paragraphe (le paragraphe s'arrêtait sur toute ligne en <code>|</code>, y compris la première) : la boucle n'avançait plus. Un fichier de trois lignes suffit (<code># T</code>, <code>Un texte.</code>, <code>| a | b |</code>).</p>
 <h2 id="les-inventaires">Les inventaires</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Liste</th>
 <th>Commande qui l'a tirée du code</th>
@@ -202,7 +198,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="ce-que-chaque-modification-peut-casser-ailleurs">Ce que chaque modification peut casser ailleurs</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Modification</th>
 <th>Le même défaut ailleurs</th>
@@ -248,7 +243,6 @@
 </tbody></table></div>
 <p>Et partout : <code>npx tsc --noEmit</code> à 0 erreur, <code>npx eslint --max-warnings 0</code> sur les 9 scripts du lot (<code>git diff --cached --name-only | grep '^scripts/'</code>) sans un avertissement, <code>test-batterie-solitaire</code>, <code>test-dernier-verdict</code>, <code>test-portee-batterie</code>, <code>test-couches</code>, <code>test-aucun-tiret</code>, <code>test-aucune-fleche</code>, <code>test-pas-de-pansement</code>, <code>test-pas-de-code-mort</code>, <code>test-pas-de-doublon</code>, <code>test-nom-cause</code>, <code>test-rappel-regarder-l-ecran</code>, <code>test-todo-sans-titre-menteur</code> verts.</p>
 <h2 id="ce-qui-a-été-fait-autrement">Ce qui a été fait autrement</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th>Pourquoi</th>
@@ -275,7 +269,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="la-revue-indépendante">La revue indépendante</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Une revue hostile, par un agent qui n'avait que le diff et la description du lot, sans mes conclusions. Treize constats.</p>
 <div class="tablewrap"><table><thead><tr>
 <th>Ce qu'elle a cherché</th>
@@ -354,7 +347,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="ce-qui-reste-ouvert">Ce qui reste ouvert</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th>Qui peut le trancher</th>
@@ -373,7 +365,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="la-mesure">La mesure</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
 <li>contrôle du niveau 2 : <code>npm run verifier:avant-fusion</code>, rejoué sur l'arbre final sans y toucher, au vert : types, lint, mémoire du dépôt, 729 suites sur 729 (la première mesure, verte aussi, avait été tamponnée sur un arbre modifié pendant qu'elle tournait : c'est le défaut trouvé en corrigeant)</li>
 <li>après la fusion de <code>main</code> (les règles allégées, 30 fichiers dont <code>scripts/_document-de-retour.mjs</code>) : <code>npx tsx scripts/verifier-ce-qui-a-bouge.ts</code> au vert : types, lint, 728 suites base sur 728 (<code>main</code> a retiré <code>test-rappel-impeccable.ts</code>), <code>test-bourrage-porte-derobee-e2e.ts</code> 1 sur 1</li>

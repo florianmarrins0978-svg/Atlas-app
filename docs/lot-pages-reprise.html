@@ -59,7 +59,6 @@
 <main>
 <h1 id="la-vérification-du-site-des-planches-reprend-une-page-momentanément-indisponible-21-décembre-2026">La vérification du site des planches reprend une page momentanément indisponible (21 décembre 2026)</h1>
 <h2 id="le-verdict">Le verdict</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>Corrigé, éprouvé, sur <code>main</code> le 22 décembre 2026 (<code>675311206</code>)</strong>, réuni avec le scan automatique, par la batterie unique des sessions, verte. Chez GitHub, la publication suivante est verte de bout en bout, et la batterie en ligne, sautée depuis le 19 décembre, rejoue : 264 sur 264.</p>
 <div class="tablewrap"><table><thead><tr>
 <th>Point</th>
@@ -108,7 +107,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="la-demande">La demande</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Ma question du 21 décembre 2026 : <em>« La vérification en ligne de <code>pages.yml</code> (une page au hasard qui répond 503) : « oui » ou « non » à la correction ? »</em>, puis, à sa question <em>« mon oui ou non sur quoi ? »</em>, l'explication : redemander chaque page jusqu'à trois fois avant de la dire cassée, une page vraiment absente restant rouge. Sa réponse :</p>
 <blockquote>2 ok pas de batterie</blockquote>
 <p>Puis, à ma réponse « oui » à sa question <em>« t'es en train de me dire qu'il y a un problème que t'as pas réglé ? »</em> (la batterie en ligne) et à ma proposition : <em>« Le test redemande lui-même une page qui revient en erreur, sans toucher au reste. Elle couvrirait les pages, mais pas une image ou un script manquant à l'intérieur d'une page »</em> :</p>
@@ -116,7 +114,6 @@
 <p>Puis, quand je lui ai dit ce qui restait sans reprise et demandé s'il en voulait un lot :</p>
 <blockquote>Est-ce que tu peux à chaque fois corriger tous les problèmes sans revenir me voir et me demander ça tu veux que je corrige, ça tu veux que je corrige? En fait, corrige tous les problèmes qui sont liés à ce lot pour qu'ensuite on puisse le pousser sur main et jouer la batterie. Que si on va pas jouer la batterie, pousser sur main, ensuite on recorrige les problèmes liés à ce lot. Hop, ensuite on joue la batterie, on pousse sur main. Ah, il y a encore un problème et on recommence. Non, on fait tous les problèmes qui sont liés à ce lot. Ensuite, on joue la batterie et on pousse tout sur main.</blockquote>
 <h2 id="les-inventaires">Les inventaires</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Liste</th>
 <th>Commande qui l'a tirée du code</th>
@@ -194,7 +191,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="ce-que-chaque-modification-peut-casser-ailleurs">Ce que chaque modification peut casser ailleurs</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Modification</th>
 <th>Le même défaut ailleurs</th>
@@ -263,11 +259,9 @@
 </tr>
 </tbody></table></div>
 <h2 id="ce-que-la-correction-a-supprimé">Ce que la correction a supprimé</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Sur <code>main</code>, rien, et c'est voulu : l'étape n'avait pas de pansement à retirer, elle manquait d'une reprise que le protocole prévoit (un 503 dit « réessayez », RFC 9110 §15.6.4). Aucune liste d'exceptions ni de pages tolérées n'a été ajoutée.</p>
 <p>Dans le lot, avant <code>main</code> : la reprise à l'ouverture (<code>appli/tests/reprendre-les-pannes.js</code>), son câblage dans <code>e2e.js</code>, et la ligne <code>eslint-disable</code> qui la chargeait dans la suite, remplacés par le relais ; les exports <code>PASSAGERES</code> et <code>REPRISES</code>, sans emploi, et la branche qui lisait un corps de demande, sans appelant (la seconde revue) ; le README des tests disait encore « PASS: 52 » (264 aujourd'hui), devenu « PASS: N ».</p>
 <h2 id="ce-qui-a-été-fait-autrement-et-pourquoi">Ce qui a été fait autrement, et pourquoi</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
 <li><strong>Trois reprises de trois secondes</strong>, la proposition qu'il a acceptée. Le 503 relevé répondait 200 juste après ; au pire, une page en panne durable coûte neuf secondes de plus avant le rouge.</li>
 <li><strong>La racine reprise aussi</strong> : la même question à la même adresse, l'étape suivante de la même vérification.</li>
@@ -278,7 +272,6 @@
 <li><strong>Le corps compressé</strong> : <code>fetch</code> décode ce que GitHub envoie en gzip ; le relais rend le corps décodé sans <code>content-encoding</code> ni <code>content-length</code>, qui ne le décrivent plus.</li>
 </ul>
 <h2 id="la-revue-indépendante">La revue indépendante</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Jouée une fois (le skill <code>revue-des-oublis</code>, sur le dossier du lot), le lot commité, la demande et les inventaires écrits. Sept trouvailles, relues dans le code : six corrigées (la quatrième après deux tentatives retirées), une écartée avec sa raison.</p>
 <div class="tablewrap"><table><thead><tr>
 <th>Ce qu'elle a cherché</th>
@@ -394,7 +387,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="les-contrôles">Les contrôles</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Contrôle</th>
 <th>Résultat</th>
@@ -477,13 +469,11 @@
 </tr>
 </tbody></table></div>
 <h2 id="la-mesure">La mesure</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
 <li>trouvé par la revue : 18 (7 à la première, 11 à la seconde)</li>
 <li>trouvé par le patron après livraison : 0</li>
 </ul>
 <h2 id="ce-qui-reste-ouvert-et-qui-le-tranche">Ce qui reste ouvert, et qui le tranche</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Quoi</th>
 <th>Qui</th>

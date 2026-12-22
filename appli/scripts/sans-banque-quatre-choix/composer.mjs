@@ -89,57 +89,14 @@ const etats = [
   etat("double-b", "double", tva),
 ];
 
-// La variante de la tête suit l'état montré ; une feuille s'ouvre sous la tête.
-const GESTES = `
-(() => {
-  document.addEventListener("submit", (ev) => ev.preventDefault(), true);
-  const tete = document.querySelector(".planche-tete");
-  const barres = [...tete.querySelectorAll("[data-sujet]")];
-  const suivre = () => {
-    const vu = document.querySelector("[data-planche]:not([hidden])");
-    if (!vu) return;
-    const sujet = (vu.dataset.etape || vu.dataset.planche).replace(/-aujourdhui$/, "");
-    barres.forEach((b) => { if (b.hidden !== (b.dataset.sujet !== sujet)) b.hidden = !b.hidden; });
-    tete.querySelectorAll("[data-variante]").forEach((x) => {
-      const oui = x.dataset.va === vu.dataset.planche || (x.dataset.sous || "").split(" ").includes(vu.dataset.planche);
-      x.setAttribute("aria-current", String(oui));
-      if (oui) x.closest("[data-sujet]").querySelector(".planche-variante-dit").textContent = x.dataset.phrase;
-    });
-  };
-  new MutationObserver((m) => { if (m.some((r) => r.target.matches("[data-planche]"))) suivre(); }).observe(document.body, { attributes: true, subtree: true, attributeFilter: ["hidden"] });
-  document.addEventListener("click", (ev) => {
-    if (ev.target.closest("label")?.querySelector("input")) { ev.stopImmediatePropagation(); return; }
-    const voile = ev.target.closest(".fixed.inset-0.z-40");
-    if (voile && !ev.target.closest(".atlas-feuille")) {
-      ev.preventDefault(); ev.stopImmediatePropagation();
-      const b = document.createElement("button");
-      if (voile.dataset.plancheRetour) b.dataset.va = voile.dataset.plancheRetour;
-      else b.dataset.dit = "Dans l’appli : la fiche se referme.";
-      document.body.append(b); b.click(); b.remove();
-    }
-  }, true);
-  const caler = () => document.querySelectorAll("[data-planche] .fixed.inset-0.z-40").forEach((o) => {
-    o.style.top = tete.offsetHeight + "px";
-    const f = o.querySelector(".atlas-feuille");
-    if (f) f.style.maxHeight = "100%";
-  });
-  caler();
-  addEventListener("resize", caler);
-  new ResizeObserver(caler).observe(tete);
-  suivre();
-})();
-`;
-
 await composer({
   sortie: SORTIE,
   css: readFileSync(`${S}/css.txt`, "utf8"),
   titre: "Sans banque, quatre choix",
   surtitre: "Pour mon comptable",
-  etapes: SUJETS.map((s) => ({ va: `${s.cle}-aujourdhui`, mot: s.mot })),
+  sujets: SUJETS,
   etats,
-  donnees: { SUJETS },
-  scriptEnPlus: GESTES,
-  retouches: (etat, { SUJETS }) => {
+  retouches: (etat) => {
     const html = (h) => {
       const t = document.createElement("template");
       t.innerHTML = h.trim();
@@ -165,26 +122,6 @@ await composer({
       if (!e) throw new Error(`${selecteur} « ${mot} » est introuvable dans ${racine.dataset.planche}`);
       return e;
     };
-
-    // ─── La tête : sous les sujets, leurs variantes et la phrase de chacune ───
-    const style = document.createElement("style");
-    style.textContent = `
-      .planche-variantes { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-      .planche-variantes button { min-height: 36px; padding: 0 13px; border-radius: 999px; border: 0; font: inherit; font-size: 13.5px; font-weight: 600;
-        background: transparent; box-shadow: inset 0 0 0 1px var(--atlas-line, rgba(28,28,26,0.12)); color: var(--atlas-inkSoft, #4a4a44); cursor: pointer; }
-      .planche-variantes button[aria-current="true"] { box-shadow: inset 0 0 0 2px var(--atlas-ink, #1c1c1a); color: var(--atlas-ink, #1c1c1a); }
-      .planche-variante-dit { margin: 8px 0 0; font-size: 14px; line-height: 1.4; color: var(--atlas-inkSoft, #4a4a44); letter-spacing: 0; text-transform: none; font-weight: 400; }
-      [data-sujet][hidden] { display: none; }
-    `;
-    document.head.append(style);
-    const tete = document.querySelector(".planche-tete");
-    for (const s of SUJETS) {
-      tete.append(
-        html(`<div data-sujet="${s.cle}" hidden><nav class="planche-variantes" aria-label="${s.mot}">${s.variantes
-          .map((v) => `<button type="button" data-variante data-va="${v.va}" data-sous="${(v.sous ?? []).join(" ")}" data-phrase="${v.dit}">${v.mot}</button>`)
-          .join("")}</nav><div class="planche-variante-dit" role="note"></div></div>`)
-      );
-    }
 
     // Le bouton bordé de la fiche (« PDF, photo ou Excel »), repris pour chaque geste ajouté.
     const boutonBorde = (mot) => {

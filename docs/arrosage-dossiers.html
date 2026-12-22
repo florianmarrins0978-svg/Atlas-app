@@ -62,7 +62,6 @@
 <p><strong>La planche :</strong> https://florianmarrins0978-svg.github.io/Atlas-app/arrosage-dossiers.html</p>
 <hr>
 <h2 id="0-le-code-le-21-novembre-au-soir">0. Le code, le 21 novembre au soir</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <h3 id="ce-que-fait-lappli-maintenant">Ce que fait l'appli maintenant</h3>
 <div class="tablewrap"><table><thead><tr>
 <th>Le brief, et ses réponses</th>
@@ -366,7 +365,6 @@
 <h1 id="la-planche-et-les-cinq-questions-avant-le-code">La planche et les cinq questions (avant le code)</h1>
 <hr>
 <h2 id="1-ce-qui-a-été-fait">1. Ce qui a été fait</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>La planche est <code>appli/arrosage-dossiers.html</code>.</p>
 <div class="tablewrap"><table><thead><tr>
 <th>Le brief demandait</th>
@@ -411,14 +409,12 @@
 <p><strong>Pas regardé</strong> : Safari. Ce poste n'a que Chromium.</p>
 <hr>
 <h2 id="2-ce-que-le-brief-disait-et-qui-est-faux-ou-incomplet">2. Ce que le brief disait, et qui est faux ou incomplet</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ol>
 <li><strong>« L'hébergement n'est pas encore choisi. »</strong> Il est choisi : Scaleway (<code>docs/QUESTIONS.md</code> §30, <code>HANDOVER.md</code>). Il n'est pas encore en place. Et le stockage des fichiers existe déjà dans le code (<code>src/server/storage/</code> : le disque sur le banc, S3 en production) ; il porte déjà les photos de chantier, les tickets, les photos de diagnostic et les PDF. Garder la photo du croquis n'ajoute aucune brique.</li>
 <li><strong>« <code>EnregistrerLaDemande.tsx</code> montre comment une liste s'enregistre. »</strong> Il range le message envoyé à un fournisseur sur la fiche de ce fournisseur : ce n'est pas un plan, et rien n'y est figé. Les deux bons modèles sont la table <code>diagnostics</code> (le résultat figé, <code>moteur</code>, <code>modele</code>, <code>versionBase</code>) et <strong>la facture</strong>, dont le PDF est « archivé à l'émission, jamais reconstruit » (<code>docs/QUESTIONS.md</code> §30).</li>
 <li><strong>« Le plan et la liste, exactement comme affichés. »</strong> Une partie de ce qui est affiché ne vit QUE dans l'écran : les pièces changées ou supprimées au nombre choisi sont un état local de <code>LePlanDuJardin.tsx</code> (<code>retouches</code>), absent des paramètres qui voyagent. Un enregistrement fait des seuls paramètres perdrait ses retouches sans rien dire. Elles font partie de la saisie enregistrée.</li>
 </ol>
 <h2 id="3-ce-qui-manquait-au-brief">3. Ce qui manquait au brief</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ol>
 <li><strong>L'enregistrement se recalcule au SERVEUR, et se compare à l'écran.</strong> Si le navigateur envoyait le plan tout fait, un envoi bricolé (ou une page restée ouverte sur un code ancien : le piège « la page a survécu à son serveur », <code>HANDOVER.md</code>) enregistrerait un plan que Cause n'a jamais calculé. C'est exactement ce que la trace doit pouvoir réfuter. Ce qui part du navigateur, c'est la saisie (la lecture de l'IA, ses corrections, les paramètres, les retouches) et l'empreinte du plan affiché ; le serveur refait le plan avec le même calcul (<code>le-plan.ts</code>) et compare. Différent : refus, « rechargez la page », et une ligne au journal. La lecture de l'IA, elle, ne se recalcule pas : elle s'enregistre telle que rendue, avec le modèle qui l'a faite, comme <code>diagnostics.modele</code>.</li>
 <li><strong>Le PDF s'archive au moment d'enregistrer</strong>, comme celui d'une facture. Le plan revu à l'écran redessine des données figées avec le dessin d'aujourd'hui ; le PDF, lui, est l'image de ce jour-là, à l'octet près. C'est lui qui fait foi.</li>
@@ -430,7 +426,6 @@
 </ol>
 <hr>
 <h2 id="4-les-cinq-questions-avec-ma-recommandation">4. Les cinq questions, avec ma recommandation</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <h3 id="question-1-un-dossier-libre-ou-relié-à-la-fiche-client-">Question 1. Un dossier libre, ou relié à la fiche client ?</h3>
 <p><strong>Recommandation : un nom libre, toujours possible, et un lien FACULTATIF à une fiche qui existe.</strong> Choisir le client remplit le nom ; le lien se pose aussi après coup (« Renommer »). Pilote « Relié à un client » sur la planche.</p>
 <div class="tablewrap"><table><thead><tr>
@@ -543,7 +538,6 @@
 <p><strong>Recommandation : revoir et télécharger restent ouverts, en lecture seule, même sans l'option ; seul un nouveau plan la demande.</strong> Une trace sert au moment d'un litige, souvent après avoir arrêté l'option : la lui fermer reviendrait à garder ses propres données hors de sa portée. Aujourd'hui, <code>layout.tsx</code> ferme tout l'outil : les dossiers vivraient donc à une adresse hors de cette porte.</p>
 <hr>
 <h2 id="5-comment-ce-serait-codé-écrit-avant-le-code--ce-qui-a-changé-est-au-point-0">5. Comment ce serait codé (écrit avant le code ; ce qui a changé est au point 0)</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th></th>
@@ -575,7 +569,6 @@
 </tbody></table></div>
 <hr>
 <h2 id="6-ce-qui-reste-ouvert-et-qui-le-tranche">6. Ce qui reste ouvert, et qui le tranche</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th>qui</th>

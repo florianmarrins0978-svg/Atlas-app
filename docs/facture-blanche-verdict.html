@@ -61,7 +61,6 @@
 <p><strong>11 septembre 2026.</strong> Troisième capture sur le même geste : <em>« lorsque je télécharge la facture je ne peux toujours pas la lire »</em>.</p>
 <hr>
 <h2 id="ce-qui-a-été-mesuré-et-avec-quoi">Ce qui a été mesuré, et avec quoi</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Ce qui a été regardé</th>
 <th>Le verdict</th>
@@ -84,7 +83,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="le-défaut">Le défaut</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Depuis le 8 septembre, vos documents embarquent une vraie typographie. Le fichier de police est écrit dans le PDF <strong>sans dire combien il pèse</strong>.</p>
 <p>La norme du format (ISO 32000-1, tableau 127) l'exige : l'entrée s'appelle <code>/Length1</code>, et c'est ce qu'un lecteur regarde avant de charger la police. La bibliothèque qui compose nos PDF ne l'écrit jamais — vérifié, aucune occurrence dans tout son code.</p>
 <div class="tablewrap"><table><thead><tr>
@@ -102,19 +100,15 @@
 </tbody></table></div>
 <p>Tout le texte du document emploie cette police. Refusée, il ne reste que la page — blanche, sans message. <strong>La typographie est arrivée le 8 septembre ; la première page blanche, le 10.</strong></p>
 <h2 id="ce-qui-a-été-fait">Ce qui a été fait</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><code>src/server/pdf/polices-embarquees.ts</code> pose l'entrée entre la composition et le scellé du document, avec la longueur <strong>mesurée</strong> du fichier de police — jamais estimée. Un contrôle la vérifie sur les cinq typographies et rougit si elle disparaît (<code>scripts/test-polices-embarquees.ts</code>).</p>
 <h2 id="ce-qui-nest-pas-prouvé">Ce qui N'EST PAS prouvé</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>Que c'était votre panne.</strong> Ce poste n'a aucun moteur Apple, et les trois moteurs qu'il a sont justement ceux qui se passent de l'entrée : ils affichaient déjà le document AVANT la correction. Ce qui est établi : l'entrée manquait, la norme l'exige, elle est maintenant juste.</p>
 <p><strong>Deux factures identiques vous ont été envoyées</strong> — une avant, une après. Les ouvrir tranche en dix secondes ce qu'aucun contrôle d'ici ne peut dire.</p>
 <p>Si les deux sont blanches, la piste suivante n'est pas le fichier mais son trajet : le mandataire de l'espace de travail, ou la protection anti-retouche posée le 31 août — qu'aucun lecteur d'Apple n'a jamais été vu ouvrir ici.</p>
 <h2 id="ce-que-cela-ne-répare-pas">Ce que cela ne répare pas</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>Vos factures déjà arrêtées.</strong> Le lien du client sert le fichier composé au moment de l'arrêt, jamais un document refait — c'est ce qui garantit que votre client garde exactement la pièce reçue. Tout ce qui a été composé entre le 8 et le 11 septembre reste sans l'entrée, F2026-000007 comprise.</p>
 <p>Les recomposer est possible et donnerait le même document au pixel près. <strong>Vous avez tranché le 11 septembre : on n'y touche pas.</strong> Rien n'a été modifié, et rien ne le sera.</p>
 <h2 id="ce-qui-avait-été-dit-le-10-septembre-et-qui-était-faux">Ce qui avait été dit le 10 septembre, et qui était faux</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><em>« Le type annoncé colle au fichier enregistré, iOS ne reconnaît plus un PDF. »</em> La correction (ne plus mentir sur le type d'un fichier) reste juste et utile, mais elle n'a pas réparé la page blanche — votre capture d'aujourd'hui le prouve.</p>
 </main>
 </body>

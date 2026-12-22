@@ -4,6 +4,7 @@ import { drizzle } from "drizzle-orm/node-postgres";
 import * as schema from "./schema";
 import { getEnv } from "../env";
 import { logger } from "../logger";
+import { uneRequeteALaFois } from "./une-requete-a-la-fois";
 
 // Singleton — une seule instance de pool sur tout le cycle de vie du process.
 // En développement (rechargement à chaud de Next.js), on le rattache à globalThis
@@ -81,6 +82,9 @@ function creerPool(): Pool {
   pool.on("error", (err) => {
     logger.error("Erreur inattendue sur une connexion inactive du pool PostgreSQL", { erreur: err });
   });
+
+  // Une requête à la fois sur chaque connexion, quoi qu'on lui envoie (§755).
+  pool.on("connect", uneRequeteALaFois);
 
   return pool;
 }

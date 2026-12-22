@@ -62,7 +62,6 @@
 <p>Les deux planches restent en ligne : <code>https://florianmarrins0978-svg.github.io/Atlas-app/le-refus-par-erreur.html</code> et <code>https://florianmarrins0978-svg.github.io/Atlas-app/proposer-ses-jours.html</code></p>
 <hr>
 <h2 id="1--je-ne-donne-pas-suite--ne-ferme-plus-un-devis-dun-doigt">1. « Je ne donne pas suite » ne ferme plus un devis d'un doigt</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>Ce que vous avez dit :</strong> <em>« j'ai sans faire exprès cliqué sur je ne donne pas suite, aucun moyen d'annuler, il faut mettre une sécurité avant l'envoi »</em>.</p>
 <p><strong>Fait — la A, la feuille.</strong> Le bouton n'envoie plus rien par lui-même : il ouvre la feuille qui demande « Vous ne donnez pas suite ? », avec « Revenir au devis » en dessous.</p>
 <div class="tablewrap"><table><thead><tr>
@@ -86,7 +85,6 @@
 <p><strong>Et votre devis d'hier n'est pas perdu :</strong> le chantier est passé en « Devis retourné », vous le renvoyez depuis la fiche et un lien neuf part.</p>
 <hr>
 <h2 id="2-la-phrase---cette-date-ne-me-convient-pas--je-propose-">2. La phrase : « Cette date ne me convient pas ? Je propose »</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>Ce que vous avez dit :</strong> <em>« quand il y a une date c'est : cette date ne me convient pas ? Je propose »</em>, et <em>« quand il y a plusieurs dates de proposées, mets la phrase au pluriel »</em>.</p>
 <p><strong>Fait</strong>, et avec une précision que vous n'aviez pas eu à dire : <strong>le pluriel se décide sur les JOURS, pas sur le nombre de lignes</strong>. Votre capture le montrait — une seule ligne listait <em>« le jeudi 8 octobre, le vendredi 9, le lundi 12 et le mardi 13 octobre »</em>, quatre dates, et juste en dessous « cette date », au singulier. Compter les lignes aurait redonné ce singulier-là.</p>
 <div class="tablewrap"><table><thead><tr>
@@ -104,7 +102,6 @@
 </tbody></table></div>
 <hr>
 <h2 id="3-elle-pose-ses-jours-comme-vous-posez-les-vôtres">3. Elle pose ses jours comme vous posez les vôtres</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>Ce que vous avez dit :</strong> <em>« lorsqu'elle clique sur proposer des jours, s'il y a plusieurs jours il faut mettre le même système que nous : les 4 dates s'affichent, elle clique sur un jour sélectionné pour le désélectionner et reclique ailleurs pour le déplacer »</em>.</p>
 <p><strong>Fait, avec VOTRE règle — pas une copie.</strong> C'est la fonction de votre écran d'envoi, appelée avec une seule proposition au lieu de deux. Deux façons de poser un bloc finiraient par ne plus dire la même chose.</p>
 <p><strong>Et vous avez trouvé le trou vous-même</strong>, sur la planche : <em>« on peut pas désélectionner un jour sur les 4 et le mettre ailleurs en recliquant ailleurs »</em>. Votre règle du 17 septembre compte <strong>trois</strong> gestes, la planche n'en connaissait que deux :</p>
@@ -140,19 +137,16 @@
 </tbody></table></div>
 <hr>
 <h2 id="4--les-travaux-sont-prévus-sur-4-jours-">4. « Les travaux sont prévus sur 4 jours »</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>Ce que vous avez dit :</strong> <em>« en dessous de "quels jours vous arrangent ?" et au-dessus de la touche pour valider, écris le nombre de jours »</em>.</p>
 <p><strong>Fait — et vous avez eu à le redire.</strong> Je l'avais d'abord posée <strong>dans la feuille</strong> du calendrier, que votre cliente n'ouvre que si les dates ne lui vont pas : elle lisait quatre dates sans jamais savoir que le chantier en prend quatre, au moment précis où elle choisit. Elle est maintenant sur la page, sous la question — et reprise dans la feuille, où elle explique les quatre jours allumés. Les deux ne se voient jamais en même temps.</p>
 <p><strong>Et ça ne dit rien de votre planning.</strong> Le compte vient des jours que VOUS avez proposés, déjà écrits sur sa page. Ni la durée en demi-journées, ni le matin ou l'après-midi ne descendent jusqu'à elle — le contrôle qui le garde (<code>test-creneaux-planning.ts</code>) est resté vert.</p>
 <hr>
 <h2 id="ce-que-vous-naviez-pas-demandé-et-quil-a-fallu-faire">Ce que vous n'aviez pas demandé, et qu'il a fallu faire</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>Le serveur ne savait recevoir qu'UNE date.</strong> Il étalait ensuite un bloc de quatre jours derrière elle : votre cliente engageait des jours qu'elle n'avait jamais vus. Il reçoit maintenant sa liste, la revérifie contre votre planning jour par jour, et la garde (migration <code>0097</code>).</p>
 <p><strong>Trois jours retenus pour un chantier de quatre partaient sans un mot.</strong> Vous n'auriez pas eu de quoi faire le travail, et personne ne l'aurait su avant le chantier. L'écran répond « Il manque 1 jour », et le serveur refuse de son côté.</p>
 <p><strong>Un défaut sérieux, trouvé en écrivant le contrôle :</strong> si elle gardait votre premier jour et poussait seulement le quatrième, sa liste aurait été <strong>jetée au profit de la vôtre, en silence</strong> — parce que la réponse se jugeait sur le premier jour. Elle se juge désormais sur les jours.</p>
 <hr>
 <h2 id="ce-qui-a-rougi-avant-de-passer-au-vert">Ce qui a rougi avant de passer au vert</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Deux choses, et les deux apprennent quelque chose :</p>
 <ol>
 <li><strong>Un envoi d'avant le 18 septembre</strong> (sans liste de jours) posait un chantier de deux jours sur <strong>une seule journée</strong>. Attrapé par <code>test-envoi-jours-pas-colles-db</code> et <code>test-creneaux-planning</code>, pas par l'œil.</li>
@@ -160,7 +154,6 @@
 </ol>
 <hr>
 <h2 id="le-point-que-vous-avez-tranché-le-lendemain">Le point que vous avez tranché le lendemain</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Je vous avais signalé qu'un jour barré peut être <strong>libre pour une journée seule</strong>, et que votre cliente ne peut donc pas y poser le jour qui lui manque. Corriger aurait voulu dire lui montrer un peu plus de votre planning.</p>
 <p><strong>Votre réponse :</strong> <em>« si le jour est barré il ne faut pas qu'elle puisse proposer cette date, c'est tout. »</em></p>
 <p><strong>C'est déjà ce que fait l'application</strong>, et c'est vérifié :</p>
@@ -184,7 +177,6 @@
 <p><strong>Rien à coder.</strong> Le point est fermé.</p>
 <hr>
 <h2 id="la-batterie">La batterie</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Jouée en entier (niveau 3 : migration + écran du client + devis).</p>
 <div class="tablewrap"><table><thead><tr>
 <th>étape</th>

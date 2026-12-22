@@ -33,6 +33,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { Pool, type PoolClient } from "pg";
+import { uneRequeteALaFois } from "../src/server/db/une-requete-a-la-fois";
 import {
   validerLot,
   comparerFicheSourceEtEnregistree,
@@ -158,6 +159,9 @@ function getPool(): Pool {
       process.exit(1);
     }
     pool = new Pool({ connectionString: url });
+    // La relecture d'une fiche lance ses cinq lectures ensemble sur une même
+    // connexion : la file de l'application les y passe une à une (§755).
+    pool.on("connect", uneRequeteALaFois);
   }
   return pool;
 }

@@ -61,10 +61,8 @@
 <p><strong>10 septembre 2026.</strong> Votre demande : <em>« Répare le bandeau du banc. »</em></p>
 <hr>
 <h2 id="ce-qui-se-passait">Ce qui se passait</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Le bandeau <strong>« version rapide en construction »</strong> — celui qui vous prévient que votre banc est en train de bâtir — s'affichait sur le serveur des tests, qui n'avait plus rien à bâtir. Comme il pousse tout le contenu vers le bas, <strong>vingt-six suites</strong> mesuraient des écrans décalés et accusaient chacune un écran différent.</p>
 <h2 id="la-racine">La racine</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>La règle croyait qu'un serveur qui sert une version <strong>bâtie</strong> a forcément <code>NODE_ENV=production</code>. C'est faux : cette variable n'est posée que si elle manque, et la batterie en pose une autre. Le code demandait donc <strong>à l'environnement</strong> s'il avait été bâti — et l'environnement pouvait mentir.</p>
 <p><strong>Ce qui la remplace :</strong> un fait figé à la construction. Le code servi sait désormais tout seul s'il a été bâti, et aucune variable ne peut lui faire dire le contraire. C'est la forme qu'employait déjà l'écran des Réglages.</p>
 <p><strong>Éprouvé sur la panne elle-même</strong>, pas sur une panne imaginée : même serveur, même variable posée exprès, le fichier d'avancement sur le disque.</p>
@@ -85,7 +83,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="ce-que-ça-change-en-chiffres">Ce que ça change, en chiffres</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th>Avant</th>
@@ -109,10 +106,8 @@
 </tbody></table></div>
 <p>Sept suites se sont éteintes avec lui : le bandeau, la connexion figée, Face ID, la fiche client, la grille des prix, les cases réglables, les onglets.</p>
 <h2 id="ce-que-je-vous-ai-dit-hier-et-qui-était-faux">CE QUE JE VOUS AI DIT HIER ET QUI ÉTAIT FAUX</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>J'ai écrit : <em>« un bandeau s'affiche là où il ne devrait pas… c'est ce poste, le produit n'y est pour rien »</em>. <strong>Le produit y était pour quelque chose.</strong> Le défaut aurait pu paraître sur votre banc, servi avec cette variable posée à la main. Corrigé dans le dépôt (<code>ARCHITECTURE.md</code> §317), et écrit ici pour que personne ne reparte sur ma conclusion d'hier.</p>
 <h2 id="ce-qui-reste-rouge-et-qui-na-rien-à-voir">Ce qui reste rouge, et qui n'a rien à voir</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>Dix-neuf suites</strong>, et ce ne sont plus les mêmes causes — chacune la sienne : un écran qui n'annonce pas le mode sans clé, une recherche client qui ne filtre pas, un geste recouvert. Elles sont notées dans <code>TODO.md</code> : elles ne se soignent pas d'un seul correctif, et je ne les ai pas ouvertes dans ce lot.</p>
 <p><strong>Tant qu'elles sont là, la batterie ne peut pas rendre un vert complet.</strong> Je ne vous le présente donc pas comme tel.</p>
 </main>

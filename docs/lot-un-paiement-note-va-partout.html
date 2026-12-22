@@ -60,7 +60,6 @@
 <h1 id="un-paiement-noté-entre-partout-une-seule-fois">Un paiement noté entre partout, une seule fois</h1>
 <p>16 décembre 2026. Ta planche : <code>appli/soignee/un-paiement-note-va-partout.html</code>. Ta règle : <em>« on ne peut pas avoir des documents qui ne se remplissent pas si on en remplit certains à la main, ils doivent tous se suivre »</em>. Ton ordre : <em>« code la correction, joue la batterie »</em>, puis simuler des achats et des ventes et relire le PDF, l'Excel et le FEC.</p>
 <h2 id="ce-qui-change-pour-toi">Ce qui change pour toi</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Où</th>
 <th>Avant</th>
@@ -99,7 +98,6 @@
 </tbody></table></div>
 <p>Rien d'autre ne bouge à l'écran.</p>
 <h2 id="la-simulation-que-tu-as-demandée">La simulation que tu as demandée</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Un mois de novembre d'un artisan, joué par les vraies portes de l'appli (celles que tu touches), dans une vraie base, puis le dossier composé et ses trois fichiers relus un par un, chacun contre ce qui a été saisi, et entre eux.</p>
 <div class="tablewrap"><table><thead><tr>
 <th>Ce qui est simulé</th>
@@ -154,7 +152,6 @@
 </tbody></table></div>
 <p><strong>14 rouges sur 18 avec le code d'avant, 18 sur 18 après.</strong> Le fichier : <code>scripts/test-dossier-simule-db.ts</code>. Ses attendus sont calculés à la main, jamais repris des fonctions qu'il contrôle.</p>
 <h2 id="point-par-point">Point par point</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Point</th>
 <th>Verdict</th>
@@ -212,14 +209,11 @@
 </tr>
 </tbody></table></div>
 <h2 id="ce-qui-a-été-fait-autrement-que-sur-la-planche">Ce qui a été fait autrement que sur la planche</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>La remise d'un chèque se relie seule seulement quand il n'y a aucun doute</strong> : même montant au centime, reçu au plus 60 jours avant, un seul paiement noté possible et une seule ligne, et aucune facture en attente qui attend ce même montant. Dans le doute, la ligne reste à ta main : relier au hasard mettrait le mauvais chèque sur la mauvaise facture, et rien ne le dirait.</p>
 <p><strong>Le compte 5115 n'est pas dans le plan comptable officiel.</strong> C'est l'usage (confiance 70 %). Ton comptable peut le changer dans Réglages, comptes ; le FEC suit.</p>
 <h2 id="ce-qui-a-été-refusé">Ce qui a été refusé</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>Garder la banque comme source et ne noter que sans banque.</strong> Deux sources pour un même paiement : elles divergent dès qu'une banque se relie en cours de mois, et l'on compte deux fois ou zéro fois.</p>
 <h2 id="comment-cest-tenu">Comment c'est tenu</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Contrôle</th>
 <th>Ce qu'il tient</th>
@@ -247,7 +241,6 @@
 </tbody></table></div>
 <p>Chacun a été vu <strong>rouge</strong> en cassant volontairement la règle qu'il tient. Un trou trouvé ainsi : l'épreuve au hasard relisait la table des comptes qu'elle devait vérifier, et restait verte avec un chèque envoyé au 512. Elle porte maintenant sa propre table.</p>
 <h2 id="la-batterie">La batterie</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Jouée en entier (niveau 3 : l'argent et une migration), le 16 décembre :</p>
 <div class="tablewrap"><table><thead><tr>
 <th>Étape</th>
@@ -277,7 +270,6 @@
 <p><code>main</code> avait avancé pendant la mesure : fusionné, puis seule la rencontre rejouée (types, lint, mémoire, 714 suites base sur 714, 126 suites navigateur sur 127). Le rouge restant, <code>test-le-client-s-est-trompe-e2e</code>, rougit aussi sur <code>main</code> : la suite propose au client un jour à 45 jours, aujourd'hui le 1ᵉʳ février, et son motif attend un chiffre suivi d'une espace. Ce lot n'y touche pas ; le garde-fou l'a rejoué des deux côtés. Noté dans <code>TODO.md</code>.</p>
 <p>Écrans regardés : Réglages, comptes, à 390 et 360 pixels (les deux lignes neuves s'y lisent, « Cartes bancaires à encaisser » passe sur deux lignes à 360 comme ses voisines) ; Pour mon comptable. Sur <code>main</code> le 16 décembre.</p>
 <h2 id="ce-qui-reste-ouvert">Ce qui reste ouvert</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Point</th>
 <th>Qui tranche</th>

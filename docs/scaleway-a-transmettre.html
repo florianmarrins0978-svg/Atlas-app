@@ -61,7 +61,6 @@
 <p>Réécrite le 5 décembre 2026. <strong>Paris est fermé aux bases gérées</strong> (stock bas, ticket Scaleway #1643695, sans date) : toute la pile part <strong>provisoirement à Amsterdam, <code>nl-ams</code></strong>. Elle réunit <code>docs/lot-deploiement-scaleway.md</code> §4 (la mise en ligne) et <code>docs/lot-sauvegarde-cloture.md</code> §11 (SCW-01 à SCW-26). En cas d'écart, ce sont eux qui font foi.</p>
 <p><strong>Corrigé noir sur blanc</strong> : la version du 4 décembre s'arrêtait à SCW-18. Il manquait SCW-19 à SCW-26, dont la copie hors de Scaleway (SCW-24 à 26), l'alerte d'échec de sauvegarde (SCW-21) et la restauration d'essai (SCW-22). Ils sont ajoutés ci-dessous (partie D).</p>
 <h2 id="à-lire-dabord-par-la-session-qui-reçoit-cette-liste">À lire d'abord, par la session qui reçoit cette liste</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
 <li><strong>Les secrets ne vont jamais dans le dépôt, il est public.</strong> C'est le patron qui les tape dans la console et dans GitHub. Une session ne peut pas le faire.</li>
 <li><strong>Rien ne se joue à la main sur la base Scaleway</strong> : pas de seed, pas de <code>db:push</code>, pas de migration lancée depuis un poste. Les migrations passent uniquement par le conteneur <code>cause-migrateur</code>, à chaque poussée sur <code>main</code>.</li>
@@ -70,12 +69,10 @@
 <li>Les intitulés des menus viennent de la documentation Scaleway au 4 décembre 2026. Confiance moyenne sur les mots exacts, bonne sur ce qu'ils font.</li>
 </ul>
 <h2 id="le-volume-de-la-base--block-storage-finalement-5-décembre-2026">Le volume de la base : Block Storage, finalement (5 décembre 2026)</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>Corrigé noir sur blanc.</strong> La liste disait Local Storage, parce que sous Block Storage les copies <strong>automatiques</strong> de Scaleway sont des instantanés, qu'on ne télécharge pas. C'est vrai (onglet Paramètres, « Configuration des snapshots » : automatisé, tous les jours). Mais l'argument ne pèse plus : la copie horaire SCW-16, obligatoire avant le premier client quel que soit le volume, se télécharge toujours ; et l'onglet <strong>Sauvegardes</strong> sait faire à la demande des exportations logiques complètes (photos du patron, 5 décembre 2026).</p>
 <p>Restent pour Block Storage, et Scaleway le marque « recommandé » : le disque <strong>s'agrandit</strong> sans changer de base, et les données sont <strong>copiées sur plusieurs disques</strong>, alors qu'un SSD local ne survit à la panne de son disque que par la dernière sauvegarde. Le prix (environ 1 € par mois pour 10 Go) ne pèse pas.</p>
 <p><strong>Donc : on garde la base créée en Block Storage 5K, 10 Go. Ne pas la supprimer.</strong> La copie horaire (SCW-16) reste obligatoire avant le premier client, comme pour tout volume.</p>
 <h2 id="a-la-base-avant-tout-le-reste">A. La base (avant tout le reste)</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th>Ce qu'on fait</th>
@@ -149,7 +146,6 @@
 <p><strong>Ensuite, ne plus jamais cliquer « Update permissions » sur <code>atlas_app</code>.</strong> Scaleway lui rouvrirait toutes les tables, y compris celle des mots de passe. Rien dans le code ne le détecte.</p>
 <p>SCW-07 (la lecture de la sauvegarde sur chaque table) : <strong>rien à faire</strong>, le migrateur la pose à chaque déploiement.</p>
 <h2 id="b-les-fichiers-et-les-copies-de-la-base">B. Les fichiers et les copies de la base</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th>Ce qu'on fait</th>
@@ -203,7 +199,6 @@
 </tbody></table></div>
 <p>SCW-16 (la copie horaire elle-même) : voir la partie D.</p>
 <h2 id="c-la-mise-en-ligne">C. La mise en ligne</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th>Ce qu'on fait</th>
@@ -440,7 +435,6 @@
 <p><strong>Le déclencheur de l'étape 10, vérifié le 16 décembre 2026.</strong> La documentation de Scaleway (page « How to add a trigger to a container », validée le 27 octobre 2025) donne au déclencheur CRON d'un conteneur une méthode, un chemin et des en-têtes : il n'appelle donc pas seulement la racine, et aucune ligne de code n'est à écrire. Ce jour-là, <code>app.cause.fr/api/cron/notifications</code> appelé sans le secret rendait 401, donc <code>CRON_SECRET</code> est bien posé. Créer un déclencheur ne passe pas par le formulaire des paramètres du conteneur ; l'onglet Paramètres, lui, ne s'enregistre toujours pas pendant un déploiement. La purge (<code>/api/cron/purge-fichiers</code>, une fois par jour) se brancherait du même geste ; elle efface les fichiers arrivés au bout de leur durée de conservation, c'est donc sa décision, et elle n'est pas posée.</p>
 <p>À partir de l'étape 9, chaque poussée sur <code>main</code> déploie : migrer, basculer seulement si c'est vert, vérifier l'adresse publique, revenir en arrière tout seul sinon.</p>
 <h2 id="d-ce-qui-reste-avant-le-premier-client-et-nest-pas-encore-codé">D. Ce qui reste avant le premier client, et n'est pas encore codé</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th>Quoi</th>
@@ -483,7 +477,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="e-comment-savoir-que-cest-bon">E. Comment savoir que c'est bon</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ol>
 <li>GitHub, <strong>Actions</strong>, « Déployer sur Scaleway », <strong>Run workflow</strong> : il doit finir <strong>vert</strong>.</li>
 <li>Ouvrir <code>https://&lt;ton domaine&gt;/api/health/ready</code> : il doit répondre 200.</li>
@@ -491,7 +484,6 @@
 </ol>
 <p>Si l'étape « Migrer » échoue sur un refus qui nomme une case de la console (« All », « Read/Write », « Read »), c'est l'étape 2 bis. Le refus arrive <strong>avant</strong> toute migration : la base est encore vide, et recliquer la case nommée est alors sans danger, <code>atlas_app</code> compris. Une fois des tables créées, la case d'<code>atlas_app</code> ne se touche plus.</p>
 <h2 id="f-le-retour-à-paris-plus-tard--ce-qui-change">F. Le retour à Paris, plus tard : ce qui change</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>Le plus simple, de loin : si Paris rouvre avant le premier client</strong>, on recrée tout à Paris sur une base vide, et l'on change les variables. Rien à transférer.</p>
 <p><strong>Après les premiers clients</strong>, c'est un déménagement :</p>
 <div class="tablewrap"><table><thead><tr>
@@ -542,7 +534,6 @@
 </tbody></table></div>
 <p><strong>Le droit.</strong> Amsterdam est dans l'Union européenne, chez la même société (Scaleway SAS). Rien dans les conditions ni dans les mentions légales ne promet un hébergement en France (vérifié le 5 décembre 2026). L'annexe des sous-traitants du contrat de traitement des données n'est pas encore écrite (<code>docs/RGPD.md</code> §3) : quand elle le sera, elle donnera la région réelle.</p>
 <h2 id="g-réponses-au-point-détape-du-5-décembre-2026">G. Réponses au point d'étape du 5 décembre 2026</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Question ou constat</th>
 <th>Réponse</th>
@@ -581,7 +572,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="h-le-site-sur-causefr-5-décembre-2026">H. Le site, sur cause.fr (5 décembre 2026)</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Le site n'est pas l'appli : des pages et des images, aucune base. Il a son conteneur à lui, <code>cause-site</code>, et son déploiement à lui (<code>.github/workflows/deployer-site.yml</code>, l'image assemblée par <code>scripts/assembler-site.mjs</code>). Les planches ne partent jamais sur cause.fr : c'est pourquoi le site n'est pas l'adresse GitHub des planches.</p>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
@@ -616,7 +606,6 @@
 </tbody></table></div>
 <p><strong>Comment savoir que c'est bon</strong> : <code>https://www.cause.fr</code> ouvre le site ; « Essayer 15 jours gratuits », une formule, puis « Créer mon compte » ouvre <code>https://app.cause.fr/creer-un-compte</code>.</p>
 <h2 id="ce-qui-nest-pas-vérifiable-ici">Ce qui n'est pas vérifiable ICI</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Le vrai déploiement. Et deux points de confiance moyenne : que la case « Read/Write » donne bien à <code>atlas_app</code> la connexion à la base (sinon le migrateur refuse au premier déploiement, sans rien basculer) ; et que Scaleway n'offre pas de transfert de base entre régions.</p>
 </main>
 </body>

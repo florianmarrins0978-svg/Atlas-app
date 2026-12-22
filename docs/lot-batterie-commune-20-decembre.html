@@ -60,7 +60,6 @@
 <h1 id="la-batterie-commune-des-trois-lots--les-acomptes-la-photo-dun-devis-les-petits-défauts">La batterie commune des trois lots : les acomptes, la photo d'un devis, les petits défauts</h1>
 <p>Le 20 décembre 2026, sur la branche <code>claude/upbeat-allen-64a5tk</code>. Trois lots réunis pour une seule batterie, à ta demande : celui de « Correction facture » (les acomptes : <code>docs/lot-acompte-coche.md</code>, <code>docs/lot-solde-en-tuiles.md</code>, <code>docs/lot-acomptes-notes.md</code>, <code>docs/lot-acquittee-brouillon.md</code>, <code>docs/lot-acomptes-quatrieme-et-plafond.md</code>), celui de « <em>5</em> » (la photo d'un devis : <code>docs/lot-photo-d-un-devis.md</code>) et le mien (les petits défauts et le prix négatif : <code>docs/lot-petits-defauts.md</code>, <code>docs/lot-prix-negatif-autres-ecrans.md</code>, <code>docs/lot-prix-negatif-devis.md</code>, <code>docs/lot-exemples-pales.md</code>). Ce document dit ce que la rencontre a demandé, ce que la revue a trouvé, ce qui a été trouvé en cherchant, et la batterie.</p>
 <h2 id="le-verdict">Le verdict</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Point</th>
 <th>Verdict</th>
@@ -118,7 +117,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="ce-que-la-correction-a-supprimé">Ce que la correction a supprimé</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
 <li><code>trimestreCourant</code> (<code>src/server/trimestre.ts</code>), sans appelant dans <code>src</code>, et son cas dans <code>scripts/test-factures.ts</code> : il était corrigé et testé au lieu d'être retiré.</li>
 <li>Trois copies de « l'année se tait si c'est celle d'aujourd'hui » (<code>src/lib/idees.ts</code>, <code>src/lib/ma-banque-en-mots.ts</code>, <code>src/app/termines/retours/ListeDesRetours.tsx</code>), remplacées par <code>anneeSiAutre</code>.</li>
@@ -128,16 +126,13 @@
 <li>Dans <code>test-agent-gestes</code>, le commentaire qui obligeait le cas des moyens de paiement à grouper ses deux propositions pour rester sous le plafond.</li>
 </ul>
 <h2 id="ce-qui-a-été-fait-autrement-et-pourquoi">Ce qui a été fait autrement, et pourquoi</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
 <li><strong>Le compteur des numéros lit l'heure réelle, pas la date de la pièce.</strong> J'avais d'abord fait suivre au numéro la date de la pièce. La passe des suites de la revue l'a fait tomber : une pièce datée de l'an dernier (seules les suites en posent) faisait repartir le compteur, et la suivante reprenait un numéro déjà pris (<code>test-franchise-plafond-db</code>, <code>test-mon-annee-db</code>, rouges sur « factures_entreprise_numero_uk »). Le compteur ne fait qu'avancer : il lit l'heure réelle, chez toi (<code>src/server/repositories/factures.ts</code>, <code>attribuerNumero</code>). Les suites fixent l'heure par le dernier paramètre.</li>
 <li><strong>Le limiteur de <code>test-agent-gestes</code></strong> : <code>TODO.md</code> proposait une entreprise par domaine de gestes. Un limiteur neuf par cas tient le même but (le budget ne dépend plus du nombre de cas) sans réécrire les trente-sept cas, par la porte que le limiteur réserve aux suites (<code>_forcerMagasinPourTests</code>).</li>
 </ul>
 <h2 id="la-demande">La demande</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <blockquote>Prend correction facture le <em>5 </em> avec toi et joue une batterie pour vous 3 n'oubliez rien ! Je veux une batterie</blockquote>
 <h2 id="les-inventaires">Les inventaires</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Liste</th>
 <th>Commande qui l'a tirée du code</th>
@@ -220,7 +215,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="ce-que-chaque-modification-peut-casser-ailleurs">Ce que chaque modification peut casser ailleurs</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Modification</th>
 <th>Le même défaut ailleurs</th>
@@ -295,7 +289,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="la-revue-indépendante">La revue indépendante</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Faite par le skill <code>revue-des-oublis</code> sur les quatre commits de la rencontre (<code>155d4bce5</code>, <code>e59270b5d</code>, <code>d602ef593</code>, <code>5aed41eeb</code>), avant les corrections ci-dessous.</p>
 <div class="tablewrap"><table><thead><tr>
 <th>Ce qu'elle a cherché</th>
@@ -359,7 +352,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="trouvé-en-corrigeant">Trouvé en corrigeant</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>En cherchant le même défaut que la revue, quatre de plus, chacun vu rouge puis vert :</p>
 <ol>
 <li><strong>Le compteur des numéros sur la date de la pièce</strong> (ma première correction de la trouvaille 1) : <code>test-franchise-plafond-db</code> et <code>test-mon-annee-db</code> rouges dans la passe ; corrigé, rejoué deux fois.</li>
@@ -368,7 +360,6 @@
 <li><strong><code>test-agent-gestes</code> au-dessus du limiteur</strong> : un cas de mon lot et un cas de la photo, trente et une confirmations par minute pour trente permises.</li>
 </ol>
 <h2 id="la-batterie">La batterie</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><code>npm run verifier:avant-livraison</code>, sur ton « Je veux une batterie », jouée le 20 décembre de 18 h 03 à 19 h 24 (temps universel) sur <code>78a1f4f31</code>, le dossier verrouillé du début à la fin. <strong>Verte, du premier coup.</strong></p>
 <div class="tablewrap"><table><thead><tr>
 <th>Étape</th>
@@ -417,13 +408,11 @@
 </tbody></table></div>
 <p>Ce qu'elle ne dit pas : la lecture d'une vraie photo par un vrai modèle (le fournisseur d'essai ne lit pas d'image) et le fuseau de ta base (plus bas) ; pas vérifiables ICI.</p>
 <h2 id="ce-qui-reste-ouvert">Ce qui reste ouvert</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
 <li><strong>Le fuseau de ton espace et de ta base</strong> : pas vérifiable ICI. 0241 est juste si les sessions de ta base sont en temps universel ou à l'ouest de Paris (la fiche de ton espace le dira : <code>SHOW TimeZone</code>). Le code ne dépend plus du fuseau du processus.</li>
 <li><strong>Ce que les deux autres lots laissent ouvert</strong>, inchangé : la vague 2 des acomptes (TVA de l'acompte, facture d'acompte) et leurs questions (<code>docs/lot-acomptes-quatrieme-et-plafond.md</code>) ; d'anciens IBAN déjà en base et la lecture d'une vraie photo (<code>docs/lot-photo-d-un-devis.md</code>).</li>
 </ul>
 <h2 id="la-mesure">La mesure</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
 <li>trouvé par la revue : 10 (10 vrais, 10 corrigés)</li>
 <li>trouvé en corrigeant : 4 (4 corrigés)</li>

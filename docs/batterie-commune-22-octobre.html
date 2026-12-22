@@ -60,7 +60,6 @@
 <h1 id="la-batterie-commune-du-22-octobre-2026">La batterie commune du 22 octobre 2026</h1>
 <p>Sept lots qui attendaient leur batterie, réunis dans un seul dossier (<code>atlas-app-commune-22</code>) et passés sur <code>main</code> le 23 octobre 2026 (<code>4c0b55cb..6ccd832e</code>), à la demande du patron : <em>« fusionne les six ensemble et ne joue qu'une seule batterie pour vous toutes »</em>.</p>
 <h2 id="1-les-sept-lots">1. Les sept lots</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Lot</th>
 <th>Venu de</th>
@@ -112,7 +111,6 @@
 </tbody></table></div>
 <p><strong>Renumérotés à la réunion</strong> : trois lots portaient une migration 0135 et cinq un §480. Chacun a pris le numéro suivant, dans l'ordre d'entrée, avec ses renvois, fichier par fichier du seul lot concerné. Le §233 du prix dicté (déjà pris par la note vocale) est devenu §480.</p>
 <h2 id="2-ce-que-la-batterie-a-trouvé-entre-les-lots-et-ce-qui-a-été-fait">2. Ce que la batterie a trouvé entre les lots, et ce qui a été fait</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Rouge</th>
 <th>Venu de</th>
@@ -180,7 +178,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="3-le-défaut-de-sécurité-trouvé-en-chemin">3. Le défaut de sécurité trouvé en chemin</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>Une requête partie avant la déconnexion, revenue après, peut ressusciter la session.</strong> Chaque réponse prolonge la session en reposant son cookie. Ouvrir la feuille « Se déconnecter » fait précharger quatre pages des Réglages ; si l'une revient après la réponse de la déconnexion, elle repose le cookie que la sortie venait d'effacer.</p>
 <ul>
 <li><strong>Hors de portée d'un doigt</strong> : il faut confirmer moins de deux secondes après avoir ouvert la feuille. Le patron ouvre, lit, confirme.</li>
@@ -188,7 +185,6 @@
 <li><strong>Inscrit dans <code>TODO.md</code></strong>, à corriger dans un lot d'authentification (niveau 3) : une session fermée doit être révoquée côté serveur, pas seulement son cookie effacé. Le jeton porte déjà une identité de session stable (<code>sessionId</code>).</li>
 </ul>
 <h2 id="4-les-chiffres">4. Les chiffres</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th>Première batterie</th>
@@ -217,7 +213,6 @@
 <p><strong>Les trois rouges qui restent existent sur <code>main</code>, à l'identique</strong> (<code>verifier-rouge-prealable.ts</code>) : <code>test-banc-lent-se-dit</code>, <code>test-garde-fusion-main</code> et <code>test-rappel-arrosage</code>. Ils tiennent à Windows (fins de ligne, ports d'essai) et ne viennent d'aucun lot.</p>
 <p>Chaque correction de suite a été rejouée au moins deux fois seule. La déconnexion a été rejouée huit fois, et cherchée par dichotomie sur les états intermédiaires de la réunion.</p>
 <h2 id="5-ce-qui-reste-ouvert">5. Ce qui reste ouvert</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th>Qui</th>

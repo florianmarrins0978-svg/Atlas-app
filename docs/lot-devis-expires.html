@@ -60,10 +60,8 @@
 <h1 id="les-devis-expirés-au-planning">Les devis expirés au planning</h1>
 <p>8 octobre 2026. Ses planches du 7 octobre, codées : <code>appli/devis-expires.html</code> et <code>appli/relancer-un-devis-expire.html</code>.</p>
 <h2 id="le-constat-de-départ">Le constat de départ</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Sa question : un client qui n'accepte jamais le devis disparaît-il un jour de « En attente du client » ? <strong>Oui, au bout des 45 jours de son lien.</strong> Mais il tombait alors dans « Sans date », d'où son nom se posait <strong>sans aucune signature</strong>. Vu en ouvrant le vrai planning, pas déduit du code.</p>
 <h2 id="ce-qui-est-fait">Ce qui est fait</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Point</th>
 <th>Verdict</th>
@@ -116,13 +114,11 @@
 </tr>
 </tbody></table></div>
 <h2 id="ce-qui-a-été-fait-autrement">Ce qui a été fait autrement</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
 <li><strong>Par son lien, l'envoi se fait sur l'écran du devis parti</strong>, celui d'où part tout devis (« Ouvrir le SMS tout prêt »). La planche le montrait dans la carte du jour. Le refaire là aurait créé un deuxième chemin d'envoi.</li>
 <li><strong>Un client sans moyen de contact choisi reprend celui de son premier envoi</strong> (SMS ou e-mail). Sans cela, l'envoi refusait, et rien sur le planning ne permettait de le choisir. Trouvé en jouant le parcours.</li>
 </ul>
 <h2 id="ce-qui-a-été-vérifié">Ce qui a été vérifié</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
 <li>Le parcours joué en vrai dans un navigateur, sur une base d'essai : les quatre branches, et la suppression jusqu'à l'effacement après six secondes.</li>
 <li><code>test-devis-expire-e2e</code> : 5 cas verts, et <strong>5 rouges sur l'ancien code</strong>.</li>
@@ -131,7 +127,6 @@
 </ul>
 <p><strong>Sur <code>main</code> le 8 octobre</strong>, dans une batterie commune avec « la facture suit le devis » et la phrase de sous-traitance : 459/459 suites base, 183/183 navigateur, connexion derrière un proxy.</p>
 <h2 id="ce-qui-reste-ouvert">Ce qui reste ouvert</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Point</th>
 <th>Qui</th>

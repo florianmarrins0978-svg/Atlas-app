@@ -60,7 +60,6 @@
 <h1 id="la-première-ligne-du-devis-ouverte-davance--20-septembre-2026">La première ligne du devis, ouverte d'avance — 20 septembre 2026</h1>
 <p><strong>Ta demande :</strong> <em>« Quand j'ouvre la page du devis il doit avoir une ligne d'ouverte déjà, je dois pas avoir besoin de cliquer sur ajouter une ligne. »</em></p>
 <h2 id="ce-qui-est-fait">Ce qui est fait</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th></th>
@@ -80,17 +79,14 @@
 </tbody></table></div>
 <p>Fichiers : <code>src/lib/ligne-ouverte-devis.ts</code> (la règle), <code>src/app/chantiers/[id]/devis-complet/DevisCompletClient.tsx</code> (l'écran).</p>
 <h2 id="ce-qui-a-été-refusé-et-ce-que-ça-évitait">Ce qui a été refusé, et ce que ça évitait</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>Écrire la ligne vide en base à l'ouverture</strong> — une ligne de code, et la panne du 7 août revenait : <em>« le devis ne comporte aucune ligne, gros bug »</em>. Trois endroits de l'application lisent « aucune ligne » comme « la dictée n'a pas encore tourné ». Une ligne vide posée d'office leur aurait menti, et ta dictée suivante n'aurait plus rien écrit sur ce devis.</p>
 <h2 id="deux-défauts-trouvés-avant-de-te-livrer">Deux défauts trouvés avant de te livrer</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ol>
 <li><strong>Le prix se perdait.</strong> La rangée changeait d'identifiant au moment où la ligne s'enregistrait : la case où tu écris disparaissait sans rendre ce que tu venais de taper. Devis à 0,00 €, et la facture d'après avec son bouton « Envoyer » éteint. Corrigé à la racine ; trois suites le voyaient rouge.</li>
 <li><strong>Deux lignes se croisaient.</strong> Appuyer sur « + Ajouter une ligne » avant d'avoir écrit inversait l'ordre des deux lignes au rechargement — l'ordre que ton client lit. Corrigé.</li>
 </ol>
 <p>Les deux ont d'abord été <strong>vus rouges</strong>, puis corrigés, et les contrôles restent.</p>
 <h2 id="la-batterie">La batterie</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th></th>
@@ -114,7 +110,6 @@
 </tbody></table></div>
 <p><strong>Le seul rouge : <code>test-repartir-du-client-e2e</code>, et il n'est pas de ce lot.</strong> Rejoué dos à dos sur la base de <code>main</code> et sur le lot : <strong>vert des deux côtés</strong>. Il ne tombe que dans la batterie entière, quand le serveur est chargé, et la piste est écrite dans <code>TODO.md</code> — c'est la suite qui attend une adresse au lieu d'attendre l'écran.</p>
 <h2 id="ce-qui-reste-à-décider">Ce qui reste à décider</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>La fusion sur <code>main</code>.</strong> Le lot est poussé sur sa branche <code>claude/devis-pre-open-line-d7urm1</code> ; tant qu'il n'est pas sur <code>main</code>, ton espace ne le verra pas.</p>
 </main>
 </body>

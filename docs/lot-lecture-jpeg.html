@@ -60,7 +60,6 @@
 <h1 id="la-lecture-du-jpeg-corrigée-dans-la-bibliothèque-des-pdf">La lecture du JPEG corrigée dans la bibliothèque des PDF</h1>
 <p>17 décembre 2026.</p>
 <h2 id="la-demande">La demande</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <blockquote>« Retirer le pansement assumé de <code>embarquerImage</code> en corrigeant le défaut là où il est : dans la bibliothèque des PDF. Pas de doublon, que des corrections à la racine, pas de rustine. Après chaque correction, des vérifications pour voir si ça n'a rien cassé ailleurs. »</blockquote>
 <blockquote>« Batterie : tu as mon oui pour la lancer une fois tes vérifications vertes, et pour pousser sur <code>main</code> si elle est verte (ma règle du 21 octobre). »</blockquote>
 <p>Puis, pendant qu'elle tournait :</p>
@@ -69,7 +68,6 @@
 <blockquote>« Si tu as vérifié que tout a été corrigé à la racine, qu'il n'y a pas de rustine, que tu as rejoué dans une vraie base pour voir que rien n'est cassé, alors oui, tu peux lancer la batterie. »</blockquote>
 <p>Le prompt entier, tel que tu l'as relayé : <code>docs/prompt-lecture-jpeg.md</code>.</p>
 <h2 id="les-inventaires">Les inventaires</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Liste</th>
 <th>Commande qui l'a tirée du code</th>
@@ -182,7 +180,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="ce-que-chaque-modification-peut-casser-ailleurs">Ce que chaque modification peut casser ailleurs</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Modification</th>
 <th>Le même défaut ailleurs</th>
@@ -228,7 +225,6 @@
 </tbody></table></div>
 <p>Et partout : <code>npx tsc --noEmit</code> à 0 erreur, <code>node scripts/verifier-memoire.mjs</code> cohérent, aucune ligne de pansement ajoutée (<code>git diff origin/main...HEAD -- src scripts \| grep -cE "^\+.*(pansement assumé\|@ts-ignore\|@ts-expect-error\|eslint-disable\|as any\|!important)"</code> : 0).</p>
 <h2 id="le-verdict">Le verdict</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th>Verdict</th>
@@ -285,10 +281,8 @@
 </tr>
 </tbody></table></div>
 <h2 id="ce-qui-se-passait">Ce qui se passait</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>La bibliothèque qui fabrique les PDF, dans sa dernière version (1.17.1, mai 2022), lisait un JPEG depuis le début du bloc de mémoire où il est rangé, sans regarder où il commence. Le serveur range les petites images à la suite les unes des autres : un petit logo pouvait manquer à un devis, au hasard. Le lot précédent avait donné à la bibliothèque une copie de l'image : un pansement assumé, parce qu'on ne pouvait pas toucher la bibliothèque. Elle n'est plus maintenue ; sa reprise l'est, et lit l'image à sa place.</p>
 <h2 id="la-correction">La correction</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th></th>
@@ -312,7 +306,6 @@
 </tbody></table></div>
 <p><strong>Rouge d'abord.</strong> Sur l'ancienne bibliothèque, la copie retirée : <code>test-image-du-pdf</code> rouge, 2 cas sur 4 (« SOI not found in JPEG »). Sur la reprise : vert.</p>
 <h2 id="ce-que-la-reprise-change-et-ce-quon-en-a-fait">Ce que la reprise change, et ce qu'on en a fait</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Son journal des changements n'est pas dans son paquet : les changements ont été relevés sur ses sources, version contre version, pour chaque fonction que nos fichiers emploient.</p>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
@@ -353,7 +346,6 @@
 </tbody></table></div>
 <p><strong>Ce qui ne change pas, vérifié</strong> : le refus d'un PDF à mot de passe (même message) ; la protection de nos PDF (la reprise ne chiffre ni ne déchiffre que si on le lui demande, jamais ici) ; les dates et les métadonnées ; la longueur des polices (<code>/Length1</code>), toujours posée par nous.</p>
 <h2 id="les-quatre-points-à-risque">Les quatre points à risque</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th>Ce qui a été vérifié</th>
@@ -412,7 +404,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="tous-les-pdf">Tous les PDF</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Chaque PDF que les suites base fabriquent a été gardé deux fois : avec l'ancienne bibliothèque, puis avec la reprise. Chacun est peint page à page et comparé au pixel.</p>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
@@ -459,7 +450,6 @@
 </tbody></table></div>
 <p>Notre code ne pose aucune limite de poids à un PDF qui part (<code>grep -nE "taille|length|limite" src/server/courriel/brevo.ts</code> : 0 ; la seule limite, 15 Mo, vise ce qu'on téléverse, <code>src/server/upload-limits.ts:4</code>). Celles de Brevo et de la plateforme : pas vérifié. Le plus lourd des essais, le plan d'arrosage, passe de 658 à 736 Ko.</p>
 <h2 id="ce-que-le-prompt-disait-de-faux">Ce que le prompt disait de faux</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Ce qu'il disait</th>
 <th>Ce qui est vrai</th>
@@ -483,7 +473,6 @@
 </tbody></table></div>
 <p><strong>Et une erreur à moi, corrigée avant livraison.</strong> Mon premier cas pour l'ouverture d'un PDF au milieu d'un bloc restait vert quand je sabotais la lecture : le lecteur de PDF garde le dernier objet de chaque numéro, et le vrai fichier écrasait le leurre posé devant lui. Le leurre est maintenant posé des deux côtés, et les cinq cas sensibles rougissent sous sabotage.</p>
 <h2 id="la-revue-indépendante">La revue indépendante</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Jouée sur le lot fini et fusionné, par un agent qui n'a lu que le dépôt. Huit trouvailles, toutes vraies une fois lues ; sept corrigées, la huitième jouée par la batterie, verte.</p>
 <div class="tablewrap"><table><thead><tr>
 <th>Ce qu'elle a cherché</th>
@@ -537,7 +526,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="ce-qui-reste-ouvert">Ce qui reste ouvert</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th>Qui peut le trancher</th>
@@ -560,7 +548,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="la-batterie">La batterie</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Lancée une première fois sur ton « oui » du prompt, puis <strong>arrêtée sur ton message « Ne lance pas de batterie »</strong>, avec tous ses processus. Ce qu'elle avait mesuré avant l'arrêt, sur le lot fusionné avec <code>main</code> de ce moment :</p>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
@@ -607,7 +594,6 @@
 </tbody></table></div>
 <p><strong>Les écrans de dépôt, pas ouverts à la main</strong> : leur code ne change pas, ni la phrase de refus, et les deux suites ci-dessus les parcourent avec un vrai PDF. Ce qui change sous tes yeux, c'est le PDF que l'appli fabrique : il a été regardé page à page, 2 416 fois (« Tous les PDF »).</p>
 <h2 id="la-mise-en-ligne">La mise en ligne</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Poussé sur <code>main</code> le 17 décembre (<code>418dd41..48b094d</code>), le garde-fou d'accord.</p>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
@@ -623,7 +609,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="la-mesure">La mesure</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
 <li>trouvé par la revue : 8, toutes vraies une fois lues ; 7 corrigées, la huitième (les écrans de dépôt) jouée par la batterie, verte</li>
 <li>trouvé par le patron après livraison : 0</li>

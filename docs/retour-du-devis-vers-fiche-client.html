@@ -61,7 +61,6 @@
 <p><em>31 août 2026, le soir. Deux demandes du patron, traitées ensemble.</em></p>
 <hr>
 <h2 id="1--cette-page-ne-sert-plus-à-rien-si-oui-on-la-supprime-">1. « Cette page ne sert plus à rien, si oui on la supprime »</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>Verdict : NON, elle ne peut pas être supprimée.</strong> La page de sa capture est la fiche du chantier (<code>/chantiers/[id]</code>).</p>
 <div class="tablewrap"><table><thead><tr>
 <th>Ce qui n'existe QUE là</th>
@@ -82,7 +81,6 @@
 <p>Le verdict ne change pas — la page reste —, mais la raison, si : c'est la facture d'un chantier planifié et son tiroir, plus les photos. La supprimer reste un vrai lot : déménager « Créer la facture », et redresser huit chemins.</p>
 <p>Le fichier qui le fonde : <code>src/app/chantiers/[id]/page.tsx</code>. Le détail dans <code>ARCHITECTURE.md</code> §229.</p>
 <h2 id="2--je-veux-tout-le-temps-revenir-à-cette-page-et-seulement-celle-là-">2. « Je veux tout le temps revenir à cette page, et seulement celle-là »</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>Fait.</strong> La flèche de retour du devis mène désormais à la fiche client, dans tous les cas.</p>
 <p>Le matin même, elle n'y menait <strong>que lorsque le client manquait</strong> ; l'autre moitié le déposait sur la fiche du chantier, où il n'a rien à faire devant un devis prêt à partir. C'est ce qui le faisait « retomber » sur la page du point 1.</p>
 <p><strong>Ce que ça ne casse pas :</strong></p>
@@ -95,7 +93,6 @@
 <p><strong>Un mot change à la flèche</strong> : « Remplir la fiche client » quand il n'y a pas de client, « Revenir à la fiche client » sinon. Même écran, deux raisons — et « remplir » devant un formulaire complet ferait chercher un champ vide.</p>
 <p>Fichiers : <code>src/lib/retour-du-devis.ts</code>, <code>src/app/chantiers/[id]/devis-complet/DevisCompletClient.tsx</code>. Le pourquoi : <code>ARCHITECTURE.md</code> §230, qui corrige noir sur blanc le §221 du matin — son raisonnement (« un formulaire rempli n'a rien à lui dire ») était faux, et c'est lui qui l'a redressé.</p>
 <h2 id="ce-qui-léprouve">Ce qui l'éprouve</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th></th>
@@ -115,7 +112,6 @@
 </tbody></table></div>
 <p><code>retourDuDevis</code> ne prend plus de <code>clientId</code> : la condition a disparu de la signature au lieu de dormir dedans. Personne ne peut la rétablir par distraction.</p>
 <h2 id="les-chiffres-de-la-batterie">Les chiffres de la batterie</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Étape</th>
 <th></th>
@@ -138,7 +134,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="ce-qui-reste-ouvert-et-qui-nest-pas-de-ce-lot">Ce qui reste ouvert, et qui n'est pas de ce lot</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>Cinq suites sont rouges sur <code>main</code> lui-même.</strong> Vérifié en les rejouant sur l'état de <code>main</code> puis sur la branche : elles échouent des deux côtés, à l'identique. Quatre tournent autour du <strong>relevé de TVA</strong> — probablement une seule cause. Tant qu'elles rougissent, aucune session ne peut livrer au vert, et chacune les impute à son propre travail.</p>
 <p><strong>Une sixième rougit une fois sur deux</strong> (<code>test-madame-lucie-e2e.ts</code>), et la cause est trouvée : l'accueil préextrait la page du devis, qui prépare le devis en se rendant ; le contrôle compte alors des lignes « avant le clic » que le navigateur a fabriquées seul. C'est écrit dans <code>TODO.md</code> pour qui touchera ce domaine.</p>
 <p><strong>Rien n'est sur <code>main</code></strong> : tout est sur la branche de session, et la fusion se demande.</p>

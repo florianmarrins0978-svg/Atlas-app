@@ -61,7 +61,6 @@
 <p><em>30 août 2026. Lot joué avant le déploiement, donc avant le premier artisan réel.</em></p>
 <hr>
 <h2 id="a-le-modèle-obtenu">A. Le modèle obtenu</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Quatre rôles. <strong>Chaque personne a son compte, son mot de passe, sa session et son rôle</strong> ; plusieurs personnes peuvent porter le même rôle. Il n'existe aucun compte partagé « Facturation », et il ne faut pas en créer.</p>
 <div class="tablewrap"><table><thead><tr>
 <th>Fonction</th>
@@ -193,7 +192,6 @@
 <p><strong>Il n'y a pas de ligne « Prospects ».</strong> Le brief en demandait une : cet objet n'existe nulle part dans Atlas — ni table, ni écran, ni action. On ne l'a pas inventé pour remplir une case.</p>
 <hr>
 <h2 id="b-larchitecture">B. L'architecture</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>Où le rôle est stocké.</strong> Dans <code>membres_entreprise</code>, une ligne par (personne, entreprise). Sa clé unique porte sur <strong>(entreprise, personne)</strong> — jamais sur (entreprise, rôle) : plusieurs personnes portent donc le même rôle sans que rien n'ait eu à changer. Une contrainte <code>CHECK</code> en base tient les quatre valeurs (migration 0071) ; le défaut d'une ligne sans rôle explicite reste <code>salarie</code>, le plus fermé.</p>
 <p><strong>Où le rôle N'EST PAS.</strong> Il n'est pas dans le jeton Auth.js, pas dans le cookie, pas dans une donnée transmise par le navigateur. <code>autorisation.ts</code> le relit <strong>à chaque requête</strong> depuis la base, sous <code>withEntreprise</code> — et le <code>cache()</code> de React qui évite d'y aller trois fois par écran meurt avec la requête.</p>
 <p><strong>Ce qui se passe quand le patron change un rôle pendant qu'on est connecté :</strong> la requête suivante applique le nouveau rôle. Rien à invalider, aucune session à couper, et la coupure globale de M11 n'a pas été touchée.</p>
@@ -236,7 +234,6 @@
 <p>Ce n'est pas du style. <strong>Sous l'ancienne forme, le rôle « facturation » créé ce jour-là serait né avec le droit d'émettre des factures et de supprimer des chantiers</strong>, sans qu'une ligne change et sans qu'un test rougisse. Un contrôle lit maintenant la source et refuse toute règle écrite par la négative — c'est lui qui a fait remonter le cas du planning, le jour même.</p>
 <hr>
 <h2 id="c-le-rôle-facturation">C. Le rôle Facturation</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>Il peut :</strong> consulter et créer les clients, les corriger ; rédiger, chiffrer, modifier, finaliser et envoyer un devis ; créer, modifier, émettre et envoyer une facture ; tenir le relevé de TVA, les paiements, les achats et les tickets ; terminer un chantier ; <strong>consulter</strong> le planning ; changer son propre mot de passe et ses notifications.</p>
 <p><strong>Il ne peut pas :</strong> gérer les utilisateurs ni les rôles ; toucher l'identité de l'entreprise, son IBAN, son abonnement ou l'export de ses données ; administrer les tarifs et les grilles de prix ; ouvrir la mise en page des devis ; ouvrir les outils Paysage ni l'assistant IA ; <strong>écrire au planning</strong>.</p>
 <p><strong>Sur l'IBAN, le point où le brief demandait qu'on s'arrête :</strong> rien dans le produit n'exige que la facturation modifie les coordonnées bancaires. L'IBAN vit dans <code>/reglages/identite</code>, il est protégé par une preuve d'authentification récente (M11), et il n'entre dans aucune action de facturation — la facture le lit, elle ne l'écrit pas. <strong>Aucun droit ne lui a donc été ouvert dessus</strong>, et aucune décision n'est nécessaire.</p>
@@ -266,20 +263,17 @@
 <p><strong>Le planning en lecture, et pourquoi c'est le minimum :</strong> elle a besoin de la date d'un chantier avant de facturer. L'écran s'ouvre, l'écriture est refusée — c'est le même partage que celui posé pour le salarié la veille, et il n'est écrit qu'une fois.</p>
 <hr>
 <h2 id="d-le-commercial">D. Le commercial</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <blockquote><strong>Le commercial peut gérer les clients nécessaires à son travail, rédiger, modifier et envoyer les devis, et modifier le planning — y compris supprimer un chantier selon les règles existantes d'Atlas. Il ne peut pas gérer la facturation.</strong></blockquote>
 <p>Son droit d'écrire au planning a été <strong>confirmé</strong> par le patron le 30 août au matin, et non simplement laissé en place ; la nuance est écrite dans le code pour qu'un prochain lot de sécurité ne le resserre pas « par prudence ».</p>
 <p><strong>Ce qu'il perd, et c'est le seul retrait du lot.</strong> Il ne clôture plus un chantier. « Créer la facture » n'est pas un changement d'état : <code>terminerChantier</code> <strong>crée la facture</strong>, et refuse même de le faire tant que le devis n'est pas parti. C'est l'entrée du cycle comptable. La conséquence est honnête, elle se paie, et elle est écrite ici plutôt que découverte par un utilisateur.</p>
 <p>Si vous voulez qu'un commercial puisse marquer un chantier comme fait <strong>sans</strong> que la facture naisse, il faut séparer le geste en deux. C'est un travail de produit, il n'était pas demandé, et il est noté dans <code>TODO.md</code>.</p>
 <hr>
 <h2 id="e-le-salarié">E. Le salarié</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <blockquote><strong>Le salarié conserve son planning en lecture seule. Aucun droit d'écriture ne lui a été rouvert.</strong></blockquote>
 <p>Rien n'a été réimplémenté. La garde du 30 août au matin (<code>exigerEcritureSurLePlanning</code>) est intacte, sa suite aussi, et sa portée — tout le planning, ou les seuls chantiers de son équipe — n'a pas bougé. Il garde sa feuille de chantier sans un seul montant.</p>
 <p>Un compte à rebours a même joué en notre faveur : sa suite portait un contrôle <code>ROLES.length === 3</code>, posé exprès pour forcer une relecture le jour où un rôle naîtrait. Il a rougi, et c'est ce qui a fait rouvrir <code>peutModifierLePlanning</code>.</p>
 <hr>
 <h2 id="f-la-sécurité--les-contournements-réellement-essayés">F. La sécurité : les contournements réellement essayés</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Ce qui a été tenté</th>
 <th>Résultat</th>
@@ -380,7 +374,6 @@
 </ol>
 <hr>
 <h2 id="g-la-batterie">G. La batterie</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><code>npm run verifier:avant-livraison</code>, jouée en entier sur l'arbre du lot.</p>
 <div class="tablewrap"><table><thead><tr>
 <th>Étape</th>
@@ -419,7 +412,6 @@
 <p><strong>Aucun test n'a été désactivé ni assoupli.</strong> Trois contrôles ont été <em>adaptés</em>, et dans le sens du durcissement : deux exigeaient que la TVA soit ouverte au commercial — c'est-à-dire l'inverse de la règle du patron — et le troisième a été rendu plus sévère, pas moins.</p>
 <hr>
 <h2 id="h-les-décisions-restantes">H. Les décisions restantes</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>Aucune décision de rôle restante.</strong></p>
 <p>Deux choses sont seulement à savoir, et aucune n'appelle un arbitrage :</p>
 <ul>

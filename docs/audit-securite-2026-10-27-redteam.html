@@ -62,7 +62,6 @@
 <p><em>Branche : <code>claude/audit-securite-redteam-2026-10-27</code>. Session cloud <code>af42c0cb-7594-59ed-bd96-11aed5c2797e</code>.</em></p>
 <hr>
 <h2 id="1-objectif-et-méthode">1. Objectif et méthode</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Campagne d'intrusion volontaire contre Atlas : un compte légitime d'une entreprise A tente de lire, modifier, créer ou atteindre par un fichier les données d'une entreprise B, sans y avoir droit. Menée contre une base PostgreSQL réelle, sous le rôle applicatif réel (<code>atlas_app</code>, sans <code>BYPASSRLS</code>) — jamais contre une base vide, jamais sous un rôle qui contourne la sécurité qu'on prétend éprouver.</p>
 <p>Deux entreprises synthétiques (<code>REDTEAM_ENTREPRISE_A</code>, <code>REDTEAM_ENTREPRISE_B</code>) et des ressources marquées (<code>REDTEAM_CLIENT_B</code>, <code>REDTEAM_CHANTIER_B</code>) ont servi de cibles identifiables.</p>
 <p><strong>Ce qui a été attaqué, pour de vrai, pas seulement relu</strong> :</p>
@@ -77,10 +76,8 @@
 </ul>
 <p><strong>Pendant cette campagne, une autre session du même compte a mené, sans concertation possible, un audit qui recoupe largement les mêmes points</strong> (parties de l'audit du 25-26 octobre 2026, repris en « vague 3 »). Les deux travaux ont été fusionnés ; ce document ne recompte pas ce que l'autre session a déjà réglé (§4), et se concentre sur l'apport propre de cette campagne.</p>
 <h2 id="2-verdict-en-une-phrase">2. Verdict en une phrase</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>L'isolation entre entreprises tient.</strong> Une faille réelle a été trouvée et corrigée (§3) ; elle n'était pas exploitable sous le rôle qui sert réellement l'application aujourd'hui, mais elle l'aurait été sous un mauvais réglage d'hébergement. Aucun autre chemin de lecture, d'écriture ou de création n'a permis à A d'atteindre les données de B.</p>
 <h2 id="3-la-faille-trouvée-et-corrigée-rt-6">3. La faille trouvée et corrigée (RT-6)</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <h3 id="le-constat">Le constat</h3>
 <p><code>src/app/api/fichiers/[...key]/route.ts</code> sert trois natures de fichiers par la même route : le logo de l'entreprise, les photos de chantier, les notes vocales. Une fuite déjà connue (29 août 2026) avait montré que <code>entreprises</code> — qui <strong>n'a aucune politique RLS</strong> — avait besoin d'un filtre explicite sur <code>ctx.entrepriseId</code>, posé depuis. Les deux autres branches (<code>photos</code>, <code>notes_vocales</code>), qui SONT sous <code>FORCE ROW LEVEL SECURITY</code>, n'avaient pas reçu le même filtre : leur seule protection restait la RLS, sans second rempart.</p>
 <h3 id="comment-elle-a-été-trouvée">Comment elle a été trouvée</h3>
@@ -101,7 +98,6 @@
 </ul>
 <p>Détail dans <code>ARCHITECTURE.md</code> §527.</p>
 <h2 id="4-ce-qui-a-été-traité-par-ailleurs-pendant-cette-campagne">4. Ce qui a été traité par ailleurs, pendant cette campagne</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Une autre session a réglé, en parallèle et de façon indépendante, exactement les points que cette campagne avait identifiés en lecture de code dans le reste de la « vague 3 ». Pour éviter tout doublon de code ou de règle, les versions écrites par cette campagne pour ces points ont été <strong>retirées</strong> à la fusion : <code>main</code> n'en garde qu'une version.</p>
 <div class="tablewrap"><table><thead><tr>
 <th>Point</th>
@@ -136,7 +132,6 @@
 </tbody></table></div>
 <p>Détail : <code>ARCHITECTURE.md</code> §509 à §512, <code>§514</code> à <code>§519</code>.</p>
 <h2 id="5-ce-qui-est-solide-avec-la-preuve">5. Ce qui est SOLIDE, avec la preuve</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Mécanisme</th>
 <th>Preuve</th>
@@ -174,7 +169,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="6-ce-qui-reste-à-consolider-ou-à-tester">6. Ce qui reste à consolider ou à tester</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>Hérité de l'autre session, pas de cette campagne :</strong></p>
 <ul>
 <li><strong>Valider les 26 clés composites <code>NOT VALID</code></strong> de la migration 0149 sur la base réelle (habitée) : mesurer qu'aucun lien ancien ne traverse déjà deux entreprises, puis <code>ALTER TABLE … VALIDATE CONSTRAINT</code> dans une migration à part. Tant que ce n'est pas fait, la contrainte protège les écritures neuves mais ne garantit rien sur les anciennes lignes.</li>
@@ -191,7 +185,6 @@
 <li><code>scripts/test-planning-e2e.ts</code> a montré un comportement intermittent (« collision de version de devis », <code>devis_chantier_version_uk</code>) pendant cette campagne — confirmé <strong>capricieux</strong>, pas une régression : rejoué isolément, il est vert des deux côtés (sur <code>main</code> et sur ce lot) via <code>scripts/verifier-rouge-prealable.ts</code>. À surveiller si cela revient ; pas d'action immédiate.</li>
 </ul>
 <h2 id="7-comment-rejouer-ou-étendre-cette-vérification">7. Comment rejouer ou étendre cette vérification</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>```bash</p>
 <h1 id="monter-la-base-locale-pas-de-docker-nécessaire-ici">Monter la base locale (pas de Docker nécessaire ici)</h1>
 <p>source scripts/monter-base-locale.sh</p>
@@ -202,7 +195,6 @@
 <p>Un rouge inattendu, avant de conclure qu'il vient de ce lot :</p>
 <p>``<code>bash npx tsx scripts/verifier-rouge-prealable.ts   # compare contre une copie propre de main </code>``</p>
 <h2 id="8-chiffres-finaux">8. Chiffres finaux</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Contrôle</th>
 <th>Résultat</th>

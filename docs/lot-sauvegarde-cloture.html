@@ -61,7 +61,6 @@
 <p><em>29 août 2026. Document autonome, à transmettre tel quel.</em></p>
 <hr>
 <h2 id="en-cinq-lignes">En cinq lignes</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ol>
 <li>Atlas <strong>n'est hébergé nulle part</strong> aujourd'hui : aucune donnée d'artisan n'est perdue, et ce lot prépare le jour du déploiement.</li>
 <li>L'hébergeur est tranché : <strong>Scaleway</strong>.</li>
@@ -96,7 +95,6 @@
 </tbody></table></div>
 <p><strong>Conséquence directe :</strong> une seule chose est à sauvegarder pour de bon — <strong>PostgreSQL + le stockage objet</strong>. Redis n'a rien à restaurer, et le dire économise du temps et de l'argent.</p>
 <h2 id="le-point-que-personne-naurait-deviné">Le point que personne n'aurait deviné</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Les secrets d'agenda sont chiffrés avec une clé <strong>dérivée d'<code>AUTH_SECRET</code></strong>.</p>
 <blockquote><strong>Une base restaurée sans le même <code>AUTH_SECRET</code> rend ces champs définitivement illisibles — et aucune erreur ne le signale au moment où l'on croit avoir réussi.</strong></blockquote>
 <p><code>AUTH_SECRET</code> n'est donc pas seulement un secret d'application : <strong>c'est un secret de restauration</strong>, à conserver séparément et à <strong>versionner</strong>.</p>
@@ -104,7 +102,6 @@
 <h1 id="2-ce-que-scaleway-sait-faire--vérifié-dans-la-source-officielle">2. Ce que Scaleway sait faire — vérifié dans la source officielle</h1>
 <p>La documentation de Scaleway n'est pas joignable depuis l'environnement de travail, mais <strong>son code source est public sur GitHub</strong> et a été lu directement.</p>
 <h2 id="-trois-choses-différentes-portent-le-mot--sauvegarde-">⚠ Trois choses différentes portent le mot « sauvegarde »</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Elles ont été confondues, et la confusion a produit une phrase fausse — corrigée au §13. Les nommer une fois évite de la refaire :</p>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
@@ -133,7 +130,6 @@
 </tbody></table></div>
 <p><strong>Ce que cela règle tout de suite :</strong> <em>Local Storage</em> et <em>Block Storage</em> ne qualifient que ①. Ce ne sont <strong>pas</strong> des endroits où l'on range des fichiers, et la question « où mettre les <code>.sql.gz</code> » ne se pose donc jamais entre les deux : un <code>.sql.gz</code> est un objet, il va dans le <strong>stockage objet</strong> (③), et nulle part ailleurs.</p>
 <h2 id="postgresql-géré--①-et-②">PostgreSQL géré — ① et ②</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th></th>
@@ -182,7 +178,6 @@
 </tbody></table></div>
 <p>Cela ne dit <strong>rien</strong> de ③, qui est téléchargeable dans les deux cas : <code>pg_dump</code> parle à la base par le réseau et ne sait pas sur quel volume elle est posée.</p>
 <h2 id="stockage-objet--cest-là-et-seulement-là-que-vivent-les-sqlgz-de-③">Stockage objet — c'est là, et seulement là, que vivent les <code>.sql.gz</code> de ③</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Versionnage, <strong>Object Lock</strong> (modèle WORM), chiffrement au repos, règles de cycle de vie. Deux modes d'immutabilité :</p>
 <ul>
 <li><strong>Compliance</strong> — personne ne peut supprimer avant l'échéance, <strong>pas même le propriétaire du compte</strong> ;</li>
@@ -190,17 +185,14 @@
 </ul>
 <p>⚠ Une fois Object Lock activé sur un compartiment, <strong>on ne peut plus le désactiver</strong>.</p>
 <h2 id="redis-géré">Redis géré</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Des instantanés existent, mais Scaleway prévient que <em>« le mécanisme de persistance ne garantit pas la récupération des données en cas d'incident »</em>. Sans importance ici : <strong>Redis n'est pas à sauvegarder</strong>.</p>
 <hr>
 <h1 id="3-le-défaut-qui-a-failli-tout-coûter">3. LE DÉFAUT QUI A FAILLI TOUT COÛTER</h1>
 <h2 id="ce-que-la-première-version-du-lot-affirmait">Ce que la première version du lot affirmait</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <blockquote>« Une sauvegarde d'Atlas ne peut être prise QUE par un rôle superutilisateur. »</blockquote>
 <p><strong>Exact comme mesure. Faux comme conclusion</strong> : un PostgreSQL géré — Scaleway comme tout autre — <strong>ne donne aucun superutilisateur</strong>.</p>
 <p>Le lot recommandait donc une architecture dans laquelle <strong>personne n'aurait jamais pu sauvegarder Atlas.</strong> Tous les outils auraient refusé de démarrer en production.</p>
 <h2 id="pourquoi-cest-particulier-à-atlas">Pourquoi c'est particulier à Atlas</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>34 tables portent <code>FORCE ROW LEVEL SECURITY</code></strong> — la règle d'isolation entre entreprises s'applique <strong>même au propriétaire des tables</strong>. C'est exactement ce qui rend Atlas sûr, et c'est ce qui rend sa sauvegarde difficile.</p>
 <p>Mesuré, sans contexte d'entreprise posé :</p>
 <div class="tablewrap"><table><thead><tr>
@@ -225,7 +217,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="la-parade--aucun-privilège-spécial-requis">La parade — aucun privilège spécial requis</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ol>
 <li>un rôle dédié <code>atlas_sauvegarde</code>, <strong>ni superutilisateur ni BYPASSRLS</strong> ;</li>
 <li>une politique de lecture posée <strong>par le propriétaire des tables</strong> : <code>CREATE POLICY sauvegarde_lit_tout ON &lt;table&gt; FOR SELECT TO atlas_sauvegarde USING (true)</code> ;</li>
@@ -256,7 +247,6 @@
 <hr>
 <h1 id="4-le-second-défaut--la-sauvegarde-qui-ment">4. LE SECOND DÉFAUT — la sauvegarde qui ment</h1>
 <h2 id="le-piège">Le piège</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><code>--enable-row-security</code> rend <code>pg_dump</code> <strong>obéissant</strong> : il ne refuse plus, il copie ce que le rôle a le droit de voir. Sans la politique :</p>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
@@ -277,7 +267,6 @@
 </tbody></table></div>
 <p>Ni le code de sortie, ni la taille, ni « au moins une ligne de données » ne l'attrapent. <strong>L'outil livré aurait gardé ce fichier et annoncé un succès.</strong></p>
 <h2 id="la-correction--et-le-faux-vert-quelle-a-dabord-produit">La correction — et le faux vert qu'elle a d'abord produit</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Premier réflexe : comparer les comptes du fichier à ceux de la base. <strong>Ça ne marchait pas</strong> — le script interrogeait la base <strong>avec le même rôle borgne</strong> qui avait fait la copie. 136 dans le fichier, 136 vus en base : « tout concorde ».</p>
 <blockquote><em>Un aveugle qui se compare à lui-même conclut toujours qu'il voit tout.</em></blockquote>
 <p>La bonne correction vérifie <strong>la condition, pas la conséquence</strong> : avant de compter quoi que ce soit, le contrôle demande à PostgreSQL si ce rôle peut réellement tout voir. Sinon il refuse, et il <strong>nomme les tables</strong> en cause.</p>
@@ -318,7 +307,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="ce-que-la-restauration-dessai-contrôle">Ce que la restauration d'essai contrôle</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ol>
 <li>la base <strong>n'est pas vide</strong> — refus de conclure sur zéro ;</li>
 <li>les <strong>volumes</strong> correspondent, table par table ;</li>
@@ -431,7 +419,6 @@
 <hr>
 <h1 id="10-tout-ce-qui-a-été-exécuté">10. Tout ce qui a été exécuté</h1>
 <h2 id="essais-normaux">Essais normaux</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th></th>
@@ -458,7 +445,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="essais-négatifs--chacun-a-rougi">Essais négatifs — chacun a rougi</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Ce qu'on casse</th>
 <th>Rougit ?</th>
@@ -501,7 +487,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="batterie">Batterie</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th></th>
@@ -724,7 +709,6 @@
 </tbody></table></div>
 <p><strong>Vingt-quatre points sont obligatoires avant le premier client</strong>, recomptés ligne par ligne le 26 septembre 2026 (le décompte d'origine disait vingt ; SCW-24 à SCW-26 ont été ajoutés ce jour-là, voir décision 2). SCW-24 à SCW-26 demandent un petit script de copie planifié ; tout le reste se coche en console.</p>
 <h2 id="ce-que-la-relecture-de-cohérence-a-corrigé-dans-cette-liste">Ce que la relecture de cohérence a corrigé dans cette liste</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th>Ce qui n'allait pas</th>
@@ -747,7 +731,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="les-six-pièces-saccordent-elles-">Les six pièces s'accordent-elles ?</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Ce qui a été confronté</th>
 <th>Verdict</th>
@@ -866,7 +849,6 @@
 <hr>
 <h1 id="verdict">Verdict</h1>
 <h2 id="prêt-à-implémenter">PRÊT À IMPLÉMENTER</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>La chaîne complète a été parcourue — <strong>sauvegarde → restauration isolée → contrôles Atlas → détection des cas dégradés</strong> — avec neuf essais négatifs qui rougissent tous, et une batterie entièrement verte.</p>
 <p><strong>Ce que l'audit a rattrapé :</strong> le lot était éprouvé, vert, et <strong>inapplicable là où il devait servir</strong>. Il reposait sur un superutilisateur qu'aucun hébergeur géré ne donne, et son garde-fou le plus important laissait passer précisément la sauvegarde qu'il fallait refuser.</p>
 <p><strong>Le point d'urgence, indépendant de tout le reste :</strong> aucun artisan réel sur Atlas tant que les <strong>vingt</strong> points obligatoires du §11 ne sont pas cochés.</p>

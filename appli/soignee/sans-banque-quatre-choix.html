@@ -1842,14 +1842,14 @@ body:not(:has(.atlas-nav-basse)) .atlas-contenu { padding-bottom: 0px; }
   background: var(--atlas-ink, #1c1c1a); color: var(--atlas-cream, #f5f3ee); font-size: 15px; line-height: 1.35;
   opacity: 0; transform: translateY(-10px); pointer-events: none; transition: opacity 200ms ease, transform 260ms cubic-bezier(0.16, 1, 0.3, 1); }
 .planche-dit.visible { opacity: 1; transform: none; }
-</style><style>
-      .planche-variantes { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-      .planche-variantes button { min-height: 36px; padding: 0 13px; border-radius: 999px; border: 0; font: inherit; font-size: 13.5px; font-weight: 600;
-        background: transparent; box-shadow: inset 0 0 0 1px var(--atlas-line, rgba(28,28,26,0.12)); color: var(--atlas-inkSoft, #4a4a44); cursor: pointer; }
-      .planche-variantes button[aria-current="true"] { box-shadow: inset 0 0 0 2px var(--atlas-ink, #1c1c1a); color: var(--atlas-ink, #1c1c1a); }
-      .planche-variante-dit { margin: 8px 0 0; font-size: 14px; line-height: 1.4; color: var(--atlas-inkSoft, #4a4a44); letter-spacing: 0; text-transform: none; font-weight: 400; }
-      [data-sujet][hidden] { display: none; }
-    </style></head>
+
+.planche-variantes { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.planche-variantes button { min-height: 36px; padding: 0 13px; border-radius: 999px; border: 0; font: inherit; font-size: 13.5px; font-weight: 600;
+  background: transparent; box-shadow: inset 0 0 0 1px var(--atlas-line, rgba(28,28,26,0.12)); color: var(--atlas-inkSoft, #4a4a44); cursor: pointer; }
+.planche-variantes button[aria-current="true"] { box-shadow: inset 0 0 0 2px var(--atlas-ink, #1c1c1a); color: var(--atlas-ink, #1c1c1a); }
+.planche-variante-dit { margin: 8px 0 0; font-size: 14px; line-height: 1.4; color: var(--atlas-inkSoft, #4a4a44); letter-spacing: 0; text-transform: none; font-weight: 400; }
+[data-sujet][hidden] { display: none; }
+</style></head>
 <body class="font-body antialiased">
 <header class="planche-tete"><p>Pour mon comptable</p><h1>Sans banque, quatre choix</h1>
 <nav class="planche-etapes" aria-label="Étapes"><button type="button" data-va="comptable-aujourdhui">Chez ta comptable</button><button type="button" data-va="totaux-aujourdhui">Facture illisible</button><button type="button" data-va="virement-aujourdhui">Sans facture</button><button type="button" data-va="double-aujourdhui">En double</button></nav><div data-sujet="comptable" hidden=""><nav class="planche-variantes" aria-label="Chez ta comptable"><button type="button" data-variante="" data-va="comptable-aujourdhui" data-sous="" data-phrase="Un ticket sans banque, sous « Ligne de banque », ne dit pas comment il a été payé.">Aujourd’hui</button><button type="button" data-variante="" data-va="comptable-a" data-sous="" data-phrase="A : « Paiement » en tête, et comment il a été payé sous la catégorie.">A</button><button type="button" data-variante="" data-va="comptable-b" data-sous="" data-phrase="B : « Paiement » en tête, et le moyen dans le nom.">B</button></nav><div class="planche-variante-dit" role="note"></div></div><div data-sujet="totaux" hidden=""><nav class="planche-variantes" aria-label="Facture illisible"><button type="button" data-variante="" data-va="totaux-aujourdhui" data-sous="" data-phrase="Terreau : ses totaux n’ont pas été lus, rien ne permet de les taper.">Aujourd’hui</button><button type="button" data-variante="" data-va="totaux-propose" data-sous="totaux-feuille totaux-tapes" data-phrase="Touchez « Taper les totaux ».">Proposé</button></nav><div class="planche-variante-dit" role="note"></div></div><div data-sujet="virement" hidden=""><nav class="planche-variantes" aria-label="Sans facture"><button type="button" data-variante="" data-va="virement-aujourdhui" data-sous="" data-phrase="Un virement sans pièce dit « Sans ticket ».">Aujourd’hui</button><button type="button" data-variante="" data-va="virement-propose" data-sous="" data-phrase="Un virement dit « Sans facture » ; une carte garde « Sans ticket ».">Proposé</button></nav><div class="planche-variante-dit" role="note"></div></div><div data-sujet="double" hidden=""><nav class="planche-variantes" aria-label="En double"><button type="button" data-variante="" data-va="double-aujourdhui" data-sous="" data-phrase="La même facture, prise en photo le 3 et déposée le 22 : sa TVA compte deux fois.">Aujourd’hui</button><button type="button" data-variante="" data-va="double-a" data-sous="double-a-fiche" data-phrase="A : la fiche du fournisseur le demande au dépôt.">A</button><button type="button" data-variante="" data-va="double-b" data-sous="" data-phrase="B : Ma TVA le demande sur l’achat le plus récent.">B</button></nav><div class="planche-variante-dit" role="note"></div></div></header>
@@ -1877,8 +1877,8 @@ body:not(:has(.atlas-nav-basse)) .atlas-contenu { padding-bottom: 0px; }
   const suivre = () => {
     const vu = document.querySelector("[data-planche]:not([hidden])");
     if (!vu) return;
-    const sujet = (vu.dataset.etape || vu.dataset.planche).replace(/-aujourdhui$/, "");
-    barres.forEach((b) => { if (b.hidden !== (b.dataset.sujet !== sujet)) b.hidden = !b.hidden; });
+    const etape = vu.dataset.etape || vu.dataset.planche;
+    barres.forEach((b) => { const oui = b.querySelector("[data-variante]").dataset.va === etape; if (b.hidden === oui) b.hidden = !oui; });
     tete.querySelectorAll("[data-variante]").forEach((x) => {
       const oui = x.dataset.va === vu.dataset.planche || (x.dataset.sous || "").split(" ").includes(vu.dataset.planche);
       x.setAttribute("aria-current", String(oui));
@@ -1893,7 +1893,7 @@ body:not(:has(.atlas-nav-basse)) .atlas-contenu { padding-bottom: 0px; }
       ev.preventDefault(); ev.stopImmediatePropagation();
       const b = document.createElement("button");
       if (voile.dataset.plancheRetour) b.dataset.va = voile.dataset.plancheRetour;
-      else b.dataset.dit = "Dans l’appli : la fiche se referme.";
+      else b.dataset.dit = "Dans l’appli : la feuille se referme.";
       document.body.append(b); b.click(); b.remove();
     }
   }, true);
