@@ -416,7 +416,10 @@ async function main() {
   // après : le dossier arrêté ne lisait pas la facture, le suivant croyait
   // l'acompte déjà rangé. Il manquait aux deux FEC, et le client restait
   // débiteur de tout chez son comptable.
-  await test("un acompte noté sur le brouillon entre au dossier où la facture est émise", async () => {
+  // Sa décision du 20 décembre 2026 et son « 1 » du 22 (migration 0255) : un
+  // acompte reçu avant la facture, sur un devis parti, entre au dossier du jour
+  // reçu, au 4191 ; le dossier où la facture est émise le reprend au 411.
+  await test("un acompte noté sur le brouillon entre au dossier du jour reçu, et la facture le reprend au dossier de son émission", async () => {
     const acompte = await contexte("acompte");
     await exerciceLoinDAujourdhui(acompte);
     await reglerExigibilite(acompte, "encaissements");
@@ -431,6 +434,11 @@ async function main() {
     await devisRepo.envoyerDevis(acompte, (await devisRepo.getOuCreerDevisBrouillon(acompte, chantier.id)).id);
     const brouillon = await terminerChantier(acompte, chantier.id, new Date());
     assert.equal((await poserReglementRecu(acompte, brouillon.id, { date: ilYa(3), montant: "50", moyen: "especes", numero: null })).ok, true);
+    const avant = await composerLeDossier(acompte, { du: ilYa(3), au: ilYa(2), maintenant: new Date() });
+    assert.equal(avant.ok, true, JSON.stringify(avant).slice(0, 200));
+    const recu = (avant as { dossier: DossierCompose }).dossier.fec.split("\r\n").map((r) => r.split("\t"));
+    assert.ok(recu.some((r) => r[0] === "CA" && r[4]!.startsWith("530") && r[11] === "50,00"), "l'acompte en espèces manque au dossier du jour reçu");
+    assert.ok(recu.some((r) => r[0] === "CA" && r[4] === "4191"), "l'acompte n'entre pas au 4191");
     const arret = await arreterLeDossier(acompte, { du: ilYa(3), au: ilYa(2), maintenant: new Date() });
     assert.equal(arret.ok, true, JSON.stringify(arret));
     await emettreFacture(acompte, brouillon.id, new Date());
@@ -438,8 +446,10 @@ async function main() {
     const suivant = await composerLeDossier(acompte, { du: null, au: jourIso(new Date()), maintenant: new Date() });
     assert.equal(suivant.ok, true, JSON.stringify(suivant).slice(0, 200));
     const rangees = (suivant as { dossier: DossierCompose }).dossier.fec.split("\r\n").map((r) => r.split("\t"));
-    const caisse = rangees.filter((r) => r[0] === "CA");
-    assert.ok(caisse.some((r) => r[4]!.startsWith("411") && r[12] === "50,00"), "l'acompte en espèces manque au FEC du dossier où la facture est émise");
+    assert.equal(rangees.filter((r) => r[0] === "CA").length, 0, "l'acompte, déjà au dossier arrêté, est écrit une seconde fois");
+    const reprise = rangees.filter((r) => r[0] === "OD");
+    assert.ok(reprise.some((r) => r[4]!.startsWith("411") && r[12] === "50,00"), "la facture ne reprend pas l'acompte au 411");
+    assert.ok(reprise.some((r) => r[4] === "4191" && Number(r[11]!.replace(",", ".")) > 0), "l'acompte ne quitte pas le 4191");
   });
 
   // Trouvé le 15 décembre 2026 : rien n'empêchait un dossier de passer la fin

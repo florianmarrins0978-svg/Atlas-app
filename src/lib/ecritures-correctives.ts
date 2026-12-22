@@ -174,8 +174,13 @@ export type Correction = {
    */
   reprise: CleDuMoyen | null;
   montant: number;
-  /** La TVA qu'il rendait due aux encaissements. */
+  /** La TVA qu'il rendait due aux encaissements ; celle qu'il avait figée, pour un acompte. */
   tva: number;
+  /**
+   * Un acompte que sa facture n'a pas repris dans un dossier arrêté : la base
+   * qu'il avait mise au 4191, d'où il sort. `null` : un règlement, par le 411.
+   */
+  acompteHt: number | null;
   /** Ce que l'arrêté avait rangé : son jour et sa saisie. */
   jourDOrigine: string;
   saisieDOrigine: Date;

@@ -682,7 +682,11 @@ export function fenetreDuDossierRange(d: Arret, arrets: readonly Arret[]): Fenet
  * seule saisie, l'acompte tombait dans un dossier arrêté qui ne la lisait pas,
  * et manquait aux deux FEC (le 15 décembre 2026).
  */
-export function reglementSaisiLe(saisiLe: Date, factureEmiseLe: Date | null): Date {
+export function reglementSaisiLe(saisiLe: Date, factureEmiseLe: Date | null, tvaFigee: boolean): Date {
+  // **Un acompte dont la TVA est figée entre en comptabilité à sa saisie**
+  // (migration 0255) : il est au relevé le jour reçu, au 4191 sans sa facture,
+  // et le dossier de ce jour l'écrit (`lireAcomptesAvantLaFacture`).
+  if (tvaFigee) return saisiLe;
   return factureEmiseLe !== null && factureEmiseLe > saisiLe ? factureEmiseLe : saisiLe;
 }
 

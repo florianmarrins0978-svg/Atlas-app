@@ -28,7 +28,8 @@ double »).
 1. **La TVA de l'acompte, au mois où il est reçu.** Sa part de TVA se calcule
    au jour où il est noté, sur le devis qui fait foi, par taux, et se fige sur
    sa ligne (migration 0255, une colonne facultative : étendre seulement). Le
-   relevé, la page par taux, les ventes du dossier et le FEC la lisent ;
+   relevé, la page par taux, les règlements du dossier
+   (`ventes-du-dossier.ts`) et le FEC la lisent ;
    l'émission de la facture ne la recalcule plus, et aux débits l'entrée de
    l'émission retire ce que les acomptes ont déjà déclaré. Une seule règle de
    partage, dans `src/lib/`, que tous appellent.
@@ -43,9 +44,14 @@ Chaque lot : isolé depuis `origin/main`, niveau calculé, ses suites sur une
 base montée et habitée (`.claude/rules/migrations.md`), sa revue, son document.
 Aucune batterie sans son oui ; `main` sur son go.
 
-## Ce qui reste à lui
+## Ses réponses du 22 décembre
 
-- **Un acompte noté sans devis envoyé** : aucun taux n'est connu. Proposé :
-  il n'entre pas au relevé avec une TVA devinée ; Ma TVA le signale
-  (« 1 acompte sans devis : sa TVA attend la facture ») et il entre à
-  l'émission, comme aujourd'hui.
+- **Un acompte noté sans devis envoyé** : *« Oui ça me va »*. Il n'entre pas
+  au relevé avec une TVA devinée ; Ma TVA le signale (« 1 acompte sans
+  devis : sa TVA attend la facture ») et il entre à l'émission, comme avant.
+- **Le FEC** : *« 1 »*. À l'acompte, la trésorerie au débit, le 4191 au
+  crédit de sa base, le 44571 au crédit de sa TVA ; à la facture, la base
+  quitte le 4191 pour le 411 et sa TVA n'est pas déclarée deux fois. Écrit
+  comme question 12 à sa comptable (`appli/soignee/questions-au-comptable.html`).
+
+Le lot 1 est codé : `docs/lot-acomptes-tva.md`.

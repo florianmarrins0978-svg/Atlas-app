@@ -172,6 +172,8 @@ const vente = (x: Partial<RangDuRegistre>): RangDuRegistre => ({
   client: "Mme Durand",
   chantier: null,
   parTaux: [],
+  acomptes: [],
+  tvaDueALEmission: 0,
   ht: 15000,
   tva: 3000,
   ttc: 18000,

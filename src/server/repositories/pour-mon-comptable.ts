@@ -32,8 +32,8 @@ import { lireLesCorrections } from "./ecritures-correctives";
 import type { Correction } from "@/lib/ecritures-correctives";
 import { refusDuVirementConfirme } from "@/lib/virement-en-mots";
 import { facturesEnAttente } from "./paiements-facture";
-import { lireFacturesDuDossier } from "./ventes-du-dossier";
-import { reglementEnLigne, reglementsDuDossier, type ReglementDuDossier } from "@/lib/dossier-du-comptable";
+import { lireFacturesDuDossier, lireReglementsDuDossier } from "./ventes-du-dossier";
+import { reglementEnLigne, type ReglementDuDossier } from "@/lib/dossier-du-comptable";
 
 /**
  * POUR MON COMPTABLE — les lignes du relevé et ce qui les justifie
@@ -505,7 +505,7 @@ export async function releveDesJours(ctx: Ctx, du: string, au: string): Promise<
 /** Les règlements notés de la fenêtre qu'aucune ligne de la banque n'apporte (`reglementsRemis`). */
 async function reglementsQuiEntrentSeuls(tx: DbOrTx, f: FenetreDuDossier): Promise<ReglementDuDossier[]> {
   const remis = await reglementsRemis(tx);
-  return reglementsDuDossier(await lireFacturesDuDossier(tx, f, []), f).filter((r) => !remis.has(r.id));
+  return (await lireReglementsDuDossier(tx, await lireFacturesDuDossier(tx, f, []), f)).filter((r) => !remis.has(r.id));
 }
 
 /**

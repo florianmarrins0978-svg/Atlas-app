@@ -11,8 +11,8 @@ import {
   numerosDesPieces,
   prendUnNumeroA,
   registreDesVentes,
+  acompteFige,
   reglementDe,
-  reglementsDuDossier,
   type ChiffresDeLaPiece,
   type FactureDuDossier,
   type Justificatif,
@@ -30,7 +30,7 @@ import { liaisonDeLEntreprise, lignesDesReglements } from "./repositories/banque
 import { leDossier, ligneAJustifier, lignesDuReleve, paieUnAchatDAilleurs, pieceDeLaLigne, ticketsSeuls, type EcritureDeLEntree, type LigneDuReleve, type TicketEtSaPlace, type TicketSeul } from "./repositories/pour-mon-comptable";
 import { dossierEnCours, instantDeLaBase, rangerDossier } from "./repositories/dossiers-comptables";
 import type { ArretDesAchats } from "@/lib/achats-par-la-piece";
-import { especesRecuesAvant, facturesDuDossier } from "./repositories/ventes-du-dossier";
+import { especesRecuesAvant, facturesDuDossier, reglementsDuDossierLus } from "./repositories/ventes-du-dossier";
 import { composerDossierComptable, type Fichier, type LignePourLeDossier, type PieceDeLaLigne } from "./pdf/dossier-comptable-pdf";
 import type { Ctx } from "./repositories/context";
 import { jourIso } from "@/lib/jour";
@@ -368,7 +368,7 @@ export async function composerLeDossier(ctx: Ctx, demande: { du: string | null; 
   const ventes = registreDesVentes(factures, fenetre);
 
   // Chaque règlement noté du dossier, quel que soit son moyen : c'est lui qui
-  // dit qu'un client a payé, dans les trois fichiers (`reglementsDuDossier`).
+  // dit qu'un client a payé, dans les trois fichiers (`reglementsEtAcomptesDuDossier`), avec les acomptes que leur facture n'a pas encore repris.
   // Sa ligne de banque déjà dans un dossier arrêté y a écrit sa part : il
   // entre alors par ce qui la couvre (`entreeDuReglement`). Rangé sans être
   // écrit sous l'ancienne règle, c'est sa ligne de ce dossier qui l'apporte, à
@@ -381,10 +381,10 @@ export async function composerLeDossier(ctx: Ctx, demande: { du: string | null; 
     const f = l.factureEmise?.paiementId ? x.factures.get(l.factureEmise.numero) : undefined;
     const p = f?.paiements.find((q) => q.id === l.factureEmise!.paiementId);
     if (!f || !p || !entreParSaLigne(arretQuiRange(arrets, p.date, p.saisiLe), p.moyen)) return [];
-    return [{ id: p.id, jour: l.jour, montant: p.montant, moyen: p.moyen, numero: p.numero, cle: "banque", facture: reglementDe(f, p.id) }];
+    return [{ id: p.id, jour: l.jour, montant: p.montant, moyen: p.moyen, numero: p.numero, cle: "banque", facture: reglementDe(f, p.id), acompte: acompteFige(p.figees) }];
   });
   const reglements = [
-    ...reglementsDuDossier(factures, fenetre).flatMap((r) => {
+    ...(await reglementsDuDossierLus(ctx, factures, fenetre)).flatMap((r) => {
       const cle = entreeDuReglement(r.moyen, laLigneDe(r.id));
       return cle === null ? [] : [{ ...r, cle }];
     }),
@@ -424,6 +424,7 @@ export async function composerLeDossier(ctx: Ctx, demande: { du: string | null; 
 
   const comptes = {
     clients: compte("clients"),
+    acomptesRecus: compte("acomptesRecus"),
     fournisseurs: compte("fournisseurs"),
     banque: compte("banque"),
     caisse: compte("caisse"),

@@ -3,7 +3,7 @@ import type { CompteDuPaiement } from "./achats-par-la-piece";
 import { tvaDeLaFacture } from "./achat-tva";
 import { CLES_COMPTA, FAMILLES, familleDe, tvaDe, type CleCompta } from "./categories-comptables";
 import { enEuros } from "./euros";
-import { partsDesReglements } from "./exigibilite-tva";
+import { ecartDesAcomptes, partsDesReglements, type PartFigee } from "./exigibilite-tva";
 import { jourNumerique } from "./jour";
 import { connuALaFin, dansLeDossier, type FenetreDuDossier, type LigneDuDossier } from "./pour-mon-comptable";
 
@@ -173,9 +173,25 @@ export type FactureDuDossier = {
    */
   emiseLe: Date | null;
   avoirs: { numero: string; date: string; saisiLe: Date | null; parTaux: PartDeTaux[]; ht: number; tva: number; ttc: number }[];
-  /** Tous ses règlements, banque ou non : un chèque déposé, des espèces. */
-  paiements: { id: string; date: string; saisiLe: Date | null; montant: number; moyen: MoyenDePaiement | null; numero: string | null }[];
+  /**
+   * Tous ses règlements, banque ou non : un chèque déposé, des espèces.
+   * `figees` : un acompte reçu avant elle, dont la TVA est entrée au relevé le
+   * jour reçu (migration 0255) ; `null` : un règlement de la facture.
+   */
+  paiements: { id: string; date: string; saisiLe: Date | null; montant: number; moyen: MoyenDePaiement | null; numero: string | null; figees: readonly PartFigee[] | null }[];
 };
+
+/**
+ * Ce qu'un acompte reçu avant sa facture a déclaré, en centimes : sa base,
+ * qui attend au compte des acomptes (4191) que la facture la reprenne, et sa
+ * TVA, due le jour reçu. Le reste du montant, c'est sa TVA.
+ */
+export type AcompteFige = { ht: number; tva: number };
+
+export function acompteFige(figees: readonly PartFigee[] | null): AcompteFige | null {
+  if (!figees || figees.length === 0) return null;
+  return { ht: figees.reduce((s, x) => s + enCentimes(x.ht), 0), tva: figees.reduce((s, x) => s + enCentimes(x.tva), 0) };
+}
 
 /**
  * La facture de Cause qu'un règlement paie, et la TVA que CE règlement rend
@@ -201,15 +217,33 @@ export function clientDuDossier(nom: string | null): string {
  * dépend le reliquat du dernier, comme à l'écran TVA.
  */
 function tvaDueParReglement(f: FactureDuDossier): Map<string, number> {
-  const pourTva = {
-    dateEmission: f.date,
-    totalHt: enTexte(f.ht),
-    totalTva: enTexte(f.tva),
-    totalTtc: enTexte(f.ttc),
-    avoirs: f.avoirs.map((a) => ({ numero: a.numero, date: a.date, ht: enTexte(a.ht), tva: enTexte(a.tva), ttc: enTexte(a.ttc) })),
+  const { facture, reglements } = commeALEcranTva(f);
+  return new Map(partsDesReglements(facture, reglements).map((r) => [r.reglement.id, enCentimes(r.tva)]));
+}
+
+/** La facture et ses règlements dans les mots de l'écran TVA, en euros : ses règles s'y appliquent telles quelles. */
+function commeALEcranTva(f: FactureDuDossier) {
+  return {
+    facture: {
+      dateEmission: f.date,
+      totalHt: enTexte(f.ht),
+      totalTva: enTexte(f.tva),
+      totalTtc: enTexte(f.ttc),
+      avoirs: f.avoirs.map((a) => ({ numero: a.numero, date: a.date, ht: enTexte(a.ht), tva: enTexte(a.tva), ttc: enTexte(a.ttc) })),
+    },
+    reglements: f.paiements.map((p) => ({ id: p.id, date: p.date, montant: enTexte(p.montant), figees: p.figees })),
   };
-  const reglements = f.paiements.map((p) => ({ id: p.id, date: p.date, montant: enTexte(p.montant) }));
-  return new Map(partsDesReglements(pourTva, reglements).map((r) => [r.reglement.id, enCentimes(r.tva)]));
+}
+
+/**
+ * Aux encaissements, la TVA qu'une facture soldée par ses SEULS acomptes rend
+ * due à son émission, en centimes : l'écart entre le devis et elle, que l'écran
+ * TVA déclare ce jour-là (`ecartDesAcomptes`). Zéro sinon.
+ */
+function tvaDueALEmission(f: FactureDuDossier): number {
+  const { facture, reglements } = commeALEcranTva(f);
+  const ecart = ecartDesAcomptes(facture, reglements);
+  return ecart ? enCentimes(ecart.tva) : 0;
 }
 
 /**
@@ -277,7 +311,21 @@ export function cleDuMoyen(moyen: MoyenDePaiement | null): CleDuMoyen {
  * sauf quand sa ligne de banque, rangée, a déjà écrit sa part
  * (`entreeDuReglement`, `entreParSaLigne`).
  */
-export type ReglementDuDossier = { id: string; jour: string; montant: number; moyen: MoyenDePaiement | null; numero: string | null; cle: CleDuMoyen; facture: ReglementDeFacture };
+export type ReglementDuDossier = {
+  id: string;
+  jour: string;
+  montant: number;
+  moyen: MoyenDePaiement | null;
+  numero: string | null;
+  cle: CleDuMoyen;
+  /**
+   * Ce qu'il paie. Un acompte d'avant la facture porte le numéro de son devis,
+   * tant que la facture ne l'a pas repris.
+   */
+  facture: ReglementDeFacture;
+  /** Un acompte reçu avant sa facture : il entre au 4191, sa TVA due le jour même. `null` : un règlement de facture. */
+  acompte: AcompteFige | null;
+};
 
 /** Les règlements du dossier, toutes factures et tous moyens confondus, par jour. */
 export function reglementsDuDossier(factures: readonly FactureDuDossier[], fenetre: FenetreDuDossier): ReglementDuDossier[] {
@@ -285,9 +333,41 @@ export function reglementsDuDossier(factures: readonly FactureDuDossier[], fenet
     .flatMap((f) =>
       f.paiements
         .filter((p) => dansLeDossier(fenetre, p.date, p.saisiLe))
-        .map((p) => ({ id: p.id, jour: p.date, montant: p.montant, moyen: p.moyen, numero: p.numero, cle: cleDuMoyen(p.moyen), facture: reglementDe(f, p.id) }))
+        .map((p) => ({ id: p.id, jour: p.date, montant: p.montant, moyen: p.moyen, numero: p.numero, cle: cleDuMoyen(p.moyen), facture: reglementDe(f, p.id), acompte: acompteFige(p.figees) }))
     )
     .sort((a, b) => a.jour.localeCompare(b.jour) || a.facture.numero.localeCompare(b.facture.numero) || a.id.localeCompare(b.id));
+}
+
+/**
+ * Les règlements du dossier, et les acomptes que leur facture n'a pas encore
+ * repris (migration 0255) : ils sont en comptabilité dès leur saisie, au 4191,
+ * sous le numéro de leur devis. Chacun n'est lu qu'à un endroit : repris par
+ * une facture émise, il est parmi ses règlements.
+ */
+export function reglementsEtAcomptesDuDossier(
+  factures: readonly FactureDuDossier[],
+  acomptes: readonly { id: string; date: string; saisiLe: Date; montant: number; moyen: MoyenDePaiement | null; numero: string | null; devis: string; client: string | null; figees: readonly PartFigee[] }[],
+  fenetre: FenetreDuDossier
+): ReglementDuDossier[] {
+  const avantLaFacture = acomptes
+    .filter((a) => dansLeDossier(fenetre, a.date, a.saisiLe))
+    .map((a): ReglementDuDossier => {
+      const fige = acompteFige(a.figees);
+      const client = clientDuDossier(a.client);
+      return {
+        id: a.id,
+        jour: a.date,
+        montant: a.montant,
+        moyen: a.moyen,
+        numero: a.numero,
+        cle: cleDuMoyen(a.moyen),
+        facture: { numero: a.devis, client, tvaDue: fige === null ? 0 : fige.tva, paiement: { moyen: a.moyen, montant: a.montant, cle: cleDuMoyen(a.moyen) } },
+        acompte: fige,
+      };
+    });
+  return [...reglementsDuDossier(factures, fenetre), ...avantLaFacture].sort(
+    (a, b) => a.jour.localeCompare(b.jour) || a.facture.numero.localeCompare(b.facture.numero) || a.id.localeCompare(b.id)
+  );
 }
 
 /** Un règlement compté parmi les entrées d'un relevé, comme une ligne : il est sa propre pièce. */
@@ -389,6 +469,18 @@ export type RangDuRegistre = {
   ht: number;
   tva: number;
   ttc: number;
+  /**
+   * Les acomptes reçus avant elle, que la facture reprend du 4191 au 411 le
+   * jour de son émission (`acompteFige`, en centimes, avec leur montant). Vide
+   * pour un avoir.
+   */
+  acomptes: (AcompteFige & { ttc: number })[];
+  /**
+   * Aux encaissements, la TVA que l'émission rend due, en centimes : l'écart
+   * qu'une facture soldée par ses seuls acomptes laisse en attente
+   * (`tvaDueALEmission`). Zéro pour un avoir, et pour toute autre facture.
+   */
+  tvaDueALEmission: number;
   /** Le dernier règlement reçu au plus tard le dernier jour du dossier. */
   payeeLe: string | null;
   enPartie: boolean;
@@ -420,11 +512,15 @@ export function registreDesVentes(factures: readonly FactureDuDossier[], fenetre
   for (const f of factures) {
     const etat = etatAu(f, fenetre);
     const commun = { facture: f.numero, client: f.client, chantier: f.chantier };
+    const acomptes = f.paiements.flatMap((p) => {
+      const a = acompteFige(p.figees);
+      return a ? [{ ...a, ttc: p.montant }] : [];
+    });
     if (dedans(f.date, f.emiseLe)) {
-      periode.push({ ...commun, numero: f.numero, genre: "facture", date: f.date, parTaux: f.parTaux, ht: f.ht, tva: f.tva, ttc: f.ttc, payeeLe: etat.payeeLe, enPartie: etat.payeeLe !== null && etat.reste > 0, reste: etat.reste });
+      periode.push({ ...commun, numero: f.numero, genre: "facture", date: f.date, parTaux: f.parTaux, ht: f.ht, tva: f.tva, ttc: f.ttc, acomptes, tvaDueALEmission: tvaDueALEmission(f), payeeLe: etat.payeeLe, enPartie: etat.payeeLe !== null && etat.reste > 0, reste: etat.reste });
     } else if (f.date < fenetre.du && f.paiements.some((p) => dedans(p.date, p.saisiLe))) {
       const dernier = f.paiements.filter((p) => dedans(p.date, p.saisiLe)).map((p) => p.date).sort().at(-1)!;
-      avant.push({ ...commun, numero: f.numero, genre: "facture", date: f.date, parTaux: f.parTaux, ht: f.ht, tva: f.tva, ttc: f.ttc, payeeLe: dernier, enPartie: etat.reste > 0, reste: etat.reste });
+      avant.push({ ...commun, numero: f.numero, genre: "facture", date: f.date, parTaux: f.parTaux, ht: f.ht, tva: f.tva, ttc: f.ttc, acomptes, tvaDueALEmission: tvaDueALEmission(f), payeeLe: dernier, enPartie: etat.reste > 0, reste: etat.reste });
     }
     for (const a of f.avoirs.filter((x) => dedans(x.date, x.saisiLe))) {
       periode.push({
@@ -436,6 +532,8 @@ export function registreDesVentes(factures: readonly FactureDuDossier[], fenetre
         ht: -a.ht,
         tva: -a.tva,
         ttc: -a.ttc,
+        acomptes: [],
+        tvaDueALEmission: 0,
         payeeLe: null,
         enPartie: false,
         reste: 0,

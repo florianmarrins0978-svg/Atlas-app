@@ -261,11 +261,11 @@ async function refusDuReglementRangeSurLaLigne(tx: DbOrTx, v: Pick<typeof vireme
 /** Un dossier arrêté a rangé ce règlement : il l'a écrit, par sa ligne ou par son moyen. */
 async function reglementRange(tx: DbOrTx, arrets: readonly Arret[], reglementId: string): Promise<boolean> {
   const [r] = await tx
-    .select({ date: paiementsFacture.datePaiement, createdAt: paiementsFacture.createdAt, emiseLe: factures.emiseLe })
+    .select({ date: paiementsFacture.datePaiement, createdAt: paiementsFacture.createdAt, emiseLe: factures.emiseLe, tva: paiementsFacture.tvaDeLAcompte })
     .from(paiementsFacture)
     .leftJoin(factures, eq(factures.id, paiementsFacture.factureId))
     .where(eq(paiementsFacture.id, reglementId));
-  return r !== undefined && arretQuiRange(arrets, r.date, reglementSaisiLe(r.createdAt, r.emiseLe)) !== null;
+  return r !== undefined && arretQuiRange(arrets, r.date, reglementSaisiLe(r.createdAt, r.emiseLe, r.tva !== null)) !== null;
 }
 
 /**

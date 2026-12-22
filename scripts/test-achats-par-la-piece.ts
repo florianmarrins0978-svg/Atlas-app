@@ -59,7 +59,7 @@ const novembreAncien: ArretDesAchats = { du: "2026-11-01", au: "2026-11-30", arr
 const novembreNeuf: ArretDesAchats = { ...novembreAncien, parLaPiece: true };
 const decembre = (arrets: ArretDesAchats[]): FenetreDuDossier => fenetreDuDossierEnCours(jour("2026-12-21"), arrets);
 
-const COMPTES = { clients: "411", fournisseurs: "401", banque: "512", caisse: "530", chequesAEncaisser: "5112", cartesAEncaisser: "5115", aClasser: "471", apport: "108", ventes: "706", tvaCollectee: "44571", tvaEnAttente: "44574", tvaDeductible: "44566", tvaAutoliquidee: "4452" };
+const COMPTES = { clients: "411", acomptesRecus: "4191", fournisseurs: "401", banque: "512", caisse: "530", chequesAEncaisser: "5112", cartesAEncaisser: "5115", aClasser: "471", apport: "108", ventes: "706", tvaCollectee: "44571", tvaEnAttente: "44574", tvaDeductible: "44566", tvaAutoliquidee: "4452" };
 
 const achat = (l: Partial<LigneComptable>): LigneComptable => ({
   ref: "A 001",

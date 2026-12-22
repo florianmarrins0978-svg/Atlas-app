@@ -61,8 +61,8 @@ async function pdfVide(): Promise<Uint8Array> {
   return d.save();
 }
 
-const COMPTES = { ventes: "706", clients: "411", tvaCollectee: "44571", tvaEnAttente: "44574", tvaDeductible: "44566", tvaImmobilisations: "44562", tvaAutoliquidee: "4452", apport: "108" };
-const COMPTE: Partial<Record<CleCompta, string>> = { carburant: "6061", materiaux: "601", aClasser: "471", impots: "635", prelevement: "108", loyer: "6132", clients: "411", apport: "108", repas: "6256", remboursement: "471" };
+const COMPTES = { ventes: "706", clients: "411", acomptesRecus: "4191", tvaCollectee: "44571", tvaEnAttente: "44574", tvaDeductible: "44566", tvaImmobilisations: "44562", tvaAutoliquidee: "4452", apport: "108" };
+const COMPTE: Partial<Record<CleCompta, string>> = { carburant: "6061", materiaux: "601", aClasser: "471", impots: "635", prelevement: "108", loyer: "6132", clients: "411", acomptesRecus: "4191", apport: "108", repas: "6256", remboursement: "471" };
 
 /** Une ligne du dossier ; ce qui n'est pas dit est ce qu'une ligne sans pièce porte. */
 function ligne(l: { jour: string; libelle: string; sens: "entree" | "sortie"; montant: string } & Partial<LignePourLeDossier>): LignePourLeDossier {
@@ -180,8 +180,8 @@ const pageDe = (pages: PageLue[], titre: string) => pages.find((p) => p.texte.st
 const OCTOBRE: FenetreDuDossier = { du: "2026-10-01", au: "2026-10-31", debut: null, apres: null, jusqua: null };
 
 const FACTURES: FactureDuDossier[] = [
-  { numero: "F-2026-038", date: "2026-09-17", emiseLe: null, client: "M. Lefèvre", chantier: "Création de massif", parTaux: [{ taux: "10.00", ht: 234000, tva: 23400 }], ht: 234000, tva: 23400, ttc: 257400, avoirs: [], paiements: [{ id: "p38", date: "2026-10-08", saisiLe: null, montant: 257400, moyen: "virement", numero: null }] },
-  { numero: "F-2026-041", date: "2026-10-05", emiseLe: null, client: "Mairie de Cholet", chantier: "Élagage des platanes", parTaux: [{ taux: "20.00", ht: 315000, tva: 63000 }], ht: 315000, tva: 63000, ttc: 378000, avoirs: [], paiements: [{ id: "p41", date: "2026-10-20", saisiLe: null, montant: 378000, moyen: "virement", numero: null }] },
+  { numero: "F-2026-038", date: "2026-09-17", emiseLe: null, client: "M. Lefèvre", chantier: "Création de massif", parTaux: [{ taux: "10.00", ht: 234000, tva: 23400 }], ht: 234000, tva: 23400, ttc: 257400, avoirs: [], paiements: [{ id: "p38", date: "2026-10-08", saisiLe: null, montant: 257400, moyen: "virement", numero: null, figees: null }] },
+  { numero: "F-2026-041", date: "2026-10-05", emiseLe: null, client: "Mairie de Cholet", chantier: "Élagage des platanes", parTaux: [{ taux: "20.00", ht: 315000, tva: 63000 }], ht: 315000, tva: 63000, ttc: 378000, avoirs: [], paiements: [{ id: "p41", date: "2026-10-20", saisiLe: null, montant: 378000, moyen: "virement", numero: null, figees: null }] },
   {
     numero: "F-2026-042",
     date: "2026-10-12",
@@ -196,7 +196,7 @@ const FACTURES: FactureDuDossier[] = [
     tva: 37000,
     ttc: 367000,
     avoirs: [{ numero: "AV-2026-001", date: "2026-10-28", saisiLe: null, parTaux: [{ taux: "20.00", ht: 10000, tva: 2000 }], ht: 10000, tva: 2000, ttc: 12000 }],
-    paiements: [{ id: "p42", date: "2026-10-25", saisiLe: null, montant: 100000, moyen: "virement", numero: null }],
+    paiements: [{ id: "p42", date: "2026-10-25", saisiLe: null, montant: 100000, moyen: "virement", numero: null, figees: null }],
   },
 ];
 

@@ -1,5 +1,6 @@
 import Decimal from "decimal.js";
 import { montantRecuAEcrire } from "./acomptes-facture";
+import { ventilerParTaux, type CategoriePiece } from "./tva-par-taux";
 
 /**
  * Quand la TVA d'une facture devient exigible — et ce qu'un paiement partiel
@@ -27,12 +28,33 @@ import { montantRecuAEcrire } from "./acomptes-facture";
 /** Les deux régimes. Le mot est écrit en base : il ne change pas. */
 export type Exigibilite = "encaissements" | "debits";
 
+/**
+ * Ce qu'un acompte reçu AVANT la facture a déclaré, taux par taux : sa base et
+ * sa TVA, calculées le jour où il est noté sur le devis qui fait foi
+ * (`partsDeLAcompte`), et figées sur sa ligne (migration 0255).
+ */
+export type PartFigee = { taux: string; ht: string; tva: string };
+
+/**
+ * Ce qui se fige sur la ligne d'un acompte reçu avant sa facture (migration
+ * 0255) : ses parts, et la pièce que sa ligne du relevé nomme, le devis, avec
+ * son client. La ligne reste la même après l'émission de la facture.
+ */
+export type TvaDeLAcompte = { devis: string; client: string | null; parts: PartFigee[] };
+
 /** Un règlement reçu : une date, un montant. Rien d'autre n'entre au calcul. */
 export type Paiement = {
   /** Date civile `AAAA-MM-JJ` — c'est elle qui décide du trimestre. */
   date: string;
   /** Montant reçu, en euros TTC. */
   montant: string;
+  /**
+   * Un acompte reçu avant sa facture : la TVA qu'il a déclarée le jour où il
+   * est entré (sa décision du 20 décembre 2026, *« Elle doit rentrer au relevé
+   * de tva »*). Absent ou nul : un règlement de la facture, dont la part se
+   * calcule sur elle.
+   */
+  figees?: readonly PartFigee[] | null;
 };
 
 /**
@@ -71,16 +93,21 @@ export type FacturePourTva = {
  * Une facture produit **une** entrée aux débits (elle-même, à l'émission) et
  * **autant d'entrées que de règlements** aux encaissements.
  */
-export type EntreeReleve = {
+export type EntreeReleve<P extends Paiement = Paiement> = {
   /** La date qui décide de la période. */
   date: string;
   ht: string;
   tva: string;
   ttc: string;
-  /** D'où vient cette entrée — pour que l'écran puisse le dire. */
-  motif: "emission" | "paiement" | "avoir";
+  /**
+   * D'où vient cette entrée — pour que l'écran puisse le dire. `acompte` : un
+   * acompte reçu avant la facture, déclaré au jour reçu, sur le devis.
+   */
+  motif: "emission" | "paiement" | "avoir" | "acompte";
   /** Le numéro de l'avoir, sur une entrée d'avoir : la pièce qui la justifie. */
   numeroAvoir?: string;
+  /** L'acompte lui-même, sur une entrée d'acompte : le devis qui le justifie est sur lui. */
+  acompte?: P;
 };
 
 /**
@@ -188,8 +215,9 @@ export function refusDuPaiement(
   }
   // **Un règlement antérieur à la facture n'existe pas.** Un acompte encaissé
   // avant l'émission est un acompte sur DEVIS : il porte sa propre TVA, et le
-  // ranger ici le daterait du mauvais trimestre.
-  if (neuf.date < facture.dateEmission) {
+  // ranger ici le daterait du mauvais trimestre. Sauf s'il la porte déjà
+  // (migration 0255) : retiré puis remis, il revient avec la TVA de son jour.
+  if (neuf.date < facture.dateEmission && !estFige(neuf)) {
     return `Ce règlement est daté d'avant la facture (émise le ${facture.dateEmission}).`;
   }
   const reste = d(resteDu(facture, dejaRegles));
@@ -213,23 +241,29 @@ export function refusDuPaiement(
  * ne se retrouvent nulle part, et la somme des lignes du relevé ne tomberait
  * plus sur le total de la facture. Le dernier règlement porte donc l'écart.
  */
-export function entreesDuReleve(
+export function entreesDuReleve<P extends Paiement>(
   facture: FacturePourTva,
-  paiements: readonly Paiement[],
+  paiements: readonly P[],
   regime: Exigibilite
-): EntreeReleve[] {
+): EntreeReleve<P>[] {
   if (regime === "debits") {
-    // **Aux débits, l'avoir se déclare le jour où il est émis, en négatif.**
-    // Réduire l'entrée de la facture réécrirait une période déjà déclarée ; la
-    // TVA se régularise dans la période de l'avoir (CGI art. 272).
+    // **Un acompte reçu avant la facture est déjà déclaré**, au jour où il est
+    // entré (CGI art. 269-2-a et c : l'encaissement d'un acompte rend la TVA
+    // exigible, même aux débits). L'émission ne déclare que le reste.
+    const acomptes = paiements.filter(estFige);
+    const deja = sommeDesParts(acomptes);
     return [
+      ...acomptes.map((p) => entreeDeLAcompte(p)),
       {
         date: facture.dateEmission,
-        ht: d(facture.totalHt).toFixed(2),
-        tva: d(facture.totalTva).toFixed(2),
-        ttc: d(facture.totalTtc).toFixed(2),
+        ht: d(facture.totalHt).minus(deja.ht).toFixed(2),
+        tva: d(facture.totalTva).minus(deja.tva).toFixed(2),
+        ttc: d(facture.totalTtc).minus(deja.ttc).toFixed(2),
         motif: "emission" as const,
       },
+      // **Aux débits, l'avoir se déclare le jour où il est émis, en négatif.**
+      // Réduire l'entrée de la facture réécrirait une période déjà déclarée ; la
+      // TVA se régularise dans la période de l'avoir (CGI art. 272).
       ...facture.avoirs.map((a) => ({
         date: a.date,
         ht: d(a.ht).negated().toFixed(2),
@@ -241,13 +275,83 @@ export function entreesDuReleve(
     ];
   }
 
-  return partsDesReglements(facture, paiements).map(({ reglement, ht, tva }) => ({
-    date: reglement.date,
-    ht,
-    tva,
-    ttc: d(reglement.montant).toFixed(2),
-    motif: "paiement" as const,
-  }));
+  const entrees: EntreeReleve<P>[] = partsDesReglements(facture, paiements).map(({ reglement, ht, tva }) =>
+    estFige(reglement) ? entreeDeLAcompte(reglement) : { date: reglement.date, ht, tva, ttc: d(reglement.montant).toFixed(2), motif: "paiement" as const }
+  );
+  // Soldée par ses seuls acomptes, la facture déclare à son émission l'écart
+  // entre le devis et elle : le centime d'arrondi, ou un avenant.
+  const ecart = ecartDesAcomptes(facture, paiements);
+  if (ecart) entrees.push({ date: facture.dateEmission, ht: ecart.ht, tva: ecart.tva, ttc: d(ecart.ht).plus(d(ecart.tva)).toFixed(2), motif: "emission" });
+  return entrees;
+}
+
+/** Un acompte reçu avant sa facture, dont la TVA est figée. */
+export function estFige(p: Paiement): boolean {
+  return !!p.figees && p.figees.length > 0;
+}
+
+function sommeDesParts(acomptes: readonly Paiement[]): { ht: Decimal; tva: Decimal; ttc: Decimal } {
+  let ht = new Decimal(0);
+  let tva = new Decimal(0);
+  let ttc = new Decimal(0);
+  for (const p of acomptes) {
+    for (const x of p.figees ?? []) {
+      ht = ht.plus(d(x.ht));
+      tva = tva.plus(d(x.tva));
+    }
+    ttc = ttc.plus(d(p.montant));
+  }
+  return { ht, tva, ttc };
+}
+
+/** L'entrée d'un acompte au relevé : ce qu'il a déclaré le jour où il est entré. */
+export function entreeDeLAcompte<P extends Paiement>(p: P): EntreeReleve<P> {
+  const s = sommeDesParts([p]);
+  return { date: p.date, ht: s.ht.toFixed(2), tva: s.tva.toFixed(2), ttc: d(p.montant).toFixed(2), motif: "acompte", acompte: p };
+}
+
+/**
+ * LA PART DE TVA D'UN ACOMPTE, le jour où il est reçu — sa décision du
+ * 20 décembre 2026 : *« Elle doit rentrer au relevé de tva et son justificatif
+ * c'est l'acompte »*.
+ *
+ * **Sur le devis qui fait foi, au prorata du TTC** : sa TVA est la part du
+ * montant que la TVA pèse dans le devis, puis montant et TVA se répartissent
+ * entre ses taux par la règle de la page par taux (`ventilerParTaux`), qui fait
+ * retomber chacun au centime. Sa base, c'est le reste.
+ *
+ * `null` : la pièce ne vaut rien, ou le montant ne se lit pas. Sans devis, il
+ * n'y a pas de taux, et rien ne se devine (`docs/AGENT.md` §3) : l'appelant ne
+ * l'appelle pas, l'acompte attend sa facture.
+ */
+export function partsDeLAcompte(
+  montantTtc: string,
+  piece: { totalTtc: string; parTaux: readonly CategoriePiece[] }
+): PartFigee[] | null {
+  const ttc = d(piece.totalTtc);
+  const montant = d(montantTtc);
+  if (ttc.lessThanOrEqualTo(0) || montant.lessThanOrEqualTo(0)) return null;
+  const tvaDuDevis = piece.parTaux.reduce((s, c) => s.plus(d(c.tva)), new Decimal(0));
+  const tva = montant.times(tvaDuDevis).dividedBy(ttc).toDecimalPlaces(2);
+  const parts = ventilerParTaux({ tva: tva.toFixed(2), ttc: montant.toFixed(2) }, piece.parTaux);
+  if (parts.some((p) => p.taux === null)) return null;
+  return parts.map((p) => ({ taux: p.taux!, ht: d(p.ttc).minus(d(p.tva)).toFixed(2), tva: p.tva }));
+}
+
+/**
+ * Ce que la facture déclare encore à son émission quand ses SEULS acomptes la
+ * soldent : ses totaux, moins ce que les acomptes ont déclaré au jour reçu.
+ * `null` : rien à déclarer (un règlement de la facture porte le reliquat, la
+ * facture n'est pas soldée, ou l'écart est nul).
+ */
+export function ecartDesAcomptes(facture: FacturePourTva, paiements: readonly Paiement[]): { ht: string; tva: string } | null {
+  if (paiements.length === 0 || !paiements.every(estFige)) return null;
+  if (etatPaiement(facture, paiements) !== "soldee") return null;
+  const net = apresAvoirs(facture);
+  const deja = sommeDesParts(paiements);
+  const ht = d(net.totalHt).minus(deja.ht);
+  const tva = d(net.totalTva).minus(deja.tva);
+  return ht.isZero() && tva.isZero() ? null : { ht: ht.toFixed(2), tva: tva.toFixed(2) };
 }
 
 /**
@@ -268,23 +372,38 @@ export function partsDesReglements<R extends Paiement>(
   paiements: readonly R[]
 ): { reglement: R; ht: string; tva: string }[] {
   const net = apresAvoirs(facture);
-  const ttc = d(net.totalTtc);
-  if (ttc.lessThanOrEqualTo(0)) return [];
+  if (d(net.totalTtc).lessThanOrEqualTo(0)) return [];
+
+  // **Un acompte reçu avant la facture garde ce qu'il a déclaré** : sa TVA est
+  // entrée au relevé de son mois, et la recalculer sur la facture réécrirait
+  // une période déjà déclarée. Les règlements de la facture se partagent ce
+  // qu'il reste, au prorata de ce qu'il reste à payer.
+  const acomptes = paiements.filter(estFige);
+  const deja = sommeDesParts(acomptes);
+  const resteHt = d(net.totalHt).minus(deja.ht);
+  const resteTva = d(net.totalTva).minus(deja.tva);
+  const resteTtc = d(net.totalTtc).minus(deja.ttc);
 
   // Dans l'ordre où l'argent est rentré : c'est l'ordre des périodes.
   const ordonnes = [...paiements].sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
   const solde = etatPaiement(facture, paiements) === "soldee";
+  const dernierLibre = ordonnes.filter((p) => !estFige(p)).at(-1);
 
   let htCumule = new Decimal(0);
   let tvaCumulee = new Decimal(0);
 
-  return ordonnes.map((p, rang) => {
+  return ordonnes.map((p) => {
+    if (estFige(p)) {
+      const s = sommeDesParts([p]);
+      return { reglement: p, ht: s.ht.toFixed(2), tva: s.tva.toFixed(2) };
+    }
     const montant = d(p.montant);
-    const dernier = rang === ordonnes.length - 1;
+    const dernier = p === dernierLibre;
+    const prorata = (x: Decimal) => (resteTtc.lessThanOrEqualTo(0) ? new Decimal(0) : montant.times(x).dividedBy(resteTtc));
 
     // Le dernier règlement d'une facture SOLDÉE ramène exactement aux totaux.
-    const ht = dernier && solde ? d(net.totalHt).minus(htCumule) : montant.times(d(net.totalHt)).dividedBy(ttc);
-    const tva = dernier && solde ? d(net.totalTva).minus(tvaCumulee) : montant.times(d(net.totalTva)).dividedBy(ttc);
+    const ht = dernier && solde ? resteHt.minus(htCumule) : prorata(resteHt);
+    const tva = dernier && solde ? resteTva.minus(tvaCumulee) : prorata(resteTva);
 
     const htArrondi = ht.toDecimalPlaces(2);
     const tvaArrondie = tva.toDecimalPlaces(2);
@@ -317,15 +436,28 @@ export function enAttenteDeReglement(
     nombre++;
     const reste = d(resteDu(facture, paiements));
     ttc = ttc.plus(reste);
+    // Ce que les acomptes ont déjà déclaré n'attend plus : le reste dû porte
+    // la TVA qui reste, la même que ses règlements se partageront.
     const net = apresAvoirs(facture);
-    const total = d(net.totalTtc);
-    if (total.greaterThan(0)) tva = tva.plus(reste.times(d(net.totalTva)).dividedBy(total));
+    const deja = sommeDesParts(paiements.filter(estFige));
+    const total = d(net.totalTtc).minus(deja.ttc);
+    if (total.greaterThan(0)) tva = tva.plus(reste.times(d(net.totalTva).minus(deja.tva)).dividedBy(total));
   }
 
   return { nombre, ttc: ttc.toFixed(2), tva: tva.toDecimalPlaces(2).toFixed(2) };
 }
 
 /** Une entrée tombe-t-elle dans la période déclarée ? Bornes incluses. */
-export function dansLaPeriode(entree: EntreeReleve, debut: string, fin: string): boolean {
+export function dansLaPeriode(entree: { date: string }, debut: string, fin: string): boolean {
   return entree.date >= debut && entree.date <= fin;
+}
+
+/**
+ * Ce que Ma TVA dit des acomptes reçus dont la TVA attend la facture : notés
+ * sans devis envoyé, aucun taux n'est connu, et rien ne se devine (son « Oui ça
+ * me va » du 22 décembre 2026). `null` : aucun.
+ */
+export function phraseDesAcomptesEnAttente(nombre: number): string | null {
+  if (nombre <= 0) return null;
+  return nombre === 1 ? "1 acompte sans devis : sa TVA attend la facture." : `${nombre} acomptes sans devis : leur TVA attend la facture.`;
 }

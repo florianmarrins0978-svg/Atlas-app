@@ -50,7 +50,7 @@ async function test(nom: string, fn: () => void | Promise<void>) {
 const instant = (iso: string, heure = "12:00") => new Date(`${iso}T${heure}:00Z`);
 const avantLaRegle: Arret = { du: "2026-11-01", au: "2026-11-30", arreteLe: instant("2026-12-02") };
 const sousLaRegle: Arret = { du: "2026-11-01", au: "2026-11-30", arreteLe: instant("2026-12-18") };
-const COMPTES = { clients: "411", fournisseurs: "401", banque: "512", caisse: "530", chequesAEncaisser: "5112", cartesAEncaisser: "5115", aClasser: "471", apport: "108", ventes: "706", tvaCollectee: "44571", tvaEnAttente: "44574", tvaDeductible: "44566", tvaAutoliquidee: "4452" };
+const COMPTES = { clients: "411", acomptesRecus: "4191", fournisseurs: "401", banque: "512", caisse: "530", chequesAEncaisser: "5112", cartesAEncaisser: "5115", aClasser: "471", apport: "108", ventes: "706", tvaCollectee: "44571", tvaEnAttente: "44574", tvaDeductible: "44566", tvaAutoliquidee: "4452" };
 
 const correction = (c: Partial<Correction> = {}): Correction => ({
   reglementId: "r1",
@@ -63,6 +63,7 @@ const correction = (c: Partial<Correction> = {}): Correction => ({
   compte: "caisse",
   montant: 5000,
   tva: 833,
+  acompteHt: null,
   jourDOrigine: "2026-11-20",
   saisieDOrigine: instant("2026-11-20"),
   virementId: null,
@@ -230,7 +231,7 @@ async function main() {
     const facture = { numero: "F-2026-041", client: "M. Juste", tvaDue: 833, paiement: { moyen: "virement" as const, montant: 5000, cle: "aClasser" as const } };
     const e = fec({
       corrections: [{ ...correction({ moyen: "virement", compte: "aClasser", client: "Mme Erreur", virementId: "v1" }), apport: 0 }],
-      reglements: [{ id: "r2", jour: "2026-12-20", montant: 5000, moyen: "virement", numero: null, cle: "aClasser", facture }],
+      reglements: [{ id: "r2", jour: "2026-12-20", montant: 5000, moyen: "virement", numero: null, cle: "aClasser", facture, acompte: null }],
     });
     assert.deepEqual(ecrituresEquilibrees(e).desequilibrees, []);
     assert.ok(e.every((x) => x.journal === "OD"), "le compte d'attente passe en opérations diverses");
@@ -261,7 +262,7 @@ async function main() {
       ref: "F-2026-030", jour: "2026-12-18", libelle: "REMISE CHEQUE", sens: "entree", ttc: 12000, ht: 12000, tva: 0, tvaNonLue: false,
       cle: "clients", compte: "411", compteTva: null, tiers: "Mme Chèque", pieceDate: null, achat: false, facture, justificatif: "facture-emise", pieceEnMots: "Facture F-2026-030",
     };
-    const e = fec({ lignes: [ligne], reglements: [{ id: "r3", jour: "2026-12-18", montant: 12000, moyen: "cheque", numero: "7", cle: "banque", facture }] });
+    const e = fec({ lignes: [ligne], reglements: [{ id: "r3", jour: "2026-12-18", montant: 12000, moyen: "cheque", numero: "7", cle: "banque", facture, acompte: null }] });
     assert.deepEqual(ecrituresEquilibrees(e).desequilibrees, []);
     assert.equal(solde(e, "5112"), 0, "la ligne remet du 5112 un chèque que l'ancienne règle n'y avait jamais mis");
     assert.deepEqual(e.filter((x) => x.compte === "512" && x.credit > 0), [], "la ligne ne remet pas de la banque à la banque ce qui y est déjà");

@@ -40488,7 +40488,9 @@ fait ses lignes, le dossier la TVA de chacun (`reglementDe`,
 `src/lib/dossier-du-comptable.ts`). Une ligne de banque porte le règlement que
 son « oui » a noté (`virements_recus.paiement_id`) : c'est sa TVA, jamais celle
 du montant viré, et un règlement retiré de la facture n'en rend aucune.
-`tvaDuPaiement` et `factureApresAvoirs` sont partis.
+`tvaDuPaiement` et `factureApresAvoirs` sont partis. Depuis §756, un acompte
+reçu avant la facture garde la part figée le jour reçu, et les règlements se
+partagent le reste.
 
 **Ce qui le tient** : `scripts/test-fec-au-hasard.ts`, 1 500 dossiers tirés au
 hasard (graine fixe) : écritures équilibrées, aucun montant négatif, la TVA
@@ -40592,7 +40594,8 @@ TVA due à l'encaissement, et le client restait débiteur de tout chez le
 comptable. Reproduit en base avant d'être corrigé.
 
 **La règle** : `reglementSaisiLe` (`src/lib/pour-mon-comptable.ts`), la plus
-tardive de sa saisie et de l'émission de sa facture. Posée là où l'heure de
+tardive de sa saisie et de l'émission de sa facture ; un acompte à TVA figée,
+sa saisie seule (§756). Posée là où l'heure de
 saisie d'un règlement naît (`lireFacturesAvecPaiements`) ; seul le dossier la
 lit.
 
@@ -40607,7 +40610,9 @@ Un règlement retiré APRÈS l'arrêt du dossier qui l'a rangé
 arrêté le garde, le suivant n'en sait rien. Deux voies, écrites dans
 `TODO.md` : une écriture d'annulation au dossier suivant, ou un refus.
 `majReglementRecu` n'en fait pas partie : il ne corrige qu'un acompte de
-brouillon, que le point 3 ci-dessus range désormais à l’émission.
+brouillon, que le point 3 ci-dessus range désormais à l’émission. Depuis §756,
+un acompte à TVA figée se range au jour reçu : rangé par un dossier arrêté, il
+ne se corrige plus (`refusDeCorrigerUnAcompteRange`).
 
 ## §697 : Un dossier ne passe pas la fin de l'exercice, et l'écran propose d'arrêter à sa fin
 
@@ -44383,3 +44388,36 @@ de `pg` absent. Vu rouge avant la correction (cinq échecs, dont
 l'avertissement mot pour mot), et rouge quand la file oublie d'avancer après
 une erreur, de rendre un rappel, quand elle fige l'envoi, quand elle observe
 la promesse de l'appelant, et quand le pool ne la pose pas (sept échecs).
+
+## §756 : La TVA d'un acompte, au mois où il est reçu
+
+Sa décision du 20 décembre 2026 : *« Elle doit rentrer au relevé de tva et son
+justificatif c'est l'acompte »* ; ses réponses du 22 : « Oui ça me va » (sans
+devis, rien ne se devine) et « 1 » (le FEC par le 4191, question 12 à sa
+comptable). Le plan : `docs/plan-acomptes-vague-2.md`, lot 1.
+
+**Figée le jour reçu.** Un acompte noté sur le chantier, ou posé sur une
+facture en brouillon, écrit sa TVA sur sa ligne
+(`paiements_facture.tva_de_l_acompte`, migration 0255, étendre seulement) : le
+devis qui fait foi, son client, ses parts par taux (`partsDeLAcompte`, qui
+répartit par `ventilerParTaux`). Sans devis parti, la colonne reste nulle et
+l'acompte attend la facture ; Ma TVA le dit (`acomptesSansTvaFigee`, qui ne
+compte pas un acompte d'avant 0255 dont le chantier a son devis).
+
+**Une seule règle pour le relevé et le dossier.** `entreesDuReleve` sort un
+acompte figé avec le motif `acompte` et l'acompte lui-même ; `partsDesReglements`
+partage aux règlements ce qu'il n'a pas déclaré ; aux débits, l'émission retire
+ce que les acomptes ont déclaré ; soldée par ses seuls acomptes, la facture
+déclare l'écart à son émission (`ecartDesAcomptes`), et le dossier aussi
+(`tvaDueALEmission`). Avant sa facture, l'acompte est lu par
+`lireAcomptesAvantLaFacture` ; le relevé (`lireFacturesEtAcomptes`) et la
+caisse du dossier lisent les deux ensemble.
+
+**Le FEC** (`fec-import.ts`) : à l'acompte, la trésorerie au débit, le 4191 au
+crédit de sa base, le 44571 de sa TVA ; à l'émission, une écriture reprend les
+acomptes du 4191 et de la TVA de la facture vers le 411. Retiré après l'arrêt
+du dossier qui l'a rangé, l'acompte s'annule au dossier suivant par le 4191
+(`ecritures_correctives.acompte_ht`, `facture_id` devenu facultatif).
+
+**Reste au lot 2** : la ligne de banque d'un acompte reçu avant sa facture
+reste « à justifier », et le dossier qui la porte ne s'arrête pas.

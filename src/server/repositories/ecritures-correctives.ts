@@ -39,6 +39,7 @@ export async function lireLesCorrections(tx: DbOrTx): Promise<Correction[]> {
     reprise: l.reprise,
     montant: enCentimes(l.montant),
     tva: enCentimes(l.tva),
+    acompteHt: l.acompteHt === null ? null : enCentimes(l.acompteHt),
     jourDOrigine: l.jourDOrigine,
     saisieDOrigine: l.saisieDOrigine,
     virementId: l.virementId,

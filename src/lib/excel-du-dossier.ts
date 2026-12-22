@@ -158,6 +158,7 @@ export function feuillesDuDossier(e: EntreeDeLExcel): Feuille[] {
   }
   const fixes: [string, string][] = [
     [e.comptes.clients, "Clients"],
+    [e.comptes.acomptesRecus, nomCategorie("acomptesRecus")],
     [e.comptes.fournisseurs, "Fournisseurs"],
     [e.comptes.banque, "Banque"],
     [e.comptes.caisse, nomCategorie("caisse")],

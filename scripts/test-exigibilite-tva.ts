@@ -8,6 +8,10 @@ import {
   refusDuPaiement,
   resteDu,
   totalRegle,
+  partsDeLAcompte,
+  partsDesReglements,
+  phraseDesAcomptesEnAttente,
+  ecartDesAcomptes,
   type FacturePourTva,
   type Paiement,
 } from "../src/lib/exigibilite-tva";
@@ -359,6 +363,87 @@ cas("ce qui attend se compte après l'avoir : 1 140 € et 190 € de TVA", () =
   const attente = enAttenteDeReglement([{ facture: AVEC_AVOIR, paiements: [] }], "encaissements");
   assert.equal(attente.ttc, "1140.00");
   assert.equal(attente.tva, "190.00");
+});
+
+
+console.log("\n=== L'acompte reçu avant la facture : sa TVA au jour reçu (migration 0255) ===");
+
+// Sa décision du 20 décembre 2026 : « Elle doit rentrer au relevé de tva et son
+// justificatif c'est l'acompte ». Le devis : 1 000 € HT à 10 %, 500 € HT à 20 %.
+const DEVIS = { totalTtc: "1700.00", parTaux: [{ taux: "10.00", ht: "1000.00", tva: "100.00" }, { taux: "20.00", ht: "500.00", tva: "100.00" }] };
+
+cas("un acompte prend sa part de chaque taux du devis, au prorata, et retombe au centime", () => {
+  const parts = partsDeLAcompte("510.00", DEVIS)!;
+  // Le plus fort taux en tête, comme la page par taux (`ventilerParTaux`).
+  assert.deepEqual(parts, [
+    { taux: "20.00", ht: "150.00", tva: "30.00" },
+    { taux: "10.00", ht: "300.00", tva: "30.00" },
+  ]);
+  const des = (x: { ht: string; tva: string }[]) => x.reduce((s, p) => s.plus(p.ht).plus(p.tva), new Decimal(0)).toFixed(2);
+  assert.equal(des(parts), "510.00");
+  // Un montant qui ne tombe pas rond : la somme reste le montant reçu.
+  assert.equal(des(partsDeLAcompte("333.33", DEVIS)!), "333.33");
+});
+
+cas("sans devis qui vaille, aucune part : rien ne se devine", () => {
+  assert.equal(partsDeLAcompte("100.00", { totalTtc: "0.00", parTaux: [] }), null);
+  assert.equal(partsDeLAcompte("0.00", DEVIS), null);
+});
+
+// La facture des travaux : 1 200 € HT, 240 € de TVA, 1 440 € TTC. Un acompte de
+// 300 € reçu en juillet a figé 50 € de TVA (son devis était à 20 %).
+const ACOMPTE: Paiement = { date: "2026-07-10", montant: "300.00", figees: [{ taux: "20.00", ht: "250.00", tva: "50.00" }] };
+
+cas("AUX ENCAISSEMENTS, L'ACOMPTE ENTRE AU MOIS REÇU AVEC SA TVA FIGÉE", () => {
+  const e = entreesDuReleve(FACTURE, [ACOMPTE], "encaissements");
+  assert.equal(e.length, 1);
+  assert.deepEqual(e[0], { date: "2026-07-10", ht: "250.00", tva: "50.00", ttc: "300.00", motif: "acompte", acompte: ACOMPTE });
+});
+
+// Trouvé le 22 décembre 2026 : un acompte retiré d'une facture émise ne se
+// remettait plus, « daté d'avant la facture », alors qu'il porte sa TVA.
+cas("un acompte qui porte sa TVA se remet sur la facture, même daté d'avant elle", () => {
+  assert.equal(refusDuPaiement(FACTURE, [], ACOMPTE), null);
+  assert.match(refusDuPaiement(FACTURE, [], { date: ACOMPTE.date, montant: ACOMPTE.montant }) ?? "", /daté d'avant la facture/);
+});
+
+cas("les règlements de la facture se partagent ce que l'acompte n'a pas déclaré", () => {
+  const solde = { date: "2026-09-01", montant: "1140.00" };
+  const parts = partsDesReglements(FACTURE, [ACOMPTE, solde]);
+  assert.equal(parts[1].tva, "190.00");
+  const total = parts.reduce((s, p) => s.plus(p.tva), new Decimal(0)).toFixed(2);
+  assert.equal(total, "240.00");
+});
+
+cas("AUX DÉBITS, L'ACOMPTE ENTRE AU MOIS REÇU ET L'ÉMISSION NE DÉCLARE QUE LE RESTE", () => {
+  const e = entreesDuReleve(FACTURE, [ACOMPTE], "debits");
+  assert.deepEqual(e[0], { date: "2026-07-10", ht: "250.00", tva: "50.00", ttc: "300.00", motif: "acompte", acompte: ACOMPTE });
+  assert.equal(e[1].motif, "emission");
+  assert.equal(e[1].tva, "190.00");
+  assert.equal(e[1].ttc, "1140.00");
+});
+
+cas("soldée par ses seuls acomptes, la facture déclare à l'émission l'écart avec le devis", () => {
+  // Deux acomptes qui couvrent les 1 440 € mais n'ont déclaré que 239,99 €.
+  const a = { date: "2026-07-10", montant: "720.00", figees: [{ taux: "20.00", ht: "600.01", tva: "119.99" }] };
+  const b = { date: "2026-08-01", montant: "720.00", figees: [{ taux: "20.00", ht: "600.00", tva: "120.00" }] };
+  assert.deepEqual(ecartDesAcomptes(FACTURE, [a, b]), { ht: "-0.01", tva: "0.01" });
+  const e = entreesDuReleve(FACTURE, [a, b], "encaissements");
+  const tva = e.reduce((s, x) => s.plus(x.tva), new Decimal(0)).toFixed(2);
+  assert.equal(tva, "240.00");
+  assert.equal(e.at(-1)!.date, FACTURE.dateEmission);
+});
+
+cas("ce qu'un acompte a déclaré n'attend plus le paiement", () => {
+  const attente = enAttenteDeReglement([{ facture: FACTURE, paiements: [ACOMPTE] }], "encaissements");
+  assert.equal(attente.ttc, "1140.00");
+  assert.equal(attente.tva, "190.00");
+});
+
+cas("Ma TVA dit les acomptes sans devis, et ne dit rien quand il n'y en a pas", () => {
+  assert.equal(phraseDesAcomptesEnAttente(0), null);
+  assert.equal(phraseDesAcomptesEnAttente(1), "1 acompte sans devis : sa TVA attend la facture.");
+  assert.equal(phraseDesAcomptesEnAttente(3), "3 acomptes sans devis : leur TVA attend la facture.");
 });
 
 console.log(`\n${echecs === 0 ? "✅ Toutes les vérifications passent." : `❌ ${echecs} échec(s).`}`);

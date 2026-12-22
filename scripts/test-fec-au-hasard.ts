@@ -32,7 +32,7 @@ const hasard = () => {
 const entier = (a: number, b: number) => a + Math.floor(hasard() * (b - a + 1));
 const un = <T,>(xs: readonly T[]) => xs[Math.floor(hasard() * xs.length)]!;
 const jour = () => `2026-10-${String(entier(1, 31)).padStart(2, "0")}`;
-const COMPTES = { clients: "411", fournisseurs: "401", banque: "512", caisse: "530", ventes: "706", tvaCollectee: "44571", tvaEnAttente: "44574", tvaDeductible: "44566", tvaAutoliquidee: "4452", chequesAEncaisser: "5112", cartesAEncaisser: "5115", aClasser: "471", apport: "108" };
+const COMPTES = { clients: "411", acomptesRecus: "4191", fournisseurs: "401", banque: "512", caisse: "530", ventes: "706", tvaCollectee: "44571", tvaEnAttente: "44574", tvaDeductible: "44566", tvaAutoliquidee: "4452", chequesAEncaisser: "5112", cartesAEncaisser: "5115", aClasser: "471", apport: "108" };
 // Le compte de chaque moyen, écrit ici sans passer par la règle qu'on éprouve :
 // la relire ferait passer pour juste n'importe quelle erreur de la table.
 const COMPTE_DU_MOYEN = (m: MoyenDePaiement | null) => (m === "virement" || m === "avance_immediate" ? "512" : m === "cheque" ? "5112" : m === "carte" ? "5115" : m === "especes" ? "530" : "471");
@@ -78,7 +78,7 @@ for (let t = 0; t < tours; t++) {
     while (aPayer > 0 && k < 4) {
       const m = k === 3 || hasard() < 0.4 ? aPayer : entier(1, aPayer);
       const moyen = un(MOYENS);
-      f.paiements.push({ id: `${f.numero}-p${k}`, date: jour(), saisiLe: null, montant: m, moyen, numero: moyen === "cheque" && hasard() < 0.7 ? String(entier(1000000, 9999999)) : null });
+      f.paiements.push({ id: `${f.numero}-p${k}`, date: jour(), saisiLe: null, montant: m, moyen, numero: moyen === "cheque" && hasard() < 0.7 ? String(entier(1000000, 9999999)) : null, figees: null });
       aPayer -= m;
       k++;
     }

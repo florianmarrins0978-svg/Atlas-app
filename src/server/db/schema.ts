@@ -14,6 +14,7 @@ import type { PrestationContrat } from "../../lib/contrats-entretien";
 import type { SourcesVehicule } from "../../lib/vehicules";
 import type { LigneImprimee } from "../../lib/ticket-imprime";
 import type { PlanFige, SaisieDuPlan } from "../../lib/arrosage/plan-enregistre";
+import type { TvaDeLAcompte } from "../../lib/exigibilite-tva";
 import { NATURES_ABSENCE } from "../../lib/nature-absence";
 import { CANAUX } from "../../lib/canal-client";
 
@@ -3103,6 +3104,13 @@ export const paiementsFacture = pgTable(
      * second le nom du premier.
      */
     acompteRang: smallint("acompte_rang"),
+    /**
+     * La TVA d'un acompte reçu avant sa facture, calculée le jour où il est
+     * noté sur le devis qui fait foi (migration 0255, `partsDeLAcompte`).
+     * `null` : il attend sa facture (un règlement de facture, ou un acompte
+     * sans devis envoyé).
+     */
+    tvaDeLAcompte: jsonb("tva_de_l_acompte").$type<TvaDeLAcompte>(),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [
@@ -3138,6 +3146,8 @@ export const reglementsRetires = pgTable(
     retirePar: uuid("retire_par"),
     /** Le virement dont la ligne l'apportait (migration 0252) : « Remettre » le lui rend. */
     virementId: uuid("virement_id"),
+    /** La TVA qu'il avait figée, acompte reçu avant sa facture (migration 0255) : « Remettre » la lui rend. */
+    tvaDeLAcompte: jsonb("tva_de_l_acompte").$type<TvaDeLAcompte>(),
   },
   (t) => [index("reglements_retires_facture_idx").on(t.entrepriseId, t.factureId)]
 );
@@ -3154,7 +3164,8 @@ export const ecrituresCorrectives = pgTable(
     id: uuid("id").primaryKey().defaultRandom(),
     entrepriseId: uuid("entreprise_id").notNull(),
     reglementId: uuid("reglement_id").notNull(),
-    factureId: uuid("facture_id").notNull(),
+    /** `null` : un acompte noté sur son chantier, avant sa facture (migration 0255) ; `factureNumero` est alors son devis. */
+    factureId: uuid("facture_id"),
     factureNumero: text("facture_numero").notNull(),
     client: text("client").notNull(),
     moyen: text("moyen", { enum: ["virement", "cheque", "especes", "carte", "avance_immediate", "autre"] }),
@@ -3169,6 +3180,12 @@ export const ecrituresCorrectives = pgTable(
     jourDOrigine: date("jour_d_origine").notNull(),
     saisieDOrigine: timestamp("saisie_d_origine", { withTimezone: true }).notNull(),
     virementId: uuid("virement_id"),
+    /**
+     * L'annulation d'un acompte que sa facture n'a pas repris dans un dossier
+     * arrêté (migration 0255) : la base qu'il avait mise au 4191. `null` : un
+     * règlement, qui s'annule par le 411.
+     */
+    acompteHt: numeric("acompte_ht", { precision: 12, scale: 2 }),
     faitePar: uuid("faite_par"),
   },
   (t) => [index("ecritures_correctives_saisie_idx").on(t.entrepriseId, t.saisieLe)]

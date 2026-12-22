@@ -36,7 +36,7 @@ const lignes: LignePourLeDossier[] = [
   l({ ref: "A 002", jour: "2026-12-08", libelle: "CB TOTALENERGIES", ttc: 6240, ht: 5200, tva: 1040, cle: "carburant", compte: "6061", compteTva: "44566", tiers: "TotalEnergies", pieceDate: "2026-12-08", piece: ticket("TotalEnergies", "2026-12-08", "62.40", "10.40") }),
 ];
 const periode: RangDuRegistre[] = [
-  { numero: "F2026-000047", genre: "facture", facture: "F2026-000047", date: "2026-12-07", client: "M. Petit", chantier: "Taille de haie", parTaux: [{ taux: "20.00", ht: 100000, tva: 20000 }], ht: 100000, tva: 20000, ttc: 120000, payeeLe: "2026-12-11", enPartie: false, reste: 0 },
+  { numero: "F2026-000047", genre: "facture", facture: "F2026-000047", date: "2026-12-07", client: "M. Petit", chantier: "Taille de haie", parTaux: [{ taux: "20.00", ht: 100000, tva: 20000 }], ht: 100000, tva: 20000, ttc: 120000, acomptes: [], tvaDueALEmission: 0, payeeLe: "2026-12-11", enPartie: false, reste: 0 },
 ];
 /** L'annulation, telle que le dossier de décembre la reçoit (`correctionsDuDossier`). La facture de Mme Durand : 1 800,00 €, de novembre. */
 const annulation: Correction = {
@@ -51,6 +51,7 @@ const annulation: Correction = {
   reprise: null,
   montant: 60000,
   tva: 10000,
+  acompteHt: null,
   jourDOrigine: "2026-11-18",
   saisieDOrigine: new Date("2026-11-18T17:00:00Z"),
   virementId: null,
@@ -74,7 +75,7 @@ const ligneAnnulee = l({
   piecePayee: { dejaEcrit: false },
   sansLigne: { paiement: null, apport: 0 },
 });
-const comptes = { clients: "411", fournisseurs: "401", banque: "512", caisse: "530", ventes: "706", tvaCollectee: "44571", tvaEnAttente: "44574", tvaDeductible: "44566", tvaImmobilisations: "44562", tvaAutoliquidee: "4452", chequesAEncaisser: "5112", cartesAEncaisser: "5115", aClasser: "471", apport: "108" };
+const comptes = { clients: "411", acomptesRecus: "4191", fournisseurs: "401", banque: "512", caisse: "530", ventes: "706", tvaCollectee: "44571", tvaEnAttente: "44574", tvaDeductible: "44566", tvaImmobilisations: "44562", tvaAutoliquidee: "4452", chequesAEncaisser: "5112", cartesAEncaisser: "5115", aClasser: "471", apport: "108" };
 const donnees: DonneesDossier = {
   entreprise: { nom: "Atelier Démo", siret: null, adresse: "1 rue de l'Essai, 75000 Paris" },
   banque: "Banque Démo",

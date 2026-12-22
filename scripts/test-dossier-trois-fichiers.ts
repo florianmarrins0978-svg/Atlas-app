@@ -52,14 +52,14 @@ async function test(nom: string, fn: () => void | Promise<void>) {
   }
 }
 
-const COMPTES = { clients: "411", fournisseurs: "401", banque: "512", caisse: "530", chequesAEncaisser: "5112", cartesAEncaisser: "5115", aClasser: "471", apport: "108", ventes: "706", tvaCollectee: "44571", tvaEnAttente: "44574", tvaDeductible: "44566", tvaAutoliquidee: "4452" };
+const COMPTES = { clients: "411", acomptesRecus: "4191", fournisseurs: "401", banque: "512", caisse: "530", chequesAEncaisser: "5112", cartesAEncaisser: "5115", aClasser: "471", apport: "108", ventes: "706", tvaCollectee: "44571", tvaEnAttente: "44574", tvaDeductible: "44566", tvaAutoliquidee: "4452" };
 
 /** Le dossier d'octobre, sans arrêt avant lui : ses jours seuls décident. */
 const OCTOBRE: FenetreDuDossier = { du: "2026-10-01", au: "2026-10-31", debut: null, apres: null, jusqua: null };
 
 const factures: FactureDuDossier[] = [
-  { numero: "F-2026-038", date: "2026-09-17", emiseLe: null, client: "M. Lefèvre", chantier: "Création de massif", parTaux: [{ taux: "10.00", ht: 234000, tva: 23400 }], ht: 234000, tva: 23400, ttc: 257400, avoirs: [], paiements: [{ id: "p38", date: "2026-10-08", saisiLe: null, montant: 257400, moyen: "virement", numero: null }] },
-  { numero: "F-2026-041", date: "2026-10-05", emiseLe: null, client: "Mairie de Cholet", chantier: "Élagage des platanes", parTaux: [{ taux: "20.00", ht: 315000, tva: 63000 }], ht: 315000, tva: 63000, ttc: 378000, avoirs: [], paiements: [{ id: "p41", date: "2026-10-20", saisiLe: null, montant: 378000, moyen: "virement", numero: null }] },
+  { numero: "F-2026-038", date: "2026-09-17", emiseLe: null, client: "M. Lefèvre", chantier: "Création de massif", parTaux: [{ taux: "10.00", ht: 234000, tva: 23400 }], ht: 234000, tva: 23400, ttc: 257400, avoirs: [], paiements: [{ id: "p38", date: "2026-10-08", saisiLe: null, montant: 257400, moyen: "virement", numero: null, figees: null }] },
+  { numero: "F-2026-041", date: "2026-10-05", emiseLe: null, client: "Mairie de Cholet", chantier: "Élagage des platanes", parTaux: [{ taux: "20.00", ht: 315000, tva: 63000 }], ht: 315000, tva: 63000, ttc: 378000, avoirs: [], paiements: [{ id: "p41", date: "2026-10-20", saisiLe: null, montant: 378000, moyen: "virement", numero: null, figees: null }] },
   {
     numero: "F-2026-042",
     date: "2026-10-12",
@@ -75,8 +75,8 @@ const factures: FactureDuDossier[] = [
     ttc: 367000,
     avoirs: [{ numero: "AV-2026-001", date: "2026-10-28", saisiLe: null, parTaux: [{ taux: "20.00", ht: 10000, tva: 2000 }], ht: 10000, tva: 2000, ttc: 12000 }],
     paiements: [
-      { id: "p42a", date: "2026-10-25", saisiLe: null, montant: 100000, moyen: "virement", numero: null },
-      { id: "p42b", date: "2026-11-03", saisiLe: null, montant: 50000, moyen: "virement", numero: null },
+      { id: "p42a", date: "2026-10-25", saisiLe: null, montant: 100000, moyen: "virement", numero: null, figees: null },
+      { id: "p42b", date: "2026-11-03", saisiLe: null, montant: 50000, moyen: "virement", numero: null, figees: null },
     ],
   },
 ];
@@ -387,7 +387,7 @@ async function main() {
     tva: 6000,
     ttc: 66000,
     avoirs: [],
-    paiements: [{ id: "p50", date: "2026-10-14", saisiLe: null, montant: 66000, moyen: "especes", numero: null }],
+    paiements: [{ id: "p50", date: "2026-10-14", saisiLe: null, montant: 66000, moyen: "especes", numero: null, figees: null }],
   };
   const avecGarnier = [...factures, garnier];
   const depot = ligne({ ref: "A 186", jour: "2026-10-21", libelle: "VERSEMENT ESPECES", sens: "entree", ttc: 66000, cle: "especesDeposees", compte: "580" });
@@ -505,9 +505,9 @@ async function main() {
       ttc: 100000,
       avoirs: [],
       paiements: [
-        { id: "p1", date: "2026-10-05", saisiLe: null, montant: 33333, moyen: "especes", numero: null },
-        { id: "p2", date: "2026-10-12", saisiLe: null, montant: 33333, moyen: "especes", numero: null },
-        { id: "p3", date: "2026-10-19", saisiLe: null, montant: 33334, moyen: "especes", numero: null },
+        { id: "p1", date: "2026-10-05", saisiLe: null, montant: 33333, moyen: "especes", numero: null, figees: null },
+        { id: "p2", date: "2026-10-12", saisiLe: null, montant: 33333, moyen: "especes", numero: null, figees: null },
+        { id: "p3", date: "2026-10-19", saisiLe: null, montant: 33334, moyen: "especes", numero: null, figees: null },
       ],
     };
     const registreEnTrois = registreDesVentes([enTrois], OCTOBRE);
@@ -532,7 +532,7 @@ async function main() {
       tva: 15000,
       ttc: 90000,
       avoirs: [],
-      paiements: [{ id: "p9", date: "2026-10-09", saisiLe: null, montant: 90000, moyen: "virement", numero: null }],
+      paiements: [{ id: "p9", date: "2026-10-09", saisiLe: null, montant: 90000, moyen: "virement", numero: null, figees: null }],
     };
     const vir = ligne({ ref: "F-2026-061", jour: "2026-10-09", libelle: "VIR CARON", sens: "entree", ttc: 100000, cle: "clients", compte: "411", facture: reglementDe(surpaye, "p9"), justificatif: "facture-emise" });
     const ecr = ecrituresDuDossier(entree({ ventes: registreDesVentes([surpaye], OCTOBRE).periode, lignes: [vir], reglements: reglementsDuDossier([surpaye], OCTOBRE) }));
@@ -566,7 +566,7 @@ async function main() {
     tva: 10000,
     ttc: 110000,
     avoirs: [],
-    paiements: [{ id: "p70", date: "2026-10-10", saisiLe: null, montant: 110000, moyen, numero }],
+    paiements: [{ id: "p70", date: "2026-10-10", saisiLe: null, montant: 110000, moyen, numero, figees: null }],
   });
   const remise = (f: FactureDuDossier, libelle: string) =>
     ligne({ ref: "F-2026-070", jour: "2026-10-14", libelle, sens: "entree", ttc: 110000, cle: "clients", compte: "411", facture: reglementDe(f, "p70"), justificatif: "facture-emise" });

@@ -2,10 +2,10 @@ import { eq, inArray } from "drizzle-orm";
 import { withEntreprise } from "../db/with-entreprise";
 import { avoirs, chantiers, factures, lignesFacture } from "../db/schema";
 import { categoriesDeLAvoir, categoriesDeLaFacture, type CategoriePiece } from "@/lib/tva-par-taux";
-import { clientDuDossier, enCentimes, type FactureDuDossier, type MouvementDeCaisse, type PartDeTaux } from "@/lib/dossier-du-comptable";
+import { clientDuDossier, enCentimes, reglementsEtAcomptesDuDossier, type FactureDuDossier, type MouvementDeCaisse, type PartDeTaux, type ReglementDuDossier } from "@/lib/dossier-du-comptable";
 import { avantLeDossier, dansLeDossier, type FenetreDuDossier } from "@/lib/pour-mon-comptable";
 import type { LigneRemisable } from "@/lib/reduction-devis";
-import { facturesAvecPaiements, lireFacturesAvecPaiements } from "./paiements-facture";
+import { lireAcomptesAvantLaFacture, lireFacturesAvecPaiements, lireFacturesEtAcomptes } from "./paiements-facture";
 import type { DbOrTx } from "../db/client";
 import type { Ctx } from "./context";
 
@@ -75,7 +75,7 @@ export async function lireFacturesDuDossier(tx: DbOrTx, fenetre: FenetreDuDossie
       ttc: enCentimes(f.totalTtc),
       avoirs: f.avoirs.map((a) => ({ numero: a.numero, date: a.date, saisiLe: a.saisiLe, parTaux: enParts(partsDeLAvoir.get(a.numero) ?? []), ht: enCentimes(a.ht), tva: enCentimes(a.tva), ttc: enCentimes(a.ttc) })),
       // Le moyen dit par quel compte le paiement entre (`cleDuMoyen`).
-      paiements: f.paiements.map((p) => ({ id: p.id, date: p.date, saisiLe: p.saisiLe, montant: enCentimes(p.montant), moyen: p.moyen, numero: p.numero })),
+      paiements: f.paiements.map((p) => ({ id: p.id, date: p.date, saisiLe: p.saisiLe, montant: enCentimes(p.montant), moyen: p.moyen, numero: p.numero, figees: p.figees })),
     };
   });
 }
@@ -87,9 +87,24 @@ export async function lireFacturesDuDossier(tx: DbOrTx, fenetre: FenetreDuDossie
  * Celles notées après l'arrêt d'avant sont du dossier (`avantLeDossier`).
  */
 export async function especesRecuesAvant(ctx: Ctx, fenetre: FenetreDuDossier): Promise<(MouvementDeCaisse & { saisiLe: Date })[]> {
-  const toutes = await facturesAvecPaiements(ctx);
-  return toutes
-    .flatMap((f) => f.paiements)
+  // Les acomptes que leur facture n'a pas encore repris sont dans la caisse
+  // dès leur saisie (migration 0255), comme le dossier qui les a écrits.
+  const { factures, acomptes } = await withEntreprise(ctx.utilisateurId, ctx.entrepriseId, lireFacturesEtAcomptes);
+  return [...factures.flatMap((f) => f.paiements), ...acomptes]
     .filter((p) => p.moyen === "especes" && avantLeDossier(fenetre, p.date, p.saisiLe))
     .map((p) => ({ jour: p.date, montant: enCentimes(p.montant), saisiLe: p.saisiLe }));
+}
+
+/**
+ * Les règlements notés du dossier : ceux des factures lues, et les acomptes
+ * que leur facture n'a pas encore repris (`reglementsEtAcomptesDuDossier`).
+ * Le dossier qu'il arrête et le relevé sans banque lisent ici, la même liste.
+ */
+export async function lireReglementsDuDossier(tx: DbOrTx, factures: readonly FactureDuDossier[], fenetre: FenetreDuDossier): Promise<ReglementDuDossier[]> {
+  const acomptes = (await lireAcomptesAvantLaFacture(tx)).map((a) => ({ ...a, montant: enCentimes(a.montant) }));
+  return reglementsEtAcomptesDuDossier(factures, acomptes, fenetre);
+}
+
+export async function reglementsDuDossierLus(ctx: Ctx, factures: readonly FactureDuDossier[], fenetre: FenetreDuDossier): Promise<ReglementDuDossier[]> {
+  return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, (tx) => lireReglementsDuDossier(tx, factures, fenetre));
 }

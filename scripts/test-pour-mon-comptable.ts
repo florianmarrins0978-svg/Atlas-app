@@ -628,9 +628,11 @@ test("un dossier dont le FEC ne tombe pas juste ne s'arrête pas", () => {
 test("un règlement entre en comptabilité à sa saisie, ou à l'émission de sa facture si elle est plus tardive", () => {
   const saisi = new Date("2026-11-03T09:00:00Z");
   const emise = new Date("2026-12-05T10:00:00Z");
-  assert.equal(reglementSaisiLe(saisi, emise).getTime(), emise.getTime());
-  assert.equal(reglementSaisiLe(emise, saisi).getTime(), emise.getTime());
-  assert.equal(reglementSaisiLe(saisi, null).getTime(), saisi.getTime());
+  assert.equal(reglementSaisiLe(saisi, emise, false).getTime(), emise.getTime());
+  assert.equal(reglementSaisiLe(emise, saisi, false).getTime(), emise.getTime());
+  assert.equal(reglementSaisiLe(saisi, null, false).getTime(), saisi.getTime());
+  // Un acompte dont la TVA est figée entre à sa saisie, même noté avant l'émission (migration 0255).
+  assert.equal(reglementSaisiLe(saisi, emise, true).getTime(), saisi.getTime());
 });
 
 test("sans banque, le point compte ses pièces, et ne dit pas ce qui est à zéro", () => {
