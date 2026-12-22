@@ -105,6 +105,7 @@ th { font-size: 12.5px; letter-spacing: 0.1em; text-transform: uppercase; color:
     <li><a href="#q10"><b>10</b>Une facture payée d'un autre montant : quelle TVA déduire ?</a></li>
     <li><a href="#q11"><b>11</b>La facture d'un partenaire : quel compte, quelle TVA ?</a></li>
     <li><a href="#q12"><b>12</b>L'acompte reçu avant la facture : quels comptes ?</a></li>
+    <li><a href="#q13"><b>13</b>Un avoir sur une facture payée par ses acomptes : quand baisse la TVA ?</a></li>
   </ol>
 
   <section class="question" id="q1">
@@ -256,6 +257,19 @@ th { font-size: 12.5px; letter-spacing: 0.1em; text-transform: uppercase; color:
     <p>Un acompte noté sans devis envoyé n'a pas de taux connu : il n'entre au relevé et au FEC qu'avec la facture, comme un règlement.</p>
     <p class="source">Source : CGI, art. 269, 2, a et c (la TVA d'un acompte est exigible à son encaissement).</p>
     <div class="demande"><strong>Notre question</strong>Ce schéma vous convient-il ? Préférez-vous un autre compte que le 4191, ou une autre façon de reprendre l'acompte à la facture ?</div>
+  </section>
+
+  <section class="question" id="q13">
+    <h2><span>Question 13</span>Un avoir sur une facture payée par ses acomptes : quand baisse la TVA ?</h2>
+    <p>Une entreprise aux encaissements reçoit un acompte de 1&nbsp;200,00&nbsp;€ sur un devis à 20&nbsp;% : Cause déclare 200,00&nbsp;€ de TVA le mois où il est reçu. La facture des travaux, de 1&nbsp;200,00&nbsp;€, est entièrement couverte par l'acompte. Un mois plus tard, un avoir de 120,00&nbsp;€ (dont 20,00&nbsp;€ de TVA) la réduit.</p>
+    <p>Aujourd'hui, Cause ne baisse la TVA nulle part :</p>
+    <ul>
+      <li><strong>l'écran Ma TVA</strong> garde les 200,00&nbsp;€ déclarés au mois de l'acompte, et l'avoir n'y fait aucune ligne ;</li>
+      <li><strong>le FEC d'import</strong> écrit l'avoir au 44574 (20,00&nbsp;€ au débit), qui reste débiteur : rien ne passe au 44571.</li>
+    </ul>
+    <p>Cause ne note pas le remboursement du client. Une facture payée d'abord par un règlement ordinaire se comporte autrement : sa TVA se recalcule sur le montant après l'avoir, au mois du règlement.</p>
+    <p class="source">Source : CGI, art. 272, 1 (la TVA d'une somme remboursée se récupère) ; art. 269, 2, c (aux encaissements, la TVA suit l'argent reçu).</p>
+    <div class="demande"><strong>Notre question</strong>La baisse de TVA de l'avoir se déclare-t-elle le mois de l'avoir, le mois où le client est remboursé, ou le client garde-t-il un crédit sans régularisation ? Le 44574 débiteur vous convient-il en attendant ?</div>
   </section>
 
   <p class="fin">Merci. Vos réponses peuvent s'écrire sous chaque question, ou nous être envoyées comme il vous convient.</p>

@@ -127,8 +127,8 @@ Le skill `revue-des-oublis`, une fois, à la fin du lot. Onze trouvailles.
 | La poussée sur `main`, puis la batterie du niveau 3 | lui : son go |
 | La question 12 (le 4191 et la reprise au 411) | sa comptable |
 | Le PDF du dossier dit « Encaissé +850,00 € » sans ligne qui nomme l'acompte ; seul le FEC le détaille. Une apparence : une planche d'abord | lui, sur une planche ; ou la facture d'acompte du lot 3 le justifiera |
-| La ligne de banque d'un acompte reçu avant sa facture reste « à justifier » | lot 2 |
+| ~~La ligne de banque d'un acompte reçu avant sa facture reste « à justifier »~~ | fait le 22 décembre : `docs/lot-acompte-justifie-la-ligne.md` |
 | La facture d'acompte (la B, envoyée par « Envoyer à… ») | lot 3 |
-| Un acompte noté avant la migration, retiré d'une facture émise, ne se remet toujours pas (« daté d'avant la facture ») : déjà le cas sur `main` (`git show origin/main:src/server/repositories/paiements-facture.ts`, `remettrePaiement`) | nous, s'il le rencontre : le noter de nouveau sur le chantier |
-| Un avoir émis après coup peut rendre « soldée par ses acomptes » une facture dont le dossier est arrêté : l'écart se déclarerait alors au mois de l'émission, déjà rangé. Même famille que les retraits rétroactifs déjà écrits dans `TODO.md` | lui, si le cas se présente |
-| Un devis qui justifie un acompte peut s'effacer avec son client tant qu'il n'est pas accepté ; la TVA figée garde son numéro | sa comptable, si la pièce est demandée |
+| ~~Un acompte retiré d'une facture émise ne se remettait pas (« daté d'avant la facture »)~~ | corrigé le 22 décembre : « Remettre » ne lit que la borne du montant (`refusDuMontant`, `docs/lot-acompte-justifie-la-ligne.md`) |
+| ~~Un avoir émis après coup pouvait réécrire l'écart du mois d'émission~~ | corrigé le 22 décembre : l'écart se lit sur la facture émise, sans ses avoirs ; la baisse de l'avoir aux encaissements devient la question 13 à sa comptable |
+| ~~Un devis qui justifie un acompte pouvait s'effacer avec son client~~ | corrigé le 22 décembre : il reste, et l'aperçu le dit (`cequiDoitRester`) |

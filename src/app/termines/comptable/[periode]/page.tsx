@@ -3,7 +3,7 @@ import EnTeteEcran from "@/components/atlas/EnTeteEcran";
 import BoutonAssistant from "@/components/atlas/BoutonAssistant";
 import { colors, font } from "@/lib/design-tokens";
 import { enEuros } from "@/lib/euros";
-import { bornesDePeriode, categorieDeLaLigne, ecartSignale, libelleMotif, libellePeriode, suiteDeLaPiece, titreDeLEntree, totauxDuReleve } from "@/lib/pour-mon-comptable";
+import { bornesDePeriode, categorieDeLaLigne, ecartSignale, libelleMotif, libellePeriode, motDeLAcompte, suiteDeLaPiece, titreDeLEntree, totauxDuReleve } from "@/lib/pour-mon-comptable";
 import { motDuTicket } from "@/lib/achat-tva";
 import { reglementEnLigne, type ReglementDuDossier } from "@/lib/dossier-du-comptable";
 import { libelleDuReglement } from "@/lib/fec-import";
@@ -151,6 +151,7 @@ function comptaDe(l: LigneDuReleve, numero: (cle: CleCompta) => string): LigneAf
     motif: l.motif,
     natureDuTicket: l.ticket?.nature ?? null,
     factureEmise: l.factureEmise !== null,
+    acompteRecu: l.acompteRecu !== null,
     choisie: l.categorieChoisie,
   });
   if (cle === "clients") return null;
@@ -161,6 +162,7 @@ function preuveDe(l: LigneDuReleve): LigneAffichee["preuve"] {
   const suite = suiteDeLaPiece(l.ecart, l.sens);
   const genre = (base: "ok" | "ticket") => (ecartSignale(l.ecart, l.sens) ? "ecart" : base);
   if (l.factureEmise) return { genre: genre("ok"), texte: `Facture ${l.factureEmise.numero}${suite}` };
+  if (l.acompteRecu) return { genre: genre("ok"), texte: `${motDeLAcompte(l.acompteRecu)}${suite}` };
   if (l.justification === "ticket" && l.ticket) {
     return { genre: genre("ticket"), texte: `${motDuTicket(l.ticket)} du ${jourEtMois(l.ticket.dateAchat)}${suite}${l.reliePar === "atlas" ? ", relié par Cause" : ""}` };
   }

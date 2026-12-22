@@ -33459,7 +33459,7 @@ septembre faisait baisser la TVA de juillet, mois déjà déclaré, sans trace.
 | Décision | Pourquoi |
 |---|---|
 | le règlement retiré part dans `reglements_retires` (migration 0103), avec le même identifiant | dix endroits additionnent `paiements_facture` (reste dû, état, relevé, rappels, fiche client, PDF). Une colonne « retiré le » les obligeait tous à filtrer ; en oublier un comptait un règlement retiré dans la TVA sans erreur. Déplacé, il n'existe plus pour aucun calcul |
-| « Remettre » le ramène avec la même borne que la saisie (`refusDuPaiement`) | la facture a pu être soldée entre-temps : la remettre la ferait payer deux fois |
+| « Remettre » le ramène avec la même borne du montant que la saisie (`refusDuMontant`) ; sa date, déjà jugée, ne se rejuge pas | la facture a pu être soldée entre-temps : la remettre la ferait payer deux fois |
 | la table n'accorde pas UPDATE à `atlas_app` | une trace ne se réécrit pas ; DELETE sert seulement à « Remettre » |
 | la TVA collectée du mois montre le retiré, barré, sans le compter | c'est le mois déclaré qui baisse : c'est là qu'il faut lire pourquoi |
 | `retirerReglementRecu` et « Facture acquittée » gardent leur suppression | ils ne touchent qu'une facture en BROUILLON, jamais déclarée |
@@ -43033,7 +43033,7 @@ une question** (`retirerPaiementDans`, puis le déclencheur
 `reglement_parti_rend_son_virement`, §735) : le rond, « Annuler » et
 « Facture acquittée » éteinte passent par là. Pour le comptable,
 l'acompte reçu avant sa facture reste à justifier et chaque geste le dit
-(`refusDuVirementConfirme`). Le détail du lot : `docs/lot-acompte-coche.md`.
+(`refusDuVirementConfirme`) ; depuis §757, l'acompte à TVA figée la justifie. Le détail du lot : `docs/lot-acompte-coche.md`.
 
 **Le solde d'une facture partie passe par la même feuille** (sa réponse du
 19 décembre 2026, « oui même tuile » ; celui d'un brouillon aussi depuis le
@@ -44407,9 +44407,9 @@ compte pas un acompte d'avant 0255 dont le chantier a son devis).
 **Une seule règle pour le relevé et le dossier.** `entreesDuReleve` sort un
 acompte figé avec le motif `acompte` et l'acompte lui-même ; `partsDesReglements`
 partage aux règlements ce qu'il n'a pas déclaré ; aux débits, l'émission retire
-ce que les acomptes ont déclaré ; soldée par ses seuls acomptes, la facture
-déclare l'écart à son émission (`ecartDesAcomptes`), et le dossier aussi
-(`tvaDueALEmission`). Avant sa facture, l'acompte est lu par
+ce que les acomptes ont déclaré ; couverte par ses seuls acomptes, la facture
+déclare l'écart à son émission (`ecartDesAcomptes`, lu sur la facture émise,
+sans les avoirs venus après), et le dossier aussi (`tvaDueALEmission`). Avant sa facture, l'acompte est lu par
 `lireAcomptesAvantLaFacture` ; le relevé (`lireFacturesEtAcomptes`) et la
 caisse du dossier lisent les deux ensemble.
 
@@ -44419,5 +44419,36 @@ acomptes du 4191 et de la TVA de la facture vers le 411. Retiré après l'arrêt
 du dossier qui l'a rangé, l'acompte s'annule au dossier suivant par le 4191
 (`ecritures_correctives.acompte_ht`, `facture_id` devenu facultatif).
 
-**Reste au lot 2** : la ligne de banque d'un acompte reçu avant sa facture
-reste « à justifier », et le dossier qui la porte ne s'arrête pas.
+**Le lot 2** : §757.
+
+## §757 : La ligne de banque d'un acompte, justifiée par lui
+
+Sa décision du 20 décembre 2026 : *« son justificatif c'est l'acompte »*. Le
+plan : `docs/plan-acomptes-vague-2.md`, lot 2 ; le détail :
+`docs/lot-acompte-justifie-la-ligne.md`.
+
+**La ligne porte son acompte.** `LigneDuReleve.acompteRecu` : le virement
+confirmé d'un acompte à TVA figée (`completer`,
+`src/server/repositories/pour-mon-comptable.ts`). Une telle ligne n'est plus
+« à justifier » (`ligneAJustifier`), se nomme « Acompte du devis n° … »
+(`motDeLAcompte`) au relevé, chez le comptable, au cabinet et dans le dossier,
+et le dossier s'arrête sans attendre la facture.
+
+**Pour toujours.** L'acompte passe avant la facture émise : relue après
+l'émission, la ligne garde sa pièce et son numéro « A ». Rangée par un dossier
+arrêté, elle se relit comme elle a été rangée (`reponsesALArret`), même si
+l'acompte a été retiré depuis (`ecritures_correctives.acompte_ht`, ou
+`reglements_retires.tva_de_l_acompte`).
+
+**Une remise, pas un second encaissement.** La ligne porte le règlement de
+l'acompte (`reglementDeLAcompte`, la même règle que la caisse du dossier) : au
+FEC, elle n'écrit que sa remise, et le 512 ne compte l'acompte qu'une fois.
+
+**Le devis reste.** Effacer les données du client garde le devis d'un acompte à
+TVA figée (`cequiDoitRester`, dix ans, comme l'acompte) ; l'aperçu le dit, une
+fois, après les factures et les devis acceptés qui le retiendraient déjà.
+
+**Ouvert, pour sa comptable** : aux encaissements, un avoir fait sur une
+facture couverte par des acomptes figés ne baisse la TVA nulle part, ni dans
+Ma TVA ni au FEC (le 44574 en garde le débit) ; la loi la rend récupérable au
+remboursement (CGI art. 272), que l'appli ne note pas.

@@ -127,7 +127,7 @@ export async function exporterClient(
  * L'écran, qui écrivait « n° » devant, aurait affiché « n° Contrat… ».
  */
 export type PieceConservee = {
-  quoi: "facture" | "acompte-recu" | "devis-accepte" | "contrat-accepte";
+  quoi: "facture" | "acompte-recu" | "devis-accepte" | "devis-d-un-acompte" | "contrat-accepte";
   /** « n° F2026-000007 », « Contrat d'entretien de mars 2026 ». */
   designation: string;
   /** Ce qu'on lui dit, dans ses mots. */
@@ -288,6 +288,53 @@ async function cequiDoitRester(
       pourquoi: `Un devis accepté vaut engagement : il se conserve ${CONSERVATION_LEGALE.devisAccepteAns} ans.`,
       jusquAu: jourIso(echeanceConservation(a.responduAt ?? maintenant, CONSERVATION_LEGALE.devisAccepteAns)),
     });
+  }
+
+  // ─── Le devis qui JUSTIFIE un acompte à TVA figée (migration 0255) ────────
+  //
+  // Sa décision du 20 décembre 2026 : « son justificatif c'est l'acompte ».
+  // Le relevé de TVA, le dossier et sa ligne de banque le nomment par son
+  // devis (« Acompte du devis n° … », `motDeLAcompte`) : effacer le devis
+  // laisserait une pièce comptable sans ce qu'elle cite. Il reste donc avec
+  // l'acompte, sur le chantier ou sur la facture qui l'a repris ; les versions
+  // d'un devis partagent son numéro, toutes restent. Lu après les factures et
+  // les devis acceptés : un devis qu'ils retiennent déjà se dit une fois.
+  const idsDesFactures = facturesNumerotees.map((f) => f.id);
+  const figes = await tx
+    .select({ tva: paiementsFacture.tvaDeLAcompte, date: paiementsFacture.datePaiement })
+    .from(paiementsFacture)
+    .where(
+      and(
+        isNotNull(paiementsFacture.tvaDeLAcompte),
+        idsDesFactures.length > 0
+          ? sql`(${inArray(paiementsFacture.chantierId, chantierIds)} OR ${inArray(paiementsFacture.factureId, idsDesFactures)})`
+          : inArray(paiementsFacture.chantierId, chantierIds)
+      )
+    )
+    .orderBy(paiementsFacture.datePaiement);
+  // Le dernier acompte d'un devis fait courir ses dix ans.
+  const dernierAcompte = new Map<string, string>();
+  for (const f of figes) if (f.tva) dernierAcompte.set(f.tva.devis, f.date);
+  if (dernierAcompte.size > 0) {
+    const versions = await tx
+      .select({ id: devis.id, chantierId: devis.chantierId, numero: devis.numeroCommercial })
+      .from(devis)
+      .where(and(inArray(devis.chantierId, chantierIds), inArray(devis.numeroCommercial, [...dernierAcompte.keys()])));
+    // Un numéro qu'une facture ou un devis accepté retient déjà, par l'une de
+    // ses versions, est déjà dit.
+    const dits = new Set(versions.filter((d) => devisAConserver.has(d.id)).map((d) => d.numero));
+    for (const d of versions) {
+      devisAConserver.add(d.id);
+      chantiersAConserver.add(d.chantierId);
+      if (dits.has(d.numero)) continue;
+      dits.add(d.numero);
+      pieces.push({
+        quoi: "devis-d-un-acompte",
+        designation: `n° ${d.numero}`,
+        pourquoi: `Le devis d'un acompte reçu se conserve ${CONSERVATION_LEGALE.facturesAns} ans, comme lui.`,
+        jusquAu: jourIso(echeanceConservation(new Date(`${dernierAcompte.get(d.numero)}T00:00:00Z`), CONSERVATION_LEGALE.facturesAns)),
+      });
+    }
   }
 
   return { pieces, devisAConserver, chantiersAConserver };

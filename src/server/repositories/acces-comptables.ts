@@ -570,6 +570,7 @@ async function dossierDuCabinet(tx: DbOrTx, entreprise: string, fenetre: Fenetre
       factureRecue: l.factureRecue,
       pieceJointe: l.pieceJointe,
       factureEmise: l.factureEmise,
+      acompteRecu: l.acompteRecu,
       aJustifier: ligneAJustifier(l),
       piece: pieceDeLaLigne(l) !== null,
       origine: l.origine,

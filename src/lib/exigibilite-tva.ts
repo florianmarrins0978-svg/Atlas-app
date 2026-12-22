@@ -202,26 +202,37 @@ export function refusDuPaiement(
   dejaRegles: readonly Paiement[],
   neuf: Paiement
 ): string | null {
-  // **Lu par la règle d'un montant reçu** (`montantRecuAEcrire`), celle avec
-  // laquelle le dépôt l'écrit : ce refus lisait « 1,005 » 1,01 € quand le
-  // dépôt écrivait 1,00 €, et laissait passer « 1e3 » ou « 0x10 » (vague 2 des
-  // doublons, 17 décembre 2026). Illisible, nul ou négatif, il se refuse avec
-  // sa phrase, et le refus reste une VALEUR DE RETOUR (`AGENTS.md`).
-  const lu = montantRecuAEcrire(String(neuf.montant ?? ""));
-  if (!lu.ok) return lu.raison;
-  const montant = new Decimal(lu.montant);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(neuf.date)) {
     return "La date du règlement manque, ou n'est pas une date.";
   }
   // **Un règlement antérieur à la facture n'existe pas.** Un acompte encaissé
   // avant l'émission est un acompte sur DEVIS : il porte sa propre TVA, et le
-  // ranger ici le daterait du mauvais trimestre. Sauf s'il la porte déjà
-  // (migration 0255) : retiré puis remis, il revient avec la TVA de son jour.
-  if (neuf.date < facture.dateEmission && !estFige(neuf)) {
+  // ranger ici le daterait du mauvais trimestre.
+  const montant = refusDuMontant(facture, dejaRegles, neuf.montant);
+  if (montant) return montant;
+  if (neuf.date < facture.dateEmission) {
     return `Ce règlement est daté d'avant la facture (émise le ${facture.dateEmission}).`;
   }
+  return null;
+}
+
+/**
+ * Ce qu'un montant reçu peut se voir refuser sur la facture : illisible, ou
+ * plus grand que ce qui reste dû. Seul refus d'un règlement qu'on REMET : sa
+ * date a été acceptée le jour où il est entré (un acompte posé sur le
+ * brouillon est daté d'avant l'émission, et c'est juste), seul ce qui a été
+ * réglé depuis peut l'empêcher de revenir.
+ */
+export function refusDuMontant(facture: FacturePourTva, dejaRegles: readonly Paiement[], montantRecu: string): string | null {
+  // **Lu par la règle d'un montant reçu** (`montantRecuAEcrire`), celle avec
+  // laquelle le dépôt l'écrit : ce refus lisait « 1,005 » 1,01 € quand le
+  // dépôt écrivait 1,00 €, et laissait passer « 1e3 » ou « 0x10 » (vague 2 des
+  // doublons, 17 décembre 2026). Illisible, nul ou négatif, il se refuse avec
+  // sa phrase, et le refus reste une VALEUR DE RETOUR (`AGENTS.md`).
+  const lu = montantRecuAEcrire(String(montantRecu ?? ""));
+  if (!lu.ok) return lu.raison;
   const reste = d(resteDu(facture, dejaRegles));
-  if (montant.greaterThan(reste)) {
+  if (new Decimal(lu.montant).greaterThan(reste)) {
     return `Il ne reste que ${reste.toFixed(2)} € à recevoir sur cette facture.`;
   }
   return null;
@@ -340,17 +351,20 @@ export function partsDeLAcompte(
 
 /**
  * Ce que la facture déclare encore à son émission quand ses SEULS acomptes la
- * soldent : ses totaux, moins ce que les acomptes ont déclaré au jour reçu.
- * `null` : rien à déclarer (un règlement de la facture porte le reliquat, la
- * facture n'est pas soldée, ou l'écart est nul).
+ * paient : ses totaux, moins ce que les acomptes ont déclaré au jour reçu.
+ * `null` : rien à déclarer (un règlement de la facture porte le reliquat, les
+ * acomptes ne couvrent pas la facture, ou l'écart est nul).
+ *
+ * **Lu sur la facture telle qu'émise, sans ses avoirs** : l'écart se déclare
+ * le jour de l'émission, et un avoir venu après ne doit pas réécrire ce mois,
+ * peut-être déjà rangé chez le comptable. L'avoir garde sa propre règle.
  */
 export function ecartDesAcomptes(facture: FacturePourTva, paiements: readonly Paiement[]): { ht: string; tva: string } | null {
   if (paiements.length === 0 || !paiements.every(estFige)) return null;
-  if (etatPaiement(facture, paiements) !== "soldee") return null;
-  const net = apresAvoirs(facture);
   const deja = sommeDesParts(paiements);
-  const ht = d(net.totalHt).minus(deja.ht);
-  const tva = d(net.totalTva).minus(deja.tva);
+  if (deja.ttc.lessThan(d(facture.totalTtc))) return null;
+  const ht = d(facture.totalHt).minus(deja.ht);
+  const tva = d(facture.totalTva).minus(deja.tva);
   return ht.isZero() && tva.isZero() ? null : { ht: ht.toFixed(2), tva: tva.toFixed(2) };
 }
 

@@ -31,6 +31,8 @@ export type PieceAffichee =
   /** Un virement reçu qui paie une facture faite hors d'Atlas (migration 0150). */
   | { genre: "hors_atlas"; sortie: boolean; total: string | null; original: "photo" | "pdf" }
   | { genre: "emise"; numero: string; total: string }
+  /** Un acompte reçu avant sa facture : son devis le justifie (vague 2 des acomptes). */
+  | { genre: "acompte"; devis: string; total: string }
   | { genre: "perdu" }
   | { genre: "motif"; libelle: string }
   | { genre: "aucune" };
@@ -68,6 +70,7 @@ const ICONE_DE_LA_PIECE: Record<PieceAffichee["genre"], NomIcone | null> = {
   facture: "document",
   hors_atlas: "document",
   emise: "document",
+  acompte: "document",
   motif: "banque",
   perdu: "alerte",
   aucune: null,
@@ -790,6 +793,16 @@ function Reconstituee({ piece: p, entreprise }: { piece: PieceAffichee; entrepri
         null,
         p.total,
         "Facture émise par Cause"
+      );
+    case "acompte":
+      return facture(
+        <div className="flex justify-between gap-2">
+          {nom(entreprise)}
+          <span>{p.devis}</span>
+        </div>,
+        null,
+        p.total,
+        "Acompte du devis, reçu avant la facture"
       );
     case "perdu":
       return (

@@ -5,6 +5,7 @@ import {
   enAttenteDeReglement,
   entreesDuReleve,
   etatPaiement,
+  refusDuMontant,
   refusDuPaiement,
   resteDu,
   totalRegle,
@@ -401,10 +402,12 @@ cas("AUX ENCAISSEMENTS, L'ACOMPTE ENTRE AU MOIS REÇU AVEC SA TVA FIGÉE", () =>
 });
 
 // Trouvé le 22 décembre 2026 : un acompte retiré d'une facture émise ne se
-// remettait plus, « daté d'avant la facture », alors qu'il porte sa TVA.
-cas("un acompte qui porte sa TVA se remet sur la facture, même daté d'avant elle", () => {
-  assert.equal(refusDuPaiement(FACTURE, [], ACOMPTE), null);
+// remettait plus, « daté d'avant la facture ». Remis, seul le montant compte :
+// sa date a été acceptée le jour où il est entré.
+cas("un règlement qu'on remet n'est borné que par ce qui reste dû, pas par sa date", () => {
+  assert.equal(refusDuMontant(FACTURE, [], ACOMPTE.montant), null);
   assert.match(refusDuPaiement(FACTURE, [], { date: ACOMPTE.date, montant: ACOMPTE.montant }) ?? "", /daté d'avant la facture/);
+  assert.match(refusDuMontant(FACTURE, [{ date: "2026-09-01", montant: "1440.00" }], "300.00") ?? "", /Il ne reste que 0.00/);
 });
 
 cas("les règlements de la facture se partagent ce que l'acompte n'a pas déclaré", () => {
@@ -432,6 +435,15 @@ cas("soldée par ses seuls acomptes, la facture déclare à l'émission l'écart
   const tva = e.reduce((s, x) => s.plus(x.tva), new Decimal(0)).toFixed(2);
   assert.equal(tva, "240.00");
   assert.equal(e.at(-1)!.date, FACTURE.dateEmission);
+});
+
+// Trouvé le 22 décembre 2026 : un avoir venu après l'émission rendait
+// « soldée par ses acomptes » une facture qui ne l'était pas, et l'écart
+// entrait au mois de l'émission, peut-être déjà rangé chez le comptable.
+cas("un avoir venu après l'émission ne réécrit pas l'écart déclaré à l'émission", () => {
+  const a = { date: "2026-07-10", montant: "1140.00", figees: [{ taux: "20.00", ht: "950.00", tva: "190.00" }] };
+  assert.equal(ecartDesAcomptes(FACTURE, [a]), null, "les acomptes ne couvrent pas la facture émise");
+  assert.equal(ecartDesAcomptes(AVEC_AVOIR, [a]), null, "l'avoir a fait naître un écart au mois de l'émission");
 });
 
 cas("ce qu'un acompte a déclaré n'attend plus le paiement", () => {

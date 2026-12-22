@@ -5,6 +5,7 @@ import type { Ctx } from "./context";
 import {
   etatPaiement,
   partsDesReglements,
+  refusDuMontant,
   refusDuPaiement,
   resteDu,
   type EtatPaiement,
@@ -617,8 +618,8 @@ async function pourLaTva<F extends FactureLue>(tx: DbOrTx, f: F): Promise<F & Fa
 /**
  * Remet un règlement retiré, tel qu'il était, au même mois.
  *
- * **La même borne que la saisie** (`refusDuPaiement`) : entre le retrait et le
- * retour, la facture a pu être soldée autrement, et remettre l'acompte la
+ * **La borne du montant de la saisie** (`refusDuMontant`) : entre le retrait et
+ * le retour, la facture a pu être soldée autrement, et remettre l'acompte la
  * ferait payer deux fois. Refusé, le règlement reste dans sa trace.
  *
  * **Sa ligne de banque le repaie**, si son virement attend encore son
@@ -658,7 +659,7 @@ export async function remettrePaiement(ctx: Ctx, reglementId: string): Promise<R
       await tx.select().from(paiementsFacture).where(eq(paiementsFacture.factureId, r.factureId))
     ).map((p) => ({ date: p.datePaiement, montant: p.montant }));
     const pourTva = await pourLaTva(tx, facture);
-    const refus = refusDuPaiement(pourTva, dejaRegles, { date: r.datePaiement, montant: r.montant, figees: r.tvaDeLAcompte === null ? null : r.tvaDeLAcompte.parts });
+    const refus = refusDuMontant(pourTva, dejaRegles, r.montant);
     if (refus) return { ok: false as const, raison: refus };
 
     const saisiLe = reglementSaisiLe(r.createdAt, facture.emiseLe, r.tvaDeLAcompte !== null);

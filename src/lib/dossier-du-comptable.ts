@@ -353,7 +353,6 @@ export function reglementsEtAcomptesDuDossier(
     .filter((a) => dansLeDossier(fenetre, a.date, a.saisiLe))
     .map((a): ReglementDuDossier => {
       const fige = acompteFige(a.figees);
-      const client = clientDuDossier(a.client);
       return {
         id: a.id,
         jour: a.date,
@@ -361,13 +360,22 @@ export function reglementsEtAcomptesDuDossier(
         moyen: a.moyen,
         numero: a.numero,
         cle: cleDuMoyen(a.moyen),
-        facture: { numero: a.devis, client, tvaDue: fige === null ? 0 : fige.tva, paiement: { moyen: a.moyen, montant: a.montant, cle: cleDuMoyen(a.moyen) } },
+        facture: reglementDeLAcompte(a, fige === null ? 0 : fige.tva),
         acompte: fige,
       };
     });
   return [...reglementsDuDossier(factures, fenetre), ...avantLaFacture].sort(
     (a, b) => a.jour.localeCompare(b.jour) || a.facture.numero.localeCompare(b.facture.numero) || a.id.localeCompare(b.id)
   );
+}
+
+/**
+ * Ce que paie un acompte reçu avant sa facture : son devis, tant que la
+ * facture ne l'a pas repris. Le même pour le règlement noté et pour la ligne
+ * de la banque qui l'apporte : la ligne n'en fait que la remise (`montantRemis`).
+ */
+export function reglementDeLAcompte(a: { devis: string; client: string | null; montant: number; moyen: MoyenDePaiement | null }, tvaDue: number): ReglementDeFacture {
+  return { numero: a.devis, client: clientDuDossier(a.client), tvaDue, paiement: { moyen: a.moyen, montant: a.montant, cle: cleDuMoyen(a.moyen) } };
 }
 
 /** Un règlement compté parmi les entrées d'un relevé, comme une ligne : il est sa propre pièce. */
@@ -579,7 +587,7 @@ export function codeDuTiers(nom: string | null): string {
 
 // ─── Une ligne de banque, telle que les trois fichiers la lisent ─────────────
 
-export type Justificatif = "ticket" | "facture" | "facture-hors-cause" | "facture-emise" | "motif" | "perdu";
+export type Justificatif = "ticket" | "facture" | "facture-hors-cause" | "facture-emise" | "acompte" | "motif" | "perdu";
 
 export type LigneComptable = {
   /** Le numéro de sa pièce : « A 041 », ou celui de la facture de Cause qu'elle paie. */

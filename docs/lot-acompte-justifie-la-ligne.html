@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas — La ligne de banque d'un acompte, justifiée par lui (lot 2 de la vague 2, 22 décembre 2026)</title>
+<style>
+  :root{
+    --ground:#f5f3ee; --surface:#faf9f5; --raised:#ece9e1;
+    --ink:#1c1c1a; --ink-soft:#4a4a44; --muted:#8a8578;
+    --accent:#2f3b2f; --alert:#b5562a; --line:rgba(28,28,26,0.13);
+    --serif:Georgia,'Times New Roman',serif;
+    --sans:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --ground:#161815; --surface:#1d201c; --raised:#252924;
+      --ink:#eae7df; --ink-soft:#c2bdb1; --muted:#948f83;
+      --accent:#9fbd82; --alert:#e0885a; --line:rgba(234,231,223,0.17);
+    }
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);
+    line-height:1.65;}
+  main{max-width:44rem;margin:0 auto;padding:2.5rem 1.2rem 5rem;}
+  h1,h2,h3,h4{font-family:var(--serif);font-weight:600;line-height:1.2;
+    text-wrap:balance;margin:2rem 0 0.6rem;scroll-margin-top:1rem;}
+  h1{font-size:2rem;margin-top:0;}
+  h2{font-size:1.5rem;padding-top:1.2rem;border-top:1px solid var(--line);}
+  h3{font-size:1.12rem;}
+  h4{font-size:1rem;}
+  p{margin:0 0 0.9rem;}
+  a{color:var(--accent);text-underline-offset:3px;}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px;}
+  ul,ol{margin:0 0 1rem;padding-left:1.3rem;}
+  li{margin-bottom:0.4rem;}
+  li::marker{color:var(--muted);}
+  /* Le sommaire : des cibles larges, confortables au doigt sur téléphone. */
+  ol li a{display:inline-block;padding:0.15rem 0;}
+  blockquote{margin:1rem 0;padding:0.85rem 1.05rem;background:var(--raised);
+    border-left:3px solid var(--accent);border-radius:0 10px 10px 0;color:var(--ink-soft);}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:0.87em;
+    background:var(--raised);padding:0.1rem 0.35rem;border-radius:5px;}
+  hr{border:0;border-top:1px solid var(--line);margin:2rem 0;}
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;
+    background:var(--surface);margin:0 0 1.2rem;}
+  table{border-collapse:collapse;width:100%;font-size:0.92rem;min-width:22rem;}
+  th,td{text-align:left;padding:0.55rem 0.8rem;border-bottom:1px solid var(--line);
+    vertical-align:top;}
+  th{font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;
+    color:var(--muted);white-space:nowrap;}
+  tr:last-child td{border-bottom:none;}
+  .retour{display:inline-block;font-size:0.76rem;color:var(--muted);
+    text-decoration:none;margin:-0.3rem 0 1rem;}
+  .retour:hover{color:var(--accent);text-decoration:underline;}
+</style>
+</head>
+<body>
+<main>
+<h1 id="la-ligne-de-banque-dun-acompte-justifiée-par-lui-lot-2-de-la-vague-2-22-décembre-2026">La ligne de banque d'un acompte, justifiée par lui (lot 2 de la vague 2, 22 décembre 2026)</h1>
+<h2 id="la-demande">La demande</h2>
+<blockquote>Fait tout ce qu'il reste à faire avant de me proposer de jouer une batterie, même les correction.</blockquote>
+<p>Ce qui restait, d'après <code>docs/plan-acomptes-vague-2.md</code> : le lot 2 (<em>« La ligne de banque justifiée par l'acompte. « L'acompte du devis n° X » justifie la ligne, et le dossier s'arrête sans attendre la facture »</em>), sur sa décision du 20 décembre 2026 : <em>« Elle doit rentrer au relevé de tva et son justificatif c'est l'acompte »</em>. Et les corrections ouvertes du lot 1 (<code>docs/lot-acomptes-tva.md</code>, « Ce qui reste ouvert »), traitées ici.</p>
+<h2 id="verdict-point-par-point">Verdict, point par point</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Point</th>
+<th>Verdict</th>
+<th>Ce qui le fonde</th>
+</tr></thead><tbody>
+<tr>
+<td>La ligne d'un acompte à TVA figée n'attend plus la facture</td>
+<td>fait</td>
+<td><code>ligneAJustifier</code>, <code>src/server/repositories/pour-mon-comptable.ts:152</code> ; la lecture <code>acompteRecu</code>, même fichier, <code>completer</code></td>
+</tr>
+<tr>
+<td>« Acompte du devis n° … » partout où la ligne se nomme</td>
+<td>fait</td>
+<td><code>motDeLAcompte</code>, <code>src/lib/pour-mon-comptable.ts</code> ; le relevé du patron (<code>preuveDe</code>), l'écran du comptable (genre <code>acompte</code>, <code>Verification.tsx</code>), le dossier PDF (<code>nomDeLaPiece</code>), l'onglet du cabinet (<code>motDeLaPiece</code>)</td>
+</tr>
+<tr>
+<td>Le dossier s'arrête sans la facture</td>
+<td>fait</td>
+<td><code>refusDuDossierCompose</code> ne compte plus la ligne (<code>enAttente</code>) ; test « la ligne d'un acompte reçu avant sa facture est justifiée par lui » (<code>scripts/test-dossiers-comptables-db.ts</code>)</td>
+</tr>
+<tr>
+<td>La banque ne compte pas l'acompte deux fois</td>
+<td>fait</td>
+<td>la ligne porte le règlement de l'acompte (<code>reglementDeLAcompte</code>, <code>src/lib/dossier-du-comptable.ts</code>) : elle n'en écrit que la remise (<code>montantRemis</code>, <code>src/lib/fec-import.ts</code>) ; FEC : 512 = 60 une fois</td>
+</tr>
+<tr>
+<td>Relue après l'émission, la ligne garde sa pièce et son numéro « A »</td>
+<td>fait</td>
+<td>l'acompte passe avant la facture dans <code>completer</code> ; une ligne figée dont l'acompte a été retiré se relit acompte (<code>reponsesALArret</code>, par l'annulation ou par <code>reglements_retires.tva_de_l_acompte</code>) ; test « A 002 »</td>
+</tr>
+<tr>
+<td>« Ce virement est l'acompte d'un devis, qui le justifie. »</td>
+<td>fait</td>
+<td><code>refusDuVirementConfirme</code> reçoit <code>acompteFige</code> ; une seule lecture pour les deux portes (<code>refusDuVirementRange</code>, <code>src/server/repositories/banque.ts</code>)</td>
+</tr>
+<tr>
+<td>Lot 1, (a) « Remettre » un acompte refusé pour sa date</td>
+<td>corrigé</td>
+<td><code>remettrePaiement</code> ne lit plus que <code>refusDuMontant</code> (<code>src/lib/exigibilite-tva.ts</code>)</td>
+</tr>
+<tr>
+<td>Lot 1, (b) l'écart des acomptes au FEC bougeait avec un avoir venu après</td>
+<td>corrigé</td>
+<td><code>ecartDesAcomptes</code> lit la facture émise, sans ses avoirs</td>
+</tr>
+<tr>
+<td>Lot 1, (c) le devis qui justifie un acompte partait à l'effacement du client</td>
+<td>corrigé</td>
+<td><code>cequiDoitRester</code>, <code>src/server/repositories/donnees-client.ts</code> : le devis de chaque acompte à TVA figée rejoint <code>devisAConserver</code></td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-que-la-correction-a-supprimé">Ce que la correction a supprimé</h2>
+<ul>
+<li>La règle « la ligne d'un acompte attend sa facture » pour l'acompte à TVA figée, et le test qui la fixait (<code>scripts/test-acompte-par-la-banque-db.ts</code>, réécrit : il fixe la règle nouvelle).</li>
+<li>Dans <code>refusDuPaiement</code> (lot 1), l'exception <code>estFige</code> posée pour « Remettre » : <code>remettrePaiement</code> lit la borne du montant seule.</li>
+<li>Rien d'autre : un acompte sans TVA figée (sans devis envoyé) garde l'ancienne règle, sa réponse « Oui ça me va » du 22 décembre.</li>
+</ul>
+<h2 id="les-inventaires">Les inventaires</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Liste</th>
+<th>Commande</th>
+<th>Nombre</th>
+</tr></thead><tbody>
+<tr>
+<td>fichiers du lot (code, tests, mémoire), non commités</td>
+<td><code>git diff --stat | tail -1</code> et <code>git status --porcelain | grep '^??'</code></td>
+<td>25 fichiers modifiés et ce document ; la migration 0256, du lot 3, sortie du dossier avant le commit (trouvaille 2 de la revue)</td>
+</tr>
+<tr>
+<td>fichiers de <code>src/</code> qui lisent <code>factureEmise</code></td>
+<td><code>git grep -ln "factureEmise" -- src</code></td>
+<td>10 ; 7 lisent aussi <code>acompteRecu</code> (<code>git grep -ln "acompteRecu" -- src</code>). Les 3 autres : <code>src/lib/acces-comptable.ts</code> (ce qui s'ouvre : rien pour un acompte, qui n'a pas de fichier), <code>src/lib/dossier-du-comptable.ts</code> (la ligne d'un acompte prend un numéro « A », voulu), <code>src/server/repositories/chantiers.ts:1380</code> (une variable homonyme)</td>
+</tr>
+<tr>
+<td>les portes du refus d'un virement rangé</td>
+<td><code>git grep -n "refusDuVirementConfirme|refusDuVirementRange" -- src</code></td>
+<td>7 lignes : 2 appels (<code>banque.ts</code>, <code>pour-mon-comptable.ts</code>), une seule lecture</td>
+</tr>
+<tr>
+<td>les lecteurs de la catégorie d'une ligne</td>
+<td><code>git grep -n "categorieDeLaLigneComptable(|categorieProposee(" -- src</code></td>
+<td>5 : les deux appelants passent <code>acompteRecu</code></td>
+</tr>
+<tr>
+<td>les suites (hors navigateur) qui importent un module de <code>src/</code> changé depuis la base des lots 1 et 2</td>
+<td><code>BASE=$(git merge-base origin/main HEAD); for f in $(git diff --name-only $BASE -- src | sed -E 's#\.(ts|tsx)$##'); do m=${f#src/}; grep -lE "(src/|@/)${m}\"" scripts/test-*.ts; done | grep -v -- -e2e | sort -u</code></td>
+<td>153</td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-que-chaque-modification-peut-casser-ailleurs">Ce que chaque modification peut casser ailleurs</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Modification</th>
+<th>Le même défaut ailleurs</th>
+<th>Qui emploie ce qui a été touché</th>
+<th>Ce qui y a été joué (la suite, ou « pas vérifié »)</th>
+</tr></thead><tbody>
+<tr>
+<td><code>LigneDuReleve.acompteRecu</code>, et <code>ligneAJustifier</code> qui le lit</td>
+<td>toute porte qui décide « à justifier » passe par <code>ligneAJustifier</code> (<code>git grep -n "ligneAJustifier(" -- src</code> : la définition et 7 appels)</td>
+<td><code>git grep -ln "factureEmise|acompteRecu|ligneAJustifier" -- src | wc -l</code> : 11 fichiers</td>
+<td><code>npx tsx scripts/test-dossiers-comptables-db.ts</code> et les 153 suites : vertes ; la règle sans <code>acompteRecu</code> : rouge</td>
+</tr>
+<tr>
+<td>l'acompte passe avant la facture émise dans <code>completer</code></td>
+<td><code>git grep -n "factureEmise" -- src/server/repositories/pour-mon-comptable.ts</code> : <code>reponsesALArret</code>, l'autre lecture, suit la même règle</td>
+<td><code>git grep -ln "reponsesALArret" -- src | wc -l</code> : 1</td>
+<td><code>npx tsx scripts/test-dossiers-comptables-db.ts</code> (« A 002 ») : vert ; la facture d'abord : rouge</td>
+</tr>
+<tr>
+<td><code>reglementDeLAcompte</code>, une seule règle pour le règlement et sa ligne</td>
+<td><code>git grep -n "reglementDeLAcompte(" -- src</code> : la caisse du dossier et la ligne</td>
+<td><code>git grep -ln "reglementDeLAcompte|reglementsEtAcomptesDuDossier" -- src | wc -l</code> : 4</td>
+<td><code>npx tsx scripts/test-dossiers-comptables-db.ts</code> (FEC : 512 = 60, 4191 = -50, 44571 = -10) : vert ; la ligne sans règlement : rouge, 512 compté deux fois</td>
+</tr>
+<tr>
+<td>la relecture d'un acompte retiré par <code>reglements_retires</code></td>
+<td><code>git grep -n "acompteHt" -- src/server/repositories/pour-mon-comptable.ts</code> : l'annulation couvre l'acompte que sa facture n'avait pas repris</td>
+<td><code>git grep -ln "reponsesALArret" -- src | wc -l</code> : 1</td>
+<td><code>npx tsx scripts/test-dossiers-comptables-db.ts</code> (« retiré, l'acompte rangé se relit sous sa facture ») : vert ; le retiré ignoré : rouge</td>
+</tr>
+<tr>
+<td><code>refusDuVirementConfirme</code> prend <code>acompteFige</code></td>
+<td><code>git grep -n "refusDuVirementConfirme|refusDuVirementRange" -- src</code> : 7 lignes, les deux portes par <code>refusDuVirementRange</code></td>
+<td><code>poserMotif</code>, <code>ligneRecue</code>, la ligne reçue de l'accueil</td>
+<td><code>npx tsx scripts/test-acompte-par-la-banque-db.ts</code> : vert</td>
+</tr>
+<tr>
+<td>le genre <code>acompte</code> des pièces (PDF du dossier, écran du comptable)</td>
+<td><code>git grep -n "\"acompte\"" -- src/server/pdf/dossier-comptable-pdf.ts src/server/dossier-comptable.ts "src/app/comptable/[jeton]"</code> : 10 lignes, les <code>switch</code> tenus exhaustifs par <code>tsc</code></td>
+<td>le dossier PDF, <code>/comptable/[jeton]</code></td>
+<td><code>npx tsc --noEmit</code> : 0 erreur ; écrans regardés (« Les contrôles »)</td>
+</tr>
+<tr>
+<td><code>cequiDoitRester</code> garde le devis d'un acompte figé, et le dit</td>
+<td><code>git grep -n "devisAConserver.add" -- src</code> : 3 lieux (factures, devis acceptés, acomptes) ; le devis se lit après les deux autres, pour n'être pas dit deux fois</td>
+<td><code>git grep -ln "apercuSuppressionClient|effacerClient|cequiDoitRester" -- src | wc -l</code> : 10</td>
+<td><code>npx tsx scripts/test-acompte-par-la-banque-db.ts</code> (l'aperçu nomme le devis) et <code>npx tsx scripts/test-retention-effacement.ts</code> (un devis accepté qui porte un acompte se dit une fois) : verts ; sabotés : rouges</td>
+</tr>
+<tr>
+<td><code>refusDuMontant</code>, <code>ecartDesAcomptes</code> (lot 1)</td>
+<td><code>git grep -n "refusDuMontant(" -- src</code> : <code>refusDuPaiement</code> et <code>remettrePaiement</code>, une seule borne</td>
+<td><code>remettrePaiement</code>, la saisie, le FEC</td>
+<td><code>npx tsx scripts/test-exigibilite-tva.ts</code>, <code>test-fec-acomptes.ts</code>, <code>test-tva-d-un-acompte-db.ts</code> : verts ; sabotés : rouges</td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-qui-a-été-fait-autrement-et-pourquoi">Ce qui a été fait autrement, et pourquoi</h2>
+<ul>
+<li><strong>Pour toujours, pas seulement avant l'émission.</strong> Le plan disait « avant la facture ». Une ligne rangée par un dossier arrêté sous son devis, relue après l'émission sous la facture, perdait son numéro « A » et le dossier suivant le redonnait : la ligne reste justifiée par l'acompte, comme la migration 0255 l'écrivait déjà (<em>« sa ligne reste la même après l'émission de la facture »</em>).</li>
+<li><strong>Le texte change, pas la place</strong> (<code>CLAUDE.md</code> §3) : le PDF du dossier et l'écran du comptable disent l'acompte là où ils disaient la facture, dans la même case. Pas de planche pour cela.</li>
+<li><strong>Le devis ne s'ouvre pas</strong> depuis la ligne chez le comptable : l'acompte n'a pas de fichier. La facture d'acompte (lot 3) en sera un.</li>
+</ul>
+<h2 id="les-contrôles">Les contrôles</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Contrôle</th>
+<th>Résultat</th>
+</tr></thead><tbody>
+<tr>
+<td><code>npx tsc --noEmit</code></td>
+<td>0 erreur</td>
+</tr>
+<tr>
+<td>153 suites (lots 1 et 2, commande des inventaires), base montée</td>
+<td>153 vertes sur 153</td>
+</tr>
+<tr>
+<td>suites navigateur : <code>acomptes-notes</code>, <code>acompte-coche</code>, <code>tva-au-paiement</code>, <code>dossiers-comptables-e2e</code>, <code>pour-mon-comptable-e2e</code>, <code>sans-banque-la-suite</code>, <code>acces-comptable-e2e</code>, <code>verification-comptable-e2e</code>, <code>plafond-des-especes</code>, <code>avoir-et-non-payee</code></td>
+<td>10 sur 10 ; après la revue, <code>facture-client-supprime</code>, <code>fiche-client-e2e</code>, <code>importer-pieces</code> et les cinq du comptable et des acomptes : 9 sur 9</td>
+</tr>
+<tr>
+<td>sabotages</td>
+<td>8, tous rouges puis rendus (dont, après la revue, le devis accepté dit deux fois, et l'aperçu muet)</td>
+</tr>
+<tr>
+<td>écrans regardés</td>
+<td>le relevé de décembre (<code>/termines/comptable/2026-12</code>) : la ligne « Acompte du devis n° 2026-000001 », 0 à justifier ; le lien du comptable (<code>/comptable/&lt;jeton&gt;</code>) : la ligne et sa pièce ouverte, « Acompte du devis, reçu avant la facture » ; le PDF du dossier : « A 001 … Acompte du devis n° 2026-000001, reçu avant la facture » ; son FEC : 512 850, 4191 750, 44571 100 ; après la revue, <code>/termines/comptable</code> (rien à justifier), l'aperçu du dossier (« Arrêter et ranger » offert), l'accueil (aucune ligne à répondre), le cabinet (<code>/comptable/clients/&lt;accès&gt;/en-cours?rangee=banque</code> : « Le 3 décembre, acompte du devis n° 2026-000001. ») et la feuille de suppression du client (« n° 2026-000001 : Le devis d'un acompte reçu se conserve 10 ans, comme lui. »)</td>
+</tr>
+<tr>
+<td>Batterie</td>
+<td><strong>pas jouée</strong> : son oui d'abord</td>
+</tr>
+</tbody></table></div>
+<h2 id="la-revue-indépendante">La revue indépendante</h2>
+<p>Le skill <code>revue-des-oublis</code>, une fois, sur le dossier non commité. Dix trouvailles et deux doutes.</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Ce qu'elle a cherché</th>
+<th>Ce qu'elle a trouvé</th>
+<th>Ce que la session en a fait, et ce qu'elle a lu pour le dire</th>
+</tr></thead><tbody>
+<tr>
+<td><code>sed -n 258,324p src/server/repositories/donnees-client.ts</code></td>
+<td>1. le devis gardé n'était pas dit dans l'aperçu, et un devis accepté qui porte un acompte n'y était plus dit comme accepté</td>
+<td>corrigé : le bloc se lit après les devis acceptés et pousse sa pièce « devis-d-un-acompte » ; <code>npx tsx scripts/test-retention-effacement.ts</code> et <code>test-acompte-par-la-banque-db.ts</code>, sabotés : rouges</td>
+</tr>
+<tr>
+<td><code>git status --porcelain</code></td>
+<td>2. la migration 0256 (lot 3) dans le dossier du lot 2</td>
+<td>sortie du dossier avant le commit, elle revient avec le lot 3 : <code>git status --porcelain | grep 0256</code> ne rend rien</td>
+</tr>
+<tr>
+<td><code>sed -n 44420,44423p ARCHITECTURE.md</code>, <code>git grep -n "refusDuMontant(" -- src</code></td>
+<td>3, 4, 5. <code>ARCHITECTURE.md</code> disait « reste au lot 2 », « Remettre » par <code>refusDuPaiement</code>, l'écart « soldée »</td>
+<td>corrigé : <code>grep -n "§757|refusDuMontant" ARCHITECTURE.md</code> ; §757 ajouté</td>
+</tr>
+<tr>
+<td><code>git diff --stat | tail -1</code>, <code>git grep -n "ligneAJustifier(" -- src</code></td>
+<td>6, 7, 8. les nombres des inventaires (21 au lieu de 25, 6 appels au lieu de 7, une commande coupée)</td>
+<td>corrigés ; la commande entière (« Les inventaires ») rend 153 suites, jouées toutes : <code>grep -c VERT RES</code> = 153</td>
+</tr>
+<tr>
+<td><code>npm run niveau</code></td>
+<td>9. cinq écrans atteints non regardés</td>
+<td>regardés tous (<code>npm run voir -- /termines/comptable</code>, l'aperçu, l'accueil ; le cabinet et la feuille de suppression par Playwright) : « Les contrôles »</td>
+</tr>
+<tr>
+<td><code>grep -n "lot 3" docs/lot-acompte-justifie-la-ligne.md</code></td>
+<td>10. le lot 3 reste à faire</td>
+<td>il suit dans cette session, avant de lui proposer la batterie (<code>docs/plan-acomptes-vague-2.md</code>, lot 3)</td>
+</tr>
+<tr>
+<td>ce qu'elle n'a pas pu vérifier : <code>src/lib/exigibilite-tva.ts:255-290</code></td>
+<td>un avoir, aux encaissements, sur une facture couverte par ses acomptes figés</td>
+<td>joué : <code>entreesDuReleve</code> garde 20,00 € à l'acompte (un règlement ordinaire se recalcule à 18,00 €) ; lu : <code>src/lib/fec-import.ts:159</code> et <code>:218</code>, le 44574 garde le débit de l'avoir. Ma TVA et le FEC disent la même chose ; la loi rend la TVA récupérable au remboursement (CGI 272), que l'appli ne note pas : question 13 à sa comptable, pas décidé ici</td>
+</tr>
+<tr>
+<td>ce qu'elle n'a pas pu vérifier : <code>parSaLigne</code> dans <code>src/server/dossier-comptable.ts</code></td>
+<td>le FEC d'une ligne d'acompte payée par virement</td>
+<td>joué : <code>npx tsx scripts/test-dossiers-comptables-db.ts</code>, 512 = 60 une fois ; et le FEC du compte de démonstration : 512 = 850 une fois</td>
+</tr>
+</tbody></table></div>
+<h2 id="la-mesure">La mesure</h2>
+<ul>
+<li>trouvé par la revue : 9 (les trouvailles 1 à 9 ; la dixième est la suite du travail)</li>
+<li>trouvé par le patron après livraison : 0</li>
+</ul>
+<h2 id="ce-qui-reste-ouvert-et-qui-le-tranche">Ce qui reste ouvert, et qui le tranche</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Point</th>
+<th>Qui</th>
+</tr></thead><tbody>
+<tr>
+<td>Le résumé du PDF range la ligne sous « 411 Les paiements des clients » alors que le FEC crédite le 4191 par le règlement : comme pour toute ligne qui remet un règlement (le chèque crédite le 5112)</td>
+<td>sa comptable, si elle le voulait autrement</td>
+</tr>
+<tr>
+<td>Le lot 3, la facture d'acompte</td>
+<td>nous, ensuite</td>
+</tr>
+<tr>
+<td>Question 13 : l'avoir sur une facture couverte par ses acomptes, aux encaissements</td>
+<td>sa comptable</td>
+</tr>
+<tr>
+<td>La feuille de suppression dit « Ses devis … seront détruits » sous un devis gardé ; déjà ainsi pour un devis accepté gardé (<code>FeuilleSuppressionClients.tsx</code>)</td>
+<td>lui, si la phrase le gêne : c'est un choix de mots</td>
+</tr>
+<tr>
+<td>La batterie, puis <code>main</code></td>
+<td>lui : son oui</td>
+</tr>
+</tbody></table></div>
+</main>
+</body>
+</html>

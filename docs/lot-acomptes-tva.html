@@ -345,24 +345,24 @@
 <td>lui, sur une planche ; ou la facture d'acompte du lot 3 le justifiera</td>
 </tr>
 <tr>
-<td>La ligne de banque d'un acompte reçu avant sa facture reste « à justifier »</td>
-<td>lot 2</td>
+<td>~~La ligne de banque d'un acompte reçu avant sa facture reste « à justifier »~~</td>
+<td>fait le 22 décembre : <code>docs/lot-acompte-justifie-la-ligne.md</code></td>
 </tr>
 <tr>
 <td>La facture d'acompte (la B, envoyée par « Envoyer à… »)</td>
 <td>lot 3</td>
 </tr>
 <tr>
-<td>Un acompte noté avant la migration, retiré d'une facture émise, ne se remet toujours pas (« daté d'avant la facture ») : déjà le cas sur <code>main</code> (<code>git show origin/main:src/server/repositories/paiements-facture.ts</code>, <code>remettrePaiement</code>)</td>
-<td>nous, s'il le rencontre : le noter de nouveau sur le chantier</td>
+<td>~~Un acompte retiré d'une facture émise ne se remettait pas (« daté d'avant la facture »)~~</td>
+<td>corrigé le 22 décembre : « Remettre » ne lit que la borne du montant (<code>refusDuMontant</code>, <code>docs/lot-acompte-justifie-la-ligne.md</code>)</td>
 </tr>
 <tr>
-<td>Un avoir émis après coup peut rendre « soldée par ses acomptes » une facture dont le dossier est arrêté : l'écart se déclarerait alors au mois de l'émission, déjà rangé. Même famille que les retraits rétroactifs déjà écrits dans <code>TODO.md</code></td>
-<td>lui, si le cas se présente</td>
+<td>~~Un avoir émis après coup pouvait réécrire l'écart du mois d'émission~~</td>
+<td>corrigé le 22 décembre : l'écart se lit sur la facture émise, sans ses avoirs ; la baisse de l'avoir aux encaissements devient la question 13 à sa comptable</td>
 </tr>
 <tr>
-<td>Un devis qui justifie un acompte peut s'effacer avec son client tant qu'il n'est pas accepté ; la TVA figée garde son numéro</td>
-<td>sa comptable, si la pièce est demandée</td>
+<td>~~Un devis qui justifie un acompte pouvait s'effacer avec son client~~</td>
+<td>corrigé le 22 décembre : il reste, et l'aperçu le dit (<code>cequiDoitRester</code>)</td>
 </tr>
 </tbody></table></div>
 </main>

@@ -243,11 +243,13 @@ export function categorieProposee(l: {
   motif: Motif | null;
   natureDuTicket: NatureAchat | null;
   factureEmise: boolean;
+  /** L'entrée apporte un acompte reçu avant sa facture : de l'argent de client, au 4191 par son règlement. */
+  acompteRecu: boolean;
 }): CleCompta {
   if (l.sens === "entree") {
     // Une facture faite hors de Cause que le client paie est une vente comme
     // une autre : son argent va au client, jamais en « remboursement ».
-    if (l.factureEmise || l.justification === "facture_hors_atlas") return "clients";
+    if (l.factureEmise || l.acompteRecu || l.justification === "facture_hors_atlas") return "clients";
     switch (l.motif) {
       case "perso":
         return "apport";

@@ -101,6 +101,7 @@ export type PieceDeLaLigne = {
   factureRecue: { societe: string } | null;
   pieceJointe: object | null;
   factureEmise: { numero: string } | null;
+  acompteRecu: { devis: string } | null;
 };
 
 /**
@@ -118,7 +119,13 @@ export function motDeLaPiece(l: PieceDeLaLigne): string {
   if (l.justification === "ticket_perdu") return "Ticket perdu";
   if (l.justification === "motif" && l.motif) return libelleMotif(l.motif, l.sens);
   if (l.factureEmise) return `Facture ${l.factureEmise.numero}`;
+  if (l.acompteRecu) return motDeLAcompte(l.acompteRecu);
   return "Aucune pièce";
+}
+
+/** « Acompte du devis n° D-2026-018 » : ce qui justifie une ligne qui apporte un acompte avant sa facture. */
+export function motDeLAcompte(a: { devis: string }): string {
+  return `Acompte du devis n° ${a.devis}`;
 }
 
 /** Ce que le mot ne dit pas : le fournisseur d'un ticket ou d'une facture reçue. */

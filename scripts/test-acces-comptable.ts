@@ -158,6 +158,7 @@ const ligne = (x: Partial<LigneEnCours>): LigneEnCours => ({
   factureRecue: null,
   pieceJointe: null,
   factureEmise: null,
+  acompteRecu: null,
   aJustifier: false,
   piece: false,
   origine: "banque",

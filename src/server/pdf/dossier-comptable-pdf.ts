@@ -11,7 +11,7 @@ import { couleurDe, nomCategorie, type CleCompta } from "@/lib/categories-compta
 import { colonneDuPaiement, ecritSurSonCompte, estUneDepense, libelleAvecLApport, ordreDesCategories, tauxDuRegistre, tauxEnMots, tvaAuTaux, type LigneComptable, type RangDuRegistre } from "@/lib/dossier-du-comptable";
 import { mentionFranchise } from "@/lib/franchise-tva";
 import { motDuTicket } from "@/lib/achat-tva";
-import { libelleMotif, suiteDeLaPiece, ecartSignale, totalSigne, type Categorie, type Ecart, type Motif } from "@/lib/pour-mon-comptable";
+import { libelleMotif, motDeLAcompte, suiteDeLaPiece, ecartSignale, totalSigne, type Categorie, type Ecart, type Motif } from "@/lib/pour-mon-comptable";
 import { duJourAuJour, duJourAuJourEnEntier, jourDeLettre, jourEtMoisEnChiffres, jourNumerique } from "@/lib/jour";
 import { periodeDuDossier } from "@/lib/acces-comptable";
 import { enCapitale } from "@/lib/capitale";
@@ -64,6 +64,8 @@ export type PieceDeLaLigne =
     }
   | { genre: "facture"; societe: string; nom: string; totalTtc: string | null; fichier: Fichier | null }
   | { genre: "facture-emise"; numero: string }
+  /** Un acompte reçu avant sa facture : son devis le justifie (vague 2 des acomptes). */
+  | { genre: "acompte"; devis: string }
   /** Une facture faite hors de Cause (migration 0150) : son total lu, ou tapé, et son fichier. */
   | { genre: "facture-hors-atlas"; sortie?: boolean; totalTtc: string | null; fichier: Fichier | null };
 
@@ -482,6 +484,7 @@ function rangsDeLaPiece(piece: PieceDeLaLigne, p: Polices): Rang[] | null {
     case "facture-hors-atlas":
       return [nom(piece.sortie ? "Facture du fournisseur" : "Facture faite hors de Cause"), { genre: "blanc", h: 5 }, totalTtc(piece.totalTtc)];
     case "facture-emise":
+    case "acompte":
       return null;
   }
 }
@@ -527,6 +530,8 @@ function nomDeLaPiece(piece: PieceDeLaLigne): string {
       return piece.sortie ? "Facture du fournisseur" : "Facture faite hors de Cause";
     case "facture-emise":
       return `Facture ${piece.numero}`;
+    case "acompte":
+      return motDeLAcompte(piece);
   }
 }
 
@@ -560,6 +565,12 @@ function planifier(l: LignePourLeDossier, p: Polices, vignette: Embarque | null)
       { t: nomDeLaPiece(l.piece), police: p.gras, teinte: ENCRE },
       ...(suite ? [{ t: suite, police: p.gras, teinte: teinteDeLaSuite }] : []),
       { t: ", émise par Cause", police: p.sans, teinte: ENCRE },
+    ];
+  } else if (l.piece?.genre === "acompte") {
+    phrase = [
+      { t: nomDeLaPiece(l.piece), police: p.gras, teinte: ENCRE },
+      ...(suite ? [{ t: suite, police: p.gras, teinte: teinteDeLaSuite }] : []),
+      { t: ", reçu avant la facture", police: p.sans, teinte: ENCRE },
     ];
   } else if (!l.piece && l.ticketPerdu) {
     phrase = [{ t: "Ticket perdu, mention validée. TVA non déduite.", police: p.oblique, teinte: SORTIE }];
@@ -1230,6 +1241,7 @@ function sansSonFichier(piece: PieceDeLaLigne | null): PieceDeLaLigne | null {
     case "facture-hors-atlas":
       return { ...piece, fichier: null };
     case "facture-emise":
+    case "acompte":
       return piece;
   }
 }

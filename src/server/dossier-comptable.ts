@@ -1,4 +1,4 @@
-import { arretQuiRange, avantLeDossier, fenetreDuDossierRange, gardeJusquAu, libelleMotif, refusDArret, refusDExercice, refusDuDossierCompose, texteDeLaLigne, titreDeLaPiece, type FenetreDuDossier } from "@/lib/pour-mon-comptable";
+import { arretQuiRange, avantLeDossier, fenetreDuDossierRange, gardeJusquAu, libelleMotif, motDeLAcompte, refusDArret, refusDExercice, refusDuDossierCompose, texteDeLaLigne, titreDeLaPiece, type FenetreDuDossier } from "@/lib/pour-mon-comptable";
 import { MOIS_FIN_PAR_DEFAUT } from "@/lib/exercice";
 import { categorieDeLaLigneComptable, numeroDuCompte, situationDe, lireNumerosChoisis, type CleCompta } from "@/lib/categories-comptables";
 import {
@@ -13,6 +13,7 @@ import {
   registreDesVentes,
   acompteFige,
   reglementDe,
+  reglementDeLAcompte,
   type ChiffresDeLaPiece,
   type FactureDuDossier,
   type Justificatif,
@@ -125,6 +126,7 @@ function justificatifDe(l: LigneDuReleve): { genre: Justificatif; mots: string }
   if (l.justification === "facture" && l.factureRecue) return { genre: "facture", mots: `Facture ${l.factureRecue.societe}, ${l.factureRecue.nom}` };
   if (l.justification === "facture_hors_atlas") return { genre: "facture-hors-cause", mots: l.sens === "sortie" ? "Facture du fournisseur" : "Facture faite hors de Cause" };
   if (l.factureEmise) return { genre: "facture-emise", mots: `Facture ${l.factureEmise.numero}, émise par Cause` };
+  if (l.acompteRecu) return { genre: "acompte", mots: `${motDeLAcompte(l.acompteRecu)}, reçu avant la facture` };
   if (l.justification === "ticket_perdu") return { genre: "perdu", mots: "Ticket perdu, mention validée" };
   return { genre: "motif", mots: l.motif ? `Par sa nature : ${libelleMotif(l.motif, l.sens).toLocaleLowerCase("fr-FR")}` : "Par sa nature" };
 }
@@ -152,6 +154,7 @@ function categorieDe(l: LigneDuReleve): CleCompta {
     motif: l.motif,
     natureDuTicket: l.ticket?.nature ?? null,
     factureEmise: l.factureEmise !== null,
+    acompteRecu: l.acompteRecu !== null,
     choisie: l.categorieChoisie,
   });
 }
@@ -245,7 +248,9 @@ async function pourLeDossier(l: LigneDuReleve, ref: string, x: Contexte, ecritur
           ? { genre: "facture-hors-atlas", sortie: l.sens === "sortie", totalTtc: l.pieceJointe.total, fichier: await original(l) }
           : l.factureEmise
             ? { genre: "facture-emise", numero: l.factureEmise.numero }
-            : null;
+            : l.acompteRecu
+              ? { genre: "acompte", devis: l.acompteRecu.devis }
+              : null;
 
   return {
     ref,
@@ -257,7 +262,7 @@ async function pourLeDossier(l: LigneDuReleve, ref: string, x: Contexte, ecritur
     cle,
     compte: numeroDuCompte(cle, x.situation, x.choisis),
     compteTva: cleTva && montants.tva > 0 ? numeroDuCompte(cleTva, x.situation, x.choisis) : null,
-    tiers: l.ticket?.fournisseur ?? l.factureRecue?.societe ?? facture?.client ?? l.contrepartie ?? null,
+    tiers: l.ticket?.fournisseur ?? l.factureRecue?.societe ?? facture?.client ?? l.acompteRecu?.client ?? l.contrepartie ?? null,
     pieceDate: l.justification === "ticket" && l.ticket ? l.ticket.dateAchat : null,
     // Un ticket écrit par sa pièce passe au journal des achats, comme une
     // facture reçue : à sa date, puis payé (`achats-par-la-piece.ts`).
@@ -267,7 +272,7 @@ async function pourLeDossier(l: LigneDuReleve, ref: string, x: Contexte, ecritur
     // Sa part d'apport se sait quand la caisse du dossier a été parcourue.
     ...(ecriture !== null && "seul" in ecriture ? { sansLigne: { paiement: ecriture.seul, apport: 0 } } : {}),
     ...(paye ? { piecePayee: { dejaEcrit: ecriture.ligne === "deja-paye" } } : {}),
-    facture: facture && l.factureEmise ? reglementDe(facture, l.factureEmise.paiementId) : null,
+    facture: facture && l.factureEmise ? reglementDe(facture, l.factureEmise.paiementId) : l.acompteRecu ? reglementDeLAcompte({ ...l.acompteRecu, montant: enCentimes(l.acompteRecu.montant) }, 0) : null,
     justificatif: justificatif.genre,
     pieceEnMots: justificatif.mots,
     piece,

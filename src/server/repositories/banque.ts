@@ -450,10 +450,22 @@ async function virementDeLaLigne(
     .onConflictDoNothing({ target: [virementsRecus.entrepriseId, virementsRecus.cle] });
   const [v] = await tx.select().from(virementsRecus).where(eq(virementsRecus.cle, m.cle)).for("update");
   if (!v) return { ok: false as const, raison: "Ce virement est introuvable." };
-  if (v.etat === "confirme") return { ok: false as const, raison: refusDuVirementConfirme(v) };
+  if (v.etat === "confirme") return { ok: false as const, raison: await refusDuVirementRange(tx, v) };
   const fige = await refusDuOuiApresLArret(tx, v);
   if (fige) return { ok: false as const, raison: fige };
   return { ok: true as const, virement: v };
+}
+
+/**
+ * Le refus d'un virement déjà rangé par un « oui » : ce qu'il paie, et si
+ * l'acompte qu'il apporte a figé sa TVA (il se justifie alors lui-même). Une
+ * seule lecture pour la ligne reçue et pour le motif (`refusDuOui`).
+ */
+export async function refusDuVirementRange(tx: DbOrTx, v: Pick<typeof virementsRecus.$inferSelect, "factureId" | "paiementId">): Promise<string> {
+  const [p] = v.paiementId
+    ? await tx.select({ tva: paiementsFacture.tvaDeLAcompte }).from(paiementsFacture).where(eq(paiementsFacture.id, v.paiementId)).limit(1)
+    : [];
+  return refusDuVirementConfirme({ factureId: v.factureId, acompteFige: Boolean(p?.tva) });
 }
 
 /**
