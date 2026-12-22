@@ -51,9 +51,9 @@ const GESTES = `
     }
   }, true);
   // La feuille d'un achat s'ouvre sous la tête de la planche, pas par-dessus :
-  // les étapes restent à portée du doigt. pansement assumé : le même calage vit
-  // dans trois autres planches ; il remonte dans le composeur commun
-  // (scripts/planche-figee/composer.mjs) au prochain lot de niveau 2, TODO.md.
+  // les étapes restent à portée du doigt. pansement assumé : le composeur commun
+  // le porte depuis le 22 décembre 2026 (option sujets), cette copie reste tant
+  // que la planche n'est pas redessinée, TODO.md.
   const tete = document.querySelector(".planche-tete");
   const caler = () => document.querySelectorAll("[data-planche] .fixed.inset-0.z-40").forEach((o) => {
     o.style.top = tete.offsetHeight + "px";

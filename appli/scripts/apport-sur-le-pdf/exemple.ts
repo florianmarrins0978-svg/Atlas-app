@@ -21,14 +21,10 @@ import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
 import { charte } from "../../../src/lib/chartes";
 import { composerDossierComptable, type LignePourLeDossier } from "../../../src/server/pdf/dossier-comptable-pdf";
 import type { RangDuRegistre } from "../../../src/lib/dossier-du-comptable";
+import { l, ticket } from "../_lignes-du-dossier-fictif";
 
 const S = process.argv[2]!;
 mkdirSync(S, { recursive: true });
-
-const base = { tvaNonLue: false, tiers: null, pieceDate: null, achat: true, facture: null, justificatif: "ticket" as const, pieceEnMots: "Ticket", ticketPerdu: false, motif: null, ecart: { genre: "inconnu" as const } };
-const ticket = (fournisseur: string, date: string, totalTtc: string, tva: string) => ({ genre: "ticket" as const, fournisseur, facture: false, date, totalTtc, tva, photo: null, photoNette: null, lignes: null });
-const l = (x: Partial<LignePourLeDossier> & { ref: string; jour: string; libelle: string; ttc: number }): LignePourLeDossier =>
-  ({ sens: "sortie", ht: x.ttc, tva: 0, cle: "aClasser", compte: "471", compteTva: null, piece: null, ...base, ...x }) as LignePourLeDossier;
 
 const quincaillerie = ticket("Quincaillerie Martin", "2026-12-10", "380.00", "63.33");
 const lignes = (variante: "aujourdhui" | "a" | "b"): LignePourLeDossier[] => [
