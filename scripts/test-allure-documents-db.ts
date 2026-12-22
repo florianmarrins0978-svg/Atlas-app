@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { pool, db } from "../src/server/db/client";
 import { nettoyerBase } from "./_test-db";
+import { habiller, leSien } from "./_allures";
 import {
   creerEntreprise,
-  mettreAJourEntreprise,
   allureDesDocuments,
   getEntreprise,
 } from "../src/server/repositories/entreprises";
@@ -46,7 +46,7 @@ async function main() {
   await essai("une entreprise neuve n'a AUCUNE allure : ses devis sont ceux d'avant", async () => {
     await nettoyerBase();
     const { ctx, entrepriseId } = await monter("Neuve");
-    const lu = await allureDesDocuments(db, entrepriseId);
+    const lu = await allureDesDocuments(db, entrepriseId, "devis");
     assert.equal(lu.allure, null, "une entreprise neuve porte déjà une allure");
     assert.equal(lu.logo, null);
     void ctx;
@@ -55,10 +55,10 @@ async function main() {
   await essai("une allure réglée se relit telle quelle", async () => {
     await nettoyerBase();
     const { ctx, entrepriseId } = await monter("Réglée");
-    await mettreAJourEntreprise(ctx, {
+    await habiller(ctx, {
       allure: { typographie: "merriweather", fond: "#1c2b1c", accent: "#d8c48a" },
     });
-    const lu = await allureDesDocuments(db, entrepriseId);
+    const lu = await allureDesDocuments(db, entrepriseId, "devis");
     assert.deepEqual(lu.allure, { typographie: "merriweather", fond: "#1c2b1c", accent: "#d8c48a" });
   });
 
@@ -69,26 +69,26 @@ async function main() {
     // ne les atteindrait plus, et personne ne saurait pourquoi.
     await nettoyerBase();
     const { ctx, entrepriseId } = await monter("Revenue au défaut");
-    await mettreAJourEntreprise(ctx, {
+    await habiller(ctx, {
       allure: { typographie: "merriweather", fond: "#ffffff", accent: "#6e2433" },
     });
-    await mettreAJourEntreprise(ctx, { allure: { ...ALLURE_PAR_DEFAUT } });
+    await habiller(ctx, { allure: { ...ALLURE_PAR_DEFAUT } });
 
     const e = await getEntreprise(ctx);
     assert.equal(e?.docTypographie, null, "la typographie par défaut a été écrite en clair");
     assert.equal(e?.docFond, null, "le fond par défaut a été écrit en clair");
     assert.equal(e?.docAccent, null, "l'accent par défaut a été écrit en clair");
-    assert.equal((await allureDesDocuments(db, entrepriseId)).allure, null);
+    assert.equal((await allureDesDocuments(db, entrepriseId, "devis")).allure, null);
   });
 
   await essai("`null` remet l'allure d'aujourd'hui — son bouton « revenir »", async () => {
     await nettoyerBase();
     const { ctx, entrepriseId } = await monter("Remise à zéro");
-    await mettreAJourEntreprise(ctx, {
+    await habiller(ctx, {
       allure: { typographie: "lato", fond: "#000000", accent: "#ffffff" },
     });
-    await mettreAJourEntreprise(ctx, { allure: null });
-    assert.equal((await allureDesDocuments(db, entrepriseId)).allure, null);
+    await habiller(ctx, { allure: null });
+    assert.equal((await allureDesDocuments(db, entrepriseId, "devis")).allure, null);
   });
 
   await essai("une couleur qui ne s'écrit pas retombe sur le défaut, sans lever", async () => {
@@ -97,10 +97,10 @@ async function main() {
     // son écran (`AGENTS.md`). Le dépôt normalise donc AVANT d'écrire.
     await nettoyerBase();
     const { ctx, entrepriseId } = await monter("Saisie de travers");
-    await mettreAJourEntreprise(ctx, {
+    await habiller(ctx, {
       allure: { typographie: "police-inconnue", fond: "bleu roi", accent: "#2f3b2f" },
     });
-    const lu = await allureDesDocuments(db, entrepriseId);
+    const lu = await allureDesDocuments(db, entrepriseId, "devis");
     assert.ok(lu.allure, "rien n'a été écrit");
     assert.equal(lu.allure.fond, ALLURE_PAR_DEFAUT.fond);
     assert.equal(lu.allure.typographie, ALLURE_PAR_DEFAUT.typographie);
@@ -112,10 +112,8 @@ async function main() {
     // plutôt que de ne pas sortir du tout : c'est le devis du client.
     await nettoyerBase();
     const { ctx, entrepriseId } = await monter("Logo fantôme");
-    await mettreAJourEntreprise(ctx, {
-      logo: { storageKey: "entreprises/inexistant/logo/rien.png", mime: "image/png" },
-    });
-    const lu = await allureDesDocuments(db, entrepriseId);
+    await habiller(ctx, leSien("entreprises/inexistant/logo/rien.png"));
+    const lu = await allureDesDocuments(db, entrepriseId, "devis");
     assert.equal(lu.logo, null, "un logo a été rendu alors que le fichier n'existe pas");
   });
 
@@ -125,11 +123,11 @@ async function main() {
     await nettoyerBase();
     const a = await monter("Chez Dupont");
     const b = await monter("Chez Martin");
-    await mettreAJourEntreprise(a.ctx, {
+    await habiller(a.ctx, {
       allure: { typographie: "merriweather", fond: "#1c2b1c", accent: "#d8c48a" },
     });
     // Lue depuis le contexte de B, la ligne de A ne doit rien rendre.
-    const vueDeB = await allureDesDocuments(db, a.entrepriseId);
+    const vueDeB = await allureDesDocuments(db, a.entrepriseId, "devis");
     void vueDeB; // `db` traverse : c'est la lecture APPLICATIVE qui doit borner.
     const sienne = await getEntreprise(b.ctx);
     assert.equal(sienne?.docTypographie, null, "B porte le réglage de A");

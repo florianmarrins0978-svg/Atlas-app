@@ -26,6 +26,7 @@ import {
 } from "../src/server/repositories/fermeture-compte";
 import { noterAcompteDuChantier, noterPaiement } from "../src/server/repositories/paiements-facture";
 import { acomptesAttendus, ajouterVirements, confirmerAcompte, virementsDepuis } from "../src/server/repositories/banque";
+import { reglerUnDocument, reprendreLeDevis, validerLesAllures } from "../src/server/repositories/allures-documents";
 import type { ChoixFactures } from "../src/lib/fermeture-compte";
 import { versJourIso, ajouterJours } from "../src/lib/disponibilites";
 import { echeanceConservation } from "../src/lib/conservation";
@@ -366,6 +367,14 @@ async function main() {
   await ajouterVirements(efface, [{ cle: "c1:ACOMPTE", date: jourIso(new Date()), montant: acompteDuProspect.reste, payeur: null, libelle: "VIR M PROSPECT" }]);
   const [virementDuProspect] = await virementsDepuis(efface, jourIso(new Date()));
   assert.deepEqual(await confirmerAcompte(efface, virementDuProspect.id, acompteDuProspect), { ok: true, sur: "chantier", rattache: false, moyen: "virement" });
+  // Les images de sa facture vivent dans un `jsonb` (migration 0253), hors de
+  // `FICHIERS_PAR_TABLE` : sans leur mise en file, leurs octets restent au dépôt.
+  const IMAGE_PARTAGEE = `entreprises/${efface.entrepriseId}/logo/partage.png`;
+  const IMAGE_DE_FACTURE = `entreprises/${efface.entrepriseId}/fond/facture.png`;
+  await reglerUnDocument(efface, "devis", (r) => ({ ...r, logos: [{ id: null, cle: IMAGE_PARTAGEE, mime: "image/png" }] }));
+  await reprendreLeDevis(efface);
+  await reglerUnDocument(efface, "facture", (r) => ({ ...r, fond: { cle: IMAGE_DE_FACTURE, mime: "image/png" } }));
+  await validerLesAllures(efface);
   await repondre(efface, "effacer");
   await repondre(garde, "garder");
   await fermerIlYA(efface, 31);
@@ -373,7 +382,7 @@ async function main() {
   const avantEffacer = await lignesParTable(efface);
 
   await test("le montage d'« effacer » porte de quoi mesurer : facture, devis, journal des paiements", async () => {
-    for (const t of ["factures", "devis", "clients", "chantiers", "paiements_facture", "journal_des_paiements", "acomptes_devis", "virements_recus"]) {
+    for (const t of ["factures", "devis", "clients", "chantiers", "paiements_facture", "journal_des_paiements", "acomptes_devis", "virements_recus", "allures_documents"]) {
       assert.ok((avantEffacer[t] ?? 0) > 0, `rien dans ${t} avant la purge : la mesure ne prouverait rien`);
     }
   });
@@ -438,6 +447,13 @@ async function main() {
     assert.ok(rows[0]?.reste, "le compte n'a pas reçu sa date : il repasserait");
     // Compté avec son contexte : `membres_entreprise` est sous RLS.
     assert.ok((apres.membres_entreprise ?? 0) >= 1, "le patron ne pourrait plus se connecter pour lire ses factures Cause");
+  });
+
+  await test("les images de l'allure de sa facture partent en file, sauf celle que son entreprise porte encore", async () => {
+    const { rows } = await pool.query<{ cle: string }>("SELECT storage_key AS cle FROM fichiers_a_purger WHERE storage_key = ANY($1)", [
+      [IMAGE_PARTAGEE, IMAGE_DE_FACTURE],
+    ]);
+    assert.deepEqual(rows.map((r) => r.cle), [IMAGE_DE_FACTURE]);
   });
 
   await test("le compte qui a répondu « garder » garde sa facture, son devis accepté et son journal", async () => {

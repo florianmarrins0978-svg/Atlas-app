@@ -26,6 +26,7 @@ import { withEntreprise } from "../src/server/db/with-entreprise";
 import { factures } from "../src/server/db/schema";
 import { eq } from "drizzle-orm";
 import { nettoyerBase, prouverIdentite } from "./_test-db";
+import { habiller } from "./_allures";
 import { sql } from "drizzle-orm";
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -304,7 +305,7 @@ async function main() {
 
   await test("UNE FACTURE PARTIE NE CHANGE PLUS D'ASPECT — sa règle du 4 septembre", async () => {
     const ctx = await contexte("allure-figee");
-    await entreprisesRepo.mettreAJourEntreprise(ctx, {
+    await habiller(ctx, {
       allure: { typographie: "inter", fond: "#101010", accent: "#c0392b" },
     });
 
@@ -314,7 +315,7 @@ async function main() {
     const envoi = await creerEnvoiFacture(ctx, facture.id, "sms", MAINTENANT);
 
     // Six mois plus tard, il refait l'allure de ses documents.
-    await entreprisesRepo.mettreAJourEntreprise(ctx, {
+    await habiller(ctx, {
       allure: { typographie: "lato", fond: "#ffffff", accent: "#1a5c2e" },
     });
 
@@ -393,7 +394,7 @@ async function main() {
 
   await test("son allure de documents arrive jusqu'à la page du client", async () => {
     const ctx = await contexte("allure-reglee");
-    await entreprisesRepo.mettreAJourEntreprise(ctx, {
+    await habiller(ctx, {
       allure: { typographie: "inter", fond: "#101010", accent: "#c0392b" },
     });
 

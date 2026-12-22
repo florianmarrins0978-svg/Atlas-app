@@ -479,7 +479,7 @@ export const FICHES_REGLAGES: FicheModeEmploi[] = [
     ou: `${R}, puis Devis & factures, puis L'allure de mes devis`,
     intitule: "Mettre, changer ou retirer ses logos sur les devis et factures",
     motsCles: ["logo", "logos", "plusieurs", "image", "marque", "entete", "mettre", "changer", "retirer", "ajouter"],
-    geste: "Touchez « Ajouter un logo ». Chacun se remplace par « Changer » ou s'enlève par « Retirer ».",
+    geste: "Touchez « Ajouter un logo ». Chacun se remplace par « Changer » ou s'enlève par « Retirer ». Touchez ensuite « Valider ».",
     reserve: "Quatre logos au plus. PNG ou JPEG, 1,5 Mo au plus.",
     source: "src/app/reglages/documents/allure/AllureClient.tsx",
     preuves: ['libelle="Ajouter un logo"', "Changer", "Retirer", "Quatre logos au plus.", "PNG ou JPEG, 1,5 Mo au plus."],
@@ -493,9 +493,23 @@ export const FICHES_REGLAGES: FicheModeEmploi[] = [
     geste:
       "Touchez la police voulue, puis choisissez le « Fond de page » et la « Couleur d'accent ». " +
       "« Revenir aux réglages d'aujourd'hui » annule tout.",
-    reserve: "Tout s'enregistre au fur et à mesure.",
+    reserve: "Rien ne change sur vos documents avant « Valider ».",
     source: "src/app/reglages/documents/allure/AllureClient.tsx",
     preuves: ['titre="Fond de page"', "titre=\"Couleur d'accent\"", "Revenir aux réglages d&apos;aujourd&apos;hui"],
+  },
+  {
+    id: "reglages-allure-facture",
+    ecran: "L'allure de mes devis",
+    ou: `${R}, puis Devis & factures, puis L'allure de mes devis`,
+    intitule: "Donner à la facture la même allure que le devis, ou la sienne",
+    motsCles: ["meme", "chose", "pareil", "identique", "copier", "allure", "valider"],
+    geste:
+      "Touchez « La même chose pour la facture » : elle reprend les logos, les places, les couleurs, la police et le fond du devis. " +
+      "Pour la régler à part, touchez « Facture » au-dessus de l'aperçu. « Valider les deux » met le tout sur vos documents.",
+    reserve: "Réservé au patron. Les factures déjà envoyées ne changent pas.",
+    source: "src/app/reglages/documents/allure/AllureClient.tsx",
+    preuves: ['"La même chose pour la facture"', '{ valeur: "facture", repere: "allure-document-facture", contenu: "Facture" }'],
+    ailleurs: [{ source: "src/lib/reglages-du-papier.ts", preuves: ['"Valider les deux"'] }],
   },
   // --- Équipe ---------------------------------------------------------------
   {
@@ -988,16 +1002,16 @@ export const FICHES_REGLAGES: FicheModeEmploi[] = [
     // enseigne un geste mort est pire qu'une page vide, puisqu'on le suit.
     ecran: "L'allure de mes devis",
     ou: "Réglages, puis Devis & factures, puis L'allure de mes devis",
-    intitule: "Reprendre l'allure de son ancien devis en le photographiant",
+    intitule: "Reprendre l'allure de son ancien devis ou de sa facture en photo",
     motsCles: ["photo", "photographier", "allure", "couleur", "police", "logo", "devis", "reprendre", "modele"],
-    geste: "Ouvrez « L’allure de mes devis », appuyez sur « Photographier mon devis » et choisissez l'appareil photo ou la photothèque.",
+    geste: "Ouvrez « L’allure de mes devis », appuyez sur « Photographier mon devis » ou « Photographier ma facture », choisissez l'appareil photo ou la photothèque, puis « Valider ».",
     // **Le logo se reprend depuis sa planche du 16 décembre 2026** : la fiche
     // disait « ni le logo », et l'assistant l'aurait répété (`ARCHITECTURE.md` §746).
     reserve:
-      "Le logo, les couleurs, la police et les mentions sont repris ; ni les lignes, ni les prix. " +
+      "Le logo, les couleurs et la police sont repris ; les mentions, du devis seulement ; ni les lignes, ni les prix. " +
       "Le logo de la photo ne remplace le vôtre que si vous touchez « Prendre ce logo ».",
     source: "src/app/reglages/documents/allure/AllureClient.tsx",
-    preuves: ["Photographier mon devis", "Prendre ce logo", "Garder le mien"],
+    preuves: ["Photographier mon devis", "Photographier ma facture", "Prendre ce logo", "Garder le mien"],
   },
   {
     id: "reglages-equipe",

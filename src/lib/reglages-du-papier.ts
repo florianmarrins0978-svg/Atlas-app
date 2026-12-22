@@ -1,0 +1,259 @@
+import { estLAllureParDefaut, normaliserAllure, type Allure } from "./allure-documents";
+import { placesDeLaPhoto, type CadreDeLaPage } from "./logo-de-la-photo";
+import {
+  apresLeChangementDe,
+  apresLeRetrait,
+  avecUnLogoEnPlus,
+  estUnIdentifiantDeLogo,
+  fondAvecUneAutreImage,
+  fondDuJour,
+  lirePlaces,
+  LOGOS_AU_PLUS,
+  type LogoPose,
+  type PlaceDuLogo,
+  type PlacesDuPapier,
+  type TailleImage,
+} from "./places-du-papier";
+
+/**
+ * CE QUE LE DEVIS PORTE, ET CE QUE LA FACTURE PORTE, chacun entier : couleurs,
+ * police, logos, places, fond de page. Sa demande du 22 décembre 2026
+ * (`appli/soignee/la-meme-chose-pour-la-facture.html`) : *« ce que je veux pour
+ * le devis, je veux la même chose pour la facture. Et après, on peut également
+ * le régler pour la facture. Et ensuite, on valide les deux »*.
+ *
+ * Il règle un BROUILLON ; ses documents ne changent qu'à « Valider ». Les
+ * règles vivent ici, pures ; `allures-documents.ts` les range.
+ */
+export const DOCUMENTS_HABILLES = ["devis", "facture"] as const;
+export type DocumentHabille = (typeof DOCUMENTS_HABILLES)[number];
+
+export const estUnDocumentHabille = (v: unknown): v is DocumentHabille => v === "devis" || v === "facture";
+
+export type ImageRangee = { cle: string; mime: string };
+/** Un logo et son image. `id` à `null` : le sien, le premier. */
+export type LogoRange = { id: string | null } & ImageRangee;
+
+export type ReglagesDuPapier = {
+  /** `null` : rien de réglé, le document suit la charte (`allure-documents.ts`). */
+  allure: Allure | null;
+  /** Ses logos, le sien d'abord. */
+  logos: LogoRange[];
+  places: PlacesDuPapier | null;
+  /** L'image propre du fond de page, ou `null` : il porte son logo. */
+  fond: ImageRangee | null;
+};
+
+/** Ce que les écrans reçoivent : l'allure toujours entière, et les images par leur clé. */
+export type ReglagesMontres = { allure: Allure; logos: LogoPose[]; places: PlacesDuPapier | null; fond: string | null };
+
+/** Les deux documents, tels que réglés, et ceux qui attendent « Valider ». */
+export type AlluresMontrees = { reglages: Record<DocumentHabille, ReglagesMontres>; aValider: DocumentHabille[] };
+
+/** Ce que la base porte : ce qui s'imprime, et ce qui attend d'être validé. */
+export type EtatsDuPapier = {
+  valide: Record<DocumentHabille, ReglagesDuPapier>;
+  brouillon: Partial<Record<DocumentHabille, ReglagesDuPapier>>;
+};
+
+const objet = (v: unknown): Record<string, unknown> => (v && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, unknown>) : {});
+
+function lireImage(v: unknown): ImageRangee | null {
+  const { cle, mime } = objet(v);
+  return typeof cle === "string" && cle !== "" && typeof mime === "string" && mime !== "" ? { cle, mime } : null;
+}
+
+/** L'allure telle que la base la garde : le défaut s'écrit `null`, jamais en clair. */
+export function allureAEcrire(saisie: Partial<Allure> | null): Allure | null {
+  if (saisie === null) return null;
+  const a = normaliserAllure(saisie);
+  return estLAllureParDefaut(a) ? null : a;
+}
+
+/** Les réglages relus de la base : rien n'est cru sur parole. */
+export function lireReglages(brut: unknown): ReglagesDuPapier {
+  const r = objet(brut);
+  const logos = (Array.isArray(r.logos) ? r.logos : []).flatMap((l): LogoRange[] => {
+    const image = lireImage(l);
+    const { id } = objet(l);
+    return image && (id === null || estUnIdentifiantDeLogo(id)) ? [{ id, ...image }] : [];
+  });
+  return {
+    allure: allureAEcrire(r.allure && typeof r.allure === "object" ? (r.allure as Partial<Allure>) : null),
+    logos: logos.slice(0, LOGOS_AU_PLUS),
+    places: lirePlaces(r.places),
+    fond: lireImage(r.fond),
+  };
+}
+
+// La base rend un objet dans un autre ordre de clés que celui qu'on lui a
+// donné : deux réglages se comparent dans un ordre constant.
+const enTexte = (v: unknown): string =>
+  JSON.stringify(v, (_, x) =>
+    x && typeof x === "object" && !Array.isArray(x)
+      ? Object.fromEntries(Object.entries(x as Record<string, unknown>).sort(([a], [b]) => (a < b ? -1 : 1)))
+      : x
+  );
+
+export const reglagesPareils = (a: ReglagesDuPapier | ReglagesMontres, b: ReglagesDuPapier | ReglagesMontres) => enTexte(a) === enTexte(b);
+
+export const clesDesReglages = (r: ReglagesDuPapier): string[] => [...r.logos.map((l) => l.cle), ...(r.fond ? [r.fond.cle] : [])];
+
+/** Toutes les images qu'un document, validé ou en brouillon, porte encore. */
+export const clesDesEtats = (e: EtatsDuPapier): string[] =>
+  DOCUMENTS_HABILLES.flatMap((d) => [e.valide[d], e.brouillon[d]].flatMap((r) => (r ? clesDesReglages(r) : [])));
+
+/** Ce qu'il voit et règle : son brouillon, sinon ce que ses documents portent. */
+export const reglagesCourants = (e: EtatsDuPapier, d: DocumentHabille): ReglagesDuPapier => e.brouillon[d] ?? e.valide[d];
+
+/** Un brouillon redevenu pareil à ce qui s'imprime n'est plus un brouillon : rien à valider. */
+export function avecLeBrouillon(e: EtatsDuPapier, d: DocumentHabille, r: ReglagesDuPapier): EtatsDuPapier {
+  const propre = lireReglages(r);
+  const brouillon = { ...e.brouillon };
+  if (reglagesPareils(propre, e.valide[d])) delete brouillon[d];
+  else brouillon[d] = propre;
+  return { ...e, brouillon };
+}
+
+/** « La même chose pour la facture » : elle reprend tout du devis tel qu'il est réglé. */
+export const commeLeDevis = (e: EtatsDuPapier): EtatsDuPapier => avecLeBrouillon(e, "facture", reglagesCourants(e, "devis"));
+
+export const documentsAValider = (e: EtatsDuPapier): DocumentHabille[] => DOCUMENTS_HABILLES.filter((d) => e.brouillon[d]);
+
+/** « Valider » : ce qui était réglé s'imprime. */
+export const valides = (e: EtatsDuPapier): EtatsDuPapier => ({
+  valide: { devis: reglagesCourants(e, "devis"), facture: reglagesCourants(e, "facture") },
+  brouillon: {},
+});
+
+const montrer = (r: ReglagesDuPapier): ReglagesMontres => ({
+  // Rien de réglé rend le défaut : l'écran s'ouvre sur ce que ses documents portent.
+  allure: normaliserAllure(r.allure),
+  logos: r.logos.map(({ id, cle }) => ({ id, cle })),
+  places: r.places,
+  fond: r.fond?.cle ?? null,
+});
+
+export const alluresMontrees = (e: EtatsDuPapier): AlluresMontrees => ({
+  reglages: { devis: montrer(reglagesCourants(e, "devis")), facture: montrer(reglagesCourants(e, "facture")) },
+  aValider: documentsAValider(e),
+});
+
+/** Le mot du bouton : ce qu'il valide, et rien d'autre. */
+export function motDeValider(aValider: readonly DocumentHabille[]): string {
+  if (aValider.length === 2) return "Valider les deux";
+  return aValider[0] === "facture" ? "Valider la facture" : "Valider le devis";
+}
+
+/**
+ * Les places que « Placer mon logo » envoie, gardées pour les seuls logos qui
+ * existent encore : un écran resté ouvert pendant qu'un logo était retiré
+ * ailleurs renverrait sa place. **Quelle image porte le fond, ce sont les
+ * réglages qui le savent**, pour la même raison.
+ */
+export function placesGardees(saisie: PlacesDuPapier | null, r: ReglagesDuPapier): PlacesDuPapier | null {
+  const lues = lirePlaces(saisie);
+  if (!lues) return null;
+  const { autres: envoyes, ...reste } = lues;
+  const existants = new Set(r.logos.map((l) => l.id));
+  const autres = Object.fromEntries(Object.entries(envoyes ?? {}).filter(([id]) => existants.has(id)));
+  return {
+    ...reste,
+    ...(reste.fond ? { fond: { ...reste.fond, autre: !!r.fond } } : {}),
+    ...(Object.keys(autres).length > 0 ? { autres } : {}),
+  };
+}
+
+// ── Ses gestes sur ses images : chacun rend les réglages d'après, ou `null` quand il est refusé ──
+
+export const sonLogo = (r: ReglagesDuPapier): LogoRange | null => r.logos.find((l) => l.id === null) ?? null;
+const rapportDe = (t: TailleImage) => t.largeur / t.hauteur;
+
+/** Son premier logo : le sien, à la place du jour. Déjà là (posé ailleurs entre-temps), il ne s'écrase pas. */
+export const avecSonLogo = (r: ReglagesDuPapier, image: ImageRangee): ReglagesDuPapier | null =>
+  sonLogo(r) ? null : { ...r, logos: [{ id: null, ...image }, ...r.logos] };
+
+/** Un logo de plus, à `place` (`avecUnLogoEnPlus`) ; le cinquième est refusé. */
+export const avecUnAutreLogo = (
+  r: ReglagesDuPapier,
+  id: string,
+  image: ImageRangee,
+  sienDuJour: PlaceDuLogo,
+  place: PlaceDuLogo
+): ReglagesDuPapier | null =>
+  r.logos.length >= LOGOS_AU_PLUS
+    ? null
+    : { ...r, logos: [...r.logos, { id, ...image }], places: avecUnLogoEnPlus(r.places, sienDuJour, id, place) };
+
+/** « Changer » : l'image d'un logo, sa place gardée (`apresLeChangementDe`). `avant` illisible : la place ne bouge pas. */
+export const avecUneAutreImage = (
+  r: ReglagesDuPapier,
+  id: string | null,
+  image: ImageRangee,
+  avant: TailleImage | null,
+  apres: TailleImage
+): ReglagesDuPapier | null =>
+  r.logos.some((l) => l.id === id)
+    ? {
+        ...r,
+        logos: r.logos.map((l) => (l.id === id ? { id, ...image } : l)),
+        places: avant ? apresLeChangementDe(r.places, id, avant, apres) : r.places,
+      }
+    : null;
+
+/** « Prendre ce logo » : le sien remplacé, à la place que la photo montre ; pris en fond aussi, le fond reprend son logo. */
+export const avecLeLogoDeLaPhoto = (
+  r: ReglagesDuPapier,
+  image: ImageRangee,
+  taille: TailleImage,
+  cadre: CadreDeLaPage,
+  fond: CadreDeLaPage | null
+): ReglagesDuPapier => ({
+  ...r,
+  logos: [{ id: null, ...image }, ...r.logos.filter((l) => l.id !== null)],
+  fond: fond ? null : r.fond,
+  places: placesDeLaPhoto(r.places, rapportDe(taille), cadre, fond),
+});
+
+/** Une image à lui pour le fond, allumé. `avant` : la taille de celle que le fond portait. */
+export function avecUneImageDeFond(r: ReglagesDuPapier, image: ImageRangee, avant: TailleImage | null, apres: TailleImage): ReglagesDuPapier {
+  const fond = r.places?.fond;
+  const place = !fond
+    ? fondDuJour(rapportDe(apres), true)
+    : avant
+      ? fondAvecUneAutreImage(fond, rapportDe(avant), rapportDe(apres), true)
+      : { ...fond, autre: true };
+  return { ...r, fond: image, places: { ...r.places, fond: { ...place, visible: true } } };
+}
+
+/** « Mon logo » : le fond reprend son logo, même largeur et même centre quand les deux images se lisent. */
+export function fondSurSonLogo(r: ReglagesDuPapier, avant: TailleImage | null, sien: TailleImage | null): ReglagesDuPapier {
+  const fond = r.places?.fond;
+  if (!fond) return { ...r, fond: null };
+  const place = avant && sien ? fondAvecUneAutreImage(fond, rapportDe(avant), rapportDe(sien), false) : { ...fond, autre: false };
+  return { ...r, fond: null, places: { ...r.places, fond: place } };
+}
+
+/** « En fond de page » : allumé la première fois, il prend la place du jour ; jamais posé, l'éteindre ne fait rien. */
+export function fondBascule(r: ReglagesDuPapier, visible: boolean, image: TailleImage | null): ReglagesDuPapier {
+  const fond = r.places?.fond ?? (visible ? fondDuJour(image ? rapportDe(image) : 1, !!r.fond) : null);
+  return fond ? { ...r, places: { ...r.places, fond: { ...fond, visible } } } : r;
+}
+
+/**
+ * Un logo retiré. Le sien (`id` à `null`) parti, **le suivant prend sa place de
+ * premier**, là où il était ; sans suivant, la page revient à aujourd'hui.
+ */
+export function sansCeLogo(r: ReglagesDuPapier, id: string | null): ReglagesDuPapier {
+  if (!r.logos.some((l) => l.id === id)) return r;
+  const reste = r.logos.filter((l) => l.id !== id);
+  const promu = id === null ? (reste[0]?.id ?? null) : null;
+  return {
+    ...r,
+    logos: reste.map((l) => (promu !== null && l.id === promu ? { ...l, id: null } : l)),
+    places: apresLeRetrait(r.places, id, promu),
+  };
+}
+
+/** L'adresse d'un écran d'allure pour ce document. Le devis n'écrit rien : c'est l'adresse de toujours. */
+export const adresseDe = (chemin: string, d: DocumentHabille): string => (d === "facture" ? `${chemin}?document=facture` : chemin);

@@ -27,6 +27,7 @@ import {
 } from "@/lib/fermeture-compte";
 import { effacerChantiersSansClientDans, effacerClientDans } from "./donnees-client";
 import { oublierDesDossiersDans, tousLesDossiersDans } from "./dossiers-arrosage";
+import { imagesDesAllures } from "./allures-documents";
 import { logger } from "../logger";
 import { envoyerCourriel } from "../courriel";
 import { adressesDesPatronsDans } from "./membres-entreprise";
@@ -354,6 +355,16 @@ async function effacerUneTable(tx: Transaction, table: string, entrepriseId: str
     await tx.execute(sql`
       INSERT INTO fichiers_a_purger (storage_key)
       SELECT ${c} FROM ${t} WHERE entreprise_id = ${entrepriseId} AND ${c} IS NOT NULL`);
+  }
+  // Les images de la facture et des brouillons vivent dans un `jsonb`, hors
+  // d'atteinte d'une colonne. Celles que l'entreprise porte encore restent.
+  if (table === "allures_documents") {
+    const [e] = await tx
+      .select({ logo: entreprises.logoStorageKey, fond: entreprises.fondStorageKey })
+      .from(entreprises)
+      .where(eq(entreprises.id, entrepriseId));
+    const cles = (await imagesDesAllures(tx, entrepriseId)).filter((c) => c !== e?.logo && c !== e?.fond);
+    if (cles.length > 0) await tx.insert(fichiersAPurger).values(cles.map((storageKey) => ({ storageKey })));
   }
   // Par la fonction de 0209, et non par un DELETE d'ici : sept de ces tables
   // refusent la suppression au rôle de l'application, et c'est voulu.

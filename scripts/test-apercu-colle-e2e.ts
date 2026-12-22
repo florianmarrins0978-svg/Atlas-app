@@ -116,6 +116,29 @@ async function main() {
     assert.ok(apres.height > 80, `l'aperçu s'est aplati à ${Math.round(apres.height)} px en défilant`);
   });
 
+  // Le 22 décembre 2026, les onglets Devis et Facture et la barre « Valider »
+  // se sont ajoutés autour de lui : sur un petit téléphone, il ne restait que
+  // soixante pixels de réglages, et le bouton « Placer sur la page » passait
+  // toujours dessous l'un ou l'autre. Deux logos et un texte le grandissent :
+  // on l'éprouve à sa pire hauteur, en imitant une feuille de 420 px.
+  await cas("sur un petit téléphone, « Valider » affiché, il laisse deux cents pixels de réglages", async () => {
+    const taille = page.viewportSize()!;
+    await page.setViewportSize({ width: 375, height: 667 });
+    await page.click('[data-atlas="typo-lato"]');
+    const barre = page.locator('[data-atlas="barre-enregistrer"]');
+    await barre.waitFor({ timeout: 20_000 });
+    await feuille.evaluate((n) => ((n as HTMLElement).style.minHeight = "420px"));
+    await page.evaluate(() => window.scrollTo(0, 700));
+    await page.waitForTimeout(300);
+    const [colle, bas] = [await apercu.boundingBox(), await barre.boundingBox()];
+    assert.ok(colle && bas, "l'aperçu ou la barre ne se mesure pas");
+    const libre = bas.y - (colle.y + colle.height);
+    assert.ok(libre >= 198, `il ne reste que ${Math.round(libre)} px de réglages`);
+    // Et le bouton du logo se touche.
+    await page.click('[data-atlas="logo-placer"]', { trial: true, timeout: 5_000 });
+    await page.setViewportSize(taille);
+  });
+
   // **Le fond doit être OPAQUE.** Translucide, les réglages défilent au travers :
   // on ne juge plus une couleur de fond sur un fond qui bouge. `transparent` et
   // les couleurs à canal alpha sont refusées.

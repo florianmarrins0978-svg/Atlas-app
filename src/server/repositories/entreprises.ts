@@ -19,13 +19,7 @@ import {
   MESSAGES_PAR_DEFAUT,
   type GenreDocument,
 } from "@/lib/message-client";
-import {
-  allureDepuisColonnes,
-  couleurNettoyee,
-  estLAllureParDefaut,
-  normaliserAllure,
-  type Allure,
-} from "@/lib/allure-documents";
+import { couleurNettoyee, type Allure } from "@/lib/allure-documents";
 import { FORMATS_NUMERO } from "@/lib/numero-documents";
 import type { CleCouleur } from "@/lib/couleurs-planning";
 import { MAX_EQUIPES, MAX_SALARIES } from "@/lib/equipes";
@@ -33,8 +27,9 @@ import { capitalEnBase } from "@/lib/mentions-legales";
 import { moisFinValide } from "@/lib/exercice";
 import { lireObjet } from "../storage";
 import type { AttestationDocument, LogoDocument } from "../pdf/document-commun";
-import { lirePlaces, type PlacesDuPapier } from "@/lib/places-du-papier";
-import { logosEnPlusDans } from "./logos-documents";
+import type { PlacesDuPapier } from "@/lib/places-du-papier";
+import type { DocumentHabille } from "@/lib/reglages-du-papier";
+import { reglagesValides } from "./allures-documents";
 import { logger } from "../logger";
 import { exigerPreuveRecente } from "../preuve-recente";
 import { GESTES_SENSIBLES } from "@/lib/preuve-recente";
@@ -226,28 +221,6 @@ export async function mettreAJourEntreprise(
      */
     messages?: Partial<Record<GenreDocument, string | null>>;
     /**
-     * L'allure de ses documents (migration 0063).
-     *
-     * **`null` REMET celle d'aujourd'hui** — les trois colonnes repassent à
-     * vide, et la fabrique de PDF reprend le chemin d'avant le 23 août 2026.
-     * C'est ce que fait son bouton « Revenir aux réglages d'aujourd'hui ».
-     */
-    allure?: Allure | null;
-    /**
-     * Son logo, déjà déposé dans le stockage — ou `null` pour l'enlever.
-     *
-     * **On ne reçoit ici que la CLEF, jamais les octets.** Écrire l'image et
-     * écrire la ligne sont deux gestes : les mêler ferait une transaction qui
-     * tient ouverte le temps d'un téléversement.
-     */
-    logo?: { storageKey: string; mime: string } | null;
-    /**
-     * La place de son logo sur la page (migration 0222), ou `null` pour le
-     * remettre comme aujourd'hui. Relue par `lirePlaces` : ce qui ne se relit
-     * pas s'écrit `null`, jamais tel quel.
-     */
-    places?: PlacesDuPapier | null;
-    /**
      * Le format de ses numéros (migration 0066).
      *
      * **Rien n'est cru sur parole** : une clef inconnue est ignorée, et le
@@ -359,22 +332,6 @@ export async function mettreAJourEntreprise(
       // déjà dit pourquoi — lever ici rendrait un identifiant opaque au patron.
     }
 
-    if (data.allure !== undefined) {
-      // **Rien n'est cru sur parole** : `normaliserAllure` retient une couleur
-      // qui s'écrit et une typographie qui existe, et retombe sur le défaut
-      // sinon. La base porte le même `CHECK` sur la forme des couleurs —
-      // ceinture et bretelles, comme pour les conditions.
-      const a = data.allure === null ? null : normaliserAllure(data.allure);
-      // **Le défaut s'écrit VIDE, pas en clair.** Poser « #ece9e1 » en base
-      // figerait ses documents sur le crème d'aujourd'hui : le jour où la
-      // charte bougerait, ses devis ne suivraient plus, et personne ne saurait
-      // qu'un réglage jamais touché en est la cause.
-      const rienDeChoisi = a === null || estLAllureParDefaut(a);
-      valeurs.docTypographie = rienDeChoisi ? null : a.typographie;
-      valeurs.docFond = rienDeChoisi ? null : a.fond;
-      valeurs.docAccent = rienDeChoisi ? null : a.accent;
-    }
-
     if (data.couleursPlanning !== undefined) {
       const colonnes: Record<CleCouleur, string> = {
         libre: "planningRien",
@@ -400,13 +357,6 @@ export async function mettreAJourEntreprise(
       }
     }
 
-    if (data.logo !== undefined) {
-      valeurs.logoStorageKey = data.logo?.storageKey ?? null;
-      valeurs.logoMime = data.logo?.mime ?? null;
-    }
-    if (data.places !== undefined) {
-      valeurs.docPlaces = lirePlaces(data.places);
-    }
     if (data.attestationDecennale !== undefined) {
       valeurs.attestationDecennaleCle = data.attestationDecennale?.cle ?? null;
       valeurs.attestationDecennaleMime = data.attestationDecennale?.mime ?? null;
@@ -554,19 +504,20 @@ export async function mettreAJourEntreprise(
 }
 
 /**
- * L'allure des documents de l'entreprise — ou `null` si elle n'a rien réglé.
+ * Ce que ce document porte quand il part : son allure (`null` : comme
+ * aujourd'hui), ses logos lus, leurs places, l'image de son fond.
+ *
+ * **Le devis et la facture ont chacun la leur** (migration 0253) : l'appelant
+ * dit lequel il compose. Un brouillon qui attend « Valider » ne se lit jamais
+ * ici.
  *
  * **Elle se lit sur la TRANSACTION en cours**, pas par une seconde connexion :
- * les PDF se composent à l'intérieur d'un `withEntreprise`, et rouvrir un
- * contexte d'isolation à l'intérieur d'un autre est le genre de chose qui
- * marche jusqu'au jour où elle ne marche plus.
- *
- * **`null` veut dire « comme aujourd'hui »** : la fabrique de PDF reprend alors
- * exactement les couleurs et les polices d'avant le 23 août 2026.
+ * les PDF se composent à l'intérieur d'un `withEntreprise`.
  */
 export async function allureDesDocuments(
   tx: { select: typeof db.select },
-  entrepriseId: string
+  entrepriseId: string,
+  document: DocumentHabille
 ): Promise<{
   allure: Allure | null;
   logo: LogoDocument | null;
@@ -574,79 +525,24 @@ export async function allureDesDocuments(
   autresLogos: { id: string; logo: LogoDocument | null }[];
   imageDuFond: LogoDocument | null;
 }> {
-  const [e] = await tx
-    .select({
-      typographie: entreprises.docTypographie,
-      fond: entreprises.docFond,
-      accent: entreprises.docAccent,
-      logoStorageKey: entreprises.logoStorageKey,
-      logoMime: entreprises.logoMime,
-      places: entreprises.docPlaces,
-      fondStorageKey: entreprises.fondStorageKey,
-      fondMime: entreprises.fondMime,
-    })
-    .from(entreprises)
-    .where(eq(entreprises.id, entrepriseId))
-    .limit(1);
-  if (!e) return { allure: null, logo: null, places: null, autresLogos: [], imageDuFond: null };
-
-  // La place du logo voyage avec lui (migration 0222) : `null`, comme aujourd'hui.
+  const { allure, logos, places, fond } = await reglagesValides(tx, entrepriseId, document);
   // Ses logos en plus aussi : le document ne pose que ceux que les places
   // allument, et chacun illisible part sans lui, comme le sien.
+  const sien = logos.find((l) => l.id === null);
   const autresLogos = [];
-  for (const l of await logosEnPlusDans(tx, entrepriseId)) {
-    autresLogos.push({ id: l.id, logo: await logoLu(l.storageKey, l.mime, "Logo ajouté") });
+  for (const l of logos) {
+    if (l.id !== null) autresLogos.push({ id: l.id, logo: await logoLu(l.cle, l.mime, "Logo ajouté") });
   }
   return {
-    allure: allureLue(e),
-    logo: await logoLu(e.logoStorageKey, e.logoMime),
-    places: lirePlaces(e.places),
+    allure,
+    logo: await logoLu(sien?.cle ?? null, sien?.mime ?? null),
+    places,
     autresLogos,
     // L'image propre du fond (migration 0227) : illisible, le fond part sans
     // elle, et le journal le dit, comme pour un logo.
-    imageDuFond: await logoLu(e.fondStorageKey, e.fondMime, "Image du fond de page"),
+    imageDuFond: await logoLu(fond?.cle ?? null, fond?.mime ?? null, "Image du fond de page"),
   };
 }
-
-/**
- * L'allure SANS le logo — pour la page web que le client ouvre.
- *
- * **Pourquoi une seconde porte plutôt que `allureDesDocuments`.** Celle-là va
- * chercher le logo dans le stockage : un aller-retour réseau à chaque
- * consultation, pour une image que la page n'affiche pas. Sur un téléphone au
- * bord d'une route, cela se paie en secondes d'attente devant une facture.
- *
- * **La RÈGLE, elle, n'est pas dupliquée** : les deux passent par `allureLue`.
- */
-export async function allureSeuleDesDocuments(
-  tx: { select: typeof db.select },
-  entrepriseId: string
-): Promise<Allure | null> {
-  const [e] = await tx
-    .select({
-      typographie: entreprises.docTypographie,
-      fond: entreprises.docFond,
-      accent: entreprises.docAccent,
-    })
-    .from(entreprises)
-    .where(eq(entreprises.id, entrepriseId))
-    .limit(1);
-  return e ? allureLue(e) : null;
-}
-
-/**
- * Ce que les trois colonnes de l'ENTREPRISE valent, ou `null`.
- *
- * **Rien de réglé rend `null`, jamais le défaut.** La fabrique reprend alors le
- * chemin d'avant — celui qu'aucun contrôle d'apparence ne doit voir changer, et
- * c'est ce qui garantit que le réglage neuf ne repeint rien tant qu'il n'y a pas
- * touché (`allure-documents.ts`, sa règle du 23 août 2026).
- *
- * **La lecture elle-même vit dans `src/lib`** : la facture porte les mêmes trois
- * colonnes depuis la migration 0074, et deux lectures écrites séparément
- * auraient fini par ne plus filtrer pareil.
- */
-const allureLue = allureDepuisColonnes;
 
 /**
  * Le logo lu dans le stockage — ou `null`, quoi qu'il arrive.

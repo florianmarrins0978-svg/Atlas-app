@@ -90,6 +90,7 @@ import {
   objectifsAnnee,
   offresPrises,
   logosDocuments,
+  alluresDocuments,
   accesComptables,
   journalComptable,
   ecrituresCorrectives,
@@ -106,6 +107,7 @@ import {
   plansArrosage,
 } from "../db/schema";
 import type { Ctx } from "./context";
+import { imagesDesAllures } from "./allures-documents";
 import { rangerLesFichiers, type FichierARanger } from "@/lib/rangement-sauvegarde";
 import { jourIso } from "@/lib/jour";
 
@@ -283,6 +285,8 @@ export async function exporterEntreprise(
       sesDossiersAPurger,
       sesOffresPrises,
       sesLogos,
+      sesAllures,
+      lesImagesDesAllures,
       sesAccesComptables,
       sonJournalComptable,
       sesAnnulations,
@@ -584,6 +588,9 @@ export async function exporterEntreprise(
       // Les logos qu'il a ajoutés à côté du sien (0222) : les lignes, et leurs
       // images plus bas, rangées avec le sien.
       tx.select().from(logosDocuments).where(eq(logosDocuments.entrepriseId, e)),
+      // L'allure de sa facture, et ce qui attend « Valider » (0253), images comprises.
+      tx.select().from(alluresDocuments).where(eq(alluresDocuments.entrepriseId, e)),
+      imagesDesAllures(tx, e),
       // Qui il a invité à lire ses dossiers, retiré ou non (0231), et ce que
       // ces personnes ont ouvert : ses dossiers sont partis chez elles, la
       // trace aussi lui appartient.
@@ -731,6 +738,7 @@ export async function exporterEntreprise(
       dossiers_arrosage_a_purger: sesDossiersAPurger,
       offres_prises: sesOffresPrises,
       logos_documents: sesLogos,
+      allures_documents: sesAllures,
       // Parent avant enfants : l'accès, puis ce qu'il a ouvert.
       acces_comptables: sesAccesComptables,
       journal_comptable: sonJournalComptable,
@@ -808,6 +816,9 @@ export async function exporterEntreprise(
     // L'image propre du fond de page, rangée avec ses logos : c'est sa sœur.
     for (const ent of entreprise) ajouter(ent.fondStorageKey, "logo");
     for (const l of sesLogos) ajouter(l.storageKey, "logo");
+    // Le devis et la facture partagent leurs images : chacune part une fois.
+    const dejaParties = new Set([...entreprise.flatMap((ent) => [ent.logoStorageKey, ent.fondStorageKey]), ...sesLogos.map((l) => l.storageKey)]);
+    for (const cle of lesImagesDesAllures) if (!dejaParties.has(cle)) ajouter(cle, "logo");
     // Ses plans d'arrosage : le PDF archivé et la photo du croquis, au nom du dossier.
     const nomDuDossier = new Map(sesDossiersArrosage.map((d) => [d.id, d.nom ?? ""]));
     for (const p of sesPlansArrosage) {

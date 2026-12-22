@@ -58,8 +58,8 @@
 <body>
 <main>
 <h1 id="ce-que-lassistant-sait-répondre">Ce que l'assistant sait répondre</h1>
-<p><em>Engendré le 2026-12-21 par <code>npx tsx scripts/engendrer-questions-reponses.ts</code>. Ne pas corriger à la main : corriger la fiche, puis relancer.</em></p>
-<p><strong>579 questions</strong>, posées comme un artisan les pose. Pour chacune, la réponse est la fiche que l'assistant trouve et récite. Chaque fiche est confrontée au code de l'application : le jour où un bouton change de nom, le contrôle rougit au lieu de laisser l'assistant enseigner un geste mort.</p>
+<p><em>Engendré le 2026-12-22 par <code>npx tsx scripts/engendrer-questions-reponses.ts</code>. Ne pas corriger à la main : corriger la fiche, puis relancer.</em></p>
+<p><strong>583 questions</strong>, posées comme un artisan les pose. Pour chacune, la réponse est la fiche que l'assistant trouve et récite. Chaque fiche est confrontée au code de l'application : le jour où un bouton change de nom, le contrôle rougit au lieu de laisser l'assistant enseigner un geste mort.</p>
 <p>Ce qui n'est pas dans cette liste, il le cherche dans le sommaire de ses fiches. S'il ne trouve rien, il le dit, et donne l'adresse à qui écrire. Il répond aussi sur vos données (qui vous doit, ce que vous avez encaissé, votre planning), qu'il lit dans l'application : ces réponses-là changent chaque jour, elles ne sont donc pas ici.</p>
 <h2 id="comment-fonctionne-un-écran">Comment fonctionne un écran</h2>
 <h3 id="-comment-fonctionne-le-planning--">« Comment fonctionne le planning ? »</h3>
@@ -1230,11 +1230,11 @@
 </tr>
 <tr>
 <td>Comment scanner un ticket de caisse</td>
-<td><em>« Terminés » dans la barre du bas, puis « Ma TVA à déclarer ».</em> Sous « TVA à payer », appuyez sur « Scanner un ticket », prenez la photo ou choisissez-la, vérifiez les montants lus, puis « Ajouter aux achats ». Une facture reçue en PDF se choisit de la même façon. Gardez le papier, la photo ne le remplace pas. Un ticket d'une autre période y part, et l'écran le dit avant.</td>
+<td><em>« Terminés » dans la barre du bas, puis « Ma TVA à déclarer ».</em> Sous « TVA à payer », appuyez sur « Scanner un ticket », puis « Scan automatique » : tenez le téléphone au dessus du ticket, il le prend seul. Ou « Photo ou fichier », pour une photo déjà prise ou une facture reçue en PDF. Le ticket gardé s'affiche : « Continuer », ou « Reprendre les coins » pour n'en garder que le ticket. Vérifiez les montants lus, touchez sous « Payé par » comment vous l'avez payé, puis « Ajouter aux achats ». Gardez le papier, la photo ne le remplace pas. Un ticket d'une autre période y part, et l'écran le dit avant.</td>
 </tr>
 <tr>
 <td>Ajouter un achat à la main pour la tva</td>
-<td><em>« Terminés » dans la barre du bas, puis « Ma TVA à déclarer ».</em> Appuyez sur « Écrire à la main », remplissez Où, Date, Total payé et Taux : la TVA se calcule. Puis « Ajouter aux achats ». Si le ticket affiche une autre TVA, écrivez la sienne : c'est elle qui compte.</td>
+<td><em>« Terminés » dans la barre du bas, puis « Ma TVA à déclarer ».</em> Appuyez sur « Écrire à la main », remplissez Où, Date, Total payé et Taux : la TVA se calcule. Touchez sous « Payé par » comment vous l'avez payé : sans banque reliée, c'est ce que le dossier de votre comptable en écrit. Puis « Ajouter aux achats ». Si le ticket affiche une autre TVA, écrivez la sienne : c'est elle qui compte.</td>
 </tr>
 <tr>
 <td>Où je vois les achats comptés dans la tva</td>
@@ -1824,11 +1824,19 @@
 </tr>
 <tr>
 <td>Mettre mon logo sur le devis</td>
-<td><em>« Réglages » dans la barre du bas, puis Devis &amp; factures, puis L'allure de mes devis.</em> Touchez « Ajouter un logo ». Chacun se remplace par « Changer » ou s'enlève par « Retirer ». Quatre logos au plus. PNG ou JPEG, 1,5 Mo au plus.</td>
+<td><em>« Réglages » dans la barre du bas, puis Devis &amp; factures, puis L'allure de mes devis.</em> Touchez « Ajouter un logo ». Chacun se remplace par « Changer » ou s'enlève par « Retirer ». Touchez ensuite « Valider ». Quatre logos au plus. PNG ou JPEG, 1,5 Mo au plus.</td>
 </tr>
 <tr>
 <td>Changer la couleur et la police du devis</td>
-<td><em>« Réglages » dans la barre du bas, puis Devis &amp; factures, puis L'allure de mes devis.</em> Touchez la police voulue, puis choisissez le « Fond de page » et la « Couleur d'accent ». « Revenir aux réglages d'aujourd'hui » annule tout. Tout s'enregistre au fur et à mesure.</td>
+<td><em>« Réglages » dans la barre du bas, puis Devis &amp; factures, puis L'allure de mes devis.</em> Touchez la police voulue, puis choisissez le « Fond de page » et la « Couleur d'accent ». « Revenir aux réglages d'aujourd'hui » annule tout. Rien ne change sur vos documents avant « Valider ».</td>
+</tr>
+<tr>
+<td>La même allure pour la facture que pour le devis</td>
+<td><em>« Réglages » dans la barre du bas, puis Devis &amp; factures, puis L'allure de mes devis.</em> Touchez « La même chose pour la facture » : elle reprend les logos, les places, les couleurs, la police et le fond du devis. Pour la régler à part, touchez « Facture » au-dessus de l'aperçu. « Valider les deux » met le tout sur vos documents. Réservé au patron. Les factures déjà envoyées ne changent pas.</td>
+</tr>
+<tr>
+<td>Je veux la même chose pour ma facture</td>
+<td><em>« Réglages » dans la barre du bas, puis Devis &amp; factures, puis L'allure de mes devis.</em> Touchez « La même chose pour la facture » : elle reprend les logos, les places, les couleurs, la police et le fond du devis. Pour la régler à part, touchez « Facture » au-dessus de l'aperçu. « Valider les deux » met le tout sur vos documents. Réservé au patron. Les factures déjà envoyées ne changent pas.</td>
 </tr>
 <tr>
 <td>Donner un accès à un salarié</td>
@@ -1869,6 +1877,14 @@
 <tr>
 <td>Couper le rappel devis sans réponse</td>
 <td><em>« Réglages » dans la barre du bas, puis Notifications.</em> Touchez l'interrupteur à droite du rappel. Allumé, réglez « Au bout de » avec moins et plus. La réponse d'un client à un devis et le lien de devis expiré sont toujours signalés.</td>
+</tr>
+<tr>
+<td>Je ne veux plus que les rappels sonnent la nuit sur mon téléphone</td>
+<td><em>« Réglages » dans la barre du bas, puis Notifications, ligne Heures des rappels.</em> Sous les rappels, dans « Heures des rappels », réglez « De » et « à » avec moins et plus. Une fin égale au début, c'est toute la journée. La ligne paraît dès qu'un rappel sonne sur le téléphone. Hors de ces heures, ils attendent l'heure de début ; la réponse d'un client sonne à toute heure. Par défaut, de 8 h à 20 h.</td>
+</tr>
+<tr>
+<td>À quelle heure les rappels arrivent sur le téléphone</td>
+<td><em>« Réglages » dans la barre du bas, puis Notifications, ligne Heures des rappels.</em> Sous les rappels, dans « Heures des rappels », réglez « De » et « à » avec moins et plus. Une fin égale au début, c'est toute la journée. La ligne paraît dès qu'un rappel sonne sur le téléphone. Hors de ces heures, ils attendent l'heure de début ; la réponse d'un client sonne à toute heure. Par défaut, de 8 h à 20 h.</td>
 </tr>
 <tr>
 <td>Relier mon agenda google</td>
@@ -1978,7 +1994,7 @@
 </tr>
 <tr>
 <td>Comment je justifie un achat avec le ticket</td>
-<td><em>« Terminés » dans la barre du bas, puis « Pour mon comptable ».</em> Sous « À justifier », touchez « Photographier le ticket » sur la ligne, prenez la photo ou choisissez-la, vérifiez les montants, puis « Ajouter aux achats » : le ticket rejoint sa ligne. Plusieurs tickets du même montant : Cause demande lequel.</td>
+<td><em>« Terminés » dans la barre du bas, puis « Pour mon comptable ».</em> Sous « À justifier », touchez « Photographier le ticket » sur la ligne, puis « Scan automatique » ou « Photo ou fichier ». Le ticket gardé s'affiche : « Continuer », vérifiez les montants, puis « Ajouter aux achats » : le ticket rejoint sa ligne. Plusieurs pièces du même montant : Cause demande laquelle.</td>
 </tr>
 <tr>
 <td>J'ai perdu le ticket de caisse</td>
@@ -2114,7 +2130,7 @@
 </tr>
 <tr>
 <td>Ajouter une facture fournisseur reçue en pdf</td>
-<td><em>« Terminés » dans la barre du bas, puis « Ma TVA à déclarer ».</em> Touchez « Scanner un ticket », puis choisissez le PDF au lieu d'une photo. Vérifiez les montants lus, puis « Ajouter aux achats ».</td>
+<td><em>« Terminés » dans la barre du bas, puis « Ma TVA à déclarer ».</em> Touchez « Scanner un ticket », puis « Photo ou fichier », et choisissez le PDF. Vérifiez les montants lus, puis « Ajouter aux achats ».</td>
 </tr>
 <tr>
 <td>Un client veut me payer 2000 euros en espèces</td>
@@ -2264,23 +2280,23 @@
 </tr>
 <tr>
 <td>Agrandir mon logo sur le devis</td>
-<td><em>« Réglages » dans la barre du bas, puis « Devis &amp; factures », « L'allure de mes devis », puis « Placer sur la page ».</em> Touchez « Placer sur la page » : la première page de votre devis s'ouvre. Glissez le logo, tirez son coin pour l'agrandir, tournez-le à deux doigts. « Remettre le logo comme aujourd'hui » le remet à sa place d'avant. Réservé au patron. Il faut un devis déjà fait : le logo se place sur le vôtre.</td>
+<td><em>« Réglages » dans la barre du bas, puis « Devis &amp; factures », « L'allure de mes devis », puis « Placer sur la page ».</em> Choisissez « Devis » ou « Facture », puis « Placer sur la page » : sa première page s'ouvre. Glissez le logo, tirez son coin pour l'agrandir, tournez-le à deux doigts, puis « Valider ». « Remettre le logo comme aujourd'hui » le remet à sa place d'avant. Réservé au patron. Il faut un devis, ou une facture, déjà fait : le logo se place sur le vôtre.</td>
 </tr>
 <tr>
 <td>Déplacer le logo sur la page</td>
-<td><em>« Réglages » dans la barre du bas, puis « Devis &amp; factures », « L'allure de mes devis », puis « Placer sur la page ».</em> Touchez « Placer sur la page » : la première page de votre devis s'ouvre. Glissez le logo, tirez son coin pour l'agrandir, tournez-le à deux doigts. « Remettre le logo comme aujourd'hui » le remet à sa place d'avant. Réservé au patron. Il faut un devis déjà fait : le logo se place sur le vôtre.</td>
+<td><em>« Réglages » dans la barre du bas, puis « Devis &amp; factures », « L'allure de mes devis », puis « Placer sur la page ».</em> Choisissez « Devis » ou « Facture », puis « Placer sur la page » : sa première page s'ouvre. Glissez le logo, tirez son coin pour l'agrandir, tournez-le à deux doigts, puis « Valider ». « Remettre le logo comme aujourd'hui » le remet à sa place d'avant. Réservé au patron. Il faut un devis, ou une facture, déjà fait : le logo se place sur le vôtre.</td>
 </tr>
 <tr>
 <td>Écrire un texte en arc sur mon devis</td>
-<td>Allumez « Un texte » et écrivez-le. Choisissez police, taille, couleur, gras, italique, souligné, alignement. Pour le courber, touchez « Arquer », puis glissez vers le haut ou vers le bas. Réservé au patron.</td>
+<td>Allumez « Un texte » et écrivez-le. Choisissez police, taille, couleur, gras, italique, souligné, alignement. Pour le courber, touchez « Arquer », puis glissez vers le haut ou vers le bas. « Valider » le met sur vos documents. Réservé au patron.</td>
 </tr>
 <tr>
 <td>Mettre une photo en fond de page du devis</td>
-<td>Allumez « En fond de page », puis « Choisir une image » (une photo du téléphone convient) ou « Mon logo ». Réglez sa « Visibilité » au curseur, et glissez-la sur la page. Réservé au patron. Une photo trop lourde se réduit seule ; PNG, JPEG ou PDF.</td>
+<td>Allumez « En fond de page », puis « Choisir une image » (une photo du téléphone convient) ou « Mon logo ». Réglez sa « Visibilité » au curseur, glissez-la sur la page, puis « Valider ». Réservé au patron. Une photo trop lourde se réduit seule ; PNG, JPEG ou PDF.</td>
 </tr>
 <tr>
 <td>Mettre mon logo en filigrane</td>
-<td>Allumez « En fond de page », puis « Choisir une image » (une photo du téléphone convient) ou « Mon logo ». Réglez sa « Visibilité » au curseur, et glissez-la sur la page. Réservé au patron. Une photo trop lourde se réduit seule ; PNG, JPEG ou PDF.</td>
+<td>Allumez « En fond de page », puis « Choisir une image » (une photo du téléphone convient) ou « Mon logo ». Réglez sa « Visibilité » au curseur, glissez-la sur la page, puis « Valider ». Réservé au patron. Une photo trop lourde se réduit seule ; PNG, JPEG ou PDF.</td>
 </tr>
 <tr>
 <td>Ajouter les outils de paysage à mon abonnement</td>
@@ -2630,7 +2646,7 @@
 </tr>
 <tr>
 <td>Comment reprendre l'allure de mon devis en photo</td>
-<td>Ouvrez « L’allure de mes devis », appuyez sur « Photographier mon devis » et choisissez l'appareil photo ou la photothèque. L'allure et les mentions sont reprises ; ni les lignes, ni les prix, ni le logo.</td>
+<td>Ouvrez « L’allure de mes devis », appuyez sur « Photographier mon devis » ou « Photographier ma facture », choisissez l'appareil photo ou la photothèque, puis « Valider ». Le logo, les couleurs et la police sont repris ; les mentions, du devis seulement ; ni les lignes, ni les prix. Le logo de la photo ne remplace le vôtre que si vous touchez « Prendre ce logo ».</td>
 </tr>
 <tr>
 <td>Combien de chantiers partent en même temps, où je règle ça</td>

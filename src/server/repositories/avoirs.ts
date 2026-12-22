@@ -133,7 +133,7 @@ export async function faireUnAvoir(
     // **L'avoir porte l'allure de la facture qu'il corrige**, figée à son
     // émission : il se lit à côté d'elle, et un changement de réglage depuis ne
     // doit pas lui donner un autre visage.
-    const { logo, autresLogos, imageDuFond } = await allureDesDocuments(tx, ctx.entrepriseId);
+    const { logo, autresLogos, imageDuFond } = await allureDesDocuments(tx, ctx.entrepriseId, "facture");
     // La place du logo, figée avec l'allure sur la facture (migration 0222).
     const places = lirePlaces(facture.docPlaces);
     const allure = allureDepuisColonnes({

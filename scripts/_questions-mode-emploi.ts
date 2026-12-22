@@ -345,6 +345,8 @@ export const QUESTIONS_PAR_ZONE: Record<string, [string, string][]> = {
     ["changer la numérotation des factures", "reglages-numero"],
     ["mettre mon logo sur le devis", "reglages-logo"],
     ["changer la couleur et la police du devis", "reglages-allure-couleurs"],
+    ["la même allure pour la facture que pour le devis", "reglages-allure-facture"],
+    ["je veux la même chose pour ma facture", "reglages-allure-facture"],
     ["donner un accès à un salarié", "reglages-donner-acces"],
     ["changer le rôle d'un salarié en facturation", "reglages-role"],
     ["limiter ce que le salarié voit du planning", "reglages-portee-planning"],

@@ -40,6 +40,8 @@ export default function BarreEnregistrer({
   aEcrire,
   enCours,
   refus = null,
+  libelle = "Enregistrer",
+  echec = null,
   onEnregistrer,
 }: {
   /** Y a-t-il quelque chose à enregistrer ? */
@@ -51,6 +53,10 @@ export default function BarreEnregistrer({
    * qui disparaîtrait laisserait croire que c'est parti.
    */
   refus?: string | null;
+  /** Le mot du bouton : « Valider les deux » sur l'allure de ses documents. */
+  libelle?: string;
+  /** Ce que le serveur a refusé au dernier appui, écrit au-dessus du bouton : il est sous le doigt, quelle que soit la page. */
+  echec?: string | null;
   onEnregistrer: () => void;
 }) {
   /**
@@ -85,6 +91,11 @@ export default function BarreEnregistrer({
       className="atlas-colonne-fixe z-10 border-t px-[26px] pb-4 pt-3.5"
       style={{ bottom: "var(--atlas-barre)", backgroundColor: colors.cream, borderColor: colors.line }}
     >
+      {echec && (
+        <p role="alert" className="mb-2.5 text-[14.5px] leading-[1.4]" style={{ color: colors.alert }}>
+          {echec}
+        </p>
+      )}
       <button
         type="button"
         onClick={onEnregistrer}
@@ -106,7 +117,7 @@ export default function BarreEnregistrer({
           boxShadow: rien || refus ? `inset 0 0 0 1px ${colors.line}` : "none",
         }}
       >
-        {enCours ? "Enregistrement…" : refus ? refus : rien ? "Enregistré ✓" : "Enregistrer"}
+        {enCours ? "Enregistrement…" : refus ? refus : rien ? "Enregistré ✓" : libelle}
       </button>
     </div>
   );

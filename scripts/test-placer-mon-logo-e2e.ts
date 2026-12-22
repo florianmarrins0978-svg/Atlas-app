@@ -20,7 +20,13 @@ import type { Page, Request } from "playwright";
 import { lancerNavigateur } from "./e2e-browser";
 import { creerPuisFiche } from "./_creer-chantier-e2e";
 import { ADRESSE } from "./_adresse";
+import { valider } from "./_allures-e2e";
 import { imagesRognees } from "./_images-entieres";
+import { creerClient } from "../src/server/repositories/clients";
+import { creerChantier } from "../src/server/repositories/chantiers";
+import { ajouterLignePrix } from "../src/server/repositories/lignes-prix";
+import { envoyerDevis, getOuCreerDevisBrouillon } from "../src/server/repositories/devis";
+import { terminerChantier } from "../src/server/repositories/factures";
 import { commeAujourdhui, MARGE_PAGE, opaciteDuCurseur, type PlacesDuPapier } from "../src/lib/places-du-papier";
 
 const CAPTURES = process.env.CAPTURES_E2E ?? "/tmp/captures-atlas";
@@ -49,16 +55,25 @@ async function attendreEnBase<T>(lire: () => Promise<T>, tient: (v: T) => boolea
   return dernier;
 }
 
-// Le compte de démonstration : la première entreprise.
-const placesEnBase = async () =>
-  ((await pool.query<{ doc_places: PlacesDuPapier | null }>(`SELECT doc_places FROM entreprises ORDER BY created_at LIMIT 1`))
-    .rows[0]?.doc_places ?? null);
-const sienEnBase = async () =>
-  (await pool.query<{ cle: string | null }>(`SELECT logo_storage_key AS cle FROM entreprises ORDER BY created_at LIMIT 1`))
-    .rows[0]?.cle ?? null;
-const fondEnBase = async () =>
-  (await pool.query<{ cle: string | null }>(`SELECT fond_storage_key AS cle FROM entreprises ORDER BY created_at LIMIT 1`))
-    .rows[0]?.cle ?? null;
+// Le compte de démonstration : la première entreprise. **Ce qu'il règle vit
+// dans un brouillon jusqu'à « Valider »** (migration 0253) : on lit donc le
+// brouillon du devis, sinon ce que le devis porte.
+type Regles = { logos: { id: string | null; cle: string }[]; places: PlacesDuPapier | null; fond: { cle: string } | null };
+const reglesEnBase = async (): Promise<Regles> => {
+  const { rows } = await pool.query<{ brouillon: Regles | null; places: PlacesDuPapier | null; logo: string | null; fond: string | null }>(
+    `SELECT a.reglages AS brouillon, e.doc_places AS places, e.logo_storage_key AS logo, e.fond_storage_key AS fond
+       FROM entreprises e
+       LEFT JOIN allures_documents a ON a.entreprise_id = e.id AND a.document = 'devis' AND a.etat = 'brouillon'
+      ORDER BY e.created_at LIMIT 1`
+  );
+  const r = rows[0];
+  return (
+    r.brouillon ?? { logos: r.logo ? [{ id: null, cle: r.logo }] : [], places: r.places, fond: r.fond ? { cle: r.fond } : null }
+  );
+};
+const placesEnBase = async () => (await reglesEnBase()).places;
+const sienEnBase = async () => (await reglesEnBase()).logos.find((l) => l.id === null)?.cle ?? null;
+const fondEnBase = async () => (await reglesEnBase()).fond?.cle ?? null;
 
 /** Ses mots à lui, pour l'essai : l'écran n'en invente aucun. */
 const SES_MOTS = "Jardins et terrasses";
@@ -95,6 +110,20 @@ function pngEnLargeur(): Buffer {
     morceau("IDAT", deflateSync(Buffer.concat(Array.from({ length: hauteur }, () => ligne)))),
     morceau("IEND", Buffer.alloc(0)),
   ]);
+}
+
+/** Une facture au compte de démonstration : « Placer mon logo » s'ouvre sur la sienne, jamais sur un exemple. */
+async function faireUneFacture() {
+  const { rows } = await pool.query<{ utilisateurId: string; entrepriseId: string }>(
+    `SELECT u.id AS "utilisateurId", m.entreprise_id AS "entrepriseId"
+       FROM users u JOIN membres_entreprise m ON m.utilisateur_id = u.id WHERE u.email = 'demo@atlas.local'`
+  );
+  const ctx = rows[0];
+  const client = await creerClient(ctx, { nom: "Mme Facture", telephone: "0612345678" });
+  const chantier = await creerChantier(ctx, { nom: "Taille", adresseChantier: "5 rue des Lilas", clientId: client.id });
+  await ajouterLignePrix(ctx, chantier.id, "Taille de haie", "300.00");
+  await envoyerDevis(ctx, (await getOuCreerDevisBrouillon(ctx, chantier.id)).id);
+  await terminerChantier(ctx, chantier.id);
 }
 
 /** La page posée pour de bon : chaque morceau chargé, le logo dessus. */
@@ -157,6 +186,7 @@ async function main() {
   await page.waitForURL(`${BASE}/`, { timeout: 30_000 });
 
   // Un point de départ connu : la place d'aujourd'hui.
+  await pool.query(`DELETE FROM allures_documents`);
   await pool.query(`UPDATE entreprises SET doc_places = NULL, fond_storage_key = NULL, fond_mime = NULL`);
 
   await page.goto(`${BASE}/reglages/documents/allure`, { waitUntil: "networkidle" });
@@ -272,7 +302,8 @@ async function main() {
 
   await cas("caché, il n'est plus sur l'écran où il rédige son devis", async () => {
     // Le PDF ne le porte plus : l'écran qui montre le devis comme il partira
-    // ne doit pas le montrer non plus.
+    // ne doit pas le montrer non plus. « Valider », d'ici même, l'y met.
+    await valider(page, "Valider le devis");
     await page.goto(`${BASE}/chantiers/nouveau`, { waitUntil: "networkidle" });
     await page.fill('input[placeholder="Bernard"]', `M. Place ${Date.now()}`);
     const idChantier = await creerPuisFiche(page, BASE);
@@ -560,7 +591,7 @@ async function main() {
     await bascule("retractation").scrollIntoViewIfNeeded();
     await page.screenshot({ path: `${CAPTURES}/placer-fond-pages.png` });
 
-    // L'aperçu de L'allure est la page du devis : il suit « Sur le devis et la facture ».
+    // L'aperçu de L'allure est la page du devis : il suit « Sur le devis ».
     await page.click('[aria-label="Retour"]');
     await page.waitForURL(`${BASE}/reglages/documents/allure`, { timeout: 30_000 });
     await page.locator('[data-atlas="allure-feuille-texte"]').waitFor({ timeout: 30_000 });
@@ -673,15 +704,65 @@ async function main() {
   });
 
   await cas("le premier retiré, le second devient le sien", async () => {
+    await page.goto(`${BASE}/reglages/documents/allure`, { waitUntil: "networkidle" });
+    await valider(page, "Valider le devis");
     const second = (await pool.query<{ cle: string }>(`SELECT storage_key AS cle FROM logos_documents ORDER BY cree_le LIMIT 1`)).rows[0]?.cle;
     assert.ok(second, "le second logo n'est pas dans logos_documents");
     await page.goto(`${BASE}/reglages/documents/allure`, { waitUntil: "networkidle" });
     await page.locator('[data-atlas="logo-retirer"]').first().click();
     await page.waitForFunction(() => document.querySelectorAll('[data-atlas="logo-case"] img').length === 1, null, { timeout: 30_000 });
+    await valider(page, "Valider le devis");
     assert.equal(await sienEnBase(), second, "le second n'a pas pris la place du premier");
     const reste = await pool.query(`SELECT 1 FROM logos_documents`);
     assert.equal(reste.rowCount, 0, "la ligne du second est restée dans logos_documents");
     assert.equal(seulAutre(await placesEnBase()), null, "une place sans logo est restée en base");
+  });
+
+  // ── ET SUR LA FACTURE, sa demande du 22 décembre 2026 ───────────────────
+  // *« si on veut déplacer les logos, les fonds de forme, voilà, la même
+  // chose »*. Les mêmes gestes, sur l'autre papier : le devis n'en bouge pas.
+  await cas("sur la facture : le logo se déplace, le fond s'allume, et « Valider » les y met sans toucher au devis", async () => {
+    const placesDeLaFacture = async (etat: "brouillon" | "valide") =>
+      (
+        await pool.query<{ places: PlacesDuPapier | null }>(
+          `SELECT reglages->'places' AS places FROM allures_documents
+            WHERE entreprise_id = (SELECT id FROM entreprises ORDER BY created_at LIMIT 1) AND document = 'facture' AND etat = $1`,
+          [etat]
+        )
+      ).rows[0]?.places ?? null;
+    await page.click('[data-atlas="allure-meme-chose"]');
+    await page.locator('[data-atlas="allure-pareils"]').waitFor({ timeout: 20_000 });
+    const devis = JSON.stringify(await placesEnBase());
+
+    await page.click('[data-atlas="logo-placer"]');
+    await page.waitForURL(`${BASE}/reglages/documents/allure/placer?document=facture`, { timeout: 30_000 });
+    // Sans facture faite, aucune ne s'invente : l'écran le dit.
+    await page.getByText("Faites d'abord une facture").waitFor({ timeout: 30_000 });
+    await faireUneFacture();
+    await page.reload({ waitUntil: "networkidle" });
+    // Le logo qui reste avait été éteint plus haut : la facture l'a repris éteint.
+    const enTete = page.locator('[data-atlas="bascule-logo-en-tete"]');
+    await enTete.waitFor({ timeout: 30_000 });
+    if ((await enTete.getAttribute("aria-checked")) !== "true") await enTete.click();
+    await attendreLaPage(page);
+    const avant = (await placesDeLaFacture("brouillon"))?.tete?.t ?? 0;
+    await glisser(page, 0, 60);
+    const pose = await attendreEnBase(() => placesDeLaFacture("brouillon"), (p) => (p?.tete?.t ?? 0) > avant + 20);
+    assert.ok((pose?.tete?.t ?? 0) > avant + 20, "le logo de la facture n'a pas bougé en base");
+
+    if ((await page.getAttribute('[data-atlas="bascule-placer-fond"]', "aria-checked")) !== "true") {
+      await page.click('[data-atlas="bascule-placer-fond"]');
+    }
+    await attendreEnBase(() => placesDeLaFacture("brouillon"), (p) => p?.fond?.visible === true);
+    // La page de la facture, et elle seule : les deux autres sont au devis.
+    assert.equal(await page.locator('[data-atlas="bascule-placer-fond-document"]').count(), 1);
+    assert.equal(await page.locator('[data-atlas="bascule-placer-fond-conditions"]').count(), 0, "« Notes et conditions » s'offre sur la facture");
+    await page.screenshot({ path: `${CAPTURES}/placer-sur-la-facture.png`, fullPage: true });
+
+    await valider(page, "Valider la facture");
+    const imprimee = await placesDeLaFacture("valide");
+    assert.ok((imprimee?.tete?.t ?? 0) > avant + 20 && imprimee?.fond?.visible === true, "« Valider » n'a pas mis les places sur la facture");
+    assert.equal(JSON.stringify(await placesEnBase()), devis, "régler la facture a déplacé le devis");
   });
 
   await contexte.close();

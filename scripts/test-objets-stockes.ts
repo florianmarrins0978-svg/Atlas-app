@@ -71,6 +71,10 @@ function colonnesDuSchema(): Array<{ table: string; colonne: string }> {
   let table: string | null = null;
 
   for (const ligne of source) {
+    // Une image rangée dans un `jsonb` (`$type<…ReglagesDuPapier…>`, migration
+    // 0253) échappe au motif des colonnes de texte, plus bas.
+    const image = ligne.match(/jsonb\(\s*"([a-z_]+)"\)\.\$type<ReglagesDuPapier>/);
+    if (image && table) trouvees.push({ table, colonne: image[1] });
     // `pgTable("nom"` peut être sur la ligne de l'export ou sur la suivante :
     // les deux formes existent dans ce fichier, et n'en gérer qu'une ferait
     // rattacher des colonnes à la table précédente — un faux vert.
@@ -166,7 +170,7 @@ function main() {
   essai("la requête engendrée ne prend que des noms de la liste", () => {
     for (const c of COLONNES_OBJET) {
       const r = requeteDesCles(c);
-      assert.match(r, /^SELECT [a-z_]+ AS cle FROM [a-z_]+ WHERE /);
+      assert.match(r, c.dansUnJson ? /^SELECT DISTINCT trouvee .* AS cle FROM [a-z_]+, jsonb_path_query\(/ : /^SELECT [a-z_]+ AS cle FROM [a-z_]+ WHERE /);
       // **L'assertion d'origine refusait TOUTE apostrophe, et elle était fausse :**
       // la requête compare légitimement à la chaîne vide (`<> ''`). Ce qu'il faut
       // interdire, c'est un point-virgule (deux ordres au lieu d'un) et un
