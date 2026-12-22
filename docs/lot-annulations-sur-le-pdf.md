@@ -104,7 +104,7 @@ n'avait rien été crédité.
 | Suites sans base (`dossier-comptable-pdf`, `ecritures-correctives`, `dossier-trois-fichiers`, `fec-au-hasard`, `photos-debout-pdf`) | 5 sur 5 ; 31 et 24 cas pour les deux premières |
 | Suites navigateur (`dossiers-comptables`, `pour-mon-comptable`, `tva-au-paiement`, `fin-d-exercice`, `acces-comptable`, `retour-comptable`, `verification-comptable`) | 7 sur 7 |
 | L'essai sait échouer | le dossier privé de ses annulations : 1 rouge, « le PDF tait l'annulation que son FEC écrit » |
-| « Encaissé », après la fusion de `main` | les 8 suites base et les sans base rejouées, vertes ; l'essai rougit sans la baisse : « 12000 !== 7000 ». Les suites navigateur n'ont pas été rejouées depuis |
+| « Encaissé », après la fusion de `main` | les 8 suites base et les sans base rejouées, vertes ; l'essai rougit sans la baisse : « 12000 !== 7000 ». Les suites navigateur, rejouées avec le lot suivant : `docs/lot-annulations-chez-la-comptable.md` |
 | Doublons, sens des couches, code mort, pansements, flèches, nom | verts |
 | `npx tsc --noEmit`, `npx eslint` sur les fichiers touchés | 0 erreur |
 | La batterie entière (niveau 3) | **pas jouée** : elle attend votre accord |
@@ -125,7 +125,8 @@ conversation. Sept trouvailles, aucune sur les calculs, chacune relue.
 | `grep -n "apercu" scripts/test-dossiers-comptables-e2e.ts` | 7. la suite qui ouvre l'aperçu n'était pas citée | corrigé : jouée, verte, citée |
 | ce qu'elle n'a pas pu vérifier | le rendu du PDF ; les suites ; une facture émise qui cesserait de l'être | lu : le rendu sur les images, avec un client au nom long et un texte sur deux lignes ; les suites sont dans « Les contrôles » ; `git grep -n 'delete(factures)' -- src` : 0, et `statut` n'a que « brouillon » et « emise », la seconde posée une fois (`src/server/repositories/factures.ts:2775`) |
 
-La baisse d'« Encaissé » est venue après cette revue : elle ne l'a pas lue.
+La baisse d'« Encaissé » est venue après cette revue. Celle du lot suivant l'a
+lue, sans rien y trouver (`docs/lot-annulations-chez-la-comptable.md`).
 
 ## La mesure
 
@@ -134,6 +135,6 @@ La baisse d'« Encaissé » est venue après cette revue : elle ne l'a pas lue.
 
 ## Ce qui reste ouvert, et qui le tranche
 
-- **Vous** : l'écran de votre comptable, A ou B, sur la planche
-  `appli/soignee/annulations-chez-la-comptable.html`.
+- L'écran de votre comptable : choisi et codé le même jour,
+  `docs/lot-annulations-chez-la-comptable.md`.
 - **Vous** : votre accord pour la batterie (niveau 3), puis `main`.

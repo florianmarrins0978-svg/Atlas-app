@@ -5,7 +5,7 @@ import type { Correction } from "./ecritures-correctives";
 import { enEuros } from "./euros";
 import { moyenDuReglement } from "./fec-import";
 import { duJourAuJour, duJourAuJourEnEntier, jourNumerique, moisEtAnnee } from "./jour";
-import { arretQuiRange, type Arret, type FenetreDuDossier } from "./pour-mon-comptable";
+import { arretQuiRange, connuALaFin, type Arret, type FenetreDuDossier } from "./pour-mon-comptable";
 
 /**
  * LES ANNULATIONS, TELLES QUE LE REGISTRE DES VENTES LES MONTRE. Son choix du
@@ -44,37 +44,85 @@ export function nomDuDossierArrete(a: { du: string; au: string }, jourDuRetrait:
   return `dossier ${memeAnnee && a.du !== a.au ? duJourAuJour(a.du, a.au) : duJourAuJourEnEntier(a.du, a.au)}`;
 }
 
-/**
- * Une annulation que le FEC n'écrit pas ne s'écrit pas ici non plus : un moyen
- * non dit attendait déjà au compte d'attente, rien ne bouge
- * (`ecrituresDuDossier`).
- *
- * Quand aucun dossier arrêté ne range le règlement lui-même (seule sa ligne de
- * banque y était), son jour le désigne : c'est aussi ce que dit le FEC.
- */
-export function annulationsAuRegistre(e: {
-  annulations: readonly (Correction & { apport: number })[];
+/** Une annulation telle que chacun la lit : le PDF, le dossier que la comptable vérifie, et celui qu'elle regarde en cours. */
+export type AnnulationDuDossier = {
+  cle: string;
+  facture: string;
+  /** Le jour du retrait : celui de l'écriture. */
+  jour: string;
+  client: string;
+  /** « Acompte par chèque », « Solde par chèque n° 1234567 ». */
+  nom: string;
+  /** « dossier de novembre » ; « du 20/11/2026 » quand aucun dossier arrêté ne range le règlement lui-même. */
+  origine: string;
+  /** En centimes, positif. */
+  montant: number;
+  /** Ce que la facture doit à la fin du dossier. */
+  reste: number;
+};
+
+type CeQuiLesNomme = {
   factures: readonly FactureDuDossier[];
   fenetre: FenetreDuDossier;
   arrets: readonly Arret[];
   /** Le nom de chaque règlement, celui de sa facture (`nomAcompte`). */
   noms: ReadonlyMap<string, string>;
-  compte: (cle: CleDuMoyen | "apport") => string;
-}): AnnulationAuRegistre[] {
-  return e.annulations
-    .filter((a) => a.reprise === null || a.reprise !== a.compte)
-    .map((a) => {
-      const facture = e.factures.find((f) => f.numero === a.facture);
-      if (!facture) throw new Error(`La facture ${a.facture} manque au dossier qui annule son règlement.`);
-      const arret = arretQuiRange(e.arrets, a.jourDOrigine, a.saisieDOrigine);
-      // Ce que la caisse n'avait plus, le patron l'a rendu de sa poche.
-      const toutDeSaPoche = a.apport === a.montant;
-      const quoi = [
-        `${e.noms.get(a.reglementId) ?? "Règlement"}${moyenDuReglement(a.moyen, a.numero)}`,
-        arret ? nomDuDossierArrete(arret, a.jour) : `du ${jourNumerique(a.jourDOrigine)}`,
-        ...(a.reprise !== null ? [`repris au ${e.compte(a.reprise)}`] : []),
-        ...(a.apport > 0 && !toutDeSaPoche ? [`dont ${enEuros(a.apport / 100)} au ${e.compte("apport")}`] : []),
-      ].join(", ");
-      return { facture: a.facture, jour: a.jour, client: a.client, quoi, compte: e.compte(toutDeSaPoche ? "apport" : a.compte), montant: a.montant, reste: resteALaFin(facture, e.fenetre) };
-    });
+};
+
+/**
+ * Une annulation que le FEC n'écrit pas ne se dit nulle part : un moyen non
+ * dit attendait déjà au compte d'attente, rien ne bouge (`ecrituresDuDossier`).
+ */
+const queLeFecEcrit = (a: Correction) => a.reprise === null || a.reprise !== a.compte;
+
+/**
+ * Quand aucun dossier arrêté ne range le règlement lui-même (seule sa ligne de
+ * banque y était), son jour le désigne : c'est aussi ce que dit le FEC.
+ */
+function dite(a: Correction, e: CeQuiLesNomme): AnnulationDuDossier {
+  const facture = e.factures.find((f) => f.numero === a.facture);
+  if (!facture) throw new Error(`La facture ${a.facture} manque au dossier qui annule son règlement.`);
+  const arret = arretQuiRange(e.arrets, a.jourDOrigine, a.saisieDOrigine);
+  return {
+    cle: `${a.reglementId}-${a.saisieLe.getTime()}`,
+    facture: a.facture,
+    jour: a.jour,
+    client: a.client,
+    nom: `${e.noms.get(a.reglementId) ?? "Règlement"}${moyenDuReglement(a.moyen, a.numero)}`,
+    origine: arret ? nomDuDossierArrete(arret, a.jour) : `du ${jourNumerique(a.jourDOrigine)}`,
+    montant: a.montant,
+    reste: resteALaFin(facture, e.fenetre),
+  };
+}
+
+/**
+ * Les annulations d'un dossier sur les écrans de la comptable (son choix du
+ * 22 décembre 2026, planche `appli/soignee/annulations-chez-la-comptable.html`,
+ * A et A). **Un dossier arrêté se relit tel qu'il a été rangé** : un règlement
+ * qu'il comptait, retiré depuis, a quitté sa facture ; sans lui, l'écran dirait
+ * un autre reste dû que le PDF.
+ */
+export function annulationsDuDossier(e: CeQuiLesNomme & { annulations: readonly Correction[]; toutes: readonly Correction[] }): AnnulationDuDossier[] {
+  const retiresDepuis = e.toutes.filter((c) => c.reprise === null && connuALaFin(e.fenetre, c.jourDOrigine, c.saisieDOrigine) && !connuALaFin(e.fenetre, c.jour, c.saisieLe));
+  const factures = e.factures.map((f) => ({
+    ...f,
+    paiements: [...f.paiements, ...retiresDepuis.filter((c) => c.facture === f.numero).map((c) => ({ id: c.reglementId, date: c.jourDOrigine, saisiLe: c.saisieDOrigine, montant: c.montant, moyen: c.moyen, numero: c.numero }))],
+  }));
+  return e.annulations.filter(queLeFecEcrit).map((a) => dite(a, { ...e, factures }));
+}
+
+/** Les mêmes, avec les comptes qu'elles bougent : ce que le PDF imprime. */
+export function annulationsAuRegistre(e: CeQuiLesNomme & { annulations: readonly (Correction & { apport: number })[]; compte: (cle: CleDuMoyen | "apport") => string }): AnnulationAuRegistre[] {
+  return e.annulations.filter(queLeFecEcrit).map((a) => {
+    const { facture, jour, client, nom, origine, montant, reste } = dite(a, e);
+    // Ce que la caisse n'avait plus, le patron l'a rendu de sa poche.
+    const toutDeSaPoche = a.apport === a.montant;
+    const quoi = [
+      nom,
+      origine,
+      ...(a.reprise !== null ? [`repris au ${e.compte(a.reprise)}`] : []),
+      ...(a.apport > 0 && !toutDeSaPoche ? [`dont ${enEuros(a.apport / 100)} au ${e.compte("apport")}`] : []),
+    ].join(", ");
+    return { facture, jour, client, quoi, compte: e.compte(toutDeSaPoche ? "apport" : a.compte), montant, reste };
+  });
 }

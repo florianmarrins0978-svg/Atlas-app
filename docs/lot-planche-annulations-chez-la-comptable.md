@@ -60,4 +60,5 @@ Rien : elle est neuve.
 
 ## Ce qui reste ouvert, et qui le tranche
 
-- **Vous** : A ou B, pour le dossier arrêté ; A ou B, pour le dossier en cours.
+Rien : A et A choisis le 22 décembre 2026 (« Ok pour À les 2 »), codés dans
+`docs/lot-annulations-chez-la-comptable.md`.

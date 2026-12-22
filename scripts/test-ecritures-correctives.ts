@@ -13,7 +13,7 @@ import {
 } from "../src/lib/ecritures-correctives";
 import { ecrituresDuDossier, ecrituresEquilibrees, libelleDeLAnnulation, type EcritureFec } from "../src/lib/fec-import";
 import { fenetreDuDossierEnCours, type Arret } from "../src/lib/pour-mon-comptable";
-import { annulationsAuRegistre, nomDuDossierArrete } from "../src/lib/annulations-au-registre";
+import { annulationsAuRegistre, annulationsDuDossier, nomDuDossierArrete } from "../src/lib/annulations-au-registre";
 import { encaisseDuDossier, type FactureDuDossier, type LigneComptable, type ReglementDuDossier } from "../src/lib/dossier-du-comptable";
 
 // UN RÈGLEMENT RETIRÉ APRÈS L'ARRÊT DU DOSSIER QUI L'A RANGÉ — sa décision du
@@ -316,6 +316,20 @@ async function main() {
     const reprise = auRegistre({ moyen: "cheque", numero: "7", compte: "aClasser", reprise: "chequesAEncaisser" }, { arrets: [] })[0]!;
     assert.deepEqual([reprise.compte, reprise.quoi], ["471", "Acompte par chèque n° 7, du 20/11/2026, repris au 5112"]);
     assert.deepEqual(auRegistre({ moyen: null, compte: "aClasser", reprise: "aClasser" }), []);
+  });
+
+  // Les écrans de la comptable relisent un dossier arrêté : ils doivent dire le reste dû de SON PDF.
+  await test("relu après son arrêt, un dossier dit le même reste dû, même si un autre règlement en est retiré depuis", () => {
+    const annulee = correction({ moyen: "cheque", compte: "chequesAEncaisser", montant: 60000 });
+    const fenetre = { du: "2026-12-01", au: "2026-12-31", debut: "2026-11-01", apres: sousLaRegle.arreteLe, jusqua: instant("2026-12-31") };
+    const noms = new Map([["r1", "Acompte"]]);
+    const lu = (toutes: Correction[], f: FactureDuDossier) => annulationsDuDossier({ annulations: [annulee], toutes, factures: [f], fenetre, arrets: [sousLaRegle], noms });
+    const deux = { id: "r2", date: "2026-12-20", saisiLe: instant("2026-12-20"), montant: 100000, moyen: "virement" as const, numero: null };
+    assert.deepEqual(lu([annulee], facture({ paiements: [deux] })), [
+      { cle: `r1-${annulee.saisieLe.getTime()}`, facture: "F-2026-040", jour: "2026-12-19", client: "Mme Rendu", nom: "Acompte par chèque", origine: "dossier de novembre", montant: 60000, reste: 80000 },
+    ]);
+    const retireEnJanvier = correction({ reglementId: "r2", jour: "2027-01-08", saisieLe: instant("2027-01-08"), jourDOrigine: "2026-12-20", saisieDOrigine: instant("2026-12-20"), montant: 100000 });
+    assert.equal(lu([annulee, retireEnJanvier], facture())[0]!.reste, 80000, "le retrait de janvier change ce que dit le dossier de décembre");
   });
 
   await test("un dossier arrêté se nomme par son mois quand il le couvre, par ses jours sinon, avec l'année quand elle change", () => {

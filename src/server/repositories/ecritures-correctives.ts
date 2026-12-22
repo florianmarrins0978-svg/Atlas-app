@@ -59,11 +59,14 @@ export async function correctionsDeLEntreprise(ctx: Ctx): Promise<Correction[]> 
  * même identifiant.
  */
 export async function nomsDesReglements(ctx: Ctx, ids: readonly string[]): Promise<Map<string, string>> {
+  return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, (tx) => lireLesNomsDesReglements(tx, ids));
+}
+
+/** La lecture elle-même, dans une transaction dont l'entreprise est DÉJÀ posée : celle de son comptable. */
+export async function lireLesNomsDesReglements(tx: DbOrTx, ids: readonly string[]): Promise<Map<string, string>> {
   if (ids.length === 0) return new Map();
-  return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
-    const lu = (t: typeof reglementsRetires | typeof paiementsFacture) =>
-      tx.select({ id: t.id, solde: t.solde, libelle: t.libelle, acompteRang: t.acompteRang }).from(t).where(inArray(t.id, [...ids]));
-    const trouves = [...(await lu(reglementsRetires)), ...(await lu(paiementsFacture))];
-    return new Map(trouves.map((r) => [r.id, nomAcompte(r, [])]));
-  });
+  const lu = (t: typeof reglementsRetires | typeof paiementsFacture) =>
+    tx.select({ id: t.id, solde: t.solde, libelle: t.libelle, acompteRang: t.acompteRang }).from(t).where(inArray(t.id, [...ids]));
+  const trouves = [...(await lu(reglementsRetires)), ...(await lu(paiementsFacture))];
+  return new Map(trouves.map((r) => [r.id, nomAcompte(r, [])]));
 }

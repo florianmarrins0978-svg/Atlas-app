@@ -1,7 +1,10 @@
 // Fige les VRAIS écrans de `appli/soignee/annulations-chez-la-comptable.html` :
 // le dossier vérifié ligne à ligne et le dossier en cours, chez la comptable.
-// Aucun des deux ne dit un règlement retiré après son arrêt, alors que le PDF,
-// l'Excel et le FEC le portent (sa réponse du 22 décembre 2026 : « 2 ok »).
+// ÉCRANS D'AVANT SON CHOIX (A et A, 22 décembre 2026) : ils portent désormais
+// l'annulation. Rejoué sur le code d'aujourd'hui, « Aujourd'hui » la montrerait
+// et A la dirait deux fois ; la planche publiée garde les écrans figés avant.
+// Aucun des deux ne disait un règlement retiré après son arrêt, alors que le PDF,
+// l'Excel et le FEC le portaient (sa réponse du 22 décembre 2026 : « 2 ok »).
 //
 // Un compte d'essai se crée (rien ne se vide) : novembre arrêté avec l'acompte
 // par chèque de Mme Durand, retiré ensuite, puis décembre en cours et arrêté.

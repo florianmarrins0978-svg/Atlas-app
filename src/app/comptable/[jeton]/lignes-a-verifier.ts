@@ -5,7 +5,8 @@ import { libelleMotif, categorieDeLaLigne, ecartSignale, fournisseurDeLaPiece, m
 import type { AttestationDuDossier } from "@/server/repositories/verification-comptable";
 import type { LignePourLeComptable } from "@/server/repositories/lignes-verifiees";
 import { pieceDeLaLigne } from "@/server/repositories/pour-mon-comptable";
-import type { LigneAVerifier, PieceAffichee } from "./Verification";
+import type { AnnulationDuDossier } from "@/lib/annulations-au-registre";
+import type { AnnulationALire, LigneAVerifier, PieceAffichee } from "./Verification";
 
 /**
  * LES LIGNES ET L'ATTESTATION TELLES QUE L'ÉCRAN DE VÉRIFICATION LES MONTRE,
@@ -97,6 +98,18 @@ export function lignesAVerifier(lignes: LignePourLeComptable[]): LigneAVerifier[
       verification: l.verification,
     };
   });
+}
+
+/** Les règlements annulés, sous les lignes : rien à y vérifier. */
+export function annulationsALire(annulations: readonly AnnulationDuDossier[]): AnnulationALire[] {
+  return annulations.map((a) => ({
+    cle: a.cle,
+    jourCourt: jourEtMoisEnChiffres(a.jour),
+    client: a.client,
+    detail: `${a.nom}, ${a.origine}. Reste dû ${enEuros(a.reste / 100)}.`,
+    montant: `−${enEuros(a.montant / 100)}`,
+    ouvre: `facture-${a.facture}`,
+  }));
 }
 
 /** L'attestation signée, telle que la barre du bas la dit, ou rien. */

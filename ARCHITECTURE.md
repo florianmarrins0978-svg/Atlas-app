@@ -44244,6 +44244,17 @@ doit à la fin du dossier (`resteALaFin`). « Encaissé », en première page, e
 (sa réponse du 22 décembre : « 1 ok ») : il reste ce que le FEC porte au
 client, et passe sous zéro quand un dossier annule plus qu'il ne reçoit.
 
+**Les écrans de sa comptable les disent aussi** (ses choix du 22 décembre, A et
+A, planche `appli/soignee/annulations-chez-la-comptable.html`) : sous les lignes
+du dossier qu'elle vérifie, sans verdict, et sous les factures du dossier en
+cours. Une seule lecture, `lireLesAnnulationsDuDossier`, dans une transaction
+dont l'entreprise est déjà posée ; le texte d'une rangée est celui du PDF
+(`dite`, `src/lib/annulations-au-registre.ts`), sans les comptes, que ces
+écrans ne nomment pour aucune ligne. Relu après son arrêt, un dossier
+compte encore le règlement retiré depuis : il doit dire le reste dû de son PDF.
+Par le lien, `piece/facture-<numéro>` n'ouvre que la facture que CE dossier
+annule (`factureAnnuleeParJeton`).
+
 ## §753 : Chez la comptable, valider et rejeter depuis son espace
 
 Sa réponse du 15 décembre 2026 : *« il faut que la comptable puisse rejeter
