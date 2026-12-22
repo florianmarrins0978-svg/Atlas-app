@@ -89,7 +89,7 @@ th { font-size: 12.5px; letter-spacing: 0.1em; text-transform: uppercase; color:
 <body>
 <main>
   <h1 class="titre-doc">Questions pour le comptable</h1>
-  <p class="qui">Florian Martins, pour Cause, logiciel de gestion des artisans. 30 novembre 2026.</p>
+  <p class="qui">Florian Martins, pour Cause, logiciel de gestion des artisans. 30 novembre 2026 ; questions 10 et 11 ajoutées le 22 décembre 2026.</p>
   <p class="chapeau">Cause prépare chaque mois, pour votre logiciel, un PDF, un Excel et un FEC d'import. Avant de figer certaines règles, nous voulons votre avis. Chaque question montre l'écran tel que l'artisan le verra, et la source sur laquelle nous nous appuyons.</p>
 
   <ol class="sommaire">
@@ -102,6 +102,8 @@ th { font-size: 12.5px; letter-spacing: 0.1em; text-transform: uppercase; color:
     <li><a href="#q7"><b>7</b>Une facture de plus de 1&nbsp;000&nbsp;€ payée en partie en espèces</a></li>
     <li><a href="#q8"><b>8</b>Cause est-il un logiciel de caisse ?</a></li>
     <li><a href="#q9"><b>9</b>Le FEC d'import et vos numéros de compte</a></li>
+    <li><a href="#q10"><b>10</b>Une facture payée d'un autre montant : quelle TVA déduire ?</a></li>
+    <li><a href="#q11"><b>11</b>La facture d'un partenaire : quel compte, quelle TVA ?</a></li>
   </ol>
 
   <section class="question" id="q1">
@@ -214,6 +216,30 @@ th { font-size: 12.5px; letter-spacing: 0.1em; text-transform: uppercase; color:
     <p>Cause sort, pour chaque période, un FEC d'import : 18 colonnes, en ISO 8859-15, journaux VT, HA, BQ et CA, lettrage des factures soldées. Il ne prend jamais le nom du FEC de l'exercice, et sa colonne ValidDate reste vide : c'est vous qui validez.</p>
     <p>Les numéros de compte proposés se changent dans Cause. Nous pourrions aussi les reprendre de votre FEC d'une année close : chaque catégorie prendrait votre compte quand il n'y a aucun doute, et l'artisan choisirait les autres.</p>
     <div class="demande"><strong>Notre question</strong>Votre logiciel reprend-il ce fichier tel quel ? Préférez-vous que Cause reprenne vos numéros, ou faites-vous la correspondance de votre côté ?</div>
+  </section>
+
+  <section class="question" id="q10">
+    <h2><span>Question 10</span>Une facture payée d'un autre montant : quelle TVA déduire ?</h2>
+    <p>L'artisan peut joindre à une dépense une facture d'un autre montant que le paiement, après avoir confirmé l'écart. Exemple : une facture fournisseur de 1&nbsp;250,00&nbsp;€ TTC, dont 208,33&nbsp;€ de TVA à 20&nbsp;%, réglée 1&nbsp;237,50&nbsp;€.</p>
+    <p>Aujourd'hui, Cause donne deux réponses différentes :</p>
+    <ul>
+      <li><strong>le FEC d'import</strong> part du montant payé et ramène la TVA au prorata : 208,33 × 1&nbsp;237,50 / 1&nbsp;250 = <strong>206,25&nbsp;€</strong> déductibles ;</li>
+      <li><strong>l'écran Ma TVA</strong> garde la TVA écrite sur la facture : <strong>208,33&nbsp;€</strong>.</li>
+    </ul>
+    <p>L'écart est de 2,08&nbsp;€ dans cet exemple. La même règle vaut pour un ticket de caisse payé d'un autre montant.</p>
+    <div class="demande"><strong>Notre question</strong>Laquelle fait foi ? La TVA de la facture, ou celle du montant réellement payé ? Le cas change-t-il selon la raison de l'écart (escompte, retenue, erreur du fournisseur, avoir à venir) ?</div>
+  </section>
+
+  <section class="question" id="q11">
+    <h2><span>Question 11</span>La facture d'un partenaire : quel compte, quelle TVA ?</h2>
+    <p>Un partenaire est un autre artisan dont l'entreprise achète le travail pour un chantier. Sa facture entre dans Cause comme une dépense « Autre ». Exemple : une facture de 600,00&nbsp;€ TTC, dont 100,00&nbsp;€ de TVA.</p>
+    <p>Aujourd'hui, Cause donne deux réponses différentes :</p>
+    <ul>
+      <li><strong>l'écran Ma TVA</strong> déduit les 100,00&nbsp;€ de TVA ;</li>
+      <li><strong>le FEC d'import</strong> écrit les 600,00&nbsp;€ TTC au compte d'attente 471, sans TVA déductible, pour que vous rangiez la ligne. L'artisan peut aussi choisir une autre catégorie.</li>
+    </ul>
+    <p>Si le partenaire travaille en sous-traitance sur un chantier, l'autoliquidation des questions 1 à 4 peut s'appliquer à la place : la facture n'aurait alors pas de TVA.</p>
+    <div class="demande"><strong>Notre question</strong>Quel compte proposer pour la facture d'un partenaire (604, 611, un autre) ? Sa TVA se déduit-elle normalement, ou faut-il traiter ces factures comme de la sous-traitance autoliquidée ?</div>
   </section>
 
   <p class="fin">Merci. Vos réponses peuvent s'écrire sous chaque question, ou nous être envoyées comme il vous convient.</p>
