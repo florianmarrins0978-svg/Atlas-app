@@ -62,7 +62,7 @@ que le client redoit. « Encaissé », laissé à sa réponse, est venu ensuite 
 
 | Liste | Commande qui l'a tirée du code | Nombre |
 |---|---|---|
-| fichiers de code du lot | `git diff --name-only origin/main -- src scripts appli/scripts \| wc -l`, le lot commité | 13 |
+| fichiers de code du lot, planche de la comptable comprise | `git diff --name-only origin/main -- src scripts appli/scripts \| wc -l`, le lot commité | 17 |
 | appels de `composerDossierComptable` | `git grep -n "composerDossierComptable(" -- src scripts appli \| grep -v "export async function" \| wc -l` | 8 |
 | lecteurs de `facturesDuDossier` | `git grep -n "await facturesDuDossier(" -- src \| wc -l` | 1 |
 | écrans qui montrent ce PDF | `git grep -ln "composerLeDossier(\\\|arreterLeDossier(" -- src/app \| wc -l` | 3 |
