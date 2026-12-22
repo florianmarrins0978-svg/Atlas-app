@@ -44240,9 +44240,9 @@ recevait que les lignes et les ventes ; il reçoit maintenant
 même liste que les écritures : ce que le FEC n'écrit pas ne s'y lit pas. Chaque
 rangée dit le nom du règlement par la règle de la facture, sans le taux d'un
 acompte du devis (`nomsDesReglements`), son moyen, le dossier arrêté qui l'avait rangé, le compte, et ce que la facture
-doit à la fin du dossier (`resteALaFin`). Ce n'est pas une ligne de dépense :
-les quatre chiffres de la première page ne bougent pas, « Encaissé » compris
-(sa réponse est attendue).
+doit à la fin du dossier (`resteALaFin`). « Encaissé », en première page, en baisse
+(sa réponse du 22 décembre : « 1 ok ») : il reste ce que le FEC porte au
+client, et passe sous zéro quand un dossier annule plus qu'il ne reçoit.
 
 ## §753 : Chez la comptable, valider et rejeter depuis son espace
 

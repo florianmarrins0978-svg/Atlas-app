@@ -120,4 +120,4 @@ conversation. Cinq trouvailles, chacune relue dans le code.
 ## Ce qui reste ouvert, et qui le tranche
 
 - **C, votre choix du 22 décembre**, codé : `docs/lot-annulations-sur-le-pdf.md`.
-- **Vous** : « Encaissé », avec ou sans l'annulation.
+- « Encaissé » : **« 1 ok »**, le 22 décembre, il baisse des annulations. Codé.

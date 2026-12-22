@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas — Planche : les annulations chez ta comptable (22 décembre 2026)</title>
+<style>
+  :root{
+    --ground:#f5f3ee; --surface:#faf9f5; --raised:#ece9e1;
+    --ink:#1c1c1a; --ink-soft:#4a4a44; --muted:#8a8578;
+    --accent:#2f3b2f; --alert:#b5562a; --line:rgba(28,28,26,0.13);
+    --serif:Georgia,'Times New Roman',serif;
+    --sans:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --ground:#161815; --surface:#1d201c; --raised:#252924;
+      --ink:#eae7df; --ink-soft:#c2bdb1; --muted:#948f83;
+      --accent:#9fbd82; --alert:#e0885a; --line:rgba(234,231,223,0.17);
+    }
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);
+    line-height:1.65;}
+  main{max-width:44rem;margin:0 auto;padding:2.5rem 1.2rem 5rem;}
+  h1,h2,h3,h4{font-family:var(--serif);font-weight:600;line-height:1.2;
+    text-wrap:balance;margin:2rem 0 0.6rem;scroll-margin-top:1rem;}
+  h1{font-size:2rem;margin-top:0;}
+  h2{font-size:1.5rem;padding-top:1.2rem;border-top:1px solid var(--line);}
+  h3{font-size:1.12rem;}
+  h4{font-size:1rem;}
+  p{margin:0 0 0.9rem;}
+  a{color:var(--accent);text-underline-offset:3px;}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px;}
+  ul,ol{margin:0 0 1rem;padding-left:1.3rem;}
+  li{margin-bottom:0.4rem;}
+  li::marker{color:var(--muted);}
+  /* Le sommaire : des cibles larges, confortables au doigt sur téléphone. */
+  ol li a{display:inline-block;padding:0.15rem 0;}
+  blockquote{margin:1rem 0;padding:0.85rem 1.05rem;background:var(--raised);
+    border-left:3px solid var(--accent);border-radius:0 10px 10px 0;color:var(--ink-soft);}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:0.87em;
+    background:var(--raised);padding:0.1rem 0.35rem;border-radius:5px;}
+  hr{border:0;border-top:1px solid var(--line);margin:2rem 0;}
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;
+    background:var(--surface);margin:0 0 1.2rem;}
+  table{border-collapse:collapse;width:100%;font-size:0.92rem;min-width:22rem;}
+  th,td{text-align:left;padding:0.55rem 0.8rem;border-bottom:1px solid var(--line);
+    vertical-align:top;}
+  th{font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;
+    color:var(--muted);white-space:nowrap;}
+  tr:last-child td{border-bottom:none;}
+  .retour{display:inline-block;font-size:0.76rem;color:var(--muted);
+    text-decoration:none;margin:-0.3rem 0 1rem;}
+  .retour:hover{color:var(--accent);text-decoration:underline;}
+</style>
+</head>
+<body>
+<main>
+<h1 id="planche--les-annulations-chez-ta-comptable-22-décembre-2026">Planche : les annulations chez ta comptable (22 décembre 2026)</h1>
+<p>Rien dans <code>src/</code>.</p>
+<h2 id="la-demande">La demande</h2>
+<blockquote>2 ok</blockquote>
+<p>2 : « L'écran où ta comptable ouvre le dossier ligne à ligne ne dit pas les annulations. Ses trois fichiers les portent. Je te dessine une planche pour cet écran ? »</p>
+<h2 id="ce-que-la-planche-propose">Ce que la planche propose</h2>
+<p><code>appli/soignee/annulations-chez-la-comptable.html</code>, sur les deux vrais écrans figés. L'acompte de 600,00 € par chèque de Mme Durand, rangé en novembre, a été retiré en décembre.</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Écran</th>
+<th>A</th>
+<th>B</th>
+</tr></thead><tbody>
+<tr>
+<td>Dossier arrêté, ligne à ligne (<code>Verification.tsx</code>)</td>
+<td>« Les annulations », sous les lignes : elle les lit, rien à valider</td>
+<td>une ligne parmi les autres, à valider ou rejeter</td>
+</tr>
+<tr>
+<td>Dossier en cours (<code>en-cours/page.tsx</code>)</td>
+<td>dans « Ventes », sous les factures</td>
+<td>une quatrième rangée, « Annulations »</td>
+</tr>
+</tbody></table></div>
+<p><strong>Conseillé : A et A.</strong> Le verdict d'une ligne porte sur une dépense ou une entrée et sa pièce ; une annulation n'a pas de pièce à elle, elle défait une écriture déjà vérifiée. B l'obligerait à la valider avant de signer, et demanderait un endroit de plus en base pour ce verdict. Dans « Ventes », elle est au même endroit que sur le PDF (son choix C).</p>
+<h2 id="ce-que-la-planche-a-supprimé">Ce que la planche a supprimé</h2>
+<p>Rien : elle est neuve.</p>
+<h2 id="ce-que-le-code-devra-trancher">Ce que le code devra trancher</h2>
+<ul>
+<li>La facture d'un dossier d'avant devra s'ouvrir depuis cette rangée : la route de la pièce ne sert que les rangs de la liste (<code>pieceDuRang</code>, <code>src/lib/acces-comptable.ts</code>).</li>
+<li>Les rangées se tireront de <code>annulationsAuRegistre</code>, celle du PDF.</li>
+<li>La recherche sur l'exercice (<code>rangsCherches</code>) lira aussi ces rangs.</li>
+</ul>
+<h2 id="les-inventaires">Les inventaires</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Liste</th>
+<th>Commande qui l'a tirée du code</th>
+<th>Nombre</th>
+</tr></thead><tbody>
+<tr>
+<td>écrans de la comptable qui listent un dossier</td>
+<td><code>git grep -lE "lignesAVerifier\(|rangsDuDossierEnCours\(" -- "src/app/**/page.tsx"</code> : son lien, son espace, le dossier en cours. Le lien et l'espace montrent le même écran</td>
+<td>3</td>
+</tr>
+<tr>
+<td>états de la planche</td>
+<td><code>grep -oE '&lt;div data-planche="[a-z-]*"' appli/soignee/annulations-chez-la-comptable.html | sort -u | wc -l</code></td>
+<td>10</td>
+</tr>
+</tbody></table></div>
+<h2 id="les-contrôles">Les contrôles</h2>
+<ul>
+<li><code>scripts/planche-figee/parcourir.mjs</code> : treize gestes, chacun à l'état attendu ; aucun geste muet, aucune erreur ; 390 px sans débordement.</li>
+<li>Les images regardées : cinq états au téléphone, le dossier arrêté à 1180 px.</li>
+<li>Pas de revue indépendante : aucun code de l'application.</li>
+</ul>
+<h2 id="la-mesure">La mesure</h2>
+<ul>
+<li>trouvé par la revue : 0</li>
+<li>trouvé par le patron après livraison : 0</li>
+</ul>
+<h2 id="ce-qui-reste-ouvert-et-qui-le-tranche">Ce qui reste ouvert, et qui le tranche</h2>
+<ul>
+<li><strong>Vous</strong> : A ou B, pour le dossier arrêté ; A ou B, pour le dossier en cours.</li>
+</ul>
+</main>
+</body>
+</html>

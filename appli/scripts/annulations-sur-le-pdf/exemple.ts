@@ -132,7 +132,7 @@ void (async () => {
     aujourdhui: await composerDossierComptable(donnees),
     a: await composerDossierComptable(avec),
     b: await (await copieAvecLeSommaire())(avec),
-    c: await composerDossierComptable({ ...donnees, annulations: auRegistre, encaisse: donnees.encaisse - annulation.montant }),
+    c: await composerDossierComptable({ ...donnees, annulations: auRegistre }),
   };
   for (const [nom, { pdf }] of Object.entries(sorties)) writeFileSync(`${S}/${nom}.pdf`, pdf);
   const ecritures = ecrituresDuDossier({ du: donnees.du, au: donnees.au, exigibilite: "encaissements", franchise: false, comptes, ventes: periode, lignes, reglements: [], corrections: [{ ...annulation, apport: 0 }] });

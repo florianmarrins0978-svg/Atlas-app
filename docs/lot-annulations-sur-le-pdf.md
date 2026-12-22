@@ -6,7 +6,13 @@
 
 C, sur la planche `appli/soignee/annulations-sur-le-pdf.html` : « Les
 annulations » au sommaire, et un tableau sous le registre des ventes, avec ce
-que le client redoit. « Encaissé » ne change pas.
+que le client redoit. « Encaissé », laissé à sa réponse, est venu ensuite :
+
+> 1 ok
+
+1 : « Encaissé », en première page, baisse des règlements annulés. Son
+« 2 ok », l'écran de la comptable, est une planche à part :
+`docs/lot-planche-annulations-chez-la-comptable.md`.
 
 ## Le verdict
 
@@ -15,7 +21,8 @@ que le client redoit. « Encaissé » ne change pas.
 | « Les annulations » au sommaire, avec sa page | **fait** | `composerDossierComptable`, `src/server/pdf/dossier-comptable-pdf.ts` |
 | le tableau sous le registre des ventes | **fait** | `registre`, même fichier ; ce que dit chaque rangée : `src/lib/annulations-au-registre.ts` |
 | l'aperçu avant l'arrêt le montre aussi | **fait** : c'est la même composition | `composerLeDossier`, `src/server/dossier-comptable.ts` |
-| « Encaissé » baisse des annulations | **pas fait**, votre réponse manque | `encaisseDuDossier` |
+| « Encaissé » baisse des annulations | **fait** | `encaisseDuDossier`, `src/lib/dossier-du-comptable.ts` |
+| plus d'annulations que de règlements | **fait** : « -120,00 € », en rouge comme une sortie | `src/server/pdf/dossier-comptable-pdf.ts` |
 
 ## Ce que chaque rangée dit
 
@@ -80,6 +87,15 @@ lecture de plus : aucun de leurs résultats ne change.
 | `resteALaFin`, exporté | `git grep -n "etatAu(" -- src` : le registre et lui | `annulationsAuRegistre` | `test-ecritures-correctives.ts` |
 | le registre sans vente de la période | le même tableau pour un dossier qui n'a que des factures d'avant : il perd aussi son total à zéro | `composerDossierComptable` | `test-dossier-comptable-pdf.ts` |
 
+### « Encaissé », après votre réponse
+
+| Modification | Le même défaut ailleurs | Qui emploie ce qui a été touché | Ce qui y a été joué |
+|---|---|---|---|
+| `encaisseDuDossier` retire les annulations | `git grep -n "encaisseDuDossier(" -- src \| grep -v "export function"` : un seul lecteur, le PDF ; l'écran Mon année et l'assistant lisent leurs propres paiements, déjà sans le règlement retiré | `composerLeDossier` | `test-ecritures-correctives.ts` (égal à ce que le FEC porte au client), `test-dossiers-comptables-db.ts` (retiré : -120,00 € ; remis : 0,00 €), `test-fec-au-hasard.ts` |
+
+Une remise de chèque reprise par une annulation n'en retire rien : le client
+n'avait rien été crédité.
+
 ## Les contrôles
 
 | Contrôle | Résultat |
@@ -88,6 +104,7 @@ lecture de plus : aucun de leurs résultats ne change.
 | Suites sans base (`dossier-comptable-pdf`, `ecritures-correctives`, `dossier-trois-fichiers`, `fec-au-hasard`, `photos-debout-pdf`) | 5 sur 5 ; 31 et 24 cas pour les deux premières |
 | Suites navigateur (`dossiers-comptables`, `pour-mon-comptable`, `tva-au-paiement`, `fin-d-exercice`, `acces-comptable`, `retour-comptable`, `verification-comptable`) | 7 sur 7 |
 | L'essai sait échouer | le dossier privé de ses annulations : 1 rouge, « le PDF tait l'annulation que son FEC écrit » |
+| « Encaissé », après la fusion de `main` | les 8 suites base et les sans base rejouées, vertes ; l'essai rougit sans la baisse : « 12000 !== 7000 ». Les suites navigateur n'ont pas été rejouées depuis |
 | Doublons, sens des couches, code mort, pansements, flèches, nom | verts |
 | `npx tsc --noEmit`, `npx eslint` sur les fichiers touchés | 0 erreur |
 | La batterie entière (niveau 3) | **pas jouée** : elle attend votre accord |
@@ -108,6 +125,8 @@ conversation. Sept trouvailles, aucune sur les calculs, chacune relue.
 | `grep -n "apercu" scripts/test-dossiers-comptables-e2e.ts` | 7. la suite qui ouvre l'aperçu n'était pas citée | corrigé : jouée, verte, citée |
 | ce qu'elle n'a pas pu vérifier | le rendu du PDF ; les suites ; une facture émise qui cesserait de l'être | lu : le rendu sur les images, avec un client au nom long et un texte sur deux lignes ; les suites sont dans « Les contrôles » ; `git grep -n 'delete(factures)' -- src` : 0, et `statut` n'a que « brouillon » et « emise », la seconde posée une fois (`src/server/repositories/factures.ts:2775`) |
 
+La baisse d'« Encaissé » est venue après cette revue : elle ne l'a pas lue.
+
 ## La mesure
 
 - trouvé par la revue : 7
@@ -115,10 +134,6 @@ conversation. Sept trouvailles, aucune sur les calculs, chacune relue.
 
 ## Ce qui reste ouvert, et qui le tranche
 
-- **Vous** : « Encaissé », en première page, doit-il baisser des règlements
-  annulés ? Proposé : oui. Sinon novembre et décembre additionnés comptent
-  600,00 € que le client n'a pas payés.
-- **Vous** : l'écran où votre comptable ouvre le dossier ligne à ligne ne dit pas
-  les annulations ; ses trois fichiers les portent. Une planche, si vous le
-  voulez là aussi (`TODO.md`).
+- **Vous** : l'écran de votre comptable, A ou B, sur la planche
+  `appli/soignee/annulations-chez-la-comptable.html`.
 - **Vous** : votre accord pour la batterie (niveau 3), puis `main`.

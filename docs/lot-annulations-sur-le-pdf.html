@@ -60,7 +60,9 @@
 <h1 id="le-pdf-du-dossier-dit-les-règlements-annulés-22-décembre-2026">Le PDF du dossier dit les règlements annulés (22 décembre 2026)</h1>
 <h2 id="la-demande">La demande</h2>
 <blockquote>Ok pour la C</blockquote>
-<p>C, sur la planche <code>appli/soignee/annulations-sur-le-pdf.html</code> : « Les annulations » au sommaire, et un tableau sous le registre des ventes, avec ce que le client redoit. « Encaissé » ne change pas.</p>
+<p>C, sur la planche <code>appli/soignee/annulations-sur-le-pdf.html</code> : « Les annulations » au sommaire, et un tableau sous le registre des ventes, avec ce que le client redoit. « Encaissé », laissé à sa réponse, est venu ensuite :</p>
+<blockquote>1 ok</blockquote>
+<p>1 : « Encaissé », en première page, baisse des règlements annulés. Son « 2 ok », l'écran de la comptable, est une planche à part : <code>docs/lot-planche-annulations-chez-la-comptable.md</code>.</p>
 <h2 id="le-verdict">Le verdict</h2>
 <div class="tablewrap"><table><thead><tr>
 <th>Point</th>
@@ -84,8 +86,13 @@
 </tr>
 <tr>
 <td>« Encaissé » baisse des annulations</td>
-<td><strong>pas fait</strong>, votre réponse manque</td>
-<td><code>encaisseDuDossier</code></td>
+<td><strong>fait</strong></td>
+<td><code>encaisseDuDossier</code>, <code>src/lib/dossier-du-comptable.ts</code></td>
+</tr>
+<tr>
+<td>plus d'annulations que de règlements</td>
+<td><strong>fait</strong> : « -120,00 € », en rouge comme une sortie</td>
+<td><code>src/server/pdf/dossier-comptable-pdf.ts</code></td>
 </tr>
 </tbody></table></div>
 <h2 id="ce-que-chaque-rangée-dit">Ce que chaque rangée dit</h2>
@@ -184,6 +191,21 @@
 <td><code>test-dossier-comptable-pdf.ts</code></td>
 </tr>
 </tbody></table></div>
+<h3 id="-encaissé--après-votre-réponse">« Encaissé », après votre réponse</h3>
+<div class="tablewrap"><table><thead><tr>
+<th>Modification</th>
+<th>Le même défaut ailleurs</th>
+<th>Qui emploie ce qui a été touché</th>
+<th>Ce qui y a été joué</th>
+</tr></thead><tbody>
+<tr>
+<td><code>encaisseDuDossier</code> retire les annulations</td>
+<td><code>git grep -n "encaisseDuDossier(" -- src | grep -v "export function"</code> : un seul lecteur, le PDF ; l'écran Mon année et l'assistant lisent leurs propres paiements, déjà sans le règlement retiré</td>
+<td><code>composerLeDossier</code></td>
+<td><code>test-ecritures-correctives.ts</code> (égal à ce que le FEC porte au client), <code>test-dossiers-comptables-db.ts</code> (retiré : -120,00 € ; remis : 0,00 €), <code>test-fec-au-hasard.ts</code></td>
+</tr>
+</tbody></table></div>
+<p>Une remise de chèque reprise par une annulation n'en retire rien : le client n'avait rien été crédité.</p>
 <h2 id="les-contrôles">Les contrôles</h2>
 <div class="tablewrap"><table><thead><tr>
 <th>Contrôle</th>
@@ -204,6 +226,10 @@
 <tr>
 <td>L'essai sait échouer</td>
 <td>le dossier privé de ses annulations : 1 rouge, « le PDF tait l'annulation que son FEC écrit »</td>
+</tr>
+<tr>
+<td>« Encaissé », après la fusion de <code>main</code></td>
+<td>les 8 suites base et les sans base rejouées, vertes ; l'essai rougit sans la baisse : « 12000 !== 7000 ». Les suites navigateur n'ont pas été rejouées depuis</td>
 </tr>
 <tr>
 <td>Doublons, sens des couches, code mort, pansements, flèches, nom</td>
@@ -266,6 +292,7 @@
 <td>lu : le rendu sur les images, avec un client au nom long et un texte sur deux lignes ; les suites sont dans « Les contrôles » ; <code>git grep -n 'delete(factures)' -- src</code> : 0, et <code>statut</code> n'a que « brouillon » et « emise », la seconde posée une fois (<code>src/server/repositories/factures.ts:2775</code>)</td>
 </tr>
 </tbody></table></div>
+<p>La baisse d'« Encaissé » est venue après cette revue : elle ne l'a pas lue.</p>
 <h2 id="la-mesure">La mesure</h2>
 <ul>
 <li>trouvé par la revue : 7</li>
@@ -273,8 +300,7 @@
 </ul>
 <h2 id="ce-qui-reste-ouvert-et-qui-le-tranche">Ce qui reste ouvert, et qui le tranche</h2>
 <ul>
-<li><strong>Vous</strong> : « Encaissé », en première page, doit-il baisser des règlements annulés ? Proposé : oui. Sinon novembre et décembre additionnés comptent 600,00 € que le client n'a pas payés.</li>
-<li><strong>Vous</strong> : l'écran où votre comptable ouvre le dossier ligne à ligne ne dit pas les annulations ; ses trois fichiers les portent. Une planche, si vous le voulez là aussi (<code>TODO.md</code>).</li>
+<li><strong>Vous</strong> : l'écran de votre comptable, A ou B, sur la planche <code>appli/soignee/annulations-chez-la-comptable.html</code>.</li>
 <li><strong>Vous</strong> : votre accord pour la batterie (niveau 3), puis <code>main</code>.</li>
 </ul>
 </main>
