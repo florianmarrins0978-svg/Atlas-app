@@ -97,7 +97,7 @@ Contrôles du dépôt joués aussi, verts : `test-chartes-lisibles`,
 | `node scripts/planche-figee/parcourir.mjs`, 14 gestes à 390 px | 0 état inattendu, 0 geste muet, 0 erreur ; saboté une fois, il rougit |
 | Regardé à l'écran | chaque état proposé, la feuille ouverte comprise ; `1-a.png` et `1-b.png` à 1 180 px |
 | `npx tsc --noEmit` | 0 erreur |
-| `npm run verifier:avant-fusion` (le contrôle du niveau 2) | VERDICT_AVANT_FUSION |
+| `npm run verifier:avant-fusion` (le contrôle du niveau 2) | vert : types, lint, mémoire du dépôt, atelier, et 759 suites du dépôt sur 759 ; « Niveau 2 au vert » |
 | Batterie, suites base | **pas jouées** : aucune ligne de `src/` ne change |
 
 ## La revue indépendante
