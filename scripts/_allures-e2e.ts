@@ -12,6 +12,22 @@ export async function allureReglee(pool: Pool, document: "devis" | "facture", et
   return rows[0]?.reglages.allure ?? null;
 }
 
+/**
+ * Ses documents reviennent à l'allure du jour : aucun brouillon, aucune facture à part, aucune place.
+ *
+ * Une suite qui règle une allure l'appelle en entrant ET en sortant : la base est la même
+ * pour toutes les suites navigateur. Le 22 décembre 2026, la facture restée en Merriweather
+ * a fait rougir `test-entreprises-et-sous-traitance-e2e`, dont le lecteur (`_lecteur-pdf-protege.ts`)
+ * ne lit pas une police embarquée : il accusait le SIRET, qui était bien sur le PDF.
+ */
+export async function sansAllure(pool: Pool): Promise<void> {
+  await pool.query(`DELETE FROM allures_documents`);
+  await pool.query(
+    `UPDATE entreprises SET doc_typographie = NULL, doc_fond = NULL, doc_accent = NULL,
+            doc_places = NULL, fond_storage_key = NULL, fond_mime = NULL`
+  );
+}
+
 /** Touche la barre du bas, qui doit porter ce mot, et attend que le serveur l'ait faite. */
 export async function valider(page: Page, mot: string): Promise<void> {
   const barre = page.locator('[data-atlas="barre-enregistrer"] button');

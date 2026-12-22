@@ -26,7 +26,7 @@ import { lancerNavigateur } from "./e2e-browser";
 import { creerPuisFiche } from "./_creer-chantier-e2e";
 import { TYPOGRAPHIES } from "../src/lib/allure-documents";
 import { ADRESSE } from "./_adresse";
-import { allureReglee, valider } from "./_allures-e2e";
+import { allureReglee, sansAllure, valider } from "./_allures-e2e";
 
 const CAPTURES = process.env.CAPTURES_E2E ?? "/tmp/captures-atlas";
 const BASE = ADRESSE;
@@ -78,8 +78,7 @@ async function main() {
   await page.waitForURL(`${BASE}/`, { timeout: 30_000 });
 
   // Un départ connu, sans brouillon ni facture à part.
-  await pool.query(`DELETE FROM allures_documents`);
-  await pool.query(`UPDATE entreprises SET doc_typographie = NULL, doc_fond = NULL, doc_accent = NULL`);
+  await sansAllure(pool);
 
   await page.goto(`${BASE}/reglages/documents/allure`, { waitUntil: "networkidle" });
   await page.waitForSelector('[data-atlas="typo-merriweather"]', { timeout: 30_000 });
@@ -444,6 +443,7 @@ async function main() {
 
   await contexte.close();
   await navigateur.close();
+  await sansAllure(pool);
   await pool.end();
 
   console.log(

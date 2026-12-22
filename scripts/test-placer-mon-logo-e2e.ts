@@ -20,7 +20,7 @@ import type { Page, Request } from "playwright";
 import { lancerNavigateur } from "./e2e-browser";
 import { creerPuisFiche } from "./_creer-chantier-e2e";
 import { ADRESSE } from "./_adresse";
-import { valider } from "./_allures-e2e";
+import { sansAllure, valider } from "./_allures-e2e";
 import { imagesRognees } from "./_images-entieres";
 import { creerClient } from "../src/server/repositories/clients";
 import { creerChantier } from "../src/server/repositories/chantiers";
@@ -186,8 +186,7 @@ async function main() {
   await page.waitForURL(`${BASE}/`, { timeout: 30_000 });
 
   // Un point de départ connu : la place d'aujourd'hui.
-  await pool.query(`DELETE FROM allures_documents`);
-  await pool.query(`UPDATE entreprises SET doc_places = NULL, fond_storage_key = NULL, fond_mime = NULL`);
+  await sansAllure(pool);
 
   await page.goto(`${BASE}/reglages/documents/allure`, { waitUntil: "networkidle" });
   await page.waitForSelector('[data-atlas="logo-ajouter"], [data-atlas="logo-assez"]', { timeout: 30_000 });
@@ -734,10 +733,15 @@ async function main() {
     await page.locator('[data-atlas="allure-pareils"]').waitFor({ timeout: 20_000 });
     const devis = JSON.stringify(await placesEnBase());
 
+    // Sans facture faite, aucune ne s'invente : l'écran le dit. La réponse du serveur se pose ici,
+    // parce qu'en batterie d'autres suites ont déjà fait des factures à ce compte ; que le serveur
+    // la rende sans facture, `test-allure-de-la-facture-db.ts` le tient.
+    const papier = "**/api/reglages/papier-a-placer?document=facture";
+    await page.route(papier, (route) => route.fulfill({ json: { aucun: true } }));
     await page.click('[data-atlas="logo-placer"]');
     await page.waitForURL(`${BASE}/reglages/documents/allure/placer?document=facture`, { timeout: 30_000 });
-    // Sans facture faite, aucune ne s'invente : l'écran le dit.
     await page.getByText("Faites d'abord une facture").waitFor({ timeout: 30_000 });
+    await page.unroute(papier);
     await faireUneFacture();
     await page.reload({ waitUntil: "networkidle" });
     // Le logo qui reste avait été éteint plus haut : la facture l'a repris éteint.
