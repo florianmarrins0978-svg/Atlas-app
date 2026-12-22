@@ -103,10 +103,20 @@ async function derouler(ctx: Ctx, marque: number) {
 
     await test("en cours : la rangée compte l'annulation, et la dit sous les factures", async () => {
       await page.goto(`${ADRESSE}/comptable/clients/${acces}/en-cours`, { waitUntil: "networkidle" });
-      assert.match(await page.locator('[data-atlas="rangees"]').innerText(), /1 facture, 1 annulation\./);
+      // Le serveur d'essai traverse la RLS : les ventes du jour des autres
+      // entreprises (le compte de démonstration, qu'une suite d'avant a fait
+      // facturer) s'ajoutent ici, jamais chez elle (l'isolation :
+      // `test-annulations-chez-la-comptable-db.ts`, sous `atlas_app`). Le
+      // compte se vérifie donc sur les rangs que la page montre.
+      const compte = /(\d+) factures?, 1 annulation\./.exec(await page.locator('[data-atlas="rangees"]').innerText());
+      assert.ok(compte, "la rangée ne dit pas son annulation à part");
       await page.goto(`${ADRESSE}/comptable/clients/${acces}/en-cours?rangee=ventes`, { waitUntil: "networkidle" });
       const ventes = page.locator('[data-atlas="rangee-ventes"]');
       await ventes.waitFor();
+      const rangs = ventes.locator('[data-atlas="rang"]');
+      assert.equal(await rangs.filter({ hasText: /Facture n°/ }).count(), Number(compte[1]), "l'annulation se compte parmi les factures");
+      assert.equal(await rangs.filter({ hasText: "M. Petit" }).filter({ hasText: /Facture n°/ }).count(), 1, "la vente du dossier manque");
+      assert.equal(await rangs.filter({ hasText: "Mme Durand" }).filter({ hasText: /Facture n°/ }).count(), 0, "la facture du dossier arrêté revient en cours");
       const texte = await page.locator("body").innerText();
       assert.ok(texte.indexOf("M. Petit") > 0 && texte.indexOf("M. Petit") < texte.indexOf("Acompte par chèque annulé"), "l'annulation n'est pas sous les factures");
       assert.match(texte, /Mme Durand\. Dossier du [^]*reste dû 1\s200,00\s€\./);

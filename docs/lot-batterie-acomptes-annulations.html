@@ -265,14 +265,20 @@
 <li>trouvé par le patron après livraison : 0</li>
 </ul>
 <h2 id="la-batterie">La batterie</h2>
-<p>Pas encore jouée.</p>
+<p>Jouée le 22 décembre 2026 de 22 h 03 à 23 h 34 (UTC), <code>npm run verifier:avant-livraison</code> : <strong>267 suites navigateur sur 268, et 768 suites du dépôt sur 768</strong>. Un rouge : <code>test-annulations-chez-la-comptable-e2e.ts</code>, « en cours : la rangée compte l'annulation », qui lisait « 2 factures, 1 annulation » pour « 1 facture ».</p>
+<ul>
+<li><strong>La cause, lue en base et reproduite.</strong> Le serveur des suites navigateur traverse la RLS (<code>scripts/verifier-avant-fusion.ts:134</code>), et <code>lireFacturesAvecPaiements</code> (<code>src/server/repositories/paiements-facture.ts:191-192</code>) s'en remet à elle pour l'entreprise. La facture en trop était <code>F2026-000003</code> de l'Atelier Démo, émise le jour même par une suite des acomptes (<code>psql … WHERE date_emission &gt;= current_date - 29</code>). Seule, la suite passe (trois fois) ; jouée derrière <code>acompte-coche, acomptes-devis, acomptes-notes, acomptes-remise-main-doeuvre, ajouts-de-la-facture</code>, elle rougit de la même façon. Sous <code>atlas_app</code>, chez elle, la vente d'une autre entreprise n'entre pas : c'est ce que prouve <code>test-annulations-chez-la-comptable-db.ts</code>, vert dans la batterie.</li>
+<li><strong>La correction</strong>, dans la suite et non dans le produit : le compte de la rangée se vérifie sur les rangs que la page montre (autant de « Facture n° » que la ligne en annonce, celle de M. Petit présente, celle de Mme Durand absente). Ce qu'elle a supprimé : le compte en dur « 1 facture », qui supposait une base sans autre vente du mois.</li>
+<li><strong>Rejouée</strong> : la même séquence de six suites, 6 sur 6, la facture de démonstration toujours en base ; saboté (l'annulation comptée parmi les factures, <code>src/lib/acces-comptable.ts:361</code>), rouge ; rétabli.</li>
+<li><strong>Le même défaut ailleurs</strong> : <code>grep -n "rangees\|en-cours" scripts/*-e2e.ts</code> ; les autres comptes de la page en cours sont sur le compte de démonstration, ou acceptent un nombre (<code>test-acces-comptable-e2e.ts:354</code>).</li>
+</ul>
 <h2 id="ce-qui-reste-ouvert-et-qui-le-tranche">Ce qui reste ouvert, et qui le tranche</h2>
 <div class="tablewrap"><table><thead><tr>
 <th>Point</th>
 <th>Qui</th>
 </tr></thead><tbody>
 <tr>
-<td>La batterie (<code>npm run verifier:avant-livraison</code>), puis <code>main</code></td>
+<td><code>main</code> : le rouge rejoué par <code>npx tsx scripts/verifier-ce-qui-a-bouge.ts</code>, puis la poussée</td>
 <td>cette session, sur son « joue une batterie »</td>
 </tr>
 <tr>

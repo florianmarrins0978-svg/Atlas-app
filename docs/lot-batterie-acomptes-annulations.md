@@ -68,11 +68,17 @@ Le skill `revue-des-oublis`, sur la fusion entière (`origin/main...HEAD`).
 
 ## La batterie
 
-Pas encore jouée.
+Jouée le 22 décembre 2026 de 22 h 03 à 23 h 34 (UTC), `npm run verifier:avant-livraison` : **267 suites navigateur sur 268, et 768 suites du dépôt sur 768**. Un rouge :
+`test-annulations-chez-la-comptable-e2e.ts`, « en cours : la rangée compte l'annulation », qui lisait « 2 factures, 1 annulation » pour « 1 facture ».
+
+- **La cause, lue en base et reproduite.** Le serveur des suites navigateur traverse la RLS (`scripts/verifier-avant-fusion.ts:134`), et `lireFacturesAvecPaiements` (`src/server/repositories/paiements-facture.ts:191-192`) s'en remet à elle pour l'entreprise. La facture en trop était `F2026-000003` de l'Atelier Démo, émise le jour même par une suite des acomptes (`psql … WHERE date_emission >= current_date - 29`). Seule, la suite passe (trois fois) ; jouée derrière `acompte-coche, acomptes-devis, acomptes-notes, acomptes-remise-main-doeuvre, ajouts-de-la-facture`, elle rougit de la même façon. Sous `atlas_app`, chez elle, la vente d'une autre entreprise n'entre pas : c'est ce que prouve `test-annulations-chez-la-comptable-db.ts`, vert dans la batterie.
+- **La correction**, dans la suite et non dans le produit : le compte de la rangée se vérifie sur les rangs que la page montre (autant de « Facture n° » que la ligne en annonce, celle de M. Petit présente, celle de Mme Durand absente). Ce qu'elle a supprimé : le compte en dur « 1 facture », qui supposait une base sans autre vente du mois.
+- **Rejouée** : la même séquence de six suites, 6 sur 6, la facture de démonstration toujours en base ; saboté (l'annulation comptée parmi les factures, `src/lib/acces-comptable.ts:361`), rouge ; rétabli.
+- **Le même défaut ailleurs** : `grep -n "rangees\|en-cours" scripts/*-e2e.ts` ; les autres comptes de la page en cours sont sur le compte de démonstration, ou acceptent un nombre (`test-acces-comptable-e2e.ts:354`).
 
 ## Ce qui reste ouvert, et qui le tranche
 
 | Point | Qui |
 |---|---|
-| La batterie (`npm run verifier:avant-livraison`), puis `main` | cette session, sur son « joue une batterie » |
+| `main` : le rouge rejoué par `npx tsx scripts/verifier-ce-qui-a-bouge.ts`, puis la poussée | cette session, sur son « joue une batterie » |
 | Question 14 : la pièce de l'acompte au FEC, et les factures d'acompte dans la liste des factures du dossier | sa comptable |
