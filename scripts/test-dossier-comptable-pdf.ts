@@ -118,7 +118,7 @@ const composer = (lignes: LignePourLeDossier[], autour: Partial<DonneesDossier> 
     franchise: false,
     enAttente: 0,
     // Sans règlement noté : ce que les lignes des clients apportent.
-    encaisse: encaisseDuDossier([], lignes),
+    encaisse: encaisseDuDossier([], lignes, []),
     ...autour,
   });
 const dossier = async (lignes: LignePourLeDossier[], autour: Partial<DonneesDossier> = {}) => (await composer(lignes, autour)).pdf;

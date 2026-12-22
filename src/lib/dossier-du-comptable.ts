@@ -3,6 +3,7 @@ import type { CompteDuPaiement } from "./achats-par-la-piece";
 import { tvaDeLaFacture } from "./achat-tva";
 import { CLES_COMPTA, FAMILLES, familleDe, tvaDe, type CleCompta } from "./categories-comptables";
 import { enEuros } from "./euros";
+import type { Correction } from "./ecritures-correctives";
 import { partsDesReglements } from "./exigibilite-tva";
 import { jourNumerique } from "./jour";
 import { connuALaFin, dansLeDossier, type FenetreDuDossier, type LigneDuDossier } from "./pour-mon-comptable";
@@ -312,9 +313,15 @@ export function surplusDeLaLigne(l: Pick<LigneComptable, "cle" | "ttc" | "factur
  * lui. Chaque règlement noté, par la banque, en caisse, par chèque ou par
  * carte, plus ce qu'une ligne de la banque apporte au-delà. C'est exactement
  * ce que le FEC porte au crédit des clients, hors avoirs.
+ *
+ * Moins les règlements d'un dossier arrêté annulés dans celui-ci (sa réponse du
+ * 22 décembre 2026) : sans cela, deux dossiers additionnés compteraient ce que
+ * le client n'a pas payé. Il peut donc passer sous zéro. Une remise reprise
+ * (`reprise`) n'en retire rien : rien n'avait été compté au client.
  */
-export function encaisseDuDossier(reglements: readonly ReglementDuDossier[], lignes: readonly Pick<LigneComptable, "cle" | "ttc" | "facture">[]): number {
-  return reglements.reduce((s, r) => s + r.montant, 0) + lignes.reduce((s, l) => s + surplusDeLaLigne(l), 0);
+export function encaisseDuDossier(reglements: readonly ReglementDuDossier[], lignes: readonly Pick<LigneComptable, "cle" | "ttc" | "facture">[], annulations: readonly Pick<Correction, "montant" | "reprise">[]): number {
+  const annule = annulations.filter((a) => a.reprise === null).reduce((s, a) => s + a.montant, 0);
+  return reglements.reduce((s, r) => s + r.montant, 0) + lignes.reduce((s, l) => s + surplusDeLaLigne(l), 0) - annule;
 }
 
 /** Un mouvement de la caisse : son jour, et son montant en centimes, positif. */

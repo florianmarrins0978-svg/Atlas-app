@@ -652,10 +652,10 @@ async function main() {
   await test("l'encaissé du dossier : chaque règlement, quel que soit son moyen, plus ce qu'une ligne apporte au-delà", () => {
     const f = durand("cheque", "1234567");
     const regles = reglementsDuDossier([f], OCTOBRE);
-    assert.equal(encaisseDuDossier(regles, [remise(f, "REMISE CHEQUE 1234567")]), 110000, "la remise est comptée avec son chèque");
-    assert.equal(encaisseDuDossier(regles, []), 110000, "le chèque noté n'est pas encaissé tant que la banque ne l'a pas");
+    assert.equal(encaisseDuDossier(regles, [remise(f, "REMISE CHEQUE 1234567")], []), 110000, "la remise est comptée avec son chèque");
+    assert.equal(encaisseDuDossier(regles, [], []), 110000, "le chèque noté n'est pas encaissé tant que la banque ne l'a pas");
     const trop = { ...remise(f, "VIR DURAND"), ttc: 120000 };
-    assert.equal(encaisseDuDossier(regles, [trop]), 120000);
+    assert.equal(encaisseDuDossier(regles, [trop], []), 120000);
     assert.equal(surplusDeLaLigne(trop), 10000);
     assert.equal(surplusDeLaLigne(ligne({ ref: "F-2026-070", jour: "2026-10-14", libelle: "VIR", sens: "entree", ttc: 50000, cle: "clients", compte: "411", facture: reglementDe(f, null) })), 50000);
   });

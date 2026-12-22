@@ -14,7 +14,7 @@ import {
 import { ecrituresDuDossier, ecrituresEquilibrees, libelleDeLAnnulation, type EcritureFec } from "../src/lib/fec-import";
 import { fenetreDuDossierEnCours, type Arret } from "../src/lib/pour-mon-comptable";
 import { annulationsAuRegistre, nomDuDossierArrete } from "../src/lib/annulations-au-registre";
-import type { FactureDuDossier, LigneComptable, ReglementDuDossier } from "../src/lib/dossier-du-comptable";
+import { encaisseDuDossier, type FactureDuDossier, type LigneComptable, type ReglementDuDossier } from "../src/lib/dossier-du-comptable";
 
 // UN RÈGLEMENT RETIRÉ APRÈS L'ARRÊT DU DOSSIER QUI L'A RANGÉ — sa décision du
 // 15 décembre 2026, refaite le 21 sur la règle du règlement noté (migration
@@ -271,6 +271,17 @@ async function main() {
     assert.equal(solde(e, "512"), 12000);
     assert.equal(solde(e, "411"), -12000);
     assert.equal(solde(e, "44571"), -2000, "sa TVA ne devient jamais due");
+  });
+
+  // Sa réponse du 22 décembre 2026 : « 1 ok », « Encaissé » baisse des annulations.
+  await test("l'encaissé du dossier est ce que le FEC porte au client, annulations comprises", () => {
+    const reglements: ReglementDuDossier[] = [{ id: "r2", jour: "2026-12-10", montant: 12000, moyen: "virement", numero: null, cle: "banque", facture: { numero: "F-2026-041", client: "M. Juste", tvaDue: 2000, paiement: { moyen: "virement", montant: 12000, cle: "banque" } } }];
+    const corrections = [
+      { ...correction(), apport: 3000 },
+      { ...correction({ reglementId: "r3", moyen: "cheque", compte: "aClasser", reprise: "chequesAEncaisser", tva: 0, montant: 7000 }), apport: 0 },
+    ];
+    assert.equal(encaisseDuDossier(reglements, [], corrections), 7000, "une remise reprise, que le client ne redoit pas, a baissé l'encaissé");
+    assert.equal(-solde(fec({ reglements, corrections }), "411"), 7000);
   });
 
   // Son choix C du 22 décembre 2026 : ce que le registre du PDF en montre.

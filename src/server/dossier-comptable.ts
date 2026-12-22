@@ -453,7 +453,7 @@ export async function composerLeDossier(ctx: Ctx, demande: { du: string | null; 
     lignes: pourLePdf,
     ventes,
     annulations: annulationsAuRegistre({ annulations, factures, fenetre, arrets, noms: await nomsDesReglements(ctx, annulations.map((a) => a.reglementId)), compte }),
-    encaisse: encaisseDuDossier(reglements, pourLePdf),
+    encaisse: encaisseDuDossier(reglements, pourLePdf, annulations),
     comptes,
     exigibilite,
     franchise: x.franchise,

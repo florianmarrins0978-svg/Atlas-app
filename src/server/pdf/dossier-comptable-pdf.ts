@@ -94,7 +94,7 @@ export type DonneesDossier = {
   ventes: { periode: RangDuRegistre[]; avant: RangDuRegistre[] };
   /** Les règlements d'un dossier arrêté, retirés depuis (`annulationsAuRegistre`). */
   annulations: AnnulationAuRegistre[];
-  /** Ce que ses clients ont payé pendant le dossier, en centimes, tous moyens confondus (`encaisseDuDossier`). */
+  /** Ce que ses clients ont payé pendant le dossier, en centimes, tous moyens confondus, annulations retirées (`encaisseDuDossier`). */
   encaisse: number;
   /** Les numéros que le registre et les phrases citent, tels que Réglages les donne. */
   comptes: Record<"ventes" | "clients" | "tvaCollectee" | "tvaEnAttente" | "tvaDeductible" | "tvaImmobilisations" | "tvaAutoliquidee" | "apport", string>;
@@ -905,7 +905,8 @@ function couverture(c: Composition, d: DonneesDossier, sections: Section[], page
   const ventes = d.ventes.periode;
   const quatre: [string, string, Teinte][] = [
     ["Facturé hors taxe", euros(somme(ventes, (v) => v.ht)), ENCRE],
-    ["Encaissé", signeDuTotal(d.encaisse, "entree"), ENTREE],
+    // Plus d'annulations que de règlements : l'encaissé du dossier est une sortie.
+    ["Encaissé", signeDuTotal(Math.abs(d.encaisse), d.encaisse < 0 ? "sortie" : "entree"), d.encaisse < 0 ? SORTIE : ENTREE],
     ["Reste dû", euros(somme(ventes, (v) => v.reste)), ENCRE],
     ["Dépenses", signeDuTotal(somme(d.lignes.filter(estUneDepense), (l) => l.ttc), "sortie"), SORTIE],
   ];

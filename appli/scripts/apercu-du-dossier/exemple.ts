@@ -49,7 +49,7 @@ const { pdf, pageDe } = await composerDossierComptable({
   exigibilite: "encaissements",
   franchise: false,
   enAttente: 0,
-  encaisse: encaisseDuDossier([], lignes),
+  encaisse: encaisseDuDossier([], lignes, []),
 });
 const ecritures = ecrituresDuDossier({ du, au, exigibilite: "encaissements", franchise: false, comptes, ventes, lignes, reglements: [], corrections: [] });
 const compteDe = (cle: CleCompta) => lignes.find((x) => x.cle === cle)?.compte ?? "";

@@ -26,7 +26,7 @@ import { fermerLimiteur } from "../src/server/rate-limit";
 import { nettoyerBase } from "./_test-db";
 import { nomDuDossierArrete } from "../src/lib/annulations-au-registre";
 import { texteDuPapier } from "../src/lib/texte-pdf";
-import { serre, texteDuPdf } from "./_simulation-du-dossier";
+import { quatreChiffres, serre, texteDuPdf } from "./_simulation-du-dossier";
 
 // ═══════════════════════════════════════════════════════════════════════════
 // POUR MON COMPTABLE, LOT 3 — arrêter le dossier, le ranger, son bilan
@@ -551,11 +551,15 @@ async function main() {
     // L'exposant du papier (« 1er ») n'est pas celui de l'écran (« 1ᵉʳ »).
     const surLePapier = (t: string) => serre(texteDuPapier(t));
     const lu = await pdfDuSuivant();
+    // Sa réponse du 22 décembre 2026 : « Encaissé » baisse de ce qui est annulé.
+    assert.equal(quatreChiffres(lu)?.[1], "-120,00€", "« Encaissé » compte encore un règlement que le client n'a pas payé");
     assert.ok(lu.includes(surLePapier(annulee("120,00 €"))), `le PDF tait l'annulation que son FEC écrit : ${lu.slice(lu.indexOf("Lesannulations"))}`);
 
     // Remis avant l'arrêt suivant : l'annulation reste dite, sous le même nom, et le client ne doit plus rien.
     assert.equal((await remettrePaiement(chq, (await premierRetire(chq, f.id)).id)).ok, true);
-    assert.ok((await pdfDuSuivant()).includes(surLePapier(annulee("0,00 €"))), "remis, le règlement annulé perd son nom ou son reste dû");
+    const luRemis = await pdfDuSuivant();
+    assert.equal(quatreChiffres(luRemis)?.[1], "0,00€", "remis, le règlement et son annulation ne se compensent pas");
+    assert.ok(luRemis.includes(surLePapier(annulee("0,00 €"))), "remis, le règlement annulé perd son nom ou son reste dû");
   });
 
   await test("un virement retiré après l'arrêt attend au 471, et en sort pour la facture qu'il paie vraiment", async () => {
