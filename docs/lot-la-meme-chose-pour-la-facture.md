@@ -1,6 +1,6 @@
 # La même chose pour la facture : codé
 
-22 décembre 2026. Niveau 3 (`npm run niveau`). Sur `claude/pensive-allen-yv7gm8`. Batterie pas jouée, à ta demande ; `main` pas touché.
+22 décembre 2026. Niveau 3 (`npm run niveau`). Sur `claude/pensive-allen-yv7gm8`. Seconde batterie commune verte le 22 décembre 2026 (764 base, 266 navigateur, la connexion ; `docs/lot-grand-ticket.md`, « La batterie commune »), sur `main`.
 
 ## La demande
 
@@ -63,7 +63,7 @@ Le conseil du point 2 : les mentions restent communes, seule l'allure est sépar
 - **Les contrôles neufs savent rougir** : quatre sabotages (la première validation oublie la facture, une image partagée s'efface, la facture prend l'allure du devis, le verrou retiré), quatre rouges. Le dernier passait inaperçu : son contrôle a été durci.
 - **Un vrai défaut trouvé au navigateur** : sur un petit téléphone, l'aperçu, les onglets et « Valider » ne laissaient que soixante pixels de réglages. Il en reste toujours deux cents (`test-apercu-colle-e2e`).
 - Écrans regardés : l'allure (devis et facture), « Placer mon logo » sur une facture et sans facture, « Devis & factures ».
-- **Pas vérifié** : la batterie ; ton iPhone ; la lecture d'une vraie photo par le vrai modèle (ici, un faux modèle répond).
+- **Pas vérifié** : ton iPhone ; la lecture d'une vraie photo par le vrai modèle (ici, un faux modèle répond).
 
 ## La revue indépendante
 
@@ -87,5 +87,5 @@ Le conseil du point 2 : les mentions restent communes, seule l'allure est sépar
 
 | Quoi | Qui |
 |---|---|
-| la batterie, puis `main` | toi : ton go |
+| ~~la batterie, puis `main`~~ | faits le 22 décembre 2026. La première batterie avait deux rouges venus de ce lot : sa suite de l'allure laissait la base en Merriweather, et celle du logo supposait un compte sans facture ; corrigés |
 | abandonner un réglage pas validé : aucun bouton, il faut le défaire à la main | toi, s'il te manque |

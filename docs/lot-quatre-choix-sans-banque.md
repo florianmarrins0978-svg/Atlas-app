@@ -115,8 +115,9 @@ Tous joués sur ce lot, après les corrections de la revue, base montée
 - `npx tsc --noEmit` : propre. `npx eslint` sur les 38 fichiers TypeScript du lot : 0 erreur, 1 avertissement d'avant le lot (`<img>` dans `Verification.tsx`, déjà sur `main`).
 - `npm run niveau` : **niveau 3** (« l'argent : facturation, TVA, devis ou
   règlements »), 48 fichiers, 87 écrans atteints ; exige
-  `npm run verifier:avant-livraison`, la batterie entière : **pas jouée**, sur
-  ta consigne « Pas de batterie ! ».
+  `npm run verifier:avant-livraison`, la batterie entière : pas jouée pendant
+  le lot, sur ta consigne « Pas de batterie ! » ; jouée le soir même avec deux autres
+  lots, à ta demande, verte (`docs/lot-grand-ticket.md`, « La batterie commune »).
 - **Un incident, de mon fait** : en écrivant cette section, une commande du
   texte, entre accents graves dans une écriture de fichier que le terminal a
   lue comme des commandes, a lancé `npm run verifier:avant-livraison` à
@@ -183,4 +184,4 @@ Tous joués sur ce lot, après les corrections de la revue, base montée
 |---|---|
 | une facture dont l'achat est retiré par « La même » (photo déjà écrite par un dossier arrêté) redevient proposable à une ligne de banque du même montant, comme une facture dont il a retiré l'achat à la croix | rien à trancher aujourd'hui ; dit ici pour qu'on ne le découvre pas |
 | la date d'une facture déposée est celle du dépôt, pas celle qu'elle imprime (déjà dans `TODO.md`) | inchangé |
-| **la livraison** : le lot est de niveau 3 (« l'argent : facturation, TVA »), qui exige la batterie entière (`npm run verifier:avant-livraison`) avant `main` ; tu as dit « Pas de batterie ! » | **toi** : ton « oui » à la batterie, puis la poussée sur `main` |
+| ~~la livraison~~ : seconde batterie commune verte le 22 décembre 2026 (764 base, 266 navigateur, la connexion ; `docs/lot-grand-ticket.md`, « La batterie commune ») | faite : sur `main` le 22 décembre 2026 |

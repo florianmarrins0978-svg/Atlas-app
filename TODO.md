@@ -1,6 +1,6 @@
 # Prochaines tâches
 
-## ⏳ LE TICKET COUPÉ, PUIS LE GRAND TICKET (22 décembre 2026) : CODÉS, SON GO ATTENDU POUR LA BATTERIE
+## ⏳ LE TICKET COUPÉ, PUIS LE GRAND TICKET (22 décembre 2026) : SUR `main`, BATTERIE VERTE, À ESSAYER PAR LUI
 
 `docs/lot-grand-ticket.md`, `ARCHITECTURE.md` §758. Sa demande : *« si je scanne un grand ticket faut que ça fonctionne aussi »*. Un long ticket se lit en bandes, une facture page par page ; de 30 à 200 lignes, total, TVA et date justes chez OpenAI.
 
@@ -8,17 +8,17 @@
 
 | | |
 |---|---|
-| à lui | 1. son go pour la batterie (niveau 3), puis `main` ; 2. une fois en ligne, rescanner ce ticket, puis un vrai grand ticket, sur `app.cause.fr` ; 3. s'il veut réunir deux photos d'un même ticket : un geste neuf, une maquette d'abord |
+| à lui | 1. rescanner ce ticket, puis un vrai grand ticket, sur `app.cause.fr` ; 2. s'il veut réunir deux photos d'un même ticket : un geste neuf, une maquette d'abord |
 | pas vérifiable ICI | un vrai appel chez Anthropic, qui lit ses tickets en production (les deux clés y sont, `LLM_PROVIDER` non), ni la limite d'appels par minute de son compte ; de vrais longs tickets photographiés |
 | vu en mesurant, à étudier à part | sur deux documents inventés, de basse qualité, OpenAI a lu 5 880 € au lieu de 5 580 € (facture scannée) et pris deux jours d'école isolés pour une semaine ; l'import et le calendrier montrent la lecture avant de l'enregistrer |
 
-## ⏳ LA MÊME CHOSE POUR LA FACTURE (22 décembre 2026) : CODÉ, SON GO ATTENDU
+## ⏳ LA MÊME CHOSE POUR LA FACTURE (22 décembre 2026) : SUR `main`, BATTERIE VERTE, À REGARDER SUR SON ESPACE
 
-Sa réponse à la planche : *« 2 fait ce que tu conseil / Code pas de batterie »*. Codé sur `claude/pensive-allen-yv7gm8` (`docs/lot-la-meme-chose-pour-la-facture.md`, `ARCHITECTURE.md` §756, migration 0253). Niveau 3 : la batterie et `main` attendent son go.
+Sa réponse à la planche : *« 2 fait ce que tu conseil / Code pas de batterie »*. Codé sur `claude/pensive-allen-yv7gm8` (`docs/lot-la-meme-chose-pour-la-facture.md`, `ARCHITECTURE.md` §756, migration 0253). Batterie commune verte et sur `main` le 22 décembre.
 
 | | |
 |---|---|
-| à revérifier avant `main` | le numéro 0253 contre les migrations de `main` |
+| à lui | régler l'allure de sa facture sur son iPhone, avec une vraie photo |
 | laissé tel quel | les mentions lues sur une photo du devis s'écrivent tout de suite, sans « Valider », comme avant ; aucun bouton pour abandonner un réglage pas validé |
 
 ## ⏳ UNE REQUÊTE À LA FOIS SUR UNE CONNEXION (sa réponse du 21 décembre 2026) : SUR `main`, BATTERIE VERTE, À REGARDER SUR SON ESPACE
@@ -75,7 +75,7 @@ Sa réponse à la planche : *« 2 fait ce que tu conseil / Code pas de batterie 
 | | |
 |---|---|
 | codé (niveau 3, migrations 0247 à 0249) | les cinq choix ; la revue (douze points) et ses corrections |
-| ~~à choisir~~ choisis le 22 décembre (*« Chez ta comptable B / Le reste je valide les proposer / POur en double la B Mai's faut d'abord sélectionner le mode de paiement »*), **codés, branche `lot/quatre-choix` (migration 0254), batterie à jouer sur son « oui », puis `main`** : `docs/lot-quatre-choix-sans-banque.md` | « Paiement » en tête et « Ticket Point P, payé par carte » chez sa comptable ; « Totaux non lus » et « Taper les totaux » sur la fiche ; « Sans facture » sous un virement ; « En double ? » dans Ma TVA, ses réponses après « Payé par » ; l'attestation qu'elle signe et son « En cours » disent le même nom (revue du lot) |
+| ~~à choisir~~ choisis le 22 décembre (*« Chez ta comptable B / Le reste je valide les proposer / POur en double la B Mai's faut d'abord sélectionner le mode de paiement »*), **codés (migration 0254), batterie commune verte, sur `main` le 22 décembre** : `docs/lot-quatre-choix-sans-banque.md` | « Paiement » en tête et « Ticket Point P, payé par carte » chez sa comptable ; « Totaux non lus » et « Taper les totaux » sur la fiche ; « Sans facture » sous un virement ; « En double ? » dans Ma TVA, ses réponses après « Payé par » ; l'attestation qu'elle signe et son « En cours » disent le même nom (revue du lot) |
 | à lui ou à sa comptable : ~~à rédiger~~ rédigées le 22 décembre, questions 10 et 11 de `appli/soignee/questions-au-comptable.html`, **à lui envoyer** | une facture de partenaire, comme tout ticket « Autre », est déduite dans Ma TVA et écrite TTC au 471 sans TVA (`categories-comptables.ts:99`) ; une facture jointe à une ligne d'un autre montant : le FEC prend la TVA au prorata du payé (206,25 €), Ma TVA garde celle de la pièce (208,33 €) |
 | limites connues | ~~la même facture déposée sur la fiche ET photographiée dans Ma TVA compte deux fois~~ (« En double ? », lot `quatre-choix`) ; la date d'une facture est celle de son dépôt, pas celle qu'elle imprime ; une facture dont « La même » retire l'achat (sa photo déjà écrite par un dossier arrêté) redevient proposable à une ligne de banque du même montant, comme après la croix |
 

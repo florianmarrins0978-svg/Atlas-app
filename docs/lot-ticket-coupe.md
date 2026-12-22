@@ -3,8 +3,8 @@
 ## Le verdict
 
 **La photo était bonne. C'est Cause qui coupait la réponse de l'IA avant la
-fin, et perdait tout, le total compris.** Corrigé et éprouvé ; pas encore en
-ligne : la batterie attend ton go.
+fin, et perdait tout, le total compris.** Corrigé, éprouvé, batterie complète
+verte, sur `main` le 22 décembre 2026.
 
 | Point | Verdict | Ce qui le fonde |
 |---|---|---|
@@ -145,7 +145,7 @@ ligne de mesure à corriger ; il est complété.
 
 | Quoi | Qui |
 |---|---|
-| La batterie (niveau 3), puis `main` | toi : ton go |
+| ~~La batterie (niveau 3), puis `main`~~ | seconde batterie commune verte le 22 décembre 2026 (764 base, 266 navigateur, la connexion ; `docs/lot-grand-ticket.md`, « La batterie commune »), sur `main` |
 | Rescanner ce ticket sur `app.cause.fr`, une fois en ligne : c'est ce qui dira pour Anthropic | toi |
 | Une facture fournisseur d'une cinquantaine de lignes lue par Anthropic peut dépasser les 55 secondes ; l'écran dit alors qu'il n'a pas répondu à temps | à mesurer avec une vraie clé |
 | Vu en mesurant, sans rapport avec la coupure : sur deux documents inventés, de basse qualité, OpenAI a lu 5 880 € au lieu de 5 580 € (une facture scannée) et pris deux jours d'école isolés pour une semaine | à étudier à part ; l'import et le calendrier montrent ce qui a été lu avant de l'enregistrer |

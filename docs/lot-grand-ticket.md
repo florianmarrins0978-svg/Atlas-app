@@ -5,8 +5,8 @@
 **Un ticket de 160 lignes scanné dans Ma TVA entre maintenant en base en entier,
 avec le bon total, la bonne TVA et la bonne date.** Avant ce lot, il perdait
 toutes ses lignes, et souvent la photo était refusée comme « trop loin ».
-Éprouvé en base et avec la vraie IA d'OpenAI ; pas encore en ligne : la batterie
-attend ton go.
+Éprouvé en base et avec la vraie IA d'OpenAI ; batterie complète verte, sur
+`main` le 22 décembre 2026.
 
 | Point | Verdict | Ce qui le fonde |
 |---|---|---|
@@ -201,14 +201,15 @@ Les 107 suites que ces corrections touchent, rejouées ensemble : 107 sur 107.
 
 `npx tsx scripts/verifier-ce-qui-a-bouge.ts` refuse le rattrapage (« ce que le lot
 a changé atteint le niveau 3 » : une suite corrigée porte « devis » dans son nom).
-Une seconde batterie était donc due avant `main` : lancée sur ton « Oui » du
-22 décembre.
+Une seconde batterie était donc due avant `main` : jouée sur ton « Oui » du
+22 décembre, **verte en entier** : 764 suites base sur 764, 266 suites navigateur
+sur 266, la connexion derrière un proxy. Les trois rouges de la première y passent.
 
 ## Ce qui reste ouvert
 
 | Quoi | Qui |
 |---|---|
-| la seconde batterie, puis `main` | ton « oui » |
+| ~~la seconde batterie, puis `main`~~ | verte, sur `main` le 22 décembre 2026 |
 | un vrai grand ticket sur `app.cause.fr`, lu par Anthropic | toi, une fois en ligne |
 | réunir deux photos d'un même ticket de plus de 200 lignes | ta réponse ; une maquette d'abord |
 
