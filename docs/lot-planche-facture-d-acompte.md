@@ -93,7 +93,7 @@ chaque facture d'acompte déduite), à confirmer par sa comptable.
 | La planche des quatre choix, recomposée | 14 gestes : 0 inattendu, 0 muet, 0 erreur |
 | `npx tsc --noEmit` | 0 erreur |
 | `test-aucun-tiret`, `test-aucune-fleche`, `test-nom-cause`, `test-chartes-lisibles`, `test-une-seule-recherche`, `test-pas-de-pansement`, `test-pas-de-doublon`, `test-pas-de-code-mort`, `test-todo-sans-titre-menteur`, `test-assembler-site`, `test-couches`, `test-planche-figee-barre` | 12 vertes |
-| `npm run verifier:avant-fusion` (le niveau 2 : `scripts/planche-figee/composer.mjs` est de l'outillage) | VERDICT_AVANT_FUSION |
+| `npm run verifier:avant-fusion` (le niveau 2 : `scripts/planche-figee/composer.mjs` est de l'outillage) | vert : 759 suites du dépôt sur 759, « Niveau 2 au vert » ; joué avant les corrections de la revue, qui ne touchent que des documents et un commentaire |
 | Batterie, suites base | **pas jouées** : aucune ligne de `src/` ne change |
 
 ## La revue indépendante
