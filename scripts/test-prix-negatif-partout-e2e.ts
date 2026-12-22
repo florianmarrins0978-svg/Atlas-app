@@ -122,6 +122,7 @@ async function main() {
     await page.locator('[data-atlas="bascule-autoliquidation"]').waitFor({ timeout: 15_000 });
     await page.fill('input[placeholder="Station, magasin…"]', `${marque} ticket`);
     await page.click('[data-nature="autre"]');
+    await page.locator('[data-atlas="ajouter-aux-achats"]').locator("xpath=..").locator('[data-atlas="moyen-achat"] [data-moyen="carte"]').click();
     await page.getByLabel("Taux", { exact: true }).fill("20");
     // **La phrase attend que la case soit quittée** (revue des oublis) : dite
     // à chaque touche, « 12 500 » passait par « « 12 5 » n'est pas un total. ».
@@ -544,6 +545,7 @@ async function main() {
     await doigt.locator('[data-atlas="bascule-autoliquidation"]').waitFor({ timeout: 15_000 });
     await doigt.fill('input[placeholder="Station, magasin…"]', `${marque} appui ticket`);
     await doigt.click('[data-nature="autre"]');
+    await doigt.locator('[data-atlas="ajouter-aux-achats"]').locator("xpath=..").locator('[data-atlas="moyen-achat"] [data-moyen="carte"]').click();
     await doigt.getByLabel("Taux", { exact: true }).fill("20");
     await doigt.getByLabel("Total payé").fill("120");
     await doigt.getByLabel("Total payé").blur();

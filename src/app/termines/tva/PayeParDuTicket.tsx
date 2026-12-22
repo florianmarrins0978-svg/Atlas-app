@@ -8,11 +8,12 @@ import { direLePaiementAction } from "./actions";
 
 /**
  * « Payé par » sous un ticket déjà saisi qui ne le dit pas (son choix A du
- * 21 décembre 2026, planche `appli/soignee/sans-banque-suite.html`) : un
- * appui, et le dossier qui reçoit le ticket écrit son paiement. Dit, la
- * question disparaît avec l'écran rendu à nouveau (`payeParADemander`).
+ * 21 décembre 2026, planche `appli/soignee/sans-banque-suite.html`), dans Ma
+ * TVA et sur sa carte « À justifier » du dossier : un appui, et le dossier qui
+ * reçoit le ticket écrit son paiement. Dit, la question disparaît avec l'écran
+ * rendu à nouveau (`payeParADemander`).
  */
-export default function PayeParDuTicket({ id }: { id: string }) {
+export default function PayeParDuTicket({ id, onDit }: { id: string; onDit?: () => void }) {
   const [moyen, setMoyen] = useState<MoyenPropose | null>(null);
   const [refus, setRefus] = useState<string | null>(null);
 
@@ -20,10 +21,9 @@ export default function PayeParDuTicket({ id }: { id: string }) {
     setMoyen(m);
     setRefus(null);
     const r = await direLePaiementAction(id, m);
-    if (!r.ok) {
-      setMoyen(null);
-      setRefus(r.raison);
-    }
+    if (r.ok) return onDit?.();
+    setMoyen(null);
+    setRefus(r.raison);
   }
 
   return (

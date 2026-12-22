@@ -13,6 +13,7 @@ import {
   montantSaisi,
   tauxSaisi,
   NATURES_ACHAT,
+  PAIEMENT_A_DIRE,
   recuperation,
   lireLeChampDuTicket,
   refusDuTicket,
@@ -103,12 +104,15 @@ export default function FeuilleAchat({
    * choix du 22 décembre 2026, `appli/soignee/sans-banque-quatre-choix.html`) :
    * la feuille se réduit à son total, son taux et sa TVA ; son fournisseur et
    * sa nature viennent de la fiche, et ses totaux se posent comme des totaux
-   * lus (`taperLesTotauxAction`). « Payé par » se demande ensuite dans Ma TVA.
+   * lus (`taperLesTotauxAction`). « Payé par » ne s'exige pas ici : une facture
+   * se paie souvent des semaines après, et le demander empêcherait de la
+   * ranger. Elle le demande dans Ma TVA et au dossier, qui ne l'écrit qu'après.
    */
   facture?: { id: string; fournisseur: string; nom: string; nature: NatureAchat };
   /** Ce qui se dit sous la saisie selon la date (la période où l'achat tombera). */
   avantLeBouton?: (date: string) => React.ReactNode;
-  onEnregistre: (date: string) => void;
+  /** `joint` : il a rejoint la ligne de banque d'où la feuille s'est ouverte. */
+  onEnregistre: (date: string, joint: boolean) => void;
 }) {
   const { photoCle, lu } = depart;
   // Une facture reçue en PDF (8 décembre 2026) n'a pas de papier à garder :
@@ -120,6 +124,10 @@ export default function FeuilleAchat({
   // Pris pour une ligne de banque, le ticket ne tombe pas sur son montant : il
   // choisit de le joindre quand même, de corriger le total, ou de le ranger seul.
   const [ecart, setEcart] = useState<{ ligne: number; piece: number } | null>(null);
+  // « Le ranger sans le joindre » : la ligne ne le paiera pas, la feuille lui
+  // demande alors son paiement, comme à tout achat.
+  const [rangeSeul, setRangeSeul] = useState(false);
+  const pourLaLigne = mouvementId && !rangeSeul ? mouvementId : null;
 
   const deja = corriger?.achat ?? null;
   const [fournisseur, setFournisseur] = useState(deja?.fournisseur ?? facture?.fournisseur ?? lu?.fournisseur ?? "");
@@ -161,8 +169,11 @@ export default function FeuilleAchat({
     return deja?.autoliquidation && estTauxAutoliquidation(t) ? t : 20;
   });
   // « Payé par » (son choix du 21 décembre 2026) : sans banque, rien d'autre
-  // ne dit au dossier comment l'achat a été payé. Rien n'est choisi d'avance.
+  // ne dit au dossier comment l'achat a été payé. Rien n'est choisi d'avance,
+  // et sans lui rien ne s'enregistre (sa règle du 22 décembre 2026). Sa ligne
+  // de banque le paie, rien à demander ; une facture tapée le dit ensuite.
   const [moyen, setMoyen] = useState<MoyenPropose | null>(deja?.moyenPaiement ?? null);
+  const demandeLePaiement = !pourLaLigne && !facture && !deja?.payeParSaLigne;
   // À corriger, son choix d'autoliquidation est déjà fait : la dernière
   // facture du fournisseur ne le rallume pas.
   const [touche, setTouche] = useState(deja !== null);
@@ -197,7 +208,7 @@ export default function FeuilleAchat({
     setTva(calcul === null ? "" : calcul.toFixed(2).replace(".", ","));
   }
 
-  async function enregistrer(suite: "normal" | "malgreEcart" | "sansLaLigne" = "normal") {
+  async function enregistrer(malgreEcart = false) {
     setEnCours(true);
     setRefus(null);
     setEcart(null);
@@ -220,13 +231,13 @@ export default function FeuilleAchat({
         if (justificatif) fd.set("justificatif", "oui");
       }
     }
-    if (moyen && !mouvementId) fd.set("moyen", moyen);
+    if (moyen && !pourLaLigne) fd.set("moyen", moyen);
     fd.set("saisie", photoCle ? "scan" : "main");
     if (photoCle) fd.set("photoCle", photoCle);
     if (depart.photoNetteCle) fd.set("photoNetteCle", depart.photoNetteCle);
     if (lu?.lignes) fd.set("lignes", JSON.stringify(lu.lignes));
-    if (mouvementId && suite !== "sansLaLigne") fd.set("mouvementId", mouvementId);
-    if (suite === "malgreEcart") fd.set("malgreEcart", "oui");
+    if (pourLaLigne) fd.set("mouvementId", pourLaLigne);
+    if (malgreEcart) fd.set("malgreEcart", "oui");
     // Corrigé, il n'est pris pour aucune ligne : jamais d'écart à montrer.
     const r: { ok: true } | { ok: false; raison: string; ecart?: { ligne: number; piece: number } } = corriger
       ? await corrigerAchatAction(corriger.achat.id, fd)
@@ -239,7 +250,7 @@ export default function FeuilleAchat({
       else setRefus(r.raison);
       return;
     }
-    onEnregistre(date);
+    onEnregistre(date, pourLaLigne !== null);
   }
 
   // Ce qui comptera, calculé par la MÊME règle que le dépôt : l'écran l'annonce
@@ -316,13 +327,14 @@ export default function FeuilleAchat({
   // Le geste qui vient de quitter une case sur un refus n'enregistre rien
   // (`useCaseQuiRefuse`) : ni l'ajout, ni les deux boutons de l'écart.
   const caseRefusee = caseTtc.vientDeRefuser || caseTaux.vientDeRefuser || caseTva.vientDeRefuser;
-  const armé =
+  const complet =
     !caseRefusee &&
     fournisseur.trim() !== "" &&
     refusDesNombres === null &&
     (auto ? dueAuto !== null : tvaTicket !== null) &&
-    nature !== null &&
-    !enCours;
+    nature !== null;
+  const sansPaiement = demandeLePaiement && moyen === null;
+  const armé = complet && !sansPaiement && !enCours;
 
   return (
     <BottomSheet open={ouverte} onBackdropClick={onFermer}>
@@ -452,8 +464,7 @@ export default function FeuilleAchat({
             className="w-full bg-transparent text-right text-[15.5px] tabular-nums outline-none"
           />
         </Ligne>
-        {/* Pris pour une ligne de banque, c'est la ligne qui le paie : rien à demander. */}
-        {!mouvementId && !facture && (
+        {demandeLePaiement && !rangeSeul && (
           <div className="px-[15px] pb-3.5 pt-[13px]" style={{ backgroundColor: colors.card }}>
             <PayePar moyen={moyen} onChoix={setMoyen} />
           </div>
@@ -553,13 +564,36 @@ export default function FeuilleAchat({
             <span className="tabular-nums">{enEuros(ecart.piece / 100)}</span>
           </p>
           <p className="mt-1.5 text-[14px] leading-[1.45]">{ecartEnMots(ecart, "sortie")} Corrigez le total s’il est mal lu.</p>
-          <button type="button" disabled={enCours || caseRefusee} onClick={() => enregistrer("malgreEcart")} className="mt-2.5 min-h-[46px] w-full rounded-full text-[15px] font-medium" style={{ boxShadow: `inset 0 0 0 1.5px ${colors.line}`, backgroundColor: colors.card, color: colors.ink }} data-atlas="joindre-ticket-malgre-ecart">
+          <button type="button" disabled={enCours || caseRefusee} onClick={() => enregistrer(true)} className="mt-2.5 min-h-[46px] w-full rounded-full text-[15px] font-medium" style={{ boxShadow: `inset 0 0 0 1.5px ${colors.line}`, backgroundColor: colors.card, color: colors.ink }} data-atlas="joindre-ticket-malgre-ecart">
             Le joindre quand même
           </button>
-          <button type="button" disabled={enCours || caseRefusee} onClick={() => enregistrer("sansLaLigne")} className="min-h-[44px] w-full text-[15px] font-medium" style={{ color: colors.inkSoft }} data-atlas="ranger-sans-joindre">
+          <button
+            type="button"
+            disabled={enCours || caseRefusee}
+            onClick={() => {
+              setEcart(null);
+              setRangeSeul(true);
+            }}
+            className="min-h-[44px] w-full text-[15px] font-medium"
+            style={{ color: colors.inkSoft }}
+            data-atlas="ranger-sans-joindre"
+          >
             Le ranger sans le joindre
           </button>
         </div>
+      )}
+      {/* À la place de l'écart, sous son doigt : le même choix que sur la feuille. */}
+      {rangeSeul && (
+        <div className="mt-2.5 rounded-xl px-[15px] pb-3.5 pt-[13px]" style={{ backgroundColor: colors.card }}>
+          <PayePar moyen={moyen} onChoix={setMoyen} />
+        </div>
+      )}
+
+      {/* Tout est là sauf lui : un bouton éteint sans raison ferait chercher. */}
+      {complet && sansPaiement && (
+        <p className="mt-2.5 text-center text-[13px]" style={{ color: colors.inkSoft }} data-atlas="paiement-a-dire">
+          {PAIEMENT_A_DIRE}
+        </p>
       )}
 
       <button

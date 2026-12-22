@@ -146,7 +146,7 @@ async function poserLeDecor() {
       if (c.regle) {
         await noterPaiement(ctx, f!.facture.id, {
           date: jourDe(courante, 20),
-          montant: f!.facture.totalTtc,
+          montant: f!.facture.totalTtc, moyen: "virement",
         });
       }
     }

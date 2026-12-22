@@ -26,6 +26,7 @@ try {
   await page.click('[data-nature="autre"]');
   await page.click('[data-atlas="bascule-autoliquidation"]');
   await page.fill('input[placeholder="0,00 €"]', "2400");
+  await page.click('[data-atlas="moyen-achat"] [data-moyen="virement"]');
   await page.click('[data-atlas="ajouter-aux-achats"]');
   await page.locator('[data-atlas="ajouter-aux-achats"]').waitFor({ state: "detached", timeout: 30000 });
   await page.reload({ waitUntil: "networkidle" });

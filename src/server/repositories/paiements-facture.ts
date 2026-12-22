@@ -15,7 +15,6 @@ import {
 import {
   lireLeMoyenTouche,
   refusDuMoyenTouche,
-  estUnMoyenDePaiement,
   montantRecuAEcrire,
   netAPayer,
   refusDeLAcompteNote,
@@ -251,12 +250,15 @@ export async function noterPaiement(
   demande: {
     date: string;
     montant: string;
-    moyen?: PaiementEnregistre["moyen"];
+    /** Jamais absent : un règlement sans son moyen ne s'écrit pas (sa règle du 22 décembre 2026). */
+    moyen: MoyenPropose;
     /** Le numéro du chèque (planche `appli/il-ne-paiera-pas.html`) ; ignoré pour un autre moyen. */
     numero?: string | null;
     note?: string;
   }
 ): Promise<ResultatPaiement> {
+  const refusDuMoyen = refusDuMoyenTouche(demande.moyen);
+  if (refusDuMoyen) return { ok: false, raison: refusDuMoyen };
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, (tx) => noterPaiementDans(tx, ctx, factureId, demande));
 }
 
@@ -273,7 +275,8 @@ export async function noterPaiementDans(
   tx: DbOrTx,
   ctx: Ctx,
   factureId: string,
-  demande: Parameters<typeof noterPaiement>[2]
+  // L'avance immédiate n'a pas de tuile : l'Urssaf la verse, Cause la note.
+  demande: Omit<Parameters<typeof noterPaiement>[2], "moyen"> & { moyen: MoyenDePaiement }
 ): Promise<ResultatPaiement & { paiementId?: string }> {
   const [facture] = await tx
     .select({
@@ -308,9 +311,6 @@ export async function noterPaiementDans(
   const pourTva = await pourLaTva(tx, facture);
   const refus = refusDuPaiement(pourTva, dejaRegles, { date: demande.date, montant });
   if (refus) return { ok: false as const, raison: refus };
-  if (demande.moyen != null && !estUnMoyenDePaiement(demande.moyen)) {
-    return { ok: false as const, raison: "Ce moyen de paiement n'existe pas." };
-  }
 
   // **Le versement qui ne laisse plus rien à payer EST le solde** — sa demande
   // du 9 octobre 2026. Le décider ICI, d'après le reste dû, couvre les deux
@@ -324,7 +324,7 @@ export async function noterPaiementDans(
     factureId,
     datePaiement: demande.date,
     montant,
-    moyen: demande.moyen ?? null,
+    moyen: demande.moyen,
     // Comme sur la facture en cours (`poserReglementRecu`) : seul un chèque a
     // un numéro, et un numéro vide n'en est pas un.
     numero: demande.moyen === "cheque" ? demande.numero?.trim() || null : null,
@@ -353,7 +353,7 @@ export async function soldera(
   ctx: Ctx,
   factureId: string,
   aujourdHui: string,
-  moyen?: MoyenDePaiement
+  moyen: MoyenPropose
 ): Promise<ResultatPaiement> {
   const facture = (await facturesAvecPaiements(ctx)).find((f) => f.id === factureId);
   if (!facture) return { ok: false, raison: "Cette facture est introuvable." };
@@ -774,6 +774,8 @@ export async function poserReglementRecu(
   factureId: string,
   saisie: SaisieReglement
 ): Promise<{ ok: true; reglements: ReglementEnregistre[] } | { ok: false; raison: string }> {
+  const refusDuMoyen = refusDuMoyenTouche(saisie.moyen);
+  if (refusDuMoyen) return { ok: false, raison: refusDuMoyen };
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
     const garde = await factureEnBrouillon(tx, factureId);
     if (!garde.ok) return garde;
@@ -869,7 +871,7 @@ export async function cocherAcompteDans(
   ctx: Ctx,
   factureId: string,
   rang: number,
-  recu: { date: string; moyen: MoyenDePaiement | null; origine: "saisi" | "banque"; montant?: string; note?: string }
+  recu: { date: string; moyen: MoyenDePaiement; origine: "saisi" | "banque"; montant?: string; note?: string }
 ): Promise<{ ok: true; id: string } | { ok: false; raison: string }> {
   const [f] = await tx.select({ devisId: factures.devisId }).from(factures).where(eq(factures.id, factureId)).limit(1).for("update");
   if (!f) return { ok: false as const, raison: "Cette facture est introuvable." };
@@ -909,6 +911,9 @@ export async function majReglementRecu(
   reglementId: string,
   correction: CorrectionReglement
 ): Promise<{ ok: true; reglements: ReglementEnregistre[] } | { ok: false; raison: string }> {
+  // Il corrige une case à la fois : le moyen ne se contrôle que s'il est dans la correction.
+  const refusDuMoyen = "moyen" in correction ? refusDuMoyenTouche(correction.moyen) : null;
+  if (refusDuMoyen) return { ok: false, raison: refusDuMoyen };
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
     // Verrouillée le temps d'écrire : deux corrections parties ensemble passent
     // l'une après l'autre, et la seconde lit ce que la première a écrit.
@@ -1090,7 +1095,7 @@ async function noterSurLeChantier(
   tx: DbOrTx,
   ctx: Ctx,
   chantierId: string,
-  saisie: { date: string; montant: string; moyen: MoyenDePaiement | null },
+  saisie: { date: string; montant: string; moyen: MoyenDePaiement },
   lien: Pick<LienDuReglement, "origine" | "note">
 ): Promise<{ ok: true; id: string } | { ok: false; raison: string }> {
   const garde = await chantierSansFacture(tx, chantierId);
@@ -1145,7 +1150,7 @@ export async function noterAcompteDuDevisDans(
   ctx: Ctx,
   chantierId: string,
   rang: number,
-  recu: { date: string; moyen: MoyenDePaiement | null; montant: string; note: string }
+  recu: { date: string; moyen: MoyenDePaiement; montant: string; note: string }
 ): Promise<{ ok: true; id: string } | { ok: false; raison: string }> {
   const ligne = (await promesseDuDevisQuiFaitFoi(tx, chantierId)).lignes.find((l) => l.rang === rang);
   if (!ligne) return { ok: false as const, raison: "Le devis de ce chantier ne prévoit pas cet acompte." };

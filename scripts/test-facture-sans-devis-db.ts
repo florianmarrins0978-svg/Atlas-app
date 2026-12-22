@@ -327,7 +327,7 @@ async function main() {
     assert.equal(avant.enAttente.nombre, 1, "la facture directe n'est pas dans « en attente de paiement »");
 
     // Son geste du 14 août : « je clique sur Payée, et boum, elle va dans le relevé ».
-    const r = await soldera(ctx2, emise.id, emise.dateEmission);
+    const r = await soldera(ctx2, emise.id, emise.dateEmission, "virement");
     assert.ok(r.ok, `« Payée » refusé : ${r.ok ? "" : r.raison}`);
 
     const apres = await releveTvaCollectee(ctx2, emise.dateEmission, emise.dateEmission);

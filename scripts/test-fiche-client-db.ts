@@ -556,7 +556,7 @@ async function main() {
     const { factureId } = await chantierFacture(ctx, client.id, "Élagage", [["Élagage", "500.00"]]);
 
     // 500 HT → 600 TTC. Un acompte de 200 laisse 400.
-    const r = await noterPaiement(ctx, factureId, { date: "2099-01-01", montant: "200.00" });
+    const r = await noterPaiement(ctx, factureId, { date: "2099-01-01", montant: "200.00", moyen: "virement" });
     assert.equal(r.ok, true, `le règlement a été refusé : ${JSON.stringify(r)}`);
 
     const fiche = await chargerFicheClient(ctx, client.id);

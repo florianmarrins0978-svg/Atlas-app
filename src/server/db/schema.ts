@@ -3743,9 +3743,11 @@ export const achatsTva = pgTable("achats_tva", {
 });
 
 /**
- * « Une autre » dans Ma TVA (migration 0254, son choix B du 22 décembre 2026) :
- * l'achat né d'une facture déposée et l'achat qu'il a dit être un autre. La
- * question « En double ? » ne revient plus sur ce couple (`achatsEnDouble`).
+ * « Une autre » sous « En double ? » (migration 0254, son choix B du
+ * 22 décembre 2026) : deux achats qu'il a dits distincts, et la question ne
+ * revient plus sur ce couple (`achatsEnDouble`). `facture_id` est celui qui la
+ * porte (`porteLaQuestion`) : une facture déposée, ou le dernier saisi de deux
+ * tickets.
  */
 export const achatsDistincts = pgTable(
   "achats_distincts",

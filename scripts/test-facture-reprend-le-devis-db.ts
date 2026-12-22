@@ -583,7 +583,7 @@ async function main() {
     const ligne = await ligneDeFacture(ctx, facture.id);
     const regle = await noterPaiement(ctx, facture.id, {
       date: ligne.dateEmission,
-      montant: ligne.totalTtc,
+      montant: ligne.totalTtc, moyen: "virement",
     });
     assert.strictEqual(regle.ok, true, "le montage n'a pas pu solder la facture");
 

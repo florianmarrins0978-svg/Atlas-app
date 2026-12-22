@@ -404,7 +404,7 @@ async function main() {
   await essai("soldée, elle sort du rappel le jour même", async () => {
     const { ctxA } = await monter();
     const { factureId } = await factureEnvoyeeIlYA(ctxA, "Toiture", 40);
-    await noterPaiement(ctxA, factureId, { date: "2026-08-13", montant: "1200.00" });
+    await noterPaiement(ctxA, factureId, { date: "2026-08-13", montant: "1200.00", moyen: "virement" });
     const rappels = (await rappelsEnCours(ctxA, MAINTENANT)).filter((r) => r.genre === "facture-impayee");
     assert.deepEqual(rappels, []);
   });
@@ -436,7 +436,7 @@ async function main() {
   await essai("un acompte ne solde pas : le RESTE dû est rappelé", async () => {
     const { ctxA } = await monter();
     const { factureId } = await factureEnvoyeeIlYA(ctxA, "Toiture", 40);
-    await noterPaiement(ctxA, factureId, { date: "2026-08-13", montant: "480.00" });
+    await noterPaiement(ctxA, factureId, { date: "2026-08-13", montant: "480.00", moyen: "virement" });
     const rappels = (await rappelsEnCours(ctxA, MAINTENANT)).filter((r) => r.genre === "facture-impayee");
     assert.equal(rappels.length, 1, "l'acompte a fait disparaître la facture");
     assert.equal(rappels[0].facture?.resteDuCts, 72000, "le reste dû est faux");

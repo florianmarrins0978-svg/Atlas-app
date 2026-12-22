@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState, useTransition } from "react";
 import { colors, font, voile } from "@/lib/design-tokens";
 import { COULEUR_CATEGORIE, NOM_CATEGORIE, ORDRE_CATEGORIES } from "@/lib/couleurs-comptable";
-import { debutDuDossierEnMots, type Categorie, type Decoupage } from "@/lib/pour-mon-comptable";
+import { bilanDuCheckUp, debutDuDossierEnMots, type Categorie, type Decoupage } from "@/lib/pour-mon-comptable";
 import { checkUpAction } from "./actions";
 import ArretDuDossier from "./ArretDuDossier";
 import CarteARegarder from "./CarteARegarder";
@@ -108,21 +108,16 @@ export default function DossierEnCours({
         setRefus(r.raison);
         return;
       }
-      setBilan(
-        r.vues === 0
-          ? "Rien à vérifier."
-          : `${r.vues} ${r.vues > 1 ? "lignes vues" : "ligne vue"}, ${r.relies} ${r.relies > 1 ? "reliées" : "reliée"}. ${
-              r.restent > 0 ? `${r.restent} ${r.restent > 1 ? "attendent" : "attend"} votre réponse.` : "Tout est justifié."
-            }`
-      );
+      setBilan(bilanDuCheckUp(r));
       window.scrollTo({ top: 0, behavior: "smooth" });
     });
   }
 
   const n = aRegarder.length;
   const aDesLignes = periodes.mois.length > 0;
-  // Sans banque, le Check up n'a rien à vérifier tant qu'aucune ligne n'attend.
-  const avecCheckUp = (banque !== null || (aDesLignes && compte === null)) && !arretOuvert;
+  // Sans banque, le Check up n'a rien à vérifier tant qu'aucune ligne n'attend
+  // sa pièce : un ticket qui attend son paiement ne se règle que sur sa carte.
+  const avecCheckUp = (banque !== null || aRegarder.some((a) => a.attente === null)) && !arretOuvert;
   const ton = compte ? "neutre" : n > 0 ? "rouge" : "vert";
   const enMots = debutDuDossierEnMots(dossier);
 

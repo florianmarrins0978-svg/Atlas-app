@@ -235,12 +235,16 @@ async function main() {
       await page.goto(`${BASE}/chantiers/${chantierId}/facture/travaux-supplementaires`, { waitUntil: "networkidle" });
       await page.waitForSelector('[data-atlas="poser-reglement"]', { timeout: 30_000 });
       assert.equal(await rondDe(page, "Acompte 30 %").getAttribute("aria-checked"), "false", "le rond manque là où il remplit");
+      // Le moyen se touche : un appui sur « Règlement reçu » posait « Chèque » d'office.
       await page.locator('[data-atlas="poser-reglement"]').tap();
+      await page.waitForSelector('[data-atlas="feuille-du-moyen"]', { timeout: 15_000 });
+      assert.equal((await enBase()).length, 1, "un règlement est noté avant qu'il ait dit comment");
+      await page.locator('[data-atlas="tuile-moyen"][data-moyen="carte"]').tap();
       await page.waitForFunction(() => document.querySelectorAll('[data-atlas="reglement-recu"]').length === 2, null, { timeout: 15_000 });
       // 1 200 € moins 240 € reçus, moins les 360 € de l'acompte encore à cocher.
       assert.deepEqual(await enBase(), [
         { rang: 2, montant: "240.00", moyen: "especes", date: jourIso(new Date()) },
-        { rang: null, montant: "600.00", moyen: "cheque", date: jourIso(new Date()) },
+        { rang: null, montant: "600.00", moyen: "carte", date: jourIso(new Date()) },
       ]);
       assert.equal(await page.locator('[data-atlas="acompte-a-cocher"]').count(), 1, "l'acompte décoché a disparu");
     });

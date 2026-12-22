@@ -102,7 +102,7 @@ await facturePartie(ctx, "Mme Bonnet", "rien");
 // lorsqu'un acompte est passé. Trois factures neuves les auraient montrés
 // égaux — un contrôle qui ne peut pas voir la différence ne prouve rien.
 const entamee = await facturePartie(ctx, "M. Martin", "ouverte");
-await noterPaiement(ctx, entamee.id, { date: jourIso(new Date()), montant: "300.00" });
+await noterPaiement(ctx, entamee.id, { date: jourIso(new Date()), montant: "300.00", moyen: "virement" });
 console.log("quatre factures posées : confirmée, ouverte, jamais ouverte, entamée");
 
 const navigateur = await lancerNavigateur();

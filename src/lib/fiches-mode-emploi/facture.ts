@@ -268,13 +268,13 @@ export const FICHES_FACTURE: FicheModeEmploi[] = [
     intitule: "Noter sur la facture un acompte ou un règlement déjà reçu",
     motsCles: ["acompte", "acomptes", "reglement", "recu", "arrhes", "avance", "deduire", "verse", "paye"],
     geste:
-      "Sous le Total TTC, appuyez sur la pastille « Règlement reçu » : une ligne se pose avec le montant proposé. " +
+      "Sous le Total TTC, appuyez sur la pastille « Règlement reçu », puis touchez comment il a payé : une ligne se pose avec le montant proposé. " +
       "Touchez la date ou le montant pour les corriger. Le net à payer se recalcule.",
     reserve:
       "Les acomptes du devis ne s'y proposent pas : ils se cochent. Grisé quand il ne reste rien d'autre à recevoir. " +
       "Sur l'écran de la facture, les autres règlements se lisent seulement.",
     source: R,
-    preuves: ['libelle="Règlement reçu"', 'aria-label="Date du règlement"', 'aria-label="Montant reçu"', "Net à payer"],
+    preuves: ['libelle="Règlement reçu"', "<TuilesDuMoyen", 'aria-label="Date du règlement"', 'aria-label="Montant reçu"', "Net à payer"],
     ailleurs: [{ source: S, preuves: ["<ReglementsRecus", "fige={false}"] }],
   },
   {
@@ -284,10 +284,10 @@ export const FICHES_FACTURE: FicheModeEmploi[] = [
     intitule: "Choisir chèque, virement, espèces ou carte, et noter le numéro du chèque",
     motsCles: ["cheque", "virement", "especes", "carte", "moyen", "paiement", "numero", "cb", "liquide"],
     geste:
-      "Sur la ligne du règlement, touchez « Chèque » et choisissez Virement, Espèces ou Carte. Pour un chèque, tapez son numéro dans la case « n° ».",
+      "Sur la ligne du règlement, touchez le moyen et choisissez Chèque, Virement, Espèces ou Carte. Pour un chèque, tapez son numéro dans la case « n° ».",
     reserve: "La case du numéro n'existe que pour un chèque.",
     source: R,
-    preuves: ['aria-label="Moyen de paiement"', 'aria-label="Numéro du chèque"', 'placeholder="n°"', 'moyen: "cheque"'],
+    preuves: ['aria-label="Moyen de paiement"', 'aria-label="Numéro du chèque"', 'placeholder="n°"', "MOYENS_PROPOSES.map"],
     ailleurs: [{ source: "src/lib/acomptes-facture.ts", preuves: ['cheque: "chèque"', 'virement: "virement"', 'especes: "espèces"', 'carte: "carte"'] }],
   },
   {

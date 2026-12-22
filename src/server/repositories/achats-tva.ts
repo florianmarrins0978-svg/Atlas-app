@@ -1,14 +1,14 @@
 import type { LigneImprimee } from "@/lib/ticket-imprime";
 import { cleDuDossier } from "@/lib/cle-de-stockage";
-import { and, desc, eq, gte, inArray, isNotNull, isNull, lte, sql } from "drizzle-orm";
+import { and, desc, eq, gte, inArray, isNull, lte, sql } from "drizzle-orm";
 import { withEntreprise } from "../db/with-entreprise";
 import type { DbOrTx } from "../db/client";
 import { achatsDistincts, achatsTva, entreprises, fichiersAPurger, mouvementsBancaires } from "../db/schema";
-import { achatARetirer, achatsEnDouble, sontEnDouble, type AchatComparable } from "@/lib/achat-en-double";
-import { ouLAchatEstEcrit, payeParADemander, ticketRange } from "@/lib/achats-par-la-piece";
+import { achatARetirer, paiementDAbord, porteLaQuestion, questionDeDouble, sontEnDouble, type QuestionDeDouble } from "@/lib/achat-en-double";
+import { achatTenu, ouLAchatEstEcrit, paiementADire, payeParADemander, ticketRange } from "@/lib/achats-par-la-piece";
 import { fenetreDuDossierRange, ligneFigee } from "@/lib/pour-mon-comptable";
 import { lireLesArrets, verdictDeLEntree } from "./dossiers-comptables";
-import { aPlacer, lignesDesTickets, ticketDeLaLigne } from "./pour-mon-comptable";
+import { aPlacer, lignesDesTickets, lireLesTickets, questionsDesTickets, ticketDeLaLigne } from "./pour-mon-comptable";
 import type { Ctx } from "./context";
 import type { MoyenPropose } from "@/lib/acomptes-facture";
 import { categoriesDuSens, type CleCompta } from "@/lib/categories-comptables";
@@ -16,6 +16,7 @@ import {
   achatAutoliquide,
   type achatDeLaFacture,
   nomDeFournisseur,
+  PAIEMENT_A_DIRE,
   recuperation,
   type NatureAchat,
   type TauxAutoliquidation,
@@ -319,6 +320,8 @@ export async function entrerLaFactureAuxAchats(
  * peuvent pas en juger autrement.
  *
  * - `range` (`ticketRange`) : un dossier rangé le porte, il ne s'efface plus ;
+ * - `tenu` (`achatTenu`) : rangé, ou payé par une ligne de banque ;
+ * - `aDire` (`paiementADire`) : son paiement manque pour entrer au dossier ;
  * - `fige` : l'achat qu'un dossier arrêté a écrit ne change plus, **sauf si
  *   son comptable l'y a rejeté** — la règle d'une ligne (`ligneFigee`), sur
  *   l'entrée qu'il a vérifiée, le ticket ou sa ligne. `ecrit` dit cette
@@ -332,7 +335,14 @@ async function etatDesTickets(tx: DbOrTx, tickets: readonly (typeof achatsTva.$i
     const placer = aPlacer(ticketDeLaLigne(t), lignes.get(t.id) ?? null);
     const ecrit = ouLAchatEstEcrit(placer, arrets, fenetreDe);
     const verdict = ecrit ? await verdictDeLEntree(tx, ecrit.arret.id, ecrit.vise === "ticket" ? { achatId: t.id } : { mouvementId: ecrit.ligne.id }) : null;
-    return { placer, range: ticketRange(placer, arrets, fenetreDe), fige: ecrit !== null && ligneFigee(true, verdict), ecrit };
+    return {
+      placer,
+      range: ticketRange(placer, arrets, fenetreDe),
+      tenu: achatTenu(placer, arrets, fenetreDe),
+      aDire: paiementADire(placer, arrets, fenetreDe),
+      fige: ecrit !== null && ligneFigee(true, verdict),
+      ecrit,
+    };
   };
   const etats = new Map<string, Awaited<ReturnType<typeof etat>>>();
   for (const t of tickets) etats.set(t.id, await etat(t));
@@ -341,14 +351,6 @@ async function etatDesTickets(tx: DbOrTx, tickets: readonly (typeof achatsTva.$i
 
 async function etatDuTicket(tx: DbOrTx, ticket: typeof achatsTva.$inferSelect) {
   return (await etatDesTickets(tx, [ticket])).get(ticket.id)!;
-}
-
-/**
- * Un achat déjà TENU ne se retire pas : un dossier rangé le porte, ou une ligne
- * de banque le paie (retiré, il laisserait la ligne sans sa pièce).
- */
-function estTenu(e: Awaited<ReturnType<typeof etatDuTicket>>): boolean {
-  return e.range || e.placer.ligne !== null;
 }
 
 /** Un achat retiré reste en base, daté : le relevé, le dossier et Ma TVA ne le lisent plus. */
@@ -516,7 +518,9 @@ export async function poserMoyenDuPaiement(ctx: Ctx, id: string, moyen: MoyenPro
  * sauf rejeté (`etatDesTickets`), et il revient alors « corrigé ». **Sa date
  * ne le fait changer de dossier dans aucun sens** : sorti de celui que son
  * comptable vérifie, il y laisserait un trou ; entré dans un dossier arrêté
- * qui ne l'a jamais écrit, il le changerait après coup.
+ * qui ne l'a jamais écrit, il le changerait après coup. **Son paiement se dit
+ * comme à l'ajout** (sa règle du 22 décembre 2026), sauf payé par sa ligne de
+ * banque, qui le dit pour lui.
  */
 export async function corrigerAchat(ctx: Ctx, id: string, data: ChiffresDeLAchat): Promise<{ ok: true } | { ok: false; raison: string }> {
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
@@ -528,6 +532,7 @@ export async function corrigerAchat(ctx: Ctx, id: string, data: ChiffresDeLAchat
     if ((apres.ecrit?.arret.id ?? null) !== (avant.ecrit?.arret.id ?? null)) {
       return { ok: false as const, raison: "À cette date, il changerait de dossier. Gardez une date du même dossier." };
     }
+    if (!data.moyenPaiement && apres.placer.ligne === null) return { ok: false as const, raison: PAIEMENT_A_DIRE };
     const [row] = await tx
       .update(achatsTva)
       .set({ ...(await chiffresDeLAchat(tx, ctx, data)), updatedAt: new Date() })
@@ -563,7 +568,7 @@ export async function joindrePhotoAchat(ctx: Ctx, id: string, photo: { photoCle:
   });
 }
 
-/** Ce que la feuille d'un ticket à corriger rouvre : ce qu'il avait écrit, tel qu'en base. */
+/** Ce que la feuille d'un ticket à corriger rouvre : ce qu'il avait écrit, tel qu'en base, et si sa ligne de banque le paie. */
 export async function achatACorriger(ctx: Ctx, id: string) {
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
     const [a] = await tx
@@ -586,7 +591,7 @@ export async function achatACorriger(ctx: Ctx, id: string) {
       })
       .from(achatsTva)
       .where(and(eq(achatsTva.id, id), isNull(achatsTva.deletedAt)));
-    return a ?? null;
+    return a ? { ...a, payeParSaLigne: (await lignesDesTickets(tx, [a.id])).has(a.id) } : null;
   });
 }
 export type AchatACorriger = NonNullable<Awaited<ReturnType<typeof achatACorriger>>>;
@@ -620,41 +625,37 @@ export function dossierDesTickets(entrepriseId: string): string {
 }
 
 /**
- * Les achats nés d'une facture déposée, dans la période, qui ressemblent à un
- * autre achat (`achatsEnDouble`) : Ma TVA pose sur eux « En double ? » (son
- * choix B du 22 décembre 2026). L'autre se cherche à toute date : la facture
- * arrive souvent le mois suivant l'achat photographié.
+ * Les achats de la période sous lesquels Ma TVA demande « En double ? », et la
+ * question de chacun (`questionsDesTickets`, la lecture du dossier). L'autre
+ * achat se cherche à toute date : une facture arrive souvent le mois suivant
+ * l'achat photographié.
  */
-export async function achatsEnDoubleDeLaPeriode(ctx: Ctx, debut: string, fin: string): Promise<Map<string, AchatComparable>> {
+export async function achatsEnDoubleDeLaPeriode(ctx: Ctx, debut: string, fin: string): Promise<Map<string, QuestionDeDouble>> {
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
-    const colonnes = { id: achatsTva.id, fournisseur: achatsTva.fournisseur, totalTtc: achatsTva.totalTtc, dateAchat: achatsTva.dateAchat };
-    const factures = await tx
-      .select(colonnes)
+    const montants = tx
+      .select({ total: achatsTva.totalTtc })
       .from(achatsTva)
-      .where(and(isNull(achatsTva.deletedAt), isNotNull(achatsTva.factureRecueId), isNotNull(achatsTva.totalTtc), gte(achatsTva.dateAchat, debut), lte(achatsTva.dateAchat, fin)));
-    if (factures.length === 0) return new Map();
-    const autres = await tx
-      .select(colonnes)
-      .from(achatsTva)
-      .where(and(isNull(achatsTva.deletedAt), isNull(achatsTva.factureRecueId), inArray(achatsTva.totalTtc, factures.map((f) => f.totalTtc!))));
-    const distincts = await tx.select().from(achatsDistincts).where(inArray(achatsDistincts.factureId, factures.map((f) => f.id)));
-    const ids = [...factures, ...autres].map((a) => a.id);
-    const etats = await etatDesTickets(tx, await tx.select().from(achatsTva).where(inArray(achatsTva.id, ids)));
-    return achatsEnDouble(factures, autres, distincts, new Set(ids.filter((id) => estTenu(etats.get(id)!))));
+      .where(and(isNull(achatsTva.deletedAt), gte(achatsTva.dateAchat, debut), lte(achatsTva.dateAchat, fin)));
+    const { doubles, aDire } = await questionsDesTickets(tx, await lireLesTickets(tx, inArray(achatsTva.totalTtc, montants)), await lireLesArrets(tx));
+    const deLaPeriode = doubles.filter(({ porteur }) => porteur.dateAchat >= debut && porteur.dateAchat <= fin);
+    return new Map(deLaPeriode.map((d) => [d.porteur.id, questionDeDouble(d, d.porteur.id, aDire)]));
   });
 }
 
 /**
- * « La même » ou « Une autre », sous « En double ? » dans Ma TVA. Refusé tant
- * que l'achat né de la facture ne dit pas comment il a été payé : sa demande du
- * 22 décembre 2026 (« il faut d'abord sélectionner le mode de paiement avant
- * de pouvoir la valider ou non »), par la règle qui pose la question
- * (`payeParADemander`). « La même » retire l'un des deux (`achatARetirer`),
- * « Une autre » garde les deux, et la question ne revient plus.
+ * « La même » ou « Une autre », sous « En double ? », dans Ma TVA comme au
+ * dossier. Refusé tant que le paiement doit se dire d'abord (`paiementDAbord`).
+ * « Une autre » garde les deux achats, et la question ne revient plus.
+ *
+ * « La même » retire l'un des deux (`achatARetirer`), et **celui qui reste
+ * prend ce que l'autre disait et qu'il ne dit pas** : son paiement et sa photo.
+ * Le ticket scanné deux fois, dont le second seul disait « Carte », ne doit pas
+ * le redemander. La photo change d'achat sans se partager : l'effacement de
+ * l'un purgerait le fichier de l'autre (`FICHIERS_PAR_TABLE`).
  */
 export async function trancherLeDouble(
   ctx: Ctx,
-  factureId: string,
+  porteurId: string,
   autreId: string,
   reponse: "la_meme" | "une_autre"
 ): Promise<{ ok: true } | { ok: false; raison: string }> {
@@ -662,22 +663,36 @@ export async function trancherLeDouble(
     const deux = await tx
       .select()
       .from(achatsTva)
-      .where(and(inArray(achatsTva.id, [factureId, autreId]), isNull(achatsTva.deletedAt)))
+      .where(and(inArray(achatsTva.id, [porteurId, autreId]), isNull(achatsTva.deletedAt)))
+      .orderBy(achatsTva.id)
       .for("update");
-    const facture = deux.find((a) => a.id === factureId && a.factureRecueId !== null);
-    const autre = deux.find((a) => a.id === autreId && a.factureRecueId === null);
-    if (!facture || !autre) return { ok: false as const, raison: "Cet achat n'existe plus." };
-    if (!sontEnDouble(facture, autre)) return { ok: false as const, raison: "Ces deux achats ne se ressemblent pas." };
-    const etats = await etatDesTickets(tx, [facture, autre]);
-    const deLaFacture = etats.get(facture.id)!;
-    if (payeParADemander(deLaFacture.placer, deLaFacture.fige)) return { ok: false as const, raison: "Dites d'abord comment elle a été payée." };
+    const lignePorteur = deux.find((a) => a.id === porteurId);
+    const ligneAutre = deux.find((a) => a.id === autreId);
+    if (!lignePorteur || !ligneAutre) return { ok: false as const, raison: "Cet achat n'existe plus." };
+    const porteur = ticketDeLaLigne(lignePorteur);
+    const autre = ticketDeLaLigne(ligneAutre);
+    if (!sontEnDouble(porteur, autre) || !porteLaQuestion(porteur, autre)) return { ok: false as const, raison: "Ces deux achats ne se ressemblent pas." };
+    const etats = await etatDesTickets(tx, deux);
+    const ceuxQui = (dit: "aDire" | "tenu") => new Set(deux.filter((a) => etats.get(a.id)![dit]).map((a) => a.id));
+    if (paiementDAbord({ porteur, autre }, ceuxQui("aDire"))) return { ok: false as const, raison: `Dites d'abord comment ${porteur.facture ? "elle a été payée" : "il a été payé"}.` };
     if (reponse === "une_autre") {
-      await tx.insert(achatsDistincts).values({ entrepriseId: ctx.entrepriseId, factureId, autreId, ditPar: ctx.utilisateurId }).onConflictDoNothing();
+      await tx.insert(achatsDistincts).values({ entrepriseId: ctx.entrepriseId, factureId: porteurId, autreId, ditPar: ctx.utilisateurId }).onConflictDoNothing();
       return { ok: true as const };
     }
-    const quel = achatARetirer({ tenu: estTenu(deLaFacture) }, { tenu: estTenu(etats.get(autre.id)!) });
-    if (quel === null) return { ok: false as const, raison: "Les deux sont déjà dans un dossier ou payés par la banque. Dites-le à votre comptable." };
-    await retirerLAchat(tx, quel === "autre" ? autre.id : facture.id);
+    const retire = achatARetirer(porteur, autre, ceuxQui("tenu"));
+    if (retire === null) return { ok: false as const, raison: "Les deux sont déjà dans un dossier ou payés par la banque. Dites-le à votre comptable." };
+    const garde = retire.id === porteurId ? autre : porteur;
+    const place = etats.get(garde.id)!;
+    const recus = {
+      ...(payeParADemander(place.placer, place.fige) && retire.moyen ? { moyenPaiement: retire.moyen } : {}),
+      ...(!place.fige && garde.photoCle === null && retire.photoCle !== null ? { photoCle: retire.photoCle, photoNetteCle: retire.photoNetteCle, lignesImprimees: retire.lignesImprimees } : {}),
+    };
+    if ("photoCle" in recus) await tx.update(achatsTva).set({ photoCle: null, photoNetteCle: null }).where(eq(achatsTva.id, retire.id));
+    if (Object.keys(recus).length > 0) {
+      const [row] = await tx.update(achatsTva).set({ ...recus, updatedAt: new Date() }).where(eq(achatsTva.id, garde.id)).returning();
+      await rendreCorrige(tx, place, row!);
+    }
+    await retirerLAchat(tx, retire.id);
     return { ok: true as const };
   });
 }

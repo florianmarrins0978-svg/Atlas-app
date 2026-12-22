@@ -160,6 +160,7 @@ async function main() {
     await page.locator('[data-atlas="bascule-autoliquidation"]').waitFor({ timeout: 15_000 });
     await page.fill('input[placeholder="Station, magasin…"]', `${marque} ticket`);
     await page.click('[data-nature="autre"]');
+    await page.locator('[data-atlas="ajouter-aux-achats"]').locator("xpath=..").locator('[data-atlas="moyen-achat"] [data-moyen="carte"]').click();
     await page.getByLabel("Taux", { exact: true }).fill("20");
     await page.getByLabel("Total payé").fill("120");
     await page.getByLabel("Total payé").blur();

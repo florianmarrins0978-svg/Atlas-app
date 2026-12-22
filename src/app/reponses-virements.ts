@@ -1,6 +1,6 @@
 "use server";
 
-import { estUnMoyenPropose, type MoyenPropose } from "@/lib/acomptes-facture";
+import { estUnMoyenPropose, MOYEN_INCONNU, type MoyenPropose } from "@/lib/acomptes-facture";
 import { enCentimes, facturesProposees, montantANoter, phraseDuPaiementNote, phraseDuTropPercu, proposerPourLeVirement } from "@/lib/rapprochement-bancaire";
 import { faitPourLAcompte } from "@/lib/virement-en-mots";
 import { getCurrentCtx } from "@/server/session-ctx";
@@ -43,7 +43,7 @@ export type ReponseVirement = { ok: true; fait: string } | { ok: false; raison: 
 export async function confirmerVirementAction(virementId: string, choisi: string, touche: MoyenPropose | null = null): Promise<ReponseVirement> {
   const ctx = await getCurrentCtx();
   await exigerFacturation(ctx, "noter un paiement reçu par virement");
-  if (touche !== null && !estUnMoyenPropose(touche)) return { ok: false, raison: "Ce moyen de paiement n'existe pas." };
+  if (touche !== null && !estUnMoyenPropose(touche)) return { ok: false, raison: MOYEN_INCONNU };
 
   const [virements, cibles] = await Promise.all([virementsDepuis(ctx, debutDesQuestions(new Date())), ciblesARapprocher(ctx)]);
   const v = virements.find((x) => x.id === virementId);

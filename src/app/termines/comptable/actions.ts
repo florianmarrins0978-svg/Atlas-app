@@ -3,6 +3,7 @@
 import { estUnIdentifiant } from "@/lib/identifiant";
 import { declarerLEcriture } from "@/server/declarer-l-ecriture";
 import { ecartDeMontant, estMotif } from "@/lib/pour-mon-comptable";
+import { estUnMoyenPropose, MOYEN_INCONNU, type MoyenPropose } from "@/lib/acomptes-facture";
 import { estCleCompta } from "@/lib/categories-comptables";
 import { lireUnMontantTape } from "@/lib/import-tarifs";
 import { enCentimes, montantANoter, phraseDuPaiementNote } from "@/lib/rapprochement-bancaire";
@@ -33,6 +34,7 @@ import {
   ligneRecue,
   marquerTicketPerdu,
   pieceDejaJointe,
+  pointDuDossier,
   poserMotif,
   relierTicket,
   type Fait,
@@ -81,9 +83,10 @@ export async function checkUpAction(): Promise<BilanDuCheckUp> {
   const maintenant = new Date();
   const lecture = await lireLaBanque(ctx, { maintenant });
   if (!lecture.ok) return lecture;
-  const b = await appliquerCheckUp(ctx, await dossierEnCours(ctx, maintenant));
+  const enCours = await dossierEnCours(ctx, maintenant);
+  const b = await appliquerCheckUp(ctx, enCours);
   declarerLEcriture();
-  return { ok: true, vues: b.vues, relies: b.relies.length, restent: b.choix.size + b.aucun.length };
+  return { ok: true, vues: b.vues, relies: b.relies.length, restent: (await pointDuDossier(ctx, enCours)).aJustifier };
 }
 
 /**
@@ -138,7 +141,8 @@ export async function poserCategorieAction(origine: "banque" | "ticket", id: str
 
 // ─── Un virement reçu se règle dans sa carte (25 octobre 2026) ───────────────
 
-export type ResultatEntree = { ok: true; fait: string } | Refus;
+/** `moyenAToucher` : la ligne ne dit pas comment il a payé, la carte ouvre les tuiles de l'accueil. */
+export type ResultatEntree = { ok: true; fait: string } | (Refus & { moyenAToucher?: true });
 
 /**
  * « C'est cette facture » : un virement reçu paie une facture d'Atlas en
@@ -149,9 +153,10 @@ export type ResultatEntree = { ok: true; fait: string } | Refus;
  * **Le montant noté se recalcule ici**, contre les factures du moment, avec la
  * règle de l'accueil (`montantANoter`) : jamais plus que ce qui reste dû.
  */
-export async function confirmerEntreeAction(mouvementId: string, factureId: string, malgreEcart = false): Promise<ResultatEntree> {
+export async function confirmerEntreeAction(mouvementId: string, factureId: string, malgreEcart = false, touche: MoyenPropose | null = null): Promise<ResultatEntree> {
   if (!estUnIdentifiant(mouvementId) || !estUnIdentifiant(factureId)) return ADRESSE_INVALIDE;
   const ctx = await contexte("noter un paiement reçu par virement");
+  if (touche !== null && !estUnMoyenPropose(touche)) return { ok: false, raison: MOYEN_INCONNU };
   const [ligne, factures] = await Promise.all([ligneRecue(ctx, mouvementId), facturesARapprocher(ctx)]);
   if (!ligne) return ADRESSE_INVALIDE;
   if (ligne.refus) return { ok: false, raison: ligne.refus };
@@ -164,7 +169,7 @@ export async function confirmerEntreeAction(mouvementId: string, factureId: stri
   const reste = enCentimes(facture.reste);
   if (centimes === null || reste === null) return { ok: false, raison: "Ce montant est illisible." };
 
-  const r = await confirmerLaLigneRecue(ctx, mouvementId, factureId, (centimes / 100).toFixed(2));
+  const r = await confirmerLaLigneRecue(ctx, mouvementId, factureId, (centimes / 100).toFixed(2), touche);
   if (!r.ok) return r;
   declarerLEcriture();
   // Relié au règlement qu'il avait déjà noté : rien de plus n'est payé, le reste ne bouge pas.

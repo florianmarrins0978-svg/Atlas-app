@@ -37,6 +37,7 @@ import {
   ticketsPerdusEnMots,
   piecesDuDossier,
   pointSansBanque,
+  bilanDuCheckUp,
   etatDeLaCaseDuDossier,
   fenetreDesJours,
   totalSigne,
@@ -621,8 +622,15 @@ test("un dossier dont le FEC ne tombe pas juste ne s'arrête pas", () => {
   assert.equal(refusDuDossierCompose({ enAttente: 0, desequilibrees: juste.desequilibrees }), null);
   const faux = ecrituresEquilibrees([ecriture("BQ202601010002", 1200, 0), ecriture("BQ202601010002", 0, 1199)]);
   assert.match(refusDuDossierCompose({ enAttente: 0, desequilibrees: faux.desequilibrees }) ?? "", /^Le FEC de ce dossier ne tombe pas juste \(écriture BQ202601010002\)\. C'est une erreur de Cause/);
-  assert.match(refusDuDossierCompose({ enAttente: 2, desequilibrees: [] }) ?? "", /^2 lignes attendent encore un justificatif/);
-  assert.match(refusDuDossierCompose({ enAttente: 1, desequilibrees: [] }) ?? "", /^1 ligne attend encore un justificatif/);
+  assert.match(refusDuDossierCompose({ enAttente: 2, desequilibrees: [] }) ?? "", /^2 lignes à justifier avant cette date/);
+  assert.match(refusDuDossierCompose({ enAttente: 1, desequilibrees: [] }) ?? "", /^1 ligne à justifier avant cette date/);
+});
+
+test("le Check up ne dit « Tout est justifié » que si plus rien n'attend au dossier, ticket sans paiement compris", () => {
+  assert.equal(bilanDuCheckUp({ vues: 3, relies: 3, restent: 0 }), "3 lignes vues, 3 reliées. Tout est justifié.");
+  assert.equal(bilanDuCheckUp({ vues: 1, relies: 1, restent: 1 }), "1 ligne vue, 1 reliée. 1 attend votre réponse.");
+  assert.equal(bilanDuCheckUp({ vues: 0, relies: 0, restent: 2 }), "2 lignes attendent votre réponse.");
+  assert.equal(bilanDuCheckUp({ vues: 0, relies: 0, restent: 0 }), "Rien à vérifier.");
 });
 
 test("un règlement entre en comptabilité à sa saisie, ou à l'émission de sa facture si elle est plus tardive", () => {

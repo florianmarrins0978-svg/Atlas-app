@@ -172,7 +172,10 @@ async function main() {
     ]);
     const v = (await virementsDepuis(ctx, aujourdhui)).find((x) => x.libelle.startsWith("ACOMPTE"));
     assert.ok(v, "le virement d'acompte n'a pas été rangé");
-    assert.equal((await confirmerVirement(ctx, v.id, grande.id, "400.00")).ok, true);
+    // La banque n'écrit pas comment il a payé : le « oui » attend qu'il le touche, et rien n'est noté.
+    assert.deepEqual(await confirmerVirement(ctx, v.id, grande.id, "400.00"), { ok: false, raison: "Choisissez comment le client a payé.", moyenAToucher: true });
+    assert.equal((await facturesAvecPaiements(ctx)).find((f) => f.id === grande.id)?.paiements.length, 0, "un règlement sans moyen est noté");
+    assert.equal((await confirmerVirement(ctx, v.id, grande.id, "400.00", "virement")).ok, true);
     assert.equal((await confirmerVirement(ctx, v.id, grande.id, "400.00")).ok, false, "le second oui a été accepté");
     const apres = (await facturesAvecPaiements(ctx)).find((f) => f.id === grande.id);
     assert.equal(apres?.paiements.length, 1, "deux règlements notés pour un seul virement d'acompte");

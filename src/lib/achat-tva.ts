@@ -33,14 +33,22 @@ export type SaisieAchat = "scan" | "main";
 
 /**
  * « Payé par » sur la feuille d'un achat (son choix du 21 décembre 2026) : l'un
- * des quatre moyens d'une facture, ou rien. Rien est vrai : un achat pris pour
- * une ligne de banque, que la ligne paie, et tout achat d'avant la question.
- * Un moyen inconnu se refuse, la base lèverait (`AGENTS.md`).
+ * des quatre moyens d'une facture, ou rien. Rien n'est vrai que d'un achat payé
+ * par sa ligne de banque : tout autre se refuse (`PAIEMENT_A_DIRE`). Un moyen
+ * inconnu se refuse aussi, la base lèverait (`AGENTS.md`).
  */
 export function lireLeMoyenDeLAchat(m: unknown): { ok: true; moyen: MoyenPropose | null } | { ok: false; raison: string } {
   if (m === null || m === undefined || m === "") return { ok: true, moyen: null };
   return estUnMoyenPropose(m) ? { ok: true, moyen: m } : { ok: false, raison: "Ce moyen de paiement n'est pas connu." };
 }
+
+/**
+ * Un achat ne s'enregistre pas sans son paiement (sa règle du 22 décembre
+ * 2026 : *« Si le mode de paiement n'est pas précisé, il ne faut pas pouvoir le
+ * valider »*). La feuille le dit au-dessus de son bouton éteint, et le serveur
+ * refuse avec la même phrase, à l'ajout comme à la correction.
+ */
+export const PAIEMENT_A_DIRE = "Dites comment il a été payé.";
 
 /**
  * La TVA d'une facture de fournisseur, en centimes : son TTC moins son HT,

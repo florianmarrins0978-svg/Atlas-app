@@ -131,8 +131,9 @@ export default async function PageDossierEnCours() {
   const dossier = enLignes(releve);
 
   // Ce qui attend sa réponse : les sorties sans pièce, avec ce que le Check up
-  // en dit, et les virements reçus que rien ne justifie encore. Les plus
-  // récentes d'abord, comme les périodes.
+  // en dit, les tickets qui ne disent pas leur paiement ou en double, et les
+  // virements reçus que rien ne justifie encore. Les plus récents d'abord,
+  // comme les périodes.
   const sansPiece = lignes.filter((l) => l.sens === "sortie" && l.justification === null);
   const verdicts = checkUp(
     sansPiece.map((l) => ({ id: l.id, jour: l.jour, montant: l.montant })),
@@ -143,6 +144,10 @@ export default async function PageDossierEnCours() {
       const v = verdicts.get(l.id);
       return carteDeLaLigne(l, v?.genre === "choix" ? tickets.filter((t) => v.ticketIds.includes(t.id)) : [], []);
     }),
+    ...[...lignes, ...releve.horsCompte]
+      .filter((l) => l.attente !== null)
+      .reverse()
+      .map((l) => carteDeLaLigne(l, [], [])),
     ...lignes
       .filter((l) => l.sens === "entree" && ligneAJustifier(l))
       .reverse()
@@ -158,7 +163,7 @@ export default async function PageDossierEnCours() {
       d,
       // **« 2026 » ne compte plus dix jours en se disant l'année** (sa remarque du
       // 8 novembre 2026) : une période que le dossier entame dit où elle commence.
-      resumerPeriodes(dossier, d).map((r) => enPeriode(r, libelleDansLeDossier(r.cle, du), compte === null)),
+      resumerPeriodes(dossier, d, releve.horsCompte).map((r) => enPeriode(r, libelleDansLeDossier(r.cle, du), compte === null)),
     ])
   ) as Record<Decoupage, Periode[]>;
 

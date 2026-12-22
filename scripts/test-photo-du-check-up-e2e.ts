@@ -128,6 +128,38 @@ async function main() {
     assert.ok(Math.abs((nette.height ?? 0) / (nette.width ?? 1) - HAUTEUR_TICKET / LARGEUR_TICKET) < 0.15, `proportions ${nette.height}/${nette.width} : ce n'est pas le ticket`);
   });
 
+  // La seule façon de ranger un ticket sans son paiement était ce bouton : la
+  // ligne ne le paie pas, la feuille lui demande donc « Payé par ».
+  await test("« Le ranger sans le joindre » demande « Payé par », et la ligne attend toujours sa pièce", async () => {
+    const { rows: l } = await pool.query(
+      `INSERT INTO mouvements_bancaires (entreprise_id, cle, jour, montant, sens, libelle) VALUES ($1, $2, $3, 58.10, 'sortie', 'CB DROGUERIE PHOTO') RETURNING id`,
+      [entreprise, `${MARQUE}-DROGUERIE`, aujourdhui]
+    );
+    await page.goto(`${BASE}/termines/comptable`, { waitUntil: "networkidle" });
+    const autre = page.locator('[data-atlas="ligne-a-regarder"]', { hasText: "58,10" });
+    await autre.locator('[data-atlas="photographier-ticket"]').click();
+    const [menu] = await Promise.all([page.waitForEvent("filechooser", { timeout: 10_000 }), page.click('[data-atlas="photo-ou-fichier"]')]);
+    await menu.setFiles({ name: "ticket.jpg", mimeType: "image/jpeg", buffer: await photoDeTicket() });
+    await page.click('[data-atlas="continuer-le-ticket"]', { timeout: 60_000 });
+    const ajouter = page.locator('[data-atlas="ajouter-aux-achats"]');
+    const feuille = ajouter.locator("xpath=..");
+    await feuille.locator('input[placeholder="Station, magasin…"]').fill(`${MARQUE} DROGUERIE`);
+    await feuille.locator('[data-nature="materiel"]').click();
+    await feuille.locator('input[placeholder="0,00 €"]').fill("50,00");
+    await ajouter.click();
+    await page.click('[data-atlas="ranger-sans-joindre"]');
+    await page.locator('[data-atlas="paiement-a-dire"]').waitFor();
+    assert.equal(await ajouter.isDisabled(), true, "sans « Payé par », le ticket se range quand même");
+    await feuille.locator('[data-atlas="moyen-achat"] [data-moyen="carte"]').click();
+    await ajouter.click();
+    assert.equal(((await page.locator('[data-atlas="passe"]').textContent()) ?? "").trim(), "Ticket rangé sans sa ligne.");
+    const { rows: a } = await pool.query(`SELECT moyen_paiement, total_ttc FROM achats_tva WHERE fournisseur = $1`, [`${MARQUE} DROGUERIE`]);
+    assert.deepEqual(a, [{ moyen_paiement: "carte", total_ttc: "50.00" }]);
+    const { rows: m } = await pool.query(`SELECT justification FROM mouvements_bancaires WHERE id = $1`, [l[0].id]);
+    assert.equal(m[0].justification, null);
+    await autre.waitFor();
+  });
+
   await test("un ticket recopié se lit en entier chez le comptable, son total surligné", async () => {
     const { rows: a } = await pool.query(`SELECT achat_id FROM mouvements_bancaires WHERE id = $1`, [mouvementId]);
     await pool.query(`UPDATE achats_tva SET lignes_imprimees = $2, total_ttc = 37.40 WHERE id = $1`, [

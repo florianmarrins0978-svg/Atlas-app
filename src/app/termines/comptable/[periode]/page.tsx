@@ -31,7 +31,8 @@ export const dynamic = "force-dynamic";
  * **Sans banque, ses pièces une à une** (planche
  * `appli/soignee/dossier-sans-banque.html`, 21 décembre 2026) : le relevé est
  * celui de l'année et du dossier (`releveDesJours`), ses tickets entrés seuls
- * et ses règlements notés compris.
+ * et ses règlements notés compris. Avec une banque, seuls les tickets qui
+ * attendent sa réponse s'y ajoutent, hors des sommes (`horsCompte`).
  */
 export default async function PageReleve({ params }: { params: Promise<{ periode: string }> }) {
   await garderLaPage();
@@ -63,7 +64,7 @@ export default async function PageReleve({ params }: { params: Promise<{ periode
       montant: `${l.sens === "entree" ? "+" : "−"}${enEuros(l.montant)}`,
       sens: l.sens,
       aJustifier: ligneAJustifier(l),
-      preuve: seul ? { genre: "ticket", texte: l.libelle } : preuveDe(l),
+      preuve: seul ? { genre: l.attente?.paiement ? "manque" : "ticket", texte: l.libelle } : preuveDe(l),
       piece: piece ? { nature: piece.nature, quoi: l.justification === "ticket" && l.ticket && motDuTicket(l.ticket) === "Ticket" ? "ticket" : "facture" } : null,
       // Ce que le patron a posé se défait d'un appui ; la facture d'Atlas
       // confirmée, elle, porte un règlement noté, qui se retire sur la facture.
@@ -91,7 +92,7 @@ export default async function PageReleve({ params }: { params: Promise<{ periode
   // La plus récente en haut, comme sur la planche (écran 3) ; à jour égal,
   // dans l'ordre inverse du relevé, comme avant les règlements.
   const affichees: LigneAffichee[] = [
-    ...releve.lignes.map((l) => ({ jour: l.jour, a: enLigneAffichee(l) })),
+    ...[...releve.lignes, ...releve.horsCompte].map((l) => ({ jour: l.jour, a: enLigneAffichee(l) })),
     ...releve.reglements.map((r) => ({ jour: r.jour, a: enReglementAffiche(r) })),
   ]
     .sort((x, y) => x.jour.localeCompare(y.jour))

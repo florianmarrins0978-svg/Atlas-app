@@ -85,7 +85,7 @@ async function main() {
   await mouvement("PERDU", aujourdhui, "12.34", "CB BOULANGERIE E2E");
   await mouvement("URSSAF", aujourdhui, "456.78", "PRLV URSSAF E2E");
   await pool.query(
-    `INSERT INTO achats_tva (entreprise_id, date_achat, fournisseur, total_ttc, taux_tva, tva_deductible, saisie, nature, vehicule) VALUES ($1, $2, $3, 67.89, 20, 11.31, 'main', 'carburant', 'utilitaire')`,
+    `INSERT INTO achats_tva (entreprise_id, date_achat, fournisseur, total_ttc, taux_tva, tva_deductible, saisie, nature, vehicule, moyen_paiement) VALUES ($1, $2, $3, 67.89, 20, 11.31, 'main', 'carburant', 'utilitaire', 'carte')`,
     [entreprise, jourDuPatron(1), `${MARQUE} station`]
   );
 

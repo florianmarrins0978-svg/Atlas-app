@@ -148,6 +148,7 @@ async function main() {
   // d'utilitaire (coché d'avance) compte en entier, comme le ticket de gazole
   // de juillet qui a fait naître cette suite.
   await page.getByRole("button", { name: "Carburant", exact: true }).click();
+  await page.locator('[data-atlas="ajouter-aux-achats"]').locator("xpath=..").locator('[data-atlas="moyen-achat"] [data-moyen="carte"]').click();
   await page.getByRole("button", { name: "Ajouter aux achats" }).click();
 
   await test("Après l'ajout, l'écran emmène le patron là où l'achat a atterri", async () => {

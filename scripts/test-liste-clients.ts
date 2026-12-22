@@ -105,7 +105,7 @@ async function main() {
     // d'un jour. Le refus était alors juste — « daté d'avant la facture » — et
     // le rouge accusait le calcul du reste dû. Une nuit sur douze.
     const aujourdHui = jourIso(new Date());
-    const regle = await noterPaiement(ctx, factureId, { date: aujourdHui, montant: "500.00" });
+    const regle = await noterPaiement(ctx, factureId, { date: aujourdHui, montant: "500.00", moyen: "virement" });
     assert.ok(regle.ok, `le règlement d'essai a été refusé : ${regle.ok ? "" : regle.raison}`);
 
     const [vu] = await listerFichesClients(ctx);

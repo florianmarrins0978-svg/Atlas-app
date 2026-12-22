@@ -156,6 +156,14 @@ export function ticketRange<A extends ArretDesAchats>(t: TicketAPlacer, arrets: 
 }
 
 /**
+ * Un achat TENU ne se retire pas : un dossier rangé le porte, ou une ligne de
+ * banque le paie (retiré, il laisserait la ligne sans sa pièce).
+ */
+export function achatTenu<A extends ArretDesAchats>(t: TicketAPlacer, arrets: readonly A[], fenetreDe: (a: A) => FenetreDuDossier): boolean {
+  return t.ligne !== null || ticketRange(t, arrets, fenetreDe);
+}
+
+/**
  * « Payé par » se demande-t-il encore sous un ticket déjà saisi ? Son choix A
  * du 21 décembre 2026 (planche `appli/soignee/sans-banque-suite.html`) : sous
  * le ticket qui ne le dit pas, tant qu'aucune ligne de banque ne le paie (elle
@@ -165,6 +173,17 @@ export function ticketRange<A extends ArretDesAchats>(t: TicketAPlacer, arrets: 
  */
 export function payeParADemander(t: TicketAPlacer, fige: boolean): boolean {
   return t.moyen === null && t.ligne === null && !fige;
+}
+
+/**
+ * Un ticket sans son paiement n'entre pas au dossier (sa règle du 22 décembre
+ * 2026 : *« il ne faut pas pouvoir le valider et qu'il s'ajoute au document
+ * comptable »*). Celui qu'un dossier arrêté a écrit avant la règle y est déjà :
+ * il ne le demande plus ici, même rejeté, car ce dossier relu doit rester son
+ * PDF ; sa carte de « Mes dossiers » le corrige.
+ */
+export function paiementADire<A extends ArretDesAchats>(t: TicketAPlacer, arrets: readonly A[], fenetreDe: (a: A) => FenetreDuDossier): boolean {
+  return payeParADemander(t, ouLAchatEstEcrit(t, arrets, fenetreDe) !== null);
 }
 
 /**

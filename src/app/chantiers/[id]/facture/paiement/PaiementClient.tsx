@@ -54,7 +54,7 @@ export default function PaiementClient({
   dejaRecus: readonly { moyen: MoyenDePaiement | null; montant: string }[];
 }) {
   const router = useRouter();
-  const [moyen, setMoyen] = useState<MoyenDePaiement>("cheque");
+  const [moyen, setMoyen] = useState<MoyenPropose>("cheque");
   const [numero, setNumero] = useState("");
   const [date, setDate] = useState(aujourdHui);
   // Déjà rempli de ce qui reste, écrit comme un montant (« 2 026,40 ») : sa

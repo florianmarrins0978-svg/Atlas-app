@@ -429,12 +429,21 @@ export function clePeriode(jour: string, d: Decoupage): string {
 /**
  * Les totaux par période, la plus récente d'abord. **En centimes** : une
  * somme de « 62.40 » en nombres à virgule finit par écrire 4 862,3000001.
+ *
+ * `horsCompte` : les tickets qui attendent sans être dans les sommes, avec une
+ * banque (`ReleveCompte`). Leur mois les dit « à justifier », comme le point.
  */
-export function resumerPeriodes(lignes: readonly LigneDuDossier[], d: Decoupage): ResumePeriode[] {
+export function resumerPeriodes(lignes: readonly LigneDuDossier[], d: Decoupage, horsCompte: readonly { jour: string }[] = []): ResumePeriode[] {
   const parCle = new Map<string, ResumePeriode>();
-  for (const l of lignes) {
-    const cle = clePeriode(l.jour, d);
+  const laPeriode = (jour: string) => {
+    const cle = clePeriode(jour, d);
     const r = parCle.get(cle) ?? { cle, sorties: 0, entrees: 0, aJustifier: 0, ticketsPerdus: 0, parCategorie: {} };
+    parCle.set(cle, r);
+    return r;
+  };
+  for (const { jour } of horsCompte) laPeriode(jour).aJustifier += 1;
+  for (const l of lignes) {
+    const r = laPeriode(l.jour);
     const c = enCentimes(l.montant) ?? 0;
     if (l.sens === "entree") r.entrees += c;
     else {
@@ -443,7 +452,6 @@ export function resumerPeriodes(lignes: readonly LigneDuDossier[], d: Decoupage)
     }
     if (l.aJustifier) r.aJustifier += 1;
     if (l.ticketPerdu) r.ticketsPerdus += 1;
-    parCle.set(cle, r);
   }
   return [...parCle.values()].sort((a, b) => b.cle.localeCompare(a.cle));
 }
@@ -504,6 +512,18 @@ export function etatDeLaCaseDuDossier(p: PointDuDossier): { texte: string; ton: 
   if (compte) return { texte: compte, ton: "neutre" };
   if (p.aJustifier > 0 || p.banqueReliee) return { texte: etatDeLaPeriode({ aJustifier: p.aJustifier, ticketsPerdus: 0 }), ton: p.aJustifier > 0 ? "rouge" : "vert" };
   return { texte: "Aucune banque reliée", ton: "neutre" };
+}
+
+/**
+ * Ce que le Check up vient de faire. `restent` : tout ce qui est encore à
+ * justifier au dossier, compté comme son point (`pointDuReleve`). Compter les
+ * seules lignes de banque disait « Tout est justifié » devant un ticket qui
+ * attend son paiement (relu le 22 décembre 2026).
+ */
+export function bilanDuCheckUp(b: { vues: number; relies: number; restent: number }): string {
+  const attendent = `${b.restent > 1 ? "attendent" : "attend"} votre réponse.`;
+  if (b.vues === 0) return b.restent > 0 ? `${b.restent} ${b.restent > 1 ? "lignes" : "ligne"} ${attendent}` : "Rien à vérifier.";
+  return `${b.vues} ${b.vues > 1 ? "lignes vues" : "ligne vue"}, ${b.relies} ${b.relies > 1 ? "reliées" : "reliée"}. ${b.restent > 0 ? `${b.restent} ${attendent}` : "Tout est justifié."}`;
 }
 
 /** « 1 ticket perdu », « 3 tickets perdus », rien quand il n'y en a pas. */
@@ -769,14 +789,15 @@ export function finProposee(a: { du: string; aujourdhui: string; moisFin: number
 
 /**
  * Pourquoi un dossier composé ne se range pas, ou `null`. Une ligne qui
- * attend sa pièce se règle au Check up. Un FEC qui ne tombe pas juste
+ * attend sa pièce, son paiement ou sa réponse se règle sur sa carte, sous
+ * « À justifier ». Un FEC qui ne tombe pas juste
  * (`ecrituresEquilibrees`) ne se range jamais (le 15 décembre 2026) : le
  * dossier arrêté ne change plus, et son comptable l'importerait tel quel.
  * C'est une erreur de Cause, pas la sienne, et la phrase le dit.
  */
 export function refusDuDossierCompose(d: { enAttente: number; desequilibrees: readonly string[] }): string | null {
   if (d.enAttente > 0) {
-    return `${d.enAttente} ${d.enAttente > 1 ? "lignes attendent" : "ligne attend"} encore un justificatif avant cette date. Réglez-les d'abord au Check up.`;
+    return `${d.enAttente} ${d.enAttente > 1 ? "lignes" : "ligne"} à justifier avant cette date. Réglez-${d.enAttente > 1 ? "les" : "la"} d'abord sous « À justifier ».`;
   }
   if (d.desequilibrees.length > 0) {
     return `Le FEC de ce dossier ne tombe pas juste (écriture ${d.desequilibrees[0]}). C'est une erreur de Cause : le dossier n'est pas arrêté. Écrivez-nous à ${COURRIEL_DE_CAUSE}.`;

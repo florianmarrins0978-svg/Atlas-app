@@ -9,11 +9,11 @@ import { cleDuDossier } from "@/lib/cle-de-stockage";
 import { getEntreprise } from "@/server/repositories/entreprises";
 import { enregistrerObjet } from "@/server/storage";
 import { verifierLimite, LIMITES } from "@/server/rate-limit";
-import { achatComplet, estNatureAchat, estTauxAutoliquidation, lireLeMoyenDeLAchat, montantSaisi, refusDuTicket, tauxSaisi, tvaDuTicket, type SaisieAchat } from "@/lib/achat-tva";
+import { achatComplet, estNatureAchat, estTauxAutoliquidation, lireLeMoyenDeLAchat, montantSaisi, PAIEMENT_A_DIRE, refusDuTicket, tauxSaisi, tvaDuTicket, type SaisieAchat } from "@/lib/achat-tva";
 import { causeDeLaPanne, codeSqlDe, messageSansLesValeurs, phraseDeLaPanne } from "@/lib/panne-de-base";
 import { estBancDEssai } from "@/profil-banc";
 import { logger } from "@/server/logger";
-import type { MoyenDePaiement } from "@/lib/acomptes-facture";
+import type { MoyenPropose } from "@/lib/acomptes-facture";
 import { lireTicket, type TicketLu } from "@/server/ai/services/lire-ticket";
 import { declarerLEcriture } from "@/server/declarer-l-ecriture";
 import {
@@ -120,7 +120,8 @@ function lireLaFeuille(formData: FormData):
     return { ok: false, raison: "Origine de saisie inconnue." };
   }
   // « Payé par » (son choix du 21 décembre 2026) : sans banque, c'est lui seul
-  // qui dit au dossier comment l'achat a été payé.
+  // qui dit au dossier comment l'achat a été payé. S'il manque, chaque action
+  // le refuse : elle seule sait si une ligne de banque paie l'achat.
   const moyen = lireLeMoyenDeLAchat(formData.get("moyen"));
   if (!moyen.ok) return { ok: false, raison: moyen.raison };
 
@@ -164,6 +165,8 @@ export async function ajouterAchatAction(formData: FormData): Promise<ResultatAc
   if (!feuille.ok) return feuille;
   const { photoCle, photoNetteCle, lignes, saisie, chiffres } = feuille;
   const totalTtc = chiffres.totalTtc ?? null;
+  // Pris pour une ligne de banque, c'est elle qui le paie : rien à demander.
+  if (!mouvementId && !chiffres.moyenPaiement) return { ok: false, raison: PAIEMENT_A_DIRE };
 
   const ctx = await getCurrentCtx();
   await exigerFacturation(ctx, "enregistrer un achat");
@@ -326,16 +329,16 @@ export async function supprimerAchatAction(id: string): Promise<{ ok: true } | {
 
 /**
  * « La même » ou « Une autre », sous « En double ? » dans Ma TVA (son choix B
- * du 22 décembre 2026). La règle, et son refus tant que le paiement n'est pas
- * dit, sont dans `trancherLeDouble`.
+ * du 22 décembre 2026) et au dossier. La règle, et son refus tant que le
+ * paiement n'est pas dit, sont dans `trancherLeDouble`.
  */
-export async function trancherLeDoubleAction(factureId: string, autreId: string, reponse: "la_meme" | "une_autre"): Promise<{ ok: true } | { ok: false; raison: string }> {
-  if (!estUnIdentifiant(factureId) || !estUnIdentifiant(autreId) || (reponse !== "la_meme" && reponse !== "une_autre")) {
+export async function trancherLeDoubleAction(porteurId: string, autreId: string, reponse: "la_meme" | "une_autre"): Promise<{ ok: true } | { ok: false; raison: string }> {
+  if (!estUnIdentifiant(porteurId) || !estUnIdentifiant(autreId) || (reponse !== "la_meme" && reponse !== "une_autre")) {
     return { ok: false, raison: "Cet achat n'existe plus." };
   }
   const ctx = await getCurrentCtx();
   await exigerFacturation(ctx, "dire si un achat est en double");
-  const r = await trancherLeDouble(ctx, factureId, autreId, reponse);
+  const r = await trancherLeDouble(ctx, porteurId, autreId, reponse);
   if (r.ok) declarerLEcriture();
   return r;
 }
@@ -514,7 +517,7 @@ const ECHEC_REMISE = "Ce règlement n’a pas pu être remis";
 export async function soldeFactureAction(
   factureId: string,
   aujourdHui: string,
-  moyen: MoyenDePaiement
+  moyen: MoyenPropose
 ): Promise<ResultatPaiement> {
   const ctx = await getCurrentCtx();
   await exigerFacturation(ctx, "solder une facture");
@@ -530,7 +533,7 @@ export async function noterPaiementAction(
   factureId: string,
   date: string,
   montant: string,
-  moyen: MoyenDePaiement
+  moyen: MoyenPropose
 ): Promise<ResultatPaiement> {
   const ctx = await getCurrentCtx();
   await exigerFacturation(ctx, "noter un paiement");

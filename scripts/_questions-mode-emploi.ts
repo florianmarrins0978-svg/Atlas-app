@@ -537,6 +537,8 @@ export const QUESTIONS_PAR_ZONE: Record<string, [string, string][]> = {
     ["reprendre les numéros de compte de mon comptable", "numeros-du-comptable"],
     ["facture de mon sous-traitant en autoliquidation", "tva-autoliquidation-achat"],
     ["ajouter une facture fournisseur reçue en pdf", "tva-facture-pdf"],
+    ["j'ai scanné deux fois le même ticket", "achat-en-double"],
+    ["j'ai un ticket sans mode de paiement dans mon dossier", "achat-sans-paiement"],
     ["un client veut me payer 2000 euros en espèces", "especes-plafond"],
     ["attestation de caisse pour un contrôle des impôts", "attestation-caisse"],
     ["vérifier que mes paiements n'ont pas été modifiés", "paiements-intacts"],

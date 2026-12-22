@@ -105,7 +105,7 @@ ou écartée.
 ## La mesure
 
 - trouvé par la revue : 14 (12 corrigés, 2 écartés avec leur raison)
-- trouvé par le patron après livraison : 0
+- trouvé par le patron après livraison : 1 (le 22 décembre 2026 : le même ticket scanné deux fois ne demande pas « En double ? » ; le lot ne comparait qu'un achat né d'une facture déposée, et n'avait pas cherché deux tickets ; `docs/lot-ticket-en-double-et-paye-par.md`)
 
 ## Les contrôles
 

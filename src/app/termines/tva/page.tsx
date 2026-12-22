@@ -473,8 +473,8 @@ export default async function ReleveTvaPage({
                   {a.totalTtc && <Paire quoi="Montant" combien={`${enEuros(Number(a.totalTtc))} ${a.autoliquidation ? "HT" : "TTC"}`} />}
                   <LigneTvaAchat achat={a} />
                   {(() => {
-                    const autre = enDouble.get(a.id);
-                    return autre && <EnDouble factureId={a.id} autre={autre} attendLePaiement={payeParADire.has(a.id)} />;
+                    const question = enDouble.get(a.id);
+                    return question && <EnDouble key={question.autreId} question={question} />;
                   })()}
                   {payeParADire.has(a.id) && <PayeParDuTicket id={a.id} />}
                 </li>

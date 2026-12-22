@@ -242,8 +242,10 @@ export function rangsDuDossierEnCours(a: { lignes: readonly LigneEnCours[]; vent
     .map((l) => {
       // Un ticket entré seul dit comment il a été payé (son choix B du
       // 22 décembre 2026) ; payé par une ligne, c'est la rangée de la banque
-      // qui le dit.
-      return { cle: l.id, jour: l.jour, nom: l.origine === "ticket" ? nomChezLeComptable(l) : titreDeLaPiece(l), situation: `${leJour(l.jour)}.`, montant: signe(l), sansPiece: false, ouvre: l.piece ? l.id : null };
+      // qui le dit. S'il attend encore une réponse du patron, l'arrêt ne le
+      // prendrait pas : elle le lit.
+      const seul = l.origine === "ticket";
+      return { cle: l.id, jour: l.jour, nom: seul ? nomChezLeComptable(l) : titreDeLaPiece(l), situation: `${leJour(l.jour)}${seul && l.aJustifier ? ", pas encore au dossier" : ""}.`, montant: signe(l), sansPiece: false, ouvre: l.piece ? l.id : null };
     });
   const banque = a.lignes.filter((l) => l.origine === "banque").map((l) => {
     const fournisseur = fournisseurDeLaPiece(l);

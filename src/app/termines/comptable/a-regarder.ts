@@ -2,7 +2,7 @@ import { enEuros } from "@/lib/euros";
 import { categorieDeLaLigne, ressembleAUnVirement, type Categorie } from "@/lib/pour-mon-comptable";
 import { motDuTicket } from "@/lib/achat-tva";
 import type { FactureARapprocher } from "@/lib/rapprochement-bancaire";
-import type { LigneDuReleve, TicketDeLaLigne } from "@/server/repositories/pour-mon-comptable";
+import type { AttenteDuTicket, LigneDuReleve, TicketDeLaLigne } from "@/server/repositories/pour-mon-comptable";
 import { jourEtMois } from "@/lib/jour";
 
 /**
@@ -16,10 +16,13 @@ export type ARegarder = {
   /**
    * `carte` : un achat sans ticket ; `virement` : un virement envoyé sans
    * pièce ; `entree` : un virement reçu ; `ticket` : un achat entré seul, par
-   * son ticket, que son comptable a rejeté (son choix du 21 décembre 2026) :
-   * il se reprend en photo ou se corrige, il ne se relie à aucun autre.
+   * son ticket. Rejeté par son comptable (son choix du 21 décembre 2026), il
+   * se reprend en photo ou se corrige, il ne se relie à aucun autre ; sinon il
+   * attend ce que dit `attente`.
    */
   genre: "carte" | "virement" | "entree" | "ticket";
+  /** Un ticket entré seul : son paiement, ou « En double ? ». Il n'entre au dossier qu'après (sa règle du 22 décembre 2026). */
+  attente: AttenteDuTicket | null;
   /** L'achat est la facture déposée sur la fiche d'un fournisseur (migration 0248) : la carte dit « la facture ». */
   facture: boolean;
   qui: string;
@@ -73,6 +76,7 @@ export function carteDeLaLigne(
   return {
     id: l.id,
     genre,
+    attente: l.attente,
     facture: l.ticket !== null && l.ticket.facture,
     qui: l.contrepartie ?? l.libelle,
     jour: jourEtMois(l.jour),

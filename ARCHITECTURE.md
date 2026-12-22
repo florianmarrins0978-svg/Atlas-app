@@ -43722,7 +43722,7 @@ décider) :
 | | |
 |---|---|
 | l'achat | s'écrit une fois, au journal des achats, dans le dossier de sa date (`ticketDuDossier`) |
-| son paiement | une fois, par le premier qui le dit : sa ligne de banque si elle est du même dossier, sinon « Payé par » (`ecritureDuTicket`) : chèque, virement et carte au 512, espèces au 530 (`compteDuPaiement`), rien s'il n'a rien dit (la dette au fournisseur reste ouverte) |
+| son paiement | une fois, par le premier qui le dit : sa ligne de banque si elle est du même dossier, sinon « Payé par » (`ecritureDuTicket`) : chèque, virement et carte au 512, espèces au 530 (`compteDuPaiement`), rien s'il n'a rien dit (la dette au fournisseur reste ouverte ; depuis le §760, un achat muet attend et n'est plus écrit) |
 | une ligne arrivée après | solde le fournisseur (401 contre 512), ou n'écrit rien si « Payé par » l'a déjà payé par la banque (`ecritureDeLaLigne`) ; jamais la charge une seconde fois |
 | un dossier arrêté avant la règle | `dossiers_comptables.achats_par_la_piece` NULL (0245) : il n'a écrit un ticket que par sa ligne. Ce qu'il n'a pas écrit entre au premier dossier de la nouvelle règle (`ouLAchatEstEcrit`) |
 | un ticket rangé | ne s'efface plus, et son repas ne se complète plus, sauf si sa comptable l'a rejeté (`etatDesTickets` : rangé, figé, écrit) |
@@ -44612,7 +44612,7 @@ filtre et la case du haut (`etatDeLaPeriode`).
 **« En double ? »** La table `achats_distincts` (migration 0254, FORCE RLS)
 garde les paires qu'il a dites « Une autre ». `achatsEnDouble`
 (`src/lib/achat-en-double.ts`) pose la question sous l'achat né d'une facture
-déposée, face à l'achat du même fournisseur et du même total le plus proche
+déposée (deux tickets se comparent aussi depuis le §760), face à l'achat du même fournisseur et du même total le plus proche
 par sa date, sauf une paire dite distincte, et sauf deux achats déjà TENUS
 (dans un dossier rangé, ou payés par une ligne) : aucune réponse n'y pourrait
 rien. Les deux boutons restent gris tant que « Payé par » n'est pas dit
@@ -44620,3 +44620,59 @@ rien. Les deux boutons restent gris tant que « Payé par » n'est pas dit
 « La même » retire l'achat qui n'est pas tenu, l'autre d'abord
 (`achatARetirer`) ; si la photo est déjà dans un dossier arrêté, c'est la
 facture qui part.
+
+## §760 : Un achat attend son paiement et sa réponse avant d'entrer au dossier, et deux tickets se comparent comme une facture
+
+Sa plainte du 22 décembre 2026 : *« il y a 2 fois le même ticket qui a été
+ajouté [...] Et il y en a un où je n'ai pas sélectionné le mode de paiement et
+il est quand même passé »*. `docs/lot-ticket-en-double-et-paye-par.md`.
+
+**Le trou.** `achatsEnDouble` ne posait sa question que sous un achat né d'une
+facture déposée (§759) : deux tickets ne se comparaient jamais. Et « Payé par »
+se demandait sans s'exiger (§747) : muet, un ticket entrait au dossier, sans
+ligne de paiement au FEC.
+
+**« Payé par » est obligatoire.** `ajouterAchatAction` refuse un achat sans
+moyen (`PAIEMENT_A_DIRE`, `src/lib/achat-tva.ts`), sauf celui qu'on ajoute
+depuis une ligne de banque : c'est la ligne qui le paie. `corrigerAchat`
+refuse de même. La feuille éteint son bouton et dit la même phrase.
+
+**Les achats d'avant attendent.** `lireLeDossier` joint à chaque ticket entré
+seul son `attente` (`AttenteDuTicket` : son paiement, sa question de doublon),
+lue par `questionsDesTickets`, la seule lecture pour Ma TVA comme pour le
+dossier. Une attente fait une ligne « à justifier » (`ligneAJustifier`) : la
+carte la règle sur place, les trois fichiers ne la portent pas
+(`composerLeDossier`), l'arrêt se refuse. Un achat qu'un dossier arrêté a déjà
+écrit ne demande plus rien : relu, ce dossier doit rester son PDF.
+
+**Le doublon.** `sontEnDouble` (`src/lib/achat-en-double.ts`) : même total au
+centime, et, facture contre ticket, le même fournisseur à toute date ; deux
+tickets, le même JOUR et le même fournisseur ou la même nature (deux photos du
+même ticket se lisent parfois sous deux noms). Une date que la photo n'a pas
+donnée se pose au jour de la saisie : le même fournisseur saisi deux fois le
+même jour, dont une fois à cette date, pose aussi la question. Deux dates lues
+et différentes n'en posent aucune : deux péages d'une même pile seraient
+questionnés un par un. `porteLaQuestion` dit sous
+lequel elle se pose, toujours le même pour une paire : c'est lui
+qu'`achats_distincts.facture_id` garde, un ticket compris. « Le même » retire
+le dernier saisi, et celui qui reste prend le moyen et la photo qui lui
+manquaient (`trancherLeDouble`).
+
+**Le même trou côté clients.** Une action serveur se fiait au type du moyen
+reçu, et le dépôt écrivait NULL quand il manquait. Chaque porte où il touche
+une tuile le refuse maintenant dans `paiements-facture.ts`
+(`refusDuMoyenTouche`), et les fonctions internes ne prennent plus de moyen
+absent (`noterPaiementDans`, `cocherAcompteDans`, `noterAcompteDuDevisDans`) :
+le typage tient leurs appelants. Une ligne de banque dont le
+libellé ne dit pas le moyen notait un règlement muet : `moyenDuVirement`
+(`banque.ts`) rend maintenant `moyenAToucher`, et la carte ouvre les quatre
+tuiles. « Règlement reçu », sur la facture en cours, posait « Chèque » dès
+l'appui : il ouvre la feuille des tuiles, comme l'acompte et le solde. Restent
+deux moyens proposés d'avance, montrés allumés sur l'écran qui les note, selon
+ses planches : « Virement » dans Terminés, « Chèque » sur « J'ai reçu le
+paiement ». Un règlement noté avant ce lot sans son moyen reste écrit au 471 :
+l'exclure du dossier effacerait la TVA qu'il rend due.
+
+**« Tout est justifié » se compte comme le point.** Le bilan du Check up ne
+comptait que les lignes de banque ; il lit maintenant `pointDuDossier`, qui
+compte aussi le ticket qui attend (`bilanDuCheckUp`).

@@ -484,12 +484,12 @@ async function dossiersAvecUnRejet(tx: DbOrTx) {
  * les lectures de l'arrêt) : une pièce ajoutée est une vente émise depuis, ou
  * une ligne justifiée depuis PAR UNE PIÈCE (`pieceDeLaLigne`) ; un motif ou un
  * ticket perdu n'en apporte aucune. Les lignes sans pièce se comptent telles
- * qu'elles sont maintenant.
+ * qu'elles sont maintenant ; un ticket qui attend son paiement a la sienne.
  */
 async function enCoursDepuis(tx: DbOrTx, entreprise: string, repere: Date, maintenant: Date): Promise<{ ajoutees: number; sansPiece: number }> {
   const { dossier, brutes } = await dossierDuCabinet(tx, entreprise, await lireDossierEnCours(tx, maintenant));
   const lignes = brutes.filter((l) => pieceDeLaLigne(l) !== null && l.justifieLe !== null && l.justifieLe.getTime() > repere.getTime()).length;
-  return { ajoutees: lignes + (await ventesEmisesDepuis(tx, dossier.ventes, repere)), sansPiece: dossier.lignes.filter((l) => l.aJustifier).length };
+  return { ajoutees: lignes + (await ventesEmisesDepuis(tx, dossier.ventes, repere)), sansPiece: dossier.lignes.filter((l) => l.origine === "banque" && l.aJustifier).length };
 }
 
 /** Les ventes du dossier émises depuis le repère : une facture à son émission, un avoir à sa création (il naît émis). */

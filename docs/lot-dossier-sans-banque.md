@@ -214,7 +214,7 @@ Deux revues : une après les lots 1 et 2 (14 trouvailles), une sur le lot entier
 ## La mesure
 
 - trouvé par la revue : 33 (14 à la première, 11 à la seconde, 8 à la troisième)
-- trouvé par le patron après livraison : 0
+- trouvé par le patron après livraison : 1 (le 22 décembre 2026 : un ticket ajouté sans « Payé par » est entré quand même à son dossier, sans qu'il puisse le corriger ; le lot demandait le paiement sans l'exiger ; `docs/lot-ticket-en-double-et-paye-par.md`)
 
 ## Ce qui reste ouvert, et qui le tranche
 

@@ -85,7 +85,7 @@ async function main() {
   await test("le reste dû se compte après l'avoir : 1 140 €, et 1 140,01 € est refusé", async () => {
     const f = (await facturesAvecPaiements(ctx)).find((x) => x.id === facture.id)!;
     assert.equal(f.reste, "1140.00");
-    const trop = await noterPaiement(ctx, facture.id, { date: "2026-09-25", montant: "1140.01" });
+    const trop = await noterPaiement(ctx, facture.id, { date: "2026-09-25", montant: "1140.01", moyen: "virement" });
     assert.equal(trop.ok, false);
   });
 
@@ -142,7 +142,7 @@ async function main() {
 
   await test("une facture réglée ne peut pas être déclarée non payée", async () => {
     const reglee = await factureEmise(ctx);
-    await noterPaiement(ctx, reglee.id, { date: "2026-09-25", montant: "1440.00" });
+    await noterPaiement(ctx, reglee.id, { date: "2026-09-25", montant: "1440.00", moyen: "virement" });
     const r = await declarerNonPayee(ctx, reglee.id);
     assert.equal(r.ok, false);
   });

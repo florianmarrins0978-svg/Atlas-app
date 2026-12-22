@@ -80,7 +80,7 @@ async function main() {
   });
 
   await test("un acompte de 296 € se découpe à 20 % et à 10 %, jamais à la moyenne", async () => {
-    const r = await noterPaiement(ctx, facture.id, { date: "2026-09-12", montant: "296" });
+    const r = await noterPaiement(ctx, facture.id, { date: "2026-09-12", montant: "296", moyen: "virement" });
     assert.ok(r.ok, r.ok ? "" : r.raison);
     const { lignes } = await releveTvaCollecteeParTaux(ctx, DEBUT, FIN);
     assert.equal(lignes.length, 1);
@@ -125,7 +125,7 @@ async function main() {
     }
     const a = await faireUnAvoir(ctx, facture.id, { portee: ligneAuDix, montantTtc: "110", motif: "Plantes reprises" }, MAINTENANT);
     assert.ok(a.ok, a.ok ? "" : a.refus);
-    const r = await noterPaiement(ctx, facture.id, { date: "2026-09-20", montant: "184" });
+    const r = await noterPaiement(ctx, facture.id, { date: "2026-09-20", montant: "184", moyen: "virement" });
     assert.ok(r.ok, r.ok ? "" : r.raison);
     const { lignes } = await releveTvaCollecteeParTaux(ctx, DEBUT, FIN);
     const solde = lignes.find((l) => l.dateEmission === "2026-09-20")!;

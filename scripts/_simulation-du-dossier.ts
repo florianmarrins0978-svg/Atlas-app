@@ -6,7 +6,8 @@ import * as clientsRepo from "../src/server/repositories/clients";
 import * as devisRepo from "../src/server/repositories/devis";
 import * as prixRepo from "../src/server/repositories/lignes-prix";
 import { emettreFacture, terminerChantier } from "../src/server/repositories/factures";
-import { noterPaiement } from "../src/server/repositories/paiements-facture";
+import { noterPaiement, noterPaiementDans } from "../src/server/repositories/paiements-facture";
+import { withEntreprise } from "../src/server/db/with-entreprise";
 import type { MouvementEnBase } from "../src/server/repositories/banque";
 import { lignesDuReleve } from "../src/server/repositories/pour-mon-comptable";
 import type { DossierCompose } from "../src/server/dossier-comptable";
@@ -42,6 +43,12 @@ export async function vendre(ctx: Ctx, client: string, lignes: { ht: string; tau
 /** « Il m'a payé », depuis Terminés. */
 export async function noter(ctx: Ctx, factureId: string, demande: Parameters<typeof noterPaiement>[2]) {
   const r = await noterPaiement(ctx, factureId, demande);
+  assert.ok(r.ok, `paiement refusé : ${!r.ok ? r.raison : ""}`);
+}
+
+/** Ce qu'aucune tuile ne note : l'avance immédiate, que l'Urssaf verse, et un règlement d'avant qui ne dit pas son moyen. */
+export async function noterSansTuile(ctx: Ctx, factureId: string, demande: Parameters<typeof noterPaiementDans>[3]) {
+  const r = await withEntreprise(ctx.utilisateurId, ctx.entrepriseId, (tx) => noterPaiementDans(tx, ctx, factureId, demande));
   assert.ok(r.ok, `paiement refusé : ${!r.ok ? r.raison : ""}`);
 }
 

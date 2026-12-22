@@ -882,7 +882,8 @@ function couverture(c: Composition, d: DonneesDossier, sections: Section[], page
   ecrire(
     page,
     attendent
-      ? `${d.enAttente} ${d.enAttente > 1 ? "lignes de la banque attendent leur justificatif." : "ligne de la banque attend son justificatif."}`
+      ? // La phrase de l'aperçu à l'écran : une ligne de banque sans pièce, ou un ticket qui ne dit pas son paiement.
+        `${d.enAttente} ${d.enAttente > 1 ? "lignes à justifier : elles n'y sont pas encore." : "ligne à justifier : elle n'y est pas encore."}`
       : d.banque
         ? "Chaque ligne de la banque a son justificatif, ou sa mention de ticket perdu."
         : // Sans banque, le dossier est fait de ses pièces : il n'a aucune ligne de banque à justifier.

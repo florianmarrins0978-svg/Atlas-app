@@ -29,6 +29,7 @@ try {
   await feuille.locator('input[placeholder="0,00 €"]').fill("2 400,00");
   // Une facture d'autoliquidation est hors taxe : aucun taux, aucune TVA.
   await feuille.locator('input[placeholder="aucun"]').fill("");
+  await feuille.locator('[data-atlas="moyen-achat"] [data-moyen="virement"]').click();
   await page.waitForTimeout(600);
   writeFileSync(`${S}/css.txt`, await feuilles(page, contexte));
   await garder("1-feuille");

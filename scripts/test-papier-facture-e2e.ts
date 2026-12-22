@@ -323,6 +323,27 @@ async function main() {
       assert.deepEqual(await lire(), avant, "la ligne d'avant n'est pas revenue");
     });
 
+    await cas("un règlement noté d'avant sans son moyen le dit, au lieu de montrer « Chèque »", async () => {
+      const { rows } = await pool.query(`SELECT p.moyen FROM paiements_facture p JOIN factures f ON f.id = p.facture_id WHERE f.chantier_id = $1`, [chantierId]);
+      assert.equal(rows.length, 1, "la remise en état suppose un seul règlement");
+      // Le journal des paiements n'écrit que sous le contexte de l'entreprise.
+      const tx = await pool.connect();
+      await tx.query("BEGIN");
+      await tx.query(`SELECT set_config('app.entreprise_id', entreprise_id::text, true) FROM factures WHERE chantier_id = $1`, [chantierId]);
+      const muet = await tx.query(`UPDATE paiements_facture p SET moyen = NULL FROM factures f WHERE f.id = p.facture_id AND f.chantier_id = $1`, [chantierId]);
+      await tx.query("COMMIT");
+      tx.release();
+      assert.equal(muet.rowCount, 1);
+      await page.reload({ waitUntil: "networkidle" });
+      const choix = page.locator('[data-atlas="moyen-reglement"]').first();
+      assert.equal(await choix.locator("option:checked").innerText(), "À dire");
+      await choix.selectOption(rows[0].moyen);
+      const fin = Date.now() + 10_000;
+      const lire = async () => (await pool.query(`SELECT p.moyen FROM paiements_facture p JOIN factures f ON f.id = p.facture_id WHERE f.chantier_id = $1`, [chantierId])).rows;
+      while (JSON.stringify(await lire()) !== JSON.stringify(rows) && Date.now() < fin) await page.waitForTimeout(200);
+      assert.deepEqual(await lire(), rows);
+    });
+
     await cas("« Facture acquittée » met le net à zéro, et l'éteindre le rend", async () => {
       await page.click('[data-atlas="facture-acquittee"]');
       // Là où il remplit, la feuille s'ouvre aussi : elle se regarde.
