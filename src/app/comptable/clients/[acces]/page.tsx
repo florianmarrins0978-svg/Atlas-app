@@ -146,7 +146,7 @@ export default async function PageClientDuComptable({ params, searchParams }: { 
                       <BoutonTelechargerDocument
                         fichier={`/comptable/clients/${acces}/${d.id}/zip`}
                         nom={nomDuZip(client.entreprise, d)}
-                        className="flex min-h-[52px] w-full items-center justify-center gap-2.5 rounded-[18px] px-4 text-[15px] font-semibold"
+                        className="flex min-h-[52px] w-full items-center justify-center gap-2.5 rounded-full px-4 text-[15px] font-semibold"
                         style={{ boxShadow: `inset 0 0 0 1.5px ${colors.line}`, color: colors.ink }}
                         dataAtlas="telecharger-zip"
                       >
@@ -159,7 +159,7 @@ export default async function PageClientDuComptable({ params, searchParams }: { 
                     {/* Valider et rejeter ses lignes, comme par le lien du patron (sa planche, « Vérifier ligne à ligne »). */}
                     <Link
                       href={`/comptable/clients/${acces}/${d.id}/verifier`}
-                      className="mt-2 flex min-h-[52px] w-full items-center justify-center rounded-[18px] px-4 text-[15px] font-semibold"
+                      className="mt-2 flex min-h-[52px] w-full items-center justify-center rounded-full px-4 text-[15px] font-semibold"
                       style={{ backgroundColor: colors.plein, color: surPlein }}
                       data-atlas="verifier-ligne-a-ligne"
                     >

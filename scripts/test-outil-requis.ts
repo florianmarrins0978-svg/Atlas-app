@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import {
@@ -130,19 +130,32 @@ cas("la même suite, avec son outil présent, mesure comme avant", () => {
  * d'une sur-déclaration sur une machine qui a tout. Un outil déclaré doit être
  * un outil APPELÉ : cela se lit partout, et c'est la seule sur-déclaration
  * possible.
+ *
+ * **Appelé par la suite, ou par l'aide `./_…` qu'elle importe pour cela** :
+ * `test-cles-de-l-espace.ts` éprouve `chargerLesClesDeLEspace`, qui lance
+ * `bash` depuis `_cles-de-l-espace.ts`. Ne lire que la suite la disait
+ * sur-déclarée alors qu'elle tombe sans `bash` (batterie du 22 décembre 2026).
  */
+function aidesImportees(texte: string): string[] {
+  return [...texte.matchAll(/from "\.\/(_[^"]+)"/g)]
+    .map((m) => [m[1], `${m[1]}.ts`, `${m[1]}.mts`].map((c) => path.join("scripts", c)).find((c) => existsSync(c)))
+    .filter((c): c is string => c !== undefined)
+    .map((c) => readFileSync(c, "utf8"));
+}
+
 cas("un outil déclaré est un outil que la suite appelle vraiment", () => {
   const fautes: string[] = [];
   for (const f of readdirSync("scripts")) {
     if (!/^test-.*\.(ts|mts)$/.test(f)) continue;
     if (f === path.basename(__filename ?? "")) continue;
     const texte = readFileSync(path.join("scripts", f), "utf8");
+    const lu = [texte, ...aidesImportees(texte)].join("\n");
     for (const m of texte.matchAll(/exigerLesOutils\(([^)]*)\)/g)) {
       for (const n of m[1].matchAll(/"([^"]+)"/g)) {
         const outil = n[1];
         // Toutes les mentions de l'outil, moins celle de la déclaration
         // elle-même : il doit en rester au moins une, sinon il n'est pas appelé.
-        const mentions = [...texte.matchAll(new RegExp(`"${outil}"`, "g"))].length;
+        const mentions = [...lu.matchAll(new RegExp(`"${outil}"`, "g"))].length;
         if (mentions <= 1) fautes.push(`${f} déclare « ${outil} » sans jamais l'appeler`);
       }
     }

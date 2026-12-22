@@ -107,6 +107,17 @@ Faite par le skill `revue-des-oublis` sur le commit a595a8d0b, sans la conversat
 | mutations | chaque garde neuve retirée fait rougir l'essai qu'elle protège : M4, M7 à M12 | 7 sur 7 |
 | suites voisines | les 51 suites base, les migrations habitées, les gardes du dépôt | 61 sur 61 |
 
+## La batterie unique
+
+Jouée le 21 décembre au soir sur tout le lot réuni (dossier sans banque, lots de la comptable, ce règlement retiré, scan, dictée, `main` du soir) : 756 suites base sur 759, 265 suites navigateur sur 266. Les quatre rouges, chacun lu dans le code puis corrigé avant de la rejouer :
+
+| rouge | la cause | la correction | vérifié |
+|---|---|---|---|
+| `test-boutons-arrondis.ts` | « Vérifier ligne à ligne », chez sa comptable, à coins carrés (`rounded-[18px]`), du lot de la comptable du 15 décembre ; « Tout le dossier, rangé », juste au-dessus, de même forme, que le contrôle ne voit pas (il passe par `BoutonTelechargerDocument`) | les deux en capsule (`src/app/comptable/clients/[acces]/page.tsx`) ; les tuiles PDF, FEC et Excel restent des tuiles | vert ; l'écran regardé : deux capsules sous les tuiles |
+| `test-jour-d-une-piece-recue-db.ts` | l'heure de Paris relue par `Number` sur « 01 h » : NaN, donc toujours Kiritimati, au même jour que Paris chaque matin ; la suite refusait alors de conclure. Défaut de ce lot | le fuseau d'un autre jour choisi par `jourIso`, sans heure | rouge à 1 h, vert à 2 h 21 ; le choix tient sur 35 040 instants de 2026 |
+| `test-outil-requis.ts` | la suite des clés (session 4) déclare `bash`, qu'elle lance par `_cles-de-l-espace.ts` ; le contrôle ne lisait que la suite | le contrôle lit aussi les aides `./_…` que la suite importe | vert ; une fausse déclaration de `gh` le rend rouge, nommée |
+| `test-apprentie-ecole-e2e.ts` | venu de `main` : le jour d'école partagé tombe en janvier fin décembre ; la suite le cherchait dans toute la page, le trouvait dans le mois d'après hors de l'écran, ne tournait pas la page, et le clic partait dans le cadre. La parade existait (`MOIS_A_L_ECRAN`, `_calendrier-e2e.ts`) | la case cherchée dans le mois à l'écran | vert ; les quatre autres suites qui visent `[data-jour]` sans portée relues : un jour du mois affiché, ou le calendrier du client, qui n'a qu'un mois |
+
 ## La mesure
 
 - trouvé par la revue : 14 (11 corrigés, 3 écartés avec leur raison ; 2 défauts de plus trouvés en les relisant, corrigés)

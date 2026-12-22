@@ -19,12 +19,15 @@ import type { Ctx } from "./_simulation-du-dossier";
 // même défaut pour l'échéance de conservation.
 //
 // **Le fuseau de la session est mis là où le jour diffère de celui de Paris**,
-// à l'heure où la suite se joue (node-postgres lit PGOPTIONS à chaque
-// connexion, et aucune n'est encore ouverte) : avant midi à Paris, douze heures
-// derrière ; après, quatorze devant. Sinon la suite ne mesurerait rien.
+// à l'instant où la suite se joue (node-postgres lit PGOPTIONS à chaque
+// connexion, et aucune n'est encore ouverte) : douze heures derrière UTC ou
+// quatorze devant, l'un des deux tombe toujours un autre jour. Sinon la suite
+// ne mesurerait rien. Le jour se compare par `jourIso`, jamais par une heure
+// relue en texte : « 01 h » se lit NaN, et la suite choisissait toujours
+// Kiritimati, au même jour que Paris chaque matin (batterie du 22 décembre 2026).
 
-const heureAParis = Number(new Intl.DateTimeFormat("fr-FR", { hour: "numeric", hourCycle: "h23", timeZone: "Europe/Paris" }).format(new Date()));
-process.env.PGOPTIONS = `-c timezone=${heureAParis < 12 ? "Etc/GMT+12" : "Pacific/Kiritimati"}`;
+const lancee = new Date();
+process.env.PGOPTIONS = `-c timezone=${["Etc/GMT+12", "Pacific/Kiritimati"].find((f) => jourIso(lancee, f) !== jourIso(lancee))}`;
 
 let passed = 0;
 let failed = 0;

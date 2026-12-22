@@ -383,6 +383,40 @@
 <td>61 sur 61</td>
 </tr>
 </tbody></table></div>
+<h2 id="la-batterie-unique">La batterie unique</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>Jouée le 21 décembre au soir sur tout le lot réuni (dossier sans banque, lots de la comptable, ce règlement retiré, scan, dictée, <code>main</code> du soir) : 756 suites base sur 759, 265 suites navigateur sur 266. Les quatre rouges, chacun lu dans le code puis corrigé avant de la rejouer :</p>
+<div class="tablewrap"><table><thead><tr>
+<th>rouge</th>
+<th>la cause</th>
+<th>la correction</th>
+<th>vérifié</th>
+</tr></thead><tbody>
+<tr>
+<td><code>test-boutons-arrondis.ts</code></td>
+<td>« Vérifier ligne à ligne », chez sa comptable, à coins carrés (<code>rounded-[18px]</code>), du lot de la comptable du 15 décembre ; « Tout le dossier, rangé », juste au-dessus, de même forme, que le contrôle ne voit pas (il passe par <code>BoutonTelechargerDocument</code>)</td>
+<td>les deux en capsule (<code>src/app/comptable/clients/[acces]/page.tsx</code>) ; les tuiles PDF, FEC et Excel restent des tuiles</td>
+<td>vert ; l'écran regardé : deux capsules sous les tuiles</td>
+</tr>
+<tr>
+<td><code>test-jour-d-une-piece-recue-db.ts</code></td>
+<td>l'heure de Paris relue par <code>Number</code> sur « 01 h » : NaN, donc toujours Kiritimati, au même jour que Paris chaque matin ; la suite refusait alors de conclure. Défaut de ce lot</td>
+<td>le fuseau d'un autre jour choisi par <code>jourIso</code>, sans heure</td>
+<td>rouge à 1 h, vert à 2 h 21 ; le choix tient sur 35 040 instants de 2026</td>
+</tr>
+<tr>
+<td><code>test-outil-requis.ts</code></td>
+<td>la suite des clés (session 4) déclare <code>bash</code>, qu'elle lance par <code>_cles-de-l-espace.ts</code> ; le contrôle ne lisait que la suite</td>
+<td>le contrôle lit aussi les aides <code>./_…</code> que la suite importe</td>
+<td>vert ; une fausse déclaration de <code>gh</code> le rend rouge, nommée</td>
+</tr>
+<tr>
+<td><code>test-apprentie-ecole-e2e.ts</code></td>
+<td>venu de <code>main</code> : le jour d'école partagé tombe en janvier fin décembre ; la suite le cherchait dans toute la page, le trouvait dans le mois d'après hors de l'écran, ne tournait pas la page, et le clic partait dans le cadre. La parade existait (<code>MOIS_A_L_ECRAN</code>, <code>_calendrier-e2e.ts</code>)</td>
+<td>la case cherchée dans le mois à l'écran</td>
+<td>vert ; les quatre autres suites qui visent <code>[data-jour]</code> sans portée relues : un jour du mois affiché, ou le calendrier du client, qui n'a qu'un mois</td>
+</tr>
+</tbody></table></div>
 <h2 id="la-mesure">La mesure</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
