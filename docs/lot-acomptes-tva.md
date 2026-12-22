@@ -98,6 +98,7 @@ Le skill `revue-des-oublis`, une fois, à la fin du lot. Onze trouvailles.
 | `git status --porcelain` | 9. un brouillon de script dans `scripts/` | supprimé : `git status --porcelain \| grep '??'` ne rend rien |
 | `git diff -- scripts \| grep -c poserReglementRecu` | 10. les autres portes de la TVA figée n'étaient pas jouées | jouées : `npx tsx scripts/test-tva-d-un-acompte-db.ts`, section « Sur une facture en brouillon » (pose, correction, refus après l'arrêt, retrait puis remise) ; elle a trouvé que l'acompte retiré ne se remettait plus, corrigé à la règle (`refusDuPaiement`) |
 | `npm run niveau` | 11. les écrans non regardés | regardés : `npm run voir -- /termines/tva --large`, `/termines/tva/collectee`, `/termines/comptable/apercu` ; le PDF du dossier lu par `pdftotext` |
+| ce qu'elle n'a pas pu vérifier : le PDF du dossier, le chemin de la banque, la lettre au 411 d'une facture d'un dossier plus ancien, les suites et `tsc` | quatre points | le PDF lu par la session (`pdftotext`) : « Encaissé +850,00 € » sans ligne qui nomme l'acompte, écrit en point ouvert ; la banque : pas vérifié, c'est le lot 2 (le dossier qui porte la ligne ne s'arrête pas, `refusDuDossierCompose`) ; la lettre au 411 d'une facture rangée dans un dossier plus ancien : pas vérifié ; les suites et `npx tsc --noEmit` : joués par la session (« Les contrôles ») |
 
 ## Les contrôles
 
