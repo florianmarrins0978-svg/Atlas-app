@@ -192,6 +192,8 @@ export default function AcomptesDuChantier({
                 ) : (
                   <>
                     <span>Pas de facture d’acompte</span>
+                    {/* Sans devis parti, sa TVA n'est pas connue : rien à faire (`offreLaFactureDAcompte`). */}
+                    {n.aFaire && (
                     <button
                       type="button"
                       data-atlas="faire-la-facture-d-acompte"
@@ -202,6 +204,7 @@ export default function AcomptesDuChantier({
                     >
                       La faire
                     </button>
+                    )}
                   </>
                 )}
               </div>

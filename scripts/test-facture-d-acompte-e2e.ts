@@ -182,6 +182,24 @@ async function main() {
       await page.waitForURL(/\/facture\/acompte\//, { timeout: 15_000 });
       await page.locator('[data-atlas="envoyer-facture-d-acompte"]').waitFor({ timeout: 15_000 });
     });
+
+    await cas("sur la facture des travaux en cours, « La faire » sous l'acompte la fait, et son numéro la rouvre", async () => {
+      const tard = await chantierAvecAcompte(`Bardage ${Date.now()}`, { nom: `SAS Démo Bardage ${Date.now()}`, civilite: "entreprise", adresse: "5 rue du Port, 44000 Nantes" });
+      await terminerChantier(tard.ctx, tard.chantierId);
+      await page.goto(`${BASE}/chantiers/${tard.chantierId}/facture`, { waitUntil: "networkidle" });
+      const faire = page.locator('[data-atlas="faire-la-facture-d-acompte-sur-la-facture"]');
+      await faire.waitFor({ timeout: 15_000 });
+      await faire.scrollIntoViewIfNeeded();
+      await page.screenshot({ path: `${CAPTURES}/facture-d-acompte-a-faire-sur-la-facture.png` });
+      await faire.tap();
+      const lien = page.locator('[data-atlas="facture-d-acompte-du-reglement"]');
+      await lien.waitFor({ timeout: 15_000 });
+      const { rows } = await pool.query<{ numero: string }>("SELECT numero FROM factures_d_acompte WHERE paiement_id = $1", [tard.paiementId]);
+      assert.equal(rows.length, 1, "la base n'a pas la facture d'acompte");
+      assert.ok(((await lien.textContent()) ?? "").includes(rows[0]!.numero));
+      assert.equal(await faire.count(), 0, "« La faire » reste après qu'elle est faite");
+      await page.screenshot({ path: `${CAPTURES}/facture-d-acompte-faite-sur-la-facture.png` });
+    });
   } finally {
     await navigateur.close();
     await pool.end();

@@ -121,6 +121,7 @@ async function main() {
     const a = await acomptesDuChantier(ctx, pro.chantierId);
     assert.equal(a.facturesDAcompte, true);
     assert.equal(a.notes[0]?.factureDAcompte, null);
+    assert.equal(a.notes[0]?.aFaire, true);
   });
 
   await essai("faite, elle prend le numéro suivant des factures et sa TVA est celle figée sur l'acompte", async () => {
@@ -286,6 +287,46 @@ async function main() {
     const p = enAttente.find((f) => f.id === factureId)?.paiements.find((x) => x.id === paiementId);
     assert.ok(p, "l'acompte manque à la facture partie");
     assert.equal(p.factureDAcompte, numero);
+  });
+
+  console.log("\n=== « La faire » sur la facture des travaux ===\n");
+
+  await essai("repris par la facture avant sa facture d'acompte, l'acompte offre « La faire » sous lui, et elle se fait", async () => {
+    const tard = await devisParti(ctx, { nom: "SAS Démo Charpente", civilite: "entreprise", adresse: "5 rue du Port, 44000 Nantes" });
+    const id = await acompteNote(ctx, tard.chantierId);
+    const travaux = (await terminerChantier(ctx, tard.chantierId)).id;
+    const avant = (await reglementsRecus(ctx, travaux)).find((r) => r.id === id);
+    assert.equal(avant?.factureDAcompteAFaire, true, "« La faire » ne s'offre pas sur la facture des travaux");
+    const r = await faireLaFactureDAcompte(ctx, id);
+    assert.ok(r.ok, r.ok ? "" : r.raison);
+    const apres = (await reglementsRecus(ctx, travaux)).find((x) => x.id === id);
+    assert.equal(apres?.factureDAcompteAFaire, false);
+    assert.equal(apres?.factureDAcompte, r.factureDAcompte.numero);
+  });
+
+  await essai("la facture des travaux partie, elle ne se fait plus : elle reprend déjà l'acompte", async () => {
+    const partie = await devisParti(ctx, { nom: "SCI Démo Toits", civilite: "entreprise", adresse: "7 rue Haute, 44000 Nantes" });
+    const id = await acompteNote(ctx, partie.chantierId);
+    const travaux = (await terminerChantier(ctx, partie.chantierId)).id;
+    const emise = await emettreFacture(ctx, travaux, new Date());
+    const g = (await reglementsRecus(ctx, travaux)).find((x) => x.id === id);
+    assert.equal(g?.factureDAcompteAFaire, false, "« La faire » s'offre sous une facture partie");
+    const r = await faireLaFactureDAcompte(ctx, id);
+    assert.equal(r.ok, false);
+    assert.match(r.ok ? "" : r.raison, /est partie : elle reprend déjà cet acompte/);
+    const [n] = await lire<{ n: number }>(ctx, "SELECT count(*)::int AS n FROM factures_d_acompte WHERE paiement_id = $1", [id]);
+    assert.equal(n?.n, 0);
+    assert.ok(emise, "la facture n'est pas partie : le cas ne mesure rien");
+  });
+
+  await essai("sans devis parti, l'acompte n'offre pas « La faire » au planning", async () => {
+    const client = await clientsRepo.creerClient(ctx, { nom: "SARL Démo Sans Devis", civilite: "entreprise", adresse: "9 rue Basse, 44000 Nantes", telephone: "0698765432" });
+    const chantier = await chantiersRepo.creerChantier(ctx, { nom: "Clôture", adresseChantier: "9 rue Basse, 44000 Nantes", clientId: client.id });
+    const n = await noterAcompteDuChantier(ctx, chantier.id, { date: AUJOURDHUI, montant: "200.00", moyen: "cheque" });
+    assert.ok(n.ok, n.ok ? "" : n.raison);
+    const a = await acomptesDuChantier(ctx, chantier.id);
+    assert.equal(a.facturesDAcompte, true);
+    assert.equal(a.notes[0]?.aFaire, false);
   });
 
   console.log("\n=== Son lien, sans compte ===\n");

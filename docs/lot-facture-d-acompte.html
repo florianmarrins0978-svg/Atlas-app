@@ -228,7 +228,7 @@
 </tbody></table></div>
 <h2 id="ce-qui-a-été-fait-autrement-et-pourquoi">Ce qui a été fait autrement, et pourquoi</h2>
 <ul>
-<li><strong>Pas de « La faire » sur l'écran de la facture des travaux.</strong> Le planning ne montre plus les acomptes une fois la facture née ; un acompte repris avant sa facture d'acompte n'en a donc plus. La planche B la pose au planning seulement. C'est à lui de dire s'il la veut aussi sur la facture.</li>
+<li><strong>« La faire » aussi sur la facture des travaux</strong>, sur son « oui » du 22 décembre au soir : le planning ne montre plus les acomptes une fois la facture née. Le même bouton que la planche B, sous le nom de l'acompte (<code>ReglementsRecus.tsx</code>, <code>faire-la-facture-d-acompte-sur-la-facture</code>), sans planche neuve : c'est l'élément de la B, posé où il l'a demandé. <strong>Tant que la facture des travaux n'est pas partie</strong> : faite après, la facture d'acompte facturerait une seconde fois la somme que la facture des travaux déduit déjà ; le serveur le refuse (<code>refusDeLaFactureDAcompte</code>, <code>travauxPartis</code>). Le planning et la facture lisent la même règle (<code>offreLaFactureDAcompte</code>), qui ne l'offre plus sous un acompte sans devis parti (il était offert, puis refusé).</li>
 <li><strong>La flèche de retour de son écran</strong> dit « Retour au planning » : ce n'est que le repli. Elle ramène d'abord à la page d'avant (<code>src/components/atlas/FlecheRetour.tsx:83</code>), planning ou facture.</li>
 <li><strong>Le FEC et la liste des factures du comptable</strong> ne la nomment pas encore : la pièce du 4191 reste le numéro du devis. C'est la question 14 à sa comptable (<code>appli/soignee/questions-au-comptable.html#q14</code>), pas décidé ici.</li>
 </ul>
@@ -266,8 +266,12 @@
 <td>au planning, « Pas de facture d’acompte » et « La faire » ; son écran (« F2026-000005 », « 360,00 €, devis 2026-000006, le 22/12/2026 », « Voir la facture », « Envoyer la facture d’acompte au client ») ; la page de son client (« FACTURE D’ACOMPTE », « Télécharger ma facture ») ; la facture des travaux (« Acompte 30 % », « facture F2026-000003 » souligné, « Net à payer 840,00 € ») ; après la revue, la fiche du client (<code>npm run voir -- "/clients/&lt;id&gt;?registre=factures"</code> : « Facture d’acompte, 360,00 €, n° F2026-000001, 22 déc. 2026 » sous la facture des travaux) et Ma TVA (<code>npm run voir -- /termines/tva --large</code> : « Acompte payé le 22/12/2026 par chèque, 360,00 € », sans croix)</td>
 </tr>
 <tr>
+<td>« La faire » sur la facture (après son oui)</td>
+<td><code>test-facture-d-acompte-db.ts</code> : 30 sur 30 (trois cas neufs : faite depuis la facture, refusée la facture partie, pas offerte sans devis) ; trois sabotages rouges puis rendus ; <code>test-acomptes-notes-db</code>, <code>test-acompte-coche-db</code>, <code>test-paiements-facture-db</code> : verts ; suites navigateur <code>facture-d-acompte</code> (10 cas, dont « La faire » sur la facture), <code>acomptes-notes</code>, <code>acompte-coche</code> : 3 sur 3 ; regardé : sous « Acompte 30 % », « Pas de facture d’acompte » et « La faire », puis « facture F2026-000010 » souligné à sa place</td>
+</tr>
+<tr>
 <td>Batterie</td>
-<td><strong>pas jouée</strong> : son oui d'abord</td>
+<td><strong>pas jouée</strong> : « Ne lance pas la batterie »</td>
 </tr>
 </tbody></table></div>
 <h2 id="la-revue-indépendante">La revue indépendante</h2>
@@ -339,16 +343,12 @@
 <th>Qui</th>
 </tr></thead><tbody>
 <tr>
-<td>« La faire » sur la facture des travaux, pour un acompte repris avant sa facture d'acompte</td>
-<td>lui</td>
-</tr>
-<tr>
 <td>Question 14 : le numéro de la facture d'acompte au FEC (pièce du 4191) et dans la liste des factures du dossier</td>
 <td>sa comptable</td>
 </tr>
 <tr>
-<td>La batterie (<code>npm run verifier:avant-livraison</code>, niveau 3), puis <code>main</code></td>
-<td>lui : son oui</td>
+<td>La batterie (<code>npm run verifier:avant-livraison</code>, niveau 3), puis <code>main</code> : il a dit « Ne lance pas la batterie » le 22 décembre au soir</td>
+<td>lui</td>
 </tr>
 </tbody></table></div>
 </main>

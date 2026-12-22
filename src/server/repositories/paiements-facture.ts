@@ -32,7 +32,7 @@ import { echeancierDevis, type LigneAcompte } from "../../lib/acomptes-devis";
 import { montantDuProchainAcompte, rangDeLAcompteNote, surUneFacture } from "../../lib/acomptes-du-chantier";
 import { enCentimes, montantANoter } from "../../lib/rapprochement-bancaire";
 import { lireDevisQuiFaitFoi, lireLesDevisQuiFontFoi, lirePromesseDuDevis, lireTvaDuDevisQuiFaitFoi } from "./devis";
-import { refusDeToucherUnAcompteFacture, seulSonNomChange, veutSaFactureDAcompte } from "../../lib/facture-d-acompte";
+import { offreLaFactureDAcompte, refusDeToucherUnAcompteFacture, seulSonNomChange, veutSaFactureDAcompte } from "../../lib/facture-d-acompte";
 import { totauxAvecReduction } from "../../lib/reduction-devis";
 import { arretQuiRange, reglementSaisiLe } from "../../lib/pour-mon-comptable";
 import { acompteFige, clientDuDossier } from "../../lib/dossier-du-comptable";
@@ -810,8 +810,12 @@ export async function compterPaiements(ctx: Ctx, factureId: string): Promise<num
 // fait foi ; un brouillon n'en a pas encore. La règle des brouillons vit dans
 // `refusDuReglementRecu` (`src/lib/acomptes-facture.ts`).
 
-/** `factureDAcompteId` : de quoi ouvrir sa facture d'acompte depuis la facture des travaux (0256). */
-export type ReglementEnregistre = ReglementRecu & { id: string; factureDAcompteId: string | null };
+/**
+ * `factureDAcompteId` : de quoi ouvrir sa facture d'acompte depuis la facture
+ * des travaux (0256) ; `factureDAcompteAFaire` : « La faire » s'offre sous lui
+ * (`offreLaFactureDAcompte`), comme au planning.
+ */
+export type ReglementEnregistre = ReglementRecu & { id: string; factureDAcompteId: string | null; factureDAcompteAFaire: boolean };
 
 /**
  * ─── LE TOTAL D'UN BROUILLON SE CALCULE, IL NE SE LIT PAS ──────────────────
@@ -866,6 +870,14 @@ export async function lireReglements(tx: DbOrTx, factureId: string): Promise<Reg
     .leftJoin(facturesDAcompte, eq(facturesDAcompte.paiementId, paiementsFacture.id))
     .where(eq(paiementsFacture.factureId, factureId))
     .orderBy(asc(paiementsFacture.datePaiement), asc(paiementsFacture.createdAt));
+  const [laFacture] = await tx
+    .select({ statut: factures.statut, numero: factures.numeroCommercial, nom: clients.nom, civilite: clients.civilite })
+    .from(factures)
+    .innerJoin(chantiers, eq(chantiers.id, factures.chantierId))
+    .leftJoin(clients, eq(clients.id, chantiers.clientId))
+    .where(eq(factures.id, factureId))
+    .limit(1);
+  const travauxPartis = laFacture?.statut === "emise" ? laFacture.numero : null;
   return rows.map(({ p, factureDAcompte, factureDAcompteId }) => ({
     id: p.id,
     date: p.datePaiement,
@@ -877,6 +889,15 @@ export async function lireReglements(tx: DbOrTx, factureId: string): Promise<Reg
     acompteRang: p.acompteRang,
     factureDAcompte,
     factureDAcompteId,
+    factureDAcompteAFaire:
+      laFacture
+        ? offreLaFactureDAcompte({
+            client: { nom: laFacture.nom, civilite: laFacture.civilite },
+            tvaFigee: p.tvaDeLAcompte !== null,
+            deja: factureDAcompte,
+            travauxPartis,
+          })
+        : false,
   }));
 }
 
@@ -1178,6 +1199,8 @@ export type AcompteNote = {
   moyen: MoyenDePaiement | null;
   /** Sa facture d'acompte, faite (migration 0256). */
   factureDAcompte: { id: string; numero: string } | null;
+  /** « La faire » s'offre sous lui (`offreLaFactureDAcompte`). */
+  aFaire: boolean;
 };
 
 export type AcomptesDuChantier = {
@@ -1253,7 +1276,19 @@ async function lireAcomptesDuChantier(tx: DbOrTx, chantierId: string): Promise<A
     .where(eq(chantiers.id, chantierId))
     .limit(1);
   return {
-    notes: regard.autres.map((n) => ({ id: n.id, date: n.datePaiement, montant: n.montant, moyen: n.moyen, factureDAcompte: faites.get(n.id) ?? null })),
+    notes: regard.autres.map((n) => {
+      const faite = faites.get(n.id) ?? null;
+      return {
+        id: n.id,
+        date: n.datePaiement,
+        montant: n.montant,
+        moyen: n.moyen,
+        factureDAcompte: faite,
+        aFaire: client
+          ? offreLaFactureDAcompte({ client, tvaFigee: n.tvaDeLAcompte !== null, deja: faite?.numero ?? null, travauxPartis: null })
+          : false,
+      };
+    }),
     prochain: facture ? null : montantDuProchainAcompte(regard.lignes, regard.pris, regard.totalDuDevis, regard.autres),
     ouverts: !facture,
     facturesDAcompte: client ? veutSaFactureDAcompte(client) : false,

@@ -44484,6 +44484,9 @@ publique par `app.jeton_envoi`, puis le contexte de l'entreprise de l'envoi :
 `lireReglements`, dit par `nomSurLaFacture` (papier et écran) ; un acompte sans
 facture d'acompte garde son mot (`nomAcompte`).
 Sur l'écran, ce nom ouvre la pièce (`ReglementEnregistre.factureDAcompteId`).
+« La faire » s'y offre aussi (`factureDAcompteAFaire`), par la règle du
+planning (`offreLaFactureDAcompte`), tant que la facture des travaux n'est pas
+partie : après, elle déduit déjà l'acompte, et `refusDeLaFactureDAcompte` refuse.
 
 **Elle se range avec les factures** : la fiche du client (`chargerFicheClient`),
 son dossier téléchargé (`sourcesDuDossier`), la sauvegarde

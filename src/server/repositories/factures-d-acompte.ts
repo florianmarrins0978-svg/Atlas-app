@@ -77,10 +77,14 @@ export async function faireLaFactureDAcompte(ctx: Ctx, paiementId: string, maint
     if (!p) return { ok: false as const, raison: "Cet acompte est introuvable." };
     const [deja] = await tx.select({ numero: facturesDAcompte.numero }).from(facturesDAcompte).where(eq(facturesDAcompte.paiementId, p.id));
     const client = await clientDuPaiement(tx, p);
+    const [travaux] = p.factureId
+      ? await tx.select({ statut: factures.statut, numero: factures.numeroCommercial }).from(factures).where(eq(factures.id, p.factureId)).limit(1)
+      : [];
     const refus = refusDeLaFactureDAcompte({
       client: { nom: client?.nom ?? null, civilite: client?.civilite ?? null, adresse: client?.adresse ?? null },
       tva: p.tvaDeLAcompte,
       deja: deja?.numero ?? null,
+      travauxPartis: travaux?.statut === "emise" ? travaux.numero : null,
     });
     if (refus || !p.tvaDeLAcompte || !client) return { ok: false as const, raison: refus ?? "Cet acompte est introuvable." };
 

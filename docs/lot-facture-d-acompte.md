@@ -69,10 +69,17 @@ Puis *« Oui ça me vas »* (pas de TVA d'acompte sans devis envoyé), *« 1 »*
 
 ## Ce qui a été fait autrement, et pourquoi
 
-- **Pas de « La faire » sur l'écran de la facture des travaux.** Le planning ne
-  montre plus les acomptes une fois la facture née ; un acompte repris avant
-  sa facture d'acompte n'en a donc plus. La planche B la pose au planning
-  seulement. C'est à lui de dire s'il la veut aussi sur la facture.
+- **« La faire » aussi sur la facture des travaux**, sur son « oui » du
+  22 décembre au soir : le planning ne montre plus les acomptes une fois la
+  facture née. Le même bouton que la planche B, sous le nom de l'acompte
+  (`ReglementsRecus.tsx`, `faire-la-facture-d-acompte-sur-la-facture`), sans
+  planche neuve : c'est l'élément de la B, posé où il l'a demandé. **Tant que
+  la facture des travaux n'est pas partie** : faite après, la facture
+  d'acompte facturerait une seconde fois la somme que la facture des travaux
+  déduit déjà ; le serveur le refuse (`refusDeLaFactureDAcompte`,
+  `travauxPartis`). Le planning et la facture lisent la même règle
+  (`offreLaFactureDAcompte`), qui ne l'offre plus sous un acompte sans devis
+  parti (il était offert, puis refusé).
 - **La flèche de retour de son écran** dit « Retour au planning » : ce n'est
   que le repli. Elle ramène d'abord à la page d'avant
   (`src/components/atlas/FlecheRetour.tsx:83`), planning ou facture.
@@ -91,7 +98,8 @@ Puis *« Oui ça me vas »* (pas de TVA d'acompte sans devis envoyé), *« 1 »*
 | gardes | `pas-de-pansement`, `pas-de-code-mort`, `couches`, `chartes-lisibles`, `nom-cause`, `aucune-fleche`, `chiffre-dans-la-case`, `une-seule-recherche`, `pas-de-doublon`, `acces-roles`, `mode-emploi` (rouge, puis la page du client citée dans sa fiche), `todo-sans-titre-menteur` : verts ; `garde-doublons` et `garde-tirets` : `{}` |
 | sabotages | 12, tous rouges puis rendus : le verrou, le particulier, le `set_config` du jeton, l'expiration, `nomSurLaFacture`, l'aperçu, la TVA au renommage, l'archive, la porte d'effacement, la fiche client, le dossier, Ma TVA |
 | écrans regardés | au planning, « Pas de facture d’acompte » et « La faire » ; son écran (« F2026-000005 », « 360,00 €, devis 2026-000006, le 22/12/2026 », « Voir la facture », « Envoyer la facture d’acompte au client ») ; la page de son client (« FACTURE D’ACOMPTE », « Télécharger ma facture ») ; la facture des travaux (« Acompte 30 % », « facture F2026-000003 » souligné, « Net à payer 840,00 € ») ; après la revue, la fiche du client (`npm run voir -- "/clients/<id>?registre=factures"` : « Facture d’acompte, 360,00 €, n° F2026-000001, 22 déc. 2026 » sous la facture des travaux) et Ma TVA (`npm run voir -- /termines/tva --large` : « Acompte payé le 22/12/2026 par chèque, 360,00 € », sans croix) |
-| Batterie | **pas jouée** : son oui d'abord |
+| « La faire » sur la facture (après son oui) | `test-facture-d-acompte-db.ts` : 30 sur 30 (trois cas neufs : faite depuis la facture, refusée la facture partie, pas offerte sans devis) ; trois sabotages rouges puis rendus ; `test-acomptes-notes-db`, `test-acompte-coche-db`, `test-paiements-facture-db` : verts ; suites navigateur `facture-d-acompte` (10 cas, dont « La faire » sur la facture), `acomptes-notes`, `acompte-coche` : 3 sur 3 ; regardé : sous « Acompte 30 % », « Pas de facture d’acompte » et « La faire », puis « facture F2026-000010 » souligné à sa place |
+| Batterie | **pas jouée** : « Ne lance pas la batterie » |
 
 ## La revue indépendante
 
@@ -120,6 +128,5 @@ trouvailles.
 
 | Point | Qui |
 |---|---|
-| « La faire » sur la facture des travaux, pour un acompte repris avant sa facture d'acompte | lui |
 | Question 14 : le numéro de la facture d'acompte au FEC (pièce du 4191) et dans la liste des factures du dossier | sa comptable |
-| La batterie (`npm run verifier:avant-livraison`, niveau 3), puis `main` | lui : son oui |
+| La batterie (`npm run verifier:avant-livraison`, niveau 3), puis `main` : il a dit « Ne lance pas la batterie » le 22 décembre au soir | lui |

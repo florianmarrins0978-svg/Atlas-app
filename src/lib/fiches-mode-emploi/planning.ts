@@ -468,7 +468,7 @@ export const FICHES_PLANNING: FicheModeEmploi[] = [
       "Dans Terminés, la ligne du chantier ouvre sa facture à créer, « Les acomptes » déjà déplié. " +
       "« Noter un acompte » ouvre la feuille : le montant, le jour (« reçu aujourd'hui » ouvre le calendrier), puis la tuile du moyen. " +
       "Touchez un acompte noté pour le corriger, ou « Retirer cet acompte ». " +
-      "Pour un client professionnel ou public, « La faire » sous l'acompte fait sa facture d'acompte : son numéro l'ouvre, et elle s'envoie comme une facture.",
+      "Pour un client professionnel ou public, « La faire » sous l'acompte fait sa facture d'acompte : son numéro l'ouvre, et elle s'envoie comme une facture. Sur la facture des travaux, « La faire » reste sous l'acompte tant qu'elle n'est pas partie.",
     reserve:
       "Autant d'acomptes qu'il en faut, sans dépasser le dernier devis envoyé. " +
       "« Créer la facture » les reprend cochés, chacun à son jour et son moyen. " +

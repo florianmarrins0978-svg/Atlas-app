@@ -47,9 +47,10 @@ import {
   type CorrectionReglement,
   type SaisieReglement,
   noterPaiement,
+  reglementsRecus,
 } from "@/server/repositories/paiements-facture";
 import { faireUnAvoir } from "@/server/repositories/avoirs";
-import { preparerLienFactureDAcompte } from "@/server/repositories/factures-d-acompte";
+import { faireLaFactureDAcompte, preparerLienFactureDAcompte } from "@/server/repositories/factures-d-acompte";
 import { declarerNonPayee } from "@/server/repositories/factures-non-payees";
 import type { MoyenDePaiement } from "@/lib/acomptes-facture";
 import type { ChoixDeMainOeuvre } from "@/lib/feuille-main-oeuvre";
@@ -731,6 +732,16 @@ export async function majReglementRecuAction(reglementId: string, correction: Co
   const ctx = await getCurrentCtx();
   await exigerFacturation(ctx, "corriger un acompte reçu");
   return enReglements("Acompte corrigé", () => majReglementRecu(ctx, reglementId, correction));
+}
+
+/** « La faire » sous un acompte de la facture des travaux, tant qu'elle n'est pas partie. */
+export async function faireLaFactureDAcompteSurLaFactureAction(factureId: string, paiementId: string): Promise<ResultatReglements> {
+  const ctx = await getCurrentCtx();
+  await exigerFacturation(ctx, "faire une facture d'acompte");
+  return enReglements("Facture d'acompte faite", async () => {
+    const r = await faireLaFactureDAcompte(ctx, paiementId);
+    return r.ok ? { ok: true as const, reglements: await reglementsRecus(ctx, factureId) } : r;
+  });
 }
 
 export async function retirerReglementRecuAction(reglementId: string): Promise<ResultatReglements> {

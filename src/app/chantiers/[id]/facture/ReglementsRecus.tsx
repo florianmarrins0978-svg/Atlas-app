@@ -37,6 +37,7 @@ import {
   majReglementRecuAction,
   poserReglementRecuAction,
   retirerReglementRecuAction,
+  faireLaFactureDAcompteSurLaFactureAction,
   type ResultatReglements,
 } from "./actions";
 
@@ -281,6 +282,24 @@ export default function ReglementsRecus({
               >
                 facture <span className="whitespace-nowrap">{g.factureDAcompte}</span>
               </a>
+            )}
+            {/* « La faire », comme au planning (sa B du 22 décembre 2026) :
+                un acompte repris avant sa facture d'acompte la trouve ici,
+                tant que la facture des travaux n'est pas partie. */}
+            {g.factureDAcompteAFaire && (
+              <span className="mt-1 block text-[12px]" style={{ color: colors.muted }}>
+                Pas de facture d’acompte
+                <button
+                  type="button"
+                  data-atlas="faire-la-facture-d-acompte-sur-la-facture"
+                  disabled={enCours}
+                  onClick={() => void appliquer(faireLaFactureDAcompteSurLaFactureAction(factureId, g.id))}
+                  className="mx-auto mt-1 block min-h-[34px] rounded-full px-3.5 text-[13.5px] font-medium"
+                  style={{ color: colors.ink, boxShadow: `inset 0 0 0 1.5px ${colors.ink}` }}
+                >
+                  La faire
+                </button>
+              </span>
             )}
             {tenu(g) ? (
               <small className="block text-[12px]" style={{ color: colors.muted }}>{jourNumerique(g.date)}</small>
