@@ -1,9 +1,10 @@
 import type { LigneImprimee } from "@/lib/ticket-imprime";
 import { cleDuDossier } from "@/lib/cle-de-stockage";
-import { and, desc, eq, gte, isNull, lte, sql } from "drizzle-orm";
+import { and, desc, eq, gte, inArray, isNotNull, isNull, lte, sql } from "drizzle-orm";
 import { withEntreprise } from "../db/with-entreprise";
 import type { DbOrTx } from "../db/client";
-import { achatsTva, entreprises, fichiersAPurger, mouvementsBancaires } from "../db/schema";
+import { achatsDistincts, achatsTva, entreprises, fichiersAPurger, mouvementsBancaires } from "../db/schema";
+import { achatARetirer, achatsEnDouble, sontEnDouble, type AchatComparable } from "@/lib/achat-en-double";
 import { ouLAchatEstEcrit, payeParADemander, ticketRange } from "@/lib/achats-par-la-piece";
 import { fenetreDuDossierRange, ligneFigee } from "@/lib/pour-mon-comptable";
 import { lireLesArrets, verdictDeLEntree } from "./dossiers-comptables";
@@ -343,6 +344,19 @@ async function etatDuTicket(tx: DbOrTx, ticket: typeof achatsTva.$inferSelect) {
 }
 
 /**
+ * Un achat déjà TENU ne se retire pas : un dossier rangé le porte, ou une ligne
+ * de banque le paie (retiré, il laisserait la ligne sans sa pièce).
+ */
+function estTenu(e: Awaited<ReturnType<typeof etatDuTicket>>): boolean {
+  return e.range || e.placer.ligne !== null;
+}
+
+/** Un achat retiré reste en base, daté : le relevé, le dossier et Ma TVA ne le lisent plus. */
+async function retirerLAchat(tx: DbOrTx, id: string) {
+  await tx.update(achatsTva).set({ deletedAt: new Date(), updatedAt: new Date() }).where(eq(achatsTva.id, id));
+}
+
+/**
  * Retrait réversible — la ligne reste, marquée.
  *
  * Refusé quand rien n'a bougé : c'est ce que voit une autre entreprise qui
@@ -357,7 +371,7 @@ export async function supprimerAchatTva(ctx: Ctx, id: string): Promise<{ ok: tru
     const [ticket] = await tx.select().from(achatsTva).where(and(eq(achatsTva.id, id), isNull(achatsTva.deletedAt))).for("update");
     if (!ticket) return { ok: false as const, raison: "Cet achat n'existe plus." };
     if ((await etatDuTicket(tx, ticket)).range) return { ok: false as const, raison: "Cet achat est dans un dossier arrêté. Il ne s'efface plus." };
-    await tx.update(achatsTva).set({ deletedAt: new Date(), updatedAt: new Date() }).where(eq(achatsTva.id, id));
+    await retirerLAchat(tx, id);
     return { ok: true as const };
   });
 }
@@ -603,4 +617,67 @@ export async function photoDuTicket(ctx: Ctx, achatId: string): Promise<string |
 /** Où se range la photo d'un ticket : l'écran y range, et ce dépôt n'en sert pas d'autre. */
 export function dossierDesTickets(entrepriseId: string): string {
   return `entreprises/${entrepriseId}/tickets`;
+}
+
+/**
+ * Les achats nés d'une facture déposée, dans la période, qui ressemblent à un
+ * autre achat (`achatsEnDouble`) : Ma TVA pose sur eux « En double ? » (son
+ * choix B du 22 décembre 2026). L'autre se cherche à toute date : la facture
+ * arrive souvent le mois suivant l'achat photographié.
+ */
+export async function achatsEnDoubleDeLaPeriode(ctx: Ctx, debut: string, fin: string): Promise<Map<string, AchatComparable>> {
+  return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
+    const colonnes = { id: achatsTva.id, fournisseur: achatsTva.fournisseur, totalTtc: achatsTva.totalTtc, dateAchat: achatsTva.dateAchat };
+    const factures = await tx
+      .select(colonnes)
+      .from(achatsTva)
+      .where(and(isNull(achatsTva.deletedAt), isNotNull(achatsTva.factureRecueId), isNotNull(achatsTva.totalTtc), gte(achatsTva.dateAchat, debut), lte(achatsTva.dateAchat, fin)));
+    if (factures.length === 0) return new Map();
+    const autres = await tx
+      .select(colonnes)
+      .from(achatsTva)
+      .where(and(isNull(achatsTva.deletedAt), isNull(achatsTva.factureRecueId), inArray(achatsTva.totalTtc, factures.map((f) => f.totalTtc!))));
+    const distincts = await tx.select().from(achatsDistincts).where(inArray(achatsDistincts.factureId, factures.map((f) => f.id)));
+    const ids = [...factures, ...autres].map((a) => a.id);
+    const etats = await etatDesTickets(tx, await tx.select().from(achatsTva).where(inArray(achatsTva.id, ids)));
+    return achatsEnDouble(factures, autres, distincts, new Set(ids.filter((id) => estTenu(etats.get(id)!))));
+  });
+}
+
+/**
+ * « La même » ou « Une autre », sous « En double ? » dans Ma TVA. Refusé tant
+ * que l'achat né de la facture ne dit pas comment il a été payé : sa demande du
+ * 22 décembre 2026 (« il faut d'abord sélectionner le mode de paiement avant
+ * de pouvoir la valider ou non »), par la règle qui pose la question
+ * (`payeParADemander`). « La même » retire l'un des deux (`achatARetirer`),
+ * « Une autre » garde les deux, et la question ne revient plus.
+ */
+export async function trancherLeDouble(
+  ctx: Ctx,
+  factureId: string,
+  autreId: string,
+  reponse: "la_meme" | "une_autre"
+): Promise<{ ok: true } | { ok: false; raison: string }> {
+  return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
+    const deux = await tx
+      .select()
+      .from(achatsTva)
+      .where(and(inArray(achatsTva.id, [factureId, autreId]), isNull(achatsTva.deletedAt)))
+      .for("update");
+    const facture = deux.find((a) => a.id === factureId && a.factureRecueId !== null);
+    const autre = deux.find((a) => a.id === autreId && a.factureRecueId === null);
+    if (!facture || !autre) return { ok: false as const, raison: "Cet achat n'existe plus." };
+    if (!sontEnDouble(facture, autre)) return { ok: false as const, raison: "Ces deux achats ne se ressemblent pas." };
+    const etats = await etatDesTickets(tx, [facture, autre]);
+    const deLaFacture = etats.get(facture.id)!;
+    if (payeParADemander(deLaFacture.placer, deLaFacture.fige)) return { ok: false as const, raison: "Dites d'abord comment elle a été payée." };
+    if (reponse === "une_autre") {
+      await tx.insert(achatsDistincts).values({ entrepriseId: ctx.entrepriseId, factureId, autreId, ditPar: ctx.utilisateurId }).onConflictDoNothing();
+      return { ok: true as const };
+    }
+    const quel = achatARetirer({ tenu: estTenu(deLaFacture) }, { tenu: estTenu(etats.get(autre.id)!) });
+    if (quel === null) return { ok: false as const, raison: "Les deux sont déjà dans un dossier ou payés par la banque. Dites-le à votre comptable." };
+    await retirerLAchat(tx, quel === "autre" ? autre.id : facture.id);
+    return { ok: true as const };
+  });
 }

@@ -89,7 +89,7 @@ export function feuillesDuDossier(e: EntreeDeLExcel): Feuille[] {
     lignes: [
       // « TVA autoliquidée » à part : elle n'est pas payée au fournisseur, elle
       // est due à l'État (4452) ; la mêler à la TVA ferait HT + TVA ≠ TTC.
-      ["Pièce", "Date", "Payé à", "Catégorie", "Compte", "HT", "TVA", "Compte TVA", "TVA autoliquidée", "TTC", colonneDuPaiement(A), "Justificatif", "Page PDF"].map((t) => T(t)),
+      ["Pièce", "Date", "Payé à", "Catégorie", "Compte", "HT", "TVA", "Compte TVA", "TVA autoliquidée", "TTC", colonneDuPaiement(A.some((l) => l.sansLigne)), "Justificatif", "Page PDF"].map((t) => T(t)),
       ...A.map((l) => [
         T(l.ref),
         D(l.jour),

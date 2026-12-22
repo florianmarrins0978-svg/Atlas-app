@@ -49,6 +49,7 @@ import {
   materiel,
   membresEntreprise,
   achatsTva,
+  achatsDistincts,
   notesVocales,
   diagnostics,
   photosDiagnostic,
@@ -290,6 +291,7 @@ export async function exporterEntreprise(
       sesAccesComptables,
       sonJournalComptable,
       sesAnnulations,
+      sesAchatsDistincts,
     ] = await Promise.all([
       tx.select().from(entreprises).where(eq(entreprises.id, e)),
       tx.select().from(entrepriseCompteurs).where(eq(entrepriseCompteurs.entrepriseId, e)),
@@ -599,6 +601,9 @@ export async function exporterEntreprise(
       // Les règlements retirés après l'arrêt de leur dossier (0252) : sans
       // elles, le dossier suivant restauré ne dirait plus pourquoi il annule.
       tx.select().from(ecrituresCorrectives).where(eq(ecrituresCorrectives.entrepriseId, e)),
+      // Les achats qu'il a dits distincts sous « En double ? » (0254) : sans
+      // elles, Ma TVA restaurée lui reposerait la question.
+      tx.select().from(achatsDistincts).where(eq(achatsDistincts.entrepriseId, e)),
     ]);
 
     // Ordre volontaire : parents avant enfants. Une reprise qui rejouerait ce
@@ -744,6 +749,8 @@ export async function exporterEntreprise(
       journal_comptable: sonJournalComptable,
       // Après les factures, qu'elles désignent.
       ecritures_correctives: sesAnnulations,
+      // Après les achats, qu'elles désignent.
+      achats_distincts: sesAchatsDistincts,
     };
 
     const compte: Record<string, number> = {};

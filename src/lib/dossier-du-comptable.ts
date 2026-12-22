@@ -530,10 +530,11 @@ export type LigneComptable = {
  * Le nom de la colonne qui dit d'où l'argent est sorti : « Paiement » dès
  * qu'un achat entre par sa seule pièce (sa règle du 20 décembre 2026), car
  * elle dit alors « Payé en espèces », pas une ligne de banque. Une seule règle
- * pour le PDF et l'Excel.
+ * pour le PDF, l'Excel et l'écran de son comptable (son choix B du 22 décembre
+ * 2026).
  */
-export function colonneDuPaiement(lignes: readonly LigneComptable[]): "Paiement" | "Ligne de banque" {
-  return lignes.some((l) => l.sansLigne) ? "Paiement" : "Ligne de banque";
+export function colonneDuPaiement(unAchatParSaPiece: boolean): "Paiement" | "Ligne de banque" {
+  return unAchatParSaPiece ? "Paiement" : "Ligne de banque";
 }
 
 /**

@@ -113,7 +113,7 @@ export default async function PageDossierEnCours() {
     aJustifier: ligneAJustifier(l),
     ticketPerdu: l.justification === "ticket_perdu",
   });
-  // L'état (« 6 sans ticket ») ne se dit que dans le dossier : c'est lui seul
+  // L'état (« 6 à justifier ») ne se dit que dans le dossier : c'est lui seul
   // que le comptable reçoit, et une ligne de février déjà partie n'attend rien.
   const enPeriode = (r: ResumePeriode, nom: string, avecEtat: boolean): Periode => ({
     cle: r.cle,

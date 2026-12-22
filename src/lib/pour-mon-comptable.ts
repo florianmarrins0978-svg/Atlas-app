@@ -1,3 +1,4 @@
+import { enMinuscule } from "./capitale";
 import { motDuTicket, type NatureAchat } from "./achat-tva";
 import { enCentimes } from "./rapprochement-bancaire";
 import { enEuros } from "./euros";
@@ -150,6 +151,22 @@ export function texteDeLaLigne(l: { libelle: string; contrepartie: string | null
  */
 export function titreDeLEntree(l: PieceDeLaLigne & { origine: "banque" | "ticket"; libelle: string; contrepartie: string | null }): string {
   return l.origine === "ticket" ? titreDeLaPiece(l) : texteDeLaLigne(l);
+}
+
+/**
+ * Le nom d'une entrée chez son comptable, sous « Paiement » : pour un ticket
+ * entré seul, sa pièce ET comment il a été payé (« Ticket Point P, payé par
+ * carte »), son choix B du 22 décembre 2026
+ * (`appli/soignee/sans-banque-quatre-choix.html`) ; une ligne de banque garde
+ * son texte. Le relevé du patron garde `titreDeLEntree` : sa preuve y dit déjà
+ * le paiement, et le redire ferait un mot en trop.
+ */
+export function nomChezLeComptable(l: PieceDeLaLigne & { origine: "banque" | "ticket"; libelle: string; contrepartie: string | null }): string {
+  if (l.origine === "banque") return texteDeLaLigne(l);
+  if (!l.libelle) return titreDeLaPiece(l);
+  // « Payé » s'accorde avec la pièce qui le précède : une facture est payée.
+  const paiement = motDeLaPiece(l).startsWith("Ticket") ? l.libelle.replace(/^Payé /, "payé ") : l.libelle.replace(/^Payé /, "payée ");
+  return `${titreDeLaPiece(l)}, ${enMinuscule(paiement)}`;
 }
 
 /** Une réponse permise pour ce sens. Un salaire ne s'écrit pas sur ce qui entre. */
@@ -445,9 +462,12 @@ export function totalSigne(centimes: number, sens: Sens, moins = "−"): string 
  * La phrase d'état d'une période, celle de la planche. Les tickets perdus se
  * disent à part, sous la barre (`ticketsPerdusEnMots`) : collés à l'état, ils
  * allongeaient la ligne au point de la faire passer sous le nom du mois.
+ * « À justifier », comme le filtre du relevé et sa case du haut : le compte
+ * prend aussi le virement qui attend sa facture, que le relevé dit « Sans
+ * facture » depuis le 22 décembre 2026 ; « 3 sans ticket » le disait ticket.
  */
 export function etatDeLaPeriode(r: Pick<ResumePeriode, "aJustifier" | "ticketsPerdus">): string {
-  return r.aJustifier > 0 ? `${r.aJustifier} sans ticket` : "Tout est justifié";
+  return r.aJustifier > 0 ? `${r.aJustifier} à justifier` : "Tout est justifié";
 }
 
 /**

@@ -13,7 +13,7 @@ import Releve, { type LigneAffichee } from "./Releve";
 import { garderLaPage } from "@/server/garde-page";
 import { facturesARapprocher } from "@/server/banque/questions";
 import { facturesRecuesLibres } from "@/server/repositories/pour-mon-comptable";
-import { carteDeLaLigne, facturesAffichees } from "../a-regarder";
+import { carteDeLaLigne, facturesAffichees, genreDeLaLigne } from "../a-regarder";
 import { numerosDesComptes } from "@/server/repositories/entreprises";
 import { categorieDeLaLigneComptable, categoriesDuSens, familleDe, nomCategorie, numeroDuCompte, type CleCompta } from "@/lib/categories-comptables";
 import type { ChoixDeCategorie } from "./Releve";
@@ -168,5 +168,5 @@ function preuveDe(l: LigneDuReleve): LigneAffichee["preuve"] {
   if (l.justification === "facture_hors_atlas") return { genre: genre("ok"), texte: `${l.sens === "sortie" ? "Facture du fournisseur" : "Facture faite hors de Cause"}${suite}` };
   if (l.justification === "motif" && l.motif) return { genre: "ok", texte: libelleMotif(l.motif, l.sens) };
   if (l.justification === "ticket_perdu") return { genre: "perdu", texte: "Ticket perdu, mention validée" };
-  return { genre: "manque", texte: l.sens === "entree" ? "Facture à confirmer" : "Sans ticket" };
+  return { genre: "manque", texte: l.sens === "entree" ? "Facture à confirmer" : genreDeLaLigne(l) === "virement" ? "Sans facture" : "Sans ticket" };
 }

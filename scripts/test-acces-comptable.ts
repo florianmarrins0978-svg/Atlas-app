@@ -28,7 +28,7 @@ import {
   type LigneEnCours,
   adresseDuDossierArrete,
 } from "../src/lib/acces-comptable";
-import { motDeLaPiece, titreDeLaPiece, titreDeLEntree } from "../src/lib/pour-mon-comptable";
+import { motDeLaPiece, nomChezLeComptable, titreDeLaPiece, titreDeLEntree } from "../src/lib/pour-mon-comptable";
 import { jourIso } from "../src/lib/jour";
 import type { RangDuRegistre } from "../src/lib/dossier-du-comptable";
 
@@ -203,6 +203,17 @@ test("le titre d'une entrée : sa banque la nomme, un ticket entré seul se nomm
   assert.equal(titreDeLEntree(ligne({ libelle: "", contrepartie: null })), "");
 });
 
+// Son choix B du 22 décembre 2026 (planche sans-banque-quatre-choix, « Chez ta comptable ») :
+// sous « Paiement », le ticket entré seul dit sa pièce ET comment il a été payé.
+test("chez son comptable, un ticket entré seul se nomme par sa pièce et son paiement", () => {
+  assert.equal(nomChezLeComptable(ligne({ origine: "ticket", libelle: "Payé par carte", contrepartie: "Point P", justification: "ticket", ticket: { fournisseur: "Point P", facture: false } })), "Ticket Point P, payé par carte");
+  assert.equal(nomChezLeComptable(ligne({ origine: "ticket", libelle: "Paiement non dit", justification: "ticket", ticket: { fournisseur: "Quincaillerie Moreau", facture: false } })), "Ticket Quincaillerie Moreau, paiement non dit");
+  assert.equal(nomChezLeComptable(ligne({ origine: "ticket", libelle: "Payé à la banque le 03/12", justification: "ticket", ticket: { fournisseur: "Cedeo", facture: true } })), "Facture Cedeo, payée à la banque le 03/12");
+  // Une ligne de banque garde son texte : il dit déjà le paiement.
+  assert.equal(nomChezLeComptable(ligne({ libelle: "CB LEROY 03/12", justification: "ticket", ticket: { fournisseur: "Leroy Merlin", facture: false } })), "CB LEROY 03/12");
+  assert.equal(nomChezLeComptable(ligne({ libelle: "", contrepartie: "SARL DURAND" })), "SARL DURAND");
+});
+
 test("les trois rangées : ventes du registre, achats justifiés, toutes les lignes de la banque", () => {
   const r = rangsDuDossierEnCours({
     lignes: [
@@ -241,7 +252,7 @@ test("sans banque : le ticket entré seul est un achat et pas une ligne de banqu
     ventes: [],
     ventesDAvant: [vente({ numero: "2026-0030", date: "2026-11-20", payeeLe: "2026-12-06" }), vente({ numero: "2026-0031", date: "2026-11-25", payeeLe: "2026-12-07", enPartie: true })],
   });
-  assert.deepEqual(r.achats.map((a) => [a.cle, a.nom, a.situation, a.montant]), [["t-seul", "Ticket POINT P", "Le 5 décembre.", "\u221236,00\u00a0€"]]);
+  assert.deepEqual(r.achats.map((a) => [a.cle, a.nom, a.situation, a.montant]), [["t-seul", "Ticket POINT P, payé par carte", "Le 5 décembre.", "\u221236,00\u00a0€"]]);
   assert.deepEqual(r.banque.map((b) => b.cle), ["l-paie"]);
   assert.deepEqual(
     r.ventes.map((v) => [v.situation, v.ouvre]),
@@ -376,8 +387,9 @@ const DE_L_EXERCICE = (() => {
 const noms = (saisie: string) => piecesTrouvees(DE_L_EXERCICE, saisie).map((p) => p.nom);
 
 test("un ticket entré sans banque se trouve, et chaque entrée ne sort qu'une fois", () => {
-  assert.deepEqual(noms("brico"), ["Ticket BRICO DEPOT"]);
-  assert.deepEqual(noms("36"), ["Ticket BRICO DEPOT"]);
+  // Son choix B du 22 décembre 2026 : chez elle, la pièce et comment elle a été payée.
+  assert.deepEqual(noms("brico"), ["Ticket BRICO DEPOT, payé par carte"]);
+  assert.deepEqual(noms("36"), ["Ticket BRICO DEPOT, payé par carte"]);
   // Le ticket Leroy est payé par sa ligne : il sort par elle, pas une seconde fois par les achats.
   assert.deepEqual(noms("leroy"), ["CB LEROY MERLIN"]);
   const cles = DE_L_EXERCICE.map((p) => p.cle);

@@ -1,5 +1,6 @@
 import { CATALOGUE } from "./catalogue.js";
 import { jourIso, jourNumerique } from "../jour";
+import { enMinuscule } from "../capitale";
 import type { Dessin, ReseauDessine, Tete, ZoneDessinee } from "./plan-dessine";
 import { TE_COMPTEUR_32, piecesDuPlan, raccordsEn, type LigneCalcul } from "./pieces";
 import { photoDe } from "./photos";
@@ -411,7 +412,7 @@ export function composerLesPostes({ plan, dessin, compteur, amenee, robinet = nu
     // Les SBE aussi, sous chaque réseau (sa demande du 18 octobre 2026 au soir) : celui du bas en 3/4", celui du haut au filetage du corps.
     for (const c of CAT.coudes) NOMS[c.ref] = `SBE ${c.filetage}"`;
     const corps = new Set(CAT.corps.map((c) => c.ref));
-    const parts = Object.keys(g).filter((ref) => corps.has(ref) && g[ref].q).map((ref) => `${g[ref].q}x ${g[ref].nom.charAt(0).toLowerCase()}${g[ref].nom.slice(1)}`);
+    const parts = Object.keys(g).filter((ref) => corps.has(ref) && g[ref].q).map((ref) => `${g[ref].q}x ${enMinuscule(g[ref].nom)}`);
     for (const ref of Object.keys(NOMS)) if (g[ref]?.q) parts.push(`${g[ref].q}x ${NOMS[ref]}`);
     return parts.length ? `Sur ce plan : ${parts.join(", ")}.` : null;
   }

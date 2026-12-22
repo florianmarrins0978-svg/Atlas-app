@@ -129,7 +129,7 @@ vérifiée dans le code.
 
 ## Ce qui reste ouvert, et qui le tranche
 
-- **Lui** : A ou B pour les sujets 1 et 4 ; oui ou non pour les sujets 2 et 3.
+- ~~**Lui** : A ou B pour les sujets 1 et 4 ; oui ou non pour les sujets 2 et 3.~~ Choisis le 22 décembre : *« Chez ta comptable B / Le reste je valide les proposer / POur en double la B Mai's faut d'abord sélectionner le mode de paiement avant de pouvoir la valider ou non »*. Codés : `docs/lot-quatre-choix-sans-banque.md`.
 - **Lui** : envoyer les questions 10 et 11 à sa comptable.
 - **Lui** : le « go » pour pousser sur `main` (sa règle du 21 décembre) : la
   planche n'est publiée qu'avec `main`.

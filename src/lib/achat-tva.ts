@@ -83,7 +83,24 @@ export function achatDeLaFacture(
   const ttc = totaux.totalTtc === null ? null : enCentimes(totaux.totalTtc);
   const tva = tvaDeLaFacture({ ht, ttc });
   if (tva === null || ttc === null) return null;
-  return { totalTtc: ttc / 100, tvaTicket: tva / 100, nature: rubrique === "fournisseur" ? "materiel" : "autre" };
+  return { totalTtc: ttc / 100, tvaTicket: tva / 100, nature: natureDeLaRubrique(rubrique) };
+}
+
+/** La nature d'une facture reçue, d'après la fiche où elle est déposée (`achatDeLaFacture`). */
+export function natureDeLaRubrique(rubrique: RubriqueAchat): NatureAchat {
+  return rubrique === "fournisseur" ? "materiel" : "autre";
+}
+
+/**
+ * Une facture reçue dont la lecture n'a pas rendu les deux totaux : elle n'est
+ * pas entrée aux achats, et ses totaux se tapent (« Totaux non lus », son choix
+ * du 22 décembre 2026, `appli/soignee/sans-banque-quatre-choix.html`). Une
+ * facture LUE sans TVA (un sous-traitant autoliquidé, 800 € HT = TTC) a ses
+ * totaux : elle n'entre pas d'office (`achatDeLaFacture`), et rien n'est à
+ * taper. Un tableur n'est pas une pièce qui se montre : il n'a rien à taper.
+ */
+export function totauxATaper(facture: { genre: "devis" | "facture"; nature: "photo" | "pdf" | "tableur"; totalHt: string | null; totalTtc: string | null }): boolean {
+  return facture.genre === "facture" && facture.nature !== "tableur" && (facture.totalHt === null || facture.totalTtc === null);
 }
 
 /**

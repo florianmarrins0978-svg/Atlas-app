@@ -31,7 +31,7 @@ import { jourDeLettre, jourEtMois } from "@/lib/jour";
 export type Periode = {
   cle: string;
   nom: string;
-  /** « 6 sans ticket » : dans le dossier seulement ; `null` pour l'année. */
+  /** « 6 à justifier » : dans le dossier seulement ; `null` pour l'année. */
   etat: string | null;
   manque: boolean;
   /** « 1 ticket perdu », dit à part sous la barre. */
