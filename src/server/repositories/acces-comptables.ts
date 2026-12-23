@@ -739,7 +739,7 @@ export async function ouvrirLeDossierDuCabinet(tx: DbOrTx, jeton: string, accesI
   const ouvert = await ouvrirLeClient(tx, email, accesId);
   if (!ouvert) return null;
   const dossier = await lireLeDossierArrete(tx, dossierId);
-  return dossier ? { email, entreprise: ouvert.entreprise.nom, moisFin: ouvert.entreprise.moisFin, dossier } : null;
+  return dossier ? { email, comptable: ouvert.acces.nom, entreprise: ouvert.entreprise.nom, moisFin: ouvert.entreprise.moisFin, dossier } : null;
 }
 
 /** La porte de son espace. */
@@ -748,7 +748,7 @@ export const parLeCabinet =
   (fn) =>
     db.transaction(async (tx) => {
       const ouvert = await ouvrirLeDossierDuCabinet(tx, jeton, accesId, dossierId);
-      return ouvert ? fn(tx, ouvert.dossier) : null;
+      return ouvert ? fn(tx, ouvert.dossier, { entrepriseId: ouvert.dossier.entrepriseId, utilisateurId: null, comptable: ouvert.comptable }) : null;
     });
 
 /**

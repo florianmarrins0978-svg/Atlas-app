@@ -24,7 +24,7 @@
 -- d'origine (0144, ni UPDATE ni DELETE) : la table n'en reçoit qu'une par
 -- dossier, et ne se réécrit pas non plus.
 --
--- **EXPAND SEUL** : deux tables neuves, deux colonnes. Le code d'avant ne les
+-- **EXPAND SEUL** : deux tables neuves, trois colonnes. Le code d'avant ne les
 -- connaît pas et tourne tel quel.
 
 ALTER TABLE "dossiers_comptables" ADD COLUMN IF NOT EXISTS "sorti_le" timestamptz DEFAULT now();
@@ -57,6 +57,11 @@ REVOKE UPDATE, DELETE ON "dossiers_refaits" FROM atlas_app;
 -- qu'un, et deux catégories peuvent partager un numéro.
 ALTER TABLE "entreprises" ADD COLUMN IF NOT EXISTS "intitules_comptes" jsonb NOT NULL DEFAULT '{}'::jsonb;
 
+-- La TVA que sa comptable a lue sur la pièce d'une ligne de banque dont aucun
+-- achat ne porte les chiffres : une facture jointe sans que Cause en ait lu les
+-- totaux. Vide : la pièce parle seule.
+ALTER TABLE "mouvements_bancaires" ADD COLUMN IF NOT EXISTS "tva_lue" numeric(12, 2);
+
 -- =========================================================================
 -- « Toujours pour ce fournisseur »
 -- =========================================================================
@@ -70,8 +75,8 @@ CREATE TABLE IF NOT EXISTS "categories_retenues" (
   "cle" text NOT NULL,
   "fournisseur" text NOT NULL,
   "categorie" text NOT NULL,
-  -- Le nom de sa comptable ; vide : le patron.
-  "retenue_par" text,
+  -- Le nom de la comptable qui l'a demandé.
+  "retenue_par" text NOT NULL,
   "retenue_le" timestamptz NOT NULL DEFAULT now(),
   CONSTRAINT "categories_retenues_cle_uk" UNIQUE ("entreprise_id", "cle")
 );

@@ -1,9 +1,9 @@
 import { and, asc, eq, isNull, sql } from "drizzle-orm";
-import { withEntreprise } from "../db/with-entreprise";
+import { withEntreprise, type OptionsEntreprise } from "../db/with-entreprise";
 import type { DbOrTx } from "../db/client";
 import { bilansComptables, dossiersComptables, dossiersRefaits, mouvementsBancaires, verdictsComptable } from "../db/schema";
 import { arretQuiRange, fenetreDuDossierEnCours, fenetreDuDossierRange, ligneFigee, type Arret, type FenetreDuDossier, type VerdictDuComptable } from "@/lib/pour-mon-comptable";
-import type { Ctx } from "./context";
+import { lePatron, type AuteurDeLaCorrection, type Ctx } from "./context";
 import type { ArretDesAchats } from "@/lib/achats-par-la-piece";
 import type { PiecesDuDossier, ReglagesDuDossier } from "@/lib/rectifications";
 
@@ -51,22 +51,23 @@ export async function lireLesDossiersArretes(tx: DbOrTx): Promise<DossierArrete[
 /**
  * Par où l'on vient au dossier : son patron, le lien de sa comptable, ou son
  * espace. Chaque appel ouvre sa transaction et relit que la porte tient
- * encore ; `null` : elle ne s'ouvre pas, ou plus.
+ * encore ; `null` : elle ne s'ouvre pas, ou plus. `auteur` : qui passe, que ses
+ * corrections nommeront.
  */
-export type PorteDuDossier = <R>(fn: (tx: DbOrTx, dossier: DossierArrete) => Promise<R>) => Promise<R | null>;
+export type PorteDuDossier = <R>(fn: (tx: DbOrTx, dossier: DossierArrete, auteur: AuteurDeLaCorrection) => Promise<R>) => Promise<R | null>;
 
-/** La porte du patron. Ouverte en lecture seule aussi : il emporte ses fichiers essai fini, et cela se note. */
+/** La porte du patron. Pour emporter ses fichiers, elle s'ouvre en lecture seule aussi : il le peut essai fini, et cela se note. */
 export const parLePatron =
-  (ctx: Ctx, id: string): PorteDuDossier =>
+  (ctx: Ctx, id: string, options: OptionsEntreprise = { pourNoterUneSortie: true }): PorteDuDossier =>
   (fn) =>
     withEntreprise(
       ctx.utilisateurId,
       ctx.entrepriseId,
       async (tx) => {
         const dossier = await lireLeDossierArrete(tx, id);
-        return dossier ? fn(tx, dossier) : null;
+        return dossier ? fn(tx, dossier, lePatron(ctx)) : null;
       },
-      { pourNoterUneSortie: true }
+      options
     );
 
 /** Le dossier, tenu jusqu'à la fin de la transaction : une correction en cours finit d'abord, une autre sortie attend. */

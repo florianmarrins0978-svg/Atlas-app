@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { sql } from "drizzle-orm";
-import { db, pool } from "../src/server/db/client";
+import { pool } from "../src/server/db/client";
 import { withEntreprise } from "../src/server/db/with-entreprise";
 import * as entreprisesRepo from "../src/server/repositories/entreprises";
 import { ajouterMouvements } from "../src/server/repositories/banque";
@@ -10,15 +10,14 @@ import { dossierEnCours, listerDossiers } from "../src/server/repositories/dossi
 import { achatsAuPayeParADemander, creerAchatTva, dossierDesTickets, listerAchatsTva, noterLaFacturePayee, supprimerAchatTva, totalTvaDeductible } from "../src/server/repositories/achats-tva";
 import { achatACorrigerAction, ajouterAchatAction, corrigerAchatAction, direLePaiementAction, payerLaFactureAction, trancherLeDoubleAction } from "../src/app/termines/tva/actions";
 import { creerLienComptable, dossierParJeton, pieceParJeton, poserVerdictParJeton, verificationsDesDossiers } from "../src/server/repositories/verification-comptable";
-import { accesDeLEntreprise, demanderUnCodeComptable, dossierEnCoursDuClient, entrerAvecLeCode, inviterUnComptable, pieceDuDossierAuCabinet, zipPourLeComptable } from "../src/server/repositories/acces-comptables";
+import { accesDeLEntreprise, dossierEnCoursDuClient, inviterUnComptable, pieceDuDossierAuCabinet, zipPourLeComptable } from "../src/server/repositories/acces-comptables";
 import { arreterLeDossier } from "../src/server/dossier-comptable";
 import { carteDeLaLigne } from "../src/app/termines/comptable/a-regarder";
 import { DOSSIER_EN_COURS, rangsDuDossierEnCours } from "../src/lib/acces-comptable";
 import { fenetreDuDossierRange } from "../src/lib/pour-mon-comptable";
 import { enregistrerObjet } from "../src/server/storage";
-import { empreinteDuCode } from "../src/server/empreinte-du-code";
-import { getEnv } from "../src/server/env";
 import { fermerLimiteur } from "../src/server/rate-limit";
+import { entrer } from "./_session-de-la-comptable";
 import { nettoyerBase } from "./_test-db";
 import { acheter, composer, ecrituresDe, fautesDeFormat, feuille, le, ligneBanque, ligneDe, lireFec, onglet, serre, solde, texteDuPdf, type Ctx } from "./_simulation-du-dossier";
 
@@ -174,13 +173,7 @@ async function main() {
 
   // ─── Chez sa comptable ────────────────────────────────────────────────────
   assert.ok((await inviterUnComptable(ctx, { email: CLAIRE, nom: "Claire Martin" }, "http://localhost:3000/comptable/connexion")).ok);
-  await demanderUnCodeComptable(CLAIRE, new Date());
-  await db.transaction(async (tx) => {
-    await tx.execute(sql`SELECT set_config('app.comptable_email', ${CLAIRE}, true)`);
-    await tx.execute(sql`UPDATE codes_comptables SET empreinte = ${empreinteDuCode("424242", CLAIRE, getEnv().authSecret)}`);
-  });
-  const session = await entrerAvecLeCode(CLAIRE, "424242", new Date());
-  assert.ok(session.ok);
+  const session = { jeton: await entrer(CLAIRE) };
   const acces = (await accesDeLEntreprise(ctx)).personnes[0]!.id;
 
   await test("son dossier en cours montre le paiement et ouvre la facture", async () => {

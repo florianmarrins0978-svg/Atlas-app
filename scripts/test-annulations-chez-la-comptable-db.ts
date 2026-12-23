@@ -1,19 +1,17 @@
 import assert from "node:assert/strict";
-import { sql } from "drizzle-orm";
-import { db, pool } from "../src/server/db/client";
+import { pool } from "../src/server/db/client";
 import * as entreprisesRepo from "../src/server/repositories/entreprises";
-import { accesDeLEntreprise, demanderUnCodeComptable, dossierEnCoursDuClient, entrerAvecLeCode, inviterUnComptable, pieceDuDossierAuCabinet, piecesDeLExercice } from "../src/server/repositories/acces-comptables";
+import { accesDeLEntreprise, dossierEnCoursDuClient, inviterUnComptable, pieceDuDossierAuCabinet, piecesDeLExercice } from "../src/server/repositories/acces-comptables";
 import { creerLienComptable, dossierAVerifierAuCabinet, dossierParJeton, factureAnnuleeParJeton } from "../src/server/repositories/verification-comptable";
 import { listerDossiers } from "../src/server/repositories/dossiers-comptables";
 import { facturesAvecPaiements, retirerPaiement } from "../src/server/repositories/paiements-facture";
 import { DOSSIER_EN_COURS, piecesTrouvees } from "../src/lib/acces-comptable";
 import { annulationsALire } from "../src/app/comptable/[jeton]/lignes-a-verifier";
 import { exerciceDuJour } from "../src/lib/exercice";
-import { empreinteDuCode } from "../src/server/empreinte-du-code";
-import { getEnv } from "../src/server/env";
 import { fermerLimiteur } from "../src/server/rate-limit";
 import { acompteAnnule, acompteSousSonDevisAnnule, arreter, ilYA, cleDuPdf } from "./_annulation-au-dossier";
 import { noter, vendre, type Ctx } from "./_simulation-du-dossier";
+import { entrer } from "./_session-de-la-comptable";
 import { nettoyerBase } from "./_test-db";
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -49,22 +47,11 @@ async function contexte(nom: string): Promise<Ctx> {
   return ctx;
 }
 
-async function entrer(): Promise<string> {
-  await demanderUnCodeComptable(EMAIL, new Date());
-  await db.transaction(async (tx) => {
-    await tx.execute(sql`SELECT set_config('app.comptable_email', ${EMAIL}, true)`);
-    await tx.execute(sql`UPDATE codes_comptables SET empreinte = ${empreinteDuCode("424242", EMAIL, getEnv().authSecret)}`);
-  });
-  const r = await entrerAvecLeCode(EMAIL, "424242", new Date());
-  assert.ok(r.ok, JSON.stringify(r));
-  return r.jeton;
-}
-
 async function main() {
   await nettoyerBase();
   const a = await contexte("alpha");
   const b = await contexte("beta");
-  const session = await entrer();
+  const session = await entrer(EMAIL);
   const [accesA, accesB] = [(await accesDeLEntreprise(a)).personnes[0]!.id, (await accesDeLEntreprise(b)).personnes[0]!.id];
   const durand = await acompteAnnule(a);
   const petit = await vendre(a, "M. Petit", [{ ht: "700", taux: "20" }], ilYA(10));

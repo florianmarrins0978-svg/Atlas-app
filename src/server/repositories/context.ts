@@ -14,3 +14,9 @@ export type Ctx = {
    */
   sessionId?: string;
 };
+
+/** Qui change une ligne du comptable : le patron, ou sa comptable depuis sa page (`comptable`, son nom). */
+export type AuteurDeLaCorrection = { entrepriseId: string; utilisateurId: string | null; comptable: string | null };
+
+/** Le patron, tel que sa correction le nomme. */
+export const lePatron = (ctx: Ctx): AuteurDeLaCorrection => ({ entrepriseId: ctx.entrepriseId, utilisateurId: ctx.utilisateurId, comptable: null });

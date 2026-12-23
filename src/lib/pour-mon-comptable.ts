@@ -953,6 +953,8 @@ export function refusDuVerdict(verdict: unknown, ligneId: unknown): string | nul
   return null;
 }
 
+export const TROP_D_APPUIS = "Trop d'appuis d'un coup. Réessayez dans une minute.";
+
 /** La raison d'un rejet, propre : rien d'écrit reste rien, jamais une chaîne vide. */
 export function noteDuRejet(texte: string | null | undefined): string | null {
   const propre = (texte ?? "").replace(/\s+/g, " ").trim().slice(0, 1000);

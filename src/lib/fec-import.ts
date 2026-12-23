@@ -1,4 +1,4 @@
-import { intituleDuCompte, nomCategorie, type CleCompta, type IntitulesDesComptes } from "./categories-comptables";
+import { libelleDuCompte, nomCategorie, type IntitulesDesComptes } from "./categories-comptables";
 import { enMinuscule } from "./capitale";
 import { codeDuTiers, surplusDeLaLigne, tauxEnMots, type CleDuMoyen, type LigneComptable, type RangDuRegistre, type ReglementDeFacture, type ReglementDuDossier } from "./dossier-du-comptable";
 import type { MoyenDePaiement } from "./acomptes-facture";
@@ -428,11 +428,6 @@ export function ecrituresDuDossier(e: EntreeDuFec, intitules: IntitulesDesCompte
     if (!numeros.has(o)) numeros.set(o, `${b.journal}${prefixe}${String(++compte[b.journal]).padStart(4, "0")}`);
     return { ...b, num: numeros.get(o)! };
   });
-}
-
-/** L'intitulé d'un compte : le sien s'il en a donné un, celui du plan comptable, sinon le nom de la catégorie qui l'emploie. */
-export function libelleDuCompte(compte: string, cle?: CleCompta, intitules: IntitulesDesComptes = {}): string {
-  return intitules[compte] ?? intituleDuCompte(compte) ?? (cle ? nomCategorie(cle) : `Compte ${compte}`);
 }
 
 /**

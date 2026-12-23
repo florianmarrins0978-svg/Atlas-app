@@ -1,12 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { Fragment, useMemo, useState, useTransition, type ReactNode } from "react";
+import { Fragment, useMemo, useOptimistic, useState, useTransition, type ReactNode } from "react";
 import { colors, couleursDocument, font, surPlein, voile } from "@/lib/design-tokens";
-import { COULEUR_CATEGORIE, NOM_CATEGORIE } from "@/lib/couleurs-comptable";
+import { COULEUR_CATEGORIE } from "@/lib/couleurs-comptable";
 import { avancementDeLaVerification, libellePeriode, type Categorie, type EtatDeVerification, type VerdictDuComptable } from "@/lib/pour-mon-comptable";
 import { moisDuJour } from "@/lib/jour";
-import { adresseDeLAttestation, adresseDeLaPiece, poserParLaPorte, type PorteDeLaVerification } from "./porte";
+import { adresseDeLAttestation, adresseDeLaPiece, corrigerParLaPorte, direOuSEcritParLaPorte, poserParLaPorte, type PorteDeLaVerification } from "./porte";
+import { BasDeLaCorrection, BOUTON_CREUX, BOUTON_DU_BAS, CarteDeLaLigne, CeQuiAEteCorrige, FeuillesDeLaCorrection, OuCelaSEcrit, type CorrectionEnCours } from "./Corriger";
+import { choixDesCategories, type CleCompta, type ComptesDeLEntreprise } from "@/lib/categories-comptables";
+import type { CeQuiSeCorrige, CorrectionDemandee } from "@/lib/corriger-une-ligne";
 import Icone, { type NomIcone } from "@/components/atlas/IconeTrait";
 import { useRouter } from "next/navigation";
 import { MOT_DE_LA_CONCLUSION, type Conclusion } from "@/lib/attestation-comptable";
@@ -50,13 +53,25 @@ export type LigneAVerifier = {
   /** Le montant tel qu'en base, positif : l'attestation le relit et le signe elle-même. */
   montantBrut: string;
   sens: "entree" | "sortie";
-  categorie: Categorie;
+  /** Ce que la ligne écrit : sa catégorie, et le compte qu'elle porte dans CE dossier. */
+  compte: { cle: CleCompta; nom: string; couleur: Categorie; numero: string; intitule: string; rangement: string };
+  /** La TVA que le dossier en compte, et pourquoi c'est moins que celle du ticket. */
+  tva: string | null;
+  pourquoiMoinsDeTva: string | null;
+  seCorrige: CeQuiSeCorrige;
+  correction: CorrectionAffichee | null;
   piece: PieceAffichee;
   etiquette: string;
   /** Une pièce jointe malgré un autre montant : la phrase entière, ce qui suit le mot du bouton, et si elle s'alerte. */
   ecart: { phrase: string; suite: string; signale: boolean } | null;
   verification: EtatDeVerification;
 };
+
+/** Une correction, en une phrase, et où elle s'écrit ; `auChoix` : elle dit encore où. */
+export type CorrectionAffichee = { phrase: string; parElle: boolean; ou: "arrete" | "suivant" | "ailleurs"; auChoix: boolean };
+
+/** Une ligne que le dossier a écrite et qui n'y est plus : elle le lit, sans verdict. */
+export type LigneRetireeALire = { id: string; jourCourt: string; libelle: string; couleur: Categorie; rangement: string; montant: string; correction: CorrectionAffichee };
 
 /** Un règlement annulé : elle le lit et ouvre sa facture, sans verdict. */
 export type AnnulationALire = { cle: string; jourCourt: string; client: string; detail: string; montant: string; ouvre: string | null };
@@ -82,10 +97,6 @@ const ICONE_DE_LA_PIECE: Record<PieceAffichee["genre"], NomIcone | null> = {
   aucune: null,
 };
 
-/** Valider, Rejeter, Suivant : la même largeur, son choix du 24 octobre. */
-const bouton = "min-h-[50px] min-w-0 flex-1 basis-0 rounded-full px-2 text-center text-[15.5px] font-semibold disabled:opacity-60";
-const creux = { boxShadow: `inset 0 0 0 1.5px ${colors.line}`, backgroundColor: colors.card, color: colors.ink };
-
 /**
  * Entre 1024 et 1280 points, la pièce ouverte laisse 560 points à la liste :
  * les ronds la feraient défiler de côté. Ils s'effacent, Valider et Rejeter
@@ -110,8 +121,11 @@ export default function Verification({
   periode,
   quand,
   entreprise,
-  lignes: depart,
+  lignes: aJour,
+  retirees,
   annulations,
+  comptes,
+  sorti,
   dossier,
   attestation,
   renvoye,
@@ -124,7 +138,11 @@ export default function Verification({
   quand: string;
   entreprise: string;
   lignes: LigneAVerifier[];
+  retirees: LigneRetireeALire[];
   annulations: AnnulationALire[];
+  comptes: ComptesDeLEntreprise;
+  /** Ses trois fichiers ont quitté Cause : une correction part au dossier suivant. */
+  sorti: boolean;
   dossier: { du: string; au: string; empreinte: string };
   /** La dernière attestation signée sur ce dossier, et si le dossier n'a pas bougé depuis. */
   attestation: { conclusion: Conclusion; signee: string; aJour: boolean } | null;
@@ -140,8 +158,12 @@ export default function Verification({
   const router = useRouter();
   const [signer, setSigner] = useState(false);
   const [renvoyer, setRenvoyer] = useState(false);
-  const [lignes, setLignes] = useState(depart);
-  const mois = useMemo(() => [...new Set(depart.map((l) => l.jour.slice(0, 7)))], [depart]);
+  // Le verdict se voit dès l'appui ; la réponse porte l'écran à jour, et un refus le rend comme il était.
+  const [lignes, montrer] = useOptimistic(aJour, (ls, v: { id: string; verdict: VerdictDuComptable | null; note: string | null }) =>
+    ls.map((l) => (l.id === v.id ? { ...l, verification: etatApres(l.verification, v.verdict, v.note) } : l))
+  );
+  const mois = useMemo(() => [...new Set(aJour.map((l) => l.jour.slice(0, 7)))], [aJour]);
+  const choix = useMemo(() => choixDesCategories(comptes.situation, comptes.choisis), [comptes]);
   // Un exercice décalé court sur deux années : le mois seul ne dirait plus lequel.
   const uneAnnee = new Set(mois.map((m) => m.slice(0, 4))).size <= 1;
   const nomDuMois = (m: string) => (uneAnnee ? moisDuJour(m) : libellePeriode(m).toLowerCase());
@@ -150,6 +172,8 @@ export default function Verification({
   const [demandeRouge, setDemandeRouge] = useState(false);
   const [note, setNote] = useState("");
   const [refus, setRefus] = useState<string | null>(null);
+  const [correction, setCorrection] = useState<CorrectionEnCours>(null);
+  const [dit, setDit] = useState<string | null>(null);
   const [enCours, demarrer] = useTransition();
 
   const tout = avancementDeLaVerification(lignes.map((l) => l.verification));
@@ -162,25 +186,48 @@ export default function Verification({
   const ligne = ouvert ? lignes.find((l) => l.id === ouvert) ?? null : null;
   const index = ligne ? duMois.findIndex((l) => l.id === ligne.id) : -1;
   const suivante = duMois.find((l, k) => k > index && !estVerifiee(l.verification)) ?? null;
+  const saisitLeMontant = correction?.quoi === "montant";
+  // Une feuille se pose par-dessus la pièce ; une case, elle, prend la place de ses boutons.
+  const auBas = correction !== null && correction.quoi !== "categorie" && correction.quoi !== "compte";
 
   function ouvrir(id: string) {
     setOuvert(id);
     setDemandeRouge(false);
+    corriger(null);
+  }
+
+  function corriger(c: CorrectionEnCours) {
+    setCorrection(c);
     setRefus(null);
+    setDit(null);
+  }
+
+  function envoyer(id: string, c: CorrectionDemandee) {
+    setRefus(null);
+    setDit(null);
+    demarrer(async () => {
+      const r = await corrigerParLaPorte(porte, id, c);
+      if (!r.ok) return setRefus(r.raison);
+      setCorrection(null);
+      if (r.ou === "prochains") setDit("Noté pour les prochains dossiers.");
+    });
+  }
+
+  function direOu(id: string, ailleurs: boolean) {
+    setRefus(null);
+    demarrer(async () => {
+      const r = await direOuSEcritParLaPorte(porte, id, ailleurs);
+      if (!r.ok) setRefus(r.raison);
+    });
   }
 
   function poser(id: string, verdict: VerdictDuComptable | null, texte: string | null, ensuite?: () => void) {
-    const avant = lignes.find((l) => l.id === id);
-    if (!avant) return;
     setRefus(null);
-    setLignes((ls) => ls.map((l) => (l.id === id ? { ...l, verification: etatApres(l.verification, verdict, texte) } : l)));
     ensuite?.();
     demarrer(async () => {
+      montrer({ id, verdict, note: texte });
       const r = await poserParLaPorte(porte, id, verdict, texte);
-      if (!r.ok) {
-        setLignes((ls) => ls.map((l) => (l.id === id ? { ...l, verification: avant.verification } : l)));
-        setRefus(r.raison);
-      }
+      if (!r.ok) setRefus(r.raison);
     });
   }
 
@@ -268,6 +315,8 @@ export default function Verification({
             </div>
           )}
 
+          <LesTroisFichiers corrections={[...lignes, ...retirees].flatMap((l) => l.correction ?? [])} sorti={sorti} />
+
           <div className="mt-[18px] flex gap-1.5 overflow-x-auto pb-0.5 [scrollbar-width:none]" role="group" aria-label="Mois">
             {mois.map((m) => {
               const am = avancementDeLaVerification(lignes.filter((l) => l.jour.startsWith(m)).map((l) => l.verification));
@@ -329,13 +378,34 @@ export default function Verification({
                 tombent sous les leurs. Tous mois confondus : un mois sans
                 ligne n'a pas d'onglet, et cacherait son annulation.
               */}
+              {retirees.length > 0 && (
+                <tbody className="block md:table-row-group" data-atlas="retirees">
+                  <TitreDuGroupe>Retirées depuis</TitreDuGroupe>
+                  {retirees.map((l) => (
+                    <tr key={l.id} className={RANGEE} style={{ borderBottom: `1px solid ${colors.line}` }} data-atlas="ligne-retiree">
+                      <td className={`${CASE_DE_LA_DATE} ${CELLULE}`} style={{ color: colors.inkSoft }}>
+                        {l.jourCourt}
+                      </td>
+                      <td className={`contents ${CELLULE}`}>
+                        <span className={LIBELLE}>{l.libelle}</span>
+                        <Rangement couleur={l.couleur} mots={l.rangement} />
+                        <div className={SOUS_LA_LIGNE} style={{ color: colors.inkSoft }}>
+                          {l.correction.phrase}
+                          <OuCelaSEcrit correction={l.correction} enCours={enCours} dire={(ailleurs) => direOu(l.id, ailleurs)} />
+                        </div>
+                      </td>
+                      <td className={`${CASE_DU_MONTANT} ${CELLULE} line-through`} style={{ fontFamily: font.display, color: colors.inkSoft }}>
+                        {l.montant}
+                      </td>
+                      <td className={`hidden ${CELLULE}`} />
+                      <td className={`hidden ${CELLULE} ${ligne ? RONDS_SOUS_LE_PANNEAU : ""}`} />
+                    </tr>
+                  ))}
+                </tbody>
+              )}
               {annulations.length > 0 && (
                 <tbody className="block md:table-row-group" data-atlas="annulations">
-                  <tr className="block md:table-row">
-                    <th scope="rowgroup" colSpan={5} className="block pb-1 pt-[30px] text-left text-[20px] font-normal leading-[1.2] md:table-cell md:pl-1" style={{ fontFamily: font.display }}>
-                      Les annulations
-                    </th>
-                  </tr>
+                  <TitreDuGroupe>Les annulations</TitreDuGroupe>
                   {annulations.map((n) => (
                     <tr key={n.cle} className={RANGEE} style={{ borderBottom: `1px solid ${colors.line}` }} data-atlas="annulation">
                       <td className={`${CASE_DE_LA_DATE} ${CELLULE}`} style={{ color: colors.inkSoft }}>
@@ -474,19 +544,13 @@ export default function Verification({
 
           <div className="min-h-0 flex-1 overflow-y-auto">
             <div className="mx-auto w-full max-w-[560px] px-5 pb-5 pt-2">
-              <div className="rounded-xl px-4 py-3.5" style={{ backgroundColor: colors.cream }}>
-                <span className="block text-[15px] font-semibold [overflow-wrap:anywhere]">{ligne.libelle}</span>
-                <span className="mt-1 block text-[26px] leading-[1.1] tabular-nums" style={{ fontFamily: font.display, color: ligne.sens === "entree" ? colors.montantEntree : colors.montantSortie }}>
-                  {ligne.montant}
-                </span>
-                <span className="mt-1 block text-[13.5px]" style={{ color: colors.inkSoft }}>
-                  {/* Un achat entré par sa pièce n'est pas passé par la banque : son nom dit comment il a été payé. */}
-                  {ligne.jourLong}
-                  {ligne.parSaPiece ? "" : " à la banque"}, {NOM_CATEGORIE[ligne.categorie].toLowerCase()}
-                </span>
-              </div>
+              {/* Le montant se tape la photo sous les yeux : la carte et les onglets s'effacent. */}
+              {!saisitLeMontant && <CarteDeLaLigne ligne={ligne} corriger={corriger} />}
+              {!saisitLeMontant && ligne.correction && (
+                <CeQuiAEteCorrige correction={ligne.correction} enCours={enCours} remettre={() => envoyer(ligne.id, { quoi: "remettre" })} dire={(ailleurs) => direOu(ligne.id, ailleurs)} />
+              )}
 
-              <Piece key={ligne.id} adresse={adresseDeLaPiece(porte, ligne.id)} ligne={ligne} entreprise={entreprise} />
+              <Piece key={ligne.id} adresse={adresseDeLaPiece(porte, ligne.id)} ligne={ligne} entreprise={entreprise} origineSeule={saisitLeMontant} />
 
               {ligne.ecart && (
                 <p className="mt-3.5 flex items-start gap-2 text-[14px] font-medium" style={{ color: ligne.ecart.signale ? colors.carteAmbreTexte : colors.inkSoft }} data-atlas="ecart-de-la-piece">
@@ -509,7 +573,14 @@ export default function Verification({
                   {a.rejetees > 0 ? `${entreprise} reçoit vos rejets dans Cause.` : "Tout est validé."}
                 </p>
               )}
-              {demandeRouge ? (
+              {!auBas && (dit || (ligne.correction?.ou === "arrete" && !sorti)) && (
+                <p className="mb-2.5 rounded-lg px-3 py-2.5 text-[14px]" style={{ backgroundColor: colors.carteVertFond, color: colors.carteVertTexte }} role="status" data-atlas="fichiers-refaits-sous-la-ligne">
+                  {dit ?? "Le PDF, l’Excel et le FEC sont refaits."}
+                </p>
+              )}
+              {ligne && auBas ? (
+                <BasDeLaCorrection ligne={ligne} choix={choix[ligne.sens]} quoi={correction} enCours={enCours} envoyer={(c) => envoyer(ligne.id, c)} fermer={() => corriger(null)} />
+              ) : demandeRouge ? (
                 <>
                   <Accord etat={ligne.verification} demandeRouge />
                   <label className="mb-2.5 mt-1 block text-[14px] font-semibold" style={{ color: colors.inkSoft }}>
@@ -529,13 +600,13 @@ export default function Verification({
                       type="button"
                       disabled={enCours}
                       onClick={() => poser(ligne.id, "rejete", note, () => setDemandeRouge(false))}
-                      className={bouton}
+                      className={BOUTON_DU_BAS}
                       style={{ backgroundColor: colors.montantSortie, color: surPlein }}
                       data-atlas="confirmer-rejet"
                     >
                       Rejeter
                     </button>
-                    <button type="button" onClick={() => setDemandeRouge(false)} className={bouton} style={creux}>
+                    <button type="button" onClick={() => setDemandeRouge(false)} className={BOUTON_DU_BAS} style={BOUTON_CREUX}>
                       Annuler
                     </button>
                   </div>
@@ -546,17 +617,17 @@ export default function Verification({
                     type="button"
                     disabled={enCours}
                     onClick={() => poser(ligne.id, "valide", null, () => suivante && ouvrir(suivante.id))}
-                    className={bouton}
+                    className={BOUTON_DU_BAS}
                     style={{ backgroundColor: colors.montantEntree, color: surPlein }}
                     data-atlas="valider"
                   >
                     Valider
                   </button>
-                  <button type="button" onClick={() => demanderLaRaison(ligne)} className={bouton} style={{ backgroundColor: colors.montantSortie, color: surPlein }} data-atlas="rejeter">
+                  <button type="button" onClick={() => demanderLaRaison(ligne)} className={BOUTON_DU_BAS} style={{ backgroundColor: colors.montantSortie, color: surPlein }} data-atlas="rejeter">
                     Rejeter
                   </button>
                   {suivante && (
-                    <button type="button" onClick={() => ouvrir(suivante.id)} className={bouton} style={creux} data-atlas="suivant">
+                    <button type="button" onClick={() => ouvrir(suivante.id)} className={BOUTON_DU_BAS} style={BOUTON_CREUX} data-atlas="suivant">
                       Suivant
                     </button>
                   )}
@@ -569,17 +640,58 @@ export default function Verification({
               )}
             </div>
           </div>
+          <FeuillesDeLaCorrection ligne={ligne} comptes={comptes} choix={choix[ligne.sens]} quoi={correction} enCours={enCours} refus={refus} corriger={corriger} envoyer={(c) => envoyer(ligne.id, c)} />
         </aside>
       )}
     </div>
   );
 }
 
+/**
+ * Où sont les corrections, dit une fois en tête : dans les trois fichiers tant
+ * que personne ne les a emportés, dans le dossier suivant ensuite. Une fois
+ * emportés, ils portent déjà ce qu'ils portent : il n'y a plus rien à en dire.
+ */
+function LesTroisFichiers({ corrections, sorti }: { corrections: readonly CorrectionAffichee[]; sorti: boolean }) {
+  const auSuivant = corrections.filter((c) => c.auChoix && c.ou === "suivant").length;
+  const refaits = sorti ? 0 : corrections.filter((c) => c.ou === "arrete").length;
+  if (auSuivant === 0 && refaits === 0) return null;
+  const [fond, texte] = auSuivant > 0 ? [colors.carteAmbreFond, colors.carteAmbreTexte] : [colors.carteVertFond, colors.carteVertTexte];
+  return (
+    <div className="mt-4 rounded-xl px-3.5 py-3 text-[14.5px] leading-[1.45]" style={{ backgroundColor: fond, color: texte }} data-atlas={auSuivant > 0 ? "dossier-deja-telecharge" : "fichiers-refaits"}>
+      <b className="block text-[15.5px] font-bold">{auSuivant > 0 ? "Dossier déjà téléchargé" : "Les trois fichiers sont refaits"}</b>
+      {auSuivant > 0
+        ? auSuivant === 1
+          ? "La correction s’écrit dans le dossier suivant. Ne la refaites pas dans votre logiciel."
+          : `Les ${auSuivant} corrections s’écrivent dans le dossier suivant. Ne les refaites pas dans votre logiciel.`
+        : `PDF, Excel et FEC, ${refaits === 1 ? "avec la correction" : `avec les ${refaits} corrections`}.`}
+    </div>
+  );
+}
+
+/** Le titre d'un groupe de lignes, dans le même tableau. */
+const TitreDuGroupe = ({ children }: { children: ReactNode }) => (
+  <tr className="block md:table-row">
+    <th scope="rowgroup" colSpan={5} className="block pb-1 pt-[30px] text-left text-[20px] font-normal leading-[1.2] md:table-cell md:pl-1" style={{ fontFamily: font.display }}>
+      {children}
+    </th>
+  </tr>
+);
+
+/** « Matériaux et plants, 601 », sous le libellé : c'est ce numéro qu'elle vérifie. */
+const Rangement = ({ couleur, mots }: { couleur: Categorie; mots: string }) => (
+  <span className="col-start-2 col-end-4 row-start-2 mt-0.5 flex items-center gap-1.5 text-[13px]" style={{ color: colors.inkSoft }} data-atlas="rangement-de-la-ligne">
+    <i className="h-2 w-2 flex-none rounded-full" style={{ backgroundColor: COULEUR_CATEGORIE[couleur] }} />
+    {mots}
+  </span>
+);
+
 /** Les cases d'une rangée, les mêmes pour une ligne et pour une annulation. */
 const CELLULE = "md:table-cell md:px-2 md:py-2.5 md:align-middle";
 const RANGEE = "grid grid-cols-[46px_minmax(0,1fr)_auto] items-start gap-x-2 py-3 md:table-row md:py-0";
 const CASE_DE_LA_DATE = "col-start-1 row-start-1 pt-px text-[13.5px] tabular-nums md:pl-1 md:text-[14px]";
 const LIBELLE = "col-start-2 row-start-1 block min-w-0 break-words text-[14.5px] font-semibold";
+const SOUS_LA_LIGNE = "col-start-2 col-end-4 row-start-3 mt-1 block text-[13.5px]";
 const CASE_DU_MONTANT = "col-start-3 row-start-1 whitespace-nowrap text-right text-[16.5px] leading-[1.2] tabular-nums";
 const CASE_DE_LA_PIECE = "col-start-2 row-start-4 mt-2 min-w-0 md:mt-0";
 const PASTILLE = "inline-flex min-h-[44px] max-w-full items-center gap-[7px] rounded-full py-1.5 pl-2.5 pr-3.5 text-left text-[14px] font-medium leading-tight md:whitespace-nowrap";
@@ -619,13 +731,19 @@ function Rangee({
       </td>
       <td className={`contents ${CELLULE}`}>
         <span className={LIBELLE}>{l.libelle}</span>
-        <span className="col-start-2 col-end-4 row-start-2 mt-0.5 flex items-center gap-1.5 text-[13px]" style={{ color: colors.inkSoft }}>
-          <i className="h-2 w-2 flex-none rounded-full" style={{ backgroundColor: COULEUR_CATEGORIE[l.categorie] }} />
-          {NOM_CATEGORIE[l.categorie]}
-        </span>
-        {(v.etat === "rejete" || v.etat === "corrigee") && (
-          <span className="col-start-2 col-end-4 row-start-3 mt-1 block text-[13.5px]" style={{ color: v.etat === "rejete" ? colors.montantSortie : colors.inkSoft }}>
-            {v.etat === "rejete" ? "Rejetée" : "Corrigée depuis votre rejet"} : {v.note ?? "sans raison écrite"}
+        <Rangement couleur={l.compte.couleur} mots={l.compte.rangement} />
+        {(v.etat === "rejete" || v.etat === "corrigee" || l.correction) && (
+          <span className={SOUS_LA_LIGNE}>
+            {(v.etat === "rejete" || v.etat === "corrigee") && (
+              <span className="block" style={{ color: v.etat === "rejete" ? colors.montantSortie : colors.inkSoft }}>
+                {v.etat === "rejete" ? "Rejetée" : "Corrigée depuis votre rejet"} : {v.note ?? "sans raison écrite"}
+              </span>
+            )}
+            {l.correction && (
+              <span className="block" style={{ color: colors.montantEntree }} data-atlas="corrigee">
+                {l.correction.phrase}
+              </span>
+            )}
           </span>
         )}
       </td>
@@ -729,8 +847,9 @@ function Accord({ etat, demandeRouge }: { etat: EtatDeVerification; demandeRouge
  * points à glisser ne disaient pas qu'une photo attendait. L'origine reste
  * montée, cachée, pour que l'onglet l'ouvre sans attendre.
  */
-function Piece({ adresse, ligne, entreprise }: { adresse: string; ligne: LigneAVerifier; entreprise: string }) {
-  const [vue, setVue] = useState<"reconstituee" | "origine">("reconstituee");
+function Piece({ adresse, ligne, entreprise, origineSeule }: { adresse: string; ligne: LigneAVerifier; entreprise: string; origineSeule: boolean }) {
+  const [choisie, setVue] = useState<"reconstituee" | "origine">("reconstituee");
+  const vue = origineSeule ? "origine" : choisie;
   const p = ligne.piece;
   const original = (p.genre === "ticket" || p.genre === "facture" || p.genre === "hors_atlas") && p.original ? p.original : null;
 
@@ -751,7 +870,7 @@ function Piece({ adresse, ligne, entreprise }: { adresse: string; ligne: LigneAV
   );
   return (
     <>
-      <div role="group" aria-label="La pièce" className="mt-3.5 flex gap-[3px] rounded-full p-[3px]" style={{ backgroundColor: voile(colors.ink, 0.06) }} data-atlas="onglets-de-la-piece">
+      <div role="group" aria-label="La pièce" hidden={origineSeule} className="mt-3.5 flex gap-[3px] rounded-full p-[3px]" style={{ backgroundColor: voile(colors.ink, 0.06) }} data-atlas="onglets-de-la-piece">
         {onglet("reconstituee", "Reconstitué par Cause", "onglet-reconstitue")}
         {onglet("origine", original === "pdf" ? "Facture d’origine" : "Photo d’origine", "onglet-origine")}
       </div>

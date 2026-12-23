@@ -13,11 +13,14 @@ import {
 } from "@/lib/pour-mon-comptable";
 import { attestationAJour, type Conclusion, type LigneAttestee, type SaisieLue } from "@/lib/attestation-comptable";
 import type { AnnulationDuDossier } from "@/lib/annulations-au-registre";
+import type { ComptesDeLEntreprise } from "@/lib/categories-comptables";
 import { courrielDuRetour } from "@/lib/retour-comptable";
 import { pieceDeLaLigne, type LigneDuReleve } from "./pour-mon-comptable";
 import { lireFenetreDuDossier, lireLeDossierArrete, lireLesDossiersArretes, verdictVisant, type DossierArrete, type EntreeVisee, type PorteDuDossier } from "./dossiers-comptables";
 import { clesDesVentes, ouvrirLeDossierDuCabinet } from "./acces-comptables";
+import { lireLesComptes } from "./entreprises";
 import { lireLesAnnulationsDuDossier } from "./annulations-du-dossier";
+import { lireLesLignesACorriger, type LigneACorrigerDuDossier, type LigneRetiree } from "./lignes-a-corriger";
 import { avecVerification, idDuVerdict, lignesDuDossierRange, lignesVerifiees, verdictsDuDossier, type LignePourLeComptable } from "./lignes-verifiees";
 import type { Ctx } from "./context";
 
@@ -49,9 +52,19 @@ export type DossierPourLeComptable = {
   /** L'empreinte du PDF du dossier : l'attestation la cite, et la lie ainsi au fichier exact. */
   empreinte: string;
   envoyeLe: Date;
-  lignes: LignePourLeComptable[];
   annulations: AnnulationDuDossier[];
+} & CeQuElleCorrige;
+
+type CeQuElleCorrige = {
+  lignes: LigneAVerifierDuDossier[];
+  retirees: LigneRetiree[];
+  comptes: ComptesDeLEntreprise;
+  /** Ses fichiers ont quitté Cause : ils ne se refont plus. */
+  sorti: boolean;
 };
+
+/** Une ligne telle que la comptable la vérifie : son verdict, ce qu'elle écrit, et ce qui s'y corrige (`lireLesLignesACorriger`). */
+export type LigneAVerifierDuDossier = LignePourLeComptable & { ecrite: LigneACorrigerDuDossier };
 
 /** Un nouveau lien pour ce dossier. Le jeton n'est rendu qu'ici : la base n'en garde que l'empreinte. */
 export async function creerLienComptable(ctx: Ctx, dossierId: string, maintenant: Date): Promise<{ ok: true; jeton: string } | Refus> {
@@ -90,13 +103,19 @@ async function ouvrir(tx: DbOrTx, jeton: string, maintenant: Date) {
   return { envoi, dossier };
 }
 
+/** Le refus du lien qui ne s'ouvre plus : expiré, ou inventé. */
+export const LIEN_FERME = "Ce lien n'est plus valable. Demandez-en un nouveau.";
+
+/** Le lien s'envoie sans nom : ses corrections disent « votre comptable ». */
+const COMPTABLE_DU_LIEN = "votre comptable";
+
 /** La porte du lien. */
 export const parLeLien =
   (jeton: string, maintenant: Date): PorteDuDossier =>
   (fn) =>
     db.transaction(async (tx) => {
       const ouvert = await ouvrir(tx, jeton, maintenant);
-      return ouvert ? fn(tx, ouvert.dossier) : null;
+      return ouvert ? fn(tx, ouvert.dossier, { entrepriseId: ouvert.dossier.entrepriseId, utilisateurId: null, comptable: COMPTABLE_DU_LIEN }) : null;
     });
 
 /** Ce que vise le verdict d'une entrée : sa ligne de banque, ou le ticket entré seul (0246). */
@@ -108,7 +127,7 @@ const entreeDe = (l: Pick<LigneDuReleve, "id" | "origine">): EntreeVisee => (l.o
  * DANS le dossier : une porte ouverte sur lui n'ouvre pas le reste du relevé,
  * ni les autres tickets.
  */
-async function poserLeVerdict(
+export async function poserLeVerdict(
   tx: DbOrTx,
   dossier: DossierArrete,
   ligneId: string,
@@ -143,6 +162,17 @@ async function poserLeVerdict(
 /** Les règlements qu'un dossier rangé annule : elle les lit, sans verdict (son choix du 22 décembre 2026). */
 const annulationsDuDossierRange = async (tx: DbOrTx, dossier: DossierArrete) => lireLesAnnulationsDuDossier(tx, await lireFenetreDuDossier(tx, dossier));
 
+/** Ses lignes avec ce qu'elles écrivent et ce qui s'y corrige, et celles qu'il a écrites et qui n'y sont plus. */
+async function avecLeursCorrections(tx: DbOrTx, dossier: DossierArrete, lignes: readonly LignePourLeComptable[]): Promise<CeQuElleCorrige> {
+  const lues = await lireLesLignesACorriger(tx, dossier, lignes);
+  return {
+    lignes: lignes.map((l) => ({ ...l, ecrite: lues.lignes.get(l.id)! })),
+    retirees: lues.retirees,
+    comptes: await lireLesComptes(tx, dossier.entrepriseId),
+    sorti: dossier.sortiLe !== null,
+  };
+}
+
 /** Le dossier tel que le comptable le vérifie, ou rien. */
 export async function dossierParJeton(jeton: string, maintenant: Date = new Date()): Promise<DossierPourLeComptable | null> {
   return db.transaction(async (tx) => {
@@ -156,7 +186,7 @@ export async function dossierParJeton(jeton: string, maintenant: Date = new Date
       au: dossier.au,
       empreinte: dossier.empreinte,
       envoyeLe: envoi.creeLe,
-      lignes: await lignesVerifiees(tx, dossier),
+      ...(await avecLeursCorrections(tx, dossier, await lignesVerifiees(tx, dossier))),
       annulations: await annulationsDuDossierRange(tx, dossier),
     };
   });
@@ -172,7 +202,7 @@ export async function poserVerdictParJeton(
 ): Promise<{ ok: true } | Refus> {
   return db.transaction(async (tx) => {
     const ouvert = await ouvrir(tx, jeton, maintenant);
-    if (!ouvert) return { ok: false as const, raison: "Ce lien n'est plus valable. Demandez-en un nouveau." };
+    if (!ouvert) return { ok: false as const, raison: LIEN_FERME };
     return poserLeVerdict(tx, ouvert.dossier, ligneId, verdict, note, maintenant);
   });
 }
@@ -211,7 +241,7 @@ export async function pieceParJeton(
 // ─── Depuis son espace : la même vérification, sans lien ────────────────────
 
 /** Le refus de toute porte du cabinet qui ne s'ouvre plus : session fermée, accès retiré, dossier d'un autre client. */
-const CABINET_FERME = "Ce dossier ne vous est plus ouvert.";
+export const CABINET_FERME = "Ce dossier ne vous est plus ouvert.";
 
 export type DossierAVerifierAuCabinet = {
   entreprise: string;
@@ -223,11 +253,10 @@ export type DossierAVerifierAuCabinet = {
   empreinte: string;
   /** Son adresse, celle de sa session : le renvoi la porte sans la lui redemander. */
   email: string;
-  lignes: LignePourLeComptable[];
   annulations: AnnulationDuDossier[];
   retour: RetourDuDossier | null;
   attestation: AttestationDuDossier | null;
-};
+} & CeQuElleCorrige;
 
 /** Le dossier arrêté de son client, tel qu'elle le vérifie depuis son espace, ou rien. */
 export async function dossierAVerifierAuCabinet(jeton: string, accesId: string, dossierId: string): Promise<DossierAVerifierAuCabinet | null> {
@@ -246,7 +275,7 @@ export async function dossierAVerifierAuCabinet(jeton: string, accesId: string, 
         arreteLe: dossier.arreteLe,
         empreinte: dossier.empreinte,
         email,
-        lignes: avecVerification(brutes, verdicts),
+        ...(await avecLeursCorrections(tx, dossier, avecVerification(brutes, verdicts))),
         annulations: await annulationsDuDossierRange(tx, dossier),
         retour: await dernierRetour(tx, dossier.id),
         attestation: await derniereAttestation(tx, dossier.id, brutes, verdicts),
@@ -433,7 +462,7 @@ async function dossierASigner(tx: DbOrTx, dossier: DossierArrete): Promise<{ ok:
 export async function dossierASignerParJeton(jeton: string, maintenant: Date): Promise<{ ok: true; dossier: DossierASigner } | Refus> {
   return db.transaction(async (tx) => {
     const ouvert = await ouvrir(tx, jeton, maintenant);
-    if (!ouvert) return { ok: false as const, raison: "Ce lien n'est plus valable. Demandez-en un nouveau." };
+    if (!ouvert) return { ok: false as const, raison: LIEN_FERME };
     return dossierASigner(tx, ouvert.dossier);
   });
 }
@@ -504,7 +533,7 @@ async function rangerLAttestation(tx: DbOrTx, dossier: DossierArrete, a: Attesta
 export async function rangerAttestationParJeton(jeton: string, a: AttestationARanger, maintenant: Date): Promise<{ ok: true; attestation: AttestationDuDossier } | Refus> {
   return db.transaction(async (tx) => {
     const ouvert = await ouvrir(tx, jeton, maintenant);
-    if (!ouvert) return { ok: false as const, raison: "Ce lien n'est plus valable. Demandez-en un nouveau." };
+    if (!ouvert) return { ok: false as const, raison: LIEN_FERME };
     return rangerLAttestation(tx, ouvert.dossier, a, maintenant);
   });
 }
@@ -632,7 +661,7 @@ export async function renvoyerParJeton(
 ): Promise<Renvoi | Refus> {
   return db.transaction(async (tx) => {
     const ouvert = await ouvrir(tx, jeton, maintenant);
-    if (!ouvert) return { ok: false as const, raison: "Ce lien n'est plus valable. Demandez-en un nouveau." };
+    if (!ouvert) return { ok: false as const, raison: LIEN_FERME };
     return renvoyer(tx, ouvert.dossier, r, maintenant);
   });
 }

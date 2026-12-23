@@ -1,6 +1,7 @@
 "use server";
 
-import { poserVerdictAuCabinet, renvoyerAuCabinet } from "@/server/repositories/verification-comptable";
+import { CABINET_FERME, poserVerdictAuCabinet, renvoyerAuCabinet } from "@/server/repositories/verification-comptable";
+import { parLeCabinet } from "@/server/repositories/acces-comptables";
 import { signerEtPrevenir } from "@/server/attestation-comptable";
 import { jetonDeLaSessionComptable } from "@/server/session-comptable";
 import { empreinteDuJeton } from "@/server/empreinte-du-code";
@@ -9,8 +10,12 @@ import { logger } from "@/server/logger";
 import { declarerLEcriture } from "@/server/declarer-l-ecriture";
 import { verifierLimite, LIMITES } from "@/server/rate-limit";
 import { lireLeRenvoi } from "@/lib/retour-comptable";
-import { refusDuVerdict, type VerdictDuComptable } from "@/lib/pour-mon-comptable";
+import { refusDuVerdict, TROP_D_APPUIS, type VerdictDuComptable } from "@/lib/pour-mon-comptable";
 import type { Conclusion } from "@/lib/attestation-comptable";
+import type { CorrectionDemandee } from "@/lib/corriger-une-ligne";
+import { corrigerDepuisSonEcran, direDepuisSonEcran, type CorrectionRendue } from "../../../../[jeton]/corriger-depuis-son-ecran";
+
+const cadenceDesVerdicts = async (jeton: string) => (await verifierLimite(`verdict-comptable:session:${empreinteDuJeton(jeton)}`, LIMITES.verdictComptable)).autorise;
 
 /**
  * VALIDER OU REJETER, DEPUIS SON ESPACE (sa réponse du 15 décembre 2026, « il
@@ -31,9 +36,7 @@ export async function poserVerdictAuCabinetAction(
   const illisible = refusDuVerdict(verdict, ligneId);
   if (illisible) return { ok: false, raison: illisible };
   const jeton = await jetonDeLaSessionComptable();
-  if (!(await verifierLimite(`verdict-comptable:session:${empreinteDuJeton(jeton)}`, LIMITES.verdictComptable)).autorise) {
-    return { ok: false, raison: "Trop d'appuis d'un coup. Réessayez dans une minute." };
-  }
+  if (!(await cadenceDesVerdicts(jeton))) return { ok: false, raison: TROP_D_APPUIS };
   try {
     const r = await poserVerdictAuCabinet(jeton, acces, dossier, ligneId, verdict, typeof note === "string" ? note : null);
     if (r.ok) declarerLEcriture();
@@ -43,6 +46,19 @@ export async function poserVerdictAuCabinetAction(
     logger.error("Le verdict de la comptable invitée n'a pas pu s'enregistrer", { erreur: err instanceof Error ? err.message : String(err) });
     return { ok: false, raison: "Ce choix n'a pas pu s'enregistrer. Réessayez." };
   }
+}
+
+/** ELLE CORRIGE LA LIGNE, DEPUIS SON ESPACE : par le même chemin que le lien, à son nom. */
+export async function corrigerLaLigneAuCabinetAction(acces: string, dossier: string, ligneId: string, correction: CorrectionDemandee): Promise<CorrectionRendue> {
+  const jeton = await jetonDeLaSessionComptable();
+  if (!(await cadenceDesVerdicts(jeton))) return { ok: false, raison: TROP_D_APPUIS };
+  return corrigerDepuisSonEcran({ porte: parLeCabinet(jeton, acces, dossier), fermee: CABINET_FERME }, ligneId, correction);
+}
+
+export async function direOuSEcritAuCabinetAction(acces: string, dossier: string, ligneId: string, ailleurs: boolean): Promise<CorrectionRendue> {
+  const jeton = await jetonDeLaSessionComptable();
+  if (!(await cadenceDesVerdicts(jeton))) return { ok: false, raison: TROP_D_APPUIS };
+  return direDepuisSonEcran({ porte: parLeCabinet(jeton, acces, dossier), fermee: CABINET_FERME }, ligneId, ailleurs);
 }
 
 /**

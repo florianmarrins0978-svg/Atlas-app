@@ -8,14 +8,16 @@ import { achatARetirer, paiementDAbord, porteLaQuestion, questionDeDouble, sontE
 import { achatTenu, ouLAchatEstEcrit, ouLePaiementEstEcrit, paiementADire, paiementQuiPasse, payeParADemander, resteAPayer } from "@/lib/achats-par-la-piece";
 import { fenetreDuDossierRange, ligneFigee } from "@/lib/pour-mon-comptable";
 import { estFigee, lireLesArrets, verdictDeLEntree } from "./dossiers-comptables";
-import { lePatronRectifie } from "./rectifications";
+import { enRectifiant, lePatronRectifie } from "./rectifications";
 import { aPlacer, lignesDesTickets, lireLesTickets, questionsDesTickets, ticketDeLaLigne } from "./pour-mon-comptable";
-import type { Ctx } from "./context";
+import { categoriesRetenuesPar } from "./categories-retenues";
+import { lePatron, type AuteurDeLaCorrection, type Ctx } from "./context";
 import type { MoyenPropose } from "@/lib/acomptes-facture";
 import { categoriesDuSens, type CleCompta } from "@/lib/categories-comptables";
 import { jourIso } from "@/lib/jour";
 import {
   achatAutoliquide,
+  estTauxAutoliquidation,
   type achatDeLaFacture,
   nomDeFournisseur,
   PAIEMENT_A_DIRE,
@@ -23,6 +25,8 @@ import {
   recuperation,
   refusDePasEncorePaye,
   refusDuJourDePaiement,
+  tvaDuTotal,
+  TVA_SOUS_LE_TOTAL,
   type NatureAchat,
   type ReponseDuPaiement,
   type TauxAutoliquidation,
@@ -225,26 +229,20 @@ async function chiffresDeLAchat(tx: DbOrTx, ctx: Ctx, data: ChiffresDeLAchat) {
   // **L'autoliquidation se calcule ICI**, comme la part qui se déduit : sur
   // le hors taxe et le taux, et zéro de déductible en franchise, que le
   // serveur lit sur l'entreprise. Rien de ce qui compte ne vient du navigateur.
-  let auto: { tvaAutoliquidee: number; tvaRecuperee: number } | null = null;
-  if (data.autoliquidation) {
-    const [e] = await tx.select({ regimeTva: entreprises.regimeTva }).from(entreprises).where(eq(entreprises.id, ctx.entrepriseId)).limit(1);
-    auto = achatAutoliquide({ baseHt: data.totalTtc ?? null, taux: data.autoliquidation, franchise: e?.regimeTva === "franchise" });
-    // L'action refuse avant d'arriver ici un hors taxe vide : ce cas n'a pas
-    // d'écran, il se dit fort plutôt que d'enregistrer une TVA nulle.
-    if (!auto) throw new Error("Un achat autoliquidé sans montant hors taxe lisible.");
-  }
+  const auto = data.autoliquidation ? await autoliquide(tx, ctx.entrepriseId, data.totalTtc ?? null, data.autoliquidation) : null;
   return {
     dateAchat: data.dateAchat,
     fournisseur: data.fournisseur.trim(),
     // Les `numeric` se posent en chaînes : un nombre flottant recollé par
     // le pilote perdrait des centimes sur les grands montants.
-    totalTtc: data.totalTtc === null || data.totalTtc === undefined ? null : data.totalTtc.toFixed(2),
-    tauxTva: auto ? (data.autoliquidation as number).toFixed(2) : data.tauxTva === null || data.tauxTva === undefined ? null : data.tauxTva.toFixed(2),
-    // Une facture autoliquidée ne porte aucune TVA payée au fournisseur.
-    tvaTicket: auto ? "0.00" : data.tvaTicket.toFixed(2),
-    tvaDeductible: (auto ? auto.tvaRecuperee : tvaRecuperee).toFixed(2),
+    ...(auto ?? {
+      totalTtc: data.totalTtc === null || data.totalTtc === undefined ? null : data.totalTtc.toFixed(2),
+      tauxTva: data.tauxTva === null || data.tauxTva === undefined ? null : data.tauxTva.toFixed(2),
+      tvaTicket: data.tvaTicket.toFixed(2),
+      tvaDeductible: tvaRecuperee.toFixed(2),
+      tvaAutoliquidee: null,
+    }),
     autoliquidation: auto !== null,
-    tvaAutoliquidee: auto ? auto.tvaAutoliquidee.toFixed(2) : null,
     nature: data.nature,
     vehicule,
     repas,
@@ -252,6 +250,23 @@ async function chiffresDeLAchat(tx: DbOrTx, ctx: Ctx, data: ChiffresDeLAchat) {
     pourquoi,
     justificatif,
     ...colonnesDuPaiement(data.moyenPaiement ?? null),
+  };
+}
+
+/** Les colonnes d'une facture autoliquidée : sa TVA due sur le hors taxe, et ce qui s'en déduit, rien en franchise. */
+async function autoliquide(tx: DbOrTx, entrepriseId: string, baseHt: number | null, taux: TauxAutoliquidation): Promise<ChiffresDUnTicket> {
+  const [e] = await tx.select({ regimeTva: entreprises.regimeTva }).from(entreprises).where(eq(entreprises.id, entrepriseId)).limit(1);
+  const auto = achatAutoliquide({ baseHt, taux, franchise: e?.regimeTva === "franchise" });
+  // L'action refuse avant d'arriver ici un hors taxe vide : ce cas n'a pas
+  // d'écran, il se dit fort plutôt que d'enregistrer une TVA nulle.
+  if (!auto || baseHt === null) throw new Error("Un achat autoliquidé sans montant hors taxe lisible.");
+  return {
+    totalTtc: baseHt.toFixed(2),
+    tauxTva: taux.toFixed(2),
+    // Une facture autoliquidée ne porte aucune TVA payée au fournisseur.
+    tvaTicket: "0.00",
+    tvaDeductible: auto.tvaRecuperee.toFixed(2),
+    tvaAutoliquidee: auto.tvaAutoliquidee.toFixed(2),
   };
 }
 
@@ -270,11 +285,13 @@ type AchatAEnregistrer = ChiffresDeLAchat & {
 };
 
 async function insererAchat(tx: DbOrTx, ctx: Ctx, data: AchatAEnregistrer & { factureRecueId?: string }) {
+  const retenue = await categoriesRetenuesPar(tx);
   const [row] = await tx
     .insert(achatsTva)
     .values({
       entrepriseId: ctx.entrepriseId,
       ...(await chiffresDeLAchat(tx, ctx, data)),
+      categorieComptable: retenue(data.fournisseur, "sortie"),
       photoCle: data.photoCle ?? null,
       photoNetteCle: data.photoNetteCle ?? null,
       lignesImprimees: data.lignesImprimees ?? null,
@@ -375,19 +392,24 @@ async function retirerLAchat(tx: DbOrTx, id: string) {
 }
 
 type Refus = { ok: false; raison: string };
+type TicketEnBase = typeof achatsTva.$inferSelect;
+type PlaceDuTicket = Awaited<ReturnType<typeof etatDuTicket>>;
 
 /**
  * UN GESTE SUR UN ACHAT : verrouillé d'abord, et passé par `enRectifiant`, qui
  * garde ce qu'un dossier arrêté en avait écrit. Aucun geste n'écrit dans
  * `achats_tva` hors d'ici (`scripts/test-chaque-geste-rectifie.ts`).
  */
-async function surUnAchat<R>(ctx: Ctx, id: string, geste: (tx: DbOrTx, ticket: typeof achatsTva.$inferSelect) => Promise<R | Refus>): Promise<R | Refus> {
-  return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, (tx) =>
-    lePatronRectifie(tx, ctx, { mouvements: [], achats: [id] }, async () => {
-      const [ticket] = await tx.select().from(achatsTva).where(and(eq(achatsTva.id, id), isNull(achatsTva.deletedAt))).for("update");
-      return ticket ? geste(tx, ticket) : { ok: false as const, raison: "Cet achat n'existe plus." };
-    })
-  );
+async function surLAchat<R>(tx: DbOrTx, auteur: AuteurDeLaCorrection, id: string, geste: (ticket: TicketEnBase) => Promise<R | Refus>): Promise<R | Refus> {
+  return enRectifiant(tx, auteur, { mouvements: [], achats: [id] }, async () => {
+    const [ticket] = await tx.select().from(achatsTva).where(and(eq(achatsTva.id, id), isNull(achatsTva.deletedAt))).for("update");
+    return ticket ? geste(ticket) : { ok: false as const, raison: "Cet achat n'existe plus." };
+  });
+}
+
+/** Le même, pour un geste du patron. */
+async function surUnAchat<R>(ctx: Ctx, id: string, geste: (tx: DbOrTx, ticket: TicketEnBase) => Promise<R | Refus>): Promise<R | Refus> {
+  return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, (tx) => surLAchat(tx, lePatron(ctx), id, (ticket) => geste(tx, ticket)));
 }
 
 /**
@@ -451,32 +473,22 @@ export async function completerRepasAchat(
       tauxTva: ligne.tauxTva === null ? null : Number(ligne.tauxTva),
       tvaTicket: Number(ligne.tvaTicket),
     });
-    const [row] = await tx
-      .update(achatsTva)
-      .set({
-        avecQui,
-        pourquoi,
-        justificatif: preuves.justificatif,
-        tvaDeductible: tvaRecuperee.toFixed(2),
-        updatedAt: new Date(),
-      })
-      .where(eq(achatsTva.id, id))
-      .returning();
-    await rendreCorrige(tx, place, row!);
-    return { ok: true as const, ligne: row! };
+    return { ok: true as const, ligne: await retoucher(tx, place, id, { avecQui, pourquoi, justificatif: preuves.justificatif, tvaDeductible: tvaRecuperee.toFixed(2) }) };
   });
 }
 
 /**
- * Sa pièce a changé : la ligne qui l'a écrite au dossier revient à son
- * comptable « corrigée » (`etatDeVerification`). Un ticket entré seul le dit
- * par sa propre date de retouche ; une ligne qui n'a fait que le payer n'a
- * rien à revoir. Chaque retouche d'un achat passe ici.
+ * CHAQUE RETOUCHE D'UN ACHAT PASSE ICI. Sa pièce a changé : la ligne qui l'a
+ * écrite au dossier revient à son comptable « corrigée » (`etatDeVerification`).
+ * Un ticket entré seul le dit par sa propre date de retouche ; une ligne qui
+ * n'a fait que le payer n'a rien à revoir.
  */
-async function rendreCorrige(tx: DbOrTx, place: Awaited<ReturnType<typeof etatDuTicket>>, retouche: { updatedAt: Date }): Promise<void> {
+async function retoucher(tx: DbOrTx, place: PlaceDuTicket, id: string, colonnes: Partial<TicketEnBase>, maintenant = new Date()): Promise<TicketEnBase> {
+  const [row] = await tx.update(achatsTva).set({ ...colonnes, updatedAt: maintenant }).where(eq(achatsTva.id, id)).returning();
   if (place.ecrit?.vise === "ligne") {
-    await tx.update(mouvementsBancaires).set({ justifieLe: retouche.updatedAt }).where(eq(mouvementsBancaires.id, place.ecrit.ligne.id));
+    await tx.update(mouvementsBancaires).set({ justifieLe: maintenant }).where(eq(mouvementsBancaires.id, place.ecrit.ligne.id));
   }
+  return row!;
 }
 
 /** Un achat qu'un dossier arrêté a écrit : il ne change plus, sauf si son comptable le rejette. */
@@ -491,12 +503,85 @@ const ACHAT_ARRETE = "Cet achat est dans un dossier arrêté. Il ne change plus,
  * revient alors « corrigé » à son comptable.
  */
 export async function poserCategorieDuTicket(ctx: Ctx, id: string, cle: CleCompta | null): Promise<{ ok: true } | { ok: false; raison: string }> {
-  return surUnAchat(ctx, id, async (tx, ticket) => {
+  return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, (tx) => rangerLAchat(tx, lePatron(ctx), id, cle));
+}
+
+/** Le même geste, pour le patron comme pour sa comptable, qu'un dossier arrêté n'arrête pas. */
+export async function rangerLAchat(tx: DbOrTx, auteur: AuteurDeLaCorrection, id: string, cle: CleCompta | null): Promise<{ ok: true } | Refus> {
+  return surLAchat(tx, auteur, id, async (ticket) => {
     if (cle !== null && !categoriesDuSens("sortie").includes(cle)) return { ok: false as const, raison: "Cette catégorie va à l'argent qui entre." };
     const place = await etatDuTicket(tx, ticket);
-    if (place.fige) return { ok: false as const, raison: ACHAT_ARRETE };
-    const [row] = await tx.update(achatsTva).set({ categorieComptable: cle, updatedAt: new Date() }).where(eq(achatsTva.id, id)).returning();
-    await rendreCorrige(tx, place, row!);
+    if (place.fige && auteur.comptable === null) return { ok: false as const, raison: ACHAT_ARRETE };
+    await retoucher(tx, place, id, { categorieComptable: cle });
+    return { ok: true as const };
+  });
+}
+
+/** Ce que sa comptable lit sur la photo, et corrige : le nom, le total, la TVA qui compte. */
+export type RepriseDeLAchat = { fournisseur: string } | { totalTtc: number; tva: number | null };
+
+/**
+ * SA COMPTABLE REPREND CE QU'UN TICKET MAL LU DISAIT, depuis sa page (sa
+ * demande du 23 décembre 2026) : aucun rejet n'est nécessaire, c'est elle.
+ *
+ * **La TVA qu'elle tape est celle qui compte** : celle que son écran montre et
+ * que le FEC écrit. Laissée comme elle se propose (`tvaDuTotal`), le ticket
+ * garde la TVA qu'il imprime et la part qu'il en récupère ; tapée autrement,
+ * c'est la sienne, sans part ni taux. Une facture autoliquidée n'a pas de TVA à
+ * taper : la sienne se recalcule sur le nouveau hors taxe.
+ */
+export async function reprendreLAchat(tx: DbOrTx, auteur: AuteurDeLaCorrection, id: string, reprise: RepriseDeLAchat): Promise<{ ok: true } | Refus> {
+  return surLAchat(tx, auteur, id, async (ticket) => {
+    const place = await etatDuTicket(tx, ticket);
+    if (place.fige && auteur.comptable === null) return { ok: false as const, raison: ACHAT_ARRETE };
+    if ("fournisseur" in reprise) {
+      await retoucher(tx, place, id, { fournisseur: reprise.fournisseur });
+      return { ok: true as const };
+    }
+    const chiffres = await chiffresRepris(tx, auteur.entrepriseId, ticket, reprise);
+    if (chiffres === null) return { ok: false as const, raison: TVA_SOUS_LE_TOTAL };
+    const maintenant = new Date();
+    // Son paiement, écrit dans un autre dossier arrêté, change de montant avec lui.
+    const paiementChange = place.paiement?.aPart && chiffres.totalTtc !== ticket.totalTtc;
+    await retoucher(tx, place, id, { ...chiffres, ...(paiementChange ? { payeCorrigeLe: maintenant } : {}) }, maintenant);
+    return { ok: true as const };
+  });
+}
+
+/** Les colonnes des chiffres d'un ticket repris ; `null` : la TVA mange le total. */
+async function chiffresRepris(
+  tx: DbOrTx,
+  entrepriseId: string,
+  ticket: TicketEnBase,
+  { totalTtc, tva }: Extract<RepriseDeLAchat, { totalTtc: number }>
+): Promise<ChiffresDUnTicket | null> {
+  if (ticket.autoliquidation) {
+    const taux = Number(ticket.tauxTva);
+    if (!estTauxAutoliquidation(taux)) throw new Error("Un achat autoliquidé sans son taux.");
+    return autoliquide(tx, entrepriseId, totalTtc, taux);
+  }
+  const lu = ticketDeLaLigne(ticket);
+  const total = totalTtc.toFixed(2);
+  const inchange = { totalTtc: total, tauxTva: ticket.tauxTva, tvaTicket: ticket.tvaTicket, tvaDeductible: ticket.tvaDeductible, tvaAutoliquidee: null };
+  // Sa TVA ne compte nulle part (franchise, assurance) : elle suit son total, et rien ne s'y tape.
+  const proposee = tvaDuTotal(totalTtc, lu.regleTva);
+  const comptee = tva ?? (total === ticket.totalTtc ? Number(ticket.tvaDeductible) : proposee.comptee);
+  if (comptee >= totalTtc && comptee > 0) return null;
+  if (total === ticket.totalTtc && comptee.toFixed(2) === ticket.tvaDeductible) return inchange;
+  if (total !== ticket.totalTtc && comptee === proposee.comptee) {
+    return { ...inchange, tauxTva: lu.regleTva.taux === null ? null : lu.regleTva.taux.toFixed(2), tvaTicket: proposee.ticket.toFixed(2), tvaDeductible: comptee.toFixed(2) };
+  }
+  return { ...inchange, tauxTva: null, tvaTicket: comptee.toFixed(2), tvaDeductible: comptee.toFixed(2) };
+}
+
+type ChiffresDUnTicket = Pick<TicketEnBase, "totalTtc" | "tauxTva" | "tvaTicket" | "tvaDeductible" | "tvaAutoliquidee">;
+
+/** « Remettre comme avant » : le ticket reprend ce qu'il disait avant qu'elle le corrige (`remettreLaLigne`, pour une ligne de banque). */
+export async function remettreLAchat(tx: DbOrTx, auteur: AuteurDeLaCorrection, id: string, avant: ChiffresDUnTicket & Pick<TicketEnBase, "fournisseur"> & Partial<Pick<TicketEnBase, "categorieComptable">>): Promise<{ ok: true } | Refus> {
+  return surLAchat(tx, auteur, id, async (ticket) => {
+    const place = await etatDuTicket(tx, ticket);
+    const maintenant = new Date();
+    await retoucher(tx, place, id, { ...avant, ...(place.paiement?.aPart && avant.totalTtc !== ticket.totalTtc ? { payeCorrigeLe: maintenant } : {}) }, maintenant);
     return { ok: true as const };
   });
 }
@@ -533,8 +618,7 @@ export async function poserMoyenDuPaiement(ctx: Ctx, id: string, reponse: Repons
     if (!payeParADemander(etat.placer, etat.fige)) return { ok: false as const, raison: PAIEMENT_DEJA_DIT };
     const refus = reponse === PAS_ENCORE_PAYE ? refusDePasEncorePaye({ autoliquidee: ticket.autoliquidation, aUnTotal: etat.placer.aUnTotal }) : null;
     if (refus) return { ok: false as const, raison: refus };
-    const [row] = await tx.update(achatsTva).set({ ...colonnesDuPaiement(reponse), updatedAt: new Date() }).where(eq(achatsTva.id, id)).returning();
-    await rendreCorrige(tx, etat, row!);
+    await retoucher(tx, etat, id, colonnesDuPaiement(reponse));
     return { ok: true as const };
   });
 }
@@ -609,8 +693,7 @@ export async function corrigerAchat(ctx: Ctx, id: string, data: ChiffresDeLAchat
       payeNoteLe: payeLe ? ticket.payeNoteLe : null,
       payeCorrigeLe: aPart && autreMontant ? maintenant : payeLe ? ticket.payeCorrigeLe : null,
     };
-    const [row] = await tx.update(achatsTva).set({ ...colonnes, updatedAt: maintenant }).where(eq(achatsTva.id, id)).returning();
-    await rendreCorrige(tx, avant, row!);
+    await retoucher(tx, avant, id, colonnes, maintenant);
     return { ok: true as const };
   });
 }
@@ -624,16 +707,11 @@ export async function joindrePhotoAchat(ctx: Ctx, id: string, photo: { photoCle:
   return surUnAchat(ctx, id, async (tx, ticket) => {
     const etat = await etatDuTicket(tx, ticket);
     if (etat.fige) return { ok: false as const, raison: ACHAT_ARRETE };
-    const [row] = await tx
-      .update(achatsTva)
-      .set({ photoCle: photo.photoCle, photoNetteCle: photo.photoNetteCle, updatedAt: new Date() })
-      .where(eq(achatsTva.id, id))
-      .returning();
+    await retoucher(tx, etat, id, { photoCle: photo.photoCle, photoNetteCle: photo.photoNetteCle });
     // L'ancienne photo n'est plus nommée par rien : elle part dans la file à
     // purger, comme l'audio d'une dictée refaite (`notes-vocales.ts`).
     const remplacees = [ticket.photoCle, ticket.photoNetteCle].filter((c): c is string => c !== null && c !== photo.photoCle && c !== photo.photoNetteCle);
     if (remplacees.length) await tx.insert(fichiersAPurger).values(remplacees.map((storageKey) => ({ storageKey })));
-    await rendreCorrige(tx, etat, row!);
     return { ok: true as const };
   });
 }
@@ -772,10 +850,7 @@ export async function trancherLeDouble(
       if (photo) await tx.update(achatsTva).set({ photoCle: null, photoNetteCle: null }).where(eq(achatsTva.id, retire.id));
       // Une facture qui restait à payer ne change pas quand on dit son paiement
       // (`noterLaFacturePayee`) ; un achat muet, ou sans photo, si.
-      if (photo || (paye && !resteAPayer(place.placer))) {
-        const [row] = await tx.update(achatsTva).set({ ...photo, updatedAt: new Date() }).where(eq(achatsTva.id, garde.id)).returning();
-        await rendreCorrige(tx, place, row!);
-      }
+      if (photo || (paye && !resteAPayer(place.placer))) await retoucher(tx, place, garde.id, photo ?? {});
       await retirerLAchat(tx, retire.id);
       return { ok: true as const };
     })

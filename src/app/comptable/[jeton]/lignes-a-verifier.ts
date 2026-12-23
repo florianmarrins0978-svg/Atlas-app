@@ -1,12 +1,16 @@
-import { enEuros } from "@/lib/euros";
+import { centimesEnEuros, enEuros } from "@/lib/euros";
 import { ligneDuTotal } from "@/lib/ticket-imprime";
 import { jourDeLettre, jourEtMois, jourEtMoisEnChiffres, jourIso } from "@/lib/jour";
-import { libelleMotif, categorieDeLaLigne, ecartSignale, fournisseurDeLaPiece, motDeLaPiece, nomChezLeComptable, suiteDeLaPiece } from "@/lib/pour-mon-comptable";
-import type { AttestationDuDossier } from "@/server/repositories/verification-comptable";
+import { libelleMotif, ecartSignale, fournisseurDeLaPiece, motDeLaPiece, nomChezLeComptable, suiteDeLaPiece } from "@/lib/pour-mon-comptable";
+import type { AttestationDuDossier, LigneAVerifierDuDossier } from "@/server/repositories/verification-comptable";
 import type { LignePourLeComptable } from "@/server/repositories/lignes-verifiees";
 import { pieceDeLaLigne } from "@/server/repositories/pour-mon-comptable";
 import type { AnnulationDuDossier } from "@/lib/annulations-au-registre";
-import type { AnnulationALire, LigneAVerifier, PieceAffichee } from "./Verification";
+import { couleurDe, nomCategorie } from "@/lib/categories-comptables";
+import { correctionEnMots, rangementEnMots } from "@/lib/corriger-une-ligne";
+import { enMinuscule } from "@/lib/capitale";
+import type { CorrectionALire, LigneRetiree } from "@/server/repositories/lignes-a-corriger";
+import type { AnnulationALire, CorrectionAffichee, LigneAVerifier, LigneRetireeALire, PieceAffichee } from "./Verification";
 
 /**
  * LES LIGNES ET L'ATTESTATION TELLES QUE L'ÉCRAN DE VÉRIFICATION LES MONTRE,
@@ -74,10 +78,18 @@ function ecartAffiche(mot: string, fournisseur: string, suite: string, signale: 
   };
 }
 
+/** « Corrigée par Atelier Roux : 10,00 € au lieu de 100,00 €. » : par elle, son nom ne se redit pas. */
+function correctionAffichee(c: CorrectionALire, entreprise: string, retenuPour: string | null): CorrectionAffichee {
+  const par = c.par === "patron" ? ` par ${entreprise}` : "";
+  return { phrase: `${correctionEnMots(c.mots, par)}${retenuPour ? ` Retenu pour ${retenuPour}.` : ""}`, parElle: c.par === "comptable", ou: c.ou, auChoix: c.auChoix };
+}
+
 /** Chaque ligne du dossier, prête pour `Verification`. */
-export function lignesAVerifier(lignes: LignePourLeComptable[]): LigneAVerifier[] {
+export function lignesAVerifier(lignes: readonly LigneAVerifierDuDossier[], entreprise: string): LigneAVerifier[] {
   return lignes.map((l) => {
     const p = piece(l);
+    const { etat, seCorrige, correction, retenuPour } = l.ecrite;
+    const moins = l.justification === "ticket" ? l.ticket?.moinsQueLeTicket : null;
     // La phrase et son signal sortent des règles du relevé et du dossier
     // (`suiteDeLaPiece`, `ecartSignale`) : le comptable lit l'écart dans les
     // mots où le patron l'a accepté, avant de valider.
@@ -93,13 +105,32 @@ export function lignesAVerifier(lignes: LignePourLeComptable[]): LigneAVerifier[
       montant: `${l.sens === "entree" ? "+" : "−"}${enEuros(l.montant)}`,
       montantBrut: l.montant,
       sens: l.sens,
-      categorie: categorieDeLaLigne({ sens: l.sens, libelle: l.libelle, natureDuTicket: l.ticket?.nature ?? null, justification: l.justification }),
+      compte: { cle: etat.cle, nom: nomCategorie(etat.cle), couleur: couleurDe(etat.cle), numero: etat.compte, intitule: etat.intitule, rangement: rangementEnMots({ nom: nomCategorie(etat.cle), compte: etat.compte }) },
+      // Une TVA nulle ne se dit que là où elle se corrige.
+      tva: etat.tva > 0 || (seCorrige.montant?.tva ?? null) !== null ? centimesEnEuros(etat.tva) : null,
+      pourquoiMoinsDeTva: moins ? `${moins.mot}, sur ${moins.tvaTicket}` : null,
+      seCorrige,
+      correction: correction && correctionAffichee(correction, entreprise, retenuPour),
       piece: p,
       etiquette: mot,
       ecart,
       verification: l.verification,
     };
   });
+}
+
+/** Ce que le dossier a écrit et qui n'y est plus : elle le lit, et dit si son logiciel l'a déjà. */
+export function retireesALire(retirees: readonly LigneRetiree[], entreprise: string): LigneRetireeALire[] {
+  return retirees.map(({ id, etat: e, correction }) => ({
+    id,
+    jourCourt: jourEtMoisEnChiffres(e.jour),
+    // Un ticket entré seul n'a de libellé que son paiement : son fournisseur le nomme.
+    libelle: e.sansLigne ? [e.tiers, enMinuscule(e.libelle)].filter(Boolean).join(", ") : e.libelle,
+    couleur: couleurDe(e.cle),
+    rangement: rangementEnMots({ nom: nomCategorie(e.cle), compte: e.compte }),
+    montant: centimesEnEuros(e.ttc),
+    correction: { phrase: `Retirée par ${entreprise}.`, parElle: false, ou: correction.ou, auChoix: correction.auChoix },
+  }));
 }
 
 /** Les règlements annulés, sous les lignes : rien à y vérifier. */

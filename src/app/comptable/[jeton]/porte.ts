@@ -1,6 +1,7 @@
 import type { VerdictDuComptable } from "@/lib/pour-mon-comptable";
-import { poserVerdictAction, renvoyerAction, signerAttestationAction } from "./actions";
-import { poserVerdictAuCabinetAction, renvoyerAuCabinetAction, signerAttestationAuCabinetAction } from "../clients/[acces]/[dossier]/verifier/actions";
+import type { CorrectionDemandee } from "@/lib/corriger-une-ligne";
+import { corrigerLaLigneAction, direOuSEcritAction, poserVerdictAction, renvoyerAction, signerAttestationAction } from "./actions";
+import { corrigerLaLigneAuCabinetAction, direOuSEcritAuCabinetAction, poserVerdictAuCabinetAction, renvoyerAuCabinetAction, signerAttestationAuCabinetAction } from "../clients/[acces]/[dossier]/verifier/actions";
 
 /**
  * PAR OÙ ELLE EST ENTRÉE (15 décembre 2026) : le lien privé que le patron lui
@@ -17,6 +18,15 @@ export function poserParLaPorte(porte: PorteDeLaVerification, ligneId: string, v
   return porte.par === "lien"
     ? poserVerdictAction(porte.jeton, ligneId, verdict, note)
     : poserVerdictAuCabinetAction(porte.acces, porte.dossier, ligneId, verdict, note);
+}
+
+export function corrigerParLaPorte(porte: PorteDeLaVerification, ligneId: string, correction: CorrectionDemandee) {
+  return porte.par === "lien" ? corrigerLaLigneAction(porte.jeton, ligneId, correction) : corrigerLaLigneAuCabinetAction(porte.acces, porte.dossier, ligneId, correction);
+}
+
+/** « Écrire au dossier suivant », ou « Déjà fait dans mon logiciel » (`ailleurs`). */
+export function direOuSEcritParLaPorte(porte: PorteDeLaVerification, ligneId: string, ailleurs: boolean) {
+  return porte.par === "lien" ? direOuSEcritAction(porte.jeton, ligneId, ailleurs) : direOuSEcritAuCabinetAction(porte.acces, porte.dossier, ligneId, ailleurs);
 }
 
 export function renvoyerParLaPorte(porte: PorteDeLaVerification, mot: string, emailSaisi: string) {

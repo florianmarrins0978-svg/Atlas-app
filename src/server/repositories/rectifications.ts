@@ -1,8 +1,9 @@
 import { and, asc, eq, gt, inArray, isNotNull, isNull, sql } from "drizzle-orm";
 import type { DbOrTx } from "../db/client";
 import { achatsTva, dossiersComptables, dossiersRefaits, mouvementsBancaires, rectifications, virementsRecus } from "../db/schema";
-import { dernieresRectifications, estDansLArrete, memeEtat, type EtatEcrit, type Rectification } from "@/lib/rectifications";
-import type { Ctx } from "./context";
+import { dernieresRectifications, estDansLArrete, etatsParEntree, memeEtat, type EtatEcrit, type Rectification } from "@/lib/rectifications";
+import type { CompteChange } from "@/lib/categories-comptables";
+import { lePatron, type AuteurDeLaCorrection, type Ctx } from "./context";
 import { ligneDuVirement, lireLesArrets } from "./dossiers-comptables";
 import { etatsDansLesDossiersRanges, piecesDesDossiersRanges, type EntreesTouchees } from "./lignes-comptables";
 import { lignesDesTickets } from "./pour-mon-comptable";
@@ -37,8 +38,13 @@ export async function lireLesRectifications(tx: DbOrTx): Promise<Rectification[]
   return lues.map(({ sortiLe, composeLe, ...r }) => ({ ...r, dansLArrete: estDansLArrete({ sortiLe, composeLe }, r.saisieLe) }));
 }
 
-/** Qui corrige : le patron, ou son comptable depuis sa page (`comptable`, son nom). */
-export type AuteurDeLaCorrection = { entrepriseId: string; utilisateurId: string | null; comptable: string | null };
+/** « Écrire au dossier suivant », ou « Déjà fait dans mon logiciel » : où vont ces corrections (`corrigeesAuChoix`). */
+export async function direOuSEcrivent(tx: DbOrTx, ids: readonly string[], ailleurs: boolean): Promise<void> {
+  await tx
+    .update(rectifications)
+    .set({ ailleursLe: ailleurs ? sql`statement_timestamp()` : null })
+    .where(inArray(rectifications.id, [...ids]));
+}
 
 /** Une ligne et son ticket vont ensemble : toucher l'un change ce que l'autre écrit. */
 async function avecLeursLiens(tx: DbOrTx, t: EntreesTouchees): Promise<{ mouvements: string[]; achats: string[] }> {
@@ -68,15 +74,23 @@ async function avecLeursLiens(tx: DbOrTx, t: EntreesTouchees): Promise<{ mouveme
  * mois arrêté, entre au dossier d'aujourd'hui (`libere_le`), un paiement aussi
  * (`paye_note_le`), comme s'ils venaient d'être saisis. Relié à nouveau avant
  * qu'aucun dossier ne l'ait écrit là, le ticket reprend sa place.
+ *
+ * `change` : le compte dont le geste change le numéro ou l'intitulé.
  */
-export async function enRectifiant<R>(tx: DbOrTx, auteur: AuteurDeLaCorrection, touchees: EntreesTouchees, geste: () => Promise<R>): Promise<R> {
+export async function enRectifiant<R>(
+  tx: DbOrTx,
+  auteur: AuteurDeLaCorrection,
+  touchees: EntreesTouchees,
+  geste: () => Promise<R>,
+  change: CompteChange | null = null
+): Promise<R> {
   const arrets = touchees.mouvements.length + touchees.achats.length > 0 ? await lireLesArrets(tx) : [];
   if (arrets.length === 0) return geste();
   // Ses fichiers sortent peut-être à cet instant : la correction y entre, ou
   // elle attend qu'ils soient partis (`sortirLeDossier` prend la même ligne).
   await tx.select({ id: dossiersComptables.id }).from(dossiersComptables).where(isNull(dossiersComptables.sortiLe)).for("share");
   const entrees = await avecLeursLiens(tx, touchees);
-  const lire = (deja: ReadonlyMap<string, EtatEcrit> | null) => etatsDansLesDossiersRanges(tx, auteur.entrepriseId, entrees, arrets, deja);
+  const lire = (deja: ReadonlyMap<string, readonly EtatEcrit[]> | null) => etatsDansLesDossiersRanges(tx, auteur.entrepriseId, entrees, arrets, deja, change);
   const tracesDAvant = await lireLesRectifications(tx);
   const { parDossier: pieces } = await piecesDesDossiersRanges(tx, "9999-12-31", arrets, tracesDAvant);
   const lusAvant = await lire(null);
@@ -85,22 +99,23 @@ export async function enRectifiant<R>(tx: DbOrTx, auteur: AuteurDeLaCorrection, 
 
   // Corrigée, une entrée dit ce que sa dernière trace dit, et c'est d'elle que
   // part la suivante. Lues après le geste : il peut en contenir un autre.
-  const traces = dernieresRectifications(await lireLesRectifications(tx));
-  const avant = new Map([...lusAvant].filter(([cle]) => !traces.has(cle)));
-  const ids = new Set([...entrees.mouvements, ...entrees.achats]);
-  for (const [cle, t] of traces) if (t.apres && ids.has(idDeLEntree(cle))) avant.set(cle, t.apres);
+  const toutes = await lireLesRectifications(tx);
+  const traces = dernieresRectifications(toutes);
+  const avant = avecLeursTraces(lusAvant, traces, entrees);
+  const dits = new Map([...avant].map(([cle, e]) => [cle, [e]]));
+  for (const [cle, etats] of etatsParEntree(toutes)) if (avant.has(cle)) dits.set(cle, etats);
 
   if (entrees.achats.length > 0) {
     const dernierArret = new Date(Math.max(...arrets.map((a) => a.arreteLe.getTime())));
     await tx.update(achatsTva).set({ libereLe: null }).where(and(inArray(achatsTva.id, entrees.achats), gt(achatsTva.libereLe, dernierArret)));
   }
-  let apres = await lire(avant);
+  let apres = await lire(dits);
   const jamaisEcrits = [...apres].filter(([cle]) => !avant.has(cle) && !traces.has(cle));
   if (jamaisEcrits.length > 0) {
     const ceux = (sonAchat: boolean) => jamaisEcrits.filter(([, e]) => (e.achat !== null) === sonAchat).map(([cle]) => idDeLEntree(cle));
     await tx.update(achatsTva).set({ libereLe: sql`clock_timestamp()` }).where(inArray(achatsTva.id, ceux(true)));
     await tx.update(achatsTva).set({ payeNoteLe: sql`clock_timestamp()`, payeCorrigeLe: null }).where(inArray(achatsTva.id, ceux(false)));
-    apres = await lire(avant);
+    apres = await lire(dits);
   }
 
   for (const cle of new Set([...avant.keys(), ...apres.keys()])) {
@@ -126,11 +141,31 @@ export async function enRectifiant<R>(tx: DbOrTx, auteur: AuteurDeLaCorrection, 
   return r;
 }
 
+/** Ce que ces entrées disent aujourd'hui : la dernière correction de chacune, sinon ce que l'arrêté a écrit. */
+function avecLeursTraces(lus: ReadonlyMap<string, EtatEcrit>, traces: ReturnType<typeof dernieresRectifications>, t: EntreesTouchees): Map<string, EtatEcrit> {
+  const etats = new Map([...lus].filter(([cle]) => !traces.has(cle)));
+  const ids = new Set([...t.mouvements, ...t.achats]);
+  for (const [cle, r] of traces) if (r.apres && ids.has(idDeLEntree(cle))) etats.set(cle, r.apres);
+  return etats;
+}
+
+/**
+ * CE QUE CHAQUE ENTRÉE D'UN DOSSIER ARRÊTÉ ÉCRIT AUJOURD'HUI, par son
+ * identifiant : ce que l'écran de sa comptable montre, et ce qu'elle corrige.
+ * Le même état que la trace d'un geste, pour qu'« au lieu de » ne parte jamais
+ * d'un autre chiffre que celui qu'elle a sous les yeux.
+ */
+export async function etatsDUnDossier(tx: DbOrTx, dossier: { id: string; entrepriseId: string }, entrees: readonly { id: string; origine: "banque" | "ticket" }[], toutes: readonly Rectification[]): Promise<Map<string, EtatEcrit>> {
+  const t = { mouvements: entrees.filter((e) => e.origine === "banque").map((e) => e.id), achats: entrees.filter((e) => e.origine === "ticket").map((e) => e.id) };
+  const etats = avecLeursTraces(await etatsDansLesDossiersRanges(tx, dossier.entrepriseId, t, await lireLesArrets(tx), null, null), dernieresRectifications(toutes), t);
+  return new Map([...etats].flatMap(([cle, e]) => (cle.startsWith(`${dossier.id}:`) ? [[idDeLEntree(cle), e] as const] : [])));
+}
+
 const idDeLEntree = (cle: string) => cle.slice(cle.indexOf(":") + 1);
 
 /** Le même passage, pour un geste du patron. */
 export function lePatronRectifie<R>(tx: DbOrTx, ctx: Ctx, touchees: EntreesTouchees, geste: () => Promise<R>): Promise<R> {
-  return enRectifiant(tx, { entrepriseId: ctx.entrepriseId, utilisateurId: ctx.utilisateurId, comptable: null }, touchees, geste);
+  return enRectifiant(tx, lePatron(ctx), touchees, geste);
 }
 
 /** Le même, quand le geste change la réponse d'un virement : sa ligne de banque, si elle est au relevé, est ce qu'il change. */

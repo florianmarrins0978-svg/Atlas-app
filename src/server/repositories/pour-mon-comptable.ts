@@ -3,7 +3,7 @@ import type { PgUpdateSetSource } from "drizzle-orm/pg-core";
 import { withEntreprise } from "../db/with-entreprise";
 import type { DbOrTx } from "../db/client";
 import { achatsDistincts, achatsTva, devisRecus, factures, mouvementsBancaires, paiementsFacture, reglementsRetires, societesAchat, virementsRecus } from "../db/schema";
-import { refusDePasEncorePaye, type NatureAchat } from "@/lib/achat-tva";
+import { pourquoiMoinsQueLeTicket, refusDePasEncorePaye, regleDeLaTva, TVA_SOUS_LE_TOTAL, type NatureAchat, type RegleDeLaTva } from "@/lib/achat-tva";
 import type { MoyenDePaiement, MoyenPropose } from "@/lib/acomptes-facture";
 import { achatTenu, ecritureDeLaLigne, entreeSeuleDuTicket, etaitAPayer, paiementADire, paiementEnMots, payeHorsDeSonDossier, resteAPayer, type AchatDAilleurs, type ArretDesAchats, type EcritureDeLaLigne, type EntreeSeule, type TicketAPlacer } from "@/lib/achats-par-la-piece";
 import { achatsEnDouble, questionDeDouble, type AchatEnDouble, type QuestionDeDouble } from "@/lib/achat-en-double";
@@ -29,9 +29,9 @@ import {
 } from "@/lib/pour-mon-comptable";
 import { categoriesDuSens, estCleCompta, type CleCompta } from "@/lib/categories-comptables";
 import { natureDeLaCle } from "@/lib/type-de-fichier";
-import type { Ctx } from "./context";
-import { lePatronRectifie } from "./rectifications";
-import { LIGNE_ARRETEE, estFigee, lireLesArrets, type ArretEnBase } from "./dossiers-comptables";
+import { lePatron, type AuteurDeLaCorrection, type Ctx } from "./context";
+import { enRectifiant, lePatronRectifie } from "./rectifications";
+import { LIGNE_ARRETEE, dossierQuiRange, estFigee, lireLesArrets, type ArretEnBase } from "./dossiers-comptables";
 import { lireLaLiaison, reglementsARemettre, reglementsRemis, refusDuVirementRange, relierLaRemise } from "./banque";
 import { lireLesCorrections } from "./ecritures-correctives";
 import type { Correction } from "@/lib/ecritures-correctives";
@@ -63,6 +63,12 @@ export type TicketDeLaLigne = {
   photoNetteCle: string | null;
   /** La TVA due d'une facture autoliquidée (migration 0203), `null` sinon. */
   tvaAutoliquidee: string | null;
+  /** La TVA et le taux qu'il imprime ; `null` : non dits. */
+  tvaTicket: string | null;
+  tauxTva: string | null;
+  /** Comment sa TVA suit son total (`regleDeLaTva`), et pourquoi il en compte moins qu'il n'en imprime. */
+  regleTva: RegleDeLaTva;
+  moinsQueLeTicket: ReturnType<typeof pourquoiMoinsQueLeTicket>;
   /** « Pas encore payé » peut-il se dire de lui (`refusDePasEncorePaye`) ? */
   peutAttendre: boolean;
   /** Quand il a été saisi : c'est lui que « En double ? » compare. */
@@ -122,6 +128,8 @@ export type LigneDuReleve = {
   acompteRecu: AcompteDeLaLigne | null;
   /** Pour une entrée : la facture faite hors d'Atlas qu'il a jointe (migration 0150). */
   pieceJointe: { cle: string; nature: "photo" | "pdf"; total: string | null } | null;
+  /** La TVA que sa comptable a lue sur la pièce, quand aucun achat ne la porte (migration 0259). */
+  tvaLue: string | null;
   /**
    * Le montant de la pièce contre celui de la ligne. Une pièce jointe malgré
    * l'écart le porte pour toujours : le relevé, le dossier et le comptable le
@@ -169,6 +177,20 @@ export function ticketDeLaLigne(t: typeof achatsTva.$inferSelect): TicketDeLaLig
     lignesImprimees: t.lignesImprimees ?? null,
     photoNetteCle: t.photoNetteCle,
     tvaAutoliquidee: t.tvaAutoliquidee,
+    tvaTicket: t.tvaTicket,
+    tauxTva: t.tauxTva,
+    regleTva: regleDeLaTva({
+      nature: t.nature,
+      vehicule: t.vehicule,
+      repas: t.repas,
+      avecQui: t.avecQui,
+      pourquoi: t.pourquoi,
+      justificatif: Boolean(t.justificatif),
+      totalTtc: t.totalTtc === null ? null : Number(t.totalTtc),
+      tauxTva: t.tauxTva === null ? null : Number(t.tauxTva),
+      tvaTicket: Number(t.tvaTicket ?? t.tvaDeductible),
+    }),
+    moinsQueLeTicket: pourquoiMoinsQueLeTicket(t),
     saisiLe: t.createdAt,
     entreLe: t.libereLe ?? t.createdAt,
     peutAttendre: refusDePasEncorePaye({ autoliquidee: t.autoliquidation, aUnTotal: t.totalTtc !== null }) === null,
@@ -353,6 +375,7 @@ async function completer(tx: DbOrTx, lignes: (typeof mouvementsBancaires.$inferS
       factureEmise: emise,
       acompteRecu: acompte,
       pieceJointe: tient ? jointe : null,
+      tvaLue: tient ? l.tvaLue : null,
       // Ticket perdu, motif : pas de pièce, donc rien à comparer. Ne pas savoir
       // n'est pas un écart.
       ecart: totalDeLaPiece === null ? { genre: "inconnu" as const } : ecartDeMontant(l.montant, totalDeLaPiece),
@@ -508,6 +531,7 @@ export function ligneDuTicketSeul(t: TicketSeul, f: FenetreDuDossier, attentes: 
     factureEmise: null,
     acompteRecu: null,
     pieceJointe: null,
+    tvaLue: null,
     ecart: { genre: "inconnu" },
     // Le verdict de son comptable se rapporte à la pièce telle qu'elle était,
     // ou au paiement tel qu'il l'a dit : l'un ne remet pas l'autre à vérifier.
@@ -769,6 +793,30 @@ function codeDeLErreur(err: unknown): string | undefined {
 type LigneEnBase = typeof mouvementsBancaires.$inferSelect;
 
 /**
+ * UN GESTE SUR UNE LIGNE DE BANQUE : verrouillée d'abord, et passé par
+ * `enRectifiant`, qui garde ce qu'un dossier arrêté en avait écrit. `achats` :
+ * les pièces que le geste va lui relier. La ligne d'un dossier arrêté ne change
+ * plus pour le patron, sauf rejetée ; sa comptable, elle, la corrige elle-même.
+ */
+async function surUneLigne<R>(
+  tx: DbOrTx,
+  auteur: AuteurDeLaCorrection,
+  mouvementId: string,
+  achats: readonly string[],
+  geste: (ligne: LigneEnBase | undefined) => Promise<R | Refus>
+): Promise<R | Refus> {
+  return enRectifiant(tx, auteur, { mouvements: [mouvementId], achats }, async () => {
+    const [ligne] = await tx.select().from(mouvementsBancaires).where(eq(mouvementsBancaires.id, mouvementId)).for("update");
+    return geste(ligne);
+  });
+}
+
+/** Le refus d'une ligne arrêtée, pour qui n'a pas le droit de la corriger. */
+async function refusDeLaLigneArretee(tx: DbOrTx, auteur: AuteurDeLaCorrection, ligne: LigneEnBase): Promise<Refus | null> {
+  return auteur.comptable === null && (await estFigee(tx, ligne)) ? { ok: false, raison: LIGNE_ARRETEE } : null;
+}
+
+/**
  * Pose une justification. `controle` lit la ligne, VERROUILLÉE, dans la même
  * transaction que l'écriture : entre les deux, rien ne peut changer le montant
  * contre lequel la pièce a été comparée.
@@ -780,13 +828,11 @@ type JustificationAPoser = {
 };
 
 function poserDans(tx: DbOrTx, ctx: Ctx, mouvementId: string, { valeurs, seulementSiLibre, controle }: JustificationAPoser): Promise<Fait> {
-  return lePatronRectifie(tx, ctx, { mouvements: [mouvementId], achats: valeurs.achatId ? [valeurs.achatId] : [] }, async () => {
-    const [ligne] = await tx.select().from(mouvementsBancaires).where(eq(mouvementsBancaires.id, mouvementId)).for("update");
+  return surUneLigne(tx, lePatron(ctx), mouvementId, valeurs.achatId ? [valeurs.achatId] : [], async (ligne): Promise<Fait> => {
     if (!ligne || (seulementSiLibre && ligne.justification !== null)) {
       return { ok: false as const, raison: "Cette ligne n'existe plus, ou elle est déjà justifiée." };
     }
-    if (await estFigee(tx, ligne)) return { ok: false as const, raison: LIGNE_ARRETEE };
-    const refus = controle ? await controle(ligne, tx) : null;
+    const refus = (await refusDeLaLigneArretee(tx, lePatron(ctx), ligne)) ?? (controle ? await controle(ligne, tx) : null);
     if (refus) return refus;
     await tx.update(mouvementsBancaires).set(valeurs).where(eq(mouvementsBancaires.id, mouvementId));
     const retiree = ligne.pieceCle && ligne.pieceCle !== valeurs.pieceCle ? ligne.pieceCle : null;
@@ -807,7 +853,7 @@ async function poser(ctx: Ctx, mouvementId: string, justification: Justification
   }
 }
 
-const VIDE = { achatId: null, factureRecueId: null, motif: null, pieceCle: null, pieceNature: null, pieceTotal: null } as const;
+const VIDE = { achatId: null, factureRecueId: null, motif: null, pieceCle: null, pieceNature: null, pieceTotal: null, tvaLue: null } as const;
 
 /** Le refus d'une pièce qui ne tombe pas juste, sauf si le patron a dit de la joindre quand même. */
 function refusDEcart(ligne: LigneEnBase, totalDeLaPiece: string | null, malgreEcart: boolean): Refus | null {
@@ -985,22 +1031,67 @@ async function refusDuOui(tx: DbOrTx, cle: string): Promise<string | null> {
  * catégorie dit seulement où le comptable la range.
  */
 export async function poserCategorie(ctx: Ctx, mouvementId: string, cle: CleCompta | null): Promise<Fait> {
-  return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, (tx) =>
-    lePatronRectifie(tx, ctx, { mouvements: [mouvementId], achats: [] }, async (): Promise<Fait> => {
-      const [ligne] = await tx
-        .select({ id: mouvementsBancaires.id, sens: mouvementsBancaires.sens, jour: mouvementsBancaires.jour, createdAt: mouvementsBancaires.createdAt })
-        .from(mouvementsBancaires)
-        .where(eq(mouvementsBancaires.id, mouvementId))
-        .for("update");
-      if (!ligne) return { ok: false, raison: "Cette ligne n'existe pas." };
-      if (await estFigee(tx, ligne)) return { ok: false, raison: LIGNE_ARRETEE };
-      if (cle !== null && !categoriesDuSens(ligne.sens).includes(cle)) {
-        return { ok: false, raison: ligne.sens === "sortie" ? "Cette catégorie va à l'argent qui entre." : "Cette catégorie va à l'argent qui sort." };
-      }
-      await tx.update(mouvementsBancaires).set({ categorieComptable: cle }).where(eq(mouvementsBancaires.id, mouvementId));
-      return { ok: true };
-    })
-  );
+  return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, (tx) => rangerLaLigne(tx, lePatron(ctx), mouvementId, cle));
+}
+
+/** Le même geste, pour le patron comme pour sa comptable. */
+export function rangerLaLigne(tx: DbOrTx, auteur: AuteurDeLaCorrection, mouvementId: string, cle: CleCompta | null): Promise<Fait> {
+  return surUneLigne(tx, auteur, mouvementId, [], async (ligne): Promise<Fait> => {
+    if (!ligne) return { ok: false, raison: "Cette ligne n'existe pas." };
+    const refus = await refusDeLaLigneArretee(tx, auteur, ligne);
+    if (refus) return refus;
+    if (cle !== null && !categoriesDuSens(ligne.sens).includes(cle)) {
+      return { ok: false, raison: ligne.sens === "sortie" ? "Cette catégorie va à l'argent qui entre." : "Cette catégorie va à l'argent qui sort." };
+    }
+    await retoucherLaLigne(tx, ligne, { categorieComptable: cle });
+    return { ok: true };
+  });
+}
+
+/**
+ * LA TVA QUE SA COMPTABLE LIT SUR LA PIÈCE d'une ligne dont aucun achat ne
+ * porte les chiffres : une facture jointe dont Cause n'a pas lu les totaux.
+ * Ticket ou facture entrés aux achats, c'est l'achat qui la porte
+ * (`reprendreLAchat`). `null` : la pièce parle seule, comme avant.
+ */
+export function poserLaTvaLue(tx: DbOrTx, auteur: AuteurDeLaCorrection, mouvementId: string, tva: string | null): Promise<Fait> {
+  return surUneLigne(tx, auteur, mouvementId, [], async (ligne): Promise<Fait> => {
+    if (!ligne || ligne.sens !== "sortie" || (ligne.justification !== "facture" && ligne.justification !== "facture_hors_atlas")) {
+      return { ok: false, raison: "Cette ligne n'a pas de facture où lire une TVA." };
+    }
+    const refus = await refusDeLaLigneArretee(tx, auteur, ligne);
+    if (refus) return refus;
+    if (tva !== null && Number(tva) >= Number(ligne.montant)) return { ok: false, raison: TVA_SOUS_LE_TOTAL };
+    await retoucherLaLigne(tx, ligne, { tvaLue: tva });
+    return { ok: true };
+  });
+}
+
+/**
+ * « Remettre comme avant » : la ligne reprend le classement et la TVA d'avant
+ * la correction de sa comptable. Le patron le peut dans un dossier arrêté : il
+ * ne fait que rendre ce qu'il y avait écrit.
+ */
+export function remettreLaLigne(tx: DbOrTx, auteur: AuteurDeLaCorrection, mouvementId: string, avant: Pick<LigneEnBase, "categorieComptable" | "tvaLue">): Promise<Fait> {
+  return surUneLigne(tx, auteur, mouvementId, [], async (ligne): Promise<Fait> => {
+    if (!ligne) return { ok: false, raison: "Cette ligne n'existe pas." };
+    await retoucherLaLigne(tx, ligne, avant);
+    return { ok: true };
+  });
+}
+
+/**
+ * Une ligne dont le classement ou la TVA change sans que sa pièce bouge. Dans
+ * un dossier arrêté, elle revient à sa comptable « corrigée »
+ * (`etatDeVerification`), comme un ticket (`retoucher`) ; dans celui en cours,
+ * rien ne s'ajoute à ce qu'elle a déjà vu passer (`enCoursDepuis`).
+ */
+async function retoucherLaLigne(tx: DbOrTx, ligne: LigneEnBase, valeurs: Pick<PgUpdateSetSource<typeof mouvementsBancaires>, "categorieComptable" | "tvaLue">): Promise<void> {
+  const rangee = (await dossierQuiRange(tx, ligne.jour, ligne.createdAt)) !== null;
+  await tx
+    .update(mouvementsBancaires)
+    .set({ ...valeurs, ...(rangee ? { justifieLe: new Date() } : {}) })
+    .where(eq(mouvementsBancaires.id, ligne.id));
 }
 
 /** Défaire : la ligne revient « à justifier », le ticket redevient libre. */

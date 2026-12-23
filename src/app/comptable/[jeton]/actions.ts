@@ -1,7 +1,9 @@
 "use server";
 
-import { poserVerdictParJeton, renvoyerParJeton } from "@/server/repositories/verification-comptable";
+import { LIEN_FERME, parLeLien, poserVerdictParJeton, renvoyerParJeton } from "@/server/repositories/verification-comptable";
 import { signerEtPrevenir } from "@/server/attestation-comptable";
+import type { CorrectionDemandee } from "@/lib/corriger-une-ligne";
+import { corrigerDepuisSonEcran, direDepuisSonEcran, type CorrectionRendue } from "./corriger-depuis-son-ecran";
 import { envoyerCourriel } from "@/server/courriel";
 import type { Conclusion } from "@/lib/attestation-comptable";
 import { lireLeRenvoi } from "@/lib/retour-comptable";
@@ -9,14 +11,29 @@ import { logger } from "@/server/logger";
 import { verifierLimite, LIMITES } from "@/server/rate-limit";
 import { horsProductionReelle, sourceDuVisiteur } from "@/server/source-visiteur";
 import { SOURCE_NON_ETABLIE } from "@/lib/source-visiteur";
-import { refusDuVerdict, type VerdictDuComptable } from "@/lib/pour-mon-comptable";
+import { refusDuVerdict, TROP_D_APPUIS, type VerdictDuComptable } from "@/lib/pour-mon-comptable";
 import { declarerLEcriture } from "@/server/declarer-l-ecriture";
 
+type Limite = { max: number; fenetreMs: number };
+
 /**
- * LE VERDICT DU COMPTABLE — la seule écriture de sa page, ouverte SANS
- * session. Bornée en cadence par le mécanisme central, comme la réponse au
- * devis et l'accusé de la facture (`factures/[jeton]/actions.ts`).
+ * Sa page est ouverte SANS session : chaque écriture est bornée en cadence, par
+ * lien et par visiteur, comme la réponse au devis et l'accusé de la facture
+ * (`factures/[jeton]/actions.ts`).
  */
+async function cadenceTenue(geste: string, jeton: string, parLien: Limite, parSource: Limite): Promise<boolean> {
+  const source = await sourceDuVisiteur(horsProductionReelle());
+  const seuils: Array<readonly [string, Limite]> = [[`${geste}:${jeton}`, parLien]];
+  // Seulement si la source est établie : sans `ATLAS_PROXY_SAUTS`, tous les
+  // visiteurs partagent un seul seau (la leçon de F9, `factures/[jeton]`).
+  if (source !== SOURCE_NON_ETABLIE) seuils.push([`${geste}:source:${source}`, parSource]);
+  for (const [cle, limite] of seuils) {
+    if (!(await verifierLimite(cle, limite)).autorise) return false;
+  }
+  return true;
+}
+
+/** LE VERDICT DU COMPTABLE, sur une ligne de son dossier. */
 export async function poserVerdictAction(
   jeton: string,
   ligneId: string,
@@ -26,14 +43,7 @@ export async function poserVerdictAction(
   const illisible = refusDuVerdict(verdict, ligneId);
   if (illisible) return { ok: false, raison: illisible };
 
-  const source = await sourceDuVisiteur(horsProductionReelle());
-  const seuils: Array<readonly [string, { max: number; fenetreMs: number }]> = [[`verdict-comptable:${jeton}`, LIMITES.verdictComptable]];
-  // Seulement si la source est établie : sans `ATLAS_PROXY_SAUTS`, tous les
-  // visiteurs partagent un seul seau (la leçon de F9, `factures/[jeton]`).
-  if (source !== SOURCE_NON_ETABLIE) seuils.push([`verdict-comptable:source:${source}`, LIMITES.verdictComptableParSource]);
-  for (const [cle, limite] of seuils) {
-    if (!(await verifierLimite(cle, limite)).autorise) return { ok: false, raison: "Trop d'appuis d'un coup. Réessayez dans une minute." };
-  }
+  if (!(await cadenceTenue("verdict-comptable", jeton, LIMITES.verdictComptable, LIMITES.verdictComptableParSource))) return { ok: false, raison: TROP_D_APPUIS };
 
   try {
     const r = await poserVerdictParJeton(jeton, ligneId, verdict, typeof note === "string" ? note : null);
@@ -48,6 +58,20 @@ export async function poserVerdictAction(
 }
 
 /**
+ * ELLE CORRIGE LA LIGNE, ou dit où sa correction s'écrit : la même serrure et
+ * la même cadence que son verdict, dont c'est la suite.
+ */
+export async function corrigerLaLigneAction(jeton: string, ligneId: string, correction: CorrectionDemandee): Promise<CorrectionRendue> {
+  if (!(await cadenceTenue("verdict-comptable", jeton, LIMITES.verdictComptable, LIMITES.verdictComptableParSource))) return { ok: false, raison: TROP_D_APPUIS };
+  return corrigerDepuisSonEcran({ porte: parLeLien(jeton, new Date()), fermee: LIEN_FERME }, ligneId, correction);
+}
+
+export async function direOuSEcritAction(jeton: string, ligneId: string, ailleurs: boolean): Promise<CorrectionRendue> {
+  if (!(await cadenceTenue("verdict-comptable", jeton, LIMITES.verdictComptable, LIMITES.verdictComptableParSource))) return { ok: false, raison: TROP_D_APPUIS };
+  return direDepuisSonEcran({ porte: parLeLien(jeton, new Date()), fermee: LIEN_FERME }, ligneId, ailleurs);
+}
+
+/**
  * L'ATTESTATION SIGNÉE — sa planche du 27 octobre 2026. Ouverte sans session,
  * comme le verdict : le jeton est la garde, la cadence est bornée, et tout ce
  * que le navigateur envoie se relit (`signerEtPrevenir`).
@@ -57,11 +81,8 @@ export async function signerAttestationAction(
   saisie: { conclusion: unknown; observations: unknown; signataire: Record<string, unknown> },
   signature: string
 ): Promise<{ ok: true; conclusion: Conclusion; signeLe: string } | { ok: false; raison: string }> {
-  const source = await sourceDuVisiteur(horsProductionReelle());
-  const seuils: Array<readonly [string, { max: number; fenetreMs: number }]> = [[`attestation-comptable:${jeton}`, LIMITES.attestationComptable]];
-  if (source !== SOURCE_NON_ETABLIE) seuils.push([`attestation-comptable:source:${source}`, LIMITES.attestationComptableParSource]);
-  for (const [cle, limite] of seuils) {
-    if (!(await verifierLimite(cle, limite)).autorise) return { ok: false, raison: "Trop de signatures d'un coup. Réessayez dans quelques minutes." };
+  if (!(await cadenceTenue("attestation-comptable", jeton, LIMITES.attestationComptable, LIMITES.attestationComptableParSource))) {
+    return { ok: false, raison: "Trop de signatures d'un coup. Réessayez dans quelques minutes." };
   }
 
   try {
@@ -85,11 +106,8 @@ export async function renvoyerAction(jeton: string, saisie: { message: unknown; 
   const lu = lireLeRenvoi({ message: saisie?.message, email: saisie?.email });
   if (!lu.ok) return lu;
 
-  const source = await sourceDuVisiteur(horsProductionReelle());
-  const seuils: Array<readonly [string, { max: number; fenetreMs: number }]> = [[`retour-comptable:${jeton}`, LIMITES.retourComptable]];
-  if (source !== SOURCE_NON_ETABLIE) seuils.push([`retour-comptable:source:${source}`, LIMITES.retourComptableParSource]);
-  for (const [cle, limite] of seuils) {
-    if (!(await verifierLimite(cle, limite)).autorise) return { ok: false, raison: "Trop de renvois d'un coup. Réessayez dans quelques minutes." };
+  if (!(await cadenceTenue("retour-comptable", jeton, LIMITES.retourComptable, LIMITES.retourComptableParSource))) {
+    return { ok: false, raison: "Trop de renvois d'un coup. Réessayez dans quelques minutes." };
   }
 
   try {

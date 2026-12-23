@@ -3,13 +3,13 @@
 import { declarerLEcriture } from "@/server/declarer-l-ecriture";
 import { getCurrentCtx } from "@/server/session-ctx";
 import { exigerProprietaire } from "@/server/autorisation";
-import { poserNumerosDeCompte, rendreLesNumerosProposes } from "@/server/repositories/entreprises";
-import { estCleCompta, type CleCompta } from "@/lib/categories-comptables";
+import { poserLeCompteDuPatron, poserNumerosDeCompte, rendreLesNumerosProposes } from "@/server/repositories/entreprises";
+import { estCleCompta, lireIntitule, type CleCompta } from "@/lib/categories-comptables";
 
 export type Resultat = { ok: true; numero?: string } | { ok: false; raison: string };
 
-/** Change le numéro d'une catégorie ; `null` le rend à celui de Cause. Le patron seul. */
-export async function poserNumeroAction(cle: string, saisie: string | null): Promise<Resultat> {
+/** Le numéro et l'intitulé d'une catégorie, relus par la même règle que sous une ligne de sa comptable (`lireLaCorrection`). Le patron seul. */
+export async function poserCompteAction(cle: string, numero: string, intitule: string | null): Promise<Resultat> {
   const ctx = await getCurrentCtx();
   try {
     await exigerProprietaire(ctx, "changer un numéro de compte");
@@ -18,7 +18,7 @@ export async function poserNumeroAction(cle: string, saisie: string | null): Pro
   }
   if (!estCleCompta(cle)) return { ok: false, raison: "Cette catégorie n'existe pas." };
   try {
-    const r = await poserNumerosDeCompte(ctx, { [cle]: saisie });
+    const r = await poserLeCompteDuPatron(ctx, cle, { numero, intitule: lireIntitule(intitule) });
     if (!r.ok) return r;
     declarerLEcriture();
     return { ok: true, numero: r.numeros[cle] };

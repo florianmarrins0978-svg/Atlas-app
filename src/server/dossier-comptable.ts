@@ -1,5 +1,5 @@
 import { arretQuiRange, gardeJusquAu, refusDArret, refusDExercice, refusDuDossierCompose, type FenetreDuDossier } from "@/lib/pour-mon-comptable";
-import type { CleCompta } from "@/lib/categories-comptables";
+import { libelleDuCompte, type CleCompta } from "@/lib/categories-comptables";
 import type { FormeDuDossier } from "@/lib/acces-comptable";
 import { fichiersDuDossierArrete } from "@/lib/zip-du-dossier";
 import { MOIS_FIN_PAR_DEFAUT } from "@/lib/exercice";
@@ -7,7 +7,7 @@ import { encaisseDuDossier, refusDeLaCaisse, registreDesVentes, acompteFige, reg
 import { correctionsDuDossier, entreParSaLigne, entreeDuReglement, ligneDuReglement, type LigneDuReglement } from "@/lib/ecritures-correctives";
 import { cleDeLEntree, dernieresRectifications, marcheAvecLesRectifications, memeEtat, rectificationsDuDossier, rectificationsEcrites, type LigneRectifiee, type PiecesDuDossier, type ReglagesDuDossier } from "@/lib/rectifications";
 import { annulationsAuRegistre } from "@/lib/annulations-au-registre";
-import { ecrituresDuDossier, ecrituresEquilibrees, enIso885915, libelleDuCompte, memesEcritures, texteDuFec } from "@/lib/fec-import";
+import { ecrituresDuDossier, ecrituresEquilibrees, enIso885915, memesEcritures, texteDuFec } from "@/lib/fec-import";
 import { feuillesDuDossier } from "@/lib/excel-du-dossier";
 import { ecrireClasseur, type Feuille } from "@/lib/xlsx";
 import { jourIso } from "@/lib/jour";

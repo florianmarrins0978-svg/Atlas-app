@@ -2,9 +2,9 @@ import type { CompteDuPaiement } from "./achats-par-la-piece";
 import { nomDuDossierArrete } from "./annulations-au-registre";
 import { enMinuscule } from "./capitale";
 import { centimesEnEuros } from "./euros";
-import { nomCategorie, type CleCompta, type IntitulesDesComptes, type NumerosChoisis } from "./categories-comptables";
+import { libelleDuCompte, nomCategorie, type CleCompta, type IntitulesDesComptes, type NumerosChoisis } from "./categories-comptables";
 import { marcheDeLaCaisse, type LigneComptable, type MouvementDeCaisse } from "./dossier-du-comptable";
-import { ecrituresDuDossier, libelleDuCompte, type ComptesDuDossier } from "./fec-import";
+import { ecrituresDuDossier, type ComptesDuDossier } from "./fec-import";
 import { jourNumerique } from "./jour";
 import { dansLeDossier, type FenetreDuDossier } from "./pour-mon-comptable";
 
@@ -38,6 +38,16 @@ export type PiecesDuDossier = Record<string, { ref: string; jour: string }>;
 /** Ce qu'une entrée met sur un compte, débit moins crédit, en centimes. */
 export type NetDuCompte = { compte: string; lib: string; aux: string; auxLib: string; montant: number };
 
+/**
+ * Ce que la base gardait derrière l'entrée, tel quel : de quoi « Remettre comme
+ * avant » sans rien recalculer. Rien n'en est écrit dans un fichier.
+ */
+export type SaisiDeLEntree = {
+  categorie: CleCompta | null;
+  tvaLue: string | null;
+  ticket: { fournisseur: string; totalTtc: string | null; tauxTva: string | null; tvaTicket: string | null; tvaDeductible: string; tvaAutoliquidee: string | null } | null;
+};
+
 /** Une entrée telle qu'un FEC l'écrit : ce que son comptable en lit, et ce qu'elle met sur chaque compte. */
 export type EtatEcrit = {
   ref: string;
@@ -68,6 +78,7 @@ export type EtatEcrit = {
   caisse: { compte: string; achat: number; depot: number };
   /** L'achat que l'entrée écrit, tel que Ma TVA le compte ; `null` : elle n'en écrit aucun. */
   achat: { id: string; jour: string; deductible: number; autoliquidee: number; base: number } | null;
+  saisi: SaisiDeLEntree;
 };
 
 const cleDuNet = (n: Pick<NetDuCompte, "compte" | "aux">) => `${n.compte} ${n.aux}`;
@@ -120,7 +131,7 @@ export function netsDeLaLigne(l: LigneComptable, x: ReglagesDUneLigne): NetDuCom
 }
 
 /** L'état d'une ligne, tel que son dossier l'écrit. L'apport d'un achat en espèces se compte à part. */
-export function etatDeLaLigne(l: LigneComptable, x: ReglagesDUneLigne, achat: EtatEcrit["achat"]): EtatEcrit {
+export function etatDeLaLigne(l: LigneComptable, x: ReglagesDUneLigne, { achat, saisi }: Pick<EtatEcrit, "achat" | "saisi">): EtatEcrit {
   return {
     ref: l.ref,
     jour: l.jour,
@@ -139,6 +150,7 @@ export function etatDeLaLigne(l: LigneComptable, x: ReglagesDUneLigne, achat: Et
     comptes: netsDeLaLigne(l.sansLigne ? { ...l, sansLigne: { ...l.sansLigne, apport: 0 } } : l, x),
     caisse: { compte: x.comptes.caisse, achat: l.sansLigne?.paiement === "caisse" ? l.ttc : 0, depot: l.cle === "especesDeposees" ? l.ttc : 0 },
     achat,
+    saisi,
   };
 }
 
@@ -195,10 +207,57 @@ export type LigneRectifiee = {
   caisse: { compte: string; achat: number; depot: number };
 };
 
-function reunir(rangees: readonly Rectification[]): LigneRectifiee[] {
+/** Les corrections de chaque entrée, dans l'ordre où elles ont été faites. */
+function parEntree(rangees: readonly Rectification[]): Map<string, Rectification[]> {
   const par = new Map<string, Rectification[]>();
   for (const r of [...rangees].sort((a, b) => a.saisieLe.getTime() - b.saisieLe.getTime())) par.set(cleDeLEntree(r), [...(par.get(cleDeLEntree(r)) ?? []), r]);
-  return [...par].map(([cle, suite]) => {
+  return par;
+}
+
+/** Tout ce qu'une entrée corrigée a dit, de son arrêt à aujourd'hui. */
+export function etatsParEntree(toutes: readonly Rectification[]): Map<string, EtatEcrit[]> {
+  return new Map([...parEntree(toutes)].map(([cle, suite]) => [cle, [suite[0]!.avant, ...suite.map((r) => r.apres)].filter((e) => e !== null)]));
+}
+
+/** Qui a eu le dernier mot sur une entrée corrigée, et ce qu'il y a changé, de son premier geste au dernier. */
+export type DerniereMain = Pick<Rectification, "dossierId" | "mouvementId" | "achatId" | "comptable" | "dansLArrete" | "jour" | "avant" | "apres"> & { cle: string; faiteLe: Date };
+
+/**
+ * QUI A CORRIGÉ EN DERNIER, le patron ou sa comptable, entrée par entrée : ce
+ * que l'un lit de l'autre, et ce que « Remettre comme avant » défait (`avant`).
+ * Remise comme avant, la correction n'en est plus une.
+ */
+export function dernieresMains(toutes: readonly Rectification[]): DerniereMain[] {
+  return [...parEntree(toutes)].flatMap(([cle, suite]) => {
+    const { dossierId, mouvementId, achatId, comptable, dansLArrete, jour, apres, saisieLe } = suite.at(-1)!;
+    const { avant } = suite[suite.findLastIndex((r) => (r.comptable === null) !== (comptable === null)) + 1]!;
+    return memeEtat(avant, apres) ? [] : [{ cle, dossierId, mouvementId, achatId, comptable, dansLArrete, jour, avant, apres, faiteLe: saisieLe }];
+  });
+}
+
+/**
+ * Où une correction qui n'est pas dans les fichiers de l'arrêté s'écrira, tant
+ * que le dossier suivant n'est pas arrêté : dans celui-ci, ou nulle part si sa
+ * comptable l'a déjà faite dans son logiciel. Écrite, elle ne se choisit plus.
+ *
+ * `ids` : les gestes qui ont reçu la même réponse que le dernier. Une première
+ * correction déjà faite chez elle ne revient pas avec la seconde.
+ */
+export function corrigeesAuChoix(toutes: readonly Rectification[], dernierArret: Date): Map<string, { ids: string[]; ailleurs: boolean }> {
+  const quand = (r: Rectification) => r.ailleursLe?.getTime() ?? null;
+  return new Map(
+    [...parEntree(toutes.filter((r) => !r.dansLArrete && r.saisieLe > dernierArret))].flatMap(([cle, suite]) => {
+      const memes = suite.filter((r) => quand(r) === quand(suite.at(-1)!));
+      return ceQuiABouge(memes).length > 0 ? [[cle, { ids: memes.map((r) => r.id), ailleurs: quand(memes[0]!) !== null }] as const] : [];
+    })
+  );
+}
+
+/** Ce que ces corrections d'une même entrée changent sur chaque compte. */
+const ceQuiABouge = (suite: readonly Rectification[]): NetDuCompte[] => additionner(suite.flatMap((r) => [...opposes(r.avant?.comptes ?? []), ...(r.apres?.comptes ?? [])]));
+
+function reunir(rangees: readonly Rectification[]): LigneRectifiee[] {
+  return [...parEntree(rangees)].map(([cle, suite]) => {
     const avant = suite[0]!.avant;
     const derniere = suite.at(-1)!;
     // Geste par geste, et non du premier au dernier : celui que son comptable
@@ -212,7 +271,7 @@ function reunir(rangees: readonly Rectification[]): LigneRectifiee[] {
       jour: derniere.jour,
       avant,
       apres: derniere.apres,
-      comptes: additionner(suite.flatMap((r) => [...opposes(r.avant?.comptes ?? []), ...(r.apres?.comptes ?? [])])),
+      comptes: ceQuiABouge(suite),
       caisse: { compte: nomme.caisse.compte, achat: somme((e) => e.caisse.achat), depot: somme((e) => e.caisse.depot) },
     };
   });

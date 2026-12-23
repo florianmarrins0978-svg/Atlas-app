@@ -222,25 +222,47 @@ export function lireNumeroDeCompte(v: unknown): { ok: true; numero: string } | {
 export function numerosApres(
   choisis: NumerosChoisis,
   s: Situation,
-  changements: Partial<Record<CleCompta, string | null>>
+  changements: Partial<Record<CleCompta, string>>
 ): { ok: true; choisis: NumerosChoisis; numeros: Partial<Record<CleCompta, string>> } | { ok: false; raison: string } {
   const apres: NumerosChoisis = { ...choisis };
   const numeros: Partial<Record<CleCompta, string>> = {};
-  for (const [cle, saisie] of Object.entries(changements) as [CleCompta, string | null | undefined][]) {
+  for (const [cle, saisie] of Object.entries(changements) as [CleCompta, string | undefined][]) {
     if (!estCleCompta(cle) || saisie === undefined) continue;
-    const propose = compteSuggere(cle, s);
-    if (saisie === null) {
-      delete apres[cle];
-      numeros[cle] = propose;
-      continue;
-    }
     const lu = lireNumeroDeCompte(saisie);
     if (!lu.ok) return lu;
-    if (lu.numero === propose) delete apres[cle];
+    if (lu.numero === compteSuggere(cle, s)) delete apres[cle];
     else apres[cle] = lu.numero;
     numeros[cle] = lu.numero;
   }
   return { ok: true, choisis: apres, numeros };
+}
+
+/**
+ * L'intitulé d'un compte, tel qu'il se lit partout : celui qu'on lui a donné,
+ * celui du plan comptable, sinon le nom de la catégorie qui l'emploie.
+ */
+export function libelleDuCompte(compte: string, cle?: CleCompta, intitules: IntitulesDesComptes = {}): string {
+  return intitules[compte] ?? intituleDuCompte(compte) ?? (cle ? nomCategorie(cle) : `Compte ${compte}`);
+}
+
+/** Une catégorie, le numéro et l'intitulé qu'on lui donne. */
+export type CompteChange = { cle: CleCompta; numero: string; intitule: string };
+
+/**
+ * Le compte d'une catégorie qu'une entrée porte à elle seule se corrige dans
+ * l'arrêté qui l'a écrit. Celui des clients, des fournisseurs, de la TVA ou de
+ * l'attente vient d'autres écritures : son numéro change dans les prochains.
+ */
+export const compteDeLaLigneSeule = (cle: CleCompta): boolean => familleDe(cle) !== "tiers" && familleDe(cle) !== "tva" && cle !== "aClasser";
+
+/**
+ * Les intitulés après un changement. Vide, ou celui que le compte avait déjà de
+ * lui-même, rend le sien : en garder une copie figerait un nom que rien n'a
+ * choisi (`numerosApres`).
+ */
+export function intitulesApres(choisis: IntitulesDesComptes, compte: string, cle: CleCompta, saisie: string | null): IntitulesDesComptes {
+  const autres = Object.fromEntries(Object.entries(choisis).filter(([numero]) => numero !== compte));
+  return saisie === null || saisie === libelleDuCompte(compte, cle) ? autres : { ...autres, [compte]: saisie };
 }
 
 /**
@@ -252,6 +274,18 @@ export function avisSurLeNumero(cle: CleCompta, numero: string, s: Situation): s
   if (numero.charAt(0) === attendu) return null;
   return `Cause proposait un compte de classe ${attendu} : vérifiez avec votre comptable.`;
 }
+
+/** Une catégorie que la feuille propose, avec le numéro qui partira chez le comptable. */
+export type ChoixDeCategorie = { cle: CleCompta; nom: string; numero: string; famille: Famille };
+
+/** Ce que la feuille des catégories propose, selon le sens de l'argent : chez le patron comme chez sa comptable. */
+export function choixDesCategories(s: Situation, choisis: NumerosChoisis): Record<"entree" | "sortie", ChoixDeCategorie[]> {
+  const choix = (sens: "entree" | "sortie") => categoriesDuSens(sens).map((cle) => ({ cle, nom: nomCategorie(cle), numero: numeroDuCompte(cle, s, choisis), famille: familleDe(cle) }));
+  return { entree: choix("entree"), sortie: choix("sortie") };
+}
+
+/** Les comptes de l'entreprise : sa situation, les numéros et les intitulés qu'elle a choisis. */
+export type ComptesDeLEntreprise = { situation: Situation; choisis: NumerosChoisis; intitules: IntitulesDesComptes };
 
 /**
  * LA CATÉGORIE QU'UNE LIGNE PREND D'ELLE-MÊME, avant tout choix du patron.

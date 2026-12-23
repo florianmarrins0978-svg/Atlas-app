@@ -21,12 +21,12 @@ export const dynamic = "force-dynamic";
 export default async function NumerosDeComptePage() {
   await garderLaPage();
   const ctx = await getCurrentCtx();
-  const [patron, { situation, choisis }] = await Promise.all([estProprietaire(ctx), numerosDesComptes(ctx)]);
+  const [patron, comptes] = await Promise.all([estProprietaire(ctx), numerosDesComptes(ctx)]);
   return (
     <div style={{ backgroundColor: colors.cream, color: colors.ink, fontFamily: font.body, minHeight: "100%" }}>
       <div className="pb-24">
         <EnTeteEcran allure="soignee" titre="Numéros de compte" retour={{ href: "/reglages", libelle: "Retour aux réglages" }} />
-        <NumerosDeCompte patron={patron} situation={situation} choisis={choisis} />
+        <NumerosDeCompte patron={patron} comptes={comptes} />
       </div>
     </div>
   );

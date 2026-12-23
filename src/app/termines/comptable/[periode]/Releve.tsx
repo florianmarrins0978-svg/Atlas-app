@@ -6,7 +6,8 @@ import { COULEUR_CATEGORIE, NOM_CATEGORIE, ORDRE_CATEGORIES } from "@/lib/couleu
 import type { Categorie } from "@/lib/pour-mon-comptable";
 import BottomSheet from "@/components/atlas/BottomSheet";
 import { delierAction, poserCategorieAction } from "../actions";
-import { FAMILLES, NOM_FAMILLE, type CleCompta, type Famille } from "@/lib/categories-comptables";
+import type { ChoixDeCategorie, CleCompta } from "@/lib/categories-comptables";
+import FeuilleDesCategories from "@/components/atlas/FeuilleDesCategories";
 import Icone, { type NomIcone } from "@/components/atlas/IconeTrait";
 import CarteARegarder from "../CarteARegarder";
 import type { ARegarder, Facture } from "../a-regarder";
@@ -34,9 +35,6 @@ export type LigneAffichee = {
    */
   compta: { cle: CleCompta; nom: string; numero: string; choisie: boolean; origine: "banque" | "ticket" } | null;
 };
-
-/** Une catégorie qu'une ligne peut prendre, avec le numéro qui partira chez le comptable. */
-export type ChoixDeCategorie = { cle: CleCompta; nom: string; numero: string; famille: Famille };
 
 type Filtre = "tout" | "manque" | Categorie;
 
@@ -261,64 +259,22 @@ export default function Releve({
 
       <BottomSheet open={rangee !== null} onBackdropClick={() => setRangee(null)}>
         {rangee?.compta && (
-          <div role="dialog" aria-modal="true" aria-label="La catégorie de la ligne" data-atlas="feuille-categories">
-            <p className="text-[22px] leading-[1.25]" style={{ fontFamily: font.display }}>
-              {rangee.libelle}
-            </p>
-            <p className="mt-1 text-[15px]" style={{ color: colors.inkSoft }}>
-              {rangee.jour}, {rangee.montant}
-            </p>
-            {FAMILLES.map((famille) => {
-              const cles = choix[rangee.sens].filter((c) => c.famille === famille);
-              if (cles.length === 0) return null;
-              return (
-                <div key={famille} className="mt-5">
-                  <p className="mb-1.5 text-[13px] font-semibold uppercase" style={{ color: colors.or, letterSpacing: "0.12em" }}>
-                    {NOM_FAMILLE[famille]}
-                  </p>
-                  <ul>
-                    {cles.map((c, i) => {
-                      const pris = rangee.compta?.cle === c.cle;
-                      return (
-                        <li key={c.cle} style={i > 0 ? { boxShadow: `inset 0 1px 0 ${colors.line}` } : undefined}>
-                          <button
-                            type="button"
-                            disabled={enCours}
-                            aria-pressed={pris}
-                            onClick={() => ranger(rangee, rangee.compta!.origine, c.cle)}
-                            className={`flex min-h-[52px] w-full items-center justify-between gap-3 text-left text-[16px] ${pris ? "font-semibold" : ""}`}
-                            style={{ color: colors.ink }}
-                            data-atlas={`categorie-${c.cle}`}
-                          >
-                            <span className="flex items-center gap-2.5">
-                              {pris && <Icone nom="coche" taille={18} epaisseur={2.2} />}
-                              {c.nom}
-                            </span>
-                            <span className="tabular-nums" style={{ color: colors.orTexte }}>
-                              {c.numero}
-                            </span>
-                          </button>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                </div>
-              );
-            })}
-            {refus && (
-              <p role="alert" className="mt-3 rounded-[12px] px-3.5 py-2.5 text-center text-[14px]" style={{ backgroundColor: colors.carteRougeFond, color: colors.carteRougeTexte }}>
-                {refus}
-              </p>
-            )}
+          <FeuilleDesCategories
+            titre={rangee.libelle}
+            sous={`${rangee.jour}, ${rangee.montant}`}
+            choix={choix[rangee.sens]}
+            prise={rangee.compta.cle}
+            enCours={enCours}
+            refus={refus}
+            choisir={(cle) => ranger(rangee, rangee.compta!.origine, cle)}
+            fermer={() => setRangee(null)}
+          >
             {rangee.compta.choisie && (
               <button type="button" disabled={enCours} onClick={() => ranger(rangee, rangee.compta!.origine, null)} className="mt-4 min-h-[48px] w-full text-[16px] font-semibold" style={{ color: colors.orTexte }} data-atlas="categorie-de-la-piece">
                 Reprendre celle que dit la pièce
               </button>
             )}
-            <button type="button" onClick={() => setRangee(null)} className="mt-0.5 min-h-[48px] w-full text-[16px] font-medium" style={{ color: colors.inkSoft }}>
-              Fermer
-            </button>
-          </div>
+          </FeuilleDesCategories>
         )}
       </BottomSheet>
     </>

@@ -2,7 +2,7 @@ import { eq, inArray } from "drizzle-orm";
 import type { DbOrTx } from "../db/client";
 import { achatsTva, dossiersComptables, entreprises } from "../db/schema";
 import { arretQuiRange, avantLeDossier, fenetreDuDossierRange, libelleMotif, motDeLAcompte, texteDeLaLigne, titreDeLaPiece, type FenetreDuDossier } from "@/lib/pour-mon-comptable";
-import { categorieDeLaLigneComptable, familleDe, lireIntitules, lireNumerosChoisis, numeroDuCompte, situationDe, type CleCompta, type IntitulesDesComptes } from "@/lib/categories-comptables";
+import { categorieDeLaLigneComptable, compteDeLaLigneSeule, lireIntitules, lireNumerosChoisis, numeroDuCompte, situationDe, type CleCompta, type CompteChange, type IntitulesDesComptes } from "@/lib/categories-comptables";
 import {
   cleDeLaTva,
   enCentimes,
@@ -31,6 +31,7 @@ import {
   type PiecesDuDossier,
   type Rectification,
   type ReglagesDuDossier,
+  type SaisiDeLEntree,
 } from "@/lib/rectifications";
 import type { ArretEnBase } from "./dossiers-comptables";
 import {
@@ -109,6 +110,8 @@ function justificatifDe(l: LigneDuReleve): { genre: Justificatif; mots: string }
 }
 
 function chiffresDe(l: LigneDuReleve): ChiffresDeLaPiece {
+  // Lue par sa comptable sur la pièce, elle est celle de cette ligne : rien à ramener au payé.
+  if (l.tvaLue !== null) return { genre: "ticket", tva: enCentimes(l.tvaLue), ttc: null };
   if (l.justification === "ticket" && l.ticket) {
     const ttc = l.ticket.totalTtc === null ? null : enCentimes(l.ticket.totalTtc);
     // Autoliquidée, la facture ne porte aucune TVA payée : sa déductible est
@@ -123,8 +126,8 @@ function chiffresDe(l: LigneDuReleve): ChiffresDeLaPiece {
   return { genre: "aucune" };
 }
 
-/** La catégorie d'une ligne du relevé : la même pour le dossier et pour la caisse d'avant lui. */
-function categorieDe(l: LigneDuReleve): CleCompta {
+/** La catégorie d'une ligne du relevé : la même pour le dossier, la caisse d'avant lui, son écran et celui de sa comptable. */
+export function categorieEcrite(l: LigneDuReleve): CleCompta {
   return categorieDeLaLigneComptable({
     sens: l.sens,
     justification: l.justification,
@@ -145,7 +148,7 @@ export function ligneComptable(l: LigneDuReleve, ref: string, x: Contexte, ecrit
   // Le paiement d'un ticket écrit dans un autre dossier, par sa ligne ou par
   // « Je l'ai payée », n'est pas une charge : il solde le fournisseur, sans TVA.
   const dAilleurs = achatDAilleurs(ecriture);
-  const cle = dAilleurs ? "fournisseurs" : aClasser ? "aClasser" : categorieDe(l);
+  const cle = dAilleurs ? "fournisseurs" : aClasser ? "aClasser" : categorieEcrite(l);
   const ttc = enCentimes(l.montant);
   const montants = dAilleurs
     ? { ht: ttc, tva: 0, tvaNonLue: false }
@@ -297,7 +300,7 @@ export async function caisseAvant(
   const deposees = lignes.flatMap((l) => {
     const arret = arretQuiRange(arrets, l.jour, l.saisiLe);
     const cle = arret && cleDeLEntree({ dossierId: arret.id, mouvementId: l.id, achatId: null });
-    const montant = cle !== null && aLArret.has(cle) ? (aLArret.get(cle)?.caisse.depot ?? 0) : categorieDe(l) === "especesDeposees" ? enCentimes(l.montant) : 0;
+    const montant = cle !== null && aLArret.has(cle) ? (aLArret.get(cle)?.caisse.depot ?? 0) : categorieEcrite(l) === "especesDeposees" ? enCentimes(l.montant) : 0;
     return montant > 0 ? [{ jour: l.jour, montant, saisiLe: l.saisiLe }] : [];
   });
   const duDossier = <M extends { jour: string; saisiLe: Date | null }>(m: readonly M[], a: ArretEnBase | null) =>
@@ -342,19 +345,19 @@ export type EntreesTouchees = { mouvements: readonly string[]; achats: readonly 
  * dans celui de son achat et dans celui de son paiement. Sans leur numéro de
  * pièce (`ref` vide) : c'est la trace qui le garde (`enRectifiant`).
  *
- * Chacune se lit sous les réglages de SON dossier. `deja` : ce qu'elle disait
- * avant le geste (`null` : c'est lui qui se lit, tel que l'arrêté l'a écrit) ;
- * une catégorie qu'elle avait garde son compte, une nouvelle prend celui
- * d'aujourd'hui, que le dossier suivant emploie. `renumerotes` : les comptes
- * dont le geste change le numéro ou l'intitulé ; eux se relisent aussi.
+ * Chacune se lit sous les réglages de SON dossier. `deja` : ce qu'elle a dit
+ * jusqu'ici, du plus ancien au plus récent (`null` : elle se lit telle que
+ * l'arrêté l'a écrite) ; une catégorie qu'elle a déjà eue garde son compte, une
+ * nouvelle prend celui d'aujourd'hui, que le dossier suivant emploie.
+ * `change` : le compte dont le geste change le numéro ou l'intitulé.
  */
 export async function etatsDansLesDossiersRanges(
   tx: DbOrTx,
   entrepriseId: string,
   touchees: EntreesTouchees,
   arrets: readonly ArretEnBase[],
-  deja: ReadonlyMap<string, EtatEcrit> | null,
-  renumerotes: ReadonlySet<string> = new Set()
+  deja: ReadonlyMap<string, readonly EtatEcrit[]> | null,
+  change: CompteChange | null
 ): Promise<Map<string, EtatEcrit>> {
   const lignes = await lireCesLignes(tx, touchees.mouvements, deja === null ? "a-l-arret" : "aujourdhui");
   const tickets = touchees.achats.length ? await lireLesTickets(tx, inArray(achatsTva.id, [...touchees.achats])) : [];
@@ -375,23 +378,47 @@ export async function etatsDansLesDossiersRanges(
   if (entrees.length === 0) return etats;
   const fiches = await lireLesFiches(tx, [...new Set(entrees.map((e) => e.arret))]);
   const aujourdhui = await lireLesReglages(tx, entrepriseId);
-  for (const { arret, f, l, ecriture } of entrees) {
+  const factures = await lireLesFacturesPayees(tx, entrees);
+  for (const { arret, l, ecriture } of entrees) {
     const cle = cleDeLEntree({ dossierId: arret.id, mouvementId: l.origine === "banque" ? l.id : null, achatId: l.origine === "ticket" ? l.id : null });
-    const avant = deja?.get(cle);
+    const dits = deja?.get(cle) ?? [];
     const sien = reglagesLus(fiches.get(arret.id)?.reglages ?? aujourdhui);
     const duJour = reglagesLus(aujourdhui);
-    const garde = avant && !renumerotes.has(avant.compte) ? avant : null;
+    const corrigee = deja?.has(cle) ?? false;
     const compte = (c: CleCompta) => {
-      if (garde && c === garde.cle) return garde.compte;
-      return avant && familleDe(c) !== "tiers" && familleDe(c) !== "tva" && c !== "aClasser" ? duJour.compte(c) : sien.compte(c);
+      if (corrigee && change?.cle === c && compteDeLaLigneSeule(c)) return change.numero;
+      const deCetteCategorie = dits.findLast((e) => e.cle === c);
+      if (deCetteCategorie) return deCetteCategorie.compte;
+      return corrigee && compteDeLaLigneSeule(c) ? duJour.compte(c) : sien.compte(c);
     };
-    const intitules = avant ? { ...duJour.intitules, ...(garde ? { [garde.compte]: garde.intitule } : {}) } : sien.intitules;
-    const factures = l.factureEmise ? await lireFacturesDuDossier(tx, f, [l.factureEmise.numero]) : [];
-    const x: Contexte = { compte, intitules, franchise: sien.franchise, factures: new Map(factures.map((g) => [g.numero, g])) };
+    const intitules = corrigee ? { ...duJour.intitules, ...Object.fromEntries(dits.map((e) => [e.compte, e.intitule])), ...(change ? { [change.numero]: change.intitule } : {}) } : sien.intitules;
+    const x: Contexte = { compte, intitules, franchise: sien.franchise, factures: factures.get(arret.id) ?? new Map() };
     const c = ligneComptable(l, "", x, ecriture, ligneAJustifier(l));
-    etats.set(cle, etatDeLaLigne(c, { comptes: comptesDuDossier(sien.compte), intitules, franchise: sien.franchise }, achatEcrit(l, ecriture)));
+    etats.set(cle, etatDeLaLigne(c, { comptes: comptesDuDossier(sien.compte), intitules, franchise: sien.franchise }, { achat: achatEcrit(l, ecriture), saisi: saisiDe(l) }));
   }
   return etats;
+}
+
+/** Les factures de Cause que ces entrées paient, par dossier : chacun lit les siennes une fois, quel que soit leur nombre. */
+async function lireLesFacturesPayees(tx: DbOrTx, entrees: readonly { arret: ArretEnBase; f: FenetreDuDossier; l: LigneDuReleve }[]): Promise<Map<string, ReadonlyMap<string, FactureDuDossier>>> {
+  const demandees = new Map<string, { f: FenetreDuDossier; numeros: string[] }>();
+  for (const { arret, f, l } of entrees) {
+    if (!l.factureEmise) continue;
+    const d = demandees.get(arret.id) ?? { f, numeros: [] };
+    demandees.set(arret.id, { f, numeros: [...d.numeros, l.factureEmise.numero] });
+  }
+  const lues = new Map<string, ReadonlyMap<string, FactureDuDossier>>();
+  for (const [id, { f, numeros }] of demandees) lues.set(id, new Map((await lireFacturesDuDossier(tx, f, numeros)).map((g) => [g.numero, g])));
+  return lues;
+}
+
+function saisiDe(l: LigneDuReleve): SaisiDeLEntree {
+  const t = l.justification === "ticket" ? l.ticket : null;
+  return {
+    categorie: l.categorieChoisie,
+    tvaLue: l.tvaLue,
+    ticket: t && { fournisseur: t.fournisseur, totalTtc: t.totalTtc, tauxTva: t.tauxTva, tvaTicket: t.tvaTicket, tvaDeductible: t.tvaDeductible, tvaAutoliquidee: t.tvaAutoliquidee },
+  };
 }
 
 /** L'achat qu'une entrée écrit, tel que Ma TVA le compte : rien, quand elle ne fait que le payer. */
@@ -400,6 +427,9 @@ function achatEcrit(l: LigneDuReleve, ecriture: EcritureDeLEntree): EtatEcrit["a
   const { id, dateAchat, tvaDeductible, tvaAutoliquidee, totalTtc } = l.ticket;
   return { id, jour: dateAchat, deductible: enCentimes(tvaDeductible), autoliquidee: enCentimes(tvaAutoliquidee), base: tvaAutoliquidee === null ? 0 : enCentimes(totalTtc) };
 }
+
+/** Ceux sous lesquels un dossier arrêté s'est écrit ; arrêté avant la migration 0258, il ne les a pas gardés, et prend ceux du jour. */
+export const reglagesDuDossier = async (tx: DbOrTx, d: { entrepriseId: string; reglages: ReglagesDuDossier | null }): Promise<ReglagesDuDossier> => d.reglages ?? lireLesReglages(tx, d.entrepriseId);
 
 async function lireLesReglages(tx: DbOrTx, entrepriseId: string): Promise<ReglagesDuDossier> {
   const [e] = await tx

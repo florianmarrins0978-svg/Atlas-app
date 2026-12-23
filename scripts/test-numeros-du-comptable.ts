@@ -81,7 +81,7 @@ cas("un compte déjà le sien (401 pour les fournisseurs) ne se reprend pas", ()
 cas("un numéro illisible refuse toute la reprise ; le proposé rend celui de Cause", () => {
   const refus = numerosApres({}, ENTREPRISE_INDIVIDUELLE, { materiaux: "60100000", carburant: "60x" });
   assert.equal(refus.ok, false);
-  const r = numerosApres({ loyer: "6132000" }, ENTREPRISE_INDIVIDUELLE, { materiaux: "60100000", loyer: "6132", banque: null });
+  const r = numerosApres({ loyer: "6132000" }, ENTREPRISE_INDIVIDUELLE, { materiaux: "60100000", loyer: "6132", banque: "512" });
   assert.ok(r.ok);
   assert.deepEqual(r.choisis, { materiaux: "60100000" });
   assert.deepEqual(r.numeros, { materiaux: "60100000", loyer: "6132", banque: "512" });

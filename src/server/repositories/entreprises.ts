@@ -33,7 +33,7 @@ import { reglagesValides } from "./allures-documents";
 import { logger } from "../logger";
 import { exigerPreuveRecente } from "../preuve-recente";
 import { GESTES_SENSIBLES } from "@/lib/preuve-recente";
-import { lireNumerosChoisis, numerosApres, situationDe, type CleCompta, type NumerosChoisis, type Situation } from "@/lib/categories-comptables";
+import { CLES_COMPTA, intitulesApres, lireIntitules, lireNumerosChoisis, numeroDuCompte, numerosApres, situationDe, type CleCompta, type ComptesDeLEntreprise } from "@/lib/categories-comptables";
 
 /**
  * Où chaque message s'écrit en base — une seule table de correspondance.
@@ -665,43 +665,68 @@ export async function reconfirmerLeSiret(ctx: Ctx): Promise<VerdictDuRegistre | 
  * changés dans Réglages, et la situation qui décide des autres (une société
  * met l'argent du patron au 4551, une entreprise individuelle au 108).
  */
-export async function numerosDesComptes(ctx: Ctx): Promise<{ situation: Situation; choisis: NumerosChoisis }> {
-  return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
-    const [e] = await tx
-      .select({ formeJuridique: entreprises.formeJuridique, numerosComptes: entreprises.numerosComptes })
-      .from(entreprises)
-      .where(eq(entreprises.id, ctx.entrepriseId))
-      .limit(1);
-    return { situation: situationDe({ formeJuridique: e?.formeJuridique ?? null }), choisis: lireNumerosChoisis(e?.numerosComptes ?? {}) };
-  });
+export const numerosDesComptes = (ctx: Ctx): Promise<ComptesDeLEntreprise> => withEntreprise(ctx.utilisateurId, ctx.entrepriseId, (tx) => lireLesComptes(tx, ctx.entrepriseId));
+
+/** Les mêmes, dans une transaction dont l'entreprise est DÉJÀ posée : la porte de sa comptable. */
+export async function lireLesComptes(tx: DbOrTx, entrepriseId: string): Promise<ComptesDeLEntreprise> {
+  const [e] = await tx
+    .select({ formeJuridique: entreprises.formeJuridique, numerosComptes: entreprises.numerosComptes, intitulesComptes: entreprises.intitulesComptes })
+    .from(entreprises)
+    .where(eq(entreprises.id, entrepriseId))
+    .limit(1);
+  return { situation: situationDe({ formeJuridique: e?.formeJuridique ?? null }), choisis: lireNumerosChoisis(e?.numerosComptes ?? {}), intitules: lireIntitules(e?.intitulesComptes) };
 }
 
 /**
- * Change les numéros d'une ou de plusieurs catégories, ou les rend à ceux de
- * Cause (`null`). Une seule règle, `numerosApres`, pour la feuille d'un compte
+ * Change les numéros de plusieurs catégories. Une seule règle, `numerosApres`, pour la feuille d'un compte
  * et pour la reprise du FEC de son comptable.
  */
-export async function poserNumerosDeCompte(
-  ctx: Ctx,
-  changements: Partial<Record<CleCompta, string | null>>
-): Promise<{ ok: true; numeros: Partial<Record<CleCompta, string>> } | { ok: false; raison: string }> {
-  return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
-    const [e] = await tx
-      .select({ formeJuridique: entreprises.formeJuridique, numerosComptes: entreprises.numerosComptes })
-      .from(entreprises)
-      .where(eq(entreprises.id, ctx.entrepriseId))
-      .limit(1);
-    if (!e) return { ok: false as const, raison: "Entreprise introuvable." };
-    const r = numerosApres(lireNumerosChoisis(e.numerosComptes), situationDe({ formeJuridique: e.formeJuridique }), changements);
-    if (!r.ok) return r;
-    await tx.update(entreprises).set({ numerosComptes: r.choisis }).where(eq(entreprises.id, ctx.entrepriseId));
-    return { ok: true as const, numeros: r.numeros };
-  });
+export async function poserNumerosDeCompte(ctx: Ctx, changements: Partial<Record<CleCompta, string>>): Promise<NumerosPoses> {
+  return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, (tx) => changerLesNumeros(tx, ctx.entrepriseId, changements, null));
 }
 
-/** Tous les numéros rendus à ceux de Cause. */
+type NumerosPoses = { ok: true; numeros: Partial<Record<CleCompta, string>> } | { ok: false; raison: string };
+
+/** `intitule` : celui qu'on donne au compte d'une catégorie. Un intitulé ne survit pas au dernier compte qui l'emploie. */
+async function changerLesNumeros(
+  tx: DbOrTx,
+  entrepriseId: string,
+  changements: Partial<Record<CleCompta, string>>,
+  intitule: { cle: CleCompta; saisie: string | null } | null
+): Promise<NumerosPoses> {
+  const [e] = await tx
+    .select({ formeJuridique: entreprises.formeJuridique, numerosComptes: entreprises.numerosComptes, intitulesComptes: entreprises.intitulesComptes })
+    .from(entreprises)
+    .where(eq(entreprises.id, entrepriseId))
+    .for("update");
+  if (!e) return { ok: false, raison: "Entreprise introuvable." };
+  const situation = situationDe({ formeJuridique: e.formeJuridique });
+  const r = numerosApres(lireNumerosChoisis(e.numerosComptes), situation, changements);
+  if (!r.ok) return r;
+  const intitules = lireIntitules(e.intitulesComptes);
+  const nommes = intitule ? intitulesApres(intitules, r.numeros[intitule.cle]!, intitule.cle, intitule.saisie) : intitules;
+  const employes = new Set(CLES_COMPTA.map((c) => numeroDuCompte(c, situation, r.choisis)));
+  await tx
+    .update(entreprises)
+    .set({ numerosComptes: r.choisis, intitulesComptes: Object.fromEntries(Object.entries(nommes).filter(([numero]) => employes.has(numero))) })
+    .where(eq(entreprises.id, entrepriseId));
+  return { ok: true, numeros: r.numeros };
+}
+
+/**
+ * LA FEUILLE D'UN COMPTE : son numéro et son intitulé, posés ensemble, par le
+ * patron dans Réglages ou par sa comptable sous une ligne. Un intitulé nul
+ * reprend celui de Cause.
+ */
+export const poserLeCompte = (tx: DbOrTx, entrepriseId: string, cle: CleCompta, compte: { numero: string; intitule: string | null }): Promise<NumerosPoses> =>
+  changerLesNumeros(tx, entrepriseId, { [cle]: compte.numero }, { cle, saisie: compte.intitule });
+
+export const poserLeCompteDuPatron = (ctx: Ctx, cle: CleCompta, compte: Parameters<typeof poserLeCompte>[3]): Promise<NumerosPoses> =>
+  withEntreprise(ctx.utilisateurId, ctx.entrepriseId, (tx) => poserLeCompte(tx, ctx.entrepriseId, cle, compte));
+
+/** Tous les numéros rendus à ceux de Cause, et les intitulés avec eux. */
 export async function rendreLesNumerosProposes(ctx: Ctx): Promise<void> {
   await withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
-    await tx.update(entreprises).set({ numerosComptes: {} }).where(eq(entreprises.id, ctx.entrepriseId));
+    await tx.update(entreprises).set({ numerosComptes: {}, intitulesComptes: {} }).where(eq(entreprises.id, ctx.entrepriseId));
   });
 }

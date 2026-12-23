@@ -9,14 +9,14 @@ import { reglementEnLigne, type ReglementDuDossier } from "@/lib/dossier-du-comp
 import { libelleDuReglement } from "@/lib/fec-import";
 import { getCurrentCtx } from "@/server/session-ctx";
 import { ligneAJustifier, pieceDeLaLigne, releveDesJours, type LigneDuReleve } from "@/server/repositories/pour-mon-comptable";
+import { categorieEcrite } from "@/server/repositories/lignes-comptables";
 import Releve, { type LigneAffichee } from "./Releve";
 import { garderLaPage } from "@/server/garde-page";
 import { facturesARapprocher } from "@/server/banque/questions";
 import { facturesRecuesLibres } from "@/server/repositories/pour-mon-comptable";
 import { carteDeLaLigne, facturesAffichees, genreDeLaLigne } from "../a-regarder";
 import { numerosDesComptes } from "@/server/repositories/entreprises";
-import { categorieDeLaLigneComptable, categoriesDuSens, familleDe, nomCategorie, numeroDuCompte, type CleCompta } from "@/lib/categories-comptables";
-import type { ChoixDeCategorie } from "./Releve";
+import { choixDesCategories, nomCategorie, numeroDuCompte, type CleCompta } from "@/lib/categories-comptables";
 import { jourEtMois } from "@/lib/jour";
 
 export const dynamic = "force-dynamic";
@@ -47,10 +47,6 @@ export default async function PageReleve({ params }: { params: Promise<{ periode
     facturesARapprocher(ctx),
     numerosDesComptes(ctx),
   ]);
-  // Ce qu'une ligne peut choisir, avec le numéro qui partira chez le comptable.
-  const choix = (sens: "entree" | "sortie"): ChoixDeCategorie[] =>
-    categoriesDuSens(sens).map((cle) => ({ cle, nom: nomCategorie(cle), numero: numeroDuCompte(cle, comptes.situation, comptes.choisis), famille: familleDe(cle) }));
-
   const numero = (cle: CleCompta) => numeroDuCompte(cle, comptes.situation, comptes.choisis);
   const enLigneAffichee = (l: LigneDuReleve): LigneAffichee => {
     const piece = pieceDeLaLigne(l);
@@ -129,7 +125,7 @@ export default async function PageReleve({ params }: { params: Promise<{ periode
             </span>
           ))}
         </div>
-        <Releve lignes={affichees} factures={facturesAffichees(factures)} choix={{ sortie: choix("sortie"), entree: choix("entree") }} />
+        <Releve lignes={affichees} factures={facturesAffichees(factures)} choix={choixDesCategories(comptes.situation, comptes.choisis)} />
       </div>
     </div>
   );
@@ -148,15 +144,7 @@ export default async function PageReleve({ params }: { params: Promise<{ periode
  */
 function comptaDe(l: LigneDuReleve, numero: (cle: CleCompta) => string): LigneAffichee["compta"] {
   if (l.paiementAPart === "paye") return null;
-  const cle = categorieDeLaLigneComptable({
-    sens: l.sens,
-    justification: l.justification,
-    motif: l.motif,
-    natureDuTicket: l.ticket?.nature ?? null,
-    factureEmise: l.factureEmise !== null,
-    acompteRecu: l.acompteRecu !== null,
-    choisie: l.categorieChoisie,
-  });
+  const cle = categorieEcrite(l);
   if (cle === "clients") return null;
   return { cle, nom: nomCategorie(cle), numero: numero(cle), choisie: l.categorieChoisie !== null, origine: l.origine };
 }

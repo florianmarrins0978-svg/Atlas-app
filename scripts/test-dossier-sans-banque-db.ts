@@ -245,7 +245,7 @@ async function main() {
       ]
     );
     // Son choix B du 22 décembre 2026 : à l'écran, sous « Paiement », la pièce et son paiement.
-    const aLEcran = lignesAVerifier(d.lignes);
+    const aLEcran = lignesAVerifier(d.lignes, d.entreprise);
     assert.deepEqual(aLEcran.map((l) => l.libelle), ["Ticket Point P, payé par carte", "Ticket Brico Dépôt, payé en espèces", "Ticket Leroy Merlin, paiement non dit", "Ticket Cedeo, payé par chèque"]);
     assert.ok(aLEcran.every((l) => l.parSaPiece), "un ticket entré seul ne nomme pas sa colonne « Paiement »");
   });

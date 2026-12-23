@@ -268,7 +268,7 @@ export function refusDuTicket(champs: Record<ChampDuTicket, string>): string | n
 }
 
 /** Un montant tel qu'il s'écrit dans un champ : « 18,90 », jamais « 18,9 ». */
-function enSaisie(montant: number): string {
+export function enSaisie(montant: number): string {
   return montant.toFixed(2).replace(".", ",");
 }
 
@@ -492,6 +492,33 @@ export function recuperation(a: AchatARecuperer): { tvaRecuperee: number; manque
   }
 
   return { tvaRecuperee: Math.round(a.tvaTicket * part * 100) / 100, manques };
+}
+
+/**
+ * COMMENT LA TVA D'UN TICKET SUIT SON TOTAL : son taux, et la part qui se
+ * récupère (`recuperation`). Sa comptable corrige un total mal lu, et la TVA
+ * se propose aussitôt ; elle la tape si la photo en dit une autre.
+ *
+ * Un ticket dont le taux n'a pas été lu prend 20 %, celui de presque tous ses
+ * achats ; un ticket sans TVA n'en propose aucune. Un achat d'avant les natures
+ * (13 octobre 2026) compte toute la sienne, comme il comptait.
+ */
+export type RegleDeLaTva = { taux: number | null; part: number };
+
+export function regleDeLaTva(a: Omit<AchatARecuperer, "nature"> & { nature: NatureAchat | null }): RegleDeLaTva {
+  return {
+    taux: a.tvaTicket > 0 ? (a.tauxTva ?? 20) : null,
+    part: a.nature === null ? 1 : recuperation({ ...a, nature: a.nature, tvaTicket: 1 }).tvaRecuperee,
+  };
+}
+
+/** Le refus d'une TVA plus grande que ce qu'elle a servi à payer. */
+export const TVA_SOUS_LE_TOTAL = "La TVA ne dépasse pas le total.";
+
+/** La TVA de ce total sous cette règle : celle qu'imprime le ticket, et celle qui compte. */
+export function tvaDuTotal(totalTtc: number, r: RegleDeLaTva): { ticket: number; comptee: number } {
+  const ticket = tvaDepuisTtc(totalTtc, r.taux) ?? 0;
+  return { ticket, comptee: Math.round(ticket * r.part * 100) / 100 };
 }
 
 /**

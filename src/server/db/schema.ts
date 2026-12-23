@@ -5404,6 +5404,8 @@ export const mouvementsBancaires = pgTable("mouvements_bancaires", {
   pieceCle: text("piece_cle"),
   pieceNature: text("piece_nature", { enum: ["photo", "pdf"] }),
   pieceTotal: numeric("piece_total", { precision: 12, scale: 2 }),
+  /** La TVA que sa comptable a lue sur la pièce d'une ligne dont aucun achat ne porte les chiffres (migration 0259). */
+  tvaLue: numeric("tva_lue", { precision: 12, scale: 2 }),
   reliePar: text("relie_par", { enum: ["atlas", "patron"] }),
   justifieLe: timestamp("justifie_le", { withTimezone: true }),
   /**
@@ -5479,8 +5481,8 @@ export const categoriesRetenues = pgTable(
     cle: text("cle").notNull(),
     fournisseur: text("fournisseur").notNull(),
     categorie: text("categorie").notNull(),
-    /** Le nom de sa comptable ; `null` : le patron. */
-    retenuePar: text("retenue_par"),
+    /** Le nom de la comptable qui l'a demandé. */
+    retenuePar: text("retenue_par").notNull(),
     retenueLe: timestamp("retenue_le", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [unique("categories_retenues_cle_uk").on(t.entrepriseId, t.cle)]

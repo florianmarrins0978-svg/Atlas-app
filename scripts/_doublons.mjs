@@ -159,7 +159,7 @@ export const DETTE_LOCALE = {
   boite: 1,
   boiteDuTexte: 1,
   borne: 6,
-  categorieDe: 2,
+  categorieDe: 1,
   centimes: 4,
   charteDeLaPersonne: 1,
   chiffrer: 1,

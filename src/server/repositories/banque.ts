@@ -11,6 +11,7 @@ import {
   paiementsFacture,
   virementsRecus,
 } from "../db/schema";
+import { categoriesRetenuesPar } from "./categories-retenues";
 import type { Ctx } from "./context";
 import { acomptesQueLaBanqueAttend, lireLeMoyenTouche, type MoyenPropose, type ReglementPourLaBanque } from "../../lib/acomptes-facture";
 import { jourIso } from "../../lib/jour";
@@ -805,6 +806,7 @@ export type MouvementEnBase = {
 export async function ajouterMouvements(ctx: Ctx, mouvements: readonly MouvementEnBase[]): Promise<number> {
   if (mouvements.length === 0) return 0;
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
+    const retenue = await categoriesRetenuesPar(tx);
     const nouveaux = await tx
       .insert(mouvementsBancaires)
       .values(
@@ -816,6 +818,7 @@ export async function ajouterMouvements(ctx: Ctx, mouvements: readonly Mouvement
           sens: m.sens,
           contrepartie: m.contrepartie,
           libelle: m.libelle,
+          categorieComptable: retenue(m.contrepartie, m.sens),
         }))
       )
       .onConflictDoNothing({ target: [mouvementsBancaires.entrepriseId, mouvementsBancaires.cle] })
