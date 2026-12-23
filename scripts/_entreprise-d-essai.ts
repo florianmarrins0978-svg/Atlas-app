@@ -13,6 +13,7 @@ import type { Ctx } from "./_simulation-du-dossier";
 async function effacer(entrepriseId: string, utilisateurId: string) {
   const client = await pool.connect();
   try {
+    await client.query("RESET ROLE");
     await client.query("BEGIN");
     await client.query("SET LOCAL session_replication_role = replica");
     const { rows } = await client.query<{ t: string }>(
@@ -33,8 +34,14 @@ async function effacer(entrepriseId: string, utilisateurId: string) {
   }
 }
 
-/** Une suite navigateur dans une entreprise à elle, effacée à la fin, sans toucher au compte de démonstration. */
+/**
+ * Une suite navigateur dans une entreprise à elle, effacée à la fin, sans
+ * toucher au compte de démonstration. Le rôle des suites navigateur traverse la
+ * RLS : son montage se joue sous `atlas_app`, sinon le dossier qu'une autre
+ * entreprise a arrêté fermerait les jours du sien.
+ */
 export async function dansUneEntrepriseDEssai(nom: string, derouler: (ctx: Ctx, marque: number) => Promise<void>): Promise<void> {
+  pool.on("connect", (client) => void client.query("SET ROLE atlas_app"));
   const { rows: base } = await pool.query(`SELECT current_database() AS nom`);
   assert.match(base[0].nom, /^atlas_test/, "cette suite écrit une entreprise : elle refuse une autre base qu'une base d'essai");
   const marque = Date.now();
