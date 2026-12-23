@@ -9,14 +9,17 @@ import {
   etatDeVerification,
   noteDuRejet,
   nomChezLeComptable,
+  venteDeLaLigne,
   type VerdictDuComptable,
 } from "@/lib/pour-mon-comptable";
 import { attestationAJour, type Conclusion, type LigneAttestee, type SaisieLue } from "@/lib/attestation-comptable";
 import type { AnnulationDuDossier } from "@/lib/annulations-au-registre";
 import { courrielDuRetour } from "@/lib/retour-comptable";
+import { venteDemandee } from "@/lib/acces-comptable";
 import { pieceDeLaLigne, type LigneDuReleve } from "./pour-mon-comptable";
 import { lireFenetreDuDossier, verdictVisant, type EntreeVisee } from "./dossiers-comptables";
-import { clesDesVentes, ouvrirLeDossierDuCabinet } from "./acces-comptables";
+import { ouvrirLeDossierDuCabinet } from "./acces-comptables";
+import { clesDesVentes } from "./ventes-du-dossier";
 import { lireLesAnnulationsDuDossier } from "./annulations-du-dossier";
 import { avecVerification, idDuVerdict, lignesDuDossierRange, lignesVerifiees, verdictsDuDossier, type LignePourLeComptable } from "./lignes-verifiees";
 import type { Ctx } from "./context";
@@ -171,17 +174,22 @@ export async function poserVerdictParJeton(
 }
 
 /**
- * Le PDF de la facture qu'une annulation du dossier concerne, par le lien :
- * une autre facture, même de la même entreprise, ne s'ouvre pas.
+ * Le PDF d'une vente que ce dossier montre, par le lien : la facture qu'une
+ * annulation concerne, ou la facture, ou la facture d'acompte, qu'une de ses
+ * lignes paie (`venteDeLaLigne`). Une autre vente, même de la même
+ * entreprise, ne s'ouvre pas. `demande` : `facture-<numéro>` ou `acompte-<numéro>`.
  */
-export async function factureAnnuleeParJeton(jeton: string, numero: string, maintenant: Date = new Date()): Promise<{ cle: string } | null> {
+export async function venteParJeton(jeton: string, demande: string, maintenant: Date = new Date()): Promise<{ cle: string } | null> {
+  const vente = venteDemandee(demande);
+  if (!vente || vente.genre === "avoir") return null;
   return db.transaction(async (tx) => {
     const ouvert = await ouvrir(tx, jeton, maintenant);
     if (!ouvert) return null;
     // Une annulation sous son devis n'a pas de facture (`reste` vide) : son
     // numéro peut être celui d'une autre, qui ne s'ouvre pas par elle.
-    if (!(await annulationsDuDossierRange(tx, ouvert.dossier)).some((a) => a.reste !== null && a.facture === numero)) return null;
-    const [f] = await clesDesVentes(tx, [{ genre: "facture", numero }]);
+    const annulee = (await annulationsDuDossierRange(tx, ouvert.dossier)).some((a) => a.reste !== null && `facture-${a.facture}` === demande);
+    if (!annulee && !(await lignesDuDossierRange(tx, ouvert.dossier)).some((l) => venteDeLaLigne(l) === demande)) return null;
+    const [f] = await clesDesVentes(tx, [vente]);
     return f?.cle ? { cle: f.cle } : null;
   });
 }

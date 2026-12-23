@@ -102,8 +102,11 @@ export type PieceDeLaLigne = {
   factureRecue: { societe: string } | null;
   pieceJointe: object | null;
   factureEmise: { numero: string } | null;
-  acompteRecu: { devis: string } | null;
+  acompteRecu: AcompteNomme | null;
 };
+
+/** Un acompte reçu avant sa facture : son devis, et sa facture d'acompte quand le patron l'a faite. */
+export type AcompteNomme = { devis: string; facture: string | null };
 
 /**
  * Le mot de la pièce d'une ligne : « Ticket », « Facture F-2026-041 », le
@@ -124,9 +127,46 @@ export function motDeLaPiece(l: PieceDeLaLigne): string {
   return "Aucune pièce";
 }
 
-/** « Acompte du devis n° D-2026-018 » : ce qui justifie une ligne qui apporte un acompte avant sa facture. */
-export function motDeLAcompte(a: { devis: string }): string {
-  return `Acompte du devis n° ${a.devis}`;
+/**
+ * Ce qui justifie une ligne qui apporte un acompte avant sa facture : sa
+ * facture d'acompte, « Facture d'acompte F2026-000001 », quand elle existe
+ * (sa réponse du 23 décembre 2026), sinon son devis, « Acompte du devis n°
+ * D-2026-018 ». La même ligne ne porte pas deux noms selon l'écran.
+ */
+export function motDeLAcompte(a: AcompteNomme): string {
+  return a.facture ? `Facture d'acompte ${a.facture}` : `Acompte du devis n° ${a.devis}`;
+}
+
+/**
+ * La facture d'acompte qui nomme la ligne de son acompte, ou rien. **Rangée
+ * par un dossier arrêté, la ligne se relit comme elle a été rangée**
+ * (`ARCHITECTURE.md` §761) : une facture d'acompte faite après l'arrêt ne la
+ * renomme pas, son comptable a déjà le PDF qui dit le devis.
+ */
+export function factureQuiNommeLAcompte(facture: { numero: string; creeeLe: Date } | null, arreteLe: Date | null): string | null {
+  if (!facture) return null;
+  return arreteLe === null || facture.creeeLe.getTime() <= arreteLe.getTime() ? facture.numero : null;
+}
+
+/** Ce qui suit son nom au dossier : sa facture d'acompte est « émise par Cause », un acompte sans elle « reçu avant la facture ». */
+export function origineDeLAcompte(a: AcompteNomme): string {
+  return a.facture ? "émise par Cause" : "reçu avant la facture";
+}
+
+/**
+ * La vente qu'une ligne de banque paie, à ouvrir d'un appui :
+ * `facture-<numéro>` ou `acompte-<numéro>` (la facture d'acompte), ou rien
+ * (sa réponse du 23 décembre 2026 : « pareil pour les factures, que ça les
+ * ouvre »). Le relevé du patron, le lien de sa comptable et son espace
+ * ouvrent par cette seule règle.
+ */
+export function venteDeLaLigne(l: { justification: Justification | null; factureEmise: { numero: string } | null; acompteRecu: AcompteNomme | null }): string | null {
+  // La justification d'abord, comme son mot (`motDeLaPiece`) : la vente ne
+  // s'ouvre que si c'est elle qui justifie la ligne.
+  if (l.justification !== null) return null;
+  if (l.factureEmise) return `facture-${l.factureEmise.numero}`;
+  if (l.acompteRecu?.facture) return `acompte-${l.acompteRecu.facture}`;
+  return null;
 }
 
 /** Ce que le mot ne dit pas : le fournisseur d'un ticket ou d'une facture reçue. */

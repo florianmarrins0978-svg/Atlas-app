@@ -44259,7 +44259,7 @@ dont l'entreprise est déjà posée ; le texte d'une rangée est celui du PDF
 écrans ne nomment pour aucune ligne. Relu après son arrêt, un dossier
 compte encore le règlement retiré depuis : il doit dire le reste dû de son PDF.
 Par le lien, `piece/facture-<numéro>` n'ouvre que la facture que CE dossier
-annule (`factureAnnuleeParJeton`).
+annule (`venteParJeton`).
 
 ## §753 : Chez la comptable, valider et rejeter depuis son espace
 
@@ -44689,7 +44689,8 @@ confirmé d'un acompte à TVA figée (`completer`,
 `src/server/repositories/pour-mon-comptable.ts`). Une telle ligne n'est plus
 « à justifier » (`ligneAJustifier`), se nomme « Acompte du devis n° … »
 (`motDeLAcompte`) au relevé, chez le comptable, au cabinet et dans le dossier,
-et le dossier s'arrête sans attendre la facture.
+ou par sa facture d'acompte dès qu'elle est faite (§764), et le dossier
+s'arrête sans attendre la facture.
 
 **Pour toujours.** L'acompte passe avant la facture émise : relue après
 l'émission, la ligne garde sa pièce et son numéro « A ». Rangée par un dossier
@@ -44771,7 +44772,7 @@ annulations lui cherchait une facture, et le PDF du dossier comme les deux
 la base le dit par la facture qu'elle lie (`lireLesCorrections`), jamais par
 le numéro, qu'un devis peut partager avec une facture. Sous son devis, elle
 n'a **ni reste dû ni facture à ouvrir** (`dite`, `annulationsALire`,
-`rangsDuDossierEnCours`, `factureAnnuleeParJeton`), ne revient sur aucune
+`rangsDuDossierEnCours`, `venteParJeton`), ne revient sur aucune
 facture quand on relit un dossier arrêté, et **se nomme « Acompte »** au
 registre comme au FEC : noté sur le chantier ou sur un brouillon, il n'a
 laissé aucune trace d'où lire son nom. Un règlement, lui, a toujours sa
@@ -44807,4 +44808,20 @@ factures et des avoirs (`clesDesVentes`) ; le .zip la range sous Ventes,
 « facture-d-acompte-<numéro>.pdf » ; la recherche de l'exercice la trouve par
 son numéro, sa fin ou son devis. Le lien par jeton n'a pas de registre : il ne
 la montre pas.
+
+**La ligne de banque qui paie une vente l'ouvre** (sa réponse du 23 décembre
+2026). L'acompte apporté par la banque se nomme par sa facture d'acompte dès
+qu'elle existe (`motDeLAcompte`, la facture lue par son règlement dans
+`completer`, que la ligne soit vivante ou figée à l'arrêt) ; une ligne d'un
+dossier arrêté ne prend que celle faite avant l'arrêt
+(`factureQuiNommeLAcompte`), §761. Une règle,
+`venteDeLaLigne`, dit la vente qu'une ligne paie (`facture-<numéro>`,
+`acompte-<numéro>`), seulement quand c'est elle qui la justifie, comme son
+mot (`motDeLaPiece`) ; une autre, `venteDemandee`, la relit : son relevé l'ouvre
+par la route de la ligne (`pieceDuPatron`, après la pièce jointe), le lien par
+`venteParJeton` (seule une vente que le dossier nomme), l'espace par
+`pieceDuRang`. `pieceDeLaLigne` ne change pas : elle dit le fichier qui
+JUSTIFIE la ligne, que le .zip range et que « Nouveau » compte ; la vente,
+elle, est déjà sous Ventes. `clesDesVentes` est descendue dans
+`ventes-du-dossier.ts`, pour que le relevé la lise sans remonter au cabinet.
 

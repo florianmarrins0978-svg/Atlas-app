@@ -6,7 +6,12 @@ import { faireLaFactureDAcompte } from "../src/server/repositories/factures-d-ac
 import { ADRESSE } from "./_adresse";
 import { entrerAuCabinet } from "./_cabinet-de-test";
 import { effacerLEntrepriseDEssai } from "./_entreprise-d-essai";
-import { acompteNote, devisParti } from "./_facture-d-acompte";
+import { AUJOURDHUI, acompteNote, devisParti } from "./_facture-d-acompte";
+import { ajouterMouvements, ajouterVirements, confirmerAcompte, virementsDepuis } from "../src/server/repositories/banque";
+import { ciblesARapprocher } from "../src/server/banque/questions";
+import { facturesProposees, proposerPourLeVirement, type AcompteARapprocher } from "../src/lib/rapprochement-bancaire";
+import { arreterLeDossier } from "../src/server/dossier-comptable";
+import { listerDossiers } from "../src/server/repositories/dossiers-comptables";
 import type { Ctx } from "./_simulation-du-dossier";
 import { ECRAN_DU_PATRON, lancerNavigateur } from "./e2e-browser";
 
@@ -107,9 +112,72 @@ async function derouler(ctx: Ctx, marque: number) {
       const href = await sienne.getAttribute("href");
       assert.equal((await page.request.get(new URL(href!, ADRESSE).href)).status(), 200);
     });
+
+    // Sa réponse du 23 décembre 2026 : la ligne de banque d'un acompte se dit
+    // par sa facture d'acompte, et l'ouvre, comme une ligne payée par une facture.
+    const libelle = `VIR COMPTOIR ${marque}`;
+    const parLaBanque = await faireLaFactureDAcompte(ctx, await acompteParLaBanque(ctx, libelle));
+    if (!parLaBanque.ok) throw new Error(`la facture d'acompte ne se fait pas : ${parLaBanque.raison}`);
+    const numeroBanque = parLaBanque.factureDAcompte.numero;
+
+    await test("en cours, la ligne de banque de l'acompte dit sa facture d'acompte, et l'ouvre", async () => {
+      await page.goto(`${ADRESSE}/comptable/clients/${acces}/en-cours?rangee=banque`, { waitUntil: "networkidle" });
+      const sienne = page.locator('[data-atlas="rangee-banque"] [data-atlas="rang"]', { hasText: libelle });
+      await sienne.waitFor({ timeout: 15_000 });
+      assert.match(await sienne.innerText(), new RegExp(`facture d'acompte ${numeroBanque}\\.`));
+      const href = await sienne.locator("a").first().getAttribute("href");
+      assert.ok(href, "la ligne n'ouvre rien");
+      const r = await page.request.get(new URL(href, ADRESSE).href);
+      assert.deepEqual([r.status(), r.headers()["content-type"]], [200, "application/pdf"]);
+    });
+
+    await test("arrêté, l'écran de vérification la nomme, et l'onglet d'origine ouvre son PDF", async () => {
+      const arret = await arreterLeDossier(ctx, { du: null, au: AUJOURDHUI, maintenant: new Date() });
+      assert.ok(arret.ok, arret.ok ? "" : arret.raison);
+      const dossier = (await listerDossiers(ctx))[0]!.id;
+      await page.goto(`${ADRESSE}/comptable/clients/${acces}/${dossier}/verifier`, { waitUntil: "networkidle" });
+      const rangee = page.locator('[data-atlas="ligne-du-comptable"]', { hasText: libelle });
+      await rangee.waitFor({ timeout: 15_000 });
+      assert.match(await rangee.locator('[data-atlas="ouvrir-justificatif"]').innerText(), new RegExp(`Facture d'acompte ${numeroBanque}`));
+      await rangee.locator('[data-atlas="ouvrir-justificatif"]').click();
+      const panneau = page.locator('[data-atlas="panneau-justificatif"]');
+      assert.match(await panneau.locator('[data-atlas="reconstituee"]').innerText(), new RegExp(`${numeroBanque}[\\s\\S]*Facture d’acompte émise par Cause`));
+      await panneau.locator('[data-atlas="onglet-origine"]').click();
+      const lien = panneau.locator('a[data-atlas="original"]');
+      await lien.waitFor({ timeout: 15_000 });
+      await page.screenshot({ path: "/tmp/atlas-vu/facture-d-acompte-a-l-origine.png" });
+      const r = await page.request.get(new URL((await lien.getAttribute("href"))!, ADRESSE).href);
+      assert.deepEqual([r.status(), r.headers()["content-type"]], [200, "application/pdf"]);
+    });
   } finally {
     await browser.close();
   }
+}
+
+/**
+ * Un second acompte, apporté par la banque : le virement, le « oui » du
+ * patron tel que l'action le joue, puis sa ligne au relevé. Rend son règlement.
+ */
+async function acompteParLaBanque(ctx: Ctx, libelle: string): Promise<string> {
+  const sien = await devisParti(ctx, { nom: `SARL ${libelle}`, civilite: "entreprise", adresse: "5 quai des Docks, 44000 Nantes" });
+  const cle = `e2e:${libelle}`;
+  assert.equal(await ajouterVirements(ctx, [{ cle, date: AUJOURDHUI, montant: "360.00", payeur: null, libelle }]), 1);
+  const v = (await virementsDepuis(ctx, AUJOURDHUI)).find((x) => x.libelle === libelle);
+  assert.ok(v, "le virement n'a pas été rangé");
+  const p = proposerPourLeVirement(v, await ciblesARapprocher(ctx));
+  // Le même montant que le premier acompte, déjà noté : le geste choisit celui de SON devis.
+  // Cette suite lit en superutilisateur, à travers la RLS : le numéro d'un devis
+  // d'une autre entreprise d'essai peut être le même, son client non.
+  const acompte = (facturesProposees(p.proposition) as AcompteARapprocher[]).find((a) => a.numero === sien.devis && a.clientNom?.includes(libelle) && a.dejaNote === null);
+  assert.ok(acompte, `l'acompte de son devis n'est pas proposé : ${JSON.stringify(facturesProposees(p.proposition))}`);
+  assert.equal((await confirmerAcompte(ctx, v.id, acompte, null)).ok, true);
+  assert.equal(await ajouterMouvements(ctx, [{ cle, date: AUJOURDHUI, montant: "360.00", sens: "entree", contrepartie: null, libelle }]), 1);
+  const [lu] = await pool.query(
+    `SELECT paiement_id AS id FROM virements_recus WHERE entreprise_id = $1 AND cle = $2`,
+    [ctx.entrepriseId, cle]
+  ).then((r) => r.rows as { id: string }[]);
+  assert.ok(lu?.id, "le virement n'est relié à aucun acompte");
+  return lu.id;
 }
 
 main().catch((err) => {

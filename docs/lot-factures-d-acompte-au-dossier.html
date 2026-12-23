@@ -66,6 +66,9 @@
 <blockquote>À</blockquote>
 <p>Et pendant le lot :</p>
 <blockquote>Pas de Doublon pa de rustine tout fonctionne correctement et sans rien cassé ailleurs ?</blockquote>
+<p>Puis, à la question « une ligne de banque payée par un acompte qui a sa facture d'acompte : qu'elle dise « Facture d'acompte F… » et l'ouvre ? » :</p>
+<blockquote>2 oui Et pareille pour les factures que ça les ouvres</blockquote>
+<p>Lu ainsi : oui à cette question ; et une ligne payée par une facture l'ouvre aussi, partout où la ligne se lit (son relevé, le lien de sa comptable, son espace). Le « 2 oui » ne vaut pas pour la batterie : elle attend un « oui » qui la nomme.</p>
 <p>« Dans chacun des dossiers », lu ainsi : chaque dossier porte les factures d'acompte faites dans sa fenêtre (<code>dansLeDossier</code>, comme toute saisie), et le dossier de la facture des travaux nomme celle qu'elle reprend. Il peut le corriger.</p>
 <h2 id="le-verdict">Le verdict</h2>
 <div class="tablewrap"><table><thead><tr>
@@ -120,8 +123,18 @@
 </tr>
 <tr>
 <td>Le lien par jeton</td>
-<td>rien à faire</td>
+<td>rien à faire pour le registre</td>
 <td>il n'a pas de registre (<code>verification-comptable.ts</code> ne lit que les lignes et les annulations)</td>
+</tr>
+<tr>
+<td>La ligne de banque d'un acompte se dit « Facture d'acompte F… » quand elle existe</td>
+<td>fait</td>
+<td><code>motDeLAcompte</code> (<code>src/lib/pour-mon-comptable.ts</code>), la facture d'acompte lue par son règlement (<code>lireLesLignes</code>, <code>src/server/repositories/pour-mon-comptable.ts</code>) ; partout où la ligne se lit : son relevé, le lien, l'espace de sa comptable, le PDF, l'Excel ; <code>test-acompte-par-la-banque-db.ts</code>, <code>test-acces-comptable.ts</code></td>
+</tr>
+<tr>
+<td>Cette ligne ouvre sa facture d'acompte, et la ligne payée par une facture ouvre sa facture</td>
+<td>fait</td>
+<td>une règle, <code>venteDeLaLigne</code> ; son relevé (<code>pieceDuPatron</code>), le lien (<code>venteParJeton</code>), l'espace (<code>rangsDuDossierEnCours</code>, <code>pieceDuRang</code>), l'écran de vérification (onglet « Facture d'origine ») ; <code>test-acompte-par-la-banque-db.ts</code>, <code>test-dossiers-comptables-db.ts</code>, <code>test-acces-comptable.ts</code></td>
 </tr>
 </tbody></table></div>
 <p><strong>Ce que la correction a supprimé :</strong></p>
@@ -129,6 +142,10 @@
 <li>La seconde lecture de la table <code>factures_d_acompte</code> pour le FEC. <code>piecesDesAcomptes</code> (dépôt) est devenu une fonction pure de <code>src/lib/</code>, tirée de la même lecture que le registre. Une table ne se lit plus de deux façons.</li>
 <li>La copie de la même lecture côté cabinet. <code>lireLesFacturesDAcompte(tx)</code> sert les deux portes : le patron par <code>withEntreprise</code>, le cabinet dans sa transaction déjà posée.</li>
 <li><code>numerosDesAcomptes</code>, le premier essai du PDF, remplacé par <code>piecesDesAcomptes</code>.</li>
+<li><code>factureAnnuleeParJeton</code>, qui n'ouvrait par le lien que la facture d'une annulation, devient <code>venteParJeton</code> : la même porte ouvre aussi la vente qu'une ligne paie. Pas de seconde route.</li>
+<li>La lecture d'une demande « facture-… », « avoir-… », « acompte-… » était écrite deux fois (<code>pieceDuRang</code>, <code>numeroDuRang</code>), et l'aurait été deux fois de plus. Elle est une seule règle, <code>venteDemandee</code>.</li>
+<li>« reçu avant la facture » était écrit au PDF et au justificatif du FEC : une règle, <code>origineDeLAcompte</code>.</li>
+<li><code>clesDesVentes</code> n'est pas copiée pour le relevé du patron : elle descend dans <code>ventes-du-dossier.ts</code>, que le relevé et le cabinet lisent déjà.</li>
 <li>Quatre copies dans les suites, mises en commun : - <code>contexte</code> et <code>entrer</code> du test des annulations, devenus <code>scripts/_cabinet-de-test.ts</code> ; - <code>poserLeCode</code> de <code>test-acces-comptables-db.ts</code>, et l'<code>UPDATE</code> du code de connexion des deux suites navigateur de la comptable, au même endroit ; - <code>effacer</code>, devenu <code>scripts/_entreprise-d-essai.ts</code> ; - <code>devisParti</code> et <code>acompteNote</code>, devenus <code>scripts/_facture-d-acompte.ts</code>.</li>
 </ul>
 <p><strong>Fait autrement ou refusé :</strong></p>
@@ -145,13 +162,18 @@
 </tr></thead><tbody>
 <tr>
 <td>Les fonctions que le lot touche, et les fichiers de <code>src/</code> qui les appellent</td>
-<td><code>for f in feuillesDuDossier composerDossierComptable rangsDuDossierEnCours clesDesVentes piecesDesAcomptes fichiersDuZip pieceDuRang registreEnSuite estUneFactureDAcompte facturesDAcompteDeLEntreprise lireLesFacturesDAcompte numeroDuRang situationDeLaRangee ventesEnMots moinsLesAcomptes ventesEmisesDepuis; do git grep -l "\b$f(" -- src; done | sort -u</code></td>
-<td>16 fonctions, 10 fichiers, tous relus ; <code>numeroDuRang</code> de <code>test-services-a-la-personne-db.ts</code> est une autre fonction, locale à ce test</td>
+<td><code>for f in feuillesDuDossier composerDossierComptable rangsDuDossierEnCours clesDesVentes piecesDesAcomptes fichiersDuZip pieceDuRang registreEnSuite estUneFactureDAcompte facturesDAcompteDeLEntreprise lireLesFacturesDAcompte numeroDuRang situationDeLaRangee ventesEnMots moinsLesAcomptes ventesEmisesDepuis venteDeLaLigne venteDemandee venteParJeton pieceDuPatron motDeLAcompte origineDeLAcompte factureQuiNommeLAcompte lignesAVerifier; do git grep -l "\b$f(" -- src; done | sort -u | wc -l</code></td>
+<td>24 fonctions, 19 fichiers, tous relus ; <code>numeroDuRang</code> de <code>test-services-a-la-personne-db.ts</code> est une autre fonction, locale à ce test</td>
 </tr>
 <tr>
 <td>Les fichiers par où un dossier se lit</td>
 <td><code>git grep -ln "dossierDuCabinet|composerLeDossier(|lireLesFacturesDAcompte|facturesDAcompteDeLEntreprise" -- src</code></td>
 <td>5 : l'aperçu du patron (sa page et la route de son PDF), <code>dossier-comptable.ts</code> (l'arrêt : PDF, Excel, FEC), <code>acces-comptables.ts</code> (en cours, nouveautés, recherche, pièce, .zip), <code>factures-d-acompte.ts</code> (la lecture) ; tous passent par la même lecture</td>
+</tr>
+<tr>
+<td>Les suites base de la ligne et de sa vente</td>
+<td><code>git grep -l "motDeLAcompte|motDeLaPiece|venteDeLaLigne|pieceDuPatron|venteParJeton|clesDesVentes|lignesAVerifier|rangsDuDossierEnCours|lignesDuReleve|releveDesJours" -- 'scripts/test-*.ts' | grep -v e2e</code></td>
+<td>12 ; ajoutées aux 25 avec <code>test-chartes-lisibles</code>, <code>test-chiffre-dans-la-case</code> et <code>test-categories-comptables</code> : 33 suites</td>
 </tr>
 <tr>
 <td>Les suites base touchées</td>
@@ -161,12 +183,17 @@
 <tr>
 <td>Les suites navigateur des écrans de la comptable</td>
 <td><code>grep -l "termines/comptable|comptable/clients|/comptable/\${" scripts/*-e2e.ts</code></td>
-<td>14, plus <code>test-facture-d-acompte-e2e.ts</code> : 15</td>
+<td>14, plus <code>test-facture-d-acompte-e2e.ts</code>, <code>test-acompte-coche-e2e.ts</code>, <code>test-acomptes-notes-e2e.ts</code> et <code>test-tva-virement-de-la-banque-e2e.ts</code> : 18</td>
 </tr>
 <tr>
 <td>Les écrans que le niveau rend</td>
-<td><code>npm run niveau</code></td>
-<td>37 écrans atteints ; regardés : l'écran Ventes en cours de la comptable (capture de <code>test-factures-d-acompte-chez-la-comptable-e2e.ts</code>, à 390 px) et le registre du PDF (<code>pdftoppm</code> sur l'exemple de la planche) ; les autres, par les 15 suites navigateur</td>
+<td><code>npm run niveau | grep "Écrans atteints" | tr ',' '\n' | wc -l</code></td>
+<td>57 écrans atteints ; regardés : l'écran Ventes en cours de la comptable, l'écran de vérification sur la ligne d'un acompte (onglet « Facture d'origine »), tous deux par <code>test-factures-d-acompte-chez-la-comptable-e2e.ts</code> ; son relevé, la ligne d'un virement ouverte sur « Ouvrir la facture » (<code>test-tva-virement-de-la-banque-e2e.ts</code>) ; le registre du PDF (<code>pdftoppm</code> sur l'exemple de la planche) ; les autres, par les 18 suites navigateur</td>
+</tr>
+<tr>
+<td>Ce qui lit la vente qu'une ligne paie</td>
+<td><code>git grep -l "venteDeLaLigne(|venteDemandee(|venteParJeton(|pieceDuPatron(|motDeLAcompte(|factureQuiNommeLAcompte(" -- src | wc -l</code></td>
+<td>10 fichiers : son relevé (page et route), le lien (route, <code>verification-comptable.ts</code>, <code>lignes-a-verifier.ts</code>), l'espace (<code>acces-comptable.ts</code>), le PDF et le justificatif du FEC (<code>dossier-comptable.ts</code>, <code>dossier-comptable-pdf.ts</code>), la lecture des lignes et la règle (<code>pour-mon-comptable.ts</code>, dépôt et <code>src/lib/</code>)</td>
 </tr>
 <tr>
 <td>Les copies mises en commun dans les suites</td>
@@ -202,7 +229,7 @@
 <tr>
 <td><code>PieceDUnRang</code> et <code>VenteDuZip</code> connaissent « acompte » (<code>GenreDeVente</code>)</td>
 <td>tout lecteur du genre d'une vente : <code>git grep -n '"facture" | "avoir"' -- src</code></td>
-<td><code>clesDesVentes</code> (les trois genres), <code>verification-comptable.ts:184</code> (« facture », inchangé), la route de la pièce (le rang tel quel), <code>ventesEmisesDepuis</code> (factures et avoirs ; les factures d'acompte se comptent à côté)</td>
+<td><code>clesDesVentes</code> (les trois genres), <code>venteParJeton</code> (facture et facture d'acompte, jamais l'avoir), la route de la pièce (le rang tel quel), <code>ventesEmisesDepuis</code> (factures et avoirs ; les factures d'acompte se comptent à côté)</td>
 <td><code>test-acces-comptable.ts</code>, <code>test-zip-du-dossier.ts</code>, <code>test-facture-d-acompte-db.ts</code></td>
 </tr>
 <tr>
@@ -222,6 +249,30 @@
 <td>les suites qui les copiaient : <code>grep -ln "empreinteDuCode(|session_replication_role = replica" scripts/*.ts</code></td>
 <td><code>test-annulations-chez-la-comptable-db.ts</code>, <code>test-acces-comptables-db.ts</code>, <code>test-annulations-chez-la-comptable-e2e.ts</code>, <code>test-facture-d-acompte-db.ts</code></td>
 <td><code>npx tsx scripts/test-annulations-chez-la-comptable-db.ts</code> (7), <code>npx tsx scripts/test-acces-comptables-db.ts</code> (34), <code>npx tsx scripts/test-facture-d-acompte-db.ts</code>, et <code>test-annulations-chez-la-comptable-e2e.ts</code> dans les 15 suites navigateur : vertes</td>
+</tr>
+<tr>
+<td><code>motDeLAcompte</code> : la facture d'acompte nomme la ligne</td>
+<td>toute phrase de la ligne d'un acompte : <code>git grep -n "motDeLAcompte(|reçu avant la facture" -- src</code></td>
+<td>son relevé (<code>page.tsx</code>), l'espace et le lien (<code>motDeLaPiece</code>), le PDF (<code>nomDeLaPiece</code>), le justificatif du FEC et de l'Excel (<code>justificatifDe</code>)</td>
+<td><code>test-acces-comptable.ts</code>, <code>test-acompte-par-la-banque-db.ts</code>, <code>test-dossier-comptable-pdf.ts</code> (« Facture d'acompte F2026-000030, émise par Cause »)</td>
+</tr>
+<tr>
+<td>Une ligne d'un dossier arrêté garde son nom</td>
+<td>tout ce qui relit un dossier arrêté : <code>git grep -n "reponsesALArret|arretQuiRange(" -- src</code></td>
+<td><code>completer</code> (<code>pour-mon-comptable.ts</code>)</td>
+<td><code>factureQuiNommeLAcompte</code> ; <code>test-acompte-par-la-banque-db.ts</code> (faite après l'arrêt, elle ne renomme rien et ne s'ouvre pas par le lien), <code>test-acces-comptable.ts</code></td>
+</tr>
+<tr>
+<td><code>venteDeLaLigne</code>, <code>venteDemandee</code> : la vente qu'une ligne paie s'ouvre</td>
+<td>chaque porte qui ouvre une pièce : <code>git grep -n "pieceDeLaLigne(" -- src</code></td>
+<td>son relevé (<code>pieceDuPatron</code>, <code>page.tsx</code>), le lien (<code>venteParJeton</code>), l'espace (<code>pieceDuRang</code>), l'écran de vérification (<code>lignesAVerifier</code>, <code>Piece</code>) ; <code>pieceDeLaLigne</code> ne change pas, ni donc le .zip ni « Nouveau »</td>
+<td><code>test-acces-comptable.ts</code>, <code>test-acompte-par-la-banque-db.ts</code>, <code>test-dossiers-comptables-db.ts</code> (une facture : relevé et lien), <code>test-factures-d-acompte-chez-la-comptable-e2e.ts</code>, <code>test-tva-virement-de-la-banque-e2e.ts</code></td>
+</tr>
+<tr>
+<td><code>clesDesVentes</code> descend dans <code>ventes-du-dossier.ts</code> ; <code>factureAnnuleeParJeton</code> devient <code>venteParJeton</code></td>
+<td>leurs appelants : <code>git grep -n "clesDesVentes(|venteParJeton(|factureAnnuleeParJeton" -- src scripts</code></td>
+<td><code>acces-comptables.ts</code>, <code>verification-comptable.ts</code>, <code>pour-mon-comptable.ts</code>, la route du lien, <code>test-annulations-chez-la-comptable-db.ts</code></td>
+<td><code>npx tsx scripts/test-annulations-chez-la-comptable-db.ts</code> (7), <code>npx tsc --noEmit</code> (0) ; l'ancien nom reste dans le document d'un lot passé (<code>docs/lot-annulations-chez-la-comptable.md</code>), laissé tel quel : il raconte ce lot-là</td>
 </tr>
 <tr>
 <td>Le serveur d'essai traverse la RLS</td>
@@ -288,16 +339,75 @@
 <td><strong>Laissé ouvert, et dit</strong> : lu <code>motDeLaPiece</code> et <code>motDeLAcompte</code> (<code>src/lib/pour-mon-comptable.ts</code>) ; le mot de la ligne est le même pour lui, le lien et le PDF ; c'est son choix (dernière section)</td>
 </tr>
 </tbody></table></div>
+<p><strong>Seconde revue</strong>, le même skill, sur le complément (sa réponse « 2 oui, et pareille pour les factures »), <code>git diff HEAD</code> :</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Cherché</th>
+<th>Trouvé</th>
+<th>Ce que la session en a fait</th>
+</tr></thead><tbody>
+<tr>
+<td>Ce qu'un dossier arrêté relit : <code>sed -n 640,660p src/server/repositories/pour-mon-comptable.ts</code>, <code>grep -n "Rangée par un dossier arrêté" ARCHITECTURE.md</code></td>
+<td>9. Une facture d'acompte faite après l'arrêt renommait la ligne déjà rangée, et le lien l'ouvrait</td>
+<td><strong>Corrigé</strong> : <code>factureQuiNommeLAcompte</code> (<code>src/lib/pour-mon-comptable.ts</code>) ne nomme la ligne d'un dossier arrêté que par une facture d'acompte faite avant l'arrêt ; <code>npx tsx scripts/test-acompte-par-la-banque-db.ts</code> et <code>test-acces-comptable.ts</code>, sabotés rouges</td>
+</tr>
+<tr>
+<td>La règle de priorité : <code>git grep -n "venteDeLaLigne(" -- src</code></td>
+<td>10. « La pièce jointe d'abord, sinon la vente » écrite quatre fois, avec deux conditions</td>
+<td><strong>Corrigé</strong> : <code>venteDeLaLigne</code> ne rend la vente que si aucune justification ne passe avant, comme son mot (<code>motDeLaPiece</code>) ; <code>lignes-a-verifier.ts</code> l'appelle sans condition à elle ; <code>test-acces-comptable.ts</code> (une ligne au motif n'ouvre pas sa facture)</td>
+</tr>
+<tr>
+<td>Les écrans : <code>git diff HEAD --stat -- 'scripts/<em>e2e</em>'</code></td>
+<td>11. Les nouvelles ouvertures ni jouées au navigateur ni regardées</td>
+<td><strong>Joué et regardé</strong> : <code>test-factures-d-acompte-chez-la-comptable-e2e.ts</code> (espace et écran de vérification d'un dossier arrêté, PDF 200), <code>test-tva-virement-de-la-banque-e2e.ts</code> (son relevé, PDF 200) ; captures <code>/tmp/atlas-vu/facture-d-acompte-a-l-origine.png</code> et <code>releve-ouvre-la-facture.png</code> regardées</td>
+</tr>
+<tr>
+<td>Le texte au PDF : <code>git grep -n "Facture d'acompte F" -- scripts</code></td>
+<td>12. Aucun test ne lisait « Facture d'acompte F…, émise par Cause » au PDF</td>
+<td><strong>Corrigé</strong> : <code>test-dossier-comptable-pdf.ts</code>, un dossier à part (le premier garde ses chiffres) ; saboté rouge</td>
+</tr>
+<tr>
+<td>Les listes : la boucle de l'inventaire 1 rejouée, <code>npm run niveau</code></td>
+<td>13. Inventaires non rejoués (10 au lieu de 12 fichiers, 37 au lieu de 57 écrans)</td>
+<td><strong>Corrigé</strong> : rejoués après les corrections, <code>… | wc -l</code> : 24 fonctions, 19 fichiers ; 57 écrans</td>
+</tr>
+<tr>
+<td>La mémoire : <code>sed -n 44680,44692p ARCHITECTURE.md</code>, <code>git diff HEAD --stat -- TODO.md</code></td>
+<td>14. §761 et <code>TODO.md</code> disaient « Acompte du devis » pour toujours</td>
+<td><strong>Corrigé</strong> : les deux phrases disent la facture d'acompte, avec un renvoi à §764 (<code>grep -n "dès qu'elle est faite" ARCHITECTURE.md TODO.md</code>)</td>
+</tr>
+<tr>
+<td>Les commentaires : <code>git grep -n "factureAnnuleeParJeton" -- .</code></td>
+<td>15. Les commentaires de <code>porte.ts</code> et de la route du relevé étaient périmés</td>
+<td><strong>Corrigé</strong> : les deux commentaires ; l'ancien nom reste dans <code>docs/lot-annulations-chez-la-comptable.md</code>, document d'un lot passé, laissé tel quel</td>
+</tr>
+<tr>
+<td>Le PDF absent : <code>sed -n 740,763p src/server/repositories/ventes-du-dossier.ts</code></td>
+<td>16. Son relevé montre « Ouvrir la facture » sans savoir si le PDF est rangé</td>
+<td><strong>Écarté</strong> : l'émission écrit le PDF dans la transaction qui la fait émise (<code>src/server/repositories/factures.ts:2819</code>), et la facture d'acompte ne s'enregistre pas sans lui (<code>pdf_storage_key</code> <code>NOT NULL</code>, <code>src/server/db/schema.ts</code>, table <code>factures_d_acompte</code>) ; un PDF absent ne vient que d'une base abîmée, que l'espace de la comptable ne couvre pas non plus</td>
+</tr>
+<tr>
+<td>ce qu'elle n'a pas pu vérifier : <code>src/app/termines/comptable/[periode]/page.tsx:76</code></td>
+<td>si la ligne d'un acompte peut montrer « Ce n'est pas la bonne facture »</td>
+<td>lu : <code>defaisable: !seul &amp;&amp; l.justification !== null</code> ; la ligne d'un acompte n'a pas de justification posée (<code>venteDeLaLigne</code> exige la même chose) : le bouton n'y est pas ; vu sur la capture du relevé</td>
+</tr>
+<tr>
+<td>ce qu'elle n'a pas pu vérifier : <code>src/lib/pour-mon-comptable.ts</code>, <code>factureQuiNommeLAcompte</code></td>
+<td>si une facture d'acompte faite après l'arrêt changeait l'empreinte d'un dossier vérifié</td>
+<td>rendu sans objet par la trouvaille 9 : la ligne rangée ne change plus (<code>npx tsx scripts/test-acompte-par-la-banque-db.ts</code>) ; pas joué sur une attestation signée : pas vérifié</td>
+</tr>
+</tbody></table></div>
 <h2 id="la-mesure">La mesure</h2>
 <ul>
-<li>trouvé par la revue : 8</li>
+<li>trouvé par la revue : 16 (8 à la première, 8 à la seconde)</li>
 <li>trouvé par le patron après livraison : 0</li>
 </ul>
 <p><strong>Les contrôles :</strong></p>
 <ul>
 <li><code>npx tsc --noEmit</code> : 0 erreur.</li>
-<li>Les 25 suites base de l'inventaire 3, sur base montée : 25/25 vertes, rejouées après les corrections de la revue.</li>
+<li>Les 25 suites base de l'inventaire 3, sur base montée : 25/25 vertes, rejouées après les corrections de la première revue.</li>
 <li>Les 15 suites navigateur de l'inventaire 4 : 15/15 vertes, elles aussi rejouées après ces corrections.</li>
+<li>Après le complément et la seconde revue : les 33 suites base (les 25, plus celles de la ligne et de sa vente) : 33/33 vertes ; les 18 suites navigateur : 17/18 au premier passage, puis la rouge rejouée deux fois, verte deux fois (voir ci-dessous).</li>
+<li>La rouge : <code>test-factures-d-acompte-chez-la-comptable-e2e.ts</code>, dans son propre montage. La suite lit en superutilisateur ; elle a pris l'acompte d'un devis de même numéro chez une autre entreprise d'essai (<code>test-acompte-coche-e2e.ts</code>). Elle choisit maintenant son devis par son client aussi. Rejouée avec <code>test-acompte-coche-e2e.ts</code> avant elle : 2/2, deux fois.</li>
 <li>La nouvelle suite navigateur a d'abord été rouge. Le serveur d'essai, qui traverse la RLS, lisait les factures d'acompte d'une autre entreprise d'essai portant le même numéro. Elle se mesure maintenant sur les rangs de son client (voir « Ce que chaque modification peut casser ailleurs »).</li>
 <li>La batterie entière : pas jouée. Elle attend son « oui ».</li>
 <li>Chaque nouveau test a été vu rouge sur un code saboté, puis le code a été rendu.</li>
@@ -347,6 +457,34 @@
 <td><code>test-facture-d-acompte-db</code></td>
 </tr>
 <tr>
+<td><code>venteDeLaLigne</code> sans la facture d'acompte</td>
+<td><code>test-acompte-par-la-banque-db</code></td>
+</tr>
+<tr>
+<td><code>motDeLAcompte</code> qui ignore la facture d'acompte</td>
+<td><code>test-acompte-par-la-banque-db</code></td>
+</tr>
+<tr>
+<td>la ligne de l'espace qui n'ouvre que la facture</td>
+<td><code>test-acces-comptable</code></td>
+</tr>
+<tr>
+<td><code>venteParJeton</code> qui n'ouvre que les annulations</td>
+<td><code>test-acompte-par-la-banque-db</code></td>
+</tr>
+<tr>
+<td><code>pieceDuPatron</code> qui n'ouvre pas la vente</td>
+<td><code>test-dossiers-comptables-db</code></td>
+</tr>
+<tr>
+<td><code>origineDeLAcompte</code> qui dit toujours « reçu avant la facture »</td>
+<td><code>test-dossier-comptable-pdf</code></td>
+</tr>
+<tr>
+<td><code>factureQuiNommeLAcompte</code> qui oublie l'arrêt</td>
+<td><code>test-acompte-par-la-banque-db</code>, <code>test-acces-comptable</code></td>
+</tr>
+<tr>
 <td>la clé de son PDF jamais lue</td>
 <td><code>test-facture-d-acompte-db</code>, deux essais</td>
 </tr>
@@ -357,7 +495,6 @@
 <h2 id="ce-qui-reste-ouvert-et-qui-le-tranche">Ce qui reste ouvert, et qui le tranche</h2>
 <ul>
 <li><strong>La batterie entière</strong>, exigée au niveau 3. Elle attend son « oui ».</li>
-<li><strong>La ligne de la banque payée par un acompte qui a sa facture d'acompte.</strong> - Aujourd'hui, elle se dit « Acompte du devis n° … » et n'ouvre rien (<code>motDeLaPiece</code>, <code>src/lib/pour-mon-comptable.ts</code>). - Elle pourrait se dire « Facture d'acompte F… » et l'ouvrir. - Ce mot est le même pour toi, pour le lien de ta comptable et pour le PDF : le changer est ton choix. C'est toi qui tranches.</li>
 <li><strong>La question 14 de <code>appli/soignee/questions-au-comptable.html</code></strong> pose encore la question à sa comptable. Sa réponse à lui y est-elle à écrire ? C'est à lui de le dire.</li>
 </ul>
 </main>

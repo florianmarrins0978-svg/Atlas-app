@@ -2,7 +2,7 @@ import { estUnIdentifiant } from "@/lib/identifiant";
 import { and, asc, count, desc, eq, gt, inArray, isNull, max, min, sql } from "drizzle-orm";
 import { db, type DbOrTx } from "../db/client";
 import { withEntreprise } from "../db/with-entreprise";
-import { accesComptables, avoirs, codesComptables, dossiersComptables, entreprises, factures, facturesDAcompte, journalComptable, sessionsComptables, verdictsComptable } from "../db/schema";
+import { accesComptables, avoirs, codesComptables, dossiersComptables, entreprises, factures, journalComptable, sessionsComptables, verdictsComptable } from "../db/schema";
 import { getEnv } from "../env";
 import { envoyerCourriel } from "../courriel";
 import { logger } from "../logger";
@@ -21,14 +21,13 @@ import {
   rangsCherches,
   rangsDuDossierEnCours,
   type FormeDuDossier,
-  type GenreDeVente,
   type Invitation,
   type LigneEnCours,
   type PersonneInvitee,
   type RangDuCabinet,
 } from "@/lib/acces-comptable";
 import { lireLesFacturesDAcompte } from "./factures-d-acompte";
-import { fichiersDuDossierArrete, fichiersDuZip, nomDuZip, type FichierDuZip, type VenteDuZip } from "@/lib/zip-du-dossier";
+import { fichiersDuDossierArrete, fichiersDuZip, nomDuZip, type FichierDuZip } from "@/lib/zip-du-dossier";
 import { apresLePassage, nouveautesDuClient, repereDuPassage, type Nouveaute } from "@/lib/passage-du-comptable";
 import type { AnnulationDuDossier } from "@/lib/annulations-au-registre";
 import { estUneFactureDAcompte, facturesDAcompteDuDossier, registreDesVentes, registreEnSuite, type FactureDAcompteDuDossier, type RangDuRegistre } from "@/lib/dossier-du-comptable";
@@ -36,7 +35,7 @@ import type { FenetreDuDossier } from "@/lib/pour-mon-comptable";
 import { lireDossierEnCours, lireFenetreDuDossier } from "./dossiers-comptables";
 import { ligneAJustifier, lireLeDossier, paieUnAchatDAilleurs, pieceDeLaLigne } from "./pour-mon-comptable";
 import { lignesVerifiees } from "./lignes-verifiees";
-import { lireFacturesDuDossier } from "./ventes-du-dossier";
+import { clesDesVentes, lireFacturesDuDossier } from "./ventes-du-dossier";
 import { lireLesAnnulationsDuDossier } from "./annulations-du-dossier";
 import type { Ctx } from "./context";
 
@@ -646,31 +645,6 @@ export async function pieceDuDossierAuCabinet(jeton: string, accesId: string, do
     },
     { accessMode: "read only" }
   );
-}
-
-/**
- * La clé du PDF de chaque vente, lue par son numéro : une facture émise, une
- * facture d'acompte, ou un avoir. La même lecture pour une pièce ouverte et pour le .zip : une
- * vente ne se lit pas de deux façons selon la porte. `null` : la vente est au
- * dossier, son PDF n'a pas été rangé.
- */
-export async function clesDesVentes(tx: DbOrTx, ventes: readonly { genre: GenreDeVente; numero: string }[]): Promise<VenteDuZip[]> {
-  const numeros = (genre: GenreDeVente) => ventes.filter((v) => v.genre === genre).map((v) => v.numero);
-  const [lesFactures, lesAvoirs, lesAcomptes] = await Promise.all([
-    numeros("facture").length
-      ? tx.select({ numero: factures.numeroCommercial, cle: factures.pdfStorageKey }).from(factures).where(and(inArray(factures.numeroCommercial, numeros("facture")), eq(factures.statut, "emise")))
-      : [],
-    numeros("avoir").length ? tx.select({ numero: avoirs.numero, cle: avoirs.pdfStorageKey }).from(avoirs).where(inArray(avoirs.numero, numeros("avoir"))) : [],
-    numeros("acompte").length
-      ? tx.select({ numero: facturesDAcompte.numero, cle: facturesDAcompte.pdfStorageKey }).from(facturesDAcompte).where(inArray(facturesDAcompte.numero, numeros("acompte")))
-      : [],
-  ]);
-  const cle = {
-    facture: new Map(lesFactures.map((f) => [f.numero, f.cle])),
-    avoir: new Map(lesAvoirs.map((a) => [a.numero, a.cle])),
-    acompte: new Map(lesAcomptes.map((a) => [a.numero, a.cle])),
-  };
-  return ventes.map((v) => ({ genre: v.genre, numero: v.numero, cle: cle[v.genre].get(v.numero) ?? null }));
 }
 
 /** Un rang trouvé par la recherche, et le dossier où sa pièce s'ouvre. */

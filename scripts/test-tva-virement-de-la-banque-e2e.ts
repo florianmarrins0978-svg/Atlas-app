@@ -128,6 +128,24 @@ async function main() {
     assert.equal(rows[0].etat, "confirme", "le virement n'a pas reçu sa réponse : l'accueil le reposerait");
     assert.equal(rows[0].facture_id, f.id);
     assert.ok(rows[0].paiement_id, "aucun paiement n'est relié au virement");
+
+    // Sa réponse du 23 décembre 2026 : « pareil pour les factures, que ça les
+    // ouvre ». La ligne de banque de ce virement, sur son relevé, ouvre la facture.
+    const { rows: cles } = await pool.query("SELECT cle FROM virements_recus WHERE id = $1", [v.id]);
+    const libelle = `VIR ${f.numero_commercial} RELEVE`;
+    await pool.query(
+      `INSERT INTO mouvements_bancaires (entreprise_id, cle, jour, montant, sens, libelle) VALUES ($1, $2, $3::date, $4, 'entree', $5)`,
+      [f.entreprise_id, cles[0].cle, v.jour, f.total_ttc, libelle]
+    );
+    await page.goto(`${BASE}/termines/comptable/${v.jour.slice(0, 7)}`, { waitUntil: "networkidle" });
+    const sienne = page.locator("li").filter({ hasText: libelle });
+    await sienne.locator('[data-atlas="ligne-avec-ticket"]').click({ timeout: 15000 });
+    const ouvrir = page.getByRole("link", { name: "Ouvrir la facture" });
+    await ouvrir.waitFor({ timeout: 15000 });
+    await page.screenshot({ path: "/tmp/atlas-vu/releve-ouvre-la-facture.png" });
+    const r = await page.request.get(new URL((await ouvrir.getAttribute("href"))!, BASE).href);
+    assert.deepEqual([r.status(), r.headers()["content-type"]], [200, "application/pdf"], "la ligne n'ouvre pas la facture qu'elle paie");
+    await page.keyboard.press("Escape");
   });
 
   await test("un virement qui n'en paie qu'une partie : rien ne se solde d'un appui, la saisie part remplie par la banque", async () => {

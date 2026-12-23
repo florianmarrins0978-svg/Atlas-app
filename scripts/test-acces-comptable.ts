@@ -28,7 +28,7 @@ import {
   type LigneEnCours,
   adresseDuDossierArrete,
 } from "../src/lib/acces-comptable";
-import { motDeLaPiece, nomChezLeComptable, titreDeLaPiece, titreDeLEntree } from "../src/lib/pour-mon-comptable";
+import { factureQuiNommeLAcompte, motDeLaPiece, nomChezLeComptable, titreDeLaPiece, titreDeLEntree } from "../src/lib/pour-mon-comptable";
 import { jourIso } from "../src/lib/jour";
 import type { RangDuRegistre } from "../src/lib/dossier-du-comptable";
 
@@ -194,6 +194,34 @@ test("le mot de la pièce : la justification d'abord, la facture de Cause ensuit
   assert.equal(motDeLaPiece(ligne({ sens: "entree", justification: "facture_hors_atlas", pieceJointe: {} })), "Facture faite hors de Cause");
   assert.equal(motDeLaPiece(ligne({ sens: "entree", factureEmise: { numero: "2026-0041" } })), "Facture 2026-0041");
   assert.equal(motDeLaPiece(ligne({ justification: "ticket_perdu" })), "Ticket perdu");
+  // Sa réponse du 23 décembre 2026 : sa facture d'acompte faite, l'acompte se nomme par elle.
+  assert.equal(motDeLaPiece(ligne({ sens: "entree", acompteRecu: { devis: "D-2026-018", facture: null } })), "Acompte du devis n° D-2026-018");
+  assert.equal(motDeLaPiece(ligne({ sens: "entree", acompteRecu: { devis: "D-2026-018", facture: "F2026-000001" } })), "Facture d'acompte F2026-000001");
+});
+
+test("une ligne de banque ouvre la facture, ou la facture d'acompte, qu'elle paie ; sa pièce jointe passe avant", () => {
+  const r = rangsDuDossierEnCours({
+    lignes: [
+      ligne({ id: "l-fac", sens: "entree", factureEmise: { numero: "2026-0041" } }),
+      ligne({ id: "l-aco", sens: "entree", acompteRecu: { devis: "D-2026-018", facture: "F2026-000001" } }),
+      ligne({ id: "l-dev", sens: "entree", acompteRecu: { devis: "D-2026-019", facture: null } }),
+      ligne({ id: "l-jointe", sens: "entree", piece: true, factureEmise: { numero: "2026-0042" } }),
+      // La justification d'abord, comme son mot : la facture ne s'ouvre pas à sa place.
+      ligne({ id: "l-motif", sens: "entree", justification: "motif", motif: "pret", factureEmise: { numero: "2026-0043" } }),
+    ],
+    ventes: [], facturesDAcompte: [], ventesDAvant: [], annulations: [],
+  });
+  assert.deepEqual(r.banque.map((b) => [b.cle, b.ouvre]), [["l-fac", "facture-2026-0041"], ["l-aco", "acompte-F2026-000001"], ["l-dev", null], ["l-jointe", "l-jointe"], ["l-motif", null]]);
+  assert.deepEqual(pieceDuRang(r, "acompte-F2026-000001"), { genre: "acompte", numero: "F2026-000001" });
+  assert.equal(r.banque[1]!.situation.endsWith("facture d'acompte F2026-000001."), true, r.banque[1]!.situation);
+});
+
+test("une facture d'acompte faite après l'arrêt du dossier de sa ligne ne la renomme pas", () => {
+  const faite = { numero: "F2026-000001", creeeLe: new Date("2026-12-10T10:00:00Z") };
+  assert.equal(factureQuiNommeLAcompte(faite, null), "F2026-000001", "en cours, la ligne ne prend pas sa facture d'acompte");
+  assert.equal(factureQuiNommeLAcompte(faite, new Date("2026-12-10T10:00:00Z")), "F2026-000001");
+  assert.equal(factureQuiNommeLAcompte(faite, new Date("2026-12-09T18:00:00Z")), null, "faite après l'arrêt, elle renomme la ligne rangée");
+  assert.equal(factureQuiNommeLAcompte(null, null), null);
 });
 
 test("le titre d'une entrée : sa banque la nomme, un ticket entré seul se nomme par sa pièce", () => {

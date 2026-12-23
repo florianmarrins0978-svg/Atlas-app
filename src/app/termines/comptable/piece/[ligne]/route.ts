@@ -8,13 +8,14 @@ import { lireObjet } from "@/server/storage";
 import { typeDepuisCle } from "@/lib/type-de-fichier";
 
 /**
- * LA PIÈCE D'UNE LIGNE DU RELEVÉ — la photo du ticket, la facture reçue, ou la
- * facture faite hors d'Atlas, pour la voir depuis le relevé du dossier.
+ * LA PIÈCE D'UNE LIGNE DU RELEVÉ — la photo du ticket, la facture reçue, la
+ * facture faite hors d'Atlas, ou le PDF de la facture ou de la facture
+ * d'acompte que la ligne paie (`pieceDuPatron`), pour la voir depuis le relevé.
  *
  * Elle ne prend pas une clé de stockage mais l'identifiant de la LIGNE, ou du
  * ticket entré seul au relevé, relu sous la RLS : une clé tapée à la main, ou
- * la ligne d'une autre entreprise, rend « introuvable ». La même règle choisit la pièce que la page du
- * comptable (`pieceDeLaLigne`) : les deux montrent le même fichier.
+ * la ligne d'une autre entreprise, rend « introuvable ». Les mêmes règles choisissent la pièce que la page du
+ * comptable (`pieceDeLaLigne`, puis `venteDeLaLigne`) : les deux montrent le même fichier.
  *
  * Réservée à qui ouvre le dossier (patron et facturation) : un écran gardé ne
  * suffit pas, une route s'appelle sans passer par l'écran.

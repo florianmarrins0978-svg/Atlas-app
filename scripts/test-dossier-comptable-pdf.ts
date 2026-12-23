@@ -227,6 +227,23 @@ async function main() {
     ventes,
   });
   const octets = compose.pdf;
+
+  // Un acompte reçu avant sa facture, dans un dossier à part pour ne pas
+  // changer les chiffres du premier : par son devis, puis par sa facture
+  // d'acompte (sa réponse du 23 décembre 2026).
+  const desAcomptes = tout(
+    await lirePages(
+      (
+        await composer(
+          [
+            ligne({ ref: "A 190", jour: "2026-10-22", libelle: "VIR SARL PERRIN", sens: "entree", montant: "360.00", cle: "clients", piece: { genre: "acompte", devis: "D-2026-018", facture: null }, ecart: { genre: "juste" } }),
+            ligne({ ref: "A 191", jour: "2026-10-23", libelle: "VIR SARL MARTEL", sens: "entree", montant: "360.00", cle: "clients", piece: { genre: "acompte", devis: "D-2026-019", facture: "F2026-000030" }, ecart: { genre: "juste" } }),
+          ],
+          { entreprise: { nom: "Jardins Exemple", siret: "000 000 000 00000", adresse: "12 chemin des Oliviers, 13400 Aubagne" }, banque: "Crédit Mutuel", ventes }
+        )
+      ).pdf
+    )
+  );
   const pages = await lirePages(octets);
   const texte = tout(pages);
   const carburant = pageDe(pages, "Carburant 6061");
@@ -244,6 +261,9 @@ async function main() {
     assert.match(texte, /Ticket perdu, mention validée/);
     assert.match(texte, /Justifié par sa nature : impôts, cotisations/);
     assert.match(texte, /Facture F2026-000028, émise par Cause/);
+    assert.match(desAcomptes, /Acompte du devis n° D-2026-018, reçu avant la facture/);
+    assert.match(desAcomptes, /Facture d'acompte F2026-000030, émise par Cause/);
+
     assert.match(texte, /Total TTC/);
     assert.match(texte, /Pépinières Durand/);
   });

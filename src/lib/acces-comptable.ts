@@ -2,7 +2,7 @@ import type { AnnulationDuDossier } from "./annulations-au-registre";
 import { adresseEnvoyable, adresseNormalisee } from "@/lib/donner-un-acces";
 import { nombreAccorde } from "@/lib/accord";
 import { nombreEcrit } from "@/lib/chiffre-saisi";
-import { fournisseurDeLaPiece, motDeLaPiece, nomChezLeComptable, rienAArreter, titreDeLaPiece, titreDeLEntree, type PieceDeLaLigne } from "@/lib/pour-mon-comptable";
+import { fournisseurDeLaPiece, motDeLaPiece, nomChezLeComptable, rienAArreter, titreDeLaPiece, titreDeLEntree, venteDeLaLigne, type PieceDeLaLigne } from "@/lib/pour-mon-comptable";
 import { estUneFactureDAcompte, registreEnSuite, ventesEnMots, type FactureDAcompteDuDossier, type RangDuRegistre } from "@/lib/dossier-du-comptable";
 import { enEuros } from "@/lib/euros";
 import { exerciceDuJour, finDExerciceEnMots } from "@/lib/exercice";
@@ -286,8 +286,8 @@ export function rangsDuDossierEnCours(a: {
       situation: l.aJustifier ? `${leJour(l.jour)}, sans pièce.` : `${leJour(l.jour)}, ${enMinuscule(motDeLaPiece(l))}${fournisseur ? ` ${fournisseur}` : ""}.`,
       montant: signe(l),
       sansPiece: l.aJustifier,
-      // Le virement d'un client montre la facture qu'il paie, même émise avant le dossier.
-      ouvre: l.piece ? l.id : l.factureEmise ? `facture-${l.factureEmise.numero}` : null,
+      // Le virement d'un client montre la facture, ou la facture d'acompte, qu'il paie, même émise avant le dossier.
+      ouvre: l.piece ? l.id : venteDeLaLigne(l),
     };
   });
   return { ventes, achats, banque };
@@ -318,8 +318,13 @@ export type GenreDeVente = "facture" | "avoir" | "acompte";
  */
 export function pieceDuRang(rangs: Record<RangeeEnCours, readonly RangDuCabinet[]>, demande: string): PieceDUnRang | null {
   if (!demande || !Object.values(rangs).some((liste) => liste.some((r) => r.ouvre === demande))) return null;
+  return venteDemandee(demande) ?? { ligne: demande };
+}
+
+/** La vente qu'une demande nomme (`facture-2026-0012`, `avoir-…`, `acompte-…`), ou rien : une ligne de banque. */
+export function venteDemandee(demande: string): { genre: GenreDeVente; numero: string } | null {
   const vente = /^(facture|avoir|acompte)-(.+)$/.exec(demande);
-  return vente ? { genre: vente[1] as GenreDeVente, numero: vente[2] } : { ligne: demande };
+  return vente ? { genre: vente[1] as GenreDeVente, numero: vente[2]! } : null;
 }
 
 // ─── Chercher une pièce sur l'exercice ───────────────────────────────────────
@@ -335,7 +340,7 @@ export function pieceDuRang(rangs: Record<RangeeEnCours, readonly RangDuCabinet[
 export const PIECES_TROUVEES_MAX = 30;
 
 /** Le numéro d'une vente, lu dans sa clé (`facture-2026-0012`) ; une ligne de banque n'en a pas. */
-const numeroDuRang = (cle: string) => /^(?:facture|avoir|acompte)-(.+)$/.exec(cle)?.[1] ?? null;
+const numeroDuRang = (cle: string) => venteDemandee(cle)?.numero ?? null;
 
 /** Le numéro par lequel on cherche un rang : celui de sa vente, ou de la facture dont il annule un règlement. */
 const numeroCherche = (r: Pick<RangDuCabinet, "cle" | "ouvre">) => numeroDuRang(r.cle.startsWith("annulation-") && r.ouvre ? r.ouvre : r.cle);

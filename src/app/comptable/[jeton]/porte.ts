@@ -25,7 +25,7 @@ export function renvoyerParLaPorte(porte: PorteDeLaVerification, mot: string, em
     : renvoyerAuCabinetAction(porte.acces, porte.dossier, { message: mot });
 }
 
-/** La photo ou la facture d'origine d'une ligne, la facture d'un règlement annulé (`facture-<numéro>`) : par la route du lien, ou celle de son espace (`pieceDuDossierAuCabinet`). */
+/** La photo ou la facture d'origine d'une ligne, la facture d'un règlement annulé, ou la vente qu'une ligne paie (`facture-<numéro>`, `acompte-<numéro>`) : par la route du lien, ou celle de son espace (`pieceDuDossierAuCabinet`). */
 export function adresseDeLaPiece(porte: PorteDeLaVerification, piece: string): string {
   return porte.par === "lien" ? `/comptable/${porte.jeton}/piece/${encodeURIComponent(piece)}` : `/comptable/clients/${porte.acces}/${porte.dossier}/piece/${encodeURIComponent(piece)}`;
 }

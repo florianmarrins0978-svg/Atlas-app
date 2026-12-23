@@ -5,11 +5,11 @@ import { pool } from "../src/server/db/client";
 import { withEntreprise } from "../src/server/db/with-entreprise";
 import * as entreprisesRepo from "../src/server/repositories/entreprises";
 import { ajouterMouvements, ajouterVirements, confirmerLaLigneRecue, confirmerVirement, defaireReponse, ecarterVirement, relierLaRemise, virementsDepuis, type MouvementEnBase } from "../src/server/repositories/banque";
-import { delier, ligneAJustifier, marquerTicketPerdu, lignesDuReleve, poserCategorie, poserMotif } from "../src/server/repositories/pour-mon-comptable";
+import { delier, ligneAJustifier, marquerTicketPerdu, lignesDuReleve, pieceDuPatron, poserCategorie, poserMotif } from "../src/server/repositories/pour-mon-comptable";
 import { categoriesDuSens } from "../src/lib/categories-comptables";
 import { ajouterBilan, dossierEnCours, fichierDuBilan, fichierDuDossier, listerDossiers, rangerDossier, retirerBilan } from "../src/server/repositories/dossiers-comptables";
 import { arreterLeDossier, composerLeDossier, type DossierCompose } from "../src/server/dossier-comptable";
-import { creerLienComptable, dossierParJeton, poserVerdictParJeton, verificationsDesDossiers } from "../src/server/repositories/verification-comptable";
+import { creerLienComptable, dossierParJeton, poserVerdictParJeton, venteParJeton, verificationsDesDossiers } from "../src/server/repositories/verification-comptable";
 import { enIso885915 } from "../src/lib/fec-import";
 import { jourIso, jourNumerique } from "../src/lib/jour";
 import { lendemain } from "../src/lib/pour-mon-comptable";
@@ -412,6 +412,19 @@ async function main() {
     assert.equal(auClient, Math.round((ttc + 10) * 100), "le client n'est pas crédité de tout ce qu'il a viré, une fois");
     const enBanque = banque.filter((r) => r[4]!.startsWith("512")).reduce((s, r) => s + enEuros(r[11]!) - enEuros(r[12]!), 0);
     assert.equal(enBanque, Math.round((ttc + 10) * 100), "la banque ne porte pas exactement ce qui y est entré");
+
+    // Sa réponse du 23 décembre 2026 : « pareil pour les factures, que ça les
+    // ouvre ». Son relevé, puis le lien de sa comptable, ouvrent son PDF.
+    const [emise] = await withEntreprise(vir.utilisateurId, vir.entrepriseId, (tx) =>
+      tx.execute<{ numero: string; cle: string }>(sql`SELECT numero_commercial AS numero, pdf_storage_key AS cle FROM factures WHERE id = ${f.id}`)
+    ).then((r) => r.rows);
+    assert.ok(emise?.cle, "l'émission n'a pas rangé de PDF : rien à ouvrir");
+    assert.deepEqual(await pieceDuPatron(vir, ligne!.id), { cle: emise.cle, nature: "pdf" }, "le relevé du patron n'ouvre pas la facture que la ligne paie");
+    assert.equal((await arreterLeDossier(vir, { du: null, au: aujourdhui, maintenant: new Date() })).ok, true);
+    const [range] = await listerDossiers(vir);
+    const lien = await creerLienComptable(vir, range!.id, new Date());
+    assert.ok(lien.ok, lien.ok ? "" : lien.raison);
+    assert.deepEqual(await venteParJeton(lien.jeton, `facture-${emise.numero}`), { cle: emise.cle }, "le lien n'ouvre pas la facture que la ligne paie");
   });
 
   // Trouvé le 15 décembre 2026 : un acompte noté sur la facture encore en

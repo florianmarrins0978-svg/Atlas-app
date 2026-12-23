@@ -12,7 +12,7 @@ import { couleurDe, nomCategorie, type CleCompta } from "@/lib/categories-compta
 import { colonneDuPaiement, ecritSurSonCompte, estUneDepense, libelleAvecLApport, ordreDesCategories, tauxDuRegistre, tauxEnMots, tvaAuTaux, estUneFactureDAcompte, moinsLesAcomptes, registreEnSuite, ventesEnMots, type FactureDAcompteDuDossier, type LigneComptable, type RangDuRegistre } from "@/lib/dossier-du-comptable";
 import { mentionFranchise } from "@/lib/franchise-tva";
 import { motDuTicket } from "@/lib/achat-tva";
-import { libelleMotif, motDeLAcompte, suiteDeLaPiece, ecartSignale, totalSigne, type Categorie, type Ecart, type Motif } from "@/lib/pour-mon-comptable";
+import { libelleMotif, motDeLAcompte, origineDeLAcompte, suiteDeLaPiece, type AcompteNomme, ecartSignale, totalSigne, type Categorie, type Ecart, type Motif } from "@/lib/pour-mon-comptable";
 import { duJourAuJour, duJourAuJourEnEntier, jourDeLettre, jourEtMoisEnChiffres, jourNumerique } from "@/lib/jour";
 import { periodeDuDossier } from "@/lib/acces-comptable";
 import { enCapitale, enMinuscule } from "@/lib/capitale";
@@ -66,7 +66,7 @@ export type PieceDeLaLigne =
   | { genre: "facture"; societe: string; nom: string; totalTtc: string | null; fichier: Fichier | null }
   | { genre: "facture-emise"; numero: string }
   /** Un acompte reçu avant sa facture : son devis le justifie (vague 2 des acomptes). */
-  | { genre: "acompte"; devis: string }
+  | ({ genre: "acompte" } & AcompteNomme)
   /** Une facture faite hors de Cause (migration 0150) : son total lu, ou tapé, et son fichier. */
   | { genre: "facture-hors-atlas"; sortie?: boolean; totalTtc: string | null; fichier: Fichier | null };
 
@@ -575,7 +575,7 @@ function planifier(l: LignePourLeDossier, p: Polices, vignette: Embarque | null)
     phrase = [
       { t: nomDeLaPiece(l.piece), police: p.gras, teinte: ENCRE },
       ...(suite ? [{ t: suite, police: p.gras, teinte: teinteDeLaSuite }] : []),
-      { t: ", reçu avant la facture", police: p.sans, teinte: ENCRE },
+      { t: `, ${origineDeLAcompte(l.piece)}`, police: p.sans, teinte: ENCRE },
     ];
   } else if (!l.piece && l.ticketPerdu) {
     phrase = [{ t: "Ticket perdu, mention validée. TVA non déduite.", police: p.oblique, teinte: SORTIE }];

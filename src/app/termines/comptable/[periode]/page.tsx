@@ -3,7 +3,7 @@ import EnTeteEcran from "@/components/atlas/EnTeteEcran";
 import BoutonAssistant from "@/components/atlas/BoutonAssistant";
 import { colors, font } from "@/lib/design-tokens";
 import { enEuros } from "@/lib/euros";
-import { bornesDePeriode, categorieDeLaLigne, ecartSignale, libelleMotif, libellePeriode, motDeLAcompte, suiteDeLaPiece, titreDeLEntree, totauxDuReleve } from "@/lib/pour-mon-comptable";
+import { bornesDePeriode, categorieDeLaLigne, ecartSignale, libelleMotif, libellePeriode, motDeLAcompte, suiteDeLaPiece, titreDeLEntree, totauxDuReleve, venteDeLaLigne } from "@/lib/pour-mon-comptable";
 import { motDuTicket } from "@/lib/achat-tva";
 import { reglementEnLigne, type ReglementDuDossier } from "@/lib/dossier-du-comptable";
 import { libelleDuReglement } from "@/lib/fec-import";
@@ -64,7 +64,12 @@ export default async function PageReleve({ params }: { params: Promise<{ periode
       sens: l.sens,
       aJustifier: ligneAJustifier(l),
       preuve: seul ? { genre: "ticket", texte: l.libelle } : preuveDe(l),
-      piece: piece ? { nature: piece.nature, quoi: l.justification === "ticket" && l.ticket && motDuTicket(l.ticket) === "Ticket" ? "ticket" : "facture" } : null,
+      // Sans pièce, la facture ou la facture d'acompte qu'elle paie s'ouvre par la même route (`pieceDuPatron`).
+      piece: piece
+        ? { nature: piece.nature, quoi: l.justification === "ticket" && l.ticket && motDuTicket(l.ticket) === "Ticket" ? "ticket" : "facture" }
+        : venteDeLaLigne(l)
+          ? { nature: "pdf", quoi: "facture" }
+          : null,
       // Ce que le patron a posé se défait d'un appui ; la facture d'Atlas
       // confirmée, elle, porte un règlement noté, qui se retire sur la facture.
       // Un ticket seul n'est relié à rien : il n'y a rien à défaire.

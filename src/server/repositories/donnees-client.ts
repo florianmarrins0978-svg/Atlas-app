@@ -309,7 +309,7 @@ async function cequiDoitRester(
   //
   // Sa décision du 20 décembre 2026 : « son justificatif c'est l'acompte ».
   // Le relevé de TVA, le dossier et sa ligne de banque le nomment par son
-  // devis (« Acompte du devis n° … », `motDeLAcompte`) : effacer le devis
+  // devis (« Acompte du devis n° … », `motDeLAcompte`, tant qu'il n'a pas sa facture d'acompte) : effacer le devis
   // laisserait une pièce comptable sans ce qu'elle cite. Il reste donc avec
   // l'acompte, sur le chantier ou sur la facture qui l'a repris ; les versions
   // d'un devis partagent son numéro, toutes restent. Lu après les factures et
