@@ -7,7 +7,7 @@
 | | |
 |---|---|
 | à lui | son go pour la batterie, commune avec le lot du ticket en double, puis `main` |
-| limites connues | une facture autoliquidée se note le jour où elle est payée ; un paiement noté par erreur ne se défait pas tant que sa comptable ne le rejette pas (la même planche que « corriger un achat », plus bas) ; Ma TVA déduit à la date de la facture, même pour une prestation de services payée plus tard |
+| limites connues | une facture autoliquidée se note le jour où elle est payée ; un paiement noté par erreur ne se défait pas tant que sa comptable ne le rejette pas (la même planche que « corriger un achat », plus bas) ; Ma TVA déduit à la date de la facture, même pour une prestation de services payée plus tard ; un achat ou un paiement rejeté puis corrigé ne change dans aucun FEC, et un double déjà arrêté ne se retire plus (`docs/lot-pas-encore-paye.md`, « Ce qui reste ouvert ») : la règle attend la réponse de sa comptable |
 
 ## ⏳ LE MÊME TICKET DEUX FOIS, ET « PAYÉ PAR » OBLIGATOIRE (22 décembre 2026) : CODÉ SUR `claude/sharp-hopper-pcbpac`, LA BATTERIE ET `main` ATTENDENT SON GO
 
