@@ -1,4 +1,4 @@
-import { nomCategorie, type CleCompta } from "./categories-comptables";
+import { estPaiementDeClient, nomCategorie, type CleCompta } from "./categories-comptables";
 import {
   colonneDuPaiement,
   ecritSurSonCompte,
@@ -183,7 +183,7 @@ export function feuillesDuDossier(e: EntreeDeLExcel): Feuille[] {
         T(l.ref),
         T(l.cle === "clients" ? "Paiement de client" : nomCategorie(l.cle)),
         // Payé d'après « Payé par » dans un dossier d'avant, elle n'écrit rien : aucun compte.
-        T(l.cle === "clients" ? compteQueLaLigneCredite(l, e.comptes) : ecritSurSonCompte(l) ? l.compte : ""),
+        T(estPaiementDeClient(l.cle) ? compteQueLaLigneCredite(l, e.comptes) : ecritSurSonCompte(l) ? l.compte : ""),
       ]),
       [
         T("Total", true),

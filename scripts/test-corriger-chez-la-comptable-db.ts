@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
 import { eq } from "drizzle-orm";
 import * as entreprisesRepo from "../src/server/repositories/entreprises";
-import { accesDeLEntreprise, inviterUnComptable, parLeCabinet } from "../src/server/repositories/acces-comptables";
-import { ajouterMouvements } from "../src/server/repositories/banque";
+import { parLeCabinet } from "../src/server/repositories/acces-comptables";
+import { ajouterMouvements, confirmerLaLigneRecue, relierLaRemise } from "../src/server/repositories/banque";
+import { noterAcompteDuChantier } from "../src/server/repositories/paiements-facture";
 import { creerSociete, ajouterDevisRecu } from "../src/server/repositories/fournisseurs-partenaires";
 import { joindreFactureRecue, poserMotif, relierTicket } from "../src/server/repositories/pour-mon-comptable";
 import { poserCategorieDuTicket } from "../src/server/repositories/achats-tva";
@@ -20,8 +21,9 @@ import { withEntreprise } from "../src/server/db/with-entreprise";
 import { achatsTva } from "../src/server/db/schema";
 import { nettoyerBase } from "./_test-db";
 import { arreter, atelier, comptes, courant, emporte, j, od, rejeter, sortie, COURANT, DEUX, MAINTENANT, SUIVANT } from "./_dossier-arrete";
-import { entrer } from "./_session-de-la-comptable";
-import { acheter, feuille, ligneBanque, ligneDe, noter, serre, texteDuPdf, vendre, type Ctx } from "./_simulation-du-dossier";
+import { EMAIL_DU_CABINET, entrer, inviterLeCabinet } from "./_session-de-la-comptable";
+import { acheter, colonne, composer, feuille, ligneBanque, ligneDe, onglet, serre, texteDuPdf, vendre, type Ctx } from "./_simulation-du-dossier";
+import { devisParti } from "./_facture-d-acompte";
 
 // ═══════════════════════════════════════════════════════════════════════════
 // SA COMPTABLE CORRIGE UNE LIGNE, SANS IMPORTER LE DOSSIER CHEZ ELLE
@@ -324,13 +326,29 @@ async function main() {
     for (const id of [cb.id, fac.id]) assert.deepEqual(await corriger(arrete.jeton, id, { quoi: "remettre" }), { ok: true, ou: "suivant" });
     assert.deepEqual(od((await courant(ctx)).fec), []);
   });
-  await test("l'argent d'un client : son numéro seul se change, et vaut pour les prochains dossiers", async () => {
+  await test("l'argent d'un client : son numéro seul se change, et vaut pour les prochains dossiers ; un acompte dit le 4191, comme le FEC et l'Excel", async () => {
     const ctx = await atelier("Client Elle");
     const facture = await vendre(ctx, "Mme Roux", [{ ht: "100", taux: "20.00" }], j(-30));
-    await noter(ctx, facture.id, { montant: "120.00", moyen: "especes", date: j(-25) });
-    await acheter({ fournisseur: "Cedeo", date: j(-18), ttc: "60", tva: "10", moyen: "carte" });
+    const { chantierId } = await devisParti(ctx, { nom: "M. Avance", civilite: "mr" });
+    await ajouterMouvements(ctx, [ligneBanque("vir-1", j(-20), "120.00", "entree", "VIR MME ROUX"), ligneBanque("vir-2", j(-19), "360.00", "entree", "VIR M AVANCE")]);
+    const lignes = { facture: await ligneDe(ctx, "VIR MME ROUX", ...DEUX), acompte: await ligneDe(ctx, "VIR M AVANCE", ...DEUX) };
+    assert.ok((await confirmerLaLigneRecue(ctx, lignes.facture.id, facture.id, "120.00")).ok);
+    const note = await noterAcompteDuChantier(ctx, chantierId, { date: j(-19), montant: "360.00", moyen: "virement" });
+    assert.ok(note.ok);
+    assert.ok((await relierLaRemise(ctx, lignes.acompte.id, note.acomptes.notes[0]!.id)).ok);
+
+    const banque = onglet(await composer(ctx, ...DEUX, j(0)), "Banque");
+    const compteDansLExcel = (libelle: string) => banque.find((r) => r.includes(libelle))![colonne(banque, "Compte")];
     const arrete = await arreter(ctx, DEUX);
-    assert.ok((await dossierParJeton(arrete.jeton))!.lignes.every((l) => l.ecrite.etat.cle !== "clients" || !l.ecrite.seCorrige.categorie));
+    for (const [quoi, libelle, compte] of [["facture", "VIR MME ROUX", "411"], ["acompte", "VIR M AVANCE", "4191"]] as const) {
+      const { etat, seCorrige } = (await ligne(arrete.jeton, lignes[quoi].id)).ecrite;
+      assert.deepEqual([etat.compte, seCorrige.categorie, seCorrige.compte], [compte, false, true], `la ligne d'un ${quoi}, chez sa comptable`);
+      assert.equal(compteDansLExcel(libelle), compte, `la ligne d'un ${quoi}, dans l'Excel`);
+      assert.ok(arrete.fec.some((l) => l.CompteNum === compte && l.credit > 0), `rien n'entre au ${compte} dans le FEC`);
+    }
+
+    assert.deepEqual(await corriger(arrete.jeton, lignes.acompte.id, { quoi: "compte", numero: "41910", intitule: null }), { ok: true, ou: "prochains" });
+    assert.deepEqual((await entreprisesRepo.numerosDesComptes(ctx)).choisis, { acomptesRecus: "41910" }, "le numéro changé sur un acompte touche un autre compte");
   });
 
   await test("en franchise, aucune case de TVA ; autoliquidée, seul le hors taxe se corrige et sa TVA se recalcule", async () => {
@@ -357,9 +375,8 @@ async function main() {
     const ticket = await acheter({ fournisseur: "Garage du Pont", date: j(-20), ttc: "148", tva: "24,67", moyen: "carte" });
     const double = await acheter({ fournisseur: "Cedeo", date: j(-18), ttc: "60", tva: "10", moyen: "carte" });
     const arrete = await arreter(ctx, DEUX);
-    assert.ok((await inviterUnComptable(ctx, { email: "claire@cabinet.test", nom: "Claire Martin" }, "http://localhost:3000/comptable/connexion")).ok);
-    const session = await entrer("claire@cabinet.test");
-    const acces = (await accesDeLEntreprise(ctx)).personnes[0]!.id;
+    const acces = await inviterLeCabinet(ctx);
+    const session = await entrer(EMAIL_DU_CABINET);
     const porte = parLeCabinet(session, acces, arrete.id);
     assert.deepEqual(await corrigerLaLigne(porte, ticket, ranger("entretien", true)), { ok: true, ou: "suivant" });
     assert.equal((await listerLesRetenues(ctx))[0]!.par, "Claire Martin");

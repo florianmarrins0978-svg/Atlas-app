@@ -10,14 +10,14 @@ import { dossierEnCours, listerDossiers } from "../src/server/repositories/dossi
 import { achatsAuPayeParADemander, creerAchatTva, dossierDesTickets, listerAchatsTva, noterLaFacturePayee, supprimerAchatTva, tvaDesAchats } from "../src/server/repositories/achats-tva";
 import { achatACorrigerAction, ajouterAchatAction, corrigerAchatAction, direLePaiementAction, payerLaFactureAction, trancherLeDoubleAction } from "../src/app/termines/tva/actions";
 import { creerLienComptable, dossierParJeton, pieceParJeton, poserVerdictParJeton, verificationsDesDossiers } from "../src/server/repositories/verification-comptable";
-import { accesDeLEntreprise, dossierEnCoursDuClient, inviterUnComptable, pieceDuDossierAuCabinet, zipPourLeComptable } from "../src/server/repositories/acces-comptables";
+import { dossierEnCoursDuClient, pieceDuDossierAuCabinet, zipPourLeComptable } from "../src/server/repositories/acces-comptables";
 import { arreterLeDossier } from "../src/server/dossier-comptable";
 import { carteDeLaLigne } from "../src/app/termines/comptable/a-regarder";
 import { DOSSIER_EN_COURS, rangsDuDossierEnCours } from "../src/lib/acces-comptable";
 import { fenetreDuDossierRange } from "../src/lib/pour-mon-comptable";
 import { enregistrerObjet } from "../src/server/storage";
 import { fermerLimiteur } from "../src/server/rate-limit";
-import { entrer } from "./_session-de-la-comptable";
+import { EMAIL_DU_CABINET, entrer, inviterLeCabinet } from "./_session-de-la-comptable";
 import { nettoyerBase } from "./_test-db";
 import { acheter, composer, ecrituresDe, fautesDeFormat, feuille, le, ligneBanque, ligneDe, lireFec, onglet, serre, solde, texteDuPdf, type Ctx } from "./_simulation-du-dossier";
 
@@ -60,7 +60,6 @@ async function entreprise(nom: string): Promise<Ctx> {
 const aPayer = async (ctx: Ctx) => (await facturesAPayer(ctx)).map((t) => t.id);
 const NOVEMBRE = ["2026-11-01", "2026-11-30", "2026-12-02"] as const;
 const DECEMBRE = ["2026-12-01", "2026-12-31", "2027-01-03"] as const;
-const CLAIRE = "claire@cabinet.test";
 
 /** Le dossier arrêté relu, comme son écran et sa comptable le relisent. */
 async function relu(ctx: Ctx, du: string) {
@@ -172,9 +171,8 @@ async function main() {
   });
 
   // ─── Chez sa comptable ────────────────────────────────────────────────────
-  assert.ok((await inviterUnComptable(ctx, { email: CLAIRE, nom: "Claire Martin" }, "http://localhost:3000/comptable/connexion")).ok);
-  const session = { jeton: await entrer(CLAIRE) };
-  const acces = (await accesDeLEntreprise(ctx)).personnes[0]!.id;
+  const acces = await inviterLeCabinet(ctx);
+  const session = { jeton: await entrer(EMAIL_DU_CABINET) };
 
   await test("son dossier en cours montre le paiement et ouvre la facture", async () => {
     const enCours = await dossierEnCoursDuClient(session.jeton, acces);

@@ -1,9 +1,8 @@
 import assert from "node:assert/strict";
 import * as entreprisesRepo from "../src/server/repositories/entreprises";
-import { accesDeLEntreprise, inviterUnComptable } from "../src/server/repositories/acces-comptables";
 import { faireLaFactureDAcompte } from "../src/server/repositories/factures-d-acompte";
 import { ADRESSE } from "./_adresse";
-import { entrer } from "./_session-de-la-comptable";
+import { entrer, inviterLeCabinet } from "./_session-de-la-comptable";
 import { dansUneEntrepriseDEssai } from "./_entreprise-d-essai";
 import { AUJOURDHUI, acompteNote, devisParti } from "./_facture-d-acompte";
 import { ajouterMouvements, ajouterVirements, confirmerAcompte, virementsDepuis } from "../src/server/repositories/banque";
@@ -56,10 +55,8 @@ async function derouler(ctx: Ctx, marque: number) {
   const numero = faite.factureDAcompte.numero;
 
   const email = `factures-d-acompte-${marque}@cabinet.test`;
-  const invite = await inviterUnComptable(ctx, { email, nom: "Claire Essai" }, `${ADRESSE}/comptable/connexion`);
-  assert.ok(invite.ok, JSON.stringify(invite));
+  const acces = await inviterLeCabinet(ctx, email);
   const jeton = await entrer(email);
-  const acces = (await accesDeLEntreprise(ctx)).personnes[0]!.id;
 
   const browser = await lancerNavigateur();
   try {

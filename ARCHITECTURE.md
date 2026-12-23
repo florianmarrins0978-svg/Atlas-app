@@ -44702,6 +44702,12 @@ l'acompte a été retiré depuis (`ecritures_correctives.acompte_ht`, ou
 l'acompte (`reglementDeLAcompte`, la même règle que la caisse du dossier) : au
 FEC, elle n'écrit que sa remise, et le 512 ne compte l'acompte qu'une fois.
 
+**Rangée où son argent est écrit.** La ligne est en « Acomptes reçus », au
+4191 du FEC (`categorieProposee`), et reste un paiement de client
+(`estPaiementDeClient`) : aucun choix ne la range ailleurs. L'écran de sa
+comptable, son crayon, l'Excel et le PDF lisent ce compte-là. Rangée en
+« Clients » jusqu'au 23 décembre 2026, elle disait 411 partout sauf au FEC.
+
 **Le devis reste.** Effacer les données du client garde le devis d'un acompte à
 TVA figée (`cequiDoitRester`, dix ans, comme l'acompte) ; l'aperçu le dit, une
 fois, après les factures et les devis acceptés qui le retiendraient déjà.

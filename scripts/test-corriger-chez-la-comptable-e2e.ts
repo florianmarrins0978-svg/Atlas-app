@@ -1,6 +1,5 @@
 import assert from "node:assert/strict";
 import type { Page } from "playwright";
-import { accesDeLEntreprise, inviterUnComptable } from "../src/server/repositories/acces-comptables";
 import { ajouterMouvements } from "../src/server/repositories/banque";
 import { poserMotif, relierTicket } from "../src/server/repositories/pour-mon-comptable";
 import { emporterLeDossier } from "../src/server/dossier-comptable";
@@ -10,7 +9,7 @@ import { ADRESSE } from "./_adresse";
 import { arreter, j, DEUX, MAINTENANT } from "./_dossier-arrete";
 import { dansUneEntrepriseDEssai } from "./_entreprise-d-essai";
 import { photoDeTicket } from "./_photo-de-ticket";
-import { entrer } from "./_session-de-la-comptable";
+import { entrer, inviterLeCabinet } from "./_session-de-la-comptable";
 import { cookiePour, NOM_COOKIE } from "./_session-du-patron";
 import { acheter, ligneBanque, ligneDe, type Ctx } from "./_simulation-du-dossier";
 import { ECRAN_DU_PATRON, lancerNavigateur } from "./e2e-browser";
@@ -215,9 +214,8 @@ async function derouler(ctx: Ctx, marque: number) {
 
     await test("dans son espace et sur un ordinateur, le dossier déjà emporté : la correction part au suivant, ou « Déjà fait »", async () => {
       const email = `corriger-${marque}@cabinet.test`;
-      assert.ok((await inviterUnComptable(ctx, { email, nom: "Claire Essai" }, `${ADRESSE}/comptable/connexion`)).ok);
+      const acces = await inviterLeCabinet(ctx, email);
       const session = await entrer(email);
-      const acces = (await accesDeLEntreprise(ctx)).personnes[0]!.id;
       assert.ok(await emporterLeDossier(ctx, dossier.id, "fec"));
       const bureau = await browser.newContext({ viewport: { width: 1280, height: 860 } });
       await bureau.addCookies([{ name: "cause-comptable", value: session, url: `${ADRESSE}/comptable` }]);

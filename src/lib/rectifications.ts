@@ -2,7 +2,7 @@ import type { CompteDuPaiement } from "./achats-par-la-piece";
 import { nomDuDossierArrete } from "./annulations-au-registre";
 import { enMinuscule } from "./capitale";
 import { centimesEnEuros } from "./euros";
-import { libelleDuCompte, nomCategorie, type CleCompta, type IntitulesDesComptes, type NumerosChoisis } from "./categories-comptables";
+import { estPaiementDeClient, libelleDuCompte, nomCategorie, type CleCompta, type IntitulesDesComptes, type NumerosChoisis } from "./categories-comptables";
 import { marcheDeLaCaisse, type LigneComptable, type MouvementDeCaisse } from "./dossier-du-comptable";
 import { ecrituresDuDossier, type ComptesDuDossier } from "./fec-import";
 import { jourNumerique } from "./jour";
@@ -155,7 +155,7 @@ export function etatDeLaLigne(l: LigneComptable, x: ReglagesDUneLigne, { achat, 
 }
 
 /** L'argent d'un client, ou celui qui attend encore ce qu'il paie : le règlement se dit de son côté (0252), jamais par sa ligne. */
-const paieUnClient = (e: EtatEcrit) => e.cle === "clients" || (e.cle === "aClasser" && e.sens === "entree");
+const paieUnClient = (e: EtatEcrit) => estPaiementDeClient(e.cle) || (e.cle === "aClasser" && e.sens === "entree");
 
 /** Deux états qui disent la même chose, à l'écran comme sur chaque compte. */
 export function memeEtat(a: EtatEcrit | null, b: EtatEcrit | null): boolean {

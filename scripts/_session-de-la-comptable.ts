@@ -16,10 +16,13 @@ export async function sousLAdresse<T>(email: string, fn: (tx: typeof db) => Prom
 
 /**
  * Le code part par e-mail et ne se lit nulle part : la suite pose le sien,
- * par la même politique, comme si elle avait lu l'e-mail.
+ * par la même politique, comme si elle avait lu l'e-mail. L'adresse se redit
+ * dans la requête : le rôle des suites navigateur traverse la politique, et
+ * poserait sinon ce code à toutes les comptables.
  */
 export async function poserLeCode(email: string, code: string) {
-  await sousLAdresse(email, (tx) => tx.execute(sql`UPDATE codes_comptables SET empreinte = ${empreinteDuCode(code, email, getEnv().authSecret)}`));
+  const { rowCount } = await sousLAdresse(email, (tx) => tx.execute(sql`UPDATE codes_comptables SET empreinte = ${empreinteDuCode(code, email, getEnv().authSecret)} WHERE email = ${email}`));
+  assert.equal(rowCount, 1, `aucun code n'attend ${email}`);
 }
 
 /** La comptable invitée entre dans son espace : le jeton de sa session. */
@@ -31,9 +34,9 @@ export async function entrer(email: string, quand: Date = new Date()): Promise<s
   return r.jeton;
 }
 
-/** La comptable des suites base, et l'accès qu'une entreprise lui ouvre. */
 export const EMAIL_DU_CABINET = "claire@cabinet.test";
 
+/** Une entreprise invite sa comptable, et rend l'accès qu'elle lui ouvre. */
 export async function inviterLeCabinet(ctx: Ctx, email: string = EMAIL_DU_CABINET): Promise<string> {
   const invite = await inviterUnComptable(ctx, { email, nom: "Claire Martin" }, "http://localhost:3000/comptable/connexion");
   assert.ok(invite.ok, JSON.stringify(invite));

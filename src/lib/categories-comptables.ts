@@ -158,6 +158,9 @@ export function categoriesDuSens(sens: "entree" | "sortie"): CleCompta[] {
 /** Les numéros qu'il a changés, gardés tels quels sur l'entreprise (migration 0200). */
 export type NumerosChoisis = Partial<Record<CleCompta, string>>;
 
+/** L'argent d'un client : sa facture, ou son acompte reçu avant elle. C'est la pièce qui le range, jamais un choix. */
+export const estPaiementDeClient = (cle: CleCompta): boolean => cle === "clients" || cle === "acomptesRecus";
+
 /**
  * L'intitulé qu'un compte prend à la place de celui du plan comptable, PAR SON
  * NUMÉRO : le FEC exige qu'un compte n'en ait qu'un, et deux catégories
@@ -307,7 +310,8 @@ export function categorieProposee(l: {
   if (l.sens === "entree") {
     // Une facture faite hors de Cause que le client paie est une vente comme
     // une autre : son argent va au client, jamais en « remboursement ».
-    if (l.factureEmise || l.acompteRecu || l.justification === "facture_hors_atlas") return "clients";
+    if (l.acompteRecu) return "acomptesRecus";
+    if (l.factureEmise || l.justification === "facture_hors_atlas") return "clients";
     switch (l.motif) {
       case "perso":
         return "apport";
@@ -369,7 +373,7 @@ export function categorieDeLaLigneComptable(
   l: Parameters<typeof categorieProposee>[0] & { choisie: CleCompta | null }
 ): CleCompta {
   const proposee = categorieProposee(l);
-  if (proposee === "clients") return "clients";
+  if (estPaiementDeClient(proposee)) return proposee;
   if (l.choisie && categoriesDuSens(l.sens).includes(l.choisie)) return l.choisie;
   return proposee;
 }

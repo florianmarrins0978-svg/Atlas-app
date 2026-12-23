@@ -1,7 +1,7 @@
 import type { MoyenDePaiement } from "./acomptes-facture";
 import type { CompteDuPaiement } from "./achats-par-la-piece";
 import { tvaDeLaFacture } from "./achat-tva";
-import { CLES_COMPTA, FAMILLES, familleDe, tvaDe, type CleCompta } from "./categories-comptables";
+import { CLES_COMPTA, estPaiementDeClient, FAMILLES, familleDe, tvaDe, type CleCompta } from "./categories-comptables";
 import { nombreAccorde } from "./accord";
 import { enEuros } from "./euros";
 import type { Correction } from "./ecritures-correctives";
@@ -148,7 +148,7 @@ export function cleDeLaTva(cle: CleCompta): "tvaDeductible" | "tvaImmobilisation
  * autres entrées viennent après les dépenses.
  */
 export function ordreDesCategories(): CleCompta[] {
-  const rang = (c: CleCompta) => (c === "clients" ? -1 : FAMILLES.indexOf(familleDe(c)));
+  const rang = (c: CleCompta) => (estPaiementDeClient(c) ? -1 : FAMILLES.indexOf(familleDe(c)));
   return [...CLES_COMPTA].sort((a, b) => rang(a) - rang(b) || CLES_COMPTA.indexOf(a) - CLES_COMPTA.indexOf(b));
 }
 
@@ -394,7 +394,7 @@ export function reglementEnLigne(r: Pick<ReglementDuDossier, "jour" | "montant">
  * vire 1 000 € sur 900 € dus). C'est ce qui reste au crédit du client.
  */
 export function surplusDeLaLigne(l: Pick<LigneComptable, "cle" | "ttc" | "facture">): number {
-  if (l.cle !== "clients") return 0;
+  if (!estPaiementDeClient(l.cle)) return 0;
   const p = l.facture?.paiement;
   return p ? l.ttc - p.montant : l.ttc;
 }

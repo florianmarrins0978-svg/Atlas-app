@@ -4,11 +4,11 @@ import type { Page } from "playwright";
 import { lancerNavigateur } from "./e2e-browser";
 import { pool } from "../src/server/db/client";
 import { ADRESSE } from "./_adresse";
-import { empreinteDuCode } from "../src/server/empreinte-du-code";
 import { enregistrerObjet } from "../src/server/storage";
 import { jourIso } from "../src/lib/jour";
 import { lendemain } from "../src/lib/pour-mon-comptable";
 import { allerALAnnee } from "./_choix-annee";
+import { poserLeCode } from "./_session-de-la-comptable";
 import { effacerLesDossiers } from "./_effacer-les-dossiers";
 
 /**
@@ -71,8 +71,6 @@ async function main() {
   const { entreprise } = rows[0] as { entreprise: string };
   const { rows: base } = await pool.query(`SELECT current_database() AS nom`);
   assert.match(base[0].nom, /^atlas_test/, "cette suite efface des accès : elle refuse une autre base qu'une base d'essai");
-  const secret = process.env.AUTH_SECRET;
-  assert.ok(secret, "AUTH_SECRET manque : le code posé ne serait pas celui que le serveur compare");
 
   const nettoyer = async () => {
     await pool.query(`DELETE FROM mouvements_bancaires WHERE entreprise_id = $1 AND cle = ANY($2)`, [entreprise, [CLE_DE_LA_LIGNE, CLE_A_VERIFIER]]);
@@ -169,8 +167,7 @@ async function main() {
       assert.equal(await c.locator('[data-atlas="connexion-email"]').inputValue(), EMAIL);
       await c.click('[data-atlas="recevoir-un-code"]');
       await c.locator('input[autocomplete="one-time-code"]').waitFor({ timeout: 15_000 });
-      const { rowCount } = await pool.query(`UPDATE codes_comptables SET empreinte = $2 WHERE email = $1`, [EMAIL, empreinteDuCode(CODE, EMAIL, secret)]);
-      assert.equal(rowCount, 1, "« Recevoir un code » n'a posé aucun code pour une adresse invitée");
+      await poserLeCode(EMAIL, CODE);
       await c.locator('input[autocomplete="one-time-code"]').fill(CODE);
       await c.getByRole("button", { name: "Continuer" }).click();
       await c.waitForURL(`${BASE}/comptable/clients`, { timeout: 15_000 });

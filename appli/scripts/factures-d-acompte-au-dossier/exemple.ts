@@ -104,9 +104,9 @@ const RETOUCHES_DE_B: [string, string][] = [
         ecrire(pg, jourEtMoisEnChiffres(r.date), xDate, yb, p.sans, 8.5, ENCRE, 32);
         ecrire(pg, r.client, xClient, yb, p.gras, 8.5, ENCRE, lClient);
         ecrire(pg, \`Devis \${r.devis}\`, xClient, yb - 11, p.sans, 8, ENCRE, lClient);
-        ecrireADroite(pg, euros(r.ht), xHt, yb, p.sans, 8.5);
-        taux.forEach((t, i) => ecrireADroite(pg, euros(tvaAuTaux(r, t)), xTaux[i]!, yb, p.sans, 8.5));
-        ecrireADroite(pg, euros(r.ttc), xTtc, yb, p.sans, 8.5);
+        ecrireADroite(pg, centimesEnEuros(r.ht), xHt, yb, p.sans, 8.5);
+        taux.forEach((t, i) => ecrireADroite(pg, centimesEnEuros(tvaAuTaux(r, t)), xTaux[i]!, yb, p.sans, 8.5));
+        ecrireADroite(pg, centimesEnEuros(r.ttc), xTtc, yb, p.sans, 8.5);
         ecrireADroite(pg, jourEtMoisEnChiffres(r.payeLe), xPayee, yb, p.sans, 8.5);
       });`,
   ],

@@ -237,8 +237,8 @@ async function main() {
       (
         await composer(
           [
-            ligne({ ref: "A 190", jour: "2026-10-22", libelle: "VIR SARL PERRIN", sens: "entree", montant: "360.00", cle: "clients", piece: { genre: "acompte", devis: "D-2026-018", facture: null }, ecart: { genre: "juste" } }),
-            ligne({ ref: "A 191", jour: "2026-10-23", libelle: "VIR SARL MARTEL", sens: "entree", montant: "360.00", cle: "clients", piece: { genre: "acompte", devis: "D-2026-019", facture: "F2026-000030" }, ecart: { genre: "juste" } }),
+            ligne({ ref: "A 190", jour: "2026-10-22", libelle: "VIR SARL PERRIN", sens: "entree", montant: "360.00", cle: "acomptesRecus", piece: { genre: "acompte", devis: "D-2026-018", facture: null }, ecart: { genre: "juste" } }),
+            ligne({ ref: "A 191", jour: "2026-10-23", libelle: "VIR SARL MARTEL", sens: "entree", montant: "360.00", cle: "acomptesRecus", piece: { genre: "acompte", devis: "D-2026-019", facture: "F2026-000030" }, ecart: { genre: "juste" } }),
           ],
           { entreprise: { nom: "Jardins Exemple", siret: "000 000 000 00000", adresse: "12 chemin des Oliviers, 13400 Aubagne" }, banque: "Crédit Mutuel", ventes }
         )
@@ -264,6 +264,8 @@ async function main() {
     assert.match(texte, /Facture F2026-000028, émise par Cause/);
     assert.match(desAcomptes, /Acompte du devis n° D-2026-018, reçu avant la facture/);
     assert.match(desAcomptes, /Facture d'acompte F2026-000030, émise par Cause/);
+    assert.match(desAcomptes, /Acomptes reçus 4191/, "l'argent d'un acompte se dit au compte des clients");
+    assert.doesNotMatch(desAcomptes, /Les paiements des clients/);
 
     assert.match(texte, /Total TTC/);
     assert.match(texte, /Pépinières Durand/);

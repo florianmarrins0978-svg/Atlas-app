@@ -639,6 +639,7 @@ type Liaisons = {
 function motDeLaCategorie(k: CleCompta, lignes: readonly LignePourLeDossier[], d: DonneesDossier): string | null {
   if (k === "salaires") return "Le virement de chaque salaire. Le salaire lui-même est passé par votre cabinet depuis la fiche de paie.";
   if (k === "clients") return "Chaque paiement porte le numéro de sa facture, celui du registre des ventes.";
+  if (k === "acomptesRecus") return "Chaque acompte porte sa facture d'acompte, ou son devis.";
   if (k === "aClasser") return "Les lignes que Cause n'a pas su ranger, à votre comptable de les classer.";
   // Seul le paiement d'un achat écrit dans un dossier d'avant y vient : la catégorie ne se choisit pas.
   if (k === "fournisseurs") return "Le paiement d'un achat écrit dans un dossier d'avant : il solde son fournisseur.";

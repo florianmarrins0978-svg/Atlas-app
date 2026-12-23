@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Fragment, useMemo, useOptimistic, useState, useTransition, type ReactNode } from "react";
 import { colors, couleursDocument, font, surPlein, voile } from "@/lib/design-tokens";
 import { COULEUR_CATEGORIE } from "@/lib/couleurs-comptable";
-import { avancementDeLaVerification, libellePeriode, type Categorie, type EtatDeVerification, type VerdictDuComptable } from "@/lib/pour-mon-comptable";
+import { avancementDeLaVerification, libellePeriode, origineDeLAcompte, type Categorie, type EtatDeVerification, type VerdictDuComptable } from "@/lib/pour-mon-comptable";
 import { moisDuJour } from "@/lib/jour";
 import { adresseDeLAttestation, adresseDeLaPiece, corrigerParLaPorte, direOuSEcritParLaPorte, poserParLaPorte, type PorteDeLaVerification } from "./porte";
 import { BasDeLaCorrection, BOUTON_CREUX, BOUTON_DU_BAS, CarteDeLaLigne, CeQuiAEteCorrige, FeuillesDeLaCorrection, OuCelaSEcrit, type CorrectionEnCours } from "./Corriger";
@@ -985,7 +985,7 @@ function Reconstituee({ piece: p, entreprise }: { piece: PieceAffichee; entrepri
         </div>,
         null,
         p.total,
-        p.facture ? "Facture d’acompte émise par Cause" : "Acompte du devis, reçu avant la facture"
+        `${p.facture ? "Facture d’acompte" : "Acompte du devis,"} ${origineDeLAcompte(p)}`
       );
     case "perdu":
       return (

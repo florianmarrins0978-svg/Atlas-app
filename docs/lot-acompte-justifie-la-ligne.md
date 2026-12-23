@@ -108,7 +108,7 @@ trouvailles et deux doutes.
 
 | Point | Qui |
 |---|---|
-| Le résumé du PDF range la ligne sous « 411 Les paiements des clients » alors que le FEC crédite le 4191 par le règlement : comme pour toute ligne qui remet un règlement (le chèque crédite le 5112) | sa comptable, si elle le voulait autrement |
+| Le résumé du PDF range la ligne sous « 411 Les paiements des clients » alors que le FEC crédite le 4191 par le règlement : comme pour toute ligne qui remet un règlement (le chèque crédite le 5112) | **réglé le 23 décembre 2026** : la ligne se range en « Acomptes reçus », 4191 (`docs/lot-batterie-comptable.md`) |
 | Le lot 3, la facture d'acompte | nous, ensuite |
 | Question 13 : l'avoir sur une facture couverte par ses acomptes, aux encaissements | sa comptable |
 | La feuille de suppression dit « Ses devis … seront détruits » sous un devis gardé ; déjà ainsi pour un devis accepté gardé (`FeuilleSuppressionClients.tsx`) | lui, si la phrase le gêne : c'est un choix de mots |

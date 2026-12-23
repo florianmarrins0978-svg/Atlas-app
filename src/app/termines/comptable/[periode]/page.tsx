@@ -16,7 +16,7 @@ import { facturesARapprocher } from "@/server/banque/questions";
 import { facturesRecuesLibres } from "@/server/repositories/pour-mon-comptable";
 import { carteDeLaLigne, facturesAffichees, genreDeLaLigne } from "../a-regarder";
 import { numerosDesComptes } from "@/server/repositories/entreprises";
-import { choixDesCategories, nomCategorie, numeroDuCompte, type CleCompta } from "@/lib/categories-comptables";
+import { choixDesCategories, estPaiementDeClient, nomCategorie, numeroDuCompte, type CleCompta } from "@/lib/categories-comptables";
 import { jourEtMois } from "@/lib/jour";
 
 export const dynamic = "force-dynamic";
@@ -150,7 +150,7 @@ export default async function PageReleve({ params }: { params: Promise<{ periode
 function comptaDe(l: LigneDuReleve, numero: (cle: CleCompta) => string): LigneAffichee["compta"] {
   if (l.paiementAPart === "paye") return null;
   const cle = categorieEcrite(l);
-  if (cle === "clients") return null;
+  if (estPaiementDeClient(cle)) return null;
   return { cle, nom: nomCategorie(cle), numero: numero(cle), choisie: l.categorieChoisie !== null, origine: l.origine };
 }
 

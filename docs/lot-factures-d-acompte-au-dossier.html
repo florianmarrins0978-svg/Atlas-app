@@ -146,7 +146,7 @@
 <li>La lecture d'une demande « facture-… », « avoir-… », « acompte-… » était écrite deux fois (<code>pieceDuRang</code>, <code>numeroDuRang</code>), et l'aurait été deux fois de plus. Elle est une seule règle, <code>venteDemandee</code>.</li>
 <li>« reçu avant la facture » était écrit au PDF et au justificatif du FEC : une règle, <code>origineDeLAcompte</code>.</li>
 <li><code>clesDesVentes</code> n'est pas copiée pour le relevé du patron : elle descend dans <code>ventes-du-dossier.ts</code>, que le relevé et le cabinet lisent déjà.</li>
-<li>Quatre copies dans les suites, mises en commun : - <code>contexte</code> et <code>entrer</code> du test des annulations, devenus <code>scripts/_cabinet-de-test.ts</code> ; - <code>poserLeCode</code> de <code>test-acces-comptables-db.ts</code>, et l'<code>UPDATE</code> du code de connexion des deux suites navigateur de la comptable, au même endroit ; - <code>effacer</code>, devenu <code>scripts/_entreprise-d-essai.ts</code> ; - <code>devisParti</code> et <code>acompteNote</code>, devenus <code>scripts/_facture-d-acompte.ts</code>.</li>
+<li>Quatre copies dans les suites, mises en commun : - <code>contexte</code> et <code>entrer</code> du test des annulations, devenus <code>scripts/_cabinet-de-test.ts</code>, puis, à la fusion avec le lot de la comptable qui corrige, <code>scripts/_session-de-la-comptable.ts</code>, où ce lot les avait déjà ; - <code>poserLeCode</code> de <code>test-acces-comptables-db.ts</code>, et l'<code>UPDATE</code> du code de connexion des deux suites navigateur de la comptable, au même endroit ; - <code>effacer</code>, devenu <code>scripts/_entreprise-d-essai.ts</code> ; - <code>devisParti</code> et <code>acompteNote</code>, devenus <code>scripts/_facture-d-acompte.ts</code>.</li>
 </ul>
 <p><strong>Fait autrement ou refusé :</strong></p>
 <ul>
@@ -162,12 +162,12 @@
 </tr></thead><tbody>
 <tr>
 <td>Les fonctions que le lot touche, et les fichiers de <code>src/</code> qui les appellent</td>
-<td><code>for f in feuillesDuDossier composerDossierComptable rangsDuDossierEnCours clesDesVentes piecesDesAcomptes fichiersDuZip pieceDuRang registreEnSuite estUneFactureDAcompte facturesDAcompteDeLEntreprise lireLesFacturesDAcompte numeroDuRang situationDeLaRangee ventesEnMots moinsLesAcomptes ventesEmisesDepuis venteDeLaLigne venteDemandee venteParJeton pieceDuPatron motDeLAcompte origineDeLAcompte factureQuiNommeLAcompte lignesAVerifier; do git grep -l "\b$f(" -- src; done | sort -u | wc -l</code></td>
-<td>24 fonctions, 19 fichiers, tous relus ; <code>numeroDuRang</code> de <code>test-services-a-la-personne-db.ts</code> est une autre fonction, locale à ce test</td>
+<td><code>for f in feuillesDuDossier composerDossierComptable rangsDuDossierEnCours clesDesVentes piecesDesAcomptes fichiersDuZip pieceDuRang registreEnSuite estUneFactureDAcompte lireLesFacturesDAcompte numeroDuRang situationDeLaRangee ventesEnMots moinsLesAcomptes ventesEmisesDepuis venteDeLaLigne venteDemandee venteParJeton pieceDuPatron motDeLAcompte origineDeLAcompte factureQuiNommeLAcompte lignesAVerifier; do git grep -l "\b$f(" -- src; done | sort -u | wc -l</code></td>
+<td>23 fonctions, 20 fichiers depuis la fusion (24 et 19 à la livraison du lot, qui portait encore <code>facturesDAcompteDeLEntreprise</code>), tous relus ; <code>numeroDuRang</code> de <code>test-services-a-la-personne-db.ts</code> est une autre fonction, locale à ce test</td>
 </tr>
 <tr>
 <td>Les fichiers par où un dossier se lit</td>
-<td><code>git grep -ln "dossierDuCabinet|composerLeDossier(|lireLesFacturesDAcompte|facturesDAcompteDeLEntreprise" -- src</code></td>
+<td><code>git grep -ln "dossierDuCabinet|composerLeDossier(|lireLesFacturesDAcompte" -- src</code></td>
 <td>5 : l'aperçu du patron (sa page et la route de son PDF), <code>dossier-comptable.ts</code> (l'arrêt : PDF, Excel, FEC), <code>acces-comptables.ts</code> (en cours, nouveautés, recherche, pièce, .zip), <code>factures-d-acompte.ts</code> (la lecture) ; tous passent par la même lecture</td>
 </tr>
 <tr>

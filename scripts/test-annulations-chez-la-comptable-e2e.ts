@@ -1,13 +1,12 @@
 import assert from "node:assert/strict";
 import type { Page } from "playwright";
 import { creerAchatTva } from "../src/server/repositories/achats-tva";
-import { accesDeLEntreprise, inviterUnComptable } from "../src/server/repositories/acces-comptables";
 import { creerLienComptable } from "../src/server/repositories/verification-comptable";
 import { ADRESSE } from "./_adresse";
 import { acompteAnnule, arreter, ilYA } from "./_annulation-au-dossier";
 import { vendre, type Ctx } from "./_simulation-du-dossier";
 import { dansUneEntrepriseDEssai } from "./_entreprise-d-essai";
-import { entrer } from "./_session-de-la-comptable";
+import { entrer, inviterLeCabinet } from "./_session-de-la-comptable";
 import { ECRAN_DU_PATRON, lancerNavigateur } from "./e2e-browser";
 
 /**
@@ -45,10 +44,8 @@ async function derouler(ctx: Ctx, marque: number) {
   await creerAchatTva(ctx, { dateAchat: ilYA(9), fournisseur: "Point P", totalTtc: 86.4, tauxTva: 20, tvaTicket: 14.4, nature: "materiel", saisie: "main", photoCle: null, moyenPaiement: "carte" });
 
   const email = `annulations-${marque}@cabinet.test`;
-  const invite = await inviterUnComptable(ctx, { email, nom: "Claire Essai" }, `${ADRESSE}/comptable/connexion`);
-  assert.ok(invite.ok, JSON.stringify(invite));
+  const acces = await inviterLeCabinet(ctx, email);
   const session = await entrer(email);
-  const acces = (await accesDeLEntreprise(ctx)).personnes[0]!.id;
 
   const browser = await lancerNavigateur();
   try {

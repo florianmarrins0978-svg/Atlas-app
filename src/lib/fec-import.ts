@@ -1,4 +1,4 @@
-import { libelleDuCompte, nomCategorie, type IntitulesDesComptes } from "./categories-comptables";
+import { estPaiementDeClient, libelleDuCompte, nomCategorie, type IntitulesDesComptes } from "./categories-comptables";
 import { enMinuscule } from "./capitale";
 import { codeDuTiers, surplusDeLaLigne, tauxEnMots, type CleDuMoyen, type LigneComptable, type RangDuRegistre, type ReglementDeFacture, type ReglementDuDossier } from "./dossier-du-comptable";
 import type { MoyenDePaiement } from "./acomptes-facture";
@@ -325,7 +325,7 @@ export function ecrituresDuDossier(e: EntreeDuFec, intitules: IntitulesDesCompte
   for (const l of e.lignes) {
     const lib = l.libelle || nomCategorie(l.cle);
     if (l.sens === "entree") {
-      if (l.cle === "clients") {
+      if (estPaiementDeClient(l.cle)) {
         // La ligne remet le règlement noté : l'argent passe du compte de son
         // moyen à la banque, et un virement, déjà en banque, ne bouge pas. Ce
         // qu'elle apporte au-delà reste au crédit du client.
@@ -443,10 +443,10 @@ function montantRemis(l: Pick<LigneComptable, "facture">): number {
 /**
  * Le compte que crédite une ligne de la banque payée par un client : celui
  * où attendait le règlement qu'elle remet (5112 pour un chèque, 5115 pour une
- * carte), sinon le client lui-même. Le FEC l'écrit, l'onglet Banque le montre.
+ * carte), sinon le sien : le client, ou les acomptes reçus. Le FEC l'écrit, l'onglet Banque le montre.
  */
-export function compteQueLaLigneCredite(l: Pick<LigneComptable, "facture">, C: ComptesDuDossier): string {
-  return montantRemis(l) > 0 ? C[l.facture!.paiement!.cle] : C.clients;
+export function compteQueLaLigneCredite(l: Pick<LigneComptable, "facture" | "compte">, C: ComptesDuDossier): string {
+  return montantRemis(l) > 0 ? C[l.facture!.paiement!.cle] : l.compte;
 }
 
 /** « 20 % », l'espace ordinaire : le jeu de caractères du fichier n'en connaît qu'un. */
