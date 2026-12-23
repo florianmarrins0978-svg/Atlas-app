@@ -69,7 +69,7 @@ void (async () => {
       lignes: lignes(variante),
       ventes: { periode: ventes, avant: [] },
       facturesDAcompte: [],
-      numerosDesAcomptes: new Map(),
+      piecesDesAcomptes: new Map(),
       annulations: [],
       comptes,
       exigibilite: "encaissements",

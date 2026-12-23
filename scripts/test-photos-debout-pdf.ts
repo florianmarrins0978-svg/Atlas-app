@@ -347,7 +347,7 @@ async function main() {
         ],
         ventes: { periode: [], avant: [] },
         facturesDAcompte: [],
-        numerosDesAcomptes: new Map(),
+        piecesDesAcomptes: new Map(),
         annulations: [],
         comptes: { ventes: "706", clients: "411", acomptesRecus: "4191", tvaCollectee: "44571", tvaEnAttente: "44574", tvaDeductible: "44566", tvaImmobilisations: "44562", tvaAutoliquidee: "4452", apport: "108" },
         exigibilite: "encaissements",

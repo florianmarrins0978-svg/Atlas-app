@@ -42,11 +42,11 @@ import {
 } from "../src/server/repositories/verification-comptable";
 import { signerLAttestation } from "../src/server/attestation-comptable";
 import { lireLaSaisie } from "../src/lib/attestation-comptable";
-import { empreinteDuCode, empreinteDuJeton } from "../src/server/empreinte-du-code";
+import { empreinteDuJeton } from "../src/server/empreinte-du-code";
 import { enregistrerObjet } from "../src/server/storage";
-import { getEnv } from "../src/server/env";
 import { fermerLimiteur } from "../src/server/rate-limit";
 import { nettoyerBase } from "./_test-db";
+import { poserLeCode } from "./_cabinet-de-test";
 
 // ═══════════════════════════════════════════════════════════════════════════
 // L'ACCÈS PERMANENT DU COMPTABLE, lot A (migration 0231)
@@ -110,16 +110,6 @@ async function sousLAdresse<T>(email: string, fn: (tx: typeof db) => Promise<T>)
 async function codesEnBase(email: string): Promise<number> {
   const r = await sousLAdresse(email, (tx) => tx.execute<{ n: number }>(sql`SELECT count(*)::int AS n FROM codes_comptables`));
   return (r as unknown as { rows: { n: number }[] }).rows[0].n;
-}
-
-/**
- * Le code part par e-mail et ne se lit nulle part : la suite pose le sien,
- * par la même politique, comme si elle avait lu l'e-mail.
- */
-async function poserLeCode(email: string, code: string) {
-  await sousLAdresse(email, (tx) =>
-    tx.execute(sql`UPDATE codes_comptables SET empreinte = ${empreinteDuCode(code, email, getEnv().authSecret)}`)
-  );
 }
 
 /** Une facture émise aujourd'hui : le chemin du patron, du devis à l'émission. */

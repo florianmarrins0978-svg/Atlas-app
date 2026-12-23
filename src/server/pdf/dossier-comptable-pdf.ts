@@ -9,7 +9,7 @@ import { enEuros } from "@/lib/euros";
 import { texteDuPapier } from "@/lib/texte-pdf";
 import { ligneDuTotal, type LigneImprimee } from "@/lib/ticket-imprime";
 import { couleurDe, nomCategorie, type CleCompta } from "@/lib/categories-comptables";
-import { colonneDuPaiement, ecritSurSonCompte, estUneDepense, libelleAvecLApport, ordreDesCategories, tauxDuRegistre, tauxEnMots, tvaAuTaux, type FactureDAcompteDuDossier, type LigneComptable, type RangDuRegistre } from "@/lib/dossier-du-comptable";
+import { colonneDuPaiement, ecritSurSonCompte, estUneDepense, libelleAvecLApport, ordreDesCategories, tauxDuRegistre, tauxEnMots, tvaAuTaux, estUneFactureDAcompte, moinsLesAcomptes, registreEnSuite, ventesEnMots, type FactureDAcompteDuDossier, type LigneComptable, type RangDuRegistre } from "@/lib/dossier-du-comptable";
 import { mentionFranchise } from "@/lib/franchise-tva";
 import { motDuTicket } from "@/lib/achat-tva";
 import { libelleMotif, motDeLAcompte, suiteDeLaPiece, ecartSignale, totalSigne, type Categorie, type Ecart, type Motif } from "@/lib/pour-mon-comptable";
@@ -96,8 +96,8 @@ export type DonneesDossier = {
   ventes: { periode: RangDuRegistre[]; avant: RangDuRegistre[] };
   /** Les factures d'acompte du dossier (`facturesDAcompteDuDossier`). */
   facturesDAcompte: FactureDAcompteDuDossier[];
-  /** Le numéro de la facture d'acompte de chaque acompte qui en a une, par son règlement. */
-  numerosDesAcomptes: ReadonlyMap<string, string>;
+  /** La facture d'acompte de chaque acompte qui en a une, par son règlement (`piecesDesAcomptes`). */
+  piecesDesAcomptes: ReadonlyMap<string, { numero: string; date: string }>;
   /** Les règlements d'un dossier arrêté, retirés depuis (`annulationsAuRegistre`). */
   annulations: AnnulationAuRegistre[];
   /** Ce que ses clients ont payé pendant le dossier, en centimes, tous moyens confondus, annulations retirées (`encaisseDuDossier`). */
@@ -975,22 +975,18 @@ function couverture(c: Composition, d: DonneesDossier, sections: Section[], page
   poserLignes(flux.page, fin, MARGE, flux.y - 18, 9.5, 13);
 }
 
+/** Ce que le registre compte : ses factures, et ses factures d'acompte à part (`ventesEnMots`) ; « 0 facture » s'il n'a que des annulations. */
+function piecesDuRegistre(d: DonneesDossier): string {
+  const factures = d.ventes.periode.filter((r) => r.genre === "facture").length;
+  return ventesEnMots({ factures, acomptes: d.facturesDAcompte.length }) || nombreAccorde(0, "facture", "factures");
+}
+
 /**
  * Le registre des ventes (son choix 1) : une ligne par facture de la période,
  * puis celles d'avant payées pendant, puis les règlements annulés (son choix C
  * du 22 décembre 2026). Rend sa première page, et celle où commencent les
  * annulations : le sommaire mène à chacune.
  */
-/** « 2 factures », « 2 factures, 1 facture d'acompte », « 1 facture d'acompte » : ce que le registre compte. */
-function piecesDuRegistre(d: DonneesDossier): string {
-  const factures = d.ventes.periode.filter((r) => r.genre === "facture").length;
-  const acomptes = d.facturesDAcompte.length;
-  return [
-    ...(factures > 0 || acomptes === 0 ? [nombreAccorde(factures, "facture", "factures")] : []),
-    ...(acomptes > 0 ? [nombreAccorde(acomptes, "facture d'acompte", "factures d'acompte")] : []),
-  ].join(", ");
-}
-
 function registre(c: Composition, d: DonneesDossier): { premiere: PDFPage; annulations: PDFPage | null } {
   const { p } = c;
   const { periode, avant } = d.ventes;
@@ -1027,24 +1023,25 @@ function registre(c: Composition, d: DonneesDossier): { premiere: PDFPage; annul
   const xDate = MARGE + 66;
   const xClient = xDate + 34;
   const lClient = xHt - L_MONTANT - xClient;
-  // La facture des travaux nomme les factures d'acompte qu'elle reprend : la
-  // comptable suit le 4191 d'un dossier à l'autre.
-  const reprises = (r: RangDuRegistre) => r.acomptes.flatMap((a) => d.numerosDesAcomptes.get(a.paiementId) ?? []);
   const un = (r: RangDuRegistre) => (r.genre === "avoir" ? `Avoir sur ${r.facture}` : (r.chantier ?? ""));
   // Une facture d'acompte se lit à son rang dans la suite des numéros (sa
   // réponse à la question 14, le 23 décembre 2026), hors du total : son montant
   // attend au 4191 que la facture des travaux le reprenne, qui le compte.
   type Rangee = RangDuRegistre | FactureDAcompteDuDossier;
-  const estUnAcompte = (r: Rangee): r is FactureDAcompteDuDossier => "devis" in r;
-  // Sous le client, en entier, sur autant de lignes qu'il faut : le numéro
-  // d'une facture d'acompte ne se coupe pas.
+  const estUnAcompte = estUneFactureDAcompte;
+  // Sous le client : le chantier d'une facture sur sa ligne, coupé à la
+  // colonne comme toujours ; puis, en entier sur autant de lignes qu'il faut,
+  // ce qui nomme une facture d'acompte (elle-même et son devis, ou « Moins
+  // l'acompte F… » sous la facture des travaux, pour suivre le 4191 d'un
+  // dossier à l'autre) : son numéro ne se coupe pas. Une rangée garde au moins
+  // sa ligne.
+  const ligne = (t: string): Bout[] => [{ t, police: p.sans, teinte: ENCRE }];
   const sousLeClient = (r: Rangee): Bout[][] => {
-    const mots = estUnAcompte(r)
-      ? [`Facture d'acompte au ${d.comptes.acomptesRecus}`, `devis ${r.devis}`]
-      : [un(r), ...(reprises(r).length > 0 ? [`moins l'acompte ${reprises(r).join(", ")}`] : [])];
-    return mots.filter(Boolean).flatMap((t, i) => enLignes([{ t: i === 0 ? t : enCapitale(t), police: p.sans, teinte: ENCRE }], 8, lClient));
+    if (estUnAcompte(r)) return [`Facture d'acompte au ${d.comptes.acomptesRecus}`, `Devis ${r.devis}`].flatMap((t) => enLignes(ligne(t), 8, lClient));
+    const nomme = moinsLesAcomptes(r, d.piecesDesAcomptes);
+    return [...(un(r) ? [ligne(ajuste(un(r), p.sans, 8, lClient))] : []), ...(nomme ? enLignes(ligne(nomme), 8, lClient) : [])];
   };
-  const rangees: Rangee[] = [...periode, ...acomptes].sort((a, b) => a.date.localeCompare(b.date) || a.numero.localeCompare(b.numero));
+  const rangees = registreEnSuite(periode, acomptes);
 
   tableau(
     c,
@@ -1063,7 +1060,7 @@ function registre(c: Composition, d: DonneesDossier): { premiere: PDFPage; annul
     ],
     // Sans vente de la période, un total à zéro n'annoncerait rien : restent les tableaux d'après.
     periode.length > 0 ? [...rangees, null] : rangees,
-    (r) => (r === null ? 22 : 18 + 10 * sousLeClient(r).length),
+    (r) => (r === null ? 22 : 18 + 10 * Math.max(1, sousLeClient(r).length)),
     (r, pg, yb) => {
       if (r === null) {
         ecrire(pg, "Total", xClient, yb, p.gras, 8.5, ENCRE, lClient);
@@ -1097,7 +1094,11 @@ function registre(c: Composition, d: DonneesDossier): { premiere: PDFPage; annul
   );
 
   if (acomptes.length > 0) {
-    const mot = enLignes([{ t: `Une facture d'acompte attend au ${d.comptes.acomptesRecus}, hors du total : la facture des travaux la reprend et la nomme.`, police: p.sans, teinte: ENCRE }], 9, UTILE);
+    const phrase =
+      acomptes.length === 1
+        ? `Une facture d'acompte attend au ${d.comptes.acomptesRecus}, hors du total : la facture des travaux la reprend et la nomme.`
+        : `Les factures d'acompte attendent au ${d.comptes.acomptesRecus}, hors du total : la facture des travaux les reprend et les nomme.`;
+    const mot = enLignes([{ t: phrase, police: p.sans, teinte: ENCRE }], 9, UTILE);
     if (flux.y - 14 - 12 * mot.length < BAS) suite();
     poserLignes(flux.page, mot, MARGE, flux.y - 14, 9, 12);
     flux.y -= 8 + 12 * mot.length;

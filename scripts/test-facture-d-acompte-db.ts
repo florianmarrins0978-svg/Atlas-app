@@ -1,12 +1,11 @@
 import assert from "node:assert/strict";
 import { pool } from "../src/server/db/client";
 import { nettoyerBase } from "./_test-db";
-import { texteDuPdf, serre } from "./_simulation-du-dossier";
+import { colonne, onglet, texteDuPdf, serre } from "./_simulation-du-dossier";
+import { AUJOURDHUI, acompteNote, devisParti } from "./_facture-d-acompte";
 import * as entreprisesRepo from "../src/server/repositories/entreprises";
 import * as chantiersRepo from "../src/server/repositories/chantiers";
 import * as clientsRepo from "../src/server/repositories/clients";
-import * as devisRepo from "../src/server/repositories/devis";
-import * as prixRepo from "../src/server/repositories/lignes-prix";
 import { emettreFacture, terminerChantier } from "../src/server/repositories/factures";
 import { chargerFicheClient } from "../src/server/repositories/fiche-client";
 import { sourcesDuDossier } from "../src/server/repositories/dossier-client";
@@ -25,13 +24,20 @@ import {
   factureDAcompteParJeton,
   faireLaFactureDAcompte,
   pdfDeLaFactureDAcompte,
-  piecesDesAcomptes,
+  facturesDAcompteDeLEntreprise,
   pdfFactureDAcompteParJeton,
   preparerLienFactureDAcompte,
 } from "../src/server/repositories/factures-d-acompte";
 import { apercuSuppressionClient } from "../src/server/repositories/donnees-client";
 import { nomSurLaFacture } from "../src/lib/acomptes-facture";
-import { jourIso } from "../src/lib/jour";
+import { piecesDesAcomptes } from "../src/lib/dossier-du-comptable";
+import { DOSSIER_EN_COURS, piecesTrouvees, rangsDuDossierEnCours, situationDeLaRangee } from "../src/lib/acces-comptable";
+import { exerciceDuJour } from "../src/lib/exercice";
+import { nomSur } from "../src/lib/rangement-sauvegarde";
+import { composerLeDossier } from "../src/server/dossier-comptable";
+import { dossierEnCoursDuClient, passerChezLeClient, pieceDuDossierAuCabinet, piecesDeLExercice, zipPourLeComptable } from "../src/server/repositories/acces-comptables";
+import { arreter } from "./_annulation-au-dossier";
+import { entrerAuCabinet, inviterLeCabinet } from "./_cabinet-de-test";
 import type { Ctx } from "../src/server/repositories/context";
 
 /**
@@ -58,30 +64,6 @@ async function essai(nom: string, fn: () => Promise<void> | void) {
     echecs++;
     console.log(`  ✗ ${nom}\n    ${(e as Error).message}`);
   }
-}
-
-const AUJOURDHUI = jourIso(new Date());
-
-/** Un devis de 1 200 € TTC (1 000 HT à 20 %) parti, 30 % à la signature. */
-async function devisParti(ctx: Ctx, qui: { nom: string; civilite: "entreprise" | "mr"; adresse?: string }) {
-  const client = await clientsRepo.creerClient(ctx, { ...qui, telephone: "0698765432" });
-  const chantier = await chantiersRepo.creerChantier(ctx, { nom: "Toiture", adresseChantier: "8 rue des Lilas, 84000 Avignon", clientId: client.id });
-  await prixRepo.ajouterLignePrix(ctx, chantier.id, "Reprise de la toiture", "1000.00", { quantite: "1", prixUnitaire: "1000.00", unite: "forfait", tauxTva: "20.00" });
-  const d = await devisRepo.getOuCreerDevisBrouillon(ctx, chantier.id);
-  await devisRepo.poserAcompteSuivant(ctx, d.id);
-  await devisRepo.envoyerDevis(ctx, d.id);
-  const foi = await devisRepo.devisQuiFaitFoi(ctx, chantier.id);
-  assert.ok(foi, "le devis n'est pas parti : le montage ne mesure rien");
-  return { clientId: client.id, chantierId: chantier.id, devis: foi.numeroCommercial };
-}
-
-/** L'acompte de 360 € noté au planning : sa TVA se fige sur le devis parti (0255). */
-async function acompteNote(ctx: Ctx, chantierId: string) {
-  const r = await noterAcompteDuChantier(ctx, chantierId, { date: AUJOURDHUI, montant: "360.00", moyen: "cheque" });
-  if (!r.ok) throw new Error(`l'acompte n'a pas été noté : ${r.raison}`);
-  const note = r.acomptes.notes.at(-1);
-  assert.ok(note, "l'acompte noté n'est pas relu");
-  return note.id;
 }
 
 /** Une lecture nue dans le contexte de l'entreprise : sans lui, la RLS rendrait zéro ligne. */
@@ -291,9 +273,9 @@ async function main() {
   });
 
   await essai("au FEC, l'acompte a pour pièce sa facture d'acompte, et une autre entreprise ne la lit pas", async () => {
-    const pieces = await piecesDesAcomptes(ctx);
+    const pieces = piecesDesAcomptes(await facturesDAcompteDeLEntreprise(ctx));
     assert.deepEqual(pieces.get(paiementId), { numero, date: AUJOURDHUI });
-    assert.equal((await piecesDesAcomptes(autre)).size, 0);
+    assert.equal((await facturesDAcompteDeLEntreprise(autre)).length, 0);
   });
 
   console.log("\n=== « La faire » sur la facture des travaux ===\n");
@@ -405,6 +387,81 @@ async function main() {
     const [e] = await lire<{ e: string | null }>(archive, "SELECT derniere_echeance_de_l_archive($1)::text AS e", [archive.entrepriseId]);
     // L'acompte seul la dirait au 31 décembre 2035 ; sa facture d'acompte de 2026 la porte à 2037.
     assert.equal(e?.e, "2037-12-31");
+  });
+
+  // Son choix A du 23 décembre 2026 (`appli/soignee/factures-d-acompte-au-dossier.html`) :
+  // la facture d'acompte au dossier, et chez sa comptable comme une facture.
+  console.log("\n=== Au dossier, et chez sa comptable ===\n");
+  const finExercice = ((new Date().getUTCMonth() + 6) % 12) + 1;
+  await entreprisesRepo.mettreAJourEntreprise(ctx, { moisFinExercice: finExercice });
+  const [travaux] = await lire<{ numero: string }>(ctx, "SELECT numero_commercial AS numero FROM factures WHERE id = $1", [factureId]);
+  assert.ok(travaux?.numero, "la facture des travaux n'a pas de numéro : rien ne la nomme");
+  const [cle] = await lire<{ cle: string }>(ctx, "SELECT pdf_storage_key AS cle FROM factures_d_acompte WHERE id = $1", [factureDAcompteId]);
+  assert.ok(cle?.cle, "la facture d'acompte n'a pas rangé son PDF : rien à ouvrir");
+  const [accesCtx, accesAutre] = [await inviterLeCabinet(ctx), await inviterLeCabinet(autre)];
+  const session = await entrerAuCabinet();
+  const rang = `acompte-${numero}`;
+
+  await essai("le dossier composé la range au registre et à l'onglet Ventes, au 4191, et la facture des travaux la nomme", async () => {
+    const r = await composerLeDossier(ctx, { du: AUJOURDHUI, au: AUJOURDHUI, maintenant: new Date() });
+    assert.ok(r.ok, `le dossier ne se compose pas : ${!r.ok ? r.raison : ""}`);
+    const pdf = serre(await texteDuPdf(r.dossier.pdf));
+    assert.ok(pdf.includes(serre(`${numero}`)) && pdf.includes(serre("Facture d'acompte au 4191")), "le registre du PDF ne la dit pas");
+    assert.ok(pdf.includes(serre(`Moins l'acompte ${numero}`)), "la facture des travaux ne nomme pas sa facture d'acompte");
+    const v = onglet(r.dossier, "Ventes");
+    const sienne = v.find((l) => l[0] === numero);
+    assert.ok(sienne, `l'onglet Ventes ne la range pas : ${JSON.stringify(v.map((l) => l[0]))}`);
+    assert.equal(sienne[colonne(v, "Compte")], "4191");
+  });
+
+  await essai("en cours, elle se range parmi les factures, se compte à part, et s'ouvre par sa pièce", async () => {
+    const lu = await dossierEnCoursDuClient(session, accesCtx, new Date());
+    assert.ok(lu && lu !== "cache");
+    assert.ok(lu.facturesDAcompte.some((f) => f.numero === numero), "le dossier en cours ne la lit pas");
+    const ventes = rangsDuDossierEnCours(lu).ventes;
+    assert.ok(ventes.some((x) => x.ouvre === rang), "sa rangée ne l'offre pas");
+    assert.match(situationDeLaRangee("ventes", ventes), /\d+ factures? d'acompte/);
+    assert.deepEqual(await pieceDuDossierAuCabinet(session, accesCtx, DOSSIER_EN_COURS, rang, new Date()), { cle: cle.cle });
+  });
+
+  await essai("la recherche de l'exercice la trouve par son numéro", async () => {
+    // L'exercice du dossier en cours : celui où la recherche le parcourt.
+    const lu = await dossierEnCoursDuClient(session, accesCtx, new Date());
+    assert.ok(lu && lu !== "cache");
+    const toutes = await piecesDeLExercice(session, accesCtx, exerciceDuJour(lu.du, finExercice), new Date());
+    for (const q of [numero, numero.slice(-6)]) assert.deepEqual(piecesTrouvees(toutes!, q).map((x) => x.ouvre), [rang], `« ${q} » ne la trouve pas`);
+  });
+
+  await essai("un autre client de la même comptable ne la lit pas et ne l'ouvre pas", async () => {
+    const lu = await dossierEnCoursDuClient(session, accesAutre, new Date());
+    assert.ok(lu && lu !== "cache");
+    assert.deepEqual(lu.facturesDAcompte, []);
+    assert.equal(await pieceDuDossierAuCabinet(session, accesAutre, DOSSIER_EN_COURS, rang, new Date()), null);
+  });
+
+  // Trouvé par la revue : « Nouveau depuis votre passage » ne comptait que les
+  // factures et les avoirs émis depuis.
+  await essai("« Nouveau depuis votre passage » la compte parmi les pièces ajoutées", async () => {
+    const ilYA = (h: number) => new Date(Date.now() - h * 3_600_000);
+    assert.deepEqual(await passerChezLeClient(session, accesCtx, ilYA(48)), []);
+    assert.deepEqual(await passerChezLeClient(session, accesCtx, ilYA(47)), []);
+    const lu = await dossierEnCoursDuClient(session, accesCtx, new Date());
+    assert.ok(lu && lu !== "cache");
+    assert.ok(lu.facturesDAcompte.length > 0, "aucune facture d'acompte en cours : la mesure ne prouve rien");
+    const attendues = lu.facturesDAcompte.length + lu.ventes.length;
+    const nouveautes = await passerChezLeClient(session, accesCtx, new Date());
+    const enCours = nouveautes?.find((n) => n.genre === "en-cours");
+    assert.equal(enCours && "ajoutees" in enCours ? enCours.ajoutees : null, attendues, "une facture d'acompte faite depuis son passage n'est pas « nouvelle »");
+  });
+
+  await essai("arrêté, son .zip l'emporte sous Ventes, avec la clé de SON PDF, et elle s'ouvre encore", async () => {
+    const dossier = await arreter(ctx, AUJOURDHUI, AUJOURDHUI);
+    const zip = await zipPourLeComptable(session, accesCtx, dossier);
+    assert.ok(zip, "le .zip ne se lit pas");
+    const sien = zip.fichiers.find((f) => f.chemin === `Ventes/facture-d-acompte-${nomSur(numero)}.pdf`);
+    assert.equal(sien?.cle, cle.cle, `le .zip ne l'emporte pas : ${zip.fichiers.map((f) => f.chemin).join(", ")}`);
+    assert.deepEqual(await pieceDuDossierAuCabinet(session, accesCtx, dossier, rang, new Date()), { cle: cle.cle });
+    assert.equal(await zipPourLeComptable(session, accesAutre, dossier), null, "le .zip d'un autre client s'ouvre");
   });
 
   await pool.end();

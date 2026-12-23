@@ -16,7 +16,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { composerDossierComptable, type DonneesDossier } from "../../../src/server/pdf/dossier-comptable-pdf";
-import type { FactureDAcompteDuDossier, RangDuRegistre } from "../../../src/lib/dossier-du-comptable";
+import { piecesDesAcomptes, type FactureDAcompteDuDossier, type RangDuRegistre } from "../../../src/lib/dossier-du-comptable";
 
 const S = resolve(process.argv[2]!);
 mkdirSync(S, { recursive: true });
@@ -66,7 +66,7 @@ const dossier = (du: string, au: string, periode: RangDuRegistre[], acomptes: Fa
   lignes: [],
   ventes: { periode, avant: [] },
   facturesDAcompte: acomptes,
-  numerosDesAcomptes: new Map(acomptes.length > 0 || periode.length > 0 ? [[acompte.paiementId, acompte.numero]] : []),
+  piecesDesAcomptes: piecesDesAcomptes(acomptes),
   annulations: [],
   comptes,
   exigibilite: "encaissements",
@@ -75,13 +75,13 @@ const dossier = (du: string, au: string, periode: RangDuRegistre[], acomptes: Fa
   encaisse,
 });
 const novembre = (avec: boolean) => dossier("2026-11-01", "2026-11-30", [], avec ? [acompte] : [], 108000);
-const decembreDe = (avec: boolean) => ({ ...dossier("2026-12-01", "2026-12-31", decembre, [], 77000), numerosDesAcomptes: new Map(avec ? [[acompte.paiementId, acompte.numero]] : []) });
+const decembreDe = (avec: boolean) => ({ ...dossier("2026-12-01", "2026-12-31", decembre, [], 77000), piecesDesAcomptes: piecesDesAcomptes(avec ? [acompte] : []) });
 
 /** Ce que b change au code : la facture d'acompte sort de la liste, et prend un tableau à elle, sous le registre. */
 const RETOUCHES_DE_B: [string, string][] = [
-  [`const rangees: Rangee[] = [...periode, ...acomptes]`, `const rangees: Rangee[] = [...periode]`],
+  [`const rangees = registreEnSuite(periode, acomptes);`, `const rangees: Rangee[] = [...periode];`],
   [
-    `    const mot = enLignes([{ t: \`Une facture d'acompte attend au \${d.comptes.acomptesRecus}, hors du total : la facture des travaux la reprend et la nomme.\`, police: p.sans, teinte: ENCRE }], 9, UTILE);
+    `    const mot = enLignes([{ t: phrase, police: p.sans, teinte: ENCRE }], 9, UTILE);
     if (flux.y - 14 - 12 * mot.length < BAS) suite();
     poserLignes(flux.page, mot, MARGE, flux.y - 14, 9, 12);
     flux.y -= 8 + 12 * mot.length;`,

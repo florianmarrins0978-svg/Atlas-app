@@ -2,7 +2,7 @@ import { estUnIdentifiant } from "@/lib/identifiant";
 import { and, asc, count, desc, eq, gt, inArray, isNull, max, min, sql } from "drizzle-orm";
 import { db, type DbOrTx } from "../db/client";
 import { withEntreprise } from "../db/with-entreprise";
-import { accesComptables, avoirs, codesComptables, dossiersComptables, entreprises, factures, journalComptable, sessionsComptables, verdictsComptable } from "../db/schema";
+import { accesComptables, avoirs, codesComptables, dossiersComptables, entreprises, factures, facturesDAcompte, journalComptable, sessionsComptables, verdictsComptable } from "../db/schema";
 import { getEnv } from "../env";
 import { envoyerCourriel } from "../courriel";
 import { logger } from "../logger";
@@ -21,15 +21,17 @@ import {
   rangsCherches,
   rangsDuDossierEnCours,
   type FormeDuDossier,
+  type GenreDeVente,
   type Invitation,
   type LigneEnCours,
   type PersonneInvitee,
   type RangDuCabinet,
 } from "@/lib/acces-comptable";
+import { lireLesFacturesDAcompte } from "./factures-d-acompte";
 import { fichiersDuDossierArrete, fichiersDuZip, nomDuZip, type FichierDuZip, type VenteDuZip } from "@/lib/zip-du-dossier";
 import { apresLePassage, nouveautesDuClient, repereDuPassage, type Nouveaute } from "@/lib/passage-du-comptable";
 import type { AnnulationDuDossier } from "@/lib/annulations-au-registre";
-import { registreDesVentes, type RangDuRegistre } from "@/lib/dossier-du-comptable";
+import { estUneFactureDAcompte, facturesDAcompteDuDossier, registreDesVentes, registreEnSuite, type FactureDAcompteDuDossier, type RangDuRegistre } from "@/lib/dossier-du-comptable";
 import type { FenetreDuDossier } from "@/lib/pour-mon-comptable";
 import { lireDossierEnCours, lireFenetreDuDossier } from "./dossiers-comptables";
 import { ligneAJustifier, lireLeDossier, paieUnAchatDAilleurs, pieceDeLaLigne } from "./pour-mon-comptable";
@@ -483,15 +485,17 @@ async function dossiersAvecUnRejet(tx: DbOrTx) {
 
 /**
  * Le dossier en cours depuis le repère, **lu comme elle le lit** (`dossierDuCabinet`,
- * les lectures de l'arrêt) : une pièce ajoutée est une vente émise depuis, ou
- * une ligne justifiée depuis PAR UNE PIÈCE (`pieceDeLaLigne`) ; un motif ou un
- * ticket perdu n'en apporte aucune. Les lignes sans pièce se comptent telles
+ * les lectures de l'arrêt) : une pièce ajoutée est une vente émise depuis (une
+ * facture d'acompte à sa création, comme un avoir), ou une ligne justifiée
+ * depuis PAR UNE PIÈCE (`pieceDeLaLigne`) ; un motif ou un ticket perdu n'en
+ * apporte aucune. Les lignes sans pièce se comptent telles
  * qu'elles sont maintenant.
  */
 async function enCoursDepuis(tx: DbOrTx, entreprise: string, repere: Date, maintenant: Date): Promise<{ ajoutees: number; sansPiece: number }> {
   const { dossier, brutes } = await dossierDuCabinet(tx, entreprise, await lireDossierEnCours(tx, maintenant));
   const lignes = brutes.filter((l) => pieceDeLaLigne(l) !== null && l.justifieLe !== null && l.justifieLe.getTime() > repere.getTime()).length;
-  return { ajoutees: lignes + (await ventesEmisesDepuis(tx, dossier.ventes, repere)), sansPiece: dossier.lignes.filter((l) => l.aJustifier).length };
+  const acomptes = dossier.facturesDAcompte.filter((f) => f.creeeLe.getTime() > repere.getTime()).length;
+  return { ajoutees: lignes + acomptes + (await ventesEmisesDepuis(tx, dossier.ventes, repere)), sansPiece: dossier.lignes.filter((l) => l.aJustifier).length };
 }
 
 /** Les ventes du dossier émises depuis le repère : une facture à son émission, un avoir à sa création (il naît émis). */
@@ -515,7 +519,16 @@ async function enCoursEnJours(tx: DbOrTx, maintenant: Date): Promise<{ du: strin
   return { du, au };
 }
 
-export type DossierEnCoursPourLeCabinet = { entreprise: string; du: string; au: string; lignes: LigneEnCours[]; ventes: RangDuRegistre[]; ventesDAvant: RangDuRegistre[]; annulations: AnnulationDuDossier[] };
+export type DossierEnCoursPourLeCabinet = {
+  entreprise: string;
+  du: string;
+  au: string;
+  lignes: LigneEnCours[];
+  ventes: RangDuRegistre[];
+  facturesDAcompte: FactureDAcompteDuDossier[];
+  ventesDAvant: RangDuRegistre[];
+  annulations: AnnulationDuDossier[];
+};
 
 /**
  * LE DOSSIER EN COURS d'un client, tel que son comptable le regarde (sa
@@ -579,6 +592,7 @@ async function dossierDuCabinet(tx: DbOrTx, entreprise: string, fenetre: Fenetre
       paieUnAchatDAilleurs: paieUnAchatDAilleurs(ecriture),
     })),
     ventes: registre.periode,
+    facturesDAcompte: facturesDAcompteDuDossier(await lireLesFacturesDAcompte(tx), fenetre),
     ventesDAvant: registre.avant,
     annulations: await lireLesAnnulationsDuDossier(tx, fenetre),
   };
@@ -602,7 +616,7 @@ async function fenetreDemandee(tx: DbOrTx, ouvert: ClientOuvert, dossier: string
 /**
  * LA PIÈCE D'UN RANG, dans le dossier en cours (`DOSSIER_EN_COURS`) ou dans
  * un dossier arrêté : la photo du ticket, la facture reçue, celle faite hors
- * de Cause, ou le PDF d'une facture ou d'un avoir émis. **Seul un rang de la
+ * de Cause, ou le PDF d'une facture, d'une facture d'acompte ou d'un avoir émis. **Seul un rang de la
  * liste qu'elle voit s'ouvre** (`pieceDuRang`, la règle de l'écran) : le
  * dossier se relit, et une ligne d'un autre dossier, sans pièce, ou d'un
  * autre client ne rend rien. Le dossier en cours caché par le patron non plus.
@@ -635,20 +649,27 @@ export async function pieceDuDossierAuCabinet(jeton: string, accesId: string, do
 }
 
 /**
- * La clé du PDF de chaque vente, lue par son numéro : une facture émise, ou
- * un avoir. La même lecture pour une pièce ouverte et pour le .zip : une
+ * La clé du PDF de chaque vente, lue par son numéro : une facture émise, une
+ * facture d'acompte, ou un avoir. La même lecture pour une pièce ouverte et pour le .zip : une
  * vente ne se lit pas de deux façons selon la porte. `null` : la vente est au
  * dossier, son PDF n'a pas été rangé.
  */
-export async function clesDesVentes(tx: DbOrTx, ventes: readonly { genre: "facture" | "avoir"; numero: string }[]): Promise<VenteDuZip[]> {
-  const numeros = (genre: "facture" | "avoir") => ventes.filter((v) => v.genre === genre).map((v) => v.numero);
-  const [lesFactures, lesAvoirs] = await Promise.all([
+export async function clesDesVentes(tx: DbOrTx, ventes: readonly { genre: GenreDeVente; numero: string }[]): Promise<VenteDuZip[]> {
+  const numeros = (genre: GenreDeVente) => ventes.filter((v) => v.genre === genre).map((v) => v.numero);
+  const [lesFactures, lesAvoirs, lesAcomptes] = await Promise.all([
     numeros("facture").length
       ? tx.select({ numero: factures.numeroCommercial, cle: factures.pdfStorageKey }).from(factures).where(and(inArray(factures.numeroCommercial, numeros("facture")), eq(factures.statut, "emise")))
       : [],
     numeros("avoir").length ? tx.select({ numero: avoirs.numero, cle: avoirs.pdfStorageKey }).from(avoirs).where(inArray(avoirs.numero, numeros("avoir"))) : [],
+    numeros("acompte").length
+      ? tx.select({ numero: facturesDAcompte.numero, cle: facturesDAcompte.pdfStorageKey }).from(facturesDAcompte).where(inArray(facturesDAcompte.numero, numeros("acompte")))
+      : [],
   ]);
-  const cle = { facture: new Map(lesFactures.map((f) => [f.numero, f.cle])), avoir: new Map(lesAvoirs.map((a) => [a.numero, a.cle])) };
+  const cle = {
+    facture: new Map(lesFactures.map((f) => [f.numero, f.cle])),
+    avoir: new Map(lesAvoirs.map((a) => [a.numero, a.cle])),
+    acompte: new Map(lesAcomptes.map((a) => [a.numero, a.cle])),
+  };
   return ventes.map((v) => ({ genre: v.genre, numero: v.numero, cle: cle[v.genre].get(v.numero) ?? null }));
 }
 
@@ -768,7 +789,15 @@ export async function zipPourLeComptable(jeton: string, accesId: string, dossier
       });
       return {
         nom: nomDuZip(ouvert.entreprise.nom, d),
-        fichiers: fichiersDuZip({ ventes: await clesDesVentes(tx, lu.dossier.ventes), lignes, dossier: d, siret: ouvert.entreprise.siret }),
+        fichiers: fichiersDuZip({
+          ventes: await clesDesVentes(
+            tx,
+            registreEnSuite(lu.dossier.ventes, lu.dossier.facturesDAcompte).map((v) => (estUneFactureDAcompte(v) ? { genre: "acompte" as const, numero: v.numero } : v))
+          ),
+          lignes,
+          dossier: d,
+          siret: ouvert.entreprise.siret,
+        }),
       };
     },
     { accessMode: "read only" }

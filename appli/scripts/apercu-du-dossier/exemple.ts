@@ -45,7 +45,7 @@ const { pdf, pageDe } = await composerDossierComptable({
   lignes,
   ventes: { periode: ventes, avant: [] },
   facturesDAcompte: [],
-  numerosDesAcomptes: new Map(),
+  piecesDesAcomptes: new Map(),
   annulations: [],
   comptes,
   exigibilite: "encaissements",
@@ -55,7 +55,7 @@ const { pdf, pageDe } = await composerDossierComptable({
 });
 const ecritures = ecrituresDuDossier({ du, au, exigibilite: "encaissements", franchise: false, comptes, ventes, lignes, reglements: [], corrections: [], facturesDAcompte: new Map() });
 const compteDe = (cle: CleCompta) => lignes.find((x) => x.cle === cle)?.compte ?? "";
-const feuilles = feuillesDuDossier({ ventes, lignes, ecritures, comptes, compteDesVentes: comptes.ventes, pageDe, compteDe });
+const feuilles = feuillesDuDossier({ ventes, facturesDAcompte: [], piecesDesAcomptes: new Map(), lignes, ecritures, comptes, compteDesVentes: comptes.ventes, pageDe, compteDe });
 const fec = nomDuFec(null, du, au);
 
 writeFileSync(`${S}/dossier.pdf`, pdf);

@@ -44750,8 +44750,9 @@ son dossier téléchargé (`sourcesDuDossier`), la sauvegarde
 (`export-entreprise.ts`), la cohérence des fichiers (`objets-stockes.ts`).
 
 **Elle est la pièce de son acompte au FEC** : l'écriture reste au jour reçu,
-sa pièce et sa date sont les siennes (`EntreeDuFec.facturesDAcompte`, lu par
-`piecesDesAcomptes`) ; sans elle, le devis.
+sa pièce et sa date sont les siennes (`EntreeDuFec.facturesDAcompte`, tiré de
+`facturesDAcompteDeLEntreprise` par `piecesDesAcomptes`, §764) ; sans elle, le
+devis.
 
 **Elle se garde dix ans depuis son jour** : `cequiDoitRester` la dit à
 l'effacement d'un client, et l'archive gardée la compte
@@ -44775,3 +44776,35 @@ facture quand on relit un dossier arrêté, et **se nomme « Acompte »** au
 registre comme au FEC : noté sur le chantier ou sur un brouillon, il n'a
 laissé aucune trace d'où lire son nom. Un règlement, lui, a toujours sa
 facture au dossier ; sans elle, le registre le dit et s'arrête.
+
+
+## §764 : La facture d'acompte au dossier, à son rang
+
+Sa réponse à la question 14, le 23 décembre 2026 (« il faut que elle y soit.
+Dans chacun des dossiers »), puis son choix A sur la planche
+`appli/soignee/factures-d-acompte-au-dossier.html`. La numérotation des
+factures est une suite (§762) : sans elle, le registre sautait un numéro.
+
+**Une lecture, quatre portes.** `facturesDAcompteDeLEntreprise` (le patron,
+`withEntreprise`) et `lireLesFacturesDAcompte` (le cabinet, dans sa
+transaction déjà posée) lisent la même chose ; `facturesDAcompteDuDossier`
+range chacune dans un dossier, par `dansLeDossier`, comme toute saisie ;
+`piecesDesAcomptes` en tire la pièce de l'acompte au FEC et le nom que la
+facture des travaux imprime. Le PDF, l'Excel, l'écran de la comptable et son
+.zip prennent la même liste dans le même ordre (`registreEnSuite` : par jour,
+puis par numéro).
+
+**Hors du total, partout.** Son montant attend au 4191 que la facture des
+travaux le reprenne, qui porte tout le 706 : le compter au registre le
+compterait deux fois. Au PDF, une phrase le dit sous le tableau ; à l'Excel,
+la ligne porte « 4191 » au compte et les totaux sont des `SUMIF` sur le compte
+des ventes, pour qu'un tri ou un recalcul ne l'y remette pas ; à l'écran, la
+rangée Ventes la compte à part (« 2 factures, 1 facture d'acompte. »).
+
+**Chez la comptable, elle s'ouvre comme une facture** : son rang ouvre
+`acompte-<numéro>` (`pieceDuRang`), dont la clé se lit avec celles des
+factures et des avoirs (`clesDesVentes`) ; le .zip la range sous Ventes,
+« facture-d-acompte-<numéro>.pdf » ; la recherche de l'exercice la trouve par
+son numéro, sa fin ou son devis. Le lien par jeton n'a pas de registre : il ne
+la montre pas.
+

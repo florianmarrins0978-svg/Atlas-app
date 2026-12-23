@@ -253,7 +253,7 @@ async function main() {
     const seul = achat({ sansLigne: { paiement: "banque", apport: 0 } });
     const paie = achat({ ref: "A 002", jour: "2026-12-16", libelle: "CB LEROY MERLIN", cle: "fournisseurs", compte: "401", ht: 12000, tva: 0, compteTva: null, achat: false, piecePayee: { dejaEcrit: false } });
     const lignes = [seul, paie];
-    const feuilles = feuillesDuDossier({ ventes: [], lignes, ecritures: fec(lignes), comptes: { ...COMPTES, tvaImmobilisations: "44562" }, compteDesVentes: "706", pageDe: {}, compteDe: () => "" });
+    const feuilles = feuillesDuDossier({ ventes: [], facturesDAcompte: [], piecesDesAcomptes: new Map(), lignes, ecritures: fec(lignes), comptes: { ...COMPTES, tvaImmobilisations: "44562" }, compteDesVentes: "706", pageDe: {}, compteDe: () => "" });
     const onglet = (nom: string) => feuilles.find((f) => f.nom === nom)!.lignes.slice(1, -1).map((r) => (r[0] as { v: string }).v);
     assert.deepEqual(onglet("Achats"), ["A 001"]);
     assert.deepEqual(onglet("Banque").length, 1);

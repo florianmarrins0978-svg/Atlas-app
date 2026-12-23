@@ -12,6 +12,7 @@ import {
   prendUnNumeroA,
   registreDesVentes,
   facturesDAcompteDuDossier,
+  piecesDesAcomptes,
   acompteFige,
   reglementDe,
   reglementDeLAcompte,
@@ -29,7 +30,7 @@ import { ecrireClasseur, type Feuille } from "@/lib/xlsx";
 import { logger } from "./logger";
 import { enregistrerObjet, lireObjet, supprimerObjet } from "./storage";
 import { getEntreprise } from "./repositories/entreprises";
-import { facturesDAcompteDeLEntreprise, piecesDesAcomptes } from "./repositories/factures-d-acompte";
+import { facturesDAcompteDeLEntreprise } from "./repositories/factures-d-acompte";
 import { liaisonDeLEntreprise, lignesDesReglements } from "./repositories/banque";
 import { leDossier, ligneAJustifier, lignesDuReleve, paieUnAchatDAilleurs, pieceDeLaLigne, ticketsSeuls, type EcritureDeLEntree, type LigneDuReleve, type TicketEtSaPlace, type TicketSeul } from "./repositories/pour-mon-comptable";
 import { dossierEnCours, instantDeLaBase, rangerDossier } from "./repositories/dossiers-comptables";
@@ -379,6 +380,8 @@ export async function composerLeDossier(ctx: Ctx, demande: { du: string | null; 
   for (const [i, e] of entrees.entries()) composees.push(await pourLeDossier(e.l, refs[i]!, x, e.ecriture));
   const ventes = registreDesVentes(factures, fenetre);
   const toutesLesFacturesDAcompte = await facturesDAcompteDeLEntreprise(ctx);
+  const facturesDAcompte = facturesDAcompteDuDossier(toutesLesFacturesDAcompte, fenetre);
+  const pieces = piecesDesAcomptes(toutesLesFacturesDAcompte);
 
   // Chaque règlement noté du dossier, quel que soit son moyen : c'est lui qui
   // dit qu'un client a payé, dans les trois fichiers (`reglementsEtAcomptesDuDossier`), avec les acomptes que leur facture n'a pas encore repris.
@@ -461,8 +464,8 @@ export async function composerLeDossier(ctx: Ctx, demande: { du: string | null; 
     gardeJusquAu: garde,
     lignes: pourLePdf,
     ventes,
-    facturesDAcompte: facturesDAcompteDuDossier(toutesLesFacturesDAcompte, fenetre),
-    numerosDesAcomptes: new Map(toutesLesFacturesDAcompte.map((f) => [f.paiementId, f.numero])),
+    facturesDAcompte,
+    piecesDesAcomptes: pieces,
     annulations: annulationsAuRegistre({ annulations, factures, fenetre, arrets, noms: await nomsDesReglements(ctx, annulations.map((a) => a.reglementId)), compte }),
     encaisse: encaisseDuDossier(reglements, pourLePdf, annulations),
     comptes,
@@ -480,10 +483,10 @@ export async function composerLeDossier(ctx: Ctx, demande: { du: string | null; 
     lignes: pourLePdf,
     reglements,
     corrections: annulations,
-    facturesDAcompte: await piecesDesAcomptes(ctx),
+    facturesDAcompte: pieces,
   });
   const fec = texteDuFec(ecritures);
-  const feuilles = feuillesDuDossier({ ventes: ventes.periode, lignes: pourLePdf, ecritures, comptes, compteDesVentes: comptes.ventes, pageDe, compteDe: compte });
+  const feuilles = feuillesDuDossier({ ventes: ventes.periode, facturesDAcompte, piecesDesAcomptes: pieces, lignes: pourLePdf, ecritures, comptes, compteDesVentes: comptes.ventes, pageDe, compteDe: compte });
   const excel = await ecrireClasseur(feuilles, demande.maintenant);
 
   const { desequilibrees } = ecrituresEquilibrees(ecritures);

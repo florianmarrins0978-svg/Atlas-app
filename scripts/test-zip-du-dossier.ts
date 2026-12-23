@@ -63,6 +63,7 @@ test("rangé dans les dossiers de l'écran, chaque pièce sous le nom de sa plan
   const chemins = fichiersDuZip({
     ventes: [
       { genre: "facture", numero: "2026-0012", cle: "factures/f12.pdf" },
+      { genre: "acompte", numero: "2026-0013", cle: "factures-d-acompte/f13.pdf" },
       { genre: "avoir", numero: "2026-0003", cle: "avoirs/a3.pdf" },
     ],
     lignes: [
@@ -77,6 +78,7 @@ test("rangé dans les dossiers de l'écran, chaque pièce sous le nom de sa plan
   }).map((f) => f.chemin);
   assert.deepEqual(chemins, [
     "Ventes/facture-2026-0012.pdf",
+    "Ventes/facture-d-acompte-2026-0013.pdf",
     "Ventes/avoir-2026-0003.pdf",
     "Ventes/facture-hors-cause-2026-11-09-mme-berenice-roux.pdf",
     "Achats et frais/ticket-2026-11-03-leroy-merlin.jpg",

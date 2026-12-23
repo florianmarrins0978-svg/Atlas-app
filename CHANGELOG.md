@@ -6,6 +6,10 @@ ajustements de test ne figurent pas ici : `git log` les porte déjà.
 Format : le plus récent en tête.
 
 ---
+## 2026-12-23
+
+- **La facture d'acompte, dans chaque dossier, à son numéro** (sa réponse à la question 14 : *« Oui, oui, il faut que elle y soit. Dans chacun des dossiers d'ailleurs, je pense. »*, puis son choix *« À »* sur la planche `appli/soignee/factures-d-acompte-au-dossier.html` ; `docs/lot-factures-d-acompte-au-dossier.md`, `ARCHITECTURE.md` §764). Elle n'était dans aucun dossier : le registre des ventes sautait son numéro, et sa comptable ne l'ouvrait nulle part. Elle se lit maintenant au registre du PDF et à l'onglet Ventes de l'Excel, à son rang, au 4191 et hors du total ; la facture des travaux dit « Moins l'acompte F… », au PDF comme à l'Excel ; chez sa comptable, elle se range parmi les factures du dossier en cours, compte dans « Nouveau depuis votre passage », s'ouvre en PDF, se trouve par la recherche, et part dans le .zip sous Ventes. Évite : une vente comptée deux fois si elle était ajoutée au total, et un trou dans la suite des numéros que sa comptable ne s'explique pas.
+
 ## 2026-12-22
 
 - **Les acomptes et les annulations réunis pour une batterie commune** (sa demande : *« Prend avec toi la 5, 8,1, et la 6 joue une batterie pour vous 4 et n'oublie rien »* ; `docs/lot-batterie-acomptes-annulations.md`, `ARCHITECTURE.md` §763). Les sessions 1, 6 et 8 étaient déjà sur `main`. La rencontre des acomptes et des annulations sur le PDF faisait tomber le PDF du dossier et les deux écrans de sa comptable dès qu'un acompte non repris par une facture était retiré après l'arrêt : il s'annule sous son devis, et le registre lui cherchait une facture. Une annulation dit désormais si sa pièce est son devis, par la facture qu'elle lie : ni reste dû, ni facture à ouvrir, et « Acompte » partout. La facture d'acompte prend l'allure de la facture. La batterie (267 suites navigateur sur 268) a trouvé une suite des annulations qui comptait les ventes du jour des autres entreprises, que le serveur d'essai voit à travers la RLS : elle compte désormais les rangs que la page montre.

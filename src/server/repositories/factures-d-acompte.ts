@@ -302,12 +302,15 @@ export async function facturesDAcompteDesChantiers(tx: DbOrTx, chantierIds: read
  * (`facturesDAcompteDuDossier`).
  */
 export async function facturesDAcompteDeLEntreprise(ctx: Ctx): Promise<FactureDAcompteDuDossier[]> {
-  const lues = await withEntreprise(ctx.utilisateurId, ctx.entrepriseId, (tx) =>
-    tx
-      .select({ f: facturesDAcompte, payeLe: paiementsFacture.datePaiement })
-      .from(facturesDAcompte)
-      .innerJoin(paiementsFacture, and(eq(paiementsFacture.id, facturesDAcompte.paiementId), eq(paiementsFacture.entrepriseId, facturesDAcompte.entrepriseId)))
-  );
+  return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, lireLesFacturesDAcompte);
+}
+
+/** La même lecture, dans une transaction dont l'entreprise est DÉJÀ posée : celle du cabinet (`dossierDuCabinet`). */
+export async function lireLesFacturesDAcompte(tx: DbOrTx): Promise<FactureDAcompteDuDossier[]> {
+  const lues = await tx
+    .select({ f: facturesDAcompte, payeLe: paiementsFacture.datePaiement })
+    .from(facturesDAcompte)
+    .innerJoin(paiementsFacture, and(eq(paiementsFacture.id, facturesDAcompte.paiementId), eq(paiementsFacture.entrepriseId, facturesDAcompte.entrepriseId)));
   return lues.map(({ f, payeLe }) => ({
     numero: f.numero,
     date: f.dateEmission,
@@ -323,9 +326,3 @@ export async function facturesDAcompteDeLEntreprise(ctx: Ctx): Promise<FactureDA
   }));
 }
 
-export async function piecesDesAcomptes(ctx: Ctx): Promise<Map<string, { numero: string; date: string }>> {
-  const lues = await withEntreprise(ctx.utilisateurId, ctx.entrepriseId, (tx) =>
-    tx.select({ paiementId: facturesDAcompte.paiementId, numero: facturesDAcompte.numero, date: facturesDAcompte.dateEmission }).from(facturesDAcompte)
-  );
-  return new Map(lues.map((f) => [f.paiementId, { numero: f.numero, date: f.date }]));
-}

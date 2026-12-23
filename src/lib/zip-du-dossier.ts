@@ -1,4 +1,4 @@
-import { RANGEES_EN_COURS, type FormeDuDossier, type RangeeEnCours } from "@/lib/acces-comptable";
+import { RANGEES_EN_COURS, type FormeDuDossier, type GenreDeVente, type RangeeEnCours } from "@/lib/acces-comptable";
 import { nomDeLExcel } from "@/lib/excel-du-dossier";
 import { moisEntier, nomDuFec } from "@/lib/fec-import";
 import { moisDuJour } from "@/lib/jour";
@@ -28,7 +28,10 @@ export const POUR_VOTRE_LOGICIEL = "Pour votre logiciel";
 export type FichierDuZip = { chemin: string; cle: string | null };
 
 /** Une vente du dossier, et la clé de son PDF. */
-export type VenteDuZip = { genre: "facture" | "avoir"; numero: string; cle: string | null };
+export type VenteDuZip = { genre: GenreDeVente; numero: string; cle: string | null };
+
+/** Le nom du PDF d'une vente dans le .zip : « facture-… », « avoir-… », « facture-d-acompte-… ». */
+const PREFIXE_DE_LA_VENTE: Record<GenreDeVente, string> = { facture: "facture", avoir: "avoir", acompte: "facture-d-acompte" };
 
 /**
  * Une ligne du relevé qui porte une pièce (`pieceDeLaLigne`), et la clé de son
@@ -94,7 +97,7 @@ function nomDeLaPieceDuReleve(l: LigneDuZip): string {
 export function fichiersDuZip(a: { ventes: readonly VenteDuZip[]; lignes: readonly LigneDuZip[]; dossier: DossierRange; siret: string | null }): FichierDuZip[] {
   const arrete = fichiersDuDossierArrete(a.dossier, a.siret);
   const ranges: { dossier: string; nom: string; cle: string | null }[] = [
-    ...a.ventes.map((v) => ({ dossier: nomDeLaRangee("ventes"), nom: `${v.genre}-${nomSur(v.numero)}.pdf`, cle: v.cle })),
+    ...a.ventes.map((v) => ({ dossier: nomDeLaRangee("ventes"), nom: `${PREFIXE_DE_LA_VENTE[v.genre]}-${nomSur(v.numero)}.pdf`, cle: v.cle })),
     ...a.lignes.filter((l) => l.sens === "entree").map((l) => ({ dossier: nomDeLaRangee("ventes"), nom: nomDeLaPieceDuReleve(l), cle: l.cle })),
     ...a.lignes.filter((l) => l.sens === "sortie" && !l.paieUnAchatDAilleurs).map((l) => ({ dossier: nomDeLaRangee("achats"), nom: nomDeLaPieceDuReleve(l), cle: l.cle })),
     { dossier: nomDeLaRangee("banque"), ...arrete.pdf },

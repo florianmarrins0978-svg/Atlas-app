@@ -88,7 +88,7 @@ const donnees: DonneesDossier = {
   lignes,
   ventes: { periode, avant: [] },
   facturesDAcompte: [],
-  numerosDesAcomptes: new Map(),
+  piecesDesAcomptes: new Map(),
   annulations: [],
   comptes,
   exigibilite: "encaissements",
