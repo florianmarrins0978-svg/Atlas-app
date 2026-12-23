@@ -44,6 +44,8 @@ const { pdf, pageDe } = await composerDossierComptable({
   gardeJusquAu: "2036-11-30",
   lignes,
   ventes: { periode: ventes, avant: [] },
+  facturesDAcompte: [],
+  numerosDesAcomptes: new Map(),
   annulations: [],
   comptes,
   exigibilite: "encaissements",

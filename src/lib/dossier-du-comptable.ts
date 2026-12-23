@@ -471,6 +471,18 @@ export function refusDeLaCaisse(m: { jour: string; manque: number } | null): str
   return `La caisse passerait sous zéro le ${jourNumerique(m.jour)} : il manque ${enEuros(m.manque / 100)} d'espèces reçues. Notez le paiement en espèces, ou rangez autrement le dépôt qui la vide.`;
 }
 
+/**
+ * Une facture d'acompte (0256) : une facture numérotée dans la suite, dont le
+ * montant attend au 4191 que la facture des travaux le reprenne. Montants en
+ * centimes. `creeeLe` : ce qui la range dans un dossier (`dansLeDossier`).
+ */
+export type FactureDAcompteDuDossier = { numero: string; date: string; creeeLe: Date; client: string; devis: string; paiementId: string; payeLe: string; parTaux: PartDeTaux[]; ht: number; tva: number; ttc: number };
+
+/** Les factures d'acompte d'un dossier : faites dans sa fenêtre, ou après l'arrêt d'avant. */
+export function facturesDAcompteDuDossier(toutes: readonly FactureDAcompteDuDossier[], fenetre: FenetreDuDossier): FactureDAcompteDuDossier[] {
+  return toutes.filter((f) => dansLeDossier(fenetre, f.date, f.creeeLe)).sort((a, b) => a.numero.localeCompare(b.numero));
+}
+
 /** Une rangée du registre : une facture, ou un avoir qui la corrige (en négatif). */
 export type RangDuRegistre = {
   numero: string;
@@ -489,7 +501,7 @@ export type RangDuRegistre = {
    * jour de son émission (`acompteFige`, en centimes, avec leur montant). Vide
    * pour un avoir.
    */
-  acomptes: (AcompteFige & { ttc: number })[];
+  acomptes: (AcompteFige & { ttc: number; paiementId: string })[];
   /**
    * Aux encaissements, la TVA que l'émission rend due, en centimes : l'écart
    * qu'une facture soldée par ses seuls acomptes laisse en attente
@@ -532,7 +544,7 @@ export function registreDesVentes(factures: readonly FactureDuDossier[], fenetre
     const commun = { facture: f.numero, client: f.client, chantier: f.chantier };
     const acomptes = f.paiements.flatMap((p) => {
       const a = acompteFige(p.figees);
-      return a ? [{ ...a, ttc: p.montant }] : [];
+      return a ? [{ ...a, ttc: p.montant, paiementId: p.id }] : [];
     });
     if (dedans(f.date, f.emiseLe)) {
       periode.push({ ...commun, numero: f.numero, genre: "facture", date: f.date, parTaux: f.parTaux, ht: f.ht, tva: f.tva, ttc: f.ttc, acomptes, tvaDueALEmission: tvaDueALEmission(f), payeeLe: etat.payeeLe, enPartie: etat.payeeLe !== null && etat.reste > 0, reste: etat.reste });
@@ -563,12 +575,12 @@ export function registreDesVentes(factures: readonly FactureDuDossier[], fenetre
 }
 
 /** Les taux de la période, du plus petit au plus grand : les colonnes du registre et de l'onglet Ventes. */
-export function tauxDuRegistre(rangs: readonly RangDuRegistre[]): string[] {
+export function tauxDuRegistre(rangs: readonly Pick<RangDuRegistre, "parTaux">[]): string[] {
   return [...new Set(rangs.flatMap((r) => r.parTaux.map((t) => t.taux)))].sort((a, b) => Number(a) - Number(b));
 }
 
 /** La TVA d'une rangée à un taux, zéro s'il n'y en a pas. */
-export const tvaAuTaux = (r: RangDuRegistre, taux: string) => r.parTaux.filter((t) => t.taux === taux).reduce((s, t) => s + t.tva, 0);
+export const tvaAuTaux = (r: Pick<RangDuRegistre, "parTaux">, taux: string) => r.parTaux.filter((t) => t.taux === taux).reduce((s, t) => s + t.tva, 0);
 
 /** « 10 % », « 5,5 % » : le taux tel qu'il s'imprime. */
 export function tauxEnMots(taux: string): string {

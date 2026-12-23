@@ -68,6 +68,8 @@ void (async () => {
       gardeJusquAu: "2036-12-31",
       lignes: lignes(variante),
       ventes: { periode: ventes, avant: [] },
+      facturesDAcompte: [],
+      numerosDesAcomptes: new Map(),
       annulations: [],
       comptes,
       exigibilite: "encaissements",

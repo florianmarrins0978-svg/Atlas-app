@@ -87,6 +87,8 @@ const donnees: DonneesDossier = {
   gardeJusquAu: "2036-12-31",
   lignes,
   ventes: { periode, avant: [] },
+  facturesDAcompte: [],
+  numerosDesAcomptes: new Map(),
   annulations: [],
   comptes,
   exigibilite: "encaissements",

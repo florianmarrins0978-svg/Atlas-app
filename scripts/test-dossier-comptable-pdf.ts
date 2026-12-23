@@ -112,6 +112,8 @@ const composer = (lignes: LignePourLeDossier[], autour: Partial<DonneesDossier> 
     gardeJusquAu: "2036-10-31",
     lignes,
     ventes: SANS_VENTES,
+    facturesDAcompte: [],
+    numerosDesAcomptes: new Map(),
     annulations: [],
     comptes: COMPTES,
     exigibilite: "encaissements",
