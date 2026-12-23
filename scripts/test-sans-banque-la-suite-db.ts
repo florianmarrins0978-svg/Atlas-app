@@ -12,7 +12,7 @@ import { PDFDocument, StandardFonts } from "pdf-lib";
 import { dossierEnCours, listerDossiers } from "../src/server/repositories/dossiers-comptables";
 import { creerLienComptable, dossierParJeton, poserVerdictParJeton, verificationsDesDossiers } from "../src/server/repositories/verification-comptable";
 import { carteDeLaLigne } from "../src/app/termines/comptable/a-regarder";
-import { arreterLeDossier } from "../src/server/dossier-comptable";
+import { arreterLeDossier, sortirLesDossiers } from "../src/server/dossier-comptable";
 import { achatsAuPayeParADemander, achatsEnDoubleDeLaPeriode, creerAchatTva, dossierDesTickets, listerAchatsTva, supprimerAchatTva, totalTvaDeductible } from "../src/server/repositories/achats-tva";
 import { achatACorrigerAction, ajouterAchatAction, corrigerAchatAction, direLePaiementAction, joindrePhotoAchatAction, noterPaiementAction, soldeFactureAction, rangerPhotoSeuleAction, rangerTicketAction, trancherLeDoubleAction } from "../src/app/termines/tva/actions";
 import { photoDeTicket } from "./_photo-de-ticket";
@@ -600,6 +600,7 @@ async function main() {
     process.env.AUTH_TEST_UTILISATEUR_ID = tenus.utilisateurId;
     const vieux = await acheter({ fournisseur: "Pépinière des Coteaux", date: "2026-11-03", ttc: "1250", tva: "208,33", moyen: "carte" });
     assert.ok((await arreterLeDossier(ctxT, { du: "2026-11-01", au: "2026-11-30", maintenant: le("2026-12-02") })).ok, "le dossier de novembre ne s'arrête pas");
+    await sortirLesDossiers(ctxT);
     const deposee = await deposer((await creerSociete(ctxT, "fournisseur", "Pépinière des Coteaux")).id, "Arbustes payés par virement");
     const facture = (await listerAchatsTva(ctxT, ...tout)).find((a) => a.facture)!;
     assert.deepEqual([...(await achatsEnDoubleDeLaPeriode(ctxT, ...tout)).keys()], [facture.id], "avant sa ligne, la facture se retire encore : la question doit se poser");

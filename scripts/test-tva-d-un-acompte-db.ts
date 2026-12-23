@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { pool } from "../src/server/db/client";
+import { withEntreprise } from "../src/server/db/with-entreprise";
 import { nettoyerBase } from "./_test-db";
 import * as entreprisesRepo from "../src/server/repositories/entreprises";
 import * as chantiersRepo from "../src/server/repositories/chantiers";
@@ -19,7 +20,7 @@ import {
   retirerPaiement,
 } from "../src/server/repositories/paiements-facture";
 import { arreterLeDossier, composerLeDossier } from "../src/server/dossier-comptable";
-import { correctionsDeLEntreprise } from "../src/server/repositories/ecritures-correctives";
+import { lireLesCorrections } from "../src/server/repositories/ecritures-correctives";
 import { fautesDeFormat, le, lireFec, solde } from "./_simulation-du-dossier";
 import type { Ctx } from "../src/server/repositories/context";
 
@@ -248,7 +249,7 @@ async function main() {
     // Sa pièce est son devis, et la base le dit sans se fier au numéro : le
     // registre du PDF ne lui cherche pas de facture (trouvé à la fusion avec le
     // lot des annulations sur le PDF, qui tombait là).
-    const lue = (await correctionsDeLEntreprise(ctx)).find((x) => x.reglementId === p.id);
+    const lue = (await withEntreprise(ctx.utilisateurId, ctx.entrepriseId, lireLesCorrections)).find((x) => x.reglementId === p.id);
     assert.equal(lue?.surSonDevis, true);
     const r = await composerLeDossier(ctx, { du: "2026-12-01", au: "2026-12-31", maintenant: le("2027-01-02") });
     assert.ok(r.ok, JSON.stringify(r));

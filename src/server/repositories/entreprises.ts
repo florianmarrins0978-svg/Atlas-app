@@ -122,10 +122,13 @@ export class SiretMalFormeError extends Error {
 }
 
 export async function getEntreprise(ctx: Ctx) {
-  return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
-    const [e] = await tx.select().from(entreprises).where(eq(entreprises.id, ctx.entrepriseId)).limit(1);
-    return e ?? null;
-  });
+  return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, (tx) => lireLEntreprise(tx, ctx.entrepriseId));
+}
+
+/** L'entreprise, dans une transaction dont l'entreprise est DÉJÀ posée. */
+export async function lireLEntreprise(tx: DbOrTx, id: string) {
+  const [e] = await tx.select().from(entreprises).where(eq(entreprises.id, id)).limit(1);
+  return e ?? null;
 }
 
 /**

@@ -318,6 +318,10 @@ export const COLONNES_OBJET: readonly ColonneObjet[] = [
     absenceNormale: true,
     raisonAbsence: "un dossier rangé avant le 25 novembre 2026 n'a que son PDF",
   },
+  // La version refaite avec ses corrections (migration 0259) : celle qui part, une fois composée.
+  { table: "dossiers_refaits", colonne: "fichier_cle", quoi: "le dossier justifié refait avec ses corrections, en PDF", absenceNormale: false },
+  { table: "dossiers_refaits", colonne: "excel_cle", quoi: "le dossier justifié refait avec ses corrections, en Excel", absenceNormale: false },
+  { table: "dossiers_refaits", colonne: "fec_cle", quoi: "le FEC d'import du dossier refait avec ses corrections", absenceNormale: false },
   {
     table: "bilans_comptables",
     colonne: "fichier_cle",

@@ -1,7 +1,7 @@
-import { and, asc, eq, gt, inArray, isNotNull, sql } from "drizzle-orm";
+import { and, asc, eq, gt, inArray, isNotNull, isNull, sql } from "drizzle-orm";
 import type { DbOrTx } from "../db/client";
-import { achatsTva, mouvementsBancaires, rectifications, virementsRecus } from "../db/schema";
-import { dernieresRectifications, memeEtat, type EtatEcrit, type Rectification } from "@/lib/rectifications";
+import { achatsTva, dossiersComptables, dossiersRefaits, mouvementsBancaires, rectifications, virementsRecus } from "../db/schema";
+import { dernieresRectifications, estDansLArrete, memeEtat, type EtatEcrit, type Rectification } from "@/lib/rectifications";
 import type { Ctx } from "./context";
 import { ligneDuVirement, lireLesArrets } from "./dossiers-comptables";
 import { etatsDansLesDossiersRanges, piecesDesDossiersRanges, type EntreesTouchees } from "./lignes-comptables";
@@ -13,9 +13,9 @@ import { lignesDesTickets } from "./pour-mon-comptable";
  * décide dans `src/lib/rectifications.ts`.
  */
 
-/** Toutes les corrections de l'entreprise, dans l'ordre où elles ont été faites. */
+/** Toutes les corrections de l'entreprise, dans l'ordre où elles ont été faites, et où chacune s'écrit. */
 export async function lireLesRectifications(tx: DbOrTx): Promise<Rectification[]> {
-  return tx
+  const lues = await tx
     .select({
       id: rectifications.id,
       dossierId: rectifications.dossierId,
@@ -27,9 +27,14 @@ export async function lireLesRectifications(tx: DbOrTx): Promise<Rectification[]
       ailleursLe: rectifications.ailleursLe,
       jour: rectifications.jour,
       saisieLe: rectifications.saisieLe,
+      sortiLe: dossiersComptables.sortiLe,
+      composeLe: dossiersRefaits.composeLe,
     })
     .from(rectifications)
+    .innerJoin(dossiersComptables, eq(dossiersComptables.id, rectifications.dossierId))
+    .leftJoin(dossiersRefaits, eq(dossiersRefaits.dossierId, rectifications.dossierId))
     .orderBy(asc(rectifications.saisieLe));
+  return lues.map(({ sortiLe, composeLe, ...r }) => ({ ...r, dansLArrete: estDansLArrete({ sortiLe, composeLe }, r.saisieLe) }));
 }
 
 /** Qui corrige : le patron, ou son comptable depuis sa page (`comptable`, son nom). */
@@ -67,6 +72,9 @@ async function avecLeursLiens(tx: DbOrTx, t: EntreesTouchees): Promise<{ mouveme
 export async function enRectifiant<R>(tx: DbOrTx, auteur: AuteurDeLaCorrection, touchees: EntreesTouchees, geste: () => Promise<R>): Promise<R> {
   const arrets = touchees.mouvements.length + touchees.achats.length > 0 ? await lireLesArrets(tx) : [];
   if (arrets.length === 0) return geste();
+  // Ses fichiers sortent peut-être à cet instant : la correction y entre, ou
+  // elle attend qu'ils soient partis (`sortirLeDossier` prend la même ligne).
+  await tx.select({ id: dossiersComptables.id }).from(dossiersComptables).where(isNull(dossiersComptables.sortiLe)).for("share");
   const entrees = await avecLeursLiens(tx, touchees);
   const lire = (deja: ReadonlyMap<string, EtatEcrit> | null) => etatsDansLesDossiersRanges(tx, auteur.entrepriseId, entrees, arrets, deja);
   const tracesDAvant = await lireLesRectifications(tx);

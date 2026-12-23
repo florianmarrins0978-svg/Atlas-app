@@ -378,14 +378,14 @@ async function main() {
     const seul = achat({ sansLigne: { paiement: "banque", apport: 0 } });
     const paie = achat({ ref: "A 002", jour: "2026-12-16", libelle: "CB LEROY MERLIN", cle: "fournisseurs", compte: "401", ht: 12000, tva: 0, compteTva: null, achat: false, piecePayee: { dejaEcrit: false } });
     const lignes = [seul, paie];
-    const feuilles = feuillesDuDossier({ ventes: [], lignes, corrections: [], ecritures: fec(lignes), comptes: { ...COMPTES, tvaImmobilisations: "44562" }, compteDesVentes: "706", pageDe: {}, compteDe: () => "" });
+    const feuilles = feuillesDuDossier({ ventes: [], lignes, corrections: [], ecritures: fec(lignes), comptes: { ...COMPTES, tvaImmobilisations: "44562" }, compteDesVentes: "706", pageDe: {} });
     const onglet = (nom: string) => feuilles.find((f) => f.nom === nom)!.lignes.slice(1, -1).map((r) => (r[0] as { v: string }).v);
     assert.deepEqual(onglet("Achats"), ["A 001"]);
     assert.deepEqual(onglet("Banque").length, 1);
     assert.deepEqual(feuilles.map((f) => f.nom), ["Ventes", "Achats", "Banque", "Comptes"]);
     // Dite payée sans sa ligne : ni un achat, ni une ligne de banque.
     const dite = { ...paie, ref: "A 003", libelle: "Payé par virement, achat du 10/12/2026", sansLigne: { paiement: "banque" as const, apport: 0 } };
-    const avec = feuillesDuDossier({ ventes: [], lignes: [seul, dite], corrections: [], ecritures: fec([seul, dite]), comptes: { ...COMPTES, tvaImmobilisations: "44562" }, compteDesVentes: "706", pageDe: {}, compteDe: () => "" });
+    const avec = feuillesDuDossier({ ventes: [], lignes: [seul, dite], corrections: [], ecritures: fec([seul, dite]), comptes: { ...COMPTES, tvaImmobilisations: "44562" }, compteDesVentes: "706", pageDe: {} });
     assert.deepEqual(avec.map((f) => f.nom), ["Ventes", "Achats", "Banque", "Factures payées", "Comptes"]);
     assert.deepEqual(avec.map((f) => f.lignes.length), [2, 3, 2, 3, avec[4]!.lignes.length]);
   });

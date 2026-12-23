@@ -109,6 +109,13 @@ export type OptionsEntreprise = {
    * toujours : rouvrir un compte n'offre pas un abonnement.
    */
   pourRouvrirLeCompte?: true;
+  /**
+   * Autorise à noter qu'un dossier arrêté vient de sortir (`sortirLeDossier`),
+   * MÊME en lecture seule : il télécharge ses fichiers comme avant, et une
+   * correction faite après lui n'y entrera plus. Ce n'est pas un geste de plus,
+   * c'est la trace d'une lecture.
+   */
+  pourNoterUneSortie?: true;
 };
 
 export async function withEntreprise<T>(
@@ -395,7 +402,7 @@ async function transactionDeLEntreprise<T>(
       );
     const lectureSeule = abonnementFerme || (ferme && !options.pourSortirDeLEssai && !options.pourRouvrirLeCompte);
 
-    if (!lectureSeule) return fn(tx);
+    if (!lectureSeule || options.pourNoterUneSortie) return fn(tx);
 
     // Passer en lecture seule est permis à tout moment d'une transaction ;
     // c'est le sens inverse que Postgres refuse après la première requête.

@@ -1,5 +1,4 @@
 import { eq, inArray } from "drizzle-orm";
-import { withEntreprise } from "../db/with-entreprise";
 import { avoirs, chantiers, factures, lignesFacture } from "../db/schema";
 import { categoriesDeLAvoir, categoriesDeLaFacture, type CategoriePiece } from "@/lib/tva-par-taux";
 import { clientDuDossier, enCentimes, reglementsEtAcomptesDuDossier, type FactureDuDossier, type MouvementDeCaisse, type PartDeTaux, type ReglementDuDossier } from "@/lib/dossier-du-comptable";
@@ -7,7 +6,6 @@ import { avantLeDossier, dansLeDossier, type FenetreDuDossier } from "@/lib/pour
 import type { LigneRemisable } from "@/lib/reduction-devis";
 import { lireAcomptesAvantLaFacture, lireFacturesAvecPaiements, lireFacturesEtAcomptes } from "./paiements-facture";
 import type { DbOrTx } from "../db/client";
-import type { Ctx } from "./context";
 
 /**
  * Les factures que le registre des ventes du dossier lit : celles du dossier,
@@ -19,15 +17,7 @@ import type { Ctx } from "./context";
  * comprise), la même que le relevé de TVA : une seconde façon de ventiler
  * finirait par imprimer dans le dossier une autre TVA que sur la facture.
  *
- * Tout passe par `withEntreprise` : la RLS ne laisse voir que ses factures.
- */
-export async function facturesDuDossier(ctx: Ctx, fenetre: FenetreDuDossier, numerosPayes: readonly string[]): Promise<FactureDuDossier[]> {
-  return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, (tx) => lireFacturesDuDossier(tx, fenetre, numerosPayes));
-}
-
-/**
- * La lecture elle-même, dans une transaction dont l'entreprise est DÉJÀ posée :
- * le dossier qu'il arrête, et celui que son comptable regarde en cours
+ * Dans une transaction dont l'entreprise est DÉJÀ posée : le dossier qu'il arrête, et celui que son comptable regarde en cours
  * (`dossierEnCoursDuClient`). Les mêmes ventes des deux côtés.
  */
 export async function lireFacturesDuDossier(tx: DbOrTx, fenetre: FenetreDuDossier, numerosPayes: readonly string[]): Promise<FactureDuDossier[]> {
@@ -103,8 +93,4 @@ export async function lireEspecesRecuesAvant(tx: DbOrTx, fenetre: FenetreDuDossi
 export async function lireReglementsDuDossier(tx: DbOrTx, factures: readonly FactureDuDossier[], fenetre: FenetreDuDossier): Promise<ReglementDuDossier[]> {
   const acomptes = (await lireAcomptesAvantLaFacture(tx)).map((a) => ({ ...a, montant: enCentimes(a.montant) }));
   return reglementsEtAcomptesDuDossier(factures, acomptes, fenetre);
-}
-
-export async function reglementsDuDossierLus(ctx: Ctx, factures: readonly FactureDuDossier[], fenetre: FenetreDuDossier): Promise<ReglementDuDossier[]> {
-  return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, (tx) => lireReglementsDuDossier(tx, factures, fenetre));
 }

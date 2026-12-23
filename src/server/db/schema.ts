@@ -152,6 +152,8 @@ export const entreprises = pgTable("entreprises", {
    * 0200). Vide : ceux que Cause propose. Relus par `lireNumerosChoisis`.
    */
   numerosComptes: jsonb("numeros_comptes").$type<Record<string, string>>().notNull().default({}),
+  /** L'intitulé qu'un compte prend à la place de celui du plan comptable, par son numéro (migration 0259). Relus par `lireIntitules`. */
+  intitulesComptes: jsonb("intitules_comptes").$type<Record<string, string>>().notNull().default({}),
   /**
    * Le mois où finit l'exercice (migration 0205) : 12, l'année civile, par
    * défaut. Le journal des paiements se clôt à la fin de chaque exercice
@@ -5442,7 +5444,47 @@ export const dossiersComptables = pgTable("dossiers_comptables", {
   reglages: jsonb("reglages").$type<ReglagesDuDossier>(),
   /** Le numéro que ses fichiers donnent à chaque entrée, par son identifiant (migration 0258) ; `null` : arrêté avant elle. */
   pieces: jsonb("pieces").$type<PiecesDuDossier>(),
+  /** Le premier instant où quelqu'un a emporté un de ses fichiers (migration 0259) ; `null` : personne ne les a, une correction y entre encore. */
+  sortiLe: timestamp("sorti_le", { withTimezone: true }),
 });
+
+/**
+ * La version d'un dossier arrêté refaite avec ses corrections, avant que
+ * quiconque ait emporté l'originale (migration 0259) : une seule, à sa sortie,
+ * jamais réécrite. L'arrêté garde ses fichiers à lui.
+ */
+export const dossiersRefaits = pgTable("dossiers_refaits", {
+  dossierId: uuid("dossier_id").primaryKey(),
+  entrepriseId: uuid("entreprise_id")
+    .notNull()
+    .references(() => entreprises.id, { onDelete: "cascade" }),
+  fichierCle: text("fichier_cle").notNull(),
+  tailleOctets: integer("taille_octets").notNull(),
+  empreinte: text("empreinte").notNull(),
+  excelCle: text("excel_cle").notNull(),
+  fecCle: text("fec_cle").notNull(),
+  /** Une correction saisie jusque-là est dans ces fichiers. */
+  composeLe: timestamp("compose_le", { withTimezone: true }).notNull(),
+});
+
+/** « Toujours pour ce fournisseur » (migration 0259) : la catégorie que prendront ses prochains tickets. */
+export const categoriesRetenues = pgTable(
+  "categories_retenues",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    entrepriseId: uuid("entreprise_id")
+      .notNull()
+      .references(() => entreprises.id, { onDelete: "cascade" }),
+    /** Le nom qu'on compare (`nomDeFournisseur`) ; `fournisseur` est celui qu'on montre. */
+    cle: text("cle").notNull(),
+    fournisseur: text("fournisseur").notNull(),
+    categorie: text("categorie").notNull(),
+    /** Le nom de sa comptable ; `null` : le patron. */
+    retenuePar: text("retenue_par"),
+    retenueLe: timestamp("retenue_le", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [unique("categories_retenues_cle_uk").on(t.entrepriseId, t.cle)]
+);
 
 /** Le bilan rendu par le comptable, rangé avec son dossier. */
 export const bilansComptables = pgTable("bilans_comptables", {

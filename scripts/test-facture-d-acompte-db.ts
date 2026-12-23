@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { pool } from "../src/server/db/client";
+import { withEntreprise } from "../src/server/db/with-entreprise";
 import { nettoyerBase } from "./_test-db";
 import { texteDuPdf, serre } from "./_simulation-du-dossier";
 import * as entreprisesRepo from "../src/server/repositories/entreprises";
@@ -291,9 +292,9 @@ async function main() {
   });
 
   await essai("au FEC, l'acompte a pour pièce sa facture d'acompte, et une autre entreprise ne la lit pas", async () => {
-    const pieces = await piecesDesAcomptes(ctx);
+    const pieces = await withEntreprise(ctx.utilisateurId, ctx.entrepriseId, piecesDesAcomptes);
     assert.deepEqual(pieces.get(paiementId), { numero, date: AUJOURDHUI });
-    assert.equal((await piecesDesAcomptes(autre)).size, 0);
+    assert.equal((await withEntreprise(autre.utilisateurId, autre.entrepriseId, piecesDesAcomptes)).size, 0);
   });
 
   console.log("\n=== « La faire » sur la facture des travaux ===\n");

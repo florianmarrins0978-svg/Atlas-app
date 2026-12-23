@@ -1,5 +1,4 @@
 import { and, asc, eq, inArray } from "drizzle-orm";
-import { withEntreprise } from "../db/with-entreprise";
 import type { DbOrTx } from "../db/client";
 import { ecrituresCorrectives, factures, paiementsFacture, reglementsRetires } from "../db/schema";
 import { nomAcompte } from "@/lib/acomptes-facture";
@@ -55,10 +54,6 @@ export async function lireLesCorrections(tx: DbOrTx): Promise<Correction[]> {
   }));
 }
 
-export async function correctionsDeLEntreprise(ctx: Ctx): Promise<Correction[]> {
-  return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, lireLesCorrections);
-}
-
 /**
  * Le nom de chaque règlement annulé, par la règle de la facture
  * (`nomAcompte`) : « Acompte », « Solde », ou ce que le patron a écrit. Sans
@@ -67,11 +62,6 @@ export async function correctionsDeLEntreprise(ctx: Ctx): Promise<Correction[]> 
  * dans sa trace, ou revenu sur sa facture si « Remettre » l'y a rendu, sous le
  * même identifiant.
  */
-export async function nomsDesReglements(ctx: Ctx, ids: readonly string[]): Promise<Map<string, string>> {
-  return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, (tx) => lireLesNomsDesReglements(tx, ids));
-}
-
-/** La lecture elle-même, dans une transaction dont l'entreprise est DÉJÀ posée : celle de son comptable. */
 export async function lireLesNomsDesReglements(tx: DbOrTx, ids: readonly string[]): Promise<Map<string, string>> {
   if (ids.length === 0) return new Map();
   const lu = (t: typeof reglementsRetires | typeof paiementsFacture) =>

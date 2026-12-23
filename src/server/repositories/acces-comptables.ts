@@ -31,7 +31,8 @@ import { apresLePassage, nouveautesDuClient, repereDuPassage, type Nouveaute } f
 import type { AnnulationDuDossier } from "@/lib/annulations-au-registre";
 import { registreDesVentes, type RangDuRegistre } from "@/lib/dossier-du-comptable";
 import type { FenetreDuDossier } from "@/lib/pour-mon-comptable";
-import { lireDossierEnCours, lireFenetreDuDossier } from "./dossiers-comptables";
+import { lireDossierEnCours, lireFenetreDuDossier, lireLeDossierArrete, type PorteDuDossier } from "./dossiers-comptables";
+import { sortirLeDossier } from "../dossier-comptable";
 import { ligneAJustifier, lireLeDossier, achatDAilleurs, pieceDeLaLigne } from "./pour-mon-comptable";
 import { lignesVerifiees } from "./lignes-verifiees";
 import { lireFacturesDuDossier } from "./ventes-du-dossier";
@@ -703,13 +704,14 @@ export async function fichierPourLeComptable(
   forme: FormeDuDossier,
   maintenant: Date = new Date()
 ): Promise<FichierPourLeCabinet | null> {
+  await sortirLeDossier(parLeCabinet(jeton, accesId, dossierId));
   if (!estUnIdentifiant(dossierId)) return null;
   return db.transaction(async (tx) => {
     const email = await ouvrirLaSession(tx, jeton);
     if (!email) return null;
     const ouvert = await ouvrirLeClient(tx, email, accesId);
     if (!ouvert) return null;
-    const [d] = await tx.select().from(dossiersComptables).where(eq(dossiersComptables.id, dossierId)).limit(1);
+    const d = await lireLeDossierArrete(tx, dossierId);
     if (!d) return null;
     const choix = fichiersDuDossierArrete(d, ouvert.entreprise.siret)[forme];
     // Un dossier rangé avant le 24 novembre 2026 n'a que son PDF.
@@ -736,9 +738,18 @@ export async function ouvrirLeDossierDuCabinet(tx: DbOrTx, jeton: string, accesI
   if (!email) return null;
   const ouvert = await ouvrirLeClient(tx, email, accesId);
   if (!ouvert) return null;
-  const [dossier] = await tx.select().from(dossiersComptables).where(eq(dossiersComptables.id, dossierId)).limit(1);
+  const dossier = await lireLeDossierArrete(tx, dossierId);
   return dossier ? { email, entreprise: ouvert.entreprise.nom, moisFin: ouvert.entreprise.moisFin, dossier } : null;
 }
+
+/** La porte de son espace. */
+export const parLeCabinet =
+  (jeton: string, accesId: string, dossierId: string): PorteDuDossier =>
+  (fn) =>
+    db.transaction(async (tx) => {
+      const ouvert = await ouvrirLeDossierDuCabinet(tx, jeton, accesId, dossierId);
+      return ouvert ? fn(tx, ouvert.dossier) : null;
+    });
 
 /**
  * CE QU'UN DOSSIER ARRÊTÉ EMPORTE DANS SON .ZIP (sa planche du 8 décembre,
@@ -751,6 +762,7 @@ export async function ouvrirLeDossierDuCabinet(tx: DbOrTx, jeton: string, accesI
  * tout parti.
  */
 export async function zipPourLeComptable(jeton: string, accesId: string, dossierId: string): Promise<{ nom: string; fichiers: FichierDuZip[] } | null> {
+  await sortirLeDossier(parLeCabinet(jeton, accesId, dossierId));
   if (!estUnIdentifiant(dossierId)) return null;
   return db.transaction(
     async (tx) => {
@@ -758,7 +770,7 @@ export async function zipPourLeComptable(jeton: string, accesId: string, dossier
       if (!email) return null;
       const ouvert = await ouvrirLeClient(tx, email, accesId);
       if (!ouvert) return null;
-      const [d] = await tx.select().from(dossiersComptables).where(eq(dossiersComptables.id, dossierId)).limit(1);
+      const d = await lireLeDossierArrete(tx, dossierId);
       if (!d) return null;
       const lu = await dossierDuCabinet(tx, ouvert.entreprise.nom, await lireFenetreDuDossier(tx, d));
       const dAilleurs = new Map(lu.dossier.lignes.map((l) => [l.id, l.achatDAilleurs]));

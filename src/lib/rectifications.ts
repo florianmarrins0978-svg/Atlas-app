@@ -2,33 +2,35 @@ import type { CompteDuPaiement } from "./achats-par-la-piece";
 import { nomDuDossierArrete } from "./annulations-au-registre";
 import { enMinuscule } from "./capitale";
 import { centimesEnEuros } from "./euros";
-import { nomCategorie, type CleCompta, type NumerosChoisis } from "./categories-comptables";
-import { marcheDeLaCaisse, surplusDeLaLigne, type LigneComptable, type MouvementDeCaisse } from "./dossier-du-comptable";
-import { ecrituresDuDossier, type ComptesDuDossier } from "./fec-import";
+import { nomCategorie, type CleCompta, type IntitulesDesComptes, type NumerosChoisis } from "./categories-comptables";
+import { marcheDeLaCaisse, type LigneComptable, type MouvementDeCaisse } from "./dossier-du-comptable";
+import { ecrituresDuDossier, libelleDuCompte, type ComptesDuDossier } from "./fec-import";
 import { jourNumerique } from "./jour";
 import { dansLeDossier, type FenetreDuDossier } from "./pour-mon-comptable";
 
 /**
  * UNE LIGNE D'UN DOSSIER ARRÊTÉ, CORRIGÉE DEPUIS (migration 0258).
  *
- * Un dossier arrêté ne se réécrit pas : son comptable a ses trois fichiers, et
- * les a peut-être importés. Une ligne qu'il a rejetée, puis que le patron
- * corrige, se corrigeait à l'écran et dans aucun FEC : un ticket de 10 € lu
- * 100 € restait 100 € chez lui pour toujours (trouvé le 23 décembre 2026, après
- * son ticket scanné deux fois).
+ * Une ligne rejetée, puis corrigée, se corrigeait à l'écran et dans aucun FEC :
+ * un ticket de 10 € lu 100 € restait 100 € chez son comptable pour toujours
+ * (trouvé le 23 décembre 2026, après son ticket scanné deux fois).
  *
- * **Le dossier suivant écrit la différence**, comme il annule un règlement
- * retiré (`ecritures-correctives.ts`) : une écriture au jour du geste, qui
- * reprend ce que l'arrêté avait mis sur chaque compte et y met ce que la ligne
- * dit maintenant. L'arrêté et sa correction, additionnés, donnent les comptes
- * justes.
+ * **Tant que personne n'a emporté ses fichiers, la correction entre dans
+ * l'arrêté** (migration 0259, sa planche du 23 décembre 2026) : ils se refont
+ * avec elle à leur sortie (`sortirLeDossier`).
+ *
+ * **Sortis, ils ne bougent plus, et le dossier suivant écrit la différence**,
+ * comme il annule un règlement retiré (`ecritures-correctives.ts`) : une
+ * écriture au jour du geste, qui reprend ce que l'arrêté avait mis sur chaque
+ * compte et y met ce que la ligne dit maintenant. L'arrêté et sa correction,
+ * additionnés, donnent les comptes justes.
  *
  * L'avant et l'après se gardent AU GESTE (`enRectifiant`) : l'arrêté se relit
  * dans les données d'aujourd'hui, et rien d'autre ne dit ce qu'il avait écrit.
  */
 
-/** Ce que l'arrêt garde de ses réglages : les numéros de compte, la forme juridique qui en décide certains, et la franchise. */
-export type ReglagesDuDossier = { numeros: NumerosChoisis; formeJuridique: string | null; franchise: boolean };
+/** Ce que l'arrêt garde de ses réglages : les numéros de compte et leurs intitulés, la forme juridique qui en décide certains, et la franchise. */
+export type ReglagesDuDossier = { numeros: NumerosChoisis; intitules: IntitulesDesComptes; formeJuridique: string | null; franchise: boolean };
 
 /** Le numéro donné à chaque entrée d'un dossier (« A 012 »), et son jour : la suite de l'année repart de ce compte-là. */
 export type PiecesDuDossier = Record<string, { ref: string; jour: string }>;
@@ -47,6 +49,8 @@ export type EtatEcrit = {
   tiers: string | null;
   cle: CleCompta;
   compte: string;
+  /** L'intitulé de ce compte, tel que le FEC le donne. */
+  intitule: string;
   /** En centimes, comme tout ce qui suit. */
   ttc: number;
   ht: number;
@@ -80,6 +84,9 @@ export function additionner(nets: readonly NetDuCompte[]): NetDuCompte[] {
 
 const opposes = (nets: readonly NetDuCompte[]) => nets.map((n) => ({ ...n, montant: -n.montant }));
 
+/** Les réglages sous lesquels une ligne s'écrit. */
+export type ReglagesDUneLigne = { comptes: ComptesDuDossier; franchise: boolean; intitules: IntitulesDesComptes };
+
 /**
  * Ce que la ligne met sur chaque compte, lu dans les écritures que le FEC en
  * fait (`ecrituresDuDossier`) : une seconde règle finirait par corriger autre
@@ -91,25 +98,29 @@ const opposes = (nets: readonly NetDuCompte[]) => nets.map((n) => ({ ...n, monta
  * reste à la ligne, c'est l'argent arrivé, en attente de ce qu'il paie, et ce
  * qu'elle apporte au-delà du règlement.
  */
-export function netsDeLaLigne(l: LigneComptable, x: { comptes: ComptesDuDossier; franchise: boolean }): NetDuCompte[] {
-  const ecritures = ecrituresDuDossier({
-    du: l.jour,
-    au: l.jour,
-    exigibilite: "encaissements",
-    franchise: x.franchise,
-    comptes: x.comptes,
-    ventes: [],
-    lignes: [l.facture ? { ...l, facture: { ...l.facture, paiement: l.facture.paiement && { ...l.facture.paiement, cle: "aClasser" } } } : l],
-    reglements: [],
-    corrections: [],
-    rectifications: [],
-    facturesDAcompte: new Map(),
-  });
+export function netsDeLaLigne(l: LigneComptable, x: ReglagesDUneLigne): NetDuCompte[] {
+  const lue = l.facture ? { ...l, facture: { ...l.facture, paiement: l.facture.paiement && { ...l.facture.paiement, cle: "aClasser" as const } } } : l;
+  const ecritures = ecrituresDuDossier(
+    {
+      du: l.jour,
+      au: l.jour,
+      exigibilite: "encaissements",
+      franchise: x.franchise,
+      comptes: x.comptes,
+      ventes: [],
+      lignes: [lue],
+      reglements: [],
+      corrections: [],
+      rectifications: [],
+      facturesDAcompte: new Map(),
+    },
+    x.intitules
+  );
   return additionner(ecritures.map((e) => ({ compte: e.compte, lib: e.compteLib, aux: e.aux, auxLib: e.auxLib, montant: e.debit - e.credit })));
 }
 
 /** L'état d'une ligne, tel que son dossier l'écrit. L'apport d'un achat en espèces se compte à part. */
-export function etatDeLaLigne(l: LigneComptable, x: { comptes: ComptesDuDossier; franchise: boolean }, achat: EtatEcrit["achat"]): EtatEcrit {
+export function etatDeLaLigne(l: LigneComptable, x: ReglagesDUneLigne, achat: EtatEcrit["achat"]): EtatEcrit {
   return {
     ref: l.ref,
     jour: l.jour,
@@ -119,6 +130,7 @@ export function etatDeLaLigne(l: LigneComptable, x: { comptes: ComptesDuDossier;
     tiers: l.tiers,
     cle: l.cle,
     compte: l.compte,
+    intitule: libelleDuCompte(l.compte, l.cle, x.intitules),
     ttc: l.ttc,
     ht: l.ht,
     tva: l.tva,
@@ -136,7 +148,7 @@ const paieUnClient = (e: EtatEcrit) => e.cle === "clients" || (e.cle === "aClass
 /** Deux états qui disent la même chose, à l'écran comme sur chaque compte. */
 export function memeEtat(a: EtatEcrit | null, b: EtatEcrit | null): boolean {
   if (a === null || b === null) return a === b;
-  const memes = (paieUnClient(a) && paieUnClient(b)) || (["jour", "pieceDate", "tiers", "cle", "compte", "ttc", "ht", "tva", "autoliquidee", "libelle"] as const).every((c) => a[c] === b[c]);
+  const memes = (paieUnClient(a) && paieUnClient(b)) || (["jour", "pieceDate", "tiers", "cle", "compte", "intitule", "ttc", "ht", "tva", "autoliquidee", "libelle"] as const).every((c) => a[c] === b[c]);
   return memes && additionner([...a.comptes, ...opposes(b.comptes)]).length === 0;
 }
 
@@ -152,9 +164,19 @@ export type Rectification = {
   comptable: string | null;
   /** « Déjà fait dans mon logiciel » : aucun dossier ne l'écrit. */
   ailleursLe: Date | null;
+  /** Elle est, ou entrera à leur sortie, dans les fichiers de son dossier (`estDansLArrete`) : aucun autre ne l'écrit. */
+  dansLArrete: boolean;
   jour: string;
   saisieLe: Date;
 };
+
+/**
+ * Une correction est dans l'arrêté tant que personne n'en a emporté un fichier
+ * (`sortiLe`), et le reste si la version refaite à leur sortie l'a lue
+ * (`composeLe`). Sinon elle s'écrit au dossier suivant.
+ */
+export const estDansLArrete = (d: { sortiLe: Date | null; composeLe: Date | null }, saisieLe: Date): boolean =>
+  d.sortiLe === null || (d.composeLe !== null && saisieLe.getTime() <= d.composeLe.getTime());
 
 /** L'entrée corrigée, d'un dossier à l'autre : un achat et son paiement à part en sont deux, dans deux dossiers. */
 export const cleDeLEntree = (r: Pick<Rectification, "dossierId" | "mouvementId" | "achatId">) => `${r.dossierId}:${r.mouvementId ?? r.achatId}`;
@@ -196,14 +218,19 @@ function reunir(rangees: readonly Rectification[]): LigneRectifiee[] {
   });
 }
 
-/** Celles que ce dossier écrit : corrigées pendant lui, comme toute saisie, et que son comptable n'a pas déjà faites chez lui. */
+/**
+ * Celles que ce dossier écrit : corrigées pendant lui, comme toute saisie, une
+ * fois sortis les fichiers du leur, et que son comptable n'a pas déjà faites
+ * chez lui.
+ */
 export function rectificationsDuDossier(toutes: readonly Rectification[], fenetre: FenetreDuDossier): LigneRectifiee[] {
-  return reunir(toutes.filter((r) => r.ailleursLe === null && dansLeDossier(fenetre, r.jour, r.saisieLe))).filter((l) => l.comptes.length > 0);
+  return reunir(toutes.filter((r) => !r.dansLArrete && r.ailleursLe === null && dansLeDossier(fenetre, r.jour, r.saisieLe))).filter((l) => l.comptes.length > 0);
 }
 
-/** Ce que chaque entrée corrigée disait à l'arrêt de son dossier : le premier « avant » de sa suite. */
+/** Ce que les fichiers de son dossier disent de chaque entrée corrigée : la dernière correction qui y est entrée, sinon ce qu'elle disait à l'arrêt. */
 export function etatsALArret(toutes: readonly Rectification[]): Map<string, EtatEcrit | null> {
-  return new Map(reunir(toutes).map((l) => [l.cle, l.avant]));
+  const entrees = dernieresRectifications(toutes.filter((r) => r.dansLArrete));
+  return new Map([...dernieresRectifications(toutes)].map(([cle, l]) => [cle, (entrees.get(cle) ?? { apres: l.avant }).apres]));
 }
 
 /** Ce que chaque entrée corrigée dit aujourd'hui, toutes corrections faites. */
@@ -318,7 +345,10 @@ export function changementsEnMots(avant: EtatEcrit | null, apres: EtatEcrit | nu
   if (apres.tva !== avant.tva) auLieu(`TVA ${centimesEnEuros(apres.tva)}`, centimesEnEuros(avant.tva));
   if (apres.autoliquidee !== avant.autoliquidee) auLieu(`TVA autoliquidée ${centimesEnEuros(apres.autoliquidee)}`, centimesEnEuros(avant.autoliquidee));
   if (apres.cle !== avant.cle) auLieu(nomCategorie(apres.cle), nomCategorie(avant.cle));
-  else if (apres.compte !== avant.compte) auLieu(`compte ${apres.compte}`, avant.compte);
+  else {
+    if (apres.compte !== avant.compte) auLieu(`compte ${apres.compte}`, avant.compte);
+    if (apres.intitule !== avant.intitule) auLieu(apres.intitule, avant.intitule);
+  }
   if ((apres.tiers ?? "") !== (avant.tiers ?? "")) auLieu(apres.tiers ?? "sans nom", avant.tiers ?? "sans nom");
   // Le libellé d'une ligne est celui de sa banque ; celui d'un ticket seul dit son paiement.
   if (avant.sansLigne && apres.sansLigne && apres.libelle !== avant.libelle) auLieu(enMinuscule(apres.libelle), enMinuscule(avant.libelle));

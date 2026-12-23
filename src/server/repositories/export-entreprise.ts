@@ -1,5 +1,7 @@
 import { eq, getTableColumns, sql } from "drizzle-orm";
 import { withEntreprise } from "../db/with-entreprise";
+import { sortirLesDossiers } from "../dossier-comptable";
+import { lireLesDossiersArretes } from "./dossiers-comptables";
 import {
   absencesEquipe,
   joursTravaillesCorriges,
@@ -100,6 +102,8 @@ import {
   rectifications,
   mouvementsBancaires,
   dossiersComptables,
+  dossiersRefaits,
+  categoriesRetenues,
   bilansComptables,
   envoisComptable,
   verdictsComptable,
@@ -180,6 +184,8 @@ export async function exporterEntreprise(
   ctx: Ctx,
   maintenant: Date = new Date()
 ): Promise<ExportEntreprise> {
+  // Son archive emporte ses dossiers arrêtés : ce que sa comptable y a corrigé y entre d'abord.
+  await sortirLesDossiers(ctx);
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
     // L'isolation filtre déjà par entreprise. Le filtre explicite est répété
     // parce qu'une table dont la politique serait un jour oubliée renverrait
@@ -271,6 +277,8 @@ export async function exporterEntreprise(
       saPlateformeReliee,
       sesTransmissions,
       sesDossiersComptables,
+      sesDossiersRefaits,
+      sesCategoriesRetenues,
       sesBilansComptables,
       sesEnvoisAuComptable,
       sesVerdictsDuComptable,
@@ -553,6 +561,10 @@ export async function exporterEntreprise(
       // 0144) : gardés dix ans par Atlas, et c'est la sauvegarde qui permet de
       // les garder plus longtemps.
       tx.select().from(dossiersComptables).where(eq(dossiersComptables.entrepriseId, e)),
+      // Ceux refaits avec leurs corrections, et ce que Cause retient pour un
+      // fournisseur (migration 0259).
+      tx.select().from(dossiersRefaits).where(eq(dossiersRefaits.entrepriseId, e)),
+      tx.select().from(categoriesRetenues).where(eq(categoriesRetenues.entrepriseId, e)),
       tx.select().from(bilansComptables).where(eq(bilansComptables.entrepriseId, e)),
       // Les liens donnés au comptable et ses verdicts (migration 0145). Le
       // lien part par son empreinte seule : elle ne rouvre rien.
@@ -735,6 +747,8 @@ export async function exporterEntreprise(
       liaisons_plateformes: saPlateformeReliee,
       transmissions_factures: sesTransmissions,
       dossiers_comptables: sesDossiersComptables,
+      dossiers_refaits: sesDossiersRefaits,
+      categories_retenues: sesCategoriesRetenues,
       bilans_comptables: sesBilansComptables,
       envois_comptable: sesEnvoisAuComptable,
       verdicts_comptable: sesVerdictsDuComptable,
@@ -876,7 +890,7 @@ export async function exporterEntreprise(
       const client = p.clientId ? (nomDuClient.get(p.clientId) ?? p.nomLu) : p.nomLu;
       ajouter(p.fichierCle, p.genre === "facture" ? "facture-pdf" : "devis-pdf", null, [client, p.numero].filter(Boolean).join(" "), p.jour);
     }
-    for (const d of sesDossiersComptables) ajouter(d.fichierCle, "dossier-comptable", null, `du ${d.du} au ${d.au}`, null);
+    for (const d of await lireLesDossiersArretes(tx)) ajouter(d.fichierCle, "dossier-comptable", null, `du ${d.du} au ${d.au}`, null);
     const auDossier = new Map(sesDossiersComptables.map((d) => [d.id, `du ${d.du} au ${d.au}`]));
     for (const b of sesBilansComptables) ajouter(b.fichierCle, "bilan-comptable", null, auDossier.get(b.dossierId) ?? null, null);
     for (const a of sesAttestationsDuComptable) ajouter(a.fichierCle, "attestation-comptable", null, auDossier.get(a.dossierId) ?? null, jourIso(a.signeLe));

@@ -3,11 +3,8 @@ import { NextResponse } from "next/server";
 import { getCurrentCtx } from "@/server/session-ctx";
 import { exigerOuverture } from "@/server/garde-route";
 import { peutOuvrir } from "@/server/autorisation";
-import { fichierDuDossier } from "@/server/repositories/dossiers-comptables";
-import { nomDuFecDuDossier } from "@/server/dossier-comptable";
-import { lireObjet } from "@/server/storage";
+import { emporterLeDossier } from "@/server/dossier-comptable";
 import { enTetesDeRemise } from "@/lib/remise-de-fichier";
-import { nomDeLExcel } from "@/lib/excel-du-dossier";
 
 /**
  * L'EXCEL ET LE FEC D'IMPORT D'UN DOSSIER RANGÉ (ses choix du 24 novembre
@@ -33,15 +30,11 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   if (!(await peutOuvrir(ctx, "/termines/comptable"))) return NextResponse.json({ error: "Introuvable" }, { status: 404 });
   if (!estUnIdentifiant(id) || (forme !== "excel" && forme !== "fec")) return NextResponse.json({ error: "Introuvable" }, { status: 404 });
 
-  const d = await fichierDuDossier(ctx, id);
-  // Un dossier rangé avant le 24 novembre 2026 n'a que son PDF.
-  const cle = forme === "excel" ? d?.excelCle : d?.fecCle;
-  if (!d || !cle) return NextResponse.json({ error: "Introuvable" }, { status: 404 });
-  const fec = await nomDuFecDuDossier(ctx, d);
-  const contenu = await lireObjet(cle);
-  return new NextResponse(new Uint8Array(contenu), {
+  const fichier = await emporterLeDossier(ctx, id, forme);
+  if (!fichier) return NextResponse.json({ error: "Introuvable" }, { status: 404 });
+  return new NextResponse(new Uint8Array(fichier.contenu), {
     headers: {
-      ...enTetesDeRemise({ telecharger: true, nom: forme === "excel" ? nomDeLExcel(fec) : fec, type: TYPE[forme] }),
+      ...enTetesDeRemise({ telecharger: true, nom: fichier.nom, type: TYPE[forme] }),
       "Cache-Control": "private, no-store",
       "X-Content-Type-Options": "nosniff",
     },

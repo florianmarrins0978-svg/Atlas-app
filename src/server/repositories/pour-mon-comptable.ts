@@ -573,10 +573,6 @@ function parJour<E extends { l: { jour: string } }>(entrees: E[]): E[] {
   return entrees.sort((a, b) => a.l.jour.localeCompare(b.l.jour));
 }
 
-export async function leDossier(ctx: Ctx, fenetre: FenetreDuDossier): ReturnType<typeof lireLeDossier> {
-  return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, (tx) => lireLeDossier(tx, fenetre));
-}
-
 /** Les entrées d'un dossier, pour qui n'a besoin que d'elles. */
 export async function lireLesEntreesDuDossier(tx: DbOrTx, fenetre: FenetreDuDossier): Promise<LigneDuReleve[]> {
   return (await lireLeDossier(tx, fenetre)).entrees.map((e) => e.l);

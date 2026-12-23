@@ -10,6 +10,8 @@ import { noterPaiement, noterPaiementDans } from "../src/server/repositories/pai
 import { withEntreprise } from "../src/server/db/with-entreprise";
 import type { MouvementEnBase } from "../src/server/repositories/banque";
 import { lireLesLignes } from "../src/server/repositories/pour-mon-comptable";
+import { lireLeDossierArrete } from "../src/server/repositories/dossiers-comptables";
+import { lireObjet } from "../src/server/storage";
 import { composerLeDossier, type DossierCompose } from "../src/server/dossier-comptable";
 import { ajouterAchatAction } from "../src/app/termines/tva/actions";
 import type { NatureAchat } from "../src/lib/achat-tva";
@@ -30,6 +32,11 @@ import type { Feuille } from "../src/lib/xlsx";
 export const lignesDuReleve = (ctx: Ctx, du: string, au: string) => withEntreprise(ctx.utilisateurId, ctx.entrepriseId, (tx) => lireLesLignes(tx, du, au));
 
 export type Ctx = { utilisateurId: string; entrepriseId: string };
+/** Le FEC d'un dossier arrêté tel qu'il attend au stockage, sans que ses fichiers sortent. */
+export async function fecArrete(ctx: Ctx, id: string): Promise<string> {
+  const d = await withEntreprise(ctx.utilisateurId, ctx.entrepriseId, (tx) => lireLeDossierArrete(tx, id));
+  return (await lireObjet(d!.fecCle!)).toString("latin1");
+}
 export const le = (jour: string) => new Date(`${jour}T10:00:00Z`);
 export const arrondi = (n: number) => Math.round(n * 100) / 100;
 

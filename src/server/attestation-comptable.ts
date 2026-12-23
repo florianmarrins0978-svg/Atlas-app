@@ -16,9 +16,12 @@ import { jourIso } from "@/lib/jour";
 import { logger } from "./logger";
 import { enregistrerObjet, supprimerObjet } from "./storage";
 import { composerAttestation } from "./pdf/attestation-comptable-pdf";
+import { sortirLeDossier } from "./dossier-comptable";
+import { parLeCabinet } from "./repositories/acces-comptables";
 import {
   dossierASignerAuCabinet,
   dossierASignerParJeton,
+  parLeLien,
   rangerAttestationAuCabinet,
   rangerAttestationParJeton,
   type AttestationARanger,
@@ -75,9 +78,13 @@ async function signatureLisible(png: Uint8Array): Promise<boolean> {
 }
 
 export async function signerLAttestation(porte: PorteDeLaSignature, saisie: SaisieLue, signaturePng: Uint8Array, maintenant: Date): Promise<ResultatSignature> {
+  const aSigner = await dossierASignerParLaPorte(porte, maintenant);
+  if (!aSigner.ok) return aSigner;
+  if (!(await signatureLisible(signaturePng))) return { ok: false, raison: "La signature n'est pas lisible. Signez à nouveau." };
+  // Elle cite l'empreinte du dossier : ses fichiers sont ceux de ce jour, et ne bougeront plus.
+  await sortirLeDossier(porte.par === "lien" ? parLeLien(porte.jeton, maintenant) : parLeCabinet(porte.session, porte.acces, porte.dossier));
   const lu = await dossierASignerParLaPorte(porte, maintenant);
   if (!lu.ok) return lu;
-  if (!(await signatureLisible(signaturePng))) return { ok: false, raison: "La signature n'est pas lisible. Signez à nouveau." };
 
   const d = lu.dossier;
   const jour = jourIso(maintenant);

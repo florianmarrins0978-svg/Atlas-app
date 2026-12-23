@@ -1,7 +1,7 @@
-import { and, asc, desc, eq, sql } from "drizzle-orm";
+import { and, asc, eq, isNull, sql } from "drizzle-orm";
 import { withEntreprise } from "../db/with-entreprise";
 import type { DbOrTx } from "../db/client";
-import { bilansComptables, dossiersComptables, mouvementsBancaires, verdictsComptable } from "../db/schema";
+import { bilansComptables, dossiersComptables, dossiersRefaits, mouvementsBancaires, verdictsComptable } from "../db/schema";
 import { arretQuiRange, fenetreDuDossierEnCours, fenetreDuDossierRange, ligneFigee, type Arret, type FenetreDuDossier, type VerdictDuComptable } from "@/lib/pour-mon-comptable";
 import type { Ctx } from "./context";
 import type { ArretDesAchats } from "@/lib/achats-par-la-piece";
@@ -10,11 +10,92 @@ import type { PiecesDuDossier, ReglagesDuDossier } from "@/lib/rectifications";
 /**
  * POUR MON COMPTABLE, LOT 3 — les dossiers arrêtés et les bilans (migration
  * 0144). L'application ne peut ni réécrire ni effacer un dossier : la base ne
- * lui donne que SELECT et INSERT.
+ * lui donne que SELECT et INSERT, et de quoi noter que ses fichiers sont
+ * sortis (`sorti_le`, migration 0259).
  */
 
 /** Un dossier arrêté tel que la base le garde : la règle des achats y lit ses jours, un verdict s'y range par son identifiant. */
 export type ArretEnBase = ArretDesAchats & { id: string };
+
+type DossierEnBase = typeof dossiersComptables.$inferSelect;
+
+/**
+ * UN DOSSIER ARRÊTÉ, AVEC SES FICHIERS DU JOUR : ceux de l'arrêt, ou la version
+ * refaite avec ses corrections avant que personne ne les ait emportés
+ * (migration 0259). Chaque porte lit ici (Mes dossiers, l'espace de sa
+ * comptable, le .zip, l'attestation, Mes données) : une seule qui lirait la
+ * table remettrait l'ancienne version. `composeLe` : cette version existe.
+ */
+export type DossierArrete = DossierEnBase & { composeLe: Date | null };
+
+const dossiersArretes = (tx: DbOrTx) =>
+  tx.select({ d: dossiersComptables, refait: dossiersRefaits }).from(dossiersComptables).leftJoin(dossiersRefaits, eq(dossiersRefaits.dossierId, dossiersComptables.id));
+
+function avecSesFichiers({ d, refait }: { d: DossierEnBase; refait: typeof dossiersRefaits.$inferSelect | null }): DossierArrete {
+  if (!refait) return { ...d, composeLe: null };
+  const { fichierCle, tailleOctets, empreinte, excelCle, fecCle, composeLe } = refait;
+  return { ...d, fichierCle, tailleOctets, empreinte, excelCle, fecCle, composeLe };
+}
+
+/** Un dossier arrêté, par son identifiant, dans une transaction dont l'entreprise est DÉJÀ posée ; `null` : il n'est pas à elle. */
+export async function lireLeDossierArrete(tx: DbOrTx, id: string): Promise<DossierArrete | null> {
+  const [lu] = await dossiersArretes(tx).where(eq(dossiersComptables.id, id)).limit(1);
+  return lu ? avecSesFichiers(lu) : null;
+}
+
+/** Tous ses dossiers arrêtés, du plus ancien au plus récent. */
+export async function lireLesDossiersArretes(tx: DbOrTx): Promise<DossierArrete[]> {
+  return (await dossiersArretes(tx).orderBy(asc(dossiersComptables.du))).map(avecSesFichiers);
+}
+
+/**
+ * Par où l'on vient au dossier : son patron, le lien de sa comptable, ou son
+ * espace. Chaque appel ouvre sa transaction et relit que la porte tient
+ * encore ; `null` : elle ne s'ouvre pas, ou plus.
+ */
+export type PorteDuDossier = <R>(fn: (tx: DbOrTx, dossier: DossierArrete) => Promise<R>) => Promise<R | null>;
+
+/** La porte du patron. Ouverte en lecture seule aussi : il emporte ses fichiers essai fini, et cela se note. */
+export const parLePatron =
+  (ctx: Ctx, id: string): PorteDuDossier =>
+  (fn) =>
+    withEntreprise(
+      ctx.utilisateurId,
+      ctx.entrepriseId,
+      async (tx) => {
+        const dossier = await lireLeDossierArrete(tx, id);
+        return dossier ? fn(tx, dossier) : null;
+      },
+      { pourNoterUneSortie: true }
+    );
+
+/** Le dossier, tenu jusqu'à la fin de la transaction : une correction en cours finit d'abord, une autre sortie attend. */
+export async function tenirLeDossier(tx: DbOrTx, id: string): Promise<DossierArrete> {
+  await tx.select({ id: dossiersComptables.id }).from(dossiersComptables).where(eq(dossiersComptables.id, id)).for("update");
+  const dossier = await lireLeDossierArrete(tx, id);
+  if (!dossier) throw new Error(`Le dossier ${id} a disparu pendant sa sortie.`);
+  return dossier;
+}
+
+/** Quelqu'un emporte ses fichiers : à partir de maintenant, ils ne bougent plus. */
+export async function noterLaSortie(tx: DbOrTx, id: string): Promise<void> {
+  await tx.update(dossiersComptables).set({ sortiLe: sql`clock_timestamp()` }).where(and(eq(dossiersComptables.id, id), isNull(dossiersComptables.sortiLe)));
+}
+
+/** Ceux que personne n'a encore emportés : le dernier arrêté, au plus. */
+export async function dossiersPasEncoreSortis(ctx: Ctx): Promise<string[]> {
+  return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) =>
+    (await tx.select({ id: dossiersComptables.id }).from(dossiersComptables).where(isNull(dossiersComptables.sortiLe)).orderBy(asc(dossiersComptables.du))).map((d) => d.id)
+  );
+}
+
+/** Les trois fichiers d'un dossier, une fois au stockage. */
+export type FichiersRanges = { fichierCle: string; tailleOctets: number; empreinte: string; excelCle: string; fecCle: string };
+
+/** La version refaite, à côté de l'originale que la base ne laisse pas réécrire. */
+export async function rangerLaVersionRefaite(tx: DbOrTx, dossier: DossierArrete, f: FichiersRanges & { composeLe: Date }): Promise<void> {
+  await tx.insert(dossiersRefaits).values({ ...f, dossierId: dossier.id, entrepriseId: dossier.entrepriseId });
+}
 
 /** Les dossiers arrêtés : leurs jours, l'instant de leur arrêt, et la règle sous laquelle chacun a écrit ses achats. C'est d'eux que se déduit ce que chaque dossier contient. */
 export async function lireLesArrets(tx: DbOrTx): Promise<ArretEnBase[]> {
@@ -99,11 +180,9 @@ export async function lireFenetreDuDossier(tx: DbOrTx, d: Arret): Promise<Fenetr
  * prend le sien AVANT de lire : ce qui arrive pendant qu'il se compose va au
  * suivant, au lieu de n'aller nulle part.
  */
-export async function instantDeLaBase(ctx: Ctx): Promise<Date> {
-  return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
-    const r = await tx.execute<{ maintenant: string | Date }>(sql`SELECT clock_timestamp() AS maintenant`);
-    return new Date(r.rows[0]!.maintenant);
-  });
+export async function instantDeLaBase(tx: DbOrTx): Promise<Date> {
+  const r = await tx.execute<{ maintenant: string | Date }>(sql`SELECT clock_timestamp() AS maintenant`);
+  return new Date(r.rows[0]!.maintenant);
 }
 
 export type DossierRange = {
@@ -122,7 +201,7 @@ export type DossierRange = {
 /** Les dossiers rangés, le plus récent d'abord, avec leurs bilans. */
 export async function listerDossiers(ctx: Ctx): Promise<DossierRange[]> {
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
-    const dossiers = await tx.select().from(dossiersComptables).orderBy(desc(dossiersComptables.au));
+    const dossiers = (await lireLesDossiersArretes(tx)).reverse();
     const bilans = await tx.select().from(bilansComptables).orderBy(asc(bilansComptables.ajouteLe));
     // Ses entrées (« 60 lignes ») ne se comptent pas ici : c'est la lecture que
     // vérifie son comptable qui les compte (`verificationsDesDossiers`), une
@@ -166,18 +245,6 @@ export async function rangerDossier(
     if ((e?.cause?.code ?? e?.code) === "23505") return { ok: false, raison: "Ce dossier est déjà rangé." };
     throw err;
   }
-}
-
-/** Les fichiers d'un dossier de l'entreprise, ou rien. L'Excel et le FEC manquent à un dossier d'avant. */
-export async function fichierDuDossier(ctx: Ctx, id: string): Promise<{ cle: string; excelCle: string | null; fecCle: string | null; du: string; au: string } | null> {
-  return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
-    const [d] = await tx
-      .select({ cle: dossiersComptables.fichierCle, excelCle: dossiersComptables.excelCle, fecCle: dossiersComptables.fecCle, du: dossiersComptables.du, au: dossiersComptables.au })
-      .from(dossiersComptables)
-      .where(eq(dossiersComptables.id, id))
-      .limit(1);
-    return d ?? null;
-  });
 }
 
 export async function ajouterBilan(

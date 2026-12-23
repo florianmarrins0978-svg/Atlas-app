@@ -299,7 +299,6 @@ async function main() {
       comptes: { ...COMPTES, tvaDeductible: "44566", tvaImmobilisations: "44562" },
       compteDesVentes: "706",
       pageDe: { materiaux: 4, carburant: 5 },
-      compteDe: (c) => lignes.find((l) => l.cle === c)?.compte ?? "",
     });
     assert.deepEqual(feuilles.map((f) => f.nom), ["Ventes", "Achats", "Banque", "Comptes"]);
     const octets = await ecrireClasseur(feuilles, new Date("2026-11-02T10:00:00Z"));
@@ -337,7 +336,6 @@ async function main() {
       comptes: { ...COMPTES, tvaDeductible: "44566", tvaImmobilisations: "44562" },
       compteDesVentes: "706",
       pageDe: {},
-      compteDe: (c) => avec.find((l) => l.cle === c)?.compte ?? "",
     });
     const achats = feuilles.find((f) => f.nom === "Achats")!;
     const texte = (c: unknown) => (c as { t: string; v?: unknown }).v;
@@ -358,7 +356,6 @@ async function main() {
       comptes: { ...COMPTES, tvaDeductible: "44566", tvaImmobilisations: "44562" },
       compteDesVentes: "706",
       pageDe: {},
-      compteDe: (c) => avec.find((l) => l.cle === c)?.compte ?? "",
     });
     const fichiers = entreesDuZip(await ecrireClasseur(feuilles, new Date("2026-11-02T10:00:00Z")));
     const achats = fichiers.get("xl/worksheets/sheet2.xml")!;

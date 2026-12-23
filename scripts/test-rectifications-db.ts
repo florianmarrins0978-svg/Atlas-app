@@ -4,17 +4,18 @@ import * as entreprisesRepo from "../src/server/repositories/entreprises";
 import { ajouterMouvements, confirmerLaLigneRecue } from "../src/server/repositories/banque";
 import { delier, joindreFactureRecue, poserCategorie, poserMotif, relierTicket } from "../src/server/repositories/pour-mon-comptable";
 import { ajouterDevisRecu, creerSociete, poserTotauxDuDevisRecu } from "../src/server/repositories/fournisseurs-partenaires";
-import { listerDossiers } from "../src/server/repositories/dossiers-comptables";
+import { lireLeDossierArrete, listerDossiers } from "../src/server/repositories/dossiers-comptables";
 import { achatsEnDoubleDeLaPeriode, creerAchatTva, listerAchatsTva, poserCategorieDuTicket } from "../src/server/repositories/achats-tva";
 import { facturesAvecPaiements, retirerPaiement } from "../src/server/repositories/paiements-facture";
 import { corrigerAchatAction, payerLaFactureAction, supprimerAchatAction, trancherLeDoubleAction } from "../src/app/termines/tva/actions";
 import { creerLienComptable, poserVerdictParJeton } from "../src/server/repositories/verification-comptable";
-import { arreterLeDossier } from "../src/server/dossier-comptable";
+import { arreterLeDossier, emporterLeDossier, regarderLeDossier } from "../src/server/dossier-comptable";
+import { withEntreprise } from "../src/server/db/with-entreprise";
 import { jourIso } from "../src/lib/jour";
 import { fermerLimiteur } from "../src/server/rate-limit";
 import { pool } from "../src/server/db/client";
 import { nettoyerBase } from "./_test-db";
-import { acheter, arrondi, composer, ecartsDeLaBalance, fautesDeFormat, feuille, ligneBanque, ligneDe, lireFec, onglet, serre, texteDuPdf, vendre, type Ctx, type LigneFec } from "./_simulation-du-dossier";
+import { acheter, arrondi, composer, ecartsDeLaBalance, fautesDeFormat, fecArrete, feuille, ligneBanque, ligneDe, lireFec, noter, onglet, serre, texteDuPdf, vendre, type Ctx, type LigneFec } from "./_simulation-du-dossier";
 
 // ═══════════════════════════════════════════════════════════════════════════
 // UNE LIGNE D'UN DOSSIER ARRÊTÉ, CORRIGÉE DEPUIS (migration 0258)
@@ -65,16 +66,26 @@ async function atelier(nom: string): Promise<Ctx> {
   return ctx;
 }
 
-/** Arrête un dossier, et rend le FEC qu'il a écrit avec la porte de sa comptable. */
-async function arreter(ctx: Ctx, [du, au]: readonly [string, string], maintenant = MAINTENANT): Promise<{ id: string; fec: LigneFec[]; jeton: string }> {
+/**
+ * Arrête un dossier que quelqu'un emporte aussitôt, et rend le FEC qu'il a
+ * écrit avec la porte de sa comptable. `chezLui` : personne ne l'a emporté.
+ */
+async function arreter(ctx: Ctx, [du, au]: readonly [string, string], maintenant = MAINTENANT, chezLui = false): Promise<{ id: string; fec: LigneFec[]; jeton: string }> {
   const { fec } = await composer(ctx, du, au, jourIso(maintenant));
   const r = await arreterLeDossier(ctx, { du, au, maintenant });
   assert.ok(r.ok, `le dossier du ${du} ne s'arrête pas : ${!r.ok ? r.raison : ""}`);
   const id = (await listerDossiers(ctx)).find((d) => d.du === du)!.id;
   const lien = await creerLienComptable(ctx, id, new Date());
   assert.ok(lien.ok);
+  if (!chezLui) assert.ok(await emporterLeDossier(ctx, id, "fec"));
   return { id, fec: lireFec(fec), jeton: lien.jeton };
 }
+/** Ce que la base garde de sa sortie : sorti ou non, refait ou non. */
+async function sortie(ctx: Ctx, id: string): Promise<{ sorti: boolean; refait: boolean }> {
+  const d = await withEntreprise(ctx.utilisateurId, ctx.entrepriseId, (tx) => lireLeDossierArrete(tx, id));
+  return { sorti: d!.sortiLe !== null, refait: d!.composeLe !== null };
+}
+const emporte = async (ctx: Ctx, id: string) => lireFec(Buffer.from((await emporterLeDossier(ctx, id, "fec"))!.contenu).toString("latin1"));
 const rejeter = async (jeton: string, entree: string, motif: string) => assert.ok((await poserVerdictParJeton(jeton, entree, "rejete", motif)).ok, "le rejet est refusé");
 
 /** Ce que des FEC mettent sur chaque compte, débit moins crédit : un compte à zéro n'y est pas. */
@@ -336,6 +347,127 @@ async function main() {
     assert.equal(total["411"], 900);
     assert.equal(total["471"], -1000);
     assert.equal(total["512"], 1000);
+  });
+
+  // ─── Tant que personne n'a emporté ses fichiers, l'arrêté se refait ────────
+
+  await test("corrigé avant que personne ne l'emporte, l'arrêté part juste ; après, sa correction va au dossier suivant", async () => {
+    const ctx = await atelier("Refait");
+    const ticket = await acheter({ fournisseur: "Jardiland", date: j(-20), ttc: "100", tva: "16,67", moyen: "carte" });
+    await acheter({ fournisseur: "Cedeo", date: j(-18), ttc: "60", tva: "10", moyen: "carte" });
+    const arrete = await arreter(ctx, DEUX, MAINTENANT, true);
+    const saisir = (ttc: string, tva: string) => corrigerAchatAction(ticket, feuille({ fournisseur: "Jardiland", date: j(-20), ttc, tva, moyen: "carte" }));
+    await rejeter(arrete.jeton, ticket, "10 € sur le ticket, pas 100");
+    assert.deepEqual(await saisir("10", "1,67"), { ok: true });
+
+    // Le regarder montre la correction, et ne l'emporte pas : rien n'est rangé, rien ne s'écrit au suivant.
+    const vu = serre(await texteDuPdf((await regarderLeDossier(ctx, arrete.id))!.contenu));
+    assert.ok(vu.includes("10,00€") && !vu.includes("100,00€"), "la visionneuse montre encore l'ancien montant");
+    assert.deepEqual(await sortie(ctx, arrete.id), { sorti: false, refait: false });
+    assert.deepEqual(od((await courant(ctx)).fec), []);
+
+    // Emporté, il est ce qu'il aurait été saisi juste du premier coup, dans ses trois fichiers.
+    const refait = await emporte(ctx, arrete.id);
+    assert.deepEqual(comptes(refait), { "44566": 11.67, "512": -70, "601": 58.33 });
+    assert.deepEqual([...new Set(refait.map((l) => l.PieceRef))].sort(), ["A 001", "A 002"], "les numéros de pièce ont bougé");
+    assert.deepEqual(await sortie(ctx, arrete.id), { sorti: true, refait: true });
+    const pdf = serre(await texteDuPdf((await emporterLeDossier(ctx, arrete.id, "pdf"))!.contenu));
+    assert.ok(pdf.includes("10,00€") && !pdf.includes("100,00€"), "le PDF emporté porte l'ancien montant");
+    assert.equal(Buffer.from((await emporterLeDossier(ctx, arrete.id, "excel"))!.contenu.subarray(0, 2)).toString("latin1"), "PK");
+    assert.deepEqual(od((await courant(ctx)).fec), [], "la correction s'écrit deux fois");
+
+    // Corrigé de nouveau : l'exemplaire emporté ne bouge plus, et la différence part de lui.
+    await rejeter(arrete.jeton, ticket, "12 €, en fait");
+    assert.deepEqual(await saisir("12", "2"), { ok: true });
+    assert.deepEqual(await emporte(ctx, arrete.id), refait);
+    const { fec } = await courant(ctx);
+    assert.deepEqual(comptes(od(fec)), { "44566": 0.33, "512": -2, "601": 1.67 });
+    assert.deepEqual(comptes(refait, fec), { "44566": 12, "512": -72, "601": 60 });
+  });
+
+  await test("deux personnes l'emportent au même instant : une seule version refaite, la même pour les deux", async () => {
+    const ctx = await atelier("Ensemble");
+    const ticket = await acheter({ fournisseur: "Jardiland", date: j(-20), ttc: "100", tva: "16,67", moyen: "carte" });
+    const arrete = await arreter(ctx, DEUX, MAINTENANT, true);
+    await rejeter(arrete.jeton, ticket, "10 €");
+    assert.deepEqual(await corrigerAchatAction(ticket, feuille({ fournisseur: "Jardiland", date: j(-20), ttc: "10", tva: "1,67", moyen: "carte" })), { ok: true });
+    const [un, deux] = await Promise.all([emporterLeDossier(ctx, arrete.id, "pdf"), emporterLeDossier(ctx, arrete.id, "pdf")]);
+    assert.deepEqual(Buffer.from(un!.contenu), Buffer.from(deux!.contenu));
+  });
+
+  await test("un dossier où tout se croise se refait à l'identique, hors de la ligne corrigée", async () => {
+    const ctx = await atelier("Tout Croise");
+    const roux = await vendre(ctx, "Mme Roux", [{ ht: "750", taux: "20.00" }, { ht: "100", taux: "10.00" }], j(-30));
+    const petit = await vendre(ctx, "M. Petit", [{ ht: "200", taux: "20.00" }], j(-28));
+    await noter(ctx, petit.id, { date: j(-26), montant: "100.00", moyen: "especes" });
+    await noter(ctx, petit.id, { date: j(-24), montant: "50.00", moyen: "cheque", numero: "12" });
+    await ajouterMouvements(ctx, [
+      ligneBanque("vir", j(-25), "500.00", "entree", "VIR MME ROUX"),
+      ligneBanque("loyer", j(-24), "350.00", "sortie", "PRLV SCI"),
+      ligneBanque("cb", j(-23), "60.00", "sortie", "CB STATION"),
+      ligneBanque("depot", j(-22), "30.00", "entree", "VERSEMENT ESPECES"),
+    ]);
+    const la = async (nom: string) => (await ligneDe(ctx, nom, ...DEUX)).id;
+    assert.ok((await confirmerLaLigneRecue(ctx, await la("VIR MME ROUX"), roux.id, "1010.00", "virement")).ok);
+    assert.ok((await poserMotif(ctx, await la("PRLV SCI"), "loyer")).ok);
+    assert.ok((await poserMotif(ctx, await la("VERSEMENT ESPECES"), "especes")).ok);
+    const plein = await acheter({ fournisseur: "Station du Val", date: j(-23), ttc: "60", tva: "10", moyen: "carte", nature: "carburant" });
+    assert.ok((await relierTicket(ctx, await la("CB STATION"), plein, "patron")).ok);
+    const especes = await acheter({ fournisseur: "Jardiland", date: j(-21), ttc: "24", tva: "4", moyen: "especes" });
+    await acheter({ fournisseur: "Cedeo", date: j(-20), ttc: "90", tva: "15", moyen: "especes" });
+    await acheter({ fournisseur: "Paysagiste Sud", date: j(-19), ttc: "300", moyen: "carte", autoliquidation: true });
+    const arrete = await arreter(ctx, DEUX, MAINTENANT, true);
+    const avant = comptes(arrete.fec);
+
+    // Un achat en espèces rejeté : la caisse en rend 12, et l'achat d'après, qui la vidait, prend moins de la poche.
+    await rejeter(arrete.jeton, especes, "12 €");
+    assert.deepEqual(await corrigerAchatAction(especes, feuille({ fournisseur: "Jardiland", date: j(-21), ttc: "12", tva: "2", moyen: "especes" })), { ok: true });
+    const refait = await emporte(ctx, arrete.id);
+    assert.deepEqual(await sortie(ctx, arrete.id), { sorti: true, refait: true }, "ses fichiers ne se sont pas refaits");
+    const apres = comptes(refait);
+    const de = (c: Record<string, number>, compte: string) => c[compte] ?? 0;
+    const changes = Object.fromEntries([...new Set([...Object.keys(avant), ...Object.keys(apres)])].flatMap((c) => (arrondi(de(apres, c) - de(avant, c)) === 0 ? [] : [[c, arrondi(de(apres, c) - de(avant, c))]])));
+    assert.equal(arrondi((changes["530"] ?? 0) + (changes["108"] ?? 0)), 12);
+    delete changes["530"];
+    delete changes["108"];
+    assert.deepEqual(changes, { "44566": -2, "601": -10 });
+    const saPiece = arrete.fec.find((l) => l.CompAuxLib === "Jardiland")!.PieceRef;
+    const horsLui = (fec: LigneFec[]) => [...new Set(fec.map((l) => l.PieceRef))].filter((r) => r !== saPiece).map((r) => [r, comptes(fec.filter((l) => l.PieceRef === r && !["530", "108"].includes(String(l.CompteNum))))]);
+    assert.deepEqual(horsLui(refait), horsLui(arrete.fec));
+    assert.deepEqual(od((await courant(ctx)).fec), []);
+  });
+
+  await test("un règlement retiré entre-temps : l'arrêté ne se refait plus, garde ses fichiers, et tout s'écrit au suivant, aperçu compris", async () => {
+    const ctx = await atelier("Ne Se Refait Pas");
+    const f = await vendre(ctx, "Mme Roux", [{ ht: "750", taux: "20.00" }], j(-30));
+    await noter(ctx, f.id, { date: j(-25), montant: "900.00", moyen: "cheque", numero: "77" });
+    const ticket = await acheter({ fournisseur: "Jardiland", date: j(-20), ttc: "100", tva: "16,67", moyen: "carte" });
+    const arrete = await arreter(ctx, DEUX, MAINTENANT, true);
+    const [p] = (await facturesAvecPaiements(ctx)).find((x) => x.id === f.id)!.paiements;
+    assert.equal(await retirerPaiement(ctx, p!.id), null);
+    await rejeter(arrete.jeton, ticket, "10 €");
+    assert.deepEqual(await corrigerAchatAction(ticket, feuille({ fournisseur: "Jardiland", date: j(-20), ttc: "10", tva: "1,67", moyen: "carte" })), { ok: true });
+
+    const { fec } = await courant(ctx);
+    assert.deepEqual(comptes(od(fec)), { "44566": -15, "512": 90, "601": -75 });
+    assert.deepEqual(await sortie(ctx, arrete.id), { sorti: true, refait: false });
+    assert.deepEqual(await emporte(ctx, arrete.id), arrete.fec);
+    assert.deepEqual(comptes(arrete.fec, fec), { "411": 900, "44566": 1.67, "44574": -150, "512": -10, "601": 8.33, "706": -750 });
+  });
+
+  await test("arrêter le suivant ferme celui d'avant : sa correction y entre, et le nouveau n'en dit rien", async () => {
+    const ctx = await atelier("Le Suivant");
+    const ticket = await acheter({ fournisseur: "Jardiland", date: j(-20), ttc: "100", tva: "16,67", moyen: "carte" });
+    const arrete = await arreter(ctx, DEUX, MAINTENANT, true);
+    await rejeter(arrete.jeton, ticket, "10 €");
+    assert.deepEqual(await corrigerAchatAction(ticket, feuille({ fournisseur: "Jardiland", date: j(-20), ttc: "10", tva: "1,67", moyen: "carte" })), { ok: true });
+    await acheter({ fournisseur: "Cedeo", date: j(-3), ttc: "60", tva: "10", moyen: "carte" });
+    const suivant = await arreter(ctx, COURANT, MAINTENANT, true);
+    assert.deepEqual(await sortie(ctx, arrete.id), { sorti: true, refait: true });
+    assert.deepEqual(await sortie(ctx, suivant.id), { sorti: false, refait: false });
+    const range = lireFec(await fecArrete(ctx, suivant.id));
+    assert.deepEqual(od(range), []);
+    assert.deepEqual(comptes(await emporte(ctx, arrete.id), range), { "44566": 11.67, "512": -70, "601": 58.33 });
   });
 
   console.log(`\n${passed} réussis, ${failed} échoués.`);

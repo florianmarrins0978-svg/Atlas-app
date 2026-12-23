@@ -333,11 +333,6 @@ export async function reglementsRemis(tx: DbOrTx): Promise<Map<string, LigneDuRe
 /** La ligne qui apporte un règlement : son jour, sa saisie, le virement qui la relie, et quand. */
 export type LigneDuRemis = { jour: string; saisiLe: Date; virementId: string; relieeLe: Date | null };
 
-/** `reglementsRemis`, pour le dossier qu'il compose. */
-export async function lignesDesReglements(ctx: Ctx): Promise<Map<string, LigneDuRemis | null>> {
-  return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, reglementsRemis);
-}
-
 export async function reglementsARemettre(ctx: Ctx): Promise<{ id: string; factureId: string | null; date: string; montant: string }[]> {
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, (tx) =>
     tx

@@ -2,7 +2,7 @@ import { eq, inArray } from "drizzle-orm";
 import type { DbOrTx } from "../db/client";
 import { achatsTva, dossiersComptables, entreprises } from "../db/schema";
 import { arretQuiRange, avantLeDossier, fenetreDuDossierRange, libelleMotif, motDeLAcompte, texteDeLaLigne, titreDeLaPiece, type FenetreDuDossier } from "@/lib/pour-mon-comptable";
-import { categorieDeLaLigneComptable, familleDe, lireNumerosChoisis, numeroDuCompte, situationDe, type CleCompta } from "@/lib/categories-comptables";
+import { categorieDeLaLigneComptable, familleDe, lireIntitules, lireNumerosChoisis, numeroDuCompte, situationDe, type CleCompta, type IntitulesDesComptes } from "@/lib/categories-comptables";
 import {
   cleDeLaTva,
   enCentimes,
@@ -61,17 +61,17 @@ import { lireEspecesRecuesAvant, lireFacturesDuDossier } from "./ventes-du-dossi
  */
 
 /** Ses comptes et son régime : ceux du jour pour le dossier en cours, ceux de l'arrêt pour un dossier rangé. */
-export type Reglages = { compte: (cle: CleCompta) => string; franchise: boolean };
+export type Reglages = { compte: (cle: CleCompta) => string; intitules: IntitulesDesComptes; franchise: boolean };
 
 export function reglagesLus(r: ReglagesDuDossier): Reglages {
   const situation = situationDe({ formeJuridique: r.formeJuridique });
   const choisis = lireNumerosChoisis(r.numeros);
-  return { compte: (cle) => numeroDuCompte(cle, situation, choisis), franchise: r.franchise };
+  return { compte: (cle) => numeroDuCompte(cle, situation, choisis), intitules: lireIntitules(r.intitules), franchise: r.franchise };
 }
 
 /** Les réglages d'aujourd'hui, tels que l'arrêt les garde (`dossiers_comptables.reglages`). */
-export function reglagesDeLEntreprise(e: { numerosComptes: unknown; formeJuridique: string | null; regimeTva: string | null } | null | undefined): ReglagesDuDossier {
-  return { numeros: lireNumerosChoisis(e?.numerosComptes ?? {}), formeJuridique: e?.formeJuridique ?? null, franchise: e?.regimeTva === "franchise" };
+export function reglagesDeLEntreprise(e: { numerosComptes: unknown; intitulesComptes: unknown; formeJuridique: string | null; regimeTva: string | null } | null | undefined): ReglagesDuDossier {
+  return { numeros: lireNumerosChoisis(e?.numerosComptes ?? {}), intitules: lireIntitules(e?.intitulesComptes), formeJuridique: e?.formeJuridique ?? null, franchise: e?.regimeTva === "franchise" };
 }
 
 /** Les comptes que le dossier emploie hors des catégories de dépenses, numérotés par ces réglages. */
@@ -344,15 +344,17 @@ export type EntreesTouchees = { mouvements: readonly string[]; achats: readonly 
  *
  * Chacune se lit sous les réglages de SON dossier. `deja` : ce qu'elle disait
  * avant le geste (`null` : c'est lui qui se lit, tel que l'arrêté l'a écrit) ;
- * une catégorie qu'elle avait garde son numéro de compte, une
- * nouvelle prend celui d'aujourd'hui, que le dossier suivant emploie.
+ * une catégorie qu'elle avait garde son compte, une nouvelle prend celui
+ * d'aujourd'hui, que le dossier suivant emploie. `renumerotes` : les comptes
+ * dont le geste change le numéro ou l'intitulé ; eux se relisent aussi.
  */
 export async function etatsDansLesDossiersRanges(
   tx: DbOrTx,
   entrepriseId: string,
   touchees: EntreesTouchees,
   arrets: readonly ArretEnBase[],
-  deja: ReadonlyMap<string, EtatEcrit> | null
+  deja: ReadonlyMap<string, EtatEcrit> | null,
+  renumerotes: ReadonlySet<string> = new Set()
 ): Promise<Map<string, EtatEcrit>> {
   const lignes = await lireCesLignes(tx, touchees.mouvements, deja === null ? "a-l-arret" : "aujourdhui");
   const tickets = touchees.achats.length ? await lireLesTickets(tx, inArray(achatsTva.id, [...touchees.achats])) : [];
@@ -378,14 +380,16 @@ export async function etatsDansLesDossiersRanges(
     const avant = deja?.get(cle);
     const sien = reglagesLus(fiches.get(arret.id)?.reglages ?? aujourdhui);
     const duJour = reglagesLus(aujourdhui);
+    const garde = avant && !renumerotes.has(avant.compte) ? avant : null;
     const compte = (c: CleCompta) => {
-      if (avant && c === avant.cle) return avant.compte;
+      if (garde && c === garde.cle) return garde.compte;
       return avant && familleDe(c) !== "tiers" && familleDe(c) !== "tva" && c !== "aClasser" ? duJour.compte(c) : sien.compte(c);
     };
+    const intitules = avant ? { ...duJour.intitules, ...(garde ? { [garde.compte]: garde.intitule } : {}) } : sien.intitules;
     const factures = l.factureEmise ? await lireFacturesDuDossier(tx, f, [l.factureEmise.numero]) : [];
-    const x: Contexte = { compte, franchise: sien.franchise, factures: new Map(factures.map((g) => [g.numero, g])) };
+    const x: Contexte = { compte, intitules, franchise: sien.franchise, factures: new Map(factures.map((g) => [g.numero, g])) };
     const c = ligneComptable(l, "", x, ecriture, ligneAJustifier(l));
-    etats.set(cle, etatDeLaLigne(c, { comptes: comptesDuDossier(sien.compte), franchise: sien.franchise }, achatEcrit(l, ecriture)));
+    etats.set(cle, etatDeLaLigne(c, { comptes: comptesDuDossier(sien.compte), intitules, franchise: sien.franchise }, achatEcrit(l, ecriture)));
   }
   return etats;
 }
@@ -399,7 +403,7 @@ function achatEcrit(l: LigneDuReleve, ecriture: EcritureDeLEntree): EtatEcrit["a
 
 async function lireLesReglages(tx: DbOrTx, entrepriseId: string): Promise<ReglagesDuDossier> {
   const [e] = await tx
-    .select({ numerosComptes: entreprises.numerosComptes, formeJuridique: entreprises.formeJuridique, regimeTva: entreprises.regimeTva })
+    .select({ numerosComptes: entreprises.numerosComptes, intitulesComptes: entreprises.intitulesComptes, formeJuridique: entreprises.formeJuridique, regimeTva: entreprises.regimeTva })
     .from(entreprises)
     .where(eq(entreprises.id, entrepriseId));
   return reglagesDeLEntreprise(e);

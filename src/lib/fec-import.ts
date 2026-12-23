@@ -1,4 +1,4 @@
-import { intituleDuCompte, nomCategorie, type CleCompta } from "./categories-comptables";
+import { intituleDuCompte, nomCategorie, type CleCompta, type IntitulesDesComptes } from "./categories-comptables";
 import { enMinuscule } from "./capitale";
 import { codeDuTiers, surplusDeLaLigne, tauxEnMots, type CleDuMoyen, type LigneComptable, type RangDuRegistre, type ReglementDeFacture, type ReglementDuDossier } from "./dossier-du-comptable";
 import type { MoyenDePaiement } from "./acomptes-facture";
@@ -144,7 +144,8 @@ function lettreDe(n: number): string {
   return n < 676 ? `${a[Math.floor(n / 26)]}${a[n % 26]}` : `${a[Math.floor(n / 676) % 26]}${a[Math.floor(n / 26) % 26]}${a[n % 26]}`;
 }
 
-export function ecrituresDuDossier(e: EntreeDuFec, intitule: (compte: string, cle?: CleCompta) => string = libelleDuCompte): EcritureFec[] {
+/** `intitules` : ceux qu'il ou sa comptable a donnés à des comptes (`IntitulesDesComptes`), pour chaque écriture qui les emploie. */
+export function ecrituresDuDossier(e: EntreeDuFec, intitules: IntitulesDesComptes = {}): EcritureFec[] {
   const brutes: (Omit<EcritureFec, "num"> & { ordre: number })[] = [];
   let ordre = 0;
   const ecrire = (journal: Journal, date: string, piece: string, pieceDate: string, lib: string, mouvements: Mouvement[]) => {
@@ -155,7 +156,7 @@ export function ecrituresDuDossier(e: EntreeDuFec, intitule: (compte: string, cl
         journal,
         date,
         compte: m.compte,
-        compteLib: m.lib ?? intitule(m.compte),
+        compteLib: intitules[m.compte] ?? m.lib ?? libelleDuCompte(m.compte),
         aux: m.aux ?? "",
         auxLib: m.auxLib ?? "",
         piece,
@@ -340,13 +341,13 @@ export function ecrituresDuDossier(e: EntreeDuFec, intitule: (compte: string, cl
       } else {
         ecrire("BQ", l.jour, l.ref, l.jour, lib, [
           { compte: C.banque, debit: l.ttc },
-          { compte: l.compte, lib: intitule(l.compte, l.cle), credit: l.ttc },
+          { compte: l.compte, lib: libelleDuCompte(l.compte, l.cle), credit: l.ttc },
         ]);
         // Les espèces déposées : l'autre moitié du virement interne, la
         // caisse qui se vide du même montant, le même jour.
         if (l.cle === "especesDeposees") {
           ecrire("CA", l.jour, l.ref, l.jour, lib, [
-            { compte: l.compte, lib: intitule(l.compte, l.cle), debit: l.ttc },
+            { compte: l.compte, lib: libelleDuCompte(l.compte, l.cle), debit: l.ttc },
             { compte: C.caisse, credit: l.ttc },
           ]);
         }
@@ -385,12 +386,12 @@ export function ecrituresDuDossier(e: EntreeDuFec, intitule: (compte: string, cl
     // franchise, elle ne se déduit pas et pèse sur la charge même.
     if (l.autoliquidee && l.autoliquidee > 0) {
       ecrire("OD", l.jour, l.ref, l.pieceDate ?? l.jour, l.tiers ? `Autoliquidation ${l.tiers}` : `Autoliquidation ${lib}`, [
-        e.franchise ? { compte: l.compte, lib: intitule(l.compte, l.cle), debit: l.autoliquidee } : { compte: C.tvaDeductible, debit: l.autoliquidee },
+        e.franchise ? { compte: l.compte, lib: libelleDuCompte(l.compte, l.cle), debit: l.autoliquidee } : { compte: C.tvaDeductible, debit: l.autoliquidee },
         { compte: C.tvaAutoliquidee, credit: l.autoliquidee },
       ]);
     }
     const charge: Mouvement[] = [
-      { compte: l.compte, lib: intitule(l.compte, l.cle), debit: l.ht },
+      { compte: l.compte, lib: libelleDuCompte(l.compte, l.cle), debit: l.ht },
       ...(l.compteTva && l.tva > 0 ? [{ compte: l.compteTva, debit: l.tva }] : []),
     ];
     // Sans son paiement, ce ne peut être qu'un achat (`entreeSeuleDuTicket`).
@@ -429,9 +430,9 @@ export function ecrituresDuDossier(e: EntreeDuFec, intitule: (compte: string, cl
   });
 }
 
-/** L'intitulé d'un compte : celui du plan comptable, sinon le nom de la catégorie qui l'emploie. */
-export function libelleDuCompte(compte: string, cle?: CleCompta): string {
-  return intituleDuCompte(compte) ?? (cle ? nomCategorie(cle) : `Compte ${compte}`);
+/** L'intitulé d'un compte : le sien s'il en a donné un, celui du plan comptable, sinon le nom de la catégorie qui l'emploie. */
+export function libelleDuCompte(compte: string, cle?: CleCompta, intitules: IntitulesDesComptes = {}): string {
+  return intitules[compte] ?? intituleDuCompte(compte) ?? (cle ? nomCategorie(cle) : `Compte ${compte}`);
 }
 
 /**
@@ -609,4 +610,31 @@ export function moisEntier(du: string, au: string): string | null {
   const [a, m] = au.split("-").map(Number);
   const finDuMois = new Date(Date.UTC(a!, m!, 0)).toISOString().slice(0, 10);
   return du.slice(0, 7) === au.slice(0, 7) && du.endsWith("-01") && au === finDuMois ? du.slice(0, 7) : null;
+}
+
+/**
+ * Deux FEC du même dossier disent-ils la même chose, pièce par pièce, hors de
+ * celles qu'on a corrigées (`sauf`, leurs numéros) ? C'est la question d'un
+ * dossier refait : il se relit dans les données d'aujourd'hui, et rien d'autre
+ * que ses corrections ne doit y avoir bougé.
+ *
+ * `poche` : la caisse et l'apport ne se comparent qu'ensemble. Un achat en
+ * espèces corrigé change ce qu'il reste en caisse pour les suivants, et ce
+ * qu'elle n'a plus vient de la poche du patron.
+ */
+export function memesEcritures(ancien: string, neuf: string, x: { sauf: ReadonlySet<string>; poche: readonly string[] }): boolean {
+  const colonne = (nom: (typeof COLONNES_FEC)[number]) => COLONNES_FEC.indexOf(nom);
+  const nets = (fec: string) => {
+    const par = new Map<string, number>();
+    for (const ligne of fec.split("\r\n").slice(1)) {
+      const c = ligne.split("\t");
+      if (c.length < COLONNES_FEC.length || x.sauf.has(c[colonne("PieceRef")]!)) continue;
+      const compte = c[colonne("CompteNum")]!;
+      const cle = [c[colonne("PieceRef")], x.poche.includes(compte) ? "poche" : compte, c[colonne("CompAuxNum")]].join(" ");
+      const centimes = (nom: "Debit" | "Credit") => Number(c[colonne(nom)]!.replace(",", ""));
+      par.set(cle, (par.get(cle) ?? 0) + centimes("Debit") - centimes("Credit"));
+    }
+    return [...par].filter(([, n]) => n !== 0).sort(([a], [b]) => a.localeCompare(b));
+  };
+  return JSON.stringify(nets(ancien)) === JSON.stringify(nets(neuf));
 }

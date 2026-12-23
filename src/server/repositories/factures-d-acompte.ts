@@ -295,9 +295,7 @@ export async function facturesDAcompteDesChantiers(tx: DbOrTx, chantierIds: read
 }
 
 /** Ses factures d'acompte, par le règlement qu'elles facturent : leur pièce au FEC (`EntreeDuFec.facturesDAcompte`). */
-export async function piecesDesAcomptes(ctx: Ctx): Promise<Map<string, { numero: string; date: string }>> {
-  const lues = await withEntreprise(ctx.utilisateurId, ctx.entrepriseId, (tx) =>
-    tx.select({ paiementId: facturesDAcompte.paiementId, numero: facturesDAcompte.numero, date: facturesDAcompte.dateEmission }).from(facturesDAcompte)
-  );
+export async function piecesDesAcomptes(tx: DbOrTx): Promise<Map<string, { numero: string; date: string }>> {
+  const lues = await tx.select({ paiementId: facturesDAcompte.paiementId, numero: facturesDAcompte.numero, date: facturesDAcompte.dateEmission }).from(facturesDAcompte);
   return new Map(lues.map((f) => [f.paiementId, { numero: f.numero, date: f.date }]));
 }

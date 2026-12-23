@@ -158,6 +158,30 @@ export function categoriesDuSens(sens: "entree" | "sortie"): CleCompta[] {
 /** Les numéros qu'il a changés, gardés tels quels sur l'entreprise (migration 0200). */
 export type NumerosChoisis = Partial<Record<CleCompta, string>>;
 
+/**
+ * L'intitulé qu'un compte prend à la place de celui du plan comptable, PAR SON
+ * NUMÉRO : le FEC exige qu'un compte n'en ait qu'un, et deux catégories
+ * peuvent partager un numéro.
+ */
+export type IntitulesDesComptes = Readonly<Record<string, string>>;
+
+/** Un intitulé tapé : une ligne, soixante caractères au plus ; vide, le compte reprend le sien. */
+export function lireIntitule(v: unknown): string | null {
+  const net = typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, 60).trim() : "";
+  return net || null;
+}
+
+/** Ne garde que des numéros et des intitulés lisibles, comme `lireNumerosChoisis`. */
+export function lireIntitules(brut: unknown): IntitulesDesComptes {
+  if (!brut || typeof brut !== "object") return {};
+  return Object.fromEntries(
+    Object.entries(brut as Record<string, unknown>).flatMap(([compte, v]) => {
+      const intitule = lireIntitule(v);
+      return lireNumeroDeCompte(compte).ok && intitule ? [[compte, intitule]] : [];
+    })
+  );
+}
+
 /** Le numéro qui part dans les trois fichiers : le sien s'il l'a changé, sinon celui de Cause. */
 export function numeroDuCompte(cle: CleCompta, s: Situation, choisis: NumerosChoisis): string {
   return choisis[cle] ?? compteSuggere(cle, s);

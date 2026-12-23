@@ -1,4 +1,4 @@
-import { intituleDuCompte, nomCategorie, type CleCompta } from "./categories-comptables";
+import { nomCategorie, type CleCompta } from "./categories-comptables";
 import { colonneDuPaiement, ecritSurSonCompte, estUneDepense, libelleAvecLApport, ordreDesCategories, tauxDuRegistre, tauxEnMots, tvaAuTaux, type LigneComptable, type RangDuRegistre } from "./dossier-du-comptable";
 import { compteQueLaLigneCredite, type ComptesDuDossier, type EcritureFec } from "./fec-import";
 import type { RectificationImprimee } from "./rectifications";
@@ -35,8 +35,6 @@ export type EntreeDeLExcel = {
   compteDesVentes: string;
   /** La page du PDF où commence chaque catégorie. */
   pageDe: Partial<Record<CleCompta, number>>;
-  /** Le compte d'une catégorie, pour nommer les catégories d'un compte de la balance. */
-  compteDe: (cle: CleCompta) => string;
 };
 
 /** Les lignes de sortie dans l'ordre du PDF : catégorie par catégorie, puis par date. */
@@ -184,9 +182,7 @@ export function feuillesDuDossier(e: EntreeDeLExcel): Feuille[] {
   // La balance : ce que les écritures du FEC mettent sur chaque compte.
   const parCompte = new Map<string, { lib: string; debit: number; credit: number }>();
   for (const x of e.ecritures) {
-    // L'intitulé du COMPTE, pas celui d'une de ses lignes : une ligne de TVA
-    // porte son taux (« …, 20 % »), le compte n'en a pas.
-    const b = parCompte.get(x.compte) ?? { lib: intituleDuCompte(x.compte) ?? x.compteLib, debit: 0, credit: 0 };
+    const b = parCompte.get(x.compte) ?? { lib: x.compteLib, debit: 0, credit: 0 };
     b.debit += x.debit;
     b.credit += x.credit;
     parCompte.set(x.compte, b);
@@ -209,7 +205,7 @@ export function feuillesDuDossier(e: EntreeDeLExcel): Feuille[] {
     [e.comptes.tvaImmobilisations, nomCategorie("tvaImmobilisations")],
   ];
   const categoriesDu = (compte: string) => [
-    ...new Set([...fixes.filter(([c]) => c === compte).map(([, n]) => n), ...e.lignes.filter((l) => e.compteDe(l.cle) === compte && l.cle !== "clients").map((l) => nomCategorie(l.cle))]),
+    ...new Set([...fixes.filter(([c]) => c === compte).map(([, n]) => n), ...e.lignes.filter((l) => l.compte === compte && l.cle !== "clients").map((l) => nomCategorie(l.cle))]),
   ];
   const bal = [...parCompte.entries()].sort(([a], [b]) => a.localeCompare(b));
   const n = bal.length;

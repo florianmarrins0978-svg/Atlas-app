@@ -1,7 +1,7 @@
-import { and, asc, desc, eq, isNull, sql } from "drizzle-orm";
+import { and, desc, eq, isNull, sql } from "drizzle-orm";
 import { db, type DbOrTx } from "../db/client";
 import { withEntreprise } from "../db/with-entreprise";
-import { attestationsComptable, dossiersComptables, entreprises, envoisComptable, retoursComptable, verdictsComptable } from "../db/schema";
+import { attestationsComptable, entreprises, envoisComptable, retoursComptable, verdictsComptable } from "../db/schema";
 import { empreinteDuJeton, tirerUnJeton } from "../empreinte-du-code";
 import {
   VALIDITE_LIEN_COMPTABLE_JOURS,
@@ -15,7 +15,7 @@ import { attestationAJour, type Conclusion, type LigneAttestee, type SaisieLue }
 import type { AnnulationDuDossier } from "@/lib/annulations-au-registre";
 import { courrielDuRetour } from "@/lib/retour-comptable";
 import { pieceDeLaLigne, type LigneDuReleve } from "./pour-mon-comptable";
-import { lireFenetreDuDossier, verdictVisant, type EntreeVisee } from "./dossiers-comptables";
+import { lireFenetreDuDossier, lireLeDossierArrete, lireLesDossiersArretes, verdictVisant, type DossierArrete, type EntreeVisee, type PorteDuDossier } from "./dossiers-comptables";
 import { clesDesVentes, ouvrirLeDossierDuCabinet } from "./acces-comptables";
 import { lireLesAnnulationsDuDossier } from "./annulations-du-dossier";
 import { avecVerification, idDuVerdict, lignesDuDossierRange, lignesVerifiees, verdictsDuDossier, type LignePourLeComptable } from "./lignes-verifiees";
@@ -85,12 +85,19 @@ async function ouvrir(tx: DbOrTx, jeton: string, maintenant: Date) {
   const [envoi] = await tx.select().from(envoisComptable).where(eq(envoisComptable.jetonEmpreinte, empreinteDuJeton(jeton))).limit(1);
   if (!envoi || envoi.expireLe.getTime() <= maintenant.getTime()) return null;
   await tx.execute(sql`SELECT set_config('app.entreprise_id', ${envoi.entrepriseId}, true)`);
-  const [dossier] = await tx.select().from(dossiersComptables).where(eq(dossiersComptables.id, envoi.dossierId)).limit(1);
+  const dossier = await lireLeDossierArrete(tx, envoi.dossierId);
   if (!dossier) return null;
   return { envoi, dossier };
 }
 
-type Dossier = typeof dossiersComptables.$inferSelect;
+/** La porte du lien. */
+export const parLeLien =
+  (jeton: string, maintenant: Date): PorteDuDossier =>
+  (fn) =>
+    db.transaction(async (tx) => {
+      const ouvert = await ouvrir(tx, jeton, maintenant);
+      return ouvert ? fn(tx, ouvert.dossier) : null;
+    });
 
 /** Ce que vise le verdict d'une entrée : sa ligne de banque, ou le ticket entré seul (0246). */
 const entreeDe = (l: Pick<LigneDuReleve, "id" | "origine">): EntreeVisee => (l.origine === "banque" ? { mouvementId: l.id } : { achatId: l.id });
@@ -103,7 +110,7 @@ const entreeDe = (l: Pick<LigneDuReleve, "id" | "origine">): EntreeVisee => (l.o
  */
 async function poserLeVerdict(
   tx: DbOrTx,
-  dossier: Dossier,
+  dossier: DossierArrete,
   ligneId: string,
   verdict: VerdictDuComptable | null,
   note: string | null,
@@ -134,7 +141,7 @@ async function poserLeVerdict(
 }
 
 /** Les règlements qu'un dossier rangé annule : elle les lit, sans verdict (son choix du 22 décembre 2026). */
-const annulationsDuDossierRange = async (tx: DbOrTx, dossier: Dossier) => lireLesAnnulationsDuDossier(tx, await lireFenetreDuDossier(tx, dossier));
+const annulationsDuDossierRange = async (tx: DbOrTx, dossier: DossierArrete) => lireLesAnnulationsDuDossier(tx, await lireFenetreDuDossier(tx, dossier));
 
 /** Le dossier tel que le comptable le vérifie, ou rien. */
 export async function dossierParJeton(jeton: string, maintenant: Date = new Date()): Promise<DossierPourLeComptable | null> {
@@ -283,7 +290,7 @@ export type VerificationDuDossier = {
 /** Pour le patron, dans Mes dossiers : où en est son comptable, et ce qu'il a rejeté. */
 export async function verificationsDesDossiers(ctx: Ctx): Promise<VerificationDuDossier[]> {
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
-    const dossiers = await tx.select().from(dossiersComptables).orderBy(asc(dossiersComptables.du));
+    const dossiers = await lireLesDossiersArretes(tx);
     const envois = new Set((await tx.select({ d: envoisComptable.dossierId }).from(envoisComptable)).map((e) => e.d));
     const resultat: VerificationDuDossier[] = [];
     for (const d of dossiers) {
@@ -394,7 +401,7 @@ function etatDesVerdicts(verdicts: Map<string, typeof verdictsComptable.$inferSe
  * Le dossier tel que le comptable s'apprête à le signer. **Refusé tant qu'une
  * ligne reste à vérifier** : une attestation porte sur le dossier entier.
  */
-async function dossierASigner(tx: DbOrTx, dossier: Dossier): Promise<{ ok: true; dossier: DossierASigner } | Refus> {
+async function dossierASigner(tx: DbOrTx, dossier: DossierArrete): Promise<{ ok: true; dossier: DossierASigner } | Refus> {
   const [ent] = await tx.select({ nom: entreprises.nom, email: entreprises.email }).from(entreprises).where(eq(entreprises.id, dossier.entrepriseId)).limit(1);
   const verdicts = await verdictsDuDossier(tx, dossier.id);
   const lignes = avecVerification(await lignesDuDossierRange(tx, dossier), verdicts);
@@ -449,7 +456,7 @@ export async function dossierASignerAuCabinet(jeton: string, accesId: string, do
  */
 export type AttestationARanger = { saisie: SaisieLue; etat: string; lignes: number; rejetees: number; fichierCle: string; tailleOctets: number; empreinte: string };
 
-async function rangerLAttestation(tx: DbOrTx, dossier: Dossier, a: AttestationARanger, maintenant: Date): Promise<{ ok: true; attestation: AttestationDuDossier } | Refus> {
+async function rangerLAttestation(tx: DbOrTx, dossier: DossierArrete, a: AttestationARanger, maintenant: Date): Promise<{ ok: true; attestation: AttestationDuDossier } | Refus> {
   if (etatDesVerdicts(await verdictsDuDossier(tx, dossier.id)) !== a.etat) {
     return { ok: false, raison: "Le dossier a changé pendant la signature. Relisez-le, puis signez à nouveau." };
   }
@@ -606,7 +613,7 @@ async function dernierRetour(tx: DbOrTx, dossierId: string): Promise<RetourDuDos
  */
 type Renvoi = { ok: true; retour: RetourDuDossier; courriel: { a: string; objet: string; texte: string } | null };
 
-async function renvoyer(tx: DbOrTx, dossier: Dossier, r: { message: string | null; email: string | null }, maintenant: Date): Promise<Renvoi | Refus> {
+async function renvoyer(tx: DbOrTx, dossier: DossierArrete, r: { message: string | null; email: string | null }, maintenant: Date): Promise<Renvoi | Refus> {
   const rejetees = (await lignesVerifiees(tx, dossier)).filter((l) => l.verification.etat === "rejete").length;
   if (rejetees === 0) return { ok: false, raison: "Aucune ligne rejetée à renvoyer." };
   const [ent] = await tx.select({ email: entreprises.email }).from(entreprises).where(eq(entreprises.id, dossier.entrepriseId)).limit(1);

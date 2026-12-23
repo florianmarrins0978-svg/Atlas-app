@@ -7,8 +7,8 @@ import * as entreprisesRepo from "../src/server/repositories/entreprises";
 import { ajouterMouvements, ajouterVirements, confirmerLaLigneRecue, confirmerVirement, defaireReponse, ecarterVirement, relierLaRemise, virementsDepuis, type MouvementEnBase } from "../src/server/repositories/banque";
 import { delier, ligneAJustifier, marquerTicketPerdu, poserCategorie, poserMotif } from "../src/server/repositories/pour-mon-comptable";
 import { categoriesDuSens } from "../src/lib/categories-comptables";
-import { ajouterBilan, dossierEnCours, fichierDuBilan, fichierDuDossier, listerDossiers, rangerDossier, retirerBilan } from "../src/server/repositories/dossiers-comptables";
-import { arreterLeDossier, composerLeDossier, type DossierCompose } from "../src/server/dossier-comptable";
+import { ajouterBilan, dossierEnCours, fichierDuBilan, listerDossiers, rangerDossier, retirerBilan } from "../src/server/repositories/dossiers-comptables";
+import { arreterLeDossier, composerLeDossier, emporterLeDossier, regarderLeDossier, type DossierCompose } from "../src/server/dossier-comptable";
 import { creerLienComptable, dossierParJeton, poserVerdictParJeton, verificationsDesDossiers } from "../src/server/repositories/verification-comptable";
 import { enIso885915 } from "../src/lib/fec-import";
 import { jourIso, jourNumerique } from "../src/lib/jour";
@@ -21,12 +21,11 @@ import { emettreFacture, terminerChantier } from "../src/server/repositories/fac
 import { basculerAcquittee, facturesAvecPaiements, noterAcompteDuChantier, noterPaiement, poserReglementRecu, reglerExigibilite, remettrePaiement, retirerPaiement } from "../src/server/repositories/paiements-facture";
 import { creerAchatTva } from "../src/server/repositories/achats-tva";
 import { faireUnAvoir } from "../src/server/repositories/avoirs";
-import { lireObjet } from "../src/server/storage";
 import { fermerLimiteur } from "../src/server/rate-limit";
 import { nettoyerBase } from "./_test-db";
 import { nomDuDossierArrete } from "../src/lib/annulations-au-registre";
 import { texteDuPapier } from "../src/lib/texte-pdf";
-import { lignesDuReleve, quatreChiffres, serre, texteDuPdf } from "./_simulation-du-dossier";
+import { fecArrete, lignesDuReleve, quatreChiffres, serre, texteDuPdf } from "./_simulation-du-dossier";
 
 // ═══════════════════════════════════════════════════════════════════════════
 // POUR MON COMPTABLE, LOT 3 — arrêter le dossier, le ranger, son bilan
@@ -184,20 +183,19 @@ async function main() {
   });
 
   await test("le fichier rangé est un PDF, relu du stockage", async () => {
-    const f = await fichierDuDossier(ctx, premierId);
-    assert.ok(f, "le dossier rangé est introuvable");
-    const octets = await lireObjet(f.cle);
-    assert.equal(octets.subarray(0, 5).toString("latin1"), "%PDF-");
+    for (const f of [await regarderLeDossier(ctx, premierId), await emporterLeDossier(ctx, premierId, "pdf")]) {
+      assert.ok(f, "le dossier rangé est introuvable");
+      assert.equal(Buffer.from(f.contenu.subarray(0, 5)).toString("latin1"), "%PDF-");
+    }
   });
 
   // Ses choix du 24 novembre 2026 : le dossier sort en trois fichiers, rangés
   // ensemble au même instant, et chaque pièce porte un numéro.
   await test("l'Excel et le FEC d'import sont rangés avec le PDF, et relus du stockage", async () => {
-    const f = await fichierDuDossier(ctx, premierId);
-    assert.ok(f?.excelCle && f.fecCle, "le dossier n'a pas ses trois fichiers");
-    const excel = await lireObjet(f.excelCle);
-    assert.equal(excel.subarray(0, 2).toString("latin1"), "PK", "l'Excel n'est pas un classeur");
-    const fec = (await lireObjet(f.fecCle)).toString("latin1").split("\r\n").filter(Boolean);
+    const [excel, import_] = [await emporterLeDossier(ctx, premierId, "excel"), await emporterLeDossier(ctx, premierId, "fec")];
+    assert.ok(excel && import_, "le dossier n'a pas ses trois fichiers");
+    assert.equal(Buffer.from(excel.contenu.subarray(0, 2)).toString("latin1"), "PK", "l'Excel n'est pas un classeur");
+    const fec = Buffer.from(import_.contenu).toString("latin1").split("\r\n").filter(Boolean);
     assert.match(fec[0]!, /^JournalCode\tJournalLib\tEcritureNum/);
     // Deux tickets perdus, rangés « À classer » : chacun au 471 contre la banque.
     assert.equal(fec.length, 1 + 4, fec.join("\n"));
@@ -205,7 +203,7 @@ async function main() {
     assert.ok(fec.slice(1).some((l) => l.split("\t")[4] === "471"));
     // Ce qu'il a vu dans l'aperçu est exactement ce qui part au comptable.
     assert.ok(apercu, "l'aperçu n'a pas été composé");
-    assert.deepEqual(await lireObjet(f.fecCle), Buffer.from(enIso885915(apercu.fec)), "le FEC rangé n'est pas celui de l'aperçu");
+    assert.deepEqual(Buffer.from(import_.contenu), Buffer.from(enIso885915(apercu.fec)), "le FEC rangé n'est pas celui de l'aperçu");
     const [d] = (await listerDossiers(ctx)).filter((x) => x.id === premierId);
     assert.deepEqual([d?.excel, d?.fec], [true, true]);
   });
@@ -265,7 +263,8 @@ async function main() {
 
   await test("une autre entreprise ne voit ni les dossiers, ni les bilans", async () => {
     assert.equal((await listerDossiers(autre)).length, 0);
-    assert.equal(await fichierDuDossier(autre, premierId), null);
+    assert.equal(await regarderLeDossier(autre, premierId), null);
+    assert.equal(await emporterLeDossier(autre, premierId, "pdf"), null);
     assert.equal(await fichierDuBilan(autre, bilanId), null);
     assert.equal(await retirerBilan(autre, bilanId), null);
     assert.ok(await fichierDuBilan(ctx, bilanId), "le bilan a été retiré par l'autre entreprise");
@@ -582,7 +581,7 @@ async function main() {
 
     // Le dossier arrêté garde ce qu'il a reçu.
     const [range] = await listerDossiers(esp);
-    const fecRange = (await lireObjet((await fichierDuDossier(esp, range!.id))!.fecCle!)).toString("latin1");
+    const fecRange = await fecArrete(esp, range!.id);
     assert.match(fecRange, /\tRèglement en espèces, Mme Rendu\t/, "le dossier arrêté a perdu l'acompte");
   });
 
@@ -747,7 +746,7 @@ async function main() {
     assert.equal((await relierLaRemise(tard, ligne!.id, r.id)).ok, true);
     await arreterHierEtAujourdhui(tard);
     const [rangee] = await listerDossiers(tard);
-    const arrete = (await lireObjet((await fichierDuDossier(tard, rangee!.id))!.fecCle!)).toString("latin1").split("\r\n").slice(1).map((x) => x.split("\t")).filter((x) => x.length > 12);
+    const arrete = (await fecArrete(tard, rangee!.id)).split("\r\n").slice(1).map((x) => x.split("\t")).filter((x) => x.length > 12);
     assert.equal(soldeDe(arrete, (x) => x[4] === "5112"), -50, "la ligne arrêtée n'a pas remis le chèque du 5112");
 
     const avant = await fecDuSuivant(tard);
