@@ -1,5 +1,14 @@
 # Prochaines tâches
 
+## ⏳ LA COMPTABLE CORRIGE UNE LIGNE (23 décembre 2026) : PLANCHE FAITE, ATTEND SON CHOIX
+
+`appli/soignee/la-comptable-corrige.html`, `docs/lot-planche-la-comptable-corrige.md`. Sa question : *« Elle peut cliquer sur les lignes pour modifier les intitulés ou les chiffres [...] et également le sauvegarder pour que les prochaines fois, le dossier se remplisse avec ces intitulés »*.
+
+| | |
+|---|---|
+| à lui | « Corriger », A ou B ; « Chez vous », A ou B (conseillé : A et A) |
+| avant de coder | les deux trous ci-dessous : une correction faite par elle s'y perdrait aussi |
+
 ## ⏳ UN ACHAT FAUX DANS UN DOSSIER ARRÊTÉ NE SE CORRIGE DANS AUCUN FEC (23 décembre 2026) : TROUVÉ, PAS CODÉ
 
 Sa demande : *« peut-être qu'il y a une autre erreur qu'elle a laissé passer. Donc vois avec elle, par rapport à comment ça s'inscrit dans les dossiers du comptable »*. Joué sur `claude/sharp-hopper-pcbpac` (`b30fdb4f6`), base montée. Son ticket scanné deux fois y est bien écrit une seule fois dans les trois fichiers, tant que le dossier n'est pas arrêté.

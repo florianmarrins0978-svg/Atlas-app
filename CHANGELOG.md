@@ -6,6 +6,10 @@ ajustements de test ne figurent pas ici : `git log` les porte déjà.
 Format : le plus récent en tête.
 
 ---
+## 2026-12-23
+
+- **Planche : la comptable corrige une ligne** (sa demande du 23 décembre ; `docs/lot-planche-la-comptable-corrige.md`). Elle touche la ligne, jamais le PDF, l'Excel ou le FEC : les trois se refont ensemble et ne peuvent pas se contredire. Rien n'est codé. En cherchant, deux trous trouvés dans un dossier déjà arrêté : un ticket en double n'y a aucune issue, un ticket corrigé après un rejet ne change dans aucun FEC (`TODO.md`).
+
 ## 2026-12-22
 
 - **Les acomptes et les annulations réunis pour une batterie commune** (sa demande : *« Prend avec toi la 5, 8,1, et la 6 joue une batterie pour vous 4 et n'oublie rien »* ; `docs/lot-batterie-acomptes-annulations.md`, `ARCHITECTURE.md` §763). Les sessions 1, 6 et 8 étaient déjà sur `main`. La rencontre des acomptes et des annulations sur le PDF faisait tomber le PDF du dossier et les deux écrans de sa comptable dès qu'un acompte non repris par une facture était retiré après l'arrêt : il s'annule sous son devis, et le registre lui cherchait une facture. Une annulation dit désormais si sa pièce est son devis, par la facture qu'elle lie : ni reste dû, ni facture à ouvrir, et « Acompte » partout. La facture d'acompte prend l'allure de la facture. La batterie (267 suites navigateur sur 268) a trouvé une suite des annulations qui comptait les ventes du jour des autres entreprises, que le serveur d'essai voit à travers la RLS : elle compte désormais les rangs que la page montre.
