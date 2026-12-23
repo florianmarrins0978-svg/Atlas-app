@@ -1,7 +1,7 @@
-import { and, desc, eq, inArray, isNull, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, isNull, max, sql } from "drizzle-orm";
 import { db, type DbOrTx } from "../db/client";
 import { withEntreprise } from "../db/with-entreprise";
-import { achatsTva, attestationsComptable, entreprises, envoisComptable, retoursComptable, verdictsComptable } from "../db/schema";
+import { achatsTva, attestationsComptable, entreprises, envoisComptable, rectifications, retoursComptable, verdictsComptable } from "../db/schema";
 import { empreinteDuJeton, tirerUnJeton } from "../empreinte-du-code";
 import {
   VALIDITE_LIEN_COMPTABLE_JOURS,
@@ -377,8 +377,9 @@ export type AttestationDuDossier = {
 
 /**
  * La dernière attestation du dossier, et si elle vaut encore. Le patron qui
- * reprend une ligne rejetée, le comptable qui change un verdict : l'une ou
- * l'autre, posée APRÈS la signature, la rend périmée (`attestationAJour`).
+ * reprend ou retire une ligne rejetée, le comptable qui change un verdict ou
+ * corrige une ligne : l'un ou l'autre, APRÈS la signature, la rend périmée
+ * (`attestationAJour`).
  */
 async function derniereAttestation(
   tx: DbOrTx,
@@ -395,7 +396,9 @@ async function derniereAttestation(
   if (!a) return null;
   const etats = avecVerification(lignes, verdicts).map((l) => l.verification);
   const av = avancementDeLaVerification(etats);
-  const changements = [...lignes.map((l) => l.justifieLe), ...[...verdicts.values()].map((v) => v.poseLe)];
+  // Une ligne retirée ne laisse ni verdict ni pièce à relire : seule sa correction dit que le dossier a bougé.
+  const [corrige] = await tx.select({ le: max(rectifications.saisieLe) }).from(rectifications).where(eq(rectifications.dossierId, dossierId));
+  const changements = [...lignes.map((l) => l.justifieLe), ...[...verdicts.values()].map((v) => v.poseLe), corrige?.le ?? null];
   return {
     id: a.id,
     conclusion: a.conclusion,

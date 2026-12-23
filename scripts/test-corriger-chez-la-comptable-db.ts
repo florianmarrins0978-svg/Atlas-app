@@ -346,7 +346,7 @@ async function main() {
     assert.equal(l.verification.etat, "corrigee");
     assert.deepEqual([l.ecrite.correction?.par, dit(l.ecrite.correction?.mots)[0]], ["patron", "50,00 € au lieu de 48,00 €"]);
     assert.deepEqual(await corriger(arrete.jeton, ticket, { quoi: "remettre" }), { ok: false, raison: "Cette ligne n'est pas corrigée." });
-    assert.deepEqual(comptes(arrete.fec, (await courant(ctx, SUIVANT)).fec), comptes(arrete.fec, (await courant(ctx, SUIVANT)).fec));
+    assert.deepEqual(comptes(arrete.fec, (await courant(ctx, SUIVANT)).fec), { "44566": 8.33, "512": -50, "601": 41.67 });
     assert.ok(await emporterLeDossier(ctx, arrete.id, "pdf"));
   });
 

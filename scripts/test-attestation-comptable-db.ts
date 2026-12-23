@@ -21,6 +21,9 @@ import { signerLAttestation } from "../src/server/attestation-comptable";
 import { lireLaSaisie, type SaisieLue } from "../src/lib/attestation-comptable";
 import { lireObjet } from "../src/server/storage";
 import { fermerLimiteur } from "../src/server/rate-limit";
+import { supprimerAchatAction } from "../src/app/termines/tva/actions";
+import { arreter, atelier, j, rejeter, DEUX } from "./_dossier-arrete";
+import { acheter } from "./_simulation-du-dossier";
 import { nettoyerBase } from "./_test-db";
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -34,7 +37,7 @@ import { nettoyerBase } from "./_test-db";
 //   · le PDF signé est rangé, et le patron le lit dans Mes dossiers ;
 //   · une attestation signée ne se réécrit pas et ne s'efface pas ;
 //   · une autre entreprise ne voit rien, un jeton expiré ne signe rien ;
-//   · un verdict changé après la signature la rend périmée.
+//   · un verdict changé, ou une ligne retirée, après la signature la rend périmée.
 
 let passed = 0;
 let failed = 0;
@@ -186,6 +189,19 @@ async function main() {
     assert.equal(a.aJour, false);
     const [v] = await verificationsDesDossiers(ctx);
     assert.equal(v.attestation?.aJour, false);
+  });
+
+  await test("une ligne rejetée puis retirée par le patron rend la signature périmée, elle qui ne laisse aucun verdict derrière elle", async () => {
+    const lui = await atelier("Jardins Retirés");
+    const garde = await acheter({ fournisseur: "Cedeo", date: j(-18), ttc: "60", tva: "10", moyen: "carte" });
+    const double = await acheter({ fournisseur: "Cedeo", date: j(-19), ttc: "60", tva: "10", moyen: "carte" });
+    const arrete = await arreter(lui, DEUX);
+    assert.ok((await poserVerdictParJeton(arrete.jeton, garde, "valide", null)).ok);
+    await rejeter(arrete.jeton, double, "Le même deux fois");
+    assert.ok((await signerLAttestation({ par: "lien", jeton: arrete.jeton }, saisie("reserves"), SIGNATURE, new Date())).ok);
+    assert.equal((await attestationParJeton(arrete.jeton))?.aJour, true);
+    assert.ok((await supprimerAchatAction(double)).ok);
+    assert.equal((await attestationParJeton(arrete.jeton))?.aJour, false);
   });
 
   console.log(`\n${passed} test(s) réussi(s), ${failed} échoué(s).`);
