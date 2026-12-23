@@ -1,5 +1,16 @@
 # Prochaines tâches
 
+## ⏳ UN ACHAT FAUX DANS UN DOSSIER ARRÊTÉ NE SE CORRIGE DANS AUCUN FEC (23 décembre 2026) : TROUVÉ, PAS CODÉ
+
+Sa demande : *« peut-être qu'il y a une autre erreur qu'elle a laissé passer. Donc vois avec elle, par rapport à comment ça s'inscrit dans les dossiers du comptable »*. Joué sur `claude/sharp-hopper-pcbpac` (`b30fdb4f6`), base montée. Son ticket scanné deux fois y est bien écrit une seule fois dans les trois fichiers, tant que le dossier n'est pas arrêté.
+
+| | |
+|---|---|
+| trou 1 | les deux copies d'un ticket déjà dans un dossier arrêté : « En double ? » ne se pose pas, sa comptable ne peut que rejeter, et même rejetée la copie ne se retire pas (`supprimerAchatTva` et `trancherLeDouble` refusent) |
+| trou 2, d'avant ce lot | un ticket rejeté puis corrigé (`corrigerAchat`) change à l'écran et dans Ma TVA, dans aucun FEC : 100 € corrigés à 10 €, le FEC arrêté garde 100 € et 16,67 € de TVA, le dossier suivant n'écrit rien. L'ancien montant est écrasé : rien ne garde ce que l'arrêté avait écrit |
+| la règle existe | son choix du 21 décembre pour un règlement retiré après l'arrêt : l'arrêté ne change pas, l'annulation s'écrit au suivant (`src/lib/ecritures-correctives.ts`, §752). À étendre aux achats |
+| qui | la session « Doublons et paiement des tickets » réécrit ces fichiers pour « Pas encore payé » : prévenue le 23 décembre, à faire à la suite de son lot, pas à côté |
+
 ## ⏳ LE TICKET COUPÉ, PUIS LE GRAND TICKET (22 décembre 2026) : SUR `main`, BATTERIE VERTE, À ESSAYER PAR LUI
 
 `docs/lot-grand-ticket.md`, `ARCHITECTURE.md` §758. Sa demande : *« si je scanne un grand ticket faut que ça fonctionne aussi »*. Un long ticket se lit en bandes, une facture page par page ; de 30 à 200 lignes, total, TVA et date justes chez OpenAI.
