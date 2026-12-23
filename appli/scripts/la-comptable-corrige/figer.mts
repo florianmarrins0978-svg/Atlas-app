@@ -22,7 +22,7 @@ import { pool } from "../../../src/server/db/client";
 import { CLES_COMPTA, intituleDuCompte, nomCategorie, numeroDuCompte } from "../../../src/lib/categories-comptables";
 import { enregistrerObjet } from "../../../src/server/storage";
 import { feuilles, lancer } from "../../../scripts/planche-figee/figer.mjs";
-import { ouvrirLesPortes } from "./_portes.mts";
+import { ouvrirLesPortes } from "./_portes.mjs";
 
 const S = process.argv[2]!;
 mkdirSync(S, { recursive: true });

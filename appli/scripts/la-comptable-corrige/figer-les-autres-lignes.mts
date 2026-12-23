@@ -16,7 +16,7 @@ import { arreterLeDossier } from "../../../src/server/dossier-comptable";
 import { listerDossiers } from "../../../src/server/repositories/dossiers-comptables";
 import { pool } from "../../../src/server/db/client";
 import { lancer } from "../../../scripts/planche-figee/figer.mjs";
-import { ouvrirLesPortes } from "./_portes.mts";
+import { ouvrirLesPortes } from "./_portes.mjs";
 
 const S = process.argv[2]!;
 const email = `planche-autres-lignes-${Date.now()}@cause.test`;
