@@ -84,7 +84,7 @@ Ses messages du 23 décembre 2026, mot pour mot :
 | suites pures et gardes du dépôt | vertes, dont `test-apres-l-arret` (8, neuve), `test-pas-de-doublon`, `test-pas-de-code-mort`, `test-pas-de-pansement`, `test-couches`, `test-mode-emploi` |
 | suites base touchées | 84 jouées avant la revue, puis 25 après ses corrections : vertes |
 | suites navigateur qui ouvrent un écran touché | les 33, plus `session-perimee`, `tva-multiple`, `tva-seule-garde-ses-lignes`, `onglets-termines`, `acompte-coche`, `entreprises-et-sous-traitance` : vertes au dernier passage |
-| la batterie | **pas jouée** : elle attend son go |
+| la batterie | jouée le 23 décembre 2026 avec les deux autres lots (`docs/lot-batterie-comptable.md`, « La batterie ») |
 
 **Les deux derniers rouges ne venaient pas de l'appli.** `montants-tapes` rougissait aussi sur une copie de `main` jouée à côté : la suite lisait la base à la naissance de la ligne, avant que son prix y arrive ; il y arrive. `entreprises-et-sous-traitance`, vert sur `main`, tapait un SIRET avant que la page soit vivante, et le même geste passe avec trois secondes d'attente. Les deux suites attendent maintenant ce qu'elles mesurent.
 
@@ -137,7 +137,7 @@ Le skill `revue-des-oublis`, une fois le code écrit : un second agent, en lectu
 
 | | Qui |
 |---|---|
-| la batterie, commune aux trois lots de la branche, puis `main` | lui, son go |
+| ~~la batterie, commune aux trois lots de la branche, puis `main`~~ | jouée le 23 décembre 2026 avec les deux autres lots (`docs/lot-batterie-comptable.md`, « La batterie ») |
 | une correction faite avant cette version, dans un dossier déjà arrêté, ne se rattrape pas toute seule : rien n'avait gardé l'ancien montant. Ne pas arrêter son dossier d'ici là | lui |
 | dans Ma TVA, un règlement de client retiré ou noté après l'arrêt change encore le mois déjà déclaré, barré et expliqué (sa planche du 26 septembre 2026), quand le FEC l'écrit au dossier suivant | lui, sur planche |
 | dans le dossier en cours, sa comptable lit et ne corrige pas | lui, s'il le veut |

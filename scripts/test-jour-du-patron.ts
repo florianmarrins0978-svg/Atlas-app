@@ -141,7 +141,6 @@ dire(
     "src/lib/pour-mon-comptable.ts": 2,
     "src/lib/urssaf/branchement.ts": 1,
     "src/server/ai/tools/rechercher-tickets.ts": 1,
-    "src/server/dossier-comptable.ts": 1,
     "src/server/periode-tva.ts": 1,
     "src/server/retention.ts": 1,
     "src/server/trimestre.ts": 1,

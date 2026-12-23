@@ -1,16 +1,17 @@
 # Prochaines tâches
 
-## ⏳ LA COMPTABLE CORRIGE UNE LIGNE, ET CE QUI CHANGE APRÈS L'ARRÊT S'ÉCRIT AU SUIVANT (23 décembre 2026) : SUR `claude/funny-faraday-ugnsp8`, SA BATTERIE COMMUNE DEMANDÉE
+## ⏳ LA COMPTABLE CORRIGE UNE LIGNE, ET CE QUI CHANGE APRÈS L'ARRÊT S'ÉCRIT AU SUIVANT (23 décembre 2026) : SUR `main`, BATTERIE VERTE, À ESSAYER PAR LUI
 
 `docs/lot-la-comptable-corrige.md`, `ARCHITECTURE.md` §766, migrations 0258 et 0259. Ses choix A et A, et *« je veux pas de doublon, pas de rustine, tout corriger à la racine »*. La branche porte aussi « Pas encore payé », le ticket en double et la facture d'acompte au dossier : une seule batterie pour les quatre (`docs/lot-batterie-comptable.md`), sa demande du 23 décembre.
 
 | | |
 |---|---|
-| à lui, avant la mise en ligne | ne pas arrêter son dossier : un dossier arrêté avant cette version ne garde pas la trace qui permet de le corriger tout seul |
+| à savoir | un dossier arrêté avant le 23 décembre 2026 ne garde pas la trace qui permet de le corriger tout seul |
+| à lui, à essayer | arrêter un dossier, l'ouvrir par le lien de sa comptable, toucher le montant d'un ticket : la ligne passe au vert et le PDF se refait |
 | à lui proposer (planche) | dans Ma TVA, un règlement de client retiré ou noté après l'arrêt change encore le mois déjà déclaré (sa planche du 26 septembre 2026 le barre et l'explique), alors que le FEC l'écrit au dossier suivant. Les achats, eux, suivent maintenant le FEC |
 | à lui proposer | sa comptable corrige dans un dossier arrêté ; dans le dossier en cours, elle lit seulement |
 
-## ⏳ « PAS ENCORE PAYÉ » (23 décembre 2026) : SUR `claude/funny-faraday-ugnsp8`, SA BATTERIE COMMUNE DEMANDÉE
+## ⏳ « PAS ENCORE PAYÉ » (23 décembre 2026) : SUR `main`, BATTERIE VERTE, À ESSAYER PAR LUI
 
 `docs/lot-pas-encore-paye.md`, `ARCHITECTURE.md` §765, migration 0257. Sa demande : *« Rajoute-moi juste un bouton pas encore payé [...] Et tu codes sans lancer de batterie. »*
 
@@ -18,7 +19,7 @@
 |---|---|
 | limites connues | une facture autoliquidée se note le jour où elle est payée ; un paiement noté par erreur ne se défait pas tant que sa comptable ne le rejette pas (la même planche que « corriger un achat », plus bas) ; Ma TVA déduit à la date de la facture, même pour une prestation de services payée plus tard ; ~~un achat ou un paiement rejeté puis corrigé ne change dans aucun FEC, et un double déjà arrêté ne se retire plus~~ codé le même jour (§766) |
 
-## ⏳ LE MÊME TICKET DEUX FOIS, ET « PAYÉ PAR » OBLIGATOIRE (22 décembre 2026) : SUR `claude/funny-faraday-ugnsp8`, SA BATTERIE COMMUNE DEMANDÉE
+## ⏳ LE MÊME TICKET DEUX FOIS, ET « PAYÉ PAR » OBLIGATOIRE (22 décembre 2026) : SUR `main`, BATTERIE VERTE, À ESSAYER PAR LUI
 
 `docs/lot-ticket-en-double-et-paye-par.md`, `ARCHITECTURE.md` §764. Sa plainte : *« il y a 2 fois le même ticket qui a été ajouté [...] Et il y en a un où je n'ai pas sélectionné le mode de paiement et il est quand même passé »*. Sa règle : *« Si le mode de paiement n'est pas précisé, il ne faut pas pouvoir le valider et qu'il s'ajoute au document comptable. »*
 

@@ -11,6 +11,7 @@ const NODE = process.execPath;
 const TSX = path.join(__dirname, "..", "node_modules", "tsx", "dist", "cli.mjs");
 import { CHEMIN_NEXT, arreterArbre } from "./_processus";
 import { prendreUnAtelier, suffixeDeLAtelier, type Atelier } from "./_atelier";
+import { basesDeLAtelier } from "./_bases-essai";
 import { garderNettoyage } from "../src/lib/garde-seed";
 
 /**
@@ -82,6 +83,22 @@ async function reinitialiserLimiteConnexion() {
   } finally {
     await client.end();
   }
+}
+
+/**
+ * Une suite qui monte SON entreprise (`_entreprise-d-essai.ts`) se sert comme
+ * en ligne, sous `atlas_app`. Sous le rôle des autres, qui traverse la RLS, le
+ * serveur lisait les ventes de tout le monde : un dossier refait y prenait la
+ * facture d'une autre entreprise et refusait de se refaire (23 décembre 2026).
+ */
+const chezElle = (fichier: string) => readFileSync(path.join(DOSSIER, fichier), "utf8").includes('from "./_entreprise-d-essai"');
+
+/** La même base, sous le rôle du produit. */
+function sousLeRoleDuProduit(base: string): string {
+  const [url, produit] = [new URL(base), new URL(basesDeLAtelier(atelier!).APP)];
+  url.username = produit.username;
+  url.password = produit.password;
+  return url.toString();
 }
 
 /**
@@ -432,71 +449,76 @@ async function main() {
   // `next` est un script Node : on le lance par l'exécutable qui nous porte
   // déjà. Plus de `.cmd`, plus de shell, plus d'interposition — le journal
   // revient, et l'arbre se tue proprement des deux côtés.
-  const serveur = spawn(process.execPath, [CHEMIN_NEXT, "start", "-p", String(atelier!.port)], {
-    env: {
-      ...process.env,
-      ATLAS_URL_PUBLIQUE: "https://atlas-suites.test",
-      // Chaque atelier sert SON dossier : deux serveurs sur le même `.next` se
-      // réécrivent leurs morceaux, et les deux batteries rendent des rouges qui
-      // n'accusent personne.
-      ATLAS_DIST_DIR: distDir,
-      /**
-       * **LE PROFIL BANC, ET LE DÉPÔT L'AVAIT DÉJÀ PRÉVU POUR ÇA.**
-       *
-       * `next start` impose `NODE_ENV=production` — même ici. Sans ce profil,
-       * `src/server/env.ts` refuse de démarrer : « LLM_PROVIDER vaut "dev" en
-       * production », puis exige un compartiment S3. Il a raison sur un vrai
-       * déploiement, et il aurait interdit ce qu'on fait ici, c'est-à-dire
-       * SERVIR une version bâtie sans clé facturée (`src/profil-banc.ts`).
-       *
-       * Ce n'est pas un contournement : c'est le profil que le banc du patron
-       * emploie déjà, et il n'ouvre rien de plus qu'à lui.
-       */
-      ATLAS_PROFIL: "banc",
-      /**
-       * **Le compte de démonstration n'est pas l'éditeur, ici.** Sur son
-       * espace, `.env.local` le nomme éditeur (`completer-env-local.sh`,
-       * 8 novembre 2026), et `next start` lit ce fichier. Les suites, elles,
-       * éprouvent un compte ordinaire : la porte des idées reçues doit lui
-       * rester fermée (`test-idees-e2e`). Une variable posée, même vide,
-       * l'emporte sur `.env.local`.
-       */
-      ATLAS_EDITEUR_EMAIL: "",
-      /**
-       * **« UntrustedHost », vu au premier essai du 8 septembre.** Auth.js
-       * refuse de servir une session en production si l'hôte n'est pas déclaré
-       * de confiance : chaque suite restait plantée devant un formulaire de
-       * connexion qui ne s'affichait jamais.
-       *
-       * L'hôte, ici, c'est `localhost` — le serveur que cette batterie vient
-       * d'allumer elle-même. Il n'y a rien à deviner ni personne à croire sur
-       * parole ; c'est exactement le cas que ce drapeau existe pour couvrir.
-       */
-      AUTH_TRUST_HOST: "true",
-      /**
-       * **LA TRANSCRIPTION DES SUITES — 9 septembre 2026, et quatorze rouges.**
-       *
-       * Rien n'était posé ici, donc `dev` s'appliquait : son texte porte une
-       * marque, et l'application le refuse depuis le 5 septembre — à raison, il
-       * remplissait les devis de prestations que personne n'avait dictées.
-       * Résultat, la chaîne dictée → devis s'arrêtait sur *« aucun prestataire
-       * de transcription n'est encore raccordé »*, et quatorze suites
-       * rougissaient depuis quatre jours en passant pour un « flottement ».
-       *
-       * `essai` rend un texte ordinaire, sans appel réseau
-       * (`transcription/essai.ts`). La règle de sécurité ne bouge pas : `dev`
-       * marque toujours le sien, et la production refuse `essai`.
-       */
-      TRANSCRIPTION_PROVIDER: "essai",
-    },
-    stdio: ["ignore", journalFd, journalFd],
-    detached: true,
-  });
+  type Serveur = { pid: number | undefined; termine: string | null };
+  function demarrer(base: string): Serveur {
+    const enfant = spawn(process.execPath, [CHEMIN_NEXT, "start", "-p", String(atelier!.port)], {
+      env: {
+        ...process.env,
+        DATABASE_URL: base,
+        ATLAS_URL_PUBLIQUE: "https://atlas-suites.test",
+        // Chaque atelier sert SON dossier : deux serveurs sur le même `.next` se
+        // réécrivent leurs morceaux, et les deux batteries rendent des rouges qui
+        // n'accusent personne.
+        ATLAS_DIST_DIR: distDir,
+        /**
+         * **LE PROFIL BANC, ET LE DÉPÔT L'AVAIT DÉJÀ PRÉVU POUR ÇA.**
+         *
+         * `next start` impose `NODE_ENV=production` — même ici. Sans ce profil,
+         * `src/server/env.ts` refuse de démarrer : « LLM_PROVIDER vaut "dev" en
+         * production », puis exige un compartiment S3. Il a raison sur un vrai
+         * déploiement, et il aurait interdit ce qu'on fait ici, c'est-à-dire
+         * SERVIR une version bâtie sans clé facturée (`src/profil-banc.ts`).
+         *
+         * Ce n'est pas un contournement : c'est le profil que le banc du patron
+         * emploie déjà, et il n'ouvre rien de plus qu'à lui.
+         */
+        ATLAS_PROFIL: "banc",
+        /**
+         * **Le compte de démonstration n'est pas l'éditeur, ici.** Sur son
+         * espace, `.env.local` le nomme éditeur (`completer-env-local.sh`,
+         * 8 novembre 2026), et `next start` lit ce fichier. Les suites, elles,
+         * éprouvent un compte ordinaire : la porte des idées reçues doit lui
+         * rester fermée (`test-idees-e2e`). Une variable posée, même vide,
+         * l'emporte sur `.env.local`.
+         */
+        ATLAS_EDITEUR_EMAIL: "",
+        /**
+         * **« UntrustedHost », vu au premier essai du 8 septembre.** Auth.js
+         * refuse de servir une session en production si l'hôte n'est pas déclaré
+         * de confiance : chaque suite restait plantée devant un formulaire de
+         * connexion qui ne s'affichait jamais.
+         *
+         * L'hôte, ici, c'est `localhost` — le serveur que cette batterie vient
+         * d'allumer elle-même. Il n'y a rien à deviner ni personne à croire sur
+         * parole ; c'est exactement le cas que ce drapeau existe pour couvrir.
+         */
+        AUTH_TRUST_HOST: "true",
+        /**
+         * **LA TRANSCRIPTION DES SUITES — 9 septembre 2026, et quatorze rouges.**
+         *
+         * Rien n'était posé ici, donc `dev` s'appliquait : son texte porte une
+         * marque, et l'application le refuse depuis le 5 septembre — à raison, il
+         * remplissait les devis de prestations que personne n'avait dictées.
+         * Résultat, la chaîne dictée → devis s'arrêtait sur *« aucun prestataire
+         * de transcription n'est encore raccordé »*, et quatorze suites
+         * rougissaient depuis quatre jours en passant pour un « flottement ».
+         *
+         * `essai` rend un texte ordinaire, sans appel réseau
+         * (`transcription/essai.ts`). La règle de sécurité ne bouge pas : `dev`
+         * marque toujours le sien, et la production refuse `essai`.
+         */
+        TRANSCRIPTION_PROVIDER: "essai",
+      },
+      stdio: ["ignore", journalFd, journalFd],
+      detached: true,
+    });
 
-  let serveurTermine: string | null = null;
-  serveur.on("exit", (code, signal) => {
-    serveurTermine = signal ? `signal ${signal}` : `code ${code}`;
-  });
+    const lance: Serveur = { pid: enfant.pid, termine: null };
+    enfant.on("exit", (code, signal) => {
+      lance.termine = signal ? `signal ${signal}` : `code ${code}`;
+    });
+    return lance;
+  }
 
   function montrerJournalServeur() {
     console.error("\n--- Dernières lignes du serveur de développement ---");
@@ -513,19 +535,32 @@ async function main() {
     console.error("---------------------------------------------------\n");
   }
 
-  const pret = await attendreServeurPret(sante());
-  if (!pret) {
+  async function allumer(base: string): Promise<Serveur> {
+    const lance = demarrer(base);
+    if (await attendreServeurPret(sante())) return lance;
     console.error("❌ Le serveur n'a jamais répondu — abandon.");
     montrerJournalServeur();
-    arreterArbre(serveur.pid);
+    arreterArbre(lance.pid);
     process.exit(1);
+  }
+
+  /** Le port rendu avant de rallumer : sinon la suite parlerait encore à l'ancien serveur. */
+  async function eteindre(allume: Serveur): Promise<void> {
+    arreterArbre(allume.pid);
+    for (let i = 0; i < 60 && (allume.termine === null || (await quelquUnEcouteDeja(sante()))); i++) await attendre(500);
+    if (await quelquUnEcouteDeja(sante())) {
+      console.error(`❌ Le port ${atelier!.port} répond encore après l'arrêt du serveur : abandon.`);
+      process.exit(1);
+    }
   }
 
   const fichiers = readdirSync(DOSSIER)
     .filter((f) => !f.startsWith("_"))  // pièces communes, jamais des suites — voir plus haut
     .filter((f) => f.endsWith("-e2e.ts") || SUITES_SERVEUR.includes(f))
     .filter(retenue)
-    .sort();
+    .sort()
+    // Le même ordre qu'avant, puis celles qui se servent sous le rôle du produit : un seul changement de serveur.
+    .sort((a, b) => Number(chezElle(a)) - Number(chezElle(b)));
 
   if (process.argv.includes("--list")) {
     console.log("Suites e2e découvertes :");
@@ -545,10 +580,13 @@ async function main() {
     );
     if (fichiers.length === 0) {
       console.error(`❌ Aucune suite ne correspond à « ${motifDemande} ».`);
-      arreterArbre(serveur.pid);
       process.exit(1);
     }
   }
+
+  const base = process.env.DATABASE_URL!;
+  let cloisonne = fichiers.every(chezElle);
+  let serveur = await allumer(cloisonne ? sousLeRoleDuProduit(base) : base);
 
   console.log(`\nExécution de ${fichiers.length} suites dépendant du serveur...\n`);
   let echecs = 0;
@@ -556,6 +594,11 @@ async function main() {
   let muettes = 0;
   for (const fichier of fichiers) {
     console.log(`=== ${fichier} ===`);
+    if (chezElle(fichier) && !cloisonne) {
+      await eteindre(serveur);
+      serveur = await allumer(sousLeRoleDuProduit(base));
+      cloisonne = true;
+    }
 
     // Un serveur mort ne se répare pas en lui envoyant vingt suites de plus :
     // il produit vingt échecs qui accusent chacun un écran différent. On
@@ -563,7 +606,7 @@ async function main() {
     if (!(await serveurVivant(sante()))) {
       console.error(
         `❌ Le serveur ne répond plus avant ${fichier}` +
-          (serveurTermine ? ` — il s'est arrêté (${serveurTermine}).` : " — il est resté sourd une minute.")
+          (serveur.termine ? ` — il s'est arrêté (${serveur.termine}).` : " — il est resté sourd une minute.")
       );
       console.error("   Les suites restantes ne sont pas jouées : elles échoueraient toutes sur ce même point.");
       // **Dire quoi faire, pas seulement ce qui s'est passé.** Neuf fois sur

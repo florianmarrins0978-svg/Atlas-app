@@ -179,5 +179,5 @@ Le skill `revue-des-oublis`, une fois, sur le lot entier (`origin/main` et les f
 
 ## Ce qui reste ouvert, et qui le tranche
 
-- **La batterie entière**, exigée au niveau 3. Elle attend son « oui ».
+- ~~La batterie entière~~ : jouée le 23 décembre 2026 avec les deux autres lots (`docs/lot-batterie-comptable.md`, « La batterie »).
 - **La question 14 de `appli/soignee/questions-au-comptable.html`** pose encore la question à sa comptable. Sa réponse à lui y est-elle à écrire ? C'est à lui de le dire.

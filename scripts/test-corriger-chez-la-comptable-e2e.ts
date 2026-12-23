@@ -49,9 +49,7 @@ const a = (nom: string) => `[data-atlas="${nom}"]`;
 async function derouler(ctx: Ctx, marque: number) {
   process.env.AUTH_TEST_UTILISATEUR_ID = ctx.utilisateurId;
   const photo = await enregistrerObjet(dossierDesTickets(ctx.entrepriseId), await photoDeTicket(), ".jpg", "image/jpeg");
-  // Le serveur d'essai traverse la RLS : des noms à elle, et des comptes relatifs, jamais ceux d'une autre suite.
-  const m = String(marque).slice(-4);
-  const [GARAGE, CEDEO, LOYER, CB] = [`Garage ${m}`, `Cedeo ${m}`, `PRLV SCI ${m}`, `CB STATION ${m}`];
+  const [GARAGE, CEDEO, LOYER, CB] = ["Garage du Pont", "Cedeo", "PRLV SCI DES TILLEULS", "CB STATION"];
   const garage = await acheter({ fournisseur: GARAGE, date: JOUR, ttc: "148", tva: "24,67", moyen: "carte", photoCle: photo.storageKey });
   await acheter({ fournisseur: CEDEO, date: JOUR, ttc: "60", tva: "10", moyen: "carte" });
   await ajouterMouvements(ctx, [ligneBanque("loyer", JOUR, "350.00", "sortie", LOYER), ligneBanque("cb", JOUR, "60.00", "sortie", CB)]);
@@ -73,12 +71,10 @@ async function derouler(ctx: Ctx, marque: number) {
       await p.locator(a("carte-de-la-ligne")).waitFor();
     };
 
-    let nb = 0;
     await test("la liste dit la catégorie et son numéro ; la carte porte un crayon où ça se change", async () => {
       await page.goto(lien, { waitUntil: "networkidle" });
       assert.equal(await rangee(page, GARAGE).locator(a("rangement-de-la-ligne")).innerText(), "Matériaux et plants, 601");
-      nb = await page.locator(a("ligne-du-comptable")).count();
-      assert.ok(nb >= 4, `${nb} ligne(s) : le compte ne se mesure pas`);
+      assert.equal(await page.locator(a("ligne-du-comptable")).count(), 4);
       await montrer(page, "liste");
       await ouvrir(page, GARAGE);
       const crayons = async () => page.locator(`${a("carte-de-la-ligne")} button`).evaluateAll((l) => l.map((b) => (b as HTMLElement).dataset.atlas));
@@ -123,7 +119,7 @@ async function derouler(ctx: Ctx, marque: number) {
       await page.getByRole("button", { name: "Fermer", exact: true }).click();
       assert.match(await rangee(page, GARAGE).innerText(), /−48,00\s€/);
       assert.equal(await rangee(page, GARAGE).locator(a("rond-valider")).getAttribute("aria-pressed"), "true");
-      assert.match(await page.locator(a("avancement")).innerText(), new RegExp(`^1 sur ${nb}`));
+      assert.match(await page.locator(a("avancement")).innerText(), /^1 sur 4/);
       assert.match(await page.locator(a("fichiers-refaits")).innerText(), /Les trois fichiers sont refaits/);
       await montrer(page, "liste-corrigee");
     });
@@ -155,7 +151,7 @@ async function derouler(ctx: Ctx, marque: number) {
       await page.locator(a("correction-de-la-ligne")).waitFor({ state: "detached" });
       await page.getByRole("button", { name: "Fermer", exact: true }).click();
       assert.match(await rangee(page, GARAGE).innerText(), /−148,00\s€/);
-      assert.match(await page.locator(a("avancement")).innerText(), new RegExp(`^0 sur ${nb}`));
+      assert.match(await page.locator(a("avancement")).innerText(), /^0 sur 4/);
       assert.equal(await page.locator(a("fichiers-refaits")).count(), 0);
     });
 

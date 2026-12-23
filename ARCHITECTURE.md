@@ -39084,7 +39084,7 @@ Sans réponse (aucun geste : impayé, carte expirée), la colonne reste vide, et
 
 **Le secours mémoire reste** (`verifierLimite`) : si la base ne répond pas à cet instant, le seuil compte en mémoire plutôt que d'enfermer dehors ou d'ouvrir en grand. Une base vraiment couchée fait tomber l'appli de toute façon.
 
-**Les suites navigateur** tournent en production (`next start`) : leur lanceur vide `limites_debit` et `tentatives_connexion` entre deux suites, et s'arrête si ce ménage échoue (`run-e2e-tests.ts`). Les clés n'étant que des empreintes, on ne choisit plus par préfixe : on vide tout, ce qui ferme aussi le piège des préfixes oubliés (`reponse-devis:`, `creation-compte:`).
+**Les suites navigateur** tournent en production (`next start`) : leur lanceur vide `limites_debit` et `tentatives_connexion` entre deux suites, et s'arrête si ce ménage échoue (`run-e2e-tests.ts`). Les clés n'étant que des empreintes, on ne choisit plus par préfixe : on vide tout, ce qui ferme aussi le piège des préfixes oubliés (`reponse-devis:`, `creation-compte:`). Depuis le 23 décembre 2026, une suite qui monte sa propre entreprise (`scripts/_entreprise-d-essai.ts`) est servie sous `atlas_app`, après toutes les autres ; les autres gardent le rôle qui traverse la RLS (`chezElle`, même fichier).
 
 ## §637 : Scaleway, on migre dans le réseau privé, on bascule ensuite, et la vérification lit `ready`
 

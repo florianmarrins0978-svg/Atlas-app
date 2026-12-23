@@ -250,6 +250,33 @@
 <td>les deux acomptes, par leur devis et par leur facture d'acompte</td>
 </tr>
 </tbody></table></div>
+<h2 id="la-batterie">La batterie</h2>
+<p>Jouée une fois, le 23 décembre 2026 de 15 h 53 à 17 h 40 (UTC), <code>npm run verifier:avant-livraison</code>, sur <code>aa16419a8</code> : <strong>774 suites du dépôt sur 775, 270 suites navigateur sur 271</strong>, la connexion derrière un proxy verte. Deux rouges, aucun dans l'application.</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Rouge</th>
+<th>La cause, lue</th>
+<th>La correction à la racine</th>
+<th>Ce qu'elle a supprimé</th>
+</tr></thead><tbody>
+<tr>
+<td><code>test-jour-du-patron.ts</code></td>
+<td>la suite gardait une permission de couper un jour à la main dans <code>src/server/dossier-comptable.ts</code>, où plus rien n'en coupe (<code>veille()</code>, un doublon parti en <code>123cb56dc</code>)</td>
+<td>la permission est partie</td>
+<td>sa ligne dans <code>COUPES_D_UN_JOUR</code></td>
+</tr>
+<tr>
+<td><code>test-corriger-chez-la-comptable-e2e.ts</code>, 3 cas sur 9 : le dossier refusait de se refaire</td>
+<td>le serveur des suites navigateur tournait sous un rôle qui voit les données de toutes les entreprises. Refait par lui, le dossier prenait une facture de l'Atelier Démo, laissée par une suite d'avant (<code>F2026-000008</code>, 1 440 €), et n'était donc plus celui qu'on avait arrêté. En ligne le serveur est cloisonné : la facture d'un autre n'y entre pas (<code>test-corriger-chez-la-comptable-db.ts</code>, 13 cas sur 13 sous <code>atlas_app</code>)</td>
+<td>une suite qui monte sa propre entreprise est servie comme en ligne, sous <code>atlas_app</code> ; les autres gardent leur serveur (<code>scripts/run-e2e-tests.ts</code>, <code>chezElle</code>)</td>
+<td>les trois contournements écrits dans ces suites depuis la veille : un compte relatif au lieu de « 1 facture », un autre au lieu de « 1 facture d'acompte », des noms à numéro pour ne pas croiser ceux d'une autre</td>
+</tr>
+</tbody></table></div>
+<ul>
+<li><strong>Le même défaut avait déjà rougi la batterie du 22 décembre</strong> (<code>docs/lot-batterie-acomptes-annulations.md</code>) : la suite avait alors été adaptée, le serveur laissé tel quel. C'était une rustine ; elle est retirée.</li>
+<li><strong>Le même défaut ailleurs</strong> : <code>git grep -ln "_entreprise-d-essai" -- 'scripts/<em>-e2e.ts'</code>, 3 suites, toutes servies sous <code>atlas_app</code>. Les deux autres qui arrêtent un dossier (<code>git grep -ln "arreterLeDossier" -- 'scripts/</em>-e2e.ts'</code>, <code>test-facture-a-payer-e2e.ts</code> et <code>test-sans-banque-la-suite-e2e.ts</code>) travaillent sur le compte de démonstration, sous le même rôle que leur serveur : les deux côtés voient la même chose.</li>
+<li><strong>Le contrôle sait échouer</strong> : les trois suites rejouées contre l'ancien serveur, sur la base où la facture de l'Atelier Démo est restée, rendent 3 cas rouges dans <code>corriger</code> et 1 dans <code>annulations</code>. Contre le serveur cloisonné, sur cette même base, 9, 4 et 4 cas verts.</li>
+<li><strong>Rejoué par le vrai lanceur</strong> : <code>npm run test:e2e -- --seulement "test-avoir-et-non-payee,corriger-chez-la-comptable-e2e,annulations-chez-la-comptable-e2e,factures-d-acompte-chez-la-comptable-e2e"</code>, la première laissant la facture qui gênait : 4 suites sur 4. Puis les deux rouges, et eux seuls, par <code>npx tsx scripts/verifier-ce-qui-a-bouge.ts</code>.</li>
+</ul>
 <h2 id="la-revue-indépendante">La revue indépendante</h2>
 <p>Le skill <code>revue-des-oublis</code>, sur la fusion entière.</p>
 <div class="tablewrap"><table><thead><tr>
@@ -329,6 +356,10 @@
 <th>Point</th>
 <th>Qui</th>
 </tr></thead><tbody>
+<tr>
+<td>Un dossier arrêté avant la mise en ligne ne garde pas la trace qui permet de le corriger tout seul</td>
+<td>à savoir</td>
+</tr>
 <tr>
 <td>Dans Ma TVA, un règlement de client retiré ou noté après l'arrêt change encore le mois déjà déclaré, barré et expliqué (sa planche du 26 septembre 2026), quand le FEC l'écrit au dossier suivant (<code>docs/lot-la-comptable-corrige.md</code>)</td>
 <td>lui, sur planche</td>

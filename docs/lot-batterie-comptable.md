@@ -85,6 +85,36 @@ Avec eux : `docs/lot-la-comptable-corrige.md`.
 | Le registre des ventes du PDF, imprimé par le générateur de la planche | la facture d'acompte à son rang, au 4191, hors du total ; « Moins l'acompte F… » sous la facture des travaux |
 | La page « Acomptes reçus 4191 » du PDF | les deux acomptes, par leur devis et par leur facture d'acompte |
 
+## La batterie
+
+Jouée une fois, le 23 décembre 2026 de 15 h 53 à 17 h 40 (UTC),
+`npm run verifier:avant-livraison`, sur `aa16419a8` : **774 suites du dépôt sur
+775, 270 suites navigateur sur 271**, la connexion derrière un proxy verte.
+Deux rouges, aucun dans l'application.
+
+| Rouge | La cause, lue | La correction à la racine | Ce qu'elle a supprimé |
+|---|---|---|---|
+| `test-jour-du-patron.ts` | la suite gardait une permission de couper un jour à la main dans `src/server/dossier-comptable.ts`, où plus rien n'en coupe (`veille()`, un doublon parti en `123cb56dc`) | la permission est partie | sa ligne dans `COUPES_D_UN_JOUR` |
+| `test-corriger-chez-la-comptable-e2e.ts`, 3 cas sur 9 : le dossier refusait de se refaire | le serveur des suites navigateur tournait sous un rôle qui voit les données de toutes les entreprises. Refait par lui, le dossier prenait une facture de l'Atelier Démo, laissée par une suite d'avant (`F2026-000008`, 1 440 €), et n'était donc plus celui qu'on avait arrêté. En ligne le serveur est cloisonné : la facture d'un autre n'y entre pas (`test-corriger-chez-la-comptable-db.ts`, 13 cas sur 13 sous `atlas_app`) | une suite qui monte sa propre entreprise est servie comme en ligne, sous `atlas_app` ; les autres gardent leur serveur (`scripts/run-e2e-tests.ts`, `chezElle`) | les trois contournements écrits dans ces suites depuis la veille : un compte relatif au lieu de « 1 facture », un autre au lieu de « 1 facture d'acompte », des noms à numéro pour ne pas croiser ceux d'une autre |
+
+- **Le même défaut avait déjà rougi la batterie du 22 décembre**
+  (`docs/lot-batterie-acomptes-annulations.md`) : la suite avait alors été
+  adaptée, le serveur laissé tel quel. C'était une rustine ; elle est retirée.
+- **Le même défaut ailleurs** : `git grep -ln "_entreprise-d-essai" -- 'scripts/*-e2e.ts'`,
+  3 suites, toutes servies sous `atlas_app`. Les deux autres qui arrêtent un
+  dossier (`git grep -ln "arreterLeDossier" -- 'scripts/*-e2e.ts'`,
+  `test-facture-a-payer-e2e.ts` et `test-sans-banque-la-suite-e2e.ts`)
+  travaillent sur le compte de démonstration, sous le même rôle que leur
+  serveur : les deux côtés voient la même chose.
+- **Le contrôle sait échouer** : les trois suites rejouées contre l'ancien
+  serveur, sur la base où la facture de l'Atelier Démo est restée, rendent
+  3 cas rouges dans `corriger` et 1 dans `annulations`. Contre le serveur
+  cloisonné, sur cette même base, 9, 4 et 4 cas verts.
+- **Rejoué par le vrai lanceur** : `npm run test:e2e -- --seulement
+  "test-avoir-et-non-payee,corriger-chez-la-comptable-e2e,annulations-chez-la-comptable-e2e,factures-d-acompte-chez-la-comptable-e2e"`,
+  la première laissant la facture qui gênait : 4 suites sur 4. Puis les deux
+  rouges, et eux seuls, par `npx tsx scripts/verifier-ce-qui-a-bouge.ts`.
+
 ## La revue indépendante
 
 Le skill `revue-des-oublis`, sur la fusion entière.
@@ -118,6 +148,7 @@ crayon posé depuis sur ce numéro en faisait une erreur.
 
 | Point | Qui |
 |---|---|
+| Un dossier arrêté avant la mise en ligne ne garde pas la trace qui permet de le corriger tout seul | à savoir |
 | Dans Ma TVA, un règlement de client retiré ou noté après l'arrêt change encore le mois déjà déclaré, barré et expliqué (sa planche du 26 septembre 2026), quand le FEC l'écrit au dossier suivant (`docs/lot-la-comptable-corrige.md`) | lui, sur planche |
 | Sa comptable corrige-t-elle aussi le dossier en cours, ou seulement un dossier arrêté | lui |
 | La question 14, la facture d'acompte dans le dossier (`appli/soignee/questions-au-comptable.html`) | sa comptable |
