@@ -31,7 +31,7 @@ import type { Ctx } from "./context";
  * pas éternellement : un lien qui traîne dans un téléphone est une fuite qui
  * attend son heure.
  */
-const VALIDITE_LIEN_JOURS = 60;
+export const VALIDITE_LIEN_JOURS = 60;
 
 /** 256 bits d'aléa. Jamais dérivé d'un identifiant : sinon un seul lien rendrait les autres devinables. */
 function nouveauJeton(): string {

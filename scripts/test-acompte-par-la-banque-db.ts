@@ -6,7 +6,7 @@ import * as chantiersRepo from "../src/server/repositories/chantiers";
 import * as clientsRepo from "../src/server/repositories/clients";
 import * as devisRepo from "../src/server/repositories/devis";
 import * as prixRepo from "../src/server/repositories/lignes-prix";
-import { terminerChantier, getFacturePourChantier } from "../src/server/repositories/factures";
+import { emettreFacture, terminerChantier, getFacturePourChantier } from "../src/server/repositories/factures";
 import {
   acomptesDuChantier,
   basculerAcquittee,
@@ -29,7 +29,7 @@ import {
   virementsDepuis,
 } from "../src/server/repositories/banque";
 import { ligneAJustifier, ligneRecue, lignesDuReleve, poserMotif } from "../src/server/repositories/pour-mon-comptable";
-import { effacerClient } from "../src/server/repositories/donnees-client";
+import { apercuSuppressionClient, effacerClient } from "../src/server/repositories/donnees-client";
 import { ciblesARapprocher, questionsEnAttente } from "../src/server/banque/questions";
 import { facturesProposees, proposerPourLeVirement, type AcompteARapprocher } from "../src/lib/rapprochement-bancaire";
 import { acomptesACocher, type MoyenPropose } from "../src/lib/acomptes-facture";
@@ -388,9 +388,10 @@ async function main() {
     }
   });
 
-  await essai("pour le comptable, la ligne de l'acompte reçu avant sa facture dit qu'elle l'attend", async () => {
-    // À justifier, c'est vrai : la pièce est la facture qui viendra. Mais
-    // aucun geste ne doit répondre « paie déjà une facture » : il n'y en a pas.
+  await essai("pour le comptable, la ligne de l'acompte reçu avant sa facture est justifiée par lui, et le reste", async () => {
+    // Sa décision du 20 décembre 2026 (« son justificatif c'est l'acompte »,
+    // migration 0255) : la ligne n'attend plus la facture. Elle se lit
+    // « Acompte du devis n° … » avant la facture, brouillon née, et émise.
     const r = await devisParti(ctx, { nom: "Roux", civilite: "mr" });
     const v = await virement(ctx, "360.00", "VIR M ROUX");
     assert.deepEqual((await oui(ctx, v.id)).r, note("chantier", "virement"));
@@ -400,18 +401,27 @@ async function main() {
     );
     const ligne = (await mouvementsEntre(ctx, AUJOURDHUI, AUJOURDHUI)).find((x) => x.cle === v.cle);
     assert.ok(ligne, "la ligne du relevé n'est pas rangée : le cas ne mesure rien");
-    const attend = "Ce virement est l'acompte d'un devis : sa facture le justifiera.";
-    assert.deepEqual(await poserMotif(ctx, ligne.id, "pret"), { ok: false, raison: attend });
-    assert.equal((await ligneRecue(ctx, ligne.id))?.refus, attend);
-    await terminerChantier(ctx, r.chantierId);
-    assert.equal((await ligneRecue(ctx, ligne.id))?.refus, "Ce virement paie déjà une facture de Cause.", "la facture née ne justifie pas la ligne");
-    // Née, elle n'est qu'un brouillon : la ligne attend son émission. Sans quoi
-    // le dossier écrirait « émise par Cause » une facture qui ne l'est pas, et
-    // sans ses chiffres (les ventes du dossier ne lisent que les émises).
-    const apres = (await lignesDuReleve(ctx, AUJOURDHUI, AUJOURDHUI)).find((x) => x.id === ligne.id);
-    assert.ok(apres, "la ligne du relevé n'est pas relue : le cas ne mesure rien");
-    assert.equal(apres.factureEmise, null, "un brouillon passe pour une facture émise");
-    assert.equal(ligneAJustifier(apres), true);
+    const justifiee = "Ce virement est l'acompte d'un devis, qui le justifie.";
+    assert.deepEqual(await poserMotif(ctx, ligne.id, "pret"), { ok: false, raison: justifiee });
+    assert.equal((await ligneRecue(ctx, ligne.id))?.refus, justifiee);
+    const relue = async () => {
+      const l = (await lignesDuReleve(ctx, AUJOURDHUI, AUJOURDHUI)).find((x) => x.id === ligne.id);
+      assert.ok(l, "la ligne du relevé n'est pas relue : le cas ne mesure rien");
+      return l;
+    };
+    const avant = await relue();
+    assert.equal(avant.acompteRecu?.devis, r.devis.numeroCommercial, "la ligne ne nomme pas le devis de son acompte");
+    assert.equal(avant.factureEmise, null);
+    assert.equal(ligneAJustifier(avant), false, "la ligne de l'acompte attend encore sa facture");
+    const nee = await terminerChantier(ctx, r.chantierId);
+    assert.equal((await ligneRecue(ctx, ligne.id))?.refus, justifiee, "la facture née change ce qui justifie la ligne");
+    const brouillon = await relue();
+    assert.equal(brouillon.factureEmise, null, "un brouillon passe pour une facture émise");
+    assert.equal(ligneAJustifier(brouillon), false);
+    await emettreFacture(ctx, nee.id, new Date());
+    const emise = await relue();
+    assert.equal(emise.acompteRecu?.devis, r.devis.numeroCommercial, "émise, la facture prend la place de l'acompte : un dossier arrêté relu changerait de pièce");
+    assert.equal(emise.factureEmise, null);
   });
 
   console.log("\n=== Sa planche du 19 décembre : la remise de chèque, et l'acompte noté avant la facture ===\n");
@@ -540,11 +550,22 @@ async function main() {
     assert.deepEqual(await confirmerAcompte(ctx, v.id, acompte), note("chantier", "virement"));
     const [n] = (await acomptesDuChantier(ctx, b.chantierId)).notes;
     assert.ok(n, "l'acompte n'a pas été noté : le cas ne mesure rien");
+    // L'aperçu dit, avant, ce qui restera : le devis, et pourquoi.
+    const apercu = await apercuSuppressionClient(ctx, b.clientId);
+    assert.deepEqual(
+      apercu?.pieces.filter((p) => p.quoi === "devis-d-un-acompte").map((p) => p.designation),
+      [`n° ${b.devis.numeroCommercial}`],
+      "l'aperçu de l'effacement ne dit pas que le devis de l'acompte reste"
+    );
     const rapport = await effacerClient(ctx, b.clientId);
     assert.ok(rapport, "l'effacement du client a été refusé");
     assert.deepEqual((await acomptesDuChantier(ctx, b.chantierId)).notes.map((x) => x.id), [n.id], "l'acompte reçu est parti avec le client");
     const liens = await liensDuVirement(ctx, v.id);
     assert.deepEqual([liens.etat, liens.paiement_id], ["confirme", n.id], "le virement a quitté l'acompte qu'il a apporté");
+    // Son devis, jamais accepté, le justifie (« Acompte du devis n° … »,
+    // migration 0255) : il reste avec lui.
+    const garde = await lire<{ id: string }>(ctx, "SELECT id FROM devis WHERE numero_commercial = $1", [b.devis.numeroCommercial]);
+    assert.deepEqual(garde.map((d) => d.id), [b.devis.id], "le devis qui justifie l'acompte est parti avec le client");
   });
 
   await pool.end();

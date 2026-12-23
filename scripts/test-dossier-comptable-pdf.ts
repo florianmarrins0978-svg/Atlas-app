@@ -61,8 +61,8 @@ async function pdfVide(): Promise<Uint8Array> {
   return d.save();
 }
 
-const COMPTES = { ventes: "706", clients: "411", tvaCollectee: "44571", tvaEnAttente: "44574", tvaDeductible: "44566", tvaImmobilisations: "44562", tvaAutoliquidee: "4452", apport: "108" };
-const COMPTE: Partial<Record<CleCompta, string>> = { carburant: "6061", materiaux: "601", aClasser: "471", impots: "635", prelevement: "108", loyer: "6132", clients: "411", apport: "108", repas: "6256", remboursement: "471" };
+const COMPTES = { ventes: "706", clients: "411", acomptesRecus: "4191", tvaCollectee: "44571", tvaEnAttente: "44574", tvaDeductible: "44566", tvaImmobilisations: "44562", tvaAutoliquidee: "4452", apport: "108" };
+const COMPTE: Partial<Record<CleCompta, string>> = { carburant: "6061", materiaux: "601", aClasser: "471", impots: "635", prelevement: "108", loyer: "6132", clients: "411", acomptesRecus: "4191", apport: "108", repas: "6256", remboursement: "471" };
 
 /** Une ligne du dossier ; ce qui n'est pas dit est ce qu'une ligne sans pièce porte. */
 function ligne(l: { jour: string; libelle: string; sens: "entree" | "sortie"; montant: string } & Partial<LignePourLeDossier>): LignePourLeDossier {
@@ -112,12 +112,13 @@ const composer = (lignes: LignePourLeDossier[], autour: Partial<DonneesDossier> 
     gardeJusquAu: "2036-10-31",
     lignes,
     ventes: SANS_VENTES,
+    annulations: [],
     comptes: COMPTES,
     exigibilite: "encaissements",
     franchise: false,
     enAttente: 0,
     // Sans règlement noté : ce que les lignes des clients apportent.
-    encaisse: encaisseDuDossier([], lignes),
+    encaisse: encaisseDuDossier([], lignes, []),
     ...autour,
   });
 const dossier = async (lignes: LignePourLeDossier[], autour: Partial<DonneesDossier> = {}) => (await composer(lignes, autour)).pdf;
@@ -180,8 +181,8 @@ const pageDe = (pages: PageLue[], titre: string) => pages.find((p) => p.texte.st
 const OCTOBRE: FenetreDuDossier = { du: "2026-10-01", au: "2026-10-31", debut: null, apres: null, jusqua: null };
 
 const FACTURES: FactureDuDossier[] = [
-  { numero: "F-2026-038", date: "2026-09-17", emiseLe: null, client: "M. Lefèvre", chantier: "Création de massif", parTaux: [{ taux: "10.00", ht: 234000, tva: 23400 }], ht: 234000, tva: 23400, ttc: 257400, avoirs: [], paiements: [{ id: "p38", date: "2026-10-08", saisiLe: null, montant: 257400, moyen: "virement", numero: null }] },
-  { numero: "F-2026-041", date: "2026-10-05", emiseLe: null, client: "Mairie de Cholet", chantier: "Élagage des platanes", parTaux: [{ taux: "20.00", ht: 315000, tva: 63000 }], ht: 315000, tva: 63000, ttc: 378000, avoirs: [], paiements: [{ id: "p41", date: "2026-10-20", saisiLe: null, montant: 378000, moyen: "virement", numero: null }] },
+  { numero: "F-2026-038", date: "2026-09-17", emiseLe: null, client: "M. Lefèvre", chantier: "Création de massif", parTaux: [{ taux: "10.00", ht: 234000, tva: 23400 }], ht: 234000, tva: 23400, ttc: 257400, avoirs: [], paiements: [{ id: "p38", date: "2026-10-08", saisiLe: null, montant: 257400, moyen: "virement", numero: null, figees: null }] },
+  { numero: "F-2026-041", date: "2026-10-05", emiseLe: null, client: "Mairie de Cholet", chantier: "Élagage des platanes", parTaux: [{ taux: "20.00", ht: 315000, tva: 63000 }], ht: 315000, tva: 63000, ttc: 378000, avoirs: [], paiements: [{ id: "p41", date: "2026-10-20", saisiLe: null, montant: 378000, moyen: "virement", numero: null, figees: null }] },
   {
     numero: "F-2026-042",
     date: "2026-10-12",
@@ -196,7 +197,7 @@ const FACTURES: FactureDuDossier[] = [
     tva: 37000,
     ttc: 367000,
     avoirs: [{ numero: "AV-2026-001", date: "2026-10-28", saisiLe: null, parTaux: [{ taux: "20.00", ht: 10000, tva: 2000 }], ht: 10000, tva: 2000, ttc: 12000 }],
-    paiements: [{ id: "p42", date: "2026-10-25", saisiLe: null, montant: 100000, moyen: "virement", numero: null }],
+    paiements: [{ id: "p42", date: "2026-10-25", saisiLe: null, montant: 100000, moyen: "virement", numero: null, figees: null }],
   },
 ];
 
@@ -312,6 +313,41 @@ async function main() {
     assert.doesNotMatch(page.texte, /dont TVA/);
     const franchise = tout(await lirePages(await dossier([martin], { franchise: true })));
     assert.match(franchise, /TVA autoliquidée due au 4452, non déduite en franchise\./);
+  });
+
+  // Son choix C du 22 décembre 2026 (`appli/soignee/annulations-sur-le-pdf.html`).
+  const annulee = (a: Partial<DonneesDossier["annulations"][number]> = {}) => ({ facture: "F-2026-030", jour: "2026-10-09", client: "Mme Durand", quoi: "Acompte par chèque, dossier de septembre", compte: "5112", montant: 60000, reste: 180000, ...a });
+  const TETE_DES_ANNULATIONS = "Les annulations N° RETIRÉ LE CLIENT, PAIEMENT COMPTE MONTANT RESTE DÛ";
+  await test("un règlement annulé se lit au registre des ventes, et le sommaire y mène, sans toucher les quatre chiffres", async () => {
+    const deux = await composer(lignes, { ventes, annulations: [annulee(), annulee({ facture: "F-2026-031", client: "M. Reste", quoi: "Acompte en espèces, dossier de novembre, dont 60,00 € au 108", compte: "530", montant: 10000, reste: 0 })] });
+    const lus = await lirePages(deux.pdf);
+    const r = lus.find((p) => p.texte.startsWith("Registre des ventes 706"))!;
+    assert.ok(r.texte.includes(`${TETE_DES_ANNULATIONS} F-2026-030 09/10/2026 Mme Durand Acompte par chèque, dossier de septembre 5112 -600,00 € 1 800,00 €`), r.texte);
+    assert.match(r.texte, /F-2026-031 09\/10\/2026 M\. Reste Acompte en espèces, dossier de novembre, dont 60,00 € au 108 530 -100,00 € 0,00 €/);
+    const lien = lus[0].liens.find((k) => k.texte.startsWith("Les annulations"));
+    assert.equal(lien?.texte, `Les annulations 2 -700,00 € ${r.numero}`);
+    assert.equal(lien?.vers, r.numero);
+    const chiffres = (t: string) => /FACTURÉ HORS TAXE .* DÉPENSES -[\d ,]+€/.exec(t)?.[0];
+    assert.ok(chiffres(lus[0].texte));
+    assert.equal(chiffres(lus[0].texte), chiffres((await lirePages((await composer(lignes, { ventes })).pdf))[0].texte), "une annulation a changé un chiffre de la première page");
+    assert.deepEqual((await textesGris(deux.pdf)).grises, []);
+  });
+
+  await test("un dossier sans vente mais avec une annulation a son registre ; sans annulation, le PDF n'en dit rien", async () => {
+    const lus = await lirePages(await dossier([], { annulations: [annulee()] }));
+    const r = lus.find((p) => p.texte.startsWith("Registre des ventes 706"));
+    assert.ok(r?.texte.includes(TETE_DES_ANNULATIONS));
+    assert.doesNotMatch(r!.texte, /Total/, "un registre sans vente porte un total à zéro");
+    assert.doesNotMatch(r!.texte, /l'onglet Ventes/, "la facture d'un autre dossier n'est pas dans l'onglet Ventes");
+    assert.doesNotMatch(texte, /Les annulations/);
+  });
+
+  await test("quand le registre déborde, le sommaire mène à la page où commencent les annulations", async () => {
+    const longues = Array.from({ length: 40 }, (_, i) => ({ ...ventes.periode[0]!, numero: `F-2026-${100 + i}` }));
+    const lus = await lirePages(await dossier([], { ventes: { periode: longues, avant: [] }, annulations: [annulee()] }));
+    const page = lus.find((p) => p.texte.includes(TETE_DES_ANNULATIONS))!;
+    assert.match(page.texte, /^Registre des ventes, suite/);
+    assert.equal(lus[0].liens.find((k) => k.texte.startsWith("Les annulations"))?.vers, page.numero);
   });
 
   await test("le registre des ventes compte les avoirs, les règlements, et les factures d'avant payées pendant", async () => {

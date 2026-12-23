@@ -21,6 +21,7 @@ import { jourDeRangement, rangerParNom } from "@/lib/bandes-clients";
 import { dateAbregee, jourIso } from "@/lib/jour";
 import { aHiverner } from "@/lib/hivernage";
 import { avoirsDesFactures } from "./avoirs";
+import { facturesDAcompteDesChantiers } from "./factures-d-acompte";
 import { receptionEnMots, type ReceptionLisible } from "@/lib/reception-facture";
 import { categorieDuClient, type CategorieClient } from "../../lib/civilite";
 import {
@@ -494,6 +495,23 @@ export async function chargerFicheClient(ctx: Ctx, clientId: string): Promise<Fi
         // rien à ouvrir, et « pas encore ouverte » accuserait le client d’un
         // envoi qui n’a pas eu lieu.
         reception: receptionParFacture.get(f.id),
+      })),
+      // Ses factures d'acompte (0256) : des factures parties chez lui, que sa
+      // fiche range avec les autres et que son dossier emporte.
+      ...(await facturesDAcompteDesChantiers(
+        tx,
+        ids,
+        ids.length
+          ? (await tx.select({ id: factures.id }).from(factures).where(inArray(factures.chantierId, ids))).map((f) => f.id)
+          : []
+      )).map((f) => ({
+        id: f.id,
+        titre: `n° ${f.numero}`,
+        precision: dateAbregee(f.date),
+        jour: f.date,
+        objet: "Facture d’acompte",
+        montant: f.totalTtc,
+        href: `/api/factures/acompte/${f.id}/pdf`,
       })),
     ]);
 

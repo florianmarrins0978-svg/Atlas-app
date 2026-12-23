@@ -83,13 +83,14 @@ export default async function TvaCollecteePage({
                 sous: [
                   // Le numéro seul, comme sur la planche : « Facture » devant le coupait
                   // en deux lignes. Un avoir, lui, se nomme : ce n'est pas la facture.
-                  l.motif === "avoir" ? `Avoir ${l.numeroCommercial}` : l.numeroCommercial,
+                  // Un acompte reçu avant sa facture se justifie par son devis.
+                  l.motif === "avoir" ? `Avoir ${l.numeroCommercial}` : l.motif === "acompte" ? `Acompte ${l.numeroCommercial}` : l.numeroCommercial,
                   `le ${jourCourt(l.dateEmission, aujourdHui)}`,
                 ],
                 // Une ligne d'avoir ne s'ouvre pas sur la facture : la
                 // visionneuse titrerait la facture du numéro de l'avoir.
                 href:
-                  l.motif === "avoir"
+                  l.motif === "avoir" || l.factureId === null
                     ? undefined
                     : visionneuseDeLaFacture({ id: l.factureId, numeroCommercial: l.numeroCommercial }),
                 parts: l.parts.map((p) => ({ taux: p.taux, montant: p.ttc, tva: p.tva })),

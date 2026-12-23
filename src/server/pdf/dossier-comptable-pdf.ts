@@ -1,5 +1,6 @@
 import { LineCapStyle, PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage, type PDFEmbeddedPage } from "pdf-lib";
 import { nombreAccorde } from "@/lib/accord";
+import type { AnnulationAuRegistre } from "@/lib/annulations-au-registre";
 import { charte } from "@/lib/chartes";
 import { couleursDocument } from "@/lib/design-tokens";
 import { logger } from "../logger";
@@ -11,7 +12,7 @@ import { couleurDe, nomCategorie, type CleCompta } from "@/lib/categories-compta
 import { colonneDuPaiement, ecritSurSonCompte, estUneDepense, libelleAvecLApport, ordreDesCategories, tauxDuRegistre, tauxEnMots, tvaAuTaux, type LigneComptable, type RangDuRegistre } from "@/lib/dossier-du-comptable";
 import { mentionFranchise } from "@/lib/franchise-tva";
 import { motDuTicket } from "@/lib/achat-tva";
-import { libelleMotif, suiteDeLaPiece, ecartSignale, totalSigne, type Categorie, type Ecart, type Motif } from "@/lib/pour-mon-comptable";
+import { libelleMotif, motDeLAcompte, suiteDeLaPiece, ecartSignale, totalSigne, type Categorie, type Ecart, type Motif } from "@/lib/pour-mon-comptable";
 import { duJourAuJour, duJourAuJourEnEntier, jourDeLettre, jourEtMoisEnChiffres, jourNumerique } from "@/lib/jour";
 import { periodeDuDossier } from "@/lib/acces-comptable";
 import { enCapitale, enMinuscule } from "@/lib/capitale";
@@ -64,6 +65,8 @@ export type PieceDeLaLigne =
     }
   | { genre: "facture"; societe: string; nom: string; totalTtc: string | null; fichier: Fichier | null }
   | { genre: "facture-emise"; numero: string }
+  /** Un acompte reçu avant sa facture : son devis le justifie (vague 2 des acomptes). */
+  | { genre: "acompte"; devis: string }
   /** Une facture faite hors de Cause (migration 0150) : son total lu, ou tapé, et son fichier. */
   | { genre: "facture-hors-atlas"; sortie?: boolean; totalTtc: string | null; fichier: Fichier | null };
 
@@ -91,7 +94,9 @@ export type DonneesDossier = {
   lignes: LignePourLeDossier[];
   /** Le registre (`registreDesVentes`) : les ventes de la période, et celles d'avant payées pendant. */
   ventes: { periode: RangDuRegistre[]; avant: RangDuRegistre[] };
-  /** Ce que ses clients ont payé pendant le dossier, en centimes, tous moyens confondus (`encaisseDuDossier`). */
+  /** Les règlements d'un dossier arrêté, retirés depuis (`annulationsAuRegistre`). */
+  annulations: AnnulationAuRegistre[];
+  /** Ce que ses clients ont payé pendant le dossier, en centimes, tous moyens confondus, annulations retirées (`encaisseDuDossier`). */
   encaisse: number;
   /** Les numéros que le registre et les phrases citent, tels que Réglages les donne. */
   comptes: Record<"ventes" | "clients" | "tvaCollectee" | "tvaEnAttente" | "tvaDeductible" | "tvaImmobilisations" | "tvaAutoliquidee" | "apport", string>;
@@ -480,6 +485,7 @@ function rangsDeLaPiece(piece: PieceDeLaLigne, p: Polices): Rang[] | null {
     case "facture-hors-atlas":
       return [nom(piece.sortie ? "Facture du fournisseur" : "Facture faite hors de Cause"), { genre: "blanc", h: 5 }, totalTtc(piece.totalTtc)];
     case "facture-emise":
+    case "acompte":
       return null;
   }
 }
@@ -525,6 +531,8 @@ function nomDeLaPiece(piece: PieceDeLaLigne): string {
       return piece.sortie ? "Facture du fournisseur" : "Facture faite hors de Cause";
     case "facture-emise":
       return `Facture ${piece.numero}`;
+    case "acompte":
+      return motDeLAcompte(piece);
   }
 }
 
@@ -558,6 +566,12 @@ function planifier(l: LignePourLeDossier, p: Polices, vignette: Embarque | null)
       { t: nomDeLaPiece(l.piece), police: p.gras, teinte: ENCRE },
       ...(suite ? [{ t: suite, police: p.gras, teinte: teinteDeLaSuite }] : []),
       { t: ", émise par Cause", police: p.sans, teinte: ENCRE },
+    ];
+  } else if (l.piece?.genre === "acompte") {
+    phrase = [
+      { t: nomDeLaPiece(l.piece), police: p.gras, teinte: ENCRE },
+      ...(suite ? [{ t: suite, police: p.gras, teinte: teinteDeLaSuite }] : []),
+      { t: ", reçu avant la facture", police: p.sans, teinte: ENCRE },
     ];
   } else if (!l.piece && l.ticketPerdu) {
     phrase = [{ t: "Ticket perdu, mention validée. TVA non déduite.", police: p.oblique, teinte: SORTIE }];
@@ -829,7 +843,7 @@ function tableau<T>(c: Composition, flux: Flux, suite: () => void, titre: string
 }
 
 /** Les sections du dossier, dans son ordre, telles que la première page les annonce. */
-type Section = { cle: CleCompta | "perdus" | "photos"; compte: string; nom: string; pastille: Teinte | null; pieces: string; total: string; teinte: Teinte };
+type Section = { cle: CleCompta | "annulations" | "perdus" | "photos"; compte: string; nom: string; pastille: Teinte | null; pieces: string; total: string; teinte: Teinte };
 
 function couverture(c: Composition, d: DonneesDossier, sections: Section[], pageDe: Map<Section["cle"], PDFPage>) {
   const { p } = c;
@@ -901,7 +915,8 @@ function couverture(c: Composition, d: DonneesDossier, sections: Section[], page
   const ventes = d.ventes.periode;
   const quatre: [string, string, Teinte][] = [
     ["Facturé hors taxe", euros(somme(ventes, (v) => v.ht)), ENCRE],
-    ["Encaissé", signeDuTotal(d.encaisse, "entree"), ENTREE],
+    // Plus d'annulations que de règlements : l'encaissé du dossier est une sortie.
+    ["Encaissé", signeDuTotal(Math.abs(d.encaisse), d.encaisse < 0 ? "sortie" : "entree"), d.encaisse < 0 ? SORTIE : ENTREE],
     ["Reste dû", euros(somme(ventes, (v) => v.reste)), ENCRE],
     ["Dépenses", signeDuTotal(somme(d.lignes.filter(estUneDepense), (l) => l.ttc), "sortie"), SORTIE],
   ];
@@ -957,8 +972,13 @@ function couverture(c: Composition, d: DonneesDossier, sections: Section[], page
   poserLignes(flux.page, fin, MARGE, flux.y - 18, 9.5, 13);
 }
 
-/** Le registre des ventes (son choix 1) : une ligne par facture de la période, puis celles d'avant payées pendant. */
-function registre(c: Composition, d: DonneesDossier): PDFPage {
+/**
+ * Le registre des ventes (son choix 1) : une ligne par facture de la période,
+ * puis celles d'avant payées pendant, puis les règlements annulés (son choix C
+ * du 22 décembre 2026). Rend sa première page, et celle où commencent les
+ * annulations : le sommaire mène à chacune.
+ */
+function registre(c: Composition, d: DonneesDossier): { premiere: PDFPage; annulations: PDFPage | null } {
   const { p } = c;
   const { periode, avant } = d.ventes;
   const taux = d.franchise ? [] : tauxDuRegistre(periode);
@@ -1010,7 +1030,8 @@ function registre(c: Composition, d: DonneesDossier): PDFPage {
       { titre: "Payée le", x: xPayee, aDroite: true },
       { titre: "Reste dû", x: xReste, aDroite: true },
     ],
-    [...periode, null],
+    // Sans vente de la période, un total à zéro n'annoncerait rien : restent les tableaux d'après.
+    periode.length > 0 ? [...periode, null] : [],
     (r) => (r === null ? 22 : 28),
     (r, pg, yb) => {
       if (r === null) {
@@ -1062,10 +1083,46 @@ function registre(c: Composition, d: DonneesDossier): PDFPage {
       ecrireADroite(pg, euros(r.reste), xReste, yb, p.sans, 8.5, r.reste > 0 ? SORTIE : ENCRE);
     }
   );
-  const fin = enLignes([{ t: "Chaque facture se retrouve sous son numéro dans l'onglet Ventes de l'Excel et dans le FEC.", police: p.sans, teinte: ENCRE }], 9, UTILE);
-  if (flux.y - 18 - 12 * fin.length < BAS) suite();
-  poserLignes(flux.page, fin, MARGE, flux.y - 18, 9, 12);
-  return page;
+  flux.y -= 6;
+  const xQuoi = xClient + 34;
+  const xCompte = xPayee - 74;
+  let annulations: PDFPage | null = null;
+  tableau(
+    c,
+    flux,
+    suite,
+    "Les annulations",
+    [
+      { titre: "N°", x: MARGE, aDroite: false },
+      { titre: "Retiré le", x: xDate, aDroite: false },
+      { titre: "Client, paiement", x: xQuoi, aDroite: false },
+      { titre: "Compte", x: xCompte, aDroite: true },
+      { titre: "Montant", x: xPayee, aDroite: true },
+      { titre: "Reste dû", x: xReste, aDroite: true },
+    ],
+    // Ce qui est annulé se lit en entier, sur deux lignes s'il le faut : c'est
+    // par lui que le comptable retrouve l'écriture de l'autre dossier.
+    d.annulations.map((a) => ({ ...a, quoi: enLignes([{ t: a.quoi, police: p.sans, teinte: ENCRE }], 8, xCompte - 44 - xQuoi) })),
+    (a) => 18 + 10 * a.quoi.length,
+    (a, pg, yb) => {
+      annulations ??= pg;
+      ecrire(pg, a.facture, MARGE, yb, p.gras, corpsQuiTient(a.facture, p.gras, 8.5, 6, 64), ENCRE, 64);
+      ecrire(pg, jourNumerique(a.jour), xDate, yb, p.sans, 8.5, ENCRE, 54);
+      ecrire(pg, a.client, xQuoi, yb, p.gras, 8.5, ENCRE, xCompte - 44 - xQuoi);
+      poserLignes(pg, a.quoi, xQuoi, yb - 11, 8, 10);
+      ecrireADroite(pg, a.compte, xCompte, yb, p.sans, 8.5);
+      ecrireADroite(pg, signeDuTotal(a.montant, "sortie"), xPayee, yb, p.gras, 8.5, SORTIE);
+      // Un acompte annulé sous son devis : aucune facture ne doit de reste.
+      if (a.reste !== null) ecrireADroite(pg, euros(a.reste), xReste, yb, a.reste > 0 ? p.gras : p.sans, 8.5, a.reste > 0 ? SORTIE : ENCRE);
+    }
+  );
+  // L'onglet Ventes n'a que les factures de la période : celles d'avant n'y sont pas.
+  if (factures.length > 0) {
+    const fin = enLignes([{ t: "Chaque facture de la période se retrouve sous son numéro dans l'onglet Ventes de l'Excel et dans le FEC.", police: p.sans, teinte: ENCRE }], 9, UTILE);
+    if (flux.y - 18 - 12 * fin.length < BAS) suite();
+    poserLignes(flux.page, fin, MARGE, flux.y - 18, 9, 12);
+  }
+  return { premiere: page, annulations };
 }
 
 // ─── Les tickets perdus, après la dernière catégorie ─────────────────────────
@@ -1229,6 +1286,7 @@ function sansSonFichier(piece: PieceDeLaLigne | null): PieceDeLaLigne | null {
     case "facture-hors-atlas":
       return { ...piece, fichier: null };
     case "facture-emise":
+    case "acompte":
       return piece;
   }
 }
@@ -1262,7 +1320,7 @@ export async function composerDossierComptable(donnees: DonneesDossier): Promise
   const lignesDe = (k: CleCompta) => d.lignes.filter((l) => l.cle === k);
   const perdus = d.lignes.filter((l) => l.ticketPerdu);
   const avecUnFichier = d.lignes.filter((l) => fichierDe(l)).length;
-  const aUnRegistre = d.ventes.periode.length + d.ventes.avant.length > 0;
+  const aUnRegistre = d.ventes.periode.length + d.ventes.avant.length + d.annulations.length > 0;
   const sections: Section[] = [
     ...(aUnRegistre
       ? [{ cle: "ventes" as const, compte: d.comptes.ventes, nom: "Registre des ventes", pastille: null, pieces: nombreAccorde(d.ventes.periode.filter((r) => r.genre === "facture").length, "facture", "factures"), total: signeDuTotal(somme(d.ventes.periode, (r) => r.ttc), "entree"), teinte: ENTREE }]
@@ -1272,6 +1330,7 @@ export async function composerDossierComptable(donnees: DonneesDossier): Promise
       const sens = L[0]!.sens;
       return { cle: k, compte: L[0]!.compte, nom: k === "clients" ? "Les paiements des clients" : nomCategorie(k), pastille: COULEUR_CAT[couleurDe(k)], pieces: String(L.length), total: signeDuTotal(somme(L.filter(ecritSurSonCompte), (l) => l.ttc), sens), teinte: sens === "entree" ? ENTREE : SORTIE };
     }),
+    ...(d.annulations.length > 0 ? [{ cle: "annulations" as const, compte: "", nom: "Les annulations", pastille: null, pieces: String(d.annulations.length), total: signeDuTotal(somme(d.annulations, (a) => a.montant), "sortie"), teinte: SORTIE }] : []),
     ...(perdus.length > 0 ? [{ cle: "perdus" as const, compte: "", nom: "Les tickets perdus", pastille: null, pieces: String(perdus.length), total: signeDuTotal(somme(perdus, (l) => l.ttc), "sortie"), teinte: SORTIE }] : []),
     ...(avecUnFichier > 0 ? [{ cle: "photos" as const, compte: "", nom: "Les photos et les factures", pastille: null, pieces: String(avecUnFichier), total: "", teinte: ENCRE }] : []),
   ];
@@ -1279,7 +1338,11 @@ export async function composerDossierComptable(donnees: DonneesDossier): Promise
   // au moment d'écrire leurs numéros.
   const pageDe = new Map<Section["cle"], PDFPage>();
   couverture(c, d, sections, pageDe);
-  if (aUnRegistre) pageDe.set("ventes", registre(c, d));
+  if (aUnRegistre) {
+    const lu = registre(c, d);
+    pageDe.set("ventes", lu.premiere);
+    if (lu.annulations) pageDe.set("annulations", lu.annulations);
+  }
   let derniere: PageDuReleve | null = null;
   for (const k of cles) {
     const lu = categorie(c, d, k, lignesDe(k), liaisons, vignettes);

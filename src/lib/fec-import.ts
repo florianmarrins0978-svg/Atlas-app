@@ -60,7 +60,7 @@ const NOM_JOURNAL: Record<Journal, string> = { VT: "Ventes", HA: "Achats", BQ: "
 
 /** Les numéros des comptes que le dossier emploie hors des catégories de dépenses. */
 export type ComptesDuDossier = Record<
-  "clients" | "fournisseurs" | "banque" | "caisse" | "chequesAEncaisser" | "cartesAEncaisser" | "aClasser" | "apport" | "ventes" | "tvaCollectee" | "tvaEnAttente" | "tvaDeductible" | "tvaAutoliquidee",
+  "clients" | "acomptesRecus" | "fournisseurs" | "banque" | "caisse" | "chequesAEncaisser" | "cartesAEncaisser" | "aClasser" | "apport" | "ventes" | "tvaCollectee" | "tvaEnAttente" | "tvaDeductible" | "tvaAutoliquidee",
   string
 >;
 
@@ -91,7 +91,7 @@ export type EntreeDuFec = {
   /** Les ventes de la période, avoirs compris (`registreDesVentes`). */
   ventes: readonly RangDuRegistre[];
   lignes: readonly LigneComptable[];
-  /** Les règlements notés de la période, tous moyens confondus (`reglementsDuDossier`). */
+  /** Les règlements notés de la période, tous moyens confondus, et les acomptes que leur facture n'a pas encore repris (`reglementsEtAcomptesDuDossier`). */
   reglements: readonly ReglementDuDossier[];
   /**
    * Les règlements retirés après l'arrêt du dossier qui les avait rangés,
@@ -99,6 +99,13 @@ export type EntreeDuFec = {
    * caisse n'avait plus pour rendre des espèces, en centimes (`marcheDeLaCaisse`).
    */
   corrections: readonly (Correction & { apport: number })[];
+  /**
+   * La facture d'acompte de chaque acompte qui en a une (migration 0256), par
+   * son règlement : sa pièce au FEC. Sa réponse du 22 décembre 2026 à la
+   * question 14 : *« Met le numéro que tu penses être le bon, elle pourra le
+   * changer »*.
+   */
+  facturesDAcompte: ReadonlyMap<string, { numero: string; date: string }>;
 };
 
 export const COLONNES_FEC = [
@@ -164,7 +171,9 @@ export function ecrituresDuDossier(e: EntreeDuFec, intitule: (compte: string, cl
   // du dossier, et ce qu'une ligne de la banque apporte au-delà d'eux.
   const recusDe = new Map<string, { jour: string; montant: number }[]>();
   const recu = (numero: string, jour: string, montant: number) => recusDe.set(numero, [...(recusDe.get(numero) ?? []), { jour, montant }]);
-  for (const r of e.reglements) recu(r.facture.numero, r.jour, r.montant);
+  // Un acompte entre au 4191 : la facture ne le reçoit qu'à son émission, quand elle le reprend.
+  for (const r of e.reglements) if (r.acompte === null) recu(r.facture.numero, r.jour, r.montant);
+  for (const v of e.ventes) for (const a of v.acomptes) recu(v.numero, v.date, a.ttc);
   for (const l of e.lignes) if (l.facture && surplusDeLaLigne(l) !== 0) recu(l.facture.numero, l.jour, surplusDeLaLigne(l));
   const lettreDeLaFacture = new Map<string, { lettre: string; date: string }>();
   for (const v of e.ventes.filter((r) => r.genre === "facture")) {
@@ -191,6 +200,28 @@ export function ecrituresDuDossier(e: EntreeDuFec, intitule: (compte: string, cl
         { compte: C.ventes, credit: ht },
         ...tva.map((t) => ({ compte: tvaDeVente, libEcriture: `Facture ${v.numero}, ${v.client}, TVA ${tauxDuFec(t.taux)}`, credit: t.tva })),
       ]);
+      // **Elle reprend ses acomptes** (question 12 au comptable, schéma de
+      // son choix « 1 », 22 décembre 2026) : leur base quitte le 4191 pour le
+      // 411, et leur TVA, déjà due le jour reçu, sort de celle de la facture
+      // pour n'être pas déclarée deux fois.
+      if (v.acomptes.length > 0) {
+        const ht = v.acomptes.reduce((s, a) => s + (e.franchise ? a.ttc : a.ht), 0);
+        const tvaReprise = e.franchise ? 0 : v.acomptes.reduce((s, a) => s + a.tva, 0);
+        ecrire("OD", v.date, v.numero, v.date, `Acomptes repris par la facture ${v.numero}, ${v.client}`, [
+          { compte: C.acomptesRecus, aux, auxLib: v.client, debit: ht },
+          { compte: tvaDeVente, debit: tvaReprise },
+          { ...client, credit: ht + tvaReprise },
+        ]);
+      }
+      // Soldée par ses seuls acomptes, la facture rend due à son émission la
+      // TVA que le devis n'avait pas dite : l'écran TVA la déclare ce jour-là.
+      const ecart = e.franchise || e.exigibilite !== "encaissements" ? 0 : v.tvaDueALEmission;
+      if (ecart !== 0) {
+        ecrire("OD", v.date, v.numero, v.date, `TVA due à l'émission de la facture ${v.numero}, ${v.client}`, [
+          { compte: C.tvaEnAttente, debit: Math.max(ecart, 0), credit: Math.max(-ecart, 0) },
+          { compte: C.tvaCollectee, credit: Math.max(ecart, 0), debit: Math.max(-ecart, 0) },
+        ]);
+      }
     } else {
       // Un avoir retire : ses montants sont négatifs dans le registre, ses
       // écritures passent de l'autre côté, toujours positives.
@@ -209,6 +240,21 @@ export function ecrituresDuDossier(e: EntreeDuFec, intitule: (compte: string, cl
 
   // ─── Les règlements notés, chacun au compte par lequel il entre (`cle`), au jour où il est reçu.
   for (const r of e.reglements) {
+    // **Un acompte reçu avant sa facture** : au 4191, sa TVA due le jour même,
+    // sous les deux régimes (CGI art. 269-2-a et c).
+    if (r.acompte !== null) {
+      const tvaAcompte = e.franchise ? 0 : r.acompte.tva;
+      // Sa pièce : sa facture d'acompte quand il en a une, à son jour à elle
+      // (CGI art. 289, I-1-c : c'est elle qui le facture) ; sinon le devis qui
+      // a figé sa TVA. L'écriture reste au jour reçu, où la TVA est due.
+      const piece = e.facturesDAcompte.get(r.id);
+      ecrire(JOURNAL_DU_COMPTE[r.cle], r.jour, piece ? piece.numero : r.facture.numero, piece ? piece.date : r.jour, libelleDuReglement(r), [
+        { compte: C[r.cle], debit: r.montant },
+        { compte: C.acomptesRecus, aux: codeDuTiers(r.facture.client), auxLib: r.facture.client, credit: r.montant - tvaAcompte },
+        { compte: C.tvaCollectee, credit: tvaAcompte },
+      ]);
+      continue;
+    }
     const lettre = lettreDuClient(r.facture.numero);
     const part = partDue(r.facture);
     ecrire(JOURNAL_DU_COMPTE[r.cle], r.jour, r.facture.numero, r.jour, libelleDuReglement(r), [
@@ -240,8 +286,19 @@ export function ecrituresDuDossier(e: EntreeDuFec, intitule: (compte: string, cl
       continue;
     }
     const client: Mouvement = { compte: C.clients, aux: codeDuTiers(c.client), auxLib: c.client };
-    const part = !e.franchise && e.exigibilite === "encaissements" ? c.tva : 0;
     const rendu = c.montant - c.apport;
+    // Un acompte que sa facture n'a pas repris sort du 4191, sa TVA figée avec lui.
+    if (c.acompteHt !== null) {
+      const tvaAcompte = e.franchise ? 0 : c.tva;
+      ecrire(JOURNAL_DU_COMPTE[c.compte], c.jour, c.facture, c.jour, lib, [
+        { compte: C.acomptesRecus, aux: codeDuTiers(c.client), auxLib: c.client, debit: c.montant - tvaAcompte },
+        { compte: C.tvaCollectee, debit: tvaAcompte },
+        { compte: C[c.compte], credit: rendu },
+        { compte: C.apport, credit: c.apport },
+      ]);
+      continue;
+    }
+    const part = !e.franchise && e.exigibilite === "encaissements" ? c.tva : 0;
     ecrire(JOURNAL_DU_COMPTE[c.compte], c.jour, c.facture, c.jour, lib, [
       { ...client, debit: rendu },
       { compte: C[c.compte], credit: rendu },
@@ -389,8 +446,8 @@ const JOURNAL_DU_COMPTE: Record<CleDuMoyen, Journal> = { banque: "BQ", chequesAE
  * noté, au FEC comme sur son relevé. Il dit d'où vient l'argent, comme le
  * libellé de la banque pour une ligne.
  */
-export function libelleDuReglement(r: Pick<ReglementDuDossier, "moyen" | "numero"> & { facture: { client: string } }): string {
-  return `${reglementEnMots(r.moyen, r.numero)}, ${r.facture.client}`;
+export function libelleDuReglement(r: Pick<ReglementDuDossier, "moyen" | "numero" | "acompte"> & { facture: { client: string } }): string {
+  return `${reglementEnMots(r.acompte === null ? "Règlement" : "Acompte", r.moyen, r.numero)}, ${r.facture.client}`;
 }
 
 /**
@@ -398,27 +455,33 @@ export function libelleDuReglement(r: Pick<ReglementDuDossier, "moyen" | "numero
  * ce qu'elle annule, et de quand, pour que le comptable retrouve l'écriture
  * du dossier arrêté qu'elle défait.
  */
-export function libelleDeLAnnulation(c: Pick<Correction, "moyen" | "numero" | "jourDOrigine" | "client">): string {
-  const mots = reglementEnMots(c.moyen, c.numero);
-  return `Annulation du ${enMinuscule(mots)} du ${jourNumerique(c.jourDOrigine)}, ${c.client}`;
+export function libelleDeLAnnulation(c: Pick<Correction, "moyen" | "numero" | "jourDOrigine" | "client" | "surSonDevis">): string {
+  const mots = reglementEnMots(c.surSonDevis ? "Acompte" : "Règlement", c.moyen, c.numero);
+  const article = c.surSonDevis ? "de l'" : "du ";
+  return `Annulation ${article}${enMinuscule(mots)} du ${jourNumerique(c.jourDOrigine)}, ${c.client}`;
 }
 
-/** « Règlement par chèque n° 1234567 » : ce que le comptable lit sur la ligne du règlement. */
-function reglementEnMots(moyen: MoyenDePaiement | null, numero: string | null): string {
+/** « Règlement par chèque n° 1234567 », « Acompte par virement » : ce que le comptable lit sur sa ligne. */
+function reglementEnMots(quoi: "Règlement" | "Acompte", moyen: MoyenDePaiement | null, numero: string | null): string {
+  return `${quoi}${moyenDuReglement(moyen, numero)}`;
+}
+
+/** « par chèque n° 1234567 », « en espèces », avec ce qui l'attache au nom du règlement, au FEC comme au registre du PDF. */
+export function moyenDuReglement(moyen: MoyenDePaiement | null, numero: string | null): string {
   switch (moyen) {
     case "virement":
-      return "Règlement par virement";
+      return " par virement";
     case "cheque":
-      return numero ? `Règlement par chèque n° ${numero}` : "Règlement par chèque";
+      return numero ? ` par chèque n° ${numero}` : " par chèque";
     case "carte":
-      return "Règlement par carte";
+      return " par carte";
     case "especes":
-      return "Règlement en espèces";
+      return " en espèces";
     case "avance_immediate":
-      return "Règlement par l'avance immédiate";
+      return " par l'avance immédiate";
     case "autre":
     case null:
-      return "Règlement, moyen non dit";
+      return ", moyen non dit";
   }
 }
 

@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas — Une batterie pour les sessions 1, 5, 6, 8 et la 2 : les acomptes et les annulations réunis</title>
+<style>
+  :root{
+    --ground:#f5f3ee; --surface:#faf9f5; --raised:#ece9e1;
+    --ink:#1c1c1a; --ink-soft:#4a4a44; --muted:#8a8578;
+    --accent:#2f3b2f; --alert:#b5562a; --line:rgba(28,28,26,0.13);
+    --serif:Georgia,'Times New Roman',serif;
+    --sans:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --ground:#161815; --surface:#1d201c; --raised:#252924;
+      --ink:#eae7df; --ink-soft:#c2bdb1; --muted:#948f83;
+      --accent:#9fbd82; --alert:#e0885a; --line:rgba(234,231,223,0.17);
+    }
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);
+    line-height:1.65;}
+  main{max-width:44rem;margin:0 auto;padding:2.5rem 1.2rem 5rem;}
+  h1,h2,h3,h4{font-family:var(--serif);font-weight:600;line-height:1.2;
+    text-wrap:balance;margin:2rem 0 0.6rem;scroll-margin-top:1rem;}
+  h1{font-size:2rem;margin-top:0;}
+  h2{font-size:1.5rem;padding-top:1.2rem;border-top:1px solid var(--line);}
+  h3{font-size:1.12rem;}
+  h4{font-size:1rem;}
+  p{margin:0 0 0.9rem;}
+  a{color:var(--accent);text-underline-offset:3px;}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px;}
+  ul,ol{margin:0 0 1rem;padding-left:1.3rem;}
+  li{margin-bottom:0.4rem;}
+  li::marker{color:var(--muted);}
+  /* Le sommaire : des cibles larges, confortables au doigt sur téléphone. */
+  ol li a{display:inline-block;padding:0.15rem 0;}
+  blockquote{margin:1rem 0;padding:0.85rem 1.05rem;background:var(--raised);
+    border-left:3px solid var(--accent);border-radius:0 10px 10px 0;color:var(--ink-soft);}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:0.87em;
+    background:var(--raised);padding:0.1rem 0.35rem;border-radius:5px;}
+  hr{border:0;border-top:1px solid var(--line);margin:2rem 0;}
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;
+    background:var(--surface);margin:0 0 1.2rem;}
+  table{border-collapse:collapse;width:100%;font-size:0.92rem;min-width:22rem;}
+  th,td{text-align:left;padding:0.55rem 0.8rem;border-bottom:1px solid var(--line);
+    vertical-align:top;}
+  th{font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;
+    color:var(--muted);white-space:nowrap;}
+  tr:last-child td{border-bottom:none;}
+  .retour{display:inline-block;font-size:0.76rem;color:var(--muted);
+    text-decoration:none;margin:-0.3rem 0 1rem;}
+  .retour:hover{color:var(--accent);text-decoration:underline;}
+</style>
+</head>
+<body>
+<main>
+<h1 id="une-batterie-pour-les-sessions-1-5-6-8-et-la-2--les-acomptes-et-les-annulations-réunis">Une batterie pour les sessions 1, 5, 6, 8 et la 2 : les acomptes et les annulations réunis</h1>
+<p>22 décembre 2026, au soir. Les lots des sessions 1, 5, 6 et 8 et celui des acomptes, mesurés ensemble sur <code>main</code>.</p>
+<h2 id="la-demande">La demande</h2>
+<p><em>« Prend avec toi la 5, 8,1, et la 6 joue une batterie pour vous 4 et n'oublie rien je ne veux pas rejouer de batterie Pask une session n'a pas tout coder ou a oublier de corriger qlqc »</em></p>
+<h2 id="le-verdict">Le verdict</h2>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th>Verdict</th>
+<th>Ce que la correction a supprimé</th>
+<th>Fichier</th>
+</tr></thead><tbody>
+<tr>
+<td>Session 1 (mise en page devis et facture, <code>claude/pensive-allen-yv7gm8</code>)</td>
+<td><strong>Déjà sur <code>main</code></strong> : la batterie commune de 21 h l'y a mise ; sa branche n'a aucun commit que <code>main</code> n'a pas</td>
+<td>rien : rien à reprendre</td>
+<td><code>git merge-base --is-ancestor origin/claude/pensive-allen-yv7gm8 origin/main</code></td>
+</tr>
+<tr>
+<td>Session 6 (quatre choix sans banque, <code>claude/charming-cori-10kc7n</code>)</td>
+<td><strong>Déjà sur <code>main</code></strong>, sauf son dernier commit : une ligne de <code>TODO.md</code> qui disait le lot « en attente », que <code>main</code> dit déjà livré. <strong>Écarté</strong> : il aurait remis une ligne fausse</td>
+<td>rien</td>
+<td><code>TODO.md</code> de <code>main</code>, ligne « quatre-choix-sans-banque »</td>
+</tr>
+<tr>
+<td>Session 8 (heures des rappels, <code>claude/zen-johnson-74d5i5</code>)</td>
+<td><strong>Déjà sur <code>main</code></strong> (migration 0244, <code>de2b16ad7</code>)</td>
+<td>rien</td>
+<td><code>drizzle/0244_heures_des_rappels.sql</code></td>
+</tr>
+<tr>
+<td>Session 5 (les annulations sur le PDF et chez la comptable, <code>claude/fervent-feynman-km6qo1</code>)</td>
+<td><strong>Fusionnée</strong> avec les acomptes</td>
+<td>voir la ligne suivante</td>
+<td></td>
+</tr>
+<tr>
+<td>Un acompte qu'aucune facture n'a repris, annulé après l'arrêt</td>
+<td><strong>Défaut trouvé à la fusion, corrigé à la racine</strong> : il s'annule sous son devis (0255), et le registre du lot 5 lui cherchait une facture. Le PDF du dossier et les deux écrans de la comptable tombaient sur « La facture … manque au dossier ». Une annulation dit désormais si sa pièce est son devis (<code>surSonDevis</code>), lu dans la base par la facture qu'elle lie, pas par le numéro, qu'un devis peut partager avec une facture : ni reste dû, ni facture à ouvrir</td>
+<td>le « Reste dû » et la pastille « Facture » d'une annulation sous son devis</td>
+<td><code>src/lib/annulations-au-registre.ts</code>, <code>src/server/repositories/ecritures-correctives.ts</code>, <code>src/lib/acces-comptable.ts</code>, <code>src/app/comptable/[jeton]/lignes-a-verifier.ts</code>, <code>src/app/comptable/[jeton]/Verification.tsx</code>, <code>src/server/pdf/dossier-comptable-pdf.ts</code></td>
+</tr>
+<tr>
+<td>La facture d'acompte, sur l'allure de la facture</td>
+<td><strong>Corrigé à la fusion avec <code>main</code></strong> : <code>main</code> a donné à la facture sa propre allure (0253) ; la facture d'acompte prenait l'allure d'avant</td>
+<td>l'appel sans document, qui ne compilait plus</td>
+<td><code>src/server/repositories/factures-d-acompte.ts</code></td>
+</tr>
+<tr>
+<td>ARCHITECTURE</td>
+<td>Les paragraphes des acomptes deviennent §760 à §762, après ceux de <code>main</code> ; leurs renvois suivent</td>
+<td>les anciens numéros §756 à §758 des acomptes</td>
+<td><code>ARCHITECTURE.md</code>, <code>HANDOVER.md</code>, <code>docs/lot-acomptes-tva.md</code>, <code>docs/lot-acompte-justifie-la-ligne.md</code></td>
+</tr>
+<tr>
+<td>Le libellé d'un moyen de paiement</td>
+<td><strong>Une seule règle</strong> : <code>moyenDuReglement</code> (lot 5) sert « Règlement » et « Acompte »</td>
+<td>le <code>switch</code> en double de <code>reglementEnMots</code></td>
+<td><code>src/lib/fec-import.ts</code></td>
+</tr>
+</tbody></table></div>
+<h2 id="les-inventaires">Les inventaires</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Liste</th>
+<th>Commande</th>
+<th>Nombre</th>
+</tr></thead><tbody>
+<tr>
+<td>Les branches des quatre sessions, et ce qu'elles ont que <code>main</code> n'a pas</td>
+<td><code>for b in pensive-allen-yv7gm8 fervent-feynman-km6qo1 charming-cori-10kc7n zen-johnson-74d5i5; do git rev-list --count origin/main..origin/claude/$b; done</code></td>
+<td>1 : 0 ; 5 : 6 ; 6 : 1 (la ligne de <code>TODO.md</code>) ; 8 : 0</td>
+</tr>
+<tr>
+<td>Les fichiers en conflit</td>
+<td><code>git diff --name-only --diff-filter=U</code>, aux deux fusions</td>
+<td>6 avec <code>main</code>, 3 avec la session 5</td>
+</tr>
+<tr>
+<td>Les appelants de <code>allureDesDocuments</code></td>
+<td><code>git grep -n "allureDesDocuments(" -- src</code></td>
+<td>6, dont la facture d'acompte, la seule sans document</td>
+</tr>
+<tr>
+<td>Ce qui lit le reste dû d'une annulation</td>
+<td><code>git grep -n -E "(a|n)\.reste\b" -- src/lib/annulations-au-registre.ts src/server/pdf/dossier-comptable-pdf.ts 'src/app/comptable/[jeton]/lignes-a-verifier.ts' src/lib/acces-comptable.ts src/server/repositories/verification-comptable.ts</code></td>
+<td>6 lignes dans 4 fichiers, toutes traitées (la commande d'abord écrite en sortait 9, dont 4 lisaient le reste des ventes : revue, trouvaille 8)</td>
+</tr>
+<tr>
+<td>Ce qui lit les annulations (<code>lireLesCorrections</code>)</td>
+<td><code>git grep -n "lireLesCorrections|correctionsDeLEntreprise" -- src</code></td>
+<td>14 lignes, dont <code>reponsesALArret</code> (<code>pour-mon-comptable.ts</code>), qui reconnaissait l'acompte par <code>acompteHt</code> (revue, trouvaille 3)</td>
+</tr>
+<tr>
+<td>Les écrans que le niveau rend</td>
+<td><code>npm run niveau</code></td>
+<td>7 écrans ; regardés : le lien de la comptable (<code>npm run voir -- /comptable/&lt;jeton&gt; --large</code>) et le PDF du dossier (<code>pdftotext</code>), sur un acompte annulé sous son devis ; les autres, par les suites navigateur de la batterie</td>
+</tr>
+<tr>
+<td>Ce qui emploie les deux types d'annulation</td>
+<td><code>git grep -n "AnnulationDuDossier|AnnulationAuRegistre" -- src</code></td>
+<td>13 lignes hors leur fichier</td>
+</tr>
+<tr>
+<td>Ce qui construit une <code>Correction</code></td>
+<td><code>git grep -ln "acompteHt:" -- src scripts appli</code></td>
+<td>7 fichiers, chacun porte <code>surSonDevis</code> ou le lit de la base</td>
+</tr>
+<tr>
+<td>Le libellé d'un moyen</td>
+<td><code>git grep -n "reglementEnMots(|moyenDuReglement(" -- src</code></td>
+<td>6</td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-que-chaque-modification-peut-casser-ailleurs">Ce que chaque modification peut casser ailleurs</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Modification</th>
+<th>Le même défaut ailleurs</th>
+<th>Qui l'emploie</th>
+<th>Ce qui a été joué</th>
+</tr></thead><tbody>
+<tr>
+<td><code>surSonDevis</code></td>
+<td>toute annulation qui ne nomme pas une facture : seule l'écriture d'un acompte non repris le fait (<code>annulerApresLArretDans</code>, <code>paiements-facture.ts</code>)</td>
+<td>le registre du PDF, l'espace et le lien de la comptable, <code>encaisseDuDossier</code> (qui ne lit que le montant)</td>
+<td><code>test-ecritures-correctives.ts</code> (cas neuf, et un devis qui partage le numéro d'une facture), <code>test-tva-d-un-acompte-db.ts</code> (sous <code>atlas_app</code> : l'annulation se lit sous son devis et le dossier se compose), <code>test-annulations-chez-la-comptable-db.ts</code> (le lien), <code>test-acces-comptable.ts</code> (le cabinet)</td>
+</tr>
+<tr>
+<td><code>reste: number | null</code>, <code>ouvre: string | null</code></td>
+<td>le PDF, <code>annulationsALire</code>, <code>rangsDuDossierEnCours</code></td>
+<td><code>Verification.tsx</code>, <code>RangsDuCabinet.tsx</code> (qui lisait déjà <code>null</code>), sortis par <code>git grep -n "AnnulationALire|RangDuCabinet" -- src/app</code></td>
+<td><code>npx tsx scripts/test-acces-comptable.ts</code>, <code>npx tsx scripts/test-annulations-chez-la-comptable-db.ts</code> ; les écrans : <code>test-annulations-chez-la-comptable-e2e.ts</code>, dans la batterie</td>
+</tr>
+<tr>
+<td>La facture d'acompte sur l'allure de la facture</td>
+<td>les six appelants d'<code>allureDesDocuments</code> : chacun nomme son document</td>
+<td><code>faireLaFactureDAcompte</code></td>
+<td><code>test-facture-d-acompte-db.ts</code>, <code>test-fermeture-compte-db.ts</code></td>
+</tr>
+<tr>
+<td>Les renvois d'ARCHITECTURE</td>
+<td><code>grep -n "§75[678]"</code> dans les fichiers du lot</td>
+<td>la documentation, sortie par <code>git diff $(git merge-base HEAD origin/main) HEAD | grep -E "^\+.*§75[678]"</code></td>
+<td>relu ligne à ligne, et <code>node scripts/md-en-page.mjs</code> sur les deux documents ; aucune suite n'y renvoie : pas vérifié par une suite</td>
+</tr>
+</tbody></table></div>
+<h2 id="la-revue-indépendante">La revue indépendante</h2>
+<p>Le skill <code>revue-des-oublis</code>, sur la fusion entière (<code>origin/main...HEAD</code>).</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Cherché</th>
+<th>Trouvé</th>
+<th>Ce que la session en a fait</th>
+</tr></thead><tbody>
+<tr>
+<td>La facture reconnue par son numéro : <code>git grep -nE "=== c\.facture|=== a\.facture" -- src</code></td>
+<td>1. <code>src/lib/annulations-au-registre.ts:115</code> remettait sur une facture de même numéro l'acompte retiré depuis, sous son devis</td>
+<td><strong>Corrigé</strong> (<code>!c.surSonDevis</code>, même ligne) ; <code>npx tsx scripts/test-ecritures-correctives.ts</code>, saboté rouge</td>
+</tr>
+<tr>
+<td>Les lecteurs des annulations : <code>git grep -n "lireLesCorrections" -- src</code></td>
+<td>3. <code>src/server/repositories/pour-mon-comptable.ts:363</code> reconnaissait l'acompte par <code>acompteHt</code>, vide pour une remise reprise, puis cherchait une facture au numéro du devis</td>
+<td><strong>Corrigé</strong> : <code>surSonDevis</code> (même ligne) ; le commentaire de la clé étrangère, faux depuis 0255, réécrit (<code>pour-mon-comptable.ts:383</code>)</td>
+</tr>
+<tr>
+<td>La porte du lien : <code>sed -n 173,185p src/server/repositories/verification-comptable.ts</code></td>
+<td>4. <code>verification-comptable.ts:181</code> ouvrait la facture qui porterait le numéro d'un devis annulé</td>
+<td><strong>Corrigé</strong> : seule une annulation qui a sa facture l'ouvre (<code>verification-comptable.ts:183</code>). Le cas sans homonyme est joué (<code>test-annulations-chez-la-comptable-db.ts</code>) ; <strong>pas vérifié par une suite</strong> avec un devis et une facture de même numéro : les formats des deux suites se règlent</td>
+</tr>
+<tr>
+<td>Les noms : <code>git grep -n "nomsDesReglements|lireLesNomsDesReglements" -- src</code>, <code>sed -n 540,552p src/server/repositories/paiements-facture.ts</code></td>
+<td>2. Noté sur le chantier ou sur un brouillon, l'acompte retiré ne laisse aucune trace : le PDF et les écrans disaient « Règlement par chèque », le FEC « Annulation de l'acompte »</td>
+<td><strong>Corrigé</strong> : sous son devis, c'est un acompte, au registre (<code>annulations-au-registre.ts:93</code>) comme au FEC (<code>fec-import.ts:459</code>), un seul critère ; montage neuf <code>acompteSousSonDevisAnnule</code> ; <code>npx tsx scripts/test-annulations-chez-la-comptable-db.ts</code> 7 sur 7, saboté rouge deux fois</td>
+</tr>
+<tr>
+<td>Ce que le FEC nomme : <code>git grep -n -i "facturesDAcompte" -- src/server/dossier-comptable.ts src/lib/zip-du-dossier.ts</code></td>
+<td>5. La pièce d'un acompte au FEC est sa facture d'acompte, absente du registre, du .zip et des écrans</td>
+<td><strong>Laissé ouvert, et dit</strong> : la seconde moitié de la question 14 posée à sa comptable (<code>appli/soignee/questions-au-comptable.html</code>, q14) ; l'ajouter au registre compterait deux fois la vente (<code>registreDesVentes</code>, <code>dossier-du-comptable.ts:526</code>)</td>
+</tr>
+<tr>
+<td>La mémoire : <code>git grep -n "surSonDevis" -- '*.md'</code></td>
+<td>6. La règle de la fusion n'était écrite nulle part</td>
+<td><strong>Écrite</strong> : <code>ARCHITECTURE.md</code> §763</td>
+</tr>
+<tr>
+<td>Les écrans : <code>npm run niveau</code> comparé à <code>grep "voir --"</code> dans ce document</td>
+<td>7. Aucun écran regardé</td>
+<td><strong>Regardés</strong> : <code>npm run voir -- /comptable/&lt;jeton&gt; --large</code> (« Acompte par chèque », ni reste dû ni « Facture ») et <code>pdftotext</code> du PDF du dossier (même ligne, « Reste dû » vide)</td>
+</tr>
+<tr>
+<td>Les listes : chaque commande des inventaires rejouée, <code>git grep -n "\.reste\b" -- … | wc -l</code></td>
+<td>8. « Ce qui lit le reste dû » rendait 9 lignes pour 5 ; la ligne des branches écrivait <code>&lt;branche&gt;</code></td>
+<td><strong>Corrigées</strong> : les deux commandes réécrites dans « Les inventaires », rejouées (<code>git grep … | wc -l</code> : 6)</td>
+</tr>
+<tr>
+<td>ce qu'elle n'a pas pu vérifier : <code>src/server/repositories/pour-mon-comptable.ts:363</code></td>
+<td>si le cas de la trouvaille 3 arrive en vrai (un acompte sans facture, sa ligne de banque rangée, retiré)</td>
+<td>lu : <code>src/server/repositories/paiements-facture.ts:585-597</code>, qui écrit <code>acompteHt</code> vide pour une remise reprise ; la correction ne dépend plus d'<code>acompteHt</code> ; pas joué par une suite</td>
+</tr>
+<tr>
+<td>ce qu'elle n'a pas pu vérifier : <code>src/lib/exigibilite-tva.ts</code></td>
+<td>Ma TVA après le retrait d'un acompte annulé sous son devis</td>
+<td>joué : <code>npx tsx scripts/test-tva-d-un-acompte-db.ts</code> (le dossier suivant rend au 44571 la TVA de l'acompte annulé) ; Ma TVA du mois du retrait : pas vérifié</td>
+</tr>
+</tbody></table></div>
+<h2 id="la-mesure">La mesure</h2>
+<ul>
+<li>trouvé par la revue : 8</li>
+<li>trouvé par le patron après livraison : 0</li>
+</ul>
+<h2 id="la-batterie">La batterie</h2>
+<p>Jouée le 22 décembre 2026 de 22 h 03 à 23 h 34 (UTC), <code>npm run verifier:avant-livraison</code> : <strong>267 suites navigateur sur 268, et 768 suites du dépôt sur 768</strong>. Un rouge : <code>test-annulations-chez-la-comptable-e2e.ts</code>, « en cours : la rangée compte l'annulation », qui lisait « 2 factures, 1 annulation » pour « 1 facture ».</p>
+<ul>
+<li><strong>La cause, lue en base et reproduite.</strong> Le serveur des suites navigateur traverse la RLS (<code>scripts/verifier-avant-fusion.ts:134</code>), et <code>lireFacturesAvecPaiements</code> (<code>src/server/repositories/paiements-facture.ts:191-192</code>) s'en remet à elle pour l'entreprise. La facture en trop était <code>F2026-000003</code> de l'Atelier Démo, émise le jour même par une suite des acomptes (<code>psql … WHERE date_emission &gt;= current_date - 29</code>). Seule, la suite passe (trois fois) ; jouée derrière <code>acompte-coche, acomptes-devis, acomptes-notes, acomptes-remise-main-doeuvre, ajouts-de-la-facture</code>, elle rougit de la même façon. Sous <code>atlas_app</code>, chez elle, la vente d'une autre entreprise n'entre pas : c'est ce que prouve <code>test-annulations-chez-la-comptable-db.ts</code>, vert dans la batterie.</li>
+<li><strong>La correction</strong>, dans la suite et non dans le produit : le compte de la rangée se vérifie sur les rangs que la page montre (autant de « Facture n° » que la ligne en annonce, celle de M. Petit présente, celle de Mme Durand absente). Ce qu'elle a supprimé : le compte en dur « 1 facture », qui supposait une base sans autre vente du mois.</li>
+<li><strong>Rejouée</strong> : la même séquence de six suites, 6 sur 6, la facture de démonstration toujours en base ; saboté (l'annulation comptée parmi les factures, <code>src/lib/acces-comptable.ts:361</code>), rouge ; rétabli.</li>
+<li><strong>Le même défaut ailleurs</strong> : <code>grep -n "rangees\|en-cours" scripts/*-e2e.ts</code> ; les autres comptes de la page en cours sont sur le compte de démonstration, ou acceptent un nombre (<code>test-acces-comptable-e2e.ts:354</code>).</li>
+</ul>
+<h2 id="ce-qui-reste-ouvert-et-qui-le-tranche">Ce qui reste ouvert, et qui le tranche</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Point</th>
+<th>Qui</th>
+</tr></thead><tbody>
+<tr>
+<td><code>main</code> : le rouge rejoué par <code>npx tsx scripts/verifier-ce-qui-a-bouge.ts</code>, puis la poussée</td>
+<td>cette session, sur son « joue une batterie »</td>
+</tr>
+<tr>
+<td>Question 14 : la pièce de l'acompte au FEC, et les factures d'acompte dans la liste des factures du dossier</td>
+<td>sa comptable</td>
+</tr>
+</tbody></table></div>
+</main>
+</body>
+</html>

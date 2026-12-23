@@ -555,8 +555,8 @@ export async function retirerPaiementAction(paiementId: string): Promise<{ ok: t
   const ctx = await getCurrentCtx();
   await exigerFacturation(ctx, "retirer un paiement");
   const r = await sansPanneMuette("Règlement retiré", ECHEC_RETRAIT, async () => {
-    await retirerPaiement(ctx, paiementId);
-    return { ok: true as const };
+    const refus = await retirerPaiement(ctx, paiementId);
+    return refus ? { ok: false as const, raison: refus } : { ok: true as const };
   });
   if (r.ok) declarerLEcriture();
   return r;

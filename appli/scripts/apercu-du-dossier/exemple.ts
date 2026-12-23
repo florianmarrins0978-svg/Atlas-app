@@ -28,9 +28,9 @@ const lignes = [
 ];
 // Une facture du mois, pas encore payée : elle remplit l'onglet Ventes et le journal VT.
 const ventes: RangDuRegistre[] = [
-  { numero: "F2026-000041", genre: "facture", facture: "F2026-000041", date: "2026-11-18", client: "Mme Lefèvre", chantier: "Taille de haie", parTaux: [{ taux: "10.00", ht: 48000, tva: 4800 }], ht: 48000, tva: 4800, ttc: 52800, payeeLe: null, enPartie: false, reste: 52800 },
+  { numero: "F2026-000041", genre: "facture", facture: "F2026-000041", date: "2026-11-18", client: "Mme Lefèvre", chantier: "Taille de haie", parTaux: [{ taux: "10.00", ht: 48000, tva: 4800 }], ht: 48000, tva: 4800, ttc: 52800, acomptes: [], tvaDueALEmission: 0, payeeLe: null, enPartie: false, reste: 52800 },
 ];
-const comptes = { clients: "411", fournisseurs: "401", banque: "512", caisse: "531", ventes: "706", tvaCollectee: "44571", tvaEnAttente: "44574", tvaDeductible: "44566", tvaImmobilisations: "44562", tvaAutoliquidee: "4452", chequesAEncaisser: "5112", cartesAEncaisser: "5115", aClasser: "471", apport: "108" };
+const comptes = { clients: "411", acomptesRecus: "4191", fournisseurs: "401", banque: "512", caisse: "531", ventes: "706", tvaCollectee: "44571", tvaEnAttente: "44574", tvaDeductible: "44566", tvaImmobilisations: "44562", tvaAutoliquidee: "4452", chequesAEncaisser: "5112", cartesAEncaisser: "5115", aClasser: "471", apport: "108" };
 const du = "2026-11-01";
 const au = "2026-11-30";
 
@@ -44,13 +44,14 @@ const { pdf, pageDe } = await composerDossierComptable({
   gardeJusquAu: "2036-11-30",
   lignes,
   ventes: { periode: ventes, avant: [] },
+  annulations: [],
   comptes,
   exigibilite: "encaissements",
   franchise: false,
   enAttente: 0,
-  encaisse: encaisseDuDossier([], lignes),
+  encaisse: encaisseDuDossier([], lignes, []),
 });
-const ecritures = ecrituresDuDossier({ du, au, exigibilite: "encaissements", franchise: false, comptes, ventes, lignes, reglements: [], corrections: [] });
+const ecritures = ecrituresDuDossier({ du, au, exigibilite: "encaissements", franchise: false, comptes, ventes, lignes, reglements: [], corrections: [], facturesDAcompte: new Map() });
 const compteDe = (cle: CleCompta) => lignes.find((x) => x.cle === cle)?.compte ?? "";
 const feuilles = feuillesDuDossier({ ventes, lignes, ecritures, comptes, compteDesVentes: comptes.ventes, pageDe, compteDe });
 const fec = nomDuFec(null, du, au);

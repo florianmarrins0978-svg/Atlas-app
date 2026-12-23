@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { useParams } from "next/navigation";
+import { reglementTenu } from "@/lib/facture-d-acompte";
 import PastilleAjout from "@/components/atlas/PastilleAjout";
 import BottomSheet from "@/components/atlas/BottomSheet";
 import IconeTrait from "@/components/atlas/IconeTrait";
@@ -36,6 +38,7 @@ import {
   majReglementRecuAction,
   poserReglementRecuAction,
   retirerReglementRecuAction,
+  faireLaFactureDAcompteSurLaFactureAction,
   type ResultatReglements,
 } from "./actions";
 
@@ -179,6 +182,16 @@ export default function ReglementsRecus({
   // Seul ce qu'il a changé part : le serveur le pose sur la ligne telle qu'elle
   // est en base. Compléter ici avec la ligne reçue écrasait le champ changé juste
   // avant, pas encore revenu (22 novembre 2026).
+  /**
+   * Figé, ou facturé : un acompte qui a sa facture d'acompte (migration 0256)
+   * ne change plus ni de jour, ni de moyen, ni de montant, et ne se retire pas
+   * (`refusDeToucherUnAcompteFacture`) ; seul son nom se change encore.
+   */
+  const tenu = (g: ReglementEnregistre) => reglementTenu(g, fige);
+  // La facture d'acompte s'ouvre depuis la facture des travaux aussi : le
+  // planning ne montre plus les acomptes une fois la facture née.
+  const { id: chantierId } = useParams<{ id: string }>();
+
   function corriger(g: ReglementEnregistre, correction: CorrectionReglement) {
     void appliquer(majReglementRecuAction(g.id, correction));
   }
@@ -217,10 +230,12 @@ export default function ReglementsRecus({
             <RondDeLAcompte
               coche
               nom={nomAcompte(g, promesseDuDevis.acomptes)}
-              eteint={enCours}
+              // Le rond se décoche même sur la pièce arrêtée : seule sa
+              // facture d'acompte le tient.
+              eteint={enCours || reglementTenu(g, false)}
               onClick={() => void appliquer(retirerReglementRecuAction(g.id))}
             />
-          ) : fige ? (
+          ) : tenu(g) ? (
             <span />
           ) : (
             <button
@@ -250,6 +265,7 @@ export default function ReglementsRecus({
             {fige ? (
               <span data-atlas="nom-acompte">{nomAcompte(g, promesseDuDevis.acomptes)}</span>
             ) : (
+              <>
               <NomDuReglement
                 // La proposition change aussi (« Solde » à l'acquittement) :
                 // elle fait partie de la clé, sans quoi le champ la garderait.
@@ -259,8 +275,40 @@ export default function ReglementsRecus({
                   if (ecrit !== propose) corriger(g, { libelle: ecrit || null });
                 }}
               />
+              </>
             )}
-            {fige ? (
+            {/* Sa facture d'acompte, que le papier nomme après le sien
+                (`nomSurLaFacture`) : son numéro ne s'écrit pas, il ouvre la
+                pièce, d'où elle s'envoie. */}
+            {g.factureDAcompte && g.factureDAcompteId && (
+              <a
+                href={`/chantiers/${chantierId}/facture/acompte/${g.factureDAcompteId}`}
+                data-atlas="facture-d-acompte-du-reglement"
+                className="block text-[12px] underline underline-offset-2"
+                style={{ color: colors.ink }}
+              >
+                facture <span className="whitespace-nowrap">{g.factureDAcompte}</span>
+              </a>
+            )}
+            {/* « La faire », comme au planning (sa B du 22 décembre 2026) :
+                un acompte repris avant sa facture d'acompte la trouve ici,
+                tant que la facture des travaux n'est pas partie. */}
+            {g.factureDAcompteAFaire && (
+              <span className="mt-1 block text-[12px]" style={{ color: colors.muted }}>
+                Pas de facture d’acompte
+                <button
+                  type="button"
+                  data-atlas="faire-la-facture-d-acompte-sur-la-facture"
+                  disabled={enCours}
+                  onClick={() => void appliquer(faireLaFactureDAcompteSurLaFactureAction(factureId, g.id))}
+                  className="mx-auto mt-1 block min-h-[34px] rounded-full px-3.5 text-[13.5px] font-medium"
+                  style={{ color: colors.ink, boxShadow: `inset 0 0 0 1.5px ${colors.ink}` }}
+                >
+                  La faire
+                </button>
+              </span>
+            )}
+            {tenu(g) ? (
               <small className="block text-[12px]" style={{ color: colors.muted }}>{jourNumerique(g.date)}</small>
             ) : (
               <input
@@ -274,7 +322,7 @@ export default function ReglementsRecus({
               />
             )}
           </span>
-          {fige ? (
+          {tenu(g) ? (
             <span>{LIBELLES_MOYEN[g.moyen ?? "autre"]}</span>
           ) : (
             <select
@@ -312,7 +360,7 @@ export default function ReglementsRecus({
             </select>
           )}
           {g.moyen === "cheque" ? (
-            fige ? (
+            tenu(g) ? (
               <span>{g.numero ?? ""}</span>
             ) : (
               <input
@@ -332,7 +380,7 @@ export default function ReglementsRecus({
             <span />
           )}
           <span className="whitespace-nowrap text-right">
-            {fige ? (
+            {tenu(g) ? (
               enEuros(g.montant)
             ) : (
               <>

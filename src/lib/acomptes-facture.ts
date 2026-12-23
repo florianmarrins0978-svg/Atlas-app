@@ -122,6 +122,13 @@ export type ReglementRecu = {
    * facture et qui le nomme.
    */
   acompteRang: number | null;
+  /**
+   * Le numéro de SA facture d'acompte, quand elle a été faite (migration
+   * 0256), sinon `null`. Obligatoire comme les avoirs (`FacturePourTva`) : un
+   * champ facultatif se laisserait oublier, et la facture des travaux
+   * tairait la pièce qu'elle déduit.
+   */
+  factureDAcompte: string | null;
 };
 
 /** « chèque n° 1806028 », « virement » — le numéro n'a de sens que pour un chèque. */
@@ -162,6 +169,20 @@ export function nomAcompte(
   if (ecrit) return ecrit;
   if (g.solde) return "Solde";
   return g.acompteRang === null ? "Acompte" : nomDeLAcompteDuDevis(g.acompteRang, acomptesDuDevis);
+}
+
+/**
+ * Le nom d'un règlement sur la facture des travaux : le sien (`nomAcompte`),
+ * puis sa facture d'acompte, et seulement s'il en a une (sa réponse du
+ * 22 décembre 2026) : « Acompte, facture F-2026-031 ». Le numéro ne passe pas
+ * par le libellé écrit : écrire le nom ne doit pas pouvoir l'effacer.
+ */
+export function nomSurLaFacture(
+  g: Pick<ReglementRecu, "solde" | "libelle" | "acompteRang" | "factureDAcompte">,
+  acomptesDuDevis: readonly AcompteDevis[]
+): string {
+  const nom = nomAcompte(g, acomptesDuDevis);
+  return g.factureDAcompte ? `${nom}, facture ${g.factureDAcompte}` : nom;
 }
 
 /** « Acompte 30 % » : le nom de l'acompte de ce rang, coché ou non. */

@@ -59,10 +59,14 @@ import { ligneDuPassage, ttcDuPassage } from "../../lib/contrats-entretien";
 import {
   dansLaPeriode,
   enAttenteDeReglement,
+  entreeDeLAcompte,
   entreesDuReleve,
   type Exigibilite,
+  type EntreeReleve,
+  type PartFigee,
+  type TvaDeLAcompte,
 } from "../../lib/exigibilite-tva";
-import { exigibiliteDe, facturesAvecPaiements, facturesEnAttente, lireReglements } from "./paiements-facture";
+import { exigibiliteDe, facturesEnAttente, lireFacturesEtAcomptes, lireReglements } from "./paiements-facture";
 import {
   consigneDuLibelle,
   ibanSansEspace,
@@ -412,7 +416,7 @@ export function identiteDeLEmetteur(e: EntreprisePourFacture | undefined) {
  * regarde avant d'envoyer est ce qui part, et deux lectures finiraient par
  * diverger (`CLAUDE.md` §3).
  */
-async function emetteurDuJour(tx: DbOrTx, entrepriseId: string) {
+export async function emetteurDuJour(tx: DbOrTx, entrepriseId: string) {
   const [e] = await tx
     .select(COLONNES_EMETTEUR)
     .from(entreprises)
@@ -2978,8 +2982,11 @@ export async function listerChantiersTermines(ctx: Ctx, aujourdHui: string = jou
 // --- Relevé de TVA collectée ------------------------------------------------
 
 export type LigneReleveTva = {
-  /** Pour ouvrir la facture depuis sa ligne : un règlement se vérifie sur la pièce. */
-  factureId: string;
+  /**
+   * Pour ouvrir la facture depuis sa ligne : un règlement se vérifie sur la
+   * pièce. `null` : un acompte, que son devis justifie (`numeroCommercial`).
+   */
+  factureId: string | null;
   numeroCommercial: string;
   /**
    * **La date qui compte pour la période**, et non plus forcément l'émission.
@@ -2998,8 +3005,13 @@ export type LigneReleveTva = {
   /**
    * `paiement` : la ligne est un encaissement. `emission` : le régime des débits.
    * `avoir` : un avoir, aux débits, qui retire sa TVA le jour où il est émis.
+   * `acompte` : un acompte reçu avant sa facture, déclaré le jour reçu sur le
+   * devis qui fait foi ; `numeroCommercial` est alors celui du devis, et la
+   * ligne reste la même après l'émission de la facture (migration 0255).
    */
-  motif?: "emission" | "paiement" | "avoir";
+  motif?: "emission" | "paiement" | "avoir" | "acompte";
+  /** Ce qu'un acompte a figé, taux par taux : la page par taux le répartit ainsi. */
+  figees?: PartFigee[];
 };
 
 export type ReleveTva = {
@@ -3029,8 +3041,8 @@ export async function releveTvaCollectee(ctx: Ctx, debut: string, fin: string): 
   // encaissements — le défaut légal d'une prestation de services —, une facture
   // n'entre au relevé qu'à hauteur de ce qui a été reçu, à la date où il l'a
   // été. Aux débits, elle y entre entière le jour de son émission.
-  const [regime, avecPaiements] = await Promise.all([exigibiliteDe(ctx), facturesAvecPaiements(ctx)]);
-  return assemblerReleve(avecPaiements, debut, fin, regime);
+  const [regime, lus] = await Promise.all([exigibiliteDe(ctx), ceQueLeReleveLit(ctx)]);
+  return assemblerReleve(lus, debut, fin, regime);
 }
 
 /**
@@ -3054,12 +3066,21 @@ export async function relevesSousLesDeuxRegimes(
   debut: string,
   fin: string
 ): Promise<{ retenu: ReleveTva; autre: ReleveTva }> {
-  const [regime, avecPaiements] = await Promise.all([exigibiliteDe(ctx), facturesAvecPaiements(ctx)]);
+  const [regime, lus] = await Promise.all([exigibiliteDe(ctx), ceQueLeReleveLit(ctx)]);
   const oppose: Exigibilite = regime === "encaissements" ? "debits" : "encaissements";
   return {
-    retenu: assemblerReleve(avecPaiements, debut, fin, regime),
-    autre: assemblerReleve(avecPaiements, debut, fin, oppose),
+    retenu: assemblerReleve(lus, debut, fin, regime),
+    autre: assemblerReleve(lus, debut, fin, oppose),
   };
+}
+
+/**
+ * Ce que le relevé lit, en une transaction : les factures émises avec leurs
+ * règlements, et les acomptes que la facture n'a pas encore repris, dont la
+ * TVA est déjà due (migration 0255).
+ */
+function ceQueLeReleveLit(ctx: Ctx) {
+  return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, lireFacturesEtAcomptes);
 }
 
 /** Une ligne du relevé, et ses parts par taux. */
@@ -3084,8 +3105,7 @@ export async function releveTvaCollecteeParTaux(
   fin: string
 ): Promise<{ releve: ReleveTva; lignes: LigneReleveParTaux[] }> {
   const releve = await releveTvaCollectee(ctx, debut, fin);
-  const ids = [...new Set(releve.lignes.map((l) => l.factureId))];
-  if (ids.length === 0) return { releve, lignes: [] };
+  const ids = [...new Set(releve.lignes.flatMap((l) => (l.factureId === null ? [] : [l.factureId])))];
 
   const { pieces, avoirsLus } = await withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
     const [pieces, lignes, avoirsLus] = await Promise.all([
@@ -3127,6 +3147,9 @@ export async function releveTvaCollecteeParTaux(
   return {
     releve,
     lignes: releve.lignes.map((l) => {
+      // Un acompte se répartit sur ce qu'il a figé le jour reçu, taux par taux.
+      if (l.figees) return { ...l, parts: ventilerParTaux({ tva: l.totalTva, ttc: l.totalTtc }, l.figees) };
+      if (l.factureId === null) throw new Error(`La ligne ${l.numeroCommercial} n'a ni facture ni parts figées.`);
       const desAvoirs = avoirsPar.get(l.factureId) ?? [];
       // Aux débits, une ligne d'avoir se répartit sur les taux de L'AVOIR ; aux
       // encaissements, un règlement sur ce que la facture vaut après ses avoirs,
@@ -3144,16 +3167,41 @@ export async function releveTvaCollecteeParTaux(
 
 /** Ce que les factures déjà lues donnent, sous un régime donné. */
 function assemblerReleve(
-  avecPaiements: Awaited<ReturnType<typeof facturesAvecPaiements>>,
+  lus: Awaited<ReturnType<typeof ceQueLeReleveLit>>,
   debut: string,
   fin: string,
   regime: Exigibilite
 ): ReleveTva {
+  const avecPaiements = lus.factures;
   const lignes: LigneReleveTva[] = [];
+  // **Un acompte se déclare au jour reçu, sous les deux régimes** (CGI
+  // art. 269-2-a et c), sur ce qu'il a figé, sous le numéro de son devis.
+  // Avant sa facture, il n'a qu'elle ; repris par une facture émise, il sort
+  // d'`entreesDuReleve` comme le reste : la même ligne, au même mois.
+  const ligneDeLAcompte = (e: EntreeReleve, tva: TvaDeLAcompte): LigneReleveTva => ({
+    factureId: null,
+    numeroCommercial: tva.devis,
+    dateEmission: e.date,
+    clientNom: tva.client,
+    totalHt: e.ht,
+    tauxTva: tauxDeLaFacture({ totalHt: e.ht, totalTva: e.tva }),
+    totalTva: e.tva,
+    totalTtc: e.ttc,
+    motif: "acompte",
+    figees: tva.parts,
+  });
+  for (const a of lus.acomptes) {
+    if (dansLaPeriode(a, debut, fin)) lignes.push(ligneDeLAcompte(entreeDeLAcompte(a), { devis: a.devis, client: a.client, parts: a.figees }));
+  }
   for (const f of avecPaiements) {
-    const entrees = entreesDuReleve(f, f.paiements, regime);
-    for (const e of entrees) {
+    for (const e of entreesDuReleve(f, f.paiements, regime)) {
       if (!dansLaPeriode(e, debut, fin)) continue;
+      if (e.motif === "acompte") {
+        const tva = e.acompte?.tvaDeLAcompte;
+        if (!tva) throw new Error(`L'acompte du ${e.date} sur la facture ${f.numeroCommercial} a des parts figées sans leur devis.`);
+        lignes.push(ligneDeLAcompte(e, tva));
+        continue;
+      }
       lignes.push({
         factureId: f.id,
         // Une ligne d'avoir porte le numéro de l'avoir : c'est la pièce qu'un

@@ -28,7 +28,8 @@ import { lireLaBanque } from "@/server/banque/lecture";
 import { questionsEnAttente } from "@/server/banque/questions";
 import { receptionsDesFactures } from "@/server/repositories/envois-factures";
 import { receptionEnMots } from "@/lib/reception-facture";
-import { facturesEnAttente } from "@/server/repositories/paiements-facture";
+import { acomptesSansTvaFigee, facturesEnAttente } from "@/server/repositories/paiements-facture";
+import { phraseDesAcomptesEnAttente } from "@/lib/exigibilite-tva";
 import { achatsAuPayeParADemander, achatsEnDoubleDeLaPeriode, listerAchatsTva, totalAutoliquide, totalTvaDeductible, type AchatTva } from "@/server/repositories/achats-tva";
 import { casesDeLaDeclaration, natureEnMots, recuperation, tvaDue } from "@/lib/achat-tva";
 import CasesDeLaDeclaration from "./CasesDeLaDeclaration";
@@ -137,7 +138,7 @@ export default async function ReleveTvaPage({
   // une facture d'avril qu'on n'a jamais encaissée doit se voir en août, sinon
   // elle se perd — et une TVA jamais déclarée finit par se remarquer ailleurs.
   const maintenant = new Date();
-  const [releve, deductible, autoliquide, achats, payeParADire, enDouble, enAttente, aPrevenir, virements] = await Promise.all([
+  const [releve, deductible, autoliquide, achats, payeParADire, enDouble, enAttente, aPrevenir, virements, sansDevis] = await Promise.all([
     releveTvaCollectee(ctx, periode.debut, periode.fin),
     totalTvaDeductible(ctx, periode.debut, periode.fin),
     totalAutoliquide(ctx, periode.debut, periode.fin),
@@ -151,7 +152,9 @@ export default async function ReleveTvaPage({
     // **La même question que l'accueil, sur la ligne de la facture** — ses
     // choix du 23 octobre 2026 (variante A).
     questionsEnAttente(ctx, maintenant),
+    acomptesSansTvaFigee(ctx),
   ]);
+  const acomptesSansDevis = phraseDesAcomptesEnAttente(sansDevis);
   // Comme l'accueil : la banque se lit après l'affichage, une fois par
   // demi-heure au plus (`lireLaBanque`). Sans banque reliée, rien ne se passe.
   after(() => lireLaBanque(ctx, { maintenant }).then(() => undefined));
@@ -246,6 +249,11 @@ export default async function ReleveTvaPage({
               Dont {enEuros(autoliquide.tva)} autoliquidée, sur une base de {enEuros(autoliquide.base)}.
             </p>
           )}
+          {acomptesSansDevis && (
+            <p className="-mt-1 pb-1 text-[13.5px]" style={{ color: colors.inkSoft }} data-atlas="acomptes-sans-devis">
+              {acomptesSansDevis}
+            </p>
+          )}
           {cases && <CasesDeLaDeclaration cases={cases} base={enEuros(autoliquide.base)} taxeParLigne={taxeParLigne} />}
           <LigneMontant
             libelle="TVA déductible"
@@ -313,6 +321,7 @@ export default async function ReleveTvaPage({
               montant: p.montant,
               moyen: p.moyen,
               origine: p.origine,
+              factureDAcompte: p.factureDAcompte,
             })),
             retires: f.retires.map((r) => ({
               id: r.id,
@@ -368,9 +377,9 @@ export default async function ReleveTvaPage({
                   sur la zone du client et ça ouvre la facture »*
                   (`appli/ouvrir-la-facture-depuis-la-tva.html`). Rien ne la
                   signale : il a refusé le nom souligné en doré. */}
-              {releve.lignes.map((l) => (
+              {releve.lignes.map((l, i) => (
                 <li
-                  key={`${l.numeroCommercial}|${l.dateEmission}|${l.totalTtc}`}
+                  key={`${l.numeroCommercial}|${l.dateEmission}|${l.totalTtc}|${i}`}
                   style={{ borderTop: `1px solid ${colors.lineSoft}` }}
                 >
                   {(() => {
@@ -382,11 +391,11 @@ export default async function ReleveTvaPage({
                         <p className="mt-0.5 text-[14px]" style={{ color: colors.inkSoft }}>
                           {/* Aux débits, un avoir retire sa TVA sous SON numéro (§413) :
                               l'appeler « Facture » ferait chercher la mauvaise pièce. */}
-                          {l.motif === "avoir" ? "Avoir" : "Facture"} n° <NumeroDeDocument valeur={l.numeroCommercial} />,{" "}
-                          {l.motif === "paiement" ? "règlement du" : l.motif === "avoir" ? "émis le" : "émise le"} {jourLisible(l.dateEmission)}
+                          {l.motif === "avoir" ? "Avoir" : l.motif === "acompte" ? "Acompte, devis" : "Facture"} n° <NumeroDeDocument valeur={l.numeroCommercial} />,{" "}
+                          {l.motif === "paiement" ? "règlement du" : l.motif === "acompte" ? "reçu le" : l.motif === "avoir" ? "émis le" : "émise le"} {jourLisible(l.dateEmission)}
                         </p>
                         <Paire
-                          quoi={l.motif === "paiement" ? "Règlement encaissé" : l.motif === "avoir" ? "Avoir émis" : "Facture émise"}
+                          quoi={l.motif === "paiement" ? "Règlement encaissé" : l.motif === "acompte" ? "Acompte reçu" : l.motif === "avoir" ? "Avoir émis" : "Facture émise"}
                           combien={`${enEuros(Number(l.totalTtc))} TTC`}
                         />
                         <Paire quoi="TVA collectée" combien={enEuros(Number(l.totalTva))} tva />
@@ -396,7 +405,8 @@ export default async function ReleveTvaPage({
                     // numéro affiché est celui de l'avoir, et la visionneuse
                     // titrerait la facture de ce numéro-là. Son PDF se trouve
                     // sous la facture et dans la fiche du client.
-                    return l.motif === "avoir" ? (
+                    // Un acompte d'avant la facture n'a qu'un devis : rien à ouvrir.
+                    return l.motif === "avoir" || l.factureId === null ? (
                       <div className="py-3">{contenu}</div>
                     ) : (
                       <Link

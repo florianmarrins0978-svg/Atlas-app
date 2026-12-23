@@ -32,6 +32,8 @@ export type PieceAffichee =
   /** Un virement reçu qui paie une facture faite hors d'Atlas (migration 0150). */
   | { genre: "hors_atlas"; sortie: boolean; total: string | null; original: "photo" | "pdf" }
   | { genre: "emise"; numero: string; total: string }
+  /** Un acompte reçu avant sa facture : son devis le justifie (vague 2 des acomptes). */
+  | { genre: "acompte"; devis: string; total: string }
   | { genre: "perdu" }
   | { genre: "motif"; libelle: string }
   | { genre: "aucune" };
@@ -56,6 +58,9 @@ export type LigneAVerifier = {
   verification: EtatDeVerification;
 };
 
+/** Un règlement annulé : elle le lit et ouvre sa facture, sans verdict. */
+export type AnnulationALire = { cle: string; jourCourt: string; client: string; detail: string; montant: string; ouvre: string | null };
+
 const estVerifiee = (e: EtatDeVerification) => e.etat === "valide" || e.etat === "rejete";
 
 /** L'état que l'écran montre tout de suite, avant même la réponse du serveur. */
@@ -71,6 +76,7 @@ const ICONE_DE_LA_PIECE: Record<PieceAffichee["genre"], NomIcone | null> = {
   facture: "document",
   hors_atlas: "document",
   emise: "document",
+  acompte: "document",
   motif: "banque",
   perdu: "alerte",
   aucune: null,
@@ -105,6 +111,7 @@ export default function Verification({
   quand,
   entreprise,
   lignes: depart,
+  annulations,
   dossier,
   attestation,
   renvoye,
@@ -117,6 +124,7 @@ export default function Verification({
   quand: string;
   entreprise: string;
   lignes: LigneAVerifier[];
+  annulations: AnnulationALire[];
   dossier: { du: string; au: string; empreinte: string };
   /** La dernière attestation signée sur ce dossier, et si le dossier n'a pas bougé depuis. */
   attestation: { conclusion: Conclusion; signee: string; aJour: boolean } | null;
@@ -314,6 +322,49 @@ export default function Verification({
                   <Rangee key={l.id} ligne={l} ouverte={l.id === ouvert} panneau={ligne !== null} ouvrir={() => ouvrir(l.id)} rond={(v) => rond(l, v)} />
                 ))}
               </tbody>
+              {/*
+                Son choix du 22 décembre 2026
+                (`appli/soignee/annulations-chez-la-comptable.html`, A) : sous
+                les lignes, dans le même tableau pour que ses colonnes
+                tombent sous les leurs. Tous mois confondus : un mois sans
+                ligne n'a pas d'onglet, et cacherait son annulation.
+              */}
+              {annulations.length > 0 && (
+                <tbody className="block md:table-row-group" data-atlas="annulations">
+                  <tr className="block md:table-row">
+                    <th scope="rowgroup" colSpan={5} className="block pb-1 pt-[30px] text-left text-[20px] font-normal leading-[1.2] md:table-cell md:pl-1" style={{ fontFamily: font.display }}>
+                      Les annulations
+                    </th>
+                  </tr>
+                  {annulations.map((n) => (
+                    <tr key={n.cle} className={RANGEE} style={{ borderBottom: `1px solid ${colors.line}` }} data-atlas="annulation">
+                      <td className={`${CASE_DE_LA_DATE} ${CELLULE}`} style={{ color: colors.inkSoft }}>
+                        {n.jourCourt}
+                      </td>
+                      <td className={`contents ${CELLULE}`}>
+                        <span className={LIBELLE}>{n.client}</span>
+                        <span className="col-start-2 col-end-4 row-start-2 mt-0.5 block text-[13px]" style={{ color: colors.inkSoft }}>
+                          {n.detail}
+                        </span>
+                      </td>
+                      <td className={`${CASE_DU_MONTANT} ${CELLULE}`} style={{ fontFamily: font.display, color: colors.montantSortie }} data-atlas="montant-annule">
+                        {n.montant}
+                      </td>
+                      <td className={`${CASE_DE_LA_PIECE} ${CELLULE}`}>
+                        {n.ouvre !== null && (
+                          <a href={adresseDeLaPiece(porte, n.ouvre)} target="_blank" rel="noopener" className={PASTILLE} style={{ backgroundColor: colors.card, boxShadow: `inset 0 0 0 1px ${colors.line}`, color: colors.ink }} data-atlas="ouvrir-facture-annulee">
+                            <span className="inline-flex" style={{ color: colors.or }}>
+                              <Icone nom="document" taille={18} />
+                            </span>
+                            Facture
+                          </a>
+                        )}
+                      </td>
+                      <td className={`hidden ${CELLULE} ${ligne ? RONDS_SOUS_LE_PANNEAU : ""}`} />
+                    </tr>
+                  ))}
+                </tbody>
+              )}
             </table>
           </div>
           {refus && !ligne && (
@@ -524,6 +575,15 @@ export default function Verification({
   );
 }
 
+/** Les cases d'une rangée, les mêmes pour une ligne et pour une annulation. */
+const CELLULE = "md:table-cell md:px-2 md:py-2.5 md:align-middle";
+const RANGEE = "grid grid-cols-[46px_minmax(0,1fr)_auto] items-start gap-x-2 py-3 md:table-row md:py-0";
+const CASE_DE_LA_DATE = "col-start-1 row-start-1 pt-px text-[13.5px] tabular-nums md:pl-1 md:text-[14px]";
+const LIBELLE = "col-start-2 row-start-1 block min-w-0 break-words text-[14.5px] font-semibold";
+const CASE_DU_MONTANT = "col-start-3 row-start-1 whitespace-nowrap text-right text-[16.5px] leading-[1.2] tabular-nums";
+const CASE_DE_LA_PIECE = "col-start-2 row-start-4 mt-2 min-w-0 md:mt-0";
+const PASTILLE = "inline-flex min-h-[44px] max-w-full items-center gap-[7px] rounded-full py-1.5 pl-2.5 pr-3.5 text-left text-[14px] font-medium leading-tight md:whitespace-nowrap";
+
 /**
  * Une ligne du tableau. Sur un téléphone, la rangée devient une grille : la
  * date, le libellé et le montant en haut, la catégorie et la raison d'un rejet
@@ -548,18 +608,17 @@ function Rangee({
   const perdu = l.piece.genre === "perdu";
   const icone = ICONE_DE_LA_PIECE[l.piece.genre];
   const v = l.verification;
-  const cellule = "md:table-cell md:px-2 md:py-2.5 md:align-middle";
   return (
     <tr
-      className="grid grid-cols-[46px_minmax(0,1fr)_auto] items-start gap-x-2 py-3 md:table-row md:py-0"
+      className={RANGEE}
       style={{ backgroundColor: fondDeLaLigne(l, ouverte), borderBottom: `1px solid ${colors.line}` }}
       data-atlas="ligne-du-comptable"
     >
-      <td className={`col-start-1 row-start-1 pt-px text-[13.5px] tabular-nums md:pl-1 md:text-[14px] ${cellule}`} style={{ color: colors.inkSoft }} data-atlas="date-de-la-ligne">
+      <td className={`${CASE_DE_LA_DATE} ${CELLULE}`} style={{ color: colors.inkSoft }} data-atlas="date-de-la-ligne">
         {l.jourCourt}
       </td>
-      <td className={`contents ${cellule}`}>
-        <span className="col-start-2 row-start-1 block min-w-0 break-words text-[14.5px] font-semibold">{l.libelle}</span>
+      <td className={`contents ${CELLULE}`}>
+        <span className={LIBELLE}>{l.libelle}</span>
         <span className="col-start-2 col-end-4 row-start-2 mt-0.5 flex items-center gap-1.5 text-[13px]" style={{ color: colors.inkSoft }}>
           <i className="h-2 w-2 flex-none rounded-full" style={{ backgroundColor: COULEUR_CATEGORIE[l.categorie] }} />
           {NOM_CATEGORIE[l.categorie]}
@@ -571,17 +630,17 @@ function Rangee({
         )}
       </td>
       <td
-        className={`col-start-3 row-start-1 whitespace-nowrap text-right text-[16.5px] leading-[1.2] tabular-nums ${cellule}`}
+        className={`${CASE_DU_MONTANT} ${CELLULE}`}
         style={{ fontFamily: font.display, color: l.sens === "entree" ? colors.montantEntree : colors.montantSortie }}
         data-atlas="montant-de-la-ligne"
       >
         {l.montant}
       </td>
-      <td className={`col-start-2 row-start-4 mt-2 min-w-0 md:mt-0 ${cellule}`}>
+      <td className={`${CASE_DE_LA_PIECE} ${CELLULE}`}>
         <button
           type="button"
           onClick={ouvrir}
-          className="inline-flex min-h-[44px] max-w-full items-center gap-[7px] rounded-full py-1.5 pl-2.5 pr-3.5 text-left text-[14px] font-medium leading-tight md:whitespace-nowrap"
+          className={PASTILLE}
           style={{
             backgroundColor: colors.card,
             boxShadow: `inset 0 0 0 1px ${perdu ? voile(colors.alert, 0.45) : colors.line}`,
@@ -612,7 +671,7 @@ function Rangee({
           </span>
         )}
       </td>
-      <td className={`col-start-3 row-start-4 mt-2 justify-self-end md:mt-0 md:text-center ${cellule} ${panneau ? RONDS_SOUS_LE_PANNEAU : ""}`}>
+      <td className={`col-start-3 row-start-4 mt-2 justify-self-end md:mt-0 md:text-center ${CELLULE} ${panneau ? RONDS_SOUS_LE_PANNEAU : ""}`}>
         <span className="inline-flex gap-1.5">
           <Rond nom="coche" libelle="Valider" presse={v.etat === "valide"} plein={colors.montantEntree} onClick={() => rond("valide")} atlas="rond-valider" />
           <Rond nom="croix" libelle="Rejeter" presse={v.etat === "rejete"} plein={colors.montantSortie} onClick={() => rond("rejete")} atlas="rond-rejeter" />
@@ -795,6 +854,16 @@ function Reconstituee({ piece: p, entreprise }: { piece: PieceAffichee; entrepri
         null,
         p.total,
         "Facture émise par Cause"
+      );
+    case "acompte":
+      return facture(
+        <div className="flex justify-between gap-2">
+          {nom(entreprise)}
+          <span>{p.devis}</span>
+        </div>,
+        null,
+        p.total,
+        "Acompte du devis, reçu avant la facture"
       );
     case "perdu":
       return (

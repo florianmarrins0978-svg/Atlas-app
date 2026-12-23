@@ -153,9 +153,11 @@ function questionDe({ cible, proposition: p }: PropositionUtile, montantCentimes
  * l'accueil a déjà dit ce que ce virement paie. Une facture de Cause, ou
  * l'acompte noté sur un chantier dont la facture n'existe pas encore
  * (migration 0238). Elle le prend en naissant (`porterLesAcomptesNotes`), et
- * le justifie une fois émise.
+ * le justifie une fois émise. Un acompte à TVA figée (migration 0255) se
+ * justifie lui-même, pour toujours : sa ligne dit son devis (`motDeLAcompte`).
  */
-export function refusDuVirementConfirme(v: { factureId: string | null }): string {
+export function refusDuVirementConfirme(v: { factureId: string | null; acompteFige: boolean }): string {
+  if (v.acompteFige) return "Ce virement est l'acompte d'un devis, qui le justifie.";
   return v.factureId ? "Ce virement paie déjà une facture de Cause." : "Ce virement est l'acompte d'un devis : sa facture le justifiera.";
 }
 

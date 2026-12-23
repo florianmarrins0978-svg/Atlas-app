@@ -1,6 +1,6 @@
 import { and, eq, inArray, isNotNull } from "drizzle-orm";
 import { withEntreprise } from "../db/with-entreprise";
-import { avoirs, devis, factures, passagesEntretien } from "../db/schema";
+import { avoirs, devis, factures, facturesDAcompte, passagesEntretien } from "../db/schema";
 import type { Ctx } from "./context";
 import { cleSigneeDuDevis } from "./envois-devis";
 import type { PieceDuDossier } from "@/lib/dossier-du-client";
@@ -66,7 +66,15 @@ export async function sourcesDuDossier(
       const signee = await cleSigneeDuDevis(tx, r.id);
       sources.set(r.id, (signee ?? r.cle) ? { cle: (signee ?? r.cle) as string } : null);
     }
-    for (const r of [...f, ...a]) sources.set(r.id, r.cle ? { cle: r.cle } : null);
+    // Les factures d'acompte se rangent avec les factures (`chargerFicheClient`) :
+    // l'identifiant qui n'est pas celui d'une facture est peut-être le leur.
+    const fa = idsFactures.length
+      ? await tx
+          .select({ id: facturesDAcompte.id, cle: facturesDAcompte.pdfStorageKey })
+          .from(facturesDAcompte)
+          .where(inArray(facturesDAcompte.id, idsFactures))
+      : [];
+    for (const r of [...f, ...a, ...fa]) sources.set(r.id, r.cle ? { cle: r.cle } : null);
     for (const r of p) sources.set(r.id, r.jeton ? { jeton: r.jeton } : null);
     return sources;
   });

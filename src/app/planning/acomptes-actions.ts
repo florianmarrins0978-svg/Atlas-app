@@ -13,6 +13,7 @@ import {
   type ResultatAcomptesDuChantier,
 } from "@/server/repositories/paiements-facture";
 import type { MoyenDePaiement } from "@/lib/acomptes-facture";
+import { faireLaFactureDAcompte } from "@/server/repositories/factures-d-acompte";
 
 /**
  * Les acomptes notés au fil du chantier, depuis sa feuille au planning (sa
@@ -65,4 +66,17 @@ export async function retirerAcompteDuChantierAction(paiementId: string): Promis
   const ctx = await getCurrentCtx();
   await exigerFacturation(ctx, "retirer un acompte");
   return enAcomptes("Acompte retiré", () => retirerAcompteDuChantier(ctx, paiementId));
+}
+
+/**
+ * « La faire » : la facture d'acompte de cet acompte (sa B du 22 décembre
+ * 2026, `appli/soignee/facture-d-acompte.html`), puis les acomptes relus.
+ */
+export async function faireLaFactureDAcompteAction(chantierId: string, paiementId: string): Promise<ResultatAcomptes> {
+  const ctx = await getCurrentCtx();
+  await exigerFacturation(ctx, "faire une facture d'acompte");
+  return enAcomptes("Facture d'acompte faite", async () => {
+    const r = await faireLaFactureDAcompte(ctx, paiementId);
+    return r.ok ? { ok: true as const, acomptes: await acomptesDuChantier(ctx, chantierId) } : r;
+  });
 }

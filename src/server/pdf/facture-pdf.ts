@@ -19,7 +19,7 @@ import { LIBELLE_MAIN_DOEUVRE } from "@/lib/main-doeuvre-devis";
 import { echeancierDevis, modeDeReglement, type AcompteDevis } from "@/lib/acomptes-devis";
 import {
   netAPayer,
-  nomAcompte,
+  nomSurLaFacture,
   phraseMontantsVerses,
   tamponAcquittee,
   type ReglementRecu,
@@ -141,7 +141,7 @@ function lignesApresTotal(data: FacturePdfData): { libelle: string; montant: str
   const acomptes = data.acomptesDuDevis ?? [];
   return [
     ...reglements.map((g) => ({
-      libelle: nomAcompte(g, acomptes),
+      libelle: nomSurLaFacture(g, acomptes),
       montant: `-${g.montant}`,
       style: "doux" as const,
     })),
@@ -226,6 +226,42 @@ export async function composerFacturePdf(
     cadreSignature: false,
     filigrane: options.exemple ? "EXEMPLE" : null,
     archivable: options.archivable,
+  });
+}
+
+/**
+ * LA FACTURE D'ACOMPTE (migration 0256) : le papier de la facture, son titre
+ * changé (la planche `appli/soignee/facture-d-acompte.html`, choisie le
+ * 22 décembre 2026). Une ligne par taux qui nomme le devis, ses totaux, la
+ * note de ce qui a été reçu et le tampon : elle naît payée. La mention du
+ * pied est celle de la facture (`mentionLegaleFacture`) : une facture
+ * d'acompte est une facture.
+ */
+export async function composerFactureDAcomptePdf(
+  data: FacturePdfData & { noteDeLAcompte: string },
+  options: OptionsFacturePdf = {}
+): Promise<{ pdf: Uint8Array; trace: TraceDocument }> {
+  const references: [string, string][] = [["Date", jourNumerique(data.dateEmission)]];
+  if (data.numeroDevis) references.push(["Devis", data.numeroDevis]);
+  return composerDocument(data, {
+    allure: options.allure ?? null,
+    logo: options.logo ?? null,
+    places: options.places ?? null,
+    autresLogos: options.autresLogos ?? [],
+    imageDuFond: options.imageDuFond ?? null,
+    attestation: options.attestation ?? null,
+    titre: "FACTURE D'ACOMPTE",
+    numero: data.numeroCommercial,
+    references,
+    titreNotes: "NOTES / CONDITIONS",
+    notesEnGras: [data.noteDeLAcompte],
+    apresTotal: [],
+    sansTva: enFranchise(data),
+    sansColonnesDeTva: enFranchise(data),
+    libelleTotalTtc: enFranchise(data) ? "Total à payer" : undefined,
+    tampon: tamponAcquittee(data.totalTtc, data.reglements ?? []),
+    mentionLegale: () => mentionLegaleFacture(data),
+    cadreSignature: false,
   });
 }
 

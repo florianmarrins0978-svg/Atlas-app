@@ -195,10 +195,15 @@ essai("le commercial atteint l'application, sauf les adresses nommées", () => {
     // factures : ses deux portes, « Devis & factures » et « Mon entreprise »,
     // sont déjà fermées au commercial (plus bas). Une porte ouverte au bout
     // d'un couloir fermé ne se voit pas ; l'hériter en silence, si.
+    // **La facture d'acompte (22 décembre 2026, migration 0256)** : une
+    // facture, son papier sous celui des factures, son écran sous la facture
+    // du chantier ; elle en hérite la fermeture, et c'est voulu.
+    "/api/factures/acompte/xxxx/pdf",
     "/api/factures/exemple/pdf",
     "/api/factures/xxxx/mise-en-demeure",
     "/api/factures/xxxx/pdf",
     "/chantiers/xxxx/facture",
+    "/chantiers/xxxx/facture/acompte/xxxx",
     // Ses écrans d'avoir, d'impayé et de paiement (24 septembre 2026) : sous la
     // facture, ils en héritent la fermeture.
     "/chantiers/xxxx/facture/avoir",

@@ -215,6 +215,13 @@ export const COLONNES_OBJET: readonly ColonneObjet[] = [
     absenceNormale: false,
   },
   {
+    table: "factures_d_acompte",
+    colonne: "pdf_storage_key",
+    quoi: "le PDF d'une facture d'acompte",
+    // Elle naît avec son PDF, dans la même transaction (NOT NULL, 0256).
+    absenceNormale: false,
+  },
+  {
     table: "achats_tva",
     colonne: "photo_cle",
     quoi: "la photo d'un ticket de caisse",

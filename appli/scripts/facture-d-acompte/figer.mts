@@ -73,7 +73,7 @@ const commun = {
 };
 const DEVIS = "D-2026-018";
 const recu = (date: string, montant: string, moyen: "cheque" | "virement", libelle: string | null = null) =>
-  ({ date, montant, moyen, numero: null, solde: false, libelle, acompteRang: null });
+  ({ date, montant, moyen, numero: null, solde: false, libelle, acompteRang: null, factureDAcompte: null });
 
 async function enImage(pdf: Uint8Array, nom: string) {
   writeFileSync(`${S}/${nom}.pdf`, pdf);

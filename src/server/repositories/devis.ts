@@ -31,7 +31,8 @@ import { basculerSaut, cleDeSaut, sansEspacesDevant, unEspaceDePlus } from "@/li
 import { PIED_DOCUMENT } from "../pdf/document-commun";
 import { composerLePapierAPlacer, type PapierAPlacer } from "./papier-a-placer";
 import { enregistrerObjet } from "../storage";
-import { ecrireNumero, repartChaqueAnnee } from "@/lib/numero-documents";
+import { ecrireNumero, numeroDuDevisSurLePapier, repartChaqueAnnee } from "@/lib/numero-documents";
+import { categoriesDeLaFacture, type CategoriePiece } from "@/lib/tva-par-taux";
 import { lignesDuDocument, lignesEnAttenteDePrix } from "@/lib/preparation-devis";
 import { ORDRE_DES_LIGNES_PRIX } from "./lignes-prix";
 import { papierServicesALaPersonne, type CaseDuDocument } from "./services-a-la-personne";
@@ -599,6 +600,34 @@ export async function getAcomptesDevis(ctx: Ctx, devisId: string): Promise<Acomp
 export async function getPromesseDuDevis(ctx: Ctx, devisId: string | null): Promise<PromesseDuDevis> {
   if (!devisId) return AUCUNE_PROMESSE;
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, (tx) => lirePromesseDuDevis(tx, devisId));
+}
+
+/**
+ * CE QUE LE DEVIS QUI FAIT FOI PORTE À CHAQUE TAUX : la pièce sur laquelle un
+ * acompte reçu avant la facture calcule sa TVA (`partsDeLAcompte`, migration
+ * 0255). `null` : aucun devis n'est parti, aucun taux n'est connu.
+ *
+ * **Les taux du papier du devis** (`categoriesDeLaFacture`, remise comprise) ;
+ * un devis sans TVA (franchise, sous-traitance autoliquidée) n'a qu'une part,
+ * à 0 %, comme ses totaux le disent.
+ */
+export async function lireTvaDuDevisQuiFaitFoi(
+  tx: DbOrTx,
+  chantierId: string
+): Promise<{ numero: string; client: string | null; totalTtc: string; parTaux: CategoriePiece[] } | null> {
+  const [d] = await lireDevisQuiFaitFoi(tx, chantierId);
+  if (!d) return null;
+  const lignes = await tx
+    .select({ montant: lignesDevis.montant, tauxTva: lignesDevis.tauxTva })
+    .from(lignesDevis)
+    .where(eq(lignesDevis.devisId, d.id));
+  const sansTaxe = Number(d.totalTva) === 0;
+  return {
+    numero: numeroDuDevisSurLePapier(d.numeroCommercial, d.numeroVersion),
+    client: d.clientNom,
+    totalTtc: d.totalTtc,
+    parTaux: sansTaxe ? [{ taux: "0.00", ht: d.totalHt, tva: "0.00" }] : categoriesDeLaFacture(lignes, d.tauxTva, d.reductionPourcent),
+  };
 }
 
 /**

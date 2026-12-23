@@ -33459,7 +33459,7 @@ septembre faisait baisser la TVA de juillet, mois déjà déclaré, sans trace.
 | Décision | Pourquoi |
 |---|---|
 | le règlement retiré part dans `reglements_retires` (migration 0103), avec le même identifiant | dix endroits additionnent `paiements_facture` (reste dû, état, relevé, rappels, fiche client, PDF). Une colonne « retiré le » les obligeait tous à filtrer ; en oublier un comptait un règlement retiré dans la TVA sans erreur. Déplacé, il n'existe plus pour aucun calcul |
-| « Remettre » le ramène avec la même borne que la saisie (`refusDuPaiement`) | la facture a pu être soldée entre-temps : la remettre la ferait payer deux fois |
+| « Remettre » le ramène avec la même borne du montant que la saisie (`refusDuMontant`) ; sa date, déjà jugée, ne se rejuge pas | la facture a pu être soldée entre-temps : la remettre la ferait payer deux fois |
 | la table n'accorde pas UPDATE à `atlas_app` | une trace ne se réécrit pas ; DELETE sert seulement à « Remettre » |
 | la TVA collectée du mois montre le retiré, barré, sans le compter | c'est le mois déclaré qui baisse : c'est là qu'il faut lire pourquoi |
 | `retirerReglementRecu` et « Facture acquittée » gardent leur suppression | ils ne touchent qu'une facture en BROUILLON, jamais déclarée |
@@ -40488,7 +40488,9 @@ fait ses lignes, le dossier la TVA de chacun (`reglementDe`,
 `src/lib/dossier-du-comptable.ts`). Une ligne de banque porte le règlement que
 son « oui » a noté (`virements_recus.paiement_id`) : c'est sa TVA, jamais celle
 du montant viré, et un règlement retiré de la facture n'en rend aucune.
-`tvaDuPaiement` et `factureApresAvoirs` sont partis.
+`tvaDuPaiement` et `factureApresAvoirs` sont partis. Depuis §760, un acompte
+reçu avant la facture garde la part figée le jour reçu, et les règlements se
+partagent le reste.
 
 **Ce qui le tient** : `scripts/test-fec-au-hasard.ts`, 1 500 dossiers tirés au
 hasard (graine fixe) : écritures équilibrées, aucun montant négatif, la TVA
@@ -40592,7 +40594,8 @@ TVA due à l'encaissement, et le client restait débiteur de tout chez le
 comptable. Reproduit en base avant d'être corrigé.
 
 **La règle** : `reglementSaisiLe` (`src/lib/pour-mon-comptable.ts`), la plus
-tardive de sa saisie et de l'émission de sa facture. Posée là où l'heure de
+tardive de sa saisie et de l'émission de sa facture ; un acompte à TVA figée,
+sa saisie seule (§760). Posée là où l'heure de
 saisie d'un règlement naît (`lireFacturesAvecPaiements`) ; seul le dossier la
 lit.
 
@@ -40607,7 +40610,9 @@ Un règlement retiré APRÈS l'arrêt du dossier qui l'a rangé
 arrêté le garde, le suivant n'en sait rien. Deux voies, écrites dans
 `TODO.md` : une écriture d'annulation au dossier suivant, ou un refus.
 `majReglementRecu` n'en fait pas partie : il ne corrige qu'un acompte de
-brouillon, que le point 3 ci-dessus range désormais à l’émission.
+brouillon, que le point 3 ci-dessus range désormais à l’émission. Depuis §760,
+un acompte à TVA figée se range au jour reçu : rangé par un dossier arrêté, il
+ne se corrige plus (`refusDeCorrigerUnAcompteRange`).
 
 ## §697 : Un dossier ne passe pas la fin de l'exercice, et l'écran propose d'arrêter à sa fin
 
@@ -43028,7 +43033,7 @@ une question** (`retirerPaiementDans`, puis le déclencheur
 `reglement_parti_rend_son_virement`, §735) : le rond, « Annuler » et
 « Facture acquittée » éteinte passent par là. Pour le comptable,
 l'acompte reçu avant sa facture reste à justifier et chaque geste le dit
-(`refusDuVirementConfirme`). Le détail du lot : `docs/lot-acompte-coche.md`.
+(`refusDuVirementConfirme`) ; depuis §761, l'acompte à TVA figée la justifie. Le détail du lot : `docs/lot-acompte-coche.md`.
 
 **Le solde d'une facture partie passe par la même feuille** (sa réponse du
 19 décembre 2026, « oui même tuile » ; celui d'un brouillon aussi depuis le
@@ -43722,7 +43727,7 @@ décider) :
 | | |
 |---|---|
 | l'achat | s'écrit une fois, au journal des achats, dans le dossier de sa date (`ticketDuDossier`) |
-| son paiement | une fois, par le premier qui le dit : sa ligne de banque si elle est du même dossier, sinon « Payé par » (`ecritureDuTicket`) : chèque, virement et carte au 512, espèces au 530 (`compteDuPaiement`), rien s'il n'a rien dit (la dette au fournisseur reste ouverte ; depuis le §760, un achat muet attend et n'est plus écrit) |
+| son paiement | une fois, par le premier qui le dit : sa ligne de banque si elle est du même dossier, sinon « Payé par » (`ecritureDuTicket`) : chèque, virement et carte au 512, espèces au 530 (`compteDuPaiement`), rien s'il n'a rien dit (la dette au fournisseur reste ouverte ; depuis le §764, un achat muet attend et n'est plus écrit) |
 | une ligne arrivée après | solde le fournisseur (401 contre 512), ou n'écrit rien si « Payé par » l'a déjà payé par la banque (`ecritureDeLaLigne`) ; jamais la charge une seconde fois |
 | un dossier arrêté avant la règle | `dossiers_comptables.achats_par_la_piece` NULL (0245) : il n'a écrit un ticket que par sa ligne. Ce qu'il n'a pas écrit entre au premier dossier de la nouvelle règle (`ouLAchatEstEcrit`) |
 | un ticket rangé | ne s'efface plus, et son repas ne se complète plus, sauf si sa comptable l'a rejeté (`etatDesTickets` : rangé, figé, écrit) |
@@ -44233,8 +44238,28 @@ virement. Une ligne rejetée se relit telle qu'elle est maintenant.
 - un « non » sur une ligne revenue à sa question laisse son argent au 471,
   que sa comptable solde ; « Annuler » rouvre la question.
 
-**Ce qui ne le montre pas** : le PDF du dossier ne liste pas les annulations ;
-le FEC et l'Excel, tirés des écritures, les portent.
+**Le PDF les montre depuis le 22 décembre 2026** (son choix C, planche
+`appli/soignee/annulations-sur-le-pdf.html`) : « Les annulations », un tableau
+sous le registre des ventes, et sa ligne au sommaire, page comprise. Le PDF ne
+recevait que les lignes et les ventes ; il reçoit maintenant
+`annulationsAuRegistre` (`src/lib/annulations-au-registre.ts`), tirées de la
+même liste que les écritures : ce que le FEC n'écrit pas ne s'y lit pas. Chaque
+rangée dit le nom du règlement par la règle de la facture, sans le taux d'un
+acompte du devis (`nomsDesReglements`), son moyen, le dossier arrêté qui l'avait rangé, le compte, et ce que la facture
+doit à la fin du dossier (`resteALaFin`). « Encaissé », en première page, en baisse
+(sa réponse du 22 décembre : « 1 ok ») : il reste ce que le FEC porte au
+client, et passe sous zéro quand un dossier annule plus qu'il ne reçoit.
+
+**Les écrans de sa comptable les disent aussi** (ses choix du 22 décembre, A et
+A, planche `appli/soignee/annulations-chez-la-comptable.html`) : sous les lignes
+du dossier qu'elle vérifie, sans verdict, et sous les factures du dossier en
+cours. Une seule lecture, `lireLesAnnulationsDuDossier`, dans une transaction
+dont l'entreprise est déjà posée ; le texte d'une rangée est celui du PDF
+(`dite`, `src/lib/annulations-au-registre.ts`), sans les comptes, que ces
+écrans ne nomment pour aucune ligne. Relu après son arrêt, un dossier
+compte encore le règlement retiré depuis : il doit dire le reste dû de son PDF.
+Par le lien, `piece/facture-<numéro>` n'ouvre que la facture que CE dossier
+annule (`factureAnnuleeParJeton`).
 
 ## §753 : Chez la comptable, valider et rejeter depuis son espace
 
@@ -44612,7 +44637,7 @@ filtre et la case du haut (`etatDeLaPeriode`).
 **« En double ? »** La table `achats_distincts` (migration 0254, FORCE RLS)
 garde les paires qu'il a dites « Une autre ». `achatsEnDouble`
 (`src/lib/achat-en-double.ts`) pose la question sous l'achat né d'une facture
-déposée (deux tickets se comparent aussi depuis le §760), face à l'achat du même fournisseur et du même total le plus proche
+déposée (deux tickets se comparent aussi depuis le §764), face à l'achat du même fournisseur et du même total le plus proche
 par sa date, sauf une paire dite distincte, et sauf deux achats déjà TENUS
 (dans un dossier rangé, ou payés par une ligne) : aucune réponse n'y pourrait
 rien. Les deux boutons restent gris tant que « Payé par » n'est pas dit
@@ -44621,7 +44646,137 @@ rien. Les deux boutons restent gris tant que « Payé par » n'est pas dit
 (`achatARetirer`) ; si la photo est déjà dans un dossier arrêté, c'est la
 facture qui part.
 
-## §760 : Un achat attend son paiement et sa réponse avant d'entrer au dossier, et deux tickets se comparent comme une facture
+## §760 : La TVA d'un acompte, au mois où il est reçu
+
+Sa décision du 20 décembre 2026 : *« Elle doit rentrer au relevé de tva et son
+justificatif c'est l'acompte »* ; ses réponses du 22 : « Oui ça me va » (sans
+devis, rien ne se devine) et « 1 » (le FEC par le 4191, question 12 à sa
+comptable). Le plan : `docs/plan-acomptes-vague-2.md`, lot 1.
+
+**Figée le jour reçu.** Un acompte noté sur le chantier, ou posé sur une
+facture en brouillon, écrit sa TVA sur sa ligne
+(`paiements_facture.tva_de_l_acompte`, migration 0255, étendre seulement) : le
+devis qui fait foi, son client, ses parts par taux (`partsDeLAcompte`, qui
+répartit par `ventilerParTaux`). Sans devis parti, la colonne reste nulle et
+l'acompte attend la facture ; Ma TVA le dit (`acomptesSansTvaFigee`, qui ne
+compte pas un acompte d'avant 0255 dont le chantier a son devis).
+
+**Une seule règle pour le relevé et le dossier.** `entreesDuReleve` sort un
+acompte figé avec le motif `acompte` et l'acompte lui-même ; `partsDesReglements`
+partage aux règlements ce qu'il n'a pas déclaré ; aux débits, l'émission retire
+ce que les acomptes ont déclaré ; couverte par ses seuls acomptes, la facture
+déclare l'écart à son émission (`ecartDesAcomptes`, lu sur la facture émise,
+sans les avoirs venus après), et le dossier aussi (`tvaDueALEmission`). Avant sa facture, l'acompte est lu par
+`lireAcomptesAvantLaFacture` ; le relevé (`lireFacturesEtAcomptes`) et la
+caisse du dossier lisent les deux ensemble.
+
+**Le FEC** (`fec-import.ts`) : à l'acompte, la trésorerie au débit, le 4191 au
+crédit de sa base, le 44571 de sa TVA ; à l'émission, une écriture reprend les
+acomptes du 4191 et de la TVA de la facture vers le 411. Retiré après l'arrêt
+du dossier qui l'a rangé, l'acompte s'annule au dossier suivant par le 4191
+(`ecritures_correctives.acompte_ht`, `facture_id` devenu facultatif).
+
+**Le lot 2** : §761.
+
+## §761 : La ligne de banque d'un acompte, justifiée par lui
+
+Sa décision du 20 décembre 2026 : *« son justificatif c'est l'acompte »*. Le
+plan : `docs/plan-acomptes-vague-2.md`, lot 2 ; le détail :
+`docs/lot-acompte-justifie-la-ligne.md`.
+
+**La ligne porte son acompte.** `LigneDuReleve.acompteRecu` : le virement
+confirmé d'un acompte à TVA figée (`completer`,
+`src/server/repositories/pour-mon-comptable.ts`). Une telle ligne n'est plus
+« à justifier » (`ligneAJustifier`), se nomme « Acompte du devis n° … »
+(`motDeLAcompte`) au relevé, chez le comptable, au cabinet et dans le dossier,
+et le dossier s'arrête sans attendre la facture.
+
+**Pour toujours.** L'acompte passe avant la facture émise : relue après
+l'émission, la ligne garde sa pièce et son numéro « A ». Rangée par un dossier
+arrêté, elle se relit comme elle a été rangée (`reponsesALArret`), même si
+l'acompte a été retiré depuis (`ecritures_correctives.acompte_ht`, ou
+`reglements_retires.tva_de_l_acompte`).
+
+**Une remise, pas un second encaissement.** La ligne porte le règlement de
+l'acompte (`reglementDeLAcompte`, la même règle que la caisse du dossier) : au
+FEC, elle n'écrit que sa remise, et le 512 ne compte l'acompte qu'une fois.
+
+**Le devis reste.** Effacer les données du client garde le devis d'un acompte à
+TVA figée (`cequiDoitRester`, dix ans, comme l'acompte) ; l'aperçu le dit, une
+fois, après les factures et les devis acceptés qui le retiendraient déjà.
+
+**Ouvert, pour sa comptable** : aux encaissements, un avoir fait sur une
+facture couverte par des acomptes figés ne baisse la TVA nulle part, ni dans
+Ma TVA ni au FEC (le 44574 en garde le débit) ; la loi la rend récupérable au
+remboursement (CGI art. 272), que l'appli ne note pas.
+
+**Le lot 3** : §762.
+
+## §762 : La facture d'acompte, faite à la demande
+
+Sa B du 22 décembre 2026 (`appli/soignee/facture-d-acompte.html`) et sa
+décision : *« il faut pouvoir les envoyer aussi par le même chemin qu'une
+facture normale »*. Le détail : `docs/lot-facture-d-acompte.md`.
+
+**Une pièce à elle** (migration 0256) : `factures_d_acompte`, une ligne par
+acompte au plus (`paiement_id` unique), son numéro pris dans la suite des
+factures (`attribuerNumero(…, "facture")`), sa TVA recopiée de celle que
+l'acompte a figée (`tva_de_l_acompte`, migration 0255), son PDF. Immuable
+(`trg_facture_d_acompte_immuable`), sauf par la porte de 0209 ; sa clé vers
+l'acompte n'a pas de cascade. Les règles : `src/lib/facture-d-acompte.ts`
+(`veutSaFactureDAcompte`, `refusDeLaFactureDAcompte`,
+`refusDeToucherUnAcompteFacture`) ; le dépôt :
+`src/server/repositories/factures-d-acompte.ts`.
+
+**L'acompte facturé est tenu** : `retirerPaiementDans`, par où passent toutes
+les portes du retrait, le refuse ; `majReglementRecu` et
+`corrigerAcompteDuChantier` aussi, sauf le seul nom, qui garde sa TVA figée.
+
+**Son envoi est celui de la facture** : `TransmettreLaFacture`, prop
+`factureDAcompte`, sur un lien à elle (`envois_factures_d_acompte`, lecture
+publique par `app.jeton_envoi`, puis le contexte de l'entreprise de l'envoi :
+`/factures/acompte/<jeton>`).
+
+**La facture des travaux la nomme** : `ReglementRecu.factureDAcompte`, lu par
+`lireReglements`, dit par `nomSurLaFacture` (papier et écran) ; un acompte sans
+facture d'acompte garde son mot (`nomAcompte`).
+Sur l'écran, ce nom ouvre la pièce (`ReglementEnregistre.factureDAcompteId`).
+« La faire » s'y offre aussi (`factureDAcompteAFaire`), par la règle du
+planning (`offreLaFactureDAcompte`), tant que la facture des travaux n'est pas
+partie : après, elle déduit déjà l'acompte, et `refusDeLaFactureDAcompte` refuse.
+
+**Elle se range avec les factures** : la fiche du client (`chargerFicheClient`),
+son dossier téléchargé (`sourcesDuDossier`), la sauvegarde
+(`export-entreprise.ts`), la cohérence des fichiers (`objets-stockes.ts`).
+
+**Elle est la pièce de son acompte au FEC** : l'écriture reste au jour reçu,
+sa pièce et sa date sont les siennes (`EntreeDuFec.facturesDAcompte`, lu par
+`piecesDesAcomptes`) ; sans elle, le devis.
+
+**Elle se garde dix ans depuis son jour** : `cequiDoitRester` la dit à
+l'effacement d'un client, et l'archive gardée la compte
+(`derniere_echeance_de_l_archive`, redéfinie en 0256).
+
+
+## §763 : Un acompte annulé sous son devis
+
+Trouvé en réunissant les acomptes (§760 à §762) et les annulations sur le PDF
+et chez la comptable (§752), le 22 décembre 2026. Un acompte qu'aucune facture
+n'avait repris s'annule sous le numéro de son devis (0255) ; le registre des
+annulations lui cherchait une facture, et le PDF du dossier comme les deux
+écrans de la comptable tombaient.
+
+**Une annulation dit si sa pièce est son devis** (`Correction.surSonDevis`) :
+la base le dit par la facture qu'elle lie (`lireLesCorrections`), jamais par
+le numéro, qu'un devis peut partager avec une facture. Sous son devis, elle
+n'a **ni reste dû ni facture à ouvrir** (`dite`, `annulationsALire`,
+`rangsDuDossierEnCours`, `factureAnnuleeParJeton`), ne revient sur aucune
+facture quand on relit un dossier arrêté, et **se nomme « Acompte »** au
+registre comme au FEC : noté sur le chantier ou sur un brouillon, il n'a
+laissé aucune trace d'où lire son nom. Un règlement, lui, a toujours sa
+facture au dossier ; sans elle, le registre le dit et s'arrête.
+
+## §764 : Un achat attend son paiement et sa réponse avant d'entrer au dossier, et deux tickets se comparent comme une facture
 
 Sa plainte du 22 décembre 2026 : *« il y a 2 fois le même ticket qui a été
 ajouté [...] Et il y en a un où je n'ai pas sélectionné le mode de paiement et

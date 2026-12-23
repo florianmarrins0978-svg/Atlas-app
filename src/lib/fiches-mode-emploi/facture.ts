@@ -449,10 +449,15 @@ export const FICHES_FACTURE: FicheModeEmploi[] = [
     motsCles: ["client", "voit", "lien", "page", "recoit", "iban", "regler", "payer", "copier"],
     geste:
       "Il voit le numéro, l'échéance et « Télécharger ma facture », puis « Pour régler » : le numéro de facture et votre IBAN, chacun avec « Copier », et l'ordre du chèque.",
-    reserve: "L'IBAN n'apparaît que s'il est rempli dans Mon entreprise.",
+    reserve:
+      "L'IBAN n'apparaît que s'il est rempli dans Mon entreprise. " +
+      "Le lien d'une facture d'acompte montre son numéro et « Télécharger ma facture », sans rien à régler : l'acompte est déjà reçu.",
     source: PUB,
     preuves: ["Télécharger ma facture", "Pour régler", 'quoi="IBAN"', 'quoi="Numéro de facture"', "phraseDuCheque"],
-    ailleurs: [{ source: "src/app/factures/[jeton]/PastilleACopier.tsx", preuves: ['"Copier"'] }],
+    ailleurs: [
+      { source: "src/app/factures/[jeton]/PastilleACopier.tsx", preuves: ['"Copier"'] },
+      { source: "src/app/factures/acompte/[jeton]/page.tsx", preuves: ["Facture d’acompte", "Télécharger ma facture"] },
+    ],
   },
   {
     id: "facture-reception-client",

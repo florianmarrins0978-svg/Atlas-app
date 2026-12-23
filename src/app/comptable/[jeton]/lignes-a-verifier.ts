@@ -5,7 +5,8 @@ import { libelleMotif, categorieDeLaLigne, ecartSignale, fournisseurDeLaPiece, m
 import type { AttestationDuDossier } from "@/server/repositories/verification-comptable";
 import type { LignePourLeComptable } from "@/server/repositories/lignes-verifiees";
 import { pieceDeLaLigne } from "@/server/repositories/pour-mon-comptable";
-import type { LigneAVerifier, PieceAffichee } from "./Verification";
+import type { AnnulationDuDossier } from "@/lib/annulations-au-registre";
+import type { AnnulationALire, LigneAVerifier, PieceAffichee } from "./Verification";
 
 /**
  * LES LIGNES ET L'ATTESTATION TELLES QUE L'ÉCRAN DE VÉRIFICATION LES MONTRE,
@@ -53,6 +54,7 @@ function piece(l: LignePourLeComptable): PieceAffichee {
   if (l.justification === "ticket_perdu") return { genre: "perdu" };
   if (l.justification === "motif" && l.motif) return { genre: "motif", libelle: libelleMotif(l.motif, l.sens) };
   if (l.factureEmise) return { genre: "emise", numero: l.factureEmise.numero, total: enEuros(l.factureEmise.totalTtc) };
+  if (l.acompteRecu) return { genre: "acompte", devis: l.acompteRecu.devis, total: enEuros(l.acompteRecu.montant) };
   return { genre: "aucune" };
 }
 
@@ -98,6 +100,19 @@ export function lignesAVerifier(lignes: LignePourLeComptable[]): LigneAVerifier[
       verification: l.verification,
     };
   });
+}
+
+/** Les règlements annulés, sous les lignes : rien à y vérifier. */
+export function annulationsALire(annulations: readonly AnnulationDuDossier[]): AnnulationALire[] {
+  return annulations.map((a) => ({
+    cle: a.cle,
+    jourCourt: jourEtMoisEnChiffres(a.jour),
+    client: a.client,
+    detail: `${a.nom}, ${a.origine}.${a.reste === null ? "" : ` Reste dû ${enEuros(a.reste / 100)}.`}`,
+    montant: `−${enEuros(a.montant / 100)}`,
+    // Un acompte annulé sous son devis n'a aucune facture à ouvrir.
+    ouvre: a.reste === null ? null : `facture-${a.facture}`,
+  }));
 }
 
 /** L'attestation signée, telle que la barre du bas la dit, ou rien. */

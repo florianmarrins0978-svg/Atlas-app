@@ -1,4 +1,4 @@
-import { arretQuiRange, avantLeDossier, fenetreDuDossierRange, gardeJusquAu, libelleMotif, refusDArret, refusDExercice, refusDuDossierCompose, texteDeLaLigne, titreDeLaPiece, type FenetreDuDossier } from "@/lib/pour-mon-comptable";
+import { arretQuiRange, avantLeDossier, fenetreDuDossierRange, gardeJusquAu, libelleMotif, motDeLAcompte, refusDArret, refusDExercice, refusDuDossierCompose, texteDeLaLigne, titreDeLaPiece, type FenetreDuDossier } from "@/lib/pour-mon-comptable";
 import { MOIS_FIN_PAR_DEFAUT } from "@/lib/exercice";
 import { categorieDeLaLigneComptable, numeroDuCompte, situationDe, lireNumerosChoisis, type CleCompta } from "@/lib/categories-comptables";
 import {
@@ -11,26 +11,29 @@ import {
   numerosDesPieces,
   prendUnNumeroA,
   registreDesVentes,
+  acompteFige,
   reglementDe,
-  reglementsDuDossier,
+  reglementDeLAcompte,
   type ChiffresDeLaPiece,
   type FactureDuDossier,
   type Justificatif,
   type ReglementDuDossier,
 } from "@/lib/dossier-du-comptable";
 import { caisseDesAnnulations, correctionsDuDossier, entreParSaLigne, entreeDuReglement, ligneDuReglement, type Correction, type LigneDuReglement } from "@/lib/ecritures-correctives";
-import { correctionsDeLEntreprise } from "./repositories/ecritures-correctives";
+import { annulationsAuRegistre } from "@/lib/annulations-au-registre";
+import { correctionsDeLEntreprise, nomsDesReglements } from "./repositories/ecritures-correctives";
 import { ecrituresDuDossier, ecrituresEquilibrees, enIso885915, nomDuFec, texteDuFec } from "@/lib/fec-import";
 import { feuillesDuDossier } from "@/lib/excel-du-dossier";
 import { ecrireClasseur, type Feuille } from "@/lib/xlsx";
 import { logger } from "./logger";
 import { enregistrerObjet, lireObjet, supprimerObjet } from "./storage";
 import { getEntreprise } from "./repositories/entreprises";
+import { piecesDesAcomptes } from "./repositories/factures-d-acompte";
 import { liaisonDeLEntreprise, lignesDesReglements } from "./repositories/banque";
 import { leDossier, ligneAJustifier, lignesDuReleve, paieUnAchatDAilleurs, pieceDeLaLigne, ticketsSeuls, type EcritureDeLEntree, type LigneDuReleve, type TicketEtSaPlace, type TicketSeul } from "./repositories/pour-mon-comptable";
 import { dossierEnCours, instantDeLaBase, rangerDossier } from "./repositories/dossiers-comptables";
 import type { ArretDesAchats } from "@/lib/achats-par-la-piece";
-import { especesRecuesAvant, facturesDuDossier } from "./repositories/ventes-du-dossier";
+import { especesRecuesAvant, facturesDuDossier, reglementsDuDossierLus } from "./repositories/ventes-du-dossier";
 import { composerDossierComptable, type Fichier, type LignePourLeDossier, type PieceDeLaLigne } from "./pdf/dossier-comptable-pdf";
 import type { Ctx } from "./repositories/context";
 import { jourIso } from "@/lib/jour";
@@ -125,6 +128,7 @@ function justificatifDe(l: LigneDuReleve): { genre: Justificatif; mots: string }
   if (l.justification === "facture" && l.factureRecue) return { genre: "facture", mots: `Facture ${l.factureRecue.societe}, ${l.factureRecue.nom}` };
   if (l.justification === "facture_hors_atlas") return { genre: "facture-hors-cause", mots: l.sens === "sortie" ? "Facture du fournisseur" : "Facture faite hors de Cause" };
   if (l.factureEmise) return { genre: "facture-emise", mots: `Facture ${l.factureEmise.numero}, émise par Cause` };
+  if (l.acompteRecu) return { genre: "acompte", mots: `${motDeLAcompte(l.acompteRecu)}, reçu avant la facture` };
   if (l.justification === "ticket_perdu") return { genre: "perdu", mots: "Ticket perdu, mention validée" };
   return { genre: "motif", mots: l.motif ? `Par sa nature : ${libelleMotif(l.motif, l.sens).toLocaleLowerCase("fr-FR")}` : "Par sa nature" };
 }
@@ -152,6 +156,7 @@ function categorieDe(l: LigneDuReleve): CleCompta {
     motif: l.motif,
     natureDuTicket: l.ticket?.nature ?? null,
     factureEmise: l.factureEmise !== null,
+    acompteRecu: l.acompteRecu !== null,
     choisie: l.categorieChoisie,
   });
 }
@@ -245,7 +250,9 @@ async function pourLeDossier(l: LigneDuReleve, ref: string, x: Contexte, ecritur
           ? { genre: "facture-hors-atlas", sortie: l.sens === "sortie", totalTtc: l.pieceJointe.total, fichier: await original(l) }
           : l.factureEmise
             ? { genre: "facture-emise", numero: l.factureEmise.numero }
-            : null;
+            : l.acompteRecu
+              ? { genre: "acompte", devis: l.acompteRecu.devis }
+              : null;
 
   return {
     ref,
@@ -257,7 +264,7 @@ async function pourLeDossier(l: LigneDuReleve, ref: string, x: Contexte, ecritur
     cle,
     compte: numeroDuCompte(cle, x.situation, x.choisis),
     compteTva: cleTva && montants.tva > 0 ? numeroDuCompte(cleTva, x.situation, x.choisis) : null,
-    tiers: l.ticket?.fournisseur ?? l.factureRecue?.societe ?? facture?.client ?? l.contrepartie ?? null,
+    tiers: l.ticket?.fournisseur ?? l.factureRecue?.societe ?? facture?.client ?? l.acompteRecu?.client ?? l.contrepartie ?? null,
     pieceDate: l.justification === "ticket" && l.ticket ? l.ticket.dateAchat : null,
     // Un ticket écrit par sa pièce passe au journal des achats, comme une
     // facture reçue : à sa date, puis payé (`achats-par-la-piece.ts`).
@@ -267,7 +274,7 @@ async function pourLeDossier(l: LigneDuReleve, ref: string, x: Contexte, ecritur
     // Sa part d'apport se sait quand la caisse du dossier a été parcourue.
     ...(ecriture !== null && "seul" in ecriture ? { sansLigne: { paiement: ecriture.seul, apport: 0 } } : {}),
     ...(paye ? { piecePayee: { dejaEcrit: ecriture.ligne === "deja-paye" } } : {}),
-    facture: facture && l.factureEmise ? reglementDe(facture, l.factureEmise.paiementId) : null,
+    facture: facture && l.factureEmise ? reglementDe(facture, l.factureEmise.paiementId) : l.acompteRecu ? reglementDeLAcompte({ ...l.acompteRecu, montant: enCentimes(l.acompteRecu.montant) }, 0) : null,
     justificatif: justificatif.genre,
     pieceEnMots: justificatif.mots,
     piece,
@@ -349,7 +356,11 @@ export async function composerLeDossier(ctx: Ctx, demande: { du: string | null; 
     lignesDesReglements(ctx),
     correctionsDeLEntreprise(ctx),
   ]);
-  const numerosPayes = entrees.flatMap(({ l }) => (l.factureEmise ? [l.factureEmise.numero] : []));
+  // Les règlements retirés après l'arrêt de leur dossier, annulés dans celui-ci.
+  // Leur facture se lit avec celles du dossier, même faite et payée bien avant
+  // lui : le registre dit ce que le client redoit.
+  const corrections = correctionsDuDossier(toutesLesCorrections, fenetre);
+  const numerosPayes = [...entrees.flatMap(({ l }) => (l.factureEmise ? [l.factureEmise.numero] : [])), ...corrections.map((c) => c.facture)];
   const factures = await facturesDuDossier(ctx, fenetre, numerosPayes);
   const x: Contexte = {
     situation: situationDe({ formeJuridique: entreprise?.formeJuridique ?? null }),
@@ -368,7 +379,7 @@ export async function composerLeDossier(ctx: Ctx, demande: { du: string | null; 
   const ventes = registreDesVentes(factures, fenetre);
 
   // Chaque règlement noté du dossier, quel que soit son moyen : c'est lui qui
-  // dit qu'un client a payé, dans les trois fichiers (`reglementsDuDossier`).
+  // dit qu'un client a payé, dans les trois fichiers (`reglementsEtAcomptesDuDossier`), avec les acomptes que leur facture n'a pas encore repris.
   // Sa ligne de banque déjà dans un dossier arrêté y a écrit sa part : il
   // entre alors par ce qui la couvre (`entreeDuReglement`). Rangé sans être
   // écrit sous l'ancienne règle, c'est sa ligne de ce dossier qui l'apporte, à
@@ -381,10 +392,10 @@ export async function composerLeDossier(ctx: Ctx, demande: { du: string | null; 
     const f = l.factureEmise?.paiementId ? x.factures.get(l.factureEmise.numero) : undefined;
     const p = f?.paiements.find((q) => q.id === l.factureEmise!.paiementId);
     if (!f || !p || !entreParSaLigne(arretQuiRange(arrets, p.date, p.saisiLe), p.moyen)) return [];
-    return [{ id: p.id, jour: l.jour, montant: p.montant, moyen: p.moyen, numero: p.numero, cle: "banque", facture: reglementDe(f, p.id) }];
+    return [{ id: p.id, jour: l.jour, montant: p.montant, moyen: p.moyen, numero: p.numero, cle: "banque", facture: reglementDe(f, p.id), acompte: acompteFige(p.figees) }];
   });
   const reglements = [
-    ...reglementsDuDossier(factures, fenetre).flatMap((r) => {
+    ...(await reglementsDuDossierLus(ctx, factures, fenetre)).flatMap((r) => {
       const cle = entreeDuReglement(r.moyen, laLigneDe(r.id));
       return cle === null ? [] : [{ ...r, cle }];
     }),
@@ -396,8 +407,6 @@ export async function composerLeDossier(ctx: Ctx, demande: { du: string | null; 
     return id && versLaBanque.has(id) && c.facture?.paiement ? { ...c, facture: { ...c.facture, paiement: { ...c.facture.paiement, cle: "banque" } } } : c;
   });
 
-  // Les règlements retirés après l'arrêt de leur dossier, annulés dans celui-ci.
-  const corrections = correctionsDuDossier(toutesLesCorrections, fenetre);
   const especesRendues = corrections.filter((c) => c.compte === "caisse");
 
   // La caisse ne passe jamais sous zéro (sa planche « Le FEC, deux cas ») :
@@ -424,6 +433,7 @@ export async function composerLeDossier(ctx: Ctx, demande: { du: string | null; 
 
   const comptes = {
     clients: compte("clients"),
+    acomptesRecus: compte("acomptesRecus"),
     fournisseurs: compte("fournisseurs"),
     banque: compte("banque"),
     caisse: compte("caisse"),
@@ -449,13 +459,25 @@ export async function composerLeDossier(ctx: Ctx, demande: { du: string | null; 
     gardeJusquAu: garde,
     lignes: pourLePdf,
     ventes,
-    encaisse: encaisseDuDossier(reglements, pourLePdf),
+    annulations: annulationsAuRegistre({ annulations, factures, fenetre, arrets, noms: await nomsDesReglements(ctx, annulations.map((a) => a.reglementId)), compte }),
+    encaisse: encaisseDuDossier(reglements, pourLePdf, annulations),
     comptes,
     exigibilite,
     franchise: x.franchise,
     enAttente,
   });
-  const ecritures = ecrituresDuDossier({ du, au: demande.au, exigibilite, franchise: x.franchise, comptes, ventes: ventes.periode, lignes: pourLePdf, reglements, corrections: annulations });
+  const ecritures = ecrituresDuDossier({
+    du,
+    au: demande.au,
+    exigibilite,
+    franchise: x.franchise,
+    comptes,
+    ventes: ventes.periode,
+    lignes: pourLePdf,
+    reglements,
+    corrections: annulations,
+    facturesDAcompte: await piecesDesAcomptes(ctx),
+  });
   const fec = texteDuFec(ecritures);
   const feuilles = feuillesDuDossier({ ventes: ventes.periode, lignes: pourLePdf, ecritures, comptes, compteDesVentes: comptes.ventes, pageDe, compteDe: compte });
   const excel = await ecrireClasseur(feuilles, demande.maintenant);

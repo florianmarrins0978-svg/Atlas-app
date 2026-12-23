@@ -25,6 +25,7 @@ import type {
 } from "@/server/repositories/paiements-facture";
 import {
   corrigerAcompteDuChantierAction,
+  faireLaFactureDAcompteAction,
   lireAcomptesDuChantierAction,
   noterAcompteDuChantierAction,
   retirerAcompteDuChantierAction,
@@ -144,10 +145,13 @@ export default function AcomptesDuChantier({
       {deplie && (
         <div data-atlas="acomptes-du-chantier" className="pb-2">
           {notes.map((n, i) => (
+            <div key={n.id}>
             <button
-              key={n.id}
               type="button"
               data-atlas="acompte-note"
+              // Facturé, il ne se corrige ni ne se retire plus
+              // (`refusDeToucherUnAcompteFacture`) : la feuille ne s'ouvre pas.
+              disabled={n.factureDAcompte !== null}
               onClick={() =>
                 ouvrir({
                   id: n.id,
@@ -167,7 +171,52 @@ export default function AcomptesDuChantier({
               <MoyenDeLaNote moyen={n.moyen} />
               <span className="whitespace-nowrap">{enEuros(n.montant)}</span>
             </button>
+            {/* SA FACTURE D'ACOMPTE, pour un client professionnel ou public
+                (sa B du 22 décembre 2026) : faite, son numéro ouvre son
+                papier, d'où elle part comme une facture ; à faire, un bouton. */}
+            {acomptes.facturesDAcompte && (
+              <div
+                data-atlas="facture-d-acompte"
+                className="-mt-1.5 flex items-center justify-between gap-3 px-1 pb-3 text-[13px]"
+                style={{ color: colors.muted }}
+              >
+                {n.factureDAcompte ? (
+                  <a
+                    href={`/chantiers/${chantierId}/facture/acompte/${n.factureDAcompte.id}`}
+                    data-atlas="ouvrir-la-facture-d-acompte"
+                    className="underline underline-offset-2"
+                    style={{ color: colors.ink }}
+                  >
+                    Facture d’acompte {n.factureDAcompte.numero}
+                  </a>
+                ) : (
+                  <>
+                    <span>Pas de facture d’acompte</span>
+                    {/* Sans devis parti, sa TVA n'est pas connue : rien à faire (`offreLaFactureDAcompte`). */}
+                    {n.aFaire && (
+                    <button
+                      type="button"
+                      data-atlas="faire-la-facture-d-acompte"
+                      disabled={enCours}
+                      onClick={() => void appliquer(faireLaFactureDAcompteAction(chantierId, n.id))}
+                      className="min-h-[34px] rounded-full px-3.5 text-[13.5px] font-medium"
+                      style={{ color: colors.ink, boxShadow: `inset 0 0 0 1.5px ${colors.ink}` }}
+                    >
+                      La faire
+                    </button>
+                    )}
+                  </>
+                )}
+              </div>
+            )}
+            </div>
           ))}
+          {/* Un refus de « La faire » se dit ici, la feuille fermée. */}
+          {erreur && !feuille && (
+            <p role="alert" data-atlas="refus-facture-d-acompte" className="px-1 pb-2 text-[13px]" style={{ color: colors.alert }}>
+              {erreur}
+            </p>
+          )}
           <button
             type="button"
             data-atlas="noter-un-acompte"

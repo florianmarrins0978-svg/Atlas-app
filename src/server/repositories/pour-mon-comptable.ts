@@ -2,9 +2,9 @@ import { and, asc, eq, gt, gte, inArray, isNotNull, isNull, lte, min, or, sql, t
 import type { PgUpdateSetSource } from "drizzle-orm/pg-core";
 import { withEntreprise } from "../db/with-entreprise";
 import type { DbOrTx } from "../db/client";
-import { achatsDistincts, achatsTva, devisRecus, factures, mouvementsBancaires, societesAchat, virementsRecus } from "../db/schema";
+import { achatsDistincts, achatsTva, devisRecus, factures, mouvementsBancaires, paiementsFacture, reglementsRetires, societesAchat, virementsRecus } from "../db/schema";
 import type { NatureAchat } from "@/lib/achat-tva";
-import type { MoyenPropose } from "@/lib/acomptes-facture";
+import type { MoyenDePaiement, MoyenPropose } from "@/lib/acomptes-facture";
 import { achatTenu, ecritureDeLaLigne, ecritureDuTicket, paiementADire, paiementEnMots, ticketDuDossier, type ArretDesAchats, type CompteDuPaiement, type EcritureDeLaLigne, type TicketAPlacer } from "@/lib/achats-par-la-piece";
 import { achatsEnDouble, questionDeDouble, type AchatEnDouble, type QuestionDeDouble } from "@/lib/achat-en-double";
 import type { LigneImprimee } from "@/lib/ticket-imprime";
@@ -29,13 +29,12 @@ import { categoriesDuSens, estCleCompta, type CleCompta } from "@/lib/categories
 import { natureDeLaCle } from "@/lib/type-de-fichier";
 import type { Ctx } from "./context";
 import { LIGNE_ARRETEE, estFigee, lireLesArrets } from "./dossiers-comptables";
-import { lireLaLiaison, reglementsARemettre, reglementsRemis, relierLaRemise } from "./banque";
+import { lireLaLiaison, reglementsARemettre, reglementsRemis, refusDuVirementRange, relierLaRemise } from "./banque";
 import { lireLesCorrections } from "./ecritures-correctives";
 import type { Correction } from "@/lib/ecritures-correctives";
-import { refusDuVirementConfirme } from "@/lib/virement-en-mots";
 import { facturesEnAttente } from "./paiements-facture";
-import { lireFacturesDuDossier } from "./ventes-du-dossier";
-import { reglementEnLigne, reglementsDuDossier, type ReglementDuDossier } from "@/lib/dossier-du-comptable";
+import { lireFacturesDuDossier, lireReglementsDuDossier } from "./ventes-du-dossier";
+import { reglementEnLigne, type ReglementDuDossier } from "@/lib/dossier-du-comptable";
 
 /**
  * POUR MON COMPTABLE — les lignes du relevé et ce qui les justifie
@@ -73,6 +72,9 @@ export type TicketDeLaLigne = {
   facture: boolean;
 };
 
+/** L'acompte qu'une ligne apporte avant sa facture : le devis qui le justifie, son client, le règlement noté. */
+export type AcompteDeLaLigne = { devis: string; client: string | null; paiementId: string; montant: string; moyen: MoyenDePaiement | null };
+
 export type LigneDuReleve = {
   id: string;
   jour: string;
@@ -95,6 +97,13 @@ export type LigneDuReleve = {
    * été retiré depuis) : c'est sa TVA que le FEC rend due (`reglementDe`).
    */
   factureEmise: { numero: string; totalTtc: string; paiementId: string | null } | null;
+  /**
+   * Pour une entrée : l'acompte qu'elle apporte avant sa facture, sa TVA
+   * figée sur le devis (migration 0255). Sa décision du 20 décembre 2026 :
+   * *« son justificatif c'est l'acompte »*. La facture émise, elle le cède à
+   * `factureEmise`.
+   */
+  acompteRecu: AcompteDeLaLigne | null;
   /** Pour une entrée : la facture faite hors d'Atlas qu'il a jointe (migration 0150). */
   pieceJointe: { cle: string; nature: "photo" | "pdf"; total: string | null } | null;
   /**
@@ -152,12 +161,13 @@ export function ticketDeLaLigne(t: typeof achatsTva.$inferSelect): TicketDeLaLig
 
 /**
  * Une ligne attend sa pièce tant que rien ne la justifie. Une entrée l'est
- * aussi par la facture d'Atlas confirmée, qui vit dans `virements_recus`. Un
- * ticket entré seul est sa propre pièce : il attend ce qu'il ne dit pas
- * encore (`AttenteDuTicket`).
+ * aussi par la facture d'Atlas confirmée, qui vit dans `virements_recus`, ou
+ * par l'acompte à TVA figée qu'elle apporte avant cette facture. Un ticket
+ * entré seul est sa propre pièce : il attend ce qu'il ne dit pas encore
+ * (`AttenteDuTicket`).
  */
-export function ligneAJustifier(l: Pick<LigneDuReleve, "sens" | "justification" | "factureEmise" | "attente">): boolean {
-  return l.attente !== null || (l.justification === null && (l.sens === "sortie" || l.factureEmise === null));
+export function ligneAJustifier(l: Pick<LigneDuReleve, "sens" | "justification" | "factureEmise" | "acompteRecu" | "attente">): boolean {
+  return l.attente !== null || (l.justification === null && (l.sens === "sortie" || (l.factureEmise === null && l.acompteRecu === null)));
 }
 
 /** Le fichier gardé d'un ticket, photo ou facture reçue en PDF (8 décembre 2026) : sa clé le dit. */
@@ -259,6 +269,22 @@ async function completer(tx: DbOrTx, lignes: (typeof mouvementsBancaires.$inferS
         .where(and(inArray(virementsRecus.cle, cles), eq(virementsRecus.etat, "confirme")))
     : [];
   const parCle = new Map(confirmes.map((c) => [c.cle, { numero: c.numero, totalTtc: c.totalTtc, paiementId: c.paiementId }]));
+  // **L'acompte reçu avant sa facture** : sa TVA, figée le jour reçu, est
+  // déjà au relevé ; la ligne qui l'apporte est justifiée par lui, sans
+  // attendre l'émission (lot 2 de la vague 2 des acomptes). Et pour
+  // toujours, facture émise ou non (migration 0255) : un dossier arrêté qui
+  // l'a rangée sous son devis, relu, doit la relire ainsi, et son numéro
+  // « A » rester compté (`piecesDejaRangees`).
+  const acomptes = cles.length
+    ? await tx
+        .select({ cle: virementsRecus.cle, paiementId: paiementsFacture.id, montant: paiementsFacture.montant, moyen: paiementsFacture.moyen, tva: paiementsFacture.tvaDeLAcompte })
+        .from(virementsRecus)
+        .innerJoin(paiementsFacture, eq(paiementsFacture.id, virementsRecus.paiementId))
+        .where(and(inArray(virementsRecus.cle, cles), eq(virementsRecus.etat, "confirme"), isNotNull(paiementsFacture.tvaDeLAcompte)))
+    : [];
+  const parAcompte = new Map(
+    acomptes.flatMap((a) => (a.tva ? [[a.cle, { devis: a.tva.devis, client: a.tva.client, paiementId: a.paiementId, montant: a.montant, moyen: a.moyen }] as const] : []))
+  );
   const aLArret = await reponsesALArret(tx, lignes);
 
   return lignes.map((l) => {
@@ -274,7 +300,9 @@ async function completer(tx: DbOrTx, lignes: (typeof mouvementsBancaires.$inferS
             ? Boolean(jointe)
             : l.justification !== null;
     const justification = tient ? l.justification : null;
-    const emise = aLArret.get(l.cle) ?? parCle.get(l.cle) ?? null;
+    const figee = aLArret.get(l.cle);
+    const acompte = figee ? figee.acompteRecu : (parAcompte.get(l.cle) ?? null);
+    const emise = figee ? figee.factureEmise : acompte ? null : (parCle.get(l.cle) ?? null);
     const totalDeLaPiece =
       justification === "ticket"
         ? (t?.totalTtc ?? null)
@@ -283,7 +311,7 @@ async function completer(tx: DbOrTx, lignes: (typeof mouvementsBancaires.$inferS
           : justification === "facture_hors_atlas"
             ? (jointe?.total ?? null)
             : justification === null && l.sens === "entree"
-              ? (emise?.totalTtc ?? null)
+              ? (emise?.totalTtc ?? acompte?.montant ?? null)
               : null;
     return {
       id: l.id,
@@ -300,6 +328,7 @@ async function completer(tx: DbOrTx, lignes: (typeof mouvementsBancaires.$inferS
         : null,
       factureRecue: f ? { id: f.id, nom: f.nom, societe: f.societe, totalHt: f.totalHt, totalTtc: f.totalTtc, fichierCle: f.fichierCle, nature: f.nature } : null,
       factureEmise: emise,
+      acompteRecu: acompte,
       pieceJointe: tient ? jointe : null,
       // Ticket perdu, motif : pas de pièce, donc rien à comparer. Ne pas savoir
       // n'est pas un écart.
@@ -325,12 +354,15 @@ async function completer(tx: DbOrTx, lignes: (typeof mouvementsBancaires.$inferS
  * notée au geste, garde la facture que la ligne payait : la première de son
  * virement, puisqu'un « oui » sur une ligne figée n'est possible qu'après
  * elle (`refusDuOuiApresLArret`). Une ligne rejetée se relit telle qu'elle
- * est maintenant : c'est sa correction que son comptable attend.
+ * est maintenant : c'est sa correction que son comptable attend. Un acompte
+ * à TVA figée se relit acompte, sous son devis, comme avant son retrait : son
+ * annulation le dit (`surSonDevis`), ou le règlement retiré qui l'a gardé
+ * (`reglements_retires.tva_de_l_acompte`) quand sa facture l'avait repris.
  */
 async function reponsesALArret(
   tx: DbOrTx,
   lignes: readonly Pick<typeof mouvementsBancaires.$inferSelect, "id" | "cle" | "jour" | "createdAt" | "sens">[]
-): Promise<Map<string, LigneDuReleve["factureEmise"]>> {
+): Promise<Map<string, Pick<LigneDuReleve, "factureEmise" | "acompteRecu">>> {
   const entrees = lignes.filter((l) => l.sens === "entree");
   if (entrees.length === 0) return new Map();
   const virements = await tx.select({ id: virementsRecus.id, cle: virementsRecus.cle }).from(virementsRecus).where(inArray(virementsRecus.cle, entrees.map((l) => l.cle)));
@@ -340,18 +372,35 @@ async function reponsesALArret(
   const parCle = new Map(virements.flatMap((v) => (premiere.has(v.id) ? [[v.cle, premiere.get(v.id)!] as const] : [])));
   if (parCle.size === 0) return new Map();
 
-  const numeros = [...new Set([...parCle.values()].map((c) => c.facture))];
+  const retires = await tx
+    .select({ id: reglementsRetires.id, tva: reglementsRetires.tvaDeLAcompte })
+    .from(reglementsRetires)
+    .where(inArray(reglementsRetires.id, [...parCle.values()].map((c) => c.reglementId)));
+  const figeAuRetrait = new Map(retires.flatMap((r) => (r.tva ? [[r.id, r.tva] as const] : [])));
+  const acompteDe = (c: Correction): AcompteDeLaLigne | null => {
+    const tva = figeAuRetrait.get(c.reglementId);
+    if (!c.surSonDevis && !tva) return null;
+    return { devis: tva?.devis ?? c.facture, client: tva?.client ?? c.client, paiementId: c.reglementId, montant: (c.montant / 100).toFixed(2), moyen: c.moyen };
+  };
+  const numeros = [...new Set([...parCle.values()].filter((c) => acompteDe(c) === null).map((c) => c.facture))];
   const totaux = new Map(
-    (await tx.select({ numero: factures.numeroCommercial, totalTtc: factures.totalTtc }).from(factures).where(inArray(factures.numeroCommercial, numeros))).map((f) => [f.numero, f.totalTtc])
+    numeros.length === 0
+      ? []
+      : (await tx.select({ numero: factures.numeroCommercial, totalTtc: factures.totalTtc }).from(factures).where(inArray(factures.numeroCommercial, numeros))).map((f) => [f.numero, f.totalTtc])
   );
-  const reponses = new Map<string, LigneDuReleve["factureEmise"]>();
+  const reponses = new Map<string, Pick<LigneDuReleve, "factureEmise" | "acompteRecu">>();
   for (const l of entrees) {
     const c = parCle.get(l.cle);
     if (!c || !(await estFigee(tx, l))) continue;
+    const acompte = acompteDe(c);
+    if (acompte) {
+      reponses.set(l.cle, { factureEmise: null, acompteRecu: acompte });
+      continue;
+    }
     const totalTtc = totaux.get(c.facture);
-    // La clé étrangère de l'annulation vers sa facture (0252) l'interdit.
+    // Hors son devis, l'annulation lie sa facture (0252), sous ce numéro.
     if (totalTtc === undefined) throw new Error(`L'annulation du règlement ${c.reglementId} vise la facture ${c.facture}, introuvable.`);
-    reponses.set(l.cle, { numero: c.facture, totalTtc, paiementId: c.reglementId });
+    reponses.set(l.cle, { factureEmise: { numero: c.facture, totalTtc, paiementId: c.reglementId }, acompteRecu: null });
   }
   return reponses;
 }
@@ -428,6 +477,7 @@ function ligneDuTicketSeul(t: TicketSeul, f: FenetreDuDossier, attentes: Readonl
     ticket: t.ticket,
     factureRecue: null,
     factureEmise: null,
+    acompteRecu: null,
     pieceJointe: null,
     ecart: { genre: "inconnu" },
     // Le verdict de son comptable se rapporte à la pièce telle qu'elle était.
@@ -566,7 +616,7 @@ export async function releveDesJours(ctx: Ctx, du: string, au: string): Promise<
 /** Les règlements notés de la fenêtre qu'aucune ligne de la banque n'apporte (`reglementsRemis`). */
 async function reglementsQuiEntrentSeuls(tx: DbOrTx, f: FenetreDuDossier): Promise<ReglementDuDossier[]> {
   const remis = await reglementsRemis(tx);
-  return reglementsDuDossier(await lireFacturesDuDossier(tx, f, []), f).filter((r) => !remis.has(r.id));
+  return (await lireReglementsDuDossier(tx, await lireFacturesDuDossier(tx, f, []), f)).filter((r) => !remis.has(r.id));
 }
 
 /**
@@ -842,11 +892,11 @@ export function poserMotif(ctx: Ctx, mouvementId: string, motif: Motif): Promise
 /** Le refus d'un virement que le « oui » de l'accueil a déjà rangé, ou rien. */
 async function refusDuOui(tx: DbOrTx, cle: string): Promise<string | null> {
   const [v] = await tx
-    .select({ factureId: virementsRecus.factureId })
+    .select({ factureId: virementsRecus.factureId, paiementId: virementsRecus.paiementId })
     .from(virementsRecus)
     .where(and(eq(virementsRecus.cle, cle), eq(virementsRecus.etat, "confirme")))
     .limit(1);
-  return v ? refusDuVirementConfirme(v) : null;
+  return v ? refusDuVirementRange(tx, v) : null;
 }
 
 /**

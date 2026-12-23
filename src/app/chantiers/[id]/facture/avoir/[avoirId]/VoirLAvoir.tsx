@@ -8,7 +8,16 @@ import PastilleAjout from "@/components/atlas/PastilleAjout";
  * du 2 novembre 2026) : la pastille partagée est un bouton, l'avoir s'ouvre
  * dans la visionneuse de l'appli.
  */
-export default function VoirLAvoir({ adresse }: { adresse: string }) {
+export default function VoirLAvoir({
+  adresse,
+  libelle = "Voir l'avoir",
+  repere = "avoir-voir-pdf",
+}: {
+  adresse: string;
+  /** La facture d'acompte s'ouvre du même geste (migration 0256). */
+  libelle?: string;
+  repere?: string;
+}) {
   const router = useRouter();
-  return <PastilleAjout libelle="Voir l'avoir" icone="oeil" repere="avoir-voir-pdf" onClick={() => router.push(adresse)} />;
+  return <PastilleAjout libelle={libelle} icone="oeil" repere={repere} onClick={() => router.push(adresse)} />;
 }

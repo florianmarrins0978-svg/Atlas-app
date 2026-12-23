@@ -31,6 +31,7 @@ const ligne = (x: Partial<LigneDuZip>): LigneDuZip => ({
   factureRecue: null,
   pieceJointe: null,
   factureEmise: null,
+  acompteRecu: null,
   jour: "2026-11-03",
   libelle: "",
   contrepartie: null,

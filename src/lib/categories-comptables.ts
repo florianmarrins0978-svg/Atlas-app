@@ -105,6 +105,7 @@ export const CATEGORIES_COMPTABLES = {
   remboursement: { nom: "Remboursement", famille: "entrees", propose: "471", tva: null, couleur: "recu", pourquoi: "Un fournisseur ou une assurance vous rembourse : votre comptable le range." },
   ventes: { nom: "Ventes, travaux et prestations", famille: "tiers", propose: "706", tva: null, couleur: "recu", pourquoi: "Vos factures de travaux et d'entretien. Votre comptable peut préférer le 704, travaux, pour la création." },
   clients: { nom: "Clients", famille: "tiers", propose: "411", tva: null, couleur: "recu", pourquoi: "Ce que vos clients vous doivent." },
+  acomptesRecus: { nom: "Acomptes reçus", famille: "tiers", propose: "4191", tva: null, couleur: "recu", pourquoi: "L'acompte d'un client reçu avant sa facture : il passe au 411 quand la facture est faite." },
   fournisseurs: { nom: "Fournisseurs", famille: "tiers", propose: "401", tva: null, couleur: "virement", pourquoi: "Ce que vous devez à vos fournisseurs." },
   caisse: { nom: "Caisse", famille: "tiers", propose: "530", tva: null, couleur: "recu", pourquoi: "Les espèces reçues de vos clients, jusqu'à leur dépôt à la banque." },
   chequesAEncaisser: { nom: "Chèques à encaisser", famille: "tiers", propose: "5112", tva: null, couleur: "recu", pourquoi: "Le chèque d'un client que vous avez noté, jusqu'à sa remise à la banque." },
@@ -242,11 +243,13 @@ export function categorieProposee(l: {
   motif: Motif | null;
   natureDuTicket: NatureAchat | null;
   factureEmise: boolean;
+  /** L'entrée apporte un acompte reçu avant sa facture : de l'argent de client, au 4191 par son règlement. */
+  acompteRecu: boolean;
 }): CleCompta {
   if (l.sens === "entree") {
     // Une facture faite hors de Cause que le client paie est une vente comme
     // une autre : son argent va au client, jamais en « remboursement ».
-    if (l.factureEmise || l.justification === "facture_hors_atlas") return "clients";
+    if (l.factureEmise || l.acompteRecu || l.justification === "facture_hors_atlas") return "clients";
     switch (l.motif) {
       case "perso":
         return "apport";
@@ -322,6 +325,7 @@ export const INTITULES_PCG: Readonly<Record<string, string>> = {
   "2182": "Matériel de transport",
   "401": "Fournisseurs",
   "411": "Clients",
+  "4191": "Clients, avances et acomptes reçus sur commandes",
   "421": "Personnel, rémunérations dues",
   "431": "Sécurité sociale",
   "437": "Autres organismes sociaux",

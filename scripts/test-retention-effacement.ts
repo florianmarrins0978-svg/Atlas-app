@@ -2,7 +2,8 @@ import assert from "node:assert";
 import { eq } from "drizzle-orm";
 import { pool } from "../src/server/db/client";
 import { withEntreprise } from "../src/server/db/with-entreprise";
-import { audiosAPurger, clients as clientsTable, contratsEntretien } from "../src/server/db/schema";
+import { audiosAPurger, clients as clientsTable, contratsEntretien, paiementsFacture } from "../src/server/db/schema";
+import { noterAcompteDuChantier } from "../src/server/repositories/paiements-facture";
 import * as entreprisesRepo from "../src/server/repositories/entreprises";
 import * as chantiersRepo from "../src/server/repositories/chantiers";
 import * as clientsRepo from "../src/server/repositories/clients";
@@ -275,6 +276,38 @@ async function main() {
       await relireClient(ctx, client.id),
       null,
       "la fiche du client existe encore : il la retrouverait en cherchant"
+    );
+  });
+
+  // Lot 2 de la vague 2 des acomptes : le devis d'un acompte à TVA figée
+  // reste ; accepté, il se dit une fois, comme devis accepté.
+  await test("un devis accepté qui porte un acompte reçu se dit une fois, comme devis accepté", async () => {
+    const ctx = await contexte("accepte-acompte");
+    const client = await clientsRepo.creerClient(ctx, { nom: "M. Berger", telephone: "0655443311" });
+    const chantier = await chantiersRepo.creerChantier(ctx, { nom: "Haie", clientId: client.id });
+    await lignesPrixRepo.ajouterLignePrix(ctx, chantier.id, "Taille", "200");
+    const d = await devisRepo.getOuCreerDevisBrouillon(ctx, chantier.id);
+    await devisRepo.envoyerDevis(ctx, d.id);
+    const envoi = await creerEnvoi(
+      ctx,
+      { chantierId: chantier.id, devisId: d.id, canal: "sms", datesProposees: [versJourIso(ajouterJours(MAINTENANT, 10))], contenuDevis: "devis" },
+      MAINTENANT
+    );
+    await enregistrerReponse(
+      envoi.jeton,
+      { decision: "accepte" as const, signature: SIGNATURE_ESSAI, demarrageAnticipe: true, dateRetenue: versJourIso(ajouterJours(MAINTENANT, 10)) },
+      MAINTENANT
+    );
+    const note = await noterAcompteDuChantier(ctx, chantier.id, { date: versJourIso(MAINTENANT), montant: "60", moyen: "virement" });
+    assert.ok(note.ok, JSON.stringify(note));
+    const fige = await withEntreprise(ctx.utilisateurId, ctx.entrepriseId, (tx) => tx.select({ tva: paiementsFacture.tvaDeLAcompte }).from(paiementsFacture));
+    assert.ok(fige[0]?.tva, "l'acompte n'a pas figé sa TVA : le cas ne mesure rien");
+    const rapport = await effacerClient(ctx, client.id, MAINTENANT);
+    assert.ok(rapport);
+    assert.deepEqual(
+      rapport.pieces.map((p) => p.quoi).sort(),
+      ["acompte-recu", "devis-accepte"],
+      "le devis accepté qui porte un acompte n'est pas dit comme accepté, ou l'est deux fois"
     );
   });
 

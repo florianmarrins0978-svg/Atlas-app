@@ -4,13 +4,13 @@ import type { CiviliteClient } from "@/lib/civilite";
 import { useState } from "react";
 import PrimaryButton from "@/components/atlas/PrimaryButton";
 import { colors } from "@/lib/design-tokens";
-import { composerMessageAvoir, composerMessageFacture, lienTransmission } from "@/lib/message-client";
+import { composerMessageAvoir, composerMessageFacture, composerMessageFactureDAcompte, lienTransmission } from "@/lib/message-client";
 import { CANAUX, coordonneeDuCanal, parTelephone, type CanalClient } from "@/lib/canal-client";
 import { ouvrableParLeClient, phraseAdresseLocale } from "@/lib/adresse-du-client";
 import { useAdressePourLeClient } from "@/lib/use-adresse-client";
 import { marquerDepartMessagerie, useRetourDeMessagerie } from "@/lib/depart-messagerie";
 import { enregistrerCoordonneeClientAction } from "../export/actions";
-import { preparerLienAcquitteAction, preparerLienFactureAction } from "./actions";
+import { preparerLienAcquitteAction, preparerLienFactureAction, preparerLienFactureDAcompteAction } from "./actions";
 
 // **« On ne propose que le SMS. »**
 //
@@ -93,6 +93,7 @@ export default function TransmettreLaFacture({
   email,
   origine,
   avoir = null,
+  factureDAcompte = null,
   acquittee = false,
   jetonAcquitteInitial = null,
   secondaire = false,
@@ -134,6 +135,13 @@ export default function TransmettreLaFacture({
    */
   avoir?: { numero: string } | null;
   /**
+   * **La facture d'acompte à transmettre** (migration 0256, sa décision du
+   * 22 décembre 2026 : « par le même chemin qu'une facture normale »).
+   * `factureId` est alors le sien, et son lien est à elle
+   * (`/factures/acompte/<jeton>`) : elle naît avant la facture des travaux.
+   */
+  factureDAcompte?: { devis: string } | null;
+  /**
    * **La facture est entièrement réglée : c'est l'exemplaire acquitté qui
    * part** (sa demande du 23 octobre 2026, `appli/facture-acquittee.html`).
    * Même numéro, même papier, le tampon en plus, sur un lien à lui : le lien
@@ -173,7 +181,7 @@ export default function TransmettreLaFacture({
   const [jetonAcquitteLocal, setJetonAcquitte] = useState<string | null>(null);
   const jeton = acquittee ? (jetonAcquitteLocal ?? jetonAcquitteInitial) : (jetonLocal ?? jetonInitial);
   // Un seul geste pour les deux liens : seule la porte change.
-  const preparer = acquittee ? preparerLienAcquitteAction : preparerLienFactureAction;
+  const preparer = factureDAcompte ? preparerLienFactureDAcompteAction : acquittee ? preparerLienAcquitteAction : preparerLienFactureAction;
   const [enCours, setEnCours] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
 
@@ -182,11 +190,18 @@ export default function TransmettreLaFacture({
   // L'adresse du navigateur dès qu'il a la main (`use-adresse-client.ts`).
   const adresseSite = useAdressePourLeClient(origine);
 
-  const lienFacture = jeton ? `${adresseSite}/factures/${jeton}` : null;
-  const quoi = avoir ? "avoir" : "facture";
+  /** L'adresse que le client ouvre : celle de la facture, ou celle de sa facture d'acompte. */
+  const lienDe = (j: string) => `${adresseSite}/factures/${factureDAcompte ? "acompte/" : ""}${j}`;
+  const lienFacture = jeton ? lienDe(jeton) : null;
+  const quoi = avoir ? "avoir" : factureDAcompte ? "facture-d-acompte" : "facture";
+  /** Les mots courts de l'avoir valent aussi pour la facture d'acompte : son écran n'a qu'elle à envoyer. */
+  const motsCourts = avoir !== null || factureDAcompte !== null;
 
   /** Le message, pour la facture ou pour l'avoir : écrit une fois, lu aux deux départs. */
   function message(lien: string) {
+    if (factureDAcompte) {
+      return composerMessageFactureDAcompte({ clientCivilite, clientNom, entrepriseNom, numero: numeroFacture, numeroDevis: factureDAcompte.devis, lien });
+    }
     return avoir
       ? composerMessageAvoir({ clientCivilite, clientNom, entrepriseNom, numeroAvoir: avoir.numero, numeroFacture, lien })
       : composerMessageFacture({ clientCivilite, clientNom, entrepriseNom, modele: modeleMessage, numeroFacture, echeanceLisible, lien, acquittee });
@@ -231,7 +246,7 @@ export default function TransmettreLaFacture({
       if (pret && acquittee && destinataire) {
         marquerDepartMessagerie(quoi, clientNom);
         window.location.assign(
-          lienTransmission({ canal: canalChoisi, destinataire, message: message(`${adresseSite}/factures/${pret}`) })
+          lienTransmission({ canal: canalChoisi, destinataire, message: message(lienDe(pret)) })
         );
       }
     } catch {
@@ -282,7 +297,7 @@ export default function TransmettreLaFacture({
         lienTransmission({
           canal: canalChoisi,
           destinataire: valeur,
-          message: message(`${adresseSite}/factures/${jetonPret}`),
+          message: message(lienDe(jetonPret)),
         })
       );
     } catch {
@@ -299,7 +314,7 @@ export default function TransmettreLaFacture({
   if (!ouvrableParLeClient(adresseSite)) {
     return (
       <p className="text-center text-[13px] leading-[1.6]" style={{ color: colors.rust }} data-refus>
-        {phraseAdresseLocale(avoir ? "votre avoir" : "votre facture")}
+        {phraseAdresseLocale(avoir ? "votre avoir" : factureDAcompte ? "votre facture d’acompte" : "votre facture")}
       </p>
     );
   }
@@ -327,7 +342,7 @@ export default function TransmettreLaFacture({
             repere={`transmission-${canalChoisi}`}
             secondaire={secondaire}
           >
-            {acquittee ? "Envoyer la facture acquittée" : avoir ? LIBELLE[canalChoisi].lui : LIBELLE[canalChoisi].bouton}
+            {acquittee ? "Envoyer la facture acquittée" : motsCourts ? LIBELLE[canalChoisi].lui : LIBELLE[canalChoisi].bouton}
           </PrimaryButton>
           {/* **Le destinataire et le lien qui vivaient ici sont RETIRÉS** — sa
               demande du 24 août 2026 : *« pareil sous ouvrir le SMS tout prêt »*,
@@ -349,7 +364,7 @@ export default function TransmettreLaFacture({
         </p>
       ) : (
         <>
-          {!avoir && !acquittee && !partieEnPdf && (
+          {!motsCourts && !acquittee && !partieEnPdf && (
             <p className="mb-3 text-center text-[13px]" style={{ color: colors.muted }}>
               Votre client ne l&apos;a pas encore reçue.
             </p>
@@ -359,6 +374,8 @@ export default function TransmettreLaFacture({
               ? "Préparation…"
               : avoir
                 ? "Envoyer l'avoir au client"
+                : factureDAcompte
+                  ? "Envoyer la facture d’acompte au client"
                 : acquittee
                   ? "Envoyer la facture acquittée"
                   : "Envoyer la facture au client"}
@@ -414,7 +431,7 @@ export default function TransmettreLaFacture({
             className="mt-2 block w-full text-center text-[15px] font-bold"
             style={{ color: colors.or }}
           >
-            {avoir ? LIBELLE[autre].court : LIBELLE[autre].bascule}
+            {motsCourts ? LIBELLE[autre].court : LIBELLE[autre].bascule}
           </a>
         ) : (
           <button
@@ -425,7 +442,7 @@ export default function TransmettreLaFacture({
             className="mt-2 block w-full text-center text-[15px] font-bold"
             style={{ color: colors.or }}
           >
-            {avoir ? LIBELLE[autre].court : LIBELLE[autre].bascule}
+            {motsCourts ? LIBELLE[autre].court : LIBELLE[autre].bascule}
           </button>
         )
       )}
