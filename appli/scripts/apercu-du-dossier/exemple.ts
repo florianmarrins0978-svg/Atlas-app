@@ -43,6 +43,8 @@ const { pdf, pageDe } = await composerDossierComptable({
   gardeJusquAu: "2036-11-30",
   lignes,
   ventes: { periode: ventes, avant: [] },
+  facturesDAcompte: [],
+  piecesDesAcomptes: new Map(),
   annulations: [],
   corrections: [],
   comptes,
@@ -52,7 +54,7 @@ const { pdf, pageDe } = await composerDossierComptable({
   encaisse: encaisseDuDossier([], lignes, []),
 });
 const ecritures = ecrituresDuDossier({ du, au, exigibilite: "encaissements", franchise: false, comptes, ventes, lignes, reglements: [], corrections: [], rectifications: [], facturesDAcompte: new Map() });
-const feuilles = feuillesDuDossier({ ventes, lignes, corrections: [], ecritures, comptes, compteDesVentes: comptes.ventes, pageDe });
+const feuilles = feuillesDuDossier({ ventes, facturesDAcompte: [], piecesDesAcomptes: new Map(), lignes, corrections: [], ecritures, comptes, compteDesVentes: comptes.ventes, pageDe });
 const fec = nomDuFec(null, du, au);
 
 writeFileSync(`${S}/dossier.pdf`, pdf);

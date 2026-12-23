@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { pool } from "../src/server/db/client";
 import * as entreprisesRepo from "../src/server/repositories/entreprises";
-import { accesDeLEntreprise, dossierEnCoursDuClient, inviterUnComptable, pieceDuDossierAuCabinet, piecesDeLExercice } from "../src/server/repositories/acces-comptables";
-import { creerLienComptable, dossierAVerifierAuCabinet, dossierParJeton, factureAnnuleeParJeton } from "../src/server/repositories/verification-comptable";
+import { dossierEnCoursDuClient, pieceDuDossierAuCabinet, piecesDeLExercice } from "../src/server/repositories/acces-comptables";
+import { creerLienComptable, dossierAVerifierAuCabinet, dossierParJeton, venteParJeton } from "../src/server/repositories/verification-comptable";
 import { listerDossiers } from "../src/server/repositories/dossiers-comptables";
 import { facturesAvecPaiements, retirerPaiement } from "../src/server/repositories/paiements-facture";
 import { DOSSIER_EN_COURS, piecesTrouvees } from "../src/lib/acces-comptable";
@@ -11,8 +11,8 @@ import { exerciceDuJour } from "../src/lib/exercice";
 import { fermerLimiteur } from "../src/server/rate-limit";
 import { acompteAnnule, acompteSousSonDevisAnnule, arreter, ilYA, cleDuPdf } from "./_annulation-au-dossier";
 import { noter, vendre, type Ctx } from "./_simulation-du-dossier";
-import { entrer } from "./_session-de-la-comptable";
 import { nettoyerBase } from "./_test-db";
+import { EMAIL_DU_CABINET, entrer, inviterLeCabinet } from "./_session-de-la-comptable";
 
 // ═══════════════════════════════════════════════════════════════════════════
 // LES RÈGLEMENTS ANNULÉS, CHEZ LA COMPTABLE (son choix du 22 décembre 2026,
@@ -37,22 +37,17 @@ async function test(nom: string, fn: () => Promise<void>) {
   }
 }
 
-const EMAIL = "claire@cabinet.test";
-
-async function contexte(nom: string): Promise<Ctx> {
+async function contexte(nom: string): Promise<{ ctx: Ctx; acces: string }> {
   const { entreprise, utilisateurId } = await entreprisesRepo.creerEntreprise({ nom }, { email: `${nom}-${Date.now()}@t.test` });
   const ctx = { utilisateurId, entrepriseId: entreprise.id };
-  const invite = await inviterUnComptable(ctx, { email: EMAIL, nom: "Claire Martin" }, "http://localhost:3000/comptable/connexion");
-  assert.ok(invite.ok, JSON.stringify(invite));
-  return ctx;
+  return { ctx, acces: await inviterLeCabinet(ctx) };
 }
 
 async function main() {
   await nettoyerBase();
-  const a = await contexte("alpha");
-  const b = await contexte("beta");
-  const session = await entrer(EMAIL);
-  const [accesA, accesB] = [(await accesDeLEntreprise(a)).personnes[0]!.id, (await accesDeLEntreprise(b)).personnes[0]!.id];
+  const { ctx: a, acces: accesA } = await contexte("alpha");
+  const { ctx: b, acces: accesB } = await contexte("beta");
+  const session = await entrer(EMAIL_DU_CABINET);
   const durand = await acompteAnnule(a);
   const petit = await vendre(a, "M. Petit", [{ ht: "700", taux: "20" }], ilYA(10));
   const cle = { cle: await cleDuPdf(a, durand.id) };
@@ -116,10 +111,10 @@ async function main() {
 
   await test("la facture annulée s'ouvre par l'espace et par le lien de SON dossier, et aucune autre par le lien", async () => {
     assert.deepEqual(await pieceDuDossierAuCabinet(session, accesA, suivant, `facture-${durand.numero}`, new Date()), cle);
-    assert.deepEqual(await factureAnnuleeParJeton(lien.jeton, durand.numero), cle);
-    assert.equal(await factureAnnuleeParJeton(lien.jeton, petit.numero), null, "une facture sans annulation s'ouvre par le lien");
-    assert.equal(await factureAnnuleeParJeton(lienDAvant.jeton, durand.numero), null, "un dossier qui n'annule rien ouvre la facture");
-    assert.equal(await factureAnnuleeParJeton("x".repeat(43), durand.numero), null);
+    assert.deepEqual(await venteParJeton(lien.jeton, `facture-${durand.numero}`), cle);
+    assert.equal(await venteParJeton(lien.jeton, `facture-${petit.numero}`), null, "une facture sans annulation s'ouvre par le lien");
+    assert.equal(await venteParJeton(lienDAvant.jeton, `facture-${durand.numero}`), null, "un dossier qui n'annule rien ouvre la facture");
+    assert.equal(await venteParJeton("x".repeat(43), `facture-${durand.numero}`), null);
     assert.equal(await pieceDuDossierAuCabinet(session, accesB, suivant, `facture-${durand.numero}`, new Date()), null);
   });
 
@@ -133,8 +128,7 @@ async function main() {
   // Trouvé à la fusion avec le lot des acomptes : un acompte noté sur le
   // chantier, que son dossier arrêté avait rangé sous son devis, puis retiré.
   // Le registre lui cherchait une facture et tombait.
-  const g = await contexte("gamma");
-  const accesG = (await accesDeLEntreprise(g)).personnes[0]!.id;
+  const { ctx: g, acces: accesG } = await contexte("gamma");
   const leroy = await acompteSousSonDevisAnnule(g);
   const SOUS_LE_DEVIS = { facture: leroy.devis, jour: ilYA(0), client: "M. Leroy", nom: "Acompte par chèque", montant: 30000, reste: null };
 
@@ -147,7 +141,7 @@ async function main() {
     const lienG = await creerLienComptable(g, dossier, new Date());
     assert.ok(lienG.ok);
     assert.deepEqual(sansCle((await dossierParJeton(lienG.jeton))!.annulations), [SOUS_LE_DEVIS]);
-    assert.equal(await factureAnnuleeParJeton(lienG.jeton, leroy.devis), null);
+    assert.equal(await venteParJeton(lienG.jeton, `facture-${leroy.devis}`), null);
   });
 
   console.log(`\n${passed} réussi(s), ${failed} échoué(s)`);

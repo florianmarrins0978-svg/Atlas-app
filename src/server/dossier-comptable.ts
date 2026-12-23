@@ -1,9 +1,9 @@
-import { arretQuiRange, gardeJusquAu, refusDArret, refusDExercice, refusDuDossierCompose, type FenetreDuDossier } from "@/lib/pour-mon-comptable";
+import { arretQuiRange, factureQuiNommeLAcompte, gardeJusquAu, refusDArret, refusDExercice, refusDuDossierCompose, type FenetreDuDossier } from "@/lib/pour-mon-comptable";
 import { libelleDuCompte, type CleCompta } from "@/lib/categories-comptables";
 import type { FormeDuDossier } from "@/lib/acces-comptable";
 import { fichiersDuDossierArrete } from "@/lib/zip-du-dossier";
 import { MOIS_FIN_PAR_DEFAUT } from "@/lib/exercice";
-import { encaisseDuDossier, refusDeLaCaisse, registreDesVentes, acompteFige, reglementDe, type LigneComptable, type ReglementDuDossier } from "@/lib/dossier-du-comptable";
+import { encaisseDuDossier, facturesDAcompteDuDossier, piecesDesAcomptes, refusDeLaCaisse, registreDesVentes, acompteFige, reglementDe, type LigneComptable, type ReglementDuDossier } from "@/lib/dossier-du-comptable";
 import { correctionsDuDossier, entreParSaLigne, entreeDuReglement, ligneDuReglement, type LigneDuReglement } from "@/lib/ecritures-correctives";
 import { cleDeLEntree, corrigeesDans, corrigeesQuiLeRefont, marcheAvecLesRectifications, rectificationsDuDossier, rectificationsEcrites, type PiecesDuDossier, type ReglagesDuDossier } from "@/lib/rectifications";
 import { annulationsAuRegistre } from "@/lib/annulations-au-registre";
@@ -18,7 +18,7 @@ import { enregistrerObjet, lireObjet, supprimerObjet } from "./storage";
 import type { Ctx } from "./repositories/context";
 import { lireLEntreprise } from "./repositories/entreprises";
 import { lireLesCorrections, lireLesNomsDesReglements } from "./repositories/ecritures-correctives";
-import { piecesDesAcomptes } from "./repositories/factures-d-acompte";
+import { lireLesFacturesDAcompte } from "./repositories/factures-d-acompte";
 import { lireLaLiaison, reglementsRemis } from "./repositories/banque";
 import { ligneAJustifier, lireLeDossier, pieceDeLaLigne, type LigneDuReleve } from "./repositories/pour-mon-comptable";
 import { caisseAvant, comptesDuDossier, ligneComptable, numerosDesEntrees, piecesDesDossiersRanges, reglagesDeLEntreprise, reglagesLus, type Contexte } from "./repositories/lignes-comptables";
@@ -141,7 +141,7 @@ async function avecSaPiece({ l, ligne }: LigneLue): Promise<LignePourLeDossier> 
           : l.factureEmise
             ? { genre: "facture-emise", numero: l.factureEmise.numero }
             : l.acompteRecu
-              ? { genre: "acompte", devis: l.acompteRecu.devis }
+              ? { genre: "acompte", devis: l.acompteRecu.devis, facture: l.acompteRecu.facture }
               : null;
   return { ...ligne, piece, ticketPerdu: l.justification === "ticket_perdu", motif: l.justification === "motif" ? l.motif : null, ecart: l.ecart };
 }
@@ -212,6 +212,10 @@ async function lireLeContenu(tx: DbOrTx, { entreprise, fenetre, arrete }: ALire)
   if (refs.includes(undefined)) return { ok: false as const, raison: "Une entrée n'a pas de numéro de pièce." };
   const lignes = entrees.map(({ l, ecriture }, i): LigneLue => ({ l, ligne: ligneComptable(l, refs[i]!, pourElle(l), ecriture, ligneAJustifier(l)) }));
   const ventes = registreDesVentes(factures, fenetre);
+  // Un arrêté qui se refait ne connaît que celles faites avant son arrêt : ses
+  // écritures ne changent pas de pièce, et ses lignes gardent leur nom.
+  const facturesDAcompte = (await lireLesFacturesDAcompte(tx)).filter((f) => factureQuiNommeLAcompte(f, fenetre.jusqua) !== null);
+  const acomptes = piecesDesAcomptes(facturesDAcompte);
 
   // Chaque règlement noté du dossier, quel que soit son moyen : c'est lui qui
   // dit qu'un client a payé, dans les trois fichiers (`reglementsEtAcomptesDuDossier`), avec les acomptes que leur facture n'a pas encore repris.
@@ -287,7 +291,7 @@ async function lireLeContenu(tx: DbOrTx, { entreprise, fenetre, arrete }: ALire)
       reglements,
       corrections: annulations,
       rectifications: corrigees,
-      facturesDAcompte: await piecesDesAcomptes(tx),
+      facturesDAcompte: acomptes,
     },
     intitules
   );
@@ -300,6 +304,8 @@ async function lireLeContenu(tx: DbOrTx, { entreprise, fenetre, arrete }: ALire)
     gardeJusquAu: arrete?.gardeJusquAu ?? gardeJusquAu(au),
     lignes: ecrites,
     ventes,
+    facturesDAcompte: facturesDAcompteDuDossier(facturesDAcompte, fenetre),
+    piecesDesAcomptes: acomptes,
     annulations: annulationsAuRegistre({ annulations, factures, fenetre, arrets, noms: await lireLesNomsDesReglements(tx, annulations.map((a) => a.reglementId)), compte }),
     corrections: corrigees,
     encaisse: encaisseDuDossier(reglements, ecrites.map((e) => e.ligne), annulations),
@@ -322,9 +328,9 @@ type ContenuDuDossier = Extract<Awaited<ReturnType<typeof lireLeContenu>>, { ok:
 async function mettreEnFichiers(c: ContenuDuDossier): Promise<{ pdf: Uint8Array; excel: Uint8Array; feuilles: Feuille[]; fec: string }> {
   const lignes: LignePourLeDossier[] = [];
   for (const e of c.lignes) lignes.push(await avecSaPiece(e));
-  const { ecritures, comptes, ventes, corrections } = c;
+  const { ecritures, comptes, ventes, corrections, facturesDAcompte, piecesDesAcomptes: acomptes } = c;
   const { pdf, pageDe } = await composerDossierComptable({ ...c, lignes, rangeLe: jourIso(c.arreteLe) });
-  const feuilles = feuillesDuDossier({ ventes: ventes.periode, lignes, corrections, ecritures, comptes, compteDesVentes: comptes.ventes, pageDe });
+  const feuilles = feuillesDuDossier({ ventes: ventes.periode, facturesDAcompte, piecesDesAcomptes: acomptes, lignes, corrections, ecritures, comptes, compteDesVentes: comptes.ventes, pageDe });
   return { pdf, excel: await ecrireClasseur(feuilles, c.arreteLe), feuilles, fec: c.fec };
 }
 

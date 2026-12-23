@@ -28,8 +28,12 @@ import {
   mouvementsEntre,
   virementsDepuis,
 } from "../src/server/repositories/banque";
-import { ligneAJustifier, ligneRecue, poserMotif } from "../src/server/repositories/pour-mon-comptable";
+import { ligneAJustifier, ligneRecue, pieceDuPatron, poserMotif } from "../src/server/repositories/pour-mon-comptable";
+import { faireLaFactureDAcompte } from "../src/server/repositories/factures-d-acompte";
+import { creerLienComptable, venteParJeton } from "../src/server/repositories/verification-comptable";
+import { arreter } from "./_annulation-au-dossier";
 import { lignesDuReleve } from "./_simulation-du-dossier";
+import { motDeLaPiece, venteDeLaLigne } from "../src/lib/pour-mon-comptable";
 import { apercuSuppressionClient, effacerClient } from "../src/server/repositories/donnees-client";
 import { ciblesARapprocher, questionsEnAttente } from "../src/server/banque/questions";
 import { facturesProposees, proposerPourLeVirement, type AcompteARapprocher } from "../src/lib/rapprochement-bancaire";
@@ -75,8 +79,8 @@ async function essai(nom: string, fn: () => Promise<void> | void) {
 const AUJOURDHUI = jourIso(new Date());
 
 /** Un devis de 1 200 € TTC parti, 30 % à la signature (360 €), 50 % cumulés à mi-parcours (240 €). */
-async function devisParti(ctx: Ctx, qui: { nom: string; civilite: "mme" | "mr" }) {
-  const client = await clientsRepo.creerClient(ctx, { nom: qui.nom, civilite: qui.civilite, telephone: "0698765432" });
+async function devisParti(ctx: Ctx, qui: { nom: string; civilite: "mme" | "mr" | "entreprise"; adresse?: string }) {
+  const client = await clientsRepo.creerClient(ctx, { ...qui, telephone: "0698765432" });
   const chantier = await chantiersRepo.creerChantier(ctx, { nom: "Haie", adresseChantier: "8 rue des Lilas, 84000 Avignon", clientId: client.id });
   await prixRepo.ajouterLignePrix(ctx, chantier.id, "Taille de la haie", "1000.00", { quantite: "1", prixUnitaire: "1000.00", unite: "forfait", tauxTva: "20.00" });
   const d = await devisRepo.getOuCreerDevisBrouillon(ctx, chantier.id);
@@ -425,6 +429,36 @@ async function main() {
     assert.equal(emise.factureEmise, null);
   });
 
+  await essai("sa facture d'acompte faite, la ligne la nomme et l'ouvre", async () => {
+    // Sa réponse du 23 décembre 2026 : « Facture d'acompte F… » à la place du
+    // devis, et la ligne ouvre son PDF, comme une ligne payée par une facture.
+    // Un professionnel : un particulier n'a pas besoin de facture d'acompte.
+    await devisParti(ctx, { nom: "SARL Perrin", civilite: "entreprise", adresse: "3 rue du Port, 13002 Marseille" });
+    const v = await virement(ctx, "360.00", "VIR SARL PERRIN");
+    assert.deepEqual((await oui(ctx, v.id)).r, note("chantier", "virement"));
+    assert.equal(await ajouterMouvements(ctx, [{ cle: v.cle, date: AUJOURDHUI, montant: "360.00", sens: "entree", contrepartie: null, libelle: "VIR SARL PERRIN" }]), 1);
+    const relue = async () => {
+      const l = (await lignesDuReleve(ctx, AUJOURDHUI, AUJOURDHUI)).find((x) => x.libelle === "VIR SARL PERRIN");
+      assert.ok(l, "la ligne du relevé n'est pas relue : le cas ne mesure rien");
+      return l;
+    };
+    const avant = await relue();
+    assert.ok(avant.acompteRecu, "la ligne n'est pas l'acompte : le cas ne mesure rien");
+    assert.equal(motDeLaPiece(avant), `Acompte du devis n° ${avant.acompteRecu.devis}`);
+    assert.equal(venteDeLaLigne(avant), null, "sans facture d'acompte, la ligne ouvre quelque chose");
+    assert.equal(await pieceDuPatron(ctx, avant.id), null);
+    const faite = await faireLaFactureDAcompte(ctx, avant.acompteRecu.paiementId);
+    assert.ok(faite.ok, faite.ok ? "" : faite.raison);
+    const numero = faite.factureDAcompte.numero;
+    const apres = await relue();
+    assert.equal(apres.acompteRecu?.facture, numero);
+    assert.equal(motDeLaPiece(apres), `Facture d'acompte ${numero}`);
+    assert.equal(venteDeLaLigne(apres), `acompte-${numero}`);
+    const [cle] = await lire<{ cle: string }>(ctx, "SELECT pdf_storage_key AS cle FROM factures_d_acompte WHERE numero = $1", [numero]);
+    assert.deepEqual(await pieceDuPatron(ctx, apres.id), { cle: cle!.cle, nature: "pdf" }, "le relevé du patron n'ouvre pas la facture d'acompte");
+    assert.equal(ligneAJustifier(apres), false);
+  });
+
   console.log("\n=== Sa planche du 19 décembre : la remise de chèque, et l'acompte noté avant la facture ===\n");
 
   const planche = await nouvelle("Planche du 19");
@@ -567,6 +601,37 @@ async function main() {
     // migration 0255) : il reste avec lui.
     const garde = await lire<{ id: string }>(ctx, "SELECT id FROM devis WHERE numero_commercial = $1", [b.devis.numeroCommercial]);
     assert.deepEqual(garde.map((d) => d.id), [b.devis.id], "le devis qui justifie l'acompte est parti avec le client");
+  });
+
+  // En dernier : l'arrêt fige les lignes du jour, que les cas d'avant écrivent encore.
+  await essai("arrêté, le lien de sa comptable ouvre la facture d'acompte que la ligne paie, et aucune autre", async () => {
+    const ligne = (await lignesDuReleve(ctx, AUJOURDHUI, AUJOURDHUI)).find((x) => x.libelle === "VIR SARL PERRIN");
+    const numero = ligne?.acompteRecu?.facture;
+    assert.ok(numero, "la ligne de Perrin n'a pas sa facture d'acompte : le cas ne mesure rien");
+    const [cle] = await lire<{ cle: string }>(ctx, "SELECT pdf_storage_key AS cle FROM factures_d_acompte WHERE numero = $1", [numero]);
+    // Un second acompte du même jour, sans sa facture d'acompte à l'arrêt.
+    await devisParti(ctx, { nom: "SARL Martel", civilite: "entreprise", adresse: "5 quai du Port, 13002 Marseille" });
+    const vm = await virement(ctx, "360.00", "VIR SARL MARTEL");
+    assert.deepEqual((await oui(ctx, vm.id)).r, note("chantier", "virement"));
+    assert.equal(await ajouterMouvements(ctx, [{ cle: vm.cle, date: AUJOURDHUI, montant: "360.00", sens: "entree", contrepartie: null, libelle: "VIR SARL MARTEL" }]), 1);
+    const lien = await creerLienComptable(ctx, await arreter(ctx, AUJOURDHUI, AUJOURDHUI), new Date());
+    assert.ok(lien.ok, lien.ok ? "" : lien.raison);
+
+    // Faite après l'arrêt, sa facture d'acompte ne renomme pas la ligne rangée :
+    // le dossier se relit comme il a été rangé (§761).
+    const martel = async () => (await lignesDuReleve(ctx, AUJOURDHUI, AUJOURDHUI)).find((x) => x.libelle === "VIR SARL MARTEL");
+    const avantArret = await martel();
+    assert.ok(avantArret?.acompteRecu, "la ligne de Martel n'est pas son acompte : le cas ne mesure rien");
+    const tard = await faireLaFactureDAcompte(ctx, avantArret.acompteRecu.paiementId);
+    assert.ok(tard.ok, tard.ok ? "" : tard.raison);
+    const relueApres = await martel();
+    assert.equal(relueApres?.acompteRecu?.facture, null, "une facture d'acompte faite après l'arrêt renomme la ligne rangée");
+    assert.equal(motDeLaPiece(relueApres!), `Acompte du devis n° ${avantArret.acompteRecu.devis}`);
+    assert.equal(await venteParJeton(lien.jeton, `acompte-${tard.factureDAcompte.numero}`), null, "le lien ouvre une facture d'acompte faite après son arrêt");
+    assert.deepEqual(await venteParJeton(lien.jeton, `acompte-${numero}`), { cle: cle!.cle });
+    assert.equal(await venteParJeton(lien.jeton, "acompte-F2099-999999"), null, "le lien ouvre une facture d'acompte que le dossier ne nomme pas");
+    assert.equal(await venteParJeton(lien.jeton, `avoir-${numero}`), null);
+    assert.equal(await venteParJeton("x".repeat(43), `acompte-${numero}`), null);
   });
 
   await pool.end();

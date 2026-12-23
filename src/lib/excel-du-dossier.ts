@@ -1,5 +1,20 @@
 import { nomCategorie, type CleCompta } from "./categories-comptables";
-import { colonneDuPaiement, ecritSurSonCompte, estUneDepense, libelleAvecLApport, ordreDesCategories, tauxDuRegistre, tauxEnMots, tvaAuTaux, type LigneComptable, type RangDuRegistre } from "./dossier-du-comptable";
+import {
+  colonneDuPaiement,
+  ecritSurSonCompte,
+  estUneDepense,
+  estUneFactureDAcompte,
+  libelleAvecLApport,
+  moinsLesAcomptes,
+  ordreDesCategories,
+  registreEnSuite,
+  tauxDuRegistre,
+  tauxEnMots,
+  tvaAuTaux,
+  type FactureDAcompteDuDossier,
+  type LigneComptable,
+  type RangDuRegistre,
+} from "./dossier-du-comptable";
 import { compteQueLaLigneCredite, type ComptesDuDossier, type EcritureFec } from "./fec-import";
 import type { RectificationImprimee } from "./rectifications";
 import { colonne, type Cellule, type Feuille } from "./xlsx";
@@ -26,6 +41,10 @@ const total = <X>(xs: readonly X[], f: (x: X) => number) => xs.reduce((s, x) => 
 
 export type EntreeDeLExcel = {
   ventes: readonly RangDuRegistre[];
+  /** Les factures d'acompte du dossier (`facturesDAcompteDuDossier`), à leur rang, hors du total. */
+  facturesDAcompte: readonly FactureDAcompteDuDossier[];
+  /** Celles que la facture des travaux nomme (`piecesDesAcomptes`), comme au PDF. */
+  piecesDesAcomptes: ReadonlyMap<string, { numero: string }>;
   lignes: readonly LigneComptable[];
   /** Les lignes d'un dossier arrêté corrigées depuis (`rectificationsEcrites`). */
   corrections: readonly RectificationImprimee[];
@@ -48,38 +67,63 @@ export function sortiesDansLOrdre(lignes: readonly LigneComptable[]): LigneCompt
 }
 
 export function feuillesDuDossier(e: EntreeDeLExcel): Feuille[] {
-  const taux = tauxDuRegistre(e.ventes);
+  const taux = tauxDuRegistre([...e.ventes, ...e.facturesDAcompte]);
   const V = e.ventes;
+  const enSuite = registreEnSuite(V, e.facturesDAcompte);
   // F le HT, une colonne par taux, puis le TTC, la date du paiement et le reste dû.
   const lettreTtc = colonne(6 + taux.length);
+  // Le total ne compte que les ventes, au compte du registre : une facture
+  // d'acompte, à son rang dans la liste, attend au 4191.
+  const rangs = enSuite.length;
+  const sommeDesVentes = (col: string, centimes: number): Cellule => ({
+    t: "formule",
+    f: rangs > 0 ? `SUMIF(E2:E${rangs + 1},"${e.compteDesVentes}",${col}2:${col}${rangs + 1})` : "0",
+    v: centimes / 100,
+    gras: true,
+  });
   const ventes: Feuille = {
     nom: "Ventes",
     largeurs: [14, 11, 22, 26, 9, 12, ...taux.map(() => 11), 12, 11, 11],
     lignes: [
       ["N° de facture", "Date", "Client", "Chantier", "Compte", "HT", ...taux.map((t) => `TVA ${tauxEnMots(t).replace(" ", " ")}`), "TTC", "Payée le", "Reste dû"].map((t) => T(t)),
-      ...V.map((r) => [
-        T(r.genre === "avoir" ? `${r.numero} (avoir sur ${r.facture})` : r.numero),
-        D(r.date),
-        T(r.client),
-        T(r.chantier),
-        T(e.compteDesVentes),
-        N(r.ht),
-        ...taux.map((t) => N(tvaAuTaux(r, t))),
-        N(r.ttc),
-        D(r.payeeLe),
-        N(r.reste),
-      ]),
+      ...enSuite.map((r) =>
+        estUneFactureDAcompte(r)
+          ? [
+              T(r.numero),
+              D(r.date),
+              T(r.client),
+              T(`Facture d'acompte, devis ${r.devis}`),
+              T(e.comptes.acomptesRecus),
+              N(r.ht),
+              ...taux.map((t) => N(tvaAuTaux(r, t))),
+              N(r.ttc),
+              D(r.payeLe),
+              N(0),
+            ]
+          : [
+              T(r.genre === "avoir" ? `${r.numero} (avoir sur ${r.facture})` : r.numero),
+              D(r.date),
+              T(r.client),
+              T([r.chantier, moinsLesAcomptes(r, e.piecesDesAcomptes)].filter(Boolean).join(". ")),
+              T(e.compteDesVentes),
+              N(r.ht),
+              ...taux.map((t) => N(tvaAuTaux(r, t))),
+              N(r.ttc),
+              D(r.payeeLe),
+              N(r.reste),
+            ]
+      ),
       [
         T("Total", true),
         { t: "vide" },
         { t: "vide" },
         { t: "vide" },
         { t: "vide" },
-        somme("F", V.length, total(V, (r) => r.ht)),
-        ...taux.map((t, k) => somme(colonne(6 + k), V.length, total(V, (r) => tvaAuTaux(r, t)))),
-        somme(lettreTtc, V.length, total(V, (r) => r.ttc)),
+        sommeDesVentes("F", total(V, (r) => r.ht)),
+        ...taux.map((t, k) => sommeDesVentes(colonne(6 + k), total(V, (r) => tvaAuTaux(r, t)))),
+        sommeDesVentes(lettreTtc, total(V, (r) => r.ttc)),
         { t: "vide" },
-        somme(colonne(8 + taux.length), V.length, total(V, (r) => r.reste)),
+        sommeDesVentes(colonne(8 + taux.length), total(V, (r) => r.reste)),
       ],
     ],
   };

@@ -7,8 +7,11 @@ import { questionsDeDouble, creerAchatTva, listerAchatsTva, poserCategorieDuTick
 import { facturesAvecPaiements, retirerPaiement } from "../src/server/repositories/paiements-facture";
 import { corrigerAchatAction, payerLaFactureAction, supprimerAchatAction, trancherLeDoubleAction } from "../src/app/termines/tva/actions";
 import { emporterLeDossier, regarderLeDossier } from "../src/server/dossier-comptable";
+import * as entreprisesRepo from "../src/server/repositories/entreprises";
+import { faireLaFactureDAcompte } from "../src/server/repositories/factures-d-acompte";
 import { fermerLimiteur } from "../src/server/rate-limit";
 import { pool } from "../src/server/db/client";
+import { acompteNote, devisParti } from "./_facture-d-acompte";
 import { nettoyerBase } from "./_test-db";
 import { atelier, arreter, comptes, courant, emporte, j, od, rejeter, sortie, COURANT, DEUX, MAINTENANT, SUIVANT, UN } from "./_dossier-arrete";
 import { acheter, arrondi, fecArrete, feuille, ligneBanque, ligneDe, lireFec, noter, onglet, serre, texteDuPdf, vendre, type LigneFec } from "./_simulation-du-dossier";
@@ -373,6 +376,32 @@ async function main() {
     const horsLui = (fec: LigneFec[]) => [...new Set(fec.map((l) => l.PieceRef))].filter((r) => r !== saPiece).map((r) => [r, comptes(fec.filter((l) => l.PieceRef === r && !["530", "108"].includes(String(l.CompteNum))))]);
     assert.deepEqual(horsLui(refait), horsLui(arrete.fec));
     assert.deepEqual(od((await courant(ctx)).fec), []);
+  });
+
+  await test("une facture d'acompte faite après l'arrêt : l'arrêté refait garde le devis pour pièce, le dossier suivant la range", async () => {
+    const ctx = await atelier("Acompte Apres");
+    await entreprisesRepo.mettreAJourEntreprise(ctx, { conditions: { acomptePourcent: "30" } });
+    const pro = await devisParti(ctx, { nom: "SARL Les Halles", civilite: "entreprise", adresse: "4 place du Marché, 13000 Marseille" });
+    const acompte = await acompteNote(ctx, pro.chantierId);
+    const ticket = await acheter({ fournisseur: "Jardiland", date: j(-20), ttc: "24", tva: "4", moyen: "carte" });
+    const arrete = await arreter(ctx, [DEUX[0], j(0)], new Date(), true);
+    const deLAcompte = (fec: LigneFec[]) => fec.filter((l) => String(l.CompteNum).startsWith("4191")).map((l) => [l.PieceRef, l.PieceDate, l.debit, l.credit]);
+    assert.deepEqual([...new Set(deLAcompte(arrete.fec).map((l) => l[0]))], [pro.devis], "sans facture d'acompte, sa pièce est le devis");
+
+    const faite = await faireLaFactureDAcompte(ctx, acompte);
+    assert.ok(faite.ok, faite.ok ? "" : faite.raison);
+    await rejeter(arrete.jeton, ticket, "12 €");
+    assert.deepEqual(await corrigerAchatAction(ticket, feuille({ fournisseur: "Jardiland", date: j(-20), ttc: "12", tva: "2", moyen: "carte" })), { ok: true });
+
+    const vu = serre(await texteDuPdf((await regarderLeDossier(ctx, arrete.id))!.contenu));
+    assert.ok(vu.includes("12,00€"), "l'arrêté ne se refait plus : la facture d'acompte faite depuis change la pièce de son acompte");
+    assert.equal(vu.includes(faite.factureDAcompte.numero), false, "le PDF refait nomme une facture d'acompte faite après l'arrêt");
+    const refait = await emporte(ctx, arrete.id);
+    assert.deepEqual(await sortie(ctx, arrete.id), { sorti: true, refait: true }, "ses fichiers ne se sont pas refaits");
+    assert.deepEqual(deLAcompte(refait), deLAcompte(arrete.fec), "corriger un ticket a changé la pièce de l'acompte");
+
+    const suivant = await courant(ctx, SUIVANT);
+    assert.deepEqual(onglet(suivant.d, "Ventes").slice(1, -1).map((r) => r[0]), [faite.factureDAcompte.numero], "le dossier suivant ne range pas la facture d'acompte");
   });
 
   await test("un règlement retiré entre-temps : l'arrêté ne se refait plus, garde ses fichiers, et tout s'écrit au suivant, aperçu compris", async () => {

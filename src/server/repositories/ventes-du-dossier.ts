@@ -1,11 +1,13 @@
-import { eq, inArray } from "drizzle-orm";
-import { avoirs, chantiers, factures, lignesFacture } from "../db/schema";
+import { and, eq, inArray } from "drizzle-orm";
+import { avoirs, chantiers, factures, facturesDAcompte, lignesFacture } from "../db/schema";
 import { categoriesDeLAvoir, categoriesDeLaFacture, type CategoriePiece } from "@/lib/tva-par-taux";
 import { clientDuDossier, enCentimes, reglementsEtAcomptesDuDossier, type FactureDuDossier, type MouvementDeCaisse, type PartDeTaux, type ReglementDuDossier } from "@/lib/dossier-du-comptable";
 import { avantLeDossier, dansLeDossier, type FenetreDuDossier } from "@/lib/pour-mon-comptable";
 import type { LigneRemisable } from "@/lib/reduction-devis";
 import { lireAcomptesAvantLaFacture, lireFacturesAvecPaiements, lireFacturesEtAcomptes } from "./paiements-facture";
 import type { DbOrTx } from "../db/client";
+import type { GenreDeVente } from "@/lib/acces-comptable";
+import type { VenteDuZip } from "@/lib/zip-du-dossier";
 
 /**
  * Les factures que le registre des ventes du dossier lit : celles du dossier,
@@ -93,4 +95,29 @@ export async function lireEspecesRecuesAvant(tx: DbOrTx, fenetre: FenetreDuDossi
 export async function lireReglementsDuDossier(tx: DbOrTx, factures: readonly FactureDuDossier[], fenetre: FenetreDuDossier): Promise<ReglementDuDossier[]> {
   const acomptes = (await lireAcomptesAvantLaFacture(tx)).map((a) => ({ ...a, montant: enCentimes(a.montant) }));
   return reglementsEtAcomptesDuDossier(factures, acomptes, fenetre);
+}
+
+/**
+ * La clé du PDF de chaque vente, lue par son numéro : une facture émise, une
+ * facture d'acompte, ou un avoir. La même lecture pour une pièce ouverte et pour le .zip : une
+ * vente ne se lit pas de deux façons selon la porte. `null` : la vente est au
+ * dossier, son PDF n'a pas été rangé.
+ */
+export async function clesDesVentes(tx: DbOrTx, ventes: readonly { genre: GenreDeVente; numero: string }[]): Promise<VenteDuZip[]> {
+  const numeros = (genre: GenreDeVente) => ventes.filter((v) => v.genre === genre).map((v) => v.numero);
+  const [lesFactures, lesAvoirs, lesAcomptes] = await Promise.all([
+    numeros("facture").length
+      ? tx.select({ numero: factures.numeroCommercial, cle: factures.pdfStorageKey }).from(factures).where(and(inArray(factures.numeroCommercial, numeros("facture")), eq(factures.statut, "emise")))
+      : [],
+    numeros("avoir").length ? tx.select({ numero: avoirs.numero, cle: avoirs.pdfStorageKey }).from(avoirs).where(inArray(avoirs.numero, numeros("avoir"))) : [],
+    numeros("acompte").length
+      ? tx.select({ numero: facturesDAcompte.numero, cle: facturesDAcompte.pdfStorageKey }).from(facturesDAcompte).where(inArray(facturesDAcompte.numero, numeros("acompte")))
+      : [],
+  ]);
+  const cle = {
+    facture: new Map(lesFactures.map((f) => [f.numero, f.cle])),
+    avoir: new Map(lesAvoirs.map((a) => [a.numero, a.cle])),
+    acompte: new Map(lesAcomptes.map((a) => [a.numero, a.cle])),
+  };
+  return ventes.map((v) => ({ genre: v.genre, numero: v.numero, cle: cle[v.genre].get(v.numero) ?? null }));
 }

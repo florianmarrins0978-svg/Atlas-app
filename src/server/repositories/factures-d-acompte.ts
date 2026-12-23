@@ -13,6 +13,7 @@ import type { Ctx } from "./context";
 import type { CanalClient } from "@/lib/canal-client";
 import type { CiviliteClient } from "@/lib/civilite";
 import { jourIso } from "@/lib/jour";
+import { enCentimes, type FactureDAcompteDuDossier } from "@/lib/dossier-du-comptable";
 import { estUnIdentifiant } from "@/lib/identifiant";
 import { nomAvecForme } from "@/lib/formes-juridiques";
 import {
@@ -294,8 +295,28 @@ export async function facturesDAcompteDesChantiers(tx: DbOrTx, chantierIds: read
     .where(desPaiements);
 }
 
-/** Ses factures d'acompte, par le règlement qu'elles facturent : leur pièce au FEC (`EntreeDuFec.facturesDAcompte`). */
-export async function piecesDesAcomptes(tx: DbOrTx): Promise<Map<string, { numero: string; date: string }>> {
-  const lues = await tx.select({ paiementId: facturesDAcompte.paiementId, numero: facturesDAcompte.numero, date: facturesDAcompte.dateEmission }).from(facturesDAcompte);
-  return new Map(lues.map((f) => [f.paiementId, { numero: f.numero, date: f.date }]));
+/**
+ * Toutes les factures d'acompte de l'entreprise, avec le jour de l'acompte
+ * qu'elles acquittent : le dossier ne garde que les siennes
+ * (`facturesDAcompteDuDossier`). Dans une transaction dont l'entreprise est
+ * DÉJÀ posée : le dossier du patron, et celui que sa comptable regarde.
+ */
+export async function lireLesFacturesDAcompte(tx: DbOrTx): Promise<FactureDAcompteDuDossier[]> {
+  const lues = await tx
+    .select({ f: facturesDAcompte, payeLe: paiementsFacture.datePaiement })
+    .from(facturesDAcompte)
+    .innerJoin(paiementsFacture, and(eq(paiementsFacture.id, facturesDAcompte.paiementId), eq(paiementsFacture.entrepriseId, facturesDAcompte.entrepriseId)));
+  return lues.map(({ f, payeLe }) => ({
+    numero: f.numero,
+    date: f.dateEmission,
+    creeeLe: f.createdAt,
+    client: f.clientNom ?? "",
+    devis: f.devisNumero,
+    paiementId: f.paiementId,
+    payeLe,
+    parTaux: f.parts.map((x) => ({ taux: x.taux, ht: enCentimes(x.ht), tva: enCentimes(x.tva) })),
+    ht: enCentimes(f.totalHt),
+    tva: enCentimes(f.totalTva),
+    ttc: enCentimes(f.totalTtc),
+  }));
 }

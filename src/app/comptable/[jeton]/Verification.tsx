@@ -36,7 +36,7 @@ export type PieceAffichee =
   | { genre: "hors_atlas"; sortie: boolean; total: string | null; original: "photo" | "pdf" }
   | { genre: "emise"; numero: string; total: string }
   /** Un acompte reçu avant sa facture : son devis le justifie (vague 2 des acomptes). */
-  | { genre: "acompte"; devis: string; total: string }
+  | { genre: "acompte"; devis: string; facture: string | null; total: string }
   | { genre: "perdu" }
   | { genre: "motif"; libelle: string }
   | { genre: "aucune" };
@@ -61,6 +61,8 @@ export type LigneAVerifier = {
   seCorrige: CeQuiSeCorrige;
   correction: CorrectionAffichee | null;
   piece: PieceAffichee;
+  /** La facture, ou la facture d'acompte, que la ligne paie, à ouvrir (`venteDeLaLigne`), ou rien. */
+  ouvre: string | null;
   etiquette: string;
   /** Une pièce jointe malgré un autre montant : la phrase entière, ce qui suit le mot du bouton, et si elle s'alerte. */
   ecart: { phrase: string; suite: string; signale: boolean } | null;
@@ -550,7 +552,7 @@ export default function Verification({
                 <CeQuiAEteCorrige correction={ligne.correction} enCours={enCours} remettre={() => envoyer(ligne.id, { quoi: "remettre" })} dire={(ailleurs) => direOu(ligne.id, ailleurs)} />
               )}
 
-              <Piece key={ligne.id} adresse={adresseDeLaPiece(porte, ligne.id)} ligne={ligne} entreprise={entreprise} origineSeule={saisitLeMontant} />
+              <Piece key={ligne.id} adresse={adresseDeLaPiece(porte, ligne.ouvre ?? ligne.id)} ligne={ligne} entreprise={entreprise} origineSeule={saisitLeMontant} />
 
               {ligne.ecart && (
                 <p className="mt-3.5 flex items-start gap-2 text-[14px] font-medium" style={{ color: ligne.ecart.signale ? colors.carteAmbreTexte : colors.inkSoft }} data-atlas="ecart-de-la-piece">
@@ -851,7 +853,8 @@ function Piece({ adresse, ligne, entreprise, origineSeule }: { adresse: string; 
   const [choisie, setVue] = useState<"reconstituee" | "origine">("reconstituee");
   const vue = origineSeule ? "origine" : choisie;
   const p = ligne.piece;
-  const original = (p.genre === "ticket" || p.genre === "facture" || p.genre === "hors_atlas") && p.original ? p.original : null;
+  // La vente qu'elle paie s'ouvre comme une facture reçue : son PDF, à l'onglet d'à côté.
+  const original = (p.genre === "ticket" || p.genre === "facture" || p.genre === "hors_atlas") && p.original ? p.original : ligne.ouvre ? "pdf" : null;
 
   const reconstituee = <Reconstituee piece={p} entreprise={entreprise} />;
   if (!original) return <div className="mt-3.5 flex justify-center">{reconstituee}</div>;
@@ -978,11 +981,11 @@ function Reconstituee({ piece: p, entreprise }: { piece: PieceAffichee; entrepri
       return facture(
         <div className="flex justify-between gap-2">
           {nom(entreprise)}
-          <span>{p.devis}</span>
+          <span>{p.facture ?? p.devis}</span>
         </div>,
         null,
         p.total,
-        "Acompte du devis, reçu avant la facture"
+        p.facture ? "Facture d’acompte émise par Cause" : "Acompte du devis, reçu avant la facture"
       );
     case "perdu":
       return (

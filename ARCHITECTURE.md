@@ -44259,7 +44259,7 @@ dont l'entreprise est déjà posée ; le texte d'une rangée est celui du PDF
 écrans ne nomment pour aucune ligne. Relu après son arrêt, un dossier
 compte encore le règlement retiré depuis : il doit dire le reste dû de son PDF.
 Par le lien, `piece/facture-<numéro>` n'ouvre que la facture que CE dossier
-annule (`factureAnnuleeParJeton`).
+annule (`venteParJeton`).
 
 ## §753 : Chez la comptable, valider et rejeter depuis son espace
 
@@ -44689,7 +44689,8 @@ confirmé d'un acompte à TVA figée (`completer`,
 `src/server/repositories/pour-mon-comptable.ts`). Une telle ligne n'est plus
 « à justifier » (`ligneAJustifier`), se nomme « Acompte du devis n° … »
 (`motDeLAcompte`) au relevé, chez le comptable, au cabinet et dans le dossier,
-et le dossier s'arrête sans attendre la facture.
+ou par sa facture d'acompte dès qu'elle est faite (§767), et le dossier
+s'arrête sans attendre la facture.
 
 **Pour toujours.** L'acompte passe avant la facture émise : relue après
 l'émission, la ligne garde sa pièce et son numéro « A ». Rangée par un dossier
@@ -44750,8 +44751,9 @@ son dossier téléchargé (`sourcesDuDossier`), la sauvegarde
 (`export-entreprise.ts`), la cohérence des fichiers (`objets-stockes.ts`).
 
 **Elle est la pièce de son acompte au FEC** : l'écriture reste au jour reçu,
-sa pièce et sa date sont les siennes (`EntreeDuFec.facturesDAcompte`, lu par
-`piecesDesAcomptes`) ; sans elle, le devis.
+sa pièce et sa date sont les siennes (`EntreeDuFec.facturesDAcompte`, tiré de
+`lireLesFacturesDAcompte` par `piecesDesAcomptes`, §767) ; sans elle, le
+devis.
 
 **Elle se garde dix ans depuis son jour** : `cequiDoitRester` la dit à
 l'effacement d'un client, et l'archive gardée la compte
@@ -44770,7 +44772,7 @@ annulations lui cherchait une facture, et le PDF du dossier comme les deux
 la base le dit par la facture qu'elle lie (`lireLesCorrections`), jamais par
 le numéro, qu'un devis peut partager avec une facture. Sous son devis, elle
 n'a **ni reste dû ni facture à ouvrir** (`dite`, `annulationsALire`,
-`rangsDuDossierEnCours`, `factureAnnuleeParJeton`), ne revient sur aucune
+`rangsDuDossierEnCours`, `venteParJeton`), ne revient sur aucune
 facture quand on relit un dossier arrêté, et **se nomme « Acompte »** au
 registre comme au FEC : noté sur le chantier ou sur un brouillon, il n'a
 laissé aucune trace d'où lire son nom. Un règlement, lui, a toujours sa
@@ -44922,3 +44924,56 @@ l'arrêt change encore le mois passé de Ma TVA (sa planche du 26 septembre 2026
 le barre et l'explique), quand le FEC l'écrit au dossier suivant (§752) : le
 même alignement est à lui proposer. Dans le dossier en cours, la comptable lit
 et ne corrige pas.
+
+## §767 : La facture d'acompte au dossier, à son rang
+
+Sa réponse à la question 14, le 23 décembre 2026 (« il faut que elle y soit.
+Dans chacun des dossiers »), puis son choix A sur la planche
+`appli/soignee/factures-d-acompte-au-dossier.html`. La numérotation des
+factures est une suite (§762) : sans elle, le registre sautait un numéro.
+
+**Une lecture, quatre portes.** `lireLesFacturesDAcompte` lit celles de
+l'entreprise, dans la transaction du dossier du patron comme dans celle du
+cabinet ; `facturesDAcompteDuDossier`
+range chacune dans un dossier, par `dansLeDossier`, comme toute saisie ;
+`piecesDesAcomptes` en tire la pièce de l'acompte au FEC et le nom que la
+facture des travaux imprime. Le PDF, l'Excel, l'écran de la comptable et son
+.zip prennent la même liste dans le même ordre (`registreEnSuite` : par jour,
+puis par numéro).
+
+**Hors du total, partout.** Son montant attend au 4191 que la facture des
+travaux le reprenne, qui porte tout le 706 : le compter au registre le
+compterait deux fois. Au PDF, une phrase le dit sous le tableau ; à l'Excel,
+la ligne porte « 4191 » au compte et les totaux sont des `SUMIF` sur le compte
+des ventes, pour qu'un tri ou un recalcul ne l'y remette pas ; à l'écran, la
+rangée Ventes la compte à part (« 2 factures, 1 facture d'acompte. »).
+
+**Chez la comptable, elle s'ouvre comme une facture** : son rang ouvre
+`acompte-<numéro>` (`pieceDuRang`), dont la clé se lit avec celles des
+factures et des avoirs (`clesDesVentes`) ; le .zip la range sous Ventes,
+« facture-d-acompte-<numéro>.pdf » ; la recherche de l'exercice la trouve par
+son numéro, sa fin ou son devis. Le lien par jeton n'a pas de registre : il ne
+la montre pas.
+
+**La ligne de banque qui paie une vente l'ouvre** (sa réponse du 23 décembre
+2026). L'acompte apporté par la banque se nomme par sa facture d'acompte dès
+qu'elle existe (`motDeLAcompte`, la facture lue par son règlement dans
+`completer`, que la ligne soit vivante ou figée à l'arrêt) ; une ligne d'un
+dossier arrêté ne prend que celle faite avant l'arrêt
+(`factureQuiNommeLAcompte`), §761. Une règle,
+`venteDeLaLigne`, dit la vente qu'une ligne paie (`facture-<numéro>`,
+`acompte-<numéro>`), seulement quand c'est elle qui la justifie, comme son
+mot (`motDeLaPiece`) ; une autre, `venteDemandee`, la relit : son relevé l'ouvre
+par la route de la ligne (`pieceDuPatron`, après la pièce jointe), le lien par
+`venteParJeton` (seule une vente que le dossier nomme), l'espace par
+`pieceDuRang`. `pieceDeLaLigne` ne change pas : elle dit le fichier qui
+JUSTIFIE la ligne, que le .zip range et que « Nouveau » compte ; la vente,
+elle, est déjà sous Ventes. `clesDesVentes` est descendue dans
+`ventes-du-dossier.ts`, pour que le relevé la lise sans remonter au cabinet.
+
+**Un dossier arrêté qui se refait** (§766) ne connaît que les factures
+d'acompte faites avant son arrêt (`lireLeContenu`, par
+`factureQuiNommeLAcompte`) : sans cela, une facture d'acompte faite en janvier
+changeait la pièce de l'acompte au FEC de novembre, donc une écriture que
+personne n'avait corrigée, et novembre refusait de se refaire
+(`lireAvecSesCorrections`). Tenu par `test-rectifications-db.ts`.

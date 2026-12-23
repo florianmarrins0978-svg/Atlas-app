@@ -1,7 +1,7 @@
 import { eq, inArray } from "drizzle-orm";
 import type { DbOrTx } from "../db/client";
 import { achatsTva, dossiersComptables, entreprises } from "../db/schema";
-import { arretQuiRange, avantLeDossier, fenetreDuDossierRange, jourDeSaTva, libelleMotif, motDeLAcompte, texteDeLaLigne, titreDeLaPiece, type FenetreDuDossier } from "@/lib/pour-mon-comptable";
+import { arretQuiRange, avantLeDossier, fenetreDuDossierRange, jourDeSaTva, libelleMotif, motDeLAcompte, origineDeLAcompte, texteDeLaLigne, titreDeLaPiece, type FenetreDuDossier } from "@/lib/pour-mon-comptable";
 import { categorieDeLaLigneComptable, compteDeLaLigneSeule, lireIntitules, lireNumerosChoisis, numeroDuCompte, situationDe, type CleCompta, type CompteChange, type IntitulesDesComptes } from "@/lib/categories-comptables";
 import {
   cleDeLaTva,
@@ -104,7 +104,7 @@ function justificatifDe(l: LigneDuReleve): { genre: Justificatif; mots: string }
   if (l.justification === "facture" && l.factureRecue) return { genre: "facture", mots: `Facture ${l.factureRecue.societe}, ${l.factureRecue.nom}` };
   if (l.justification === "facture_hors_atlas") return { genre: "facture-hors-cause", mots: l.sens === "sortie" ? "Facture du fournisseur" : "Facture faite hors de Cause" };
   if (l.factureEmise) return { genre: "facture-emise", mots: `Facture ${l.factureEmise.numero}, émise par Cause` };
-  if (l.acompteRecu) return { genre: "acompte", mots: `${motDeLAcompte(l.acompteRecu)}, reçu avant la facture` };
+  if (l.acompteRecu) return { genre: "acompte", mots: `${motDeLAcompte(l.acompteRecu)}, ${origineDeLAcompte(l.acompteRecu)}` };
   if (l.justification === "ticket_perdu") return { genre: "perdu", mots: "Ticket perdu, mention validée" };
   return { genre: "motif", mots: l.motif ? `Par sa nature : ${libelleMotif(l.motif, l.sens).toLocaleLowerCase("fr-FR")}` : "Par sa nature" };
 }

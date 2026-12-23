@@ -8,6 +8,7 @@ import {
   refusDeLaCaisse,
   numerosDesPieces,
   ordreDesCategories,
+  piecesDesAcomptes,
   registreDesVentes,
   reglementDe,
   tauxDuRegistre,
@@ -293,6 +294,8 @@ async function main() {
   await test("l'Excel s'ouvre, avec ses quatre onglets, ses nombres et ses totaux", async () => {
     const feuilles = feuillesDuDossier({
       ventes: registre.periode,
+      facturesDAcompte: [],
+      piecesDesAcomptes: new Map(),
       lignes,
       corrections: [],
       ecritures,
@@ -323,6 +326,39 @@ async function main() {
     assert.ok(ordreDesCategories().indexOf("clients") === 0);
   });
 
+  // Son choix A du 23 décembre 2026 (`appli/soignee/factures-d-acompte-au-dossier.html`) :
+  // à son rang parmi les factures, au 4191, hors du total.
+  await test("l'Excel range la facture d'acompte à son numéro, au 4191, et ne la compte pas au total", async () => {
+    const acompte = { numero: "F-2026-040", date: "2026-10-01", creeeLe: new Date("2026-10-01T09:00:00Z"), client: "SARL Bâtir Ouest", devis: "D-2026-004", paiementId: "pa", payeLe: "2026-10-01", parTaux: [{ taux: "20.00", ht: 90000, tva: 18000 }], ht: 90000, tva: 18000, ttc: 108000 };
+    // La facture des travaux F-2026-041 reprend l'acompte que la facture d'acompte a facturé.
+    const ventes = registre.periode.map((r) => (r.numero === "F-2026-041" ? { ...r, acomptes: [{ ht: 90000, tva: 18000, ttc: 108000, paiementId: "pa" }] } : r));
+    const feuilles = feuillesDuDossier({
+      ventes,
+      facturesDAcompte: [acompte],
+      piecesDesAcomptes: piecesDesAcomptes([acompte]),
+      lignes,
+      ecritures,
+      comptes: { ...COMPTES, tvaDeductible: "44566", tvaImmobilisations: "44562" },
+      corrections: [],
+      compteDesVentes: "706",
+      pageDe: {},
+    });
+    const lues = lireClasseur(await ecrireClasseur(feuilles, new Date("2026-11-02T10:00:00Z")));
+    assert.deepEqual(
+      lues.slice(1, -1).map((r) => r[0]),
+      ["F-2026-040", "F-2026-041", "F-2026-042", "AV-2026-001 (avoir sur F-2026-042)"],
+      "la facture d'acompte n'est pas à son rang"
+    );
+    const rang = lues[1]!;
+    assert.equal(rang[3], "Facture d'acompte, devis D-2026-004");
+    assert.equal(rang[4], "4191");
+    assert.equal(Number(rang[8]), 1080);
+    assert.equal(Number(lues.at(-1)![8]), 7330, "la facture d'acompte compte au total des ventes");
+    assert.equal(lues[2]![3], "Élagage des platanes. Moins l'acompte F-2026-040", "la facture des travaux ne nomme pas sa facture d'acompte");
+    const formule = feuilles[0]!.lignes.at(-1)![8] as { t: string; f: string };
+    assert.equal(formule.f, 'SUMIF(E2:E5,"706",I2:I5)', "le total de l'Excel recalculé compterait la facture d'acompte");
+  });
+
   await test("sans banque, l'Excel nomme la colonne « Paiement » et dit l'apport, comme le PDF", async () => {
     // Un achat en espèces que la caisse ne couvrait qu'à moitié : 30 € pris
     // dans la caisse, 20 € de sa poche (`marcheDeLaCaisse`).
@@ -330,6 +366,8 @@ async function main() {
     const avec = [...lignes, espece];
     const feuilles = feuillesDuDossier({
       ventes: registre.periode,
+      facturesDAcompte: [],
+      piecesDesAcomptes: new Map(),
       lignes: avec,
       corrections: [],
       ecritures: ecrituresDuDossier(entree({ lignes: avec })),
@@ -350,6 +388,8 @@ async function main() {
     const avec = [...lignes, martin];
     const feuilles = feuillesDuDossier({
       ventes: registre.periode,
+      facturesDAcompte: [],
+      piecesDesAcomptes: new Map(),
       lignes: avec,
       corrections: [],
       ecritures: ecrituresDuDossier(entree({ lignes: avec })),

@@ -5,7 +5,7 @@ import { pathToFileURL } from "node:url";
 import { PDFDocument, PDFName, rgb } from "pdf-lib";
 import { composerDossierComptable, type DonneesDossier, type LignePourLeDossier, type PieceDeLaLigne } from "../src/server/pdf/dossier-comptable-pdf";
 import type { CleCompta } from "../src/lib/categories-comptables";
-import { encaisseDuDossier, registreDesVentes, type FactureDuDossier } from "../src/lib/dossier-du-comptable";
+import { encaisseDuDossier, piecesDesAcomptes, registreDesVentes, type FactureDuDossier } from "../src/lib/dossier-du-comptable";
 import { textesGris } from "./_couleurs-du-texte-pdf";
 
 // POUR MON COMPTABLE — le PDF du dossier, ouvert et relu.
@@ -112,6 +112,8 @@ const composer = (lignes: LignePourLeDossier[], autour: Partial<DonneesDossier> 
     gardeJusquAu: "2036-10-31",
     lignes,
     ventes: SANS_VENTES,
+    facturesDAcompte: [],
+    piecesDesAcomptes: new Map(),
     annulations: [],
     corrections: [],
     comptes: COMPTES,
@@ -226,6 +228,23 @@ async function main() {
     ventes,
   });
   const octets = compose.pdf;
+
+  // Un acompte reçu avant sa facture, dans un dossier à part pour ne pas
+  // changer les chiffres du premier : par son devis, puis par sa facture
+  // d'acompte (sa réponse du 23 décembre 2026).
+  const desAcomptes = tout(
+    await lirePages(
+      (
+        await composer(
+          [
+            ligne({ ref: "A 190", jour: "2026-10-22", libelle: "VIR SARL PERRIN", sens: "entree", montant: "360.00", cle: "clients", piece: { genre: "acompte", devis: "D-2026-018", facture: null }, ecart: { genre: "juste" } }),
+            ligne({ ref: "A 191", jour: "2026-10-23", libelle: "VIR SARL MARTEL", sens: "entree", montant: "360.00", cle: "clients", piece: { genre: "acompte", devis: "D-2026-019", facture: "F2026-000030" }, ecart: { genre: "juste" } }),
+          ],
+          { entreprise: { nom: "Jardins Exemple", siret: "000 000 000 00000", adresse: "12 chemin des Oliviers, 13400 Aubagne" }, banque: "Crédit Mutuel", ventes }
+        )
+      ).pdf
+    )
+  );
   const pages = await lirePages(octets);
   const texte = tout(pages);
   const carburant = pageDe(pages, "Carburant 6061");
@@ -243,6 +262,9 @@ async function main() {
     assert.match(texte, /Ticket perdu, mention validée/);
     assert.match(texte, /Justifié par sa nature : impôts, cotisations/);
     assert.match(texte, /Facture F2026-000028, émise par Cause/);
+    assert.match(desAcomptes, /Acompte du devis n° D-2026-018, reçu avant la facture/);
+    assert.match(desAcomptes, /Facture d'acompte F2026-000030, émise par Cause/);
+
     assert.match(texte, /Total TTC/);
     assert.match(texte, /Pépinières Durand/);
   });
@@ -364,6 +386,23 @@ async function main() {
     const franchise = (await lirePages(await dossier([], { ventes, franchise: true }))).find((p) => p.texte.startsWith("Registre des ventes"));
     assert.match(franchise?.texte ?? "", /TVA non applicable, art\. 293 B du CGI\./);
     assert.doesNotMatch(franchise?.texte ?? "", /TVA 10 %/, "une franchise n'a pas de colonne de TVA");
+  });
+
+  // Son choix A du 23 décembre 2026 (`appli/soignee/factures-d-acompte-au-dossier.html`).
+  await test("la facture d'acompte se lit à son numéro dans le registre, hors du total, et la facture des travaux la nomme", async () => {
+    const acompte = { numero: "F-2026-040", date: "2026-10-01", creeeLe: new Date("2026-10-01T09:00:00Z"), client: "SARL Bâtir Ouest", devis: "D-2026-004", paiementId: "pa", payeLe: "2026-10-01", parTaux: [{ taux: "20.00", ht: 90000, tva: 18000 }], ht: 90000, tva: 18000, ttc: 108000 };
+    const [premiere, ...autres] = ventes.periode;
+    const reprend = { ...premiere!, acomptes: [{ ht: 90000, tva: 18000, ttc: 108000, paiementId: "pa" }] };
+    const lus = await lirePages(
+      await dossier([], { ventes: { ...ventes, periode: [reprend, ...autres] }, facturesDAcompte: [acompte], piecesDesAcomptes: piecesDesAcomptes([acompte]) })
+    );
+    const r = lus.find((p) => p.texte.startsWith("Registre des ventes 706"))!;
+    assert.match(r.texte, /F-2026-040 01\/10 SARL Bâtir Ouest Facture d'acompte au 4191 Devis D-2026-004 900,00 € 0,00 € 180,00 € 1 080,00 € 01\/10 0,00 €/, r.texte);
+    assert.ok(r.texte.indexOf("F-2026-040") < r.texte.indexOf("F-2026-041"), "la facture d'acompte n'est pas à son rang");
+    assert.match(r.texte, new RegExp(`${premiere!.numero} .*Moins l'acompte F-2026-040`), "la facture des travaux ne nomme pas la facture d'acompte qu'elle reprend");
+    assert.match(r.texte, /Total 6 350,00 € 290,00 € 690,00 € 7 330,00 € 2 550,00 €/, "la facture d'acompte compte au total du registre");
+    assert.match(r.texte, /Une facture d'acompte attend au 4191, hors du total/);
+    assert.match(lus[0].texte, /706 Registre des ventes \d+ factures?, 1 facture d'acompte \+7 330,00 €/, "le sommaire ne compte pas la facture d'acompte, ou la compte au total");
   });
 
   await test("sans aucune facture de Cause, le dossier n'a pas de registre", async () => {

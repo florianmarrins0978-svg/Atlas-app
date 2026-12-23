@@ -1,7 +1,7 @@
 import { centimesEnEuros, enEuros } from "@/lib/euros";
 import { ligneDuTotal } from "@/lib/ticket-imprime";
 import { jourDeLettre, jourEtMois, jourEtMoisEnChiffres, jourIso } from "@/lib/jour";
-import { libelleMotif, ecartSignale, fournisseurDeLaPiece, motDeLaPiece, nomChezLeComptable, suiteDeLaPiece } from "@/lib/pour-mon-comptable";
+import { libelleMotif, ecartSignale, fournisseurDeLaPiece, motDeLaPiece, nomChezLeComptable, suiteDeLaPiece, venteDeLaLigne } from "@/lib/pour-mon-comptable";
 import type { AttestationDuDossier, LigneAVerifierDuDossier } from "@/server/repositories/verification-comptable";
 import type { LignePourLeComptable } from "@/server/repositories/lignes-verifiees";
 import { pieceDeLaLigne } from "@/server/repositories/pour-mon-comptable";
@@ -58,7 +58,7 @@ function piece(l: LignePourLeComptable): PieceAffichee {
   if (l.justification === "ticket_perdu") return { genre: "perdu" };
   if (l.justification === "motif" && l.motif) return { genre: "motif", libelle: libelleMotif(l.motif, l.sens) };
   if (l.factureEmise) return { genre: "emise", numero: l.factureEmise.numero, total: enEuros(l.factureEmise.totalTtc) };
-  if (l.acompteRecu) return { genre: "acompte", devis: l.acompteRecu.devis, total: enEuros(l.acompteRecu.montant) };
+  if (l.acompteRecu) return { genre: "acompte", devis: l.acompteRecu.devis, facture: l.acompteRecu.facture, total: enEuros(l.acompteRecu.montant) };
   return { genre: "aucune" };
 }
 
@@ -112,6 +112,7 @@ export function lignesAVerifier(lignes: readonly LigneAVerifierDuDossier[], entr
       seCorrige,
       correction: correction && correctionAffichee(correction, entreprise, retenuPour),
       piece: p,
+      ouvre: venteDeLaLigne(l),
       etiquette: mot,
       ecart,
       verification: l.verification,
