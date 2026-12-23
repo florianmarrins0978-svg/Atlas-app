@@ -166,18 +166,6 @@ export function tvaDepuisTtc(totalTtc: number | null, tauxPourCent: number | nul
 }
 
 /**
- * Ce qu'il reste à payer : collectée moins déductible.
- *
- * **Peut être négatif, et c'est un état normal** — un mois où l'on achète une
- * machine sans facturer grand-chose donne un crédit de TVA. L'écran doit
- * pouvoir l'écrire ; le borner à zéro cacherait précisément le mois où le
- * patron a le plus besoin de savoir.
- */
-export function tvaDue(collectee: number, deductible: number): number {
-  return Math.round((collectee - deductible) * 100) / 100;
-}
-
-/**
  * Un montant écrit à la main, tel qu'il arrive du clavier.
  *
  * Accepte la virgule autant que le point, l'euro collé au chiffre, et les

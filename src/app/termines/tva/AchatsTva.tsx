@@ -15,6 +15,7 @@ import {
   type PeriodiciteTva,
 } from "@/server/periode-tva";
 import { jourEtMois } from "@/lib/jour";
+import { jourDeSaTva, type Arret } from "@/lib/pour-mon-comptable";
 
 /**
  * Les deux façons d'ajouter un achat, et la feuille qui le saisit.
@@ -57,6 +58,7 @@ export default function AchatsTva({
   periodicite,
   annee,
   numero,
+  arrets,
 }: {
   aujourdHui: string;
   /** Le rythme choisi, pour savoir où tombera la date saisie. */
@@ -64,6 +66,8 @@ export default function AchatsTva({
   /** La période REGARDÉE — celle où le ticket tombera, ou pas. */
   annee: number;
   numero: number;
+  /** Ses dossiers arrêtés : un ticket ajouté après l'arrêt de son mois se compte aujourd'hui (`jourDeSaTva`). */
+  arrets: Arret[];
 }) {
   const periodeVue = periodeTva(periodicite, annee, numero);
   const router = useRouter();
@@ -112,8 +116,9 @@ export default function AchatsTva({
     //
     // On l'emmène donc là où l'achat atterrit. Pas un message qu'il faudrait
     // lire puis suivre : l'écran change, et l'achat est sous ses yeux.
-    if (!dansLaPeriode(periodeVue, date)) {
-      const cible = periodeContenant(periodicite, date);
+    const jour = jourDeSaTva({ dateAchat: date, entreLe: new Date() }, arrets);
+    if (!dansLaPeriode(periodeVue, jour)) {
+      const cible = periodeContenant(periodicite, jour);
       if (cible) {
         // **Pas de `router.refresh()` derrière ce `push`.** Les deux se sont
         // annulés : `refresh` redemande au serveur l'adresse COURANTE, et la
@@ -133,11 +138,12 @@ export default function AchatsTva({
    * sans que le patron sache où il va.
    */
   function ouIlTombe(date: string) {
-    const periodeDeLaSaisie = periodeContenant(periodicite, date);
-    if (periodeDeLaSaisie === null || dansLaPeriode(periodeVue, date)) return null;
+    const jour = jourDeSaTva({ dateAchat: date, entreLe: new Date() }, arrets);
+    const periodeDeLaSaisie = periodeContenant(periodicite, jour);
+    if (periodeDeLaSaisie === null || dansLaPeriode(periodeVue, jour)) return null;
     return (
       <p className="mt-2.5 rounded-xl px-3.5 py-3 text-[14px] leading-[1.5]" style={{ backgroundColor: voile(colors.or, 0.1), color: colors.or }}>
-        Ce ticket est daté du {jourEtMois(date)} :
+        {jour === date ? `Ce ticket est daté du ${jourEtMois(date)}` : `Votre dossier du ${jourEtMois(date)} est arrêté`} :
         il ira dans <b style={{ color: colors.ink, fontWeight: 500 }}>{libellePeriode(periodeDeLaSaisie)}</b>,
         pas dans {libellePeriode(periodeVue)}. L’écran vous y emmènera.
       </p>

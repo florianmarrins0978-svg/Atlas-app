@@ -98,6 +98,9 @@ export async function rangerLaVersionRefaite(tx: DbOrTx, dossier: DossierArrete,
   await tx.insert(dossiersRefaits).values({ ...f, dossierId: dossier.id, entrepriseId: dossier.entrepriseId });
 }
 
+/** L'instant du dernier arrêt : une correction d'après lui n'est encore dans aucun dossier suivant. */
+export const instantDuDernierArret = (arrets: readonly Pick<ArretEnBase, "arreteLe">[]): Date => new Date(Math.max(...arrets.map((a) => a.arreteLe.getTime())));
+
 /** Les dossiers arrêtés : leurs jours, l'instant de leur arrêt, et la règle sous laquelle chacun a écrit ses achats. C'est d'eux que se déduit ce que chaque dossier contient. */
 export async function lireLesArrets(tx: DbOrTx): Promise<ArretEnBase[]> {
   const arrets = await tx

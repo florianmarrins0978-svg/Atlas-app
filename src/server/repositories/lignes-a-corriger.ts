@@ -3,7 +3,7 @@ import { ceQuiSeCorrige, type CeQuiSeCorrige } from "@/lib/corriger-une-ligne";
 import { changementsEnMots, cleDeLEntree, corrigeesAuChoix, dernieresMains, dernieresRectifications, type DerniereMain, type EtatEcrit, type Rectification } from "@/lib/rectifications";
 import { categoriesRetenuesPar } from "./categories-retenues";
 import { ligneAJustifier, type LigneDuReleve } from "./pour-mon-comptable";
-import { lireLesArrets, type DossierArrete } from "./dossiers-comptables";
+import { instantDuDernierArret, lireLesArrets, type DossierArrete } from "./dossiers-comptables";
 import { reglagesDuDossier } from "./lignes-comptables";
 import { etatsDUnDossier, lireLesRectifications } from "./rectifications";
 
@@ -29,7 +29,7 @@ export type LigneACorrigerDuDossier = {
   etat: EtatEcrit;
   seCorrige: CeQuiSeCorrige;
   correction: CorrectionALire | null;
-  /** Le fournisseur dont les prochains tickets prendront la catégorie de cette ligne. */
+  /** Le fournisseur dont les prochains tickets prendront la catégorie que cette correction a posée : la remettre l'oublie aussi. */
   retenuPour: string | null;
 };
 
@@ -38,7 +38,7 @@ export type LigneRetiree = { id: string; etat: EtatEcrit; correction: Correction
 
 /** Les corrections dont le dossier suivant n'est pas arrêté : elle dit encore où chacune s'écrit. */
 export async function corrigeesEncoreAuChoix(tx: DbOrTx, toutes: readonly Rectification[]): Promise<ReturnType<typeof corrigeesAuChoix>> {
-  return corrigeesAuChoix(toutes, new Date(Math.max(...(await lireLesArrets(tx)).map((a) => a.arreteLe.getTime()))));
+  return corrigeesAuChoix(toutes, instantDuDernierArret(await lireLesArrets(tx)));
 }
 
 type Traces = { mains: Map<string, DerniereMain>; auChoix: ReturnType<typeof corrigeesAuChoix> };
@@ -73,7 +73,9 @@ export async function lireLesLignesACorriger(tx: DbOrTx, dossier: DossierArrete,
         const etat = etats.get(l.id);
         if (!etat) throw new Error(`L'entrée ${l.id} du dossier ${dossier.id} n'a pas d'état.`);
         const seCorrige = ceQuiSeCorrige(l, etat, { franchise, aJustifier: ligneAJustifier(l) });
-        const retenuPour = retenue(seCorrige.toujoursPour, l.sens) === etat.cle ? seCorrige.toujoursPour : null;
+        const main = traces.mains.get(cleDe(l.id));
+        const rangee = main !== undefined && main.avant?.cle !== main.apres?.cle;
+        const retenuPour = rangee && retenue(seCorrige.toujoursPour, l.sens) === etat.cle ? seCorrige.toujoursPour : null;
         return [l.id, { etat, seCorrige, correction: correctionALire(cleDe(l.id), traces), retenuPour }];
       })
     ),

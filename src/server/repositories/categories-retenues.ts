@@ -45,6 +45,11 @@ export async function listerLesRetenues(ctx: Ctx): Promise<FournisseurRetenu[]> 
   );
 }
 
+/** « Remettre comme avant » une ligne rangée « Toujours pour » lui. */
+export async function oublierLeFournisseur(tx: DbOrTx, fournisseur: string): Promise<void> {
+  await tx.delete(categoriesRetenues).where(eq(categoriesRetenues.cle, nomDeFournisseur(fournisseur)));
+}
+
 /** « Ne plus retenir » : ses prochains tickets reprennent la catégorie que dit leur pièce ; ceux déjà rangés ne bougent pas. */
 export async function nePlusRetenir(ctx: Ctx, id: string): Promise<void> {
   await withEntreprise(ctx.utilisateurId, ctx.entrepriseId, (tx) => tx.delete(categoriesRetenues).where(eq(categoriesRetenues.id, id)));

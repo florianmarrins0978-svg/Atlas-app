@@ -8,6 +8,7 @@ import BottomSheet from "@/components/atlas/BottomSheet";
 import { delierAction, poserCategorieAction } from "../actions";
 import type { ChoixDeCategorie, CleCompta } from "@/lib/categories-comptables";
 import FeuilleDesCategories from "@/components/atlas/FeuilleDesCategories";
+import PieceEnFeuille from "@/components/atlas/PieceEnFeuille";
 import Icone, { type NomIcone } from "@/components/atlas/IconeTrait";
 import CarteARegarder from "../CarteARegarder";
 import type { ARegarder, Facture } from "../a-regarder";
@@ -200,25 +201,7 @@ export default function Releve({
 
       <BottomSheet open={ouverte !== null && ouverte.piece !== null} onBackdropClick={() => setOuverte(null)}>
         {ouverte?.piece && (
-          <div onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label={ouverte.piece.quoi === "ticket" && ouverte.piece.nature === "photo" ? "Photo du ticket" : "La facture"} data-atlas="photo-du-ticket">
-            <p className="text-[22px] leading-[1.25]" style={{ fontFamily: font.display }}>
-              {ouverte.libelle}
-            </p>
-            <p className="mt-1 text-[15px]" style={{ color: colors.inkSoft }}>
-              {ouverte.jour}, {ouverte.montant}
-            </p>
-            {ouverte.piece.nature === "photo" ? (
-              <div className="mt-3.5 flex justify-center rounded-[18px] px-3 py-5" style={{ backgroundColor: colors.rustTint }}>
-                {/* eslint-plugin-next préfère <Image> ; une photo privée servie par une
-                    route qui relit la RLS ne passe pas par l'optimiseur d'images. */}
-                <img src={`/termines/comptable/piece/${ouverte.id}`} alt={ouverte.piece.quoi === "ticket" ? "Photo du ticket" : "Photo de la facture"} className="max-h-[52vh] w-auto max-w-full rounded-md" />
-              </div>
-            ) : (
-              <a href={`/termines/comptable/piece/${ouverte.id}`} target="_blank" rel="noreferrer" className="mt-3.5 inline-flex min-h-[52px] w-full items-center justify-center gap-2.5 rounded-full text-[16px] font-medium" style={{ boxShadow: `inset 0 0 0 1.5px ${colors.line}`, color: colors.ink }}>
-                <Icone nom="document" taille={21} />
-                Ouvrir la facture
-              </a>
-            )}
+          <PieceEnFeuille titre={ouverte.libelle} sous={`${ouverte.jour}, ${ouverte.montant}`} fichier={`/termines/comptable/piece/${ouverte.id}`} nature={ouverte.piece.nature} quoi={ouverte.piece.quoi}>
             <p className="mb-3 mt-3.5 text-center text-[15px]" style={{ color: colors.inkSoft }}>
               {ouverte.preuve.texte}
             </p>
@@ -253,7 +236,7 @@ export default function Releve({
             <button type="button" onClick={() => setOuverte(null)} className="mt-0.5 min-h-[48px] w-full text-[16px] font-medium" style={{ color: colors.inkSoft }}>
               Fermer
             </button>
-          </div>
+          </PieceEnFeuille>
         )}
       </BottomSheet>
 

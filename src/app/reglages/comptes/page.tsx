@@ -4,6 +4,8 @@ import { getCurrentCtx } from "@/server/session-ctx";
 import { garderLaPage } from "@/server/garde-page";
 import { estProprietaire } from "@/server/autorisation";
 import { numerosDesComptes } from "@/server/repositories/entreprises";
+import { listerLesRetenues } from "@/server/repositories/categories-retenues";
+import { jourEtMois, jourIso } from "@/lib/jour";
 import NumerosDeCompte from "./NumerosDeCompte";
 
 export const dynamic = "force-dynamic";
@@ -21,12 +23,16 @@ export const dynamic = "force-dynamic";
 export default async function NumerosDeComptePage() {
   await garderLaPage();
   const ctx = await getCurrentCtx();
-  const [patron, comptes] = await Promise.all([estProprietaire(ctx), numerosDesComptes(ctx)]);
+  const [patron, comptes, retenues] = await Promise.all([estProprietaire(ctx), numerosDesComptes(ctx), listerLesRetenues(ctx)]);
   return (
     <div style={{ backgroundColor: colors.cream, color: colors.ink, fontFamily: font.body, minHeight: "100%" }}>
       <div className="pb-24">
         <EnTeteEcran allure="soignee" titre="Numéros de compte" retour={{ href: "/reglages", libelle: "Retour aux réglages" }} />
-        <NumerosDeCompte patron={patron} comptes={comptes} />
+        <NumerosDeCompte
+          patron={patron}
+          comptes={comptes}
+          retenues={retenues.map(({ id, fournisseur, categorie, par, le }) => ({ id, fournisseur, categorie, retenu: `Retenu par ${par} le ${jourEtMois(jourIso(le))}.` }))}
+        />
       </div>
     </div>
   );

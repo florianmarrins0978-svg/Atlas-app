@@ -721,6 +721,14 @@ export function avantLeDossier(f: FenetreDuDossier, jour: string, saisiLe: Date 
 /** Un dossier arrêté, tel que la base le garde : ses jours et l'instant de son arrêt. */
 export type Arret = { du: string; au: string; arreteLe: Date };
 
+/**
+ * Le jour où Ma TVA compte un achat : celui de sa pièce, sauf si le dossier de
+ * ce jour-là était déjà arrêté quand l'achat est entré (`entreLe`). Le dossier
+ * suivant l'écrit, et sa TVA se déclare avec lui.
+ */
+export const jourDeSaTva = (a: { dateAchat: string; entreLe: Date }, arrets: readonly Arret[]): string =>
+  arrets.some((x) => x.du <= a.dateAchat && a.dateAchat <= x.au && x.arreteLe < a.entreLe) ? jourIso(a.entreLe) : a.dateAchat;
+
 /** Le jour où commence le tout premier dossier, ou rien. */
 const premierDebut = (arrets: readonly Arret[]) => arrets.map((a) => a.du).sort()[0] ?? null;
 

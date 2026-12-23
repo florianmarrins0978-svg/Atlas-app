@@ -215,7 +215,7 @@ export function ligneAJustifier(l: Pick<LigneDuReleve, "sens" | "justification" 
 }
 
 /** Le fichier gardé d'un ticket, photo ou facture reçue en PDF (8 décembre 2026) : sa clé le dit. */
-function fichierDuTicket(t: Pick<TicketDeLaLigne, "photoCle">): { cle: string; nature: "photo" | "pdf" } | null {
+export function fichierDuTicket(t: Pick<TicketDeLaLigne, "photoCle">): { cle: string; nature: "photo" | "pdf" } | null {
   return t.photoCle ? { cle: t.photoCle, nature: natureDeLaCle(t.photoCle) } : null;
 }
 

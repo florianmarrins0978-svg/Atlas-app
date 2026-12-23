@@ -4,16 +4,13 @@ import { useRef, useState, useTransition } from "react";
 import BottomSheet from "@/components/atlas/BottomSheet";
 import PrimaryButton from "@/components/atlas/PrimaryButton";
 import Paquet from "@/components/atlas/reglages/Paquet";
-import IconeTrait from "@/components/atlas/IconeTrait";
 import FeuilleDuCompte from "@/components/atlas/FeuilleDuCompte";
 import { colors, font } from "@/lib/design-tokens";
-import { COULEUR_CATEGORIE } from "@/lib/couleurs-comptable";
 import {
   CLES_COMPTA,
   FAMILLES,
   NOM_FAMILLE,
   compteSuggere,
-  couleurDe,
   familleDe,
   libelleDuCompte,
   nomCategorie,
@@ -24,12 +21,14 @@ import {
 } from "@/lib/categories-comptables";
 import { decoderTexte } from "@/lib/decoder-texte";
 import { combienDeComptes, lireLesComptesDuFec, rapprocher, type Rapprochement } from "@/lib/numeros-du-comptable";
+import ParFournisseur, { type FournisseurAffiche } from "./ParFournisseur";
+import RangDuCompte from "./RangDuCompte";
 import { poserCompteAction, rendreLesNumerosAction, reprendreLesNumerosAction } from "./actions";
 
 /**
  * La liste des numéros, par familles, et la feuille qui en change un.
  */
-export default function NumerosDeCompte({ patron, comptes }: { patron: boolean; comptes: ComptesDeLEntreprise }) {
+export default function NumerosDeCompte({ patron, comptes, retenues }: { patron: boolean; comptes: ComptesDeLEntreprise; retenues: FournisseurAffiche[] }) {
   const { situation, choisis, intitules } = comptes;
   const [enCours, demarrer] = useTransition();
   const [ouverte, setOuverte] = useState<CleCompta | null>(null);
@@ -154,6 +153,8 @@ export default function NumerosDeCompte({ patron, comptes }: { patron: boolean; 
         </p>
       )}
 
+      <ParFournisseur retenues={retenues} comptes={comptes} patron={patron} dire={setDit} />
+
       {FAMILLES.map((famille) => {
         const cles = CLES_COMPTA.filter((c) => familleDe(c) === famille);
         return (
@@ -163,41 +164,11 @@ export default function NumerosDeCompte({ patron, comptes }: { patron: boolean; 
                 const numero = numeroDuCompte(cle, situation, choisis);
                 const change = choisis[cle] !== undefined;
                 const sous = [intitules[numero], change ? `Proposé : ${compteSuggere(cle, situation)}` : null].filter(Boolean).join(". ");
-                const contenu = (
-                  <>
-                    <i className="inline-block h-2.5 w-2.5 flex-none rounded-full" style={{ backgroundColor: COULEUR_CATEGORIE[couleurDe(cle)] }} />
-                    <span className="min-w-0 flex-1">
-                      <span className="block text-[17px] leading-[1.3]" style={{ fontFamily: font.display }}>
-                        {nomCategorie(cle)}
-                      </span>
-                      {sous && (
-                        <span className="mt-0.5 block text-[14px]" style={{ color: colors.inkSoft }}>
-                          {sous}
-                        </span>
-                      )}
-                    </span>
-                    <span className="flex-none text-[17px] font-bold tabular-nums" style={{ color: colors.orTexte }} data-atlas="numero-du-compte">
-                      {numero}
-                    </span>
-                    {patron && <IconeTrait nom="suivant" taille={18} />}
-                  </>
-                );
-                return (
-                  <li key={cle} style={i > 0 ? { boxShadow: `inset 0 1px 0 ${colors.line}` } : undefined}>
-                    {patron ? (
-                      <button type="button" onClick={() => {
-                          setRefus(null);
-                          setOuverte(cle);
-                        }} className="flex min-h-[56px] w-full items-center gap-3 py-2.5 text-left" data-atlas={`compte-${cle}`}>
-                        {contenu}
-                      </button>
-                    ) : (
-                      <div className="flex min-h-[56px] items-center gap-3 py-2.5" data-atlas={`compte-${cle}`}>
-                        {contenu}
-                      </div>
-                    )}
-                  </li>
-                );
+                const ouvrir = () => {
+                  setRefus(null);
+                  setOuverte(cle);
+                };
+                return <RangDuCompte key={cle} cle={cle} nom={nomCategorie(cle)} sous={sous} numero={numero} premier={i === 0} toucher={patron ? ouvrir : null} atlas={`compte-${cle}`} />;
               })}
             </ul>
           </Paquet>

@@ -5,7 +5,6 @@ import NumeroDeDocument from "@/components/atlas/NumeroDeDocument";
 import { colors, font } from "@/lib/design-tokens";
 import { getCurrentCtx } from "@/server/session-ctx";
 import { estProprietaire } from "@/server/autorisation";
-import { releveTvaCollectee } from "@/server/repositories/factures";
 import { getEntreprise } from "@/server/repositories/entreprises";
 import {
   enAttenteParPeriode,
@@ -15,7 +14,8 @@ import {
   PERIODICITE_TVA_PAR_DEFAUT,
 } from "@/server/periode-tva";
 import { jourLisible, jourEtMois, jourIso } from "@/lib/jour";
-import { enEuros } from "@/lib/euros";
+import { centimesEnEuros, enEuros } from "@/lib/euros";
+import { finDeLAchat, type CorrectionDeTva } from "@/lib/tva-des-achats";
 import { visionneuseDeLaFacture } from "@/lib/visionneuse-pdf";
 import FrisePeriodes from "./FrisePeriodes";
 import LigneMontant from "./LigneMontant";
@@ -31,8 +31,9 @@ import { receptionEnMots } from "@/lib/reception-facture";
 import { acomptesSansTvaFigee, facturesEnAttente } from "@/server/repositories/paiements-facture";
 import { phraseDesAcomptesEnAttente } from "@/lib/exigibilite-tva";
 import { facturesAPayer } from "@/server/repositories/pour-mon-comptable";
-import { achatsAuPayeParADemander, achatsEnDoubleDeLaPeriode, listerAchatsTva, totalAutoliquide, totalTvaDeductible, type AchatTva } from "@/server/repositories/achats-tva";
-import { casesDeLaDeclaration, natureEnMots, recuperation, refusDePasEncorePaye, tvaDue } from "@/lib/achat-tva";
+import { achatsAuPayeParADemander, questionsDeDouble, type AchatTva } from "@/server/repositories/achats-tva";
+import { tvaDeLaPeriode } from "@/server/tva-courante";
+import { casesDeLaDeclaration, natureEnMots, recuperation, refusDePasEncorePaye } from "@/lib/achat-tva";
 import CasesDeLaDeclaration from "./CasesDeLaDeclaration";
 import CompleterRepas from "./CompleterRepas";
 import PayeParDuTicket from "./PayeParDuTicket";
@@ -140,14 +141,13 @@ export default async function ReleveTvaPage({
   // une facture d'avril qu'on n'a jamais encaissée doit se voir en août, sinon
   // elle se perd — et une TVA jamais déclarée finit par se remarquer ailleurs.
   const maintenant = new Date();
-  const [releve, deductible, autoliquide, achats, payeParADire, aPayer, enDouble, enAttente, aPrevenir, virements, sansDevis] = await Promise.all([
-    releveTvaCollectee(ctx, periode.debut, periode.fin),
-    totalTvaDeductible(ctx, periode.debut, periode.fin),
-    totalAutoliquide(ctx, periode.debut, periode.fin),
-    listerAchatsTva(ctx, periode.debut, periode.fin),
-    achatsAuPayeParADemander(ctx, periode.debut, periode.fin),
+  const { releve, achats: tva, collectee, reste } = await tvaDeLaPeriode(ctx, periode);
+  const { achats, corrections, deductible, autoliquide } = tva;
+  const montres = achats.map((a) => a.id);
+  const [payeParADire, aPayer, enDouble, enAttente, aPrevenir, virements, sansDevis] = await Promise.all([
+    achatsAuPayeParADemander(ctx, montres),
     facturesAPayer(ctx).then((f) => new Set(f.map((a) => a.id))),
-    achatsEnDoubleDeLaPeriode(ctx, periode.debut, periode.fin),
+    questionsDeDouble(ctx, montres),
     facturesEnAttente(ctx),
     // Ce qui reste à signaler après un changement d'IBAN. Vide presque
     // toujours — et rien ne s'affiche alors.
@@ -161,17 +161,12 @@ export default async function ReleveTvaPage({
   // Comme l'accueil : la banque se lit après l'affichage, une fois par
   // demi-heure au plus (`lireLaBanque`). Sans banque reliée, rien ne se passe.
   after(() => lireLaBanque(ctx, { maintenant }).then(() => undefined));
-  // **La TVA autoliquidée est due** : elle entre dans la collectée, au jour du
-  // paiement de la facture du sous-traitant (sa planche du 30 novembre 2026),
-  // et dans la déductible du même montant, sauf en franchise.
-  const collectee = Math.round((Number(releve.totalTva) + autoliquide.tva) * 100) / 100;
   const autoliquides = achats.filter((a) => a.autoliquidation);
+  const dues = corrections.filter((c) => c.parts.some((p) => p.autoliquidee !== 0));
   // La ligne de la déclaration de chaque montant, par son taux ; en franchise, rien.
-  const cases = autoliquide.tva > 0 ? casesDeLaDeclaration(autoliquides.map((a) => Number(a.tauxTva)), entreprise?.regimeTva === "franchise") : null;
-  const taxeParLigne = {
-    "08": enEuros(autoliquides.filter((a) => Number(a.tauxTva) === 20).reduce((s, a) => s + Number(a.tvaAutoliquidee ?? 0), 0)),
-    "09": enEuros(autoliquides.filter((a) => Number(a.tauxTva) === 5.5).reduce((s, a) => s + Number(a.tvaAutoliquidee ?? 0), 0)),
-  };
+  const cases = autoliquide.tva > 0 ? casesDeLaDeclaration(autoliquide.parTaux.map((p) => p.taux), entreprise?.regimeTva === "franchise") : null;
+  const taxeAuTaux = (taux: number) => centimesEnEuros(autoliquide.parTaux.find((p) => p.taux === taux)?.tva ?? 0);
+  const taxeParLigne = { "08": taxeAuTaux(20), "09": taxeAuTaux(5.5) };
   // **Le chiffre des mois oubliés** (planche `appli/tva-paiements-oublies.html`,
   // la B). Aux débits, rien n'attend : tout est déclaré à l'émission, et la
   // liste d'attente n'y est pas montrée — un chiffre pointerait vers le vide.
@@ -180,7 +175,6 @@ export default async function ReleveTvaPage({
     releve.regime === "encaissements" ? enAttente.map((f) => f.dateEmission) : [],
     courante
   );
-  const reste = tvaDue(collectee, deductible);
 
   // **Ce que les clients ont fait des factures qui attendent** — sa demande du
   // 9 septembre 2026. Après le `Promise.all` et non dedans : la liste des
@@ -242,14 +236,14 @@ export default async function ReleveTvaPage({
               chaque colonne s'y additionne, avec le taux de chaque ligne. */}
           <LigneMontant
             libelle="TVA collectée"
-            montant={enEuros(collectee)}
+            montant={centimesEnEuros(collectee)}
             marque="montant-collectee"
             teinte={colors.carteBleuTexte}
             lien={`/termines/tva/collectee?annee=${periode.annee}&t=${periode.numero}`}
           />
-          {autoliquide.tva > 0 && (
+          {autoliquide.tva !== 0 && (
             <p className="-mt-1 pb-1 text-[13.5px]" style={{ color: colors.inkSoft }} data-atlas="dont-autoliquidee">
-              Dont {enEuros(autoliquide.tva)} autoliquidée, sur une base de {enEuros(autoliquide.base)}.
+              Dont {centimesEnEuros(autoliquide.tva)} autoliquidée, sur une base de {centimesEnEuros(autoliquide.base)}.
             </p>
           )}
           {acomptesSansDevis && (
@@ -257,12 +251,14 @@ export default async function ReleveTvaPage({
               {acomptesSansDevis}
             </p>
           )}
-          {cases && <CasesDeLaDeclaration cases={cases} base={enEuros(autoliquide.base)} taxeParLigne={taxeParLigne} />}
+          {cases && <CasesDeLaDeclaration cases={cases} base={centimesEnEuros(autoliquide.base)} taxeParLigne={taxeParLigne} />}
           <LigneMontant
-            libelle="TVA déductible"
-            montant={enEuros(deductible)}
+            // Un mois où une correction reprend plus qu'il ne déduit : le mot
+            // change, comme « Crédit de TVA » plus bas.
+            libelle={deductible < 0 ? "TVA à reverser" : "TVA déductible"}
+            montant={centimesEnEuros(Math.abs(deductible))}
             marque="montant-deductible"
-            negatif
+            negatif={deductible >= 0}
             teinte={colors.carteVertTexte}
             lien={`/termines/tva/deductible?annee=${periode.annee}&t=${periode.numero}`}
 
@@ -283,7 +279,7 @@ export default async function ReleveTvaPage({
               rien, c'est l'État qui doit. */}
           <LigneMontant
             libelle={reste < 0 ? "Crédit de TVA" : "TVA à payer"}
-            montant={enEuros(Math.abs(reste))}
+            montant={centimesEnEuros(Math.abs(reste))}
             marque="montant-reste"
             total
           />
@@ -297,6 +293,7 @@ export default async function ReleveTvaPage({
             periodicite={periodicite}
             annee={periode.annee}
             numero={periode.numero}
+            arrets={tva.arrets}
           />
         </section>
 
@@ -362,7 +359,7 @@ export default async function ReleveTvaPage({
             Vos factures
           </p>
 
-          {releve.lignes.length === 0 && autoliquides.length === 0 ? (
+          {releve.lignes.length === 0 && autoliquides.length === 0 && dues.length === 0 ? (
             <p className="mt-4 text-center text-[15px]" style={{ color: colors.inkSoft }}>
               {releve.regime === "encaissements"
                 ? "Aucun règlement reçu sur cette période."
@@ -431,13 +428,16 @@ export default async function ReleveTvaPage({
                     {a.fournisseur}
                   </p>
                   <p className="mt-0.5 text-[14px]" style={{ color: colors.inkSoft }}>
-                    Autoliquidation, payée le {jourEtMois(a.dateAchat)}.
+                    Autoliquidation, payée le {jourEtMois(a.dateAchat)}. {finDeLAchat(a.ensuite)}
                   </p>
                   {a.totalTtc && <Paire quoi="Facture reçue" combien={`${enEuros(Number(a.totalTtc))} HT`} />}
                   <Paire quoi="TVA due" combien={enEuros(Number(a.tvaAutoliquidee))} tva />
                 </li>
               ))}
-              <Total quoi="Total collectée" combien={enEuros(collectee)} marque="total-collectee" />
+              {dues.map((c) => (
+                <LigneDeLaCorrection key={c.achatId} c={c} quoi="TVA due" montant="HT" laquelle={(p) => p.autoliquidee} />
+              ))}
+              <Total quoi="Total collectée" combien={centimesEnEuros(collectee)} marque="total-collectee" />
             </ul>
           )}
         </section>
@@ -459,7 +459,7 @@ export default async function ReleveTvaPage({
             Vos achats
           </p>
 
-          {achats.length === 0 ? (
+          {achats.length === 0 && corrections.length === 0 ? (
             <p className="mt-4 text-center text-[15px]" style={{ color: colors.inkSoft }}>
               Rien encore. Scannez un ticket, ou écrivez-le.
             </p>
@@ -477,7 +477,8 @@ export default async function ReleveTvaPage({
                   </p>
                   <p className="mt-0.5 text-[14px]" style={{ color: colors.inkSoft }}>
                     {a.autoliquidation ? `Payée le ${jourEtMois(a.dateAchat)}` : jourEtMois(a.dateAchat)}
-                    {natureEnMots(a) && `. ${natureEnMots(a)}${a.autoliquidation ? ", autoliquidée" : ""}.`}
+                    {natureEnMots(a) && `. ${natureEnMots(a)}${a.autoliquidation ? ", autoliquidée" : ""}`}
+                    {(natureEnMots(a) || a.ensuite) && `. ${finDeLAchat(a.ensuite)}`}
                   </p>
                   {/* Le TTC n'est pas toujours connu — un achat écrit à la main
                       peut ne porter que sa TVA. Sans lui, la ligne ne dit que
@@ -500,7 +501,10 @@ export default async function ReleveTvaPage({
                   )}
                 </li>
               ))}
-              <Total quoi="Total déductible" combien={enEuros(deductible)} marque="total-deductible" />
+              {corrections.map((c) => (
+                <LigneDeLaCorrection key={c.achatId} c={c} quoi="TVA déductible" montant="TTC" laquelle={(p) => p.deductible} />
+              ))}
+              <Total quoi="Total déductible" combien={centimesEnEuros(deductible)} marque="total-deductible" />
             </ul>
           )}
         </section>
@@ -590,6 +594,27 @@ function LigneTvaAchat({ achat: a }: { achat: AchatTva }) {
         />
       )}
     </>
+  );
+}
+
+/**
+ * Ce qu'une correction change à un achat d'un mois déjà arrêté : la différence
+ * seule, au mois où elle a été faite.
+ */
+function LigneDeLaCorrection({ c, quoi, montant, laquelle }: { c: CorrectionDeTva; quoi: string; montant: "TTC" | "HT"; laquelle: (p: CorrectionDeTva["parts"][number]) => number }) {
+  const somme = (f: (p: CorrectionDeTva["parts"][number]) => number | null) => c.parts.reduce((s: number | null, p) => (s === null || f(p) === null ? null : s + f(p)!), 0);
+  const [enPlus, tva] = [somme((p) => p.montant), somme(laquelle)];
+  return (
+    <li className="py-3" style={{ borderTop: `1px solid ${colors.lineSoft}` }} data-atlas="correction-de-tva">
+      <p className="truncate text-[18px]" style={{ color: colors.ink, fontFamily: font.display }}>
+        {c.fournisseur}
+      </p>
+      <p className="mt-0.5 text-[14px]" style={{ color: colors.inkSoft }}>
+        {finDeLAchat(c)} Achat du {jourEtMois(c.dateAchat)}.
+      </p>
+      {enPlus !== null && enPlus !== 0 && <Paire quoi="Montant" combien={`${centimesEnEuros(enPlus)} ${montant}`} />}
+      <Paire quoi={quoi} combien={centimesEnEuros(tva ?? 0)} tva />
+    </li>
   );
 }
 

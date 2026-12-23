@@ -1,7 +1,7 @@
 import assert from "node:assert";
 import { pool } from "../src/server/db/client";
 import * as entreprisesRepo from "../src/server/repositories/entreprises";
-import { creerAchatTva, fournisseursAutoliquides, listerAchatsTva, totalAutoliquide, totalTvaDeductible } from "../src/server/repositories/achats-tva";
+import { creerAchatTva, fournisseursAutoliquides, listerAchatsTva, tvaDesAchats } from "../src/server/repositories/achats-tva";
 import { fermerLimiteur } from "../src/server/rate-limit";
 import { withEntreprise } from "../src/server/db/with-entreprise";
 import { sql } from "drizzle-orm";
@@ -62,10 +62,10 @@ async function main() {
   });
 
   await test("Ma TVA en lit les totaux : 480 € dus sur une base de 2 400 €, déduits du même montant", async () => {
-    const auto = await totalAutoliquide(assujettie, "2026-10-01", "2026-10-31");
-    assert.deepStrictEqual(auto, { tva: 480, base: 2400 });
-    assert.strictEqual(await totalTvaDeductible(assujettie, "2026-10-01", "2026-10-31"), 480);
-    assert.deepStrictEqual(await totalAutoliquide(assujettie, "2026-11-01", "2026-11-30"), { tva: 0, base: 0 }, "elle se compte au mois du paiement");
+    const auto = (await tvaDesAchats(assujettie, "2026-10-01", "2026-10-31")).autoliquide;
+    assert.deepStrictEqual(auto, { tva: 48000, base: 240000, parTaux: [{ taux: 20, tva: 48000 }] });
+    assert.strictEqual((await tvaDesAchats(assujettie, "2026-10-01", "2026-10-31")).deductible / 100, 480);
+    assert.deepStrictEqual((await tvaDesAchats(assujettie, "2026-11-01", "2026-11-30")).autoliquide, { tva: 0, base: 0, parTaux: [] }, "elle se compte au mois du paiement");
     const [ligne] = await listerAchatsTva(assujettie, "2026-10-01", "2026-10-31");
     assert.strictEqual(ligne?.autoliquidation, true);
   });
@@ -78,7 +78,7 @@ async function main() {
 
   await test("une autre entreprise ne voit rien de ces achats", async () => {
     assert.deepStrictEqual(await fournisseursAutoliquides(franchise), ["TERRASSEMENT MARTIN"]);
-    assert.deepStrictEqual(await totalAutoliquide(franchise, "2026-10-01", "2026-10-31"), { tva: 480, base: 2400 });
+    assert.deepStrictEqual((await tvaDesAchats(franchise, "2026-10-01", "2026-10-31")).autoliquide, { tva: 48000, base: 240000, parTaux: [{ taux: 20, tva: 48000 }] });
   });
 
   await test("la base refuse une autoliquidation sans sa TVA, et une TVA sans autoliquidation", async () => {

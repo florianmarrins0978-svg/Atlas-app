@@ -1,20 +1,21 @@
 import type { LigneImprimee } from "@/lib/ticket-imprime";
 import { cleDuDossier } from "@/lib/cle-de-stockage";
-import { and, desc, eq, gte, inArray, isNull, lte, sql } from "drizzle-orm";
+import { and, between, desc, eq, gte, inArray, isNull, lte, or, sql, type SQL } from "drizzle-orm";
 import { withEntreprise } from "../db/with-entreprise";
 import type { DbOrTx } from "../db/client";
 import { achatsDistincts, achatsTva, entreprises, fichiersAPurger, mouvementsBancaires } from "../db/schema";
 import { achatARetirer, paiementDAbord, porteLaQuestion, questionDeDouble, sontEnDouble, type QuestionDeDouble } from "@/lib/achat-en-double";
 import { achatTenu, ouLAchatEstEcrit, ouLePaiementEstEcrit, paiementADire, paiementQuiPasse, payeParADemander, resteAPayer } from "@/lib/achats-par-la-piece";
-import { fenetreDuDossierRange, ligneFigee } from "@/lib/pour-mon-comptable";
+import { fenetreDuDossierRange, ligneFigee, type Arret } from "@/lib/pour-mon-comptable";
 import { estFigee, lireLesArrets, verdictDeLEntree } from "./dossiers-comptables";
-import { enRectifiant, lePatronRectifie } from "./rectifications";
+import { enRectifiant, lePatronRectifie, lireLesRectifications } from "./rectifications";
 import { aPlacer, lignesDesTickets, lireLesTickets, questionsDesTickets, ticketDeLaLigne } from "./pour-mon-comptable";
 import { categoriesRetenuesPar } from "./categories-retenues";
 import { lePatron, type AuteurDeLaCorrection, type Ctx } from "./context";
 import type { MoyenPropose } from "@/lib/acomptes-facture";
 import { categoriesDuSens, type CleCompta } from "@/lib/categories-comptables";
-import { jourIso } from "@/lib/jour";
+import { FUSEAU_DU_PATRON, jourIso } from "@/lib/jour";
+import { achatsCorriges, tvaDeLaPeriodeDAchats, type AchatEnBase, type TvaDesAchats } from "@/lib/tva-des-achats";
 import {
   achatAutoliquide,
   estTauxAutoliquidation,
@@ -43,24 +44,14 @@ import {
  * les tickets d'un artisan disent où il fait le plein et ce qu'il achète.
  */
 
-export type AchatTva = {
-  id: string;
-  dateAchat: string;
-  fournisseur: string;
-  totalTtc: string | null;
-  tauxTva: string | null;
-  tvaDeductible: string;
+export type AchatTva = AchatEnBase & {
   photoCle: string | null;
   saisie: SaisieAchat;
-  nature: NatureAchat | null;
   vehicule: VehiculeAchat | null;
   repas: RepasAchat | null;
   avecQui: string | null;
   pourquoi: string | null;
   justificatif: boolean | null;
-  tvaTicket: string | null;
-  autoliquidation: boolean;
-  tvaAutoliquidee: string | null;
   /** La facture déposée sur la fiche d'un fournisseur (migration 0248) : elle se dit « Facture » (`natureEnMots`). */
   facture: boolean;
 };
@@ -73,84 +64,59 @@ export type AchatTva = {
  * jour de chaque mois — soit douze jours par an, et personne ne s'en
  * apercevrait avant de comparer avec le comptable.
  */
-export async function listerAchatsTva(ctx: Ctx, debut: string, fin: string) {
-  return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, (tx) =>
-    tx
-      .select({
-        id: achatsTva.id,
-        dateAchat: achatsTva.dateAchat,
-        fournisseur: achatsTva.fournisseur,
-        totalTtc: achatsTva.totalTtc,
-        tauxTva: achatsTva.tauxTva,
-        tvaDeductible: achatsTva.tvaDeductible,
-        photoCle: achatsTva.photoCle,
-        saisie: achatsTva.saisie,
-        nature: achatsTva.nature,
-        vehicule: achatsTva.vehicule,
-        repas: achatsTva.repas,
-        avecQui: achatsTva.avecQui,
-        pourquoi: achatsTva.pourquoi,
-        justificatif: achatsTva.justificatif,
-        tvaTicket: achatsTva.tvaTicket,
-        autoliquidation: achatsTva.autoliquidation,
-        tvaAutoliquidee: achatsTva.tvaAutoliquidee,
-        facture: sql<boolean>`${achatsTva.factureRecueId} IS NOT NULL`,
-      })
-      .from(achatsTva)
-      .where(
-        and(
-          isNull(achatsTva.deletedAt),
-          gte(achatsTva.dateAchat, debut),
-          lte(achatsTva.dateAchat, fin)
-        )
-      )
-      .orderBy(desc(achatsTva.dateAchat), desc(achatsTva.createdAt))
-  );
+export async function listerAchatsTva(ctx: Ctx, debut: string, fin: string): Promise<AchatTva[]> {
+  return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, (tx) => lireLesAchats(tx, and(isNull(achatsTva.deletedAt), gte(achatsTva.dateAchat, debut), lte(achatsTva.dateAchat, fin))));
 }
 
 /**
- * Le total déductible d'une période, compté par la base.
- *
- * **En SQL et non en additionnant la liste en JavaScript** : les montants sont
- * des `numeric`, et les rendre en chaînes pour les recoller en nombres
- * flottants réintroduirait précisément l'erreur d'arrondi que `numeric` évite.
- * `COALESCE` parce qu'une période sans achat doit rendre zéro, pas `null` —
- * l'écran soustrairait alors `null` et afficherait « NaN ».
+ * La TVA des achats d'une période, bornes comprises : chaque achat qu'elle
+ * compte, ce que les corrections de ses jours y changent, et leurs totaux, dont
+ * la TVA autoliquidée (`tvaDeLaPeriodeDAchats`).
  */
-export async function totalTvaDeductible(ctx: Ctx, debut: string, fin: string): Promise<number> {
+export async function tvaDesAchats(ctx: Ctx, debut: string, fin: string): Promise<TvaDesAchats<AchatTva> & { arrets: Arret[] }> {
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
-    const [row] = await tx
-      .select({
-        total: sql<string>`COALESCE(SUM(${achatsTva.tvaDeductible}), 0)::text`,
-      })
-      .from(achatsTva)
-      .where(
-        and(
-          isNull(achatsTva.deletedAt),
-          gte(achatsTva.dateAchat, debut),
-          lte(achatsTva.dateAchat, fin)
-        )
-      );
-    return Number(row?.total ?? 0);
+    const corrections = await lireLesRectifications(tx);
+    const arrets = await lireLesArrets(tx);
+    const jourDEntree = sql`(${ENTRE_LE} AT TIME ZONE ${FUSEAU_DU_PATRON})::date`;
+    const achats = await lireLesAchats(
+      tx,
+      or(inArray(achatsTva.id, achatsCorriges(corrections)), and(isNull(achatsTva.deletedAt), or(between(achatsTva.dateAchat, debut, fin), between(jourDEntree, debut, fin))))
+    );
+    return { ...tvaDeLaPeriodeDAchats(achats, corrections, arrets, { debut, fin }), arrets: arrets.map(({ du, au, arreteLe }) => ({ du, au, arreteLe })) };
   });
 }
 
-/**
- * La TVA autoliquidée d'une période, et la base hors taxe qui la porte : elle
- * entre dans la TVA collectée de Ma TVA (la déclaration la demande avec sa
- * base). Comptée par la base, comme la déductible.
- */
-export async function totalAutoliquide(ctx: Ctx, debut: string, fin: string): Promise<{ tva: number; base: number }> {
-  return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
-    const [row] = await tx
-      .select({
-        tva: sql<string>`COALESCE(SUM(${achatsTva.tvaAutoliquidee}), 0)::text`,
-        base: sql<string>`COALESCE(SUM(${achatsTva.totalTtc}), 0)::text`,
-      })
-      .from(achatsTva)
-      .where(and(isNull(achatsTva.deletedAt), eq(achatsTva.autoliquidation, true), gte(achatsTva.dateAchat, debut), lte(achatsTva.dateAchat, fin)));
-    return { tva: Number(row?.tva ?? 0), base: Number(row?.base ?? 0) };
-  });
+/** Quand un achat est entré en comptabilité, comme `TicketDeLaLigne.entreLe`. */
+const ENTRE_LE = sql<Date>`COALESCE(${achatsTva.libereLe}, ${achatsTva.createdAt})`.mapWith(achatsTva.createdAt);
+
+/** Des achats tels que Ma TVA les lit, du plus récent au plus ancien. */
+async function lireLesAchats(tx: DbOrTx, lesquels: SQL | undefined): Promise<AchatTva[]> {
+  return tx
+    .select({
+      id: achatsTva.id,
+      dateAchat: achatsTva.dateAchat,
+      fournisseur: achatsTva.fournisseur,
+      totalTtc: achatsTva.totalTtc,
+      tauxTva: achatsTva.tauxTva,
+      tvaDeductible: achatsTva.tvaDeductible,
+      photoCle: achatsTva.photoCle,
+      saisie: achatsTva.saisie,
+      nature: achatsTva.nature,
+      vehicule: achatsTva.vehicule,
+      repas: achatsTva.repas,
+      avecQui: achatsTva.avecQui,
+      pourquoi: achatsTva.pourquoi,
+      justificatif: achatsTva.justificatif,
+      tvaTicket: achatsTva.tvaTicket,
+      autoliquidation: achatsTva.autoliquidation,
+      tvaAutoliquidee: achatsTva.tvaAutoliquidee,
+      facture: sql<boolean>`${achatsTva.factureRecueId} IS NOT NULL`,
+      entreLe: ENTRE_LE,
+      deletedAt: achatsTva.deletedAt,
+    })
+    .from(achatsTva)
+    .where(lesquels)
+    .orderBy(desc(achatsTva.dateAchat), desc(achatsTva.createdAt));
 }
 
 /**
@@ -587,16 +553,16 @@ export async function remettreLAchat(tx: DbOrTx, auteur: AuteurDeLaCorrection, i
 }
 
 /**
- * Les achats d'une période sous lesquels Ma TVA demande « Payé par »
+ * Parmi les achats que Ma TVA montre, ceux sous lesquels elle demande « Payé par »
  * (`payeParADemander`) : ceux qui ne le disent pas, qu'aucune ligne de banque
  * ne paie, et qu'aucun dossier arrêté n'a figés.
  */
-export async function achatsAuPayeParADemander(ctx: Ctx, debut: string, fin: string): Promise<Set<string>> {
+export async function achatsAuPayeParADemander(ctx: Ctx, montres: readonly string[]): Promise<Set<string>> {
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
     const tickets = await tx
       .select()
       .from(achatsTva)
-      .where(and(isNull(achatsTva.deletedAt), isNull(achatsTva.moyenPaiement), gte(achatsTva.dateAchat, debut), lte(achatsTva.dateAchat, fin)));
+      .where(and(isNull(achatsTva.deletedAt), isNull(achatsTva.moyenPaiement), inArray(achatsTva.id, [...montres])));
     const etats = await etatDesTickets(tx, tickets);
     return new Set(tickets.filter((t) => { const e = etats.get(t.id)!; return payeParADemander(e.placer, e.fige); }).map((t) => t.id));
   });
@@ -779,20 +745,20 @@ export function dossierDesTickets(entrepriseId: string): string {
 }
 
 /**
- * Les achats de la période sous lesquels Ma TVA demande « En double ? », et la
+ * Parmi les achats que Ma TVA montre, ceux sous lesquels elle demande « En double ? », et la
  * question de chacun (`questionsDesTickets`, la lecture du dossier). L'autre
  * achat se cherche à toute date : une facture arrive souvent le mois suivant
  * l'achat photographié.
  */
-export async function achatsEnDoubleDeLaPeriode(ctx: Ctx, debut: string, fin: string): Promise<Map<string, QuestionDeDouble>> {
+export async function questionsDeDouble(ctx: Ctx, montres: readonly string[]): Promise<Map<string, QuestionDeDouble>> {
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
     const montants = tx
       .select({ total: achatsTva.totalTtc })
       .from(achatsTva)
-      .where(and(isNull(achatsTva.deletedAt), gte(achatsTva.dateAchat, debut), lte(achatsTva.dateAchat, fin)));
+      .where(and(isNull(achatsTva.deletedAt), inArray(achatsTva.id, [...montres])));
     const { doubles, aDire } = await questionsDesTickets(tx, await lireLesTickets(tx, inArray(achatsTva.totalTtc, montants)), await lireLesArrets(tx));
-    const deLaPeriode = doubles.filter(({ porteur }) => porteur.dateAchat >= debut && porteur.dateAchat <= fin);
-    return new Map(deLaPeriode.map((d) => [d.porteur.id, questionDeDouble(d, d.porteur.id, aDire)]));
+    const ici = doubles.filter(({ porteur }) => montres.includes(porteur.id));
+    return new Map(ici.map((d) => [d.porteur.id, questionDeDouble(d, d.porteur.id, aDire)]));
   });
 }
 

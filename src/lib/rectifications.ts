@@ -76,8 +76,8 @@ export type EtatEcrit = {
    * parcourue (`marcheAvecLesRectifications`).
    */
   caisse: { compte: string; achat: number; depot: number };
-  /** L'achat que l'entrée écrit, tel que Ma TVA le compte ; `null` : elle n'en écrit aucun. */
-  achat: { id: string; jour: string; deductible: number; autoliquidee: number; base: number } | null;
+  /** L'achat que l'entrée écrit, et le jour où Ma TVA le compte (`src/lib/tva-des-achats.ts`) ; `null` : elle n'en écrit aucun. */
+  achat: { id: string; jour: string } | null;
   saisi: SaisiDeLEntree;
 };
 

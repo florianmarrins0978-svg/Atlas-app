@@ -1,9 +1,28 @@
 import { getEntreprise } from "./repositories/entreprises";
 import { releveTvaCollectee } from "./repositories/factures";
-import { totalTvaDeductible } from "./repositories/achats-tva";
+import { tvaDesAchats } from "./repositories/achats-tva";
 import { libellePeriode, periodeCourante, PERIODICITE_TVA_PAR_DEFAUT } from "./periode-tva";
-import { tvaDue } from "@/lib/achat-tva";
+import { enCentimes } from "@/lib/dossier-du-comptable";
 import type { Ctx } from "./repositories/context";
+
+/**
+ * **L'ADDITION DE MA TVA, écrite une fois** : la collectée, la déductible et ce
+ * qu'il reste, en centimes. La carte de « Terminés » en tenait une seconde, où
+ * la TVA autoliquidée se déduisait sans être due : un achat au sous-traitant y
+ * baissait le reste à payer (trouvé le 23 décembre 2026).
+ *
+ * **Le reste peut être négatif, et c'est un état normal** : un mois où l'on
+ * achète une machine sans facturer grand-chose donne un crédit de TVA. Le
+ * borner à zéro cacherait le mois où le patron a le plus besoin de savoir.
+ */
+export async function tvaDeLaPeriode(ctx: Ctx, { debut, fin }: { debut: string; fin: string }) {
+  const [releve, achats] = await Promise.all([releveTvaCollectee(ctx, debut, fin), tvaDesAchats(ctx, debut, fin)]);
+  const collectee = tvaCollectee(releve, achats);
+  return { releve, achats, collectee, reste: collectee - achats.deductible };
+}
+
+/** **La TVA autoliquidée est due** : elle entre dans la collectée au jour du paiement du sous-traitant (sa planche du 30 novembre 2026), et dans la déductible du même montant, sauf en franchise. */
+export const tvaCollectee = (releve: { totalTva: string }, achats: { autoliquide: { tva: number } }): number => enCentimes(releve.totalTva) + achats.autoliquide.tva;
 
 /**
  * Ce qu'il reste à payer de TVA sur la période en cours — pour l'annoncer
@@ -15,12 +34,6 @@ import type { Ctx } from "./repositories/context";
  * « Terminés », après la liste entière. Trois places lui ont été dessinées
  * (`docs/maquettes/86-ou-mettre-ma-tva.html`) ; il a retenu **la B** : une
  * carte, en tête, **portant le montant**.
- *
- * **Pourquoi cette lecture vit ici et non dans l'écran.** L'écran du relevé
- * compose déjà ces trois chiffres — collectée, déductible, reste. Les
- * recomposer dans « Terminés » aurait donné deux additions de la même somme,
- * et c'est LUI qui aurait vu deux montants différents à deux écrans
- * d'intervalle, sans savoir lequel croire (`CLAUDE.md` §3).
  *
  * ── CE QUE CETTE LECTURE COÛTE, ET QU'IL FAUT ASSUMER ───────────────────────
  *
@@ -39,22 +52,12 @@ import type { Ctx } from "./repositories/context";
 export type TvaCourante = {
   /** « Août 2026 », ou « 3ᵉ trimestre 2026 » selon son rythme. */
   periode: string;
-  /** Collectée moins déductible, jamais négatif (voir `tvaDue`). */
+  /** En centimes ; négatif, un crédit de TVA. */
   reste: number;
 };
 
 export async function tvaDeLaPeriodeCourante(ctx: Ctx): Promise<TvaCourante> {
   const entreprise = await getEntreprise(ctx);
-  const periodicite = entreprise?.periodiciteTva ?? PERIODICITE_TVA_PAR_DEFAUT;
-  const periode = periodeCourante(periodicite);
-
-  const [releve, deductible] = await Promise.all([
-    releveTvaCollectee(ctx, periode.debut, periode.fin),
-    totalTvaDeductible(ctx, periode.debut, periode.fin),
-  ]);
-
-  return {
-    periode: libellePeriode(periode),
-    reste: tvaDue(Number(releve.totalTva), deductible),
-  };
+  const periode = periodeCourante(entreprise?.periodiciteTva ?? PERIODICITE_TVA_PAR_DEFAUT);
+  return { periode: libellePeriode(periode), reste: (await tvaDeLaPeriode(ctx, periode)).reste };
 }

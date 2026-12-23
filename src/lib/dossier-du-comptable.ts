@@ -99,7 +99,7 @@ export function montantsDeLaLigne(a: {
   piece: ChiffresDeLaPiece;
 }): MontantsDeLaLigne {
   // **L'autoliquidée se compte même en franchise** : elle y est due, et ne s'y
-  // déduit pas (le FEC le dit, `fecDImport`). Ramenée au payé comme la TVA.
+  // déduit pas (le FEC le dit, `ecrituresDuDossier`). Ramenée au payé comme la TVA.
   const autoliquidee =
     a.sens === "sortie" && a.piece.genre === "ticket" && a.piece.autoliquidee
       ? a.piece.ttc && a.piece.ttc > 0 && a.piece.ttc !== a.ttc
@@ -205,7 +205,7 @@ export function acompteFige(figees: readonly PartFigee[] | null): AcompteFige | 
  */
 export type ReglementDeFacture = { numero: string; client: string; tvaDue: number; paiement: { moyen: MoyenDePaiement | null; montant: number; cle: CleDuMoyen } | null };
 
-const enTexte = (centimes: number) => (centimes / 100).toFixed(2);
+export const centimesEnTexte = (centimes: number) => (centimes / 100).toFixed(2);
 
 /** Le client tel que le dossier l'écrit : son nom, ou ce qui dit qu'il n'en a pas. Son compte auxiliaire en dépend. */
 export function clientDuDossier(nom: string | null): string {
@@ -227,12 +227,12 @@ function commeALEcranTva(f: FactureDuDossier) {
   return {
     facture: {
       dateEmission: f.date,
-      totalHt: enTexte(f.ht),
-      totalTva: enTexte(f.tva),
-      totalTtc: enTexte(f.ttc),
-      avoirs: f.avoirs.map((a) => ({ numero: a.numero, date: a.date, ht: enTexte(a.ht), tva: enTexte(a.tva), ttc: enTexte(a.ttc) })),
+      totalHt: centimesEnTexte(f.ht),
+      totalTva: centimesEnTexte(f.tva),
+      totalTtc: centimesEnTexte(f.ttc),
+      avoirs: f.avoirs.map((a) => ({ numero: a.numero, date: a.date, ht: centimesEnTexte(a.ht), tva: centimesEnTexte(a.tva), ttc: centimesEnTexte(a.ttc) })),
     },
-    reglements: f.paiements.map((p) => ({ id: p.id, date: p.date, montant: enTexte(p.montant), figees: p.figees })),
+    reglements: f.paiements.map((p) => ({ id: p.id, date: p.date, montant: centimesEnTexte(p.montant), figees: p.figees })),
   };
 }
 
@@ -383,7 +383,7 @@ export function reglementDeLAcompte(a: { devis: string; client: string | null; m
 
 /** Un règlement compté parmi les entrées d'un relevé, comme une ligne : il est sa propre pièce. */
 export function reglementEnLigne(r: Pick<ReglementDuDossier, "jour" | "montant">): LigneDuDossier {
-  return { jour: r.jour, montant: enTexte(r.montant), sens: "entree", categorie: "recu", aJustifier: false, ticketPerdu: false };
+  return { jour: r.jour, montant: centimesEnTexte(r.montant), sens: "entree", categorie: "recu", aJustifier: false, ticketPerdu: false };
 }
 
 /**

@@ -4,7 +4,7 @@ import { achatsTva, dossiersComptables, dossiersRefaits, mouvementsBancaires, re
 import { dernieresRectifications, estDansLArrete, etatsParEntree, memeEtat, type EtatEcrit, type Rectification } from "@/lib/rectifications";
 import type { CompteChange } from "@/lib/categories-comptables";
 import { lePatron, type AuteurDeLaCorrection, type Ctx } from "./context";
-import { ligneDuVirement, lireLesArrets } from "./dossiers-comptables";
+import { instantDuDernierArret, ligneDuVirement, lireLesArrets } from "./dossiers-comptables";
 import { etatsDansLesDossiersRanges, piecesDesDossiersRanges, type EntreesTouchees } from "./lignes-comptables";
 import { lignesDesTickets } from "./pour-mon-comptable";
 
@@ -106,8 +106,7 @@ export async function enRectifiant<R>(
   for (const [cle, etats] of etatsParEntree(toutes)) if (avant.has(cle)) dits.set(cle, etats);
 
   if (entrees.achats.length > 0) {
-    const dernierArret = new Date(Math.max(...arrets.map((a) => a.arreteLe.getTime())));
-    await tx.update(achatsTva).set({ libereLe: null }).where(and(inArray(achatsTva.id, entrees.achats), gt(achatsTva.libereLe, dernierArret)));
+    await tx.update(achatsTva).set({ libereLe: null }).where(and(inArray(achatsTva.id, entrees.achats), gt(achatsTva.libereLe, instantDuDernierArret(arrets))));
   }
   let apres = await lire(dits);
   const jamaisEcrits = [...apres].filter(([cle]) => !avant.has(cle) && !traces.has(cle));

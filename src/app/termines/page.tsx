@@ -12,6 +12,7 @@ import ListeTermines from "./ListeTermines";
 import { listerFacturesNonPayees } from "@/server/repositories/factures-non-payees";
 import { facturesAvecPaiements } from "@/server/repositories/paiements-facture";
 import { tvaDeLaPeriodeCourante } from "@/server/tva-courante";
+import { centimesEnEuros } from "@/lib/euros";
 import { dossierEnCours } from "@/server/repositories/dossiers-comptables";
 import { etatDuDossier } from "@/server/repositories/pour-mon-comptable";
 import { garderLaPage } from "@/server/garde-page";
@@ -57,12 +58,7 @@ export const dynamic = "force-dynamic";
  * Ce qui reste du pied : le relevé de TVA, devenu **« Ma TVA à déclarer »** —
  * il se consultait sous la barre du bas, coupé en deux.
  */
-const formatEuros = new Intl.NumberFormat("fr-FR", {
-  style: "currency",
-  currency: "EUR",
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 2,
-});
+
 
 export default async function TerminesPage({ searchParams }: { searchParams: Promise<{ chantier?: string }> }) {
   await garderLaPage();
@@ -196,7 +192,7 @@ async function lireLesTermines(ctx: Ctx, chantierDemande: string | undefined) {
               className="mt-auto whitespace-nowrap pt-3.5 text-[24px] leading-none"
               style={{ fontFamily: font.display, fontVariantNumeric: "tabular-nums lining-nums" }}
             >
-              {formatEuros.format(tva.reste)}
+              {centimesEnEuros(tva.reste)}
             </span>
           </Link>
           {/* Le mot du bas dit ce qui manque, en rouille, ou que tout est

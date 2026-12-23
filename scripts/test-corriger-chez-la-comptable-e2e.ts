@@ -11,6 +11,7 @@ import { arreter, j, DEUX, MAINTENANT } from "./_dossier-arrete";
 import { dansUneEntrepriseDEssai } from "./_entreprise-d-essai";
 import { photoDeTicket } from "./_photo-de-ticket";
 import { entrer } from "./_session-de-la-comptable";
+import { cookiePour, NOM_COOKIE } from "./_session-du-patron";
 import { acheter, ligneBanque, ligneDe, type Ctx } from "./_simulation-du-dossier";
 import { ECRAN_DU_PATRON, lancerNavigateur } from "./e2e-browser";
 
@@ -36,8 +37,8 @@ async function test(nom: string, fn: () => Promise<void>) {
   }
 }
 
-/** Un seul jour : le dossier n'a qu'un mois, et la liste montre tout. */
-const JOUR = j(-20);
+/** Un seul jour, d'un mois d'avant : le dossier n'a qu'un mois, la liste montre tout, et une correction d'aujourd'hui se compte dans un autre. */
+const JOUR = Array.from({ length: 30 }, (_, i) => j(-11 - i)).find((d) => d.slice(0, 7) !== j(0).slice(0, 7))!;
 
 const VUES = process.env.VUES_DE_LA_SUITE;
 let vue = 0;
@@ -51,9 +52,9 @@ async function derouler(ctx: Ctx, marque: number) {
   const photo = await enregistrerObjet(dossierDesTickets(ctx.entrepriseId), await photoDeTicket(), ".jpg", "image/jpeg");
   // Le serveur d'essai traverse la RLS : des noms à elle, et des comptes relatifs, jamais ceux d'une autre suite.
   const m = String(marque).slice(-4);
-  const [GARAGE, LOYER, CB] = [`Garage ${m}`, `PRLV SCI ${m}`, `CB STATION ${m}`];
+  const [GARAGE, CEDEO, LOYER, CB] = [`Garage ${m}`, `Cedeo ${m}`, `PRLV SCI ${m}`, `CB STATION ${m}`];
   const garage = await acheter({ fournisseur: GARAGE, date: JOUR, ttc: "148", tva: "24,67", moyen: "carte", photoCle: photo.storageKey });
-  await acheter({ fournisseur: "Cedeo", date: JOUR, ttc: "60", tva: "10", moyen: "carte" });
+  await acheter({ fournisseur: CEDEO, date: JOUR, ttc: "60", tva: "10", moyen: "carte" });
   await ajouterMouvements(ctx, [ligneBanque("loyer", JOUR, "350.00", "sortie", LOYER), ligneBanque("cb", JOUR, "60.00", "sortie", CB)]);
   const [loyer, cb] = [await ligneDe(ctx, LOYER, ...DEUX), await ligneDe(ctx, CB, ...DEUX)];
   assert.ok((await poserMotif(ctx, loyer.id, "loyer")).ok);
@@ -156,6 +157,59 @@ async function derouler(ctx: Ctx, marque: number) {
       assert.equal(await page.locator(a("fichiers-refaits")).count(), 0);
     });
 
+    const chezLui = await browser.newContext({ ...ECRAN_DU_PATRON });
+    await chezLui.addCookies([{ name: NOM_COOKIE, value: (await cookiePour(ctx.utilisateurId, `essai-${marque}@t.test`)).jeton, url: ADRESSE }]);
+    const patron = await chezLui.newPage();
+
+    await test("chez le patron : la carte verte, le ticket sous les yeux, « Remettre comme avant », et sa comptable le voit", async () => {
+      await ouvrir(page, GARAGE);
+      await page.locator(a("corriger-montant")).click();
+      await page.locator(a("total-corrige")).fill("48");
+      await page.locator(a("enregistrer-la-correction")).click();
+      await page.locator(a("correction-de-la-ligne")).waitFor();
+      await page.getByRole("button", { name: "Fermer", exact: true }).click();
+      await ouvrir(page, CEDEO);
+      await page.locator(a("corriger-categorie")).click();
+      await page.locator(a("categorie-outillage")).click();
+      await page.locator(a("toujours")).click();
+      await page.locator(a("correction-de-la-ligne"), { hasText: `Retenu pour ${CEDEO}.` }).waitFor();
+
+      await patron.goto(`${ADRESSE}/termines/comptable/dossiers`, { waitUntil: "networkidle" });
+      const carte = patron.locator(a("corrige-par-mon-comptable"));
+      await carte.waitFor();
+      assert.match(await carte.innerText(), new RegExp(`^Votre comptable a corrigé 2 tickets[^]*${CEDEO}, [^]*Petit outillage, petites fournitures au lieu de Matériaux et plants[^]*${GARAGE}, [^]*48,00\\s€ au lieu de 148,00\\s€[^]*TVA 8,00\\s€ au lieu de 24,67\\s€`));
+      await montrer(patron, "chez-lui");
+      const garageChezLui = carte.locator(a("correction-du-comptable"), { hasText: GARAGE });
+      assert.equal(await carte.locator(a("voir-la-piece")).count(), 1, "Cedeo n'a pas de photo : rien à montrer");
+      await garageChezLui.locator(a("voir-la-piece")).click();
+      await patron.locator(`${a("photo-du-ticket")} img`).waitFor();
+      await montrer(patron, "chez-lui-le-ticket");
+      await patron.getByRole("button", { name: "Fermer", exact: true }).click();
+      await garageChezLui.locator(a("remettre-comme-avant")).click();
+      const reponse = patron.locator(a("reponse-de-la-correction"));
+      await reponse.waitFor();
+      assert.match(await reponse.innerText(), /^Remis à 148,00\s€\. Votre comptable le voit sur sa ligne\.$/);
+      await garageChezLui.waitFor({ state: "detached" });
+      await montrer(patron, "chez-lui-remis");
+
+      await page.goto(lien, { waitUntil: "networkidle" });
+      assert.match(await rangee(page, GARAGE).innerText(), /Corrigée par Corriger E2E : 148,00\s€ au lieu de 48,00\s€[^]*−148,00\s€/);
+    });
+
+    await test("dans ses réglages : « Par fournisseur » dit qui l'a retenu, et « Ne plus retenir » l'oublie", async () => {
+      await patron.goto(`${ADRESSE}/reglages/comptes`, { waitUntil: "networkidle" });
+      const retenu = patron.locator(a("fournisseur-retenu"), { hasText: CEDEO });
+      assert.match(await retenu.innerText(), /Petit outillage[^]*6063/);
+      assert.equal(await patron.locator(a("fournisseur-retenu"), { hasText: GARAGE }).count(), 0, "« Remettre comme avant » n'a pas oublié le garage");
+      await montrer(patron, "par-fournisseur");
+      await retenu.click();
+      assert.match(await patron.locator(a("feuille-du-fournisseur-retenu")).innerText(), /Retenu par votre comptable le \d/);
+      await montrer(patron, "fournisseur-retenu");
+      await patron.locator(a("ne-plus-retenir")).click();
+      await retenu.waitFor({ state: "detached" });
+      assert.equal(await patron.locator(a("comptes-dit")).innerText(), `${CEDEO} n’est plus retenu.`);
+    });
+
     await test("dans son espace et sur un ordinateur, le dossier déjà emporté : la correction part au suivant, ou « Déjà fait »", async () => {
       const email = `corriger-${marque}@cabinet.test`;
       assert.ok((await inviterUnComptable(ctx, { email, nom: "Claire Essai" }, `${ADRESSE}/comptable/connexion`)).ok);
@@ -178,6 +232,31 @@ async function derouler(ctx: Ctx, marque: number) {
       await p.locator(`${a("deja-fait")}[aria-pressed="true"]`).waitFor();
       assert.equal(await p.locator(a("dossier-deja-telecharge")).count(), 0);
       assert.ok((await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)) <= 0, "la page déborde");
+    });
+
+    await test("Ma TVA : le mois arrêté garde les 24,67 € déclarés, et le mois de la correction reprend 16,67 €", async () => {
+      const mois = (d: string) => `annee=${Number(d.slice(0, 4))}&t=${Number(d.slice(5, 7))}`;
+      const lire = async (chemin: string, d: string) => {
+        await patron.goto(`${ADRESSE}/termines/tva${chemin}?${mois(d)}`, { waitUntil: "networkidle" });
+        return patron.locator("body");
+      };
+      await lire("", JOUR);
+      const declare = patron.locator(a("ligne-achat"), { hasText: GARAGE });
+      assert.match(await declare.innerText(), /Corrigé le [^]*148,00\s€ TTC[^]*24,67\s€/);
+      await declare.scrollIntoViewIfNeeded();
+      await montrer(patron, "tva-du-mois-arrete");
+      await lire("", j(0));
+      const correction = patron.locator(a("correction-de-tva"), { hasText: GARAGE });
+      assert.match(await correction.innerText(), /Corrigé le [^]*Achat du [^]*-100,00\s€ TTC[^]*-16,67\s€/);
+      await montrer(patron, "tva-du-mois-de-la-correction");
+      await correction.scrollIntoViewIfNeeded();
+      await montrer(patron, "tva-la-correction");
+      await lire("/deductible", j(0));
+      assert.match(await patron.locator(a("total-calculette")).innerText(), /-100,00\s€[^]*-16,67\s€/);
+      await montrer(patron, "calculette-de-la-correction");
+      await lire("/deductible", JOUR);
+      assert.match(await patron.locator(a("ligne-calculette"), { hasText: GARAGE }).innerText(), /corrigé le [^]*24,67\s€/);
+      await montrer(patron, "calculette-du-mois-arrete");
     });
 
     await test("un ticket retiré par le patron reste à lire, sans verdict", async () => {

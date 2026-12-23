@@ -8,7 +8,7 @@ import { getEntreprise } from "@/server/repositories/entreprises";
 import { nomDuFec } from "@/lib/fec-import";
 import { nomDeLExcel } from "@/lib/excel-du-dossier";
 import { facturesRecuesLibres, pourLeCheckUp, ticketsLibres, type TicketDeLaLigne } from "@/server/repositories/pour-mon-comptable";
-import { verificationsDesDossiers, type VerificationDuDossier } from "@/server/repositories/verification-comptable";
+import { cartesDeMonComptable, verificationsDesDossiers, type VerificationDuDossier } from "@/server/repositories/verification-comptable";
 import { facturesARapprocher } from "@/server/banque/questions";
 import type { FactureARapprocher } from "@/lib/rapprochement-bancaire";
 import { carteDeLaLigne, facturesAffichees, type ARegarder } from "../a-regarder";
@@ -33,7 +33,7 @@ export default async function PageMesDossiers() {
   await garderLaPage();
   const ctx = await getCurrentCtx();
   const aujourdhui = jourIso(new Date());
-  const [dossiers, verifications, factures, enAttente, entreprise] = await Promise.all([listerDossiers(ctx), verificationsDesDossiers(ctx), facturesRecuesLibres(ctx), facturesARapprocher(ctx), getEntreprise(ctx)]);
+  const [dossiers, verifications, factures, enAttente, entreprise, cartes] = await Promise.all([listerDossiers(ctx), verificationsDesDossiers(ctx), facturesRecuesLibres(ctx), facturesARapprocher(ctx), getEntreprise(ctx), cartesDeMonComptable(ctx)]);
   const verificationDe = new Map(verifications.map((v) => [v.dossierId, v]));
   // Les tickets encore libres, pour proposer celui du même montant à côté d'un
   // rejet : seulement s'il y a des rejets, la lecture couvre toute la garde.
@@ -83,7 +83,7 @@ export default async function PageMesDossiers() {
             que le comptable ne coche. Le même veilleur que l'accueil relit
             l'écran au retour, puis toutes les trente secondes. */}
         <VeilleDesNouvelles />
-        <MesDossiers dossiers={affiches} factures={facturesAffichees(factures)} />
+        <MesDossiers dossiers={affiches} factures={facturesAffichees(factures)} corriges={cartes} />
       </div>
     </div>
   );

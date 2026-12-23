@@ -8,7 +8,7 @@ import { joindreFactureRecue, poserMotif, relierTicket } from "../src/server/rep
 import { poserCategorieDuTicket } from "../src/server/repositories/achats-tva";
 import { listerLesRetenues, nePlusRetenir } from "../src/server/repositories/categories-retenues";
 import { parLePatron } from "../src/server/repositories/dossiers-comptables";
-import { dossierAVerifierAuCabinet, dossierParJeton, parLeLien, type LigneAVerifierDuDossier } from "../src/server/repositories/verification-comptable";
+import { cartesDeMonComptable, dossierAVerifierAuCabinet, dossierParJeton, parLeLien, type LigneAVerifierDuDossier } from "../src/server/repositories/verification-comptable";
 import { corrigerLaLigne, direOuSEcritLaCorrection } from "../src/server/corrections-du-comptable";
 import { corrigerAchatAction, supprimerAchatAction } from "../src/app/termines/tva/actions";
 import { emporterLeDossier, regarderLeDossier } from "../src/server/dossier-comptable";
@@ -211,6 +211,39 @@ async function main() {
     await nePlusRetenir(ctx, retenue!.id);
     const apres = await acheter({ fournisseur: "Garage du Pont", date: j(-1), ttc: "6", tva: "1", moyen: "carte" });
     assert.deepEqual([await categorieDuTicket(ctx, apres), await categorieDuTicket(ctx, neuf)], [null, "entretien"]);
+  });
+
+  await test("chez le patron : ce qu'elle a corrigé, un compte dit une fois pour toutes ses lignes ; il remet, et « Toujours » s'oublie ; l'arrêt suivant referme la carte", async () => {
+    const ctx = await atelier("Carte Patron");
+    const mal = await acheter({ fournisseur: "Garage du Pont", date: j(-20), ttc: "148", tva: "24,67", moyen: "carte" });
+    const cedeo = await acheter({ fournisseur: "Cedeo", date: j(-19), ttc: "60", tva: "10", moyen: "carte" });
+    await acheter({ fournisseur: "Jardiland", date: j(-18), ttc: "12", tva: "2", moyen: "carte" });
+    const arrete = await arreter(ctx, DEUX);
+    const cartes = async () => (await cartesDeMonComptable(ctx)).map((c) => [c.titre, c.corrections.map((x) => [x.titre.replace(/, .*/, ""), dit(x.mots), dit([x.remise])[0], x.piece])] as const);
+    assert.deepEqual(await cartes(), []);
+
+    assert.ok((await corriger(arrete.jeton, mal, montant("48", "8")))?.ok);
+    const garage = ["Garage du Pont", ["48,00 € au lieu de 148,00 €", "TVA 8,00 € au lieu de 24,67 €"], "Remis à 148,00 €.", { achatId: mal, facture: false, fichier: null }];
+    assert.deepEqual(await cartes(), [["Votre comptable a corrigé 1 ticket", [garage]]]);
+
+    assert.ok((await corriger(arrete.jeton, cedeo, ranger("entretien", true)))?.ok);
+    assert.ok((await corriger(arrete.jeton, mal, { quoi: "compte", numero: "6068", intitule: "Fournitures" }))?.ok);
+    const [[titre, corrections]] = (await cartes()) as [[string, unknown[][]]];
+    assert.equal(titre, "Votre comptable a corrigé 3 lignes");
+    // Jardiland n'a changé que de compte : la catégorie le dit une fois. Le garage, corrigé aussi, le dit chez lui.
+    assert.deepEqual(corrections.map(([t, mots]) => [t, mots]), [
+      ["Garage du Pont", [...(garage[1] as string[]), "Compte 6068 au lieu de 601", "Fournitures au lieu de Achats stockés, matières premières et fournitures"]],
+      ["Cedeo", ["Entretien et réparations au lieu de Matériaux et plants"]],
+      ["Matériaux et plants", ["Compte 6068 au lieu de 601", "Fournitures au lieu de Achats stockés, matières premières et fournitures"]],
+    ]);
+
+    assert.equal((await listerLesRetenues(ctx)).length, 1);
+    assert.deepEqual(await corrigerLaLigne(parLePatron(ctx, arrete.id, {}), cedeo, { quoi: "remettre" }), { ok: true, ou: "suivant" });
+    assert.deepEqual(await listerLesRetenues(ctx), []);
+    assert.equal((await cartes())[0]![0], "Votre comptable a corrigé 2 lignes");
+
+    await arreter(ctx, COURANT, new Date(Date.now() + 1000));
+    assert.deepEqual(await cartes(), []);
   });
 
   await test("chaque sorte de ligne montre ce qui s'y corrige, et le serveur refuse le reste", async () => {

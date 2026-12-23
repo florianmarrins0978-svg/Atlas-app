@@ -7,8 +7,9 @@ import { estUnMoyenPropose, MOYEN_INCONNU, type MoyenPropose } from "@/lib/acomp
 import { estCleCompta } from "@/lib/categories-comptables";
 import { lireUnMontantTape } from "@/lib/import-tarifs";
 import { enCentimes, montantANoter, phraseDuPaiementNote } from "@/lib/rapprochement-bancaire";
-import { ajouterBilan, dossierEnCours, retirerBilan } from "@/server/repositories/dossiers-comptables";
+import { ajouterBilan, dossierEnCours, parLePatron, retirerBilan } from "@/server/repositories/dossiers-comptables";
 import { arreterLeDossier } from "@/server/dossier-comptable";
+import { corrigerLaLigne } from "@/server/corrections-du-comptable";
 import { creerLienComptable } from "@/server/repositories/verification-comptable";
 import { enregistrerObjet, supprimerObjet } from "@/server/storage";
 import { cleDuDossier } from "@/lib/cle-de-stockage";
@@ -378,4 +379,15 @@ export async function envoyerAuComptableAction(dossierId: string): Promise<{ ok:
   if (!r.ok) return r;
   declarerLEcriture();
   return { ok: true, chemin: `/comptable/${r.jeton}` };
+}
+
+/** « Remettre comme avant », sous ce que sa comptable a corrigé : la ligne reprend ce qu'elle disait, et repart à vérifier. */
+export async function remettreCommeAvantAction(dossierId: string, ligneId: string): Promise<{ ok: true } | Refus> {
+  const ctx = await contexte("remettre une ligne comme avant");
+  if (!estUnIdentifiant(dossierId) || !estUnIdentifiant(ligneId)) return ADRESSE_INVALIDE;
+  const r = await corrigerLaLigne(parLePatron(ctx, dossierId, {}), ligneId, { quoi: "remettre" });
+  if (r === null) return ADRESSE_INVALIDE;
+  if (!r.ok) return r;
+  declarerLEcriture();
+  return { ok: true };
 }

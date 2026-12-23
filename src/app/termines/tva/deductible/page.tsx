@@ -3,10 +3,12 @@ import BoutonAssistant from "@/components/atlas/BoutonAssistant";
 import { colors, font } from "@/lib/design-tokens";
 import { getCurrentCtx } from "@/server/session-ctx";
 import { getEntreprise } from "@/server/repositories/entreprises";
-import { listerAchatsTva, totalTvaDeductible } from "@/server/repositories/achats-tva";
+import { tvaDesAchats } from "@/server/repositories/achats-tva";
 import { lirePeriode, periodeCourante, libellePeriode, PERIODICITE_TVA_PAR_DEFAUT } from "@/server/periode-tva";
+import { centimesEnTexte } from "@/lib/dossier-du-comptable";
 import { jourCourt, jourIso } from "@/lib/jour";
 import { pourquoiMoinsQueLeTicket } from "@/lib/achat-tva";
+import { corrigeDepuis, pieceDeLaCorrection } from "../piece-de-la-correction";
 import TableauCalculette from "../TableauCalculette";
 import { garderLaPage } from "@/server/garde-page";
 
@@ -33,10 +35,7 @@ export default async function TvaDeductiblePage({
   const periode = lirePeriode(periodicite, annee, t) ?? periodeCourante(periodicite);
 
   // Le total vient de la même lecture que Ma TVA, pas d'une addition refaite ici.
-  const [achats, deductible] = await Promise.all([
-    listerAchatsTva(ctx, periode.debut, periode.fin),
-    totalTvaDeductible(ctx, periode.debut, periode.fin),
-  ]);
+  const { achats, corrections, deductible } = await tvaDesAchats(ctx, periode.debut, periode.fin);
   const aujourdHui = jourIso(new Date());
 
   return (
@@ -52,7 +51,7 @@ export default async function TvaDeductiblePage({
         />
 
         <section className="px-6">
-          {achats.length === 0 ? (
+          {achats.length === 0 && corrections.length === 0 ? (
             <p className="mt-6 text-center text-[13px]" style={{ color: colors.inkSoft }}>
               Aucun achat sur cette période.
             </p>
@@ -60,17 +59,17 @@ export default async function TvaDeductiblePage({
             <TableauCalculette
               qui="Fournisseur"
               montant="Payé"
-              totalTva={String(deductible)}
-              pieces={achats.map((a) => {
+              totalTva={centimesEnTexte(deductible)}
+              pieces={[...achats.map((a) => {
                 const moins = pourquoiMoinsQueLeTicket(a);
                 return {
                   cle: a.id,
                   nom: a.fournisseur,
-                  sous: [`le ${jourCourt(a.dateAchat, aujourdHui)}`],
+                  sous: [`le ${jourCourt(a.dateAchat, aujourdHui)}`, ...corrigeDepuis(a.ensuite, aujourdHui)],
                   raison: moins?.mot,
                   parts: [{ taux: a.tauxTva, montant: a.totalTtc, tva: a.tvaDeductible, sur: moins?.tvaTicket }],
                 };
-              })}
+              }), ...corrections.map((c) => pieceDeLaCorrection(c, aujourdHui, "deductible"))]}
             />
           )}
         </section>

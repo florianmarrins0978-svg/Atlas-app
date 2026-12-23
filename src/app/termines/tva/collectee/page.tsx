@@ -4,13 +4,16 @@ import { colors, font } from "@/lib/design-tokens";
 import { getCurrentCtx } from "@/server/session-ctx";
 import { releveTvaCollecteeParTaux } from "@/server/repositories/factures";
 import { reglementsRetiresDeLaPeriode } from "@/server/repositories/paiements-facture";
-import { listerAchatsTva } from "@/server/repositories/achats-tva";
+import { tvaDesAchats } from "@/server/repositories/achats-tva";
+import { tvaCollectee } from "@/server/tva-courante";
 import Decimal from "decimal.js";
 import { enEuros } from "@/lib/euros";
 import { getEntreprise } from "@/server/repositories/entreprises";
 import { lirePeriode, periodeCourante, libellePeriode, PERIODICITE_TVA_PAR_DEFAUT } from "@/server/periode-tva";
+import { centimesEnTexte } from "@/lib/dossier-du-comptable";
 import { jourCourt, jourIso } from "@/lib/jour";
 import { visionneuseDeLaFacture } from "@/lib/visionneuse-pdf";
+import { corrigeDepuis, pieceDeLaCorrection } from "../piece-de-la-correction";
 import TableauCalculette from "../TableauCalculette";
 import { garderLaPage } from "@/server/garde-page";
 
@@ -40,16 +43,16 @@ export default async function TvaCollecteePage({
   const periodicite = entreprise?.periodiciteTva ?? PERIODICITE_TVA_PAR_DEFAUT;
   const periode = lirePeriode(periodicite, annee, t) ?? periodeCourante(periodicite);
 
-  const [{ releve, lignes }, retires, achats] = await Promise.all([
+  const [{ releve, lignes }, retires, tva] = await Promise.all([
     releveTvaCollecteeParTaux(ctx, periode.debut, periode.fin),
     reglementsRetiresDeLaPeriode(ctx, periode.debut, periode.fin),
-    listerAchatsTva(ctx, periode.debut, periode.fin),
+    tvaDesAchats(ctx, periode.debut, periode.fin),
   ]);
   // La TVA autoliquidée entre dans la collectée de Ma TVA : la calculette
   // retombe sur le même total. Son montant est la base hors taxe plus la TVA
   // due, pour que le récapitulatif par taux retrouve la base.
-  const autoliquides = achats.filter((a) => a.autoliquidation && a.tvaAutoliquidee !== null);
-  const totalTva = autoliquides.reduce((t, a) => t.plus(new Decimal(a.tvaAutoliquidee as string)), new Decimal(releve.totalTva)).toFixed(2);
+  const autoliquides = tva.achats.filter((a) => a.autoliquidation && a.tvaAutoliquidee !== null);
+  const corrections = tva.corrections.filter((c) => c.parts.some((p) => p.autoliquidee !== 0));
   const aujourdHui = jourIso(new Date());
   const reglements = releve.regime === "encaissements";
 
@@ -66,7 +69,7 @@ export default async function TvaCollecteePage({
         />
 
         <section className="px-6">
-          {lignes.length === 0 && autoliquides.length === 0 ? (
+          {lignes.length === 0 && autoliquides.length === 0 && corrections.length === 0 ? (
             <p className="mt-6 text-center text-[13px]" style={{ color: colors.inkSoft }}>
               {reglements ? "Aucun règlement reçu sur cette période." : "Aucune facture émise sur cette période."}
             </p>
@@ -76,7 +79,7 @@ export default async function TvaCollecteePage({
               // Aux encaissements, une ligne est un RÈGLEMENT : un acompte n'est
               // qu'une part de sa facture, et « Facture » mentirait sur le montant.
               montant={reglements ? "Encaissé" : "Facturé"}
-              totalTva={totalTva}
+              totalTva={centimesEnTexte(tvaCollectee(releve, tva))}
               pieces={[...lignes.map((l, i) => ({
                 cle: `${l.factureId}|${l.dateEmission}|${l.totalTtc}|${i}`,
                 nom: l.clientNom ?? "Client non renseigné",
@@ -98,7 +101,7 @@ export default async function TvaCollecteePage({
               ...autoliquides.map((a) => ({
                 cle: `auto|${a.id}`,
                 nom: a.fournisseur,
-                sous: ["Autoliquidation", `payée le ${jourCourt(a.dateAchat, aujourdHui)}`],
+                sous: ["Autoliquidation", `payée le ${jourCourt(a.dateAchat, aujourdHui)}`, ...corrigeDepuis(a.ensuite, aujourdHui)],
                 parts: [
                   {
                     taux: a.tauxTva,
@@ -106,7 +109,7 @@ export default async function TvaCollecteePage({
                     tva: a.tvaAutoliquidee as string,
                   },
                 ],
-              }))]}
+              })), ...corrections.map((c) => pieceDeLaCorrection(c, aujourdHui, "autoliquidee"))]}
             />
           )}
 

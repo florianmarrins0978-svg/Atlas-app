@@ -3,7 +3,7 @@ import { Client } from "pg";
 import { ajouterMouvements, confirmerLaLigneRecue } from "../src/server/repositories/banque";
 import { delier, joindreFactureRecue, poserCategorie, poserMotif, relierTicket } from "../src/server/repositories/pour-mon-comptable";
 import { ajouterDevisRecu, creerSociete, poserTotauxDuDevisRecu } from "../src/server/repositories/fournisseurs-partenaires";
-import { achatsEnDoubleDeLaPeriode, creerAchatTva, listerAchatsTva, poserCategorieDuTicket } from "../src/server/repositories/achats-tva";
+import { questionsDeDouble, creerAchatTva, listerAchatsTva, poserCategorieDuTicket, tvaDesAchats } from "../src/server/repositories/achats-tva";
 import { facturesAvecPaiements, retirerPaiement } from "../src/server/repositories/paiements-facture";
 import { corrigerAchatAction, payerLaFactureAction, supprimerAchatAction, trancherLeDoubleAction } from "../src/app/termines/tva/actions";
 import { emporterLeDossier, regarderLeDossier } from "../src/server/dossier-comptable";
@@ -123,7 +123,7 @@ async function main() {
     await commeAvant("UPDATE achats_tva SET created_at = (SELECT created_at + interval '1 millisecond' FROM achats_tva WHERE id = $2), updated_at = created_at WHERE id = $1", [second, premier]);
     await commeAvant("UPDATE dossiers_comptables SET reglages = NULL, pieces = NULL WHERE id = $1", [arrete.id]);
 
-    const questions = await achatsEnDoubleDeLaPeriode(ctx, j(-70), j(0));
+    const questions = await questionsDeDouble(ctx, (await listerAchatsTva(ctx, j(-70), j(0))).map((a) => a.id));
     assert.deepEqual([...questions.keys()], [second], "la question ne se pose pas sous la seconde copie");
     assert.deepEqual(await trancherLeDoubleAction(second, premier, "la_meme"), { ok: true });
     assert.deepEqual((await listerAchatsTva(ctx, j(-70), j(0))).map((a) => a.id), [premier]);
@@ -406,6 +406,75 @@ async function main() {
     const range = lireFec(await fecArrete(ctx, suivant.id));
     assert.deepEqual(od(range), []);
     assert.deepEqual(comptes(await emporte(ctx, arrete.id), range), { "44566": 11.67, "512": -70, "601": 58.33 });
+  });
+
+  await test("Ma TVA : le mois arrêté garde ce qu'il a déclaré, et chaque correction se compte au mois où elle est faite", async () => {
+    const ctx = await atelier("Ma TVA");
+    const lu = await acheter({ fournisseur: "Jardiland", date: j(-20), ttc: "120", tva: "20", moyen: "carte" });
+    const retire = await acheter({ fournisseur: "Cedeo", date: j(-19), ttc: "60", tva: "10", moyen: "carte" });
+    const roux = await acheter({ fournisseur: "SARL Roux", date: j(-18), ttc: "1000", tva: "0", moyen: "virement", autoliquidation: true });
+    const redate = await acheter({ fournisseur: "Point P", date: j(-17), ttc: "36", tva: "6", moyen: "carte" });
+    const tva = async ([debut, fin]: readonly [string, string]) => {
+      const t = await tvaDesAchats(ctx, debut, fin);
+      return {
+        achats: t.achats.map((a) => [a.fournisseur, a.tvaDeductible, a.ensuite && (a.ensuite.retire ? "retiré" : "corrigé")]),
+        corrections: Object.fromEntries(t.corrections.map((c) => [c.fournisseur, c.parts.map((p) => [p.montant, p.deductible, p.autoliquidee])])),
+        totaux: [t.deductible, t.autoliquide.tva, t.autoliquide.base],
+      };
+    };
+    const [arretee, neuve] = [await tva(DEUX), await tva(COURANT)];
+    assert.deepEqual(arretee.totaux, [23600, 20000, 100000]);
+    assert.deepEqual(neuve, { achats: [], corrections: {}, totaux: [0, 0, 0] });
+
+    const arrete = await arreter(ctx, DEUX);
+    for (const id of [lu, retire, roux, redate]) await rejeter(arrete.jeton, id, "À revoir");
+    assert.deepEqual(await corrigerAchatAction(lu, feuille({ fournisseur: "Jardiland", date: j(-20), ttc: "12", tva: "2", moyen: "carte" })), { ok: true });
+    assert.deepEqual(await supprimerAchatAction(retire), { ok: true });
+    assert.deepEqual(await corrigerAchatAction(roux, feuille({ fournisseur: "SARL Roux", date: j(-18), ttc: "800", tva: "0", moyen: "virement", autoliquidation: true })), { ok: true });
+    assert.deepEqual(await corrigerAchatAction(redate, feuille({ fournisseur: "Point P", date: j(-2), ttc: "36", tva: "6", moyen: "carte" })), { ok: true });
+
+    const apres = await tva(DEUX);
+    assert.deepEqual(apres.totaux, arretee.totaux, "un mois déclaré a changé");
+    assert.deepEqual(apres.achats, [["Point P", "6.00", null], ["SARL Roux", "200.00", "corrigé"], ["Cedeo", "10.00", "retiré"], ["Jardiland", "20.00", "corrigé"]]);
+    const ici = await tva(COURANT);
+    assert.deepEqual(ici.corrections, { Jardiland: [[-10800, -1800, 0]], Cedeo: [[-6000, -1000, 0]], "SARL Roux": [[-20000, -4000, -4000]] });
+    assert.deepEqual([ici.achats, ici.totaux], [[], [-6800, -4000, -20000]]);
+    // Un trimestre qui porte l'achat et sa correction dit l'achat tel qu'il est.
+    const ensemble = await tva([DEUX[0], COURANT[1]]);
+    assert.deepEqual(ensemble.achats.map(([qui, combien]) => [qui, combien]), [["Point P", "6.00"], ["SARL Roux", "160.00"], ["Jardiland", "2.00"]]);
+    assert.deepEqual([ensemble.corrections, ensemble.totaux], [{}, [16800, 16000, 80000]]);
+    // Ce que le FEC a mis au compte de la TVA dit la même chose.
+    assert.deepEqual([comptes(arrete.fec)["44566"], comptes((await courant(ctx)).fec)["44566"]], [236, -68]);
+  });
+
+  await test("Ma TVA : tant que personne n'a emporté le dossier, la correction entre dans son mois", async () => {
+    const ctx = await atelier("Ma TVA Chez Lui");
+    const ticket = await acheter({ fournisseur: "Jardiland", date: j(-20), ttc: "120", tva: "20", moyen: "carte" });
+    const arrete = await arreter(ctx, DEUX, MAINTENANT, true);
+    await rejeter(arrete.jeton, ticket, "Mal lu");
+    assert.deepEqual(await corrigerAchatAction(ticket, feuille({ fournisseur: "Jardiland", date: j(-20), ttc: "12", tva: "2", moyen: "carte" })), { ok: true });
+    assert.deepEqual([(await tvaDesAchats(ctx, ...DEUX)).deductible, (await tvaDesAchats(ctx, ...COURANT)).deductible], [200, 0]);
+  });
+
+  await test("Ma TVA : un ticket détaché de sa ligne arrêtée compte une fois, et relié à une ligne arrêtée, au jour du geste", async () => {
+    const ctx = await atelier("Ma TVA Relie");
+    await ajouterMouvements(ctx, [ligneBanque("un", j(-20), "120.00", "sortie", "CB JARDILAND"), ligneBanque("deux", j(-19), "60.00", "sortie", "CB CEDEO")]);
+    const ticket = await acheter({ fournisseur: "Jardiland", date: j(-20), ttc: "120", tva: "20", moyen: "carte" });
+    const [un, deux] = [await ligneDe(ctx, "CB JARDILAND", ...DEUX), await ligneDe(ctx, "CB CEDEO", ...DEUX)];
+    if (un.justification !== "ticket") assert.ok((await relierTicket(ctx, un.id, ticket, "patron")).ok);
+    assert.ok((await poserMotif(ctx, deux.id, "perso")).ok);
+    const arrete = await arreter(ctx, DEUX);
+    const mois = async () => [(await tvaDesAchats(ctx, ...DEUX)).deductible, (await tvaDesAchats(ctx, ...COURANT)).deductible];
+    assert.deepEqual(await mois(), [2000, 0]);
+    await rejeter(arrete.jeton, un.id, "Pas la bonne pièce");
+    assert.ok((await delier(ctx, un.id)).ok);
+    assert.deepEqual(await mois(), [2000, 0], "détaché, il compte deux fois ou plus du tout");
+    await rejeter(arrete.jeton, deux.id, "Il manque le ticket");
+    assert.ok((await delier(ctx, deux.id)).ok);
+    const cedeo = await acheter({ fournisseur: "Cedeo", date: j(-19), ttc: "60", tva: "10", moyen: "carte" });
+    if ((await ligneDe(ctx, "CB CEDEO", ...DEUX)).justification !== "ticket") assert.ok((await relierTicket(ctx, deux.id, cedeo, "patron")).ok);
+    assert.deepEqual(await mois(), [2000, 1000]);
+    assert.deepEqual([comptes(arrete.fec)["44566"], comptes((await courant(ctx)).fec)["44566"]], [20, 10]);
   });
 
   console.log(`\n${passed} réussis, ${failed} échoués.`);

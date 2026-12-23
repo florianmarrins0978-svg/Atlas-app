@@ -8,7 +8,9 @@ import { adressePourLeClient } from "@/lib/adresse-du-client";
 import { adresseDeLaVisionneuse } from "@/lib/visionneuse-pdf";
 import BoutonTelechargerDocument from "@/components/atlas/BoutonTelechargerDocument";
 import { ajouterBilanAction, envoyerAuComptableAction, retirerBilanAction } from "../actions";
+import type { CarteDuComptable } from "@/lib/cartes-du-comptable";
 import CarteARegarder from "../CarteARegarder";
+import CorrigeParMonComptable from "./CorrigeParMonComptable";
 import type { ARegarder, Facture } from "../a-regarder";
 import Icone from "@/components/atlas/IconeTrait";
 
@@ -94,7 +96,7 @@ function vu(id: string) {
  * ce téléphone : c'est une commodité, l'échéance, elle, reste écrite sur le
  * dossier.
  */
-export default function MesDossiers({ dossiers, factures }: { dossiers: DossierAffiche[]; factures: Facture[] }) {
+export default function MesDossiers({ dossiers, factures, corriges }: { dossiers: DossierAffiche[]; factures: Facture[]; corriges: CarteDuComptable[] }) {
   const annees = [...new Set(dossiers.map((d) => d.annee))];
   const [annee, setAnnee] = useState<number | null>(annees[0] ?? null);
   // Le serveur ne connaît pas ce téléphone : il rend la carte, et
@@ -134,6 +136,8 @@ export default function MesDossiers({ dossiers, factures }: { dossiers: DossierA
           </div>
         </article>
       ))}
+
+      <CorrigeParMonComptable cartes={corriges} />
 
       {dossiers.length === 0 ? (
         <p className="mx-6 mt-6 text-[15px] leading-[1.45]" style={{ color: colors.inkSoft }}>

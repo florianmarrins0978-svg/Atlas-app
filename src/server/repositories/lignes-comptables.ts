@@ -1,7 +1,7 @@
 import { eq, inArray } from "drizzle-orm";
 import type { DbOrTx } from "../db/client";
 import { achatsTva, dossiersComptables, entreprises } from "../db/schema";
-import { arretQuiRange, avantLeDossier, fenetreDuDossierRange, libelleMotif, motDeLAcompte, texteDeLaLigne, titreDeLaPiece, type FenetreDuDossier } from "@/lib/pour-mon-comptable";
+import { arretQuiRange, avantLeDossier, fenetreDuDossierRange, jourDeSaTva, libelleMotif, motDeLAcompte, texteDeLaLigne, titreDeLaPiece, type FenetreDuDossier } from "@/lib/pour-mon-comptable";
 import { categorieDeLaLigneComptable, compteDeLaLigneSeule, lireIntitules, lireNumerosChoisis, numeroDuCompte, situationDe, type CleCompta, type CompteChange, type IntitulesDesComptes } from "@/lib/categories-comptables";
 import {
   cleDeLaTva,
@@ -115,7 +115,7 @@ function chiffresDe(l: LigneDuReleve): ChiffresDeLaPiece {
   if (l.justification === "ticket" && l.ticket) {
     const ttc = l.ticket.totalTtc === null ? null : enCentimes(l.ticket.totalTtc);
     // Autoliquidée, la facture ne porte aucune TVA payée : sa déductible est
-    // celle de l'autoliquidation, qui s'écrit à part (`fecDImport`, journal OD).
+    // celle de l'autoliquidation, qui s'écrit à part (`ecrituresDuDossier`, journal OD).
     if (l.ticket.tvaAutoliquidee !== null) return { genre: "ticket", tva: 0, ttc, autoliquidee: enCentimes(l.ticket.tvaAutoliquidee) };
     return { genre: "ticket", tva: enCentimes(l.ticket.tvaDeductible), ttc };
   }
@@ -394,7 +394,7 @@ export async function etatsDansLesDossiersRanges(
     const intitules = corrigee ? { ...duJour.intitules, ...Object.fromEntries(dits.map((e) => [e.compte, e.intitule])), ...(change ? { [change.numero]: change.intitule } : {}) } : sien.intitules;
     const x: Contexte = { compte, intitules, franchise: sien.franchise, factures: factures.get(arret.id) ?? new Map() };
     const c = ligneComptable(l, "", x, ecriture, ligneAJustifier(l));
-    etats.set(cle, etatDeLaLigne(c, { comptes: comptesDuDossier(sien.compte), intitules, franchise: sien.franchise }, { achat: achatEcrit(l, ecriture), saisi: saisiDe(l) }));
+    etats.set(cle, etatDeLaLigne(c, { comptes: comptesDuDossier(sien.compte), intitules, franchise: sien.franchise }, { achat: achatEcrit(l, ecriture, arrets), saisi: saisiDe(l) }));
   }
   return etats;
 }
@@ -421,11 +421,10 @@ function saisiDe(l: LigneDuReleve): SaisiDeLEntree {
   };
 }
 
-/** L'achat qu'une entrée écrit, tel que Ma TVA le compte : rien, quand elle ne fait que le payer. */
-function achatEcrit(l: LigneDuReleve, ecriture: EcritureDeLEntree): EtatEcrit["achat"] {
+/** L'achat qu'une entrée écrit, et le jour où Ma TVA le compte : rien, quand elle ne fait que le payer. */
+function achatEcrit(l: LigneDuReleve, ecriture: EcritureDeLEntree, arrets: readonly ArretEnBase[]): EtatEcrit["achat"] {
   if (!l.ticket || l.justification !== "ticket" || achatDAilleurs(ecriture) !== null) return null;
-  const { id, dateAchat, tvaDeductible, tvaAutoliquidee, totalTtc } = l.ticket;
-  return { id, jour: dateAchat, deductible: enCentimes(tvaDeductible), autoliquidee: enCentimes(tvaAutoliquidee), base: tvaAutoliquidee === null ? 0 : enCentimes(totalTtc) };
+  return { id: l.ticket.id, jour: jourDeSaTva(l.ticket, arrets) };
 }
 
 /** Ceux sous lesquels un dossier arrêté s'est écrit ; arrêté avant la migration 0258, il ne les a pas gardés, et prend ceux du jour. */

@@ -4,7 +4,7 @@ import { declarerLEcriture } from "@/server/declarer-l-ecriture";
 import { getCurrentCtx } from "@/server/session-ctx";
 import { exigerProprietaire } from "@/server/autorisation";
 import { refusDuPdfDepose } from "@/server/pdf/attestation-deposee";
-import { enregistrerObjet, lireObjet } from "@/server/storage";
+import { enregistrerObjet, lireObjet, supprimerObjet } from "@/server/storage";
 import { verifierLimite, LIMITES } from "@/server/rate-limit";
 import { preparerPhotoEntrante } from "@/server/photo-entrante";
 import { morceauxALire } from "@/server/morceaux-a-lire";
@@ -416,7 +416,11 @@ export async function taperLesTotauxAction(factureId: string, formData: FormData
     // (`entrerLaFactureAuxAchats` dit pourquoi elle ne se partage pas).
     const copie = await enregistrerObjet(dossierDesTickets(ctx.entrepriseId), await lireObjet(facture.fichierCle), extname(facture.fichierCle), typeDepuisCle(facture.fichierCle));
     const pose = await poserTotauxDuDevisRecu(ctx, facture.id, totaux, copie.storageKey);
-    if (!pose.ok) return pose;
+    if (!pose.ok) {
+      // Aucun achat n'est né : la copie de son fichier n'est à personne.
+      await supprimerObjet(copie.storageKey);
+      return pose;
+    }
     declarerLEcriture();
     return { ok: true };
   } catch (err) {

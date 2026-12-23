@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
-import { encode } from "next-auth/jwt";
 import { ADRESSE } from "./_adresse";
+import { cookiePour, NOM_COOKIE } from "./_session-du-patron";
 import { lancerNavigateur } from "./e2e-browser";
 
 // **La panne qui a tenu une soirée entière, tenue par un contrôle.**
@@ -36,7 +36,6 @@ import { lancerNavigateur } from "./e2e-browser";
 // atelier autre que 3000, cette suite tombait en « connexion refusée » sur un
 // serveur qui n'était pas le sien (batterie du 12 septembre 2026).
 const BASE = ADRESSE;
-const NOM_COOKIE = "authjs.session-token";
 // Un identifiant qui n'existe dans aucune base : c'est tout l'objet du fantôme.
 const FANTOME = "38befa76-e564-4751-9060-69ada52e720d";
 
@@ -47,23 +46,6 @@ const FANTOME = "38befa76-e564-4751-9060-69ada52e720d";
 // `/login`, sans fin — le soir même. Un remède qui boucle est pire que le
 // défaut qu'il répare.
 const ECRANS = ["/", "/documents-legaux", "/planning"];
-
-/** Fabrique un cookie de session signé pour un identifiant donné. */
-async function cookiePour(utilisateurId: string, email: string, connecteIlYA = 0) {
-  const secret = process.env.AUTH_SECRET;
-  assert.ok(secret, "AUTH_SECRET est nécessaire pour fabriquer une session d'essai");
-  const jeton = await encode({
-    // Exactement ce que pose le rappel `jwt` de `src/auth.ts`.
-    // `authentifieLe` : l'instant de la connexion, que la limite de trente
-    // jours compte (sa décision du 26 octobre 2026). Sans lui, la session est
-    // tenue pour trop ancienne, et le contrôle « session valide » rougirait.
-    token: { sub: utilisateurId, utilisateurId, email, authentifieLe: Math.floor(Date.now() / 1000) - connecteIlYA },
-    secret,
-    salt: NOM_COOKIE,
-    maxAge: 15 * 60,
-  });
-  return { entete: `${NOM_COOKIE}=${jeton}`, jeton };
-}
 
 /** L'identifiant du compte de démonstration, lu en base sous le superutilisateur. */
 async function compteReel(): Promise<{ id: string; email: string }> {

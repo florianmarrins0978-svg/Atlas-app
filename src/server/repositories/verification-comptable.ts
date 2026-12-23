@@ -1,7 +1,7 @@
-import { and, desc, eq, isNull, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import { db, type DbOrTx } from "../db/client";
 import { withEntreprise } from "../db/with-entreprise";
-import { attestationsComptable, entreprises, envoisComptable, retoursComptable, verdictsComptable } from "../db/schema";
+import { achatsTva, attestationsComptable, entreprises, envoisComptable, retoursComptable, verdictsComptable } from "../db/schema";
 import { empreinteDuJeton, tirerUnJeton } from "../empreinte-du-code";
 import {
   VALIDITE_LIEN_COMPTABLE_JOURS,
@@ -13,14 +13,16 @@ import {
 } from "@/lib/pour-mon-comptable";
 import { attestationAJour, type Conclusion, type LigneAttestee, type SaisieLue } from "@/lib/attestation-comptable";
 import type { AnnulationDuDossier } from "@/lib/annulations-au-registre";
+import { cartesDuComptable, type CarteDuComptable } from "@/lib/cartes-du-comptable";
 import type { ComptesDeLEntreprise } from "@/lib/categories-comptables";
 import { courrielDuRetour } from "@/lib/retour-comptable";
-import { pieceDeLaLigne, type LigneDuReleve } from "./pour-mon-comptable";
-import { lireFenetreDuDossier, lireLeDossierArrete, lireLesDossiersArretes, verdictVisant, type DossierArrete, type EntreeVisee, type PorteDuDossier } from "./dossiers-comptables";
+import { fichierDuTicket, lireLesTickets, pieceDeLaLigne, type LigneDuReleve } from "./pour-mon-comptable";
+import { instantDuDernierArret, lireFenetreDuDossier, lireLeDossierArrete, lireLesArrets, lireLesDossiersArretes, verdictVisant, type DossierArrete, type EntreeVisee, type PorteDuDossier } from "./dossiers-comptables";
 import { clesDesVentes, ouvrirLeDossierDuCabinet } from "./acces-comptables";
 import { lireLesComptes } from "./entreprises";
 import { lireLesAnnulationsDuDossier } from "./annulations-du-dossier";
 import { lireLesLignesACorriger, type LigneACorrigerDuDossier, type LigneRetiree } from "./lignes-a-corriger";
+import { lireLesRectifications } from "./rectifications";
 import { avecVerification, idDuVerdict, lignesDuDossierRange, lignesVerifiees, verdictsDuDossier, type LignePourLeComptable } from "./lignes-verifiees";
 import type { Ctx } from "./context";
 
@@ -343,6 +345,18 @@ export async function verificationsDesDossiers(ctx: Ctx): Promise<VerificationDu
       });
     }
     return resultat;
+  });
+}
+
+/** Pour le patron, en tête de Mes dossiers : ce que sa comptable a corrigé depuis le dernier arrêt. */
+export async function cartesDeMonComptable(ctx: Ctx): Promise<CarteDuComptable[]> {
+  return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
+    const toutes = await lireLesRectifications(tx);
+    const achats = [...new Set(toutes.flatMap((r) => (r.comptable === null ? [] : (r.apres?.achat?.id ?? []))))];
+    if (toutes.every((r) => r.comptable === null)) return [];
+    const tickets = achats.length > 0 ? await lireLesTickets(tx, inArray(achatsTva.id, achats)) : [];
+    const pieces = new Map(tickets.map(({ ticket: t }) => [t.id, { facture: t.facture, fichier: fichierDuTicket(t)?.nature ?? null }]));
+    return cartesDuComptable(toutes, instantDuDernierArret(await lireLesArrets(tx)), pieces);
   });
 }
 

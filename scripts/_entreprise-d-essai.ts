@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { pool } from "../src/server/db/client";
 import * as entreprisesRepo from "../src/server/repositories/entreprises";
+import { documentsAAccepter, enregistrerAcceptations } from "../src/server/repositories/documents-legaux";
 import type { Ctx } from "./_simulation-du-dossier";
 
 /**
@@ -47,6 +48,8 @@ export async function dansUneEntrepriseDEssai(nom: string, derouler: (ctx: Ctx, 
   const marque = Date.now();
   const { entreprise, utilisateurId } = await entreprisesRepo.creerEntreprise({ nom }, { email: `essai-${marque}@t.test` });
   try {
+    const conditions = await documentsAAccepter(utilisateurId);
+    if (conditions.length > 0) await enregistrerAcceptations(utilisateurId, conditions.map((d) => d.id), { adresseIp: "127.0.0.1", agentUtilisateur: "suite d'essai", formuleAcceptee: null });
     await derouler({ utilisateurId, entrepriseId: entreprise.id }, marque);
   } finally {
     await effacer(entreprise.id, utilisateurId);

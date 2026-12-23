@@ -66,7 +66,7 @@ async function main() {
   });
 
   await test("Le total déductible d'une période est compté par la base", async () => {
-    const total = await achatsRepo.totalTvaDeductible(A, "2026-08-01", "2026-08-31");
+    const total = (await achatsRepo.tvaDesAchats(A, "2026-08-01", "2026-08-31")).deductible / 100;
     assert.equal(total, 29);
   });
 
@@ -80,12 +80,12 @@ async function main() {
     await achatsRepo.creerAchatTva(A, {
       dateAchat: "2026-09-01", fournisseur: "Mois suivant", tvaTicket: 100, nature: "materiel", saisie: "main",
     });
-    assert.equal(await achatsRepo.totalTvaDeductible(A, "2026-08-01", "2026-08-31"), 34);
-    assert.equal(await achatsRepo.totalTvaDeductible(A, "2026-09-01", "2026-09-30"), 100);
+    assert.equal((await achatsRepo.tvaDesAchats(A, "2026-08-01", "2026-08-31")).deductible / 100, 34);
+    assert.equal((await achatsRepo.tvaDesAchats(A, "2026-09-01", "2026-09-30")).deductible / 100, 100);
   });
 
   await test("Une période sans achat rend zéro, jamais rien", async () => {
-    const total = await achatsRepo.totalTvaDeductible(A, "2025-01-01", "2025-01-31");
+    const total = (await achatsRepo.tvaDesAchats(A, "2025-01-01", "2025-01-31")).deductible / 100;
     assert.equal(total, 0, "un total nul doit être 0 — l'écran soustrairait sinon du vide");
   });
 
@@ -101,12 +101,12 @@ async function main() {
     const retire = await achatsRepo.supprimerAchatTva(A, liste[0].id);
     assert.equal(retire.ok, true);
     assert.equal((await achatsRepo.listerAchatsTva(A, "2026-08-01", "2026-08-31")).length, 2);
-    assert.equal(await achatsRepo.totalTvaDeductible(A, "2026-08-01", "2026-08-31"), 29);
+    assert.equal((await achatsRepo.tvaDesAchats(A, "2026-08-01", "2026-08-31")).deductible / 100, 29);
   });
 
   await test("Isolation : B ne voit aucun achat de A", async () => {
     assert.equal((await achatsRepo.listerAchatsTva(B, "2026-08-01", "2026-08-31")).length, 0);
-    assert.equal(await achatsRepo.totalTvaDeductible(B, "2026-08-01", "2026-08-31"), 0);
+    assert.equal((await achatsRepo.tvaDesAchats(B, "2026-08-01", "2026-08-31")).deductible / 100, 0);
   });
 
   await test("Isolation : B ne peut pas retirer un achat de A", async () => {
@@ -142,7 +142,7 @@ async function main() {
     assert.ok(a);
     assert.equal(a.tvaTicket, "8.09");
     assert.equal(a.tvaDeductible, "0.00");
-    assert.equal(await achatsRepo.totalTvaDeductible(A, "2026-07-03", "2026-07-03"), 0);
+    assert.equal((await achatsRepo.tvaDesAchats(A, "2026-07-03", "2026-07-03")).deductible / 100, 0);
   });
 
   await test("Le plein d'une voiture compte pour 80 % de sa TVA", async () => {

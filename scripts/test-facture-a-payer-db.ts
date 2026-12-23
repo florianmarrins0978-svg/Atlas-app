@@ -7,7 +7,7 @@ import * as entreprisesRepo from "../src/server/repositories/entreprises";
 import { ajouterMouvements } from "../src/server/repositories/banque";
 import { appliquerCheckUp, facturesAPayer, releveDesJours, releveDuDossier } from "../src/server/repositories/pour-mon-comptable";
 import { dossierEnCours, listerDossiers } from "../src/server/repositories/dossiers-comptables";
-import { achatsAuPayeParADemander, creerAchatTva, dossierDesTickets, listerAchatsTva, noterLaFacturePayee, supprimerAchatTva, totalTvaDeductible } from "../src/server/repositories/achats-tva";
+import { achatsAuPayeParADemander, creerAchatTva, dossierDesTickets, listerAchatsTva, noterLaFacturePayee, supprimerAchatTva, tvaDesAchats } from "../src/server/repositories/achats-tva";
 import { achatACorrigerAction, ajouterAchatAction, corrigerAchatAction, direLePaiementAction, payerLaFactureAction, trancherLeDoubleAction } from "../src/app/termines/tva/actions";
 import { creerLienComptable, dossierParJeton, pieceParJeton, poserVerdictParJeton, verificationsDesDossiers } from "../src/server/repositories/verification-comptable";
 import { accesDeLEntreprise, dossierEnCoursDuClient, inviterUnComptable, pieceDuDossierAuCabinet, zipPourLeComptable } from "../src/server/repositories/acces-comptables";
@@ -94,8 +94,8 @@ async function main() {
 
   await test("elle est « À payer », sa TVA compte, et la question « Payé par » ne revient pas", async () => {
     assert.deepEqual(await aPayer(ctx), [pointP]);
-    assert.equal(await totalTvaDeductible(ctx, NOVEMBRE[0], NOVEMBRE[1]), 90);
-    assert.deepEqual([...(await achatsAuPayeParADemander(ctx, NOVEMBRE[0], NOVEMBRE[1]))], []);
+    assert.equal((await tvaDesAchats(ctx, NOVEMBRE[0], NOVEMBRE[1])).deductible / 100, 90);
+    assert.deepEqual([...(await achatsAuPayeParADemander(ctx, (await listerAchatsTva(ctx, NOVEMBRE[0], NOVEMBRE[1])).map((a) => a.id)))], []);
     assert.deepEqual(await direLePaiementAction(pointP, "carte"), { ok: false, raison: "Son paiement est déjà dit." });
   });
 
@@ -143,8 +143,8 @@ async function main() {
     assert.deepEqual(await payerLaFactureAction(pointP, "carte", "2026-12-06"), { ok: false, raison: "Son paiement est déjà dit." });
     assert.deepEqual(await relu(ctx, NOVEMBRE[0]), novembreAvant, "le dossier arrêté se relit autrement que son PDF");
     assert.equal((await dossierParJeton(jetonN))!.lignes.find((l) => l.id === pointP)?.verification.etat, "valide", "l'achat validé revient à vérifier");
-    assert.equal(await totalTvaDeductible(ctx, NOVEMBRE[0], NOVEMBRE[1]), 90);
-    assert.equal(await totalTvaDeductible(ctx, DECEMBRE[0], DECEMBRE[1]), 0, "sa TVA compte deux fois");
+    assert.equal((await tvaDesAchats(ctx, NOVEMBRE[0], NOVEMBRE[1])).deductible / 100, 90);
+    assert.equal((await tvaDesAchats(ctx, DECEMBRE[0], DECEMBRE[1])).deductible / 100, 0, "sa TVA compte deux fois");
     assert.equal((await supprimerAchatTva(ctx, pointP)).ok, false);
   });
 

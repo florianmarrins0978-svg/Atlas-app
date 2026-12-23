@@ -15,11 +15,10 @@ import {
   saisieDepuisLaLecture,
   tvaDuTicket,
   tvaDepuisTtc,
-  tvaDue,
   type AchatARecuperer,
 } from "../src/lib/achat-tva";
 
-// La TVA d'un achat, et ce qu'il reste à payer.
+// La TVA d'un achat.
 //
 // **Le défaut que cette suite empêche ne se voit sur aucune capture.** Un
 // relevé faux d'un cinquième affiche un total parfaitement plausible : rien,
@@ -67,18 +66,6 @@ cas("rien de calculable ne rend rien — jamais zéro", () => {
 // que la vérité est « on ne sait pas ».
 cas("un total nul reste un total, et rend zéro", () => {
   assert.equal(tvaDepuisTtc(0, 20), 0);
-});
-
-cas("le reste à payer est une soustraction, arrondie au centime", () => {
-  assert.equal(tvaDue(164, 29), 135);
-  assert.equal(tvaDue(164.55, 29.33), 135.22);
-});
-
-// **Un crédit de TVA est un état NORMAL** — le mois où l'on achète une machine
-// sans facturer grand-chose. Le borner à zéro cacherait précisément le mois où
-// le patron a le plus besoin de savoir.
-cas("un mois plus acheteur que vendeur donne un montant négatif", () => {
-  assert.equal(tvaDue(100, 260), -160);
 });
 
 cas("un montant se tape comme le patron l'écrit", () => {
