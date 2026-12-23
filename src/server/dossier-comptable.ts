@@ -5,7 +5,7 @@ import { fichiersDuDossierArrete } from "@/lib/zip-du-dossier";
 import { MOIS_FIN_PAR_DEFAUT } from "@/lib/exercice";
 import { encaisseDuDossier, refusDeLaCaisse, registreDesVentes, acompteFige, reglementDe, type LigneComptable, type ReglementDuDossier } from "@/lib/dossier-du-comptable";
 import { correctionsDuDossier, entreParSaLigne, entreeDuReglement, ligneDuReglement, type LigneDuReglement } from "@/lib/ecritures-correctives";
-import { cleDeLEntree, dernieresRectifications, marcheAvecLesRectifications, memeEtat, rectificationsDuDossier, rectificationsEcrites, type LigneRectifiee, type PiecesDuDossier, type ReglagesDuDossier } from "@/lib/rectifications";
+import { cleDeLEntree, corrigeesDans, corrigeesQuiLeRefont, marcheAvecLesRectifications, rectificationsDuDossier, rectificationsEcrites, type PiecesDuDossier, type ReglagesDuDossier } from "@/lib/rectifications";
 import { annulationsAuRegistre } from "@/lib/annulations-au-registre";
 import { ecrituresDuDossier, ecrituresEquilibrees, enIso885915, memesEcritures, texteDuFec } from "@/lib/fec-import";
 import { feuillesDuDossier } from "@/lib/excel-du-dossier";
@@ -154,11 +154,6 @@ type LigneLue = { l: LigneDuReleve; ligne: LigneComptable };
 /** `arrete` : un dossier arrêté qui se refait avec ses corrections ; `null` : le dossier en cours. */
 type ALire = { entreprise: Awaited<ReturnType<typeof lireLEntreprise>>; fenetre: FenetreDuDossier & { jusqua: Date }; arrete: DossierArrete | null };
 
-/** Ce que ses fichiers diront de chaque entrée corrigée d'un dossier arrêté, par entrée. */
-const corrigeesDans = (d: DossierArrete, traces: Awaited<ReturnType<typeof lireLesRectifications>>): LigneRectifiee[] => [
-  ...dernieresRectifications(traces.filter((r) => r.dossierId === d.id && r.dansLArrete)).values(),
-];
-
 /**
  * TOUT CE QU'UN DOSSIER ÉCRIT, lu dans une seule transaction dont l'entreprise
  * est DÉJÀ posée : ses lignes, ses ventes, sa caisse, ses corrections, son FEC.
@@ -202,7 +197,7 @@ async function lireLeContenu(tx: DbOrTx, { entreprise, fenetre, arrete }: ALire)
 
   const reglages = arrete?.reglages ?? reglagesDeLEntreprise(entreprise);
   const lus = reglagesLus(reglages);
-  const dites = arrete ? corrigeesDans(arrete, traces) : [];
+  const dites = arrete ? corrigeesDans(arrete.id, traces) : [];
   const intitules = { ...lus.intitules, ...Object.fromEntries(dites.flatMap(({ apres }) => (apres ? [[apres.compte, apres.intitule]] : []))) };
   const x: Contexte = { ...lus, intitules, factures: new Map(factures.map((f) => [f.numero, f])) };
   const { compte } = x;
@@ -365,8 +360,11 @@ async function lireLeDossierDuJour(ctx: Ctx, demande: { du: string | null; au: s
  * **Une seule composition pour l'aperçu et pour l'arrêt** : les mêmes refus,
  * les mêmes trois fichiers. Une seule différence, sa demande du 4 décembre
  * 2026 : des lignes qui attendent leur pièce n'empêchent pas l'aperçu (elles
- * restent hors des fichiers, et `enAttente` les compte), mais l'arrêt. Rien
- * n'est écrit, ni dans la base ni dans le stockage.
+ * restent hors des fichiers, et `enAttente` les compte), mais l'arrêt.
+ *
+ * Rien n'est rangé. Un seul geste s'écrit : le dossier d'avant, que ses
+ * corrections ne peuvent plus refaire, se ferme (`fermerSIlNeSeRefaitPas`), et
+ * l'aperçu les montre déjà dans celui-ci.
  */
 export async function composerLeDossier(ctx: Ctx, demande: { du: string | null; au: string; maintenant: Date }): Promise<ResultatComposition> {
   const lu = await lireLeDossierDuJour(ctx, demande);
@@ -428,7 +426,7 @@ type Refonte = { genre: "rien" } | { genre: "refait"; contenu: ContenuDuDossier 
  * fichiers restent, et ses corrections s'écrivent au dossier suivant.
  */
 async function lireAvecSesCorrections(tx: DbOrTx, dossier: DossierArrete): Promise<Refonte> {
-  const corrigees = corrigeesDans(dossier, await lireLesRectifications(tx)).filter((r) => !memeEtat(r.avant, r.apres));
+  const corrigees = corrigeesQuiLeRefont(dossier.id, await lireLesRectifications(tx));
   if (corrigees.length === 0) return { genre: "rien" };
   const refuser = (raison: string): Refonte => {
     logger.warn("Un dossier arrêté ne se refait pas : ses corrections s'écrivent au suivant", { entrepriseId: dossier.entrepriseId, du: dossier.du, au: dossier.au, raison });

@@ -1,7 +1,7 @@
 import type { DbOrTx } from "../db/client";
 import { ceQuiSeCorrige, type CeQuiSeCorrige } from "@/lib/corriger-une-ligne";
 import { changementsEnMots, cleDeLEntree, corrigeesAuChoix, dernieresMains, dernieresRectifications, type DerniereMain, type EtatEcrit, type Rectification } from "@/lib/rectifications";
-import { categoriesRetenuesPar } from "./categories-retenues";
+import { categoriesRetenuesPar, lignesQuiRetiennent } from "./categories-retenues";
 import { ligneAJustifier, type LigneDuReleve } from "./pour-mon-comptable";
 import { instantDuDernierArret, lireLesArrets, type DossierArrete } from "./dossiers-comptables";
 import { reglagesDuDossier } from "./lignes-comptables";
@@ -29,7 +29,7 @@ export type LigneACorrigerDuDossier = {
   etat: EtatEcrit;
   seCorrige: CeQuiSeCorrige;
   correction: CorrectionALire | null;
-  /** Le fournisseur dont les prochains tickets prendront la catégorie que cette correction a posée : la remettre l'oublie aussi. */
+  /** Le fournisseur dont les prochains tickets prendront la catégorie que cette ligne a retenue. */
   retenuPour: string | null;
 };
 
@@ -62,6 +62,7 @@ export async function lireLesLignesACorriger(tx: DbOrTx, dossier: DossierArrete,
   const { franchise } = await reglagesDuDossier(tx, dossier);
   const etats = await etatsDUnDossier(tx, dossier, lignes, toutes);
   const retenue = await categoriesRetenuesPar(tx);
+  const retiennent = await lignesQuiRetiennent(tx);
   const cleDe = (id: string) => cleDeLEntree({ dossierId: dossier.id, mouvementId: id, achatId: null });
   const retirees = [...dernieresRectifications(toutes).values()].flatMap((r): LigneRetiree[] => {
     const correction = r.dossierId === dossier.id && r.apres === null && r.avant !== null ? correctionALire(r.cle, traces) : null;
@@ -73,9 +74,7 @@ export async function lireLesLignesACorriger(tx: DbOrTx, dossier: DossierArrete,
         const etat = etats.get(l.id);
         if (!etat) throw new Error(`L'entrée ${l.id} du dossier ${dossier.id} n'a pas d'état.`);
         const seCorrige = ceQuiSeCorrige(l, etat, { franchise, aJustifier: ligneAJustifier(l) });
-        const main = traces.mains.get(cleDe(l.id));
-        const rangee = main !== undefined && main.avant?.cle !== main.apres?.cle;
-        const retenuPour = rangee && retenue(seCorrige.toujoursPour, l.sens) === etat.cle ? seCorrige.toujoursPour : null;
+        const retenuPour = retiennent.has(l.id) && retenue(seCorrige.toujoursPour, l.sens) === etat.cle ? seCorrige.toujoursPour : null;
         return [l.id, { etat, seCorrige, correction: correctionALire(cleDe(l.id), traces), retenuPour }];
       })
     ),

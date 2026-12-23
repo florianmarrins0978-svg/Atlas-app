@@ -6498,7 +6498,7 @@ pas.
 
 ### Le crédit de TVA, et pourquoi il s'affiche
 
-`tvaDue` peut rendre un montant négatif, et l'écran l'écrit — *« si le reste à
+Le reste de `tvaDeLaPeriode` peut être négatif, et l'écran l'écrit — *« si le reste à
 payer est négatif, il faut qu'il le marque négativement »*, le 13 août. Le mois
 où l'on achète une machine sans facturer donne un crédit. Le borner à zéro
 cacherait précisément le mois où le patron a le plus besoin de savoir.
@@ -35963,7 +35963,7 @@ retirée, et `test-papier-facture-db.ts` avec elle.
 
 **Le PDF se compose une fois, à l'arrêt, et se range avec son empreinte** (`composerDossierComptable`, migration 0144). Côte à côte : la ligne à gauche, la pièce réécrite à droite avec son total surligné bleu-gris (jamais sur la photo), « Voir la photo » vers les vraies photos rangées à la fin, chacune avec « Retour à la ligne ». Les liens visent des pages explicites, pas des destinations nommées, que des lecteurs de téléphone ignorent. Un PDF de facture illisible ne fait pas tomber le dossier : il est d'abord essayé sur un document jetable, puis remplacé par « Photo non lisible ici, gardée dans Atlas » et journalisé. **Pas de soldes** : la banque ne les rend pas par cette lecture, et un solde reconstitué serait faux dès la première ligne manquante.
 
-**Ni réécrit ni effacé, et c'est la base qui le refuse.** `atlas_app` n'a que SELECT et INSERT sur `dossiers_comptables`, SELECT, INSERT et DELETE sur `bilans_comptables`. Les privilèges par défaut donnent les quatre droits à toute table neuve (§0081) : la migration les RETIRE (comme 0123). Sa première version ne faisait qu'un GRANT, et `test-dossiers-comptables-db.ts` a vu passer l'UPDATE et le DELETE : corrigée en place, la migration n'ayant jamais quitté cette branche.
+**Ni réécrit ni effacé, et c'est la base qui le refuse.** `atlas_app` n'a que SELECT et INSERT sur `dossiers_comptables` (et, depuis le §766, UPDATE sur sa seule colonne `sorti_le`), SELECT, INSERT et DELETE sur `bilans_comptables`. Les privilèges par défaut donnent les quatre droits à toute table neuve (§0081) : la migration les RETIRE (comme 0123). Sa première version ne faisait qu'un GRANT, et `test-dossiers-comptables-db.ts` a vu passer l'UPDATE et le DELETE : corrigée en place, la migration n'ayant jamais quitté cette branche.
 
 **Dix ans, puis l'effacement, annoncé trois mois avant** (`gardeJusquAu`, Code de commerce L123-22 ; `echeanceProche`, 92 jours). « J'ai compris » ne range la carte que sur ce téléphone ; l'échéance reste écrite sur le dossier. **L'effacement réel n'est pas codé** : il se décidera avec lui, la garde n'étant aujourd'hui qu'une date. La sauvegarde complète emporte les dossiers et les bilans, fichiers compris, sous « Pour mon comptable ».
 
@@ -44638,12 +44638,12 @@ filtre et la case du haut (`etatDeLaPeriode`).
 garde les paires qu'il a dites « Une autre ». `achatsEnDouble`
 (`src/lib/achat-en-double.ts`) pose la question sous l'achat né d'une facture
 déposée (deux tickets se comparent aussi depuis le §764), face à l'achat du même fournisseur et du même total le plus proche
-par sa date, sauf une paire dite distincte, et sauf deux achats déjà TENUS
-(dans un dossier rangé, ou payés par une ligne) : aucune réponse n'y pourrait
-rien. Les deux boutons restent gris tant que « Payé par » n'est pas dit
+par sa date, sauf une paire dite distincte, et sauf deux achats payés chacun
+par sa ligne de banque : aucune réponse n'y pourrait rien. Deux copies déjà
+arrêtées se tranchent depuis le §766 : le dossier suivant annule celle qui part. Les deux boutons restent gris tant que « Payé par » n'est pas dit
 (`payeParADemander`), et le serveur le refuse aussi (`trancherLeDouble`).
 « La même » retire l'achat qui n'est pas tenu, l'autre d'abord
-(`achatARetirer`) ; si la photo est déjà dans un dossier arrêté, c'est la
+(`achatARetirer`) ; si la photo seule est dans un dossier arrêté, c'est la
 facture qui part.
 
 ## §760 : La TVA d'un acompte, au mois où il est reçu
@@ -44854,7 +44854,7 @@ d'elle-même un achat à la fois payé et à payer, ou payé avant sa date.
 | « Je l'ai payé », dossier arrêté | rien n'y bouge ; le dossier du paiement écrit 401 contre 512 ou 530, sans charge ni TVA, la facture à côté (`paiement`) |
 | le dossier du paiement | choisi par `paye_le` et `paye_note_le`, par la même règle qu'une ligne de banque (`dansLeDossier`) : payée en novembre, dite après l'arrêt de novembre, elle va à décembre, à son vrai jour |
 | sa ligne de banque arrive | le Check up la cherche au-delà de cinq jours et la propose sans décider ; déjà payée par ses mots dans un dossier d'avant, la ligne n'écrit rien (`deja-paye`) |
-| rejetée par sa comptable | l'achat et son paiement ont chacun leur carte ; corriger l'un ne rouvre pas l'autre, et ni l'un ni l'autre ne change de dossier (`noterLaFacturePayee`, `corrigerAchat`) |
+| rejetée par sa comptable | l'achat et son paiement ont chacun leur carte ; corriger l'un ne rouvre pas l'autre (`noterLaFacturePayee`, `corrigerAchat`) ; une date qui change de dossier retire l'écriture de l'arrêté et la passe au bon (§766) |
 
 **Le total des sorties est l'argent sorti** : une facture due se lit au relevé
 et compte pour zéro (`paiementAPart`, `totauxDuReleve`), chez l'assistant aussi.
@@ -44898,20 +44898,22 @@ partis : la trace les remplace.
 | le dossier suivant | écrit la différence, compte par compte, en opérations diverses, « Correction de… » ou « Retrait de… » (`rectificationsEcrites`). Rien quand elle a répondu « Déjà fait dans mon logiciel » (`ailleurs_le`) |
 | les fichiers | tant que personne ne les a emportés, les trois se refont avec la correction (`dossiers_refaits`, une seule version, jamais réécrite) ; sinon ils ne bougent plus. `sortirLeDossier` est la seule porte de sortie et date la première (`sorti_le`) ; les dossiers d'avant la 0259 sont tenus pour sortis |
 | ce qu'elle corrige | `ceQuiSeCorrige` (`src/lib/corriger-une-ligne.ts`), sorte de ligne par sorte de ligne : le montant de la banque jamais, une facture émise jamais (un avoir). L'écran le montre et le serveur le refuse par la même règle |
-| une fois pour toutes | « Toujours pour Garage du Pont » (`categories_retenues`), que le ticket suivant et la ligne de banque prennent seuls ; le numéro et l'intitulé d'un compte valent pour toute la catégorie (`entreprises.intitules_comptes`) |
-| chez le patron | la carte verte en tête de Mes dossiers (`cartesDuComptable`), « Remettre comme avant », qui oublie aussi le « Toujours » posé avec ; « Par fournisseur » dans Numéros de compte |
+| une fois pour toutes | « Toujours pour Garage du Pont » (`categories_retenues`), que le ticket suivant et la ligne de banque prennent seuls. L'entrée garde que personne ne l'a choisie (`categorie_retenue`) : dans le dossier en cours, elle suit ce qui est retenu (`suivreCeQuiEstRetenu`), et un choix fait à la main ne bouge jamais ; le numéro et l'intitulé d'un compte valent pour toute la catégorie (`entreprises.intitules_comptes`) |
+| chez le patron | la carte verte en tête de Mes dossiers (`cartesDuComptable`), « Remettre comme avant », qui oublie aussi le « Toujours » que cette ligne a demandé (`ligne_id`) et rend la main à celui d'une autre ; « Par fournisseur » dans Numéros de compte |
 
 **Ma TVA suit le FEC** (`src/lib/tva-des-achats.ts`). Elle relisait la valeur du
 jour : corriger un ticket d'un mois arrêté changeait une TVA déjà déclarée, et
 la différence ne se déclarait nulle part. Un achat compte au mois du dossier qui
 l'écrit ; ce qu'une correction change se compte au jour du geste, sur sa ligne,
 « Corrigé le 23 décembre » ; un ticket ajouté après l'arrêt de son mois se
-compte au jour où il entre. `tvaDeLaPeriode` est la seule addition, pour Ma TVA,
-ses deux calculettes et la carte de Terminés, qui déduisait la TVA autoliquidée
-sans la compter due.
+compte au jour où il entre. `tvaDesAchats` lit les achats d'une
+période pour tous les écrans de TVA, et `tvaDeLaPeriode` est la seule addition
+du reste à payer, pour Ma TVA et la carte de Terminés, qui déduisait la TVA
+autoliquidée sans la compter due.
 
 **L'attestation** cite l'empreinte des fichiers qu'elle signe : signer les fait
-sortir. Une ligne corrigée ou retirée après la signature la rend périmée
+sortir. Tant que des corrections attendent d'y entrer, l'écran dit qu'elle se
+pose à la signature, au lieu d'en montrer une qui va changer. Une ligne corrigée ou retirée après la signature la rend périmée
 (`derniereAttestation` lit la dernière correction).
 
 **Limites.** Une correction faite avant la 0258 n'a pas laissé de trace : le

@@ -3861,6 +3861,8 @@ export const achatsTva = pgTable("achats_tva", {
    * sa nature dit (`categorieProposee`). Relue par `estCleCompta`.
    */
   categorieComptable: text("categorie_comptable"),
+  /** Posée par « Toujours pour ce fournisseur », et par personne (migration 0259). */
+  categorieRetenue: boolean("categorie_retenue").notNull().default(false),
   /**
    * La facture déposée sur la fiche d'un fournisseur qui a fait naître cet
    * achat (migration 0248, son choix du 21 décembre 2026). La ligne de banque
@@ -5414,6 +5416,8 @@ export const mouvementsBancaires = pgTable("mouvements_bancaires", {
    * `estCleCompta` : la liste vit dans `src/lib/categories-comptables.ts`.
    */
   categorieComptable: text("categorie_comptable"),
+  /** Posée par « Toujours pour ce fournisseur », et par personne (migration 0259). */
+  categorieRetenue: boolean("categorie_retenue").notNull().default(false),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
@@ -5484,8 +5488,10 @@ export const categoriesRetenues = pgTable(
     /** Le nom de la comptable qui l'a demandé. */
     retenuePar: text("retenue_par").notNull(),
     retenueLe: timestamp("retenue_le", { withTimezone: true }).notNull().defaultNow(),
+    /** La ligne de banque ou le ticket dont la correction l'a demandé. */
+    ligneId: uuid("ligne_id").notNull(),
   },
-  (t) => [unique("categories_retenues_cle_uk").on(t.entrepriseId, t.cle)]
+  (t) => [unique("categories_retenues_ligne_uk").on(t.entrepriseId, t.ligneId), index("categories_retenues_cle_idx").on(t.entrepriseId, t.cle)]
 );
 
 /** Le bilan rendu par le comptable, rangé avec son dossier. */

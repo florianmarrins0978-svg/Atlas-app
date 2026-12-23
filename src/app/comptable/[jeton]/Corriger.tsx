@@ -9,7 +9,7 @@ import { lireLeFournisseur, lireLeMontant, type CorrectionDemandee, type Montant
 import BottomSheet from "@/components/atlas/BottomSheet";
 import ChampChiffre from "@/components/atlas/ChampChiffre";
 import FeuilleDesCategories from "@/components/atlas/FeuilleDesCategories";
-import FeuilleDuCompte from "@/components/atlas/FeuilleDuCompte";
+import FeuilleDuNumero from "@/components/atlas/FeuilleDuNumero";
 import Icone from "@/components/atlas/IconeTrait";
 import type { CorrectionAffichee, LigneAVerifier } from "./Verification";
 
@@ -313,7 +313,7 @@ export function FeuillesDeLaCorrection({
         <FeuilleDesCategories titre={ligne.libelle} sous={`${ligne.jourLong}, ${ligne.montant}`} choix={choix} prise={ligne.compte.cle} enCours={enCours} refus={refus} choisir={choisir} fermer={fermer} />
       </BottomSheet>
       <BottomSheet open={quoi?.quoi === "compte"} onBackdropClick={fermer}>
-        <FeuilleDuCompte
+        <FeuilleDuNumero
           cle={ligne.compte.cle}
           comptes={comptes}
           porte={ligne.compte}

@@ -819,6 +819,7 @@ export async function ajouterMouvements(ctx: Ctx, mouvements: readonly Mouvement
           contrepartie: m.contrepartie,
           libelle: m.libelle,
           categorieComptable: retenue(m.contrepartie, m.sens),
+          categorieRetenue: retenue(m.contrepartie, m.sens) !== null,
         }))
       )
       .onConflictDoNothing({ target: [mouvementsBancaires.entrepriseId, mouvementsBancaires.cle] })

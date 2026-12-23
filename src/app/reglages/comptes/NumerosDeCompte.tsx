@@ -4,7 +4,7 @@ import { useRef, useState, useTransition } from "react";
 import BottomSheet from "@/components/atlas/BottomSheet";
 import PrimaryButton from "@/components/atlas/PrimaryButton";
 import Paquet from "@/components/atlas/reglages/Paquet";
-import FeuilleDuCompte from "@/components/atlas/FeuilleDuCompte";
+import FeuilleDuNumero from "@/components/atlas/FeuilleDuNumero";
 import { colors, font } from "@/lib/design-tokens";
 import {
   CLES_COMPTA,
@@ -280,7 +280,7 @@ export default function NumerosDeCompte({ patron, comptes, retenues }: { patron:
 
       <BottomSheet open={ouverte !== null} onBackdropClick={() => setOuverte(null)}>
         {ouverte && (
-          <FeuilleDuCompte
+          <FeuilleDuNumero
             cle={ouverte}
             comptes={comptes}
             porte={{ numero: numeroDuCompte(ouverte, situation, choisis), intitule: libelleDuCompte(numeroDuCompte(ouverte, situation, choisis), ouverte, intitules) }}

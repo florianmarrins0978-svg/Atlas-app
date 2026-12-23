@@ -58,8 +58,8 @@
 <body>
 <main>
 <h1 id="ce-que-lassistant-sait-répondre">Ce que l'assistant sait répondre</h1>
-<p><em>Engendré le 2026-12-22 par <code>npx tsx scripts/engendrer-questions-reponses.ts</code>. Ne pas corriger à la main : corriger la fiche, puis relancer.</em></p>
-<p><strong>583 questions</strong>, posées comme un artisan les pose. Pour chacune, la réponse est la fiche que l'assistant trouve et récite. Chaque fiche est confrontée au code de l'application : le jour où un bouton change de nom, le contrôle rougit au lieu de laisser l'assistant enseigner un geste mort.</p>
+<p><em>Engendré le 2026-12-23 par <code>npx tsx scripts/engendrer-questions-reponses.ts</code>. Ne pas corriger à la main : corriger la fiche, puis relancer.</em></p>
+<p><strong>589 questions</strong>, posées comme un artisan les pose. Pour chacune, la réponse est la fiche que l'assistant trouve et récite. Chaque fiche est confrontée au code de l'application : le jour où un bouton change de nom, le contrôle rougit au lieu de laisser l'assistant enseigner un geste mort.</p>
 <p>Ce qui n'est pas dans cette liste, il le cherche dans le sommaire de ses fiches. S'il ne trouve rien, il le dit, et donne l'adresse à qui écrire. Il répond aussi sur vos données (qui vous doit, ce que vous avez encaissé, votre planning), qu'il lit dans l'application : ces réponses-là changent chaque jour, elles ne sont donc pas ici.</p>
 <h2 id="comment-fonctionne-un-écran">Comment fonctionne un écran</h2>
 <h3 id="-comment-fonctionne-le-planning--">« Comment fonctionne le planning ? »</h3>
@@ -227,6 +227,7 @@
 <li>Savoir combien de TVA déclarer</li>
 <li>Noter la facture d'un sous-traitant en autoliquidation</li>
 <li>Ajouter une facture de fournisseur reçue en PDF</li>
+<li>J'ai scanné deux fois le même ticket</li>
 <li>Se faire payer plus de 1 000 € en espèces</li>
 </ul>
 <h3 id="-comment-fonctionne-longlet-terminés--">« Comment fonctionne l'onglet terminés ? »</h3>
@@ -1134,11 +1135,11 @@
 </tr>
 <tr>
 <td>J'ai reçu un règlement en plus de l'acompte, je le déduis où sur la facture</td>
-<td><em>« Terminés » dans la barre du bas, la ligne du chantier, puis « Remplir la facture » ou « Modifier la facture ».</em> Sous le Total TTC, appuyez sur la pastille « Règlement reçu » : une ligne se pose avec le montant proposé. Touchez la date ou le montant pour les corriger. Le net à payer se recalcule. Les acomptes du devis ne s'y proposent pas : ils se cochent. Grisé quand il ne reste rien d'autre à recevoir. Sur l'écran de la facture, les autres règlements se lisent seulement.</td>
+<td><em>« Terminés » dans la barre du bas, la ligne du chantier, puis « Remplir la facture » ou « Modifier la facture ».</em> Sous le Total TTC, appuyez sur la pastille « Règlement reçu », puis touchez comment il a payé : une ligne se pose avec le montant proposé. Touchez la date ou le montant pour les corriger. Le net à payer se recalcule. Les acomptes du devis ne s'y proposent pas : ils se cochent. Grisé quand il ne reste rien d'autre à recevoir. Sur l'écran de la facture, les autres règlements se lisent seulement.</td>
 </tr>
 <tr>
 <td>Comment je mets qu'il a payé par chèque et le numéro du chèque</td>
-<td><em>« Terminés » dans la barre du bas, la ligne du chantier, puis « Remplir la facture » ou « Modifier la facture ».</em> Sur la ligne du règlement, touchez « Chèque » et choisissez Virement, Espèces ou Carte. Pour un chèque, tapez son numéro dans la case « n° ». La case du numéro n'existe que pour un chèque.</td>
+<td><em>« Terminés » dans la barre du bas, la ligne du chantier, puis « Remplir la facture » ou « Modifier la facture ».</em> Sur la ligne du règlement, touchez le moyen et choisissez Chèque, Virement, Espèces ou Carte. Pour un chèque, tapez son numéro dans la case « n° ». La case du numéro n'existe que pour un chèque.</td>
 </tr>
 <tr>
 <td>Je veux écrire arrhes au lieu d'acompte</td>
@@ -1182,7 +1183,7 @@
 </tr>
 <tr>
 <td>Qu'est-ce que le client voit quand il ouvre le lien de la facture</td>
-<td>Il voit le numéro, l'échéance et « Télécharger ma facture », puis « Pour régler » : le numéro de facture et votre IBAN, chacun avec « Copier », et l'ordre du chèque. L'IBAN n'apparaît que s'il est rempli dans Mon entreprise.</td>
+<td>Il voit le numéro, l'échéance et « Télécharger ma facture », puis « Pour régler » : le numéro de facture et votre IBAN, chacun avec « Copier », et l'ordre du chèque. L'IBAN n'apparaît que s'il est rempli dans Mon entreprise. Le lien d'une facture d'acompte montre son numéro et « Télécharger ma facture », sans rien à régler : l'acompte est déjà reçu.</td>
 </tr>
 <tr>
 <td>Comment je sais si le client a ouvert sa facture</td>
@@ -1230,11 +1231,11 @@
 </tr>
 <tr>
 <td>Comment scanner un ticket de caisse</td>
-<td><em>« Terminés » dans la barre du bas, puis « Ma TVA à déclarer ».</em> Sous « TVA à payer », appuyez sur « Scanner un ticket », puis « Scan automatique » : tenez le téléphone au dessus du ticket, il le prend seul. Ou « Photo ou fichier », pour une photo déjà prise ou une facture reçue en PDF. Le ticket gardé s'affiche : « Continuer », ou « Reprendre les coins » pour n'en garder que le ticket. Vérifiez les montants lus, touchez sous « Payé par » comment vous l'avez payé, puis « Ajouter aux achats ». Gardez le papier, la photo ne le remplace pas. Un ticket d'une autre période y part, et l'écran le dit avant.</td>
+<td><em>« Terminés » dans la barre du bas, puis « Ma TVA à déclarer ».</em> Sous « TVA à payer », appuyez sur « Scanner un ticket », puis « Scan automatique » : tenez le téléphone au dessus du ticket, il le prend seul. Ou « Photo ou fichier », pour une photo déjà prise ou une facture reçue en PDF. Le ticket gardé s'affiche : « Continuer », ou « Reprendre les coins » pour n'en garder que le ticket. Vérifiez les montants lus, touchez sous « Payé par » comment vous l'avez payé, ou « Pas encore payé », puis « Ajouter aux achats ». Gardez le papier, la photo ne le remplace pas. Un ticket d'une autre période y part, et l'écran le dit avant.</td>
 </tr>
 <tr>
 <td>Ajouter un achat à la main pour la tva</td>
-<td><em>« Terminés » dans la barre du bas, puis « Ma TVA à déclarer ».</em> Appuyez sur « Écrire à la main », remplissez Où, Date, Total payé et Taux : la TVA se calcule. Touchez sous « Payé par » comment vous l'avez payé : sans banque reliée, c'est ce que le dossier de votre comptable en écrit. Puis « Ajouter aux achats ». Si le ticket affiche une autre TVA, écrivez la sienne : c'est elle qui compte.</td>
+<td><em>« Terminés » dans la barre du bas, puis « Ma TVA à déclarer ».</em> Appuyez sur « Écrire à la main », remplissez Où, Date, Total payé et Taux : la TVA se calcule. Touchez sous « Payé par » comment vous l'avez payé, ou « Pas encore payé » : sans banque reliée, c'est ce que le dossier de votre comptable en écrit. Puis « Ajouter aux achats ». Si le ticket affiche une autre TVA, écrivez la sienne : c'est elle qui compte.</td>
 </tr>
 <tr>
 <td>Où je vois les achats comptés dans la tva</td>
@@ -1356,11 +1357,11 @@
 </tr>
 <tr>
 <td>À partir d'où on a accès à la rubrique pour noter les acomptes</td>
-<td>Touchez le chevron à droite du nom du chantier, puis « Les acomptes » : la liste se déplie, avec son total. Dans Terminés, la ligne du chantier ouvre sa facture à créer, « Les acomptes » déjà déplié. « Noter un acompte » ouvre la feuille : le montant, le jour (« reçu aujourd'hui » ouvre le calendrier), puis la tuile du moyen. Touchez un acompte noté pour le corriger, ou « Retirer cet acompte ». Autant d'acomptes qu'il en faut, sans dépasser le dernier devis envoyé. « Créer la facture » les reprend cochés, chacun à son jour et son moyen.</td>
+<td>Touchez le chevron à droite du nom du chantier, puis « Les acomptes » : la liste se déplie, avec son total. Dans Terminés, la ligne du chantier ouvre sa facture à créer, « Les acomptes » déjà déplié. « Noter un acompte » ouvre la feuille : le montant, le jour (« reçu aujourd'hui » ouvre le calendrier), puis la tuile du moyen. Touchez un acompte noté pour le corriger, ou « Retirer cet acompte ». Pour un client professionnel ou public, « La faire » sous l'acompte fait sa facture d'acompte : son numéro l'ouvre, et elle s'envoie comme une facture. Sur la facture des travaux, « La faire » reste sous l'acompte tant qu'elle n'est pas partie. Autant d'acomptes qu'il en faut, sans dépasser le dernier devis envoyé. « Créer la facture » les reprend cochés, chacun à son jour et son moyen. Un acompte qui a sa facture d'acompte ne se corrige ni ne se retire plus.</td>
 </tr>
 <tr>
 <td>Le client m'a donné un chèque pendant le chantier, je le note où</td>
-<td>Touchez le chevron à droite du nom du chantier, puis « Les acomptes » : la liste se déplie, avec son total. Dans Terminés, la ligne du chantier ouvre sa facture à créer, « Les acomptes » déjà déplié. « Noter un acompte » ouvre la feuille : le montant, le jour (« reçu aujourd'hui » ouvre le calendrier), puis la tuile du moyen. Touchez un acompte noté pour le corriger, ou « Retirer cet acompte ». Autant d'acomptes qu'il en faut, sans dépasser le dernier devis envoyé. « Créer la facture » les reprend cochés, chacun à son jour et son moyen.</td>
+<td>Touchez le chevron à droite du nom du chantier, puis « Les acomptes » : la liste se déplie, avec son total. Dans Terminés, la ligne du chantier ouvre sa facture à créer, « Les acomptes » déjà déplié. « Noter un acompte » ouvre la feuille : le montant, le jour (« reçu aujourd'hui » ouvre le calendrier), puis la tuile du moyen. Touchez un acompte noté pour le corriger, ou « Retirer cet acompte ». Pour un client professionnel ou public, « La faire » sous l'acompte fait sa facture d'acompte : son numéro l'ouvre, et elle s'envoie comme une facture. Sur la facture des travaux, « La faire » reste sous l'acompte tant qu'elle n'est pas partie. Autant d'acomptes qu'il en faut, sans dépasser le dernier devis envoyé. « Créer la facture » les reprend cochés, chacun à son jour et son moyen. Un acompte qui a sa facture d'acompte ne se corrige ni ne se retire plus.</td>
 </tr>
 <tr>
 <td>C'est quoi le bandeau agenda en pause en haut du planning</td>
@@ -1994,7 +1995,7 @@
 </tr>
 <tr>
 <td>Comment je justifie un achat avec le ticket</td>
-<td><em>« Terminés » dans la barre du bas, puis « Pour mon comptable ».</em> Sous « À justifier », touchez « Photographier le ticket » sur la ligne, puis « Scan automatique » ou « Photo ou fichier ». Le ticket gardé s'affiche : « Continuer », vérifiez les montants, puis « Ajouter aux achats » : le ticket rejoint sa ligne. Plusieurs pièces du même montant : Cause demande laquelle.</td>
+<td><em>« Terminés » dans la barre du bas, puis « Pour mon comptable ».</em> Sous « À justifier », touchez « Photographier le ticket » sur la ligne, puis « Scan automatique » ou « Photo ou fichier ». Le ticket gardé s'affiche : « Continuer », vérifiez les montants, puis « Ajouter aux achats » : le ticket rejoint sa ligne. Une pièce du même montant attend déjà : Cause la propose, touchez-la, ou « Ce n'est pas lui » pour en photographier une autre. À plusieurs, elle demande laquelle.</td>
 </tr>
 <tr>
 <td>J'ai perdu le ticket de caisse</td>
@@ -2042,11 +2043,11 @@
 </tr>
 <tr>
 <td>Comment je clôture mon dossier du mois</td>
-<td><em>« Terminés » dans la barre du bas, puis « Pour mon comptable ».</em> Sous « Le dossier », touchez « Arrêter mon dossier ici », choisissez la date « Au », touchez « Voir le dossier », puis « Arrêter et ranger ». « Corriger » ramène au dossier. Possible une fois toutes les lignes justifiées. Un dossier rangé ne change plus. Un dossier ne passe pas la fin de votre exercice : la date proposée s'y arrête.</td>
+<td><em>« Terminés » dans la barre du bas, puis « Pour mon comptable ».</em> Sous « Le dossier », touchez « Arrêter mon dossier ici », choisissez la date « Au », touchez « Voir le dossier », puis « Arrêter et ranger ». « Corriger » ramène au dossier. Possible une fois toutes les lignes justifiées. Un dossier rangé ne se retouche plus : ce que votre comptable y corrige s'y écrit, ou va au dossier suivant. Un dossier ne passe pas la fin de votre exercice : la date proposée s'y arrête.</td>
 </tr>
 <tr>
 <td>Je peux arrêter mon dossier après la fin de mon exercice</td>
-<td><em>« Terminés » dans la barre du bas, puis « Pour mon comptable ».</em> Sous « Le dossier », touchez « Arrêter mon dossier ici », choisissez la date « Au », touchez « Voir le dossier », puis « Arrêter et ranger ». « Corriger » ramène au dossier. Possible une fois toutes les lignes justifiées. Un dossier rangé ne change plus. Un dossier ne passe pas la fin de votre exercice : la date proposée s'y arrête.</td>
+<td><em>« Terminés » dans la barre du bas, puis « Pour mon comptable ».</em> Sous « Le dossier », touchez « Arrêter mon dossier ici », choisissez la date « Au », touchez « Voir le dossier », puis « Arrêter et ranger ». « Corriger » ramène au dossier. Possible une fois toutes les lignes justifiées. Un dossier rangé ne se retouche plus : ce que votre comptable y corrige s'y écrit, ou va au dossier suivant. Un dossier ne passe pas la fin de votre exercice : la date proposée s'y arrête.</td>
 </tr>
 <tr>
 <td>Où sont mes anciens dossiers arrêtés</td>
@@ -2063,6 +2064,10 @@
 <tr>
 <td>Mon comptable a rejeté des lignes</td>
 <td><em>« Terminés » dans la barre du bas, puis « Pour mon comptable », puis « Mes dossiers justifiés ».</em> Sur la carte « Correction demandée » de l'accueil, touchez « Corriger les lignes ». Chaque ligne « Rejetée par votre comptable » porte sa raison : justifiez-la de nouveau. Quand tout l'est, « Prévenir mon comptable ». Ses corrections arrivent d'elles-mêmes sur son lien.</td>
+</tr>
+<tr>
+<td>Mon comptable a corrigé un ticket, je veux le remettre comme avant</td>
+<td>En tête de « Mes dossiers », la carte verte dit qui a corrigé quoi. « Voir le ticket » ouvre sa photo ; « Remettre comme avant » rend la ligne telle qu'elle était. Si personne n'avait encore téléchargé le dossier, il est refait juste. Sinon il ne bouge plus, et la correction s'écrit dans le dossier suivant. La carte part quand vous arrêtez le suivant.</td>
 </tr>
 <tr>
 <td>Où est l'attestation signée par mon comptable</td>
@@ -2082,11 +2087,11 @@
 </tr>
 <tr>
 <td>Qu'est-ce que mon comptable voit</td>
-<td>Il reçoit un e-mail, l'ouvre, puis touche « Recevoir un code » : le code arrive par e-mail, sans mot de passe. Il lit vos dossiers arrêtés en PDF, Excel et FEC, sans rien modifier. Sous « Ce que votre comptable voit », « Tout, au fil des jours » lui montre aussi le dossier en cours ; « Les dossiers arrêtés seulement », rien avant l'arrêt. Ni vos devis, ni vos chantiers, ni vos fiches clients. « Ce qui a été téléchargé », dans « Votre comptable », dit qui a pris quel fichier.</td>
+<td>Il reçoit un e-mail, l'ouvre, puis touche « Recevoir un code » : le code arrive par e-mail, sans mot de passe. Il lit vos dossiers arrêtés en PDF, Excel et FEC, et peut y corriger une ligne : vous le voyez en tête de « Mes dossiers ». Sous « Ce que votre comptable voit », « Tout, au fil des jours » lui montre aussi le dossier en cours ; « Les dossiers arrêtés seulement », rien avant l'arrêt. Ni vos devis, ni vos chantiers, ni vos fiches clients. « Ce qui a été téléchargé », dans « Votre comptable », dit qui a pris quel fichier.</td>
 </tr>
 <tr>
 <td>Mon comptable peut voir le dossier en cours avant que je l'arrête</td>
-<td>Il reçoit un e-mail, l'ouvre, puis touche « Recevoir un code » : le code arrive par e-mail, sans mot de passe. Il lit vos dossiers arrêtés en PDF, Excel et FEC, sans rien modifier. Sous « Ce que votre comptable voit », « Tout, au fil des jours » lui montre aussi le dossier en cours ; « Les dossiers arrêtés seulement », rien avant l'arrêt. Ni vos devis, ni vos chantiers, ni vos fiches clients. « Ce qui a été téléchargé », dans « Votre comptable », dit qui a pris quel fichier.</td>
+<td>Il reçoit un e-mail, l'ouvre, puis touche « Recevoir un code » : le code arrive par e-mail, sans mot de passe. Il lit vos dossiers arrêtés en PDF, Excel et FEC, et peut y corriger une ligne : vous le voyez en tête de « Mes dossiers ». Sous « Ce que votre comptable voit », « Tout, au fil des jours » lui montre aussi le dossier en cours ; « Les dossiers arrêtés seulement », rien avant l'arrêt. Ni vos devis, ni vos chantiers, ni vos fiches clients. « Ce qui a été téléchargé », dans « Votre comptable », dit qui a pris quel fichier.</td>
 </tr>
 <tr>
 <td>Envoyer les jours travaillés de mes salariés au comptable</td>
@@ -2118,7 +2123,11 @@
 </tr>
 <tr>
 <td>Changer le numéro de compte d'une catégorie</td>
-<td><em>Réglages, puis « Numéros de compte ».</em> Ouvrez « Numéros de compte », touchez la catégorie, tapez le numéro, puis « Enregistrer ». « Reprendre le numéro proposé » revient à celui de Cause. Le patron les change, la facturation les lit. Ils partent dans le PDF, l'Excel et le FEC.</td>
+<td><em>Réglages, puis « Numéros de compte ».</em> Ouvrez « Numéros de compte », touchez la catégorie, tapez le numéro et son intitulé, puis « Enregistrer ». « Reprendre celui de Cause » revient au numéro proposé. Le patron les change, la facturation les lit. Ils partent dans le PDF, l'Excel et le FEC.</td>
+</tr>
+<tr>
+<td>Ne plus retenir la catégorie d'un fournisseur</td>
+<td><em>Réglages, puis « Numéros de compte ».</em> Dans « Numéros de compte », sous « Par fournisseur », touchez le fournisseur, puis « Ne plus retenir ». Elle ne sert qu'aux prochains tickets : ceux déjà rangés ne bougent pas.</td>
 </tr>
 <tr>
 <td>Reprendre les numéros de compte de mon comptable</td>
@@ -2126,11 +2135,27 @@
 </tr>
 <tr>
 <td>Facture de mon sous-traitant en autoliquidation</td>
-<td><em>« Terminés » dans la barre du bas, puis « Ma TVA à déclarer ».</em> Touchez « Scanner un ticket » ou « Écrire à la main », allumez « Autoliquidation », choisissez « Son taux », tapez le « Total hors taxe », puis « Ajouter aux achats ». Ma TVA l'ajoute à la collectée et dit la ligne de la déclaration. En franchise, vous la payez sans la déduire.</td>
+<td><em>« Terminés » dans la barre du bas, puis « Ma TVA à déclarer ».</em> Touchez « Scanner un ticket » ou « Écrire à la main », allumez « Autoliquidation », choisissez « Son taux », tapez le « Total hors taxe », touchez sous « Payé par » comment vous l'avez payé, puis « Ajouter aux achats ». Ma TVA l'ajoute à la collectée et dit la ligne de la déclaration. En franchise, vous la payez sans la déduire.</td>
 </tr>
 <tr>
 <td>Ajouter une facture fournisseur reçue en pdf</td>
-<td><em>« Terminés » dans la barre du bas, puis « Ma TVA à déclarer ».</em> Touchez « Scanner un ticket », puis « Photo ou fichier », et choisissez le PDF. Vérifiez les montants lus, puis « Ajouter aux achats ».</td>
+<td><em>« Terminés » dans la barre du bas, puis « Ma TVA à déclarer ».</em> Touchez « Scanner un ticket », puis « Photo ou fichier », et choisissez le PDF. Vérifiez les montants lus, touchez sous « Payé par » comment vous l'avez payé, ou « Pas encore payé », puis « Ajouter aux achats ».</td>
+</tr>
+<tr>
+<td>J'ai scanné deux fois le même ticket</td>
+<td><em>« Terminés » dans la barre du bas, puis « Ma TVA à déclarer ».</em> Sous le second, Cause demande « En double ? ». « Le même » n'en garde qu'un, « Un autre » garde les deux. La question est aussi dans « Pour mon comptable », sous « À justifier ». Tant que vous n'avez pas répondu, le second n'entre pas dans le dossier de votre comptable. Deux tickets d'un autre montant ne se comparent pas.</td>
+</tr>
+<tr>
+<td>J'ai un ticket sans mode de paiement dans mon dossier</td>
+<td><em>« Terminés » dans la barre du bas, puis « Pour mon comptable ».</em> Sous « À justifier », touchez sur sa carte comment vous l'avez payé : Chèque, Virement, Espèces, Carte, ou « Pas encore payé ». Il entre alors dans le dossier. Ma TVA le demande aussi, sous le ticket. Un ticket neuf ne s'enregistre plus sans « Payé par ». Le paiement dit ne se change plus.</td>
+</tr>
+<tr>
+<td>Ma facture de fournisseur n'est pas encore payée</td>
+<td>En ajoutant l'achat, ou sur sa carte « À justifier » pour une facture déposée chez son fournisseur, touchez « Pas encore payé » sous « Payé par » : il entre au dossier sans attendre. Il reste sous « À payer » dans « Pour mon comptable ». Le jour où vous le payez, touchez « Je l'ai payé », ou « Je l'ai payée » pour une facture, choisissez comment et la date, puis « Enregistrer ». Si le dossier est déjà arrêté, il ne change pas : le paiement s'écrit dans le suivant, avec la facture à côté. Une facture autoliquidée se note le jour où vous la payez.</td>
+</tr>
+<tr>
+<td>J'ai payé une facture de fournisseur, où je le dis</td>
+<td>En ajoutant l'achat, ou sur sa carte « À justifier » pour une facture déposée chez son fournisseur, touchez « Pas encore payé » sous « Payé par » : il entre au dossier sans attendre. Il reste sous « À payer » dans « Pour mon comptable ». Le jour où vous le payez, touchez « Je l'ai payé », ou « Je l'ai payée » pour une facture, choisissez comment et la date, puis « Enregistrer ». Si le dossier est déjà arrêté, il ne change pas : le paiement s'écrit dans le suivant, avec la facture à côté. Une facture autoliquidée se note le jour où vous la payez.</td>
 </tr>
 <tr>
 <td>Un client veut me payer 2000 euros en espèces</td>

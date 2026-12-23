@@ -251,13 +251,14 @@ type AchatAEnregistrer = ChiffresDeLAchat & {
 };
 
 async function insererAchat(tx: DbOrTx, ctx: Ctx, data: AchatAEnregistrer & { factureRecueId?: string }) {
-  const retenue = await categoriesRetenuesPar(tx);
+  const retenue = (await categoriesRetenuesPar(tx))(data.fournisseur, "sortie");
   const [row] = await tx
     .insert(achatsTva)
     .values({
       entrepriseId: ctx.entrepriseId,
       ...(await chiffresDeLAchat(tx, ctx, data)),
-      categorieComptable: retenue(data.fournisseur, "sortie"),
+      categorieComptable: retenue,
+      categorieRetenue: retenue !== null,
       photoCle: data.photoCle ?? null,
       photoNetteCle: data.photoNetteCle ?? null,
       lignesImprimees: data.lignesImprimees ?? null,
@@ -285,7 +286,7 @@ export async function creerAchatTva(ctx: Ctx, data: AchatAEnregistrer) {
  * celui du dépôt, le seul qu'elle porte (sa date imprimée ne se lit pas). Ses
  * chiffres et sa nature, `achatDeLaFacture`. Sa pièce est une copie de
  * son fichier parmi les tickets : partagée, l'effacement de l'un purgerait le
- * fichier de l'autre (`FICHIERS_PAR_TABLE`), et la route d'un ticket ne sert
+ * fichier de l'autre (`fichiersQuiPartentAvec`), et la route d'un ticket ne sert
  * que le dossier des tickets (`photoDuTicket`).
  */
 export async function entrerLaFactureAuxAchats(
@@ -472,13 +473,13 @@ export async function poserCategorieDuTicket(ctx: Ctx, id: string, cle: CleCompt
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, (tx) => rangerLAchat(tx, lePatron(ctx), id, cle));
 }
 
-/** Le même geste, pour le patron comme pour sa comptable, qu'un dossier arrêté n'arrête pas. */
-export async function rangerLAchat(tx: DbOrTx, auteur: AuteurDeLaCorrection, id: string, cle: CleCompta | null): Promise<{ ok: true } | Refus> {
+/** Le même geste, pour le patron comme pour sa comptable, qu'un dossier arrêté n'arrête pas. `retenue` : « Toujours » le range, et personne d'autre. */
+export async function rangerLAchat(tx: DbOrTx, auteur: AuteurDeLaCorrection, id: string, cle: CleCompta | null, retenue = false): Promise<{ ok: true } | Refus> {
   return surLAchat(tx, auteur, id, async (ticket) => {
     if (cle !== null && !categoriesDuSens("sortie").includes(cle)) return { ok: false as const, raison: "Cette catégorie va à l'argent qui entre." };
     const place = await etatDuTicket(tx, ticket);
     if (place.fige && auteur.comptable === null) return { ok: false as const, raison: ACHAT_ARRETE };
-    await retoucher(tx, place, id, { categorieComptable: cle });
+    await retoucher(tx, place, id, { categorieComptable: cle, categorieRetenue: retenue });
     return { ok: true as const };
   });
 }
@@ -773,7 +774,7 @@ export async function questionsDeDouble(ctx: Ctx, montres: readonly string[]): P
  * (`paiementQuiPasse`) et sa photo.
  * Le ticket scanné deux fois, dont le second seul disait « Carte », ne doit pas
  * le redemander. La photo change d'achat sans se partager : l'effacement de
- * l'un purgerait le fichier de l'autre (`FICHIERS_PAR_TABLE`).
+ * l'un purgerait le fichier de l'autre (`fichiersQuiPartentAvec`).
  */
 export async function trancherLeDouble(
   ctx: Ctx,

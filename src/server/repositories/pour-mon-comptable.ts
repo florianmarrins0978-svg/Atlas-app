@@ -1,5 +1,5 @@
 import { and, asc, eq, gt, gte, inArray, isNotNull, isNull, lte, min, or, sql, type SQL } from "drizzle-orm";
-import type { PgUpdateSetSource } from "drizzle-orm/pg-core";
+import type { AnyPgColumn, PgUpdateSetSource } from "drizzle-orm/pg-core";
 import { withEntreprise } from "../db/with-entreprise";
 import type { DbOrTx } from "../db/client";
 import { achatsDistincts, achatsTva, devisRecus, factures, mouvementsBancaires, paiementsFacture, reglementsRetires, societesAchat, virementsRecus } from "../db/schema";
@@ -89,6 +89,8 @@ export type TicketDeLaLigne = {
   modifieLe: Date;
   /** La catégorie du comptable qu'il a choisie pour le ticket entré seul (migration 0247), `null` s'il n'a rien choisi. */
   categorieChoisie: CleCompta | null;
+  /** Posée par « Toujours pour ce fournisseur », et par personne : elle suit ce que Cause retient (migration 0259). */
+  categorieRetenue: boolean;
   /** L'achat est la facture déposée sur la fiche d'un fournisseur (migration 0248) : il se dit « Facture » (`motDuTicket`). */
   facture: boolean;
 };
@@ -140,6 +142,8 @@ export type LigneDuReleve = {
   justifieLe: Date | null;
   /** La catégorie du comptable que le patron a choisie (migration 0200), `null` s'il n'a rien choisi. */
   categorieChoisie: CleCompta | null;
+  /** Posée par « Toujours pour ce fournisseur », et par personne : elle suit ce que Cause retient (migration 0259). */
+  categorieRetenue: boolean;
   /** Quand la banque l'a donnée : arrivée après un arrêt, elle va au dossier suivant (`dansLeDossier`). */
   saisiLe: Date;
   /**
@@ -199,6 +203,7 @@ export function ticketDeLaLigne(t: typeof achatsTva.$inferSelect): TicketDeLaLig
     regle: t.payeLe && t.payeNoteLe ? { jour: t.payeLe, saisiLe: t.payeNoteLe, corrigeLe: t.payeCorrigeLe } : null,
     modifieLe: t.updatedAt,
     categorieChoisie: estCleCompta(t.categorieComptable) ? t.categorieComptable : null,
+    categorieRetenue: t.categorieRetenue,
     facture: t.factureRecueId !== null,
   };
 }
@@ -384,6 +389,7 @@ async function completer(tx: DbOrTx, lignes: (typeof mouvementsBancaires.$inferS
       // (`relierTicket`) : un seul choix par entrée, et « Reprendre celle que
       // dit la pièce » ne retombe sur rien.
       categorieChoisie: estCleCompta(l.categorieComptable) ? l.categorieComptable : null,
+      categorieRetenue: l.categorieRetenue,
       saisiLe: l.createdAt,
       origine: "banque" as const,
       // Sa pièce la justifie ou non ; son paiement, c'est elle.
@@ -537,6 +543,7 @@ export function ligneDuTicketSeul(t: TicketSeul, f: FenetreDuDossier, attentes: 
     // ou au paiement tel qu'il l'a dit : l'un ne remet pas l'autre à vérifier.
     justifieLe: paye && regle ? (regle.corrigeLe ?? regle.saisiLe) : t.ticket.modifieLe,
     categorieChoisie: t.ticket.categorieChoisie,
+    categorieRetenue: t.ticket.categorieRetenue,
     saisiLe: t.entree.ecrit !== "achat" && t.placer.regle ? t.placer.regle.saisiLe : t.ticket.entreLe,
     origine: "ticket",
     attente: attentes.get(t.ticket.id) ?? null,
@@ -879,6 +886,15 @@ export function relierTicket(ctx: Ctx, mouvementId: string, achatId: string, par
   return poser(ctx, mouvementId, parLeTicket(achatId, par, malgreEcart));
 }
 
+/**
+ * La catégorie choisie sur la ligne vaut avant celle de son ticket ; celle que
+ * « Toujours » y a posée, non : le nom du ticket se lit mieux qu'un libellé de
+ * banque, et le patron a pu le ranger lui-même.
+ */
+const deLaLigneOuDuTicket = (achatId: string, deLaLigne: AnyPgColumn, duTicket: AnyPgColumn) => sql`(
+  select case when ${mouvementsBancaires.categorieComptable} is null or (${mouvementsBancaires.categorieRetenue} and ${achatsTva.categorieComptable} is not null) then ${duTicket} else ${deLaLigne} end
+  from ${achatsTva} where ${achatsTva.id} = ${achatId})`;
+
 const parLeTicket = (achatId: string, par: "atlas" | "patron", malgreEcart: boolean): JustificationAPoser => ({
   valeurs: {
     ...VIDE,
@@ -886,7 +902,8 @@ const parLeTicket = (achatId: string, par: "atlas" | "patron", malgreEcart: bool
     achatId,
     reliePar: par,
     justifieLe: new Date(),
-    categorieComptable: sql`coalesce(${mouvementsBancaires.categorieComptable}, (select ${achatsTva.categorieComptable} from ${achatsTva} where ${achatsTva.id} = ${achatId}))`,
+    categorieComptable: deLaLigneOuDuTicket(achatId, mouvementsBancaires.categorieComptable, achatsTva.categorieComptable),
+    categorieRetenue: deLaLigneOuDuTicket(achatId, mouvementsBancaires.categorieRetenue, achatsTva.categorieRetenue),
   },
   seulementSiLibre: par === "atlas",
   controle: async (ligne, tx) => {
@@ -1034,8 +1051,8 @@ export async function poserCategorie(ctx: Ctx, mouvementId: string, cle: CleComp
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, (tx) => rangerLaLigne(tx, lePatron(ctx), mouvementId, cle));
 }
 
-/** Le même geste, pour le patron comme pour sa comptable. */
-export function rangerLaLigne(tx: DbOrTx, auteur: AuteurDeLaCorrection, mouvementId: string, cle: CleCompta | null): Promise<Fait> {
+/** Le même geste, pour le patron comme pour sa comptable. `retenue` : comme `rangerLAchat`. */
+export function rangerLaLigne(tx: DbOrTx, auteur: AuteurDeLaCorrection, mouvementId: string, cle: CleCompta | null, retenue = false): Promise<Fait> {
   return surUneLigne(tx, auteur, mouvementId, [], async (ligne): Promise<Fait> => {
     if (!ligne) return { ok: false, raison: "Cette ligne n'existe pas." };
     const refus = await refusDeLaLigneArretee(tx, auteur, ligne);
@@ -1043,7 +1060,7 @@ export function rangerLaLigne(tx: DbOrTx, auteur: AuteurDeLaCorrection, mouvemen
     if (cle !== null && !categoriesDuSens(ligne.sens).includes(cle)) {
       return { ok: false, raison: ligne.sens === "sortie" ? "Cette catégorie va à l'argent qui entre." : "Cette catégorie va à l'argent qui sort." };
     }
-    await retoucherLaLigne(tx, ligne, { categorieComptable: cle });
+    await retoucherLaLigne(tx, ligne, { categorieComptable: cle, categorieRetenue: retenue });
     return { ok: true };
   });
 }
@@ -1086,7 +1103,7 @@ export function remettreLaLigne(tx: DbOrTx, auteur: AuteurDeLaCorrection, mouvem
  * (`etatDeVerification`), comme un ticket (`retoucher`) ; dans celui en cours,
  * rien ne s'ajoute à ce qu'elle a déjà vu passer (`enCoursDepuis`).
  */
-async function retoucherLaLigne(tx: DbOrTx, ligne: LigneEnBase, valeurs: Pick<PgUpdateSetSource<typeof mouvementsBancaires>, "categorieComptable" | "tvaLue">): Promise<void> {
+async function retoucherLaLigne(tx: DbOrTx, ligne: LigneEnBase, valeurs: Pick<PgUpdateSetSource<typeof mouvementsBancaires>, "categorieComptable" | "categorieRetenue" | "tvaLue">): Promise<void> {
   const rangee = (await dossierQuiRange(tx, ligne.jour, ligne.createdAt)) !== null;
   await tx
     .update(mouvementsBancaires)

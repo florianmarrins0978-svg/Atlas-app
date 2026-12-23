@@ -45,15 +45,15 @@ Ses messages du 23 décembre 2026, mot pour mot :
 
 | Liste | Commande | Nombre |
 |---|---|---|
-| fichiers de `src/` changés par ce lot | `git diff --name-only ed3452dec -- src` | 73 |
+| fichiers de `src/` changés par ce lot | `git diff --name-only ed3452dec -- src` | 76 |
 | ce qui écrit un achat, une ligne de banque ou un dossier | `grep -rnE '\.(update\|insert\|delete)\((achatsTva\|mouvementsBancaires\|dossiersComptables)\)' src --include=*.ts` | 15, lus un par un : aucun ne change une entrée arrêtée hors de `enRectifiant` |
-| les gestes qui passent par la trace | `grep -rnE '(lePatronRectifie\|enRectifiant\|surUnAchat\|surLaLigne)\(' src --include=*.ts` | 13 |
+| les gestes qui passent par la trace | `grep -rnE '(lePatronRectifie(LeVirement)?\|enRectifiant\|surUnAchat\|surLAchat\|surUneLigne\|relierLeVirement)\(' src --include=*.ts` | 29 |
 | ce qui fait sortir un dossier | `grep -rn 'sortirLeDossier(\|sortirLesDossiers(' src --include=*.ts` | 9 : ses deux portes, ses deux téléchargements à elle, l'attestation, l'arrêt du suivant, Mes données |
-| les additions de Ma TVA | `grep -rnE 'tvaDeLaPeriode(Courante)?\(' src --include=*.ts --include=*.tsx` | 5 |
-| les feuilles partagées et leurs montages | `grep -rnE '<(CorrigeParMonComptable\|ParFournisseur\|FeuilleDuCompte\|FeuilleDesCategories\|PieceEnFeuille\|Corriger\|FeuilleDeCorrection)\b' src --include=*.tsx` | 11 |
+| les lectures de Ma TVA | `grep -rnE '(tvaDeLaPeriode(Courante)?\|tvaDesAchats)\(' src --include=*.ts --include=*.tsx` | 9 |
+| les feuilles partagées et leurs montages | `grep -rnE '<(CorrigeParMonComptable\|ParFournisseur\|FeuilleDuNumero\|FeuilleDesCategories\|PieceEnFeuille)\b' src --include=*.tsx` | 8 |
 | les actions ouvertes à la comptable | `grep -rnE 'direDepuisSonEcran\(\|corrigerDepuisSonEcran\(' src/app --include=*.ts` | 6, dont quatre actions et les deux gestes communs |
 | la promesse devenue fausse | `git grep -n 'Rien ne se modifie\|sans rien modifier' ed3452dec -- src` | 3 : l'écran, sa fiche et la preuve de la fiche ; 0 aujourd'hui |
-| les fichiers d'écran touchés | `git diff --name-only ed3452dec -- src/app` | 30 |
+| les fichiers d'écran touchés | `git diff --name-only ed3452dec -- src/app` | 31 |
 | les écrans que le lot atteint | `npm run niveau` | 87 adresses, niveau 3 (« une migration ») |
 | les suites navigateur qui ouvrent un écran touché | `grep -rln 'termines/tva\|termines/comptable\|comptable/clients\|reglages/comptes\|/comptable/' scripts --include=*e2e.ts` | 33 |
 
@@ -65,10 +65,13 @@ Ses messages du 23 décembre 2026, mot pour mot :
 | le dossier suivant écrit la différence | `grep -rnE 'ecrituresDuDossier\(' src` : 3, une seule composition | l'arrêt, l'aperçu, la version refaite | `test-dossiers-comptables-db` (40), `test-dossier-simule-db` (19), `test-dossier-deux-mois-db` (16), `test-ecritures-correctives` (27), `test-dossier-comptable-pdf` (31), `test-fec-au-hasard` |
 | un dossier « sorti » | `grep -rn 'fichiersDuDossierArrete(' src` : 5 | les téléchargements des deux côtés, le .zip, Mes données, l'attestation | `test-acces-comptables-db` (34), `test-export-entreprise`, `test-attestation-comptable-db` (9), `test-retention-effacement` (24), `test-acces-comptable-e2e` (16) |
 | la correction par la comptable | `grep -rnE 'poserVerdictParJeton\(\|poserVerdictAuCabinet\(' src` : la même porte que son verdict | le lien et son espace | `test-corriger-chez-la-comptable-db` (12), `test-corriger-chez-la-comptable-e2e` (9), `test-actions-gardees-db`, `test-ecritures-declarees`, `test-verification-comptable-e2e` (15), `test-retour-comptable-e2e` (8) |
-| les numéros et intitulés de compte | `grep -rn 'libelleDuCompte(' src` : une seule règle | `grep -rn '<FeuilleDuCompte' src` : Réglages et son écran | `test-numeros-du-comptable-e2e` (4), `test-corriger-chez-la-comptable-e2e` |
-| Ma TVA | `grep -rn 'listerAchatsTva(' src` : 2, il reste à la recherche de tickets de l'assistant | `grep -rnE 'tvaDeLaPeriode(Courante)?\(' src` : Ma TVA, ses deux calculettes, la carte de Terminés | `test-apres-l-arret` (8), `test-achats-tva-repo` (16), `test-achats-autoliquides-db` (6), `test-tva-calculette-e2e` (5), `test-tva-en-tete-e2e` (11), `test-tva-multiple-e2e` (9), `test-periodicite-tva-e2e` (9) |
+| les numéros et intitulés de compte | `grep -rn 'libelleDuCompte(' src` : une seule règle | `grep -rn '<FeuilleDuNumero' src` : Réglages et son écran | `test-numeros-du-comptable-e2e` (4), `test-corriger-chez-la-comptable-e2e` |
+| Ma TVA | `grep -rn 'listerAchatsTva(' src` : 2, il reste à la recherche de tickets de l'assistant | `grep -rnE '(tvaDeLaPeriode(Courante)?\|tvaDesAchats)\(' src` : Ma TVA, ses deux calculettes, la carte de Terminés | `test-apres-l-arret` (8), `test-achats-tva-repo` (16), `test-achats-autoliquides-db` (6), `test-tva-calculette-e2e` (5), `test-tva-en-tete-e2e` (11), `test-tva-multiple-e2e` (9), `test-periodicite-tva-e2e` (9) |
 | l'attestation périmée par une correction | `grep -rn 'attestationAJour(' src` : 2, la règle et sa lecture | Mes dossiers, le lien, l'accueil | `test-attestation-comptable-db` (9, vue rouge sans la correction), `test-attestation-comptable-e2e` (7) |
-| les migrations 0258 et 0259 | `grep -rln 'rectifications\|dossiers_refaits\|categories_retenues' drizzle/*.sql` : elles seules | `npx tsc --noEmit` tient chaque lecture du schéma | `test-migrations-sous-rls`, `test-retention-effacement`, `test-fermeture-compte-db` (30) ; elles ajoutent, ne réécrivent rien |
+| « Toujours », et ce qui le défait | `grep -rn 'categorieRetenue' src` : les deux entrées (ticket, ligne de banque), les deux rangements, et relier un ticket | `grep -rnE '(rangerLAchat\|rangerLaLigne\|relierTicket)\(' src` : la catégorie du patron, celle de sa comptable, le Check up | `test-corriger-chez-la-comptable-db` (13, quatre vus rouges avant), `test-sans-banque-la-suite-db`, `test-pour-mon-comptable-db`, `test-banque-db` (14) |
+| les fichiers d'un compte effacé | `grep -rn 'fichiersQuiPartentAvec(' src` : une seule liste, celle des fichiers rangés | la purge d'un compte fermé | `test-objets-stockes`, `test-fermeture-compte-db` (30) |
+| les feuilles sorties de `Releve.tsx` et `NumerosDeCompte.tsx` | la ligne des feuilles partagées, au-dessus | le relevé du patron, ses réglages, l'écran de sa comptable | `test-pour-mon-comptable-e2e` (15), `test-numeros-du-comptable-e2e` (4), `test-corriger-chez-la-comptable-e2e` (9) |
+| les migrations 0258 et 0259 | `grep -rln 'rectifications\|dossiers_refaits\|categories_retenues' drizzle/*.sql` : elles seules | `npx tsc --noEmit` tient chaque lecture du schéma | `test-migration-0259-base-habitee` (5, vu rouge sans la valeur par défaut), `test-migrations-sous-rls`, `test-retention-effacement` ; elles ajoutent, et une seule valeur s'écrit sur l'existant : un dossier arrêté avant elles est tenu pour sorti |
 | l'effacement d'un dossier d'essai | `grep -rln 'DELETE FROM dossiers_comptables' scripts` : 3, l'outil commun, et deux suites dont le dossier ne porte aucune correction | `grep -rln '_effacer-les-dossiers' scripts` : 8 | les huit suites, au navigateur |
 
 ## Les contrôles
@@ -77,11 +80,29 @@ EN_ATTENTE
 
 ## La revue indépendante
 
-EN_ATTENTE
+Le skill `revue-des-oublis`, une fois le code écrit : un second agent, en lecture seule, qui n'a vu ni la conversation ni les conclusions de ce document. Quinze trouvailles, relues une par une dans le code.
+
+| | Ce qu'elle a trouvé | Ce qui en a été fait |
+|---|---|---|
+| 1 | les trois fichiers d'un dossier refait restaient au stockage après l'effacement d'un compte | **corrigé à la racine** : la purge tenait sa propre liste des fichiers, à côté de `src/lib/objets-stockes.ts` ; elle est partie, une seule reste (`fichiersQuiPartentAvec`) |
+| 2 | sa comptable lisait l'empreinte d'un fichier qui se refait quand elle signe | corrigé : tant qu'une correction attend, l'écran dit que l'empreinte se pose à la signature |
+| 3 | le fournisseur d'un ticket payé par la banque n'avait pas de crayon, alors que son nom part au FEC | corrigé (`ceQuiSeCorrige`) |
+| 4 | « Remettre comme avant » laissait rangés les tickets que « Toujours » avait rangés, et effaçait ce qu'une autre ligne retenait | **corrigé à la racine** : l'entrée garde que personne ne l'a choisie, et chaque ligne garde ce qu'elle a demandé ; retenir et défaire passent par le même geste (`suivreCeQuiEstRetenu`). En le corrigeant, trouvé aussi : reliée à un ticket rangé à la main, une ligne de banque gardait la catégorie que Cause y avait posée. Corrigé |
+| 5 | la migration 0259 écrit sur les dossiers déjà arrêtés, sans suite sur une base habitée | la suite existe : `scripts/test-migration-0259-base-habitee.ts` |
+| 6 | un commentaire disait que l'aperçu n'écrit rien | corrigé : il ferme le dossier d'avant quand celui-ci ne peut plus se refaire |
+| 7 | l'assistant répondait encore « un dossier rangé ne change plus » | corrigé, dans la fiche et dans `docs/assistant-questions-reponses.md` |
+| 8 | cinq phrases périmées dans `ARCHITECTURE.md` et `HANDOVER.md` | corrigées |
+| 9, 10, 11 | trois commandes de ce document ne listaient pas ce qu'elles annonçaient, dont une à cause d'un composant qui portait le nom d'un autre | corrigées ; le composant neuf s'appelle `FeuilleDuNumero` |
+| 12 | vingt suites navigateur sur trente-trois sans mention | les trente-trois sont jouées : « Les contrôles » |
+| 13 | aucun écran dit regardé | « Les écrans regardés », plus bas |
+| 14 | pas de page `.html` | faite |
+| 15 | dans le dossier en cours, sa comptable lit et ne corrige pas, quand la planche annonçait le même panneau | **laissé ouvert** : elle corrige ce qu'il a arrêté ; corriger pendant qu'il saisit encore est un autre choix, à lui |
+
+**Ce qu'elle n'a pas pu vérifier** : elle n'a joué aucune suite ni ouvert aucun écran. Les trouvailles 1 à 4 se lisaient dans le code ; les 2, 3 et 4 ont été vues rouges sur le code d'avant, puis vertes.
 
 ## La mesure
 
-- trouvé par la revue : 0
+- trouvé par la revue : 14
 - trouvé par le patron après livraison : 0
 
 ## Ce qui reste ouvert

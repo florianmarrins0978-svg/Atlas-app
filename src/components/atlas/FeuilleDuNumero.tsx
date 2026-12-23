@@ -14,7 +14,7 @@ import { avisSurLeNumero, compteSuggere, intituleDuCompte, libelleDuCompte, lire
  * Tant qu'il n'est pas tapé, l'intitulé suit le numéro : « Entretien et
  * réparations » resté sous un 6068 nommerait le mauvais compte.
  */
-export default function FeuilleDuCompte({
+export default function FeuilleDuNumero({
   cle,
   comptes,
   porte,

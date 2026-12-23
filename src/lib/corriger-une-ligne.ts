@@ -43,7 +43,7 @@ export function ceQuiSeCorrige(l: LigneACorriger, e: Pick<EtatEcrit, "cle" | "tv
   if (e.cle === "fournisseurs") return RIEN;
   const range = categoriesDuSens(l.sens).includes(e.cle) && !x.aJustifier;
   return {
-    fournisseur: l.origine === "ticket" ? (l.ticket?.fournisseur ?? null) : null,
+    fournisseur: l.justification === "ticket" ? (l.ticket?.fournisseur ?? null) : null,
     montant: montantACorriger(l, e, x.franchise),
     categorie: range,
     compte: !x.aJustifier,

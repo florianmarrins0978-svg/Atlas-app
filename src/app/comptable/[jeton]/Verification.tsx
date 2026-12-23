@@ -143,7 +143,7 @@ export default function Verification({
   comptes: ComptesDeLEntreprise;
   /** Ses trois fichiers ont quitté Cause : une correction part au dossier suivant. */
   sorti: boolean;
-  dossier: { du: string; au: string; empreinte: string };
+  dossier: { du: string; au: string; empreinte: string | null };
   /** La dernière attestation signée sur ce dossier, et si le dossier n'a pas bougé depuis. */
   attestation: { conclusion: Conclusion; signee: string; aJour: boolean } | null;
   /** « Renvoyé le 27 octobre. », le dernier renvoi à corriger, ou rien. */

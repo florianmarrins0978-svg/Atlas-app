@@ -118,6 +118,13 @@ test("les comptes se font sur les verdicts, et les rejets s'écrivent avec leur 
   assert.ok(c.empreinte.startsWith("Empreinte du dossier 9f3c21ab 7d40e8b5"));
 });
 
+test("des corrections attendent : l'empreinte se pose à la signature, aucune autre ne se lit avant", () => {
+  const lu = lireLaSaisie({ conclusion: "conforme", observations: null, signataire: SIGNATAIRE });
+  assert.ok(lu.ok);
+  const c = contenuDeLAttestation({ entreprise: "A", du: "2026-01-01", au: "2026-01-31", conclusion: "conforme", observations: null, lignes: LIGNES, signataire: lu.valeur.signataire, signeLe: "2026-02-01", empreinteDuDossier: null });
+  assert.equal(c.empreinte, "Empreinte du dossier posée à la signature, vos corrections comprises");
+});
+
 test("une seule ligne ne s'écrit pas « les 1 lignes »", () => {
   const lu = lireLaSaisie({ conclusion: "conforme", observations: null, signataire: SIGNATAIRE });
   assert.ok(lu.ok);

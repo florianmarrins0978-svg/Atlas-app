@@ -208,7 +208,8 @@ export function contenuDeLAttestation(d: {
   lignes: LigneAttestee[];
   signataire: Signataire;
   signeLe: string;
-  empreinteDuDossier: string;
+  /** `null` : ses fichiers se refont à la signature, avec les corrections qui attendent. */
+  empreinteDuDossier: string | null;
 }): ContenuAttestation {
   const rejetees = d.lignes.filter((l) => l.verdict === "rejete");
   const n = d.lignes.length;
@@ -233,7 +234,7 @@ export function contenuDeLAttestation(d: {
     signataire: lignesDuSignataire(d.signataire),
     fait: `Fait le ${jourDeLettre(d.signeLe)}`,
     pied: "Cette attestation porte sur les justificatifs présentés dans Cause. Elle ne certifie pas les comptes.",
-    empreinte: `Empreinte du dossier ${enGroupes(d.empreinteDuDossier)}`,
+    empreinte: d.empreinteDuDossier === null ? "Empreinte du dossier posée à la signature, vos corrections comprises" : `Empreinte du dossier ${enGroupes(d.empreinteDuDossier)}`,
   };
 }
 

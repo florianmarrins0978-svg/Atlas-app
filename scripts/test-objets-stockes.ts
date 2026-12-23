@@ -22,7 +22,7 @@
 
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { COLONNES_OBJET, colonnesOuUneAbsenceEstGrave, requeteDesCles } from "../src/lib/objets-stockes";
+import { COLONNES_OBJET, colonnesOuUneAbsenceEstGrave, fichiersQuiPartentAvec, requeteDesCles } from "../src/lib/objets-stockes";
 
 let echecs = 0;
 function essai(nom: string, fn: () => void) {
@@ -136,6 +136,12 @@ function main() {
       "La liste réclame des colonnes qui n'existent plus. Le contrôle de " +
         "cohérence échouerait à l'exécution, sur un défaut qui n'en est pas un."
     );
+  });
+
+  essai("un compte effacé emporte ses fichiers, sauf ceux que l'entreprise porte encore", () => {
+    assert.deepEqual(fichiersQuiPartentAvec("dossiers_refaits"), ["fichier_cle", "excel_cle", "fec_cle"]);
+    assert.deepEqual(fichiersQuiPartentAvec("devis"), ["pdf_storage_key"]);
+    assert.deepEqual(fichiersQuiPartentAvec("factures"), ["pdf_storage_key"]);
   });
 
   essai("chaque entrée dit CE QUE C'EST, en français", () => {

@@ -12,6 +12,7 @@ import { cartesDeMonComptable, dossierAVerifierAuCabinet, dossierParJeton, parLe
 import { corrigerLaLigne, direOuSEcritLaCorrection } from "../src/server/corrections-du-comptable";
 import { corrigerAchatAction, supprimerAchatAction } from "../src/app/termines/tva/actions";
 import { emporterLeDossier, regarderLeDossier } from "../src/server/dossier-comptable";
+import type { CleCompta } from "../src/lib/categories-comptables";
 import type { CorrectionDemandee } from "../src/lib/corriger-une-ligne";
 import { fermerLimiteur } from "../src/server/rate-limit";
 import { pool } from "../src/server/db/client";
@@ -55,7 +56,7 @@ const categorieDuTicket = async (ctx: Ctx, id: string) => (await enBase(ctx, id)
 
 const corriger = (jeton: string, ligne: string, c: CorrectionDemandee) => corrigerLaLigne(parLeLien(jeton, new Date()), ligne, c);
 const montant = (total: string, tva: string): CorrectionDemandee => ({ quoi: "montant", total, tva });
-const ranger = (cle: "entretien" | "assurances" | "materiaux", toujours = false): CorrectionDemandee => ({ quoi: "categorie", cle, toujours });
+const ranger = (cle: CleCompta, toujours = false): CorrectionDemandee => ({ quoi: "categorie", cle, toujours });
 
 /** Ce que l'écran dit d'une correction, l'espace insécable des euros rendue simple. */
 const dit = (mots: readonly string[] | undefined) => (mots ?? []).map((m) => m.replace(/\s/g, " "));
@@ -77,6 +78,9 @@ async function main() {
     const avant = await ligne(arrete.jeton, ticket);
     assert.deepEqual(avant.ecrite.seCorrige.montant, { total: 148, tva: 24.67, regle: { taux: 20, part: 1 } });
     assert.equal(avant.ecrite.correction, null);
+    const empreinte = async () => (await dossierParJeton(arrete.jeton))!.empreinte;
+    const alArret = await empreinte();
+    assert.ok(alArret);
 
     assert.deepEqual(await corriger(arrete.jeton, ticket, montant("48,00", "8,00")), { ok: true, ou: "refaits" });
     const apres = await ligne(arrete.jeton, ticket);
@@ -85,11 +89,16 @@ async function main() {
     assert.deepEqual(dit(mots), ["48,00 € au lieu de 148,00 €", "TVA 8,00 € au lieu de 24,67 €"]);
     assert.deepEqual(reste, { par: "comptable", ou: "arrete", auChoix: false });
 
+    // L'attestation qu'elle relit ne cite pas l'empreinte d'un fichier qui va changer.
+    assert.equal(await empreinte(), null);
+
     // Personne ne l'a emporté : le regarder le montre juste, l'emporter le range juste, le suivant n'en dit rien.
     assert.ok(serre(await texteDuPdf((await regarderLeDossier(ctx, arrete.id))!.contenu)).includes("48,00€"));
     assert.deepEqual(comptes(await emporte(ctx, arrete.id)), { "44566": 18, "512": -108, "601": 90 });
     assert.deepEqual(await sortie(ctx, arrete.id), { sorti: true, refait: true });
     assert.deepEqual(od((await courant(ctx)).fec), []);
+    // Une fois refait, l'empreinte est celle des fichiers partis.
+    assert.ok((await empreinte()) && (await empreinte()) !== alArret);
   });
 
   await test("les refus se disent, et rien ne bouge : une TVA plus grande que le total, un montant illisible, une ligne d'ailleurs, un lien mort", async () => {
@@ -206,11 +215,39 @@ async function main() {
     assert.deepEqual([await categorieDuTicket(ctx, deja), await categorieDuTicket(ctx, range), await categorieDuTicket(ctx, neuf)], ["entretien", "assurances", "entretien"]);
     assert.equal((await ligneDe(ctx, "GARAGE DU PONT", ...COURANT)).categorieChoisie, "entretien");
 
+    // Reliée à un ticket rangé à la main, la ligne de la banque prend ce choix-là, pas celui que Cause a posé.
+    const aLaMain = await acheter({ fournisseur: "Garage du Pont", date: j(-1), ttc: "80", tva: "13,33", moyen: "carte" });
+    assert.ok((await poserCategorieDuTicket(ctx, aLaMain, "assurances")).ok);
+    assert.ok((await relierTicket(ctx, (await ligneDe(ctx, "GARAGE DU PONT", ...COURANT)).id, aLaMain, "patron")).ok);
+    assert.equal((await ligneDe(ctx, "GARAGE DU PONT", ...COURANT)).categorieChoisie, "assurances");
+
     const [retenue] = await listerLesRetenues(ctx);
     assert.deepEqual([retenue!.fournisseur, retenue!.categorie, retenue!.par], ["Garage du Pont", "entretien", "votre comptable"]);
     await nePlusRetenir(ctx, retenue!.id);
     const apres = await acheter({ fournisseur: "Garage du Pont", date: j(-1), ttc: "6", tva: "1", moyen: "carte" });
     assert.deepEqual([await categorieDuTicket(ctx, apres), await categorieDuTicket(ctx, neuf)], [null, "entretien"]);
+  });
+
+  await test("« Remettre comme avant » défait tout ce que « Toujours » a fait : les tickets que Cause a rangés seule reviennent, ceux rangés à la main restent, et ce qu'une autre ligne retenait vaut à nouveau", async () => {
+    const ctx = await atelier("Toujours Remis");
+    const garage = (jours: number) => acheter({ fournisseur: "Garage du Pont", date: j(jours), ttc: "60", tva: "10", moyen: "carte" });
+    const [un, deux] = [await garage(-20), await garage(-15)];
+    const arrete = await arreter(ctx, DEUX);
+    const [deja, aLaMain] = [await garage(-5), await garage(-4)];
+    assert.ok((await poserCategorieDuTicket(ctx, aLaMain, "entretien")).ok);
+    const remettre = async (id: string) => assert.ok((await corrigerLaLigne(parLePatron(ctx, arrete.id, {}), id, { quoi: "remettre" }))?.ok);
+
+    assert.ok((await corriger(arrete.jeton, un, ranger("entretien", true)))?.ok);
+    const neuf = await garage(-1);
+    const rangees = async () => [await categorieDuTicket(ctx, deja), await categorieDuTicket(ctx, neuf), await categorieDuTicket(ctx, aLaMain), (await listerLesRetenues(ctx)).map((r) => r.categorie)];
+    assert.deepEqual(await rangees(), ["entretien", "entretien", "entretien", ["entretien"]]);
+    assert.ok((await corriger(arrete.jeton, deux, ranger("outillage", true)))?.ok);
+    assert.deepEqual(await rangees(), ["outillage", "outillage", "entretien", ["outillage"]]);
+    assert.deepEqual([(await ligne(arrete.jeton, un)).ecrite.retenuPour, (await ligne(arrete.jeton, deux)).ecrite.retenuPour], [null, "Garage du Pont"]);
+    await remettre(deux);
+    assert.deepEqual(await rangees(), ["entretien", "entretien", "entretien", ["entretien"]]);
+    await remettre(un);
+    assert.deepEqual(await rangees(), [null, null, "entretien", []]);
   });
 
   await test("chez le patron : ce qu'elle a corrigé, un compte dit une fois pour toutes ses lignes ; il remet, et « Toujours » s'oublie ; l'arrêt suivant referme la carte", async () => {
@@ -266,12 +303,15 @@ async function main() {
     const sorte = async (id: string) => (await ligne(arrete.jeton, id)).ecrite.seCorrige;
     assert.deepEqual(await sorte(loyer.id), { fournisseur: null, montant: null, categorie: true, compte: true, toujoursPour: (await sorte(loyer.id)).toujoursPour });
     assert.deepEqual((await sorte(cb.id)).montant, { total: null, tva: 10, regle: null }, "payé par la banque au même montant, seul sa TVA se corrige");
+    assert.equal((await sorte(cb.id)).fournisseur, "Station du Val", "le nom qui part au FEC vient du ticket : il se corrige aussi");
     // Une facture que personne n'a rangée attend au 471, où aucune TVA ne compte : sa catégorie d'abord.
     assert.deepEqual([(await sorte(fac.id)).montant, (await sorte(fac.id)).categorie], [null, true]);
     assert.ok((await corriger(arrete.jeton, fac.id, ranger("materiaux")))?.ok);
     assert.deepEqual((await sorte(fac.id)).montant, { total: null, tva: 0, regle: null });
     assert.deepEqual([(await sorte(perso.id)).montant, (await sorte(perso.id)).categorie], [null, true]);
 
+    assert.ok((await corriger(arrete.jeton, cb.id, { quoi: "fournisseur", nom: "Station du Lac" }))?.ok);
+    assert.equal((await ligne(arrete.jeton, cb.id)).ecrite.etat.tiers, "Station du Lac");
     // Le montant d'une ligne de banque ne se touche pas : taper un total n'y change rien, seule la TVA compte.
     assert.ok((await corriger(arrete.jeton, cb.id, montant("1", "8")))?.ok);
     assert.deepEqual([(await ligne(arrete.jeton, cb.id)).ecrite.etat.ttc, (await ligne(arrete.jeton, cb.id)).ecrite.etat.tva], [6000, 800]);

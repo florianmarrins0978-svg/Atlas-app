@@ -383,7 +383,7 @@ async function main() {
   assert.ok(faite.ok, `le montage n'a pas fait la facture d'acompte : ${faite.ok ? "" : faite.raison}`);
   assert.ok((await preparerLienFactureDAcompte(efface, faite.factureDAcompte.id, "sms")).ok);
   // Les images de sa facture vivent dans un `jsonb` (migration 0253), hors de
-  // `FICHIERS_PAR_TABLE` : sans leur mise en file, leurs octets restent au dépôt.
+  // `fichiersQuiPartentAvec` : sans leur mise en file, leurs octets restent au dépôt.
   const IMAGE_PARTAGEE = `entreprises/${efface.entrepriseId}/logo/partage.png`;
   const IMAGE_DE_FACTURE = `entreprises/${efface.entrepriseId}/fond/facture.png`;
   await reglerUnDocument(efface, "devis", (r) => ({ ...r, logos: [{ id: null, cle: IMAGE_PARTAGEE, mime: "image/png" }] }));

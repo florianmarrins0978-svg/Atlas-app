@@ -24,7 +24,7 @@
 -- d'origine (0144, ni UPDATE ni DELETE) : la table n'en reçoit qu'une par
 -- dossier, et ne se réécrit pas non plus.
 --
--- **EXPAND SEUL** : deux tables neuves, trois colonnes. Le code d'avant ne les
+-- **EXPAND SEUL** : deux tables neuves, cinq colonnes. Le code d'avant ne les
 -- connaît pas et tourne tel quel.
 
 ALTER TABLE "dossiers_comptables" ADD COLUMN IF NOT EXISTS "sorti_le" timestamptz DEFAULT now();
@@ -67,8 +67,10 @@ ALTER TABLE "mouvements_bancaires" ADD COLUMN IF NOT EXISTS "tva_lue" numeric(12
 -- =========================================================================
 --
 -- `cle` est le nom qu'on compare (`nomDeFournisseur`), `fournisseur` celui
--- qu'on montre. « Ne plus retenir » l'efface : la suite n'en garde rien, et ce
--- qui est déjà rangé ne bouge pas.
+-- qu'on montre. Une ligne corrigée en retient une (`ligne_id`) ; de deux lignes
+-- qui retiennent le même nom, la dernière vaut, et la remettre comme avant rend
+-- la main à l'autre. « Ne plus retenir » les efface toutes : ce qui est déjà
+-- rangé ne bouge pas.
 CREATE TABLE IF NOT EXISTS "categories_retenues" (
   "id" uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   "entreprise_id" uuid NOT NULL REFERENCES "entreprises"("id") ON DELETE CASCADE,
@@ -78,8 +80,11 @@ CREATE TABLE IF NOT EXISTS "categories_retenues" (
   -- Le nom de la comptable qui l'a demandé.
   "retenue_par" text NOT NULL,
   "retenue_le" timestamptz NOT NULL DEFAULT now(),
-  CONSTRAINT "categories_retenues_cle_uk" UNIQUE ("entreprise_id", "cle")
+  -- La ligne de banque ou le ticket dont la correction l'a demandé.
+  "ligne_id" uuid NOT NULL,
+  CONSTRAINT "categories_retenues_ligne_uk" UNIQUE ("entreprise_id", "ligne_id")
 );
+CREATE INDEX IF NOT EXISTS "categories_retenues_cle_idx" ON "categories_retenues" ("entreprise_id", "cle");
 ALTER TABLE "categories_retenues" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "categories_retenues" FORCE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "categories_retenues_isolation" ON "categories_retenues";
@@ -87,6 +92,11 @@ CREATE POLICY "categories_retenues_isolation" ON "categories_retenues"
   USING ("entreprise_id" = NULLIF(current_setting('app.entreprise_id', true), '')::uuid)
   WITH CHECK ("entreprise_id" = NULLIF(current_setting('app.entreprise_id', true), '')::uuid);
 GRANT SELECT, INSERT, UPDATE, DELETE ON "categories_retenues" TO atlas_app;
+
+-- La catégorie d'une entrée a été posée par « Toujours », personne ne l'a
+-- choisie : elle suit ce que Cause retient tant que son dossier est en cours.
+ALTER TABLE "achats_tva" ADD COLUMN IF NOT EXISTS "categorie_retenue" boolean NOT NULL DEFAULT false;
+ALTER TABLE "mouvements_bancaires" ADD COLUMN IF NOT EXISTS "categorie_retenue" boolean NOT NULL DEFAULT false;
 
 COMMENT ON TABLE "dossiers_refaits" IS 'La version d''un dossier arrêté refaite avant que personne n''ait emporté l''originale : une seule, jamais réécrite (23 décembre 2026).';
 COMMENT ON TABLE "categories_retenues" IS '« Toujours pour ce fournisseur » : la catégorie que prendront ses prochains tickets (23 décembre 2026).';

@@ -292,6 +292,15 @@ export function etatsALArret(toutes: readonly Rectification[]): Map<string, Etat
   return new Map([...dernieresRectifications(toutes)].map(([cle, l]) => [cle, (entrees.get(cle) ?? { apres: l.avant }).apres]));
 }
 
+/** Ce que les fichiers d'un dossier arrêté disent de ses entrées corrigées, à leur sortie. */
+export const corrigeesDans = (dossierId: string, toutes: readonly Rectification[]): LigneRectifiee[] => [
+  ...dernieresRectifications(toutes.filter((r) => r.dossierId === dossierId && r.dansLArrete)).values(),
+];
+
+/** Celles qui changent ses fichiers : pas encore sorti, il se refera avec elles. */
+export const corrigeesQuiLeRefont = (dossierId: string, toutes: readonly Rectification[]): LigneRectifiee[] =>
+  corrigeesDans(dossierId, toutes).filter((l) => !memeEtat(l.avant, l.apres));
+
 /** Ce que chaque entrée corrigée dit aujourd'hui, toutes corrections faites. */
 export function dernieresRectifications(toutes: readonly Rectification[]): Map<string, LigneRectifiee> {
   return new Map(reunir(toutes).map((l) => [l.cle, l]));

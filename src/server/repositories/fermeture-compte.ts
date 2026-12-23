@@ -29,6 +29,7 @@ import { effacerChantiersSansClientDans, effacerClientDans } from "./donnees-cli
 import { oublierDesDossiersDans, tousLesDossiersDans } from "./dossiers-arrosage";
 import { imagesDesAllures } from "./allures-documents";
 import { logger } from "../logger";
+import { fichiersQuiPartentAvec } from "@/lib/objets-stockes";
 import { envoyerCourriel } from "../courriel";
 import { adressesDesPatronsDans } from "./membres-entreprise";
 import type { Ctx } from "./context";
@@ -240,36 +241,6 @@ export const TABLES_QUI_RESTENT = [
   "dossiers_arrosage_a_purger",
 ] as const;
 
-/**
- * Les colonnes qui désignent un FICHIER rangé, par table : la ligne effacée,
- * son fichier entre dans `fichiers_a_purger`, sinon il resterait sur le disque
- * sans plus rien qui le nomme. **Pas les copies d'attestation décennale** des
- * devis et factures : elles désignent souvent le fichier que l'entreprise porte
- * encore, et la purge l'enlèverait sous elle.
- */
-export const FICHIERS_PAR_TABLE: Record<string, readonly string[]> = {
-  achats_tva: ["photo_cle", "photo_nette_cle"],
-  attestations_comptable: ["fichier_cle"],
-  avoirs: ["pdf_storage_key"],
-  bilans_comptables: ["fichier_cle"],
-  devis: ["pdf_storage_key"],
-  devis_recus: ["fichier_cle"],
-  dossiers_comptables: ["fichier_cle", "excel_cle", "fec_cle"],
-  envois_devis: ["pdf_signe_cle"],
-  envois_factures: ["pdf_storage_key"],
-  equipes: ["photo_storage_key"],
-  factures: ["pdf_storage_key"],
-  factures_d_acompte: ["pdf_storage_key"],
-  logos_documents: ["storage_key"],
-  mouvements_bancaires: ["piece_cle"],
-  notes_vocales: ["storage_key"],
-  photos: ["storage_key"],
-  photos_diagnostic: ["storage_key"],
-  pieces_importees: ["fichier_cle"],
-  plans_arrosage: ["photo_cle", "pdf_cle"],
-  vehicules: ["controle_cle", "carte_grise_cle", "assurance_cle"],
-};
-
 type Transaction = Parameters<Parameters<typeof withEntreprise>[2]>[0];
 
 /** Les tables de ce compte qui s'effacent : toutes, sauf celles qui restent. */
@@ -351,7 +322,7 @@ function codeDeLErreur(e: unknown): string | undefined {
 
 async function effacerUneTable(tx: Transaction, table: string, entrepriseId: string): Promise<number> {
   const t = sql.identifier(table);
-  for (const colonne of FICHIERS_PAR_TABLE[table] ?? []) {
+  for (const colonne of fichiersQuiPartentAvec(table)) {
     const c = sql.identifier(colonne);
     await tx.execute(sql`
       INSERT INTO fichiers_a_purger (storage_key)

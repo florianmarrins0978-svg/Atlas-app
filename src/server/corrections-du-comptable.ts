@@ -1,11 +1,11 @@
 import { lireLeMontant, type CeQuiSeCorrige, type CorrectionDemandee } from "@/lib/corriger-une-ligne";
-import { categoriesDuSens, compteDeLaLigneSeule, libelleDuCompte, type CleCompta, type CompteChange } from "@/lib/categories-comptables";
+import { compteDeLaLigneSeule, libelleDuCompte, type CleCompta, type CompteChange } from "@/lib/categories-comptables";
 import { nomDeFournisseur } from "@/lib/achat-tva";
 import { cleDeLEntree, dernieresMains, type EtatEcrit } from "@/lib/rectifications";
 import type { DbOrTx } from "./db/client";
 import { fermerSIlNeSeRefaitPas } from "./dossier-comptable";
 import { rangerLAchat, remettreLAchat, reprendreLAchat } from "./repositories/achats-tva";
-import { oublierLeFournisseur, retenirLaCategorie } from "./repositories/categories-retenues";
+import { categoriesRetenuesPar, oublierCeQueRetient, retenirLaCategorie } from "./repositories/categories-retenues";
 import type { AuteurDeLaCorrection } from "./repositories/context";
 import { lireDossierEnCours, tenirLeDossier, type DossierArrete, type PorteDuDossier } from "./repositories/dossiers-comptables";
 import { poserLeCompte } from "./repositories/entreprises";
@@ -35,7 +35,7 @@ export type Corrigee = { ok: true; ou: "refaits" | "suivant" | "prochains" | nul
 const PAS_DANS_LE_DOSSIER: Refus = { ok: false, raison: "Cette ligne n'est pas dans le dossier." };
 const PAS_CORRIGEABLE: Refus = { ok: false, raison: "Cela ne se corrige pas sur cette ligne." };
 
-type LigneTenue = { tx: DbOrTx; auteur: AuteurDeLaCorrection; dossier: DossierArrete; ligne: LigneDuReleve; etat: EtatEcrit; seCorrige: CeQuiSeCorrige; retenuPour: string | null };
+type LigneTenue = { tx: DbOrTx; auteur: AuteurDeLaCorrection; dossier: DossierArrete; ligne: LigneDuReleve; etat: EtatEcrit; seCorrige: CeQuiSeCorrige };
 
 /** `null` : la porte ne s'ouvre pas, ou plus. */
 export function corrigerLaLigne(porte: PorteDuDossier, ligneId: string, c: CorrectionDemandee, maintenant: Date = new Date()): Promise<Corrigee | Refus | null> {
@@ -48,7 +48,7 @@ export function corrigerLaLigne(porte: PorteDuDossier, ligneId: string, c: Corre
     const corrigees = async () => (await lireLesRectifications(tx)).length;
     const avant = await corrigees();
 
-    const r = await corriger({ tx, auteur, dossier, ligne, ...lue }, c, maintenant);
+    const r = await corriger({ tx, auteur, dossier, ligne, etat: lue.etat, seCorrige: lue.seCorrige }, c, maintenant);
     if (!r.ok) return r;
     // Corrigée par elle, la ligne est vérifiée ; remise comme avant, elle est à revoir.
     const verdict = await poserLeVerdict(tx, dossier, ligne.id, c.quoi === "remettre" ? null : "valide", null, maintenant);
@@ -60,7 +60,7 @@ export function corrigerLaLigne(porte: PorteDuDossier, ligneId: string, c: Corre
 }
 
 async function corriger(x: LigneTenue, c: CorrectionDemandee, maintenant: Date): Promise<Geste> {
-  if (c.quoi === "remettre") return remettreCommeAvant(x);
+  if (c.quoi === "remettre") return remettreCommeAvant(x, maintenant);
   const { tx, auteur, ligne, seCorrige } = x;
   if (auteur.comptable === null) throw new Error("Le patron corrige ses lignes depuis son dossier.");
   switch (c.quoi) {
@@ -73,13 +73,14 @@ async function corriger(x: LigneTenue, c: CorrectionDemandee, maintenant: Date):
       return tva === null ? PAS_CORRIGEABLE : poserLaTvaLue(tx, auteur, ligne.id, tva.toFixed(2));
     }
     case "fournisseur":
-      return seCorrige.fournisseur === null ? PAS_CORRIGEABLE : reprendreLAchat(tx, auteur, ligne.id, { fournisseur: c.nom });
+      return seCorrige.fournisseur === null || !ligne.ticket ? PAS_CORRIGEABLE : reprendreLAchat(tx, auteur, ligne.ticket.id, { fournisseur: c.nom });
     case "categorie": {
       if (!seCorrige.categorie) return PAS_CORRIGEABLE;
       const r = await ranger(tx, auteur, ligne, c.cle);
       if (!r.ok || !c.toujours) return r;
       if (seCorrige.toujoursPour === null) return PAS_CORRIGEABLE;
-      await retenir(tx, auteur, { fournisseur: seCorrige.toujoursPour, categorie: c.cle, par: auteur.comptable }, maintenant);
+      await retenirLaCategorie(tx, auteur.entrepriseId, { ligneId: ligne.id, fournisseur: seCorrige.toujoursPour, categorie: c.cle, par: auteur.comptable });
+      await suivreCeQuiEstRetenu(tx, auteur, seCorrige.toujoursPour, maintenant);
       return r;
     }
     case "compte":
@@ -87,22 +88,24 @@ async function corriger(x: LigneTenue, c: CorrectionDemandee, maintenant: Date):
   }
 }
 
-const ranger = (tx: DbOrTx, auteur: AuteurDeLaCorrection, l: LigneDuReleve, cle: CleCompta): Promise<Geste> =>
-  l.origine === "banque" ? rangerLaLigne(tx, auteur, l.id, cle) : rangerLAchat(tx, auteur, l.id, cle);
+const ranger = (tx: DbOrTx, auteur: AuteurDeLaCorrection, l: LigneDuReleve, cle: CleCompta | null, retenue = false): Promise<Geste> =>
+  l.origine === "banque" ? rangerLaLigne(tx, auteur, l.id, cle, retenue) : rangerLAchat(tx, auteur, l.id, cle, retenue);
 
 /**
- * « Toujours pour Garage du Pont » : ses prochains tickets, et ceux du dossier
- * en cours que personne n'a encore rangés. Une ligne d'un dossier arrêté ne
- * change jamais par là.
+ * « Toujours pour Garage du Pont » vaut aussi pour le dossier en cours : ses
+ * entrées que personne n'a rangées prennent ce qui est retenu, ou rien quand
+ * plus rien ne l'est. Une ligne d'un dossier arrêté ne change jamais par là.
  */
-async function retenir(tx: DbOrTx, auteur: AuteurDeLaCorrection, r: { fournisseur: string; categorie: CleCompta; par: string }, maintenant: Date): Promise<void> {
-  await retenirLaCategorie(tx, auteur.entrepriseId, r);
+async function suivreCeQuiEstRetenu(tx: DbOrTx, auteur: AuteurDeLaCorrection, fournisseur: string, maintenant: Date): Promise<void> {
+  const retenue = await categoriesRetenuesPar(tx);
   const { entrees } = await lireLeDossier(tx, await lireDossierEnCours(tx, maintenant));
   for (const { l, ecriture } of entrees) {
     const nom = l.ticket?.fournisseur ?? l.contrepartie;
-    const sienne = nom !== null && nomDeFournisseur(nom) === nomDeFournisseur(r.fournisseur);
-    if (!sienne || l.categorieChoisie !== null || achatDAilleurs(ecriture) !== null || !categoriesDuSens(l.sens).includes(r.categorie)) continue;
-    const range = await ranger(tx, auteur, l, r.categorie);
+    const sienne = nom !== null && nomDeFournisseur(nom) === nomDeFournisseur(fournisseur);
+    const aLaMain = l.categorieChoisie !== null && !l.categorieRetenue;
+    const cle = retenue(nom, l.sens);
+    if (!sienne || aLaMain || cle === l.categorieChoisie || achatDAilleurs(ecriture) !== null) continue;
+    const range = await ranger(tx, auteur, l, cle, cle !== null);
     if (!range.ok) throw new Error(`Une entrée du dossier en cours ne se range pas : ${range.raison}`);
   }
 }
@@ -121,12 +124,13 @@ async function changerLeCompte({ tx, auteur, dossier, etat }: LigneTenue, numero
   return enRectifiant(tx, auteur, { mouvements: ids("banque"), achats: ids("ticket") }, () => poserLeCompte(tx, dossier.entrepriseId, change.cle, change), change);
 }
 
-/** « Remettre comme avant » : la ligne reprend ce qu'elle disait avant que sa comptable y touche, et « Toujours pour » s'oublie avec elle. */
-async function remettreCommeAvant(x: LigneTenue): Promise<Geste> {
+/** « Remettre comme avant » : la ligne reprend ce qu'elle disait avant que sa comptable y touche, et ce qu'elle retenait s'oublie avec elle. */
+async function remettreCommeAvant(x: LigneTenue, maintenant: Date): Promise<Geste> {
   const { tx, auteur, dossier, ligne } = x;
   const main = dernieresMains(await lireLesRectifications(tx)).find((m) => m.cle === cleDansLeDossier(dossier, ligne.id));
   if (!main || main.comptable === null || !main.avant || !main.apres) return { ok: false, raison: "Cette ligne n'est pas corrigée." };
-  if (x.retenuPour !== null) await oublierLeFournisseur(tx, x.retenuPour);
+  const oublie = await oublierCeQueRetient(tx, ligne.id);
+  if (oublie !== null) await suivreCeQuiEstRetenu(tx, auteur, oublie, maintenant);
   const { avant, apres } = main;
   const { categorie: categorieComptable, tvaLue, ticket } = avant.saisi;
   const parLaBanque = ligne.origine === "banque";

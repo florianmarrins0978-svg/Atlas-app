@@ -22,6 +22,7 @@ import { clesDesVentes, ouvrirLeDossierDuCabinet } from "./acces-comptables";
 import { lireLesComptes } from "./entreprises";
 import { lireLesAnnulationsDuDossier } from "./annulations-du-dossier";
 import { lireLesLignesACorriger, type LigneACorrigerDuDossier, type LigneRetiree } from "./lignes-a-corriger";
+import { corrigeesQuiLeRefont } from "@/lib/rectifications";
 import { lireLesRectifications } from "./rectifications";
 import { avecVerification, idDuVerdict, lignesDuDossierRange, lignesVerifiees, verdictsDuDossier, type LignePourLeComptable } from "./lignes-verifiees";
 import type { Ctx } from "./context";
@@ -51,8 +52,6 @@ export type DossierPourLeComptable = {
   entreprise: string;
   du: string;
   au: string;
-  /** L'empreinte du PDF du dossier : l'attestation la cite, et la lie ainsi au fichier exact. */
-  empreinte: string;
   envoyeLe: Date;
   annulations: AnnulationDuDossier[];
 } & CeQuElleCorrige;
@@ -63,6 +62,12 @@ type CeQuElleCorrige = {
   comptes: ComptesDeLEntreprise;
   /** Ses fichiers ont quitté Cause : ils ne se refont plus. */
   sorti: boolean;
+  /**
+   * L'empreinte du PDF du dossier : l'attestation la cite, et la lie ainsi au
+   * fichier exact. `null` : il se refait à la signature, avec les corrections
+   * qui attendent.
+   */
+  empreinte: string | null;
 };
 
 /** Une ligne telle que la comptable la vérifie : son verdict, ce qu'elle écrit, et ce qui s'y corrige (`lireLesLignesACorriger`). */
@@ -172,6 +177,7 @@ async function avecLeursCorrections(tx: DbOrTx, dossier: DossierArrete, lignes: 
     retirees: lues.retirees,
     comptes: await lireLesComptes(tx, dossier.entrepriseId),
     sorti: dossier.sortiLe !== null,
+    empreinte: dossier.sortiLe === null && corrigeesQuiLeRefont(dossier.id, await lireLesRectifications(tx)).length > 0 ? null : dossier.empreinte,
   };
 }
 
@@ -186,7 +192,6 @@ export async function dossierParJeton(jeton: string, maintenant: Date = new Date
       entreprise: ent?.nom ?? "",
       du: dossier.du,
       au: dossier.au,
-      empreinte: dossier.empreinte,
       envoyeLe: envoi.creeLe,
       ...(await avecLeursCorrections(tx, dossier, await lignesVerifiees(tx, dossier))),
       annulations: await annulationsDuDossierRange(tx, dossier),
@@ -252,7 +257,6 @@ export type DossierAVerifierAuCabinet = {
   du: string;
   au: string;
   arreteLe: Date;
-  empreinte: string;
   /** Son adresse, celle de sa session : le renvoi la porte sans la lui redemander. */
   email: string;
   annulations: AnnulationDuDossier[];
@@ -275,7 +279,6 @@ export async function dossierAVerifierAuCabinet(jeton: string, accesId: string, 
         du: dossier.du,
         au: dossier.au,
         arreteLe: dossier.arreteLe,
-        empreinte: dossier.empreinte,
         email,
         ...(await avecLeursCorrections(tx, dossier, avecVerification(brutes, verdicts))),
         annulations: await annulationsDuDossierRange(tx, dossier),

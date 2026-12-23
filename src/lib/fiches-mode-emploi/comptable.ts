@@ -22,7 +22,7 @@ const NOTIFS = "src/app/Notifications.tsx";
 const BANQUE = "src/app/reglages/banque/page.tsx";
 const VIREMENT = "src/app/ReponseVirement.tsx";
 const COMPTES = "src/app/reglages/comptes/NumerosDeCompte.tsx";
-const FEUILLE_COMPTE = "src/components/atlas/FeuilleDuCompte.tsx";
+const FEUILLE_COMPTE = "src/components/atlas/FeuilleDuNumero.tsx";
 const PAR_FOURNISSEUR = "src/app/reglages/comptes/ParFournisseur.tsx";
 const CORRIGE = "src/app/termines/comptable/dossiers/CorrigeParMonComptable.tsx";
 const ACHATS = "src/app/termines/tva/AchatsTva.tsx";
@@ -213,7 +213,7 @@ export const FICHES_COMPTABLE: FicheModeEmploi[] = [
       "Sous « Le dossier », touchez « Arrêter mon dossier ici », choisissez la date « Au », touchez « Voir le dossier », " +
       "puis « Arrêter et ranger ». « Corriger » ramène au dossier.",
     reserve:
-      "Possible une fois toutes les lignes justifiées. Un dossier rangé ne change plus. " +
+      "Possible une fois toutes les lignes justifiées. Un dossier rangé ne se retouche plus : ce que votre comptable y corrige s'y écrit, ou va au dossier suivant. " +
       "Un dossier ne passe pas la fin de votre exercice : la date proposée s'y arrête.",
     source: ARRET,
     preuves: ["Arrêter mon dossier ici", "Justifiez d’abord les lignes du dessus.", "Au", "Possible une fois", "useState(finProposee)"],

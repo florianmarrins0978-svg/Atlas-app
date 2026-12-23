@@ -62,7 +62,7 @@ export default function Attestation({
   entreprise: string;
   du: string;
   au: string;
-  empreinte: string;
+  empreinte: string | null;
   lignes: LigneDeLAttestation[];
   fermer: () => void;
   signee: () => void;

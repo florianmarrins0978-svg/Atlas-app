@@ -55,6 +55,12 @@ export type ColonneObjet = {
   raisonAbsence?: string;
   /** Vrai quand la colonne est un `jsonb` qui range ses clés sous « cle », à n'importe quelle profondeur. */
   dansUnJson?: true;
+  /**
+   * Vrai quand la colonne recopie la clé d'un fichier que l'entreprise porte
+   * encore : effacer la ligne n'emporte pas le fichier, ou la purge
+   * l'enlèverait sous elle.
+   */
+  copie?: true;
 };
 
 /**
@@ -156,6 +162,7 @@ export const COLONNES_OBJET: readonly ColonneObjet[] = [
   {
     table: "devis",
     colonne: "entreprise_attestation_decennale_cle",
+    copie: true,
     quoi: "l'attestation décennale jointe à un devis",
     absenceNormale: true,
     raisonAbsence: "un devis d'avant la migration 0121, ou d'une entreprise sans décennale, n'en porte pas",
@@ -163,6 +170,7 @@ export const COLONNES_OBJET: readonly ColonneObjet[] = [
   {
     table: "factures",
     colonne: "entreprise_attestation_decennale_cle",
+    copie: true,
     quoi: "l'attestation décennale jointe à une facture",
     absenceNormale: true,
     raisonAbsence: "même raison que le devis",
@@ -382,6 +390,15 @@ export const COLONNES_OBJET: readonly ColonneObjet[] = [
  */
 export function colonnesOuUneAbsenceEstGrave(): ColonneObjet[] {
   return COLONNES_OBJET.filter((c) => !c.absenceNormale);
+}
+
+/**
+ * Les colonnes dont le fichier part avec sa ligne, quand un compte fermé
+ * s'efface : sans cela il resterait sur le disque sans plus rien qui le nomme.
+ * Les images d'un `jsonb` se relèvent à part (`imagesDesAllures`).
+ */
+export function fichiersQuiPartentAvec(table: string): string[] {
+  return COLONNES_OBJET.filter((c) => c.table === table && !c.copie && !c.dansUnJson).map((c) => c.colonne);
 }
 
 /**

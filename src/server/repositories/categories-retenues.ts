@@ -14,24 +14,35 @@ import type { Ctx } from "./context";
  * oublier un fournisseur ne change pas un dossier déjà arrêté.
  */
 
+/** Ce qui vaut pour chaque nom : de deux lignes qui l'ont retenu, la dernière. */
+async function lireLesRetenues(tx: DbOrTx) {
+  const toutes = await tx.select().from(categoriesRetenues).orderBy(asc(categoriesRetenues.retenueLe));
+  return new Map(toutes.flatMap((r) => (estCleCompta(r.categorie) ? [[r.cle, { ...r, categorie: r.categorie }] as const] : [])));
+}
+
 /** La catégorie retenue pour ce nom, si elle va à cet argent-là ; `null` : rien de retenu, sa pièce la dit. */
 export type CategorieRetenue = (nom: string | null, sens: "entree" | "sortie") => CleCompta | null;
 
 export async function categoriesRetenuesPar(tx: DbOrTx): Promise<CategorieRetenue> {
-  const retenues = new Map((await tx.select({ cle: categoriesRetenues.cle, categorie: categoriesRetenues.categorie }).from(categoriesRetenues)).map((r) => [r.cle, r.categorie]));
+  const retenues = await lireLesRetenues(tx);
   return (nom, sens) => {
-    const categorie = nom === null ? undefined : retenues.get(nomDeFournisseur(nom));
-    return estCleCompta(categorie) && categoriesDuSens(sens).includes(categorie) ? categorie : null;
+    const categorie = nom === null ? undefined : retenues.get(nomDeFournisseur(nom))?.categorie;
+    return categorie && categoriesDuSens(sens).includes(categorie) ? categorie : null;
   };
 }
 
-/** Une seule catégorie par fournisseur : la dernière demandée remplace celle d'avant. */
-export async function retenirLaCategorie(tx: DbOrTx, entrepriseId: string, r: { fournisseur: string; categorie: CleCompta; par: string }): Promise<void> {
-  const valeurs = { fournisseur: r.fournisseur, categorie: r.categorie, retenuePar: r.par, retenueLe: new Date() };
+/** Les lignes dont la correction a demandé « Toujours ». */
+export async function lignesQuiRetiennent(tx: DbOrTx): Promise<ReadonlySet<string>> {
+  return new Set((await tx.select({ id: categoriesRetenues.ligneId }).from(categoriesRetenues)).map((r) => r.id));
+}
+
+/** Une ligne n'en retient qu'une : corrigée encore, la sienne se remplace. */
+export async function retenirLaCategorie(tx: DbOrTx, entrepriseId: string, r: { ligneId: string; fournisseur: string; categorie: CleCompta; par: string }): Promise<void> {
+  const valeurs = { cle: nomDeFournisseur(r.fournisseur), fournisseur: r.fournisseur, categorie: r.categorie, retenuePar: r.par, retenueLe: new Date() };
   await tx
     .insert(categoriesRetenues)
-    .values({ entrepriseId, cle: nomDeFournisseur(r.fournisseur), ...valeurs })
-    .onConflictDoUpdate({ target: [categoriesRetenues.entrepriseId, categoriesRetenues.cle], set: valeurs });
+    .values({ entrepriseId, ligneId: r.ligneId, ...valeurs })
+    .onConflictDoUpdate({ target: [categoriesRetenues.entrepriseId, categoriesRetenues.ligneId], set: valeurs });
 }
 
 export type FournisseurRetenu = { id: string; fournisseur: string; categorie: CleCompta; par: string; le: Date };
@@ -39,18 +50,22 @@ export type FournisseurRetenu = { id: string; fournisseur: string; categorie: Cl
 /** Pour Réglages, « Par fournisseur ». */
 export async function listerLesRetenues(ctx: Ctx): Promise<FournisseurRetenu[]> {
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) =>
-    (await tx.select().from(categoriesRetenues).orderBy(asc(categoriesRetenues.cle))).flatMap((r) =>
-      estCleCompta(r.categorie) ? [{ id: r.id, fournisseur: r.fournisseur, categorie: r.categorie, par: r.retenuePar, le: r.retenueLe }] : []
-    )
+    [...(await lireLesRetenues(tx)).values()]
+      .map((r) => ({ id: r.id, fournisseur: r.fournisseur, categorie: r.categorie, par: r.retenuePar, le: r.retenueLe }))
+      .sort((a, b) => a.fournisseur.localeCompare(b.fournisseur, "fr"))
   );
 }
 
-/** « Remettre comme avant » une ligne rangée « Toujours pour » lui. */
-export async function oublierLeFournisseur(tx: DbOrTx, fournisseur: string): Promise<void> {
-  await tx.delete(categoriesRetenues).where(eq(categoriesRetenues.cle, nomDeFournisseur(fournisseur)));
+/** « Remettre comme avant » une ligne corrigée : ce qu'elle retenait s'oublie. Rend le fournisseur, ou `null`. */
+export async function oublierCeQueRetient(tx: DbOrTx, ligneId: string): Promise<string | null> {
+  const [oubliee] = await tx.delete(categoriesRetenues).where(eq(categoriesRetenues.ligneId, ligneId)).returning({ fournisseur: categoriesRetenues.fournisseur });
+  return oubliee?.fournisseur ?? null;
 }
 
 /** « Ne plus retenir » : ses prochains tickets reprennent la catégorie que dit leur pièce ; ceux déjà rangés ne bougent pas. */
 export async function nePlusRetenir(ctx: Ctx, id: string): Promise<void> {
-  await withEntreprise(ctx.utilisateurId, ctx.entrepriseId, (tx) => tx.delete(categoriesRetenues).where(eq(categoriesRetenues.id, id)));
+  await withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
+    const [r] = await tx.select({ cle: categoriesRetenues.cle }).from(categoriesRetenues).where(eq(categoriesRetenues.id, id));
+    if (r) await tx.delete(categoriesRetenues).where(eq(categoriesRetenues.cle, r.cle));
+  });
 }
