@@ -90,7 +90,10 @@ async function derouler(ctx: Ctx, marque: number) {
       assert.deepEqual(await crayons(), ["corriger-categorie", "corriger-compte"], "le montant d'une ligne de banque ne se touche pas");
       await page.getByRole("button", { name: "Fermer", exact: true }).click();
       await ouvrir(page, CB);
-      assert.deepEqual(await crayons(), ["corriger-montant", "corriger-categorie", "corriger-compte"], "seule sa TVA se corrige");
+      assert.deepEqual(await crayons(), ["corriger-fournisseur", "corriger-montant", "corriger-categorie", "corriger-compte"]);
+      // Le libellé et le montant sont ceux de la banque : les crayons portent ce que dit la pièce.
+      assert.equal(await page.locator(a("corriger-fournisseur")).innerText(), "Sa pièce, Station du Val");
+      assert.match(await page.locator(a("corriger-montant")).innerText(), /^dont TVA 10,00\s€$/);
       await montrer(page, "carte-de-la-banque");
       await page.getByRole("button", { name: "Fermer", exact: true }).click();
     });

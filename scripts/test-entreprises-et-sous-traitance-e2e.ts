@@ -110,7 +110,8 @@ async function principal() {
   // Sa condition du 7 octobre 2026, planche B : « faut pas que ça bloque ».
   // Un numéro signalé faux s'enregistre quand même, tel qu'il l'a tapé.
   await cas("un n° TVA signalé faux propose le bon, et s'enregistre quand même", async () => {
-    await page.goto(`${BASE}/clients/${entreprise.id}/coordonnees`, { waitUntil: "domcontentloaded" });
+    // Page animée : un SIRET tapé avant React reste dans la case sans que l'écran le sache.
+    await page.goto(`${BASE}/clients/${entreprise.id}/coordonnees`, { waitUntil: "networkidle" });
     await page.locator('[data-atlas="siret-client"]').waitFor({ timeout: DELAI_PAR_DEFAUT_MS });
     await page.locator('[data-atlas="siret-client"]').fill("93848383883833");
     await page.locator('[data-atlas="tva-client-fiche"]').fill("FR54938483838");

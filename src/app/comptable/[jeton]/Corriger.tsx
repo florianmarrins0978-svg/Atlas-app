@@ -32,19 +32,18 @@ const PLEIN = { backgroundColor: colors.plein, color: surPlein };
 /** La ligne en haut de sa pièce : ce qu'elle dit, et un crayon où ça se corrige. */
 export function CarteDeLaLigne({ ligne: l, corriger }: { ligne: LigneAVerifier; corriger: (c: CorrectionEnCours) => void }) {
   const { fournisseur, montant, categorie, compte } = l.seCorrige;
-  const total = montant?.total ?? null;
   const tva = l.tva && (
     <>
       dont TVA <span className="tabular-nums">{l.tva}</span>
       {l.pourquoiMoinsDeTva && <span className="block text-[13.5px]" style={{ color: colors.inkSoft }}>{l.pourquoiMoinsDeTva}</span>}
     </>
   );
-  // Payé par la banque, le montant est l'argent passé : seule sa pièce se corrige, sur une rangée à elle.
+  // Payé par la banque, le libellé et le montant sont les siens : ce que dit sa pièce se corrige sur ses rangées à elle.
   const aLaBanque = !l.parSaPiece;
   const toucher = (quoi: "montant" | "fournisseur" | "categorie" | "compte", oui: boolean) => (oui ? () => corriger({ quoi }) : null);
   return (
     <div className="rounded-xl px-4 py-1" style={{ backgroundColor: colors.cream }} data-atlas="carte-de-la-ligne">
-      <Rang toucher={toucher("fournisseur", fournisseur !== null)} atlas="corriger-fournisseur">
+      <Rang toucher={toucher("fournisseur", !aLaBanque && fournisseur !== null)} atlas="corriger-fournisseur">
         <span className="block text-[15px] font-semibold [overflow-wrap:anywhere]">{l.libelle}</span>
         <span className="mt-1 block text-[13.5px]" style={{ color: colors.inkSoft }}>
           {/* Un achat entré par sa pièce n'est pas passé par la banque : son nom dit comment il a été payé. */}
@@ -62,12 +61,14 @@ export function CarteDeLaLigne({ ligne: l, corriger }: { ligne: LigneAVerifier; 
           </span>
         )}
       </Rang>
+      {aLaBanque && fournisseur !== null && (
+        <Rang toucher={toucher("fournisseur", true)} atlas="corriger-fournisseur" haut>
+          <span className="block text-[15px] [overflow-wrap:anywhere]">Sa pièce, {fournisseur}</span>
+        </Rang>
+      )}
       {aLaBanque && (tva || montant !== null) && (
         <Rang toucher={toucher("montant", montant !== null)} atlas="corriger-montant" haut>
-          <span className="block text-[15px]">
-            {total !== null && "Sa pièce, "}
-            {tva || "son total"}
-          </span>
+          <span className="block text-[15px]">{tva || "Son total"}</span>
         </Rang>
       )}
       <Rang toucher={toucher("categorie", categorie)} atlas="corriger-categorie" haut>

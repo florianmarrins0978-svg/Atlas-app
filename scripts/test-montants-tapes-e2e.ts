@@ -110,7 +110,8 @@ async function main() {
           `SELECT prix_unitaire::text AS pu, montant::text AS montant FROM lignes_prix WHERE chantier_id = $1`,
           [chantier.id]
         )).rows[0],
-      (l) => l !== undefined,
+      // La ligne naît, puis son prix s'écrit : la naissance seule ne prouve rien.
+      (l) => l !== undefined && l.pu !== "0.00",
       page
     );
     assert.deepEqual(ligne, { pu: "1234.56", montant: "1234.56" }, `la base a gardé ${JSON.stringify(ligne)}`);
