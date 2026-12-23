@@ -119,8 +119,11 @@ Deux rouges, aucun dans l'application.
   cloisonné, sur cette même base, 9, 4 et 4 cas verts.
 - **Rejoué par le vrai lanceur** : `npm run test:e2e -- --seulement
   "test-avoir-et-non-payee,corriger-chez-la-comptable-e2e,annulations-chez-la-comptable-e2e,factures-d-acompte-chez-la-comptable-e2e"`,
-  la première laissant la facture qui gênait : 4 suites sur 4. Puis les deux
-  rouges, et eux seuls, par `npx tsx scripts/verifier-ce-qui-a-bouge.ts`.
+  la première laissant la facture qui gênait : 4 suites sur 4.
+- **Le rattrapage**, `npx tsx scripts/verifier-ce-qui-a-bouge.ts`, sur
+  `a926f09ef`, vert à 18 h 34 (UTC) : types, lint, **775 suites du dépôt sur
+  775**, et les 2 suites navigateur touchées par la correction, 2 sur 2. Les 269
+  autres suites navigateur n'ont pas été rejouées : leur serveur n'a pas changé.
 
 ## La revue indépendante
 
