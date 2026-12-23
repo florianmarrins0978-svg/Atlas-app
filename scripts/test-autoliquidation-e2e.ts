@@ -69,6 +69,7 @@ async function main() {
       await page.fill('input[placeholder="0,00 €"]', "2400");
       assert.match(await page.locator('[data-atlas="tva-recuperee"]').innerText(), /TVA autoliquidée\s+480,00\s€/);
       assert.match(await page.locator('[data-atlas="mot-autoliquidation"]').innerText(), /ne coûte rien/);
+      await page.locator('[data-atlas="ajouter-aux-achats"]').locator("xpath=..").locator('[data-atlas="moyen-achat"] [data-moyen="carte"]').click();
       await page.click('[data-atlas="ajouter-aux-achats"]');
       let ligne: { tva_autoliquidee: string; tva_deductible: string; date_achat: string } | undefined;
       for (let essai = 0; essai < 40 && !ligne; essai++) {

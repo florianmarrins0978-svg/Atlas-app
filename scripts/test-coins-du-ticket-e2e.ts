@@ -118,6 +118,7 @@ async function main() {
     await feuille.locator('input[placeholder="Station, magasin…"]').fill(`${MARQUE} QUINCAILLERIE`);
     await feuille.locator('[data-nature="materiel"]').click();
     await feuille.locator('input[placeholder="0,00 €"]').fill("12,40");
+    await feuille.locator('[data-atlas="moyen-achat"] [data-moyen="carte"]').click();
     await page.click('[data-atlas="ajouter-aux-achats"]');
     let ligne: { photo_cle: string | null; photo_nette_cle: string | null } | undefined;
     for (let essai = 0; essai < 40 && !ligne; essai++) {
@@ -172,6 +173,7 @@ async function main() {
     await feuille.locator('input[placeholder="Station, magasin…"]').fill(`${MARQUE} LONG`, { timeout: 60_000 });
     await feuille.locator('[data-nature="materiel"]').click();
     await feuille.locator('input[placeholder="0,00 €"]').fill("4039,51");
+    await feuille.locator('[data-atlas="moyen-achat"] [data-moyen="carte"]').click();
     await page.click('[data-atlas="ajouter-aux-achats"]');
     let cle: string | undefined;
     for (let essai = 0; essai < 40 && !cle; essai++) {
@@ -203,6 +205,7 @@ async function main() {
     await feuille.locator('input[placeholder="Station, magasin…"]').fill(`${MARQUE} POINT P`);
     await feuille.locator('[data-nature="materiel"]').click();
     await feuille.locator('input[placeholder="0,00 €"]').fill("86,40");
+    await feuille.locator('[data-atlas="moyen-achat"] [data-moyen="carte"]').click();
     await page.click('[data-atlas="ajouter-aux-achats"]');
     let ligne: { photo_cle: string | null; photo_nette_cle: string | null } | undefined;
     for (let essai = 0; essai < 40 && !ligne; essai++) {

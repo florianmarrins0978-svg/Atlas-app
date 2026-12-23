@@ -6,6 +6,7 @@ import { allerALAnnee } from "./_choix-annee";
 import { photoDeTicket } from "./_photo-de-ticket";
 import { ADRESSE } from "./_adresse";
 import { pool } from "../src/server/db/client";
+import { jourIso } from "../src/lib/jour";
 import { periodeCourante } from "../src/server/periode-tva";
 import { creerAchatTva, dossierDesTickets } from "../src/server/repositories/achats-tva";
 import { arreterLeDossier } from "../src/server/dossier-comptable";
@@ -38,6 +39,12 @@ import { enregistrerObjet } from "../src/server/storage";
  *   6. une facture aux totaux illisibles dit « Totaux non lus » sur la fiche
  *      du fournisseur, et « Taper les totaux » la fait entrer à Ma TVA.
  *
+ * Et sa plainte du même jour :
+ *
+ *   7. un ticket ne s'ajoute pas sans « Payé par » ; ajouté deux fois, il pose
+ *      « En double ? » dans Ma TVA et sous « À justifier » de son dossier, où
+ *      se règle aussi un ticket d'avant, resté sans son paiement.
+ *
  * Le dépôt de la facture et sa lecture par l'IA ne se jouent pas ici : la
  * batterie coupe les clés (`SANS_CLES_IA`), et sans lecture aucun total, donc
  * aucun achat. Cette porte-là est éprouvée par `test-sans-banque-la-suite-db.ts`,
@@ -53,6 +60,10 @@ const DROGUERIE = `${MARQUE} Droguerie`;
 const LOUEUR = `${MARQUE} Loueur`;
 const FERRONNERIE = `${MARQUE} Ferronnerie`;
 const PEPINIERE = `${MARQUE} Pépinière`;
+// Le même plein, dont le nom se lit deux fois autrement ; et un ticket muet.
+const STATION = `${MARQUE} TotalEnergies`;
+const STATION_RELUE = `${MARQUE} Total Access`;
+const PEAGE = `${MARQUE} Péage`;
 
 let reussis = 0;
 let echecs = 0;
@@ -142,6 +153,8 @@ async function main() {
   const courante = periodeCourante("mensuelle");
   // La même facture, prise en photo au premier jour du mois et écrite à la main.
   const enPhoto = await achat({ jour: courante.debut, fournisseur: PEPINIERE, ttc: 1234.56, tva: 205.76, moyen: "carte" });
+  // Un ticket enregistré avant que « Payé par » soit obligatoire.
+  const peage = await achat({ jour: jourIso(new Date()), fournisseur: PEAGE, ttc: 7.3, tva: 1.22 });
   // Une seconde facture, que la lecture n'a pas su lire : ses totaux sont vides.
   const illisible = await ajouterDevisRecu(ctx, pepiniere.id, { nom: "Terreau", fichierCle: fichier.storageKey, fichierNom: "terreau.pdf", nature: "pdf", genre: "facture" });
 
@@ -294,6 +307,69 @@ async function main() {
       const reponse = await page.request.get(`${BASE}${await ouvrir.getAttribute("href")}`);
       assert.equal(reponse.status(), 200, "le fichier de la facture ne s'ouvre pas");
       assert.match(reponse.headers()["content-type"] ?? "", /application\/pdf/);
+    });
+
+    // ─── 7. Le même ticket scanné deux fois, et un ticket sans paiement ──────
+    // Sa plainte du 22 décembre 2026, par la porte qu'il prend : la feuille de
+    // Ma TVA, puis « À justifier » de son dossier, où il les a vus.
+    const feuilleOuverte = () => page.locator('[data-atlas="ajouter-aux-achats"]').locator("xpath=..");
+    const ecrireLePlein = async (ou: string) => {
+      await page.goto(`${BASE}/termines/tva`, { waitUntil: "networkidle" });
+      await page.getByRole("button", { name: "Écrire à la main" }).click();
+      const f = feuilleOuverte();
+      await f.locator('input[placeholder="Station, magasin…"]').fill(ou);
+      await f.locator('[data-nature="carburant"]').click();
+      await f.getByLabel("Total payé").fill("10,00");
+      await f.getByLabel("Taux", { exact: true }).fill("20");
+      return f;
+    };
+    const plein = async (ou: string) => (await pool.query(`SELECT id, moyen_paiement, deleted_at FROM achats_tva WHERE fournisseur = $1`, [ou])).rows as { id: string; moyen_paiement: string | null; deleted_at: Date | null }[];
+    const enBase = async (ou: string) => {
+      for (let essai = 0; essai < 60; essai++) {
+        const lus = await plein(ou);
+        if (lus.length > 0) return lus[0]!;
+        await page.waitForTimeout(250);
+      }
+      throw new Error(`${ou} n'est jamais entré en base`);
+    };
+
+    await test("sans « Payé par », un ticket ne s'ajoute pas, et la feuille dit ce qui manque", async () => {
+      const f = await ecrireLePlein(STATION);
+      const ajouter = f.locator('[data-atlas="ajouter-aux-achats"]');
+      assert.equal(await ajouter.isDisabled(), true, "le ticket s'ajoute sans mode de paiement");
+      assert.equal((await f.locator('[data-atlas="paiement-a-dire"]').innerText()).trim(), "Dites comment il a été payé.");
+      await f.locator('[data-atlas="moyen-achat"] [data-moyen="carte"]').click();
+      assert.equal(await f.locator('[data-atlas="paiement-a-dire"]').count(), 0);
+      await ajouter.click();
+      assert.equal((await enBase(STATION)).moyen_paiement, "carte");
+    });
+
+    await test("le même plein ajouté une seconde fois : Ma TVA demande « En double ? » sous lui", async () => {
+      const f = await ecrireLePlein(STATION_RELUE);
+      await f.locator('[data-atlas="moyen-achat"] [data-moyen="carte"]').click();
+      await f.locator('[data-atlas="ajouter-aux-achats"]').click();
+      await enBase(STATION_RELUE);
+      const question = page.locator('[data-atlas="ligne-achat"]', { hasText: STATION_RELUE }).locator('[data-atlas="en-double"]');
+      await question.waitFor({ timeout: 20_000 });
+      assert.match(await question.innerText(), /En double \?[\s\S]*Le même montant que l’achat du[\s\S]*Le même[\s\S]*Un autre/);
+      assert.equal(await page.locator('[data-atlas="ligne-achat"]', { hasText: STATION }).locator('[data-atlas="en-double"]').count(), 0, "la question se pose sous les deux");
+    });
+
+    const carteDuDossier = (nom: string) => page.locator('[data-atlas="a-regarder"] [data-atlas="ligne-a-regarder"]', { hasText: nom });
+    await test("son dossier montre les deux à « À justifier » : le double, et le ticket d'avant sans son paiement", async () => {
+      await page.goto(`${BASE}/termines/comptable`, { waitUntil: "networkidle" });
+      await carteDuDossier(STATION_RELUE).locator('[data-atlas="en-double"]').waitFor({ timeout: 20_000 });
+      await carteDuDossier(PEAGE).locator('[data-atlas="paye-par-du-ticket"]').waitFor({ timeout: 20_000 });
+    });
+
+    await test("« Le même » y retire le second ; « Payé par » y range le muet : plus rien n'attend", async () => {
+      await carteDuDossier(STATION_RELUE).locator('[data-atlas="la-meme"]').click();
+      await carteDuDossier(STATION_RELUE).waitFor({ state: "detached", timeout: 20_000 });
+      assert.notEqual((await plein(STATION_RELUE))[0]!.deleted_at, null, "le second ticket reste");
+      assert.equal((await plein(STATION))[0]!.deleted_at, null, "le premier est parti");
+      await carteDuDossier(PEAGE).locator('[data-moyen="especes"]').click();
+      await carteDuDossier(PEAGE).waitFor({ state: "detached", timeout: 20_000 });
+      assert.equal(await colonne(peage, "moyen_paiement"), "especes");
     });
 
     // ─── 6. Une facture illisible ────────────────────────────────────────────

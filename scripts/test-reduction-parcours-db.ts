@@ -150,7 +150,7 @@ async function main() {
     // 2026, la TVA est exigible au paiement et non à l'envoi (`ARCHITECTURE.md`
     // §110). Sans ce règlement, le relevé rend 0,00 € — et le contrôle
     // accuserait la réduction d'un défaut qui n'est pas le sien.
-    await soldera(ctx, f!.facture.id, "2099-01-01");
+    await soldera(ctx, f!.facture.id, "2099-01-01", "virement");
 
     const releve = await releveTvaCollectee(ctx, "2020-01-01", "2099-12-31");
     assert.equal(

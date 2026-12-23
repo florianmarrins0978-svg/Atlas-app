@@ -65,6 +65,7 @@ function achat(champs: { totalTtc: string; tauxTva?: string; tvaTicket?: string 
   fd.set("tvaTicket", champs.tvaTicket ?? "");
   fd.set("nature", "autre");
   fd.set("saisie", "main");
+  fd.set("moyen", "carte");
   return fd;
 }
 
@@ -221,11 +222,16 @@ async function main() {
       const brouillon = await factureDe("Mme Lenoir");
       const posee = { date: "2026-12-18", montant: "-50", moyen: "virement" as const, numero: null };
       assert.deepEqual(await poserReglementRecuAction(brouillon.id, posee), { succes: false, erreur: "Un montant ne se tape pas en négatif." });
+      // Ni sans dire comment le client a payé, posé comme corrigé.
+      const sansMoyen = { succes: false, erreur: "Choisissez comment le client a payé." };
+      assert.deepEqual(await poserReglementRecuAction(brouillon.id, { ...posee, montant: "200", moyen: null }), sansMoyen);
       const bon = await poserReglementRecuAction(brouillon.id, { ...posee, montant: "200" });
       assert.equal(bon.succes, true, JSON.stringify(bon));
       const [acompte] = await reglementsRecus(ctx, brouillon.id);
       assert.deepEqual(await majReglementRecuAction(acompte.id, { montant: "-50" }), { succes: false, erreur: "Un montant ne se tape pas en négatif." });
+      assert.deepEqual(await majReglementRecuAction(acompte.id, { moyen: null }), sansMoyen);
       assert.deepEqual((await paiementsDe(brouillon.id)).map((p) => p.montant), ["200.00"], "L'ACOMPTE A CHANGÉ");
+      assert.equal((await reglementsRecus(ctx, brouillon.id))[0]!.moyen, "virement");
     });
 
     await essai("l'avoir : « -50 » se refuse en disant « négatif », aucun avoir n'est fait", async () => {

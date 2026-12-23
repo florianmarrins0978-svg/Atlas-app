@@ -86,8 +86,8 @@ async function main() {
   // Un paiement ne se date pas avant l'émission de sa facture.
   const emise = (id: string) => ecran.find((f) => f.id === id)!.dateEmission;
   // Un acompte sur la première, la troisième soldée, la deuxième déclarée non payée.
-  assert.equal((await noterPaiement(A, f1, { date: emise(f1), montant: "100.00" })).ok, true);
-  assert.equal((await noterPaiement(A, f3, { date: emise(f3), montant: ttc(f3) })).ok, true);
+  assert.equal((await noterPaiement(A, f1, { date: emise(f1), montant: "100.00", moyen: "virement" })).ok, true);
+  assert.equal((await noterPaiement(A, f3, { date: emise(f3), montant: ttc(f3), moyen: "virement" })).ok, true);
   await declarerNonPayee(A, f2);
 
   const lire = async (ctx: Ctx, p: Record<string, unknown>) =>

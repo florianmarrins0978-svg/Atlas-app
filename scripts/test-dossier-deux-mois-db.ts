@@ -9,7 +9,7 @@ import { enIso885915 } from "../src/lib/fec-import";
 import { fermerLimiteur } from "../src/server/rate-limit";
 import { pool } from "../src/server/db/client";
 import { nettoyerBase } from "./_test-db";
-import { colonne, ecartsDeLaBalance, fautesDeFormat, le, ligneBanque, ligneDe, lireFec, noter, onglet, quatreChiffres, serre, solde, texteDuPdf, vendre, type Ctx, type LigneFec } from "./_simulation-du-dossier";
+import { colonne, ecartsDeLaBalance, fautesDeFormat, le, ligneBanque, ligneDe, lireFec, noter, noterSansTuile, onglet, quatreChiffres, serre, solde, texteDuPdf, vendre, type Ctx, type LigneFec } from "./_simulation-du-dossier";
 
 // ═══════════════════════════════════════════════════════════════════════════
 // LE DOSSIER DU COMPTABLE, SUR DEUX MOIS, AVEC UN ARRÊT ENTRE LES DEUX
@@ -77,7 +77,7 @@ async function main() {
   const bernard = await vendre(a, "M. Bernard", [{ ht: "500", taux: "10.00" }], "2026-11-10");
   const colin = await vendre(a, "M. Colin", [{ ht: "800", taux: "20.00" }], "2026-11-15");
   await noter(a, aubert.id, { date: "2026-11-28", montant: "1200", moyen: "cheque", numero: "7654321" });
-  await noter(a, bernard.id, { date: "2026-11-12", montant: "550", moyen: "autre" });
+  await noterSansTuile(a, bernard.id, { date: "2026-11-12", montant: "550", moyen: "autre" });
   await noter(a, colin.id, { date: "2026-11-15", montant: "300", moyen: "carte" });
 
   const nov = await composer(a, NOV.du, NOV.au, "2026-12-01");

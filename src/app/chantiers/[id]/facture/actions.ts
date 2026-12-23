@@ -52,7 +52,7 @@ import {
 import { faireUnAvoir } from "@/server/repositories/avoirs";
 import { faireLaFactureDAcompte, preparerLienFactureDAcompte } from "@/server/repositories/factures-d-acompte";
 import { declarerNonPayee } from "@/server/repositories/factures-non-payees";
-import type { MoyenDePaiement } from "@/lib/acomptes-facture";
+import type { MoyenDePaiement, MoyenPropose } from "@/lib/acomptes-facture";
 import type { ChoixDeMainOeuvre } from "@/lib/feuille-main-oeuvre";
 import { ligneDuChoix } from "@/server/chiffrage/main-oeuvre-choisie";
 import { jourIso } from "@/lib/jour";
@@ -792,7 +792,7 @@ export async function declarerNonPayeeAction(factureId: string): Promise<{ succe
 
 export async function recuLePaiementAction(
   factureId: string,
-  demande: { date: string; montant: string; moyen: MoyenDePaiement; numero: string | null }
+  demande: { date: string; montant: string; moyen: MoyenPropose; numero: string | null }
 ): Promise<{ succes: true } | { succes: false; erreur: string }> {
   const ctx = await getCurrentCtx();
   await exigerFacturation(ctx, "noter le paiement");

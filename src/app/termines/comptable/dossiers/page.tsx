@@ -7,7 +7,7 @@ import { listerDossiers } from "@/server/repositories/dossiers-comptables";
 import { getEntreprise } from "@/server/repositories/entreprises";
 import { nomDuFec } from "@/lib/fec-import";
 import { nomDeLExcel } from "@/lib/excel-du-dossier";
-import { facturesRecuesLibres, ticketsLibres, type TicketDeLaLigne } from "@/server/repositories/pour-mon-comptable";
+import { facturesRecuesLibres, pourLeCheckUp, ticketsLibres, type TicketDeLaLigne } from "@/server/repositories/pour-mon-comptable";
 import { verificationsDesDossiers, type VerificationDuDossier } from "@/server/repositories/verification-comptable";
 import { facturesARapprocher } from "@/server/banque/questions";
 import type { FactureARapprocher } from "@/lib/rapprochement-bancaire";
@@ -97,7 +97,7 @@ export default async function PageMesDossiers() {
 function verificationAffichee(v: VerificationDuDossier | undefined, tickets: TicketDeLaLigne[], enAttente: FactureARapprocher[]): DossierAffiche["verification"] {
   if (!v || !v.suivie) return { texte: null, rejets: [] };
   const rejets = v.rejets.map(({ ligne: l, note }): ARegarder => {
-    const choix = checkUp([{ id: l.id, jour: l.jour, montant: l.montant }], tickets.map((t) => ({ id: t.id, dateAchat: t.dateAchat, totalTtc: t.totalTtc }))).get(l.id);
+    const choix = checkUp([{ id: l.id, jour: l.jour, montant: l.montant }], tickets.map(pourLeCheckUp)).get(l.id);
     const ids = choix?.genre === "relie" ? [choix.ticketId] : choix?.genre === "choix" ? choix.ticketIds : [];
     return carteDeLaLigne(l, tickets.filter((t) => ids.includes(t.id)), enAttente, note);
   });

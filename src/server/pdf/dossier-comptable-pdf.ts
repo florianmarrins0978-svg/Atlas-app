@@ -635,7 +635,7 @@ function motDeLaCategorie(k: CleCompta, lignes: readonly LignePourLeDossier[], d
   if (k === "clients") return "Chaque paiement porte le numéro de sa facture, celui du registre des ventes.";
   if (k === "aClasser") return "Les lignes que Cause n'a pas su ranger, à votre comptable de les classer.";
   // Seul le paiement d'un achat écrit dans un dossier d'avant y vient : la catégorie ne se choisit pas.
-  if (k === "fournisseurs") return "Ce que la banque paie d'un achat écrit dans un dossier d'avant : la ligne solde son fournisseur.";
+  if (k === "fournisseurs") return "Le paiement d'un achat écrit dans un dossier d'avant : il solde son fournisseur.";
   const comptesTva = [...new Set(lignes.filter((l) => l.tva > 0 && l.compteTva).map((l) => l.compteTva!))];
   // L'autoliquidée se dit à part : elle n'est pas payée au fournisseur, elle
   // est due à l'État, et ne se déduit qu'hors franchise (CGI art. 283-2 nonies).
@@ -896,7 +896,8 @@ function couverture(c: Composition, d: DonneesDossier, sections: Section[], page
   ecrire(
     page,
     attendent
-      ? `${d.enAttente} ${d.enAttente > 1 ? "lignes de la banque attendent leur justificatif." : "ligne de la banque attend son justificatif."}`
+      ? // La phrase de l'aperçu à l'écran : une ligne de banque sans pièce, ou un ticket qui ne dit pas son paiement.
+        `${d.enAttente} ${d.enAttente > 1 ? "lignes à justifier : elles n'y sont pas encore." : "ligne à justifier : elle n'y est pas encore."}`
       : d.banque
         ? "Chaque ligne de la banque a son justificatif, ou sa mention de ticket perdu."
         : // Sans banque, le dossier est fait de ses pièces : il n'a aucune ligne de banque à justifier.

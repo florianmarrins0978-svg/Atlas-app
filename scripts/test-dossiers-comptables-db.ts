@@ -131,7 +131,7 @@ async function main() {
   await test("un dossier ne s'arrête pas tant qu'une ligne attend sa pièce", async () => {
     const r = await arreterLeDossier(ctx, { du: "2026-02-01", au: "2026-06-30", maintenant: MAINTENANT });
     assert.equal(r.ok, false);
-    assert.match((r as { raison: string }).raison, /^2 lignes attendent encore un justificatif/);
+    assert.match((r as { raison: string }).raison, /^2 lignes à justifier avant cette date/);
     assert.equal((await listerDossiers(ctx)).length, 0, "rien ne doit avoir été rangé");
   });
 

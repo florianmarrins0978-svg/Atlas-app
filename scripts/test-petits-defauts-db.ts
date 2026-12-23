@@ -50,6 +50,7 @@ function achat(champs: { fournisseur: string; totalTtc: string; tauxTva: string;
   fd.set("tvaTicket", champs.tvaTicket);
   fd.set("nature", "autre");
   fd.set("saisie", "main");
+  fd.set("moyen", "carte");
   return fd;
 }
 

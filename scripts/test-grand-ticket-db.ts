@@ -152,7 +152,9 @@ async function main() {
       assert.deepEqual([r.lu.fournisseur, r.lu.date, r.lu.totalTtc, r.lu.tvaDeductible], ["BRICO JARDIN DU PORT", "2026-12-18", 12.5, 2.08]);
 
       const fd = new FormData();
-      const champs = { fournisseur: `${r.lu.fournisseur} ${n}`, dateAchat: r.lu.date!, totalTtc: "12,50", tauxTva: "20", tvaTicket: "2,08", nature: "materiel", saisie: "scan", moyen: "carte", photoCle: r.cle, photoNetteCle: r.cleNette!, lignes: JSON.stringify(r.lu.lignes) };
+      // Un jour à chacun : trois tickets du même jour au même montant se demanderaient « En double ? ».
+      const jour = { 20: "2026-12-16", 80: "2026-12-17", 160: "2026-12-18" }[n]!;
+      const champs = { fournisseur: `${r.lu.fournisseur} ${n}`, dateAchat: jour, totalTtc: "12,50", tauxTva: "20", tvaTicket: "2,08", nature: "materiel", saisie: "scan", moyen: "carte", photoCle: r.cle, photoNetteCle: r.cleNette!, lignes: JSON.stringify(r.lu.lignes) };
       for (const [k, v] of Object.entries(champs)) fd.set(k, v);
       const ajout = await ajouterAchatAction(fd);
       assert.ok(ajout.ok, JSON.stringify(ajout));

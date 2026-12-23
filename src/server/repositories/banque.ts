@@ -12,7 +12,7 @@ import {
   virementsRecus,
 } from "../db/schema";
 import type { Ctx } from "./context";
-import { acomptesQueLaBanqueAttend, type MoyenPropose, type ReglementPourLaBanque } from "../../lib/acomptes-facture";
+import { acomptesQueLaBanqueAttend, lireLeMoyenTouche, type MoyenPropose, type ReglementPourLaBanque } from "../../lib/acomptes-facture";
 import { jourIso } from "../../lib/jour";
 import { refusDuVirementConfirme, type AcompteRecuParLaBanque } from "../../lib/virement-en-mots";
 import { moyenDuLibelle, type AcompteARapprocher } from "../../lib/rapprochement-bancaire";
@@ -194,7 +194,8 @@ export async function virementsDepuis(ctx: Ctx, depuis: string): Promise<Viremen
 }
 
 /** `rattache` : le « oui » a relié la ligne à un règlement déjà noté, il n'en a pas noté de nouveau. */
-export type ResultatReponse = { ok: true; paiementId?: string; rattache?: boolean } | { ok: false; raison: string };
+/** `moyenAToucher` : la banque ne dit pas comment il a payé, l'écran ouvre ses quatre tuiles. */
+export type ResultatReponse = { ok: true; paiementId?: string; rattache?: boolean } | { ok: false; raison: string; moyenAToucher?: true };
 
 /**
  * « Oui » : ce virement paie cette facture.
@@ -284,14 +285,16 @@ async function lienPorteParUnArrete(tx: DbOrTx, ligne: { jour: string; createdAt
  * LE MOYEN D'UN RÈGLEMENT APPORTÉ PAR LA BANQUE — sa planche du 19 décembre
  * 2026, devant une remise de chèque notée « virement » : *« il faut qu'il soit
  * noté en tant que chèque »*. Celui qu'il a touché, sinon celui que la banque
- * écrit dans son libellé ; ni l'un ni l'autre, aucun (`null`) : rien n'est
- * supposé, le relevé de TVA lit ce moyen. **Le toucher d'abord** : chaque
+ * écrit dans son libellé ; ni l'un ni l'autre, le « oui » se refuse et le
+ * demande (sa règle du 22 décembre 2026 : rien n'entre au dossier sans son
+ * mode de paiement). **Le toucher d'abord** : chaque
  * écran lui montre d'abord celui du libellé (l'accueil n'ouvre ses tuiles que
  * sur un libellé muet, « Payé par » de Ma TVA part de lui), si bien qu'un
  * moyen touché est un moyen qu'il a vu et choisi.
  */
-function moyenDuVirement(v: Pick<typeof virementsRecus.$inferSelect, "libelle">, touche: MoyenPropose | null): MoyenPropose | null {
-  return touche ?? moyenDuLibelle(v.libelle);
+function moyenDuVirement(v: Pick<typeof virementsRecus.$inferSelect, "libelle">, touche: MoyenPropose | null): { ok: true; moyen: MoyenPropose } | { ok: false; raison: string; moyenAToucher: true } {
+  const lu = lireLeMoyenTouche(touche ?? moyenDuLibelle(v.libelle));
+  return lu.ok ? lu : { ...lu, moyenAToucher: true };
 }
 
 /** Une ligne de la banque apporte un règlement quand son « oui » est confirmé. */
@@ -389,10 +392,12 @@ async function confirmerDans(
     return relierAuReglement(tx, v, { id: deja.id, factureId });
   }
 
+  const lu = moyenDuVirement(v, touche);
+  if (!lu.ok) return lu;
   const note = await noterPaiementDans(tx, ctx, factureId, {
     date: v.jour,
     montant,
-    moyen: moyenDuVirement(v, touche),
+    moyen: lu.moyen,
     note: noteDuVirement(v),
   });
   if (!note.ok) return note;
@@ -415,19 +420,20 @@ async function confirmerDans(
  * retrouvé par la clé de la ligne, ou créé s'il n'existe pas encore. Confirmé
  * ici, la question de l'accueil disparaît ; défait là-bas, la ligne revient.
  * Un « non » donné sur l'accueil ne ferme pas la porte : il choisit ici sa
- * facture quand même. Le moyen est celui que la ligne écrit, ou aucun : cette
- * porte n'a pas de tuiles.
+ * facture quand même. Le moyen est celui que la ligne écrit, sinon celui
+ * qu'il touche sur les mêmes tuiles que l'accueil (`moyenDuVirement`).
  */
 export async function confirmerLaLigneRecue(
   ctx: Ctx,
   mouvementId: string,
   factureId: string,
-  montant: string
+  montant: string,
+  touche: MoyenPropose | null = null
 ): Promise<ResultatReponse> {
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
     const v = await virementDeLaLigne(tx, ctx, mouvementId);
     if (!v.ok) return v;
-    return confirmerDans(tx, ctx, v.virement, factureId, montant, null);
+    return confirmerDans(tx, ctx, v.virement, factureId, montant, touche);
   });
 }
 
@@ -746,7 +752,9 @@ export async function confirmerAcompte(
     }
 
     if (acompte.rang === null) return { ok: false as const, raison: "Cet acompte n'existe plus." };
-    const moyen = moyenDuVirement(v, touche);
+    const lu = moyenDuVirement(v, touche);
+    if (!lu.ok) return lu;
+    const { moyen } = lu;
     const recu = { date: v.jour, moyen, montant: v.montant, note: noteDuVirement(v) };
     const [facture] = await tx.select({ id: factures.id }).from(factures).where(eq(factures.chantierId, chantierId)).limit(1);
     const pose = facture

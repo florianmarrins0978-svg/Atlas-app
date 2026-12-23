@@ -38,6 +38,9 @@ export function estUnMoyenPropose(m: unknown): m is MoyenPropose {
   return (MOYENS_PROPOSES as readonly unknown[]).includes(m);
 }
 
+/** Le refus d'un moyen que le navigateur envoie et qu'aucune tuile ne porte. */
+export const MOYEN_INCONNU = "Ce moyen de paiement n'existe pas.";
+
 /**
  * Le moyen venu d'une tuile, ou son refus quand ce n'est pas l'une des quatre :
  * la base lèverait sur un moyen inconnu, et un moyen absent s'écrirait sans un
@@ -96,14 +99,6 @@ export function especesAuDelaDuPlafond(
  */
 export function moyenEnTete(m: MoyenDePaiement): string {
   return enCapitale(LIBELLES_MOYEN[m]);
-}
-
-/**
- * Un moyen venu du navigateur est-il l'un des nôtres ? La base le refuserait
- * aussi, mais en LEVANT : le refus doit revenir en valeur (`AGENTS.md`).
- */
-export function estUnMoyenDePaiement(m: unknown): m is MoyenDePaiement {
-  return typeof m === "string" && Object.hasOwn(LIBELLES_MOYEN, m);
 }
 
 export type ReglementRecu = {

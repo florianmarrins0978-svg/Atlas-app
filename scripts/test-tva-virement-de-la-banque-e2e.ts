@@ -200,6 +200,32 @@ async function main() {
     assert.equal(await moyenDuReglement(v.id), "cheque");
   });
 
+  // Sa règle du 22 décembre 2026 : aucun règlement sans son moyen. La même
+  // ligne, prise depuis « Pour mon comptable » : « REF » ne dit pas le moyen.
+  await test("depuis « Pour mon comptable », une ligne qui ne dit pas le moyen ouvre les tuiles, sans refus en rouge, et note la touchée", async () => {
+    const f = await factureEnAttente(page, "dossier", "210");
+    const cle = `essai-dossier-${Date.now()}`;
+    await pool.query(
+      `INSERT INTO mouvements_bancaires (entreprise_id, cle, jour, montant, sens, contrepartie, libelle)
+       VALUES ($1, $2, $3::date, $4, 'entree', 'M DOSSIER E2E', $5)`,
+      [f.entreprise_id, cle, f.date_emission, f.total_ttc, `REF ${f.numero_commercial}`]
+    );
+    await page.goto(`${BASE}/termines/comptable`, { waitUntil: "networkidle" });
+    const carte = page.locator('[data-atlas="ligne-a-regarder"]', { hasText: "M DOSSIER E2E" });
+    await carte.locator('[data-atlas="choisir-la-facture"]').click();
+    await carte.locator('[data-atlas="choix-facture-atlas"]', { hasText: f.numero_commercial }).click();
+    const tuiles = carte.locator('[data-atlas="moyen-de-la-ligne"]');
+    await tuiles.waitFor({ timeout: 15000 });
+    assert.equal(await tuiles.locator('[data-atlas="tuile-moyen"]').count(), 4);
+    assert.ok(!(await carte.innerText()).includes("Choisissez comment"), "le refus en rouge redit la question des tuiles");
+    const noteEnBase = async () => (await pool.query("SELECT moyen FROM paiements_facture WHERE facture_id = $1", [f.id])).rows as { moyen: string | null }[];
+    assert.deepEqual(await noteEnBase(), [], "le règlement s'est noté sans son moyen");
+    await tuiles.locator('[data-moyen="carte"]').click();
+    await carte.waitFor({ state: "detached", timeout: 15000 });
+    assert.deepEqual(await noteEnBase(), [{ moyen: "carte" }]);
+    await pool.query("DELETE FROM mouvements_bancaires WHERE cle = $1", [cle]);
+  });
+
   console.log(`\n${passed} test(s) réussi(s), ${failed} échoué(s).`);
   await contexte.close();
   await navigateur.close();

@@ -162,7 +162,7 @@ const ligne = (x: Partial<LigneEnCours>): LigneEnCours => ({
   aJustifier: false,
   piece: false,
   origine: "banque",
-  paieUnAchatDAilleurs: false,
+  achatDAilleurs: null,
   ...x,
 });
 const vente = (x: Partial<RangDuRegistre>): RangDuRegistre => ({
@@ -212,6 +212,7 @@ test("chez son comptable, un ticket entré seul se nomme par sa pièce et son pa
   assert.equal(nomChezLeComptable(ligne({ origine: "ticket", libelle: "Payé par carte", contrepartie: "Point P", justification: "ticket", ticket: { fournisseur: "Point P", facture: false } })), "Ticket Point P, payé par carte");
   assert.equal(nomChezLeComptable(ligne({ origine: "ticket", libelle: "Paiement non dit", justification: "ticket", ticket: { fournisseur: "Quincaillerie Moreau", facture: false } })), "Ticket Quincaillerie Moreau, paiement non dit");
   assert.equal(nomChezLeComptable(ligne({ origine: "ticket", libelle: "Payé à la banque le 03/12", justification: "ticket", ticket: { fournisseur: "Cedeo", facture: true } })), "Facture Cedeo, payée à la banque le 03/12");
+  assert.equal(nomChezLeComptable(ligne({ origine: "ticket", libelle: "Pas encore payé", justification: "ticket", ticket: { fournisseur: "Cedeo", facture: true } })), "Facture Cedeo, pas encore payée");
   // Une ligne de banque garde son texte : il dit déjà le paiement.
   assert.equal(nomChezLeComptable(ligne({ libelle: "CB LEROY 03/12", justification: "ticket", ticket: { fournisseur: "Leroy Merlin", facture: false } })), "CB LEROY 03/12");
   assert.equal(nomChezLeComptable(ligne({ libelle: "", contrepartie: "SARL DURAND" })), "SARL DURAND");
@@ -251,13 +252,17 @@ test("sans banque : le ticket entré seul est un achat et pas une ligne de banqu
   const r = rangsDuDossierEnCours({
     lignes: [
       ligne({ id: "t-seul", origine: "ticket", libelle: "Payé par carte", jour: "2026-12-05", montant: "36.00", justification: "ticket", ticket: { fournisseur: "POINT P", facture: false }, piece: true }),
-      ligne({ id: "l-paie", libelle: "CB POINT P", jour: "2026-12-04", montant: "120.00", justification: "ticket", ticket: { fournisseur: "POINT P", facture: false }, paieUnAchatDAilleurs: true }),
+      ligne({ id: "l-paie", libelle: "CB POINT P", jour: "2026-12-04", montant: "120.00", justification: "ticket", ticket: { fournisseur: "POINT P", facture: false }, achatDAilleurs: "paye" }),
+      ligne({ id: "t-payee", origine: "ticket", libelle: "Payé par virement, achat du 10/11/2026", jour: "2026-12-08", montant: "480.00", justification: "ticket", ticket: { fournisseur: "KILOUTOU", facture: true }, piece: true, achatDAilleurs: "paye" }),
     ],
     ventes: [],
     ventesDAvant: [vente({ numero: "2026-0030", date: "2026-11-20", payeeLe: "2026-12-06" }), vente({ numero: "2026-0031", date: "2026-11-25", payeeLe: "2026-12-07", enPartie: true })],
     annulations: [],
   });
-  assert.deepEqual(r.achats.map((a) => [a.cle, a.nom, a.situation, a.montant]), [["t-seul", "Ticket POINT P, payé par carte", "Le 5 décembre.", "\u221236,00\u00a0€"]]);
+  assert.deepEqual(r.achats.map((a) => [a.cle, a.nom, a.situation, a.montant]), [
+    ["t-seul", "Ticket POINT P, payé par carte", "Le 5 décembre.", "\u221236,00\u00a0€"],
+    ["t-payee", "Facture KILOUTOU, payée par virement, achat du 10/11/2026", "Le 8 décembre.", "\u2212480,00\u00a0€"],
+  ]);
   assert.deepEqual(r.banque.map((b) => b.cle), ["l-paie"]);
   assert.deepEqual(
     r.ventes.map((v) => [v.situation, v.ouvre]),
@@ -266,7 +271,7 @@ test("sans banque : le ticket entré seul est un achat et pas une ligne de banqu
       ["Le 25 novembre, Mme Durand, payée en partie le 7 décembre.", "facture-2026-0031"],
     ]
   );
-  assert.equal(situationDeLaRangee("achats", r.achats), "1 pièce.");
+  assert.equal(situationDeLaRangee("achats", r.achats), "2 pièces.");
 });
 
 test("la ligne sous chaque rangée compte ce qu'elle porte, au singulier comme au pluriel", () => {

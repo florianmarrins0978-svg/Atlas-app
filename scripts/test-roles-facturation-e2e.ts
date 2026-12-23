@@ -158,6 +158,9 @@ async function main() {
     // Depuis le 13 octobre 2026, un achat dit ce qu'il est, sans quoi
     // « Ajouter » reste fermé. La première nature, par la structure.
     await pageP.locator('[data-atlas="nature-achat"] button').first().click();
+    // Et depuis le 22 décembre 2026, comment il a été payé. Sa feuille, pas la
+    // question que Ma TVA pose sous un ticket resté muet.
+    await pageP.locator('[data-atlas="ajouter-aux-achats"]').locator("xpath=..").locator('[data-atlas="moyen-achat"] [data-moyen="carte"]').click();
     await pageP.screenshot({ path: `${CAPTURES}/patron-achat.png` });
     // Le bouton d'engagement : le dernier de la feuille, plein.
     await pageP.locator('button:has-text("Ajouter")').last().click();

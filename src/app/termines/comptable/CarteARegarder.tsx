@@ -12,6 +12,9 @@ import type { PhotoDuTicket } from "@/components/atlas/nettoyer-photo";
 import { usePriseDuTicket } from "@/components/atlas/PriseDuTicket";
 import { useCaseQuiRefuse } from "@/components/atlas/useCaseQuiRefuse";
 import FeuilleAchat, { type DepartDeLaFeuille } from "../tva/FeuilleAchat";
+import EnDouble from "../tva/EnDouble";
+import PayeParDuTicket from "../tva/PayeParDuTicket";
+import PayerLaFacture from "../tva/PayerLaFacture";
 import { achatACorrigerAction, joindrePhotoAchatAction, rangerPhotoSeuleAction, rangerTicketAction } from "../tva/actions";
 import type { AchatACorriger } from "@/server/repositories/achats-tva";
 import {
@@ -27,6 +30,8 @@ import {
 } from "./actions";
 import type { ARegarder, Facture } from "./a-regarder";
 import Icone from "@/components/atlas/IconeTrait";
+import TuilesDuMoyen from "@/components/atlas/TuilesDuMoyen";
+import type { MoyenPropose } from "@/lib/acomptes-facture";
 
 /**
  * UNE LIGNE QUI ATTEND SA RÉPONSE — la carte de la planche choisie le
@@ -39,7 +44,9 @@ import Icone from "@/components/atlas/IconeTrait";
  * joindre une facture de fournisseur ou dire ce que c'est ; pour un virement
  * REÇU, choisir la facture d'Atlas, joindre une facture faite hors d'Atlas, ou
  * dire ce que c'est. Avant cela, il renvoyait vers l'accueil, où rien
- * n'apparaissait quand aucune facture ne faisait le montant.
+ * n'apparaissait quand aucune facture ne faisait le montant. Un ticket entré
+ * seul qui attend (`attente`) porte les gestes de Ma TVA : « En double ? » et
+ * « Payé par ».
  *
  * **Une pièce qui ne tombe pas juste montre l'écart avant d'être jointe** (sa
  * remarque du même jour). Le serveur refuse sans son accord et rend les deux
@@ -61,15 +68,19 @@ type Ecart = {
 
 type Etape =
   | { e: "ouvert" }
+  /** Le seul ticket proposé n'est pas le bon : les gestes d'une ligne que rien n'explique. */
+  | { e: "autre" }
   | { e: "perdu" }
   | { e: "facture" }
   | { e: "motif" }
   | { e: "lecture" }
   | { e: "ecart"; ecart: Ecart }
+  /** La ligne ne dit pas comment le client a payé : il le touche, comme sur l'accueil. */
+  | { e: "moyen"; confirmer: (touche: MoyenPropose) => void }
   /** Le total d'une facture faite hors d'Atlas ne s'est pas lu : il le tape. */
   | { e: "total"; piece: PieceDeposee };
 
-type Resultat = { ok: true; fait?: string } | { ok: false; raison: string; ecart?: { ligne: number; piece: number } };
+type Resultat = { ok: true; fait?: string } | { ok: false; raison: string; ecart?: { ligne: number; piece: number }; moyenAToucher?: true };
 
 export default function CarteARegarder({
   a,
@@ -133,8 +144,23 @@ export default function CarteARegarder({
         });
         return;
       }
-      setRefus(r.raison);
+      // Les tuiles viennent de s'ouvrir : elles posent la question, un refus en rouge la redirait.
+      if (!r.moyenAToucher) setRefus(r.raison);
     });
+  }
+
+  /** « C'est cette facture » ; la ligne muette sur le moyen ouvre ses tuiles, et le même geste repart avec lui. */
+  function confirmerLaFacture(f: { id: string; numero: string }, touche: MoyenPropose | null = null, malgre = false) {
+    jouer(
+      async (malgreEcart) => {
+        const r = await confirmerEntreeAction(a.id, f.id, malgreEcart, touche);
+        if (!r.ok && r.moyenAToucher) setEtape({ e: "moyen", confirmer: (m) => confirmerLaFacture(f, m, malgreEcart) });
+        return r;
+      },
+      "Facture confirmée.",
+      { nom: `La facture ${f.numero} attend`, source: "recu" },
+      malgre
+    );
   }
 
   // La prise du ticket, la même que dans Ma TVA (`PriseDuTicket.tsx`) : ce qui
@@ -313,7 +339,14 @@ export default function CarteARegarder({
         </>
       )}
 
-      {etape.e === "lecture" ? (
+      {a.attente ? (
+        <div className={sousLaLigne ? "" : "mt-2.5"}>
+          {a.attente.double && <EnDouble key={a.attente.double.autreId} question={a.attente.double} onTranche={() => fini("C’est noté.")} />}
+          {a.attente.paiement && <PayeParDuTicket id={a.id} peutAttendre={a.peutAttendre} onDit={() => fini("Paiement noté.")} />}
+        </div>
+      ) : a.paiement ? (
+        <PayerLaFacture a={a.paiement} onPayee={() => fini("Paiement corrigé.")} />
+      ) : etape.e === "lecture" ? (
         <p className="mt-2.5 flex items-center gap-2 text-[15px]" style={{ color: colors.inkSoft }} role="status">
           <span style={{ color: colors.or }}>
             <Icone nom="sablier" />
@@ -331,6 +364,16 @@ export default function CarteARegarder({
               : setEtape(etape.ecart.source === "ticket" ? { e: "ouvert" } : { e: "facture" })
           }
         />
+      ) : etape.e === "moyen" ? (
+        <div data-atlas="moyen-de-la-ligne" className="mt-3">
+          <p className="mb-2.5 text-[15px]" style={{ color: colors.inkSoft }}>
+            Payé par
+          </p>
+          <TuilesDuMoyen touche={null} eteintes={enCours} onChoisir={etape.confirmer} />
+          <button type="button" disabled={enCours} onClick={fermer} className={`mt-1 ${texte}`} style={{ color: colors.inkSoft }}>
+            Annuler
+          </button>
+        </div>
       ) : etape.e === "total" ? (
         <>
           <p className="mt-2.5 text-[15px] leading-[1.45]" style={{ color: colors.inkSoft }}>
@@ -415,12 +458,7 @@ export default function CarteARegarder({
                   juste={marque(f.resteBrut)}
                   disabled={enCours}
                   data="choix-facture-atlas"
-                  onClick={() =>
-                    jouer((m) => confirmerEntreeAction(a.id, f.id, m), "Facture confirmée.", {
-                      nom: `La facture ${f.numero} attend`,
-                      source: "recu",
-                    })
-                  }
+                  onClick={() => confirmerLaFacture(f)}
                 />
               </li>
             ))}
@@ -505,7 +543,7 @@ export default function CarteARegarder({
             Annuler
           </button>
         </>
-      ) : a.tickets.length > 1 || (a.rejet !== undefined && a.tickets.length > 0) ? (
+      ) : a.tickets.length > 0 && etape.e !== "autre" ? (
         <>
           <p className="mt-2.5 text-[15px] leading-[1.45]" style={{ color: colors.inkSoft }}>
             {a.tickets.length > 1
@@ -527,7 +565,7 @@ export default function CarteARegarder({
               </li>
             ))}
           </ul>
-          <button type="button" disabled={enCours} onClick={() => setEtape({ e: "perdu" })} className={`mt-1 ${texte}`} style={{ color: colors.inkSoft }}>
+          <button type="button" disabled={enCours} onClick={() => setEtape({ e: a.tickets.length > 1 || rejetee ? "perdu" : "autre" })} className={`mt-1 ${texte}`} style={{ color: colors.inkSoft }} data-atlas="aucune-piece-proposee">
             {a.tickets.length > 1 ? (pieces.feminin ? "Aucune des deux" : "Aucun des deux") : pieces.feminin ? "Ce n’est pas elle" : "Ce n’est pas lui"}
           </button>
         </>
@@ -630,9 +668,9 @@ export default function CarteARegarder({
           depart={feuille}
           aujourdHui={feuille.aujourdHui}
           mouvementId={a.id}
-          onEnregistre={() => {
+          onEnregistre={(_date, joint) => {
             setFeuille(null);
-            fini("Ticket rangé, il rejoint sa ligne.");
+            fini(joint ? "Ticket rangé, il rejoint sa ligne." : "Ticket rangé sans sa ligne.");
           }}
         />
       )}

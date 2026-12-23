@@ -131,7 +131,7 @@ async function poser() {
       if (reste > 0) {
         await noterPaiement(ctx, f!.facture.id, {
           date: jourIso(new Date()),
-          montant: reste.toFixed(2),
+          montant: reste.toFixed(2), moyen: "virement",
         });
       }
     }

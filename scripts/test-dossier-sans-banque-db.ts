@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { Pool } from "pg";
-import { sql } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import * as entreprisesRepo from "../src/server/repositories/entreprises";
 import { ajouterMouvements, enregistrerLiaison, relierLaRemise } from "../src/server/repositories/banque";
-import { paiementsFacture } from "../src/server/db/schema";
+import { achatsTva, paiementsFacture } from "../src/server/db/schema";
 import { listerAchatsTva } from "../src/server/repositories/achats-tva";
 import { etatDuDossier, pieceDuPatron, relierTicket, releveDesJours, releveDuDossier, ticketsLibres, type ReleveCompte } from "../src/server/repositories/pour-mon-comptable";
 import { creerAchatTva, supprimerAchatTva } from "../src/server/repositories/achats-tva";
@@ -31,15 +31,15 @@ import { colonne, ecartsDeLaBalance, ecrituresDe, fautesDeFormat, le, ligneBanqu
 // dossier comptable doit pouvoir ce remplir manuellement »*, et *« un ticket
 // scanné ou rempli, enfin ou pris en photo, même si j'ai pas de banque, il
 // faut qu'il arrive »*. Son choix du 21 décembre : « Payé par » sur chaque
-// ticket (carte, chèque, virement, espèces), et rien de touché quand il ne le
-// dit pas.
+// ticket (carte, chèque, virement, espèces). Depuis sa règle du 22 décembre
+// 2026, un ticket qui ne le dit pas attend sa réponse et n'entre pas au dossier.
 //
 // **Une suite BASE, sous `atlas_app`**, par la porte qu'il emprunte : chaque
 // ticket entre par l'action de la feuille d'achat (`ajouterAchatAction`),
 // jamais par une ligne posée à la main. Deux mois d'un artisan :
 //   · novembre, sans aucune banque : une vente payée en espèces, quatre
-//     tickets payés de quatre façons (carte, espèces, chèque, et un dont il
-//     n'a rien dit). Le dossier s'arrête ;
+//     tickets payés de quatre façons. Le dossier s'arrête, et l'un d'eux y
+//     perd son paiement, comme un dossier arrêté avant cette règle ;
 //   · décembre : un ticket de plus, puis la banque arrive et apporte la carte
 //     de novembre, le virement d'un ticket resté non dit, et un retrait
 //     qu'on voudrait relier au ticket payé en espèces ;
@@ -121,7 +121,7 @@ async function main() {
 
   const pointP = await acheter({ fournisseur: "Point P", date: "2026-11-05", ttc: "120", tva: "20", moyen: "carte" });
   const brico = await acheter({ fournisseur: "Brico Dépôt", date: "2026-11-08", ttc: "48", tva: "8", moyen: "especes" });
-  const leroy = await acheter({ fournisseur: "Leroy Merlin", date: "2026-11-12", ttc: "240", tva: "40" });
+  const leroy = await acheter({ fournisseur: "Leroy Merlin", date: "2026-11-12", ttc: "240", tva: "40", moyen: "virement" });
   await acheter({ fournisseur: "Cedeo", date: "2026-11-15", ttc: "60", tva: "10", moyen: "cheque" });
 
   await test("un moyen de paiement inconnu se refuse avec ses mots, et rien ne s'enregistre", async () => {
@@ -141,7 +141,7 @@ async function main() {
       [
         ["ticket", "Point P", "Payé par carte", "120.00"],
         ["ticket", "Brico Dépôt", "Payé en espèces", "48.00"],
-        ["ticket", "Leroy Merlin", "Paiement non dit", "240.00"],
+        ["ticket", "Leroy Merlin", "Payé par virement", "240.00"],
         ["ticket", "Cedeo", "Payé par chèque", "60.00"],
       ]
     );
@@ -196,22 +196,22 @@ async function main() {
     assert.equal(totalAu(fecNov, "44566", "debit"), 78);
   });
 
-  await test("« Payé par » dit par quel compte l'achat sort : carte et chèque au 512, espèces au 530, non dit nulle part", () => {
+  await test("« Payé par » dit par quel compte l'achat sort : carte, virement et chèque au 512, espèces au 530", () => {
     assert.deepEqual(
       Object.fromEntries(["Point P", "Cedeo", "Brico Dépôt", "Leroy Merlin"].map((n) => [n, solde(fecNov, "401", (l) => l.CompAuxLib === n)])),
-      { "Point P": 0, Cedeo: 0, "Brico Dépôt": 0, "Leroy Merlin": -240 }
+      { "Point P": 0, Cedeo: 0, "Brico Dépôt": 0, "Leroy Merlin": 0 }
     );
     assert.equal(totalAu(ecrituresDe(fecNov, "Point P", "BQ"), "512", "credit"), 120);
     assert.equal(totalAu(ecrituresDe(fecNov, "Cedeo", "BQ"), "512", "credit"), 60);
     assert.equal(totalAu(ecrituresDe(fecNov, "Brico Dépôt", "CA"), "530", "credit"), 48);
-    assert.equal(totalAu(fecNov, "512", "credit"), 180, "la banque paie autre chose que la carte et le chèque");
+    assert.equal(totalAu(ecrituresDe(fecNov, "Leroy Merlin", "BQ"), "512", "credit"), 240);
+    assert.equal(totalAu(fecNov, "512", "credit"), 420, "la banque paie autre chose que la carte, le virement et le chèque");
     // La vente en espèces entre à la caisse, l'achat en espèces en sort.
     assert.equal(solde(fecNov, "530"), 312);
-    // Payé, le fournisseur est lettré ; non dit, il reste ouvert et sans lettre.
+    // Payé, le fournisseur est lettré.
     const lettres = (n: string) => duFournisseur(fecNov, n).filter((l) => l.CompteNum === "401").map((l) => l.EcritureLet);
     assert.equal(new Set(lettres("Point P")).size, 1);
     assert.ok(lettres("Point P")[0], "le paiement par carte n'est pas lettré avec son achat");
-    assert.deepEqual(lettres("Leroy Merlin"), [""]);
   });
 
   await test("l'Excel range les quatre tickets aux Achats, numérotés dans l'ordre des jours, et rien à la Banque", () => {
@@ -222,7 +222,7 @@ async function main() {
       [
         ["A 001", "Point P", "Payé par carte"],
         ["A 002", "Brico Dépôt", "Payé en espèces"],
-        ["A 003", "Leroy Merlin", "Paiement non dit"],
+        ["A 003", "Leroy Merlin", "Payé par virement"],
         ["A 004", "Cedeo", "Payé par chèque"],
       ]
     );
@@ -233,13 +233,18 @@ async function main() {
     const pdf = serre(await texteDuPdf(nov.pdf));
     // Facturé : la vente d'octobre n'est pas du dossier. Encaissé : rien de novembre.
     assert.equal(quatreChiffres(pdf)?.[3], "-468,00€");
-    for (const mots of ["Payé par carte", "Payé en espèces", "Paiement non dit", "Payé par chèque", "Leroy Merlin", "Brico Dépôt"]) {
+    for (const mots of ["Payé par carte", "Payé en espèces", "Payé par virement", "Payé par chèque", "Leroy Merlin", "Brico Dépôt"]) {
       assert.ok(pdf.includes(serre(mots)), `le PDF ne dit pas « ${mots} »`);
     }
   });
 
   const arret = await arreterLeDossier(ctx, { du: "2026-11-01", au: "2026-11-30", maintenant: le("2026-12-02") });
   assert.ok(arret.ok, `novembre ne s'arrête pas : ${!arret.ok ? arret.raison : ""}`);
+  // Un dossier arrêté avant sa règle du 22 décembre 2026 portait des tickets
+  // sans leur paiement : celui de Leroy Merlin le perd, comme s'il ne l'avait
+  // jamais dit. Sa comptable le lit, et sa ligne de décembre le paie.
+  const muets = await withEntreprise(utilisateurId, entreprise.id, (tx) => tx.update(achatsTva).set({ moyenPaiement: null }).where(eq(achatsTva.id, leroy)).returning({ id: achatsTva.id }));
+  assert.equal(muets.length, 1, "le ticket n'est pas redevenu muet : la suite ne mesure rien");
 
   await test("un ticket rangé dans un dossier arrêté ne s'efface plus", async () => {
     assert.deepEqual(await supprimerAchatAction(pointP), { ok: false, raison: "Cet achat est dans un dossier arrêté. Il ne s'efface plus." });
@@ -397,7 +402,9 @@ async function main() {
   await test("la banque qui paie un ticket non dit d'un dossier arrêté solde son fournisseur, sans le racheter", () => {
     assert.equal(totalAu(ecrituresDe(fecDec, "Leroy Merlin", "BQ"), "512", "credit"), 240);
     assert.deepEqual(ecrituresDe(fecDec, "Leroy Merlin", "HA"), [], "le ticket de novembre est racheté en décembre");
-    assert.equal(solde(fecNov, "401", (l) => l.CompAuxLib === "Leroy Merlin") + solde(fecDec, "401", (l) => l.CompAuxLib === "Leroy Merlin"), 0);
+    // Novembre n'avait écrit que son achat : c'est lui que la ligne solde.
+    const dette = (fec: LigneFec[], journal: string) => solde(ecrituresDe(fec, "Leroy Merlin", journal), "401");
+    assert.equal(dette(fecNov, "HA") + dette(fecDec, "BQ"), 0);
   });
 
   await test("le PDF de décembre ne recompte pas les tickets de novembre que sa banque paie", async () => {
@@ -421,7 +428,7 @@ async function main() {
   const ctxAvant: Ctx = { utilisateurId: avant.utilisateurId, entrepriseId: avant.entreprise.id };
   process.env.AUTH_TEST_UTILISATEUR_ID = avant.utilisateurId;
   await acheter({ fournisseur: "Gedimat", date: "2026-10-05", ttc: "60", tva: "10", moyen: "carte" });
-  const parSaLigne = await acheter({ fournisseur: "Würth", date: "2026-10-10", ttc: "120", tva: "20" });
+  const parSaLigne = await acheter({ fournisseur: "Würth", date: "2026-10-10", ttc: "120", tva: "20", moyen: "carte" });
   await ajouterMouvements(ctxAvant, [ligneBanque("av-wurth", "2026-10-10", "120.00", "sortie", "CB WURTH")]);
   assert.ok((await relierTicket(ctxAvant, (await ligneDe(ctxAvant, "CB WURTH", "2026-10-01", "2026-10-31")).id, parSaLigne, "patron")).ok);
   const octobre = await arreterLeDossier(ctxAvant, { du: "2026-10-01", au: "2026-10-31", maintenant: le("2026-11-02") });

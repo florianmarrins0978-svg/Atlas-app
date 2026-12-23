@@ -565,11 +565,11 @@ async function main() {
     const lus = await lirePages(await dossier(lignes.slice(0, 2), { enAttente: 4 }));
     const t = tout(lus);
     assert.match(lus[0].texte, /Dossier en cours/);
-    assert.match(lus[0].texte, /4 lignes de la banque attendent leur justificatif\./);
+    assert.match(lus[0].texte, /4 lignes à justifier : elles n.y sont pas encore\./);
     assert.doesNotMatch(t, /Dossier justifié/);
     assert.doesNotMatch(t, /Chaque ligne de la banque a son justificatif/);
     const une = tout(await lirePages(await dossier(lignes.slice(0, 2), { enAttente: 1 })));
-    assert.match(une, /1 ligne de la banque attend son justificatif\./);
+    assert.match(une, /1 ligne à justifier : elle n.y est pas encore\./);
   });
 
   await test("sans ligne en attente, le PDF rangé reste « Dossier justifié »", async () => {

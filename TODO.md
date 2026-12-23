@@ -1,13 +1,13 @@
 # Prochaines tâches
 
-## ⏳ LA COMPTABLE CORRIGE UNE LIGNE (23 décembre 2026) : CHOISI, PAS CODÉ
+## ⏳ LA COMPTABLE CORRIGE UNE LIGNE (23 décembre 2026) : EN COURS DE CODE SUR `claude/funny-faraday-ugnsp8`
 
 `appli/soignee/la-comptable-corrige.html`, `docs/lot-planche-la-comptable-corrige.md`. Sa question : *« Elle peut cliquer sur les lignes pour modifier les intitulés ou les chiffres [...] et également le sauvegarder pour que les prochaines fois, le dossier se remplisse avec ces intitulés »*.
 
 | | |
 |---|---|
 | choisi le 23 décembre | « Corriger » A, « Chez vous » A, sur chaque sorte de ligne (le tableau est dans le document du lot) |
-| avant de coder | « Pas encore payé » (`claude/sharp-hopper-pcbpac`, 41 fichiers de `src/`, dont ceux d'ici), pas sur `main` : la batterie attend son go. Puis les trous ci-dessous, dans le même lot |
+| la base | la version de « Pas encore payé » (`claude/sharp-hopper-pcbpac`), reprise ici sur son « Oui » du 23 décembre : une seule batterie pour les deux, à son go |
 | la question à sa comptable | ne bloque plus : la ligne le demande à qui la valide, « Écrire au dossier suivant » ou « Déjà fait dans mon logiciel » |
 
 ## ⏳ UN ACHAT FAUX DANS UN DOSSIER ARRÊTÉ NE SE CORRIGE DANS AUCUN FEC (23 décembre 2026) : TROUVÉ, PAS CODÉ
@@ -21,6 +21,25 @@ Sa demande : *« peut-être qu'il y a une autre erreur qu'elle a laissé passer.
 | la règle existe | son choix du 21 décembre pour un règlement retiré après l'arrêt : l'arrêté ne change pas, l'annulation s'écrit au suivant (`src/lib/ecritures-correctives.ts`, §752). À étendre aux achats |
 | trou 3, né de « Pas encore payé » | un paiement noté, arrêté, rejeté puis corrigé (virement en espèces) : le dossier suivant n'écrit rien non plus. Trouvé par la session « Doublons et paiement des tickets », pas rejoué ici |
 | qui | cette session-ci, avec l'écran de la comptable, à la suite de « Pas encore payé ». Son accord du 23 décembre |
+
+## ⏳ « PAS ENCORE PAYÉ » (23 décembre 2026) : CODÉ SUR `claude/sharp-hopper-pcbpac`, LA BATTERIE ET `main` ATTENDENT SON GO
+
+`docs/lot-pas-encore-paye.md`, `ARCHITECTURE.md` §765, migration 0257. Sa demande : *« Rajoute-moi juste un bouton pas encore payé [...] Et tu codes sans lancer de batterie. »*
+
+| | |
+|---|---|
+| à lui | son go pour la batterie, commune avec le lot du ticket en double, puis `main` |
+| limites connues | une facture autoliquidée se note le jour où elle est payée ; un paiement noté par erreur ne se défait pas tant que sa comptable ne le rejette pas (la même planche que « corriger un achat », plus bas) ; Ma TVA déduit à la date de la facture, même pour une prestation de services payée plus tard ; un achat ou un paiement rejeté puis corrigé ne change dans aucun FEC, et un double déjà arrêté ne se retire plus (`docs/lot-pas-encore-paye.md`, « Ce qui reste ouvert ») : la règle attend la réponse de sa comptable, puis se code dans la session de la planche « La comptable corrige une ligne » (son accord du 23 décembre 2026) |
+
+## ⏳ LE MÊME TICKET DEUX FOIS, ET « PAYÉ PAR » OBLIGATOIRE (22 décembre 2026) : CODÉ SUR `claude/sharp-hopper-pcbpac`, LA BATTERIE ET `main` ATTENDENT SON GO
+
+`docs/lot-ticket-en-double-et-paye-par.md`, `ARCHITECTURE.md` §764. Sa plainte : *« il y a 2 fois le même ticket qui a été ajouté [...] Et il y en a un où je n'ai pas sélectionné le mode de paiement et il est quand même passé »*. Sa règle : *« Si le mode de paiement n'est pas précisé, il ne faut pas pouvoir le valider et qu'il s'ajoute au document comptable. »*
+
+| | |
+|---|---|
+| à lui, une fois sur `main` | ouvrir Terminés, « Pour mon comptable » : ses deux tickets à 10 € demandent « En double ? » et le ticket muet « Payé par », sous « À justifier » |
+| constaté, à lui proposer (planche) | aucun écran ne supprime ni ne corrige un achat ordinaire : `supprimerAchatAction` n'a pas d'appelant dans `src/`, et « Corriger le ticket » ne s'ouvre que sur un ticket rejeté par sa comptable. Un montant mal lu et validé reste |
+| limites connues | deux factures du même fournisseur et du même total, déposées à deux jours différents, ne se signalent pas : un abonnement mensuel y ressemble trait pour trait ; le même ticket dont les deux photos donnent deux DATES différentes et lues toutes les deux non plus ; Ma TVA compte la TVA des deux tickets tant que « En double ? » n'a pas sa réponse, la question se lisant sous le ticket ; un règlement de client noté sans son moyen AVANT ce lot reste écrit au 471, « moyen non dit » : il se retire et se note à nouveau (l'exclure du dossier effacerait la TVA qu'il rend due) |
 
 ## ⏳ LE TICKET COUPÉ, PUIS LE GRAND TICKET (22 décembre 2026) : SUR `main`, BATTERIE VERTE, À ESSAYER PAR LUI
 
@@ -99,7 +118,7 @@ Sa réponse à la planche : *« 2 fait ce que tu conseil / Code pas de batterie 
 | codé (niveau 3, migrations 0247 à 0249) | les cinq choix ; la revue (douze points) et ses corrections |
 | ~~à choisir~~ choisis le 22 décembre (*« Chez ta comptable B / Le reste je valide les proposer / POur en double la B Mai's faut d'abord sélectionner le mode de paiement »*), **codés (migration 0254), batterie commune verte, sur `main` le 22 décembre** : `docs/lot-quatre-choix-sans-banque.md` | « Paiement » en tête et « Ticket Point P, payé par carte » chez sa comptable ; « Totaux non lus » et « Taper les totaux » sur la fiche ; « Sans facture » sous un virement ; « En double ? » dans Ma TVA, ses réponses après « Payé par » ; l'attestation qu'elle signe et son « En cours » disent le même nom (revue du lot) |
 | à lui ou à sa comptable : ~~à rédiger~~ rédigées le 22 décembre, questions 10 et 11 de `appli/soignee/questions-au-comptable.html`, **à lui envoyer** | une facture de partenaire, comme tout ticket « Autre », est déduite dans Ma TVA et écrite TTC au 471 sans TVA (`categories-comptables.ts:99`) ; une facture jointe à une ligne d'un autre montant : le FEC prend la TVA au prorata du payé (206,25 €), Ma TVA garde celle de la pièce (208,33 €) |
-| limites connues | ~~la même facture déposée sur la fiche ET photographiée dans Ma TVA compte deux fois~~ (« En double ? », lot `quatre-choix`) ; la date d'une facture est celle de son dépôt, pas celle qu'elle imprime ; une facture dont « La même » retire l'achat (sa photo déjà écrite par un dossier arrêté) redevient proposable à une ligne de banque du même montant, comme après la croix |
+| limites connues | ~~la même facture déposée sur la fiche ET photographiée dans Ma TVA compte deux fois~~ (« En double ? », lot `quatre-choix`, étendu à deux tickets au lot `ticket-en-double-et-paye-par`) ; la date d'une facture est celle de son dépôt, pas celle qu'elle imprime ; une facture dont « La même » retire l'achat (sa photo déjà écrite par un dossier arrêté) redevient proposable à une ligne de banque du même montant, comme après la croix |
 
 ## ⏳ CORRIGER UN IMPORT (ses réponses du 21 décembre 2026) : BATTERIE VERTE AVEC LES SESSIONS 3 ET 8, SUR `main`
 

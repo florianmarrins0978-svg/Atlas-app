@@ -5,6 +5,7 @@ import { moisDuJour } from "@/lib/jour";
 import { enTirets } from "@/lib/nom-sauvegarde";
 import { fournisseurDeLaPiece, type PieceDeLaLigne } from "@/lib/pour-mon-comptable";
 import { cheminLibre, extensionDeLaCle, nomSur } from "@/lib/rangement-sauvegarde";
+import type { AchatDAilleurs } from "@/lib/achats-par-la-piece";
 
 /**
  * UN DOSSIER ARRÊTÉ EN UN .ZIP, CHEZ LA COMPTABLE.
@@ -32,10 +33,9 @@ export type VenteDuZip = { genre: "facture" | "avoir"; numero: string; cle: stri
 
 /**
  * Une ligne du relevé qui porte une pièce (`pieceDeLaLigne`), et la clé de son
- * fichier. `paieUnAchatDAilleurs` : elle paie un ticket écrit dans un dossier
- * d'avant, dont la pièce est partie avec lui (`rangsDuDossierEnCours`, l'écran).
+ * fichier. `achatDAilleurs` : elle paie un ticket écrit dans un dossier d'avant.
  */
-export type LigneDuZip = PieceDeLaLigne & { jour: string; libelle: string; contrepartie: string | null; cle: string; paieUnAchatDAilleurs: boolean };
+export type LigneDuZip = PieceDeLaLigne & { jour: string; libelle: string; contrepartie: string | null; cle: string; achatDAilleurs: AchatDAilleurs };
 
 /** Ce qu'un dossier garde de son arrêt. */
 export type DossierRange = { du: string; au: string; fichierCle: string; excelCle: string | null; fecCle: string | null };
@@ -71,11 +71,13 @@ const nomDeLaRangee = (cle: RangeeEnCours) => RANGEES_EN_COURS.find((r) => r.cle
  * Le nom d'une pièce du relevé : ce qu'elle est, son jour, qui l'a faite.
  * Une facture faite hors de Cause est une vente : elle ne se dit pas
  * « reçue ». La facture d'un fournisseur entrée par sa pièce (0248) est
- * rangée comme un ticket, et reçue comme une facture.
+ * rangée comme un ticket, et reçue comme une facture. Celle d'un dossier
+ * d'avant, payée dans celui-ci, se dit « payée » : son achat n'est pas d'ici.
  */
 function nomDeLaPieceDuReleve(l: LigneDuZip): string {
+  const ticket = l.justification === "ticket" && !l.ticket?.facture;
   const genre =
-    l.justification === "ticket" && !l.ticket?.facture ? "ticket" : l.sens === "entree" && l.justification === "facture_hors_atlas" ? "facture-hors-cause" : "facture-recue";
+    l.achatDAilleurs ? (ticket ? "ticket-paye" : "facture-payee") : ticket ? "ticket" : l.sens === "entree" && l.justification === "facture_hors_atlas" ? "facture-hors-cause" : "facture-recue";
   const tiers = enTirets(fournisseurDeLaPiece(l) || l.contrepartie || l.libelle);
   return `${[genre, l.jour, tiers].filter(Boolean).join("-")}${extensionDeLaCle(l.cle)}`;
 }
@@ -84,7 +86,10 @@ function nomDeLaPieceDuReleve(l: LigneDuZip): string {
  * Tout ce que le .zip emporte, dans l'ordre de l'écran. **Les ventes** : les
  * factures et les avoirs du dossier (son registre), puis les factures faites
  * hors de Cause, qui entrent à la banque. **Les achats et frais** : chaque
- * pièce d'une ligne qui sort, sauf celle d'un achat d'un dossier d'avant.
+ * pièce d'une ligne qui sort, et celle d'un achat d'un dossier d'avant que
+ * celui-ci paie (sa demande du 23 décembre 2026 : *« il faut remettre le
+ * justificatif et la facture à côté pour qu'on sache ce que c'est »*). Une
+ * ligne qui ne fait que rapprocher un paiement déjà écrit n'en remet pas.
  * **La banque** : le dossier justifié, qui la
  * porte ligne à ligne. Une ligne sans pièce n'a rien à emporter.
  *
@@ -96,7 +101,7 @@ export function fichiersDuZip(a: { ventes: readonly VenteDuZip[]; lignes: readon
   const ranges: { dossier: string; nom: string; cle: string | null }[] = [
     ...a.ventes.map((v) => ({ dossier: nomDeLaRangee("ventes"), nom: `${v.genre}-${nomSur(v.numero)}.pdf`, cle: v.cle })),
     ...a.lignes.filter((l) => l.sens === "entree").map((l) => ({ dossier: nomDeLaRangee("ventes"), nom: nomDeLaPieceDuReleve(l), cle: l.cle })),
-    ...a.lignes.filter((l) => l.sens === "sortie" && !l.paieUnAchatDAilleurs).map((l) => ({ dossier: nomDeLaRangee("achats"), nom: nomDeLaPieceDuReleve(l), cle: l.cle })),
+    ...a.lignes.filter((l) => l.sens === "sortie" && l.achatDAilleurs !== "deja-paye").map((l) => ({ dossier: nomDeLaRangee("achats"), nom: nomDeLaPieceDuReleve(l), cle: l.cle })),
     { dossier: nomDeLaRangee("banque"), ...arrete.pdf },
     ...[arrete.excel, arrete.fec].filter((f) => f.cle).map((f) => ({ dossier: POUR_VOTRE_LOGICIEL, ...f })),
   ];

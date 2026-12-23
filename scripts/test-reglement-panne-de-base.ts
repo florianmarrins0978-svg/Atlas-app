@@ -92,7 +92,7 @@ async function saFacture(ctx: { utilisateurId: string; entrepriseId: string }) {
   await devisRepo.envoyerDevis(ctx, devis.id);
   const brouillon = await terminerChantier(ctx, chantier.id, EMISSION);
   const facture = await emettreFacture(ctx, brouillon.id, EMISSION);
-  await noterPaiement(ctx, facture.id, { date: "2026-09-17", montant: "250" });
+  await noterPaiement(ctx, facture.id, { date: "2026-09-17", montant: "250", moyen: "virement" });
   return facture;
 }
 

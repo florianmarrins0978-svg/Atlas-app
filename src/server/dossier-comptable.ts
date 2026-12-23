@@ -30,9 +30,9 @@ import { enregistrerObjet, lireObjet, supprimerObjet } from "./storage";
 import { getEntreprise } from "./repositories/entreprises";
 import { piecesDesAcomptes } from "./repositories/factures-d-acompte";
 import { liaisonDeLEntreprise, lignesDesReglements } from "./repositories/banque";
-import { leDossier, ligneAJustifier, lignesDuReleve, paieUnAchatDAilleurs, pieceDeLaLigne, ticketsSeuls, type EcritureDeLEntree, type LigneDuReleve, type TicketEtSaPlace, type TicketSeul } from "./repositories/pour-mon-comptable";
+import { leDossier, ligneAJustifier, lignesDuReleve, achatDAilleurs, pieceDeLaLigne, ticketsSeuls, type EcritureDeLEntree, type LigneDuReleve, type TicketEtSaPlace, type TicketSeul } from "./repositories/pour-mon-comptable";
 import { dossierEnCours, instantDeLaBase, rangerDossier } from "./repositories/dossiers-comptables";
-import type { ArretDesAchats } from "@/lib/achats-par-la-piece";
+import { paiementDit, type ArretDesAchats } from "@/lib/achats-par-la-piece";
 import { especesRecuesAvant, facturesDuDossier, reglementsDuDossierLus } from "./repositories/ventes-du-dossier";
 import { composerDossierComptable, type Fichier, type LignePourLeDossier, type PieceDeLaLigne } from "./pdf/dossier-comptable-pdf";
 import type { Ctx } from "./repositories/context";
@@ -191,16 +191,19 @@ async function caisseAvant(
     .map((l) => ({ jour: l.jour, montant: enCentimes(l.montant), saisiLe: l.saisiLe }));
   const duDossier = <M extends { jour: string; saisiLe: Date | null }>(m: readonly M[], a: ArretDesAchats | null) =>
     m.filter((x) => arretQuiRange(arrets, x.jour, x.saisiLe) === a);
-  const enEspeces = (t: TicketEtSaPlace) => ({ jour: t.ticket.dateAchat, montant: enCentimes(t.ticket.totalTtc) });
-  // Les achats en espèces d'avant le tout premier dossier : aucun ne les a
+  // Les achats payés en espèces avant le tout premier dossier : aucun ne les a
   // écrits, mais ils ont pris dans la caisse quand même.
-  const avantTout = tickets.filter(
-    (t) => t.placer.moyen === "especes" && t.placer.aUnTotal && avantLeDossier(f, t.ticket.dateAchat, t.placer.saisiLe) && arretQuiRange(arrets, t.ticket.dateAchat, t.placer.saisiLe) === null
-  );
-  let solde = marcheDeLaCaisse(0, { recues: duDossier(recues, null), deposees: duDossier(deposees, null), achats: [...avantTout.map(enEspeces), ...duDossier(annulees.reprises, null)] }).solde;
+  const avantTout = tickets.flatMap((t) => {
+    const p = paiementDit(t.placer);
+    if (p?.compte !== "caisse" || !t.placer.aUnTotal || !avantLeDossier(f, p.jour, p.saisiLe) || arretQuiRange(arrets, p.jour, p.saisiLe) !== null) return [];
+    return [{ jour: p.jour, montant: enCentimes(t.ticket.totalTtc) }];
+  });
+  let solde = marcheDeLaCaisse(0, { recues: duDossier(recues, null), deposees: duDossier(deposees, null), achats: [...avantTout, ...duDossier(annulees.reprises, null)] }).solde;
   for (const a of arrets.filter((x) => x.au < f.du).sort((x, y) => x.au.localeCompare(y.au))) {
-    const achats = ticketsSeulsDuDossierRange(tickets, a, arrets).filter((t) => t.paiement === "caisse");
-    solde = marcheDeLaCaisse(solde, { recues: duDossier(recues, a), deposees: duDossier(deposees, a), achats: [...achats.map(enEspeces), ...duDossier(annulees.reprises, a)] }).solde;
+    const achats = ticketsSeulsDuDossierRange(tickets, a, arrets)
+      .filter((t) => t.entree.paiement === "caisse")
+      .map((t) => ({ jour: t.entree.jour, montant: enCentimes(t.ticket.totalTtc) }));
+    solde = marcheDeLaCaisse(solde, { recues: duDossier(recues, a), deposees: duDossier(deposees, a), achats: [...achats, ...duDossier(annulees.reprises, a)] }).solde;
   }
   return solde;
 }
@@ -216,12 +219,12 @@ function ticketsSeulsDesDossiersRanges(tickets: readonly TicketEtSaPlace[], f: F
 }
 
 async function pourLeDossier(l: LigneDuReleve, ref: string, x: Contexte, ecriture: EcritureDeLEntree): Promise<LignePourLeDossier> {
-  // Une ligne qui paie un ticket écrit dans un autre dossier n'est pas une
-  // charge : elle solde le fournisseur (`fournisseurs`), sans TVA.
-  const paye = paieUnAchatDAilleurs(ecriture);
-  const cle = paye ? "fournisseurs" : categorieDe(l);
+  // Le paiement d'un ticket écrit dans un autre dossier, par sa ligne ou par
+  // « Je l'ai payée », n'est pas une charge : il solde le fournisseur, sans TVA.
+  const dAilleurs = achatDAilleurs(ecriture);
+  const cle = dAilleurs ? "fournisseurs" : categorieDe(l);
   const ttc = enCentimes(l.montant);
-  const montants = paye
+  const montants = dAilleurs
     ? { ht: ttc, tva: 0, tvaNonLue: false }
     : montantsDeLaLigne({ cle, sens: l.sens, ttc, franchise: x.franchise, perdu: l.justification === "ticket_perdu", piece: chiffresDe(l) });
   const cleTva = cleDeLaTva(cle);
@@ -270,10 +273,10 @@ async function pourLeDossier(l: LigneDuReleve, ref: string, x: Contexte, ecritur
     // facture reçue : à sa date, puis payé (`achats-par-la-piece.ts`).
     achat:
       l.sens === "sortie" &&
-      (l.justification === "facture" || l.justification === "facture_hors_atlas" || (ecriture !== null && ("seul" in ecriture || ecriture.ligne === "avec-sa-piece"))),
+      (l.justification === "facture" || l.justification === "facture_hors_atlas" || (ecriture !== null && ("seul" in ecriture ? ecriture.seul.ecrit === "achat" : ecriture.ligne === "avec-sa-piece"))),
     // Sa part d'apport se sait quand la caisse du dossier a été parcourue.
-    ...(ecriture !== null && "seul" in ecriture ? { sansLigne: { paiement: ecriture.seul, apport: 0 } } : {}),
-    ...(paye ? { piecePayee: { dejaEcrit: ecriture.ligne === "deja-paye" } } : {}),
+    ...(ecriture !== null && "seul" in ecriture ? { sansLigne: { paiement: ecriture.seul.paiement, apport: 0 } } : {}),
+    ...(dAilleurs ? { piecePayee: { dejaEcrit: dAilleurs === "deja-paye" } } : {}),
     facture: facture && l.factureEmise ? reglementDe(facture, l.factureEmise.paiementId) : l.acompteRecu ? reglementDeLAcompte({ ...l.acompteRecu, montant: enCentimes(l.acompteRecu.montant) }, 0) : null,
     justificatif: justificatif.genre,
     pieceEnMots: justificatif.mots,
@@ -309,7 +312,7 @@ async function piecesDejaRangees(ctx: Ctx, f: FenetreDuDossier, jours: readonly 
     compter(l.jour);
   }
   // Un ticket écrit seul par un dossier d'avant a pris son numéro comme une ligne.
-  for (const t of achatsRanges) if (t.ticket.dateAchat >= depuis) compter(t.ticket.dateAchat);
+  for (const { entree } of achatsRanges) if (entree.jour >= depuis) compter(entree.jour);
   return deja;
 }
 

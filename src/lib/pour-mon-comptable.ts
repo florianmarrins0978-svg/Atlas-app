@@ -172,7 +172,7 @@ export function nomChezLeComptable(l: PieceDeLaLigne & { origine: "banque" | "ti
   if (l.origine === "banque") return texteDeLaLigne(l);
   if (!l.libelle) return titreDeLaPiece(l);
   // « Payé » s'accorde avec la pièce qui le précède : une facture est payée.
-  const paiement = motDeLaPiece(l).startsWith("Ticket") ? l.libelle.replace(/^Payé /, "payé ") : l.libelle.replace(/^Payé /, "payée ");
+  const paiement = motDeLaPiece(l).startsWith("Ticket") ? l.libelle : l.libelle.replace(/^(Payé|Pas encore payé)/, "$1e");
   return `${titreDeLaPiece(l)}, ${enMinuscule(paiement)}`;
 }
 
@@ -286,8 +286,12 @@ export function categorieDeLaLigne(l: LignePourCategorie): Categorie {
 /** Une sortie qui attend sa pièce. */
 export type SortieAJustifier = { id: string; jour: string; montant: string };
 
-/** Un ticket photographié qui n'est encore relié à aucune ligne. */
-export type TicketLibre = { id: string; dateAchat: string; totalTtc: string | null };
+/**
+ * Un ticket photographié qui n'est encore relié à aucune ligne. `aPayer` : une
+ * facture dont il a dit « Pas encore payé ». `payeLe` : le jour où il l'a dite
+ * payée ensuite.
+ */
+export type TicketLibre = { id: string; dateAchat: string; totalTtc: string | null; aPayer?: boolean; payeLe?: string | null };
 
 /**
  * Ce que le Check up rend pour une ligne :
@@ -315,18 +319,29 @@ export const JOURS_AVANT_LA_BANQUE = 5;
  * Les deux lignes passent alors en `choix`, et c'est le patron qui tranche.
  * C'est sa réponse du 23 octobre : « un seul tombe juste, il relie ; deux, il
  * demande ; aucun, il prévient ».
+ *
+ * **Une facture à payer n'a pas de délai** : elle se paie à trente ou soixante
+ * jours. Au-delà de cinq, le montant seul ne prouve plus rien, un loyer peut
+ * tomber sur le même : elle se propose, et c'est lui qui dit (`choix`). Dite
+ * payée, sa ligne se cherche autour de ce jour-là, **avant comme après** : il
+ * le dit souvent le lendemain du débit.
  */
 export function checkUp(sorties: readonly SortieAJustifier[], tickets: readonly TicketLibre[]): Map<string, Verdict> {
   const candidats = new Map<string, string[]>();
   const pretendants = new Map<string, number>();
+  const aPayerDepuis = new Map(tickets.filter((t) => t.aPayer).map((t) => [t.id, t.dateAchat]));
+  /** Trop loin de sa date pour que le montant suffise : il choisit. */
+  const loin = (id: string, jour: string) => aPayerDepuis.has(id) && joursEntre(aPayerDepuis.get(id)!, jour) > JOURS_AVANT_LA_BANQUE;
   for (const s of sorties) {
     const c = enCentimes(s.montant);
     const ids = tickets
       .filter((t) => {
         if (c === null || t.totalTtc === null) return false;
         if (enCentimes(t.totalTtc) !== c) return false;
-        const ecart = joursEntre(t.dateAchat, s.jour);
-        return ecart >= 0 && ecart <= JOURS_AVANT_LA_BANQUE;
+        const depuisLAchat = joursEntre(t.dateAchat, s.jour);
+        if (depuisLAchat < 0) return false;
+        if (t.payeLe) return Math.abs(joursEntre(t.payeLe, s.jour)) <= JOURS_AVANT_LA_BANQUE;
+        return t.aPayer || depuisLAchat <= JOURS_AVANT_LA_BANQUE;
       })
       .map((t) => t.id);
     candidats.set(s.id, ids);
@@ -335,7 +350,7 @@ export function checkUp(sorties: readonly SortieAJustifier[], tickets: readonly 
   const verdicts = new Map<string, Verdict>();
   for (const s of sorties) {
     const ids = candidats.get(s.id) ?? [];
-    if (ids.length === 1 && pretendants.get(ids[0]) === 1) verdicts.set(s.id, { genre: "relie", ticketId: ids[0] });
+    if (ids.length === 1 && pretendants.get(ids[0]) === 1 && !loin(ids[0], s.jour)) verdicts.set(s.id, { genre: "relie", ticketId: ids[0] });
     else if (ids.length > 0) verdicts.set(s.id, { genre: "choix", ticketIds: ids });
     else verdicts.set(s.id, { genre: "aucun" });
   }
@@ -402,6 +417,15 @@ export function remisesDesReglements(
 
 // ─── Les périodes ────────────────────────────────────────────────────────────
 
+/**
+ * Ce qu'un achat entré seul dit de son paiement quand il ne tombe pas dans la
+ * même fenêtre que lui (`entreeSeuleDuTicket`, `etaitAPayer`) : `a-payer`, la
+ * facture reste due et rien n'est sorti ; `paye`, l'entrée n'est que le
+ * paiement d'une facture écrite dans un dossier d'avant, ou, dans le relevé
+ * d'un mois, sa ligne de banque aussi (`payeHorsDeSonDossier`). `null` : tout le reste.
+ */
+export type PaiementAPart = "a-payer" | "paye" | null;
+
 export type LigneDuDossier = {
   jour: string;
   montant: string;
@@ -410,6 +434,7 @@ export type LigneDuDossier = {
   /** Vrai quand la ligne attend encore sa pièce. */
   aJustifier: boolean;
   ticketPerdu: boolean;
+  paiementAPart?: PaiementAPart;
 };
 
 export type ResumePeriode = {
@@ -436,13 +461,22 @@ export function clePeriode(jour: string, d: Decoupage): string {
 /**
  * Les totaux par période, la plus récente d'abord. **En centimes** : une
  * somme de « 62.40 » en nombres à virgule finit par écrire 4 862,3000001.
+ *
+ * `horsCompte` : les tickets qui attendent sans être dans les sommes, avec une
+ * banque (`ReleveCompte`). Leur mois les dit « à justifier », comme le point.
  */
-export function resumerPeriodes(lignes: readonly LigneDuDossier[], d: Decoupage): ResumePeriode[] {
+export function resumerPeriodes(lignes: readonly LigneDuDossier[], d: Decoupage, horsCompte: readonly { jour: string }[] = []): ResumePeriode[] {
   const parCle = new Map<string, ResumePeriode>();
-  for (const l of lignes) {
-    const cle = clePeriode(l.jour, d);
+  const laPeriode = (jour: string) => {
+    const cle = clePeriode(jour, d);
     const r = parCle.get(cle) ?? { cle, sorties: 0, entrees: 0, aJustifier: 0, ticketsPerdus: 0, parCategorie: {} };
-    const c = enCentimes(l.montant) ?? 0;
+    parCle.set(cle, r);
+    return r;
+  };
+  for (const { jour } of horsCompte) laPeriode(jour).aJustifier += 1;
+  for (const l of lignes) {
+    const r = laPeriode(l.jour);
+    const c = l.paiementAPart === "a-payer" ? 0 : (enCentimes(l.montant) ?? 0);
     if (l.sens === "entree") r.entrees += c;
     else {
       r.sorties += c;
@@ -450,7 +484,6 @@ export function resumerPeriodes(lignes: readonly LigneDuDossier[], d: Decoupage)
     }
     if (l.aJustifier) r.aJustifier += 1;
     if (l.ticketPerdu) r.ticketsPerdus += 1;
-    parCle.set(cle, r);
   }
   return [...parCle.values()].sort((a, b) => b.cle.localeCompare(a.cle));
 }
@@ -482,15 +515,23 @@ export function etatDeLaPeriode(r: Pick<ResumePeriode, "aJustifier" | "ticketsPe
  * banque, rien ne peut savoir qu'une dépense manque** : le point compte ce
  * qu'il a noté au lieu de dire « Tout est justifié » (sa réponse du
  * 21 décembre 2026 sur `appli/soignee/dossier-sans-banque.html`). Ce qui est à
- * zéro ne se dit pas.
+ * zéro ne se dit pas. Une facture d'un dossier d'avant, payée dans celui-ci,
+ * n'est pas un achat de plus : « 1 facture payée ».
  */
-export function piecesDuDossier(lignes: readonly Pick<LigneDuDossier, "sens">[]): string {
-  const achats = lignes.filter((l) => l.sens === "sortie").length;
-  const reglements = lignes.length - achats;
-  return [achats ? nombreAccorde(achats, "achat", "achats") : null, reglements ? nombreAccorde(reglements, "règlement", "règlements") : null].filter(Boolean).join(", ");
+export function piecesDuDossier(lignes: readonly Pick<LigneDuDossier, "sens" | "paiementAPart">[]): string {
+  const payees = lignes.filter((l) => l.paiementAPart === "paye").length;
+  const achats = lignes.filter((l) => l.sens === "sortie").length - payees;
+  const reglements = lignes.length - achats - payees;
+  return [
+    achats ? nombreAccorde(achats, "achat", "achats") : null,
+    payees ? nombreAccorde(payees, "facture payée", "factures payées") : null,
+    reglements ? nombreAccorde(reglements, "règlement", "règlements") : null,
+  ]
+    .filter(Boolean)
+    .join(", ");
 }
 
-export type PointDuDossier = { banqueReliee: boolean; aJustifier: number; pieces: readonly Pick<LigneDuDossier, "sens">[] };
+export type PointDuDossier = { banqueReliee: boolean; aJustifier: number; pieces: readonly Pick<LigneDuDossier, "sens" | "paiementAPart">[] };
 
 /**
  * Le point sans banque (`piecesDuDossier`), ou `null` quand l'état se dit comme
@@ -511,6 +552,18 @@ export function etatDeLaCaseDuDossier(p: PointDuDossier): { texte: string; ton: 
   if (compte) return { texte: compte, ton: "neutre" };
   if (p.aJustifier > 0 || p.banqueReliee) return { texte: etatDeLaPeriode({ aJustifier: p.aJustifier, ticketsPerdus: 0 }), ton: p.aJustifier > 0 ? "rouge" : "vert" };
   return { texte: "Aucune banque reliée", ton: "neutre" };
+}
+
+/**
+ * Ce que le Check up vient de faire. `restent` : tout ce qui est encore à
+ * justifier au dossier, compté comme son point (`pointDuReleve`). Compter les
+ * seules lignes de banque disait « Tout est justifié » devant un ticket qui
+ * attend son paiement (relu le 22 décembre 2026).
+ */
+export function bilanDuCheckUp(b: { vues: number; relies: number; restent: number }): string {
+  const attendent = `${b.restent > 1 ? "attendent" : "attend"} votre réponse.`;
+  if (b.vues === 0) return b.restent > 0 ? `${b.restent} ${b.restent > 1 ? "lignes" : "ligne"} ${attendent}` : "Rien à vérifier.";
+  return `${b.vues} ${b.vues > 1 ? "lignes vues" : "ligne vue"}, ${b.relies} ${b.relies > 1 ? "reliées" : "reliée"}. ${b.restent > 0 ? `${b.restent} ${attendent}` : "Tout est justifié."}`;
 }
 
 /** « 1 ticket perdu », « 3 tickets perdus », rien quand il n'y en a pas. */
@@ -578,11 +631,15 @@ export function debutCouvert(du: string, premierJourDonne: string | null): strin
   return premierJourDonne && premierJourDonne > du ? premierJourDonne : du;
 }
 
-/** Ce qui est entré et sorti sur des lignes du relevé, en centimes. */
-export function totauxDuReleve(lignes: readonly { montant: string; sens: Sens }[]): { entrees: number; sorties: number } {
+/**
+ * Ce qui est entré et sorti sur des lignes du relevé, en centimes. Une facture
+ * pas encore payée n'est pas sortie : elle n'y compte pas (`etaitAPayer`).
+ */
+export function totauxDuReleve(lignes: readonly { montant: string; sens: Sens; paiementAPart?: PaiementAPart }[]): { entrees: number; sorties: number } {
   let entrees = 0;
   let sorties = 0;
   for (const l of lignes) {
+    if (l.paiementAPart === "a-payer") continue;
     const c = enCentimes(l.montant) ?? 0;
     if (l.sens === "entree") entrees += c;
     else sorties += c;
@@ -780,14 +837,15 @@ export function finProposee(a: { du: string; aujourdhui: string; moisFin: number
 
 /**
  * Pourquoi un dossier composé ne se range pas, ou `null`. Une ligne qui
- * attend sa pièce se règle au Check up. Un FEC qui ne tombe pas juste
+ * attend sa pièce, son paiement ou sa réponse se règle sur sa carte, sous
+ * « À justifier ». Un FEC qui ne tombe pas juste
  * (`ecrituresEquilibrees`) ne se range jamais (le 15 décembre 2026) : le
  * dossier arrêté ne change plus, et son comptable l'importerait tel quel.
  * C'est une erreur de Cause, pas la sienne, et la phrase le dit.
  */
 export function refusDuDossierCompose(d: { enAttente: number; desequilibrees: readonly string[] }): string | null {
   if (d.enAttente > 0) {
-    return `${d.enAttente} ${d.enAttente > 1 ? "lignes attendent" : "ligne attend"} encore un justificatif avant cette date. Réglez-les d'abord au Check up.`;
+    return `${d.enAttente} ${d.enAttente > 1 ? "lignes" : "ligne"} à justifier avant cette date. Réglez-${d.enAttente > 1 ? "les" : "la"} d'abord sous « À justifier ».`;
   }
   if (d.desequilibrees.length > 0) {
     return `Le FEC de ce dossier ne tombe pas juste (écriture ${d.desequilibrees[0]}). C'est une erreur de Cause : le dossier n'est pas arrêté. Écrivez-nous à ${COURRIEL_DE_CAUSE}.`;

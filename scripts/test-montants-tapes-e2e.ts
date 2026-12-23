@@ -187,6 +187,7 @@ async function main() {
     const taux = page.getByLabel("Taux", { exact: true });
     const tva = page.getByLabel("TVA du ticket");
     const ajouter = page.locator('[data-atlas="ajouter-aux-achats"]');
+    await page.locator('[data-atlas="ajouter-aux-achats"]').locator("xpath=..").locator('[data-atlas="moyen-achat"] [data-moyen="carte"]').click();
     await taux.fill("20");
     await total.fill("12/03");
     assert.equal(await tva.inputValue(), "", "une TVA est calculée sur « 12/03 »");

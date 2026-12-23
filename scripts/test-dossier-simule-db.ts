@@ -20,7 +20,7 @@ import { lireClasseur } from "../src/server/import/lire-classeur";
 import { fermerLimiteur } from "../src/server/rate-limit";
 import { pool } from "../src/server/db/client";
 import { nettoyerBase } from "./_test-db";
-import { arrondi, colonne, ecartsDeLaBalance, fautesDeFormat, le, ligneBanque, ligneDe as ligneDeLaBanque, lireFec, noter, onglet, quatreChiffres, serre, solde, texteDuPdf, totalAu, vendre, type Ctx } from "./_simulation-du-dossier";
+import { arrondi, colonne, ecartsDeLaBalance, fautesDeFormat, le, ligneBanque, ligneDe as ligneDeLaBanque, lireFec, noter, noterSansTuile, onglet, quatreChiffres, serre, solde, texteDuPdf, totalAu, vendre, type Ctx } from "./_simulation-du-dossier";
 
 // ═══════════════════════════════════════════════════════════════════════════
 // LE DOSSIER DU COMPTABLE, SIMULÉ SUR UN MOIS ENTIER
@@ -93,7 +93,7 @@ async function main() {
   await noter(ctx, petit.id, { date: "2026-11-12", montant: "600", moyen: "carte" });
   await noter(ctx, roux.id, { date: "2026-11-13", montant: "360", moyen: "especes" });
   await noter(ctx, tilleuls.id, { date: "2026-11-18", montant: "800", moyen: "virement" });
-  await noter(ctx, lambert.id, { date: "2026-11-25", montant: "300", moyen: "avance_immediate" });
+  await noterSansTuile(ctx, lambert.id, { date: "2026-11-25", montant: "300", moyen: "avance_immediate" });
 
   // ─── La banque ─────────────────────────────────────────────────────────────
   await ajouterMouvements(ctx, [

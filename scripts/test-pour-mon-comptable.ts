@@ -37,6 +37,7 @@ import {
   ticketsPerdusEnMots,
   piecesDuDossier,
   pointSansBanque,
+  bilanDuCheckUp,
   etatDeLaCaseDuDossier,
   fenetreDesJours,
   totalSigne,
@@ -138,6 +139,22 @@ test("un ticket sans total lu ne se relie jamais seul", () => {
 test("le passage d'un mois à l'autre se compte en jours, pas en chiffres", () => {
   const v = checkUp([{ id: "s", jour: "2026-11-02", montant: "40.00" }], [{ id: "t", dateAchat: "2026-10-30", totalTtc: "40.00" }]);
   assert.equal(v.get("s")?.genre, "relie");
+});
+
+// « Pas encore payé » (sa demande du 23 décembre 2026) : une facture se paie à
+// trente ou soixante jours. Un ticket, lui, garde ses cinq jours.
+test("une facture à payer n'a pas de délai, mais loin de sa date le montant ne suffit plus : il choisit", () => {
+  const facture = { id: "f", dateAchat: "2026-10-10", totalTtc: "480.00", aPayer: true };
+  assert.deepEqual(checkUp([{ id: "s", jour: "2026-12-05", montant: "480.00" }], [facture]).get("s"), { genre: "choix", ticketIds: ["f"] });
+  assert.deepEqual(checkUp([{ id: "s", jour: "2026-10-12", montant: "480.00" }], [facture]).get("s"), { genre: "relie", ticketId: "f" });
+  assert.equal(checkUp([{ id: "s", jour: "2026-10-09", montant: "480.00" }], [facture]).get("s")?.genre, "aucun");
+});
+
+test("dite payée, sa ligne se cherche autour de ce jour-là, avant comme après, jamais avant l'achat", () => {
+  const facture = { id: "f", dateAchat: "2026-10-10", totalTtc: "480.00", payeLe: "2026-12-06" };
+  const genre = (jour: string) => checkUp([{ id: "s", jour, montant: "480.00" }], [facture]).get("s")?.genre;
+  assert.deepEqual(["2026-12-05", "2026-12-08", "2026-10-12", "2026-12-20"].map(genre), ["relie", "relie", "aucun", "aucun"]);
+  assert.equal(checkUp([{ id: "s", jour: "2026-10-09", montant: "480.00" }], [{ ...facture, payeLe: "2026-10-11" }]).get("s")?.genre, "aucun");
 });
 
 // ─── La couleur ──────────────────────────────────────────────────────────────
@@ -590,6 +607,9 @@ test("les totaux d'un relevé se comptent en centimes, entrées et sorties à pa
     { montant: "500.00", sens: "entree" },
   ]);
   assert.deepEqual(t, { entrees: 50000, sorties: 6270 });
+  // Une facture à payer n'est pas sortie ; dite payée ensuite, elle l'est.
+  assert.equal(totauxDuReleve([{ montant: "480.00", sens: "sortie", paiementAPart: "a-payer" }]).sorties, 0);
+  assert.equal(totauxDuReleve([{ montant: "480.00", sens: "sortie", paiementAPart: "paye" }]).sorties, 48000);
 });
 
 // Le 15 décembre 2026 : ce qu'un dossier arrêté a reçu ne se retouche plus,
@@ -621,8 +641,15 @@ test("un dossier dont le FEC ne tombe pas juste ne s'arrête pas", () => {
   assert.equal(refusDuDossierCompose({ enAttente: 0, desequilibrees: juste.desequilibrees }), null);
   const faux = ecrituresEquilibrees([ecriture("BQ202601010002", 1200, 0), ecriture("BQ202601010002", 0, 1199)]);
   assert.match(refusDuDossierCompose({ enAttente: 0, desequilibrees: faux.desequilibrees }) ?? "", /^Le FEC de ce dossier ne tombe pas juste \(écriture BQ202601010002\)\. C'est une erreur de Cause/);
-  assert.match(refusDuDossierCompose({ enAttente: 2, desequilibrees: [] }) ?? "", /^2 lignes attendent encore un justificatif/);
-  assert.match(refusDuDossierCompose({ enAttente: 1, desequilibrees: [] }) ?? "", /^1 ligne attend encore un justificatif/);
+  assert.match(refusDuDossierCompose({ enAttente: 2, desequilibrees: [] }) ?? "", /^2 lignes à justifier avant cette date/);
+  assert.match(refusDuDossierCompose({ enAttente: 1, desequilibrees: [] }) ?? "", /^1 ligne à justifier avant cette date/);
+});
+
+test("le Check up ne dit « Tout est justifié » que si plus rien n'attend au dossier, ticket sans paiement compris", () => {
+  assert.equal(bilanDuCheckUp({ vues: 3, relies: 3, restent: 0 }), "3 lignes vues, 3 reliées. Tout est justifié.");
+  assert.equal(bilanDuCheckUp({ vues: 1, relies: 1, restent: 1 }), "1 ligne vue, 1 reliée. 1 attend votre réponse.");
+  assert.equal(bilanDuCheckUp({ vues: 0, relies: 0, restent: 2 }), "2 lignes attendent votre réponse.");
+  assert.equal(bilanDuCheckUp({ vues: 0, relies: 0, restent: 0 }), "Rien à vérifier.");
 });
 
 test("un règlement entre en comptabilité à sa saisie, ou à l'émission de sa facture si elle est plus tardive", () => {
@@ -641,6 +668,8 @@ test("sans banque, le point compte ses pièces, et ne dit pas ce qui est à zér
   assert.equal(piecesDuDossier([sortie, sortie, sortie, entree, entree]), "3 achats, 2 règlements");
   assert.equal(piecesDuDossier([sortie]), "1 achat");
   assert.equal(piecesDuDossier([entree]), "1 règlement");
+  // L'achat à payer est un achat de ce dossier ; le paiement d'un achat d'avant n'en est pas un de plus.
+  assert.equal(piecesDuDossier([{ ...sortie, paiementAPart: "a-payer" }, { ...sortie, paiementAPart: "paye" }, entree]), "1 achat, 1 facture payée, 1 règlement");
 });
 
 test("la case de Terminés dit le point de son écran : sans banque, ce qu'il a noté, jamais « Tout est justifié »", () => {

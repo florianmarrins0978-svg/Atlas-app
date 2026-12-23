@@ -6,7 +6,7 @@ import { ecrireArchiveZip } from "./archive-zip";
  * **Sans bibliothèque**, pour la raison de `archive-zip.ts` et de
  * `lire-classeur.ts` : un `.xlsx` est un ZIP de quelques fichiers XML, et une
  * dépendance qui sait tout le format Office serait une surface d'attaque pour
- * quatre onglets de chiffres.
+ * quelques onglets de chiffres.
  *
  * **Ce qu'il sait écrire** : du texte (en ligne, sans magasin partagé), des
  * nombres au format « 1 234,56 », des dates au format « 22/10/2026 », des

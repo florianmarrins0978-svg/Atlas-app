@@ -268,13 +268,13 @@ export const FICHES_FACTURE: FicheModeEmploi[] = [
     intitule: "Noter sur la facture un acompte ou un règlement déjà reçu",
     motsCles: ["acompte", "acomptes", "reglement", "recu", "arrhes", "avance", "deduire", "verse", "paye"],
     geste:
-      "Sous le Total TTC, appuyez sur la pastille « Règlement reçu » : une ligne se pose avec le montant proposé. " +
+      "Sous le Total TTC, appuyez sur la pastille « Règlement reçu », puis touchez comment il a payé : une ligne se pose avec le montant proposé. " +
       "Touchez la date ou le montant pour les corriger. Le net à payer se recalcule.",
     reserve:
       "Les acomptes du devis ne s'y proposent pas : ils se cochent. Grisé quand il ne reste rien d'autre à recevoir. " +
       "Sur l'écran de la facture, les autres règlements se lisent seulement.",
     source: R,
-    preuves: ['libelle="Règlement reçu"', 'aria-label="Date du règlement"', 'aria-label="Montant reçu"', "Net à payer"],
+    preuves: ['libelle="Règlement reçu"', "<TuilesDuMoyen", 'aria-label="Date du règlement"', 'aria-label="Montant reçu"', "Net à payer"],
     ailleurs: [{ source: S, preuves: ["<ReglementsRecus", "fige={false}"] }],
   },
   {
@@ -284,10 +284,10 @@ export const FICHES_FACTURE: FicheModeEmploi[] = [
     intitule: "Choisir chèque, virement, espèces ou carte, et noter le numéro du chèque",
     motsCles: ["cheque", "virement", "especes", "carte", "moyen", "paiement", "numero", "cb", "liquide"],
     geste:
-      "Sur la ligne du règlement, touchez « Chèque » et choisissez Virement, Espèces ou Carte. Pour un chèque, tapez son numéro dans la case « n° ».",
+      "Sur la ligne du règlement, touchez le moyen et choisissez Chèque, Virement, Espèces ou Carte. Pour un chèque, tapez son numéro dans la case « n° ».",
     reserve: "La case du numéro n'existe que pour un chèque.",
     source: R,
-    preuves: ['aria-label="Moyen de paiement"', 'aria-label="Numéro du chèque"', 'placeholder="n°"', 'moyen: "cheque"'],
+    preuves: ['aria-label="Moyen de paiement"', 'aria-label="Numéro du chèque"', 'placeholder="n°"', "MOYENS_PROPOSES.map"],
     ailleurs: [{ source: "src/lib/acomptes-facture.ts", preuves: ['cheque: "chèque"', 'virement: "virement"', 'especes: "espèces"', 'carte: "carte"'] }],
   },
   {
@@ -614,14 +614,14 @@ export const FICHES_FACTURE: FicheModeEmploi[] = [
     geste:
       "Sous « TVA à payer », appuyez sur « Scanner un ticket », puis « Scan automatique » : tenez le téléphone au dessus du ticket, il le prend seul. " +
       "Ou « Photo ou fichier », pour une photo déjà prise ou une facture reçue en PDF. " +
-      "Le ticket gardé s'affiche : « Continuer », ou « Reprendre les coins » pour n'en garder que le ticket. Vérifiez les montants lus, touchez sous « Payé par » comment vous l'avez payé, puis « Ajouter aux achats ».",
+      "Le ticket gardé s'affiche : « Continuer », ou « Reprendre les coins » pour n'en garder que le ticket. Vérifiez les montants lus, touchez sous « Payé par » comment vous l'avez payé, ou « Pas encore payé », puis « Ajouter aux achats ».",
     reserve: "Gardez le papier, la photo ne le remplace pas. Un ticket d'une autre période y part, et l'écran le dit avant.",
     source: ACH,
     preuves: ['"Scanner un ticket"', "priseDuTicket.ouvrir"],
     ailleurs: [
       { source: PRISE, preuves: ["Scan automatique", "Photo ou fichier", "Le ticket gardé", "Reprendre les coins", "accept={ACCEPT_PHOTOS_OU_PDF}"] },
       { source: FEUILLE, preuves: ['"Ajouter aux achats"', "<PayePar", "Gardez le papier, la photo ne le remplace pas."] },
-      { source: PAYE_PAR, preuves: ["Payé par"] },
+      { source: PAYE_PAR, preuves: ["Payé par", "Pas encore payé"] },
     ],
   },
   {
@@ -631,13 +631,13 @@ export const FICHES_FACTURE: FicheModeEmploi[] = [
     intitule: "Ajouter un achat à la main pour la TVA déductible",
     motsCles: ["achat", "main", "ecrire", "ajouter", "saisir", "depense", "deductible", "fournisseur"],
     geste:
-      "Appuyez sur « Écrire à la main », remplissez Où, Date, Total payé et Taux : la TVA se calcule. Touchez sous « Payé par » comment vous l'avez payé : sans banque reliée, c'est ce que le dossier de votre comptable en écrit. Puis « Ajouter aux achats ».",
+      "Appuyez sur « Écrire à la main », remplissez Où, Date, Total payé et Taux : la TVA se calcule. Touchez sous « Payé par » comment vous l'avez payé, ou « Pas encore payé » : sans banque reliée, c'est ce que le dossier de votre comptable en écrit. Puis « Ajouter aux achats ».",
     reserve: "Si le ticket affiche une autre TVA, écrivez la sienne : c'est elle qui compte.",
     source: ACH,
     preuves: ["Écrire à la main"],
     ailleurs: [
       { source: FEUILLE, preuves: ['libelle="Où"', '"Total payé"', "<PayePar", 'libelle="Taux"', '"Ajouter aux achats"'] },
-      { source: PAYE_PAR, preuves: ["Payé par", "MOYENS_PROPOSES.map"] },
+      { source: PAYE_PAR, preuves: ["Payé par", "MOYENS_PROPOSES.map", "Pas encore payé"] },
     ],
   },
   {

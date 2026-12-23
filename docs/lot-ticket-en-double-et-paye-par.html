@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas — Le même ticket deux fois, et un ticket sans son paiement (22 décembre 2026)</title>
+<style>
+  :root{
+    --ground:#f5f3ee; --surface:#faf9f5; --raised:#ece9e1;
+    --ink:#1c1c1a; --ink-soft:#4a4a44; --muted:#8a8578;
+    --accent:#2f3b2f; --alert:#b5562a; --line:rgba(28,28,26,0.13);
+    --serif:Georgia,'Times New Roman',serif;
+    --sans:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --ground:#161815; --surface:#1d201c; --raised:#252924;
+      --ink:#eae7df; --ink-soft:#c2bdb1; --muted:#948f83;
+      --accent:#9fbd82; --alert:#e0885a; --line:rgba(234,231,223,0.17);
+    }
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);
+    line-height:1.65;}
+  main{max-width:44rem;margin:0 auto;padding:2.5rem 1.2rem 5rem;}
+  h1,h2,h3,h4{font-family:var(--serif);font-weight:600;line-height:1.2;
+    text-wrap:balance;margin:2rem 0 0.6rem;scroll-margin-top:1rem;}
+  h1{font-size:2rem;margin-top:0;}
+  h2{font-size:1.5rem;padding-top:1.2rem;border-top:1px solid var(--line);}
+  h3{font-size:1.12rem;}
+  h4{font-size:1rem;}
+  p{margin:0 0 0.9rem;}
+  a{color:var(--accent);text-underline-offset:3px;}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px;}
+  ul,ol{margin:0 0 1rem;padding-left:1.3rem;}
+  li{margin-bottom:0.4rem;}
+  li::marker{color:var(--muted);}
+  /* Le sommaire : des cibles larges, confortables au doigt sur téléphone. */
+  ol li a{display:inline-block;padding:0.15rem 0;}
+  blockquote{margin:1rem 0;padding:0.85rem 1.05rem;background:var(--raised);
+    border-left:3px solid var(--accent);border-radius:0 10px 10px 0;color:var(--ink-soft);}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:0.87em;
+    background:var(--raised);padding:0.1rem 0.35rem;border-radius:5px;}
+  hr{border:0;border-top:1px solid var(--line);margin:2rem 0;}
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;
+    background:var(--surface);margin:0 0 1.2rem;}
+  table{border-collapse:collapse;width:100%;font-size:0.92rem;min-width:22rem;}
+  th,td{text-align:left;padding:0.55rem 0.8rem;border-bottom:1px solid var(--line);
+    vertical-align:top;}
+  th{font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;
+    color:var(--muted);white-space:nowrap;}
+  tr:last-child td{border-bottom:none;}
+  .retour{display:inline-block;font-size:0.76rem;color:var(--muted);
+    text-decoration:none;margin:-0.3rem 0 1rem;}
+  .retour:hover{color:var(--accent);text-decoration:underline;}
+</style>
+</head>
+<body>
+<main>
+<h1 id="le-même-ticket-deux-fois-et-un-ticket-sans-son-paiement-22-décembre-2026">Le même ticket deux fois, et un ticket sans son paiement (22 décembre 2026)</h1>
+<h2 id="la-demande">La demande</h2>
+<p>Ses deux messages du 22 décembre 2026, mot pour mot :</p>
+<blockquote>J'ai ajouter deux fois le même ticket de caisse pour le carburant à 10 euros il a pas trouver que c'était un doublon, comme il le fait avec les facture c'est normal ? Et l'orque jajoute un ticket si je sélections pas le mode de paiement il valide quand même donc j'ai un ticket sans mode de paiement valider dans mon dossier comptable que je ne peux pas modifier, D'ailleurs, on va vérifier ailleurs si c'est pas possible de rentrer des tickets ou des factures sans préciser le mode de paiement. Si le mode de paiement n'est pas précisé, il ne faut pas pouvoir le valider et qu'il s'ajoute au document comptable. Sinon, il manque le justificatif.</blockquote>
+<blockquote>Regarde dans mon dossier, il y a 2 fois le même ticket qui a été ajouté. Que j'ai scanné 2 fois le même ticket, il s'en est pas aperçu. Et il y en a un où je n'ai pas sélectionné le mode de paiement et il est quand même passé.</blockquote>
+<h2 id="le-verdict">Le verdict</h2>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th>Verdict</th>
+<th>Ce que la correction a supprimé</th>
+<th>Fichier</th>
+</tr></thead><tbody>
+<tr>
+<td>1. « C'est normal ? »</td>
+<td><strong>Non : un trou.</strong> « En double ? », livré le matin même, ne se posait que sous une facture déposée. Deux tickets ne se comparaient jamais</td>
+<td>la règle propre aux factures : une seule comparaison pour tout achat, <code>sontEnDouble</code></td>
+<td><code>src/lib/achat-en-double.ts</code></td>
+</tr>
+<tr>
+<td>2. Le même ticket deux fois</td>
+<td><strong>Codé.</strong> Même montant, même jour, et la même enseigne ou la même nature (ou une des deux dates non lue, donc posée au jour du scan, et la même enseigne) : « En double ? Le même montant que l'achat du 22 décembre. », « Le même » ou « Un autre ». Dans Ma TVA, et sous « À justifier » de son dossier. « Le même » retire le dernier saisi ; celui qui reste prend le paiement et la photo qui lui manquaient</td>
+<td>l'effacement décidé dans l'écran d'après la seule facture</td>
+<td><code>src/server/repositories/achats-tva.ts</code> (<code>trancherLeDouble</code>), <code>src/app/termines/tva/EnDouble.tsx</code></td>
+</tr>
+<tr>
+<td>3. « Payé par » obligatoire</td>
+<td><strong>Codé.</strong> Sans lui, « Ajouter aux achats » est éteint et la feuille dit « Dites comment il a été payé. » ; le serveur refuse par la même phrase, à l'ajout comme à la correction. Une seule exception : un ticket ajouté depuis une ligne de banque, que la ligne paie</td>
+<td>le moyen vide accepté à l'enregistrement</td>
+<td><code>src/lib/achat-tva.ts</code> (<code>PAIEMENT_A_DIRE</code>), <code>src/app/termines/tva/actions.ts</code>, <code>FeuilleAchat.tsx</code></td>
+</tr>
+<tr>
+<td>4. Ses tickets déjà entrés</td>
+<td><strong>Codé.</strong> Ses deux tickets à 10 € et celui sans paiement passent sous « À justifier » de « Pour mon comptable ». Un appui les règle. En attendant, ils ne sont dans aucun des trois fichiers et le dossier ne s'arrête pas</td>
+<td>la condition « sans banque, rien n'attend »</td>
+<td><code>src/server/repositories/pour-mon-comptable.ts</code> (<code>attente</code>), <code>src/app/termines/comptable/CarteARegarder.tsx</code></td>
+</tr>
+<tr>
+<td>5. « Vérifier ailleurs », les achats</td>
+<td><strong>Vérifié et corrigé.</strong> Un achat naît par deux portes : la feuille (fermée au point 3), et la facture d'un fournisseur déposée sur sa fiche, qui entre seule : elle attend maintenant son « Payé par » comme un ticket muet</td>
+<td>rien de plus : la même règle la couvre</td>
+<td><code>achats-tva.ts</code> (<code>entrerLaFactureAuxAchats</code>), <code>pour-mon-comptable.ts</code></td>
+</tr>
+<tr>
+<td>6. « Vérifier ailleurs », les règlements de ses clients</td>
+<td><strong>Trois trous, corrigés.</strong> Une ligne de banque dont le libellé ne dit pas le moyen (« ACOMPTE VIDAL », « REF 2026… ») notait un règlement sans lui depuis « Pour mon comptable » : la carte ouvre les quatre tuiles. Et cinq gestes du serveur croyaient l'écran sur parole : ils refusent. Et « Règlement reçu », sur la facture en cours, posait « Chèque » d'office : il ouvre les tuiles</td>
+<td>le moyen laissé vide par <code>moyenDuVirement</code>, le « ou rien » que le dépôt écrivait, le « Chèque » posé d'office</td>
+<td><code>src/server/repositories/banque.ts</code>, <code>src/server/repositories/paiements-facture.ts</code>, <code>src/app/termines/comptable/actions.ts</code>, <code>src/app/chantiers/[id]/facture/ReglementsRecus.tsx</code></td>
+</tr>
+</tbody></table></div>
+<h3 id="fait-autrement-et-pourquoi">Fait autrement, et pourquoi</h3>
+<ul>
+<li><strong>Rien ne se retire seul.</strong> Deux pleins de 10 € le même jour, dans deux véhicules, existent : l'appli demande, il répond.</li>
+<li><strong>Deux noms ne suffisent pas à les croire différents.</strong> Le même ticket se lit parfois « TOTAL » puis « TotalEnergies » : la même nature le même jour suffit. Conséquence : deux péages du même montant le même jour posent aussi la question ; « Un autre » la ferme pour toujours.</li>
+<li><strong>Un ticket muet déjà écrit dans un dossier ARRÊTÉ ne demande plus rien</strong> : ce dossier est parti chez sa comptable, le relire doit rendre le même PDF. Si elle le rejette, il se corrige depuis « Mes dossiers », et le paiement y est exigé.</li>
+<li><strong>« Taper les totaux » d'une facture illisible ne demande pas le paiement</strong> sur le moment. Une facture de fournisseur se paie souvent des semaines après : l'exiger là empêcherait de la ranger. Elle attend son « Payé par » comme les autres, hors des trois fichiers.</li>
+<li><strong>Deux moyens restent proposés d'avance</strong>, allumés sous ses yeux et changés d'un appui, selon ses planches : « Virement » dans Terminés (<code>EnAttenteDePaiement.tsx:123</code>) et « Chèque » sur « J'ai reçu le paiement » (<code>PaiementClient.tsx:57</code>).</li>
+</ul>
+<h2 id="les-inventaires">Les inventaires</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Liste</th>
+<th>Commande</th>
+<th>Nombre</th>
+</tr></thead><tbody>
+<tr>
+<td>ce qui écrit un achat en base</td>
+<td><code>grep -rn "insert(achatsTva)" src --include=*.ts</code></td>
+<td>1 (<code>insererAchat</code>)</td>
+</tr>
+<tr>
+<td>les portes par où un achat entre</td>
+<td><code>grep -rnE "(creerAchatTva|entrerLaFactureAuxAchats)\(" src --include=*.ts | grep -v "export async function"</code></td>
+<td>2 : <code>ajouterAchatAction</code> (Ma TVA et la carte d'une ligne), la facture d'un fournisseur (<code>fournisseurs-partenaires.ts:200</code>)</td>
+</tr>
+<tr>
+<td>ce qui fait entrer une facture de fournisseur</td>
+<td><code>grep -rn "poserTotauxDuDevisRecu(" src --include=*.ts | grep -v "export async function"</code></td>
+<td>2 : le dépôt lu, « Taper les totaux »</td>
+</tr>
+<tr>
+<td>ce qui écrit un règlement de client</td>
+<td><code>grep -rn "insert(paiementsFacture)" src --include=*.ts</code></td>
+<td>5, tous dans <code>paiements-facture.ts</code> : noter, remettre, le brouillon, le chantier, « Facture acquittée »</td>
+</tr>
+<tr>
+<td>les gestes de l'appli qui notent ou corrigent un règlement</td>
+<td><code>grep -rnE "(noterPaiement|soldera|poserReglementRecu|majReglementRecu|cocherAcompte|basculerAcquittee|noterAcompteDuChantier|corrigerAcompteDuChantier|confirmerVirement|confirmerAcompte|confirmerLaLigneRecue|recuLePaiement)\(ctx" src/app --include=*.ts</code></td>
+<td>12 : tous refusent un moyen vide ou inconnu, dans le dépôt, jamais dans l'écran seul</td>
+</tr>
+<tr>
+<td>où ce refus s'écrit</td>
+<td><code>grep -rnE "(refusDuMoyenTouche|lireLeMoyenTouche)\(" src --include=*.ts | grep -v "export function"</code></td>
+<td>9 : sept portes de <code>paiements-facture.ts</code>, la ligne de banque (<code>banque.ts:296</code>), et la règle elle-même (<code>acomptes-facture.ts:55</code>)</td>
+</tr>
+<tr>
+<td>les écrans qui préparent un moyen avant qu'il le touche</td>
+<td><code>grep -rnE '(\?\? "virement"|\("cheque"\)|moyen: "[a-z]+")' src/app --include=*.tsx</code></td>
+<td>2, montrés allumés avant l'appui (« Fait autrement ») ; un troisième, « Règlement reçu », écrivait « Chèque » sans le montrer d'abord : corrigé</td>
+</tr>
+<tr>
+<td>ce qui décide qu'une ligne attend</td>
+<td><code>grep -rnE "ligneAJustifier[()]" src --include=<em>.ts --include=</em>.tsx | grep -v "export function"</code></td>
+<td>8 : son écran (deux fois), le relevé du mois (deux fois), le point du dossier, le Check up, les trois fichiers, l'« En cours » de sa comptable</td>
+</tr>
+<tr>
+<td>ce qui compare deux achats</td>
+<td><code>grep -rnE "(achatsEnDouble|questionsDesTickets)\(" src --include=*.ts | grep -v "export "</code></td>
+<td>3 : Ma TVA et le dossier, par la même fonction</td>
+</tr>
+<tr>
+<td>les écrans qui posent les deux questions</td>
+<td><code>grep -rn "&lt;EnDouble\|&lt;PayeParDuTicket" src</code></td>
+<td>4 : Ma TVA et la carte du dossier, une fois chacune</td>
+</tr>
+<tr>
+<td>les montages de la feuille d'un achat</td>
+<td><code>grep -rn "&lt;FeuilleAchat" src</code></td>
+<td>4 : Ma TVA, la carte d'une ligne (deux fois), la fiche fournisseur</td>
+</tr>
+<tr>
+<td>les fichiers d'écran touchés</td>
+<td><code>git diff --name-only origin/main -- src/app</code></td>
+<td>15</td>
+</tr>
+<tr>
+<td>les écrans que le diff atteint</td>
+<td><code>npm run niveau</code></td>
+<td>87 écrans, niveau 3 (« l'argent : facturation, TVA, devis ou règlements »)</td>
+</tr>
+<tr>
+<td>les suites navigateur qui pressent « Ajouter aux achats »</td>
+<td><code>grep -rln 'ajouter-aux-achats|Ajouter aux achats|has-text("Ajouter")' scripts --include=*e2e.ts</code></td>
+<td>11 : neuf mises à la règle (une trouvée par son rouge, <code>test-roles-facturation-e2e</code>), <code>test-sans-banque-la-suite-e2e</code> qui l'éprouve, <code>test-photo-du-check-up-e2e</code> inchangée (depuis une ligne)</td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-que-chaque-modification-peut-casser-ailleurs">Ce que chaque modification peut casser ailleurs</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Modification</th>
+<th>Le même défaut ailleurs</th>
+<th>Qui emploie ce qui a été touché</th>
+<th>Ce qui y a été joué</th>
+</tr></thead><tbody>
+<tr>
+<td><code>sontEnDouble</code>, <code>achatsEnDouble</code>, <code>questionDeDouble</code></td>
+<td><code>grep -rnE "(achatsEnDouble|questionsDesTickets)\(" src</code> : une seule comparaison, lue par Ma TVA et par le dossier</td>
+<td>Ma TVA (<code>page.tsx</code>), le dossier (<code>attentesDesTickets</code>), <code>trancherLeDouble</code></td>
+<td><code>test-sans-banque-la-suite-db</code> (49 essais, dont son cas exact), <code>test-sans-banque-la-suite-e2e</code> (18, dont sa plainte par la feuille puis depuis son dossier)</td>
+</tr>
+<tr>
+<td>« Payé par » exigé à l'ajout et à la correction</td>
+<td><code>grep -rnE "(creerAchatTva|entrerLaFactureAuxAchats)\(" src</code> : deux portes, vues ci-dessus</td>
+<td><code>grep -rn "&lt;FeuilleAchat" src/app</code> : 4 montages (Ma TVA deux fois, la fiche d'un fournisseur, une ligne du dossier)</td>
+<td><code>test-petits-defauts-db</code>, <code>test-prix-negatif-partout-db</code>, et neuf suites navigateur : <code>autoliquidation</code>, <code>montants-tapes</code>, <code>achat-hors-periode</code>, <code>tva-non-recuperable</code>, <code>petits-defauts</code>, <code>coins-du-ticket</code>, <code>scan-automatique</code>, <code>prix-negatif-partout</code>, <code>roles-facturation</code> ; <code>photo-du-check-up</code> (depuis une ligne : rien n'est exigé)</td>
+</tr>
+<tr>
+<td>l'<code>attente</code> d'un ticket, « à justifier »</td>
+<td><code>grep -rnE "ligneAJustifier[()]" src</code> : la même règle partout, 8 usages</td>
+<td><code>grep -rnE "(releveDesJours|lireLeDossier|pointDuDossier|etatDuDossier)\(" src</code> : l'écran du dossier, le relevé du mois, l'arrêt, le PDF, l'Excel, le FEC, l'« En cours » de sa comptable, la case de Terminés</td>
+<td><code>test-dossier-sans-banque-db</code>, <code>test-dossiers-comptables-db</code>, <code>test-dossier-simule-db</code>, <code>test-dossier-deux-mois-db</code>, <code>test-dossier-comptable-pdf</code>, <code>test-dossier-trois-fichiers</code>, <code>test-fec-au-hasard</code>, <code>test-acces-comptables-db</code>, <code>test-verification-comptable-db</code>, <code>test-pour-mon-comptable-db</code>, <code>test-grand-ticket-db</code> ; au navigateur <code>pour-mon-comptable</code>, <code>dossiers-comptables</code>, <code>verification-comptable</code>, <code>acces-comptable</code>, <code>attestation-comptable</code>, <code>retour-comptable</code></td>
+</tr>
+<tr>
+<td>un dossier déjà arrêté</td>
+<td>un achat qu'il a écrit n'attend rien (<code>paiementADire</code>, <code>ouLAchatEstEcrit</code>)</td>
+<td><code>grep -rnE "(paiementADire|ouLAchatEstEcrit)\(" src</code> : la relecture d'un dossier, « Mes dossiers », sa vérification</td>
+<td><code>test-dossier-sans-banque-db</code> (un ticket redevenu muet après l'arrêt), <code>test-verification-comptable-db</code>, <code>test-retour-comptable-e2e</code></td>
+</tr>
+<tr>
+<td><code>moyenDuVirement</code> rend un refus, plus un vide</td>
+<td><code>grep -n "moyenDuVirement(" src/server/repositories/banque.ts</code> : ses deux appelants refusent</td>
+<td><code>grep -rnE "(confirmerVirement|confirmerAcompte|confirmerLaLigneRecue)\(" src</code> : l'accueil (« Oui »), Ma TVA, « Pour mon comptable »</td>
+<td><code>test-banque-db</code>, <code>test-acompte-par-la-banque-db</code>, <code>test-rapprochement-bancaire</code>, <code>test-virement-en-mots</code>, <code>test-tva-virement-de-la-banque-e2e</code> (un essai neuf : la carte ouvre les tuiles)</td>
+</tr>
+<tr>
+<td>le refus d'un moyen absent, dans le dépôt</td>
+<td>les douze gestes listés plus haut ; les fonctions internes ne prennent plus de moyen absent, <code>npx tsc</code> tient leurs appelants (la banque, l'avance immédiate)</td>
+<td><code>grep -rnE "(noterPaiementDans|cocherAcompteDans|noterSurLeChantier)\(" src</code> : la facture, Ma TVA, le chantier, la banque</td>
+<td><code>test-paiements-facture-db</code>, <code>test-facture-acquittee-db</code>, <code>test-acomptes-notes-db</code>, <code>test-acompte-coche-db</code>, <code>test-reglement-panne-de-base</code>, <code>test-avance-immediate-db</code>, <code>test-tva-par-taux-db</code>, <code>test-avoirs-db</code>, <code>test-rappels-db</code>, <code>test-journal-des-paiements-db</code> ; au navigateur <code>papier-facture</code>, <code>facture</code>, <code>acompte-coche</code>, <code>acomptes-notes</code>, <code>planning-vers-facture</code>, <code>tva-au-paiement</code>, <code>avoir-et-non-payee</code>, <code>plafond-des-especes</code></td>
+</tr>
+<tr>
+<td>le relevé et ce qui attend hors des sommes (<code>horsCompte</code>)</td>
+<td><code>grep -rln "releveDesJours(|releveDuDossier(" src</code> : 4 fichiers, dont l'assistant (<code>lire-releve.ts</code>)</td>
+<td>l'écran du dossier, le relevé du mois, la case de Terminés, l'assistant : ses totaux restent ceux de l'écran, lu dans <code>lire-releve.ts</code></td>
+<td><code>test-pour-mon-comptable</code>, <code>test-pour-mon-comptable-db</code>, <code>test-assistant-releve-db</code></td>
+</tr>
+<tr>
+<td>les phrases du PDF et de l'arrêt (« à justifier »)</td>
+<td><code>grep -rn "attendent leur justificatif" src</code> : 0</td>
+<td><code>grep -rn "à justifier avant cette date" src</code> : 1, l'arrêt ; le PDF, l'aperçu, le mode d'emploi lus un par un</td>
+<td><code>test-dossier-comptable-pdf</code>, <code>test-mode-emploi</code></td>
+</tr>
+</tbody></table></div>
+<h2 id="la-revue-indépendante">La revue indépendante</h2>
+<p>Un second agent, sans la conversation ni les conclusions de la session. Quinze trouvailles, chacune relue dans le code.</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Ce qu'elle a cherché</th>
+<th>Ce qu'elle a trouvé</th>
+<th>Ce que la session en a fait, et ce qu'elle a lu pour le dire</th>
+</tr></thead><tbody>
+<tr>
+<td>1. ce que dit l'écran quand un ticket attend (<code>actions.ts</code>, <code>checkUpAction</code>)</td>
+<td>Le Check up pouvait dire « Tout est justifié. » devant un ticket qui attend</td>
+<td><strong>Corrigé.</strong> <code>actions.ts</code> ne comptait que les lignes de banque ; il lit le point du dossier (<code>pointDuDossier</code>), et la phrase est une règle éprouvée (<code>bilanDuCheckUp</code>)</td>
+</tr>
+<tr>
+<td>2. les totaux de Ma TVA (<code>totalTvaDeductible</code>, <code>achats-tva.ts</code>)</td>
+<td>Ma TVA compte la TVA des deux tickets avant sa réponse</td>
+<td><strong>Écarté.</strong> Lu : <code>totalTvaDeductible</code> (<code>achats-tva.ts</code>). La question se lit sous le ticket, sur ce même écran, et « Le même » fait baisser le total dans l'instant (<code>test-sans-banque-la-suite-db</code>). Écrit dans <code>TODO.md</code></td>
+</tr>
+<tr>
+<td>3. un doublon qui passerait encore (<code>sontEnDouble</code>, <code>achat-en-double.ts</code>)</td>
+<td>Un doublon dont une photo n'a pas donné la date passait</td>
+<td><strong>Corrigé.</strong> Sans date lue, la feuille pose celle du jour (<code>FeuilleAchat.tsx</code>) : même enseigne, même total, scannés le même jour, dont un daté de ce jour, la question se pose. Vu rouge avant la correction. Deux dates lues et différentes ne se signalent pas : une pile de péages serait questionnée ticket par ticket</td>
+</tr>
+<tr>
+<td>4. les règlements de clients déjà en base (<code>cleDuMoyen</code>, <code>releveDesJours</code>)</td>
+<td>Un règlement de client noté sans son moyen avant ce lot entre encore au dossier</td>
+<td><strong>Écarté.</strong> Lu : <code>cleDuMoyen</code> l'écrit au 471, « moyen non dit ». L'exclure effacerait la TVA qu'il rend due. Il se retire et se note à nouveau depuis Terminés (<code>EnAttenteDePaiement.tsx:405</code>). Aucun nouveau ne peut naître</td>
+</tr>
+<tr>
+<td>5. les portes d'une facture de fournisseur (<code>FeuilleAchat.tsx</code>, « Taper les totaux »)</td>
+<td>« Taper les totaux » n'exige pas « Payé par »</td>
+<td><strong>Écarté</strong>, raison dans « Fait autrement ». Le commentaire de <code>FeuilleAchat.tsx</code> le dit maintenant</td>
+</tr>
+<tr>
+<td>6. la racine, et les copies (<code>grep refusDuMoyenTouche src</code>)</td>
+<td>Le refus du moyen recopié dans cinq actions, le dépôt écrivant encore un vide</td>
+<td><strong>Corrigé à la racine.</strong> Le refus est dans le dépôt, les cinq copies sont retirées, <code>estUnMoyenDePaiement</code> aussi (plus d'appelant)</td>
+</tr>
+<tr>
+<td>7. ce qu'il ne peut toujours pas corriger (<code>supprimerAchatAction</code>, ses appelants)</td>
+<td>Un « Payé par » touché par erreur ne se change plus</td>
+<td><strong>Écarté : son choix.</strong> Aucun écran ne corrige un achat ordinaire ; il faut une planche. Dans <code>TODO.md</code></td>
+</tr>
+<tr>
+<td>8. les boutons joués par aucune suite (<code>CarteARegarder.tsx</code>)</td>
+<td>« Le ranger sans le joindre » : aucune suite, et la carte disait « il rejoint sa ligne »</td>
+<td><strong>Corrigé</strong>, « Ticket rangé sans sa ligne. », et un essai dans <code>test-photo-du-check-up-e2e</code></td>
+</tr>
+<tr>
+<td>9. le mode d'emploi de l'assistant (<code>src/lib/fiches-mode-emploi/</code>)</td>
+<td>Mode d'emploi en retard</td>
+<td><strong>Corrigé</strong> : deux fiches complétées, deux ajoutées (« J'ai scanné deux fois le même ticket », « Un ticket sans dire comment il a été payé »), jouées par <code>test-mode-emploi</code></td>
+</tr>
+<tr>
+<td>10. les phrases restées de l'ancienne règle (<code>refusDuDossierCompose</code>)</td>
+<td>« encore un justificatif », faux pour un ticket qui attend son paiement</td>
+<td><strong>Corrigé</strong> : « 2 lignes à justifier avant cette date. », jouée par <code>test-dossiers-comptables-db</code></td>
+</tr>
+<tr>
+<td>11. les écrans regardés (ce document et <code>npm run voir</code>)</td>
+<td>Les écrans regardés n'étaient pas dits</td>
+<td><strong>Fait</strong> : écrans ouverts au navigateur (<code>/termines/tva</code>, <code>/termines/comptable</code>, <code>/termines</code>, la facture en cours), listés dans « Les contrôles »</td>
+</tr>
+<tr>
+<td>12. les inventaires, recomptés (<code>grep ligneAJustifier src</code>)</td>
+<td>L'inventaire de <code>ligneAJustifier</code> en oubliait un</td>
+<td><strong>Corrigé</strong> : recompté, <code>grep -rnE "ligneAJustifier[()]" src</code> : 8, le point du dossier compris</td>
+</tr>
+<tr>
+<td>13. un moyen qu'il n'a pas touché (<code>grep moyen src/app</code>)</td>
+<td>Des moyens proposés d'avance</td>
+<td><strong>Un corrigé, deux gardés.</strong> « Règlement reçu » écrivait « Chèque » dès l'appui (<code>ReglementsRecus.tsx</code>) : il ouvre les tuiles. Les deux autres se voient avant l'appui et viennent de ses planches</td>
+</tr>
+<tr>
+<td>14. la mémoire du dépôt (<code>grep « deux tickets » ARCHITECTURE.md</code>)</td>
+<td><code>ARCHITECTURE.md</code> énonçait l'ancienne règle à deux endroits</td>
+<td><strong>Corrigé</strong>, renvois au §764 de <code>ARCHITECTURE.md</code></td>
+</tr>
+<tr>
+<td>15. les scripts des planches (<code>appli/scripts/*/figer.mjs</code>)</td>
+<td>Deux scripts de planche pressaient « Ajouter » sans « Payé par »</td>
+<td><strong>Corrigé</strong> : <code>appli/scripts/cases-de-la-declaration/figer.mjs</code>, <code>appli/scripts/autoliquidation/figer.mjs</code>. Relus, pas rejoués : ils refigeraient des planches déjà choisies</td>
+</tr>
+<tr>
+<td>ce qu'elle n'a pas pu vérifier</td>
+<td>un règlement sans moyen sur la facture en cours ; une ligne de banque muette abandonnée devant les tuiles ; ses vraies données</td>
+<td><strong>Le premier, corrigé</strong> : il s'affichait « Chèque » (le navigateur montre la première ligne d'une liste quand rien ne correspond), il dit « À dire », joué par <code>test-papier-facture-e2e</code>. <strong>Le deuxième, lu</strong> (<code>virementDeLaLigne</code>, <code>banque.ts</code>) : sa question reste sur l'accueil, comme avant le geste. <strong>Ses données</strong> : pas vérifiable ICI, elles sont dans son espace ; son cas exact est rejoué</td>
+</tr>
+</tbody></table></div>
+<h2 id="la-mesure">La mesure</h2>
+<ul>
+<li>trouvé par la revue : 15 (11 corrigées, dont une en partie ; 4 écartées avec leur raison)</li>
+<li>trouvé par le patron après livraison : 0</li>
+</ul>
+<h2 id="les-contrôles">Les contrôles</h2>
+<ul>
+<li><strong>Suites base et règles pures</strong> : les 23 suites qui notent un paiement, relient un ticket ou comparent deux achats, tirées du code (<code>grep -lE "noterPaiement|soldera|appliquerCheckUp|achatsEnDouble" scripts/test-*.ts</code>), toutes vertes, plus <code>test-achats-tva-repo</code>, <code>test-acces-comptables-db</code>, <code>test-verification-comptable-db</code>, <code>test-avance-immediate-db</code>, <code>test-assistant-releve-db</code>, <code>test-mode-emploi</code>.</li>
+<li><strong>Vu rouge avant la correction</strong> : le doublon, le ticket muet et le règlement sans moyen, joués sur le <code>main</code> d'où le lot part ; la date non lue, jouée avant sa règle.</li>
+<li><strong>Suites navigateur</strong> : 33 suites, toutes rejouées et vertes sur le code final. Des rouges en chemin, tous dans les essais : deux suites qui pressaient « Ajouter » sans dire le paiement, mises à la règle ; deux essais neufs mal posés (une date hors du dossier, une écriture sans son entreprise) ; un lancement parti sans ses clés d'essai, rejoué en entier.</li>
+<li><code>npx tsc --noEmit</code> propre ; <code>eslint</code> sans erreur, un avertissement d'avant le lot (<code>_noteAuChantier</code>) ; les gardes du dépôt vertes ; <code>npm run niveau</code> : 3.</li>
+<li><strong>Écrans regardés</strong>, sur un téléphone de 390 px, avec ses trois tickets : Terminés (« 2 à justifier »), Ma TVA et ses deux questions, la feuille d'un achat (bouton éteint, « Dites comment il a été payé. »), « Pour mon comptable » (ses deux cartes, l'arrêt éteint), le relevé du mois (« Paiement non dit »), la carte d'une ligne de banque qui ouvre les tuiles, la feuille de « Règlement reçu », un règlement d'avant (« À dire »).</li>
+<li><strong>Joués par une suite, pas regardés</strong> : la feuille d'une facture sur la fiche d'un fournisseur, l'« En cours » vu par sa comptable.</li>
+<li><strong>Pas joué</strong> : la batterie entière (<code>npm run verifier:avant-livraison</code>), elle attend son go. La lecture d'un vrai ticket par l'IA : pas vérifiable ICI.</li>
+</ul>
+<h2 id="ce-qui-reste-ouvert">Ce qui reste ouvert</h2>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th>Qui tranche</th>
+</tr></thead><tbody>
+<tr>
+<td>La batterie, puis <code>main</code>. Rien n'est chez lui avant</td>
+<td>lui, son go</td>
+</tr>
+<tr>
+<td>Une facture de fournisseur <strong>pas encore payée</strong> n'avait aucune réponse juste à donner</td>
+<td>tranché le 23 décembre 2026, codé : <code>docs/lot-pas-encore-paye.md</code></td>
+</tr>
+<tr>
+<td>Aucun écran ne corrige ni n'efface un achat ordinaire : un montant mal lu et validé reste, un « Payé par » touché de travers aussi</td>
+<td>lui, sur planche</td>
+</tr>
+<tr>
+<td>Deux factures identiques déposées à deux jours différents, un même ticket lu sous deux dates, et la TVA d'un doublon comptée jusqu'à sa réponse</td>
+<td>limites écrites dans <code>TODO.md</code></td>
+</tr>
+</tbody></table></div>
+</main>
+</body>
+</html>

@@ -118,7 +118,7 @@ async function main() {
     const ctx = await contexte("payee");
     const facture = await factureEmise(ctx, "1200.00");
 
-    const r = await noterPaiement(ctx, facture.id, { date: "2026-10-02", montant: "1440.00" });
+    const r = await noterPaiement(ctx, facture.id, { date: "2026-10-02", montant: "1440.00", moyen: "virement" });
     assert.ok(r.ok, `refusé : ${r.ok ? "" : r.raison}`);
 
     // Facturée en août, encaissée en octobre : la TVA appartient au 4e
@@ -147,11 +147,11 @@ async function main() {
     const recente = await factureEmise(ctx, "500.00");
     const memeJour = await factureEmise(ctx, "200.00");
 
-    assert.ok((await noterPaiement(ctx, ancienne.id, { date: "2026-09-10", montant: "1200.00" })).ok);
-    assert.ok((await noterPaiement(ctx, recente.id, { date: "2026-09-20", montant: "600.00" })).ok);
+    assert.ok((await noterPaiement(ctx, ancienne.id, { date: "2026-09-10", montant: "1200.00", moyen: "virement" })).ok);
+    assert.ok((await noterPaiement(ctx, recente.id, { date: "2026-09-20", montant: "600.00", moyen: "virement" })).ok);
     // Même jour que la plus récente : c'est le numéro qui départage, et il
     // grandit avec le temps — la dernière facture passe donc devant.
-    assert.ok((await noterPaiement(ctx, memeJour.id, { date: "2026-09-20", montant: "240.00" })).ok);
+    assert.ok((await noterPaiement(ctx, memeJour.id, { date: "2026-09-20", montant: "240.00", moyen: "virement" })).ok);
 
     const t3 = await releveTvaCollectee(ctx, T3.debut, T3.fin);
     assert.deepStrictEqual(
@@ -173,7 +173,7 @@ async function main() {
     // La porte qu'il a décrite : *« je clique sur valider, et boum »*.
     const ctx = await contexte("solde");
     const facture = await factureEmise(ctx, "800.00");
-    const r = await soldera(ctx, facture.id, "2026-09-15");
+    const r = await soldera(ctx, facture.id, "2026-09-15", "virement");
     assert.ok(r.ok, `refusé : ${r.ok ? "" : r.raison}`);
     assert.strictEqual(r.ok && r.etat, "soldee");
     assert.strictEqual(r.ok && r.reste, "0.00");
@@ -183,7 +183,7 @@ async function main() {
   await test("un acompte n'apporte que sa part, et la facture reste en attente", async () => {
     const ctx = await contexte("acompte");
     const facture = await factureEmise(ctx, "1200.00");
-    const r = await noterPaiement(ctx, facture.id, { date: "2026-08-20", montant: "500.00" });
+    const r = await noterPaiement(ctx, facture.id, { date: "2026-08-20", montant: "500.00", moyen: "virement" });
     assert.ok(r.ok);
     assert.strictEqual(r.ok && r.etat, "partielle");
 
@@ -196,8 +196,8 @@ async function main() {
   await test("le solde d'un acompte tombe juste, au centime", async () => {
     const ctx = await contexte("solde-acompte");
     const facture = await factureEmise(ctx, "1200.00");
-    await noterPaiement(ctx, facture.id, { date: "2026-08-20", montant: "500.00" });
-    await noterPaiement(ctx, facture.id, { date: "2026-10-05", montant: "940.00" });
+    await noterPaiement(ctx, facture.id, { date: "2026-08-20", montant: "500.00", moyen: "virement" });
+    await noterPaiement(ctx, facture.id, { date: "2026-10-05", montant: "940.00", moyen: "virement" });
 
     const t3 = await releveTvaCollectee(ctx, T3.debut, T3.fin);
     const t4 = await releveTvaCollectee(ctx, T4.debut, T4.fin);
@@ -215,14 +215,14 @@ async function main() {
     };
     const ctx = await contexte("solde-nomme");
     const parBouton = await factureEmise(ctx, "1200.00");
-    assert.ok((await noterPaiement(ctx, parBouton.id, { date: "2026-08-20", montant: "500.00" })).ok);
-    assert.ok((await soldera(ctx, parBouton.id, "2026-09-15")).ok);
+    assert.ok((await noterPaiement(ctx, parBouton.id, { date: "2026-08-20", montant: "500.00", moyen: "virement" })).ok);
+    assert.ok((await soldera(ctx, parBouton.id, "2026-09-15", "virement")).ok);
     assert.deepStrictEqual(await nomsDe(parBouton.id), ["Acompte", "Solde"]);
 
     // Le reste tapé à la main dans « J'ai reçu une partie » est un solde aussi.
     const aLaMain = await factureEmise(ctx, "1200.00");
-    assert.ok((await noterPaiement(ctx, aLaMain.id, { date: "2026-08-20", montant: "500.00" })).ok);
-    assert.ok((await noterPaiement(ctx, aLaMain.id, { date: "2026-09-15", montant: "940.00" })).ok);
+    assert.ok((await noterPaiement(ctx, aLaMain.id, { date: "2026-08-20", montant: "500.00", moyen: "virement" })).ok);
+    assert.ok((await noterPaiement(ctx, aLaMain.id, { date: "2026-09-15", montant: "940.00", moyen: "virement" })).ok);
     assert.deepStrictEqual(await nomsDe(aLaMain.id), ["Acompte", "Solde"]);
   });
 
@@ -259,11 +259,11 @@ async function main() {
     // « 1e3 » d'abord, quand 1 440 € restent dus : plus tard, le reste dû
     // suffirait à le refuser, et le contrôle ne prouverait plus rien (la
     // relecture l'a vu sur le premier jet).
-    const refuse = await noterPaiement(ctx, facture.id, { date: "2026-08-19", montant: "1e3" });
+    const refuse = await noterPaiement(ctx, facture.id, { date: "2026-08-19", montant: "1e3", moyen: "virement" });
     assert.strictEqual(refuse.ok, false, "« 1e3 » a été accepté");
     assert.strictEqual(refuse.ok ? "" : refuse.raison, "« 1e3 » n'est pas un montant.");
-    assert.ok((await noterPaiement(ctx, facture.id, { date: "2026-08-20", montant: "1,005" })).ok);
-    assert.ok((await noterPaiement(ctx, facture.id, { date: "2026-08-21", montant: "1 234,56" })).ok);
+    assert.ok((await noterPaiement(ctx, facture.id, { date: "2026-08-20", montant: "1,005", moyen: "virement" })).ok);
+    assert.ok((await noterPaiement(ctx, facture.id, { date: "2026-08-21", montant: "1 234,56", moyen: "virement" })).ok);
     assert.deepStrictEqual((await reglementsRecus(ctx, facture.id)).map((g) => g.montant), ["1.01", "1234.56"]);
 
     // La facture en cours : l'acompte reçu posé, puis corrigé.
@@ -279,14 +279,23 @@ async function main() {
     const corrige = await majReglementRecu(ctx, pose.ok ? pose.reglements[0].id : "", { montant: "1,255" });
     assert.ok(corrige.ok, corrige.ok ? "" : corrige.raison);
     assert.deepStrictEqual(corrige.ok && corrige.reglements.map((g) => g.montant), ["1.26"]);
+    // Sa règle du 22 décembre 2026 : sans le moyen, rien ne s'écrit, ni posé, ni corrigé, ni coché.
+    const TOUCHEZ = { ok: false, raison: "Choisissez comment le client a payé." };
+    const sans = null as never;
+    assert.deepStrictEqual(await poserReglementRecu(ctx, brouillon.id, { date: "2026-08-21", montant: "3", moyen: sans, numero: null }), TOUCHEZ);
+    assert.deepStrictEqual(await majReglementRecu(ctx, pose.ok ? pose.reglements[0].id : "", { moyen: sans }), TOUCHEZ);
+    assert.deepStrictEqual(await noterPaiement(ctx, facture.id, { date: "2026-08-21", montant: "3", moyen: sans }), TOUCHEZ);
+    assert.deepStrictEqual(await soldera(ctx, facture.id, "2026-08-21", "avance_immediate" as never), TOUCHEZ);
+    const { rows } = await pool.query(`SELECT count(*)::int AS n FROM paiements_facture WHERE entreprise_id = $1 AND moyen IS NULL`, [ctx.entrepriseId]);
+    assert.strictEqual(rows[0].n, 0);
   });
 
   await test("UN MONTANT PLUS GRAND QUE LE RESTE DÛ EST REFUSÉ, et rien n'est écrit", async () => {
     const ctx = await contexte("trop");
     const facture = await factureEmise(ctx, "1200.00");
-    await noterPaiement(ctx, facture.id, { date: "2026-08-20", montant: "1000.00" });
+    await noterPaiement(ctx, facture.id, { date: "2026-08-20", montant: "1000.00", moyen: "virement" });
 
-    const r = await noterPaiement(ctx, facture.id, { date: "2026-09-01", montant: "500.00" });
+    const r = await noterPaiement(ctx, facture.id, { date: "2026-09-01", montant: "500.00", moyen: "virement" });
     assert.strictEqual(r.ok, false);
     assert.match(r.ok ? "" : r.raison, /440,00 €|440.00 €/);
     assert.strictEqual(await compterPaiements(ctx, facture.id), 1, "un règlement refusé a quand même été écrit");
@@ -296,7 +305,7 @@ async function main() {
     // Sans cela, un doigt qui glisse déclarerait une TVA jamais encaissée.
     const ctx = await contexte("defaire");
     const facture = await factureEmise(ctx, "1000.00");
-    await soldera(ctx, facture.id, "2026-09-15");
+    await soldera(ctx, facture.id, "2026-09-15", "virement");
     assert.strictEqual((await releveTvaCollectee(ctx, T3.debut, T3.fin)).totalTva, "200.00");
 
     const [avec] = await facturesAvecPaiements(ctx);
@@ -315,7 +324,7 @@ async function main() {
   await test("UN RÈGLEMENT RETIRÉ LAISSE SA TRACE, datée", async () => {
     const ctx = await contexte("trace");
     const facture = await factureEmise(ctx, "1000.00");
-    await noterPaiement(ctx, facture.id, { date: "2026-08-12", montant: "300.00" });
+    await noterPaiement(ctx, facture.id, { date: "2026-08-12", montant: "300.00", moyen: "virement" });
     const [avant] = await facturesAvecPaiements(ctx);
     const id = avant.paiements[0].id;
 
@@ -343,7 +352,7 @@ async function main() {
   await test("un règlement retiré se REMET, et sa TVA revient au bon mois", async () => {
     const ctx = await contexte("remettre");
     const facture = await factureEmise(ctx, "1000.00");
-    await noterPaiement(ctx, facture.id, { date: "2026-08-12", montant: "300.00" });
+    await noterPaiement(ctx, facture.id, { date: "2026-08-12", montant: "300.00", moyen: "virement" });
     const avant = await releveTvaCollectee(ctx, T3.debut, T3.fin);
     const [f] = await facturesAvecPaiements(ctx);
     const id = f.paiements[0].id;
@@ -366,10 +375,10 @@ async function main() {
   await test("un règlement retiré ne se remet pas s'il dépasse le reste dû", async () => {
     const ctx = await contexte("remettre-trop");
     const facture = await factureEmise(ctx, "1000.00");
-    await noterPaiement(ctx, facture.id, { date: "2026-08-12", montant: "300.00" });
+    await noterPaiement(ctx, facture.id, { date: "2026-08-12", montant: "300.00", moyen: "virement" });
     const [f] = await facturesAvecPaiements(ctx);
     await retirerPaiement(ctx, f.paiements[0].id);
-    await soldera(ctx, facture.id, "2026-09-15");
+    await soldera(ctx, facture.id, "2026-09-15", "virement");
 
     const r = await remettrePaiement(ctx, f.paiements[0].id);
     assert.strictEqual(r.ok, false, "la facture est payée deux fois");
@@ -380,7 +389,7 @@ async function main() {
     const a = await contexte("remettre-a");
     const b = await contexte("remettre-b");
     const facture = await factureEmise(a, "1000.00");
-    await noterPaiement(a, facture.id, { date: "2026-08-12", montant: "300.00" });
+    await noterPaiement(a, facture.id, { date: "2026-08-12", montant: "300.00", moyen: "virement" });
     const [f] = await facturesAvecPaiements(a);
     await retirerPaiement(a, f.paiements[0].id);
 
@@ -396,7 +405,7 @@ async function main() {
     const b = await contexte("iso-b");
     const facture = await factureEmise(a, "1000.00");
 
-    const r = await noterPaiement(b, facture.id, { date: "2026-09-01", montant: "100.00" });
+    const r = await noterPaiement(b, facture.id, { date: "2026-09-01", montant: "100.00", moyen: "virement" });
     assert.strictEqual(r.ok, false, "B a pu poser un règlement sur une facture de A");
     assert.strictEqual(await compterPaiements(a, facture.id), 0);
     assert.strictEqual((await facturesEnAttente(b)).length, 0, "B voit les factures de A");
@@ -420,7 +429,7 @@ async function main() {
   await test("changer de régime ne perd aucun règlement", async () => {
     const ctx = await contexte("bascule");
     const facture = await factureEmise(ctx, "1000.00");
-    await noterPaiement(ctx, facture.id, { date: "2026-09-15", montant: "1200.00" });
+    await noterPaiement(ctx, facture.id, { date: "2026-09-15", montant: "1200.00", moyen: "virement" });
 
     await reglerExigibilite(ctx, "debits");
     assert.strictEqual((await releveTvaCollectee(ctx, T3.debut, T3.fin)).totalTva, "200.00");
@@ -441,7 +450,7 @@ async function main() {
     // facture sans règlement, mais dont la reprise a fait son travail.
     const ctx = await contexte("passe");
     const facture = await factureEmise(ctx, "1000.00");
-    const r = await noterPaiement(ctx, facture.id, { date: facture.dateEmission, montant: "1200.00" });
+    const r = await noterPaiement(ctx, facture.id, { date: facture.dateEmission, montant: "1200.00", moyen: "virement" });
     assert.ok(r.ok);
 
     const t3 = await releveTvaCollectee(ctx, T3.debut, T3.fin);

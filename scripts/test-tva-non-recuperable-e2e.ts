@@ -80,6 +80,7 @@ async function ecrire(page: Page, fournisseur: string, total: string, taux: stri
   await page.getByPlaceholder("Station, magasin…").fill(fournisseur);
   await page.getByPlaceholder("0,00 €").fill(total);
   await page.getByLabel("Taux").fill(taux);
+  await page.locator('[data-atlas="ajouter-aux-achats"]').locator("xpath=..").locator('[data-atlas="moyen-achat"] [data-moyen="carte"]').click();
 }
 
 async function ligne(page: Page, fournisseur: string) {

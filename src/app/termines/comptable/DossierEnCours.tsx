@@ -4,11 +4,12 @@ import Link from "next/link";
 import { useEffect, useState, useTransition } from "react";
 import { colors, font, voile } from "@/lib/design-tokens";
 import { COULEUR_CATEGORIE, NOM_CATEGORIE, ORDRE_CATEGORIES } from "@/lib/couleurs-comptable";
-import { debutDuDossierEnMots, type Categorie, type Decoupage } from "@/lib/pour-mon-comptable";
+import { bilanDuCheckUp, debutDuDossierEnMots, type Categorie, type Decoupage } from "@/lib/pour-mon-comptable";
 import { checkUpAction } from "./actions";
 import ArretDuDossier from "./ArretDuDossier";
 import CarteARegarder from "./CarteARegarder";
-import type { ARegarder, Facture } from "./a-regarder";
+import type { ARegarder, CarteAPayer, Facture } from "./a-regarder";
+import PayerLaFacture from "../tva/PayerLaFacture";
 import Icone from "@/components/atlas/IconeTrait";
 import { jourDeLettre, jourEtMois } from "@/lib/jour";
 
@@ -59,6 +60,7 @@ export default function DossierEnCours({
   totalDossier,
   annee,
   aRegarder,
+  aPayer,
   factures,
   joursTravailles,
   votreComptable,
@@ -76,6 +78,8 @@ export default function DossierEnCours({
   /** L'année, à côté du dossier : sa case, puis l'année et ses mois. */
   annee: { titre: string; sous: string; sorties: string; entrees: string; periodes: Periode[] };
   aRegarder: ARegarder[];
+  /** Les factures qu'il a dites « Pas encore payé », celles d'un dossier arrêté comprises. */
+  aPayer: CarteAPayer[];
   factures: Facture[];
   /** « Novembre, 3 salariés » ; `null` pour un artisan seul : la ligne ne paraît pas. */
   joursTravailles: string | null;
@@ -108,21 +112,16 @@ export default function DossierEnCours({
         setRefus(r.raison);
         return;
       }
-      setBilan(
-        r.vues === 0
-          ? "Rien à vérifier."
-          : `${r.vues} ${r.vues > 1 ? "lignes vues" : "ligne vue"}, ${r.relies} ${r.relies > 1 ? "reliées" : "reliée"}. ${
-              r.restent > 0 ? `${r.restent} ${r.restent > 1 ? "attendent" : "attend"} votre réponse.` : "Tout est justifié."
-            }`
-      );
+      setBilan(bilanDuCheckUp(r));
       window.scrollTo({ top: 0, behavior: "smooth" });
     });
   }
 
   const n = aRegarder.length;
   const aDesLignes = periodes.mois.length > 0;
-  // Sans banque, le Check up n'a rien à vérifier tant qu'aucune ligne n'attend.
-  const avecCheckUp = (banque !== null || (aDesLignes && compte === null)) && !arretOuvert;
+  // Sans banque, le Check up n'a rien à vérifier tant qu'aucune ligne n'attend
+  // sa pièce : un ticket qui attend son paiement ne se règle que sur sa carte.
+  const avecCheckUp = (banque !== null || aRegarder.some((a) => a.attente === null)) && !arretOuvert;
   const ton = compte ? "neutre" : n > 0 ? "rouge" : "vert";
   const enMots = debutDuDossierEnMots(dossier);
 
@@ -295,6 +294,36 @@ export default function DossierEnCours({
           <div className="mx-6 mt-3 flex flex-col gap-2.5" data-atlas="a-regarder">
             {aRegarder.map((a) => (
               <CarteARegarder key={a.id} a={a} factures={factures} onFait={setPasse} />
+            ))}
+          </div>
+        </>
+      )}
+
+      {/* **Ce qu'il doit encore à ses fournisseurs** (sa demande du 23 décembre
+          2026), comme ses clients dans « En attente de paiement ». Rien n'y
+          bloque l'arrêt : la facture est au dossier, son paiement viendra. */}
+      {aPayer.length > 0 && (
+        <>
+          <h2 className={rubrique} style={{ color: colors.inkSoft, fontFamily: font.body }}>
+            À payer
+          </h2>
+          <div className="mx-6 mt-3 flex flex-col gap-2.5" data-atlas="a-payer">
+            {aPayer.map((a) => (
+              <article key={a.id} className="rounded-[18px] px-[18px] py-4" style={{ backgroundColor: colors.card }} data-atlas="facture-a-payer">
+                <p className="flex items-center gap-2 text-[14px] font-semibold" style={{ color: colors.inkSoft }}>
+                  <i className="inline-block h-2.5 w-2.5 flex-none rounded-full" style={{ backgroundColor: COULEUR_CATEGORIE[a.categorie] }} />
+                  {a.piece}
+                </p>
+                <p className="mt-2 flex items-baseline justify-between gap-3">
+                  <span className="min-w-0 text-[19px] leading-[1.25] [overflow-wrap:anywhere]" style={{ fontFamily: font.display }}>
+                    {a.qui}
+                  </span>
+                  <span className="flex-none whitespace-nowrap text-[22px] leading-[1.1] tabular-nums" style={{ fontFamily: font.display }}>
+                    {a.montant}
+                  </span>
+                </p>
+                <PayerLaFacture a={a} onPayee={() => setPasse("Paiement noté.")} />
+              </article>
             ))}
           </div>
         </>

@@ -18,6 +18,7 @@ import {
   acomptesACocher,
   moyenEnTete,
   especesAuDelaDuPlafond,
+  estUnMoyenPropose,
   estAcquittee,
   montantDuReglementRecu,
   netAPayer,
@@ -157,10 +158,16 @@ export default function ReglementsRecus({
     setEnChoix(aNoter);
   }
 
+  // Comme l'acompte et le solde : le moyen se touche. L'appui posait « Chèque »
+  // d'office, que rien ne distinguait d'un moyen qu'il aurait dit (sa règle du
+  // 22 décembre 2026, aucun règlement sans son mode de paiement).
   function ajouter() {
-    void appliquer(
-      poserReglementRecuAction(factureId, { date: jourIso(new Date()), montant: aRecevoir, moyen: "cheque", numero: null })
-    );
+    choisir({
+      nom: "Règlement reçu",
+      montant: aRecevoir,
+      solde: false,
+      noter: (moyen) => poserReglementRecuAction(factureId, { date: jourIso(new Date()), montant: aRecevoir, moyen, numero: null }),
+    });
   }
 
   // La tuile touchée se remplit le temps que le serveur réponde ; la feuille
@@ -319,7 +326,7 @@ export default function ReglementsRecus({
             <span>{LIBELLES_MOYEN[g.moyen ?? "autre"]}</span>
           ) : (
             <select
-              value={g.moyen ?? "autre"}
+              value={estUnMoyenPropose(g.moyen) ? g.moyen : ""}
               aria-label="Moyen de paiement"
               data-atlas="moyen-reglement"
               onChange={(e) => {
@@ -339,6 +346,12 @@ export default function ReglementsRecus({
                 backgroundRepeat: "no-repeat",
               }}
             >
+              {/* Noté d'avant sans son moyen : sans cette ligne, le navigateur montrait « Chèque ». */}
+              {!estUnMoyenPropose(g.moyen) && (
+                <option value="" disabled>
+                  À dire
+                </option>
+              )}
               {MOYENS_PROPOSES.map((m) => (
                 <option key={m} value={m}>
                   {moyenEnTete(m)}
@@ -619,8 +632,8 @@ function NomDuReglement({ propose, auFini }: { propose: string; auFini: (ecrit: 
 const styleEntete = { fontSize: 9.5, letterSpacing: "0.2em", textTransform: "uppercase" as const, fontWeight: 500 };
 
 /**
- * Ce que la feuille du moyen note : un acompte du devis, ou le solde d'une
- * facture partie. Son nom et son montant s'y lisent ; `solde` tient
+ * Ce que la feuille du moyen note : un acompte du devis, un règlement reçu, ou
+ * le solde de la facture. Son nom et son montant s'y lisent ; `solde` tient
  * l'interrupteur allumé le temps du choix.
  */
 type ANoter = {

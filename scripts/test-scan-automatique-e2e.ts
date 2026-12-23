@@ -127,6 +127,7 @@ async function jouer(navigateurs: Browser[], films: string) {
     await feuille.locator('input[placeholder="Station, magasin…"]').fill(`${MARQUE} QUINCAILLERIE`);
     await feuille.locator('[data-nature="materiel"]').click();
     await feuille.locator('input[placeholder="0,00 €"]').fill("18,90");
+    await feuille.locator('[data-atlas="moyen-achat"] [data-moyen="carte"]').click();
     await ajouter.click();
     let ligne: { photo_cle: string | null; photo_nette_cle: string | null } | undefined;
     for (let essai = 0; essai < 40 && !ligne; essai++) {
