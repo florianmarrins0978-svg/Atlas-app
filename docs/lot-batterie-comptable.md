@@ -95,11 +95,18 @@ Deux rouges, aucun dans l'application.
 | Rouge | La cause, lue | La correction à la racine | Ce qu'elle a supprimé |
 |---|---|---|---|
 | `test-jour-du-patron.ts` | la suite gardait une permission de couper un jour à la main dans `src/server/dossier-comptable.ts`, où plus rien n'en coupe (`veille()`, un doublon parti en `123cb56dc`) | la permission est partie | sa ligne dans `COUPES_D_UN_JOUR` |
-| `test-corriger-chez-la-comptable-e2e.ts`, 3 cas sur 9 : le dossier refusait de se refaire | le serveur des suites navigateur tournait sous un rôle qui voit les données de toutes les entreprises. Refait par lui, le dossier prenait une facture de l'Atelier Démo, laissée par une suite d'avant (`F2026-000008`, 1 440 €), et n'était donc plus celui qu'on avait arrêté. En ligne le serveur est cloisonné : la facture d'un autre n'y entre pas (`test-corriger-chez-la-comptable-db.ts`, 13 cas sur 13 sous `atlas_app`) | une suite qui monte sa propre entreprise est servie comme en ligne, sous `atlas_app` ; les autres gardent leur serveur (`scripts/run-e2e-tests.ts`, `chezElle`) | les trois contournements écrits dans ces suites depuis la veille : un compte relatif au lieu de « 1 facture », un autre au lieu de « 1 facture d'acompte », des noms à numéro pour ne pas croiser ceux d'une autre |
+| `test-corriger-chez-la-comptable-e2e.ts`, 3 cas sur 9 : le dossier refusait de se refaire | le serveur des suites navigateur tournait sous un rôle qui voit les données de toutes les entreprises. Refait par lui, le dossier prenait une facture de l'Atelier Démo, laissée par une suite d'avant (`F2026-000008`, 1 440 €), et n'était donc plus celui qu'on avait arrêté. En ligne le serveur est cloisonné : la facture d'un autre n'y entre pas (`test-corriger-chez-la-comptable-db.ts`, 13 cas sur 13 sous `atlas_app`) | une suite qui monte sa propre entreprise est servie comme en ligne, sous `atlas_app` ; les autres gardent leur serveur (`scripts/run-e2e-tests.ts`, `chezElle`) | deux contournements écrits dans ces suites depuis la veille : un compte relatif au lieu de « 1 facture » (`annulations`), des noms à numéro pour ne pas croiser ceux d'une autre (`corriger`) |
 
 - **Le même défaut avait déjà rougi la batterie du 22 décembre**
   (`docs/lot-batterie-acomptes-annulations.md`) : la suite avait alors été
   adaptée, le serveur laissé tel quel. C'était une rustine ; elle est retirée.
+- **Un contournement du même genre reste**, dans
+  `test-factures-d-acompte-chez-la-comptable-e2e.ts` : un compte relatif au lieu
+  de « 1 facture d'acompte ». Devenu inutile, sans danger. Retiré puis remis :
+  cette suite verte touche l'argent, et la changer après la batterie en
+  redemandait une entière (`npx tsx scripts/verifier-ce-qui-a-bouge.ts`, « ce
+  que le lot a changé atteint le niveau 3 »). Il part avec le prochain lot de
+  niveau 3 (`TODO.md`).
 - **Le même défaut ailleurs** : `git grep -ln "_entreprise-d-essai" -- 'scripts/*-e2e.ts'`,
   3 suites, toutes servies sous `atlas_app`. Les deux autres qui arrêtent un
   dossier (`git grep -ln "arreterLeDossier" -- 'scripts/*-e2e.ts'`,
@@ -148,6 +155,7 @@ crayon posé depuis sur ce numéro en faisait une erreur.
 
 | Point | Qui |
 |---|---|
+| Le compte relatif de `test-factures-d-acompte-chez-la-comptable-e2e.ts`, à remettre en « 1 facture d'acompte » | la prochaine session qui livre un lot de niveau 3 |
 | Un dossier arrêté avant la mise en ligne ne garde pas la trace qui permet de le corriger tout seul | à savoir |
 | Dans Ma TVA, un règlement de client retiré ou noté après l'arrêt change encore le mois déjà déclaré, barré et expliqué (sa planche du 26 septembre 2026), quand le FEC l'écrit au dossier suivant (`docs/lot-la-comptable-corrige.md`) | lui, sur planche |
 | Sa comptable corrige-t-elle aussi le dossier en cours, ou seulement un dossier arrêté | lui |

@@ -20,7 +20,11 @@ import { ECRAN_DU_PATRON, lancerNavigateur } from "./e2e-browser";
  * s'ouvre comme une facture, et la recherche de sa page client la trouve.
  *
  * L'isolation et le .zip : `test-facture-d-acompte-db.ts`, sous `atlas_app`.
- * Une entreprise à elle, effacée à la fin.
+ * Le serveur d'essai traverse la RLS : les factures d'acompte des autres
+ * entreprises d'essai (`test-facture-d-acompte-e2e.ts`, le même numéro
+ * parfois) s'ajoutent ici, jamais chez elle. Son client porte donc un nom à
+ * lui, et le compte se vérifie sur les rangs que la page montre. Une
+ * entreprise à elle, effacée à la fin.
  */
 let passed = 0;
 let failed = 0;
@@ -44,7 +48,7 @@ async function main() {
 
 async function derouler(ctx: Ctx, marque: number) {
   await entreprisesRepo.mettreAJourEntreprise(ctx, { conditions: { acomptePourcent: "30" } });
-  const client = "SARL Comptoir";
+  const client = `SARL Comptoir ${marque}`;
   const pro = await devisParti(ctx, { nom: client, civilite: "entreprise", adresse: "3 quai des Docks, 44000 Nantes" });
   const faite = await faireLaFactureDAcompte(ctx, await acompteNote(ctx, pro.chantierId));
   if (!faite.ok) throw new Error(`la facture d'acompte ne se fait pas : ${faite.raison}`);
@@ -62,12 +66,13 @@ async function derouler(ctx: Ctx, marque: number) {
 
     await test("en cours : la rangée Ventes la compte à part, la dit à son numéro, et l'ouvre en PDF", async () => {
       await page.goto(`${ADRESSE}/comptable/clients/${acces}/en-cours`, { waitUntil: "networkidle" });
-      assert.match(await page.locator('[data-atlas="rangees"]').innerText(), /(?:^|, )1 facture d'acompte/m, "la rangée Ventes ne compte pas sa facture d'acompte à part");
+      const compte = /(?:^|, )(\d+) factures? d'acompte/m.exec(await page.locator('[data-atlas="rangees"]').innerText());
+      assert.ok(compte, "la rangée Ventes ne compte pas ses factures d'acompte à part");
       await page.goto(`${ADRESSE}/comptable/clients/${acces}/en-cours?rangee=ventes`, { waitUntil: "networkidle" });
       const ventes = page.locator('[data-atlas="rangee-ventes"]');
       await ventes.waitFor();
       const rangs = ventes.locator('[data-atlas="rang"]');
-      assert.equal(await rangs.filter({ hasText: /Facture d'acompte n°/ }).count(), 1, "une facture d'acompte de trop, ou aucune");
+      assert.equal(await rangs.filter({ hasText: /Facture d'acompte n°/ }).count(), Number(compte[1]), "le compte de la rangée n'est pas celui de ses rangs");
       const sienne = rangs.filter({ hasText: `${client}.` });
       assert.equal(await sienne.count(), 1, "sa rangée ne la montre pas");
       const texte = await sienne.innerText();
@@ -96,7 +101,7 @@ async function derouler(ctx: Ctx, marque: number) {
 
     // Sa réponse du 23 décembre 2026 : la ligne de banque d'un acompte se dit
     // par sa facture d'acompte, et l'ouvre, comme une ligne payée par une facture.
-    const libelle = "VIR COMPTOIR";
+    const libelle = `VIR COMPTOIR ${marque}`;
     const parLaBanque = await faireLaFactureDAcompte(ctx, await acompteParLaBanque(ctx, libelle));
     if (!parLaBanque.ok) throw new Error(`la facture d'acompte ne se fait pas : ${parLaBanque.raison}`);
     const numeroBanque = parLaBanque.factureDAcompte.numero;

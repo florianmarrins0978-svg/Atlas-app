@@ -9,6 +9,7 @@
 | à savoir | un dossier arrêté avant le 23 décembre 2026 ne garde pas la trace qui permet de le corriger tout seul |
 | à lui, à essayer | arrêter un dossier, l'ouvrir par le lien de sa comptable, toucher le montant d'un ticket : la ligne passe au vert et le PDF se refait |
 | à lui proposer (planche) | dans Ma TVA, un règlement de client retiré ou noté après l'arrêt change encore le mois déjà déclaré (sa planche du 26 septembre 2026 le barre et l'explique), alors que le FEC l'écrit au dossier suivant. Les achats, eux, suivent maintenant le FEC |
+| à la prochaine session qui livre un lot de niveau 3 | `scripts/test-factures-d-acompte-chez-la-comptable-e2e.ts` : remettre « 1 facture d'acompte » exactement, au lieu du compte relatif, et retirer sa phrase sur la RLS. Le serveur de cette suite est cloisonné depuis le 23 décembre 2026 (`docs/lot-batterie-comptable.md`, « La batterie ») |
 | à lui proposer | sa comptable corrige dans un dossier arrêté ; dans le dossier en cours, elle lit seulement |
 
 ## ⏳ « PAS ENCORE PAYÉ » (23 décembre 2026) : SUR `main`, BATTERIE VERTE, À ESSAYER PAR LUI
