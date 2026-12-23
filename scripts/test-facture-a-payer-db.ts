@@ -11,7 +11,7 @@ import { achatsAuPayeParADemander, creerAchatTva, dossierDesTickets, listerAchat
 import { achatACorrigerAction, ajouterAchatAction, corrigerAchatAction, direLePaiementAction, payerLaFactureAction, trancherLeDoubleAction } from "../src/app/termines/tva/actions";
 import { creerLienComptable, dossierParJeton, pieceParJeton, poserVerdictParJeton, verificationsDesDossiers } from "../src/server/repositories/verification-comptable";
 import { accesDeLEntreprise, demanderUnCodeComptable, dossierEnCoursDuClient, entrerAvecLeCode, inviterUnComptable, pieceDuDossierAuCabinet, zipPourLeComptable } from "../src/server/repositories/acces-comptables";
-import { arreterLeDossier, composerLeDossier, type DossierCompose } from "../src/server/dossier-comptable";
+import { arreterLeDossier } from "../src/server/dossier-comptable";
 import { carteDeLaLigne } from "../src/app/termines/comptable/a-regarder";
 import { DOSSIER_EN_COURS, rangsDuDossierEnCours } from "../src/lib/acces-comptable";
 import { fenetreDuDossierRange } from "../src/lib/pour-mon-comptable";
@@ -20,7 +20,7 @@ import { empreinteDuCode } from "../src/server/empreinte-du-code";
 import { getEnv } from "../src/server/env";
 import { fermerLimiteur } from "../src/server/rate-limit";
 import { nettoyerBase } from "./_test-db";
-import { ecrituresDe, fautesDeFormat, le, ligneBanque, ligneDe, lireFec, onglet, serre, solde, texteDuPdf, type Ctx } from "./_simulation-du-dossier";
+import { acheter, composer, ecrituresDe, fautesDeFormat, feuille, le, ligneBanque, ligneDe, lireFec, onglet, serre, solde, texteDuPdf, type Ctx } from "./_simulation-du-dossier";
 
 // ═══════════════════════════════════════════════════════════════════════════
 // « PAS ENCORE PAYÉ » (sa demande du 23 décembre 2026, migration 0257)
@@ -53,24 +53,6 @@ async function test(nom: string, fn: () => Promise<void>) {
   }
 }
 
-type Achat = { fournisseur: string; date: string; ttc?: string; tva?: string; moyen?: string; photoCle?: string; autoliquidation?: boolean; payeLe?: string };
-/** Le formulaire de la feuille d'achat, tel que l'écran l'envoie. */
-function feuille(t: Achat) {
-  const fd = new FormData();
-  const champs = { fournisseur: t.fournisseur, dateAchat: t.date, totalTtc: t.ttc, tauxTva: "20", tvaTicket: t.tva, nature: "materiel", saisie: "main", moyen: t.moyen, photoCle: t.photoCle, payeLe: t.payeLe, autoliquidation: t.autoliquidation ? "20" : undefined };
-  for (const [k, v] of Object.entries(champs)) if (v !== undefined) fd.set(k, v);
-  return fd;
-}
-async function acheter(t: Achat): Promise<string> {
-  const r = await ajouterAchatAction(feuille(t));
-  assert.ok(r.ok, `l'achat chez ${t.fournisseur} est refusé : ${!r.ok ? r.raison : ""}`);
-  return r.id;
-}
-async function composer(ctx: Ctx, du: string, au: string, maintenant: string): Promise<DossierCompose> {
-  const r = await composerLeDossier(ctx, { du, au, maintenant: le(maintenant) });
-  assert.ok(r.ok, `le dossier ne se compose pas : ${!r.ok ? r.raison : ""}`);
-  return r.dossier;
-}
 async function entreprise(nom: string): Promise<Ctx> {
   const { entreprise: e, utilisateurId } = await entreprisesRepo.creerEntreprise({ nom }, { email: `${nom.replace(/\W/g, "").toLowerCase()}-${Date.now()}@t.test` });
   process.env.AUTH_TEST_UTILISATEUR_ID = utilisateurId;
@@ -225,13 +207,11 @@ async function main() {
   const jetonD = (lienD as { jeton: string }).jeton;
   const etatD = async () => (await dossierParJeton(jetonD))!.lignes.find((l) => l.id === pointP)?.verification.etat;
 
-  await test("rejeté par sa comptable, le paiement se corrige par la même case, sans quitter son dossier ni rouvrir l'achat", async () => {
+  await test("rejeté par sa comptable, le paiement se corrige par la même case, sans rouvrir l'achat", async () => {
     assert.deepEqual(await pieceParJeton(jetonD, pointP), { cle: facture.storageKey, nature: "photo" });
     assert.ok((await poserVerdictParJeton(jetonD, pointP, "rejete", "C'était un chèque")).ok);
     const rejet = (await verificationsDesDossiers(ctx)).find((v) => v.dossierId === decembre.id)!.rejets[0]!;
     assert.deepEqual(carteDeLaLigne(rejet.ligne, [], [], rejet.note).paiement, { id: pointP, dateAchat: "2026-11-10", facture: false, depart: { moyen: "virement", jour: "2026-12-05" } });
-    // Le 10 janvier, le paiement sortirait de décembre, que sa comptable vérifie.
-    assert.deepEqual(await noterLaFacturePayee(ctx, pointP, { moyen: "cheque", jour: "2027-01-10" }, le("2027-01-20")), { ok: false, raison: "À cette date, il changerait de dossier. Gardez une date du même dossier." });
     assert.deepEqual(await payerLaFactureAction(pointP, "cheque", "2026-12-08"), { ok: true });
     assert.equal(await etatD(), "corrigee");
     assert.deepEqual((await relu(ctx, DECEMBRE[0])).map((l) => [l[1], l[3]]), [["2026-12-08", "Payé par chèque, achat du 10/11/2026"]]);

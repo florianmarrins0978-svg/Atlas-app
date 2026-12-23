@@ -255,11 +255,13 @@ function tvaDueALEmission(f: FactureDuDossier): number {
  *
  * Sans règlement (`paiementId` nul : il a été retiré de la facture), ou sur une
  * facture qu'un avoir a ramenée à zéro, l'écran TVA ne compte rien pour lui :
- * le FEC non plus.
+ * le FEC non plus. `retire` : celui qu'une ligne d'un dossier arrêté remettait,
+ * et qui n'est plus sur la facture ; la ligne l'a remis, et l'arrêté l'a écrit.
  */
-export function reglementDe(f: FactureDuDossier, paiementId: string | null): ReglementDeFacture {
-  const p = paiementId === null ? undefined : f.paiements.find((x) => x.id === paiementId);
-  const tvaDue = p ? (tvaDueParReglement(f).get(p.id) ?? 0) : 0;
+export function reglementDe(f: FactureDuDossier, paiementId: string | null, retire: { montant: number; moyen: MoyenDePaiement | null } | null = null): ReglementDeFacture {
+  const note = paiementId === null ? undefined : f.paiements.find((x) => x.id === paiementId);
+  const p = note ?? retire;
+  const tvaDue = note ? (tvaDueParReglement(f).get(note.id) ?? 0) : 0;
   return { numero: f.numero, client: f.client, tvaDue, paiement: p ? { moyen: p.moyen, montant: p.montant, cle: cleDuMoyen(p.moyen) } : null };
 }
 

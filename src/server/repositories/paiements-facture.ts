@@ -38,6 +38,7 @@ import { acompteFige, clientDuDossier } from "../../lib/dossier-du-comptable";
 import { annulationDuReglement, ligneDuReglement, rentreAuDossierEnCours } from "../../lib/ecritures-correctives";
 import { ligneDuVirement, lireLesArrets } from "./dossiers-comptables";
 import { lireLesCorrections, noterUneAnnulation } from "./ecritures-correctives";
+import { lePatronRectifieLeVirement, relierLeVirement } from "./rectifications";
 import type { DbOrTx } from "../db/client";
 import type { CiviliteClient } from "../../lib/civilite";
 import { avoirsDesFactures, type AvoirEnregistre } from "./avoirs";
@@ -536,19 +537,21 @@ export async function retirerPaiementDans(tx: DbOrTx, ctx: Ctx, paiementId: stri
     .select({ id: virementsRecus.id, cle: virementsRecus.cle, reponduAt: virementsRecus.reponduAt })
     .from(virementsRecus)
     .where(eq(virementsRecus.paiementId, p.id));
-  // **Un acompte dont la TVA est figée est en comptabilité dès sa saisie**,
-  // facture émise ou non (migration 0255) : rangé par un dossier arrêté, il
-  // s'annule au suivant, même noté sur le chantier ou sur un brouillon.
-  if (f?.statut === "emise" || p.tvaDeLAcompte !== null) {
-    await annulerApresLArretDans(tx, ctx, p, f?.statut === "emise" ? f : null, v ?? null);
-  }
-  if (p.factureId !== null && f && f.statut !== "brouillon") {
-    // Le chantier où il avait été noté ne voyage pas : la trace d'un retrait
-    // est celle d'un règlement de facture, et « Remettre » le rend à elle.
-    const { chantierId: _noteAuChantier, ...reglement } = p;
-    await tx.insert(reglementsRetires).values({ ...reglement, factureId: p.factureId, retirePar: ctx.utilisateurId, virementId: v?.id ?? null });
-  }
-  await tx.delete(paiementsFacture).where(eq(paiementsFacture.id, paiementId));
+  await lePatronRectifieLeVirement(tx, ctx, v ?? null, async () => {
+    // **Un acompte dont la TVA est figée est en comptabilité dès sa saisie**,
+    // facture émise ou non (migration 0255) : rangé par un dossier arrêté, il
+    // s'annule au suivant, même noté sur le chantier ou sur un brouillon.
+    if (f?.statut === "emise" || p.tvaDeLAcompte !== null) {
+      await annulerApresLArretDans(tx, ctx, p, f?.statut === "emise" ? f : null, v ?? null);
+    }
+    if (p.factureId !== null && f && f.statut !== "brouillon") {
+      // Le chantier où il avait été noté ne voyage pas : la trace d'un retrait
+      // est celle d'un règlement de facture, et « Remettre » le rend à elle.
+      const { chantierId: _noteAuChantier, ...reglement } = p;
+      await tx.insert(reglementsRetires).values({ ...reglement, factureId: p.factureId, retirePar: ctx.utilisateurId, virementId: v?.id ?? null });
+    }
+    await tx.delete(paiementsFacture).where(eq(paiementsFacture.id, paiementId));
+  });
   return null;
 }
 
@@ -707,10 +710,7 @@ export async function remettrePaiement(ctx: Ctx, reglementId: string): Promise<R
     });
     await tx.delete(reglementsRetires).where(eq(reglementsRetires.id, reglementId));
     if (v) {
-      await tx
-        .update(virementsRecus)
-        .set({ etat: "confirme", factureId: r.factureId, paiementId: r.id, rattache: true, reponduAt: new Date() })
-        .where(eq(virementsRecus.id, v.id));
+      await relierLeVirement(tx, ctx, v, { factureId: r.factureId, paiementId: r.id, rattache: true });
     }
 
     const tous = [...dejaRegles, { date: r.datePaiement, montant: r.montant }];

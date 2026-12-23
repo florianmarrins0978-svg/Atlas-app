@@ -1,4 +1,5 @@
 import { nomDeFournisseur, type NatureAchat } from "./achat-tva";
+import type { TenueDunAchat } from "./achats-par-la-piece";
 import { jourIso } from "./jour";
 
 /**
@@ -60,18 +61,23 @@ export function porteLaQuestion(a: AchatComparable, b: AchatComparable): boolean
   return ecart !== 0 ? ecart > 0 : a.id > b.id;
 }
 
+/** Ce qui tient chaque achat (`achatTenu`), du moins au plus fort. */
+const FORCE = new Map<TenueDunAchat, number>([[null, 0], ["arrete", 1], ["ligne", 2]]);
+
 /**
- * Lequel « La même » retire. Jamais un achat déjà TENU (un dossier arrêté l'a
- * écrit, ou une ligne de banque le paie) ; les deux tenus, aucun : c'est à son
- * comptable de corriger, et la question ne se pose pas. Sinon le ticket face à
- * la facture, qui est la pièce du fournisseur, et le dernier saisi de deux
- * semblables.
+ * Lequel « La même » retire : le moins tenu des deux. Un achat qu'une ligne de
+ * banque paie ne se retire jamais, l'argent est sorti ; deux lignes, ce sont
+ * deux achats, et la question ne se pose pas. Un achat qu'un dossier arrêté a
+ * écrit reste devant celui qu'aucun n'a écrit ; **les deux arrêtés, l'un se
+ * retire quand même, et le dossier suivant l'annule** (migration 0258) : deux
+ * copies d'un ticket restaient deux dépenses pour toujours (sa plainte du
+ * 23 décembre 2026). À égalité, le ticket face à la facture, qui est la pièce
+ * du fournisseur, et le dernier saisi de deux semblables.
  */
-export function achatARetirer<A extends AchatComparable>(porteur: A, autre: A, tenus: ReadonlySet<string>): A | null {
-  const porteurTenu = tenus.has(porteur.id);
-  const autreTenu = tenus.has(autre.id);
-  if (porteurTenu && autreTenu) return null;
-  if (porteurTenu !== autreTenu) return porteurTenu ? autre : porteur;
+export function achatARetirer<A extends AchatComparable>(porteur: A, autre: A, tenus: ReadonlyMap<string, TenueDunAchat>): A | null {
+  const force = (a: A) => FORCE.get(tenus.get(a.id) ?? null)!;
+  if (force(porteur) !== force(autre)) return force(porteur) < force(autre) ? porteur : autre;
+  if (tenus.get(porteur.id) === "ligne") return null;
   return porteur.facture !== autre.facture ? autre : porteur;
 }
 
@@ -86,7 +92,7 @@ export type AchatEnDouble<A extends AchatComparable = AchatComparable> = { porte
 export function achatsEnDouble<A extends AchatComparable>(
   achats: readonly A[],
   distincts: readonly { factureId: string; autreId: string }[],
-  tenus: ReadonlySet<string>
+  tenus: ReadonlyMap<string, TenueDunAchat>
 ): AchatEnDouble<A>[] {
   const parTotal = new Map<string, A[]>();
   for (const a of achats) if (a.totalTtc !== null) parTotal.set(a.totalTtc, [...(parTotal.get(a.totalTtc) ?? []), a]);

@@ -1,0 +1,328 @@
+import type { CompteDuPaiement } from "./achats-par-la-piece";
+import { nomDuDossierArrete } from "./annulations-au-registre";
+import { enMinuscule } from "./capitale";
+import { centimesEnEuros } from "./euros";
+import { nomCategorie, type CleCompta, type NumerosChoisis } from "./categories-comptables";
+import { marcheDeLaCaisse, surplusDeLaLigne, type LigneComptable, type MouvementDeCaisse } from "./dossier-du-comptable";
+import { ecrituresDuDossier, type ComptesDuDossier } from "./fec-import";
+import { jourNumerique } from "./jour";
+import { dansLeDossier, type FenetreDuDossier } from "./pour-mon-comptable";
+
+/**
+ * UNE LIGNE D'UN DOSSIER ARRÊTÉ, CORRIGÉE DEPUIS (migration 0258).
+ *
+ * Un dossier arrêté ne se réécrit pas : son comptable a ses trois fichiers, et
+ * les a peut-être importés. Une ligne qu'il a rejetée, puis que le patron
+ * corrige, se corrigeait à l'écran et dans aucun FEC : un ticket de 10 € lu
+ * 100 € restait 100 € chez lui pour toujours (trouvé le 23 décembre 2026, après
+ * son ticket scanné deux fois).
+ *
+ * **Le dossier suivant écrit la différence**, comme il annule un règlement
+ * retiré (`ecritures-correctives.ts`) : une écriture au jour du geste, qui
+ * reprend ce que l'arrêté avait mis sur chaque compte et y met ce que la ligne
+ * dit maintenant. L'arrêté et sa correction, additionnés, donnent les comptes
+ * justes.
+ *
+ * L'avant et l'après se gardent AU GESTE (`enRectifiant`) : l'arrêté se relit
+ * dans les données d'aujourd'hui, et rien d'autre ne dit ce qu'il avait écrit.
+ */
+
+/** Ce que l'arrêt garde de ses réglages : les numéros de compte, la forme juridique qui en décide certains, et la franchise. */
+export type ReglagesDuDossier = { numeros: NumerosChoisis; formeJuridique: string | null; franchise: boolean };
+
+/** Le numéro donné à chaque entrée d'un dossier (« A 012 »), et son jour : la suite de l'année repart de ce compte-là. */
+export type PiecesDuDossier = Record<string, { ref: string; jour: string }>;
+
+/** Ce qu'une entrée met sur un compte, débit moins crédit, en centimes. */
+export type NetDuCompte = { compte: string; lib: string; aux: string; auxLib: string; montant: number };
+
+/** Une entrée telle qu'un FEC l'écrit : ce que son comptable en lit, et ce qu'elle met sur chaque compte. */
+export type EtatEcrit = {
+  ref: string;
+  jour: string;
+  /** Le jour de sa pièce, quand elle en a une. */
+  pieceDate: string | null;
+  libelle: string;
+  sens: "entree" | "sortie";
+  tiers: string | null;
+  cle: CleCompta;
+  compte: string;
+  /** En centimes, comme tout ce qui suit. */
+  ttc: number;
+  ht: number;
+  tva: number;
+  autoliquidee: number;
+  /** Un achat entré par sa seule pièce : d'où sort son paiement. Absent d'une ligne de banque. */
+  sansLigne: { paiement: CompteDuPaiement | null } | null;
+  comptes: NetDuCompte[];
+  /**
+   * Ce qu'elle prend à la caisse, et sous quel numéro : un achat en espèces, un
+   * dépôt à la banque. La part d'un achat que la caisse n'avait pas (l'apport)
+   * n'est pas dans `comptes` : elle se sait quand la caisse du dossier est
+   * parcourue (`marcheAvecLesRectifications`).
+   */
+  caisse: { compte: string; achat: number; depot: number };
+  /** L'achat que l'entrée écrit, tel que Ma TVA le compte ; `null` : elle n'en écrit aucun. */
+  achat: { id: string; jour: string; deductible: number; autoliquidee: number; base: number } | null;
+};
+
+const cleDuNet = (n: Pick<NetDuCompte, "compte" | "aux">) => `${n.compte} ${n.aux}`;
+
+/** Additionne des nets, compte par compte ; un compte qui retombe à zéro n'y est plus. */
+export function additionner(nets: readonly NetDuCompte[]): NetDuCompte[] {
+  const par = new Map<string, NetDuCompte>();
+  for (const n of nets) {
+    const deja = par.get(cleDuNet(n));
+    par.set(cleDuNet(n), { ...n, montant: (deja?.montant ?? 0) + n.montant });
+  }
+  return [...par.values()].filter((n) => n.montant !== 0).sort((a, b) => cleDuNet(a).localeCompare(cleDuNet(b)));
+}
+
+const opposes = (nets: readonly NetDuCompte[]) => nets.map((n) => ({ ...n, montant: -n.montant }));
+
+/**
+ * Ce que la ligne met sur chaque compte, lu dans les écritures que le FEC en
+ * fait (`ecrituresDuDossier`) : une seconde règle finirait par corriger autre
+ * chose que ce qui a été écrit.
+ *
+ * **Une ligne payée par une facture ou un acompte de Cause ne se lit pas
+ * ainsi** : le règlement s'écrit et s'annule de son côté (0252), et une ligne
+ * rangée le rejoint par le compte d'attente (`entreeDuReglement`). Ce qui
+ * reste à la ligne, c'est l'argent arrivé, en attente de ce qu'il paie, et ce
+ * qu'elle apporte au-delà du règlement.
+ */
+export function netsDeLaLigne(l: LigneComptable, x: { comptes: ComptesDuDossier; franchise: boolean }): NetDuCompte[] {
+  const ecritures = ecrituresDuDossier({
+    du: l.jour,
+    au: l.jour,
+    exigibilite: "encaissements",
+    franchise: x.franchise,
+    comptes: x.comptes,
+    ventes: [],
+    lignes: [l.facture ? { ...l, facture: { ...l.facture, paiement: l.facture.paiement && { ...l.facture.paiement, cle: "aClasser" } } } : l],
+    reglements: [],
+    corrections: [],
+    rectifications: [],
+    facturesDAcompte: new Map(),
+  });
+  return additionner(ecritures.map((e) => ({ compte: e.compte, lib: e.compteLib, aux: e.aux, auxLib: e.auxLib, montant: e.debit - e.credit })));
+}
+
+/** L'état d'une ligne, tel que son dossier l'écrit. L'apport d'un achat en espèces se compte à part. */
+export function etatDeLaLigne(l: LigneComptable, x: { comptes: ComptesDuDossier; franchise: boolean }, achat: EtatEcrit["achat"]): EtatEcrit {
+  return {
+    ref: l.ref,
+    jour: l.jour,
+    pieceDate: l.pieceDate,
+    libelle: l.libelle,
+    sens: l.sens,
+    tiers: l.tiers,
+    cle: l.cle,
+    compte: l.compte,
+    ttc: l.ttc,
+    ht: l.ht,
+    tva: l.tva,
+    autoliquidee: l.autoliquidee ?? 0,
+    sansLigne: l.sansLigne ? { paiement: l.sansLigne.paiement } : null,
+    comptes: netsDeLaLigne(l.sansLigne ? { ...l, sansLigne: { ...l.sansLigne, apport: 0 } } : l, x),
+    caisse: { compte: x.comptes.caisse, achat: l.sansLigne?.paiement === "caisse" ? l.ttc : 0, depot: l.cle === "especesDeposees" ? l.ttc : 0 },
+    achat,
+  };
+}
+
+/** L'argent d'un client, ou celui qui attend encore ce qu'il paie : le règlement se dit de son côté (0252), jamais par sa ligne. */
+const paieUnClient = (e: EtatEcrit) => e.cle === "clients" || (e.cle === "aClasser" && e.sens === "entree");
+
+/** Deux états qui disent la même chose, à l'écran comme sur chaque compte. */
+export function memeEtat(a: EtatEcrit | null, b: EtatEcrit | null): boolean {
+  if (a === null || b === null) return a === b;
+  const memes = (paieUnClient(a) && paieUnClient(b)) || (["jour", "pieceDate", "tiers", "cle", "compte", "ttc", "ht", "tva", "autoliquidee", "libelle"] as const).every((c) => a[c] === b[c]);
+  return memes && additionner([...a.comptes, ...opposes(b.comptes)]).length === 0;
+}
+
+/** L'entrée d'un dossier que vise une correction : une ligne de banque, ou un ticket entré seul. */
+export type Rectification = {
+  id: string;
+  dossierId: string;
+  mouvementId: string | null;
+  achatId: string | null;
+  avant: EtatEcrit | null;
+  apres: EtatEcrit | null;
+  /** Le comptable qui a corrigé lui-même ; `null` : le patron. */
+  comptable: string | null;
+  /** « Déjà fait dans mon logiciel » : aucun dossier ne l'écrit. */
+  ailleursLe: Date | null;
+  jour: string;
+  saisieLe: Date;
+};
+
+/** L'entrée corrigée, d'un dossier à l'autre : un achat et son paiement à part en sont deux, dans deux dossiers. */
+export const cleDeLEntree = (r: Pick<Rectification, "dossierId" | "mouvementId" | "achatId">) => `${r.dossierId}:${r.mouvementId ?? r.achatId}`;
+
+/** Les corrections d'une même entrée, réunies : ce qu'elle disait, ce qu'elle dit, et ce qui a bougé entre les deux. */
+export type LigneRectifiee = {
+  cle: string;
+  dossierId: string;
+  ref: string;
+  /** Le jour du dernier geste : l'écriture en porte la date. */
+  jour: string;
+  avant: EtatEcrit | null;
+  apres: EtatEcrit | null;
+  comptes: NetDuCompte[];
+  /** Ce que la caisse rend (négatif) ou donne de plus, par un achat en espèces et par un dépôt. */
+  caisse: { compte: string; achat: number; depot: number };
+};
+
+function reunir(rangees: readonly Rectification[]): LigneRectifiee[] {
+  const par = new Map<string, Rectification[]>();
+  for (const r of [...rangees].sort((a, b) => a.saisieLe.getTime() - b.saisieLe.getTime())) par.set(cleDeLEntree(r), [...(par.get(cleDeLEntree(r)) ?? []), r]);
+  return [...par].map(([cle, suite]) => {
+    const avant = suite[0]!.avant;
+    const derniere = suite.at(-1)!;
+    // Geste par geste, et non du premier au dernier : celui que son comptable
+    // a déjà fait chez lui manque à la suite, et ne doit pas y revenir.
+    const somme = (f: (e: EtatEcrit) => number) => suite.reduce((s, r) => s + (r.apres ? f(r.apres) : 0) - (r.avant ? f(r.avant) : 0), 0);
+    const nomme = (avant ?? suite.find((r) => r.apres !== null)!.apres)!;
+    return {
+      cle,
+      dossierId: derniere.dossierId,
+      ref: nomme.ref,
+      jour: derniere.jour,
+      avant,
+      apres: derniere.apres,
+      comptes: additionner(suite.flatMap((r) => [...opposes(r.avant?.comptes ?? []), ...(r.apres?.comptes ?? [])])),
+      caisse: { compte: nomme.caisse.compte, achat: somme((e) => e.caisse.achat), depot: somme((e) => e.caisse.depot) },
+    };
+  });
+}
+
+/** Celles que ce dossier écrit : corrigées pendant lui, comme toute saisie, et que son comptable n'a pas déjà faites chez lui. */
+export function rectificationsDuDossier(toutes: readonly Rectification[], fenetre: FenetreDuDossier): LigneRectifiee[] {
+  return reunir(toutes.filter((r) => r.ailleursLe === null && dansLeDossier(fenetre, r.jour, r.saisieLe))).filter((l) => l.comptes.length > 0);
+}
+
+/** Ce que chaque entrée corrigée disait à l'arrêt de son dossier : le premier « avant » de sa suite. */
+export function etatsALArret(toutes: readonly Rectification[]): Map<string, EtatEcrit | null> {
+  return new Map(reunir(toutes).map((l) => [l.cle, l.avant]));
+}
+
+/** Ce que chaque entrée corrigée dit aujourd'hui, toutes corrections faites. */
+export function dernieresRectifications(toutes: readonly Rectification[]): Map<string, LigneRectifiee> {
+  return new Map(reunir(toutes).map((l) => [l.cle, l]));
+}
+
+/** Une correction prête pour ses fichiers : l'apport qu'elle ajoute (ou rend, en négatif), en centimes. */
+export type RectificationEcrite = LigneRectifiee & { apport: number };
+
+/**
+ * LA CAISSE D'UN DOSSIER, CORRECTIONS COMPRISES. Un achat en espèces corrigé
+ * à la baisse rend d'abord ce que le patron avait mis de sa poche, puis la
+ * caisse ; à la hausse, il prend la caisse du jour, et le reste est un apport,
+ * comme tout achat (`marcheDeLaCaisse`).
+ *
+ * `apportsEcrits` : la part de sa poche de chaque achat des dossiers d'avant,
+ * par entrée ; elle est mise à jour ici, pour le dossier qui vient ensuite.
+ */
+export function marcheAvecLesRectifications(
+  avant: number,
+  m: { recues: readonly MouvementDeCaisse[]; deposees: readonly MouvementDeCaisse[]; achats: readonly MouvementDeCaisse[] },
+  rectifiees: readonly LigneRectifiee[],
+  apportsEcrits: Map<string, number>
+): { solde: number; manque: { jour: string; manque: number } | null; apports: number[]; rectifiees: RectificationEcrite[] } {
+  const rendus = rectifiees.map((r) => Math.min(Math.max(-r.caisse.achat, 0), apportsEcrits.get(r.cle) ?? 0));
+  // Ce qui revient à la caisse, une fois rendue la part de sa poche.
+  const revient = (r: LigneRectifiee, i: number) => Math.max(-r.caisse.achat, 0) - rendus[i]! + Math.max(-r.caisse.depot, 0);
+  const enPlus = rectifiees.filter((r) => r.caisse.achat > 0);
+  const marche = marcheDeLaCaisse(avant, {
+    recues: [...m.recues, ...rectifiees.map((r, i) => ({ jour: r.jour, montant: revient(r, i) })).filter((x) => x.montant > 0)],
+    deposees: [...m.deposees, ...rectifiees.filter((r) => r.caisse.depot > 0).map((r) => ({ jour: r.jour, montant: r.caisse.depot }))],
+    achats: [...m.achats, ...enPlus.map((r) => ({ jour: r.jour, montant: r.caisse.achat }))],
+  });
+  const ecrites = rectifiees.map((r, i): RectificationEcrite => {
+    const j = enPlus.indexOf(r);
+    const apport = j < 0 ? -rendus[i]! : marche.apports[m.achats.length + j]!;
+    apportsEcrits.set(r.cle, (apportsEcrits.get(r.cle) ?? 0) + apport);
+    return { ...r, apport };
+  });
+  return { ...marche, apports: marche.apports.slice(0, m.achats.length), rectifiees: ecrites };
+}
+
+/** Les mouvements de l'écriture : la différence de chaque compte, la part de sa poche passée de la caisse à l'apport. */
+function comptesDeLaRectification(r: RectificationEcrite, apport: { compte: string; lib: string }): NetDuCompte[] {
+  if (r.apport === 0) return r.comptes;
+  const caisse = r.comptes.find((c) => c.compte === r.caisse.compte && c.aux === "");
+  return additionner([
+    ...r.comptes,
+    { compte: r.caisse.compte, lib: caisse?.lib ?? nomCategorie("caisse"), aux: "", auxLib: "", montant: r.apport },
+    { compte: apport.compte, lib: apport.lib, aux: "", auxLib: "", montant: -r.apport },
+  ]);
+}
+
+/** Une correction telle que les trois fichiers du dossier l'impriment. */
+export type RectificationImprimee = {
+  ref: string;
+  jour: string;
+  /** Le jour de la pièce que l'arrêté a écrite. */
+  pieceDate: string;
+  lib: string;
+  /** « dossier d'octobre », où son comptable retrouve la ligne. */
+  origine: string;
+  tiers: string | null;
+  /** « 10,00 € au lieu de 100,00 € ». */
+  changements: string[];
+  comptes: NetDuCompte[];
+};
+
+/** Les corrections du dossier, prêtes pour son PDF, son Excel et son FEC : une seule fois, pour les trois. */
+export function rectificationsEcrites(rectifiees: readonly RectificationEcrite[], arrets: readonly { id: string; du: string; au: string }[], apport: { compte: string; lib: string }): RectificationImprimee[] {
+  return rectifiees.flatMap((r) => {
+    const arret = arrets.find((a) => a.id === r.dossierId);
+    if (!arret) throw new Error(`Le dossier ${r.dossierId} d'une correction est introuvable.`);
+    const comptes = comptesDeLaRectification(r, apport);
+    const nomme = (r.avant ?? r.apres)!;
+    if (comptes.length === 0) return [];
+    return [
+      {
+        ref: r.ref,
+        jour: r.jour,
+        pieceDate: nomme.pieceDate ?? nomme.jour,
+        lib: libelleDeLaRectification(r, arret),
+        origine: nomDuDossierArrete(arret, r.jour),
+        tiers: (r.apres ?? nomme).tiers,
+        changements: changementsEnMots(r.avant, r.apres),
+        comptes,
+      },
+    ];
+  });
+}
+
+/**
+ * « Correction de A 012, dossier d'octobre, Jardiland » : la pièce que son
+ * comptable a déjà, et où il la retrouve.
+ */
+function libelleDeLaRectification(r: Pick<LigneRectifiee, "ref" | "jour" | "avant" | "apres">, dossier: { du: string; au: string }): string {
+  const tiers = r.apres?.tiers ?? r.avant?.tiers ?? null;
+  return [`${r.apres === null ? "Retrait" : "Correction"} de ${r.ref}`, nomDuDossierArrete(dossier, r.jour), ...(tiers ? [tiers] : [])].join(", ");
+}
+
+/**
+ * Ce qui a changé, dans les mots que lisent le patron et son comptable :
+ * « 10,00 € au lieu de 100,00 € ». Rien (`[]`) quand rien de lisible n'a bougé.
+ */
+export function changementsEnMots(avant: EtatEcrit | null, apres: EtatEcrit | null): string[] {
+  if (avant === null) return [];
+  if (apres === null) return [`Retiré, ${centimesEnEuros(avant.ttc)}`];
+  const mots: string[] = [];
+  const auLieu = (neuf: string, vieux: string) => mots.push(`${neuf} au lieu de ${vieux}`);
+  if (apres.ttc !== avant.ttc) auLieu(centimesEnEuros(apres.ttc), centimesEnEuros(avant.ttc));
+  if (apres.tva !== avant.tva) auLieu(`TVA ${centimesEnEuros(apres.tva)}`, centimesEnEuros(avant.tva));
+  if (apres.autoliquidee !== avant.autoliquidee) auLieu(`TVA autoliquidée ${centimesEnEuros(apres.autoliquidee)}`, centimesEnEuros(avant.autoliquidee));
+  if (apres.cle !== avant.cle) auLieu(nomCategorie(apres.cle), nomCategorie(avant.cle));
+  else if (apres.compte !== avant.compte) auLieu(`compte ${apres.compte}`, avant.compte);
+  if ((apres.tiers ?? "") !== (avant.tiers ?? "")) auLieu(apres.tiers ?? "sans nom", avant.tiers ?? "sans nom");
+  // Le libellé d'une ligne est celui de sa banque ; celui d'un ticket seul dit son paiement.
+  if (avant.sansLigne && apres.sansLigne && apres.libelle !== avant.libelle) auLieu(enMinuscule(apres.libelle), enMinuscule(avant.libelle));
+  if (apres.jour !== avant.jour) auLieu(`le ${jourNumerique(apres.jour)}`, `le ${jourNumerique(avant.jour)}`);
+  else if (apres.pieceDate !== avant.pieceDate && apres.pieceDate && avant.pieceDate) auLieu(`pièce du ${jourNumerique(apres.pieceDate)}`, `du ${jourNumerique(avant.pieceDate)}`);
+  return mots;
+}

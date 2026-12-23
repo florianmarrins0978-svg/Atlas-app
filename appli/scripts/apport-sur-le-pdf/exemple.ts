@@ -69,6 +69,7 @@ void (async () => {
       lignes: lignes(variante),
       ventes: { periode: ventes, avant: [] },
       annulations: [],
+      corrections: [],
       comptes,
       exigibilite: "encaissements",
       franchise: false,

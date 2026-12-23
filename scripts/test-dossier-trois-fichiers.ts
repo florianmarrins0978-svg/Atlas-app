@@ -117,6 +117,7 @@ const entree = (autour: Partial<EntreeDuFec> = {}): EntreeDuFec => ({
   lignes,
   reglements: reglementsDuDossier(factures, OCTOBRE),
   corrections: [],
+  rectifications: [],
   facturesDAcompte: new Map(),
   ...autour,
 });
@@ -293,6 +294,7 @@ async function main() {
     const feuilles = feuillesDuDossier({
       ventes: registre.periode,
       lignes,
+      corrections: [],
       ecritures,
       comptes: { ...COMPTES, tvaDeductible: "44566", tvaImmobilisations: "44562" },
       compteDesVentes: "706",
@@ -330,6 +332,7 @@ async function main() {
     const feuilles = feuillesDuDossier({
       ventes: registre.periode,
       lignes: avec,
+      corrections: [],
       ecritures: ecrituresDuDossier(entree({ lignes: avec })),
       comptes: { ...COMPTES, tvaDeductible: "44566", tvaImmobilisations: "44562" },
       compteDesVentes: "706",
@@ -350,6 +353,7 @@ async function main() {
     const feuilles = feuillesDuDossier({
       ventes: registre.periode,
       lignes: avec,
+      corrections: [],
       ecritures: ecrituresDuDossier(entree({ lignes: avec })),
       comptes: { ...COMPTES, tvaDeductible: "44566", tvaImmobilisations: "44562" },
       compteDesVentes: "706",

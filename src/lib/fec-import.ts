@@ -100,6 +100,12 @@ export type EntreeDuFec = {
    */
   corrections: readonly (Correction & { apport: number })[];
   /**
+   * Les lignes d'un dossier arrêté corrigées depuis (migration 0258) : ce que
+   * chacune change sur chaque compte, débit moins crédit, en centimes
+   * (`comptesDeLaRectification`).
+   */
+  rectifications: readonly { ref: string; jour: string; pieceDate: string; lib: string; comptes: readonly { compte: string; lib: string; aux: string; auxLib: string; montant: number }[] }[];
+  /**
    * La facture d'acompte de chaque acompte qui en a une (migration 0256), par
    * son règlement : sa pièce au FEC. Sa réponse du 22 décembre 2026 à la
    * question 14 : *« Met le numéro que tu penses être le bon, elle pourra le
@@ -306,6 +312,12 @@ export function ecrituresDuDossier(e: EntreeDuFec, intitule: (compte: string, cl
       { compte: C.tvaEnAttente, credit: part },
     ]);
     if (c.apport > 0) ecrire("OD", c.jour, c.facture, c.jour, lib, [{ ...client, debit: c.apport }, { compte: C.apport, credit: c.apport }]);
+  }
+
+  // ─── Les lignes d'un dossier arrêté corrigées depuis, au jour du geste : la
+  // différence de chaque compte. Rien n'y est lettré, comme ci-dessus.
+  for (const r of e.rectifications) {
+    ecrire("OD", r.jour, r.ref, r.pieceDate, r.lib, r.comptes.map((c) => ({ compte: c.compte, lib: c.lib, aux: c.aux, auxLib: c.auxLib, debit: Math.max(c.montant, 0), credit: Math.max(-c.montant, 0) })));
   }
 
   // ─── Les lignes de la banque.

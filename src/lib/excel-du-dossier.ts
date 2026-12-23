@@ -1,13 +1,15 @@
 import { intituleDuCompte, nomCategorie, type CleCompta } from "./categories-comptables";
 import { colonneDuPaiement, ecritSurSonCompte, estUneDepense, libelleAvecLApport, ordreDesCategories, tauxDuRegistre, tauxEnMots, tvaAuTaux, type LigneComptable, type RangDuRegistre } from "./dossier-du-comptable";
 import { compteQueLaLigneCredite, type ComptesDuDossier, type EcritureFec } from "./fec-import";
+import type { RectificationImprimee } from "./rectifications";
 import { colonne, type Cellule, type Feuille } from "./xlsx";
 
 /**
  * L'EXCEL DU DOSSIER : quatre onglets, les mêmes chiffres que le PDF et le FEC
  * (sa planche du 24 novembre 2026), et un cinquième, « Factures payées », quand
  * il a payé une facture d'un dossier d'avant sans que la banque le dise : ni
- * un achat de plus, ni une ligne de banque. Ventes, Achats, Banque, puis Comptes, la
+ * un achat de plus, ni une ligne de banque. « Corrections » s'y ajoute quand
+ * une ligne d'un dossier arrêté a changé depuis (migration 0258). Ventes, Achats, Banque, puis Comptes, la
  * balance tirée des écritures du FEC : le comptable vérifie d'un coup d'œil
  * que chaque compte retombe sur ce qu'il saisira.
  *
@@ -25,6 +27,8 @@ const total = <X>(xs: readonly X[], f: (x: X) => number) => xs.reduce((s, x) => 
 export type EntreeDeLExcel = {
   ventes: readonly RangDuRegistre[];
   lignes: readonly LigneComptable[];
+  /** Les lignes d'un dossier arrêté corrigées depuis (`rectificationsEcrites`). */
+  corrections: readonly RectificationImprimee[];
   ecritures: readonly EcritureFec[];
   comptes: ComptesDuDossier & { tvaImmobilisations: string };
   /** Le numéro du compte des ventes, celui du registre. */
@@ -160,6 +164,23 @@ export function feuillesDuDossier(e: EntreeDeLExcel): Feuille[] {
     ],
   };
 
+  // Une rangée par compte : c'est l'écriture même du FEC, avec ce qui l'explique.
+  const R = e.corrections.flatMap((r) => r.comptes.map((c) => ({ r, c })));
+  const corrections: Feuille = {
+    nom: "Corrections",
+    largeurs: [10, 11, 24, 22, 44, 9, 34, 11, 11],
+    lignes: [
+      ["Pièce", "Corrigée le", "Dossier", "Tiers", "Ce qui change", "Compte", "Intitulé", "Débit", "Crédit"].map((t) => T(t)),
+      ...R.map(({ r, c }) => [T(r.ref), D(r.jour), T(r.origine), T(r.tiers), T(r.changements.join(", ")), T(c.compte), T(c.lib), N(Math.max(c.montant, 0)), N(Math.max(-c.montant, 0))]),
+      [
+        T("Total", true),
+        ...Array.from({ length: 6 }, (): Cellule => ({ t: "vide" })),
+        somme("H", R.length, total(R, ({ c }) => Math.max(c.montant, 0))),
+        somme("I", R.length, total(R, ({ c }) => Math.max(-c.montant, 0))),
+      ],
+    ],
+  };
+
   // La balance : ce que les écritures du FEC mettent sur chaque compte.
   const parCompte = new Map<string, { lib: string; debit: number; credit: number }>();
   for (const x of e.ecritures) {
@@ -208,7 +229,7 @@ export function feuillesDuDossier(e: EntreeDeLExcel): Feuille[] {
       ],
     ],
   };
-  return [ventes, achats, banque, ...(F.length > 0 ? [facturesPayees] : []), comptes];
+  return [ventes, achats, banque, ...(F.length > 0 ? [facturesPayees] : []), ...(R.length > 0 ? [corrections] : []), comptes];
 }
 
 /** « Dossier 2026-10.xlsx », « Dossier 2026-10-01 au 2026-10-15.xlsx » : le même découpage que le FEC. */

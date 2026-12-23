@@ -9,8 +9,10 @@ import { emettreFacture, terminerChantier } from "../src/server/repositories/fac
 import { noterPaiement, noterPaiementDans } from "../src/server/repositories/paiements-facture";
 import { withEntreprise } from "../src/server/db/with-entreprise";
 import type { MouvementEnBase } from "../src/server/repositories/banque";
-import { lignesDuReleve } from "../src/server/repositories/pour-mon-comptable";
-import type { DossierCompose } from "../src/server/dossier-comptable";
+import { lireLesLignes } from "../src/server/repositories/pour-mon-comptable";
+import { composerLeDossier, type DossierCompose } from "../src/server/dossier-comptable";
+import { ajouterAchatAction } from "../src/app/termines/tva/actions";
+import type { NatureAchat } from "../src/lib/achat-tva";
 import type { Feuille } from "../src/lib/xlsx";
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -24,9 +26,50 @@ import type { Feuille } from "../src/lib/xlsx";
 // construction.
 // ═══════════════════════════════════════════════════════════════════════════
 
+/** Les lignes du relevé entre deux jours, lues sous son entreprise. */
+export const lignesDuReleve = (ctx: Ctx, du: string, au: string) => withEntreprise(ctx.utilisateurId, ctx.entrepriseId, (tx) => lireLesLignes(tx, du, au));
+
 export type Ctx = { utilisateurId: string; entrepriseId: string };
 export const le = (jour: string) => new Date(`${jour}T10:00:00Z`);
 export const arrondi = (n: number) => Math.round(n * 100) / 100;
+
+export type Achat = { fournisseur: string; date: string; ttc?: string; tva?: string; moyen?: string; nature?: NatureAchat; photoCle?: string; autoliquidation?: boolean; payeLe?: string };
+
+/** Le formulaire de la feuille d'achat, tel que l'écran l'envoie. */
+export function feuille(t: Achat): FormData {
+  const fd = new FormData();
+  const nature = t.nature ?? "materiel";
+  const champs = {
+    fournisseur: t.fournisseur,
+    dateAchat: t.date,
+    totalTtc: t.ttc,
+    tauxTva: "20",
+    tvaTicket: t.tva,
+    nature,
+    vehicule: nature === "carburant" ? "utilitaire" : undefined,
+    saisie: t.photoCle ? "scan" : "main",
+    photoCle: t.photoCle,
+    moyen: t.moyen,
+    payeLe: t.payeLe,
+    autoliquidation: t.autoliquidation ? "20" : undefined,
+  };
+  for (const [k, v] of Object.entries(champs)) if (v !== undefined) fd.set(k, v);
+  return fd;
+}
+
+/** Un achat saisi par la porte qu'il emprunte : l'action de la feuille. */
+export async function acheter(t: Achat): Promise<string> {
+  const r = await ajouterAchatAction(feuille(t));
+  assert.ok(r.ok, `l'achat chez ${t.fournisseur} est refusé : ${!r.ok ? r.raison : ""}`);
+  return r.id;
+}
+
+/** Le dossier de ces jours, composé tel que « Voir le dossier » le montre. */
+export async function composer(ctx: Ctx, du: string | null, au: string, maintenant: string): Promise<DossierCompose> {
+  const r = await composerLeDossier(ctx, { du, au, maintenant: le(maintenant) });
+  assert.ok(r.ok, `le dossier ne se compose pas : ${!r.ok ? r.raison : ""}`);
+  return r.dossier;
+}
 
 /** Une facture émise pour de bon, ses lignes à leurs taux. */
 export async function vendre(ctx: Ctx, client: string, lignes: { ht: string; taux: string }[], jour: string) {

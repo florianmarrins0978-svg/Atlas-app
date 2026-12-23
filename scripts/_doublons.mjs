@@ -173,7 +173,7 @@ export const DETTE_LOCALE = {
   enCentimes: 1,
   enEuros: 1,
   enHexa: 1,
-  euros: 8,
+  euros: 6,
   jetonsDe: 1,
   // `jourEtMois: 1` est sorti le 20 décembre 2026 : l'accueil composait son
   // carré sous ce nom, à l'heure du serveur (`jourEnCarre`, `jour.ts`).

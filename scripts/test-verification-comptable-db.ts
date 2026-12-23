@@ -6,7 +6,8 @@ import { withEntreprise } from "../src/server/db/with-entreprise";
 import * as entreprisesRepo from "../src/server/repositories/entreprises";
 import { ajouterMouvements, type MouvementEnBase } from "../src/server/repositories/banque";
 import { creerAchatTva } from "../src/server/repositories/achats-tva";
-import { delier, joindreFactureHorsAtlas, lignesDuReleve, marquerTicketPerdu, relierTicket } from "../src/server/repositories/pour-mon-comptable";
+import { delier, joindreFactureHorsAtlas, marquerTicketPerdu, relierTicket } from "../src/server/repositories/pour-mon-comptable";
+import { lignesDuReleve } from "./_simulation-du-dossier";
 import { rangerDossier } from "../src/server/repositories/dossiers-comptables";
 import {
   creerLienComptable,

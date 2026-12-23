@@ -1,11 +1,12 @@
 import { LineCapStyle, PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage, type PDFEmbeddedPage } from "pdf-lib";
 import { nombreAccorde } from "@/lib/accord";
 import type { AnnulationAuRegistre } from "@/lib/annulations-au-registre";
+import type { RectificationImprimee } from "@/lib/rectifications";
 import { charte } from "@/lib/chartes";
 import { couleursDocument } from "@/lib/design-tokens";
 import { logger } from "../logger";
 import { dessinerImage, embarquerImage, type ImageDuPdf } from "./image-du-pdf";
-import { enEuros } from "@/lib/euros";
+import { centimesEnEuros, enEuros } from "@/lib/euros";
 import { texteDuPapier } from "@/lib/texte-pdf";
 import { ligneDuTotal, type LigneImprimee } from "@/lib/ticket-imprime";
 import { couleurDe, nomCategorie, type CleCompta } from "@/lib/categories-comptables";
@@ -96,6 +97,8 @@ export type DonneesDossier = {
   ventes: { periode: RangDuRegistre[]; avant: RangDuRegistre[] };
   /** Les règlements d'un dossier arrêté, retirés depuis (`annulationsAuRegistre`). */
   annulations: AnnulationAuRegistre[];
+  /** Les lignes d'un dossier arrêté corrigées depuis (`rectificationsEcrites`) : ce que ce dossier-ci en écrit. */
+  corrections: readonly RectificationImprimee[];
   /** Ce que ses clients ont payé pendant le dossier, en centimes, tous moyens confondus, annulations retirées (`encaisseDuDossier`). */
   encaisse: number;
   /** Les numéros que le registre et les phrases citent, tels que Réglages les donne. */
@@ -257,8 +260,7 @@ function poserADroite(page: PDFPage, bouts: Bout[], xDroit: number, y: number, t
 }
 const largeurDe = (bouts: Bout[], taille: number) => bouts.reduce((s, b) => s + b.police.widthOfTextAtSize(texteDuPapier(b.t), taille), 0);
 
-const euros = (centimes: number) => enEuros(centimes / 100);
-const signe = (l: LignePourLeDossier) => `${l.sens === "entree" ? "+" : "-"}${euros(l.ttc)}`;
+const signe = (l: LignePourLeDossier) => `${l.sens === "entree" ? "+" : "-"}${centimesEnEuros(l.ttc)}`;
 const somme = <X>(xs: readonly X[], f: (x: X) => number) => xs.reduce((s, x) => s + f(x), 0);
 /** Un total avec son signe, la règle des écrans (`totalSigne`), le trait d'union en plus. */
 const signeDuTotal = (c: number, sens: LignePourLeDossier["sens"]) => totalSigne(c, sens, "-");
@@ -602,9 +604,9 @@ function planifier(l: LignePourLeDossier, p: Polices, vignette: Embarque | null)
         : l.autoliquidee
           ? // Son hors taxe est son TTC (rien n'est payé en TVA) : le redire
             // faisait couper la ligne dans sa colonne.
-            `TVA autoliquidée ${euros(l.autoliquidee)}`
+            `TVA autoliquidée ${centimesEnEuros(l.autoliquidee)}`
           : l.tva > 0
-            ? `HT ${euros(l.ht)}, TVA ${euros(l.tva)}`
+            ? `HT ${centimesEnEuros(l.ht)}, TVA ${centimesEnEuros(l.tva)}`
             : null,
     rangs,
     phrase: enLignes(phrase, 9, L_PIECE),
@@ -691,9 +693,9 @@ function categorie(c: Composition, d: DonneesDossier, k: CleCompta, lignes: Lign
     ...(tva > 0
       ? [
           { t: "HT ", police: p.sans, teinte: ENCRE },
-          { t: euros(ttc - tva), police: p.gras, teinte: ENCRE },
+          { t: centimesEnEuros(ttc - tva), police: p.gras, teinte: ENCRE },
           { t: ", TVA ", police: p.sans, teinte: ENCRE },
-          { t: euros(tva), police: p.gras, teinte: ENCRE },
+          { t: centimesEnEuros(tva), police: p.gras, teinte: ENCRE },
           { t: ", ", police: p.sans, teinte: ENCRE },
         ]
       : []),
@@ -843,7 +845,7 @@ function tableau<T>(c: Composition, flux: Flux, suite: () => void, titre: string
 }
 
 /** Les sections du dossier, dans son ordre, telles que la première page les annonce. */
-type Section = { cle: CleCompta | "annulations" | "perdus" | "photos"; compte: string; nom: string; pastille: Teinte | null; pieces: string; total: string; teinte: Teinte };
+type Section = { cle: CleCompta | "annulations" | "corrections" | "perdus" | "photos"; compte: string; nom: string; pastille: Teinte | null; pieces: string; total: string; teinte: Teinte };
 
 function couverture(c: Composition, d: DonneesDossier, sections: Section[], pageDe: Map<Section["cle"], PDFPage>) {
   const { p } = c;
@@ -914,10 +916,10 @@ function couverture(c: Composition, d: DonneesDossier, sections: Section[], page
   // Les quatre chiffres, ceux de la planche.
   const ventes = d.ventes.periode;
   const quatre: [string, string, Teinte][] = [
-    ["Facturé hors taxe", euros(somme(ventes, (v) => v.ht)), ENCRE],
+    ["Facturé hors taxe", centimesEnEuros(somme(ventes, (v) => v.ht)), ENCRE],
     // Plus d'annulations que de règlements : l'encaissé du dossier est une sortie.
     ["Encaissé", signeDuTotal(Math.abs(d.encaisse), d.encaisse < 0 ? "sortie" : "entree"), d.encaisse < 0 ? SORTIE : ENTREE],
-    ["Reste dû", euros(somme(ventes, (v) => v.reste)), ENCRE],
+    ["Reste dû", centimesEnEuros(somme(ventes, (v) => v.reste)), ENCRE],
     ["Dépenses", signeDuTotal(somme(d.lignes.filter(estUneDepense), (l) => l.ttc), "sortie"), SORTIE],
   ];
   const lc = UTILE / 4;
@@ -986,7 +988,7 @@ function registre(c: Composition, d: DonneesDossier): { premiere: PDFPage; annul
   const page = nouvellePage(c);
   const bilan: Bout[] = [
     { t: `${nombreAccorde(factures.length, "facture", "factures")}, HT `, police: p.sans, teinte: ENCRE },
-    { t: euros(somme(periode, (r) => r.ht)), police: p.gras, teinte: ENCRE },
+    { t: centimesEnEuros(somme(periode, (r) => r.ht)), police: p.gras, teinte: ENCRE },
   ];
   let y = enTete(page, p, "Registre des ventes", bilan, { compte: d.comptes.ventes });
   const mot = d.franchise
@@ -1036,23 +1038,23 @@ function registre(c: Composition, d: DonneesDossier): { premiere: PDFPage; annul
     (r, pg, yb) => {
       if (r === null) {
         ecrire(pg, "Total", xClient, yb, p.gras, 8.5, ENCRE, lClient);
-        ecrireADroite(pg, euros(somme(periode, (x) => x.ht)), xHt, yb, p.gras, 8.5);
-        taux.forEach((t, i) => ecrireADroite(pg, euros(somme(periode, (x) => tvaAuTaux(x, t))), xTaux[i]!, yb, p.gras, 8.5));
-        ecrireADroite(pg, euros(somme(periode, (x) => x.ttc)), xTtc, yb, p.gras, 8.5);
-        ecrireADroite(pg, euros(somme(periode, (x) => x.reste)), xReste, yb, p.gras, 8.5, SORTIE);
+        ecrireADroite(pg, centimesEnEuros(somme(periode, (x) => x.ht)), xHt, yb, p.gras, 8.5);
+        taux.forEach((t, i) => ecrireADroite(pg, centimesEnEuros(somme(periode, (x) => tvaAuTaux(x, t))), xTaux[i]!, yb, p.gras, 8.5));
+        ecrireADroite(pg, centimesEnEuros(somme(periode, (x) => x.ttc)), xTtc, yb, p.gras, 8.5);
+        ecrireADroite(pg, centimesEnEuros(somme(periode, (x) => x.reste)), xReste, yb, p.gras, 8.5, SORTIE);
         return;
       }
       ecrire(pg, r.numero, MARGE, yb, p.gras, corpsQuiTient(r.numero, p.gras, 8.5, 6, 64), ENCRE, 64);
       ecrire(pg, jourEtMoisEnChiffres(r.date), xDate, yb, p.sans, 8.5, ENCRE, 32);
       ecrire(pg, r.client, xClient, yb, p.gras, 8.5, ENCRE, lClient);
       ecrire(pg, un(r), xClient, yb - 11, p.sans, 8, ENCRE, lClient);
-      ecrireADroite(pg, euros(r.ht), xHt, yb, p.sans, 8.5);
-      taux.forEach((t, i) => ecrireADroite(pg, euros(tvaAuTaux(r, t)), xTaux[i]!, yb, p.sans, 8.5));
-      ecrireADroite(pg, euros(r.ttc), xTtc, yb, p.sans, 8.5);
+      ecrireADroite(pg, centimesEnEuros(r.ht), xHt, yb, p.sans, 8.5);
+      taux.forEach((t, i) => ecrireADroite(pg, centimesEnEuros(tvaAuTaux(r, t)), xTaux[i]!, yb, p.sans, 8.5));
+      ecrireADroite(pg, centimesEnEuros(r.ttc), xTtc, yb, p.sans, 8.5);
       if (r.genre === "facture") {
         ecrireADroite(pg, r.payeeLe ? jourEtMoisEnChiffres(r.payeeLe) : "pas encore", xPayee, yb, p.sans, 8.5);
         if (r.enPartie) ecrireADroite(pg, "en partie", xPayee, yb - 11, p.sans, 8);
-        ecrireADroite(pg, euros(r.reste), xReste, yb, r.reste > 0 ? p.gras : p.sans, 8.5, r.reste > 0 ? SORTIE : ENCRE);
+        ecrireADroite(pg, centimesEnEuros(r.reste), xReste, yb, r.reste > 0 ? p.gras : p.sans, 8.5, r.reste > 0 ? SORTIE : ENCRE);
       }
     }
   );
@@ -1078,9 +1080,9 @@ function registre(c: Composition, d: DonneesDossier): { premiere: PDFPage; annul
       ecrire(pg, r.numero, MARGE, yb, p.gras, corpsQuiTient(r.numero, p.gras, 8.5, 6, 64), ENCRE, 64);
       ecrire(pg, jourNumerique(r.date), xDate, yb, p.sans, 8.5, ENCRE, 54);
       ecrire(pg, [r.client, r.chantier].filter(Boolean).join(", "), xClient + 34, yb, p.sans, 8.5, ENCRE, xAvantTtc - 64 - xClient - 34);
-      ecrireADroite(pg, euros(r.ttc), xAvantTtc, yb, p.sans, 8.5);
+      ecrireADroite(pg, centimesEnEuros(r.ttc), xAvantTtc, yb, p.sans, 8.5);
       ecrireADroite(pg, r.payeeLe ? jourEtMoisEnChiffres(r.payeeLe) : "", xPayee, yb, p.sans, 8.5);
-      ecrireADroite(pg, euros(r.reste), xReste, yb, p.sans, 8.5, r.reste > 0 ? SORTIE : ENCRE);
+      ecrireADroite(pg, centimesEnEuros(r.reste), xReste, yb, p.sans, 8.5, r.reste > 0 ? SORTIE : ENCRE);
     }
   );
   flux.y -= 6;
@@ -1113,7 +1115,7 @@ function registre(c: Composition, d: DonneesDossier): { premiere: PDFPage; annul
       ecrireADroite(pg, a.compte, xCompte, yb, p.sans, 8.5);
       ecrireADroite(pg, signeDuTotal(a.montant, "sortie"), xPayee, yb, p.gras, 8.5, SORTIE);
       // Un acompte annulé sous son devis : aucune facture ne doit de reste.
-      if (a.reste !== null) ecrireADroite(pg, euros(a.reste), xReste, yb, a.reste > 0 ? p.gras : p.sans, 8.5, a.reste > 0 ? SORTIE : ENCRE);
+      if (a.reste !== null) ecrireADroite(pg, centimesEnEuros(a.reste), xReste, yb, a.reste > 0 ? p.gras : p.sans, 8.5, a.reste > 0 ? SORTIE : ENCRE);
     }
   );
   // L'onglet Ventes n'a que les factures de la période : celles d'avant n'y sont pas.
@@ -1123,6 +1125,63 @@ function registre(c: Composition, d: DonneesDossier): { premiere: PDFPage; annul
     poserLignes(flux.page, fin, MARGE, flux.y - 18, 9, 12);
   }
   return { premiere: page, annulations };
+}
+
+// ─── Les corrections d'un dossier arrêté ─────────────────────────────────────
+
+/**
+ * Les lignes d'un dossier arrêté corrigées depuis (migration 0258), à leur
+ * page : aucune n'est une dépense de ce dossier-ci, et leur montant fausserait
+ * le total d'une catégorie. Chacune nomme la pièce que son comptable a déjà,
+ * ce qui a changé, et ce que chaque compte reprend ou reçoit, comme au FEC.
+ */
+function lesCorrections(c: Composition, d: DonneesDossier): PDFPage | null {
+  if (d.corrections.length === 0) return null;
+  const { p } = c;
+  const page = nouvellePage(c);
+  const mot = "Des lignes d'un dossier déjà arrêté, corrigées depuis. L'arrêté ne change pas : ce dossier-ci écrit la différence.";
+  let y = enTete(page, p, "Les corrections", [{ t: nombreAccorde(d.corrections.length, "ligne corrigée", "lignes corrigées"), police: p.sans, teinte: ENCRE }]);
+  const lignesDuMot = enLignes([{ t: mot, police: p.sans, teinte: ENCRE }], 9, UTILE);
+  poserLignes(page, lignesDuMot, MARGE, y - 14, 9, 12);
+  y -= 8 + 12 * lignesDuMot.length;
+  const flux: Flux = { page, y };
+  const suite = () => {
+    flux.page = nouvellePage(c);
+    flux.y = enTete(flux.page, p, "Les corrections, suite", []) - 6;
+  };
+  const xDate = MARGE + 50;
+  const xQuoi = xDate + 56;
+  const xCredit = LARGEUR - MARGE;
+  const xDebit = xCredit - 70;
+  const xCompte = xDebit - 60;
+  const lQuoi = xCompte - 48 - xQuoi;
+  tableau(
+    c,
+    flux,
+    suite,
+    null,
+    [
+      { titre: "Pièce", x: MARGE, aDroite: false },
+      { titre: "Corrigée le", x: xDate, aDroite: false },
+      { titre: "Ce qui change", x: xQuoi, aDroite: false },
+      { titre: "Compte", x: xCompte, aDroite: true },
+      { titre: "Débit", x: xDebit, aDroite: true },
+      { titre: "Crédit", x: xCredit, aDroite: true },
+    ],
+    d.corrections.map((r) => ({ ...r, quoi: enLignes([{ t: [...r.changements, r.origine].join(", "), police: p.sans, teinte: ENCRE }], 8, lQuoi) })),
+    (r) => 14 + Math.max(4 + 10 * r.quoi.length, 11 * (r.comptes.length - 1)),
+    (r, pg, yb) => {
+      ecrire(pg, r.ref, MARGE, yb, p.gras, corpsQuiTient(r.ref, p.gras, 8.5, 6, 48), ENCRE, 48);
+      ecrire(pg, jourNumerique(r.jour), xDate, yb, p.sans, 8.5, ENCRE, 54);
+      ecrire(pg, r.tiers ?? "", xQuoi, yb, p.gras, 8.5, ENCRE, lQuoi);
+      poserLignes(pg, r.quoi, xQuoi, yb - 11, 8, 10);
+      r.comptes.forEach((n, i) => {
+        ecrireADroite(pg, n.compte, xCompte, yb - 11 * i, p.sans, 8.5);
+        ecrireADroite(pg, centimesEnEuros(Math.abs(n.montant)), n.montant > 0 ? xDebit : xCredit, yb - 11 * i, p.sans, 8.5);
+      });
+    }
+  );
+  return page;
 }
 
 // ─── Les tickets perdus, après la dernière catégorie ─────────────────────────
@@ -1251,7 +1310,7 @@ function avecLesApports(lignes: readonly LignePourLeDossier[], compte: string): 
       {
         ref: l.ref,
         jour: l.jour,
-        libelle: pris > 0 ? `Payé de sa poche, la caisse n'avait que ${euros(pris)}` : "Payé de sa poche, la caisse était vide",
+        libelle: pris > 0 ? `Payé de sa poche, la caisse n'avait que ${centimesEnEuros(pris)}` : "Payé de sa poche, la caisse était vide",
         sens: "entree",
         ttc: apport,
         ht: apport,
@@ -1331,6 +1390,7 @@ export async function composerDossierComptable(donnees: DonneesDossier): Promise
       return { cle: k, compte: L[0]!.compte, nom: k === "clients" ? "Les paiements des clients" : nomCategorie(k), pastille: COULEUR_CAT[couleurDe(k)], pieces: String(L.length), total: signeDuTotal(somme(L.filter(ecritSurSonCompte), (l) => l.ttc), sens), teinte: sens === "entree" ? ENTREE : SORTIE };
     }),
     ...(d.annulations.length > 0 ? [{ cle: "annulations" as const, compte: "", nom: "Les annulations", pastille: null, pieces: String(d.annulations.length), total: signeDuTotal(somme(d.annulations, (a) => a.montant), "sortie"), teinte: SORTIE }] : []),
+    ...(d.corrections.length > 0 ? [{ cle: "corrections" as const, compte: "", nom: "Les corrections", pastille: null, pieces: String(d.corrections.length), total: "", teinte: ENCRE }] : []),
     ...(perdus.length > 0 ? [{ cle: "perdus" as const, compte: "", nom: "Les tickets perdus", pastille: null, pieces: String(perdus.length), total: signeDuTotal(somme(perdus, (l) => l.ttc), "sortie"), teinte: SORTIE }] : []),
     ...(avecUnFichier > 0 ? [{ cle: "photos" as const, compte: "", nom: "Les photos et les factures", pastille: null, pieces: String(avecUnFichier), total: "", teinte: ENCRE }] : []),
   ];
@@ -1352,6 +1412,8 @@ export async function composerDossierComptable(donnees: DonneesDossier): Promise
   }
   const pagePerdus = ticketsPerdus(c, perdus, derniere);
   if (pagePerdus) pageDe.set("perdus", pagePerdus);
+  const pageDesCorrections = lesCorrections(c, d);
+  if (pageDesCorrections) pageDe.set("corrections", pageDesCorrections);
   const premierePhoto = await photos(c, cles.flatMap(lignesDe), liaisons);
   if (premierePhoto) pageDe.set("photos", premierePhoto);
 

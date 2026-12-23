@@ -71,3 +71,6 @@ function sansEspaceFine(texte: string): string {
 export function sommeDesMontants(montants: readonly string[]): string {
   return montants.reduce((total, m) => total.plus(new Decimal(m)), new Decimal(0)).toFixed(2);
 }
+
+/** Un montant compté en centimes, tel que le dossier du comptable les additionne. */
+export const centimesEnEuros = (centimes: number) => enEuros(centimes / 100);

@@ -1,7 +1,7 @@
 import { enMinuscule } from "./capitale";
 import { motDuTicket, type NatureAchat } from "./achat-tva";
 import { enCentimes } from "./rapprochement-bancaire";
-import { enEuros } from "./euros";
+import { centimesEnEuros, enEuros } from "./euros";
 import { jourDeLettre, jourEtMois, jourIso, joursEntre, moisEnTitre } from "./jour";
 import { rangDuTrimestre } from "./periode";
 import { COURRIEL_DE_CAUSE } from "./contact-cause";
@@ -200,7 +200,6 @@ export function ecartDeMontant(ligne: string, piece: string | null): Ecart {
   return l === p ? { genre: "juste" } : { genre: "ecart", ligne: l, piece: p };
 }
 
-const euros = (centimes: number) => enEuros(centimes / 100);
 
 /**
  * L'écart en une phrase, sur la carte, avant qu'il joigne quand même. Sur ce
@@ -210,9 +209,9 @@ const euros = (centimes: number) => enEuros(centimes / 100);
 export function ecartEnMots(e: { ligne: number; piece: number }, sens: Sens): string {
   const diff = Math.abs(e.piece - e.ligne);
   if (sens === "entree") {
-    return e.piece > e.ligne ? `Ce virement en paie une partie, il restera ${euros(diff)}.` : `Le virement dépasse la facture de ${euros(diff)}.`;
+    return e.piece > e.ligne ? `Ce virement en paie une partie, il restera ${centimesEnEuros(diff)}.` : `Le virement dépasse la facture de ${centimesEnEuros(diff)}.`;
   }
-  return e.piece < e.ligne ? `Il manque une pièce de ${euros(diff)}.` : `La pièce dépasse la ligne de ${euros(diff)}.`;
+  return e.piece < e.ligne ? `Il manque une pièce de ${centimesEnEuros(diff)}.` : `La pièce dépasse la ligne de ${centimesEnEuros(diff)}.`;
 }
 
 /**
@@ -223,7 +222,7 @@ export function ecartEnMots(e: { ligne: number; piece: number }, sens: Sens): st
 export function suiteDeLaPiece(e: Ecart, sens: Sens): string {
   if (e.genre !== "ecart") return "";
   if (!ecartSignale(e, sens)) return ", payée en partie";
-  return ` de ${euros(e.piece)}, pas le montant`;
+  return ` de ${centimesEnEuros(e.piece)}, pas le montant`;
 }
 
 /**
@@ -495,7 +494,7 @@ export function resumerPeriodes(lignes: readonly LigneDuDossier[], d: Decoupage,
  */
 export function totalSigne(centimes: number, sens: Sens, moins = "−"): string {
   if (centimes === 0) return enEuros(0);
-  return `${sens === "entree" ? "+" : moins}${enEuros(centimes / 100)}`;
+  return `${sens === "entree" ? "+" : moins}${centimesEnEuros(centimes)}`;
 }
 
 /**

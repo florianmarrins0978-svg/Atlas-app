@@ -21,12 +21,12 @@ import {
   joindreFactureRecue,
   pieceDeLaLigne,
   ligneAJustifier,
-  lignesDuReleve,
   marquerTicketPerdu,
   poserMotif,
   relierTicket,
   ticketsLibres,
 } from "../src/server/repositories/pour-mon-comptable";
+import { lignesDuReleve } from "./_simulation-du-dossier";
 import { fermerLimiteur } from "../src/server/rate-limit";
 import { nettoyerBase } from "./_test-db";
 

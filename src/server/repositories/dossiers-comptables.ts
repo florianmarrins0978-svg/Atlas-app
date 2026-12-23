@@ -5,6 +5,7 @@ import { bilansComptables, dossiersComptables, mouvementsBancaires, verdictsComp
 import { arretQuiRange, fenetreDuDossierEnCours, fenetreDuDossierRange, ligneFigee, type Arret, type FenetreDuDossier, type VerdictDuComptable } from "@/lib/pour-mon-comptable";
 import type { Ctx } from "./context";
 import type { ArretDesAchats } from "@/lib/achats-par-la-piece";
+import type { PiecesDuDossier, ReglagesDuDossier } from "@/lib/rectifications";
 
 /**
  * POUR MON COMPTABLE, LOT 3 — les dossiers arrêtés et les bilans (migration
@@ -149,7 +150,7 @@ export async function listerDossiers(ctx: Ctx): Promise<DossierRange[]> {
  */
 export async function rangerDossier(
   ctx: Ctx,
-  d: { du: string; au: string; arreteLe: Date; fichierCle: string; tailleOctets: number; empreinte: string; gardeJusquAu: string; excelCle: string | null; fecCle: string | null }
+  d: { du: string; au: string; arreteLe: Date; fichierCle: string; tailleOctets: number; empreinte: string; gardeJusquAu: string; excelCle: string | null; fecCle: string | null; reglages?: ReglagesDuDossier; pieces?: PiecesDuDossier }
 ): Promise<{ ok: true; id: string } | { ok: false; raison: string }> {
   try {
     return await withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {

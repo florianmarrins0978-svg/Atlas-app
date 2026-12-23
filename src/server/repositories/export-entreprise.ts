@@ -97,6 +97,7 @@ import {
   accesComptables,
   journalComptable,
   ecrituresCorrectives,
+  rectifications,
   mouvementsBancaires,
   dossiersComptables,
   bilansComptables,
@@ -293,6 +294,7 @@ export async function exporterEntreprise(
       sesAccesComptables,
       sonJournalComptable,
       sesAnnulations,
+      sesRectifications,
       sesFacturesDAcompte,
       sesEnvoisDeFacturesDAcompte,
       sesAchatsDistincts,
@@ -605,6 +607,7 @@ export async function exporterEntreprise(
       // Les règlements retirés après l'arrêt de leur dossier (0252) : sans
       // elles, le dossier suivant restauré ne dirait plus pourquoi il annule.
       tx.select().from(ecrituresCorrectives).where(eq(ecrituresCorrectives.entrepriseId, e)),
+      tx.select().from(rectifications).where(eq(rectifications.entrepriseId, e)),
       // Ses factures d'acompte (0256) et leurs liens : des factures, numérotées
       // dans la suite des siennes ; sans elles, une restauration trouerait la
       // suite des numéros.
@@ -758,6 +761,7 @@ export async function exporterEntreprise(
       journal_comptable: sonJournalComptable,
       // Après les factures, qu'elles désignent.
       ecritures_correctives: sesAnnulations,
+      rectifications: sesRectifications,
       factures_d_acompte: sesFacturesDAcompte,
       envois_factures_d_acompte: sesEnvoisDeFacturesDAcompte,
       // Après les achats, qu'elles désignent.

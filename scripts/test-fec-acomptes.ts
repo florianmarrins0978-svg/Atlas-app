@@ -44,6 +44,7 @@ const fec = (e: {
     lignes: [],
     reglements: e.reglements ?? [],
     corrections: e.corrections ?? [],
+    rectifications: [],
     facturesDAcompte: e.facturesDAcompte ?? new Map(),
   });
 const solde = (e: readonly EcritureFec[], compte: string) => e.filter((x) => x.compte === compte).reduce((s, x) => s + x.debit - x.credit, 0);

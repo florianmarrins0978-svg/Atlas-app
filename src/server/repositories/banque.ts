@@ -20,6 +20,7 @@ import { arretQuiRange, reglementSaisiLe, type Arret } from "../../lib/pour-mon-
 import { ligneEnAttente, relieeApresLArret } from "../../lib/ecritures-correctives";
 import { LIGNE_ARRETEE, estFigee, ligneDuVirement, lireLesArrets } from "./dossiers-comptables";
 import { lireLesCorrections } from "./ecritures-correctives";
+import { lePatronRectifieLeVirement, relierLeVirement } from "./rectifications";
 import { lireLesDevisQuiFontFoi } from "./devis";
 import {
   cocherAcompteDans,
@@ -232,10 +233,9 @@ export async function confirmerVirement(
  * qu'elle apportait l'y a mis (`ligneEnAttente`, migration 0252). Sinon
  * l'arrêté l'a rangée autrement (un motif, une autre facture), et la relier
  * écrirait au dossier suivant un encaissement que la banque ne porte pas.
- * Toutes les portes du « oui » passent ici (`git grep -n 'etat: "confirme"'
- * -- src/server` : quatre) : l'accueil et la ligne du dossier
- * (`confirmerDans`, `relierAuReglement`), la remise du Check up, l'acompte.
- * La quatrième, « Remettre », relie de nouveau le virement que son retrait a
+ * Les portes du « oui » passent ici, puis par `relierLeVirement` : l'accueil et
+ * la ligne du dossier (`confirmerDans`, `relierAuReglement`), la remise du
+ * Check up, l'acompte. La quatrième, « Remettre », relie de nouveau le virement que son retrait a
  * rendu (`virementQuiApportait`) : son argent l'attend déjà.
  */
 async function refusDuOuiApresLArret(tx: DbOrTx, v: Pick<typeof virementsRecus.$inferSelect, "id" | "cle">): Promise<string | null> {
@@ -354,13 +354,11 @@ export async function reglementsARemettre(ctx: Ctx): Promise<{ id: string; factu
  */
 async function relierAuReglement(
   tx: DbOrTx,
+  ctx: Ctx,
   v: typeof virementsRecus.$inferSelect,
   r: { id: string; factureId: string | null }
 ): Promise<ResultatReponse> {
-  await tx
-    .update(virementsRecus)
-    .set({ etat: "confirme", factureId: r.factureId, paiementId: r.id, rattache: true, reponduAt: new Date() })
-    .where(eq(virementsRecus.id, v.id));
+  await relierLeVirement(tx, ctx, v, { factureId: r.factureId, paiementId: r.id, rattache: true });
   return { ok: true as const, paiementId: r.id, rattache: true };
 }
 
@@ -389,7 +387,7 @@ async function confirmerDans(
   if (deja) {
     const range = await refusDuReglementRangeSurLaLigne(tx, v, deja.id);
     if (range) return { ok: false as const, raison: range };
-    return relierAuReglement(tx, v, { id: deja.id, factureId });
+    return relierAuReglement(tx, ctx, v, { id: deja.id, factureId });
   }
 
   const lu = moyenDuVirement(v, touche);
@@ -402,10 +400,7 @@ async function confirmerDans(
   });
   if (!note.ok) return note;
 
-  await tx
-    .update(virementsRecus)
-    .set({ etat: "confirme", factureId, paiementId: note.paiementId ?? null, reponduAt: new Date() })
-    .where(eq(virementsRecus.id, v.id));
+  await relierLeVirement(tx, ctx, v, { factureId, paiementId: note.paiementId ?? null, rattache: false });
   return { ok: true as const, paiementId: note.paiementId };
 }
 
@@ -492,7 +487,7 @@ export async function relierLaRemise(ctx: Ctx, mouvementId: string, paiementId: 
     if (!r) return { ok: false as const, raison: "Ce règlement est déjà apporté par une autre ligne." };
     const range = await refusDuReglementRangeSurLaLigne(tx, v.virement, r.id);
     if (range) return { ok: false as const, raison: range };
-    return relierAuReglement(tx, v.virement, r);
+    return relierAuReglement(tx, ctx, v.virement, r);
   });
 }
 
@@ -549,10 +544,12 @@ export async function defaireReponse(ctx: Ctx, virementId: string): Promise<Resu
     // Retiré, le règlement a déjà rendu son virement, en base
     // (`reglement_parti_rend_son_virement`, migrations 0238 et 0252) ; gardé
     // (relié) ou sans règlement, c'est ici qu'il le rend.
-    await tx
-      .update(virementsRecus)
-      .set({ etat: "nouveau", factureId: null, paiementId: null, rattache: false, reponduAt: null })
-      .where(eq(virementsRecus.id, virementId));
+    await lePatronRectifieLeVirement(tx, ctx, v, () =>
+      tx
+        .update(virementsRecus)
+        .set({ etat: "nouveau", factureId: null, paiementId: null, rattache: false, reponduAt: null })
+        .where(eq(virementsRecus.id, virementId))
+    );
     return { ok: true as const };
   });
 }
@@ -746,7 +743,7 @@ export async function confirmerAcompte(
             : "Cet acompte est noté pour un autre montant. Corrigez-le sur son chantier.",
         };
       }
-      const relie = await relierAuReglement(tx, v, r);
+      const relie = await relierAuReglement(tx, ctx, v, r);
       if (!relie.ok) return relie;
       return { ok: true as const, sur: r.factureId ? ("facture" as const) : ("chantier" as const), rattache: true, moyen: r.moyen };
     }
@@ -761,10 +758,7 @@ export async function confirmerAcompte(
       ? await cocherAcompteDans(tx, ctx, facture.id, acompte.rang, { ...recu, origine: "banque" })
       : await noterAcompteDuDevisDans(tx, ctx, chantierId, acompte.rang, recu);
     if (!pose.ok) return pose;
-    await tx
-      .update(virementsRecus)
-      .set({ etat: "confirme", factureId: facture?.id ?? null, paiementId: pose.id, reponduAt: new Date() })
-      .where(eq(virementsRecus.id, v.id));
+    await relierLeVirement(tx, ctx, v, { factureId: facture?.id ?? null, paiementId: pose.id, rattache: false });
     return { ok: true as const, sur: facture ? ("facture" as const) : ("chantier" as const), rattache: false, moyen };
   });
 }

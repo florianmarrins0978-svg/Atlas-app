@@ -347,6 +347,7 @@ async function main() {
         ],
         ventes: { periode: [], avant: [] },
         annulations: [],
+        corrections: [],
         comptes: { ventes: "706", clients: "411", tvaCollectee: "44571", tvaEnAttente: "44574", tvaDeductible: "44566", tvaImmobilisations: "44562", tvaAutoliquidee: "4452", apport: "108" },
         exigibilite: "encaissements",
         franchise: false,

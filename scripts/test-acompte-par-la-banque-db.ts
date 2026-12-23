@@ -28,7 +28,8 @@ import {
   mouvementsEntre,
   virementsDepuis,
 } from "../src/server/repositories/banque";
-import { ligneAJustifier, ligneRecue, lignesDuReleve, poserMotif } from "../src/server/repositories/pour-mon-comptable";
+import { ligneAJustifier, ligneRecue, poserMotif } from "../src/server/repositories/pour-mon-comptable";
+import { lignesDuReleve } from "./_simulation-du-dossier";
 import { apercuSuppressionClient, effacerClient } from "../src/server/repositories/donnees-client";
 import { ciblesARapprocher, questionsEnAttente } from "../src/server/banque/questions";
 import { facturesProposees, proposerPourLeVirement, type AcompteARapprocher } from "../src/lib/rapprochement-bancaire";

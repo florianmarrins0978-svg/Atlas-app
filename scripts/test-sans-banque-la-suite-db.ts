@@ -12,7 +12,7 @@ import { PDFDocument, StandardFonts } from "pdf-lib";
 import { dossierEnCours, listerDossiers } from "../src/server/repositories/dossiers-comptables";
 import { creerLienComptable, dossierParJeton, poserVerdictParJeton, verificationsDesDossiers } from "../src/server/repositories/verification-comptable";
 import { carteDeLaLigne } from "../src/app/termines/comptable/a-regarder";
-import { arreterLeDossier, composerLeDossier, type DossierCompose } from "../src/server/dossier-comptable";
+import { arreterLeDossier } from "../src/server/dossier-comptable";
 import { achatsAuPayeParADemander, achatsEnDoubleDeLaPeriode, creerAchatTva, dossierDesTickets, listerAchatsTva, supprimerAchatTva, totalTvaDeductible } from "../src/server/repositories/achats-tva";
 import { achatACorrigerAction, ajouterAchatAction, corrigerAchatAction, direLePaiementAction, joindrePhotoAchatAction, noterPaiementAction, soldeFactureAction, rangerPhotoSeuleAction, rangerTicketAction, trancherLeDoubleAction } from "../src/app/termines/tva/actions";
 import { photoDeTicket } from "./_photo-de-ticket";
@@ -26,7 +26,7 @@ import { achatsTva } from "../src/server/db/schema";
 import { withEntreprise } from "../src/server/db/with-entreprise";
 import { jourIso } from "../src/lib/jour";
 import { nettoyerBase } from "./_test-db";
-import { ecrituresDe, le, ligneBanque, ligneDe, lireFec, solde, totalAu, vendre, type Ctx, type LigneFec } from "./_simulation-du-dossier";
+import { acheter as acheterParLaFeuille, composer, ecrituresDe, feuille as feuilleDAchat, le, ligneBanque, ligneDe, lireFec, solde, totalAu, vendre, type Achat, type Ctx, type LigneFec } from "./_simulation-du-dossier";
 
 // ═══════════════════════════════════════════════════════════════════════════
 // SANS BANQUE, LA SUITE
@@ -74,37 +74,14 @@ async function test(nom: string, fn: () => void | Promise<void>) {
   }
 }
 
-/** Le formulaire de la feuille d'achat, tel que l'écran l'envoie, pour un ticket « Autre » ou un plein. */
-function feuille(t: { fournisseur: string; date: string; ttc: string; tva: string; moyen?: string; nature?: "carburant"; photoCle?: string }) {
-  const fd = new FormData();
-  fd.set("fournisseur", t.fournisseur);
-  fd.set("dateAchat", t.date);
-  fd.set("totalTtc", t.ttc);
-  fd.set("tauxTva", "20");
-  fd.set("tvaTicket", t.tva);
-  fd.set("nature", t.nature ?? "autre");
-  if (t.nature === "carburant") fd.set("vehicule", "utilitaire");
-  fd.set("saisie", t.photoCle ? "scan" : "main");
-  if (t.photoCle) fd.set("photoCle", t.photoCle);
-  if (t.moyen) fd.set("moyen", t.moyen);
-  return fd;
-}
-async function acheter(t: Parameters<typeof feuille>[0]): Promise<string> {
-  const r = await ajouterAchatAction(feuille(t));
-  assert.ok(r.ok, `le ticket de ${t.fournisseur} est refusé : ${!r.ok ? r.raison : ""}`);
-  return r.id;
-}
+/** Sauf dit autrement, ses tickets sont « Autre » : c'est leur catégorie qui se touche ensuite. */
+const feuille = (t: Achat) => feuilleDAchat({ nature: "autre", ...t });
+const acheter = (t: Achat) => acheterParLaFeuille({ nature: "autre", ...t });
 
 /** Un ticket déjà en base sans son paiement : enregistré avant sa règle du 22 décembre 2026, la feuille n'en laisse plus passer. */
 async function dAvantLaRegle(ctx: Ctx, t: { fournisseur: string; date: string; ttc: number; tva: number; nature?: "carburant"; photoCle?: string }): Promise<string> {
   const a = await creerAchatTva(ctx, { dateAchat: t.date, fournisseur: t.fournisseur, totalTtc: t.ttc, tauxTva: 20, tvaTicket: t.tva, nature: t.nature ?? "autre", vehicule: t.nature ? "utilitaire" : null, saisie: t.photoCle ? "scan" : "main", photoCle: t.photoCle ?? null });
   return a!.id;
-}
-
-async function composer(ctx: Ctx, du: string, au: string, maintenant: string): Promise<DossierCompose> {
-  const r = await composerLeDossier(ctx, { du, au, maintenant: le(maintenant) });
-  assert.ok(r.ok, `le dossier ne se compose pas : ${!r.ok ? r.raison : ""}`);
-  return r.dossier;
 }
 
 /** Le compte de charge où l'achat d'un fournisseur entre au journal des achats : la ligne au débit qui n'est pas sa TVA. */
@@ -369,8 +346,7 @@ async function main() {
     assert.deepEqual(await corrigerAchatAction(kiloutou, feuille({ fournisseur: "Kiloutou", date: "2026-11-16", ttc: "96", tva: "16" })), { ok: false, raison: "Dites comment il a été payé." });
   });
 
-  await test("à une date d'un autre dossier, un nombre négatif, ou d'une autre entreprise, la correction se refuse", async () => {
-    assert.deepEqual(await corrigerAchatAction(kiloutou, feuille({ fournisseur: "Kiloutou", date: "2026-12-03", ttc: "96", tva: "16", moyen: "carte" })), { ok: false, raison: "À cette date, il changerait de dossier. Gardez une date du même dossier." });
+  await test("un nombre négatif, ou une autre entreprise : la correction se refuse", async () => {
     assert.equal((await corrigerAchatAction(kiloutou, feuille({ fournisseur: "Kiloutou", date: "2026-11-16", ttc: "-96", tva: "16" }))).ok, false);
     process.env.AUTH_TEST_UTILISATEUR_ID = utilisateurId;
     assert.deepEqual(await achatACorrigerAction(kiloutou), { ok: false, raison: "Cet achat n'existe plus." });
@@ -618,7 +594,7 @@ async function main() {
     process.env.AUTH_TEST_UTILISATEUR_ID = double.utilisateurId;
   });
 
-  await test("les deux déjà tenus (la photo dans un dossier arrêté, la facture payée par sa ligne) : aucune réponse n'y peut rien, la question ne se pose pas", async () => {
+  await test("la photo dans un dossier arrêté, la facture payée par sa ligne : c'est la photo qui se retire, et le dossier d'aujourd'hui l'annule", async () => {
     const tenus = await entreprisesRepo.creerEntreprise({ nom: "Atelier Double Tenu" }, { email: `double-tenu-${marque}@t.test` });
     const ctxT: Ctx = { utilisateurId: tenus.utilisateurId, entrepriseId: tenus.entreprise.id };
     process.env.AUTH_TEST_UTILISATEUR_ID = tenus.utilisateurId;
@@ -630,9 +606,11 @@ async function main() {
     await ajouterMouvements(ctxT, [ligneBanque("tenu-virement", facture.dateAchat, "1250.00", "sortie", "VIR PEPINIERE DES COTEAUX")]);
     const ligne = await ligneDe(ctxT, "VIR PEPINIERE DES COTEAUX", `${facture.dateAchat.slice(0, 8)}01`, facture.dateAchat);
     assert.deepEqual(await joindreFactureAction(ligne.id, deposee), { ok: true });
-    assert.deepEqual([...(await achatsEnDoubleDeLaPeriode(ctxT, ...tout)).keys()], [], "la question reste, quand rien ne peut plus se retirer");
-    assert.deepEqual(await trancherLeDoubleAction(facture.id, vieux, "la_meme"), { ok: false, raison: "Les deux sont déjà dans un dossier ou payés par la banque. Dites-le à votre comptable." });
-    assert.equal((await listerAchatsTva(ctxT, ...tout)).length, 2);
+    assert.deepEqual([...(await achatsEnDoubleDeLaPeriode(ctxT, ...tout)).keys()], [facture.id], "sa ligne reliée, la question a disparu");
+    assert.deepEqual(await trancherLeDoubleAction(facture.id, vieux, "la_meme"), { ok: true });
+    assert.deepEqual((await listerAchatsTva(ctxT, ...tout)).map((a) => a.id), [facture.id]);
+    const suivant = lireFec((await composer(ctxT, "2026-12-01", jourIso(new Date()), jourIso(new Date()))).fec);
+    assert.equal(solde(suivant.filter((l) => String(l.EcritureLib).startsWith("Retrait de A 001")), "512"), 1250);
     process.env.AUTH_TEST_UTILISATEUR_ID = double.utilisateurId;
   });
   _reinitialiserFabriqueLLM(null);

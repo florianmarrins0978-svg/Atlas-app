@@ -415,7 +415,8 @@ export async function taperLesTotauxAction(factureId: string, formData: FormData
     // Sa pièce est une copie de son fichier parmi les tickets, comme au dépôt
     // (`entrerLaFactureAuxAchats` dit pourquoi elle ne se partage pas).
     const copie = await enregistrerObjet(dossierDesTickets(ctx.entrepriseId), await lireObjet(facture.fichierCle), extname(facture.fichierCle), typeDepuisCle(facture.fichierCle));
-    await poserTotauxDuDevisRecu(ctx, facture.id, totaux, copie.storageKey);
+    const pose = await poserTotauxDuDevisRecu(ctx, facture.id, totaux, copie.storageKey);
+    if (!pose.ok) return pose;
     declarerLEcriture();
     return { ok: true };
   } catch (err) {

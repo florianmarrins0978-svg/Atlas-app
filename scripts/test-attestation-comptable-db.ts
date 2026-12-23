@@ -4,7 +4,8 @@ import { pool } from "../src/server/db/client";
 import { withEntreprise } from "../src/server/db/with-entreprise";
 import * as entreprisesRepo from "../src/server/repositories/entreprises";
 import { ajouterMouvements, type MouvementEnBase } from "../src/server/repositories/banque";
-import { lignesDuReleve, marquerTicketPerdu } from "../src/server/repositories/pour-mon-comptable";
+import { marquerTicketPerdu } from "../src/server/repositories/pour-mon-comptable";
+import { lignesDuReleve } from "./_simulation-du-dossier";
 import { rangerDossier } from "../src/server/repositories/dossiers-comptables";
 import {
   attestationParJeton,

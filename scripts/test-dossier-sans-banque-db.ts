@@ -16,12 +16,12 @@ import { creerLienComptable, dossierASignerParJeton, dossierParJeton, poserVerdi
 import { carteDeLaLigne } from "../src/app/termines/comptable/a-regarder";
 import { lignesAVerifier } from "../src/app/comptable/[jeton]/lignes-a-verifier";
 import { withEntreprise } from "../src/server/db/with-entreprise";
-import { arreterLeDossier, composerLeDossier, type DossierCompose } from "../src/server/dossier-comptable";
+import { arreterLeDossier } from "../src/server/dossier-comptable";
 import { ajouterAchatAction, completerRepasAction, supprimerAchatAction } from "../src/app/termines/tva/actions";
 import { fermerLimiteur } from "../src/server/rate-limit";
 import { pool } from "../src/server/db/client";
 import { nettoyerBase } from "./_test-db";
-import { colonne, ecartsDeLaBalance, ecrituresDe, fautesDeFormat, le, ligneBanque, ligneDe, lireFec, noter, onglet, quatreChiffres, serre, solde, texteDuPdf, totalAu, vendre, type Ctx, type LigneFec } from "./_simulation-du-dossier";
+import { acheter, colonne, composer, ecartsDeLaBalance, ecrituresDe, fautesDeFormat, feuille, le, ligneBanque, ligneDe, lireFec, noter, onglet, quatreChiffres, serre, solde, texteDuPdf, totalAu, vendre, type Ctx, type LigneFec } from "./_simulation-du-dossier";
 
 // ═══════════════════════════════════════════════════════════════════════════
 // LE DOSSIER DU COMPTABLE SANS BANQUE RELIÉE
@@ -68,31 +68,6 @@ async function test(nom: string, fn: () => void | Promise<void>) {
     console.error(`   ${err instanceof Error ? err.message.split("\n").join("\n   ") : err}`);
     failed++;
   }
-}
-
-/** Le formulaire de la feuille d'achat, tel que l'écran l'envoie. */
-function feuille(t: { fournisseur: string; date: string; ttc: string; tva: string; moyen?: string }) {
-  const fd = new FormData();
-  fd.set("fournisseur", t.fournisseur);
-  fd.set("dateAchat", t.date);
-  fd.set("totalTtc", t.ttc);
-  fd.set("tauxTva", "20");
-  fd.set("tvaTicket", t.tva);
-  fd.set("nature", "materiel");
-  fd.set("saisie", "main");
-  if (t.moyen) fd.set("moyen", t.moyen);
-  return fd;
-}
-async function acheter(t: Parameters<typeof feuille>[0]): Promise<string> {
-  const r = await ajouterAchatAction(feuille(t));
-  assert.ok(r.ok, `le ticket de ${t.fournisseur} est refusé : ${!r.ok ? r.raison : ""}`);
-  return r.id;
-}
-
-async function composer(ctx: Ctx, du: string | null, au: string, maintenant: string): Promise<DossierCompose> {
-  const r = await composerLeDossier(ctx, { du, au, maintenant: le(maintenant) });
-  assert.ok(r.ok, `le dossier ne se compose pas : ${!r.ok ? r.raison : ""}`);
-  return r.dossier;
 }
 
 const duFournisseur = (fec: LigneFec[], nom: string) => fec.filter((l) => l.CompAuxLib === nom);
@@ -246,8 +221,8 @@ async function main() {
   const muets = await withEntreprise(utilisateurId, entreprise.id, (tx) => tx.update(achatsTva).set({ moyenPaiement: null }).where(eq(achatsTva.id, leroy)).returning({ id: achatsTva.id }));
   assert.equal(muets.length, 1, "le ticket n'est pas redevenu muet : la suite ne mesure rien");
 
-  await test("un ticket rangé dans un dossier arrêté ne s'efface plus", async () => {
-    assert.deepEqual(await supprimerAchatAction(pointP), { ok: false, raison: "Cet achat est dans un dossier arrêté. Il ne s'efface plus." });
+  await test("un ticket rangé dans un dossier arrêté ne s'efface plus, tant que sa comptable ne l'a pas rejeté", async () => {
+    assert.deepEqual(await supprimerAchatAction(pointP), { ok: false, raison: "Cet achat est dans un dossier arrêté. Il ne s'efface plus, sauf si votre comptable le rejette." });
     assert.ok((await listerAchatsTva(ctx, "2026-11-01", "2026-11-30")).some((t) => t.id === pointP));
   });
 
@@ -295,8 +270,9 @@ async function main() {
     assert.equal(carteDeLaLigne(v.rejets[0]!.ligne, [], [], "Photo illisible").qui, "Point P", "la carte du rejet s'appelle comme son paiement");
   });
 
-  await test("rejeté, un ticket rangé ne s'efface toujours pas : il quitterait le dossier qu'elle vérifie", async () => {
-    assert.deepEqual(await supprimerAchatAction(pointP), { ok: false, raison: "Cet achat est dans un dossier arrêté. Il ne s'efface plus." });
+  await test("validé, un ticket rangé ne s'efface pas non plus", async () => {
+    assert.ok((await poserVerdictParJeton(jeton, pointP, "valide", null)).ok);
+    assert.deepEqual(await supprimerAchatAction(pointP), { ok: false, raison: "Cet achat est dans un dossier arrêté. Il ne s'efface plus, sauf si votre comptable le rejette." });
   });
 
   await test("la base refuse un verdict qui vise une ligne et un ticket, ou rien", async () => {
@@ -433,15 +409,15 @@ async function main() {
   assert.ok((await relierTicket(ctxAvant, (await ligneDe(ctxAvant, "CB WURTH", "2026-10-01", "2026-10-31")).id, parSaLigne, "patron")).ok);
   const octobre = await arreterLeDossier(ctxAvant, { du: "2026-10-01", au: "2026-10-31", maintenant: le("2026-11-02") });
   assert.ok(octobre.ok, `octobre ne s'arrête pas : ${!octobre.ok ? octobre.raison : ""}`);
-  // Le dossier rangé avant la migration 0245 porte NULL : on le remet dans cet
-  // état, sous le rôle propriétaire (`atlas_app` ne réécrit aucun dossier).
+  // Le dossier rangé avant la migration 0245 porte NULL, dans les colonnes de la
+  // 0258 aussi : on le remet dans cet état, sous le rôle propriétaire (`atlas_app` ne réécrit aucun dossier).
   const admin = new Pool({ connectionString: process.env.DATABASE_ADMIN_URL });
   try {
     const client = await admin.connect();
     try {
       await client.query("BEGIN");
       await client.query("SELECT set_config('app.entreprise_id', $1, true)", [ctxAvant.entrepriseId]);
-      const r = await client.query("UPDATE dossiers_comptables SET achats_par_la_piece = NULL WHERE au = '2026-10-31'");
+      const r = await client.query("UPDATE dossiers_comptables SET achats_par_la_piece = NULL, reglages = NULL, pieces = NULL WHERE au = '2026-10-31'");
       assert.equal(r.rowCount, 1, "le dossier d'octobre n'a pas été remis dans l'ancienne règle : la suite ne mesure rien");
       await client.query("COMMIT");
     } finally {

@@ -12,7 +12,7 @@ import {
   payeParADemander,
   resteAPayer,
   ticketDuDossier,
-  ticketRange,
+  achatTenu,
   ouLAchatEstEcrit,
   type ArretDesAchats,
   type TicketAPlacer,
@@ -95,7 +95,7 @@ const achat = (l: Partial<LigneComptable>): LigneComptable => ({
 });
 
 const fec = (lignes: LigneComptable[]): EcritureFec[] =>
-  ecrituresDuDossier({ du: "2026-12-01", au: "2026-12-31", exigibilite: "encaissements", franchise: false, comptes: COMPTES, ventes: [], lignes, reglements: [], corrections: [], facturesDAcompte: new Map() });
+  ecrituresDuDossier({ du: "2026-12-01", au: "2026-12-31", exigibilite: "encaissements", franchise: false, comptes: COMPTES, ventes: [], lignes, reglements: [], corrections: [], rectifications: [], facturesDAcompte: new Map() });
 
 const solde = (e: readonly EcritureFec[], compte: string) => e.filter((x) => x.compte === compte).reduce((s, x) => s + x.debit - x.credit, 0);
 
@@ -182,13 +182,13 @@ async function main() {
     assert.equal(ticketDuDossier(apres, decembre([novembreAncien]), [novembreAncien]), false);
   });
 
-  await test("Un ticket rangé, par lui-même ou par sa ligne, ne s'efface plus ; un ticket du dossier en cours, si", () => {
+  await test("Un achat est tenu par sa ligne de banque, sinon par le dossier arrêté qui l'a écrit ; un ticket du dossier en cours, par rien", () => {
     const fenetreDe = (a: ArretDesAchats) => fenetreDuDossierRange(a, [novembreNeuf]);
-    assert.equal(ticketRange(ticket({ dateAchat: "2026-11-20" }), [novembreNeuf], fenetreDe), true);
-    assert.equal(ticketRange(ticket({ dateAchat: "2026-12-14" }), [novembreNeuf], fenetreDe), false);
-    assert.equal(ticketRange(ticket({ dateAchat: "2026-12-02", ligne: { jour: "2026-11-28", saisiLe: jour("2026-11-29") } }), [novembreNeuf], fenetreDe), true);
+    assert.equal(achatTenu(ticket({ dateAchat: "2026-11-20" }), [novembreNeuf], fenetreDe), "arrete");
+    assert.equal(achatTenu(ticket({ dateAchat: "2026-12-14" }), [novembreNeuf], fenetreDe), null);
+    assert.equal(achatTenu(ticket({ dateAchat: "2026-12-02", ligne: { jour: "2026-11-28", saisiLe: jour("2026-11-29") } }), [novembreNeuf], fenetreDe), "ligne");
     // Rangé avant la règle sans sa ligne : aucun FEC ne le porte encore.
-    assert.equal(ticketRange(ticket({ dateAchat: "2026-11-20" }), [novembreAncien], (a) => fenetreDuDossierRange(a, [novembreAncien])), false);
+    assert.equal(achatTenu(ticket({ dateAchat: "2026-11-20" }), [novembreAncien], (a) => fenetreDuDossierRange(a, [novembreAncien])), null);
   });
 
   await test("L'achat est écrit par le dossier qui l'a reçu, seul ou avec sa ligne ; une ligne qui n'a fait que le payer ne l'écrit pas", () => {
@@ -201,7 +201,7 @@ async function main() {
     // Sa ligne, rangée, n'a fait que le payer : l'achat viendra avec son dossier.
     const payeSeulement = ticket({ dateAchat: "2026-12-02", ligne: { jour: "2026-11-28", saisiLe: jour("2026-11-29") } });
     assert.equal(ouLAchatEstEcrit(payeSeulement, [novembreNeuf], fenetreDe), null);
-    assert.equal(ticketRange(payeSeulement, [novembreNeuf], fenetreDe), true, "la ligne rangée qui le paie le laisse s'effacer");
+    assert.equal(achatTenu(payeSeulement, [novembreNeuf], fenetreDe), "ligne", "la ligne rangée qui le paie le laisse se retirer comme un double");
   });
 
   // Décembre arrêté le 3 janvier ; janvier en cours.
@@ -378,14 +378,14 @@ async function main() {
     const seul = achat({ sansLigne: { paiement: "banque", apport: 0 } });
     const paie = achat({ ref: "A 002", jour: "2026-12-16", libelle: "CB LEROY MERLIN", cle: "fournisseurs", compte: "401", ht: 12000, tva: 0, compteTva: null, achat: false, piecePayee: { dejaEcrit: false } });
     const lignes = [seul, paie];
-    const feuilles = feuillesDuDossier({ ventes: [], lignes, ecritures: fec(lignes), comptes: { ...COMPTES, tvaImmobilisations: "44562" }, compteDesVentes: "706", pageDe: {}, compteDe: () => "" });
+    const feuilles = feuillesDuDossier({ ventes: [], lignes, corrections: [], ecritures: fec(lignes), comptes: { ...COMPTES, tvaImmobilisations: "44562" }, compteDesVentes: "706", pageDe: {}, compteDe: () => "" });
     const onglet = (nom: string) => feuilles.find((f) => f.nom === nom)!.lignes.slice(1, -1).map((r) => (r[0] as { v: string }).v);
     assert.deepEqual(onglet("Achats"), ["A 001"]);
     assert.deepEqual(onglet("Banque").length, 1);
     assert.deepEqual(feuilles.map((f) => f.nom), ["Ventes", "Achats", "Banque", "Comptes"]);
     // Dite payée sans sa ligne : ni un achat, ni une ligne de banque.
     const dite = { ...paie, ref: "A 003", libelle: "Payé par virement, achat du 10/12/2026", sansLigne: { paiement: "banque" as const, apport: 0 } };
-    const avec = feuillesDuDossier({ ventes: [], lignes: [seul, dite], ecritures: fec([seul, dite]), comptes: { ...COMPTES, tvaImmobilisations: "44562" }, compteDesVentes: "706", pageDe: {}, compteDe: () => "" });
+    const avec = feuillesDuDossier({ ventes: [], lignes: [seul, dite], corrections: [], ecritures: fec([seul, dite]), comptes: { ...COMPTES, tvaImmobilisations: "44562" }, compteDesVentes: "706", pageDe: {}, compteDe: () => "" });
     assert.deepEqual(avec.map((f) => f.nom), ["Ventes", "Achats", "Banque", "Factures payées", "Comptes"]);
     assert.deepEqual(avec.map((f) => f.lignes.length), [2, 3, 2, 3, avec[4]!.lignes.length]);
   });

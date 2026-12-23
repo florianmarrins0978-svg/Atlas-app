@@ -5,7 +5,7 @@ import { pool } from "../src/server/db/client";
 import { withEntreprise } from "../src/server/db/with-entreprise";
 import * as entreprisesRepo from "../src/server/repositories/entreprises";
 import { ajouterMouvements, ajouterVirements, confirmerLaLigneRecue, confirmerVirement, defaireReponse, ecarterVirement, relierLaRemise, virementsDepuis, type MouvementEnBase } from "../src/server/repositories/banque";
-import { delier, ligneAJustifier, marquerTicketPerdu, lignesDuReleve, poserCategorie, poserMotif } from "../src/server/repositories/pour-mon-comptable";
+import { delier, ligneAJustifier, marquerTicketPerdu, poserCategorie, poserMotif } from "../src/server/repositories/pour-mon-comptable";
 import { categoriesDuSens } from "../src/lib/categories-comptables";
 import { ajouterBilan, dossierEnCours, fichierDuBilan, fichierDuDossier, listerDossiers, rangerDossier, retirerBilan } from "../src/server/repositories/dossiers-comptables";
 import { arreterLeDossier, composerLeDossier, type DossierCompose } from "../src/server/dossier-comptable";
@@ -26,7 +26,7 @@ import { fermerLimiteur } from "../src/server/rate-limit";
 import { nettoyerBase } from "./_test-db";
 import { nomDuDossierArrete } from "../src/lib/annulations-au-registre";
 import { texteDuPapier } from "../src/lib/texte-pdf";
-import { quatreChiffres, serre, texteDuPdf } from "./_simulation-du-dossier";
+import { lignesDuReleve, quatreChiffres, serre, texteDuPdf } from "./_simulation-du-dossier";
 
 // ═══════════════════════════════════════════════════════════════════════════
 // POUR MON COMPTABLE, LOT 3 — arrêter le dossier, le ranger, son bilan

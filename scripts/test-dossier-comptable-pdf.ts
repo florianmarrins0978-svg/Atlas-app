@@ -113,6 +113,7 @@ const composer = (lignes: LignePourLeDossier[], autour: Partial<DonneesDossier> 
     lignes,
     ventes: SANS_VENTES,
     annulations: [],
+    corrections: [],
     comptes: COMPTES,
     exigibilite: "encaissements",
     franchise: false,

@@ -6,6 +6,7 @@ import type { PrixAchatCandidat, RubriqueAchat } from "@/lib/prix-achat";
 import { jourNumerique } from "@/lib/jour";
 import { achatDeLaFacture } from "@/lib/achat-tva";
 import { entrerLaFactureAuxAchats } from "./achats-tva";
+import { completerLaFactureRecue } from "./pour-mon-comptable";
 
 /**
  * Ses fournisseurs et ses partenaires (migration 0132). Les règles — la marge
@@ -180,25 +181,29 @@ export async function getDevisRecu(ctx: Ctx, id: string): Promise<DevisRecuEnBas
  * Les totaux qu'Atlas a lus sur une facture, posés après la lecture. Avec la
  * copie de son fichier parmi les tickets (`pieceDeLAchat`) et ses deux totaux
  * lus (`achatDeLaFacture`), elle entre aux achats dans la même transaction
- * (`entrerLaFactureAuxAchats`) : sa TVA compte dès qu'elle est lue.
+ * (`entrerLaFactureAuxAchats`) : sa TVA compte dès qu'elle est lue. Déjà
+ * payée par une ligne de banque, celle-ci paie l'achat qui en naît
+ * (`completerLaFactureRecue`).
  */
 export async function poserTotauxDuDevisRecu(
   ctx: Ctx,
   id: string,
   totaux: { totalHt: string | null; totalTtc: string | null },
   pieceDeLAchat: string | null
-): Promise<void> {
-  await withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
-    const [d] = await tx
-      .update(devisRecus)
-      .set(totaux)
-      .where(and(eq(devisRecus.id, id), isNull(devisRecus.deletedAt)))
-      .returning({ id: devisRecus.id, genre: devisRecus.genre, societeId: devisRecus.societeId, recuLe: devisRecus.recuLe });
-    if (!d || d.genre !== "facture" || pieceDeLAchat === null) return;
-    const [societe] = await tx.select({ nom: societesAchat.nom, rubrique: societesAchat.rubrique }).from(societesAchat).where(eq(societesAchat.id, d.societeId)).limit(1);
-    const chiffres = achatDeLaFacture(totaux, societe.rubrique);
-    if (chiffres) await entrerLaFactureAuxAchats(tx, ctx, { id: d.id, fournisseur: societe.nom, recuLe: d.recuLe, photoCle: pieceDeLAchat, chiffres });
-  });
+): Promise<{ ok: true } | { ok: false; raison: string }> {
+  return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, (tx) =>
+    completerLaFactureRecue(tx, ctx, id, async () => {
+      const [d] = await tx
+        .update(devisRecus)
+        .set(totaux)
+        .where(and(eq(devisRecus.id, id), isNull(devisRecus.deletedAt)))
+        .returning({ id: devisRecus.id, genre: devisRecus.genre, societeId: devisRecus.societeId, recuLe: devisRecus.recuLe });
+      if (!d || d.genre !== "facture" || pieceDeLAchat === null) return null;
+      const [societe] = await tx.select({ nom: societesAchat.nom, rubrique: societesAchat.rubrique }).from(societesAchat).where(eq(societesAchat.id, d.societeId)).limit(1);
+      const chiffres = achatDeLaFacture(totaux, societe.rubrique);
+      return chiffres ? entrerLaFactureAuxAchats(tx, ctx, { id: d.id, fournisseur: societe.nom, recuLe: d.recuLe, photoCle: pieceDeLAchat, chiffres }) : null;
+    })
+  );
 }
 
 /** Les prix d'une seule société, du plus récent au plus ancien. */

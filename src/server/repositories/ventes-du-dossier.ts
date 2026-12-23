@@ -86,10 +86,10 @@ export async function lireFacturesDuDossier(tx: DbOrTx, fenetre: FenetreDuDossie
  * dossier (`caisseAvant`), et c'est la saisie qui dit lequel l'a écrite.
  * Celles notées après l'arrêt d'avant sont du dossier (`avantLeDossier`).
  */
-export async function especesRecuesAvant(ctx: Ctx, fenetre: FenetreDuDossier): Promise<(MouvementDeCaisse & { saisiLe: Date })[]> {
+export async function lireEspecesRecuesAvant(tx: DbOrTx, fenetre: FenetreDuDossier): Promise<(MouvementDeCaisse & { saisiLe: Date })[]> {
   // Les acomptes que leur facture n'a pas encore repris sont dans la caisse
   // dès leur saisie (migration 0255), comme le dossier qui les a écrits.
-  const { factures, acomptes } = await withEntreprise(ctx.utilisateurId, ctx.entrepriseId, lireFacturesEtAcomptes);
+  const { factures, acomptes } = await lireFacturesEtAcomptes(tx);
   return [...factures.flatMap((f) => f.paiements), ...acomptes]
     .filter((p) => p.moyen === "especes" && avantLeDossier(fenetre, p.date, p.saisiLe))
     .map((p) => ({ jour: p.date, montant: enCentimes(p.montant), saisiLe: p.saisiLe }));

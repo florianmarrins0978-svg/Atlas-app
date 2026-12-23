@@ -137,6 +137,9 @@ export function ecritureDuTicket(t: TicketAPlacer, f: FenetreDuDossier): Ecritur
 export type EntreeSeule = { jour: string; ecrit: "achat"; paiement: CompteDuPaiement | null } | { jour: string; ecrit: "paiement" | "charge"; paiement: CompteDuPaiement };
 
 export function entreeSeuleDuTicket(t: TicketAPlacer, f: FenetreDuDossier, arrets: readonly ArretDesAchats[]): EntreeSeule | null {
+  // Rangé avant la règle, ce dossier n'a écrit un ticket que par sa ligne. Un
+  // relevé des mêmes jours, lui, n'est aucun dossier (`jusqua` nul).
+  if (f.jusqua !== null && arrets.some((a) => !a.parLaPiece && a.du === f.du && a.au === f.au)) return null;
   if (ticketDuDossier(t, f, arrets)) {
     const e = ecritureDuTicket(t, f);
     if (e.avecSaLigne) return null;
@@ -199,7 +202,7 @@ export function ouLAchatEstEcrit<A extends ArretDesAchats, T extends TicketAPlac
     if (e === "charge" || e === "avec-sa-piece") return { arret: parSaLigne, vise: "ligne", ligne: t.ligne };
   }
   const seul = arrets.find((a) => {
-    const e = a.parLaPiece ? entreeSeuleDuTicket(t, fenetreDe(a), arrets) : null;
+    const e = entreeSeuleDuTicket(t, fenetreDe(a), arrets);
     return e !== null && e.ecrit !== "paiement";
   });
   return seul ? { arret: seul, vise: "ticket" } : null;
@@ -211,7 +214,7 @@ export function ouLAchatEstEcrit<A extends ArretDesAchats, T extends TicketAPlac
  */
 export function ouLePaiementEstEcrit<A extends ArretDesAchats>(t: TicketAPlacer, arrets: readonly A[], fenetreDe: (a: A) => FenetreDuDossier): A | null {
   if (t.regle === null) return null;
-  return arrets.find((a) => a.parLaPiece && (entreeSeuleDuTicket(t, fenetreDe(a), arrets)?.paiement ?? null) !== null) ?? null;
+  return arrets.find((a) => (entreeSeuleDuTicket(t, fenetreDe(a), arrets)?.paiement ?? null) !== null) ?? null;
 }
 
 /**
@@ -228,22 +231,15 @@ export function payeHorsDeSonDossier<A extends ArretDesAchats>(t: TicketAPlacer,
 }
 
 /**
- * Le ticket est-il déjà dans un dossier rangé, qui l'a écrit ou dont une
- * ligne l'a payé ? Il ne s'efface plus alors (le 15 décembre 2026, une ligne
- * d'un dossier arrêté ne se retouche plus) : le FEC du comptable le porte.
- * Même rejeté : effacé, il quitterait le dossier que son comptable vérifie.
+ * CE QUI TIENT UN ACHAT quand un autre lui ressemble (`achatARetirer`) : la
+ * ligne de banque qui le paie, preuve que l'argent est sorti ; sinon le
+ * dossier rangé qui l'a écrit, que le suivant peut corriger (migration 0258).
  */
-export function ticketRange<A extends ArretDesAchats>(t: TicketAPlacer, arrets: readonly A[], fenetreDe: (a: A) => FenetreDuDossier): boolean {
-  if (t.ligne && arretQuiRange(arrets, t.ligne.jour, t.ligne.saisiLe) !== null) return true;
-  return ouLAchatEstEcrit(t, arrets, fenetreDe) !== null;
-}
+export type TenueDunAchat = "ligne" | "arrete" | null;
 
-/**
- * Un achat TENU ne se retire pas : un dossier rangé le porte, ou une ligne de
- * banque le paie (retiré, il laisserait la ligne sans sa pièce).
- */
-export function achatTenu<A extends ArretDesAchats>(t: TicketAPlacer, arrets: readonly A[], fenetreDe: (a: A) => FenetreDuDossier): boolean {
-  return t.ligne !== null || ticketRange(t, arrets, fenetreDe);
+export function achatTenu<A extends ArretDesAchats>(t: TicketAPlacer, arrets: readonly A[], fenetreDe: (a: A) => FenetreDuDossier): TenueDunAchat {
+  if (t.ligne !== null) return "ligne";
+  return ouLAchatEstEcrit(t, arrets, fenetreDe) !== null ? "arrete" : null;
 }
 
 /**

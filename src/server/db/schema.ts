@@ -16,6 +16,7 @@ import type { SourcesVehicule } from "../../lib/vehicules";
 import type { LigneImprimee } from "../../lib/ticket-imprime";
 import type { PlanFige, SaisieDuPlan } from "../../lib/arrosage/plan-enregistre";
 import type { PartFigee, TvaDeLAcompte } from "../../lib/exigibilite-tva";
+import type { EtatEcrit, PiecesDuDossier, ReglagesDuDossier } from "../../lib/rectifications";
 import { NATURES_ABSENCE } from "../../lib/nature-absence";
 import { CANAUX } from "../../lib/canal-client";
 
@@ -3281,6 +3282,36 @@ export const ecrituresCorrectives = pgTable(
 );
 
 /**
+ * Une ligne d'un dossier arrêté, corrigée depuis (migration 0258) : ce que
+ * l'arrêté avait écrit, ce qu'elle dit maintenant. Écrite au geste, comme
+ * `ecrituresCorrectives` ; `src/lib/rectifications.ts` dit ce que le dossier
+ * suivant en écrit.
+ */
+export const rectifications = pgTable(
+  "rectifications",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    entrepriseId: uuid("entreprise_id")
+      .notNull()
+      .references(() => entreprises.id, { onDelete: "cascade" }),
+    dossierId: uuid("dossier_id").notNull(),
+    /** L'un ou l'autre, comme un verdict (migration 0246). */
+    mouvementId: uuid("mouvement_id"),
+    achatId: uuid("achat_id"),
+    avant: jsonb("avant").$type<EtatEcrit>(),
+    apres: jsonb("apres").$type<EtatEcrit>(),
+    /** Son comptable, quand c'est lui qui corrige ; `null` : le patron. */
+    comptable: text("comptable"),
+    /** « Déjà fait dans mon logiciel » : le dossier suivant ne l'écrit pas. */
+    ailleursLe: timestamp("ailleurs_le", { withTimezone: true }),
+    jour: date("jour").notNull().default(sql`((now() AT TIME ZONE 'Europe/Paris')::date)`),
+    saisieLe: timestamp("saisie_le", { withTimezone: true }).notNull().default(sql`clock_timestamp()`),
+    faitePar: uuid("faite_par").references(() => users.id, { onDelete: "set null" }),
+  },
+  (t) => [index("rectifications_saisie_idx").on(t.entrepriseId, t.saisieLe)]
+);
+
+/**
  * Le journal des paiements (migration 0202) : chaque paiement noté, corrigé ou
  * retiré y laisse une ligne, chaînée à la précédente par son empreinte. Écrit
  * par un déclencheur de la base, jamais par le code : l'application n'a que le
@@ -3816,6 +3847,12 @@ export const achatsTva = pgTable("achats_tva", {
   payeLe: date("paye_le"),
   payeNoteLe: timestamp("paye_note_le", { withTimezone: true }),
   payeCorrigeLe: timestamp("paye_corrige_le", { withTimezone: true }),
+  /**
+   * Une correction l'a détaché de la ligne qui l'avait écrit dans un dossier
+   * arrêté (migration 0258) : il entre au dossier de cet instant, comme s'il
+   * venait d'être saisi. `null` : c'est `createdAt` qui le range.
+   */
+  libereLe: timestamp("libere_le", { withTimezone: true }),
   /**
    * La catégorie du comptable qu'il a choisie pour le ticket entré seul
    * (migration 0247, son choix du 21 décembre 2026). Vide, il prend celle que
@@ -5401,6 +5438,10 @@ export const dossiersComptables = pgTable("dossiers_comptables", {
   arreteLe: timestamp("arrete_le", { withTimezone: true }).notNull().defaultNow(),
   /** Rangé en écrivant chaque achat par sa pièce (migration 0245) ; `null` : sous la règle d'avant, où un ticket n'entrait que par sa ligne de banque. */
   achatsParLaPiece: boolean("achats_par_la_piece"),
+  /** Les numéros de compte et le régime du jour de l'arrêt (migration 0258) ; `null` : arrêté avant elle. */
+  reglages: jsonb("reglages").$type<ReglagesDuDossier>(),
+  /** Le numéro que ses fichiers donnent à chaque entrée, par son identifiant (migration 0258) ; `null` : arrêté avant elle. */
+  pieces: jsonb("pieces").$type<PiecesDuDossier>(),
 });
 
 /** Le bilan rendu par le comptable, rangé avec son dossier. */
