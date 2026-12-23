@@ -52,13 +52,17 @@ export async function poserVerdictAuCabinetAction(
 export async function corrigerLaLigneAuCabinetAction(acces: string, dossier: string, ligneId: string, correction: CorrectionDemandee): Promise<CorrectionRendue> {
   const jeton = await jetonDeLaSessionComptable();
   if (!(await cadenceDesVerdicts(jeton))) return { ok: false, raison: TROP_D_APPUIS };
-  return corrigerDepuisSonEcran({ porte: parLeCabinet(jeton, acces, dossier), fermee: CABINET_FERME }, ligneId, correction);
+  const r = await corrigerDepuisSonEcran({ porte: parLeCabinet(jeton, acces, dossier), fermee: CABINET_FERME }, ligneId, correction);
+  if (r.ok) declarerLEcriture();
+  return r;
 }
 
 export async function direOuSEcritAuCabinetAction(acces: string, dossier: string, ligneId: string, ailleurs: boolean): Promise<CorrectionRendue> {
   const jeton = await jetonDeLaSessionComptable();
   if (!(await cadenceDesVerdicts(jeton))) return { ok: false, raison: TROP_D_APPUIS };
-  return direDepuisSonEcran({ porte: parLeCabinet(jeton, acces, dossier), fermee: CABINET_FERME }, ligneId, ailleurs);
+  const r = await direDepuisSonEcran({ porte: parLeCabinet(jeton, acces, dossier), fermee: CABINET_FERME }, ligneId, ailleurs);
+  if (r.ok) declarerLEcriture();
+  return r;
 }
 
 /**

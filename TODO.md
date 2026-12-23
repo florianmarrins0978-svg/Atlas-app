@@ -1,26 +1,15 @@
 # Prochaines tâches
 
-## ⏳ LA COMPTABLE CORRIGE UNE LIGNE (23 décembre 2026) : EN COURS DE CODE SUR `claude/funny-faraday-ugnsp8`
+## ⏳ LA COMPTABLE CORRIGE UNE LIGNE, ET CE QUI CHANGE APRÈS L'ARRÊT S'ÉCRIT AU SUIVANT (23 décembre 2026) : CODÉ SUR `claude/funny-faraday-ugnsp8`, LA BATTERIE ET `main` ATTENDENT SON GO
 
-`appli/soignee/la-comptable-corrige.html`, `docs/lot-planche-la-comptable-corrige.md`. Sa question : *« Elle peut cliquer sur les lignes pour modifier les intitulés ou les chiffres [...] et également le sauvegarder pour que les prochaines fois, le dossier se remplisse avec ces intitulés »*.
-
-| | |
-|---|---|
-| choisi le 23 décembre | « Corriger » A, « Chez vous » A, sur chaque sorte de ligne (le tableau est dans le document du lot) |
-| la base | la version de « Pas encore payé » (`claude/sharp-hopper-pcbpac`), reprise ici sur son « Oui » du 23 décembre : une seule batterie pour les deux, à son go |
-| la question à sa comptable | ne bloque plus : la ligne le demande à qui la valide, « Écrire au dossier suivant » ou « Déjà fait dans mon logiciel » |
-
-## ⏳ UN ACHAT FAUX DANS UN DOSSIER ARRÊTÉ NE SE CORRIGE DANS AUCUN FEC (23 décembre 2026) : TROUVÉ, PAS CODÉ
-
-Sa demande : *« peut-être qu'il y a une autre erreur qu'elle a laissé passer. Donc vois avec elle, par rapport à comment ça s'inscrit dans les dossiers du comptable »*. Joué sur `claude/sharp-hopper-pcbpac` (`b30fdb4f6`), base montée. Son ticket scanné deux fois y est bien écrit une seule fois dans les trois fichiers, tant que le dossier n'est pas arrêté.
+`docs/lot-la-comptable-corrige.md`, `ARCHITECTURE.md` §766, migrations 0258 et 0259. Ses choix A et A, et *« je veux pas de doublon, pas de rustine, tout corriger à la racine »*. La branche porte aussi « Pas encore payé » et le ticket en double : une seule batterie pour les trois.
 
 | | |
 |---|---|
-| trou 1 | les deux copies d'un ticket déjà dans un dossier arrêté : « En double ? » ne se pose pas, sa comptable ne peut que rejeter, et même rejetée la copie ne se retire pas (`supprimerAchatTva` et `trancherLeDouble` refusent) |
-| trou 2, d'avant ce lot | un ticket rejeté puis corrigé (`corrigerAchat`) change à l'écran et dans Ma TVA, dans aucun FEC : 100 € corrigés à 10 €, le FEC arrêté garde 100 € et 16,67 € de TVA, le dossier suivant n'écrit rien. L'ancien montant est écrasé : rien ne garde ce que l'arrêté avait écrit |
-| la règle existe | son choix du 21 décembre pour un règlement retiré après l'arrêt : l'arrêté ne change pas, l'annulation s'écrit au suivant (`src/lib/ecritures-correctives.ts`, §752). À étendre aux achats |
-| trou 3, né de « Pas encore payé » | un paiement noté, arrêté, rejeté puis corrigé (virement en espèces) : le dossier suivant n'écrit rien non plus. Trouvé par la session « Doublons et paiement des tickets », pas rejoué ici |
-| qui | cette session-ci, avec l'écran de la comptable, à la suite de « Pas encore payé ». Son accord du 23 décembre |
+| à lui | son go pour la batterie, puis `main` |
+| à lui, d'ici là | ne pas arrêter son dossier : un dossier arrêté avant cette version ne garde pas la trace qui permet de le corriger tout seul |
+| à lui proposer (planche) | dans Ma TVA, un règlement de client retiré ou noté après l'arrêt change encore le mois déjà déclaré (sa planche du 26 septembre 2026 le barre et l'explique), alors que le FEC l'écrit au dossier suivant. Les achats, eux, suivent maintenant le FEC |
+| à lui proposer | sa comptable corrige dans un dossier arrêté ; dans le dossier en cours, elle lit seulement |
 
 ## ⏳ « PAS ENCORE PAYÉ » (23 décembre 2026) : CODÉ SUR `claude/sharp-hopper-pcbpac`, LA BATTERIE ET `main` ATTENDENT SON GO
 
@@ -29,7 +18,7 @@ Sa demande : *« peut-être qu'il y a une autre erreur qu'elle a laissé passer.
 | | |
 |---|---|
 | à lui | son go pour la batterie, commune avec le lot du ticket en double, puis `main` |
-| limites connues | une facture autoliquidée se note le jour où elle est payée ; un paiement noté par erreur ne se défait pas tant que sa comptable ne le rejette pas (la même planche que « corriger un achat », plus bas) ; Ma TVA déduit à la date de la facture, même pour une prestation de services payée plus tard ; un achat ou un paiement rejeté puis corrigé ne change dans aucun FEC, et un double déjà arrêté ne se retire plus (`docs/lot-pas-encore-paye.md`, « Ce qui reste ouvert ») : la règle attend la réponse de sa comptable, puis se code dans la session de la planche « La comptable corrige une ligne » (son accord du 23 décembre 2026) |
+| limites connues | une facture autoliquidée se note le jour où elle est payée ; un paiement noté par erreur ne se défait pas tant que sa comptable ne le rejette pas (la même planche que « corriger un achat », plus bas) ; Ma TVA déduit à la date de la facture, même pour une prestation de services payée plus tard ; ~~un achat ou un paiement rejeté puis corrigé ne change dans aucun FEC, et un double déjà arrêté ne se retire plus~~ codé le même jour (§766) |
 
 ## ⏳ LE MÊME TICKET DEUX FOIS, ET « PAYÉ PAR » OBLIGATOIRE (22 décembre 2026) : CODÉ SUR `claude/sharp-hopper-pcbpac`, LA BATTERIE ET `main` ATTENDENT SON GO
 
@@ -993,7 +982,7 @@ Sa demande du 15 décembre, après être entré comme comptable : *« qu'il puis
 
 `https://florianmarrins0978-svg.github.io/Atlas-app/soignee/comptable-acces.html`. Son « oui » du 8 décembre. Deux écrans neufs dessinés au kit, qui se pilotent : « Votre comptable » chez l'artisan (inviter par e-mail, une deuxième personne du cabinet, renvoyer, annuler, retirer l'accès d'un geste, le journal de ce qui a été téléchargé) ; « Vos clients sur Cause » chez le comptable (connexion par code e-mail à chaque fois, tous ses clients Cause, les dossiers arrêtés en PDF, Excel, FEC, le dossier de clôture). Lecture seule. **Rien n'est codé.**
 
-**Le rangement, ajouté le soir même** (*« qu'elle galère pas »*) : l'exercice, « Nouveau depuis votre passage », les mois, puis Ventes, Achats et frais, Banque ; recherche par numéro, nom ou montant ; les noms de fichier que l'appli donne déjà (`nomDuFichierDeLaPiece`, `nomDeLExcel`, `nomDuFecDuDossier`) ; le mois en .zip rangé. **Ses mois en cours se voient** (*« qu'elle puisse les voir même si les documents ne sont pas arrêtés »*), sans téléchargement ni validation avant l'arrêt ; un réglage chez l'artisan, « au fil des jours » par défaut ou « les mois arrêtés seulement ». Au codage : un dossier arrêté couvre une période choisie, pas forcément un mois ; il se range sous ses dates.
+**Le rangement, ajouté le soir même** (*« qu'elle galère pas »*) : l'exercice, « Nouveau depuis votre passage », les mois, puis Ventes, Achats et frais, Banque ; recherche par numéro, nom ou montant ; les noms de fichier que l'appli donne déjà (`nomDuFichierDeLaPiece`, `nomDeLExcel`) ; le mois en .zip rangé. **Ses mois en cours se voient** (*« qu'elle puisse les voir même si les documents ne sont pas arrêtés »*), sans téléchargement ni validation avant l'arrêt ; un réglage chez l'artisan, « au fil des jours » par défaut ou « les mois arrêtés seulement ». Au codage : un dossier arrêté couvre une période choisie, pas forcément un mois ; il se range sous ses dates.
 
 | | |
 |---|---|

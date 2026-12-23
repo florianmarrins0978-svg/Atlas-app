@@ -5,6 +5,7 @@ import { allerALAnnee } from "./_choix-annee";
 import { pool } from "../src/server/db/client";
 import { empreinteDuJeton, tirerUnJeton } from "../src/server/empreinte-du-code";
 import { ADRESSE } from "./_adresse";
+import { effacerLesDossiers } from "./_effacer-les-dossiers";
 
 /**
  * POUR MON COMPTABLE, LOT 7 : le comptable renvoie le dossier à corriger. Sa
@@ -65,7 +66,7 @@ async function main() {
 
   // Le renvoi part avec son dossier (clé étrangère en cascade).
   const nettoyer = async () => {
-    await pool.query(`DELETE FROM dossiers_comptables WHERE entreprise_id = $1`, [entreprise]);
+    await effacerLesDossiers(`entreprise_id = $1`, [entreprise]);
     await pool.query(`DELETE FROM mouvements_bancaires WHERE entreprise_id = $1 AND cle LIKE $2`, [entreprise, `${MARQUE}%`]);
   };
   await nettoyer();

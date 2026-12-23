@@ -5,6 +5,7 @@ import { allerALAnnee } from "./_choix-annee";
 import { pool } from "../src/server/db/client";
 import { enregistrerObjet, supprimerObjet } from "../src/server/storage";
 import { ADRESSE } from "./_adresse";
+import { effacerLesDossiers } from "./_effacer-les-dossiers";
 
 /**
  * POUR MON COMPTABLE, LOT 4 — le comptable vérifie par son lien, et le patron
@@ -93,7 +94,7 @@ async function main() {
 
   const photo = await enregistrerObjet(`entreprises/${entreprise}/tickets`, PNG, ".png", "image/png");
   const nettoyer = async () => {
-    await pool.query(`DELETE FROM dossiers_comptables WHERE entreprise_id = $1`, [entreprise]);
+    await effacerLesDossiers(`entreprise_id = $1`, [entreprise]);
     await pool.query(`DELETE FROM mouvements_bancaires WHERE entreprise_id = $1 AND cle LIKE $2`, [entreprise, `${MARQUE}%`]);
     await pool.query(`DELETE FROM achats_tva WHERE entreprise_id = $1 AND fournisseur LIKE $2`, [entreprise, `${MARQUE}%`]);
   };

@@ -6,6 +6,7 @@ import { pool } from "../src/server/db/client";
 import { supprimerObjet } from "../src/server/storage";
 import { empreinteDuJeton, tirerUnJeton } from "../src/server/empreinte-du-code";
 import { ADRESSE } from "./_adresse";
+import { effacerLesDossiers } from "./_effacer-les-dossiers";
 
 /**
  * POUR MON COMPTABLE, LOT 6 — l'attestation que le comptable signe, et qui
@@ -80,7 +81,7 @@ async function main() {
     // Les PDF signés d'abord : la ligne partie, plus rien ne dirait où ils sont.
     const { rows: fichiers } = await pool.query(`SELECT fichier_cle FROM attestations_comptable WHERE entreprise_id = $1`, [entreprise]);
     for (const f of fichiers as { fichier_cle: string }[]) await supprimerObjet(f.fichier_cle);
-    await pool.query(`DELETE FROM dossiers_comptables WHERE entreprise_id = $1`, [entreprise]);
+    await effacerLesDossiers(`entreprise_id = $1`, [entreprise]);
     await pool.query(`DELETE FROM mouvements_bancaires WHERE entreprise_id = $1 AND cle LIKE $2`, [entreprise, `${MARQUE}%`]);
   };
   await nettoyer();

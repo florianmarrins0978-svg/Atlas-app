@@ -281,6 +281,18 @@ const EXEMPTIONS: Record<string, string> = {
     "La page du comptable s'ouvre par un jeton, sans compte (24 octobre 2026) : le comptable n'a pas de rôle. " +
     "Le jeton EST la garde — 256 bits, dont la base ne garde que l'empreinte (migration 0145), et qui n'ouvre " +
     "que les lignes de SON dossier (`poserVerdictParJeton`). La cadence est bornée (LIMITES.verdictComptable).",
+  "src/app/comptable/[jeton]/actions.ts#corrigerLaLigneAction":
+    "Même porte et même serrure que le verdict (23 décembre 2026) : la comptable corrige une ligne de SON dossier. " +
+    "Le jeton n'ouvre que ce dossier, la ligne doit y être, la catégorie, le compte et le montant se relisent au " +
+    "serveur (`corrigerLaLigne`), ce qu'elle change est gardé avec ce qu'il remplace, et la cadence est celle du verdict.",
+  "src/app/comptable/[jeton]/actions.ts#direOuSEcritAction":
+    "Même porte et même serrure : elle dit si une correction s'écrit au dossier suivant ou si elle l'a déjà faite chez " +
+    "elle. Rien d'autre ne bouge, et la cadence est celle du verdict.",
+  "src/app/comptable/clients/[acces]/[dossier]/verifier/actions.ts#corrigerLaLigneAuCabinetAction":
+    "La correction du lien, depuis son espace (23 décembre 2026) : la session, SON accès et le dossier se relisent " +
+    "sous l'entreprise ainsi posée (`parLeCabinet`), puis tout suit le même chemin (`corrigerLaLigne`).",
+  "src/app/comptable/clients/[acces]/[dossier]/verifier/actions.ts#direOuSEcritAuCabinetAction":
+    "Même porte que sa correction : elle ne dit que où celle-ci s'écrit.",
   "src/app/comptable/[jeton]/actions.ts#signerAttestationAction":
     "Même porte et même serrure que le verdict (27 octobre 2026) : le comptable signe l'attestation de SON dossier, " +
     "sans compte. Le jeton n'ouvre que ce dossier, la signature est refusée tant qu'une ligne reste à vérifier, " +

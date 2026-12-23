@@ -1,7 +1,6 @@
 import { lireLaCorrection } from "@/lib/corriger-une-ligne";
 import { refusDuVerdict } from "@/lib/pour-mon-comptable";
 import { corrigerLaLigne, direOuSEcritLaCorrection, type Corrigee } from "@/server/corrections-du-comptable";
-import { declarerLEcriture } from "@/server/declarer-l-ecriture";
 import { logger } from "@/server/logger";
 import type { PorteDuDossier } from "@/server/repositories/dossiers-comptables";
 
@@ -19,9 +18,7 @@ type Entree = { porte: PorteDuDossier; /** Ce qui se dit quand elle ne s'ouvre p
 async function rendre(entree: Entree, geste: () => Promise<CorrectionRendue | null>): Promise<CorrectionRendue> {
   try {
     const r = await geste();
-    if (r === null) return { ok: false, raison: entree.fermee };
-    if (r.ok) declarerLEcriture();
-    return r;
+    return r ?? { ok: false, raison: entree.fermee };
   } catch (err) {
     logger.error("La correction de la comptable n'a pas pu s'enregistrer", { erreur: err instanceof Error ? err.message : String(err) });
     return { ok: false, raison: "Cette correction n'a pas pu s'enregistrer. Réessayez." };

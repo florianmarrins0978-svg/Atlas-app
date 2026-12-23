@@ -1,15 +1,13 @@
 import assert from "node:assert/strict";
 import type { Page } from "playwright";
-import { pool } from "../src/server/db/client";
 import { creerAchatTva } from "../src/server/repositories/achats-tva";
-import { accesDeLEntreprise, demanderUnCodeComptable, entrerAvecLeCode, inviterUnComptable } from "../src/server/repositories/acces-comptables";
+import { accesDeLEntreprise, inviterUnComptable } from "../src/server/repositories/acces-comptables";
 import { creerLienComptable } from "../src/server/repositories/verification-comptable";
-import { empreinteDuCode } from "../src/server/empreinte-du-code";
-import { getEnv } from "../src/server/env";
 import { ADRESSE } from "./_adresse";
 import { acompteAnnule, arreter, ilYA } from "./_annulation-au-dossier";
 import { vendre, type Ctx } from "./_simulation-du-dossier";
 import { dansUneEntrepriseDEssai } from "./_entreprise-d-essai";
+import { entrer } from "./_session-de-la-comptable";
 import { ECRAN_DU_PATRON, lancerNavigateur } from "./e2e-browser";
 
 /**
@@ -49,16 +47,13 @@ async function derouler(ctx: Ctx, marque: number) {
   const email = `annulations-${marque}@cabinet.test`;
   const invite = await inviterUnComptable(ctx, { email, nom: "Claire Essai" }, `${ADRESSE}/comptable/connexion`);
   assert.ok(invite.ok, JSON.stringify(invite));
-  await demanderUnCodeComptable(email, new Date());
-  await pool.query(`UPDATE codes_comptables SET empreinte = $1 WHERE email = $2`, [empreinteDuCode("424242", email, getEnv().authSecret), email]);
-  const entree = await entrerAvecLeCode(email, "424242", new Date());
-  assert.ok(entree.ok, JSON.stringify(entree));
+  const session = await entrer(email);
   const acces = (await accesDeLEntreprise(ctx)).personnes[0]!.id;
 
   const browser = await lancerNavigateur();
   try {
     const contexte = await browser.newContext({ ...ECRAN_DU_PATRON });
-    await contexte.addCookies([{ name: "cause-comptable", value: entree.jeton, url: `${ADRESSE}/comptable` }]);
+    await contexte.addCookies([{ name: "cause-comptable", value: session, url: `${ADRESSE}/comptable` }]);
     const page = await contexte.newPage();
 
     await test("en cours : la rangée compte l'annulation, et la dit sous les factures", async () => {

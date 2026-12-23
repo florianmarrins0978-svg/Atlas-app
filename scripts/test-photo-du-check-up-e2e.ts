@@ -8,6 +8,7 @@ import { pool } from "../src/server/db/client";
 import { ADRESSE } from "./_adresse";
 import { HAUTEUR_TICKET, LARGEUR_TICKET, photoDeTicket } from "./_photo-de-ticket";
 import { jourIso } from "../src/lib/jour";
+import { effacerLesDossiers } from "./_effacer-les-dossiers";
 
 /**
  * POUR MON COMPTABLE, LOT 5 — la photo prise depuis la ligne, et le ticket
@@ -66,7 +67,7 @@ async function main() {
   assert.match(base[0].nom, /^atlas_test/, "cette suite touche aux dossiers : elle refuse une autre base qu'une base d'essai");
 
   const nettoyer = async () => {
-    await pool.query(`DELETE FROM dossiers_comptables WHERE entreprise_id = $1 AND fichier_cle = 'e2e-photo'`, [entreprise]);
+    await effacerLesDossiers(`entreprise_id = $1 AND fichier_cle = 'e2e-photo'`, [entreprise]);
     await pool.query(`DELETE FROM mouvements_bancaires WHERE entreprise_id = $1 AND cle LIKE $2`, [entreprise, `${MARQUE}%`]);
     await pool.query(`DELETE FROM achats_tva WHERE entreprise_id = $1 AND fournisseur LIKE $2`, [entreprise, `${MARQUE}%`]);
   };

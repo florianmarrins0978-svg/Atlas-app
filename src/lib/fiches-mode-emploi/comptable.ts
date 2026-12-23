@@ -22,6 +22,9 @@ const NOTIFS = "src/app/Notifications.tsx";
 const BANQUE = "src/app/reglages/banque/page.tsx";
 const VIREMENT = "src/app/ReponseVirement.tsx";
 const COMPTES = "src/app/reglages/comptes/NumerosDeCompte.tsx";
+const FEUILLE_COMPTE = "src/components/atlas/FeuilleDuCompte.tsx";
+const PAR_FOURNISSEUR = "src/app/reglages/comptes/ParFournisseur.tsx";
+const CORRIGE = "src/app/termines/comptable/dossiers/CorrigeParMonComptable.tsx";
 const ACHATS = "src/app/termines/tva/AchatsTva.tsx";
 const FEUILLE = "src/app/termines/tva/FeuilleAchat.tsx";
 const PAYE_PAR = "src/app/termines/tva/PayePar.tsx";
@@ -172,7 +175,8 @@ export const FICHES_COMPTABLE: FicheModeEmploi[] = [
       "Puis choisissez la bonne.",
     reserve: "« Reprendre celle que dit la pièce » revient à la catégorie d'origine.",
     source: RELEVE,
-    preuves: ['aria-label="La catégorie de la ligne"', 'data-atlas="changer-la-categorie"', "Reprendre celle que dit la pièce"],
+    preuves: ['data-atlas="changer-la-categorie"', "Reprendre celle que dit la pièce"],
+    ailleurs: [{ source: "src/components/atlas/FeuilleDesCategories.tsx", preuves: ['aria-label="La catégorie de la ligne"'] }],
   },
   {
     id: "comptable-mauvais-ticket",
@@ -265,6 +269,21 @@ export const FICHES_COMPTABLE: FicheModeEmploi[] = [
     ],
   },
   {
+    id: "comptable-a-corrige",
+    ecran: "Mes dossiers justifiés",
+    ou: OU_RANGES,
+    intitule: "Voir ce que mon comptable a corrigé dans un dossier, et le remettre comme avant",
+    motsCles: ["corrige", "correction", "change", "modifie", "comptable", "remettre", "avant", "montant", "erreur"],
+    geste:
+      "En tête de « Mes dossiers », la carte verte dit qui a corrigé quoi. « Voir le ticket » ouvre sa photo ; " +
+      "« Remettre comme avant » rend la ligne telle qu'elle était.",
+    reserve:
+      "Si personne n'avait encore téléchargé le dossier, il est refait juste. Sinon il ne bouge plus, et la correction " +
+      "s'écrit dans le dossier suivant. La carte part quand vous arrêtez le suivant.",
+    source: CORRIGE,
+    preuves: ['data-atlas="corrige-par-mon-comptable"', "Voir le ticket", "Remettre comme avant"],
+  },
+  {
     id: "comptable-attestation",
     ecran: "Mes dossiers justifiés",
     ou: OU_RANGES,
@@ -326,7 +345,8 @@ export const FICHES_COMPTABLE: FicheModeEmploi[] = [
     motsCles: ["comptable", "voit", "entre", "connecte", "code", "telecharge", "journal", "lire", "cours", "reel", "fil"],
     geste:
       "Il reçoit un e-mail, l'ouvre, puis touche « Recevoir un code » : le code arrive par e-mail, sans mot de passe. " +
-      "Il lit vos dossiers arrêtés en PDF, Excel et FEC, sans rien modifier. Sous « Ce que votre comptable voit », " +
+      "Il lit vos dossiers arrêtés en PDF, Excel et FEC, et peut y corriger une ligne : vous le voyez en tête de « Mes dossiers ». " +
+      "Sous « Ce que votre comptable voit », " +
       "« Tout, au fil des jours » lui montre aussi le dossier en cours ; « Les dossiers arrêtés seulement », rien avant l'arrêt.",
     reserve:
       "Ni vos devis, ni vos chantiers, ni vos fiches clients. « Ce qui a été téléchargé », dans « Votre comptable », " +
@@ -339,7 +359,7 @@ export const FICHES_COMPTABLE: FicheModeEmploi[] = [
         preuves: [
           "Vos dossiers arrêtés, en PDF, Excel et FEC",
           "Ni vos devis, ni vos chantiers, ni vos fiches clients",
-          "Rien ne se modifie, rien ne s’envoie",
+          "Corriger une ligne arrêtée : vous le voyez dans Mes dossiers",
           "Ce qui a été téléchargé",
           "Ce que votre comptable voit",
           'titre="Tout, au fil des jours"',
@@ -436,11 +456,24 @@ export const FICHES_COMPTABLE: FicheModeEmploi[] = [
     intitule: "Changer le numéro de compte d'une catégorie",
     motsCles: ["numero", "compte", "plan", "comptable", "categorie", "pcg", "changer", "imputation"],
     geste:
-      "Ouvrez « Numéros de compte », touchez la catégorie, tapez le numéro, puis « Enregistrer ». " +
-      "« Reprendre le numéro proposé » revient à celui de Cause.",
+      "Ouvrez « Numéros de compte », touchez la catégorie, tapez le numéro et son intitulé, puis « Enregistrer ». " +
+      "« Reprendre celui de Cause » revient au numéro proposé.",
     reserve: "Le patron les change, la facturation les lit. Ils partent dans le PDF, l'Excel et le FEC.",
     source: COMPTES,
-    preuves: ["Enregistrer", "Reprendre le numéro proposé", "Revenir aux numéros proposés", "repris dans le PDF, l'Excel et le FEC."],
+    preuves: ["Revenir aux numéros proposés", "repris dans le PDF, l'Excel et le FEC."],
+    ailleurs: [{ source: FEUILLE_COMPTE, preuves: ["Enregistrer", "Reprendre celui de Cause", "Intitulé"] }],
+  },
+  {
+    id: "comptes-par-fournisseur",
+    ecran: "Numéros de compte",
+    ou: "Réglages, puis « Numéros de compte »",
+    intitule: "Oublier la catégorie que mon comptable a retenue pour un fournisseur",
+    motsCles: ["fournisseur", "retenu", "retenir", "toujours", "oublier", "categorie", "comptable", "seul"],
+    geste:
+      "Dans « Numéros de compte », sous « Par fournisseur », touchez le fournisseur, puis « Ne plus retenir ».",
+    reserve: "Elle ne sert qu'aux prochains tickets : ceux déjà rangés ne bougent pas.",
+    source: PAR_FOURNISSEUR,
+    preuves: ["Par fournisseur", 'data-atlas="ne-plus-retenir"'],
   },
   {
     id: "numeros-du-comptable",

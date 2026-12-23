@@ -32,8 +32,8 @@ function ceQueLAccesOuvre(voitEnCours: boolean): { oui: boolean; texte: string }
   return [
     { oui: true, texte: "Vos dossiers arrêtés, en PDF, Excel et FEC" },
     ...(voitEnCours ? [{ oui: true, texte: "Votre dossier en cours, à regarder" }] : []),
+    { oui: true, texte: "Corriger une ligne arrêtée : vous le voyez dans Mes dossiers" },
     { oui: false, texte: "Ni vos devis, ni vos chantiers, ni vos fiches clients" },
-    { oui: false, texte: "Rien ne se modifie, rien ne s’envoie" },
   ];
 }
 

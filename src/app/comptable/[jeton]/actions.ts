@@ -63,12 +63,16 @@ export async function poserVerdictAction(
  */
 export async function corrigerLaLigneAction(jeton: string, ligneId: string, correction: CorrectionDemandee): Promise<CorrectionRendue> {
   if (!(await cadenceTenue("verdict-comptable", jeton, LIMITES.verdictComptable, LIMITES.verdictComptableParSource))) return { ok: false, raison: TROP_D_APPUIS };
-  return corrigerDepuisSonEcran({ porte: parLeLien(jeton, new Date()), fermee: LIEN_FERME }, ligneId, correction);
+  const r = await corrigerDepuisSonEcran({ porte: parLeLien(jeton, new Date()), fermee: LIEN_FERME }, ligneId, correction);
+  if (r.ok) declarerLEcriture();
+  return r;
 }
 
 export async function direOuSEcritAction(jeton: string, ligneId: string, ailleurs: boolean): Promise<CorrectionRendue> {
   if (!(await cadenceTenue("verdict-comptable", jeton, LIMITES.verdictComptable, LIMITES.verdictComptableParSource))) return { ok: false, raison: TROP_D_APPUIS };
-  return direDepuisSonEcran({ porte: parLeLien(jeton, new Date()), fermee: LIEN_FERME }, ligneId, ailleurs);
+  const r = await direDepuisSonEcran({ porte: parLeLien(jeton, new Date()), fermee: LIEN_FERME }, ligneId, ailleurs);
+  if (r.ok) declarerLEcriture();
+  return r;
 }
 
 /**

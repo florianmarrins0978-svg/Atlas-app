@@ -33441,7 +33441,7 @@ faudrait savoir c'est une TVA à combien »*.
 | une part par TAUX, lue sur les lignes de la facture (`categoriesDeLaFacture`, le calcul de l'émission) | `LigneReleveTva.tauxTva` vaut TVA ÷ HT de la facture entière : 18 % sur 400 € à 20 % et 100 € à 10 %. Un taux qui n'existe pas ne se vérifie pas |
 | la ligne du relevé se RÉPARTIT, elle ne se recalcule pas (`ventilerParTaux`) | le montant au prorata du TTC de chaque taux, la TVA au prorata de la TVA de chaque taux, le centime restant au plus gros : la somme retombe sur `entreesDuReleve`, donc sur Ma TVA |
 | un règlement se répartit sur la facture APRÈS ses avoirs (`retirerLesAvoirs`) ; une ligne d'avoir aux débits, sur les lignes de L'AVOIR | un avoir sur la ligne à 10 % ne laisse plus croire que le client paie du 10 % |
-| le total de TVA vient de Ma TVA (`releve.totalTva`, `totalTvaDeductible`), pas d'une addition de la page | un seul chiffre pour une seule question (`CLAUDE.md` §3) |
+| le total de TVA vient de Ma TVA (`tvaDeLaPeriode`, §766), pas d'une addition de la page | un seul chiffre pour une seule question (`CLAUDE.md` §3) |
 | achat sans total ni taux : « non noté », et le total payé ne compte que ce qui est noté | un zéro silencieux rendrait un total juste à la calculette et faux sur les tickets |
 | `LigneMontant` prend un `lien` : le mot est un lien, le chiffre et son carré un bouton | sa retouche : *« la page doit s'ouvrir seulement si je clique sur le mot »*. Le repère reste sur la rangée, que les suites lisent en entier |
 | une seule pièce, `TableauCalculette`, pour les deux pages | deux tableaux finiraient par ne plus s'additionner de la même façon |
@@ -44245,7 +44245,7 @@ recevait que les lignes et les ventes ; il reçoit maintenant
 `annulationsAuRegistre` (`src/lib/annulations-au-registre.ts`), tirées de la
 même liste que les écritures : ce que le FEC n'écrit pas ne s'y lit pas. Chaque
 rangée dit le nom du règlement par la règle de la facture, sans le taux d'un
-acompte du devis (`nomsDesReglements`), son moyen, le dossier arrêté qui l'avait rangé, le compte, et ce que la facture
+acompte du devis, son moyen, le dossier arrêté qui l'avait rangé, le compte, et ce que la facture
 doit à la fin du dossier (`resteALaFin`). « Encaissé », en première page, en baisse
 (sa réponse du 22 décembre : « 1 ok ») : il reste ce que le FEC porte au
 client, et passe sous zéro quand un dossier annule plus qu'il ne reçoit.
@@ -44876,3 +44876,47 @@ c'est elle qui rend la taxe due.
 **Limite.** Ma TVA déduit à la date de la facture, comme avant ce lot. Pour une
 prestation de services dont le fournisseur est aux encaissements, la TVA ne se
 déduit qu'au paiement : l'appli ne sait pas quel est le régime du fournisseur.
+
+## §766 : La comptable corrige une ligne, et ce qui change dans un dossier arrêté s'écrit au suivant
+
+Sa demande du 23 décembre 2026 : *« Elle peut cliquer sur les lignes pour
+modifier les intitulés ou les chiffres [...] et également le sauvegarder pour
+que les prochaines fois, le dossier se remplisse avec ces intitulés »*, et *« je
+veux pas de doublon, pas de rustine, tout corriger à la racine »*. Ses choix A
+et A sur `appli/soignee/la-comptable-corrige.html`.
+`docs/lot-la-comptable-corrige.md`, migrations 0258 et 0259.
+
+**La racine.** Un achat corrigé après l'arrêt changeait à l'écran et dans Ma
+TVA, et dans aucun FEC : l'ancien montant était écrasé, rien ne gardait ce que
+le dossier avait écrit. Quatre refus à côté de la règle en protégeaient une
+partie (retirer un double, changer de date, de moyen, de catégorie). Ils sont
+partis : la trace les remplace.
+
+| | |
+|---|---|
+| la trace | `enRectifiant` (`src/server/repositories/rectifications.ts`) lit ce que les entrées touchées écrivent avant le geste et après, et garde les deux (`rectifications.avant`, `.apres`, un `EtatEcrit`). Le patron, « En double ? », « Payé par », la comptable : un seul passage |
+| le dossier suivant | écrit la différence, compte par compte, en opérations diverses, « Correction de… » ou « Retrait de… » (`rectificationsEcrites`). Rien quand elle a répondu « Déjà fait dans mon logiciel » (`ailleurs_le`) |
+| les fichiers | tant que personne ne les a emportés, les trois se refont avec la correction (`dossiers_refaits`, une seule version, jamais réécrite) ; sinon ils ne bougent plus. `sortirLeDossier` est la seule porte de sortie et date la première (`sorti_le`) ; les dossiers d'avant la 0259 sont tenus pour sortis |
+| ce qu'elle corrige | `ceQuiSeCorrige` (`src/lib/corriger-une-ligne.ts`), sorte de ligne par sorte de ligne : le montant de la banque jamais, une facture émise jamais (un avoir). L'écran le montre et le serveur le refuse par la même règle |
+| une fois pour toutes | « Toujours pour Garage du Pont » (`categories_retenues`), que le ticket suivant et la ligne de banque prennent seuls ; le numéro et l'intitulé d'un compte valent pour toute la catégorie (`entreprises.intitules_comptes`) |
+| chez le patron | la carte verte en tête de Mes dossiers (`cartesDuComptable`), « Remettre comme avant », qui oublie aussi le « Toujours » posé avec ; « Par fournisseur » dans Numéros de compte |
+
+**Ma TVA suit le FEC** (`src/lib/tva-des-achats.ts`). Elle relisait la valeur du
+jour : corriger un ticket d'un mois arrêté changeait une TVA déjà déclarée, et
+la différence ne se déclarait nulle part. Un achat compte au mois du dossier qui
+l'écrit ; ce qu'une correction change se compte au jour du geste, sur sa ligne,
+« Corrigé le 23 décembre » ; un ticket ajouté après l'arrêt de son mois se
+compte au jour où il entre. `tvaDeLaPeriode` est la seule addition, pour Ma TVA,
+ses deux calculettes et la carte de Terminés, qui déduisait la TVA autoliquidée
+sans la compter due.
+
+**L'attestation** cite l'empreinte des fichiers qu'elle signe : signer les fait
+sortir. Une ligne corrigée ou retirée après la signature la rend périmée
+(`derniereAttestation` lit la dernière correction).
+
+**Limites.** Une correction faite avant la 0258 n'a pas laissé de trace : le
+dossier suivant ne la rattrape pas. Un règlement de client retiré ou noté après
+l'arrêt change encore le mois passé de Ma TVA (sa planche du 26 septembre 2026
+le barre et l'explique), quand le FEC l'écrit au dossier suivant (§752) : le
+même alignement est à lui proposer. Dans le dossier en cours, la comptable lit
+et ne corrige pas.

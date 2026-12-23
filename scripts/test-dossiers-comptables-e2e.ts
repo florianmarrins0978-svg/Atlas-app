@@ -10,6 +10,7 @@ import { exerciceDuJour } from "../src/lib/exercice";
 import { jourDuPatron } from "./_jour-e2e";
 import { adresseDeLApercu } from "../src/lib/apercu-du-dossier";
 import { jourEtMois } from "../src/lib/jour";
+import { effacerLesDossiers } from "./_effacer-les-dossiers";
 
 /**
  * POUR MON COMPTABLE, LOT 3 — arrêter le dossier, et « Mes dossiers justifiés ».
@@ -84,7 +85,7 @@ async function main() {
 
   const nettoyer = async () => {
     await pool.query(`DELETE FROM bilans_comptables WHERE entreprise_id = $1`, [entreprise]);
-    await pool.query(`DELETE FROM dossiers_comptables WHERE entreprise_id = $1`, [entreprise]);
+    await effacerLesDossiers(`entreprise_id = $1`, [entreprise]);
     await pool.query(`DELETE FROM mouvements_bancaires WHERE entreprise_id = $1 AND cle LIKE $2`, [entreprise, `${MARQUE}%`]);
   };
   await nettoyer();

@@ -9,6 +9,7 @@ import { enregistrerObjet } from "../src/server/storage";
 import { jourIso } from "../src/lib/jour";
 import { lendemain } from "../src/lib/pour-mon-comptable";
 import { allerALAnnee } from "./_choix-annee";
+import { effacerLesDossiers } from "./_effacer-les-dossiers";
 
 /**
  * L'ACCÈS DU COMPTABLE, LOT A — le parcours des DEUX côtés, dans un vrai
@@ -82,7 +83,7 @@ async function main() {
     // Tous les dossiers du compte de démonstration, pas seulement le sien : la
     // liste de la comptable s'ouvre sur l'exercice le plus récent, et un
     // dossier laissé par une autre suite y cacherait celui de 2019.
-    await pool.query(`DELETE FROM dossiers_comptables WHERE entreprise_id = $1`, [entreprise]);
+    await effacerLesDossiers(`entreprise_id = $1`, [entreprise]);
     await pool.query(`UPDATE entreprises SET comptable_voit_en_cours = true WHERE id = $1`, [entreprise]);
   };
   await nettoyer();
@@ -327,7 +328,7 @@ async function main() {
         assert.equal(await c.locator('[data-atlas="en-cours"]').count(), 0);
         assert.equal(await c.locator('[data-atlas="exercice-2019"]').getAttribute("aria-current"), "page");
       } finally {
-        await pool.query(`DELETE FROM dossiers_comptables WHERE id = $1`, [(r[0] as { id: string }).id]);
+        await effacerLesDossiers(`id = $1`, [(r[0] as { id: string }).id]);
       }
     });
 

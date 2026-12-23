@@ -55,8 +55,9 @@ import type { Ctx } from "./context";
  *
  * **Ses lectures se font en transaction `READ ONLY`** : l'isolation ordinaire
  * autorise l'écriture dans l'entreprise posée, et c'est Postgres, pas la
- * vigilance du code, qui garantit que rien ne se modifie. Seul le
- * téléchargement écrit, et seulement sa ligne de journal.
+ * vigilance du code, qui garantit que rien ne se modifie. Écrivent : le
+ * téléchargement, sa seule ligne de journal ; et ce qu'elle fait d'un dossier
+ * arrêté, verdict, correction, renvoi, signature (`parLeCabinet`).
  */
 
 export type Refus = { ok: false; raison: string };

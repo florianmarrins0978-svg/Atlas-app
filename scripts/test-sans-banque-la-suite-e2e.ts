@@ -14,6 +14,7 @@ import { listerDossiers } from "../src/server/repositories/dossiers-comptables";
 import { creerLienComptable, dossierParJeton, poserVerdictParJeton } from "../src/server/repositories/verification-comptable";
 import { ajouterDevisRecu, creerSociete, poserTotauxDuDevisRecu } from "../src/server/repositories/fournisseurs-partenaires";
 import { enregistrerObjet } from "../src/server/storage";
+import { effacerLesDossiers } from "./_effacer-les-dossiers";
 
 /**
  * SANS BANQUE, LA SUITE : ses choix du 21 décembre 2026 sur la planche
@@ -108,7 +109,7 @@ async function main() {
   // Le dossier part avec ses verdicts et ses liens (clés étrangères en
   // cascade) ; un achat effacé emporte le verdict posé sur lui.
   const nettoyer = async () => {
-    await pool.query(`DELETE FROM dossiers_comptables WHERE entreprise_id = $1 AND du = '2025-06-01'`, [entreprise]);
+    await effacerLesDossiers(`entreprise_id = $1 AND du = '2025-06-01'`, [entreprise]);
     await pool.query(`DELETE FROM achats_tva WHERE entreprise_id = $1 AND fournisseur LIKE $2`, [entreprise, `${MARQUE}%`]);
     await pool.query(`DELETE FROM devis_recus WHERE entreprise_id = $1 AND societe_id IN (SELECT id FROM societes_achat WHERE entreprise_id = $1 AND nom LIKE $2)`, [entreprise, `${MARQUE}%`]);
     await pool.query(`DELETE FROM societes_achat WHERE entreprise_id = $1 AND nom LIKE $2`, [entreprise, `${MARQUE}%`]);

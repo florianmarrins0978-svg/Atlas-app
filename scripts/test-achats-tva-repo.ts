@@ -191,7 +191,9 @@ async function main() {
     const vol = await achatsRepo.completerRepasAchat(B, a!.id, {
       avecQui: "X", pourquoi: "Y", justificatif: true,
     });
-    assert.deepEqual(vol, { ok: false, raison: "Ce repas n'a pas pu être complété." });
+    assert.equal(vol.ok, false);
+    const [intact] = (await achatsRepo.listerAchatsTva(A, "2026-07-07", "2026-07-07"));
+    assert.deepEqual([intact!.avecQui, intact!.tvaDeductible], [null, a!.tvaDeductible]);
   });
 
   await test("Seul un repas d'affaires se complète", async () => {
