@@ -3,8 +3,14 @@ import {
   compteDuPaiement,
   ecritureDeLaLigne,
   ecritureDuTicket,
+  entreeSeuleDuTicket,
+  etaitAPayer,
+  ouLePaiementEstEcrit,
   paiementEnMots,
+  paiementQuiPasse,
+  payeHorsDeSonDossier,
   payeParADemander,
+  resteAPayer,
   ticketDuDossier,
   ticketRange,
   ouLAchatEstEcrit,
@@ -29,7 +35,11 @@ import type { LigneComptable } from "../src/lib/dossier-du-comptable";
 //     la dette reste ouverte et non lettrée ;
 //   · une ligne qui paie un ticket d'un autre dossier n'est pas une charge ;
 //   · « Payé par » se demande après coup sous le ticket qui ne le dit pas
-//     (son choix A du 21 décembre), tant que rien d'autre ne le dit.
+//     (son choix A du 21 décembre), tant que rien d'autre ne le dit ;
+//   · « Pas encore payé » (sa demande du 23 décembre 2026) : la facture entre
+//     au dossier de sa date comme une somme due ; dite payée plus tard, son
+//     paiement s'écrit une fois, dans le dossier de ce jour-là, et l'ancien,
+//     relu, ne bouge pas.
 
 let passed = 0;
 let failed = 0;
@@ -50,6 +60,8 @@ const ticket = (t: Partial<TicketAPlacer> & Pick<TicketAPlacer, "dateAchat">): T
   saisiLe: jour(t.dateAchat),
   aUnTotal: true,
   moyen: null,
+  aPayer: false,
+  regle: null,
   ligne: null,
   ...t,
 });
@@ -192,6 +204,119 @@ async function main() {
     assert.equal(ticketRange(payeSeulement, [novembreNeuf], fenetreDe), true, "la ligne rangée qui le paie le laisse s'effacer");
   });
 
+  // Décembre arrêté le 3 janvier ; janvier en cours.
+  const decembreRange: ArretDesAchats = { du: "2026-12-01", au: "2026-12-31", arreteLe: jour("2027-01-03"), parLaPiece: true };
+  const deux = [novembreNeuf, decembreRange];
+  const janvier = fenetreDuDossierEnCours(jour("2027-01-20"), deux);
+  const decembreRelu = fenetreDuDossierRange(decembreRange, deux);
+  const fenetreDesDeux = (a: ArretDesAchats) => fenetreDuDossierRange(a, deux);
+
+  await test("« Pas encore payé » : la facture entre au dossier comme une somme due, et la question ne revient pas", () => {
+    const t = ticket({ dateAchat: "2026-12-10", aPayer: true });
+    const f = decembre([novembreNeuf]);
+    assert.deepEqual(entreeSeuleDuTicket(t, f, [novembreNeuf]), { jour: "2026-12-10", ecrit: "achat", paiement: null });
+    assert.equal(payeParADemander(t, false), false);
+    assert.equal(resteAPayer(t), true);
+    assert.equal(etaitAPayer(t, f), true);
+    assert.equal(paiementEnMots(t, f), "Pas encore payé");
+    // Sa ligne de banque la paie sans qu'il dise rien.
+    assert.equal(resteAPayer({ ...t, ligne: { jour: "2026-12-15", saisiLe: jour("2026-12-16") } }), false);
+  });
+
+  await test("Payée après l'arrêt : l'achat reste en décembre, dû ; le paiement s'écrit en janvier, et nulle part ailleurs", () => {
+    const t = ticket({ dateAchat: "2026-12-10", moyen: "virement", regle: { jour: "2027-01-15", saisiLe: jour("2027-01-15") } });
+    assert.deepEqual(entreeSeuleDuTicket(t, decembreRelu, deux), { jour: "2026-12-10", ecrit: "achat", paiement: null });
+    assert.equal(paiementEnMots(t, decembreRelu), "Pas encore payé", "le dossier arrêté, relu, ne dit plus ce que son PDF disait");
+    assert.deepEqual(entreeSeuleDuTicket(t, janvier, deux), { jour: "2027-01-15", ecrit: "paiement", paiement: "banque" });
+    assert.equal(paiementEnMots(t, janvier), "Payé par virement, achat du 10/12/2026");
+    assert.equal(etaitAPayer(t, janvier), false);
+    assert.equal(ouLAchatEstEcrit(t, deux, fenetreDesDeux)?.arret, decembreRange);
+    assert.equal(ouLePaiementEstEcrit(t, deux, fenetreDesDeux), null, "janvier n'est pas arrêté");
+    // Janvier arrêté à son tour : février ne la reprend pas.
+    const janvierRange: ArretDesAchats = { du: "2027-01-01", au: "2027-01-31", arreteLe: jour("2027-02-02"), parLaPiece: true };
+    const trois = [...deux, janvierRange];
+    assert.equal(entreeSeuleDuTicket(t, fenetreDuDossierEnCours(jour("2027-02-10"), trois), trois), null);
+    assert.equal(ouLePaiementEstEcrit(t, trois, (a) => fenetreDuDossierRange(a, trois)), janvierRange);
+    assert.equal(ouLAchatEstEcrit(t, trois, (a) => fenetreDuDossierRange(a, trois))?.arret, decembreRange, "le dossier du paiement passe pour celui de l'achat");
+  });
+
+  await test("Payée fin décembre mais dite après l'arrêt : le paiement va au dossier suivant, à son jour", () => {
+    const t = ticket({ dateAchat: "2026-12-10", moyen: "especes", regle: { jour: "2026-12-28", saisiLe: jour("2027-01-08") } });
+    assert.equal(entreeSeuleDuTicket(t, decembreRelu, deux)?.paiement, null);
+    assert.deepEqual(entreeSeuleDuTicket(t, janvier, deux), { jour: "2026-12-28", ecrit: "paiement", paiement: "caisse" });
+  });
+
+  await test("Payée dans le même dossier : une seule entrée, au jour du paiement", () => {
+    const t = ticket({ dateAchat: "2026-12-10", moyen: "cheque", regle: { jour: "2026-12-18", saisiLe: jour("2026-12-18") } });
+    const f = decembre([novembreNeuf]);
+    assert.deepEqual(entreeSeuleDuTicket(t, f, [novembreNeuf]), { jour: "2026-12-18", ecrit: "achat", paiement: "banque" });
+    assert.equal(paiementEnMots(t, f), "Payé par chèque");
+  });
+
+  await test("Hors de tout dossier, un paiement se sait d'un achat déjà rangé, dit à la main ou lu à la banque", () => {
+    const regle = (j: string) => ({ jour: j, saisiLe: jour(j) });
+    const ailleurs = (t: TicketAPlacer) => payeHorsDeSonDossier(t, deux, fenetreDesDeux);
+    // Rangé en décembre, payé en janvier.
+    assert.equal(ailleurs(ticket({ dateAchat: "2026-12-10", moyen: "virement", regle: regle("2027-01-05") })), true);
+    assert.equal(ailleurs(ticket({ dateAchat: "2026-12-10", moyen: null, aPayer: true, ligne: { jour: "2027-01-05", saisiLe: jour("2027-01-05") } })), true);
+    // Payé dans le dossier qui l'a écrit, encore dû, ou dans le dossier en cours : il garde sa catégorie.
+    assert.equal(ailleurs(ticket({ dateAchat: "2026-12-10", moyen: "virement", regle: regle("2026-12-18") })), false);
+    assert.equal(ailleurs(ticket({ dateAchat: "2026-12-10", moyen: "carte", ligne: { jour: "2026-12-11", saisiLe: jour("2026-12-11") } })), false);
+    assert.equal(ailleurs(ticket({ dateAchat: "2026-12-10", moyen: null, aPayer: true })), false);
+    assert.equal(ailleurs(ticket({ dateAchat: "2027-01-03", moyen: "virement", regle: regle("2027-01-05") })), false);
+  });
+
+  await test("D'avant le tout premier dossier et payée dans celui-ci : le paiement porte l'achat, que personne n'écrira", () => {
+    const t = ticket({ dateAchat: "2026-10-20", moyen: "virement", regle: { jour: "2026-12-12", saisiLe: jour("2026-12-12") } });
+    const f = decembre([novembreNeuf]);
+    assert.deepEqual(entreeSeuleDuTicket(t, f, [novembreNeuf]), { jour: "2026-12-12", ecrit: "charge", paiement: "banque" });
+    const e = fec([achat({ achat: false, pieceDate: "2026-10-20", sansLigne: { paiement: "caisse", apport: 2000 } })]);
+    assert.ok(ecrituresEquilibrees(e).ok);
+    assert.equal(solde(e, "601"), 10000);
+    assert.equal(solde(e, "530"), -10000);
+    assert.equal(solde(e, "108"), -2000);
+    assert.equal(solde(e, "401"), 0);
+  });
+
+  await test("Sa ligne de banque après « Je l'ai payée » : elle paie si le dossier est encore ouvert, elle n'écrit rien s'il est arrêté", () => {
+    const t = ticket({ dateAchat: "2026-12-10", moyen: "virement", regle: { jour: "2027-01-15", saisiLe: jour("2027-01-15") }, ligne: { jour: "2027-01-16", saisiLe: jour("2027-01-17") } });
+    assert.equal(entreeSeuleDuTicket(t, janvier, deux), null, "la ligne et la parole paient toutes les deux");
+    assert.equal(ecritureDeLaLigne(t, janvier, deux), "paiement");
+    const janvierRange: ArretDesAchats = { du: "2027-01-01", au: "2027-01-31", arreteLe: jour("2027-02-02"), parLaPiece: true };
+    const trois = [...deux, janvierRange];
+    const enFevrier = { ...t, ligne: { jour: "2027-02-01", saisiLe: jour("2027-02-03") } };
+    assert.equal(ecritureDeLaLigne(enFevrier, fenetreDuDossierEnCours(jour("2027-02-10"), trois), trois), "deja-paye");
+    // Toujours à payer : sa ligne de janvier la paie.
+    assert.equal(ecritureDeLaLigne({ ...t, moyen: null, regle: null, aPayer: true }, janvier, deux), "paiement");
+  });
+
+  await test("Un double tranché : celui qui reste prend le paiement de l'autre, sans toucher au dossier où il était dû", () => {
+    const maintenant = jour("2027-01-20");
+    const a = { fige: false, peutAttendre: true, maintenant };
+    const due = ticket({ dateAchat: "2026-12-10", aPayer: true });
+    const parCarte = ticket({ dateAchat: "2026-12-15", moyen: "carte" });
+    assert.deepEqual(paiementQuiPasse(due, parCarte, { ...a, fige: true }), { moyen: "carte", aPayer: false, regle: { jour: "2026-12-15", saisiLe: maintenant } });
+    assert.deepEqual(paiementQuiPasse(due, { ...parCarte, dateAchat: "2026-12-01" }, a)?.regle?.jour, "2026-12-10", "payée avant sa date, la base la refuserait");
+    assert.equal(paiementQuiPasse(due, due, a), null);
+    const muet = ticket({ dateAchat: "2026-12-10" });
+    assert.deepEqual(paiementQuiPasse(muet, parCarte, a), { moyen: "carte", aPayer: false, regle: null });
+    assert.deepEqual(paiementQuiPasse(muet, due, a), { moyen: null, aPayer: true, regle: null });
+    assert.equal(paiementQuiPasse(muet, due, { ...a, peutAttendre: false }), null);
+    assert.equal(paiementQuiPasse(muet, parCarte, { ...a, fige: true }), null);
+    assert.equal(paiementQuiPasse(parCarte, muet, a), null);
+  });
+
+  await test("FEC d'une facture d'un dossier d'avant dite payée : 401 contre le compte de son moyen, sans charge", () => {
+    const paie = achat({ ref: "A 002", libelle: "Payé en espèces, achat du 10/12/2026", cle: "fournisseurs", compte: "401", ht: 12000, tva: 0, compteTva: null, achat: false, sansLigne: { paiement: "caisse", apport: 2000 }, piecePayee: { dejaEcrit: false } });
+    const e = fec([paie]);
+    assert.ok(ecrituresEquilibrees(e).ok);
+    assert.equal(solde(e, "401"), 12000);
+    assert.equal(solde(e, "530"), -10000);
+    assert.equal(solde(e, "108"), -2000);
+    assert.equal(solde(e, "601"), 0);
+    assert.ok(e.every((x) => x.lettre === ""), "lettré sans l'achat, qui est dans un autre dossier");
+  });
+
   await test("FEC d'un ticket seul payé par carte : achat au 401, puis 401 contre 512, lettrés, équilibrés", () => {
     const e = fec([achat({ sansLigne: { paiement: "banque", apport: 0 } })]);
     assert.ok(ecrituresEquilibrees(e).ok);
@@ -257,6 +382,12 @@ async function main() {
     const onglet = (nom: string) => feuilles.find((f) => f.nom === nom)!.lignes.slice(1, -1).map((r) => (r[0] as { v: string }).v);
     assert.deepEqual(onglet("Achats"), ["A 001"]);
     assert.deepEqual(onglet("Banque").length, 1);
+    assert.deepEqual(feuilles.map((f) => f.nom), ["Ventes", "Achats", "Banque", "Comptes"]);
+    // Dite payée sans sa ligne : ni un achat, ni une ligne de banque.
+    const dite = { ...paie, ref: "A 003", libelle: "Payé par virement, achat du 10/12/2026", sansLigne: { paiement: "banque" as const, apport: 0 } };
+    const avec = feuillesDuDossier({ ventes: [], lignes: [seul, dite], ecritures: fec([seul, dite]), comptes: { ...COMPTES, tvaImmobilisations: "44562" }, compteDesVentes: "706", pageDe: {}, compteDe: () => "" });
+    assert.deepEqual(avec.map((f) => f.nom), ["Ventes", "Achats", "Banque", "Factures payées", "Comptes"]);
+    assert.deepEqual(avec.map((f) => f.lignes.length), [2, 3, 2, 3, avec[4]!.lignes.length]);
   });
 
   console.log(`\n${passed} réussi(s), ${failed} échoué(s)`);

@@ -137,6 +137,6 @@ trouvailles, chacune relue dans le code.
 | | Qui tranche |
 |---|---|
 | La batterie, puis `main`. Rien n'est chez lui avant | lui, son go |
-| Une facture de fournisseur **pas encore payée** : elle attend « Payé par » et retient l'arrêt du dossier, faute de réponse juste. Proposé : une réponse « Pas encore payée », la dette au fournisseur restant ouverte (une planche, puis une migration) | lui |
+| Une facture de fournisseur **pas encore payée** n'avait aucune réponse juste à donner | tranché le 23 décembre 2026, codé : `docs/lot-pas-encore-paye.md` |
 | Aucun écran ne corrige ni n'efface un achat ordinaire : un montant mal lu et validé reste, un « Payé par » touché de travers aussi | lui, sur planche |
 | Deux factures identiques déposées à deux jours différents, un même ticket lu sous deux dates, et la TVA d'un doublon comptée jusqu'à sa réponse | limites écrites dans `TODO.md` |

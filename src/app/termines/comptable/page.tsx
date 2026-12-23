@@ -28,10 +28,12 @@ import { liaisonDeLEntreprise } from "@/server/repositories/banque";
 import { facturesARapprocher } from "@/server/banque/questions";
 import { dossierEnCours } from "@/server/repositories/dossiers-comptables";
 import {
+  facturesAPayer,
   facturesRecuesLibres,
   ligneAJustifier,
   premierJourDuReleve,
   pointDuReleve,
+  pourLeCheckUp,
   releveDesJours,
   releveDuDossier,
   ticketsLibres,
@@ -39,7 +41,7 @@ import {
 } from "@/server/repositories/pour-mon-comptable";
 import { reglementEnLigne } from "@/lib/dossier-du-comptable";
 import DossierEnCours, { type Periode } from "./DossierEnCours";
-import { carteDeLaLigne, facturesAffichees, type ARegarder } from "./a-regarder";
+import { carteDeLaLigne, cartesAPayer, facturesAffichees, type ARegarder } from "./a-regarder";
 import { garderLaPage } from "@/server/garde-page";
 import { getEntreprise } from "@/server/repositories/entreprises";
 import { MAX_SALARIES } from "@/lib/equipes";
@@ -87,10 +89,11 @@ export default async function PageDossierEnCours() {
   // année comptée sur 90 jours ne se dit pas « l'année ».
   const annee = au.slice(0, 4);
   const debutAnnee = debutCouvert(`${annee}-01-01`, await premierJourDuReleve(ctx));
-  const [releveAnnee, tickets, factures, enAttente, entreprise, patron] = await Promise.all([
+  const [releveAnnee, tickets, factures, aPayer, enAttente, entreprise, patron] = await Promise.all([
     releveDesJours(ctx, debutAnnee, au),
     ticketsLibres(ctx, debutDesTickets(du, lignes), au),
     facturesRecuesLibres(ctx),
+    facturesAPayer(ctx),
     facturesARapprocher(ctx),
     getEntreprise(ctx),
     estProprietaire(ctx),
@@ -112,6 +115,7 @@ export default async function PageDossierEnCours() {
     categorie: categorieDeLaLigne({ sens: l.sens, libelle: l.libelle, natureDuTicket: l.ticket?.nature ?? null, justification: l.justification }),
     aJustifier: ligneAJustifier(l),
     ticketPerdu: l.justification === "ticket_perdu",
+    paiementAPart: l.paiementAPart,
   });
   // L'état (« 6 à justifier ») ne se dit que dans le dossier : c'est lui seul
   // que le comptable reçoit, et une ligne de février déjà partie n'attend rien.
@@ -137,7 +141,7 @@ export default async function PageDossierEnCours() {
   const sansPiece = lignes.filter((l) => l.sens === "sortie" && l.justification === null);
   const verdicts = checkUp(
     sansPiece.map((l) => ({ id: l.id, jour: l.jour, montant: l.montant })),
-    tickets.map((t) => ({ id: t.id, dateAchat: t.dateAchat, totalTtc: t.totalTtc }))
+    tickets.map(pourLeCheckUp)
   );
   const aRegarder: ARegarder[] = [
     ...[...sansPiece].reverse().map((l) => {
@@ -206,6 +210,7 @@ export default async function PageDossierEnCours() {
           totalDossier={{ sorties: totalSigne(totalDossier.sorties, "sortie"), entrees: totalSigne(totalDossier.entrees, "entree") }}
           annee={vueAnnee}
           aRegarder={aRegarder}
+          aPayer={cartesAPayer(aPayer)}
           factures={facturesAffichees(factures)}
           joursTravailles={joursTravailles}
           votreComptable={votreComptable}

@@ -6,6 +6,10 @@ ajustements de test ne figurent pas ici : `git log` les porte déjà.
 Format : le plus récent en tête.
 
 ---
+## 2026-12-23
+
+- **« Pas encore payé » : une facture de fournisseur entre au dossier avant d'être payée** (sa demande : *« Rajoute-moi juste un bouton pas encore payé »* ; `docs/lot-pas-encore-paye.md`, `ARCHITECTURE.md` §765, migration 0257). Depuis la veille, un achat sans mode de paiement retenait l'arrêt du dossier, et une facture à trente jours n'avait aucune réponse juste. Elle entre maintenant comme une somme due et attend sous « À payer ». Le jour où il touche « Je l'ai payé », le paiement s'écrit dans le dossier de ce jour, avec la facture à côté, et le dossier arrêté ne bouge pas.
+
 ## 2026-12-22
 
 - **Le même ticket scanné deux fois se voit, et rien n'entre au dossier sans son mode de paiement** (sa plainte : *« il y a 2 fois le même ticket qui a été ajouté [...] Et il y en a un où je n'ai pas sélectionné le mode de paiement et il est quand même passé »* ; `docs/lot-ticket-en-double-et-paye-par.md`, `ARCHITECTURE.md` §764). « En double ? » ne comparait qu'une facture déposée ; deux tickets du même jour et du même montant la posent maintenant, dans Ma TVA et dans « Pour mon comptable ». Un achat ne s'ajoute plus sans « Payé par », et ceux déjà entrés sans lui attendent sous « À justifier », où un appui les règle : hors des trois fichiers, et le dossier ne s'arrête pas avant. Même défaut corrigé côté clients : un règlement noté depuis une ligne de banque qui ne dit pas son moyen le demande, aucune porte n'accepte plus un règlement sans lui, et « Règlement reçu » sur la facture en cours demande le moyen au lieu de poser « Chèque » d'office. Ce que ça évite : une TVA déduite deux fois, et une dépense sans contrepartie dans le FEC.

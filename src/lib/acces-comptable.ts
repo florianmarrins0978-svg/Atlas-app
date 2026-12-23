@@ -4,6 +4,7 @@ import { nombreAccorde } from "@/lib/accord";
 import { nombreEcrit } from "@/lib/chiffre-saisi";
 import { fournisseurDeLaPiece, motDeLaPiece, nomChezLeComptable, rienAArreter, titreDeLaPiece, titreDeLEntree, type PieceDeLaLigne } from "@/lib/pour-mon-comptable";
 import type { RangDuRegistre } from "@/lib/dossier-du-comptable";
+import type { AchatDAilleurs } from "@/lib/achats-par-la-piece";
 import { enEuros } from "@/lib/euros";
 import { exerciceDuJour, finDExerciceEnMots } from "@/lib/exercice";
 import { duJourAuJourEnEntier, jourDeLettre, jourEtMois } from "@/lib/jour";
@@ -190,7 +191,7 @@ export function estUneRangee(valeur: unknown): valeur is RangeeEnCours {
  * banque, ou un ticket qu'il écrit seul (`origine`, sa règle du 20 décembre
  * 2026). Le serveur dit si elle attend sa pièce (`ligneAJustifier`), si elle a
  * un fichier à montrer (`pieceDeLaLigne`), et si elle ne fait que payer un
- * achat qu'un autre dossier a écrit (`paieUnAchatDAilleurs`).
+ * achat qu'un autre dossier a écrit (`achatDAilleurs`).
  */
 export type LigneEnCours = PieceDeLaLigne & {
   id: string;
@@ -201,7 +202,7 @@ export type LigneEnCours = PieceDeLaLigne & {
   aJustifier: boolean;
   piece: boolean;
   origine: "banque" | "ticket";
-  paieUnAchatDAilleurs: boolean;
+  achatDAilleurs: AchatDAilleurs;
 };
 
 /**
@@ -218,8 +219,8 @@ const signe = (l: Pick<LigneEnCours, "sens" | "montant">) => `${l.sens === "entr
  * Les trois rangées. **Les ventes sont celles du registre du dossier**
  * (`registreDesVentes`) : celles de sa période, puis les factures d'avant
  * qu'un client a payées pendant lui, qui disent quand. **Les achats sont ses
- * pièces**, entrées seules ou avec leur ligne, jamais celle qu'un autre dossier
- * a écrite ; **la banque, ses seules lignes de banque**. Et **la pièce d'une
+ * pièces**, entrées seules ou avec leur ligne, et la facture d'un dossier
+ * d'avant qu'il a dite payée dans celui-ci, avec sa pièce ; **la banque, ses seules lignes de banque**. Et **la pièce d'une
  * ligne porte le mot du lien privé** (`motDeLaPiece`) : ce qu'elle lit en cours
  * est ce qu'elle recevra à l'arrêt, sous les mêmes noms.
  *
@@ -252,7 +253,9 @@ export function rangsDuDossierEnCours(a: { lignes: readonly LigneEnCours[]; vent
     })),
   ];
   const achats = a.lignes
-    .filter((l) => l.sens === "sortie" && !l.paieUnAchatDAilleurs)
+    // Une facture d'avant, payée d'ici : sa ligne de banque le dit dans sa
+    // rangée ; dite payée sans elle, il n'y a que la sienne pour le dire.
+    .filter((l) => l.sens === "sortie" && (l.achatDAilleurs === null || l.origine === "ticket"))
     .filter((l) => (l.justification === "ticket" && l.ticket) || (l.justification === "facture" && l.factureRecue) || (l.justification === "facture_hors_atlas" && l.pieceJointe))
     .map((l) => {
       // Un ticket entré seul dit comment il a été payé (son choix B du

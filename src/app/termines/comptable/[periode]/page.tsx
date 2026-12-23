@@ -143,9 +143,11 @@ export default async function PageReleve({ params }: { params: Promise<{ periode
 /**
  * La catégorie du comptable de la ligne : celle qu'il a choisie, sinon celle
  * que sa pièce dit. Un paiement de client n'en choisit pas : sa facture le range.
+ * Celui d'un achat qu'un dossier arrêté a écrit non plus : l'achat y a la sienne.
  * Un ticket entré seul se range comme une ligne (son choix du 21 décembre 2026).
  */
 function comptaDe(l: LigneDuReleve, numero: (cle: CleCompta) => string): LigneAffichee["compta"] {
+  if (l.paiementAPart === "paye") return null;
   const cle = categorieDeLaLigneComptable({
     sens: l.sens,
     justification: l.justification,

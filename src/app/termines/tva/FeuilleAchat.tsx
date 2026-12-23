@@ -14,6 +14,7 @@ import {
   tauxSaisi,
   NATURES_ACHAT,
   PAIEMENT_A_DIRE,
+  PAS_ENCORE_PAYE,
   recuperation,
   lireLeChampDuTicket,
   refusDuTicket,
@@ -22,12 +23,12 @@ import {
   tvaDepuisTtc,
   tvaDuTicket,
   type NatureAchat,
+  type ReponseDuPaiement,
   type RepasAchat,
   type TauxAutoliquidation,
   type VehiculeAchat,
 } from "@/lib/achat-tva";
 import type { LigneImprimee } from "@/lib/ticket-imprime";
-import type { MoyenPropose } from "@/lib/acomptes-facture";
 import { ecartEnMots } from "@/lib/pour-mon-comptable";
 import { enEuros } from "@/lib/euros";
 import { jourEtMois } from "@/lib/jour";
@@ -172,8 +173,10 @@ export default function FeuilleAchat({
   // ne dit au dossier comment l'achat a été payé. Rien n'est choisi d'avance,
   // et sans lui rien ne s'enregistre (sa règle du 22 décembre 2026). Sa ligne
   // de banque le paie, rien à demander ; une facture tapée le dit ensuite.
-  const [moyen, setMoyen] = useState<MoyenPropose | null>(deja?.moyenPaiement ?? null);
-  const demandeLePaiement = !pourLaLigne && !facture && !deja?.payeParSaLigne;
+  const [dit, setDit] = useState<ReponseDuPaiement | null>(deja?.paiement ?? null);
+  // À corriger, une facture payée après coup rouvre aussi le jour où elle l'a été.
+  const [payeLe, setPayeLe] = useState(deja?.payeLe ?? "");
+  const demandeLePaiement = !pourLaLigne && !facture && !deja?.payeAilleurs;
   // À corriger, son choix d'autoliquidation est déjà fait : la dernière
   // facture du fournisseur ne le rallume pas.
   const [touche, setTouche] = useState(deja !== null);
@@ -191,6 +194,8 @@ export default function FeuilleAchat({
   }, [facture]);
   const deLaDerniere = !lu?.autoliquidation && contexte !== null && fournisseur.trim() !== "" && contexte.fournisseurs.includes(nomDeFournisseur(fournisseur));
   const auto = facture ? false : touche ? autoliquidee : autoliquidee || deLaDerniere;
+  // Allumée, l'autoliquidation date l'achat de son paiement : il est donc payé.
+  const paiement = auto && dit === PAS_ENCORE_PAYE ? null : dit;
 
   /** La TVA se calcule pendant la frappe — la faire calculer de tête sur un
    *  coin de camionnette, c'est la faire écrire fausse. */
@@ -231,7 +236,8 @@ export default function FeuilleAchat({
         if (justificatif) fd.set("justificatif", "oui");
       }
     }
-    if (moyen && !pourLaLigne) fd.set("moyen", moyen);
+    if (paiement && !pourLaLigne) fd.set("moyen", paiement);
+    if (payeLe) fd.set("payeLe", payeLe);
     fd.set("saisie", photoCle ? "scan" : "main");
     if (photoCle) fd.set("photoCle", photoCle);
     if (depart.photoNetteCle) fd.set("photoNetteCle", depart.photoNetteCle);
@@ -333,8 +339,15 @@ export default function FeuilleAchat({
     refusDesNombres === null &&
     (auto ? dueAuto !== null : tvaTicket !== null) &&
     nature !== null;
-  const sansPaiement = demandeLePaiement && moyen === null;
+  const sansPaiement = demandeLePaiement && paiement === null;
   const armé = complet && !sansPaiement && !enCours;
+  const payePar = (
+    <PayePar
+      moyen={paiement === PAS_ENCORE_PAYE ? null : paiement}
+      onChoix={setDit}
+      attente={auto ? undefined : { choisie: paiement === PAS_ENCORE_PAYE, onChoix: () => setDit(PAS_ENCORE_PAYE) }}
+    />
+  );
 
   return (
     <BottomSheet open={ouverte} onBackdropClick={onFermer}>
@@ -466,8 +479,13 @@ export default function FeuilleAchat({
         </Ligne>
         {demandeLePaiement && !rangeSeul && (
           <div className="px-[15px] pb-3.5 pt-[13px]" style={{ backgroundColor: colors.card }}>
-            <PayePar moyen={moyen} onChoix={setMoyen} />
+            {payePar}
           </div>
+        )}
+        {demandeLePaiement && deja?.payeLe && !auto && paiement !== PAS_ENCORE_PAYE && (
+          <Ligne libelle="Payé le">
+            <input type="date" value={payeLe} min={date} onChange={(e) => setPayeLe(e.target.value)} className="w-full bg-transparent text-right text-[15.5px] outline-none" data-atlas="paye-le" />
+          </Ligne>
         )}
         {!auto && (
           <>
@@ -585,7 +603,7 @@ export default function FeuilleAchat({
       {/* À la place de l'écart, sous son doigt : le même choix que sur la feuille. */}
       {rangeSeul && (
         <div className="mt-2.5 rounded-xl px-[15px] pb-3.5 pt-[13px]" style={{ backgroundColor: colors.card }}>
-          <PayePar moyen={moyen} onChoix={setMoyen} />
+          {payePar}
         </div>
       )}
 

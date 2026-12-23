@@ -32,7 +32,7 @@ import type { AnnulationDuDossier } from "@/lib/annulations-au-registre";
 import { registreDesVentes, type RangDuRegistre } from "@/lib/dossier-du-comptable";
 import type { FenetreDuDossier } from "@/lib/pour-mon-comptable";
 import { lireDossierEnCours, lireFenetreDuDossier } from "./dossiers-comptables";
-import { ligneAJustifier, lireLeDossier, paieUnAchatDAilleurs, pieceDeLaLigne } from "./pour-mon-comptable";
+import { ligneAJustifier, lireLeDossier, achatDAilleurs, pieceDeLaLigne } from "./pour-mon-comptable";
 import { lignesVerifiees } from "./lignes-verifiees";
 import { lireFacturesDuDossier } from "./ventes-du-dossier";
 import { lireLesAnnulationsDuDossier } from "./annulations-du-dossier";
@@ -576,7 +576,7 @@ async function dossierDuCabinet(tx: DbOrTx, entreprise: string, fenetre: Fenetre
       aJustifier: ligneAJustifier(l),
       piece: pieceDeLaLigne(l) !== null,
       origine: l.origine,
-      paieUnAchatDAilleurs: paieUnAchatDAilleurs(ecriture),
+      achatDAilleurs: achatDAilleurs(ecriture),
     })),
     ventes: registre.periode,
     ventesDAvant: registre.avant,
@@ -761,10 +761,10 @@ export async function zipPourLeComptable(jeton: string, accesId: string, dossier
       const [d] = await tx.select().from(dossiersComptables).where(eq(dossiersComptables.id, dossierId)).limit(1);
       if (!d) return null;
       const lu = await dossierDuCabinet(tx, ouvert.entreprise.nom, await lireFenetreDuDossier(tx, d));
-      const dAilleurs = new Set(lu.dossier.lignes.filter((l) => l.paieUnAchatDAilleurs).map((l) => l.id));
+      const dAilleurs = new Map(lu.dossier.lignes.map((l) => [l.id, l.achatDAilleurs]));
       const lignes = lu.brutes.flatMap((l) => {
         const piece = pieceDeLaLigne(l);
-        return piece ? [{ ...l, cle: piece.cle, paieUnAchatDAilleurs: dAilleurs.has(l.id) }] : [];
+        return piece ? [{ ...l, cle: piece.cle, achatDAilleurs: dAilleurs.get(l.id) ?? null }] : [];
       });
       return {
         nom: nomDuZip(ouvert.entreprise.nom, d),

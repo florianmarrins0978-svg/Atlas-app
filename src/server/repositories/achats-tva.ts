@@ -5,20 +5,25 @@ import { withEntreprise } from "../db/with-entreprise";
 import type { DbOrTx } from "../db/client";
 import { achatsDistincts, achatsTva, entreprises, fichiersAPurger, mouvementsBancaires } from "../db/schema";
 import { achatARetirer, paiementDAbord, porteLaQuestion, questionDeDouble, sontEnDouble, type QuestionDeDouble } from "@/lib/achat-en-double";
-import { achatTenu, ouLAchatEstEcrit, paiementADire, payeParADemander, ticketRange } from "@/lib/achats-par-la-piece";
+import { achatTenu, ouLAchatEstEcrit, ouLePaiementEstEcrit, paiementADire, paiementQuiPasse, payeParADemander, resteAPayer, ticketRange } from "@/lib/achats-par-la-piece";
 import { fenetreDuDossierRange, ligneFigee } from "@/lib/pour-mon-comptable";
 import { lireLesArrets, verdictDeLEntree } from "./dossiers-comptables";
 import { aPlacer, lignesDesTickets, lireLesTickets, questionsDesTickets, ticketDeLaLigne } from "./pour-mon-comptable";
 import type { Ctx } from "./context";
 import type { MoyenPropose } from "@/lib/acomptes-facture";
 import { categoriesDuSens, type CleCompta } from "@/lib/categories-comptables";
+import { jourIso } from "@/lib/jour";
 import {
   achatAutoliquide,
   type achatDeLaFacture,
   nomDeFournisseur,
   PAIEMENT_A_DIRE,
+  PAS_ENCORE_PAYE,
   recuperation,
+  refusDePasEncorePaye,
+  refusDuJourDePaiement,
   type NatureAchat,
+  type ReponseDuPaiement,
   type TauxAutoliquidation,
   type RepasAchat,
   type SaisieAchat,
@@ -183,8 +188,8 @@ export type ChiffresDeLAchat = {
   justificatif?: boolean;
   /** Le taux d'une facture autoliquidée ; `totalTtc` est alors son hors taxe. */
   autoliquidation?: TauxAutoliquidation | null;
-  /** « Payé par » (migration 0250) ; absent : non dit. */
-  moyenPaiement?: MoyenPropose | null;
+  /** « Payé par » (migration 0250), ou « Pas encore payé » (0257) ; absent : non dit. */
+  moyenPaiement?: ReponseDuPaiement | null;
 };
 
 /**
@@ -245,8 +250,13 @@ async function chiffresDeLAchat(tx: DbOrTx, ctx: Ctx, data: ChiffresDeLAchat) {
     avecQui,
     pourquoi,
     justificatif,
-    moyenPaiement: data.moyenPaiement ?? null,
+    ...colonnesDuPaiement(data.moyenPaiement ?? null),
   };
+}
+
+/** Sa réponse à « Payé par », dans ses deux colonnes : un moyen, ou une facture qui reste à payer. */
+function colonnesDuPaiement(reponse: ReponseDuPaiement | null): { moyenPaiement: MoyenPropose | null; aPayer: boolean } {
+  return reponse === PAS_ENCORE_PAYE ? { moyenPaiement: null, aPayer: true } : { moyenPaiement: reponse, aPayer: false };
 }
 
 /** Ce qui entre avec un achat : ses chiffres, et la pièce qui le prouve. */
@@ -325,7 +335,10 @@ export async function entrerLaFactureAuxAchats(
  * - `fige` : l'achat qu'un dossier arrêté a écrit ne change plus, **sauf si
  *   son comptable l'y a rejeté** — la règle d'une ligne (`ligneFigee`), sur
  *   l'entrée qu'il a vérifiée, le ticket ou sa ligne. `ecrit` dit cette
- *   entrée, pour que la correction la lui rende « corrigée ».
+ *   entrée, pour que la correction la lui rende « corrigée » ;
+ * - `paiement` : le dossier arrêté qui a écrit « Je l'ai payée » (migration 0257).
+ *   `aPart` : dans un autre dossier que l'achat, il a son propre verdict, et
+ *   se fige ou se corrige sans lui.
  */
 async function etatDesTickets(tx: DbOrTx, tickets: readonly (typeof achatsTva.$inferSelect)[]) {
   const lignes = await lignesDesTickets(tx, tickets.map((t) => t.id));
@@ -335,13 +348,17 @@ async function etatDesTickets(tx: DbOrTx, tickets: readonly (typeof achatsTva.$i
     const placer = aPlacer(ticketDeLaLigne(t), lignes.get(t.id) ?? null);
     const ecrit = ouLAchatEstEcrit(placer, arrets, fenetreDe);
     const verdict = ecrit ? await verdictDeLEntree(tx, ecrit.arret.id, ecrit.vise === "ticket" ? { achatId: t.id } : { mouvementId: ecrit.ligne.id }) : null;
+    const fige = ecrit !== null && ligneFigee(true, verdict);
+    const paye = ouLePaiementEstEcrit(placer, arrets, fenetreDe);
+    const aPart = paye !== null && paye.id !== ecrit?.arret.id;
     return {
       placer,
       range: ticketRange(placer, arrets, fenetreDe),
       tenu: achatTenu(placer, arrets, fenetreDe),
       aDire: paiementADire(placer, arrets, fenetreDe),
-      fige: ecrit !== null && ligneFigee(true, verdict),
+      fige,
       ecrit,
+      paiement: paye && { arret: paye, aPart, fige: aPart ? ligneFigee(true, await verdictDeLEntree(tx, paye.id, { achatId: t.id })) : fige },
     };
   };
   const etats = new Map<string, Awaited<ReturnType<typeof etat>>>();
@@ -495,17 +512,59 @@ export async function achatsAuPayeParADemander(ctx: Ctx, debut: string, fin: str
  * dossier qui reçoit le ticket écrit son paiement (`ecritureDuTicket`). Refusé
  * par la règle de l'écran (`payeParADemander`) : figé par un dossier arrêté,
  * sauf rejeté, et alors il revient « corrigé » à son comptable ; payé par sa
- * ligne de banque, ou déjà dit.
+ * ligne de banque, ou déjà dit. « Pas encore payé » se dit au même endroit, et
+ * la même facture attend alors « Je l'ai payée » (`noterLaFacturePayee`).
  */
-export async function poserMoyenDuPaiement(ctx: Ctx, id: string, moyen: MoyenPropose): Promise<{ ok: true } | { ok: false; raison: string }> {
+export async function poserMoyenDuPaiement(ctx: Ctx, id: string, reponse: ReponseDuPaiement): Promise<{ ok: true } | { ok: false; raison: string }> {
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
     const [ticket] = await tx.select().from(achatsTva).where(and(eq(achatsTva.id, id), isNull(achatsTva.deletedAt))).for("update");
     if (!ticket) return { ok: false as const, raison: "Cet achat n'existe plus." };
     const etat = await etatDuTicket(tx, ticket);
     if (etat.fige) return { ok: false as const, raison: ACHAT_ARRETE };
-    if (!payeParADemander(etat.placer, etat.fige)) return { ok: false as const, raison: "Son paiement est déjà dit." };
-    const [row] = await tx.update(achatsTva).set({ moyenPaiement: moyen, updatedAt: new Date() }).where(eq(achatsTva.id, id)).returning();
+    if (!payeParADemander(etat.placer, etat.fige)) return { ok: false as const, raison: PAIEMENT_DEJA_DIT };
+    const refus = reponse === PAS_ENCORE_PAYE ? refusDePasEncorePaye({ autoliquidee: ticket.autoliquidation, aUnTotal: etat.placer.aUnTotal }) : null;
+    if (refus) return { ok: false as const, raison: refus };
+    const [row] = await tx.update(achatsTva).set({ ...colonnesDuPaiement(reponse), updatedAt: new Date() }).where(eq(achatsTva.id, id)).returning();
     await rendreCorrige(tx, etat, row!);
+    return { ok: true as const };
+  });
+}
+
+const PAIEMENT_DEJA_DIT = "Son paiement est déjà dit.";
+
+/** Un achat ou un paiement qu'une correction sortirait du dossier que son comptable vérifie : il y laisserait un trou. */
+const CHANGERAIT_DE_DOSSIER = "À cette date, il changerait de dossier. Gardez une date du même dossier.";
+
+/**
+ * « JE L'AI PAYÉE » (sa demande du 23 décembre 2026) : la facture qu'il disait « Pas
+ * encore payé » l'est, tel jour, de telle façon. Son achat ne bouge pas, même
+ * dans un dossier arrêté : `payeNoteLe` range le paiement dans le dossier de
+ * ce jour (`entreeSeuleDuTicket`), et `updatedAt` reste ce qu'il était, sans
+ * quoi l'achat que son comptable a validé lui reviendrait à vérifier.
+ *
+ * **Ce paiement, rejeté par son comptable, se corrige par le même geste**,
+ * sans quitter le dossier qu'il vérifie : `payeCorrigeLe` le lui rend « corrigé ».
+ */
+export async function noterLaFacturePayee(
+  ctx: Ctx,
+  id: string,
+  paye: { moyen: MoyenPropose; jour: string },
+  maintenant: Date = new Date()
+): Promise<{ ok: true } | { ok: false; raison: string }> {
+  return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
+    const [ticket] = await tx.select().from(achatsTva).where(and(eq(achatsTva.id, id), isNull(achatsTva.deletedAt))).for("update");
+    if (!ticket) return { ok: false as const, raison: "Cet achat n'existe plus." };
+    const { placer, paiement } = await etatDuTicket(tx, ticket);
+    const rejete = paiement !== null && paiement.aPart && !paiement.fige ? paiement.arret : null;
+    if (!rejete && !resteAPayer(placer)) return { ok: false as const, raison: PAIEMENT_DEJA_DIT };
+    const refus = refusDuJourDePaiement(paye.jour, { dateAchat: ticket.dateAchat, aujourdhui: jourIso(maintenant) });
+    if (refus) return { ok: false as const, raison: refus };
+    const dit = { aPayer: false, moyenPaiement: paye.moyen, payeLe: paye.jour };
+    if (rejete && (await etatDuTicket(tx, { ...ticket, ...dit })).paiement?.arret.id !== rejete.id) return { ok: false as const, raison: CHANGERAIT_DE_DOSSIER };
+    await tx
+      .update(achatsTva)
+      .set({ ...dit, ...(rejete ? { payeCorrigeLe: maintenant } : { payeNoteLe: maintenant }) })
+      .where(eq(achatsTva.id, id));
     return { ok: true as const };
   });
 }
@@ -520,24 +579,44 @@ export async function poserMoyenDuPaiement(ctx: Ctx, id: string, moyen: MoyenPro
  * comptable vérifie, il y laisserait un trou ; entré dans un dossier arrêté
  * qui ne l'a jamais écrit, il le changerait après coup. **Son paiement se dit
  * comme à l'ajout** (sa règle du 22 décembre 2026), sauf payé par sa ligne de
- * banque, qui le dit pour lui.
+ * banque, qui le dit pour lui, ou payé dans un autre dossier arrêté : ce
+ * paiement-là a sa propre carte (`noterLaFacturePayee`), et tant qu'il est figé
+ * le total ne bouge plus, il ne solderait plus la facture. `payeLe` : le jour
+ * de « Je l'ai payée », que la feuille rouvre avec le reste.
  */
-export async function corrigerAchat(ctx: Ctx, id: string, data: ChiffresDeLAchat): Promise<{ ok: true } | { ok: false; raison: string }> {
+export async function corrigerAchat(ctx: Ctx, id: string, data: ChiffresDeLAchat & { payeLe?: string | null }): Promise<{ ok: true } | { ok: false; raison: string }> {
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
     const [ticket] = await tx.select().from(achatsTva).where(and(eq(achatsTva.id, id), isNull(achatsTva.deletedAt))).for("update");
     if (!ticket) return { ok: false as const, raison: "Cet achat n'existe plus." };
     const avant = await etatDuTicket(tx, ticket);
     if (avant.fige) return { ok: false as const, raison: ACHAT_ARRETE };
-    const apres = await etatDuTicket(tx, { ...ticket, dateAchat: data.dateAchat });
-    if ((apres.ecrit?.arret.id ?? null) !== (avant.ecrit?.arret.id ?? null)) {
-      return { ok: false as const, raison: "À cette date, il changerait de dossier. Gardez une date du même dossier." };
+    const aPart = avant.paiement?.aPart ? avant.paiement : null;
+    if (!data.moyenPaiement && !aPart && avant.placer.ligne === null) return { ok: false as const, raison: PAIEMENT_A_DIRE };
+    const maintenant = new Date();
+    const chiffres = await chiffresDeLAchat(tx, ctx, data);
+    const autreMontant = chiffres.totalTtc !== ticket.totalTtc || chiffres.autoliquidation !== ticket.autoliquidation;
+    if (aPart?.fige && autreMontant) {
+      return { ok: false as const, raison: "Son paiement est dans un autre dossier arrêté. Son total ne change plus, sauf si votre comptable le rejette aussi." };
     }
-    if (!data.moyenPaiement && apres.placer.ligne === null) return { ok: false as const, raison: PAIEMENT_A_DIRE };
-    const [row] = await tx
-      .update(achatsTva)
-      .set({ ...(await chiffresDeLAchat(tx, ctx, data)), updatedAt: new Date() })
-      .where(eq(achatsTva.id, id))
-      .returning();
+    // Plus payée, ou autoliquidée (sa date est celle du paiement), « Je l'ai payée » s'efface.
+    const payeLe = !aPart && (chiffres.moyenPaiement === null || chiffres.autoliquidation) ? null : ticket.payeLe && !aPart && data.payeLe ? data.payeLe : ticket.payeLe;
+    const refus = payeLe && refusDuJourDePaiement(payeLe, { dateAchat: data.dateAchat, aujourdhui: jourIso(maintenant) });
+    if (refus) return { ok: false as const, raison: refus };
+    const colonnes = {
+      ...chiffres,
+      ...(aPart ? { moyenPaiement: ticket.moyenPaiement, aPayer: false } : {}),
+      payeLe,
+      payeNoteLe: payeLe ? ticket.payeNoteLe : null,
+      payeCorrigeLe: aPart && autreMontant ? maintenant : payeLe ? ticket.payeCorrigeLe : null,
+    };
+    const apres = await etatDuTicket(tx, { ...ticket, ...colonnes });
+    const parti = (apres.ecrit?.arret.id ?? null) !== (avant.ecrit?.arret.id ?? null);
+    const paiementArrive = apres.paiement !== null && apres.paiement.arret.id !== avant.paiement?.arret.id;
+    if (parti || paiementArrive) {
+      const parSonPaiement = data.dateAchat === ticket.dateAchat && payeLe === null && ticket.payeLe !== null;
+      return { ok: false as const, raison: parSonPaiement ? "Son paiement est dans le dossier que votre comptable vérifie. Dites comment il a été fait." : CHANGERAIT_DE_DOSSIER };
+    }
+    const [row] = await tx.update(achatsTva).set({ ...colonnes, updatedAt: maintenant }).where(eq(achatsTva.id, id)).returning();
     await rendreCorrige(tx, avant, row!);
     return { ok: true as const };
   });
@@ -568,30 +647,36 @@ export async function joindrePhotoAchat(ctx: Ctx, id: string, photo: { photoCle:
   });
 }
 
-/** Ce que la feuille d'un ticket à corriger rouvre : ce qu'il avait écrit, tel qu'en base, et si sa ligne de banque le paie. */
+/**
+ * Ce que la feuille d'un ticket à corriger rouvre : ce qu'il avait écrit, tel
+ * qu'en base, et ce qu'elle ne demande plus. `payeAilleurs` : sa ligne de
+ * banque le paie, ou « Je l'ai payée » est écrit dans un autre dossier arrêté.
+ */
 export async function achatACorriger(ctx: Ctx, id: string) {
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
-    const [a] = await tx
-      .select({
-        id: achatsTva.id,
-        dateAchat: achatsTva.dateAchat,
-        fournisseur: achatsTva.fournisseur,
-        totalTtc: achatsTva.totalTtc,
-        tauxTva: achatsTva.tauxTva,
-        tvaTicket: achatsTva.tvaTicket,
-        nature: achatsTva.nature,
-        vehicule: achatsTva.vehicule,
-        repas: achatsTva.repas,
-        avecQui: achatsTva.avecQui,
-        pourquoi: achatsTva.pourquoi,
-        justificatif: achatsTva.justificatif,
-        autoliquidation: achatsTva.autoliquidation,
-        moyenPaiement: achatsTva.moyenPaiement,
-        photoCle: achatsTva.photoCle,
-      })
-      .from(achatsTva)
-      .where(and(eq(achatsTva.id, id), isNull(achatsTva.deletedAt)));
-    return a ? { ...a, payeParSaLigne: (await lignesDesTickets(tx, [a.id])).has(a.id) } : null;
+    const [ticket] = await tx.select().from(achatsTva).where(and(eq(achatsTva.id, id), isNull(achatsTva.deletedAt)));
+    if (!ticket) return null;
+    const { placer, paiement } = await etatDuTicket(tx, ticket);
+    const { dateAchat, fournisseur, totalTtc, tauxTva, tvaTicket, nature, vehicule, repas, avecQui, pourquoi, justificatif, autoliquidation, photoCle, payeLe } = ticket;
+    return {
+      id,
+      dateAchat,
+      fournisseur,
+      totalTtc,
+      tauxTva,
+      tvaTicket,
+      nature,
+      vehicule,
+      repas,
+      avecQui,
+      pourquoi,
+      justificatif,
+      autoliquidation,
+      photoCle,
+      payeLe,
+      paiement: ticket.aPayer ? PAS_ENCORE_PAYE : ticket.moyenPaiement,
+      payeAilleurs: placer.ligne !== null || (paiement?.aPart ?? false),
+    };
   });
 }
 export type AchatACorriger = NonNullable<Awaited<ReturnType<typeof achatACorriger>>>;
@@ -648,7 +733,8 @@ export async function achatsEnDoubleDeLaPeriode(ctx: Ctx, debut: string, fin: st
  * « Une autre » garde les deux achats, et la question ne revient plus.
  *
  * « La même » retire l'un des deux (`achatARetirer`), et **celui qui reste
- * prend ce que l'autre disait et qu'il ne dit pas** : son paiement et sa photo.
+ * prend ce que l'autre disait et qu'il ne dit pas** : son paiement
+ * (`paiementQuiPasse`) et sa photo.
  * Le ticket scanné deux fois, dont le second seul disait « Carte », ne doit pas
  * le redemander. La photo change d'achat sans se partager : l'effacement de
  * l'un purgerait le fichier de l'autre (`FICHIERS_PAR_TABLE`).
@@ -683,13 +769,19 @@ export async function trancherLeDouble(
     if (retire === null) return { ok: false as const, raison: "Les deux sont déjà dans un dossier ou payés par la banque. Dites-le à votre comptable." };
     const garde = retire.id === porteurId ? autre : porteur;
     const place = etats.get(garde.id)!;
-    const recus = {
-      ...(payeParADemander(place.placer, place.fige) && retire.moyen ? { moyenPaiement: retire.moyen } : {}),
-      ...(!place.fige && garde.photoCle === null && retire.photoCle !== null ? { photoCle: retire.photoCle, photoNetteCle: retire.photoNetteCle, lignesImprimees: retire.lignesImprimees } : {}),
-    };
-    if ("photoCle" in recus) await tx.update(achatsTva).set({ photoCle: null, photoNetteCle: null }).where(eq(achatsTva.id, retire.id));
-    if (Object.keys(recus).length > 0) {
-      const [row] = await tx.update(achatsTva).set({ ...recus, updatedAt: new Date() }).where(eq(achatsTva.id, garde.id)).returning();
+    const paye = paiementQuiPasse(place.placer, etats.get(retire.id)!.placer, { fige: place.fige, peutAttendre: garde.peutAttendre, maintenant: new Date() });
+    if (paye) {
+      await tx
+        .update(achatsTva)
+        .set({ moyenPaiement: paye.moyen, aPayer: paye.aPayer, payeLe: paye.regle?.jour ?? null, payeNoteLe: paye.regle?.saisiLe ?? null })
+        .where(eq(achatsTva.id, garde.id));
+    }
+    const photo = !place.fige && garde.photoCle === null && retire.photoCle !== null ? { photoCle: retire.photoCle, photoNetteCle: retire.photoNetteCle, lignesImprimees: retire.lignesImprimees } : null;
+    if (photo) await tx.update(achatsTva).set({ photoCle: null, photoNetteCle: null }).where(eq(achatsTva.id, retire.id));
+    // Une facture qui restait à payer ne change pas quand on dit son paiement
+    // (`noterLaFacturePayee`) ; un achat muet, ou sans photo, si.
+    if (photo || (paye && !resteAPayer(place.placer))) {
+      const [row] = await tx.update(achatsTva).set({ ...photo, updatedAt: new Date() }).where(eq(achatsTva.id, garde.id)).returning();
       await rendreCorrige(tx, place, row!);
     }
     await retirerLAchat(tx, retire.id);

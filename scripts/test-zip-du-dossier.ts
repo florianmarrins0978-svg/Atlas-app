@@ -36,7 +36,7 @@ const ligne = (x: Partial<LigneDuZip>): LigneDuZip => ({
   libelle: "",
   contrepartie: null,
   cle: "tickets/x.jpg",
-  paieUnAchatDAilleurs: false,
+  achatDAilleurs: null,
   ...x,
 });
 
@@ -103,19 +103,23 @@ test("chaque fichier part avec la clé d'où il se lit, et une vente sans PDF se
   ]);
 });
 
-// Le ticket d'un dossier d'avant, que sa ligne de banque paie dans celui-ci :
-// sa pièce est partie avec son dossier, l'écran ne la remet pas dans les achats.
-test("une ligne qui paie un achat d'un dossier d'avant n'en remet pas la pièce", () => {
+// Un achat d'un dossier d'avant, payé dans celui-ci : *« il faut remettre le
+// justificatif et la facture à côté pour qu'on sache ce que c'est »* (sa
+// demande du 23 décembre 2026). Déjà payé dans un dossier d'avant, sa ligne ne
+// fait que le rapprocher : rien à remettre.
+test("le paiement d'un achat d'un dossier d'avant en remet la pièce, sous le nom de ce qu'il est", () => {
   const chemins = fichiersDuZip({
     ventes: [],
     lignes: [
-      ligne({ justification: "ticket", ticket: { fournisseur: "Leroy Merlin", facture: false }, cle: "tickets/novembre.jpg", paieUnAchatDAilleurs: true }),
+      ligne({ justification: "ticket", ticket: { fournisseur: "Leroy Merlin", facture: false }, cle: "tickets/novembre.jpg", achatDAilleurs: "paye" }),
+      ligne({ justification: "ticket", ticket: { fournisseur: "Point P", facture: true }, cle: "tickets/point-p.pdf", achatDAilleurs: "paye" }),
+      ligne({ justification: "ticket", ticket: { fournisseur: "Kiloutou", facture: true }, cle: "tickets/kiloutou.pdf", achatDAilleurs: "deja-paye" }),
       ligne({ jour: "2026-11-04", justification: "ticket", ticket: { fournisseur: "Cedeo", facture: false }, cle: "tickets/cedeo.jpg" }),
     ],
     dossier: NOVEMBRE,
     siret: SIRET,
   }).map((f) => f.chemin);
-  assert.deepEqual(chemins.filter((c) => c.startsWith("Achats")), ["Achats et frais/ticket-2026-11-04-cedeo.jpg"]);
+  assert.deepEqual(chemins.filter((c) => c.startsWith("Achats")), ["Achats et frais/ticket-paye-2026-11-03-leroy-merlin.jpg", "Achats et frais/facture-payee-2026-11-03-point-p.pdf", "Achats et frais/ticket-2026-11-04-cedeo.jpg"]);
 });
 
 test("deux tickets du même jour chez le même fournisseur ne s'écrasent pas, la casse comptant pour rien", () => {

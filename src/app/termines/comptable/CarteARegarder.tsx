@@ -14,6 +14,7 @@ import { useCaseQuiRefuse } from "@/components/atlas/useCaseQuiRefuse";
 import FeuilleAchat, { type DepartDeLaFeuille } from "../tva/FeuilleAchat";
 import EnDouble from "../tva/EnDouble";
 import PayeParDuTicket from "../tva/PayeParDuTicket";
+import PayerLaFacture from "../tva/PayerLaFacture";
 import { achatACorrigerAction, joindrePhotoAchatAction, rangerPhotoSeuleAction, rangerTicketAction } from "../tva/actions";
 import type { AchatACorriger } from "@/server/repositories/achats-tva";
 import {
@@ -67,6 +68,8 @@ type Ecart = {
 
 type Etape =
   | { e: "ouvert" }
+  /** Le seul ticket proposé n'est pas le bon : les gestes d'une ligne que rien n'explique. */
+  | { e: "autre" }
   | { e: "perdu" }
   | { e: "facture" }
   | { e: "motif" }
@@ -339,8 +342,10 @@ export default function CarteARegarder({
       {a.attente ? (
         <div className={sousLaLigne ? "" : "mt-2.5"}>
           {a.attente.double && <EnDouble key={a.attente.double.autreId} question={a.attente.double} onTranche={() => fini("C’est noté.")} />}
-          {a.attente.paiement && <PayeParDuTicket id={a.id} onDit={() => fini("Paiement noté.")} />}
+          {a.attente.paiement && <PayeParDuTicket id={a.id} peutAttendre={a.peutAttendre} onDit={() => fini("Paiement noté.")} />}
         </div>
+      ) : a.paiement ? (
+        <PayerLaFacture a={a.paiement} onPayee={() => fini("Paiement corrigé.")} />
       ) : etape.e === "lecture" ? (
         <p className="mt-2.5 flex items-center gap-2 text-[15px]" style={{ color: colors.inkSoft }} role="status">
           <span style={{ color: colors.or }}>
@@ -538,7 +543,7 @@ export default function CarteARegarder({
             Annuler
           </button>
         </>
-      ) : a.tickets.length > 1 || (a.rejet !== undefined && a.tickets.length > 0) ? (
+      ) : a.tickets.length > 0 && etape.e !== "autre" ? (
         <>
           <p className="mt-2.5 text-[15px] leading-[1.45]" style={{ color: colors.inkSoft }}>
             {a.tickets.length > 1
@@ -560,7 +565,7 @@ export default function CarteARegarder({
               </li>
             ))}
           </ul>
-          <button type="button" disabled={enCours} onClick={() => setEtape({ e: "perdu" })} className={`mt-1 ${texte}`} style={{ color: colors.inkSoft }}>
+          <button type="button" disabled={enCours} onClick={() => setEtape({ e: a.tickets.length > 1 || rejetee ? "perdu" : "autre" })} className={`mt-1 ${texte}`} style={{ color: colors.inkSoft }} data-atlas="aucune-piece-proposee">
             {a.tickets.length > 1 ? (pieces.feminin ? "Aucune des deux" : "Aucun des deux") : pieces.feminin ? "Ce n’est pas elle" : "Ce n’est pas lui"}
           </button>
         </>

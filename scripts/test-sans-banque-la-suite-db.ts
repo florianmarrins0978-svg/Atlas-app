@@ -355,7 +355,7 @@ async function main() {
     const r = await achatACorrigerAction(kiloutou);
     assert.ok(r.ok);
     const a = (r as { achat: Record<string, unknown> }).achat;
-    assert.deepEqual([a.fournisseur, a.dateAchat, a.totalTtc, a.tvaTicket, a.nature, a.moyenPaiement], ["Kiloutou", "2026-11-14", "60.00", "10.00", "autre", "carte"]);
+    assert.deepEqual([a.fournisseur, a.dateAchat, a.totalTtc, a.tvaTicket, a.nature, a.paiement], ["Kiloutou", "2026-11-14", "60.00", "10.00", "autre", "carte"]);
   });
 
   await test("corrigé, ses chiffres se recalculent par la règle de l'ajout, et il revient « corrigé »", async () => {
@@ -761,7 +761,7 @@ async function main() {
     assert.ok((await relierTicket(ctxR, (await ligneDe(ctxR, "CB TOTAL", "2026-11-01", "2026-11-30")).id, muet, "patron")).ok);
     assert.deepEqual(await etatDuDossier(ctxR, enCours), { texte: "Tout est justifié", ton: "vert" });
     const rouvert = await achatACorrigerAction(muet);
-    assert.equal(rouvert.ok && rouvert.achat.payeParSaLigne, true);
+    assert.equal(rouvert.ok && rouvert.achat.payeAilleurs, true);
     assert.deepEqual(await corrigerAchatAction(muet, feuille({ ...leTicket, fournisseur: "Total Access", date: "2026-11-20" })), { ok: true });
   });
 

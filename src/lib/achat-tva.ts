@@ -27,18 +27,30 @@ import { TAUX_TVA_MAXIMAL } from "./reduction-devis";
 import { estUnMoyenPropose, type MoyenPropose } from "./acomptes-facture";
 import { enCentimes } from "./rapprochement-bancaire";
 import type { RubriqueAchat } from "./prix-achat";
+import { estUnJourValide, jourEtMois } from "./jour";
 
 /** Deux façons pour un achat d'entrer : l'objectif, ou le clavier. */
 export type SaisieAchat = "scan" | "main";
 
 /**
- * « Payé par » sur la feuille d'un achat (son choix du 21 décembre 2026) : l'un
- * des quatre moyens d'une facture, ou rien. Rien n'est vrai que d'un achat payé
- * par sa ligne de banque : tout autre se refuse (`PAIEMENT_A_DIRE`). Un moyen
- * inconnu se refuse aussi, la base lèverait (`AGENTS.md`).
+ * « Pas encore payé », sous les quatre moyens (sa demande du 23 décembre 2026) :
+ * la facture d'un fournisseur se paie souvent des semaines après.
  */
-export function lireLeMoyenDeLAchat(m: unknown): { ok: true; moyen: MoyenPropose | null } | { ok: false; raison: string } {
+export const PAS_ENCORE_PAYE = "pas_encore" as const;
+
+/** Ce que « Payé par » peut répondre : un moyen, ou « Pas encore payé ». */
+export type ReponseDuPaiement = MoyenPropose | typeof PAS_ENCORE_PAYE;
+
+/**
+ * « Payé par » sur la feuille d'un achat (son choix du 21 décembre 2026) : l'un
+ * des quatre moyens d'une facture, « Pas encore payé », ou rien. Rien n'est
+ * vrai que d'un achat payé par sa ligne de banque : tout autre se refuse
+ * (`PAIEMENT_A_DIRE`). Un moyen inconnu se refuse aussi, la base lèverait
+ * (`AGENTS.md`).
+ */
+export function lireLeMoyenDeLAchat(m: unknown): { ok: true; moyen: ReponseDuPaiement | null } | { ok: false; raison: string } {
   if (m === null || m === undefined || m === "") return { ok: true, moyen: null };
+  if (m === PAS_ENCORE_PAYE) return { ok: true, moyen: PAS_ENCORE_PAYE };
   return estUnMoyenPropose(m) ? { ok: true, moyen: m } : { ok: false, raison: "Ce moyen de paiement n'est pas connu." };
 }
 
@@ -49,6 +61,27 @@ export function lireLeMoyenDeLAchat(m: unknown): { ok: true; moyen: MoyenPropose
  * refuse avec la même phrase, à l'ajout comme à la correction.
  */
 export const PAIEMENT_A_DIRE = "Dites comment il a été payé.";
+
+/**
+ * Pourquoi « Pas encore payé » ne se dit pas de cet achat, ou `null`. Une
+ * facture autoliquidée se note le jour où il la paie, sa date EST ce jour (sa
+ * TVA est due ce jour-là) ; et ce qui reste à payer a besoin d'un montant.
+ * L'écran cache le bouton, le serveur refuse par la même règle.
+ */
+export function refusDePasEncorePaye(a: { autoliquidee: boolean; aUnTotal: boolean }): string | null {
+  if (a.autoliquidee) return "Une facture autoliquidée se note le jour où vous la payez.";
+  return a.aUnTotal ? null : "Écrivez son total, c'est ce qu'il reste à payer.";
+}
+
+/**
+ * « Je l'ai payée », dit d'une facture qui ne l'était pas encore : son jour se refuse
+ * s'il ne se lit pas, s'il précède la facture, ou s'il n'est pas encore passé.
+ */
+export function refusDuJourDePaiement(jour: string, a: { dateAchat: string; aujourdhui: string }): string | null {
+  if (!estUnJourValide(jour)) return "La date du paiement n'est pas lisible.";
+  if (jour < a.dateAchat) return `Le paiement ne peut pas précéder l'achat, du ${jourEtMois(a.dateAchat)}.`;
+  return jour > a.aujourdhui ? "Ce jour n'est pas encore passé." : null;
+}
 
 /**
  * La TVA d'une facture de fournisseur, en centimes : son TTC moins son HT,

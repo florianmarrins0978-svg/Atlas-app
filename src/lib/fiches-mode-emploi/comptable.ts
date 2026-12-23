@@ -59,9 +59,9 @@ export const FICHES_COMPTABLE: FicheModeEmploi[] = [
     geste:
       "Sous « À justifier », touchez « Photographier le ticket » sur la ligne, puis « Scan automatique » ou « Photo ou fichier ». " +
       "Le ticket gardé s'affiche : « Continuer », vérifiez les montants, puis « Ajouter aux achats » : le ticket rejoint sa ligne.",
-    reserve: "Plusieurs pièces du même montant : Cause demande laquelle.",
+    reserve: "Une pièce du même montant attend déjà : Cause la propose, touchez-la, ou « Ce n'est pas lui » pour en photographier une autre. À plusieurs, elle demande laquelle.",
     source: CARTE,
-    preuves: ["Photographier le ticket", "s du même montant. ${pieces.feminin", "Ticket rangé, il rejoint sa ligne."],
+    preuves: ["Photographier le ticket", "s du même montant. ${pieces.feminin", "Ce n’est pas lui", "Ticket rangé, il rejoint sa ligne."],
     ailleurs: [
       { source: PRISE, preuves: ["Scan automatique", "Photo ou fichier", "Le ticket gardé"] },
       { source: DOSSIER, preuves: ["À justifier", "<CarteARegarder"] },
@@ -480,13 +480,13 @@ export const FICHES_COMPTABLE: FicheModeEmploi[] = [
     ou: OU_TVA,
     intitule: "Ajouter une facture de fournisseur reçue en PDF",
     motsCles: ["pdf", "fournisseur", "recue", "mail", "fichier", "fichiers", "deductible", "document"],
-    geste: "Touchez « Scanner un ticket », puis « Photo ou fichier », et choisissez le PDF. Vérifiez les montants lus, touchez sous « Payé par » comment vous l'avez payé, puis « Ajouter aux achats ».",
+    geste: "Touchez « Scanner un ticket », puis « Photo ou fichier », et choisissez le PDF. Vérifiez les montants lus, touchez sous « Payé par » comment vous l'avez payé, ou « Pas encore payé », puis « Ajouter aux achats ».",
     source: ACHATS,
     preuves: ['"Scanner un ticket"'],
     ailleurs: [
       { source: PRISE, preuves: ["Photo ou fichier", "accept={ACCEPT_PHOTOS_OU_PDF}"] },
       { source: FEUILLE, preuves: ['"Facture lue"', '"Ajouter aux achats"'] },
-      { source: PAYE_PAR, preuves: ["Payé par"] },
+      { source: PAYE_PAR, preuves: ["Payé par", "Pas encore payé"] },
     ],
   },
   {
@@ -510,7 +510,7 @@ export const FICHES_COMPTABLE: FicheModeEmploi[] = [
     intitule: "Un ticket enregistré sans dire comment il a été payé",
     motsCles: ["ticket", "sans", "mode", "moyen", "paiement", "paye", "oublie", "manque"],
     geste:
-      "Sous « À justifier », touchez sur sa carte comment vous l'avez payé : Chèque, Virement, Espèces ou Carte. Il entre alors dans le dossier. " +
+      "Sous « À justifier », touchez sur sa carte comment vous l'avez payé : Chèque, Virement, Espèces, Carte, ou « Pas encore payé ». Il entre alors dans le dossier. " +
       "Ma TVA le demande aussi, sous le ticket.",
     reserve: "Un ticket neuf ne s'enregistre plus sans « Payé par ». Le paiement dit ne se change plus.",
     source: CARTE,
@@ -519,6 +519,26 @@ export const FICHES_COMPTABLE: FicheModeEmploi[] = [
       { source: PAYE_PAR, preuves: ["Payé par", "MOYENS_PROPOSES.map"] },
       { source: DOSSIER, preuves: ["À justifier"] },
       { source: TVA, preuves: ["<PayeParDuTicket"] },
+    ],
+  },
+  {
+    id: "facture-pas-encore-payee",
+    ecran: "Pour mon comptable",
+    ou: OU,
+    intitule: "Une facture de fournisseur que je paierai plus tard",
+    motsCles: ["fournisseur", "achat", "tard", "echeance", "dois", "dette"],
+    geste:
+      "En ajoutant l'achat, ou sur sa carte « À justifier » pour une facture déposée chez son fournisseur, touchez « Pas encore payé » sous « Payé par » : il entre au dossier sans attendre. " +
+      "Il reste sous « À payer » dans « Pour mon comptable ». Le jour où vous le payez, touchez « Je l'ai payé », ou « Je l'ai payée » pour une facture, choisissez comment et la date, puis « Enregistrer ».",
+    reserve:
+      "Si le dossier est déjà arrêté, il ne change pas : le paiement s'écrit dans le suivant, avec la facture à côté. " +
+      "Une facture autoliquidée se note le jour où vous la payez.",
+    source: PAYE_PAR,
+    preuves: ["Pas encore payé"],
+    ailleurs: [
+      { source: "src/app/termines/tva/PayerLaFacture.tsx", preuves: ["Je l’ai", "Enregistrer"] },
+      { source: DOSSIER, preuves: ["À payer", "<PayerLaFacture"] },
+      { source: "src/lib/achat-tva.ts", preuves: ["Une facture autoliquidée se note le jour où vous la payez."] },
     ],
   },
   {

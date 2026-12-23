@@ -635,7 +635,7 @@ function motDeLaCategorie(k: CleCompta, lignes: readonly LignePourLeDossier[], d
   if (k === "clients") return "Chaque paiement porte le numéro de sa facture, celui du registre des ventes.";
   if (k === "aClasser") return "Les lignes que Cause n'a pas su ranger, à votre comptable de les classer.";
   // Seul le paiement d'un achat écrit dans un dossier d'avant y vient : la catégorie ne se choisit pas.
-  if (k === "fournisseurs") return "Ce que la banque paie d'un achat écrit dans un dossier d'avant : la ligne solde son fournisseur.";
+  if (k === "fournisseurs") return "Le paiement d'un achat écrit dans un dossier d'avant : il solde son fournisseur.";
   const comptesTva = [...new Set(lignes.filter((l) => l.tva > 0 && l.compteTva).map((l) => l.compteTva!))];
   // L'autoliquidée se dit à part : elle n'est pas payée au fournisseur, elle
   // est due à l'État, et ne se déduit qu'hors franchise (CGI art. 283-2 nonies).

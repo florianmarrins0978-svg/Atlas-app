@@ -3807,6 +3807,16 @@ export const achatsTva = pgTable("achats_tva", {
    *  depuis une ligne de banque, que la ligne paie. */
   moyenPaiement: text("moyen_paiement", { enum: ["cheque", "virement", "especes", "carte"] }),
   /**
+   * « Pas encore payé » (migration 0257, sa demande du 23 décembre 2026) : la
+   * facture est due. Payée ensuite, `moyenPaiement` dit comment, `payeLe` quel
+   * jour, et `payeNoteLe` quand il l'a dit : c'est là que son paiement se range
+   * (`entreeSeuleDuTicket`). `payeCorrigeLe` : son comptable l'avait rejeté.
+   */
+  aPayer: boolean("a_payer").notNull().default(false),
+  payeLe: date("paye_le"),
+  payeNoteLe: timestamp("paye_note_le", { withTimezone: true }),
+  payeCorrigeLe: timestamp("paye_corrige_le", { withTimezone: true }),
+  /**
    * La catégorie du comptable qu'il a choisie pour le ticket entré seul
    * (migration 0247, son choix du 21 décembre 2026). Vide, il prend celle que
    * sa nature dit (`categorieProposee`). Relue par `estCleCompta`.

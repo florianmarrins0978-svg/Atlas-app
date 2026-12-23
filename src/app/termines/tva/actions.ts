@@ -4,16 +4,16 @@ import { estUnIdentifiant } from "@/lib/identifiant";
 import { exigerFacturation } from "@/server/garde-action";
 import { getCurrentCtx } from "@/server/session-ctx";
 import type { Ctx } from "@/server/repositories/context";
-import { achatACorriger, completerRepasAchat, corrigerAchat, creerAchatTva, dossierDesTickets, fournisseursAutoliquides, joindrePhotoAchat, poserMoyenDuPaiement, supprimerAchatTva, trancherLeDouble, type AchatACorriger, type ChiffresDeLAchat } from "@/server/repositories/achats-tva";
+import { achatACorriger, completerRepasAchat, corrigerAchat, creerAchatTva, dossierDesTickets, fournisseursAutoliquides, joindrePhotoAchat, noterLaFacturePayee, poserMoyenDuPaiement, supprimerAchatTva, trancherLeDouble, type AchatACorriger, type ChiffresDeLAchat } from "@/server/repositories/achats-tva";
 import { cleDuDossier } from "@/lib/cle-de-stockage";
 import { getEntreprise } from "@/server/repositories/entreprises";
 import { enregistrerObjet } from "@/server/storage";
 import { verifierLimite, LIMITES } from "@/server/rate-limit";
-import { achatComplet, estNatureAchat, estTauxAutoliquidation, lireLeMoyenDeLAchat, montantSaisi, PAIEMENT_A_DIRE, refusDuTicket, tauxSaisi, tvaDuTicket, type SaisieAchat } from "@/lib/achat-tva";
+import { achatComplet, estNatureAchat, estTauxAutoliquidation, lireLeMoyenDeLAchat, montantSaisi, PAIEMENT_A_DIRE, PAS_ENCORE_PAYE, refusDePasEncorePaye, refusDuTicket, tauxSaisi, tvaDuTicket, type SaisieAchat } from "@/lib/achat-tva";
 import { causeDeLaPanne, codeSqlDe, messageSansLesValeurs, phraseDeLaPanne } from "@/lib/panne-de-base";
 import { estBancDEssai } from "@/profil-banc";
 import { logger } from "@/server/logger";
-import type { MoyenPropose } from "@/lib/acomptes-facture";
+import { estUnMoyenPropose, type MoyenPropose } from "@/lib/acomptes-facture";
 import { lireTicket, type TicketLu } from "@/server/ai/services/lire-ticket";
 import { declarerLEcriture } from "@/server/declarer-l-ecriture";
 import {
@@ -124,6 +124,8 @@ function lireLaFeuille(formData: FormData):
   // le refuse : elle seule sait si une ligne de banque paie l'achat.
   const moyen = lireLeMoyenDeLAchat(formData.get("moyen"));
   if (!moyen.ok) return { ok: false, raison: moyen.raison };
+  const attente = moyen.moyen === PAS_ENCORE_PAYE ? refusDePasEncorePaye({ autoliquidee: autoliquidation !== null, aUnTotal: totalTtc !== null }) : null;
+  if (attente) return { ok: false, raison: attente };
 
   return {
     ok: true,
@@ -278,6 +280,24 @@ export async function direLePaiementAction(id: string, moyen: string): Promise<{
 }
 
 /**
+ * « Je l'ai payée », sous une facture qu'il avait dite « Pas encore payé », ou
+ * son paiement que son comptable a rejeté (`noterLaFacturePayee`). Sa ligne de
+ * banque est peut-être déjà là, il le dit souvent après elle : le Check up la
+ * relie, comme à l'arrivée d'un ticket.
+ */
+export async function payerLaFactureAction(id: string, moyen: string, jour: string): Promise<{ ok: true } | { ok: false; raison: string }> {
+  if (!estUnIdentifiant(id)) return { ok: false, raison: "Cet achat n'existe plus." };
+  if (!estUnMoyenPropose(moyen)) return { ok: false, raison: PAIEMENT_A_DIRE };
+  const ctx = await getCurrentCtx();
+  await exigerFacturation(ctx, "dire qu'une facture est payée");
+  const r = await noterLaFacturePayee(ctx, id, { moyen, jour });
+  if (!r.ok) return r;
+  await appliquerCheckUp(ctx, await dossierEnCours(ctx, new Date()));
+  declarerLEcriture();
+  return r;
+}
+
+/**
  * Ce que la feuille d'un ticket rejeté rouvre, tel qu'il l'avait écrit (son
  * choix du 21 décembre 2026, « Corriger le ticket »).
  */
@@ -300,7 +320,7 @@ export async function corrigerAchatAction(id: string, formData: FormData): Promi
   if (!feuille.ok) return feuille;
   const ctx = await getCurrentCtx();
   await exigerFacturation(ctx, "corriger un achat");
-  const r = await corrigerAchat(ctx, id, feuille.chiffres);
+  const r = await corrigerAchat(ctx, id, { ...feuille.chiffres, payeLe: String(formData.get("payeLe") ?? "") || null });
   if (r.ok) declarerLEcriture();
   return r;
 }

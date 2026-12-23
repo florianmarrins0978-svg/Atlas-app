@@ -1,5 +1,14 @@
 # Prochaines tâches
 
+## ⏳ « PAS ENCORE PAYÉ » (23 décembre 2026) : CODÉ SUR `claude/sharp-hopper-pcbpac`, LA BATTERIE ET `main` ATTENDENT SON GO
+
+`docs/lot-pas-encore-paye.md`, `ARCHITECTURE.md` §765, migration 0257. Sa demande : *« Rajoute-moi juste un bouton pas encore payé [...] Et tu codes sans lancer de batterie. »*
+
+| | |
+|---|---|
+| à lui | son go pour la batterie, commune avec le lot du ticket en double, puis `main` |
+| limites connues | une facture autoliquidée se note le jour où elle est payée ; un paiement noté par erreur ne se défait pas tant que sa comptable ne le rejette pas (la même planche que « corriger un achat », plus bas) ; Ma TVA déduit à la date de la facture, même pour une prestation de services payée plus tard |
+
 ## ⏳ LE MÊME TICKET DEUX FOIS, ET « PAYÉ PAR » OBLIGATOIRE (22 décembre 2026) : CODÉ SUR `claude/sharp-hopper-pcbpac`, LA BATTERIE ET `main` ATTENDENT SON GO
 
 `docs/lot-ticket-en-double-et-paye-par.md`, `ARCHITECTURE.md` §764. Sa plainte : *« il y a 2 fois le même ticket qui a été ajouté [...] Et il y en a un où je n'ai pas sélectionné le mode de paiement et il est quand même passé »*. Sa règle : *« Si le mode de paiement n'est pas précisé, il ne faut pas pouvoir le valider et qu'il s'ajoute au document comptable. »*
@@ -7,7 +16,6 @@
 | | |
 |---|---|
 | à lui, une fois sur `main` | ouvrir Terminés, « Pour mon comptable » : ses deux tickets à 10 € demandent « En double ? » et le ticket muet « Payé par », sous « À justifier » |
-| à lui, un choix | une facture de fournisseur PAS ENCORE PAYÉE : elle attend « Payé par » et retient l'arrêt du dossier, faute de réponse juste à donner. Proposé : une réponse « Pas encore payée », qui la laisse entrer comme une dette au fournisseur (une planche, puis une migration au-dessus de 0254) |
 | constaté, à lui proposer (planche) | aucun écran ne supprime ni ne corrige un achat ordinaire : `supprimerAchatAction` n'a pas d'appelant dans `src/`, et « Corriger le ticket » ne s'ouvre que sur un ticket rejeté par sa comptable. Un montant mal lu et validé reste |
 | limites connues | deux factures du même fournisseur et du même total, déposées à deux jours différents, ne se signalent pas : un abonnement mensuel y ressemble trait pour trait ; le même ticket dont les deux photos donnent deux DATES différentes et lues toutes les deux non plus ; Ma TVA compte la TVA des deux tickets tant que « En double ? » n'a pas sa réponse, la question se lisant sous le ticket ; un règlement de client noté sans son moyen AVANT ce lot reste écrit au 471, « moyen non dit » : il se retire et se note à nouveau (l'exclure du dossier effacerait la TVA qu'il rend due) |
 

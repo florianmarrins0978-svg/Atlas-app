@@ -341,16 +341,31 @@ export function ecrituresDuDossier(e: EntreeDuFec, intitule: (compte: string, cl
       }
       continue;
     }
-    // **Une ligne qui paie un ticket écrit dans un autre dossier** : l'achat y
-    // est, avec son autoliquidation ; elle solde le fournisseur, ou rien si
-    // « Payé par » l'a déjà fait sortir de la banque (`ecritureDeLaLigne`).
-    if (l.piecePayee) {
-      if (!l.piecePayee.dejaEcrit) {
-        ecrire("BQ", l.jour, l.ref, l.pieceDate ?? l.jour, lib, [
-          { compte: C.fournisseurs, aux: codeDuTiers(l.tiers), auxLib: l.tiers ?? "Divers", debit: l.ttc },
-          { compte: C.banque, credit: l.ttc },
+    // D'où sort l'argent : la banque pour sa ligne, ce que dit « Payé par » ou
+    // « Je l'ai payée » sans elle. La part d'un paiement en espèces que la caisse
+    // n'avait pas, il l'a payée de sa poche : un apport (`marcheDeLaCaisse`).
+    const paiement = l.sansLigne ? l.sansLigne.paiement : "banque";
+    const apport = l.sansLigne ? l.sansLigne.apport : 0;
+    const fournisseur: Mouvement = { compte: C.fournisseurs, aux: codeDuTiers(l.tiers), auxLib: l.tiers ?? "Divers" };
+    const payerLeFournisseur = (pieceDate: string, lettrage: Pick<Mouvement, "lettre" | "dateLettre">) => {
+      if (paiement && l.ttc > apport) {
+        ecrire(JOURNAL_DU_COMPTE[paiement], l.jour, l.ref, pieceDate, lib, [
+          { ...fournisseur, ...lettrage, debit: l.ttc - apport },
+          { compte: C[paiement], credit: l.ttc - apport },
         ]);
       }
+      if (apport > 0) {
+        ecrire("OD", l.jour, l.ref, pieceDate, l.tiers ? `${nomCategorie("apport")}, ${l.tiers}` : `${nomCategorie("apport")}, ${lib}`, [
+          { ...fournisseur, ...lettrage, debit: apport },
+          { compte: C.apport, credit: apport },
+        ]);
+      }
+    };
+    // **Le paiement d'un ticket écrit dans un autre dossier** : l'achat y est,
+    // avec son autoliquidation ; il solde le fournisseur, ou rien si « Payé
+    // par » l'a déjà fait sortir de la banque (`ecritureDeLaLigne`).
+    if (l.piecePayee) {
+      if (!l.piecePayee.dejaEcrit) payerLeFournisseur(l.pieceDate ?? l.jour, {});
       continue;
     }
     // **L'autoliquidation d'un sous-traitant**, au jour du paiement (rescrit
@@ -366,33 +381,24 @@ export function ecrituresDuDossier(e: EntreeDuFec, intitule: (compte: string, cl
       { compte: l.compte, lib: intitule(l.compte, l.cle), debit: l.ht },
       ...(l.compteTva && l.tva > 0 ? [{ compte: l.compteTva, debit: l.tva }] : []),
     ];
-    if (l.achat) {
-      // La facture du fournisseur au journal des achats, datée de la pièce ;
-      // son paiement en banque, ou d'après « Payé par » pour un achat sans sa
-      // ligne ; tous lettrés ensemble. Un achat que rien ne paie encore
-      // reste ouvert au 401 : le lettrer mentirait. La part d'un achat en
-      // espèces que la caisse n'avait pas, il l'a payée de sa poche : un
-      // apport, en opérations diverses (`marcheDeLaCaisse`).
-      const paiement = l.sansLigne ? l.sansLigne.paiement : "banque";
-      const apport = l.sansLigne ? l.sansLigne.apport : 0;
-      const lettre = paiement ? lettreDe(lettres++) : undefined;
-      const fournisseur: Mouvement = { compte: C.fournisseurs, aux: codeDuTiers(l.tiers), auxLib: l.tiers ?? "Divers", lettre, dateLettre: lettre ? l.jour : undefined };
+    // Sans son paiement, ce ne peut être qu'un achat (`entreeSeuleDuTicket`).
+    if (l.achat || paiement === null) {
+      // La facture du fournisseur au journal des achats, datée de la pièce, et
+      // son paiement, lettrés ensemble. Un achat que rien ne paie encore
+      // reste ouvert au 401 : le lettrer mentirait.
+      const lettrage = paiement ? { lettre: lettreDe(lettres++), dateLettre: l.jour } : {};
       const jourDeLaPiece = l.pieceDate ?? l.jour;
-      ecrire("HA", jourDeLaPiece, l.ref, jourDeLaPiece, l.tiers ? `Facture ${l.tiers}` : lib, [...charge, { ...fournisseur, credit: l.ttc }]);
-      if (paiement && l.ttc > apport) {
-        ecrire(JOURNAL_DU_COMPTE[paiement], l.jour, l.ref, l.jour, lib, [
-          { ...fournisseur, debit: l.ttc - apport },
-          { compte: C[paiement], credit: l.ttc - apport },
-        ]);
-      }
-      if (apport > 0) {
-        ecrire("OD", l.jour, l.ref, l.jour, l.tiers ? `${nomCategorie("apport")}, ${l.tiers}` : `${nomCategorie("apport")}, ${lib}`, [
-          { ...fournisseur, debit: apport },
-          { compte: C.apport, credit: apport },
-        ]);
-      }
+      ecrire("HA", jourDeLaPiece, l.ref, jourDeLaPiece, l.tiers ? `Facture ${l.tiers}` : lib, [...charge, { ...fournisseur, ...lettrage, credit: l.ttc }]);
+      payerLeFournisseur(l.jour, lettrage);
     } else {
-      ecrire("BQ", l.jour, l.ref, l.pieceDate ?? l.jour, lib, [...charge, { compte: C.banque, credit: l.ttc }]);
+      // Une sortie sans achat à part porte sa charge elle-même. Entrée sans sa
+      // ligne, c'est le paiement d'une facture d'avant le tout premier dossier
+      // (`entreeSeuleDuTicket`, « charge ») : aucun ne l'écrira.
+      ecrire(l.ttc > apport ? JOURNAL_DU_COMPTE[paiement] : "OD", l.jour, l.ref, l.pieceDate ?? l.jour, lib, [
+        ...charge,
+        { compte: C[paiement], credit: l.ttc - apport },
+        { compte: C.apport, credit: apport },
+      ]);
     }
   }
 

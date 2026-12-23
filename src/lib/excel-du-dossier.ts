@@ -5,7 +5,9 @@ import { colonne, type Cellule, type Feuille } from "./xlsx";
 
 /**
  * L'EXCEL DU DOSSIER : quatre onglets, les mêmes chiffres que le PDF et le FEC
- * (sa planche du 24 novembre 2026). Ventes, Achats, Banque, puis Comptes, la
+ * (sa planche du 24 novembre 2026), et un cinquième, « Factures payées », quand
+ * il a payé une facture d'un dossier d'avant sans que la banque le dise : ni
+ * un achat de plus, ni une ligne de banque. Ventes, Achats, Banque, puis Comptes, la
  * balance tirée des écritures du FEC : le comptable vérifie d'un coup d'œil
  * que chaque compte retombe sur ce qu'il saisira.
  *
@@ -80,8 +82,8 @@ export function feuillesDuDossier(e: EntreeDeLExcel): Feuille[] {
     ],
   };
 
-  // Une ligne qui paie un ticket d'un autre dossier n'est pas un achat : elle
-  // est à l'onglet Banque, au compte du fournisseur.
+  // Ce qui paie un ticket d'un autre dossier n'est pas un achat : sa ligne est à
+  // l'onglet Banque, au compte du fournisseur ; dit sans elle, à « Factures payées ».
   const A = sortiesDansLOrdre(e.lignes).filter(estUneDepense);
   const achats: Feuille = {
     nom: "Achats",
@@ -146,6 +148,18 @@ export function feuillesDuDossier(e: EntreeDeLExcel): Feuille[] {
     ],
   };
 
+  // Dite payée sans sa ligne de banque : avec sa facture, et le jour de l'achat.
+  const F = sortiesDansLOrdre(e.lignes).filter((l) => l.piecePayee && l.sansLigne);
+  const facturesPayees: Feuille = {
+    nom: "Factures payées",
+    largeurs: [10, 11, 22, 11, 38, 9, 11, 30],
+    lignes: [
+      ["Pièce", "Date", "Payé à", "Achat du", "Paiement", "Compte", "TTC", "Justificatif"].map((t) => T(t)),
+      ...F.map((l) => [T(l.ref), D(l.jour), T(l.tiers), D(l.pieceDate), T(libelleAvecLApport(l)), T(l.compte), N(l.ttc), T(l.pieceEnMots)]),
+      [T("Total", true), { t: "vide" }, { t: "vide" }, { t: "vide" }, { t: "vide" }, { t: "vide" }, somme("G", F.length, total(F, (l) => l.ttc))],
+    ],
+  };
+
   // La balance : ce que les écritures du FEC mettent sur chaque compte.
   const parCompte = new Map<string, { lib: string; debit: number; credit: number }>();
   for (const x of e.ecritures) {
@@ -194,7 +208,7 @@ export function feuillesDuDossier(e: EntreeDeLExcel): Feuille[] {
       ],
     ],
   };
-  return [ventes, achats, banque, comptes];
+  return [ventes, achats, banque, ...(F.length > 0 ? [facturesPayees] : []), comptes];
 }
 
 /** « Dossier 2026-10.xlsx », « Dossier 2026-10-01 au 2026-10-15.xlsx » : le même découpage que le FEC. */

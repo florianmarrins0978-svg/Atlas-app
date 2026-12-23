@@ -39001,7 +39001,7 @@ entre les deux regards, qui se fait sur le calcul.
 
 **Ce qui est fait.** `arreterLeDossier` est coupé en deux : `composerLeDossier` (les refus, puis le PDF, les feuilles de l'Excel, le classeur et le texte du FEC, sans rien écrire) et l'arrêt, qui compose puis range. L'aperçu (`/termines/comptable/apercu?au=…[&du=…]`) et sa route PDF appellent `composerLeDossier` : **une seule composition**, donc ce qui se voit est ce qui part (la suite base compare le FEC rangé à celui de l'aperçu, à l'octet). Le bouton de la feuille, à la même place, devient « Voir le dossier » ; « Arrêter et ranger » et « Corriger » vivent dans la capsule de la visionneuse.
 
-**Chaque fichier avec sa tête** : le PDF dans la visionneuse de Cause, l'Excel en classeur à quatre onglets, le FEC en colonnes (neuf des dix-huit, les autres partent dans le fichier). Le tout aux jetons de la charte : un classeur peint en vert Excel en dur serait illisible sur les chartes sombres.
+**Chaque fichier avec sa tête** : le PDF dans la visionneuse de Cause, l'Excel en classeur à quatre onglets (cinq quand une facture d'un dossier d'avant y est payée, §765), le FEC en colonnes (neuf des dix-huit, les autres partent dans le fichier). Le tout aux jetons de la charte : un classeur peint en vert Excel en dur serait illisible sur les chartes sombres.
 
 **Écarté.** Remplacer un dossier rangé par une version neuve : deux dossiers pour une période, et le comptable sur le mauvais (0144 refuse l'UPDATE et le DELETE, et c'est voulu). Ranger un brouillon puis le valider : un dossier de plus en base, pour un geste qui n'a besoin d'aucune trace.
 
@@ -43727,7 +43727,7 @@ décider) :
 | | |
 |---|---|
 | l'achat | s'écrit une fois, au journal des achats, dans le dossier de sa date (`ticketDuDossier`) |
-| son paiement | une fois, par le premier qui le dit : sa ligne de banque si elle est du même dossier, sinon « Payé par » (`ecritureDuTicket`) : chèque, virement et carte au 512, espèces au 530 (`compteDuPaiement`), rien s'il n'a rien dit (la dette au fournisseur reste ouverte ; depuis le §764, un achat muet attend et n'est plus écrit) |
+| son paiement | une fois, par le premier qui le dit : sa ligne de banque si elle est du même dossier, sinon « Payé par » (`ecritureDuTicket`) : chèque, virement et carte au 512, espèces au 530 (`compteDuPaiement`), rien s'il n'a rien dit (la dette au fournisseur reste ouverte ; depuis le §764, un achat muet attend et n'est plus écrit ; « Pas encore payé » et son paiement dit après : §765) |
 | une ligne arrivée après | solde le fournisseur (401 contre 512), ou n'écrit rien si « Payé par » l'a déjà payé par la banque (`ecritureDeLaLigne`) ; jamais la charge une seconde fois |
 | un dossier arrêté avant la règle | `dossiers_comptables.achats_par_la_piece` NULL (0245) : il n'a écrit un ticket que par sa ligne. Ce qu'il n'a pas écrit entre au premier dossier de la nouvelle règle (`ouLAchatEstEcrit`) |
 | un ticket rangé | ne s'efface plus, et son repas ne se complète plus, sauf si sa comptable l'a rejeté (`etatDesTickets` : rangé, figé, écrit) |
@@ -44831,3 +44831,48 @@ l'exclure du dossier effacerait la TVA qu'il rend due.
 **« Tout est justifié » se compte comme le point.** Le bilan du Check up ne
 comptait que les lignes de banque ; il lit maintenant `pointDuDossier`, qui
 compte aussi le ticket qui attend (`bilanDuCheckUp`).
+
+## §765 : « Pas encore payé » : un achat dû entre au dossier, et son paiement s'écrit dans le dossier du jour où il a lieu
+
+Sa demande du 23 décembre 2026 : *« Rajoute-moi juste un bouton pas encore
+payé »*, et *« si le paiement s'écrit dans le dossier en janvier, il faut
+remettre le justificatif et la facture à côté »*. `docs/lot-pas-encore-paye.md`.
+
+**Le trou.** Depuis le §764, un achat sans moyen attend et retient l'arrêt. Une
+facture à trente jours n'avait donc aucune réponse juste à donner : il devait
+mentir ou attendre.
+
+**Quatre colonnes** (`achats_tva`, migration 0257) : `a_payer`, vrai tant
+qu'elle est due ; `paye_le`, le jour du paiement ; `paye_note_le`, quand il l'a
+dit ; `paye_corrige_le`, quand il l'a corrigé après un rejet. La base refuse
+d'elle-même un achat à la fois payé et à payer, ou payé avant sa date.
+
+| | |
+|---|---|
+| due | sa charge et sa TVA s'écrivent au dossier de sa date, le 401 reste ouvert, rien à la banque (`ecritureDuTicket`) ; elle n'attend rien (`payeParADemander`), et se lit sous « À payer » (`resteAPayer`) |
+| « Je l'ai payé », dossier encore ouvert | une seule entrée, au jour du paiement, charge et banque ensemble (`entreeSeuleDuTicket`, `achat`) |
+| « Je l'ai payé », dossier arrêté | rien n'y bouge ; le dossier du paiement écrit 401 contre 512 ou 530, sans charge ni TVA, la facture à côté (`paiement`) |
+| le dossier du paiement | choisi par `paye_le` et `paye_note_le`, par la même règle qu'une ligne de banque (`dansLeDossier`) : payée en novembre, dite après l'arrêt de novembre, elle va à décembre, à son vrai jour |
+| sa ligne de banque arrive | le Check up la cherche au-delà de cinq jours et la propose sans décider ; déjà payée par ses mots dans un dossier d'avant, la ligne n'écrit rien (`deja-paye`) |
+| rejetée par sa comptable | l'achat et son paiement ont chacun leur carte ; corriger l'un ne rouvre pas l'autre, et ni l'un ni l'autre ne change de dossier (`noterLaFacturePayee`, `corrigerAchat`) |
+
+**Le total des sorties est l'argent sorti** : une facture due se lit au relevé
+et compte pour zéro (`paiementAPart`, `totauxDuReleve`), chez l'assistant aussi.
+Dans le relevé d'un mois, le paiement d'un achat qu'un dossier arrêté a écrit
+n'offre pas de catégorie à choisir : l'achat y a la sienne
+(`payeHorsDeSonDossier`), qu'il soit dit à la main ou lu à la banque.
+
+**Un cinquième onglet à l'Excel**, « Factures payées », quand le dossier en a
+une : ni un achat de plus, ni une ligne de banque. Pièce, jour, à qui, jour de
+l'achat, compte, montant (`feuillesDuDossier`). Sans facture payée après coup,
+le classeur garde ses quatre onglets (§611).
+
+**Trois gestes, une règle.** La feuille d'un achat, « Payé par » sous un ticket
+déjà saisi et « Je l'ai payé » passent par les mêmes refus
+(`refusDePasEncorePaye`, `refusDuJourDePaiement`, `src/lib/achat-tva.ts`).
+Autoliquidée, une facture ne peut pas attendre : sa date est celle du paiement,
+c'est elle qui rend la taxe due.
+
+**Limite.** Ma TVA déduit à la date de la facture, comme avant ce lot. Pour une
+prestation de services dont le fournisseur est aux encaissements, la TVA ne se
+déduit qu'au paiement : l'appli ne sait pas quel est le régime du fournisseur.

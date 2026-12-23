@@ -28,7 +28,7 @@ const COLONNES_LUES = [0, 2, 3, 4, 5, 8, 10, 11, 12];
 /**
  * Les trois fichiers du dossier avant l'arrêt, chacun avec sa tête (sa planche
  * du 1er décembre 2026) : le PDF dans la visionneuse de Cause, l'Excel en
- * classeur à quatre onglets, le FEC en colonnes. Ce qui se lit ici est ce qui
+ * classeur, onglet par onglet, le FEC en colonnes. Ce qui se lit ici est ce qui
  * partira : la même composition que l'arrêt (`composerLeDossier`).
  */
 export default function ApercuDuDossier({

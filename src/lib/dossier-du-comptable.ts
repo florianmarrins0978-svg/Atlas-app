@@ -630,14 +630,16 @@ export type LigneComptable = {
   /**
    * Un achat qui entre par sa seule pièce, sans ligne de banque dans ce
    * dossier (sa règle du 20 décembre 2026, `achats-par-la-piece.ts`) : son
-   * paiement sort du compte que dit « Payé par », ou de nulle part encore.
+   * paiement sort du compte que dit « Payé par », ou de nulle part encore. Le
+   * même, seul, quand il a touché « Je l'ai payée » dans un dossier d'après (`piecePayee`).
    * `apport` : la part d'un achat en espèces que la caisse n'avait pas, payée
    * de sa poche (`marcheDeLaCaisse`), en centimes ; 0 pour tout autre.
    */
   sansLigne?: { paiement: CompteDuPaiement | null; apport: number };
   /**
-   * Une ligne de banque qui paie un ticket écrit dans un autre dossier : elle
-   * solde le fournisseur, ou n'écrit rien si « Payé par » l'a déjà fait.
+   * Le paiement d'un ticket écrit dans un autre dossier, par sa ligne de
+   * banque ou par « Je l'ai payée » (`sansLigne`) : il solde le fournisseur. Une ligne
+   * n'écrit rien si « Payé par » l'a déjà fait.
    */
   piecePayee?: { dejaEcrit: boolean };
 };

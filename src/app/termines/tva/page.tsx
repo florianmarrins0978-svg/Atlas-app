@@ -30,11 +30,13 @@ import { receptionsDesFactures } from "@/server/repositories/envois-factures";
 import { receptionEnMots } from "@/lib/reception-facture";
 import { acomptesSansTvaFigee, facturesEnAttente } from "@/server/repositories/paiements-facture";
 import { phraseDesAcomptesEnAttente } from "@/lib/exigibilite-tva";
+import { facturesAPayer } from "@/server/repositories/pour-mon-comptable";
 import { achatsAuPayeParADemander, achatsEnDoubleDeLaPeriode, listerAchatsTva, totalAutoliquide, totalTvaDeductible, type AchatTva } from "@/server/repositories/achats-tva";
-import { casesDeLaDeclaration, natureEnMots, recuperation, tvaDue } from "@/lib/achat-tva";
+import { casesDeLaDeclaration, natureEnMots, recuperation, refusDePasEncorePaye, tvaDue } from "@/lib/achat-tva";
 import CasesDeLaDeclaration from "./CasesDeLaDeclaration";
 import CompleterRepas from "./CompleterRepas";
 import PayeParDuTicket from "./PayeParDuTicket";
+import PayerLaFacture from "./PayerLaFacture";
 import EnDouble from "./EnDouble";
 import { facturesAvecAncienIban } from "@/server/repositories/factures";
 import { garderLaPage } from "@/server/garde-page";
@@ -138,12 +140,13 @@ export default async function ReleveTvaPage({
   // une facture d'avril qu'on n'a jamais encaissée doit se voir en août, sinon
   // elle se perd — et une TVA jamais déclarée finit par se remarquer ailleurs.
   const maintenant = new Date();
-  const [releve, deductible, autoliquide, achats, payeParADire, enDouble, enAttente, aPrevenir, virements, sansDevis] = await Promise.all([
+  const [releve, deductible, autoliquide, achats, payeParADire, aPayer, enDouble, enAttente, aPrevenir, virements, sansDevis] = await Promise.all([
     releveTvaCollectee(ctx, periode.debut, periode.fin),
     totalTvaDeductible(ctx, periode.debut, periode.fin),
     totalAutoliquide(ctx, periode.debut, periode.fin),
     listerAchatsTva(ctx, periode.debut, periode.fin),
     achatsAuPayeParADemander(ctx, periode.debut, periode.fin),
+    facturesAPayer(ctx).then((f) => new Set(f.map((a) => a.id))),
     achatsEnDoubleDeLaPeriode(ctx, periode.debut, periode.fin),
     facturesEnAttente(ctx),
     // Ce qui reste à signaler après un changement d'IBAN. Vide presque
@@ -486,7 +489,15 @@ export default async function ReleveTvaPage({
                     const question = enDouble.get(a.id);
                     return question && <EnDouble key={question.autreId} question={question} />;
                   })()}
-                  {payeParADire.has(a.id) && <PayeParDuTicket id={a.id} />}
+                  {payeParADire.has(a.id) && <PayeParDuTicket id={a.id} peutAttendre={refusDePasEncorePaye({ autoliquidee: a.autoliquidation, aUnTotal: a.totalTtc !== null }) === null} />}
+                  {aPayer.has(a.id) && (
+                    <>
+                      <p className="mt-1 text-[14px]" style={{ color: colors.inkSoft }}>
+                        Pas encore {a.facture ? "payée" : "payé"}
+                      </p>
+                      <PayerLaFacture a={{ id: a.id, dateAchat: a.dateAchat, facture: a.facture }} />
+                    </>
+                  )}
                 </li>
               ))}
               <Total quoi="Total déductible" combien={enEuros(deductible)} marque="total-deductible" />

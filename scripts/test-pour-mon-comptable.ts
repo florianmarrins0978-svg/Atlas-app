@@ -141,6 +141,22 @@ test("le passage d'un mois à l'autre se compte en jours, pas en chiffres", () =
   assert.equal(v.get("s")?.genre, "relie");
 });
 
+// « Pas encore payé » (sa demande du 23 décembre 2026) : une facture se paie à
+// trente ou soixante jours. Un ticket, lui, garde ses cinq jours.
+test("une facture à payer n'a pas de délai, mais loin de sa date le montant ne suffit plus : il choisit", () => {
+  const facture = { id: "f", dateAchat: "2026-10-10", totalTtc: "480.00", aPayer: true };
+  assert.deepEqual(checkUp([{ id: "s", jour: "2026-12-05", montant: "480.00" }], [facture]).get("s"), { genre: "choix", ticketIds: ["f"] });
+  assert.deepEqual(checkUp([{ id: "s", jour: "2026-10-12", montant: "480.00" }], [facture]).get("s"), { genre: "relie", ticketId: "f" });
+  assert.equal(checkUp([{ id: "s", jour: "2026-10-09", montant: "480.00" }], [facture]).get("s")?.genre, "aucun");
+});
+
+test("dite payée, sa ligne se cherche autour de ce jour-là, avant comme après, jamais avant l'achat", () => {
+  const facture = { id: "f", dateAchat: "2026-10-10", totalTtc: "480.00", payeLe: "2026-12-06" };
+  const genre = (jour: string) => checkUp([{ id: "s", jour, montant: "480.00" }], [facture]).get("s")?.genre;
+  assert.deepEqual(["2026-12-05", "2026-12-08", "2026-10-12", "2026-12-20"].map(genre), ["relie", "relie", "aucun", "aucun"]);
+  assert.equal(checkUp([{ id: "s", jour: "2026-10-09", montant: "480.00" }], [{ ...facture, payeLe: "2026-10-11" }]).get("s")?.genre, "aucun");
+});
+
 // ─── La couleur ──────────────────────────────────────────────────────────────
 
 // ─── La remise d'un règlement déjà noté (sa planche du 15 décembre 2026) ────
@@ -591,6 +607,9 @@ test("les totaux d'un relevé se comptent en centimes, entrées et sorties à pa
     { montant: "500.00", sens: "entree" },
   ]);
   assert.deepEqual(t, { entrees: 50000, sorties: 6270 });
+  // Une facture à payer n'est pas sortie ; dite payée ensuite, elle l'est.
+  assert.equal(totauxDuReleve([{ montant: "480.00", sens: "sortie", paiementAPart: "a-payer" }]).sorties, 0);
+  assert.equal(totauxDuReleve([{ montant: "480.00", sens: "sortie", paiementAPart: "paye" }]).sorties, 48000);
 });
 
 // Le 15 décembre 2026 : ce qu'un dossier arrêté a reçu ne se retouche plus,
@@ -649,6 +668,8 @@ test("sans banque, le point compte ses pièces, et ne dit pas ce qui est à zér
   assert.equal(piecesDuDossier([sortie, sortie, sortie, entree, entree]), "3 achats, 2 règlements");
   assert.equal(piecesDuDossier([sortie]), "1 achat");
   assert.equal(piecesDuDossier([entree]), "1 règlement");
+  // L'achat à payer est un achat de ce dossier ; le paiement d'un achat d'avant n'en est pas un de plus.
+  assert.equal(piecesDuDossier([{ ...sortie, paiementAPart: "a-payer" }, { ...sortie, paiementAPart: "paye" }, entree]), "1 achat, 1 facture payée, 1 règlement");
 });
 
 test("la case de Terminés dit le point de son écran : sans banque, ce qu'il a noté, jamais « Tout est justifié »", () => {
