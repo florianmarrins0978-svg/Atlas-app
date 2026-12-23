@@ -1,13 +1,14 @@
 # Prochaines tâches
 
-## ⏳ LA COMPTABLE CORRIGE UNE LIGNE (23 décembre 2026) : PLANCHE FAITE, ATTEND SON CHOIX
+## ⏳ LA COMPTABLE CORRIGE UNE LIGNE (23 décembre 2026) : CHOISI, PAS CODÉ
 
 `appli/soignee/la-comptable-corrige.html`, `docs/lot-planche-la-comptable-corrige.md`. Sa question : *« Elle peut cliquer sur les lignes pour modifier les intitulés ou les chiffres [...] et également le sauvegarder pour que les prochaines fois, le dossier se remplisse avec ces intitulés »*.
 
 | | |
 |---|---|
-| à lui | « Corriger », A ou B ; « Chez vous », A ou B (conseillé : A et A) |
-| avant de coder | les deux trous ci-dessous : une correction faite par elle s'y perdrait aussi |
+| choisi le 23 décembre | « Corriger » A, « Chez vous » A, sur chaque sorte de ligne (le tableau est dans le document du lot) |
+| avant de coder | « Pas encore payé » (`claude/sharp-hopper-pcbpac`, 41 fichiers de `src/`, dont ceux d'ici), pas sur `main` : la batterie attend son go. Puis les trous ci-dessous, dans le même lot |
+| la question à sa comptable | ne bloque plus : la ligne le demande à qui la valide, « Écrire au dossier suivant » ou « Déjà fait dans mon logiciel » |
 
 ## ⏳ UN ACHAT FAUX DANS UN DOSSIER ARRÊTÉ NE SE CORRIGE DANS AUCUN FEC (23 décembre 2026) : TROUVÉ, PAS CODÉ
 
@@ -18,7 +19,8 @@ Sa demande : *« peut-être qu'il y a une autre erreur qu'elle a laissé passer.
 | trou 1 | les deux copies d'un ticket déjà dans un dossier arrêté : « En double ? » ne se pose pas, sa comptable ne peut que rejeter, et même rejetée la copie ne se retire pas (`supprimerAchatTva` et `trancherLeDouble` refusent) |
 | trou 2, d'avant ce lot | un ticket rejeté puis corrigé (`corrigerAchat`) change à l'écran et dans Ma TVA, dans aucun FEC : 100 € corrigés à 10 €, le FEC arrêté garde 100 € et 16,67 € de TVA, le dossier suivant n'écrit rien. L'ancien montant est écrasé : rien ne garde ce que l'arrêté avait écrit |
 | la règle existe | son choix du 21 décembre pour un règlement retiré après l'arrêt : l'arrêté ne change pas, l'annulation s'écrit au suivant (`src/lib/ecritures-correctives.ts`, §752). À étendre aux achats |
-| qui | la session « Doublons et paiement des tickets » réécrit ces fichiers pour « Pas encore payé » : prévenue le 23 décembre, à faire à la suite de son lot, pas à côté |
+| trou 3, né de « Pas encore payé » | un paiement noté, arrêté, rejeté puis corrigé (virement en espèces) : le dossier suivant n'écrit rien non plus. Trouvé par la session « Doublons et paiement des tickets », pas rejoué ici |
+| qui | cette session-ci, avec l'écran de la comptable, à la suite de « Pas encore payé ». Son accord du 23 décembre |
 
 ## ⏳ LE TICKET COUPÉ, PUIS LE GRAND TICKET (22 décembre 2026) : SUR `main`, BATTERIE VERTE, À ESSAYER PAR LUI
 

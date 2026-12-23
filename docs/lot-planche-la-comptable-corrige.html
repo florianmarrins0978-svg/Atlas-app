@@ -63,6 +63,9 @@
 <blockquote>est-ce que via le compte du comptable, elle peut, rentrer dans les documents PDF, Excel ou FEC? Elle peut cliquer sur les lignes pour modifier les intitulés ou les chiffres. Sans avoir besoin d'importer le dossier chez elle. Et par exemple, si elle décide de modifier un numéro, un chiffre ou un intitulé, qu'elle puisse également le sauvegarder pour que les prochaines fois, le dossier se remplisse avec ces intitulés.</blockquote>
 <blockquote>Oui</blockquote>
 <p>(à la proposition de dessiner son écran.)</p>
+<blockquote>Chez vous la À Corriger la À ( ça fonctionne comme ça pour chaque ligne pas seulement les ticket ?)</blockquote>
+<blockquote>2 ok Et 3 ok ne joue la la batterie</blockquote>
+<p><strong>Choisi le 23 décembre : A pour « Corriger », A pour « Chez vous ».</strong> Et son accord pour coder l'écran avec les erreurs d'un dossier arrêté, à la suite de « Pas encore payé ». Sans batterie : elle attend son go.</p>
 <h2 id="ce-que-la-planche-propose">Ce que la planche propose</h2>
 <p><code>appli/soignee/la-comptable-corrige.html</code>, sur les vrais écrans figés. Un ticket de garage lu 148,00 € quand sa photo dit 48,00 €, rangé en Matériaux et plants.</p>
 <div class="tablewrap"><table><thead><tr>
@@ -76,6 +79,10 @@
 <tr>
 <td>Corriger, B</td>
 <td>un troisième bouton, « Corriger », et une feuille qui porte tout ; elle cache la photo</td>
+</tr>
+<tr>
+<td>Les autres lignes</td>
+<td>A sur un loyer, un ticket payé par carte, le virement d'un client, son argent perso</td>
 </tr>
 <tr>
 <td>Chez vous, A</td>
@@ -95,6 +102,63 @@
 </tr>
 </tbody></table></div>
 <p><strong>Conseillé : A et A.</strong> Corriger un montant demande de lire la photo : B la cache. Chez vous, la photo prouve la correction ; attendre un accord à chaque ticket retiendrait le dossier.</p>
+<h2 id="sur-quelles-lignes-et-ce-qui-sy-change">Sur quelles lignes, et ce qui s'y change</h2>
+<p>Le même geste partout : ce qui porte un crayon se change. Lu dans <code>src/app/comptable/[jeton]/lignes-a-verifier.ts</code> (les pièces d'une ligne) et <code>src/lib/categories-comptables.ts</code> (<code>categorieProposee</code>, <code>categorieDeLaLigneComptable</code>).</p>
+<div class="tablewrap"><table><thead><tr>
+<th>La ligne</th>
+<th>Montant</th>
+<th>TVA</th>
+<th>Catégorie</th>
+<th>Numéro et intitulé du compte</th>
+</tr></thead><tbody>
+<tr>
+<td>ticket ou facture d'achat entré seul</td>
+<td>oui</td>
+<td>oui</td>
+<td>oui</td>
+<td>oui</td>
+</tr>
+<tr>
+<td>achat payé par la banque, sa pièce jointe</td>
+<td>non, c'est celui de la banque</td>
+<td>oui</td>
+<td>oui</td>
+<td>oui</td>
+</tr>
+<tr>
+<td>sortie sans pièce : loyer, salaire, impôts</td>
+<td>non</td>
+<td>sans objet</td>
+<td>oui</td>
+<td>oui</td>
+</tr>
+<tr>
+<td>argent d'un client, sa facture ou son acompte</td>
+<td>non</td>
+<td>non</td>
+<td>non, il va toujours au client</td>
+<td>oui</td>
+</tr>
+<tr>
+<td>autre argent reçu : perso, prêt, aide</td>
+<td>non</td>
+<td>sans objet</td>
+<td>oui</td>
+<td>oui</td>
+</tr>
+<tr>
+<td>règlement annulé</td>
+<td>non</td>
+<td>non</td>
+<td>non</td>
+<td>non, elle le lit seulement</td>
+</tr>
+</tbody></table></div>
+<ul>
+<li>Un ticket mal lu mais payé par la banque : le total LU se corrigera aussi, la ligne gardant le montant de la banque. La planche ne le montre pas.</li>
+<li>« Toujours » vise celui que la ligne nomme (le fournisseur du ticket, ou <code>contrepartie</code> à la banque). Une ligne qui ne nomme personne n'offre que « Cette fois ».</li>
+<li>Une facture émise ne se corrige pas ici : par un avoir, depuis son chantier.</li>
+</ul>
 <h2 id="ce-qui-a-été-fait-autrement-que-demandé-et-pourquoi">Ce qui a été fait autrement que demandé, et pourquoi</h2>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
@@ -125,10 +189,10 @@
 <p>Rien : elle est neuve.</p>
 <h2 id="ce-que-le-code-devra-trancher">Ce que le code devra trancher</h2>
 <ul>
-<li><strong>D'abord les deux trous d'un achat dans un dossier arrêté</strong> (<code>TODO.md</code>, 23 décembre) : sans eux, une correction faite ici n'arriverait dans aucun FEC.</li>
+<li><strong>D'abord les trois trous d'un dossier arrêté</strong> (<code>TODO.md</code>, 23 décembre ; le troisième, un paiement rejeté puis corrigé, trouvé par la session « Doublons et paiement des tickets ») : tant qu'ils restent, une correction faite ici n'arriverait dans aucun FEC.</li>
 <li><strong>« Refaire les trois fichiers » change une règle.</strong> La migration 0144 refuse qu'un dossier rangé change, et c'est voulu : deux versions pour une période, et la comptable sur la mauvaise. La règle proposée tient à une condition : que personne n'ait encore pris un fichier. Or seuls les téléchargements de la comptable invitée s'écrivent au journal (<code>src/server/repositories/acces-comptables.ts</code>) ; ceux du patron, non. Il faudra les noter tous, et dans le doute répondre « déjà téléchargé ».</li>
 <li><strong>La TVA déjà déclarée.</strong> Un montant corrigé après la déclaration change la TVA à récupérer : la différence va à la déclaration suivante.</li>
-<li><strong>Dossier déjà importé</strong> : si elle corrige aussi dans son logiciel, la correction compte deux fois. L'écran le dit ; à confirmer avec elle.</li>
+<li><strong>Dossier déjà importé</strong> : si elle corrige aussi dans son logiciel, la correction compte deux fois. Proposé : ne pas le supposer, le lui demander sur la ligne, au moment où elle la valide, « Écrire au dossier suivant » ou « Déjà fait dans mon logiciel ». La réponse change d'une comptable à l'autre, et l'appli sert tous les artisans : le code n'attend donc plus la sienne.</li>
 <li>Le dossier en cours s'ouvrira par le même panneau : la planche ne le montre pas.</li>
 </ul>
 <h2 id="les-inventaires">Les inventaires</h2>
@@ -140,12 +204,12 @@
 <tr>
 <td>états de la planche</td>
 <td><code>grep -oE '&lt;div data-planche="[a-z-]*"' appli/soignee/la-comptable-corrige.html | sort -u | wc -l</code></td>
-<td>12</td>
+<td>17</td>
 </tr>
 <tr>
 <td>gestes que la planche fait vivre</td>
 <td><code>grep -oE 'data-fait="[a-z-]*"' appli/soignee/la-comptable-corrige.html | sort -u | wc -l</code></td>
-<td>22</td>
+<td>24</td>
 </tr>
 <tr>
 <td>endroits qui écrivent un téléchargement au journal</td>
@@ -155,7 +219,7 @@
 </tbody></table></div>
 <h2 id="les-contrôles">Les contrôles</h2>
 <ul>
-<li>Un parcours joué dans Chromium, à 390 et à 1280 points : 15 constats vrais, aucun faux, aucune erreur, aucun bouton muet, 390 points sans débordement.</li>
+<li>Un parcours joué dans Chromium, à 390 et à 1280 points : 31 constats vrais, aucun faux, aucune erreur, aucun bouton muet, 390 points sans débordement.</li>
 <li>Les images regardées : A, B, chez le patron, ensuite, fichiers, au téléphone ; A, B et le patron à l'ordinateur.</li>
 <li>Pas de revue indépendante : aucun code de l'application.</li>
 </ul>
@@ -170,16 +234,12 @@
 <th>Qui</th>
 </tr></thead><tbody>
 <tr>
-<td>Corriger : A ou B</td>
+<td>Partir de la version de l'autre session, pour une seule batterie, ou attendre qu'elle soit sur <code>main</code></td>
 <td>le patron</td>
 </tr>
 <tr>
-<td>Chez vous : A ou B</td>
-<td>le patron</td>
-</tr>
-<tr>
-<td>La correction d'un dossier déjà importé : au dossier suivant, ou dans son logiciel</td>
-<td>sa comptable</td>
+<td>Demander à sa comptable sur la ligne, plutôt que de supposer (ci-dessus)</td>
+<td>le patron, à la lecture</td>
 </tr>
 </tbody></table></div>
 </main>

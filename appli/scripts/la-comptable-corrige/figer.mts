@@ -9,9 +9,6 @@
 // Usage :
 //   ATLAS_ADRESSE=http://localhost:3000 DATABASE_URL=… DATABASE_ADMIN_URL=… npx tsx appli/scripts/la-comptable-corrige/figer.mts <dossier>
 import { mkdirSync, writeFileSync } from "node:fs";
-import { hash } from "bcryptjs";
-import { sql } from "drizzle-orm";
-import { Client } from "pg";
 import * as entreprisesRepo from "../../../src/server/repositories/entreprises";
 import * as chantiersRepo from "../../../src/server/repositories/chantiers";
 import * as clientsRepo from "../../../src/server/repositories/clients";
@@ -21,14 +18,11 @@ import { emettreFacture, terminerChantier } from "../../../src/server/repositori
 import { creerAchatTva } from "../../../src/server/repositories/achats-tva";
 import { arreterLeDossier } from "../../../src/server/dossier-comptable";
 import { listerDossiers } from "../../../src/server/repositories/dossiers-comptables";
-import { accesDeLEntreprise, demanderUnCodeComptable, entrerAvecLeCode, inviterUnComptable } from "../../../src/server/repositories/acces-comptables";
-import { empreinteDuCode } from "../../../src/server/empreinte-du-code";
-import { COOKIE_COMPTABLE } from "../../../src/server/session-comptable";
-import { getEnv } from "../../../src/server/env";
-import { db, pool } from "../../../src/server/db/client";
+import { pool } from "../../../src/server/db/client";
 import { CLES_COMPTA, intituleDuCompte, nomCategorie, numeroDuCompte } from "../../../src/lib/categories-comptables";
 import { enregistrerObjet } from "../../../src/server/storage";
-import { BASE, corps, feuilles, lancer } from "../../../scripts/planche-figee/figer.mjs";
+import { feuilles, lancer } from "../../../scripts/planche-figee/figer.mjs";
+import { ouvrirLesPortes } from "./_portes.mts";
 
 const S = process.argv[2]!;
 mkdirSync(S, { recursive: true });
@@ -79,49 +73,8 @@ const novembre = (await listerDossiers(ctx)).find((d) => d.du === "2026-11-01")!
 await achat("2026-12-04", "Point P", 54, 9, "materiel");
 await achat("2026-12-14", "Garage du Pont", 96, 16, "materiel");
 
-// Sa comptable : invitée, puis entrée par un code que la planche pose elle-même.
-const cabinet = `comptable-${marque}@cabinet.test`;
-const invite = await inviterUnComptable(ctx, { email: cabinet, nom: "Claire Martin" }, `${BASE}/comptable/connexion`);
-if (!invite.ok) throw new Error(invite.raison);
-await demanderUnCodeComptable(cabinet, new Date());
-await db.transaction(async (tx) => {
-  await tx.execute(sql`SELECT set_config('app.comptable_email', ${cabinet}, true)`);
-  await tx.execute(sql`UPDATE codes_comptables SET empreinte = ${empreinteDuCode("424242", cabinet, getEnv().authSecret)}`);
-});
-const entree = await entrerAvecLeCode(cabinet, "424242", new Date());
-if (!entree.ok) throw new Error(entree.raison);
-const acces = (await accesDeLEntreprise(ctx)).personnes[0]!.id;
-
-// Le mot de passe sous le propriétaire : `atlas_app` n'a aucun droit sur le condensat (migration 0064).
-const motDePasse = `planche-${utilisateurId}`;
-const proprietaire = new Client({ connectionString: process.env.DATABASE_ADMIN_URL });
-await proprietaire.connect();
-await proprietaire.query("UPDATE users SET password_hash = $1 WHERE id = $2", [await hash(motDePasse, 4), utilisateurId]);
-await proprietaire.end();
-
 try {
-  const contexte = await nav.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
-  await contexte.addCookies([{ name: COOKIE_COMPTABLE, value: entree.jeton, url: BASE }]);
-  const page = await contexte.newPage();
-  const ouvrir = async (adresse: string, repere: string) => {
-    await page.goto(`${BASE}${adresse}`, { waitUntil: "networkidle", timeout: 180_000 });
-    for (let essai = 0; essai < 3 && /documents-legaux|bienvenue/.test(page.url()); essai++) {
-      const cases = page.locator('input[type="checkbox"]');
-      for (let i = 0; i < (await cases.count()); i++) await cases.nth(i).check();
-      await page.getByRole("button", { name: /^accepter$|continuer|j'accepte|commencer/i }).click();
-      await page.waitForLoadState("networkidle");
-      await page.waitForTimeout(800);
-      await page.goto(`${BASE}${adresse}`, { waitUntil: "networkidle", timeout: 180_000 });
-    }
-    await page.locator(repere).first().waitFor({ timeout: 60_000 }).catch(async (e: unknown) => {
-      throw new Error(`${adresse} n'est pas venu : arrêté sur ${page.url()}, « ${(await page.innerText("body")).slice(0, 300)} »`, { cause: e });
-    });
-    await page.waitForTimeout(900);
-  };
-  const figer = async (nom: string) => {
-    writeFileSync(`${S}/${nom}.json`, JSON.stringify(await corps(page, contexte)));
-    await page.screenshot({ path: `${S}/${nom}.png`, fullPage: true });
-  };
+  const { acces, contexte, page, ouvrir, figer, connecter } = await ouvrirLesPortes(nav, S, ctx, email);
 
   // ─── Chez elle ───
   await ouvrir(`/comptable/clients/${acces}/${novembre.id}/verifier`, '[data-atlas="lignes-du-comptable"]');
@@ -150,12 +103,7 @@ try {
   await figer("en-cours-achats");
 
   // ─── Chez lui ───
-  await page.goto(`${BASE}/login`, { waitUntil: "networkidle" });
-  await page.waitForTimeout(1500);
-  await page.fill('input[name="email"]', email);
-  await page.fill('input[name="password"]', motDePasse);
-  await page.click('button[type="submit"]');
-  await page.waitForURL((u: URL) => !u.pathname.startsWith("/login"), { timeout: 90_000 });
+  await connecter();
   await ouvrir("/termines/comptable/dossiers", '[data-atlas="dossier-range"]');
   await figer("mes-dossiers");
   await ouvrir("/reglages/comptes", '[data-atlas="comptes-situation"]');

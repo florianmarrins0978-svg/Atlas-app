@@ -8,7 +8,7 @@ Format : le plus récent en tête.
 ---
 ## 2026-12-23
 
-- **Planche : la comptable corrige une ligne** (sa demande du 23 décembre ; `docs/lot-planche-la-comptable-corrige.md`). Elle touche la ligne, jamais le PDF, l'Excel ou le FEC : les trois se refont ensemble et ne peuvent pas se contredire. Rien n'est codé. En cherchant, deux trous trouvés dans un dossier déjà arrêté : un ticket en double n'y a aucune issue, un ticket corrigé après un rejet ne change dans aucun FEC (`TODO.md`).
+- **Planche : la comptable corrige une ligne** (sa demande du 23 décembre ; `docs/lot-planche-la-comptable-corrige.md`). Elle touche la ligne, jamais le PDF, l'Excel ou le FEC : les trois se refont ensemble et ne peuvent pas se contredire. Choisi le même jour : A et A. Sur sa question, la planche montre aussi un loyer, un ticket payé par carte, le virement d'un client et son argent perso : le montant de la banque ne change jamais. Rien n'est codé. En cherchant, deux trous trouvés dans un dossier déjà arrêté : un ticket en double n'y a aucune issue, un ticket corrigé après un rejet ne change dans aucun FEC (`TODO.md`).
 
 ## 2026-12-22
 
