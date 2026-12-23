@@ -1150,7 +1150,7 @@ function lesCorrections(c: Composition, d: DonneesDossier): PDFPage | null {
     flux.y = enTete(flux.page, p, "Les corrections, suite", []) - 6;
   };
   const xDate = MARGE + 50;
-  const xQuoi = xDate + 56;
+  const xQuoi = xDate + 64;
   const xCredit = LARGEUR - MARGE;
   const xDebit = xCredit - 70;
   const xCompte = xDebit - 60;
@@ -1169,7 +1169,7 @@ function lesCorrections(c: Composition, d: DonneesDossier): PDFPage | null {
       { titre: "Crédit", x: xCredit, aDroite: true },
     ],
     d.corrections.map((r) => ({ ...r, quoi: enLignes([{ t: [...r.changements, r.origine].join(", "), police: p.sans, teinte: ENCRE }], 8, lQuoi) })),
-    (r) => 14 + Math.max(4 + 10 * r.quoi.length, 11 * (r.comptes.length - 1)),
+    (r) => 14 + Math.max(4 + 10 * r.quoi.length, 3 + 11 * (r.comptes.length - 1)),
     (r, pg, yb) => {
       ecrire(pg, r.ref, MARGE, yb, p.gras, corpsQuiTient(r.ref, p.gras, 8.5, 6, 48), ENCRE, 48);
       ecrire(pg, jourNumerique(r.jour), xDate, yb, p.sans, 8.5, ENCRE, 54);

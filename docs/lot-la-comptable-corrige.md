@@ -102,6 +102,7 @@ Sur l'appli lancée ici, en taille de téléphone.
 | Ma TVA | le mois arrêté garde ses chiffres, le mois de la correction porte « Corrigé le… » |
 | Terminés | la carte « Ma TVA à déclarer » dit 600,17 €, comme la TVA collectée du même mois |
 | Votre comptable | « Corriger une ligne arrêtée : vous le voyez dans Mes dossiers » |
+| la page « Les corrections » du PDF | chaque ligne, ce qui change et ses comptes ; deux titres de colonne se touchaient et un trait frôlait le dernier compte, corrigés |
 | les fichiers d'un dossier refait | pas regardés à l'œil : leur texte et leurs écritures sont relus par `test-corriger-chez-la-comptable-db` |
 
 ## La revue indépendante
