@@ -922,13 +922,9 @@ async function main() {
 
   await cas("un nom de la liste ouvre sa fiche", async () => {
     await page.getByRole("link", { name: new RegExp(nomClient.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")) }).click();
+    // L'adresse change avant la fiche : `waitForURL` attend aussi que l'écran
+    // d'attente parte (`attendreLEcranAvecLAdresse`, `scripts/e2e-browser.ts`).
     await page.waitForURL(/\/clients\/[0-9a-f-]{36}/, { timeout: 15_000 });
-    // Même piège qu'au premier cas : l'adresse change avant la fiche.
-    await page
-      .getByText("Chargement…")
-      .first()
-      .waitFor({ state: "hidden", timeout: 30_000 })
-      .catch(() => undefined);
     assert.match(await page.locator("body").innerText(), new RegExp(nomClient.split(" ")[0]));
   });
 

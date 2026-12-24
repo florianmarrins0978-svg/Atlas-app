@@ -44983,3 +44983,41 @@ d'acompte faites avant son arrêt (`lireLeContenu`, par
 changeait la pièce de l'acompte au FEC de novembre, donc une écriture que
 personne n'avait corrigée, et novembre refusait de se refaire
 (`lireAvecSesCorrections`). Tenu par `test-rectifications-db.ts`.
+
+## §768 : L'écran répond au doigt, et l'adhésion se lit une fois par rendu
+
+24 décembre 2026, `docs/lot-ecrans-sans-ceremonie.md`. Deux règles neuves.
+
+**Un écran d'attente dans chaque dossier qui contient au moins deux écrans**,
+le sien compris : l'attente qui se montre est celle du dossier le plus profond
+que les deux écrans partagent (`chantiers/` pour `/chantiers/nouveau` et
+`/chantiers/[id]`, sans écran à lui). Un `loading.tsx` n'enveloppe que son dossier : de `/termines` à
+`/termines/tva`, seul ce qui est sous `termines/` change, et l'attente de la
+racine ne se montre pas. Sans le sien, l'écran d'avant restait figé toute la
+réponse du serveur. Chacun reprend celui de la racine ; le contrôle tire les
+dossiers du code (`scripts/test-chaque-ecran-a-son-attente.ts`). Revers à
+savoir : Next 16 précharge un écran dynamique dès qu'il a une attente, et ne
+garde pas ce préchargement (`staleTimes.dynamic` à zéro) ; chacun relit la
+session. Mesuré sur le parcours du lot : 78 préchargements avant, 70 après, les
+attentes neuves n'en ont pas ajouté. C'est le prochain lot (`TODO.md`).
+
+**Pour une suite navigateur, arriver à une adresse, c'est voir son écran.**
+L'adresse change désormais au toucher, sous l'attente : `lancerNavigateur`
+(`scripts/e2e-browser.ts`) fait attendre à chaque `waitForURL` le départ de
+`data-atlas="ecran-d-attente"`, que tout `loading.tsx` porte ou reprend de la
+racine (`scripts/test-chaque-ecran-a-son-attente.ts`).
+
+**L'adhésion lue une fois par rendu** (`adhesionDuRendu`,
+`src/server/db/with-entreprise.ts`). La mémoire est `cache()` de React : elle ne
+vit que dans la requête d'un rendu, donc une action serveur, une route et un
+script relisent à chaque transaction, comme avant (la note de §667 sur
+`getCurrentCtx`). Un `after()` lancé par un rendu la réutilise (`after.md` de
+Next) : la ligne a quelques secondes, la décision se recalcule à son heure. Seule la ligne est gardée ; la fermeture, la lecture seule et
+les options se recalculent à chaque transaction. Une lecture qui échoue n'est
+pas partagée. `scripts/test-adhesion-du-rendu-db.ts` tient le geste hors rendu
+(sous `tsx`, `cache()` ne garde rien : la suite ne voit qu'une mémoire écrite à
+la main) ; dans Next, c'est `test-essai-e2e`, par la porte d'entrée.
+
+**La fiche client** lit dans `lireLEcran` (ses lectures s'enchaînaient) et relit
+l'Urssaf après la réponse (`after()`) : l'écran attendait jusqu'à quatre secondes.
+

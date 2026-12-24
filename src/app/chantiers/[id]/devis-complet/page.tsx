@@ -108,21 +108,31 @@ export default async function DevisCompletPage({
   // Le statut se pose en deux temps — le devis se fige, puis le lien se crée —
   // et il existe entre les deux un état où le document est immuable et où le
   // client n'a rien reçu (`unLienExistePourLeDevis`).
-  const lienParti = devisRow.statut === "envoye" ? await unLienExistePourLeDevis(ctx, devisRow.id) : false;
+  //
   // **Signé par son client, le cadre porte sa signature** (sa capture du
   // 7 décembre 2026) : le même accord, et le même nom, que l'exemplaire signé
   // (`composerLeDevisSigne`), lu dans le devis tel qu'il est parti.
-  const accordSigne = devisRow.statut === "envoye" ? await signatureDuDevis(ctx, devisRow.id) : null;
-  const signature = accordSigne
-    ? { ...accordSigne, nom: avecCivilite(devisRow.clientNom, devisRow.clientCivilite) }
-    : null;
-
+  //
   // **Ses prix d'achat, sous la ligne qu'il tape** (sa planche du 20 novembre
   // 2026, `appli/le-prix-d-une-piece.html`). À qui rédige le devis, et à lui
   // seul : sa réponse du 20 novembre, *« le commercial, c'est celui qui va
   // rédiger les devis, forcément il doit pouvoir le voir »*. Un compte qui ne
   // rédige pas ne les reçoit pas, ni la mention du fournisseur sous une ligne.
-  const role = await getRole(ctx);
+  //
+  // **Lues ensemble** (24 décembre 2026, `docs/lot-ecrans-sans-ceremonie.md`) :
+  // aucune ne dépend d'une autre, et l'écran les attendait l'une après l'autre.
+  const envoye = devisRow.statut === "envoye";
+  const [lienParti, accordSigne, role, aideNote, urssaf] = await Promise.all([
+    envoye ? unLienExistePourLeDevis(ctx, devisRow.id) : false,
+    envoye ? signatureDuDevis(ctx, devisRow.id) : null,
+    getRole(ctx),
+    aideNoteDevisAMontrer(ctx.utilisateurId),
+    urssafDuDevis(ctx, devisRow.id),
+  ]);
+  const signature = accordSigne
+    ? { ...accordSigne, nom: avecCivilite(devisRow.clientNom, devisRow.clientCivilite) }
+    : null;
+
   const redige = role !== null && peutGererDevis(role);
   const proprietaire = role === "proprietaire";
   const prixDAchat = redige
@@ -148,16 +158,22 @@ export default async function DevisCompletPage({
   // Le chantier en cours est exclu de sa propre mémoire : afficher « la
   // dernière fois : 1 400 € » juste sous une ligne à 1 400 € n'apprend rien et
   // donne l'impression d'un agent qui radote.
+  //
+  // **Les lignes ensemble, pas l'une après l'autre** (sa plainte du 24 décembre
+  // 2026, *« ouvrir un devis via les clients »*, `docs/lot-ecrans-sans-
+  // ceremonie.md`) : aucune ne dépend d'une autre, et la boucle les attendait
+  // en file, deux transactions par ligne.
   const rappels: Record<string, { prix: string; phrase: string }> = {};
-  for (const ligne of lignes) {
-    // La ligne ENTIÈRE, et pas seulement son libellé : son identifiant donne
-    // accès aux prestations qu'elle vend, donc à l'espèce et à l'ordre de
-    // grandeur qui décident si un chantier est vraiment comparable.
-    const rappel = rappelDePrix(
-      await leconsComparables(ctx, { libelle: ligne.libelle, id: ligne.id }, { chantierExclu: id })
-    );
-    if (rappel) rappels[ligne.id] = { prix: rappel.prix, phrase: rappel.phrase };
-  }
+  const rappelsLus = await Promise.all(
+    lignes.map(async (ligne) => {
+      // La ligne ENTIÈRE, et pas seulement son libellé : son identifiant donne
+      // accès aux prestations qu'elle vend, donc à l'espèce et à l'ordre de
+      // grandeur qui décident si un chantier est vraiment comparable.
+      const rappel = rappelDePrix(await leconsComparables(ctx, { libelle: ligne.libelle, id: ligne.id }, { chantierExclu: id }));
+      return { ligne, rappel };
+    })
+  );
+  for (const { ligne, rappel } of rappelsLus) if (rappel) rappels[ligne.id] = { prix: rappel.prix, phrase: rappel.phrase };
 
   // **D'où il vient, et donc où le ramener** — sa demande du 8 septembre 2026.
   // Sans provenance, rien ne bouge : c'est la fiche client, comme depuis le
@@ -189,7 +205,7 @@ export default async function DevisCompletPage({
         chantierId={id}
         emetteurModifiable={proprietaire}
         // Une seule fois par compte, sa décision du 4 novembre 2026 (0163).
-        aideNoteAMontrer={await aideNoteDevisAMontrer(ctx.utilisateurId)}
+        aideNoteAMontrer={aideNote}
         sousTraitance={chantier.autoliquidation}
         // Le régime FIGÉ sur le devis décide, comme sur son papier : un devis
         // parti à 20 % avant la franchise se relit à 20 %.
@@ -213,7 +229,7 @@ export default async function DevisCompletPage({
         })}
         // L'avance immédiate (lot 3) : un client inscrit n'a pas d'acompte. La
         // liaison et l'inscription viennent d'ici ; la case, de l'écran.
-        avanceImmediate={(await urssafDuDevis(ctx, devisRow.id)) ?? null}
+        avanceImmediate={urssaf ?? null}
         devisId={devisRow.id}
         numeroCommercial={devisRow.numeroCommercial}
         dateEmission={devisRow.dateEmission}

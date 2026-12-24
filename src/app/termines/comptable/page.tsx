@@ -70,10 +70,11 @@ export default async function PageDossierEnCours() {
   await garderLaPage();
   const ctx = await getCurrentCtx();
   const maintenant = new Date();
-  const enCours = await dossierEnCours(ctx, maintenant);
+  // Le dossier, la banque et son premier jour ne s'attendent pas l'un l'autre :
+  // lus ensemble (24 décembre 2026, `docs/lot-ecrans-sans-ceremonie.md`).
+  const [enCours, liaison, premierJour] = await Promise.all([dossierEnCours(ctx, maintenant), liaisonDeLEntreprise(ctx), premierJourDuReleve(ctx)]);
   const { du, au, premier } = enCours;
 
-  const liaison = await liaisonDeLEntreprise(ctx);
   if (liaison) after(() => lireLaBanque(ctx, { maintenant }).then(() => undefined));
 
   // Lues d'abord : une ligne arrivée en retard porte un jour d'avant le
@@ -88,7 +89,7 @@ export default async function PageDossierEnCours() {
   // jour que la banque a donné quand il est plus tard (`debutCouvert`) : une
   // année comptée sur 90 jours ne se dit pas « l'année ».
   const annee = au.slice(0, 4);
-  const debutAnnee = debutCouvert(`${annee}-01-01`, await premierJourDuReleve(ctx));
+  const debutAnnee = debutCouvert(`${annee}-01-01`, premierJour);
   const [releveAnnee, tickets, factures, aPayer, enAttente, entreprise, patron] = await Promise.all([
     releveDesJours(ctx, debutAnnee, au),
     ticketsLibres(ctx, debutDesTickets(du, lignes), au),

@@ -1,0 +1,146 @@
+[
+ {
+  "nom": "accueil",
+  "aller": "/"
+ },
+ {
+  "nom": "Vos clients",
+  "clic": "a[href=\"/clients\"]"
+ },
+ {
+  "nom": "une fiche client",
+  "clic": "a[href^=\"/clients/\"]:not([href*=\"importer\"])"
+ },
+ {
+  "nom": "retour liste",
+  "retour": true
+ },
+ {
+  "nom": "onglet Planning",
+  "clic": "nav a[href=\"/planning\"]"
+ },
+ {
+  "nom": "onglet Chantiers",
+  "clic": "nav a[href=\"/\"]"
+ },
+ {
+  "nom": "onglet Terminés",
+  "clic": "nav a[href=\"/termines\"]"
+ },
+ {
+  "nom": "Ma TVA",
+  "clic": "a[href=\"/termines/tva\"]"
+ },
+ {
+  "nom": "retour Terminés",
+  "retour": true
+ },
+ {
+  "nom": "Mon comptable",
+  "clic": "a[href=\"/termines/comptable\"]"
+ },
+ {
+  "nom": "retour Terminés 2",
+  "retour": true
+ },
+ {
+  "nom": "onglet Réglages",
+  "clic": "nav a[href=\"/reglages\"]"
+ },
+ {
+  "nom": "Réglages identite",
+  "clic": "a[href=\"/reglages/identite\"]"
+ },
+ {
+  "nom": "réglages",
+  "aller": "/reglages"
+ },
+ {
+  "nom": "Réglages abonnement",
+  "clic": "a[href=\"/reglages/abonnement\"]"
+ },
+ {
+  "nom": "réglages",
+  "aller": "/reglages"
+ },
+ {
+  "nom": "Réglages documents",
+  "clic": "a[href=\"/reglages/documents\"]"
+ },
+ {
+  "nom": "réglages",
+  "aller": "/reglages"
+ },
+ {
+  "nom": "Réglages equipe",
+  "clic": "a[href=\"/reglages/equipe\"]"
+ },
+ {
+  "nom": "réglages",
+  "aller": "/reglages"
+ },
+ {
+  "nom": "Réglages banque",
+  "clic": "a[href=\"/reglages/banque\"]"
+ },
+ {
+  "nom": "réglages",
+  "aller": "/reglages"
+ },
+ {
+  "nom": "Réglages mon-annee",
+  "clic": "a[href=\"/reglages/mon-annee\"]"
+ },
+ {
+  "nom": "réglages",
+  "aller": "/reglages"
+ },
+ {
+  "nom": "Réglages donnees",
+  "clic": "a[href=\"/reglages/donnees\"]"
+ },
+ {
+  "nom": "réglages",
+  "aller": "/reglages"
+ },
+ {
+  "nom": "Réglages comptes",
+  "clic": "a[href=\"/reglages/comptes\"]"
+ },
+ {
+  "nom": "réglages",
+  "aller": "/reglages"
+ },
+ {
+  "nom": "Réglages agenda",
+  "clic": "a[href=\"/reglages/agenda\"]"
+ },
+ {
+  "nom": "réglages",
+  "aller": "/reglages"
+ },
+ {
+  "nom": "Réglages apparence",
+  "clic": "a[href=\"/reglages/apparence\"]"
+ },
+ {
+  "nom": "réglages",
+  "aller": "/reglages"
+ },
+ {
+  "nom": "Réglages vehicules",
+  "clic": "a[href=\"/reglages/vehicules\"]"
+ },
+ {
+  "nom": "réglages",
+  "aller": "/reglages"
+ },
+ {
+  "nom": "Réglages tarifs",
+  "clic": "a[href=\"/reglages/tarifs\"]"
+ },
+ {
+  "nom": "réglages",
+  "aller": "/reglages"
+ }
+]

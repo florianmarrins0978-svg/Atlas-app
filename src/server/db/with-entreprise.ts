@@ -1,4 +1,5 @@
 import { AsyncLocalStorage } from "node:async_hooks";
+import { cache } from "react";
 import { and, eq, sql } from "drizzle-orm";
 import type { PgTransactionConfig } from "drizzle-orm/pg-core";
 import { db, type DbOrTx } from "./client";
@@ -339,6 +340,73 @@ function surveillerLesErreurs(connexion: Connexion, surErreur: () => void): () =
   };
 }
 
+// ═══════════════════════════════════════════════════════════════════════════
+// L'ADHÉSION LUE UNE FOIS PAR RENDU — 24 décembre 2026.
+//
+// Sa plainte du même jour : *« les écrans vos clients, quand je clique sur un
+// client, Ma TVA, mon comptable, Réglages : hyper lent »*. Mesuré
+// (`docs/lot-ecrans-sans-ceremonie.md`) : sur Ma TVA, 46 transactions relisaient
+// chacune la même adhésion, pour la même personne et la même entreprise, dans
+// le même rendu. En ligne, chaque aller coûte environ quatre millisecondes.
+//
+// **La mémoire est celle de React (`cache()`), et c'est ce qui la rend sûre.**
+// Elle ne vit que dans la requête d'un rendu : hors d'elle, React donne une
+// mémoire neuve à chaque appel (`resolveRequest`, `react-server-dom-webpack-
+// server.node.production.js`). Une action serveur, une route d'API, un script
+// relisent donc à chaque transaction, comme avant (`ARCHITECTURE.md` §667, la
+// note sur `getCurrentCtx`). L'objection du 7 décembre (« une action qui change
+// l'abonnement puis relit verrait l'ancien ») ne peut donc pas se produire :
+// le rendu qui suit une action repart d'une mémoire vide.
+//
+// **Un `after()` lancé par un rendu, lui, la réutilise** (la documentation de
+// Next, `after.md`, « The callback reuses values already computed during the
+// render ») : la ligne lue au début du rendu sert encore quelques secondes plus
+// tard. Ce qui en décide (fermeture, lecture seule) se recalcule toujours à
+// l'heure de la transaction ; seul un changement d'adhésion survenu dans ces
+// secondes-là ne se verrait qu'à la requête suivante.
+//
+// **Seule la ligne est gardée, jamais la décision** : la fermeture, la lecture
+// seule et les options se recalculent à chaque transaction, sur l'heure de
+// chacune (`transactionDeLEntreprise`).
+//
+// **Une lecture qui échoue n'est pas partagée** : la transaction qui attendait
+// celle d'une autre relit dans la sienne, et rend sa propre erreur.
+// ═══════════════════════════════════════════════════════════════════════════
+
+type Adhesion = Awaited<ReturnType<typeof lireLAdhesion>>;
+
+const adhesionDuRendu = cache((_utilisateurId: string, _entrepriseId: string): { lue?: Promise<Adhesion> } => ({}));
+
+async function lireLAdhesion(tx: DbOrTx, utilisateurId: string, entrepriseId: string) {
+  const [adhesion] = await tx
+    .select({
+      id: membresEntreprise.id,
+      role: membresEntreprise.role,
+      statut: abonnements.statut,
+      periodeFin: abonnements.periodeFin,
+      miseEnDemeureLe: abonnements.miseEnDemeureLe,
+      fermetureDemandeeLe: entreprises.fermetureDemandeeLe,
+      fermetureLe: entreprises.fermetureLe,
+      resteEffaceLe: entreprises.resteEffaceLe,
+    })
+    .from(membresEntreprise)
+    .innerJoin(entreprises, eq(entreprises.id, membresEntreprise.entrepriseId))
+    .leftJoin(abonnements, eq(abonnements.entrepriseId, membresEntreprise.entrepriseId))
+    .where(
+      and(eq(membresEntreprise.utilisateurId, utilisateurId), eq(membresEntreprise.entrepriseId, entrepriseId))
+    )
+    .limit(1);
+  return adhesion;
+}
+
+function adhesionDe(tx: DbOrTx, utilisateurId: string, entrepriseId: string): Promise<Adhesion> {
+  const memoire = adhesionDuRendu(utilisateurId, entrepriseId);
+  if (memoire.lue) return memoire.lue.then(undefined, () => lireLAdhesion(tx, utilisateurId, entrepriseId));
+  const lue = lireLAdhesion(tx, utilisateurId, entrepriseId);
+  memoire.lue = lue;
+  return lue;
+}
+
 async function transactionDeLEntreprise<T>(
   utilisateurId: string,
   entrepriseId: string,
@@ -360,24 +428,7 @@ async function transactionDeLEntreprise<T>(
     // se paie sur tous les écrans. L'abonnement est en jointure externe — la
     // plupart des entreprises n'en ont pas, et elles ne doivent rien sentir.
     // La fermeture du compte vient dans la même requête, pour la même raison.
-    const [adhesion] = await tx
-      .select({
-        id: membresEntreprise.id,
-        role: membresEntreprise.role,
-        statut: abonnements.statut,
-        periodeFin: abonnements.periodeFin,
-        miseEnDemeureLe: abonnements.miseEnDemeureLe,
-        fermetureDemandeeLe: entreprises.fermetureDemandeeLe,
-        fermetureLe: entreprises.fermetureLe,
-        resteEffaceLe: entreprises.resteEffaceLe,
-      })
-      .from(membresEntreprise)
-      .innerJoin(entreprises, eq(entreprises.id, membresEntreprise.entrepriseId))
-      .leftJoin(abonnements, eq(abonnements.entrepriseId, membresEntreprise.entrepriseId))
-      .where(
-        and(eq(membresEntreprise.utilisateurId, utilisateurId), eq(membresEntreprise.entrepriseId, entrepriseId))
-      )
-      .limit(1);
+    const adhesion = await adhesionDe(tx, utilisateurId, entrepriseId);
 
     if (!adhesion) {
       throw new AccesRefuseError(utilisateurId, entrepriseId);

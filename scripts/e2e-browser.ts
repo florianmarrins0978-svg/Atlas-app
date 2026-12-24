@@ -1,4 +1,4 @@
-import { chromium, devices, type Browser, type LaunchOptions } from "playwright";
+import { chromium, devices, type Browser, type LaunchOptions, type Page } from "playwright";
 import { cheminDuNavigateur } from "./_navigateur.mjs";
 
 // Le navigateur se trouve à UN endroit, `_navigateur.mjs` : un chemin écrit en
@@ -127,8 +127,35 @@ export async function lancerNavigateur(optionsSupplementaires: Omit<LaunchOption
     contexte.setDefaultNavigationTimeout(DELAI_PAR_DEFAUT_MS);
     contexte.setDefaultTimeout(DELAI_PAR_DEFAUT_MS);
     await contexte.addInitScript(RETENIR_LE_SAUT_VERS_LA_MESSAGERIE);
+    contexte.on("page", attendreLEcranAvecLAdresse);
+    const ouvrirUnePage = contexte.newPage.bind(contexte);
+    contexte.newPage = async () => {
+      const page = await ouvrirUnePage();
+      attendreLEcranAvecLAdresse(page);
+      return page;
+    };
     return contexte;
   };
 
   return navigateur;
+}
+
+/**
+ * **Arriver à une adresse, c'est voir son écran** (24 décembre 2026,
+ * `docs/lot-ecrans-sans-ceremonie.md`). Depuis que chaque dossier d'écrans a
+ * son attente (`scripts/test-chaque-ecran-a-son-attente.ts`), l'adresse change
+ * au toucher, sous l'écran d'attente, et non plus quand l'écran arrive : un
+ * `waitForURL` suivi d'un compte lisait l'attente. Chaque suite attend donc,
+ * après l'adresse, que l'attente soit partie (`data-atlas="ecran-d-attente"`,
+ * que portent tous les `loading.tsx`).
+ */
+const PAGES_QUI_ATTENDENT_L_ECRAN = new WeakSet<Page>();
+function attendreLEcranAvecLAdresse(page: Page): void {
+  if (PAGES_QUI_ATTENDENT_L_ECRAN.has(page)) return;
+  PAGES_QUI_ATTENDENT_L_ECRAN.add(page);
+  const attendreLAdresse = page.waitForURL.bind(page);
+  page.waitForURL = async (...args: Parameters<Page["waitForURL"]>) => {
+    await attendreLAdresse(...args);
+    await page.locator('[data-atlas="ecran-d-attente"]').waitFor({ state: "detached", timeout: args[1]?.timeout });
+  };
 }

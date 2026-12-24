@@ -79,7 +79,13 @@ import type { Ctx } from "./context";
 
 const DOMAINE = "urssaf" as const;
 
-/** À l'ouverture d'un écran, l'Urssaf a ce temps pour répondre ; au-delà, l'écran se montre tel qu'il était. */
+/**
+ * Le temps qu'a l'Urssaf pour répondre à une relève lancée par l'ouverture d'un
+ * écran ; au-delà, l'écran se montre tel qu'il était. Terminés et la facture
+ * l'attendent (`releverLesDemandes`) : une facture versée doit sortir de l'attente
+ * de paiement avant d'être comptée. La fiche client, elle, relit l'inscription
+ * après la réponse (`after()`, 24 décembre 2026) : ce qu'elle montre ne compte rien.
+ */
 const DELAI_A_L_OUVERTURE_MS = 4_000;
 /** Au plus autant de demandes relues par ouverture : l'Urssaf limite les appels. */
 const RELUES_PAR_OUVERTURE = 20;

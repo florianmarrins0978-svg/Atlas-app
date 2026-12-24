@@ -123,13 +123,15 @@ export default async function ReleveTvaPage({
    * 12 septembre : la mention du bas dit ce que le relevé compte — règlements
    * ou factures émises —, et c'est tout ce qu'elle a besoin de savoir.
    */
-  const patron = await estProprietaire(ctx);
-
+  //
   // **La périodicité vient de l'entreprise, jamais de l'adresse.** Elle
   // commande le découpage ET la lecture du numéro : « 12 » est un mois valide
   // et un trimestre absurde. La lire ici, avant tout le reste, évite qu'un
   // réglage changé laisse passer une adresse qui ne veut plus rien dire.
-  const entreprise = await getEntreprise(ctx);
+  //
+  // Les deux lues ensemble : aucune n'attend l'autre (24 décembre 2026,
+  // `docs/lot-ecrans-sans-ceremonie.md`).
+  const [patron, entreprise] = await Promise.all([estProprietaire(ctx), getEntreprise(ctx)]);
   const periodicite = entreprise?.periodiciteTva ?? PERIODICITE_TVA_PAR_DEFAUT;
 
   // Une adresse illisible ramène à la période courante : un paramètre bricolé

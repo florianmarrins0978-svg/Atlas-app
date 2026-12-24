@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { after } from "next/server";
 import Link from "next/link";
 import { colors, font } from "@/lib/design-tokens";
 import FlecheRetour from "@/components/atlas/FlecheRetour";
@@ -14,6 +15,7 @@ import RepartirDeCeClient from "./RepartirDeCeClient";
 import SupprimerCeClient from "./SupprimerCeClient";
 import { apercuSuppressionClient, seulePieceDuClient } from "@/server/repositories/donnees-client";
 import { garderLaPage } from "@/server/garde-page";
+import { lireLEcran } from "@/server/db/with-entreprise";
 import { chercherLesObjets } from "@/server/import/traiter-pieces";
 import { etatHivernageDuClient } from "@/server/repositories/hivernage";
 import { getRole } from "@/server/autorisation";
@@ -120,50 +122,62 @@ export default async function FicheClientPage({
   // Le titre des PDF importés avant qu'il se lise : cherché une fois, AVANT de
   // charger la fiche, pour qu'il se voie dès cette ouverture.
   await chercherLesObjets(ctx, id);
-  const fiche = await chargerFicheClient(ctx, id);
-  if (!fiche) notFound();
-
-  // **Ce que la suppression laisserait, lu AVANT de rien toucher.** La même
-  // fonction sert l'avertissement et la suppression elle-même : deux calculs de
-  // « ce qui reste » finiraient par diverger, et c'est l'écran qui mentirait —
-  // on lui promettrait que tout part, et la facture resterait (`CLAUDE.md` §3).
-  const apercu = await apercuSuppressionClient(ctx, id);
-
-  // **Son arrosage et son hivernage** (sa planche du 5 novembre 2026, « la B ») :
-  // ce que la fiche en dit se décide dans `src/lib/hivernage.ts`, au jour que
-  // le serveur compte, à l'heure de son atelier.
+  // **Toutes les lectures de la fiche dans UNE transaction** (`lireLEcran`) :
+  // elles s'attendaient l'une l'autre, et chacune rouvrait la sienne. Sa
+  // plainte du 24 décembre 2026 : *« quand je clique sur un client »*, hyper
+  // lent (`docs/lot-ecrans-sans-ceremonie.md`).
   const aujourdHui = jourIso(new Date());
-  const [etatArrosage, role, importe] = await Promise.all([etatHivernageDuClient(ctx, id), getRole(ctx), estProprietaire(ctx)]);
-  const arrosage = etatArrosage ? ceQueLaFicheDit(etatArrosage, aujourdHui) : null;
-  // Une fiche née d'une pièce importée par erreur part avec elle, sur sa
-  // demande (« Supprimer aussi », `PieceDuDossier`) : seul le patron importe.
-  const seulePiece = importe ? await seulePieceDuClient(ctx, id) : null;
+  const lu = await lireLEcran(ctx, async () => {
+    const fiche = await chargerFicheClient(ctx, id);
+    if (!fiche) return null;
 
-  // **L'avance immédiate** (lot 3, sa planche du 8 novembre 2026) : une
-  // entreprise déclarée, reliée à l'Urssaf, un client particulier. Les tables
-  // du lot 3 ne se lisent que pour une entreprise déclarée. L'état d'un client
-  // en attente se relit chez l'Urssaf à l'ouverture, au plus une fois par
-  // quelques minutes, et une Urssaf muette laisse la fiche telle quelle.
-  const avanceImmediate = await (async () => {
-    const entreprise = await getEntreprise(ctx);
-    if (!entreprise?.sapDeclaree) return null;
-    const [liaison, leClient] = await Promise.all([liaisonUrssaf(ctx), getClient(ctx, id)]);
-    if (!leClient) return null;
-    const reliee = liaison !== null && !liaison.aRefaire;
-    if (!rubriqueDuClient({ declaree: true, reliee, clientNom: leClient.nom, clientCivilite: leClient.civilite })) return null;
-    await relireLInscription(ctx, id);
-    const inscription = await inscriptionDuClient(ctx, id);
-    return {
-      qui: avecCivilite(leClient.nom, leClient.civilite) || leClient.nom,
-      dit: ceQueLaFicheDitDeLUrssaf(inscription, aujourdHui),
-      preremplie: feuillePreremplie({
-        nom: leClient.nom,
-        civilite: leClient.civilite,
-        telephone: leClient.telephone,
-        email: leClient.email,
-      }),
-    };
-  })();
+    // **Ce que la suppression laisserait, lu AVANT de rien toucher.** La même
+    // fonction sert l'avertissement et la suppression elle-même : deux calculs de
+    // « ce qui reste » finiraient par diverger, et c'est l'écran qui mentirait —
+    // on lui promettrait que tout part, et la facture resterait (`CLAUDE.md` §3).
+    const apercu = await apercuSuppressionClient(ctx, id);
+
+    // **Son arrosage et son hivernage** (sa planche du 5 novembre 2026, « la B ») :
+    // ce que la fiche en dit se décide dans `src/lib/hivernage.ts`, au jour que
+    // le serveur compte, à l'heure de son atelier.
+    const [etatArrosage, role, importe] = await Promise.all([etatHivernageDuClient(ctx, id), getRole(ctx), estProprietaire(ctx)]);
+    // Une fiche née d'une pièce importée par erreur part avec elle, sur sa
+    // demande (« Supprimer aussi », `PieceDuDossier`) : seul le patron importe.
+    const seulePiece = importe ? await seulePieceDuClient(ctx, id) : null;
+
+    // **L'avance immédiate** (lot 3, sa planche du 8 novembre 2026) : une
+    // entreprise déclarée, reliée à l'Urssaf, un client particulier. Les tables
+    // du lot 3 ne se lisent que pour une entreprise déclarée.
+    const avanceImmediate = await (async () => {
+      const entreprise = await getEntreprise(ctx);
+      if (!entreprise?.sapDeclaree) return null;
+      const [liaison, leClient] = await Promise.all([liaisonUrssaf(ctx), getClient(ctx, id)]);
+      if (!leClient) return null;
+      const reliee = liaison !== null && !liaison.aRefaire;
+      if (!rubriqueDuClient({ declaree: true, reliee, clientNom: leClient.nom, clientCivilite: leClient.civilite })) return null;
+      const inscription = await inscriptionDuClient(ctx, id);
+      return {
+        qui: avecCivilite(leClient.nom, leClient.civilite) || leClient.nom,
+        dit: ceQueLaFicheDitDeLUrssaf(inscription, aujourdHui),
+        preremplie: feuillePreremplie({
+          nom: leClient.nom,
+          civilite: leClient.civilite,
+          telephone: leClient.telephone,
+          email: leClient.email,
+        }),
+      };
+    })();
+    return { fiche, apercu, etatArrosage, role, importe, seulePiece, avanceImmediate };
+  });
+  if (!lu) notFound();
+  const { fiche, apercu, etatArrosage, role, importe, seulePiece, avanceImmediate } = lu;
+  const arrosage = etatArrosage ? ceQueLaFicheDit(etatArrosage, aujourdHui) : null;
+  // **L'état d'un client en attente se relit chez l'Urssaf APRÈS la réponse**,
+  // au plus une fois par quelques minutes (`relireLInscription`). L'écran ne
+  // l'attend plus : il pouvait patienter jusqu'à quatre secondes pour une Urssaf
+  // lente, à chaque ouverture tant que le client attend. Ce que la fiche montre
+  // avait déjà jusqu'à quelques minutes ; la relève arrive à l'ouverture d'après.
+  if (avanceImmediate) after(() => relireLInscription(ctx, id));
 
   // **L'ADRESSE, PUIS LE TÉLÉPHONE À LA LIGNE — sa demande du 26 août 2026 :**
   // *« supprime le point entre l'adresse et le numéro de tel ; le tel doit être

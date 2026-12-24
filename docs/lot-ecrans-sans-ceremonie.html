@@ -1,0 +1,617 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas — L'écran répond au doigt, et la base n'est plus interrogée pour rien</title>
+<style>
+  :root{
+    --ground:#f5f3ee; --surface:#faf9f5; --raised:#ece9e1;
+    --ink:#1c1c1a; --ink-soft:#4a4a44; --muted:#8a8578;
+    --accent:#2f3b2f; --alert:#b5562a; --line:rgba(28,28,26,0.13);
+    --serif:Georgia,'Times New Roman',serif;
+    --sans:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --ground:#161815; --surface:#1d201c; --raised:#252924;
+      --ink:#eae7df; --ink-soft:#c2bdb1; --muted:#948f83;
+      --accent:#9fbd82; --alert:#e0885a; --line:rgba(234,231,223,0.17);
+    }
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);
+    line-height:1.65;}
+  main{max-width:44rem;margin:0 auto;padding:2.5rem 1.2rem 5rem;}
+  h1,h2,h3,h4{font-family:var(--serif);font-weight:600;line-height:1.2;
+    text-wrap:balance;margin:2rem 0 0.6rem;scroll-margin-top:1rem;}
+  h1{font-size:2rem;margin-top:0;}
+  h2{font-size:1.5rem;padding-top:1.2rem;border-top:1px solid var(--line);}
+  h3{font-size:1.12rem;}
+  h4{font-size:1rem;}
+  p{margin:0 0 0.9rem;}
+  a{color:var(--accent);text-underline-offset:3px;}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px;}
+  ul,ol{margin:0 0 1rem;padding-left:1.3rem;}
+  li{margin-bottom:0.4rem;}
+  li::marker{color:var(--muted);}
+  /* Le sommaire : des cibles larges, confortables au doigt sur téléphone. */
+  ol li a{display:inline-block;padding:0.15rem 0;}
+  blockquote{margin:1rem 0;padding:0.85rem 1.05rem;background:var(--raised);
+    border-left:3px solid var(--accent);border-radius:0 10px 10px 0;color:var(--ink-soft);}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:0.87em;
+    background:var(--raised);padding:0.1rem 0.35rem;border-radius:5px;}
+  hr{border:0;border-top:1px solid var(--line);margin:2rem 0;}
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;
+    background:var(--surface);margin:0 0 1.2rem;}
+  table{border-collapse:collapse;width:100%;font-size:0.92rem;min-width:22rem;}
+  th,td{text-align:left;padding:0.55rem 0.8rem;border-bottom:1px solid var(--line);
+    vertical-align:top;}
+  th{font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;
+    color:var(--muted);white-space:nowrap;}
+  tr:last-child td{border-bottom:none;}
+  .retour{display:inline-block;font-size:0.76rem;color:var(--muted);
+    text-decoration:none;margin:-0.3rem 0 1rem;}
+  .retour:hover{color:var(--accent);text-decoration:underline;}
+</style>
+</head>
+<body>
+<main>
+<h1 id="lécran-répond-au-doigt-et-la-base-nest-plus-interrogée-pour-rien">L'écran répond au doigt, et la base n'est plus interrogée pour rien</h1>
+<p><strong>24 décembre 2026.</strong></p>
+<h2 id="le-verdict">Le verdict</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Point</th>
+<th>Verdict</th>
+<th>Où</th>
+</tr></thead><tbody>
+<tr>
+<td>L'écran d'avant restait figé sous ton doigt (fiche client, Ma TVA, Mon comptable, et les autres dossiers qui portent plusieurs écrans)</td>
+<td><strong>corrigé à la racine</strong> : l'attente qui se montre est celle du dossier le plus profond que les deux écrans partagent ; il en manquait 30. Écran figé : de 198 à 281 ms à environ 40 ms, mesuré ici</td>
+<td>30 <code>loading.tsx</code>, <code>scripts/test-chaque-ecran-a-son-attente.ts</code></td>
+</tr>
+<tr>
+<td>Chaque lecture d'un écran revérifiait ton adhésion</td>
+<td><strong>corrigé à la racine</strong> : vérifiée une fois par rendu. Sur Ma TVA, 46 vérifications sont tombées à 6</td>
+<td><code>src/server/db/with-entreprise.ts</code> (<code>adhesionDuRendu</code>)</td>
+</tr>
+<tr>
+<td>La fiche client enchaînait ses lectures, chacune dans sa transaction</td>
+<td><strong>corrigé</strong> : une seule transaction (<code>lireLEcran</code>). De 87 à 66 allers vers la base, serveur de 218 à 174 ms</td>
+<td><code>src/app/clients/[id]/page.tsx</code></td>
+</tr>
+<tr>
+<td>La fiche client attendait l'Urssaf, jusqu'à 4 s, tant qu'un client est en attente</td>
+<td><strong>corrigé</strong> : la relève part après la réponse (<code>after()</code>)</td>
+<td><code>src/app/clients/[id]/page.tsx</code></td>
+</tr>
+<tr>
+<td>L'écran du devis attendait ses lignes l'une après l'autre (deux transactions par ligne), puis cinq lectures indépendantes en file</td>
+<td><strong>corrigé</strong> : ensemble. Serveur de 264 à 288 ms à 169 à 191 ms sur un devis de 4 lignes, allers de 137 à 114</td>
+<td><code>src/app/chantiers/[id]/devis-complet/page.tsx</code></td>
+</tr>
+<tr>
+<td>Ma TVA et Mon comptable attendaient en file des lectures indépendantes avant leur grande lecture groupée</td>
+<td><strong>corrigé</strong> : ensemble</td>
+<td><code>src/app/termines/tva/page.tsx</code>, <code>src/app/termines/comptable/page.tsx</code></td>
+</tr>
+<tr>
+<td>Terminés et la facture attendent l'Urssaf</td>
+<td><strong>laissé, délibéré</strong> : une facture versée doit sortir de l'attente de paiement avant d'être comptée, et rien ne part pour une entreprise non déclarée (<code>src/app/termines/page.tsx:69-73</code>, <code>src/app/chantiers/[id]/facture/page.tsx:60-66</code>)</td>
+<td></td>
+</tr>
+<tr>
+<td>La lecture des PDF importés à l'ouverture de la fiche</td>
+<td><strong>laissée</strong> : chaque PDF n'est lu qu'une fois, puis marqué. Ce n'est pas un coût qui revient, et tu avais demandé que l'objet se voie dès l'ouverture</td>
+<td><code>src/server/import/traiter-pieces.ts:88</code></td>
+</tr>
+<tr>
+<td>Les préchargements : chacun réveille le serveur et relit ta session (environ 6 allers chacun)</td>
+<td><strong>reste ouvert</strong>. Mesuré sur le parcours : 78 avant, 70 après ; le lot ne les a pas augmentés</td>
+<td><code>TODO.md</code></td>
+</tr>
+<tr>
+<td>« Changer de catégorie chantier planning »</td>
+<td><strong>pas vérifié</strong> : aucune « catégorie » à choisir dans le code du Planning (<code>grep -rn -i categorie src/app/planning</code>). Les onglets Planning et Chantiers sont mesurés plus bas</td>
+<td>toi : de quel geste parles-tu ?</td>
+</tr>
+<tr>
+<td>Garder une instance allumée, un processeur entier</td>
+<td><strong>ton choix</strong> : <em>« on verra plus tard »</em></td>
+<td><code>docs/scaleway-a-transmettre.md</code></td>
+</tr>
+</tbody></table></div>
+<p><strong>Ce que la correction a supprimé</strong> : la requête d'adhésion écrite dans <code>transactionDeLEntreprise</code> (déplacée dans <code>lireLAdhesion</code>, lue une fois par rendu) ; l'attente de l'Urssaf dans le rendu de la fiche ; la chaîne de onze transactions de la fiche ; la boucle en file du devis et ses cinq lectures en file ; les attentes en file de Ma TVA et de Mon comptable ; la compensation de <code>test-fiche-client-e2e</code> qui attendait « Chargement… » après un <code>waitForURL</code>, dans un <code>catch</code> qui avalait (remplacée par une seule règle dans <code>lancerNavigateur</code>) ; le second outil de mesure (fusionné dans <code>scripts/mesurer-changement-d-ecran.mts</code>, qui prend désormais un parcours). Les 30 <code>loading.tsx</code> n'enlèvent rien : ils ajoutent ce que Next exige par dossier, et chacun reprend l'écran d'attente de la racine au lieu d'en écrire un de plus.</p>
+<h2 id="la-demande">La demande</h2>
+<p><em>« Comment fait les applications comme pennilan pour ne pas être lente ? »</em></p>
+<p>Puis : <em>« Les écran vos client et quand je clique sur un client, Ouvrir un devis via les client ( bcp d'écran sont lent ici, même les retours) Changer de catégorie chantier planning très lent Ma tva mon comptable hyper lent, Réglage casi toutes les catégorie Je penses qu'il y a un problème de fond Pask chez les autres application c'est fluide et rapide »</em></p>
+<p>Puis : <em>« Pas de doublon pas de rustine tout corriger à la racine »</em></p>
+<p>Puis : <em>« Oui code, et on verra plus tard pour le processeur en plus et instances »</em></p>
+<h2 id="ce-qui-se-passait">Ce qui se passait</h2>
+<p>Trois racines, mesurées :</p>
+<ol>
+<li><strong>L'écran ne bougeait pas.</strong> Next ne montre un écran d'attente que si le dossier où l'on navigue en a un. Passer de <code>/termines</code> à <code>/termines/tva</code> ne change que ce qui est sous <code>termines/</code> ; l'attente de la racine est au-dessus et ne se montre pas. Ton doigt touchait, et rien ne changeait pendant toute la réponse du serveur. Les onglets du bas, eux, avaient la leur : 40 ms.</li>
+<li><strong>La cérémonie.</strong> Chaque lecture ouvre une transaction : début, choix de l'entreprise, ton adhésion, fin. Sur Ma TVA, sur deux chargements, environ 65 % des allers vers la base n'étaient que cela.</li>
+<li><strong>En ligne, un aller coûte environ 4 ms</strong>, le double de la simulation d'ici. Mesuré sur <code>app.cause.fr</code>, 20 essais : <code>/api/health/ready</code> (une requête à la base) en 20,5 ms médians côté serveur, <code>/api/health/live</code> (aucune) en 16,5 ms (<code>x-envoy-upstream-service-time</code>).</li>
+</ol>
+<p>Ce qui n'est pas en cause : les retours (<code>router.back()</code>, zéro requête au serveur), le mode développement (l'espace en ligne sert <code>next start</code>).</p>
+<h2 id="la-correction">La correction</h2>
+<ul>
+<li><strong>Un écran d'attente dans chaque dossier qui porte un écran et des écrans plus profonds.</strong> Chacun reprend celui de la racine (<code>export { default } from "@/app/loading"</code>). Le contrôle tire ces dossiers du code : un écran neuf ajouté sous un dossier sans attente le fait rougir.</li>
+<li><strong>L'adhésion lue une fois par rendu</strong>, par la mémoire de React (<code>cache()</code>). Elle ne vit que pendant un rendu : une action serveur, une route ou un script relisent à chaque transaction, comme avant. Seule la ligne est gardée ; la fermeture du compte, la lecture seule et les options se recalculent à chaque transaction, à son heure. Une lecture qui échoue n'est pas partagée : celle qui attendait relit dans sa transaction.</li>
+<li><strong>La fiche client dans une transaction</strong>, et l'Urssaf après la réponse.</li>
+</ul>
+<h2 id="ce-qui-a-été-fait-autrement-et-pourquoi">Ce qui a été fait autrement, et pourquoi</h2>
+<ul>
+<li><strong>Pas de cache de pages sur le téléphone</strong> (<code>staleTimes</code>), comme Pennylane. Une seule des 84 actions de l'appli prévient qu'une donnée a changé (<code>git grep -n "revalidatePath(" -- src</code> : 1) : tu verrais d'anciens chiffres après une modification.</li>
+<li><strong>Pas une transaction par écran partout.</strong> Le 7 décembre, regrouper Chantiers l'a rendu plus lent : ses lectures partent ensemble sur plusieurs connexions (<code>docs/lot-ecrans-plus-rapides.md</code>). La fiche client, elle, enchaînait ses lectures.</li>
+<li><strong>Les préchargements ne sont pas traités ici.</strong> Les réduire demande de décider d'où vient la couleur de ta charte à chaque requête (<code>generateViewport</code>, <code>src/app/layout.tsx</code>). C'est un lot à part, avec ses chiffres dans <code>TODO.md</code>.</li>
+</ul>
+<h2 id="les-inventaires">Les inventaires</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Liste</th>
+<th>Commande</th>
+<th>Nombre</th>
+</tr></thead><tbody>
+<tr>
+<td>fichiers du lot</td>
+<td><code>git status --short | wc -l</code></td>
+<td>55</td>
+</tr>
+<tr>
+<td>dossiers qui contiennent au moins deux écrans sans attente</td>
+<td><code>for d in $(find src/app -type d); do [ $(find "$d" -name page.tsx | wc -l) -ge 2 ] &amp;&amp; [ ! -f "$d/loading.tsx" ] &amp;&amp; echo $d; done | wc -l</code></td>
+<td>30 avant (24 qui portent un écran et des écrans plus profonds, 6 sans écran à eux : <code>chantiers</code>, <code>comptable</code>, <code>contrat</code>, <code>design</code>, <code>documents</code>, <code>factures</code>), 0 après</td>
+</tr>
+<tr>
+<td>fichiers qui appellent <code>withEntreprise</code> (touchés par la mémoire de l'adhésion)</td>
+<td><code>git grep -l "withEntreprise(" -- src | wc -l</code></td>
+<td>92</td>
+</tr>
+<tr>
+<td>écrans atteints</td>
+<td><code>npm run niveau</code></td>
+<td>86, niveau 3</td>
+</tr>
+<tr>
+<td>écrans qui lisent dans <code>lireLEcran</code></td>
+<td><code>git grep -l "lireLEcran" -- src/app</code></td>
+<td>2 : <code>termines/page.tsx</code>, <code>clients/[id]/page.tsx</code></td>
+</tr>
+<tr>
+<td>écrans qui attendent l'Urssaf dans leur rendu</td>
+<td><code>git grep -n "await releverLesDemandes|await relireLInscription" -- src/app</code></td>
+<td>2, délibérés : Terminés et la facture (la fiche ne l'attend plus)</td>
+</tr>
+<tr>
+<td>appels lancés par <code>after()</code> dans un écran (ils réutilisent la mémoire du rendu)</td>
+<td><code>git grep -n "after(() =&gt;" -- src/app</code></td>
+<td>lus un à un : <code>lireLaBanque</code> (Ma TVA, Mon comptable), <code>relireLInscription</code> (la fiche), <code>chercherLesHt</code> (Mon année), l'accueil</td>
+</tr>
+<tr>
+<td>actions serveur qui préviennent d'un changement</td>
+<td><code>git grep -n "revalidatePath(" -- src | wc -l</code></td>
+<td>1</td>
+</tr>
+<tr>
+<td>préchargements sur le parcours</td>
+<td><code>TOURS=2 npx tsx scripts/mesurer-changement-d-ecran.mts scripts/parcours-lenteur-24-decembre.json</code> (colonne « préchargements »)</td>
+<td>78 sur <code>main</code>, 70 sur la branche</td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-que-chaque-modification-peut-casser-ailleurs">Ce que chaque modification peut casser ailleurs</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Modification</th>
+<th>Le même défaut ailleurs</th>
+<th>Qui l'emploie</th>
+<th>Ce qui y a été joué</th>
+</tr></thead><tbody>
+<tr>
+<td>l'adhésion gardée pendant un rendu</td>
+<td><code>git grep -n "membresEntreprise.utilisateurId, utilisateurId" -- src/server/db</code> : une seule vérification, dans <code>lireLAdhesion</code></td>
+<td><code>git grep -l "withEntreprise(" -- src | wc -l</code> : 92 fichiers, et <code>lireLEcran</code></td>
+<td><code>test-adhesion-du-rendu-db.ts</code> (neuf : rouge sur une mémoire écrite à la main qui survit hors rendu ; sous <code>tsx</code>, <code>cache()</code> ne garde rien, donc il ne voit pas React dans Next : celui-là, c'est <code>test-essai-e2e</code>), <code>test-lecture-d-ecran-db.ts</code> 20/20, <code>test-essai-lecture-seule-db.ts</code> 37/37, <code>test-isolation-contexte-vide-db.ts</code> 4/4, <code>test-acces-roles-db.ts</code> 16/16, <code>test-actions-gardees-db.ts</code> 16/16, <code>test-acces-comptables-db.ts</code> 34/34, <code>test-fermeture-compte-db.ts</code> 30/30, <code>test-salarie-planning-lecture-seule-db.ts</code> 23/23, <code>test-une-requete-a-la-fois-db.ts</code> 10/10</td>
+</tr>
+<tr>
+<td>la fiche client dans une transaction</td>
+<td><code>git grep -n "await releverLesDemandes|await relireLInscription" -- src/app</code> : Terminés et la facture l'attendent encore, délibérément (une facture versée sort de l'attente avant d'être comptée)</td>
+<td><code>src/app/clients/[id]/page.tsx</code> seul</td>
+<td><code>test-fiche-client-db.ts</code> 21/21 ; suites navigateur <code>test-fiche-client-e2e</code>, <code>test-fiche-client-d-aplomb-e2e</code>, <code>test-fiche-client-gardee-au-retour-e2e</code>, <code>test-fiche-client-un-seul-visage-e2e</code>, <code>test-micro-fiche-client-degage-e2e</code>, <code>test-retour-fiche-client-e2e</code> vertes</td>
+</tr>
+<tr>
+<td>l'Urssaf après la réponse</td>
+<td><code>git grep -n "DELAI_A_L_OUVERTURE_MS" -- src</code> : son commentaire dit ses deux usages : attendu par Terminés et la facture, après la réponse sur la fiche</td>
+<td><code>src/server/repositories/avance-immediate.ts</code></td>
+<td><code>test-avance-immediate-db.ts</code> 16/16, <code>test-avance-immediate-faux-serveur.ts</code>, <code>test-urssaf-avance-immediate.ts</code> : 0 échec</td>
+</tr>
+<tr>
+<td>30 écrans d'attente</td>
+<td><code>npx tsx scripts/test-chaque-ecran-a-son-attente.ts</code> : rouge avant (24 dossiers, puis 6 de plus une fois la règle élargie par la revue), vert après ; le contrôle rougit sur un dossier d'essai</td>
+<td>les écrans de ces 30 dossiers ; un dossier avec attente est désormais préchargé (Next 16, <code>node_modules/next/dist/docs/01-app/02-guides/prefetching.md</code>)</td>
+<td>15 suites navigateur sur 15 : <code>test-garde-des-pages-e2e</code>, <code>test-page-figee-au-retour-e2e</code>, <code>test-onglets-termines-e2e</code>, <code>test-retours-reglages-e2e</code>, <code>test-pour-mon-comptable-e2e</code>, <code>test-tva-au-paiement-e2e</code>, <code>test-periodicite-tva-e2e</code>, <code>test-planning-e2e</code>, <code>test-session-perimee-e2e</code> et les six de la fiche client</td>
+</tr>
+<tr>
+<td>les lectures ensemble sur le devis, Ma TVA, Mon comptable</td>
+<td><code>grep -n "= await " src/app/**/page.tsx</code> relu écran par écran : Vos clients et Réglages n'ont plus de lecture indépendante en file</td>
+<td>ces trois écrans</td>
+<td>voir plus bas</td>
+</tr>
+<tr>
+<td><code>waitForURL</code> attend aussi le départ de l'écran d'attente</td>
+<td><code>grep -c "waitForURL(" scripts/*.ts</code> : 684 appels dans 336 fichiers, tous par <code>lancerNavigateur</code> (267 suites l'importent) ; une seule compensation de ce genre après un <code>waitForURL</code>, supprimée</td>
+<td>toutes les suites navigateur</td>
+<td>les deux rouges et 7 autres : 9 sur 9 ; puis les 28 du lot rejouées (voir plus bas)</td>
+</tr>
+</tbody></table></div>
+<p>Et partout : <code>npx tsc --noEmit</code> à 0 ; <code>test-pas-de-doublon</code>, <code>test-pas-de-pansement</code>, <code>test-pas-de-code-mort</code>, <code>test-couches</code>, <code>garde-doublons</code> verts.</p>
+<h2 id="la-revue-indépendante">La revue indépendante</h2>
+<p>Le skill <code>revue-des-oublis</code>, sur le lot avant ses corrections : 13 trouvailles, chacune relue dans le code.</p>
+<div class="tablewrap"><table><thead><tr>
+<th>#</th>
+<th>Trouvaille</th>
+<th>Verdict</th>
+<th>Ce qui a été fait</th>
+</tr></thead><tbody>
+<tr>
+<td>1</td>
+<td>L'écran du devis attendait ses lignes l'une après l'autre (<code>leconsComparables</code> dans une boucle, deux transactions par ligne), puis cinq lectures indépendantes en file</td>
+<td><strong>juste</strong></td>
+<td>lues ensemble (<code>src/app/chantiers/[id]/devis-complet/page.tsx</code>) ; mesuré plus bas</td>
+</tr>
+<tr>
+<td>2</td>
+<td>« Changer de catégorie chantier planning » n'est ni touché ni mesuré</td>
+<td><strong>juste en partie</strong></td>
+<td>les onglets Planning et Chantiers sont mesurés ; aucune « catégorie » dans le code du Planning (<code>grep -rn -i categorie src/app/planning</code>) : la question te revient</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Vos clients, Ma TVA, Mon comptable, Réglages sans <code>lireLEcran</code></td>
+<td><strong>écartée pour <code>lireLEcran</code></strong> : en décembre, Chantiers s'est montré plus lent groupé (<code>docs/lot-ecrans-plus-rapides.md</code>), et la mémoire de l'adhésion donne déjà l'essentiel sans figer les lectures en file. Les lectures indépendantes encore en file de Ma TVA et de Mon comptable sont <strong>lues ensemble</strong> ; Vos clients (une lecture) et Réglages (déjà groupé) n'en avaient pas</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Terminés et la facture attendent encore l'Urssaf dans leur rendu ; l'inventaire disait le contraire</td>
+<td><strong>juste</strong></td>
+<td>l'attente est délibérée et le reste (une facture versée sort de l'attente avant d'être comptée, <code>src/app/termines/page.tsx:69-73</code>) ; l'inventaire est corrigé</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Le commentaire de <code>DELAI_A_L_OUVERTURE_MS</code> ne valait que pour la fiche</td>
+<td><strong>juste</strong></td>
+<td>il dit ses deux usages (<code>src/server/repositories/avance-immediate.ts</code>)</td>
+</tr>
+<tr>
+<td>6</td>
+<td>« <code>after()</code> relit à chaque transaction » est faux : Next dit qu'un <code>after()</code> lancé par un rendu réutilise la mémoire du rendu</td>
+<td><strong>juste</strong></td>
+<td>relu dans <code>node_modules/next/dist/docs/01-app/03-api-reference/04-functions/after.md</code> et dans React (<code>resolveRequest</code>). Sûreté : la ligne lue a quelques secondes, la décision (fermeture, lecture seule) se recalcule à l'heure de la transaction. Commentaire de <code>with-entreprise.ts</code> et <code>ARCHITECTURE.md</code> §768 corrigés</td>
+</tr>
+<tr>
+<td>7</td>
+<td><code>test-adhesion-du-rendu-db</code> ne voit pas React dans Next (sous <code>tsx</code>, <code>cache()</code> ne garde rien)</td>
+<td><strong>juste</strong></td>
+<td>dit dans la suite, dans §768 et ici ; la porte d'entrée, c'est <code>test-essai-e2e</code> (un essai fini refuse d'écrire, dans le vrai serveur), vert</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Le contrôle des attentes ignorait les dossiers sans écran à eux (<code>chantiers</code>, <code>comptable</code>, <code>contrat</code>, <code>design</code>, <code>documents</code>, <code>factures</code>)</td>
+<td><strong>juste</strong></td>
+<td>la règle dit désormais « au moins deux écrans dans le dossier » ; 6 attentes de plus ; l'essai du contrôle porte ce cas</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Nombre de fichiers faux</td>
+<td><strong>juste</strong></td>
+<td>55 désormais, par sa commande</td>
+</tr>
+<tr>
+<td>10</td>
+<td>25 attentes annoncées, 24 posées</td>
+<td><strong>juste</strong></td>
+<td>30 désormais, partout (CHANGELOG, TODO, ARCHITECTURE, ici)</td>
+</tr>
+<tr>
+<td>11</td>
+<td>Les préchargements sans commande, et les attentes neuves peuvent en ajouter</td>
+<td><strong>juste</strong></td>
+<td>l'outil les compte ; 78 sur <code>main</code>, 70 sur la branche : pas d'augmentation</td>
+</tr>
+<tr>
+<td>12</td>
+<td>Aucun écran regardé</td>
+<td><strong>juste</strong></td>
+<td>voir « Les écrans regardés »</td>
+</tr>
+<tr>
+<td>13</td>
+<td>Huit suites navigateur des écrans touchés pas jouées</td>
+<td><strong>juste</strong></td>
+<td>jouées : deux rouges (<code>test-dossiers-arrosage-e2e</code>, <code>test-acces-comptable-e2e</code>), voir ci-dessous</td>
+</tr>
+</tbody></table></div>
+<p><strong>Les deux rouges, et leur racine.</strong> Les suites lisaient l'écran juste après <code>waitForURL</code>. Avant le lot, l'adresse ne changeait qu'avec l'écran rempli ; avec une attente dans le dossier, elle change au toucher, et la suite comptait sur l'écran d'attente (« le dossier enregistré n'est pas dans « Mes dossiers » »). Le défaut était connu depuis le 25 août et compensé à la main dans <code>test-fiche-client-e2e</code> (une attente de « Chargement… » avalée par un <code>catch</code>). Corrigé une fois, pour toutes les suites : <code>lancerNavigateur</code> (<code>scripts/e2e-browser.ts</code>) fait attendre, après l'adresse, le départ de l'écran d'attente (<code>data-atlas="ecran-d-attente"</code>, que portent désormais les huit <code>loading.tsx</code> écrits à la main, et que <code>test-chaque-ecran-a-son-attente</code> exige : rouge si on l'ôte de <code>planning/loading.tsx</code>, vert sinon). La compensation qui suivait un <code>waitForURL</code> dans <code>test-fiche-client-e2e</code> est supprimée. Ensuite : 9 suites sur 9 vertes, dont les deux rouges.</p>
+<h2 id="les-écrans-regardés">Les écrans regardés</h2>
+<p><code>npm run voir</code> sur la version bâtie de la branche, code 0 pour chacun : <code>/clients</code>, une fiche client (M. Bernard : coordonnées, Devis, Factures, Fiches), <code>/termines/tva</code> (Décembre 2026, collectée, déductible, à payer), <code>/termines/comptable</code> (dossier en cours, banque, « Arrêter mon dossier ici »), un devis parti (<code>/chantiers/&lt;id&gt;/devis-complet</code> : bandeau « parti chez votre client », en-tête, numéro), <code>/reglages</code>. Rien de manquant ni de déplacé.</p>
+<h2 id="les-suites-jouées-après-les-corrections">Les suites jouées après les corrections</h2>
+<ul>
+<li>9 sur 9 : <code>test-dossiers-arrosage-e2e</code>, <code>test-acces-comptable-e2e</code> (les deux rouges), <code>test-fiche-client-e2e</code>, <code>test-pour-mon-comptable-e2e</code>, <code>test-tva-au-paiement-e2e</code>, <code>test-periodicite-tva-e2e</code>, <code>test-devis-complet-e2e</code>, <code>test-onglets-termines-e2e</code> et leurs voisines.</li>
+<li>32 sur 32, avec le lanceur neuf : les suites du lot et celles dont un <code>waitForURL</code> lisait l'écran juste après (<code>importer-pieces</code>, <code>nouveau-compte</code>, <code>placer-mon-logo</code>, <code>dossiers-comptables</code>, <code>verification-comptable</code>, <code>tva-calculette</code>, <code>modifier-client</code>, <code>contrat-quitte</code>, <code>facture-d-acompte</code>…).</li>
+<li><code>npx tsc --noEmit</code> à 0 ; <code>test-chaque-ecran-a-son-attente</code>, <code>test-pas-de-doublon</code>, <code>test-pas-de-pansement</code>, <code>test-pas-de-code-mort</code>, <code>test-couches</code>, <code>test-aucune-fleche</code>, <code>test-nom-cause</code>, <code>test-chartes-lisibles</code>, <code>garde-doublons</code>, <code>garde-tirets</code> verts.</li>
+<li><strong>Pas joué</strong> : la batterie entière (niveau 3, <code>npm run verifier:avant-livraison</code>), qui attend ton go.</li>
+</ul>
+<h2 id="la-mesure-avant-et-après">La mesure avant et après</h2>
+<p>Version bâtie de <code>main</code> (<code>origin/main</code>, dossier à part) puis de la branche, même base de démonstration, relais à environ 2 ms par aller (<code>scripts/relais-latence-base.mjs</code>), deux tours, moyenne : <code>TOURS=2 npx tsx scripts/mesurer-changement-d-ecran.mts scripts/parcours-lenteur-24-decembre.json</code>. « Écran figé » : du toucher au changement d'écran. Mesuré avant les lectures groupées de Ma TVA et Mon comptable, qui n'y sont donc pas comptées.</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Écran</th>
+<th>Écran figé avant</th>
+<th>après</th>
+<th>Serveur avant</th>
+<th>après</th>
+<th>Allers avant</th>
+<th>après</th>
+<th>Préchargements avant</th>
+<th>après</th>
+</tr></thead><tbody>
+<tr>
+<td>Vos clients</td>
+<td>59 ms</td>
+<td>64 ms</td>
+<td>97 ms</td>
+<td>102 ms</td>
+<td>39</td>
+<td>34</td>
+<td>4</td>
+<td>2</td>
+</tr>
+<tr>
+<td>une fiche client</td>
+<td>281 ms</td>
+<td>38 ms</td>
+<td>238 ms</td>
+<td>175 ms</td>
+<td>87</td>
+<td>69</td>
+<td>3</td>
+<td>3</td>
+</tr>
+<tr>
+<td>onglet Planning</td>
+<td>36 ms</td>
+<td>38 ms</td>
+<td>118 ms</td>
+<td>104 ms</td>
+<td>82</td>
+<td>70</td>
+<td>2</td>
+<td>2</td>
+</tr>
+<tr>
+<td>onglet Chantiers</td>
+<td>40 ms</td>
+<td>41 ms</td>
+<td>123 ms</td>
+<td>112 ms</td>
+<td>131</td>
+<td>110</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>onglet Terminés</td>
+<td>54 ms</td>
+<td>52 ms</td>
+<td>229 ms</td>
+<td>208 ms</td>
+<td>77</td>
+<td>68</td>
+<td>7</td>
+<td>5</td>
+</tr>
+<tr>
+<td>Ma TVA</td>
+<td>198 ms</td>
+<td>50 ms</td>
+<td>152 ms</td>
+<td>135 ms</td>
+<td>162</td>
+<td>134</td>
+<td>11</td>
+<td>6</td>
+</tr>
+<tr>
+<td>Mon comptable</td>
+<td>265 ms</td>
+<td>40 ms</td>
+<td>236 ms</td>
+<td>206 ms</td>
+<td>111</td>
+<td>100</td>
+<td>6</td>
+<td>6</td>
+</tr>
+<tr>
+<td>onglet Réglages</td>
+<td>47 ms</td>
+<td>34 ms</td>
+<td>140 ms</td>
+<td>127 ms</td>
+<td>33</td>
+<td>29</td>
+<td>8</td>
+<td>10</td>
+</tr>
+<tr>
+<td>Réglages identité</td>
+<td>44 ms</td>
+<td>42 ms</td>
+<td>177 ms</td>
+<td>152 ms</td>
+<td>62</td>
+<td>55</td>
+<td>3</td>
+<td>3</td>
+</tr>
+<tr>
+<td>Réglages abonnement</td>
+<td>36 ms</td>
+<td>42 ms</td>
+<td>146 ms</td>
+<td>142 ms</td>
+<td>36</td>
+<td>31</td>
+<td>4</td>
+<td>4</td>
+</tr>
+<tr>
+<td>Réglages documents</td>
+<td>45 ms</td>
+<td>39 ms</td>
+<td>101 ms</td>
+<td>92 ms</td>
+<td>42</td>
+<td>38</td>
+<td>8</td>
+<td>7</td>
+</tr>
+<tr>
+<td>Réglages équipe</td>
+<td>44 ms</td>
+<td>38 ms</td>
+<td>100 ms</td>
+<td>86 ms</td>
+<td>61</td>
+<td>52</td>
+<td>2</td>
+<td>2</td>
+</tr>
+<tr>
+<td>Réglages mon année</td>
+<td>38 ms</td>
+<td>40 ms</td>
+<td>128 ms</td>
+<td>118 ms</td>
+<td>38</td>
+<td>35</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Réglages données</td>
+<td>54 ms</td>
+<td>48 ms</td>
+<td>112 ms</td>
+<td>112 ms</td>
+<td>32</td>
+<td>30</td>
+<td>8</td>
+<td>8</td>
+</tr>
+<tr>
+<td>Réglages comptes</td>
+<td>36 ms</td>
+<td>40 ms</td>
+<td>72 ms</td>
+<td>68 ms</td>
+<td>22</td>
+<td>20</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Réglages agenda</td>
+<td>46 ms</td>
+<td>37 ms</td>
+<td>104 ms</td>
+<td>90 ms</td>
+<td>22</td>
+<td>20</td>
+<td>4</td>
+<td>4</td>
+</tr>
+<tr>
+<td>Réglages apparence</td>
+<td>67 ms</td>
+<td>50 ms</td>
+<td>93 ms</td>
+<td>70 ms</td>
+<td>12</td>
+<td>12</td>
+<td>4</td>
+<td>4</td>
+</tr>
+<tr>
+<td>Réglages véhicules</td>
+<td>42 ms</td>
+<td>38 ms</td>
+<td>70 ms</td>
+<td>64 ms</td>
+<td>17</td>
+<td>16</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Réglages tarifs</td>
+<td>42 ms</td>
+<td>38 ms</td>
+<td>72 ms</td>
+<td>67 ms</td>
+<td>25</td>
+<td>24</td>
+<td>4</td>
+<td>4</td>
+</tr>
+<tr>
+<td><strong>le parcours entier</strong></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td><strong>1 091</strong></td>
+<td><strong>947</strong></td>
+<td><strong>78</strong></td>
+<td><strong>70</strong></td>
+</tr>
+</tbody></table></div>
+<p><strong>Ouvrir un devis</strong> (depuis l'écran Informations du chantier, devis de 4 lignes, quatre tours, <code>scripts/mesurer-changement-d-ecran.mts</code> avec ce seul geste) : écran figé de 373 ms au premier toucher à 270 ms (puis environ 45 ms les deux fois), serveur de 264 à 288 ms à 169 à 191 ms, allers de 137 à 114. Le gain grandit avec le nombre de lignes : chacune coûtait deux transactions attendues en file.</p>
+<p><strong>Ce que ces chiffres ne disent pas</strong> : le temps serveur bouge peu ici, sauf sur la fiche client, parce qu'un aller n'y coûte que 2 ms et que les lectures partent ensemble. En ligne, un aller coûte environ 4 ms sur un demi-processeur : les allers en moins y comptent davantage, mais ce n'est <strong>pas démontré en ligne</strong>. Le gain que tu sentiras d'abord, c'est l'écran qui répond au doigt.</p>
+<h2 id="la-mesure">La mesure</h2>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th></th>
+</tr></thead><tbody>
+<tr>
+<td>trouvé par la revue : 13</td>
+<td>toutes relues ; 12 corrigées, 1 écartée en partie avec sa raison (n° 3) ; plus 2 suites rouges trouvées en jouant ce que la revue demandait, corrigées à la racine</td>
+</tr>
+<tr>
+<td>trouvé par le patron après livraison : 0</td>
+<td></td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-qui-reste-ouvert">Ce qui reste ouvert</h2>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th>Qui</th>
+</tr></thead><tbody>
+<tr>
+<td>les préchargements : jusqu'à 11 par écran, 70 sur le parcours, environ 6 allers chacun, sur un demi-processeur</td>
+<td>un lot à part (<code>TODO.md</code>)</td>
+</tr>
+<tr>
+<td>Chantiers : 110 allers, ses lectures partent ensemble</td>
+<td><code>TODO.md</code>, avec le précédent du 7 décembre</td>
+</tr>
+<tr>
+<td>une instance toujours allumée (5 à 10 s au réveil), un processeur entier</td>
+<td>toi : <em>« on verra plus tard »</em></td>
+</tr>
+<tr>
+<td>la batterie (niveau 3) et <code>main</code></td>
+<td>ton go</td>
+</tr>
+</tbody></table></div>
+</main>
+</body>
+</html>

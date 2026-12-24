@@ -9,6 +9,8 @@ import { colors, font, smallCaps } from "@/lib/design-tokens";
 export default function Chargement() {
   return (
     <div
+      data-atlas="ecran-d-attente"
+      aria-busy="true"
       style={{
         backgroundColor: colors.cream,
         color: colors.ink,

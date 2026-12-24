@@ -28,6 +28,15 @@
       SELECT pg_reload_conf();
 
       npx tsx scripts/mesurer-changement-d-ecran.mts
+      npx tsx scripts/mesurer-changement-d-ecran.mts scripts/parcours-lenteur-24-decembre.json
+
+  **Un parcours, en second argument (24 décembre 2026).** Sa plainte du jour
+  nommait des écrans hors des onglets (la fiche d'un client, Ma TVA, Mon
+  comptable, les Réglages) : un fichier JSON en décrit les étapes, chacune
+  `{ nom, clic }` (un sélecteur à toucher), `{ nom, retour: true }` (la flèche)
+  ou `{ nom, aller }` (une adresse ouverte sans mesure). Sans fichier, les
+  onglets du bas, comme le 7 décembre. « Écran figé » : du toucher au
+  changement d'écran, écran d'attente compris.
 
   Sans lignes dans le journal, il refuse de conclure : un compte de zéro aller
   n'est pas une base rapide, c'est une mesure impossible (`CLAUDE.md` §5).
@@ -37,13 +46,14 @@ import { lancerNavigateur } from "./e2e-browser";
 import { ADRESSE } from "./_adresse";
 
 const JOURNAL = process.env.JOURNAL_PG ?? "/tmp/atlas-pgdata/log";
-const CIBLES = ["/planning", "/termines", "/reglages", "/paysage", "/"];
-const TOURS: Array<[number, number]> = [
-  [1, 1500],
-  [2, 1500],
-  [3, 12_000],
-  [4, 12_000],
-];
+
+type Etape = { nom: string; clic?: string; retour?: true; aller?: string };
+
+/** Les onglets du bas, le parcours du 7 décembre 2026. */
+const ONGLETS: Etape[] = ["/planning", "/termines", "/reglages", "/paysage", "/"].map((c) => ({ nom: c, clic: `nav a[href="${c}"]` }));
+
+/** Deux pauses courtes, puis deux de douze secondes : au-delà, le pool a refermé ses connexions. */
+const PAUSES = [1500, 1500, 12_000, 12_000];
 
 function lireDepuis(offset: number): string {
   const fd = fs.openSync(JOURNAL, "r");
@@ -65,6 +75,7 @@ function compter(texte: string) {
 
 async function main() {
   if (!fs.existsSync(JOURNAL)) throw new Error(`Journal de PostgreSQL introuvable : ${JOURNAL} (JOURNAL_PG).`);
+  const etapes: Etape[] = process.argv[2] ? JSON.parse(fs.readFileSync(process.argv[2], "utf8")) : ONGLETS;
   const navigateur = await lancerNavigateur();
   const page = await (await navigateur.newContext({ viewport: { width: 390, height: 844 } })).newPage();
   await page.goto(`${ADRESSE}/login`, { waitUntil: "networkidle" });
@@ -74,33 +85,49 @@ async function main() {
   await page.waitForURL(`${ADRESSE}/`, { timeout: 30_000 });
   await page.waitForLoadState("networkidle");
 
-  console.log("tour  pause  écran      toucher→écran  serveur  allers  connexions");
+  console.log("tour  pause  étape                          écran figé  serveur  allers  connexions  préchargements");
   let totalAllers = 0;
-  for (const [tour, pause] of TOURS) {
-    for (const cible of CIBLES) {
+  // `TOURS=2` : les deux premiers seulement, pour un long parcours.
+  for (const [n, pause] of PAUSES.slice(0, Number(process.env.TOURS ?? PAUSES.length)).entries()) {
+    const tour = n + 1;
+    for (const e of etapes) {
+      if (e.aller) {
+        await page.goto(`${ADRESSE}${e.aller}`, { waitUntil: "networkidle" });
+        continue;
+      }
+      const cible = e.retour ? page.locator("[data-geste-retour]") : page.locator(e.clic!);
+      if ((await cible.count()) === 0) {
+        console.log(`${String(tour).padEnd(6)}${String(pause / 1000).padEnd(7)}${e.nom.padEnd(31)}absent de l'écran`);
+        continue;
+      }
       await page.waitForLoadState("networkidle");
       await page.waitForTimeout(pause);
       const offset = fs.statSync(JOURNAL).size;
-      const attente = page.waitForResponse(
-        (r) =>
-          r.request().headers()["rsc"] === "1" &&
-          !r.request().headers()["next-router-prefetch"] &&
-          new URL(r.url()).pathname === cible,
-        { timeout: 30_000 }
-      );
+      // La réponse de l'écran, pas ses préchargements : un retour n'en demande aucune.
+      const reponses: Array<{ fin: number }> = [];
+      // Chaque préchargement réveille le serveur et relit la session : il se compte.
+      let prechargements = 0;
+      const surReponse = (r: import("playwright").Response) => {
+        const h = r.request().headers();
+        if (h["rsc"] !== "1") return;
+        if (h["next-router-prefetch"]) prechargements++;
+        else reponses.push({ fin: r.request().timing().responseEnd });
+      };
+      page.on("requestfinished", (q) => void q.response().then((r) => r && surReponse(r)));
+      const avant = page.url();
       const t0 = Date.now();
-      await page.locator(`nav a[href="${cible}"]`).first().click();
-      const reponse = await attente;
-      await reponse.finished();
-      await page.waitForURL(`${ADRESSE}${cible}`, { timeout: 30_000 });
-      const toucher = Date.now() - t0;
+      await cible.first().click();
+      await page.waitForURL((u) => u.toString() !== avant, { timeout: 30_000 });
+      const fige = Date.now() - t0;
+      await page.waitForLoadState("networkidle");
       await page.waitForTimeout(400);
+      page.removeAllListeners("requestfinished");
       const c = compter(lireDepuis(offset));
       totalAllers += c.allers;
+      const serveur = Math.round(Math.max(0, ...reponses.map((r) => r.fin)));
       console.log(
-        `${String(tour).padEnd(6)}${String(pause / 1000).padEnd(7)}${cible.padEnd(11)}` +
-          `${String(toucher).padStart(8)} ms${String(Math.round(reponse.request().timing().responseEnd)).padStart(8)} ms` +
-          `${String(c.allers).padStart(8)}${String(c.connexions).padStart(12)}`
+        `${String(tour).padEnd(6)}${String(pause / 1000).padEnd(7)}${e.nom.padEnd(31)}` +
+          `${String(fige).padStart(7)} ms${String(serveur).padStart(6)} ms${String(c.allers).padStart(8)}${String(c.connexions).padStart(12)}${String(prechargements).padStart(16)}`
       );
     }
   }
