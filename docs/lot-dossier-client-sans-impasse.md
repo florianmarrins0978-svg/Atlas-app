@@ -146,5 +146,5 @@ Et `npx tsc --noEmit` 0 erreur, ESLint 0 sur les neuf fichiers de code, `test-pa
 |---|---|
 | l'essai sur son iPhone, appli installée : fiche d'un client, « Tout télécharger », la feuille de partage s'ouvre et l'appli reste là. Si iOS refuse la feuille (récupération trop longue), le repli est un lien local `blob:` : s'il rouvre l'archive en plein écran, la racine est ce repli, et c'est la suite à corriger | lui |
 | une sauvegarde très lourde (des centaines de photos) passe maintenant par la mémoire de la page avant de descendre : pas mesuré sur un téléphone | lui, au premier essai ; à reprendre si elle échoue |
-| le tableur d'un fournisseur dit « Voir » et se range dans Fichiers : garder le mot, ou « Télécharger » | lui |
+| ~~le tableur d'un fournisseur dit « Voir » et se range dans Fichiers : garder le mot, ou « Télécharger »~~ | tranché par lui le 24 décembre 2026 : « Télécharger » (`docs/lot-ecrans-sans-ceremonie.md`) |
 | la batterie (niveau 3) et `main` | son go |

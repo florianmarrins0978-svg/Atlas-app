@@ -117,7 +117,10 @@ async function main() {
       const avant = page.url();
       const t0 = Date.now();
       await cible.first().click();
-      await page.waitForURL((u) => u.toString() !== avant, { timeout: 30_000 });
+      // L'adresse elle-même, et non `waitForURL` : dans les suites, celui-ci attend
+      // aussi le départ de l'écran d'attente (`scripts/e2e-browser.ts`), et c'est
+      // justement le toucher qu'on mesure ici.
+      await page.waitForFunction((a) => location.href !== a, avant, { polling: "raf", timeout: 30_000 });
       const fige = Date.now() - t0;
       await page.waitForLoadState("networkidle");
       await page.waitForTimeout(400);

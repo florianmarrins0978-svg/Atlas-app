@@ -111,9 +111,9 @@
 <td><code>TODO.md</code></td>
 </tr>
 <tr>
-<td>« Changer de catégorie chantier planning »</td>
-<td><strong>pas vérifié</strong> : aucune « catégorie » à choisir dans le code du Planning (<code>grep -rn -i categorie src/app/planning</code>). Les onglets Planning et Chantiers sont mesurés plus bas</td>
-<td>toi : de quel geste parles-tu ?</td>
+<td>« Changer de catégorie chantier planning » : passer d'un onglet à l'autre (ta précision)</td>
+<td><strong>mesuré</strong> : l'écran répondait déjà au doigt (50 à 60 ms) ; serveur de 10 à 20 % plus court. Le reste vient du réveil de l'instance et du demi-processeur</td>
+<td><code>docs/lot-ecrans-sans-ceremonie.md</code>, « La mesure avant et après »</td>
 </tr>
 <tr>
 <td>Garder une instance allumée, un processeur entier</td>
@@ -123,6 +123,7 @@
 </tbody></table></div>
 <p><strong>Ce que la correction a supprimé</strong> : la requête d'adhésion écrite dans <code>transactionDeLEntreprise</code> (déplacée dans <code>lireLAdhesion</code>, lue une fois par rendu) ; l'attente de l'Urssaf dans le rendu de la fiche ; la chaîne de onze transactions de la fiche ; la boucle en file du devis et ses cinq lectures en file ; les attentes en file de Ma TVA et de Mon comptable ; la compensation de <code>test-fiche-client-e2e</code> qui attendait « Chargement… » après un <code>waitForURL</code>, dans un <code>catch</code> qui avalait (remplacée par une seule règle dans <code>lancerNavigateur</code>) ; le second outil de mesure (fusionné dans <code>scripts/mesurer-changement-d-ecran.mts</code>, qui prend désormais un parcours). Les 30 <code>loading.tsx</code> n'enlèvent rien : ils ajoutent ce que Next exige par dossier, et chacun reprend l'écran d'attente de la racine au lieu d'en écrire un de plus.</p>
 <h2 id="la-demande">La demande</h2>
+<p><em>« Non je parlais de passer de chantier à planning outils ect. Fusionne avec la session téléchargement du dossier et joue qu'une batterie et change le nom du tableure du fournisseur comme l'autre session le demande en télécharger si on le télécharge sinon met le nom qu'il faut en fonction de ce qu'on fait »</em> (24 décembre 2026, après la livraison sur la branche) : fusion de <code>claude/vigilant-clarke-i213tj</code> faite ; le tableur d'un fournisseur dit « Télécharger » (<code>src/app/reglages/fournisseurs/FournisseursPartenaires.tsx</code>), tenu par <code>test-marche-arriere-e2e</code> par son identifiant ; les autres boutons qui rangent un fichier disaient déjà leur geste (« Ouvrir le PDF » ouvre, « Enregistrer le PDF » et « Tout le dossier, rangé » rangent, « Voir » d'un papier de véhicule ouvre la visionneuse : relevé par <code>grep</code> des enfants de <code>BoutonTelechargerDocument</code>, 21 boutons).</p>
 <p><em>« Comment fait les applications comme pennilan pour ne pas être lente ? »</em></p>
 <p>Puis : <em>« Les écran vos client et quand je clique sur un client, Ouvrir un devis via les client ( bcp d'écran sont lent ici, même les retours) Changer de catégorie chantier planning très lent Ma tva mon comptable hyper lent, Réglage casi toutes les catégorie Je penses qu'il y a un problème de fond Pask chez les autres application c'est fluide et rapide »</em></p>
 <p>Puis : <em>« Pas de doublon pas de rustine tout corriger à la racine »</em></p>
@@ -261,8 +262,8 @@
 <tr>
 <td>2</td>
 <td>« Changer de catégorie chantier planning » n'est ni touché ni mesuré</td>
-<td><strong>juste en partie</strong></td>
-<td>les onglets Planning et Chantiers sont mesurés ; aucune « catégorie » dans le code du Planning (<code>grep -rn -i categorie src/app/planning</code>) : la question te revient</td>
+<td><strong>juste</strong></td>
+<td>tu as précisé : les onglets. Les cinq sont mesurés, Outils compris</td>
 </tr>
 <tr>
 <td>3</td>
@@ -341,7 +342,7 @@
 <li><strong>Pas joué</strong> : la batterie entière (niveau 3, <code>npm run verifier:avant-livraison</code>), qui attend ton go.</li>
 </ul>
 <h2 id="la-mesure-avant-et-après">La mesure avant et après</h2>
-<p>Version bâtie de <code>main</code> (<code>origin/main</code>, dossier à part) puis de la branche, même base de démonstration, relais à environ 2 ms par aller (<code>scripts/relais-latence-base.mjs</code>), deux tours, moyenne : <code>TOURS=2 npx tsx scripts/mesurer-changement-d-ecran.mts scripts/parcours-lenteur-24-decembre.json</code>. « Écran figé » : du toucher au changement d'écran. Mesuré avant les lectures groupées de Ma TVA et Mon comptable, qui n'y sont donc pas comptées.</p>
+<p>Version bâtie de <code>main</code> (dossier à part) puis de la branche fusionnée avec la session du dossier client, même base de démonstration, relais à environ 2 ms par aller (<code>scripts/relais-latence-base.mjs</code>), deux tours, moyenne : <code>TOURS=2 npx tsx scripts/mesurer-changement-d-ecran.mts scripts/parcours-lenteur-24-decembre.json</code>. « Écran figé » : du toucher au changement d'adresse, lu à chaque image.</p>
 <div class="tablewrap"><table><thead><tr>
 <th>Écran</th>
 <th>Écran figé avant</th>
@@ -355,21 +356,21 @@
 </tr></thead><tbody>
 <tr>
 <td>Vos clients</td>
-<td>59 ms</td>
-<td>64 ms</td>
-<td>97 ms</td>
-<td>102 ms</td>
-<td>39</td>
-<td>34</td>
+<td>74 ms</td>
+<td>66 ms</td>
+<td>105 ms</td>
+<td>90 ms</td>
+<td>40</td>
+<td>42</td>
 <td>4</td>
-<td>2</td>
+<td>4</td>
 </tr>
 <tr>
 <td>une fiche client</td>
-<td>281 ms</td>
-<td>38 ms</td>
-<td>238 ms</td>
-<td>175 ms</td>
+<td>297 ms</td>
+<td>52 ms</td>
+<td>242 ms</td>
+<td>160 ms</td>
 <td>87</td>
 <td>69</td>
 <td>3</td>
@@ -377,21 +378,43 @@
 </tr>
 <tr>
 <td>onglet Planning</td>
-<td>36 ms</td>
-<td>38 ms</td>
-<td>118 ms</td>
-<td>104 ms</td>
+<td>51 ms</td>
+<td>54 ms</td>
+<td>120 ms</td>
+<td>94 ms</td>
 <td>82</td>
 <td>70</td>
 <td>2</td>
 <td>2</td>
 </tr>
 <tr>
+<td>onglet Outils</td>
+<td>58 ms</td>
+<td>50 ms</td>
+<td>78 ms</td>
+<td>62 ms</td>
+<td>33</td>
+<td>38</td>
+<td>8</td>
+<td>8</td>
+</tr>
+<tr>
+<td>onglet Planning (retour)</td>
+<td>58 ms</td>
+<td>46 ms</td>
+<td>114 ms</td>
+<td>96 ms</td>
+<td>78</td>
+<td>66</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
 <td>onglet Chantiers</td>
-<td>40 ms</td>
-<td>41 ms</td>
-<td>123 ms</td>
-<td>112 ms</td>
+<td>57 ms</td>
+<td>50 ms</td>
+<td>122 ms</td>
+<td>106 ms</td>
 <td>131</td>
 <td>110</td>
 <td>0</td>
@@ -399,32 +422,32 @@
 </tr>
 <tr>
 <td>onglet Terminés</td>
-<td>54 ms</td>
-<td>52 ms</td>
-<td>229 ms</td>
-<td>208 ms</td>
+<td>68 ms</td>
+<td>62 ms</td>
+<td>231 ms</td>
+<td>204 ms</td>
 <td>77</td>
-<td>68</td>
+<td>75</td>
 <td>7</td>
-<td>5</td>
+<td>7</td>
 </tr>
 <tr>
 <td>Ma TVA</td>
-<td>198 ms</td>
-<td>50 ms</td>
-<td>152 ms</td>
-<td>135 ms</td>
-<td>162</td>
-<td>134</td>
-<td>11</td>
-<td>6</td>
+<td>205 ms</td>
+<td>54 ms</td>
+<td>150 ms</td>
+<td>130 ms</td>
+<td>166</td>
+<td>149</td>
+<td>12</td>
+<td>10</td>
 </tr>
 <tr>
 <td>Mon comptable</td>
-<td>265 ms</td>
-<td>40 ms</td>
-<td>236 ms</td>
-<td>206 ms</td>
+<td>270 ms</td>
+<td>52 ms</td>
+<td>232 ms</td>
+<td>168 ms</td>
 <td>111</td>
 <td>100</td>
 <td>6</td>
@@ -432,21 +455,21 @@
 </tr>
 <tr>
 <td>onglet Réglages</td>
-<td>47 ms</td>
-<td>34 ms</td>
-<td>140 ms</td>
-<td>127 ms</td>
+<td>56 ms</td>
+<td>52 ms</td>
+<td>118 ms</td>
+<td>125 ms</td>
 <td>33</td>
-<td>29</td>
-<td>8</td>
-<td>10</td>
+<td>37</td>
+<td>12</td>
+<td>14</td>
 </tr>
 <tr>
-<td>Réglages identité</td>
-<td>44 ms</td>
-<td>42 ms</td>
-<td>177 ms</td>
-<td>152 ms</td>
+<td>Réglages identite</td>
+<td>54 ms</td>
+<td>50 ms</td>
+<td>174 ms</td>
+<td>150 ms</td>
 <td>62</td>
 <td>55</td>
 <td>3</td>
@@ -454,10 +477,10 @@
 </tr>
 <tr>
 <td>Réglages abonnement</td>
-<td>36 ms</td>
-<td>42 ms</td>
-<td>146 ms</td>
-<td>142 ms</td>
+<td>58 ms</td>
+<td>53 ms</td>
+<td>168 ms</td>
+<td>122 ms</td>
 <td>36</td>
 <td>31</td>
 <td>4</td>
@@ -465,43 +488,43 @@
 </tr>
 <tr>
 <td>Réglages documents</td>
-<td>45 ms</td>
-<td>39 ms</td>
-<td>101 ms</td>
-<td>92 ms</td>
-<td>42</td>
-<td>38</td>
-<td>8</td>
-<td>7</td>
+<td>52 ms</td>
+<td>42 ms</td>
+<td>94 ms</td>
+<td>86 ms</td>
+<td>43</td>
+<td>41</td>
+<td>10</td>
+<td>10</td>
 </tr>
 <tr>
-<td>Réglages équipe</td>
-<td>44 ms</td>
-<td>38 ms</td>
-<td>100 ms</td>
-<td>86 ms</td>
+<td>Réglages equipe</td>
+<td>50 ms</td>
+<td>48 ms</td>
+<td>91 ms</td>
+<td>88 ms</td>
 <td>61</td>
 <td>52</td>
 <td>2</td>
 <td>2</td>
 </tr>
 <tr>
-<td>Réglages mon année</td>
-<td>38 ms</td>
-<td>40 ms</td>
+<td>Réglages mon-annee</td>
+<td>60 ms</td>
+<td>46 ms</td>
 <td>128 ms</td>
-<td>118 ms</td>
+<td>112 ms</td>
 <td>38</td>
 <td>35</td>
 <td>0</td>
 <td>0</td>
 </tr>
 <tr>
-<td>Réglages données</td>
-<td>54 ms</td>
-<td>48 ms</td>
-<td>112 ms</td>
-<td>112 ms</td>
+<td>Réglages donnees</td>
+<td>62 ms</td>
+<td>65 ms</td>
+<td>126 ms</td>
+<td>108 ms</td>
 <td>32</td>
 <td>30</td>
 <td>8</td>
@@ -509,10 +532,10 @@
 </tr>
 <tr>
 <td>Réglages comptes</td>
-<td>36 ms</td>
-<td>40 ms</td>
-<td>72 ms</td>
-<td>68 ms</td>
+<td>59 ms</td>
+<td>47 ms</td>
+<td>78 ms</td>
+<td>62 ms</td>
 <td>22</td>
 <td>20</td>
 <td>0</td>
@@ -520,10 +543,10 @@
 </tr>
 <tr>
 <td>Réglages agenda</td>
-<td>46 ms</td>
-<td>37 ms</td>
-<td>104 ms</td>
+<td>64 ms</td>
+<td>61 ms</td>
 <td>90 ms</td>
+<td>92 ms</td>
 <td>22</td>
 <td>20</td>
 <td>4</td>
@@ -531,21 +554,21 @@
 </tr>
 <tr>
 <td>Réglages apparence</td>
-<td>67 ms</td>
-<td>50 ms</td>
-<td>93 ms</td>
-<td>70 ms</td>
+<td>68 ms</td>
+<td>59 ms</td>
+<td>75 ms</td>
+<td>66 ms</td>
 <td>12</td>
 <td>12</td>
 <td>4</td>
 <td>4</td>
 </tr>
 <tr>
-<td>Réglages véhicules</td>
-<td>42 ms</td>
-<td>38 ms</td>
-<td>70 ms</td>
-<td>64 ms</td>
+<td>Réglages vehicules</td>
+<td>55 ms</td>
+<td>48 ms</td>
+<td>72 ms</td>
+<td>62 ms</td>
 <td>17</td>
 <td>16</td>
 <td>0</td>
@@ -553,10 +576,10 @@
 </tr>
 <tr>
 <td>Réglages tarifs</td>
-<td>42 ms</td>
-<td>38 ms</td>
-<td>72 ms</td>
-<td>67 ms</td>
+<td>61 ms</td>
+<td>74 ms</td>
+<td>80 ms</td>
+<td>64 ms</td>
 <td>25</td>
 <td>24</td>
 <td>4</td>
@@ -568,12 +591,14 @@
 <td></td>
 <td></td>
 <td></td>
-<td><strong>1 091</strong></td>
-<td><strong>947</strong></td>
-<td><strong>78</strong></td>
-<td><strong>70</strong></td>
+<td><strong>1208</strong></td>
+<td><strong>1092</strong></td>
+<td><strong>93</strong></td>
+<td><strong>93</strong></td>
 </tr>
 </tbody></table></div>
+<p><strong>Les onglets</strong> (ta précision : <em>« passer de chantier à planning outils ect »</em>) répondaient déjà au doigt, en 50 à 60 ms : un onglet est un dossier de premier rang, et l'attente de la racine l'enveloppe. Leur temps serveur baisse de 10 à 20 % (Planning 120 → 94 ms, Chantiers 122 → 106, Terminés 231 → 204, Outils 78 → 62). Ce que tu sens en ligne sur un onglet vient donc d'ailleurs : le réveil d'une instance arrêtée (5 à 10 s), le demi-processeur, les préchargements. Je le dis avec une confiance moyenne : c'est mesuré ici, pas sur ton téléphone.</p>
+<p><strong>Un piège de mesure, trouvé et corrigé.</strong> Un premier passage donnait 840 ms à chaque toucher après la fusion. C'était l'outil : son <code>waitForURL</code> attendait aussi le départ de l'attente (<code>scripts/e2e-browser.ts</code>), et Playwright ne regarde un élément qu'à intervalles croissants (jusqu'à 500 ms). L'outil lit désormais l'adresse à chaque image, et le lanceur des suites regarde l'attente à chaque image lui aussi.</p>
 <p><strong>Ouvrir un devis</strong> (depuis l'écran Informations du chantier, devis de 4 lignes, quatre tours, <code>scripts/mesurer-changement-d-ecran.mts</code> avec ce seul geste) : écran figé de 373 ms au premier toucher à 270 ms (puis environ 45 ms les deux fois), serveur de 264 à 288 ms à 169 à 191 ms, allers de 137 à 114. Le gain grandit avec le nombre de lignes : chacune coûtait deux transactions attendues en file.</p>
 <p><strong>Ce que ces chiffres ne disent pas</strong> : le temps serveur bouge peu ici, sauf sur la fiche client, parce qu'un aller n'y coûte que 2 ms et que les lectures partent ensemble. En ligne, un aller coûte environ 4 ms sur un demi-processeur : les allers en moins y comptent davantage, mais ce n'est <strong>pas démontré en ligne</strong>. Le gain que tu sentiras d'abord, c'est l'écran qui répond au doigt.</p>
 <h2 id="la-mesure">La mesure</h2>

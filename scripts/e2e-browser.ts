@@ -156,6 +156,8 @@ function attendreLEcranAvecLAdresse(page: Page): void {
   const attendreLAdresse = page.waitForURL.bind(page);
   page.waitForURL = async (...args: Parameters<Page["waitForURL"]>) => {
     await attendreLAdresse(...args);
-    await page.locator('[data-atlas="ecran-d-attente"]').waitFor({ state: "detached", timeout: args[1]?.timeout });
+    // À chaque image, et non par les reprises espacées d'un `locator.waitFor`
+    // (jusqu'à 500 ms entre deux regards) : l'écran arrive, la suite repart.
+    await page.waitForFunction(() => !document.querySelector('[data-atlas="ecran-d-attente"]'), undefined, { polling: "raf", timeout: args[1]?.timeout });
   };
 }

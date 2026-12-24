@@ -15,12 +15,14 @@
 | Terminés et la facture attendent l'Urssaf | **laissé, délibéré** : une facture versée doit sortir de l'attente de paiement avant d'être comptée, et rien ne part pour une entreprise non déclarée (`src/app/termines/page.tsx:69-73`, `src/app/chantiers/[id]/facture/page.tsx:60-66`) | |
 | La lecture des PDF importés à l'ouverture de la fiche | **laissée** : chaque PDF n'est lu qu'une fois, puis marqué. Ce n'est pas un coût qui revient, et tu avais demandé que l'objet se voie dès l'ouverture | `src/server/import/traiter-pieces.ts:88` |
 | Les préchargements : chacun réveille le serveur et relit ta session (environ 6 allers chacun) | **reste ouvert**. Mesuré sur le parcours : 78 avant, 70 après ; le lot ne les a pas augmentés | `TODO.md` |
-| « Changer de catégorie chantier planning » | **pas vérifié** : aucune « catégorie » à choisir dans le code du Planning (`grep -rn -i categorie src/app/planning`). Les onglets Planning et Chantiers sont mesurés plus bas | toi : de quel geste parles-tu ? |
+| « Changer de catégorie chantier planning » : passer d'un onglet à l'autre (ta précision) | **mesuré** : l'écran répondait déjà au doigt (50 à 60 ms) ; serveur de 10 à 20 % plus court. Le reste vient du réveil de l'instance et du demi-processeur | `docs/lot-ecrans-sans-ceremonie.md`, « La mesure avant et après » |
 | Garder une instance allumée, un processeur entier | **ton choix** : *« on verra plus tard »* | `docs/scaleway-a-transmettre.md` |
 
 **Ce que la correction a supprimé** : la requête d'adhésion écrite dans `transactionDeLEntreprise` (déplacée dans `lireLAdhesion`, lue une fois par rendu) ; l'attente de l'Urssaf dans le rendu de la fiche ; la chaîne de onze transactions de la fiche ; la boucle en file du devis et ses cinq lectures en file ; les attentes en file de Ma TVA et de Mon comptable ; la compensation de `test-fiche-client-e2e` qui attendait « Chargement… » après un `waitForURL`, dans un `catch` qui avalait (remplacée par une seule règle dans `lancerNavigateur`) ; le second outil de mesure (fusionné dans `scripts/mesurer-changement-d-ecran.mts`, qui prend désormais un parcours). Les 30 `loading.tsx` n'enlèvent rien : ils ajoutent ce que Next exige par dossier, et chacun reprend l'écran d'attente de la racine au lieu d'en écrire un de plus.
 
 ## La demande
+
+*« Non je parlais de passer de chantier à planning outils ect. Fusionne avec la session téléchargement du dossier et joue qu'une batterie et change le nom du tableure du fournisseur comme l'autre session le demande en télécharger si on le télécharge sinon met le nom qu'il faut en fonction de ce qu'on fait »* (24 décembre 2026, après la livraison sur la branche) : fusion de `claude/vigilant-clarke-i213tj` faite ; le tableur d'un fournisseur dit « Télécharger » (`src/app/reglages/fournisseurs/FournisseursPartenaires.tsx`), tenu par `test-marche-arriere-e2e` par son identifiant ; les autres boutons qui rangent un fichier disaient déjà leur geste (« Ouvrir le PDF » ouvre, « Enregistrer le PDF » et « Tout le dossier, rangé » rangent, « Voir » d'un papier de véhicule ouvre la visionneuse : relevé par `grep` des enfants de `BoutonTelechargerDocument`, 21 boutons).
 
 *« Comment fait les applications comme pennilan pour ne pas être lente ? »*
 
@@ -86,7 +88,7 @@ Le skill `revue-des-oublis`, sur le lot avant ses corrections : 13 trouvailles, 
 | # | Trouvaille | Verdict | Ce qui a été fait |
 |---|---|---|---|
 | 1 | L'écran du devis attendait ses lignes l'une après l'autre (`leconsComparables` dans une boucle, deux transactions par ligne), puis cinq lectures indépendantes en file | **juste** | lues ensemble (`src/app/chantiers/[id]/devis-complet/page.tsx`) ; mesuré plus bas |
-| 2 | « Changer de catégorie chantier planning » n'est ni touché ni mesuré | **juste en partie** | les onglets Planning et Chantiers sont mesurés ; aucune « catégorie » dans le code du Planning (`grep -rn -i categorie src/app/planning`) : la question te revient |
+| 2 | « Changer de catégorie chantier planning » n'est ni touché ni mesuré | **juste** | tu as précisé : les onglets. Les cinq sont mesurés, Outils compris |
 | 3 | Vos clients, Ma TVA, Mon comptable, Réglages sans `lireLEcran` | **écartée pour `lireLEcran`** : en décembre, Chantiers s'est montré plus lent groupé (`docs/lot-ecrans-plus-rapides.md`), et la mémoire de l'adhésion donne déjà l'essentiel sans figer les lectures en file. Les lectures indépendantes encore en file de Ma TVA et de Mon comptable sont **lues ensemble** ; Vos clients (une lecture) et Réglages (déjà groupé) n'en avaient pas |
 | 4 | Terminés et la facture attendent encore l'Urssaf dans leur rendu ; l'inventaire disait le contraire | **juste** | l'attente est délibérée et le reste (une facture versée sort de l'attente avant d'être comptée, `src/app/termines/page.tsx:69-73`) ; l'inventaire est corrigé |
 | 5 | Le commentaire de `DELAI_A_L_OUVERTURE_MS` ne valait que pour la fiche | **juste** | il dit ses deux usages (`src/server/repositories/avance-immediate.ts`) |
@@ -114,30 +116,36 @@ Le skill `revue-des-oublis`, sur le lot avant ses corrections : 13 trouvailles, 
 
 ## La mesure avant et après
 
-Version bâtie de `main` (`origin/main`, dossier à part) puis de la branche, même base de démonstration, relais à environ 2 ms par aller (`scripts/relais-latence-base.mjs`), deux tours, moyenne : `TOURS=2 npx tsx scripts/mesurer-changement-d-ecran.mts scripts/parcours-lenteur-24-decembre.json`. « Écran figé » : du toucher au changement d'écran. Mesuré avant les lectures groupées de Ma TVA et Mon comptable, qui n'y sont donc pas comptées.
+Version bâtie de `main` (dossier à part) puis de la branche fusionnée avec la session du dossier client, même base de démonstration, relais à environ 2 ms par aller (`scripts/relais-latence-base.mjs`), deux tours, moyenne : `TOURS=2 npx tsx scripts/mesurer-changement-d-ecran.mts scripts/parcours-lenteur-24-decembre.json`. « Écran figé » : du toucher au changement d'adresse, lu à chaque image.
 
 | Écran | Écran figé avant | après | Serveur avant | après | Allers avant | après | Préchargements avant | après |
 |---|---|---|---|---|---|---|---|---|
-| Vos clients | 59 ms | 64 ms | 97 ms | 102 ms | 39 | 34 | 4 | 2 |
-| une fiche client | 281 ms | 38 ms | 238 ms | 175 ms | 87 | 69 | 3 | 3 |
-| onglet Planning | 36 ms | 38 ms | 118 ms | 104 ms | 82 | 70 | 2 | 2 |
-| onglet Chantiers | 40 ms | 41 ms | 123 ms | 112 ms | 131 | 110 | 0 | 0 |
-| onglet Terminés | 54 ms | 52 ms | 229 ms | 208 ms | 77 | 68 | 7 | 5 |
-| Ma TVA | 198 ms | 50 ms | 152 ms | 135 ms | 162 | 134 | 11 | 6 |
-| Mon comptable | 265 ms | 40 ms | 236 ms | 206 ms | 111 | 100 | 6 | 6 |
-| onglet Réglages | 47 ms | 34 ms | 140 ms | 127 ms | 33 | 29 | 8 | 10 |
-| Réglages identité | 44 ms | 42 ms | 177 ms | 152 ms | 62 | 55 | 3 | 3 |
-| Réglages abonnement | 36 ms | 42 ms | 146 ms | 142 ms | 36 | 31 | 4 | 4 |
-| Réglages documents | 45 ms | 39 ms | 101 ms | 92 ms | 42 | 38 | 8 | 7 |
-| Réglages équipe | 44 ms | 38 ms | 100 ms | 86 ms | 61 | 52 | 2 | 2 |
-| Réglages mon année | 38 ms | 40 ms | 128 ms | 118 ms | 38 | 35 | 0 | 0 |
-| Réglages données | 54 ms | 48 ms | 112 ms | 112 ms | 32 | 30 | 8 | 8 |
-| Réglages comptes | 36 ms | 40 ms | 72 ms | 68 ms | 22 | 20 | 0 | 0 |
-| Réglages agenda | 46 ms | 37 ms | 104 ms | 90 ms | 22 | 20 | 4 | 4 |
-| Réglages apparence | 67 ms | 50 ms | 93 ms | 70 ms | 12 | 12 | 4 | 4 |
-| Réglages véhicules | 42 ms | 38 ms | 70 ms | 64 ms | 17 | 16 | 0 | 0 |
-| Réglages tarifs | 42 ms | 38 ms | 72 ms | 67 ms | 25 | 24 | 4 | 4 |
-| **le parcours entier** | | | | | **1 091** | **947** | **78** | **70** |
+| Vos clients | 74 ms | 66 ms | 105 ms | 90 ms | 40 | 42 | 4 | 4 |
+| une fiche client | 297 ms | 52 ms | 242 ms | 160 ms | 87 | 69 | 3 | 3 |
+| onglet Planning | 51 ms | 54 ms | 120 ms | 94 ms | 82 | 70 | 2 | 2 |
+| onglet Outils | 58 ms | 50 ms | 78 ms | 62 ms | 33 | 38 | 8 | 8 |
+| onglet Planning (retour) | 58 ms | 46 ms | 114 ms | 96 ms | 78 | 66 | 0 | 0 |
+| onglet Chantiers | 57 ms | 50 ms | 122 ms | 106 ms | 131 | 110 | 0 | 0 |
+| onglet Terminés | 68 ms | 62 ms | 231 ms | 204 ms | 77 | 75 | 7 | 7 |
+| Ma TVA | 205 ms | 54 ms | 150 ms | 130 ms | 166 | 149 | 12 | 10 |
+| Mon comptable | 270 ms | 52 ms | 232 ms | 168 ms | 111 | 100 | 6 | 6 |
+| onglet Réglages | 56 ms | 52 ms | 118 ms | 125 ms | 33 | 37 | 12 | 14 |
+| Réglages identite | 54 ms | 50 ms | 174 ms | 150 ms | 62 | 55 | 3 | 3 |
+| Réglages abonnement | 58 ms | 53 ms | 168 ms | 122 ms | 36 | 31 | 4 | 4 |
+| Réglages documents | 52 ms | 42 ms | 94 ms | 86 ms | 43 | 41 | 10 | 10 |
+| Réglages equipe | 50 ms | 48 ms | 91 ms | 88 ms | 61 | 52 | 2 | 2 |
+| Réglages mon-annee | 60 ms | 46 ms | 128 ms | 112 ms | 38 | 35 | 0 | 0 |
+| Réglages donnees | 62 ms | 65 ms | 126 ms | 108 ms | 32 | 30 | 8 | 8 |
+| Réglages comptes | 59 ms | 47 ms | 78 ms | 62 ms | 22 | 20 | 0 | 0 |
+| Réglages agenda | 64 ms | 61 ms | 90 ms | 92 ms | 22 | 20 | 4 | 4 |
+| Réglages apparence | 68 ms | 59 ms | 75 ms | 66 ms | 12 | 12 | 4 | 4 |
+| Réglages vehicules | 55 ms | 48 ms | 72 ms | 62 ms | 17 | 16 | 0 | 0 |
+| Réglages tarifs | 61 ms | 74 ms | 80 ms | 64 ms | 25 | 24 | 4 | 4 |
+| **le parcours entier** | | | | | **1208** | **1092** | **93** | **93** |
+
+**Les onglets** (ta précision : *« passer de chantier à planning outils ect »*) répondaient déjà au doigt, en 50 à 60 ms : un onglet est un dossier de premier rang, et l'attente de la racine l'enveloppe. Leur temps serveur baisse de 10 à 20 % (Planning 120 → 94 ms, Chantiers 122 → 106, Terminés 231 → 204, Outils 78 → 62). Ce que tu sens en ligne sur un onglet vient donc d'ailleurs : le réveil d'une instance arrêtée (5 à 10 s), le demi-processeur, les préchargements. Je le dis avec une confiance moyenne : c'est mesuré ici, pas sur ton téléphone.
+
+**Un piège de mesure, trouvé et corrigé.** Un premier passage donnait 840 ms à chaque toucher après la fusion. C'était l'outil : son `waitForURL` attendait aussi le départ de l'attente (`scripts/e2e-browser.ts`), et Playwright ne regarde un élément qu'à intervalles croissants (jusqu'à 500 ms). L'outil lit désormais l'adresse à chaque image, et le lanceur des suites regarde l'attente à chaque image lui aussi.
 
 **Ouvrir un devis** (depuis l'écran Informations du chantier, devis de 4 lignes, quatre tours, `scripts/mesurer-changement-d-ecran.mts` avec ce seul geste) : écran figé de 373 ms au premier toucher à 270 ms (puis environ 45 ms les deux fois), serveur de 264 à 288 ms à 169 à 191 ms, allers de 137 à 114. Le gain grandit avec le nombre de lignes : chacune coûtait deux transactions attendues en file.
 
