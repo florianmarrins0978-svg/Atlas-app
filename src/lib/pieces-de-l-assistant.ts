@@ -1,5 +1,5 @@
 import { motDuTicket } from "./achat-tva";
-import { adresseDeLaVisionneuse, visionneuseDuDocumentRecu } from "./visionneuse-pdf";
+import { adresseDeLaVisionneuse, visionneuseDeLaFactureRecue, visionneuseDuDocumentRecu, visionneuseDuPapierDuVehicule } from "./visionneuse-pdf";
 import { adresseOuvrirLaPiece, type PieceDuClient } from "./documents-du-client";
 import { dateAbregee, duJourAuJourEnEntier } from "./jour";
 import { NOM_DOCUMENT_VEHICULE, type NatureDocumentVehicule } from "./vehicules";
@@ -193,7 +193,7 @@ export function pieceDuTicket(ticket: {
     genre: "ticket",
     // Un PDF s'ouvre dans la visionneuse, qui n'accepte qu'une adresse en
     // `/pdf` : la route d'à côté, mêmes contrôles.
-    adresse: ticket.fichier === "pdf" ? adresseDeLaVisionneuse(`${fichier}/pdf`, { surtitre: "Facture", titre }) : fichier,
+    adresse: ticket.fichier === "pdf" ? visionneuseDeLaFactureRecue(fichier, titre) : fichier,
     titre,
     montant: ticket.montant,
     detail: avecLeJour(!ticket.facture && ticket.nature ? `Ticket ${ticket.nature.toLowerCase()}` : motDuTicket(ticket), ticket.date),
@@ -340,7 +340,7 @@ export function pieceDuVehicule(papier: {
   const fichier = `/reglages/vehicules/${papier.vehiculeId}/document/${papier.nature}`;
   return creerPiece({
     genre: "papier_vehicule",
-    adresse: papier.format === "pdf" ? adresseDeLaVisionneuse(`${fichier}/pdf`, { surtitre: nom, titre: papier.vehicule }) : fichier,
+    adresse: papier.format === "pdf" ? visionneuseDuPapierDuVehicule(papier) : fichier,
     titre: `${nom}, ${papier.vehicule}`,
     detail: avecLeJour(nom, papier.date),
     format: papier.format,

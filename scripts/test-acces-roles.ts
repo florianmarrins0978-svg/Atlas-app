@@ -113,6 +113,9 @@ const OUVERT_AU_SALARIE = [
   // Le PDF du même document, que l'assistant joint (28 octobre 2026) : le
   // salarié lit déjà sa page, le fichier n'en dit pas plus.
   "/reglages/vehicules/xxxx/document/xxxx/pdf",
+  // La visionneuse, où ce papier s'ouvre avec la flèche de l'appli (24 décembre
+  // 2026, « marche arrière à chaque fois ») : elle ne lit rien par elle-même.
+  "/documents/pdf",
   // La carte du point GPS de la fiche de sécurité, qu'il remplit sur place.
   "/api/carte/adresse",
   "/api/carte/tuile",
@@ -281,6 +284,7 @@ essai("le commercial atteint l'application, sauf les adresses nommées", () => {
     "/termines/comptable/jours-travailles",
     "/termines/comptable/jours-travailles/pdf",
     "/termines/comptable/piece/xxxx",
+    "/termines/comptable/piece/xxxx/pdf",
     // L'accès de son comptable (14 décembre 2026) : sous Pour mon comptable, il
     // en hérite la fermeture, et l'écran ne s'ouvre de toute façon qu'au patron.
     "/termines/comptable/votre-comptable",

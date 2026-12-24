@@ -1,4 +1,6 @@
 import type { ReactNode } from "react";
+import Link from "next/link";
+import { visionneuseDeLaFactureRecue } from "@/lib/visionneuse-pdf";
 import { colors, font } from "@/lib/design-tokens";
 import Icone from "./IconeTrait";
 
@@ -23,10 +25,14 @@ export default function PieceEnFeuille({ titre, sous, fichier, nature, quoi, chi
           <img src={fichier} alt={quoi === "ticket" ? "Photo du ticket" : "Photo de la facture"} className="max-h-[52vh] w-auto max-w-full rounded-md" />
         </div>
       ) : (
-        <a href={fichier} target="_blank" rel="noreferrer" className="mt-3.5 inline-flex min-h-[52px] w-full items-center justify-center gap-2.5 rounded-full text-[16px] font-medium" style={{ boxShadow: `inset 0 0 0 1.5px ${colors.line}`, color: colors.ink }}>
+        // **Dans la visionneuse, jamais dans Safari** : ouverte dans un onglet,
+        // la facture n'avait pas la flèche de l'appli (sa règle du 24 décembre
+        // 2026, *« Il faut pouvoir faire marche arrière à chaque fois »*).
+        // Chaque route de pièce a sa voisine `…/pdf`, qui sert le même fichier.
+        <Link href={visionneuseDeLaFactureRecue(fichier, titre)} className="mt-3.5 inline-flex min-h-[52px] w-full items-center justify-center gap-2.5 rounded-full text-[16px] font-medium" style={{ boxShadow: `inset 0 0 0 1.5px ${colors.line}`, color: colors.ink }}>
           <Icone nom="document" taille={21} />
           Ouvrir la facture
-        </a>
+        </Link>
       )}
       {children}
     </div>

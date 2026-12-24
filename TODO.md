@@ -1,6 +1,6 @@
 # Prochaines tâches
 
-## ⏳ « TOUT TÉLÉCHARGER » NE REMPLACE PLUS L'APPLI (24 décembre 2026) : CODÉ, BATTERIE ET `main` SUR SON GO
+## ⏳ « TOUT TÉLÉCHARGER » NE REMPLACE PLUS L'APPLI, ET CHAQUE FICHIER A SON RETOUR (24 décembre 2026) : CODÉ, BATTERIE ET `main` SUR SON GO
 
 `docs/lot-dossier-client-sans-impasse.md`. Sa capture : le .zip d'un client ouvert en plein écran, *« je peux plus sortir sans fermer lappli »*. La fiche du client et « Télécharger mes données » passent par `remettreLeFichier` (`BoutonTelechargerDocument.tsx`), comme le .zip de la comptable.
 
@@ -9,7 +9,7 @@
 | à lui, à essayer | dans l'appli installée : la fiche d'un client, « Tout télécharger » ; la feuille de partage s'ouvre, et l'appli reste là |
 | à lui, à essayer | « Télécharger mes données » sur une grosse entreprise : la sauvegarde passe maintenant par la mémoire de la page |
 | à faire | la batterie (niveau 3), puis `main` |
-| le lot suivant | quatre liens `target="_blank"` ouvrent encore un fichier dans Safari, sans la flèche de l'appli (le défaut du 11 septembre) : `PieceEnFeuille.tsx:26`, `ListeVehicules.tsx:109`, `FicheVehicule.tsx:230`, `MesDossiers.tsx:252`. La visionneuse peint PDF et photo, mais n'accepte qu'une adresse finie par `/pdf` (`fichierAccepteParLaVisionneuse`) : élargir cette garde ou renommer les routes, avec sa revue |
+| fait sur sa règle « marche arrière à chaque fois » | les papiers d'un véhicule, « Ouvrir la facture » du relevé et le bilan en photo s'ouvrent dans l'appli avec leur retour ; le tableur d'un fournisseur se range |
 | limites connues | `scripts/capture-facture.mts:106` lit encore l'attribut `download` d'un lien de facture devenu bouton le 12 septembre |
 
 ## ⏳ LA COMPTABLE CORRIGE UNE LIGNE, ET CE QUI CHANGE APRÈS L'ARRÊT S'ÉCRIT AU SUIVANT (23 décembre 2026) : SUR `main`, BATTERIE VERTE, À ESSAYER PAR LUI

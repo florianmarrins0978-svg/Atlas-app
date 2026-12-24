@@ -216,6 +216,11 @@ const OUVERT_AU_SALARIE = [
   // souvent lui qui la remplit sur place. Des tuiles de l'IGN et l'adresse au
   // point, rien de l'entreprise.
   "/api/carte",
+  // **La visionneuse** (24 décembre 2026, sa règle : *« Il faut pouvoir faire
+  // marche arrière à chaque fois »*) : il y ouvre l'assurance et la carte grise
+  // de son camion, avec la flèche de l'appli. Elle ne lit rien par elle-même ;
+  // le fichier reste gardé par sa route (`/reglages/vehicules`, plus bas).
+  "/documents/pdf",
 ] as const;
 
 /**

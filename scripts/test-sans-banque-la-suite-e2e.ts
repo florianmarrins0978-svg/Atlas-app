@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { fichierDemandeALaVisionneuse } from "../src/lib/visionneuse-pdf";
 import { PDFDocument, StandardFonts } from "pdf-lib";
 import type { Page } from "playwright";
 import { ECRAN_DU_PATRON, lancerNavigateur } from "./e2e-browser";
@@ -305,7 +306,11 @@ async function main() {
       await ligne.click();
       const ouvrir = page.locator('[data-atlas="photo-du-ticket"] a', { hasText: "Ouvrir la facture" });
       await ouvrir.waitFor({ timeout: 10_000 });
-      const reponse = await page.request.get(`${BASE}${await ouvrir.getAttribute("href")}`);
+      // Dans la visionneuse, avec la flèche de l'appli (sa règle du 24 décembre
+      // 2026) : on lit le fichier qu'elle demande.
+      const fichier = fichierDemandeALaVisionneuse((await ouvrir.getAttribute("href")) ?? "");
+      assert.ok(fichier, "« Ouvrir la facture » ne passe pas par la visionneuse");
+      const reponse = await page.request.get(`${BASE}${fichier}`);
       assert.equal(reponse.status(), 200, "le fichier de la facture ne s'ouvre pas");
       assert.match(reponse.headers()["content-type"] ?? "", /application\/pdf/);
     });

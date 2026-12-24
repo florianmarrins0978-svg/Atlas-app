@@ -6242,10 +6242,12 @@ avant d'écrire un écran ou une route :
 **sans erreur** — zéro ligne touchée, aucun message —, et le contrôle rougit
 alors en accusant tout autre chose. C'est `CLAUDE.md` §3, rencontré dans un test.
 
-**Ce qu'un salarié ATTEINT, et rien d'autre :** `/planning`, ses quatre réglages
-personnels, `/documents-legaux`, et `/api/chantiers/<id>/feuille/pdf` — le devis
-sans un seul montant. Ouvrir un cinquième chemin se fait dans `OUVERT_AU_SALARIE`
-et se paie d'une ligne dans `scripts/test-acces-roles.ts`, à la main. C'est
+**Ce qu'un salarié ATTEINT, et rien d'autre :** la liste `OUVERT_AU_SALARIE`
+(`src/lib/acces-roles.ts`), ses réglages à lui et ceux que tous lisent, et
+`/api/chantiers/<id>/feuille/pdf`, le devis sans un seul montant. Elle ne se
+recopie pas ici (elle y avait pris trois chemins de retard au 24 décembre 2026).
+Ouvrir un chemin de plus se fait dans `OUVERT_AU_SALARIE` et se paie d'une ligne
+dans `scripts/test-acces-roles.ts`, à la main. C'est
 voulu : c'est le seul moment où quelqu'un regarde.
 ## LOT AUDIO FERMÉ (26 août 2026)
 

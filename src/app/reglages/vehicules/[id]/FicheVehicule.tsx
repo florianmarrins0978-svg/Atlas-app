@@ -2,6 +2,8 @@
 
 import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
+import { visionneuseDuPapierDuVehicule } from "@/lib/visionneuse-pdf";
 import BottomSheet from "@/components/atlas/BottomSheet";
 import { colors, font, surPlein, voile } from "@/lib/design-tokens";
 import { jourDeLettre } from "@/lib/jour";
@@ -225,11 +227,9 @@ export default function FicheVehicule({
             <span aria-hidden className="absolute inset-x-0 top-0 h-px" style={{ backgroundColor: colors.line }} />
           );
           return present ? (
-            <a
+            <Link
               key={n}
-              href={`/reglages/vehicules/${id}/document/${n}`}
-              target="_blank"
-              rel="noopener"
+              href={visionneuseDuPapierDuVehicule({ vehiculeId: id, nature: n, vehicule: valeurs.nom })}
               data-atlas={`document-${n}`}
               className="relative flex min-h-[68px] items-center gap-3.5 py-3"
             >
@@ -248,7 +248,7 @@ export default function FicheVehicule({
               <span className="flex-none text-[16px] font-semibold" style={{ color: colors.or }}>
                 Voir
               </span>
-            </a>
+            </Link>
           ) : (
             <button
               key={n}

@@ -8,7 +8,7 @@ Format : le plus récent en tête.
 ---
 ## 2026-12-24
 
-- **« Tout télécharger » ne remplace plus l'appli** (sa capture : *« Quand je télécharge le dossier mes client je peux plus sortir sans fermer lappli »* ; `docs/lot-dossier-client-sans-impasse.md`). Le bouton était un lien vers le .zip : dans l'appli installée, sans barre de navigateur, iOS montrait l'archive à la place de l'écran, sans retour. Il passe maintenant par la feuille de partage, comme le .zip de la comptable, par un seul chemin (`remettreLeFichier`). Même défaut corrigé sur « Télécharger mes données ».
+- **« Tout télécharger » ne remplace plus l'appli** (sa capture : *« Quand je télécharge le dossier mes client je peux plus sortir sans fermer lappli »* ; `docs/lot-dossier-client-sans-impasse.md`). Le bouton était un lien vers le .zip : dans l'appli installée, sans barre de navigateur, iOS montrait l'archive à la place de l'écran, sans retour. Il passe maintenant par la feuille de partage, comme le .zip de la comptable, par un seul chemin (`remettreLeFichier`). Même défaut corrigé sur « Télécharger mes données ». Puis sa règle : *« Il faut pouvoir faire marche arrière à chaque fois »*. Un papier de véhicule, la facture d'une ligne du relevé et le bilan en photo s'ouvraient dans Safari, sans la flèche de l'appli : ils s'ouvrent dans la visionneuse ou en grand dans la page. Le tableur d'un fournisseur se range par la feuille de partage.
 
 ## 2026-12-23
 
