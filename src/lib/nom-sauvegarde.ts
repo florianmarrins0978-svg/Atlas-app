@@ -4,11 +4,12 @@ import { jourIso } from "./jour";
  * Le nom sous lequel la sauvegarde arrive sur le téléphone du patron.
  *
  * **Une seule fonction, pour l'écran ET pour le serveur.** Le serveur l'annonce
- * dans `Content-Disposition`, et le lien le redit dans son attribut `download`.
+ * dans `Content-Disposition`, et le bouton le garde en repli
+ * (`BoutonTelecharger.tsx`).
  * Deux implémentations finiraient par diverger, et un fichier qui ne porte pas
  * le nom annoncé est pire qu'un fichier sans nom (`CLAUDE.md` §3).
  *
- * **Pourquoi le lien doit le redire.** Le 7 août 2026, le patron a touché
+ * **Pourquoi l'écran doit le connaître.** Le 7 août 2026, le patron a touché
  * « Télécharger mes données » depuis un iPhone : Safari lui a proposé un fichier
  * nommé **`reglages`**, sans extension — le nom de la PAGE. L'archive était
  * pourtant complète et l'en-tête du serveur correct. Un attribut `download` vide

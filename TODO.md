@@ -1,5 +1,17 @@
 # Prochaines tâches
 
+## ⏳ « TOUT TÉLÉCHARGER » NE REMPLACE PLUS L'APPLI (24 décembre 2026) : CODÉ, BATTERIE ET `main` SUR SON GO
+
+`docs/lot-dossier-client-sans-impasse.md`. Sa capture : le .zip d'un client ouvert en plein écran, *« je peux plus sortir sans fermer lappli »*. La fiche du client et « Télécharger mes données » passent par `remettreLeFichier` (`BoutonTelechargerDocument.tsx`), comme le .zip de la comptable.
+
+| | |
+|---|---|
+| à lui, à essayer | dans l'appli installée : la fiche d'un client, « Tout télécharger » ; la feuille de partage s'ouvre, et l'appli reste là |
+| à lui, à essayer | « Télécharger mes données » sur une grosse entreprise : la sauvegarde passe maintenant par la mémoire de la page |
+| à faire | la batterie (niveau 3), puis `main` |
+| le lot suivant | quatre liens `target="_blank"` ouvrent encore un fichier dans Safari, sans la flèche de l'appli (le défaut du 11 septembre) : `PieceEnFeuille.tsx:26`, `ListeVehicules.tsx:109`, `FicheVehicule.tsx:230`, `MesDossiers.tsx:252`. La visionneuse peint PDF et photo, mais n'accepte qu'une adresse finie par `/pdf` (`fichierAccepteParLaVisionneuse`) : élargir cette garde ou renommer les routes, avec sa revue |
+| limites connues | `scripts/capture-facture.mts:106` lit encore l'attribut `download` d'un lien de facture devenu bouton le 12 septembre |
+
 ## ⏳ LA COMPTABLE CORRIGE UNE LIGNE, ET CE QUI CHANGE APRÈS L'ARRÊT S'ÉCRIT AU SUIVANT (23 décembre 2026) : SUR `main`, BATTERIE VERTE, À ESSAYER PAR LUI
 
 `docs/lot-la-comptable-corrige.md`, `ARCHITECTURE.md` §766, migrations 0258 et 0259. Ses choix A et A, et *« je veux pas de doublon, pas de rustine, tout corriger à la racine »*. La branche porte aussi « Pas encore payé », le ticket en double et la facture d'acompte au dossier : une seule batterie pour les quatre (`docs/lot-batterie-comptable.md`), sa demande du 23 décembre.

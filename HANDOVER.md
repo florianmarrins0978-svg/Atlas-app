@@ -2761,8 +2761,11 @@ forcer l'enregistrement. Le type annoncé colle au fichier enregistré, et
 l'agent, donc la feuille de partage d'iOS se juge sur SON téléphone. Chromium
 prend la seconde voie (lien d'objet local), et c'est elle qui est verte.
 
-**CE QUI RESTE UN LIEN, à dessein :** « Télécharger mes données » — un `.zip`
-descend de toute façon, et son appui porte une vérification d'identité.
+**Plus aucun lien nu vers un fichier à ranger** (24 décembre 2026,
+`docs/lot-dossier-client-sans-impasse.md`) : « Tout télécharger » et
+« Télécharger mes données » en étaient, et dans l'appli installée le .zip
+s'ouvrait à la place de l'écran, sans retour. Les deux passent par
+`remettreLeFichier`, la preuve d'identité gardée devant le second.
 
 ---
 ## Encore avant — LE PDF SE REGARDE DANS L'APPLICATION, AVEC SA FLÈCHE (11 septembre 2026)

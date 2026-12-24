@@ -6,6 +6,10 @@ ajustements de test ne figurent pas ici : `git log` les porte déjà.
 Format : le plus récent en tête.
 
 ---
+## 2026-12-24
+
+- **« Tout télécharger » ne remplace plus l'appli** (sa capture : *« Quand je télécharge le dossier mes client je peux plus sortir sans fermer lappli »* ; `docs/lot-dossier-client-sans-impasse.md`). Le bouton était un lien vers le .zip : dans l'appli installée, sans barre de navigateur, iOS montrait l'archive à la place de l'écran, sans retour. Il passe maintenant par la feuille de partage, comme le .zip de la comptable, par un seul chemin (`remettreLeFichier`). Même défaut corrigé sur « Télécharger mes données ».
+
 ## 2026-12-23
 
 - **La ligne de banque d'un acompte dit son vrai compte, le 4191** (sa demande : *« tout à la racine »* ; `docs/lot-batterie-comptable.md`, `ARCHITECTURE.md` §761). Le FEC écrivait l'acompte au 4191 ; l'écran de la comptable, l'Excel et le PDF disaient 411, et le crayon de la ligne aurait changé le compte de tous les clients. Elle se range en « Acomptes reçus », avec sa page dans le PDF.
