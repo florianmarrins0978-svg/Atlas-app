@@ -112,7 +112,7 @@ Le skill `revue-des-oublis`, sur le lot avant ses corrections : 13 trouvailles, 
 - 9 sur 9 : `test-dossiers-arrosage-e2e`, `test-acces-comptable-e2e` (les deux rouges), `test-fiche-client-e2e`, `test-pour-mon-comptable-e2e`, `test-tva-au-paiement-e2e`, `test-periodicite-tva-e2e`, `test-devis-complet-e2e`, `test-onglets-termines-e2e` et leurs voisines.
 - 32 sur 32, avec le lanceur neuf : les suites du lot et celles dont un `waitForURL` lisait l'écran juste après (`importer-pieces`, `nouveau-compte`, `placer-mon-logo`, `dossiers-comptables`, `verification-comptable`, `tva-calculette`, `modifier-client`, `contrat-quitte`, `facture-d-acompte`…).
 - `npx tsc --noEmit` à 0 ; `test-chaque-ecran-a-son-attente`, `test-pas-de-doublon`, `test-pas-de-pansement`, `test-pas-de-code-mort`, `test-couches`, `test-aucune-fleche`, `test-nom-cause`, `test-chartes-lisibles`, `garde-doublons`, `garde-tirets` verts.
-- **Pas joué** : la batterie entière (niveau 3, `npm run verifier:avant-livraison`), qui attend ton go.
+- **La batterie entière**, sur ton go du 24 décembre (*« joue qu'une batterie »*), après la fusion avec la session du dossier client : `npm run verifier:avant-livraison`, niveau 3, **au vert** ; 272 suites navigateur sur 272, la connexion derrière un proxy réussie (« Batterie complète au vert »).
 
 ## La mesure avant et après
 
@@ -165,4 +165,4 @@ Version bâtie de `main` (dossier à part) puis de la branche fusionnée avec la
 | les préchargements : jusqu'à 11 par écran, 70 sur le parcours, environ 6 allers chacun, sur un demi-processeur | un lot à part (`TODO.md`) |
 | Chantiers : 110 allers, ses lectures partent ensemble | `TODO.md`, avec le précédent du 7 décembre |
 | une instance toujours allumée (5 à 10 s au réveil), un processeur entier | toi : *« on verra plus tard »* |
-| la batterie (niveau 3) et `main` | ton go |
+| ~~la batterie (niveau 3) et `main`~~ | faites le 24 décembre 2026, sur ton go |

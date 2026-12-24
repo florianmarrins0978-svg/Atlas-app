@@ -339,7 +339,7 @@
 <li>9 sur 9 : <code>test-dossiers-arrosage-e2e</code>, <code>test-acces-comptable-e2e</code> (les deux rouges), <code>test-fiche-client-e2e</code>, <code>test-pour-mon-comptable-e2e</code>, <code>test-tva-au-paiement-e2e</code>, <code>test-periodicite-tva-e2e</code>, <code>test-devis-complet-e2e</code>, <code>test-onglets-termines-e2e</code> et leurs voisines.</li>
 <li>32 sur 32, avec le lanceur neuf : les suites du lot et celles dont un <code>waitForURL</code> lisait l'écran juste après (<code>importer-pieces</code>, <code>nouveau-compte</code>, <code>placer-mon-logo</code>, <code>dossiers-comptables</code>, <code>verification-comptable</code>, <code>tva-calculette</code>, <code>modifier-client</code>, <code>contrat-quitte</code>, <code>facture-d-acompte</code>…).</li>
 <li><code>npx tsc --noEmit</code> à 0 ; <code>test-chaque-ecran-a-son-attente</code>, <code>test-pas-de-doublon</code>, <code>test-pas-de-pansement</code>, <code>test-pas-de-code-mort</code>, <code>test-couches</code>, <code>test-aucune-fleche</code>, <code>test-nom-cause</code>, <code>test-chartes-lisibles</code>, <code>garde-doublons</code>, <code>garde-tirets</code> verts.</li>
-<li><strong>Pas joué</strong> : la batterie entière (niveau 3, <code>npm run verifier:avant-livraison</code>), qui attend ton go.</li>
+<li><strong>La batterie entière</strong>, sur ton go du 24 décembre (<em>« joue qu'une batterie »</em>), après la fusion avec la session du dossier client : <code>npm run verifier:avant-livraison</code>, niveau 3, <strong>au vert</strong> ; 272 suites navigateur sur 272, la connexion derrière un proxy réussie (« Batterie complète au vert »).</li>
 </ul>
 <h2 id="la-mesure-avant-et-après">La mesure avant et après</h2>
 <p>Version bâtie de <code>main</code> (dossier à part) puis de la branche fusionnée avec la session du dossier client, même base de démonstration, relais à environ 2 ms par aller (<code>scripts/relais-latence-base.mjs</code>), deux tours, moyenne : <code>TOURS=2 npx tsx scripts/mesurer-changement-d-ecran.mts scripts/parcours-lenteur-24-decembre.json</code>. « Écran figé » : du toucher au changement d'adresse, lu à chaque image.</p>
@@ -633,8 +633,8 @@
 <td>toi : <em>« on verra plus tard »</em></td>
 </tr>
 <tr>
-<td>la batterie (niveau 3) et <code>main</code></td>
-<td>ton go</td>
+<td>~~la batterie (niveau 3) et <code>main</code>~~</td>
+<td>faites le 24 décembre 2026, sur ton go</td>
 </tr>
 </tbody></table></div>
 </main>
