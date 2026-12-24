@@ -1,9 +1,10 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { colors, surPlein } from "@/lib/design-tokens";
 import ActionBas from "@/components/atlas/reglages/ActionBas";
 import DemanderPreuve from "@/components/atlas/DemanderPreuve";
+import { remettreLeFichier } from "@/components/atlas/BoutonTelechargerDocument";
 import { preuveDejaRecenteAction } from "@/app/reglages/connexion/preuve-actions";
 import { messagePreuveExigee, GESTES_SENSIBLES } from "@/lib/preuve-recente";
 import Picto from "@/components/atlas/reglages/Picto";
@@ -12,7 +13,7 @@ import Picto from "@/components/atlas/reglages/Picto";
  * « Télécharger mes données » — et la vérification d'identité qui le précède.
  *
  * ─────────────────────────────────────────────────────────────────────────────
- * **POURQUOI CE BOUTON N'EST PLUS UN SIMPLE LIEN.**
+ * **POURQUOI CE BOUTON N'EST PAS UN LIEN.**
  *
  * `/api/mes-donnees` exige désormais une identité récente (M11) : ce fichier
  * contient toute l'entreprise — clients, prix, factures, photos —, et une
@@ -34,43 +35,38 @@ export default function BoutonTelecharger({
   /**
    * « creux » sur l'écran Fermer mon compte : là, le bouton plein du bas est
    * la fermeture, et la copie se propose au-dessus, sans l'imposer (sa
-   * décision du 5 novembre 2026). Le même lien, la même preuve.
+   * décision du 5 novembre 2026). Le même geste, la même preuve.
    */
   allure?: "plein" | "creux";
 }) {
-  const lien = useRef<HTMLAnchorElement | null>(null);
   const [demande, setDemande] = useState(false);
   const [enCours, setEnCours] = useState(false);
+  const [erreur, setErreur] = useState<string | null>(null);
 
   /**
-   * **On garde un VRAI lien, et on ne fait que retenir son appui.**
-   *
-   * Un bouton et un `window.location.href` perdraient l'attribut `download`,
-   * que le dépôt a posé exprès : sans lui, le repli de Safari nomme le fichier
-   * d'après l'adresse de la page — « donnees », sans extension, impossible à
-   * ouvrir sur un téléphone. Une sauvegarde qui ne s'ouvre pas ne sauvegarde
-   * rien (`src/lib/nom-sauvegarde.ts`).
-   *
-   * Le lien reste donc le lien. On intercepte l'appui le temps de vérifier
-   * l'identité, puis on le laisse partir.
+   * **Le fichier est récupéré par la page, jamais suivi par un lien.** Dans
+   * l'appli installée, un lien vers le .zip l'ouvrait à la place de l'appli,
+   * sans retour possible (sa capture du 24 décembre 2026, sur le dossier d'un
+   * client : le même lien nu qu'ici). `remettreLeFichier` le range sous le nom
+   * que la route annonce, ou `nomFichier` si elle se tait : la leçon du
+   * 7 août (« reglages », sans extension) tient toujours.
    */
-  function laisserPartir() {
-    // `click()` sur l'ancre elle-même : le navigateur honore alors `download`
-    // exactement comme si le doigt l'avait touchée.
-    const a = lien.current;
-    if (!a) return;
-    a.dataset.autorise = "1";
-    a.click();
-    delete a.dataset.autorise;
+  async function laisserPartir() {
+    setEnCours(true);
+    try {
+      setErreur(await remettreLeFichier("/api/mes-donnees", nomFichier));
+    } finally {
+      setEnCours(false);
+    }
   }
 
-  async function auClic(e: React.MouseEvent<HTMLAnchorElement>) {
-    if (e.currentTarget.dataset.autorise === "1") return; // notre propre appui
-    e.preventDefault();
+  async function auClic() {
+    if (enCours) return;
+    setErreur(null);
     setEnCours(true);
     try {
       if (await preuveDejaRecenteAction()) {
-        laisserPartir();
+        await laisserPartir();
         return;
       }
       setDemande(true);
@@ -78,6 +74,12 @@ export default function BoutonTelecharger({
       setEnCours(false);
     }
   }
+
+  const refus = erreur && (
+    <p role="alert" className="mt-2 text-center text-[13px]" style={{ color: colors.alert }}>
+      {erreur}
+    </p>
+  );
 
   return (
     <>
@@ -87,13 +89,11 @@ export default function BoutonTelecharger({
           et le fichier ne partirait jamais. */}
       {allure === "plein" ? (
         <ActionBas>
-          <a
-            ref={lien}
-            href="/api/mes-donnees"
-            download={nomFichier}
+          <button
+            type="button"
             onClick={auClic}
             data-atlas="telecharger-mes-donnees"
-            className="atlas-plein flex min-h-[56px] w-full items-center justify-center gap-2.5 rounded-full px-[22px] text-[17px] font-semibold no-underline"
+            className="atlas-plein flex min-h-[56px] w-full items-center justify-center gap-2.5 rounded-full px-[22px] text-[17px] font-semibold"
             // **`surPlein`, et non `colors.cream`** : sur Nuit et Sylve le vert
             // `plein` devient clair et la crème devient sombre, le mot se
             // perdait dans son bouton (`CLAUDE.md` §3, sept chartes dont deux
@@ -102,22 +102,24 @@ export default function BoutonTelecharger({
           >
             <Picto nom="telecharger" />
             {enCours ? "Un instant…" : "Télécharger mes données"}
-          </a>
+          </button>
+          {/* Dans la barre fixe, à côté du bouton : posé après elle, le
+              message tomberait sous la barre du bas, illisible. */}
+          {refus}
         </ActionBas>
       ) : (
-        <a
-          ref={lien}
-          href="/api/mes-donnees"
-          download={nomFichier}
+        <button
+          type="button"
           onClick={auClic}
           data-atlas="telecharger-mes-donnees"
-          className="flex min-h-[56px] w-full items-center justify-center gap-2.5 rounded-full px-[22px] text-[17px] font-semibold no-underline"
+          className="flex min-h-[56px] w-full items-center justify-center gap-2.5 rounded-full px-[22px] text-[17px] font-semibold"
           style={{ color: colors.ink, boxShadow: `inset 0 0 0 1.5px ${colors.line}` }}
         >
           <Picto nom="telecharger" />
           {enCours ? "Un instant…" : "Télécharger mes données"}
-        </a>
+        </button>
       )}
+      {allure === "creux" && refus}
 
       <DemanderPreuve
         ouvert={demande}
@@ -125,7 +127,7 @@ export default function BoutonTelecharger({
         onAbandon={() => setDemande(false)}
         onProuve={() => {
           setDemande(false);
-          laisserPartir();
+          void laisserPartir();
         }}
       />
     </>

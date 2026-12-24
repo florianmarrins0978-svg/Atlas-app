@@ -90,13 +90,21 @@ async function main() {
       `le bouton n'est pas à droite de « Modifier ses coordonnées » (${coord.x}, ${coord.y} ; ${boite.x}, ${boite.y})`
     );
 
-    const nomSurLeLien = await bouton.getAttribute("download");
-    assert.match(nomSurLeLien ?? "", /^M\. Dossier \d+, \d+(ᵉʳ)? \S+ \d{4}\.zip$/, `le lien annonce « ${nomSurLeLien} »`);
+    // **Un bouton, jamais un lien** (sa capture du 24 décembre 2026) : dans
+    // l'appli installée, un lien vers le .zip l'ouvrait à la place de l'appli,
+    // sans retour. Le fichier se récupère par la page ; la page ne bouge pas.
+    assert.equal(await bouton.evaluate((n) => n.tagName), "BUTTON", "« Tout télécharger » est redevenu un lien");
+    const adresseAvant = page.url();
 
     const attente = page.waitForEvent("download", { timeout: 60_000 });
     await bouton.click();
     const telechargement = await attente;
-    assert.match(telechargement.suggestedFilename(), /\.zip$/, `nom proposé : « ${telechargement.suggestedFilename()} »`);
+    assert.match(
+      telechargement.suggestedFilename(),
+      /^M\. Dossier \d+, \d+(ᵉʳ)? \S+ \d{4}\.zip$/,
+      `nom proposé : « ${telechargement.suggestedFilename()} »`
+    );
+    assert.equal(page.url(), adresseAvant, "la page a quitté la fiche du client pour le fichier");
 
     const archive = path.join(dossier, "dossier.zip");
     await telechargement.saveAs(archive);

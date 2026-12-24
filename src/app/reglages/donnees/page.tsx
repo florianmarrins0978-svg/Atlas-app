@@ -51,10 +51,10 @@ export default async function DonneesPage() {
   }
 
   const entreprise = await getEntreprise(ctx);
-  // **Calculé une fois, montré ET posé sur le lien.** Le nom que le téléphone
+  // **Calculé une fois, montré ET remis au bouton.** Le nom que le téléphone
   // donnera au fichier se lit avant qu'il parte (planche des Réglages soignés,
-  // 26 octobre 2026) : c'est le même que celui que porte `download`, et non
-  // une seconde écriture qui finirait par diverger.
+  // 26 octobre 2026) : c'est celui sous lequel le bouton le range si la route
+  // n'en annonce pas, et non une seconde écriture qui finirait par diverger.
   const nomFichier = nomFichierSauvegarde(entreprise?.nom ?? "Entreprise", new Date());
   const paiements = await etatDesPaiements(ctx);
   const { annee } = moisDuPatron(new Date());
@@ -147,16 +147,11 @@ export default async function DonneesPage() {
           </Link>
         </div>
 
-        {/* Le nom est redit sur le LIEN, et pas seulement dans l'en-tête du
-            serveur. Un `download` vide laisse Safari se rabattre sur le nom du
-            document : le 7 août 2026, le patron s'est vu proposer un fichier
-            nommé « reglages », sans extension — donc impossible à ouvrir sur
+        {/* Le nom est remis au bouton, et pas seulement à l'en-tête du
+            serveur : le 7 août 2026, le patron s'est vu proposer un fichier
+            nommé « reglages », sans extension, donc impossible à ouvrir sur
             son téléphone. Une sauvegarde qui ne s'ouvre pas ne sauvegarde
-            rien (`src/lib/nom-sauvegarde.ts`).
-
-            **Et le nom change avec l'adresse.** Servi depuis
-            `/reglages/donnees`, le repli de Safari donnerait « donnees » :
-            raison de plus pour ne pas s'en remettre à lui. */}
+            rien (`src/lib/nom-sauvegarde.ts`). */}
         <BoutonTelecharger nomFichier={nomFichier} />
       </div>
     </div>

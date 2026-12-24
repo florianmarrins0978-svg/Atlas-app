@@ -1,5 +1,6 @@
 "use client";
 
+import BoutonTelechargerDocument from "@/components/atlas/BoutonTelechargerDocument";
 import ChoixEnMots from "@/components/atlas/reglages/ChoixEnMots";
 import { useEffect, useId, useMemo, useRef, useState, useTransition } from "react";
 import Image from "next/image";
@@ -1253,15 +1254,19 @@ function Fiche({
                           Voir
                         </Link>
                       ) : (
-                        <a
-                          href={`/reglages/fournisseurs/devis/${d.id}`}
-                          target="_blank"
-                          rel="noopener"
+                        // Un tableur ne se peint pas : il se range, par la
+                        // feuille de partage. Un lien vers lui ouvrait Safari,
+                        // sans retour à l'appli (sa règle du 24 décembre 2026).
+                        <BoutonTelechargerDocument
+                          fichier={`/reglages/fournisseurs/devis/${d.id}`}
+                          nom={d.fichierNom || d.nom || "tableur"}
+                          dataAtlas="telecharger-le-tableur"
                           className="flex min-h-[44px] flex-none items-center pl-2 text-[15.5px] font-semibold"
                           style={{ color: colors.or }}
                         >
-                          Voir
-                        </a>
+                          {/* Le mot dit le geste : il se range, il ne s'ouvre pas (sa réponse du 24 décembre 2026). */}
+                          Télécharger
+                        </BoutonTelechargerDocument>
                       )}
                     </div>
                     {facture && d.totauxATaper && (

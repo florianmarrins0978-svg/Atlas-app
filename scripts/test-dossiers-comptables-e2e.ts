@@ -6,6 +6,7 @@ import { allerALAnnee } from "./_choix-annee";
 import { pool } from "../src/server/db/client";
 import { ADRESSE } from "./_adresse";
 import { fichierDemandeALaVisionneuse } from "../src/lib/visionneuse-pdf";
+import { photoDeTelephone } from "./_piece-couchee";
 import { exerciceDuJour } from "../src/lib/exercice";
 import { jourDuPatron } from "./_jour-e2e";
 import { adresseDeLApercu } from "../src/lib/apercu-du-dossier";
@@ -255,6 +256,30 @@ async function main() {
     await page.locator('[data-atlas="bilan-range"] button', { hasText: "Retirer" }).click();
     await page.waitForFunction(() => document.querySelectorAll('[data-atlas="bilan-range"]').length === 0, null, { timeout: 30_000 });
     assert.equal((await page.request.get(`${BASE}${lien}`)).status(), 404);
+  });
+
+  // **Sa règle du 24 décembre 2026 : « Il faut pouvoir faire marche arrière à
+  // chaque fois ».** Le bilan en photo s'ouvrait dans Safari, sans la flèche
+  // de l'appli. Il s'ouvre en grand DANS la page, et la croix y ramène.
+  await test("le bilan en photo s'ouvre dans l'appli, et se referme", async () => {
+    const { octets, mime } = await photoDeTelephone(1);
+    await page.click('[data-atlas="ajouter-bilan"]');
+    await page.locator('[data-atlas="photo-bilan"]').setInputFiles({ name: "Bilan 2026.jpg", mimeType: mime, buffer: Buffer.from(octets) });
+    await page.waitForSelector('[data-atlas="bilan-range"]', { timeout: 30_000 });
+    const ici = page.url();
+    const ouvrir = page.locator('[data-atlas="ouvrir-bilan"]');
+    assert.equal(await ouvrir.evaluate((n) => n.tagName), "BUTTON", "le bilan en photo est redevenu un lien");
+    await ouvrir.click();
+    const photo = page.locator('[data-atlas="photo-ouverte"]');
+    await photo.waitFor({ timeout: 15_000 });
+    const src = await photo.getAttribute("src");
+    const vu = await page.request.get(`${BASE}${src}`);
+    assert.deepEqual([vu.status(), (vu.headers()["content-type"] ?? "").startsWith("image/")], [200, true], `la photo du bilan ne se sert pas : ${src}`);
+    assert.equal(page.url(), ici, "la page a quitté Mes dossiers pour la photo");
+    await page.keyboard.press("Escape");
+    await photo.waitFor({ state: "detached", timeout: 10_000 });
+    await page.locator('[data-atlas="bilan-range"] button', { hasText: "Retirer" }).click();
+    await page.waitForFunction(() => document.querySelectorAll('[data-atlas="bilan-range"]').length === 0, null, { timeout: 30_000 });
   });
 
   await test("les flèches de l'année retrouvent un dossier d'une autre année", async () => {

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { colors, font, surPlein } from "@/lib/design-tokens";
 import { NOM_DOCUMENT_VEHICULE, type Echeance, type NatureDocumentVehicule } from "@/lib/vehicules";
+import { visionneuseDuPapierDuVehicule } from "@/lib/visionneuse-pdf";
 import ActionBas from "@/components/atlas/reglages/ActionBas";
 import PastilleIcone from "@/components/atlas/reglages/PastilleIcone";
 import AjoutDocument, { AJOUTER_LA_CARTE_GRISE } from "./AjoutDocument";
@@ -104,11 +105,9 @@ export default function ListeVehicules({ patron, vehicules }: { patron: boolean;
             {v.documents.length > 0 && (
               <div className="mt-2">
                 {v.documents.map((n, i) => (
-                  <a
+                  <Link
                     key={n}
-                    href={`/reglages/vehicules/${v.id}/document/${n}`}
-                    target="_blank"
-                    rel="noopener"
+                    href={visionneuseDuPapierDuVehicule({ vehiculeId: v.id, nature: n, vehicule: v.nom })}
                     className="flex min-h-[68px] items-center gap-3.5 py-3"
                     style={{ borderTop: i > 0 ? `1px solid ${colors.line}` : undefined }}
                   >
@@ -125,7 +124,7 @@ export default function ListeVehicules({ patron, vehicules }: { patron: boolean;
                     <span className="flex-none text-[16px] font-semibold" style={{ color: colors.or }}>
                       Voir
                     </span>
-                  </a>
+                  </Link>
                 ))}
               </div>
             )}

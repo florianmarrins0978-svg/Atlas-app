@@ -1,0 +1,452 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas — Tout télécharger : le .zip ne remplace plus l'appli, et chaque fichier a son retour</title>
+<style>
+  :root{
+    --ground:#f5f3ee; --surface:#faf9f5; --raised:#ece9e1;
+    --ink:#1c1c1a; --ink-soft:#4a4a44; --muted:#8a8578;
+    --accent:#2f3b2f; --alert:#b5562a; --line:rgba(28,28,26,0.13);
+    --serif:Georgia,'Times New Roman',serif;
+    --sans:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --ground:#161815; --surface:#1d201c; --raised:#252924;
+      --ink:#eae7df; --ink-soft:#c2bdb1; --muted:#948f83;
+      --accent:#9fbd82; --alert:#e0885a; --line:rgba(234,231,223,0.17);
+    }
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);
+    line-height:1.65;}
+  main{max-width:44rem;margin:0 auto;padding:2.5rem 1.2rem 5rem;}
+  h1,h2,h3,h4{font-family:var(--serif);font-weight:600;line-height:1.2;
+    text-wrap:balance;margin:2rem 0 0.6rem;scroll-margin-top:1rem;}
+  h1{font-size:2rem;margin-top:0;}
+  h2{font-size:1.5rem;padding-top:1.2rem;border-top:1px solid var(--line);}
+  h3{font-size:1.12rem;}
+  h4{font-size:1rem;}
+  p{margin:0 0 0.9rem;}
+  a{color:var(--accent);text-underline-offset:3px;}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px;}
+  ul,ol{margin:0 0 1rem;padding-left:1.3rem;}
+  li{margin-bottom:0.4rem;}
+  li::marker{color:var(--muted);}
+  /* Le sommaire : des cibles larges, confortables au doigt sur téléphone. */
+  ol li a{display:inline-block;padding:0.15rem 0;}
+  blockquote{margin:1rem 0;padding:0.85rem 1.05rem;background:var(--raised);
+    border-left:3px solid var(--accent);border-radius:0 10px 10px 0;color:var(--ink-soft);}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:0.87em;
+    background:var(--raised);padding:0.1rem 0.35rem;border-radius:5px;}
+  hr{border:0;border-top:1px solid var(--line);margin:2rem 0;}
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;
+    background:var(--surface);margin:0 0 1.2rem;}
+  table{border-collapse:collapse;width:100%;font-size:0.92rem;min-width:22rem;}
+  th,td{text-align:left;padding:0.55rem 0.8rem;border-bottom:1px solid var(--line);
+    vertical-align:top;}
+  th{font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;
+    color:var(--muted);white-space:nowrap;}
+  tr:last-child td{border-bottom:none;}
+  .retour{display:inline-block;font-size:0.76rem;color:var(--muted);
+    text-decoration:none;margin:-0.3rem 0 1rem;}
+  .retour:hover{color:var(--accent);text-decoration:underline;}
+</style>
+</head>
+<body>
+<main>
+<h1 id="tout-télécharger--le-zip-ne-remplace-plus-lappli-et-chaque-fichier-a-son-retour">Tout télécharger : le .zip ne remplace plus l'appli, et chaque fichier a son retour</h1>
+<h2 id="le-verdict">Le verdict</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Point</th>
+<th>Verdict</th>
+<th>Ce qui le fonde</th>
+</tr></thead><tbody>
+<tr>
+<td>« Tout télécharger » sur la fiche d'un client</td>
+<td>corrigé : le fichier passe par la page et la feuille de partage, jamais par un lien</td>
+<td><code>src/app/clients/[id]/page.tsx</code>, <code>src/components/atlas/BoutonTelechargerDocument.tsx</code></td>
+</tr>
+<tr>
+<td>« Télécharger mes données » (Réglages, Fermer mon compte, refus des conditions)</td>
+<td>même défaut, corrigé de la même façon</td>
+<td><code>src/app/reglages/donnees/BoutonTelecharger.tsx</code></td>
+</tr>
+<tr>
+<td>les codes de secours de la double vérification</td>
+<td>même famille : un fichier remis au navigateur sans feuille de partage, par une copie du lien local qui le retirait avant lecture ; corrigé</td>
+<td><code>src/app/reglages/connexion/SectionDoubleVerification.tsx</code></td>
+</tr>
+<tr>
+<td>« Voir » un papier de véhicule (liste et fiche), « Ouvrir la facture » d'une ligne du relevé</td>
+<td>corrigé : la visionneuse, avec la flèche de l'appli</td>
+<td><code>src/lib/visionneuse-pdf.ts</code> (<code>visionneuseDuPapierDuVehicule</code>), <code>src/components/atlas/PieceEnFeuille.tsx</code>, <code>src/app/termines/comptable/piece/[ligne]/pdf/route.ts</code></td>
+</tr>
+<tr>
+<td>« Ouvrir » un bilan en photo</td>
+<td>corrigé : la photo en grand dans la page (<code>VisionneusePhoto</code>), la croix la referme</td>
+<td><code>src/app/termines/comptable/dossiers/MesDossiers.tsx</code></td>
+</tr>
+<tr>
+<td>la visionneuse, fermée au salarié</td>
+<td><strong>trouvé par la suite neuve</strong> : il ouvrait l'assurance de son camion par un <code>_blank</code> qui passait à côté ; envoyé à la visionneuse, il était refusé, sans flèche. Corrigé à la racine, dans la liste de son rôle</td>
+<td><code>src/lib/acces-roles.ts</code> (<code>OUVERT_AU_SALARIE</code>)</td>
+</tr>
+<tr>
+<td>« Voir » le tableur d'un fournisseur</td>
+<td>corrigé : il se range par la feuille de partage</td>
+<td><code>src/app/reglages/fournisseurs/FournisseursPartenaires.tsx</code></td>
+</tr>
+<tr>
+<td>sur son iPhone, appli installée</td>
+<td>pas vérifiable ICI : aucun WebKit dans le conteneur ; à essayer chez lui</td>
+<td></td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-qui-se-passait">Ce qui se passait</h2>
+<p>Sa capture du 24 décembre 2026 : l'archive « Juju, 24 décembre 2026.zip » ouverte en plein écran, « Ouvrir dans… » et « Plus… », aucun bouton pour revenir.</p>
+<p><code>public/manifest.json:7</code> dit <code>"display": "standalone"</code> : l'appli installée n'a pas de barre de navigateur. « Tout télécharger » était un <code>&lt;a href="/api/clients/&lt;id&gt;/dossier" download&gt;</code>. Un lien vers un fichier NAVIGUE : iOS montre le fichier à la place de l'écran, et sans barre, il n'y a plus de retour. Seule issue : fermer l'appli.</p>
+<p>Le dépôt avait déjà la réponse, <code>BoutonTelechargerDocument</code> (12 septembre 2026) : la page récupère le fichier puis le remet à la feuille de partage (« Enregistrer dans Fichiers »), ou à un lien local. Le .zip de la comptable y passait déjà (<code>src/app/comptable/clients/[acces]/page.tsx:146</code>). La fiche du client et « Télécharger mes données » étaient les deux derniers liens nus.</p>
+<h2 id="la-correction">La correction</h2>
+<ul>
+<li>Le chemin du bouton (récupérer, nommer par l'en-tête du serveur, partager, sinon lien local, sinon dire l'échec) sort du composant en une fonction exportée, <code>remettreLeFichier</code>, que le composant appelle. Une seule copie.</li>
+<li>La fiche du client monte <code>BoutonTelechargerDocument</code> à la place du lien. Même place, même mot, même dessin.</li>
+<li>« Télécharger mes données » garde sa vérification d'identité, puis appelle <code>remettreLeFichier</code> au lieu de cliquer un lien. Un échec s'écrit sous le bouton ; dans la barre fixe pour l'allure pleine, sans quoi il tomberait sous la barre du bas.</li>
+</ul>
+<p><strong>Ce que la correction a supprimé</strong> : les deux liens <code>download</code> (il n'en reste aucun dans <code>src/</code>), la ref et le faux clic sur l'ancre de <code>BoutonTelecharger</code>, le code de récupération écrit dans le composant (devenu <code>remettreLeFichier</code>), et deux copies de la remise : celle de <code>transmettre-le-pdf.ts</code> (feuille de partage et lien local) et celle des codes de secours (lien local).</p>
+<h2 id="ce-qui-a-été-fait-autrement-et-pourquoi">Ce qui a été fait autrement, et pourquoi</h2>
+<ul>
+<li><code>src/components/atlas/transmettre-le-pdf.ts</code> recopiait la feuille de partage et le lien local (trouvaille 1 de la revue). Il passe maintenant par les mêmes <code>partager</code> et <code>enregistrerParLienLocal</code>. <code>partager</code> rend trois issues (<code>remis</code>, <code>annule</code>, <code>impossible</code>) : le bouton tient une annulation pour faite, <code>transmettreLePdf</code> non, et la fiche ne se marque pas « transmise ». <strong>Un changement de conduite, dit ici</strong> : un partage refusé par iOS (geste refroidi) faisait lever <code>transmettreLePdf</code>, l'écran disait une erreur ; il range maintenant le PDF par le lien local, comme le bouton.</li>
+<li><strong>D'abord écartés, puis corrigés sur sa règle</strong> : <em>« Il faut pouvoir faire marche arrière à chaque fois »</em> (24 décembre 2026, après le premier rendu). La session avait laissé quatre liens <code>target="_blank"</code>, avec la raison qui suit ; elle ne tenait pas : la visionneuse n'avait pas à être élargie, le dépôt avait déjà la voie. Le ticket et le papier d'un véhicule ont chacun leur route voisine <code>…/pdf</code> (<code>export { GET } from "../route"</code>), faite pour l'assistant ; la pièce d'une ligne du relevé en reçoit une, sur le même modèle. La visionneuse peint une photo comme un PDF : un papier de véhicule s'y ouvre sans que l'écran sache lequel il est. Le bilan en photo garde sa route (<code>…/photo</code> : une adresse qui ment sur sa nature répond 404, et c'est voulu) et s'ouvre dans <code>VisionneusePhoto</code>. Et un cinquième, que la première recherche avait manqué : le tableur d'un fournisseur (<code>FournisseursPartenaires.tsx</code>), qui se range.</li>
+<li>La raison écrite d'abord, gardée pour le chemin (trouvaille 3) : « Ouvrir la facture » de <code>PieceEnFeuille.tsx:26</code>, les documents d'un véhicule (<code>ListeVehicules.tsx:109</code>, <code>FicheVehicule.tsx:230</code>), la photo d'un bilan (<code>MesDossiers.tsx:252</code>). Ils ouvrent le fichier dans Safari, sans la flèche de l'appli : le défaut du 11 septembre (« pas de touche retour », <code>HANDOVER.md</code>), dont la réponse est la visionneuse. Ce n'est pas le piège de sa capture (le .zip qui prend la place de l'appli), et la correction touche une garde de sécurité : la visionneuse peint un PDF comme une photo (<code>VisionneusePdf.tsx:249</code>), mais n'accepte qu'une adresse de ce site finie par <code>/pdf</code> (<code>fichierAccepteParLaVisionneuse</code>, <code>src/lib/visionneuse-pdf.ts</code>), et ces quatre liens visent <code>/document/&lt;nature&gt;</code>, <code>/photo</code>, <code>/piece/&lt;id&gt;</code> et <code>/ticket/&lt;id&gt;</code>. Élargir cette porte, ou renommer quatre routes, se fait dans un lot à lui, avec sa revue.</li>
+<li><strong>Ce qui reste en <code>_blank</code>, et pourquoi</strong> (<code>git grep -n 'target="_blank"' -- src</code> : 8) : les pages de la comptable (<code>Verification.tsx:427</code>, <code>:886</code>, <code>RangsDuCabinet.tsx:30</code>), ouvertes par son lien dans un navigateur ordinaire, où l'onglet se ferme ; la visionneuse demande une session de l'appli, qu'elle n'a pas. Et les liens vers un autre site ou une autre appli (Plans et Waze, <code>clients/[id]/page.tsx:228</code>, <code>FeuilleChantier.tsx:423</code> ; Légifrance, la MSA et l'INRS, <code>FormulaireFicheDeSecurite.tsx:841</code>, <code>:1202</code>, <code>:1299</code>) : iOS les ouvre dans leur appli et affiche « Cause » en haut à gauche pour revenir.</li>
+</ul>
+<h2 id="la-demande">La demande</h2>
+<p><em>« Quand je télécharge le dossier mes client je peux plus sortir sans fermer lappli »</em>, avec sa capture, puis <em>« Pas de rustine pas de doublon »</em>.</p>
+<p>Puis, après le premier rendu : <em>« Il faut pouvoir faire marche arrière à chaque fois »</em>.</p>
+<h2 id="les-inventaires">Les inventaires</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Liste</th>
+<th>Commande</th>
+<th>Nombre</th>
+</tr></thead><tbody>
+<tr>
+<td>liens <code>download</code> dans les écrans, avant le lot</td>
+<td><code>git grep -n "download=" 3c657ef -- src</code></td>
+<td>3 (fiche client ; deux dans <code>BoutonTelecharger.tsx</code>)</td>
+</tr>
+<tr>
+<td>liens <code>download</code> dans les écrans, après</td>
+<td><code>grep -rn "download=" src --include=*.tsx | wc -l</code></td>
+<td>0</td>
+</tr>
+<tr>
+<td>liens qui naviguent vers un fichier dans la même fenêtre, après</td>
+<td><code>grep -rnE "href=\{?[\</code>\"'][^\<code>\"']<em>(/api/|/pdf|\.pdf|/zip|/fichier|/export)" src --include=</em>.tsx</code></td>
+<td>1, <code>DevisCompletClient.tsx:1581</code>, vers l'écran <code>/chantiers/&lt;id&gt;/export</code> (une page, pas un fichier)</td>
+</tr>
+<tr>
+<td>écrans qui montent <code>BoutonTelechargerDocument</code></td>
+<td><code>grep -rln "BoutonTelechargerDocument" src --include=*.tsx | grep -v components</code></td>
+<td>20, dont la fiche client et la fiche d'un fournisseur (18 au premier tour)</td>
+</tr>
+<tr>
+<td>copies du lien local (<code>createObjectURL</code> puis <code>download</code>)</td>
+<td><code>git grep -nE "createObjectURL" -- src</code></td>
+<td>5 lignes : <code>BoutonTelechargerDocument.tsx</code> (la seule remise restante) ; les autres sont des aperçus d'image ou de PDF dans la page (<code>creer-un-compte</code>, <code>VisionneusePdf</code>, <code>ArrosageClient</code>, <code>AllureClient</code>) ; <code>SectionDoubleVerification.tsx</code> en était une, retirée</td>
+</tr>
+<tr>
+<td>appelants de <code>transmettreLePdf</code></td>
+<td><code>git grep -n "transmettreLePdf(" -- src</code></td>
+<td>5 : <code>ListeDesFiches</code>, <code>FicheDeSecurite</code>, <code>FormulaireFicheDeSecurite</code>, <code>EnvoyerLAttestation</code>, <code>JoursTravailles</code></td>
+</tr>
+<tr>
+<td>qui monte <code>BoutonTelecharger</code></td>
+<td><code>grep -rn "import BoutonTelecharger " src</code></td>
+<td>3 : Réglages, Fermer mon compte, <code>FeuilleRefus</code></td>
+</tr>
+<tr>
+<td>écrans atteints</td>
+<td><code>npm run niveau</code></td>
+<td>88 (<code>npm run niveau | grep 'Écrans atteints' | tr ',' '\n' | wc -l</code>) ; niveau 3, rayon de 25 points d'entrée (43 et 23 au premier tour)</td>
+</tr>
+<tr>
+<td>liens <code>target="_blank"</code> vers un fichier du site, après</td>
+<td><code>git grep -n 'target="_blank"' -- src</code></td>
+<td>8 lignes, aucune vers un fichier de l'appli du patron (le détail plus haut) ; 13 avant</td>
+</tr>
+<tr>
+<td>liens nus vers un fichier (un <code>download</code>, un <code>_blank</code> vers une adresse écrite du site, un <code>&lt;a&gt;</code> ou <code>&lt;Link&gt;</code> vers une adresse écrite qui sert un fichier), hors des pages de la comptable</td>
+<td><code>npx tsx scripts/test-toujours-un-retour.ts</code></td>
+<td>0 ; 7 sur <code>3c657ef</code> (<code>git archive 3c657ef src</code>, la même commande sur ce dossier)</td>
+</tr>
+<tr>
+<td>fichiers du lot</td>
+<td><code>git diff --name-only 3c657ef HEAD | wc -l</code>, une fois commité</td>
+<td>30, ce document et sa page compris</td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-que-chaque-modification-peut-casser-ailleurs">Ce que chaque modification peut casser ailleurs</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Modification</th>
+<th>Le même défaut ailleurs</th>
+<th>Qui l'emploie</th>
+<th>Ce qui y a été joué</th>
+</tr></thead><tbody>
+<tr>
+<td><code>remettreLeFichier</code> sorti de <code>BoutonTelechargerDocument</code></td>
+<td><code>grep -rn "download=" src --include=*.tsx</code> : 0</td>
+<td><code>grep -rln "BoutonTelechargerDocument" src</code> : 18 fichiers</td>
+<td><code>test-telecharger-document-e2e.ts</code> 4 sur 4, <code>test-devis-client-e2e.ts</code> 17 sur 17, <code>test-facture-au-client-e2e.ts</code> vert, <code>test-envoyer-en-pdf-e2e.ts</code> 7 sur 7 ; <code>test-fiche-securite-e2e.ts</code> rouge, rejoué sur <code>3c657ef</code> (plus bas)</td>
+</tr>
+<tr>
+<td>fiche client : le bouton à la place du lien</td>
+<td><code>grep -rn "download=" src --include=*.tsx</code> : 0 ; <code>npx tsx scripts/test-toujours-un-retour.ts</code> : 0</td>
+<td><code>grep -rln "tout-telecharger" scripts</code> : <code>scripts/test-tout-telecharger-client-e2e.ts</code></td>
+<td><code>npx tsx scripts/test-tout-telecharger-client-e2e.ts</code> (par <code>npm run test:e2e -- --seulement</code>) vert : un BOUTON, l'adresse de la page inchangée après l'appui, le .zip nommé « M. Dossier …, 24 décembre 2026.zip », ouvert par <code>unzip</code></td>
+</tr>
+<tr>
+<td>« Télécharger mes données »</td>
+<td><code>grep -rn "download=" src --include=*.tsx</code> : 0</td>
+<td><code>grep -rn "import BoutonTelecharger " src</code> : 3 écrans</td>
+<td><code>npx tsx scripts/test-mes-donnees-e2e.ts</code> (par <code>npm run test:e2e -- --seulement</code>) vert : un BOUTON, rien ne part sans l'identité, puis 829 220 octets, nom <code>cause-…-AAAA-MM-JJ.zip</code>, archive conforme</td>
+</tr>
+<tr>
+<td><code>transmettreLePdf</code> sur <code>partager</code> et <code>enregistrerParLienLocal</code></td>
+<td><code>git grep -nE "canShare|createObjectURL" -- src</code> : <code>BoutonTelechargerDocument.tsx</code> seul</td>
+<td><code>git grep -n "transmettreLePdf(" -- src</code> : 5 appelants</td>
+<td><code>test-fiche-securite-e2e.ts</code> et <code>test-jours-dans-equipe-e2e.ts</code> verts (passage 3) ; l'attestation fiscale : pas vérifié en la jouant</td>
+</tr>
+<tr>
+<td>les codes de secours sur <code>partager</code> et <code>enregistrerParLienLocal</code></td>
+<td><code>git grep -nE "createObjectURL" -- src</code></td>
+<td><code>SectionDoubleVerification.tsx</code>, son bouton « télécharger »</td>
+<td><code>test-double-verification-e2e.ts</code> vert (passage 4) ; <code>test-nom-cause.ts</code> vert</td>
+</tr>
+<tr>
+<td>les commentaires et <code>HANDOVER.md</code> qui parlaient du lien</td>
+<td><code>git grep -n -iE "attribut .?download" -- src</code> : seul <code>nom-sauvegarde.ts</code>, qui raconte le 7 août</td>
+<td><code>grep -n "remettreLeFichier|BoutonTelecharger" HANDOVER.md</code> : les passages lus par chaque session</td>
+<td><code>node scripts/verifier-memoire.mjs</code> vert</td>
+</tr>
+<tr>
+<td>les quatre liens et le tableur</td>
+<td><code>git grep -n 'target="_blank"' -- src</code></td>
+<td><code>PieceEnFeuille</code> (2 relevés), <code>ListeVehicules</code>, <code>FicheVehicule</code>, <code>MesDossiers</code>, <code>FournisseursPartenaires</code> ; <code>pieceDuVehicule</code> de l'assistant passe par <code>visionneuseDuPapierDuVehicule</code></td>
+<td><code>test-marche-arriere-e2e.ts</code> (neuf : un papier de véhicule s'ouvre et la flèche ramène, depuis la liste et la fiche ; le tableur se range sans quitter l'écran), <code>test-dossiers-comptables-e2e.ts</code> (un cas neuf : le bilan en photo), <code>test-sans-banque-la-suite-e2e.ts</code>, <code>test-tva-virement-de-la-banque-e2e.ts</code> (adaptées : elles lisent le fichier que la visionneuse demande), <code>test-assistant-joint-les-pieces-db.ts</code>, <code>test-visionneuse-pdf.ts</code> ; résultats plus bas</td>
+</tr>
+<tr>
+<td>sa règle, écrite dans <code>CLAUDE.md</code> §3 et tenue par <code>scripts/test-toujours-un-retour.ts</code> (neuf)</td>
+<td>le contrôle lit les balises <code>&lt;a&gt;</code> de <code>src/</code> ; un <code>_blank</code> vers une adresse CALCULÉE lui échappe (<code>href={fichier}</code>), la relecture le garde</td>
+<td><code>npm test</code> le prend seul (<code>run-all-tests.ts</code> : tout <code>test-*.ts</code> hors <code>-e2e</code>)</td>
+<td>vu rouge sur <code>3c657ef</code> (7 liens nommés), vert sur le lot ; ses six cas de la règle, dont trois qu'il doit laisser passer (Plans, Légifrance, un appel)</td>
+</tr>
+<tr>
+<td>les deux suites adaptées (elles lisaient l'attribut <code>download</code> du lien disparu, <code>CLAUDE.md</code> §5 bis)</td>
+<td><code>grep -rn 'getAttribute("download")' scripts</code> : 1, <code>capture-facture.mts:106</code>, une capture qui lit un lien de facture déjà devenu bouton le 12 septembre ; hors de ce lot, notée dans <code>TODO.md</code></td>
+<td><code>git diff --name-only 3c657ef -- scripts</code> : elles-mêmes</td>
+<td><code>npx tsx scripts/test-tout-telecharger-client-e2e.ts</code> et <code>npx tsx scripts/test-mes-donnees-e2e.ts</code>, par <code>npm run test:e2e -- --seulement "tout-telecharger-client,mes-donnees"</code> : vertes</td>
+</tr>
+</tbody></table></div>
+<p>Et <code>npx tsc --noEmit</code> : 0 erreur.</p>
+<h2 id="la-revue-indépendante">La revue indépendante</h2>
+<p>Jouée une fois, la demande, les inventaires et « ce que chaque modification peut casser ailleurs » écrits. Chaque trouvaille relue dans le code.</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Ce qu'elle a cherché</th>
+<th>Ce qu'elle a trouvé</th>
+<th>Ce que la session en a fait, et ce qu'elle a lu pour le dire</th>
+</tr></thead><tbody>
+<tr>
+<td>un doublon de la remise (<code>git grep -nE "canShare|createObjectURL" -- src</code>)</td>
+<td><code>transmettre-le-pdf.ts</code> refait la feuille de partage et le lien local</td>
+<td>vrai, lu dans <code>src/components/atlas/transmettre-le-pdf.ts:22-41</code> (son <code>navigator.share</code>, son <code>createElement("a")</code>) : corrigé, il appelle <code>partager</code> et <code>enregistrerParLienLocal</code></td>
+</tr>
+<tr>
+<td>ce que disent les commentaires (<code>git grep -n "transmettreLePdf(" -- src</code>)</td>
+<td>« le seul chemin par lequel un fichier quitte l'appli » : faux, <code>transmettreLePdf</code> en était un second</td>
+<td>vrai, lu dans <code>BoutonTelechargerDocument.tsx:127</code> : réécrit ; et la trouvaille 1 le rend vrai pour la remise</td>
+</tr>
+<tr>
+<td>le même défaut ailleurs (<code>git grep -nE "target=\"_blank\"" -- src</code>, croisé avec les routes qui servent un fichier)</td>
+<td>quatre liens <code>_blank</code> vers un PDF ou une photo</td>
+<td>vrai, lu dans <code>PieceEnFeuille.tsx:26</code>, <code>ListeVehicules.tsx:109</code>, <code>FicheVehicule.tsx:230</code>, <code>MesDossiers.tsx:252</code> ; écarté de ce lot, avec sa raison plus haut, et inscrit dans <code>TODO.md</code></td>
+</tr>
+<tr>
+<td>la mémoire du dépôt (<code>grep -n "download|LIEN|lien" src/app/reglages/donnees/page.tsx</code>)</td>
+<td>deux commentaires parlaient encore du lien et de son <code>download</code></td>
+<td>vrai, lu dans <code>src/app/reglages/donnees/page.tsx:53-56</code> et <code>:150-159</code> : réécrits</td>
+</tr>
+<tr>
+<td>la même (<code>sed -n 33,38p src/app/reglages/donnees/BoutonTelecharger.tsx</code>)</td>
+<td>« Le même lien, la même preuve »</td>
+<td>vrai, lu dans <code>src/app/reglages/donnees/BoutonTelecharger.tsx:37</code> : « Le même geste »</td>
+</tr>
+<tr>
+<td>la même (<code>sed -n 1,18p src/lib/nom-sauvegarde.ts</code>)</td>
+<td>« le lien le redit dans son attribut <code>download</code> »</td>
+<td>vrai, lu dans <code>src/lib/nom-sauvegarde.ts:7</code> et <code>:11</code> : réécrit</td>
+</tr>
+<tr>
+<td>la même (<code>sed -n 2764,2765p HANDOVER.md</code>)</td>
+<td>« CE QUI RESTE UN LIEN, à dessein : Télécharger mes données »</td>
+<td>vrai, lu dans <code>HANDOVER.md:2764</code> : réécrit</td>
+</tr>
+<tr>
+<td>les commandes des inventaires, rejouées (<code>git diff --name-only 3c657ef | wc -l</code>)</td>
+<td>« fichiers du lot » : 8 écrit, 7 rendus, ce document n'étant pas encore suivi</td>
+<td>vrai, <code>git diff --name-only 3c657ef | wc -l</code> rendait 7 : le nombre est refait sur le commit, plus bas</td>
+</tr>
+<tr>
+<td>les écrans regardés (<code>npm run niveau</code>)</td>
+<td>aucun écran ouvert par <code>npm run voir</code>, et <code>FeuilleRefus</code>, <code>FermerClient</code> joués par aucune suite</td>
+<td>vrai : la fiche client, Réglages, Fermer mon compte ouverts (« Les écrans » plus bas) ; <code>FeuilleRefus</code> rendu par la même composante, dans la même barre (<code>FeuilleRefus.tsx:80</code>, <code>:91</code>)</td>
+</tr>
+<tr>
+<td>ce qu'elle n'a pas pu vérifier</td>
+<td>le repli par lien local dans l'appli installée (le .zip pourrait-il s'y ouvrir de même ?) ; la place du message d'erreur ; le message quand la preuve expire entre deux appuis</td>
+<td>le premier : pas vérifiable ICI, aucun WebKit ; il se joue sur son iPhone, et il est dans « Ce qui reste ouvert ». Le deuxième : regardé (« Les écrans »). Le troisième : lu dans <code>src/app/api/mes-donnees/route.ts</code> et <code>src/lib/remise-de-fichier.ts</code> (<code>messageDeTelechargementRate(404)</code>, « Ce document n'est plus disponible ») ; pas vérifié en le jouant</td>
+</tr>
+</tbody></table></div>
+<h2 id="la-revue-indépendante-second-tour">La revue indépendante, second tour</h2>
+<p>Jouée sur le diff entier, après « marche arrière ». Dix trouvailles, chacune relue dans le code.</p>
+<div class="tablewrap"><table><thead><tr>
+<th>#</th>
+<th>Ce qu'elle a trouvé</th>
+<th>Ce que la session en a fait, et ce qu'elle a lu pour le dire</th>
+</tr></thead><tbody>
+<tr>
+<td>1</td>
+<td>le contrôle neuf ne voit pas un lien vers un fichier dans la même fenêtre, ni un <code>&lt;Link&gt;</code></td>
+<td>vrai, lu dans <code>scripts/test-toujours-un-retour.ts</code> (son motif <code>&lt;a[\s&gt;]</code>) : il lit maintenant <code>&lt;a&gt;</code> et <code>&lt;Link&gt;</code>, et refuse une adresse écrite en <code>/api/…</code>, <code>/pdf</code>, <code>/photo</code>, <code>/zip</code> ; quatre cas de plus dans son essai, dont deux qu'il doit laisser passer (la visionneuse, un écran) ; 0 sur le lot, 7 sur <code>3c657ef</code></td>
+</tr>
+<tr>
+<td>2, 3, 4</td>
+<td>trois nombres d'inventaire faux : écrans atteints, <code>BoutonTelechargerDocument</code>, fichiers du lot (commande sur <code>HEAD</code> quand le lot était à l'index)</td>
+<td>vrais, commandes rejouées : 88, 20, 30 ; corrigés</td>
+</tr>
+<tr>
+<td>5</td>
+<td>aucun écran du second tour regardé</td>
+<td>à moitié : la fiche d'un véhicule regardée en image (« Les écrans ») ; les autres sont vides dans cette base, et leurs gestes sont joués par les suites 5 à 8 ; pas regardés en image, dit tel</td>
+</tr>
+<tr>
+<td>6</td>
+<td>un papier de véhicule en photo envoyé à la visionneuse, jamais joué</td>
+<td>vrai, lu dans <code>VisionneusePdf.tsx:249</code> (elle peint une image) et <code>test-marche-arriere-e2e.ts</code> (le PDF seul) : un cas neuf, la carte grise en photo, peinte et refermée par la flèche ; vert (passage 8)</td>
+</tr>
+<tr>
+<td>7</td>
+<td>la page HTML pas refaite</td>
+<td>vrai : refaite avec ce document</td>
+</tr>
+<tr>
+<td>8</td>
+<td><code>HANDOVER.md</code> énumère ce qu'un salarié atteint, sans la visionneuse</td>
+<td>vrai, lu à <code>HANDOVER.md:6245</code>, et la liste avait déjà trois chemins de retard : elle renvoie à <code>OUVERT_AU_SALARIE</code> au lieu de la recopier</td>
+</tr>
+<tr>
+<td>9</td>
+<td>le tableur dit « Voir » alors qu'il se range</td>
+<td>vrai ; écarté : changer le mot est une demande d'affichage, la sienne (<code>CLAUDE.md</code> §3). Dans « Ce qui reste ouvert »</td>
+</tr>
+<tr>
+<td>10</td>
+<td>la même adresse de visionneuse d'une facture reçue écrite deux fois (<code>PieceEnFeuille.tsx</code>, <code>pieces-de-l-assistant.ts:196</code>)</td>
+<td>vrai : une fonction, <code>visionneuseDeLaFactureRecue</code> (<code>src/lib/visionneuse-pdf.ts</code>), appelée par les deux ; la copie de l'assistant supprimée</td>
+</tr>
+</tbody></table></div>
+<h2 id="les-écrans">Les écrans</h2>
+<p>La fiche d'un véhicule avec son assurance (un camion posé pour l'occasion, retiré après) : « Voir » à sa place, du même dessin. La liste des véhicules et Mes dossiers, vides dans cette base : leurs gestes ont été joués par les suites 5 et 6, pas regardés en image.</p>
+<p>Ouverts par <code>npm run voir</code>, code 0 : la fiche d'un client qui a des pièces (« Tout télécharger » à droite de « Modifier ses coordonnées », comme avant), Réglages, Mes données (le bouton plein dans sa barre), Fermer mon compte (le bouton creux plus bas, lu dans le texte de l'écran). <strong>Ce que le premier regard a trouvé</strong> : un <code>&lt;button&gt;</code> centre son texte, le lien ne le faisait pas ; replié sur deux lignes, « Tout télécharger » se centrait. Rendu à gauche (<code>text-left</code>), revu aligné sur son voisin. La pastille « 1 Issue » est l'avertissement de développement sur <code>eval</code> (CSP), présent aussi sur <code>/reglages</code> : hors du lot.</p>
+<h2 id="les-tests">Les tests</h2>
+<p>Contre la base montée (<code>source scripts/monter-base-locale.sh</code>) :</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Passage</th>
+<th>Suites</th>
+<th>Résultat</th>
+</tr></thead><tbody>
+<tr>
+<td>1</td>
+<td><code>--seulement "tout-telecharger-client,mes-donnees,telecharger-document,devis-client,facture-au-client,envoyer-en-pdf,fiche-securite"</code></td>
+<td>6 sur 7 ; <code>test-fiche-securite-e2e.ts</code> 17 cas rouges, dès son formulaire (<code>enregistrer-la-fiche</code> introuvable), avant tout téléchargement</td>
+</tr>
+<tr>
+<td>témoin</td>
+<td><code>fiche-securite</code>, sur <code>3c657ef</code> sans le lot, dans un dossier à part</td>
+<td>vert</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>fiche-securite</code> seule, sur le lot</td>
+<td>vert : le rouge venait des suites jouées avant elle dans le même passage</td>
+</tr>
+<tr>
+<td>3, après les corrections de la revue</td>
+<td><code>--seulement "fiche-securite,jours-dans-equipe,tout-telecharger-client,mes-donnees,telecharger-document,attestation-caisse,garder-ses-factures,fermer-compte,documents-legaux,refus"</code></td>
+<td>9 sur 9, la fiche de sécurité verte une deuxième fois</td>
+</tr>
+<tr>
+<td>4, après la double vérification et l'alignement</td>
+<td><code>--seulement "double-verification,tout-telecharger-client"</code></td>
+<td>2 sur 2</td>
+</tr>
+<tr>
+<td>5, marche arrière</td>
+<td><code>--seulement "marche-arriere,dossiers-comptables,sans-banque-la-suite,tva-virement-de-la-banque,corriger-chez-la-comptable,fournisseurs-devis,assistant-joint-le-devis,vehicule-date-reinitialisee"</code></td>
+<td>7 sur 8 ; <code>test-marche-arriere-e2e.ts</code> rouge : la visionneuse refusée au salarié (le défaut ci-dessus, vrai)</td>
+</tr>
+<tr>
+<td>6, après <code>acces-roles.ts</code></td>
+<td><code>--seulement "marche-arriere,acces-salarie,salarie-planning-lecture-seule"</code></td>
+<td>3 sur 3</td>
+</tr>
+<tr>
+<td>8, après la revue</td>
+<td><code>--seulement "marche-arriere,sans-banque-la-suite,tva-virement-de-la-banque,corriger-chez-la-comptable"</code></td>
+<td>4 sur 4, la carte grise en photo comprise</td>
+</tr>
+</tbody></table></div>
+<p>Les suites base : <code>test-acces-roles.ts</code> (deux listes attendues complétées, la visionneuse du salarié et <code>/termines/comptable/piece/xxxx/pdf</code> fermé au commercial comme sa route sœur ; vert, vert aussi sur <code>3c657ef</code>), <code>test-roles-capacites-db.ts</code>, <code>test-actions-gardees-db.ts</code>, <code>test-salarie-planning-lecture-seule-db.ts</code>, <code>test-dossier-du-client.ts</code>, <code>test-assistant-explique-l-appli.ts</code>, <code>test-abonnements.ts</code>, <code>test-assistant-joint-les-pieces-db.ts</code>, <code>test-visionneuse-pdf.ts</code> : verts.</p>
+<p>Et <code>npx tsc --noEmit</code> 0 erreur, ESLint 0 sur les neuf fichiers de code, <code>test-pas-de-doublon.ts</code>, <code>test-couches.ts</code>, <code>test-pas-de-pansement.ts</code>, <code>test-pas-de-code-mort.ts</code>, <code>test-nom-cause.ts</code> verts.</p>
+<p><code>FeuilleRefus</code> et Fermer mon compte : aucune suite ne touche leur bouton ; pas vérifié en le jouant.</p>
+<h2 id="la-mesure">La mesure</h2>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th></th>
+</tr></thead><tbody>
+<tr>
+<td>trouvé par la revue : 19</td>
+<td>premier tour, 9 : 8 corrigées, 1 écartée puis corrigée sur sa règle (les liens <code>_blank</code>) ; second tour, 10 : 9 corrigées, 1 écartée (le mot « Voir », à lui). Et la session a trouvé seule les codes de secours (premier tour) et la visionneuse fermée au salarié (second tour, par sa suite neuve)</td>
+</tr>
+<tr>
+<td>trouvé par le patron après livraison : 0</td>
+<td>le lot n'est pas livré ; sa règle « marche arrière à chaque fois » a fait entrer au lot les quatre liens que la session avait écartés</td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-qui-reste-ouvert">Ce qui reste ouvert</h2>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th>Qui</th>
+</tr></thead><tbody>
+<tr>
+<td>l'essai sur son iPhone, appli installée : fiche d'un client, « Tout télécharger », la feuille de partage s'ouvre et l'appli reste là. Si iOS refuse la feuille (récupération trop longue), le repli est un lien local <code>blob:</code> : s'il rouvre l'archive en plein écran, la racine est ce repli, et c'est la suite à corriger</td>
+<td>lui</td>
+</tr>
+<tr>
+<td>une sauvegarde très lourde (des centaines de photos) passe maintenant par la mémoire de la page avant de descendre : pas mesuré sur un téléphone</td>
+<td>lui, au premier essai ; à reprendre si elle échoue</td>
+</tr>
+<tr>
+<td>le tableur d'un fournisseur dit « Voir » et se range dans Fichiers : garder le mot, ou « Télécharger »</td>
+<td>lui</td>
+</tr>
+<tr>
+<td>la batterie (niveau 3) et <code>main</code></td>
+<td>son go</td>
+</tr>
+</tbody></table></div>
+</main>
+</body>
+</html>

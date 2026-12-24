@@ -20,6 +20,14 @@
   "clic": "nav a[href=\"/planning\"]"
  },
  {
+  "nom": "onglet Outils",
+  "clic": "nav a[href=\"/paysage\"]"
+ },
+ {
+  "nom": "onglet Planning (retour)",
+  "clic": "nav a[href=\"/planning\"]"
+ },
+ {
   "nom": "onglet Chantiers",
   "clic": "nav a[href=\"/\"]"
  },

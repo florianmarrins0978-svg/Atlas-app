@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { colors, font, surPlein, voile } from "@/lib/design-tokens";
 import type { EtatDoubleVerification } from "@/server/repositories/double-verification";
 import ActionBas from "@/components/atlas/reglages/ActionBas";
+import { enregistrerParLienLocal, partager } from "@/components/atlas/BoutonTelechargerDocument";
 import PastilleIcone from "@/components/atlas/reglages/PastilleIcone";
 import PlageTon, { teintesDuTon } from "@/components/atlas/reglages/PlageTon";
 import Trace from "@/components/atlas/reglages/Trace";
@@ -104,13 +105,13 @@ export default function SectionDoubleVerification({
     });
   }
 
-  function telecharger() {
+  // La feuille de partage d'abord, comme tout fichier que l'appli range
+  // (`BoutonTelechargerDocument.tsx`) : dans l'appli installée, un fichier
+  // remis au navigateur peut prendre la place de l'écran, sans retour.
+  async function telecharger() {
     const texte = `Cause, codes de secours\nChacun ouvre une fois.\n\n${codes.join("\n")}\n`;
-    const lien = document.createElement("a");
-    lien.href = URL.createObjectURL(new Blob([texte], { type: "text/plain" }));
-    lien.download = "cause-codes-de-secours.txt";
-    lien.click();
-    URL.revokeObjectURL(lien.href);
+    const fichier = new File([texte], "cause-codes-de-secours.txt", { type: "text/plain" });
+    if ((await partager(fichier)) === "impossible") enregistrerParLienLocal(fichier, fichier.name);
   }
 
   function terminer() {

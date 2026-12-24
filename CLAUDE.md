@@ -160,6 +160,10 @@ consigne du 26 août 2026 :
   qu'il télécharge compris ; les noms internes gardent `atlas`
   (`scripts/test-nom-cause.ts`).
 - Pas de flèche décorative au bout d'un libellé (`scripts/test-aucune-fleche.ts`).
+- **Toujours un retour** (sa règle du 24 décembre 2026 : *« Il faut pouvoir
+  faire marche arrière à chaque fois »*) : un fichier s'ouvre dans la
+  visionneuse ou se range par `BoutonTelechargerDocument`, jamais par un lien
+  nu (`scripts/test-toujours-un-retour.ts`).
 - Une seule barre de recherche : `ChampRecherche` dans l'appli,
   `.champ-recherche` dans une planche (`scripts/test-une-seule-recherche.ts`).
 

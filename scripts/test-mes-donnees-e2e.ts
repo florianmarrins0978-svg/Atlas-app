@@ -43,23 +43,15 @@ async function main() {
     const bouton = page.locator("text=Télécharger mes données");
     assert.ok(await bouton.isVisible(), "Le bouton « Télécharger mes données » est absent de Réglages.");
 
-    // **Le nom doit être porté par le LIEN, pas seulement par l'en-tête.**
-    //
-    // Ce contrôle manquait, et son absence a coûté une sauvegarde inutilisable.
-    // Le 7 août 2026, sur un iPhone, Safari a proposé au patron un fichier nommé
-    // « reglages », sans extension — le nom de la page. L'archive était pourtant
-    // complète et `Content-Disposition` correct : un attribut `download` vide
-    // laisse Safari se rabattre sur le document courant. Le fichier arrivait
-    // dans Fichiers sans extension, donc impossible à ouvrir.
-    //
-    // Chrome, lui, lit l'en-tête — d'où un `suggestedFilename()` juste (vérifié
-    // plus bas) sur un lien pourtant muet. Contrôler l'un ne contrôle pas
-    // l'autre.
-    const nomSurLeLien = await page.getAttribute('a[href="/api/mes-donnees"]', "download");
-    assert.match(
-      nomSurLeLien ?? "",
-      /^cause-(?:.+-)?\d{4}-\d{2}-\d{2}\.zip$/,
-      `Le lien annonce « ${nomSurLeLien ?? "(rien)"} » : sur iPhone, la sauvegarde arrivera sous le nom de la page, sans extension, et ne s'ouvrira pas.`
+    // **Un bouton, jamais un lien** (sa capture du 24 décembre 2026, sur le
+    // dossier d'un client) : dans l'appli installée, un lien vers le .zip
+    // l'ouvrait à la place de l'appli, sans retour. Le nom du fichier, lui,
+    // se vérifie plus bas sur ce qui descend : c'est la page qui le pose
+    // (leçon du 7 août, « reglages » sans extension).
+    assert.equal(
+      await page.locator('[data-atlas="telecharger-mes-donnees"]').evaluate((n) => n.tagName),
+      "BUTTON",
+      "« Télécharger mes données » est redevenu un lien"
     );
 
     // --- LE REFUS D'ABORD : sans identité récente, rien ne part -------------

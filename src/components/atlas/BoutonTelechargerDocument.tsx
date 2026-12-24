@@ -95,21 +95,12 @@ export default function BoutonTelechargerDocument({
     setEnCours(true);
     try {
       if (avant && !(await avant())) return;
-      const reponse = await fetch(adresseDeTelechargement(fichier));
-      if (!reponse.ok) {
-        setErreur(messageDeTelechargementRate(reponse.status));
+      const rate = await remettreLeFichier(fichier, nom);
+      if (rate) {
+        setErreur(rate);
         return;
       }
-      const contenu = await reponse.blob();
-      const commeIlSAppelle = nomAnnonceParLeServeur(reponse.headers.get("content-disposition")) ?? nom;
-      const piece = new File([contenu], commeIlSAppelle, { type: contenu.type || "application/pdf" });
-
-      if (!(await partager(piece))) enregistrerParLienLocal(contenu, commeIlSAppelle);
       onFini?.();
-    } catch (panne) {
-      // **Jamais muet.** C'est ce silence qui a coûté trois allers-retours :
-      // le réseau tombe, la page ne bouge pas, et le bouton passe pour cassé.
-      setErreur(panne instanceof TypeError ? "Pas de réseau. Réessayez." : "Le document n'est pas arrivé.");
     } finally {
       setEnCours(false);
     }
@@ -129,32 +120,63 @@ export default function BoutonTelechargerDocument({
   );
 }
 
+/**
+ * Récupère le fichier et le remet au téléphone ; rend ce que l'écran doit dire
+ * quand il n'est pas descendu, `null` sinon.
+ *
+ * **Le chemin d'un fichier que l'appli range.** Sa capture du
+ * 24 décembre 2026, après « Tout télécharger » sur la fiche d'un client : le
+ * .zip ouvert en plein écran, *« je peux plus sortir sans fermer l'appli »*.
+ * Un lien nu vers un fichier, dans l'appli installée sur l'écran d'accueil,
+ * NAVIGUE vers lui : iOS le montre à la place de l'appli, qui n'a pas de
+ * barre pour revenir. Récupéré par la page puis remis ici, le fichier ne
+ * remplace jamais l'écran.
+ */
+export async function remettreLeFichier(fichier: string, nom: string): Promise<string | null> {
+  try {
+    const reponse = await fetch(adresseDeTelechargement(fichier));
+    if (!reponse.ok) return messageDeTelechargementRate(reponse.status);
+    const contenu = await reponse.blob();
+    const commeIlSAppelle = nomAnnonceParLeServeur(reponse.headers.get("content-disposition")) ?? nom;
+    const piece = new File([contenu], commeIlSAppelle, { type: contenu.type || "application/pdf" });
+
+    if ((await partager(piece)) === "impossible") enregistrerParLienLocal(contenu, commeIlSAppelle);
+    return null;
+  } catch (panne) {
+    // **Jamais muet.** C'est ce silence qui a coûté trois allers-retours :
+    // le réseau tombe, la page ne bouge pas, et le bouton passe pour cassé.
+    return panne instanceof TypeError ? "Pas de réseau. Réessayez." : "Le document n'est pas arrivé.";
+  }
+}
+
 /** Ce que le navigateur sait faire d'un fichier, quand il sait en faire quelque chose. */
 type PartageDeFichiers = {
-  share?: (donnees: { files: File[] }) => Promise<void>;
+  share?: (donnees: { files: File[]; title?: string }) => Promise<void>;
   canShare?: (donnees: { files: File[] }) => boolean;
 };
 
 /**
- * La feuille de partage — « Enregistrer dans Fichiers » sur un iPhone.
+ * La feuille de partage, « Enregistrer dans Fichiers » sur un iPhone.
  *
- * Rend `true` dès que le document a été remis au système, **y compris quand le
- * patron referme la feuille sans rien choisir** : il a vu son document, il a
- * décidé de ne pas le ranger. Lui en faire descendre une copie par la voie 2
- * serait faire l'inverse de ce qu'il vient de demander.
+ * Trois issues, que chaque appelant lit à sa façon : `"remis"`, `"annule"`
+ * (il a refermé la feuille), `"impossible"` (le navigateur ne partage pas de
+ * fichier, ou refuse). Le bouton de téléchargement tient une annulation pour
+ * faite : il a vu son document et décidé de ne pas le ranger, lui en faire
+ * descendre une copie serait faire l'inverse. `transmettreLePdf`, lui, ne
+ * marque pas « transmise » une fiche qu'il n'a pas envoyée.
  */
-async function partager(piece: File): Promise<boolean> {
+export async function partager(piece: File, titre?: string): Promise<"remis" | "annule" | "impossible"> {
   const navigateur = navigator as Navigator & PartageDeFichiers;
-  if (!navigateur.share || !navigateur.canShare?.({ files: [piece] })) return false;
+  if (!navigateur.share || !navigateur.canShare?.({ files: [piece] })) return "impossible";
   try {
-    await navigateur.share({ files: [piece] });
-    return true;
+    await navigateur.share(titre ? { files: [piece], title: titre } : { files: [piece] });
+    return "remis";
   } catch (refus) {
-    if (refus instanceof DOMException && refus.name === "AbortError") return true;
+    if (refus instanceof DOMException && refus.name === "AbortError") return "annule";
     // Le partage exige parfois que le geste soit encore « chaud » : la
     // récupération du fichier a pris trop de temps, et iOS refuse. Le lien
     // local, lui, n'a pas cette contrainte.
-    return false;
+    return "impossible";
   }
 }
 
@@ -164,7 +186,7 @@ async function partager(piece: File): Promise<boolean> {
  * C'est ce qui rend l'attribut `download` enfin décisif — il porte sur un objet
  * local, pas sur une réponse dont le navigateur peut faire ce qu'il veut.
  */
-function enregistrerParLienLocal(contenu: Blob, nom: string) {
+export function enregistrerParLienLocal(contenu: Blob, nom: string) {
   const adresse = URL.createObjectURL(contenu);
   const lien = window.document.createElement("a");
   lien.href = adresse;

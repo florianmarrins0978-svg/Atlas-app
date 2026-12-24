@@ -1,3 +1,5 @@
+import { enregistrerParLienLocal, partager } from "./BoutonTelechargerDocument";
+
 /**
  * TRANSMETTRE UN PDF — la feuille de partage du téléphone, avec le FICHIER.
  *
@@ -21,21 +23,13 @@
 export async function transmettreLePdf(adresse: string, nom: string): Promise<boolean> {
   const reponse = await fetch(adresse, { credentials: "same-origin" });
   if (!reponse.ok) throw new Error(`Le PDF n’a pas pu être lu (${reponse.status}).`);
-  const fichier = new File([await reponse.blob()], nom, { type: "application/pdf" });
-  if (typeof navigator !== "undefined" && navigator.share && navigator.canShare?.({ files: [fichier] })) {
-    try {
-      await navigator.share({ files: [fichier], title: nom });
-      return true;
-    } catch (e) {
-      // Un partage annulé n'est pas une panne : il a changé d'avis.
-      if (e instanceof Error && e.name === "AbortError") return false;
-      throw e;
-    }
-  }
-  const lien = document.createElement("a");
-  lien.href = URL.createObjectURL(fichier);
-  lien.download = nom;
-  lien.click();
-  setTimeout(() => URL.revokeObjectURL(lien.href), 10_000);
+  const contenu = await reponse.blob();
+  const fichier = new File([contenu], nom, { type: "application/pdf" });
+  // La feuille de partage et le lien local de `BoutonTelechargerDocument` : une
+  // seule façon de remettre un fichier au téléphone. Un partage annulé n'est
+  // pas une panne : il a changé d'avis, et la fiche ne se marque pas.
+  const issue = await partager(fichier, nom);
+  if (issue === "annule") return false;
+  if (issue === "impossible") enregistrerParLienLocal(fichier, nom);
   return true;
 }

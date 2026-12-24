@@ -4,6 +4,7 @@ import Link from "next/link";
 import { colors, font } from "@/lib/design-tokens";
 import FlecheRetour from "@/components/atlas/FlecheRetour";
 import BoutonAssistant from "@/components/atlas/BoutonAssistant";
+import BoutonTelechargerDocument from "@/components/atlas/BoutonTelechargerDocument";
 import { getCurrentCtx } from "@/server/session-ctx";
 import { chargerFicheClient } from "@/server/repositories/fiche-client";
 import { retourFicheClient } from "@/lib/retour-fiche-client";
@@ -261,8 +262,8 @@ export default async function FicheClientPage({
             Modifier ses coordonnées (« la A », 14 septembre 2026) et Tout
             télécharger (« la A », 22 octobre 2026), dans la voix dorée de ce qui
             MÈNE, côte à côte au pied de la plage plutôt que l'un sous l'autre en
-            petites capitales. Le second est un lien et non une action serveur :
-            la route rend le fichier, le navigateur le range. */}
+            petites capitales. Le second est une adresse et non une action
+            serveur : la route rend le fichier, la page le remet au téléphone. */}
         <div className="mt-2 flex" style={{ borderTop: `1px solid ${colors.line}` }}>
           <Link
             href={`/clients/${fiche.client.id}/coordonnees`}
@@ -274,19 +275,21 @@ export default async function FicheClientPage({
             Modifier ses coordonnées
           </Link>
           {unePiece && (
-            <a
-              href={`/api/clients/${fiche.client.id}/dossier`}
-              // Le NOM porté par le lien, et le même que la route : sans lui,
-              // Safari range le fichier sous le nom de la page, sans extension
-              // (leçon de « Télécharger mes données »).
-              download={nomDuDossierClient(fiche.client.nom, jourIso(new Date()))}
-              data-atlas="tout-telecharger"
-              className="flex min-h-[50px] flex-1 items-center justify-center gap-2 px-2 text-[14.5px] font-bold leading-[1.2]"
-              style={{ color: colors.or, borderLeft: `1px solid ${colors.line}` }}
-            >
-              <Icone d={DESSIN_TELECHARGER} taille={20} />
-              Tout télécharger
-            </a>
+            <div className="flex-1" style={{ borderLeft: `1px solid ${colors.line}` }}>
+              {/* Récupéré par la page, jamais un lien : dans l'appli installée,
+                  un lien vers le .zip l'ouvrait à la place de l'appli, sans
+                  retour (sa capture du 24 décembre 2026). */}
+              <BoutonTelechargerDocument
+                fichier={`/api/clients/${fiche.client.id}/dossier`}
+                nom={nomDuDossierClient(fiche.client.nom, jourIso(new Date()))}
+                dataAtlas="tout-telecharger"
+                className="flex min-h-[50px] w-full items-center justify-center gap-2 px-2 text-left text-[14.5px] font-bold leading-[1.2]"
+                style={{ color: colors.or }}
+              >
+                <Icone d={DESSIN_TELECHARGER} taille={20} />
+                Tout télécharger
+              </BoutonTelechargerDocument>
+            </div>
           )}
         </div>
       </div>

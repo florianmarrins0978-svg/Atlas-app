@@ -7,6 +7,7 @@ import { ACCEPT_PHOTOS } from "@/lib/exif";
 import { adressePourLeClient } from "@/lib/adresse-du-client";
 import { adresseDeLaVisionneuse } from "@/lib/visionneuse-pdf";
 import BoutonTelechargerDocument from "@/components/atlas/BoutonTelechargerDocument";
+import VisionneusePhoto from "@/components/atlas/VisionneusePhoto";
 import { ajouterBilanAction, envoyerAuComptableAction, retirerBilanAction } from "../actions";
 import type { CarteDuComptable } from "@/lib/cartes-du-comptable";
 import CarteARegarder from "../CarteARegarder";
@@ -182,6 +183,7 @@ function Dossier({ d, factures, premier }: { d: DossierAffiche; factures: Factur
   const [ajout, setAjout] = useState(false);
   const [refus, setRefus] = useState<string | null>(null);
   const [lien, setLien] = useState<string | null>(null);
+  const [photoDuBilan, setPhotoDuBilan] = useState<string | null>(null);
   const [copie, setCopie] = useState(false);
 
   function envoyer() {
@@ -236,6 +238,8 @@ function Dossier({ d, factures, premier }: { d: DossierAffiche; factures: Factur
         {d.echeance ? `Sera effacé le ${d.echeance}` : d.detail}
       </p>
 
+      {photoDuBilan && <VisionneusePhoto photos={[photoDuBilan]} rang={0} onRang={() => {}} onFermer={() => setPhotoDuBilan(null)} />}
+
       {d.bilans.map((b) => (
         <div key={b.id} className="mt-3 flex items-center gap-3 rounded-[14px] py-1 pl-4 pr-2" style={{ backgroundColor: colors.card }} data-atlas="bilan-range">
           <span className="min-w-0 flex-1 py-2 text-[14px]" style={{ color: colors.inkSoft }}>
@@ -249,9 +253,11 @@ function Dossier({ d, factures, premier }: { d: DossierAffiche; factures: Factur
               Ouvrir
             </Link>
           ) : (
-            <a href={`/termines/comptable/bilans/${b.id}/photo`} target="_blank" rel="noopener" className="flex min-h-[44px] items-center px-2 text-[15px] font-medium" style={{ color: colors.ink }} data-atlas="ouvrir-bilan">
+            // La photo en grand, dans l'appli : ouverte dans Safari, elle
+            // n'avait pas de retour (sa règle du 24 décembre 2026).
+            <button type="button" onClick={() => setPhotoDuBilan(`/termines/comptable/bilans/${b.id}/photo`)} className="flex min-h-[44px] items-center px-2 text-[15px] font-medium" style={{ color: colors.ink }} data-atlas="ouvrir-bilan">
               Ouvrir
-            </a>
+            </button>
           )}
           <button type="button" disabled={enCours} onClick={() => retirer(b.id)} className="min-h-[44px] px-2 text-[15px] font-medium" style={{ color: colors.inkSoft }}>
             Retirer
@@ -449,7 +455,7 @@ function Dossier({ d, factures, premier }: { d: DossierAffiche; factures: Factur
         </div>
       )}
 
-      <input ref={photo} type="file" accept={ACCEPT_PHOTOS} className="hidden" onChange={(e) => deposer(e.target.files?.[0])} />
+      <input ref={photo} type="file" accept={ACCEPT_PHOTOS} className="hidden" onChange={(e) => deposer(e.target.files?.[0])} data-atlas="photo-bilan" />
       <input ref={pdf} type="file" accept="application/pdf" className="hidden" onChange={(e) => deposer(e.target.files?.[0])} data-atlas="fichier-bilan" />
       {refus && (
         <p role="alert" className="mt-2 rounded-lg px-3 py-2 text-[13px]" style={{ backgroundColor: colors.carteRougeFond, color: colors.carteRougeTexte }}>

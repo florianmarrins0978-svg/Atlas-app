@@ -17,6 +17,8 @@
  * demande la visionneuse, et ce que la visionneuse accepte de lui.
  */
 
+import { NOM_DOCUMENT_VEHICULE, type NatureDocumentVehicule } from "./vehicules";
+
 /** L'adresse de l'écran qui peint un PDF. */
 export const CHEMIN_VISIONNEUSE = "/documents/pdf";
 
@@ -107,6 +109,32 @@ export function visionneuseDuDocumentRecu(recu: {
 }): string {
   const nom = recu.genre === "facture" ? `Facture de ${recu.societe}` : `Devis de ${recu.societe}`;
   return adresseDeLaVisionneuse(`/reglages/fournisseurs/devis/${recu.id}/pdf`, { surtitre: nom, titre: recu.nom || nom });
+}
+
+/**
+ * Une facture reçue en PDF (celle d'un ticket, la pièce d'une ligne du
+ * relevé), dans la visionneuse, par la route `…/pdf` voisine de la sienne, qui
+ * sert le même fichier. Une seule adresse pour la feuille de la pièce et
+ * l'assistant (sa règle du 24 décembre 2026 : *« Il faut pouvoir faire marche
+ * arrière à chaque fois »*).
+ */
+export function visionneuseDeLaFactureRecue(fichier: string, titre: string): string {
+  return adresseDeLaVisionneuse(`${fichier}/pdf`, { surtitre: "Facture", titre });
+}
+
+/**
+ * Un papier d'un véhicule (carte grise, assurance, contrôle), dans la
+ * visionneuse : son PDF comme sa photo, par la route `…/pdf` qui sert le même
+ * fichier que sa voisine. Ouvert dans Safari, il n'avait pas la flèche de
+ * l'appli (sa règle du 24 décembre 2026 : *« Il faut pouvoir faire marche
+ * arrière à chaque fois »*). Une seule adresse pour la liste, la fiche du
+ * véhicule et l'assistant.
+ */
+export function visionneuseDuPapierDuVehicule(papier: { vehiculeId: string; nature: NatureDocumentVehicule; vehicule: string }): string {
+  return adresseDeLaVisionneuse(`/reglages/vehicules/${papier.vehiculeId}/document/${papier.nature}/pdf`, {
+    surtitre: NOM_DOCUMENT_VEHICULE[papier.nature],
+    titre: papier.vehicule,
+  });
 }
 
 /**
