@@ -60,6 +60,8 @@
 <h1 id="planche--du-au-un-seul-calendrier-25-décembre-2026">Planche : Du, Au, un seul calendrier (25 décembre 2026)</h1>
 <h2 id="la-demande">La demande</h2>
 <blockquote>Quand on sélectionne les dates pour les jours de présence à l'école pour les apprentie dans du au du quand je clique sur le calendrier je doit pouvoir sur le même calendrier sélectionner les dates de début et si je clique sur une autre date plus loin sa défini la dzte. De fin comme quand on sélectionne ses date pour prendre un billet d'avion aller retour ou un séjour à l'hôtel  Pas de rustine pas de doublon tout corriger à la racine et rien de casser ailleurs</blockquote>
+<p>Puis sa réponse, le même jour :</p>
+<blockquote>Oui la À mais il faut pouvoir ajouter plusieurs période d'un coup sans que ça ferme on clique le 8 puis le 15 puis le 23 et le 27 ensuite on clique ajouter et ça ajoute les deux période d'un coup  Mais j'ai l'impression que c déjà ce qu'il ce passe sur le calendrier</blockquote>
 <h2 id="le-verdict">Le verdict</h2>
 <div class="tablewrap"><table><thead><tr>
 <th>Point</th>
@@ -82,6 +84,16 @@
 <td><code>CLAUDE.md</code> §3 bis ; <code>appli/soignee/ecole-du-au.html</code>, en tête de <code>appli/essais.html</code></td>
 </tr>
 <tr>
+<td>« c'est déjà ce qui se passe sur le calendrier »</td>
+<td><strong>non</strong></td>
+<td>« Sur le calendrier » bascule un jour à la fois (<code>basculerUnJour</code>, <code>src/lib/jours-d-ecole.ts:123</code>, appelé par <code>FicheApprenti.tsx:168</code>) : toucher le 8 puis le 15 met deux jours, pas la semaine. Il faut toucher chaque jour</td>
+</tr>
+<tr>
+<td>plusieurs périodes d'un coup</td>
+<td><strong>ajouté à la planche</strong></td>
+<td>variante « A, plusieurs d'un coup », celle qui s'ouvre en premier</td>
+</tr>
+<tr>
 <td>rien dans <code>src/</code></td>
 <td><strong>vrai</strong></td>
 <td><code>git diff --stat origin/main -- src</code> : vide</td>
@@ -102,6 +114,10 @@
 <td>« Du » ou « Au » ouvre le mois sous la ligne ; premier jour touché : « Du » ; le suivant plus loin : « Au », les jours entre s'allument, le mois se referme. Un jour avant « Du » le remplace ; le même jour deux fois : un seul jour. « Ajouter une période » ouvre le mois tout de suite</td>
 </tr>
 <tr>
+<td><strong>A, plusieurs d'un coup</strong> (son choix)</td>
+<td>« Ajouter une période » ouvre le mois sous la liste, qui reste ouvert. Chaque paire de touchers fait une période (8 puis 15, 25 puis 29) ; un jour d'une période en attente, touché, la retire ; un toucher seul fait un jour. Le bouton dit ce qu'il pose (« Ajouter les 2 périodes ») et les pose d'un coup ; sans rien en attente, il dit « Fermer ». Les jours déjà enregistrés sont allumés et ne se touchent pas. « Du » ou « Au » d'une ligne corrige ses deux dates, comme A. « Sur le calendrier » ne change pas</td>
+</tr>
+<tr>
 <td>Sur le calendrier, aujourd'hui</td>
 <td>chaque jour se touche un à un</td>
 </tr>
@@ -111,7 +127,9 @@
 </tr>
 </tbody></table></div>
 <p>Les deux vues partagent le même brouillon ; tout se touche.</p>
-<h2 id="ce-que-je-recommande--a">Ce que je recommande : A</h2>
+<h2 id="son-choix--a-plusieurs-dun-coup">Son choix : A, plusieurs d'un coup</h2>
+<p>Il a choisi A, avec plusieurs périodes d'un coup. B est écarté et reste sur la planche (<code>CLAUDE.md</code> §3 bis).</p>
+<h2 id="ce-que-je-recommandais-avant-sa-réponse--a">Ce que je recommandais avant sa réponse : A</h2>
 <ul>
 <li>A est exactement le geste demandé, à l'endroit demandé.</li>
 <li>B change aussi « Sur le calendrier » : un jour isolé y demande deux touchers au lieu d'un. Un calendrier de CFA est fait de semaines, donc B y gagne ; un jour de rattrapage isolé y perd. Confiance moyenne : si ses calendriers sont surtout des semaines, B.</li>
@@ -121,18 +139,22 @@
 <li><strong>Pas de troisième grille</strong> : le mois de A est <code>MoisDEcole</code>, qui prendra un mode « de… à… ». Une seconde grille existe déjà ailleurs (<code>src/components/atlas/Calendrier.tsx</code>, le choix des dates du devis) ; le lot regardera si les deux se fondent, sans l'élargir d'office.</li>
 <li><strong>La règle du geste</strong> (premier toucher, second toucher, jour avant le début) ira dans <code>src/lib/jours-d-ecole.ts</code>, fonction pure éprouvée sans navigateur, à côté de <code>basculerUnJour</code>.</li>
 <li><strong>Les jours passés, le week-end et le férié ne se touchent pas</strong>, comme dans <code>MoisDEcole</code> aujourd'hui (<code>FicheApprenti.tsx:372</code>) ; les saisir n'est plus possible par « Du » et « Au » non plus. La relecture (<code>relirePeriodesDEcole</code>) ne change pas.</li>
-<li>B seulement : un début touché sans fin, puis « Valider », compte pour un jour.</li>
+<li>Le lot en attente vit dans la fiche, pas dans le brouillon : rien n'entre dans les lignes avant « Ajouter », rien au planning avant « Valider ».</li>
+<li>Un début touché sans fin, puis « Ajouter » : un jour.</li>
 </ul>
 <h2 id="ce-que-la-correction-a-supprimé">Ce que la correction a supprimé</h2>
 <p>Rien : aucune ligne de <code>src/</code> n'a bougé, c'est une planche. Le code supprimera les deux <code>&lt;input type="date"&gt;</code> de <code>LignePeriode</code>.</p>
 <h2 id="les-contrôles">Les contrôles</h2>
+<ul>
+<li>Sa séquence jouée sur « A, plusieurs d'un coup » : 8, 15, 25, 29 janvier, puis « Ajouter les 2 périodes » : deux lignes, 08/01 au 15/01 et 25/01 au 29/01, le mois refermé. 3 février touché puis retouché : retiré. Un jour déjà enregistré touché : rien. Un jour seul puis « Ajouter » : 20/01 au 20/01. « Au » corrigé : 14/01. « Sur le calendrier » montre le même brouillon.</li>
+</ul>
 <ul>
 <li><code>node scripts/planche-figee/parcourir.mjs</code> : 0 geste sans mot ni réponse, aucune erreur.</li>
 <li>Parcours joué (Playwright, 390 px) : A écrit 11/01/2027 puis 15/01/2027 et se referme ; 27, puis 20 (avant), puis 20 : une période d'un jour, le 20 ; B : 25 puis 29 ajoute 25 au 29, toucher le 13 coupe 11-15 en 11-12 et 14-15 ; la croix retire une ligne ; aucune erreur dans la page.</li>
 </ul>
 <h2 id="ce-qui-reste-ouvert-et-qui-le-tranche">Ce qui reste ouvert, et qui le tranche</h2>
 <ul>
-<li><strong>Lui</strong> : A, B, ou autre chose.</li>
+<li><strong>Lui</strong> : la variante « A, plusieurs d'un coup » telle que posée, pour qu'elle soit codée.</li>
 <li><strong>Lui</strong> : les absences d'Équipe ont le même « Du », « Au » à deux calendriers (<code>src/app/reglages/AbsencesEquipe.tsx:407</code> et <code>:420</code>). Même geste là aussi ?</li>
 </ul>
 </main>

@@ -8,7 +8,7 @@ Format : le plus récent en tête.
 ---
 ## 2026-12-25
 
-- **Planche « Du, Au : un seul calendrier »** (sa demande du 25 décembre : *« sur le même calendrier sélectionner les dates de début et si je clique sur une autre date plus loin ça définit la date de fin, comme […] un billet d'avion aller retour »* ; `docs/lot-planche-ecole-du-au.md`). Sur la vraie fiche d'un apprenti : A, « Du » ou « Au » ouvre sous la ligne le mois de « Sur le calendrier », le premier jour touché écrit « Du », le suivant plus loin écrit « Au » ; B, le même geste aussi sur « Sur le calendrier ». Ce que ça évite : deux calendriers du téléphone pour une seule période, et un troisième dessin de mois. Rien dans `src/`.
+- **Planche « Du, Au : un seul calendrier »** (sa demande du 25 décembre : *« sur le même calendrier sélectionner les dates de début et si je clique sur une autre date plus loin ça définit la date de fin, comme […] un billet d'avion aller retour »* ; `docs/lot-planche-ecole-du-au.md`). Sur la vraie fiche d'un apprenti : A, « Du » ou « Au » ouvre sous la ligne le mois de « Sur le calendrier », le premier jour touché écrit « Du », le suivant plus loin écrit « Au » ; B, le même geste aussi sur « Sur le calendrier ». Puis sa réponse : A, mais plusieurs périodes d'un coup ; ajouté, « A, plusieurs d'un coup » : le mois reste ouvert, chaque paire de touchers fait une période, « Ajouter les 2 périodes » les pose ensemble. Ce que ça évite : deux calendriers du téléphone pour une seule période, et un troisième dessin de mois. Rien dans `src/`.
 
 ## 2026-12-24
 

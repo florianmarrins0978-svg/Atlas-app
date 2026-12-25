@@ -48,7 +48,7 @@ const PILOTE = `
   const numerique = (iso) => iso ? iso.slice(8) + "/" + iso.slice(5, 7) + "/" + iso.slice(0, 4) : "";
 
   // Le brouillon, commun aux deux vues : [premier, dernier] ; une date peut manquer.
-  const brouillons = { aujourdhui: [["", ""]], propose: [["", ""]] };
+  const brouillons = { aujourdhui: [["", ""]], propose: [["", ""]], plusieurs: [] };
   const joursDe = (periodes) => {
     const tous = new Set();
     periodes.forEach(([a, b]) => { if (!a || !b || b < a) return; for (let j = a; j <= b; j = lendemain(j)) if (ouvre(j)) tous.add(j); });
@@ -114,7 +114,10 @@ const PILOTE = `
   };
 
   // ─── « Par périodes », aujourd'hui et A ────────────────────────────────
-  const blocPeriodes = (nom, propose) => {
+  // \`plusieurs\` (sa réponse du 25 décembre) : « Ajouter une période » ouvre le
+  // mois, qui reste ouvert ; chaque paire de touchers fait une période, et
+  // « Ajouter » les pose toutes d'un coup.
+  const blocPeriodes = (nom, propose, cle = propose ? "propose" : "aujourdhui", plusieurs = false) => {
     const racine = document.querySelector('[data-planche="' + nom + '"] [data-atlas="jours-d-ecole"]');
     const liste = racine.querySelector('[data-atlas="periode-ecole"]').parentElement;
     const modeleLigne = liste.querySelector('[data-atlas="periode-ecole"]').cloneNode(true);
@@ -122,9 +125,12 @@ const PILOTE = `
     const ajouter = liste.querySelector('[data-atlas="ajouter-periode-ecole"]');
     ajouter.dataset.dit = "";
     let ouverte = -1, attend = "du", mois = PREMIER_MOIS;
-    const periodes = () => brouillons[propose ? "propose" : "aujourdhui"];
+    const periodes = () => brouillons[cle];
+    let lot = null, moisLot = PREMIER_MOIS;
+    const dansLot = (j) => lot.findIndex(([a, b]) => j === a || (b && j >= a && j <= b));
     const dessiner = () => {
       liste.querySelectorAll('[data-atlas="periode-ecole"], [data-planche-mois]').forEach((n) => n.remove());
+      periodes().sort((x, y) => ((x[0] || "9") < (y[0] || "9") ? -1 : 1));
       periodes().forEach((p, i) => {
         const l = modeleLigne.cloneNode(true);
         const [du, au] = l.querySelectorAll("input");
@@ -149,6 +155,7 @@ const PILOTE = `
               e.preventDefault(); e.stopPropagation();
               attend = quoi === "au" && !p[0] ? "du" : quoi;
               ouverte = ouverte === i && attend === quoi ? -1 : i;
+              lot = null;
               mois = (p[k] || p[0] || AUJOURDHUI).slice(0, 7);
               if (mois < PREMIER_MOIS) mois = PREMIER_MOIS;
               dessiner();
@@ -179,9 +186,55 @@ const PILOTE = `
           grille(hote, etat);
         }
       });
+      if (lot) {
+        const hote = document.createElement("div");
+        hote.setAttribute("data-planche-mois", "");
+        hote.className = "pb-3 pt-3";
+        ajouter.parentElement.after(hote);
+        const deja = joursDe(periodes());
+        const etat = {
+          mois: moisLot,
+          peint: (j) => {
+            const k = dansLot(j);
+            if (k >= 0) return j === lot[k][0] || j === lot[k][1] ? "bout" : ouvre(j) ? "entre" : "";
+            return deja.has(j) ? "pris" : "";
+          },
+          toucher: (j) => {
+            moisLot = etat.mois;
+            if (deja.has(j)) return;
+            const k = dansLot(j);
+            const der = lot[lot.length - 1];
+            if (k >= 0) lot.splice(k, 1);
+            else if (der && !der[1] && j >= der[0]) der[1] = j;
+            else if (der && !der[1]) der[0] = j;
+            else lot.push([j, ""]);
+            dessiner();
+          },
+        };
+        // Le mois dans sa propre boîte : changer de mois ne doit pas emporter « Ajouter ».
+        const boite = document.createElement("div");
+        hote.append(boite);
+        grille(boite, etat);
+        const n = lot.length;
+        const poser = document.createElement("button");
+        poser.type = "button";
+        poser.dataset.atlas = "ajouter-les-periodes";
+        poser.dataset.dit = "";
+        poser.className = "mt-3 flex min-h-[52px] w-full items-center justify-center rounded-full border-0 text-[16px] font-semibold";
+        poser.setAttribute("style", "font-family: var(--font-body); background-color: var(--atlas-card, #faf9f5); color: var(--atlas-ink, #1c1c1a); box-shadow: inset 0 0 0 2px var(--atlas-rust, #2f3b2f);");
+        poser.textContent = n === 0 ? "Fermer" : n === 1 ? "Ajouter la période" : "Ajouter les " + n + " périodes";
+        poser.onclick = (e) => {
+          e.stopPropagation();
+          lot.forEach(([a, b]) => periodes().push([a, b || a]));
+          lot = null;
+          dessiner();
+        };
+        hote.append(poser);
+      }
     };
     ajouter.onclick = (e) => {
       e.stopPropagation();
+      if (plusieurs) { if (lot) { lot = null; } else { lot = []; ouverte = -1; moisLot = PREMIER_MOIS; } dessiner(); return; }
       periodes().push(["", ""]);
       if (propose) { ouverte = periodes().length - 1; attend = "du"; mois = PREMIER_MOIS; }
       dessiner();
@@ -190,12 +243,12 @@ const PILOTE = `
   };
 
   // ─── « Sur le calendrier », aujourd'hui et B ───────────────────────────
-  const blocCalendrier = (nom, propose) => {
+  const blocCalendrier = (nom, propose, cle = propose ? "propose" : "aujourdhui") => {
     const racine = document.querySelector('[data-planche="' + nom + '"] [data-atlas="jours-d-ecole"]');
     const hote = racine.querySelector('[data-atlas="grille-jours-d-ecole"]').parentElement;
     let depart = null;
     const etat = { mois: PREMIER_MOIS };
-    const periodes = () => brouillons[propose ? "propose" : "aujourdhui"];
+    const periodes = () => brouillons[cle];
     const remplacer = (nouvelles) => { const b = periodes(); const reste = enCours(b); b.length = 0; b.push(...nouvelles, ...reste); };
     etat.peint = (j) => j === depart ? "bout" : joursDe(periodes()).has(j) ? "pris" : "";
     etat.toucher = (j) => {
@@ -218,6 +271,8 @@ const PILOTE = `
   const dessins = {
     "periodes-aujourdhui": blocPeriodes("periodes-aujourdhui", false),
     "periodes-a": blocPeriodes("periodes-a", true),
+    "periodes-a2": blocPeriodes("periodes-a2", true, "plusieurs", true),
+    "calendrier-a2": blocCalendrier("calendrier-a2", false, "plusieurs"),
     "calendrier-aujourdhui": blocCalendrier("calendrier-aujourdhui", false),
     "calendrier-b": blocCalendrier("calendrier-b", true),
   };
@@ -236,8 +291,10 @@ await composer({
   surtitre: "La fiche d’un apprenti",
   sortie,
   etats: [
+    { nom: "periodes-a2", etape: "periodes-aujourdhui", corps: etats.periodes },
     { nom: "periodes-aujourdhui", corps: etats.periodes },
     { nom: "periodes-a", etape: "periodes-aujourdhui", corps: etats.periodes },
+    { nom: "calendrier-a2", etape: "periodes-aujourdhui", corps: etats.calendrier },
     { nom: "calendrier-aujourdhui", corps: etats.calendrier },
     { nom: "calendrier-b", etape: "calendrier-aujourdhui", corps: etats.calendrier },
   ],
@@ -251,6 +308,12 @@ await composer({
           va: "periodes-a",
           mot: "A, un seul calendrier",
           dit: "« Du » ou « Au » ouvre le mois sous la ligne. Le premier jour touché est « Du », le suivant plus loin est « Au », et le mois se referme. Un jour avant « Du » le remplace ; le même jour deux fois : un seul jour.",
+        },
+        {
+          va: "periodes-a2",
+          mot: "A, plusieurs d’un coup",
+          sous: ["calendrier-a2"],
+          dit: "Votre choix, avec votre réponse : « Ajouter une période » ouvre le mois, qui reste ouvert. En janvier, touchez le 8 puis le 15, le 25 puis le 29 : deux périodes. « Ajouter les 2 périodes » les pose d’un coup. Un jour d’une période en attente, touché, la retire. « Du » ou « Au » d’une ligne corrige ses deux dates. « Sur le calendrier » ne change pas.",
         },
       ],
     },
@@ -269,7 +332,7 @@ await composer({
   ],
   retouches: (etat) => {
     // Les boutons de vue mènent à l'autre vue de la même variante.
-    const vues = { "periodes-aujourdhui": "calendrier-aujourdhui", "periodes-a": "calendrier-b", "calendrier-aujourdhui": "periodes-aujourdhui", "calendrier-b": "periodes-a" };
+    const vues = { "periodes-a2": "calendrier-a2", "calendrier-a2": "periodes-a2", "periodes-aujourdhui": "calendrier-aujourdhui", "periodes-a": "calendrier-b", "calendrier-aujourdhui": "periodes-aujourdhui", "calendrier-b": "periodes-a" };
     for (const [nom, autre] of Object.entries(vues)) {
       const e = etat(nom);
       const bouton = e.querySelector(nom.startsWith("periodes") ? '[data-atlas="vue-calendrier"]' : '[data-atlas="vue-periodes"]');
