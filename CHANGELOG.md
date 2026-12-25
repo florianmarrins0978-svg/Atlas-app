@@ -6,6 +6,10 @@ ajustements de test ne figurent pas ici : `git log` les porte déjà.
 Format : le plus récent en tête.
 
 ---
+## 2026-12-25
+
+- **Planche « Du, Au : un seul calendrier »** (sa demande du 25 décembre : *« sur le même calendrier sélectionner les dates de début et si je clique sur une autre date plus loin ça définit la date de fin, comme […] un billet d'avion aller retour »* ; `docs/lot-planche-ecole-du-au.md`). Sur la vraie fiche d'un apprenti : A, « Du » ou « Au » ouvre sous la ligne le mois de « Sur le calendrier », le premier jour touché écrit « Du », le suivant plus loin écrit « Au » ; B, le même geste aussi sur « Sur le calendrier ». Ce que ça évite : deux calendriers du téléphone pour une seule période, et un troisième dessin de mois. Rien dans `src/`.
+
 ## 2026-12-24
 
 - **L'écran répond au doigt, et la base n'est plus interrogée pour rien** (sa plainte : *« Les écran vos client et quand je clique sur un client [...] Ma tva mon comptable hyper lent, Réglage casi toutes les catégorie »*, puis *« Pas de doublon pas de rustine tout corriger à la racine »* ; `docs/lot-ecrans-sans-ceremonie.md`, `ARCHITECTURE.md` §768). Sur la fiche d'un client, Ma TVA, Mon comptable et 27 autres dossiers d'écrans, l'écran d'avant restait figé sous son doigt toute la réponse du serveur : un écran d'attente n'enveloppe que son dossier, il en manquait 30 (de 198 à 281 ms à environ 40 ms ici). Son adhésion se revérifiait à chaque lecture : une fois par rendu (Ma TVA, 46 vérifications tombées à 6). La fiche client lit en une transaction et n'attend plus l'Urssaf ; le devis lit ses lignes ensemble, et non plus l'une après l'autre (264 à 288 ms devenus 169 à 191 ms sur quatre lignes). Les suites navigateur attendent l'écran, et non plus la seule adresse. Le tableur d'un fournisseur dit « Télécharger », puisqu'il se range. Évite : un toucher qui semble ne rien faire, et des allers vers la base qui coûtent environ 4 ms chacun en ligne.
