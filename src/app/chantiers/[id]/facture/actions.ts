@@ -53,8 +53,8 @@ import { faireUnAvoir } from "@/server/repositories/avoirs";
 import { faireLaFactureDAcompte, preparerLienFactureDAcompte } from "@/server/repositories/factures-d-acompte";
 import { declarerNonPayee } from "@/server/repositories/factures-non-payees";
 import type { MoyenDePaiement, MoyenPropose } from "@/lib/acomptes-facture";
-import type { ChoixDeMainOeuvre } from "@/lib/feuille-main-oeuvre";
-import { ligneDuChoix } from "@/server/chiffrage/main-oeuvre-choisie";
+import { mainDoeuvreAdditionnee, type ChoixDeMainOeuvre } from "@/lib/feuille-main-oeuvre";
+import { lignesDesChoix } from "@/server/chiffrage/main-oeuvre-choisie";
 import { jourIso } from "@/lib/jour";
 import { logger } from "@/server/logger";
 import { phraseDesManques, type Manque } from "@/lib/mentions-manquantes";
@@ -650,7 +650,7 @@ export async function majMainDoeuvreFactureAction(
  * La main d'œuvre de sa feuille, posée sur la facture — la feuille du devis,
  * montée sur « Remplir la facture » et « Travaux en plus » le 4 novembre 2026.
  *
- * **Elle reçoit un CHOIX, jamais un prix** : `ligneDuChoix` le recalcule sur
+ * **Elle reçoit des CHOIX, jamais un prix** : `ligneDuChoix` les recalcule sur
  * ses prix et ses marges lus en base, la fonction même du devis. Ce que
  * l'écran reçoit, c'est la ligne posée et « dont » tel que la base l'a
  * retenu : il ne déduit rien de son côté.
@@ -675,14 +675,17 @@ export type ResultatMainDoeuvreAjoutee =
 export async function ajouterMainDoeuvreDeFactureAction(
   factureId: string,
   taux: string | null,
-  choix: ChoixDeMainOeuvre
+  /** Son équipe et ses partenaires, additionnés sur une ligne (sa demande du 25 décembre 2026). */
+  choix: readonly ChoixDeMainOeuvre[]
 ): Promise<ResultatMainDoeuvreAjoutee> {
   const ctx = await getCurrentCtx();
   await exigerFacturation(ctx, "ajouter une main d'œuvre à la facture");
   try {
-    const ligne = await ligneDuChoix(ctx, choix);
-    if ("raison" in ligne) return { succes: false, erreur: ligne.raison };
-    const r = await ajouterMainDoeuvreDeFacture(ctx, factureId, taux, ligne);
+    const lignes = await lignesDesChoix(ctx, Array.isArray(choix) ? choix : []);
+    if ("raison" in lignes) return { succes: false, erreur: lignes.raison };
+    const somme = mainDoeuvreAdditionnee(lignes);
+    if (!somme.ok) return { succes: false, erreur: somme.raison };
+    const r = await ajouterMainDoeuvreDeFacture(ctx, factureId, taux, somme.ligne);
     declarerLEcriture();
     if (!r.ok) return { succes: false, erreur: r.raison };
     const { id, libelle, quantite, unite, prixUnitaire, montant, tauxTva, supplement } = r.ligne;

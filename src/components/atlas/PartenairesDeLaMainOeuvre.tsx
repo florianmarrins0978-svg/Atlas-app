@@ -196,8 +196,20 @@ export function ListeDesPartenaires({
   );
 }
 
-/** Le partenaire pris : son nom, son prix, et la croix qui revient à son équipe. */
-export function PartenairePris({ prix, onRevenir }: { prix: PrixDePartenaire; onRevenir: () => void }) {
+/**
+ * Le partenaire pris : son nom, son prix, et sa croix. Sur la carte de la
+ * dictée, elle revient à son équipe ; dans la feuille du devis, où son équipe
+ * et ses partenaires s'additionnent (25 décembre 2026), elle le retire.
+ */
+export function PartenairePris({
+  prix,
+  onRevenir,
+  nomDeLaCroix = "Revenir à mon équipe",
+}: {
+  prix: PrixDePartenaire;
+  onRevenir: () => void;
+  nomDeLaCroix?: string;
+}) {
   return (
     <div
       className="flex items-center gap-2.5 rounded-[12px] py-2.5 pl-3 pr-2"
@@ -216,7 +228,7 @@ export function PartenairePris({ prix, onRevenir }: { prix: PrixDePartenaire; on
       <button
         type="button"
         onClick={onRevenir}
-        aria-label="Revenir à mon équipe"
+        aria-label={nomDeLaCroix}
         data-atlas="mo-revenir"
         className="grid h-11 w-11 flex-none place-items-center rounded-full"
         style={{ color: colors.inkSoft }}

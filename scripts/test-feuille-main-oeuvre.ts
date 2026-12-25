@@ -9,15 +9,13 @@
 import assert from "node:assert/strict";
 import {
   DUREES_MAIN_OEUVRE,
-  equipeDeSaLigne,
-  equipeDeSesParts,
-  estLaLigneDeSonEquipe,
   ligneDeSonEquipe,
+  mainDoeuvreAdditionnee,
+  morceauDeSaLigne,
   avecLaMarge,
   ligneDeSonPartenaire,
   mainOeuvreDUnPartenaire,
   montantDeLaMainOeuvre,
-  partDeSonEquipe,
   partenaireALEcran,
   partsAppliquees,
   prixDesPartenaires,
@@ -26,7 +24,6 @@ import {
   lireLaQuantiteTapee,
   quantiteTapee,
   rangDeLaDuree,
-  sansLaPartDeSonEquipe,
   seCompteEnHommes,
 } from "../src/lib/feuille-main-oeuvre";
 import { ecrireChoix, lireChoix, questionDeLaMainOeuvre } from "../src/lib/main-oeuvre-dictee";
@@ -415,55 +412,23 @@ cas("la question dit le total qu'elle partage, et se tait quand il n'y en a pas"
   assert.equal(questionDeLaMainOeuvre(null), "Où mettre la main d'œuvre ?");
 });
 
-// ── LA FEUILLE CHANGE LA LIGNE DE SON ÉQUIPE — sa planche du 18 novembre 2026 ──
-// Sa capture : « Main d'œuvre » posait une seconde ligne (2 400 € à côté des
-// 1 600 €). Sa réponse : la feuille CHANGE sa ligne, et se rouvre sur elle.
+// ── TOUT S'ADDITIONNE SUR UNE LIGNE — sa demande du 25 décembre 2026 ───────
+// « Si j'ajoute une main d'œuvre, je quitte puis je rajoute une main d'œuvre,
+// ça ne les additionne pas, il faut ! », et son équipe avec ses partenaires
+// dans le même geste, sur une seule ligne. La feuille (son total) et le
+// serveur (la ligne écrite) lisent `mainDoeuvreAdditionnee`.
 
-cas("la ligne de son équipe se reconnaît à ses jours d'homme, jamais celle d'un partenaire ni un travail", () => {
-  assert.equal(estLaLigneDeSonEquipe({ mainDoeuvre: true, unite: "jour/homme" }), true);
-  assert.equal(estLaLigneDeSonEquipe({ mainDoeuvre: true, unite: "jour" }), false, "un partenaire à la journée");
-  assert.equal(estLaLigneDeSonEquipe({ mainDoeuvre: true, unite: "h" }), false, "un partenaire à l'heure");
-  assert.equal(estLaLigneDeSonEquipe({ mainDoeuvre: false, unite: "jour/homme" }), false, "un travail");
-  assert.equal(estLaLigneDeSonEquipe({ mainDoeuvre: null, unite: null }), false);
-});
-
-cas("sa capture : 4 jour/homme à 400 €, dictés 2 hommes, la feuille se rouvre sur 2 hommes × 2 jours", () => {
-  assert.deepEqual(
-    equipeDeSaLigne({ quantite: "4.00", prixUnitaire: "400.00", aChiffrer: false, hommesMainDoeuvre: null }, { hommes: 2 }),
-    { hommes: 2, jours: 2, tarif: "400.00" }
-  );
-});
-
-cas("après « 3 hommes », sa ligne garde ses hommes : la feuille se rouvre sur 3 × 2, pas sur 2 × 3", () => {
-  assert.deepEqual(
-    equipeDeSaLigne({ quantite: "6.00", prixUnitaire: "400.00", aChiffrer: false, hommesMainDoeuvre: 3 }, { hommes: 2 }),
-    { hommes: 3, jours: 2, tarif: "400.00" }
-  );
-});
-
-cas("5 jour/homme tapés à la main, dictés 3 hommes : 1 homme × 5 jours, le total ne bouge pas", () => {
-  const e = equipeDeSaLigne({ quantite: "5", prixUnitaire: "400", aChiffrer: false, hommesMainDoeuvre: null }, { hommes: 3 });
-  assert.deepEqual(e, { hommes: 1, jours: 5, tarif: "400.00" });
-  assert.equal(ligneDeSonEquipe(e.hommes, e.jours, e.tarif).quantite, "5");
-});
-
-// Depuis les demi-journées (9 décembre 2026), 2 hommes dictés tombent sur un
-// cran : 2 × 2 jours ½, et toujours 5 jour/homme.
-cas("5 jour/homme, dictés 2 hommes : 2 hommes × 2 jours ½, le total ne bouge pas", () => {
-  const e = equipeDeSaLigne({ quantite: "5", prixUnitaire: "400", aChiffrer: false, hommesMainDoeuvre: null }, { hommes: 2 });
-  assert.deepEqual(e, { hommes: 2, jours: 2.5, tarif: "400.00" });
-  assert.equal(ligneDeSonEquipe(e.hommes, e.jours, e.tarif).quantite, "5");
-});
-
-cas("une ligne à chiffrer ne prête pas son zéro : la feuille reprend ses tarifs", () => {
-  assert.equal(equipeDeSaLigne({ quantite: "4", prixUnitaire: "0.00", aChiffrer: true, hommesMainDoeuvre: 2 }, { hommes: 2 }).tarif, null);
-});
-
-cas("sans dictée, une demi-journée d'un homme se relit telle quelle", () => {
-  assert.deepEqual(
-    equipeDeSaLigne({ quantite: "0.50", prixUnitaire: "400", aChiffrer: false, hommesMainDoeuvre: null }, { hommes: null }),
-    { hommes: 1, jours: 0.5, tarif: "400.00" }
-  );
+cas("sa ligne posée se lit en morceau : à chiffrer sans prix, ses hommes gardés, jamais inventés", () => {
+  assert.deepEqual(morceauDeSaLigne({ quantite: "4", prixUnitaire: "400.00", unite: "jour/homme", hommesMainDoeuvre: 2 }), {
+    libelle: "",
+    quantite: "4",
+    unite: "jour/homme",
+    prixUnitaire: "400.00",
+    hommes: 2,
+  });
+  const aChiffrer = morceauDeSaLigne({ libelle: "Main d’œuvre", quantite: "1", prixUnitaire: "0.00", unite: "forfait", aChiffrer: true, hommesMainDoeuvre: null });
+  assert.equal(aChiffrer.prixUnitaire, null, "son zéro à chiffrer serait lu comme un prix");
+  assert.ok(!("hommes" in aChiffrer), "des hommes inventés");
 });
 
 cas("la ligne de son équipe dit ses hommes, celle d'un partenaire n'en a pas", () => {
@@ -471,52 +436,55 @@ cas("la ligne de son équipe dit ses hommes, celle d'un partenaire n'en a pas", 
   assert.equal(ligneDeSonPartenaire(prixDesPartenaires([candidat({})], { materiel: null, mainOeuvre: "1.20" })[0], 2).hommes, undefined);
 });
 
-// **Une seule forme par TVA** (`ARCHITECTURE.md` §596) : la part de son équipe
-// sort d'un travail quand elle change de forme, celle d'un partenaire reste.
-cas("sa part, posée puis retirée, rend le travail à son prix d'avant, au centime", () => {
-  // 150 € sur 7 m² à 18 € : 149,99 € posés (le prix n'a que deux décimales).
-  const [posee] = partsAppliquees([{ id: "t", quantite: "7", prixUnitaire: "18.00", partMainDoeuvre: null }], { t: "150" });
-  const sans = sansLaPartDeSonEquipe({ quantite: "7", montant: posee.montant, partMainDoeuvre: posee.partMainDoeuvre, joursMainDoeuvre: "0.375" });
-  assert.deepEqual(sans, { prixUnitaire: "18.00", montant: "126.00" });
-});
+const deLaLigne = (r: ReturnType<typeof mainDoeuvreAdditionnee>) =>
+  r.ok ? { quantite: r.ligne.quantite, unite: r.ligne.unite, prix: r.ligne.prixUnitaire, montant: montantDeLaMainOeuvre(r.ligne), hommes: r.ligne.hommes } : r.raison;
 
-cas("une part sans jours d'homme (partenaire, mêlée, d'avant 0173) n'est pas la sienne : elle reste", () => {
-  assert.equal(partDeSonEquipe({ partMainDoeuvre: "1080.00", joursMainDoeuvre: null }), null);
-  assert.equal(sansLaPartDeSonEquipe({ quantite: "50", montant: "1830.00", partMainDoeuvre: "1080.00", joursMainDoeuvre: null }), null);
-  assert.equal(partDeSonEquipe({ partMainDoeuvre: null, joursMainDoeuvre: "6" }), null, "sans part, il n'y a rien à retirer");
-  assert.equal(partDeSonEquipe({ partMainDoeuvre: "2400.00", joursMainDoeuvre: "6.000000" })?.toFixed(2), "2400.00");
-});
-
-// **Répartie, la feuille se rouvre sur ses parts** (sa planche du 20 novembre 2026).
-cas("ses parts redisent son équipe : 2 hommes × 2 jours à 280 €, chaque travail avec la sienne", () => {
-  const travaux = [
-    { id: "taille", partMainDoeuvre: "560.00", joursMainDoeuvre: "2.000000" },
-    { id: "broyage", partMainDoeuvre: "560.00", joursMainDoeuvre: "2.000000" },
-    { id: "sans", partMainDoeuvre: null, joursMainDoeuvre: null },
-  ];
-  assert.deepEqual(equipeDeSesParts(travaux, { hommes: 2 }), {
-    hommes: 2,
-    jours: 2,
-    tarif: "280.00",
-    parts: { taille: 560, broyage: 560 },
+cas("sa ligne de 3 jour/homme, plus 1 homme × 1 jour au même prix : 4 jour/homme, 1 600 €", () => {
+  const sienne = { libelle: "Main d’œuvre", quantite: "3", unite: "jour/homme", prixUnitaire: "400.00", hommes: 1 };
+  assert.deepEqual(deLaLigne(mainDoeuvreAdditionnee([sienne, ligneDeSonEquipe(1, 1, "400")])), {
+    quantite: "4",
+    unite: "jour/homme",
+    prix: "400.00",
+    montant: "1600.00",
+    hommes: 1,
   });
 });
 
-cas("des parts arrondies au centime retombent sur le compteur", () => {
-  // 1 120 € au prorata : 746,67 € et 373,33 €, soit 2,666679 et 1,333321 jours.
-  const r = equipeDeSesParts(
-    [
-      { id: "a", partMainDoeuvre: "746.67", joursMainDoeuvre: "2.666679" },
-      { id: "b", partMainDoeuvre: "373.33", joursMainDoeuvre: "1.333321" },
-    ],
-    { hommes: 2 }
-  );
-  assert.deepEqual({ hommes: r?.hommes, jours: r?.jours, tarif: r?.tarif }, { hommes: 2, jours: 2, tarif: "280.00" });
+cas("son équipe et 2 gars d'un partenaire 1,5 jour : les jours s'additionnent, au prix qui rend la somme", () => {
+  const morin = avecLaMarge(prixDesPartenaires([candidat({ prixHt: "300" })], { materiel: null, mainOeuvre: null })[0], "1.20");
+  const partenaire = mainOeuvreDUnPartenaire(morin, 1.5, 2).ligne; // 3 jours à 360 €, 1 080 €
+  assert.deepEqual(deLaLigne(mainDoeuvreAdditionnee([ligneDeSonEquipe(1, 2, "400"), partenaire])), {
+    quantite: "5",
+    unite: "jour/homme",
+    prix: "376.00",
+    montant: "1880.00",
+    hommes: undefined,
+  });
 });
 
-cas("sans part de son équipe (rien, ou un partenaire), la feuille repart de sa dictée", () => {
-  assert.equal(equipeDeSesParts([], { hommes: 2 }), null);
-  assert.equal(equipeDeSesParts([{ id: "p", partMainDoeuvre: "1080.00", joursMainDoeuvre: null }], { hommes: 2 }), null);
+cas("un prix moyen qui ne rend pas la somme au centime : 1 forfait au total exact", () => {
+  // 3 × 400 € + 1,5 × 333,33 € = 1 700 € ; 1 700 / 4,5 = 377,78, qui ferait 1 700,01 €.
+  const r = mainDoeuvreAdditionnee([
+    ligneDeSonEquipe(3, 1, "400"),
+    { libelle: "Main d’œuvre", quantite: "1.5", unite: "journée", prixUnitaire: "333.33" },
+  ]);
+  assert.deepEqual(deLaLigne(r), { quantite: "1", unite: "forfait", prix: "1700.00", montant: "1700.00", hommes: undefined });
+});
+
+cas("des heures mêlées à ses jours : 1 forfait, au total exact", () => {
+  const r = mainDoeuvreAdditionnee([
+    ligneDeSonEquipe(2, 1, "400"),
+    { libelle: "Main d’œuvre", quantite: "3", unite: "h", prixUnitaire: "60.00" },
+  ]);
+  assert.deepEqual(deLaLigne(r), { quantite: "1", unite: "forfait", prix: "980.00", montant: "980.00", hommes: undefined });
+});
+
+cas("un morceau à chiffrer ne s'additionne pas, seul il passe tel quel", () => {
+  const aChiffrer = ligneDeSonEquipe(2, 1, null);
+  assert.match(String(deLaLigne(mainDoeuvreAdditionnee([aChiffrer, ligneDeSonEquipe(1, 1, "400")]))), /à chiffrer ne s’additionne pas/);
+  const seul = mainDoeuvreAdditionnee([aChiffrer]);
+  assert.ok(seul.ok && seul.ligne.prixUnitaire === null && seul.ligne.quantite === "2");
+  assert.equal(mainDoeuvreAdditionnee([]).ok, false);
 });
 
 console.log(`\n${echecs === 0 ? "✅" : "❌"} La feuille de la main d'œuvre — ${echecs} échec(s).`);

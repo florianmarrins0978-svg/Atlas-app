@@ -35,14 +35,16 @@ export async function oublierLeChoixDeMainOeuvre(
  */
 export async function poserUneJourneeA(page: Page, prix: string): Promise<void> {
   await page.locator('[data-atlas="feuille-mo"]').waitFor();
-  const moinsHommes = page.locator('[data-atlas="mo-hommes-moins"]');
+  // Le bloc de son équipe : un partenaire choisi a ses propres compteurs.
+  const equipe = page.locator('[data-atlas="mo-equipe"]');
+  const moinsHommes = equipe.locator('[data-atlas="mo-hommes-moins"]');
   while (await moinsHommes.isEnabled()) await moinsHommes.click();
-  const duree = page.locator('[data-atlas="mo-duree"]');
+  const duree = equipe.locator('[data-atlas="mo-duree"]');
   for (let essai = 0; essai < 400; essai++) {
     const lue = ((await duree.textContent()) ?? "").trim();
     if (lue === "1 journée") break;
-    await page.click(lue.startsWith("½") ? '[data-atlas="mo-duree-plus"]' : '[data-atlas="mo-duree-moins"]');
+    await equipe.locator(lue.startsWith("½") ? '[data-atlas="mo-duree-plus"]' : '[data-atlas="mo-duree-moins"]').click();
   }
-  await page.fill('[data-atlas="mo-tarif"]', prix);
+  await equipe.locator('[data-atlas="mo-tarif"]').fill(prix);
   await page.click('[data-atlas="mo-valider"]');
 }

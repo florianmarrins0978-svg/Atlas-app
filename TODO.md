@@ -433,6 +433,15 @@ Vu pendant le lot « aucun oubli » (`docs/lot-aucun-oubli.md`, ce qui reste ouv
 | ~~à jouer, sur son « oui »~~ | ~~une 2ᵉ batterie~~ : **jouée le 16 décembre au soir** : 721 sur 721 suites base, 248 sur 249 navigateur, connexion derrière un proxy. Le rouge, `test-placer-mon-logo-e2e`, est celui de l'entrée ci-dessous : vert rejoué sur `main` puis sur le lot (`verifier-rouge-prealable.ts`) |
 | non reproduit | `test-telecharger-document-e2e` rouge une fois sur sept le 16 décembre ; rejoué 70 fois le 17 décembre sans tomber : voir l'entrée de ses quatre points, en tête |
 
+## ⏳ TOUTE SA MAIN D'ŒUVRE S'ADDITIONNE, SUR UNE SEULE LIGNE (25 décembre 2026) : CODÉ, PAS SUR `main`
+
+`ARCHITECTURE.md` §769, `docs/lot-main-oeuvre-s-additionne.md`.
+
+| | |
+|---|---|
+| à jouer | `npm run verifier:avant-livraison` (niveau 3, devis et argent), sur son oui, puis `main` |
+| à lui demander | un devis d'avant qui porte déjà deux lignes de main d'œuvre (sa capture du 25) : ce qui s'ajoute va sur la première, la seconde reste. Les regrouper d'office toucherait ses devis existants ; à lui de dire si l'appui « Ajouter » doit aussi fondre les autres lignes de main d'œuvre de la même TVA |
+
 ## ⏳ LE DEVIS : TVA ET MAIN D'ŒUVRE DES PARTENAIRES (16 décembre 2026) : CODÉ, DANS LA BATTERIE DES TROIS LOTS
 
 `ARCHITECTURE.md` §711, `docs/lot-devis-tva-et-main-d-oeuvre.md`.

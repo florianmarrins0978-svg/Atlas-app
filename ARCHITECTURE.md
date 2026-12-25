@@ -37703,6 +37703,8 @@ Migrations 0182 et 0183, expand seul. Suites : `test-devis-signe-pdf`, `test-dev
 
 ## §591 : La feuille « Main d'œuvre » change la ligne de son équipe
 
+**Remplacé le 25 décembre 2026 par §769** : sa main d'œuvre s'additionne sur une seule ligne ; ce qui suit raconte le chemin.
+
 *18 novembre 2026, sa capture : un devis préparé « sur une ligne » portait sa main d'œuvre (2 hommes × 2 jours, 4 jour/homme, 1 600 €) ; « Main d'œuvre » pour ajouter un homme posait une seconde ligne de 2 400 € à côté. Ses mots : « ça devrait juste s'ajouter ». Sa réponse : « changer ma ligne », une seule ligne à 3 hommes × 2 jours. Planche : `appli/soignee/devis-main-d-oeuvre-change-sa-ligne.html`.*
 
 **D'où venait la seconde ligne.** La feuille ne connaissait que la dictée (`donneesDeLaMainOeuvre`) et l'action appelait toujours `ajouterLignePrix`. La dictée, la feuille, ses partenaires et la répartition posaient chacun de la main d'œuvre sans savoir que les autres existaient.
@@ -37874,6 +37876,8 @@ de démonstration : deux lignes dictées portent leur fournisseur à l'écran, l
 PDF du même devis n'en nomme aucun.
 
 ## §596 : La main d'œuvre de son équipe n'a qu'une forme par TVA, sa ligne ou ses parts
+
+**Remplacé le 25 décembre 2026 par §769** : sa main d'œuvre s'additionne sur une seule ligne ; ce qui suit raconte le chemin.
 
 *20 novembre 2026, sur son « oui corrige les 2 défauts ». Les deux rencontres relevées en codant §591.*
 
@@ -45021,3 +45025,24 @@ la main) ; dans Next, c'est `test-essai-e2e`, par la porte d'entrée.
 **La fiche client** lit dans `lireLEcran` (ses lectures s'enchaînaient) et relit
 l'Urssaf après la réponse (`after()`) : l'écran attendait jusqu'à quatre secondes.
 
+
+## §769 : Toute sa main d'œuvre s'additionne, sur une seule ligne
+
+*25 décembre 2026, sa capture (deux lignes « Main d’œuvre » en jour/homme) et sa demande : « Si j'ajoute une main d'œuvre, je quitte puis je rajoute une main d'œuvre ça ne les additionne pas, il faut ! Et je dois pouvoir cliquer sur la main d'œuvre 2 jour 1 homme, puis passer sur mes partenaires, sélectionner leur prix, ajouter par exemple 2 gars 1 journée ou 1,5 journée et que tout s'additionne avant de cliquer sur ajouter. Ensuite que tout soit additionné sur une seule ligne main d'œuvre. » `docs/lot-main-oeuvre-s-additionne.md`.*
+
+Elle remplace la planche du 18 novembre 2026 (§591 : la feuille rouverte CHANGEAIT la ligne de son équipe, un partenaire posait la sienne) et §596 (une seule forme par TVA, la part de son équipe qui sortait des travaux). Le 18 novembre déjà, ses mots étaient *« ça devrait juste s'ajouter »* ; le bouton disait « Ajouter » et remplaçait.
+
+| Décision | Pourquoi |
+|---|---|
+| une seule règle d'addition, pure (`mainDoeuvreAdditionnee`, `src/lib/feuille-main-oeuvre.ts`), lue par la feuille (son total) et par le serveur (la ligne écrite) | le chiffre montré avant l'appui est le chiffre posé |
+| que du temps d'homme (jour/homme, partenaire à la journée) : des jour/homme, au prix moyen **s'il rend la somme au centime** ; sinon, et dès qu'une heure ou un m² s'y mêle, 1 forfait au total exact | un prix moyen arrondi ferait payer un centime que personne n'a vu ; des heures ne s'additionnent pas à des jours |
+| un morceau à chiffrer ne s'additionne pas, et le dit ; seul, il passe à chiffrer comme avant | son zéro se lirait gratuit, et rien ne permet d'inventer son prix |
+| la ligne de main d'œuvre d'une TVA, c'est `main_doeuvre` vrai, quelle que soit son unité ; le serveur la relit dans la même écriture (`ajouterALaLigneDeMainDoeuvre`) et garde son libellé | passée au forfait ou renommée, c'est toujours sa ligne ; l'écran a pu vieillir |
+| la feuille repart de sa dictée à chaque ouverture, montre « Déjà sur votre ligne » et l'ajoute au total | rouverte sur sa ligne puis ajoutée, elle la compterait deux fois ; la ligne se corrige à ses cases sur le devis |
+| son équipe et chaque partenaire pris restent réglés côte à côte, chacun sa croix (`SonPartenaire`) ; un partenaire à la journée a sa propre durée | son geste : 2 jours 1 homme, puis 2 gars 1,5 journée, additionnés avant l'appui |
+| « Répartis » ajoute ses parts à celles des travaux et laisse sa ligne | même règle : ajouter additionne ; `sesPartsDansLesTravaux`, `ecrireSansSaPart`, `equipeDeSaLigne`, `equipeDeSesParts`, `partDeSonEquipe`, `sansLaPartDeSonEquipe` et « Changer la main d’œuvre » sont supprimés |
+| rejouer la dictée ne pose jamais une seconde ligne de main d'œuvre à côté de la sienne (`ligneDejaAuDetail`) : toute ligne visée `main_doeuvre` retrouve la sienne, partenaire dicté compris ; `estLaLigneDeSonEquipe` est supprimée | passée au forfait, elle n'était plus reconnue ; renommée, un partenaire dicté avec son unité posait une seconde ligne (trouvé par la revue) ; la même main d'œuvre aurait compté deux fois |
+| la ligne déjà posée se lit en morceau par une seule fonction (`morceauDeSaLigne`), pour la feuille et pour le serveur | deux copies divergeaient sur ses hommes |
+| la facture monte la même feuille : ses morceaux s'additionnent sur la ligne qu'elle pose | `lignes_facture` n'a pas le drapeau : rien à quoi s'ajouter d'une fois sur l'autre (§459) |
+
+Contrôles : `test-feuille-main-oeuvre.ts` (la règle, ses cinq cas), `test-main-oeuvre-s-additionne-db.ts` (sous `atlas_app`, de sa dictée aux lignes en base), `test-proposition-au-detail.ts` (vu rouge sur l'ancien code), `test-main-oeuvre-dictee-db.ts` (« un partenaire dicté après sa ligne renommée », vu rouge sous l'ancienne garde), `test-feuille-main-oeuvre-e2e.ts` (son geste, par l'écran).

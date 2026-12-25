@@ -13,7 +13,7 @@ import { montantDeLaLigne } from "../../lib/montant-de-ligne";
 import { memeValeur } from "../../lib/hausse-du-devis";
 import { uniteAdmise } from "../../lib/unite-de-ligne";
 import { lireLeNombreTape, nombreDeLigneLu, type CaseDeLigne } from "../../lib/montant-ecrivable";
-import { estLaLigneDeSonEquipe, partsAppliquees, sansLaPartDeSonEquipe, type TravailRepris } from "../../lib/feuille-main-oeuvre";
+import { mainDoeuvreAdditionnee, morceauDeSaLigne, partsAppliquees, type LigneDeMainOeuvre, type TravailRepris } from "../../lib/feuille-main-oeuvre";
 import type { LienDeLaLigne } from "../../lib/reponses-sous-le-travail";
 import { sousFranchise } from "../../lib/franchise-tva";
 import { ecrituresDuGlisse, poserLaLigneGlissee, type PlaceDansLeDevis } from "../../lib/glisser-une-ligne";
@@ -194,8 +194,8 @@ export async function ajouterLignePrix(
 
 /**
  * Le corps d'`ajouterLignePrix`, dans la transaction qu'on lui donne : la
- * feuille « Main d'œuvre » pose la ligne de son équipe ET retire ses parts des
- * travaux d'un seul geste (`poserLaLigneDeSonEquipe`), ou rien ne s'écrit.
+ * feuille « Main d'œuvre » relit sa ligne et pose la somme dans la même
+ * écriture (`ajouterALaLigneDeMainDoeuvre`), ou rien ne s'écrit.
  */
 async function insererLigne(
   tx: DbOrTx,
@@ -275,7 +275,7 @@ type DonneesDeLigne = {
  * `seulement` ne doit pas pouvoir s'y glisser.
  */
 type DuServeur = {
-  /** Les hommes de son équipe, recalculés par la feuille (`poserLaLigneDeSonEquipe`). */
+  /** Les hommes de son équipe, recalculés par la feuille (`ajouterALaLigneDeMainDoeuvre`). */
   hommesMainDoeuvre?: number | null;
   /**
    * Le prix d'achat qui chiffre la ligne, en mots (migration 0188), posé
@@ -927,37 +927,18 @@ export async function poserLesPartsDeMainDoeuvre(
    * pour qu'un devis repris la reporte au prix du jour d'alors. `null` pour un
    * partenaire : ses jours ne se mesurent pas au prix du patron.
    */
-  prixJourHomme: string | null,
-  /**
-   * La ligne de SON équipe que cette répartition remplace (sa planche du
-   * 18 novembre 2026) : répartie, sa main d'œuvre entre dans le prix des
-   * travaux, et sa ligne laissée à côté la compterait deux fois. Elle part
-   * dans la même transaction que les parts, ou rien ne s'écrit.
-   */
-  remplace: string | null = null,
-  /**
-   * Les travaux de la TVA où il a appuyé, quand c'est SON équipe qui se
-   * répartit : la part qu'elle y a déjà en sort avant que la nouvelle entre
-   * (`sesPartsDansLesTravaux`). Répartir deux fois ne l'ajoute plus.
-   */
-  sesTravaux: readonly string[] = []
+  prixJourHomme: string | null
 ): Promise<
   | {
       ok: true;
       /** Chaque travail tel que posé, avec les jours d'homme de sa part : l'écran y reconnaît celle de son équipe. */
       lignes: (TravailRepris & { joursMainDoeuvre: string | null })[];
-      retiree: string | null;
-      sorties: TravailSansSaPart[];
     }
   | { ok: false; raison: string }
 > {
   const ids = Object.keys(parts);
   if (ids.length === 0) return { ok: false, raison: "Aucun travail ne reçoit de main d'œuvre." };
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
-    if (remplace !== null && !(await estEncoreSaLigne(tx, chantierId, remplace))) {
-      return { ok: false, raison: LIGNE_DE_SON_EQUIPE_PARTIE };
-    }
-    const sansSaPart = await sesPartsDansLesTravaux(tx, chantierId, sesTravaux);
     const lues = await tx
       .select()
       .from(lignesPrix)
@@ -968,16 +949,10 @@ export async function poserLesPartsDeMainDoeuvre(
     if (lues.some((l) => l.mainDoeuvre || !(Number(l.montant) > 0))) {
       return { ok: false, raison: "La main d'œuvre se répartit sur des travaux qui ont leur prix. Rechargez l'écran." };
     }
-    // Un travail qui portait déjà la part de son équipe repart du prix qu'il
-    // avait sans elle : la nouvelle la REMPLACE.
-    const base = (l: (typeof lues)[number]) => {
-      const sans = sansSaPart.get(l.id);
-      return sans
-        ? { prixUnitaire: sans.prixUnitaire, partMainDoeuvre: null, joursMainDoeuvre: null }
-        : { prixUnitaire: l.prixUnitaire, partMainDoeuvre: l.partMainDoeuvre, joursMainDoeuvre: l.joursMainDoeuvre };
-    };
+    // **Une main d'œuvre qui s'ajoute s'ADDITIONNE à la part qui y est déjà**
+    // (sa demande du 25 décembre 2026) : la part, ses jours, et le prix.
     const repris = partsAppliquees(
-      lues.map((l) => ({ id: l.id, quantite: l.quantite, prixUnitaire: base(l).prixUnitaire, partMainDoeuvre: base(l).partMainDoeuvre })),
+      lues.map((l) => ({ id: l.id, quantite: l.quantite, prixUnitaire: l.prixUnitaire, partMainDoeuvre: l.partMainDoeuvre })),
       parts
     );
     if (repris.some((r) => nombreDeLigneLu(r.montant) === null || nombreDeLigneLu(r.prixUnitaire) === null)) {
@@ -986,8 +961,7 @@ export async function poserLesPartsDeMainDoeuvre(
     const posees: (TravailRepris & { joursMainDoeuvre: string | null })[] = [];
     for (const r of repris) {
       const lue = lues.find((l) => l.id === r.id);
-      const avant = lue ? base(lue) : undefined;
-      const jours = joursDeLaPart(avant?.partMainDoeuvre ?? null, avant?.joursMainDoeuvre ?? null, r.partPosee, prixJourHomme);
+      const jours = joursDeLaPart(lue?.partMainDoeuvre ?? null, lue?.joursMainDoeuvre ?? null, r.partPosee, prixJourHomme);
       posees.push({ ...r, joursMainDoeuvre: jours });
       await tx
         .update(lignesPrix)
@@ -1007,129 +981,67 @@ export async function poserLesPartsDeMainDoeuvre(
         })
         .where(eq(lignesPrix.id, r.id));
     }
-    // Ceux qui ne reçoivent rien cette fois rendent quand même la sienne.
-    const sorties = [...sansSaPart.values()].filter((t) => !repris.some((r) => r.id === t.id));
-    for (const t of sorties) await ecrireSansSaPart(tx, t);
-    if (remplace !== null) await tx.delete(lignesPrix).where(eq(lignesPrix.id, remplace));
-    return { ok: true, lignes: posees, retiree: remplace, sorties };
+    return { ok: true, lignes: posees };
   });
 }
 
-const LIGNE_DE_SON_EQUIPE_PARTIE = "Votre ligne Main d’œuvre n’est plus sur le devis. Rechargez l’écran.";
-
-/** La ligne que l'écran désigne est-elle encore, en base, celle de son équipe sur ce chantier ? */
-async function estEncoreSaLigne(tx: DbOrTx, chantierId: string, id: string): Promise<boolean> {
-  const [sienne] = await tx
-    .select()
-    .from(lignesPrix)
-    .where(and(eq(lignesPrix.chantierId, chantierId), eq(lignesPrix.id, id)))
-    .limit(1);
-  return sienne !== undefined && estLaLigneDeSonEquipe(sienne);
-}
-
-/** Un travail rendu à son prix d'avant la part de son équipe. */
-export type TravailSansSaPart = { id: string; prixUnitaire: string; montant: string };
-
 /**
- * **La main d'œuvre de son équipe n'a qu'UNE forme par TVA : sa ligne, ou ses
- * parts dans les travaux** (`ARCHITECTURE.md` §596). Répartie, elle n'a plus de
- * ligne, et la feuille rouverte ne la voyait plus : la répartir encore
- * l'ajoutait à la première, la reposer sur une ligne la laissait aussi dans
- * les travaux. Deux fois la même main d'œuvre, sur un devis qui part.
+ * **Toute sa main d'œuvre sur UNE ligne** (sa demande du 25 décembre 2026) :
+ * ce que la feuille « Main d'œuvre » ajoute s'ADDITIONNE à la ligne de main
+ * d'œuvre que l'écran désigne (`saLigne`), relue ICI dans la même écriture,
+ * par la règle que la feuille a montrée (`mainDoeuvreAdditionnee`). Sans
+ * elle, la ligne s'ajoute. Son libellé reste le sien : il a pu la renommer.
  *
- * L'écran désigne les travaux de la TVA où il a appuyé ; chacun se relit ici,
- * et n'en sort que la part de son équipe (`sansLaPartDeSonEquipe`) : celle
- * d'un partenaire reste où elle est.
+ * L'écran a pu vieillir : une ligne qui n'est plus, en base, une main
+ * d'œuvre de ce chantier se refuse en mots, et rien ne s'écrit.
  */
-async function sesPartsDansLesTravaux(
-  tx: DbOrTx,
-  chantierId: string,
-  sesTravaux: readonly string[]
-): Promise<Map<string, TravailSansSaPart>> {
-  if (sesTravaux.length === 0) return new Map();
-  const lues = await tx
-    .select()
-    .from(lignesPrix)
-    .where(and(eq(lignesPrix.chantierId, chantierId), inArray(lignesPrix.id, [...sesTravaux])));
-  return new Map(
-    lues.flatMap((l) => {
-      const sans = l.mainDoeuvre ? null : sansLaPartDeSonEquipe(l);
-      return sans ? [[l.id, { id: l.id, ...sans }] as const] : [];
-    })
-  );
-}
-
-async function ecrireSansSaPart(tx: DbOrTx, t: TravailSansSaPart) {
-  await tx
-    .update(lignesPrix)
-    .set({
-      prixUnitaire: t.prixUnitaire,
-      montant: t.montant,
-      partMainDoeuvre: null,
-      joursMainDoeuvre: null,
-      // Comme une part posée (plus haut) : un « Mettre à jour » suivant
-      // repartirait de l'ancien prix, part comprise.
-      prixAncien: null,
-      prixGrille: null,
-      partAncienne: null,
-      partGrille: null,
-      updatedAt: new Date(),
-    })
-    .where(eq(lignesPrix.id, t.id));
-}
-
-/**
- * La ligne de SON équipe que la feuille « Main d'œuvre » pose, sur la ligne
- * qu'elle avait (`remplace`) ou en ligne neuve, et ses parts qui sortent des
- * travaux (`sesTravaux`) : **un seul geste, ou rien ne s'écrit**. Une ligne
- * posée sans que ses parts sortent compterait sa main d'œuvre deux fois ; des
- * parts sorties sans la ligne la perdraient.
- */
-export async function poserLaLigneDeSonEquipe(
+export async function ajouterALaLigneDeMainDoeuvre(
   ctx: Ctx,
   chantierId: string,
-  ligne: {
-    libelle: string;
-    montant: string;
-    quantite: string;
-    prixUnitaire: string;
-    unite: string;
-    aChiffrer: boolean;
-    tauxTva: string | null;
-    hommes: number | null;
-  },
-  remplace: string | null,
-  sesTravaux: readonly string[]
+  morceaux: readonly LigneDeMainOeuvre[],
+  tauxTva: string | null,
+  saLigne: string | null
 ): Promise<
-  | { ok: true; ligne: typeof lignesPrix.$inferSelect; changee: boolean; sorties: TravailSansSaPart[] }
+  | { ok: true; ligne: typeof lignesPrix.$inferSelect; changee: boolean }
   | { ok: false; raison: string }
 > {
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
-    if (remplace !== null && !(await estEncoreSaLigne(tx, chantierId, remplace))) {
-      return { ok: false, raison: LIGNE_DE_SON_EQUIPE_PARTIE };
+    const [sienne] =
+      saLigne === null
+        ? [undefined]
+        : await tx
+            .select()
+            .from(lignesPrix)
+            .where(and(eq(lignesPrix.chantierId, chantierId), eq(lignesPrix.id, saLigne)))
+            .limit(1);
+    if (saLigne !== null && !sienne?.mainDoeuvre) {
+      return { ok: false, raison: "Votre ligne Main d’œuvre n’est plus sur le devis. Rechargez l’écran." };
     }
-    const sorties = [...(await sesPartsDansLesTravaux(tx, chantierId, sesTravaux)).values()];
-    for (const t of sorties) await ecrireSansSaPart(tx, t);
-    if (remplace !== null) {
-      // Son libellé reste le sien : il a pu la renommer au doigt.
+    const dejaLa: LigneDeMainOeuvre[] = sienne ? [morceauDeSaLigne(sienne)] : [];
+    const somme = mainDoeuvreAdditionnee([...dejaLa, ...morceaux]);
+    if (!somme.ok) return somme;
+    const ligne = somme.ligne;
+    const aChiffrer = ligne.prixUnitaire === null;
+    const prixUnitaire = ligne.prixUnitaire ?? "0.00";
+    if (sienne) {
       const changee = await reecrireLigne(
         tx,
-        remplace,
-        { quantite: ligne.quantite, prixUnitaire: ligne.prixUnitaire, aChiffrer: ligne.aChiffrer },
-        { hommesMainDoeuvre: ligne.hommes }
+        sienne.id,
+        { quantite: ligne.quantite, prixUnitaire, unite: ligne.unite, aChiffrer },
+        { hommesMainDoeuvre: ligne.hommes ?? null }
       );
-      return { ok: true, ligne: changee, changee: true, sorties };
+      return { ok: true, ligne: changee, changee: true };
     }
-    const creee = await insererLigne(tx, ctx, chantierId, ligne.libelle, ligne.montant, {
+    const creee = await insererLigne(tx, ctx, chantierId, ligne.libelle, aChiffrer ? "0.00" : montantDeLaLigne(ligne.quantite, prixUnitaire), {
       quantite: ligne.quantite,
-      prixUnitaire: ligne.prixUnitaire,
+      prixUnitaire,
       unite: ligne.unite,
-      aChiffrer: ligne.aChiffrer,
-      tauxTva: ligne.tauxTva,
+      aChiffrer,
+      tauxTva,
       mainDoeuvre: true,
-      hommesMainDoeuvre: ligne.hommes,
+      hommesMainDoeuvre: ligne.hommes ?? null,
     });
-    return { ok: true, ligne: creee, changee: false, sorties };
+    return { ok: true, ligne: creee, changee: false };
   });
 }
 

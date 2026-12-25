@@ -1,7 +1,8 @@
 "use client";
 
-import { useLayoutEffect, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import BottomSheet from "./BottomSheet";
+import IconeTrait from "./IconeTrait";
 import PrimaryButton from "./PrimaryButton";
 import RepartirLaMainOeuvre from "./RepartirLaMainOeuvre";
 import {
@@ -16,15 +17,15 @@ import { CompteurDeFeuille, RangDeFeuille } from "./RangDeLaFeuille";
 import { colors, font, voile } from "@/lib/design-tokens";
 import { enEuros } from "@/lib/euros";
 import { lireUnMontantTape } from "@/lib/import-tarifs";
-import { useCaseQuiRefuse } from "./useCaseQuiRefuse";
+import { useCaseQuiRefuse, useJusquAuGesteSuivant, type ApresUnRefus } from "./useCaseQuiRefuse";
 import { margeEnPourcent } from "@/lib/prix-achat";
 import {
   DUREES_MAIN_OEUVRE,
   aLaJournee,
-  equipeDeSaLigne,
-  equipeDeSesParts,
   ligneDeSonEquipe,
   lireLaQuantiteTapee,
+  mainDoeuvreAdditionnee,
+  morceauDeSaLigne,
   montantDeLaMainOeuvre,
   partenaireALEcran,
   quantiteTapee,
@@ -32,6 +33,7 @@ import {
   seCompteEnHommes,
   type ChoixDeMainOeuvre,
   type DonneesMainOeuvre,
+  type LigneDeMainOeuvre,
   type PrixDePartenaire,
 } from "@/lib/feuille-main-oeuvre";
 import { ecrireChoix, lireChoix, repartirMainOeuvre, type QuestionMainOeuvre } from "@/lib/main-oeuvre-dictee";
@@ -53,24 +55,27 @@ import { ecrireChoix, lireChoix, repartirMainOeuvre, type QuestionMainOeuvre } f
  * poser une ligne : ses lignes ne gardent pas de part de main d'œuvre
  * (`lignes_facture` n'a ni le drapeau ni la part, §459), il n'y a donc rien
  * à répartir, et « Où la mettre » ne s'y montre pas.
+ *
+ * **Tout s'additionne, sur une seule ligne** — sa demande du 25 décembre
+ * 2026 : *« je dois pouvoir cliquer sur la main d'œuvre 2 jours 1 homme, puis
+ * passer sur mes partenaires, sélectionner leur prix, ajouter par exemple
+ * 2 gars 1 journée ou 1,5 journée, et que tout s'additionne avant de cliquer
+ * sur ajouter »*. Son équipe et chaque partenaire pris restent réglés côte à
+ * côte, chacun avec sa croix ; le total les additionne, avec la ligne que la
+ * pièce porte déjà, par la règle que le serveur rejoue
+ * (`mainDoeuvreAdditionnee`). La feuille ne se rouvre donc plus sur cette
+ * ligne pour la changer (planche du 18 novembre 2026) : ce qu'elle ajoute
+ * s'y additionne. La ligne se corrige sur la pièce, à ses cases.
  */
 type Props = {
   ouverte: boolean;
   donnees: DonneesMainOeuvre;
   /**
-   * La ligne de son équipe déjà sur la pièce (sa planche du 18 novembre 2026) :
-   * la feuille s'ouvre sur elle, et « Ajouter la main d’œuvre » la change au
-   * lieu d'en poser une seconde. Absente (la facture, un devis sans elle) : la
-   * feuille repart de la dictée, et la ligne s'ajoute.
+   * La ligne de main d'œuvre déjà sur la pièce, dans la TVA où il a appuyé :
+   * ce que la feuille ajoute s'y additionne, et son total la compte. Absente
+   * (la facture, un devis sans elle) : la ligne s'ajoute.
    */
-  saLigne?: { quantite: string; prixUnitaire: string; aChiffrer?: boolean | null; hommesMainDoeuvre?: number | null };
-  /**
-   * Les travaux qui portent la part de son équipe, quand sa main d'œuvre est
-   * répartie (sa planche du 20 novembre 2026) : la feuille repart d'eux, sur
-   * « Répartis », et la CHANGE (`equipeDeSesParts`). Sans ligne ni parts,
-   * elle repart de sa dictée.
-   */
-  sesParts?: readonly { id: string; partMainDoeuvre?: string | null; joursMainDoeuvre?: string | null }[];
+  saLigne?: { quantite: string; prixUnitaire: string; unite?: string | null; aChiffrer?: boolean | null; hommesMainDoeuvre?: number | null };
   /**
    * La répartition, quand la pièce sait la garder (le devis) : les travaux de
    * la TVA où il a appuyé qui ont leur prix, et ce qui pose les parts.
@@ -79,15 +84,15 @@ type Props = {
   repartition?: {
     /** Avec ce que chaque ligne vaut déjà : sur une ligne, c'est le prix qu'elle garde. */
     travaux: readonly { id: string; libelle: string; montant: string }[];
-    onRepartir: (choix: ChoixDeMainOeuvre, parts: Record<string, number>) => void;
+    onRepartir: (choix: ChoixDeMainOeuvre[], parts: Record<string, number>) => void;
   };
-  onValider: (choix: ChoixDeMainOeuvre) => void;
+  onValider: (choix: ChoixDeMainOeuvre[]) => void;
   onFermer: () => void;
 };
 
 export default function FeuilleMainDoeuvre(props: Props) {
-  // Le contenu ne vit que feuille ouverte : chaque ouverture repart de sa
-  // ligne, sinon de la dictée et de ses tarifs, jamais d'un essai abandonné.
+  // Le contenu ne vit que feuille ouverte : chaque ouverture repart de la
+  // dictée et de ses tarifs, jamais d'un essai abandonné.
   return (
     <BottomSheet open={props.ouverte} onBackdropClick={props.onFermer}>
       <Contenu {...props} />
@@ -97,38 +102,32 @@ export default function FeuilleMainDoeuvre(props: Props) {
 
 const virgule = (n: number | string) => String(n).replace(".", ",");
 
-function Contenu({ donnees, saLigne, sesParts, repartition, onValider, onFermer }: Props) {
+/** Un partenaire pris dans la feuille, tel qu'il le règle. */
+type ReglageDuPartenaire = {
+  cle: string;
+  prix: PrixDePartenaire;
+  quantite: string;
+  /** Le cran de la durée, quand il se paie à la journée. */
+  rang: number;
+  hommes: number;
+  margeTapee: string;
+};
+
+function Contenu({ donnees, saLigne, repartition, onValider, onFermer }: Props) {
   const travaux = repartition?.travaux ?? [];
-  // Sa ligne d'abord : ce qu'il a déjà posé sur la pièce, puis la dictée.
-  // Sa ligne d'abord, puis ses parts dans les travaux : ce qu'il a déjà posé
-  // sur la pièce, sous l'une ou l'autre forme (`ARCHITECTURE.md` §596).
-  const [deSesParts] = useState(() =>
-    !saLigne && sesParts && sesParts.length > 0 ? equipeDeSesParts(sesParts, { hommes: donnees.hommes }) : null
-  );
-  const [depart] = useState(() => (saLigne ? equipeDeSaLigne(saLigne, { hommes: donnees.hommes }) : deSesParts));
-  const repris = deSesParts ? "Repris de vos travaux" : "Repris de votre ligne";
-  const tarifDeDepart = depart?.tarif ?? donnees.tarifJour;
   const [vue, setVue] = useState<"calcul" | "liste">("calcul");
-  const [qui, setQui] = useState<PrixDePartenaire | null>(null);
-  const [hommes, setHommes] = useState(depart?.hommes ?? Math.min(20, Math.max(1, donnees.hommes ?? 1)));
-  const [rang, setRang] = useState(rangDeLaDuree(depart?.jours ?? donnees.jours));
-  const [tarif, setTarif] = useState(tarifDeDepart ? virgule(Number(tarifDeDepart)) : "");
-  const [quantite, setQuantite] = useState("1");
-  // Les gars du partenaire et la marge qu'il y met : à part de son équipe, pour
-  // que revenir à son équipe retrouve ses hommes à lui.
-  const [hommesDuPartenaire, setHommesDuPartenaire] = useState(1);
-  const [margeTapee, setMargeTapee] = useState("");
+  // Son équipe, reprise de sa dictée ; il peut la retirer quand seuls ses
+  // partenaires font le travail.
+  const [avecEquipe, setAvecEquipe] = useState(true);
+  const [hommes, setHommes] = useState(Math.min(20, Math.max(1, donnees.hommes ?? 1)));
+  const [rang, setRang] = useState(rangDeLaDuree(donnees.jours));
+  const [tarif, setTarif] = useState(donnees.tarifJour ? virgule(Number(donnees.tarifJour)) : "");
+  const [partenaires, setPartenaires] = useState<ReglageDuPartenaire[]>([]);
+  const prochaineCle = useRef(0);
   // « Où la mettre » : la barre de l'appli, celle d'« Avant de chiffrer »
   // (`RepartirLaMainOeuvre`), et non une seconde barre. Sur une ligne d'abord,
   // comme la planche : répartir est un choix, pas l'habitude.
-  // Répartie, elle se rouvre « Répartis », chaque travail avec sa part.
-  const [ou, setOu] = useState(
-    ecrireChoix(
-      deSesParts
-        ? { mode: "reparti", parts: deSesParts.parts, retires: travaux.filter((t) => !(t.id in deSesParts.parts)).map((t) => t.id) }
-        : { mode: "ligne", parts: {}, retires: [] }
-    )
-  );
+  const [ou, setOu] = useState(ecrireChoix({ mode: "ligne", parts: {}, retires: [] }));
 
   // **Le calcul reste à l'écran, juste au-dessus du bouton** : sa demande du
   // 16 décembre 2026, *« quand je fais 2 jours, 2 hommes avec le prix de mes
@@ -149,8 +148,11 @@ function Contenu({ donnees, saLigne, sesParts, repartition, onValider, onFermer 
     return () => observateur.disconnect();
   }, [pied]);
 
-  const alaJournee = qui !== null && aLaJournee(qui.unite);
-  const sesGars = qui !== null && seCompteEnHommes(qui.unite);
+  // **Une seule phrase de refus pour la feuille, la dernière** (`useCaseQuiRefuse`),
+  // et un seul « vient de refuser » pour toutes ses cases : le prix du jour
+  // comme la quantité de chaque partenaire éteignent le bouton.
+  const [refus, setRefus] = useState<string | null>(null);
+  const apresLeRefus = useJusquAuGesteSuivant();
   // **Le prix du jour se lit comme tout montant tapé** (`lireUnMontantTape`,
   // vague 2 des doublons, 17 décembre 2026). Lu comme une quantité, qui retire
   // tout ce qui n'est pas chiffre, « 12/03 » valait 1 203 € le jour et « 1e3 »
@@ -162,55 +164,74 @@ function Contenu({ donnees, saLigne, sesParts, repartition, onValider, onFermer 
   const lireLeTarif = (v: string) => lireUnMontantTape(v, "un prix");
   const tarifTape = lireLeTarif(tarif);
   const tarifLu = tarifTape.ok ? tarifTape.montant : null;
-  const [refusDuTarifTape, setRefusDuTarifTape] = useState<string | null>(null);
-  const caseTarif = useCaseQuiRefuse({ valeur: tarif, poser: setTarif, lire: lireLeTarif, dire: setRefusDuTarifTape });
-  // **La quantité d'un partenaire, de même** (le défaut relevé le 19 décembre
-  // 2026) : « -5 » restait dans la case une fois quittée.
-  const [refusDeLaQuantite, setRefusDeLaQuantite] = useState<string | null>(null);
-  const caseQuantite = useCaseQuiRefuse({ valeur: quantite, poser: setQuantite, lire: lireLaQuantiteTapee, dire: setRefusDeLaQuantite });
-  // Un autre choix retire sa phrase : dite en dernier, elle cachait le calcul
+  const caseTarif = useCaseQuiRefuse({ valeur: tarif, poser: setTarif, lire: lireLeTarif, dire: setRefus, apresLeRefus });
+
+  // Un autre choix retire la phrase : dite en dernier, elle cachait le calcul
   // qui venait de changer (la règle de l'avoir, `ARCHITECTURE.md` §730).
-  const changerSesGars = (hommes: number) => {
-    setRefusDeLaQuantite(null);
-    setHommesDuPartenaire(hommes);
+  const changerLePartenaire = (cle: string, change: Partial<ReglageDuPartenaire>) => {
+    setRefus(null);
+    setPartenaires((liste) => liste.map((r) => (r.cle === cle ? { ...r, ...change } : r)));
   };
-  const changerSaMarge = (texte: string) => {
-    setRefusDeLaQuantite(null);
-    setMargeTapee(texte);
-  };
-  // La marge de la case, relue par la règle de Réglages : « 20 » fait 20 %,
-  // vide laisse la ligne à chiffrer. Le serveur relit la même case.
-  const alEcran =
-    qui === null
-      ? null
-      : partenaireALEcran(qui, {
-          jours: DUREES_MAIN_OEUVRE[rang].jours,
-          quantite: quantiteTapee(quantite),
-          hommes: hommesDuPartenaire,
-          margeTapee,
-        });
-  const sonEquipe = ligneDeSonEquipe(hommes, DUREES_MAIN_OEUVRE[rang].jours, tarifLu);
-  const ligne = alEcran === null ? sonEquipe : alEcran.ligne;
-  const montant = alEcran === null ? montantDeLaMainOeuvre(sonEquipe) : alEcran.montant;
-  const choixDeLaFeuille: ChoixDeMainOeuvre | null =
-    ligne === null || (alEcran === null && !tarifTape.ok)
-      ? null
-      : qui === null || alEcran === null
-        ? { qui: "equipe", hommes, jours: DUREES_MAIN_OEUVRE[rang].jours, tarif: tarifLu }
-        : {
-            qui: "partenaire",
-            prixId: qui.id,
-            quantite: alEcran.quantite ?? 0,
-            hommes: alEcran.hommes,
-            margeTapee,
-          };
+
+  // Chaque morceau, tel que l'écran le chiffre : son équipe, puis chaque partenaire.
+  const equipe = avecEquipe
+    ? {
+        ligne: ligneDeSonEquipe(hommes, DUREES_MAIN_OEUVRE[rang].jours, tarifLu),
+        choix: tarifTape.ok
+          ? ({ qui: "equipe", hommes, jours: DUREES_MAIN_OEUVRE[rang].jours, tarif: tarifLu } satisfies ChoixDeMainOeuvre)
+          : null,
+        calcul:
+          tarifLu === null
+            ? "Sans prix du jour par homme, la ligne arrivera à chiffrer."
+            : `${hommes} ${hommes > 1 ? "hommes" : "homme"} × ${DUREES_MAIN_OEUVRE[rang].libelle} × ${virgule(Number(tarifLu))} €`,
+      }
+    : null;
+  const deSesPartenaires = partenaires.map((r) => {
+    // La marge de la case, relue par la règle de Réglages : « 20 » fait 20 %,
+    // vide laisse la ligne à chiffrer. Le serveur relit la même case.
+    const alEcran = partenaireALEcran(r.prix, {
+      jours: DUREES_MAIN_OEUVRE[r.rang].jours,
+      quantite: quantiteTapee(r.quantite),
+      hommes: r.hommes,
+      margeTapee: r.margeTapee,
+    });
+    return {
+      ligne: alEcran.ligne,
+      choix:
+        alEcran.ligne === null
+          ? null
+          : ({
+              qui: "partenaire",
+              prixId: r.prix.id,
+              quantite: alEcran.quantite ?? 0,
+              hommes: alEcran.hommes,
+              margeTapee: r.margeTapee,
+            } satisfies ChoixDeMainOeuvre),
+      calcul: alEcran.calcul,
+    };
+  });
+  const morceaux = [...(equipe ? [equipe] : []), ...deSesPartenaires];
+  const lignes = morceaux.flatMap((m) => (m.ligne === null ? [] : [m.ligne]));
+  const choix = morceaux.every((m) => m.choix !== null) ? morceaux.flatMap((m) => (m.choix ? [m.choix] : [])) : [];
+  const nouvelle = lignes.length === morceaux.length ? mainDoeuvreAdditionnee(lignes) : null;
+  const montantNouveau = nouvelle?.ok ? montantDeLaMainOeuvre(nouvelle.ligne) : null;
+
   // Répartir demande un montant : une main d'œuvre « à chiffrer » n'a rien à partager.
-  const peutRepartir = repartition !== undefined && travaux.length > 0 && montant !== null && Number(montant) > 0;
+  const peutRepartir = repartition !== undefined && travaux.length > 0 && montantNouveau !== null && Number(montantNouveau) > 0;
   const lu = lireChoix(ou);
   const dedans = travaux.filter((t) => !(lu?.retires ?? []).includes(t.id));
   const reparti = peutRepartir && lu?.mode === "reparti" && dedans.length > 0;
+
+  // Sur une ligne, ce qu'il ajoute s'additionne à celle que la pièce porte
+  // déjà ; réparti, les parts s'ajoutent aux travaux et sa ligne reste.
+  const dejaLa: LigneDeMainOeuvre | null = saLigne && !reparti ? morceauDeSaLigne(saLigne) : null;
+  const somme = nouvelle === null ? null : dejaLa === null ? nouvelle : mainDoeuvreAdditionnee([dejaLa, ...lignes]);
+  const montant = somme?.ok ? montantDeLaMainOeuvre(somme.ligne) : null;
+  const refusDeLaSomme = somme !== null && !somme.ok ? somme.raison : null;
+  const pret = choix.length > 0 && somme?.ok === true;
+
   const question: QuestionMainOeuvre = {
-    total: montant ?? "0",
+    total: montantNouveau ?? "0",
     detail: "",
     prixJourHomme: tarifLu ?? "",
     travaux: travaux.map((t) => ({ cle: t.id, libelle: t.libelle, part: 0, grille: null, prixSurUneLigne: t.montant })),
@@ -221,28 +242,23 @@ function Contenu({ donnees, saLigne, sesParts, repartition, onValider, onFermer 
     partenaires: [],
   };
 
-  // La phrase d'un refus vient à la place du calcul : celle du prix du jour
-  // pour son équipe, celle de la quantité pour un partenaire.
-  const refusDuCalcul = alEcran === null ? refusDuTarifTape : refusDeLaQuantite;
-  const calcul =
-    refusDuCalcul !== null
-      ? refusDuCalcul
-      : alEcran !== null
-        ? alEcran.calcul
-        : tarifLu === null
-        ? "Sans prix du jour par homme, la ligne arrivera à chiffrer."
-        : `${hommes} ${hommes > 1 ? "hommes" : "homme"} × ${DUREES_MAIN_OEUVRE[rang].libelle} × ${virgule(Number(tarifLu))} €`;
+  // Le calcul en clair, un rang par morceau ; seul, il s'écrit comme avant.
+  const rangsDuCalcul = [
+    ...morceaux.map((m) => ({ texte: m.calcul, montant: m.ligne === null ? null : montantDeLaMainOeuvre(m.ligne) })),
+    ...(dejaLa ? [{ texte: "Déjà sur votre ligne", montant: montantDeLaMainOeuvre(dejaLa) }] : []),
+  ];
+  const alerte = refus ?? refusDeLaSomme;
 
   function choisir(p: PrixDePartenaire) {
-    setQui(p);
+    setRefus(null);
+    setPartenaires((liste) => [
+      ...liste,
+      { cle: `${p.id}-${prochaineCle.current++}`, prix: p, quantite: "1", rang: rangDeLaDuree(donnees.jours), hommes: 1, margeTapee: margeEnPourcent(p.marge) },
+    ]);
     setVue("calcul");
-    setQuantite("1");
-    setRefusDeLaQuantite(null);
-    setHommesDuPartenaire(1);
-    setMargeTapee(margeEnPourcent(p.marge));
   }
-  function revenirASonEquipe() {
-    setQui(null);
+  function reprendreSonEquipe() {
+    setAvecEquipe(true);
     setVue("calcul");
   }
 
@@ -252,77 +268,84 @@ function Contenu({ donnees, saLigne, sesParts, repartition, onValider, onFermer 
         <p className="text-[26px] leading-tight" style={{ fontFamily: font.display, color: colors.ink }}>
           Main d’œuvre
         </p>
-        <PastilleMesPartenaires pris={qui !== null} onClick={() => setVue(vue === "liste" ? "calcul" : "liste")} />
+        <PastilleMesPartenaires pris={partenaires.length > 0} onClick={() => setVue(vue === "liste" ? "calcul" : "liste")} />
       </div>
 
       {vue === "liste" ? (
-        <ListeDesPartenaires partenaires={donnees.partenaires} onChoisir={choisir} onMonEquipe={revenirASonEquipe} />
+        <ListeDesPartenaires partenaires={donnees.partenaires} onChoisir={choisir} onMonEquipe={reprendreSonEquipe} />
       ) : (
         <div>
-          {qui !== null && (
-            <div className="mb-1">
-              <PartenairePris prix={qui} onRevenir={revenirASonEquipe} />
+          {avecEquipe && (
+            <div role="group" aria-label="Votre équipe" data-atlas="mo-equipe">
+              {/* Sa croix n'a de sens qu'à côté d'un partenaire : seule, son
+                  équipe est la feuille, et « Annuler » la ferme. */}
+              {partenaires.length > 0 && (
+                <div className="flex items-center justify-between gap-2.5 pt-1">
+                  <p className="text-[17px]" style={{ fontFamily: font.display, color: colors.ink }}>
+                    Votre équipe
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setRefus(null);
+                      setAvecEquipe(false);
+                    }}
+                    aria-label="Retirer votre équipe"
+                    data-atlas="mo-sans-equipe"
+                    className="grid h-11 w-11 flex-none place-items-center rounded-full"
+                    style={{ color: colors.inkSoft }}
+                  >
+                    <IconeTrait nom="croix" taille={20} />
+                  </button>
+                </div>
+              )}
+              <RangDeFeuille titre="Hommes" sous={donnees.hommes ? "Repris de votre dictée" : "Votre équipe"}>
+                <CompteurDeFeuille
+                  nom="Hommes"
+                  repere="mo-hommes"
+                  valeur={String(hommes)}
+                  peutMoins={hommes > 1}
+                  moins={() => setHommes((h) => Math.max(1, h - 1))}
+                  plus={() => setHommes((h) => Math.min(20, h + 1))}
+                />
+              </RangDeFeuille>
+              <RangDeFeuille titre="Durée" sous={donnees.jours ? "Repris de votre dictée" : "À poser"}>
+                <CompteurDeFeuille
+                  nom="Durée"
+                  repere="mo-duree"
+                  valeur={DUREES_MAIN_OEUVRE[rang].libelle}
+                  peutMoins={rang > 0}
+                  moins={() => setRang((r) => Math.max(0, r - 1))}
+                  plus={() => setRang((r) => Math.min(DUREES_MAIN_OEUVRE.length - 1, r + 1))}
+                />
+              </RangDeFeuille>
+              <RangDeFeuille titre="Le jour par homme" sous={donnees.tarifJour ? "Vos tarifs" : "Aucun tarif au jour par homme"}>
+                <input
+                  inputMode="decimal"
+                  {...caseTarif.caseProps}
+                  placeholder="à chiffrer"
+                  aria-label="Prix du jour par homme, en euros"
+                  data-atlas="mo-tarif"
+                  className="h-11 w-[104px] rounded-[10px] border-0 px-3 text-right text-[17px] outline-none"
+                  style={{ backgroundColor: colors.card, boxShadow: `inset 0 0 0 1.5px ${colors.line}`, color: colors.ink }}
+                />
+              </RangDeFeuille>
             </div>
           )}
 
-          {qui === null && (
-            <RangDeFeuille titre="Hommes" sous={depart ? repris : donnees.hommes ? "Repris de votre dictée" : "Votre équipe"}>
-              <CompteurDeFeuille
-                nom="Hommes"
-                repere="mo-hommes"
-                valeur={String(hommes)}
-                peutMoins={hommes > 1}
-                moins={() => setHommes((h) => Math.max(1, h - 1))}
-                plus={() => setHommes((h) => Math.min(20, h + 1))}
-              />
-            </RangDeFeuille>
-          )}
-
-          {/* Ses gars, au même endroit et du même compteur que les siens. */}
-          {sesGars && <SesGars hommes={hommesDuPartenaire} onChange={changerSesGars} />}
-
-          {qui === null || alaJournee ? (
-            <RangDeFeuille
-              titre="Durée"
-              sous={qui === null && depart ? repris : qui === null && donnees.jours ? "Repris de votre dictée" : "À poser"}
-            >
-              <CompteurDeFeuille
-                nom="Durée"
-                repere="mo-duree"
-                valeur={DUREES_MAIN_OEUVRE[rang].libelle}
-                peutMoins={rang > 0}
-                moins={() => setRang((r) => Math.max(0, r - 1))}
-                plus={() => setRang((r) => Math.min(DUREES_MAIN_OEUVRE.length - 1, r + 1))}
-              />
-            </RangDeFeuille>
-          ) : (
-            <SaQuantite prix={qui} caseProps={caseQuantite.caseProps} />
-          )}
-
-          {qui === null ? (
-            <RangDeFeuille
-              titre="Le jour par homme"
-              sous={
-                depart?.tarif && Number(depart.tarif) !== Number(donnees.tarifJour)
-                  ? repris
-                  : donnees.tarifJour
-                    ? "Vos tarifs"
-                    : "Aucun tarif au jour par homme"
-              }
-            >
-              <input
-                inputMode="decimal"
-                {...caseTarif.caseProps}
-                placeholder="à chiffrer"
-                aria-label="Prix du jour par homme, en euros"
-                data-atlas="mo-tarif"
-                className="h-11 w-[104px] rounded-[10px] border-0 px-3 text-right text-[17px] outline-none"
-                style={{ backgroundColor: colors.card, boxShadow: `inset 0 0 0 1.5px ${colors.line}`, color: colors.ink }}
-              />
-            </RangDeFeuille>
-          ) : (
-            <SaMarge prix={qui} saisie={margeTapee} onChange={changerSaMarge} />
-          )}
+          {partenaires.map((r) => (
+            <SonPartenaire
+              key={r.cle}
+              reglage={r}
+              changer={(change) => changerLePartenaire(r.cle, change)}
+              retirer={() => {
+                setRefus(null);
+                setPartenaires((liste) => liste.filter((x) => x.cle !== r.cle));
+              }}
+              dire={setRefus}
+              apresLeRefus={apresLeRefus}
+            />
+          ))}
 
           {/* Le fond de la feuille sous le cadré : ce qui défile passe dessous,
               comme sous le pied, au lieu de transparaître dans son voile doré. */}
@@ -334,14 +357,27 @@ function Contenu({ donnees, saLigne, sesParts, repartition, onValider, onFermer 
             }}
           >
             <div className="rounded-[10px] px-4 py-3.5" style={{ backgroundColor: voile(colors.or, 0.13) }}>
-              <p
+              <div
                 className="text-[14.5px] tabular-nums"
-                role={refusDuCalcul !== null ? "alert" : undefined}
-                style={{ color: refusDuCalcul !== null ? colors.alert : colors.inkSoft }}
+                role={alerte !== null ? "alert" : undefined}
+                style={{ color: alerte !== null ? colors.alert : colors.inkSoft }}
                 data-atlas="mo-calcul"
               >
-                {calcul}
-              </p>
+                {alerte !== null ? (
+                  <p>{alerte}</p>
+                ) : morceaux.length === 0 ? (
+                  <p>Rien à ajouter.</p>
+                ) : rangsDuCalcul.length === 1 ? (
+                  <p>{rangsDuCalcul[0].texte}</p>
+                ) : (
+                  rangsDuCalcul.map((rangDuCalcul, i) => (
+                    <p key={i} className="flex justify-between gap-3">
+                      <span>{rangDuCalcul.texte}</span>
+                      <span className="whitespace-nowrap">{rangDuCalcul.montant === null ? "à chiffrer" : enEuros(rangDuCalcul.montant)}</span>
+                    </p>
+                  ))
+                )}
+              </div>
               <p
                 className="mt-1 text-[28px] leading-tight"
                 style={{ fontFamily: font.display, color: colors.ink, fontVariantNumeric: "tabular-nums lining-nums" }}
@@ -380,37 +416,29 @@ function Contenu({ donnees, saLigne, sesParts, repartition, onValider, onFermer 
             style={{ background: `linear-gradient(to top, ${colors.cream} calc(100% - 16px), ${voile(colors.cream, 0)})` }}
           >
             <PrimaryButton
-              disabled={choixDeLaFeuille === null || caseTarif.vientDeRefuser || caseQuantite.vientDeRefuser}
+              disabled={!pret || apresLeRefus.actif}
               repere="mo-valider"
               pleineLargeur
               onClick={() => {
-                if (choixDeLaFeuille === null) return;
-                if (reparti && montant !== null && repartition) {
+                if (!pret) return;
+                if (reparti && montantNouveau !== null && repartition) {
                   // Les parts telles que la barre les montre : la même règle,
                   // que le serveur rejoue avant d'écrire.
                   const parts = repartirMainOeuvre(
-                    montant,
+                    montantNouveau,
                     dedans.map((t) => t.id),
                     lu?.parts ?? {}
                   );
                   repartition.onRepartir(
-                    choixDeLaFeuille,
+                    choix,
                     Object.fromEntries(Object.entries(parts).map(([k, v]) => [k, Number(v)]))
                   );
                 } else {
-                  onValider(choixDeLaFeuille);
+                  onValider(choix);
                 }
               }}
             >
-              {/* Sur sa ligne, le geste la change, mais le mot reste
-                  « Ajouter » : sa réponse du 9 décembre 2026, *« quand c'est
-                  sur une ligne main d'œuvre, pourquoi il y a marqué changer ?
-                  C'est ajouter »*. */}
-              {deSesParts && qui === null
-                ? "Changer la main d’œuvre"
-                : reparti
-                  ? "Répartir la main d’œuvre"
-                  : "Ajouter la main d’œuvre"}
+              {reparti ? "Répartir la main d’œuvre" : "Ajouter la main d’œuvre"}
             </PrimaryButton>
             <button
               type="button"
@@ -423,6 +451,61 @@ function Contenu({ donnees, saLigne, sesParts, repartition, onValider, onFermer 
           </div>
         </div>
       )}
+    </div>
+  );
+}
+
+/**
+ * Un partenaire pris : sa carte et sa croix, ses gars quand il se paie au
+ * temps, sa durée à la journée ou sa quantité, sa marge. Un composant par
+ * partenaire, parce que sa case de quantité tient son propre refus
+ * (`useCaseQuiRefuse`) ; la phrase et le bouton éteint restent ceux de la
+ * feuille (`dire`, `apresLeRefus`).
+ */
+function SonPartenaire({
+  reglage,
+  changer,
+  retirer,
+  dire,
+  apresLeRefus,
+}: {
+  reglage: ReglageDuPartenaire;
+  changer: (change: Partial<ReglageDuPartenaire>) => void;
+  retirer: () => void;
+  dire: (raison: string | null) => void;
+  apresLeRefus: ApresUnRefus;
+}) {
+  // **La quantité d'un partenaire, comme le prix du jour** (le défaut relevé le
+  // 19 décembre 2026) : « -5 » restait dans la case une fois quittée.
+  const caseQuantite = useCaseQuiRefuse({
+    valeur: reglage.quantite,
+    poser: (quantite) => changer({ quantite }),
+    lire: lireLaQuantiteTapee,
+    dire,
+    apresLeRefus,
+  });
+  return (
+    // Un groupe nommé par bloc : ses compteurs portent les mêmes noms que ceux
+    // de son équipe, et un lecteur d'écran dit à qui ils sont.
+    <div className="pt-3" role="group" aria-label={reglage.prix.societeNom} data-atlas={`mo-partenaire-${reglage.prix.id}`}>
+      <PartenairePris prix={reglage.prix} onRevenir={retirer} nomDeLaCroix="Retirer ce partenaire" />
+      {/* Ses gars, au même endroit et du même compteur que les siens. */}
+      {seCompteEnHommes(reglage.prix.unite) && <SesGars hommes={reglage.hommes} onChange={(hommes) => changer({ hommes })} />}
+      {aLaJournee(reglage.prix.unite) ? (
+        <RangDeFeuille titre="Durée" sous="À poser">
+          <CompteurDeFeuille
+            nom="Durée"
+            repere="mo-duree"
+            valeur={DUREES_MAIN_OEUVRE[reglage.rang].libelle}
+            peutMoins={reglage.rang > 0}
+            moins={() => changer({ rang: Math.max(0, reglage.rang - 1) })}
+            plus={() => changer({ rang: Math.min(DUREES_MAIN_OEUVRE.length - 1, reglage.rang + 1) })}
+          />
+        </RangDeFeuille>
+      ) : (
+        <SaQuantite prix={reglage.prix} caseProps={caseQuantite.caseProps} />
+      )}
+      <SaMarge prix={reglage.prix} saisie={reglage.margeTapee} onChange={(margeTapee) => changer({ margeTapee })} />
     </div>
   );
 }

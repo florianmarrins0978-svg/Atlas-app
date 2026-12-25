@@ -83,19 +83,34 @@ cas("le doublon est retrouvé où qu'il soit dans le détail", () => {
 cas("la ligne de son équipe, renommée au doigt, reste un doublon de la main d'œuvre proposée", () => {
   // Le 19 novembre 2026 : « Main d’œuvre » renommée « Main d’œuvre de
   // l’équipe », et la dictée rejouée en posait une seconde. Elle se reconnaît
-  // à ce qu'elle est (`estLaLigneDeSonEquipe`), pas à son nom.
+  // à ce qu'elle est (`mainDoeuvre`), pas à son nom.
   const detail = [
     { libelle: "Taille de photinias", montant: "750.00" },
-    { libelle: "Main d’œuvre de l’équipe", montant: "2400.00", mainDoeuvre: true, unite: "jour/homme" },
+    { libelle: "Main d’œuvre de l’équipe", montant: "2400.00", mainDoeuvre: true },
   ];
-  const proposee = { libelle: "Main d’œuvre", mainDoeuvre: true, unite: "jour/homme" };
+  const proposee = { libelle: "Main d’œuvre", mainDoeuvre: true };
   assert.equal(ligneDejaAuDetail(proposee, detail)?.libelle, "Main d’œuvre de l’équipe", "une seconde ligne de son équipe passerait");
 });
 
-cas("la ligne d'un partenaire n'est pas celle de son équipe : la sienne reste proposable", () => {
-  const detail = [{ libelle: "Main d’œuvre : Élagage Durand", montant: "1080.00", mainDoeuvre: true, unite: "journée" }];
-  const proposee = { libelle: "Main d’œuvre", mainDoeuvre: true, unite: "jour/homme" };
-  assert.equal(ligneDejaAuDetail(proposee, detail), null, "le partenaire a bloqué la main d'œuvre de son équipe");
+// **Sa main d'œuvre n'a plus qu'une ligne** (sa demande du 25 décembre 2026) :
+// ses partenaires s'y additionnent, et une heure mêlée à ses jours la passe au
+// forfait. Rejouée, la dictée n'en pose donc jamais une seconde à côté : elle
+// compterait deux fois ce que la ligne porte déjà. Ce qui manque s'ajoute par
+// la feuille, qui l'additionne.
+cas("sa ligne de main d'œuvre, partenaires additionnés ou passée au forfait, reste un doublon de la sienne", () => {
+  const proposee = { libelle: "Main d’œuvre", mainDoeuvre: true };
+  const detail = [{ libelle: "Main d’œuvre du chantier", montant: "1880.00", mainDoeuvre: true }];
+  assert.equal(ligneDejaAuDetail(proposee, detail)?.libelle, "Main d’œuvre du chantier", "une seconde ligne de main d'œuvre passerait à côté de la sienne");
+  assert.equal(ligneDejaAuDetail(proposee, [{ libelle: "Taille", montant: "750.00", mainDoeuvre: false }]), null, "un travail n'est pas sa main d'œuvre");
+});
+
+// La revue du 25 décembre 2026 : la main d'œuvre d'un partenaire dictée porte
+// SON libellé et SON unité (`proposition-prix.ts`, `ligneDeSonPartenaire`) ;
+// gardée sur le seul jour d'homme, elle passait et posait une seconde ligne.
+cas("la main d'œuvre d'un partenaire dictée retrouve sa ligne de main d'œuvre", () => {
+  const detail = [{ libelle: "Main d’œuvre", montant: "1600.00", mainDoeuvre: true }];
+  const duPartenaire = { libelle: "Main d’œuvre Morin", mainDoeuvre: true };
+  assert.equal(ligneDejaAuDetail(duPartenaire, detail)?.libelle, "Main d’œuvre", "le partenaire dicté poserait une seconde ligne de main d'œuvre");
 });
 
 if (echecs > 0) {

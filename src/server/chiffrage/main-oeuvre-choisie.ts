@@ -1,7 +1,7 @@
 import type { Ctx } from "../repositories/context";
 import { lireMarges, prixAchatCandidats } from "../repositories/fournisseurs-partenaires";
 import { listerTarifs } from "../repositories/tarifs";
-import { ajouterLignePrix, poserLaLigneDeSonEquipe, type TravailSansSaPart } from "../repositories/lignes-prix";
+import { ajouterALaLigneDeMainDoeuvre } from "../repositories/lignes-prix";
 import { nombreDicte } from "@/lib/prestation-structuree";
 import { joursDictes } from "@/lib/disponibilites";
 import { tarifJourHomme } from "@/lib/tarif-main-oeuvre";
@@ -10,7 +10,6 @@ import {
   avecLaMarge,
   ligneDeSonEquipe,
   mainOeuvreDUnPartenaire,
-  montantDeLaMainOeuvre,
   prixDesPartenaires,
   quantiteAdmise,
   type ChoixDeMainOeuvre,
@@ -112,65 +111,39 @@ export async function relirePartenaire(
 }
 
 /**
- * Ce que « Valider » de la feuille écrit sur le devis — sa planche du
- * 18 novembre 2026, *« changer ma ligne »*.
- *
- * **Son équipe a UNE main d'œuvre par TVA**, sur sa ligne ou dans le prix des
- * travaux (`ARCHITECTURE.md` §596). Quand l'écran a trouvé sa ligne
- * (`saLigne`), la feuille la CHANGE : 3 hommes × 2 jours font 6 jour/homme et
- * 2 400 €, pas une seconde ligne à côté des 1 600 €. Sans elle, la ligne
- * s'ajoute. Et la part que son équipe avait dans les travaux de cette TVA
- * (`sesTravaux`) en sort dans le même geste, ou elle compterait deux fois.
- * **Un partenaire garde toujours sa propre ligne**, à son nom : sa réponse du
- * même jour, *« il faudrait qu'elle se mette sur une autre ligne »*.
- *
- * Ce que l'écran désigne se revérifie en base (`poserLaLigneDeSonEquipe`) :
- * l'écran a pu vieillir. Le refus se dit en mots.
+ * Les lignes que les morceaux de la feuille produisent — son équipe, ses
+ * partenaires —, chacune recalculée sur ses prix (`ligneDuChoix`) ; le
+ * premier refus sinon.
+ */
+export async function lignesDesChoix(
+  ctx: Ctx,
+  choix: readonly ChoixDeMainOeuvre[]
+): Promise<LigneDeMainOeuvre[] | { raison: string }> {
+  if (choix.length === 0 || choix.length > 20) return { raison: "Aucune main d’œuvre à ajouter. Rechargez l'écran." };
+  const lignes: LigneDeMainOeuvre[] = [];
+  for (const c of choix) {
+    const ligne = await ligneDuChoix(ctx, c);
+    if ("raison" in ligne) return ligne;
+    lignes.push(ligne);
+  }
+  return lignes;
+}
+
+/**
+ * Ce que « Ajouter la main d'œuvre » écrit sur le devis : **son équipe et ses
+ * partenaires additionnés sur UNE ligne, avec celle que le devis porte déjà
+ * dans cette TVA** (sa demande du 25 décembre 2026,
+ * `ajouterALaLigneDeMainDoeuvre`). Avant, la feuille changeait la ligne de
+ * son équipe, et un partenaire posait la sienne à côté.
  */
 export async function poserLaMainDoeuvreDeLaFeuille(
   ctx: Ctx,
   chantierId: string,
   tauxTva: string | null,
-  choix: ChoixDeMainOeuvre,
-  saLigne: string | null,
-  sesTravaux: readonly string[] = []
-): Promise<
-  | { ok: true; ligne: Awaited<ReturnType<typeof ajouterLignePrix>>; changee: boolean; sorties: TravailSansSaPart[] }
-  | { ok: false; raison: string }
-> {
-  const ligne = await ligneDuChoix(ctx, choix);
-  if ("raison" in ligne) return { ok: false, raison: ligne.raison };
-  const montant = montantDeLaMainOeuvre(ligne);
-  // Sans prix, la ligne retient le devis tant qu'il n'a pas posé le sien —
-  // le même drapeau que « + Main d'œuvre » d'avant (`ligneAttendSonPrix`).
-  const aChiffrer = ligne.prixUnitaire === null;
-
-  if (choix.qui === "equipe") {
-    return poserLaLigneDeSonEquipe(
-      ctx,
-      chantierId,
-      {
-        libelle: ligne.libelle,
-        montant: montant ?? "0.00",
-        quantite: ligne.quantite,
-        prixUnitaire: ligne.prixUnitaire ?? "0.00",
-        unite: ligne.unite,
-        aChiffrer,
-        tauxTva,
-        hommes: ligne.hommes ?? null,
-      },
-      saLigne,
-      sesTravaux
-    );
-  }
-
-  const creee = await ajouterLignePrix(ctx, chantierId, ligne.libelle, montant ?? "0.00", {
-    quantite: ligne.quantite,
-    prixUnitaire: ligne.prixUnitaire ?? "0.00",
-    unite: ligne.unite,
-    aChiffrer,
-    tauxTva,
-    mainDoeuvre: true,
-  });
-  return { ok: true, ligne: creee, changee: false, sorties: [] };
+  choix: readonly ChoixDeMainOeuvre[],
+  saLigne: string | null
+): ReturnType<typeof ajouterALaLigneDeMainDoeuvre> {
+  const lignes = await lignesDesChoix(ctx, choix);
+  if ("raison" in lignes) return { ok: false, raison: lignes.raison };
+  return ajouterALaLigneDeMainDoeuvre(ctx, chantierId, lignes, tauxTva, saLigne);
 }
