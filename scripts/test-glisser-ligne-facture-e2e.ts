@@ -115,21 +115,20 @@ async function main() {
       );
     const [a, b] = [await rangDe(de), await rangDe(vers)];
     assert.ok(a >= 0 && b >= 0, `« ${de} » ou « ${vers} » n'est pas à l'écran`);
-    await page.evaluate(
-      ([i, j]) => {
-        const ps = document.querySelectorAll("[data-glisser-ligne]");
-        const [ra, rb] = [ps[i]!.getBoundingClientRect(), ps[j]!.getBoundingClientRect()];
-        scrollBy(0, (ra.top + ra.bottom + rb.top + rb.bottom) / 4 - innerHeight / 2);
-      },
-      [a, b]
-    );
-    await page.waitForTimeout(200);
     const centre = async (rang: number) => {
       const r = (await places.nth(rang).boundingBox())!;
       return r.y + r.height / 2;
     };
     const dy = (await centre(b)) - (await centre(a)) + (cote === "dessous" ? 30 : -30);
-    const u = (await places.nth(a).locator("span", { hasText: /^Unité$/ }).first().boundingBox())!;
+    const unite = places.nth(a).locator("span", { hasText: /^Unité$/ }).first();
+    // **C'est le trajet du doigt qui se centre, pas les deux lignes** : sur
+    // l'écran du téléphone une ligne fait plus de 400 px, et le doigt en
+    // parcourt presque autant ; centrées, les lignes laissaient son départ
+    // au bord du haut, dans la bande qui fait défiler (batterie du 25 décembre 2026).
+    const depart = (await unite.boundingBox())!;
+    await page.evaluate((m) => scrollBy(0, m - innerHeight / 2), depart.y + depart.height / 2 + dy / 2);
+    await page.waitForTimeout(200);
+    const u = (await unite.boundingBox())!;
     const fin = { x: Math.round(u.x + 40), y: Math.round(u.y + u.height / 2), dy };
     // **Le doigt reste hors des bandes où la page défile d'elle-même**
     // (`BORD_PX`). Un trajet qui finissait à 2 px de la bande du bas y entrait
