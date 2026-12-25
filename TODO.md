@@ -1,5 +1,11 @@
 # Prochaines tâches
 
+## ⏳ DU, AU : UN SEUL CALENDRIER POUR LES JOURS D'ÉCOLE (25 décembre 2026) : PLANCHE, À CHOISIR PAR LUI
+
+- Planche : `appli/soignee/ecole-du-au.html` ; le détail et ce que le code devra trancher : `docs/lot-planche-ecole-du-au.md`.
+- Son choix attendu : A (« Par périodes » seulement) ou B (A et « Sur le calendrier ») ; et le même geste ou non pour les absences d'Équipe (`src/app/reglages/AbsencesEquipe.tsx`).
+- Une fois choisi : le mode « de… à… » dans `MoisDEcole` (`src/app/reglages/FicheApprenti.tsx`), sa règle pure dans `src/lib/jours-d-ecole.ts`, les deux `<input type="date">` de `LignePeriode` supprimés.
+
 ## ⏳ « TOUT TÉLÉCHARGER » NE REMPLACE PLUS L'APPLI, ET CHAQUE FICHIER A SON RETOUR (24 décembre 2026) : CODÉ, BATTERIE ET `main` SUR SON GO
 
 `docs/lot-dossier-client-sans-impasse.md`. Sa capture : le .zip d'un client ouvert en plein écran, *« je peux plus sortir sans fermer lappli »*. La fiche du client et « Télécharger mes données » passent par `remettreLeFichier` (`BoutonTelechargerDocument.tsx`), comme le .zip de la comptable.

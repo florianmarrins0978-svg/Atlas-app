@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas — Planche : Du, Au, un seul calendrier (25 décembre 2026)</title>
+<style>
+  :root{
+    --ground:#f5f3ee; --surface:#faf9f5; --raised:#ece9e1;
+    --ink:#1c1c1a; --ink-soft:#4a4a44; --muted:#8a8578;
+    --accent:#2f3b2f; --alert:#b5562a; --line:rgba(28,28,26,0.13);
+    --serif:Georgia,'Times New Roman',serif;
+    --sans:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --ground:#161815; --surface:#1d201c; --raised:#252924;
+      --ink:#eae7df; --ink-soft:#c2bdb1; --muted:#948f83;
+      --accent:#9fbd82; --alert:#e0885a; --line:rgba(234,231,223,0.17);
+    }
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);
+    line-height:1.65;}
+  main{max-width:44rem;margin:0 auto;padding:2.5rem 1.2rem 5rem;}
+  h1,h2,h3,h4{font-family:var(--serif);font-weight:600;line-height:1.2;
+    text-wrap:balance;margin:2rem 0 0.6rem;scroll-margin-top:1rem;}
+  h1{font-size:2rem;margin-top:0;}
+  h2{font-size:1.5rem;padding-top:1.2rem;border-top:1px solid var(--line);}
+  h3{font-size:1.12rem;}
+  h4{font-size:1rem;}
+  p{margin:0 0 0.9rem;}
+  a{color:var(--accent);text-underline-offset:3px;}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px;}
+  ul,ol{margin:0 0 1rem;padding-left:1.3rem;}
+  li{margin-bottom:0.4rem;}
+  li::marker{color:var(--muted);}
+  /* Le sommaire : des cibles larges, confortables au doigt sur téléphone. */
+  ol li a{display:inline-block;padding:0.15rem 0;}
+  blockquote{margin:1rem 0;padding:0.85rem 1.05rem;background:var(--raised);
+    border-left:3px solid var(--accent);border-radius:0 10px 10px 0;color:var(--ink-soft);}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:0.87em;
+    background:var(--raised);padding:0.1rem 0.35rem;border-radius:5px;}
+  hr{border:0;border-top:1px solid var(--line);margin:2rem 0;}
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;
+    background:var(--surface);margin:0 0 1.2rem;}
+  table{border-collapse:collapse;width:100%;font-size:0.92rem;min-width:22rem;}
+  th,td{text-align:left;padding:0.55rem 0.8rem;border-bottom:1px solid var(--line);
+    vertical-align:top;}
+  th{font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;
+    color:var(--muted);white-space:nowrap;}
+  tr:last-child td{border-bottom:none;}
+  .retour{display:inline-block;font-size:0.76rem;color:var(--muted);
+    text-decoration:none;margin:-0.3rem 0 1rem;}
+  .retour:hover{color:var(--accent);text-decoration:underline;}
+</style>
+</head>
+<body>
+<main>
+<h1 id="planche--du-au-un-seul-calendrier-25-décembre-2026">Planche : Du, Au, un seul calendrier (25 décembre 2026)</h1>
+<h2 id="la-demande">La demande</h2>
+<blockquote>Quand on sélectionne les dates pour les jours de présence à l'école pour les apprentie dans du au du quand je clique sur le calendrier je doit pouvoir sur le même calendrier sélectionner les dates de début et si je clique sur une autre date plus loin sa défini la dzte. De fin comme quand on sélectionne ses date pour prendre un billet d'avion aller retour ou un séjour à l'hôtel  Pas de rustine pas de doublon tout corriger à la racine et rien de casser ailleurs</blockquote>
+<h2 id="le-verdict">Le verdict</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Point</th>
+<th>Verdict</th>
+<th>Ce qui le fonde</th>
+</tr></thead><tbody>
+<tr>
+<td>« Du » et « Au » ouvrent deux calendriers</td>
+<td><strong>vrai</strong></td>
+<td><code>src/app/reglages/FicheApprenti.tsx:255</code> et <code>:268</code> (les deux <code>&lt;input</code>) : deux <code>&lt;input type="date"&gt;</code>, chacun ouvre le calendrier du téléphone</td>
+</tr>
+<tr>
+<td>un calendrier du mois existe déjà dans la fiche</td>
+<td><strong>vrai</strong></td>
+<td><code>MoisDEcole</code>, <code>FicheApprenti.tsx:310</code> (« Sur le calendrier ») : c'est lui que A ouvre sous la ligne, pas un troisième dessin</td>
+</tr>
+<tr>
+<td>une demande de geste se dessine d'abord</td>
+<td><strong>planche faite</strong></td>
+<td><code>CLAUDE.md</code> §3 bis ; <code>appli/soignee/ecole-du-au.html</code>, en tête de <code>appli/essais.html</code></td>
+</tr>
+<tr>
+<td>rien dans <code>src/</code></td>
+<td><strong>vrai</strong></td>
+<td><code>git diff --stat origin/main -- src</code> : vide</td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-que-la-planche-montre">Ce que la planche montre</h2>
+<p>Posée sur la vraie fiche de Léa, figée sur la base de démonstration (<code>appli/scripts/ecole-du-au/figer.mjs</code>, <code>composer.mjs</code>).</p>
+<div class="tablewrap"><table><thead><tr>
+<th>État</th>
+<th>Le geste</th>
+</tr></thead><tbody>
+<tr>
+<td>Par périodes, aujourd'hui</td>
+<td>« Du » et « Au » : deux calendriers du téléphone</td>
+</tr>
+<tr>
+<td><strong>A, un seul calendrier</strong></td>
+<td>« Du » ou « Au » ouvre le mois sous la ligne ; premier jour touché : « Du » ; le suivant plus loin : « Au », les jours entre s'allument, le mois se referme. Un jour avant « Du » le remplace ; le même jour deux fois : un seul jour. « Ajouter une période » ouvre le mois tout de suite</td>
+</tr>
+<tr>
+<td>Sur le calendrier, aujourd'hui</td>
+<td>chaque jour se touche un à un</td>
+</tr>
+<tr>
+<td><strong>B, A et ici aussi</strong></td>
+<td>A, et sur la grille : un jour libre ouvre une période, un second plus loin la ferme ; un jour pris, touché, s'en retire</td>
+</tr>
+</tbody></table></div>
+<p>Les deux vues partagent le même brouillon ; tout se touche.</p>
+<h2 id="ce-que-je-recommande--a">Ce que je recommande : A</h2>
+<ul>
+<li>A est exactement le geste demandé, à l'endroit demandé.</li>
+<li>B change aussi « Sur le calendrier » : un jour isolé y demande deux touchers au lieu d'un. Un calendrier de CFA est fait de semaines, donc B y gagne ; un jour de rattrapage isolé y perd. Confiance moyenne : si ses calendriers sont surtout des semaines, B.</li>
+</ul>
+<h2 id="ce-que-le-code-devra-trancher-le-lot-suivant">Ce que le code devra trancher (le lot suivant)</h2>
+<ul>
+<li><strong>Pas de troisième grille</strong> : le mois de A est <code>MoisDEcole</code>, qui prendra un mode « de… à… ». Une seconde grille existe déjà ailleurs (<code>src/components/atlas/Calendrier.tsx</code>, le choix des dates du devis) ; le lot regardera si les deux se fondent, sans l'élargir d'office.</li>
+<li><strong>La règle du geste</strong> (premier toucher, second toucher, jour avant le début) ira dans <code>src/lib/jours-d-ecole.ts</code>, fonction pure éprouvée sans navigateur, à côté de <code>basculerUnJour</code>.</li>
+<li><strong>Les jours passés, le week-end et le férié ne se touchent pas</strong>, comme dans <code>MoisDEcole</code> aujourd'hui (<code>FicheApprenti.tsx:372</code>) ; les saisir n'est plus possible par « Du » et « Au » non plus. La relecture (<code>relirePeriodesDEcole</code>) ne change pas.</li>
+<li>B seulement : un début touché sans fin, puis « Valider », compte pour un jour.</li>
+</ul>
+<h2 id="ce-que-la-correction-a-supprimé">Ce que la correction a supprimé</h2>
+<p>Rien : aucune ligne de <code>src/</code> n'a bougé, c'est une planche. Le code supprimera les deux <code>&lt;input type="date"&gt;</code> de <code>LignePeriode</code>.</p>
+<h2 id="les-contrôles">Les contrôles</h2>
+<ul>
+<li><code>node scripts/planche-figee/parcourir.mjs</code> : 0 geste sans mot ni réponse, aucune erreur.</li>
+<li>Parcours joué (Playwright, 390 px) : A écrit 11/01/2027 puis 15/01/2027 et se referme ; 27, puis 20 (avant), puis 20 : une période d'un jour, le 20 ; B : 25 puis 29 ajoute 25 au 29, toucher le 13 coupe 11-15 en 11-12 et 14-15 ; la croix retire une ligne ; aucune erreur dans la page.</li>
+</ul>
+<h2 id="ce-qui-reste-ouvert-et-qui-le-tranche">Ce qui reste ouvert, et qui le tranche</h2>
+<ul>
+<li><strong>Lui</strong> : A, B, ou autre chose.</li>
+<li><strong>Lui</strong> : les absences d'Équipe ont le même « Du », « Au » à deux calendriers (<code>src/app/reglages/AbsencesEquipe.tsx:407</code> et <code>:420</code>). Même geste là aussi ?</li>
+</ul>
+</main>
+</body>
+</html>

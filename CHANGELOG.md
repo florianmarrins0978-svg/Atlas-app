@@ -9,6 +9,7 @@ Format : le plus récent en tête.
 ## 2026-12-25
 
 - **Une ligne glissée au doigt ne reste plus bloquée en l'air** (sa plainte : *« c'est pas fluide et souvent ça bug elle freeze et reste bloquer sur la dernière ligne »* ; `docs/lot-glisser-sans-gel.md`). Passée dans l'autre TVA, la ligne est recréée, et le toucher restait adressé à l'ancienne, détachée : ses mouvements et son lâcher n'arrivaient plus. Elle restait au bout du devis, la page défilait seule, rien ne s'écrivait et plus aucune ligne ne se soulevait. La suite du toucher s'écoute maintenant sur l'élément touché. Sur Android, la page sautait aussi d'une ligne au même moment : l'ancrage du défilement est coupé le temps du geste. Devis et facture, par le même crochet. Évite : un devis qu'il faut recharger pour le retoucher, et une ligne posée une place plus haut que là où il la lâche.
+- **Planche « Du, Au : un seul calendrier »** (sa demande du 25 décembre : *« sur le même calendrier sélectionner les dates de début et si je clique sur une autre date plus loin ça définit la date de fin, comme […] un billet d'avion aller retour »* ; `docs/lot-planche-ecole-du-au.md`). Sur la vraie fiche d'un apprenti : A, « Du » ou « Au » ouvre sous la ligne le mois de « Sur le calendrier », le premier jour touché écrit « Du », le suivant plus loin écrit « Au » ; B, le même geste aussi sur « Sur le calendrier ». Ce que ça évite : deux calendriers du téléphone pour une seule période, et un troisième dessin de mois. Rien dans `src/`.
 
 ## 2026-12-24
 
