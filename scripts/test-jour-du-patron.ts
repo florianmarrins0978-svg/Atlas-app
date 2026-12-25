@@ -121,7 +121,6 @@ dire(
 {
   const COUPES_D_UN_JOUR: Record<string, number> = {
     "src/app/planning/PlanningClient.tsx": 2,
-    "src/app/reglages/FicheApprenti.tsx": 1,
     "src/lib/absences-equipe.ts": 2,
     "src/lib/accord-avant-le-delai.ts": 1,
     "src/lib/dates-du-mois.ts": 2,
@@ -155,7 +154,6 @@ dire(
     "scripts/test-agenda-google-lecture.ts": 2,
     "scripts/test-attestation-fiscale-pdf.ts": 1,
     "scripts/test-avoir-et-non-payee-e2e.ts": 1,
-    "scripts/test-calendrier-ecole-lu.ts": 1,
     "scripts/test-changement-de-formule.ts": 6,
     "scripts/test-conservation.ts": 1,
     "scripts/test-dossiers-comptables-db.ts": 1,

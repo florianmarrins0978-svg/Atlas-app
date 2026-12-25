@@ -4,6 +4,7 @@ import * as entreprisesRepo from "../src/server/repositories/entreprises";
 import * as absencesRepo from "../src/server/repositories/absences-equipe";
 import * as equipesRepo from "../src/server/repositories/equipes";
 import { nettoyerBase } from "./_test-db";
+import { lendemain } from "../src/lib/jours-d-ecole";
 
 /**
  * Jouer une requête brute DANS le contexte d'isolation d'une entreprise.
@@ -226,6 +227,22 @@ async function main() {
     assert.equal(efface.rowCount, 1, "l'équipe n'a pas été retirée : le contrôle ne prouverait rien");
     const apres = await absencesRepo.listerAbsencesEquipe(A);
     assert.ok(!apres.some((a) => a.id === cible.id), "une absence orpheline a survécu à son équipe");
+  });
+
+  await test("Les jours d'école s'écrivent sans limite de nombre (sa demande du 25 décembre 2026)", async () => {
+    // Écrites ligne à ligne, cinq paramètres par période : Postgres en refuse
+    // plus de 65 535, et « Valider » tombait vers 13 000 périodes.
+    const periodes: { premierJour: string; dernierJour: string }[] = [];
+    for (let j = "2030-01-01"; periodes.length < 14_000; j = lendemain(lendemain(j))) periodes.push({ premierJour: j, dernierJour: j });
+    const r = await absencesRepo.remplacerJoursDEcole(A, 3, periodes, "2029-12-31");
+    assert.ok(r, "le salarié 3 est introuvable");
+    const n = await dansLEntreprise(
+      entA.id,
+      `SELECT count(*)::int AS n, min(premier_jour)::text AS premier, max(dernier_jour)::text AS dernier
+         FROM absences_equipe a JOIN equipes e ON e.id = a.equipe_id
+        WHERE e.rang = 3 AND a.nature = 'ecole' AND a.deleted_at IS NULL`
+    );
+    assert.deepEqual(n.rows[0], { n: 14_000, premier: periodes[0].premierJour, dernier: periodes[periodes.length - 1].dernierJour });
   });
 
   await pool.end();

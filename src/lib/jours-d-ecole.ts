@@ -23,17 +23,12 @@ import { couleurNettoyee } from "./allure-documents";
 import { contraste, detacher, estSombre, type Charte } from "./chartes";
 import { nomDuFerie } from "./jours-feries";
 import { texteSurLeFond } from "./couleurs-planning";
+import { moisDecale } from "./mois";
 
 export type PeriodeDEcole = { premierJour: JourIso; dernierJour: JourIso };
 
 /** Une ligne de la fiche telle qu'il l'a laissée : une date peut manquer. */
 export type PeriodeSaisie = { premierJour: string; dernierJour: string };
-
-/**
- * Au-delà, une saisie n'est plus un calendrier de CFA : une semaine par mois
- * sur deux ans en fait vingt-quatre. Le plafond garde la base d'un envoi fou.
- */
-export const MAX_PERIODES_ECOLE = 60;
 
 /**
  * Les périodes de la fiche, relues avant d'entrer.
@@ -43,12 +38,16 @@ export const MAX_PERIODES_ECOLE = 60;
  * avant de commencer, se refuse en une phrase** : deviner la date manquante
  * mettrait au planning un jour qu'il n'a pas dit (`docs/AGENT.md` §3).
  * Deux périodes qui se touchent ou se chevauchent n'en font qu'une.
+ *
+ * **Aucun plafond de nombre** (sa demande du 25 décembre 2026, *« sans limite
+ * de période »*) : la base les écrit en une seule instruction, quel qu'en soit
+ * le nombre (`remplacerJoursDEcole`) ; seul le corps de la requête reste borné
+ * (15 Mo, `next.config.ts`), soit des centaines de milliers de périodes.
  */
 export function relirePeriodesDEcole(
   brutes: readonly PeriodeSaisie[]
 ): { ok: true; periodes: PeriodeDEcole[] } | { ok: false; raison: string } {
   const gardees = brutes.filter((p) => (p.premierJour ?? "").trim() || (p.dernierJour ?? "").trim());
-  if (gardees.length > MAX_PERIODES_ECOLE) return { ok: false, raison: "Trop de périodes d'un coup." };
   for (const p of gardees) {
     if (!estUnJourValide(p.premierJour ?? "") || !estUnJourValide(p.dernierJour ?? "")) {
       return { ok: false, raison: "Une période n'a pas ses deux dates." };
@@ -131,6 +130,128 @@ export function basculerUnJour(
   if (jours.has(jour)) jours.delete(jour);
   else if (jourOuvre(jour, alsaceMoselle)) jours.add(jour);
   return [...periodesDesJours(jours, alsaceMoselle), ...enCours.map((p) => ({ ...p }))];
+}
+
+/**
+ * LES PÉRIODES QU'IL TOUCHE D'UN COUP — sa réponse du 25 décembre 2026 sur
+ * `appli/soignee/ecole-du-au.html` : *« ajouter plusieurs période d'un coup
+ * sans que ça ferme on clique le 8 puis le 15 puis le 23 et le 27 ensuite on
+ * clique ajouter et ça ajoute les deux période d'un coup »*.
+ *
+ * « Ajouter une période » ouvre le mois, qui reste ouvert ; chaque paire de
+ * touchers fait une période, comme un billet aller retour. Le lot attend
+ * « Ajouter » : rien n'entre dans les lignes avant (`periodesDuLot`).
+ */
+export type PeriodeEnAttente = { premierJour: JourIso; dernierJour: JourIso | null };
+
+/**
+ * Un jour touché sur le mois du lot.
+ *
+ * - un jour déjà enregistré dans la fiche ne bouge pas : il se retire en
+ *   corrigeant sa ligne ou par « Sur le calendrier » ;
+ * - un jour d'une période en attente la retire tout entière ;
+ * - une période ouverte se ferme sur un jour qui n'est pas avant elle ; un jour
+ *   avant la remplace (l'aller se corrige avant le retour) ;
+ * - sinon, le jour ouvre une période.
+ */
+export function toucherLeLot(
+  lot: readonly PeriodeEnAttente[],
+  jour: JourIso,
+  dejaPris: ReadonlySet<JourIso>
+): PeriodeEnAttente[] {
+  if (dejaPris.has(jour)) return lot.map((p) => ({ ...p }));
+  const sortie = lot.map((p) => ({ ...p }));
+  const touchee = sortie.findIndex((p) => jour === p.premierJour || (p.dernierJour !== null && jour >= p.premierJour && jour <= p.dernierJour));
+  if (touchee >= 0) {
+    sortie.splice(touchee, 1);
+    return sortie;
+  }
+  const ouverte = sortie[sortie.length - 1];
+  if (ouverte && ouverte.dernierJour === null) {
+    if (jour >= ouverte.premierJour) ouverte.dernierJour = jour;
+    else ouverte.premierJour = jour;
+    return sortie;
+  }
+  sortie.push({ premierJour: jour, dernierJour: null });
+  return sortie;
+}
+
+/** Ce que « Ajouter » pose : une période restée ouverte est un seul jour, celui qu'il a touché. */
+export function periodesDuLot(lot: readonly PeriodeEnAttente[]): PeriodeDEcole[] {
+  return lot.map((p) => ({ premierJour: p.premierJour, dernierJour: p.dernierJour ?? p.premierJour }));
+}
+
+/**
+ * Des périodes ajoutées aux lignes de la fiche (le lot touché, ou le
+ * calendrier de l'école lu) : celles déjà saisies ne se doublent pas, et les
+ * lignes se rangent par date, une ligne incomplète à la fin. Elles attendent
+ * encore « Valider ».
+ */
+export function ajouterDesPeriodes(lignes: readonly PeriodeSaisie[], neuves: readonly PeriodeDEcole[]): PeriodeSaisie[] {
+  const deja = new Set(lignes.map((p) => `${p.premierJour}|${p.dernierJour}`));
+  const ajoutees = neuves.filter((p) => !deja.has(`${p.premierJour}|${p.dernierJour}`));
+  return [...lignes, ...ajoutees].map((p) => ({ ...p })).sort((x, y) => ((x.premierJour || "9") < (y.premierJour || "9") ? -1 : 1));
+}
+
+/** Le mot du bouton sous le mois : il dit ce qu'il pose, ou qu'il referme. */
+export function motDuLot(lot: readonly PeriodeEnAttente[]): string {
+  if (lot.length === 0) return "Fermer";
+  return lot.length === 1 ? "Ajouter la période" : `Ajouter les ${lot.length} périodes`;
+}
+
+/**
+ * « Du » ou « Au » d'une ligne touché : le même mois s'ouvre sous elle, pour
+ * ses deux dates. Le premier jour écrit ce qu'on attend ; « Du » efface « Au »,
+ * qui se choisit ensuite. Un « Au » avant « Du » devient le nouveau « Du ».
+ * `attend` à `null` : la ligne est complète, le mois se referme.
+ */
+export function toucherLaLigne(
+  periode: PeriodeSaisie,
+  jour: JourIso,
+  attend: "du" | "au"
+): { periode: PeriodeSaisie; attend: "au" | null } {
+  if (attend === "du" || !estUnJourValide(periode.premierJour) || jour < periode.premierJour) {
+    return { periode: { premierJour: jour, dernierJour: "" }, attend: "au" };
+  }
+  return { periode: { premierJour: periode.premierJour, dernierJour: jour }, attend: null };
+}
+
+/**
+ * La fenêtre du calendrier des jours d'école : ce mois-ci et les douze
+ * suivants, une année d'apprentissage. Les jours passés ne s'y touchent pas :
+ * la fiche ne tient que les jours à venir.
+ */
+export function fenetreDuCalendrierDEcole(aujourdHui: JourIso): { premierMois: string; dernierMois: string } {
+  const [annee, mois] = aujourdHui.split("-").map(Number);
+  const dernier = moisDecale({ annee, mois: mois - 1 }, 12);
+  return { premierMois: aujourdHui.slice(0, 7), dernierMois: `${dernier.annee}-${String(dernier.mois + 1).padStart(2, "0")}` };
+}
+
+/** Le mois qui s'ouvre sur un jour (la date d'une ligne), ramené dans la fenêtre. */
+export function moisDuCalendrierDEcole(jour: string, aujourdHui: JourIso): string {
+  const { premierMois, dernierMois } = fenetreDuCalendrierDEcole(aujourdHui);
+  const m = estUnJourValide(jour) ? jour.slice(0, 7) : premierMois;
+  return m < premierMois ? premierMois : m > dernierMois ? dernierMois : m;
+}
+
+/** Comment une case du mois se peint : un bout de période, un jour entre deux, un jour déjà pris. */
+export type PeintureDuJour = "bout" | "entre" | "pris" | null;
+
+/**
+ * La peinture d'un jour : les périodes qu'on est en train de choisir (un bout
+ * cerclé, les jours ouvrés entre deux plus pâles), puis les jours déjà pris.
+ */
+export function peintureDuJour(
+  jour: JourIso,
+  enChoix: readonly { premierJour: string; dernierJour: string | null }[],
+  dejaPris: ReadonlySet<JourIso>,
+  alsaceMoselle = false
+): PeintureDuJour {
+  for (const p of enChoix) {
+    if (jour === p.premierJour || jour === p.dernierJour) return "bout";
+    if (p.premierJour && p.dernierJour && jour > p.premierJour && jour < p.dernierJour) return jourOuvre(jour, alsaceMoselle) ? "entre" : null;
+  }
+  return dejaPris.has(jour) ? "pris" : null;
 }
 
 /**

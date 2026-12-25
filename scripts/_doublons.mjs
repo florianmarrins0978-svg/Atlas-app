@@ -188,7 +188,9 @@ export const DETTE_LOCALE = {
   // oublis) : la lecture locale de la grille de prix est remplacée par
   // `montantLu`, côté serveur comme côté écran.
   messageAttente: 1,
-  moisDecale: 1,
+  // `moisDecale: 1` est sorti le 25 décembre 2026 (les jours d'école) : la copie
+  // de la fiche d'apprenti a laissé place à `moisVoisin` et à
+  // `fenetreDuCalendrierDEcole`, qui s'appuie sur celle de `src/lib/mois.ts`.
   natureDeLaCle: 1,
   nomDe: 3,
   // `nombre: 9` est sorti le 17 décembre 2026 (vague 2) : la doublure

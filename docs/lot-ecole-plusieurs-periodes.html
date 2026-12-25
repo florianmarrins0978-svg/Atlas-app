@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas — Les jours d'école : un seul calendrier, plusieurs périodes d'un coup (25 décembre 2026)</title>
+<style>
+  :root{
+    --ground:#f5f3ee; --surface:#faf9f5; --raised:#ece9e1;
+    --ink:#1c1c1a; --ink-soft:#4a4a44; --muted:#8a8578;
+    --accent:#2f3b2f; --alert:#b5562a; --line:rgba(28,28,26,0.13);
+    --serif:Georgia,'Times New Roman',serif;
+    --sans:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --ground:#161815; --surface:#1d201c; --raised:#252924;
+      --ink:#eae7df; --ink-soft:#c2bdb1; --muted:#948f83;
+      --accent:#9fbd82; --alert:#e0885a; --line:rgba(234,231,223,0.17);
+    }
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);
+    line-height:1.65;}
+  main{max-width:44rem;margin:0 auto;padding:2.5rem 1.2rem 5rem;}
+  h1,h2,h3,h4{font-family:var(--serif);font-weight:600;line-height:1.2;
+    text-wrap:balance;margin:2rem 0 0.6rem;scroll-margin-top:1rem;}
+  h1{font-size:2rem;margin-top:0;}
+  h2{font-size:1.5rem;padding-top:1.2rem;border-top:1px solid var(--line);}
+  h3{font-size:1.12rem;}
+  h4{font-size:1rem;}
+  p{margin:0 0 0.9rem;}
+  a{color:var(--accent);text-underline-offset:3px;}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px;}
+  ul,ol{margin:0 0 1rem;padding-left:1.3rem;}
+  li{margin-bottom:0.4rem;}
+  li::marker{color:var(--muted);}
+  /* Le sommaire : des cibles larges, confortables au doigt sur téléphone. */
+  ol li a{display:inline-block;padding:0.15rem 0;}
+  blockquote{margin:1rem 0;padding:0.85rem 1.05rem;background:var(--raised);
+    border-left:3px solid var(--accent);border-radius:0 10px 10px 0;color:var(--ink-soft);}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:0.87em;
+    background:var(--raised);padding:0.1rem 0.35rem;border-radius:5px;}
+  hr{border:0;border-top:1px solid var(--line);margin:2rem 0;}
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;
+    background:var(--surface);margin:0 0 1.2rem;}
+  table{border-collapse:collapse;width:100%;font-size:0.92rem;min-width:22rem;}
+  th,td{text-align:left;padding:0.55rem 0.8rem;border-bottom:1px solid var(--line);
+    vertical-align:top;}
+  th{font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;
+    color:var(--muted);white-space:nowrap;}
+  tr:last-child td{border-bottom:none;}
+  .retour{display:inline-block;font-size:0.76rem;color:var(--muted);
+    text-decoration:none;margin:-0.3rem 0 1rem;}
+  .retour:hover{color:var(--accent);text-decoration:underline;}
+</style>
+</head>
+<body>
+<main>
+<h1 id="les-jours-décole--un-seul-calendrier-plusieurs-périodes-dun-coup-25-décembre-2026">Les jours d'école : un seul calendrier, plusieurs périodes d'un coup (25 décembre 2026)</h1>
+<h2 id="le-verdict">Le verdict</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Point</th>
+<th>Verdict</th>
+<th>Ce qui le fonde</th>
+</tr></thead><tbody>
+<tr>
+<td>« Du » et « Au » : un seul calendrier</td>
+<td><strong>fait</strong></td>
+<td><code>LignePeriode</code>, <code>src/app/reglages/FicheApprenti.tsx</code> : deux boutons ouvrent <code>MoisDEcole</code> sous la ligne ; la règle : <code>toucherLaLigne</code>, <code>src/lib/jours-d-ecole.ts</code></td>
+</tr>
+<tr>
+<td>plusieurs périodes d'un coup, sans que le mois se ferme</td>
+<td><strong>fait</strong></td>
+<td>« Ajouter une période » ouvre le lot (<code>data-atlas="lot-de-periodes"</code>) ; la règle : <code>toucherLeLot</code>, <code>periodesDuLot</code>, <code>motDuLot</code></td>
+</tr>
+<tr>
+<td>sans limite de période</td>
+<td><strong>fait</strong></td>
+<td><code>MAX_PERIODES_ECOLE</code> et son refus supprimés de <code>relirePeriodesDEcole</code> (l'écran, l'action <code>src/app/reglages/actions.ts:839</code>, l'import <code>src/lib/calendrier-ecole-lu.ts</code>) ; et la base les écrit en une instruction (<code>remplacerJoursDEcole</code>, <code>src/server/repositories/absences-equipe.ts</code>), elle tombait vers 13 000</td>
+</tr>
+<tr>
+<td>rien de touché ne se perd</td>
+<td><strong>fait</strong> (trouvé par la revue)</td>
+<td>fermer le mois pose le lot dans les lignes, « Valider » l'enregistre avec elles (<code>poserLeLot</code>, <code>valider</code>, <code>FicheApprenti.tsx</code>)</td>
+</tr>
+<tr>
+<td>pas de doublon</td>
+<td><strong>tenu</strong></td>
+<td>un seul mois (<code>MoisDEcole</code>) sert trois gestes ; l'ajout sans doubler vit dans <code>ajouterDesPeriodes</code>, que l'import appelle aussi</td>
+</tr>
+<tr>
+<td>écran regardé</td>
+<td><strong>vu</strong></td>
+<td>serveur de démo, fiche de Léa, à 390 px : le lot de deux périodes, les lignes posées, « Du » rouvert, « Sur le calendrier »</td>
+</tr>
+</tbody></table></div>
+<h2 id="la-demande">La demande</h2>
+<blockquote>Très bien tu peux coder ça sans limite de période</blockquote>
+<p>Puis :</p>
+<blockquote>Pas de rustine pas de doublon tout corriger à la racine</blockquote>
+<p>« Ça » : la variante « A, plusieurs d'un coup » de <code>appli/soignee/ecole-du-au.html</code>, née de sa réponse du même jour :</p>
+<blockquote>Oui la À mais il faut pouvoir ajouter plusieurs période d'un coup sans que ça ferme on clique le 8 puis le 15 puis le 23 et le 27 ensuite on clique ajouter et ça ajoute les deux période d'un coup</blockquote>
+<h2 id="ce-qui-a-été-fait">Ce qui a été fait</h2>
+<ul>
+<li><strong>La fiche</strong> : « Ajouter une période » ouvre le mois sous la liste, qui reste ouvert. Chaque paire de touchers fait une période ; un jour d'une période en attente, retouché, la retire ; un jour déjà enregistré ne bouge pas. Le bouton dit ce qu'il pose (« Ajouter les 2 périodes ») ; sans rien en attente, « Fermer ». « Du » ou « Au » d'une ligne rouvre le même mois pour ses deux dates, et se referme sur le second toucher.</li>
+<li><strong>Le mois</strong> : <code>MoisDEcole</code> ne lit plus les périodes ; chaque geste lui donne sa peinture (<code>peintureDuJour</code> : bout cerclé, jours ouvrés entre plus pâles, jours déjà pris) et ce que fait un toucher.</li>
+<li><strong>Sans limite</strong> : la relecture n'a plus de plafond de nombre ; l'import lit tout ce que le document porte.</li>
+</ul>
+<h2 id="ce-que-la-correction-a-supprimé">Ce que la correction a supprimé</h2>
+<ul>
+<li>les deux <code>&lt;input type="date"&gt;</code> de <code>LignePeriode</code> (<code>grep -c 'type="date"' src/app/reglages/FicheApprenti.tsx</code> : 0) ;</li>
+<li>la ligne vide qu'« Ajouter une période » créait ;</li>
+<li><code>MAX_PERIODES_ECOLE</code> et son refus « Trop de périodes d'un coup. » ;</li>
+<li>dans l'import, la branche « Ce document porte trop de périodes pour un calendrier d'école. », qui ne pouvait plus se produire ;</li>
+<li>le calcul inline de <code>ajouterLues</code> (dédoublonner, trier), remplacé par <code>ajouterDesPeriodes</code> ;</li>
+<li>dans <code>MoisDEcole</code>, le calcul des jours choisis (<code>joursDesPeriodes</code>), monté d'un cran dans la fiche, une seule fois pour les trois gestes ;</li>
+<li>une coupe en temps universel dans <code>scripts/test-calendrier-ecole-lu.ts</code>, une autre dans <code>MoisDEcole</code>, et leurs deux lignes de dette dans <code>scripts/test-jour-du-patron.ts</code> ;</li>
+<li>dans <code>MoisDEcole</code>, la grille recalculée (décalage du lundi, nombre de cases) et la copie locale de <code>moisDecale</code> : la grille vient de <code>grilleDuMois</code> (<code>src/lib/mois.ts</code>), le pas de <code>moisVoisin</code> (<code>src/lib/periode.ts</code>) ; la dette <code>moisDecale: 1</code> sort de <code>scripts/_doublons.mjs</code> ;</li>
+<li><code>moisAffichable</code>, une règle écrite dans l'écran, remplacée par <code>moisDuCalendrierDEcole</code> dans <code>src/lib</code>, qui borne aussi vers le haut ;</li>
+<li>l'écriture ligne à ligne de <code>remplacerJoursDEcole</code> (cinq paramètres par période), remplacée par une seule instruction depuis deux tableaux ;</li>
+<li>les trois <code>setLot(null)</code> qui jetaient un lot touché sans un mot ;</li>
+<li>dans le mode d'emploi de l'assistant, « « Ajouter une période » et ses deux dates », qui décrivait l'ancien geste.</li>
+</ul>
+<h2 id="fait-autrement-que-la-planche-et-pourquoi">Fait autrement que la planche, et pourquoi</h2>
+<ul>
+<li><strong>Le mois d'une ligne se referme sur le second toucher, sans délai</strong> : la planche attendait 650 ms ; un <code>setTimeout</code> d'attente est un pansement (<code>CLAUDE.md</code> §4 quater). La ligne écrite montre le résultat.</li>
+<li><strong>Douze mois devant soi, comme avant</strong> : « sans limite de période » est lu comme le nombre de périodes. La fenêtre du mois (<code>fenetreDuCalendrierDEcole</code>, douze mois) n'a pas bougé ; à lui de dire s'il voulait aussi l'ouvrir.</li>
+<li><strong>Un lot touché n'est jamais jeté</strong> : dans la planche, retoucher « Ajouter une période » le jetait. Sa règle du 24 décembre (« pouvoir faire marche arrière à chaque fois ») va dans l'autre sens : le lot se pose dans les lignes, et une ligne de trop se retire par sa croix.</li>
+</ul>
+<h2 id="les-inventaires">Les inventaires</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Liste</th>
+<th>Commande</th>
+<th>Nombre</th>
+</tr></thead><tbody>
+<tr>
+<td>fichiers du lot</td>
+<td><code>git diff --name-only origin/main</code> (le document compris)</td>
+<td>16 : 4 sous <code>src/lib</code>, 1 sous <code>src/server</code>, 1 écran, 6 scripts, 4 documents</td>
+</tr>
+<tr>
+<td>exports neufs</td>
+<td><code>git diff origin/main -- src/lib/jours-d-ecole.ts | grep -E "^\+export"</code></td>
+<td>10 : <code>PeriodeEnAttente</code>, <code>toucherLeLot</code>, <code>periodesDuLot</code>, <code>ajouterDesPeriodes</code>, <code>motDuLot</code>, <code>toucherLaLigne</code>, <code>fenetreDuCalendrierDEcole</code>, <code>moisDuCalendrierDEcole</code>, <code>PeintureDuJour</code>, <code>peintureDuJour</code></td>
+</tr>
+<tr>
+<td>exports supprimés</td>
+<td><code>git diff origin/main -- src | grep -E "^-export"</code></td>
+<td>1 : <code>MAX_PERIODES_ECOLE</code> (<code>grep -rn MAX_PERIODES_ECOLE src scripts</code> : 0)</td>
+</tr>
+<tr>
+<td>appelants de <code>relirePeriodesDEcole</code></td>
+<td><code>grep -rln "relirePeriodesDEcole(" src</code></td>
+<td>4 : la fiche, l'action, l'import, la règle elle-même</td>
+</tr>
+<tr>
+<td>appelants de <code>remplacerJoursDEcole</code></td>
+<td><code>grep -rln "remplacerJoursDEcole(" src scripts</code></td>
+<td>3 : lui-même, l'action, sa suite base</td>
+</tr>
+<tr>
+<td>appelants de <code>lireReponseCalendrierEcole</code></td>
+<td><code>grep -rln "lireReponseCalendrierEcole(" src scripts</code></td>
+<td>3 : le service IA (renvoie le résultat tel quel), sa suite, elle-même</td>
+</tr>
+<tr>
+<td>écrans qui montent la fiche</td>
+<td><code>grep -rln FicheApprenti src --include=*.tsx</code></td>
+<td>1 : <code>src/app/reglages/VosSalaries.tsx</code> (Réglages, Équipe)</td>
+</tr>
+<tr>
+<td>suites qui touchent ces fichiers</td>
+<td><code>grep -rln "jours-d-ecole|calendrier-ecole-lu|FicheApprenti|lireCalendrierEcole|validerFicheApprenti|remplacerJoursDEcole" scripts</code></td>
+<td>7, toutes jouées (ci-dessous)</td>
+</tr>
+<tr>
+<td>le même geste ailleurs (deux dates Du, Au)</td>
+<td><code>git grep -n 'type="date"' -- src/app</code></td>
+<td>les absences d'Équipe (<code>AbsencesEquipe.tsx:407,420</code>) : planche d'abord, à lui de dire</td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-que-chaque-modification-peut-casser-ailleurs">Ce que chaque modification peut casser ailleurs</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Modification</th>
+<th>Ce qui l'emploie</th>
+<th>Vérifié par</th>
+</tr></thead><tbody>
+<tr>
+<td>plus de plafond dans <code>relirePeriodesDEcole</code></td>
+<td>l'action « Valider » (<code>actions.ts:839</code>), l'import</td>
+<td><code>test-jours-d-ecole</code> (61 relues, rouge sur l'ancienne règle) ; <code>test-calendrier-ecole-lu</code> (70 lues, 70 rendues) ; <code>test-apprentie-ecole-e2e</code></td>
+</tr>
+<tr>
+<td><code>remplacerJoursDEcole</code> en une instruction</td>
+<td>l'action « Valider », seule</td>
+<td><code>test-absences-equipe-repo</code> sous <code>atlas_app</code> : 14 000 périodes écrites ; <strong>rouge sur l'ancien code</strong> (« Failed query », trop de paramètres), vert après ; les 12 autres cas du fichier verts ; <code>test-equipes-par-jour-db</code>, <code>test-jours-travailles-repo</code>, <code>test-absences-equipe</code> verts</td>
+</tr>
+<tr>
+<td>branche « trop de périodes » retirée de l'import</td>
+<td><code>src/server/ai/services/lire-calendrier-ecole.ts:48</code> renvoie le résultat tel quel (<code>grep -rn "trop de périodes" src scripts</code> : 0)</td>
+<td><code>test-calendrier-ecole-lu</code>, <code>test-appel-fournisseurs-ia</code></td>
+</tr>
+<tr>
+<td><code>MoisDEcole</code> prend une peinture et <code>grilleDuMois</code></td>
+<td>ses trois appels, tous dans <code>FicheApprenti.tsx</code> ; <code>grilleDuMois</code> de <code>mois.ts</code> n'a pas changé</td>
+<td><code>npx tsc --noEmit</code> : 0 ; l'écran regardé après le changement de grille (lundi en tête, janvier 2027)</td>
+</tr>
+<tr>
+<td>le lot se pose au lieu d'être jeté ; « Valider » le compte</td>
+<td>la fiche seule</td>
+<td>cas e2e neuf « Valider avec le mois encore ouvert »</td>
+</tr>
+<tr>
+<td>le mode d'emploi réécrit</td>
+<td>l'assistant, qui le récite ; <code>docs/assistant-questions-reponses.md</code> réengendré</td>
+<td><code>test-mode-emploi</code> : 39 verts (ses preuves visent toujours des textes de l'écran)</td>
+</tr>
+</tbody></table></div>
+<h2 id="les-tests">Les tests</h2>
+<ul>
+<li><code>npx tsx scripts/test-jours-d-ecole.ts</code> : vert ; contre l'ancienne <code>src/lib/jours-d-ecole.ts</code> : 8 rouges. La fenêtre du calendrier a son cas (changement d'année, bornes des deux côtés).</li>
+<li><code>test-absences-equipe-repo</code> (sous <code>atlas_app</code>, la RLS traversée) : 13 sur 13, dont le cas neuf, vu rouge avant la correction.</li>
+<li><code>test-calendrier-ecole-lu</code>, <code>test-jour-du-patron</code>, <code>test-absences-equipe</code>, <code>test-equipes-par-jour-db</code>, <code>test-jours-travailles-repo</code>, <code>test-mode-emploi</code>, <code>test-appel-fournisseurs-ia</code> : verts.</li>
+<li><code>npm run test:e2e -- --seulement "apprentie-ecole"</code> (base montée, version bâtie) : <strong>5 sur 5</strong>, dont les deux cas neufs : deux périodes touchées sur un mois puis « Ajouter les 2 périodes » ; et « Valider » avec le mois encore ouvert. Sur l'ancien écran ils ne peuvent qu'échouer (<code>lot-de-periodes</code> n'existe pas) : pas joués. La suite remet maintenant en vie les jours d'école que « Valider » avait retirés (trouvé par la revue).</li>
+<li>Gardes : <code>test-pas-de-doublon</code> (dette locale 44 noms, <code>moisDecale</code> sorti), <code>test-pas-de-code-mort</code>, <code>test-couches</code>, <code>test-pas-de-pansement</code>, <code>test-chartes-lisibles</code>, <code>test-todo-sans-titre-menteur</code> : verts. <code>npx tsc --noEmit</code> : 0 erreur ; <code>eslint</code> des trois fichiers de code : 0.</li>
+<li><code>npm run niveau</code> : <strong>niveau 3</strong> : <code>npm run verifier:avant-livraison</code>, sur son « oui ».</li>
+</ul>
+<h2 id="la-revue-indépendante">La revue indépendante</h2>
+<p>Le skill <code>revue-des-oublis</code>, un agent qui n'a vu ni la conversation ni les conclusions. 9 trouvailles, chacune relue dans le code :</p>
+<div class="tablewrap"><table><thead><tr>
+<th>#</th>
+<th>Trouvaille</th>
+<th>Suite donnée</th>
+</tr></thead><tbody>
+<tr>
+<td>1</td>
+<td>« Valider » ignorait le lot : quatre jours touchés, puis « Valider », rien d'enregistré, sans un mot</td>
+<td><strong>corrigé</strong> : <code>valider</code> relit les lignes ET le lot ; cas e2e neuf</td>
+</tr>
+<tr>
+<td>2</td>
+<td>retoucher « Ajouter une période », une ligne ou l'autre vue jetait le lot</td>
+<td><strong>corrigé</strong> : <code>poserLeLot</code> les pose dans les lignes (sa règle du 24 décembre) ; la planche faisait pareil, écrit ci-dessus</td>
+</tr>
+<tr>
+<td>3</td>
+<td>l'e2e effaçait les lignes neuves mais ne remettait pas en vie celles que « Valider » avait retirées</td>
+<td><strong>corrigé</strong> : <code>deleted_at</code> remis à NULL sur les lignes vivantes d'avant</td>
+</tr>
+<tr>
+<td>4</td>
+<td>le mode d'emploi de l'assistant décrivait l'ancien geste</td>
+<td><strong>corrigé</strong> : <code>fiches-mode-emploi/entreprise.ts</code>, document réengendré, <code>test-mode-emploi</code> vert</td>
+</tr>
+<tr>
+<td>5</td>
+<td>le commentaire disait le nombre borné, rien ne le bornait ; et l'écriture tombait au-delà d'environ 13 000 périodes (65 535 paramètres)</td>
+<td><strong>corrigé à la racine</strong> : une seule instruction, quel que soit le nombre, et le commentaire dit la seule borne restante (15 Mo de requête) ; cas base vu rouge puis vert</td>
+</tr>
+<tr>
+<td>6</td>
+<td><code>TODO.md</code>, <code>CHANGELOG.md</code>, <code>ARCHITECTURE.md</code> pas tenus</td>
+<td><strong>corrigé</strong> : entrée du jour, tâche réécrite, §769</td>
+</tr>
+<tr>
+<td>7</td>
+<td>les absences d'Équipe gardent deux <code>type="date"</code></td>
+<td><strong>écarté pour ce lot</strong> : un autre écran et un geste neuf, donc planche d'abord (<code>CLAUDE.md</code> §3 bis) ; la question lui est posée, et elle est inscrite au <code>TODO.md</code></td>
+</tr>
+<tr>
+<td>8</td>
+<td><code>MoisDEcole</code> recalculait la grille d'un mois</td>
+<td><strong>corrigé</strong> : <code>grilleDuMois</code> de <code>src/lib/mois.ts</code> ; le doublon <code>grilleDuMois</code> entre <code>calendrier.ts</code> et <code>mois.ts</code> existait avant le lot (<code>docs/doublons-et-rustines.md:154</code>) et reste hors périmètre</td>
+</tr>
+<tr>
+<td>9</td>
+<td><code>moisAffichable</code>, règle écrite dans l'écran, sans borne haute</td>
+<td><strong>corrigé</strong> : <code>moisDuCalendrierDEcole</code> dans <code>src/lib</code>, bornée des deux côtés, avec son cas</td>
+</tr>
+</tbody></table></div>
+<p>Ce qu'elle n'a pas pu vérifier, et qui l'a été ici : un très gros envoi (le cas base des 14 000) ; l'écran (regardé) ; la base de démonstration (l'e2e la rend maintenant telle qu'elle était).</p>
+<h2 id="la-mesure">La mesure</h2>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th></th>
+</tr></thead><tbody>
+<tr>
+<td>trouvé par la revue : 9</td>
+<td>8 corrigés, 1 écarté pour ce lot (les absences, planche d'abord)</td>
+</tr>
+<tr>
+<td>trouvé par le patron après livraison : 0</td>
+<td></td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-qui-reste-ouvert">Ce qui reste ouvert</h2>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th>Qui</th>
+</tr></thead><tbody>
+<tr>
+<td>la batterie (niveau 3), puis <code>main</code></td>
+<td>lui : son « oui »</td>
+</tr>
+<tr>
+<td>la fenêtre de douze mois du calendrier : l'ouvrir aussi ?</td>
+<td>lui</td>
+</tr>
+<tr>
+<td>le même geste pour les absences d'Équipe (<code>src/app/reglages/AbsencesEquipe.tsx</code>)</td>
+<td>lui</td>
+</tr>
+<tr>
+<td>l'import d'un vrai calendrier de CFA, en photo et en PDF</td>
+<td>pas vérifiable ICI sans clé ; à jouer sur son espace</td>
+</tr>
+</tbody></table></div>
+</main>
+</body>
+</html>

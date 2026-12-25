@@ -45021,3 +45021,11 @@ la main) ; dans Next, c'est `test-essai-e2e`, par la porte d'entrée.
 **La fiche client** lit dans `lireLEcran` (ses lectures s'enchaînaient) et relit
 l'Urssaf après la réponse (`after()`) : l'écran attendait jusqu'à quatre secondes.
 
+## §769 : Les jours d'école, un seul calendrier pour plusieurs périodes
+
+*Sa planche du 25 décembre 2026 (`appli/soignee/ecole-du-au.html`, « A, plusieurs d'un coup ») et son « tu peux coder ça sans limite de période ».*
+
+- **Un mois, trois gestes.** `MoisDEcole` (`src/app/reglages/FicheApprenti.tsx`) ne lit plus les périodes : chaque appelant lui donne sa peinture (`peintureDuJour`) et ce que fait un toucher. « Sur le calendrier » bascule un jour (`basculerUnJour`) ; une ligne choisit ses deux dates (`toucherLaLigne`) ; « Ajouter une période » tient un lot (`toucherLeLot`, `periodesDuLot`, `motDuLot`). Sa grille est `grilleDuMois` de `src/lib/mois.ts`, son pas `moisVoisin`, sa fenêtre `fenetreDuCalendrierDEcole`.
+- **Le lot est du brouillon.** Rien ne le jette : fermer le mois le pose dans les lignes (`ajouterDesPeriodes`, que l'import emploie aussi), « Valider » l'enregistre avec elles.
+- **Sans plafond de nombre.** `relirePeriodesDEcole` n'en a plus ; `remplacerJoursDEcole` écrit toutes les périodes en une instruction, depuis deux tableaux de dates (`unnest`) : ligne à ligne, cinq paramètres par période, Postgres refusait au-delà de 65 535. Reste la borne du corps de requête (15 Mo, `next.config.ts`).
+- Éprouvé par `scripts/test-jours-d-ecole.ts`, `scripts/test-absences-equipe-repo.ts` (14 000 périodes, sous `atlas_app`) et `scripts/test-apprentie-ecole-e2e.ts` (son geste, depuis Équipe).
