@@ -356,9 +356,17 @@ async function main() {
     await amenerSurLaSemaineDesCas();
     const vu = await page.evaluate(() => {
       // **Une journée ORDINAIRE, jamais celle du jour** : « Aujourd'hui » porte
-      // volontairement une autre encre et une autre taille.
-      const date = document.querySelector('[data-atlas="date-planifiee"]:not([data-aujourdhui])') as HTMLElement | null;
-      const jour = date?.closest('[data-atlas="jour-planifie"]') as HTMLElement | null;
+      // volontairement une autre encre et une autre taille. **Et une journée
+      // qui porte un chantier** : un férié s'annonce dans la liste sans en
+      // avoir (« Vendredi 1ᵉʳ janvier, Férié »), et le prendre faisait dire au
+      // contrôle qu'il n'y avait rien à mesurer (batterie du 25 décembre 2026).
+      const jour =
+        ([...document.querySelectorAll('[data-atlas="jour-planifie"]')] as HTMLElement[]).find(
+          (j) =>
+            j.querySelector('[data-atlas="date-planifiee"]:not([data-aujourdhui])') &&
+            j.querySelector('[data-atlas="nom-planifie"]')
+        ) ?? null;
+      const date = jour?.querySelector('[data-atlas="date-planifiee"]') as HTMLElement | null;
       const nom = jour?.querySelector('[data-atlas="nom-planifie"]') as HTMLElement | null;
       const plage = nom?.closest('[data-atlas="plage-du-jour"]') as HTMLElement | null;
       if (!date || !jour || !nom || !plage) return null;
