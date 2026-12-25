@@ -303,7 +303,8 @@ export const FICHES_ENTREPRISE: FicheModeEmploi[] = [
     motsCles: ["apprenti", "apprentie", "apprentissage", "alternance", "alternant", "ecole", "cfa"],
     geste:
       "Sur la ligne du salarié, allumez « En apprentissage », puis touchez « Ajouter ses jours d’école ». " +
-      "« Par périodes » : « Ajouter une période » et ses deux dates ; « Sur le calendrier » : touchez les jours. " +
+      "« Par périodes » : « Ajouter une période » ouvre le mois ; touchez le premier jour puis le dernier, autant de périodes que vous voulez, puis « Ajouter les périodes ». " +
+      "« Du » ou « Au » d'une ligne la corrige sur le même mois. « Sur le calendrier » : touchez les jours un à un. " +
       "Ou « Importer le calendrier de l'école » en photo ou en fichier : Cause y lit les jours, vérifiez-les. Puis « Valider ».",
     reserve:
       "Ses jours d'école paraissent au planning dans sa couleur, comme les fériés, et comptent comme travaillés. " +

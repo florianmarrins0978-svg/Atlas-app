@@ -1,10 +1,10 @@
 # Prochaines tâches
 
-## ⏳ DU, AU : UN SEUL CALENDRIER POUR LES JOURS D'ÉCOLE (25 décembre 2026) : PLANCHE, À CHOISIR PAR LUI
+## ⏳ DU, AU : UN SEUL CALENDRIER, PLUSIEURS PÉRIODES D'UN COUP, SANS LIMITE (25 décembre 2026) : CODÉ, BATTERIE ET `main` SUR SON GO
 
-- Planche : `appli/soignee/ecole-du-au.html` ; le détail et ce que le code devra trancher : `docs/lot-planche-ecole-du-au.md`.
-- Son choix attendu : A (« Par périodes » seulement) ou B (A et « Sur le calendrier ») ; et le même geste ou non pour les absences d'Équipe (`src/app/reglages/AbsencesEquipe.tsx`).
-- Une fois choisi : le mode « de… à… » dans `MoisDEcole` (`src/app/reglages/FicheApprenti.tsx`), sa règle pure dans `src/lib/jours-d-ecole.ts`, les deux `<input type="date">` de `LignePeriode` supprimés.
+- Sa planche : `appli/soignee/ecole-du-au.html`, « A, plusieurs d'un coup » ; codé sur son « tu peux coder ça sans limite de période ». Le détail : `docs/lot-ecole-plusieurs-periodes.md`.
+- Niveau 3 : `npm run verifier:avant-livraison` sur son « oui », puis `main`.
+- À lui de dire : ouvrir aussi la fenêtre de douze mois du calendrier ; le même geste pour les absences d'Équipe (`src/app/reglages/AbsencesEquipe.tsx`, deux `type="date"`), planche d'abord.
 
 ## ⏳ « TOUT TÉLÉCHARGER » NE REMPLACE PLUS L'APPLI, ET CHAQUE FICHIER A SON RETOUR (24 décembre 2026) : CODÉ, BATTERIE ET `main` SUR SON GO
 

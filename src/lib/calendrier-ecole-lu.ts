@@ -11,8 +11,9 @@
  * **Rien ne se devine** (`docs/AGENT.md` §3). Une date qui n'existe pas, ou une
  * période qui finit avant de commencer, est ÉCARTÉE : la corriger reviendrait
  * à mettre au planning un jour que le document ne dit pas. Ce qui reste passe
- * par la même relecture que la saisie à la main (`relirePeriodesDEcole`) : tri,
- * fusion de ce qui se touche, plafond. Le patron vérifie ensuite chaque période
+ * par la même relecture que la saisie à la main (`relirePeriodesDEcole`) : tri
+ * et fusion de ce qui se touche, sans plafond de nombre (sa demande du
+ * 25 décembre 2026, *« sans limite de période »*). Le patron vérifie ensuite chaque période
  * avant de valider : la lecture propose, elle n'écrit rien.
  */
 
@@ -57,7 +58,5 @@ export function lireReponseCalendrierEcole(
   }
   if (gardees.length === 0) return { ok: false, raison: AUCUNE_PERIODE_LUE };
 
-  const relues = relirePeriodesDEcole(gardees);
-  if (!relues.ok) return { ok: false, raison: "Ce document porte trop de périodes pour un calendrier d'école." };
-  return relues;
+  return relirePeriodesDEcole(gardees);
 }

@@ -6,18 +6,30 @@ import Picto, { type NomPicto } from "@/components/atlas/reglages/Picto";
 import Icone from "@/components/atlas/IconeTrait";
 import { styleValeurReglage } from "@/components/atlas/reglages/LigneReglage";
 import { colors, font, surPlein, voile } from "@/lib/design-tokens";
-import { duJourAuJour, jourEtMois, moisEnTitre } from "@/lib/jour";
+import { duJourAuJour, jourEtMois, jourNumerique, moisEnTitre } from "@/lib/jour";
 import type { JourIso } from "@/lib/disponibilites";
 import {
+  ajouterDesPeriodes,
   basculerUnJour,
+  fenetreDuCalendrierDEcole,
   joursDesPeriodes,
   jourOuvre,
+  moisDuCalendrierDEcole,
+  motDuLot,
+  peintureDuJour,
+  periodesDuLot,
   relirePeriodesDEcole,
+  toucherLaLigne,
+  toucherLeLot,
   variableEcole,
   variableTexteEcole,
+  type PeintureDuJour,
   type PeriodeDEcole,
+  type PeriodeEnAttente,
   type PeriodeSaisie,
 } from "@/lib/jours-d-ecole";
+import { grilleDuMois } from "@/lib/mois";
+import { moisVoisin } from "@/lib/periode";
 import { lireCalendrierEcoleAction, validerFicheApprentiAction } from "./actions";
 import { enCapitale } from "@/lib/capitale";
 
@@ -30,7 +42,11 @@ type Resultat<T> = ({ ok: true } & T) | { ok: false; raison: string };
  * La fiche de la photo (`FichePhoto`), avec sous son nom ses jours d'école :
  * « Par périodes » ou « Sur le calendrier » (sa demande du même soir, *« à la
  * place met choisir les jours sur le calendrier »*), deux façons de voir le
- * même brouillon ; puis « Importer le calendrier de l'école » (*« soit en
+ * même brouillon. **« Du », « Au » et « Ajouter une période » ouvrent le mois
+ * de « Sur le calendrier » sous la ligne** (sa planche du 25 décembre 2026,
+ * `appli/soignee/ecole-du-au.html`, « A, plusieurs d'un coup ») : un seul
+ * calendrier pour le début et la fin, comme un billet aller retour, et
+ * plusieurs périodes d'un coup ; puis « Importer le calendrier de l'école » (*« soit en
  * l'important avec les fichiers, soit en le prenant en photo, un PDF ou
  * manuellement »*) ; et « Valider » (*« il faut que je puisse valider les
  * périodes »*). **Rien n'entre au planning avant « Valider »** ; « Annuler »,
@@ -73,10 +89,60 @@ export default function FicheApprenti({
   const [refus, setRefus] = useState<string | null>(null);
   const [enCours, demarrer] = useTransition();
   const [importer, setImporter] = useState(false);
+  // Un seul mois ouvert à la fois : sous une ligne (ses deux dates), ou sous
+  // « Ajouter une période » (le lot, qui attend « Ajouter »).
+  const [ligneOuverte, setLigneOuverte] = useState<{ index: number; attend: "du" | "au" } | null>(null);
+  const [lot, setLot] = useState<PeriodeEnAttente[] | null>(null);
+  const dejaPris = joursDesPeriodes(periodes, alsaceMoselle);
+
+  // **Le lot fait partie du brouillon** : ce qu'il a touché n'est jamais jeté
+  // en silence. Tout geste qui referme le mois (une ligne, l'autre vue,
+  // l'import, « Ajouter une période » retouché) le pose d'abord dans les
+  // lignes, et « Valider » l'enregistre avec elles. Une ligne de trop se
+  // retire par sa croix : on peut toujours revenir en arrière.
+  function poserLeLot() {
+    if (lot && lot.length) setPeriodes((cur) => ajouterDesPeriodes(cur, periodesDuLot(lot)));
+    setLot(null);
+  }
+
+  function ouvrirLaLigne(touchee: number, quoi: "du" | "au") {
+    const p = periodes[touchee];
+    const attend = quoi === "au" && !p.premierJour ? "du" : quoi;
+    let index = touchee;
+    if (lot) {
+      // Poser le lot range les lignes par date : la ligne touchée se retrouve par ses dates.
+      const rangees = ajouterDesPeriodes(periodes, periodesDuLot(lot));
+      index = rangees.findIndex((x) => x.premierJour === p.premierJour && x.dernierJour === p.dernierJour);
+      setPeriodes(rangees);
+      setLot(null);
+    }
+    if (ligneOuverte?.index === index && ligneOuverte.attend === attend) {
+      setLigneOuverte(null);
+      return;
+    }
+    setLigneOuverte({ index, attend });
+    setMois(moisDuCalendrierDEcole(attend === "au" ? p.dernierJour || p.premierJour : p.premierJour, aujourdHui));
+  }
+
+  function toucherPourLaLigne(index: number, jour: JourIso) {
+    if (!ligneOuverte) return;
+    const r = toucherLaLigne(periodes[index], jour, ligneOuverte.attend);
+    setPeriodes((cur) => cur.map((x, k) => (k === index ? r.periode : x)));
+    setLigneOuverte(r.attend ? { index, attend: r.attend } : null);
+  }
+
+  function basculerLeLot() {
+    setLigneOuverte(null);
+    if (lot) poserLeLot();
+    else {
+      setLot([]);
+      setMois(aujourdHui.slice(0, 7));
+    }
+  }
 
   function valider() {
     // La même règle que le serveur : un refus se dit tout de suite, sans aller-retour.
-    const relues = relirePeriodesDEcole(periodes);
+    const relues = relirePeriodesDEcole(ajouterDesPeriodes(periodes, periodesDuLot(lot ?? [])));
     if (!relues.ok) {
       setRefus(relues.raison);
       return;
@@ -90,10 +156,9 @@ export default function FicheApprenti({
   }
 
   function ajouterLues(lues: PeriodeDEcole[]) {
-    // Celles déjà saisies ne se doublent pas ; elles attendent « Valider ».
-    const deja = new Set(periodes.map((p) => `${p.premierJour}|${p.dernierJour}`));
-    const neuves = lues.filter((p) => !deja.has(`${p.premierJour}|${p.dernierJour}`));
-    setPeriodes((cur) => [...cur, ...neuves.map((p) => ({ ...p }))].sort((a, b) => ((a.premierJour || "9") < (b.premierJour || "9") ? -1 : 1)));
+    setPeriodes((cur) => ajouterDesPeriodes(ajouterDesPeriodes(cur, periodesDuLot(lot ?? [])), lues));
+    setLot(null);
+    setLigneOuverte(null);
     setImporter(false);
   }
 
@@ -126,7 +191,11 @@ export default function FicheApprenti({
               type="button"
               aria-pressed={vue === cle}
               data-atlas={`vue-${cle}`}
-              onClick={() => setVue(cle)}
+              onClick={() => {
+                setVue(cle);
+                setLigneOuverte(null);
+                poserLeLot();
+              }}
               className="min-h-[50px] rounded-full border-0 px-2.5 text-[15.5px] font-semibold"
               style={{
                 fontFamily: font.body,
@@ -145,16 +214,62 @@ export default function FicheApprenti({
         {vue === "periodes" ? (
           <div className="mt-3">
             {periodes.map((p, i) => (
-              <LignePeriode
-                key={i}
-                periode={p}
-                onChanger={(nouvelle) => setPeriodes((cur) => cur.map((x, k) => (k === i ? nouvelle : x)))}
-                onRetirer={() => setPeriodes((cur) => cur.filter((_, k) => k !== i))}
-              />
+              <div key={i}>
+                <LignePeriode
+                  periode={p}
+                  attend={ligneOuverte?.index === i ? ligneOuverte.attend : null}
+                  onOuvrir={(quoi) => ouvrirLaLigne(i, quoi)}
+                  onRetirer={() => {
+                    setPeriodes((cur) => cur.filter((_, k) => k !== i));
+                    setLigneOuverte(null);
+                  }}
+                />
+                {ligneOuverte?.index === i ? (
+                  <div className="pb-3">
+                    <MoisDEcole
+                      rang={rang}
+                      mois={mois}
+                      setMois={setMois}
+                      aujourdHui={aujourdHui}
+                      alsaceMoselle={alsaceMoselle}
+                      peinture={(jour) => peintureDuJour(jour, [p], new Set(), alsaceMoselle)}
+                      onToucher={(jour) => toucherPourLaLigne(i, jour)}
+                    />
+                  </div>
+                ) : null}
+              </div>
             ))}
-            <LigneGeste dessin="plus" repere="ajouter-periode-ecole" onClick={() => setPeriodes((cur) => [...cur, { premierJour: "", dernierJour: "" }])}>
+            <LigneGeste dessin="plus" repere="ajouter-periode-ecole" onClick={basculerLeLot}>
               Ajouter une période
             </LigneGeste>
+            {lot ? (
+              <div className="pb-3 pt-1" data-atlas="lot-de-periodes">
+                <MoisDEcole
+                  rang={rang}
+                  mois={mois}
+                  setMois={setMois}
+                  aujourdHui={aujourdHui}
+                  alsaceMoselle={alsaceMoselle}
+                  peinture={(jour) => peintureDuJour(jour, lot, dejaPris, alsaceMoselle)}
+                  onToucher={(jour) => setLot((cur) => toucherLeLot(cur ?? [], jour, dejaPris))}
+                />
+                <button
+                  type="button"
+                  data-atlas="ajouter-les-periodes"
+                  onClick={poserLeLot}
+                  className="mt-3 flex min-h-[52px] w-full items-center justify-center rounded-full border-0 text-[16px] font-semibold"
+                  style={{
+                    fontFamily: font.body,
+                    backgroundColor: colors.card,
+                    color: colors.ink,
+                    boxShadow: `inset 0 0 0 2px ${colors.rust}`,
+                    WebkitTapHighlightColor: "transparent",
+                  }}
+                >
+                  {motDuLot(lot)}
+                </button>
+              </div>
+            ) : null}
           </div>
         ) : (
           <div className="mt-3 pb-3">
@@ -162,9 +277,9 @@ export default function FicheApprenti({
               rang={rang}
               mois={mois}
               setMois={setMois}
-              periodes={periodes}
               aujourdHui={aujourdHui}
               alsaceMoselle={alsaceMoselle}
+              peinture={(jour) => peintureDuJour(jour, [], dejaPris, alsaceMoselle)}
               onToucher={(jour) => setPeriodes((cur) => basculerUnJour(cur, jour, alsaceMoselle))}
             />
           </div>
@@ -235,46 +350,49 @@ function LigneGeste({
   );
 }
 
-/** « Du », « Au », et la croix qui la retire : les dates d'une absence, au pixel près. */
+/**
+ * « Du », « Au », et la croix qui la retire : les dates d'une période, au pixel
+ * près. Chaque date ouvre le mois sous la ligne (`toucherLaLigne`) ; celle
+ * qu'on attend se souligne d'or.
+ */
 function LignePeriode({
   periode,
-  onChanger,
+  attend,
+  onOuvrir,
   onRetirer,
 }: {
   periode: PeriodeSaisie;
-  onChanger: (p: PeriodeSaisie) => void;
+  attend: "du" | "au" | null;
+  onOuvrir: (quoi: "du" | "au") => void;
   onRetirer: () => void;
 }) {
+  const date = (quoi: "du" | "au", mot: string, libelle: string, valeur: string) => (
+    <div className="block min-w-0">
+      <span className="block text-[14px] font-semibold" style={{ color: colors.inkSoft }}>
+        {mot}
+      </span>
+      <button
+        type="button"
+        aria-label={libelle}
+        aria-expanded={attend === quoi}
+        data-atlas={`date-${quoi}-ecole`}
+        onClick={() => onOuvrir(quoi)}
+        className="mt-[3px] block min-h-[27px] text-left"
+        style={{
+          ...styleValeurReglage,
+          color: valeur ? colors.ink : colors.muted,
+          boxShadow: attend === quoi ? `0 2px 0 ${colors.or}` : "none",
+        }}
+      >
+        {valeur ? jourNumerique(valeur) : "jj/mm/aaaa"}
+      </button>
+    </div>
+  );
   return (
     <div className="relative grid items-end gap-[14px] py-3.5" style={{ gridTemplateColumns: "1fr 1fr 44px" }} data-atlas="periode-ecole">
       <span aria-hidden className="absolute inset-x-0 top-0 h-px" style={{ backgroundColor: colors.line }} />
-      <label className="block min-w-0">
-        <span className="block text-[14px] font-semibold" style={{ color: colors.inkSoft }}>
-          Du
-        </span>
-        <input
-          type="date"
-          aria-label="Premier jour d'école"
-          value={periode.premierJour}
-          onChange={(e) => onChanger({ ...periode, premierJour: e.target.value })}
-          className="mt-[3px] block"
-          style={styleValeurReglage}
-        />
-      </label>
-      <label className="block min-w-0">
-        <span className="block text-[14px] font-semibold" style={{ color: colors.inkSoft }}>
-          Au
-        </span>
-        <input
-          type="date"
-          aria-label="Dernier jour d'école"
-          value={periode.dernierJour}
-          min={periode.premierJour || undefined}
-          onChange={(e) => onChanger({ ...periode, dernierJour: e.target.value })}
-          className="mt-[3px] block"
-          style={styleValeurReglage}
-        />
-      </label>
+      {date("du", "Du", "Premier jour d'école", periode.premierJour)}
+      {date("au", "Au", "Dernier jour d'école", periode.dernierJour)}
       <button
         type="button"
         aria-label="Retirer cette période"
@@ -290,17 +408,13 @@ function LignePeriode({
 
 const JOURS_COURTS = ["L", "M", "M", "J", "V", "S", "D"];
 
-/** « 2026-12 » décalé de `n` mois. */
-function moisDecale(mois: string, n: number): string {
-  const [a, m] = mois.split("-").map(Number);
-  const d = new Date(Date.UTC(a, m - 1 + n, 1));
-  return d.toISOString().slice(0, 7);
-}
-
 /**
- * Le mois où il touche ses jours un à un. L'en-tête est celui du mois de
- * « Jours travaillés » ; la grille, celle du calendrier de l'appli. Un jour
- * touché prend sa couleur et change aussitôt les périodes (`basculerUnJour`).
+ * Le mois où il touche ses jours. L'en-tête est celui du mois de
+ * « Jours travaillés » ; la grille, celle du calendrier de l'appli. Le même
+ * mois sert les trois gestes : « Sur le calendrier » (un jour à la fois,
+ * `basculerUnJour`), les dates d'une ligne (`toucherLaLigne`) et le lot
+ * d'« Ajouter une période » (`toucherLeLot`) ; chacun dit comment peindre une
+ * case (`peintureDuJour`) et ce que fait un toucher.
  *
  * **Ce qui ne se touche pas** : le week-end, le férié, et les jours passés (la
  * fiche ne tient que ses jours à venir ; un jour passé ajouté ici partirait
@@ -311,27 +425,21 @@ function MoisDEcole({
   rang,
   mois,
   setMois,
-  periodes,
   aujourdHui,
   alsaceMoselle,
+  peinture,
   onToucher,
 }: {
   rang: number;
   mois: string;
   setMois: (m: string) => void;
-  periodes: PeriodeSaisie[];
   aujourdHui: JourIso;
   alsaceMoselle: boolean;
+  peinture: (jour: JourIso) => PeintureDuJour;
   onToucher: (jour: JourIso) => void;
 }) {
-  const premierMois = aujourdHui.slice(0, 7);
-  const dernierMois = moisDecale(premierMois, 12);
-  const choisis = joursDesPeriodes(periodes, alsaceMoselle);
+  const { premierMois, dernierMois } = fenetreDuCalendrierDEcole(aujourdHui);
   const [a, m] = mois.split("-").map(Number);
-  const debut = new Date(Date.UTC(a, m - 1, 1));
-  const avant = (debut.getUTCDay() + 6) % 7;
-  const nbJours = new Date(Date.UTC(a, m, 0)).getUTCDate();
-  const cases = Math.ceil((avant + nbJours) / 7) * 7;
 
   const fleche = (sens: -1 | 1) => {
     const bord = sens === -1 ? mois <= premierMois : mois >= dernierMois;
@@ -341,7 +449,7 @@ function MoisDEcole({
         aria-label={sens === -1 ? "Le mois d’avant" : "Le mois d’après"}
         data-atlas={sens === -1 ? "mois-ecole-avant" : "mois-ecole-apres"}
         disabled={bord}
-        onClick={() => setMois(moisDecale(mois, sens))}
+        onClick={() => setMois(moisVoisin(mois, sens))}
         className="grid h-14 w-14 flex-none place-items-center rounded-full"
         style={{ color: bord ? voile(colors.or, 0.28) : colors.or }}
       >
@@ -365,18 +473,20 @@ function MoisDEcole({
             {j}
           </span>
         ))}
-        {Array.from({ length: cases }, (_, i) => {
-          const d = new Date(Date.UTC(a, m - 1, 1 - avant + i));
-          const jour = d.toISOString().slice(0, 10);
-          const duMois = d.getUTCMonth() === m - 1;
+        {grilleDuMois(a, m - 1).map(({ jour, numero, horsMois }) => {
+          const duMois = !horsMois;
           const touchable = duMois && jourOuvre(jour, alsaceMoselle) && jour >= aujourdHui;
-          const pris = choisis.has(jour);
+          const teinte = duMois ? peinture(jour) : null;
+          const pris = teinte === "pris" || teinte === "bout";
+          const fond = `var(${variableEcole(rang)})`;
+          const texte = `var(${variableTexteEcole(rang)})`;
           return (
             <button
               key={jour}
               type="button"
               data-jour-ecole={jour}
-              aria-pressed={pris}
+              data-peinture={teinte ?? undefined}
+              aria-pressed={teinte !== null}
               aria-hidden={duMois ? undefined : true}
               aria-label={duMois ? jourEtMois(jour) : undefined}
               disabled={!touchable}
@@ -387,19 +497,23 @@ function MoisDEcole({
                   ? { opacity: 0.18 }
                   : pris
                     ? {
-                        backgroundColor: `var(${variableEcole(rang)})`,
-                        color: `var(${variableTexteEcole(rang)})`,
+                        backgroundColor: fond,
+                        color: texte,
                         fontWeight: 600,
                         opacity: touchable ? 1 : 0.6,
+                        // Un bout de la période qu'on choisit se cercle : l'aller et le retour.
+                        boxShadow: teinte === "bout" ? `inset 0 0 0 2px ${texte}` : undefined,
                       }
-                    : !touchable
+                    : teinte === "entre"
+                      ? { backgroundColor: voile(fond, 0.55), color: texte }
+                      : !touchable
                       ? { opacity: 0.22 }
                       : jour === aujourdHui
                         ? { boxShadow: `inset 0 0 0 1.5px ${colors.or}`, fontWeight: 600 }
                         : { backgroundColor: voile(colors.ink, 0.035) }
               }
             >
-              {d.getUTCDate()}
+              {numero}
             </button>
           );
         })}

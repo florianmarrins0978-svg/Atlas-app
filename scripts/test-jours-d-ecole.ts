@@ -5,12 +5,19 @@
 
 import assert from "node:assert/strict";
 import {
+  ajouterDesPeriodes,
   basculerUnJour,
+  fenetreDuCalendrierDEcole,
   couleurDejaPrise,
   couleursDesApprentis,
   fondDesJoursDEcole,
   joursDesPeriodes,
+  lendemain,
+  moisDuCalendrierDEcole,
+  motDuLot,
   PALETTE_ECOLE,
+  peintureDuJour,
+  periodesDuLot,
   periodesDesJours,
   phraseDesJoursDEcole,
   premiersJoursDEcole,
@@ -18,7 +25,10 @@ import {
   rangsALEcole,
   relirePeriodesDEcole,
   sansLesJoursDEcole,
+  toucherLaLigne,
+  toucherLeLot,
   variablesDesApprentis,
+  type PeriodeEnAttente,
   type AbsenceAuPlanning,
 } from "../src/lib/jours-d-ecole";
 import { CHARTES } from "../src/lib/chartes";
@@ -196,6 +206,101 @@ essai("les absences qu'on règle à la main laissent l'école à sa fiche", () =
     ["conge"]
   );
   assert.equal(sansLesJoursDEcole([{ nature: null }, { nature: undefined }]).length, 2);
+});
+
+// ─── Sa planche du 25 décembre 2026 : « A, plusieurs d'un coup » ─────────
+
+const touchers = (jours: string[], deja = new Set<string>()) =>
+  jours.reduce<PeriodeEnAttente[]>((lot, j) => toucherLeLot(lot, j, deja), []);
+
+essai("sa séquence : le 8 puis le 15, le 25 puis le 29, deux périodes d'un coup", () => {
+  const lot = touchers(["2027-01-08", "2027-01-15", "2027-01-25", "2027-01-29"]);
+  assert.deepEqual(periodesDuLot(lot), [
+    { premierJour: "2027-01-08", dernierJour: "2027-01-15" },
+    { premierJour: "2027-01-25", dernierJour: "2027-01-29" },
+  ]);
+  assert.equal(motDuLot(lot), "Ajouter les 2 périodes");
+});
+
+essai("un jour avant le début le remplace ; le même jour retouché se retire, comme sur la planche", () => {
+  assert.deepEqual(touchers(["2027-01-27", "2027-01-20"]), [{ premierJour: "2027-01-20", dernierJour: null }]);
+  assert.deepEqual(touchers(["2027-01-20", "2027-01-20"]), []);
+});
+
+essai("un jour d'une période en attente la retire, un jour déjà enregistré ne bouge pas", () => {
+  const lot = touchers(["2027-01-08", "2027-01-15", "2027-01-12"]);
+  assert.deepEqual(lot, []);
+  assert.equal(motDuLot(lot), "Fermer");
+  assert.deepEqual(touchers(["2027-01-12"], new Set(["2027-01-12"])), []);
+});
+
+essai("une période laissée ouverte est le seul jour touché", () => {
+  const lot = touchers(["2027-01-08", "2027-01-15", "2027-02-03"]);
+  assert.equal(motDuLot(lot), "Ajouter les 2 périodes");
+  assert.deepEqual(periodesDuLot(lot)[1], { premierJour: "2027-02-03", dernierJour: "2027-02-03" });
+  assert.equal(motDuLot(touchers(["2027-02-03"])), "Ajouter la période");
+});
+
+essai("« Du » puis « Au » d'une ligne : un seul calendrier pour les deux dates", () => {
+  const du = toucherLaLigne({ premierJour: "", dernierJour: "" }, "2027-01-11", "du");
+  assert.deepEqual(du, { periode: { premierJour: "2027-01-11", dernierJour: "" }, attend: "au" });
+  assert.deepEqual(toucherLaLigne(du.periode, "2027-01-15", "au"), {
+    periode: { premierJour: "2027-01-11", dernierJour: "2027-01-15" },
+    attend: null,
+  });
+  // Un « Au » avant « Du » devient le nouveau « Du ».
+  assert.deepEqual(toucherLaLigne({ premierJour: "2027-01-11", dernierJour: "2027-01-15" }, "2027-01-04", "au"), {
+    periode: { premierJour: "2027-01-04", dernierJour: "" },
+    attend: "au",
+  });
+});
+
+essai("la peinture : les bouts, les jours ouvrés entre, puis les jours déjà pris", () => {
+  const enChoix = [{ premierJour: "2027-01-08", dernierJour: "2027-01-15" }];
+  const deja = new Set(["2027-01-20"]);
+  assert.equal(peintureDuJour("2027-01-08", enChoix, deja), "bout");
+  assert.equal(peintureDuJour("2027-01-11", enChoix, deja), "entre");
+  assert.equal(peintureDuJour("2027-01-09", enChoix, deja), null, "un samedi entre deux bouts ne s'allume pas");
+  assert.equal(peintureDuJour("2027-01-20", enChoix, deja), "pris");
+  assert.equal(peintureDuJour("2027-01-21", enChoix, deja), null);
+});
+
+essai("ajouter des périodes : sans doubler, rangées par date, une ligne incomplète à la fin", () => {
+  const r = ajouterDesPeriodes(
+    [
+      { premierJour: "2027-02-01", dernierJour: "2027-02-05" },
+      { premierJour: "", dernierJour: "" },
+    ],
+    [
+      { premierJour: "2027-01-11", dernierJour: "2027-01-15" },
+      { premierJour: "2027-02-01", dernierJour: "2027-02-05" },
+    ]
+  );
+  assert.deepEqual(
+    r.map((p) => p.premierJour),
+    ["2027-01-11", "2027-02-01", ""]
+  );
+});
+
+essai("la fenêtre du calendrier : ce mois-ci et les douze suivants, l'année qui change comprise", () => {
+  assert.deepEqual(fenetreDuCalendrierDEcole("2026-12-25"), { premierMois: "2026-12", dernierMois: "2027-12" });
+  assert.deepEqual(fenetreDuCalendrierDEcole("2027-01-04"), { premierMois: "2027-01", dernierMois: "2028-01" });
+  // Le mois d'une ligne, ramené dans la fenêtre des deux côtés.
+  assert.equal(moisDuCalendrierDEcole("2027-03-08", "2026-12-25"), "2027-03");
+  assert.equal(moisDuCalendrierDEcole("2026-10-05", "2026-12-25"), "2026-12");
+  assert.equal(moisDuCalendrierDEcole("2029-05-07", "2026-12-25"), "2027-12");
+  assert.equal(moisDuCalendrierDEcole("", "2026-12-25"), "2026-12");
+});
+
+essai("sans limite de période (sa demande du 25 décembre 2026) : soixante et une se relisent", () => {
+  const jours: { premierJour: string; dernierJour: string }[] = [];
+  for (let j = "2027-01-04"; jours.length < 61; ) {
+    jours.push({ premierJour: j, dernierJour: j });
+    for (let k = 0; k < 7; k++) j = lendemain(j);
+  }
+  const r = relirePeriodesDEcole(jours);
+  assert.ok(r.ok, r.ok ? "" : r.raison);
+  assert.equal(r.ok && r.periodes.length, 61);
 });
 
 if (echecs) {

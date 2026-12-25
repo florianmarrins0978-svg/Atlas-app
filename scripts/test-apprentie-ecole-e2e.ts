@@ -2,7 +2,7 @@ import { lancerNavigateur } from "./e2e-browser";
 import assert from "node:assert";
 import { Pool } from "pg";
 import { ADRESSE } from "./_adresse";
-import { jourOuvre, phraseDesJoursDEcole } from "../src/lib/jours-d-ecole";
+import { jourOuvre, lendemain, phraseDesJoursDEcole } from "../src/lib/jours-d-ecole";
 import { jourIso } from "../src/lib/jour";
 import { entrepriseDeDemonstration, poserEffectif } from "./_effectif-e2e";
 import { MOIS_A_L_ECRAN } from "./_calendrier-e2e";
@@ -25,7 +25,11 @@ import { MOIS_A_L_ECRAN } from "./_calendrier-e2e";
  *   règle, `phraseDesJoursDEcole`) ;
  * - Planning : la case peinte aux deux apprentis le jour qu'ils partagent ;
  * - la fiche du jour : une pastille par apprenti, et AUCUNE ligne d'absent pour
- *   un jour d'école.
+ *   un jour d'école ;
+ * - sa fiche, par son geste du 25 décembre 2026 (`appli/soignee/ecole-du-au.html`,
+ *   « A, plusieurs d'un coup ») : « Ajouter une période », deux paires de jours
+ *   touchées sur le même mois, « Ajouter les 2 périodes », « Valider », et les
+ *   deux périodes sont en base.
  *
  * L'entreprise de démonstration est rendue telle qu'elle était.
  */
@@ -45,6 +49,17 @@ async function cas(nom: string, fn: () => Promise<void>) {
     echecs++;
     console.log(`  ✗ ${nom}\n    ${(e as Error).message}`);
   }
+}
+
+/** Quatre jours ouvrés d'un mois à venir (dans `dans` mois) : deux périodes à toucher. */
+function quatreJoursDansDeuxMois(dans = 2): { mois: string; jours: [string, string, string, string] } {
+  const [a, m] = jourIso(new Date()).split("-").map(Number);
+  const rang = a * 12 + (m - 1) + dans;
+  const mois = `${Math.floor(rang / 12)}-${String((rang % 12) + 1).padStart(2, "0")}`;
+  const ouvres: string[] = [];
+  for (let j = `${mois}-01`; j.startsWith(mois); j = lendemain(j)) if (jourOuvre(j)) ouvres.push(j);
+  assert.ok(ouvres.length >= 12, `trop peu de jours ouvrés en ${mois}`);
+  return { mois, jours: [ouvres[1], ouvres[4], ouvres[8], ouvres[10]] };
 }
 
 /** Une semaine d'école entièrement à venir : le lundi qui suit d'au moins sept jours. */
@@ -68,6 +83,14 @@ async function main() {
   const entrepriseId = await entrepriseDeDemonstration(pool);
   const { lundi, vendredi, partage } = semaineAVenir();
   const absencesPosees: string[] = [];
+  // Ce que « Valider » réécrit : ses jours d'école à venir sont retirés
+  // (`deleted_at`) puis réécrits, sous d'autres identifiants. On rend la base
+  // telle qu'elle était : ce qui n'y était pas s'efface, ce qui vivait revit.
+  const deja = await pool.query(`SELECT id, deleted_at IS NULL AS vivante FROM absences_equipe WHERE entreprise_id = $1 AND nature = 'ecole'`, [
+    entrepriseId,
+  ]);
+  const absencesDAvant: string[] = deja.rows.map((r) => r.id);
+  const vivantesDAvant: string[] = deja.rows.filter((r) => r.vivante).map((r) => r.id);
 
   const browser = await lancerNavigateur();
   const rendreEffectif = await poserEffectif(pool, entrepriseId, { salaries: 2 });
@@ -146,9 +169,72 @@ async function main() {
         "un jour d'école est listé parmi les absents du jour"
       );
     });
+
+    await cas("sa fiche : deux périodes touchées sur le même mois, posées d'un coup", async () => {
+      const { mois, jours } = quatreJoursDansDeuxMois();
+      await page.goto(`${BASE}${EQUIPE}`, { waitUntil: "networkidle" });
+      await page.locator('[data-atlas="ecole-de-1"]').click();
+      await page.locator('[data-atlas="jours-d-ecole"]').waitFor({ timeout: 10000 });
+      const lignesAvant = await page.locator('[data-atlas="periode-ecole"]').count();
+      await page.locator('[data-atlas="ajouter-periode-ecole"]').click();
+      const lot = page.locator('[data-atlas="lot-de-periodes"]');
+      await lot.waitFor();
+      for (let i = 0; i < 3 && !(await lot.locator(`[data-jour-ecole="${mois}-01"]`).count()); i++) {
+        await lot.locator('[data-atlas="mois-ecole-apres"]').click();
+      }
+      for (const j of jours) await lot.locator(`[data-jour-ecole="${j}"]`).click();
+      // Le mois reste ouvert entre les touchers : c'est sa demande.
+      assert.equal(await lot.locator(`[data-jour-ecole="${jours[0]}"]`).getAttribute("data-peinture"), "bout");
+      const bouton = page.locator('[data-atlas="ajouter-les-periodes"]');
+      assert.equal((await bouton.innerText()).trim(), "Ajouter les 2 périodes");
+      await bouton.click();
+      await lot.waitFor({ state: "detached" });
+      assert.equal(await page.locator('[data-atlas="periode-ecole"]').count(), lignesAvant + 2, "les deux lignes ne sont pas posées");
+      await page.locator('[data-atlas="valider-fiche-apprenti"]').click();
+      await page.locator('[data-atlas="jours-d-ecole"]').waitFor({ state: "detached", timeout: 15000 });
+      const r = await pool.query(
+        `SELECT premier_jour::text AS du, dernier_jour::text AS au FROM absences_equipe a JOIN equipes e ON e.id = a.equipe_id
+          WHERE a.entreprise_id = $1 AND e.rang = 1 AND a.nature = 'ecole' AND a.premier_jour >= $2::date ORDER BY 1`,
+        [entrepriseId, `${mois}-01`]
+      );
+      assert.deepEqual(r.rows, [
+        { du: jours[0], au: jours[1] },
+        { du: jours[2], au: jours[3] },
+      ]);
+    });
+
+    // La revue du 25 décembre 2026 : touchées, puis « Valider » au lieu
+    // d'« Ajouter », les périodes partaient sans un mot.
+    await cas("sa fiche : « Valider » avec le mois encore ouvert garde ce qu'il a touché", async () => {
+      const { mois, jours } = quatreJoursDansDeuxMois(3);
+      await page.goto(`${BASE}${EQUIPE}`, { waitUntil: "networkidle" });
+      await page.locator('[data-atlas="ecole-de-1"]').click();
+      await page.locator('[data-atlas="jours-d-ecole"]').waitFor({ timeout: 10000 });
+      await page.locator('[data-atlas="ajouter-periode-ecole"]').click();
+      const lot = page.locator('[data-atlas="lot-de-periodes"]');
+      await lot.waitFor();
+      for (let i = 0; i < 4 && !(await lot.locator(`[data-jour-ecole="${mois}-01"]`).count()); i++) {
+        await lot.locator('[data-atlas="mois-ecole-apres"]').click();
+      }
+      await lot.locator(`[data-jour-ecole="${jours[0]}"]`).click();
+      await lot.locator(`[data-jour-ecole="${jours[1]}"]`).click();
+      await page.locator('[data-atlas="valider-fiche-apprenti"]').click();
+      await page.locator('[data-atlas="jours-d-ecole"]').waitFor({ state: "detached", timeout: 15000 });
+      const r = await pool.query(
+        `SELECT premier_jour::text AS du, dernier_jour::text AS au FROM absences_equipe a JOIN equipes e ON e.id = a.equipe_id
+          WHERE a.entreprise_id = $1 AND e.rang = 1 AND a.nature = 'ecole' AND a.deleted_at IS NULL AND a.premier_jour >= $2::date ORDER BY 1`,
+        [entrepriseId, `${mois}-01`]
+      );
+      assert.deepEqual(r.rows, [{ du: jours[0], au: jours[1] }]);
+    });
   } finally {
     await browser.close();
     await pool.query(`DELETE FROM absences_equipe WHERE id = ANY($1::uuid[])`, [absencesPosees]);
+    await pool.query(`DELETE FROM absences_equipe WHERE entreprise_id = $1 AND nature = 'ecole' AND NOT (id = ANY($2::uuid[]))`, [
+      entrepriseId,
+      absencesDAvant,
+    ]);
+    await pool.query(`UPDATE absences_equipe SET deleted_at = NULL WHERE id = ANY($1::uuid[]) AND deleted_at IS NOT NULL`, [vivantesDAvant]);
     await rendreEffectif();
     await pool.end();
   }

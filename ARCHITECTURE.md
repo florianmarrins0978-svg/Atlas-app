@@ -45048,3 +45048,12 @@ Elle remplace la planche du 18 novembre 2026 (§591 : la feuille rouverte CHANGE
 | la facture monte la même feuille : ses morceaux s'additionnent sur la ligne qu'elle pose | `lignes_facture` n'a pas le drapeau : rien à quoi s'ajouter d'une fois sur l'autre (§459) |
 
 Contrôles : `test-feuille-main-oeuvre.ts` (la règle, ses cinq cas), `test-main-oeuvre-s-additionne-db.ts` (sous `atlas_app`, de sa dictée aux lignes en base), `test-proposition-au-detail.ts` (vu rouge sur l'ancien code), `test-main-oeuvre-dictee-db.ts` (« un partenaire dicté après sa ligne renommée », vu rouge sous l'ancienne garde), `test-feuille-main-oeuvre-e2e.ts` (son geste, par l'écran).
+
+## §770 : Les jours d'école, un seul calendrier pour plusieurs périodes
+
+*Sa planche du 25 décembre 2026 (`appli/soignee/ecole-du-au.html`, « A, plusieurs d'un coup ») et son « tu peux coder ça sans limite de période ».*
+
+- **Un mois, trois gestes.** `MoisDEcole` (`src/app/reglages/FicheApprenti.tsx`) ne lit plus les périodes : chaque appelant lui donne sa peinture (`peintureDuJour`) et ce que fait un toucher. « Sur le calendrier » bascule un jour (`basculerUnJour`) ; une ligne choisit ses deux dates (`toucherLaLigne`) ; « Ajouter une période » tient un lot (`toucherLeLot`, `periodesDuLot`, `motDuLot`). Sa grille est `grilleDuMois` de `src/lib/mois.ts`, son pas `moisVoisin`, sa fenêtre `fenetreDuCalendrierDEcole`.
+- **Le lot est du brouillon.** Rien ne le jette : fermer le mois le pose dans les lignes (`ajouterDesPeriodes`, que l'import emploie aussi), « Valider » l'enregistre avec elles.
+- **Sans plafond de nombre.** `relirePeriodesDEcole` n'en a plus ; `remplacerJoursDEcole` écrit toutes les périodes en une instruction, depuis deux tableaux de dates (`unnest`) : ligne à ligne, cinq paramètres par période, Postgres refusait au-delà de 65 535. Reste la borne du corps de requête (15 Mo, `next.config.ts`).
+- Éprouvé par `scripts/test-jours-d-ecole.ts`, `scripts/test-absences-equipe-repo.ts` (14 000 périodes, sous `atlas_app`) et `scripts/test-apprentie-ecole-e2e.ts` (son geste, depuis Équipe).

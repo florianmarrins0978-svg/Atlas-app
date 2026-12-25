@@ -7,6 +7,7 @@
 
 import assert from "node:assert/strict";
 import { AUCUNE_PERIODE_LUE, lireReponseCalendrierEcole } from "../src/lib/calendrier-ecole-lu";
+import { lendemain } from "../src/lib/jours-d-ecole";
 
 let echecs = 0;
 function essai(nom: string, fn: () => void) {
@@ -77,13 +78,12 @@ essai("un JSON cassé ne rend rien, sans lever", () => {
   assert.deepEqual(lireReponseCalendrierEcole('{"periodes":[{"du":"2027-01-11",}]'), { ok: false, raison: AUCUNE_PERIODE_LUE });
 });
 
-essai("au-delà du plafond, c'est un refus en une phrase, pas une troncature", () => {
-  const trop = Array.from({ length: 70 }, (_, i) => {
-    const d = new Date(Date.UTC(2026, 8, 1 + i * 3)).toISOString().slice(0, 10);
-    return { du: d, au: d };
-  });
-  const r = lireReponseCalendrierEcole(JSON.stringify({ periodes: trop }));
-  assert.equal(r.ok, false);
+essai("sans limite de période (sa demande du 25 décembre 2026) : soixante-dix lues, soixante-dix rendues, aucune troncature", () => {
+  const jours: string[] = [];
+  for (let j = "2026-09-01"; jours.length < 70; j = lendemain(lendemain(lendemain(j)))) jours.push(j);
+  const r = lireReponseCalendrierEcole(JSON.stringify({ periodes: jours.map((d) => ({ du: d, au: d })) }));
+  assert.ok(r.ok);
+  assert.equal(r.ok && r.periodes.length, 70);
 });
 
 if (echecs) {

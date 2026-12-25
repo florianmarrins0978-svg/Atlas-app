@@ -12,7 +12,7 @@
 // s'en sert aussi pour éteindre son bouton. Deux implémentations d'une même
 // règle finissent toujours par diverger.
 
-import { and, asc, eq, gte, inArray, isNull, isNotNull, lte } from "drizzle-orm";
+import { and, asc, eq, gte, inArray, isNull, isNotNull, lte, sql } from "drizzle-orm";
 import { withEntreprise } from "../db/with-entreprise";
 import { absencesEquipe, chantiers, equipes, equipesDuChantier } from "../db/schema";
 import { joursPresentsSurLeChantier } from "../../lib/equipe-absente";
@@ -324,15 +324,17 @@ export async function remplacerJoursDEcole(
       );
 
     if (periodes.length) {
-      await tx.insert(absencesEquipe).values(
-        periodes.map((p) => ({
-          entrepriseId: ctx.entrepriseId,
-          equipeId: cible.id,
-          premierJour: p.premierJour,
-          dernierJour: p.dernierJour,
-          nature: "ecole" as const,
-        }))
-      );
+      // **Une seule instruction, quel que soit le nombre** (sa demande du
+      // 25 décembre 2026, *« sans limite de période »*). Écrites ligne à ligne,
+      // chaque période portait cinq paramètres, et Postgres n'en accepte que
+      // 65 535 : « Valider » tombait vers 13 000 périodes. Deux tableaux de
+      // dates, deux paramètres ; les dates arrivent relues (`AAAA-MM-JJ`).
+      const tableau = (jours: readonly JourIso[]) => `{${jours.join(",")}}`;
+      await tx.execute(sql`
+        INSERT INTO absences_equipe (entreprise_id, equipe_id, premier_jour, dernier_jour, nature)
+        SELECT ${ctx.entrepriseId}::uuid, ${cible.id}::uuid, t.premier, t.dernier, 'ecole'
+          FROM unnest(${tableau(periodes.map((p) => p.premierJour))}::date[], ${tableau(periodes.map((p) => p.dernierJour))}::date[]) AS t(premier, dernier)
+      `);
     }
 
     const chantiersLiberes = await reconcilierLesChantiers(tx, ctx, cible);
