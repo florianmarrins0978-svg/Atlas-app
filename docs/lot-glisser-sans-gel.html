@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas — La ligne glissée ne gèle plus, et la page ne saute plus sous le doigt</title>
+<style>
+  :root{
+    --ground:#f5f3ee; --surface:#faf9f5; --raised:#ece9e1;
+    --ink:#1c1c1a; --ink-soft:#4a4a44; --muted:#8a8578;
+    --accent:#2f3b2f; --alert:#b5562a; --line:rgba(28,28,26,0.13);
+    --serif:Georgia,'Times New Roman',serif;
+    --sans:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --ground:#161815; --surface:#1d201c; --raised:#252924;
+      --ink:#eae7df; --ink-soft:#c2bdb1; --muted:#948f83;
+      --accent:#9fbd82; --alert:#e0885a; --line:rgba(234,231,223,0.17);
+    }
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);
+    line-height:1.65;}
+  main{max-width:44rem;margin:0 auto;padding:2.5rem 1.2rem 5rem;}
+  h1,h2,h3,h4{font-family:var(--serif);font-weight:600;line-height:1.2;
+    text-wrap:balance;margin:2rem 0 0.6rem;scroll-margin-top:1rem;}
+  h1{font-size:2rem;margin-top:0;}
+  h2{font-size:1.5rem;padding-top:1.2rem;border-top:1px solid var(--line);}
+  h3{font-size:1.12rem;}
+  h4{font-size:1rem;}
+  p{margin:0 0 0.9rem;}
+  a{color:var(--accent);text-underline-offset:3px;}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px;}
+  ul,ol{margin:0 0 1rem;padding-left:1.3rem;}
+  li{margin-bottom:0.4rem;}
+  li::marker{color:var(--muted);}
+  /* Le sommaire : des cibles larges, confortables au doigt sur téléphone. */
+  ol li a{display:inline-block;padding:0.15rem 0;}
+  blockquote{margin:1rem 0;padding:0.85rem 1.05rem;background:var(--raised);
+    border-left:3px solid var(--accent);border-radius:0 10px 10px 0;color:var(--ink-soft);}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:0.87em;
+    background:var(--raised);padding:0.1rem 0.35rem;border-radius:5px;}
+  hr{border:0;border-top:1px solid var(--line);margin:2rem 0;}
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;
+    background:var(--surface);margin:0 0 1.2rem;}
+  table{border-collapse:collapse;width:100%;font-size:0.92rem;min-width:22rem;}
+  th,td{text-align:left;padding:0.55rem 0.8rem;border-bottom:1px solid var(--line);
+    vertical-align:top;}
+  th{font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;
+    color:var(--muted);white-space:nowrap;}
+  tr:last-child td{border-bottom:none;}
+  .retour{display:inline-block;font-size:0.76rem;color:var(--muted);
+    text-decoration:none;margin:-0.3rem 0 1rem;}
+  .retour:hover{color:var(--accent);text-decoration:underline;}
+</style>
+</head>
+<body>
+<main>
+<h1 id="la-ligne-glissée-ne-gèle-plus-et-la-page-ne-saute-plus-sous-le-doigt">La ligne glissée ne gèle plus, et la page ne saute plus sous le doigt</h1>
+<h2 id="le-verdict">Le verdict</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Point</th>
+<th>Verdict</th>
+<th>Ce qui le fonde</th>
+</tr></thead><tbody>
+<tr>
+<td>« elle freeze et reste bloquée sur la dernière ligne »</td>
+<td><strong>corrigé à la racine</strong></td>
+<td><code>src/components/atlas/useGlisserLesLignes.ts</code>, <code>auToucher</code> : la suite du toucher s'écoute sur l'élément où il a commencé</td>
+</tr>
+<tr>
+<td>« c'est pas fluide »</td>
+<td><strong>corrigé</strong> pour la part mesurée : la page sautait d'une hauteur de ligne au passage d'une TVA (Chrome, Android). Le reste du geste était déjà à moins de 67 ms par image, processeur ralenti quatre fois</td>
+<td><code>lever</code> : <code>racine.style.overflowAnchor = "none"</code> le temps du geste</td>
+</tr>
+<tr>
+<td>le même défaut sur la facture</td>
+<td><strong>corrigé</strong> du même coup : c'est le même crochet</td>
+<td><code>TravauxSupplementairesClient.tsx</code> appelle <code>useGlisserLesLignes</code> deux fois</td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-qui-se-passait">Ce qui se passait</h2>
+<p><strong>Le gel.</strong> Le navigateur adresse tout un toucher à l'élément où le doigt s'est posé. Le crochet écoutait la suite (mouvements, lâcher) sur le tableau, par remontée. Passée dans l'autre TVA, la ligne change de bloc : React la recrée, et l'ancien élément quitte la page. Détaché, ce qu'il reçoit ne remonte plus. Mesuré sur ton écran d'iPhone (Chromium, touchers rejoués) : 33 mouvements sur 167 arrivaient au tableau, le lâcher jamais. La ligne restait en l'air au bout du devis, le défilement automatique continuait seul (<code>scrollY</code> de 2091 à 2347 sans bouger le doigt), rien ne s'écrivait, et <code>commencer</code> refusait ensuite tout appui puisque le geste n'était jamais fini : plus aucune ligne ne se soulevait avant de recharger la page.</p>
+<p><strong>Le saut.</strong> Chrome ancre le défilement : quand le contenu bouge au-dessus de ce qu'on regarde, il décale la page pour compenser. Au passage d'une TVA à l'autre, il remontait la page de 239 px (une ligne) sous le doigt, et la ligne se posait une place plus haut que là où il la tenait. Safari n'ancre pas (<code>useAncrageDuGeste.ts</code> le dit déjà) : sur ton iPhone, c'est le gel que tu voyais.</p>
+<p><strong>Ce qui n'était pas en cause, mesuré avant de toucher quoi que ce soit.</strong> Sur l'appli construite comme en production, processeur ralenti quatre fois, une seule image dépasse 34 ms pendant le geste (67 ms, au passage de TVA). Les trous de 130 à 200 ms vus d'abord venaient du mode développement (<code>jsxDEV</code>), absent chez toi. Aucune « optimisation » n'a donc été ajoutée.</p>
+<h2 id="la-correction">La correction</h2>
+<ul>
+<li><code>auToucher</code> pose <code>touchmove</code>, <code>touchend</code> et <code>touchcancel</code> sur l'élément touché, et <code>quitterLeDoigt</code> les retire au lâcher, à l'interruption et au démontage. Ce que la correction a supprimé : les trois écouteurs du tableau (<code>racine.addEventListener("touchmove" | "touchend" | "touchcancel")</code>) et leurs retraits, qui compensaient en n'entendant que les touchers encore attachés.</li>
+<li><code>lever</code> coupe l'ancrage sur le tableau, <code>redescendre</code> le rend une fois la ligne posée, et le démontage aussi. Rien n'est supprimé pour celle-ci : il n'y avait rien qui compensait le saut, la ligne se posait simplement au mauvais endroit.</li>
+</ul>
+<h2 id="ce-qui-a-été-fait-autrement-et-pourquoi">Ce qui a été fait autrement, et pourquoi</h2>
+<ul>
+<li><strong>Pas d'écouteurs sur <code>document</code></strong> : un élément détaché ne remonte pas jusqu'à lui non plus. Seul l'élément touché reçoit tout.</li>
+<li><strong>Pas de garde-fou « si le lâcher ne vient pas, tout remettre au bout de N secondes »</strong> : ce serait un pansement par-dessus la cause, qui est réparée.</li>
+<li><strong>L'ancrage coupé sur le tableau, pas sur la page entière</strong> : le reste de la page ne bouge pas pendant le geste, et rien d'autre n'a à changer de comportement.</li>
+</ul>
+<h2 id="la-demande">La demande</h2>
+<blockquote>Quand je clique sur une ligne pour la déplacer, c'est pas fluide et souvent ça bug elle freeze et reste bloquer sur la dernière ligne Pas de rustine pas de doublon corrige tout à la racine et rien de casser ailleurs</blockquote>
+<h2 id="les-inventaires">Les inventaires</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Liste</th>
+<th>Commande qui l'a tirée du code</th>
+<th>Nombre</th>
+</tr></thead><tbody>
+<tr>
+<td>fichiers du lot</td>
+<td><code>git diff --name-only origin/main...HEAD</code></td>
+<td>8 : le crochet, les deux suites navigateur, <code>ARCHITECTURE.md</code>, <code>HANDOVER.md</code>, <code>CHANGELOG.md</code>, ce document et sa page</td>
+</tr>
+<tr>
+<td>écrans atteints</td>
+<td><code>npm run niveau</code></td>
+<td>1 (/chantiers), niveau 3</td>
+</tr>
+<tr>
+<td>appels du crochet</td>
+<td><code>grep -rn "= useGlisserLesLignes(" src/</code></td>
+<td>3, dans 2 écrans (devis, facture)</td>
+</tr>
+<tr>
+<td>écrans qui posent <code>data-glisser-ligne</code></td>
+<td><code>grep -rln "data-glisser-ligne" src/app/</code></td>
+<td>2, les mêmes</td>
+</tr>
+<tr>
+<td>suites du geste</td>
+<td><code>grep -rln "useGlisserLesLignes|glisser-une-ligne|glisser-ligne-facture" scripts/</code></td>
+<td>4 : <code>test-glisser-une-ligne.ts</code>, <code>test-glisser-ligne-facture-db.ts</code>, <code>test-glisser-une-ligne-e2e.ts</code>, <code>test-glisser-ligne-facture-e2e.ts</code></td>
+</tr>
+<tr>
+<td>écouteurs de toucher posés à la main</td>
+<td><code>grep -rn 'addEventListener("touch\(move|end|cancel\)"' src/</code></td>
+<td>9 lignes, 3 fichiers : <code>GesteRetour.tsx</code>, <code>ZoomDuDocument.tsx</code>, ce crochet</td>
+</tr>
+<tr>
+<td>gestes au doigt par les props de React</td>
+<td><code>grep -rln "onTouchMove|onTouchEnd" src/</code></td>
+<td>1 : <code>VisionneusePhoto.tsx</code></td>
+</tr>
+<tr>
+<td><code>overflowAnchor</code> dans <code>src/</code></td>
+<td><code>grep -rn "overflowAnchor" src/</code></td>
+<td>3, toutes dans ce crochet</td>
+</tr>
+<tr>
+<td>écrans regardés</td>
+<td><code>npm run voir</code></td>
+<td>0 : le lot ne change rien de ce qu'un écran montre au repos, et <code>voir</code> ne joue pas un geste. L'état pendant le geste (la carte en l'air, l'ordre, le défilement) est lu dans la page par les deux suites. À l'œil : pas vérifiable ICI</td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-que-chaque-modification-peut-casser-ailleurs">Ce que chaque modification peut casser ailleurs</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Modification</th>
+<th>Le même défaut ailleurs</th>
+<th>Qui emploie ce qui a été touché</th>
+<th>Ce qui y a été joué (la suite, ou « pas vérifié »)</th>
+</tr></thead><tbody>
+<tr>
+<td>la suite du toucher écoutée sur l'élément touché</td>
+<td><code>grep -rn 'addEventListener("touch\(move|end|cancel\)"' src/</code> : <code>GesteRetour.tsx:138</code> écoute sur <code>document</code>, <code>ZoomDuDocument.tsx:211</code> sur son cadre ; <code>grep -rln "onTouchMove|onTouchEnd" src/</code> : <code>VisionneusePhoto.tsx</code>. Aucun des trois ne recrée l'élément touché pendant son geste (le retour translate la page, le zoom change <code>zoom</code>, la visionneuse ne change de photo qu'au lâcher) : la cause n'y existe pas</td>
+<td><code>grep -rn "= useGlisserLesLignes(" src/</code> : 3 appels, <code>DevisCompletClient.tsx:893</code>, <code>TravauxSupplementairesClient.tsx:766</code> et <code>:767</code></td>
+<td><code>npm run test:e2e -- --seulement "glisser-une-ligne-e2e,glisser-ligne-facture-e2e"</code> : 2 suites sur 2, 19 cas ; le cas neuf de chaque suite rouge sur l'ancien crochet (« la ligne reste en l'air »)</td>
+</tr>
+<tr>
+<td>l'ancrage coupé pendant le geste</td>
+<td><code>grep -rln "data-glisser-ligne" src/app/</code> : seuls le devis et la facture réordonnent sous le doigt, tous deux par ce crochet</td>
+<td><code>grep -rn "= useGlisserLesLignes(" src/</code> : les mêmes 3 appels</td>
+<td><code>test-glisser-une-ligne-e2e.ts</code> : le cas neuf rouge sans la ligne (« la page a sauté sous la ligne tenue »), vert avec ; le cas « LA B » vérifie toujours que la page reste où il regarde après le lâcher</td>
+</tr>
+<tr>
+<td>la souris, inchangée</td>
+<td><code>grep -n "document.addEventListener(\"mouse" src/components/atlas/useGlisserLesLignes.ts</code> : elle s'écoute déjà sur la page entière, d'où le défaut invisible aux cas à la souris</td>
+<td><code>grep -ln "page.mouse" scripts/test-glisser-*-e2e.ts</code> : les deux suites</td>
+<td><code>npm run test:e2e -- --seulement "glisser-une-ligne-e2e,glisser-ligne-facture-e2e"</code> : leurs cas à la souris, verts</td>
+</tr>
+<tr>
+<td>les règles de la place (<code>placer</code>, <code>poserLaLigneGlissee</code>)</td>
+<td>non touchées : <code>git diff origin/main -- src/lib/</code> vide</td>
+<td><code>test-glisser-une-ligne.ts</code>, <code>test-glisser-ligne-facture-db.ts</code></td>
+<td><code>npx tsx scripts/test-glisser-une-ligne.ts</code> : vert ; <code>npx tsx scripts/test-glisser-ligne-facture-db.ts</code> sous <code>atlas_app</code> : 0 échec</td>
+</tr>
+</tbody></table></div>
+<p>Et partout : <code>npx tsc --noEmit</code> à 0 ; <code>test-pas-de-pansement.ts</code>, <code>test-pas-de-doublon.ts</code>, <code>test-pas-de-code-mort.ts</code>, <code>test-couches.ts</code>, <code>test-chartes-lisibles.ts</code> verts.</p>
+<h2 id="la-revue-indépendante">La revue indépendante</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Ce qu'elle a cherché</th>
+<th>Ce qu'elle a trouvé</th>
+<th>Ce que la session en a fait, et ce qu'elle a lu pour le dire</th>
+</tr></thead><tbody>
+<tr>
+<td>la mémoire du dépôt : <code>git grep -n "useGlisserLesLignes" -- '*.md'</code>, <code>ARCHITECTURE.md</code> §652 lu</td>
+<td>le paragraphe du geste ne disait pas la nouvelle règle</td>
+<td>corrigé : un paragraphe ajouté à §652, sous « Le doigt passe par <code>touch*</code> » (<code>grep -n "La suite du toucher" ARCHITECTURE.md</code>)</td>
+</tr>
+<tr>
+<td>la liste « Avant d'y toucher » du crochet, <code>HANDOVER.md</code> : <code>sed -n 164,171p HANDOVER.md</code></td>
+<td>rien n'y empêchait de remettre les écouteurs sur le conteneur</td>
+<td>corrigé : une ligne ajoutée, qui nomme les deux suites rouges dans ce cas (<code>grep -n "jamais sur le conteneur" HANDOVER.md</code>)</td>
+</tr>
+<tr>
+<td><code>grep -n "defilement" scripts/test-glisser-ligne-facture-e2e.ts</code></td>
+<td>le cas neuf de la facture ne mesurait pas le saut de la page</td>
+<td>corrigé en partie : la mesure est remise, sur un trajet raccourci (le premier touchait le bord bas, où le geste fait défiler exprès). Jouée sans la ligne de l'ancrage (<code>npx tsx scripts/test-glisser-ligne-facture-e2e.ts</code>), elle reste verte : sur cette facture, ce trajet ne fait pas sauter la page. Le saut n'est vu rouge que sur le devis</td>
+</tr>
+<tr>
+<td>les 8 commandes des inventaires, rejouées (<code>git diff --name-only origin/main | wc -l</code>)</td>
+<td>« fichiers du lot » disait 7, la commande en rendait 4 (rien n'était commité)</td>
+<td>corrigé : la commande vise le commit (<code>git diff --name-only origin/main...HEAD</code>), et le nombre se relit après lui</td>
+</tr>
+<tr>
+<td><code>npm run niveau</code> puis <code>grep -n "npm run voir" docs/lot-glisser-sans-gel.md</code></td>
+<td>aucun écran dit regardé, ni « pas vérifiable »</td>
+<td>corrigé : la ligne « écrans regardés » des inventaires, avec sa raison ; <code>git diff origin/main -- src/app/</code> est vide, aucun écran ne change au repos</td>
+</tr>
+<tr>
+<td>sa demande phrase par phrase contre <code>useGlisserLesLignes.ts:296</code></td>
+<td>« pas fluide » n'est relié à aucune cause sur iPhone, où l'ancrage ne change rien</td>
+<td>écarté, avec sa mesure (le profil et les images comptées par une sonde sur <code>next start</code>, retirée depuis) : sur l'appli construite, processeur ralenti quatre fois, le geste ne perd qu'une image de 67 ms (passage de TVA) ; ce qui se voyait comme « pas fluide » sur iPhone est, selon toute vraisemblance, le gel lui-même (la ligne ne suit plus, la page défile seule). C'est une hypothèse, confiance moyenne, que seul un vrai iPhone tranche (« Ce qui reste ouvert »)</td>
+</tr>
+<tr>
+<td><code>useGlisserLesLignes.ts:309</code> et <code>:411</code> : une ligne restée levée refuse tout geste</td>
+<td>faire achever la ligne restée levée par le doigt suivant</td>
+<td>écarté : ce serait un cas à côté de la règle, pour un lâcher perdu dont la cause est réparée. Le lâcher arrive désormais à l'élément touché, détaché ou non (vu dans la sonde : 178 mouvements reçus sur 178, <code>connectee: false</code>)</td>
+</tr>
+<tr>
+<td>ce qu'elle n'a pas pu vérifier</td>
+<td>Safari ; l'ancrage posé sur le tableau plutôt que sur la page ; le coût d'un rendu à chaque place</td>
+<td>Safari : pas vérifiable ICI, ouvert. L'ancrage : la hauteur du tableau ne change pas pendant le geste (<code>categoriesPendantLeGlisse</code> garde les bandes, <code>src/lib/glisser-une-ligne.ts:33</code>), et la suite du devis le voit tenir. Le coût : mesuré, profil du navigateur sur l'appli construite (<code>next build</code>, puis <code>next start</code>), une image au plus au-dessus de 34 ms</td>
+</tr>
+</tbody></table></div>
+<h2 id="la-mesure">La mesure</h2>
+<ul>
+<li>trouvé par la revue : 7 (5 corrigés, dont un en partie ; 2 écartés avec leur raison)</li>
+<li>trouvé par le patron après livraison : 0</li>
+</ul>
+<h2 id="ce-qui-reste-ouvert">Ce qui reste ouvert</h2>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th>Qui</th>
+</tr></thead><tbody>
+<tr>
+<td>le geste sur un vrai iPhone : ici, Chromium rejoue les touchers comme Safari les reçoit, mais Safari lui-même n'a pas tourné. Pas vérifiable ICI</td>
+<td>toi, sur ton espace, une fois sur <code>main</code> : glisser une ligne d'une TVA à l'autre, puis en soulever une autre</td>
+</tr>
+<tr>
+<td>la batterie de livraison (niveau 3), puis <code>main</code></td>
+<td>ton « oui »</td>
+</tr>
+</tbody></table></div>
+</main>
+</body>
+</html>

@@ -39311,6 +39311,8 @@ Sa demande du 7 décembre 2026 : *« je reste appuyé sur la ligne du milieu et 
 
 **Le doigt passe par `touch*`, écouté hors du mode passif.** Seul un `touchmove` non passif peut empêcher la page de défiler une fois la ligne soulevée ; un doigt qui part avant 500 ms ou au-delà de 10 px fait défiler comme avant. Les champs de saisie sont épargnés : l'appui long y reste celui du téléphone (sélectionner, coller).
 
+**La suite du toucher s'écoute sur l'élément touché, et l'ancrage du défilement est coupé pendant le geste** (sa plainte du 24 décembre 2026, *« elle freeze et reste bloquée sur la dernière ligne »*, `docs/lot-glisser-sans-gel.md`). Passée dans l'autre TVA, la ligne est recréée : écoutés sur le tableau, les mouvements et le lâcher adressés à l'élément détaché ne remontaient plus, la ligne restait en l'air et plus aucune ne se soulevait. Et Chrome remontait la page d'une ligne sous le doigt (`overflow-anchor`) ; Safari n'ancre pas.
+
 **La place suit le doigt, la carte reste dans le tableau.** La carte s'arrête sous la bande de la première TVA et au-dessus des boutons de la dernière ; la place, calculée sur le doigt, peut aller jusqu'au bout. C'est ce que la planche a appris : bornée elle aussi, la ligne ne passait plus la première.
 
 **Relâchée sans glisser, elle ouvre « Déplacer cette ligne »** quand le devis a plusieurs TVA, comme depuis le 1er septembre ; avec une seule TVA, rien. `useAppuiLong` est retiré : le geste neuf le contient.

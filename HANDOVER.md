@@ -166,6 +166,7 @@ Les lots de la comptable (recherche, zip, « Nouveau depuis votre passage », va
 
 - **une seule règle, par bloc** : `poserLaLigneSurLaFacture` (`src/lib/glisser-une-ligne.ts`) sert l'écran ET `glisserLigneSurLaFacture`. Une ligne du devis ne sort pas du bloc « Le devis » : ne pas la laisser glisser parmi les travaux en plus, le papier la rangerait ailleurs ;
 - **le crochet s'attache une fois à son conteneur** (`useGlisserLesLignes`, effet sur `[conteneur]`) : un bloc qui peut disparaître se met dans un cadre qui, lui, reste (`blocDuDevis`) ;
+- **la suite du toucher s'écoute sur l'élément touché, jamais sur le conteneur** (`auToucher`, 24 décembre 2026) : une ligne passée dans l'autre TVA est recréée, et ce que reçoit l'élément détaché ne remonte plus. Remis sur le conteneur, `touchmove`, `touchend` et `touchcancel` refont geler la ligne en l'air (`test-glisser-une-ligne-e2e`, `test-glisser-ligne-facture-e2e`) ; et l'ancrage du défilement reste coupé le temps du geste ;
 - **l'état du geste vit dans le crochet** : il rend `{ glisse, ligneSaisie }`, l'écran ne lui dit que `actif` et `onPoser`. Ne pas remettre d'états ni de rappels dans un écran ; ce que la base écrit après un glissé se calcule par `ecrituresDuGlisse`, pour le devis comme pour la facture ;
 - **le dessin du glissé vit dans `dessinDuGlisse`** : un écran neuf qui glisse l'appelle, il ne le recopie pas ;
 - **le bloc « Le devis » de l'éditeur se range TVA par TVA**, comme le papier (`lignesParBloc`) : un ordre différent poserait la ligne ailleurs que là où il la voit.

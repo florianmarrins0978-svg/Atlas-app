@@ -289,6 +289,12 @@ export function useGlisserLesLignes(
       const calme = matchMedia("(prefers-reduced-motion: reduce)").matches;
       const leve: Leve = { id: place.dataset.glisserLigne!, calme, place, carte, y0: y, y, haut0, voulu: haut0, bouge: false, ou, avant: null, raf: 0 };
       memoire.leve = leve;
+      // **Pendant le geste, seul le geste fait défiler la page.** Chrome ancre le
+      // défilement (`overflow-anchor`) : la ligne passée dans l'autre TVA, il
+      // rattrapait le réarrangement en remontant la page d'une hauteur de ligne
+      // sous le doigt (mesuré : 239 px), et la ligne se posait une place plus
+      // haut que là où il la tenait. Safari n'ancre pas : rien n'y change.
+      racine.style.overflowAnchor = "none";
       carte.style.transition = calme ? "" : `transform 160ms ${COURBE}, box-shadow 160ms ease`;
       carte.style.transform = calme ? "translateY(0px)" : "translateY(0px) scale(1.025)";
       setTimeout(() => {
@@ -341,6 +347,7 @@ export function useGlisserLesLignes(
         carte.style.transform = "";
         if (ecrire) rappels.current.onPoser(leve.id, leve.ou, leve.bouge);
         else rappels.current.onAnnuler();
+        if (!memoire.leve) racine.style.overflowAnchor = "";
       }, 210);
     };
 
@@ -378,21 +385,46 @@ export function useGlisserLesLignes(
     };
 
     // Le doigt. `touchmove` hors du mode passif : c'est lui qui retient la page.
+    //
+    // **La suite du toucher s'écoute sur l'élément où il a commencé, pas sur le
+    // tableau** (sa plainte du 24 décembre 2026 : *« elle freeze et reste
+    // bloquée sur la dernière ligne »*). Le navigateur adresse tout le toucher
+    // à cet élément. Passée dans l'autre TVA, la ligne est recréée (`rattacher`)
+    // et l'ancien élément quitte la page : détaché, ce qu'il reçoit ne remonte
+    // plus au tableau. Mesuré : 33 mouvements sur 167 arrivaient, le lâcher
+    // jamais ; la ligne restait en l'air au bout du devis, la page défilait
+    // seule, et plus aucune ligne ne se soulevait.
+    let quitterLeDoigt = () => {};
+    const auGlisser = (ev: Event) => {
+      const t = (ev as TouchEvent).touches[0];
+      if (t) bouger(t.clientX, t.clientY, ev);
+    };
+    const auLever = () => {
+      quitterLeDoigt();
+      lacher();
+    };
+    const aLInterruption = () => {
+      quitterLeDoigt();
+      finPression();
+      redescendre(false);
+    };
     const auToucher = (ev: TouchEvent) => {
       if (ev.touches.length !== 1) {
         finPression();
         return;
       }
-      commencer(ev.target, ev.touches[0]!.clientX, ev.touches[0]!.clientY);
-    };
-    const auGlisser = (ev: TouchEvent) => {
-      const t = ev.touches[0];
-      if (t) bouger(t.clientX, t.clientY, ev);
-    };
-    const auLever = () => lacher();
-    const aLInterruption = () => {
-      finPression();
-      redescendre(false);
+      const cible = ev.target;
+      if (!cible || !commencer(cible, ev.touches[0]!.clientX, ev.touches[0]!.clientY)) return;
+      quitterLeDoigt();
+      cible.addEventListener("touchmove", auGlisser, { passive: false });
+      cible.addEventListener("touchend", auLever);
+      cible.addEventListener("touchcancel", aLInterruption);
+      quitterLeDoigt = () => {
+        cible.removeEventListener("touchmove", auGlisser);
+        cible.removeEventListener("touchend", auLever);
+        cible.removeEventListener("touchcancel", aLInterruption);
+        quitterLeDoigt = () => {};
+      };
     };
 
     // La souris. Après un toucher, le navigateur rejoue des évènements de souris :
@@ -417,23 +449,19 @@ export function useGlisserLesLignes(
 
     racine.addEventListener("pointerdown", quiAppuie, true);
     racine.addEventListener("touchstart", auToucher, { passive: true });
-    racine.addEventListener("touchmove", auGlisser, { passive: false });
-    racine.addEventListener("touchend", auLever);
-    racine.addEventListener("touchcancel", aLInterruption);
     racine.addEventListener("contextmenu", menu);
     racine.addEventListener("mousedown", aLaSouris);
     document.addEventListener("mousemove", sourisBouge);
     document.addEventListener("mouseup", sourisLevee);
     return () => {
+      quitterLeDoigt();
       finPression();
       const leve = memoire.leve;
       if (leve) cancelAnimationFrame(leve.raf);
       memoire.leve = null;
+      racine.style.overflowAnchor = "";
       racine.removeEventListener("pointerdown", quiAppuie, true);
       racine.removeEventListener("touchstart", auToucher);
-      racine.removeEventListener("touchmove", auGlisser);
-      racine.removeEventListener("touchend", auLever);
-      racine.removeEventListener("touchcancel", aLInterruption);
       racine.removeEventListener("contextmenu", menu);
       racine.removeEventListener("mousedown", aLaSouris);
       document.removeEventListener("mousemove", sourisBouge);

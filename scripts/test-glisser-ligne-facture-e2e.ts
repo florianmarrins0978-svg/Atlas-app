@@ -285,6 +285,38 @@ async function main() {
       assert.equal(pendant, avant, "la page a défilé sous la ligne tenue");
       assert.equal(ordre(lignes), "Taille Évacuation Tonte Massif Terre Dessouchage");
     });
+
+    // Sa plainte du 24 décembre 2026 (« elle freeze et reste bloquée sur la
+    // dernière ligne »), dite et éprouvée dans la suite du devis : le geste est
+    // le même crochet, et la facture n'avait aucun passage de TVA au doigt.
+    await cas("AU DOIGT : un travail en plus glissé jusque dans la TVA à 10 % se pose, s'écrit, et la suivante se soulève encore", async () => {
+      const t = await trajet(doigt, "Massif", "Terre", "dessous");
+      const avant = await defilement();
+      await toucher("touchStart", t.x, t.y);
+      await doigt.waitForTimeout(700);
+      assert.equal(await soulevees(doigt), 1, "le doigt tenu n'a pas soulevé la ligne");
+      const pas = Math.ceil(Math.abs(t.dy) / 15);
+      for (let k = 1; k <= pas; k++) {
+        await toucher("touchMove", t.x, Math.round(t.y + (t.dy * k) / pas));
+        await doigt.waitForTimeout(30);
+      }
+      const pendant = await defilement();
+      await toucher("touchEnd");
+      await doigt.waitForTimeout(600);
+      assert.equal(pendant, avant, "la page a sauté sous la ligne tenue");
+      assert.equal(await soulevees(doigt), 0, "lâchée dans l'autre TVA, la ligne reste en l'air");
+      const lignes = await attendreLaBase("Taille Évacuation Tonte Terre Massif Dessouchage");
+      assert.equal(ordre(lignes), "Taille Évacuation Tonte Terre Massif Dessouchage", "la ligne n'est pas où le doigt l'a lâchée");
+      assert.equal(lignes[4]!.tauxTva, "10.00", "la ligne n'a pas pris le taux de sa nouvelle TVA");
+
+      const p = await trajet(doigt, "Taille", "Évacuation", "dessous");
+      await toucher("touchStart", p.x, p.y);
+      await doigt.waitForTimeout(700);
+      const levees = await soulevees(doigt);
+      await toucher("touchEnd");
+      await doigt.waitForTimeout(700);
+      assert.equal(levees, 1, "après ce glissé, plus aucune ligne ne se soulève");
+    });
   } finally {
     await navigateur.close();
     await pool.end();

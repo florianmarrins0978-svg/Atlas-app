@@ -301,6 +301,45 @@ async function main() {
     assert.equal(ordre(lignes), "Débroussaillage Taille Évacuation Charmilles");
   });
 
+  // **Sa plainte du 24 décembre 2026 :** *« c'est pas fluide et souvent ça bug,
+  // elle freeze et reste bloquée sur la dernière ligne »*. Passée dans l'autre
+  // TVA, la ligne est recréée ; le toucher, lui, reste adressé à l'ancienne,
+  // détachée, et ses mouvements ne remontaient plus au tableau. La ligne restait
+  // en l'air au bout du devis, rien ne s'écrivait, et plus aucune ligne ne se
+  // soulevait ensuite. La souris (plus haut) ne le voyait pas : elle s'écoute
+  // sur la page entière. Et au passage, la page sautait d'une ligne sous le
+  // doigt (`overflow-anchor`).
+  await cas("AU DOIGT : glissée jusque dans la TVA à 10 %, elle se pose, s'écrit, et la suivante se soulève encore", async () => {
+    const t = await trajet(doigt, "Évacuation", "Charmilles", "dessous");
+    const avant = await defilement();
+    await toucher("touchStart", t.x, t.y);
+    await doigt.waitForTimeout(700);
+    assert.equal(await soulevees(doigt), 1, "le doigt tenu n'a pas soulevé la ligne");
+    const pas = Math.ceil(Math.abs(t.dy) / 15);
+    for (let k = 1; k <= pas; k++) {
+      await toucher("touchMove", t.x, Math.round(t.y + (t.dy * k) / pas));
+      await doigt.waitForTimeout(30);
+    }
+    // Chrome ancrait le défilement : la ligne recréée dans l'autre TVA, il
+    // remontait la page d'une hauteur de ligne sous le doigt.
+    const pendant = await defilement();
+    await toucher("touchEnd");
+    await doigt.waitForTimeout(600);
+    assert.equal(pendant, avant, "la page a sauté sous la ligne tenue");
+    assert.equal(await soulevees(doigt), 0, "lâchée dans l'autre TVA, la ligne reste en l'air");
+    const lignes = await attendreLaBase(chantierId, "Débroussaillage Taille Charmilles Évacuation");
+    assert.equal(ordre(lignes), "Débroussaillage Taille Charmilles Évacuation", "la ligne n'est pas où le doigt l'a lâchée");
+    assert.equal(lignes[3]!.taux_tva, "10.00", "la ligne n'a pas pris le taux de sa nouvelle TVA");
+
+    const p = await prise(doigt, "Taille");
+    await toucher("touchStart", p.x, p.y);
+    await doigt.waitForTimeout(700);
+    const levees = await soulevees(doigt);
+    await toucher("touchEnd");
+    await doigt.waitForTimeout(700);
+    assert.equal(levees, 1, "après ce glissé, plus aucune ligne ne se soulève");
+  });
+
   await navigateur.close();
   await pool.end();
   if (echecs > 0) {
