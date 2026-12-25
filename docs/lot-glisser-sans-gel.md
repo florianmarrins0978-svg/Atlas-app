@@ -105,9 +105,25 @@ Et partout : `npx tsc --noEmit` à 0 ; `test-pas-de-pansement.ts`, `test-pas-de-
 - trouvé par la revue : 7 (5 corrigés, dont un en partie ; 2 écartés avec leur raison)
 - trouvé par le patron après livraison : 0
 
+## La batterie commune des trois lots
+
+Sa demande : *« Prend la session cumul avec toi et sélection de date et joue une seule batterie pour vous 3 »*. Réunis : ce lot, la main d'œuvre additionnée (`origin/claude/sleepy-clarke-jaj23k`) et les jours d'école (`origin/claude/brave-ptolemy-9q2ml1`).
+
+| Batterie | Résultat | Les rouges, et ce qui en a été fait |
+|---|---|---|
+| 1 | base 778/778, navigateur 270/272 | `test-ligne-planning-e2e` attendait « 1 janvier » où l'écran écrit « 1ᵉʳ janvier » (`quantieme`, `src/lib/jour.ts`), puis prenait le 1ᵉʳ janvier, férié et sans chantier, pour mesurer un chantier : rouge sur `main` aussi (`npx tsx scripts/verifier-rouge-prealable.ts`), corrigé dans le contrôle. Le cas neuf du devis, au doigt : rouge par le défilement voulu du geste, pas par l'ancrage |
+| 2 | une base arrêtée par un redémarrage de la machine : rien de mesuré ; relancée, base 778/778, navigateur 271/272 | le même cas du devis |
+| 3 | une base arrêtée par un redémarrage : rien de mesuré ; relancée, base 778/778, navigateur 271/272 | le même cas du devis |
+
+**Ce qu'avait ce cas.** Sur l'écran de l'iPhone, une ligne du devis fait près de 470 px sur l'appli construite (435 en mode développement) ; glissée sous sa voisine, le doigt parcourt plus que les 484 px hors des bandes où le crochet fait défiler exprès (`BORD_PX`). Le contrôle comparait le défilement avant et après : il prenait ce défilement voulu pour un saut. Deux essais écartés : garder le doigt hors des bandes (le trajet ne tient pas dans l'écran), un écran plus haut (à 900 px, Chrome n'ancre plus : le cas passait vert sans la correction, il ne voyait plus rien). Retenu : la règle elle-même, la page ne bouge que par le défilement du geste. `scripts/_saut-sous-le-doigt-e2e.ts` compte ce que le crochet fait défiler (`scrollBy`) ; ce qui reste est un saut. Les cas « dans l'autre TVA » du devis et de la facture le mesurent.
+
+**Ce que la correction a supprimé** : les retouches de trajet des batteries 1 et 2 (le doigt centré, la garde des bandes, l'export de `BORD_PX`), remises comme sur ce lot avant la batterie (`git diff 971971723 -- src/` vide).
+
+**Joué.** `npm run test:e2e -- --seulement "glisser-une-ligne-e2e,glisser-ligne-facture-e2e"` : 2 suites sur 2, deux fois ; sans la ligne de l'ancrage, `glisser-une-ligne-e2e` : 0 sur 1, « la page a sauté sous la ligne tenue ». `test-ligne-planning-e2e` : 6 cas sur 6, deux fois. `npx tsc --noEmit` à 0 ; `test-pas-de-doublon.ts`, `test-pas-de-code-mort.ts`, `test-couches.ts` verts.
+
 ## Ce qui reste ouvert
 
 | | Qui |
 |---|---|
 | le geste sur un vrai iPhone : ici, Chromium rejoue les touchers comme Safari les reçoit, mais Safari lui-même n'a pas tourné. Pas vérifiable ICI | toi, sur ton espace, une fois sur `main` : glisser une ligne d'une TVA à l'autre, puis en soulever une autre |
-| la batterie de livraison (niveau 3), puis `main` | ton « oui » |
+| la batterie de livraison (niveau 3), puis `main` | ton « oui » (donné pour la quatrième) |

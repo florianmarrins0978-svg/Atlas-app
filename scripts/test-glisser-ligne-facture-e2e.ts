@@ -26,7 +26,7 @@ import * as prixRepo from "../src/server/repositories/lignes-prix";
 import { ajouterLigneDeFacture, majLigneDeFacture, terminerChantier } from "../src/server/repositories/factures";
 import { lignesParBloc } from "../src/lib/reduction-devis";
 import { ADRESSE } from "./_adresse";
-import { BORD_PX } from "../src/components/atlas/useGlisserLesLignes";
+import { guetterLeSaut, sautDeLaPage } from "./_saut-sous-le-doigt-e2e";
 
 const BASE = ADRESSE;
 let echecs = 0;
@@ -115,30 +115,22 @@ async function main() {
       );
     const [a, b] = [await rangDe(de), await rangDe(vers)];
     assert.ok(a >= 0 && b >= 0, `« ${de} » ou « ${vers} » n'est pas à l'écran`);
+    await page.evaluate(
+      ([i, j]) => {
+        const ps = document.querySelectorAll("[data-glisser-ligne]");
+        const [ra, rb] = [ps[i]!.getBoundingClientRect(), ps[j]!.getBoundingClientRect()];
+        scrollBy(0, (ra.top + ra.bottom + rb.top + rb.bottom) / 4 - innerHeight / 2);
+      },
+      [a, b]
+    );
+    await page.waitForTimeout(200);
     const centre = async (rang: number) => {
       const r = (await places.nth(rang).boundingBox())!;
       return r.y + r.height / 2;
     };
     const dy = (await centre(b)) - (await centre(a)) + (cote === "dessous" ? 30 : -30);
-    const unite = places.nth(a).locator("span", { hasText: /^Unité$/ }).first();
-    // **C'est le trajet du doigt qui se centre, pas les deux lignes** : sur
-    // l'écran du téléphone une ligne fait plus de 400 px, et le doigt en
-    // parcourt presque autant ; centrées, les lignes laissaient son départ
-    // au bord du haut, dans la bande qui fait défiler (batterie du 25 décembre 2026).
-    const depart = (await unite.boundingBox())!;
-    await page.evaluate((m) => scrollBy(0, m - innerHeight / 2), depart.y + depart.height / 2 + dy / 2);
-    await page.waitForTimeout(200);
-    const u = (await unite.boundingBox())!;
-    const fin = { x: Math.round(u.x + 40), y: Math.round(u.y + u.height / 2), dy };
-    // **Le doigt reste hors des bandes où la page défile d'elle-même**
-    // (`BORD_PX`). Un trajet qui finissait à 2 px de la bande du bas y entrait
-    // selon le rendu, et la page descendait sous la ligne : un rouge au hasard
-    // (batterie du 25 décembre 2026), qui accusait le geste.
-    const hauteur = await page.evaluate(() => innerHeight);
-    for (const y of [fin.y, fin.y + dy]) {
-      assert.ok(y > BORD_PX && y < hauteur - BORD_PX, `le trajet de « ${de} » vers « ${vers} » entre dans la bande où la page défile d'elle-même (y = ${Math.round(y)}, écran de ${hauteur} px)`);
-    }
-    return fin;
+    const u = (await places.nth(a).locator("span", { hasText: /^Unité$/ }).first().boundingBox())!;
+    return { x: Math.round(u.x + 40), y: Math.round(u.y + u.height / 2), dy };
   }
 
   const soulevees = (page: Page) =>
@@ -300,7 +292,7 @@ async function main() {
     // le même crochet, et la facture n'avait aucun passage de TVA au doigt.
     await cas("AU DOIGT : un travail en plus glissé jusque dans la TVA à 10 % se pose, s'écrit, et la suivante se soulève encore", async () => {
       const t = await trajet(doigt, "Massif", "Terre", "dessous");
-      const avant = await defilement();
+      const avant = await guetterLeSaut(doigt);
       await toucher("touchStart", t.x, t.y);
       await doigt.waitForTimeout(700);
       assert.equal(await soulevees(doigt), 1, "le doigt tenu n'a pas soulevé la ligne");
@@ -309,10 +301,10 @@ async function main() {
         await toucher("touchMove", t.x, Math.round(t.y + (t.dy * k) / pas));
         await doigt.waitForTimeout(30);
       }
-      const pendant = await defilement();
+      const saut = await sautDeLaPage(doigt, avant);
       await toucher("touchEnd");
       await doigt.waitForTimeout(600);
-      assert.equal(pendant, avant, "la page a sauté sous la ligne tenue");
+      assert.equal(saut, 0, "la page a sauté sous la ligne tenue");
       assert.equal(await soulevees(doigt), 0, "lâchée dans l'autre TVA, la ligne reste en l'air");
       const lignes = await attendreLaBase("Taille Évacuation Tonte Terre Massif Dessouchage");
       assert.equal(ordre(lignes), "Taille Évacuation Tonte Terre Massif Dessouchage", "la ligne n'est pas où le doigt l'a lâchée");

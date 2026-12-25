@@ -234,6 +234,32 @@
 <li>trouvé par la revue : 7 (5 corrigés, dont un en partie ; 2 écartés avec leur raison)</li>
 <li>trouvé par le patron après livraison : 0</li>
 </ul>
+<h2 id="la-batterie-commune-des-trois-lots">La batterie commune des trois lots</h2>
+<p>Sa demande : <em>« Prend la session cumul avec toi et sélection de date et joue une seule batterie pour vous 3 »</em>. Réunis : ce lot, la main d'œuvre additionnée (<code>origin/claude/sleepy-clarke-jaj23k</code>) et les jours d'école (<code>origin/claude/brave-ptolemy-9q2ml1</code>).</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Batterie</th>
+<th>Résultat</th>
+<th>Les rouges, et ce qui en a été fait</th>
+</tr></thead><tbody>
+<tr>
+<td>1</td>
+<td>base 778/778, navigateur 270/272</td>
+<td><code>test-ligne-planning-e2e</code> attendait « 1 janvier » où l'écran écrit « 1ᵉʳ janvier » (<code>quantieme</code>, <code>src/lib/jour.ts</code>), puis prenait le 1ᵉʳ janvier, férié et sans chantier, pour mesurer un chantier : rouge sur <code>main</code> aussi (<code>npx tsx scripts/verifier-rouge-prealable.ts</code>), corrigé dans le contrôle. Le cas neuf du devis, au doigt : rouge par le défilement voulu du geste, pas par l'ancrage</td>
+</tr>
+<tr>
+<td>2</td>
+<td>une base arrêtée par un redémarrage de la machine : rien de mesuré ; relancée, base 778/778, navigateur 271/272</td>
+<td>le même cas du devis</td>
+</tr>
+<tr>
+<td>3</td>
+<td>une base arrêtée par un redémarrage : rien de mesuré ; relancée, base 778/778, navigateur 271/272</td>
+<td>le même cas du devis</td>
+</tr>
+</tbody></table></div>
+<p><strong>Ce qu'avait ce cas.</strong> Sur l'écran de l'iPhone, une ligne du devis fait près de 470 px sur l'appli construite (435 en mode développement) ; glissée sous sa voisine, le doigt parcourt plus que les 484 px hors des bandes où le crochet fait défiler exprès (<code>BORD_PX</code>). Le contrôle comparait le défilement avant et après : il prenait ce défilement voulu pour un saut. Deux essais écartés : garder le doigt hors des bandes (le trajet ne tient pas dans l'écran), un écran plus haut (à 900 px, Chrome n'ancre plus : le cas passait vert sans la correction, il ne voyait plus rien). Retenu : la règle elle-même, la page ne bouge que par le défilement du geste. <code>scripts/_saut-sous-le-doigt-e2e.ts</code> compte ce que le crochet fait défiler (<code>scrollBy</code>) ; ce qui reste est un saut. Les cas « dans l'autre TVA » du devis et de la facture le mesurent.</p>
+<p><strong>Ce que la correction a supprimé</strong> : les retouches de trajet des batteries 1 et 2 (le doigt centré, la garde des bandes, l'export de <code>BORD_PX</code>), remises comme sur ce lot avant la batterie (<code>git diff 971971723 -- src/</code> vide).</p>
+<p><strong>Joué.</strong> <code>npm run test:e2e -- --seulement "glisser-une-ligne-e2e,glisser-ligne-facture-e2e"</code> : 2 suites sur 2, deux fois ; sans la ligne de l'ancrage, <code>glisser-une-ligne-e2e</code> : 0 sur 1, « la page a sauté sous la ligne tenue ». <code>test-ligne-planning-e2e</code> : 6 cas sur 6, deux fois. <code>npx tsc --noEmit</code> à 0 ; <code>test-pas-de-doublon.ts</code>, <code>test-pas-de-code-mort.ts</code>, <code>test-couches.ts</code> verts.</p>
 <h2 id="ce-qui-reste-ouvert">Ce qui reste ouvert</h2>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
@@ -245,7 +271,7 @@
 </tr>
 <tr>
 <td>la batterie de livraison (niveau 3), puis <code>main</code></td>
-<td>ton « oui »</td>
+<td>ton « oui » (donné pour la quatrième)</td>
 </tr>
 </tbody></table></div>
 </main>
