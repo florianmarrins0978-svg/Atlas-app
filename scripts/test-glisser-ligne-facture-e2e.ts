@@ -26,6 +26,7 @@ import * as prixRepo from "../src/server/repositories/lignes-prix";
 import { ajouterLigneDeFacture, majLigneDeFacture, terminerChantier } from "../src/server/repositories/factures";
 import { lignesParBloc } from "../src/lib/reduction-devis";
 import { ADRESSE } from "./_adresse";
+import { BORD_PX } from "../src/components/atlas/useGlisserLesLignes";
 
 const BASE = ADRESSE;
 let echecs = 0;
@@ -129,7 +130,16 @@ async function main() {
     };
     const dy = (await centre(b)) - (await centre(a)) + (cote === "dessous" ? 30 : -30);
     const u = (await places.nth(a).locator("span", { hasText: /^Unité$/ }).first().boundingBox())!;
-    return { x: Math.round(u.x + 40), y: Math.round(u.y + u.height / 2), dy };
+    const fin = { x: Math.round(u.x + 40), y: Math.round(u.y + u.height / 2), dy };
+    // **Le doigt reste hors des bandes où la page défile d'elle-même**
+    // (`BORD_PX`). Un trajet qui finissait à 2 px de la bande du bas y entrait
+    // selon le rendu, et la page descendait sous la ligne : un rouge au hasard
+    // (batterie du 25 décembre 2026), qui accusait le geste.
+    const hauteur = await page.evaluate(() => innerHeight);
+    for (const y of [fin.y, fin.y + dy]) {
+      assert.ok(y > BORD_PX && y < hauteur - BORD_PX, `le trajet de « ${de} » vers « ${vers} » entre dans la bande où la page défile d'elle-même (y = ${Math.round(y)}, écran de ${hauteur} px)`);
+    }
+    return fin;
   }
 
   const soulevees = (page: Page) =>

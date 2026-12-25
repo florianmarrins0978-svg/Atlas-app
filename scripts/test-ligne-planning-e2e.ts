@@ -322,9 +322,13 @@ async function main() {
       .locator("h3")
       .first()
       .innerText();
+    // « Vendredi 1ᵉʳ janvier » : le premier du mois s'écrit en rang
+    // (`quantieme`, `src/lib/jour.ts`). Attendu en chiffre seul, le contrôle
+    // accusait l'écran chaque fois que le premier jour planifié tombait un 1ᵉʳ
+    // (batterie du 25 décembre 2026, rouge sur `main` aussi).
     assert.match(
       titre,
-      /\p{L}+ \d{1,2} \p{L}+/u,
+      /\p{L}+ (?:1ᵉʳ|\d{1,2}) \p{L}+/u,
       `le jour n'est pas nommé au-dessus des chantiers : « ${titre} »`
     );
 

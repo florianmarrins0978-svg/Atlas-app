@@ -4,6 +4,7 @@ import { Pool } from "pg";
 import type { Page } from "playwright";
 import { creerPuisFiche } from "./_creer-chantier-e2e";
 import { ADRESSE } from "./_adresse";
+import { BORD_PX } from "../src/components/atlas/useGlisserLesLignes";
 
 // GLISSER UNE LIGNE DU DEVIS, PAR SON GESTE : RESTER APPUYÉ, GLISSER, LÂCHER.
 //
@@ -131,7 +132,16 @@ async function trajet(page: Page, de: string, vers: string, cote: "dessus" | "de
   };
   const dy = (await centre(b)) - (await centre(a)) + (cote === "dessous" ? 30 : -30);
   const u = (await places.nth(a).locator("span", { hasText: /^Unité$/ }).first().boundingBox())!;
-  return { x: Math.round(u.x + 40), y: Math.round(u.y + u.height / 2), dy };
+  const fin = { x: Math.round(u.x + 40), y: Math.round(u.y + u.height / 2), dy };
+  // **Le doigt reste hors des bandes où la page défile d'elle-même**
+  // (`BORD_PX`). Un trajet qui finissait à 2 px de la bande du bas y entrait
+  // selon le rendu, et la page descendait sous la ligne : un rouge au hasard
+  // (batterie du 25 décembre 2026), qui accusait le geste.
+  const hauteur = await page.evaluate(() => innerHeight);
+  for (const y of [fin.y, fin.y + dy]) {
+    assert.ok(y > BORD_PX && y < hauteur - BORD_PX, `le trajet de « ${de} » vers « ${vers} » entre dans la bande où la page défile d'elle-même (y = ${Math.round(y)}, écran de ${hauteur} px)`);
+  }
+  return fin;
 }
 
 const soulevees = (page: Page) =>
@@ -310,7 +320,9 @@ async function main() {
   // sur la page entière. Et au passage, la page sautait d'une ligne sous le
   // doigt (`overflow-anchor`).
   await cas("AU DOIGT : glissée jusque dans la TVA à 10 %, elle se pose, s'écrit, et la suivante se soulève encore", async () => {
-    const t = await trajet(doigt, "Évacuation", "Charmilles", "dessous");
+    // Au-dessus de « Charmilles » : la ligne passe dans l'autre TVA, et le
+    // doigt s'arrête loin de la bande du bas (posée dessous, il la touchait).
+    const t = await trajet(doigt, "Évacuation", "Charmilles", "dessus");
     const avant = await defilement();
     await toucher("touchStart", t.x, t.y);
     await doigt.waitForTimeout(700);
@@ -327,9 +339,15 @@ async function main() {
     await doigt.waitForTimeout(600);
     assert.equal(pendant, avant, "la page a sauté sous la ligne tenue");
     assert.equal(await soulevees(doigt), 0, "lâchée dans l'autre TVA, la ligne reste en l'air");
-    const lignes = await attendreLaBase(chantierId, "Débroussaillage Taille Charmilles Évacuation");
-    assert.equal(ordre(lignes), "Débroussaillage Taille Charmilles Évacuation", "la ligne n'est pas où le doigt l'a lâchée");
-    assert.equal(lignes[3]!.taux_tva, "10.00", "la ligne n'a pas pris le taux de sa nouvelle TVA");
+    // Même rang qu'avant, autre TVA : c'est le taux qui dit qu'elle s'est écrite.
+    let lignes = await enBase(chantierId);
+    for (const essai of [1, 2, 3, 4, 5, 6]) {
+      if (lignes[2]?.taux_tva === "10.00") break;
+      await new Promise((r) => setTimeout(r, essai * 300));
+      lignes = await enBase(chantierId);
+    }
+    assert.equal(ordre(lignes), "Débroussaillage Taille Évacuation Charmilles", "la ligne n'est pas où le doigt l'a lâchée");
+    assert.equal(lignes[2]!.taux_tva, "10.00", "la ligne n'a pas pris le taux de sa nouvelle TVA");
 
     const p = await prise(doigt, "Taille");
     await toucher("touchStart", p.x, p.y);
