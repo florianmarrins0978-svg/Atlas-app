@@ -256,8 +256,14 @@
 <td>une base arrêtée par un redémarrage : rien de mesuré ; relancée, base 778/778, navigateur 271/272</td>
 <td>le même cas du devis</td>
 </tr>
+<tr>
+<td>4</td>
+<td>base 778/778, navigateur 271/272</td>
+<td>le même cas : plus de saut compté, mais la ligne posée au-dessus de « Charmilles » : le doigt partait dans la bande du haut, et la page remontait dès la ligne soulevée</td>
+</tr>
 </tbody></table></div>
 <p><strong>Ce qu'avait ce cas.</strong> Sur l'écran de l'iPhone, une ligne du devis fait près de 470 px sur l'appli construite (435 en mode développement) ; glissée sous sa voisine, le doigt parcourt plus que les 484 px hors des bandes où le crochet fait défiler exprès (<code>BORD_PX</code>). Le contrôle comparait le défilement avant et après : il prenait ce défilement voulu pour un saut. Deux essais écartés : garder le doigt hors des bandes (le trajet ne tient pas dans l'écran), un écran plus haut (à 900 px, Chrome n'ancre plus : le cas passait vert sans la correction, il ne voyait plus rien). Retenu : la règle elle-même, la page ne bouge que par le défilement du geste. <code>scripts/_saut-sous-le-doigt-e2e.ts</code> compte ce que le crochet fait défiler (<code>scrollBy</code>) ; ce qui reste est un saut. Les cas « dans l'autre TVA » du devis et de la facture le mesurent.</p>
+<p><strong>Après la quatrième, mesuré au lieu de deviné.</strong> Une sonde a relevé, pas à pas, le défilement et l'ordre des lignes, avec et sans la correction : le saut ne se produit que quand le haut de la ligne tenue dépasse au-dessus de l'écran (à 5 px au-dessus, la page sautait de 239 px ; à 0 px, rien). Chrome s'ancre alors sur la ligne même qu'on tient, et elle est recréée dans l'autre TVA. Sur son iPhone, où une ligne fait près de 470 px, c'est le cas ordinaire. Le cas du devis tient donc la ligne par « Prix unitaire HT », posé juste sous la bande du haut (<code>BORD_PX</code>, exporté du crochet pour ne pas recopier le chiffre), et refuse de conclure si le haut de la ligne ne dépasse pas, ou si le doigt sortirait de l'écran. Joué : <code>npm run test:e2e -- --seulement "glisser-une-ligne-e2e,glisser-ligne-facture-e2e"</code>, 2 sur 2, trois fois ; sans la ligne de l'ancrage, rouge, « la page a sauté sous la ligne tenue », −239 px.</p>
 <p><strong>Ce que la correction a supprimé</strong> : les retouches de trajet des batteries 1 et 2 (le doigt centré, la garde des bandes, l'export de <code>BORD_PX</code>), remises comme sur ce lot avant la batterie (<code>git diff 971971723 -- src/</code> vide).</p>
 <p><strong>Joué.</strong> <code>npm run test:e2e -- --seulement "glisser-une-ligne-e2e,glisser-ligne-facture-e2e"</code> : 2 suites sur 2, deux fois ; sans la ligne de l'ancrage, <code>glisser-une-ligne-e2e</code> : 0 sur 1, « la page a sauté sous la ligne tenue ». <code>test-ligne-planning-e2e</code> : 6 cas sur 6, deux fois. <code>npx tsc --noEmit</code> à 0 ; <code>test-pas-de-doublon.ts</code>, <code>test-pas-de-code-mort.ts</code>, <code>test-couches.ts</code> verts.</p>
 <h2 id="ce-qui-reste-ouvert">Ce qui reste ouvert</h2>
@@ -271,7 +277,7 @@
 </tr>
 <tr>
 <td>la batterie de livraison (niveau 3), puis <code>main</code></td>
-<td>ton « oui » (donné pour la quatrième)</td>
+<td>ton « oui » (donné pour la cinquième)</td>
 </tr>
 </tbody></table></div>
 </main>

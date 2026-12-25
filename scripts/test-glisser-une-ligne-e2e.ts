@@ -5,6 +5,7 @@ import type { Page } from "playwright";
 import { creerPuisFiche } from "./_creer-chantier-e2e";
 import { ADRESSE } from "./_adresse";
 import { guetterLeSaut, sautDeLaPage } from "./_saut-sous-le-doigt-e2e";
+import { BORD_PX } from "../src/components/atlas/useGlisserLesLignes";
 
 // GLISSER UNE LIGNE DU DEVIS, PAR SON GESTE : RESTER APPUYÉ, GLISSER, LÂCHER.
 //
@@ -311,7 +312,26 @@ async function main() {
   // sur la page entière. Et au passage, la page sautait d'une ligne sous le
   // doigt (`overflow-anchor`).
   await cas("AU DOIGT : glissée jusque dans la TVA à 10 %, elle se pose, s'écrit, et la suivante se soulève encore", async () => {
-    const t = await trajet(doigt, "Évacuation", "Charmilles", "dessous");
+    // **La ligne tenue dépasse en haut de l'écran.** C'est là que Chrome
+    // s'ancre : sur la ligne même qu'on tient, recréée dans l'autre TVA, d'où
+    // le saut. Mesuré par une sonde : la ligne à 5 px sous le haut, la page
+    // sautait de 239 px ; à 0 px, rien. Sur son iPhone, où une ligne fait près
+    // de 470 px, c'est le cas ordinaire. On la tient donc par « Prix unitaire
+    // HT », posé juste sous la bande du haut où la page défile d'elle-même
+    // (`BORD_PX`) : son haut passe au-dessus de l'écran, et le doigt finit dans
+    // l'écran (quatrième batterie commune, 25 décembre 2026).
+    const { dy } = await trajet(doigt, "Évacuation", "Charmilles", "dessous");
+    const tenue = doigt.locator("[data-glisser-ligne]").filter({ has: doigt.locator("[data-fs-zone]", { hasText: /^Évacuation/ }) });
+    const prix = tenue.locator("span", { hasText: /^prix unitaire ht$/i }).first();
+    const avantDePlacer = (await prix.boundingBox())!;
+    await doigt.evaluate((d) => scrollBy(0, d), avantDePlacer.y + avantDePlacer.height / 2 - (BORD_PX + 20));
+    await doigt.waitForTimeout(200);
+    const b = (await prix.boundingBox())!;
+    const t = { x: Math.round(b.x + 40), y: Math.round(b.y + b.height / 2), dy };
+    const hautDeLaLigne = (await tenue.boundingBox())!.y;
+    const hauteur = doigt.viewportSize()!.height;
+    assert.ok(hautDeLaLigne < 0, `la ligne tenue ne dépasse pas en haut de l'écran (${Math.round(hautDeLaLigne)} px) : ce cas ne mesure plus le saut`);
+    assert.ok(t.y + dy < hauteur, `le doigt sortirait de l'écran (${Math.round(t.y + dy)} px sur ${hauteur})`);
     const avant = await guetterLeSaut(doigt);
     await toucher("touchStart", t.x, t.y);
     await doigt.waitForTimeout(700);

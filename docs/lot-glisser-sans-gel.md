@@ -114,8 +114,11 @@ Sa demande : *« Prend la session cumul avec toi et sélection de date et joue u
 | 1 | base 778/778, navigateur 270/272 | `test-ligne-planning-e2e` attendait « 1 janvier » où l'écran écrit « 1ᵉʳ janvier » (`quantieme`, `src/lib/jour.ts`), puis prenait le 1ᵉʳ janvier, férié et sans chantier, pour mesurer un chantier : rouge sur `main` aussi (`npx tsx scripts/verifier-rouge-prealable.ts`), corrigé dans le contrôle. Le cas neuf du devis, au doigt : rouge par le défilement voulu du geste, pas par l'ancrage |
 | 2 | une base arrêtée par un redémarrage de la machine : rien de mesuré ; relancée, base 778/778, navigateur 271/272 | le même cas du devis |
 | 3 | une base arrêtée par un redémarrage : rien de mesuré ; relancée, base 778/778, navigateur 271/272 | le même cas du devis |
+| 4 | base 778/778, navigateur 271/272 | le même cas : plus de saut compté, mais la ligne posée au-dessus de « Charmilles » : le doigt partait dans la bande du haut, et la page remontait dès la ligne soulevée |
 
 **Ce qu'avait ce cas.** Sur l'écran de l'iPhone, une ligne du devis fait près de 470 px sur l'appli construite (435 en mode développement) ; glissée sous sa voisine, le doigt parcourt plus que les 484 px hors des bandes où le crochet fait défiler exprès (`BORD_PX`). Le contrôle comparait le défilement avant et après : il prenait ce défilement voulu pour un saut. Deux essais écartés : garder le doigt hors des bandes (le trajet ne tient pas dans l'écran), un écran plus haut (à 900 px, Chrome n'ancre plus : le cas passait vert sans la correction, il ne voyait plus rien). Retenu : la règle elle-même, la page ne bouge que par le défilement du geste. `scripts/_saut-sous-le-doigt-e2e.ts` compte ce que le crochet fait défiler (`scrollBy`) ; ce qui reste est un saut. Les cas « dans l'autre TVA » du devis et de la facture le mesurent.
+
+**Après la quatrième, mesuré au lieu de deviné.** Une sonde a relevé, pas à pas, le défilement et l'ordre des lignes, avec et sans la correction : le saut ne se produit que quand le haut de la ligne tenue dépasse au-dessus de l'écran (à 5 px au-dessus, la page sautait de 239 px ; à 0 px, rien). Chrome s'ancre alors sur la ligne même qu'on tient, et elle est recréée dans l'autre TVA. Sur son iPhone, où une ligne fait près de 470 px, c'est le cas ordinaire. Le cas du devis tient donc la ligne par « Prix unitaire HT », posé juste sous la bande du haut (`BORD_PX`, exporté du crochet pour ne pas recopier le chiffre), et refuse de conclure si le haut de la ligne ne dépasse pas, ou si le doigt sortirait de l'écran. Joué : `npm run test:e2e -- --seulement "glisser-une-ligne-e2e,glisser-ligne-facture-e2e"`, 2 sur 2, trois fois ; sans la ligne de l'ancrage, rouge, « la page a sauté sous la ligne tenue », −239 px.
 
 **Ce que la correction a supprimé** : les retouches de trajet des batteries 1 et 2 (le doigt centré, la garde des bandes, l'export de `BORD_PX`), remises comme sur ce lot avant la batterie (`git diff 971971723 -- src/` vide).
 
@@ -126,4 +129,4 @@ Sa demande : *« Prend la session cumul avec toi et sélection de date et joue u
 | | Qui |
 |---|---|
 | le geste sur un vrai iPhone : ici, Chromium rejoue les touchers comme Safari les reçoit, mais Safari lui-même n'a pas tourné. Pas vérifiable ICI | toi, sur ton espace, une fois sur `main` : glisser une ligne d'une TVA à l'autre, puis en soulever une autre |
-| la batterie de livraison (niveau 3), puis `main` | ton « oui » (donné pour la quatrième) |
+| la batterie de livraison (niveau 3), puis `main` | ton « oui » (donné pour la cinquième) |

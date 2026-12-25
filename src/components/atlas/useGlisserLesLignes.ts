@@ -106,7 +106,7 @@ export function dessinDuGlisse(
 export const DELAI_APPUI_LONG_MS = 500;
 const TOLERANCE_PX = 10;
 /** Près du bord, la page défile d'elle-même : un devis de dix lignes ne tient pas dans l'écran. */
-const BORD_PX = 90;
+export const BORD_PX = 90;
 const COURBE = "cubic-bezier(0.2, 0.7, 0.2, 1)";
 
 type Rappels = {
