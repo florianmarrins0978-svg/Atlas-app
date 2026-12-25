@@ -1,5 +1,9 @@
 # Reprendre le travail
 
+## TOUTE SA MAIN D'ŒUVRE S'ADDITIONNE, SUR UNE SEULE LIGNE (25 décembre 2026), CODÉ, PAS SUR `main`
+
+Une seule règle : `mainDoeuvreAdditionnee` (`src/lib/feuille-main-oeuvre.ts`), lue par la feuille (son total) et par le serveur (`ajouterALaLigneDeMainDoeuvre`, `src/server/repositories/lignes-prix.ts`). La feuille envoie une liste de choix (son équipe et ses partenaires) ; rouverte, elle AJOUTE à la ligne de main d'œuvre de la TVA, jamais ne la remplace. Tout en jours d'homme et au centime près : « jour/homme » au prix moyen ; sinon un forfait au total exact. Une ligne à chiffrer ne s'additionne pas (refus dit). Répartir s'ajoute aux parts déjà posées (`poserLesPartsDeMainDoeuvre`). `ligneDejaAuDetail` prend toute ligne `main_doeuvre` comme la sienne, partenaire dicté compris. `ARCHITECTURE.md` §769, qui remplace §591 et §596.
+
 ## UN LONG PAPIER SE LIT EN MORCEAUX (22 décembre 2026)
 
 `ARCHITECTURE.md` §758, aucune migration, document de retour `docs/lot-grand-ticket.md`. Avant d'y toucher :
@@ -864,6 +868,8 @@ Deux sessions ont reçu la même demande et y ont répondu : `appli/visite-guide
 
 ## LA MAIN D'ŒUVRE DE SON ÉQUIPE N'A QU'UNE FORME PAR TVA (20 novembre 2026), SUR `main`
 
+**Remplacé le 25 décembre 2026** par « Toute sa main d'œuvre s'additionne » (en tête) ; ses fonctions sont parties.
+
 La part de son équipe se reconnaît à ses jours d'homme (`partDeSonEquipe`) ; poser son équipe la fait sortir des travaux que l'écran désigne (`travauxDeSaTva`), dans la même transaction que la ligne (`poserLaLigneDeSonEquipe`, qui emploie `insererLigne` et `reecrireLigne`). `ligneDejaAuDetail` prend la ligne visée entière. Répartie, la feuille se rouvre sur ses travaux (`equipeDeSesParts`). `ARCHITECTURE.md` §596.
 
 ## SES RÉPONSES À LA GRILLE SOUS LE TRAVAIL (20 novembre 2026), SUR `main`
@@ -871,6 +877,8 @@ La part de son équipe se reconnaît à ses jours d'homme (`partDeSonEquipe`) ; 
 `reponsesSousLesLignes` (pur) assemble `liensDesLignesDuChantier` et `listerPrestationsDuDevis` dans la page du devis ; `ReponsesSousLeTravail` les montre sous la description. `mesureLisible` est la seule phrase d'une mesure. Plus rien ne s'écrit dans le libellé (`libelleEnrichi` est parti), 0192 nettoie ceux d'avant ; `debutsDUnLibelleEnrichi` et l'effacement de `libelleClient` restent jusqu'à ce que 0192 soit passée chez lui. `ARCHITECTURE.md` §597 et §598.
 
 ## LA FEUILLE « MAIN D'ŒUVRE » CHANGE LA LIGNE DE SON ÉQUIPE SUR `main` (20 novembre 2026)
+
+**Remplacé le 25 décembre 2026** par « Toute sa main d'œuvre s'additionne » (en tête) ; `estLaLigneDeSonEquipe` est partie.
 
 Une ligne de son équipe se reconnaît à `main_doeuvre` et à « jour/homme » (`estLaLigneDeSonEquipe`), jamais à son libellé. L'écran désigne celle de la TVA où il a appuyé ; `poserLaMainDoeuvreDeLaFeuille` la revérifie et la change, ou ajoute. Les hommes vivent dans `lignes_prix.hommes_main_doeuvre` (migration 0187) et ne passent que par le paramètre `duServeur` de `modifierLignePrix`. Deux rencontres restent ouvertes (répartir deux fois, rejeu de la dictée) : `TODO.md`. `ARCHITECTURE.md` §591.
 ## LES OUTILS DE PAYSAGE EN MODULE, ARTISAN POUR UNE SEULE PERSONNE, UN PLAN ET UN DIAGNOSTIC OFFERTS : CODÉ, PAS SUR `main` (19 novembre 2026)

@@ -1,5 +1,9 @@
 # État du projet
 
+## TOUTE SA MAIN D'ŒUVRE S'ADDITIONNE, SUR UNE SEULE LIGNE (25 décembre 2026) : CODÉ, PAS SUR `main`
+
+Sur la branche `claude/sleepy-clarke-jaj23k`. Rajoutée, la main d'œuvre s'additionne à sa ligne ; son équipe et ses partenaires se combinent dans la feuille avant « Ajouter » ; une seule ligne Main d'œuvre par TVA. Niveau 3 : batterie non jouée (elle attend son oui). `ARCHITECTURE.md` §769, `docs/lot-main-oeuvre-s-additionne.md`.
+
 ## UNE REQUÊTE À LA FOIS SUR UNE CONNEXION (21 décembre 2026) : SUR `main` LE 22 DÉCEMBRE, BATTERIE VERTE
 
 Sa réponse : *« Corrige le »*. L'avertissement de `pg` vu à l'import (*« already executing a query »*, que sa version 9 refusera) venait de seize dépôts qui lancent leurs lectures ensemble sur la connexion unique d'une transaction, et de `lireLEcran`. Corrigé à la naissance de chaque connexion (`src/server/db/une-requete-a-la-fois.ts`, posé par `client.ts` et par l'import des fiches phyto, qui avait le même défaut) : une requête à la fois, dans l'ordre des appels, rien de plus lent. Suite : `test-une-requete-a-la-fois-db`. Niveau 3 : la batterie attend son « oui ». `ARCHITECTURE.md` §755, `docs/lot-une-requete-a-la-fois.md`.
@@ -465,6 +469,8 @@ Une seule forme par TVA, sa ligne ou ses parts : répartir encore remplace, repo
 Sur la branche `claude/intelligent-ptolemy-qviel9`. La marge se tape en pour cent (0 % sans marge) ; la recherche de Ce que je paie dit le prix d'une pièce ; le devis tapé à la main propose ses prix d'achat sous la ligne, pour lui seul (migration 0188) ; la ligne d'un partenaire ne porte plus son nom ; « ml » s'ajoute aux unités ; un devis déposé sans choisir la société crée ou reconnaît son fournisseur (migration 0189) ; une ligne dictée chiffrée par un achat garde son fournisseur sous elle, pour lui seul (`ARCHITECTURE.md` §592 à §595). Niveau 3 : batterie jouée, 216 suites navigateur sur 217 ; les deux contrôles qui cherchaient encore le nom du partenaire sur la ligne ont été corrigés, puis rejoués verts (612 sur 612).
 
 ## LA FEUILLE « MAIN D'ŒUVRE » CHANGE LA LIGNE DE SON ÉQUIPE : SUR `main` (20 novembre 2026)
+
+**Remplacé le 25 décembre 2026** : sa main d'œuvre s'additionne sur une seule ligne (en tête).
 
 Rouverte, la feuille repart de sa ligne ; « Changer la main d’œuvre » la change (une seule ligne de son équipe par TVA), un partenaire pose la sienne, « Répartis » retire sa ligne. Migration 0187 (les hommes de sa ligne). Batterie verte (une rouge venue d’ailleurs, rejouée verte des deux côtés). `ARCHITECTURE.md` §591.
 ## L'ESSAI AVEC LA CARTE : CODÉ, PAS SUR `main` (24 novembre 2026)

@@ -66,7 +66,6 @@ export default async function PrixPage({
             // (`AGENTS.md`). Il doit voir POURQUOI avant d'appuyer.
             aChiffrer: l.aChiffrer,
             mainDoeuvre: l.mainDoeuvre,
-            unite: l.unite,
           }))}
           propositionInitiale={proposition}
           saisieManuelle={saisieManuelle}

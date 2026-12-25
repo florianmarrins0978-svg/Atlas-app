@@ -124,7 +124,7 @@ export async function appliquerPropositionPrix(
       proposee.libelle,
       proposee.prestationIds.map((id) => detailDe.get(id))
     );
-    const doublon = refuserSiDoublon({ libelle, mainDoeuvre: proposee.mainDoeuvre, unite: proposee.unite });
+    const doublon = refuserSiDoublon({ libelle, mainDoeuvre: proposee.mainDoeuvre });
     if (doublon) {
       refusees.push(doublon.erreur);
       continue;

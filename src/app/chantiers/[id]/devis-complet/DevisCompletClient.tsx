@@ -66,13 +66,7 @@ import FeuilleDuTaux from "@/components/atlas/FeuilleDuTaux";
 import FeuilleDeLaTva from "@/components/atlas/FeuilleDeLaTva";
 import ReponsesSousLeTravail from "@/components/atlas/ReponsesSousLeTravail";
 import FeuilleMainDoeuvre from "@/components/atlas/FeuilleMainDoeuvre";
-import {
-  estLaLigneDeSonEquipe,
-  partDeSonEquipe,
-  sansLaPartDeSonEquipe,
-  type ChoixDeMainOeuvre,
-  type DonneesMainOeuvre,
-} from "@/lib/feuille-main-oeuvre";
+import type { ChoixDeMainOeuvre, DonneesMainOeuvre } from "@/lib/feuille-main-oeuvre";
 import PastilleAjout from "@/components/atlas/PastilleAjout";
 import { useEcrituresALaSuite } from "@/components/atlas/useEcrituresALaSuite";
 import DicterDansLeDevis from "./DicterDansLeDevis";
@@ -189,7 +183,7 @@ type Ligne = {
   mainDoeuvre?: boolean | null;
   /** La main d'œuvre répartie sur ce travail (migration 0155), comprise dans son prix. */
   partMainDoeuvre?: string | null;
-  /** Les jours d'homme de cette part (migration 0173) : ce qui dit qu'elle est celle de son équipe (`partDeSonEquipe`). */
+  /** Les jours d'homme de cette part (migration 0173) : ce qui dit qu'elle est celle de son équipe. */
   joursMainDoeuvre?: string | null;
   /** Reprise : sa main d'œuvre sur l'ancien devis, et la même au prix du jour quand il a bougé (migration 0173). */
   partAncienne?: string | null;
@@ -1150,88 +1144,60 @@ export default function DevisCompletClient(props: Props) {
    */
   const [tauxDeLaMainOeuvre, setTauxDeLaMainOeuvre] = useState<string | null>(null);
   const [refusMainOeuvre, setRefusMainOeuvre] = useState<string | null>(null);
-  // La ligne de son équipe dans la TVA où il a appuyé : la feuille s'ouvre sur
-  // elle et la change (sa planche du 18 novembre 2026). La première, quand un
-  // devis d'avant en porte deux.
+  // **Sa ligne de main d'œuvre dans la TVA où il a appuyé** : ce que la
+  // feuille ajoute s'y additionne (sa demande du 25 décembre 2026), son
+  // équipe comme ses partenaires. La première, quand un devis d'avant en
+  // porte deux.
   const saLigneDeMainOeuvre = lignesVisibles.find(
     (l) =>
-      estLaLigneDeSonEquipe(l) &&
+      l.mainDoeuvre === true &&
       !estLigneOuverte(l.id) &&
       (tauxDeLaMainOeuvre === null || tauxDeLaLigne({ tauxTva: l.tauxTva }, tauxDuDevis) === tauxDeLaMainOeuvre)
   );
-  // Les travaux de cette TVA : ceux qui peuvent recevoir sa main d'œuvre, et
-  // ceux d'où la part de son équipe sort quand elle change de forme (le
-  // serveur relit chacun, et ne retire que la sienne, `ARCHITECTURE.md` §596).
+  // Les travaux de cette TVA qui ont leur prix : ceux qui peuvent recevoir sa
+  // main d'œuvre répartie, qui prend le taux de chaque travail.
   const travauxDeSaTva = lignesVisibles.filter(
     (l) =>
       !l.mainDoeuvre &&
       !estLigneOuverte(l.id) &&
+      Number(montantDeLaLigne(l.quantite, l.prixUnitaire)) > 0 &&
       (tauxDeLaMainOeuvre === null || tauxDeLaLigne({ tauxTva: l.tauxTva }, tauxDuDevis) === tauxDeLaMainOeuvre)
   );
 
-  // Sa main d'œuvre répartie, quand elle n'a pas de ligne : la feuille repart
-  // de ces parts-là (sa planche du 20 novembre 2026).
-  const sesPartsDeMainDoeuvre = saLigneDeMainOeuvre ? [] : travauxDeSaTva.filter((l) => partDeSonEquipe(l) !== null);
-  /** Ce qu'un travail vaut sans la part de son équipe : ce qu'il redeviendra quand elle change. */
-  const sansSaMainDoeuvre = (l: Ligne) =>
-    Number(
-      sansLaPartDeSonEquipe({ quantite: l.quantite, montant: montantDeLaLigne(l.quantite, l.prixUnitaire), partMainDoeuvre: l.partMainDoeuvre, joursMainDoeuvre: l.joursMainDoeuvre })
-        ?.montant ?? montantDeLaLigne(l.quantite, l.prixUnitaire)
-    );
-
-  /** Les travaux que le serveur a rendus à leur prix sans la part de son équipe. */
-  function sansSaPart(sorties: readonly { id: string; prixUnitaire: string; montant: string }[]) {
-    return (l: Ligne): Ligne => {
-      const t = sorties.find((x) => x.id === l.id);
-      return t ? { ...l, prixUnitaire: t.prixUnitaire, montant: t.montant, partMainDoeuvre: null, joursMainDoeuvre: null } : l;
-    };
-  }
-
   /**
-   * « Répartis sur les travaux » : chaque travail reçoit sa part dans son prix.
-   * L'écran reprend ce que le serveur a POSÉ (prix, montant, part au centime),
-   * jamais ce qu'il avait prévu : c'est ce chiffre que le client lira.
+   * « Répartis sur les travaux » : chaque travail reçoit sa part dans son prix,
+   * en plus de ce qu'il porte déjà. L'écran reprend ce que le serveur a POSÉ
+   * (prix, montant, part au centime), jamais ce qu'il avait prévu : c'est ce
+   * chiffre que le client lira.
    */
-  async function repartirMainDoeuvre(choix: ChoixDeMainOeuvre, parts: Record<string, number>) {
+  async function repartirMainDoeuvre(choix: ChoixDeMainOeuvre[], parts: Record<string, number>) {
     setFeuille(null);
     setRefusMainOeuvre(null);
-    const remplace = saLigneDeMainOeuvre?.id ?? null;
-    const pose = await aLaSuite(() =>
-      repartirMainDoeuvreAction(props.chantierId, choix, parts, remplace, travauxDeSaTva.map((l) => l.id))
-    );
+    const pose = await aLaSuite(() => repartirMainDoeuvreAction(props.chantierId, choix, parts));
     if (!pose) return;
     if (!pose.ok) {
       setRefusMainOeuvre(pose.raison);
       return;
     }
-    // Répartie, la main d'œuvre de son équipe entre dans le prix des travaux :
-    // sa ligne part, le serveur l'a retirée dans la même écriture.
     setLignes((cur) =>
-      cur
-        .filter((l) => l.id !== pose.retiree)
-        .map((l) => {
-          const r = pose.lignes.find((x) => x.id === l.id);
-          return r
-            ? { ...l, prixUnitaire: r.prixUnitaire, montant: r.montant, partMainDoeuvre: r.partMainDoeuvre, joursMainDoeuvre: r.joursMainDoeuvre }
-            : l;
-        })
-        .map(sansSaPart(pose.sorties))
+      cur.map((l) => {
+        const r = pose.lignes.find((x) => x.id === l.id);
+        return r
+          ? { ...l, prixUnitaire: r.prixUnitaire, montant: r.montant, partMainDoeuvre: r.partMainDoeuvre, joursMainDoeuvre: r.joursMainDoeuvre }
+          : l;
+      })
     );
     annoncer(...pose.lignes.map((r) => `ligne:${r.id}`));
   }
 
-  async function ajouterMainDoeuvre(choix: ChoixDeMainOeuvre) {
+  async function ajouterMainDoeuvre(choix: ChoixDeMainOeuvre[]) {
     setFeuille(null);
     setRefusMainOeuvre(null);
     // Comme pour « + Ajouter une ligne » : la ligne ouverte garde son rang.
     const ouverte = lignes.find((l) => estLigneOuverte(l.id));
-    // Sa planche du 18 novembre 2026 : son équipe CHANGE sa ligne ; un
-    // partenaire pose la sienne, à son nom.
-    const saLigne = choix.qui === "equipe" ? (saLigneDeMainOeuvre?.id ?? null) : null;
-    const sesTravaux = choix.qui === "equipe" ? travauxDeSaTva.map((l) => l.id) : [];
     const pose = await aLaSuite(async () => {
       if (ouverte) await idEnBase(ouverte);
-      return ajouterMainDoeuvreChoisieAction(props.chantierId, tauxDeLaMainOeuvre, choix, saLigne, sesTravaux);
+      return ajouterMainDoeuvreChoisieAction(props.chantierId, tauxDeLaMainOeuvre, choix, saLigneDeMainOeuvre?.id ?? null);
     });
     if (!pose) return;
     if (!pose.ok) {
@@ -1252,9 +1218,7 @@ export default function DevisCompletClient(props: Props) {
       mainDoeuvre: true,
       hommesMainDoeuvre: posee.hommesMainDoeuvre,
     };
-    setLignes((cur) =>
-      avecLaLigne(cur, aLEcran).map(sansSaPart(pose.sorties))
-    );
+    setLignes((cur) => avecLaLigne(cur, aLEcran));
     annoncer(`ligne:${posee.id}`);
   }
 
@@ -2460,15 +2424,12 @@ export default function DevisCompletClient(props: Props) {
         ouverte={feuille === "mo"}
         donnees={props.mainOeuvre}
         saLigne={saLigneDeMainOeuvre}
-        sesParts={sesPartsDeMainDoeuvre}
         repartition={{
-          // Les travaux de la TVA où il a appuyé, qui ont leur prix : la main
-          // d'œuvre répartie prend le taux de chaque travail, donc celui-là.
-          // Leur prix sans la part de son équipe : c'est la base d'où la
-          // nouvelle part repart (`ARCHITECTURE.md` §596).
-          travaux: travauxDeSaTva
-            .filter((l) => sansSaMainDoeuvre(l) > 0)
-            .map((l) => ({ id: l.id, libelle: l.libelle.trim() || "Sans description", montant: sansSaMainDoeuvre(l).toFixed(2) })),
+          travaux: travauxDeSaTva.map((l) => ({
+            id: l.id,
+            libelle: l.libelle.trim() || "Sans description",
+            montant: montantDeLaLigne(l.quantite, l.prixUnitaire),
+          })),
           onRepartir: (choix, parts) => void repartirMainDoeuvre(choix, parts),
         }}
         onValider={(choix) => void ajouterMainDoeuvre(choix)}

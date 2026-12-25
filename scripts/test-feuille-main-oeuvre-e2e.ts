@@ -7,15 +7,23 @@
  * prix d'un partenaire avec sa marge (son idée du même soir).
  *
  * Ce que la suite éprouve, de la pastille à la base (`CLAUDE.md` §5 quater) :
- * son équipe arrive en jours d'homme au prix du jour ; un partenaire arrive à
- * son nom, dans son unité, à son prix multiplié par la marge LUE EN BASE ; sa
- * marge à lui passe avant celle de la main d'œuvre ; une heure se tape.
+ * son équipe arrive en jours d'homme au prix du jour ; un partenaire prend son
+ * prix multiplié par la marge LUE EN BASE ; sa marge à lui passe avant celle
+ * de la main d'œuvre ; une heure se tape. **Et tout s'additionne sur UNE
+ * ligne** (sa demande du 25 décembre 2026) : rouverte, la feuille ajoute à sa
+ * ligne au lieu de la changer, et son équipe avec ses partenaires, réglés dans
+ * le même geste, ne font qu'une ligne.
  */
 import { lancerNavigateur } from "./e2e-browser";
 import assert from "node:assert/strict";
 import { Pool } from "pg";
 import { creerPuisFiche } from "./_creer-chantier-e2e";
 import { ADRESSE } from "./_adresse";
+import { mkdirSync } from "node:fs";
+import path from "node:path";
+
+// Ce qu'il verra, pour le document du lot : la feuille, son équipe et son partenaire additionnés.
+const CAPTURES = process.env.CAPTURES_E2E ?? "/tmp/captures-atlas";
 
 const pool = new Pool({ connectionString: process.env.DATABASE_URL });
 const BASE = ADRESSE;
@@ -108,15 +116,26 @@ async function main() {
       await page.click('[data-atlas="poser-main-doeuvre"]');
       await page.locator('[data-atlas="feuille-mo"]').waitFor();
     };
-    const regler = async (repere: string, voulu: string) => {
+    // Son équipe et chaque partenaire ont leurs compteurs : `dans` dit lequel.
+    const regler = async (repere: string, voulu: string, dans = '[data-atlas="mo-equipe"]') => {
       for (let essai = 0; essai < 400; essai++) {
-        const lu = await texte(`[data-atlas="${repere}"]`);
+        const lu = await texte(`${dans} [data-atlas="${repere}"]`);
         if (lu === voulu) return;
         const n = Number(lu.replace(/\D.*$/, "").replace("½", "0.5")) || (lu.startsWith("½") ? 0.5 : 0);
         const cible = Number(voulu.replace(/\D.*$/, "")) || 0.5;
-        await page.click(`[data-atlas="${repere}-${n < cible ? "plus" : "moins"}"]`);
+        const plus = n < cible || (n === cible && voulu.includes("½") && !lu.includes("½"));
+        await page.click(`${dans} [data-atlas="${repere}-${plus ? "plus" : "moins"}"]`);
       }
       throw new Error(`${repere} n'arrive pas à « ${voulu} »`);
+    };
+    const dernierMontant = async (voulu: number) => {
+      let l = await lignesMO();
+      for (const essai of [1, 2, 3, 4, 5, 6, 7]) {
+        if (l.length === 1 && Number(l[0].montant) === voulu) break;
+        await page.waitForTimeout(essai * 500);
+        l = await lignesMO();
+      }
+      return l.map((x) => ({ quantite: Number(x.quantite), unite: x.unite, montant: Number(x.montant) }));
     };
 
     await cas("son équipe : 2 hommes × 2 jours × 280 €, montré AVANT, puis posé en jours d'homme", async () => {
@@ -135,41 +154,23 @@ async function main() {
       );
     });
 
-    // **Sa capture du 18 novembre 2026** : rouvrir la feuille pour ajouter un
-    // homme posait une SECONDE ligne à côté de la sienne. Sa réponse : la
-    // feuille change sa ligne (`appli/soignee/devis-main-d-oeuvre-change-sa-ligne.html`).
-    await cas("rouverte, la feuille repart de SA ligne, et un homme de plus la CHANGE : une seule ligne", async () => {
+    // **Sa demande du 25 décembre 2026** : *« si j'ajoute une main d'œuvre, je
+    // quitte puis je rajoute une main d'œuvre, ça ne les additionne pas, il
+    // faut ! »*. La feuille rouverte changeait sa ligne (planche du 18 novembre).
+    await cas("rouverte, la feuille repart de sa dictée, et ce qu'elle ajoute S'ADDITIONNE à sa ligne", async () => {
       await ouvrir();
-      assert.equal(await texte('[data-atlas="mo-hommes"]'), "2");
-      assert.equal(await texte('[data-atlas="mo-duree"]'), "2 jours");
-      assert.equal(await page.locator('[data-atlas="mo-tarif"]').inputValue(), "280");
-      assert.ok((await texte('[data-atlas="feuille-mo"]')).includes("Repris de votre ligne"), "la feuille ne dit pas qu'elle repart de sa ligne");
-      // Sa réponse du 9 décembre 2026 : *« quand c'est sur une ligne main
-      // d'œuvre, pourquoi il y a marqué changer ? C'est ajouter. »* Le mot
-      // change ; le geste, lui, change toujours sa ligne (son choix du
-      // 10 décembre, « Garder le changement »).
+      assert.ok(!(await texte('[data-atlas="feuille-mo"]')).includes("Repris de votre ligne"), "la feuille repart encore de sa ligne");
+      await regler("mo-hommes", "1");
+      await regler("mo-duree", "1 journée");
+      await page.fill('[data-atlas="mo-tarif"]', "280");
+      const calcul = await texte('[data-atlas="mo-calcul"]');
+      assert.ok(calcul.includes("1 homme × 1 journée × 280 €") && calcul.includes("Déjà sur votre ligne"), `le calcul ne dit pas ce qui s'additionne :\n${calcul}`);
+      assert.match(await texte('[data-atlas="mo-total"]'), /^1 400,00 €/);
       assert.equal(await texte('[data-atlas="mo-valider"]'), "Ajouter la main d’œuvre");
-      await page.click('[data-atlas="mo-hommes-plus"]');
-      assert.equal(await texte('[data-atlas="mo-calcul"]'), "3 hommes × 2 jours × 280 €");
       await page.click('[data-atlas="mo-valider"]');
-      let l = await lignesMO();
-      for (const essai of [1, 2, 3, 4, 5, 6]) {
-        if (l.length === 1 && Number(l[0].quantite) === 6) break;
-        await page.waitForTimeout(essai * 500);
-        l = await lignesMO();
-      }
-      assert.deepEqual(
-        l.map((x) => ({ quantite: Number(x.quantite), montant: Number(x.montant) })),
-        [{ quantite: 6, montant: 1680 }],
-        "la feuille a posé une seconde ligne au lieu de changer la sienne"
-      );
-      const aLEcran = await page.locator('[data-atlas="croix-ligne"]').count();
-      await ouvrir();
-      assert.equal(await texte('[data-atlas="mo-hommes"]'), "3", "rouverte, la feuille ne repart pas de ses 3 hommes");
-      assert.equal(await texte('[data-atlas="mo-duree"]'), "2 jours");
-      // `exact` : le tiroir des retraits, fermé, porte aussi un « Annuler ».
-      await page.getByRole("button", { name: "Annuler", exact: true }).click();
-      assert.equal(await page.locator('[data-atlas="croix-ligne"]').count(), aLEcran, "l'écran a gardé une ligne en trop");
+      assert.deepEqual(await dernierMontant(1400), [{ quantite: 5, unite: "jour/homme", montant: 1400 }], "la feuille n'a pas additionné à sa ligne");
+      await page.locator('[data-atlas="feuille-mo"]').waitFor({ state: "hidden" });
+      assert.match(await page.locator("body").innerText(), /1\s400,00/, "l'écran ne montre pas la ligne additionnée");
     });
 
     await cas("« Mes partenaires » à droite du titre ouvre ses prix, rangés sous chaque partenaire", async () => {
@@ -182,35 +183,50 @@ async function main() {
       assert.ok(liste.includes("35 %"), "la marge propre de Durand n'est pas dite");
     });
 
-    await cas("un partenaire à la journée : son prix × la marge lue en base, la ligne ne le nomme pas", async () => {
+    // Son geste, mot pour mot : *« cliquer sur la main d'œuvre 2 jours 1 homme,
+    // puis passer sur mes partenaires, sélectionner leur prix, ajouter par
+    // exemple 2 gars 1,5 journée, et que tout s'additionne avant de cliquer sur
+    // ajouter »*.
+    await cas("son équipe ET 2 gars d'un partenaire 1 journée ½, additionnés avant l'appui, puis sur sa seule ligne", async () => {
       await page.click(`[data-atlas="mo-prix-${prixFaience}"]`);
-      await regler("mo-duree", "3 jours");
-      assert.equal(await texte('[data-atlas="mo-calcul"]'), "3 jours × 380 €, plus 20 %");
-      assert.match(await texte('[data-atlas="mo-total"]'), /^1 368,00 €/);
+      const sonPartenaire = `[data-atlas="mo-partenaire-${prixFaience}"]`;
+      await page.locator('[data-atlas="mo-equipe"]').waitFor();
+      await regler("mo-hommes", "1");
+      await regler("mo-duree", "2 jours");
+      await page.fill('[data-atlas="mo-tarif"]', "280");
+      await regler("mo-hommes", "2", sonPartenaire);
+      await regler("mo-duree", "1 journée ½", sonPartenaire);
+      const calcul = await texte('[data-atlas="mo-calcul"]');
+      // 1 × 2 × 280 € = 560 € ; 2 × 1,5 × 380 € × 1,20 = 1 368 € ; 1 400 € déjà là.
+      for (const attendu of ["1 homme × 2 jours × 280 €", "2 hommes × 1,5 jours × 380 €, plus 20 %", "Déjà sur votre ligne"]) {
+        assert.ok(calcul.includes(attendu), `« ${attendu} » manque au calcul :\n${calcul}`);
+      }
+      assert.match(await texte('[data-atlas="mo-total"]'), /^3 328,00 €/);
+      assert.equal((await lignesMO()).length, 1, "une ligne posée avant l'appui");
+      mkdirSync(CAPTURES, { recursive: true });
+      await page.locator('[data-atlas="feuille-mo"]').screenshot({ path: path.join(CAPTURES, "mo-equipe-et-partenaire.png") });
       await page.click('[data-atlas="mo-valider"]');
-      const l = (await quandIlYEnA(2))[1];
-      assert.ok(l, "la ligne du partenaire n'est pas en base");
+      // 3 328 € sur 10 jour/homme : 332,80 €, qui rend la somme au centime.
       assert.deepEqual(
-        { libelle: l.libelle, quantite: Number(l.quantite), unite: l.unite, pu: Number(l.prix_unitaire), montant: Number(l.montant) },
-        // Le nom du partenaire ne part pas chez le client (19 novembre 2026).
-        { libelle: "Main d’œuvre", quantite: 3, unite: "jour", pu: 456, montant: 1368 }
+        await dernierMontant(3328),
+        [{ quantite: 10, unite: "jour/homme", montant: 3328 }],
+        "son équipe et son partenaire ne sont pas sur une seule ligne"
       );
     });
 
-    await cas("un partenaire à l'heure : la quantité se tape, et SA marge passe avant", async () => {
+    await cas("un partenaire à l'heure, son équipe retirée : la quantité se tape, SA marge passe avant, et la ligne passe au forfait", async () => {
       await ouvrir();
       await page.click('[data-atlas="mo-partenaires"]');
       await page.click(`[data-atlas="mo-prix-${prixElagage}"]`);
+      await page.click('[data-atlas="mo-sans-equipe"]');
+      assert.equal(await page.locator('[data-atlas="mo-equipe"]').count(), 0, "son équipe compte encore");
       await page.fill('[data-atlas="mo-quantite"]', "6,5");
-      assert.equal(await texte('[data-atlas="mo-calcul"]'), "6,5 heures × 60 €, plus 35 %");
-      assert.match(await texte('[data-atlas="mo-total"]'), /^526,50 €/);
+      const calcul = await texte('[data-atlas="mo-calcul"]');
+      assert.ok(calcul.includes("6,5 heures × 60 €, plus 35 %"), `le calcul du partenaire manque :\n${calcul}`);
+      assert.match(await texte('[data-atlas="mo-total"]'), /^3 854,50 €/);
       await page.click('[data-atlas="mo-valider"]');
-      const l = (await quandIlYEnA(3))[2];
-      assert.ok(l, "la ligne à l'heure n'est pas en base");
-      assert.deepEqual(
-        { quantite: Number(l.quantite), unite: l.unite, pu: Number(l.prix_unitaire), montant: Number(l.montant) },
-        { quantite: 6.5, unite: "h", pu: 81, montant: 526.5 }
-      );
+      // Des heures mêlées à ses jours : 1 forfait, au total exact (`mainDoeuvreAdditionnee`).
+      assert.deepEqual(await dernierMontant(3854.5), [{ quantite: 1, unite: "forfait", montant: 3854.5 }]);
     });
 
     // **« -5 » heures ne devient plus 5** (le défaut relevé le 19 décembre
@@ -218,12 +234,12 @@ async function main() {
     // la quantité retirait tout ce qui n'est pas chiffre, signe compris, et la
     // ligne partait à 5 heures sans un mot.
     await cas("un partenaire à l'heure : « -5 » ne se lit pas 5, le bouton s'éteint et rien ne part", async () => {
-      const avant = (await lignesMO()).length;
+      const avant = await lignesMO();
       await ouvrir();
       await page.click('[data-atlas="mo-partenaires"]');
       await page.click(`[data-atlas="mo-prix-${prixElagage}"]`);
       await page.fill('[data-atlas="mo-quantite"]', "-5");
-      assert.equal(await texte('[data-atlas="mo-calcul"]'), "Écrivez une quantité au-dessus de zéro.");
+      assert.ok((await texte('[data-atlas="mo-calcul"]')).includes("Écrivez une quantité au-dessus de zéro."));
       assert.equal(await page.locator('[data-atlas="mo-valider"]').isDisabled(), true, "le bouton ajoute « -5 » heures");
       // Quittée, la case refusée ne garde pas « -5 » : elle reprend ce qu'elle
       // portait et la phrase vient à la place du calcul, comme le jour par
@@ -233,38 +249,31 @@ async function main() {
       assert.equal(await texte('[data-atlas="mo-calcul"]'), "Une quantité ne se tape pas en négatif.");
       assert.equal(await page.locator('[data-atlas="mo-valider"]').isDisabled(), true, "le bouton enregistre la quantité reprise, au doigt qui quitte la case");
       await page.fill('[data-atlas="mo-quantite"]', "1/2");
-      assert.equal(await texte('[data-atlas="mo-calcul"]'), "Écrivez une quantité au-dessus de zéro.", "« 1/2 » se lit 12");
+      assert.ok((await texte('[data-atlas="mo-calcul"]')).includes("Écrivez une quantité au-dessus de zéro."), "« 1/2 » se lit 12");
       await page.locator('[data-atlas="mo-quantite"]').blur();
       assert.equal(await texte('[data-atlas="mo-calcul"]'), "« 1/2 » n'est pas une quantité.");
       assert.equal(await page.locator('[data-atlas="mo-quantite"]').inputValue(), "1");
       // Un autre choix retire la phrase : le calcul qui change se montre.
       await page.fill('[data-atlas="mo-marge"]', "36");
-      assert.match(await texte('[data-atlas="mo-calcul"]'), /^1 heure × 60 €/, "la phrase cache le calcul après un autre choix");
+      assert.ok((await texte('[data-atlas="mo-calcul"]')).includes("1 heure × 60 €"), "la phrase cache le calcul après un autre choix");
       await page.locator('[data-atlas="feuille-mo"]').getByRole("button", { name: "Annuler", exact: true }).click();
       await page.locator('[data-atlas="feuille-mo"]').waitFor({ state: "hidden" });
-      assert.equal((await lignesMO()).length, avant, "une ligne est partie");
+      assert.deepEqual(await lignesMO(), avant, "une ligne a bougé");
     });
 
-    await cas("la croix ramène à son équipe, et un tarif effacé met SA ligne À CHIFFRER, jamais à zéro", async () => {
+    await cas("la croix retire le partenaire ; un tarif effacé ne s'additionne pas à sa ligne chiffrée, et le dit", async () => {
+      const avant = await lignesMO();
       await ouvrir();
       await page.click('[data-atlas="mo-partenaires"]');
       await page.click(`[data-atlas="mo-prix-${prixFaience}"]`);
       await page.click('[data-atlas="mo-revenir"]');
-      await page.locator('[data-atlas="mo-tarif"]').waitFor();
+      assert.equal(await page.locator(`[data-atlas="mo-partenaire-${prixFaience}"]`).count(), 0, "la croix n'a pas retiré le partenaire");
       await page.fill('[data-atlas="mo-tarif"]', "");
+      assert.match(await texte('[data-atlas="mo-calcul"]'), /à chiffrer ne s’additionne pas/);
       assert.equal(await texte('[data-atlas="mo-total"]'), "à chiffrer");
-      await page.click('[data-atlas="mo-valider"]');
-      // Sa ligne change (planche du 18 novembre 2026) : les deux partenaires
-      // gardent les leurs, et il n'en naît pas une quatrième.
-      let l = await lignesMO();
-      for (const essai of [1, 2, 3, 4, 5, 6]) {
-        if (l[0]?.a_chiffrer) break;
-        await page.waitForTimeout(essai * 500);
-        l = await lignesMO();
-      }
-      assert.equal(l.length, 3, `une ligne est née au lieu de changer la sienne : ${l.map((x) => x.libelle).join(", ")}`);
-      assert.equal(l[0].a_chiffrer, true, "une main d'œuvre sans prix ne retient pas le devis");
-      assert.equal(Number(l[0].montant), 0);
+      assert.equal(await page.locator('[data-atlas="mo-valider"]').isDisabled(), true, "une main d'œuvre sans prix s'ajoute à sa ligne chiffrée");
+      await page.locator('[data-atlas="feuille-mo"]').getByRole("button", { name: "Annuler", exact: true }).click();
+      assert.deepEqual(await lignesMO(), avant, "une ligne a bougé");
     });
 
     // ── RÉPARTIE SUR LES TRAVAUX — la même feuille, l'autre choix ───────────
@@ -386,9 +395,9 @@ async function main() {
       assert.equal(await page.locator('[data-atlas="montant-main-doeuvre"]').inputValue(), "280", "« dont » ne compte pas la main d'œuvre répartie");
     });
 
-    // **Répartie, sa main d'œuvre n'a plus de ligne** (`ARCHITECTURE.md` §596) :
-    // la feuille rouverte ne la voyait plus, et la reposer l'ajoutait à la
-    // première. Son geste, par l'écran : c'est lui qui désigne les travaux.
+    // **Répartie encore, la part s'additionne** (`ARCHITECTURE.md` §769, qui
+    // remplace §596 : une seconde répartition y remplaçait la première). Son
+    // geste, par l'écran : c'est lui qui désigne les travaux.
     const ecrite = async () =>
       String((await pool.query(`SELECT max(updated_at)::text AS t FROM lignes_prix WHERE chantier_id = $1`, [chantier2])).rows[0].t);
     const apresLAppui = async (avant: string) => {
@@ -405,21 +414,13 @@ async function main() {
       await page.fill('[data-atlas="mo-tarif"]', "280");
     };
 
-    await cas("rouverte, la feuille repart de ses PARTS : « Repris de vos travaux », sur « Répartis », et la change", async () => {
+    await cas("rouverte, la feuille repart de sa dictée ; répartie encore, la part S'ADDITIONNE : 280 € par travail", async () => {
       await ouvrir();
-      // Sa planche du 20 novembre 2026 : 1 homme × 1 journée × 280 €, en
-      // 140 € et 140 €, repris des travaux et non de la dictée.
-      assert.equal(await texte('[data-atlas="mo-hommes"]'), "1");
-      assert.equal(await texte('[data-atlas="mo-duree"]'), "1 journée");
-      assert.equal(await page.locator('[data-atlas="mo-tarif"]').inputValue(), "280");
-      assert.ok((await texte('[data-atlas="feuille-mo"]')).includes("Repris de vos travaux"), "la feuille ne dit pas qu'elle repart des travaux");
-      await page.locator('[data-atlas="barre-main-oeuvre"]').waitFor();
-      assert.equal(await texte('[data-atlas="mo-valider"]'), "Changer la main d’œuvre");
+      assert.ok(!(await texte('[data-atlas="feuille-mo"]')).includes("Repris de vos travaux"), "la feuille repart encore de ses parts");
+      assert.equal(await texte('[data-atlas="mo-valider"]'), "Ajouter la main d’œuvre", "la feuille ne s'ouvre pas sur une ligne");
       await page.getByRole("button", { name: "Annuler", exact: true }).click();
-    });
-
-    await cas("répartie une seconde fois, sa main d'œuvre REMPLACE la première : les travaux gardent leurs 140 €", async () => {
       await sonEquipeAUneJournee();
+      await page.getByRole("button", { name: "Répartis sur les travaux" }).click();
       await page.locator('[data-atlas="barre-main-oeuvre"]').waitFor();
       const avant = await ecrite();
       await page.click('[data-atlas="mo-valider"]');
@@ -427,36 +428,32 @@ async function main() {
       assert.deepEqual(
         (await lignes2()).map((x) => ({ montant: Number(x.montant), part: Number(x.part) })),
         [
-          { montant: 340, part: 140 },
-          { montant: 320, part: 140 },
+          { montant: 480, part: 280 },
+          { montant: 460, part: 280 },
         ],
-        "la même main d'œuvre compte deux fois dans les travaux"
+        "la seconde main d'œuvre n'est pas ajoutée à la première"
       );
     });
 
-    await cas("reposée sur une ligne, sa main d'œuvre SORT des travaux : ils reviennent à 200 € et 180 €", async () => {
+    await cas("sur une ligne, un tarif effacé arrive À CHIFFRER, jamais à zéro, et les travaux gardent leurs parts", async () => {
       await sonEquipeAUneJournee();
-      // Sur une ligne, chaque travail montre déjà son prix SANS elle.
-      await page.getByRole("button", { name: "Sur une ligne Main d'œuvre" }).click();
-      assert.deepEqual(
-        (await page.locator('[data-atlas="mo-ou"] [data-atlas="prix-du-travail"]').allInnerTexts()).map((p) => p.replace(/\s+/g, " ")),
-        ["200 €", "180 €"],
-        "les travaux montrent encore leur prix part comprise"
-      );
+      await page.fill('[data-atlas="mo-tarif"]', "");
+      assert.equal(await texte('[data-atlas="mo-total"]'), "à chiffrer");
       const avant = await ecrite();
       await page.click('[data-atlas="mo-valider"]');
       await apresLAppui(avant);
       assert.deepEqual(
         (await lignes2()).map((x) => ({ montant: Number(x.montant), part: x.part === null ? 0 : Number(x.part), mo: x.main_doeuvre })),
         [
-          { montant: 200, part: 0, mo: false },
-          { montant: 180, part: 0, mo: false },
-          { montant: 280, part: 0, mo: true },
-        ],
-        "sa main d'œuvre est sur sa ligne ET dans les travaux"
+          { montant: 480, part: 280, mo: false },
+          { montant: 460, part: 280, mo: false },
+          { montant: 0, part: 0, mo: true },
+        ]
       );
-      const aLEcran = (await page.locator('[data-atlas="part-main-doeuvre"]').allInnerTexts()).length;
-      assert.equal(aLEcran, 0, "l'écran dit encore une part sous les travaux");
+      const [aChiffrer] = (
+        await pool.query(`SELECT a_chiffrer FROM lignes_prix WHERE chantier_id = $1 AND main_doeuvre`, [chantier2])
+      ).rows as { a_chiffrer: boolean }[];
+      assert.equal(aChiffrer?.a_chiffrer, true, "une main d'œuvre sans prix ne retient pas le devis");
     });
   } finally {
     await contexte.close();

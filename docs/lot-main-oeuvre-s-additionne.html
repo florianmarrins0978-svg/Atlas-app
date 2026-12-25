@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas — Toute la main d'œuvre s'additionne, sur une seule ligne</title>
+<style>
+  :root{
+    --ground:#f5f3ee; --surface:#faf9f5; --raised:#ece9e1;
+    --ink:#1c1c1a; --ink-soft:#4a4a44; --muted:#8a8578;
+    --accent:#2f3b2f; --alert:#b5562a; --line:rgba(28,28,26,0.13);
+    --serif:Georgia,'Times New Roman',serif;
+    --sans:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --ground:#161815; --surface:#1d201c; --raised:#252924;
+      --ink:#eae7df; --ink-soft:#c2bdb1; --muted:#948f83;
+      --accent:#9fbd82; --alert:#e0885a; --line:rgba(234,231,223,0.17);
+    }
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);
+    line-height:1.65;}
+  main{max-width:44rem;margin:0 auto;padding:2.5rem 1.2rem 5rem;}
+  h1,h2,h3,h4{font-family:var(--serif);font-weight:600;line-height:1.2;
+    text-wrap:balance;margin:2rem 0 0.6rem;scroll-margin-top:1rem;}
+  h1{font-size:2rem;margin-top:0;}
+  h2{font-size:1.5rem;padding-top:1.2rem;border-top:1px solid var(--line);}
+  h3{font-size:1.12rem;}
+  h4{font-size:1rem;}
+  p{margin:0 0 0.9rem;}
+  a{color:var(--accent);text-underline-offset:3px;}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px;}
+  ul,ol{margin:0 0 1rem;padding-left:1.3rem;}
+  li{margin-bottom:0.4rem;}
+  li::marker{color:var(--muted);}
+  /* Le sommaire : des cibles larges, confortables au doigt sur téléphone. */
+  ol li a{display:inline-block;padding:0.15rem 0;}
+  blockquote{margin:1rem 0;padding:0.85rem 1.05rem;background:var(--raised);
+    border-left:3px solid var(--accent);border-radius:0 10px 10px 0;color:var(--ink-soft);}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:0.87em;
+    background:var(--raised);padding:0.1rem 0.35rem;border-radius:5px;}
+  hr{border:0;border-top:1px solid var(--line);margin:2rem 0;}
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;
+    background:var(--surface);margin:0 0 1.2rem;}
+  table{border-collapse:collapse;width:100%;font-size:0.92rem;min-width:22rem;}
+  th,td{text-align:left;padding:0.55rem 0.8rem;border-bottom:1px solid var(--line);
+    vertical-align:top;}
+  th{font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;
+    color:var(--muted);white-space:nowrap;}
+  tr:last-child td{border-bottom:none;}
+  .retour{display:inline-block;font-size:0.76rem;color:var(--muted);
+    text-decoration:none;margin:-0.3rem 0 1rem;}
+  .retour:hover{color:var(--accent);text-decoration:underline;}
+</style>
+</head>
+<body>
+<main>
+<h1 id="toute-la-main-dœuvre-sadditionne-sur-une-seule-ligne">Toute la main d'œuvre s'additionne, sur une seule ligne</h1>
+<p><em>25 décembre 2026. Branche <code>claude/sleepy-clarke-jaj23k</code>. Niveau 3 (<code>npm run niveau</code> : l'argent, devis et facture ; <code>src/lib/feuille-main-oeuvre.ts</code> touche 182 points d'entrée). La batterie <code>verifier:avant-livraison</code> attend ton oui.</em></p>
+<h2 id="le-verdict">Le verdict</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Point</th>
+<th>Verdict</th>
+<th>Fichier</th>
+</tr></thead><tbody>
+<tr>
+<td>« je rajoute une main d'œuvre, ça ne les additionne pas »</td>
+<td><strong>Corrigé à la racine.</strong> La feuille rouverte CHANGEAIT ta ligne (planche du 18 novembre) alors que le bouton disait « Ajouter ». Ce qu'elle ajoute s'additionne maintenant à ta ligne Main d'œuvre de la TVA, relue en base dans la même écriture.</td>
+<td><code>src/server/repositories/lignes-prix.ts</code> (<code>ajouterALaLigneDeMainDoeuvre</code>)</td>
+</tr>
+<tr>
+<td>ton équipe puis tes partenaires, additionnés avant « Ajouter »</td>
+<td><strong>Fait.</strong> Ton équipe reste à l'écran quand tu prends un partenaire ; tu peux en prendre plusieurs ; chacun a ses gars, sa durée (1 journée ½ comprise) ou sa quantité, sa marge, et sa croix. Le cadré au-dessus du bouton dit chaque morceau, « Déjà sur votre ligne », et le total.</td>
+<td><code>src/components/atlas/FeuilleMainDoeuvre.tsx</code></td>
+</tr>
+<tr>
+<td>tout sur une seule ligne Main d'œuvre</td>
+<td><strong>Fait.</strong> Une seule règle, pour l'écran et le serveur : que des jours, la ligne garde des jour/homme au prix moyen s'il rend la somme au centime ; sinon (ou dès qu'une heure s'y mêle), 1 forfait au total exact.</td>
+<td><code>src/lib/feuille-main-oeuvre.ts</code> (<code>mainDoeuvreAdditionnee</code>)</td>
+</tr>
+<tr>
+<td>pas de doublon</td>
+<td>une seule fonction d'addition, lue par la feuille, le devis, la facture et « Répartir » ; <code>test-pas-de-doublon</code> : aucun doublon neuf</td>
+<td></td>
+</tr>
+<tr>
+<td>rien de cassé ailleurs</td>
+<td>13 suites navigateur sur 13 vertes, 5 suites base sous <code>atlas_app</code> vertes, les suites pures et les gardes vertes, types et ESLint à 0 ; le devis et l'écran Prix regardés</td>
+<td>plus bas</td>
+</tr>
+</tbody></table></div>
+<p><strong>Ce que la correction a supprimé</strong> : le remplacement de ta ligne et tout ce qui le tenait. Sept fonctions (<code>equipeDeSaLigne</code>, <code>equipeDeSesParts</code>, <code>partDeSonEquipe</code>, <code>sansLaPartDeSonEquipe</code>, <code>poserLaLigneDeSonEquipe</code>, <code>sesPartsDansLesTravaux</code>, <code>estLaLigneDeSonEquipe</code>, plus <code>ecrireSansSaPart</code> et le type <code>TravailSansSaPart</code>), l'unité que l'écran Prix passait à <code>ligneDejaAuDetail</code> pour rien, la seconde copie de « ligne posée en morceau », les paramètres <code>remplace</code> et <code>sesTravaux</code> des deux actions, « Changer la main d’œuvre », « Repris de votre ligne », « Repris de vos travaux ». Le code retire presque autant qu'il ajoute : 1 164 lignes ôtées pour 1 201, document de retour et notes comprises.</p>
+<h2 id="ce-qui-a-été-fait-autrement-et-pourquoi">Ce qui a été fait autrement, et pourquoi</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Point</th>
+<th>Ce qui a été fait</th>
+<th>Pourquoi</th>
+</tr></thead><tbody>
+<tr>
+<td>la feuille ne se rouvre plus sur ta ligne</td>
+<td>elle repart de ta dictée, et montre « Déjà sur votre ligne » dans le calcul</td>
+<td>rouverte sur ta ligne puis ajoutée, elle la compterait deux fois. Pour corriger la ligne elle-même : ses cases sur le devis, ou sa croix</td>
+</tr>
+<tr>
+<td>« 1 forfait » quand le prix moyen ne tombe pas juste</td>
+<td>3 jour/homme à 400 € + 1,5 jour à 333,33 € = 1 700 € ; 1 700 / 4,5 = 377,78, qui ferait 1 700,01 €</td>
+<td>le client paierait un centime que personne n'a vu. Ton cas du dessin (2 000 € + 800 € + 1 620 € sur 10 jours) reste en jour/homme, à 442 €</td>
+</tr>
+<tr>
+<td>une main d'œuvre « à chiffrer » ne s'additionne pas</td>
+<td>la feuille le dit en rouge, le bouton s'éteint ; seule, elle passe à chiffrer comme avant</td>
+<td>son zéro se lirait gratuit, et rien ne permet d'inventer son prix</td>
+</tr>
+<tr>
+<td>« Répartis sur les travaux » ajoute aussi</td>
+<td>les parts s'ajoutent à celles des travaux ; ta ligne reste</td>
+<td>la même règle partout : ajouter additionne. Avant, ta part sortait des travaux puis rentrait</td>
+</tr>
+<tr>
+<td>rejouer la dictée</td>
+<td>ne pose jamais une seconde ligne de main d'œuvre à côté de la tienne, même passée au forfait ou renommée, même pour un partenaire dicté ; ce qui manque s'ajoute par la feuille</td>
+<td>sinon la même main d'œuvre compterait deux fois (<code>src/lib/proposition-au-detail.ts</code>)</td>
+</tr>
+<tr>
+<td>la facture</td>
+<td>monte la même feuille : son équipe et ses partenaires s'additionnent sur la ligne posée</td>
+<td>ses lignes ne gardent pas le drapeau main d'œuvre : rien à quoi s'ajouter d'une fois sur l'autre</td>
+</tr>
+<tr>
+<td>pas de planche avant le code</td>
+<td>codé directement</td>
+<td>ta demande décrivait le geste en entier, et ses règles : additionner, une seule ligne. La capture de la feuille est dans ce document</td>
+</tr>
+</tbody></table></div>
+<h2 id="la-demande">La demande</h2>
+<p><em>« Si j'ajoute une main d'œuvre, je quitte puis je rajoute une main d'œuvre ça ne les additionne pas, il faut !</em></p>
+<p><em>Et je dois pouvoir cliquer sur la mains d'œuvre 2 jour 1 homme, puis passer sur mes partenaire, sélectionner leur prix ajouter par exemple 2 gars 1 journée ou 1,5 journée et que tout s'additionne avant de cliquer sur ajouter</em> <em>Ensuite que tout soit additionner sur une seule ligne main d'œuvre.</em></p>
+<p><em>Pas de rustine pas de doublon tout corriger à la racine, rien de casser ailleurs »</em></p>
+<p>Avec sa capture : un devis portant deux lignes « Main d’œuvre » en jour/homme (3 à 400 €, 1 à 400 €).</p>
+<h2 id="les-inventaires">Les inventaires</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Liste</th>
+<th>Commande</th>
+<th>Nombre</th>
+</tr></thead><tbody>
+<tr>
+<td>fichiers du lot</td>
+<td><code>git diff --cached --name-only HEAD | wc -l</code></td>
+<td>28</td>
+</tr>
+<tr>
+<td>lignes ajoutées et ôtées</td>
+<td><code>git diff --cached --stat HEAD | tail -1</code></td>
+<td>1 201 ajoutées, 1 164 ôtées</td>
+</tr>
+<tr>
+<td>renvois restants aux fonctions supprimées</td>
+<td><code>git grep -cE "equipeDeSaLigne|equipeDeSesParts|partDeSonEquipe|sansLaPartDeSonEquipe|poserLaLigneDeSonEquipe|sesPartsDansLesTravaux|ecrireSansSaPart|TravailSansSaPart|estLaLigneDeSonEquipe" -- src scripts | wc -l</code></td>
+<td>0</td>
+</tr>
+<tr>
+<td>ceux qui emploient la règle d'addition</td>
+<td><code>git grep -l "mainDoeuvreAdditionnee" -- src scripts</code></td>
+<td>11 fichiers : la feuille, les deux actions, le dépôt, la préparation du devis, la fiche du mode d'emploi, trois suites, et deux commentaires</td>
+</tr>
+<tr>
+<td>ceux qui emploient <code>ligneDejaAuDetail</code></td>
+<td><code>git grep -l "ligneDejaAuDetail" -- src scripts</code></td>
+<td>6 : <code>PrixClient.tsx</code>, <code>PropositionPrixSection.tsx</code>, <code>appliquer-proposition.ts</code>, la règle, deux suites</td>
+</tr>
+<tr>
+<td>ceux qui lisent la ligne posée en morceau</td>
+<td><code>git grep -l "morceauDeSaLigne" -- src scripts</code></td>
+<td>4 : la règle, la feuille, le dépôt, <code>test-feuille-main-oeuvre.ts</code></td>
+</tr>
+<tr>
+<td>ceux qui montent la feuille</td>
+<td><code>git grep -lE "FeuilleMainDoeuvre\b" -- src scripts</code></td>
+<td>7 : le devis, les travaux en plus de la facture, deux fiches du mode d'emploi, un commentaire, la feuille, <code>test-chiffre-dans-la-case</code></td>
+</tr>
+<tr>
+<td>ceux qui emploient <code>PartenairePris</code></td>
+<td><code>git grep -l "PartenairePris" -- src</code></td>
+<td>3 : la feuille, la carte de la dictée (inchangée : sa croix dit toujours « Revenir à mon équipe »), le composant</td>
+</tr>
+<tr>
+<td>suites navigateur jouées</td>
+<td>les 7 qui ouvrent la feuille (<code>grep -ln 'feuille-mo|mo-valider' scripts/<em>e2e</em>.ts</code>), 4 qui emploient <code>scripts/_main-oeuvre-e2e.ts</code> ou la dictée du partenaire, et 2 de l'écran Prix (<code>test-devis-doublon-e2e</code>, <code>test-calcul-prix-e2e</code>)</td>
+<td>13, 13 vertes</td>
+</tr>
+<tr>
+<td>écrans atteints</td>
+<td><code>npm run niveau | grep "Écrans atteints" | tr ',' '\n' | wc -l</code></td>
+<td>88 routes : la règle pure est importée partout. Changés pour de vrai : le devis, l'écran Prix, les travaux en plus de la facture. Regardés (<code>npm run voir</code>) : le devis et l'écran Prix, la feuille par la capture de sa suite ; les travaux en plus de la facture : joués par leur suite, pas regardés</td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-que-chaque-modification-peut-casser-ailleurs">Ce que chaque modification peut casser ailleurs</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Modification</th>
+<th>Le même défaut ailleurs</th>
+<th>Qui l'emploie</th>
+<th>Ce qui y a été joué</th>
+</tr></thead><tbody>
+<tr>
+<td><code>mainDoeuvreAdditionnee</code>, la règle</td>
+<td><code>git grep -n "reduce((s, m) =&gt; s.plus(montantDeLaLigne" -- src</code> : une seule addition de morceaux</td>
+<td><code>git grep -l "mainDoeuvreAdditionnee" -- src scripts</code> : 11 fichiers</td>
+<td><code>test-feuille-main-oeuvre.ts</code> : 5 cas neufs, 0 échec</td>
+</tr>
+<tr>
+<td><code>ajouterALaLigneDeMainDoeuvre</code> à la place du remplacement</td>
+<td><code>git grep -n "reecrireLigne(" -- src/server/repositories/lignes-prix.ts</code> : le seul autre appelant est <code>modifierLignePrix</code>, inchangé</td>
+<td><code>poserLaMainDoeuvreDeLaFeuille</code>, l'action du devis</td>
+<td><code>test-main-oeuvre-s-additionne-db.ts</code> (sous <code>atlas_app</code>) : 10 réussis</td>
+</tr>
+<tr>
+<td><code>poserLesPartsDeMainDoeuvre</code> additive</td>
+<td><code>git grep -n "partsAppliquees(" -- src</code> : le dépôt seul</td>
+<td>l'action du devis, <code>test-reprise-du-devis-db.ts</code></td>
+<td><code>test-reprise-du-devis-db.ts</code> : 12 réussis ; <code>test-main-oeuvre-s-additionne-db.ts</code> : « répartir deux fois 400 € additionne »</td>
+</tr>
+<tr>
+<td>les actions reçoivent une liste de choix</td>
+<td><code>git grep -n "ligneDuChoix(" -- src</code> : <code>lignesDesChoix</code> seul l'appelle désormais dans les actions</td>
+<td><code>git grep -l "lignesDesChoix" -- src</code> : 3, les actions du devis et de la facture, <code>main-oeuvre-choisie.ts</code></td>
+<td><code>test-ajouts-de-la-facture-db.ts</code> : 0 échec ; <code>test-ajouts-de-la-facture-e2e.ts</code> : 0 échec</td>
+</tr>
+<tr>
+<td>la feuille : équipe et partenaires côte à côte</td>
+<td><code>git grep -n "useCaseQuiRefuse" -- src/components/atlas/FeuilleMainDoeuvre.tsx</code> : le prix du jour et chaque quantité partagent une phrase et un bouton éteint (<code>useJusquAuGesteSuivant</code>)</td>
+<td><code>git grep -l "FeuilleMainDoeuvre\b" -- src/app</code> : 2, le devis et les travaux en plus de la facture</td>
+<td><code>test-feuille-main-oeuvre-e2e.ts</code> (réécrite, 13 cas), <code>test-devis-tva-et-main-d-oeuvre-e2e.ts</code> (adaptée, 21 cas), <code>test-prix-negatif-partout-e2e.ts</code>, <code>test-montants-tapes-e2e.ts</code>, <code>test-planche-b-devis-e2e.ts</code>, <code>test-main-oeuvre-barre-e2e.ts</code>, <code>test-main-oeuvre-sur-une-ligne-e2e.ts</code>, <code>test-acomptes-remise-main-doeuvre-e2e.ts</code> : 0 échec</td>
+</tr>
+<tr>
+<td><code>PartenairePris</code> reçoit le nom de sa croix</td>
+<td><code>git grep -n "Revenir à mon équipe" -- src</code> : la valeur par défaut, pour la dictée</td>
+<td><code>git grep -l "PartenairePris" -- src</code> : 3, la carte de la dictée (<code>MainOeuvreDeLaDictee.tsx</code>), la feuille, le composant</td>
+<td><code>test-mo-dictee-partenaire-e2e.ts</code> : 0 échec</td>
+</tr>
+<tr>
+<td><code>ligneDejaAuDetail</code> : toute ligne visée de main d'œuvre retrouve la sienne, quelle que soit l'unité</td>
+<td><code>git grep -n "estLaLigneDeSonEquipe" -- src scripts</code> : 0, la fonction est partie</td>
+<td>l'écran Prix, <code>appliquer-proposition.ts</code></td>
+<td><code>test-proposition-au-detail.ts</code> : deux cas, vus rouges sur l'ancien code puis verts ; <code>test-main-oeuvre-dictee-db.ts</code> : 28 réussis, dont le partenaire dicté après sa ligne renommée, vu rouge sous l'ancienne garde ; <code>test-devis-doublon-e2e</code>, <code>test-calcul-prix-e2e</code> : verts ; l'écran Prix regardé</td>
+</tr>
+<tr>
+<td><code>morceauDeSaLigne</code>, une seule lecture de la ligne posée</td>
+<td><code>git grep -n "aChiffrer ? null" -- src</code> : la règle seule</td>
+<td><code>git grep -l "morceauDeSaLigne" -- src</code> : 3, la règle, la feuille, le dépôt</td>
+<td><code>test-feuille-main-oeuvre.ts</code> : un cas neuf ; <code>test-main-oeuvre-s-additionne-db.ts</code> : 10 réussis</td>
+</tr>
+<tr>
+<td>un groupe nommé par bloc de la feuille ; l'aide de test vise le bloc de son équipe</td>
+<td><code>git grep -n 'data-atlas="mo-duree"' -- scripts</code></td>
+<td><code>scripts/_main-oeuvre-e2e.ts</code> et ses 7 suites</td>
+<td>les 4 qui l'emploient et sont dans le lot (<code>main-oeuvre-barre</code>, <code>main-oeuvre-sur-une-ligne</code>, <code>planche-b-devis</code>, <code>mo-dictee-partenaire</code>) plus <code>acomptes-remise-main-doeuvre</code>, <code>ligne-perdue-par-chaque-porte</code>, <code>prix-negatif-partout</code> : verts</td>
+</tr>
+<tr>
+<td>la fiche du mode d'emploi</td>
+<td><code>git grep -n "Changer la main" -- src</code> : plus rien</td>
+<td><code>git grep -l "fiches-mode-emploi/devis" -- src</code> : <code>src/lib/mode-emploi.ts</code>, l'assistant</td>
+<td><code>test-mode-emploi.ts</code> : 39 réussis</td>
+</tr>
+</tbody></table></div>
+<p>Et partout : <code>npx tsc --noEmit</code> à 0, ESLint à 0 sur les fichiers touchés, <code>test-pas-de-pansement</code>, <code>test-pas-de-code-mort</code>, <code>test-couches</code>, <code>test-pas-de-doublon</code>, <code>test-chartes-lisibles</code>, <code>test-chiffre-dans-la-case</code>, <code>test-aucune-fleche</code>, <code>test-nom-cause</code>, <code>test-montant-de-ligne</code>, <code>test-tarif-main-oeuvre</code>, <code>test-repartir-main-oeuvre</code> (24), <code>test-mode-emploi</code> (39), <code>garde-tirets</code>, <code>garde-doublons</code> : verts. Les suites base sous <code>atlas_app</code> : <code>test-main-oeuvre-s-additionne-db</code> 10/0, <code>test-reprise-du-devis-db</code> 12/0, <code>test-ajouts-de-la-facture-db</code> 0 échec, <code>test-main-oeuvre-partenaire-db</code> 10/0, <code>test-main-oeuvre-dictee-db</code> 28/0.</p>
+<h2 id="la-revue-indépendante">La revue indépendante</h2>
+<p><code>revue-des-oublis</code>, sur le diff entier. Neuf trouvailles, chacune relue dans le code.</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Ce qu'elle a cherché</th>
+<th>Ce qu'elle a trouvé</th>
+<th>Ce que la session en a fait, et ce qu'elle a lu pour le dire</th>
+</tr></thead><tbody>
+<tr>
+<td>le même défaut ailleurs : qui pose encore une main d'œuvre à côté de la sienne (<code>grep -rn "mainDoeuvre: true" src/server/chiffrage</code>)</td>
+<td>un partenaire dicté (<code>proposition-prix.ts:972</code>, sa ligne garde l'unité du partenaire) passait la garde de <code>ligneDejaAuDetail</code>, réservée au jour d'homme, et <code>appliquer-proposition.ts:135</code> posait une seconde ligne</td>
+<td><strong>corrigé</strong>, lu <code>src/lib/proposition-au-detail.ts:50</code> : toute ligne visée de main d'œuvre retrouve la sienne, <code>estLaLigneDeSonEquipe</code> supprimée ; <code>npx tsx scripts/test-main-oeuvre-dictee-db.ts</code> : le cas neuf rouge sous l'ancienne garde, 28/0 après</td>
+</tr>
+<tr>
+<td>sa capture : un devis à deux lignes (<code>DevisCompletClient.tsx</code>, <code>saLigneDeMainOeuvre</code>)</td>
+<td>un devis d'avant à deux lignes de main d'œuvre n'est pas regroupé</td>
+<td><strong>à toi</strong>, lu <code>src/app/chantiers/[id]/devis-complet/DevisCompletClient.tsx</code> (la première ligne de la TVA) : les fondre toucherait tes devis existants ; ce qui s'ajoute va sur la première, la seconde se retire d'une croix. Question posée dans <code>TODO.md</code></td>
+</tr>
+<tr>
+<td>la mémoire du dépôt (<code>grep -n "poserLaLigneDeSonEquipe" HANDOVER.md PROJECT_STATE.md</code>)</td>
+<td><code>HANDOVER.md</code> et <code>PROJECT_STATE.md</code> décrivent encore le remplacement</td>
+<td><strong>corrigé</strong>, lu <code>HANDOVER.md</code> (sections du 20 novembre) : une section neuve en tête, les anciennes marquées « Remplacé le 25 décembre 2026 »</td>
+</tr>
+<tr>
+<td>le document de retour (<code>git status --short docs/</code>)</td>
+<td>il n'était pas indexé</td>
+<td><strong>corrigé</strong> : <code>git add docs/lot-main-oeuvre-s-additionne.md</code>, commité avec le code</td>
+</tr>
+<tr>
+<td>les écrans (<code>npm run niveau</code>, <code>.claude/rules/regarder-l-ecran.md</code>)</td>
+<td>« écrans atteints » faux, aucun écran regardé</td>
+<td><strong>corrigé</strong> : l'inventaire dit 88 routes ; <code>npm run voir -- /chantiers/&lt;id&gt;/devis-complet</code> et <code>npm run voir -- /chantiers/&lt;id&gt;/prix</code> regardés ; la feuille par la capture de <code>test-feuille-main-oeuvre-e2e.ts</code> ; les travaux en plus de la facture : pas regardés, joués par <code>test-ajouts-de-la-facture-e2e.ts</code></td>
+</tr>
+<tr>
+<td>les appelants de <code>ligneDejaAuDetail</code> (<code>git grep -l "ligneDejaAuDetail" -- src</code>)</td>
+<td>l'écran Prix (<code>PropositionPrixSection.tsx:97</code>), touché, ni joué ni regardé</td>
+<td><strong>corrigé</strong> : <code>npm run test:e2e -- --seulement "devis-doublon,calcul-prix"</code> verts ; l'écran regardé. Son « 1 Issue » : l'avertissement <code>eval()</code> du mode développement de React, lu dans la console, le même sur le devis</td>
+</tr>
+<tr>
+<td>les repères de la feuille (<code>grep -n 'repere=' src/components/atlas/FeuilleMainDoeuvre.tsx</code>)</td>
+<td>deux compteurs « Hommes », « Durée » de mêmes noms quand équipe et partenaire sont ouverts ; <code>scripts/_main-oeuvre-e2e.ts:40</code> cherche <code>mo-duree</code> sans portée</td>
+<td><strong>corrigé</strong>, lu <code>src/components/atlas/RangDeLaFeuille.tsx:55</code> (le nom fait l'étiquette) : chaque bloc est un groupe nommé (« Votre équipe », la société) ; l'aide de test vise <code>mo-equipe</code> ; ses suites vertes</td>
+</tr>
+<tr>
+<td>les doublons du lot (<code>grep -n "aChiffrer ? null" src</code>)</td>
+<td>deux copies de « ligne posée en morceau », écran et serveur, divergentes sur les hommes</td>
+<td><strong>corrigé</strong> : <code>morceauDeSaLigne</code> dans <code>src/lib/feuille-main-oeuvre.ts:100</code>, un cas dans <code>test-feuille-main-oeuvre.ts</code></td>
+</tr>
+<tr>
+<td>les commentaires (<code>grep -n "§596" scripts/test-feuille-main-oeuvre-e2e.ts</code>)</td>
+<td>un commentaire cite encore « Répartie, sa main d'œuvre n'a plus de ligne »</td>
+<td><strong>corrigé</strong> dans <code>scripts/test-feuille-main-oeuvre-e2e.ts</code> : il renvoie à §769</td>
+</tr>
+<tr>
+<td>ce qu'elle n'a pas pu vérifier</td>
+<td>le rendu d'une ligne « 1 forfait » ; une ligne à chiffrer qui bloque tout ajout ; les usages de <code>_main-oeuvre-e2e.ts</code></td>
+<td>joués : <code>test-devis-tva-et-main-d-oeuvre-e2e.ts</code> (forfait 2 967 € puis 4 367 €), <code>test-main-oeuvre-s-additionne-db.ts</code> (à chiffrer refusé sans écriture), <code>grep -ln "_main-oeuvre-e2e" scripts</code> : 7 suites, toutes jouées vertes. Le PDF d'une ligne au forfait : pas vérifié</td>
+</tr>
+</tbody></table></div>
+<h2 id="la-mesure">La mesure</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Ligne</th>
+<th>Nombre</th>
+</tr></thead><tbody>
+<tr>
+<td>trouvé par la revue : 9</td>
+<td>8 corrigés, 1 à toi (les vieux devis à deux lignes)</td>
+</tr>
+<tr>
+<td>trouvé par le patron après livraison : 0</td>
+<td></td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-qui-reste-ouvert">Ce qui reste ouvert</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Point</th>
+<th>Qui le tranche</th>
+</tr></thead><tbody>
+<tr>
+<td>la batterie <code>verifier:avant-livraison</code> (niveau 3), puis <code>main</code></td>
+<td>toi : ton oui</td>
+</tr>
+<tr>
+<td>un vieux devis qui porte déjà deux lignes de main d'œuvre (ta capture) : ce qui s'ajoute va sur la première ; la seconde reste, à retirer d'une croix. Faut-il que « Ajouter » fonde aussi les autres lignes de main d'œuvre de la même TVA ?</td>
+<td>toi</td>
+</tr>
+<tr>
+<td>« 1,5 jours » s'écrit au pluriel dans le calcul (règle d'avant, <code>enUnite</code>)</td>
+<td>pas touché : hors de ta demande</td>
+</tr>
+</tbody></table></div>
+</main>
+</body>
+</html>

@@ -614,12 +614,13 @@ export default function TravauxSupplementairesClient({
   }
 
   /**
-   * La main d'œuvre de sa feuille : une ligne de plus, recalculée au serveur
-   * sur ses prix (`ligneDuChoix`), et « dont » tel que la base l'a retenu.
+   * La main d'œuvre de sa feuille : son équipe et ses partenaires additionnés
+   * sur une ligne de plus, recalculée au serveur sur ses prix
+   * (`mainDoeuvreAdditionnee`), et « dont » tel que la base l'a retenu.
    * L'écran recopie ce que le serveur a POSÉ, jamais ce que la feuille
    * annonçait : c'est ce chiffre-là que le client lira.
    */
-  function ajouterMainDoeuvre(choix: ChoixDeMainOeuvre) {
+  function ajouterMainDoeuvre(choix: ChoixDeMainOeuvre[]) {
     setFeuille(null);
     enTransition(async () => {
       if (!(await laLigneOuverteDAbord())) return;

@@ -91,6 +91,29 @@ export type LigneDeMainOeuvre = {
   hommes?: number;
 };
 
+/**
+ * Sa ligne déjà posée, en morceau à additionner : la feuille (son total) et le
+ * serveur (la ligne écrite) la lisent par ici, sans quoi l'un compterait des
+ * hommes que l'autre perd. À chiffrer, elle n'a pas de prix (son zéro en base
+ * n'en est pas un).
+ */
+export function morceauDeSaLigne(l: {
+  libelle?: string;
+  quantite: string;
+  prixUnitaire: string;
+  unite?: string | null;
+  aChiffrer?: boolean | null;
+  hommesMainDoeuvre?: number | null;
+}): LigneDeMainOeuvre {
+  return {
+    libelle: l.libelle ?? "",
+    quantite: l.quantite,
+    unite: l.unite ?? "",
+    prixUnitaire: l.aChiffrer ? null : l.prixUnitaire,
+    ...(typeof l.hommesMainDoeuvre === "number" ? { hommes: l.hommesMainDoeuvre } : {}),
+  };
+}
+
 function prixPositif(prix: string | null | undefined): string | null {
   if (prix === null || prix === undefined) return null;
   try {
@@ -126,49 +149,6 @@ export function ligneDeSonEquipe(hommes: number, jours: number, tarifJour: strin
     prixUnitaire: prixPositif(tarifJour),
     hommes,
   };
-}
-
-/**
- * La ligne de SON équipe sur le devis : de la main d'œuvre comptée en jours
- * d'homme. Un partenaire garde l'unité de son prix (`UNITES_ACHAT` n'a pas de
- * « jour/homme »), donc sa ligne n'est jamais prise pour celle de l'équipe.
- *
- * **Par l'unité et non par le libellé** : il renomme ses lignes au doigt, et
- * « Main d’œuvre élagage » reste la ligne de son équipe.
- */
-export function estLaLigneDeSonEquipe(l: { mainDoeuvre?: boolean | null; unite?: string | null }): boolean {
-  return l.mainDoeuvre === true && l.unite === "jour/homme";
-}
-
-/**
- * Ce que la feuille montre en s'ouvrant sur la ligne de son équipe — sa
- * planche du 18 novembre 2026 : la feuille CHANGE sa ligne au lieu d'en poser
- * une seconde, donc elle repart de cette ligne et non plus de la dictée.
- *
- * **Les jours d'homme de la ligne ne bougent pas.** Les hommes viennent de la
- * ligne quand elle les garde (posée par la feuille ou la dictée, migration
- * 0187), sinon de la dictée, sinon un seul ; on prend le premier qui tombe sur
- * un cran du compteur. 5 jour/homme tapés à la main pour 2 hommes dictés se
- * relisent 1 homme × 5 jours : valider sans rien toucher ne change pas son prix.
- *
- * Une ligne à chiffrer n'a pas de prix à prêter : son zéro se lirait gratuit.
- */
-export function equipeDeSaLigne(
-  ligne: { quantite: string; prixUnitaire: string; aChiffrer?: boolean | null; hommesMainDoeuvre?: number | null },
-  dictee: { hommes: number | null }
-): { hommes: number; jours: number; tarif: string | null } {
-  const journees = Number(ligne.quantite);
-  const tarif = ligne.aChiffrer ? null : prixPositif(ligne.prixUnitaire);
-  const candidats = [ligne.hommesMainDoeuvre, dictee.hommes, 1].filter(
-    (h): h is number => typeof h === "number" && Number.isInteger(h) && h >= 1 && h <= 20
-  );
-  for (const hommes of candidats) {
-    const jours = journees / hommes;
-    if (DUREES_MAIN_OEUVRE.some((d) => d.jours === jours)) return { hommes, jours, tarif };
-  }
-  // Aucun cran ne le dit (7,5 jour/homme) : le compteur prend le plus proche,
-  // et le total qu'il montre avant l'appui dit ce qui changerait.
-  return { hommes: 1, jours: journees, tarif };
 }
 
 /** Un prix de partenaire tel que la feuille le montre : le sien, et ce qu'il devient sur le devis. */
@@ -358,6 +338,56 @@ export function montantDeLaMainOeuvre(l: LigneDeMainOeuvre): string | null {
   return montantDeLaLigne(l.quantite, l.prixUnitaire);
 }
 
+/** Son équipe en jour/homme, un partenaire à la journée : du temps d'homme, qui s'additionne. */
+function enJoursDHomme(unite: string): boolean {
+  return unite === "jour/homme" || aLaJournee(unite);
+}
+
+/**
+ * **Toute sa main d'œuvre sur UNE ligne** — sa demande du 25 décembre 2026 :
+ * *« si j'ajoute une main d'œuvre, je quitte puis je rajoute une main d'œuvre,
+ * ça ne les additionne pas, il faut ! »*, puis son équipe et ses partenaires
+ * réglés dans la même feuille, *« que tout s'additionne avant de cliquer sur
+ * ajouter, ensuite que tout soit additionné sur une seule ligne main
+ * d'œuvre »*. Elle remplace la planche du 18 novembre 2026, où la feuille
+ * CHANGEAIT sa ligne et où un partenaire posait la sienne à côté.
+ *
+ * La feuille (son total, avant l'appui) et le serveur (la ligne écrite) lisent
+ * cette fonction, et aucune autre : le chiffre montré est le chiffre posé.
+ *
+ * - Du temps d'homme seulement : la ligne garde des jour/homme, leur somme,
+ *   au prix moyen, **si ce prix rend la somme au centime** ; sinon, et dès
+ *   qu'une heure ou un m² s'y mêle, 1 forfait au total exact. Un prix moyen
+ *   arrondi ferait payer au client un centime qu'il n'a pas vu.
+ * - Un morceau à chiffrer ne s'additionne pas : son zéro se lirait gratuit,
+ *   et rien ne permet d'inventer son prix (`docs/AGENT.md` §3).
+ * - Les hommes restent écrits quand tous les morceaux disent les mêmes.
+ */
+export function mainDoeuvreAdditionnee(
+  morceaux: readonly LigneDeMainOeuvre[]
+): { ok: true; ligne: LigneDeMainOeuvre } | { ok: false; raison: string } {
+  if (morceaux.length === 0) return { ok: false, raison: "Aucune main d’œuvre à ajouter." };
+  if (morceaux.length === 1) return { ok: true, ligne: morceaux[0] };
+  const chiffres = morceaux.flatMap((m) => (m.prixUnitaire === null ? [] : [{ ...m, prixUnitaire: m.prixUnitaire }]));
+  if (chiffres.length < morceaux.length) {
+    return { ok: false, raison: "Une main d’œuvre à chiffrer ne s’additionne pas : donnez d’abord son prix." };
+  }
+  const total = chiffres.reduce((s, m) => s.plus(montantDeLaLigne(m.quantite, m.prixUnitaire)), new Decimal(0));
+  const hommes = new Set(morceaux.map((m) => m.hommes ?? null));
+  const sesHommes = hommes.size === 1 && morceaux[0].hommes !== undefined ? { hommes: morceaux[0].hommes } : {};
+  if (morceaux.every((m) => enJoursDHomme(m.unite))) {
+    const jours = morceaux.reduce((s, m) => s.plus(m.quantite), new Decimal(0));
+    const prix = jours.greaterThan(0) ? total.div(jours).toDecimalPlaces(2).toFixed(2) : null;
+    if (prix !== null && new Decimal(montantDeLaLigne(jours.toString(), prix)).equals(total)) {
+      return {
+        ok: true,
+        ligne: { libelle: LIBELLE_LIGNE_MAIN_DOEUVRE, quantite: jours.toString(), unite: "jour/homme", prixUnitaire: prix, ...sesHommes },
+      };
+    }
+  }
+  return { ok: true, ligne: { libelle: LIBELLE_LIGNE_MAIN_DOEUVRE, quantite: "1", unite: "forfait", prixUnitaire: total.toFixed(2) } };
+}
+
 /** Ce qu'une quantité de partenaire peut porter, tapée ou relue au serveur. */
 export const QUANTITE_MAXIMALE = 99999;
 
@@ -433,72 +463,6 @@ export type TravailRepris = {
  * CE chiffre qui est gardé et compté dans « dont main d'œuvre HT », jamais le
  * voulu : la somme dite au client tombe juste avec ses lignes.
  */
-/**
- * **La part de SON équipe dans un travail**, quand ses jours d'homme la disent
- * (migration 0173) : posée par la feuille ou par sa dictée, au prix du jour
- * par homme. `null` sinon.
- *
- * Une part de partenaire n'a pas de jours (`joursDeLaPart` les tait sans prix
- * du jour) ; une part qui mêle les deux non plus, ni une part d'avant 0173.
- * Personne ne sait alors ce qui est à lui : elle reste où elle est, plutôt
- * que d'en retirer ce qui revient à un partenaire.
- */
-export function partDeSonEquipe(t: { partMainDoeuvre?: string | null; joursMainDoeuvre?: string | null }): Decimal | null {
-  if (t.joursMainDoeuvre === null || t.joursMainDoeuvre === undefined) return null;
-  const part = new Decimal(t.partMainDoeuvre || "0");
-  return part.greaterThan(0) ? part : null;
-}
-
-/**
- * Le travail SANS la part de son équipe : le prix qu'il portait avant qu'elle
- * y entre, la quantité inchangée. C'est la base d'où la feuille repart quand
- * son équipe change de forme (sa ligne, ou ses parts) : la même main d'œuvre
- * ne compte qu'une fois (`ARCHITECTURE.md` §596). `null` quand il n'en porte
- * pas.
- */
-export function sansLaPartDeSonEquipe(t: {
-  quantite: string;
-  montant: string;
-  partMainDoeuvre?: string | null;
-  joursMainDoeuvre?: string | null;
-}): { prixUnitaire: string; montant: string } | null {
-  const part = partDeSonEquipe(t);
-  const q = new Decimal(t.quantite || "0");
-  if (part === null || !q.greaterThan(0)) return null;
-  const prixUnitaire = new Decimal(t.montant).minus(part).div(q).toDecimalPlaces(2);
-  return { prixUnitaire: prixUnitaire.toFixed(2), montant: montantDeLaLigne(t.quantite, prixUnitaire.toFixed(2)) };
-}
-
-/**
- * **Son équipe, quand sa main d'œuvre est dans les travaux** — sa planche du
- * 20 novembre 2026 (`appli/soignee/devis-main-d-oeuvre-repartie-se-rouvre.html`).
- * Répartie, elle n'a plus de ligne : la feuille rouverte repart de ses parts,
- * leurs jours d'homme au prix qu'ils ont coûté, et les hommes se trouvent
- * comme pour sa ligne (`equipeDeSaLigne`). Les parts restent celles de chaque
- * travail, pour que la barre les montre telles qu'elles sont.
- *
- * Les jours se comptent au centième : une part arrondie au centime (150 € sur
- * 7 m² font 149,99 €) ne doit pas faire tomber la durée hors du compteur.
- * `null` quand aucun travail ne porte la part de son équipe.
- */
-export function equipeDeSesParts(
-  travaux: readonly { id: string; partMainDoeuvre?: string | null; joursMainDoeuvre?: string | null }[],
-  dictee: { hommes: number | null }
-): { hommes: number; jours: number; tarif: string | null; parts: Record<string, number> } | null {
-  const siennes = travaux.flatMap((t) => {
-    const part = partDeSonEquipe(t);
-    return part === null ? [] : [{ id: t.id, part, jours: new Decimal(t.joursMainDoeuvre ?? "0") }];
-  });
-  const jours = siennes.reduce((s, t) => s.plus(t.jours), new Decimal(0)).toDecimalPlaces(2);
-  if (siennes.length === 0 || !jours.greaterThan(0)) return null;
-  const total = siennes.reduce((s, t) => s.plus(t.part), new Decimal(0));
-  const equipe = equipeDeSaLigne(
-    { quantite: jours.toFixed(2), prixUnitaire: total.div(jours).toDecimalPlaces(2).toFixed(2), hommesMainDoeuvre: null },
-    dictee
-  );
-  return { ...equipe, parts: Object.fromEntries(siennes.map((t) => [t.id, t.part.toNumber()])) };
-}
-
 export function partsAppliquees(
   travaux: readonly TravailQuiRecoit[],
   parts: Readonly<Record<string, string>>

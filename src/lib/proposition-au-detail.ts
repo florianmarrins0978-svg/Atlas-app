@@ -16,13 +16,11 @@
 // grise le bouton ; le serveur refuse quand même — une page restée ouverte, un
 // second appui pendant que le premier voyage, et l'écran ne protège plus rien.
 
-import { estLaLigneDeSonEquipe } from "@/lib/feuille-main-oeuvre";
-
-/** `mainDoeuvre` et `unite` : de quoi reconnaître la ligne de son équipe, même renommée. */
-export type LigneDetail = { libelle: string; montant: string; mainDoeuvre?: boolean | null; unite?: string | null };
+/** `mainDoeuvre` : de quoi reconnaître sa ligne de main d'œuvre, même renommée ou passée au forfait. */
+export type LigneDetail = { libelle: string; montant: string; mainDoeuvre?: boolean | null };
 
 /** La ligne qu'on s'apprête à poser : un tarif n'a que son nom, une ligne proposée dit aussi ce qu'elle est. */
-export type LigneVisee = { libelle: string | null; mainDoeuvre?: boolean | null; unite?: string | null };
+export type LigneVisee = { libelle: string | null; mainDoeuvre?: boolean | null };
 
 /** Comparaison sur le libellé seul, volontairement. */
 function normaliser(libelle: string): string {
@@ -42,13 +40,15 @@ function normaliser(libelle: string): string {
  * main, pas encore nommée) ne doit pas bloquer une proposition.
  */
 export function ligneDejaAuDetail(vise: LigneVisee, lignes: readonly LigneDetail[]): LigneDetail | null {
-  // **La main d'œuvre de son équipe se reconnaît à ce qu'elle est, pas à son
-  // nom** (19 novembre 2026). Il renomme sa ligne au doigt, « Main d’œuvre de
+  // **Sa main d'œuvre se reconnaît à ce qu'elle est, pas à son nom**
+  // (19 novembre 2026). Il renomme sa ligne au doigt, « Main d’œuvre de
   // l’équipe » ; comparée au libellé, la dictée rejouée posait alors une
-  // seconde ligne de son équipe à côté, et la même main d'œuvre comptait deux
-  // fois. Une seule par devis, quel que soit son nom (`estLaLigneDeSonEquipe`).
-  if (estLaLigneDeSonEquipe(vise)) {
-    const sienne = lignes.find(estLaLigneDeSonEquipe);
+  // seconde ligne à côté, et la même main d'œuvre comptait deux fois.
+  // **Et quelle que soit son unité, partenaire compris** (25 décembre 2026,
+  // ARCHITECTURE §769) : une seule ligne de main d'œuvre par devis, où tout
+  // s'additionne (`mainDoeuvreAdditionnee`).
+  if (vise.mainDoeuvre === true) {
+    const sienne = lignes.find((l) => l.mainDoeuvre === true);
     if (sienne) return sienne;
   }
   const libelle = vise.libelle;

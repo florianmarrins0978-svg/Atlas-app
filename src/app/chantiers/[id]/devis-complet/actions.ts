@@ -48,9 +48,9 @@ import {
 } from "@/server/repositories/devis";
 import { logger } from "@/server/logger";
 import { marquerAideNoteDevisVue } from "@/server/repositories/aide-note-devis";
-import { montantDeLaMainOeuvre, type ChoixDeMainOeuvre } from "@/lib/feuille-main-oeuvre";
+import { mainDoeuvreAdditionnee, montantDeLaMainOeuvre, type ChoixDeMainOeuvre } from "@/lib/feuille-main-oeuvre";
 import { repartirMainOeuvre } from "@/lib/main-oeuvre-dictee";
-import { ligneDuChoix, poserLaMainDoeuvreDeLaFeuille } from "@/server/chiffrage/main-oeuvre-choisie";
+import { lignesDesChoix, poserLaMainDoeuvreDeLaFeuille } from "@/server/chiffrage/main-oeuvre-choisie";
 import { verifierLimite, LIMITES } from "@/server/rate-limit";
 import { preparerAudioEntrant } from "@/server/audio-entrant";
 import { lireRetouchesDictees } from "@/server/ai/services/retouches-devis-service";
@@ -261,8 +261,9 @@ export async function ajouterLigneAction(chantierId: string, tauxTva?: string | 
 
 /**
  * La feuille « Main d'œuvre » — sa planche du 1er novembre 2026, choisie le
- * soir même. Son équipe (hommes × durée × prix du jour par homme), ou le prix
- * d'un de ses partenaires multiplié par sa marge.
+ * soir même. Son équipe (hommes × durée × prix du jour par homme) et les prix
+ * de ses partenaires multipliés par sa marge, additionnés depuis le
+ * 25 décembre 2026.
  *
  * **Le prix se recalcule au serveur, jamais sur la parole de l'écran**
  * (`ligneDuChoix`, partagée avec la facture depuis le 4 novembre 2026).
@@ -270,15 +271,13 @@ export async function ajouterLigneAction(chantierId: string, tauxTva?: string | 
  * **Un refus se rend en valeur de retour** : le message d'une exception
  * levée ici n'arriverait jamais jusqu'à lui (`AGENTS.md`).
  */
-
 export async function ajouterMainDoeuvreChoisieAction(
   chantierId: string,
   tauxTva: string | null,
-  choix: ChoixDeMainOeuvre,
-  /** La ligne de son équipe que la feuille change (sa planche du 18 novembre 2026) ; `null` : elle s'ajoute. */
-  saLigne: string | null = null,
-  /** Les travaux de cette TVA, d'où la part de son équipe sort (`ARCHITECTURE.md` §596). */
-  sesTravaux: readonly string[] = []
+  /** Les morceaux de la feuille : son équipe, ses partenaires (sa demande du 25 décembre 2026). */
+  choix: readonly ChoixDeMainOeuvre[],
+  /** La ligne de main d'œuvre de cette TVA, où ils s'additionnent ; `null` : la ligne s'ajoute. */
+  saLigne: string | null = null
 ): ReturnType<typeof poserLaMainDoeuvreDeLaFeuille> {
   const ctx = await getCurrentCtx();
   await exigerGestionDevis(ctx, "ajouter une main d'œuvre au devis");
@@ -286,12 +285,16 @@ export async function ajouterMainDoeuvreChoisieAction(
     ctx,
     chantierId,
     tauxTva,
-    choix,
-    typeof saLigne === "string" ? saLigne : null,
-    desIdentifiants(sesTravaux)
+    desChoix(choix),
+    typeof saLigne === "string" ? saLigne : null
   );
   declarerLEcriture();
   return posee;
+}
+
+/** Ce que l'écran envoie comme morceaux : une liste, chacun relu ensuite par `ligneDuChoix`. */
+function desChoix(brut: unknown): ChoixDeMainOeuvre[] {
+  return Array.isArray(brut) ? brut.filter((c): c is ChoixDeMainOeuvre => typeof c === "object" && c !== null) : [];
 }
 
 /** Ce que l'écran envoie comme liste de lignes : des chaînes, rien d'autre (le dépôt relit chacune). */
@@ -300,46 +303,34 @@ function desIdentifiants(brut: unknown): string[] {
 }
 
 /**
- * La même feuille, l'autre choix : « Répartis sur les travaux ». Le montant
- * de la main d'œuvre se recalcule comme pour une ligne (`ligneDeSonEquipe`,
- * `ligneDeSonPartenaire`), puis se partage avec la règle de la barre
- * (`repartirMainOeuvre` : des parts qui font le total passent telles
- * quelles, sinon au prorata) ; le dépôt les pose sur les prix lus en base.
+ * La même feuille, l'autre choix : « Répartis sur les travaux ». Ses morceaux
+ * se recalculent comme pour une ligne (`lignesDesChoix`), s'additionnent par
+ * la règle de la feuille (`mainDoeuvreAdditionnee`), puis le total se partage
+ * avec la règle de la barre (`repartirMainOeuvre` : des parts qui font le
+ * total passent telles quelles, sinon au prorata). **Les parts s'ajoutent à
+ * ce que les travaux portent déjà** (sa demande du 25 décembre 2026).
  */
 export async function repartirMainDoeuvreAction(
   chantierId: string,
-  choix: ChoixDeMainOeuvre,
-  parts: Record<string, number>,
-  /** La ligne de son équipe que la répartition remplace (sa planche du 18 novembre 2026). */
-  saLigne: string | null = null,
-  /** Les travaux de cette TVA, d'où la part que son équipe y avait sort d'abord (`ARCHITECTURE.md` §596). */
-  sesTravaux: readonly string[] = []
+  choix: readonly ChoixDeMainOeuvre[],
+  parts: Record<string, number>
 ): ReturnType<typeof poserLesPartsDeMainDoeuvre> {
   const ctx = await getCurrentCtx();
   await exigerGestionDevis(ctx, "répartir une main d'œuvre sur le devis");
-  const ligne = await ligneDuChoix(ctx, choix);
-  if ("raison" in ligne) return { ok: false, raison: ligne.raison };
-  const total = montantDeLaMainOeuvre(ligne);
+  const morceaux = desChoix(choix);
+  const lignes = await lignesDesChoix(ctx, morceaux);
+  if ("raison" in lignes) return { ok: false, raison: lignes.raison };
+  const somme = mainDoeuvreAdditionnee(lignes);
+  if (!somme.ok) return somme;
+  const total = montantDeLaMainOeuvre(somme.ligne);
   if (total === null) return { ok: false, raison: "Sans prix, il n'y a rien à répartir : donnez le prix du jour, ou la marge." };
   const ids = Object.keys(parts);
   if (ids.length === 0) return { ok: false, raison: "Aucun travail ne reçoit de main d'œuvre." };
-  // Son équipe : le prix du jour par homme de la feuille, celui qui a fait ce
-  // total ; un partenaire n'en a pas (`poserLesPartsDeMainDoeuvre`).
-  const prixJourHomme = choix.qui === "equipe" ? ligne.prixUnitaire : null;
-  // Répartie, la main d'œuvre de SON équipe remplace sa ligne ; celle d'un
-  // partenaire laisse la sienne, qui ne la compte pas.
-  const remplace = choix.qui === "equipe" && typeof saLigne === "string" ? saLigne : null;
-  // Sa propre part sort des travaux avant que la nouvelle entre ; celle d'un
-  // partenaire s'ajoute à ce qui y est, elle ne remplace rien.
-  const sesParts = choix.qui === "equipe" ? desIdentifiants(sesTravaux) : [];
-  const posees = await poserLesPartsDeMainDoeuvre(
-    ctx,
-    chantierId,
-    repartirMainOeuvre(total, ids, parts),
-    prixJourHomme,
-    remplace,
-    sesParts
-  );
+  // Son équipe seule : le prix du jour par homme qui a fait ce total, d'où
+  // chaque part retient ses jours ; un partenaire n'en a pas.
+  const prixJourHomme =
+    morceaux.every((c) => c.qui === "equipe") && somme.ligne.unite === "jour/homme" ? somme.ligne.prixUnitaire : null;
+  const posees = await poserLesPartsDeMainDoeuvre(ctx, chantierId, repartirMainOeuvre(total, ids, parts), prixJourHomme);
   declarerLEcriture();
   return posees;
 }

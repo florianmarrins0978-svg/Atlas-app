@@ -13,7 +13,7 @@ import { brouillonVide, type PropositionExtraction } from "../src/server/ai/sche
 import { ecrireChoix, SUJET_MAIN_OEUVRE, type ChoixMainOeuvre } from "../src/lib/main-oeuvre-dictee";
 import { appliquerPropositionPrix } from "../src/server/chiffrage/appliquer-proposition";
 import { getOuCreerDevisBrouillon } from "../src/server/repositories/devis";
-import { listerLignesPrix } from "../src/server/repositories/lignes-prix";
+import { listerLignesPrix, modifierLignePrix } from "../src/server/repositories/lignes-prix";
 import { enregistrerPrecisionsEtReprendre, questionsRestantes } from "../src/server/services/devis-depuis-dictee";
 import { fermerLimiteur } from "../src/server/rate-limit";
 import { ajouterPrixAchat, creerSociete, reglerMarge, reglerMargeSociete } from "../src/server/repositories/fournisseurs-partenaires";
@@ -493,6 +493,33 @@ async function main() {
     const p = (await preparerPropositionPrix(A, c.id))!;
     assert.deepEqual(p.lignes.map((l) => l.montant), [null, "300.00"], JSON.stringify(p.lignes));
     assert.ok(p.explication.donneesManquantes.some((m) => /partenaire/.test(m)), JSON.stringify(p.explication.donneesManquantes));
+  });
+
+  // **Une seule ligne de main d'œuvre, partenaire dicté compris** (la revue du
+  // 25 décembre 2026, `ARCHITECTURE.md` §769). Renommée au doigt, sa ligne ne
+  // se reconnaissait plus au nom, et un partenaire dicté ensuite, avec son
+  // unité, en posait une seconde à côté : la même main d'œuvre deux fois.
+  await test("un partenaire dicté après sa ligne renommée n'en pose pas une seconde", async () => {
+    const A = await sonEntreprise("partenaire-apres-sa-ligne");
+    const { journee } = await sesPartenaires(A);
+    const c = await chantierDicte(A, {
+      prestations: [{ ...base, libelle: "Taille de haie de laurier", nature: "haie", quantite: "20", unite: "ml" }],
+      dureePrevue: "2 jours",
+      tailleEquipe: "2 hommes",
+    });
+    await repondre(A, c.id, { mode: "ligne", parts: {}, retires: [] });
+    assert.ok((await appliquerPropositionPrix(A, c.id)).succes);
+    const deMainDoeuvre = async () => (await listerLignesPrix(A, c.id)).filter((l) => l.mainDoeuvre);
+    const [sienne] = await deMainDoeuvre();
+    assert.ok(sienne, "la dictée n'a pas posé sa main d'œuvre");
+    await modifierLignePrix(A, sienne.id, { libelle: "Main d’œuvre de l’équipe" });
+    await repondre(A, c.id, { mode: "ligne", parts: {}, retires: [], partenaire: { prixId: journee.id, quantite: 2 } });
+    await appliquerPropositionPrix(A, c.id);
+    assert.deepEqual(
+      (await deMainDoeuvre()).map((l) => [l.libelle, l.montant]),
+      [["Main d’œuvre de l’équipe", sienne.montant]],
+      "le partenaire dicté a posé une seconde ligne de main d'œuvre"
+    );
   });
 
   // **Son cas, par la dictée — 16 décembre 2026.** La feuille du devis comptait
