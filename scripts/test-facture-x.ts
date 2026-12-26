@@ -34,6 +34,8 @@ import {
   type FacturePourFactureX,
 } from "../src/lib/facture-x";
 import { adresseEnParties } from "../src/lib/adresses";
+import { mentionDeLaFacture } from "../src/lib/mention-de-la-facture";
+import { sousFranchise } from "../src/lib/franchise-tva";
 import { totauxAvecReduction } from "../src/lib/reduction-devis";
 import { inflateSync } from "node:zlib";
 import { PDFArray, PDFDict, PDFDocument, PDFName, PDFRawStream, StandardFonts, type PDFRef } from "pdf-lib";
@@ -59,9 +61,19 @@ async function ok(nom: string, fn: () => void | Promise<void>) {
   console.log(`  ✓ ${nom}`);
 }
 
-const MENTION =
-  "En cas de retard de paiement, une pénalité au taux de trois fois le taux d'intérêt légal est exigible, " +
-  "ainsi qu'une indemnité forfaitaire pour frais de recouvrement de 40 €. Pas d'escompte pour paiement anticipé.";
+const MENTION = mentionDeLaFacture({ acheteur: "entreprise", autoliquidation: false, franchise: false, dateEmission: "2026-11-04" }).notes;
+/**
+ * Les notes qu'une entreprise reçoit pour CETTE facture : la sous-traitance et
+ * la franchise y ajoutent leur mention de TVA, une note sans code que les
+ * contrôleurs doivent voir aussi (revue du 26 décembre 2026).
+ */
+const notesDe = (f: FacturePourFactureX) =>
+  mentionDeLaFacture({
+    acheteur: "entreprise",
+    autoliquidation: Boolean(f.autoliquidation),
+    franchise: !f.autoliquidation && sousFranchise(f.regimeTva ?? null, f.tauxTva),
+    dateEmission: f.dateEmission,
+  }).notes;
 
 /** Une facture dont les totaux sortent de la règle commune, comme `donneesFacture`. */
 function facture(partiel: Partial<FacturePourFactureX> & Pick<FacturePourFactureX, "lignes">): FacturePourFactureX {
@@ -199,6 +211,46 @@ await ok("la franchise porte la phrase du JOUR de la facture, la même que son p
   assert.doesNotMatch(de2027, /293 B/);
 });
 
+await ok("la phrase imprimée reste celle d'avant, au caractère près", () => {
+  // Une facture émise est archivée, mais son exemplaire acquitté se refait sur
+  // ce texte : il doit dire ce que disait l'original (26 décembre 2026).
+  const phrase = (acheteur: "entreprise" | "public" | "particulier", autoliquidation = false, franchise = false) =>
+    mentionDeLaFacture({ acheteur, autoliquidation, franchise, dateEmission: "2026-11-04" }).phrase;
+  assert.equal(
+    phrase("entreprise"),
+    "En cas de retard de paiement, une pénalité au taux de trois fois le taux d'intérêt légal est exigible, " +
+      "ainsi qu'une indemnité forfaitaire pour frais de recouvrement de 40 €. Pas d'escompte pour paiement anticipé."
+  );
+  assert.equal(
+    phrase("particulier"),
+    "En cas de retard de paiement, une pénalité au taux de trois fois le taux d'intérêt légal est exigible. " +
+      "Pas d'escompte pour paiement anticipé."
+  );
+  assert.equal(
+    phrase("public"),
+    "En cas de retard de paiement, intérêts moratoires au taux de la BCE majoré de 8 points, " +
+      "et indemnité forfaitaire pour frais de recouvrement de 40 €. Pas d'escompte pour paiement anticipé."
+  );
+  assert.match(phrase("entreprise", true, true), /anticipé\. Autoliquidation : TVA due par le preneur, article 283-2 nonies du CGI\.$/);
+  assert.match(phrase("particulier", false, true), /anticipé\. TVA non applicable, art\. 293 B du CGI\.$/);
+});
+
+await ok("pénalités, 40 € et escompte partent chacun dans sa note codée (BR-FR-05)", () => {
+  const r = xmlFactureX(CAS["un-taux"], MENTION);
+  assert.ok(r.ok);
+  const xml = (r as { xml: string }).xml;
+  const franchise = xmlFactureX(CAS.franchise, notesDe(CAS.franchise));
+  assert.ok(franchise.ok);
+  assert.match((franchise as { xml: string }).xml, /<ram:IncludedNote><ram:Content>TVA non applicable, art\. 293 B du CGI\.<\/ram:Content><\/ram:IncludedNote>/);
+  for (const code of ["PMD", "PMT", "AAB"]) {
+    assert.equal(xml.split(`<ram:SubjectCode>${code}</ram:SubjectCode>`).length - 1, 1, `${code} absent ou doublé`);
+  }
+  assert.match(xml, /<ram:Content>En cas de retard de paiement, une indemnité forfaitaire pour frais de recouvrement de 40 € est due\.<\/ram:Content><ram:SubjectCode>PMT<\/ram:SubjectCode>/);
+  // Un particulier ne doit pas les 40 € : la note n'existe pas pour lui.
+  const particulier = mentionDeLaFacture({ acheteur: "particulier", autoliquidation: false, franchise: false, dateEmission: "2026-11-04" });
+  assert.deepEqual(particulier.notes.map((n) => n.code), ["PMD", "AAB"]);
+});
+
 console.log("\nLes contrôleurs officiels");
 const dossier = mkdtempSync(path.join(os.tmpdir(), "facture-x-"));
 
@@ -224,7 +276,7 @@ function controler(fichiers: Record<string, string>): Map<string, string[]> {
 
 const fichiers: Record<string, string> = {};
 for (const [nom, f] of Object.entries(CAS)) {
-  const r = xmlFactureX(f, MENTION);
+  const r = xmlFactureX(f, notesDe(f));
   assert.ok(r.ok, `${nom} : ${(r as { raison?: string }).raison}`);
   fichiers[`${nom}.xml`] = (r as { xml: string }).xml;
 }

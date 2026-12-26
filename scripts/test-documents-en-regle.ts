@@ -293,7 +293,18 @@ cas("le devis d'un particulier exige le téléphone et le courriel ; en sous-tra
 cas("les 40 € ne se réclament qu'à un client professionnel", () => {
   const c = lireConditions({ rappelerPenalites: true });
   assert.ok(!lignesConditionsDevis(c).some((l) => l.includes("40 €")), "réclamés à un particulier");
-  assert.ok(lignesConditionsDevis(c, undefined, undefined, true).some((l) => l.includes("40 €")));
+  assert.ok(lignesConditionsDevis(c, undefined, undefined, "entreprise").some((l) => l.includes("40 €")));
+});
+
+cas("le devis d'une mairie annonce le taux de la commande publique, comme sa facture", () => {
+  // Revue du 26 décembre 2026 : il lui annonçait « trois fois le taux d'intérêt
+  // légal », le taux des entreprises.
+  const c = lireConditions({ rappelerPenalites: true });
+  const rappel = lignesConditionsDevis(c, undefined, undefined, "public").find((l) => l.startsWith("En cas de retard"));
+  assert.ok(rappel);
+  assert.match(rappel, /BCE majoré de 8 points/);
+  assert.match(rappel, /40 €/);
+  assert.doesNotMatch(rappel, /trois fois le taux/);
 });
 
 cas("les conditions d'origine ne portent plus les quatre clauses contraires au droit", () => {

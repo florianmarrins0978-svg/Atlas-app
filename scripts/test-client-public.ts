@@ -2,19 +2,20 @@ import assert from "node:assert/strict";
 import {
   avecCivilite,
   estUneEntreprise,
-  estUnClientProfessionnel,
+  categorieDuClient,
   estUnClientPublic,
   PASTILLES_CIVILITE,
 } from "../src/lib/civilite";
 import {
   DELAI_MAX_PUBLIC_JOURS,
-  MENTION_RETARD_PUBLIC,
   delaiDePaiement,
   echeanceMaxJours,
   lignesChorus,
   referenceChorusLue,
 } from "../src/lib/facture-publique";
 import { ECHEANCE_MAX_JOURS, validerEcheance } from "../src/lib/echeance-facture";
+import { mentionDeLaFacture } from "../src/lib/mention-de-la-facture";
+import { lignesConditionsDevis, lireConditions } from "../src/lib/conditions-documents";
 
 // **FACTURER UNE MAIRIE** — ses choix du 22 octobre 2026
 // (`appli/facture-mairie-chorus.html`).
@@ -99,11 +100,19 @@ cas("un client public n'est pas une entreprise : pas de sous-traitance, pas de �
 });
 
 cas("un client public reste un client professionnel : les 40 € de son devis ne disparaissent pas", () => {
-  assert.equal(estUnClientProfessionnel("Mairie de Rezé", null), true);
-  assert.equal(estUnClientProfessionnel("Jardins du Bourg", "public"), true);
-  assert.equal(estUnClientProfessionnel("SARL Untel", null), true);
-  assert.equal(estUnClientProfessionnel("Martins", null), false);
-  assert.equal(estUnClientProfessionnel("Mairie de Rezé", "mme"), false, "son choix « Mme » prime");
+  // Sortir les mairies des entreprises (22 octobre 2026) ne doit pas retirer
+  // les 40 € de leurs devis ; depuis le 26 décembre, le devis lit la catégorie.
+  assert.equal(categorieDuClient("Mairie de Rezé", null), "public");
+  assert.equal(categorieDuClient("Jardins du Bourg", "public"), "public");
+  assert.equal(categorieDuClient("SARL Untel", null), "entreprise");
+  assert.equal(categorieDuClient("Martins", null), "particulier");
+  assert.equal(categorieDuClient("Mairie de Rezé", "mme"), "particulier", "son choix « Mme » prime");
+  const c = lireConditions({ rappelerPenalites: true });
+  const rappel = (nom: string) =>
+    lignesConditionsDevis(c, undefined, undefined, categorieDuClient(nom, null)).find((l) => l.startsWith("En cas de retard")) ?? "";
+  assert.match(rappel("Mairie de Rezé"), /40 €/);
+  assert.match(rappel("SARL Untel"), /40 €/);
+  assert.doesNotMatch(rappel("Martins"), /40 €/);
 });
 
 cas("son nom s'écrit seul, sans Mr ni Mme", () => {
@@ -132,9 +141,10 @@ cas("la casse se garde : Chorus Pro compare le code service à la lettre près",
 });
 
 cas("la phrase des retards est celle de la commande publique", () => {
-  assert.match(MENTION_RETARD_PUBLIC, /BCE majoré de 8 points/);
-  assert.match(MENTION_RETARD_PUBLIC, /40 €/);
-  assert.doesNotMatch(MENTION_RETARD_PUBLIC, /trois fois le taux/);
+  const { phrase } = mentionDeLaFacture({ acheteur: "public", autoliquidation: false, franchise: false, dateEmission: "2026-12-26" });
+  assert.match(phrase, /BCE majoré de 8 points/);
+  assert.match(phrase, /40 €/);
+  assert.doesNotMatch(phrase, /trois fois le taux/);
 });
 
 console.log("\nSon échéance");

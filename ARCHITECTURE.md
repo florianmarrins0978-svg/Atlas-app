@@ -6703,7 +6703,7 @@ juridique ou moral ou de dysfonctionnement à l'appli »*.
 
 | Porte un interrupteur | N'en portera jamais |
 |---|---|
-| Ce qui s'imprime **en plus** : acompte, durée de validité, conditions particulières, texte de bas de page, logo | Les mentions légales de la **facture** — pénalités au taux de trois fois le taux légal, indemnité forfaitaire de 40 €, franchise de l'art. 293 B quand le taux est nul (`src/server/pdf/facture-pdf.ts`) |
+| Ce qui s'imprime **en plus** : acompte, durée de validité, conditions particulières, texte de bas de page, logo | Les mentions légales de la **facture** — pénalités au taux de trois fois le taux légal, indemnité forfaitaire de 40 €, franchise de l'art. 293 B quand le taux est nul (`src/lib/mention-de-la-facture.ts`) |
 | Une notification, canal par canal | Le nom, l'adresse et le SIRET de l'émetteur |
 | Une intégration extérieure | La numérotation continue des factures (`entreprise_compteurs`) |
 | Une suggestion de l'agent | La conservation légale et les traces du RGPD |
@@ -7298,7 +7298,7 @@ d'un geste déjà fait ne devrait pas être un champ de formulaire.
 
 - La validité « 30 jours » est **écrite en dur** (`devis-pdf.ts`, constante
   `VALIDITE`).
-- Les mentions de la facture sont **en dur** (`facture-pdf.ts`), et c'est bien.
+- Les mentions de la facture sont **en dur** (`src/lib/mention-de-la-facture.ts` depuis le 26 décembre 2026), et c'est bien.
 - Il n'existe qu'**un seul champ libre**, `conditionsPaiement` — tout ce qu'il
   demande y tiendrait en vrac, ce qu'il refuse explicitement.
 - **Aucune image n'est posée dans le PDF** : `document-commun.ts` n'écrit que du
@@ -35721,7 +35721,7 @@ recevoir.
 |---|---|
 | sa liste, ses cases, son bouton | `categorieDuClient`, `casesDuClient`, `estUnClientPublic` |
 | la sous-traitance | `estUneEntreprise`, qui dit **non** à un client public |
-| les 40 € de frais de recouvrement | `estUnClientProfessionnel` : entreprise OU public |
+| les 40 € de frais de recouvrement | `categorieDuClient` : entreprise OU public (`lignesConditionsDevis`, `mentionDeLaFacture`) |
 
 **La troisième ligne est celle qu'on aurait oubliée.** Les 40 € se décidaient
 par « entreprise ou non » : sortir les mairies des entreprises les aurait
@@ -35743,7 +35743,7 @@ grisé sans téléphone ni e-mail, et laissait la facture d'une mairie impossibl
 à arrêter.
 
 **Ce qui n'est pas tenu par un texte lu** : la phrase des retards
-(`MENTION_RETARD_PUBLIC`, BCE + 8 points et 40 €) vient de sources
+(`PENALITE_PUBLIQUE` de `src/lib/mention-de-la-facture.ts`, BCE + 8 points et 40 €) vient de sources
 concordantes, pas de l'article R2192-31 lui-même. À faire confirmer.
 
 ## §487 : Le Filtre des clients cherche un MOIS, et montre la pièce de ce mois
@@ -36988,7 +36988,7 @@ Contrôles : `test-feuille-main-oeuvre` (pur : la quantité à la journée, l'he
 
 **Qui juge.** `scripts/test-facture-x.ts` : le schéma CII D16B et les règles EN 16931 de la Commission européenne (ConnectingEurope/eInvoicing-EN16931, commit fixé, Saxon HE), puis veraPDF 3b ; un XML aux totaux faussés doit rendre BR-CO-15, la facture verrouillée d'aujourd'hui doit échouer à veraPDF. Les outils vivent hors du dépôt, dans `~/.cache/atlas-facture-x` (`scripts/_outils-facture-x.ts`) ; sans Java, la suite ne mesure rien et le dit, et Maven et git ne sont exigés qu'au premier remplissage du cache. La sauvegarde téléchargeable emporte la liaison et les transmissions, jamais le secret (`test-export-entreprise.ts`). `scripts/test-facture-x-emission-db.ts` joue l'émission en base, sous `atlas_app`.
 
-**Ce qui n'est pas vérifié** : les règles françaises que XP Z12-012 ajoute à l'EN 16931 (adresse électronique, catégorie de l'opération, SIREN du client exigé). Elles ne sont pas publiques ici ; la plateforme les contrôlera.
+**Les règles françaises** que XP Z12-012 ajoute à l'EN 16931 (fichiers de la FNFE) : jouées le 26 décembre 2026 par le validateur public de Super PDP (`docs/facture-electronique-plateforme-comprise.md`). BR-FR-05 est tenue depuis : pénalités, 40 € et escompte partent chacun dans sa note codée, PMD, PMT et AAB (`src/lib/mention-de-la-facture.ts`). Restent ouvertes BR-FR-08, le cadre de facturation (BT-23), et BR-FR-12, l'adresse électronique de l'acheteur (BT-49). Elles ne sont pas encore jouées par `scripts/test-facture-x.ts`.
 
 **Le branchement, codé le 5 novembre (« code tout »).**
 

@@ -69,7 +69,7 @@ cas("c'est une Factur-X que le code du lot Factur-X accepte", () => {
   const r = fabriquer();
   assert.ok(r.ok);
   if (!r.ok) return;
-  const x = xmlFactureX(r.donnees, mentionLegaleFacture(r.donnees));
+  const x = xmlFactureX(r.donnees, mentionLegaleFacture(r.donnees).notes);
   assert.ok(x.ok, x.ok ? "" : `refusée : ${x.raison}`);
   if (!x.ok) return;
   assert.match(x.xml, /<ram:GrandTotalAmount>46\.80<\/ram:GrandTotalAmount>/);

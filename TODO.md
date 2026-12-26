@@ -4365,7 +4365,8 @@ pour un particulier et une mairie. **Rien n'est codé.** Reste, dans l'ordre :
 1. ~~**le lot Factur-X**~~ **CODÉ LE 5 NOVEMBRE** (branche `lot/facture-x`,
    `ARCHITECTURE.md` §555) : une entreprise reçoit une Factur-X, jugée par les
    règles EN 16931 officielles et veraPDF. Reste dans ce lot : les règles
-   françaises de XP Z12-012, non vérifiables ici ; et le rappel au patron que
+   françaises de XP Z12-012 (BT-23 et BT-49, voir « la Factur-X échoue sur 5
+   règles françaises », plus bas ; BR-FR-05 tenue le 26 décembre 2026) ; et le rappel au patron que
    **son adresse dans Mon entreprise doit porter le code postal**, sinon la
    facture repart en PDF ordinaire (journalisé, pas affiché) ;
 2. ~~**le branchement**~~ **CODÉ LE 5 NOVEMBRE** (`ARCHITECTURE.md` §555,
@@ -4468,10 +4469,21 @@ pour un particulier et une mairie. **Rien n'est codé.** Reste, dans l'ordre :
      entreprise ni la réception (la portabilité la retirerait de Pennylane) ;
    - **la Factur-X échoue sur 5 règles françaises** (26 décembre 2026,
      `docs/facture-electronique-plateforme-comprise.md`, « La Factur-X de
-     Cause devant les règles françaises ») : trois notes codées à couper
-     (sans choix), le cadre de facturation BT-23 et l'adresse de l'acheteur
-     BT-49 (à lui). Le lot « Super PDP en test » commence par là : sans
-     elles, la plateforme refuse la facture ;
+     Cause devant les règles françaises ») : ~~trois notes codées à couper~~
+     **faites le 26 décembre** (`docs/lot-notes-codees-factur-x.md`) ; restent
+     le cadre de facturation BT-23 (sa décision : *« Le choix, c'est seulement
+     des prestations ou des ventes de biens. Ou les deux »*, un réglage de
+     Mon entreprise, planche d'abord) et l'adresse de l'acheteur BT-49 (sa
+     décision A : demandée à l'annuaire depuis le SIRET, sans case). Sans
+     elles, la plateforme refuse la facture. Et les règles françaises
+     (fichiers de la FNFE, fnfe-mpe.org) ne sont pas encore jouées par
+     `scripts/test-facture-x.ts` ;
+   - **le rappel des pénalités sur le devis n'a pas les mots de la facture**
+     pour une entreprise et un particulier (« pénalités au taux de… » contre
+     « une pénalité au taux de… est exigible », `lignesConditionsDevis`) :
+     le commentaire disait « mot pour mot ». Seul le taux d'une mairie est
+     aligné (26 décembre 2026). Aligner les mots change le devis de tous :
+     à lui ;
    - **assurance RC pro et cyber** (projet Dattak par Assur'Up, reçu le
      26 novembre, valable jusqu'au 23 février 2027) : 833,81 € TTC par an,
      plafond 250 000 € toutes garanties confondues, franchise 1 000 €. Ses

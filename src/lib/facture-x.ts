@@ -6,6 +6,7 @@ import { MENTION_AUTOLIQUIDATION } from "./autoliquidation";
 import { uniteAdmise } from "./unite-de-ligne";
 import { adresseEnParties } from "./adresses";
 import { refusDesReglementsAuDelaDuTotal, totalRecu } from "./acomptes-facture";
+import type { NoteDeFacture } from "./mention-de-la-facture";
 
 /**
  * LE FICHIER XML D'UNE FACTURE-X, écrit depuis la facture d'Atlas.
@@ -26,12 +27,14 @@ import { refusDesReglementsAuDelaDuTotal, totalRecu } from "./acomptes-facture";
  * §3) : un numéro de TVA absent, une adresse sans code postal, une TVA à 0 %
  * sans motif. Le refus porte la phrase qu'on montrera au patron.
  *
- * **Ce qu'elle ne vérifie PAS, et il faut le dire** : les règles propres à la
- * France que la norme XP Z12-012 ajoute à l'EN 16931 (SIREN du client exigé,
- * adresse électronique, catégorie de l'opération). Elles ne sont pas
- * publiques ici ; la plateforme les contrôlera, et un refus reviendra avec sa
- * raison. Les règles européennes, elles, sont jouées par
- * `scripts/test-facture-x.ts` avec les fichiers officiels.
+ * **Les règles propres à la France**, que la norme XP Z12-012 ajoute à
+ * l'EN 16931 : jouées le 26 décembre 2026 par le validateur public de Super
+ * PDP. Les notes codées de BR-FR-05 sont tenues (`mentionDeLaFacture`) ; le
+ * cadre de facturation (BT-23) et l'adresse électronique de l'acheteur (BT-49)
+ * manquent encore, et une plateforme refuserait la facture
+ * (`docs/facture-electronique-plateforme-comprise.md`). Les règles
+ * européennes sont jouées par `scripts/test-facture-x.ts` avec les fichiers
+ * officiels ; les françaises n'y sont pas encore.
  */
 
 export type LigneFactureX = {
@@ -158,7 +161,12 @@ function adresseXml(a: { ligne: string; codePostal: string; ville: string }): st
   );
 }
 
-export function xmlFactureX(f: FacturePourFactureX, mentionLegale: string): ResultatFactureX {
+/**
+ * `notes` : la mention du bas de la facture, en notes codées
+ * (`mentionDeLaFacture`) ; la règle française BR-FR-05 veut les pénalités, les
+ * 40 € et l'escompte chacun dans la sienne.
+ */
+export function xmlFactureX(f: FacturePourFactureX, notes: readonly NoteDeFacture[]): ResultatFactureX {
   const refus = (raison: string): ResultatFactureX => ({ ok: false, raison });
 
   if (!f.lignes.length) return refus("La facture n'a aucune ligne.");
@@ -320,7 +328,6 @@ export function xmlFactureX(f: FacturePourFactureX, mentionLegale: string): Resu
       : "") +
     "</ram:ApplicableHeaderTradeAgreement>";
 
-  const mention = mentionLegale.replace(/\s+/g, " ").trim();
   const xml =
     '<?xml version="1.0" encoding="UTF-8"?>\n' +
     '<rsm:CrossIndustryInvoice xmlns:rsm="urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100"' +
@@ -334,7 +341,14 @@ export function xmlFactureX(f: FacturePourFactureX, mentionLegale: string): Resu
     `<ram:ID>${x(f.numeroCommercial)}</ram:ID>` +
     "<ram:TypeCode>380</ram:TypeCode>" +
     `<ram:IssueDateTime><udt:DateTimeString format="102">${jour102(f.dateEmission)}</udt:DateTimeString></ram:IssueDateTime>` +
-    (mention ? `<ram:IncludedNote><ram:Content>${x(mention)}</ram:Content></ram:IncludedNote>` : "") +
+    notes
+      .map(
+        (n) =>
+          `<ram:IncludedNote><ram:Content>${x(n.texte)}</ram:Content>` +
+          (n.code ? `<ram:SubjectCode>${n.code}</ram:SubjectCode>` : "") +
+          "</ram:IncludedNote>"
+      )
+      .join("") +
     "</rsm:ExchangedDocument>" +
     "<rsm:SupplyChainTradeTransaction>" +
     lignesXml.join("") +

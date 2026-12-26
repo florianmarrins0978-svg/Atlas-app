@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas — Les trois mentions de la facture en notes codées : la Factur-X passe BR-FR-05</title>
+<style>
+  :root{
+    --ground:#f5f3ee; --surface:#faf9f5; --raised:#ece9e1;
+    --ink:#1c1c1a; --ink-soft:#4a4a44; --muted:#8a8578;
+    --accent:#2f3b2f; --alert:#b5562a; --line:rgba(28,28,26,0.13);
+    --serif:Georgia,'Times New Roman',serif;
+    --sans:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --ground:#161815; --surface:#1d201c; --raised:#252924;
+      --ink:#eae7df; --ink-soft:#c2bdb1; --muted:#948f83;
+      --accent:#9fbd82; --alert:#e0885a; --line:rgba(234,231,223,0.17);
+    }
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);
+    line-height:1.65;}
+  main{max-width:44rem;margin:0 auto;padding:2.5rem 1.2rem 5rem;}
+  h1,h2,h3,h4{font-family:var(--serif);font-weight:600;line-height:1.2;
+    text-wrap:balance;margin:2rem 0 0.6rem;scroll-margin-top:1rem;}
+  h1{font-size:2rem;margin-top:0;}
+  h2{font-size:1.5rem;padding-top:1.2rem;border-top:1px solid var(--line);}
+  h3{font-size:1.12rem;}
+  h4{font-size:1rem;}
+  p{margin:0 0 0.9rem;}
+  a{color:var(--accent);text-underline-offset:3px;}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px;}
+  ul,ol{margin:0 0 1rem;padding-left:1.3rem;}
+  li{margin-bottom:0.4rem;}
+  li::marker{color:var(--muted);}
+  /* Le sommaire : des cibles larges, confortables au doigt sur téléphone. */
+  ol li a{display:inline-block;padding:0.15rem 0;}
+  blockquote{margin:1rem 0;padding:0.85rem 1.05rem;background:var(--raised);
+    border-left:3px solid var(--accent);border-radius:0 10px 10px 0;color:var(--ink-soft);}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:0.87em;
+    background:var(--raised);padding:0.1rem 0.35rem;border-radius:5px;}
+  hr{border:0;border-top:1px solid var(--line);margin:2rem 0;}
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;
+    background:var(--surface);margin:0 0 1.2rem;}
+  table{border-collapse:collapse;width:100%;font-size:0.92rem;min-width:22rem;}
+  th,td{text-align:left;padding:0.55rem 0.8rem;border-bottom:1px solid var(--line);
+    vertical-align:top;}
+  th{font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;
+    color:var(--muted);white-space:nowrap;}
+  tr:last-child td{border-bottom:none;}
+  .retour{display:inline-block;font-size:0.76rem;color:var(--muted);
+    text-decoration:none;margin:-0.3rem 0 1rem;}
+  .retour:hover{color:var(--accent);text-decoration:underline;}
+</style>
+</head>
+<body>
+<main>
+<h1 id="les-trois-mentions-de-la-facture-en-notes-codées--la-factur-x-passe-br-fr-05">Les trois mentions de la facture en notes codées : la Factur-X passe BR-FR-05</h1>
+<h2 id="le-verdict">Le verdict</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Point</th>
+<th>Verdict</th>
+<th>Ce qui le fonde</th>
+</tr></thead><tbody>
+<tr>
+<td>Pénalités, 40 € et escompte : chacun sa note codée (PMD, PMT, AAB)</td>
+<td><strong>fait</strong></td>
+<td><code>src/lib/mention-de-la-facture.ts</code>, <code>src/lib/facture-x.ts</code> (les <code>IncludedNote</code>) ; validateur de Super PDP rejoué sur trois factures : BR-FR-05 ne sort plus</td>
+</tr>
+<tr>
+<td>Le texte imprimé sur ses factures ne change pas</td>
+<td><strong>tenu</strong></td>
+<td><code>scripts/test-facture-x.ts</code>, « la phrase imprimée reste celle d'avant, au caractère près », pour une entreprise, un particulier et une mairie ; <code>scripts/test-identite-entreprise.ts</code> par le PDF lui-même</td>
+</tr>
+<tr>
+<td>Le devis d'une mairie annonçait le taux des entreprises</td>
+<td><strong>corrigé</strong> (trouvé par la revue)</td>
+<td><code>src/lib/conditions-documents.ts</code> : le rappel lit la catégorie du client ; <code>scripts/test-documents-en-regle.ts</code>, <code>scripts/test-client-public.ts</code></td>
+</tr>
+<tr>
+<td>Le cadre de facturation (BT-23)</td>
+<td><strong>pas fait</strong> : sa décision est prise, la planche d'abord</td>
+<td><code>docs/facture-electronique-plateforme-comprise.md</code></td>
+</tr>
+<tr>
+<td>L'adresse électronique du client (BT-49)</td>
+<td><strong>pas fait</strong> : sa décision A (l'annuaire, sans case) demande l'annuaire du bac à sable</td>
+<td>même document</td>
+</tr>
+</tbody></table></div>
+<p>Une plateforme refuse encore toute facture de Cause, pour BT-23 et BT-49 seulement.</p>
+<h2 id="ce-qui-se-passait">Ce qui se passait</h2>
+<p>Le validateur public de Super PDP (<code>POST https://api.superpdp.tech/v1.beta/validation_reports</code>) a jugé une facture fictive fabriquée par <code>xmlFactureX</code> : 64 règles européennes vertes, 5 règles françaises rouges. Trois venaient d'une seule cause. La mention du bas de la facture partait en une note sans code, alors que la règle BR-FR-05 veut les pénalités (PMD), l'indemnité de 40 € (PMT) et l'escompte (AAB) chacun dans sa note, avec son code.</p>
+<h2 id="la-correction">La correction</h2>
+<ul>
+<li><strong>Une seule source, deux formes.</strong> <code>mentionDeLaFacture</code> (<code>src/lib/mention-de-la-facture.ts</code>) compose, avec les mêmes morceaux, la phrase du papier et les notes codées. La phrase reste celle d'avant au caractère près : une facture émise est archivée, mais son exemplaire acquitté se refait plus tard sur ce texte.</li>
+<li><code>mentionLegaleFacture</code> (<code>src/server/pdf/facture-pdf.ts</code>) ne fait plus que trier le client et appeler la règle. Elle rend la phrase au PDF (facture et facture d'acompte), et les notes à <code>fabriquerFactureX</code>.</li>
+<li>Le tri du client passe par <code>categorieDuClient</code> (<code>src/lib/civilite.ts</code>), qui existait déjà.</li>
+<li>La sous-traitance et la franchise ajoutent leur mention de TVA en note sans code. Le validateur l'accepte.</li>
+</ul>
+<p><strong>Ce que la correction a supprimé</strong> :</p>
+<ul>
+<li><code>MENTION_RETARD_PUBLIC</code> (<code>src/lib/facture-publique.ts</code>) : la phrase d'une mairie se compose maintenant de <code>PENALITE_PUBLIQUE</code>.</li>
+<li><code>estUnClientProfessionnel</code> (<code>src/lib/civilite.ts</code>) : ses deux appelants lisent la catégorie. Son test garde son intention dans <code>scripts/test-client-public.ts</code> (les 40 € d'une mairie ne disparaissent pas).</li>
+<li>La note unique sans code de la Factur-X.</li>
+<li>Le commentaire de <code>facture-x.ts</code> qui disait les règles françaises « pas publiques ici ».</li>
+</ul>
+<h2 id="ce-qui-a-été-fait-autrement-et-pourquoi">Ce qui a été fait autrement, et pourquoi</h2>
+<ul>
+<li><strong>Le texte imprimé n'a pas été réécrit en trois phrases.</strong> Trois phrases indépendantes auraient répété « En cas de retard de paiement » sur le papier, ou changé l'exemplaire acquitté d'une facture déjà émise. Les notes codées ont donc leurs propres phrases, composées des mêmes morceaux.</li>
+<li><strong>Le rappel du devis garde ses mots pour une entreprise et un particulier</strong> (« pénalités au taux de… » contre « une pénalité au taux de… est exigible » sur la facture). Les aligner changerait le devis de tous les artisans : c'est à lui de le décider (<code>TODO.md</code>). Seul le taux d'une mairie est aligné, parce qu'il était faux.</li>
+</ul>
+<h2 id="la-demande">La demande</h2>
+<blockquote>Le choix, c'est seulement des prestations ou des ventes de biens. Ou les deux. Il n'y a pas d'autre choix possible.</blockquote>
+<blockquote>Descision 2 ok pour la À</blockquote>
+<p>Et, pour ce lot, la partie que ma réponse précédente lui annonçait sans choix à faire : <em>« Trois mentions mal rangées […] Le texte est déjà sur tes factures, mais en une seule phrase ; la plateforme veut trois notes séparées, avec chacune son code. Je corrige, rien à décider. »</em></p>
+<h2 id="les-inventaires">Les inventaires</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Liste</th>
+<th>Commande qui l'a tirée du code</th>
+<th>Nombre</th>
+</tr></thead><tbody>
+<tr>
+<td>fichiers du code et de la doc touchés par la correction</td>
+<td><code>git diff --cached --name-only</code> (avant ce document)</td>
+<td>20</td>
+</tr>
+<tr>
+<td>écrans atteints</td>
+<td><code>node scripts/dire-le-niveau.mjs</code> (« Écrans atteints »)</td>
+<td>88</td>
+</tr>
+<tr>
+<td>appelants de <code>mentionLegaleFacture</code></td>
+<td><code>grep -rn 'mentionLegaleFacture(' src/ scripts/</code></td>
+<td>5</td>
+</tr>
+<tr>
+<td>appelants de <code>xmlFactureX</code></td>
+<td><code>grep -rn 'xmlFactureX(' src/ scripts/</code></td>
+<td>8</td>
+</tr>
+<tr>
+<td>appelants de <code>lignesConditionsDevis</code></td>
+<td><code>grep -rn 'lignesConditionsDevis(' src/ scripts/</code></td>
+<td>22</td>
+</tr>
+<tr>
+<td>rédactions de « trois fois le taux » restant dans <code>src/</code></td>
+<td><code>grep -rn 'trois fois le taux' src/</code></td>
+<td>6 (deux commentaires, la règle de la facture, les deux phrases du devis, les conditions générales)</td>
+</tr>
+<tr>
+<td>fabriques de notes dans un XML</td>
+<td><code>grep -rn 'IncludedNote' src/</code></td>
+<td>2 lignes, une seule fabrique (<code>facture-x.ts</code>)</td>
+</tr>
+<tr>
+<td><code>estUnClientProfessionnel</code> restant</td>
+<td><code>grep -rn 'estUnClientProfessionnel' src/ scripts/</code></td>
+<td>0</td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-que-chaque-modification-peut-casser-ailleurs">Ce que chaque modification peut casser ailleurs</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Modification</th>
+<th>Le même défaut ailleurs</th>
+<th>Qui emploie ce qui a été touché</th>
+<th>Ce qui y a été joué (la suite, ou « pas vérifié »)</th>
+</tr></thead><tbody>
+<tr>
+<td><code>xmlFactureX</code> prend des notes codées</td>
+<td><code>grep -rn 'IncludedNote' src/</code> : 1 fabrique</td>
+<td><code>fabriquerFactureX</code>, l'émission vers une plateforme (<code>factures.ts</code>), la facture de Cause (<code>factures-atlas.ts</code>)</td>
+<td><code>test-facture-x</code> (20 verts, dont les contrôleurs EN 16931 sur les cinq cas avec leurs vraies notes, et veraPDF), <code>test-facture-atlas</code> (7 verts) ; validateur de Super PDP sur trois factures</td>
+</tr>
+<tr>
+<td>La phrase du PDF vient de <code>mentionDeLaFacture</code></td>
+<td><code>grep -rn 'trois fois le taux' src/</code> : 6</td>
+<td>facture et facture d'acompte (<code>facture-pdf.ts</code>)</td>
+<td><code>test-identite-entreprise</code> (10 verts, par le PDF, mairie et acompte compris), <code>test-facture-pdf</code>, <code>test-papier-facture-db</code>, <code>test-facture-mairie-db</code>, <code>test-facture-sans-devis-db</code>, <code>test-documents-en-regle-db</code> ; navigateur : <code>test-facture-e2e</code>, <code>test-envoyer-la-facture-e2e</code>, <code>test-papier-facture-e2e</code>, 3 sur 3</td>
+</tr>
+<tr>
+<td>Le rappel du devis lit la catégorie du client</td>
+<td><code>grep -rn 'estUnClientProfessionnel' src/ scripts/</code> : 0</td>
+<td>le PDF du devis (<code>devis-pdf.ts</code>), l'écran du devis complet (<code>DevisCompletClient.tsx</code>)</td>
+<td><code>test-conditions-documents</code>, <code>test-conditions-sur-le-devis</code>, <code>test-acomptes-devis</code>, <code>test-ce-que-le-devis-dira</code>, <code>test-accord</code>, <code>test-papier-devis-facture</code>, <code>test-lecture-allure-devis</code>, <code>test-planche-b-devis</code>, <code>test-documents-en-regle</code>, <code>test-client-public</code> ; navigateur : <code>test-devis-complet-e2e</code>, <code>test-devis-papier-e2e</code>, 2 sur 2 (avec <code>test-facture-e2e</code>, 3 sur 3). <strong>L'écran du devis d'une mairie n'a pas été regardé</strong> (<code>npm run voir</code>)</td>
+</tr>
+<tr>
+<td><code>MENTION_RETARD_PUBLIC</code> et <code>estUnClientProfessionnel</code> supprimés</td>
+<td><code>grep -rn 'MENTION_RETARD_PUBLIC' src/ scripts/</code> : 0</td>
+<td>leurs renvois dans <code>ARCHITECTURE.md</code> et <code>docs/facture-mairie-chorus.md</code>, corrigés</td>
+<td><code>npx tsc --noEmit</code> : 0 erreur ; <code>test-pas-de-code-mort</code>, <code>test-pas-de-doublon</code>, <code>test-couches</code>, <code>test-pas-de-pansement</code>, <code>test-nom-cause</code>, <code>test-aucune-fleche</code> verts</td>
+</tr>
+</tbody></table></div>
+<p><code>scripts/garde-tirets.mjs</code> et <code>scripts/garde-doublons.mjs</code> ont rendu <code>{}</code> sur chacun des cinq fichiers de code touchés, donnés comme une écriture. La garde des tirets ne couvre pas <code>src/lib/</code> : elle n'a pas refusé un point médian écrit exprès dans un faux fichier de <code>src/lib/</code>. Les phrases neuves ont été relues à la main : ni point médian, ni tiret entre deux mots.</p>
+<h2 id="la-revue-indépendante">La revue indépendante</h2>
+<p>Le skill <code>revue-des-oublis</code>, sur le diff avant ce document : onze trouvailles.</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Ce qu'elle a cherché</th>
+<th>Ce qu'elle a trouvé</th>
+<th>Ce que la session en a fait, et ce qu'elle a lu pour le dire</th>
+</tr></thead><tbody>
+<tr>
+<td>un doublon du nom et du calcul : <code>git grep -n '"particulier"' -- src/lib src/server</code></td>
+<td><code>Acheteur</code> et le tri de <code>facture-pdf.ts</code> refaisaient <code>CategorieClient</code> et <code>categorieDuClient</code> (<code>src/lib/civilite.ts:353</code> et <code>:355</code>)</td>
+<td><strong>corrigé</strong> : <code>src/lib/mention-de-la-facture.ts:46</code> prend <code>CategorieClient</code>, <code>src/server/pdf/facture-pdf.ts:80</code> appelle <code>categorieDuClient</code></td>
+</tr>
+<tr>
+<td>la demande, phrase par phrase : <code>grep -n -i 'fnfe|BR-FR' scripts/_outils-facture-x.ts</code> (rien), <code>sed -n 9,15p scripts/test-facture-x.ts</code></td>
+<td>les règles françaises ne sont prouvées que par un comptage de chaînes</td>
+<td><strong>en partie</strong> : validateur de Super PDP rejoué après la correction, <code>curl -X POST -F file=@&lt;cas&gt;.xml https://api.superpdp.tech/v1.beta/validation_reports</code> sur trois cas, seules BR-FR-08 et BR-FR-12 sortent. Les fichiers de la FNFE manquent : <code>curl https://fnfe-mpe.org/ressources/</code> rend « CONNECT tunnel failed, response 403 » ; ouvert dans <code>TODO.md:4473</code></td>
+</tr>
+<tr>
+<td>la note sans code : <code>grep -n 'autoliquidation|regimeTva|xmlFactureX(' scripts/test-facture-x.ts</code></td>
+<td>les cas sous-traitance et franchise partaient sans leur mention de TVA</td>
+<td><strong>corrigé</strong> : <code>scripts/test-facture-x.ts:70</code> (<code>notesDe</code>) donne à chaque cas ses vraies notes, <code>:244</code> regarde la note de la franchise ; <code>npx tsx scripts/test-facture-x.ts</code> : 20 verts</td>
+</tr>
+<tr>
+<td>le document de retour : <code>git status --porcelain --untracked-files=all | grep 'docs/lot-'</code></td>
+<td>absent</td>
+<td><strong>corrigé</strong> : ce document, contrôlé par <code>manquesDuDocument</code> (<code>scripts/_document-de-retour.mjs:156</code>)</td>
+</tr>
+<tr>
+<td>le CHANGELOG : <code>git diff --cached --stat | grep CHANGELOG</code></td>
+<td>pas d'entrée pour la correction</td>
+<td><strong>corrigé</strong> : <code>CHANGELOG.md:9</code>, en tête de « 2026-12-26 »</td>
+</tr>
+<tr>
+<td><code>TODO.md</code> et la page de la décision : <code>sed -n 4466,4475p TODO.md</code></td>
+<td>les trois notes encore « à couper », BT-23 et BT-49 encore « à lui »</td>
+<td><strong>corrigé</strong> : <code>TODO.md:4473</code> barre les notes et cite ses deux décisions ; le tableau de <code>docs/facture-electronique-plateforme-comprise.md</code> dit « corrigé le 26 décembre »</td>
+</tr>
+<tr>
+<td>les commentaires devenus faux : <code>sed -n 29,36p src/lib/facture-x.ts</code>, <code>sed -n 36991p ARCHITECTURE.md</code></td>
+<td>« pas publiques ici » dans <code>facture-x.ts</code>, <code>ARCHITECTURE.md</code> §555 et <code>TODO.md</code></td>
+<td><strong>corrigé</strong> : <code>src/lib/facture-x.ts:30</code>, <code>ARCHITECTURE.md:36991</code>, <code>TODO.md:4367</code></td>
+</tr>
+<tr>
+<td>le même fait écrit ailleurs : <code>git grep -n "trois fois le taux" -- src</code>, <code>sed -n 231,236p src/server/pdf/devis-pdf.ts</code></td>
+<td>le rappel du devis a ses propres mots, et donnait à une mairie le taux des entreprises</td>
+<td><strong>corrigé pour la mairie</strong> : <code>src/lib/conditions-documents.ts:268</code> ; <code>npx tsx scripts/test-documents-en-regle.ts</code> : 38 verts. <strong>À lui pour les mots</strong> d'une entreprise et d'un particulier, <code>TODO.md</code></td>
+</tr>
+<tr>
+<td>un appelant sans suite : <code>grep -ln 'pénalit|40 €|escompte' scripts/<em>acompte</em></code> (rien)</td>
+<td>la facture d'acompte, et un test qui ne passe pas par le PDF</td>
+<td><strong>corrigé</strong> : <code>scripts/test-identite-entreprise.ts:179</code> compose la facture et la facture d'acompte d'une mairie et lit leur pied ; base montée : 10 verts</td>
+</tr>
+<tr>
+<td>des renvois périmés : <code>git grep -n 'facture-pdf.ts' -- ARCHITECTURE.md HANDOVER.md | grep -i mention</code></td>
+<td><code>ARCHITECTURE.md</code> (deux endroits), <code>HANDOVER.md</code>, la réserve sur R2192-31 restée dans <code>facture-publique.ts</code></td>
+<td><strong>corrigé</strong> : <code>ARCHITECTURE.md:6706</code> et <code>:7301</code>, <code>HANDOVER.md:8010</code> renvoient à <code>mention-de-la-facture.ts</code> ; la réserve est sur <code>PENALITE_PUBLIQUE</code>, <code>src/lib/mention-de-la-facture.ts:35</code></td>
+</tr>
+<tr>
+<td>les écrans : <code>npm run niveau</code></td>
+<td>aucun écran dit regardé</td>
+<td><strong>dit</strong> : aucun écran regardé (<code>npm run voir</code> non joué). Le texte imprimé ne change pas (<code>scripts/test-facture-x.ts</code>, « au caractère près ») ; seul change le rappel du devis d'une mairie, éprouvé par <code>test-documents-en-regle</code> et <code>test-devis-complet-e2e</code>, pas à l'écran</td>
+</tr>
+<tr>
+<td>ce qu'elle n'a pas pu vérifier</td>
+<td>les règles françaises sur le nouveau XML ; une note sans code ; <code>test-facture-x</code> après la correction ; <code>tsc</code></td>
+<td><strong>joué</strong> : validateur de Super PDP sur trois factures (assujettie, franchise, sous-traitance), BR-FR-05 absente, la note sans code passe ; <code>npx tsx scripts/test-facture-x.ts</code> : 20 verts ; <code>npx tsc --noEmit</code> : 0 erreur</td>
+</tr>
+</tbody></table></div>
+<h2 id="les-tests">Les tests</h2>
+<ul>
+<li><code>scripts/test-facture-x.ts</code> : 20 verts. Deux neufs : la phrase imprimée au caractère près, et les trois notes codées (avec la note de la franchise).</li>
+<li><code>scripts/test-identite-entreprise.ts</code> : 10 verts. Un neuf : une mairie, facture et acompte, par le PDF.</li>
+<li><code>scripts/test-documents-en-regle.ts</code> : 38 verts. Un neuf : le devis d'une mairie dit le taux public.</li>
+<li><code>scripts/test-client-public.ts</code> : vert, son test des 40 € réécrit sur la catégorie.</li>
+<li>Base montée (<code>source scripts/monter-base-locale.sh</code>) : <code>test-identite-entreprise</code>, <code>test-facture-mairie-db</code> (10), <code>test-documents-en-regle-db</code> (24), <code>test-papier-facture-db</code>, <code>test-facture-sans-devis-db</code> (21), <code>test-facture-d-exemple-db</code> (6), <code>test-numero-rm-sur-les-pieces-db</code> (5), <code>test-numero-tva-sur-la-facture-db</code> (4), <code>test-travaux-supplementaires-db</code> (18) : verts.</li>
+<li>Navigateur : <code>test-facture-e2e</code>, <code>test-envoyer-la-facture-e2e</code>, <code>test-papier-facture-e2e</code>, <code>test-devis-complet-e2e</code>, <code>test-devis-papier-e2e</code> : verts.</li>
+</ul>
+<h2 id="la-batterie">La batterie</h2>
+<p>Pas jouée. Niveau 3 (<code>npm run verifier:avant-livraison</code>) : elle attend son « oui », et <code>main</code> aussi.</p>
+<h2 id="la-mesure">La mesure</h2>
+<ul>
+<li>trouvé par la revue : 11</li>
+<li>trouvé par le patron après livraison : 0</li>
+</ul>
+<h2 id="ce-qui-reste-ouvert">Ce qui reste ouvert</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Point</th>
+<th>Qui le tranche</th>
+</tr></thead><tbody>
+<tr>
+<td>Le cadre de facturation (BT-23) : la planche du réglage « prestations, ventes de biens, les deux » ; d'où vient le chiffre du code ; ce que porte une facture sans fourniture chez un artisan qui répond « les deux »</td>
+<td>lui, sur la planche</td>
+</tr>
+<tr>
+<td>L'adresse du client (BT-49) depuis l'annuaire : la route de l'annuaire au bac à sable de Super PDP</td>
+<td>la session, avec ses identifiants du bac à sable</td>
+</tr>
+<tr>
+<td>Les règles françaises dans <code>scripts/test-facture-x.ts</code> (fichiers de la FNFE)</td>
+<td>fnfe-mpe.org à ouvrir pour cette session</td>
+</tr>
+<tr>
+<td>Les mots du rappel des pénalités sur le devis, pour une entreprise et un particulier</td>
+<td>lui</td>
+</tr>
+<tr>
+<td>La batterie et la poussée sur <code>main</code></td>
+<td>son « oui »</td>
+</tr>
+</tbody></table></div>
+</main>
+</body>
+</html>

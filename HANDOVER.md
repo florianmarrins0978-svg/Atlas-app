@@ -8007,7 +8007,7 @@ numérotation continue, conservation légale).
    L'acompte, le délai, les moyens de paiement, le rappel des pénalités et le
    texte de pied sont enregistrés et montrés en aperçu, mais ne s'impriment pas
    encore (`TODO.md` §0 quinvicies bis). Les mentions légales de la FACTURE
-   restent scellées en dur dans `facture-pdf.ts`, et c'est délibéré.
+   restent scellées en dur dans `src/lib/mention-de-la-facture.ts`, et c'est délibéré.
 
 **⚠ LE PREMIER JOUR D'UN ARTISAN N'A JAMAIS ÉTÉ VU.** Sa remarque du 13 août :
 *« quand l'application sera commercialisée, le devis sera vierge, et c'est avec

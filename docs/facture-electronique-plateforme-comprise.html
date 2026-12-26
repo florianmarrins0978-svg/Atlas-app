@@ -275,35 +275,35 @@
 <tr>
 <td>BR-FR-05, code PMD</td>
 <td>la note des pénalités de retard</td>
-<td>la phrase, fondue dans une seule mention (<code>mentionLegaleFacture</code>, <code>src/server/pdf/facture-pdf.ts:79</code>)</td>
-<td>personne : la couper en trois notes codées</td>
+<td>la phrase, fondue dans une seule mention (<code>mentionLegaleFacture</code>)</td>
+<td><strong>corrigé le 26 décembre</strong> : trois notes codées, la phrase imprimée inchangée (<code>src/lib/mention-de-la-facture.ts</code>, <code>docs/lot-notes-codees-factur-x.md</code>)</td>
 </tr>
 <tr>
 <td>BR-FR-05, code PMT</td>
 <td>la note des 40 € de frais de recouvrement</td>
 <td>la même phrase</td>
-<td>personne</td>
+<td><strong>corrigé le 26 décembre</strong></td>
 </tr>
 <tr>
 <td>BR-FR-05, code AAB</td>
 <td>la note de l'escompte</td>
 <td>la même phrase</td>
-<td>personne</td>
+<td><strong>corrigé le 26 décembre</strong></td>
 </tr>
 <tr>
 <td>BR-FR-08, BT-23</td>
-<td>le cadre de facturation (B1 biens, S1 services, M1 les deux, et leurs variantes)</td>
+<td>le cadre de facturation : sa lettre dit la catégorie (B biens, S services, M les deux), son chiffre la situation de la facture ; la table officielle des chiffres n'a pas été lue ici</td>
 <td>rien : aucune trace de la catégorie de l'opération dans <code>src/</code></td>
-<td><strong>lui</strong> : un réglage, pas un choix fait sur son cas (<code>CLAUDE.md</code> §3)</td>
+<td><strong>tranché le 26 décembre</strong> : <em>« Le choix, c'est seulement des prestations ou des ventes de biens. Ou les deux »</em> ; un réglage de l'entreprise (choix A recommandé, non contredit), planche d'abord. Ouvert : d'où vient le chiffre, et ce qu'une facture sans fourniture porte chez un artisan qui répond « les deux »</td>
 </tr>
 <tr>
 <td>BR-FR-12, BT-49</td>
 <td>l'adresse électronique de l'acheteur</td>
 <td>le SIRET du client, d'où se tire le SIREN</td>
-<td><strong>lui</strong> pour la case : au bac à sable, l'adresse de Tricatel n'est pas un SIREN (<code>315143296_…</code>), et un vrai client peut en avoir une autre</td>
+<td><strong>tranché le 26 décembre</strong> (<em>« Décision 2 ok pour la A »</em>) : Cause la demande à l'annuaire à partir du SIRET, sans case ; au bac à sable, l'adresse de Tricatel n'est pas un SIREN (<code>315143296_…</code>), à vérifier que l'annuaire du bac à sable la rend</td>
 </tr>
 </tbody></table></div>
-<p>Conséquence : une plateforme qui applique ces règles refuserait toute facture de Cause aujourd'hui. Le commentaire de tête de <code>facture-x.ts</code> disait ces règles « pas publiques ici » : elles le sont, par ce validateur et par les fichiers de la FNFE, que <code>scripts/_outils-facture-x.ts</code> peut poser à côté de ceux de l'EN 16931.</p>
+<p>Conséquence : une plateforme qui applique ces règles refuserait toute facture de Cause aujourd'hui. Après la correction des notes, rejouée le même jour sur trois factures (assujettie, franchise, sous-traitance) : BR-FR-05 ne sort plus, la note sans code de la franchise et de l'autoliquidation passe, restent BR-FR-08 et BR-FR-12. Le commentaire de tête de <code>facture-x.ts</code> disait ces règles « pas publiques ici » : elles le sont, par ce validateur et par les fichiers de la FNFE, que <code>scripts/_outils-facture-x.ts</code> peut poser à côté de ceux de l'EN 16931.</p>
 <h2 id="les-autres">Les autres</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>

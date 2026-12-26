@@ -388,17 +388,6 @@ export const MOTS_DE_LA_CATEGORIE: Record<
   },
 };
 
-/**
- * ACHÈTE-T-IL POUR SON ACTIVITÉ ? — une entreprise, ou un client public.
- *
- * C'est la question des 40 € de frais de recouvrement, que l'on ne réclame
- * pas à un particulier. Elle était posée par `estUneEntreprise` tant que les
- * mairies y étaient rangées : sans celle-ci, les sortir des entreprises le
- * 22 octobre 2026 aurait retiré les 40 € de leurs devis.
- */
-export function estUnClientProfessionnel(nom: string | null | undefined, civilite?: CiviliteChoisie): boolean {
-  return estUneEntreprise(nom, civilite) || estUnClientPublic(nom, civilite);
-}
 
 /**
  * CE CLIENT EST-IL PUBLIC ? — mairie, département, communauté de communes :

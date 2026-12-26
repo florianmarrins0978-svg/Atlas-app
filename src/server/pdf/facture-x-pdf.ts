@@ -52,7 +52,7 @@ export async function fabriquerFactureX(
   options: OptionsFacturePdf = {},
   maintenant: Date = new Date()
 ): Promise<ResultatPdfFactureX> {
-  const r = xmlFactureX(data, mentionLegaleFacture(data));
+  const r = xmlFactureX(data, mentionLegaleFacture(data).notes);
   if (!r.ok) return r;
   const { pdf } = await composerFacturePdf(data, { ...options, archivable: true });
   const octets = await enPdfA3(pdf, r.xml, {

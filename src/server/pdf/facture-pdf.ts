@@ -1,7 +1,6 @@
-import { mentionFranchise, sousFranchise } from "@/lib/franchise-tva";
-import { MENTION_AUTOLIQUIDATION } from "@/lib/autoliquidation";
-import { estUneEntreprise, estUnClientPublic } from "@/lib/civilite";
-import { MENTION_RETARD_PUBLIC } from "@/lib/facture-publique";
+import { sousFranchise } from "@/lib/franchise-tva";
+import { mentionDeLaFacture, type MentionDeLaFacture } from "@/lib/mention-de-la-facture";
+import { categorieDuClient } from "@/lib/civilite";
 import {
   composerDocument,
   type DonneesDocument,
@@ -76,32 +75,19 @@ export type FacturePdfData = DonneesDocument & {
   autoliquidation?: boolean;
 };
 
-export function mentionLegaleFacture(data: FacturePdfData): string {
-  // **Les 40 € ne se réclament qu'à un professionnel** (C. com. L441-10,
-  // D441-5) : sur la facture d'un particulier, ils lui demandaient ce qu'il ne
-  // doit pas (`docs/check-up-legal-documents.md`, point 5).
-  //
-  // **Un acheteur public a son propre taux** (22 octobre 2026) : celui de la
-  // commande publique, dû de plein droit (`MENTION_RETARD_PUBLIC`).
-  const base = estUnClientPublic(data.clientNom, data.clientCivilite)
-    ? MENTION_RETARD_PUBLIC
-    : estUneEntreprise(data.clientNom, data.clientCivilite)
-    ? "En cas de retard de paiement, une pénalité au taux de trois fois le taux d'intérêt légal " +
-      "est exigible, ainsi qu'une indemnité forfaitaire pour frais de recouvrement de 40 €. " +
-      "Pas d'escompte pour paiement anticipé."
-    : "En cas de retard de paiement, une pénalité au taux de trois fois le taux d'intérêt légal " +
-      "est exigible. Pas d'escompte pour paiement anticipé.";
-  // L'autoliquidation passe AVANT la lecture du taux : à 0 % sur une facture
-  // d'avant 0039 (régime nul), `sousFranchise` répondrait « franchise », et la
-  // pièce porterait deux mentions qui se contredisent.
-  if (data.autoliquidation) return `${base} ${MENTION_AUTOLIQUIDATION}`;
-  return enFranchise(data) ? `${base} ${mentionFranchise(data.dateEmission)}` : base;
+export function mentionLegaleFacture(data: FacturePdfData): MentionDeLaFacture {
+  return mentionDeLaFacture({
+    acheteur: categorieDuClient(data.clientNom, data.clientCivilite),
+    autoliquidation: Boolean(data.autoliquidation),
+    franchise: enFranchise(data),
+    dateEmission: data.dateEmission,
+  });
 }
 
 /**
  * La facture est-elle en franchise ? L'autoliquidation passe avant le taux, pour
- * la raison écrite juste au-dessus : la mention, les colonnes et le mot du
- * total se lisent sur cette seule réponse.
+ * la raison écrite dans `mentionDeLaFacture` : la mention, les colonnes et le
+ * mot du total se lisent sur cette seule réponse.
  */
 function enFranchise(data: FacturePdfData): boolean {
   return !data.autoliquidation && sousFranchise(data.regimeTva, data.tauxTva);
@@ -222,7 +208,7 @@ export async function composerFacturePdf(
     libelleTotalTtc: data.autoliquidation || enFranchise(data) ? "Total à payer" : undefined,
     tampon: tamponAcquittee(data.totalTtc, data.reglements ?? []),
     informations: informations(data),
-    mentionLegale: () => mentionLegaleFacture(data),
+    mentionLegale: () => mentionLegaleFacture(data).phrase,
     cadreSignature: false,
     filigrane: options.exemple ? "EXEMPLE" : null,
     archivable: options.archivable,
@@ -260,7 +246,7 @@ export async function composerFactureDAcomptePdf(
     sansColonnesDeTva: enFranchise(data),
     libelleTotalTtc: enFranchise(data) ? "Total à payer" : undefined,
     tampon: tamponAcquittee(data.totalTtc, data.reglements ?? []),
-    mentionLegale: () => mentionLegaleFacture(data),
+    mentionLegale: () => mentionLegaleFacture(data).phrase,
     cadreSignature: false,
   });
 }

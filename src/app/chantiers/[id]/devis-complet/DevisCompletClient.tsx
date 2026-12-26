@@ -46,7 +46,7 @@ import TiroirDesRetires from "@/components/atlas/TiroirDesRetires";
 import CroixDeLaLigne from "@/components/atlas/CroixDeLaLigne";
 import { useRetraits } from "@/components/atlas/useRetraits";
 import { useSuitLeServeur } from "@/components/atlas/useSuitLeServeur";
-import { CIVILITES, estUnClientProfessionnel, estUnePersonne, type CiviliteClient } from "@/lib/civilite";
+import { CIVILITES, categorieDuClient, estUnePersonne, type CiviliteClient } from "@/lib/civilite";
 import type { Changement } from "@/lib/retouches-devis";
 import {
   LIBELLE_REDUCTION,
@@ -842,7 +842,7 @@ export default function DevisCompletClient(props: Props) {
     lireConditions(props.conditionsReglees),
     (totalHt + totalTva).toFixed(2),
     phrasesAcomptesDuDevis(props.statut, acomptes, (totalHt + totalTva).toFixed(2)),
-    estUnClientProfessionnel(props.client.nom, props.client.civilite)
+    categorieDuClient(props.client.nom, props.client.civilite)
   );
 
   // ─── Les catégories de TVA (migration 0073) ──────────────────────────────

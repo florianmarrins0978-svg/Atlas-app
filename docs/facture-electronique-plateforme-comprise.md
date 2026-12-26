@@ -112,14 +112,17 @@ sans identifiant ; les fichiers de règles qu'il cite sont ceux de la FNFE).
 
 | règle | ce qui manque | ce que Cause a déjà | qui tranche |
 |---|---|---|---|
-| BR-FR-05, code PMD | la note des pénalités de retard | la phrase, fondue dans une seule mention (`mentionLegaleFacture`, `src/server/pdf/facture-pdf.ts:79`) | personne : la couper en trois notes codées |
-| BR-FR-05, code PMT | la note des 40 € de frais de recouvrement | la même phrase | personne |
-| BR-FR-05, code AAB | la note de l'escompte | la même phrase | personne |
-| BR-FR-08, BT-23 | le cadre de facturation (B1 biens, S1 services, M1 les deux, et leurs variantes) | rien : aucune trace de la catégorie de l'opération dans `src/` | **lui** : un réglage, pas un choix fait sur son cas (`CLAUDE.md` §3) |
-| BR-FR-12, BT-49 | l'adresse électronique de l'acheteur | le SIRET du client, d'où se tire le SIREN | **lui** pour la case : au bac à sable, l'adresse de Tricatel n'est pas un SIREN (`315143296_…`), et un vrai client peut en avoir une autre |
+| BR-FR-05, code PMD | la note des pénalités de retard | la phrase, fondue dans une seule mention (`mentionLegaleFacture`) | **corrigé le 26 décembre** : trois notes codées, la phrase imprimée inchangée (`src/lib/mention-de-la-facture.ts`, `docs/lot-notes-codees-factur-x.md`) |
+| BR-FR-05, code PMT | la note des 40 € de frais de recouvrement | la même phrase | **corrigé le 26 décembre** |
+| BR-FR-05, code AAB | la note de l'escompte | la même phrase | **corrigé le 26 décembre** |
+| BR-FR-08, BT-23 | le cadre de facturation : sa lettre dit la catégorie (B biens, S services, M les deux), son chiffre la situation de la facture ; la table officielle des chiffres n'a pas été lue ici | rien : aucune trace de la catégorie de l'opération dans `src/` | **tranché le 26 décembre** : *« Le choix, c'est seulement des prestations ou des ventes de biens. Ou les deux »* ; un réglage de l'entreprise (choix A recommandé, non contredit), planche d'abord. Ouvert : d'où vient le chiffre, et ce qu'une facture sans fourniture porte chez un artisan qui répond « les deux » |
+| BR-FR-12, BT-49 | l'adresse électronique de l'acheteur | le SIRET du client, d'où se tire le SIREN | **tranché le 26 décembre** (*« Décision 2 ok pour la A »*) : Cause la demande à l'annuaire à partir du SIRET, sans case ; au bac à sable, l'adresse de Tricatel n'est pas un SIREN (`315143296_…`), à vérifier que l'annuaire du bac à sable la rend |
 
 Conséquence : une plateforme qui applique ces règles refuserait toute facture
-de Cause aujourd'hui. Le commentaire de tête de `facture-x.ts` disait ces
+de Cause aujourd'hui. Après la correction des notes, rejouée le même jour sur
+trois factures (assujettie, franchise, sous-traitance) : BR-FR-05 ne sort plus,
+la note sans code de la franchise et de l'autoliquidation passe, restent
+BR-FR-08 et BR-FR-12. Le commentaire de tête de `facture-x.ts` disait ces
 règles « pas publiques ici » : elles le sont, par ce validateur et par les
 fichiers de la FNFE, que `scripts/_outils-facture-x.ts` peut poser à côté de
 ceux de l'EN 16931.
