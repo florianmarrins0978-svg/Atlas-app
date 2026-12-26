@@ -7,6 +7,8 @@
 #   2. jouer les migrations, sous `atlas_owner`, DANS le réseau privé de la base ;
 #   3. SEULEMENT si elles sont vertes, faire servir la nouvelle image ;
 #   4. vérifier que l'adresse publique sert ce commit, avec sa configuration et sa base.
+#   5. à côté, l'image de la copie horaire de la base (travail `sauvegarde`) :
+#      elle ne dépend que de la construction, pas du déploiement de l'appli.
 #
 # Une étape rouge arrête la suite. Une migration rouge : l'ancienne version
 # continue de servir. Une vérification rouge : l'ancienne image est remise
@@ -147,3 +149,42 @@ jobs:
           fi
           node scripts/deployer-scaleway.mjs basculer --conteneur "$CONTENEUR_APPLI" --image "$AVANT"
           echo "::warning::Image d'avant remise : $AVANT. Le commit $COMMIT n'est PAS servi."
+
+  # La copie horaire de la base (SCW-16) suit le code de `main`, comme le
+  # migrateur. Un travail à part, qui n'attend que la construction : une image
+  # de copie qui ne se construirait pas ne retient pas la mise en ligne de
+  # l'appli (elle rougit seule, et la copie garde son image d'avant), et un
+  # déploiement de l'appli refusé ou sauté ne prive pas la copie de son image.
+  #
+  # L'image se pousse même sans conteneur : la console de Scaleway demande une
+  # image existante pour CRÉER le conteneur `cause-sauvegarde`. Sa bascule,
+  # elle, attend la variable SCW_CONTENEUR_SAUVEGARDE.
+  sauvegarde:
+    needs: construire
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      SCW_SECRET_KEY: ${{ secrets.SCW_SECRET_KEY }}
+      SCW_REGION: ${{ vars.SCW_REGION }}
+      REGISTRE: ${{ vars.SCW_REGISTRE }}
+      COMMIT: ${{ needs.construire.outputs.commit }}
+      CONTENEUR_SAUVEGARDE: ${{ vars.SCW_CONTENEUR_SAUVEGARDE }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+
+      - name: Construire et pousser l'image de la copie
+        run: |
+          set -euo pipefail
+          image="$REGISTRE/cause-sauvegarde:$COMMIT"
+          echo "$SCW_SECRET_KEY" | docker login "${REGISTRE%%/*}" -u nologin --password-stdin
+          docker build --target sauvegarde -t "$image" .
+          docker push "$image"
+          echo "IMAGE_SAUVEGARDE=$image" >> "$GITHUB_ENV"
+
+      - name: Basculer le conteneur de la copie
+        if: env.CONTENEUR_SAUVEGARDE != ''
+        run: node scripts/deployer-scaleway.mjs basculer --conteneur "$CONTENEUR_SAUVEGARDE" --image "$IMAGE_SAUVEGARDE"

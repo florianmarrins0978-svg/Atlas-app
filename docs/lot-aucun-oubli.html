@@ -135,7 +135,7 @@
 </tbody></table></div>
 <h2 id="ce-qui-se-passait">Ce qui se passait</h2>
 <p>Les trois causes du prompt sont exactes : des listes de mémoire (8 PDF, puis 24, le code en sortait davantage), la vérification de ce qu'on a corrigé et pas de ce qui l'emploie, et ta question qui trouvait les oublis. Rien dans le dépôt ne demandait une liste avec sa commande, ni une relecture qui ne vienne pas de la session elle-même.</p>
-<p><strong>Le rappel du dossier ChatGPT ne t'a jamais servi.</strong> Il sortait avec le code 0 et écrivait sur la sortie d'erreur. La documentation de Claude Code est nette : <em>« Claude never sees stderr from a hook that exits 0 »</em>. Il n'a donc jamais rien dit à une session. Et il regardait <code>docs/pour-chatgpt/NN-<em>.md</code> (19 dossiers), une convention remplacée par les 117 <code>docs/lot-</em>.md</code>.</p>
+<p><strong>Le rappel du dossier ChatGPT ne t'a jamais servi.</strong> Il sortait avec le code 0 et écrivait sur la sortie d'erreur. La documentation de Claude Code est nette : <em>« Claude never sees stderr from a hook that exits 0 »</em>. Il n'a donc jamais rien dit à une session. Et il regardait <code>docs/pour-chatgpt/NN-*.md</code> (19 dossiers), une convention remplacée par les 117 <code>docs/lot-*.md</code>.</p>
 <p><strong>Le garde de <code>main</code> laissait passer une poussée dans un conteneur neuf.</strong> Trouvé au début de ce lot : ce conteneur n'avait pas <code>node_modules</code>. Le garde importait la règle des tirets, qui charge TypeScript, avant de lire la commande. Sans dépendances, il plantait avec le code 1, que Claude Code traite comme « laisser faire ». Toute poussée sur <code>main</code> passait alors sans niveau, sans verdict, sans rien.</p>
 <h2 id="ce-que-dit-la-documentation-de-claude-code">Ce que dit la documentation de Claude Code</h2>
 <p>Lue le 17 décembre 2026.</p>
@@ -318,7 +318,7 @@
 </tr>
 <tr>
 <td>prompts en attente qui décrivent un document de retour</td>
-<td><code>grep -ln "document de retour\|lot-.<em>\.md" docs/prompt-</em>.md</code></td>
+<td><code>grep -ln "document de retour\|lot-.*\.md" docs/prompt-*.md</code></td>
 <td>4, dont 2 en attente, repris : <code>prompt-vague-suivante-doublons</code>, <code>prompt-lecture-jpeg</code> (les deux autres ont servi)</td>
 </tr>
 <tr>
@@ -426,7 +426,7 @@
 </tr>
 <tr>
 <td><code>CLAUDE.md</code>, <code>testing.md</code>, les prompts en attente, ta règle des vrais tests</td>
-<td><code>node scripts/verifier-memoire.mjs</code> : chaque chemin cité existe ; <code>grep -n "docs/&lt;nom\|rien d'autre :\|est le modèle" CLAUDE.md</code> : plus de contradiction ; <code>grep -rn "navigateur.<em>oui\|vide la base" CLAUDE.md .claude/rules docs/prompt-</em>.md</code> : la phrase du §5 et le point 4 du prompt de la vague 2, qui mettaient les suites du lot sous ton oui, réécrits ; les autres lignes trouvées parlent d'autre chose (ne rien jouer pendant une batterie, les gestes qui effacent tes données, le prompt de la vague 1, qui a servi)</td>
+<td><code>node scripts/verifier-memoire.mjs</code> : chaque chemin cité existe ; <code>grep -n "docs/&lt;nom\|rien d'autre :\|est le modèle" CLAUDE.md</code> : plus de contradiction ; <code>grep -rn "navigateur.*oui\|vide la base" CLAUDE.md .claude/rules docs/prompt-*.md</code> : la phrase du §5 et le point 4 du prompt de la vague 2, qui mettaient les suites du lot sous ton oui, réécrits ; les autres lignes trouvées parlent d'autre chose (ne rien jouer pendant une batterie, les gestes qui effacent tes données, le prompt de la vague 1, qui a servi)</td>
 <td>lu par chaque session ; <code>test-rappel-racine.ts</code> exige le titre de la première règle</td>
 <td><code>verifier-memoire.mjs</code> vert ; <code>test-rappel-racine.ts</code> vert</td>
 </tr>
@@ -461,7 +461,7 @@
 <th>Ce que la session en a fait, et ce qu'elle a lu pour le dire</th>
 </tr></thead><tbody>
 <tr>
-<td>les prompts en attente, contre le nom que le garde lit (<code>grep -n "docs/.<em>\.md" docs/prompt-</em>.md</code>)</td>
+<td>les prompts en attente, contre le nom que le garde lit (<code>grep -n "docs/.*\.md" docs/prompt-*.md</code>)</td>
 <td>le prompt de la vague 2 fait écrire <code>docs/vague-&lt;n&gt;-&lt;domaine&gt;.md</code> : la vague aurait été refusée ; sa colonne « ce qui a été rejoué » doublait la section « ailleurs » ; sa page disait encore « invariant 11 »</td>
 <td>vrai, lu dans <code>docs/prompt-vague-suivante-doublons.md:62</code> (« <code>docs/vague-&lt;n&gt;-&lt;domaine&gt;.md</code> ») contre <code>scripts/_document-de-retour.mjs</code> (<code>MOTIF_DOCUMENT = /^docs\/lot-[^/]+\.md$/</code>) : <code>docs/lot-vague-&lt;n&gt;-&lt;domaine&gt;.md</code>, les cinq sections, la colonne remplacée par la section, la page régénérée</td>
 </tr>
@@ -493,7 +493,7 @@
 <tr>
 <td>les contradictions de <code>CLAUDE.md</code> §2 bis</td>
 <td>trois : le nom (<code>docs/&lt;nom-du-lot&gt;.md</code> contre <code>docs/lot-&lt;nom&gt;.md</code>), « et rien d'autre » contre « en plus », deux modèles</td>
-<td>vrai, lu par <code>sed -n 498,565p CLAUDE.md</code> (« <code>docs/&lt;nom-du-lot&gt;.md</code> », « et rien d'autre », deux modèles : <code>lot-2-securite-verdict.md</code> et <code>lot-aucun-oubli.md</code>, et un second « noir sur blanc ») et <code>grep -n "5. \<em>\</em>Ce qui a été dit" CLAUDE.md</code> (le premier, ligne 494) : un nom, un contenu, un modèle, et les deux « noir sur blanc » fondus en un</td>
+<td>vrai, lu par <code>sed -n 498,565p CLAUDE.md</code> (« <code>docs/&lt;nom-du-lot&gt;.md</code> », « et rien d'autre », deux modèles : <code>lot-2-securite-verdict.md</code> et <code>lot-aucun-oubli.md</code>, et un second « noir sur blanc ») et <code>grep -n "5. \*\*Ce qui a été dit" CLAUDE.md</code> (le premier, ligne 494) : un nom, un contenu, un modèle, et les deux « noir sur blanc » fondus en un</td>
 </tr>
 <tr>
 <td>les descriptions du garde (<code>grep -n "document" .claude/rules/testing.md</code>, <code>sed -n 16,30p scripts/garde-fusion-main.mjs</code>)</td>

@@ -261,7 +261,7 @@
 <tr>
 <td>La planche monte le vrai crochet (<code>planche.tsx</code>, assemblé avec React par <code>composer.mjs</code>) ; <code>figer.mjs</code> ne fige plus que Ma TVA et la feuille de style</td>
 <td><code>ls appli/scripts/ticket-scan-automatique</code> : <code>composer.mjs</code>, <code>figer.mjs</code>, <code>jouer.mts</code>, <code>planche.tsx</code> ; plus aucune copie du viseur ni des feuilles</td>
-<td><code>grep -rln "ticket-scan-automatique" appli scripts --include=<em>.html --include=</em>.mjs --include=<em>.mts --include=</em>.ts</code> : 6, son lien dans <code>appli/essais.html</code>, ses trois scripts, et deux suites qui la citent en commentaire</td>
+<td><code>grep -rln "ticket-scan-automatique" appli scripts --include=*.html --include=*.mjs --include=*.mts --include=*.ts</code> : 6, son lien dans <code>appli/essais.html</code>, ses trois scripts, et deux suites qui la citent en commentaire</td>
 <td><code>npx tsx appli/scripts/ticket-scan-automatique/jouer.mts</code> : 23 constats sur 23, deux fois ; rouge quand l'exemple filmé est retiré exprès</td>
 </tr>
 <tr>

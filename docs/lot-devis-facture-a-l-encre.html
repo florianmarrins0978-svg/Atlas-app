@@ -215,7 +215,7 @@
 </tr>
 <tr>
 <td>routes dont le chemin nomme le devis ou la facture</td>
-<td><code>find src/app -path "<em>devis</em>" -name page.tsx</code> ; <code>find src/app -path "<em>factur</em>" -name page.tsx</code></td>
+<td><code>find src/app -path "*devis*" -name page.tsx</code> ; <code>find src/app -path "*factur*" -name page.tsx</code></td>
 <td>12 (2 et 10) : toutes sous les gabarits, sauf <code>reglages/facture-electronique</code> (la facture électronique, pas la pièce). L'écran « Prix » ne se trouve pas ainsi (la seconde revue l'a trouvé par ses liens, <code>src/lib/chantier-etat.ts:325</code>)</td>
 </tr>
 <tr>
@@ -295,7 +295,7 @@
 </tr>
 <tr>
 <td>suites navigateur qui ouvrent un écran touché, première passe</td>
-<td><code>grep -lE "devis-complet|/facture[\"'\</code>/?]|travaux-supplementaires|/devis/\$\{|/factures/\$\{|/devis/[\"'\<code>]|/factures/[\"'\</code>]|/chantiers/[^\"'\<code>]<em>/export|\}/export|/documents/pdf|adresseDeLaVisionneuse|visionneuseDe|reglages/documents" scripts/test-</em>-e2e.ts</code></td>
+<td><code>grep -lE "devis-complet|/facture[\"'\</code>/?]|travaux-supplementaires|/devis/\$\{|/factures/\$\{|/devis/[\"'\<code>]|/factures/[\"'\</code>]|/chantiers/[^\"'\<code>]*/export|\}/export|/documents/pdf|adresseDeLaVisionneuse|visionneuseDe|reglages/documents" scripts/test-*-e2e.ts</code></td>
 <td>122 (le lanceur l'a confirmé : « 122 suite(s) retenue(s) »)</td>
 </tr>
 <tr>
@@ -305,7 +305,7 @@
 </tr>
 <tr>
 <td>lectures d'écran juste après un geste, dans toutes les suites navigateur</td>
-<td><code>grep -n -B1 -E "\.(inputValue|textContent|innerText|isVisible)\(" scripts/<em>-e2e.ts | grep -E "^\S+-[0-9]+-.</em>\.(click|press|fill|type|check|uncheck|selectOption)\(" | wc -l</code></td>
+<td><code>grep -n -B1 -E "\.(inputValue|textContent|innerText|isVisible)\(" scripts/*-e2e.ts | grep -E "^\S+-[0-9]+-.*\.(click|press|fill|type|check|uncheck|selectOption)\(" | wc -l</code></td>
 <td>63 ; quatre regardées par la relecture (<code>test-verification-comptable</code>, <code>arrosage</code>, <code>dossiers-comptables</code>, <code>pour-mon-comptable</code>) : des états de l'écran, sans rendu du serveur. Les autres : pas vérifié, inscrit dans <code>TODO.md</code></td>
 </tr>
 <tr>
@@ -334,7 +334,7 @@
 </tr>
 <tr>
 <td><code>PieceALEncre</code> et les six <code>layout.tsx</code></td>
-<td><code>find src/app -path "<em>devis</em>" -name page.tsx</code> et la facture : aucune route de la pièce hors des gabarits</td>
+<td><code>find src/app -path "*devis*" -name page.tsx</code> et la facture : aucune route de la pièce hors des gabarits</td>
 <td><code>find &lt;les six routes&gt; -name page.tsx | wc -l</code> : les 13 écrans des six routes, leurs <code>loading</code> et <code>error</code> de segment (<code>export/loading.tsx</code>, <code>export/error.tsx</code>)</td>
 <td>la construction de la version bâtie l'accepte (<code>npm run test:e2e</code> bâtit avant de servir) ; <code>npm run test:e2e -- --seulement "devis-facture-a-l-encre"</code> : les dix-sept écrans de la suite, un par un, avec une adresse qui y mène vraiment (la suite refuse un renvoi)</td>
 </tr>

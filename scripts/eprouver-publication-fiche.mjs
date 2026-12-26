@@ -27,7 +27,8 @@
  * ───────────────────────────────────────────────────────────────────────────
  */
 import { execFileSync } from "node:child_process";
-import { extraireDepot, choisirFiche } from "./rapporter-espace.mjs";
+import { extraireDepot } from "./rapporter-espace.mjs";
+import { choisirFiche } from "./_fiche-github.mjs";
 
 // Un titre par exécution : deux épreuves lancées en même temps — deux branches,
 // deux PR — ne doivent pas se disputer la même fiche et se déclarer en échec

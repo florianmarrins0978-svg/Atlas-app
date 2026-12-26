@@ -319,7 +319,7 @@
 </tr>
 <tr>
 <td>suites qui lisent ces fichiers ou les branchements</td>
-<td><code>grep -rlE "\"(CLAUDE|AGENTS)\.md\"|rules\", ?\"|settings\.json\"" scripts/<em>.ts scripts/</em>.mjs</code></td>
+<td><code>grep -rlE "\"(CLAUDE|AGENTS)\.md\"|rules\", ?\"|settings\.json\"" scripts/*.ts scripts/*.mjs</code></td>
 <td>7</td>
 </tr>
 <tr>
@@ -348,7 +348,7 @@
 <tr>
 <td><code>CLAUDE.md</code> réécrit, ses sections gardées</td>
 <td><code>grep -rhoE "CLAUDE\.md.? ?§ ?[0-9]+(\.[0-9]+)?…" src scripts .claude</code> : 26 sections citées ; §1.0 (3 renvois : deux corrigés en §1, le troisième dans <code>TODO.md</code>) ; §10, §217, §3 quinquies déjà absentes sur <code>origin/main</code> ; deux renvois à §2 bis parlaient de la règle de ChatGPT (celui de <code>scripts/</code> corrigé, celui de <code>src/</code> dans <code>TODO.md</code>)</td>
-<td><code>grep -rlE "\"CLAUDE\.md\"" scripts/<em>.ts scripts/</em>.mjs</code> : 3 lecteurs</td>
+<td><code>grep -rlE "\"CLAUDE\.md\"" scripts/*.ts scripts/*.mjs</code> : 3 lecteurs</td>
 <td><code>node scripts/verifier-memoire.mjs</code>, <code>npx tsx scripts/test-rappel-racine.ts</code> (12 verts), <code>npx tsx scripts/test-rapport-espace.ts</code> (18 verts)</td>
 </tr>
 <tr>
@@ -371,7 +371,7 @@
 </tr>
 <tr>
 <td>Le rappel « impeccable » retiré, avec sa suite</td>
-<td><code>grep -rn "rappel-impeccable" . --include=<em>.md --include=</em>.json --include=<em>.mjs --include=</em>.ts</code> : il restait deux chemins dans <code>CHANGELOG.md:886</code>, mis en prose</td>
+<td><code>grep -rn "rappel-impeccable" . --include=*.md --include=*.json --include=*.mjs --include=*.ts</code> : il restait deux chemins dans <code>CHANGELOG.md:886</code>, mis en prose</td>
 <td><code>grep -n "rappel" .claude/settings.json</code> : 4 rappels branchés, plus celui-là</td>
 <td><code>npx tsx scripts/test-pas-de-code-mort.ts</code> (vert), <code>npx tsx scripts/test-rappel-panne.ts</code>, <code>test-rappel-arrosage.ts</code>, <code>test-rappel-regarder-l-ecran.ts</code>, <code>test-rappel-racine.ts</code> : verts</td>
 </tr>

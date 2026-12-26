@@ -238,12 +238,12 @@
 </tr>
 <tr>
 <td>pas à pas de l'appli qui écrivent au serveur</td>
-<td><code>git grep -n -E "[a-zA-Z.]+ [+-] 1\)" -- 'src/app/*<em>/</em>.tsx' 'src/components/*<em>/</em>.tsx'</code>, chaque ligne lue</td>
+<td><code>git grep -n -E "[a-zA-Z.]+ [+-] 1\)" -- 'src/app/**/*.tsx' 'src/components/**/*.tsx'</code>, chaque ligne lue</td>
 <td>5 : les délais et les heures (Notifications), <code>CompteurRond</code> sous <code>VosEquipes</code> et <code>VosSalaries</code> (défaut, corrigés), <code>JoursTravailles.tsx</code> (la réponse ne repose rien, <code>enregistrer</code>, ligne 179) ; les autres sont un état local (<code>ContratClient.tsx</code>, <code>FeuilleMainDoeuvre.tsx</code>, la fiche de sécurité) ou une navigation</td>
 </tr>
 <tr>
 <td>écritures qui reposent la réponse du serveur</td>
-<td><code>git grep -n -A3 -E "await \w+Action\(" -- 'src/app/*<em>/</em>.tsx' 'src/components/*<em>/</em>.tsx' | grep -E "set[A-Z]\w*\(r\.\w+\)"</code></td>
+<td><code>git grep -n -A3 -E "await \w+Action\(" -- 'src/app/**/*.tsx' 'src/components/**/*.tsx' | grep -E "set[A-Z]\w*\(r\.\w+\)"</code></td>
 <td>135, dont 12 reposent une valeur après le lot (14 avant : les deux compteurs de l'équipe) ; aucun n'est un pas à pas, ce sont des choix d'une valeur absolue (<code>PeriodiciteTva.tsx</code>, <code>RythmeTva.tsx</code>, un interrupteur, une date) : la dernière réponse est celle du dernier choix, rien ne se perd</td>
 </tr>
 <tr>
@@ -258,7 +258,7 @@
 </tr>
 <tr>
 <td>documents qui disaient l'heure fixe</td>
-<td><code>git grep -ln "entre 8 h et 20 h|de 8 h à 20 h|20 h et 8 h|de 20 h à 8 h|avant 8 h" -- . ':!CHANGELOG.md' ':!docs/lot-<em>' ':!docs/prompt-</em>'</code></td>
+<td><code>git grep -ln "entre 8 h et 20 h|de 8 h à 20 h|20 h et 8 h|de 20 h à 8 h|avant 8 h" -- . ':!CHANGELOG.md' ':!docs/lot-*' ':!docs/prompt-*'</code></td>
 <td>7 restants, tous justes : le défaut (deux index de planches, deux suites, la fiche de l'assistant), <code>restrictions-d-eau.html</code> (l'arrosage) et <code>test-ics.ts</code> (un rendez-vous) ; corrigés : <code>ARCHITECTURE.md</code>, <code>PROJECT_STATE.md</code>, <code>docs/DEPLOYMENT.md</code>, <code>scripts/banc.mjs</code>, la route, <code>TODO.md</code> (deux lignes), <code>docs/scaleway-a-transmettre.md</code></td>
 </tr>
 <tr>
@@ -339,7 +339,7 @@
 </tr>
 <tr>
 <td>la réponse du dernier geste seule à l'écran (<code>suiviDesEcritures</code>)</td>
-<td><code>git grep -n -E "[a-zA-Z.]+ [+-] 1\)" -- 'src/app/*<em>/</em>.tsx' 'src/components/*<em>/</em>.tsx'</code> : les deux compteurs de l'équipe avaient le défaut, corrigés ; les autres pas à pas ne reposent pas la réponse (inventaire ci-dessus)</td>
+<td><code>git grep -n -E "[a-zA-Z.]+ [+-] 1\)" -- 'src/app/**/*.tsx' 'src/components/**/*.tsx'</code> : les deux compteurs de l'équipe avaient le défaut, corrigés ; les autres pas à pas ne reposent pas la réponse (inventaire ci-dessus)</td>
 <td><code>git grep -n "suiviDesEcritures(" -- src scripts</code> : les quatre pas à pas et sa suite</td>
 <td><code>npx tsx scripts/test-ecritures-a-la-suite.ts</code> : 9 sur 9, rouge sur la mutation qui retire la garde ; <code>test-heures-des-rappels-e2e.ts</code> rouge sur l'écran d'avant (4 h au lieu de 11 h, 12 jours au lieu de 19) ; <code>test-compteurs-de-l-equipe-e2e.ts</code> rouge sur l'écran d'avant (5 au lieu de 13 et de 12) ; vertes après, puis rejouées deux fois</td>
 </tr>
@@ -371,7 +371,7 @@
 <th>Ce que la session en a fait, et ce qu'elle a lu pour le dire</th>
 </tr></thead><tbody>
 <tr>
-<td>le même défaut ailleurs : <code>git grep -n -E "\(\w+ [+-] 1\)" -- 'src/app/*<em>/</em>.tsx'</code>, <code>CompteurRond.tsx</code></td>
+<td>le même défaut ailleurs : <code>git grep -n -E "\(\w+ [+-] 1\)" -- 'src/app/**/*.tsx'</code>, <code>CompteurRond.tsx</code></td>
 <td><code>VosEquipes.tsx:47</code> et <code>VosSalaries.tsx:142</code> reposent la réponse ; des touches rapides perdent des pas</td>
 <td><strong>corrigé</strong> : lu <code>CompteurRond.tsx:49,68</code> (le pas part du chiffre affiché, le bouton ne se grise qu'aux bornes) ; <code>scripts/test-compteurs-de-l-equipe-e2e.ts</code> rouge d'abord (5 au lieu de 13 et de 12), vert après <code>suiviDesEcritures</code>, rejoué deux fois</td>
 </tr>

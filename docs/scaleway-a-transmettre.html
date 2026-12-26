@@ -185,20 +185,20 @@
 <tr>
 <td>SCW-14</td>
 <td>une clé d'accès <strong>écriture seule</strong> sur <code>cause-sauvegardes</code></td>
-<td>sans droit de suppression. <strong>Reportée</strong> : elle se crée avec la copie horaire (SCW-16), qui n'est pas encore codée ; ses droits exacts en dépendent</td>
+<td>sans droit de suppression. La copie horaire est codée (26 décembre 2026) : application <code>cause-sauvegarde-ecriture</code>, partie D bis</td>
 </tr>
 <tr>
 <td>SCW-15</td>
 <td>une clé d'accès <strong>lecture seule</strong> sur <code>cause-sauvegardes</code></td>
-<td>pour restaurer. <strong>Reportée</strong>, même raison</td>
+<td>pour le guetteur et pour restaurer : application <code>cause-sauvegarde-lecture</code>, partie D bis</td>
 </tr>
 <tr>
 <td>SCW-16 bis</td>
 <td>cycle de vie sur <code>cause-sauvegardes</code></td>
-<td><strong>fait le 5 décembre 2026</strong> : règle <code>purge-anciennes-versions</code>, 31 jours et 7 jours, comme <code>cause-fichiers</code></td>
+<td><strong>fait le 5 décembre 2026</strong> : règle <code>purge-anciennes-versions</code>, 31 jours et 7 jours, comme <code>cause-fichiers</code>. <strong>À compléter avec la copie horaire</strong> (partie D bis) : chaque copie a un nom neuf, et sans règle d'expiration elle serait gardée pour toujours</td>
 </tr>
 </tbody></table></div>
-<p>SCW-16 (la copie horaire elle-même) : voir la partie D.</p>
+<p>SCW-16 (la copie horaire elle-même) : voir la partie D, et ses gestes de branchement en D bis.</p>
 <h2 id="c-la-mise-en-ligne">C. La mise en ligne</h2>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
@@ -430,12 +430,12 @@
 <tr>
 <td>10</td>
 <td><strong>le réveil des rappels</strong> : un déclencheur CRON sur le conteneur <code>cause</code></td>
-<td>onglet <strong>Triggers</strong>, <strong>Create trigger</strong>, type <strong>CRON</strong>. Nom <code>rappels</code> ; horaire <code>0 <em> </em> <em> </em></code> ; méthode <code>POST</code> ; chemin <code>/api/cron/notifications</code> ; un en-tête <code>x-cron-secret</code> dont la valeur est celle de <code>CRON_SECRET</code>. <strong><code>CRON_SECRET</code> remplacé le 16 décembre 2026 vers 21 h 47</strong> par une valeur neuve, transmise hors du dépôt, l'ancienne étant illisible ; vérifié d'ici : 200 avec elle, 401 avec une autre. <strong>Déclencheur <code>rappels</code> créé par lui le 16 décembre 2026 à 21 h 58</strong> (sa capture : CRON, <code>0 <em> </em> <em> </em></code>, point vert). Au collage de la valeur, Edge a proposé d'enregistrer ce « mot de passe » pour la console : refuser, sinon il remplace le vrai. Son premier effet visible attend l'heure de début des rappels (8 h par défaut, réglable dans Réglages, Notifications), rien ne sonnant hors de leurs heures ; un rappel ne sonne que si son interrupteur téléphone est allumé dans Réglages, Notifications ; arguments <code>{}</code>. Sans lui, les réponses de client sonnent sur le téléphone, les rappels jamais</td>
+<td>onglet <strong>Triggers</strong>, <strong>Create trigger</strong>, type <strong>CRON</strong>. Nom <code>rappels</code> ; horaire <code>0 * * * *</code> ; méthode <code>POST</code> ; chemin <code>/api/cron/notifications</code> ; un en-tête <code>x-cron-secret</code> dont la valeur est celle de <code>CRON_SECRET</code>. <strong><code>CRON_SECRET</code> remplacé le 16 décembre 2026 vers 21 h 47</strong> par une valeur neuve, transmise hors du dépôt, l'ancienne étant illisible ; vérifié d'ici : 200 avec elle, 401 avec une autre. <strong>Déclencheur <code>rappels</code> créé par lui le 16 décembre 2026 à 21 h 58</strong> (sa capture : CRON, <code>0 * * * *</code>, point vert). Au collage de la valeur, Edge a proposé d'enregistrer ce « mot de passe » pour la console : refuser, sinon il remplace le vrai. Son premier effet visible attend l'heure de début des rappels (8 h par défaut, réglable dans Réglages, Notifications), rien ne sonnant hors de leurs heures ; un rappel ne sonne que si son interrupteur téléphone est allumé dans Réglages, Notifications ; arguments <code>{}</code>. Sans lui, les réponses de client sonnent sur le téléphone, les rappels jamais</td>
 </tr>
 </tbody></table></div>
 <p><strong>Le déclencheur de l'étape 10, vérifié le 16 décembre 2026.</strong> La documentation de Scaleway (page « How to add a trigger to a container », validée le 27 octobre 2025) donne au déclencheur CRON d'un conteneur une méthode, un chemin et des en-têtes : il n'appelle donc pas seulement la racine, et aucune ligne de code n'est à écrire. Ce jour-là, <code>app.cause.fr/api/cron/notifications</code> appelé sans le secret rendait 401, donc <code>CRON_SECRET</code> est bien posé. Créer un déclencheur ne passe pas par le formulaire des paramètres du conteneur ; l'onglet Paramètres, lui, ne s'enregistre toujours pas pendant un déploiement. La purge (<code>/api/cron/purge-fichiers</code>, une fois par jour) se brancherait du même geste ; elle efface les fichiers arrivés au bout de leur durée de conservation, c'est donc sa décision, et elle n'est pas posée.</p>
 <p>À partir de l'étape 9, chaque poussée sur <code>main</code> déploie : migrer, basculer seulement si c'est vert, vérifier l'adresse publique, revenir en arrière tout seul sinon.</p>
-<h2 id="d-ce-qui-reste-avant-le-premier-client-et-nest-pas-encore-codé">D. Ce qui reste avant le premier client, et n'est pas encore codé</h2>
+<h2 id="d-ce-qui-reste-avant-le-premier-client">D. Ce qui reste avant le premier client</h2>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th>Quoi</th>
@@ -443,13 +443,13 @@
 </tr></thead><tbody>
 <tr>
 <td>SCW-16</td>
-<td>la <strong>copie horaire</strong> de la base vers <code>cause-sauvegardes</code>, sous <code>atlas_sauvegarde</code>, avec <code>ATLAS_SAUVEGARDE_RLS=1</code>, nom daté <code>atlas-AAAAMMJJ-HHmm.sql.gz</code></td>
-<td><strong>à coder</strong> : elle doit tourner dans le réseau privé, la base n'ayant plus d'adresse publique</td>
+<td>la <strong>copie horaire</strong> de la base vers <code>cause-sauvegardes</code>, sous <code>atlas_sauvegarde</code>, nom daté <code>horaire/atlas-AAAA-MM-JJ-HHmmssZ.sql.gz</code> (UTC)</td>
+<td><strong>codée le 26 décembre 2026</strong> (<code>scripts/serveur-sauvegarde.mjs</code>, <code>ARCHITECTURE.md</code> §771) ; <strong>à brancher</strong> : partie D bis</td>
 </tr>
 <tr>
 <td>SCW-21</td>
 <td>une alerte quand une sauvegarde échoue, vers une adresse lue</td>
-<td>à coder avec SCW-16</td>
+<td><strong>codée le 26 décembre 2026</strong> : le guetteur (<code>guetter-sauvegarde.yml</code>) ouvre une fiche GitHub, donc un e-mail au propriétaire du dépôt, quand la dernière copie a plus de trois heures ; <strong>à brancher</strong> : partie D bis</td>
 </tr>
 <tr>
 <td>SCW-22</td>
@@ -477,6 +477,61 @@
 <td><strong>rien à faire</strong> : facultatif depuis la migration 0214, et jamais sauvegardé</td>
 </tr>
 </tbody></table></div>
+<h2 id="d-bis-brancher-la-copie-horaire-ses-gestes-dans-cet-ordre">D bis. Brancher la copie horaire (ses gestes, dans cet ordre)</h2>
+<p>Codée et éprouvée le 26 décembre 2026 ; rien ne copie tant que ces gestes ne sont pas faits. La place prise : une base de 17,8 Mo donne une copie compressée de 96 Ko (mesuré par <code>scripts/test-copie-horaire-db.ts</code>) ; la base de production pesait 20 Mo le 26 décembre, soit environ 744 copies de l'ordre de 100 Ko gardées 30 jours. <strong>La garde est de 30 jours, pas de 48 heures</strong> : le verrou Conformité de <code>cause-sauvegardes</code> (SCW-13) interdit à quiconque d'effacer une copie avant 30 jours.</p>
+<p>Les noms des droits Object Storage ci-dessous ne sont pas relevés sur la console (ses pages d'aide refusent la lecture automatique) : les confirmer sur la liste à l'écran, comme pour la clé « Lecture Claude ».</p>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th>Où</th>
+<th>Quoi</th>
+</tr></thead><tbody>
+<tr>
+<td>1</td>
+<td>IAM, Applications</td>
+<td><code>cause-sauvegarde-ecriture</code> : policy sur le projet <strong>Cause-sauvegardes</strong>, droit <code>ObjectStorageObjectsWrite</code> <strong>seul</strong> (ni lecture, ni suppression). Clé API « Object Storage », projet préféré Cause-sauvegardes, <strong>expiration le 4 décembre 2027</strong>, comme celle du déploiement : le même rappel la couvre</td>
+</tr>
+<tr>
+<td>2</td>
+<td>IAM, Applications</td>
+<td><code>cause-sauvegarde-lecture</code> : policy sur le projet <strong>Cause-sauvegardes</strong>, droits <code>ObjectStorageObjectsRead</code> et <code>ObjectStorageBucketsRead</code>. Clé API « Object Storage », projet préféré Cause-sauvegardes, <strong>expiration le 4 décembre 2027</strong>, même raison</td>
+</tr>
+<tr>
+<td>3</td>
+<td>base <code>Cause-beta-db</code>, onglet Utilisateurs</td>
+<td>le mot de passe de <code>atlas_sauvegarde</code> : le reprendre, ou le changer s'il n'est noté nulle part (aucun conteneur ne s'en sert encore)</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Object Storage, <code>cause-sauvegardes</code>, cycle de vie</td>
+<td>règle <code>purge-anciennes-versions</code> : versions non courantes supprimées après <strong>1 jour</strong> ; règle neuve <code>expirer-copies-horaires</code>, préfixe <code>horaire/</code>, versions actuelles expirées après <strong>30 jours</strong></td>
+</tr>
+<tr>
+<td>5</td>
+<td>Serverless Containers, namespace <code>cause</code></td>
+<td>conteneur <code>cause-sauvegarde</code> depuis l'image <code>cause-sauvegarde:&lt;commit&gt;</code> du registre (poussée à chaque <code>main</code> après ce lot), port <strong>8080</strong>, <strong>privé</strong>, réseau privé <code>cause-prive</code>, min 0, max 1, 512 Mo, 250 mCPU, délai 900 s. Variables : <code>SAUVEGARDE_S3_ENDPOINT</code> = <code>https://s3.nl-ams.scw.cloud</code>, <code>SAUVEGARDE_S3_REGION</code> = <code>nl-ams</code>, <code>SAUVEGARDE_S3_BUCKET</code> = <code>cause-sauvegardes</code>. Secrets : <code>DATABASE_URL</code> = <code>postgresql://atlas_sauvegarde:&lt;mot de passe&gt;@172.16.12.2:5432/rdb</code>, <code>SAUVEGARDE_S3_ACCESS_KEY_ID</code> et <code>SAUVEGARDE_S3_SECRET_ACCESS_KEY</code> (la clé de l'étape 1)</td>
+</tr>
+<tr>
+<td>6</td>
+<td>le conteneur, onglet Triggers</td>
+<td>déclencheur CRON <code>copie-horaire</code> : horaire <code>20 * * * *</code>, fuseau Europe/Paris, méthode <code>POST</code>, chemin <code>/sauvegarder</code></td>
+</tr>
+<tr>
+<td>7</td>
+<td>GitHub, Variables</td>
+<td><code>SCW_CONTENEUR_SAUVEGARDE</code> = l'identifiant du conteneur : chaque <code>main</code> lui donne alors l'image du commit</td>
+</tr>
+<tr>
+<td>8</td>
+<td>GitHub, Secrets</td>
+<td><code>SAUVEGARDE_LECTURE_CLE_ACCES</code> et <code>SAUVEGARDE_LECTURE_CLE_SECRETE</code> (la clé de l'étape 2)</td>
+</tr>
+<tr>
+<td>9</td>
+<td>GitHub, Variables, <strong>en dernier</strong></td>
+<td><code>SAUVEGARDE_S3_BUCKET</code> = <code>cause-sauvegardes</code> : le guetteur s'allume, une fois la première copie arrivée</td>
+</tr>
+</tbody></table></div>
+<p><strong>C'est bon quand</strong> les journaux du conteneur disent « Copie déposée … base lue en N ms » à 20 de chaque heure (au banc, une base de 17,8 Mo se lit en moins d'une demi-seconde), et que le guetteur, lancé à la main (Actions, « Guetter la copie horaire de la base », Run workflow), est vert. Le déclencheur d'un conteneur privé passe sans jeton selon la documentation de Scaleway (confiance moyenne) ; s'il ne passe pas, le guetteur le dira en trois heures.</p>
 <h2 id="e-comment-savoir-que-cest-bon">E. Comment savoir que c'est bon</h2>
 <ol>
 <li>GitHub, <strong>Actions</strong>, « Déployer sur Scaleway », <strong>Run workflow</strong> : il doit finir <strong>vert</strong>.</li>
