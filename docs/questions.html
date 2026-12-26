@@ -110,6 +110,7 @@
 <li><a href="#36-quand-un-client-me-paie-faut-il-photographier-un-justificatif-">Quand un client me paie, faut-il photographier un justificatif ?</a></li>
 <li><a href="#37-combien-me-coûte-un-client-qui-utilise-cause-">Combien me coûte un client qui utilise Cause ?</a></li>
 <li><a href="#38-faut-il-un-code-sms-quand-mon-client-accepte-un-devis-">Faut-il un code SMS quand mon client accepte un devis ?</a></li>
+<li><a href="#39-les-copies-toutes-les-heures-vont-elles-remplir-la-place-chez-scaleway-ou-ralentir-lappli-">Les copies toutes les heures vont-elles remplir la place chez Scaleway, ou ralentir l'appli ?</a></li>
 </ol>
 <hr>
 <h2 id="1-le-compte-développeur-apple--qui-paie-et-combien-de-temps-">1. Le compte développeur Apple : qui paie, et combien de temps ?</h2>
@@ -2201,6 +2202,24 @@
 <p>Une signature électronique simple vaut signature (Code civil, articles 1366 et 1367) : rien n'oblige à un code. Confiance élevée sur ce point ; moyenne sur le poids exact qu'un juge donnerait à la seule signature au doigt. Dans un désaccord, ce qui prouve le mieux l'accord reste <strong>l'acompte payé et le chantier fait</strong> en présence du client.</p>
 <h3 id="ce-qui-ferait-rouvrir-la-question">Ce qui ferait rouvrir la question</h3>
 <p>Un client qui conteste un jour avoir signé, ou des devis de gros montants. Ce serait alors un réglage que chaque artisan coche s'il le veut, jamais une étape imposée à tous.</p>
+<h2 id="39-les-copies-toutes-les-heures-vont-elles-remplir-la-place-chez-scaleway-ou-ralentir-lappli-">39. Les copies toutes les heures vont-elles remplir la place chez Scaleway, ou ralentir l'appli ?</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p><em>Votre question du 26 décembre 2026 : « Les fopie toute les heures ne vont pas me bouffer toute la memoir disponible chez scaleway ? Ou rendre lappli plus lente ? »</em> Votre réponse, le même jour : <em>« Ok, je te fais confiance, donc vas-y, go. »</em></p>
+<h3 id="la-réponse-courte">La réponse courte</h3>
+<p><strong>Non, ni l'un ni l'autre.</strong> Les copies prennent peu de place et se mesurent, et l'appli ne les sent pas. La copie horaire est codée depuis le 26 décembre 2026 ; elle tourne une fois branchée chez Scaleway (<code>docs/scaleway-a-transmettre.md</code>, partie D bis).</p>
+<h3 id="la-place">La place</h3>
+<ul>
+<li><strong>Chaque copie est gardée 30 jours, pas moins.</strong> Le compartiment <code>cause-sauvegardes</code> est verrouillé en Conformité pour 30 jours depuis le 5 décembre 2026 : personne ne peut effacer une copie avant, pas même vous. C'est ce verrou qui protège vos copies d'un effacement volontaire.</li>
+<li>Une copie par heure pendant 30 jours fait environ 720 copies. Une base d'essai de 17,8 Mo donne une copie compressée de 96 Ko (<code>scripts/test-copie-horaire-db.ts</code>) : moins de 100 Mo en tout, quelques centimes par mois. C'est une estimation, confiance moyenne : votre base n'a pas les mêmes lignes, et elle grandira.</li>
+<li>Chaque heure, le guetteur écrit le nombre de copies et leur poids réel ; il vous alerte si la plus vieille dépasse 32 jours, c'est-à-dire si les copies ne s'effacent plus (<code>scripts/guetter-sauvegarde.mjs</code>).</li>
+</ul>
+<h3 id="la-lenteur">La lenteur</h3>
+<ul>
+<li>La copie tourne dans son propre conteneur, pas dans celui de l'appli.</li>
+<li>Elle ne fait que lire la base : 0,47 seconde par copie sur la base d'essai, une fois par heure. Chaque copie dit sa durée dans son journal (<code>duree_ms</code>).</li>
+</ul>
+<h3 id="ce-qui-ferait-rouvrir-la-question">Ce qui ferait rouvrir la question</h3>
+<p>Un poids réel bien au-dessus de l'estimation, ou une durée de lecture qui se compte en minutes : le guetteur et le journal de la copie le diront.</p>
 </main>
 </body>
 </html>

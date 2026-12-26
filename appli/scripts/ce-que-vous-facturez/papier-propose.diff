@@ -1,0 +1,21 @@
+diff --git a/src/server/pdf/facture-pdf.ts b/src/server/pdf/facture-pdf.ts
+index 059586aa..6d1b1f96 100644
+--- a/src/server/pdf/facture-pdf.ts
++++ b/src/server/pdf/facture-pdf.ts
+@@ -194,6 +194,7 @@ export async function composerFacturePdf(
+   if (data.dateEcheance) references.push(["Échéance", jourNumerique(data.dateEcheance)]);
+   if (data.dateTravaux) references.push(["Travaux réalisés", jourNumerique(data.dateTravaux)]);
+   if (data.numeroDevis) references.push(["Devis", data.numeroDevis]);
++  references.push(["Opérations", process.env.PLANCHE_CATEGORIE ?? "Prestations de services"]);
+ 
+   return composerDocument(data, {
+     allure: options.allure ?? null,
+@@ -222,7 +223,7 @@ export async function composerFacturePdf(
+     libelleTotalTtc: data.autoliquidation || enFranchise(data) ? "Total à payer" : undefined,
+     tampon: tamponAcquittee(data.totalTtc, data.reglements ?? []),
+     informations: informations(data),
+-    mentionLegale: () => mentionLegaleFacture(data),
++    mentionLegale: () => mentionLegaleFacture(data) + " Option pour le paiement de la taxe d'après les débits.",
+     cadreSignature: false,
+     filigrane: options.exemple ? "EXEMPLE" : null,
+     archivable: options.archivable,

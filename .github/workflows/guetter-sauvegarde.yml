@@ -1,0 +1,68 @@
+name: Guetter la copie horaire de la base
+
+# Chaque heure, regarde la copie la plus récente du compartiment
+# `cause-sauvegardes` et ouvre une fiche « La copie horaire de la base ne se
+# fait plus » si elle manque ou a plus de trois heures. GitHub prévient le
+# propriétaire du dépôt par e-mail à l'ouverture ; la fiche se ferme seule
+# quand une copie récente revient (scripts/guetter-sauvegarde.mjs).
+#
+# Muet tant que la copie n'est pas branchée : la variable SAUVEGARDE_S3_BUCKET
+# se pose EN DERNIER, une fois la première copie arrivée
+# (docs/scaleway-a-transmettre.md, partie D bis).
+#
+# **Le dépôt est public, ses journaux aussi** : on écrit des noms de fichiers,
+# des dates et des tailles ; jamais une clé, jamais le contenu d'une copie.
+
+on:
+  schedule:
+    - cron: "41 * * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: guetter-sauvegarde
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  guetter:
+    if: vars.SAUVEGARDE_S3_BUCKET != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          sparse-checkout: |
+            scripts/guetter-sauvegarde.mjs
+            scripts/_fiche-github.mjs
+          sparse-checkout-cone-mode: false
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: "22"
+
+      # Une lecture refusée n'arrête pas le workflow ici : elle devient une
+      # liste « illisible », et c'est le guetteur qui alerte.
+      - name: Lister les copies
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.SAUVEGARDE_LECTURE_CLE_ACCES }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.SAUVEGARDE_LECTURE_CLE_SECRETE }}
+          COMPARTIMENT: ${{ vars.SAUVEGARDE_S3_BUCKET }}
+          SCW_REGION: ${{ vars.SCW_REGION }}
+        run: |
+          set -uo pipefail
+          if aws s3api list-objects-v2 --bucket "$COMPARTIMENT" --prefix horaire/ \
+               --endpoint-url "https://s3.${SCW_REGION}.scw.cloud" --region "$SCW_REGION" \
+               --output json > liste.json 2> erreur.txt; then
+            echo "Liste lue."
+          else
+            echo "Lecture refusée : $(head -c 300 erreur.txt)"
+            echo '{"illisible": true}' > liste.json
+          fi
+
+      - name: Juger, et prévenir s'il le faut
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node scripts/guetter-sauvegarde.mjs liste.json

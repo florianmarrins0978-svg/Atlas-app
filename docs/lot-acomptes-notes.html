@@ -172,17 +172,17 @@
 </tr>
 <tr>
 <td>suites navigateur qui importent un module touché</td>
-<td><code>grep -lE "\"\.\./(&lt;les 33 modules&gt;)\"" scripts/<em>e2e</em>.ts</code></td>
+<td><code>grep -lE "\"\.\./(&lt;les 33 modules&gt;)\"" scripts/*e2e*.ts</code></td>
 <td>21</td>
 </tr>
 <tr>
 <td>suites navigateur qui ouvrent un écran touché</td>
-<td><code>grep -lE "termines/tva|reglages/banque|termines/comptable|carte-virement|porte-acomptes|Ouvrir le chantier" scripts/<em>e2e</em>.ts</code></td>
+<td><code>grep -lE "termines/tva|reglages/banque|termines/comptable|carte-virement|porte-acomptes|Ouvrir le chantier" scripts/*e2e*.ts</code></td>
 <td>27 ; avec la ligne d'avant, 43 suites distinctes</td>
 </tr>
 <tr>
 <td>suites navigateur qui ouvrent le planning ou la facture, hors des 43 (le lot touche <code>PlanningClient</code>, <code>PortesDuChantier</code>, <code>ReglementsRecus</code>)</td>
-<td><code>grep -lE "/facture\b|facture-pdf" scripts/<em>e2e</em>.ts</code> et <code>grep -lE "[\"/]planning" scripts/<em>e2e</em>.ts</code>, moins les 43</td>
+<td><code>grep -lE "/facture\b|facture-pdf" scripts/*e2e*.ts</code> et <code>grep -lE "[\"/]planning" scripts/*e2e*.ts</code>, moins les 43</td>
 <td>49 suites, et un outil (<code>_facture-neuve-e2e</code>)</td>
 </tr>
 <tr>
@@ -265,7 +265,7 @@
 <td><code>relierLaRemise</code> accepte un règlement sans facture</td>
 <td><code>grep -rn "sansRemise(" src | grep -v "function sansRemise"</code> : 5</td>
 <td><code>grep -rn "relierLaRemise(" src | grep -v "async function"</code> : 1, le check-up du dossier du comptable</td>
-<td><code>test-pour-mon-comptable<em></code>, <code>test-dossier-</em></code> parmi les 156</td>
+<td><code>test-pour-mon-comptable*</code>, <code>test-dossier-*</code> parmi les 156</td>
 </tr>
 <tr>
 <td>le titre et la raison de la carte (<code>laLigneDeLaBanque</code>)</td>

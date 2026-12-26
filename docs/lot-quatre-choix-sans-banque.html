@@ -112,7 +112,7 @@
 </tr></thead><tbody>
 <tr>
 <td>ce qui titre la colonne du paiement</td>
-<td><code>grep -rn "colonneDuPaiement(" src --include=<em>.ts --include=</em>.tsx | grep -v "export function"</code></td>
+<td><code>grep -rn "colonneDuPaiement(" src --include=*.ts --include=*.tsx | grep -v "export function"</code></td>
 <td>3 : le PDF, l'Excel, l'écran de sa comptable</td>
 </tr>
 <tr>
@@ -122,12 +122,12 @@
 </tr>
 <tr>
 <td>ce qui nomme un ticket entré seul chez elle</td>
-<td><code>grep -rn "nomChezLeComptable(" src --include=<em>.ts --include=</em>.tsx | grep -v "export function"</code></td>
+<td><code>grep -rn "nomChezLeComptable(" src --include=*.ts --include=*.tsx | grep -v "export function"</code></td>
 <td>3 : ses lignes à vérifier, l'attestation (<code>verification-comptable.ts:390</code>), son « En cours » (<code>acces-comptable.ts:246</code>)</td>
 </tr>
 <tr>
 <td>ce qui nomme encore une entrée par <code>titreDeLEntree</code></td>
-<td><code>grep -rn "titreDeLEntree(" src --include=<em>.ts --include=</em>.tsx | grep -v "export function"</code></td>
+<td><code>grep -rn "titreDeLEntree(" src --include=*.ts --include=*.tsx | grep -v "export function"</code></td>
 <td>2 : le relevé du patron, la rangée banque de son « En cours » ; plus le PDF et le FEC par leurs lignes</td>
 </tr>
 <tr>
@@ -137,7 +137,7 @@
 </tr>
 <tr>
 <td>ce qui dit « Sans ticket »</td>
-<td><code>grep -rn "Sans ticket" src --include=<em>.ts --include=</em>.tsx</code></td>
+<td><code>grep -rn "Sans ticket" src --include=*.ts --include=*.tsx</code></td>
 <td>2 : la preuve du relevé (maintenant selon le genre) et un commentaire</td>
 </tr>
 <tr>
@@ -162,7 +162,7 @@
 </tr>
 <tr>
 <td>les fichiers d'écran touchés</td>
-<td><code>git diff --name-only origin/main -- 'src/app/*<em>/</em>.ts' 'src/app/*<em>/</em>.tsx'</code> et <code>git status --short src/app</code></td>
+<td><code>git diff --name-only origin/main -- 'src/app/**/*.ts' 'src/app/**/*.tsx'</code> et <code>git status --short src/app</code></td>
 <td>13 (dont <code>EnDouble.tsx</code>, neuf) : Ma TVA, la fiche fournisseur, le relevé du mois, « Pour mon comptable », sa carte sur Terminés, la carte d'une ligne (<code>a-regarder.ts</code>, lue aussi par Mes dossiers), la vérification de sa comptable (lien et espace)</td>
 </tr>
 <tr>

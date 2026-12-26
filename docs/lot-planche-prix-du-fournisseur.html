@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas — Planche : les prix d'un fournisseur (26 décembre 2026)</title>
+<style>
+  :root{
+    --ground:#f5f3ee; --surface:#faf9f5; --raised:#ece9e1;
+    --ink:#1c1c1a; --ink-soft:#4a4a44; --muted:#8a8578;
+    --accent:#2f3b2f; --alert:#b5562a; --line:rgba(28,28,26,0.13);
+    --serif:Georgia,'Times New Roman',serif;
+    --sans:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --ground:#161815; --surface:#1d201c; --raised:#252924;
+      --ink:#eae7df; --ink-soft:#c2bdb1; --muted:#948f83;
+      --accent:#9fbd82; --alert:#e0885a; --line:rgba(234,231,223,0.17);
+    }
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);
+    line-height:1.65;}
+  main{max-width:44rem;margin:0 auto;padding:2.5rem 1.2rem 5rem;}
+  h1,h2,h3,h4{font-family:var(--serif);font-weight:600;line-height:1.2;
+    text-wrap:balance;margin:2rem 0 0.6rem;scroll-margin-top:1rem;}
+  h1{font-size:2rem;margin-top:0;}
+  h2{font-size:1.5rem;padding-top:1.2rem;border-top:1px solid var(--line);}
+  h3{font-size:1.12rem;}
+  h4{font-size:1rem;}
+  p{margin:0 0 0.9rem;}
+  a{color:var(--accent);text-underline-offset:3px;}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px;}
+  ul,ol{margin:0 0 1rem;padding-left:1.3rem;}
+  li{margin-bottom:0.4rem;}
+  li::marker{color:var(--muted);}
+  /* Le sommaire : des cibles larges, confortables au doigt sur téléphone. */
+  ol li a{display:inline-block;padding:0.15rem 0;}
+  blockquote{margin:1rem 0;padding:0.85rem 1.05rem;background:var(--raised);
+    border-left:3px solid var(--accent);border-radius:0 10px 10px 0;color:var(--ink-soft);}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:0.87em;
+    background:var(--raised);padding:0.1rem 0.35rem;border-radius:5px;}
+  hr{border:0;border-top:1px solid var(--line);margin:2rem 0;}
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;
+    background:var(--surface);margin:0 0 1.2rem;}
+  table{border-collapse:collapse;width:100%;font-size:0.92rem;min-width:22rem;}
+  th,td{text-align:left;padding:0.55rem 0.8rem;border-bottom:1px solid var(--line);
+    vertical-align:top;}
+  th{font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;
+    color:var(--muted);white-space:nowrap;}
+  tr:last-child td{border-bottom:none;}
+  .retour{display:inline-block;font-size:0.76rem;color:var(--muted);
+    text-decoration:none;margin:-0.3rem 0 1rem;}
+  .retour:hover{color:var(--accent);text-decoration:underline;}
+</style>
+</head>
+<body>
+<main>
+<h1 id="planche--les-prix-dun-fournisseur-26-décembre-2026">Planche : les prix d'un fournisseur (26 décembre 2026)</h1>
+<h2 id="la-demande">La demande</h2>
+<blockquote>J'ai mis cette photo-là chez mon fournisseur. Ces deux photos, donc la photo d'une étiquette d'un Fotinia. Et je comprends pas pourquoi il n'a pas réussi à me l'intégrer dans l'application en me proposant du coup le prix. Comme on fait avec un devis. Et ce que j'aimerais aussi, c'est peut-être d'intégrer un scan chez les fournisseurs pour qu'ils puissent passer en pépinière, scanner les produits et que ça les intègre directement dans la catégorie fournisseur. Et je veux également pouvoir supprimer les photos qui est en bas. Parce que là, les deux, elles restent et si je veux les virer, je peux pas.</blockquote>
+<blockquote>D'ailleurs, quand je vais chez mon fournisseur et que je veux ajouter un prix à cet endroit-là, c'est là où il faudrait mettre le scan et la possibilité d'importer un fichier. Tu mets importer un fichier et en cliquant dessus, tu mets prendre une photo, la photothèque ou le PDF.</blockquote>
+<blockquote>Une fois que les prix seront établis, il faut sur chaque ligne de prix pouvoir cliquer et modifier le prix si admettons le prix change. Il faut pouvoir supprimer une ligne, ou plusieurs lignes d'ailleurs. Et en haut, j'aimerais la possibilité de rajouter un pourcentage comme on a fait sur le devis. Admettons si tous les ans, au lieu de changer à chaque fois les prix 1 à 1, on rajoute 5, 10, 15% en plus sur l'ensemble des prix. Donc tu fais comme pour le devis, la possibilité de choisir 5, 10, 15 ou de taper un pourcentage soi-même.</blockquote>
+<blockquote>Envoie-moi le lien de la planche avec tout ce que je t'ai demandé.</blockquote>
+<p>Le code de ce qui ne demandait pas de dessin (la phrase qui dit pourquoi aucun prix, « Retirer » sous un devis reçu) est un lot à part, sur la branche <code>claude/blissful-galileo-6y17q0</code>, avec son document de retour : <code>docs/lot-etiquette-du-fournisseur.md</code>. Il attend la batterie.</p>
+<h2 id="le-verdict">Le verdict</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Point</th>
+<th>Verdict</th>
+<th>Ce qui le fonde</th>
+</tr></thead><tbody>
+<tr>
+<td>pourquoi l'étiquette n'a donné aucun prix</td>
+<td><strong>l'étiquette n'imprime qu'un prix public TTC</strong>, que le lecteur écarte à bon droit (« Jamais un prix TTC », « Tu ne DEVINES jamais ») ; et l'écran disait la même phrase pour une panne de lecture. Confiance : environ 55 % « prix TTC écarté », 40 % « lecture en panne »</td>
+<td><code>src/server/ai/services/lire-devis-fournisseur.ts</code> (la consigne) ; <code>src/app/reglages/fournisseurs/FournisseursPartenaires.tsx:1172</code> (la phrase unique)</td>
+</tr>
+<tr>
+<td>supprimer les photos du bas</td>
+<td><strong>dessiné ici, codé sur la branche</strong> : « Retirer » sous chaque devis reçu, « Annuler » pendant six secondes</td>
+<td>sujet « Les devis reçus » de la planche</td>
+</tr>
+<tr>
+<td>scanner les étiquettes en pépinière</td>
+<td><strong>dessiné, deux façons de compter le prix</strong> (A ou B)</td>
+<td>sujet « Le prix d'une étiquette »</td>
+</tr>
+<tr>
+<td>« Importer un fichier » (photo, photothèque, PDF) là où l'on ajoute un prix</td>
+<td><strong>dessiné</strong>, sous « Ajouter ce prix », avec « Scanner une étiquette »</td>
+<td>sujet « La partie Prix », Proposé</td>
+</tr>
+<tr>
+<td>toucher une ligne pour changer son prix ; en retirer une ou plusieurs</td>
+<td><strong>dessiné</strong> : la ligne ouvre sa feuille, l'ancien prix se lit barré ; « Choisir », puis « Retirer », « Annuler » les rend</td>
+<td>même sujet</td>
+</tr>
+<tr>
+<td>une hausse de tous les prix, 5, 10, 15 % ou tapée, « comme pour le devis »</td>
+<td><strong>dessiné</strong> avec la feuille du pourcentage du devis (<code>FeuilleDuTaux.tsx</code>), reposée avec ses classes</td>
+<td>même sujet</td>
+</tr>
+<tr>
+<td>une demande d'apparence se dessine d'abord</td>
+<td><strong>planche faite, rien dans <code>src/</code></strong></td>
+<td><code>CLAUDE.md</code> §3 bis ; <code>git diff --stat origin/main -- src</code> : vide</td>
+</tr>
+</tbody></table></div>
+<p>Ce que la planche a supprimé : rien. Elle ne touche que <code>appli/</code> ; le scan, l'import, la hausse et le retrait de plusieurs prix se coderont sur son choix.</p>
+<h2 id="ce-que-la-planche-montre">Ce que la planche montre</h2>
+<p>Figée sur la vraie fiche d'un fournisseur d'essai (« Pépinière du Val », base de démonstration, effacé après) par <code>appli/scripts/prix-du-fournisseur/figer.mjs</code> : la partie « Prix » avec cinq prix inventés, puis l'onglet « Devis » après deux vrais dépôts de photos. Composée par <code>composer.mjs</code>.</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Sujet</th>
+<th>État</th>
+<th>Ce qu'on voit</th>
+</tr></thead><tbody>
+<tr>
+<td>La partie Prix</td>
+<td>Aujourd'hui</td>
+<td>la fiche telle qu'elle est : un prix se tape à la main</td>
+</tr>
+<tr>
+<td></td>
+<td>Proposé</td>
+<td>une ligne touchée ouvre sa feuille ; « Choisir » coche, « Retirer » les ôte, « Annuler » les rend ; « Augmenter les prix » ouvre 5, 10, 15 % ou un pourcentage tapé, et la liste change ; « Scanner une étiquette » et « Importer un fichier » (Prendre une photo, Photothèque, PDF) sous « Ajouter ce prix »</td>
+</tr>
+<tr>
+<td>Le prix d'une étiquette</td>
+<td>A</td>
+<td>l'étiquette lue donne le nom, le pot, la taille, la référence ; il tape son prix ; le prix public reste en note</td>
+</tr>
+<tr>
+<td></td>
+<td>B</td>
+<td>le prix public sans la TVA des végétaux (10 %), moins sa remise chez ce fournisseur, réglée une fois sur la fiche</td>
+</tr>
+<tr>
+<td>Les devis reçus</td>
+<td>Aujourd'hui</td>
+<td>sa capture : deux photos, aucun moyen de les enlever, « Cause n'a pas pu en lire les prix »</td>
+</tr>
+<tr>
+<td></td>
+<td>Codé</td>
+<td>la phrase qui dit pourquoi ; « Retirer » sous chaque photo ; le tiroir « Annuler » ; les deux retirées, « Aucun devis reçu »</td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-que-je-recommande">Ce que je recommande</h2>
+<ul>
+<li><strong>A</strong>, confiance moyenne : l'étiquette ne porte que le prix public, et sa remise réelle peut changer d'un article ou d'une saison à l'autre ; avec A, aucun prix n'entre sans qu'il l'ait lu. Le scan lui épargne déjà le nom, le pot, la taille et la référence.</li>
+<li>Ce qui me ferait changer d'avis : si ce fournisseur lui accorde une seule remise sur tout son prix public, B lui épargne aussi la saisie du prix, sans risque.</li>
+</ul>
+<h2 id="ce-qui-a-été-vérifié">Ce qui a été vérifié</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Contrôle</th>
+<th>Résultat</th>
+</tr></thead><tbody>
+<tr>
+<td>chaque bouton de la planche répond</td>
+<td><code>node scripts/planche-figee/parcourir.mjs appli/soignee/prix-du-fournisseur.html …</code> : 26 gestes joués, 0 muet, 0 erreur, largeur 390</td>
+</tr>
+<tr>
+<td>chaque geste change l'écran, pas seulement un message</td>
+<td>un contrôle des effets (changer un prix, augmenter de 10 %, retirer deux prix, les rendre, ajouter l'étiquette B, retirer un devis, l'annuler, retirer les deux, attendre six secondes) : 13/13 ; rouge à 3 échecs sur une première version où « Retirer » et « Augmenter » ne touchaient pas la liste</td>
+</tr>
+<tr>
+<td>les phrases des devis reçus sont celles du code</td>
+<td>« Aujourd'hui » : <code>git show origin/main:src/app/reglages/fournisseurs/FournisseursPartenaires.tsx</code>, ligne 1172 ; « Codé » : <code>prixAProposer</code>, <code>src/lib/devis-fournisseur-lu.ts</code> (branche)</td>
+</tr>
+<tr>
+<td>ni tiret entre deux mots, ni point médian</td>
+<td><code>decider</code> de <code>scripts/garde-tirets.mjs</code> sur la planche, ses deux scripts et <code>essais.html</code> : rien</td>
+</tr>
+<tr>
+<td>aucune donnée réelle dans la page publiée</td>
+<td>aucune adresse mail ; un seul téléphone, fictif (01 23 45 67 89) ; l'étiquette est une image fabriquée, au passeport fictif</td>
+</tr>
+<tr>
+<td>regardé</td>
+<td>les captures du parcours, dont les trois écrans des devis reçus</td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-qui-reste-ouvert">Ce qui reste ouvert</h2>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th>Qui</th>
+</tr></thead><tbody>
+<tr>
+<td>A ou B pour le prix d'une étiquette</td>
+<td>lui</td>
+</tr>
+<tr>
+<td>l'étiquette scannée ne garde ni photo ni devis ; « PDF » couvre aussi Excel</td>
+<td>lui, en choisissant</td>
+</tr>
+<tr>
+<td>la batterie et <code>main</code> pour le lot de code (<code>claude/blissful-galileo-6y17q0</code>)</td>
+<td>son go</td>
+</tr>
+<tr>
+<td>la phrase « Codé » suppose que la lecture rend la ligne de l'étiquette sans prix ; si elle n'en rend aucune, l'écran dira « Cause n'y a trouvé aucun article. »</td>
+<td>sa prochaine photo, sur son espace</td>
+</tr>
+</tbody></table></div>
+</main>
+</body>
+</html>

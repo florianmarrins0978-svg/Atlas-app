@@ -77,6 +77,25 @@ cas("une commande avec `\\|` reste dans sa case, et s'affiche comme une barre", 
   attendre(!corps.includes("\\"), `une barre oblique traîne :\n${corps}`);
 });
 
+console.log("\n=== Ce qui est entre accents graves s'affiche tel quel ===");
+
+cas("un astérisque dans du code reste un astérisque, pas un italique", () => {
+  // Trouvé par la revue du 26 décembre 2026 : l'horaire `20 * * * *` d'un
+  // geste à faire dans la console s'affichait « 20 » suivi de blancs, et
+  // quarante pages déjà publiées portaient le même défaut.
+  const html = page(["# Essai", "", "Horaire `20 * * * *`, et les fichiers `.env*` et `*.pem`.", ""].join("\n"));
+  attendre(html.includes("<code>20 * * * *</code>"), `l'horaire est défiguré :\n${html}`);
+  attendre(html.includes("<code>.env*</code>") && html.includes("<code>*.pem</code>"), `les motifs sont défigurés :\n${html}`);
+});
+
+cas("hors du code, l'italique, le gras et les liens restent, même autour du code", () => {
+  const html = page(["# Essai", "", "*sa parole*, **gras**, [`docs/a.md`](#a) et [lien](#b).", ""].join("\n"));
+  attendre(html.includes("<em>sa parole</em>"), `l'italique est perdu :\n${html}`);
+  attendre(html.includes("<strong>gras</strong>"), `le gras est perdu :\n${html}`);
+  attendre(html.includes('<a href="#a"><code>docs/a.md</code></a>'), `le lien au libellé de code est cassé :\n${html}`);
+  attendre(html.includes('<a href="#b">lien</a>'), `le lien est perdu :\n${html}`);
+});
+
 cas("une barre ordinaire coupe toujours la ligne", () => {
   const html = page(["# Essai", "", "| a | b |", "|---|---|", "| un | deux |", ""].join("\n"));
   const corps = html.slice(html.indexOf("<tbody>"), html.indexOf("</tbody>"));

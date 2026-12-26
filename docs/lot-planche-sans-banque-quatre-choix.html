@@ -169,7 +169,7 @@
 <tr>
 <td><code>appli/scripts/sans-banque-quatre-choix/figer.mts</code>, neuf</td>
 <td><code>ls appli/scripts/*/figer.mts</code> : le modèle <code>sans-banque-suite</code>, dont il reprend la connexion et l'ouverture</td>
-<td><code>grep -rn "sans-banque-quatre-choix/figer" --include=<em>.ts --include=</em>.mjs .</code> : aucun appelant</td>
+<td><code>grep -rn "sans-banque-quatre-choix/figer" --include=*.ts --include=*.mjs .</code> : aucun appelant</td>
 <td><code>npx tsc --noEmit</code> : 0 erreur ; joué contre la base locale montée et <code>next dev</code> : 13 états figés</td>
 </tr>
 <tr>

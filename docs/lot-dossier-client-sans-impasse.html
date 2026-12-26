@@ -144,7 +144,7 @@
 </tr>
 <tr>
 <td>liens qui naviguent vers un fichier dans la même fenêtre, après</td>
-<td><code>grep -rnE "href=\{?[\</code>\"'][^\<code>\"']<em>(/api/|/pdf|\.pdf|/zip|/fichier|/export)" src --include=</em>.tsx</code></td>
+<td><code>grep -rnE "href=\{?[\</code>\"'][^\<code>\"']*(/api/|/pdf|\.pdf|/zip|/fichier|/export)" src --include=*.tsx</code></td>
 <td>1, <code>DevisCompletClient.tsx:1581</code>, vers l'écran <code>/chantiers/&lt;id&gt;/export</code> (une page, pas un fichier)</td>
 </tr>
 <tr>

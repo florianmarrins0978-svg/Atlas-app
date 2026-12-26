@@ -5,7 +5,9 @@
 // celle des fichiers (`cause-fichiers`, dans le conteneur `cause`). La seconde
 // est la plus grave : expirée, l'appli ne lit plus les photos ni les PDF.
 // La clé Brevo du conteneur (`cause-production`) expire le 5 décembre 2027,
-// un jour après : le même rappel la couvre.
+// un jour après : le même rappel la couvre. Les deux clés de la copie horaire
+// (`cause-sauvegarde-ecriture`, `cause-sauvegarde-lecture`, 26 décembre 2026)
+// se créent avec la date de celle du déploiement, pour la même raison.
 // Une clé expirée ne fait pas tomber l'appli servie, mais plus aucune mise à
 // jour ne part, et personne ne retient une date pendant un an. Le patron a
 // choisi le rappel plutôt qu'une clé sans fin : une clé qui fuit meurt alors
@@ -14,6 +16,8 @@
 // La date vit dans la variable GitHub `SCW_CLE_EXPIRE_LE` (AAAA-MM-JJ), qu'il
 // repose à chaque clé neuve. Une date absente ou illisible ALERTE aussi : ne
 // pas savoir n'est jamais « tout va bien ».
+
+import { tenirLaFiche } from "./_fiche-github.mjs";
 
 export const TITRE = "Refaire la clé de déploiement Scaleway";
 export const PREAVIS_JOURS = 30;
@@ -26,7 +30,8 @@ const ETAPES = [
   "3. Au même endroit, onglet Variables : mettre SCW_CLE_EXPIRE_LE à la nouvelle date (AAAA-MM-JJ).",
   "4. Scaleway : supprimer l'ancienne clé.",
   "5. Même geste pour l'application cause-fichiers (clé « Object Storage », projet préféré Cause-beta) : remplacer STORAGE_S3_ACCESS_KEY_ID et STORAGE_S3_SECRET_ACCESS_KEY dans les secrets du conteneur cause, redéployer, puis supprimer l'ancienne.",
-  "6. Brevo, SMTP et API, Clés API : générer une clé neuve « cause-production », accès restreint, seulement Emails transactionnels sur Tous ; remplacer BREVO_API_KEY dans les secrets du conteneur cause, redéployer, puis supprimer l'ancienne. Sans elle, plus aucun e-mail ne part, pas même les codes de connexion.",
+  "6. Même geste pour les deux clés de la copie horaire de la base : cause-sauvegarde-ecriture (remplacer SAUVEGARDE_S3_ACCESS_KEY_ID et SAUVEGARDE_S3_SECRET_ACCESS_KEY dans les secrets du conteneur cause-sauvegarde, redéployer) et cause-sauvegarde-lecture (remplacer les secrets GitHub SAUVEGARDE_LECTURE_CLE_ACCES et SAUVEGARDE_LECTURE_CLE_SECRETE). Sans la première, plus aucune copie ne se fait.",
+  "7. Brevo, SMTP et API, Clés API : générer une clé neuve « cause-production », accès restreint, seulement Emails transactionnels sur Tous ; remplacer BREVO_API_KEY dans les secrets du conteneur cause, redéployer, puis supprimer l'ancienne. Sans elle, plus aucun e-mail ne part, pas même les codes de connexion.",
   "",
   "Fermer cette fiche ensuite. Attention : si la clé de cause-fichiers expire, l'appli ne lit plus ni ne range les photos et les PDF de tes clients. Elle expire le même jour que celle du déploiement, exprès.",
 ].join("\n");
@@ -49,15 +54,6 @@ export function verdictCle(dateExpiration, aujourdHui) {
   return { alerte: true, corps: `La clé de déploiement Scaleway ${quand}\n\n${ETAPES}` };
 }
 
-async function github(chemin, options = {}) {
-  const r = await fetch(`https://api.github.com/repos/${process.env.GITHUB_REPOSITORY}${chemin}`, {
-    ...options,
-    headers: { authorization: `Bearer ${process.env.GITHUB_TOKEN}`, accept: "application/vnd.github+json", "content-type": "application/json" },
-  });
-  if (!r.ok) throw new Error(`GitHub ${options.method ?? "GET"} ${chemin} : ${r.status} ${await r.text()}`);
-  return r.json();
-}
-
 async function principal() {
   const v = verdictCle(process.env.SCW_CLE_EXPIRE_LE, new Date());
   if (!v.alerte) {
@@ -66,15 +62,7 @@ async function principal() {
   }
   console.log(v.corps);
   // Une seule fiche ouverte à la fois : on la met à jour plutôt que d'en empiler une par jour.
-  const ouvertes = await github(`/issues?state=open&per_page=100`);
-  const existante = ouvertes.find((i) => i.title === TITRE && !i.pull_request);
-  if (existante) {
-    await github(`/issues/${existante.number}`, { method: "PATCH", body: JSON.stringify({ body: v.corps }) });
-    console.log(`Fiche #${existante.number} mise à jour.`);
-  } else {
-    const creee = await github(`/issues`, { method: "POST", body: JSON.stringify({ title: TITRE, body: v.corps }) });
-    console.log(`Fiche #${creee.number} ouverte.`);
-  }
+  await tenirLaFiche(TITRE, v.corps);
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
