@@ -16,8 +16,9 @@ Trié le 26 décembre 2026 (`docs/lot-tri-du-todo.md`) : 410 entrées en sont so
 
 - Sa planche : `appli/soignee/reprendre-son-devis.html`. Le détail, le verdict et ce que le code devra trancher : `docs/lot-planche-reprendre-son-devis.md`.
 - La racine : la lecture ne rend qu'une phrase, le `pied`, qui tombe dans « Notes / conditions » (`src/lib/conditions-documents.ts:271`) ; un seul texte posé, tenu dans l'en-tête (`bornerTexte`, `src/lib/places-du-papier.ts:957`).
-- À lui : la planche ; « Ref » et « Remise » par ligne (vides, retirées, ou ajoutées aux lignes) ; « virement, chèque, espèces » choisi par lui avant, ou dit par la lecture sans le lire (son devis Aqua n'en nomme aucun).
-- Puis deux lots de code : la forme Cause (la lecture rend toutes les phrases, plusieurs textes posés avec leur ancre, la phrase posée n'est plus recopiée dans les notes, pas de fond quand la photo n'en a pas), puis la forme tableau (une seconde mise en page dans `src/server/pdf/document-commun.ts`).
+- Sa question du 26 décembre au soir : une page comme Word, faisable ? Oui à trois conditions (le modèle sans données, des textes fixes et des champs, l'éditeur avant la lecture) : `docs/lot-planche-reprendre-son-devis.md`, « Sa question suivante ». Puis sa décision : un tableau prêt dans l'appli, seules les mesures se règlent ; « Son tableau » refait ainsi.
+- À lui : le tableau en cases refait, puis le go du code ; « virement, chèque, espèces » choisi par lui avant, ou dit par la lecture sans le lire (son devis Aqua n'en nomme aucun).
+- Puis deux lots de code : la forme Cause (la lecture rend toutes les phrases, plusieurs textes posés avec leur ancre, la phrase posée n'est plus recopiée dans les notes, pas de fond quand la photo n'en a pas), puis le tableau en cases de l'appli, ses trois parties à ses mesures (une seconde mise en page dans `src/server/pdf/document-commun.ts`).
 
 ## ⏳ TVA COLLECTÉE : UNE LIGNE PAR FACTURE, LA FACTURE OUVERTE SURLIGNÉE (26 décembre 2026) : PLANCHE PUBLIÉE ; À LUI DE CHOISIR
 
