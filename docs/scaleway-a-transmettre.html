@@ -66,6 +66,7 @@
 <li><strong>Rien ne se joue à la main sur la base Scaleway</strong> : pas de seed, pas de <code>db:push</code>, pas de migration lancée depuis un poste. Les migrations passent uniquement par le conteneur <code>cause-migrateur</code>, à chaque poussée sur <code>main</code>.</li>
 <li><strong>Tout dans la même région, <code>nl-ams</code></strong> : base, réseau privé, registre, compartiments, conteneurs, Secret Manager. Un conteneur ne rejoint qu'un réseau privé de sa région.</li>
 <li><strong>L'ordre compte.</strong> Certaines cases ne se rattrapent pas après coup (marquées « une seule fois »).</li>
+<li><strong>Une session lit Scaleway elle-même depuis le 26 décembre 2026</strong> : l'application IAM <code>LECTURE CLAUDE</code>, policy limitée au projet <code>Cause-beta</code>, droits <code>RelationalDatabasesReadOnly</code> et <code>ContainersReadOnly</code>, clé d'un an. Elle n'est dans aucune variable : le mandataire de l'environnement l'ajoute (en-tête <code>X-Auth-Token</code>) à chaque requête vers <code>api.scaleway.com</code>. Essai : <code>curl -s https://api.scaleway.com/rdb/v1/regions/nl-ams/instances</code>. Elle ne lit ni le stockage objet (fichiers des clients) ni Cockpit (journaux) : un 403 hors de ces deux droits est attendu.</li>
 <li>Les intitulés des menus viennent de la documentation Scaleway au 4 décembre 2026. Confiance moyenne sur les mots exacts, bonne sur ce qu'ils font.</li>
 </ul>
 <h2 id="le-volume-de-la-base--block-storage-finalement-5-décembre-2026">Le volume de la base : Block Storage, finalement (5 décembre 2026)</h2>
@@ -88,13 +89,13 @@
 <tr>
 <td>SCW-02</td>
 <td>sauvegardes automatiques</td>
-<td>activées</td>
+<td>activées. <strong>Vérifié le 26 décembre 2026</strong> sur sa photo : onglet snapshot, <strong>21</strong> instantanés pour une base créée 21 jours plus tôt, un par jour, aucun encore effacé ; le dernier du jour même à 16 h 57 (sa réponse). <strong>Relu par l'API le même soir</strong> : <code>backup_schedule</code> 24 h, 30 jours, actif ; 21 instantanés <code>ready</code>, chacun expire 30 jours après sa création Onglet Sauvegardes : 0, aucune exportation logique</td>
 <td></td>
 </tr>
 <tr>
 <td>SCW-03</td>
 <td>leur rétention</td>
-<td><strong>30 jours</strong> (le défaut est 7)</td>
+<td><strong>30 jours</strong> (le défaut est 7). <strong>Fait</strong> : sa réponse du 26 décembre 2026, « 30 jours ». Selon la documentation de Scaleway (lue par recherche, pages fermées à la lecture automatique), un instantané survit à la suppression de la base mais reste dans sa région : il ne protège ni d'un compte perdu ni d'un compte piraté (SCW-24)</td>
 <td></td>
 </tr>
 <tr>
@@ -564,7 +565,7 @@
 </tr>
 <tr>
 <td>« Snapshots automatisés »</td>
-<td>sous Block Storage il y a aussi des <strong>sauvegardes logiques</strong> (onglet Sauvegardes). Le réglage automatique est dans l'onglet <strong>Paramètres</strong>, « Configuration des snapshots » : trouvé à 7 jours, tous les jours ; passer la rétention à <strong>30 jours</strong> (SCW-03)</td>
+<td>sous Block Storage il y a aussi des <strong>sauvegardes logiques</strong> (onglet Sauvegardes). Le réglage automatique est dans l'onglet <strong>Paramètres</strong>, « Configuration des snapshots » : trouvé à 7 jours, tous les jours ; rétention passée à <strong>30 jours</strong> (SCW-03, vérifié le 26 décembre 2026)</td>
 </tr>
 <tr>
 <td>Textes légaux</td>
