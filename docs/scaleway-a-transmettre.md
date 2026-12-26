@@ -10,6 +10,7 @@ Réécrite le 5 décembre 2026. **Paris est fermé aux bases gérées** (stock b
 - **Rien ne se joue à la main sur la base Scaleway** : pas de seed, pas de `db:push`, pas de migration lancée depuis un poste. Les migrations passent uniquement par le conteneur `cause-migrateur`, à chaque poussée sur `main`.
 - **Tout dans la même région, `nl-ams`** : base, réseau privé, registre, compartiments, conteneurs, Secret Manager. Un conteneur ne rejoint qu'un réseau privé de sa région.
 - **L'ordre compte.** Certaines cases ne se rattrapent pas après coup (marquées « une seule fois »).
+- **Une session lit Scaleway elle-même depuis le 26 décembre 2026** : l'application IAM `LECTURE CLAUDE`, policy limitée au projet `Cause-beta`, droits `RelationalDatabasesReadOnly` et `ContainersReadOnly`, clé d'un an. Elle n'est dans aucune variable : le mandataire de l'environnement l'ajoute (en-tête `X-Auth-Token`) à chaque requête vers `api.scaleway.com`. Essai : `curl -s https://api.scaleway.com/rdb/v1/regions/nl-ams/instances`. Elle ne lit ni le stockage objet (fichiers des clients) ni Cockpit (journaux) : un 403 hors de ces deux droits est attendu.
 - Les intitulés des menus viennent de la documentation Scaleway au 4 décembre 2026. Confiance moyenne sur les mots exacts, bonne sur ce qu'ils font.
 
 ## Le volume de la base : Block Storage, finalement (5 décembre 2026)
@@ -25,7 +26,7 @@ Restent pour Block Storage, et Scaleway le marque « recommandé » : le disque 
 | | Ce qu'on fait | Valeur | Une seule fois ? |
 |---|---|---|---|
 | SCW-01 | l'instance PostgreSQL gérée | **faite** : `Cause-beta-db`, PostgreSQL 17, DB-DEV-S, **Block Storage 5K 10 Go**, chiffrée, Amsterdam | |
-| SCW-02 | sauvegardes automatiques | activées. **Vérifié le 26 décembre 2026** sur sa photo : onglet snapshot, **21** instantanés pour une base créée 21 jours plus tôt, un par jour, aucun encore effacé ; le dernier du jour même à 16 h 57 (sa réponse). Onglet Sauvegardes : 0, aucune exportation logique | |
+| SCW-02 | sauvegardes automatiques | activées. **Vérifié le 26 décembre 2026** sur sa photo : onglet snapshot, **21** instantanés pour une base créée 21 jours plus tôt, un par jour, aucun encore effacé ; le dernier du jour même à 16 h 57 (sa réponse). **Relu par l'API le même soir** : `backup_schedule` 24 h, 30 jours, actif ; 21 instantanés `ready`, chacun expire 30 jours après sa création Onglet Sauvegardes : 0, aucune exportation logique | |
 | SCW-03 | leur rétention | **30 jours** (le défaut est 7). **Fait** : sa réponse du 26 décembre 2026, « 30 jours ». Selon la documentation de Scaleway (lue par recherche, pages fermées à la lecture automatique), un instantané survit à la suppression de la base mais reste dans sa région : il ne protège ni d'un compte perdu ni d'un compte piraté (SCW-24) | |
 | SCW-04 | leur fréquence | la plus haute proposée | |
 | 1 | réseau privé : **Network**, **Private Networks**, **Create** | **fait le 5 décembre 2026** : `Cause-prive` dans le VPC `Cause-VPC`, Amsterdam, 172.16.12.0/22 | |
