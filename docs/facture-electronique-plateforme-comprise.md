@@ -13,6 +13,7 @@ officielle des impôts.*
    - [Revérifié le 26 décembre 2026](#revérifié-le-26-décembre-2026)
    - [Le bac à sable, pas à pas](#le-bac-à-sable-pas-à-pas)
    - [La Factur-X de Cause devant les règles françaises](#la-factur-x-de-cause-devant-les-règles-françaises)
+   - [Le cadre de facturation, lu dans la norme](#le-cadre-de-facturation-lu-dans-la-norme)
 4. [Les autres](#les-autres)
 5. [Ce qui reste à toi, dans l'ordre](#ce-qui-reste-à-toi-dans-lordre)
 6. [Ce qui change dans Cause, pour nous](#ce-qui-change-dans-cause-pour-nous)
@@ -115,7 +116,7 @@ sans identifiant ; les fichiers de règles qu'il cite sont ceux de la FNFE).
 | BR-FR-05, code PMD | la note des pénalités de retard | la phrase, fondue dans une seule mention (`mentionLegaleFacture`) | **corrigé le 26 décembre** : trois notes codées, la phrase imprimée inchangée (`src/lib/mention-de-la-facture.ts`, `docs/lot-notes-codees-factur-x.md`) |
 | BR-FR-05, code PMT | la note des 40 € de frais de recouvrement | la même phrase | **corrigé le 26 décembre** |
 | BR-FR-05, code AAB | la note de l'escompte | la même phrase | **corrigé le 26 décembre** |
-| BR-FR-08, BT-23 | le cadre de facturation : sa lettre dit la catégorie (B biens, S services, M les deux), son chiffre la situation de la facture ; la table officielle des chiffres n'a pas été lue ici | rien : aucune trace de la catégorie de l'opération dans `src/` | **tranché le 26 décembre** : *« Le choix, c'est seulement des prestations ou des ventes de biens. Ou les deux »* ; un réglage de l'entreprise (choix A recommandé, non contredit), planche d'abord. Ouvert : d'où vient le chiffre, et ce qu'une facture sans fourniture porte chez un artisan qui répond « les deux » |
+| BR-FR-08, BT-23 | le cadre de facturation : sa lettre dit la catégorie (B biens, S services, M les deux), son chiffre la situation de la facture (table lue le 26 décembre, section suivante) | rien : aucune trace de la catégorie de l'opération dans `src/` | **tranché le 26 décembre** : *« Le choix, c'est seulement des prestations ou des ventes de biens. Ou les deux »*, la loi dit les mêmes trois ; planche d'abord. Répondu le même jour : une facture sans fourniture porte S, des fournitures posées aussi ; chez qui répond « les deux », chaque facture le dit (section « Le cadre de facturation, lu dans la norme ») |
 | BR-FR-12, BT-49 | l'adresse électronique de l'acheteur | le SIRET du client, d'où se tire le SIREN | **tranché le 26 décembre** (*« Décision 2 ok pour la A »*) : Cause la demande à l'annuaire à partir du SIRET, sans case ; au bac à sable, l'adresse de Tricatel n'est pas un SIREN (`315143296_…`), à vérifier que l'annuaire du bac à sable la rend |
 
 Conséquence : une plateforme qui applique ces règles refuserait toute facture
@@ -127,6 +128,74 @@ règles « pas publiques ici » : elles le sont, par ce validateur et par les
 fichiers de la FNFE, que `scripts/_outils-facture-x.ts` pose depuis le même jour
 à côté de ceux de l'EN 16931 : `scripts/test-facture-x.ts` les joue, et rend le
 même verdict que le validateur.
+
+### Le cadre de facturation, lu dans la norme
+
+Sa question du 26 décembre 2026 : *« Est-ce que tu es sûr et certain qu'il
+existe que ces deux prestations, vente de biens ou prestations, et rien
+d'autre ? [...] Et que doit porter une facture qui n'a aucune fourniture ? »*
+
+**Lu** : l'article 242 nonies A de l'annexe II du CGI, rédaction du décret
+n° 2024-1195 du 21 décembre 2024, dans le code consolidé de codes.droit.org
+(édition du 9 décembre 2026, Légifrance refusant les robots) ; XP Z12-012,
+annexe A, version 1.5 (`XP_Z12-012_Annexe_A_2026_V1.5_VF.xlsx`, feuille
+« BR-France CTC », règle BR-FR-08), du paquet
+`FR_and_ENG_XP_Z12-012_Annexes_A_et_B_EXEMPLES_V1.5.zip` de fnfe-mpe.org ; et le
+cas d'usage n°31 de XP Z12-014 tel que LégiFiscal le résume (article 257 ter,
+II du CGI).
+
+**La loi : trois réponses, pas une de plus.** L'article 242 nonies A, I, 8° bis,
+mot pour mot : *« L'information selon laquelle les opérations donnant lieu à
+facture sont constituées exclusivement de livraisons de biens ou exclusivement
+de prestations de services ou sont constituées de ces deux catégories
+d'opérations »*. C'est une mention de **chaque** facture, comme la date ou le
+numéro.
+
+**Le même article en ajoute trois qui le touchent**, les « 4 mentions neuves »
+que `docs/check-up-legal-documents.md` datait déjà du **1er septembre 2027**
+pour émettre (ordonnance 2021-1190, décret 2022-1299) : 1° le numéro SIREN **du
+client**, à côté du sien ; 7° bis l'adresse de livraison des biens si elle
+diffère de celle du client ; 11° bis, s'il a opté pour la TVA sur les débits,
+la mention *« Option pour le paiement de la taxe d'après les débits »*. Cause
+connaît l'option (`src/app/reglages/ExigibiliteTva.tsx`) mais ne l'imprime pas,
+et n'arrête pas une facture d'entreprise sans SIREN du client. Elle imprime le
+lieu des travaux : pour des plantes livrées sur le chantier, c'est l'adresse de
+livraison, à confirmer quand le lot se fera.
+
+**La norme : les mêmes trois.** Les vingt codes autorisés commencent
+tous par B (biens), S (services) ou M (une facture « double » : biens et
+services **qui ne sont pas accessoires l'un de l'autre**). Le chiffre dit la
+situation de la facture :
+
+| chiffre | ce qu'il dit | ce que Cause sait déjà |
+|---|---|---|
+| 1 | dépôt d'une facture | le cas ordinaire |
+| 2 | facture déjà payée (alors le net à payer est nul et l'échéance est la date du paiement, BR-FR-CO-09) | les règlements de la facture |
+| 3 | demande de paiement de sous-traitance avec paiement direct, public seulement | ne le concerne pas aujourd'hui |
+| 4 | facture définitive après acompte | les factures d'acompte du devis |
+| 5 | facture d'un sous-traitant | la sous-traitance du bâtiment (`autoliquidation`) : à vérifier qu'elle suffit |
+| 6 | facture d'un cotraitant | **rien** : Cause ne sait pas qu'un chantier est en cotraitance |
+| 7 | facture déjà passée en e-reporting | une vente à un particulier, pas une facture électronique |
+| 8, 9 | multi-vendeurs, bidirectionnelle | ne le concernent pas |
+
+**Une facture sans fourniture porte S.** Et une facture dont les fournitures
+sont posées porte S aussi : la fourniture est l'accessoire du travail, et c'est
+l'opération principale qui fixe la catégorie (257 ter, II du CGI). M ne vaut que
+pour une vente qui ne fait pas partie du travail, sur la même facture qu'un
+travail (des sacs de terreau vendus en plus d'une tonte). L'enjeu n'est pas de
+forme : les données de paiement ne se déclarent que pour les services, une
+catégorie fausse donne une déclaration manquante ou superflue. **La même
+qualification touche son taux** : « plantes fournies et plantées, 10 ou
+20 % » reste ouvert pour son comptable (`docs/check-up-legal-documents.md`,
+mention 9). Ce document ne la tranche pas pour la TVA.
+
+**Ce que ça change à sa décision 1.** « Prestations » donne toujours S,
+« ventes de biens » toujours B. « Les deux » ne fixe rien : chaque facture doit
+le dire. Proposition, à dessiner : une question sur la facture, seulement chez
+celui qui a répondu « les deux », préremplie sur « travaux ». Confiance : haute
+sur les trois réponses (la loi et la norme, lues) ; moyenne à haute sur « une
+fourniture posée est accessoire » (une fiche de cas d'usage lue, pas la
+doctrine du BOFiP : le site des impôts était en maintenance le 26 décembre).
 
 ## Les autres
 

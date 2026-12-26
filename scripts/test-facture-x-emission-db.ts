@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
-import { inflateSync } from "node:zlib";
 import { eq } from "drizzle-orm";
-import { PDFArray, PDFDict, PDFDocument, PDFName, PDFRawStream, type PDFRef } from "pdf-lib";
+import { PDFDocument } from "pdf-lib";
 import { pool } from "../src/server/db/client";
 import * as entreprisesRepo from "../src/server/repositories/entreprises";
 import * as chantiersRepo from "../src/server/repositories/chantiers";
@@ -17,13 +16,7 @@ import { factures } from "../src/server/db/schema";
 import { lireObjet } from "../src/server/storage";
 import { nettoyerBase } from "./_test-db";
 import { mettreEnRegle } from "./_entreprise-en-regle";
-
-/** Le flux d'un fichier joint, désigné par sa référence. */
-function fluxBrut(doc: PDFDocument, ref: unknown): PDFRawStream {
-  const flux = doc.context.lookup(ref as PDFRef);
-  assert.ok(flux instanceof PDFRawStream, "le fichier joint n'est pas un flux");
-  return flux;
-}
+import { joints } from "./_juger-facture-x";
 
 // ═══════════════════════════════════════════════════════════════════════════
 // LA FACTUR-X À L'ÉMISSION, EN BASE — sa décision du 5 novembre 2026
@@ -88,19 +81,15 @@ async function pieceEmise(
   return { octets: await lireObjet(f.pdfStorageKey!), numero: f.numeroCommercial };
 }
 
+/**
+ * La pièce archivée : verrouillée ou non, et le XML qu'elle porte, lu par le
+ * même lecteur que les juges (`joints`). Dans un PDF verrouillé, les noms des
+ * fichiers joints sont chiffrés : aucun ne s'y lit, comme avant ce lecteur.
+ */
 async function lire(octets: Buffer) {
   const doc = await PDFDocument.load(octets, { ignoreEncryption: true, updateMetadata: false });
   const chiffre = doc.context.trailerInfo.Encrypt !== undefined;
-  const noms = doc.catalog.lookupMaybe(PDFName.of("Names"), PDFDict)?.lookupMaybe(PDFName.of("EmbeddedFiles"), PDFDict);
-  const liste = noms?.lookupMaybe(PDFName.of("Names"), PDFArray);
-  let xml: string | null = null;
-  if (liste) {
-    for (let i = 0; i < liste.size(); i += 2) {
-      if (String(liste.lookup(i)) !== "(factur-x.xml)") continue;
-      const flux = liste.lookup(i + 1, PDFDict).lookup(PDFName.of("EF"), PDFDict).get(PDFName.of("F"));
-      xml = inflateSync(fluxBrut(doc, flux).getContents()).toString("utf8");
-    }
-  }
+  const xml = chiffre ? null : ((await joints(octets)).get("factur-x.xml")?.texte ?? null);
   return { chiffre, xml };
 }
 

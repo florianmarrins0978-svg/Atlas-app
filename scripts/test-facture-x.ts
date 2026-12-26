@@ -22,12 +22,8 @@
    **Sans Java ni Maven, elle ne mesure rien et le dit** (`_outil-requis.ts`).
    ======================================================================= */
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
-import { mkdtempSync, writeFileSync, rmSync } from "node:fs";
-import os from "node:os";
-import path from "node:path";
 import { exigerLesOutils } from "./_outil-requis";
-import { outilsFactureX } from "./_outils-facture-x";
+import { ENCORE_REFUSE, controler, joints, outilsDuJuge, regleDe, verifierPdfA } from "./_juger-facture-x";
 import {
   xmlFactureX,
   codeUnite,
@@ -38,22 +34,14 @@ import { adresseEnParties } from "../src/lib/adresses";
 import { mentionDeLaFacture } from "../src/lib/mention-de-la-facture";
 import { sousFranchise } from "../src/lib/franchise-tva";
 import { totauxAvecReduction } from "../src/lib/reduction-devis";
-import { inflateSync } from "node:zlib";
-import { PDFArray, PDFDict, PDFDocument, PDFName, PDFRawStream, StandardFonts, type PDFRef } from "pdf-lib";
+import { PDFDocument, StandardFonts } from "pdf-lib";
 import { fabriquerFactureX } from "../src/server/pdf/facture-x-pdf";
 import { genererPdfFacture, type FacturePdfData } from "../src/server/pdf/facture-pdf";
-
-/** Le flux d'un fichier joint, désigné par sa référence. */
-function fluxBrut(doc: PDFDocument, ref: unknown): PDFRawStream {
-  const flux = doc.context.lookup(ref as PDFRef);
-  assert.ok(flux instanceof PDFRawStream, "le fichier joint n'est pas un flux");
-  return flux;
-}
 
 exigerLesOutils("java");
 // Avant tout essai : s'il faut les récupérer et que Maven ou git manque, la
 // suite se tait ICI, sans avoir rien mesuré à moitié.
-const outils = outilsFactureX();
+const outils = outilsDuJuge();
 
 let reussis = 0;
 async function ok(nom: string, fn: () => void | Promise<void>) {
@@ -253,28 +241,6 @@ await ok("pénalités, 40 € et escompte partent chacun dans sa note codée (BR
 });
 
 console.log("\nLes contrôleurs officiels");
-const dossier = mkdtempSync(path.join(os.tmpdir(), "facture-x-"));
-
-function controler(fichiers: Record<string, string>, xslt: string = outils.xslt): Map<string, string[]> {
-  for (const [nom, xml] of Object.entries(fichiers)) writeFileSync(path.join(dossier, nom), xml);
-  const r = spawnSync(
-    "java",
-    ["-cp", outils.classpath, path.join(__dirname, "facture-x", "Controle.java"), outils.xsd, xslt, ...Object.keys(fichiers).map((n) => path.join(dossier, n))],
-    { encoding: "utf8", timeout: 5 * 60 * 1000 }
-  );
-  assert.equal(r.status, 0, `le contrôleur Java est tombé :\n${r.stderr}`);
-  const fautes = new Map<string, string[]>();
-  const lus = new Set<string>();
-  for (const ligne of r.stdout.split("\n").filter(Boolean)) {
-    const [nom, regle, texte] = ligne.split("\t");
-    if (regle === "LU") lus.add(nom);
-    else fautes.set(nom, [...(fautes.get(nom) ?? []), `${regle} ${texte}`]);
-  }
-  // Un fichier que le contrôleur n'a pas lu jusqu'au bout n'est pas jugé.
-  for (const nom of Object.keys(fichiers)) assert.ok(lus.has(nom), `${nom} n'a pas été lu par le contrôleur`);
-  return fautes;
-}
-
 const fichiers: Record<string, string> = {};
 for (const [nom, f] of Object.entries(CAS)) {
   const r = xmlFactureX(f, notesDe(f));
@@ -300,15 +266,6 @@ await ok("le témoin aux totaux faussés est refusé par les règles officielles
 
 console.log("\nLes règles françaises (FNFE)");
 
-/**
- * Ce que les règles françaises refusent encore, et pourquoi : le cadre de
- * facturation (BT-23) attend la planche de son réglage, l'adresse électronique
- * de l'acheteur (BT-49) l'annuaire (`docs/facture-electronique-plateforme-comprise.md`).
- * **Une liste qui doit se vider** : le jour où l'un est codé, cette suite rougit
- * jusqu'à ce qu'on l'en retire.
- */
-const ENCORE_REFUSE = ["BR-FR-08_BT-23", "BR-FR-12_BT-49"];
-
 const francais: Record<string, string> = {};
 for (const nom of Object.keys(CAS)) francais[`${nom}.xml`] = fichiers[`${nom}.xml`];
 // Le témoin : la mention d'avant, en une seule note sans code (26 décembre 2026).
@@ -317,7 +274,6 @@ francais["temoin-note-unique.xml"] = fichiers["un-taux.xml"].replace(
   "<ram:IncludedNote><ram:Content>En cas de retard de paiement, pénalités et 40 €. Pas d'escompte.</ram:Content></ram:IncludedNote>"
 );
 const fautesFrancaises = controler(francais, outils.xsltFrancais);
-const regleDe = (f: string) => f.split(" ")[0];
 
 for (const nom of Object.keys(CAS)) {
   await ok(`${nom} : les règles françaises ne refusent que ce qui attend sa décision`, () => {
@@ -331,26 +287,6 @@ await ok("le témoin à la note unique est refusé sur BR-FR-05, pour les trois 
 });
 
 console.log("\nLe PDF/A-3");
-
-/** Les fichiers joints d'un PDF, décompressés, par leur nom. */
-async function joints(octets: Uint8Array): Promise<Map<string, { texte: string; relation: string }>> {
-  const doc = await PDFDocument.load(octets, { updateMetadata: false });
-  assert.equal(doc.context.trailerInfo.Encrypt, undefined, "le PDF est chiffré : ce n'est plus un PDF/A");
-  const noms = doc.catalog.lookup(PDFName.of("Names"), PDFDict).lookup(PDFName.of("EmbeddedFiles"), PDFDict).lookup(PDFName.of("Names"), PDFArray);
-  const af = doc.catalog.lookup(PDFName.of("AF"), PDFArray);
-  const rendu = new Map<string, { texte: string; relation: string }>();
-  for (let i = 0; i < noms.size(); i += 2) {
-    const fiche = noms.lookup(i + 1, PDFDict);
-    const flux = fiche.lookup(PDFName.of("EF"), PDFDict).get(PDFName.of("F"));
-    const nom = String(noms.lookup(i)).replace(/^\(|\)$/g, "");
-    rendu.set(nom, {
-      texte: inflateSync(fluxBrut(doc, flux).getContents()).toString("utf8"),
-      relation: String(fiche.lookup(PDFName.of("AFRelationship"))),
-    });
-  }
-  assert.equal(af.size(), rendu.size, "chaque fichier joint doit être relié au catalogue (/AF)");
-  return rendu;
-}
 
 const MOMENT = new Date("2026-11-05T10:00:00Z");
 // Le papier veut chaque règlement entier (sa date, son moyen) ; le XML n'en lit que le montant.
@@ -383,22 +319,11 @@ for (const [nom, options] of Object.entries({
   xmlJoint[`${nom}.pdf`] = (r as { xml: string }).xml;
 }
 pieces["temoin-ordinaire.pdf"] = await genererPdfFacture(entreprise);
-for (const [nom, octets] of Object.entries(pieces)) writeFileSync(path.join(dossier, nom), octets);
-
-const vera = spawnSync(
-  "java",
-  ["-cp", outils.classpath, "org.verapdf.apps.GreenfieldCliWrapper", "--flavour", "3b", "--format", "text", ...Object.keys(pieces).map((n) => path.join(dossier, n))],
-  { encoding: "utf8", timeout: 5 * 60 * 1000 }
-);
-const verdicts = new Map<string, string>();
-for (const ligne of vera.stdout.split("\n")) {
-  const m = ligne.match(/^(PASS|FAIL) (.+) 3b$/);
-  if (m) verdicts.set(path.basename(m[2]), m[1]);
-}
+const { verdicts, erreurs: erreursVera } = verifierPdfA(pieces);
 
 for (const nom of ["typographie-d-origine", "typographie-choisie", "avec-attestation"]) {
   await ok(`${nom} : PDF/A-3b selon veraPDF`, () => {
-    assert.equal(verdicts.get(`${nom}.pdf`), "PASS", `veraPDF : ${verdicts.get(`${nom}.pdf`) ?? "pas de verdict"}\n${vera.stderr.slice(-800)}`);
+    assert.equal(verdicts.get(`${nom}.pdf`), "PASS", `veraPDF : ${verdicts.get(`${nom}.pdf`) ?? "pas de verdict"}\n${erreursVera.slice(-800)}`);
   });
 }
 await ok("le témoin, la facture verrouillée d'aujourd'hui, est refusé par veraPDF", () => {
@@ -428,7 +353,6 @@ await ok("une facture que la règle refuse ne donne aucun PDF", async () => {
   assert.equal(r.ok, false);
 });
 
-rmSync(dossier, { recursive: true, force: true });
 console.log(`\n${reussis} test(s) réussi(s).`);
 }
 

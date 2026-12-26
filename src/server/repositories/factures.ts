@@ -94,6 +94,7 @@ import {
   rendreLesTaux,
 } from "./pieces-sans-tva";
 import { avecCivilite, type CiviliteChoisie, type CiviliteClient } from "../../lib/civilite";
+import { clientChange, clientDuBrouillon } from "../../lib/client-du-brouillon";
 import {
   categoriesDeLAvoir,
   categoriesDeLaFacture,
@@ -426,32 +427,37 @@ export async function emetteurDuJour(tx: DbOrTx, entrepriseId: string) {
 }
 
 /**
- * L'adresse du client et celle du chantier, complétées depuis sa fiche si la
- * facture n'en portait pas.
+ * Un brouillon reprend de la fiche de son client ce qui lui manque, **EN BASE**
+ * (`clientDuBrouillon`), seulement tant qu'il est brouillon.
  *
- * **Seulement ce qui est VIDE**, et seulement sur un brouillon : l'adresse est
- * une mention obligatoire de la facture (242 nonies A, I-2°), et le refus
- * d'émettre l'envoie la compléter sur la fiche du client. Sans cette relecture,
- * la facture garderait le vide figé à sa création, et le refus ne se lèverait
- * jamais. Ce qui était rempli ne bouge pas : c'est ce que le devis portait.
+ * **Écrit, et non recomposé à chaque lecture — 26 décembre 2026.** La reprise
+ * se faisait au vol, à trois endroits (l'aperçu, le refus, l'émission) ;
+ * l'écran de la facture, la case des services à la personne à l'émission, la
+ * sous-traitance et l'échéance d'une mairie lisaient la ligne figée, et une
+ * même facture se disait « Entreprise » sur son PDF et « Mr. » sur son écran
+ * (revue du lot `docs/lot-notes-codees-factur-x.md`). Écrite dans la ligne,
+ * comme le brouillon d'un devis se réécrit depuis la fiche à chaque ouverture
+ * (`getOuCreerDevisBrouillon`), elle est la même pour tous. Une facture émise
+ * ne passe jamais ici : elle est immuable (trigger PostgreSQL).
  */
-async function adressesDuJour(
-  tx: DbOrTx,
-  f: { chantierId: string; clientAdresse: string | null; adresseChantier: string | null }
-) {
-  if (f.clientAdresse?.trim() && f.adresseChantier?.trim()) {
-    return { clientAdresse: f.clientAdresse, adresseChantier: f.adresseChantier };
-  }
+async function brouillonALaFiche(tx: DbOrTx, f: typeof factures.$inferSelect): Promise<typeof factures.$inferSelect> {
+  if (f.statut !== "brouillon") return f;
   const [fiche] = await tx
-    .select({ adresse: clients.adresse, adresseChantier: chantiers.adresseChantier })
+    .select({
+      adresse: clients.adresse,
+      adresseChantier: chantiers.adresseChantier,
+      civilite: clients.civilite,
+      siret: clients.siret,
+    })
     .from(chantiers)
     .leftJoin(clients, eq(clients.id, chantiers.clientId))
     .where(eq(chantiers.id, f.chantierId))
     .limit(1);
-  return {
-    clientAdresse: f.clientAdresse?.trim() ? f.clientAdresse : (fiche?.adresse ?? null),
-    adresseChantier: f.adresseChantier?.trim() ? f.adresseChantier : (fiche?.adresseChantier ?? null),
-  };
+  const repris = clientDuBrouillon(f, fiche ?? null);
+  if (!clientChange(f, repris)) return f;
+  const [relue] = await tx.update(factures).set(repris).where(eq(factures.id, f.id)).returning();
+  if (!relue) throw new Error("Facture introuvable");
+  return relue;
 }
 
 /** Une ligne d'une facture qui naît ou se reprend, avant d'avoir sa facture. */
@@ -959,12 +965,15 @@ export async function creerFactureSansDevis(
 
 export async function getFacturePourChantier(ctx: Ctx, chantierId: string) {
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
-    const [facture] = await tx
+    const [lue] = await tx
       .select()
       .from(factures)
       .where(eq(factures.chantierId, chantierId))
       .limit(1);
-    if (!facture) return null;
+    if (!lue) return null;
+    // Ce que l'écran montre est ce qui partira : la fiche complétée depuis
+    // s'écrit ici, comme à l'aperçu et à l'émission.
+    const facture = await brouillonALaFiche(tx, lue);
     const lignes = await tx
       .select()
       .from(lignesFacture)
@@ -2071,15 +2080,15 @@ export async function majTvaClientFacture(
 export async function manquesDeLaFactureAEmettre(ctx: Ctx, factureId: string): Promise<Manque[]> {
   await reconfirmerLeSiret(ctx);
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
-    const [f] = await tx.select().from(factures).where(eq(factures.id, factureId)).limit(1);
-    if (!f) return [];
+    const [lue] = await tx.select().from(factures).where(eq(factures.id, factureId)).limit(1);
+    if (!lue) return [];
+    const f = await brouillonALaFiche(tx, lue);
     const e = await emetteurDuJour(tx, ctx.entrepriseId);
     const [drapeau] = await tx
       .select({ siretAConfirmer: entreprises.siretAConfirmer })
       .from(entreprises)
       .where(eq(entreprises.id, ctx.entrepriseId))
       .limit(1);
-    const adresses = await adressesDuJour(tx, f);
     return manquesDeLaFacture(
       {
         nom: e.entrepriseNom,
@@ -2098,7 +2107,7 @@ export async function manquesDeLaFactureAEmettre(ctx: Ctx, factureId: string): P
         siretAConfirmer: drapeau?.siretAConfirmer ?? false,
         attestationDecennale: !!e.entrepriseAttestationDecennaleCle,
       },
-      { nom: f.clientNom, adresse: adresses.clientAdresse, adresseChantier: adresses.adresseChantier },
+      { nom: f.clientNom, adresse: f.clientAdresse, adresseChantier: f.adresseChantier },
       { active: f.autoliquidation, numeroTvaClient: f.clientNumeroTva }
     );
   });
@@ -2436,13 +2445,14 @@ export async function genererPdfFacturePourApercu(ctx: Ctx, factureId: string): 
   });
 }
 
-async function cetteFactureAImprimer(tx: DbOrTx, entrepriseId: string, f: typeof factures.$inferSelect) {
+async function cetteFactureAImprimer(tx: DbOrTx, entrepriseId: string, lue: typeof factures.$inferSelect) {
+  const f = await brouillonALaFiche(tx, lue);
   const lignes = await tx.select().from(lignesFacture).where(eq(lignesFacture.factureId, f.id));
   // Un brouillon s'affiche avec l'émetteur qu'il emportera (`emettreFacture`) ;
   // une pièce émise, avec celui qu'elle porte, et rien d'autre.
   const papier =
     f.statut === "brouillon"
-      ? { ...f, ...(await emetteurDuJour(tx, entrepriseId)), ...(await adressesDuJour(tx, f)) }
+      ? { ...f, ...(await emetteurDuJour(tx, entrepriseId)) }
       : f;
   return {
     donnees: donneesFacture(papier, lignes, await complementsDeLaFacture(tx, entrepriseId, f)),
@@ -2663,9 +2673,12 @@ async function emettreDansLaBase(
   { malgreLePlafond, versLUrssaf, enPdf }: { malgreLePlafond: boolean; versLUrssaf: boolean; enPdf: boolean }
 ) {
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
-    const [avant] = await tx.select().from(factures).where(eq(factures.id, factureId)).limit(1);
-    if (!avant) throw new Error("Facture introuvable");
-    if (avant.statut === "emise") throw new FactureDejaEmiseError();
+    const [lue] = await tx.select().from(factures).where(eq(factures.id, factureId)).limit(1);
+    if (!lue) throw new Error("Facture introuvable");
+    if (lue.statut === "emise") throw new FactureDejaEmiseError();
+    // Le client du jour, écrit avant tout le reste : la pièce, sa case et sa
+    // Factur-X lisent la même ligne.
+    const avant = await brouillonALaFiche(tx, lue);
 
     // La même règle que le bandeau de l'écran (`repriseDuDevis`), appelée ici
     // pour qu'aucun chemin ne fasse partir une facture sur un devis dépassé.
@@ -2731,7 +2744,6 @@ async function emettreDansLaBase(
       const arret = arretDeLaFacture(compte, totalHt.toFixed(2));
       if (arret) throw new FacturePasseLePlafondError(arret);
     }
-    const adresses = await adressesDuJour(tx, avant);
 
     // La pièce est figée au moment de l'émission, jamais régénérée ensuite :
     // une facture émise est immuable (trigger PostgreSQL), et un PDF reconstruit
@@ -2755,7 +2767,7 @@ async function emettreDansLaBase(
     // **Une entreprise reçoit une Factur-X** (`ARCHITECTURE.md` §555) : le
     // même papier, polices embarquées, sans verrou, son XML dedans. C'est
     // cette pièce-là qui s'archive et que son lien sert.
-    const donnees = donneesFacture({ ...avant, ...emetteur, ...adresses, ...dates }, lignes, complements);
+    const donnees = donneesFacture({ ...avant, ...emetteur, ...dates }, lignes, complements);
     // **Avec une plateforme reliée, rien ne part sans elle** (son choix 3 B) :
     // une Factur-X que la règle refuse, une liaison coupée ou une plateforme
     // muette défont l'émission entière, numéro compris. Sans plateforme, la
@@ -2803,7 +2815,6 @@ async function emettreDansLaBase(
         emiseLe: maintenant,
         envoyeeEnPdfLe: enPdf ? maintenant : null,
         ...emetteur,
-        ...adresses,
         ...dates,
         docTypographie: allureFigee.typographie,
         docFond: allureFigee.fond,

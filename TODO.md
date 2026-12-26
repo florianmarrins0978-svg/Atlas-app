@@ -4473,11 +4473,28 @@ pour un particulier et une mairie. **Rien n'est codé.** Reste, dans l'ordre :
      **faites le 26 décembre** (`docs/lot-notes-codees-factur-x.md`) ; restent
      le cadre de facturation BT-23 (sa décision : *« Le choix, c'est seulement
      des prestations ou des ventes de biens. Ou les deux »*, un réglage de
-     Mon entreprise, planche d'abord) et l'adresse de l'acheteur BT-49 (sa
+     Mon entreprise, planche d'abord ; chez qui répond « les deux », chaque
+     facture dit la sienne, travaux par défaut) et l'adresse de l'acheteur BT-49 (sa
      décision A : demandée à l'annuaire depuis le SIRET, sans case). Sans
      elles, la plateforme refuse la facture. Les règles françaises de la
-     FNFE sont jouées par `scripts/test-facture-x.ts` depuis le 26 décembre :
-     sa liste `ENCORE_REFUSE` se vide à mesure ;
+     FNFE sont jouées par `scripts/test-facture-x.ts` et, sur la facture
+     émise depuis l'écran, par `scripts/test-facture-x-de-l-ecran-e2e.ts`
+     depuis le 26 décembre : leur liste `ENCORE_REFUSE`
+     (`scripts/_juger-facture-x.ts`) se vide à mesure. **Sa question du
+     26 décembre (« seulement ces trois choix ? ») a sa réponse lue** : la loi
+     (242 nonies A, I, 8° bis de l'annexe II du CGI) et la norme (BR-FR-08)
+     n'en connaissent que trois ; une facture sans fourniture porte S
+     (`docs/facture-electronique-plateforme-comprise.md`, « Le cadre de
+     facturation, lu dans la norme ») ;
+   - **les autres mentions neuves du même article, absentes de Cause**
+     (relues le 26 décembre 2026 ; à émettre au 1er septembre 2027,
+     `docs/check-up-legal-documents.md`) : le SIREN du client sur une facture
+     d'entreprise (1°), qui ne l'arrête pas aujourd'hui ; *« Option pour le
+     paiement de la taxe d'après les débits »* (11° bis), jamais imprimée
+     alors que l'option est un réglage (`ExigibiliteTva.tsx`) ; l'adresse de
+     livraison (7° bis), que le lieu des travaux couvre sans doute, à
+     confirmer. Avec le lot du cadre de facturation : même article, même
+     planche ;
    - **le rappel des pénalités sur le devis n'a pas les mots de la facture**
      pour une entreprise et un particulier (« pénalités au taux de… » contre
      « une pénalité au taux de… est exigible », `lignesConditionsDevis`) :
