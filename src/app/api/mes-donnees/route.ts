@@ -30,8 +30,9 @@ CE QU'IL Y A DANS CE FICHIER
   donnees.json   Toutes les données de votre entreprise : clients, chantiers,
                  devis, factures, tarifs, transcriptions. Un fichier texte.
                  Il s'ouvre dans n'importe quel éditeur, sans Cause.
-  fichiers/      Vos photos, vos enregistrements et vos PDF, rangés par
-                 client puis par chantier.
+  fichiers/      Vos photos et vos PDF, rangés par client puis par
+                 chantier. Une dictée part en texte dans donnees.json ;
+                 son enregistrement seulement si elle n'a pas été écrite.
 
 CE QU'IL CONTIENT DE SENSIBLE
 -----------------------------
@@ -117,10 +118,9 @@ export async function GET() {
         const octets = await lireObjet(fichier.storageKey);
         yield { nom: fichier.chemin, contenu: new Uint8Array(octets) };
       } catch {
-        // Un fichier manquant n'interrompt pas la sauvegarde. L'audio est purgé
-        // après transcription (docs/RGPD.md §4) : une absence est ici le cas
-        // NORMAL, et faire échouer l'export dessus reviendrait à interdire
-        // toute sauvegarde à qui a laissé tourner la purge une fois.
+        // Un fichier manquant n'interrompt pas la sauvegarde : le jeu de
+        // démonstration a des photos sans fichier, et faire échouer l'export
+        // dessus interdirait toute sauvegarde à qui l'a chargé une fois.
         introuvables.push(fichier.chemin);
       }
     }
@@ -131,13 +131,10 @@ export async function GET() {
         contenu: encodeur.encode(
           "Ces fichiers sont référencés dans donnees.json mais n'existent pas\n" +
             "sur le disque.\n\n" +
-            "  - Un enregistrement audio : c'est NORMAL. Il est effacé une fois\n" +
-            "    la transcription obtenue, et la transcription, elle, est dans\n" +
-            "    donnees.json.\n" +
-            "  - Une photo : ce n'est PAS normal, sauf sur le jeu de démonstration\n" +
-            "    dont les photos n'ont jamais eu de fichier. Sur vos propres\n" +
-            "    chantiers, cela signifie que l'espace de travail a été supprimé\n" +
-            "    puis recréé. La base a survécu, les fichiers non.\n\n" +
+            "Ce n'est PAS normal, sauf sur le jeu de démonstration dont les\n" +
+            "photos n'ont jamais eu de fichier. Sur vos propres chantiers, cela\n" +
+            "signifie que l'espace de travail a été supprimé puis recréé. La\n" +
+            "base a survécu, les fichiers non.\n\n" +
             introuvables.join("\n") +
             "\n"
         ),
