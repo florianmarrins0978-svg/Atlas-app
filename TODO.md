@@ -12,6 +12,20 @@ Trié le 26 décembre 2026 (`docs/lot-tri-du-todo.md`) : 410 entrées en sont so
 | `CHANGELOG.md` | deux en-têtes pour le 30 novembre 2026 (lignes 423 et 433) et deux pour le 5 novembre (751 et 770), contre la règle d'un seul par date (`CLAUDE.md` §2) |
 | renvois sans cible | six commentaires de `src/` citent une section que le tri a retirée : `src/app/api/mes-donnees/route.ts:13` (§0, le sujet est `ARCHITECTURE.md` §25), `src/server/import/lire-fichier-tarifs.ts:60` (§0 sexies, §31), `src/app/api/factures/[id]/pdf/route.ts:18` et `src/app/chantiers/[id]/facture/TransmettreLaFacture.tsx:17` et `:32` (§8, §73), `src/app/chantiers/[id]/informations/InformationsClient.tsx:154` (§7, `docs/maquettes/13-le-fil-quatre-couleurs.html`). Leur texte reste lisible (la ligne de tête) ; les repointer au prochain lot qui ouvre ces fichiers : seuls, ces six commentaires font un lot de niveau 3 (`npm run niveau`, mesuré le 26 décembre : « une route d'API » pour `mes-donnees`, « l'argent » pour la facture) |
 
+## ⏳ FICHE DE SÉCURITÉ : CE QUE LA REVUE DU 26 DÉCEMBRE 2026 LAISSE À TRANCHER
+
+`docs/lot-fiche-securite-croquis.md`, « Ce qui reste ouvert ». Le lot a corrigé le croquis qui bloquait la fiche, le PDF d'un chantier supprimé, la forme des marques écrite deux fois et cinq autres doublons ; ceci reste, et chaque point est un choix à lui.
+
+| | À qui | Ce qu'il faut |
+|---|---|---|
+| le PDF d'une fiche SIGNÉE se refait avec le chantier d'aujourd'hui : déplacé au planning, renommé ou réadressé, il change la date, le nom ou l'adresse d'une fiche déjà signée (`src/server/pdf/pdf-de-la-fiche-de-securite.ts`, `contexteDuChantier`) | lui | figer à la signature ce que le PDF lit du chantier (recommandé, en deux temps : une colonne nullable écrite à la signature, puis lue) ou garder ainsi |
+| un fond de croquis remplacé (autre photo, ou page blanche) reste sur la fiche et s'imprime sous « Photos du balisage » (`FormulaireFicheDeSecurite.tsx`, `fondChoisi` et `choisirLeFond`) | lui | retirer l'ancien fond de la fiche quand il change (recommandé : il n'a été pris que pour le fond) ou le garder parmi les photos |
+| « Arbre 3, numéro 3 sur le croquis » s'écrit même quand le croquis n'a pas de troisième arbre (écran et PDF) | lui | une autre phrase dans ce cas, à dessiner |
+| un repère posé tout au bord (où le doigt arrive quand il touche la marge) se voit à moitié dans l'aperçu et le PDF, un arbre montre la moitié de son numéro | lui, planche d'abord | le garder entier dans la feuille |
+| « Tout effacer » vide le croquis sans retour : contre sa règle du 24 décembre 2026 (« marche arrière à chaque fois ») ; la flèche « Fermer sans valider », relue, garde ce qui a été dessiné et ne retire que la vérification de « Terminé » | lui, planche d'abord | un « Annuler » après « Tout effacer », ou une flèche qui rend le croquis de l'ouverture |
+| le nombre de travailleurs d'une fiche neuve part du nombre d'équipes du planning, puis devient le nombre de présents dès que l'équipe change ; le PDF l'imprime « de l'entreprise » ; et une personne posée au planning mais absente de l'équipe de la fiche n'est jamais appelée à signer la lecture | lui | ce que ce nombre compte, et si l'équipe du planning doit entrer dans la fiche |
+| la maison est désormais barrée sur le PDF comme à l'écran : la session a pris l'écran pour modèle en écrivant les mesures une fois (`FORME_DES_MARQUES`, `src/lib/croquis-securite.ts`) | lui | la garder ; le rectangle seul, s'il le préfère, change aux deux endroits d'un coup |
+
 ## ⏳ TVA COLLECTÉE : UNE LIGNE PAR FACTURE, LA FACTURE OUVERTE SURLIGNÉE (26 décembre 2026) : PLANCHE PUBLIÉE ; À LUI DE CHOISIR
 
 - Sa planche : `appli/soignee/tva-collectee-par-facture.html`. Le détail, le verdict et ce que le code devra trancher : `docs/lot-planche-tva-collectee-par-facture.md`.

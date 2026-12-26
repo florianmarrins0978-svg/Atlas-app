@@ -12,6 +12,7 @@ import {
   LIBELLES,
   NOTE_DE_LA_FEUILLE,
   lecturesManquantes,
+  numerosDesArbresALire,
   validite,
   PERIMETRE_DU_DECRET,
   POINTS_DE_VIGILANCE,
@@ -22,13 +23,14 @@ import {
   type Famille,
 } from "../../lib/fiche-securite";
 import {
+  FORME_DES_MARQUES,
   HAUTEUR_DU_CROQUIS,
   LARGEUR_DU_CROQUIS,
-  OUTILS_DU_CROQUIS,
   cheminDuRuisseau,
   manquesDuCroquis,
+  motDeLaZone,
+  outilsDeLaLegende,
   numeroDeLArbre,
-  numeroDeLaZone,
   rectangleDeLaLimite,
   type Croquis,
 } from "../../lib/croquis-securite";
@@ -316,6 +318,20 @@ const TEINTES_DU_CROQUIS = {
 /** Le vert de « Signée » en tête de la fiche : celui des cases « Fait » de l'écran, en Origine. */
 const TEINTE_SIGNEE = "#506f44";
 
+/**
+ * Ce que `dessiner` peint ne sort pas du rectangle : la carte et le croquis,
+ * rognés à leur cadre comme à l'écran. L'état graphique se rend même si le
+ * dessin lève, sinon tout le reste de la page serait rogné avec.
+ */
+async function rogneAuCadre(page: PDFPage, cadre: { x: number; y: number; largeur: number; hauteur: number }, dessiner: () => Promise<void>) {
+  page.pushOperators(pushGraphicsState(), rectangle(cadre.x, cadre.y, cadre.largeur, cadre.hauteur), clip(), endPath());
+  try {
+    await dessiner();
+  } finally {
+    page.pushOperators(popGraphicsState());
+  }
+}
+
 async function dessinerLeCroquis(doc: PDFDocument, plume: Plume, croquis: Croquis, fond: { octets: Uint8Array; mime: string } | null, police: { normale: PDFFont; grasse: PDFFont }, largeur: number) {
   const k = largeur / LARGEUR_DU_CROQUIS;
   const hauteur = HAUTEUR_DU_CROQUIS * k;
@@ -325,72 +341,84 @@ async function dessinerLeCroquis(doc: PDFDocument, plume: Plume, croquis: Croqui
   const X = (x: number) => MARGE + x * k;
   const Y = (y: number) => haut - y * k;
   const t = (h: string) => teinte(h);
-  page.drawRectangle({ x: MARGE, y: haut - hauteur, width: largeur, height: hauteur, color: t(croquis.fond === "blanc" ? TEINTES_DU_CROQUIS.papier : TEINTES_DU_CROQUIS.fond), borderColor: t(TEINTES_DU_CROQUIS.pin), borderWidth: 0.4, borderOpacity: 0.3 });
-  if (fond) {
-    try {
-      const img = await embarquerImage(doc, fond.octets, fond.mime);
-      // Entière, centrée, et dans le sens de son étiquette : la même règle qu'à
-      // l'écran (`meet`), sinon les repères tomberaient à côté.
-      const e = Math.min(largeur / img.largeur, hauteur / img.hauteur);
-      const w = img.largeur * e, h = img.hauteur * e;
-      dessinerImage(page, img, { x: MARGE + (largeur - w) / 2, y: haut - hauteur + (hauteur - h) / 2, largeur: w, hauteur: h });
-    } catch (erreur) {
-      console.error("[fiche-securite-pdf] fond du croquis illisible", erreur);
-      page.drawText("La photo sous le croquis n’a pas pu être imprimée.", { x: MARGE + 6, y: haut - 14, size: 8, font: police.normale, color: t(TEINTES_DU_CROQUIS.alerte) });
+  page.drawRectangle({ x: MARGE, y: haut - hauteur, width: largeur, height: hauteur, color: t(croquis.fond === "blanc" ? TEINTES_DU_CROQUIS.papier : TEINTES_DU_CROQUIS.fond) });
+  // **Rogné à son cadre, comme à l'écran** (26 décembre 2026) : l'aperçu coupe ce
+  // qui dépasse de la feuille, la feuille imprimée le peignait sur la légende
+  // voisine (une zone de danger posée près du bord déborde de 46 sur 400).
+  await rogneAuCadre(page, { x: MARGE, y: haut - hauteur, largeur, hauteur }, async () => {
+    if (fond) {
+      try {
+        const img = await embarquerImage(doc, fond.octets, fond.mime);
+        // Entière, centrée, et dans le sens de son étiquette : la même règle qu'à
+        // l'écran (`meet`), sinon les repères tomberaient à côté.
+        const e = Math.min(largeur / img.largeur, hauteur / img.hauteur);
+        const w = img.largeur * e, h = img.hauteur * e;
+        dessinerImage(page, img, { x: MARGE + (largeur - w) / 2, y: haut - hauteur + (hauteur - h) / 2, largeur: w, hauteur: h });
+      } catch (erreur) {
+        console.error("[fiche-securite-pdf] fond du croquis illisible", erreur);
+        page.drawText("La photo sous le croquis n’a pas pu être imprimée.", { x: MARGE + 6, y: haut - 14, size: 8, font: police.normale, color: t(TEINTES_DU_CROQUIS.alerte) });
+      }
     }
-  }
-  const trait = (d: string, couleur: string, epaisseur: number, tirets?: number[], opacite = 1) =>
-    page.drawSvgPath(d, { x: MARGE, y: haut, scale: k, borderColor: t(couleur), borderWidth: epaisseur, borderDashArray: tirets, borderOpacity: opacite, borderLineCap: LineCapStyle.Round });
-  croquis.marques.forEach((m, rang) => {
-    switch (m.t) {
-      case "crayon": {
-        let d = `M${m.pts[0]} ${m.pts[1]}`;
-        for (let i = 2; i < m.pts.length; i += 2) d += ` L${m.pts[i]} ${m.pts[i + 1]}`;
-        trait(d, TEINTES_DU_CROQUIS.pin, 3.5);
-        break;
-      }
-      case "acces": trait(`M${m.x} ${m.y} L${m.x2} ${m.y2}`, TEINTES_DU_CROQUIS.pin, 5, [10, 7]); break;
-      case "voie": trait(`M${m.x} ${m.y} L${m.x2} ${m.y2}`, TEINTES_DU_CROQUIS.or, 8, undefined, 0.8); break;
-      case "ligne": trait(`M${m.x} ${m.y} L${m.x2} ${m.y2}`, TEINTES_DU_CROQUIS.alerte, 3, [14, 4, 2, 4]); break;
-      case "ruisseau": trait(cheminDuRuisseau(m), TEINTES_DU_CROQUIS.pinClair, 6); break;
-      case "limite": {
-        const r = rectangleDeLaLimite(m);
-        trait(`M${r.x} ${r.y} h${r.largeur} v${r.hauteur} h${-r.largeur} Z`, TEINTES_DU_CROQUIS.pin, 2, [3, 5]);
-        break;
-      }
-      case "abattre":
-      case "tailler": {
-        const plein = m.t === "abattre";
-        page.drawCircle({ x: X(m.x), y: Y(m.y), size: 15 * k, color: t(plein ? TEINTES_DU_CROQUIS.alerte : TEINTES_DU_CROQUIS.papier), borderColor: t(plein ? TEINTES_DU_CROQUIS.papier : TEINTES_DU_CROQUIS.or), borderWidth: (plein ? 2 : 4) * k });
-        const n = String(numeroDeLArbre(croquis.marques, rang));
-        const taille = 17 * k;
-        page.drawText(n, { x: X(m.x) - police.grasse.widthOfTextAtSize(n, taille) / 2, y: Y(m.y) - taille * 0.36, size: taille, font: police.grasse, color: t(plein ? TEINTES_DU_CROQUIS.papier : TEINTES_DU_CROQUIS.pin) });
-        break;
-      }
-      case "maison":
-        page.drawRectangle({ x: X(m.x - 34), y: Y(m.y + 26), width: 68 * k, height: 52 * k, color: t(TEINTES_DU_CROQUIS.or), opacity: 0.35, borderColor: t(TEINTES_DU_CROQUIS.pin), borderWidth: 2 * k });
-        break;
-      case "danger": {
-        page.drawCircle({ x: X(m.x), y: Y(m.y), size: 46 * k, color: t(TEINTES_DU_CROQUIS.alerte), opacity: 0.12, borderColor: t(TEINTES_DU_CROQUIS.alerte), borderWidth: 3 * k, borderDashArray: [7 * k, 5 * k] });
-        const mot = m.mot.trim() || `Zone ${numeroDeLaZone(croquis.marques, rang)}`;
-        const taille = 14 * k;
-        page.drawText(mot, { x: X(m.x) - police.grasse.widthOfTextAtSize(mot, taille) / 2, y: Y(m.y + 64) + taille * 0.3, size: taille, font: police.grasse, color: t(TEINTES_DU_CROQUIS.alerte) });
-        break;
-      }
-      case "stockage":
-        page.drawRectangle({ x: X(m.x - 36), y: Y(m.y + 22), width: 72 * k, height: 44 * k, color: t(TEINTES_DU_CROQUIS.or), opacity: 0.13, borderColor: t(TEINTES_DU_CROQUIS.or), borderWidth: 2.5 * k, borderDashArray: [6 * k, 4 * k] });
-        break;
-      case "reseau":
-        for (const [dx, hy] of [[0, 10], [10, 18], [20, 26]] as const) {
-          page.drawRectangle({ x: X(m.x - 14 + dx), y: Y(m.y + 14), width: 7 * k, height: hy * k, color: t(TEINTES_DU_CROQUIS.pin) });
+    const trait = (d: string, couleur: string, epaisseur: number, tirets?: readonly number[], opacite = 1) =>
+      page.drawSvgPath(d, { x: MARGE, y: haut, scale: k, borderColor: t(couleur), borderWidth: epaisseur, borderDashArray: tirets ? [...tirets] : undefined, borderOpacity: opacite, borderLineCap: LineCapStyle.Round });
+    const F = FORME_DES_MARQUES;
+    croquis.marques.forEach((m, rang) => {
+      switch (m.t) {
+        case "crayon": {
+          let d = `M${m.pts[0]} ${m.pts[1]}`;
+          for (let i = 2; i < m.pts.length; i += 2) d += ` L${m.pts[i]} ${m.pts[i + 1]}`;
+          trait(d, TEINTES_DU_CROQUIS.pin, F.crayon.epaisseur);
+          break;
         }
-        break;
-      case "secours":
-        page.drawRectangle({ x: X(m.x - 15), y: Y(m.y + 15), width: 30 * k, height: 30 * k, color: t(TEINTES_DU_CROQUIS.plein) });
-        trait(`M${m.x - 8} ${m.y} h16 M${m.x} ${m.y - 8} v16`, TEINTES_DU_CROQUIS.papier, 4);
-        break;
-    }
+        case "acces": trait(`M${m.x} ${m.y} L${m.x2} ${m.y2}`, TEINTES_DU_CROQUIS.pin, F.acces.epaisseur, F.acces.tirets); break;
+        case "voie": trait(`M${m.x} ${m.y} L${m.x2} ${m.y2}`, TEINTES_DU_CROQUIS.or, F.voie.epaisseur, undefined, F.voie.opacite); break;
+        case "ligne": trait(`M${m.x} ${m.y} L${m.x2} ${m.y2}`, TEINTES_DU_CROQUIS.alerte, F.ligne.epaisseur, F.ligne.tirets); break;
+        case "ruisseau": trait(cheminDuRuisseau(m), TEINTES_DU_CROQUIS.pinClair, F.ruisseau.epaisseur); break;
+        case "limite": {
+          const r = rectangleDeLaLimite(m);
+          trait(`M${r.x} ${r.y} h${r.largeur} v${r.hauteur} h${-r.largeur} Z`, TEINTES_DU_CROQUIS.pin, F.limite.epaisseur, F.limite.tirets);
+          break;
+        }
+        case "abattre":
+        case "tailler": {
+          const plein = m.t === "abattre";
+          page.drawCircle({ x: X(m.x), y: Y(m.y), size: F.arbre.rayon * k, color: t(plein ? TEINTES_DU_CROQUIS.alerte : TEINTES_DU_CROQUIS.papier), borderColor: t(plein ? TEINTES_DU_CROQUIS.papier : TEINTES_DU_CROQUIS.or), borderWidth: (plein ? F.arbre.bordPlein : F.arbre.bordCreux) * k });
+          const n = String(numeroDeLArbre(croquis.marques, rang));
+          const taille = F.arbre.chiffre * k;
+          page.drawText(n, { x: X(m.x) - police.grasse.widthOfTextAtSize(n, taille) / 2, y: Y(m.y + F.arbre.sousLeCentre), size: taille, font: police.grasse, color: t(plein ? TEINTES_DU_CROQUIS.papier : TEINTES_DU_CROQUIS.pin) });
+          break;
+        }
+        case "maison": {
+          const l = F.maison.largeur / 2, h = F.maison.hauteur / 2;
+          page.drawRectangle({ x: X(m.x - l), y: Y(m.y + h), width: F.maison.largeur * k, height: F.maison.hauteur * k, color: t(TEINTES_DU_CROQUIS.or), opacity: F.maison.fond, borderColor: t(TEINTES_DU_CROQUIS.pin), borderWidth: F.maison.bord * k });
+          trait(`M${m.x - l} ${m.y - h} L${m.x + l} ${m.y + h} M${m.x + l} ${m.y - h} L${m.x - l} ${m.y + h}`, TEINTES_DU_CROQUIS.pin, F.maison.diagonales, undefined, F.maison.opaciteDesDiagonales);
+          break;
+        }
+        case "danger": {
+          page.drawCircle({ x: X(m.x), y: Y(m.y), size: F.danger.rayon * k, color: t(TEINTES_DU_CROQUIS.alerte), opacity: F.danger.fond, borderColor: t(TEINTES_DU_CROQUIS.alerte), borderWidth: F.danger.bord * k, borderDashArray: F.danger.tirets.map((x) => x * k) });
+          const mot = motDeLaZone(croquis.marques, rang);
+          const taille = F.danger.taille * k;
+          page.drawText(mot, { x: X(m.x) - police.grasse.widthOfTextAtSize(mot, taille) / 2, y: Y(m.y + F.danger.sousLeCentre), size: taille, font: police.grasse, color: t(TEINTES_DU_CROQUIS.alerte) });
+          break;
+        }
+        case "stockage":
+          page.drawRectangle({ x: X(m.x - F.stockage.largeur / 2), y: Y(m.y + F.stockage.hauteur / 2), width: F.stockage.largeur * k, height: F.stockage.hauteur * k, color: t(TEINTES_DU_CROQUIS.or), opacity: F.stockage.fond, borderColor: t(TEINTES_DU_CROQUIS.or), borderWidth: F.stockage.bord * k, borderDashArray: F.stockage.tirets.map((x) => x * k) });
+          break;
+        case "reseau":
+          for (const [dx, hy] of F.reseau.barres) {
+            page.drawRectangle({ x: X(m.x - F.reseau.demiCote + dx), y: Y(m.y + F.reseau.demiCote), width: F.reseau.largeur * k, height: hy * k, color: t(TEINTES_DU_CROQUIS.pin) });
+          }
+          break;
+        case "secours": {
+          const c = F.secours.cote / 2, x = F.secours.croix;
+          page.drawRectangle({ x: X(m.x - c), y: Y(m.y + c), width: F.secours.cote * k, height: F.secours.cote * k, color: t(TEINTES_DU_CROQUIS.plein) });
+          trait(`M${m.x - x} ${m.y} h${2 * x} M${m.x} ${m.y - x} v${2 * x}`, TEINTES_DU_CROQUIS.papier, F.secours.epaisseurDeLaCroix);
+          break;
+        }
+      }
+    });
   });
+  page.drawRectangle({ x: MARGE, y: haut - hauteur, width: largeur, height: hauteur, borderColor: t(TEINTES_DU_CROQUIS.pin), borderWidth: 0.4, borderOpacity: 0.3 });
   plume.y = haut - hauteur - 8;
 }
 
@@ -402,22 +430,27 @@ async function dessinerLaCarte(doc: PDFDocument, plume: Plume, carte: CarteImpri
   plume.place(hauteur + 8);
   const page = plume.page;
   const haut = plume.y;
-  page.pushOperators(pushGraphicsState(), rectangle(MARGE, haut - hauteur, largeur, hauteur), clip(), endPath());
-  for (const t of carte.tuiles) {
-    try {
-      const img = await embarquerImage(doc, t.octets, t.mime);
-      dessinerImage(page, img, { x: MARGE + t.gauche * k, y: haut - (t.haut + 256) * k, largeur: 256 * k, hauteur: 256 * k });
-    } catch (erreur) {
-      console.error("[fiche-securite-pdf] tuile de carte illisible", erreur);
+  // Une tuile illisible laisse un trou dans la carte : le crédit le dit, comme
+  // chaque photo illisible de la fiche dit la sienne, au lieu d'un trou muet.
+  let incomplete = false;
+  await rogneAuCadre(page, { x: MARGE, y: haut - hauteur, largeur, hauteur }, async () => {
+    for (const t of carte.tuiles) {
+      try {
+        const img = await embarquerImage(doc, t.octets, t.mime);
+        dessinerImage(page, img, { x: MARGE + t.gauche * k, y: haut - (t.haut + 256) * k, largeur: 256 * k, hauteur: 256 * k });
+      } catch (erreur) {
+        console.error("[fiche-securite-pdf] tuile de carte illisible", erreur);
+        incomplete = true;
+      }
     }
-  }
-  page.pushOperators(popGraphicsState());
+  });
   page.drawRectangle({ x: MARGE, y: haut - hauteur, width: largeur, height: hauteur, borderColor: teinte(TEINTES_DU_CROQUIS.pin), borderWidth: 0.4, borderOpacity: 0.3 });
   // Le repère : une goutte dont la pointe est le point.
   const cx = MARGE + largeur / 2, cy = haut - hauteur / 2;
   page.drawSvgPath("M17 43c-12-16-16-23-16-28a16 16 0 1 1 32 0c0 5-4 12-16 28z", { x: cx - 17 * 0.6, y: cy + 43 * 0.6, scale: 0.6, color: teinte(TEINTES_DU_CROQUIS.alerte), borderColor: rgb(1, 1, 1), borderWidth: 1.2 });
   page.drawCircle({ x: cx, y: cy + (43 - 15) * 0.6, size: 6 * 0.6, color: rgb(1, 1, 1) });
-  page.drawText("Carte IGN", { x: MARGE + largeur - 40, y: haut - hauteur + 4, size: 6.5, font: police, color: teinte(TEINTES_DU_CROQUIS.pin) });
+  const credit = incomplete ? "Carte IGN incomplète" : "Carte IGN";
+  page.drawText(credit, { x: MARGE + largeur - police.widthOfTextAtSize(credit, 6.5) - 6, y: haut - hauteur + 4, size: 6.5, font: police, color: teinte(TEINTES_DU_CROQUIS.pin) });
   plume.y = haut - hauteur - 8;
 }
 
@@ -656,8 +689,7 @@ export async function composerFicheSecuritePdf(data: FicheSecuritePdfData): Prom
     // La légende à côté du dessin, puis le périmètre du décret.
     const x = MARGE + largeurDuCroquis + 14;
     const largeurLegende = LARGE - largeurDuCroquis - 14;
-    const poses = new Set(c.croquis.marques.map((m) => m.t));
-    const legende = OUTILS_DU_CROQUIS.filter((o) => o.t !== "crayon" && poses.has(o.t)).map((o) => o.libelle);
+    const legende = outilsDeLaLegende(c.croquis).map((o) => o.libelle);
     let y = haut;
     const ecrire = (texte: string, taille: number, grasse = false, opacite = 1) => {
       for (const ligne of plume.lignes(texte, grasse ? p.grasse : p.normale, taille, largeurLegende)) {
@@ -668,8 +700,10 @@ export async function composerFicheSecuritePdf(data: FicheSecuritePdfData): Prom
     if (legende.length) {
       ecrire("Légende", 8.5, true);
       for (const mot of legende) ecrire(mot, 8.5);
-      y -= 2;
-      ecrire("Les numéros des arbres sont ceux des arbres dangereux.", 7.5, false, 0.72);
+      if (numerosDesArbresALire(c)) {
+        y -= 2;
+        ecrire("Les numéros des arbres sont ceux des arbres dangereux.", 7.5, false, 0.72);
+      }
     }
     const manque = manquesDuCroquis(c.croquis);
     if (manque.length) ecrire(`Croquis incomplet, il manque : ${manque.join(", ")}.`, 8.5, true);

@@ -1,0 +1,430 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas — La fiche de sécurité vérifiée : le croquis ne bloque plus la fiche, le PDF reste ouvert, les doublons en moins</title>
+<style>
+  :root{
+    --ground:#f5f3ee; --surface:#faf9f5; --raised:#ece9e1;
+    --ink:#1c1c1a; --ink-soft:#4a4a44; --muted:#8a8578;
+    --accent:#2f3b2f; --alert:#b5562a; --line:rgba(28,28,26,0.13);
+    --serif:Georgia,'Times New Roman',serif;
+    --sans:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --ground:#161815; --surface:#1d201c; --raised:#252924;
+      --ink:#eae7df; --ink-soft:#c2bdb1; --muted:#948f83;
+      --accent:#9fbd82; --alert:#e0885a; --line:rgba(234,231,223,0.17);
+    }
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);
+    line-height:1.65;}
+  main{max-width:44rem;margin:0 auto;padding:2.5rem 1.2rem 5rem;}
+  h1,h2,h3,h4{font-family:var(--serif);font-weight:600;line-height:1.2;
+    text-wrap:balance;margin:2rem 0 0.6rem;scroll-margin-top:1rem;}
+  h1{font-size:2rem;margin-top:0;}
+  h2{font-size:1.5rem;padding-top:1.2rem;border-top:1px solid var(--line);}
+  h3{font-size:1.12rem;}
+  h4{font-size:1rem;}
+  p{margin:0 0 0.9rem;}
+  a{color:var(--accent);text-underline-offset:3px;}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px;}
+  ul,ol{margin:0 0 1rem;padding-left:1.3rem;}
+  li{margin-bottom:0.4rem;}
+  li::marker{color:var(--muted);}
+  /* Le sommaire : des cibles larges, confortables au doigt sur téléphone. */
+  ol li a{display:inline-block;padding:0.15rem 0;}
+  blockquote{margin:1rem 0;padding:0.85rem 1.05rem;background:var(--raised);
+    border-left:3px solid var(--accent);border-radius:0 10px 10px 0;color:var(--ink-soft);}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:0.87em;
+    background:var(--raised);padding:0.1rem 0.35rem;border-radius:5px;}
+  hr{border:0;border-top:1px solid var(--line);margin:2rem 0;}
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;
+    background:var(--surface);margin:0 0 1.2rem;}
+  table{border-collapse:collapse;width:100%;font-size:0.92rem;min-width:22rem;}
+  th,td{text-align:left;padding:0.55rem 0.8rem;border-bottom:1px solid var(--line);
+    vertical-align:top;}
+  th{font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;
+    color:var(--muted);white-space:nowrap;}
+  tr:last-child td{border-bottom:none;}
+  .retour{display:inline-block;font-size:0.76rem;color:var(--muted);
+    text-decoration:none;margin:-0.3rem 0 1rem;}
+  .retour:hover{color:var(--accent);text-decoration:underline;}
+</style>
+</head>
+<body>
+<main>
+<h1 id="la-fiche-de-sécurité-vérifiée--le-croquis-ne-bloque-plus-la-fiche-le-pdf-reste-ouvert-les-doublons-en-moins">La fiche de sécurité vérifiée : le croquis ne bloque plus la fiche, le PDF reste ouvert, les doublons en moins</h1>
+<p>26 décembre 2026. Ta demande de vérifier la fiche de sécurité, avec des essais en base sur plusieurs chantiers et des croquis dans tous les sens.</p>
+<h2 id="le-verdict">Le verdict</h2>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th>Verdict</th>
+<th>Ce que la correction a supprimé</th>
+<th>Fichier</th>
+</tr></thead><tbody>
+<tr>
+<td>Un arbre touché dans la marge au-dessus du dessin</td>
+<td><strong>Panne trouvée, corrigée à la racine.</strong> Sur un téléphone en hauteur, le dessin (400 sur 300) laisse une bande vide dessus et dessous. Le doigt y posait l'arbre à y = -62 : à moitié hors du dessin, invisible dans l'aperçu, et <strong>toute la fiche refusait ensuite de s'enregistrer</strong> (« Le croquis reçu n’a pas la bonne forme. »), même le fond choisi. Vu à l'écran avant la correction. Le doigt est désormais ramené au bord de la feuille, à l'appui comme au glisser</td>
+<td>l'arrondi local du point du doigt, et le calcul du glisser en deux décalages (remplacés par un point d'arrivée, ramené dans la feuille)</td>
+<td><code>src/lib/croquis-securite.ts</code> (<code>pointDansLaFeuille</code>), <code>src/app/planning/fiche-de-securite/[chantierId]/Croquis.tsx</code></td>
+</tr>
+<tr>
+<td>Les repères d'avant restés hors de la feuille</td>
+<td><strong>Corrigé</strong> (trouvé par la revue) : un croquis enregistré avant ce jour a pu garder un repère dans la bande hors feuille ; rogné, il ne se voyait plus ni à l'aperçu ni au PDF, et le doigt ne le reprenait plus. Il revient au bord, à la lecture comme à l'écriture</td>
+<td>les arrondis de chaque coordonnée dans la vérification du serveur : une seule fonction ramène et arrondit</td>
+<td><code>src/lib/croquis-securite.ts</code> (<code>croquisDansLaFeuille</code>), <code>src/server/repositories/fiches-securite.ts</code> (<code>lireContenu</code>)</td>
+</tr>
+<tr>
+<td>Le croquis imprimé</td>
+<td><strong>Corrigé</strong> : ce qui dépasse du cadre (une zone de danger au bord déborde de 46 sur 400) se peignait sur la légende voisine ; le croquis est rogné à son cadre, comme à l'écran. Mesuré au pixel : 0 pixel rouge autour du cadre, 7 265 sans la correction</td>
+<td>le rognage écrit à part pour la carte : la carte et le croquis passent par la même fonction</td>
+<td><code>src/server/pdf/fiche-securite-pdf.ts</code> (<code>rogneAuCadre</code>)</td>
+</tr>
+<tr>
+<td>La fiche d'un chantier supprimé</td>
+<td><strong>Panne trouvée, corrigée.</strong> Ta liste promet « Gardée deux ans après la signature, même si le chantier est supprimé » : la fiche y restait, mais son PDF répondait « Aucune fiche pour ce chantier ». Il s'ouvre. Remplir, signer, enregistrer ne voient toujours pas un chantier supprimé</td>
+<td>l'assemblage du PDF dans la route : il vit dans une fonction que la route et la suite base appellent, la route ne garde que ses contrôles d'accès</td>
+<td><code>src/server/repositories/fiches-securite.ts</code> (<code>memeSupprime</code>), <code>src/server/pdf/pdf-de-la-fiche-de-securite.ts</code>, la route <code>pdf/route.ts</code></td>
+</tr>
+<tr>
+<td>Le dessin du croquis, écrit deux fois</td>
+<td><strong>Corrigé</strong> (trouvé par la revue) : l'écran et le PDF dessinaient chacun les 13 repères avec leurs propres mesures, et ils avaient divergé : la maison barrée à l'écran ne l'était pas sur le papier ; une zone nommée d'espaces restait sans nom à l'écran et s'appelait « Zone 1 » sur le papier. Les mesures vivent une fois ; chacun garde ses couleurs. J'ai pris l'écran pour modèle : c'est ce que tu dessines. Vu sur l'éditeur, l'aperçu et le PDF</td>
+<td>les mesures recopiées dans <code>Croquis.tsx</code> et dans le PDF (rayons, tirets, épaisseurs, tailles), le mot de zone calculé deux fois</td>
+<td><code>src/lib/croquis-securite.ts</code> (<code>FORME_DES_MARQUES</code>, <code>motDeLaZone</code>)</td>
+</tr>
+<tr>
+<td>La note « Les numéros des arbres sont ceux des arbres dangereux »</td>
+<td><strong>Corrigé</strong> : l'écran la montrait seulement avec des arbres dangereux et des arbres au croquis ; le PDF l'imprimait sous toute légende, même sur une fiche qui répond « Non »</td>
+<td>la condition recopiée dans l'écran</td>
+<td><code>src/lib/fiche-securite.ts</code> (<code>numerosDesArbresALire</code>)</td>
+</tr>
+<tr>
+<td>Les autres doublons</td>
+<td><strong>Retirés</strong> : le numéro d'une zone de danger recalculé dans l'écran, la longueur de son mot (80) écrite en dur, la règle « une vraie case cochée » tenue deux fois (l'écran l'avait avec deux des trois réponses vides seulement), la légende calculée deux fois (écran et PDF) ; et le pré-remplissage d'une fiche neuve, qui décidait dans l'écran (trouvé par la revue)</td>
+<td><code>aDesRisques</code> et la fonction <code>n</code> du minimum légal, le calcul en ligne du numéro de zone, le <code>80</code>, le filtre de la légende du PDF, la fonction <code>preremplir</code> de l'écran</td>
+<td><code>src/lib/fiche-securite.ts</code> (<code>aUneVraieCase</code>, <code>preremplirLaFiche</code>), <code>src/lib/croquis-securite.ts</code> (<code>outilsDeLaLegende</code>), <code>FormulaireFicheDeSecurite.tsx</code></td>
+</tr>
+<tr>
+<td>Une tuile de carte illisible</td>
+<td><strong>Corrigé</strong> (trouvé par la revue) : elle laissait un trou muet dans la carte imprimée ; le crédit dit « Carte IGN incomplète », comme chaque photo illisible dit la sienne</td>
+<td>rien : il n'y avait pas de signal à retirer, seulement une journalisation qui restait côté serveur</td>
+<td><code>src/server/pdf/fiche-securite-pdf.ts</code></td>
+</tr>
+<tr>
+<td>Les essais en base que tu as demandés</td>
+<td><strong>Faits, et ils restent</strong> : dix chantiers de deux entreprises, quatre tours écrits en même temps, des croquis tirés au hasard (la graine s'affiche, et se rejoue), les quatre coins, les traits de longueur nulle, la limite tirée à l'envers, les bornes, un croquis d'avant hors de la feuille, la signature, le chantier supprimé, le PDF de chaque fiche, la carte incomplète, et le rognage mesuré au pixel</td>
+<td></td>
+<td><code>scripts/test-fiche-securite-croquis-db.ts</code></td>
+</tr>
+</tbody></table></div>
+<p>La règle « une vraie case cochée » ne change rien à ce qui s'affiche : les familles où l'écran s'en servait (biologique, réseaux, environnement, noyade) n'ont pas « Pas besoin pour ce chantier », la seule réponse vide qui lui manquait.</p>
+<h2 id="ce-qui-a-été-fait-autrement-ou-gardé-et-pourquoi">Ce qui a été fait autrement, ou gardé, et pourquoi</h2>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th>Pourquoi</th>
+</tr></thead><tbody>
+<tr>
+<td>La tolérance de 50 au-delà du bord, dans la vérification du serveur, est gardée</td>
+<td>les croquis enregistrés avant ce jour ont pu garder un repère dans cette bande ; la serrer ferait refuser leur fiche entière à la prochaine écriture, la panne même que le lot retire. Acceptés, ils sont ramenés au bord : rien ne reste hors de la feuille</td>
+</tr>
+<tr>
+<td>Le croquis d'une fiche <strong>signée</strong> est ramené lui aussi</td>
+<td>il l'est à la lecture, donc à l'écran et au PDF : un repère d'avant dans la bande, jusqu'ici imprimé par-dessus le titre voisin, s'imprime au bord. Les gestes qui complètent une fiche signée (une lecture signée, un envoi) réécrivent ce croquis ramené, le même que celui qui s'affiche</td>
+</tr>
+<tr>
+<td>La flèche « Fermer sans valider » est gardée</td>
+<td>relu : l'éditeur écrit dans la fiche à chaque trait (<code>FormulaireFicheDeSecurite.tsx:978</code>), la flèche ferme sans la vérification de « Terminé » (<code>:980</code>) ; ce qui manque se voit ensuite sur la fiche (« Finir le croquis », <code>:781</code>). Un « Annuler » après « Tout effacer » est un geste à dessiner : il reste dans ce qui est ouvert</td>
+</tr>
+<tr>
+<td>Le message « Le croquis reçu n’a pas la bonne forme. » reste tel quel</td>
+<td>il ne peut plus venir de l'éditeur ; il ne répond plus qu'à un envoi trafiqué</td>
+</tr>
+<tr>
+<td>Le PDF de la fiche signée ne se fige pas (date, adresse, nom)</td>
+<td>c'est un choix de données, le tien : voir « Ce qui reste ouvert »</td>
+</tr>
+</tbody></table></div>
+<h2 id="les-tests">Les tests</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Suite</th>
+<th>Résultat</th>
+</tr></thead><tbody>
+<tr>
+<td><code>scripts/test-fiche-securite-croquis-db.ts</code> (neuve, base sous <code>atlas_app</code>)</td>
+<td>12 cas verts, sur neuf tirages différents ; rouge sur le code dégradé : sans <code>memeSupprime</code> (« la fiche d'un chantier supprimé ne s'imprime pas »), note sans condition (« imprimée sans arbre au croquis »), sans rognage (« 7265 pixels rouges hors du cadre »), lecture non ramenée (« relu, l'ancien croquis garde un repère hors de la feuille »)</td>
+</tr>
+<tr>
+<td><code>scripts/test-fiche-securite.ts</code></td>
+<td>35 cas verts, dont quatre neufs (le doigt ramené, la vraie case, la légende, la note et le mot de zone, le pré-remplissage)</td>
+</tr>
+<tr>
+<td><code>scripts/test-fiche-securite-e2e.ts</code></td>
+<td>20 cas verts, trois fois après la dernière modification ; deux gestes neufs : un arbre touché au-dessus du dessin et une ligne tirée sous lui arrivent au bord ; le chantier supprimé, sa fiche se touche dans la liste de Paysage, « Ouvrir le PDF » peint la feuille dans la visionneuse, « Enregistrer le PDF » répond. Rouge sur le code dégradé : « 334 !== 300 » (le doigt non ramené), « la visionneuse demande le PDF d'un chantier supprimé et reçoit 404 »</td>
+</tr>
+<tr>
+<td><code>scripts/test-travaux-a-faire-e2e.ts</code> (la seconde suite navigateur qui ouvre la fiche)</td>
+<td>13 cas verts, deux fois</td>
+</tr>
+<tr>
+<td><code>test-fiche-securite-db</code> 14, <code>test-fiche-signee-db</code> 5, <code>test-fiche-signee-pdf</code> 2, <code>test-fiches-securite-recherche</code> 9, <code>test-patron-sur-les-chantiers-db</code> 8, <code>test-appariement-chantiers</code>, <code>test-photos-debout-pdf</code> 13, <code>test-polices-documents</code> 98, <code>test-geometrie-croquis</code> 39, <code>test-lecture-croquis</code> 54</td>
+<td>verts</td>
+</tr>
+<tr>
+<td><code>npx tsc --noEmit</code> ; <code>test-pas-de-doublon</code>, <code>test-pas-de-pansement</code>, <code>test-pas-de-code-mort</code>, <code>test-couches</code>, <code>test-chartes-lisibles</code>, <code>test-chiffre-dans-la-case</code>, <code>test-toujours-un-retour</code>, <code>test-nom-cause</code>, <code>test-aucune-fleche</code>, <code>garde-tirets</code>, <code>test-todo-sans-titre-menteur</code></td>
+<td>verts</td>
+</tr>
+</tbody></table></div>
+<h2 id="les-écrans-regardés">Les écrans regardés</h2>
+<p>À 390 de large, serveur de l'atelier (<code>npm run voir</code>, et un parcours pour la fiche) : l'éditeur du croquis avec les 13 repères, l'aperçu de l'étape 3, l'étape 1 pré-remplie (le téléphone de l'entreprise, le client comme donneur d'ordre), la visionneuse sur la fiche d'un chantier supprimé, <code>/planning</code>, <code>/paysage/fiches-securite</code>, <code>/</code>, <code>/chantiers/nouveau</code>, <code>/clients</code>, <code>/chantiers/&lt;id&gt;/coordonnees</code>. <code>/chantiers</code> répond 404 : il n'a pas de page, sur <code>main</code> non plus (<code>git ls-tree origin/main --name-only src/app/chantiers/</code> : <code>[id]</code>, <code>loading.tsx</code>, <code>nouveau</code>) ; <code>npm run niveau</code> le compte pour son <code>loading.tsx</code>. Le PDF du croquis : rendu en image et regardé.</p>
+<h2 id="la-batterie">La batterie</h2>
+<p><code>npm run niveau</code> : niveau 3 (<code>npm run verifier:avant-livraison</code>), 7 écrans atteints. <strong>Pas jouée</strong> : elle attend ton « oui » (ta règle du 21 décembre 2026), et la poussée sur <code>main</code> après elle.</p>
+<h2 id="la-demande">La demande</h2>
+<blockquote>Je veux que tu ailles me vérifier la fiche de sécurité, voir si c'est possible de l'améliorer, vérifier qu'elle fonctionne correctement, qu'il n'y a pas de rustine, pas de doublon, et que tout est bien corrigé à la racine. Je veux que tu fasses des tests en base avec plusieurs chantiers, plusieurs croquis dans tous les sens, voir qu'il n'y ait aucun souci, aucune erreur.</blockquote>
+<h2 id="les-inventaires">Les inventaires</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Liste</th>
+<th>Commande qui l'a tirée du code</th>
+<th>Nombre</th>
+</tr></thead><tbody>
+<tr>
+<td>fichiers du lot</td>
+<td><code>git diff --name-only origin/main...HEAD</code></td>
+<td>16 (dont ce document et sa page)</td>
+</tr>
+<tr>
+<td>écrans atteints</td>
+<td><code>npm run niveau</code></td>
+<td>7</td>
+</tr>
+<tr>
+<td>fichiers qui appellent <code>contexteDuChantier</code></td>
+<td><code>grep -rlw contexteDuChantier src scripts</code></td>
+<td>7</td>
+</tr>
+<tr>
+<td>fichiers qui appellent <code>composerFicheSecuritePdf</code></td>
+<td><code>grep -rlw composerFicheSecuritePdf src scripts</code></td>
+<td>4</td>
+</tr>
+<tr>
+<td>endroits où un doigt devient un point d'un dessin</td>
+<td><code>grep -rn "getScreenCTM" src --include=*.tsx</code></td>
+<td>6 lignes dans 4 fichiers : 2 dans <code>Croquis.tsx</code> (le calcul, et le commentaire qui le nomme), 4 dans l'arrosage</td>
+</tr>
+<tr>
+<td>outils du croquis, tous posés par la suite base</td>
+<td><code>grep -c ', genre: "' src/lib/croquis-securite.ts</code></td>
+<td>13</td>
+</tr>
+<tr>
+<td>écrans et textes qui promettent la fiche après suppression du chantier</td>
+<td><code>grep -rn "même si le chantier est supprimé" src</code></td>
+<td>4 (dont le commentaire de <code>memeSupprime</code>)</td>
+</tr>
+<tr>
+<td>rognages dans les PDF</td>
+<td><code>grep -rn "clip()" src/server/pdf</code></td>
+<td>3 lignes dans 2 fichiers (la fiche ; <code>svg-vers-pdf.ts</code>, deux fois)</td>
+</tr>
+<tr>
+<td>ce qui lit le contenu d'une fiche, donc son croquis ramené</td>
+<td><code>grep -n "lireContenu(" src/server/repositories/fiches-securite.ts</code></td>
+<td>5 appels (la fiche lue, « Modifier », compléter une fiche signée, attacher et détacher une photo) et sa définition</td>
+</tr>
+<tr>
+<td>ce qui peint une marque du croquis</td>
+<td><code>grep -rln 'case "maison"' src</code></td>
+<td>2 (l'écran, le PDF) : les deux lisent <code>FORME_DES_MARQUES</code></td>
+</tr>
+<tr>
+<td>ce qui lit les mesures partagées</td>
+<td><code>grep -rlw FORME_DES_MARQUES src scripts</code></td>
+<td>4 (la règle, l'écran, le PDF, la suite base)</td>
+</tr>
+<tr>
+<td>suites navigateur qui ouvrent la fiche</td>
+<td><code>grep -l "fiche-de-securite|fiches-securite|fiche de sécurité" scripts/*-e2e.ts</code></td>
+<td>2</td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-que-chaque-modification-peut-casser-ailleurs">Ce que chaque modification peut casser ailleurs</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Modification</th>
+<th>Le même défaut ailleurs</th>
+<th>Qui emploie ce qui a été touché</th>
+<th>Ce qui y a été joué (la suite, ou « pas vérifié »)</th>
+</tr></thead><tbody>
+<tr>
+<td>le doigt ramené dans la feuille (<code>pointDansLaFeuille</code>)</td>
+<td><code>grep -rn "getScreenCTM" src --include=*.tsx</code> : 5 ; les 4 de l'arrosage lisent un plan en mètres, sans feuille bornée : pas le même modèle, <strong>pas vérifié plus loin</strong> (hors du périmètre, les règles de l'arrosage ont leur propre fichier)</td>
+<td><code>grep -rlw pointDansLaFeuille src</code> : <code>Croquis.tsx</code> seul</td>
+<td><code>test-fiche-securite-e2e.ts</code> (20 verts, rouge dégradé), <code>test-fiche-securite.ts</code>, <code>test-fiche-securite-croquis-db.ts</code></td>
+</tr>
+<tr>
+<td>le croquis et la carte rognés (<code>rogneAuCadre</code>)</td>
+<td><code>grep -rn "clip()" src/server/pdf</code> : 2 ; <code>svg-vers-pdf.ts</code> rogne déjà le sien</td>
+<td><code>grep -rlw composerFicheSecuritePdf src scripts</code> : 4</td>
+<td><code>test-fiche-securite.ts</code> (la carte), <code>test-photos-debout-pdf.ts</code>, <code>test-fiche-securite-croquis-db.ts</code> (au pixel)</td>
+</tr>
+<tr>
+<td><code>contexteDuChantier(…, { memeSupprime })</code></td>
+<td><code>grep -rn "même si le chantier est supprimé" src</code> : la seule promesse est celle de la fiche</td>
+<td><code>grep -rlw contexteDuChantier src scripts</code> : 7 ; la signature (<code>fiche-securite-actions.ts</code>) garde le défaut et refuse un chantier supprimé, voulu</td>
+<td><code>test-fiche-securite-db.ts</code>, <code>test-patron-sur-les-chantiers-db.ts</code>, <code>test-appariement-chantiers.ts</code>, <code>test-fiche-securite-croquis-db.ts</code>, l'e2e</td>
+</tr>
+<tr>
+<td>l'assemblage du PDF sorti de la route (<code>pdfDeLaFicheDeSecurite</code>)</td>
+<td><code>grep -rn "export async function pdfDe" src</code> : les avoirs et les factures d'acompte font déjà ainsi</td>
+<td><code>grep -rlw pdfDeLaFicheDeSecurite src scripts</code> : la route et la suite base</td>
+<td><code>scripts/test-fiche-securite-e2e.ts</code> (« le PDF répond », « le chantier supprimé »), <code>scripts/test-fiche-securite-croquis-db.ts</code> (le PDF de chaque fiche)</td>
+</tr>
+<tr>
+<td><code>aUneVraieCase</code></td>
+<td><code>grep -rn "REPONSES_VIDES" src</code> : <code>cocher</code> s'en sert pour décocher, autre question</td>
+<td><code>grep -rlw aUneVraieCase src</code> : l'écran et le minimum légal</td>
+<td><code>test-fiche-securite.ts</code>, l'e2e (le minimum légal se remplit)</td>
+</tr>
+<tr>
+<td><code>croquisDansLaFeuille</code>, dans <code>croquisRecu</code> et <code>lireContenu</code></td>
+<td><code>grep -rn "Math.round(x\." src/lib/croquis-securite.ts</code> : plus rien, l'arrondi passe par la fonction</td>
+<td><code>grep -n "lireContenu(" src/server/repositories/fiches-securite.ts</code> : 5 appels, toute fiche lue ; <code>grep -rlw croquisRecu src scripts</code> : <code>contenuRecu</code> et deux suites. Coût mesuré : 1,8 ms pour le croquis le plus chargé (10 traits de 4 000 points, 290 repères)</td>
+<td><code>test-fiche-securite-croquis-db.ts</code> (rouge sans la lecture ramenée), <code>test-fiche-securite-db.ts</code>, <code>test-fiche-signee-db.ts</code>, l'e2e</td>
+</tr>
+<tr>
+<td><code>FORME_DES_MARQUES</code>, <code>motDeLaZone</code></td>
+<td><code>grep -rln 'case "maison"' src</code> : 2, les deux corrigés</td>
+<td>l'éditeur, l'aperçu (même composant), le PDF ; la légende garde ses symboles (<code>SymboleDOutil</code>), autre dessin à une autre échelle</td>
+<td><code>test-polices-documents.ts</code> (98), <code>test-fiche-securite-croquis-db.ts</code> (rognage au pixel, avec les mesures partagées), <code>test-fiche-securite.ts</code> (le mot de zone), l'e2e ; regardés : l'éditeur, l'aperçu, le PDF</td>
+</tr>
+<tr>
+<td><code>preremplirLaFiche</code> descendu dans <code>src/lib/</code></td>
+<td><code>grep -rn "function preremplir" src</code> : une seule</td>
+<td><code>grep -rlw preremplirLaFiche src scripts</code> : l'écran et sa suite</td>
+<td><code>test-fiche-securite.ts</code>, l'e2e (la fiche neuve), l'étape 1 regardée</td>
+</tr>
+<tr>
+<td>« Carte IGN incomplète »</td>
+<td><code>grep -rn "catch" src/server/pdf/fiche-securite-pdf.ts</code> : les photos illisibles le disent déjà sur la feuille</td>
+<td><code>grep -rlw composerFicheSecuritePdf src scripts</code> : 4</td>
+<td><code>test-fiche-securite-croquis-db.ts</code> (tuile illisible, carte entière), <code>test-fiche-securite.ts</code> (la carte)</td>
+</tr>
+<tr>
+<td><code>numerosDesArbresALire</code>, <code>outilsDeLaLegende</code>, <code>numeroDeLaZone</code>, <code>LONGUEUR_MAX_D_UNE_ZONE</code> dans l'écran</td>
+<td><code>grep -rn 'x.t === "danger").length|slice(0, 80)' src</code> : plus rien dans la fiche</td>
+<td><code>grep -rlw outilsDeLaLegende src</code> : <code>Croquis.tsx</code> et le PDF</td>
+<td><code>test-fiche-securite.ts</code>, <code>test-polices-documents.ts</code>, <code>test-fiche-securite-croquis-db.ts</code>, l'e2e</td>
+</tr>
+</tbody></table></div>
+<h2 id="la-revue-indépendante">La revue indépendante</h2>
+<p>Un agent seul, en lecture, sans la conversation (skill <code>revue-des-oublis</code>). Neuf trouvailles ; huit corrigées, une écartée en partie.</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Ce qu'elle a cherché</th>
+<th>Ce qu'elle a trouvé</th>
+<th>Ce que la session en a fait, et ce qu'elle a lu pour le dire</th>
+</tr></thead><tbody>
+<tr>
+<td>le même défaut ailleurs : la bande hors feuille (<code>grep -n "dansLeCadre" src/lib/croquis-securite.ts</code>)</td>
+<td>1. Les repères d'avant restés dans la bande −50..0 : rognés à l'aperçu et au PDF, hors de portée du doigt, comptés dans les numéros</td>
+<td><strong>corrigé</strong> : <code>croquisDansLaFeuille</code> (<code>src/lib/croquis-securite.ts:127</code>), appelée par <code>croquisRecu</code> et par <code>lireContenu</code> (<code>src/server/repositories/fiches-securite.ts:55</code>) ; cas de la suite base refait, rouge sans la lecture ramenée</td>
+</tr>
+<tr>
+<td>ce que la demande voulait, et les règles du lot (<code>CLAUDE.md</code> §3 et §5)</td>
+<td>2. <code>preremplir</code> renvoyé à un autre lot alors que ce n'est pas un choix à toi ; « Fermer sans valider » garde ce qui a été dessiné</td>
+<td><strong>corrigé</strong> pour le pré-remplissage : <code>preremplirLaFiche</code> (<code>src/lib/fiche-securite.ts:823</code>), avec son cas ; la ligne du <code>TODO.md</code> retirée. <strong>Écarté</strong> pour la flèche : l'éditeur écrit dans la fiche à chaque trait (<code>FormulaireFicheDeSecurite.tsx:978</code>), la flèche ne retire que la vérification (<code>:980</code>) ; l'« Annuler » de « Tout effacer » reste un geste à dessiner</td>
+</tr>
+<tr>
+<td>un doublon de calcul entre l'écran et le PDF (<code>grep -rn 'case "maison"' src</code>)</td>
+<td>3. Le dessin du croquis écrit deux fois, déjà divergent (maison, mot de zone) ; la suite recopie <code>46 + 4</code></td>
+<td><strong>corrigé</strong> : <code>FORME_DES_MARQUES</code> et <code>motDeLaZone</code> (<code>src/lib/croquis-securite.ts:149</code>, <code>:167</code>), lus par <code>Croquis.tsx</code> et le PDF ; la suite lit <code>FORME_DES_MARQUES.danger</code> ; éditeur, aperçu et PDF regardés</td>
+</tr>
+<tr>
+<td>le geste par la porte d'entrée (<code>CLAUDE.md</code> §5 quater)</td>
+<td>4. Le cas « chantier supprimé » passait par SQL et la route, pas par la liste et la visionneuse</td>
+<td><strong>corrigé</strong> : le cas touche la fiche dans la liste de Paysage, « Ouvrir le PDF », attend la feuille peinte (<code>[data-atlas='page-pdf']</code>, <code>VisionneusePdf.tsx:286</code>) et l'absence de refus. La suppression elle-même reste en SQL : elle a ses suites (<code>supprimerChantierAction</code>), le cas éprouve ce que la fiche devient</td>
+</tr>
+<tr>
+<td>les écrans atteints (<code>npm run niveau</code> : 7)</td>
+<td>5. Aucun écran dit regardé</td>
+<td><strong>corrigé</strong> : voir « Les écrans regardés » ; <code>/chantiers</code> n'a pas de page, sur <code>main</code> non plus</td>
+</tr>
+<tr>
+<td>les nombres du document, recomptés par <code>git diff --name-only origin/main...HEAD</code>, <code>grep -rn "getScreenCTM" src --include=*.tsx</code>, <code>grep -rn "clip()" src/server/pdf</code></td>
+<td>6. Fichiers « 17 » (rien de commité, la commande rendait 0), <code>getScreenCTM</code> « 5 », <code>clip()</code> « 2 »</td>
+<td><strong>corrigé</strong> : 16 avec la page du document (<code>git diff --name-only origin/main...HEAD | wc -l</code>, après le commit), 6 lignes dans 4 fichiers, 3 lignes dans 2 fichiers (<code>svg-vers-pdf.ts:212</code>, <code>:277</code>, <code>fiche-securite-pdf.ts:327</code>)</td>
+</tr>
+<tr>
+<td>la mémoire du dépôt (<code>grep -n "FICHE DE SÉCURITÉ" HANDOVER.md</code>)</td>
+<td>7. La carte de la fiche ignorait le PDF composé depuis la base et la suite neuve</td>
+<td><strong>corrigé</strong> : <code>HANDOVER.md</code>, « La fiche de sécurité » (le croquis, le PDF, les suites) ; <code>node scripts/verifier-memoire.mjs</code> vert</td>
+</tr>
+<tr>
+<td>ce qu'un commentaire affirme, relu dans le code (<code>fiches-securite.ts:98-108</code> contre <code>grep -n "contexteDuChantier(" src/app/planning/fiche-securite-actions.ts</code>)</td>
+<td>8. Le commentaire de <code>memeSupprime</code> disait qu'enregistrer et rouvrir refusent un chantier supprimé : faux</td>
+<td><strong>corrigé</strong>, le commentaire (<code>src/server/repositories/fiches-securite.ts:98-108</code>) : <code>exigerChantierDansSaPortee</code> ne lit pas la suppression (<code>src/server/garde-action.ts:192-204</code>) ; seuls ouvrir, signer et finaliser appellent <code>contexteDuChantier</code> (<code>fiche-securite-actions.ts:98</code>, <code>:203</code>, <code>:301</code>). Pas de garde ajoutée : écrire une fiche déjà ouverte ne fait aucun tort, et la fiche se garde deux ans</td>
+</tr>
+<tr>
+<td>un <code>catch</code> qui avale (<code>grep -n "catch" src/server/pdf/fiche-securite-pdf.ts</code>)</td>
+<td>9. Une tuile de carte illisible laissait un trou muet sur le papier</td>
+<td><strong>corrigé</strong> : « Carte IGN incomplète » (<code>src/server/pdf/fiche-securite-pdf.ts:452</code>), avec son cas en base</td>
+</tr>
+<tr>
+<td>ce qu'elle n'a pas pu vérifier</td>
+<td>combien de croquis de ta base ont un repère dans la bande ; le téléphone en largeur (marges à gauche et à droite : éprouvé seulement en unitaire) ; l'orientation EXIF des fonds ; les bornes des dessins de l'arrosage ; la visionneuse sur la fiche d'un chantier supprimé</td>
+<td>la visionneuse est désormais éprouvée (trouvaille 4). Le reste est <strong>pas vérifié</strong> : ta base ne se lit pas d'ici ; un croquis de forme cassée (un trait à nombre impair de points), s'il en existe un d'avant la vérification du serveur, cassait déjà l'écran et le PDF ; la lecture ramenée ne lève pas d'erreur dessus (essayé : <code>[1,2,3]</code> devient <code>[1,2,3,null]</code>)</td>
+</tr>
+</tbody></table></div>
+<h2 id="la-mesure">La mesure</h2>
+<ul>
+<li>trouvé par la revue : 9</li>
+<li>trouvé par le patron après livraison : 0</li>
+</ul>
+<h2 id="ce-qui-reste-ouvert">Ce qui reste ouvert</h2>
+<p>Écrit aussi dans <code>TODO.md</code>, « Fiche de sécurité : ce que la revue du 26 décembre 2026 laisse à trancher ».</p>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th>Qui tranche</th>
+<th>Ce que je recommande</th>
+</tr></thead><tbody>
+<tr>
+<td>Le PDF d'une fiche <strong>signée</strong> se refait avec le chantier d'aujourd'hui : déplacé au planning, renommé ou réadressé, il change la date, le nom ou l'adresse d'une fiche déjà signée</td>
+<td>toi</td>
+<td>figer à la signature ce que le PDF lit du chantier (en deux temps : une colonne écrite à la signature, puis lue)</td>
+</tr>
+<tr>
+<td>Un fond de croquis remplacé reste sur la fiche et s'imprime sous « Photos du balisage »</td>
+<td>toi</td>
+<td>le retirer de la fiche quand le fond change : il n'avait été pris que pour le fond</td>
+</tr>
+<tr>
+<td>« Arbre 3, numéro 3 sur le croquis » s'écrit même sans troisième arbre au croquis</td>
+<td>toi</td>
+<td>une autre phrase dans ce cas</td>
+</tr>
+<tr>
+<td>Un repère posé tout au bord (là où le doigt arrive désormais quand il touche la marge) se voit à moitié dans l'aperçu et sur le PDF : un arbre au bord du haut montre la moitié de son numéro. Vu à l'écran, le 26 décembre 2026</td>
+<td>toi, sur une planche</td>
+<td>le garder entier dans la feuille (un arbre arrive à 15 du bord, pas sur le bord)</td>
+</tr>
+<tr>
+<td>« Tout effacer » vide le croquis sans retour</td>
+<td>toi, sur une planche</td>
+<td>un « Annuler » après « Tout effacer »</td>
+</tr>
+<tr>
+<td>La maison est désormais barrée sur le PDF comme à l'écran (j'ai pris l'écran pour modèle)</td>
+<td>toi</td>
+<td>la garder ainsi ; si tu préfères le rectangle seul, il change aux deux endroits d'un coup</td>
+</tr>
+<tr>
+<td>Le nombre de travailleurs d'une fiche neuve suit le nombre d'équipes du planning, puis celui des présents ; le PDF l'imprime « de l'entreprise » ; une personne du planning absente de l'équipe de la fiche n'est jamais appelée à signer</td>
+<td>toi</td>
+<td>dire ce que ce nombre compte</td>
+</tr>
+</tbody></table></div>
+</main>
+</body>
+</html>

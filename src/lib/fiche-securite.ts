@@ -56,7 +56,7 @@ import { estUnIdentifiant } from "./identifiant";
 import { signatureAuDoigtValable } from "./signature-au-doigt";
 import { filtrerClientsParNom, normaliserPourRecherche } from "./recherche-client";
 import { dansLaPeriode } from "./periode";
-import { croquisRecu, croquisVide, manquesDuCroquis, type Croquis } from "./croquis-securite";
+import { croquisRecu, croquisVide, estUnArbre, manquesDuCroquis, type Croquis } from "./croquis-securite";
 
 /** La réponse « j'ai regardé, il n'y a rien » : elle se coche seule, et décoche le reste de sa famille. */
 export const RIEN_A_SIGNALER = "Rien à signaler";
@@ -662,6 +662,15 @@ export function ecritureRecue(brut: unknown): { ok: true; ecriture: EcritureDeLa
 export function coches(contenu: ContenuFiche, famille: Famille): readonly string[] {
   return contenu.coches[famille] ?? [];
 }
+/**
+ * Une vraie case cochée dans la famille, autre qu'une réponse « rien »
+ * (`REPONSES_VIDES`) : ce qui compte pour les travaux et le matériel du minimum
+ * légal, et ce qui ouvre les mesures d'un risque à l'écran. Une seule écriture :
+ * l'écran en tenait une copie, avec deux des trois réponses vides en dur.
+ */
+export function aUneVraieCase(contenu: ContenuFiche, famille: Famille): boolean {
+  return coches(contenu, famille).some((x) => !REPONSES_VIDES.includes(x));
+}
 export function estCoche(contenu: ContenuFiche, famille: Famille, libelle: string): boolean {
   return coches(contenu, famille).includes(libelle);
 }
@@ -794,6 +803,49 @@ export function appliquerLaMemoire(contenu: ContenuFiche, memoire: MemoireDesFic
   };
 }
 
+/**
+ * « Les numéros des arbres sont ceux des arbres dangereux » ne se dit qu'avec
+ * les deux : des arbres dangereux décrits, et des arbres sur le croquis. L'écran
+ * le décidait ainsi, le PDF l'imprimait sous toute légende, même sur une fiche
+ * qui répondait « Non » aux arbres dangereux.
+ */
+export function numerosDesArbresALire(contenu: ContenuFiche): boolean {
+  return contenu.arbresDangereux === "oui" && contenu.arbres.length > 0 && contenu.croquis.marques.some(estUnArbre);
+}
+
+/**
+ * **CE QU'ATLAS SAIT DÉJÀ, POSÉ SUR UNE FICHE NEUVE ; JAMAIS SUR UNE FICHE
+ * COMMENCÉE.** La règle vivait dans l'écran (`FormulaireFicheDeSecurite.tsx`),
+ * contre `CLAUDE.md` §3 ; elle descend ici telle quelle (26 décembre 2026).
+ * Le signataire se propose même sur une fiche commencée : celles d'avant le
+ * 22 septembre 2026 ne l'ont pas dans leur contenu, et l'écran le proposait.
+ */
+export function preremplirLaFiche(
+  fiche: { contenu: ContenuFiche; etapeVue: number; signeeLe: Date | null },
+  contexte: {
+    patron: { nom: string | null; prenom: string | null };
+    entreprise: { telephone: string | null };
+    equipes: readonly string[];
+    client: object | null;
+  }
+): ContenuFiche {
+  const signataire = fiche.contenu.signataire || `${contexte.patron.prenom ?? ""} ${contexte.patron.nom ?? ""}`.trim();
+  if (fiche.etapeVue > 0 || fiche.signeeLe) return { ...fiche.contenu, signataire };
+  return {
+    ...fiche.contenu,
+    signataire,
+    telephoneIncident: fiche.contenu.telephoneIncident || contexte.entreprise.telephone || "",
+    responsableNom: fiche.contenu.responsableNom || contexte.patron.nom || "",
+    responsablePrenom: fiche.contenu.responsablePrenom || contexte.patron.prenom || "",
+    responsableTel: fiche.contenu.responsableTel || contexte.entreprise.telephone || "",
+    nombreDeTravailleurs: Math.max(1, contexte.equipes.length, fiche.contenu.nombreDeTravailleurs),
+    equipe: fiche.contenu.equipe.length
+      ? fiche.contenu.equipe
+      : signataire ? [{ nom: signataire, present: true, formations: [], sst: "", gsa: "" }] : [],
+    donneur: fiche.contenu.donneur ?? (contexte.client ? "client" : null),
+  };
+}
+
 /** Un élément que la loi exige et qui manque : ce que c'est, ce qu'il faut faire, et où. */
 export type Manque = { quoi: string; faire: string; etape: number; bloc: string };
 
@@ -838,15 +890,14 @@ const repondu = (c: ContenuFiche, famille: Famille) => coches(c, famille).length
  */
 export function pointsDuMinimumLegal(contenu: ContenuFiche, chantier: ChantierDeLaFiche): PointDuMinimum[] {
   const c = contenu;
-  const n = (famille: Famille) => coches(c, famille).filter((x) => !REPONSES_VIDES.includes(x)).length;
   const croquis = manquesDuCroquis(c.croquis);
   const sansReponse = RISQUES_A_REGARDER.filter(([f]) => !repondu(c, f));
   const points: PointDuMinimum[] = [];
   if (!chantier.adresse) points.push({ quoi: "Le lieu", faire: "Relevez la position GPS : le chantier n’a pas d’adresse.", etape: 1, bloc: "lieu", fait: c.gps.trim() !== "" });
   points.push(
     { quoi: "Les dates", faire: "Posez le chantier au planning : la fiche reprend ses jours.", etape: 1, bloc: "lieu", fait: Boolean(chantier.datePlanifiee) },
-    { quoi: "Les travaux", faire: "Cochez au moins un type de travaux.", etape: 2, bloc: "travaux", fait: n("travaux") > 0 },
-    { quoi: "Le matériel", faire: "Cochez le matériel ou les moyens d’élévation utilisés.", etape: 2, bloc: "materiel", fait: n("elevation") + n("coupe") + n("autresMateriels") > 0 },
+    { quoi: "Les travaux", faire: "Cochez au moins un type de travaux.", etape: 2, bloc: "travaux", fait: aUneVraieCase(c, "travaux") },
+    { quoi: "Le matériel", faire: "Cochez le matériel ou les moyens d’élévation utilisés.", etape: 2, bloc: "materiel", fait: aUneVraieCase(c, "elevation") || aUneVraieCase(c, "coupe") || aUneVraieCase(c, "autresMateriels") },
     { quoi: "Le croquis", faire: `Posez sur le croquis : ${croquis.join(", ")}.`, etape: 3, bloc: "croquis", fait: croquis.length === 0 },
     { quoi: "La délimitation du chantier", faire: "Cochez comment le chantier est balisé.", etape: 3, bloc: "balisage", fait: repondu(c, "balisage") },
     {

@@ -1846,12 +1846,13 @@ milieu. »* 240 tirets et points médians réécrits dans tout ce qui s'affiche.
 | | |
 |---|---|
 | la règle pure | `src/lib/fiche-securite.ts` : les mots de la MSA (`LIBELLES`), les points de vigilance, ce qui manque, ce qui est gardé d'une fiche à l'autre |
+| le croquis | `src/lib/croquis-securite.ts` : les outils, la forme de chaque marque pour l'écran ET le PDF (`FORME_DES_MARQUES`), la feuille de 400 sur 300 où tout point est ramené (`pointDansLaFeuille`, `croquisDansLaFeuille`) |
 | la base | `fiches_securite` (une par chantier, jsonb), `fiches_securite_photos`, `fiches_securite_memoire` — migration 0099, FORCE RLS |
 | le dépôt | `src/server/repositories/fiches-securite.ts` |
 | les gestes | `src/app/planning/fiche-securite-actions.ts` (sous /planning : les salariés doivent pouvoir la lire) |
 | les écrans | `src/app/planning/FicheDeSecurite.tsx` (bandeau), `src/app/planning/fiche-de-securite/[chantierId]/` (formulaire, signature, PDF), `src/app/paysage/fiches-securite/` (liste) |
-| le PDF | `src/server/pdf/fiche-securite-pdf.ts`, son propre moteur (cases, signature, note de la feuille) |
-| les suites | `test-fiche-securite.ts` (règles + PDF), `test-fiche-securite-db.ts` (RLS, mémoire, purge), `test-fiche-securite-e2e.ts` (le chemin entier) |
+| le PDF | `src/server/pdf/fiche-securite-pdf.ts`, son propre moteur (cases, signature, note de la feuille) ; `src/server/pdf/pdf-de-la-fiche-de-securite.ts` le compose depuis la base, pour la route et pour les suites, même chantier supprimé |
+| les suites | `test-fiche-securite.ts` (règles + PDF), `test-fiche-securite-db.ts` (RLS, mémoire, purge), `test-fiche-securite-croquis-db.ts` (croquis tirés au hasard sur dix chantiers, bornes, PDF, rognage au pixel ; `GRAINE=` rejoue un tirage), `test-fiche-securite-e2e.ts` (le chemin entier) |
 
 **UNE PHOTO APPARTIENT À L'ENDROIT OÙ ELLE A ÉTÉ POSÉE — 22 septembre 2026,
 `ARCHITECTURE.md` §406.** Celle de la fiche ne se voit QUE sur la fiche : la

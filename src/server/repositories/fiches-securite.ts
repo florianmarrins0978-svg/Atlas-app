@@ -27,6 +27,7 @@ import {
   type ContenuFiche,
   type MemoireDesFiches,
 } from "../../lib/fiche-securite";
+import { croquisDansLaFeuille } from "../../lib/croquis-securite";
 
 // LE DÉPÔT DE LA FICHE DE SÉCURITÉ — une par chantier, gardée deux ans.
 //
@@ -50,7 +51,8 @@ function lireContenu(brut: unknown): ContenuFiche {
   // Un contenu enregistré par une version plus ancienne du formulaire n'a pas
   // forcément tous les champs : les manquants prennent leur valeur vide, jamais
   // une valeur devinée — c'est une fiche de sécurité.
-  return { ...contenuVide(), ...(brut as Partial<ContenuFiche>) };
+  const contenu = { ...contenuVide(), ...(brut as Partial<ContenuFiche>) };
+  return { ...contenu, croquis: croquisDansLaFeuille(contenu.croquis) };
 }
 
 function versFiche(ligne: typeof fichesSecurite.$inferSelect): FicheEnregistree {
@@ -93,7 +95,23 @@ export type ContexteDuChantier = {
   patron: { nom: string | null; prenom: string | null };
 };
 
-export async function contexteDuChantier(ctx: Ctx, chantierId: string): Promise<ContexteDuChantier | null> {
+/**
+ * `memeSupprime` : pour LIRE une fiche, jamais pour en remplir une. Sa règle,
+ * écrite sous chaque fiche de Paysage et au mode d'emploi : *« gardée deux ans
+ * après la signature, même si le chantier est supprimé »*. Le chantier supprimé
+ * n'est qu'une ligne marquée (`supprimerChantier`) : son nom, son adresse et son
+ * client restent, et le PDF les imprime. Sans ce choix, la fiche restait dans la
+ * liste et son PDF répondait 404 (26 décembre 2026). L'ouvrir, la signer et la
+ * finaliser, eux, ne voient pas un chantier supprimé (`ouvrirLaFicheAction`,
+ * `signerLaFicheAction`, `finaliserLaFicheAction`) ; l'enregistrement au fil de
+ * la saisie et « Modifier » ne lisent pas le chantier : ils écrivent une fiche
+ * déjà ouverte.
+ */
+export async function contexteDuChantier(
+  ctx: Ctx,
+  chantierId: string,
+  { memeSupprime }: { memeSupprime: boolean } = { memeSupprime: false }
+): Promise<ContexteDuChantier | null> {
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
     const [c] = await tx
       .select({
@@ -108,7 +126,7 @@ export async function contexteDuChantier(ctx: Ctx, chantierId: string): Promise<
       })
       .from(chantiers)
       .leftJoin(clients, eq(chantiers.clientId, clients.id))
-      .where(and(eq(chantiers.id, chantierId), isNull(chantiers.deletedAt)))
+      .where(memeSupprime ? eq(chantiers.id, chantierId) : and(eq(chantiers.id, chantierId), isNull(chantiers.deletedAt)))
       .limit(1);
     if (!c) return null;
     const [dernierDevis] = await tx

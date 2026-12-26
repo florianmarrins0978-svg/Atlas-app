@@ -21,6 +21,7 @@ import {
   PERIMETRE_DU_DECRET,
   POINTS_DE_VIGILANCE,
   SOULIGNES,
+  aUneVraieCase,
   ajouter,
   cocher,
   estCoche,
@@ -29,7 +30,9 @@ import {
   libellesAvecLesSiens,
   etatDesParties,
   minimumLegal,
+  numerosDesArbresALire,
   pointsDuMinimumLegal,
+  preremplirLaFiche,
   refusDeFinaliser,
   refusDuReleveGps,
   validite,
@@ -38,7 +41,7 @@ import {
   type Famille,
   type Personne,
 } from "@/lib/fiche-securite";
-import { manquesDuCroquis, type FondDuCroquis } from "@/lib/croquis-securite";
+import { LONGUEUR_MAX_D_UNE_ZONE, manquesDuCroquis, numeroDeLaZone, type FondDuCroquis } from "@/lib/croquis-securite";
 import {
   ajouterPhotoDeLaFicheAction,
   enregistrerLaFicheAction,
@@ -92,7 +95,7 @@ export default function FormulaireFicheDeSecurite({
 }) {
   const router = useRouter();
   const { contexte } = ouverte;
-  const [contenu, setContenu] = useState<ContenuFiche>(() => preremplir(ouverte));
+  const [contenu, setContenu] = useState<ContenuFiche>(() => preremplirLaFiche(ouverte.fiche, ouverte.contexte));
   const [etapeVue, setEtapeVue] = useState(ouverte.fiche.etapeVue);
   const [etape, setEtape] = useState(Math.min(Math.max(ouverte.fiche.etapeVue + 1, 1), NOMBRE_D_ETAPES));
   const [ecran, setEcran] = useState<Ecran>(!ouverte.fiche.loiLue ? "loi" : ouverte.fiche.signeeLe ? "signee" : "fiche");
@@ -777,10 +780,10 @@ export default function FormulaireFicheDeSecurite({
                 {manquesCroquis.length > 0 && <p className="m-0 mt-2.5 text-[14px] font-semibold leading-[1.45]" style={{ color: colors.carteAmbreTexte }}>Croquis à finir. Il manque : {manquesCroquis.join(", ")}.</p>}
                 <Creux data-atlas="modifier-le-croquis" onClick={() => setEditionDuCroquis(true)}>{manquesCroquis.length ? "Finir le croquis" : "Modifier le croquis"}</Creux>
                 {contenu.croquis.marques.map((m, i) => m.t === "danger" && (
-                  <Champ key={i} nom={`Zone de danger ${contenu.croquis.marques.slice(0, i + 1).filter((x) => x.t === "danger").length}, ce que c’est`} value={m.mot} placeholder="Exemple : chute de branches" onChange={(e) => { const mot = e.target.value.slice(0, 80); setContenu((c) => ({ ...c, croquis: { ...c.croquis, marques: c.croquis.marques.map((x, k) => (k === i && x.t === "danger" ? { ...x, mot } : x)) } })); }} />
+                  <Champ key={i} nom={`Zone de danger ${numeroDeLaZone(contenu.croquis.marques, i)}, ce que c’est`} value={m.mot} placeholder="Exemple : chute de branches" onChange={(e) => { const mot = e.target.value.slice(0, LONGUEUR_MAX_D_UNE_ZONE); setContenu((c) => ({ ...c, croquis: { ...c.croquis, marques: c.croquis.marques.map((x, k) => (k === i && x.t === "danger" ? { ...x, mot } : x)) } })); }} />
                 ))}
                 <LegendeDuCroquis croquis={contenu.croquis} />
-                {contenu.arbresDangereux === "oui" && contenu.croquis.marques.some((m) => m.t === "abattre" || m.t === "tailler") && <Aide haut>Les numéros des arbres sont ceux des arbres dangereux.</Aide>}
+                {numerosDesArbresALire(contenu) && <Aide haut>Les numéros des arbres sont ceux des arbres dangereux.</Aide>}
               </>
             )}
           </Bloc>
@@ -825,7 +828,7 @@ export default function FormulaireFicheDeSecurite({
           </Bloc>
           <Bloc id="risques-biologiques" titre="Les risques biologiques" explication="Des bêtes ou des plantes dangereuses sur place ? Cochez-les, puis ce que vous faites contre.">
             <Groupe {...g} famille="biologique" genre="pastilles" />
-            {aDesRisques(contenu, "biologique") && (
+            {aUneVraieCase(contenu, "biologique") && (
               <>
                 <SousTitre>Mesures de prévention spécifiques au chantier</SousTitre>
                 <Groupe {...g} famille="biologiqueMesures" genre="pastilles" />
@@ -834,7 +837,7 @@ export default function FormulaireFicheDeSecurite({
           </Bloc>
           <Bloc id="risques-reseaux" titre="Les réseaux" precision="aériens et souterrains" explication="Des lignes électriques, des câbles ou des canalisations près des arbres, en l’air ou sous terre ?">
             <Groupe {...g} famille="reseaux" genre="pastilles" sous={{ Électrique: <Groupe {...g} famille="tensions" genre="pastilles" /> }} />
-            {aDesRisques(contenu, "reseaux") && (
+            {aUneVraieCase(contenu, "reseaux") && (
               <>
                 <SousTitre>Mesures</SousTitre>
                 <Groupe {...g} famille="reseauxMesures" genre="cases" sous={{ [LIBELLES.reseauxMesures[2]]: <Groupe {...g} famille="distances" genre="cases" /> }} />
@@ -847,7 +850,7 @@ export default function FormulaireFicheDeSecurite({
           </Bloc>
           <Bloc id="risques-environnement" titre="L’environnement du chantier" explication="Ce qui, autour du chantier, peut gêner ou blesser : la route, les passants, le bruit, un sol glissant.">
             <Groupe {...g} famille="environnement" genre="pastilles" />
-            {(aDesRisques(contenu, "environnement") || aDesRisques(contenu, "noyade")) && (
+            {(aUneVraieCase(contenu, "environnement") || aUneVraieCase(contenu, "noyade")) && (
               <>
                 <SousTitre>Mesures</SousTitre>
                 <Groupe {...g} famille="environnementMesures" genre="pastilles" sous={{ [LIBELLES.environnementMesures[4]]: <Champ nom="" {...champ("environnementPreciser")} placeholder="Exemple : gilets haute visibilité" /> }} />
@@ -992,8 +995,6 @@ export default function FormulaireFicheDeSecurite({
 
 const arbreVide = (groupe: boolean): ArbreDangereux => ({ groupe, intervention: null, dangers: [], consignes: [], autres: "" });
 const basculer = (liste: readonly string[], mot: string) => (liste.includes(mot) ? liste.filter((x) => x !== mot) : [...liste, mot]);
-/** Un vrai risque coché dans la famille, autre que la réponse « rien » : c'est ce qui ouvre les mesures. */
-const aDesRisques = (contenu: ContenuFiche, famille: Famille) => (contenu.coches[famille] ?? []).some((x) => x !== "Rien à signaler" && x !== "Pas de risque de noyade");
 
 function FeuilletDesCompetences({ personne, onChange, onRetirer, onFermer }: { personne: Personne; onChange: (p: Personne) => void; onRetirer: () => void; onFermer: () => void }) {
   return (
@@ -1131,28 +1132,6 @@ function Groupe({ contenu, setContenu, enCours, setEnCours, famille, genre, sous
   );
 }
 
-
-// ─── ce qu'Atlas sait déjà, posé sur une fiche neuve ; jamais sur une fiche commencée ───
-function preremplir(ouverte: FicheOuverte): ContenuFiche {
-  const { fiche, contexte } = ouverte;
-  // Le signataire se propose même sur une fiche commencée : celles d'avant le
-  // 22 septembre 2026 ne l'ont pas dans leur contenu, et l'écran le proposait.
-  const signataire = fiche.contenu.signataire || `${contexte.patron.prenom ?? ""} ${contexte.patron.nom ?? ""}`.trim();
-  if (fiche.etapeVue > 0 || fiche.signeeLe) return { ...fiche.contenu, signataire };
-  return {
-    ...fiche.contenu,
-    signataire,
-    telephoneIncident: fiche.contenu.telephoneIncident || contexte.entreprise.telephone || "",
-    responsableNom: fiche.contenu.responsableNom || contexte.patron.nom || "",
-    responsablePrenom: fiche.contenu.responsablePrenom || contexte.patron.prenom || "",
-    responsableTel: fiche.contenu.responsableTel || contexte.entreprise.telephone || "",
-    nombreDeTravailleurs: Math.max(1, contexte.equipes.length, fiche.contenu.nombreDeTravailleurs),
-    equipe: fiche.contenu.equipe.length
-      ? fiche.contenu.equipe
-      : signataire ? [{ nom: signataire, present: true, formations: [], sst: "", gsa: "" }] : [],
-    donneur: fiche.contenu.donneur ?? (contexte.client ? "client" : null),
-  };
-}
 
 /**
  * LE RELEVÉ, ET SON RATTRAPAGE.
