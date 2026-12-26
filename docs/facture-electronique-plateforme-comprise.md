@@ -12,6 +12,7 @@ officielle des impôts.*
 3. [Ce qui a été vérifié, et où](#ce-qui-a-été-vérifié-et-où)
    - [Revérifié le 26 décembre 2026](#revérifié-le-26-décembre-2026)
    - [Le bac à sable, pas à pas](#le-bac-à-sable-pas-à-pas)
+   - [La Factur-X de Cause devant les règles françaises](#la-factur-x-de-cause-devant-les-règles-françaises)
 4. [Les autres](#les-autres)
 5. [Ce qui reste à toi, dans l'ordre](#ce-qui-reste-à-toi-dans-lordre)
 6. [Ce qui change dans Cause, pour nous](#ce-qui-change-dans-cause-pour-nous)
@@ -95,6 +96,33 @@ de 2021, le registre date la société de 2019.
    `client_secret`, montrés une seule fois. Recommencer avec Tricatel.
 5. Les identifiants ne passent jamais par la conversation : ils se posent par
    la fiche sécurisée de l'environnement, au début du lot.
+
+### La Factur-X de Cause devant les règles françaises
+
+Jouée le 26 décembre 2026 : une facture d'entreprise fictive fabriquée par
+`xmlFactureX` (`src/lib/facture-x.ts`), envoyée au validateur public de Super
+PDP (`POST https://api.superpdp.tech/v1.beta/validation_reports`, multipart,
+sans identifiant ; les fichiers de règles qu'il cite sont ceux de la FNFE).
+
+| jeu de règles | contrôles | échecs |
+|---|---|---|
+| schéma CII D22B | 1 | 0 |
+| EN 16931 | 64 | 0 |
+| règles françaises (`BR-FR-Flux2-Schematron-CII`) | 56 | **5** |
+
+| règle | ce qui manque | ce que Cause a déjà | qui tranche |
+|---|---|---|---|
+| BR-FR-05, code PMD | la note des pénalités de retard | la phrase, fondue dans une seule mention (`mentionLegaleFacture`, `src/server/pdf/facture-pdf.ts:79`) | personne : la couper en trois notes codées |
+| BR-FR-05, code PMT | la note des 40 € de frais de recouvrement | la même phrase | personne |
+| BR-FR-05, code AAB | la note de l'escompte | la même phrase | personne |
+| BR-FR-08, BT-23 | le cadre de facturation (B1 biens, S1 services, M1 les deux, et leurs variantes) | rien : aucune trace de la catégorie de l'opération dans `src/` | **lui** : un réglage, pas un choix fait sur son cas (`CLAUDE.md` §3) |
+| BR-FR-12, BT-49 | l'adresse électronique de l'acheteur | le SIRET du client, d'où se tire le SIREN | **lui** pour la case : au bac à sable, l'adresse de Tricatel n'est pas un SIREN (`315143296_…`), et un vrai client peut en avoir une autre |
+
+Conséquence : une plateforme qui applique ces règles refuserait toute facture
+de Cause aujourd'hui. Le commentaire de tête de `facture-x.ts` disait ces
+règles « pas publiques ici » : elles le sont, par ce validateur et par les
+fichiers de la FNFE, que `scripts/_outils-facture-x.ts` peut poser à côté de
+ceux de l'EN 16931.
 
 ## Les autres
 

@@ -63,7 +63,7 @@
 <ol>
 <li><a href="#le-verdict">Le verdict</a></li>
 <li><a href="#ce-que-ça-coûte">Ce que ça coûte</a></li>
-<li><a href="#ce-qui-a-été-vérifié-et-où">Ce qui a été vérifié, et où</a> - <a href="#revérifié-le-26-décembre-2026">Revérifié le 26 décembre 2026</a> - <a href="#le-bac-à-sable-pas-à-pas">Le bac à sable, pas à pas</a></li>
+<li><a href="#ce-qui-a-été-vérifié-et-où">Ce qui a été vérifié, et où</a> - <a href="#revérifié-le-26-décembre-2026">Revérifié le 26 décembre 2026</a> - <a href="#le-bac-à-sable-pas-à-pas">Le bac à sable, pas à pas</a> - <a href="#la-factur-x-de-cause-devant-les-règles-françaises">La Factur-X de Cause devant les règles françaises</a></li>
 <li><a href="#les-autres">Les autres</a></li>
 <li><a href="#ce-qui-reste-à-toi-dans-lordre">Ce qui reste à toi, dans l'ordre</a></li>
 <li><a href="#ce-qui-change-dans-cause-pour-nous">Ce qui change dans Cause, pour nous</a></li>
@@ -243,6 +243,67 @@
 <li>Applications, Nouvelle application, Burger Queen, Créer : <code>client_id</code> et <code>client_secret</code>, montrés une seule fois. Recommencer avec Tricatel.</li>
 <li>Les identifiants ne passent jamais par la conversation : ils se posent par la fiche sécurisée de l'environnement, au début du lot.</li>
 </ol>
+<h3 id="la-factur-x-de-cause-devant-les-règles-françaises">La Factur-X de Cause devant les règles françaises</h3>
+<p>Jouée le 26 décembre 2026 : une facture d'entreprise fictive fabriquée par <code>xmlFactureX</code> (<code>src/lib/facture-x.ts</code>), envoyée au validateur public de Super PDP (<code>POST https://api.superpdp.tech/v1.beta/validation_reports</code>, multipart, sans identifiant ; les fichiers de règles qu'il cite sont ceux de la FNFE).</p>
+<div class="tablewrap"><table><thead><tr>
+<th>jeu de règles</th>
+<th>contrôles</th>
+<th>échecs</th>
+</tr></thead><tbody>
+<tr>
+<td>schéma CII D22B</td>
+<td>1</td>
+<td>0</td>
+</tr>
+<tr>
+<td>EN 16931</td>
+<td>64</td>
+<td>0</td>
+</tr>
+<tr>
+<td>règles françaises (<code>BR-FR-Flux2-Schematron-CII</code>)</td>
+<td>56</td>
+<td><strong>5</strong></td>
+</tr>
+</tbody></table></div>
+<div class="tablewrap"><table><thead><tr>
+<th>règle</th>
+<th>ce qui manque</th>
+<th>ce que Cause a déjà</th>
+<th>qui tranche</th>
+</tr></thead><tbody>
+<tr>
+<td>BR-FR-05, code PMD</td>
+<td>la note des pénalités de retard</td>
+<td>la phrase, fondue dans une seule mention (<code>mentionLegaleFacture</code>, <code>src/server/pdf/facture-pdf.ts:79</code>)</td>
+<td>personne : la couper en trois notes codées</td>
+</tr>
+<tr>
+<td>BR-FR-05, code PMT</td>
+<td>la note des 40 € de frais de recouvrement</td>
+<td>la même phrase</td>
+<td>personne</td>
+</tr>
+<tr>
+<td>BR-FR-05, code AAB</td>
+<td>la note de l'escompte</td>
+<td>la même phrase</td>
+<td>personne</td>
+</tr>
+<tr>
+<td>BR-FR-08, BT-23</td>
+<td>le cadre de facturation (B1 biens, S1 services, M1 les deux, et leurs variantes)</td>
+<td>rien : aucune trace de la catégorie de l'opération dans <code>src/</code></td>
+<td><strong>lui</strong> : un réglage, pas un choix fait sur son cas (<code>CLAUDE.md</code> §3)</td>
+</tr>
+<tr>
+<td>BR-FR-12, BT-49</td>
+<td>l'adresse électronique de l'acheteur</td>
+<td>le SIRET du client, d'où se tire le SIREN</td>
+<td><strong>lui</strong> pour la case : au bac à sable, l'adresse de Tricatel n'est pas un SIREN (<code>315143296_…</code>), et un vrai client peut en avoir une autre</td>
+</tr>
+</tbody></table></div>
+<p>Conséquence : une plateforme qui applique ces règles refuserait toute facture de Cause aujourd'hui. Le commentaire de tête de <code>facture-x.ts</code> disait ces règles « pas publiques ici » : elles le sont, par ce validateur et par les fichiers de la FNFE, que <code>scripts/_outils-facture-x.ts</code> peut poser à côté de ceux de l'EN 16931.</p>
 <h2 id="les-autres">Les autres</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>

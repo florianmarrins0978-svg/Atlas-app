@@ -4466,6 +4466,12 @@ pour un particulier et une mairie. **Rien n'est codé.** Reste, dans l'ordre :
      plateformes (impots.gouv.fr en maintenance d'ici) et les annonces légales
      (refusées aux robots), puis créer le compte d'essai, sans sa vraie
      entreprise ni la réception (la portabilité la retirerait de Pennylane) ;
+   - **la Factur-X échoue sur 5 règles françaises** (26 décembre 2026,
+     `docs/facture-electronique-plateforme-comprise.md`, « La Factur-X de
+     Cause devant les règles françaises ») : trois notes codées à couper
+     (sans choix), le cadre de facturation BT-23 et l'adresse de l'acheteur
+     BT-49 (à lui). Le lot « Super PDP en test » commence par là : sans
+     elles, la plateforme refuse la facture ;
    - **assurance RC pro et cyber** (projet Dattak par Assur'Up, reçu le
      26 novembre, valable jusqu'au 23 février 2027) : 833,81 € TTC par an,
      plafond 250 000 € toutes garanties confondues, franchise 1 000 €. Ses
