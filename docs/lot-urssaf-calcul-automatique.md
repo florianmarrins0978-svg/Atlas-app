@@ -180,8 +180,11 @@ restreint »). Sa photo de 19 h 55, page « Vérifier votre éligibilité », ca
   […] Même si l'API Tierce Déclaration concerne les auto-entrepreneurs, elle
   ne vous est pas directement destinée ».
 
-Les deux pièces : l'attestation de régularité fiscale (espace professionnel
-sur impots.gouv.fr) et l'attestation de vigilance (son espace sur
+Les deux pièces : l'attestation de régularité fiscale (pour une
+micro-entreprise, elle ne se télécharge pas : la délivrance en ligne est
+réservée aux entreprises à l'IS et à la TVA, page « L'offre de services » de
+impots.gouv.fr ; elle se demande au service des impôts des entreprises par la
+messagerie sécurisée de l'espace professionnel, formulaire n° 3666-SD) et l'attestation de vigilance (son espace sur
 autoentrepreneur.urssaf.fr). Le texte de présentation du projet qui lui a été
 proposé dit : logiciel de gestion pour artisans ; déclaration et paiement sur
 mandat explicite et révocable ; chiffre d'affaires tiré des encaissements,
