@@ -10,6 +10,8 @@ import type { PDFPageProxy } from "pdfjs-dist";
 import type { ElementTrace } from "@/server/pdf/document-commun";
 import { PIXELS_MAX_PAR_TOILE, definitionDeLaToile } from "@/lib/zoom-du-document";
 import { bandesDeLaCapture, type Bandes } from "@/lib/bandes-d-une-capture";
+import { bandesDuPapier, morceauxDuTexte, type BandeSurlignee } from "@/lib/surligner-le-papier";
+import type { Surlignage } from "@/lib/visionneuse-pdf";
 import {
   ajouterUnEspaceAction,
   basculerSautDePageAction,
@@ -79,7 +81,8 @@ type MiseEnPageLue = {
   elements: ElementMisEnPage[];
   espaces: EspaceMisEnPage[];
 };
-type Feuille = { avant: HTMLDivElement; feuille: HTMLDivElement };
+// `surlignees` : les rangées que la page qui l'ouvre a demandé de surligner.
+type Feuille = { avant: HTMLDivElement; feuille: HTMLDivElement; surlignees: BandeSurlignee[] };
 type ToilePeinte = { toile: HTMLCanvasElement; page: PDFPageProxy; largeur: number };
 
 /**
@@ -178,6 +181,12 @@ async function photoDuDocument(blob: Blob): Promise<{ adresse: string; cadre: HT
  */
 const ASTUCE_COMPRISE = "atlas:astuce-saut-de-page";
 
+/** La taille de la page en points PDF, celle où le texte se lit. */
+function taillePdf(page: PDFPageProxy): { largeur: number; hauteur: number } {
+  const v = page.getViewport({ scale: 1 });
+  return { largeur: v.width, hauteur: v.height };
+}
+
 function astuceDejaComprise(): boolean {
   try {
     return window.localStorage.getItem(ASTUCE_COMPRISE) === "1";
@@ -199,10 +208,13 @@ function retenirAstuce(): boolean {
 export default function VisionneusePdf({
   fichier,
   miseEnPage,
+  surligner,
 }: {
   fichier: string;
   /** L'aperçu d'un devis à mettre en page : son identifiant, et où lire sa mise en page. */
   miseEnPage?: { devisId: string; adresse: string } | null;
+  /** Les rangées à surligner et la phrase au-dessus, quand une page l'a demandé (« TVA collectée »). */
+  surligner?: Surlignage | null;
 }) {
   const pages = useRef<HTMLDivElement>(null);
   const [etat, setEtat] = useState<"en cours" | "peint" | { refus: string }>("en cours");
@@ -219,6 +231,8 @@ export default function VisionneusePdf({
   // fois la mise en page lue, donc jamais au premier rendu du serveur.
   const [astuce, setAstuce] = useState(() => typeof window !== "undefined" && !astuceDejaComprise());
   const adresseMiseEnPage = miseEnPage?.adresse ?? null;
+  // Une chaîne, pas la liste : l'effet ne repeint que si les libellés changent.
+  const aSurligner = surligner?.libelles.join("\n") ?? "";
   // Les toiles peintes, et la taille où la page est posée : un repeint de
   // mise en page garde le zoom, un zoom repeint les toiles en place.
   const toiles = useRef<ToilePeinte[]>([]);
@@ -288,6 +302,8 @@ export default function VisionneusePdf({
         await page.render({ canvas: toile, viewport: vue }).promise;
         if (abandonne) return;
         lesToiles.push({ toile, page, largeur });
+        const surlignees = aSurligner ? bandesDuPapier(morceauxDuTexte((await page.getTextContent()).items), aSurligner.split("\n"), taillePdf(page)) : [];
+        if (abandonne) return;
         // Entre deux pages, la place d'un saut posé ; sur la page, celle des
         // lignes à toucher. Les deux reçoivent ce que React y dessine.
         const avant = document.createElement("div");
@@ -295,7 +311,7 @@ export default function VisionneusePdf({
         feuille.style.position = "relative";
         feuille.appendChild(toile);
         morceaux.append(avant, feuille);
-        peintes.push({ avant, feuille });
+        peintes.push({ avant, feuille, surlignees });
       }
       // La mise en page se lit APRÈS la peinture, sur le même devis : une
       // ligne posée entre-temps décalerait les zones d'une ligne.
@@ -305,6 +321,12 @@ export default function VisionneusePdf({
         lue = r.ok ? ((await r.json()) as MiseEnPageLue) : null;
       }
       if (abandonne) return;
+      // Rien de trouvé sur le papier se dit : le surligné s'éteindrait sans
+      // quoi en silence, au premier libellé changé. Un seul absent ne dit
+      // rien : le total porte l'un de ses deux noms (`surlignageDeLaPiece`).
+      if (aSurligner && peintes.every((f) => f.surlignees.length === 0)) {
+        console.warn(`[visionneuse] rien à surligner sur le papier : ${aSurligner.split("\n").join(", ")}`);
+      }
       conteneur.replaceChildren(morceaux);
       toiles.current = lesToiles;
       setFeuilles(peintes);
@@ -319,7 +341,7 @@ export default function VisionneusePdf({
       abandonne = true;
       if (adressePhoto) URL.revokeObjectURL(adressePhoto);
     };
-  }, [fichier, adresseMiseEnPage, peinture]);
+  }, [fichier, adresseMiseEnPage, peinture, aSurligner]);
 
   const aLaLoupe = (z: number) => {
     loupe.current = z;
@@ -474,6 +496,11 @@ export default function VisionneusePdf({
           mettre en page : là, toucher une ligne la choisit. */}
       {/* Une ligne choisie fait monter sa barre au bas de l'écran, à la place
           de « Page entière » : le bouton lui laisse la place. */}
+      {surligner?.note && etat === "peint" && (
+        <p data-atlas="compte-dans-la-periode" className="mb-3 text-[14px]" style={{ color: colors.inkSoft }}>
+          {surligner.note}
+        </p>
+      )}
       <ZoomDuDocument
         className="-mx-6 px-6"
         doubleToucher={!modifiable}
@@ -483,6 +510,32 @@ export default function VisionneusePdf({
         <div ref={pages} className="flex flex-col gap-3" style={{ filter: `drop-shadow(0 1px 3px ${colors.line})` }} />
       </ZoomDuDocument>
 
+      {/* L'or de la colonne TVA, posé sur la rangée que le PDF donne ; le
+          papier ne suit aucune charte, et le mélange garde l'encre lisible. */}
+      {feuilles.map((f, i) =>
+        f.surlignees.length === 0
+          ? null
+          : createPortal(
+              f.surlignees.map((b, k) => (
+                <div
+                  key={`${b.libelle}|${k}`}
+                  data-atlas="ligne-surlignee"
+                  data-libelle={b.libelle}
+                  className="pointer-events-none absolute rounded-[2px]"
+                  style={{
+                    left: `${b.gauche}%`,
+                    top: `${b.haut}%`,
+                    width: `${b.largeur}%`,
+                    height: `${b.hauteur}%`,
+                    background: voile(colors.or, 0.3),
+                    mixBlendMode: "multiply",
+                  }}
+                />
+              )),
+              f.feuille,
+              `surlignees-${i}`
+            )
+      )}
       {modifiable &&
         feuilles.map((f, i) => {
           const numero = i + 1;

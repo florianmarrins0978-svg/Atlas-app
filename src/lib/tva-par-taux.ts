@@ -1,5 +1,7 @@
 import Decimal from "decimal.js";
 import { tauxDeLaLigne, totauxAvecReduction, type LigneRemisable } from "@/lib/reduction-devis";
+import { LIBELLE_TOTAL_A_PAYER, LIBELLE_TOTAL_TTC, libelleDeLaTva } from "@/lib/lignes-du-papier";
+import { enEuros } from "@/lib/euros";
 
 /**
  * La TVA d'un relevé, découpée par taux, pour qu'elle se vérifie à la calculette.
@@ -90,6 +92,115 @@ export function retirerLesAvoirs(
   return [...net.entries()]
     .filter(([, n]) => n.ht.plus(n.tva).greaterThan(0))
     .map(([taux, n]) => ({ taux, ht: n.ht.toFixed(2), tva: n.tva.toFixed(2) }));
+}
+
+/** Ce qu'il faut d'une ligne du relevé pour la ranger sous sa pièce. */
+export type LigneDUnePiece = {
+  factureId: string | null;
+  numeroCommercial: string;
+  motif?: "emission" | "paiement" | "avoir" | "acompte";
+  dateEmission: string;
+  totalTva: string;
+  totalTtc: string;
+};
+
+/** Une pièce de la page « TVA collectée » : ses lignes du relevé, additionnées, et leurs parts par taux. */
+export type PieceRegroupee<L> = { lignes: [L, ...L[]]; totalTva: string; totalTtc: string; parts: PartDuTaux[] };
+
+/**
+ * **UNE LIGNE PAR FACTURE**, sa planche A du 26 décembre 2026
+ * (`appli/soignee/tva-collectee-par-facture.html`) : *« c'est hyper brouillon
+ * [...] il y a des TVA qui sont liés à des acomptes »*. Le relevé fait une
+ * ligne par règlement, et la page en faisait une par règlement ET par taux :
+ * une facture payée en trois fois revenait trois fois.
+ *
+ * **Ce qu'est une pièce** : la facture, pour ses règlements (ou son émission,
+ * aux débits) ; l'avoir, sous son numéro ; l'acompte reçu avant la facture,
+ * sous le devis qui le justifie. Chacune reste la pièce qu'un contrôle
+ * demanderait. L'ordre est celui du relevé : la pièce du dernier règlement en
+ * tête (sa règle du 22 septembre 2026).
+ *
+ * **La pièce se répartit UNE fois entre ses taux.** Chaque ligne y apporte
+ * ce qu'elle compte à chaque taux, au prorata de SES catégories et sans
+ * arrondi ; la somme s'arrondit ensuite d'un seul coup. Additionner des parts
+ * déjà arrondies laisserait un centime d'écart avec les taux que la facture
+ * imprime, ceux que la visionneuse surligne ; additionner les catégories
+ * pèserait un petit règlement comme la facture entière. Le relevé, lui, ne
+ * bouge pas : ses lignes et son total sont ceux de Ma TVA.
+ */
+export function regrouperParPiece<L extends LigneDUnePiece>(
+  lignes: readonly L[],
+  categoriesDe: (l: L) => readonly CategoriePiece[]
+): PieceRegroupee<L>[] {
+  // Une pièce naît de sa première ligne : elle n'est jamais vide.
+  const pieces = new Map<string, [L, ...L[]]>();
+  for (const l of lignes) {
+    const cle = l.motif === "avoir" || l.motif === "acompte" ? `${l.motif}|${l.numeroCommercial}` : `facture|${l.factureId}`;
+    const piece = pieces.get(cle);
+    if (piece) piece.push(l);
+    else pieces.set(cle, [l]);
+  }
+  return [...pieces.values()].map((siennes) => {
+    const somme = (ls: readonly L[], k: "totalTva" | "totalTtc") => ls.reduce((a, l) => a.plus(new Decimal(l[k])), new Decimal(0));
+    const comptees = new Map<string, { ht: Decimal; tva: Decimal }>();
+    // Une ligne sans taux lisible reste à part : elle se dit « non noté »,
+    // elle ne se fond pas dans les taux des autres.
+    const sansTaux: L[] = [];
+    for (const l of siennes) {
+      const utiles = categoriesDe(l).filter((c) => new Decimal(c.ht).plus(new Decimal(c.tva)).greaterThan(0));
+      if (utiles.length === 0) {
+        sansTaux.push(l);
+        continue;
+      }
+      const poidsTtc = utiles.reduce((a, c) => a.plus(new Decimal(c.ht)).plus(new Decimal(c.tva)), new Decimal(0));
+      const poidsTva = utiles.reduce((a, c) => a.plus(new Decimal(c.tva)), new Decimal(0));
+      for (const c of utiles) {
+        const ttc = new Decimal(l.totalTtc).times(new Decimal(c.ht).plus(new Decimal(c.tva))).dividedBy(poidsTtc);
+        const tva = poidsTva.isZero() ? new Decimal(0) : new Decimal(l.totalTva).times(new Decimal(c.tva)).dividedBy(poidsTva);
+        const n = comptees.get(c.taux) ?? { ht: new Decimal(0), tva: new Decimal(0) };
+        comptees.set(c.taux, { ht: n.ht.plus(ttc.minus(tva)), tva: n.tva.plus(tva) });
+      }
+    }
+    const avecTaux = siennes.filter((l) => !sansTaux.includes(l));
+    // Ce que la pièce a compté à chaque taux, au plein de sa précision : c'est
+    // le poids de la répartition, qui seule arrondit. Un poids se lit en
+    // positif : un avoir compte en moins, et ses taux restent les siens.
+    const signe = somme(avecTaux, "totalTtc").isNegative() ? -1 : 1;
+    const categories = [...comptees.entries()].map(([taux, n]) => ({ taux, ht: n.ht.times(signe).toString(), tva: n.tva.times(signe).toString() }));
+    const parts = [
+      ...(avecTaux.length ? ventilerParTaux({ tva: somme(avecTaux, "totalTva").toFixed(2), ttc: somme(avecTaux, "totalTtc").toFixed(2) }, categories) : []),
+      ...(sansTaux.length ? ventilerParTaux({ tva: somme(sansTaux, "totalTva").toFixed(2), ttc: somme(sansTaux, "totalTtc").toFixed(2) }, []) : []),
+    ];
+    return { lignes: siennes, totalTva: somme(siennes, "totalTva").toFixed(2), totalTtc: somme(siennes, "totalTtc").toFixed(2), parts };
+  });
+}
+
+/**
+ * Ce que la facture ouverte depuis une pièce surligne (sa demande du
+ * 26 décembre 2026 : *« ça ouvre du coup la facture avec la ligne surlignée de
+ * ce qui correspond à l'encaissé et à la TVA »*).
+ *
+ * Chaque « TVA 20 % » de ses taux ; le « Total TTC » seulement quand la pièce
+ * compte la facture entière (payée dans la période, ou émise aux débits sans
+ * acompte avant elle). En partie, le total n'est pas ce qui compte : il ne se
+ * surligne pas, et la note dit ce qui compte, sur quoi. `compte` est le mot
+ * de la colonne et la période, « Encaissé en décembre » : la facture dit ce
+ * que la page disait.
+ */
+export function surlignageDeLaPiece(
+  piece: { totalTtc: string; parts: readonly PartDuTaux[] },
+  ttcDeLaFacture: string,
+  compte: string
+): { libelles: string[]; note: string | null } {
+  const entiere = new Decimal(piece.totalTtc).equals(new Decimal(ttcDeLaFacture));
+  // Une part sans TVA n'a pas de rangée sur le papier : une facture
+  // autoliquidée n'en imprime aucune (`sansTva`, `facture-pdf.ts`).
+  const tva = piece.parts.flatMap((p) => (p.taux === null || new Decimal(p.tva).isZero() ? [] : [libelleDeLaTva(p.taux)]));
+  // Le total porte l'un ou l'autre nom selon que le papier a une taxe ; il n'y
+  // en a qu'un sur la feuille, et c'est lui que la visionneuse trouve.
+  return entiere
+    ? { libelles: [...tva, LIBELLE_TOTAL_TTC, LIBELLE_TOTAL_A_PAYER], note: null }
+    : { libelles: tva, note: `${compte} : ${enEuros(piece.totalTtc)} sur ${enEuros(ttcDeLaFacture)}` };
 }
 
 /**

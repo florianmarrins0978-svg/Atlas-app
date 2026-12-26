@@ -17,6 +17,7 @@ import { noterPaiement, reglerExigibilite } from "../src/server/repositories/pai
 import { faireUnAvoir } from "../src/server/repositories/avoirs";
 import { fermerLimiteur } from "../src/server/rate-limit";
 import { nettoyerBase } from "./_test-db";
+import { surlignageDeLaPiece } from "../src/lib/tva-par-taux";
 
 // **LA PAGE « TVA COLLECTÉE » À LA CALCULETTE, EN BASE** — sa planche du
 // 25 septembre 2026 (`appli/tva-collectee-a-la-calculette.html`).
@@ -82,11 +83,11 @@ async function main() {
   await test("un acompte de 296 € se découpe à 20 % et à 10 %, jamais à la moyenne", async () => {
     const r = await noterPaiement(ctx, facture.id, { date: "2026-09-12", montant: "296", moyen: "virement" });
     assert.ok(r.ok, r.ok ? "" : r.raison);
-    const { lignes } = await releveTvaCollecteeParTaux(ctx, DEBUT, FIN);
-    assert.equal(lignes.length, 1);
-    const [l] = lignes;
+    const { pieces } = await releveTvaCollecteeParTaux(ctx, DEBUT, FIN);
+    assert.equal(pieces.length, 1);
+    const [l] = pieces;
     // L'ancien taux de la ligne : TVA ÷ HT de la facture entière, 18 %.
-    assert.equal(l!.tauxTva, "18.00", "la moyenne a changé : relire ce que ce contrôle défend");
+    assert.equal(l!.lignes[0].tauxTva, "18.00", "la moyenne a changé : relire ce que ce contrôle défend");
     assert.deepEqual(
       l!.parts.map((p) => p.taux),
       ["20.00", "10.00"]
@@ -97,9 +98,9 @@ async function main() {
 
   await test("le total de la page est celui de Ma TVA, au centime", async () => {
     const ma = await releveTvaCollectee(ctx, DEBUT, FIN);
-    const { releve, lignes } = await releveTvaCollecteeParTaux(ctx, DEBUT, FIN);
+    const { releve, pieces } = await releveTvaCollecteeParTaux(ctx, DEBUT, FIN);
     assert.equal(releve.totalTva, ma.totalTva);
-    assert.equal(somme(lignes.flatMap((l) => l.parts.map((p) => p.tva))), ma.totalTva);
+    assert.equal(somme(pieces.flatMap((l) => l.parts.map((p) => p.tva))), ma.totalTva);
   });
 
   await test("un avoir sur la ligne à 10 % : le règlement qui suit ne se lit plus qu'à 20 %", async () => {
@@ -127,28 +128,72 @@ async function main() {
     assert.ok(a.ok, a.ok ? "" : a.refus);
     const r = await noterPaiement(ctx, facture.id, { date: "2026-09-20", montant: "184", moyen: "virement" });
     assert.ok(r.ok, r.ok ? "" : r.raison);
-    const { lignes } = await releveTvaCollecteeParTaux(ctx, DEBUT, FIN);
-    const solde = lignes.find((l) => l.dateEmission === "2026-09-20")!;
-    assert.deepEqual(solde.parts.map((p) => p.taux), ["20.00"]);
+    // Les deux règlements font une pièce : après l'avoir, toute la facture
+    // se lit à 20 %, comme `entreesDuReleve` compte chaque règlement.
+    const { pieces } = await releveTvaCollecteeParTaux(ctx, DEBUT, FIN);
+    assert.equal(pieces.length, 1);
+    assert.deepEqual(pieces[0]!.lignes.map((l) => l.dateEmission), ["2026-09-20", "2026-09-12"]);
+    assert.deepEqual(pieces[0]!.parts.map((p) => p.taux), ["20.00"]);
   });
 
   await test("aux débits, la ligne de l'avoir se lit à 10 %, en négatif", async () => {
     await reglerExigibilite(ctx, "debits");
-    const { lignes } = await releveTvaCollecteeParTaux(ctx, DEBUT, FIN);
-    const avoir = lignes.find((l) => l.motif === "avoir")!;
+    const { pieces } = await releveTvaCollecteeParTaux(ctx, DEBUT, FIN);
+    const avoir = pieces.find((l) => l.lignes[0].motif === "avoir")!;
     assert.ok(avoir, "la ligne de l'avoir manque au relevé des débits");
     assert.deepEqual(avoir.parts, [{ taux: "10.00", tva: "-10.00", ttc: "-110.00" }]);
-    const emission = lignes.find((l) => l.motif === "emission")!;
+    // Un avoir est sa propre pièce : il ne s'ouvre pas sur la facture.
+    assert.equal(avoir.ttcDeLaFacture, null);
+    const emission = pieces.find((l) => l.lignes[0].motif === "emission")!;
     assert.deepEqual(emission.parts, [
       { taux: "20.00", tva: "80.00", ttc: "480.00" },
       { taux: "10.00", tva: "10.00", ttc: "110.00" },
     ]);
   });
 
+  // **Sa capture du 26 décembre 2026** : une facture payée en trois fois
+  // revenait trois fois, coupée par taux. Elle fait une pièce, et soldée dans
+  // le mois elle retombe sur les taux qu'elle imprime : ce que la facture
+  // ouverte surligne.
+  await test("payée en trois fois dans le mois : UNE pièce, sur les taux de la facture, et son total surligné", async () => {
+    await reglerExigibilite(ctx, "encaissements");
+    const seconde = await factureMixte(ctx);
+    for (const [date, montant] of [["2026-09-14", "200"], ["2026-09-16", "190"], ["2026-09-18", "200"]] as const) {
+      const r = await noterPaiement(ctx, seconde.id, { date, montant, moyen: "virement" });
+      assert.ok(r.ok, r.ok ? "" : r.raison);
+    }
+    const { releve, pieces } = await releveTvaCollecteeParTaux(ctx, DEBUT, FIN);
+    const sienne = pieces.filter((p) => p.lignes[0].factureId === seconde.id);
+    assert.equal(sienne.length, 1, "la facture revient sur plusieurs rangées");
+    const [piece] = sienne;
+    assert.equal(piece!.lignes.length, 3);
+    assert.equal(piece!.totalTtc, "590.00");
+    assert.equal(piece!.ttcDeLaFacture, "590.00");
+    assert.deepEqual(piece!.parts, [
+      { taux: "20.00", tva: "80.00", ttc: "480.00" },
+      { taux: "10.00", tva: "10.00", ttc: "110.00" },
+    ]);
+    assert.deepEqual(surlignageDeLaPiece(piece!, piece!.ttcDeLaFacture!, "Encaissé en septembre").libelles, [
+      "TVA 20 %",
+      "TVA 10 %",
+      "Total TTC",
+      "Total à payer",
+    ]);
+    // Le regroupement ne touche pas au total : c'est toujours celui de Ma TVA.
+    const ma = await releveTvaCollectee(ctx, DEBUT, FIN);
+    assert.equal(releve.totalTva, ma.totalTva);
+    assert.equal(somme(pieces.flatMap((p) => p.parts.map((x) => x.tva))), ma.totalTva);
+    assert.equal(
+      somme(pieces.map((p) => p.totalTtc)),
+      somme(ma.lignes.map((l) => l.totalTtc)),
+      "une ligne du relevé s'est perdue en regroupant"
+    );
+  });
+
   await test("rien ne se voit d'une entreprise à l'autre", async () => {
     const autre = await contexte("b");
-    const { lignes } = await releveTvaCollecteeParTaux(autre, DEBUT, FIN);
-    assert.equal(lignes.length, 0);
+    const { pieces } = await releveTvaCollecteeParTaux(autre, DEBUT, FIN);
+    assert.equal(pieces.length, 0);
   });
 
   console.log(`\n${passed} réussi(s), ${failed} échoué(s)`);

@@ -120,9 +120,12 @@ async function main() {
     assert.equal(l!.totalTtc, "850.00");
     assert.match(l!.numeroCommercial, new RegExp(a.numero));
     assert.equal(r.totalTva, "100.00");
-    // La page par taux le répartit sur ce qu'il a figé.
+    // La page par taux le répartit sur ce qu'il a figé, en une pièce à son
+    // devis, qui ne s'ouvre pas sur une facture.
     const parTaux = await releveTvaCollecteeParTaux(ctx, "2026-11-01", "2026-11-30");
-    assert.deepEqual(parTaux.lignes[0]!.parts.map((p) => [p.taux, p.tva]).sort(), [["10.00", "50.00"], ["20.00", "50.00"]]);
+    assert.equal(parTaux.pieces.length, 1);
+    assert.equal(parTaux.pieces[0]!.ttcDeLaFacture, null);
+    assert.deepEqual(parTaux.pieces[0]!.parts.map((p) => [p.taux, p.tva]).sort(), [["10.00", "50.00"], ["20.00", "50.00"]]);
   });
 
   await essai("corrigé avant tout arrêt, sa TVA se refige sur le nouveau montant", async () => {
