@@ -4,9 +4,7 @@ import { exigerChantierDansSaPortee, exigerEcritureSurLePlanning, exigerGestionD
 import { getCurrentCtx } from "@/server/session-ctx";
 import {
   getChantier,
-  creerChantier,
   listerChantiersPourPlanning,
-  planifierChantier,
   deplanifierChantier,
   DeplanificationImpossibleError,
   ecrireNoteChantier,
@@ -35,11 +33,10 @@ import { dernierEnvoiDuChantier, nombreDeRetoursDuChantier } from "@/server/repo
 import { getClient, listerClients, mettreAJourClient } from "@/server/repositories/clients";
 import { filtrerClientsParNom } from "@/lib/recherche-client";
 import { poserALaPlaceDuClient } from "@/server/repositories/pose-a-sa-place";
-import { trouverEtPoserLeClient } from "@/server/repositories/pose-d-un-client";
+import { poserDuTempsSurLeJour, trouverEtPoserLeClient } from "@/server/repositories/pose-d-un-client";
 import type { QuandPoser } from "@/lib/planning-jour";
 import { dernierEnvoi } from "@/server/repositories/envois-devis";
 import { etatEnvoi } from "@/lib/etat-envoi";
-import { travauxDeLaSaisie } from "@/lib/taches-du-devis";
 import { getOuCreerDevisBrouillon } from "@/server/repositories/devis";
 import { proposerLaGrilleDuJour } from "@/server/repositories/lignes-prix";
 import { envoyerAuClientAction } from "@/app/chantiers/[id]/export/actions";
@@ -731,7 +728,7 @@ type ChantierDuPlanning = Awaited<ReturnType<typeof listerChantiersPourPlanning>
 export async function poserUnClientAction(
   jour: JourIso,
   quand: QuandPoser,
-  saisie: { nom: string; telephone?: string; email?: string; adresse?: string; travaux: string[] }
+  saisie: Parameters<typeof trouverEtPoserLeClient>[1]
 ): Promise<ResultatPoseClient> {
   const ctx = await getCurrentCtx();
   await exigerEcritureSurLePlanning(ctx, "poser un client sur ce jour");
@@ -782,41 +779,16 @@ export async function poserUnClientAction(
 export async function poserDuTempsAction(
   jour: JourIso,
   quand: QuandPoser,
-  saisie: { quoi: string; adresse?: string; telephone?: string; travaux: string[] }
+  saisie: Parameters<typeof poserDuTempsSurLeJour>[1]
 ): Promise<ResultatPoseClient> {
   const ctx = await getCurrentCtx();
   await exigerEcritureSurLePlanning(ctx, "bloquer du temps sur ce jour");
 
-  const nom = saisie.quoi.trim();
-  if (nom.length < 2) return { succes: false, erreur: "Écrivez ce que c'est." };
-
-  // **Les travaux passent par la règle de la fiche d'intervention**, la même
-  // que « Ajouter un travail » une fois posé et que « Un client »
-  // (`travauxDeLaSaisie`) : écrits ici ou là, ils obéissent à une seule règle,
-  // et la fiche les relit tels quels.
-  const lus = travauxDeLaSaisie(saisie.travaux);
-  if ("refus" in lus) return { succes: false, erreur: lus.refus };
-  const { travaux } = lus;
-
-  // **Aucun client, et c'est tout ce qui le distingue.** `nomDuChantier` sait
-  // déjà nommer un chantier sans client — mais ici le nom est écrit par lui, et
-  // c'est le seul qui dise de quoi il s'agit : « Banque », « Livraison ».
-  //
-  // **Ni l'adresse ni le téléphone ne créent de fiche** (sa question du
-  // 8 novembre 2026 : « est-ce que ça va pas créer de fiches clients ? »). Pour
-  // un client facturé ailleurs, ils restent sur le chantier : l'adresse où
-  // « Y aller » la lit déjà, le téléphone dans sa colonne (migration 0176).
-  const chantier = await creerChantier(ctx, {
-    nom: nom.slice(0, 120),
-    dureeDemiJournees: quand === "journee" ? 2 : 1,
-    adresseChantier: saisie.adresse?.trim() || undefined,
-    telephone: saisie.telephone?.trim() || undefined,
-    ...(travaux.length > 0 ? { travauxALaMain: travaux } : null),
-  });
-  await planifierChantier(ctx, chantier.id, jour, {
-    demi: quand === "apres_midi" ? "apres_midi" : "matin",
-  });
-  await porterChantierDansAgenda(ctx, chantier.id);
+  // **Le geste entier vit dans le dépôt** (`poserDuTempsSurLeJour`), avec la
+  // même pose que « Un client » : la suite base l'éprouve tel quel.
+  const pose = await poserDuTempsSurLeJour(ctx, saisie, jour, quand);
+  if ("refus" in pose) return { succes: false, erreur: pose.refus };
+  const { chantier } = pose;
   declarerLEcriture();
 
   const ligne = (await listerChantiersPourPlanning(ctx)).find((c) => c.id === chantier.id);

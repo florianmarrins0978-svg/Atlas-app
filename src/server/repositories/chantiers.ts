@@ -274,11 +274,16 @@ export async function creerChantier(
      */
     dureeDemiJournees?: number;
     /**
-     * CE QU'EST CE CHANTIER, et ses travaux, quand il naît d'un geste qui le
-     * sait : « Le prévoir » de la fiche d'un client pose un hivernage
-     * (migration 0171). Ailleurs, absents : un chantier ordinaire.
+     * CE QU'EST CE CHANTIER, quand il naît d'un geste qui le sait : « Le
+     * prévoir » de la fiche d'un client pose un hivernage (migration 0171).
+     * Ailleurs, absente : un chantier ordinaire.
      */
     nature?: "hivernage";
+    /**
+     * Ses travaux à faire, quand le geste qui le crée les connaît : le travail
+     * de l'hivernage, ou ceux écrits sous « Un client » et « Autre chose »
+     * avant de poser (`pose-d-un-client.ts`). Ailleurs, la liste part vide.
+     */
     travauxALaMain?: string[];
     /** Le téléphone d'un chantier sans fiche client (« Autre chose », migration 0176). */
     telephone?: string;

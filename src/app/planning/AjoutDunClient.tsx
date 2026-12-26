@@ -442,15 +442,26 @@ export function AjoutDunClient({
       });
       return;
     }
-    poserUnClientAction(jour, quand, {
-      nom: retenu?.nom ?? saisie,
-      // **On n'envoie SA saisie que pour un client inconnu.** Sur un client
-      // reconnu, ces cases ne sont pas à l'écran : envoyer leur contenu
-      // reviendrait à écrire dans sa fiche ce qu'il n'a pas relu.
-      ...(inconnu ? fiche : {}),
-      // **Même règle pour les travaux** : ce qui n'est pas à l'écran ne part pas.
-      travaux: avecTravaux ? travaux.aEnvoyer : [],
-    })
+    // **Même règle pour les travaux que pour la fiche** : ce qui n'est pas à
+    // l'écran ne part pas.
+    const travauxEnvoyes = avecTravaux ? travaux.aEnvoyer : [];
+    poserUnClientAction(
+      jour,
+      quand,
+      // **Le client touché part par son identifiant**, jamais par son nom : entre
+      // deux homonymes, le nom seul retrouverait le plus récent, pas celui qu'il
+      // a touché (`trouverEtPoserLeClient`).
+      retenu
+        ? { clientId: retenu.id, travaux: travauxEnvoyes }
+        : {
+            nom: saisie,
+            // **On n'envoie SA saisie que pour un client inconnu.** Sur un nom
+            // que la recherche reconnaît, ces cases ne sont pas à l'écran :
+            // envoyer leur contenu écrirait dans sa fiche ce qu'il n'a pas relu.
+            ...(inconnu ? fiche : {}),
+            travaux: travauxEnvoyes,
+          }
+    )
       .then((r) => {
         setEnCours(false);
         if (r.succes) onPose(r.chantier);

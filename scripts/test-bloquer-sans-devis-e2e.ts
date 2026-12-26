@@ -211,6 +211,8 @@ async function main() {
     assert.ok(!vise.recouvert, "« Poser » passe sous une bande fixe : il ne se vise pas");
     assert.ok(vise.hauteur >= 34, `« Poser » ne fait que ${Math.round(vise.hauteur)} px de haut`);
 
+    // Un travail tapé sans toucher le « + » part aussi, comme sous « Autre chose ».
+    await carte.locator('[data-atlas="client-travail"]').fill("Plantation de la haie");
     await carte.locator('[data-atlas="quand-poser"][data-quand="apres_midi"]').click();
     await carte.locator('[data-atlas="poser-le-client"]').click();
 
@@ -218,7 +220,7 @@ async function main() {
     const lu = async () => {
       const { rows } = await pool.query(
         `SELECT c.id, c.date_planifiee::text AS jour, c.duree_demi_journees AS duree,
-                c.devis_envoye_at, cl.telephone, cl.adresse
+                c.devis_envoye_at, cl.telephone, cl.adresse, c.travaux_a_la_main
            FROM chantiers c JOIN clients cl ON cl.id = c.client_id
           WHERE cl.nom = $1`,
         [INCONNUE]
@@ -240,6 +242,11 @@ async function main() {
     assert.equal(ligne.devis_envoye_at, null, "un devis est parti alors qu'on n'en a rédigé aucun");
     assert.equal(ligne.telephone, "06 11 22 33 44", "le numéro n'est pas dans sa fiche");
     assert.equal(ligne.adresse, "5 rue des Lilas, Mantes", "l'adresse n'est pas dans sa fiche");
+    assert.deepEqual(
+      ligne.travaux_a_la_main,
+      ["Plantation de la haie"],
+      "le travail écrit sous la fiche d'un nouveau client n'est pas sur sa fiche d'intervention"
+    );
 
     const creneaux = await pool.query(
       `SELECT jour::text AS jour, demi FROM creneaux_chantier WHERE chantier_id = $1`,
@@ -306,14 +313,22 @@ async function main() {
     );
     await carte.locator('[data-atlas="client-travail"]').fill("Ramassage des feuilles");
     await carte.locator('[data-atlas="quand-poser"][data-quand="matin"]').click();
+    // **Le chantier de CE geste, pas un autre du même client** : celui du
+    // nouveau client, plus haut, porte déjà un travail.
+    const dejaLa = (
+      await pool.query(
+        `SELECT c.id FROM chantiers c JOIN clients cl ON cl.id = c.client_id WHERE cl.nom = $1`,
+        [INCONNUE]
+      )
+    ).rows.map((r) => r.id as string);
     await carte.locator('[data-atlas="poser-le-client"]').click();
 
     const travauxPoses = async () =>
       (
         await pool.query(
           `SELECT c.travaux_a_la_main FROM chantiers c JOIN clients cl ON cl.id = c.client_id
-            WHERE cl.nom = $1 AND c.deleted_at IS NULL AND cardinality(c.travaux_a_la_main) > 0`,
-          [INCONNUE]
+            WHERE cl.nom = $1 AND c.deleted_at IS NULL AND NOT (c.id = ANY($2::uuid[]))`,
+          [INCONNUE, dejaLa]
         )
       ).rows[0]?.travaux_a_la_main;
     let ecrits = await travauxPoses();
@@ -333,6 +348,52 @@ async function main() {
       );
     for (let i = 0; i < 40 && (await compte()) === 1; i++) await page.waitForTimeout(250);
     assert.equal(await compte(), 1, "une seconde fiche a été créée pour le même client");
+  });
+
+  await cas("des travaux écrits puis cachés par la recherche ne partent pas", async () => {
+    // **Ce qui n'est pas à l'écran ne part pas** (la règle des cases de la
+    // fiche, 10 septembre 2026, reprise pour les travaux le 26 décembre) : un
+    // client touché, un travail écrit, puis « Changer » et le nom retapé sans
+    // le toucher. La liste des noms cache le bloc ; « Poser » pose ce nom, sans
+    // le travail qu'il ne voit plus.
+    await page.goto(`${BASE}/planning`, { waitUntil: "networkidle" });
+    await page.waitForTimeout(700);
+    // **Pas le second jour** : la demi-journée rendue, juste après, a besoin de lui libre.
+    const jourC = await jourLibre(jourB);
+    const carte = await ouvrirLeJour(jourC);
+    await carte.locator('[data-atlas="ajouter"]').click();
+    await page.waitForTimeout(300);
+    await carte.locator('[data-atlas="nom-du-client"]').fill(INCONNUE);
+    await carte.locator('[data-atlas="client-trouve"]').first().waitFor({ state: "visible", timeout: 15_000 });
+    await carte.locator('[data-atlas="client-trouve"]').first().click();
+    await carte.locator('[data-atlas="client-travail"]').fill("Ne doit pas partir");
+    await carte.locator('[data-atlas="client-ajouter-travail"]').click();
+    assert.equal(await carte.locator('[data-atlas="client-travail-ecrit"]').count(), 1, "le travail écrit ne se voit pas");
+    await carte.locator('[data-atlas="client-retenu"] button', { hasText: "Changer" }).click();
+    await carte.locator('[data-atlas="nom-du-client"]').fill(INCONNUE);
+    await carte.locator('[data-atlas="client-trouve"]').first().waitFor({ state: "visible", timeout: 15_000 });
+    assert.equal(
+      await carte.locator('[data-atlas="client-travail"]').count(),
+      0,
+      "« Travaux à faire » reste à l'écran alors qu'aucun client n'est choisi"
+    );
+    await carte.locator('[data-atlas="quand-poser"][data-quand="matin"]').click();
+    await carte.locator('[data-atlas="poser-le-client"]').click();
+    const lu = async () =>
+      (
+        await pool.query(
+          `SELECT c.travaux_a_la_main FROM chantiers c JOIN clients cl ON cl.id = c.client_id
+            WHERE cl.nom = $1 AND c.date_planifiee = $2::date AND c.deleted_at IS NULL`,
+          [INCONNUE, jourC]
+        )
+      ).rows[0];
+    let ligne = await lu();
+    for (let i = 0; i < 40 && !ligne; i++) {
+      await page.waitForTimeout(250);
+      ligne = await lu();
+    }
+    assert.ok(ligne, "« Poser » n'a rien posé sur le nom retapé");
+    assert.deepEqual(ligne.travaux_a_la_main, [], "un travail que l'écran ne montrait plus est parti");
   });
 
   await cas("UNE DEMI-JOURNÉE RENDUE compte comme un chantier en attente", async () => {

@@ -27778,8 +27778,8 @@ Accroché à `toucherLeJour`, rien d'autre ne le déclenche.
 | les actions | `chercherDesClientsAction`, `poserUnClientAction`, `poserDuTempsAction` — `src/app/planning/actions.ts` |
 | l'écran | `AjoutAuJour`, `VoieDAjout`, `AjoutDunClient`, `AjoutDeTemps` — `src/app/planning/PlanningClient.tsx` |
 | la planche | `appli/bloquer-sans-devis.html`, essayée puis retenue |
-| les règles | `scripts/test-poser-un-client-db.ts` (9 cas) |
-| **son geste** | `scripts/test-bloquer-sans-devis-e2e.ts` (7 cas, de bout en bout) |
+| les règles | `scripts/test-poser-un-client-db.ts` (20 cas, « Autre chose » et les travaux à faire compris, §771) |
+| **son geste** | `scripts/test-bloquer-sans-devis-e2e.ts` (9 cas, de bout en bout) |
 
 ---
 
@@ -37112,7 +37112,7 @@ Sa planche du 5 novembre 2026 (`appli/soignee/hiverner-l-arrosage.html`), sa ré
 
 **Une marque, pas un libellé.** `chantiers.nature = 'hivernage'` dit au planning et à la fiche qu'un chantier posé est un hivernage. Le travail « Hivernage de l'arrosage » est un texte qu'il peut réécrire ; la marque ne se tape pas, et la goutte du planning ne disparaît pas avec une correction de libellé.
 
-**Un seul geste pour poser.** « Un client » du planning (parti du jour) et « Le prévoir » de la fiche (parti du client) posent par `poserLeClientSurLeJour` (`src/server/repositories/pose-d-un-client.ts`), sorti de `poserUnClientAction` : le nom du chantier, sa durée, sa place, l'agenda. Les gardes restent aux portes, chacune dans son action. `QuandPoser` descend dans `src/lib/planning-jour.ts`, sous les deux.
+**Un seul geste pour poser.** « Un client » du planning (parti du jour) et « Le prévoir » de la fiche (parti du client) posent par `poserLeClientSurLeJour` (`src/server/repositories/pose-d-un-client.ts`) : le nom du chantier, sa durée, sa place, l'agenda. Depuis le 26 décembre 2026, « Autre chose » pose par la même pose d'un chantier neuf, et les deux gestes du planning vivent entiers dans ce fichier (§771). Les gardes restent aux portes, chacune dans son action. `QuandPoser` descend dans `src/lib/planning-jour.ts`, sous les deux.
 
 **Ce que la feuille montre de ce qui est posé** se lit au moment où elle s'ouvre (`cePlanningPorteAction`), sur le planning tel que la personne le VOIT (`contextePlanning`, son tamis compris), avec la règle des places du planning (`creneauxPoses`, dans `cePlanningPorte`). Une lecture qui échoue le dit : la feuille ne promet jamais « Libre » sur un matin qu'elle n'a pas regardé.
 
@@ -45057,3 +45057,13 @@ Contrôles : `test-feuille-main-oeuvre.ts` (la règle, ses cinq cas), `test-main
 - **Le lot est du brouillon.** Rien ne le jette : fermer le mois le pose dans les lignes (`ajouterDesPeriodes`, que l'import emploie aussi), « Valider » l'enregistre avec elles.
 - **Sans plafond de nombre.** `relirePeriodesDEcole` n'en a plus ; `remplacerJoursDEcole` écrit toutes les périodes en une instruction, depuis deux tableaux de dates (`unnest`) : ligne à ligne, cinq paramètres par période, Postgres refusait au-delà de 65 535. Reste la borne du corps de requête (15 Mo, `next.config.ts`).
 - Éprouvé par `scripts/test-jours-d-ecole.ts`, `scripts/test-absences-equipe-repo.ts` (14 000 périodes, sous `atlas_app`) et `scripts/test-apprentie-ecole-e2e.ts` (son geste, depuis Équipe).
+
+## §771 : Les travaux à faire s'écrivent avant de poser, sous les deux onglets
+
+*Sa capture du 26 décembre 2026 sur « Un client » : « il faut pouvoir rajouter travaux à faire comme il y a dans autre chose », puis « pas de rustine pas de doublon tout corriger à la racine, des test en base » (`docs/lot-travaux-dans-un-client.md`).*
+
+- **Un bloc, deux onglets.** `TravauxAvantLaPose` et `useTravauxAvantLaPose` (`src/app/planning/AjoutDunClient.tsx`) sont le bloc d'« Autre chose » sorti tel quel. Sous « Un client », il suit le chantier que le geste crée (`avecTravaux` : un client touché, ou un nouveau dont la fiche s'ouvre), jamais un chantier en attente, dont les travaux vivent sur sa fiche ou son devis. Ce que la recherche cache ne part pas, comme les cases de la fiche.
+- **Une règle.** `travauxDeLaSaisie` (`src/lib/taches-du-devis.ts`) relit la liste par `refusDuTravail`, avant toute écriture : un travail refusé ne crée pas de fiche client.
+- **Les deux gestes dans le dépôt.** `trouverEtPoserLeClient` et `poserDuTempsSurLeJour` (`src/server/repositories/pose-d-un-client.ts`) portent tout ce que les actions faisaient après leur garde, sur une seule pose d'un chantier neuf (`poserUnChantierNeuf`, partagée avec « Le prévoir »). La suite base les appelle comme les actions ; elle ne recopie plus la suite des appels.
+- **Le client touché part par son identifiant** (`clientId`, lu par `getClient`, donc sous la RLS) : par le nom seul, `rapprocherClient` prenait le plus récent de deux homonymes. Un nom tapé sans rien toucher garde la reconnaissance de la voie normale.
+- Éprouvé par `scripts/test-poser-un-client-db.ts` (20 cas) et `scripts/test-bloquer-sans-devis-e2e.ts` (9 cas).

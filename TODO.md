@@ -12,6 +12,16 @@ Trié le 26 décembre 2026 (`docs/lot-tri-du-todo.md`) : 410 entrées en sont so
 | `CHANGELOG.md` | deux en-têtes pour le 30 novembre 2026 (lignes 423 et 433) et deux pour le 5 novembre (751 et 770), contre la règle d'un seul par date (`CLAUDE.md` §2) |
 | renvois sans cible | six commentaires de `src/` citent une section que le tri a retirée : `src/app/api/mes-donnees/route.ts:13` (§0, le sujet est `ARCHITECTURE.md` §25), `src/server/import/lire-fichier-tarifs.ts:60` (§0 sexies, §31), `src/app/api/factures/[id]/pdf/route.ts:18` et `src/app/chantiers/[id]/facture/TransmettreLaFacture.tsx:17` et `:32` (§8, §73), `src/app/chantiers/[id]/informations/InformationsClient.tsx:154` (§7, `docs/maquettes/13-le-fil-quatre-couleurs.html`). Leur texte reste lisible (la ligne de tête) ; les repointer au prochain lot qui ouvre ces fichiers : seuls, ces six commentaires font un lot de niveau 3 (`npm run niveau`, mesuré le 26 décembre : « une route d'API » pour `mes-donnees`, « l'argent » pour la facture) |
 
+## ⏳ « TRAVAUX À FAIRE » SOUS « UN CLIENT » (26 décembre 2026) : CODÉ SUR `claude/epic-clarke-zot062`, PAS SUR `main`
+
+`docs/lot-travaux-dans-un-client.md`, `ARCHITECTURE.md` §771. Sa capture sur Juju : *« il faut pouvoir rajouter travaux à faire comme il y a dans autre chose »*.
+
+| | |
+|---|---|
+| à faire, sur son « oui » | niveau 3 : la batterie (`npm run verifier:avant-livraison`), puis `main` |
+| à lui de trancher | un chantier « en attente d'un jour » touché sous « Un client » n'a pas le bloc : ses travaux sont sur sa fiche ou son devis. Le lui ajouter, ou le laisser |
+| à lui, à essayer | une fois sur `main` : « Un client », un client choisi, deux travaux, « Poser », puis sa fiche d'intervention |
+
 ## ⏳ DU, AU : UN SEUL CALENDRIER, PLUSIEURS PÉRIODES D'UN COUP (25 décembre 2026) : SUR `main`, BATTERIE COMMUNE ; À LUI DE DIRE POUR LA SUITE
 
 - Sa planche : `appli/soignee/ecole-du-au.html`, « A, plusieurs d'un coup » ; codé sur son « tu peux coder ça sans limite de période ». Le détail : `docs/lot-ecole-plusieurs-periodes.md`.
