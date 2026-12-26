@@ -34,7 +34,7 @@ import type { NoteDeFacture } from "./mention-de-la-facture";
  * manquent encore, et une plateforme refuserait la facture
  * (`docs/facture-electronique-plateforme-comprise.md`). Les règles
  * européennes sont jouées par `scripts/test-facture-x.ts` avec les fichiers
- * officiels ; les françaises n'y sont pas encore.
+ * officiels, et les françaises avec le paquet de la FNFE.
  */
 
 export type LigneFactureX = {

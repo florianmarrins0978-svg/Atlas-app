@@ -4,7 +4,8 @@
 
 | Point | Verdict | Ce qui le fonde |
 |---|---|---|
-| Pénalités, 40 € et escompte : chacun sa note codée (PMD, PMT, AAB) | **fait** | `src/lib/mention-de-la-facture.ts`, `src/lib/facture-x.ts` (les `IncludedNote`) ; validateur de Super PDP rejoué sur trois factures : BR-FR-05 ne sort plus |
+| Pénalités, 40 € et escompte : chacun sa note codée (PMD, PMT, AAB) | **fait** | `src/lib/mention-de-la-facture.ts`, `src/lib/facture-x.ts` (les `IncludedNote`) ; validateur de Super PDP rejoué sur trois factures, et règles françaises de la FNFE jouées par `scripts/test-facture-x.ts` sur cinq : BR-FR-05 ne sort plus |
+| Les règles françaises jouées par les tests de Cause | **fait** | `scripts/_outils-facture-x.ts` (`reglesFrancaises`), `scripts/test-facture-x.ts` |
 | Le texte imprimé sur ses factures ne change pas | **tenu** | `scripts/test-facture-x.ts`, « la phrase imprimée reste celle d'avant, au caractère près », pour une entreprise, un particulier et une mairie ; `scripts/test-identite-entreprise.ts` par le PDF lui-même |
 | Le devis d'une mairie annonçait le taux des entreprises | **corrigé** (trouvé par la revue) | `src/lib/conditions-documents.ts` : le rappel lit la catégorie du client ; `scripts/test-documents-en-regle.ts`, `scripts/test-client-public.ts` |
 | Le cadre de facturation (BT-23) | **pas fait** : sa décision est prise, la planche d'abord | `docs/facture-electronique-plateforme-comprise.md` |
@@ -47,6 +48,8 @@ Et, pour ce lot, la partie que ma réponse précédente lui annonçait sans choi
 | Liste | Commande qui l'a tirée du code | Nombre |
 |---|---|---|
 | fichiers du code et de la doc touchés par la correction | `git diff --cached --name-only` (avant ce document) | 20 |
+| fichiers touchés pour jouer les règles françaises, après le premier commit du lot | `git diff --cached --name-only` (sur `aa57efb5`) | 7 |
+| appelants de `outilsFactureX` | `grep -rn 'outilsFactureX()' scripts/` | 1 (`test-facture-x.ts`) |
 | écrans atteints | `node scripts/dire-le-niveau.mjs` (« Écrans atteints ») | 88 |
 | appelants de `mentionLegaleFacture` | `grep -rn 'mentionLegaleFacture(' src/ scripts/` | 5 |
 | appelants de `xmlFactureX` | `grep -rn 'xmlFactureX(' src/ scripts/` | 8 |
@@ -59,9 +62,10 @@ Et, pour ce lot, la partie que ma réponse précédente lui annonçait sans choi
 
 | Modification | Le même défaut ailleurs | Qui emploie ce qui a été touché | Ce qui y a été joué (la suite, ou « pas vérifié ») |
 |---|---|---|---|
-| `xmlFactureX` prend des notes codées | `grep -rn 'IncludedNote' src/` : 1 fabrique | `fabriquerFactureX`, l'émission vers une plateforme (`factures.ts`), la facture de Cause (`factures-atlas.ts`) | `test-facture-x` (20 verts, dont les contrôleurs EN 16931 sur les cinq cas avec leurs vraies notes, et veraPDF), `test-facture-atlas` (7 verts) ; validateur de Super PDP sur trois factures |
+| `xmlFactureX` prend des notes codées | `grep -rn 'IncludedNote' src/` : 1 fabrique | `fabriquerFactureX`, l'émission vers une plateforme (`factures.ts`), la facture de Cause (`factures-atlas.ts`) | `test-facture-x` (26 verts, dont les contrôleurs EN 16931 et les règles françaises sur les cinq cas avec leurs vraies notes, et veraPDF), `test-facture-atlas` (7 verts) ; validateur de Super PDP sur trois factures |
 | La phrase du PDF vient de `mentionDeLaFacture` | `grep -rn 'trois fois le taux' src/` : 6 | facture et facture d'acompte (`facture-pdf.ts`) | `test-identite-entreprise` (10 verts, par le PDF, mairie et acompte compris), `test-facture-pdf`, `test-papier-facture-db`, `test-facture-mairie-db`, `test-facture-sans-devis-db`, `test-documents-en-regle-db` ; navigateur : `test-facture-e2e`, `test-envoyer-la-facture-e2e`, `test-papier-facture-e2e`, 3 sur 3 |
 | Le rappel du devis lit la catégorie du client | `grep -rn 'estUnClientProfessionnel' src/ scripts/` : 0 | le PDF du devis (`devis-pdf.ts`), l'écran du devis complet (`DevisCompletClient.tsx`) | `test-conditions-documents`, `test-conditions-sur-le-devis`, `test-acomptes-devis`, `test-ce-que-le-devis-dira`, `test-accord`, `test-papier-devis-facture`, `test-lecture-allure-devis`, `test-planche-b-devis`, `test-documents-en-regle`, `test-client-public` ; navigateur : `test-devis-complet-e2e`, `test-devis-papier-e2e`, 2 sur 2 (avec `test-facture-e2e`, 3 sur 3). **L'écran du devis d'une mairie n'a pas été regardé** (`npm run voir`) |
+| `outilsFactureX` pose aussi le paquet de la FNFE (curl, unzip, empreinte) | `grep -rn 'outilsFactureX()' scripts/` : 1 | `test-facture-x.ts` seul | `test-facture-x` (26 verts), `test-outil-requis` (vert : curl et unzip passent par `jouer`, donc par `exigerLesOutils`) |
 | `MENTION_RETARD_PUBLIC` et `estUnClientProfessionnel` supprimés | `grep -rn 'MENTION_RETARD_PUBLIC' src/ scripts/` : 0 | leurs renvois dans `ARCHITECTURE.md` et `docs/facture-mairie-chorus.md`, corrigés | `npx tsc --noEmit` : 0 erreur ; `test-pas-de-code-mort`, `test-pas-de-doublon`, `test-couches`, `test-pas-de-pansement`, `test-nom-cause`, `test-aucune-fleche` verts |
 
 `scripts/garde-tirets.mjs` et `scripts/garde-doublons.mjs` ont rendu `{}` sur chacun des cinq fichiers de code touchés, donnés comme une écriture. La garde des tirets ne couvre pas `src/lib/` : elle n'a pas refusé un point médian écrit exprès dans un faux fichier de `src/lib/`. Les phrases neuves ont été relues à la main : ni point médian, ni tiret entre deux mots.
@@ -73,8 +77,8 @@ Le skill `revue-des-oublis`, sur le diff avant ce document : onze trouvailles.
 | Ce qu'elle a cherché | Ce qu'elle a trouvé | Ce que la session en a fait, et ce qu'elle a lu pour le dire |
 |---|---|---|
 | un doublon du nom et du calcul : `git grep -n '"particulier"' -- src/lib src/server` | `Acheteur` et le tri de `facture-pdf.ts` refaisaient `CategorieClient` et `categorieDuClient` (`src/lib/civilite.ts:353` et `:355`) | **corrigé** : `src/lib/mention-de-la-facture.ts:46` prend `CategorieClient`, `src/server/pdf/facture-pdf.ts:80` appelle `categorieDuClient` |
-| la demande, phrase par phrase : `grep -n -i 'fnfe\|BR-FR' scripts/_outils-facture-x.ts` (rien), `sed -n 9,15p scripts/test-facture-x.ts` | les règles françaises ne sont prouvées que par un comptage de chaînes | **en partie** : validateur de Super PDP rejoué après la correction, `curl -X POST -F file=@<cas>.xml https://api.superpdp.tech/v1.beta/validation_reports` sur trois cas, seules BR-FR-08 et BR-FR-12 sortent. Les fichiers de la FNFE manquent : `curl https://fnfe-mpe.org/ressources/` rend « CONNECT tunnel failed, response 403 » ; ouvert dans `TODO.md:4473` |
-| la note sans code : `grep -n 'autoliquidation\|regimeTva\|xmlFactureX(' scripts/test-facture-x.ts` | les cas sous-traitance et franchise partaient sans leur mention de TVA | **corrigé** : `scripts/test-facture-x.ts:70` (`notesDe`) donne à chaque cas ses vraies notes, `:244` regarde la note de la franchise ; `npx tsx scripts/test-facture-x.ts` : 20 verts |
+| la demande, phrase par phrase : `grep -n -i 'fnfe\|BR-FR' scripts/_outils-facture-x.ts` (rien), `sed -n 9,15p scripts/test-facture-x.ts` | les règles françaises ne sont prouvées que par un comptage de chaînes | **corrigé** : validateur de Super PDP rejoué après la correction, `curl -X POST -F file=@<cas>.xml https://api.superpdp.tech/v1.beta/validation_reports` sur trois cas, seules BR-FR-08 et BR-FR-12 sortent. Puis fnfe-mpe.org ouvert à cette session (sur son accord), et le paquet officiel posé par `scripts/_outils-facture-x.ts` (`reglesFrancaises`, empreinte SHA-256 fixée) : `npx tsx scripts/test-facture-x.ts` joue les règles françaises sur les cinq factures types, 26 verts, avec un témoin à note unique qui tombe sur BR-FR-05 |
+| la note sans code : `grep -n 'autoliquidation\|regimeTva\|xmlFactureX(' scripts/test-facture-x.ts` | les cas sous-traitance et franchise partaient sans leur mention de TVA | **corrigé** : `scripts/test-facture-x.ts:70` (`notesDe`) donne à chaque cas ses vraies notes, `:244` regarde la note de la franchise ; `npx tsx scripts/test-facture-x.ts` : 26 verts |
 | le document de retour : `git status --porcelain --untracked-files=all \| grep 'docs/lot-'` | absent | **corrigé** : ce document, contrôlé par `manquesDuDocument` (`scripts/_document-de-retour.mjs:156`) |
 | le CHANGELOG : `git diff --cached --stat \| grep CHANGELOG` | pas d'entrée pour la correction | **corrigé** : `CHANGELOG.md:9`, en tête de « 2026-12-26 » |
 | `TODO.md` et la page de la décision : `sed -n 4466,4475p TODO.md` | les trois notes encore « à couper », BT-23 et BT-49 encore « à lui » | **corrigé** : `TODO.md:4473` barre les notes et cite ses deux décisions ; le tableau de `docs/facture-electronique-plateforme-comprise.md` dit « corrigé le 26 décembre » |
@@ -83,11 +87,11 @@ Le skill `revue-des-oublis`, sur le diff avant ce document : onze trouvailles.
 | un appelant sans suite : `grep -ln 'pénalit\|40 €\|escompte' scripts/*acompte*` (rien) | la facture d'acompte, et un test qui ne passe pas par le PDF | **corrigé** : `scripts/test-identite-entreprise.ts:179` compose la facture et la facture d'acompte d'une mairie et lit leur pied ; base montée : 10 verts |
 | des renvois périmés : `git grep -n 'facture-pdf.ts' -- ARCHITECTURE.md HANDOVER.md \| grep -i mention` | `ARCHITECTURE.md` (deux endroits), `HANDOVER.md`, la réserve sur R2192-31 restée dans `facture-publique.ts` | **corrigé** : `ARCHITECTURE.md:6706` et `:7301`, `HANDOVER.md:8010` renvoient à `mention-de-la-facture.ts` ; la réserve est sur `PENALITE_PUBLIQUE`, `src/lib/mention-de-la-facture.ts:35` |
 | les écrans : `npm run niveau` | aucun écran dit regardé | **dit** : aucun écran regardé (`npm run voir` non joué). Le texte imprimé ne change pas (`scripts/test-facture-x.ts`, « au caractère près ») ; seul change le rappel du devis d'une mairie, éprouvé par `test-documents-en-regle` et `test-devis-complet-e2e`, pas à l'écran |
-| ce qu'elle n'a pas pu vérifier | les règles françaises sur le nouveau XML ; une note sans code ; `test-facture-x` après la correction ; `tsc` | **joué** : validateur de Super PDP sur trois factures (assujettie, franchise, sous-traitance), BR-FR-05 absente, la note sans code passe ; `npx tsx scripts/test-facture-x.ts` : 20 verts ; `npx tsc --noEmit` : 0 erreur |
+| ce qu'elle n'a pas pu vérifier | les règles françaises sur le nouveau XML ; une note sans code ; `test-facture-x` après la correction ; `tsc` | **joué** : validateur de Super PDP sur trois factures (assujettie, franchise, sous-traitance), BR-FR-05 absente, la note sans code passe ; mêmes verdicts par les règles de la FNFE en local ; `npx tsx scripts/test-facture-x.ts` : 26 verts ; `npx tsc --noEmit` : 0 erreur |
 
 ## Les tests
 
-- `scripts/test-facture-x.ts` : 20 verts. Deux neufs : la phrase imprimée au caractère près, et les trois notes codées (avec la note de la franchise).
+- `scripts/test-facture-x.ts` : 26 verts. Neufs : la phrase imprimée au caractère près ; les trois notes codées (avec la note de la franchise) ; les règles françaises de la FNFE sur les cinq factures types, qui ne refusent que BT-23 et BT-49 (`ENCORE_REFUSE`, une liste qui doit se vider) ; un témoin à la note unique, refusé sur BR-FR-05 pour PMD, PMT et AAB.
 - `scripts/test-identite-entreprise.ts` : 10 verts. Un neuf : une mairie, facture et acompte, par le PDF.
 - `scripts/test-documents-en-regle.ts` : 38 verts. Un neuf : le devis d'une mairie dit le taux public.
 - `scripts/test-client-public.ts` : vert, son test des 40 € réécrit sur la catégorie.
@@ -109,6 +113,5 @@ Pas jouée. Niveau 3 (`npm run verifier:avant-livraison`) : elle attend son « o
 |---|---|
 | Le cadre de facturation (BT-23) : la planche du réglage « prestations, ventes de biens, les deux » ; d'où vient le chiffre du code ; ce que porte une facture sans fourniture chez un artisan qui répond « les deux » | lui, sur la planche |
 | L'adresse du client (BT-49) depuis l'annuaire : la route de l'annuaire au bac à sable de Super PDP | la session, avec ses identifiants du bac à sable |
-| Les règles françaises dans `scripts/test-facture-x.ts` (fichiers de la FNFE) | fnfe-mpe.org à ouvrir pour cette session |
 | Les mots du rappel des pénalités sur le devis, pour une entreprise et un particulier | lui |
 | La batterie et la poussée sur `main` | son « oui » |

@@ -67,7 +67,12 @@
 <tr>
 <td>Pénalités, 40 € et escompte : chacun sa note codée (PMD, PMT, AAB)</td>
 <td><strong>fait</strong></td>
-<td><code>src/lib/mention-de-la-facture.ts</code>, <code>src/lib/facture-x.ts</code> (les <code>IncludedNote</code>) ; validateur de Super PDP rejoué sur trois factures : BR-FR-05 ne sort plus</td>
+<td><code>src/lib/mention-de-la-facture.ts</code>, <code>src/lib/facture-x.ts</code> (les <code>IncludedNote</code>) ; validateur de Super PDP rejoué sur trois factures, et règles françaises de la FNFE jouées par <code>scripts/test-facture-x.ts</code> sur cinq : BR-FR-05 ne sort plus</td>
+</tr>
+<tr>
+<td>Les règles françaises jouées par les tests de Cause</td>
+<td><strong>fait</strong></td>
+<td><code>scripts/_outils-facture-x.ts</code> (<code>reglesFrancaises</code>), <code>scripts/test-facture-x.ts</code></td>
 </tr>
 <tr>
 <td>Le texte imprimé sur ses factures ne change pas</td>
@@ -128,6 +133,16 @@
 <td>20</td>
 </tr>
 <tr>
+<td>fichiers touchés pour jouer les règles françaises, après le premier commit du lot</td>
+<td><code>git diff --cached --name-only</code> (sur <code>aa57efb5</code>)</td>
+<td>7</td>
+</tr>
+<tr>
+<td>appelants de <code>outilsFactureX</code></td>
+<td><code>grep -rn 'outilsFactureX()' scripts/</code></td>
+<td>1 (<code>test-facture-x.ts</code>)</td>
+</tr>
+<tr>
 <td>écrans atteints</td>
 <td><code>node scripts/dire-le-niveau.mjs</code> (« Écrans atteints »)</td>
 <td>88</td>
@@ -174,7 +189,7 @@
 <td><code>xmlFactureX</code> prend des notes codées</td>
 <td><code>grep -rn 'IncludedNote' src/</code> : 1 fabrique</td>
 <td><code>fabriquerFactureX</code>, l'émission vers une plateforme (<code>factures.ts</code>), la facture de Cause (<code>factures-atlas.ts</code>)</td>
-<td><code>test-facture-x</code> (20 verts, dont les contrôleurs EN 16931 sur les cinq cas avec leurs vraies notes, et veraPDF), <code>test-facture-atlas</code> (7 verts) ; validateur de Super PDP sur trois factures</td>
+<td><code>test-facture-x</code> (26 verts, dont les contrôleurs EN 16931 et les règles françaises sur les cinq cas avec leurs vraies notes, et veraPDF), <code>test-facture-atlas</code> (7 verts) ; validateur de Super PDP sur trois factures</td>
 </tr>
 <tr>
 <td>La phrase du PDF vient de <code>mentionDeLaFacture</code></td>
@@ -187,6 +202,12 @@
 <td><code>grep -rn 'estUnClientProfessionnel' src/ scripts/</code> : 0</td>
 <td>le PDF du devis (<code>devis-pdf.ts</code>), l'écran du devis complet (<code>DevisCompletClient.tsx</code>)</td>
 <td><code>test-conditions-documents</code>, <code>test-conditions-sur-le-devis</code>, <code>test-acomptes-devis</code>, <code>test-ce-que-le-devis-dira</code>, <code>test-accord</code>, <code>test-papier-devis-facture</code>, <code>test-lecture-allure-devis</code>, <code>test-planche-b-devis</code>, <code>test-documents-en-regle</code>, <code>test-client-public</code> ; navigateur : <code>test-devis-complet-e2e</code>, <code>test-devis-papier-e2e</code>, 2 sur 2 (avec <code>test-facture-e2e</code>, 3 sur 3). <strong>L'écran du devis d'une mairie n'a pas été regardé</strong> (<code>npm run voir</code>)</td>
+</tr>
+<tr>
+<td><code>outilsFactureX</code> pose aussi le paquet de la FNFE (curl, unzip, empreinte)</td>
+<td><code>grep -rn 'outilsFactureX()' scripts/</code> : 1</td>
+<td><code>test-facture-x.ts</code> seul</td>
+<td><code>test-facture-x</code> (26 verts), <code>test-outil-requis</code> (vert : curl et unzip passent par <code>jouer</code>, donc par <code>exigerLesOutils</code>)</td>
 </tr>
 <tr>
 <td><code>MENTION_RETARD_PUBLIC</code> et <code>estUnClientProfessionnel</code> supprimés</td>
@@ -211,12 +232,12 @@
 <tr>
 <td>la demande, phrase par phrase : <code>grep -n -i 'fnfe|BR-FR' scripts/_outils-facture-x.ts</code> (rien), <code>sed -n 9,15p scripts/test-facture-x.ts</code></td>
 <td>les règles françaises ne sont prouvées que par un comptage de chaînes</td>
-<td><strong>en partie</strong> : validateur de Super PDP rejoué après la correction, <code>curl -X POST -F file=@&lt;cas&gt;.xml https://api.superpdp.tech/v1.beta/validation_reports</code> sur trois cas, seules BR-FR-08 et BR-FR-12 sortent. Les fichiers de la FNFE manquent : <code>curl https://fnfe-mpe.org/ressources/</code> rend « CONNECT tunnel failed, response 403 » ; ouvert dans <code>TODO.md:4473</code></td>
+<td><strong>corrigé</strong> : validateur de Super PDP rejoué après la correction, <code>curl -X POST -F file=@&lt;cas&gt;.xml https://api.superpdp.tech/v1.beta/validation_reports</code> sur trois cas, seules BR-FR-08 et BR-FR-12 sortent. Puis fnfe-mpe.org ouvert à cette session (sur son accord), et le paquet officiel posé par <code>scripts/_outils-facture-x.ts</code> (<code>reglesFrancaises</code>, empreinte SHA-256 fixée) : <code>npx tsx scripts/test-facture-x.ts</code> joue les règles françaises sur les cinq factures types, 26 verts, avec un témoin à note unique qui tombe sur BR-FR-05</td>
 </tr>
 <tr>
 <td>la note sans code : <code>grep -n 'autoliquidation|regimeTva|xmlFactureX(' scripts/test-facture-x.ts</code></td>
 <td>les cas sous-traitance et franchise partaient sans leur mention de TVA</td>
-<td><strong>corrigé</strong> : <code>scripts/test-facture-x.ts:70</code> (<code>notesDe</code>) donne à chaque cas ses vraies notes, <code>:244</code> regarde la note de la franchise ; <code>npx tsx scripts/test-facture-x.ts</code> : 20 verts</td>
+<td><strong>corrigé</strong> : <code>scripts/test-facture-x.ts:70</code> (<code>notesDe</code>) donne à chaque cas ses vraies notes, <code>:244</code> regarde la note de la franchise ; <code>npx tsx scripts/test-facture-x.ts</code> : 26 verts</td>
 </tr>
 <tr>
 <td>le document de retour : <code>git status --porcelain --untracked-files=all | grep 'docs/lot-'</code></td>
@@ -261,12 +282,12 @@
 <tr>
 <td>ce qu'elle n'a pas pu vérifier</td>
 <td>les règles françaises sur le nouveau XML ; une note sans code ; <code>test-facture-x</code> après la correction ; <code>tsc</code></td>
-<td><strong>joué</strong> : validateur de Super PDP sur trois factures (assujettie, franchise, sous-traitance), BR-FR-05 absente, la note sans code passe ; <code>npx tsx scripts/test-facture-x.ts</code> : 20 verts ; <code>npx tsc --noEmit</code> : 0 erreur</td>
+<td><strong>joué</strong> : validateur de Super PDP sur trois factures (assujettie, franchise, sous-traitance), BR-FR-05 absente, la note sans code passe ; mêmes verdicts par les règles de la FNFE en local ; <code>npx tsx scripts/test-facture-x.ts</code> : 26 verts ; <code>npx tsc --noEmit</code> : 0 erreur</td>
 </tr>
 </tbody></table></div>
 <h2 id="les-tests">Les tests</h2>
 <ul>
-<li><code>scripts/test-facture-x.ts</code> : 20 verts. Deux neufs : la phrase imprimée au caractère près, et les trois notes codées (avec la note de la franchise).</li>
+<li><code>scripts/test-facture-x.ts</code> : 26 verts. Neufs : la phrase imprimée au caractère près ; les trois notes codées (avec la note de la franchise) ; les règles françaises de la FNFE sur les cinq factures types, qui ne refusent que BT-23 et BT-49 (<code>ENCORE_REFUSE</code>, une liste qui doit se vider) ; un témoin à la note unique, refusé sur BR-FR-05 pour PMD, PMT et AAB.</li>
 <li><code>scripts/test-identite-entreprise.ts</code> : 10 verts. Un neuf : une mairie, facture et acompte, par le PDF.</li>
 <li><code>scripts/test-documents-en-regle.ts</code> : 38 verts. Un neuf : le devis d'une mairie dit le taux public.</li>
 <li><code>scripts/test-client-public.ts</code> : vert, son test des 40 € réécrit sur la catégorie.</li>
@@ -292,10 +313,6 @@
 <tr>
 <td>L'adresse du client (BT-49) depuis l'annuaire : la route de l'annuaire au bac à sable de Super PDP</td>
 <td>la session, avec ses identifiants du bac à sable</td>
-</tr>
-<tr>
-<td>Les règles françaises dans <code>scripts/test-facture-x.ts</code> (fichiers de la FNFE)</td>
-<td>fnfe-mpe.org à ouvrir pour cette session</td>
 </tr>
 <tr>
 <td>Les mots du rappel des pénalités sur le devis, pour une entreprise et un particulier</td>

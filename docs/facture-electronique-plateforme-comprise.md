@@ -124,8 +124,9 @@ trois factures (assujettie, franchise, sous-traitance) : BR-FR-05 ne sort plus,
 la note sans code de la franchise et de l'autoliquidation passe, restent
 BR-FR-08 et BR-FR-12. Le commentaire de tête de `facture-x.ts` disait ces
 règles « pas publiques ici » : elles le sont, par ce validateur et par les
-fichiers de la FNFE, que `scripts/_outils-facture-x.ts` peut poser à côté de
-ceux de l'EN 16931.
+fichiers de la FNFE, que `scripts/_outils-facture-x.ts` pose depuis le même jour
+à côté de ceux de l'EN 16931 : `scripts/test-facture-x.ts` les joue, et rend le
+même verdict que le validateur.
 
 ## Les autres
 

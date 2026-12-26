@@ -4475,9 +4475,9 @@ pour un particulier et une mairie. **Rien n'est codé.** Reste, dans l'ordre :
      des prestations ou des ventes de biens. Ou les deux »*, un réglage de
      Mon entreprise, planche d'abord) et l'adresse de l'acheteur BT-49 (sa
      décision A : demandée à l'annuaire depuis le SIRET, sans case). Sans
-     elles, la plateforme refuse la facture. Et les règles françaises
-     (fichiers de la FNFE, fnfe-mpe.org) ne sont pas encore jouées par
-     `scripts/test-facture-x.ts` ;
+     elles, la plateforme refuse la facture. Les règles françaises de la
+     FNFE sont jouées par `scripts/test-facture-x.ts` depuis le 26 décembre :
+     sa liste `ENCORE_REFUSE` se vide à mesure ;
    - **le rappel des pénalités sur le devis n'a pas les mots de la facture**
      pour une entreprise et un particulier (« pénalités au taux de… » contre
      « une pénalité au taux de… est exigible », `lignesConditionsDevis`) :

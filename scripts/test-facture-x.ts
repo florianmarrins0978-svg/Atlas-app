@@ -11,6 +11,7 @@
    | | juge |
    |---|---|
    | le XML de cinq factures types | le schéma CII D16B, puis les règles EN 16931 de la Commission européenne |
+   | le même XML | les règles françaises de la FNFE (`BR-FR-Flux2`), qui ne refusent que BT-23 et BT-49, encore à faire ; un témoin à note unique doit tomber sur BR-FR-05 |
    | les refus de `xmlFactureX` | la phrase rendue, pour chaque donnée qui manque |
    | le PDF/A-3 (`fabriquerFactureX`) | veraPDF, profil 3b, et le XML relu dans le PDF |
 
@@ -254,11 +255,11 @@ await ok("pénalités, 40 € et escompte partent chacun dans sa note codée (BR
 console.log("\nLes contrôleurs officiels");
 const dossier = mkdtempSync(path.join(os.tmpdir(), "facture-x-"));
 
-function controler(fichiers: Record<string, string>): Map<string, string[]> {
+function controler(fichiers: Record<string, string>, xslt: string = outils.xslt): Map<string, string[]> {
   for (const [nom, xml] of Object.entries(fichiers)) writeFileSync(path.join(dossier, nom), xml);
   const r = spawnSync(
     "java",
-    ["-cp", outils.classpath, path.join(__dirname, "facture-x", "Controle.java"), outils.xsd, outils.xslt, ...Object.keys(fichiers).map((n) => path.join(dossier, n))],
+    ["-cp", outils.classpath, path.join(__dirname, "facture-x", "Controle.java"), outils.xsd, xslt, ...Object.keys(fichiers).map((n) => path.join(dossier, n))],
     { encoding: "utf8", timeout: 5 * 60 * 1000 }
   );
   assert.equal(r.status, 0, `le contrôleur Java est tombé :\n${r.stderr}`);
@@ -295,6 +296,38 @@ for (const nom of Object.keys(CAS)) {
 await ok("le témoin aux totaux faussés est refusé par les règles officielles", () => {
   const siennes = fautes.get("temoin-faux.xml") ?? [];
   assert.ok(siennes.some((f) => f.startsWith("BR-CO-15")), `attendu BR-CO-15, reçu : ${siennes.join(" | ") || "rien"}`);
+});
+
+console.log("\nLes règles françaises (FNFE)");
+
+/**
+ * Ce que les règles françaises refusent encore, et pourquoi : le cadre de
+ * facturation (BT-23) attend la planche de son réglage, l'adresse électronique
+ * de l'acheteur (BT-49) l'annuaire (`docs/facture-electronique-plateforme-comprise.md`).
+ * **Une liste qui doit se vider** : le jour où l'un est codé, cette suite rougit
+ * jusqu'à ce qu'on l'en retire.
+ */
+const ENCORE_REFUSE = ["BR-FR-08_BT-23", "BR-FR-12_BT-49"];
+
+const francais: Record<string, string> = {};
+for (const nom of Object.keys(CAS)) francais[`${nom}.xml`] = fichiers[`${nom}.xml`];
+// Le témoin : la mention d'avant, en une seule note sans code (26 décembre 2026).
+francais["temoin-note-unique.xml"] = fichiers["un-taux.xml"].replace(
+  /(<ram:IncludedNote>.*<\/ram:IncludedNote>)/,
+  "<ram:IncludedNote><ram:Content>En cas de retard de paiement, pénalités et 40 €. Pas d'escompte.</ram:Content></ram:IncludedNote>"
+);
+const fautesFrancaises = controler(francais, outils.xsltFrancais);
+const regleDe = (f: string) => f.split(" ")[0];
+
+for (const nom of Object.keys(CAS)) {
+  await ok(`${nom} : les règles françaises ne refusent que ce qui attend sa décision`, () => {
+    const siennes = [...new Set((fautesFrancaises.get(`${nom}.xml`) ?? []).map(regleDe))].sort();
+    assert.deepEqual(siennes, ENCORE_REFUSE, (fautesFrancaises.get(`${nom}.xml`) ?? []).join(" | "));
+  });
+}
+await ok("le témoin à la note unique est refusé sur BR-FR-05, pour les trois codes", () => {
+  const siennes = (fautesFrancaises.get("temoin-note-unique.xml") ?? []).map(regleDe);
+  for (const code of ["PMD", "PMT", "AAB"]) assert.ok(siennes.includes(`BR-FR-05_BT-22_${code}`), `attendu ${code}, reçu : ${siennes.join(" | ") || "rien"}`);
 });
 
 console.log("\nLe PDF/A-3");
