@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cause déclare à l'Urssaf</title>
+<link rel="stylesheet" href="kit.css">
+<style>
+/*
+  CAUSE DÉCLARE À L'URSSAF. 26 décembre 2026.
+
+  Sa demande, ce soir-là, en remplissant la demande d'accès à l'API Tierce
+  Déclaration sur DataPass : « Prépare-moi une maquette. » Le formulaire a une
+  case « Maquette du projet » (PDF, 10 Mo au plus). Cette planche est la
+  maquette ; le PDF en est tiré par des captures de ses écrans
+  (docs/urssaf-maquette-du-projet.pdf).
+
+  Ce qu'elle montre, et seulement ça : ce que l'Urssaf doit voir pour juger le
+  dossier. L'autorisation (le mandat), donnée une fois et retirée d'un geste ;
+  le cas où une autre application déclare déjà (« Un auto-entrepreneur ne
+  peut avoir qu'un seul tiers déclarant actif », FAQ de l'Urssaf) ; la
+  déclaration du trimestre, tirée des encaissements et partagée entre services
+  et ventes ; rien ne part sans un geste du patron ; le suivi après l'envoi ;
+  le trimestre sans encaissement, qui se déclare quand même.
+
+  Ce qu'elle ne tranche pas (docs/lot-urssaf-calcul-automatique.md, les
+  décisions à lui) : où vit l'écran de la déclaration (ici, au départ de
+  Terminés, sans plus), la marque « fourniture » sur chaque ligne de devis,
+  ce qu'il faut mettre de côté à chaque paiement reçu.
+
+  Les cotisations sont calculées par l'Urssaf (opération Estimer de l'API) ;
+  les montants de la planche suivent ses taux 2026 pour un artisan : services
+  21,2 %, ventes 12,3 %, formation 0,3 %, chambre de métiers 0,48 % et 0,22 %.
+  Les noms, l'IBAN et les dates sont des exemples.
+
+  Dessinée avec le kit de l'appli soignée, pas sur l'écran figé de Mon
+  entreprise : c'est une pièce du dossier de l'Urssaf, pas encore un choix
+  pour src/. Quand il choisira, la rubrique se posera sur le vrai écran.
+*/
+.urssaf { display: flex; align-items: center; gap: 14px; }
+.urssaf .ligne-corps b { display: block; font: 400 19px/1.25 var(--serif); color: var(--atlas-ink); }
+.urssaf .ligne-corps small { display: block; margin-top: 3px; font-size: 14.5px; line-height: 1.4; color: var(--atlas-inkSoft); }
+.urssaf + .bouton, .urssaf + .bouton-texte { margin-top: 16px; }
+.reglage-bouton { width: 100%; text-align: left; }
+
+.rang-ligne { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; padding: 10px 0; }
+.rang-ligne + .rang-ligne { box-shadow: inset 0 1px 0 var(--atlas-lineSoft); }
+.rang-ligne .nom { flex: 1; min-width: 0; font-size: 16px; color: var(--atlas-ink); }
+.rang-ligne .nom small { display: block; margin-top: 2px; font-size: 14px; color: var(--atlas-inkSoft); }
+.rang-ligne .prix { font-size: 16px; color: var(--atlas-ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.rang-ligne.total { margin-top: 4px; box-shadow: inset 0 1.5px 0 var(--atlas-line); }
+.rang-ligne.total .nom { font-weight: 700; }
+.rang-ligne.total .nom small { font-weight: 400; }
+.rang-ligne.total .prix { font: 400 24px/1 var(--serif); font-variant-numeric: tabular-nums lining-nums; }
+.source { margin-top: 6px; font-size: 13.5px; color: var(--atlas-inkSoft); }
+
+.engagements { margin: 6px 0 0; padding: 0; list-style: none; }
+.engagements li { display: flex; align-items: center; gap: 12px; padding: 10px 0; font-size: 16px; line-height: 1.35; color: var(--atlas-ink); }
+.engagements .ico { width: 22px; height: 22px; flex: none; color: var(--atlas-or); }
+.mention { margin-top: 10px; text-align: center; font-size: 14px; color: var(--atlas-inkSoft); }
+.feuille .champ-saisie { background: var(--atlas-card); }
+.feuille p.texte { margin-top: 6px; font-size: 16px; line-height: 1.45; color: var(--atlas-ink); }
+.bouton-texte.large { display: flex; width: 100%; justify-content: center; margin-top: 8px; color: var(--atlas-inkSoft); }
+
+/* Le suivi après l'envoi : trois pas, chacun avec son état. */
+.suivi { margin: 0; padding: 0; list-style: none; }
+.suivi li { position: relative; display: flex; gap: 14px; padding: 0 0 18px; }
+.suivi li:last-child { padding-bottom: 0; }
+.suivi li:not(:last-child)::after { content: ""; position: absolute; left: 15px; top: 34px; bottom: 2px; width: 2px; border-radius: 1px; background: var(--atlas-line); }
+.suivi .point { position: relative; z-index: 1; display: grid; place-items: center; width: 32px; height: 32px; flex: none; border-radius: 50%;
+                color: var(--atlas-muted); box-shadow: inset 0 0 0 1.5px var(--atlas-line); background: var(--atlas-card); }
+.suivi .point .ico { width: 17px; height: 17px; stroke-width: 2.2; }
+.suivi [data-ton="vert"] .point { color: var(--atlas-carteVertTexte); background: var(--atlas-carteVertFond); box-shadow: none; }
+.suivi [data-ton="ambre"] .point { color: var(--atlas-carteAmbreTexte); background: var(--atlas-carteAmbreFond); box-shadow: none; }
+.suivi .ligne-corps { padding-top: 4px; }
+.suivi b { display: block; font-size: 16px; font-weight: 600; color: var(--atlas-ink); }
+.suivi small { display: block; margin-top: 2px; font-size: 14px; color: var(--atlas-inkSoft); font-variant-numeric: tabular-nums; }
+
+.client-ligne { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; padding: 10px 0; text-align: left; color: inherit; }
+.client-ligne + .client-ligne { box-shadow: inset 0 1px 0 var(--atlas-lineSoft); }
+.client-ligne .ligne-corps { flex: 1; min-width: 0; }
+.client-ligne b { display: block; font: 400 18px/1.25 var(--serif); }
+.client-ligne small { display: block; margin-top: 2px; font-size: 14px; color: var(--atlas-inkSoft); }
+.client-ligne .prix { font-size: 16px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+</style>
+</head>
+<body class="pl pl-pilules">
+<header class="pl-tete">
+  <a class="pl-sommaire" href="index.html"><svg class="ico ico-p" aria-hidden="true"><use href="#i-retour"/></svg>Sommaire</a>
+  <h1 class="pl-titre">Cause déclare à l'Urssaf</h1>
+  <p class="pl-verdict">La maquette du dossier de l'Urssaf. Vous autorisez Cause une fois ; chaque trimestre, Cause prépare la déclaration avec vos encaissements, <b>et rien ne part sans votre accord</b>. Deux écrans, chacun avec ses états.</p>
+</header>
+
+<main class="pl-scene">
+  <div class="pl-ecrans">
+
+    <!-- ═══ 1. AUTORISER CAUSE ═══════════════════════════════════════════ -->
+    <div data-vue-panneau="Autoriser">
+      <p class="pl-legende">Une fois, dans Mon entreprise</p>
+      <div class="pl-etats" data-ecran="#ecran-aut">
+        <button type="button" data-etat="non" aria-pressed="true">Pas autorisée</button>
+        <button type="button" data-etat="oui" aria-pressed="false">Autorisée</button>
+        <button type="button" data-etat="autre" aria-pressed="false">Une autre appli déclare</button>
+      </div>
+      <div class="cadre">
+        <div class="ecran avec-barre" id="ecran-aut">
+          <div class="defile">
+            <div class="tete-ronds">
+              <button class="rond-creux" type="button" aria-label="Retour aux réglages" data-note="Retour aux Réglages."><svg class="ico" aria-hidden="true"><use href="#i-retour"/></svg></button>
+              <button class="rond" type="button" aria-label="Ouvrir l'assistant" data-note="L'assistant de l'appli, comme aujourd'hui."><svg class="ico" aria-hidden="true"><use href="#i-assistant"/></svg></button>
+            </div>
+            <header class="tete" style="margin-top:0"><h1 class="tete-titre">Mon entreprise</h1></header>
+
+            <p class="rubrique rubrique-or">Urssaf</p>
+            <div class="plage reglages">
+              <button class="reglage reglage-bouton" type="button" data-note="Se choisit : micro-entrepreneur, ou au réel.">
+                <span class="reglage-libelle">Statut</span>
+                <span class="reglage-valeur">Micro-entrepreneur</span>
+              </button>
+              <button class="reglage reglage-bouton" type="button" data-note="Se choisit : services, ventes, ou les deux.">
+                <span class="reglage-libelle">Activité</span>
+                <span class="reglage-valeur">Artisan, services et ventes</span>
+              </button>
+              <div class="reglage" data-si-etat="oui">
+                <span class="reglage-libelle">Déclaration</span>
+                <span class="reglage-valeur">Chaque trimestre</span>
+                <span class="reglage-sous">Lu à l'Urssaf.</span>
+              </div>
+            </div>
+
+            <div class="plage mt-16" data-si-etat="non">
+              <div class="urssaf">
+                <span class="pastille-ico"><svg class="ico" aria-hidden="true"><use href="#i-banque"/></svg></span>
+                <span class="ligne-corps"><b>Vous déclarez vous-même</b><small>Sur autoentrepreneur.urssaf.fr.</small></span>
+              </div>
+              <button class="bouton bouton-plein" type="button" data-ouvre="mandat">Autoriser Cause à déclarer</button>
+            </div>
+            <div class="plage mt-16" data-si-etat="oui">
+              <div class="urssaf">
+                <span class="pastille-ico" data-ton="vert"><svg class="ico" aria-hidden="true"><use href="#i-coche"/></svg></span>
+                <span class="ligne-corps"><b>Cause déclare pour vous</b><small>Depuis le 2 janvier. Rien ne part sans votre accord.</small></span>
+              </div>
+              <button class="bouton-texte" type="button" data-ouvre="retirer" style="color:var(--atlas-inkSoft)">Retirer l'autorisation</button>
+            </div>
+            <div class="plage mt-16" data-si-etat="autre">
+              <div class="urssaf">
+                <span class="pastille-ico" data-ton="ambre"><svg class="ico" aria-hidden="true"><use href="#i-alerte"/></svg></span>
+                <span class="ligne-corps"><b>Une autre application déclare pour vous</b><small>L'Urssaf n'en accepte qu'une. Retirez-lui d'abord son autorisation.</small></span>
+              </div>
+              <button class="bouton bouton-plein" type="button" data-ouvre="mandat">Réessayer</button>
+            </div>
+          </div>
+          <nav class="barre" aria-label="Navigation principale"><div class="barre-onglets">
+            <a class="barre-onglet" href="accueil.html">Chantiers</a>
+            <a class="barre-onglet" href="planning.html">Planning</a>
+            <a class="barre-onglet" href="termines.html">Terminés</a>
+            <a class="barre-onglet" href="paysage.html">Paysage</a>
+            <a class="barre-onglet" href="reglages.html" aria-current="page">Réglages</a>
+            <span class="barre-trait" aria-hidden="true"><span></span></span>
+          </div></nav>
+
+          <section class="feuille" id="mandat" aria-hidden="true" aria-label="Autoriser Cause">
+            <div class="feuille-poignee"></div>
+            <div class="feuille-dedans">
+              <h2 class="feuille-titre">Autoriser Cause</h2>
+              <ul class="engagements">
+                <li><svg class="ico" aria-hidden="true"><use href="#i-facture"/></svg><span>Cause prépare chaque déclaration avec vos encaissements.</span></li>
+                <li><svg class="ico" aria-hidden="true"><use href="#i-coche"/></svg><span>Elle part quand vous la validez.</span></li>
+                <li><svg class="ico" aria-hidden="true"><use href="#i-banque"/></svg><span>Les cotisations se prélèvent sur ce compte.</span></li>
+              </ul>
+              <label class="champ">
+                <span class="champ-libelle">IBAN</span>
+                <input class="champ-saisie chiffre" value="FR76 1234 5678 9012 3456 7890 123" autocomplete="off">
+              </label>
+              <button class="bouton bouton-plein mt-24" type="button" data-passe="oui">J'autorise Cause</button>
+              <p class="mention">Vous la retirez quand vous voulez, ici.</p>
+            </div>
+          </section>
+
+          <section class="feuille" id="retirer" aria-hidden="true" aria-label="Retirer l'autorisation">
+            <div class="feuille-poignee"></div>
+            <div class="feuille-dedans">
+              <h2 class="feuille-titre">Retirer l'autorisation ?</h2>
+              <p class="texte">Cause ne déclare plus pour vous. Vous déclarez de nouveau sur autoentrepreneur.urssaf.fr.</p>
+              <button class="bouton bouton-plein mt-24" type="button" data-passe="non">Retirer</button>
+              <button class="bouton-texte large" type="button" data-ferme>Garder</button>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ 2. LA DÉCLARATION DU TRIMESTRE ═══════════════════════════════ -->
+    <div data-vue-panneau="Déclarer" hidden>
+      <p class="pl-legende">Chaque trimestre</p>
+      <div class="pl-etats" data-ecran="#ecran-dec">
+        <button type="button" data-etat="a-declarer" aria-pressed="true">À déclarer</button>
+        <button type="button" data-etat="envoyee" aria-pressed="false">Envoyée</button>
+        <button type="button" data-etat="zero" aria-pressed="false">Rien encaissé</button>
+      </div>
+      <div class="cadre">
+        <div class="ecran avec-barre" id="ecran-dec">
+          <div class="defile">
+
+            <div data-ecran-panneau="declaration">
+              <div class="tete-ronds">
+                <button class="rond-creux" type="button" aria-label="Retour à Terminés" data-note="Retour à Terminés."><svg class="ico" aria-hidden="true"><use href="#i-retour"/></svg></button>
+                <button class="rond" type="button" aria-label="Ouvrir l'assistant" data-note="L'assistant de l'appli, comme aujourd'hui."><svg class="ico" aria-hidden="true"><use href="#i-assistant"/></svg></button>
+              </div>
+              <header class="tete" style="margin-top:0"><h1 class="tete-titre">Urssaf</h1></header>
+              <p class="tete-situation">4<sup>e</sup> trimestre 2026</p>
+
+              <div class="carte-ton mt-16" data-ton="ambre" data-si-etat="a-declarer zero"><span class="carte-ton-titre">Avant le 31 janvier</span></div>
+              <div class="carte-ton mt-16" data-ton="vert" data-si-etat="envoyee"><span class="carte-ton-titre">Déclarée le 12 janvier</span></div>
+
+              <p class="rubrique rubrique-or">Chiffre d'affaires encaissé</p>
+              <div class="plage" data-si-etat="a-declarer envoyee">
+                <div class="rang-ligne"><span class="nom">Services</span><span class="prix">9&#8239;600,00&nbsp;€</span></div>
+                <div class="rang-ligne"><span class="nom">Ventes<small>Fournitures revendues</small></span><span class="prix">3&#8239;200,00&nbsp;€</span></div>
+                <div class="rang-ligne total"><span class="nom">Total</span><span class="prix">12&#8239;800,00&nbsp;€</span></div>
+                <button class="bouton-texte or" type="button" data-vers="encaissements">Les 6 encaissements</button>
+              </div>
+              <div class="plage" data-si-etat="zero">
+                <div class="rang-ligne total" style="margin-top:0;box-shadow:none"><span class="nom">Total<small>Aucun encaissement ce trimestre.</small></span><span class="prix">0,00&nbsp;€</span></div>
+              </div>
+
+              <p class="rubrique rubrique-or">Cotisations</p>
+              <div class="plage" data-si-etat="a-declarer envoyee">
+                <div class="rang-ligne"><span class="nom">Cotisations sociales</span><span class="prix">2&#8239;428,80&nbsp;€</span></div>
+                <div class="rang-ligne"><span class="nom">Formation professionnelle</span><span class="prix">38,40&nbsp;€</span></div>
+                <div class="rang-ligne"><span class="nom">Chambre de métiers</span><span class="prix">53,12&nbsp;€</span></div>
+                <div class="rang-ligne total"><span class="nom">Total</span><span class="prix">2&#8239;520,32&nbsp;€</span></div>
+                <p class="source">Calculées par l'Urssaf.</p>
+              </div>
+              <div class="plage" data-si-etat="zero">
+                <div class="rang-ligne total" style="margin-top:0;box-shadow:none"><span class="nom">Total</span><span class="prix">0,00&nbsp;€</span></div>
+                <p class="source">La déclaration à zéro reste obligatoire.</p>
+              </div>
+
+              <button class="bouton bouton-plein mt-24" type="button" data-ouvre="envoyer" data-si-etat="a-declarer">Déclarer et payer</button>
+              <button class="bouton bouton-plein mt-24" type="button" data-ouvre="envoyer-zero" data-si-etat="zero">Déclarer 0&nbsp;€</button>
+
+              <div data-si-etat="envoyee">
+                <p class="rubrique rubrique-or">Suivi</p>
+                <div class="plage">
+                  <ul class="suivi">
+                    <li data-ton="vert"><span class="point"><svg class="ico" aria-hidden="true"><use href="#i-coche"/></svg></span>
+                      <span class="ligne-corps"><b>Déclarée</b><small>Le 12 janvier, reçue par l'Urssaf</small></span></li>
+                    <li data-ton="vert"><span class="point"><svg class="ico" aria-hidden="true"><use href="#i-coche"/></svg></span>
+                      <span class="ligne-corps"><b>Paiement demandé</b><small>2&#8239;520,32&nbsp;€</small></span></li>
+                    <li data-ton="ambre"><span class="point"><svg class="ico" aria-hidden="true"><use href="#i-horloge"/></svg></span>
+                      <span class="ligne-corps"><b>Prélèvement</b><small>Sur FR76 •••• 0123</small></span></li>
+                  </ul>
+                </div>
+                <button class="bouton bouton-creux mt-16" type="button" data-note="S'ouvre dans la visionneuse, avec la flèche du retour.">L'accusé de réception</button>
+              </div>
+            </div>
+
+            <div data-ecran-panneau="encaissements" hidden>
+              <div class="tete-ronds">
+                <button class="rond-creux" type="button" aria-label="Retour à la déclaration" data-vers="declaration"><svg class="ico" aria-hidden="true"><use href="#i-retour"/></svg></button>
+              </div>
+              <header class="tete" style="margin-top:0"><h1 class="tete-titre">Les encaissements</h1></header>
+              <p class="tete-situation">4<sup>e</sup> trimestre 2026</p>
+              <div class="plage plage-serree mt-16">
+                <button class="client-ligne" type="button" data-note="Ouvre la facture F2026-000052.">
+                  <span class="ligne-corps"><b>Mme Garnier</b><small>6 octobre, dont 850,00 € de fournitures</small></span><span class="prix">2&#8239;150,00&nbsp;€</span></button>
+                <button class="client-ligne" type="button" data-note="Ouvre la facture F2026-000055.">
+                  <span class="ligne-corps"><b>Mr. Lefèvre</b><small>14 octobre</small></span><span class="prix">1&#8239;380,00&nbsp;€</span></button>
+                <button class="client-ligne" type="button" data-note="Ouvre la facture F2026-000058.">
+                  <span class="ligne-corps"><b>SCI Les Tilleuls</b><small>29 octobre, dont 1 400,00 € de fournitures</small></span><span class="prix">3&#8239;600,00&nbsp;€</span></button>
+                <button class="client-ligne" type="button" data-note="Ouvre la facture F2026-000061.">
+                  <span class="ligne-corps"><b>Mme Royer</b><small>12 novembre</small></span><span class="prix">980,00&nbsp;€</span></button>
+                <button class="client-ligne" type="button" data-note="Ouvre la facture F2026-000066.">
+                  <span class="ligne-corps"><b>Mr. Benali</b><small>2 décembre, dont 950,00 € de fournitures</small></span><span class="prix">2&#8239;890,00&nbsp;€</span></button>
+                <button class="client-ligne" type="button" data-note="Ouvre la facture F2026-000070.">
+                  <span class="ligne-corps"><b>Mme Garnier</b><small>18 décembre</small></span><span class="prix">1&#8239;800,00&nbsp;€</span></button>
+              </div>
+            </div>
+
+          </div>
+          <nav class="barre" aria-label="Navigation principale"><div class="barre-onglets">
+            <a class="barre-onglet" href="accueil.html">Chantiers</a>
+            <a class="barre-onglet" href="planning.html">Planning</a>
+            <a class="barre-onglet" href="termines.html" aria-current="page">Terminés</a>
+            <a class="barre-onglet" href="paysage.html">Paysage</a>
+            <a class="barre-onglet" href="reglages.html">Réglages</a>
+            <span class="barre-trait" aria-hidden="true"><span></span></span>
+          </div></nav>
+
+          <section class="feuille" id="envoyer" aria-hidden="true" aria-label="Envoyer à l'Urssaf">
+            <div class="feuille-poignee"></div>
+            <div class="feuille-dedans">
+              <h2 class="feuille-titre">Envoyer à l'Urssaf ?</h2>
+              <div class="rang-ligne"><span class="nom">Chiffre d'affaires<small>4<sup>e</sup> trimestre 2026</small></span><span class="prix">12&#8239;800,00&nbsp;€</span></div>
+              <div class="rang-ligne"><span class="nom">Prélevé<small>Sur FR76 •••• 0123</small></span><span class="prix">2&#8239;520,32&nbsp;€</span></div>
+              <button class="bouton bouton-plein mt-24" type="button" data-passe="envoyee">Envoyer</button>
+              <button class="bouton-texte large" type="button" data-ferme>Pas maintenant</button>
+            </div>
+          </section>
+
+          <section class="feuille" id="envoyer-zero" aria-hidden="true" aria-label="Déclarer zéro">
+            <div class="feuille-poignee"></div>
+            <div class="feuille-dedans">
+              <h2 class="feuille-titre">Déclarer 0&nbsp;€ ?</h2>
+              <div class="rang-ligne"><span class="nom">Chiffre d'affaires<small>4<sup>e</sup> trimestre 2026</small></span><span class="prix">0,00&nbsp;€</span></div>
+              <button class="bouton bouton-plein mt-24" type="button" data-note="Déclarée à 0 €, reçue par l'Urssaf.">Envoyer</button>
+              <button class="bouton-texte large" type="button" data-ferme>Pas maintenant</button>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <section class="pl-notes">
+    <h2>Ce que je propose</h2>
+    <ul>
+      <li><b>Autoriser Cause une fois</b>, dans Mon entreprise : vous ne tapez aucun code de l'Urssaf, Cause a les siens. Retirer l'autorisation prend un geste.</li>
+      <li><b>Une seule application à la fois</b> : si une autre déclare déjà pour vous, l'Urssaf refuse Cause, et l'écran le dit.</li>
+      <li><b>Chaque trimestre</b>, la déclaration se prépare avec vos encaissements, partagés entre services et ventes. L'Urssaf calcule les cotisations ; vous relisez, puis vous envoyez.</li>
+      <li><b>Un trimestre sans encaissement</b> se déclare quand même, à zéro.</li>
+    </ul>
+    <h2>À trancher</h2>
+    <ul class="a-trancher">
+      <li><b>Où vit la déclaration</b> : ici, au départ de Terminés, pour la maquette seulement.</li>
+      <li><b>La part de fournitures</b> : elle suppose la marque « fourniture » sur chaque ligne du devis, pas encore dessinée.</li>
+    </ul>
+    <h2>Ce qui ne bouge pas</h2>
+    <ul class="garde">
+      <li>Rien ne part à l'Urssaf sans votre geste.</li>
+      <li>Les noms, l'IBAN et les chiffres sont fictifs.</li>
+    </ul>
+  </section>
+</main>
+<script src="kit.js"></script>
+<script>
+(function () {
+  "use strict";
+  /* Le geste qui fait passer l'écran à l'état suivant presse les boutons de la
+     rangée de CET écran : data-va-etat du kit presse ceux de la première
+     rangée de la page, qui serait la mauvaise sur le second écran. */
+  function passer(ecran, etat) {
+    Kit.appliquerEtat(ecran, etat);
+    Kit.fermerFeuilles(ecran);
+    var rangee = document.querySelector('.pl-etats[data-ecran="#' + ecran.id + '"]');
+    if (rangee) rangee.querySelectorAll("button[data-etat]").forEach(function (b) {
+      b.setAttribute("aria-pressed", b.getAttribute("data-etat") === etat ? "true" : "false");
+    });
+  }
+  function noter(ecran, texte) { Kit.fermerFeuilles(ecran); setTimeout(function () { Kit.note(ecran, texte); }, 200); }
+  document.addEventListener("click", function (ev) {
+    var p = ev.target.closest("[data-passe]");
+    if (p) { ev.preventDefault(); passer(p.closest(".ecran"), p.getAttribute("data-passe")); return; }
+    var n = ev.target.closest("[data-note]");
+    if (n) { ev.preventDefault(); noter(n.closest(".ecran"), n.getAttribute("data-note")); }
+  });
+})();
+</script>
+</body>
+</html>

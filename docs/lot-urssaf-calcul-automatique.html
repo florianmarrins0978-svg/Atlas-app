@@ -398,6 +398,40 @@
 <li><strong>Par quoi commencer</strong> : je recommande 1, 2, 3 et 4 ensemble, dessinés d'abord sur une planche (<code>CLAUDE.md</code> §3 bis) : c'est là que Cause dépasse Abby. Le 7 ne fait que le rattraper.</li>
 <li><strong>Où ça vit à l'écran</strong> : dans Mon année, sur Terminés à côté de la ligne de la franchise, ou une rubrique « Urssaf » dans Mon entreprise. La planche montrera les trois.</li>
 </ol>
+<h2 id="la-demande-daccès-commencée-le-26-décembre-2026">La demande d'accès, commencée le 26 décembre 2026</h2>
+<p>La demande passe par <strong>DataPass</strong> (<code>datapass.api.gouv.fr/demandes/api_declaration_auto_entrepreneur/nouveau</code>), où mène la carte de l'API dans le catalogue du portail de l'Urssaf (« Accès restreint »). Sa photo de 19 h 55, page « Vérifier votre éligibilité », case « Une entreprise ou une association », dit mot pour mot :</p>
+<ul>
+<li>« Si vous êtes éditeur application mobile/éditeur de service web et agissez ou comptez agir pour le compte de vos clients en qualité de tiers déclarant, vous pouvez remplir une demande d'habilitation à l'API vous-même pour l'entité que vous représentez » ;</li>
+<li>« Si vous êtes tiers déclarant, vous êtes éligible. Pour remplir votre demande, vous aurez besoin de votre attestation fiscale et de votre attestation sociale » ;</li>
+<li>refusés : « Les éditeurs de logiciel de paie » et « Les auto-entrepreneurs […] Même si l'API Tierce Déclaration concerne les auto-entrepreneurs, elle ne vous est pas directement destinée ».</li>
+</ul>
+<p>Les deux pièces : l'attestation de régularité fiscale (espace professionnel sur impots.gouv.fr) et l'attestation de vigilance (son espace sur autoentrepreneur.urssaf.fr). Le texte de présentation du projet qui lui a été proposé dit : logiciel de gestion pour artisans ; déclaration et paiement sur mandat explicite et révocable ; chiffre d'affaires tiré des encaissements, ventilé par activité ; chaque déclaration vue et validée avant l'envoi ; opérations utilisées : éligibilité et périodicité, mandat, estimation, déclaration, télépaiement.</p>
+<h2 id="la-maquette-du-projet-le-26-décembre-2026">La maquette du projet, le 26 décembre 2026</h2>
+<p><strong>Sa demande, mot pour mot</strong> : « Prépare-moi une maquette. » (la case « Maquette du projet » de l'étape « Mon projet » sur DataPass : PDF, 10 Mo au plus, facultative).</p>
+<p><strong>Ce qui a été fait</strong> :</p>
+<div class="tablewrap"><table><thead><tr>
+<th>quoi</th>
+<th>fichier</th>
+<th>verdict</th>
+</tr></thead><tbody>
+<tr>
+<td>la planche, deux écrans et leurs états</td>
+<td><code>appli/soignee/urssaf-declaration.html</code>, lien dans <code>appli/essais.html</code></td>
+<td>faite ; chaque bouton touché par un script (onze gestes, chacun change l'écran ou dit ce qu'il ferait), aucune erreur de la page</td>
+</tr>
+<tr>
+<td>le PDF du dossier, 5 pages A4 en paysage, 0,9 Mo</td>
+<td><code>docs/urssaf-maquette-du-projet.pdf</code></td>
+<td>fait ; tiré de treize captures de la planche, relu page par page en image</td>
+</tr>
+</tbody></table></div>
+<p>Ce que la maquette montre à l'Urssaf : l'autorisation donnée une fois dans Mon entreprise, sans aucun code à taper par l'artisan ; son retrait d'un geste ; le cas d'une autre application déjà tiers déclarant (« un seul tiers déclarant actif », FAQ de l'Urssaf) ; la déclaration du trimestre, tirée des encaissements et partagée entre services et ventes, avec le détail de chaque encaissement ; les cotisations calculées par l'Urssaf ; l'envoi qui attend la confirmation ; le suivi ; le trimestre à zéro. Chaque page du PDF nomme les opérations de l'API qu'elle emploie, en mots (vérification du compte, mandat, mandat de prélèvement SEPA, estimation, déclaration, paiement).</p>
+<p>Les montants d'exemple suivent les taux 2026 d'un artisan, calculés à la main : services 9 600 € × 21,2 % = 2 035,20 € ; ventes 3 200 € × 12,3 % = 393,60 € ; cotisations sociales 2 428,80 € ; formation 12 800 € × 0,3 % = 38,40 € ; chambre de métiers 9 600 € × 0,48 % + 3 200 € × 0,22 % = 46,08 € + 7,04 € = 53,12 € ; total 2 520,32 €. Les six encaissements font 12 800 €, dont 3 200 € de fournitures.</p>
+<p><strong>Sa remarque, mot pour mot</strong> : « précise peut-être que les données sont fictives, les noms et les chiffres. » La couverture du PDF le dit dans un encadré (« Données fictives. Les noms des clients, les chiffres, l'IBAN et les dates de ces écrans sont inventés pour la maquette »), chaque page le porte en haut à droite et dans son pied, et la planche dit « fictifs ».</p>
+<p><strong>Fait autrement, et pourquoi</strong> : la planche est dessinée avec le kit de l'appli soignée, pas posée sur l'écran figé de Mon entreprise (<code>CLAUDE.md</code> §3 bis) : c'est une pièce du dossier de l'Urssaf, pas encore un choix pour <code>src/</code>. Quand il choisira, la rubrique se posera sur le vrai écran. Les deux réglages « Statut » et « Activité » ne s'y ouvrent pas : ils disent ce qu'ils proposeraient.</p>
+<p><strong>Ce que ce lot a supprimé</strong> : rien. Il ajoute une planche et un PDF ; aucun écran ni aucune règle n'existait pour la déclaration.</p>
+<p><strong>Les contrôles</strong> : <code>npm run niveau</code>, niveau 1, « rien qui s'exécute » ; <code>npx tsx scripts/test-aucun-tiret.ts</code>, vert ; <code>npx tsx scripts/test-une-seule-recherche.ts</code>, 0 échec. Le crochet de dessin a signalé trois contrastes faibles (le titre de rubrique en or, le bouton plein, le bouton texte en or) : ce sont les styles du kit, communs à toutes les planches, laissés tels quels.</p>
+<p><strong>Ce qui reste ouvert</strong> : la planche n'est pas publiée, faute de poussée sur <code>main</code> (sa règle du 21 décembre : son feu vert d'abord) ; le PDF lui est envoyé directement. Les choix de la planche (où vit la déclaration, la marque « fourniture » sur chaque ligne) restent les siens.</p>
 <h2 id="ce-qui-reste-ouvert">Ce qui reste ouvert</h2>
 <div class="tablewrap"><table><thead><tr>
 <th>Point</th>
@@ -405,9 +439,9 @@
 <th>Qui le tranche</th>
 </tr></thead><tbody>
 <tr>
-<td>un <strong>éditeur de logiciel</strong> comme Cause est-il accepté au même titre qu'une plateforme ?</td>
-<td>data.gouv.fr nomme les éditeurs, le site de l'Urssaf ne parle que des « plateformes de services en ligne éligibles », et Abby, éditeur, le fait ; le portail de l'API répondait 503 le 19 décembre</td>
-<td>l'Urssaf, à la souscription</td>
+<td>~~un <strong>éditeur de logiciel</strong> comme Cause est-il accepté au même titre qu'une plateforme ?~~ <strong>Oui, d'après la page d'éligibilité</strong> (26 décembre, ci-dessous). Reste : une micro-entreprise éditrice passe-t-elle l'instruction ?</td>
+<td>la même page écarte « les auto-entrepreneurs », en visant celui qui voudrait déclarer pour lui-même ; Cause est éditeur ET micro-entreprise</td>
+<td>l'Urssaf, à l'instruction du dossier</td>
 </tr>
 <tr>
 <td>la fourniture d'un paysagiste (végétaux, pavés, gravier) se déclare-t-elle en vente <strong>à l'Urssaf</strong> ?</td>

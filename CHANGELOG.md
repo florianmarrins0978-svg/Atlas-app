@@ -6,6 +6,10 @@ ajustements de test ne figurent pas ici : `git log` les porte déjà.
 Format : le plus récent en tête.
 
 ---
+## 2026-12-26
+
+- **La maquette du dossier de l'Urssaf** (sa demande, en remplissant la demande d'accès à l'API Tierce Déclaration : *« Prépare-moi une maquette. »* ; `docs/lot-urssaf-calcul-automatique.md`, « La maquette du projet »). La planche `appli/soignee/urssaf-declaration.html` (autoriser Cause, la retirer, une autre application qui déclare déjà, la déclaration du trimestre partagée entre services et ventes, l'envoi par le patron, le trimestre à zéro) et le PDF `docs/urssaf-maquette-du-projet.pdf` tiré de ses écrans, pour la case « Maquette du projet ». Ce que ça évite : un dossier sans maquette, que l'Urssaf instruit sans voir que rien ne part sans le geste de l'artisan. Rien n'est codé.
+
 ## 2026-12-25
 
 - **La batterie commune des trois lots** (sa demande : *« Prend la session cumul avec toi et sélection de date et joue une seule batterie pour vous 3 »* ; `docs/lot-glisser-sans-gel.md`, « La batterie commune »). Le glisser sans gel, la main d'œuvre additionnée et les jours d'école réunis. Ses rouges venaient tous de contrôles : la ligne du planning attendait « 1 janvier » et mesurait un jour férié sans chantier (rouge sur `main` aussi) ; le glissé au doigt prenait le défilement voulu du geste pour un saut, sur l'iPhone où une ligne fait près de 470 px. Il compte désormais ce que le geste fait défiler, et seul le reste est un saut. Deux batteries perdues à un redémarrage de la machine, la base arrêtée.

@@ -1092,6 +1092,24 @@
         ],
         "createdAt": "2026-12-05T22:23:53.249Z",
         "reason": "agent: le crème est la charte de Cause et une couleur qu'il a demandée nommément"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "appli/soignee/urssaf-declaration.html"
+        ],
+        "createdAt": "2026-12-26T19:16:44.035Z",
+        "reason": "Le cadre du téléphone de la planche : son écran le remplit bord à bord, c'est voulu (kit.css .cadre)."
+      },
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "appli/soignee/urssaf-declaration.html"
+        ],
+        "createdAt": "2026-12-26T19:16:44.050Z",
+        "reason": "La charte Origine de l'appli, calculée par src/lib/chartes.ts et recopiée dans kit.js : une des huit chartes choisies, pas un fond par défaut."
       }
     ]
   }

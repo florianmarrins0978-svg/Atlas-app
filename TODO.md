@@ -235,7 +235,8 @@ que eux »*. Le détail, les sources et le plan en huit points :
 | | |
 |---|---|
 | **à lui** | 1. demander l'accès à l'API Tierce Déclaration (portailapi.urssaf.fr, au nom de son entreprise) ; 2. l'ordre (recommandé : réglages de la situation, calcul par `modele-social`, marque « fourniture » sur la ligne, montant à mettre de côté au paiement reçu, sur une planche d'abord) ; 3. où ça vit à l'écran |
-| **à demander à l'Urssaf** | la fourniture d'un paysagiste se déclare-t-elle en vente sur la déclaration Urssaf (le BOFiP le dit pour l'impôt, § 130) ; un éditeur de logiciel est-il accepté comme tiers déclarant |
+| **à demander à l'Urssaf** | la fourniture d'un paysagiste se déclare-t-elle en vente sur la déclaration Urssaf (le BOFiP le dit pour l'impôt, § 130) ; une micro-entreprise éditrice passe-t-elle l'instruction (la page d'éligibilité accepte les éditeurs de service web et refuse « les auto-entrepreneurs ») |
+| **le 26 décembre** | il remplit la demande sur DataPass (`api_declaration_auto_entrepreneur`) ; il lui faut l'attestation de régularité fiscale et l'attestation de vigilance (`docs/lot-urssaf-calcul-automatique.md`, « La demande d'accès ») ; la maquette du projet est `docs/urssaf-maquette-du-projet.pdf`, tirée de `appli/soignee/urssaf-declaration.html` |
 | **à savoir avant de coder** | une ligne de facture ne porte ni la main d'œuvre (seul le total `factures.main_doeuvre_ht`) ni la fourniture ; `HT moins main d'œuvre` n'est pas la fourniture ; le modèle officiel compte la TFC dès la première année, la page de l'Urssaf dit « à compter de la deuxième » |
 
 ## ⏳ L'EXEMPLE D'UNE CASE VIDE RESTE PÂLE (18 décembre 2026) : CODÉ, BATTERIE VERTE, SUR `main` (20 décembre 2026)
