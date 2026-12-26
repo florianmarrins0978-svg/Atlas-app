@@ -138,7 +138,7 @@
 <tr>
 <td>la planche des quatre choix sans son code de variantes</td>
 <td><code>git grep -n "planche-variantes" -- appli/scripts</code> : sa copie partie, reste celle de <code>sans-banque-suite</code> (revue, trouvaille 4)</td>
-<td><code>grep -rn "sans-banque-quatre-choix/composer" --include=<em>.mjs --include=</em>.ts . | grep -v node_modules</code> : aucun appelant</td>
+<td><code>grep -rn "sans-banque-quatre-choix/composer" --include=*.mjs --include=*.ts . | grep -v node_modules</code> : aucun appelant</td>
 <td>recomposée sur ses écrans figés ; <code>data-va</code> identiques (<code>diff</code>, vide) ; <code>parcourir.mjs</code>, 14 gestes : 0 inattendu, 0 muet, 0 erreur ; la variante allumée et sa phrase relues sur 4 gestes</td>
 </tr>
 <tr>
@@ -156,13 +156,13 @@
 <tr>
 <td><code>appli/scripts/facture-d-acompte/figer.mts</code>, neuf, que <code>tsc</code> compile (<code>npm run niveau</code>)</td>
 <td><code>ls appli/scripts/*/figer.mts</code> : le modèle <code>sans-banque-quatre-choix</code>, dont il reprend la connexion</td>
-<td><code>grep -rn "facture-d-acompte/figer" --include=<em>.ts --include=</em>.mjs --include=*.mts . | grep -v node_modules</code> hors de son dossier : 0 appelant</td>
+<td><code>grep -rn "facture-d-acompte/figer" --include=*.ts --include=*.mjs --include=*.mts . | grep -v node_modules</code> hors de son dossier : 0 appelant</td>
 <td><code>npx tsc --noEmit</code> : 0 erreur ; joué contre la base locale montée et <code>next dev</code> : 1 écran et 3 papiers figés</td>
 </tr>
 <tr>
 <td>le commentaire de <code>appli/scripts/dossier-sans-banque/composer.mjs</code></td>
 <td><code>grep -c "pansement assumé" appli/scripts/*/composer.mjs</code> : 2 planches en portent</td>
-<td><code>grep -rn "dossier-sans-banque/composer" --include=<em>.mjs --include=</em>.ts . | grep -v node_modules</code> : 1 ligne, son propre « Usage », aucun appelant ; un commentaire, le HTML de la planche n'est pas recomposé</td>
+<td><code>grep -rn "dossier-sans-banque/composer" --include=*.mjs --include=*.ts . | grep -v node_modules</code> : 1 ligne, son propre « Usage », aucun appelant ; un commentaire, le HTML de la planche n'est pas recomposé</td>
 <td><code>npx tsx scripts/test-pas-de-pansement.ts</code> : vert</td>
 </tr>
 </tbody></table></div>
