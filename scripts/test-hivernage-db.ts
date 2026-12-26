@@ -7,7 +7,7 @@ import { creerEntreprise } from "../src/server/repositories/entreprises";
 import { creerChantier, listerChantiersPourPlanning } from "../src/server/repositories/chantiers";
 import { creerClient, getClient, mettreAJourClient } from "../src/server/repositories/clients";
 import { ajouterLignePrix } from "../src/server/repositories/lignes-prix";
-import { getOuCreerDevisBrouillon, envoyerDevis } from "../src/server/repositories/devis";
+import { getOuCreerDevisBrouillon, envoyerDevis, mettreAJourEnTeteDevis } from "../src/server/repositories/devis";
 import { terminerChantier, emettreFacture, getFacturePourChantier } from "../src/server/repositories/factures";
 import { enregistrerContrat, envoyerContrat, repondreAuContrat } from "../src/server/repositories/contrats-entretien";
 import {
@@ -21,6 +21,10 @@ import { poserLeClientSurLeJour } from "../src/server/repositories/pose-d-un-cli
 import { ceQueLaFicheDit, TRAVAUX_DE_L_HIVERNAGE } from "../src/lib/hivernage";
 import type { ContratSaisi } from "../src/lib/contrats-entretien";
 import { SIGNATURE_ESSAI } from "./_signature-essai";
+import { creerEnvoi, enregistrerReponse } from "../src/server/repositories/envois-devis";
+import { poserALaPlaceDuClient } from "../src/server/repositories/pose-a-sa-place";
+import { defaireLAcceptation } from "../src/server/repositories/acceptation-defaite";
+import { ajouterJours, versJourIso } from "../src/lib/disponibilites";
 
 // HIVERNER L'ARROSAGE, EN BASE et sous `atlas_app` — sa planche du
 // 5 novembre 2026, « la B » (`appli/soignee/hiverner-l-arrosage.html`).
@@ -31,8 +35,9 @@ import { SIGNATURE_ESSAI } from "./_signature-essai";
 // au planning, et rien de tout cela chez une autre entreprise. Les suites
 // navigateur traversent la RLS (`CLAUDE.md` §5) : elles ne le verraient pas.
 //
-// Écrite le 6 novembre 2026, PAS ENCORE JOUÉE : sa règle, aucune batterie sans
-// son « oui ». À jouer avec `npm test` quand il l'autorise.
+// Jouée par la batterie commune du 6 novembre 2026. Le 26 décembre, sa
+// demande y ajoute le devis accepté (par le lien ou sur papier), son
+// acceptation défaite, et la goutte de la saison sans qu'il ait ouvert la fiche.
 
 let echecs = 0;
 async function cas(nom: string, verifier: () => Promise<void>) {
@@ -68,6 +73,37 @@ async function factureEmise(ctx: Ctx, clientId: string, libelle: string) {
   return f.facture;
 }
 
+// Un mardi de mars : le devis part, le client répond, bien avant la saison.
+const MARDI = new Date("2026-03-03T09:00:00Z");
+const PROPOSEE = versJourIso(ajouterJours(MARDI, 21));
+
+/**
+ * UN DEVIS ACCEPTÉ, par la porte d'entrée : un chantier, sa ligne, le devis
+ * envoyé, son lien, puis l'accord du client sur sa page (« lien ») ou le
+ * devis papier signé que le patron saisit (« papier »). Les deux chemins
+ * écrivent l'accord ailleurs : la règle doit les lire tous les deux.
+ */
+async function devisAccepte(ctx: Ctx, clientId: string, libelle: string, maniere: "lien" | "papier" | "envoye", titre?: string) {
+  const c = await creerChantier(ctx, { nom: "Le jardin", clientId });
+  await ajouterLignePrix(ctx, c.id, libelle, "2400.00");
+  const d = await getOuCreerDevisBrouillon(ctx, c.id);
+  if (titre) await mettreAJourEnTeteDevis(ctx, d.id, { titre });
+  await envoyerDevis(ctx, d.id);
+  const envoi = await creerEnvoi(
+    ctx,
+    { chantierId: c.id, devisId: d.id, canal: "sms", datesProposees: [PROPOSEE], contenuDevis: libelle },
+    MARDI
+  );
+  if (maniere === "lien") {
+    const r = await enregistrerReponse(envoi.jeton, { decision: "accepte", signature: SIGNATURE_ESSAI, dateRetenue: PROPOSEE }, MARDI);
+    assert.equal(r.succes, true, `l'accord du client a été refusé : ${JSON.stringify(r)}`);
+  } else if (maniere === "papier") {
+    const r = await poserALaPlaceDuClient(ctx, c.id, PROPOSEE, { maniere: "papier", demarrageAnticipe: false }, MARDI);
+    assert.equal(r.succes, true, `l'accord papier a été refusé : ${JSON.stringify(r)}`);
+  }
+  return c;
+}
+
 const CONTRAT: ContratSaisi = {
   prestations: [{ libelle: "Tonte et ébarbage", famille: "Pelouse", mois: [4, 5, 6, 7, 8, 9, 10], foisParMois: 2, prixPassageHt: "45" }],
   debut: "2027-03-01",
@@ -86,8 +122,8 @@ async function main() {
     const client = await creerClient(a, { nom: "M. Faucher" });
     const etat = await etatHivernageDuClient(a, client.id);
     assert.ok(etat);
-    assert.deepEqual(etat.faits, { arrosageAutomatique: null, hivernageParNous: null, hiverneLe: null });
-    assert.equal(etat.factureQuiParle, null);
+    assert.deepEqual(etat.faits, { arrosageAutomatique: null, arrosageReponduLe: null, hivernageParNous: null, hiverneLe: null });
+    assert.deepEqual(etat.pieces, []);
     assert.equal(etat.aUnContrat, false);
     assert.equal(ceQueLaFicheDit(etat, "2026-11-05"), null);
   });
@@ -96,11 +132,14 @@ async function main() {
     const client = await creerClient(a, { nom: "Mme Garnier" });
     await factureEmise(a, client.id, "Taille de haie");
     let etat = await etatHivernageDuClient(a, client.id);
-    assert.equal(etat?.factureQuiParle, null, "une taille de haie ne parle pas d'arrosage");
+    assert.deepEqual(etat?.pieces, [], "une taille de haie ne parle pas d'arrosage");
+    // Même « arrosage automatique » : une facture ne fait que poser la
+    // question (sa « B » du 6 novembre) ; seul le devis accepté répond.
     await factureEmise(a, client.id, "Réparation de l'ARROSAGE automatique");
     etat = await etatHivernageDuClient(a, client.id);
-    assert.ok(etat?.factureQuiParle, "la facture qui parle d'arrosage n'a pas été lue");
-    assert.equal(ceQueLaFicheDit(etat!, etat!.factureQuiParle!)?.genre, "question-arrosage");
+    assert.equal(etat?.pieces.length, 1, "la facture qui parle d'arrosage n'a pas été lue");
+    assert.equal(etat!.pieces[0].piece, "facture");
+    assert.equal(ceQueLaFicheDit(etat!, etat!.pieces[0].jour)?.genre, "question-arrosage");
   });
 
   await cas("un contrat d'entretien ACCEPTÉ fait poser la question ; envoyé seulement, non", async () => {
@@ -178,6 +217,115 @@ async function main() {
     const relu = await getClient(a, client.id);
     assert.equal(relu?.arrosageAutomatique, true, "la réponse de B a touché le client de A");
     assert.equal(relu?.hiverneLe, null, "B a noté un hivernage chez A");
+  });
+
+  // ─── SA DEMANDE DU 26 DÉCEMBRE 2026 ──────────────────────────────────────
+  // *« lorsque je rédige un devis avec un arrosage automatique et que ce devis
+  // est accepté, qu'automatiquement tu enregistres que c'est un client qui a un
+  // arrosage automatique et donc potentiellement un hivernage, et que
+  // l'application me le propose d'elle-même en temps et en heure. »*
+
+  await cas("un devis accepté qui pose un arrosage automatique : l'arrosage est su, la fiche demande l'hivernage", async () => {
+    const client = await creerClient(a, { nom: "M. Perrin", telephone: "0601020304" });
+    await mettreAJourClient(a, client.id, { canalCommunication: "sms" });
+    await devisAccepte(a, client.id, "Fourniture et pose d'un arrosage automatique, 3 réseaux", "envoye");
+    let etat = await etatHivernageDuClient(a, client.id);
+    assert.equal(ceQueLaFicheDit(etat!, "2026-11-05"), null, "un devis envoyé, sans réponse, n'a rien dit");
+    await devisAccepte(a, client.id, "Fourniture et pose d'un arrosage automatique, 3 réseaux", "lien");
+    etat = await etatHivernageDuClient(a, client.id);
+    assert.deepEqual(ceQueLaFicheDit(etat!, "2026-07-16"), { genre: "question-hivernage" }, "accepté, il ne faut plus demander s'il a un arrosage");
+  });
+
+  await cas("en temps et en heure : dès le 1er novembre, la liste le propose, sans qu'il ait ouvert sa fiche", async () => {
+    const client = await creerClient(a, { nom: "Mme Vidal", telephone: "0601020305" });
+    await mettreAJourClient(a, client.id, { canalCommunication: "sms" });
+    await devisAccepte(a, client.id, "Création d'un ARROSAGE AUTOMATIQUE goutte à goutte", "lien");
+    const goutte = async (le: string) =>
+      (await listerFichesClients(a, new Date(`${le}T10:00:00Z`))).find((c) => c.id === client.id)?.aHiverner;
+    assert.equal(await goutte("2026-10-20"), false, "une goutte en octobre dirait « à hiverner » sur un réseau qui arrose");
+    assert.equal(await goutte("2026-11-03"), true, "le 3 novembre, la liste ne propose pas son hivernage");
+  });
+
+  await cas("une acceptation défaite emporte l'arrosage qu'elle disait, sans rien d'autre à défaire", async () => {
+    const client = await creerClient(a, { nom: "Mme Klein", telephone: "0601020307" });
+    await mettreAJourClient(a, client.id, { canalCommunication: "sms" });
+    const c = await devisAccepte(a, client.id, "Arrosage automatique, pelouse arrière", "lien");
+    assert.equal(ceQueLaFicheDit((await etatHivernageDuClient(a, client.id))!, "2026-11-05")?.genre, "question-hivernage");
+    await defaireLAcceptation(a, c.id, "refusee");
+    const etat = await etatHivernageDuClient(a, client.id);
+    assert.deepEqual(etat?.pieces, [], "le devis refusé parle encore d'arrosage");
+    assert.equal(ceQueLaFicheDit(etat!, "2026-11-05"), null);
+  });
+
+  await cas("un devis accepté qui dit seulement « arrosage » pose la question, il ne répond pas à sa place", async () => {
+    const client = await creerClient(a, { nom: "M. Dumas", telephone: "0601020308" });
+    await mettreAJourClient(a, client.id, { canalCommunication: "sms" });
+    await devisAccepte(a, client.id, "Plantation de trois érables et arrosage de reprise", "lien");
+    const dit = ceQueLaFicheDit((await etatHivernageDuClient(a, client.id))!, "2026-11-05");
+    assert.equal(dit?.genre, "question-arrosage");
+    assert.equal(dit?.genre === "question-arrosage" && dit.pourquoi, "Son devis du 3 mars parle d’arrosage.");
+  });
+
+  await cas("sa réponse se date, et son « Non » donné après le devis garde le dernier mot", async () => {
+    const client = await creerClient(a, { nom: "Mme Morel", telephone: "0601020309" });
+    await mettreAJourClient(a, client.id, { canalCommunication: "sms" });
+    await devisAccepte(a, client.id, "Arrosage automatique, 2 réseaux", "lien");
+    // Le devis est accepté le 3 mars (`MARDI`) ; sa réponse, aujourd'hui.
+    assert.equal(await repondreSurLArrosage(a, client.id, "arrosage", false), true);
+    let etat = await etatHivernageDuClient(a, client.id);
+    assert.ok(etat?.faits.arrosageReponduLe, "sa réponse n'a pas été datée");
+    assert.equal(ceQueLaFicheDit(etat!, "2026-11-05"), null, "son « Non » d'après le devis n'a pas été écouté");
+    // Ses coordonnées enregistrées sans la case (il n'y a pas touché) ne
+    // disent rien de son arrosage.
+    const jourDeSaReponse = etat!.faits.arrosageReponduLe;
+    await mettreAJourClient(a, client.id, { telephone: "0601020310" });
+    etat = await etatHivernageDuClient(a, client.id);
+    assert.equal(etat?.faits.arrosageAutomatique, false);
+    assert.equal(etat?.faits.arrosageReponduLe, jourDeSaReponse);
+    await mettreAJourClient(a, client.id, { arrosageAutomatique: true });
+    assert.equal((await etatHivernageDuClient(a, client.id))?.faits.arrosageAutomatique, true);
+  });
+
+  await cas("le titre d'un devis accepté parle aussi : « Arrosage automatique » sur des lignes de matériel", async () => {
+    const client = await creerClient(a, { nom: "M. Roux", telephone: "0601020312" });
+    await mettreAJourClient(a, client.id, { canalCommunication: "sms" });
+    await devisAccepte(a, client.id, "9 turbines et 2 électrovannes", "lien", "Arrosage automatique");
+    const etat = await etatHivernageDuClient(a, client.id);
+    assert.deepEqual(etat?.pieces, [{ piece: "devis", jour: "2026-03-03", dit: "arrosage-automatique" }]);
+    assert.equal(ceQueLaFicheDit(etat!, "2026-07-16")?.genre, "question-hivernage");
+    // Vos clients lit le titre par la même lecture, et le dit dès novembre.
+    const ligne = (await listerFichesClients(a, new Date("2026-11-03T10:00:00Z"))).find((c) => c.id === client.id);
+    assert.equal(ligne?.aHiverner, true, "la liste ne lit pas le titre que lit sa fiche");
+  });
+
+  // **Vos clients ne lit que les pièces qui RÉPONDENT** (`PIECES_QUI_REPONDENT`) :
+  // une facture qui nomme le réseau pose la question sur la fiche, et ne met
+  // pas de goutte. Les deux écrans disent la même chose de lui.
+  await cas("une facture qui nomme l'arrosage automatique pose la question sur sa fiche, sans goutte dans la liste", async () => {
+    const client = await creerClient(a, { nom: "Mme Carré", telephone: "0601020313" });
+    await mettreAJourClient(a, client.id, { canalCommunication: "sms" });
+    await factureEmise(a, client.id, "Remise en route de l'arrosage automatique");
+    const etat = await etatHivernageDuClient(a, client.id);
+    assert.equal(ceQueLaFicheDit(etat!, "2026-11-03")?.genre, "question-arrosage");
+    const ligne = (await listerFichesClients(a, new Date("2026-11-03T10:00:00Z"))).find((c) => c.id === client.id);
+    assert.equal(ligne?.aHiverner, false, "une goutte sur un client dont sa fiche ne sait pas s'il a un arrosage");
+  });
+
+  await cas("une autre entreprise ne voit pas l'arrosage que disent ses devis", async () => {
+    const client = await creerClient(a, { nom: "M. Fabre", telephone: "0601020311" });
+    await mettreAJourClient(a, client.id, { canalCommunication: "sms" });
+    await devisAccepte(a, client.id, "Arrosage automatique du potager", "lien");
+    assert.equal(await etatHivernageDuClient(b, client.id), null);
+    const chezB = (await listerFichesClients(b, new Date("2026-11-03T10:00:00Z"))).find((c) => c.id === client.id);
+    assert.equal(chezB, undefined, "le client de A paraît chez B");
+  });
+
+  await cas("le devis papier signé, saisi par le patron, vaut l'accord du lien", async () => {
+    const client = await creerClient(a, { nom: "M. Henry", telephone: "0601020306" });
+    await mettreAJourClient(a, client.id, { canalCommunication: "sms" });
+    await devisAccepte(a, client.id, "Arrosage automatique du jardin de devant", "papier");
+    const etat = await etatHivernageDuClient(a, client.id);
+    assert.deepEqual(ceQueLaFicheDit(etat!, "2026-11-05"), { genre: "question-hivernage" });
   });
 
   await pool.end();

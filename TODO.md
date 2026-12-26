@@ -2,6 +2,20 @@
 
 Trié le 26 décembre 2026 (`docs/lot-tri-du-todo.md`) : 410 entrées en sont sorties, 363 réglées et 47 vieux essais sans trace retirés sur son « Oui » (ses phrases qui n'étaient écrites nulle part ailleurs sont recopiées dans ce document) ; 208 autres, que le tri croit réglées mais qui portent un reste possible, sont restées, marquées « [tri du 26 décembre 2026 : réglé, sauf un reste à relire] ». Elles se relisent telles qu'elles étaient par `git show 553f026:TODO.md`, et un renvoi « `TODO.md` §… » d'un document plus ancien y trouve sa cible.
 
+## ⏳ LE DEVIS ACCEPTÉ QUI DIT « ARROSAGE AUTOMATIQUE » (26 décembre 2026) : CODÉ SUR `claude/laughing-gauss-tl77wv`, NIVEAU 3 ; SA BATTERIE ET `main` ATTENDENT SON GO
+
+`docs/lot-hivernage-devis-accepte.md`, `ARCHITECTURE.md` §771. Sa demande : un devis accepté avec un arrosage automatique enregistre le client, et l'hivernage se propose en temps et en heure.
+
+| | |
+|---|---|
+| à faire, sur son « oui » | `npm run verifier:avant-livraison` (niveau 3 : migration 0260), puis `main` |
+| à lui, à confirmer | la goutte paraît désormais en saison pour un hivernage **jamais demandé** (sa fiche pose alors « Vous faites son hivernage ? ») ; le 6 novembre, elle ne venait qu'avec les deux « Oui » |
+| à lui, s'il le veut | une facture qui écrit « arrosage automatique » compte-t-elle comme le devis accepté ? Aujourd'hui elle ne fait que poser la question (sa « B » du 6 novembre) |
+| à lui, s'il le veut | un rappel sur l'accueil au 1er novembre (« N arrosages à hiverner ») : aujourd'hui, la proposition vit dans Vos clients et sur la fiche ; il se dessine d'abord |
+| limites connues | un devis qui pose un réseau sans écrire « arrosage automatique » (« 9 turbines ») garde la question ; la porte plus visible est une planche (`appli/soignee/porte-de-l-hivernage.html`), pas encore codée |
+| vu en passant, rouge préexistant | `test-fiche-client-e2e`, « un nom de la liste ouvre sa fiche », rougit une fois sur deux à trois, **sur `main` propre aussi** (`04efa5e`, 1 sur 3, même message). Diagnostic posé le 26 décembre : à l'instant où l'écran d'attente part (`attendreLEcranAvecLAdresse`, `scripts/e2e-browser.ts`), le `<main>` du cadre (`CadreApplication.tsx`) est VIDE, ni attente ni fiche, et la fiche est là deux secondes plus tard. Pas reproduit en 20 essais hors de la suite (serveur de production, même geste). À trancher dans son lot : un écran blanc réel entre deux écrans, ou une attente du banc incomplète |
+| vu en passant, hors lot | enregistrer ses coordonnées range à part la civilité d'un nom qui la portait (« M. Faucher » du jeu de démo) : le titre de la fiche dit ensuite « Faucher » (`src/app/clients/[id]/page.tsx:231` affiche `nom` seul). Voulu ou non : pas vérifié |
+
 ## ⏳ VU PENDANT LE TRI DU 26 DÉCEMBRE 2026 : HORS DE TODO.md JUSQU'ICI, À CORRIGER DANS LEUR PROPRE LOT
 
 `docs/lot-tri-du-todo.md`, « Vu en passant ».

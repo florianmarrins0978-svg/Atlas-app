@@ -5,6 +5,8 @@ import { chantiers, clients } from "../db/schema";
 import type { Ctx } from "./context";
 import type { CiviliteClient } from "@/lib/civilite";
 import type { CanalClient } from "@/lib/canal-client";
+import { jourIso } from "@/lib/jour";
+import { saReponseSurLArrosage } from "./hivernage";
 import {
   rapprocherClient,
   complementsPourFiche,
@@ -347,8 +349,11 @@ export async function mettreAJourClient(
       .set({
         ...seulement(data, [
           "nom", "civilite", "telephone", "adresse", "email", "canalCommunication", "siret", "numeroTva", "codeService",
-          "arrosageAutomatique", "hivernageParNous",
+          "hivernageParNous",
         ]),
+        // Sa réponse sur l'arrosage se date du jour où il la donne : ses coordonnées ne
+        // l'envoient que s'il a touché la case (`saReponseSurLArrosage`).
+        ...(data.arrosageAutomatique !== undefined ? saReponseSurLArrosage(data.arrosageAutomatique, jourIso(new Date())) : {}),
         updatedAt: new Date(),
       })
       .where(

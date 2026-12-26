@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas — Le devis accepté qui dit « arrosage automatique », et la porte de l'hivernage</title>
+<style>
+  :root{
+    --ground:#f5f3ee; --surface:#faf9f5; --raised:#ece9e1;
+    --ink:#1c1c1a; --ink-soft:#4a4a44; --muted:#8a8578;
+    --accent:#2f3b2f; --alert:#b5562a; --line:rgba(28,28,26,0.13);
+    --serif:Georgia,'Times New Roman',serif;
+    --sans:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --ground:#161815; --surface:#1d201c; --raised:#252924;
+      --ink:#eae7df; --ink-soft:#c2bdb1; --muted:#948f83;
+      --accent:#9fbd82; --alert:#e0885a; --line:rgba(234,231,223,0.17);
+    }
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);
+    line-height:1.65;}
+  main{max-width:44rem;margin:0 auto;padding:2.5rem 1.2rem 5rem;}
+  h1,h2,h3,h4{font-family:var(--serif);font-weight:600;line-height:1.2;
+    text-wrap:balance;margin:2rem 0 0.6rem;scroll-margin-top:1rem;}
+  h1{font-size:2rem;margin-top:0;}
+  h2{font-size:1.5rem;padding-top:1.2rem;border-top:1px solid var(--line);}
+  h3{font-size:1.12rem;}
+  h4{font-size:1rem;}
+  p{margin:0 0 0.9rem;}
+  a{color:var(--accent);text-underline-offset:3px;}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px;}
+  ul,ol{margin:0 0 1rem;padding-left:1.3rem;}
+  li{margin-bottom:0.4rem;}
+  li::marker{color:var(--muted);}
+  /* Le sommaire : des cibles larges, confortables au doigt sur téléphone. */
+  ol li a{display:inline-block;padding:0.15rem 0;}
+  blockquote{margin:1rem 0;padding:0.85rem 1.05rem;background:var(--raised);
+    border-left:3px solid var(--accent);border-radius:0 10px 10px 0;color:var(--ink-soft);}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:0.87em;
+    background:var(--raised);padding:0.1rem 0.35rem;border-radius:5px;}
+  hr{border:0;border-top:1px solid var(--line);margin:2rem 0;}
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;
+    background:var(--surface);margin:0 0 1.2rem;}
+  table{border-collapse:collapse;width:100%;font-size:0.92rem;min-width:22rem;}
+  th,td{text-align:left;padding:0.55rem 0.8rem;border-bottom:1px solid var(--line);
+    vertical-align:top;}
+  th{font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;
+    color:var(--muted);white-space:nowrap;}
+  tr:last-child td{border-bottom:none;}
+  .retour{display:inline-block;font-size:0.76rem;color:var(--muted);
+    text-decoration:none;margin:-0.3rem 0 1rem;}
+  .retour:hover{color:var(--accent);text-decoration:underline;}
+</style>
+</head>
+<body>
+<main>
+<h1 id="le-devis-accepté-qui-dit--arrosage-automatique--et-la-porte-de-lhivernage">Le devis accepté qui dit « arrosage automatique », et la porte de l'hivernage</h1>
+<p><em>26 décembre 2026. Lot de code sur <code>claude/laughing-gauss-tl77wv</code>, niveau 3 (migration 0260) : sa batterie et <code>main</code> attendent son « oui ». La porte plus visible est une planche, publiée à part (<code>docs/lot-planche-porte-de-l-hivernage.md</code>).</em></p>
+<h2 id="le-verdict">Le verdict</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Ce qu'il a demandé</th>
+<th>Verdict</th>
+<th>Ce qui le fonde</th>
+</tr></thead><tbody>
+<tr>
+<td>une porte plus simple, plus visible, pour ajouter l'hivernage</td>
+<td><strong>dessinée, pas codée</strong> (<code>CLAUDE.md</code> §3 bis) : deux portes sur le vrai écran figé, A (un quatrième geste « Hivernage » à côté de « Dernier devis », « Nouveau devis », « Contrat d’entretien ») et B (une ligne « Ajouter son hivernage » sous son téléphone). À lui de choisir</td>
+<td><code>appli/soignee/porte-de-l-hivernage.html</code>, 23 gestes joués, aucun muet</td>
+</tr>
+<tr>
+<td>un devis accepté qui parle d'arrosage automatique enregistre que le client en a un</td>
+<td><strong>fait</strong>, par la lecture du devis accepté, ses lignes et son titre ; rien ne se recopie sur le client</td>
+<td><code>src/lib/hivernage.ts:145</code> (<code>sonArrosage</code>), <code>src/server/repositories/hivernage.ts:67</code> (<code>lireLesPiecesQuiParlent</code>)</td>
+</tr>
+<tr>
+<td>et l'application le propose d'elle-même, en temps et en heure</td>
+<td><strong>fait, sur deux écrans</strong> : du 1er novembre à la fin février, la goutte paraît à côté de son nom dans Vos clients, et sa fiche demande « Vous faites son hivernage ? » (en toute saison) puis montre « Arrosage à hiverner ». <strong>Pas sur l'accueil</strong> : à lui de dire s'il le veut</td>
+<td><code>src/lib/hivernage.ts:168</code> (<code>aHiverner</code>), <code>src/lib/hivernage.ts:257</code></td>
+</tr>
+<tr>
+<td>des tests qui le vérifient</td>
+<td><strong>faits</strong>, de sa porte d'entrée : le client signe sur son lien, puis sa fiche, ses coordonnées et Vos clients sont lus à l'écran</td>
+<td><code>scripts/test-hivernage-devis-accepte-e2e.ts</code> (9 cas), <code>scripts/test-hivernage-db.ts</code> (16), <code>scripts/test-hivernage.ts</code>, <code>scripts/test-migration-0260-base-habitee.ts</code> (6)</td>
+</tr>
+<tr>
+<td>pas de rustine, pas de doublon, la racine</td>
+<td><strong>une seule règle du texte, une seule règle de l'arrosage, une seule lecture des pièces</strong> ; la revue a trouvé onze oublis, tous traités plus bas</td>
+<td><code>scripts/test-pas-de-doublon.ts</code>, <code>scripts/test-pas-de-pansement.ts</code> : verts</td>
+</tr>
+</tbody></table></div>
+<p><strong>Ce qui change pour lui, à lui dire (sa règle du 6 novembre bouge)</strong> : jusqu'ici la goutte ne venait qu'avec ses deux « Oui ». Désormais, en saison, elle vient aussi pour un client dont l'arrosage est su et dont l'hivernage n'a jamais été demandé ; « Non » à « Vous faites son hivernage ? » la retire. La ligne « N arrosages à hiverner » de Vos clients les compte donc aussi.</p>
+<h2 id="ce-que-la-correction-a-supprimé">Ce que la correction a supprimé</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Supprimé</th>
+<th>Pourquoi</th>
+</tr></thead><tbody>
+<tr>
+<td><code>parleDArrosage</code> (<code>src/lib/hivernage.ts</code>), qui ne savait dire que « le mot y est »</td>
+<td>remplacé par <code>ceQueDitLeTexte</code>, deux degrés : « arrosage automatique » nomme le réseau, « arrosage » seul pose la question</td>
+</tr>
+<tr>
+<td>la goutte calculée sur les seules colonnes du client, dans Vos clients (<code>aHiverner(client, …)</code>)</td>
+<td>elle aurait contredit la fiche dès qu'un devis parle</td>
+</tr>
+<tr>
+<td>les lectures propres de <code>etatHivernageDuClient</code></td>
+<td>la fiche et Vos clients lisent les mêmes morceaux (<code>SES_REPONSES</code>, <code>lireLesPiecesQuiParlent</code>)</td>
+</tr>
+<tr>
+<td>le renvoi de la case « Arrosage automatique » à chaque enregistrement des coordonnées, et le <code>CASE</code> qui datait la réponse seulement si elle changeait</td>
+<td>la case se coche d'elle-même pour un devis accepté : renvoyée telle quelle, corriger un téléphone l'écrivait comme sa réponse (trouvaille 1 de la revue)</td>
+</tr>
+<tr>
+<td>une facture « arrosage automatique » qui répondait à sa place, écrite en cours de lot puis retirée</td>
+<td>sa « B » du 6 novembre : une facture pose la question (trouvaille 5)</td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-qui-a-été-fait-autrement-ou-refusé">Ce qui a été fait autrement, ou refusé</h2>
+<ul>
+<li><strong>Rien ne se recopie sur le client à l'acceptation.</strong> L'acceptation s'écrit par quatre chemins (le lien et ses branches, le papier) et se défait (<code>defaireLAcceptation</code>) ; une copie aurait demandé un crochet par chemin, un retrait à la défaite, et n'aurait rien dit des devis déjà acceptés. Le devis accepté EST la mémoire.</li>
+<li><strong>« Turbines », « électrovannes » ne sont pas lus.</strong> Ce serait deviner : un devis qui pose un réseau sans écrire « arrosage automatique » garde la question, comme avant.</li>
+<li><strong>Ses réponses d'avant reçoivent un plafond</strong> (le jour où 0260 passe), jamais un jour supposé : vrai comme borne, puisque son espace l'applique avant de servir le code qui date.</li>
+<li><strong>Vos clients ne lit que les devis acceptés</strong> (<code>PIECES_QUI_REPONDENT</code>) : la première version lisait pour elle toutes les lignes de factures, ses contrats et ses hivernages posés, sept allers vers la base sur l'écran dont il a dit la lenteur le 24 décembre. Un aller de plus, à la place.</li>
+<li><strong>La porte n'est pas codée</strong> : elle se dessine d'abord (<code>CLAUDE.md</code> §3 bis).</li>
+</ul>
+<h2 id="la-demande">La demande</h2>
+<blockquote>Je trouve que la manière d'ajouter un hivernage à un client est un peu compliquée. Il faut savoir qu'il faut cliquer sur modifier les coordonnées pour ensuite ajouter le contrat d'hivernage. Est-ce qu'on peut pas faire une porte plus simple, plus visible? Et je veux également que tu me fasses des tests pour vérifier que lorsque je rédige un devis avec un arrosage automatique et que ce devis est accepté, qu'automatiquement tu enregistres que c'est un client qui a un arrosage automatique et donc potentiellement un hivernage, et que l'application me le propose d'elle-même en temps et en heure. Je veux que tu vérifies également qu'il n'y a pas de rustine, pas de doublon et que tout est corrigé à la racine.</blockquote>
+<h2 id="les-inventaires">Les inventaires</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Liste</th>
+<th>Commande qui l'a tirée du code</th>
+<th>Nombre</th>
+</tr></thead><tbody>
+<tr>
+<td>fichiers du lot de code (la planche à part)</td>
+<td><code>git diff --name-only db0851c5b</code> et <code>git ls-files --others --exclude-standard</code>, sans <code>appli/</code></td>
+<td>22, ce document et sa page compris</td>
+</tr>
+<tr>
+<td>écrans atteints</td>
+<td><code>npm run niveau</code></td>
+<td>88 (le schéma) ; niveau 3</td>
+</tr>
+<tr>
+<td>écrans directement touchés</td>
+<td><code>git diff --name-only db0851c5b -- src/app</code></td>
+<td>3 : <code>/clients/[id]/coordonnees</code> (trois fichiers) ; <code>/clients</code> et <code>/clients/[id]</code> par leurs lecteurs</td>
+</tr>
+<tr>
+<td>ce qui lit la règle de l'arrosage</td>
+<td><code>git grep -n -E "sonArrosage\(|aHiverner\(|ceQueLaFicheDit\(" -- src</code></td>
+<td>3 hors de <code>src/lib/hivernage.ts</code> : <code>coordonnees/page.tsx:55</code>, <code>clients/[id]/page.tsx:175</code>, <code>fiche-client.ts:905</code> ; plus un homonyme sans rapport, <code>src/lib/urssaf/branchement.ts:165</code>, déjà sur <code>main</code></td>
+</tr>
+<tr>
+<td>ce qui lit les pièces</td>
+<td><code>git grep -n -E "lireLesPiecesQuiParlent\(|lireLesEtatsHivernage\(" -- src</code></td>
+<td>2 : la fiche (<code>hivernage.ts</code>) et Vos clients (<code>fiche-client.ts:696</code>)</td>
+</tr>
+<tr>
+<td>ce qui écrit <code>arrosage_automatique</code></td>
+<td><code>git grep -n "saReponseSurLArrosage(" -- src</code></td>
+<td>2 : <code>clients.ts:356</code>, <code>hivernage.ts</code> (<code>repondreSurLArrosage</code>)</td>
+</tr>
+<tr>
+<td>appelants de <code>mettreAJourClient</code></td>
+<td><code>git grep -n "mettreAJourClient(" -- src</code></td>
+<td>7 ; un seul passe l'arrosage (<code>git grep -n "arrosageAutomatique" -- src/app src/components</code>, hors coordonnées du client : 0)</td>
+</tr>
+<tr>
+<td>chemins qui écrivent une acceptation</td>
+<td><code>git grep -n -E 'reponse: "acceptee"' -- src/server</code></td>
+<td>4 : <code>envois-devis.ts:1291,1316,1402</code>, <code>pose-a-sa-place.ts:109</code> ; la lecture les prend tous par <code>envois_devis.reponse</code></td>
+</tr>
+<tr>
+<td>suites navigateur qui ouvrent ces écrans</td>
+<td><code>git grep -l -E "BASE\}/clients" -- 'scripts/*-e2e.ts'</code></td>
+<td>20, plus 7 qui y passent autrement (dont la neuve) : 27 jouées</td>
+</tr>
+<tr>
+<td>numéros de migration</td>
+<td><code>git ls-tree --name-only origin/main drizzle/</code>, et les 30 branches les plus récentes</td>
+<td>0259 en tête de <code>main</code>, aucune 026x ailleurs</td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-que-chaque-modification-peut-casser-ailleurs">Ce que chaque modification peut casser ailleurs</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Modification</th>
+<th>Le même défaut ailleurs</th>
+<th>Qui emploie ce qui a été touché</th>
+<th>Ce qui y a été joué (la suite, ou « pas vérifié »)</th>
+</tr></thead><tbody>
+<tr>
+<td>la règle du texte et de l'arrosage (<code>ceQueDitLeTexte</code>, <code>sonArrosage</code>, <code>PIECES_QUI_REPONDENT</code>)</td>
+<td><code>git grep -n -E "parleDArrosage|ILIKE.*arrosage" -- src</code> : 0 ; dans <code>scripts/</code>, <code>rappel-arrosage.mjs:54</code> a son propre <code>parleDArrosage</code>, le rappel de ses règles d'arrosage, sans rapport</td>
+<td><code>git grep -n -E "sonArrosage\(|aHiverner\(|ceQueLaFicheDit\(" -- src</code> : 3 écrans</td>
+<td><code>npx tsx scripts/test-hivernage.ts</code> vert ; deux mutations (la liste sans pièce, la facture qui répond) font rougir les bons cas de <code>test-hivernage-db.ts</code></td>
+</tr>
+<tr>
+<td>la lecture des pièces, scindée (<code>SES_REPONSES</code>, <code>lireLesPiecesQuiParlent</code>)</td>
+<td><code>git grep -n "arrosageAutomatique: clients" -- src</code> : la seule déclaration, <code>hivernage.ts:45</code></td>
+<td><code>git grep -n "lireLesPiecesQuiParlent(" -- src</code> : la fiche et Vos clients</td>
+<td><code>npx tsx scripts/test-hivernage-db.ts</code> : 16 sur 16, sous <code>atlas_app</code> ; la mutation du <code>"acceptee"</code> faisait rougir 5 cas sur 7 de la suite navigateur</td>
+</tr>
+<tr>
+<td>la migration 0260 (la colonne, et le plafond de ses réponses d'avant)</td>
+<td><code>grep -rn "FORCE ROW LEVEL SECURITY" drizzle/</code> : <code>clients</code> l'a, d'où la boucle par entreprise</td>
+<td><code>git grep -n "arrosageReponduLe" -- src</code> : 5 lignes, le schéma, la règle (<code>src/lib/hivernage.ts</code>), sa lecture et son écriture (<code>hivernage.ts</code>)</td>
+<td><code>npx tsx scripts/test-migration-0260-base-habitee.ts</code> : 6 sur 6, rouge sur le fichier d'avant (« M. Faucher : null »)</td>
+</tr>
+<tr>
+<td>les coordonnées n'envoient qu'une case touchée</td>
+<td><code>git grep -n "=== depart\." -- 'src/app/clients/[id]/coordonnees'</code> : les deux cases ; l'autre formulaire qui écrit le client (<code>chantiers/[id]/coordonnees</code>) ne porte pas l'arrosage</td>
+<td><code>git grep -n "mettreAJourClient(" -- src</code> : 7</td>
+<td><code>npm run test:e2e -- --seulement "hivernage-devis-accepte,modifier-client,coordonnees-depuis-accueil"</code> : verts ; l'ancien envoi remis fait rougir « corriger son téléphone… » (« true !== null »)</td>
+</tr>
+<tr>
+<td>la colonne au schéma (<code>schema.ts</code>)</td>
+<td><code>npx tsx scripts/etat-de-la-base.ts</code> à jouer sur son espace : pas vérifié ici</td>
+<td><code>npm run niveau</code> : 88 écrans</td>
+<td><code>npx tsc --noEmit</code> à 0 ; la batterie (niveau 3) attend son « oui »</td>
+</tr>
+<tr>
+<td>le mode d'emploi (<code>paysage.ts</code>)</td>
+<td><code>git grep -n "de novembre à février" -- src/lib/fiches-mode-emploi</code> : la phrase fausse de la revue, corrigée</td>
+<td><code>npx tsx scripts/test-mode-emploi.ts</code></td>
+<td><code>npx tsx scripts/test-mode-emploi.ts</code> : 39 sur 39</td>
+</tr>
+<tr>
+<td>la suite navigateur neuve</td>
+<td><code>git grep -n "h1\", { hasText" -- scripts/test-hivernage-devis-accepte-e2e.ts</code> : 0, la fiche se vise par le lien de ses coordonnées (§5 bis)</td>
+<td><code>git grep -l "test-hivernage-devis-accepte" -- scripts package.json</code> : 0, personne ne l'appelle ; le moteur des suites la prend par son nom en <code>-e2e.ts</code> (<code>scripts/run-e2e-tests.ts</code>)</td>
+<td><code>npm run test:e2e -- --seulement "hivernage-devis-accepte"</code> : 9 sur 9, deux fois</td>
+</tr>
+</tbody></table></div>
+<p>Et partout : <code>npx tsc --noEmit</code> à 0, ESLint à 0 sur les fichiers touchés, <code>test-pas-de-doublon</code>, <code>test-pas-de-pansement</code>, <code>test-pas-de-code-mort</code>, <code>test-couches</code>, <code>test-ecritures-declarees</code>, <code>test-chartes-lisibles</code> (17), <code>test-nom-cause</code>, <code>test-aucune-fleche</code>, <code>test-toujours-un-retour</code> (555 écrans), <code>test-todo-sans-titre-menteur</code> : verts.</p>
+<p><strong>Les 27 suites navigateur des écrans touchés</strong>, jouées sur le code final (<code>npm run test:e2e -- --seulement "…"</code>, la liste ci-dessus) : 26 vertes, 207 contrôles ; la 27e, <code>test-fiche-client-e2e</code>, rouge sur un seul cas, le rouge préexistant ci-dessous. Rejouée seule : verte une fois, rouge une fois.</p>
+<p><strong>Un rouge préexistant, vu en route</strong> : <code>test-fiche-client-e2e</code>, « un nom de la liste ouvre sa fiche », rougit une fois sur deux ou trois, <strong>et sur <code>main</code> propre aussi</strong> (<code>04efa5e</code>, 1 sur 3, le même message). Diagnostic : à l'instant où l'écran d'attente part, le <code>&lt;main&gt;</code> du cadre est vide, et la fiche arrive deux secondes plus tard. Inscrit dans <code>TODO.md</code>, à trancher dans son propre lot.</p>
+<h2 id="la-revue-indépendante">La revue indépendante</h2>
+<p>Le skill <code>revue-des-oublis</code>, une fois, sur le diff avant ce document. Onze trouvailles, toutes relues dans le code.</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Ce qu'elle a cherché</th>
+<th>Ce qu'elle a trouvé</th>
+<th>Ce que la session en a fait, et ce qu'elle a lu pour le dire</th>
+</tr></thead><tbody>
+<tr>
+<td>la demande phrase par phrase, et les appelants (<code>git grep -n -E 'mettreAJourClient\('</code>)</td>
+<td>1. les coordonnées renvoient la case cochée par le devis : corriger un téléphone écrit « oui » daté, et une acceptation défaite ne le retire plus</td>
+<td><strong>vraie, et c'était mon choix d'avant</strong> : corrigé à la racine, une case n'est envoyée que touchée (<code>SesCoordonnees.tsx:91</code>), le <code>CASE</code> retiré ; cas neuf dans la suite navigateur, rouge sur l'ancien envoi</td>
+</tr>
+<tr>
+<td><code>sed -n 142,145p scripts/test-hivernage.ts</code></td>
+<td>2. un « Non » d'avant 0260, sans jour, cache à jamais un devis accepté plus tard</td>
+<td><strong>vraie</strong> : 0260 donne aux réponses d'avant le jour où elle passe, un plafond vrai (<code>drizzle/0260_arrosage_repondu_le.sql</code>) ; <code>test-migration-0260-base-habitee.ts</code>, rouge sur l'ancien fichier</td>
+</tr>
+<tr>
+<td><code>grep -n 'titre: text("titre")' src/server/db/schema.ts</code></td>
+<td>3. le titre du devis n'est pas lu</td>
+<td><strong>vraie</strong> : lu avec ses lignes, en un aller (<code>hivernage.ts:67</code>) ; cas « le titre d'un devis accepté parle aussi », la liste comprise</td>
+</tr>
+<tr>
+<td><code>git grep -n -i -c 'hivern' -- src/app/page.tsx</code></td>
+<td>4. l'accueil ne propose rien : la proposition vit dans Vos clients et sur la fiche</td>
+<td><strong>vraie, et c'est son choix</strong> (un écran) : dit plus haut et dans <code>TODO.md</code>, rien de codé</td>
+</tr>
+<tr>
+<td><code>git diff --cached -- scripts/test-hivernage-db.ts</code></td>
+<td>5. une facture « arrosage automatique » répondait à sa place, et le libellé d'un test avait été changé pour le cacher</td>
+<td><strong>vraie</strong> : retiré, sa « B » rétablie (<code>PIECES_QUI_REPONDENT</code>, <code>src/lib/hivernage.ts:90</code>), le libellé d'origine remis, un cas neuf la tient</td>
+</tr>
+<tr>
+<td><code>sed -n 240,243p src/lib/hivernage.ts</code></td>
+<td>6. le mode d'emploi situait la seconde question en saison seulement</td>
+<td><strong>vraie</strong> : corrigé (<code>paysage.ts</code>), <code>test-mode-emploi.ts</code> 39 sur 39</td>
+</tr>
+<tr>
+<td><code>git grep -n 'parleDArrosage' -- '*.md'</code></td>
+<td>7. <code>ARCHITECTURE.md</code> §561 cite une fonction retirée et deux règles changées ; pas de paragraphe neuf</td>
+<td><strong>vraie</strong> : §561 annoté, §771 écrit ; <code>git grep -n 'parleDArrosage' -- ARCHITECTURE.md</code> ne rend plus rien</td>
+</tr>
+<tr>
+<td><code>git status --porcelain</code></td>
+<td>8. ni CHANGELOG, ni TODO, ni HANDOVER, ni document de retour</td>
+<td><strong>vraie</strong> : écrits (<code>HANDOVER.md</code>, le piège des trois états)</td>
+</tr>
+<tr>
+<td><code>git grep -n -E 'sonArrosage|aHiverner\(' -- src/app/planning</code></td>
+<td>9. un commentaire disait que le planning lit la règle</td>
+<td><strong>vraie</strong> : la liste des lecteurs vient d'une commande, écrite dans le commentaire (<code>src/lib/hivernage.ts:135</code>)</td>
+</tr>
+<tr>
+<td><code>grep -n 'eq(piecesImportees.statut, "rangee")' src/server/repositories/hivernage.ts</code></td>
+<td>10. <code>docs/lot-supprimer-une-piece-importee.md:101</code> vise une ligne qui a bougé</td>
+<td><strong>vraie</strong> : renvoi porté à <code>src/server/repositories/hivernage.ts:119</code>, la ligne que rend la même commande après la scission, page régénérée</td>
+</tr>
+<tr>
+<td><code>sed -n 153,159p src/lib/hivernage.ts</code></td>
+<td>11. la planche promettait une goutte qu'un seul « Oui » ne donne pas</td>
+<td><strong>vraie</strong> : le « Oui » de la porte note les deux faits, dit dans <code>composer.mjs</code> et dans sa phrase (« Noté : son arrosage automatique et son hivernage. »)</td>
+</tr>
+<tr>
+<td>ce qu'elle n'a pas pu vérifier</td>
+<td>les trois écrans et la planche ; les suites ; le poids de <code>lireLesEtatsHivernage</code> sur Vos clients ; combien de « Non » sans jour chez lui</td>
+<td>écrans vus (<code>npm run voir</code> sur une fiche au devis accepté, et <code>/clients</code>), planche parcourue (23 gestes, aucun muet) ; suites jouées, chiffres plus haut ; <strong>le poids était un vrai défaut</strong> : sept allers de plus sur Vos clients, ramenés à un (<code>fiche-client.ts:696</code>) ; le nombre de « Non » se lit chez lui : <code>SELECT count(*) FROM clients WHERE arrosage_automatique = false</code></td>
+</tr>
+</tbody></table></div>
+<h2 id="la-mesure">La mesure</h2>
+<ul>
+<li>trouvé par la revue : 11</li>
+<li>trouvé par le patron après livraison : 0</li>
+</ul>
+<h2 id="ce-qui-reste-ouvert">Ce qui reste ouvert</h2>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th>Qui</th>
+</tr></thead><tbody>
+<tr>
+<td>la batterie (niveau 3, <code>npm run verifier:avant-livraison</code>), puis <code>main</code></td>
+<td>lui, son « oui »</td>
+</tr>
+<tr>
+<td>la porte : A, B, ou rien</td>
+<td>lui, sur la planche</td>
+</tr>
+<tr>
+<td>la goutte pour un hivernage jamais demandé (sa règle du 6 novembre bouge)</td>
+<td>lui, à confirmer</td>
+</tr>
+<tr>
+<td>une facture « arrosage automatique » vaut-elle le devis accepté ? Une ligne à changer (<code>PIECES_QUI_REPONDENT</code>)</td>
+<td>lui</td>
+</tr>
+<tr>
+<td>un rappel sur l'accueil au 1er novembre</td>
+<td>lui ; il se dessine d'abord</td>
+</tr>
+<tr>
+<td>le rouge intermittent de <code>test-fiche-client-e2e</code>, préexistant</td>
+<td>une session, son propre lot (<code>TODO.md</code>)</td>
+</tr>
+<tr>
+<td>enregistrer ses coordonnées range à part la civilité d'un nom qui la portait (« M. Faucher » du jeu de démo devient « Faucher » au titre) : voulu ou non, pas vérifié</td>
+<td>une session, à lire avant d'y toucher</td>
+</tr>
+</tbody></table></div>
+</main>
+</body>
+</html>

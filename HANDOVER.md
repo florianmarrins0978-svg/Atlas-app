@@ -1029,8 +1029,10 @@ claude/app-sur-ordinateur »), pas le téléphone. `TODO.md` le porte.
 quelle sur un fait nullable (`clients.arrosage_automatique`), elle écrivait
 « non » à chaque enregistrement de « Modifier ses coordonnées », même pour
 corriger un téléphone, et la question de la fiche disparaissait pour toujours.
-L'écran garde donc trois états (`SesCoordonnees.tsx`) et rend NULL tant qu'on
-n'a pas touché la case. **Et la goutte se lit à la MARQUE du chantier**
+L'écran garde donc trois états (`SesCoordonnees.tsx`), et depuis le
+26 décembre 2026 il n'envoie une case que si on l'a touchée : la case de
+l'arrosage se coche d'elle-même pour un devis accepté qui le nomme
+(`sonArrosage`), et la renvoyer l'écrivait comme sa réponse. **Et la goutte se lit à la MARQUE du chantier**
 (`chantiers.nature`), jamais à son libellé, que le patron réécrit.
 
 ## UNE NOTE SANS RÉSEAU (6 novembre 2026), sur `lot/note-sans-reseau`, pas sur `main`
