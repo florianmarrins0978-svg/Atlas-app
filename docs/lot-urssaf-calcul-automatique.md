@@ -162,11 +162,38 @@ un logiciel à part), et toute déclaration envoyée sans un geste de l'artisan
    la franchise, ou une rubrique « Urssaf » dans Mon entreprise. La planche
    montrera les trois.
 
+## La demande d'accès, commencée le 26 décembre 2026
+
+La demande passe par **DataPass** (`datapass.api.gouv.fr/demandes/api_declaration_auto_entrepreneur/nouveau`),
+où mène la carte de l'API dans le catalogue du portail de l'Urssaf (« Accès
+restreint »). Sa photo de 19 h 55, page « Vérifier votre éligibilité », case
+« Une entreprise ou une association », dit mot pour mot :
+
+- « Si vous êtes éditeur application mobile/éditeur de service web et agissez
+  ou comptez agir pour le compte de vos clients en qualité de tiers déclarant,
+  vous pouvez remplir une demande d'habilitation à l'API vous-même pour
+  l'entité que vous représentez » ;
+- « Si vous êtes tiers déclarant, vous êtes éligible. Pour remplir votre
+  demande, vous aurez besoin de votre attestation fiscale et de votre
+  attestation sociale » ;
+- refusés : « Les éditeurs de logiciel de paie » et « Les auto-entrepreneurs
+  […] Même si l'API Tierce Déclaration concerne les auto-entrepreneurs, elle
+  ne vous est pas directement destinée ».
+
+Les deux pièces : l'attestation de régularité fiscale (espace professionnel
+sur impots.gouv.fr) et l'attestation de vigilance (son espace sur
+autoentrepreneur.urssaf.fr). Le texte de présentation du projet qui lui a été
+proposé dit : logiciel de gestion pour artisans ; déclaration et paiement sur
+mandat explicite et révocable ; chiffre d'affaires tiré des encaissements,
+ventilé par activité ; chaque déclaration vue et validée avant l'envoi ;
+opérations utilisées : éligibilité et périodicité, mandat, estimation,
+déclaration, télépaiement.
+
 ## Ce qui reste ouvert
 
 | Point | Pourquoi | Qui le tranche |
 |---|---|---|
-| un **éditeur de logiciel** comme Cause est-il accepté au même titre qu'une plateforme ? | data.gouv.fr nomme les éditeurs, le site de l'Urssaf ne parle que des « plateformes de services en ligne éligibles », et Abby, éditeur, le fait ; le portail de l'API répondait 503 le 19 décembre | l'Urssaf, à la souscription |
+| ~~un **éditeur de logiciel** comme Cause est-il accepté au même titre qu'une plateforme ?~~ **Oui, d'après la page d'éligibilité** (26 décembre, ci-dessous). Reste : une micro-entreprise éditrice passe-t-elle l'instruction ? | la même page écarte « les auto-entrepreneurs », en visant celui qui voudrait déclarer pour lui-même ; Cause est éditeur ET micro-entreprise | l'Urssaf, à l'instruction du dossier |
 | la fourniture d'un paysagiste (végétaux, pavés, gravier) se déclare-t-elle en vente **à l'Urssaf** ? | le BOFiP le dit pour l'impôt ; les guides l'étendent à l'Urssaf ; aucun texte de l'Urssaf lu ne le dit en ces termes | une question écrite à l'Urssaf avant de coder le point 3 |
 | un artisan qui travaille aussi par une plateforme (qui prélève ses cotisations depuis le 1er janvier 2027) peut-il avoir Cause comme tiers déclarant ? | « un seul tiers déclarant actif » | l'Urssaf, à la souscription |
 | la méthode exacte d'Abby pour ventiler | leur page dit « distinction automatique » sans la décrire | un essai de leur offre (14 jours gratuits), si tu veux le savoir |
