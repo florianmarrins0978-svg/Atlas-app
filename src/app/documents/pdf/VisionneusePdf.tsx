@@ -10,7 +10,7 @@ import type { PDFPageProxy } from "pdfjs-dist";
 import type { ElementTrace } from "@/server/pdf/document-commun";
 import { PIXELS_MAX_PAR_TOILE, definitionDeLaToile } from "@/lib/zoom-du-document";
 import { bandesDeLaCapture, type Bandes } from "@/lib/bandes-d-une-capture";
-import { bandesDuPapier, morceauxDuTexte, type BandeSurlignee } from "@/lib/surligner-le-papier";
+import { bandesDeLaPage, type BandeSurlignee } from "@/lib/surligner-le-papier";
 import type { Surlignage } from "@/lib/visionneuse-pdf";
 import {
   ajouterUnEspaceAction,
@@ -181,12 +181,6 @@ async function photoDuDocument(blob: Blob): Promise<{ adresse: string; cadre: HT
  */
 const ASTUCE_COMPRISE = "atlas:astuce-saut-de-page";
 
-/** La taille de la page en points PDF, celle où le texte se lit. */
-function taillePdf(page: PDFPageProxy): { largeur: number; hauteur: number } {
-  const v = page.getViewport({ scale: 1 });
-  return { largeur: v.width, hauteur: v.height };
-}
-
 function astuceDejaComprise(): boolean {
   try {
     return window.localStorage.getItem(ASTUCE_COMPRISE) === "1";
@@ -302,7 +296,7 @@ export default function VisionneusePdf({
         await page.render({ canvas: toile, viewport: vue }).promise;
         if (abandonne) return;
         lesToiles.push({ toile, page, largeur });
-        const surlignees = aSurligner ? bandesDuPapier(morceauxDuTexte((await page.getTextContent()).items), aSurligner.split("\n"), taillePdf(page)) : [];
+        const surlignees = aSurligner ? await bandesDeLaPage(page, aSurligner.split("\n")) : [];
         if (abandonne) return;
         // Entre deux pages, la place d'un saut posé ; sur la page, celle des
         // lignes à toucher. Les deux reçoivent ce que React y dessine.
@@ -321,12 +315,6 @@ export default function VisionneusePdf({
         lue = r.ok ? ((await r.json()) as MiseEnPageLue) : null;
       }
       if (abandonne) return;
-      // Rien de trouvé sur le papier se dit : le surligné s'éteindrait sans
-      // quoi en silence, au premier libellé changé. Un seul absent ne dit
-      // rien : le total porte l'un de ses deux noms (`surlignageDeLaPiece`).
-      if (aSurligner && peintes.every((f) => f.surlignees.length === 0)) {
-        console.warn(`[visionneuse] rien à surligner sur le papier : ${aSurligner.split("\n").join(", ")}`);
-      }
       conteneur.replaceChildren(morceaux);
       toiles.current = lesToiles;
       setFeuilles(peintes);
@@ -499,6 +487,15 @@ export default function VisionneusePdf({
       {surligner?.note && etat === "peint" && (
         <p data-atlas="compte-dans-la-periode" className="mb-3 text-[14px]" style={{ color: colors.inkSoft }}>
           {surligner.note}
+        </p>
+      )}
+      {/* Rien de trouvé sur le papier se dit : une facture archivée sous
+          d'autres libellés s'ouvrirait sinon blanche, sans un mot. Un seul
+          absent ne dit rien : le total porte l'un de ses deux noms
+          (`surlignageDeLaPiece`). */}
+      {aSurligner && etat === "peint" && feuilles.every((f) => f.surlignees.length === 0) && (
+        <p data-atlas="rien-a-surligner" className="mb-3 text-[14px]" style={{ color: colors.inkSoft }}>
+          Lignes à surligner introuvables sur ce papier.
         </p>
       )}
       <ZoomDuDocument

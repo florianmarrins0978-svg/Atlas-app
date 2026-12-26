@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas — TVA collectée : une ligne par facture, et la facture qui s'ouvre surlignée (26 décembre 2026)</title>
+<style>
+  :root{
+    --ground:#f5f3ee; --surface:#faf9f5; --raised:#ece9e1;
+    --ink:#1c1c1a; --ink-soft:#4a4a44; --muted:#8a8578;
+    --accent:#2f3b2f; --alert:#b5562a; --line:rgba(28,28,26,0.13);
+    --serif:Georgia,'Times New Roman',serif;
+    --sans:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --ground:#161815; --surface:#1d201c; --raised:#252924;
+      --ink:#eae7df; --ink-soft:#c2bdb1; --muted:#948f83;
+      --accent:#9fbd82; --alert:#e0885a; --line:rgba(234,231,223,0.17);
+    }
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);
+    line-height:1.65;}
+  main{max-width:44rem;margin:0 auto;padding:2.5rem 1.2rem 5rem;}
+  h1,h2,h3,h4{font-family:var(--serif);font-weight:600;line-height:1.2;
+    text-wrap:balance;margin:2rem 0 0.6rem;scroll-margin-top:1rem;}
+  h1{font-size:2rem;margin-top:0;}
+  h2{font-size:1.5rem;padding-top:1.2rem;border-top:1px solid var(--line);}
+  h3{font-size:1.12rem;}
+  h4{font-size:1rem;}
+  p{margin:0 0 0.9rem;}
+  a{color:var(--accent);text-underline-offset:3px;}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px;}
+  ul,ol{margin:0 0 1rem;padding-left:1.3rem;}
+  li{margin-bottom:0.4rem;}
+  li::marker{color:var(--muted);}
+  /* Le sommaire : des cibles larges, confortables au doigt sur téléphone. */
+  ol li a{display:inline-block;padding:0.15rem 0;}
+  blockquote{margin:1rem 0;padding:0.85rem 1.05rem;background:var(--raised);
+    border-left:3px solid var(--accent);border-radius:0 10px 10px 0;color:var(--ink-soft);}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:0.87em;
+    background:var(--raised);padding:0.1rem 0.35rem;border-radius:5px;}
+  hr{border:0;border-top:1px solid var(--line);margin:2rem 0;}
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;
+    background:var(--surface);margin:0 0 1.2rem;}
+  table{border-collapse:collapse;width:100%;font-size:0.92rem;min-width:22rem;}
+  th,td{text-align:left;padding:0.55rem 0.8rem;border-bottom:1px solid var(--line);
+    vertical-align:top;}
+  th{font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;
+    color:var(--muted);white-space:nowrap;}
+  tr:last-child td{border-bottom:none;}
+  .retour{display:inline-block;font-size:0.76rem;color:var(--muted);
+    text-decoration:none;margin:-0.3rem 0 1rem;}
+  .retour:hover{color:var(--accent);text-decoration:underline;}
+</style>
+</head>
+<body>
+<main>
+<h1 id="tva-collectée--une-ligne-par-facture-et-la-facture-qui-souvre-surlignée-26-décembre-2026">TVA collectée : une ligne par facture, et la facture qui s'ouvre surlignée (26 décembre 2026)</h1>
+<p>La planche A qu'il a choisie (<code>appli/soignee/tva-collectee-par-facture.html</code>), codée. Le document de la planche : <code>docs/lot-planche-tva-collectee-par-facture.md</code>.</p>
+<h2 id="le-verdict">Le verdict</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Point</th>
+<th>Verdict</th>
+<th>Ce qui le fonde</th>
+</tr></thead><tbody>
+<tr>
+<td>une facture payée en trois fois tient UNE ligne sur « TVA collectée »</td>
+<td><strong>fait</strong></td>
+<td><code>regrouperParPiece</code> (<code>src/lib/tva-par-taux.ts</code>) range les lignes du relevé par pièce ; <code>piecesDuReleve</code> (<code>src/server/repositories/factures.ts</code>) en fait les pièces de la page ; vu à l'écran : Roux F2026-000003, « 3 règlements, du 21/12 au 23/12 », une ligne</td>
+</tr>
+<tr>
+<td>la liste « Vos factures » de Ma TVA aussi</td>
+<td><strong>fait</strong></td>
+<td>la planche l'annonçait (« le lot de code la passera par facture comme la page, sauf s'il préfère la retirer ») ; mêmes pièces, même facture ouverte surlignée (<code>src/app/termines/tva/page.tsx</code>, <code>piece-du-releve.ts</code>) ; « Règlements encaissés » quand il y en a plusieurs</td>
+</tr>
+<tr>
+<td>ses taux sont ceux que la facture imprime</td>
+<td><strong>fait, au centime</strong></td>
+<td>la pièce se répartit une seule fois entre ses taux : 480 € et 80 € à 20 %, 594 € et 30,97 € à 5,5 %, les chiffres du papier (<code>test-tva-par-taux.ts</code>, <code>test-tva-par-taux-db.ts</code>, vu à l'écran)</td>
+</tr>
+<tr>
+<td>le total ne change pas</td>
+<td><strong>vrai</strong></td>
+<td>le relevé de Ma TVA est lu tel quel, une fois (<code>tvaDeLaPeriode</code>), seules ses lignes se regroupent : 2 053,00 € et 253,30 €, avant comme après ; <code>test-tva-par-taux-db.ts</code> le vérifie contre <code>releveTvaCollectee</code></td>
+</tr>
+<tr>
+<td>toucher la facture l'ouvre, ses lignes de TVA surlignées</td>
+<td><strong>fait</strong></td>
+<td>la place se lit dans le PDF servi par pdf.js (<code>bandesDeLaPage</code>, <code>src/lib/surligner-le-papier.ts</code>), posée sur la feuille par la visionneuse (<code>src/app/documents/pdf/VisionneusePdf.tsx</code>) ; soldée : « TVA 20 % », « TVA 5,5 % », « Total TTC » ; vu à l'écran</td>
+</tr>
+<tr>
+<td>payée en partie : seule la TVA se surligne, une note dit l'encaissé</td>
+<td><strong>fait</strong></td>
+<td><code>surlignageDeLaPiece</code> ; la note « Encaissé en décembre : 529,35 € sur 1 074,00 € » au-dessus de la facture ; vu à l'écran</td>
+</tr>
+<tr>
+<td>sous chacune des 18 typographies proposées</td>
+<td><strong>fait, après correction</strong></td>
+<td>sous Cousine, pdf.js rend « TVA 20 % » en trois morceaux et rien ne se surlignait ; le libellé se lit désormais sur la rangée (<code>bandesDuPapier</code>) ; <code>test-surligner-le-papier.ts</code> compose la facture sous les 18</td>
+</tr>
+<tr>
+<td>un papier qui ne porte pas les libellés</td>
+<td><strong>le dit à l'écran</strong></td>
+<td>« Lignes à surligner introuvables sur ce papier. » (<code>rien-a-surligner</code>) au lieu d'une facture blanche sans un mot</td>
+</tr>
+<tr>
+<td>la flèche ramène à la page</td>
+<td><strong>vrai</strong></td>
+<td><code>test-tva-collectee-par-facture-e2e.ts</code>, troisième cas</td>
+</tr>
+<tr>
+<td>un avoir ou un acompte sur devis</td>
+<td><strong>pièces à part, qui ne s'ouvrent pas sur la facture</strong></td>
+<td><code>ttcDeLaFacture</code> nul pour eux ; un avoir garde son taux (poids pris en positif)</td>
+</tr>
+<tr>
+<td>l'acompte de 100 € réparti sur deux taux (sa question)</td>
+<td><strong>le prorata reste</strong></td>
+<td>répondu dans le fil : chaque opération à son taux, ventilation « économiquement réaliste » (BOFiP TVA-DECLA-30-10-20) ; un seul taux serait arbitraire. La règle n'a pas bougé (<code>partsDesReglements</code>, <code>src/lib/exigibilite-tva.ts</code>) ; la ligne par facture règle ce qui le perdait : une facture payée dans le mois montre ses taux exacts</td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-que-la-correction-a-supprimé">Ce que la correction a supprimé</h2>
+<ul>
+<li>La ligne par règlement de « TVA collectée » ET de la liste de Ma TVA, avec leurs deux clés recomposées à l'écran (<code>${factureId}|${date}|${ttc}|${i}</code> et <code>${numero}|${date}|${ttc}|${i}</code>) : la pièce porte sa clé (<code>cle</code>) et ses jours (<code>premierJour</code>, <code>dernierJour</code>), écrits une fois dans la règle.</li>
+<li>Le <code>&lt;tr&gt;</code> par taux de <code>TableauCalculette</code>, avec le <code>paddingTop: 0</code> qui collait la seconde part sous la première : les taux d'une pièce s'empilent dans une grille aux colonnes du tableau, <code>LARGEURS</code> tenant les deux.</li>
+<li>La seconde lecture du relevé : <code>releveTvaCollecteeParTaux</code> relisait <code>releveTvaCollectee</code>, et la page collectée recomposait elle-même la TVA de la période (<code>tvaDesAchats</code> puis <code>tvaCollectee</code>). Les deux écrans passent par <code>tvaDeLaPeriode</code>, puis <code>piecesDuReleve</code> sur le relevé déjà lu.</li>
+<li>Trois libellés du papier écrits en dur : « TVA x % » et « Total TTC » dans <code>document-commun.ts</code>, « Total à payer » deux fois dans <code>facture-pdf.ts</code> et une fois dans <code>devis-pdf.ts</code>. Une seule écriture désormais (<code>src/lib/lignes-du-papier.ts</code>), que le papier imprime et que le surligné cherche. Le papier imprime les mêmes lettres qu'avant.</li>
+<li>La taille de la page lue à part dans la visionneuse (<code>taillePdf</code>) et dans la suite : une seule lecture, <code>bandesDeLaPage</code>.</li>
+<li>Le calcul du nom de la période écrit deux fois (<code>libelleCourt</code> et la phrase de la note) : <code>nomDeLaPeriode</code>.</li>
+<li>Le <code>console.warn</code> quand rien n'est trouvé : l'écran le dit.</li>
+<li>Le choix « le » ou « du … au … » écrit dans la page collectée seule : <code>joursDeLaPiece</code>, pour les deux écrans.</li>
+</ul>
+<h2 id="ce-qui-a-été-fait-autrement-et-pourquoi">Ce qui a été fait autrement, et pourquoi</h2>
+<ul>
+<li><strong>La note dit « Encaissé », la planche disait « Reçu ».</strong> Le même mot que la colonne de la page (« Encaissé », « Facturé » aux débits) : la facture dit ce que la page disait, et aux débits « reçu » serait faux.</li>
+<li><strong>Le total se cherche sous ses deux noms</strong>, « Total TTC » et « Total à payer » : une facture archivée a pu être émise sous un autre régime que celui du jour (le papier lit le régime de l'entreprise au moment où il se compose, <code>factures.ts:2335</code>). Un seul des deux est sur la feuille.</li>
+<li><strong>Deux essais écartés pour empiler les taux</strong>, vus à l'écran : la case du nom étendue sur les rangées des taux (<code>rowSpan</code>) écartait les taux pour suivre la hauteur du nom ; une rangée de remplissage n'y changeait rien. La grille garde l'écart de 6 px de la planche.</li>
+<li><strong>Deux défauts de ma première règle, trouvés en relisant, corrigés avant tout essai</strong> : additionner les catégories de chaque ligne pesait un petit règlement comme la facture entière (chaque ligne apporte désormais sa part de chaque taux, sans arrondi) ; un avoir seul, en négatif, perdait son taux. Un cas pur pour chacun, vu rouge sans sa correction.</li>
+<li><strong>Un défaut vu en regardant Ma TVA, corrigé</strong> : deux règlements du même jour s'y lisaient « 2 règlements, du jeudi 17 décembre ». La page collectée écrivait déjà « le 17/12 » ; la règle vit désormais à un seul endroit pour les deux (<code>joursDeLaPiece</code>), et la suite navigateur la tient.</li>
+<li><strong>Ma TVA garde son compte de règlements</strong> en tête de la liste (« 7 règlements » au-dessus de 3 lignes) : il reste vrai, et la place ne change pas.</li>
+<li><strong>Les lignes partagées par les deux écrans</strong> (le lien, le mot du montant) vivent dans <code>src/app/termines/tva/piece-du-releve.ts</code>, à côté de <code>piece-de-la-correction.ts</code> qui fait de même pour les corrections : la note emploie <code>periodeDansLaPhrase</code>, qui vit dans <code>src/server/</code>, et <code>src/lib/</code> ne peut pas y remonter (<code>CLAUDE.md</code> §4 sexies).</li>
+</ul>
+<h2 id="la-demande">La demande</h2>
+<p>Sa capture de la page « TVA collectée » de décembre, puis :</p>
+<blockquote>Là, à cet endroit-là, c'est hyper brouillon. On sait pas trop comment ça se passe. Parce qu'en fait, là, il y a des TVA qui sont liés à des acomptes. Je pense qu'on peut faire plus simple. Et qu'il faut faire plus simple. Donc, va vérifier. Je veux pas de rustine, pas de doublon et tout corriger à la racine. Et tu me fais des tests en base pour être sûr que ça fonctionne bien et que ça ne casse rien ailleurs.</blockquote>
+<blockquote>Et lorsque je clique sur, par exemple, Ludovic, facture, nanana, ce qui serait bien, c'est que ça ouvre du coup la facture avec la ligne surlignée de ce qui correspond à l'encaissé et à la TVA.</blockquote>
+<blockquote>Ok pour la À</blockquote>
+<blockquote>Par contre, j'ai l'impression qu'avant, quand par exemple un acompte était payé ou un acompte de 100 € par exemple, et qu'il y avait plusieurs TVA, et l'application pouvait prendre 70 € d'une TVA à 20 et 30 € d'une TVA à 10. Mais je trouve qu'en faisant comme ça, on se perd. Il faudrait que ça fasse 100 € de la même TVA par exemple. Je sais pas ce que t'en penses. Va vérifier et dis-moi ce que t'en penses.</blockquote>
+<h2 id="les-inventaires">Les inventaires</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Liste</th>
+<th>Commande qui l'a tirée du code</th>
+<th>Nombre</th>
+</tr></thead><tbody>
+<tr>
+<td>fichiers du lot</td>
+<td><code>git diff --name-only origin/main</code> plus les nouveaux (<code>git status --short | grep '^??'</code>)</td>
+<td>28 (avant la page du document)</td>
+</tr>
+<tr>
+<td>fichiers de code du lot</td>
+<td>la même, sous <code>src</code> et <code>scripts</code></td>
+<td>21</td>
+</tr>
+<tr>
+<td>écrans atteints</td>
+<td><code>npm run niveau</code></td>
+<td>88</td>
+</tr>
+<tr>
+<td>appelants de <code>piecesDuReleve</code></td>
+<td><code>grep -rlw piecesDuReleve src scripts</code> (hors <code>factures.ts</code>)</td>
+<td>4</td>
+</tr>
+<tr>
+<td>appelants de <code>lienDeLaPiece</code> et <code>joursDeLaPiece</code></td>
+<td><code>grep -rlw "lienDeLaPiece|joursDeLaPiece" src scripts</code> (hors leur fichier)</td>
+<td>2</td>
+</tr>
+<tr>
+<td>appelants de <code>bandesDeLaPage</code></td>
+<td><code>grep -rlw bandesDeLaPage src scripts</code> (hors son fichier)</td>
+<td>2</td>
+</tr>
+<tr>
+<td>fichiers qui emploient <code>TableauCalculette</code></td>
+<td><code>grep -rlw TableauCalculette src/app</code> (hors lui-même) : deux pages et un type</td>
+<td>3</td>
+</tr>
+<tr>
+<td>appelants de <code>visionneuseDeLaFacture</code></td>
+<td><code>grep -rlw visionneuseDeLaFacture src scripts</code> (hors son fichier)</td>
+<td>4</td>
+</tr>
+<tr>
+<td>appelants de <code>adresseDeLaVisionneuse</code></td>
+<td><code>grep -rlw adresseDeLaVisionneuse src scripts</code></td>
+<td>21</td>
+</tr>
+<tr>
+<td>typographies proposées</td>
+<td><code>TYPOGRAPHIES</code> (<code>src/lib/allure-documents.ts</code>), comptées par la suite</td>
+<td>18</td>
+</tr>
+<tr>
+<td>suites navigateur des écrans touchés</td>
+<td><code>ls scripts/*-e2e.ts | xargs grep -ln "termines/tva|page-pdf|documents/pdf|ligne-calculette|preuve-collectee"</code>, plus <code>test-devis-facture-a-l-encre-e2e</code> (appelle <code>visionneuseDeLaFacture</code>)</td>
+<td>32</td>
+</tr>
+<tr>
+<td>« Total à payer » encore écrit en dur</td>
+<td><code>grep -rn '"Total à payer"' src --include=<em>.ts --include=</em>.tsx</code></td>
+<td>9 lignes : 7 sur 6 écrans, <code>lignes-du-papier.ts</code>, <code>fiches-mode-emploi/devis.ts</code></td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-que-chaque-modification-peut-casser-ailleurs">Ce que chaque modification peut casser ailleurs</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Modification</th>
+<th>Le même défaut ailleurs</th>
+<th>Qui emploie ce qui a été touché</th>
+<th>Ce qui y a été joué (la suite, ou « pas vérifié »)</th>
+</tr></thead><tbody>
+<tr>
+<td>le relevé rangé par pièce (<code>regrouperParPiece</code>, <code>piecesDuReleve</code> sur le relevé de <code>tvaDeLaPeriode</code>)</td>
+<td>la liste de Ma TVA allait aussi par règlement : passée par facture dans ce lot. <code>grep -rn "releve.lignes.map" src</code> : 0</td>
+<td><code>piecesDuReleve</code> : les deux écrans et deux suites en base ; <code>tvaDeLaPeriode</code> : les deux écrans et la carte de Terminés (<code>tvaDeLaPeriodeCourante</code>, inchangée)</td>
+<td><code>test-tva-par-taux.ts</code> 19 cas, <code>test-tva-par-taux-db.ts</code> 7 sur 7 et <code>test-tva-d-un-acompte-db.ts</code> 0 échec sous <code>atlas_app</code>, par <code>tvaDeLaPeriode</code> comme les pages ; les suites navigateur de Ma TVA (ligne « suites navigateur »)</td>
+</tr>
+<tr>
+<td><code>TableauCalculette</code> : une rangée par pièce, ses taux dans une grille</td>
+<td><code>grep -rlw TableauCalculette src/app</code> : 3 fichiers, les deux pages qui le montent (toutes deux regardées) et <code>piece-de-la-correction.ts</code>, qui n'en prend que le type</td>
+<td>la page collectée, la déductible (<code>deductible/page.tsx:70</code>, une part par achat), les corrections (<code>piece-de-la-correction.ts</code>)</td>
+<td><code>test-tva-calculette-e2e</code>, <code>test-corriger-chez-la-comptable-e2e</code>, <code>test-tva-au-paiement-e2e</code>, <code>test-tva-collectee-par-facture-e2e</code> ; les deux pages regardées (<code>npm run voir</code>)</td>
+</tr>
+<tr>
+<td>les libellés du papier écrits une fois (<code>libelleDeLaTva</code>, <code>LIBELLE_TOTAL_TTC</code>, <code>LIBELLE_TOTAL_A_PAYER</code>)</td>
+<td>« Total à payer » / « Total TTC » encore en dur sur 6 écrans et « TVA x % » sur l'écran de la facture (<code>FactureClient.tsx:1188</code>) : du texte d'écran, que rien ne cherche, hors de la demande ; le doublon <code>tauxLisible</code>/<code>tauxCourt</code> est déjà inventorié (<code>docs/doublons-et-rustines.md:126</code>)</td>
+<td><code>document-commun.ts</code>, <code>facture-pdf.ts</code>, <code>devis-pdf.ts</code>, <code>tva-par-taux.ts</code> ; tout PDF de devis, facture, avoir, contrat. Les chaînes sont les mêmes lettre pour lettre (<code>git diff origin/main -- src/server/pdf</code>)</td>
+<td><code>test-facture-pdf.ts</code>, <code>test-devis-pdf.ts</code>, <code>test-devis-pdf-mentions-legales.ts</code>, <code>test-devis-pdf-decennale-mediateur.ts</code>, <code>test-tous-les-pdf.ts</code>, <code>test-surligner-le-papier.ts</code> 6 sur 6, rouge vu quand le papier n'imprime plus le libellé partagé</td>
+</tr>
+<tr>
+<td>la visionneuse surligne (<code>surligner</code>, <code>note</code> dans l'adresse ; <code>rien-a-surligner</code>)</td>
+<td>aucun autre écran ne surligne un PDF : <code>grep -rn "ligne-surlignee" src</code> : 1</td>
+<td><code>adresseDeLaVisionneuse</code> : 21 appelants ; <code>visionneuseDeLaFacture</code> : <code>FactureClient.tsx</code>, <code>EnAttenteDePaiement.tsx</code>, <code>piece-du-releve.ts</code>, une suite. L'option est facultative : sans elle, l'adresse est la même lettre pour lettre (<code>src/lib/visionneuse-pdf.ts</code>) ; <code>VisionneusePdf</code> : la visionneuse et l'aperçu du dossier</td>
+<td><code>test-visionneuse-pdf-e2e</code>, <code>test-zoom-du-document-e2e</code>, les suites du devis et de la facture qui ouvrent un PDF, <code>test-dossiers-comptables-e2e</code>, <code>test-devis-facture-a-l-encre-e2e</code>, <code>test-visionneuse-pdf.ts</code>, <code>test-toujours-un-retour.ts</code> ; l'aperçu du dossier regardé</td>
+</tr>
+<tr>
+<td>un libellé lu sur la rangée, morceau après morceau (<code>bandesDuPapier</code>)</td>
+<td><code>grep -rln "getTextContent" src</code> : 2 fichiers ; l'autre lecture (<code>src/server/import/lire-piece.ts:76</code>) joint tout le texte pour l'IA et ne cherche aucun libellé : pas le même défaut</td>
+<td><code>grep -rlw bandesDuPapier src scripts</code> : son seul fichier, par <code>bandesDeLaPage</code> (la visionneuse et la suite du papier)</td>
+<td><code>test-surligner-le-papier.ts</code>, les 18 typographies, rouge sous Cousine avant la correction</td>
+</tr>
+<tr>
+<td><code>periodeDansLaPhrase</code> et <code>libelleCourt</code> sur un seul nom (<code>nomDeLaPeriode</code>)</td>
+<td><code>grep -rn "MOIS_LONGS\[" src/server/periode-tva.ts</code> : 1</td>
+<td><code>grep -rlw "libelleCourt|periodeDansLaPhrase" src</code> : <code>FrisePeriodes.tsx</code>, <code>CalendrierPeriodes.tsx</code>, <code>piece-du-releve.ts</code> (la note)</td>
+<td><code>test-periode-tva.ts</code> (cas neuf : « en décembre », « au 4ᵉ trimestre », « au 1ᵉʳ trimestre »)</td>
+</tr>
+</tbody></table></div>
+<h2 id="la-revue-indépendante">La revue indépendante</h2>
+<p>Le skill <code>revue-des-oublis</code>, sur le commit du lot (<code>59047b9</code>), une fois la demande, les inventaires et « ce que chaque modification peut casser ailleurs » écrits. 13 trouvailles, chacune relue dans le code avant d'être corrigée. Ce qu'elle a cherché porte la commande de son propre rapport.</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Ce qu'elle a cherché</th>
+<th>Ce qu'elle a trouvé</th>
+<th>Ce que la session en a fait, et ce qu'elle a lu pour le dire</th>
+</tr></thead><tbody>
+<tr>
+<td>le même défaut ailleurs (<code>git grep -n 'releve.lignes.map'</code>)</td>
+<td>la liste « Vos factures » de Ma TVA va encore par règlement, alors que la planche annonçait qu'elle passerait par facture</td>
+<td>vrai, lu dans <code>src/app/termines/tva/page.tsx:382</code> (<code>releve.lignes.map((l, i) =&gt;</code>) et <code>docs/lot-planche-tva-collectee-par-facture.md</code> (« Le lot de code la passera par facture comme la page, sauf s'il préfère la retirer ») : passée par facture, mêmes pièces, même facture surlignée ; <code>grep -rn "releve.lignes.map" src</code> rend 0</td>
+</tr>
+<tr>
+<td>la mémoire du dépôt (<code>git diff --name-only origin/main...HEAD | grep -c CHANGELOG</code>)</td>
+<td>pas d'entrée au <code>CHANGELOG.md</code></td>
+<td>vrai, la commande rendait 0 : l'entrée est dans <code>CHANGELOG.md</code>, sous <code>## 2026-12-26</code></td>
+</tr>
+<tr>
+<td>la mémoire du dépôt (<code>sed -n 15,20p TODO.md</code>)</td>
+<td><code>TODO.md</code> dit encore « à lui de choisir »</td>
+<td>vrai, lu dans <code>TODO.md:15</code> (« PLANCHE PUBLIÉE ; À LUI DE CHOISIR ») : la tâche dit ce qui est fait, ce qui attend son « oui », et la question de l'acompte</td>
+</tr>
+<tr>
+<td>la mémoire du dépôt (<code>sed -n 33440,33448p ARCHITECTURE.md</code>, <code>sed -n 1729,1737p HANDOVER.md</code>, <code>git grep -n surligner -- ARCHITECTURE.md HANDOVER.md</code>)</td>
+<td><code>ARCHITECTURE.md</code> §416 et <code>HANDOVER.md</code> décrivent l'ancienne règle ; la visionneuse n'y dit pas <code>surligner</code></td>
+<td>vrai, lu dans <code>ARCHITECTURE.md:33442</code> (« la ligne du relevé se RÉPARTIT »), <code>ARCHITECTURE.md:28719</code> (<code>adresseDeLaVisionneuse(fichier, titre)</code>) et <code>HANDOVER.md:1734</code> (<code>releveTvaCollecteeParTaux</code>) : §416 et la ligne de la visionneuse repris, §771 neuf, la table de <code>HANDOVER.md</code> reprise</td>
+</tr>
+<tr>
+<td>la page du document (<code>ls docs | grep tva-collectee</code>)</td>
+<td>la page du document manque</td>
+<td>vrai, la commande ne rendait que la planche : <code>node scripts/md-en-page.mjs docs/lot-tva-collectee-par-facture.md</code></td>
+</tr>
+<tr>
+<td>les renvois <code>fichier:ligne</code> vers les fichiers déplacés (<code>grep -n tauxLisible src/lib/tva-par-taux.ts</code>)</td>
+<td><code>docs/doublons-et-rustines.md</code> renvoie à <code>tva-par-taux.ts:154</code>, déplacé par le lot</td>
+<td>vrai, la commande rendait 284 : renvoi corrigé dans <code>docs/doublons-et-rustines.md</code> et son inventaire A. Le voisin <code>periode-tva.ts:105</code> était déjà faux avant le lot (<code>git show 47ef521:src/server/periode-tva.ts | grep -n "function libellePeriode"</code> rend 95) : repointé</td>
+</tr>
+<tr>
+<td>un doublon, nom et calcul (<code>grep -n 'cle' src/lib/tva-par-taux.ts src/app/termines/tva/collectee/page.tsx</code>)</td>
+<td>ce qu'est une pièce écrit deux fois (la clé de la règle et celle de l'écran)</td>
+<td>vrai, lu dans <code>collectee/page.tsx:95</code> et <code>tva-par-taux.ts:138</code> : <code>regrouperParPiece</code> rend sa <code>cle</code>, et ses jours ; les deux écrans les prennent</td>
+</tr>
+<tr>
+<td>un doublon, nom et calcul (<code>sed -n 101,117p src/server/periode-tva.ts</code>)</td>
+<td>le nom de la période calculé deux fois</td>
+<td>vrai, lu dans <code>periode-tva.ts:108</code> et <code>:112-116</code> : <code>nomDeLaPeriode</code>, que <code>libelleCourt</code> et <code>periodeDansLaPhrase</code> partagent</td>
+</tr>
+<tr>
+<td>les écrans atteints (<code>npm run niveau</code>, comparé aux écrans regardés)</td>
+<td>des écrans atteints non regardés, dont la visionneuse et l'aperçu du dossier</td>
+<td>vrai en partie : la visionneuse, Ma TVA et l'aperçu du dossier regardés (<code>npm run voir</code>, et la visionneuse attendue jusqu'à ce que la page soit peinte). Les autres écrans atteints le sont par les générateurs de PDF, dont le papier ne change pas d'une lettre (<code>git diff origin/main -- src/server/pdf</code>), et par les suites navigateur : pas regardés un par un</td>
+</tr>
+<tr>
+<td>les appelants (<code>grep -rlw visionneuseDeLaFacture src scripts</code>)</td>
+<td>trois appelants de <code>visionneuseDeLaFacture</code> absents du document</td>
+<td>vrai, la commande rendait <code>FactureClient.tsx</code>, <code>EnAttenteDePaiement.tsx</code>, une suite ; lu dans <code>src/lib/visionneuse-pdf.ts</code> que l'adresse sans <code>surligner</code> est la même : nommés dans « Ce que chaque modification peut casser ailleurs »</td>
+</tr>
+<tr>
+<td>les inventaires rejoués (<code>git diff --name-only origin/main...HEAD | wc -l</code>, <code>grep -rlw adresseDeLaVisionneuse src scripts | wc -l</code>)</td>
+<td>des nombres d'inventaire faux (fichiers, appelants, écrans)</td>
+<td>vrai, rejoués à la fin du lot : 28 fichiers, 21 appelants, 9 lignes « Total à payer » sur 6 écrans et 2 fichiers de <code>src/lib/</code></td>
+</tr>
+<tr>
+<td>un pansement (<code>sed -n 320,330p src/app/documents/pdf/VisionneusePdf.tsx</code>)</td>
+<td>rien de trouvé sur le papier ne se dit qu'à la console</td>
+<td>vrai, lu dans <code>VisionneusePdf.tsx:327-328</code> (<code>console.warn</code>) : l'écran le dit (<code>rien-a-surligner</code>), le <code>console.warn</code> retiré ; cas neuf dans <code>test-tva-collectee-par-facture-e2e.ts</code></td>
+</tr>
+<tr>
+<td>un doublon (<code>git grep -n 'getViewport({ scale: 1' -- src scripts</code>)</td>
+<td>la taille de la page lue trois fois, et la suite ne passait pas par la lecture de la visionneuse</td>
+<td>vrai, lu dans <code>VisionneusePdf.tsx:185-188</code> (<code>taillePdf</code>) et <code>scripts/test-surligner-le-papier.ts:59-60</code> : <code>bandesDeLaPage</code> dans <code>src/lib/surligner-le-papier.ts</code>, que la visionneuse et la suite appellent ; <code>taillePdf</code> supprimé</td>
+</tr>
+<tr>
+<td>ce qu'elle n'a pas pu vérifier</td>
+<td>les autres typographies ; la note au trimestre ; une facture archivée sous un ancien libellé ; la bande sur la bonne rangée, à l'œil ; les chiffres des suites</td>
+<td>joué : la facture composée sous les 18 <code>TYPOGRAPHIES</code> (<code>npx tsx scripts/test-surligner-le-papier.ts</code>) a montré <strong>un défaut réel</strong>, rien de surligné sous Cousine, corrigé dans <code>bandesDuPapier</code> (rouge avant, vert après) ; la note au trimestre tenue par <code>npx tsx scripts/test-periode-tva.ts</code> (pas vue à l'écran, la démonstration est au mois) ; la bande regardée à 390 px, soldée et en partie ; les suites rejouées (« Les contrôles »). Une facture archivée sous un ancien libellé : pas vérifiable ICI (les PDF archivés sont dans sa base) ; si cela arrive, l'écran le dit désormais</td>
+</tr>
+</tbody></table></div>
+<h2 id="les-contrôles-avec-leurs-chiffres">Les contrôles, avec leurs chiffres</h2>
+<ul>
+<li><code>npx tsc --noEmit</code> : 0 erreur.</li>
+<li>Suites pures et gardes : 24 sur 24 (<code>test-pas-de-doublon</code>, <code>test-pas-de-pansement</code>, <code>test-couches</code>, <code>test-chartes-lisibles</code>, <code>test-pas-de-code-mort</code>, <code>test-aucune-fleche</code>, <code>test-nom-cause</code>, <code>test-chiffre-dans-la-case</code>, <code>test-toujours-un-retour</code>, <code>test-visionneuse-pdf</code>, <code>test-facture-pdf</code>, <code>test-tous-les-pdf</code>, <code>test-bandes-d-une-capture</code>, <code>test-tva-par-taux</code>, <code>test-surligner-le-papier</code>, <code>test-une-seule-recherche</code>, trois suites du PDF du devis, <code>test-periode-tva</code>, <code>test-acces-roles</code>, <code>test-premier-du-mois</code>, <code>test-todo-sans-titre-menteur</code>, <code>garde-tirets</code>).</li>
+<li>En base, sous <code>atlas_app</code> : <code>test-tva-par-taux-db.ts</code> 7 sur 7, <code>test-tva-d-un-acompte-db.ts</code> 0 échec.</li>
+<li>Navigateur : les 31 suites des écrans touchés, 31 sur 31, plus <code>test-devis-facture-a-l-encre-e2e</code> 1 sur 1 ; après la dernière retouche (« le » ou « du »), les 4 suites des deux écrans rejouées, 4 sur 4, dont <code>test-tva-collectee-par-facture-e2e</code> 6 sur 6.</li>
+<li>Vus rouges sur l'état dégradé : le cas des typographies (Cousine, avant la correction de <code>bandesDuPapier</code>) ; le cas de Ma TVA, l'ancienne date remise un instant (« 3 règlements, du samedi 26 décembre » : rouge, la bonne ligne accusée), puis rétablie. Le cas « introuvables » n'a pas été rejoué sur l'ancien code : l'ancien écran n'avait pas le message.</li>
+<li>Écrans regardés : la page collectée sur le cas de sa capture, la déductible, Ma TVA (avant et après « le »), la facture soldée et payée en partie, l'aperçu du dossier (novembre, peint, sans surligné ni message).</li>
+<li><code>npm run niveau</code> : niveau 3 (la TVA), qui exige <code>npm run verifier:avant-livraison</code>, sur son « oui ».</li>
+</ul>
+<h2 id="la-mesure">La mesure</h2>
+<ul>
+<li>trouvé par la revue : 14 (ses 13 trouvailles, et le défaut de Cousine, trouvé en vérifiant ce qu'elle n'avait pas pu vérifier) ; un de plus vu ensuite en regardant Ma TVA (« du » pour un seul jour)</li>
+<li>trouvé par le patron après livraison : 0</li>
+</ul>
+<h2 id="ce-qui-reste-ouvert">Ce qui reste ouvert</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Point</th>
+<th>Qui le tranche</th>
+</tr></thead><tbody>
+<tr>
+<td>l'acompte réparti sur les taux : le prorata reste, sauf si sa comptable dit qu'un acompte paie une partie précise des travaux (il faudrait alors un réglage par devis)</td>
+<td>lui, avec sa comptable</td>
+</tr>
+<tr>
+<td>la batterie <code>npm run verifier:avant-livraison</code>, puis <code>main</code></td>
+<td>son « oui »</td>
+</tr>
+<tr>
+<td>« Total à payer » et « TVA x % » écrits en dur sur 6 écrans : du texte d'écran, que rien ne cherche, hors de la demande</td>
+<td>lui, s'il veut un lot</td>
+</tr>
+<tr>
+<td><code>npm run niveau</code> annonce « 40 fichier(s) » pour 28 : il compte deux fois un fichier commité puis retouché (<code>scripts/_niveau-de-risque.mjs:65</code>, le diff et l'état mis bout à bout). Le niveau et les écrans n'en dépendent pas ; hors du lot</td>
+<td>une session qui ouvre ce script</td>
+</tr>
+</tbody></table></div>
+</main>
+</body>
+</html>

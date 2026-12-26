@@ -2,16 +2,17 @@ import assert from "node:assert/strict";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { composerFacturePdf, type FacturePdfData } from "../src/server/pdf/facture-pdf";
-import { bandesDuPapier, morceauxDuTexte } from "../src/lib/surligner-le-papier";
+import { bandesDeLaPage, morceauxDuTexte } from "../src/lib/surligner-le-papier";
 import { regrouperParPiece, surlignageDeLaPiece } from "../src/lib/tva-par-taux";
+import { ALLURE_PAR_DEFAUT, TYPOGRAPHIES } from "../src/lib/allure-documents";
 
 // LA FACTURE OUVERTE DEPUIS « TVA COLLECTÉE », SES LIGNES DE TVA SURLIGNÉES.
 //
 // Sa demande du 26 décembre 2026 : *« ça ouvre du coup la facture avec la
 // ligne surlignée de ce qui correspond à l'encaissé et à la TVA »*. Ces cas
 // tiennent la règle sans navigateur, sur le VRAI papier : la facture est
-// composée par le générateur de l'appli, son texte lu par pdf.js comme la
-// visionneuse le lit (`morceauxDuTexte`). Si le papier changeait un libellé
+// composée par le générateur de l'appli, son texte lu par pdf.js par la
+// fonction même de la visionneuse (`bandesDeLaPage`). Si le papier changeait un libellé
 // sans que la page qui surligne le suive, c'est ici que ça rougit.
 // La suite navigateur `test-tva-collectee-par-facture-e2e.ts` regarde l'écran.
 
@@ -55,9 +56,7 @@ async function lirePage(pdf: Uint8Array) {
   const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
   const standardFontDataUrl = `${pathToFileURL(path.resolve("node_modules/pdfjs-dist/standard_fonts")).href}/`;
   const doc = await pdfjs.getDocument({ data: pdf.slice(), standardFontDataUrl }).promise;
-  const page = await doc.getPage(1);
-  const v = page.getViewport({ scale: 1 });
-  return { morceaux: morceauxDuTexte((await page.getTextContent()).items), taille: { largeur: v.width, hauteur: v.height } };
+  return doc.getPage(1);
 }
 
 const reglement = (ttc: string, tva: string) => ({
@@ -75,12 +74,12 @@ const categories = [
 
 async function main() {
   const { pdf } = await composerFacturePdf(TERRASSE);
-  const { morceaux, taille } = await lirePage(pdf);
+  const page = await lirePage(pdf);
 
   await test("soldée : trois rangées surlignées, les deux TVA et le Total TTC, au bas de la page", async () => {
     const [piece] = regrouperParPiece([reglement("1074.00", "110.97")], () => categories);
     const { libelles } = surlignageDeLaPiece(piece!, TERRASSE.totalTtc, "Encaissé en décembre");
-    const bandes = bandesDuPapier(morceaux, libelles, taille);
+    const bandes = await bandesDeLaPage(page, libelles);
     assert.deepEqual(
       bandes.map((b) => b.libelle).sort(),
       ["TVA 20 %", "TVA 5,5 %", "Total TTC"].sort(),
@@ -93,8 +92,12 @@ async function main() {
   });
 
   await test("une bande couvre son montant, posé à droite de son libellé", async () => {
-    const [bande] = bandesDuPapier(morceaux, ["TVA 20 %"], taille);
+    const [bande] = await bandesDeLaPage(page, ["TVA 20 %"]);
     assert.ok(bande, "« TVA 20 % » n'est pas sur le papier");
+    // La place du montant se lit ici à part, pour juger la bande d'ailleurs.
+    const morceaux = morceauxDuTexte((await page.getTextContent()).items);
+    const v = page.getViewport({ scale: 1 });
+    const taille = { largeur: v.width, hauteur: v.height };
     const montant = morceaux.find((m) => /80,00/.test(m.texte) && Math.abs(m.y - (taille.hauteur - (bande.haut / 100) * taille.hauteur)) < 20);
     assert.ok(montant, "le montant de la TVA à 20 % manque sur sa rangée");
     const finDuMontant = ((montant.x + montant.largeur) / taille.largeur) * 100;
@@ -102,7 +105,7 @@ async function main() {
   });
 
   await test("les bandes ne se chevauchent pas : chaque rangée a la sienne", async () => {
-    const bandes = bandesDuPapier(morceaux, ["TVA 20 %", "TVA 5,5 %", "Total TTC"], taille).sort((a, b) => a.haut - b.haut);
+    const bandes = (await bandesDeLaPage(page, ["TVA 20 %", "TVA 5,5 %", "Total TTC"])).sort((a, b) => a.haut - b.haut);
     for (let i = 1; i < bandes.length; i++) {
       assert.ok(bandes[i - 1]!.haut + bandes[i - 1]!.hauteur <= bandes[i]!.haut + 0.01, `« ${bandes[i - 1]!.libelle} » mord sur « ${bandes[i]!.libelle} »`);
     }
@@ -111,7 +114,7 @@ async function main() {
   await test("payée en partie : les TVA seules, le Total TTC reste blanc", async () => {
     const [piece] = regrouperParPiece([reglement("529.35", "54.70")], () => categories);
     const { libelles } = surlignageDeLaPiece(piece!, TERRASSE.totalTtc, "Encaissé en décembre");
-    assert.deepEqual(bandesDuPapier(morceaux, libelles, taille).map((b) => b.libelle).sort(), ["TVA 20 %", "TVA 5,5 %"].sort());
+    assert.deepEqual((await bandesDeLaPage(page, libelles)).map((b) => b.libelle).sort(), ["TVA 20 %", "TVA 5,5 %"].sort());
   });
 
   await test("autoliquidée : pas de rangée de TVA sur le papier, et le total s'appelle « Total à payer »", async () => {
@@ -126,7 +129,19 @@ async function main() {
     const lu = await lirePage(autre);
     const [piece] = regrouperParPiece([reglement("963.03", "0.00")], () => [{ taux: "0.00", ht: "963.03", tva: "0.00" }]);
     const { libelles } = surlignageDeLaPiece(piece!, "963.03", "Encaissé en décembre");
-    assert.deepEqual(bandesDuPapier(lu.morceaux, libelles, lu.taille).map((b) => b.libelle), ["Total à payer"]);
+    assert.deepEqual((await bandesDeLaPage(lu, libelles)).map((b) => b.libelle), ["Total à payer"]);
+  });
+
+  // Une police embarquée peut couper un libellé en plusieurs morceaux de
+  // texte : le surligné s'éteindrait pour qui l'a choisie, et pour lui seul.
+  await test(`chaque typographie proposée garde ses trois rangées (${TYPOGRAPHIES.length})`, async () => {
+    const perdues: string[] = [];
+    for (const t of TYPOGRAPHIES) {
+      const { pdf: autre } = await composerFacturePdf(TERRASSE, { allure: { ...ALLURE_PAR_DEFAUT, typographie: t.clef } });
+      const trouvees = (await bandesDeLaPage(await lirePage(autre), ["TVA 20 %", "TVA 5,5 %", "Total TTC"])).map((b) => b.libelle).sort();
+      if (trouvees.join("|") !== ["TVA 20 %", "TVA 5,5 %", "Total TTC"].sort().join("|")) perdues.push(`${t.nom} : ${trouvees.join(", ") || "rien"}`);
+    }
+    assert.deepEqual(perdues, [], `des typographies perdent leurs rangées :\n   ${perdues.join("\n   ")}`);
   });
 
   console.log(`\n${passed} réussis, ${failed} échoués`);

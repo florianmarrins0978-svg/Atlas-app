@@ -105,7 +105,17 @@ export type LigneDUnePiece = {
 };
 
 /** Une pièce de la page « TVA collectée » : ses lignes du relevé, additionnées, et leurs parts par taux. */
-export type PieceRegroupee<L> = { lignes: [L, ...L[]]; totalTva: string; totalTtc: string; parts: PartDuTaux[] };
+export type PieceRegroupee<L> = {
+  /** Ce qui la distingue des autres pièces du relevé : la clé de sa rangée à l'écran. */
+  cle: string;
+  lignes: [L, ...L[]];
+  /** Le premier et le dernier jour de ses lignes, pour « du 21/12 au 23/12 ». */
+  premierJour: string;
+  dernierJour: string;
+  totalTva: string;
+  totalTtc: string;
+  parts: PartDuTaux[];
+};
 
 /**
  * **UNE LIGNE PAR FACTURE**, sa planche A du 26 décembre 2026
@@ -140,7 +150,7 @@ export function regrouperParPiece<L extends LigneDUnePiece>(
     if (piece) piece.push(l);
     else pieces.set(cle, [l]);
   }
-  return [...pieces.values()].map((siennes) => {
+  return [...pieces.entries()].map(([cle, siennes]) => {
     const somme = (ls: readonly L[], k: "totalTva" | "totalTtc") => ls.reduce((a, l) => a.plus(new Decimal(l[k])), new Decimal(0));
     const comptees = new Map<string, { ht: Decimal; tva: Decimal }>();
     // Une ligne sans taux lisible reste à part : elle se dit « non noté »,
@@ -171,7 +181,16 @@ export function regrouperParPiece<L extends LigneDUnePiece>(
       ...(avecTaux.length ? ventilerParTaux({ tva: somme(avecTaux, "totalTva").toFixed(2), ttc: somme(avecTaux, "totalTtc").toFixed(2) }, categories) : []),
       ...(sansTaux.length ? ventilerParTaux({ tva: somme(sansTaux, "totalTva").toFixed(2), ttc: somme(sansTaux, "totalTtc").toFixed(2) }, []) : []),
     ];
-    return { lignes: siennes, totalTva: somme(siennes, "totalTva").toFixed(2), totalTtc: somme(siennes, "totalTtc").toFixed(2), parts };
+    const jours = siennes.map((l) => l.dateEmission).sort();
+    return {
+      cle,
+      lignes: siennes,
+      premierJour: jours[0]!,
+      dernierJour: jours[jours.length - 1]!,
+      totalTva: somme(siennes, "totalTva").toFixed(2),
+      totalTtc: somme(siennes, "totalTtc").toFixed(2),
+      parts,
+    };
   });
 }
 

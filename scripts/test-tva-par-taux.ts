@@ -171,6 +171,8 @@ cas("une facture payée en trois fois fait UNE pièce, au total de ses règlemen
   assert.equal(pieces[0]!.lignes.length, 3);
   assert.equal(pieces[0]!.totalTtc, "1074.00");
   assert.equal(pieces[0]!.totalTva, "110.97");
+  // Ses jours, du premier au dernier règlement, quel que soit l'ordre du relevé.
+  assert.deepEqual([pieces[0]!.premierJour, pieces[0]!.dernierJour], ["2026-12-21", "2026-12-23"]);
 });
 
 cas("soldée dans la période, la pièce retombe au centime sur les taux que la facture imprime", () => {
@@ -214,6 +216,8 @@ cas("un avoir, un acompte sur devis et une autre facture restent des pièces à 
     pieces.map((p) => [p.lignes[0].numeroCommercial, p.lignes.length]),
     [["F2026-000002", 2], ["A2026-000001", 1], ["D2026-000004", 2]]
   );
+  // Trois clés distinctes : l'écran les prend pour ses rangées.
+  assert.deepEqual(pieces.map((p) => p.cle), ["facture|id-F2026-000002", "avoir|A2026-000001", "acompte|D2026-000004"]);
   // L'avoir compte en moins, à SON taux : un poids négatif ne le rend pas « non noté ».
   assert.deepEqual(pieces[1]!.parts, [{ taux: "10.00", tva: "-10.00", ttc: "-110.00" }]);
 });

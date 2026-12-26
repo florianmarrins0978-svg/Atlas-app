@@ -3092,25 +3092,21 @@ function ceQueLeReleveLit(ctx: Ctx) {
 export type PieceDuReleve = PieceRegroupee<LigneReleveTva> & { ttcDeLaFacture: string | null };
 
 /**
- * Le relevé de la période, une pièce par facture, découpée par taux — la page
- * « TVA collectée » (`termines/tva/collectee`), ses planches du 25 septembre
- * et du 26 décembre 2026 (la A : une ligne par facture).
+ * Les pièces du relevé, une par facture, découpées par taux — la page
+ * « TVA collectée » (`termines/tva/collectee`) et la liste « Vos factures » de
+ * Ma TVA, ses planches du 25 septembre et du 26 décembre 2026 (la A : une
+ * ligne par facture).
  *
- * **Le relevé reste celui de `releveTvaCollectee`**, lu tel quel : les pièces
- * ne font que regrouper ses lignes et les répartir entre les taux de la pièce
- * (`src/lib/tva-par-taux.ts`), au centime. Le total de cette page est donc,
- * par construction, celui de Ma TVA.
+ * **Le relevé est celui que `tvaDeLaPeriode` a lu**, pris tel quel : les
+ * pièces ne font que regrouper ses lignes et les répartir entre les taux de la
+ * pièce (`src/lib/tva-par-taux.ts`), au centime. Leur total est donc, par
+ * construction, celui de Ma TVA, et le relevé ne se lit pas deux fois.
  *
  * Les taux se lisent sur les LIGNES de la facture et de ses avoirs : le
  * `tauxTva` de la ligne du relevé est la moyenne de la facture entière, et sur
  * une facture qui mêle 10 % et 20 % ce n'est pas un taux.
  */
-export async function releveTvaCollecteeParTaux(
-  ctx: Ctx,
-  debut: string,
-  fin: string
-): Promise<{ releve: ReleveTva; pieces: PieceDuReleve[] }> {
-  const releve = await releveTvaCollectee(ctx, debut, fin);
+export async function piecesDuReleve(ctx: Ctx, releve: ReleveTva): Promise<PieceDuReleve[]> {
   const ids = [...new Set(releve.lignes.flatMap((l) => (l.factureId === null ? [] : [l.factureId])))];
 
   const { pieces, ttc, avoirsLus } = await withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
@@ -3164,18 +3160,15 @@ export async function releveTvaCollecteeParTaux(
     return pieces.get(l.factureId) ?? [];
   };
 
-  return {
-    releve,
-    pieces: regrouperParPiece(releve.lignes, categoriesDe).map((p) => {
-      const [premiere] = p.lignes;
-      if (premiere.factureId === null || premiere.motif === "avoir") return { ...p, ttcDeLaFacture: null };
-      const total = ttc.get(premiere.factureId);
-      // Lue dans la même transaction que ses lignes : absente, le relevé et la
-      // base se contredisent, et la page ne doit pas surligner au hasard.
-      if (total === undefined) throw new Error(`La facture ${premiere.numeroCommercial} manque à la lecture de ses taux.`);
-      return { ...p, ttcDeLaFacture: total };
-    }),
-  };
+  return regrouperParPiece(releve.lignes, categoriesDe).map((p) => {
+    const [premiere] = p.lignes;
+    if (premiere.factureId === null || premiere.motif === "avoir") return { ...p, ttcDeLaFacture: null };
+    const total = ttc.get(premiere.factureId);
+    // Lue dans la même transaction que ses lignes : absente, le relevé et la
+    // base se contredisent, et la page ne doit pas surligner au hasard.
+    if (total === undefined) throw new Error(`La facture ${premiere.numeroCommercial} manque à la lecture de ses taux.`);
+    return { ...p, ttcDeLaFacture: total };
+  });
 }
 
 /** Ce que les factures déjà lues donnent, sous un régime donné. */

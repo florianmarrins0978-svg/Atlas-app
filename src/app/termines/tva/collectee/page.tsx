@@ -2,19 +2,17 @@ import EnTeteEcran from "@/components/atlas/EnTeteEcran";
 import BoutonAssistant from "@/components/atlas/BoutonAssistant";
 import { colors, font } from "@/lib/design-tokens";
 import { getCurrentCtx } from "@/server/session-ctx";
-import { releveTvaCollecteeParTaux } from "@/server/repositories/factures";
+import { piecesDuReleve } from "@/server/repositories/factures";
 import { reglementsRetiresDeLaPeriode } from "@/server/repositories/paiements-facture";
-import { tvaDesAchats } from "@/server/repositories/achats-tva";
-import { tvaCollectee } from "@/server/tva-courante";
+import { tvaDeLaPeriode } from "@/server/tva-courante";
 import Decimal from "decimal.js";
 import { enEuros } from "@/lib/euros";
 import { getEntreprise } from "@/server/repositories/entreprises";
-import { lirePeriode, periodeCourante, libellePeriode, periodeDansLaPhrase, PERIODICITE_TVA_PAR_DEFAUT } from "@/server/periode-tva";
+import { lirePeriode, periodeCourante, libellePeriode, PERIODICITE_TVA_PAR_DEFAUT } from "@/server/periode-tva";
 import { centimesEnTexte } from "@/lib/dossier-du-comptable";
-import { duJourAuJourEnEntier, jourCourt, jourIso } from "@/lib/jour";
-import { visionneuseDeLaFacture } from "@/lib/visionneuse-pdf";
-import { surlignageDeLaPiece } from "@/lib/tva-par-taux";
+import { jourCourt, jourIso } from "@/lib/jour";
 import { corrigeDepuis, pieceDeLaCorrection } from "../piece-de-la-correction";
+import { joursDeLaPiece, lienDeLaPiece, motDuMontant } from "../piece-du-releve";
 import TableauCalculette from "../TableauCalculette";
 import { garderLaPage } from "@/server/garde-page";
 
@@ -29,9 +27,9 @@ export const dynamic = "force-dynamic";
 // d'erreur »*. Planche `appli/tva-collectee-a-la-calculette.html`, la A, avec
 // le taux de chaque ligne.
 //
-// **Le relevé est celui de Ma TVA, lu par la même fonction** : cette page le
-// découpe par taux, elle ne le recalcule pas. Le total de TVA est donc, au
-// centime, le chiffre sur lequel il a appuyé.
+// **Le relevé est celui de Ma TVA, lu par la même fonction**
+// (`tvaDeLaPeriode`) : cette page le découpe par taux, elle ne le recalcule
+// pas. Le total de TVA est donc, au centime, le chiffre sur lequel il a appuyé.
 //
 // **Une ligne par facture** (sa planche A du 26 décembre 2026) : ses
 // règlements de la période additionnés, ses taux l'un sous l'autre ; touchée,
@@ -48,11 +46,11 @@ export default async function TvaCollecteePage({
   const periodicite = entreprise?.periodiciteTva ?? PERIODICITE_TVA_PAR_DEFAUT;
   const periode = lirePeriode(periodicite, annee, t) ?? periodeCourante(periodicite);
 
-  const [{ releve, pieces }, retires, tva] = await Promise.all([
-    releveTvaCollecteeParTaux(ctx, periode.debut, periode.fin),
+  const [{ releve, achats: tva, collectee }, retires] = await Promise.all([
+    tvaDeLaPeriode(ctx, periode),
     reglementsRetiresDeLaPeriode(ctx, periode.debut, periode.fin),
-    tvaDesAchats(ctx, periode.debut, periode.fin),
   ]);
+  const pieces = await piecesDuReleve(ctx, releve);
   // La TVA autoliquidée entre dans la collectée de Ma TVA : la calculette
   // retombe sur le même total. Son montant est la base hors taxe plus la TVA
   // due, pour que le récapitulatif par taux retrouve la base.
@@ -60,10 +58,6 @@ export default async function TvaCollecteePage({
   const corrections = tva.corrections.filter((c) => c.parts.some((p) => p.autoliquidee !== 0));
   const aujourdHui = jourIso(new Date());
   const reglements = releve.regime === "encaissements";
-  // Aux encaissements, une ligne est un RÈGLEMENT : un acompte n'est qu'une
-  // part de sa facture, et « Facture » mentirait sur le montant. Le même mot
-  // ouvre la note de la facture surlignée.
-  const montant = reglements ? "Encaissé" : "Facturé";
 
   return (
     <div style={{ backgroundColor: colors.cream, color: colors.ink, fontFamily: font.body, minHeight: "100%" }}>
@@ -85,14 +79,12 @@ export default async function TvaCollecteePage({
           ) : (
             <TableauCalculette
               qui="Client"
-              montant={montant}
-              totalTva={centimesEnTexte(tvaCollectee(releve, tva))}
+              montant={motDuMontant(releve.regime)}
+              totalTva={centimesEnTexte(collectee)}
               pieces={[...pieces.map((p) => {
                 const [l] = p.lignes;
-                const premier = p.lignes.reduce((j, x) => (x.dateEmission < j ? x.dateEmission : j), l.dateEmission);
-                const dernier = p.lignes.reduce((j, x) => (x.dateEmission > j ? x.dateEmission : j), l.dateEmission);
                 return {
-                  cle: `${l.motif === "avoir" || l.motif === "acompte" ? l.motif : "facture"}|${l.factureId}|${l.numeroCommercial}`,
+                  cle: p.cle,
                   nom: l.clientNom ?? "Client non renseigné",
                   sous: [
                     // Le numéro seul, comme sur la planche : « Facture » devant le coupait
@@ -101,19 +93,9 @@ export default async function TvaCollecteePage({
                     l.motif === "avoir" ? `Avoir ${l.numeroCommercial}` : l.motif === "acompte" ? `Acompte ${l.numeroCommercial}` : l.numeroCommercial,
                     // Combien, puis quand : un seul règlement garde sa date seule.
                     ...(p.lignes.length > 1 ? [`${p.lignes.length} ${l.motif === "acompte" ? "acomptes" : "règlements"}`] : []),
-                    premier === dernier
-                      ? `le ${jourCourt(premier, aujourdHui)}`
-                      : duJourAuJourEnEntier(premier, dernier, (j) => jourCourt(j, aujourdHui)),
+                    joursDeLaPiece(p, (j) => jourCourt(j, aujourdHui)),
                   ],
-                  // Un avoir ou un acompte sur devis ne s'ouvre pas sur la
-                  // facture : la visionneuse la titrerait d'un autre numéro.
-                  href:
-                    p.ttcDeLaFacture === null || l.factureId === null
-                      ? undefined
-                      : visionneuseDeLaFacture(
-                          { id: l.factureId, numeroCommercial: l.numeroCommercial },
-                          surlignageDeLaPiece(p, p.ttcDeLaFacture, `${montant} ${periodeDansLaPhrase(periode)}`)
-                        ),
+                  href: lienDeLaPiece(p, releve.regime, periode),
                   parts: p.parts.map((x) => ({ taux: x.taux, montant: x.ttc, tva: x.tva })),
                 };
               }),

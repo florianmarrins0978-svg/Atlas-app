@@ -105,15 +105,18 @@ export function libellePeriode(p: PeriodeTva): string {
  * ouverte depuis « TVA collectée », sa demande du 26 décembre 2026).
  */
 export function periodeDansLaPhrase(p: PeriodeTva): string {
-  return p.periodicite === "mensuelle" ? `en ${MOIS_LONGS[p.numero - 1]}` : `au ${rangDuTrimestre(p.numero)}`;
+  return `${p.periodicite === "mensuelle" ? "en" : "au"} ${nomDeLaPeriode(p.periodicite, p.numero)}`;
 }
 
 /** « Août » ou « 3ᵉ trimestre » — sans l'année, pour le calendrier. */
 export function libelleCourt(periodicite: PeriodiciteTva, numero: number): string {
-  if (periodicite === "mensuelle") {
-    return enCapitale(MOIS_LONGS[numero - 1]);
-  }
-  return rangDuTrimestre(numero);
+  return enCapitale(nomDeLaPeriode(periodicite, numero));
+}
+
+// « août » ou « 3ᵉ trimestre » : le nom que le calendrier et la phrase
+// partagent, écrit une fois.
+function nomDeLaPeriode(periodicite: PeriodiciteTva, numero: number): string {
+  return periodicite === "mensuelle" ? MOIS_LONGS[numero - 1] : rangDuTrimestre(numero);
 }
 
 /**

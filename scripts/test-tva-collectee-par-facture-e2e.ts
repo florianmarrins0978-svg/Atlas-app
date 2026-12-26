@@ -29,7 +29,10 @@ import { jourDuPatron } from "./_jour-e2e";
  *   1. la facture payée en trois fois tient UNE ligne, à ses taux imprimés ;
  *   2. touchée, elle s'ouvre avec ses deux TVA et son Total TTC surlignés ;
  *   3. la flèche ramène à la page ;
- *   4. payée en partie, seule sa TVA se surligne, et la note dit l'encaissé.
+ *   4. payée en partie, seule sa TVA se surligne, et la note dit l'encaissé ;
+ *   5. la liste « Vos factures » de Ma TVA la montre aussi en une ligne, et
+ *      l'ouvre surlignée de même (annoncé par la planche) ;
+ *   6. un papier qui ne porte pas les libellés cherchés le dit à l'écran.
  *
  * Les règles sont éprouvées sans navigateur (`test-tva-par-taux.ts`,
  * `test-surligner-le-papier.ts`) et en base (`test-tva-par-taux-db.ts`).
@@ -118,7 +121,8 @@ async function main() {
     await ligneDe(SOLDEE).first().waitFor({ timeout: 30_000 });
     assert.equal(await ligneDe(SOLDEE).count(), 1, "la facture revient sur plusieurs lignes");
     const texte = sansEspaces(await ligneDe(SOLDEE).textContent());
-    assert.ok(texte.includes("3règlements"), `le nombre de règlements manque : « ${texte} »`);
+    // Payée trois fois le même jour (la suite paie aujourd'hui) : « le », pas « du ».
+    assert.ok(/3règlements.*le\d{2}\/\d{2}/.test(texte), `le nombre de règlements ou leur jour manque : « ${texte} »`);
     // 480 € et 80 € à 20 %, 594 € et 30,97 € à 5,5 % : ce que la facture imprime.
     for (const attendu of ["480,00€", "80,00€", "594,00€", "30,97€", "20%", "5,5%"]) {
       assert.ok(texte.includes(attendu), `« ${attendu} » manque à la ligne : « ${texte} »`);
@@ -154,6 +158,35 @@ async function main() {
     assert.deepEqual(libelles, ["TVA 20 %"]);
     const note = sansEspaces(await page.locator('[data-atlas="compte-dans-la-periode"]').textContent());
     assert.ok(/^Encaisséen.+:100,00€sur240,00€$/.test(note), `la note dit : « ${note} »`);
+    assert.equal(await page.locator('[data-atlas="rien-a-surligner"]').count(), 0, "« introuvables » s'affiche alors qu'une rangée est surlignée");
+  });
+
+  await test("Ma TVA : la facture payée en trois fois tient une ligne, et s'ouvre surlignée de même", async () => {
+    await page.goto(`${BASE}/termines/tva?annee=${courante.annee}&t=${courante.numero}`, { waitUntil: "networkidle" });
+    const siennes = page.locator('[data-atlas="preuve-collectee"] li', { hasText: SOLDEE });
+    assert.equal(await siennes.count(), 1, "la facture revient sur plusieurs lignes de « Vos factures »");
+    const texte = sansEspaces(await siennes.textContent());
+    for (const attendu of ["3règlements,le", "Règlementsencaissés1074,00€TTC", "TVAcollectée110,97€"]) {
+      assert.ok(texte.includes(attendu), `« ${attendu} » manque à la ligne : « ${texte} »`);
+    }
+    await siennes.locator('[data-atlas="ouvrir-la-facture"]').click();
+    await page.waitForURL(/\/documents\/pdf\?/, { timeout: 30_000 });
+    const bandes = page.locator('[data-atlas="ligne-surlignee"]');
+    await bandes.nth(2).waitFor({ timeout: 30_000 });
+    assert.deepEqual((await bandes.evaluateAll((els) => els.map((e) => e.getAttribute("data-libelle")))).sort(), ["TVA 20 %", "TVA 5,5 %", "Total TTC"].sort());
+  });
+
+  await test("un papier qui ne porte pas les libellés cherchés le dit, au lieu de s'ouvrir blanc", async () => {
+    // L'adresse vient de la ligne elle-même : ce cas ne dépend pas du précédent.
+    await page.goto(collectee, { waitUntil: "networkidle" });
+    const lien = await ligneDe(SOLDEE).locator('[data-atlas="ouvrir-la-facture"]').getAttribute("href");
+    assert.ok(lien, "la ligne n'ouvre pas sa facture");
+    const adresse = new URL(lien, BASE);
+    adresse.searchParams.delete("surligner");
+    adresse.searchParams.append("surligner", "TVA 99 %");
+    await page.goto(adresse.toString());
+    await page.locator('[data-atlas="rien-a-surligner"]').waitFor({ timeout: 30_000 });
+    assert.equal(await page.locator('[data-atlas="ligne-surlignee"]').count(), 0);
   });
 
   await context.close();
