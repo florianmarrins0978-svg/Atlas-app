@@ -7,10 +7,12 @@
 // étiquettes en pépinière, « Importer un fichier » (photo, photothèque, PDF) à
 // l'endroit où l'on ajoute un prix, changer un prix en touchant sa ligne, en
 // retirer plusieurs, et augmenter tous les prix de 5, 10, 15 % ou d'un
-// pourcentage tapé, « comme pour le devis ».
+// pourcentage tapé, « comme pour le devis ». Et sa capture : deux photos
+// déposées sous « Devis », sans geste pour les enlever, et « Cause n'a pas pu
+// en lire les prix » : l'onglet « Devis » se fige après deux vrais dépôts.
 //
 // Usage, sur la base de démonstration :
-//   ATLAS_ADRESSE=http://localhost:3000 DATABASE_URL=… node appli/scripts/prix-du-fournisseur/figer.mjs <dossier>
+//   ATLAS_ADRESSE=http://localhost:3000 DATABASE_URL=… node appli/scripts/prix-du-fournisseur/figer.mjs <dossier> <étiquette.jpg> <autre-photo.jpg>
 // Le fournisseur d'essai est effacé à la fin : la base reste telle qu'elle était.
 import { writeFileSync, mkdirSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -18,8 +20,8 @@ import { ouvrir, feuilles, corps, BASE } from "../../../scripts/planche-figee/fi
 
 const exiger = createRequire(import.meta.url);
 const { Client } = exiger("pg");
-const S = process.argv[2];
-if (!S) throw new Error("Usage : node appli/scripts/prix-du-fournisseur/figer.mjs <dossier>");
+const [S, ETIQUETTE, AUTRE] = process.argv.slice(2);
+if (!AUTRE) throw new Error("Usage : node appli/scripts/prix-du-fournisseur/figer.mjs <dossier> <étiquette.jpg> <autre-photo.jpg>");
 mkdirSync(S, { recursive: true });
 
 const NOM = "Pépinière du Val";
@@ -46,7 +48,7 @@ const effacer = async () => {
 };
 await effacer();
 const { rows: s } = await base.query(
-  "INSERT INTO societes_achat (entreprise_id, rubrique, nom, telephone) VALUES ($1, 'fournisseur', $2, '01 30 27 03 07') RETURNING id",
+  "INSERT INTO societes_achat (entreprise_id, rubrique, nom, telephone) VALUES ($1, 'fournisseur', $2, '01 23 45 67 89') RETURNING id",
   [E, NOM]
 );
 const SOCIETE = s[0].id;
@@ -70,6 +72,18 @@ try {
   await page.waitForTimeout(1500);
   writeFileSync(`${S}/css.txt`, await feuilles(page, contexte));
   await garder("1-prix");
+
+  // ── L'onglet « Devis », après deux photos déposées sur la fiche ────────────
+  await page.goto(`${BASE}/reglages/fournisseurs?fiche=${SOCIETE}&partie=devis`, { waitUntil: "networkidle", timeout: 180000 });
+  for (const photo of [AUTRE, ETIQUETTE]) {
+    await page.locator('[data-atlas="nom-devis"]').waitFor({ timeout: 120000 });
+    const [choix] = await Promise.all([page.waitForEvent("filechooser"), page.locator('[data-atlas="fichier-devis"]').click()]);
+    await choix.setFiles(photo);
+    await page.locator('[data-atlas="garde-sans-prix"]').waitFor({ timeout: 120000 });
+  }
+  await page.locator('[data-atlas="devis-recu"]').nth(1).waitFor();
+  await page.waitForTimeout(1500);
+  await garder("2-devis");
 } finally {
   await effacer();
   await base.end();

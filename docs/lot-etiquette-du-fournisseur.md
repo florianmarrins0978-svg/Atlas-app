@@ -7,7 +7,7 @@
 | Ta demande | Verdict | Le fichier qui le fonde |
 |---|---|---|
 | Pourquoi l'étiquette n'a donné aucun prix | **Expliqué, et la cause se dit désormais à l'écran.** Ton étiquette n'imprime que « PV Public TTC », le prix de vente au public. La lecture ne prend qu'un prix d'achat hors taxes : elle l'a écarté, à bon droit. Mais une panne de lecture (crédit, clé) donnait la même phrase, parce que la raison était jetée en route. C'est corrigé : la prochaine photo dira pourquoi. Confiance : environ 55 % « prix TTC écarté », 40 % « lecture en panne ». Pas vérifiable ICI : le crédit OpenAI de cette session est épuisé, et les journaux de ton espace ne sont pas lisibles d'ici | `src/lib/devis-fournisseur-lu.ts` (`prixAProposer`), `src/app/reglages/fournisseurs/actions.ts` (`lireLeFichier`) |
-| Supprimer les photos du bas | **Codé.** « Retirer » sous chaque devis reçu, « Annuler » pendant six secondes, comme pour une ligne de prix. Une facture ne se retire pas : ses totaux ont pu entrer dans Ma TVA | `src/app/reglages/fournisseurs/FournisseursPartenaires.tsx`, `src/server/repositories/fournisseurs-partenaires.ts` (`retirerDevisRecu`), `src/lib/achat-tva.ts` (`seRetire`) |
+| Supprimer les photos du bas | **Codé.** « Retirer » sous chaque devis reçu, « Annuler » pendant six secondes, comme pour une ligne de prix. Une facture ne se retire pas : ses totaux ont pu entrer dans Ma TVA. La planche le montre à côté de ta capture (« Les devis reçus », Aujourd'hui et Codé), sur l'onglet « Devis » figé après deux vrais dépôts | `src/app/reglages/fournisseurs/FournisseursPartenaires.tsx`, `src/server/repositories/fournisseurs-partenaires.ts` (`retirerDevisRecu`), `src/lib/achat-tva.ts` (`seRetire`) |
 | Scanner les étiquettes en pépinière | **Dessiné, rien de codé.** Deux façons de compter le prix d'une étiquette : A, tu tapes le tien, le prix public reste en note ; B, le prix public sans la TVA des végétaux, moins ta remise chez ce fournisseur | `appli/soignee/prix-du-fournisseur.html` |
 | Le scan et « Importer un fichier » (photo, photothèque, PDF) là où l'on ajoute un prix | **Dessiné, rien de codé.** Sous « Ajouter ce prix » | même planche |
 | Toucher une ligne pour changer son prix, retirer plusieurs lignes, augmenter tous les prix de 5, 10, 15 % ou d'un pourcentage tapé | **Dessiné, rien de codé.** La hausse reprend la feuille du pourcentage du devis (`FeuilleDuTaux`) | même planche |
@@ -65,7 +65,7 @@ Ta capture montre l'étiquette couchée. Agrandie, elle porte « PV Public TTC �
 | libellés passés au tiroir | `grep -rn "\.retirer(" src/app src/components --include=*.tsx` | 18 |
 | suites qui visent le libellé du tiroir | `grep -rln "Annuler le retrait" scripts` | 9 (hors `test-accord.ts`) |
 | suites navigateur qui ouvrent la fiche d'un fournisseur | `grep -ln "reglages/fournisseurs" scripts/*e2e*.ts` | 5 |
-| gestes de la planche joués | `node scripts/planche-figee/parcourir.mjs appli/soignee/prix-du-fournisseur.html …` | 21 gestes, 0 sans réponse |
+| gestes de la planche joués | `node scripts/planche-figee/parcourir.mjs appli/soignee/prix-du-fournisseur.html …` | 26 gestes, 0 sans réponse |
 
 ## Ce que chaque modification peut casser ailleurs
 
@@ -77,7 +77,7 @@ Ta capture montre l'étiquette couchée. Agrandie, elle porte « PV Public TTC �
 | `retirerDevisRecu`, `retirerDevisRecuAction`, `seRetire` | `grep -rn 'devisRecus.genre, "devis"' src` : 0 (la règle vit dans `achat-tva.ts`) | `grep -rl "retirerDevisRecu" src scripts` : 5 | `npx tsx scripts/test-fournisseurs-partenaires-rls.ts` sous `atlas_app` (19/19 ; rouge à 18/19 sans la borne du genre) ; `test-fournisseurs-devis-e2e.ts` : Retirer, Annuler, rien d'écrit avant la fermeture, rien qui revient, aucun Retirer sur une facture |
 | `deLibelle` dans le tiroir des retraits | `grep -rn 'retrait de \${' src` : 0 | `grep -rl "TiroirDesRetires" src --include=*.tsx` : 17 | `npx tsx scripts/test-accord.ts` (vert) ; `npm run test:e2e -- --seulement "le-client-s-est-trompe,glisser-supprimer,retrait-ne-revient-pas,supprimer-du-planning,catalogue-mes-mots,informations,corriger-la-facture,prix"` (vertes) |
 | « la remise » au retrait de la remise | `grep -rn "retirer(CLE_REDUCTION" src` : 1 | `npm run niveau` : le devis | `npm run test:e2e -- --seulement "reduction-devis"` (verte) |
-| La planche | les classes absentes de la feuille de l'appli : 2 (`bottom-4`, `h-[74px]`), passées en style | `appli/essais.html` : 1 lien | `node scripts/planche-figee/parcourir.mjs` : 21 gestes, 0 sans réponse, aucune erreur ; un contrôle des effets (changer, augmenter, retirer, annuler, étiquette B) : 7/7, rouge à 3 échecs sur la planche d'avant la correction |
+| La planche | les classes absentes de la feuille de l'appli : 2 (`bottom-4`, `h-[74px]`), passées en style | `appli/essais.html` : 1 lien | `node scripts/planche-figee/parcourir.mjs` : 26 gestes, 0 sans réponse, aucune erreur ; un contrôle des effets (changer, augmenter, retirer, annuler, étiquette B, puis retirer un devis, l'annuler, retirer les deux, six secondes) : 13/13, rouge à 3 échecs sur la planche d'avant la correction. Le téléphone du fournisseur d'essai est fictif (01 23 45 67 89) : la page est publique |
 
 ## La revue indépendante
 

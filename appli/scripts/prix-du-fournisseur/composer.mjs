@@ -23,6 +23,7 @@ const [S, ETIQUETTE, SORTIE] = process.argv.slice(2);
 if (!SORTIE) throw new Error("Usage : node appli/scripts/prix-du-fournisseur/composer.mjs <dossier> <étiquette.jpg> <sortie.html>");
 const lire = (f) => JSON.parse(readFileSync(`${S}/${f}`, "utf8"));
 const fiche = lire("1-prix.json");
+const devis = lire("2-devis.json");
 const photoEtiquette = `data:image/jpeg;base64,${readFileSync(ETIQUETTE).toString("base64")}`;
 
 // Les gestes qui changent la liste pour de vrai : un prix changé, des prix
@@ -206,6 +207,43 @@ const GESTES = `
     else { aller("propose"); dire("Ses prix, avec l'étiquette scannée. Rien d'autre n'est gardé : ni photo, ni devis."); }
   };
 
+  // ── Retirer un devis reçu (codé) : le geste de tous les retraits ────────
+  const D = () => document.querySelector('[data-planche="devis-code"]');
+  let devisRetires = [];
+  let minuteur = null;
+  const peindreDevis = () => {
+    const lignesDevis = [...D().querySelectorAll('[data-atlas="devis-recu"]')];
+    new Set(lignesDevis.map((l) => l.parentElement.parentElement)).forEach((s) => {
+      s.hidden = [...s.children].filter((c) => c.querySelector('[data-atlas="devis-recu"]')).every((c) => c.hidden);
+    });
+    const vide = lignesDevis.every((l) => l.parentElement.hidden);
+    D().querySelector("[data-liste-devis]").hidden = vide;
+    D().querySelector("[data-aucun-devis]").hidden = !vide;
+  };
+  const fermerTiroirDevis = () => { D().querySelector('[data-tiroir-devis]').dataset.ouvert = "non"; };
+  const retirerDevis = (b) => {
+    const l = b.closest('[data-atlas="devis-recu"]');
+    l.parentElement.hidden = true;
+    devisRetires.push(l);
+    peindreDevis();
+    D().querySelector('[data-tiroir-devis]').dataset.ouvert = "oui";
+    clearTimeout(minuteur);
+    minuteur = setTimeout(() => {
+      fermerTiroirDevis();
+      devisRetires = [];
+      dire("Six secondes passées : le devis est retiré. Son fichier reste dans votre sauvegarde.");
+    }, 6000);
+    dire("Rien n'est écrit tant que « Annuler » est là.");
+  };
+  const annulerDevis = () => {
+    clearTimeout(minuteur);
+    devisRetires.forEach((l) => { l.parentElement.hidden = false; });
+    devisRetires = [];
+    peindreDevis();
+    fermerTiroirDevis();
+    dire("Le devis revient.");
+  };
+
   document.addEventListener("input", (ev) => {
     if (ev.target.matches("[data-case-hausse]")) peindreHausse();
     if (ev.target.matches("[data-case-remise]")) peindreB();
@@ -229,11 +267,14 @@ const GESTES = `
     if (g === "terminer-a") return ajouterEtiquette("a", false);
     if (g === "ajouter-b") return ajouterEtiquette("b", true);
     if (g === "terminer-b") return ajouterEtiquette("b", false);
+    if (g === "retirer-devis") return retirerDevis(el);
+    if (g === "annuler-devis") return annulerDevis();
   }, true);
   peindreB();
 
   // L'appareil se cale sous la tête de la planche, comme ses feuilles ; et la
-  // fiche s'ouvre descendue sur « Prix », là où se joue la planche.
+  // fiche s'ouvre descendue sur « Prix », là où se joue la planche ; sur
+  // « Devis », à la phrase qui suit le dépôt.
   const tete = document.querySelector(".planche-tete");
   const caler = () => document.querySelectorAll("[data-appareil]").forEach((a) => { a.style.top = tete.offsetHeight + "px"; });
   caler();
@@ -243,7 +284,7 @@ const GESTES = `
     const vu = document.querySelector("[data-planche]:not([hidden])");
     if (!vu || vu.dataset.descendue) return;
     const f = vu.querySelector('[data-atlas="fiche-societe"]')?.closest(".atlas-feuille");
-    const cible = vu.querySelector('[data-atlas="partie-prix"]');
+    const cible = vu.querySelector('[data-atlas="garde-sans-prix"]') || vu.querySelector('[data-atlas="partie-prix"]');
     if (!f || !cible) return;
     vu.dataset.descendue = "oui";
     f.scrollTop += cible.getBoundingClientRect().top - f.getBoundingClientRect().top - 12;
@@ -279,6 +320,18 @@ await composer({
         { va: "scanner-b", mot: "B. Calculé sur le prix public", dit: "Le prix public, sans la TVA des végétaux (10 %), moins VOTRE remise chez ce fournisseur, réglée une fois sur sa fiche.", sous: ["lue-b"] },
       ],
     },
+    {
+      cle: "devis",
+      mot: "Les devis reçus",
+      variantes: [
+        { va: "devis-aujourdhui", mot: "Aujourd'hui", dit: "Votre capture : deux photos sous « Devis », rien pour les enlever, et une phrase qui ne dit pas pourquoi aucun prix n'est proposé." },
+        {
+          va: "devis-code",
+          mot: "Codé",
+          dit: "La phrase dit pourquoi : votre étiquette n'imprime qu'un prix public TTC, pas votre prix d'achat. Une panne de lecture dirait la sienne. « Retirer » sous chaque devis, « Annuler » le rend pendant six secondes. Codé, pas encore dans votre appli.",
+        },
+      ],
+    },
   ],
   etats: [
     { nom: "aujourdhui", corps: fiche },
@@ -291,6 +344,8 @@ await composer({
     { nom: "scanner-b", etape: "scanner-a", corps: fiche },
     { nom: "lue-a", etape: "scanner-a", corps: fiche },
     { nom: "lue-b", etape: "scanner-a", corps: fiche },
+    { nom: "devis-aujourdhui", corps: devis },
+    { nom: "devis-code", etape: "devis-aujourdhui", corps: devis },
   ],
   donnees: { photoEtiquette },
   scriptEnPlus: GESTES,
@@ -475,6 +530,26 @@ await composer({
         "scanner-b"
       )
     );
+
+    // ── Les devis reçus. Aujourd'hui : l'écran de sa capture, sans « Retirer »,
+    // avec la phrase qu'il a lue. Codé : la phrase de `prixAProposer` pour son
+    // étiquette (une ligne lue, sans prix hors taxes), et « Retirer ».
+    const auj = etat("devis-aujourdhui");
+    auj.querySelector('[data-atlas="garde-sans-prix"]').textContent = "Devis gardé. Cause n’a pas pu en lire les prix : tapez-les dans « Prix ».";
+    auj.querySelectorAll('[data-atlas="retirer-le-devis"]').forEach((b) => b.remove());
+    auj.querySelector(".atlas-tiroir").remove();
+    const code = etat("devis-code");
+    code.querySelector('[data-atlas="garde-sans-prix"]').textContent = "Devis gardé. Une ligne laissée de côté : sans nom ou sans prix hors taxes. Tapez les prix dans « Prix ».";
+    code.querySelectorAll('[data-atlas="retirer-le-devis"]').forEach((b) => { b.dataset.geste = "retirer-devis"; });
+    const tiroirDevis = code.querySelector(".atlas-tiroir");
+    tiroirDevis.dataset.tiroirDevis = "";
+    const annulerLeDevis = tiroirDevis.querySelector("button");
+    annulerLeDevis.dataset.geste = "annuler-devis";
+    annulerLeDevis.setAttribute("tabindex", "0");
+    annulerLeDevis.setAttribute("aria-label", "Annuler le retrait du devis");
+    const liste = code.querySelector('[data-atlas="devis-recu"]').closest(".rounded-\\[6px\\]");
+    liste.dataset.listeDevis = "";
+    liste.after(html(`<p data-aucun-devis hidden class="px-1 py-[22px] text-center text-[15px] leading-[1.45]" style="color:${DOUX}">Aucun devis reçu de Pépinière du Val.</p>`));
 
     // Un dernier passage : tout bouton de la fiche que la planche ne fait pas répondre dit ce qu'il fait.
     document.querySelectorAll("[data-planche] button, [data-planche] a").forEach((b) => {
