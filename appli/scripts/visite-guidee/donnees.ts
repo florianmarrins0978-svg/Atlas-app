@@ -12,9 +12,9 @@
 //   npx tsx appli/scripts/visite-guidee/donnees.ts signer
 // Demande son « oui » : il faut l'appli et une base (CLAUDE.md §5).
 import { Client } from "pg";
-import { cocher, contenuVide, LIBELLES, RIEN_A_SIGNALER, type ContenuFiche } from "../../../src/lib/fiche-securite";
+import { chantierSigne, cocher, contenuVide, LIBELLES, RIEN_A_SIGNALER, type ContenuFiche } from "../../../src/lib/fiche-securite";
 import type { Marque } from "../../../src/lib/croquis-securite";
-import { completerLaFicheSignee, enregistrerLaFiche, ouvrirLaFiche, signerLaFiche } from "../../../src/server/repositories/fiches-securite";
+import { completerLaFicheSignee, contexteDuChantier, enregistrerLaFiche, ouvrirLaFiche, signerLaFiche } from "../../../src/server/repositories/fiches-securite";
 import { creerVehicule, mettreAJourVehicule } from "../../../src/server/repositories/vehicules";
 import { pool } from "../../../src/server/db/client";
 import { lancer } from "../../../scripts/planche-figee/figer.mjs";
@@ -167,7 +167,9 @@ async function main() {
   if (quoi === "signer") {
     const { rows: [ch] } = await admin.query(`SELECT id FROM chantiers WHERE entreprise_id = $1 AND nom = 'Lefèvre' AND deleted_at IS NULL LIMIT 1`, [e]);
     const png = await signatures();
-    await signerLaFiche(ctx, ch.id, { signaturePng: png.chef, signataire: "Julien Morel" });
+    const contexte = await contexteDuChantier(ctx, ch.id);
+    if (!contexte) throw new Error("Le chantier Lefèvre est introuvable : la fiche ne peut pas se signer.");
+    await signerLaFiche(ctx, ch.id, { signaturePng: png.chef, signataire: "Julien Morel", chantier: chantierSigne(contexte) });
     // Les lectures de l'équipe et la réponse « plan de prévention » viennent APRÈS la
     // signature, par leurs propres gestes : écrites avant, elles ne sont pas gardées.
     // « Oui » fait paraître « Envoyer au client » sur la fiche signée.

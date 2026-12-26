@@ -22,6 +22,7 @@ import { patronDans } from "./membres-entreprise";
 import {
   appliquerLaMemoire,
   contenuVide,
+  type ChantierSigne,
   memoireDepuis,
   memoireVide,
   type ContenuFiche,
@@ -45,27 +46,39 @@ export type FicheEnregistree = {
   signataire: string | null;
   signeeLe: Date | null;
   transmiseLe: Date | null;
+  /** Ce qu'elle dit du chantier, arrêté à sa signature ; `null` tant qu'elle n'est pas signée (`ChantierSigne`). */
+  chantierSigne: ChantierSigne | null;
 };
 
+/**
+ * Le contenu tel qu'il est gardé : ce que les écritures reprennent. Un contenu
+ * enregistré par une version plus ancienne du formulaire n'a pas forcément tous
+ * les champs : les manquants prennent leur valeur vide, jamais une valeur
+ * devinée — c'est une fiche de sécurité.
+ */
 function lireContenu(brut: unknown): ContenuFiche {
-  // Un contenu enregistré par une version plus ancienne du formulaire n'a pas
-  // forcément tous les champs : les manquants prennent leur valeur vide, jamais
-  // une valeur devinée — c'est une fiche de sécurité.
-  const contenu = { ...contenuVide(), ...(brut as Partial<ContenuFiche>) };
-  return { ...contenu, croquis: croquisDansLaFeuille(contenu.croquis) };
+  return { ...contenuVide(), ...(brut as Partial<ContenuFiche>) };
 }
 
 function versFiche(ligne: typeof fichesSecurite.$inferSelect): FicheEnregistree {
+  const contenu = lireContenu(ligne.contenu);
   return {
     id: ligne.id,
     chantierId: ligne.chantierId,
-    contenu: lireContenu(ligne.contenu),
+    // Le croquis montré et imprimé tient dans la feuille : un repère d'avant le
+    // 26 décembre 2026 resté hors d'elle se montre au bord au lieu d'être rogné
+    // (`croquisDansLaFeuille`). Montré seulement : une fiche signée garde en base
+    // le croquis signé, et les gestes qui la complètent reprennent celui-là
+    // (`lireContenu`) ; une fiche en cours le reçoit ramené à son prochain
+    // enregistrement (`croquisRecu`).
+    contenu: { ...contenu, croquis: croquisDansLaFeuille(contenu.croquis) },
     etapeVue: ligne.etapeVue,
     loiLue: ligne.loiLue,
     signaturePng: ligne.signaturePng,
     signataire: ligne.signataire,
     signeeLe: ligne.signeeLe,
     transmiseLe: ligne.transmiseLe,
+    chantierSigne: ligne.chantierSigne as ChantierSigne | null,
   };
 }
 
@@ -101,7 +114,10 @@ export type ContexteDuChantier = {
  * après la signature, même si le chantier est supprimé »*. Le chantier supprimé
  * n'est qu'une ligne marquée (`supprimerChantier`) : son nom, son adresse et son
  * client restent, et le PDF les imprime. Sans ce choix, la fiche restait dans la
- * liste et son PDF répondait 404 (26 décembre 2026). L'ouvrir, la signer et la
+ * liste et son PDF répondait 404 (26 décembre 2026). Une fiche signée depuis la
+ * 0261 porte son chantier (`ChantierSigne`) et ne le relit plus : ce choix sert
+ * à l'aperçu d'une fiche pas encore signée, et à celle que le code d'avant
+ * aurait signée pendant le déploiement de la 0261. L'ouvrir, la signer et la
  * finaliser, eux, ne voient pas un chantier supprimé (`ouvrirLaFicheAction`,
  * `signerLaFicheAction`, `finaliserLaFicheAction`) ; l'enregistrement au fil de
  * la saisie et « Modifier » ne lisent pas le chantier : ils écrivent une fiche
@@ -192,6 +208,26 @@ export async function contexteDuChantier(
       patron: { nom: patron?.nom ?? null, prenom: patron?.prenom ?? null },
     };
   });
+}
+
+/**
+ * Le chantier tel qu'une fiche le dit : arrêté si elle est signée
+ * (`ChantierSigne`, sa règle du 26 décembre 2026), le chantier du jour sinon.
+ * L'écran d'une fiche signée et son enregistrement final lisent celui-là : un
+ * chantier déplacé depuis ne lui fait pas refuser le minimum légal qu'elle
+ * avait à sa signature.
+ */
+export function contexteArrete(vivant: ContexteDuChantier, arrete: ChantierSigne | null): ContexteDuChantier {
+  if (!arrete) return vivant;
+  return {
+    ...vivant,
+    chantierNom: arrete.chantierNom,
+    adresse: arrete.adresse,
+    datePlanifiee: arrete.datePlanifiee,
+    numeroDevis: arrete.numeroDevis,
+    entreprise: { ...vivant.entreprise, nom: arrete.entrepriseNom },
+    client: arrete.clientNom === null ? null : { nom: arrete.clientNom, telephone: vivant.client ? vivant.client.telephone : null },
+  };
 }
 
 export async function memoireDeLEntreprise(ctx: Ctx): Promise<MemoireDesFiches> {
@@ -290,7 +326,7 @@ export async function enregistrerLaFiche(
 export async function signerLaFiche(
   ctx: Ctx,
   chantierId: string,
-  quoi: { signaturePng: string; signataire: string }
+  quoi: { signaturePng: string; signataire: string; chantier: ChantierSigne }
 ): Promise<FicheEnregistree | null> {
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
     const [ligne] = await tx
@@ -301,6 +337,8 @@ export async function signerLaFiche(
         signeePar: ctx.utilisateurId,
         signeeLe: new Date(),
         transmiseLe: null,
+        // Arrêté avec elle : son PDF ne relira plus le chantier (sa règle du 26 décembre 2026).
+        chantierSigne: quoi.chantier,
         updatedAt: new Date(),
       })
       // Une signature ne se pose pas par-dessus une autre : elle effacerait la
@@ -313,6 +351,8 @@ export async function signerLaFiche(
 
 /**
  * Rouvrir une fiche signée pour la modifier : la signature part, on re-signe.
+ * Ce qu'elle disait du chantier part avec elle : rouverte, elle suit de nouveau
+ * le chantier du jour, et la signature suivante l'arrête de nouveau.
  *
  * `memeTransmise` vient de `peutRouvrirUneFicheTransmise`. Faux, la condition
  * est dans le `WHERE` et non dans un test fait avant : une fiche transmise entre
@@ -331,7 +371,7 @@ export async function rouvrirLaFiche(
     const contenu = { ...lireContenu(actuelle.contenu), lectures: [], envois: [], prevention: null, finaliseeLe: null };
     const [ligne] = await tx
       .update(fichesSecurite)
-      .set({ contenu, signaturePng: null, signataire: null, signeePar: null, signeeLe: null, transmiseLe: null, updatedAt: new Date() })
+      .set({ contenu, signaturePng: null, signataire: null, signeePar: null, signeeLe: null, transmiseLe: null, chantierSigne: null, updatedAt: new Date() })
       .where(memeTransmise ? cible : and(cible, isNull(fichesSecurite.transmiseLe)))
       .returning();
     return ligne ? versFiche(ligne) : null;
@@ -414,6 +454,7 @@ export async function listerLesFichesSignees(ctx: Ctx): Promise<FicheEnListe[]> 
     const lignes = await tx
       .select({
         chantierId: fichesSecurite.chantierId,
+        chantierSigne: fichesSecurite.chantierSigne,
         chantierNom: chantiers.nom,
         client: clients.nom,
         signataire: fichesSecurite.signataire,
@@ -437,7 +478,14 @@ export async function listerLesFichesSignees(ctx: Ctx): Promise<FicheEnListe[]> 
       .orderBy(desc(fichesSecurite.signeeLe));
     return lignes
       .filter((l): l is typeof l & { signeeLe: Date } => l.signeeLe !== null)
-      .map((l) => ({ ...l, client: l.client?.trim() || "Sans client" }));
+      .map(({ chantierSigne, ...l }) => {
+        // Le nom et le client qu'elle a signés, pas ceux du chantier d'aujourd'hui
+        // (`ChantierSigne`). Sans eux, signée par le code d'avant la 0261 pendant
+        // son déploiement : le chantier du jour, comme avant.
+        const arrete = chantierSigne as ChantierSigne | null;
+        const client = arrete ? arrete.clientNom : l.client;
+        return { ...l, chantierNom: arrete ? arrete.chantierNom : l.chantierNom, client: client?.trim() || "Sans client" };
+      });
   });
 }
 

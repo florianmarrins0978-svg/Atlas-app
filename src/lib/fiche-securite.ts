@@ -875,6 +875,42 @@ export function minimumLegal(contenu: ContenuFiche, chantier: ChantierDeLaFiche)
 /** Ce que la fiche lit du chantier : il peut porter le lieu et les dates à sa place. */
 export type ChantierDeLaFiche = { adresse: string | null; datePlanifiee: string | null };
 
+/**
+ * **CE QUE LA FICHE IMPRIME DU CHANTIER, ARRÊTÉ À SA SIGNATURE.** Sa règle du
+ * 26 décembre 2026 : *« une fiche qui est signée, arrêtée, on ne peut pas
+ * modifier les informations »*. Le PDF relisait le chantier du jour : déplacé
+ * au planning, renommé, réadressé, un devis refait, un client renommé, et la
+ * fiche signée disait autre chose que ce qui avait été signé.
+ *
+ * Écrit par la signature (`signerLaFiche`), effacé par « Modifier »
+ * (`rouvrirLaFiche`), gardé en base (`fiches_securite.chantier_signe`, migration
+ * 0261). Une fiche qui ne l'a pas n'est pas signée : elle se lit sur le
+ * chantier du jour, qu'elle suit jusqu'à sa signature.
+ */
+export type ChantierSigne = ChantierDeLaFiche & {
+  chantierNom: string;
+  numeroDevis: string | null;
+  entrepriseNom: string;
+  clientNom: string | null;
+};
+
+/** Le chantier du jour, tel que la fiche l'imprime : ce que la signature arrête. */
+export function chantierSigne(chantier: ChantierDeLaFiche & {
+  chantierNom: string;
+  numeroDevis: string | null;
+  entreprise: { nom: string };
+  client: { nom: string } | null;
+}): ChantierSigne {
+  return {
+    chantierNom: chantier.chantierNom,
+    numeroDevis: chantier.numeroDevis,
+    adresse: chantier.adresse,
+    datePlanifiee: chantier.datePlanifiee,
+    entrepriseNom: chantier.entreprise.nom,
+    clientNom: chantier.client ? chantier.client.nom : null,
+  };
+}
+
 /** Un point du minimum légal, rempli ou non. `faire` ne sert qu'à celui qui manque. */
 export type PointDuMinimum = Manque & { fait: boolean };
 

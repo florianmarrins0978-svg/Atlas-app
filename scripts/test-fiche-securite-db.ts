@@ -18,8 +18,8 @@ import {
   ouvrirLaFiche,
   photoTenueParUneFiche,
   rouvrirLaFiche,
-  signerLaFiche,
 } from "../src/server/repositories/fiches-securite";
+import { signerEnEssai } from "./_signer-la-fiche";
 import { cocher, contenuVide, estCoche } from "../src/lib/fiche-securite";
 
 // LA FICHE DE SÉCURITÉ, EN BASE — sous `atlas_app`, donc sous la RLS.
@@ -108,7 +108,7 @@ async function main() {
   });
 
   await essai("signer pose la date, le nom, le trait ; transmettre pose sa date ; rouvrir efface tout ça", async () => {
-    const signee = await signerLaFiche(ctxA, chantierA.id, { signaturePng: PNG, signataire: "  Anne Rialland " });
+    const signee = await signerEnEssai(ctxA, chantierA.id, { signaturePng: PNG, signataire: "  Anne Rialland " });
     assert.ok(signee?.signeeLe);
     assert.equal(signee.signataire, "Anne Rialland");
     assert.equal(signee.signaturePng, PNG);
@@ -116,7 +116,7 @@ async function main() {
     const transmise = await marquerTransmise(ctxA, chantierA.id);
     assert.ok(transmise?.transmiseLe);
     assert.equal(await marquerTransmise(ctxA, chantierA.id), null, "transmettre deux fois ne réécrit pas la date");
-    assert.equal(await signerLaFiche(ctxB, chantierA.id, { signaturePng: PNG, signataire: "Bruno" }), null, "B ne signe pas la fiche de A");
+    assert.equal(await signerEnEssai(ctxB, chantierA.id, { signaturePng: PNG, signataire: "Bruno" }), null, "B ne signe pas la fiche de A");
     const rouverte = await rouvrirLaFiche(ctxA, chantierA.id, { memeTransmise: true });
     assert.ok(rouverte);
     assert.equal(rouverte.signeeLe, null);
@@ -126,9 +126,9 @@ async function main() {
   });
 
   await essai("la liste de Paysage : les fiches SIGNÉES, de A seulement", async () => {
-    await signerLaFiche(ctxA, chantierA.id, { signaturePng: PNG, signataire: "Anne" });
+    await signerEnEssai(ctxA, chantierA.id, { signaturePng: PNG, signataire: "Anne" });
     await ouvrirLaFiche(ctxB, chantierB.id);
-    await signerLaFiche(ctxB, chantierB.id, { signaturePng: PNG, signataire: "Bruno" });
+    await signerEnEssai(ctxB, chantierB.id, { signaturePng: PNG, signataire: "Bruno" });
     const deA = await listerLesFichesSignees(ctxA);
     assert.deepEqual(deA.map((f) => f.chantierNom), ["Chêne Rialland"], "la fiche non signée de « Tilleuls Bernard » n'y est pas, ni celle de B");
     assert.equal(deA[0].client, "Sans client");
@@ -144,7 +144,7 @@ async function main() {
     await ouvrirLaFiche(ctxA, pin.id);
     const avecEquipe = { ...contenuVide(), equipe: [{ nom: "Anne", present: true, formations: [], sst: "", gsa: "" }, { nom: "Paul", present: true, formations: [], sst: "", gsa: "" }] };
     await enregistrerLaFiche(ctxA, pin.id, { contenu: avecEquipe, etapeVue: 6, loiLue: true });
-    await signerLaFiche(ctxA, pin.id, { signaturePng: PNG, signataire: "Anne" });
+    await signerEnEssai(ctxA, pin.id, { signaturePng: PNG, signataire: "Anne" });
     const noms = async () => (await listerLesFichesSignees(ctxA)).map((x) => x.chantierNom);
     assert.ok(!(await noms()).includes("Pin Lebrun"), "une fiche signée mais pas enregistrée est dans Paysage");
 
@@ -175,14 +175,14 @@ async function main() {
     const saule = await chantiersRepo.creerChantier(ctxA, { nom: "Saule Martin" });
     await ouvrirLaFiche(ctxA, saule.id);
     await enregistrerLaFiche(ctxA, saule.id, { contenu: cocher(contenuVide(), "travaux", "Abattage"), etapeVue: 6, loiLue: true });
-    await signerLaFiche(ctxA, saule.id, { signaturePng: PNG, signataire: "Anne" });
+    await signerEnEssai(ctxA, saule.id, { signaturePng: PNG, signataire: "Anne" });
 
     const reecrite = await enregistrerLaFiche(ctxA, saule.id, { contenu: cocher(contenuVide(), "travaux", "Haubanage"), etapeVue: 6, loiLue: true });
     assert.equal(reecrite, null, "le contenu d'une fiche signée a été réécrit sans la rouvrir");
     const apres = await ficheDuChantier(ctxA, saule.id);
     assert.ok(apres && estCoche(apres.contenu, "travaux", "Abattage") && !estCoche(apres.contenu, "travaux", "Haubanage"));
 
-    assert.equal(await signerLaFiche(ctxA, saule.id, { signaturePng: PNG, signataire: "Quelqu'un d'autre" }), null, "une fiche signée a été re-signée par-dessus");
+    assert.equal(await signerEnEssai(ctxA, saule.id, { signaturePng: PNG, signataire: "Quelqu'un d'autre" }), null, "une fiche signée a été re-signée par-dessus");
     assert.equal((await ficheDuChantier(ctxA, saule.id))?.signataire, "Anne");
 
     const ajout = await photosRepo.ajouterPhoto(ctxA, saule.id, {
@@ -200,12 +200,12 @@ async function main() {
   await essai("signée mais pas transmise, elle se rouvre pour refaire la signature ; transmise, seul celui qui en a le droit la rouvre", async () => {
     const frene = await chantiersRepo.creerChantier(ctxA, { nom: "Frêne Lucas" });
     await ouvrirLaFiche(ctxA, frene.id);
-    await signerLaFiche(ctxA, frene.id, { signaturePng: PNG, signataire: "Anne" });
+    await signerEnEssai(ctxA, frene.id, { signaturePng: PNG, signataire: "Anne" });
     const pourResigner = await rouvrirLaFiche(ctxA, frene.id, { memeTransmise: false });
     assert.ok(pourResigner, "une fiche pas encore transmise ne s'est pas rouverte : il ne pourrait plus refaire sa signature");
     assert.equal(pourResigner.signeeLe, null);
 
-    await signerLaFiche(ctxA, frene.id, { signaturePng: PNG, signataire: "Anne" });
+    await signerEnEssai(ctxA, frene.id, { signaturePng: PNG, signataire: "Anne" });
     await marquerTransmise(ctxA, frene.id);
     assert.equal(await rouvrirLaFiche(ctxA, frene.id, { memeTransmise: false }), null, "une fiche transmise s'est rouverte sans le droit de le faire");
     const intacte = await ficheDuChantier(ctxA, frene.id);
@@ -323,7 +323,7 @@ async function main() {
 
     // Rattachée, puis signée : elle ne se retire plus — la fiche fait foi.
     await attacherPhotoALaFiche(ctxA, autreA.id, photoId);
-    await signerLaFiche(ctxA, autreA.id, { signaturePng: PNG, signataire: "Anne" });
+    await signerEnEssai(ctxA, autreA.id, { signaturePng: PNG, signataire: "Anne" });
     const refus = await detacherPhotoDeLaFiche(ctxA, autreA.id, photoId);
     assert.equal(refus.ok, false, "une fiche signée a laissé retirer sa photo");
     assert.equal(await photoTenueParUneFiche(ctxA, photoId), true);

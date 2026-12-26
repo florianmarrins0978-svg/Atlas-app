@@ -14,11 +14,11 @@ Trié le 26 décembre 2026 (`docs/lot-tri-du-todo.md`) : 410 entrées en sont so
 
 ## ⏳ FICHE DE SÉCURITÉ : CE QUE LA REVUE DU 26 DÉCEMBRE 2026 LAISSE À TRANCHER
 
-`docs/lot-fiche-securite-croquis.md`, « Ce qui reste ouvert ». Le lot a corrigé le croquis qui bloquait la fiche, le PDF d'un chantier supprimé, la forme des marques écrite deux fois et cinq autres doublons ; ceci reste, et chaque point est un choix à lui.
+`docs/lot-fiche-securite-croquis.md`, « Ce qui reste ouvert ». Le lot a corrigé le croquis qui bloquait la fiche, le PDF d'un chantier supprimé, la forme des marques écrite deux fois et cinq autres doublons, et arrêté la fiche signée (sa réponse du 26 décembre 2026) ; ceci reste : une contraction à faire, et des choix à lui.
 
 | | À qui | Ce qu'il faut |
 |---|---|---|
-| le PDF d'une fiche SIGNÉE se refait avec le chantier d'aujourd'hui : déplacé au planning, renommé ou réadressé, il change la date, le nom ou l'adresse d'une fiche déjà signée (`src/server/pdf/pdf-de-la-fiche-de-securite.ts`, `contexteDuChantier`) | lui | figer à la signature ce que le PDF lit du chantier (recommandé, en deux temps : une colonne nullable écrite à la signature, puis lue) ou garder ainsi |
+| contracter `fiches_securite.chantier_signe` (migration 0261, sa règle du 26 décembre 2026 : une fiche signée est arrêtée) : la contrainte « signée, donc arrêtée » (`CHECK (signee_le IS NULL OR chantier_signe IS NOT NULL)`), puis retirer la lecture du chantier du jour pour une fiche signée sans lui (`pdf-de-la-fiche-de-securite.ts`, `listerLesFichesSignees`) et `memeSupprime` de `contexteDuChantier`, qui ne servira plus | une session, quand la 0261 tourne sur son espace (Réglages, la version servie) | un déploiement à lui, jamais dans le lot qui a introduit la colonne (`.claude/rules/deployment-safety.md`) |
 | un fond de croquis remplacé (autre photo, ou page blanche) reste sur la fiche et s'imprime sous « Photos du balisage » (`FormulaireFicheDeSecurite.tsx`, `fondChoisi` et `choisirLeFond`) | lui | retirer l'ancien fond de la fiche quand il change (recommandé : il n'a été pris que pour le fond) ou le garder parmi les photos |
 | « Arbre 3, numéro 3 sur le croquis » s'écrit même quand le croquis n'a pas de troisième arbre (écran et PDF) | lui | une autre phrase dans ce cas, à dessiner |
 | un repère posé tout au bord (où le doigt arrive quand il touche la marge) se voit à moitié dans l'aperçu et le PDF, un arbre montre la moitié de son numéro | lui, planche d'abord | le garder entier dans la feuille |

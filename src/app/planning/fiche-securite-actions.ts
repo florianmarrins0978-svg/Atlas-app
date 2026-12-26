@@ -8,6 +8,7 @@ import { cheminAutorise, peutPoserUnRetour, peutRouvrirUneFicheTransmise } from 
 import {
   attacherPhotoALaFiche,
   completerLaFicheSignee,
+  contexteArrete,
   contexteDuChantier,
   detacherPhotoDeLaFiche,
   enregistrerLaFiche,
@@ -25,6 +26,7 @@ import { verifierLimite, LIMITES } from "@/server/rate-limit";
 import type { Ctx } from "@/server/repositories/context";
 import {
   NOMBRE_D_ETAPES,
+  chantierSigne,
   contenuRecu,
   ecritureRecue,
   lecturesManquantes,
@@ -102,7 +104,8 @@ export async function ouvrirLaFicheAction(chantierId: string): Promise<FicheOuve
     contexte = (await contexteDuChantier(ctx, chantierId)) ?? contexte;
   }
   const [fiche, photos] = await Promise.all([ouvrirLaFiche(ctx, chantierId), listerPhotos(ctx, chantierId)]);
-  return { fiche, contexte, photos: photos.map((p) => ({ id: p.id, storageKey: p.storageKey })) };
+  // Signée, elle se montre avec le chantier qu'elle a signé (`contexteArrete`).
+  return { fiche, contexte: contexteArrete(contexte, fiche.chantierSigne), photos: photos.map((p) => ({ id: p.id, storageKey: p.storageKey })) };
 }
 
 /**
@@ -206,7 +209,8 @@ export async function signerLaFicheAction(
   if (legal.length > 0) return { ok: false, raison: refusDuMinimumLegal(legal) };
   const enregistree = await enregistrerLaFiche(ctx, chantierId, { contenu: recu.contenu, etapeVue: NOMBRE_D_ETAPES, loiLue: true });
   if (!enregistree) return { ok: false, raison: await raisonDuRefusDEcriture(ctx, chantierId) };
-  const signee = await signerLaFiche(ctx, chantierId, { signaturePng: quoi.signaturePng, signataire: recu.contenu.signataire });
+  // Ce que le minimum légal vient de lire du chantier est ce que la signature arrête.
+  const signee = await signerLaFiche(ctx, chantierId, { signaturePng: quoi.signaturePng, signataire: recu.contenu.signataire, chantier: chantierSigne(contexte) });
   if (!signee?.signeeLe) return { ok: false, raison: "La signature n’a pas pu être enregistrée." };
   declarerLEcriture();
   return { ok: true, signeeLe: signee.signeeLe.toISOString() };
@@ -298,8 +302,10 @@ export async function noterUnEnvoiAction(chantierId: string, a: string): Promise
  */
 export async function finaliserLaFicheAction(chantierId: string): Promise<{ ok: true } | Refus> {
   const ctx = await garder(chantierId, "enregistrer la fiche de sécurité");
-  const contexte = await contexteDuChantier(ctx, chantierId);
-  if (!contexte) return { ok: false, raison: "Chantier introuvable." };
+  const [vivant, signee] = await Promise.all([contexteDuChantier(ctx, chantierId), ficheDuChantier(ctx, chantierId)]);
+  if (!vivant) return { ok: false, raison: "Chantier introuvable." };
+  // Le minimum légal de la fiche signée se relit sur le chantier qu'elle a signé.
+  const contexte = contexteArrete(vivant, signee ? signee.chantierSigne : null);
   let refus: string | null = null;
   const fiche = await completerLaFicheSignee(ctx, chantierId, (c) => {
     refus = refusDeFinaliser(c, true, contexte);

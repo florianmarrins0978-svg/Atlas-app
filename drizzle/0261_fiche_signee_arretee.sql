@@ -1,0 +1,75 @@
+-- UNE FICHE DE SÉCURITÉ SIGNÉE EST ARRÊTÉE : ce qu'elle dit du chantier aussi.
+--
+-- Sa règle du 26 décembre 2026 : *« une fiche qui est signée, arrêtée, on ne
+-- peut pas modifier les informations »*. Le contenu d'une fiche signée ne se
+-- réécrivait déjà plus ; mais son PDF relisait le chantier du jour : déplacé au
+-- planning, renommé, réadressé, un nouveau devis, un client renommé, et la
+-- fiche signée imprimait une autre date, un autre nom, une autre adresse que
+-- ce qui avait été signé.
+--
+-- `chantier_signe` : les six informations que la fiche imprime du chantier
+-- (`ChantierSigne`, `src/lib/fiche-securite.ts`), écrites à la signature
+-- (`signerLaFiche`), effacées par « Modifier » (`rouvrirLaFiche`), relues de
+-- là tant que la fiche est signée.
+--
+-- =========================================================================
+-- Les fiches signées avant elle : arrêtées sur le chantier d'aujourd'hui
+-- =========================================================================
+--
+-- Ce qu'elles disaient le jour de leur signature n'est écrit nulle part : le
+-- chantier a pu changer depuis. Ce qu'elles impriment aujourd'hui est la seule
+-- vérité disponible ; la figer arrête la dérive ici, sans rien inventer.
+-- Chaque information se lit comme `contexteDuChantier` la lit : le nom et
+-- l'adresse du chantier, sa date planifiée, le numéro de son devis de plus
+-- haute version, le nom de l'entreprise, celui du client (vide : aucun).
+--
+-- `fiches_securite`, `chantiers`, `clients` et `devis` portent la RLS en mode
+-- FORCÉ : sans `app.entreprise_id`, l'UPDATE ne voit aucune ligne et passe sans
+-- un mot. On boucle sur les entreprises en posant le contexte de chacune
+-- (modèle : 0037), et l'on compte ce qui a été écrit.
+--
+-- **EXPAND SEUL** : une colonne neuve, nullable. Le code d'avant ne la connaît
+-- pas et tourne tel quel ; une fiche qu'il signerait pendant le déploiement
+-- n'a pas la colonne, et se lit sur le chantier du jour, comme avant. La
+-- contrainte « signée, donc arrêtée » viendra dans un déploiement ultérieur
+-- (`TODO.md`).
+
+ALTER TABLE "fiches_securite" ADD COLUMN IF NOT EXISTS "chantier_signe" jsonb;
+
+DO $$
+DECLARE
+  ent record;
+  touches integer;
+  total integer := 0;
+BEGIN
+  FOR ent IN SELECT id FROM entreprises LOOP
+    PERFORM set_config('app.entreprise_id', ent.id::text, true);
+
+    UPDATE fiches_securite f
+    SET chantier_signe = jsonb_build_object(
+      'chantierNom', c.nom,
+      'numeroDevis', (
+        SELECT d.numero_commercial FROM devis d
+        WHERE d.chantier_id = c.id
+        ORDER BY d.numero_version DESC
+        LIMIT 1
+      ),
+      'adresse', c.adresse_chantier,
+      'datePlanifiee', to_char(c.date_planifiee, 'YYYY-MM-DD'),
+      'entrepriseNom', coalesce(e.nom, ''),
+      'clientNom', NULLIF(cl.nom, '')
+    )
+    FROM chantiers c
+    LEFT JOIN entreprises e ON e.id = ent.id
+    LEFT JOIN clients cl ON cl.id = c.client_id
+    WHERE c.id = f.chantier_id
+      AND f.signee_le IS NOT NULL
+      AND f.chantier_signe IS NULL;
+
+    GET DIAGNOSTICS touches = ROW_COUNT;
+    total := total + touches;
+  END LOOP;
+
+  PERFORM set_config('app.entreprise_id', '', true);
+  RAISE NOTICE 'Fiches signées arrêtées sur leur chantier : %', total;
+END $$;

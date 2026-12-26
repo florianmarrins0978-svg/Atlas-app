@@ -45057,3 +45057,12 @@ Contrôles : `test-feuille-main-oeuvre.ts` (la règle, ses cinq cas), `test-main
 - **Le lot est du brouillon.** Rien ne le jette : fermer le mois le pose dans les lignes (`ajouterDesPeriodes`, que l'import emploie aussi), « Valider » l'enregistre avec elles.
 - **Sans plafond de nombre.** `relirePeriodesDEcole` n'en a plus ; `remplacerJoursDEcole` écrit toutes les périodes en une instruction, depuis deux tableaux de dates (`unnest`) : ligne à ligne, cinq paramètres par période, Postgres refusait au-delà de 65 535. Reste la borne du corps de requête (15 Mo, `next.config.ts`).
 - Éprouvé par `scripts/test-jours-d-ecole.ts`, `scripts/test-absences-equipe-repo.ts` (14 000 périodes, sous `atlas_app`) et `scripts/test-apprentie-ecole-e2e.ts` (son geste, depuis Équipe).
+
+## §773 : Une fiche de sécurité signée est arrêtée
+
+*Sa réponse du 26 décembre 2026 : « une fiche qui est signée, arrêtée, on ne peut pas modifier les informations ».*
+
+- **Ce qu'elle dit du chantier s'écrit à la signature.** `signerLaFicheAction` passe à `signerLaFiche` le chantier même que le minimum légal vient de lire (`chantierSigne`, `src/lib/fiche-securite.ts`) ; il se garde dans `fiches_securite.chantier_signe` (migration 0261) et part avec « Modifier » (`rouvrirLaFiche`), la signature suivante l'arrêtant de nouveau.
+- **Rien ne le relit plus sur le chantier.** Le PDF (`pdfDeLaFicheDeSecurite`) ne lit le chantier du jour que pour une fiche en cours ; la liste de Paysage, l'écran de la fiche signée et son enregistrement final passent par `contexteArrete`. Une fiche signée par le code d'avant pendant le déploiement n'a pas la colonne et se lit comme avant ; la contrainte et le retrait de ce repli sont un déploiement suivant (`TODO.md`).
+- **Son contenu gardé ne se réécrit pas.** Les gestes qui la complètent (lectures, envois, enregistrement final) reprennent le contenu tel qu'il est gardé (`lireContenu`) ; le croquis n'est ramené dans la feuille qu'à l'affichage (`versFiche`, `croquisDansLaFeuille`).
+- Éprouvé par `scripts/test-fiche-securite-croquis-db.ts` (chantier, client, entreprise et devis changés après la signature ; une lecture signée), `scripts/test-migration-0261-base-habitee.ts` et `scripts/test-fiche-securite-e2e.ts` (le chantier renommé, par la fiche et la liste).

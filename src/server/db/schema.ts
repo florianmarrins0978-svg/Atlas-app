@@ -4901,6 +4901,8 @@ export const fichesSecurite = pgTable(
     signeePar: uuid("signee_par").references(() => users.id, { onDelete: "set null" }),
     signeeLe: timestamp("signee_le", { withTimezone: true }),
     transmiseLe: timestamp("transmise_le", { withTimezone: true }),
+    /** Ce que la fiche dit du chantier, arrêté à sa signature (`ChantierSigne`, migration 0261) ; NULL tant qu'elle n'est pas signée. */
+    chantierSigne: jsonb("chantier_signe"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },

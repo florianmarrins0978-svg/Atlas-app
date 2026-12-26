@@ -449,6 +449,26 @@ async function main() {
     }
   });
 
+  // Sa règle du 26 décembre 2026 : « une fiche qui est signée, arrêtée, on ne
+  // peut pas modifier les informations ».
+  await cas("signée, elle est arrêtée : le chantier renommé après la signature, sa fiche et la liste de Paysage gardent le nom signé", async () => {
+    // Le renommage a ses suites ; ici, ce que la fiche signée devient ensuite.
+    await pool.query("UPDATE chantiers SET nom = $2 WHERE id = $1", [chantierId, `${chantierNom} (renommé)`]);
+    try {
+      await page.goto(`${BASE}${ECRAN}/${chantierId}`, { waitUntil: "networkidle" });
+      const lien = page.locator("[data-atlas='ouvrir-le-pdf-de-la-fiche']");
+      await lien.waitFor({ timeout: 30_000 });
+      const titre = new URL(`${BASE}${await lien.getAttribute("href")}`).searchParams.get("titre");
+      assert.equal(titre, chantierNom, "la fiche signée prend le nom donné au chantier après sa signature");
+      await page.goto(`${BASE}/paysage/fiches-securite`, { waitUntil: "networkidle" });
+      const carte = page.locator("[data-atlas='carte-de-fiche']").filter({ hasText: chantierNom }).first();
+      await carte.waitFor({ timeout: 20_000 });
+      assert.ok(!(await carte.innerText()).includes("(renommé)"), "la liste de Paysage montre le nom donné au chantier après la signature");
+    } finally {
+      await pool.query("UPDATE chantiers SET nom = $2 WHERE id = $1", [chantierId, chantierNom]);
+    }
+  });
+
   await cas("la liste de Paysage porte la fiche signée, avec « gardée jusqu'au »", async () => {
     await page.goto(`${BASE}/paysage/fiches-securite`, { waitUntil: "networkidle" });
     await page.locator("[data-atlas='liste-des-fiches-de-securite']").waitFor({ timeout: 20_000 });
