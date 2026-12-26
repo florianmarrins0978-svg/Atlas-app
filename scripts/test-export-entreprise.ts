@@ -90,8 +90,8 @@ async function garnir(entrepriseId: string, marqueur: string) {
       [entrepriseId, chantierId, `photos/${marqueur}-1.jpg`]
     );
     await client.query(
-      `INSERT INTO notes_vocales (entreprise_id, chantier_id, storage_key, mime_type, taille_octets, checksum, transcription)
-       VALUES ($1,$2,$3,'audio/webm',2048,'def',$4)`,
+      `INSERT INTO notes_vocales (entreprise_id, chantier_id, storage_key, mime_type, taille_octets, checksum, transcription, transcription_statut)
+       VALUES ($1,$2,$3,'audio/webm',2048,'def',$4,'reussie')`,
       [entrepriseId, chantierId, `audios/${marqueur}-1.webm`, `Dictée ${marqueur}`]
     );
     await client.query("COMMIT");
@@ -217,7 +217,8 @@ async function main() {
     const e = await exporterEntreprise(A);
     const cles = e.fichiers.map((f) => f.storageKey);
     assert.ok(cles.includes("photos/A-1.jpg"), "la photo manque");
-    assert.ok(cles.includes("audios/A-1.webm"), "l'enregistrement manque");
+    // Sa demande du 26 décembre 2026 : aucun audio de dictée dans l'archive.
+    assert.ok(!cles.includes("audios/A-1.webm"), "l'audio d'une dictée transcrite part encore");
     assert.equal(new Set(cles).size, cles.length, "une clé est listée deux fois");
     assert.equal(e.fichiers.find((f) => f.storageKey === "photos/A-1.jpg")?.origine, "photo");
   });
@@ -229,10 +230,52 @@ async function main() {
     const e = await exporterEntreprise(A);
     const photo = e.fichiers.find((f) => f.storageKey === "photos/A-1.jpg");
     assert.match(photo?.chemin ?? "", /^fichiers\/Client A\/Chantier A\/Photos\/Photo \d{4}-\d{2}-\d{2}\.jpg$/);
-    const note = e.fichiers.find((f) => f.storageKey === "audios/A-1.webm");
-    assert.match(note?.chemin ?? "", /^fichiers\/Client A\/Chantier A\/Notes vocales\/Note vocale \d{4}-\d{2}-\d{2}\.webm$/);
     const uuid = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
     for (const f of e.fichiers) assert.doesNotMatch(f.chemin, uuid, `un identifiant dans « ${f.chemin} »`);
+  });
+
+  await test("aucun audio de dictée ne part, transcrite ou non ; ses mots restent", async () => {
+    const e = await exporterEntreprise(A);
+    const notes = e.tables.notes_vocales as { transcription: string | null }[];
+    assert.equal(notes[0]?.transcription, "Dictée A", "les mots de la dictée manquent");
+
+    // Sa décision du 26 décembre 2026 : sans exception, même sans transcription.
+    const client = await pool.connect();
+    let chantierId = "";
+    try {
+      await client.query("BEGIN");
+      await client.query(`SELECT set_config('app.entreprise_id', $1, true)`, [A.entrepriseId]);
+      const { rows } = await client.query(
+        `INSERT INTO chantiers (entreprise_id, nom) VALUES ($1,'Sans mots') RETURNING id`,
+        [A.entrepriseId]
+      );
+      chantierId = rows[0].id as string;
+      await client.query(
+        `INSERT INTO notes_vocales (entreprise_id, chantier_id, storage_key, mime_type, taille_octets, checksum, transcription_statut)
+         VALUES ($1,$2,'audios/A-2.webm','audio/webm',2048,'ghi','echouee')`,
+        [A.entrepriseId, chantierId]
+      );
+      await client.query("COMMIT");
+      const avec = await exporterEntreprise(A);
+      assert.ok(
+        !avec.fichiers.some((f) => f.storageKey === "audios/A-2.webm"),
+        "l'audio d'une dictée non transcrite part encore"
+      );
+    } finally {
+      // Une insertion tombée laisse la transaction en échec : on la referme
+      // avant le ménage (sans transaction ouverte, ROLLBACK ne fait rien).
+      await client.query("ROLLBACK");
+      try {
+        if (chantierId) {
+          await client.query("BEGIN");
+          await client.query(`SELECT set_config('app.entreprise_id', $1, true)`, [A.entrepriseId]);
+          await client.query(`DELETE FROM chantiers WHERE id = $1`, [chantierId]);
+          await client.query("COMMIT");
+        }
+      } finally {
+        client.release();
+      }
+    }
   });
 
   await test("AUCUNE table portant une entreprise n'est oubliée", async () => {

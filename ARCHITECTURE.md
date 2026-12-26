@@ -874,12 +874,12 @@ une dispense périmée couvre la prochaine omission.
 disque et la donne à `unzip`. Un décalage d'un octet, un CRC faux, un catalogue
 mal placé s'y voient — et ne se verraient nulle part ailleurs.
 
-**3. Un fichier absent n'interrompt pas la sauvegarde.** L'audio est purgé après
-transcription (`docs/RGPD.md` §4) : l'absence est le cas *normal*. Faire échouer
-l'export dessus reviendrait à interdire toute sauvegarde à qui a laissé tourner
-la purge une fois. `fichiers-absents.txt` liste ce qui manque **et dit lequel
-des deux cas s'applique** — une photo absente, elle, signale un espace de
-travail supprimé puis recréé.
+**3. Un fichier absent n'interrompt pas la sauvegarde.** Faire échouer l'export
+dessus interdirait toute sauvegarde à qui a chargé le jeu de démonstration, dont
+les photos n'ont pas de fichier. `fichiers-absents.txt` liste ce qui manque : sur
+ses propres chantiers, un espace de travail supprimé puis recréé. Aucun audio de
+dictée ne part, transcrite ou non (sa décision du 26 décembre 2026) : ses mots,
+quand il y en a, sont dans `notes_vocales`.
 
 ### Un lien, pas une action serveur
 
