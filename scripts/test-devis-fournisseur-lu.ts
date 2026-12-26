@@ -1,8 +1,10 @@
 import assert from "node:assert/strict";
 import {
   detailDeLaLigneLue,
+  ecarteesEnMots,
   lignesDuTableau,
   lireReponseDevisFournisseur,
+  prixAProposer,
   rapprocherDuPrix,
   societeReconnue,
   sourceDeLaFactureLue,
@@ -262,6 +264,48 @@ test("un devis de plusieurs pages se réunit : l'en-tête de la première, les t
     page({ ecartees: 1 }), // les conditions générales
   ]);
   assert.deepEqual(r, { emetteur: garnier, lignes: [ligne("a"), ligne("b")], ecartees: 3, totalHt: "300.00", totalTtc: "360.00" });
+});
+
+// Sa capture du 26 décembre 2026 : l'étiquette d'un photinia, « PV Public
+// TTC » pour seul prix, et une phrase qui ne disait pas pourquoi rien n'était
+// pris. La réponse du modèle est celle qu'impose sa consigne (un prix TTC
+// n'est jamais un prix hors taxes) ; la raison d'une lecture manquée passe
+// telle quelle, au lieu d'être jetée.
+test("rien à proposer se dit : la lecture manquée, la ligne sans prix hors taxes, le papier sans article", () => {
+  const etiquette = lireReponseDevisFournisseur(
+    JSON.stringify({ lignes: [{ designation: "Photinia x fraseri 'Red Robin' C10L 080/100", reference: "3760187452319", prix_unitaire_ht: null }] }),
+    "fournisseur"
+  );
+  assert.ok(etiquette, "l'étiquette n'a pas été relue");
+  assert.deepEqual(prixAProposer({ ok: true, devis: etiquette }), { propose: false, pourquoi: "Une ligne laissée de côté : sans nom ou sans prix hors taxes." });
+  assert.deepEqual(prixAProposer({ ok: true, devis: { ...etiquette, ecartees: 3 } }), { propose: false, pourquoi: "3 lignes laissées de côté : sans nom ou sans prix hors taxes." });
+  assert.deepEqual(prixAProposer({ ok: true, devis: { ...etiquette, ecartees: 0 } }), { propose: false, pourquoi: "Cause n’y a trouvé aucun article." });
+  const credit = "Cause IA est en pause : le crédit OpenAI de Cause est épuisé.";
+  assert.deepEqual(prixAProposer({ ok: false, raison: credit }), { propose: false, pourquoi: credit });
+  const devis = lireReponseDevisFournisseur(JSON.stringify({ lignes: [{ designation: "Sable 0/4", unite: "sac", prix_unitaire_ht: "8,00" }] }), "fournisseur");
+  assert.ok(devis);
+  assert.deepEqual(prixAProposer({ ok: true, devis }), { propose: true, devis });
+});
+
+// La revue du 26 décembre 2026 : le même compte réunit les lignes sans nom, sans
+// prix hors taxes, et sur un tableur les doublons. « Sans prix hors taxes »
+// seul accusait à tort un doublon ; une seule règle pour la fiche et le plan.
+test("les lignes laissées de côté se disent avec toutes leurs causes, le doublon seulement à côté d'une ligne prise", () => {
+  assert.equal(ecarteesEnMots(0, 4), null);
+  const tableur = lignesDuTableau(
+    lireTableau([
+      ["Désignation", "Prix HT"],
+      ["Sable 0/4", "8,00"],
+      ["Sable 0/4", "8,40"],
+      ["", "3,00"],
+      ["ABATTAGE", ""],
+    ]),
+    "fournisseur"
+  );
+  assert.equal(tableur.lignes.length, 1);
+  assert.equal(tableur.ecartees, 3);
+  assert.equal(ecarteesEnMots(tableur.ecartees, tableur.lignes.length), "3 lignes laissées de côté : sans nom, sans prix hors taxes ou en double.");
+  assert.equal(ecarteesEnMots(1, 0), "Une ligne laissée de côté : sans nom ou sans prix hors taxes.");
 });
 
 console.log(`\n${passed} test(s) réussi(s), ${failed} échoué(s).`);

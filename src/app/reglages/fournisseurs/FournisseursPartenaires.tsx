@@ -40,7 +40,7 @@ import {
   type RubriqueAchat,
 } from "@/lib/prix-achat";
 import { lireUnMontantTape } from "@/lib/import-tarifs";
-import { detailDeLaLigneLue, rapprocherDuPrix, type DevisLu, type EmetteurLu, type LigneDevisLue, type PrixConnu } from "@/lib/devis-fournisseur-lu";
+import { detailDeLaLigneLue, ecarteesEnMots, prixAProposer, rapprocherDuPrix, type EmetteurLu, type LectureDuDevis, type LigneDevisLue, type PrixConnu } from "@/lib/devis-fournisseur-lu";
 import {
   accepterLignesDuDevisAction,
   lireUnDevisSansSocieteAction,
@@ -51,6 +51,7 @@ import {
   reglerMargeGeneraleAction,
   reglerContactAction,
   reglerMargeSocieteAction,
+  retirerDevisRecuAction,
   retirerPrixAction,
 } from "./actions";
 import type { SocieteProposee } from "./actions";
@@ -84,6 +85,8 @@ type Recu = {
   totalTtc: string | null;
   /** Une facture aux totaux non lus, qui n'est pas entrée aux achats (`totauxATaper`). */
   totauxATaper: boolean;
+  /** Un devis se retire, une facture non (`seRetire`). */
+  seRetire: boolean;
 };
 
 type Marges = { materiel: string | null; mainOeuvre: string | null };
@@ -749,7 +752,8 @@ function Fiche({
     totalTtc: string | null;
     gardees: boolean[];
   } | null>(null);
-  const [luRien, setLuRien] = useState(false);
+  /** Pourquoi le document gardé ne propose aucun prix (`prixAProposer`) ; `null` tant que rien n'a manqué. */
+  const [luRien, setLuRien] = useState<string | null>(null);
   const appareil = useRef<HTMLInputElement>(null);
   const fichiers = useRef<HTMLInputElement>(null);
   const idAdresse = useId();
@@ -763,6 +767,16 @@ function Fiche({
   const retraits = useRetraits({
     valider: async (id) => {
       const r = await retirerPrixAction(id);
+      return r.ok ? { succes: true } : { succes: false, erreur: r.raison };
+    },
+  });
+
+  // **Retirer un devis reçu, du même geste** (sa demande du 26 décembre 2026 :
+  // deux photos d'essai restaient sous sa fiche, sans moyen de les enlever).
+  // Une facture n'en a pas : ses totaux ont pu entrer dans Ma TVA.
+  const retraitsDevis = useRetraits({
+    valider: async (id) => {
+      const r = await retirerDevisRecuAction(id);
       return r.ok ? { succes: true } : { succes: false, erreur: r.raison };
     },
   });
@@ -817,7 +831,7 @@ function Fiche({
     donnees.set("societeId", societe.id);
     donnees.set("nom", nomDevis);
     donnees.set("genre", partie === "factures" ? "facture" : "devis");
-    setLuRien(false);
+    setLuRien(null);
     demarrerLecture(async () => {
       const r = await deposerDevisRecuAction(donnees);
       if (!r.ok) {
@@ -826,8 +840,9 @@ function Fiche({
       }
       setRefus(null);
       setNomDevis("");
-      if (r.lu && r.lu.lignes.length > 0) setLu({ devisId: r.devisId, ...r.lu, gardees: r.lu.lignes.map(() => true) });
-      else setLuRien(true);
+      const propose = prixAProposer(r.lecture);
+      if (propose.propose) setLu({ devisId: r.devisId, ...propose.devis, gardees: propose.devis.lignes.map(() => true) });
+      else setLuRien(propose.pourquoi);
     });
   };
 
@@ -857,7 +872,7 @@ function Fiche({
   const restants = societe.prix.filter((p) => !retraits.estRetire(p.id));
   const prix = lignesAMontrer(restants, saisie);
   const facture = partie === "factures";
-  const tousRecus = facture ? societe.factures : societe.devis;
+  const tousRecus = facture ? societe.factures : societe.devis.filter((d) => !retraitsDevis.estRetire(d.id));
   const recus = dateesAMontrer(tousRecus, { saisie, periode });
   const demandes = dateesAMontrer(societe.demandes, { saisie, periode });
 
@@ -953,7 +968,7 @@ function Fiche({
             // un prix tapé sans nom, restait en rouge sous les devis (sa
             // capture du 16 décembre 2026).
             setLu(null);
-            setLuRien(false);
+            setLuRien(null);
             setRefus(null);
           }}
         />
@@ -1168,8 +1183,8 @@ function Fiche({
               </p>
             )}
             {luRien && (
-              <p className="mx-[2px] mt-3 text-[14.5px] leading-[1.45]" style={{ color: colors.inkSoft }}>
-                {facture ? "Facture gardée." : "Devis gardé."} Cause n’a pas pu en lire les prix : tapez-les dans « Prix ».
+              <p className="mx-[2px] mt-3 text-[14.5px] leading-[1.45]" style={{ color: colors.inkSoft }} data-atlas="garde-sans-prix">
+                {facture ? "Facture gardée." : "Devis gardé."} {luRien} Tapez les prix dans « Prix ».
               </p>
             )}
             {lu && (
@@ -1238,7 +1253,13 @@ function Fiche({
                               : `Reçue le ${d.recuLe}${d.totalTtc ? `, ${enEuros(d.totalTtc)} TTC` : ""}`
                             : `Reçu le ${d.recuLe}, ${d.nature === "photo" ? "Photo" : d.fichierNom ?? "PDF"}`}
                         </small>
+                        {!facture && retraitsDevis.refuses[d.id] && (
+                          <small role="alert" className="mt-1 block text-[13.5px] font-semibold leading-[1.35]" style={{ color: colors.alert }}>
+                            {retraitsDevis.refuses[d.id]}
+                          </small>
+                        )}
                       </span>
+                      <span className="flex flex-none flex-col items-end">
                       {/* **Une photo ou un PDF s'ouvrent dans la visionneuse**
                           (sa capture du 16 décembre 2026) : la photo restait
                           sous la liste, dans un cadre de 340 px qu'on ne
@@ -1268,6 +1289,19 @@ function Fiche({
                           Télécharger
                         </BoutonTelechargerDocument>
                       )}
+                      {d.seRetire && (
+                        <button
+                          type="button"
+                          onClick={() => retraitsDevis.retirer(d.id, `le devis « ${d.nom} »`)}
+                          aria-label={`Retirer le devis « ${d.nom} »`}
+                          data-atlas="retirer-le-devis"
+                          className="mt-0.5 min-h-[40px] pl-2.5 text-[15px] font-semibold"
+                          style={{ color: colors.alert }}
+                        >
+                          Retirer
+                        </button>
+                      )}
+                      </span>
                     </div>
                     {facture && d.totauxATaper && (
                       <button type="button" onClick={() => setATaper(d)} className={`mb-2.5 w-full ${boutonCreux}`} style={styleCreux} data-atlas="taper-les-totaux">
@@ -1278,6 +1312,15 @@ function Fiche({
                   )}
                 />
               </div>
+            )}
+            {!facture && (
+              <TiroirDesRetires
+                dernier={retraitsDevis.dernier}
+                nombre={retraitsDevis.nombre}
+                onAnnuler={retraitsDevis.annuler}
+                // `mx-0!` : aligné sur la liste qu'il commente, comme celui des prix.
+                className="mt-3 mx-0!"
+              />
             )}
           </>
         )}
@@ -1382,6 +1425,7 @@ function LuSurLeDevis({
   enPlus?: React.ReactNode;
 }) {
   const n = lu.gardees.filter(Boolean).length;
+  const ecartees = ecarteesEnMots(lu.ecartees, lu.lignes.length);
   return (
     <div className="mt-3 rounded-[6px] px-4 pb-3 pt-1" style={{ backgroundColor: colors.card }} data-atlas="lu-sur-le-devis">
       {lu.lignes.map((l, i) => {
@@ -1425,10 +1469,10 @@ function LuSurLeDevis({
           </button>
         );
       })}
-      {lu.ecartees > 0 && (
-        <p className="relative mt-1 pt-2 text-[14px] font-semibold" style={{ color: colors.carteAmbreTexte }}>
+      {ecartees !== null && (
+        <p className="relative mt-1 pt-2 text-[14px] font-semibold" style={{ color: colors.carteAmbreTexte }} data-atlas="lignes-ecartees">
           <Filet />
-          {lu.ecartees} ligne{lu.ecartees > 1 ? "s" : ""} sans prix lisible, à taper.
+          {ecartees}
         </p>
       )}
       {facture && (lu.totalHt || lu.totalTtc) && (
@@ -1472,7 +1516,7 @@ function LuSurLeDevis({
   );
 }
 
-type ResultatDeLecture = { lu: DevisLu | null; emetteur: EmetteurLu | null; reconnue: SocieteProposee | null; siennes: SocieteProposee[] };
+type ResultatDeLecture = { lecture: LectureDuDevis; emetteur: EmetteurLu | null; reconnue: SocieteProposee | null; siennes: SocieteProposee[] };
 
 /**
  * Le devis déposé depuis la liste, lu : sa planche du 19 novembre 2026
@@ -1499,7 +1543,9 @@ function RangerLeDevisLu({
   onRange: (societeId: string) => void;
 }) {
   const [enCours, demarrer] = useTransition();
-  const { lu, emetteur, siennes } = resultat;
+  const { emetteur, siennes } = resultat;
+  const propose = prixAProposer(resultat.lecture);
+  const lu = propose.propose ? propose.devis : null;
   const [choisie, setChoisie] = useState<SocieteProposee | null>(resultat.reconnue);
   const [parCause, setParCause] = useState(resultat.reconnue !== null);
   const [autres, setAutres] = useState(false);
@@ -1646,7 +1692,7 @@ function RangerLeDevisLu({
               </div>
             )}
 
-            {lu && lu.lignes.length > 0 ? (
+            {lu ? (
               <LuSurLeDevis
                 lu={{ ...lu, gardees }}
                 connus={choisie ? { prix: prixDe(choisie.id), rubrique } : null}
@@ -1664,8 +1710,8 @@ function RangerLeDevisLu({
               />
             ) : (
               <>
-                <p className="mx-[2px] mt-3 text-[14.5px] leading-[1.45]" style={{ color: colors.inkSoft }}>
-                  Cause n’a pas pu en lire les prix : le devis sera gardé, tapez-les dans sa fiche.
+                <p className="mx-[2px] mt-3 text-[14.5px] leading-[1.45]" style={{ color: colors.inkSoft }} data-atlas="lu-sans-prix">
+                  {!propose.propose && propose.pourquoi} Le devis sera gardé : tapez les prix dans sa fiche.
                 </p>
                 <button type="button" disabled={enCours} onClick={ranger} data-atlas="prendre-les-prix" className={`mt-3 ${boutonPlein}`} style={stylePlein}>
                   <Picto nom="coche" />

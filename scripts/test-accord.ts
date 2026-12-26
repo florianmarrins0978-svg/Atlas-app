@@ -15,7 +15,7 @@ import { execFileSync } from "node:child_process";
 import path from "node:path";
 import { motAccorde, nombreAccorde, uniteAccordee } from "../src/lib/accord";
 import { enJours } from "../src/lib/jours-travailles";
-import { facturesDuContrat } from "../src/lib/contrats-entretien";
+import { deLibelle, facturesDuContrat } from "../src/lib/contrats-entretien";
 import { lignesConditionsDevis, lireConditions } from "../src/lib/conditions-documents";
 import { resumeConditions } from "../src/lib/resume-devis-et-factures";
 import { limiterLaSelection } from "../src/lib/photos-plafonds";
@@ -138,6 +138,20 @@ cas("aucune copie de la règle dans src/ : elle vit dans accord.ts", () => {
     /\(\s*\w+:\s*number,\s*un:\s*string,\s*plusieurs:\s*string\s*\)|\bcompteDuContrat\b/.test(readFileSync(path.join(RACINE, f), "utf8"))
   );
   assert.deepEqual(trouves, []);
+});
+
+// La revue du 26 décembre 2026 : « Annuler le retrait de le devis ». Chaque
+// libellé qu'un écran passe au tiroir des retraits, contracté une seule fois.
+cas("« de » se contracte devant l'article du libellé : du, des, de la, d'", () => {
+  assert.equal(deLibelle("le devis « Capture »"), "du devis « Capture »");
+  assert.equal(deLibelle("le chantier Martin"), "du chantier Martin");
+  assert.equal(deLibelle("les 3 prix"), "des 3 prix");
+  assert.equal(deLibelle("la remise"), "de la remise");
+  assert.equal(deLibelle("l'acceptation du devis"), "de l'acceptation du devis");
+  assert.equal(deLibelle("cette photo"), "de cette photo");
+  assert.equal(deLibelle("« Taille de haie »"), "de « Taille de haie »");
+  assert.equal(deLibelle("Élodie"), "d'Élodie");
+  assert.equal(deLibelle("Le planning devrait montrer la pluie"), "de Le planning devrait montrer la pluie");
 });
 
 console.log(echecs === 0 ? "\nL'accord : vert." : `\n${echecs} échec(s).`);

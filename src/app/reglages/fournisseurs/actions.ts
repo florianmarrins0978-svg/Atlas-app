@@ -24,6 +24,7 @@ import {
   reglerMarge,
   reglerContactSociete,
   reglerMargeSociete,
+  retirerDevisRecu,
   retirerPrixAchat,
 } from "@/server/repositories/fournisseurs-partenaires";
 import { lireAdresseMail, lireMarge, lireMorceauDeMessage, lireTelephone, UNITES_ACHAT, type RubriqueAchat } from "@/lib/prix-achat";
@@ -40,6 +41,7 @@ import {
   typeDuFichierRecu,
   type DevisLu,
   type EmetteurLu,
+  type LectureDuDevis,
   type PrixConnu,
 } from "@/lib/devis-fournisseur-lu";
 // Les mêmes bornes qu'un papier de véhicule : un PDF ou une photo de moins de
@@ -224,6 +226,21 @@ export async function retirerPrixAction(id: string): Promise<{ ok: true } | Refu
   }
 }
 
+/** Retirer un devis reçu de sa fiche, une facture jamais (`retirerDevisRecu` dit pourquoi). */
+export async function retirerDevisRecuAction(id: string): Promise<{ ok: true } | Refus> {
+  const garde = await patron("retirer un devis reçu");
+  if (!garde.ok) return garde;
+  if (!estUnIdentifiant(id)) return { ok: false, raison: "Ce devis n’existe plus." };
+  try {
+    if (!(await retirerDevisRecu(garde.ctx, id))) return { ok: false, raison: "Ce devis n’existe plus." };
+    declarerLEcriture();
+    return { ok: true };
+  } catch (err) {
+    journaliser("Retrait d'un devis reçu impossible", err);
+    return { ok: false, raison: "Le devis n’a pas pu être retiré. Réessayez." };
+  }
+}
+
 /**
  * Le fichier reçu, vérifié comme tout fichier qui entre : un tableur se lit
  * AVANT d'être gardé (celui que la règle des tarifs ne sait pas ouvrir est
@@ -302,15 +319,21 @@ async function preparerLeFichier(
   return { ok: true, pret };
 }
 
-/** Ce qui se lit du fichier : le tableur par la règle des tarifs, le reste par l'IA. Jamais d'échec : sans lecture, `null`. */
-async function lireLeFichier(pret: FichierPret, rubrique: RubriqueAchat): Promise<DevisLu | null> {
-  if (pret.nature === "tableur") return pret.luDuTableur;
+/**
+ * Ce qui se lit du fichier : le tableur par la règle des tarifs, le reste par
+ * l'IA. Rien n'est levé : sans lecture, sa raison, que l'écran dit (sa capture
+ * du 26 décembre 2026, `prixAProposer`). Elle était jetée ici, et un compte
+ * sans crédit passait pour un papier sans prix.
+ */
+async function lireLeFichier(pret: FichierPret, rubrique: RubriqueAchat): Promise<LectureDuDevis> {
+  if (pret.luDuTableur) return { ok: true, devis: pret.luDuTableur };
   try {
     const lu = await lireDevisFournisseur(await morceauxALire({ octets: pret.octets, mimeType: pret.mimeRange, redressee: false }), rubrique);
-    return lu.ok ? lu.devis : null;
+    if (!lu.ok) logger.warn("Lecture d'un devis reçu refusée", { raison: lu.raison });
+    return lu;
   } catch (err) {
     journaliser("Lecture d'un devis reçu impossible", err);
-    return null;
+    return { ok: false, raison: "Le document n’a pas pu être lu. Réessayez." };
   }
 }
 
@@ -346,7 +369,7 @@ async function garderLeFichier(
  */
 export async function deposerDevisRecuAction(
   formData: FormData
-): Promise<{ ok: true; devisId: string; lu: DevisLu | null } | Refus> {
+): Promise<{ ok: true; devisId: string; lecture: LectureDuDevis } | Refus> {
   const garde = await patron("garder un devis ou une facture reçus");
   if (!garde.ok) return garde;
   const { ctx } = garde;
@@ -359,7 +382,8 @@ export async function deposerDevisRecuAction(
     const prep = await preparerLeFichier(formData.get("fichier"), genre, societe.rubrique, ctx.entrepriseId);
     if (!prep.ok) return prep;
     const devis = await garderLeFichier(ctx, societe.id, prep.pret, formData.get("nom"), genre);
-    const lu = await lireLeFichier(prep.pret, societe.rubrique);
+    const lecture = await lireLeFichier(prep.pret, societe.rubrique);
+    const lu = lecture.ok ? lecture.devis : null;
     // Les totaux se gardent sur la facture même s'il ne prend aucun prix : ils
     // disent ce qu'il a payé, à côté du fichier. Les deux lus, elle entre aux
     // achats avec une copie de son fichier parmi les tickets
@@ -372,7 +396,7 @@ export async function deposerDevisRecuAction(
       await poserTotauxDuDevisRecu(ctx, devis.id, { totalHt: lu.totalHt, totalTtc: lu.totalTtc }, piece);
     }
     declarerLEcriture();
-    return { ok: true, devisId: devis.id, lu };
+    return { ok: true, devisId: devis.id, lecture };
   } catch (err) {
     journaliser("Dépôt d'un devis reçu impossible", err);
     return { ok: false, raison: "Le document n’a pas pu être gardé. Réessayez." };
@@ -538,7 +562,7 @@ function pasLuiMeme(e: EmetteurLu | null, sonNom: string | null): EmetteurLu | n
 }
 
 export async function lireUnDevisSansSocieteAction(formData: FormData): Promise<
-  | { ok: true; lu: DevisLu | null; emetteur: EmetteurLu | null; reconnue: SocieteProposee | null; siennes: SocieteProposee[] }
+  | { ok: true; lecture: LectureDuDevis; emetteur: EmetteurLu | null; reconnue: SocieteProposee | null; siennes: SocieteProposee[] }
   | Refus
 > {
   const garde = await patron("lire un devis reçu");
@@ -548,10 +572,10 @@ export async function lireUnDevisSansSocieteAction(formData: FormData): Promise<
   try {
     const prep = await preparerLeFichier(formData.get("fichier"), "devis", rubrique, ctx.entrepriseId);
     if (!prep.ok) return prep;
-    const [lu, entreprise, societes] = await Promise.all([lireLeFichier(prep.pret, rubrique), getEntreprise(ctx), listerSocietes(ctx, rubrique)]);
-    const emetteur = pasLuiMeme(lu?.emetteur ?? null, entreprise?.nom ?? null);
+    const [lecture, entreprise, societes] = await Promise.all([lireLeFichier(prep.pret, rubrique), getEntreprise(ctx), listerSocietes(ctx, rubrique)]);
+    const emetteur = pasLuiMeme(lecture.ok ? lecture.devis.emetteur : null, entreprise?.nom ?? null);
     const siennes = societes.map((x) => ({ id: x.id, nom: x.nom, email: x.email, telephone: x.telephone }));
-    return { ok: true, lu, emetteur, reconnue: societeReconnue(emetteur, siennes), siennes };
+    return { ok: true, lecture, emetteur, reconnue: societeReconnue(emetteur, siennes), siennes };
   } catch (err) {
     journaliser("Lecture d'un devis sans société impossible", err);
     return { ok: false, raison: "Le devis n’a pas pu être lu. Réessayez." };

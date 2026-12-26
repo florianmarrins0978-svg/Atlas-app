@@ -4,7 +4,7 @@ import { demandesEnvoyees, devisRecus, margesAchat, prixAchat, societesAchat, ty
 import type { Ctx } from "./context";
 import type { PrixAchatCandidat, RubriqueAchat } from "@/lib/prix-achat";
 import { jourNumerique } from "@/lib/jour";
-import { achatDeLaFacture } from "@/lib/achat-tva";
+import { achatDeLaFacture, GENRE_QUI_SE_RETIRE } from "@/lib/achat-tva";
 import { entrerLaFactureAuxAchats } from "./achats-tva";
 import { completerLaFactureRecue } from "./pour-mon-comptable";
 
@@ -164,6 +164,28 @@ export async function ajouterDevisRecu(
       .values({ entrepriseId: ctx.entrepriseId, societeId, createdBy: ctx.utilisateurId, ...devis })
       .returning();
     return d;
+  });
+}
+
+/**
+ * Retirer un devis reçu, sa demande du 26 décembre 2026 : deux photos prises
+ * pour essai restaient sous sa fiche, sans geste pour les enlever. La ligne
+ * est marquée retirée, comme un prix (`retirerPrixAchat`) ; son fichier reste
+ * rangé, comme celui d'un véhicule retiré, parce que la sauvegarde de ses
+ * données emporte aussi les lignes retirées et leur fichier
+ * (`export-entreprise.ts`). Les prix déjà pris de ce devis restent : leur
+ * source le nomme en clair.
+ *
+ * **Une facture ne se retire pas** (`seRetire`, `achat-tva.ts`).
+ */
+export async function retirerDevisRecu(ctx: Ctx, id: string): Promise<boolean> {
+  return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
+    const r = await tx
+      .update(devisRecus)
+      .set({ deletedAt: new Date() })
+      .where(and(eq(devisRecus.id, id), eq(devisRecus.genre, GENRE_QUI_SE_RETIRE), isNull(devisRecus.deletedAt)))
+      .returning({ id: devisRecus.id });
+    return r.length === 1;
   });
 }
 

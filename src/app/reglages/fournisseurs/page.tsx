@@ -8,7 +8,7 @@ import { lireMarges, listerSocietes, type SocieteComplete } from "@/server/repos
 import RubriqueReservee from "../RubriqueReservee";
 import FournisseursPartenaires, { type SocieteVue } from "./FournisseursPartenaires";
 import { garderLaPage } from "@/server/garde-page";
-import { totauxATaper } from "@/lib/achat-tva";
+import { seRetire, totauxATaper } from "@/lib/achat-tva";
 
 export const dynamic = "force-dynamic";
 
@@ -22,6 +22,7 @@ const recu = (d: SocieteComplete["devis"][number]): SocieteVue["devis"][number] 
   fichierNom: d.fichierNom,
   totalTtc: d.totalTtc,
   totauxATaper: totauxATaper(d),
+  seRetire: seRetire(d),
 });
 
 function vue(s: SocieteComplete): SocieteVue {

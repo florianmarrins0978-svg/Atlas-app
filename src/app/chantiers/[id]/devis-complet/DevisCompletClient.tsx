@@ -2273,7 +2273,7 @@ export default function DevisCompletClient(props: Props) {
                   onChange={setReduction}
                   onFini={(duChamp) => void enregistrerRemise(duChamp)}
                   onRetirer={() =>
-                    retraits.retirer(CLE_REDUCTION, `le ${LIBELLE_REDUCTION.toLowerCase()}`)
+                    retraits.retirer(CLE_REDUCTION, `la ${LIBELLE_REDUCTION.toLowerCase()}`)
                   }
                 />
               </div>

@@ -83,7 +83,9 @@ async function main() {
     assert.match(ecranLu, /235,00 € par pièce/, `Le premier prix est mal lu : « ${ecranLu} »`);
     assert.match(ecranLu, /1 234,56 € par m²/, "Un prix à milliers suivi de « € HT » n'est pas lu.");
     assert.match(ecranLu, /0,13 € par kg/, "0,125 € ne s'arrondit pas au centime le plus proche.");
-    assert.match(ecranLu, /2 lignes sans prix lisible, à taper\./, "Le prix à 0,00 € et « sur demande » doivent être annoncés à taper.");
+    // Le compte, pas la phrase : elle vient de la règle (`ecarteesEnMots`).
+    const ecartees = espaces(await page.locator('[data-atlas="lignes-ecartees"]').innerText());
+    assert.match(ecartees, /^2 lignes /, `Le prix à 0,00 € et « sur demande » doivent être comptés : « ${ecartees} »`);
     assert.doesNotMatch(ecranLu, /Livraison/, "Un prix à 0,00 € a été pris pour un prix.");
     assert.equal(await boutonPrendre(page), "Ajouter ces 4 prix");
     assert.equal((await prixActifs(pool, societeId)).length, 0, "Déposer le devis a déjà écrit des prix : son appui ne sert plus à rien.");
@@ -291,6 +293,31 @@ async function main() {
     await page.waitForURL(/partie=devis/);
     console.log("  ✓ un PDF de cinq pages se garde et s'ouvre, ses cinq pages peintes");
 
+    // ── 7 bis. SA demande du 26 décembre 2026 : retirer un devis gardé ─────
+    // Deux photos d'essai restaient sous sa fiche, sans geste pour les enlever.
+    // Le geste de tous les retraits : la ligne part, « Annuler » la rend, et
+    // rien n'est écrit tant que le tiroir est ouvert (`useRetraits`).
+    const captureId = await idDuRecu(pool, societeId, `Capture ${M}`);
+    const retiree = async () => (await pool.query(`SELECT deleted_at IS NOT NULL AS r FROM devis_recus WHERE id = $1`, [captureId])).rows[0].r as boolean;
+    await photo.locator('[data-atlas="retirer-le-devis"]').click();
+    await photo.waitFor({ state: "detached" });
+    await page.getByRole("button", { name: `Annuler le retrait du devis « Capture ${M} »` }).click();
+    await photo.waitFor();
+    assert.equal(await retiree(), false, "« Annuler » n'a pas rendu le devis : il est retiré en base.");
+    // L'écriture part à la fermeture du tiroir : on attend sa réponse, pas un délai.
+    const ecriture = page.waitForResponse((r) => r.request().method() === "POST" && "next-action" in r.request().headers(), { timeout: 15_000 });
+    await photo.locator('[data-atlas="retirer-le-devis"]').click();
+    await photo.waitFor({ state: "detached" });
+    assert.equal(await retiree(), false, "Le devis est retiré en base avant que le tiroir se ferme : « Annuler » mentirait.");
+    await page.waitForFunction(() => !document.querySelector('[aria-label^="Annuler le retrait du devis"]'), null, { timeout: 15_000 });
+    await ecriture;
+    assert.equal(await retiree(), true, "Le tiroir fermé, le devis n'est pas retiré en base.");
+    await page.reload({ waitUntil: "networkidle" });
+    await pdf.waitFor();
+    assert.equal(await photo.count(), 0, "Le devis retiré revient au rechargement.");
+    assert.equal(await page.locator('[data-atlas="facture-recue"] [data-atlas="retirer-le-devis"]').count(), 0);
+    console.log("  ✓ un devis gardé se retire, « Annuler » le rend, et il ne revient pas");
+
     // ── 8. Un refus d'une partie ne s'affiche pas sous une autre ───────────
     await page.locator('[data-atlas="partie-prix"]').click();
     await page.locator('[data-atlas="ajouter-prix"]').click();
@@ -358,6 +385,24 @@ async function main() {
     assert.deepEqual(resume(await prixActifs(pool, negoceId)), [`Bordure acier ${M}|ml|29.90|27.40`, `Géotextile ${M}|m²|1.85|`]);
     console.log("  ✓ rangé depuis la liste chez un fournisseur qu'il a, le devis remplace l'ancien prix");
 
+    // Un devis sans aucun prix hors taxes, déposé depuis la liste : la feuille
+    // dit pourquoi rien n'est proposé (`prixAProposer`), puis « Ne rien créer »
+    // la ferme sans rien écrire.
+    const recusAvant = (await pool.query(`SELECT count(*)::int AS n FROM devis_recus`)).rows[0].n as number;
+    await page.goto(`${BASE}/reglages/fournisseurs`, { waitUntil: "networkidle" });
+    await deposer(page, "fichier-devis-liste", {
+      name: "negoce-sans-prix.csv",
+      mimeType: "text/csv",
+      buffer: csv([`Sable 0/4 ${M};sur demande;sac`, `Gravier ${M};;sac`]),
+    });
+    await feuille.waitFor();
+    const sansPrix = espaces(await feuille.locator('[data-atlas="lu-sans-prix"]').innerText());
+    assert.match(sansPrix, /^2 lignes \S.*\. Le devis sera gardé : tapez les prix dans sa fiche\.$/, `Rien n'est proposé sans dire pourquoi : « ${sansPrix} »`);
+    await feuille.locator('[data-atlas="laisser-le-devis"]').click();
+    await feuille.waitFor({ state: "detached" });
+    assert.equal((await pool.query(`SELECT count(*)::int AS n FROM devis_recus`)).rows[0].n, recusAvant, "« Ne rien créer » a gardé le devis sans prix.");
+    console.log("  ✓ depuis la liste, un devis sans prix hors taxes dit pourquoi, et « Ne rien créer » n'écrit rien");
+
     console.log("✅ La partie fournisseurs : plusieurs devis, chaque prix au centime, chaque document lisible.");
   } finally {
     // Le jeu de démonstration sert à toute la batterie : rien ne reste derrière.
@@ -379,12 +424,20 @@ async function deposer(page: Page, bouton: string, fichier: { name: string; mime
 
 /**
  * Une photo ou un PDF se lisent par l'IA, absente des suites : « Devis gardé »
- * s'affiche. Là où une clé est posée, la lecture rend des lignes, qu'on laisse.
+ * s'affiche, avec la raison de la lecture manquée. Là où une clé est posée, la
+ * lecture rend des lignes, qu'on laisse. Visé par son repère, pas par sa
+ * phrase : la raison change avec ce qui a manqué (`prixAProposer`).
  */
 async function lireOuLaisser(page: Page) {
-  const gardé = page.getByText("Cause n’a pas pu en lire les prix");
+  const gardé = page.locator('[data-atlas="garde-sans-prix"]');
   const lu = page.locator('[data-atlas="lu-sur-le-devis"]');
   await Promise.race([gardé.waitFor(), lu.waitFor()]);
+  // Sa capture du 26 décembre 2026 : la phrase ne disait pas POURQUOI rien
+  // n'était pris. Elle porte maintenant la raison, entre les deux bouts.
+  if (await gardé.count()) {
+    const phrase = espaces(await gardé.innerText());
+    assert.match(phrase, /^(Devis gardé|Facture gardée)\. \S.*\. Tapez les prix dans « Prix »\.$/, `La raison manque : « ${phrase} »`);
+  }
   if (await lu.count()) await page.locator('[data-atlas="laisser-le-devis"]').click();
 }
 

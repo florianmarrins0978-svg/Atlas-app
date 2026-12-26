@@ -450,3 +450,16 @@ export function deOuD(mot: string): string {
   return /^[aeiouyéèêàâî]/i.test(mot) ? `d'${mot}` : `de ${mot}`;
 }
 
+/**
+ * « du chantier », « des 3 prix », « de la ligne », « d'Antoine » : « de »
+ * devant un libellé qui porte déjà son article. Le tiroir des retraits
+ * écrivait « Annuler le retrait de le devis » (revue du 26 décembre 2026).
+ * Seul l'article écrit en minuscule se contracte : un texte libre qui commence
+ * par « Le » est une phrase, pas un article posé par l'écran.
+ */
+export function deLibelle(libelle: string): string {
+  if (libelle.startsWith("le ")) return `du ${libelle.slice(3)}`;
+  if (libelle.startsWith("les ")) return `des ${libelle.slice(4)}`;
+  return deOuD(libelle);
+}
+

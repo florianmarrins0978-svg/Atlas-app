@@ -48,6 +48,44 @@ export type DevisLu = {
   totalTtc: string | null;
 };
 
+/**
+ * Ce que rend la lecture d'un devis : ses lignes, ou la raison pour laquelle
+ * rien n'a été lu (un compte sans crédit, un modèle trop lent, une réponse
+ * coupée). Le type vivait avec l'appel au modèle ; il est ici pour que la
+ * phrase montrée à l'écran naisse de la même règle (`prixAProposer`).
+ */
+export type LectureDuDevis = { ok: true; devis: DevisLu } | { ok: false; raison: string };
+
+/**
+ * CE QUE LA LECTURE PROPOSE, ET SINON POURQUOI RIEN. Sa capture du 26 décembre
+ * 2026 : l'étiquette d'un photinia prise en photo sur la fiche d'un
+ * fournisseur, et « Devis gardé. Cause n'a pas pu en lire les prix ». La
+ * raison de la lecture était jetée en route, et la même phrase disait un
+ * compte sans crédit comme un papier lu sans aucun prix hors taxes. Son
+ * étiquette n'imprime que « PV Public TTC », le prix de vente au public, que
+ * la lecture écarte à bon droit : ce n'est pas son prix d'achat.
+ */
+export function prixAProposer(lecture: LectureDuDevis): { propose: true; devis: DevisLu } | { propose: false; pourquoi: string } {
+  if (!lecture.ok) return { propose: false, pourquoi: lecture.raison };
+  if (lecture.devis.lignes.length > 0) return { propose: true, devis: lecture.devis };
+  const ecartees = ecarteesEnMots(lecture.devis.ecartees, 0);
+  return { propose: false, pourquoi: ecartees === null ? "Cause n’y a trouvé aucun article." : ecartees };
+}
+
+/**
+ * LES LIGNES QUE LA LECTURE N'A PAS PRISES, dites de la même façon sur la fiche
+ * du fournisseur et sur le plan d'arrosage. Le compte réunit plusieurs causes :
+ * une ligne sans nom ou sans prix hors taxes (`lireReponseDevisFournisseur`),
+ * et sur un tableur un intitulé déjà plus haut (`lireTableau`). La phrase les
+ * nomme toutes pour n'en accuser aucune à tort ; un doublon suppose une ligne
+ * prise avant lui, il ne se nomme donc que si une ligne l'a été.
+ */
+export function ecarteesEnMots(ecartees: number, prises: number): string | null {
+  if (ecartees === 0) return null;
+  const lignes = ecartees === 1 ? "Une ligne laissée de côté" : `${ecartees} lignes laissées de côté`;
+  return prises === 0 ? `${lignes} : sans nom ou sans prix hors taxes.` : `${lignes} : sans nom, sans prix hors taxes ou en double.`;
+}
+
 const UNITES_LUES: Record<string, string> = {
   u: "pièce", un: "pièce", unite: "pièce", unité: "pièce", pce: "pièce", pc: "pièce", piece: "pièce", pièce: "pièce",
   sac: "sac", sacs: "sac", m: "m", ml: "ml", mètre: "m", metre: "m", "m2": "m²", "m²": "m²", "m3": "m³", "m³": "m³",

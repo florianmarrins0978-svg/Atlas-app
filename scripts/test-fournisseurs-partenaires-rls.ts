@@ -18,6 +18,7 @@ import {
   reglerContactSociete,
   reglerMarge,
   reglerMargeSociete,
+  retirerDevisRecu,
   retirerPrixAchat,
 } from "../src/server/repositories/fournisseurs-partenaires";
 import { exporterEntreprise } from "../src/server/repositories/export-entreprise";
@@ -201,15 +202,50 @@ async function main() {
     await assert.rejects(ajouterDevisRecu(A, aqua.id, { nom: "x", fichierCle: "k.pdf", fichierNom: null, nature: "pdf", genre: "avoir" as "devis" }));
   });
 
+  // Sa demande du 26 décembre 2026 : deux photos d'essai restaient sous sa
+  // fiche, sans geste pour les enlever.
+  const etiquette = await ajouterDevisRecu(A, aqua.id, {
+    nom: "Devis du 26/12/2026",
+    fichierCle: `entreprises/${A.entrepriseId}/devis-recus/e.jpg`,
+    fichierNom: null,
+    nature: "photo",
+    genre: "devis",
+  });
+  const prixLu = await ajouterPrixAchat(A, aqua.id, { nom: "Photinia C10L", unite: "pièce", prixHt: "14.00", source: "Lu sur le devis", devisRecuId: etiquette.id });
+
+  await test("une autre entreprise ne peut pas retirer son devis", async () => {
+    assert.equal(await retirerDevisRecu(B, etiquette.id), false);
+    assert.ok(await getDevisRecu(A, etiquette.id), "le devis a été retiré depuis l'autre entreprise");
+  });
+
+  await test("un devis retiré quitte sa fiche, une seule fois, et les prix qu'il a donnés restent", async () => {
+    assert.equal(await retirerDevisRecu(A, etiquette.id), true);
+    assert.equal(await getDevisRecu(A, etiquette.id), undefined);
+    const [s] = await listerSocietes(A, "fournisseur");
+    assert.ok(!s.devis.some((d) => d.id === etiquette.id), "le devis retiré est encore sur sa fiche");
+    assert.equal(await retirerDevisRecu(A, etiquette.id), false, "un devis déjà retiré se retire deux fois");
+    assert.ok((await prixDeLaSociete(A, aqua.id)).some((p) => p.id === prixLu.id), "le prix lu sur le devis retiré a disparu");
+    await retirerPrixAchat(A, prixLu.id);
+  });
+
+  await test("une facture ne se retire pas par ce geste : ses totaux ont pu entrer dans Ma TVA", async () => {
+    assert.equal(await retirerDevisRecu(A, facture.id), false);
+    assert.ok(await getDevisRecu(A, facture.id), "la facture a été retirée");
+  });
+
   await test("tout part dans la sauvegarde, le devis sous « Devis reçus », la facture sous « Factures reçues »", async () => {
     const e = await exporterEntreprise(A);
     assert.equal(e.tables.societes_achat?.length, 1);
-    assert.equal(e.tables.devis_recus?.length, 2);
-    assert.equal(e.tables.prix_achat?.length, 5, "un prix retiré reste dans la sauvegarde");
+    assert.equal(e.tables.devis_recus?.length, 3, "un devis retiré reste dans la sauvegarde, avec son fichier");
+    assert.equal(e.tables.prix_achat?.length, 6, "un prix retiré reste dans la sauvegarde");
     assert.equal(e.tables.demandes_envoyees?.length, 1);
     assert.equal(e.tables.marges_achat?.length, 1);
     assert.ok(e.fichiers.some((f) => f.storageKey.endsWith("/devis-recus/d.pdf") && f.chemin.startsWith("fichiers/Devis reçus/")));
     assert.ok(e.fichiers.some((f) => f.storageKey.endsWith("/devis-recus/f.xlsx") && f.chemin.startsWith("fichiers/Factures reçues/")));
+    assert.ok(
+      e.fichiers.some((f) => f.storageKey.endsWith("/devis-recus/e.jpg") && f.chemin.startsWith("fichiers/Devis reçus/")),
+      "la photo du devis retiré manque à la sauvegarde"
+    );
     const eB = await exporterEntreprise(B);
     assert.equal(eB.tables.societes_achat?.length, 0, "la société de A est dans l'export de B");
   });

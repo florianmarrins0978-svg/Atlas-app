@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { colors, libelleCaps, texteSituation } from "@/lib/design-tokens";
+import { deLibelle } from "@/lib/contrats-entretien";
 import type { CompteARebours, Retrait } from "./useRetraits";
 
 /**
@@ -74,7 +75,7 @@ export default function TiroirDesRetires({
         onClick={onAnnuler}
         // Le libellé visible reste « Annuler » ; celui que lit un lecteur
         // d'écran nomme la ligne, sans quoi « Annuler » ne dit pas quoi.
-        aria-label={dernier ? `Annuler le retrait de ${dernier.libelle}` : "Annuler le retrait"}
+        aria-label={dernier ? `Annuler le retrait ${deLibelle(dernier.libelle)}` : "Annuler le retrait"}
         // Hors du tiroir fermé, il ne doit pas être atteignable au clavier :
         // un bouton invisible dans l'ordre de tabulation est un piège.
         tabIndex={ouvert ? 0 : -1}
