@@ -61,6 +61,7 @@ relues à chaque session) :
 36. [Quand un client me paie, faut-il photographier un justificatif ?](#36-quand-un-client-me-paie-faut-il-photographier-un-justificatif-)
 37. [Combien me coûte un client qui utilise Cause ?](#37-combien-me-coûte-un-client-qui-utilise-cause-)
 38. [Faut-il un code SMS quand mon client accepte un devis ?](#38-faut-il-un-code-sms-quand-mon-client-accepte-un-devis-)
+39. [Les copies toutes les heures vont-elles remplir la place chez Scaleway, ou ralentir l'appli ?](#39-les-copies-toutes-les-heures-vont-elles-remplir-la-place-chez-scaleway-ou-ralentir-lappli-)
 
 ---
 
@@ -2602,3 +2603,43 @@ chantier fait** en présence du client.
 Un client qui conteste un jour avoir signé, ou des devis de gros montants. Ce
 serait alors un réglage que chaque artisan coche s'il le veut, jamais une
 étape imposée à tous.
+
+## 39. Les copies toutes les heures vont-elles remplir la place chez Scaleway, ou ralentir l'appli ?
+
+*Votre question du 26 décembre 2026 : « Les fopie toute les heures ne vont pas
+me bouffer toute la memoir disponible chez scaleway ? Ou rendre lappli plus
+lente ? »* Votre réponse, le même jour : *« Ok, je te fais confiance, donc
+vas-y, go. »*
+
+### La réponse courte
+
+**Non, ni l'un ni l'autre.** Les copies prennent peu de place et se mesurent,
+et l'appli ne les sent pas. La copie horaire est codée depuis le 26 décembre
+2026 ; elle tourne une fois branchée chez Scaleway
+(`docs/scaleway-a-transmettre.md`, partie D bis).
+
+### La place
+
+- **Chaque copie est gardée 30 jours, pas moins.** Le compartiment
+  `cause-sauvegardes` est verrouillé en Conformité pour 30 jours depuis le
+  5 décembre 2026 : personne ne peut effacer une copie avant, pas même vous.
+  C'est ce verrou qui protège vos copies d'un effacement volontaire.
+- Une copie par heure pendant 30 jours fait environ 720 copies. Une base d'essai
+  de 17,8 Mo donne une copie compressée de 96 Ko
+  (`scripts/test-copie-horaire-db.ts`) : moins de 100 Mo en tout, quelques
+  centimes par mois. C'est une estimation, confiance moyenne : votre base n'a
+  pas les mêmes lignes, et elle grandira.
+- Chaque heure, le guetteur écrit le nombre de copies et leur poids réel ; il
+  vous alerte si la plus vieille dépasse 32 jours, c'est-à-dire si les copies
+  ne s'effacent plus (`scripts/guetter-sauvegarde.mjs`).
+
+### La lenteur
+
+- La copie tourne dans son propre conteneur, pas dans celui de l'appli.
+- Elle ne fait que lire la base : 0,47 seconde par copie sur la base d'essai,
+  une fois par heure. Chaque copie dit sa durée dans son journal (`duree_ms`).
+
+### Ce qui ferait rouvrir la question
+
+Un poids réel bien au-dessus de l'estimation, ou une durée de lecture qui se
+compte en minutes : le guetteur et le journal de la copie le diront.

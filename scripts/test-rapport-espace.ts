@@ -17,10 +17,10 @@ import {
   corpsDuRapport,
   TITRE_FICHE,
   extraireDepot,
-  choisirFiche,
   empreinteEspace,
   ecrivainsRecents,
 } from "./rapporter-espace.mjs";
+import { choisirFiche } from "./_fiche-github.mjs";
 // Importé statiquement — donc ce module ne DOIT rien exécuter à l'import,
 // et c'est éprouvé par le simple fait que cette suite démarre.
 import { numeroDepuisSortie } from "./eprouver-publication-fiche.mjs";
@@ -255,6 +255,9 @@ cas("la fiche se retrouve par son titre EXACT, jamais par ressemblance", () => {
   assert.equal(choisirFiche(fiches, TITRE_FICHE), 12, "la bonne fiche n'est pas retrouvée");
   assert.equal(choisirFiche([], TITRE_FICHE), undefined, "une liste vide ne rend pas « aucune »");
   assert.equal(choisirFiche(null, TITRE_FICHE), undefined, "une liste absente fait tomber le script");
+  // L'API `/issues` rend les pull requests dans la même liste.
+  const avecDemande = [{ number: 30, title: TITRE_FICHE, pull_request: { url: "x" } }, ...fiches];
+  assert.equal(choisirFiche(avecDemande, TITRE_FICHE), 12, "une pull request du même titre est prise pour la fiche");
 });
 
 cas("le numéro de la fiche se lit dans ce que le script vient d'écrire", () => {
