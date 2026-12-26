@@ -32,14 +32,14 @@ import {
   type ResultatTravaux,
 } from "@/server/repositories/devis";
 import { dernierEnvoiDuChantier, nombreDeRetoursDuChantier } from "@/server/repositories/retours-intervention";
-import { getClient, listerClients, mettreAJourClient, trouverOuCreerClient } from "@/server/repositories/clients";
+import { getClient, listerClients, mettreAJourClient } from "@/server/repositories/clients";
 import { filtrerClientsParNom } from "@/lib/recherche-client";
 import { poserALaPlaceDuClient } from "@/server/repositories/pose-a-sa-place";
-import { poserLeClientSurLeJour } from "@/server/repositories/pose-d-un-client";
+import { trouverEtPoserLeClient } from "@/server/repositories/pose-d-un-client";
 import type { QuandPoser } from "@/lib/planning-jour";
 import { dernierEnvoi } from "@/server/repositories/envois-devis";
 import { etatEnvoi } from "@/lib/etat-envoi";
-import { refusDuTravail } from "@/lib/taches-du-devis";
+import { travauxDeLaSaisie } from "@/lib/taches-du-devis";
 import { getOuCreerDevisBrouillon } from "@/server/repositories/devis";
 import { proposerLaGrilleDuJour } from "@/server/repositories/lignes-prix";
 import { envoyerAuClientAction } from "@/app/chantiers/[id]/export/actions";
@@ -731,24 +731,17 @@ type ChantierDuPlanning = Awaited<ReturnType<typeof listerChantiersPourPlanning>
 export async function poserUnClientAction(
   jour: JourIso,
   quand: QuandPoser,
-  saisie: { nom: string; telephone?: string; email?: string; adresse?: string }
+  saisie: { nom: string; telephone?: string; email?: string; adresse?: string; travaux: string[] }
 ): Promise<ResultatPoseClient> {
   const ctx = await getCurrentCtx();
   await exigerEcritureSurLePlanning(ctx, "poser un client sur ce jour");
 
-  const nom = saisie.nom.trim();
-  if (nom.length < 2) return { succes: false, erreur: "Écrivez le nom du client." };
-
-  const { client, reutilise } = await trouverOuCreerClient(ctx, {
-    nom,
-    telephone: saisie.telephone?.trim() || undefined,
-    email: saisie.email?.trim() || undefined,
-    adresse: saisie.adresse?.trim() || undefined,
-  });
-
-  // **Le geste de poser vit une seule fois** (`poserLeClientSurLeJour`) : la
-  // fiche d'un client le reprend pour l'hivernage (« Le prévoir »).
-  const chantier = await poserLeClientSurLeJour(ctx, client, jour, quand);
+  // **Le geste entier vit dans le dépôt** (`trouverEtPoserLeClient`), où la
+  // suite base l'éprouve tel quel ; sa pose (`poserLeClientSurLeJour`) est
+  // celle que la fiche d'un client reprend pour l'hivernage (« Le prévoir »).
+  const pose = await trouverEtPoserLeClient(ctx, saisie, jour, quand);
+  if ("refus" in pose) return { succes: false, erreur: pose.refus };
+  const { chantier, reutilise } = pose;
   declarerLEcriture();
 
   // **On relit par la requête du planning**, plutôt que de fabriquer la ligne :
@@ -789,7 +782,7 @@ export async function poserUnClientAction(
 export async function poserDuTempsAction(
   jour: JourIso,
   quand: QuandPoser,
-  saisie: { quoi: string; adresse?: string; telephone?: string; travaux?: string[] }
+  saisie: { quoi: string; adresse?: string; telephone?: string; travaux: string[] }
 ): Promise<ResultatPoseClient> {
   const ctx = await getCurrentCtx();
   await exigerEcritureSurLePlanning(ctx, "bloquer du temps sur ce jour");
@@ -798,14 +791,12 @@ export async function poserDuTempsAction(
   if (nom.length < 2) return { succes: false, erreur: "Écrivez ce que c'est." };
 
   // **Les travaux passent par la règle de la fiche d'intervention**, la même
-  // que « Ajouter un travail » une fois posé (`refusDuTravail`) : écrits ici ou
-  // là, ils obéissent à une seule règle, et la fiche les relit tels quels.
-  const travaux: string[] = [];
-  for (const brut of saisie.travaux ?? []) {
-    const refus = refusDuTravail(brut, travaux.length);
-    if (refus) return { succes: false, erreur: refus };
-    travaux.push(brut.trim());
-  }
+  // que « Ajouter un travail » une fois posé et que « Un client »
+  // (`travauxDeLaSaisie`) : écrits ici ou là, ils obéissent à une seule règle,
+  // et la fiche les relit tels quels.
+  const lus = travauxDeLaSaisie(saisie.travaux);
+  if ("refus" in lus) return { succes: false, erreur: lus.refus };
+  const { travaux } = lus;
 
   // **Aucun client, et c'est tout ce qui le distingue.** `nomDuChantier` sait
   // déjà nommer un chantier sans client — mais ici le nom est écrit par lui, et

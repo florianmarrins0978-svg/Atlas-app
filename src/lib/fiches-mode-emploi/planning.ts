@@ -220,12 +220,19 @@ export const FICHES_PLANNING: FicheModeEmploi[] = [
     motsCles: ["ajouter", "client", "nouveau", "poser", "rendez", "sans", "devis", "direct", "creer", "noter"],
     geste:
       "Ouvrez le jour et appuyez sur « Ajouter » : « Un client » est ouvert. Tapez son nom et touchez « Choisir » s'il est proposé, " +
-      "cochez « Matin », « Après-midi », ou les deux pour la journée, puis « Poser ».",
+      "ajoutez si besoin ses travaux sous « Travaux à faire », cochez « Matin », « Après-midi », ou les deux pour la journée, puis « Poser ».",
     reserve:
       "Un nom inconnu crée sa fiche : Cause demande alors téléphone, e-mail et adresse du chantier. " +
-      "« Annuler » referme sans rien poser.",
+      "Les travaux écrits ici sont ceux de la fiche d'intervention. « Annuler » referme sans rien poser.",
     source: AJOUT_CLIENT,
-    preuves: ['placeholder="Nom du client"', "Nouveau client, sa fiche sera créée.", 'repere="poser-le-client"', '"Poser"', '"Choisir"'],
+    preuves: [
+      'placeholder="Nom du client"',
+      "Nouveau client, sa fiche sera créée.",
+      '<TravauxAvantLaPose repere="client"',
+      'repere="poser-le-client"',
+      '"Poser"',
+      '"Choisir"',
+    ],
     ailleurs: [
       { source: AJOUT, preuves: ['data-atlas="voie-client"', "Un client"] },
       { source: MOMENT, preuves: ["quandDesMoities({ ...moities, [d]: !coche })"] },
@@ -272,7 +279,7 @@ export const FICHES_PLANNING: FicheModeEmploi[] = [
       'placeholder="Téléphone"',
       "Travaux à faire",
       'placeholder="Ajouter un travail"',
-      'data-atlas="temps-ajouter-travail"',
+      '<TravauxAvantLaPose repere="temps"',
       "Sans fiche client : pas de devis ni de facture dans Cause.",
     ],
     ailleurs: [{ source: AJOUT, preuves: ['data-atlas="voie-temps"', "Autre chose"] }],

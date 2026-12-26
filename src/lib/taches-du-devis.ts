@@ -150,3 +150,23 @@ export function refusDuTravail(libelle: string, dejaLa: number): string | null {
   if (dejaLa >= TRAVAUX_MAX) return `Cette fiche porte déjà ${TRAVAUX_MAX} travaux.`;
   return null;
 }
+
+/**
+ * Les travaux écrits AVANT que le chantier existe (« Poser », onglets « Un
+ * client » et « Autre chose »), passés un à un par `refusDuTravail` : la liste
+ * entière, ou le premier refus.
+ *
+ * **Une seule écriture pour les deux onglets** : chacun relisait la règle à sa
+ * façon, et la seconde aurait fini par laisser passer ce que la première
+ * refuse. Le refus revient AVANT toute écriture, pour qu'une fiche client ne
+ * naisse pas d'un geste refusé.
+ */
+export function travauxDeLaSaisie(bruts: readonly string[]): { travaux: string[] } | { refus: string } {
+  const travaux: string[] = [];
+  for (const brut of bruts) {
+    const refus = refusDuTravail(brut, travaux.length);
+    if (refus) return { refus };
+    travaux.push(brut.trim());
+  }
+  return { travaux };
+}

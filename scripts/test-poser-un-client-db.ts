@@ -5,7 +5,11 @@ import { withEntreprise } from "../src/server/db/with-entreprise";
 import * as entreprisesRepo from "../src/server/repositories/entreprises";
 import * as clientsRepo from "../src/server/repositories/clients";
 import * as chantiersRepo from "../src/server/repositories/chantiers";
+import { trouverEtPoserLeClient } from "../src/server/repositories/pose-d-un-client";
+import { ajouterTravailALaMain, tachesDuChantier } from "../src/server/repositories/devis";
+import { TRAVAIL_MAX, TRAVAUX_MAX } from "../src/lib/taches-du-devis";
 import { nettoyerBase } from "./_test-db";
+import type { JourIso } from "../src/lib/disponibilites";
 
 // ═══════════════════════════════════════════════════════════════════════════
 // POSER UN CLIENT SUR UN JOUR, SANS DEVIS — sa planche du 10 septembre 2026
@@ -22,9 +26,11 @@ import { nettoyerBase } from "./_test-db";
 // recherche, « Annuler » — vit dans `test-bloquer-sans-devis-e2e.ts`.
 //
 // **On n'entre PAS par l'action serveur** : elle demande une session, que ce
-// poste n'a pas. On appelle les mêmes fonctions de dépôt, dans le même ordre —
-// et le fait que l'action les appelle bien, c'est la suite navigateur qui le
-// tient (`CLAUDE.md` §5 quater).
+// poste n'a pas. On appelle la fonction du dépôt qu'elle appelle, et elle
+// seule (`trouverEtPoserLeClient`) : jusqu'au 26 décembre 2026, ce fichier
+// recopiait la suite des appels à la main, sans le nom du chantier ni l'agenda.
+// Que l'action l'appelle bien, c'est la suite navigateur qui le tient
+// (`CLAUDE.md` §5 quater).
 
 let reussis = 0;
 let echecs = 0;
@@ -49,30 +55,16 @@ async function contexte(email: string) {
   return { utilisateurId, entrepriseId: entreprise.id };
 }
 
-/**
- * Le geste, dans l'ordre exact de l'action serveur.
- *
- * **Écrit ici une fois, et non recopié dans chaque cas** : trois rédactions du
- * même enchaînement finiraient par diverger, et l'une d'elles éprouverait autre
- * chose que ce que l'écran fait (`CLAUDE.md` §3).
- */
+/** Le geste de l'action, sans travaux sauf si le cas en écrit ; un refus fait échouer le cas. */
 async function poserUnClient(
   ctx: { utilisateurId: string; entrepriseId: string },
   jour: string,
   quand: "matin" | "apres_midi" | "journee",
-  saisie: { nom: string; telephone?: string; email?: string; adresse?: string }
+  saisie: { nom: string; telephone?: string; email?: string; adresse?: string; travaux?: string[] }
 ) {
-  const { client, reutilise } = await clientsRepo.trouverOuCreerClient(ctx, saisie);
-  const chantier = await chantiersRepo.creerChantier(ctx, {
-    nom: client.nom,
-    adresseChantier: client.adresse ?? undefined,
-    clientId: client.id,
-    dureeDemiJournees: quand === "journee" ? 2 : 1,
-  });
-  await chantiersRepo.planifierChantier(ctx, chantier.id, jour, {
-    demi: quand === "apres_midi" ? "apres_midi" : "matin",
-  });
-  return { client, chantier, reutilise };
+  const pose = await trouverEtPoserLeClient(ctx, { ...saisie, travaux: saisie.travaux ?? [] }, jour as JourIso, quand);
+  if ("refus" in pose) throw new Error(`le geste a refusé : ${pose.refus}`);
+  return pose;
 }
 
 /** Où le chantier est posé, sous son entreprise (la RLS refuse le reste). */
@@ -217,6 +209,79 @@ async function main() {
     assert.equal(reutilise, false, "deux numéros différents ont atterri sur la même fiche");
     const tous = await clientsRepo.listerClients(ctx);
     assert.equal(tous.filter((c) => c.nom === "M. Bernard").length, 2);
+  });
+
+  // ─── Les travaux à faire, écrits sous « Un client » (26 décembre 2026) ───
+  //
+  // *« Il faut pouvoir rajouter travaux à faire comme il y a dans autre
+  // chose. »* Ils naissent avec le chantier, dans la liste écrite à la main :
+  // celle que la fiche d'intervention lit et que « Ajouter un travail »
+  // complète ensuite.
+
+  await test("les travaux à faire écrits sous « Un client » sont sur la fiche d'intervention", async () => {
+    const ctx = await contexte(`travaux-${Date.now()}@t.test`);
+    const { chantier } = await poserUnClient(ctx, JOUR, "journee", {
+      nom: "Juju",
+      telephone: "06 79 98 45 14",
+      travaux: ["  Taille de la haie  ", "Tonte"],
+    });
+    const fiche = await tachesDuChantier(ctx, chantier.id);
+    assert.deepEqual(fiche.taches, ["Taille de la haie", "Tonte"], "les travaux écrits ne sont pas sur la fiche, ou pas rognés");
+    assert.equal(fiche.aLaMain, true, "la liste ne se complète pas à la main sur la fiche");
+    assert.equal(fiche.avecDevis, false, "un devis est apparu au passage");
+  });
+
+  await test("un travail ajouté ensuite sur la fiche s'ajoute à ceux de « Un client »", async () => {
+    const ctx = await contexte(`ensuite-${Date.now()}@t.test`);
+    const { chantier } = await poserUnClient(ctx, JOUR, "matin", { nom: "M. Lenoir", travaux: ["Tonte"] });
+    const r = await ajouterTravailALaMain(ctx, chantier.id, "Ramassage des feuilles");
+    assert.ok(r.ok, `la fiche refuse le second travail : ${"raison" in r ? r.raison : ""}`);
+    assert.deepEqual(r.taches, ["Tonte", "Ramassage des feuilles"]);
+  });
+
+  await test("sans travaux écrits, la fiche part d'une liste vide qu'on remplit à la main", async () => {
+    const ctx = await contexte(`sans-${Date.now()}@t.test`);
+    const { chantier } = await poserUnClient(ctx, JOUR, "matin", { nom: "Mme Fauvel" });
+    const fiche = await tachesDuChantier(ctx, chantier.id);
+    assert.deepEqual(fiche.taches, []);
+    assert.equal(fiche.aLaMain, true);
+  });
+
+  await test("un travail refusé ne pose rien et ne crée AUCUNE fiche client", async () => {
+    // **Le refus revient avant la fiche** : sinon un travail trop long
+    // laisserait un client créé pour rien, que le patron découvrirait au carnet.
+    const ctx = await contexte(`refus-${Date.now()}@t.test`);
+    const trop = await trouverEtPoserLeClient(
+      ctx,
+      { nom: "M. Refusé", travaux: ["Tonte", "x".repeat(TRAVAIL_MAX + 1)] },
+      JOUR,
+      "matin"
+    );
+    assert.ok("refus" in trop, "un travail trop long est passé");
+    assert.match(trop.refus, new RegExp(String(TRAVAIL_MAX)));
+    const vide = await trouverEtPoserLeClient(ctx, { nom: "M. Refusé", travaux: ["   "] }, JOUR, "matin");
+    assert.ok("refus" in vide, "un travail vide est passé");
+    const enTrop = await trouverEtPoserLeClient(
+      ctx,
+      { nom: "M. Refusé", travaux: Array.from({ length: TRAVAUX_MAX + 1 }, (_, i) => `Travail ${i}`) },
+      JOUR,
+      "matin"
+    );
+    assert.ok("refus" in enTrop, `${TRAVAUX_MAX + 1} travaux sont passés`);
+    const tous = await clientsRepo.listerClients(ctx);
+    assert.equal(tous.filter((c) => c.nom === "M. Refusé").length, 0, "un geste refusé a créé une fiche client");
+    assert.equal(
+      (await chantiersRepo.listerChantiersPourPlanning(ctx)).length,
+      0,
+      "un geste refusé a posé un chantier"
+    );
+  });
+
+  await test("un nom trop court se refuse, sans fiche", async () => {
+    const ctx = await contexte(`court-${Date.now()}@t.test`);
+    const r = await trouverEtPoserLeClient(ctx, { nom: " J ", travaux: [] }, JOUR, "matin");
+    assert.ok("refus" in r, "un nom d'une lettre est passé");
+    assert.equal((await clientsRepo.listerClients(ctx)).length, 0, "un nom refusé a créé une fiche");
   });
 
   console.log(`\n${echecs === 0 ? "✅" : "❌"} Poser un client — ${reussis} réussi(s), ${echecs} échec(s).`);

@@ -133,6 +133,11 @@ async function main() {
     );
     assert.equal(await carte.locator('[data-atlas="voie-temps"]').count(), 1, "l'onglet « Autre chose » manque");
     assert.equal(await carte.locator('[data-atlas="nom-du-client"]').count(), 1, "le champ du nom manque");
+    assert.equal(
+      await carte.locator('[data-atlas="client-travail"]').count(),
+      0,
+      "« Travaux à faire » s'affiche avant qu'un client soit choisi"
+    );
     await carte.locator('[data-atlas="annuler-ajout"]').click();
     await page.waitForTimeout(300);
     assert.equal(
@@ -171,6 +176,11 @@ async function main() {
     // cherche, l'écran ne dit rien — et c'est voulu, sinon « Inconnu »
     // clignoterait à chaque lettre.
     await carte.locator('[data-atlas="fiche-a-creer"]').waitFor({ state: "visible", timeout: 15_000 });
+    assert.equal(
+      await carte.locator('[data-atlas="client-travail"]').count(),
+      1,
+      "« Travaux à faire » manque sous la fiche d'un nouveau client"
+    );
     await carte.locator('[data-atlas="fiche-telephone"]').fill("06 11 22 33 44");
     await carte.locator('[data-atlas="fiche-adresse"]').fill("5 rue des Lilas, Mantes");
     // **IL SE VISE, une fois amené sous les yeux.** Le tiroir du bas est
@@ -257,7 +267,7 @@ async function main() {
     );
   });
 
-  await cas("un client CONNU se retrouve au nom, et ne se dédouble pas", async () => {
+  await cas("un client CONNU se retrouve au nom, ne se dédouble pas, et porte ses travaux à faire", async () => {
     const carte = await ouvrirLeJour(jour);
     await carte.locator('[data-atlas="ajouter"]').click();
     await page.waitForTimeout(300);
@@ -282,8 +292,40 @@ async function main() {
       /Il manque la durée/,
       "« Poser » sans moment choisi ne dit pas ce qui manque"
     );
+    // **Sa demande du 26 décembre 2026**, sur une capture de « Un client » :
+    // *« il faut pouvoir rajouter travaux à faire comme il y a dans autre
+    // chose »*. Deux par le « + », un troisième tapé sans : il part aussi.
+    for (const travail of ["Taille de la haie", "Tonte"]) {
+      await carte.locator('[data-atlas="client-travail"]').fill(travail);
+      await carte.locator('[data-atlas="client-ajouter-travail"]').click();
+    }
+    assert.equal(
+      await carte.locator('[data-atlas="client-travail-ecrit"]').count(),
+      2,
+      "les deux travaux écrits ne se voient pas avant de poser"
+    );
+    await carte.locator('[data-atlas="client-travail"]').fill("Ramassage des feuilles");
     await carte.locator('[data-atlas="quand-poser"][data-quand="matin"]').click();
     await carte.locator('[data-atlas="poser-le-client"]').click();
+
+    const travauxPoses = async () =>
+      (
+        await pool.query(
+          `SELECT c.travaux_a_la_main FROM chantiers c JOIN clients cl ON cl.id = c.client_id
+            WHERE cl.nom = $1 AND c.deleted_at IS NULL AND cardinality(c.travaux_a_la_main) > 0`,
+          [INCONNUE]
+        )
+      ).rows[0]?.travaux_a_la_main;
+    let ecrits = await travauxPoses();
+    for (let i = 0; i < 40 && !ecrits; i++) {
+      await page.waitForTimeout(250);
+      ecrits = await travauxPoses();
+    }
+    assert.deepEqual(
+      ecrits,
+      ["Taille de la haie", "Tonte", "Ramassage des feuilles"],
+      "les travaux à faire de « Un client » ne sont pas sur la fiche d'intervention"
+    );
 
     const compte = async () =>
       Number(
