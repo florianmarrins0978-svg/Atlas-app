@@ -74,12 +74,12 @@
 </tr>
 <tr>
 <td>Ce qui est parti</td>
-<td><strong>363 entrées</strong> : 254 faites, 72 dépassées (remplacées par un écran refait ou une décision plus récente), 36 tenues par une autre entrée, et 1 tranchée par moi (« le haut de l'appli sous le flou », livrée : <code>ccd868f47</code>)</td>
+<td><strong>410 entrées</strong> : 254 faites, 72 dépassées (remplacées par un écran refait ou une décision plus récente), 36 tenues par une autre entrée, 1 tranchée par moi (« le haut de l'appli sous le flou », livrée : <code>ccd868f47</code>), et <strong>47 vieux essais sans trace, retirés sur ton « Oui » du 26 décembre</strong></td>
 <td><code>git show 553f026:TODO.md</code> les garde telles qu'elles étaient</td>
 </tr>
 <tr>
 <td>Ce qui reste</td>
-<td><strong>516 entrées</strong>, de 22 617 lignes à 16 134 : 249 encore ouvertes, 47 vieux essais à te faire trancher, 12 réglées dont la leçon est à recopier ailleurs, et <strong>208 gardées par prudence</strong></td>
+<td><strong>469 entrées</strong>, de 22 617 lignes à 15 098 : 249 encore ouvertes, 12 réglées dont la leçon est à recopier ailleurs, et <strong>208 gardées par prudence</strong></td>
 <td>l'annexe, par qui doit agir</td>
 </tr>
 <tr>
@@ -89,12 +89,12 @@
 </tr>
 <tr>
 <td>Les titres</td>
-<td><strong>47 titres réécrits</strong> parmi les entrées encore ouvertes (par exemple « CODÉ, PAS SUR <code>main</code> » pour un lot qui y est depuis le 25 décembre) ; <strong>six lignes</strong> qui disaient encore « batterie puis <code>main</code> à faire », <strong>barrées</strong> avec leur preuve ; les 208 gardées par prudence portent en tête <strong>« [tri du 26 décembre 2026 : réglé, sauf un reste à relire] »</strong>, leurs titres ne sont pas relus</td>
+<td><strong>41 titres réécrits</strong> parmi les entrées encore ouvertes (47, dont 6 partis avec les vieux essais ; par exemple « CODÉ, PAS SUR <code>main</code> » pour un lot qui y est depuis le 25 décembre) ; <strong>quatre lignes</strong> qui disaient encore « batterie puis <code>main</code> à faire », <strong>barrées</strong> avec leur preuve (six, dont deux parties avec leur entrée) ; les 208 gardées par prudence portent en tête <strong>« [tri du 26 décembre 2026 : réglé, sauf un reste à relire] »</strong>, leurs titres ne sont pas relus</td>
 <td><code>scripts/test-todo-sans-titre-menteur.ts</code> vert</td>
 </tr>
 <tr>
 <td>Ce que la correction a supprimé</td>
-<td>les 363 entrées ; l'ancienne liste « Terminé », qui mêlait des points ouverts aux points finis, devient « Ce qui reste de l'ancienne liste Terminé »</td>
+<td>les 410 entrées ; des 47 vieux essais, tes 40 phrases écrites nulle part ailleurs sont recopiées en dernière annexe ; l'ancienne liste « Terminé », qui mêlait des points ouverts aux points finis, devient « Ce qui reste de l'ancienne liste Terminé »</td>
 <td></td>
 </tr>
 </tbody></table></div>
@@ -176,10 +176,10 @@
 <p>Les points de ma réponse d'avant (la TVA de Cause, la clé <code>sk_live_</code>, la mise en cache de l'assistant, la pièce à tourner) restent vrais et sont dans l'annexe.</p>
 <h2 id="ce-que-tu-dois-trancher-ou-faire">Ce que tu dois trancher, ou faire</h2>
 <ol>
-<li><strong>Les 47 vieux essais</strong> (annexe, « À toi de dire ») : des « à essayer sur ton iPhone » d'août à décembre, sans trace que tu l'as fait, et sans preuve que l'écran a été refait depuis. Je propose de les supprimer tous, sauf ceux que tu nommes.</li>
+<li>~~<strong>Les 47 vieux essais</strong>~~ : des « à essayer sur ton iPhone » d'août à décembre, sans trace que tu l'as fait. <strong>Retirés sur ton « Oui » du 26 décembre.</strong> Tes 40 phrases qui n'étaient écrites nulle part ailleurs sont recopiées en dernière annexe.</li>
 <li><strong>Un geste, avant de supprimer l'ancienne icône grise de ton écran d'accueil</strong> : l'ouvrir, et envoyer la note dictée qu'elle garderait encore (sur iPhone, chaque icône a sa propre mémoire). Retrouvé par la contre-vérification dans l'entrée du 6 décembre, que le tri avait retirée.</li>
 <li><strong>Le code SMS à l'acceptation d'un devis</strong> : écarté parce que tu n'avais aucun fournisseur d'envoi, <em>« à rouvrir seulement si un fournisseur est un jour souscrit »</em>. Brevo l'est depuis le 14 septembre (<code>src/server/courriel/index.ts:8</code>) : veux-tu qu'on en reparle ?</li>
-<li><strong>La poussée sur <code>main</code></strong> : ce lot ne touche que <code>TODO.md</code>, <code>CHANGELOG.md</code> et ce document (niveau 1, « rien qui s'exécute »), mais ta règle du 21 décembre veut ton go avant <code>main</code>.</li>
+<li>~~<strong>La poussée sur <code>main</code></strong>~~ : ce lot ne touche que <code>TODO.md</code>, <code>CHANGELOG.md</code> et ce document (niveau 1, « rien qui s'exécute ») ; <strong>sur <code>main</code> sur ton « Oui » du 26 décembre.</strong></li>
 </ol>
 <h2 id="les-inventaires">Les inventaires</h2>
 <div class="tablewrap"><table><thead><tr>
@@ -213,6 +213,11 @@
 <td><strong>39 tiennent, 0 non</strong> ; et 6 dont la preuve citée était fausse, la suppression tenant par une autre que l'agent a lue. Ce que ça mesure : sur les 336 suppressions qu'aucune revue n'a lues, l'erreur reste sous 8 % avec 95 % de confiance (0 sur 39) ; si elle existe, elle est faible, et ce qui serait perdu se relit par <code>git show 553f026:TODO.md</code></td>
 </tr>
 <tr>
+<td>Les vieux essais retirés sur ton « Oui »</td>
+<td><code>awk -F'\t' '$3=="A_LUI_DE_DIRE"' gardees.tsv</code>, puis tes phrases entre <em>« »</em> de ces entrées, cherchées dans tout le dépôt (<code>phrases-sauvees.tsv</code>)</td>
+<td>47 entrées ; 87 phrases de toi ; <strong>40 écrites nulle part ailleurs, dans 15 entrées : recopiées</strong> en dernière annexe</td>
+</tr>
+<tr>
 <td>Un échantillon relu par moi</td>
 <td>douze suppressions (1540, 8129, 10530, 19504, puis huit tirées au hasard : 2480, 5113, 7977, 9735, 13035, 16915, 18744, 22228) et les onze points graves ci-dessus</td>
 <td>tous tiennent ; un douzième point grave (l'effacement d'un client) sorti du tableau, faute de l'avoir lu en entier</td>
@@ -239,7 +244,7 @@
 </tr>
 <tr>
 <td>La reproductibilité</td>
-<td><code>node appliquer-tri.mjs</code> depuis <code>553f026</code>, puis les six retouches de <code>retouches.json</code></td>
+<td><code>node appliquer-tri.mjs</code> depuis <code>553f026</code>, puis les retouches de <code>retouches.json</code> (quatre ; deux sont tombées avec leur entrée)</td>
 <td>le résultat est identique au <code>TODO.md</code> posé</td>
 </tr>
 </tbody></table></div>
@@ -250,7 +255,7 @@
 <th>Joué</th>
 </tr></thead><tbody>
 <tr>
-<td>363 entrées retirées, 47 titres réécrits, 208 marqués</td>
+<td>410 entrées retirées, 41 titres réécrits, 208 marqués</td>
 <td>les contrôles qui lisent <code>TODO.md</code> : <code>test-pas-de-pansement.ts</code>, <code>test-todo-sans-titre-menteur.ts</code>, <code>scripts/verifier-memoire.mjs</code></td>
 <td>les trois verts</td>
 </tr>
@@ -296,7 +301,7 @@
 </tr>
 <tr>
 <td><strong>Le corps des entrées gardées n'est pas réécrit</strong></td>
-<td>seuls les titres et six lignes ; réécrire 516 entrées aurait changé ce qu'elles prouvent sans nouvelle vérification</td>
+<td>seuls les titres et six lignes ; réécrire 469 entrées aurait changé ce qu'elles prouvent sans nouvelle vérification</td>
 </tr>
 <tr>
 <td><strong>L'ordre du fichier ne change pas</strong></td>
@@ -309,7 +314,7 @@
 </tbody></table></div>
 <h2 id="vu-en-passant">Vu en passant</h2>
 <p>Écrit dans <code>TODO.md</code>, en tête : trois fonctions que seule leur suite appelle (<code>versFicheClient</code>, <code>libelleOccupation</code>, <code>propositionsPourDemiJournee</code>), que <code>scripts/test-pas-de-code-mort.ts</code> ne voit pas ; deux en-têtes du même jour dans <code>CHANGELOG.md</code> (le 5 et le 30 novembre) ; les six renvois de <code>src/</code>.</p>
-<h2 id="annexe--les-516-entrées-qui-restent">Annexe : les 516 entrées qui restent</h2>
+<h2 id="annexe--les-469-entrées-qui-restent">Annexe : les 469 entrées qui restent</h2>
 <h3 id="à-toi--une-décision-un-geste-ou-un-essai-92">À toi : une décision, un geste ou un essai (92)</h3>
 <div class="tablewrap"><table><thead><tr>
 <th>Entrée de <code>TODO.md</code> (ligne d'avant le tri)</th>
@@ -1342,200 +1347,6 @@
 <td>Trop vague pour se vérifier dans le code : à regarder à l'écran, parcours par parcours.</td>
 </tr>
 </tbody></table></div>
-<h3 id="à-toi-de-dire--les-vieux-essais-sans-trace-je-les-supprime--47">À toi de dire : les vieux essais sans trace (je les supprime ?) (47)</h3>
-<div class="tablewrap"><table><thead><tr>
-<th>Entrée de <code>TODO.md</code> (ligne d'avant le tri)</th>
-<th>Ce qui reste</th>
-</tr></thead><tbody>
-<tr>
-<td>⏳ LE TICKET COUPÉ, PUIS LE GRAND TICKET (22 décembre 2026) : SUR <code>main</code>, BATTERIE VERTE, À ESSAYER P (l. 51)</td>
-<td>Lui : rescanner son ticket puis un vrai grand ticket sur app.cause.fr ; à étudier à part : OpenAI a lu 5 880 € au lieu de 5 580 € sur une facture scannée de basse qualité.</td>
-</tr>
-<tr>
-<td>⏳ LA MÊME CHOSE POUR LA FACTURE (22 décembre 2026) : SUR <code>main</code>, BATTERIE VERTE, À REGARDER SUR SON (l. 63)</td>
-<td>Lui : régler l'allure de sa facture sur son iPhone avec une vraie photo.</td>
-</tr>
-<tr>
-<td>⏳ UNE REQUÊTE À LA FOIS SUR UNE CONNEXION (sa réponse du 21 décembre 2026) : SUR <code>main</code>, BATTERIE VE (l. 72)</td>
-<td>Lui (ou la fiche de son espace) : le journal ne doit plus dire « already executing a query » en ouvrant l'import.</td>
-</tr>
-<tr>
-<td>⏳ LE SCAN AUTOMATIQUE DU TICKET (ses demandes des 20 et 21 décembre 2026) : CODÉ, BATTERIE UNIQUE VE (l. 166)</td>
-<td>Lui : l'essayer sur son iPhone depuis l'icône, et vérifier le crédit Anthropic de la production ; limite connue : un ticket plus de quatre fois plus long que large reste sur « Plus près ».</td>
-</tr>
-<tr>
-<td>⏳ LE DEVIS REVIENT DE L'APERÇU TEL QU'IL L'A LAISSÉ (16 décembre 2026) : SUR <code>main</code>, LE MÊME DÉFAUT AILLEURS CORRIGÉ ; RESTE SON ESSAI SUR I (l. 426)</td>
-<td>Lui : sur iPhone, « Enregistrer et ouvrir » de la facture ouvre-t-il bien la messagerie (sinon l'écran de secours) ; le « même défaut ailleurs » est corrigé (§717).</td>
-</tr>
-<tr>
-<td>⏳ LA PHOTO REPREND LA POLICE : DIX-SEPT DES DIX-NEUF FAMILLES DANS « L'ALLURE » (16 décembre 2026) : (l. 573)</td>
-<td>Lui, sur son espace : voir si la lecture d'une photo nomme une police (jamais vu ici, crédits épuisés) ; la disposition ne se reprend pas, à lui dire.</td>
-</tr>
-<tr>
-<td>✅ L'ASSISTANT : CENT FICHES NEUVES (15 décembre 2026) : SUR <code>main</code>, BATTERIE VERTE (l. 661)</td>
-<td>Lui : regarder sur son espace trois réponses de l'assistant (banque, dossier au comptable, crédit d'impôt) ; le contrat de sous-traitance est tenu par docs/A-FAIRE.md §2.</td>
-</tr>
-<tr>
-<td>✅ LE CANAL WHATSAPP (15 décembre 2026) : SUR <code>main</code>, BATTERIE VERTE (l. 681)</td>
-<td>Lui : l'ouverture réelle de WhatsApp sur son iPhone (un client « WhatsApp », « Envoyer le devis »).</td>
-</tr>
-<tr>
-<td>✅ « ENVOYER EN PDF » (15 décembre 2026) : SUR <code>main</code>, BATTERIE VERTE (l. 695)</td>
-<td>Lui : la feuille de partage d'iOS (une facture pas encore envoyée, « Envoyer en PDF », puis WhatsApp).</td>
-</tr>
-<tr>
-<td>⏳ « PLACER MON LOGO » SUR SON VRAI DEVIS, ET LA PAGE NOIRE (9 décembre 2026) : sur <code>main</code> le 10 déce (l. 781)</td>
-<td>Lui : sa réponse à la planche logo-sur-le-vrai-devis, et le point : le dernier devis envoyé garde l'en-tête du jour où il est parti.</td>
-</tr>
-<tr>
-<td>⏳ LA PAGE INERTE AU RETOUR APRÈS CINQ MINUTES (7 décembre 2026) : SUR <code>main</code> DEPUIS LE 9 DÉCEMBRE ; À LUI DE DIRE SI ELLE SE FIGE ENCORE (l. 815)</td>
-<td>Lui : la page se fige-t-elle encore au retour sur son iPhone ? (une action serveur sans réponse n'est pas couverte).</td>
-</tr>
-<tr>
-<td>⏳ APRÈS AVOIR FERMÉ L'APPLI D'ÉCRAN D'ACCUEIL, IL RETAPE SON MOT DE PASSE (7 décembre 2026) : LA PARADE EST SUR <code>main</code> DEPUIS LE 9 DÉCEMBRE  (l. 830)</td>
-<td>Lui : retape-t-il encore son mot de passe ? Si oui, son navigateur par défaut. (La fiche n° 47 est réécrite depuis : 21 décembre.)</td>
-</tr>
-<tr>
-<td>⏳ UNE APPRENTIE DANS L'ÉQUIPE : SUR <code>main</code> LE 11 DÉCEMBRE 2026, BATTERIE SANS RÉGRESSION ; RESTE UN (l. 890)</td>
-<td>Lui : importer un vrai calendrier de CFA, en photo et en PDF, sur son espace.</td>
-</tr>
-<tr>
-<td>⏳ LES NOTIFICATIONS SUR LE TÉLÉPHONE, SANS SMS (8 décembre 2026) : SUR <code>main</code>, ESSAYÉES SUR SON IPHONE LE 16 DÉCEMBRE ; RESTENT DEUX CONSTAT (l. 911)</td>
-<td>Lui : une vraie réponse de client qui doit ouvrir l'accueil, et constater qu'un rappel sonne après l'heure de début ; l'écran et l'essai sur iPhone sont faits, les heures des rappels codées.</td>
-</tr>
-<tr>
-<td>~~L'ÉVACUATION AU BON TRAVAIL ET LES LIBELLÉS RÉDIGÉS~~ LIVRÉS SUR <code>main</code> LE 8 DÉCEMBRE 2026, BATTER (l. 1174)</td>
-<td>Lui : juger en dictant sur son espace l'accessoire rangé sous son travail et les libellés rédigés.</td>
-</tr>
-<tr>
-<td>~~LA SIGNATURE DU CLIENT SUR L'ÉCRAN DU DEVIS : CODÉE, PAS EN LIGNE~~ SUR <code>main</code> LE 7 DÉCEMBRE 2026 (l. 1363)</td>
-<td>Lui : voir sur son espace un devis signé, le cadre « Bon pour accord » rempli.</td>
-</tr>
-<tr>
-<td>~~UNE PLANCHE À REGARDER : ZOOMER SUR LA FACTURE~~ CHOISIE ET CODÉE LE 7 DÉCEMBRE 2026, BATTERIE VER (l. 1423)</td>
-<td>Lui : pincer une facture dans la visionneuse sur un vrai téléphone.</td>
-</tr>
-<tr>
-<td>⏳ LA DOUBLE VÉRIFICATION SUR SON IPHONE : LE BOUTON N'A RIEN OUVERT (6 décembre 2026, non vérifié) (l. 1455)</td>
-<td>Lui : le lien otpauth ouvre-t-il l'appli Mots de passe depuis l'appli installée ? Et la phrase cite encore Google Authenticator alors que Mots de passe suffit.</td>
-</tr>
-<tr>
-<td>LA NOURRICE EN 3D DANS L'APPLI (22 novembre 2026) : CE QUI RESTE (l. 2517)</td>
-<td>Lui : l'essayer sur un iPhone dans l'écran du plan (fluidité, et le glissé qui tourne la nourrice au lieu de faire défiler) ; la pièce supprimée est grisée depuis le 29 novembre.</td>
-</tr>
-<tr>
-<td>✅ LA VISITE GUIDÉE EST SUR LE SITE, À SES TROIS PLACES (posée le 23 novembre 2026) (l. 3682)</td>
-<td>Lui demander si la bande « Voyez l'appli en vrai. » sert encore à côté des deux cartes ; sans réponse elle reste.</td>
-</tr>
-<tr>
-<td>~~⏳ À REGARDER PAR LUI (9 novembre 2026) : la fiche de chantier, soignée, D ET B~~ TRANCHÉ LE 9 NOVE (l. 4285)</td>
-<td>Qu'il regarde la liste des fiches de chantier (Composer, Créer une fiche, En cours, Rapports envoyés) sur son appli ; aucune trace qu'il l'ait fait.</td>
-</tr>
-<tr>
-<td>~~⏳ À REGARDER PAR LUI (8 novembre 2026) : le compteur de jours dans Équipe~~ TRANCHÉ LE 8 NOVEMBRE (l. 4358)</td>
-<td>Qu'il regarde Jours travaillés dans Équipe ; la mesure de situerQuelquesChantiers est devenue moins urgente : il ne tourne plus qu'avec un réglage de zones.</td>
-</tr>
-<tr>
-<td>Mon année : CHOISIE ET CODÉE LE 8 NOVEMBRE 2026, SUR main LE 8 NOVEMBRE (batterie commune) (l. 4508)</td>
-<td>Qu'il regarde Mon année sur son appli (le seul reste écrit) ; le détail est dans docs/mon-annee.md.</td>
-</tr>
-<tr>
-<td>LA FICHE TRAVAUX : QUE LES TRAVAUX, SUR main LE 7 NOVEMBRE (batterie commune) (l. 4707)</td>
-<td>Qu'il regarde la fiche travaux sur un chantier à devis (seul reste écrit : « pas regardée dans l'appli »).</td>
-</tr>
-<tr>
-<td>~~⏳ À CHOISIR PAR LUI (6 novembre 2026) : la fiche de sécurité soignée, l'écran et le PDF~~ TRANCHÉ (l. 4785)</td>
-<td>Qu'il regarde la fiche de sécurité soignée (écran et PDF) sur son iPhone ; la carte IGN n'a jamais été vue.</td>
-</tr>
-<tr>
-<td>« J'AI VU » SUR LES CONTRÔLES DES VÉHICULES : CE QUI RESTE (3 novembre 2026) (l. 5708)</td>
-<td>Le geste « J'ai vu » sur les rappels des véhicules n'a été joué que dans Chromium ; à lui de dire s'il marche sur son iPhone.</td>
-</tr>
-<tr>
-<td>✅ SUPPRIMER PLUSIEURS CLIENTS : CODÉ LE 23 OCTOBRE 2026 (l. 6092)</td>
-<td>L'appui long qui coche plusieurs clients n'a été joué que dans un navigateur ; à lui de l'essayer sur son téléphone.</td>
-</tr>
-<tr>
-<td>LA FACTURE ACQUITTÉE APRÈS L'ENVOI : CODÉE LE 23 OCTOBRE 2026, SUR <code>main</code> LE 24 OCTOBRE 2026 (l. 6101)</td>
-<td>La facture acquittée après l'envoi est sur main, rien ne dit qu'il l'a essayée ; à lui de dire.</td>
-</tr>
-<tr>
-<td>⏳ ARROSAGE : SON CROQUIS DU 27 OCTOBRE, CE QUI RESTE (27 octobre 2026) (l. 6202)</td>
-<td>La lecture de son croquis du 27 octobre ne se joue qu'avec ses clés : npm run verifier:croquis sur son espace, à lui.</td>
-</tr>
-<tr>
-<td>⏳ ARROSAGE : LA LECTURE QUI DÉDUIT LES COTES, À ÉPROUVER SUR SA PHOTO (21 octobre 2026) (l. 6217)</td>
-<td>La lecture qui déduit les cotes n'a pas été jouée sur sa photo ; à lui de la jouer sur son espace.</td>
-</tr>
-<tr>
-<td>✅ LA FICHE DE SÉCURITÉ COMPLÈTE ET LA CARTE GPS : SUR <code>main</code> LE 15 OCTOBRE 2026 (l. 6628)</td>
-<td>La carte IGN, l'adresse au point et « Relever ici » sur un vrai téléphone, à regarder sur son espace ; à lui.</td>
-</tr>
-<tr>
-<td>SUR <code>main</code> LE 15 OCTOBRE 2026 : LES VÉHICULES DE L'ENTREPRISE (14 octobre 2026) (l. 6634)</td>
-<td>La lecture des papiers du véhicule par l'IA et les trois champs de fichier sur iPhone n'ont jamais été joués ; à lui de les essayer sur son espace.</td>
-</tr>
-<tr>
-<td>Éprouver sur son espace la lecture de l'attestation décennale (7 octobre 2026) (l. 7333)</td>
-<td>Déposer une vraie attestation décennale puis une photo quelconque dans Réglages, sur son espace ; à lui.</td>
-</tr>
-<tr>
-<td>⏳ LA FENTE AU FÛT : SES PRIX DE FENTE À REVOIR (30 septembre 2026) (l. 7419)</td>
-<td>Lui dire que ses prix de fente sont désormais lus par hauteur de fût, et qu'il les revoie.</td>
-</tr>
-<tr>
-<td>✅ PAS DE TRADUCTION AUTOMATIQUE : sur <code>main</code> le 6 octobre 2026 (4 octobre 2026) (l. 7501)</td>
-<td>Vérifier sur le téléphone Android de son amie que le devis n'est plus traduit ; à lui.</td>
-</tr>
-<tr>
-<td>⏳ L'ASSISTANT DÉBRIDÉ (26 septembre 2026) : SUR <code>main</code> ; À ESSAYER PAR LUI (l. 8021)</td>
-<td>Une vraie conversation avec l'assistant débridé (« qui me doit de l'argent »…) à essayer chez lui.</td>
-</tr>
-<tr>
-<td>⏳ UNE PLANCHE À REGARDER — FICHE 6, LA CHALAROSE DU FRÊNE (25 septembre 2026) (l. 8080)</td>
-<td>La fiche 6 (chalarose du frêne) attend son oui et sa photo avant d'entrer ; à lui.</td>
-</tr>
-<tr>
-<td>⏳ DEUX PLANCHES À REGARDER — FICHE 3 A LE CHÊNE, FICHE 3 B LE HÊTRE (25 septembre 2026) (l. 8288)</td>
-<td>Les fiches 3 A et 3 B attendent son oui ; la 003 n'est pas séparée en deux ; à lui.</td>
-</tr>
-<tr>
-<td>À REGARDER SUR SON IPHONE — LES DEUX HEURES DE LA FICHE (22 septembre 2026) (l. 8373)</td>
-<td>Une capture de l'écran 1 de la fiche de sécurité sur son iPhone (les deux encarts de l'heure) ; à lui.</td>
-</tr>
-<tr>
-<td>⏳ UNE PLANCHE À REGARDER — FICHE 4, LA BRUNISSURE DES FEUILLES DE PEUPLIER (22 septembre 2026) (l. 8458)</td>
-<td>La fiche 4 (brunissure du peuplier) attend son oui, Vigilance ou Faible, et la photo ; à lui.</td>
-</tr>
-<tr>
-<td>⏳ DEUX CHOSES RESTENT OUVERTES SUR LA FACTURE BLANCHE (11 septembre 2026) (l. 10376)</td>
-<td>Lui : dire si les deux factures témoins du 11 septembre (avant et après /Length1) s'ouvrent sur son iPhone ; le point 2 est tranché, les factures arrêtées restent telles quelles</td>
-</tr>
-<tr>
-<td>⏳ LA MATIÈRE DE LA NOTE VOCALE SUR LES BOUTONS VERTS (3 septembre 2026) : CODÉE ; RESTE LE CONTRASTE DES LETTRES, À SA MAIN (l. 12826)</td>
-<td>crème sur #7d9a6d : 2,97 pour 4,5 requis ; les lettres à l encre (5,46) sont à sa main</td>
-</tr>
-<tr>
-<td>Rien n'est proposé au client après un refus ou une correction (31 août 2026) (l. 13568)</td>
-<td>Télécharger mon devis sur l écran accepté et l en-tête seulement ; rien après un refus ou une correction</td>
-</tr>
-<tr>
-<td>LA PROMESSE DE FACE ID N'EST PLUS À L'ÉCRAN — à trancher avec lui (31 août 2026) (l. 13595)</td>
-<td>la promesse de Face ID : à trancher avec lui</td>
-</tr>
-<tr>
-<td>0 trigies octies. ~~Le brouillon confirmé ne se corrigeait plus~~ — <strong>RÉPARÉ le 25 août 2026</strong> (l. 19032)</td>
-<td>à regarder sur son espace à la première dictée : des réserves de six mots au plus (la consigne le dit, rien ne l'a joué faute de clé)</td>
-</tr>
-<tr>
-<td>0 sexvicies. Faire confirmer par le patron que le numéro n'est plus un lien d'appel (l. 20455)</td>
-<td>Rouvrir un de ses devis depuis son SMS sur l'iPhone et dire si le numéro est encore un lien d'appel.</td>
-</tr>
-<tr>
-<td>0 unvicies. ~~Relier l'agenda iCloud~~ — <strong>codé le 12 août 2026</strong>, reste à éprouver chez lui (l. 21069)</td>
-<td>Relier son agenda iCloud depuis son espace et dire si ses chantiers y apparaissent : aucune trace d'un essai réel.</td>
-</tr>
-</tbody></table></div>
 <h3 id="réglées-mais-gardées--une-leçon-à-recopier-ailleurs-dabord-12">Réglées, mais gardées : une leçon à recopier ailleurs d'abord (12)</h3>
 <div class="tablewrap"><table><thead><tr>
 <th>Entrée de <code>TODO.md</code> (ligne d'avant le tri)</th>
@@ -2428,6 +2239,93 @@
 <td>le filtre a vu : à trancher</td>
 </tr>
 </tbody></table></div>
+<h2 id="annexe--tes-phrases-retirées-avec-les-47-vieux-essais">Annexe : tes phrases retirées avec les 47 vieux essais</h2>
+<p>Les 47 entrées « à essayer » sont parties sur ton « Oui » du 26 décembre 2026. Quarante phrases de toi n'y étaient écrites nulle part ailleurs dans le dépôt (<code>phrases-sauvees.tsv</code>, recherche des soixante premiers caractères) : les voici, mot pour mot, sous le titre de leur entrée. Certaines sont des règles (la main d'œuvre qui ne s'affiche pas dans le devis, le zoom sur tout PDF) : les remettre à leur place est le prochain tri.</p>
+<p><strong>⏳ LA PAGE INERTE AU RETOUR APRÈS CINQ MINUTES : CODÉE LE 7 DÉCEMBRE 2026, LA BATTERIE ATTEND SON « OUI »</strong> (ancienne ligne 815)</p>
+<ul>
+<li><em>« on peut pas recharger la page sur une appli donc je la ferme et je la rouvre et il faut que je rentre mon mdp à nouveau »</em></li>
+</ul>
+<p><strong>⏳ APRÈS AVOIR FERMÉ L'APPLI D'ÉCRAN D'ACCUEIL, IL RETAPE SON MOT DE PASSE : PARADE CODÉE LE 7 DÉCEMBRE 2026, LA BATTERIE ATTEND SON « OUI »</strong> (ancienne ligne 830)</p>
+<ul>
+<li><em>« je la ferme et je la rouvre et il faut que je rentre mon mdp à nouveau »</em></li>
+</ul>
+<p><strong>⏳ UNE APPRENTIE DANS L'ÉQUIPE : SUR <code>main</code> LE 11 DÉCEMBRE 2026, BATTERIE SANS RÉGRESSION ; RESTE UN VRAI CALENDRIER DE CFA</strong> (ancienne ligne 890)</p>
+<ul>
+<li><em>« c'est trop compliqué ; un petit bouton on-off pour apprenti, qu'on allume au niveau de chaque salarié, et une fois allumé, cliquer pas que sur le rond, sur toute la ligne »</em></li>
+<li><em>« supprime chaque semaine »</em></li>
+<li><em>« il faut que je puisse valider les périodes, il faut mettre un bouton valider »</em></li>
+<li><em>« si on a plusieurs apprentis, une couleur par apprenti, et s'ils sont absents les mêmes jours, que ça se voie sur le planning »</em></li>
+<li><em>« à un endroit, un bouton où on puisse ouvrir le calendrier et sélectionner les jours à la main »</em></li>
+</ul>
+<p><strong>LES NOTIFICATIONS SUR LE TÉLÉPHONE, SANS SMS (8 décembre 2026) : SUR <code>main</code> LE 9 DÉCEMBRE, BATTERIE VERTE ; ÉCRAN ET IPHONE À REGARDER</strong> (ancienne ligne 911)</p>
+<ul>
+<li><em>« c'est possible de recevoir une notification sur mon téléphone ? Comment on ferait ? »</em></li>
+<li><em>« je veux bien la planche des notifications »</em></li>
+</ul>
+<p><strong>~~UNE PLANCHE À REGARDER : ZOOMER SUR LA FACTURE~~ CHOISIE ET CODÉE LE 7 DÉCEMBRE 2026, BATTERIE VERTE</strong> (ancienne ligne 1423)</p>
+<ul>
+<li><em>« sur le PDF aussi, pareil, il faut pouvoir zoomer »</em></li>
+<li><em>« Très bien. Du coup, partout où il y a des factures ou des devis ou des PDF, je veux bien que tu me mettes le zoom […] quand on rédige une facture ou un devis »</em></li>
+</ul>
+<p><strong>⏳ LA DOUBLE VÉRIFICATION SUR SON IPHONE : LE BOUTON N'A RIEN OUVERT (6 décembre 2026, non vérifié)</strong> (ancienne ligne 1455)</p>
+<ul>
+<li><em>« il n'y a pas d'appli d'authentification qui s'ouvre »</em></li>
+</ul>
+<p><strong>✅ LA VISITE GUIDÉE EST SUR LE SITE, À SES TROIS PLACES (posée le 23 novembre 2026)</strong> (ancienne ligne 3682)</p>
+<ul>
+<li><em>« C'est pas le bon. On est censé avoir la visite guidée installée sur le site à 3 endroits. »</em></li>
+</ul>
+<p><strong>~~⏳ À REGARDER PAR LUI (9 novembre 2026) : la fiche de chantier, soignée, D ET B~~ TRANCHÉ LE 9 NOVEMBRE (« TU PEUX CODER »), CODÉ LE 9 NOVEMBRE, SUR <code>main</code> LE 16 NOVEMBRE (NIVEAU 2 VERT, SUR SON « OUI »)</strong> (ancienne ligne 4285)</p>
+<ul>
+<li><em>« tu peux me faire une planche de cette page-là, l'idée ça serait de faire cette page en plus jolie ; inspire-toi de ce qu'on a déjà amélioré : les couleurs, la forme des catégories, les boutons »</em></li>
+<li><em>« Garde le choix A pour l'instant et propose-moi d'autres, j'aime toujours pas ; il faut que ça soit plus joli. »</em></li>
+<li><em>« c'est trop carré, j'aime pas »</em></li>
+</ul>
+<p><strong>Mon année : CHOISIE ET CODÉE LE 8 NOVEMBRE 2026, SUR main LE 8 NOVEMBRE (batterie commune)</strong> (ancienne ligne 4508)</p>
+<ul>
+<li><em>« pouvoir se mettre des objectifs : cette année, 300 000 euros de chiffre d'affaires, dont 50 000 de bénéfice ; si tu es à la moitié, ce que tu dois facturer par jour ou par mois ; et des conseils : il faudrait que tu augmentes les prix sur ça »</em></li>
+<li><em>« un retour sur la mensualité de l'année dernière : en novembre 2025 il a fait tant, et comparé à cette année il manque tant ou il a fait plus »</em></li>
+<li><em>« on voit la date d'aujourd'hui par rapport à la date de l'année dernière, ce qu'on a fait en plus ou en moins, c'est tout »</em></li>
+<li><em>« pouvoir voir tous les mois, ça c'est bien »</em></li>
+<li><em>« la date est toujours à l'envers »</em></li>
+<li><em>« la date d'aujourd'hui par rapport à l'année dernière, à la même date. Et à la limite le mois en cours, du 1er au 8. Et le jour, c'est tout. »</em></li>
+<li><em>« pourquoi tu m'as mis deux fois du 1er janvier au 8 novembre ? Si on est le 8 novembre, je veux savoir ce que j'ai fait le 8 novembre de l'année dernière. Et ensuite le mois en cours : si on est le 25, du 1er au 25, plus le 25 de l'année dernière. »</em></li>
+<li><em>« ça veut rien dire, la ligne à ce rythme tu l'enlèves »</em></li>
+<li><em>« il faut comparer le jour, le 8 avec le 8 de l'année dernière »</em></li>
+<li><em>« une catégorie Mon année dans les réglages, avec un bouton on/off si l'utilisateur veut que ça s'affiche aussi sur Terminés ; il ne faut pas que ça s'affiche de base »</em></li>
+<li><em>« oui, ça compte comme une dépense »</em></li>
+</ul>
+<p><strong>LA FICHE TRAVAUX : QUE LES TRAVAUX, SUR main LE 7 NOVEMBRE (batterie commune)</strong> (ancienne ligne 4707)</p>
+<ul>
+<li><em>« il ne faut jamais que la main-d'œuvre qu'il y a dans le devis s'affiche ; il faut qu'il n'y ait que les travaux ; le camion d'évacuation ne doit pas non plus apparaître »</em></li>
+<li><em>« il faut garder les 400 € ; mettre à jour, juste la taille de la haie ; à part si les prix de la main d'œuvre ont augmenté, 400 à 420 ; dans tous les cas la ligne main d'œuvre présente »</em></li>
+</ul>
+<p><strong>~~⏳ À CHOISIR PAR LUI (6 novembre 2026) : la fiche de sécurité soignée, l'écran et le PDF~~ TRANCHÉ LE 6 NOVEMBRE : OUI POUR TOUT ; CODÉ, SUR main LE 7 NOVEMBRE</strong> (ancienne ligne 4785)</p>
+<ul>
+<li><em>« Oui pour tout tu peux coder ne lance pas de batterie. Dès l'ouverture. »</em></li>
+<li><em>« Oui, regarde »</em></li>
+<li><em>« pousse sur la branche, je vais fusionner toutes les sessions qui n'ont pas joué de batterie »</em></li>
+</ul>
+<p><strong>SUR <code>main</code> LE 15 OCTOBRE 2026 : LES VÉHICULES DE L'ENTREPRISE (14 octobre 2026)</strong> (ancienne ligne 6634)</p>
+<ul>
+<li><em>« que l'appli enregistre tout seul les infos au bon endroit lorsqu'on joint les photos des documents ou le PDF »</em></li>
+<li><em>« t'es bien, code la 3, pas de batterie »</em></li>
+</ul>
+<p><strong>⏳ UNE PLANCHE À REGARDER — FICHE 6, LA CHALAROSE DU FRÊNE (25 septembre 2026)</strong> (ancienne ligne 8080)</p>
+<ul>
+<li><em>« enchaîne sur les autres fiches dans l'ordre en respectant la forme qu'on a mis en place pour les fiches »</em></li>
+</ul>
+<p><strong>⏳ DEUX PLANCHES À REGARDER — FICHE 3 A LE CHÊNE, FICHE 3 B LE HÊTRE (25 septembre 2026)</strong> (ancienne ligne 8288)</p>
+<ul>
+<li><em>« va chercher sur internet une photo de l'anthracnose du hêtre, il faut une photo »</em></li>
+</ul>
+<p><strong>⏳ UNE PLANCHE À REGARDER — FICHE 4, LA BRUNISSURE DES FEUILLES DE PEUPLIER (22 septembre 2026)</strong> (ancienne ligne 8458)</p>
+<ul>
+<li><em>« fais-moi valider pour chaque fiche avant de la coder, fais des planches »</em></li>
+<li><em>« c'est la première chose qu'on veut savoir »</em></li>
+<li><em>« Gravité vigilance, ça veut rien dire ? Que dit l'INRAE ? »</em></li>
+<li><em>« on n'a pas le nom du champignon ou de la maladie en premier alors que c'est ça qu'on est venu identifier. On veut savoir ce que c'est, est-ce que c'est grave pour l'arbre ou arbuste, comment ça arrive, comment ça se propage. »</em></li>
+</ul>
 </main>
 </body>
 </html>
