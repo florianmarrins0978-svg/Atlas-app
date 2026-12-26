@@ -44,6 +44,14 @@ codée. Le document de la planche : `docs/lot-planche-tva-collectee-par-facture.
 - Le `console.warn` quand rien n'est trouvé : l'écran le dit.
 - Le choix « le » ou « du … au … » écrit dans la page collectée seule :
   `joursDeLaPiece`, pour les deux écrans.
+- Trois `?? []` repris du code d'avant dans `piecesDuReleve`, relevés quand il
+  a demandé « pas de rustine ? » : une facture ou un avoir que le relevé
+  annonce et que la lecture ne rend pas passait pour « non noté », quand la
+  même absence levait une erreur pour le total. Une seule exigence désormais
+  (`lue`), qui le dit ; reste `avoirsPar.get(...) ?? []`, la vraie réponse
+  d'une facture sans avoir. Pas vu rouge : il faudrait une base où le relevé
+  et ses factures se contredisent. Les deux cas d'avoir de
+  `test-tva-par-taux-db.ts` (encaissements, débits) passent par elle.
 
 ## Ce qui a été fait autrement, et pourquoi
 
@@ -145,6 +153,7 @@ corrigée. Ce qu'elle a cherché porte la commande de son propre rapport.
 - `npx tsc --noEmit` : 0 erreur.
 - Suites pures et gardes : 24 sur 24 (`test-pas-de-doublon`, `test-pas-de-pansement`, `test-couches`, `test-chartes-lisibles`, `test-pas-de-code-mort`, `test-aucune-fleche`, `test-nom-cause`, `test-chiffre-dans-la-case`, `test-toujours-un-retour`, `test-visionneuse-pdf`, `test-facture-pdf`, `test-tous-les-pdf`, `test-bandes-d-une-capture`, `test-tva-par-taux`, `test-surligner-le-papier`, `test-une-seule-recherche`, trois suites du PDF du devis, `test-periode-tva`, `test-acces-roles`, `test-premier-du-mois`, `test-todo-sans-titre-menteur`, `garde-tirets`).
 - En base, sous `atlas_app` : `test-tva-par-taux-db.ts` 7 sur 7, `test-tva-d-un-acompte-db.ts` 0 échec.
+- Après la correction des `?? []` : `tsc` 0 erreur ; `test-pas-de-pansement`, `test-pas-de-doublon`, `test-pas-de-code-mort`, `test-couches` verts ; en base `test-tva-par-taux-db.ts` 7 sur 7, `test-tva-d-un-acompte-db.ts` 0 échec ; navigateur, les 4 suites des deux écrans, 4 sur 4.
 - Navigateur : les 31 suites des écrans touchés, 31 sur 31, plus `test-devis-facture-a-l-encre-e2e` 1 sur 1 ; après la dernière retouche (« le » ou « du »), les 4 suites des deux écrans rejouées, 4 sur 4, dont `test-tva-collectee-par-facture-e2e` 6 sur 6.
 - Vus rouges sur l'état dégradé : le cas des typographies (Cousine, avant la correction de `bandesDuPapier`) ; le cas de Ma TVA, l'ancienne date remise un instant (« 3 règlements, du samedi 26 décembre » : rouge, la bonne ligne accusée), puis rétablie. Le cas « introuvables » n'a pas été rejoué sur l'ancien code : l'ancien écran n'avait pas le message.
 - Écrans regardés : la page collectée sur le cas de sa capture, la déductible, Ma TVA (avant et après « le »), la facture soldée et payée en partie, l'aperçu du dossier (novembre, peint, sans surligné ni message).
@@ -152,7 +161,7 @@ corrigée. Ce qu'elle a cherché porte la commande de son propre rapport.
 
 ## La mesure
 
-- trouvé par la revue : 14 (ses 13 trouvailles, et le défaut de Cousine, trouvé en vérifiant ce qu'elle n'avait pas pu vérifier) ; un de plus vu ensuite en regardant Ma TVA (« du » pour un seul jour)
+- trouvé par la revue : 14 (ses 13 trouvailles, et le défaut de Cousine, trouvé en vérifiant ce qu'elle n'avait pas pu vérifier) ; un de plus vu ensuite en regardant Ma TVA (« du » pour un seul jour), et les trois `?? []` relevés en relisant le diff à sa question, avant toute livraison
 - trouvé par le patron après livraison : 0
 
 ## Ce qui reste ouvert

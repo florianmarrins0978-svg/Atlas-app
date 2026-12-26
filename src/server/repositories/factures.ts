@@ -3147,27 +3147,33 @@ export async function piecesDuReleve(ctx: Ctx, releve: ReleveTva): Promise<Piece
     avoirsPar.set(a.factureId, liste);
   }
 
+  // Une pièce que le relevé annonce et que la lecture ne rend pas : le relevé
+  // et la base se contredisent. Elle se dit, au lieu de passer pour « non
+  // noté » ou de surligner au hasard.
+  const lue = <T>(valeur: T | undefined, quoi: string): T => {
+    if (valeur === undefined) throw new Error(`${quoi} manque à la lecture de ses taux.`);
+    return valeur;
+  };
+
   const categoriesDe = (l: LigneReleveTva): readonly CategoriePiece[] => {
     // Un acompte se répartit sur ce qu'il a figé le jour reçu, taux par taux.
     if (l.figees) return l.figees;
     if (l.factureId === null) throw new Error(`La ligne ${l.numeroCommercial} n'a ni facture ni parts figées.`);
+    // Une facture sans avoir n'en a aucun : la liste vide est sa réponse.
     const desAvoirs = avoirsPar.get(l.factureId) ?? [];
     // Aux débits, une ligne d'avoir se répartit sur les taux de L'AVOIR ; aux
     // encaissements, un règlement sur ce que la facture vaut après ses avoirs,
     // comme `entreesDuReleve` le compte.
-    if (l.motif === "avoir") return desAvoirs.find((a) => a.numero === l.numeroCommercial)?.categories ?? [];
-    if (l.motif === "paiement") return retirerLesAvoirs(pieces.get(l.factureId) ?? [], desAvoirs.map((a) => a.categories));
-    return pieces.get(l.factureId) ?? [];
+    if (l.motif === "avoir") return lue(desAvoirs.find((a) => a.numero === l.numeroCommercial), `L'avoir ${l.numeroCommercial}`).categories;
+    const facture = lue(pieces.get(l.factureId), `La facture ${l.numeroCommercial}`);
+    if (l.motif === "paiement") return retirerLesAvoirs(facture, desAvoirs.map((a) => a.categories));
+    return facture;
   };
 
   return regrouperParPiece(releve.lignes, categoriesDe).map((p) => {
     const [premiere] = p.lignes;
     if (premiere.factureId === null || premiere.motif === "avoir") return { ...p, ttcDeLaFacture: null };
-    const total = ttc.get(premiere.factureId);
-    // Lue dans la même transaction que ses lignes : absente, le relevé et la
-    // base se contredisent, et la page ne doit pas surligner au hasard.
-    if (total === undefined) throw new Error(`La facture ${premiere.numeroCommercial} manque à la lecture de ses taux.`);
-    return { ...p, ttcDeLaFacture: total };
+    return { ...p, ttcDeLaFacture: lue(ttc.get(premiere.factureId), `La facture ${premiere.numeroCommercial}`) };
   });
 }
 
