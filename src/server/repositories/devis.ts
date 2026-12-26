@@ -36,7 +36,7 @@ import { categoriesDeLaFacture, type CategoriePiece } from "@/lib/tva-par-taux";
 import { lignesDuDocument, lignesEnAttenteDePrix } from "@/lib/preparation-devis";
 import { ORDRE_DES_LIGNES_PRIX } from "./lignes-prix";
 import { papierServicesALaPersonne, type CaseDuDocument } from "./services-a-la-personne";
-import { refusDuTravail, tachesDuDevis, travauxAffiches } from "@/lib/taches-du-devis";
+import { tachesDuDevis, travauxAffiches, travauxDeLaSaisie } from "@/lib/taches-du-devis";
 
 const TAUX_TVA_DEFAUT = "20.00";
 
@@ -1437,27 +1437,46 @@ export async function ajouterTravailALaMain(
   chantierId: string,
   libelle: string
 ): Promise<ResultatTravaux> {
-  return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
-    const avant = await lireLesTravaux(tx, ctx, chantierId);
-    if (!avant.aLaMain) return { ok: false, raison: REFUS_LISTE_DU_DEVIS };
-    const refus = refusDuTravail(libelle, avant.taches.length);
-    if (refus) return { ok: false, raison: refus };
-    // **Ajouté en base, pas recopié depuis l'écran** : deux téléphones qui
-    // ajoutent en même temps gardent chacun le sien.
-    const [row] = await tx
-      .update(chantiers)
-      .set({
-        travauxALaMain: sql`array_append(${chantiers.travauxALaMain}, ${libelle.trim()}::text)`,
-        updatedBy: ctx.utilisateurId,
-        updatedAt: new Date(),
-      })
-      .where(
-        and(eq(chantiers.id, chantierId), eq(chantiers.entrepriseId, ctx.entrepriseId), isNull(chantiers.deletedAt))
-      )
-      .returning({ travauxALaMain: chantiers.travauxALaMain });
-    if (!row) return { ok: false, raison: "Ce chantier n'existe plus." };
-    return { ok: true, taches: row.travauxALaMain };
-  });
+  return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, (tx) =>
+    ajouterDesTravauxALaMain(tx, ctx, chantierId, [libelle])
+  );
+}
+
+/**
+ * Des travaux ajoutés d'un coup à la liste écrite à la main, dans la
+ * transaction de l'appelant : « Ajouter un travail » sur la fiche (un seul), et
+ * « Poser » un chantier qui attend (`poserDesMoities`), où ils partent avec ses
+ * demi-journées ou pas du tout. Une seule écriture : la règle d'affichage et
+ * celle d'un travail ne se relisent qu'ici.
+ */
+export async function ajouterDesTravauxALaMain(
+  tx: DbOrTx,
+  ctx: Ctx,
+  chantierId: string,
+  libelles: readonly string[]
+): Promise<ResultatTravaux> {
+  const avant = await lireLesTravaux(tx, ctx, chantierId);
+  if (!avant.aLaMain) return { ok: false, raison: REFUS_LISTE_DU_DEVIS };
+  const lus = travauxDeLaSaisie(libelles, avant.taches.length);
+  if ("refus" in lus) return { ok: false, raison: lus.refus };
+  // **Ajoutés en base, pas recopiés depuis l'écran** : deux téléphones qui
+  // ajoutent en même temps gardent chacun les siens.
+  const [row] = await tx
+    .update(chantiers)
+    .set({
+      travauxALaMain: sql`array_cat(${chantiers.travauxALaMain}, ARRAY[${sql.join(
+        lus.travaux.map((t) => sql`${t}::text`),
+        sql`, `
+      )}]::text[])`,
+      updatedBy: ctx.utilisateurId,
+      updatedAt: new Date(),
+    })
+    .where(
+      and(eq(chantiers.id, chantierId), eq(chantiers.entrepriseId, ctx.entrepriseId), isNull(chantiers.deletedAt))
+    )
+    .returning({ travauxALaMain: chantiers.travauxALaMain });
+  if (!row) return { ok: false, raison: "Ce chantier n'existe plus." };
+  return { ok: true, taches: row.travauxALaMain };
 }
 
 export async function enleverTravailALaMain(

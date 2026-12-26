@@ -134,7 +134,14 @@ export type DemandeAOuvrir = DemandeDAccord & { origine: string };
 
 /** `accord` : la ligne rouge sous son nom après le geste, relue en base. */
 export type ResultatPose =
-  | { succes: true; etat: EtatPose; demande?: DemandeAOuvrir | null; accord: AccordAuPlanning | null }
+  | {
+      succes: true;
+      etat: EtatPose;
+      demande?: DemandeAOuvrir | null;
+      accord: AccordAuPlanning | null;
+      /** Les travaux de sa fiche une fois ceux de « Ajouter » ajoutés ; `null` quand la pose n'en portait pas. */
+      taches: string[] | null;
+    }
   | RefusDAccord;
 
 /** Ce qui arrive du navigateur se relit : deux décisions existent, et rien d'autre. */
@@ -372,6 +379,7 @@ export async function poserLesMoitiesAction(
   chantierId: string,
   jour: string,
   moities: Moment[],
+  travaux: Parameters<typeof poserDesMoities>[4],
   decisionBrute?: DecisionDAccord
 ): Promise<ResultatPose> {
   const ctx = await getCurrentCtx();
@@ -385,7 +393,7 @@ export async function poserLesMoitiesAction(
   // les moitiés d'un chantier signé dans les 14 jours de son client ouvre la
   // feuille, et l'écran rejoue ce même geste avec sa décision (§670).
   const decision = decisionLue(decisionBrute);
-  const r = await sousLeDelai(() => poserDesMoities(ctx, chantierId, jour as JourIso, moities, decision));
+  const r = await sousLeDelai(() => poserDesMoities(ctx, chantierId, jour as JourIso, moities, travaux, decision));
   if ("succes" in r) return r;
   if ("refus" in r) return { succes: false, erreur: r.refus };
   await porterChantierDansAgenda(ctx, chantierId);
@@ -402,6 +410,7 @@ export async function poserLesMoitiesAction(
     },
     demande: await demandeAOuvrir(ctx, chantierId, decision),
     accord: await accordApres(ctx, chantierId, creneaux),
+    taches: r.taches,
   };
 }
 

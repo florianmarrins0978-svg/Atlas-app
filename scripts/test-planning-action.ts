@@ -2,6 +2,10 @@ import assert from "node:assert";
 import { pool } from "../src/server/db/client";
 import * as entreprisesRepo from "../src/server/repositories/entreprises";
 import * as chantiersRepo from "../src/server/repositories/chantiers";
+import * as clientsRepo from "../src/server/repositories/clients";
+import * as devisRepo from "../src/server/repositories/devis";
+import * as prixRepo from "../src/server/repositories/lignes-prix";
+import { TRAVAIL_MAX, TRAVAUX_MAX } from "../src/lib/taches-du-devis";
 import { poserLesMoitiesAction, deplanifierChantierAction } from "../src/app/planning/actions";
 import { fermerLimiteur } from "../src/server/rate-limit";
 import { nettoyerBase } from "./_test-db";
@@ -32,7 +36,7 @@ async function main() {
   const chantier = await chantiersRepo.creerChantier(ctx, { nom: "Chantier action planning" });
 
   await test("poserLesMoitiesAction persiste la date", async () => {
-    const r = await poserLesMoitiesAction(chantier.id, "2026-11-05", ["matin"]);
+    const r = await poserLesMoitiesAction(chantier.id, "2026-11-05", ["matin"], []);
     assert.ok(r.succes, r.succes ? "" : r.erreur);
     const relu = await chantiersRepo.getChantier(ctx, chantier.id);
     assert.equal(relu?.datePlanifiee, "2026-11-05");
@@ -44,10 +48,10 @@ async function main() {
   // 15, puis le 23. La durée ne rétrécit pas, et un jour déjà posé se refuse.
   await test("un chantier de deux jours se pose un jour, puis un autre, et garde sa durée", async () => {
     const haie = await chantiersRepo.creerChantier(ctx, { nom: "Taille de haie", dureeDemiJournees: 4 });
-    const premier = await poserLesMoitiesAction(haie.id, "2026-12-15", ["matin", "apres_midi"]);
+    const premier = await poserLesMoitiesAction(haie.id, "2026-12-15", ["matin", "apres_midi"], []);
     assert.ok(premier.succes, premier.succes ? "" : premier.erreur);
     assert.equal(premier.succes && premier.etat.creneaux.length, 2);
-    const second = await poserLesMoitiesAction(haie.id, "2026-12-23", ["matin", "apres_midi"]);
+    const second = await poserLesMoitiesAction(haie.id, "2026-12-23", ["matin", "apres_midi"], []);
     assert.ok(second.succes, second.succes ? "" : second.erreur);
     assert.deepEqual(
       second.succes && second.etat.creneaux.map((c) => c.jour),
@@ -56,8 +60,81 @@ async function main() {
     const relu = await chantiersRepo.getChantier(ctx, haie.id);
     assert.equal(relu?.datePlanifiee, "2026-12-15");
     assert.equal(relu?.dureeDemiJournees, 4);
-    const encore = await poserLesMoitiesAction(haie.id, "2026-12-15", ["matin"]);
+    const encore = await poserLesMoitiesAction(haie.id, "2026-12-15", ["matin"], []);
     assert.equal(encore.succes, false);
+  });
+
+  // ─── LES TRAVAUX D'UN CHANTIER QUI ATTEND — sa réponse du 26 décembre 2026 ─
+  // *« Je veux qu'il l'ait aussi, au cas où il a besoin de rajouter un
+  // travail. »* Les travaux écrits dans « Ajouter » partent avec la pose, par
+  // l'action que l'écran appelle, ou rien ne part.
+
+  /** Ce que la base porte, relu sous la RLS : ses travaux, et ses demi-journées. */
+  async function etat(chantierId: string) {
+    const feuille = await devisRepo.tachesDuChantier(ctx, chantierId);
+    const relu = await chantiersRepo.getChantier(ctx, chantierId);
+    const creneaux = await chantiersRepo.creneauxDunChantier(ctx, chantierId);
+    return { taches: feuille.taches, aLaMain: feuille.aLaMain, jour: relu ? relu.datePlanifiee : null, poses: creneaux.length };
+  }
+
+  async function chezMmeLefevre(travaux: string[]) {
+    const client = await clientsRepo.creerClient(ctx, { nom: "Mme Lefèvre" });
+    return chantiersRepo.creerChantier(ctx, {
+      nom: "Chez Mme Lefèvre",
+      clientId: client.id,
+      dureeDemiJournees: 2,
+      travauxALaMain: travaux,
+    });
+  }
+
+  await test("un chantier qui attend part avec ses travaux, derrière ceux de sa fiche", async () => {
+    const c = await chezMmeLefevre(["Tonte"]);
+    const r = await poserLesMoitiesAction(c.id, "2027-01-12", ["matin"], ["  Taille de la haie ", "Ramassage"]);
+    assert.ok(r.succes, r.succes ? "" : r.erreur);
+    assert.deepEqual(await etat(c.id), {
+      taches: ["Tonte", "Taille de la haie", "Ramassage"],
+      aLaMain: true,
+      jour: "2027-01-12",
+      poses: 1,
+    });
+  });
+
+  await test("sans travaux, la pose ne touche pas à sa liste", async () => {
+    const c = await chezMmeLefevre(["Tonte"]);
+    const r = await poserLesMoitiesAction(c.id, "2027-01-13", ["matin", "apres_midi"], []);
+    assert.ok(r.succes, r.succes ? "" : r.erreur);
+    assert.deepEqual((await etat(c.id)).taches, ["Tonte"]);
+  });
+
+  await test("sa liste venue d'un devis parti : il se pose comme avant, et refuse d'y écrire sans rien poser", async () => {
+    const c = await chezMmeLefevre([]);
+    await prixRepo.ajouterLignePrix(ctx, c.id, "Élagage de deux tilleuls", "400.00");
+    const brouillon = await devisRepo.getOuCreerDevisBrouillon(ctx, c.id);
+    await devisRepo.envoyerDevis(ctx, brouillon.id);
+    const refuse = await poserLesMoitiesAction(c.id, "2027-01-14", ["matin"], ["Ramassage"]);
+    assert.equal(refuse.succes, false);
+    assert.equal(!refuse.succes && refuse.erreur, "Ces travaux viennent du devis : ils se changent sur le devis.");
+    assert.deepEqual(await etat(c.id), { taches: ["Élagage de deux tilleuls"], aLaMain: false, jour: null, poses: 0 });
+    const pose = await poserLesMoitiesAction(c.id, "2027-01-14", ["matin"], []);
+    assert.ok(pose.succes, pose.succes ? "" : pose.erreur);
+    assert.equal((await etat(c.id)).poses, 1);
+  });
+
+  await test("un travail refusé ne pose rien, et n'écrit rien", async () => {
+    const c = await chezMmeLefevre(["Tonte"]);
+    const r = await poserLesMoitiesAction(c.id, "2027-01-15", ["matin"], ["Désherbage", "x".repeat(TRAVAIL_MAX + 1)]);
+    assert.equal(r.succes, false);
+    assert.equal(!r.succes && r.erreur, `Un travail tient en ${TRAVAIL_MAX} caractères.`);
+    assert.deepEqual(await etat(c.id), { taches: ["Tonte"], aLaMain: true, jour: null, poses: 0 });
+  });
+
+  await test("le plafond compte ceux que sa fiche porte déjà", async () => {
+    const dejaLa = Array.from({ length: TRAVAUX_MAX - 1 }, (_, i) => `Travail ${i + 1}`);
+    const c = await chezMmeLefevre(dejaLa);
+    const r = await poserLesMoitiesAction(c.id, "2027-01-18", ["matin"], ["Le centième", "Le cent unième"]);
+    assert.equal(r.succes, false);
+    assert.equal(!r.succes && r.erreur, `Cette fiche porte déjà ${TRAVAUX_MAX} travaux.`);
+    assert.deepEqual(await etat(c.id), { taches: dejaLa, aLaMain: true, jour: null, poses: 0 });
   });
 
   await test("deplanifierChantierAction retire la date", async () => {

@@ -220,10 +220,16 @@ export type GestesCarte = {
   morceauEnMain: string | null;
   /**
    * POSER LES MOITIÉS COCHÉES d'un chantier qui attend, sur ce jour — sa
-   * version du 8 décembre 2026. Rend le refus en mots, ou `null` : le geste
-   * reste ouvert tant qu'il n'est pas parti.
+   * version du 8 décembre 2026 —, avec les travaux écrits dans « Ajouter »
+   * (26 décembre 2026). Rend le refus en mots, ou `null` : le geste reste
+   * ouvert tant qu'il n'est pas parti.
    */
-  poserLesMoities: (chantierId: string, jour: JourIso, moities: Demi[]) => Promise<string | null>;
+  poserLesMoities: (
+    chantierId: string,
+    jour: JourIso,
+    moities: Demi[],
+    travaux: readonly string[]
+  ) => Promise<string | null>;
   /**
    * CE QUI N'A PAS PU PARTIR — écrit en tête de la journée, ou rien.
    *

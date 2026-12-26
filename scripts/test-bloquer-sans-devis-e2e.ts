@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { devices } from "playwright";
-import type { Page } from "playwright";
+import type { Page, Route } from "playwright";
 import { lancerNavigateur } from "./e2e-browser";
 import { fermerLeTiroirDuPlanning } from "./_tiroir-planning-e2e";
 import { pool } from "../src/server/db/client";
@@ -396,7 +396,7 @@ async function main() {
     assert.deepEqual(ligne.travaux_a_la_main, [], "un travail que l'écran ne montrait plus est parti");
   });
 
-  await cas("UNE DEMI-JOURNÉE RENDUE compte comme un chantier en attente", async () => {
+  await cas("UNE DEMI-JOURNÉE RENDUE compte comme un chantier en attente, et reçoit ses travaux à faire", async () => {
     /*
      * **Sa panne du 11 septembre 2026, capture à l'appui :** *« j'en ai que
      * deux […] ça devait être un chantier en attente et un client »*. Une
@@ -417,6 +417,8 @@ async function main() {
     await carteJ.locator('[data-atlas="voie-temps"]').click();
     await page.waitForTimeout(300);
     await carteJ.locator('[data-atlas="quoi-cest"]').fill(JOURNEE);
+    // Un travail sur sa fiche dès sa naissance : la carte doit le relire.
+    await carteJ.locator('[data-atlas="temps-travail"]').fill("Tonte du talus");
     // **La journée, ce sont les deux cases** (sa planche B du 7 décembre).
     await carteJ.locator('[data-atlas="quand-poser"][data-quand="matin"]').click();
     await carteJ.locator('[data-atlas="quand-poser"][data-quand="apres_midi"]').click();
@@ -439,6 +441,12 @@ async function main() {
     assert.equal(efface.rowCount, 1, "la demi-journée n'a pas pu être rendue : rien n'est mesuré");
 
     const carte = await ouvrirLeJour(jourB);
+    // **Seul ce jour-là, sa fiche s'ouvre avec la journée** (« la C ») : sa
+    // liste se charge en mémoire AVANT la pose, et la pose doit l'y mettre à
+    // jour, sans quoi la fiche rouverte montrerait la liste d'avant.
+    const compte = carte.locator('[data-atlas="compte-des-travaux"]');
+    await compte.waitFor({ timeout: 15_000 });
+    assert.equal((await compte.innerText()).trim(), "1 travail", "la fiche ouverte avec le jour ne lit pas son travail");
     await carte.locator('[data-atlas="ajouter"]').click();
     await page.waitForTimeout(400);
     // **La liste d'attente vit sous la recherche** (son choix du 7 décembre).
@@ -463,6 +471,18 @@ async function main() {
       "false",
       "le matin, déjà à lui, se recoche"
     );
+    // **Ses travaux à faire, sous le chantier qui attend** (sa réponse du
+    // 26 décembre 2026 : « au cas où il a besoin de rajouter un travail ») :
+    // ceux de sa fiche se lisent, celui qu'il ajoute part avec la pose.
+    await carte.locator('[data-atlas="client-travail"]').waitFor({ timeout: 15_000 });
+    assert.deepEqual(
+      (await carte.locator('[data-atlas="client-travail-deja"]').allInnerTexts()).map((t) => t.trim()),
+      ["Tonte du talus"],
+      "les travaux déjà sur sa fiche ne se lisent pas sous le chantier qui attend"
+    );
+    await carte.locator('[data-atlas="client-travail"]').fill("Arrosage du massif");
+    await carte.locator('[data-atlas="client-ajouter-travail"]').click();
+    assert.equal(await carte.locator('[data-atlas="client-travail-ecrit"]').count(), 1, "le travail ajouté ne s'écrit pas");
     const poser = carte.locator('[data-atlas="poser-le-client"]');
     await poser.evaluate((e) => e.scrollIntoView({ block: "center" }));
     await poser.click();
@@ -477,6 +497,91 @@ async function main() {
       );
     for (let i = 0; i < 40 && (await rendue()) === 0; i++) await page.waitForTimeout(250);
     assert.equal(await rendue(), 1, "la moitié cochée n'a pas été reposée");
+    // La pose et ses travaux s'écrivent dans la même transaction : la moitié
+    // revenue, les travaux sont là, ou ils ne viendront jamais.
+    const { rows } = await pool.query(`SELECT travaux_a_la_main AS t FROM chantiers WHERE id = $1`, [lui]);
+    assert.deepEqual(
+      rows[0].t,
+      ["Tonte du talus", "Arrosage du massif"],
+      "le travail ajouté sous le chantier qui attend n'est pas sur sa fiche d'intervention"
+    );
+    // **Sa fiche, refermée puis rouverte sans recharger la page**, compte le
+    // travail ajouté : c'est ce qu'il regarde, la base ne suffit pas.
+    const jourDansLaGrille = page.locator(`[data-atlas="grille-mois"] button[data-jour="${jourB}"]`);
+    await jourDansLaGrille.click();
+    await page.waitForTimeout(400);
+    await jourDansLaGrille.click();
+    await compte.waitFor({ timeout: 15_000 });
+    assert.equal(
+      (await compte.innerText()).trim(),
+      "2 travaux",
+      "la fiche rouverte montre la liste d'avant la pose : les travaux ajoutés ne sont pas remontés"
+    );
+  });
+
+  await cas("un chantier qui attend, dont la liste vient d'un devis parti, n'offre pas d'y écrire", async () => {
+    /*
+     * **La règle de sa fiche d'intervention** (sa réponse du 7 octobre 2026) :
+     * les lignes du devis parti SONT la liste, et elle se change sur le devis.
+     * Le bloc n'apparaît donc pas, et ce constat n'a de sens qu'une fois sa
+     * liste lue : on attend la réponse de la lecture avant de conclure.
+     */
+    await page.goto(`${BASE}/planning`, { waitUntil: "networkidle" });
+    await page.waitForTimeout(700);
+    const jourD = await jourLibre();
+    const carte = await ouvrirLeJour(jourD);
+    await carte.locator('[data-atlas="ajouter"]').click();
+    await page.waitForTimeout(400);
+    const proposes = await carte.locator("[data-qui]").evaluateAll((l) => l.map((e) => e.getAttribute("data-qui")));
+    const { rows } = await pool.query(
+      `SELECT c.id FROM chantiers c JOIN devis d ON d.chantier_id = c.id
+        WHERE c.id = ANY($1::uuid[]) AND d.statut = 'envoye' LIMIT 1`,
+      [proposes]
+    );
+    assert.ok(rows[0], "aucun chantier sans date venu d'un devis envoyé dans la liste d'attente : rien n'est mesuré");
+    const lecture = page.waitForResponse(
+      (r) => r.request().method() === "POST" && "next-action" in r.request().headers()
+    );
+    await carte.locator(`[data-qui="${rows[0].id}"]`).click();
+    await lecture;
+    await page.waitForTimeout(400);
+    assert.equal(await carte.locator('[data-atlas="client-retenu"]').count(), 1, "le chantier touché n'est pas retenu");
+    assert.equal(
+      await carte.locator('[data-atlas="client-travail"]').count(),
+      0,
+      "le bloc offre d'écrire dans une liste qui vient du devis"
+    );
+    await carte.locator('[data-atlas="annuler-ajout"]').click();
+  });
+
+  await cas("une lecture des travaux qui tombe se dit", async () => {
+    /*
+     * **Une page qui a survécu à son serveur** (`AGENTS.md`) : la lecture des
+     * travaux du chantier touché part dans le vide. Le bloc reste caché, et la
+     * carte le DIT, au lieu de laisser croire que ce chantier n'en a pas.
+     */
+    await page.goto(`${BASE}/planning`, { waitUntil: "networkidle" });
+    await page.waitForTimeout(700);
+    const jourE = await jourLibre();
+    const carte = await ouvrirLeJour(jourE);
+    await carte.locator('[data-atlas="ajouter"]').click();
+    await page.waitForTimeout(400);
+    assert.ok((await carte.locator("[data-qui]").count()) > 0, "aucun chantier n'attend un jour : rien n'est mesuré");
+    const coupe = (route: Route) =>
+      route.request().method() === "POST" && "next-action" in route.request().headers()
+        ? route.abort()
+        : route.continue();
+    await page.route("**/*", coupe);
+    try {
+      await carte.locator("[data-qui]").first().click();
+      const refus = carte.locator('[data-atlas="refus-du-geste"]');
+      await refus.waitFor({ timeout: 10_000 });
+      assert.match(await refus.innerText(), /Ses travaux à faire ne sont pas arrivés/, "la lecture tombée ne se dit pas");
+      assert.equal(await carte.locator('[data-atlas="client-travail"]').count(), 0, "le bloc s'offre sur une liste non lue");
+    } finally {
+      await page.unroute("**/*", coupe);
+    }
+    await carte.locator('[data-atlas="annuler-ajout"]').click();
   });
 
   await cas("« Autre chose » bloque du temps qui n'est pas un client", async () => {

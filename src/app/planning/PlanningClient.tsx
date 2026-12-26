@@ -921,6 +921,15 @@ export default function PlanningClient({
 
   /** Ce que porte la feuille de chaque chantier — chargé une fois, jamais deux. */
   const [taches, setTaches] = useState<Record<string, FeuilleEtRetour>>({});
+  /**
+   * **Les travaux écrits à la main remontent dans le cache de la feuille**, où
+   * qu'ils s'écrivent (sur la fiche, ou dans « Ajouter » en posant) : sans cela,
+   * la refermer puis la rouvrir montrerait la liste d'avant l'ajout, chargée
+   * « une fois, jamais deux ».
+   */
+  function remonterLesTravaux(chantierId: string, liste: string[]) {
+    setTaches((t) => (t[chantierId] ? { ...t, [chantierId]: { ...t[chantierId], taches: liste } } : t));
+  }
 
   useEffect(() => {
     if (!feuille) return;
@@ -1349,10 +1358,11 @@ export default function PlanningClient({
     chantierId: string,
     jour: JourIso,
     moities: Demi[],
+    travaux: readonly string[],
     rejouer: (decision: DecisionDAccord) => void,
     decision?: DecisionDAccord
   ): Promise<string | null | typeof ARRETE_PAR_LE_DELAI> {
-    const r = await poserLesMoitiesAction(chantierId, jour, moities, decision).catch((e) => {
+    const r = await poserLesMoitiesAction(chantierId, jour, moities, travaux, decision).catch((e) => {
       console.error("Pose partie dans le vide", e);
       return null;
     });
@@ -1365,6 +1375,7 @@ export default function PlanningClient({
     }
     prevenirDuFerie(chantierId, r.etat);
     setChantiers((liste) => liste.map((c) => (c.id === chantierId ? { ...c, ...r.etat, accord: r.accord } : c)));
+    if (r.taches) remonterLesTravaux(chantierId, r.taches);
     const refusDeLAdresse = ouvrirLaDemande(r.demande);
     if (refusDeLAdresse) setRefus(refusDeLAdresse);
     return null;
@@ -1379,14 +1390,15 @@ export default function PlanningClient({
     chantierId: string,
     jour: JourIso,
     moities: Demi[],
+    travaux: readonly string[],
     decision?: DecisionDAccord
   ): Promise<string | null> {
     const rejouer = (d: DecisionDAccord) =>
       enTransition(async () => {
-        const refusApres = await poserLesMoities(chantierId, jour, moities, d);
+        const refusApres = await poserLesMoities(chantierId, jour, moities, travaux, d);
         if (refusApres) setRefus(refusApres);
       });
-    const issue = await poserDesMoities(chantierId, jour, moities, rejouer, decision);
+    const issue = await poserDesMoities(chantierId, jour, moities, travaux, rejouer, decision);
     if (issue === ARRETE_PAR_LE_DELAI) {
       setOuvert(null);
       return null;
@@ -1409,7 +1421,7 @@ export default function PlanningClient({
     setMorceauEnMain(null);
     setRefus(null);
     enTransition(async () => {
-      const issue = await poserDesMoities(chantierId, jour, [demi], (d) => reposer(chantierId, jour, demi, d), decision);
+      const issue = await poserDesMoities(chantierId, jour, [demi], [], (d) => reposer(chantierId, jour, demi, d), decision);
       if (typeof issue === "string") setRefus(issue);
     });
   }
@@ -1499,7 +1511,7 @@ export default function PlanningClient({
     setOuvert(null);
     setRefus(null);
     enTransition(async () => {
-      const issue = await poserDesMoities(chantier.id, jour, moities, (d) => poser(chantier, jour, cle, d), decision);
+      const issue = await poserDesMoities(chantier.id, jour, moities, [], (d) => poser(chantier, jour, cle, d), decision);
       if (issue === ARRETE_PAR_LE_DELAI) return;
       if (issue) {
         setRefus(issue);
@@ -1726,11 +1738,7 @@ export default function PlanningClient({
     poserLesMoities,
     refus,
     taches,
-    // **Les travaux écrits à la main remontent dans le cache de la feuille** :
-    // sans cela, la refermer puis la rouvrir montrerait la liste d'avant
-    // l'ajout, chargée « une fois, jamais deux ».
-    travauxChanges: (chantierId: string, liste: string[]) =>
-      setTaches((t) => (t[chantierId] ? { ...t, [chantierId]: { ...t[chantierId], taches: liste } } : t)),
+    travauxChanges: remonterLesTravaux,
     retourAEnvoyer,
     ouvrirLAttente: (c: ChantierPlanning) => {
       setRefusAttente(null);

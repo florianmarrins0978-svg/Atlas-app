@@ -107,7 +107,7 @@ export async function trouverEtPoserLeClient(
     }
 > {
   if ("nom" in saisie && saisie.nom.trim().length < 2) return { refus: "Écrivez le nom du client." };
-  const lus = travauxDeLaSaisie(saisie.travaux);
+  const lus = travauxDeLaSaisie(saisie.travaux, 0);
   if ("refus" in lus) return { refus: lus.refus };
 
   let trouve: { client: Awaited<ReturnType<typeof trouverOuCreerClient>>["client"]; reutilise: boolean };
@@ -153,7 +153,7 @@ export async function poserDuTempsSurLeJour(
 ): Promise<{ refus: string } | { chantier: Awaited<ReturnType<typeof poserUnChantierNeuf>> }> {
   const nom = saisie.quoi.trim();
   if (nom.length < 2) return { refus: "Écrivez ce que c'est." };
-  const lus = travauxDeLaSaisie(saisie.travaux);
+  const lus = travauxDeLaSaisie(saisie.travaux, 0);
   if ("refus" in lus) return { refus: lus.refus };
 
   const chantier = await poserUnChantierNeuf(

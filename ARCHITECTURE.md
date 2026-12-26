@@ -27779,7 +27779,7 @@ Accroché à `toucherLeJour`, rien d'autre ne le déclenche.
 | l'écran | `AjoutAuJour`, `VoieDAjout`, `AjoutDunClient`, `AjoutDeTemps` — `src/app/planning/PlanningClient.tsx` |
 | la planche | `appli/bloquer-sans-devis.html`, essayée puis retenue |
 | les règles | `scripts/test-poser-un-client-db.ts` (20 cas, « Autre chose » et les travaux à faire compris, §771) |
-| **son geste** | `scripts/test-bloquer-sans-devis-e2e.ts` (9 cas, de bout en bout) |
+| **son geste** | `scripts/test-bloquer-sans-devis-e2e.ts` (11 cas, de bout en bout) |
 
 ---
 
@@ -45062,8 +45062,9 @@ Contrôles : `test-feuille-main-oeuvre.ts` (la règle, ses cinq cas), `test-main
 
 *Sa capture du 26 décembre 2026 sur « Un client » : « il faut pouvoir rajouter travaux à faire comme il y a dans autre chose », puis « pas de rustine pas de doublon tout corriger à la racine, des test en base » (`docs/lot-travaux-dans-un-client.md`).*
 
-- **Un bloc, deux onglets.** `TravauxAvantLaPose` et `useTravauxAvantLaPose` (`src/app/planning/AjoutDunClient.tsx`) sont le bloc d'« Autre chose » sorti tel quel. Sous « Un client », il suit le chantier que le geste crée (`avecTravaux` : un client touché, ou un nouveau dont la fiche s'ouvre), jamais un chantier en attente, dont les travaux vivent sur sa fiche ou son devis. Ce que la recherche cache ne part pas, comme les cases de la fiche.
-- **Une règle.** `travauxDeLaSaisie` (`src/lib/taches-du-devis.ts`) relit la liste par `refusDuTravail`, avant toute écriture : un travail refusé ne crée pas de fiche client.
+- **Un bloc, deux onglets.** `TravauxAvantLaPose` et `useTravauxAvantLaPose` (`src/app/planning/AjoutDunClient.tsx`) sont le bloc d'« Autre chose » sorti tel quel. Sous « Un client », il suit le chantier que le geste pose (`avecTravaux` : un client touché, un nouveau dont la fiche s'ouvre, ou un chantier en attente dont la liste s'écrit à la main). Ce que la recherche cache ne part pas, comme les cases de la fiche.
+- **Une règle.** `travauxDeLaSaisie` (`src/lib/taches-du-devis.ts`) relit la liste par `refusDuTravail`, derrière ceux que la fiche porte déjà, avant toute écriture : un travail refusé ne crée pas de fiche client, et ne pose aucun jour.
+- **Le chantier qui attend** (sa réponse du 26 décembre 2026 : « je veux qu'il l'ait aussi, au cas où il a besoin de rajouter un travail »). Touché, sa liste se lit (`tachesDuChantierAction`) : ses travaux s'affichent sans croix, et le bloc ne s'offre que si elle s'écrit à la main (la règle de sa fiche, `travauxAffiches` ; venue d'un devis, elle se change sur le devis). Les travaux ajoutés partent avec ses demi-journées, dans la transaction de `poserDesMoities`, par la seule écriture de la liste (`ajouterDesTravauxALaMain`, `src/server/repositories/devis.ts`, que « Ajouter un travail » de la fiche emploie aussi), et remontent dans le cache de la feuille (`remonterLesTravaux`).
 - **Les deux gestes dans le dépôt.** `trouverEtPoserLeClient` et `poserDuTempsSurLeJour` (`src/server/repositories/pose-d-un-client.ts`) portent tout ce que les actions faisaient après leur garde, sur une seule pose d'un chantier neuf (`poserUnChantierNeuf`, partagée avec « Le prévoir »). La suite base les appelle comme les actions ; elle ne recopie plus la suite des appels.
 - **Le client touché part par son identifiant** (`clientId`, lu par `getClient`, donc sous la RLS) : par le nom seul, `rapprocherClient` prenait le plus récent de deux homonymes. Un nom tapé sans rien toucher garde la reconnaissance de la voie normale.
-- Éprouvé par `scripts/test-poser-un-client-db.ts` (20 cas) et `scripts/test-bloquer-sans-devis-e2e.ts` (9 cas).
+- Éprouvé par `scripts/test-poser-un-client-db.ts` (20 cas), `scripts/test-planning-action.ts` (le chantier qui attend, par l'action : 5 cas) et `scripts/test-bloquer-sans-devis-e2e.ts` (11 cas).

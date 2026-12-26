@@ -152,19 +152,22 @@ export function refusDuTravail(libelle: string, dejaLa: number): string | null {
 }
 
 /**
- * Les travaux écrits AVANT que le chantier existe (« Poser », onglets « Un
- * client » et « Autre chose »), passés un à un par `refusDuTravail` : la liste
- * entière, ou le premier refus.
+ * Des travaux écrits d'un coup (« Poser », ses deux onglets, et le chantier
+ * qui attend), passés un à un par `refusDuTravail` derrière les `dejaLa` que
+ * la fiche porte déjà : la liste entière, ou le premier refus.
  *
- * **Une seule écriture pour les deux onglets** : chacun relisait la règle à sa
- * façon, et la seconde aurait fini par laisser passer ce que la première
+ * **Une seule écriture pour tous ces gestes** : chacun relisait la règle à sa
+ * façon, et le dernier aurait fini par laisser passer ce que le premier
  * refuse. Le refus revient AVANT toute écriture, pour qu'une fiche client ne
- * naisse pas d'un geste refusé.
+ * naisse pas d'un geste refusé, ni un jour posé d'un travail refusé.
  */
-export function travauxDeLaSaisie(bruts: readonly string[]): { travaux: string[] } | { refus: string } {
+export function travauxDeLaSaisie(
+  bruts: readonly string[],
+  dejaLa: number
+): { travaux: string[] } | { refus: string } {
   const travaux: string[] = [];
   for (const brut of bruts) {
-    const refus = refusDuTravail(brut, travaux.length);
+    const refus = refusDuTravail(brut, dejaLa + travaux.length);
     if (refus) return { refus };
     travaux.push(brut.trim());
   }

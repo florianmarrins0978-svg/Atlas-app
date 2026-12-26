@@ -714,11 +714,13 @@ export const FICHES_PLANNING: FicheModeEmploi[] = [
     geste:
       "Touchez le jour, puis « Ajouter » : sous « En attente d’un jour », touchez « Choisir ». " +
       "Ses cases se cochent selon sa durée ; une moitié décochée reste à poser. Puis « Poser ».",
-    reserve: "Un chantier de plusieurs jours se pose jour par jour : ce qui reste attend dans la même liste.",
+    reserve:
+      "Un chantier de plusieurs jours se pose jour par jour : ce qui reste attend dans la même liste. " +
+      "Sans devis, ajoutez si besoin ses travaux sous « Travaux à faire » : ils rejoignent sa fiche d'intervention.",
     source: AJOUT,
     preuves: ['data-atlas="ajouter"'],
     ailleurs: [
-      { source: AJOUT_CLIENT, preuves: ["En attente d’un jour", '"Choisir"', "moitiesDOffice"] },
+      { source: AJOUT_CLIENT, preuves: ["En attente d’un jour", '"Choisir"', "moitiesDOffice", "listeDeLAttente.aLaMain"] },
       { source: MOMENT, preuves: ['data-atlas="reste-a-poser"'] },
     ],
   },

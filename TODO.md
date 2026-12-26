@@ -19,8 +19,8 @@ Trié le 26 décembre 2026 (`docs/lot-tri-du-todo.md`) : 410 entrées en sont so
 | | |
 |---|---|
 | à faire, sur son « oui » | niveau 3 : la batterie (`npm run verifier:avant-livraison`), puis `main` |
-| à lui de trancher | un chantier « en attente d'un jour » touché sous « Un client » n'a pas le bloc : ses travaux sont sur sa fiche ou son devis. Le lui ajouter, ou le laisser |
-| à lui, à essayer | une fois sur `main` : « Un client », un client choisi, deux travaux, « Poser », puis sa fiche d'intervention |
+| à lui de trancher | un chantier en attente venu d'un devis envoyé (« Choisir ») n'a toujours pas le bloc : sa règle du 7 octobre 2026 veut que ses travaux se changent sur le devis (`travauxAffiches`). Le laisser, ou permettre d'y ajouter un travail à la main. Le chantier en attente sans devis (une demi-journée rendue, un contrat d'entretien) a le bloc depuis sa réponse du 26 décembre (« je veux qu'il l'ait aussi ») |
+| à lui, à essayer | une fois sur `main` : « Un client », un client choisi, deux travaux, « Poser », puis sa fiche d'intervention ; et une demi-journée rendue, choisie sous « En attente d'un jour », avec un travail de plus |
 
 ## ⏳ DU, AU : UN SEUL CALENDRIER, PLUSIEURS PÉRIODES D'UN COUP (25 décembre 2026) : SUR `main`, BATTERIE COMMUNE ; À LUI DE DIRE POUR LA SUITE
 

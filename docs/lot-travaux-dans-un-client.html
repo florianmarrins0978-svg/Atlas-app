@@ -58,7 +58,7 @@
 <body>
 <main>
 <h1 id="-travaux-à-faire--dans--un-client--comme-dans--autre-chose-">« Travaux à faire » dans « Un client », comme dans « Autre chose »</h1>
-<p>26 décembre 2026. Ta capture de « Poser » sur Juju, onglet « Un client » : on ne pouvait pas y écrire les travaux à faire.</p>
+<p>26 décembre 2026. Ta capture de « Poser » sur Juju, onglet « Un client » : on ne pouvait pas y écrire les travaux à faire. Puis, sur ta réponse à la première livraison : le même bloc sous un chantier qui attend un jour.</p>
 <h2 id="le-verdict">Le verdict</h2>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
@@ -102,6 +102,30 @@
 <td>la preuve <code>data-atlas="temps-ajouter-travail"</code> d'une autre fiche, devenue fausse quand le repère s'est composé</td>
 <td><code>src/lib/fiches-mode-emploi/planning.ts</code></td>
 </tr>
+<tr>
+<td>Le bloc sous un chantier qui attend (ta réponse : « je veux qu'il l'ait aussi »)</td>
+<td><strong>Fait</strong> : choisi sous « En attente d'un jour », un chantier dont la liste s'écrit à la main montre ses travaux (sans croix : ils se retirent sur sa fiche), puis le champ et le « + ». Ceux qu'il ajoute partent avec ses demi-journées, dans la même transaction, ou rien ne part (<code>poserDesMoities</code>)</td>
+<td>rien à supprimer : le geste n'existait pas</td>
+<td><code>src/app/planning/AjoutDunClient.tsx:454</code>, <code>src/server/repositories/chantiers.ts:780</code></td>
+</tr>
+<tr>
+<td>Une seule écriture de la liste des travaux</td>
+<td><strong>À la racine</strong> : <code>ajouterDesTravauxALaMain</code> relit la règle d'affichage et celle d'un travail, puis écrit, dans la transaction de son appelant : « Ajouter un travail » de la fiche (un seul) et la pose (plusieurs)</td>
+<td>la seconde écriture qu'aurait faite la pose, et le corps de <code>ajouterTravailALaMain</code> (sa relecture, son <code>array_append</code>), qui passe maintenant par elle</td>
+<td><code>src/server/repositories/devis.ts:1452</code></td>
+</tr>
+<tr>
+<td>La fiche rouverte montre les travaux ajoutés en posant</td>
+<td><strong>Corrigé à la racine</strong> (trouvé par la revue) : la pose rend la liste, qui remonte dans le cache de la feuille par la même fonction que « Ajouter un travail » de la fiche (<code>remonterLesTravaux</code>)</td>
+<td>la remontée écrite pour la fiche seule (<code>travauxChanges</code>, sa fonction en ligne)</td>
+<td><code>src/app/planning/PlanningClient.tsx:930</code></td>
+</tr>
+<tr>
+<td>Une lecture des travaux qui tombe</td>
+<td><strong>Dite</strong> : « Ses travaux à faire ne sont pas arrivés. Rechargez la page. », comme une pose partie dans le vide ; le bloc reste caché, on n'écrit pas dans une liste qu'on n'a pas lue</td>
+<td>le <code>catch</code> qui ne faisait que journaliser (trouvé par la revue)</td>
+<td><code>src/app/planning/AjoutDunClient.tsx:427</code></td>
+</tr>
 </tbody></table></div>
 <h2 id="ce-qui-a-été-fait-autrement-et-pourquoi">Ce qui a été fait autrement, et pourquoi</h2>
 <div class="tablewrap"><table><thead><tr>
@@ -113,8 +137,16 @@
 <td><code>CLAUDE.md</code> §3 bis veut une maquette avant le code. Ici le bloc existe déjà sous « Autre chose », tu l'as désigné (« comme il y a dans autre chose »), et il est repris sans changer un trait ; puis ton second message demandait le code et des tests en base. La place choisie est la seule qui reprenne « Autre chose » : sous les champs du client, au-dessus de « Durée du chantier ». Si tu la veux ailleurs, c'est une ligne</td>
 </tr>
 <tr>
-<td><strong>pas sous un chantier « en attente d'un jour »</strong></td>
-<td>il existe déjà, avec sa fiche : ses travaux sont ceux de son devis (qui les remplace dès qu'il part) ou ceux écrits sur sa fiche, que « Ajouter un travail » complète une fois posé (<code>ajouterTravailALaMain</code>, <code>src/server/repositories/devis.ts:1435</code>). Les réécrire ici aurait fait une seconde liste. Le bloc n'apparaît que lorsque le geste crée le chantier : un client reconnu, ou un nouveau dont la fiche s'ouvre (<code>src/app/planning/AjoutDunClient.tsx:401</code>). <strong>C'est un choix, et il est à toi</strong> : voir « Ce qui reste ouvert »</td>
+<td><strong>pas sous un chantier venu d'un devis</strong></td>
+<td>un chantier « Choisir » vient presque toujours d'un devis envoyé (la liste d'attente ne garde que ceux-là et les contrats d'entretien, <code>src/lib/chantier-etat.ts:403</code>). Sa liste, ce sont les lignes du devis, et elle se change sur le devis : ta règle du 7 octobre 2026 (<code>travauxAffiches</code>, <code>src/lib/taches-du-devis.ts:135</code>), que l'ajout sur la fiche suit aussi. Le bloc ne s'y offre donc pas. <strong>C'est à toi de dire si tu veux une exception</strong> : voir « Ce qui reste ouvert ». Le bloc s'offre sous une demi-journée rendue d'un chantier sans devis, et sous un chantier de contrat d'entretien</td>
+</tr>
+<tr>
+<td><strong>les travaux déjà là, sans croix</strong></td>
+<td>la carte n'écrit qu'à « Poser », et « Annuler » n'écrit rien ; retirer un travail déjà sur la fiche serait une écriture d'une autre nature (<code>enleverTravailALaMain</code>, sur la fiche). Ils s'affichent pour qu'il n'écrive pas deux fois le même</td>
+</tr>
+<tr>
+<td><strong>le délai de rétractation n'est pas éprouvé avec des travaux</strong></td>
+<td>les travaux s'écrivent avant les créneaux, dans la même transaction : si le délai arrête la pose, tout s'efface. Le cas ne s'atteint pas : un chantier sous le délai a un devis signé, qui reste <code>envoye</code> (<code>src/server/db/schema.ts:1095</code>), donc sa liste refuse l'ajout avant les créneaux. Pas vérifié par une suite</td>
 </tr>
 <tr>
 <td><strong>ce qui n'est pas à l'écran ne part pas</strong></td>
@@ -137,6 +169,8 @@
 <blockquote>il faut pouvoir rajouter travaux à faire comme il y a dans autre chose.</blockquote>
 <p>Puis, pendant le lot :</p>
 <blockquote>Je veux pas de rustine pas de doublon tout corriger à la racine, des test en base pour être sûr que ça ne casse rien ailleurs et que tout fonctionne correctement</blockquote>
+<p>Puis, à la livraison, sur « un chantier en attente touché sous « Un client » n'a pas le bloc : le lui ajouter, ou le laisser » :</p>
+<blockquote>Je veux qu'il l'ait aussi, au cas où il a besoin de rajouter un travail.</blockquote>
 <h2 id="les-inventaires">Les inventaires</h2>
 <div class="tablewrap"><table><thead><tr>
 <th>Liste</th>
@@ -146,7 +180,7 @@
 <tr>
 <td>fichiers de code du lot</td>
 <td><code>git diff --name-only origin/main -- src scripts</code></td>
-<td>9</td>
+<td>13 (9 à la première livraison)</td>
 </tr>
 <tr>
 <td>écrans atteints</td>
@@ -171,7 +205,7 @@
 <tr>
 <td>où la règle d'un travail est lue</td>
 <td><code>git grep -n "refusDuTravail(" -- src</code></td>
-<td>4 : sa définition, <code>travauxDeLaSaisie</code>, le « + » de l'écran, <code>ajouterTravailALaMain</code></td>
+<td>3 : sa définition, <code>travauxDeLaSaisie</code>, le « + » de l'écran (<code>ajouterTravailALaMain</code> passe maintenant par <code>travauxDeLaSaisie</code>)</td>
 </tr>
 <tr>
 <td>boucles qui relisent une liste de travaux saisis</td>
@@ -184,9 +218,34 @@
 <td>2 : la carte du jour (<code>CarteDuJour.tsx:1049</code>), la liste des jours (<code>PlanningClient.tsx:2199</code>)</td>
 </tr>
 <tr>
-<td>suites navigateur qui ouvrent ou mènent le geste « Poser »</td>
-<td><code>grep -rlE 'data-atlas="ajouter"|data-qui|poser-le-client|poser-le-temps|voie-temps|voie-client|temps-travail|client-travail|nom-du-client|quoi-cest' scripts/<em>e2e</em>.ts</code></td>
-<td>7 : <code>bloquer-sans-devis</code>, <code>deplacer-sur-le-calendrier</code>, <code>devis-expire</code>, <code>planning</code>, <code>planning-memoire</code>, <code>poser-a-sa-place</code>, <code>poser-une-date</code></td>
+<td>suites navigateur qui ouvrent ou mènent le geste « Poser », ou les travaux de la fiche</td>
+<td><code>grep -rlE 'data-atlas="ajouter"|data-qui|poser-le-client|poser-le-temps|voie-temps|voie-client|temps-travail|client-travail|nom-du-client|quoi-cest|ajouter-travail|ouvrir-travaux|compte-des-travaux' scripts/<em>e2e</em>.ts</code></td>
+<td>10 : <code>bloquer-sans-devis</code>, <code>deplacer-sur-le-calendrier</code>, <code>devis-expire</code>, <code>fiche-securite</code>, <code>planning</code>, <code>planning-memoire</code>, <code>poser-a-sa-place</code>, <code>poser-une-date</code>, <code>travaux-a-faire</code>, <code>travaux-a-la-main</code></td>
+</tr>
+<tr>
+<td>qui pose un chantier qui attend (<code>poserDesMoities</code>)</td>
+<td><code>git grep -n "poserDesMoities(" -- src scripts</code> (hors définitions)</td>
+<td>4 : l'action, et dans <code>PlanningClient.tsx</code> la carte (ses travaux), le morceau au doigt et le tiroir (<code>[]</code>)</td>
+</tr>
+<tr>
+<td>qui écrit la liste des travaux à la main</td>
+<td><code>git grep -n "array_append|array_cat" -- src/server</code></td>
+<td>1 : <code>ajouterDesTravauxALaMain</code></td>
+</tr>
+<tr>
+<td>qui appelle cette écriture</td>
+<td><code>git grep -n "ajouterDesTravauxALaMain(|ajouterTravailALaMain(" -- src</code> (hors définitions)</td>
+<td>3 : <code>ajouterTravailAction</code>, <code>poserDesMoities</code>, <code>ajouterTravailALaMain</code></td>
+</tr>
+<tr>
+<td>qui remonte une liste dans le cache de la feuille</td>
+<td><code>git grep -n "remonterLesTravaux" -- src/app/planning/PlanningClient.tsx</code></td>
+<td>2 appels : la pose, <code>travauxChanges</code></td>
+</tr>
+<tr>
+<td>suites base qui atteignent ces fonctions</td>
+<td><code>git grep -ln "ajouterTravailALaMain|ajouterTravailAction|travauxDeLaSaisie|poserLesMoitiesAction|poserDesMoities|tachesDuChantier" -- scripts</code></td>
+<td>6</td>
 </tr>
 <tr>
 <td>composants de ce nom déjà dans <code>src/</code></td>
@@ -278,10 +337,46 @@
 <td>rouge d'abord (« AjoutDunClient.tsx:216, rayon 9 px »), puis <code>npx tsx scripts/test-boutons-arrondis.ts</code> : 0 échec</td>
 </tr>
 <tr>
+<td><code>travauxDeLaSaisie</code> compte ceux que la fiche porte déjà (<code>dejaLa</code>)</td>
+<td><code>git grep -n "refusDuTravail(" -- src</code> : 3 lectures, toutes avec le compte de ce qui est déjà là</td>
+<td><code>git grep -n "travauxDeLaSaisie(" -- src</code> : les deux gestes de pose (<code>0</code> : le chantier naît), <code>ajouterDesTravauxALaMain</code></td>
+<td><code>npx tsx scripts/test-poser-un-client-db.ts</code> : 20 réussis ; <code>npx tsx scripts/test-planning-action.ts</code> : « le plafond compte ceux que sa fiche porte déjà » ; la mutation (le compte oublié) le rougit seul</td>
+</tr>
+<tr>
+<td><code>ajouterDesTravauxALaMain</code>, la seule écriture de la liste (« Ajouter un travail » de la fiche y passe)</td>
+<td><code>git grep -n "array_append|array_cat" -- src/server</code> : 1</td>
+<td><code>git grep -n "ajouterDesTravauxALaMain(|ajouterTravailALaMain(" -- src</code> : <code>ajouterTravailAction</code>, <code>poserDesMoities</code></td>
+<td><code>npx tsx scripts/test-travaux-a-la-main-db.ts</code> : 12 réussis (ajouter, enlever, devis parti, brouillon, autre entreprise) ; <code>npx tsx scripts/test-poser-un-client-db.ts</code> : 20 ; la suite navigateur <code>travaux-a-la-main</code> : verte (« Travaux écrits à la main, sur la fiche : 0 échec »)</td>
+</tr>
+<tr>
+<td><code>poserDesMoities</code> et <code>poserLesMoitiesAction</code> portent les travaux</td>
+<td><code>git grep -n "poserDesMoities(" -- src scripts</code> : le morceau au doigt et le tiroir passent <code>[]</code></td>
+<td><code>git grep -n "poserLesMoitiesAction(" -- src scripts</code> : <code>PlanningClient.tsx:1365</code>, <code>test-planning-action.ts</code></td>
+<td><code>npx tsx scripts/test-planning-action.ts</code> : 8 réussis, dont 5 neufs ; trois mutations, chacune rouge sur ses cas : la pose ignore les travaux (4 échecs), les travaux écrits APRÈS les créneaux (3 échecs : un refus laissait le jour posé), le compte oublié (1) ; <code>npx tsx scripts/test-accord-avant-le-delai-db.ts</code> : 10 ; <code>npx tsx scripts/test-actions-gardees-db.ts</code> et <code>npx tsx scripts/test-salarie-planning-lecture-seule-db.ts</code> : 0 échec ; <code>npx tsx scripts/test-ecritures-declarees.ts</code> : tous les cas passent</td>
+</tr>
+<tr>
+<td><code>GestesCarte["poserLesMoities"]</code> prend les travaux</td>
+<td><code>git grep -n "poserLesMoities=" -- src</code> : la carte du jour et la liste des jours passent la même fonction</td>
+<td><code>AjoutAuJour.tsx</code>, <code>CarteDuJour.tsx</code>, <code>PlanningClient.tsx</code></td>
+<td><code>npx tsc --noEmit</code> : 0 erreur ; <code>npm run test:e2e -- --seulement "bloquer-sans-devis,deplacer-sur-le-calendrier,devis-expire,test-planning-e2e,planning-memoire,poser-a-sa-place,poser-une-date,travaux-a-la-main-e2e,travaux-a-faire-e2e,fiche-securite-e2e"</code> : 10/10 suites réussies (<code>bloquer-sans-devis</code> 11 cas, <code>planning</code> 47, <code>planning-memoire</code> 11)</td>
+</tr>
+<tr>
+<td><code>remonterLesTravaux</code>, une remontée du cache pour les deux écritures</td>
+<td><code>git grep -n "setTaches(" -- src/app/planning/PlanningClient.tsx</code> : le chargement, et <code>remonterLesTravaux</code></td>
+<td><code>git grep -n "remonterLesTravaux" -- src/app/planning/PlanningClient.tsx</code> : la pose, <code>travauxChanges</code> (la fiche)</td>
+<td><code>test-bloquer-sans-devis-e2e.ts</code> : la fiche ouverte avec le jour compte « 1 travail », la pose ajoute, la fiche refermée puis rouverte sans recharger compte « 2 travaux » ; la suite <code>travaux-a-la-main</code> (l'ajout sur la fiche, puis retrouvée en revenant) : verte (« Travaux écrits à la main, sur la fiche : 0 échec ») ; la mutation (la pose ne remonte plus la liste) rougit ce cas : « la fiche rouverte montre la liste d'avant la pose », « 1 travail » au lieu de « 2 travaux »</td>
+</tr>
+<tr>
+<td>le bloc sous un chantier qui attend : sa lecture (<code>tachesDuChantierAction</code>), ceux déjà là, la règle <code>aLaMain</code></td>
+<td><code>git grep -n "tachesDuChantierAction(" -- src</code> : la feuille du planning, et ce geste ; même règle que la fiche (<code>ecrireIci = aLaMain</code>, <code>TravauxAFaire.tsx:312</code>)</td>
+<td><code>AjoutDunClient.tsx</code>, ses deux montages (<code>git grep -n "&lt;AjoutAuJour" -- src</code>)</td>
+<td><code>test-bloquer-sans-devis-e2e.ts</code> : la demi-journée rendue montre « Tonte du talus » et part avec « Arrosage du massif » ; le chantier venu d'un devis envoyé n'offre pas le bloc, constat fait après la réponse de la lecture ; la lecture coupée se dit ; la mutation (le bloc s'offre sans regarder d'où vient la liste) rougit « le bloc offre d'écrire dans une liste qui vient du devis » ; l'écran regardé sur l'iPhone 13 : une demi-journée rendue choisie, « Tonte du talus » sans croix, « Arrosage du massif » ajouté avec sa croix, puis le champ, le « + » et « Durée du chantier » (le badge « 1 Issue » de l'écran de développement n'a pas été relu cette fois ; à la première vue, c'était l'avertissement <code>eval()</code> de React)</td>
+</tr>
+<tr>
 <td>les gardes de forme</td>
 <td><code>npx tsx scripts/test-pas-de-doublon.ts</code> : aucun doublon neuf ; <code>npx tsx scripts/test-pas-de-pansement.ts</code> : aucun marqueur</td>
-<td><code>npm run niveau</code> : 42 écrans</td>
-<td>les 15 : code 0, aucun échec (<code>test-pas-de-doublon</code> : aucun doublon neuf ; <code>test-mode-emploi</code> : 39 ; <code>test-chartes-lisibles</code> : 17) ; <code>npx tsx scripts/test-aucun-tiret.ts</code> : vert ; <code>npx tsc --noEmit</code> : 0 erreur</td>
+<td><code>npm run niveau</code> : 46 écrans</td>
+<td>les 15, puis <code>test-aucun-tiret</code> : code 0, aucun échec, rejoués sur le chantier qui attend (<code>test-pas-de-doublon</code> : aucun doublon neuf ; <code>test-mode-emploi</code> : 39 ; <code>test-chartes-lisibles</code> : 17) ; <code>npx tsx scripts/test-aucun-tiret.ts</code> : vert ; <code>npx tsc --noEmit</code> : 0 erreur</td>
 </tr>
 <tr>
 <td><code>ARCHITECTURE.md</code> (§323 et §561 corrigés, §771 ajouté), <code>TODO.md</code></td>
@@ -292,7 +387,7 @@
 <tr>
 <td>la batterie entière (niveau 3, <code>npm run verifier:avant-livraison</code>)</td>
 <td><code>npm run niveau</code> : niveau 3</td>
-<td><code>npm run niveau</code> : 42 écrans</td>
+<td><code>npm run niveau</code> : 46 écrans</td>
 <td>pas vérifié : elle attend ton « oui » (<code>CLAUDE.md</code> §5)</td>
 </tr>
 </tbody></table></div>
@@ -364,16 +459,67 @@
 <td>corrigé : <code>docs/lot-travaux-dans-un-client.md</code>, « Les inventaires », porte la boucle des 15 gardes et la commande des 7 suites</td>
 </tr>
 <tr>
+<td>(seconde revue, sur le chantier qui attend) les autres écritures de la liste et leur remontée : <code>grep -n 'setTaches' src/app/planning/PlanningClient.tsx</code></td>
+<td>la pose ajoutait les travaux en base sans les remonter dans le cache de la feuille : refermée puis rouverte, la fiche montrait la liste d'avant</td>
+<td>corrigé : la pose rend la liste (<code>taches</code>, <code>src/app/planning/actions.ts</code>), remontée par <code>remonterLesTravaux</code> (<code>src/app/planning/PlanningClient.tsx:930</code>), la même fonction que la fiche ; éprouvé par la fiche rouverte dans <code>test-bloquer-sans-devis-e2e.ts</code> ; la mutation (la pose ne remonte plus la liste) rougit ce cas : « la fiche rouverte montre la liste d'avant la pose », « 1 travail » au lieu de « 2 travaux »</td>
+</tr>
+<tr>
+<td>(seconde) la demande, jusqu'à savoir quels chantiers attendent : <code>sed -n 378,405p src/lib/chantier-etat.ts</code></td>
+<td>sous « Choisir », presque tous viennent d'un devis envoyé : le bloc ne s'y offre pas, et ta demande n'est tenue qu'en partie ; le brouillon à lignes n'était ni dit ni éprouvé</td>
+<td>à toi : « Ce qui reste ouvert » et <code>TODO.md</code> ; le commentaire dit le brouillon (<code>src/app/planning/AjoutDunClient.tsx:446</code>), que <code>test-travaux-a-la-main-db.ts</code> éprouve déjà par <code>travauxAffiches</code>, la règle que lit la pose</td>
+</tr>
+<tr>
+<td>(seconde) <code>TODO.md</code> : <code>sed -n 15,24p TODO.md</code></td>
+<td>l'entrée laissait ouvert ce que tu venais de trancher</td>
+<td>corrigé : l'entrée dit ta réponse et la question qui reste (<code>TODO.md</code>, section « TRAVAUX À FAIRE » SOUS « UN CLIENT »)</td>
+</tr>
+<tr>
+<td>(seconde) <code>ARCHITECTURE.md</code> : <code>grep -n 'jamais un chantier en attente' ARCHITECTURE.md</code></td>
+<td>§771 disait l'inverse du code</td>
+<td>corrigé : §771 dit le chantier qui attend, sa lecture, l'écriture unique et la remontée (<code>ARCHITECTURE.md:45067</code>) ; la commande, rejouée, ne rend plus rien</td>
+</tr>
+<tr>
+<td>(seconde) les comptes : <code>grep -c 'await cas(' scripts/test-bloquer-sans-devis-e2e.ts</code></td>
+<td>9 cas annoncés, <code>test-planning-action.ts</code> jamais cité</td>
+<td>corrigé : §323 et §771 disent 11 cas, §771 cite <code>scripts/test-planning-action.ts</code> (<code>grep -n "11 cas" ARCHITECTURE.md</code>)</td>
+</tr>
+<tr>
+<td>(seconde) le document et le <code>CHANGELOG.md</code> : <code>git status --porcelain</code></td>
+<td>ni document ni entrée pour ce morceau</td>
+<td>corrigé : ce document (la demande, les inventaires, cette revue) et l'entrée du 26 décembre (<code>CHANGELOG.md</code>)</td>
+</tr>
+<tr>
+<td>(seconde) un <code>catch</code> qui avale : <code>sed -n 412,431p src/app/planning/AjoutDunClient.tsx</code></td>
+<td>la lecture tombée cachait le bloc sans un mot</td>
+<td>corrigé : le refus se dit (<code>src/app/planning/AjoutDunClient.tsx:427</code>), éprouvé par « une lecture des travaux qui tombe se dit » (la requête coupée dans le navigateur)</td>
+</tr>
+<tr>
+<td>(seconde) les commentaires : <code>sed -n 152,160p src/app/planning/AjoutDunClient.tsx</code></td>
+<td>« écrits avant que le chantier existe », « pour les deux onglets » : faux pour le chantier qui attend</td>
+<td>corrigé : les deux commentaires disent le chantier qui attend (<code>src/app/planning/AjoutDunClient.tsx:174</code>, <code>src/app/planning/AjoutDunClient.tsx:195</code>)</td>
+</tr>
+<tr>
+<td>(seconde) les suites de l'écriture changée : <code>git grep -n 'ajouterTravailALaMain' -- scripts</code></td>
+<td><code>test-travaux-a-la-main-e2e.ts</code> et les suites de la fiche ne figuraient nulle part</td>
+<td>corrigé : la commande de l'inventaire prend les repères de la fiche (10 suites), toutes jouées : <code>npm run test:e2e -- --seulement "bloquer-sans-devis,deplacer-sur-le-calendrier,devis-expire,test-planning-e2e,planning-memoire,poser-a-sa-place,poser-une-date,travaux-a-la-main-e2e,travaux-a-faire-e2e,fiche-securite-e2e"</code> : 10/10 suites réussies (<code>bloquer-sans-devis</code> 11 cas, <code>planning</code> 47, <code>planning-memoire</code> 11) ; <code>npx tsx scripts/test-travaux-a-la-main-db.ts</code> : 12</td>
+</tr>
+<tr>
 <td>ce qu'elle n'a pas pu vérifier</td>
 <td>les deux suites oubliées ; les chiffres annoncés ; si <code>test-pas-de-doublon</code> voit le doublon de pose ; la page</td>
 <td>les suites jouées (7/7) ; les suites base rejouées par la session après chaque correction (<code>npx tsx scripts/test-poser-un-client-db.ts</code> : 20) ; <code>scripts/test-pas-de-doublon.ts</code> compare les noms exportés, pas un calcul recopié : le doublon de pose ne l'aurait pas fait rougir, il a été trouvé par la lecture ; la page faite</td>
 </tr>
+<tr>
+<td>(seconde) ce qu'elle n'a pas pu vérifier, en lecture seule (<code>git diff 4230dde</code>, sans lancer ni suite ni compilation)</td>
+<td>les suites et <code>npx tsc --noEmit</code> ; le délai de rétractation avec des travaux ; un chantier de contrat d'entretien ; ce que disent les gardes de doublons</td>
+<td>joués par la session : <code>npx tsc --noEmit</code> 0 erreur, les suites ci-dessus ; le délai : inatteignable, voir « fait autrement » (un devis signé reste <code>envoye</code>, <code>src/server/db/schema.ts:1095</code>), pas vérifié par une suite ; le contrat d'entretien : sa liste se lit par la même <code>travauxAffiches</code>, sans devis elle s'écrit à la main, pas vérifié par une suite ; <code>npx tsx scripts/test-pas-de-doublon.ts</code> : « Aucun doublon neuf »</td>
+</tr>
 </tbody></table></div>
 <h2 id="la-mesure">La mesure</h2>
 <ul>
-<li>trouvé par la revue : 11</li>
+<li>trouvé par la revue : 20 (11 à la première, 9 à la seconde)</li>
 <li>trouvé par le patron après livraison : 0</li>
 </ul>
+<p>Un rouge de la session sur le chantier qui attend : le premier passage des 10 suites a rougi le cas de la demi-journée rendue, par la suite elle-même (le repère du jour visait aussi la carte ouverte, deux éléments : <code>scripts/test-bloquer-sans-devis-e2e.ts</code>, <code>button[data-jour]</code>). Corrigé dans la suite ; le passage suivant, sur le code final : 10/10.</p>
 <p>Une faute de la session pendant le lot : des suites base lancées pendant les suites navigateur, sur la même base, l'ont vidée, et six suites navigateur sont tombées sur « le compte de démonstration est absent » (<code>CLAUDE.md</code> §5 l'interdit). Rejouées seules ensuite : 7/7.</p>
 <h2 id="ce-qui-reste-ouvert">Ce qui reste ouvert</h2>
 <div class="tablewrap"><table><thead><tr>
@@ -385,11 +531,11 @@
 <td>toi : ton « oui »</td>
 </tr>
 <tr>
-<td>un chantier « en attente d'un jour » touché sous « Un client » n'a pas le bloc : le lui ajouter (ses travaux s'ajouteraient à ceux de sa fiche, sauf s'ils viennent d'un devis), ou le laisser</td>
+<td>un chantier « Choisir » venu d'un devis envoyé n'a pas le bloc : sa liste se change sur le devis (ta règle du 7 octobre). Le laisser, ou permettre d'y ajouter un travail à la main à côté des lignes du devis</td>
 <td>toi</td>
 </tr>
 <tr>
-<td>essayer sur ton téléphone : « Un client », choisir un client, deux travaux, « Poser », puis ouvrir sa fiche d'intervention</td>
+<td>essayer sur ton téléphone : « Un client », choisir un client, deux travaux, « Poser », puis ouvrir sa fiche d'intervention ; et une demi-journée rendue, choisie sous « En attente d'un jour », avec un travail de plus</td>
 <td>toi, une fois sur <code>main</code></td>
 </tr>
 </tbody></table></div>

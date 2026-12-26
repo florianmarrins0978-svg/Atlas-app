@@ -47,6 +47,7 @@ import {
   type MomentDArrivee,
 } from "../../lib/creneaux-chantier";
 import type { Ctx } from "./context";
+import { ajouterDesTravauxALaMain } from "./devis";
 
 /**
  * L'identifiant de l'équipe de ce rang, créée au besoin.
@@ -729,6 +730,13 @@ export async function creneauxDunChantier(ctx: Ctx, chantierId: string): Promise
  * de sa dictée, ou faite des cases quand personne ne l'a dite. Une durée déjà
  * en base ne bouge pas : c'est ce qu'il a vendu (§308).
  *
+ * **Les travaux écrits dans « Ajouter » partent avec ses demi-journées, ou pas
+ * du tout** (sa réponse du 26 décembre 2026 : *« au cas où il a besoin de
+ * rajouter un travail »*) : même transaction, ajoutés AVANT les créneaux, donc
+ * effacés avec eux quand le délai de son client arrête la pose ; un travail
+ * refusé ne pose rien. Le morceau reposé au doigt et le tiroir n'en portent
+ * aucun.
+ *
  * **Rend le refus, ne lève pas** : l'appelant finit dans un écran, où une
  * exception d'action serveur n'arrive jamais jusqu'au patron (`AGENTS.md`).
  */
@@ -737,8 +745,9 @@ export async function poserDesMoities(
   chantierId: string,
   jour: JourIso,
   moities: readonly Moment[],
+  travaux: readonly string[],
   decision?: DecisionDAccord
-): Promise<{ refus: string } | { creneaux: Creneau[]; duree: number }> {
+): Promise<{ refus: string } | { creneaux: Creneau[]; duree: number; taches: string[] | null }> {
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
     const [c] = await tx
       .select({
@@ -764,6 +773,15 @@ export async function poserDesMoities(
       moities
     );
     if ("refus" in pose) return pose;
+    // **Sans travaux, la liste ne se relit pas** : un chantier dont les travaux
+    // viennent du devis se pose comme avant, et n'apprend le refus de la
+    // liste du devis que s'il tente d'y écrire.
+    let taches: string[] | null = null;
+    if (travaux.length > 0) {
+      const ajout = await ajouterDesTravauxALaMain(tx, ctx, chantierId, travaux);
+      if (!ajout.ok) return { refus: ajout.raison };
+      taches = ajout.taches;
+    }
     await ecrireLesCreneaux(tx, ctx, chantierId, pose.creneaux, decision);
     if (c.duree !== pose.duree) {
       await tx
@@ -771,7 +789,7 @@ export async function poserDesMoities(
         .set({ dureeDemiJournees: pose.duree, updatedBy: ctx.utilisateurId, updatedAt: new Date() })
         .where(and(eq(chantiers.id, chantierId), eq(chantiers.entrepriseId, ctx.entrepriseId)));
     }
-    return pose;
+    return { ...pose, taches };
   });
 }
 

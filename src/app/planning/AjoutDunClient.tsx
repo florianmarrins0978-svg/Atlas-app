@@ -20,8 +20,8 @@ import {
   poserLesMoities,
   type ChantierAPoser,
 } from "@/lib/creneaux-chantier";
-import { chercherDesClientsAction, poserUnClientAction, poserDuTempsAction } from "./actions";
-import type { ChantierPlanning } from "./types-du-planning";
+import { chercherDesClientsAction, poserUnClientAction, poserDuTempsAction, tachesDuChantierAction } from "./actions";
+import type { ChantierPlanning, GestesCarte } from "./types-du-planning";
 import { Rubrique } from "./ElementsDuPlanning";
 import { CasesDuMoment } from "./CasesDuMoment";
 import { refusDuTravail } from "@/lib/taches-du-devis";
@@ -110,7 +110,7 @@ export function AjoutDeTemps({
         style={STYLE_CHAMP}
       />
 
-      <TravauxAvantLaPose repere="temps" travaux={travaux} onRefus={setRefus} />
+      <TravauxAvantLaPose repere="temps" dejaLa={[]} travaux={travaux} onRefus={setRefus} />
 
       <CasesDuMoment retenu={quand} onChoisir={setQuand} titre="Durée du chantier" />
       <p className="mt-3.5 text-[13.5px]" style={{ color: colors.inkSoft }}>
@@ -151,8 +151,9 @@ export function AjoutDeTemps({
 }
 
 /**
- * LES TRAVAUX À FAIRE, écrits avant que le chantier existe : la liste, et ce
- * qui part avec « Poser ».
+ * LES TRAVAUX À FAIRE, écrits avant de poser : la liste, et ce qui part avec
+ * « Poser » (sur le chantier qui naît, ou à la suite de ceux d'un chantier qui
+ * attend).
  */
 function useTravauxAvantLaPose() {
   const [liste, setListe] = useState<string[]>([]);
@@ -169,7 +170,8 @@ function useTravauxAvantLaPose() {
 }
 
 /**
- * « TRAVAUX À FAIRE », dessiné une fois pour les deux onglets.
+ * « TRAVAUX À FAIRE », dessiné une fois pour les deux onglets, et pour le
+ * chantier qui attend (sa réponse du 26 décembre 2026).
  *
  * **Sa demande du 26 décembre 2026**, sur une capture de « Un client » :
  * *« il faut pouvoir rajouter travaux à faire comme il y a dans autre
@@ -184,16 +186,23 @@ function useTravauxAvantLaPose() {
  */
 function TravauxAvantLaPose({
   repere,
+  dejaLa,
   travaux,
   onRefus,
 }: {
   repere: "temps" | "client";
+  /**
+   * Ceux que la fiche d'un chantier qui attend porte déjà : lus, pas écrits
+   * ici, donc sans croix (ils se retirent sur sa fiche). Vide quand le
+   * chantier naît de ce geste.
+   */
+  dejaLa: readonly string[];
   travaux: ReturnType<typeof useTravauxAvantLaPose>;
   onRefus: (refus: string | null) => void;
 }) {
   const { liste, setListe, saisie, setSaisie } = travaux;
   function ajouter() {
-    const refus = refusDuTravail(saisie, liste.length);
+    const refus = refusDuTravail(saisie, dejaLa.length + liste.length);
     onRefus(refus);
     if (refus) return;
     setListe((t) => [...t, saisie.trim()]);
@@ -202,8 +211,23 @@ function TravauxAvantLaPose({
   return (
     <>
       <Rubrique className="mt-4">Travaux à faire</Rubrique>
-      {liste.length > 0 && (
+      {dejaLa.length + liste.length > 0 && (
         <ul className="mt-1">
+          {dejaLa.map((t, i) => (
+            <li
+              key={`deja-${i}-${t}`}
+              data-atlas={`${repere}-travail-deja`}
+              className="flex min-h-[44px] items-center gap-2.5 text-[15px]"
+              style={{ color: colors.ink }}
+            >
+              <span
+                aria-hidden="true"
+                className="h-5 w-5 flex-none rounded-full"
+                style={{ boxShadow: `inset 0 0 0 1.5px ${colors.muted}` }}
+              />
+              <span className="min-w-0 flex-1">{t}</span>
+            </li>
+          ))}
           {liste.map((t, i) => (
             <li
               key={`${i}-${t}`}
@@ -317,8 +341,8 @@ export function AjoutDunClient({
   autresEnAttente: React.ReactNode[];
   /** Les moitiés de ce jour où il n'y a plus de place. */
   pleines: readonly Demi[];
-  /** Pose les moitiés cochées d'un chantier qui attend ; rend le refus, ou rien. */
-  poserLesMoities: (chantierId: string, jour: JourIso, moities: Demi[]) => Promise<string | null>;
+  /** Pose les moitiés cochées d'un chantier qui attend, et ses travaux ; rend le refus, ou rien. */
+  poserLesMoities: GestesCarte["poserLesMoities"];
   /** Un chantier déjà retenu à l'ouverture : celui que le tiroir n'a pas su poser seul. */
   retenu?: ChantierPlanning | null;
 }) {
@@ -341,6 +365,12 @@ export function AjoutDunClient({
   const [attente, setAttente] = useState<ChantierPlanning | null>(retenuDOffice);
   const [fiche, setFiche] = useState({ telephone: "", email: "", adresse: "" });
   const travaux = useTravauxAvantLaPose();
+  /**
+   * CE QUE LA FICHE DU CHANTIER QUI ATTEND PORTE DÉJÀ, lu quand il est touché,
+   * et gardé avec le chantier qu'il concerne, comme la recherche avec son mot :
+   * une réponse arrivée pour un autre ne s'affiche pas.
+   */
+  const [lus, setLus] = useState<{ chantierId: string; taches: string[]; aLaMain: boolean } | null>(null);
   const [quand, setQuand] = useState<QuandPoser | null>(() =>
     retenuDOffice ? enQuand(moitiesDOfficeDe(retenuDOffice, jour, pleines)) : null
   );
@@ -384,6 +414,26 @@ export function AjoutDunClient({
     };
   }, [mot, retenu, attente]);
 
+  useEffect(() => {
+    if (!attente) return;
+    let vivant = true;
+    tachesDuChantierAction(attente.id)
+      .then((f) => {
+        if (vivant) setLus({ chantierId: attente.id, taches: f.taches, aLaMain: f.aLaMain });
+      })
+      // **Une lecture tombée se dit, comme une pose partie dans le vide** : le
+      // bloc reste caché (on n'offre pas d'écrire dans une liste qu'on n'a pas
+      // lue), et sans ce mot il croirait que le chantier n'en a pas.
+      .catch((e) => {
+        console.error("Travaux du chantier qui attend partis dans le vide", e);
+        if (vivant) setRefus("Ses travaux à faire ne sont pas arrivés. Rechargez la page.");
+      });
+    return () => {
+      vivant = false;
+    };
+  }, [attente]);
+  const listeDeLAttente = attente && lus?.chantierId === attente.id ? lus : null;
+
   /** Ce que le serveur a répondu POUR CE MOT — rien d'autre ne s'affiche. */
   const trouves = reponse.mot === mot ? reponse.clients : [];
   /** On interroge encore : ni liste, ni verdict. */
@@ -393,12 +443,15 @@ export function AjoutDunClient({
   // verrait annoncer comme inconnu le temps d'un aller-retour.
   const inconnu = retenu === null && attente === null && !cherche && trouves.length === 0 && mot.length >= 2;
   /**
-   * **Les travaux à faire suivent le chantier que CE geste va créer** : un
-   * client reconnu, ou un nouveau dont la fiche s'ouvre. Un chantier qui attend
-   * existe déjà, et ses travaux vivent sur sa fiche (ou sur son devis, qui
-   * les remplace) : les réécrire ici en ferait une seconde liste.
+   * **Les travaux à faire suivent le chantier que CE geste pose** : un client
+   * reconnu, un nouveau dont la fiche s'ouvre, ou un chantier qui attend (sa
+   * réponse du 26 décembre 2026 : *« je veux qu'il l'ait aussi, au cas où il a
+   * besoin de rajouter un travail »*). Pour celui-là, la règle de sa fiche
+   * d'intervention : sa liste se complète tant qu'elle s'écrit à la main ;
+   * venue d'un devis (parti, ou brouillon quand rien n'est écrit à la main),
+   * elle se change sur le devis (`travauxAffiches`).
    */
-  const avecTravaux = retenu !== null || inconnu;
+  const avecTravaux = attente ? listeDeLAttente !== null && listeDeLAttente.aLaMain : retenu !== null || inconnu;
 
   /** Les moitiés cochées, dans l'ordre du jour. */
   const cochees = DEMIS.filter((d) => moitiesDe(quand)[d]);
@@ -433,18 +486,18 @@ export function AjoutDunClient({
     }
     setRefus(null);
     setEnCours(true);
+    // **Même règle pour les travaux que pour la fiche** : ce qui n'est pas à
+    // l'écran ne part pas.
+    const travauxEnvoyes = avecTravaux ? travaux.aEnvoyer : [];
     if (attente) {
       // **Le geste se referme de lui-même une fois posé** : c'est la carte qui
       // le tient (`poserLesMoities`, PlanningClient). Ici, seul un refus revient.
-      void poserSurLeJour(attente.id, jour, cochees).then((r) => {
+      void poserSurLeJour(attente.id, jour, cochees, travauxEnvoyes).then((r) => {
         setEnCours(false);
         if (r) setRefus(r);
       });
       return;
     }
-    // **Même règle pour les travaux que pour la fiche** : ce qui n'est pas à
-    // l'écran ne part pas.
-    const travauxEnvoyes = avecTravaux ? travaux.aEnvoyer : [];
     poserUnClientAction(
       jour,
       quand,
@@ -595,7 +648,9 @@ export function AjoutDunClient({
         </>
       ) : null}
 
-      {avecTravaux && <TravauxAvantLaPose repere="client" travaux={travaux} onRefus={setRefus} />}
+      {avecTravaux && (
+        <TravauxAvantLaPose repere="client" dejaLa={listeDeLAttente ? listeDeLAttente.taches : []} travaux={travaux} onRefus={setRefus} />
+      )}
 
       <CasesDuMoment
         retenu={quand}
