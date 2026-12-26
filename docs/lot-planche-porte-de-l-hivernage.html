@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas — Planche : une porte pour son hivernage (26 décembre 2026)</title>
+<style>
+  :root{
+    --ground:#f5f3ee; --surface:#faf9f5; --raised:#ece9e1;
+    --ink:#1c1c1a; --ink-soft:#4a4a44; --muted:#8a8578;
+    --accent:#2f3b2f; --alert:#b5562a; --line:rgba(28,28,26,0.13);
+    --serif:Georgia,'Times New Roman',serif;
+    --sans:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --ground:#161815; --surface:#1d201c; --raised:#252924;
+      --ink:#eae7df; --ink-soft:#c2bdb1; --muted:#948f83;
+      --accent:#9fbd82; --alert:#e0885a; --line:rgba(234,231,223,0.17);
+    }
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);
+    line-height:1.65;}
+  main{max-width:44rem;margin:0 auto;padding:2.5rem 1.2rem 5rem;}
+  h1,h2,h3,h4{font-family:var(--serif);font-weight:600;line-height:1.2;
+    text-wrap:balance;margin:2rem 0 0.6rem;scroll-margin-top:1rem;}
+  h1{font-size:2rem;margin-top:0;}
+  h2{font-size:1.5rem;padding-top:1.2rem;border-top:1px solid var(--line);}
+  h3{font-size:1.12rem;}
+  h4{font-size:1rem;}
+  p{margin:0 0 0.9rem;}
+  a{color:var(--accent);text-underline-offset:3px;}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px;}
+  ul,ol{margin:0 0 1rem;padding-left:1.3rem;}
+  li{margin-bottom:0.4rem;}
+  li::marker{color:var(--muted);}
+  /* Le sommaire : des cibles larges, confortables au doigt sur téléphone. */
+  ol li a{display:inline-block;padding:0.15rem 0;}
+  blockquote{margin:1rem 0;padding:0.85rem 1.05rem;background:var(--raised);
+    border-left:3px solid var(--accent);border-radius:0 10px 10px 0;color:var(--ink-soft);}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:0.87em;
+    background:var(--raised);padding:0.1rem 0.35rem;border-radius:5px;}
+  hr{border:0;border-top:1px solid var(--line);margin:2rem 0;}
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;
+    background:var(--surface);margin:0 0 1.2rem;}
+  table{border-collapse:collapse;width:100%;font-size:0.92rem;min-width:22rem;}
+  th,td{text-align:left;padding:0.55rem 0.8rem;border-bottom:1px solid var(--line);
+    vertical-align:top;}
+  th{font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;
+    color:var(--muted);white-space:nowrap;}
+  tr:last-child td{border-bottom:none;}
+  .retour{display:inline-block;font-size:0.76rem;color:var(--muted);
+    text-decoration:none;margin:-0.3rem 0 1rem;}
+  .retour:hover{color:var(--accent);text-decoration:underline;}
+</style>
+</head>
+<body>
+<main>
+<h1 id="planche--une-porte-pour-son-hivernage-26-décembre-2026">Planche : une porte pour son hivernage (26 décembre 2026)</h1>
+<h2 id="la-demande">La demande</h2>
+<blockquote>Je trouve que la manière d'ajouter un hivernage à un client est un peu compliquée. Il faut savoir qu'il faut cliquer sur modifier les coordonnées pour ensuite ajouter le contrat d'hivernage. Est-ce qu'on peut pas faire une porte plus simple, plus visible?</blockquote>
+<p>La suite de sa demande (le devis accepté qui dit « arrosage automatique ») est un lot de code à part : <code>docs/lot-hivernage-devis-accepte.md</code>, sur <code>claude/laughing-gauss-tl77wv</code>.</p>
+<h2 id="le-verdict">Le verdict</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Point</th>
+<th>Verdict</th>
+<th>Ce qui le fonde</th>
+</tr></thead><tbody>
+<tr>
+<td>ajouter un hivernage passe par « Modifier ses coordonnées »</td>
+<td><strong>vrai</strong> : sur la fiche d'un client dont rien ne dit l'arrosage, aucune carte ne le demande ; la seule porte est la case « Arrosage automatique » des coordonnées, puis celle de l'hivernage, qui ne paraît qu'après</td>
+<td><code>src/app/clients/[id]/coordonnees/SesCoordonnees.tsx</code> (les deux cases) ; <code>ceQueLaFicheDit</code>, <code>src/lib/hivernage.ts</code>, rend <code>null</code> sans pièce ni contrat</td>
+</tr>
+<tr>
+<td>une porte plus simple, plus visible</td>
+<td><strong>deux dessinées, sur le vrai écran figé</strong></td>
+<td><code>appli/soignee/porte-de-l-hivernage.html</code>, en tête de <code>appli/essais.html</code></td>
+</tr>
+<tr>
+<td>une demande d'apparence se dessine d'abord</td>
+<td><strong>planche faite, rien dans <code>src/</code></strong></td>
+<td><code>CLAUDE.md</code> §3 bis ; <code>git diff --stat origin/main -- src</code> : vide</td>
+</tr>
+</tbody></table></div>
+<p>Ce que la planche a supprimé : rien. Elle ne touche que <code>appli/</code> ; la porte se codera sur son choix.</p>
+<h2 id="ce-que-la-planche-montre">Ce que la planche montre</h2>
+<p>Figée sur la vraie fiche de M. Faucher (base de démonstration) par <code>appli/scripts/porte-de-l-hivernage/figer.mjs</code>, composée par <code>composer.mjs</code>.</p>
+<div class="tablewrap"><table><thead><tr>
+<th>État</th>
+<th>Ce qu'on voit</th>
+</tr></thead><tbody>
+<tr>
+<td>Aujourd'hui</td>
+<td>la fiche, « Modifier ses coordonnées », la case « Arrosage automatique », celle de l'hivernage qui paraît alors, « Enregistrer » : quatre gestes, joués case après case</td>
+</tr>
+<tr>
+<td>A</td>
+<td>un quatrième geste « Hivernage », avec sa goutte, à côté de ses trois gestes : « Dernier devis », « Nouveau devis », « Contrat d’entretien »</td>
+</tr>
+<tr>
+<td>B</td>
+<td>une ligne « Ajouter son hivernage », avec sa goutte, sous son téléphone</td>
+</tr>
+</tbody></table></div>
+<p>Les deux ouvrent la carte que la fiche pose déjà (« Vous faites son hivernage ? »), dont seule la ligne du haut change. <strong>Son « Oui » y note les deux faits</strong> : il a un arrosage automatique, et vous faites son hivernage. Avec le seul second, ni goutte ni carte ne paraîtraient pour un client dont rien ne dit l'arrosage. Après « Oui », la vraie carte de la saison (« Arrosage à hiverner », « Le prévoir », « C'est fait ») ; « Non » ne note rien.</p>
+<h2 id="ce-que-je-recommande">Ce que je recommande</h2>
+<ul>
+<li><strong>A</strong>, confiance moyenne : la porte est là où il cherche ce qu'il peut faire pour ce client, à côté de ses trois gestes, et se voit sans défiler. B se lit plus vite mais allonge la fiche d'une ligne pour tous ses clients, même ceux sans jardin arrosé.</li>
+<li>Ce qui me ferait changer d'avis : s'il ouvre la fiche surtout pour appeler, B est sous son pouce.</li>
+</ul>
+<h2 id="ce-qui-a-été-vérifié">Ce qui a été vérifié</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Contrôle</th>
+<th>Résultat</th>
+</tr></thead><tbody>
+<tr>
+<td>chaque bouton de la planche répond</td>
+<td><code>node scripts/planche-figee/parcourir.mjs</code> : 23 gestes joués, 0 muet, 0 erreur, largeur 390</td>
+</tr>
+<tr>
+<td>les quatre gestes de A tiennent sur une ligne, la ligne de B se lit</td>
+<td>regardé sur les images du parcours</td>
+</tr>
+<tr>
+<td>ni tiret entre deux mots, ni point médian</td>
+<td><code>scripts/garde-tirets.mjs</code> sur la planche et <code>essais.html</code> : rien</td>
+</tr>
+<tr>
+<td>aucune donnée réelle dans la page publiée</td>
+<td>la base de démonstration seule (« bernard@exemple.fr », « 07 11 22 33 44 »)</td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-qui-reste-ouvert">Ce qui reste ouvert</h2>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th>Qui</th>
+</tr></thead><tbody>
+<tr>
+<td>A, B, ou rien</td>
+<td>lui</td>
+</tr>
+<tr>
+<td>que le « Oui » de la porte note les deux faits à la fois</td>
+<td>lui, en choisissant</td>
+</tr>
+</tbody></table></div>
+</main>
+</body>
+</html>
