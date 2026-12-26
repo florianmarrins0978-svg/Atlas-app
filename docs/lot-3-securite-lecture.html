@@ -145,7 +145,7 @@
 <p><strong>Le brief a raison de refuser une RLS par <code>entreprise_id</code> sur <code>users</code></strong> : un utilisateur est rattaché à une entreprise <em>après</em> s'être identifié, et la connexion se fait sans contexte. Une RLS y rendrait la connexion impossible.</p>
 <h3 id="ce-qui-casserait-et-quil-faut-avoir-en-tête">CE QUI CASSERAIT, et qu'il faut avoir en tête</h3>
 <ol>
-<li>*<em>Un <code>SELECT </em></code> sur <code>users</code> échouerait.** Il faut d'abord vérifier qu'aucun appel Drizzle ne sélectionne la table entière — sinon le correctif fait tomber des écrans qui n'ont rien à voir avec l'authentification.</li>
+<li><strong>Un <code>SELECT *</code> sur <code>users</code> échouerait.</strong> Il faut d'abord vérifier qu'aucun appel Drizzle ne sélectionne la table entière — sinon le correctif fait tomber des écrans qui n'ont rien à voir avec l'authentification.</li>
 <li><strong>L'échec serait invisible ici.</strong> Nos suites tournent parfois sous un rôle qui traverse la RLS. Un contrôle sous <code>atlas_app</code> est indispensable, sans quoi on livrerait une connexion cassée en croyant l'avoir durcie.</li>
 <li><strong>La migration doit être jouée sur son banc</strong> avant toute production.</li>
 </ol>

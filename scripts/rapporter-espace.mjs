@@ -34,6 +34,7 @@
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { hostname } from "node:os";
+import { choisirFiche } from "./_fiche-github.mjs";
 
 /**
  * Le titre EXACT de la fiche : c'est lui qui évite d'en créer une par allumage.
@@ -241,11 +242,6 @@ export function extraireDepot(adresse) {
     .trim()
     .match(/github\.com[/:]([^/]+)\/(.+?)(?:\.git)?\/?$/);
   return m ? { proprietaire: m[1], depot: m[2] } : null;
-}
-
-/** Retrouve la fiche par son titre EXACT — une recherche approchante en créerait une seconde. */
-export function choisirFiche(fiches, titre) {
-  return (Array.isArray(fiches) ? fiches : []).find((f) => f?.title === titre)?.number;
 }
 
 /**

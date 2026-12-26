@@ -1251,7 +1251,7 @@ enregistré**. `ARCHITECTURE.md` §473 dit les décisions.
 **Ce qui n'est pas éprouvé ici** : la lecture IA d'un devis reçu (aucune clé
 sur ce poste). Le dépôt, lui, a été joué au navigateur : la photo est rangée,
 nommée, listée, et l'écran dit « Devis gardé. », la raison de la lecture
-(`prixAProposer`, `ARCHITECTURE.md` §771), puis « Tapez les prix dans « Prix » ».
+(`prixAProposer`, `ARCHITECTURE.md` §772), puis « Tapez les prix dans « Prix » ».
 
 **Le 20 octobre** : `0133` ajoute `email`, `debut_mail`, `fin_mail` à
 `societes_achat`. L'adresse se règle sur la fiche (Réglages) ; le début et la

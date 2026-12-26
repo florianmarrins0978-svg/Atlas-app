@@ -184,7 +184,7 @@
 </tr></thead><tbody>
 <tr>
 <td>les fichiers de <code>src/server</code> qui lancent plusieurs requêtes ensemble sur une transaction</td>
-<td><code>git grep -n -A4 "Promise.all(" -- 'src/server/*<em>/</em>.ts' | grep -E "\btx\b|\(tx|, tx" | sed -E 's/[-:][0-9]+[-:].*//' | sort -u | wc -l</code></td>
+<td><code>git grep -n -A4 "Promise.all(" -- 'src/server/**/*.ts' | grep -E "\btx\b|\(tx|, tx" | sed -E 's/[-:][0-9]+[-:].*//' | sort -u | wc -l</code></td>
 <td>16 fichiers</td>
 </tr>
 <tr>
@@ -199,7 +199,7 @@
 </tr>
 <tr>
 <td>parmi eux, ceux qui lancent plusieurs requêtes ensemble sur une connexion</td>
-<td><code>git grep -n -A6 "Promise.all(" -- scripts appli 'drizzle/<em>.ts' | grep -v "scripts/test-" | grep -E "client\.query|\btx\.|pool\.query|\.query\(" | sed -E 's/-[0-9]+-.</em>//' | sort -u</code></td>
+<td><code>git grep -n -A6 "Promise.all(" -- scripts appli 'drizzle/*.ts' | grep -v "scripts/test-" | grep -E "client\.query|\btx\.|pool\.query|\.query\(" | sed -E 's/-[0-9]+-.*//' | sort -u</code></td>
 <td>1 (<code>scripts/importer-fiches-phyto.ts</code>)</td>
 </tr>
 <tr>
@@ -271,7 +271,7 @@
 </tr>
 <tr>
 <td><code>surveillerLesErreurs</code> rend toujours la propre méthode</td>
-<td><code>git grep -n "hasOwnProperty.<em>query|delete.</em>\.query" -- src | wc -l</code> : 0</td>
+<td><code>git grep -n "hasOwnProperty.*query|delete.*\.query" -- src | wc -l</code> : 0</td>
 <td><code>lireLEcran</code> : <code>git grep -ln "lireLEcran(" -- src</code> (<code>garde-page.ts</code>, <code>termines/page.tsx</code>)</td>
 <td><code>npx tsx scripts/test-lecture-d-ecran-db.ts</code> : vert ; <code>npm run test:e2e -- --seulement "onglets-termines"</code></td>
 </tr>
@@ -324,7 +324,7 @@
 <tr>
 <td>les chiffres du document (<code>grep -n "CHIFFRE" docs/lot-une-requete-a-la-fois.md</code>)</td>
 <td>des chiffres laissés à remplir</td>
-<td><strong>corrigé</strong> : remplis par les mesures ; <code>grep -n "^\<em>\</em>Les suites" docs/lot-une-requete-a-la-fois.md</code> : les deux lignes, avec leurs chiffres</td>
+<td><strong>corrigé</strong> : remplis par les mesures ; <code>grep -n "^\*\*Les suites" docs/lot-une-requete-a-la-fois.md</code> : les deux lignes, avec leurs chiffres</td>
 </tr>
 <tr>
 <td>les commandes des inventaires (<code>grep -c "…" docs/lot-une-requete-a-la-fois.md</code>)</td>

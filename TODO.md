@@ -18,6 +18,20 @@ Trié le 26 décembre 2026 (`docs/lot-tri-du-todo.md`) : 410 entrées en sont so
 | `CHANGELOG.md` | deux en-têtes pour le 30 novembre 2026 (lignes 423 et 433) et deux pour le 5 novembre (751 et 770), contre la règle d'un seul par date (`CLAUDE.md` §2) |
 | renvois sans cible | six commentaires de `src/` citent une section que le tri a retirée : `src/app/api/mes-donnees/route.ts:13` (§0, le sujet est `ARCHITECTURE.md` §25), `src/server/import/lire-fichier-tarifs.ts:60` (§0 sexies, §31), `src/app/api/factures/[id]/pdf/route.ts:18` et `src/app/chantiers/[id]/facture/TransmettreLaFacture.tsx:17` et `:32` (§8, §73), `src/app/chantiers/[id]/informations/InformationsClient.tsx:154` (§7, `docs/maquettes/13-le-fil-quatre-couleurs.html`). Leur texte reste lisible (la ligne de tête) ; les repointer au prochain lot qui ouvre ces fichiers : seuls, ces six commentaires font un lot de niveau 3 (`npm run niveau`, mesuré le 26 décembre : « une route d'API » pour `mes-donnees`, « l'argent » pour la facture) |
 
+## ⏳ UNE PORTE POUR SON HIVERNAGE (26 décembre 2026) : PLANCHE PUBLIÉE ; À LUI DE CHOISIR
+
+- Sa planche : `appli/soignee/porte-de-l-hivernage.html`. Le détail : `docs/lot-planche-porte-de-l-hivernage.md`.
+- À lui : A (un quatrième geste « Hivernage » sur la fiche, recommandée), B (une ligne « Ajouter son hivernage » sous son téléphone), ou rien.
+- Puis le lot de code : la porte ouvre la carte `question-hivernage` de `ArrosageDuClient.tsx` sur un client dont rien ne dit l'arrosage, et son « Oui » écrit les deux réponses (`repondreSurLArrosage` puis l'hivernage, `src/server/repositories/hivernage.ts`).
+- Le lot qui l'accompagne (le devis accepté qui dit « arrosage automatique ») attend sa batterie sur la branche `claude/laughing-gauss-tl77wv`, avec son document de retour.
+
+## ⏳ REPRENDRE SON DEVIS : TOUTES SES PHRASES EN COULEUR, ET SA FORME EN TABLEAU (26 décembre 2026) : PLANCHE PUBLIÉE ; À LUI DE CHOISIR
+
+- Sa planche : `appli/soignee/reprendre-son-devis.html`. Le détail, le verdict et ce que le code devra trancher : `docs/lot-planche-reprendre-son-devis.md`.
+- La racine : la lecture ne rend qu'une phrase, le `pied`, qui tombe dans « Notes / conditions » (`src/lib/conditions-documents.ts:271`) ; un seul texte posé, tenu dans l'en-tête (`bornerTexte`, `src/lib/places-du-papier.ts:957`).
+- À lui : la planche ; « Ref » et « Remise » par ligne (vides, retirées, ou ajoutées aux lignes) ; « virement, chèque, espèces » choisi par lui avant, ou dit par la lecture sans le lire (son devis Aqua n'en nomme aucun).
+- Puis deux lots de code : la forme Cause (la lecture rend toutes les phrases, plusieurs textes posés avec leur ancre, la phrase posée n'est plus recopiée dans les notes, pas de fond quand la photo n'en a pas), puis la forme tableau (une seconde mise en page dans `src/server/pdf/document-commun.ts`).
+
 ## ⏳ TVA COLLECTÉE : UNE LIGNE PAR FACTURE, LA FACTURE OUVERTE SURLIGNÉE (26 décembre 2026) : PLANCHE PUBLIÉE ; À LUI DE CHOISIR
 
 - Sa planche : `appli/soignee/tva-collectee-par-facture.html`. Le détail, le verdict et ce que le code devra trancher : `docs/lot-planche-tva-collectee-par-facture.md`.
@@ -1044,7 +1058,7 @@ Ensuite, l'inscrit appuie sur « Renvoyer » : son compte attend toujours son co
 - **Sur `main`** depuis le 4 décembre (niveau 2, 649/649). Sans variable Scaleway, le workflow ne fait rien.
 - **Attend son « oui »** : l'amorçage de la base (`scripts/_amorcer-base.mjs`, `scripts/test-amorcer-base-scaleway.ts`, 14/14, sait rougir), niveau 2, sur `claude/trusting-archimedes-r5nhwz`. `ARCHITECTURE.md` §638.
 - **Sa part** : les étapes 1 à 9 de `docs/lot-deploiement-scaleway.md` §4, 2 bis compris (les trois utilisateurs de la base et leurs cases). Tout réuni avec SCW-01 à 26, à transmettre tel quel : `docs/scaleway-a-transmettre.md`. **Provisoirement à Amsterdam (`nl-ams`) depuis le 5 décembre 2026** : Paris fermé aux bases gérées (ticket Scaleway #1643695). Variable GitHub `SCW_REGION` obligatoire.
-- **Avant le premier client, à coder** : SCW-16 (copie horaire dans le réseau privé), SCW-21 (alerte), SCW-24 à 26 (copies hors de Scaleway). Le retour à Paris après des clients en dépend.
+- ~~**Avant le premier client, à coder** : SCW-16 (copie horaire dans le réseau privé), SCW-21 (alerte)~~ **codées le 26 décembre 2026** (`docs/lot-copie-horaire.md`, `ARCHITECTURE.md` §771). **Restent** : ses neuf gestes de branchement (`docs/scaleway-a-transmettre.md`, partie D bis, guidés pas à pas par Claude), puis la restauration d'essai (SCW-22) et les copies hors de Scaleway (SCW-24 à 26, fournisseur à choisir). Le retour à Paris après des clients en dépend.
 - **Retour à Paris** : si Paris rouvre avant le premier client, tout recréer à Paris. Après, déménagement : `docs/scaleway-a-transmettre.md` partie F.
 - **À mesurer au premier déploiement** : que la case « Read/Write » de Scaleway donne bien à `atlas_app` la connexion et l'usage du schéma (sinon le migrateur refuse, en le disant).
 - **La clé de déploiement expire le 4 décembre 2027** : le rappel (`rappel-cle-scaleway.yml`) ouvre une fiche trente jours avant ; il exige la variable `SCW_CLE_EXPIRE_LE`, à reposer à chaque clé neuve.

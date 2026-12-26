@@ -164,7 +164,7 @@
 </tr>
 <tr>
 <td>lecteurs du compte des lignes écartées</td>
-<td><code>grep -rln "ecartees" src --include=<em>.ts --include=</em>.tsx</code> (hors import des tarifs, dictée et <code>ImportTarifs</code>)</td>
+<td><code>grep -rln "ecartees" src --include=*.ts --include=*.tsx</code> (hors import des tarifs, dictée et <code>ImportTarifs</code>)</td>
 <td>4</td>
 </tr>
 <tr>
@@ -184,7 +184,7 @@
 </tr>
 <tr>
 <td>suites navigateur qui ouvrent la fiche d'un fournisseur</td>
-<td><code>grep -ln "reglages/fournisseurs" scripts/<em>e2e</em>.ts</code></td>
+<td><code>grep -ln "reglages/fournisseurs" scripts/*e2e*.ts</code></td>
 <td>5</td>
 </tr>
 <tr>
@@ -293,7 +293,7 @@
 <tr>
 <td><code>git grep -n 'pas pu en lire|LectureDuDevis' -- '*.md' docs</code></td>
 <td>9. <code>HANDOVER.md</code>, <code>ARCHITECTURE.md</code> et un renvoi périmés</td>
-<td>corrigé : <code>HANDOVER.md:1253</code>, <code>ARCHITECTURE.md</code> §771, <code>docs/lot-ticket-coupe.md:18</code> ; <code>node scripts/verifier-memoire.mjs</code> cohérente</td>
+<td>corrigé : <code>HANDOVER.md:1253</code>, <code>ARCHITECTURE.md</code> §772, <code>docs/lot-ticket-coupe.md:18</code> ; <code>node scripts/verifier-memoire.mjs</code> cohérente</td>
 </tr>
 <tr>
 <td><code>sed -n 70,105p src/app/paysage/arrosage/actions-fournisseurs.ts</code></td>

@@ -66,7 +66,7 @@
 <hr>
 <h2 id="1--atlas-prépare-toujours-votre-devis-96-s---expliqué-pas-deviné">1. « Atlas prépare toujours votre devis… (96 s) » — expliqué, pas deviné</h2>
 <p><strong>Verdict : défaut réel, réparé. La cause était dans le code, pas dans une hypothèse sur votre machine.</strong></p>
-<p>Le fichier qui le prouve : <a href="../src/lib/attente-devis.ts" target="_blank" rel="noopener"><code>src/lib/attente-devis.ts</code></a>, [<code>src/app/api/chantiers/[chantierId]/devis-pret/route.ts</code>](../src/app/api/chantiers/%5BchantierId%5D/devis-pret/route.ts).</p>
+<p>Le fichier qui le prouve : <a href="../src/lib/attente-devis.ts" target="_blank" rel="noopener"><code>src/lib/attente-devis.ts</code></a>, <a href="../src/app/api/chantiers/%5BchantierId%5D/devis-pret/route.ts" target="_blank" rel="noopener"><code>src/app/api/chantiers/[chantierId]/devis-pret/route.ts</code></a>.</p>
 <h3 id="ce-que-votre-capture-prouvait-déjà">Ce que votre capture prouvait déjà</h3>
 <p>Ce compteur n'est atteignable que par <strong>une seule voie</strong> : le rattrapage écrit le 12 août, celui qui se déclenche quand la réponse du serveur <strong>se perd</strong> (<code>DevisDepuisDictee.tsx</code>, le <code>catch</code>). Votre capture ne dit donc pas que la chaîne a bouclé : elle dit que sa réponse n'est jamais revenue jusqu'à votre téléphone.</p>
 <h3 id="le-vrai-défaut-et-il-rendait-la-panne-inévitable">Le vrai défaut, et il rendait la panne inévitable</h3>
@@ -116,7 +116,7 @@
 <hr>
 <h2 id="2-lenvoi-écrivait-en-deux-temps-sans-filet">2. L'envoi écrivait en deux temps, sans filet</h2>
 <p><strong>Verdict : défaut réel, réparé — et le refus mentait sur la cause.</strong></p>
-<p>Le fichier qui le fonde : [<code>src/app/chantiers/[id]/export/actions.ts</code>](../src/app/chantiers/%5Bid%5D/export/actions.ts), <a href="../src/lib/dates-envoi.ts" target="_blank" rel="noopener"><code>src/lib/dates-envoi.ts</code></a>.</p>
+<p>Le fichier qui le fonde : <a href="../src/app/chantiers/%5Bid%5D/export/actions.ts" target="_blank" rel="noopener"><code>src/app/chantiers/[id]/export/actions.ts</code></a>, <a href="../src/lib/dates-envoi.ts" target="_blank" rel="noopener"><code>src/lib/dates-envoi.ts</code></a>.</p>
 <p><code>envoyerDevis</code> fige le devis pour de bon — statut « envoyé », PDF archivé, numéro consommé, document immuable — <strong>puis</strong> le lien du client se crée. Quand la seconde moitié refusait une date, la première avait déjà eu lieu : le devis était parti pour l'application et <strong>n'existait nulle part pour le client</strong>. En rouvrant, vous lisiez « Ce devis est parti chez votre client : il ne se modifie plus » — faux, sur une pièce qui ne se réécrit pas.</p>
 <p>Et la phrase du refus disait <em>« Une des dates proposées n'est plus libre »</em>, alors que l'occupation d'une journée ne refuse plus rien depuis votre règle du 23 août. Le seul motif restant est la fenêtre : une date <strong>passée</strong>, ou au-delà de dix-huit mois. Vous cherchiez une autre date libre pour un jour qui n'avait jamais été pris.</p>
 <p><strong>Trois réparations :</strong></p>
@@ -129,7 +129,7 @@
 <hr>
 <h2 id="3-un-bouton-éteint-sans-un-mot--chez-vous-pas-chez-votre-client">3. Un bouton éteint sans un mot — chez vous, pas chez votre client</h2>
 <p><strong>Verdict : défaut réel, réparé.</strong></p>
-<p>Le fichier : [<code>src/app/chantiers/[id]/export/EnvoiAuClient.tsx</code>](../src/app/chantiers/%5Bid%5D/export/EnvoiAuClient.tsx).</p>
+<p>Le fichier : <a href="../src/app/chantiers/%5Bid%5D/export/EnvoiAuClient.tsx" target="_blank" rel="noopener"><code>src/app/chantiers/[id]/export/EnvoiAuClient.tsx</code></a>.</p>
 <p>Sur l'écran de votre client, vous aviez fait retirer le bouton éteint : <em>« il n'est plus éteint, et il ne porte plus sa phrase grise »</em>. Sur <strong>votre</strong> écran d'envoi, l'inverse : « Envoyer le devis » s'éteignait dès qu'aucune date n'était retenue, sans un mot.</p>
 <p>Pire : la phrase existait — « Proposez au moins une date d'intervention » — et elle était <strong>inatteignable</strong>. Un bouton désactivé n'appelle jamais la fonction qui la pose. Elle n'a donc jamais pu s'afficher depuis qu'elle a été écrite.</p>
 <p>Cela arrive pour de bon : agenda plein ou chantier long — aucun jour n'est présélectionné —, ou quand vous décochez votre seule date.</p>

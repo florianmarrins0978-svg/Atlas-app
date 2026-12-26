@@ -175,7 +175,7 @@
 <h2 id="ce-quil-vous-reste-à-faire">Ce qu'il vous reste à faire</h2>
 <h3 id="1-créer-le-compte-stripe-et-poser-trois-lignes">1. Créer le compte Stripe, et poser trois lignes</h3>
 <p>ATLAS_PAIEMENT_CLE=sk_test_…            Stripe › Développeurs › Clés d'API ATLAS_PAIEMENT_SECRET_CROCHET=whsec_…   Stripe › Développeurs › Webhooks ATLAS_URL_PUBLIQUE=https://…            l'adresse de votre Atlas</p>
-<p>Le crochet à déclarer chez Stripe : <strong>votre adresse + <code>/api/paiement</code></strong>, et les événements <code>customer.subscription.<em></code> et <code>invoice.</em></code>.</p>
+<p>Le crochet à déclarer chez Stripe : <strong>votre adresse + <code>/api/paiement</code></strong>, et les événements <code>customer.subscription.*</code> et <code>invoice.*</code>.</p>
 <p>Commencez avec une clé de <strong>test</strong> (<code>sk_test_</code>) et la carte <code>4242 4242 4242 4242</code> : rien n'est débité, et tout le parcours se joue en vrai.</p>
 <p><strong>Et l'identité d'Atlas, pour ses propres factures</strong> (6 novembre 2026, Atlas facture lui-même en Factur-X) :</p>
 <p>ATLAS_VENDEUR_NOM=…       la raison sociale de l'entreprise qui porte Atlas ATLAS_VENDEUR_ADRESSE=…   avec le code postal, sinon la Factur-X se refuse ATLAS_VENDEUR_SIRET=… ATLAS_VENDEUR_TVA=FR… ATLAS_VENDEUR_EMAIL=…</p>
