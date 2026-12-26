@@ -1062,7 +1062,7 @@
 <ol>
 <li><strong>Vous</strong> : console Scaleway, IAM, Applications. Créer l'application « Lecture Claude », lui donner une règle en lecture seule sur le projet de Cause, créer sa clé API.</li>
 <li><strong>Vous</strong> : dire à Claude « c'est prêt ». Il ouvre un formulaire sécurisé ; la clé ne se colle <strong>jamais</strong> dans la conversation.</li>
-<li><strong>Claude, en premier</strong> : vérifier que la base Scaleway a ses <strong>sauvegardes automatiques</strong> activées. C'est ce qui protège vos données, avant toute clé d'écriture.</li>
+<li>~~<strong>Claude, en premier</strong> : vérifier que la base Scaleway a ses <strong>sauvegardes automatiques</strong> activées.~~ <strong>Fait par vous le 26 décembre 2026</strong> : 21 copies quotidiennes, gardées 30 jours. Elles restent chez Scaleway : la copie hors de Scaleway reste à faire.</li>
 <li><strong>Ensuite seulement</strong>, la clé « Conteneurs », de la même façon.</li>
 </ol>
 <p>Un problème de déploiement se corrige toujours d'abord dans le dépôt (le déploiement automatique a déjà sa clé et ses contrôles) : une modification faite à la main sur Scaleway ne laisse pas de trace pour la session suivante.</p>

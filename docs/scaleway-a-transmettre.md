@@ -25,8 +25,8 @@ Restent pour Block Storage, et Scaleway le marque « recommandé » : le disque 
 | | Ce qu'on fait | Valeur | Une seule fois ? |
 |---|---|---|---|
 | SCW-01 | l'instance PostgreSQL gérée | **faite** : `Cause-beta-db`, PostgreSQL 17, DB-DEV-S, **Block Storage 5K 10 Go**, chiffrée, Amsterdam | |
-| SCW-02 | sauvegardes automatiques | activées | |
-| SCW-03 | leur rétention | **30 jours** (le défaut est 7) | |
+| SCW-02 | sauvegardes automatiques | activées. **Vérifié le 26 décembre 2026** sur sa photo : onglet snapshot, **21** instantanés pour une base créée 21 jours plus tôt, un par jour, aucun encore effacé ; le dernier du jour même à 16 h 57 (sa réponse). Onglet Sauvegardes : 0, aucune exportation logique | |
+| SCW-03 | leur rétention | **30 jours** (le défaut est 7). **Fait** : sa réponse du 26 décembre 2026, « 30 jours ». Selon la documentation de Scaleway (lue par recherche, pages fermées à la lecture automatique), un instantané survit à la suppression de la base mais reste dans sa région : il ne protège ni d'un compte perdu ni d'un compte piraté (SCW-24) | |
 | SCW-04 | leur fréquence | la plus haute proposée | |
 | 1 | réseau privé : **Network**, **Private Networks**, **Create** | **fait le 5 décembre 2026** : `Cause-prive` dans le VPC `Cause-VPC`, Amsterdam, 172.16.12.0/22 | |
 | 2 | attacher la base à `cause-prive`, puis **retirer le point d'accès public** | attachée le 5 décembre 2026 : adresse privée **172.16.12.2:5432**, base logique **`rdb`**. point d'accès public **retiré** le même jour | |
@@ -184,7 +184,7 @@ Si l'étape « Migrer » échoue sur un refus qui nomme une case de la console (
 | Les noms `atlas_*` | **ils restent tels quels.** 85 migrations et l'amorçage du migrateur nomment `atlas_app` ; les renommer casserait sans rien montrer (`ARCHITECTURE.md` §581). Ce sont des noms internes, aucun client ne les voit |
 | PostgreSQL 17 | gardé avec la base. Les 222 migrations sont éprouvées en 16 ; en 17 ce n'est **pas vérifiable ICI** : le premier déploiement le dira, et un échec de migration ne bascule rien |
 | L'utilisateur `cause_admin` | il reste, pour la console seulement. **Son mot de passe ne va dans aucun conteneur** : l'appli prend `atlas_app`, le migrateur `atlas_owner` |
-| « Snapshots automatisés » | sous Block Storage il y a aussi des **sauvegardes logiques** (onglet Sauvegardes). Le réglage automatique est dans l'onglet **Paramètres**, « Configuration des snapshots » : trouvé à 7 jours, tous les jours ; passer la rétention à **30 jours** (SCW-03) |
+| « Snapshots automatisés » | sous Block Storage il y a aussi des **sauvegardes logiques** (onglet Sauvegardes). Le réglage automatique est dans l'onglet **Paramètres**, « Configuration des snapshots » : trouvé à 7 jours, tous les jours ; rétention passée à **30 jours** (SCW-03, vérifié le 26 décembre 2026) |
 | Textes légaux | « dans l'Union européenne », jamais « en France », tant que la pile est à Amsterdam. Les textes actuels ne disent pas « en France » (vérifié) |
 
 ## H. Le site, sur cause.fr (5 décembre 2026)
