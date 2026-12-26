@@ -5593,6 +5593,13 @@ pour un particulier et une mairie. **Rien n'est codé.** Reste, dans l'ordre :
      manquement, faillite) ; réversibilité gratuite des données sous 3 mois ;
      responsabilité plafonnée à ce que Cause a payé sur 12 mois ; prélèvement
      SEPA ou carte ; Cause garantit Super PDP contre un usage non conforme ;
+   - **revérifié le 26 décembre 2026** (`docs/facture-electronique-plateforme-comprise.md`,
+     « Revérifié le 26 décembre 2026 ») : l'entreprise au registre officiel
+     (SIREN 853 322 915, active, dirigeants Ottenwaelter et Pontet), son site
+     confirmé par France Num ; **à lui** : relire la liste officielle des
+     plateformes (impots.gouv.fr en maintenance d'ici) et les annonces légales
+     (refusées aux robots), puis créer le compte d'essai, sans sa vraie
+     entreprise ni la réception (la portabilité la retirerait de Pennylane) ;
    - **assurance RC pro et cyber** (projet Dattak par Assur'Up, reçu le
      26 novembre, valable jusqu'au 23 février 2027) : 833,81 € TTC par an,
      plafond 250 000 € toutes garanties confondues, franchise 1 000 €. Ses

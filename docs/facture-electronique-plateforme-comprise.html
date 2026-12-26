@@ -63,7 +63,7 @@
 <ol>
 <li><a href="#le-verdict">Le verdict</a></li>
 <li><a href="#ce-que-ça-coûte">Ce que ça coûte</a></li>
-<li><a href="#ce-qui-a-été-vérifié-et-où">Ce qui a été vérifié, et où</a></li>
+<li><a href="#ce-qui-a-été-vérifié-et-où">Ce qui a été vérifié, et où</a> - <a href="#revérifié-le-26-décembre-2026">Revérifié le 26 décembre 2026</a> - <a href="#le-bac-à-sable-pas-à-pas">Le bac à sable, pas à pas</a></li>
 <li><a href="#les-autres">Les autres</a></li>
 <li><a href="#ce-qui-reste-à-toi-dans-lordre">Ce qui reste à toi, dans l'ordre</a></li>
 <li><a href="#ce-qui-change-dans-cause-pour-nous">Ce qui change dans Cause, pour nous</a></li>
@@ -162,10 +162,87 @@
 </tr>
 <tr>
 <td>un environnement d'essai (« sandbox ») existe</td>
-<td>leur API le nomme</td>
-<td><strong>ses conditions d'accès, non</strong></td>
+<td>leur API le nomme ; gratuit en créant un compte (leur « Démarrage rapide », relu le 26 décembre)</td>
+<td>oui</td>
 </tr>
 </tbody></table></div>
+<h3 id="revérifié-le-26-décembre-2026">Revérifié le 26 décembre 2026</h3>
+<p>Sa demande : <em>« Va regarder et explique moi pas à pq comment on fait […] Et va surtout regarde que c'est bien une entreprise agréé pas d'arnaque pas le droit à l'erreur »</em>.</p>
+<div class="tablewrap"><table><thead><tr>
+<th>fait</th>
+<th>source</th>
+<th>sûr ?</th>
+</tr></thead><tbody>
+<tr>
+<td>SUPER PDP (ancien nom SUPER G), SAS, SIREN 853 322 915, active, créée le 1er septembre 2019, siège 6 rue de la Dhuis, 75020 Paris, un établissement, 6 à 9 salariés</td>
+<td>registre officiel : <code>recherche-entreprises.api.gouv.fr</code> (INSEE et RNE)</td>
+<td>oui</td>
+</tr>
+<tr>
+<td>président Martin Ottenwaelter, directeur général Tristan Pontet (celui qui a répondu le 26 novembre)</td>
+<td>le même registre</td>
+<td>oui</td>
+</tr>
+<tr>
+<td>leurs mentions légales disent le même SIREN, le même siège, un capital de 50 000 €</td>
+<td><code>superpdp.tech/legal/17</code></td>
+<td>oui (le capital : leur parole)</td>
+</tr>
+<tr>
+<td><code>www.superpdp.tech</code> est bien leur site</td>
+<td>le lien « Site internet » de leur fiche sur francenum.gouv.fr</td>
+<td>oui</td>
+</tr>
+<tr>
+<td>immatriculée sous réserve le 29 septembre 2025, définitivement le 22 décembre 2025 ; ISO 27001 le 1er septembre 2025</td>
+<td>leurs actualités et leur page Fonctionnalités</td>
+<td>leur parole</td>
+</tr>
+<tr>
+<td>immatriculée le 22 décembre 2025</td>
+<td>annuaires tiers concordants ; un seul la dit « sous réserve »</td>
+<td>probable</td>
+</tr>
+<tr>
+<td>présente dans le fichier officiel de la DGFiP</td>
+<td>lu le 23 novembre 2026 (tableau du dessus) ; <strong>pas relu le 26 décembre</strong> : impots.gouv.fr en maintenance, l'archive du web refusée par le réseau d'ici</td>
+<td>à relire par lui</td>
+</tr>
+<tr>
+<td>aucune procédure collective</td>
+<td><strong>pas vérifiable ici</strong> : annuaire-entreprises.data.gouv.fr et data.inpi.fr refusent les robots</td>
+<td>à relire par lui</td>
+</tr>
+<tr>
+<td>tarifs : l'offre API n'a pas bougé ; une offre « Compte », gratuite jusqu'à 1 000 factures par mois, sert l'entreprise qui travaille dans leur site</td>
+<td><code>superpdp.tech/tarifs</code></td>
+<td>oui, lu le 26 décembre</td>
+</tr>
+<tr>
+<td>recevoir, c'est une ligne d'annuaire ; une ligne déjà tenue ailleurs part en portabilité : courriel de confirmation, l'ancienne plateforme a 5 jours, puis les factures arrivent chez Super PDP. Une entreprise qui reçoit chez Pennylane et ouvre la réception chez Super PDP ne reçoit donc plus chez Pennylane ; le retour se fait par la même portabilité</td>
+<td>leur documentation, « Annuaire »</td>
+<td>oui</td>
+</tr>
+<tr>
+<td>récupérer les factures reçues : <code>GET /v1.beta/invoices?starting_after_id=…</code> et <code>GET /v1.beta/invoice_events</code>, numéros strictement croissants, <code>has_after</code> pour la suite ; l'API AFNOR et la leur partagent les mêmes données</td>
+<td>leur documentation, « Synchronisation » et « API AFNOR »</td>
+<td>oui</td>
+</tr>
+<tr>
+<td>le bac à sable ne touche ni la production ni les annuaires ; la clé décide du mode</td>
+<td>leur documentation, « Introduction »</td>
+<td>oui</td>
+</tr>
+</tbody></table></div>
+<p>Écart relevé, sans effet sur l'agrément : leur page « À propos » date SUPER G de 2021, le registre date la société de 2019.</p>
+<h3 id="le-bac-à-sable-pas-à-pas">Le bac à sable, pas à pas</h3>
+<ol>
+<li><strong>Les deux vérifications qui restent, sur son téléphone</strong> : sur impots.gouv.fr, la liste des plateformes agréées, la ligne SUPER PDP, son numéro et son statut (définitif) ; sur <code>annuaire-entreprises.data.gouv.fr/entreprise/853322915</code>, l'onglet des annonces, aucune procédure collective.</li>
+<li><strong>Créer le compte</strong> sur <code>www.superpdp.tech</code> (Connexion, puis Créer un compte), en regardant que l'adresse est bien celle-là.</li>
+<li>Le compte arrive avec deux entreprises fictives, Burger Queen et Tricatel. <strong>Ni sa vraie entreprise, ni son SIREN, ni « recevoir mes factures »</strong> : en production, la réception partirait de Pennylane (portabilité, tableau du dessus). Aucun paiement, aucune vérification d'identité à ce stade.</li>
+<li>Applications, Nouvelle application, Burger Queen, Créer : <code>client_id</code> et <code>client_secret</code>, montrés une seule fois. Recommencer avec Tricatel.</li>
+<li>Les identifiants ne passent jamais par la conversation : ils se posent par la fiche sécurisée de l'environnement, au début du lot.</li>
+</ol>
 <h2 id="les-autres">Les autres</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
@@ -266,9 +343,9 @@
 <h2 id="ce-que-je-ne-sais-pas">Ce que je ne sais pas</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
-<li>les conditions du contrat éditeur : durée, préavis, ce qui arrive si Super PDP ferme ou change ses prix ;</li>
-<li>si le tarif de gros est exactement la grille publique ;</li>
-<li>l'accès à leur environnement d'essai.</li>
+<li>~~les conditions du contrat éditeur~~ : leurs conditions générales, réponse du 26 novembre (<code>TODO.md</code>, entrée Super PDP) ;</li>
+<li>~~si le tarif de gros est exactement la grille publique~~ : oui, même réponse ;</li>
+<li>~~l'accès à leur environnement d'essai~~ : gratuit en créant un compte (relu le 26 décembre).</li>
 </ul>
 <p><strong>Ce qui protège si Super PDP disparaît</strong> : un artisan peut changer de plateforme quand il veut (règle de la réforme), et le branchement de Cause suit la norme commune. Passer à Iopole ou à B2Brouter, ce serait un nouveau contrat et deux adresses à changer, sans tout recoder.</p>
 <h2 id="ce-qui-a-été-dit-et-se-révèle-faux">Ce qui a été dit et se révèle faux</h2>
@@ -284,8 +361,12 @@
 <th>qui</th>
 </tr></thead><tbody>
 <tr>
-<td>la réponse de Super PDP (contrat, sandbox, prix de gros)</td>
-<td>Super PDP, sur ton message</td>
+<td>~~la réponse de Super PDP (contrat, sandbox, prix de gros)~~ reçue le 26 novembre</td>
+<td>Super PDP</td>
+</tr>
+<tr>
+<td>la liste officielle et les annonces légales, relues à la source</td>
+<td>toi, sur ton téléphone (pas à pas, point 1)</td>
 </tr>
 <tr>
 <td>un devis de secours</td>
@@ -296,7 +377,7 @@
 <td>toi, au moment de coder</td>
 </tr>
 <tr>
-<td>l'artisan déjà chez Pennylane ou une autre plateforme</td>
+<td>l'artisan déjà chez Pennylane ou une autre plateforme (sa réception part chez Super PDP s'il l'y ouvre)</td>
 <td>plus tard</td>
 </tr>
 </tbody></table></div>

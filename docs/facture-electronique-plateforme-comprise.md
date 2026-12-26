@@ -10,6 +10,8 @@ officielle des impôts.*
 1. [Le verdict](#le-verdict)
 2. [Ce que ça coûte](#ce-que-ça-coûte)
 3. [Ce qui a été vérifié, et où](#ce-qui-a-été-vérifié-et-où)
+   - [Revérifié le 26 décembre 2026](#revérifié-le-26-décembre-2026)
+   - [Le bac à sable, pas à pas](#le-bac-à-sable-pas-à-pas)
 4. [Les autres](#les-autres)
 5. [Ce qui reste à toi, dans l'ordre](#ce-qui-reste-à-toi-dans-lordre)
 6. [Ce qui change dans Cause, pour nous](#ce-qui-change-dans-cause-pour-nous)
@@ -50,7 +52,49 @@ officielle des impôts.*
 | mêmes chemins que Cause : `/v1/healthcheck`, `/v1/flows`, `/v1/flows/{id}` | ce contrat, comparé à `src/server/plateformes/api-commune.ts` | oui |
 | accès refusé (403) tant que la vérification de l'artisan n'est pas finie | leur documentation, rubrique « sessions » | oui |
 | e-reporting des particuliers rempli à partir des factures B2C | leurs notes de version (1.26.0) | oui |
-| un environnement d'essai (« sandbox ») existe | leur API le nomme | **ses conditions d'accès, non** |
+| un environnement d'essai (« sandbox ») existe | leur API le nomme ; gratuit en créant un compte (leur « Démarrage rapide », relu le 26 décembre) | oui |
+
+### Revérifié le 26 décembre 2026
+
+Sa demande : *« Va regarder et explique moi pas à pq comment on fait […] Et va
+surtout regarde que c'est bien une entreprise agréé pas d'arnaque pas le droit
+à l'erreur »*.
+
+| fait | source | sûr ? |
+|---|---|---|
+| SUPER PDP (ancien nom SUPER G), SAS, SIREN 853 322 915, active, créée le 1er septembre 2019, siège 6 rue de la Dhuis, 75020 Paris, un établissement, 6 à 9 salariés | registre officiel : `recherche-entreprises.api.gouv.fr` (INSEE et RNE) | oui |
+| président Martin Ottenwaelter, directeur général Tristan Pontet (celui qui a répondu le 26 novembre) | le même registre | oui |
+| leurs mentions légales disent le même SIREN, le même siège, un capital de 50 000 € | `superpdp.tech/legal/17` | oui (le capital : leur parole) |
+| `www.superpdp.tech` est bien leur site | le lien « Site internet » de leur fiche sur francenum.gouv.fr | oui |
+| immatriculée sous réserve le 29 septembre 2025, définitivement le 22 décembre 2025 ; ISO 27001 le 1er septembre 2025 | leurs actualités et leur page Fonctionnalités | leur parole |
+| immatriculée le 22 décembre 2025 | annuaires tiers concordants ; un seul la dit « sous réserve » | probable |
+| présente dans le fichier officiel de la DGFiP | lu le 23 novembre 2026 (tableau du dessus) ; **pas relu le 26 décembre** : impots.gouv.fr en maintenance, l'archive du web refusée par le réseau d'ici | à relire par lui |
+| aucune procédure collective | **pas vérifiable ici** : annuaire-entreprises.data.gouv.fr et data.inpi.fr refusent les robots | à relire par lui |
+| tarifs : l'offre API n'a pas bougé ; une offre « Compte », gratuite jusqu'à 1 000 factures par mois, sert l'entreprise qui travaille dans leur site | `superpdp.tech/tarifs` | oui, lu le 26 décembre |
+| recevoir, c'est une ligne d'annuaire ; une ligne déjà tenue ailleurs part en portabilité : courriel de confirmation, l'ancienne plateforme a 5 jours, puis les factures arrivent chez Super PDP. Une entreprise qui reçoit chez Pennylane et ouvre la réception chez Super PDP ne reçoit donc plus chez Pennylane ; le retour se fait par la même portabilité | leur documentation, « Annuaire » | oui |
+| récupérer les factures reçues : `GET /v1.beta/invoices?starting_after_id=…` et `GET /v1.beta/invoice_events`, numéros strictement croissants, `has_after` pour la suite ; l'API AFNOR et la leur partagent les mêmes données | leur documentation, « Synchronisation » et « API AFNOR » | oui |
+| le bac à sable ne touche ni la production ni les annuaires ; la clé décide du mode | leur documentation, « Introduction » | oui |
+
+Écart relevé, sans effet sur l'agrément : leur page « À propos » date SUPER G
+de 2021, le registre date la société de 2019.
+
+### Le bac à sable, pas à pas
+
+1. **Les deux vérifications qui restent, sur son téléphone** : sur
+   impots.gouv.fr, la liste des plateformes agréées, la ligne SUPER PDP, son
+   numéro et son statut (définitif) ; sur
+   `annuaire-entreprises.data.gouv.fr/entreprise/853322915`, l'onglet des
+   annonces, aucune procédure collective.
+2. **Créer le compte** sur `www.superpdp.tech` (Connexion, puis Créer un
+   compte), en regardant que l'adresse est bien celle-là.
+3. Le compte arrive avec deux entreprises fictives, Burger Queen et Tricatel.
+   **Ni sa vraie entreprise, ni son SIREN, ni « recevoir mes factures »** :
+   en production, la réception partirait de Pennylane (portabilité, tableau
+   du dessus). Aucun paiement, aucune vérification d'identité à ce stade.
+4. Applications, Nouvelle application, Burger Queen, Créer : `client_id` et
+   `client_secret`, montrés une seule fois. Recommencer avec Tricatel.
+5. Les identifiants ne passent jamais par la conversation : ils se posent par
+   la fiche sécurisée de l'environnement, au début du lot.
 
 ## Les autres
 
@@ -145,10 +189,12 @@ Rien n'est codé. Une fois l'accès d'essai obtenu :
 
 ## Ce que je ne sais pas
 
-- les conditions du contrat éditeur : durée, préavis, ce qui arrive si Super
-  PDP ferme ou change ses prix ;
-- si le tarif de gros est exactement la grille publique ;
-- l'accès à leur environnement d'essai.
+- ~~les conditions du contrat éditeur~~ : leurs conditions générales,
+  réponse du 26 novembre (`TODO.md`, entrée Super PDP) ;
+- ~~si le tarif de gros est exactement la grille publique~~ : oui, même
+  réponse ;
+- ~~l'accès à leur environnement d'essai~~ : gratuit en créant un compte
+  (relu le 26 décembre).
 
 **Ce qui protège si Super PDP disparaît** : un artisan peut changer de
 plateforme quand il veut (règle de la réforme), et le branchement de Cause
@@ -169,7 +215,8 @@ contrat et deux adresses à changer, sans tout recoder.
 
 | | qui |
 |---|---|
-| la réponse de Super PDP (contrat, sandbox, prix de gros) | Super PDP, sur ton message |
+| ~~la réponse de Super PDP (contrat, sandbox, prix de gros)~~ reçue le 26 novembre | Super PDP |
+| la liste officielle et les annonces légales, relues à la source | toi, sur ton téléphone (pas à pas, point 1) |
 | un devis de secours | Iopole |
 | B2C pour l'e-reporting, et les factures reçues dans Cause | toi, au moment de coder |
-| l'artisan déjà chez Pennylane ou une autre plateforme | plus tard |
+| l'artisan déjà chez Pennylane ou une autre plateforme (sa réception part chez Super PDP s'il l'y ouvre) | plus tard |

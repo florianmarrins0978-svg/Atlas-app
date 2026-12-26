@@ -6,6 +6,10 @@ ajustements de test ne figurent pas ici : `git log` les porte déjà.
 Format : le plus récent en tête.
 
 ---
+## 2026-12-26
+
+- **Super PDP revérifiée avant d'ouvrir le compte d'essai** (sa demande : *« va surtout regarde que c'est bien une entreprise agréé pas d'arnaque pas le droit à l'erreur »*, `docs/facture-electronique-plateforme-comprise.md`, « Revérifié le 26 décembre 2026 » et « Le bac à sable, pas à pas »). L'entreprise est au registre officiel sous le SIREN de ses mentions légales, avec les dirigeants qui lui ont répondu. Ce que ça évite : ouvrir la réception sur son vrai SIREN, qui la retirerait de Pennylane en cinq jours (leur documentation, « Portabilité »). La liste officielle et les annonces légales restent à relire par lui : impots.gouv.fr est en maintenance d'ici.
+
 ## 2026-12-25
 
 - **La batterie commune des trois lots** (sa demande : *« Prend la session cumul avec toi et sélection de date et joue une seule batterie pour vous 3 »* ; `docs/lot-glisser-sans-gel.md`, « La batterie commune »). Le glisser sans gel, la main d'œuvre additionnée et les jours d'école réunis. Ses rouges venaient tous de contrôles : la ligne du planning attendait « 1 janvier » et mesurait un jour férié sans chantier (rouge sur `main` aussi) ; le glissé au doigt prenait le défilement voulu du geste pour un saut, sur l'iPhone où une ligne fait près de 470 px. Il compte désormais ce que le geste fait défiler, et seul le reste est un saut. Deux batteries perdues à un redémarrage de la machine, la base arrêtée.
