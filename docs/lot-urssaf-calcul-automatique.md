@@ -189,6 +189,19 @@ ventilé par activité ; chaque déclaration vue et validée avant l'envoi ;
 opérations utilisées : éligibilité et périodicité, mandat, estimation,
 déclaration, télépaiement.
 
+**Ce que le dossier engage, et que le code devra tenir** (étape 2 de
+DataPass, « Le traitement des données personnelles », réponses qui lui ont été
+proposées le 26 décembre) :
+
+- destinataire des données : l'artisan concerné, seul, dans son propre espace ;
+  Cause n'y accède que pour faire fonctionner et dépanner le service ; ni
+  revente, ni cession, ni transmission à d'autres tiers ;
+- durée de conservation : **48 mois**, parce que les cotisations se
+  prescrivent par trois ans à compter de la fin de l'année civile où elles
+  sont dues (art. L244-3 du code de la sécurité sociale) : la dernière
+  déclaration d'une année reste contrôlable près de quatre ans. Le code devra
+  effacer ce que l'API a rendu au-delà.
+
 ## La maquette du projet, le 26 décembre 2026
 
 **Sa demande, mot pour mot** : « Prépare-moi une maquette. » (la case
