@@ -109,6 +109,7 @@
 <li><a href="#35-si-labonnement-se-prend-dans-lappli-iphone-combien-apple-prend-il-">Si l'abonnement se prend dans l'appli iPhone, combien Apple prend-il ?</a></li>
 <li><a href="#36-quand-un-client-me-paie-faut-il-photographier-un-justificatif-">Quand un client me paie, faut-il photographier un justificatif ?</a></li>
 <li><a href="#37-combien-me-coûte-un-client-qui-utilise-cause-">Combien me coûte un client qui utilise Cause ?</a></li>
+<li><a href="#38-faut-il-un-code-sms-quand-mon-client-accepte-un-devis-">Faut-il un code SMS quand mon client accepte un devis ?</a></li>
 </ol>
 <hr>
 <h2 id="1-le-compte-développeur-apple--qui-paie-et-combien-de-temps-">1. Le compte développeur Apple : qui paie, et combien de temps ?</h2>
@@ -2175,6 +2176,31 @@
 <li>Votre facture Scaleway du mois : le coût fixe à partager.</li>
 <li>Au premier vrai client, son compteur d'IA du mois, que l'appli tient déjà.</li>
 </ol>
+<hr>
+<h2 id="38-faut-il-un-code-sms-quand-mon-client-accepte-un-devis-">38. Faut-il un code SMS quand mon client accepte un devis ?</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p><em>Votre question du 26 décembre 2026 : « Le code SMS au client quand il accepte un devis. Est-ce que tu penses que c'est nécessaire ou pas ? Est-ce que la manière dont on procède aujourd'hui n'est pas suffisante ? »</em> Votre réponse à la proposition ci-dessous, le même jour : <em>« Ok »</em>.</p>
+<h3 id="la-réponse-courte">La réponse courte</h3>
+<p><strong>Non, pas de code SMS.</strong> La façon dont le client accepte aujourd'hui suffit. C'est votre décision du 26 décembre 2026.</p>
+<h3 id="ce-que-fait-déjà-lacceptation">Ce que fait déjà l'acceptation</h3>
+<ul>
+<li>Le client reçoit un lien qui n'est qu'à lui, par SMS ou par e-mail.</li>
+<li>Il signe au doigt ; le serveur vérifie que le trait est vraiment dessiné (<code>src/lib/signature-au-doigt.ts:34</code>).</li>
+<li>On garde l'empreinte du devis exact qu'il a accepté, l'heure, l'adresse de sa connexion, l'appareil dont il s'est servi, le canal et sa signature (<code>src/server/db/schema.ts</code>, la table <code>envois_devis</code>, lignes 2544 à 2645).</li>
+<li>S'il veut que vous commenciez avant la fin des 14 jours de rétractation, il coche une case à part (<code>src/app/devis/[jeton]/actions.ts:234</code>).</li>
+</ul>
+<h3 id="ce-quun-code-ajouterait-et-ce-quil-coûterait">Ce qu'un code ajouterait, et ce qu'il coûterait</h3>
+<p>Il prouverait une seule chose : que celui qui accepte a le téléphone du client en main. Le lien est déjà arrivé sur ce téléphone ou sur cette adresse, c'est donc la même preuve une seconde fois. Il ne protège que de deux cas : un lien transféré à quelqu'un d'autre, et un client qui dirait que vous avez signé à sa place (vous voyez aussi son lien dans l'appli).</p>
+<p>En face :</p>
+<ul>
+<li><strong>un client sur deux n'a pas de portable</strong> (votre constat du 10 août 2026) : il ne pourrait plus accepter, sauf à ajouter un second code par e-mail ;</li>
+<li>une étape de plus, et un SMS qui n'arrive pas laisse le devis sans signature ;</li>
+<li>quelques centimes par SMS (le prix exact chez Brevo n'a pas été vérifié).</li>
+</ul>
+<h3 id="ce-que-dit-la-loi">Ce que dit la loi</h3>
+<p>Une signature électronique simple vaut signature (Code civil, articles 1366 et 1367) : rien n'oblige à un code. Confiance élevée sur ce point ; moyenne sur le poids exact qu'un juge donnerait à la seule signature au doigt. Dans un désaccord, ce qui prouve le mieux l'accord reste <strong>l'acompte payé et le chantier fait</strong> en présence du client.</p>
+<h3 id="ce-qui-ferait-rouvrir-la-question">Ce qui ferait rouvrir la question</h3>
+<p>Un client qui conteste un jour avoir signé, ou des devis de gros montants. Ce serait alors un réglage que chaque artisan coche s'il le veut, jamais une étape imposée à tous.</p>
 </main>
 </body>
 </html>

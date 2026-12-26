@@ -1016,15 +1016,6 @@ Depuis l'icône de Cause sur son iPhone : la page anglaise « This page couldn't
 
 Sa capture de l'accueil, appli installée : « Essai gratuit, 15 jours restants / S'abonner » est flou, comme le titre « Double vérification » juste avant. Aucun flou n'est écrit dans Cause (`RubanEssai.tsx` est un simple bandeau, aucun `backdrop-filter` dans `src/`) : c'est l'iPhone (iOS 26) qui floute une bande sous l'heure, plus haute que `env(safe-area-inset-top)`, et le ruban commence juste à cette marge (`globals.css`, `body`). La correction fait commencer l'écran sous cette bande, ce qui demande de la mesurer sur son iPhone (une page d'essai ouverte depuis l'icône). **Sa décision : « Si une autre session travaille dessus on attend. »** C'est la session de la bande sous l'heure (`claude/trusting-archimedes-r5nhwz`, « que l'iPhone peint sous l'heure ») qui la prend.
 
-## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] ⏳ À FAIRE DEMAIN, 6 DÉCEMBRE 2026 (sa demande : « si je te demande qu'est-ce qu'il y a à faire demain, tu me diras qu'il y a ça »)
-
-1. **L'accès limité à Scaleway** : `docs/A-FAIRE.md` §20. Il crée la clé de lecture, Claude ouvre `request_credential` (hôte `api.scaleway.com`), puis vérifie **d'abord** les sauvegardes automatiques de la base. La clé d'écriture, conteneurs seulement, vient après. Jamais de clé qui touche la base ou le stockage.
-2. ~~**Son icône grise**~~ **RÉGLÉ le 6 décembre 2026** (sa réponse : « Le nouveau fonctionne »). La feuille d'ajout de Safari sur iOS ne se sert pas du `<link rel="apple-touch-icon">` qui vise un sous-dossier : il lui faut le fichier à la RACINE du site. Correction sur `main` (2f1b53f), batterie complète au vert : `public/apple-touch-icon.png` et ses trois noms d'usage, le `<link>` du gabarit racine qui vise la racine, `scripts/generer-icones.mjs` qui les écrit. `ARCHITECTURE.md` §643. **Deux de mes verdicts de la nuit étaient FAUX** : « l'iPhone garde l'icône du premier ajout », puis « le défaut est sur son iPhone ou son Safari » (Essai B gris). C'est lemonde.fr, ajouté avec son logo sur le même iPhone, qui a remis la piste du fichier à la racine. **Reste** : l'ancienne icône grise peut garder une note dictée non envoyée (IndexedDB, propre à chaque icône sur iOS) ; il l'ouvre, envoie ce qui attend, puis la supprime. Les pages `appli/essai-icone-a…e.html` ont fini leur office.
-2. **Son icône grise, NON RÉSOLUE** : il l'a refait depuis app.cause.fr/bienvenue (capture du 6 décembre, 0 h 26), la feuille d'ajout de Safari montre encore le C gris. Mon explication « l'iPhone garde l'icône du premier ajout » était FAUSSE. Vu de dehors, tout est juste : le lien est dans le `<head>`, l'icône et celles du manifeste partent en 200 sans connexion, PNG valide, WhatsApp l'affiche. Deux pages d'essai pour trancher, sur son téléphone : `appli/essai-icone-a.html` (le lien pointe vers app.cause.fr) et `appli/essai-icone-b.html` (une copie sur github.io). Lecture dans le commentaire des pages. Rien n'est corrigé tant qu'on ne sait pas.
-   **Correction LIVRÉE SUR `main` LE 8 DÉCEMBRE 2026, batterie verte (vague de quatre lots) ; reste à l'essayer sur son iPhone.** L'icône d'iOS passe à la racine du site sous ses deux noms d'usage, `/apple-touch-icon.png` et `/apple-touch-icon-precomposed.png` (les deux rendaient 404 sur app.cause.fr), le `<link>` vise la racine, `public/icones/apple-touch-icon.png` est retiré, `scripts/generer-icones.mjs` écrit les deux. Fondé sur un rapport non vérifié (une feuille d'ajout iOS 26 qui irait chercher ces noms à la racine) et sur le fait qu'Essai B, sans fichier à la racine de github.io, reste gris. Essais C (icône écrite dans la page) et D (ancien nom, adresse complète) publiés pour confirmer.
-   **Suite, 6 décembre au matin :** C, D et E (adresse d'icône jamais demandée) restent gris sur l'écran d'accueil, alors que la feuille de partage de Safari montre le C point pour D et E : Safari charge l'icône, la feuille d'ajout ne s'en sert pas. **lemonde.fr, lui, s'ajoute avec son logo** sur le même iPhone : le téléphone n'est pas en cause. Le seul trait commun à tous les essais gris : aucun fichier d'icône à la racine du site. La correction sert donc aussi les noms avec la taille (`-180x180`). lemonde.fr n'a pas pu être lu d'ici (hôte refusé), donc ce qu'il sert à sa racine reste supposé.
-   **Résultat, sa capture du 6 décembre, 0 h 50 : Essai A ET Essai B sont gris.** Essai B est le cas d'école (une page statique, un `<link rel="apple-touch-icon">`, un PNG 180 opaque, alpha minimum 255, vérifié) : un iPhone ordinaire y montre l'icône. Le défaut est donc **sur son iPhone ou son Safari**, pas dans Cause. Ne rien changer au code de l'icône. Pistes, aucune vérifiée : onglet en navigation privée, Mode Isolement, bloqueur de contenu ou VPN/DNS filtrant, protection avancée contre l'empreinte réglée sur « toute la navigation ». Le test qui tranche : Essai B ajouté depuis l'iPhone de quelqu'un d'autre.
-
 ## ⏳ LE CODE DE CRÉATION DE COMPTE EN PRODUCTION (5 décembre 2026) : LA PANNE EST RÉGLÉE ; RESTE LE BLOCAGE DES ADRESSES DE BREVO, À RÉACTIVER
 
 Sa capture : un premier inscrit sur https://app.cause.fr reçoit « Le code n’a pas pu partir. Appuyez sur « Renvoyer ». ». Ce texte ne sort que d'un envoi Brevo refusé ou injoignable (`src/server/repositories/verification-email.ts`, `src/server/courriel/brevo.ts`) : le code de l'appli fait ce qu'il doit, c'est la configuration de l'envoi qui manque. **Non diagnostiqué ici** : les journaux Scaleway et la console Brevo ne s'ouvrent que depuis son compte, et cet environnement ne joint pas app.cause.fr.
@@ -14893,15 +14884,9 @@ ne sera durable qu'une fois l'hébergement choisi (point 3 de `A-FAIRE.md`).
 Construire l'apprentissage sur le banc reste utile pour l'éprouver ; ce qui s'y
 accumule ne doit pas être présenté comme conservé.
 
-## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] 2. Code SMS en renfort de l'acceptation
+## ~~2. Code SMS en renfort de l'acceptation~~ : tranché le 26 décembre 2026, pas de code SMS
 
-L'acceptation conserve déjà l'empreinte du PDF, l'horodatage, l'adresse IP et le
-canal (`docs/AGENT.md` §5, ligne « Acceptation tracée »). Ce qui manque est un
-code à usage unique envoyé au client au moment où il accepte.
-
-**Sans objet en l'état** : le patron a écarté tout fournisseur d'envoi
-(`ARCHITECTURE.md` §13), et un code qu'il devrait transmettre lui-même
-n'apporterait rien. À rouvrir seulement si un fournisseur est un jour souscrit.
+Sa décision et ses raisons : `docs/QUESTIONS.md` §38.
 
 ## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] 7 bis. ~~Le retrait, partout~~ — fait le 10 août 2026
 

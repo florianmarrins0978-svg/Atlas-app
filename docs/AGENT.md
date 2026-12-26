@@ -377,7 +377,7 @@ structurées, prix, export, planning, catalogue, réglages tarifs.
 | Envoi au client | partiel | Le lien et la trace existent ; **aucun fournisseur de SMS ni d'e-mail n'est branché** — le lien est remis au patron, qui le transmet lui-même |
 | Proposition de date : ferme ou au choix | fait | Une question au patron dans la foulée de sa validation ; sa réponse déclenche l'envoi |
 | Page de réponse du client | fait | **Seule surface publique du produit** : devis + choix de date sur le même écran, lien non devinable, expiration, lecture seule limitée au devis |
-| Acceptation tracée valant signature | partiel | Empreinte du PDF, horodatage, adresse et canal sont conservés ; le code SMS en renfort reste à faire |
+| Acceptation tracée valant signature | fait | Empreinte du devis, horodatage, adresse, appareil, canal et signature au doigt sont conservés ; pas de code SMS en renfort, sa décision du 26 décembre 2026 (`docs/QUESTIONS.md` §38) |
 | Demande de démarrage anticipé | fait | Case distincte liée au délai de rétractation de 14 jours (§2.2 ter) |
 | Contre-proposition de date par le client | fait | Sélecteur limité aux jours libres ; devis accepté, date retenue directement |
 | Liste des jours occupés transmise à la page | fait | **Des dates, rien d'autre** : ni intitulé, ni client, ni durée ; bornée à la fenêtre de proposition |
