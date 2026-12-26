@@ -6,6 +6,10 @@ ajustements de test ne figurent pas ici : `git log` les porte déjà.
 Format : le plus récent en tête.
 
 ---
+## 2026-12-26
+
+- **`TODO.md` trié : 363 entrées réglées en sortent, 516 restent** (sa demande : *« va déjà vérifier lesquelles sont d'actualité et lesquelles on peux supprimer »* ; `docs/lot-tri-du-todo.md`). Chacune des 879 entrées a été lue avec sa preuve (un commit sur `main`, un endroit du code, une recherche). Une contre-vérification a trouvé 4 suppressions fausses sur 40 : 208 entrées que le tri croyait réglées restent donc, marquées, parce qu'elles portent une tâche non barrée ou une phrase du patron écrite nulle part ailleurs. 47 titres qui mentaient sont réécrits. Ce que ça évite : un fichier de 22 617 lignes où une tâche finie se faisait passer pour ouverte, et où l'on redemandait au patron ce qui était déjà livré. Les entrées retirées se relisent par `git show 553f026:TODO.md`.
+
 ## 2026-12-25
 
 - **La batterie commune des trois lots** (sa demande : *« Prend la session cumul avec toi et sélection de date et joue une seule batterie pour vous 3 »* ; `docs/lot-glisser-sans-gel.md`, « La batterie commune »). Le glisser sans gel, la main d'œuvre additionnée et les jours d'école réunis. Ses rouges venaient tous de contrôles : la ligne du planning attendait « 1 janvier » et mesurait un jour férié sans chantier (rouge sur `main` aussi) ; le glissé au doigt prenait le défilement voulu du geste pour un saut, sur l'iPhone où une ligne fait près de 470 px. Il compte désormais ce que le geste fait défiler, et seul le reste est un saut. Deux batteries perdues à un redémarrage de la machine, la base arrêtée.

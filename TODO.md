@@ -1,12 +1,24 @@
 # Prochaines tâches
 
-## ⏳ DU, AU : UN SEUL CALENDRIER, PLUSIEURS PÉRIODES D'UN COUP, SANS LIMITE (25 décembre 2026) : CODÉ, BATTERIE ET `main` SUR SON GO
+Trié le 26 décembre 2026 (`docs/lot-tri-du-todo.md`) : 363 entrées réglées en sont sorties ; 208 autres, que le tri croit réglées mais qui portent un reste possible, sont restées, marquées « [tri du 26 décembre 2026 : réglé, sauf un reste à relire] ». Elles se relisent telles qu'elles étaient par `git show 553f026:TODO.md`, et un renvoi « `TODO.md` §… » d'un document plus ancien y trouve sa cible.
+
+## ⏳ VU PENDANT LE TRI DU 26 DÉCEMBRE 2026 : HORS DE TODO.md JUSQU'ICI, À CORRIGER DANS LEUR PROPRE LOT
+
+`docs/lot-tri-du-todo.md`, « Vu en passant ».
+
+| | |
+|---|---|
+| code mort (`CLAUDE.md` §4 quinquies) | trois fonctions exportées que seule leur suite appelle : `versFicheClient` (`src/lib/retour-fiche-client.ts`, appelée par `scripts/test-retour-fiche-client.ts`), `libelleOccupation` (`src/lib/disponibilites.ts`, par `scripts/test-libelle-occupation.ts`), `propositionsPourDemiJournee` (`src/server/planning/appariement.ts`, par `scripts/test-appariement-chantiers.ts`). `scripts/test-pas-de-code-mort.ts` ne les voit pas : un appel depuis une suite le contente. Avant de supprimer `propositionsPourDemiJournee`, lui demander s'il veut retrouver les propositions d'appariement, retirées de l'écran le 21 août 2026 |
+| `CHANGELOG.md` | deux en-têtes pour le 30 novembre 2026 (lignes 423 et 433) et deux pour le 5 novembre (751 et 770), contre la règle d'un seul par date (`CLAUDE.md` §2) |
+| renvois sans cible | six commentaires de `src/` citent une section que le tri a retirée : `src/app/api/mes-donnees/route.ts:13` (§0, le sujet est `ARCHITECTURE.md` §25), `src/server/import/lire-fichier-tarifs.ts:60` (§0 sexies, §31), `src/app/api/factures/[id]/pdf/route.ts:18` et `src/app/chantiers/[id]/facture/TransmettreLaFacture.tsx:17` et `:32` (§8, §73), `src/app/chantiers/[id]/informations/InformationsClient.tsx:154` (§7, `docs/maquettes/13-le-fil-quatre-couleurs.html`). Leur texte reste lisible (la ligne de tête) ; les repointer au prochain lot qui ouvre ces fichiers : seuls, ces six commentaires font un lot de niveau 3 (`npm run niveau`, mesuré le 26 décembre : « une route d'API » pour `mes-donnees`, « l'argent » pour la facture) |
+
+## ⏳ DU, AU : UN SEUL CALENDRIER, PLUSIEURS PÉRIODES D'UN COUP (25 décembre 2026) : SUR `main`, BATTERIE COMMUNE ; À LUI DE DIRE POUR LA SUITE
 
 - Sa planche : `appli/soignee/ecole-du-au.html`, « A, plusieurs d'un coup » ; codé sur son « tu peux coder ça sans limite de période ». Le détail : `docs/lot-ecole-plusieurs-periodes.md`.
-- Niveau 3 : `npm run verifier:avant-livraison` sur son « oui », puis `main`.
+- ~~Niveau 3 : `npm run verifier:avant-livraison` sur son « oui », puis `main`.~~ Fait : batterie commune du 25 décembre (`docs/lot-glisser-sans-gel.md`, « La batterie commune »), sur `main` (`70d4403`).
 - À lui de dire : ouvrir aussi la fenêtre de douze mois du calendrier ; le même geste pour les absences d'Équipe (`src/app/reglages/AbsencesEquipe.tsx`, deux `type="date"`), planche d'abord.
 
-## ⏳ « TOUT TÉLÉCHARGER » NE REMPLACE PLUS L'APPLI, ET CHAQUE FICHIER A SON RETOUR (24 décembre 2026) : CODÉ, BATTERIE ET `main` SUR SON GO
+## ⏳ « TOUT TÉLÉCHARGER » NE REMPLACE PLUS L'APPLI (24 décembre 2026) : SUR `main`, BATTERIE VERTE ; À ESSAYER PAR LUI
 
 `docs/lot-dossier-client-sans-impasse.md`. Sa capture : le .zip d'un client ouvert en plein écran, *« je peux plus sortir sans fermer lappli »*. La fiche du client et « Télécharger mes données » passent par `remettreLeFichier` (`BoutonTelechargerDocument.tsx`), comme le .zip de la comptable.
 
@@ -14,7 +26,7 @@
 |---|---|
 | à lui, à essayer | dans l'appli installée : la fiche d'un client, « Tout télécharger » ; la feuille de partage s'ouvre, et l'appli reste là |
 | à lui, à essayer | « Télécharger mes données » sur une grosse entreprise : la sauvegarde passe maintenant par la mémoire de la page |
-| à faire | la batterie (niveau 3), puis `main` |
+| ~~à faire~~ | ~~la batterie (niveau 3), puis `main`~~ : faites le 24 décembre 2026, batterie verte (`docs/lot-ecrans-sans-ceremonie.md:115`) |
 | fait sur sa règle « marche arrière à chaque fois » | les papiers d'un véhicule, « Ouvrir la facture » du relevé et le bilan en photo s'ouvrent dans l'appli avec leur retour ; le tableur d'un fournisseur se range |
 | limites connues | `scripts/capture-facture.mts:106` lit encore l'attribut `download` d'un lien de facture devenu bouton le 12 septembre |
 
@@ -127,17 +139,6 @@ Sa réponse à la planche : *« 2 fait ce que tu conseil / Code pas de batterie 
 | à lui ou à sa comptable : ~~à rédiger~~ rédigées le 22 décembre, questions 10 et 11 de `appli/soignee/questions-au-comptable.html`, **à lui envoyer** | une facture de partenaire, comme tout ticket « Autre », est déduite dans Ma TVA et écrite TTC au 471 sans TVA (`categories-comptables.ts:99`) ; une facture jointe à une ligne d'un autre montant : le FEC prend la TVA au prorata du payé (206,25 €), Ma TVA garde celle de la pièce (208,33 €) |
 | limites connues | ~~la même facture déposée sur la fiche ET photographiée dans Ma TVA compte deux fois~~ (« En double ? », lot `quatre-choix`, étendu à deux tickets au lot `ticket-en-double-et-paye-par`) ; la date d'une facture est celle de son dépôt, pas celle qu'elle imprime ; une facture dont « La même » retire l'achat (sa photo déjà écrite par un dossier arrêté) redevient proposable à une ligne de banque du même montant, comme après la croix |
 
-## ⏳ CORRIGER UN IMPORT (ses réponses du 21 décembre 2026) : BATTERIE VERTE AVEC LES SESSIONS 3 ET 8, SUR `main`
-
-`docs/lot-corriger-un-import.md`, `ARCHITECTURE.md` §741. Ses réponses : *« 1 oui / 2 oui / 3 rajouter un bouton cliquable supprimer le client en même temps »*, puis *« il faut pouvoir modifier toute les infos nom adresse num etc »*. La planche : `appli/soignee/corriger-un-import.html`.
-
-| | |
-|---|---|
-| codé | 1. la croix devant chaque pièce lue la retire, « Remettre » la rend ; retirée, elle part au rangement, fichier par la file de purge ; 2. le crayon d'un client ouvre son nom, son adresse et son numéro, les clients qu'il a déjà proposés pendant la frappe ; 3. « Supprimer aussi <le client> », décochée, sur la confirmation d'une pièce qui est tout ce que sa fiche porte |
-| ~~reste, à lui~~ | ~~la batterie commune de la branche~~ : verte le 21 décembre 2026, avec les sessions 3 et 8 (`docs/lot-fusion-sessions-2-3-8.md`) |
-| tranché le 21 décembre 2026 | ~~les noms proposés~~ : *« 1 garde »*, la règle de toute l'appli (le début d'un mot) reste ; ~~son « etc »~~ : *« seulement les infos du client celle qui crée sa fiche, les infos des devis ou facture ne doivent pas pouvoir ce modifier »*, ce que le code faisait déjà, désormais tenu par `test-import-tableau.ts` ; l'e-mail ne se lit pas à l'import, il s'ajoute sur la fiche |
-| ~~trouvé en chemin, hors de ce lot~~ | ~~un avertissement de `pg` au chargement de l'import~~ : **codé le 21 décembre 2026** sur son *« Corrige le »* (`docs/lot-une-requete-a-la-fois.md`, `ARCHITECTURE.md` §755) : la file à la naissance de chaque connexion ; la batterie attend son oui |
-
 ## ⏳ TOURNER UNE PIÈCE IMPORTÉE (sa demande du 21 décembre 2026) : PLANCHE PUBLIÉE, À LUI DE CHOISIR, PUIS CODE
 
 `docs/lot-planche-tourner-une-piece.md`. Sa demande : *« il faut mettre la possibilité de les tourner »*. La planche : `appli/soignee/tourner-une-piece.html`.
@@ -177,7 +178,7 @@ Sa réponse à la planche : *« 2 fait ce que tu conseil / Code pas de batterie 
 | ~~trouvé en vérifiant la publication, à trancher par lui~~ tranché le 21 décembre (« 2 ok »), corrigé : `docs/lot-pages-reprise.md`, sur `main` avec la batterie commune du 21 décembre | la vérification de `pages.yml` (« Vérifier que chaque écran est servi ») est rouge sur `main` depuis le 19 décembre au soir (`607df23`, `08418bb`, `822828d`, `4f0c947`) : chaque fois UNE page au hasard répond 503 (`allure-de-mes-devis.html`, `devis-fournisseur-pour-vous-seul.html`, `accueil-codes-couleur.html`, `le-bouton-moins-lourd.html`), qui répond 200 juste après. La boucle fait environ 500 `curl` sans reprise et s'arrête au premier code autre que 200 ; la « Batterie de tests contre le site en ligne » qui suit est donc sautée depuis. Correction proposée : `curl --retry 3 --retry-delay 3` (reprend 503 et les autres erreurs passagères, jamais un 404). Non faite : hors de sa demande, et elle touche la CI commune |
 | limite connue | en 1080 × 1920, un ticket plus de quatre fois plus long que large (trois, avant le 22 décembre) ne tient pas entier en dépassant `LARGEUR_MIN` (450 px) : il reste sur « Plus près ». Le déclencheur à la main et « Photo ou fichier » restent |
 
-## ⏳ LES ACOMPTES NOTÉS AU FIL DU CHANTIER (sa demande du 19 décembre 2026) : BATTERIE VERTE, SUR `main` (20 décembre 2026) ; LA VAGUE 2 RESTE
+## ⏳ LES ACOMPTES NOTÉS AU FIL DU CHANTIER (19 décembre 2026) : SUR `main`, VAGUE 2 COMPRISE ; RESTENT UNE QUESTION À SA COMPTABLE ET DEUX DÉFAUTS
 
 `ARCHITECTURE.md` §735, `docs/lot-acomptes-notes.md`, la planche `appli/soignee/acomptes-au-fil-du-chantier.html`.
 
@@ -237,15 +238,6 @@ que eux »*. Le détail, les sources et le plan en huit points :
 | **à lui** | 1. demander l'accès à l'API Tierce Déclaration (portailapi.urssaf.fr, au nom de son entreprise) ; 2. l'ordre (recommandé : réglages de la situation, calcul par `modele-social`, marque « fourniture » sur la ligne, montant à mettre de côté au paiement reçu, sur une planche d'abord) ; 3. où ça vit à l'écran |
 | **à demander à l'Urssaf** | la fourniture d'un paysagiste se déclare-t-elle en vente sur la déclaration Urssaf (le BOFiP le dit pour l'impôt, § 130) ; un éditeur de logiciel est-il accepté comme tiers déclarant |
 | **à savoir avant de coder** | une ligne de facture ne porte ni la main d'œuvre (seul le total `factures.main_doeuvre_ht`) ni la fourniture ; `HT moins main d'œuvre` n'est pas la fourniture ; le modèle officiel compte la TFC dès la première année, la page de l'Urssaf dit « à compter de la deuxième » |
-
-## ⏳ L'EXEMPLE D'UNE CASE VIDE RESTE PÂLE (18 décembre 2026) : CODÉ, BATTERIE VERTE, SUR `main` (20 décembre 2026)
-
-`docs/lot-exemples-pales.md`, `ARCHITECTURE.md` §728.
-
-| | |
-|---|---|
-| fait | sa réponse, *« Oui ils doivent rester pâle »* : l'exemple d'une case vide du devis et de la facture reprend le gris qu'il a ailleurs (`--atlas-exemple`, `--atlas-exempleDoux` de `variablesCharte`, `colors.exemple`), et la règle qui le passait à l'encre en italique est retirée. Suite du lot jouée, rouge sur l'ancien code puis verte |
-| joué | la batterie commune du 20 décembre, sur son « Je veux une batterie » : verte, 742 suites base, 262 suites navigateur ; le lot est sur `main` |
 
 ## ⏳ LE DEVIS ET LA FACTURE S'ÉCRIVENT À L'ENCRE (17 décembre 2026) : BATTERIE JOUÉE, POUSSÉ SUR `main` ; DES QUESTIONS À LUI
 
@@ -308,21 +300,6 @@ que eux »*. Le détail, les sources et le plan en huit points :
 | ouvert, préexistant | la phrase sous la signature (« Signé en ligne par … ») et `ecrireCentre` se mesurent AVANT `surLePapier` (`document-commun.ts`) : avec 1.17.1, un nom de signataire hors WinAnsi (« Wąs ») faisait tomber le PDF du devis signé ; avec la reprise, il sort, centré à la largeur d'un « ? » près. Racine : mesurer le texte assaini. Hors de ce lot |
 | ouvert, préexistant | `refusDuPdfDepose` compte les pages hors de son `try` : un PDF qui s'ouvre sans arbre de pages lève au lieu d'être refusé, avec l'ancienne bibliothèque comme avec la nouvelle. Hors de ce lot |
 
-## UN PRIX NÉGATIF EST REFUSÉ, ET NE RESTE PAS À L'ÉCRAN : DEVIS, DICTÉE, ÉCRAN PRIX (17 décembre 2026) : CODÉ, BATTERIE VERTE, SUR `main` (20 décembre 2026)
-
-`ARCHITECTURE.md` §729, `docs/lot-prix-negatif-devis.md`.
-
-| | |
-|---|---|
-| fait | le dépôt du devis refuse un nombre de ligne par `NombreDeLigneRefuseError` (la phrase, et ce que la ligne garde) au lieu d'un refus de droit sans phrase ; `majLigneAction` le rend en valeur ; l'écran du devis dit le refus sous la ligne et remet la case, l'ancien prix barré et le fournisseur sur la base ; une seule phrase pour le devis et la facture (`lireLeNombreTape`), une seule écriture des cases (`src/lib/cases-de-ligne.ts`, qui remplace `commeALEcran`, `enCases` et quatre copies) ; une retouche dictée négative ou démesurée n'est plus proposée (`montantDicte`) ; l'écran Prix ne garde plus le montant refusé dans sa case |
-| fait, sur la revue des oublis | un chiffre refusé ne fait plus naître la ligne ouverte d'un devis ou d'une facture vide (`refusDeLaLigneOuverte`) : « -50 » tapé en premier y laissait une ligne vide en base, celle qui fait perdre une dictée et part chez le client à 0,00 € ; une retouche dictée fabriquée à prix négatif arrête les retouches au lieu de passer en silence à la suivante ; la dernière copie de `ligneEnCases` (la main d'œuvre posée sur la facture) |
-| joué | rouge d'abord au navigateur (`test-devis-a-la-main-e2e`, `test-case-du-prix-e2e`), puis vert ; 75 suites base qui emploient le code touché, vertes ; les suites navigateur du devis, de la facture et de l'écran Prix (le document, §4) |
-| joué | la batterie entière (niveau 3, l'argent), sur son « oui » du 20 décembre : verte, avec les acomptes et la photo d'un devis (`docs/lot-batterie-commune-20-decembre.md`) |
-| corrigé le 19 décembre 2026 (`docs/lot-petits-defauts.md`) : l'écran Prix lit par `lireLeNombreTape` et dit « ne se tape pas en négatif » ; la troisième décimale garde son refus et sa phrase | ~~l'écran Prix dit d'un négatif « « -50 » n'est pas un montant. » (`montantEcrivable`), le devis et la facture « ne se tape pas en négatif » : unir les deux lectures changerait aussi le refus de la troisième décimale, qu'il n'a pas demandé. La case, elle, reprend la ligne pour tout refus sur les trois écrans, troisième décimale comprise : la phrase cite ce qu'il a tapé~~ |
-| corrigé le 19 décembre 2026 (`docs/lot-petits-defauts.md`) : la sortie d'une case n'envoie qu'elle-même, et « abc » dans le prix d'une ligne enregistrée ne s'écrit plus 0 € en silence | ~~une description quittée avant la réponse à un prix refusé repart avec ce prix : chaque sortie de case envoie la ligne entière, bâtie sur l'état du moment (`DevisCompletClient.tsx`, `persisterLigne`). Toute la ligne est refusée, et la description reste à l'écran sans être en base jusqu'à l'écriture suivante. Lu dans le code, pas joué. La racine : n'envoyer que la case quittée~~ |
-| corrigé le 19 décembre 2026 (`docs/lot-petits-defauts.md`) : les questions de la ligne ouverte ne valent que tant qu'elle n'est pas née, sur le devis et sur la facture ; sa description effacée s'écrit aussi | ~~la ligne ouverte déjà en base, sans description ni prix lisible : « abc » tapé dans son prix n'écrit rien et ne dit rien (`ligneOuverteAEcrire`), comme avant ce lot. Un négatif y est bien refusé par le dépôt~~ |
-| corrigé le 19 décembre 2026, sur sa demande « corrige les défauts avant de lancer des batteries » (`docs/lot-petits-defauts.md`) : « 1 ligne lue, 1 reconnue », « 1 ligne », « pour 1 voie », par la règle d'accord unique (`src/lib/accord.ts`) | ~~trois écrans écrivent encore « 1 …s » dans un cas réel : l'arrosage depuis un devis d'une ligne (« 1 lignes lues, 1 reconnues », `src/app/paysage/arrosage/DepuisUnDevis.tsx:175`), l'aperçu du fichier des écritures d'une ligne (« 1 lignes », `src/app/termines/comptable/apercu/ApercuDuDossier.tsx:180`), une nourrice d'une voie (« pour 1 voies », `src/app/paysage/arrosage/NourriceEclatee.tsx:90`, cas réel pas vérifié). Trouvés par `git grep -nE '[^$]\{[^{}]*\.length[^{}]*\} [a-zà-ü]+s\b' -- 'src/*.tsx'`~~ |
-
 ## ✅ LE MÊME PRIX NÉGATIF SUR D'AUTRES ÉCRANS (17 décembre 2026) : CORRIGÉ LE SOIR MÊME, BATTERIE VERTE, SUR `main` (20 décembre 2026)
 
 `ARCHITECTURE.md` §730, `docs/lot-prix-negatif-autres-ecrans.md`. Sa demande : *« Corrige ça : Huit autres écrans acceptent encore un prix négatif. Le pire : un achat de TVA s'enregistre à -50 €. »* Les huit écrans ci-dessous refusent « -50 » par une seule lecture (`lireLeNombreTape`, `lireUnMontantTape`), disent pourquoi, et n'effacent plus rien. La batterie entière (niveau 3, l'argent) : jouée le 20 décembre avec le lot du devis et le crayon, verte.
@@ -381,7 +358,7 @@ Vu pendant le lot « aucun oubli » (`docs/lot-aucun-oubli.md`, ce qui reste ouv
 | le doublon | `aplatir` vit en trois copies (`grep -ln "function aplatir" scripts/*.mjs` : rappel-arrosage, rappel-panne, rappel-racine), et `test-pas-de-doublon.ts` ne lit que `src/` |
 | à faire | une seule `aplatir` qui ramène ’ à ', employée par les trois rappels ; un cas ’ dans chacune de leurs suites, rouge d'abord |
 
-## QU'AUCUNE CORRECTION NE REPARTE AVEC UN OUBLI (17 décembre 2026) : FAIT
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] QU'AUCUNE CORRECTION NE REPARTE AVEC UN OUBLI (17 décembre 2026) : FAIT
 
 `docs/lot-aucun-oubli.md`, `ARCHITECTURE.md` §723.
 
@@ -391,45 +368,13 @@ Vu pendant le lot « aucun oubli » (`docs/lot-aucun-oubli.md`, ce qui reste ouv
 | à suivre | la mesure, sur trois lots : `grep -H "trouvé par le patron après livraison" docs/lot-*.md`. Si elle ne tombe pas à zéro, le lui dire |
 | limite | le garde lit l'arbre, pas le commit : un document écrit et non commité compte, et ne partirait pas avec la poussée. La même limite vaut pour le code, dont le niveau se mesure aussi dans l'arbre. À trancher si elle mord : refuser une poussée dont l'arbre n'est pas propre |
 
-## LA PAGE DU LOGO : UNE IMAGE LUE AU BON OCTET, UN TEXTE QUI NE FAIT PLUS TOMBER LE SERVEUR (17 décembre 2026) : BATTERIE VERTE, SUR `main`
-
-`ARCHITECTURE.md` §721 et §722, `docs/lot-page-du-logo.md`.
-
-| | |
-|---|---|
-| ~~à jouer~~ | **jouée le 17 décembre 2026** (niveau 3 : la porte des images atteint 112 points d'entrée) : 726 sur 726 suites base, 253 sur 253 navigateur, connexion derrière un proxy, aucun rouge |
-| fait | les refus d'une image du logo se journalisent ; une seule porte vers le PDF (`embarquerImage`), rouge d'abord (`test-image-du-pdf`) ; le texte ne se compose plus au serveur (`useTexteALEcran`, `useSurLeClient`), rouge d'abord dans `test-placer-mon-logo-e2e` |
-
-## LE DEVIS OUVERT SUIT CE QUI S'ÉCRIT AILLEURS : LE CLIENT, L'ADRESSE DU CHANTIER, L'ÉMETTEUR (17 décembre 2026) : BATTERIE VERTE, SUR `main`
-
-`ARCHITECTURE.md` §720, `docs/lot-devis-ouvert-suit-la-base.md`.
-
-| | |
-|---|---|
-| ~~à jouer~~ | **jouée le 17 décembre 2026**, après celle de la session 7 (sa consigne) : 725 sur 725 suites base, 253 sur 253 navigateur, connexion derrière un proxy, aucun rouge |
-| fait | `useSuitLeServeur` et `recalerSurLaBase` : les lignes, le client, l'adresse du chantier et l'émetteur suivent chaque rendu du serveur ; rouge d'abord (`test-devis-ouvert-suit-la-base-e2e`), et la perte prouvée : sa case touchée réécrivait l'ancienne valeur en base |
-| les autres écrans | le planning (`absencesRendues`) et les écrans qui sèment un état depuis le serveur ne sont pas passés au crochet : chacun avec un test rouge d'abord, s'il s'y trouve une écriture faite ailleurs pendant qu'il est ouvert |
-
-## ⏳ SES QUATRE POINTS DU 16 DÉCEMBRE 2026 : BATTERIE VERTE, SUR `main`
-
-`ARCHITECTURE.md` §717 à §719, `docs/lot-quatre-points.md`.
-
-| | |
-|---|---|
-| ~~à jouer~~ | **jouée le 17 décembre 2026**, une seule pour les quatre points : 725 sur 725 suites base, 251 sur 252 navigateur, connexion derrière un proxy. Le rouge, `test-placer-mon-logo-e2e`, est celui de l'entrée ci-dessous : vert rejoué sur `main` puis sur le lot (`verifier-rouge-prealable.ts`), même sort des deux côtés |
-| point 1 | toute écriture se déclare (`declarerLEcriture`), contrôle sur tous les fichiers d'action (§717) |
-| point 2 | la marge et les gars du partenaire après la dictée, mêmes pièces que la feuille (§719) |
-| point 3 | la ligne reprise par l'assistant entre à l'écran du devis ouvert (`recalerLesLignes`, §718) |
-| ~~même défaut, reste de l'écran du devis~~ | **codé le 17 décembre 2026** (§720, l'entrée ci-dessus) |
-| point 4, non reproduit | `test-telecharger-document-e2e` rejoué 70 fois le 17 décembre (20 au calme, 20 sous charge, 30 trois à la fois) : 0 rouge. Rien n'est corrigé. Hypothèse (confiance moyenne) : le test lit « Un instant… » une seule fois, à l'instant du fichier parti, sans attendre. S'il retombe : garder son journal entier, le rejouer seul, puis rouge d'abord |
-
-## ⏳ LE DEVIS REVIENT DE L'APERÇU TEL QU'IL L'A LAISSÉ (16 décembre 2026) : CODÉ, DEUX BATTERIES JOUÉES, SUR `main` ; RESTE LE MÊME DÉFAUT AILLEURS
+## ⏳ LE DEVIS REVIENT DE L'APERÇU TEL QU'IL L'A LAISSÉ (16 décembre 2026) : SUR `main`, LE MÊME DÉFAUT AILLEURS CORRIGÉ ; RESTE SON ESSAI SUR IPHONE
 
 `ARCHITECTURE.md` §712 et §713, `docs/lot-devis-retour-apres-apercu.md`, `docs/lot-facture-et-ligne-perdue.md`.
 
 | | |
 |---|---|
-| à jouer | `npm run verifier:avant-livraison` (niveau 3, devis et argent), une fois pour ce lot, le lot TVA ci-dessous et celui de la facture, puis `main` |
+| ~~à jouer~~ | ~~`npm run verifier:avant-livraison` (niveau 3, devis et argent), une fois pour ce lot, le lot TVA ci-dessous et celui de la facture, puis `main`~~ : sur `main` depuis le 16 décembre 2026 ; des batteries entières ont tourné vertes sur `main` depuis, la dernière le 24 décembre (`docs/lot-ecrans-sans-ceremonie.md:115`) |
 | ~~même défaut, autre écran~~ | ~~la facture~~ : **corrigé le 16 décembre** (§713), six rouges sur six sur le code d'avant, dont trois pertes en base |
 | ~~même défaut, autre porte~~ | ~~l'envoi du devis~~ : **corrigé le 16 décembre** (§713) |
 | ~~même défaut, ailleurs~~ | **corrigé le 17 décembre** (§717, son point 1). ~~397 actions serveur dans l'appli ; 151 vivent dans des fichiers qui ne déclarent rien (planning, réglages, catalogue…), et l'assistant applique ses propositions sans déclarer (`appliquerPropositionsAction`, son `router.refresh()` ne relit que l'écran courant). Un retour vers une page déjà vue peut la montrer d'avant. À traiter fichier par fichier, avec une suite au doigt par écran qui lit son état une fois~~ |
@@ -439,52 +384,26 @@ Vu pendant le lot « aucun oubli » (`docs/lot-aucun-oubli.md`, ce qui reste ouv
 | ~~à jouer, sur son « oui »~~ | ~~une 2ᵉ batterie~~ : **jouée le 16 décembre au soir** : 721 sur 721 suites base, 248 sur 249 navigateur, connexion derrière un proxy. Le rouge, `test-placer-mon-logo-e2e`, est celui de l'entrée ci-dessous : vert rejoué sur `main` puis sur le lot (`verifier-rouge-prealable.ts`) |
 | non reproduit | `test-telecharger-document-e2e` rouge une fois sur sept le 16 décembre ; rejoué 70 fois le 17 décembre sans tomber : voir l'entrée de ses quatre points, en tête |
 
-## ⏳ TOUTE SA MAIN D'ŒUVRE S'ADDITIONNE, SUR UNE SEULE LIGNE (25 décembre 2026) : CODÉ, PAS SUR `main`
+## ⏳ TOUTE SA MAIN D'ŒUVRE S'ADDITIONNE, SUR UNE SEULE LIGNE (25 décembre 2026) : SUR `main`, BATTERIE COMMUNE ; UNE QUESTION À LUI
 
 `ARCHITECTURE.md` §769, `docs/lot-main-oeuvre-s-additionne.md`.
 
 | | |
 |---|---|
-| à jouer | `npm run verifier:avant-livraison` (niveau 3, devis et argent), sur son oui, puis `main` |
+| ~~à jouer~~ | ~~`npm run verifier:avant-livraison` (niveau 3, devis et argent), sur son oui, puis `main`~~ : sur `main` le 25 décembre 2026 (`f06f992`), par la batterie commune des trois lots (`docs/lot-glisser-sans-gel.md`) |
 | à lui demander | un devis d'avant qui porte déjà deux lignes de main d'œuvre (sa capture du 25) : ce qui s'ajoute va sur la première, la seconde reste. Les regrouper d'office toucherait ses devis existants ; à lui de dire si l'appui « Ajouter » doit aussi fondre les autres lignes de main d'œuvre de la même TVA |
 
-## ⏳ LE DEVIS : TVA ET MAIN D'ŒUVRE DES PARTENAIRES (16 décembre 2026) : CODÉ, DANS LA BATTERIE DES TROIS LOTS
+## ⏳ LE DEVIS : TVA ET MAIN D'ŒUVRE DES PARTENAIRES (16 décembre 2026) : SUR `main` ; UNE QUESTION À LUI
 
 `ARCHITECTURE.md` §711, `docs/lot-devis-tva-et-main-d-oeuvre.md`.
 
 | | |
 |---|---|
-| à jouer | `npm run verifier:avant-livraison` (niveau 3, devis et argent), la batterie des trois lots, puis `main` |
+| ~~à jouer~~ | ~~`npm run verifier:avant-livraison` (niveau 3, devis et argent), la batterie des trois lots, puis `main`~~ : sur `main` depuis le 16 décembre 2026 (`3f30c0beb`) ; des batteries entières ont tourné vertes sur `main` depuis, la dernière le 24 décembre (`docs/lot-ecrans-sans-ceremonie.md:115`) |
 | ~~non reproduit~~ | ~~sa ligne supprimée après « Ajouter une TVA » à 10 %~~ : **reproduite le 16 décembre** (§713) : une ligne écrite, l'aperçu, retour, puis la TVA, et la ligne disparaissait de l'écran (la base la gardait). Tenu par `test-devis-retour-apres-apercu-e2e.ts`. À lui confirmer : était-il passé par l'aperçu entre la ligne et la TVA ? |
 | à lui demander | la marge tapée dans la feuille doit-elle devenir sa marge de main d'œuvre quand il n'en a aucune ? (aujourd'hui, elle ne vaut que pour la ligne) |
 | ~~à lui montrer~~ | ~~sur un iPhone, le total d'un partenaire au temps passe sous le bouton~~ : **corrigé le 16 décembre au soir**, sur sa demande (*« ça doit s'afficher »*) : le cadré du calcul colle au-dessus du pied quand la feuille défile (§711) |
 | ~~même défaut, autre porte~~ | **corrigé le 17 décembre** (§719, son point 2) : ~~la main d'œuvre d'un partenaire proposée après la dictée (`MainOeuvreDeLaDictee.tsx`) n'a ni la case de marge ni le compteur~~ |
-
-## ~~`test-placer-mon-logo-e2e` ROUGIT QUAND LES SUITES BASE ONT TOURNÉ JUSTE AVANT (16 décembre 2026) : CAUSE NON TROUVÉE~~ CAUSE TROUVÉE ET CORRIGÉE LE 17 DÉCEMBRE 2026 (`ARCHITECTURE.md` §721)
-
-**La cause**, donnée par les refus rendus bavards au premier rouge suivant : « illisible par le lecteur du PDF ». pdf-lib lit un JPEG depuis le début de son bloc de mémoire ; une petite photo, rangée par Node dans sa réserve commune, y commence n'importe où. Le hasard venait de là, pas des suites base. Corrigé par une seule porte, `embarquerImage`, tenue par `scripts/test-image-du-pdf.ts`. L'historique ci-dessous reste, pour la méthode.
-
-Le cas « une photo couchée par son téléphone se range debout » tombe sur « la photo n'a pas été rangée pour le fond » : `changerFondAction` n'a rien écrit. Mesuré sur le lot des corrections à la racine, qui ne touche rien de cet écran :
-
-| Ce qui a tourné avant elle | Elle |
-|---|---|
-| suites base, puis 126 suites navigateur (rattrapage) | rouge |
-| suites base seules, puis elle (rattrapage) | rouge |
-| rien (`npm run test:e2e -- --seulement placer-mon-logo`) | verte |
-| rien, sur `main` puis sur le lot (`verifier-rouge-prealable.ts`) | verte des deux côtés |
-| rien (rattrapage sans suites base) | verte |
-| suites base, puis les 249 suites navigateur (batterie du lot devis, 16 décembre au soir) | rouge, même message |
-| suites base, puis les 252 suites navigateur (batterie des quatre points, 17 décembre, vers 2 h UTC) | rouge, même message ; seule sur `main` puis sur le lot : verte des deux côtés |
-
-**Ce que le journal du serveur a dit le 17 décembre**, lu après la batterie des quatre points : aucune ligne « Enregistrement de l'image du fond impossible », donc l'action n'a pas levé. Une photo de « logo d'entreprise » a été nettoyée à 02:17:23 UTC, seul bloc retiré `APP2` ; la photo couchée est le seul JPEG que cette suite envoie. Si c'était elle (probable, pas prouvé : le journal de la suite n'a pas d'heure), elle est arrivée sans `APP1`, donc déjà repeinte debout par l'écran (`logoPret`). Si l'action a refusé, c'est par un des retours muets d'`imageRecue` (la limite de téléversement, la photo couchée, l'image illisible), qui ne journalisent rien. **Prochain geste, avant toute hypothèse** : rendre ces trois refus bavards (`AGENTS.md`), puis rejouer `npm test` et cette suite seule.
-
-Les entreprises de démonstration changent d'identifiant à chaque amorçage, et la limite de téléversement compte par minute : ce n'est donc pas elle. Le refus de l'action se journalise (`logger.error`, « Enregistrement de l'image du fond impossible ») dans `/tmp/atlas-serveur-e2e.log`, réécrit à chaque serveur : **pour le trouver, rejouer `npm test` puis cette suite seule, et lire ce journal avant tout autre serveur.** Une batterie entière joue les suites base avant les suites navigateur : elle la verra rougir.
-
-## ~~⏳ `test-dossiers-comptables-e2e` ROUGIT ENTRE MINUIT ET UNE HEURE À PARIS (vu le 16 décembre 2026 à 23 h 27 UTC)~~ CORRIGÉ LES 19 ET 20 DÉCEMBRE 2026
-
-**Corrigé** (`docs/lot-petits-defauts.md`) : la suite compte ses jours par `jourDuPatron` (`scripts/_jour-e2e.ts`), avec dix autres le 19 décembre ; le 20, les « vingt-deux autres » ont été relues : dix-sept suites et scripts comptaient encore un jour depuis l'instant, en temps universel, et passent par le jour du patron. `scripts/test-jour-du-patron.ts` compte désormais une à une les coupes en UTC des scripts comme celles de `src`.
-
-Le cas « arrêté au jour même, rien ne s'arrête avant demain » attend « Prochain dossier à partir du 17 décembre » et l'écran dit « Dossier en cours depuis le 17 décembre 2026 ». La suite compte ses jours en UTC (`jour()`, `setUTCDate`, ligne 62) ; le produit compte au jour de Paris. Entre minuit et une heure à Paris (deux l'été), « aujourd'hui » n'est pas le même jour des deux côtés. Le produit a raison ; c'est la suite qui se trompe de jour, comme `test-fermeture-compte-db` corrigée le 16 décembre. Hors du lot qui l'a vue (vague 1 argent), donc pas touchée. **À corriger dans la suite seule** : dater ses jours par `jourIso` (`src/lib/jour.ts`). Test rouge d'abord, sous une horloge posée à 23 h 55 UTC. Vingt-deux autres suites navigateur emploient `setUTCDate` : les relire du même œil. **Revu le 17 décembre 2026 à 23 h 05 UTC**, même cas, même message (« … à partir du 18 décembre »), pendant les suites du lot du prix négatif, qui ne touche pas aux dossiers.
 
 ## ⏳ BILAN DE LA PRODUCTION SCALEWAY (16 décembre 2026) : CE QUI ATTEND SA DÉCISION OU SON GESTE
 
@@ -502,10 +421,6 @@ Sa demande : *« fais un check-up complet de l'application »*, après le ticket
 | 8 | **`AUTH_URL` absent en production** : Auth.js prend son adresse dans l'en-tête de l'hôte transmis (`AUTH_TRUST_HOST=true`), l'appli dans `ATLAS_URL_PUBLIQUE` | lui, sur Scaleway, après vérification | à poser égale à `ATLAS_URL_PUBLIQUE` ; pas posé d'ici : une connexion cassée en production se répare mal depuis un téléphone. Vérifier d'abord qu'il n'ouvre Cause que par `app.cause.fr` |
 | 9 | **Les gardes d'écran laissent passer sur une panne de base** (`garderLaPage`, `garde-etapes-du-compte.ts`) | à trancher | choix écrit (« une base muette ne ferme pas l'application à ceux qui sont déjà entrés ») ; l'écran relit la base derrière et tombe s'il ne l'a pas. Aucune porte trouvée par l'audit |
 | 10 | Dix scripts de suites recopient l'adresse du super-utilisateur au lieu de lire `ATLAS_BASE_SUPER` | Claude | trouvé en corrigeant `test-personne-db` ; même défaut que celui qui rougissait en CI |
-
-## ✅ LA PRODUCTION NE RECEVAIT PLUS RIEN DEPUIS LE 15 DÉCEMBRE, 17 h 47 (relevé le 16 décembre 2026) : CORRIGÉ, DÉPLOYÉ, CONSTATÉ
-
-Chaque déploiement Scaleway depuis `adf5f38` (le correctif des types périmés, `ARCHITECTURE.md` §701) tombe à la bascule : le conteneur s'arrête au démarrage sur `Cannot find module './scripts/_types-perimes'`. `next.config.ts` l'importe, et l'image finale du `Dockerfile` ne copie pas `scripts/`. La remise de l'image d'avant marche : `app.cause.fr` sert donc encore `695406f` (15 décembre, 17 h 43), et rien de ce qui est sur `main` depuis ne lui arrive. **Corrigé le 16 décembre**, sur son « oui » : le `Dockerfile` recopie le fichier, et `scripts/test-image-complete.ts` réclame tout ce que le démarrage d'une image lit en source (rouge sur le `Dockerfile` d'avant, `ARCHITECTURE.md` §706). Batterie complète le 16 décembre, sur son « oui » ; ses trois rouges (Types, Construction, donc navigateur) venaient d'une planche de `main` (`rendre.mts` importait `devis.ts` avec son extension), corrigée à part sur `main`. Rejoués ensuite : Types, Lint, Construction, 717 sur 717 suites base, 245 sur 246 navigateur ; le seul rouge, `test-le-client-s-est-trompe-e2e`, rougit de même sur `main` seul (entrée plus bas). **Constaté** : le déploiement de `b29caf1` vert de bout en bout, et `app.cause.fr/api/health/banc` dit « Version exécutée 16/12/2026 13:59, b29caf1bd918, main ».
 
 ## ⏳ DOUBLONS ET RUSTINES DANS TOUTE L'APPLI (16 décembre 2026) : CONTRÔLE POSÉ, VAGUES 1 ET 2 (ARGENT) SUR `main`, LA SUITE : LE CAS 5
 
@@ -612,14 +527,6 @@ Règles pures dans la relecture (`lireReponseAllure`), plus la consigne. **Nivea
 
 **Les crédits OpenAI de l'agent sont épuisés** (« You have no credits remaining », 473 lectures du banc, revérifié en fin de journée). Si sa clé d'appli est du même compte, sa dictée est refusée jusqu'à la recharge (transcription par OpenAI dès qu'une clé OpenAI existe, `src/server/env.ts`). Non vérifié : son solde se lit sur la page « Billing » de son compte OpenAI, et il est commun à toutes les clés de l'organisation. **`npm run verifier:ia -- --reseau` ne le voit pas** (je l'avais conseillé, à tort) : pour la transcription, il ne demande que `/v1/models`, qui répond 200 sans crédit (vérifié avec la clé de l'agent, compte vide). ~~À corriger dans `scripts/verifier-ia.ts` (un appel qui consomme, le plus petit possible, et `insufficient_quota` dit en clair), niveau 2, lot à part.~~ **Fait le même jour** (`70cc32b23`) : le contrôle demande une réponse au fournisseur de l'appli, qui consomme, et lit son refus comme l'appli.
 
-## ✅ `test-agent-gestes` EST AU PLAFOND DU LIMITEUR (17 décembre 2026) : CORRIGÉ PAR LA BATTERIE COMMUNE DU 20 DÉCEMBRE
-
-Trouvé en y ajoutant un cas : la suite confirme trente propositions par minute sur la même entreprise, et `LIMITES.confirmationProposition` en permet trente. Une de plus et un test VOISIN rougit sur « Trop de tentatives », sans rien dire de la cause. **Arrivé le 20 décembre** : le lot du prix négatif (le tarif négatif) et celui de la photo (les moyens de paiement) y ajoutaient chacun un cas, et ensemble ils faisaient trente et une ; « Composer la fiche d'entretien » rougissait. **Corrigé** : chaque cas prend un limiteur neuf (`_forcerMagasinPourTests`, dans `test()` de la suite), le budget se compte par cas ; le seuil garde ses propres suites. `docs/lot-batterie-commune-20-decembre.md`.
-
-## ✅ L'ÉCRAN DE L'ALLURE NE DIT PLUS « ÉMETTEUR », QUE LE DEVIS N'IMPRIME PLUS (17 décembre 2026) : CORRIGÉ, DANS LE LOT DE LA PHOTO
-
-Vu avec `npm run voir -- /reglages/documents/allure --large`, après le lot de la photo. L'aide de la couleur d'accent disait *« Les intitulés « Émetteur » et « Client », et la remise quand il y en a une. »* (`src/app/reglages/documents/allure/AllureClient.tsx:548`), et l'aperçu écrivait « ÉMETTEUR et CLIENT » (`src/app/reglages/documents/pieces.tsx:431`). Le devis n'imprime plus « ÉMETTEUR » depuis le 25 août 2026 (`document-commun.ts:1704`) ; l'accent y écrit « CLIENT », « LIEU DES TRAVAUX », la remise et le tampon (`titrePartie`). **Corrigé sur son « Fait les corrections »** : l'aide dit « Les intitulés « Client » et « Lieu des travaux », et la remise quand il y en a une. », l'aperçu « CLIENT et LIEU DES TRAVAUX », aux mêmes places. Regardé avec `npm run voir -- /reglages/documents/allure --large` ; les 9 suites navigateur qui ouvrent `/reglages/documents` sont vertes.
-
 ## ✅ LE FOND, SUR QUELLES PAGES (16 décembre 2026) : SUR `main`, BATTERIE VERTE SAUF UN ROUGE DE `main`
 
 Sa demande : *« pour le fond de page, il s'affiche sur toutes les pages ; il faut pouvoir mettre un bouton on off pour sélectionner si on a envie qu'il s'affiche seulement sur les pages du devis ou notes et condition etc. »* Elle revient sur « décidé sans lui » du 8 décembre (le fond sur CHAQUE page, plus bas dans ce fichier). Sa réponse à la planche `appli/soignee/fond-sur-quelles-pages.html` : *« Très bien la planche ensuite fais une batterie de teste avec plusieurs type de logo corrige chaque étape »*.
@@ -669,14 +576,6 @@ Restés ouverts, hors de ce lot :
 - ~~**le téléphone de l'hébergeur** dans les conditions générales (« [À COMPLÉTER] », version 6).~~ **Fait le 15 décembre 2026**, sur sa décision : version 7, la ligne telle que Scaleway la publie (nom, adresse, RCS), Scaleway ne publiant aucun téléphone. En vigueur le 15 janvier 2027 ;
 - **le contrat de sous-traitance des données** reste à faire rédiger : la fiche `atlas-securite` ne dit que ce qui est écrit ;
 - ~~**« Ajouter sans son accord »** : la fiche ne disait pas ce que la loi en dit.~~ **Écrit le 15 décembre 2026**, sur son « oui » : article L221-25, relu sur service-public.gouv.fr (F10485).
-
-## ⏳ CHEZ LUI : SA CONSTRUCTION REPASSE-T-ELLE ? (15 décembre 2026)
-
-Le correctif des types périmés (`ARCHITECTURE.md` §701) est éprouvé ici, pas chez lui. Après le premier allumage qui le récupère, lire sa fiche (la fiche GitHub au titre fixe de `scripts/rapporter-espace.mjs`) : « Code SERVI » doit rejoindre « Code récupéré », sans « LA CONSTRUCTION A ÉCHOUÉ ». Si elle échoue encore, la fin de son journal dit pourquoi, et ce n'était pas (ou pas seulement) cette panne.
-
-## ✅ UN PRIX DE HAIE PAR ESSENCE, ET UNE TÂCHE INCONNUE DEVENUE TARIF (15 décembre 2026) : SUR `main`, BATTERIE VERTE
-
-`ARCHITECTURE.md` §691 et §692, migration 0233. Une seule batterie pour les deux lots, sur son « oui » : batterie complète verte le 15 décembre (708 sur 708 suites base, 244 sur 244 navigateur, connexion derrière un proxy), puis la rencontre avec `main` verte (125 sur 125). Écrans regardés : son geste joué au navigateur (« Pose de pavé, 30 m² à 50 € » crée le tarif à 50 € le m², visible dans Mes tarifs) ; Mes prix montre les essences sous le prix général.
 
 ## ✅ LE CANAL WHATSAPP (15 décembre 2026) : SUR `main`, BATTERIE VERTE
 
@@ -728,14 +627,6 @@ puis interroger l'adresse. La racine reste à trouver (rendre ces mesures
 indépendantes de la vitesse de la machine) ; rien n'y a été touché, c'est
 hors du lot qui l'a relevé.
 
-## ⏳ TROIS IMPORTS MORTS DANS `src/server/pdf/document-commun.ts` : RETIRÉS DANS LE LOT DE LA PHOTO, BATTERIE VERTE, SUR `main` (20 décembre 2026)
-
-`lignesParBloc`, `tauxLisible` et `totauxAvecReduction` y sont importés de
-`src/lib/reduction-devis.ts` et jamais employés (le lint le dit). Les retirer ne
-change rien à l'exécution, mais le fichier atteint 112 points d'entrée : niveau
-3, donc la batterie complète, qui attend son « oui ». Les trois fonctions
-restent vivantes ailleurs : seule la ligne d'import part.
-
 ## ⏳ UN PAIEMENT NOTÉ ENTRE PARTOUT : CE QUI RESTE APRÈS LA CORRECTION DU 16 DÉCEMBRE 2026
 
 ~~Un chèque ou un virement noté à la main n'entrait pas dans le FEC~~ (trouvé
@@ -784,11 +675,7 @@ La simulation d'un mois entier (`test-dossier-simule-db.ts`) le tient.
 
 Deux commits de code, niveau 3 (argent, rayon 69) : la page est son dernier devis envoyé (`composerLeDevisAPlacer`), et elle ne s'affiche plus noire (pdf.js reçoit un contexte transparent). Planche publiée à part : `appli/soignee/logo-sur-le-vrai-devis.html`. **Reste** : sa réponse à la planche, puis la batterie, puis `main`. **Point ouvert à lui soumettre** : le dernier devis envoyé garde l'en-tête du jour où il est parti (nom, mentions) ; s'il a changé son identité depuis, l'en-tête de la page diffère un peu de celui du prochain devis.
 
-## ⏳ LA DURÉE PAR DEMI-JOURNÉE : CODÉE LE 9 DÉCEMBRE 2026, LA BATTERIE ATTEND SON « OUI »
-
-Sa demande : *« on peut choisir qu'une demi-journée ou 1 journée, faut pouvoir choisir par demi-journée pour avoir 1,5 journée ou 2,5 journée »*. Codé sur `claude/bold-davinci-ak7p4u` : la molette `DUREES` propose chaque demi-journée, `ditLaDuree` dit « 2 jours et demi », et le compteur de la feuille « Main d'œuvre » (`DUREES_MAIN_OEUVRE`) n'est plus une recopie : il se déduit de `DUREES` (sa réponse « Corrige tout »). Suites pures vertes, `tsc` vert. **Reste :** son « oui », `npm run verifier:avant-livraison` (niveau 3), regarder l'écran d'envoi et la feuille (`npm run voir`), puis `main`.
-
-## ⏳ LE DEVIS DE DICTÉE VIDÉ SE REMPLISSAIT TOUT SEUL : CORRIGÉ ET PROUVÉ LE 9 DÉCEMBRE 2026, LA BATTERIE ATTEND SON « OUI »
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] ⏳ LE DEVIS DE DICTÉE VIDÉ SE REMPLISSAIT TOUT SEUL : CORRIGÉ ET PROUVÉ LE 9 DÉCEMBRE 2026, LA BATTERIE ATTEND SON « OUI »
 
 Sa phrase : *« j'ai écrit un devis par la dictée, j'ai supprimé des cases, j'en ai écrit des nouvelles et lorsque j'ai cliqué sur aperçu puis retour ça m'a remis mes anciennes lignes et supprimé mes nouvelles »*, puis : *« ça a re supprimé »*.
 
@@ -812,7 +699,7 @@ Sa demande : *« pouvoir importer en PDF et pouvoir aller dans Fichiers, même p
 - le croquis d'arrosage (`ArrosageClient.tsx`) : un plan d'architecte en PDF. Sous `.claude/rules/arrosage.md`, à décider avec lui ;
 - le fond du croquis de la fiche de sécurité (`FormulaireFicheDeSecurite.tsx`) : `logoPret` sait déjà peindre une page de PDF, le même geste servirait.
 
-## ⏳ LA PAGE INERTE AU RETOUR APRÈS CINQ MINUTES : CODÉE LE 7 DÉCEMBRE 2026, LA BATTERIE ATTEND SON « OUI »
+## ⏳ LA PAGE INERTE AU RETOUR APRÈS CINQ MINUTES (7 décembre 2026) : SUR `main` DEPUIS LE 9 DÉCEMBRE ; À LUI DE DIRE SI ELLE SE FIGE ENCORE
 
 Sa phrase : *« quand je quitte l'appli et que je reviens genre 5-6 minutes après, ma page sur laquelle j'étais est restée ouverte, mais elle devient bloquée, inerte, je peux plus rien faire, comme si elle avait freeze »*. Ses réponses le même soir : iPhone, Cause en icône sur l'écran d'accueil, n'importe quel écran, et *« on peut pas recharger la page sur une appli donc je la ferme et je la rouvre et il faut que je rentre mon mdp à nouveau »*.
 
@@ -823,11 +710,11 @@ Sa phrase : *« quand je quitte l'appli et que je reviens genre 5-6 minutes apr�
 | `router.refresh()` | répond | répond | **mort** | Next recharge la page (son repli « MPA ») |
 | une action serveur dans `startTransition` | répond | **morte** | **mort** | le lien repart |
 
-**Reste, dans l'ordre :** son « oui » pour la batterie (niveau 3, plancher), `npm run verifier:avant-livraison` (dont `test-page-figee-au-retour-e2e`, corrigée le 9 décembre : vue rouge sans la garde, verte avec), puis `main`, puis **lui demander si la page se fige encore**. Pas vérifiable ici : qu'un iPhone guérisse par un chargement entier alors qu'il ne guérissait pas d'une requête. Si elle se fige encore, la cause est plus bas que la page (le réseau du téléphone après la veille) : chercher là, pas dans la garde.
+**Reste :** ~~son « oui » pour la batterie (niveau 3, plancher), `npm run verifier:avant-livraison`, puis `main`~~ (sur `main` depuis le 9 décembre 2026), puis **lui demander si la page se fige encore**. Pas vérifiable ici : qu'un iPhone guérisse par un chargement entier alors qu'il ne guérissait pas d'une requête. Si elle se fige encore, la cause est plus bas que la page (le réseau du téléphone après la veille) : chercher là, pas dans la garde.
 
 **Non couvert, et dit** : une action serveur restée sans réponse (un bouton qui enregistre) n'est pas une navigation, la garde ne la voit pas ; le lien suivant, si.
 
-## ⏳ APRÈS AVOIR FERMÉ L'APPLI D'ÉCRAN D'ACCUEIL, IL RETAPE SON MOT DE PASSE : PARADE CODÉE LE 7 DÉCEMBRE 2026, LA BATTERIE ATTEND SON « OUI »
+## ⏳ APRÈS AVOIR FERMÉ L'APPLI D'ÉCRAN D'ACCUEIL, IL RETAPE SON MOT DE PASSE (7 décembre 2026) : LA PARADE EST SUR `main` DEPUIS LE 9 DÉCEMBRE ; À LUI DE DIRE
 
 Sa phrase, au détour de la page figée : *« je la ferme et je la rouvre et il faut que je rentre mon mdp à nouveau »*. iOS 27.2.1 (sa capture du 7 décembre). **Rien dans Cause n'efface la connexion** (vérifié). **Piste suivie** : iOS 27 retient le cookie de session à l'ouverture de l'icône, puis le rend (`ARCHITECTURE.md` §666). **Parade** : à l'ouverture sans session, la page se redemande une fois (`src/middleware.ts`, `src/lib/lancement-sans-cookie.ts`), sur `main` depuis le 9 décembre, avec la page figée (même sujet : son retour sur l'iPhone). **À lui demander une fois en ligne** : retape-t-il encore son mot de passe ? Si oui, le cookie est vraiment effacé, et la piste WebKit 272325 (navigateur par défaut autre que Safari) revient : lui demander alors son navigateur par défaut et celui qui a posé l'icône. **En attendant** : Face ID (Réglages, Connexion).
 
@@ -845,41 +732,7 @@ Sa phrase : *« quand je clique pour passer de page en page, il y a presque une 
 
 **Chaque écran : MESURÉ le 7 décembre 2026** (`scripts/mesurer-changement-d-ecran.mts`, version bâtie, base de démonstration, quatre tours de cinq onglets). Les liens sont bons (`<Link>`, préchargés, `loading.tsx` à la racine). **Ce qui coûte, ce sont les allers vers la base** : Chantiers 130 par toucher, Terminés 117 à 121, Planning 99, Réglages 60 à 72, Paysage 38 à 42. Base à côté, le toucher prend 80 à 120 ms ; à deux millisecondes par aller (`scripts/relais-latence-base.mjs`, le vrai trajet d'en ligne n'est pas mesurable d'ici), **150 à 370 ms**, Terminés le plus lent. S'y ajoutent en ligne le processeur (0,5 vCPU : `/bienvenue` y prend trois fois le temps d'ici) et le réseau du téléphone : la demi-seconde qu'il ressent. **D'où viennent les allers, sur Chantiers (136)** : vingt appels à `withEntreprise`, chacun ouvre sa transaction et refait la même vérification d'adhésion (`begin`, `set_config`, adhésion, la lecture, `commit` : cinq allers pour une lecture) ; la charte lue sept fois (`lireCharte`, sans `cache()`) ; `getCurrentCtx` deux fois. Après douze secondes sans toucher, jusqu'à dix connexions se rouvrent (pool de `pg`, dix secondes par défaut). **La racine** : une lecture d'écran paie quatre allers de cérémonie, et l'écran en fait vingt. **Ce qui est écarté pour l'instant** : garder en mémoire l'adhésion pour toute la requête, car une action qui change l'abonnement puis relit verrait l'ancien (lecture seule). **Prochain geste, s'il le veut** : regrouper les lectures d'un écran dans une seule transaction, Terminés et Chantiers d'abord, puis remesurer avec le même script.
 
-## ✅ LIER EN UN FORFAIT, SUR LA FACTURE (11 décembre 2026) : CHOISIE (« oui ça me va »), SUR `main`, BATTERIE VERTE
-
-`https://florianmarrins0978-svg.github.io/Atlas-app/soignee/facture-lier-en-forfait.html`. Sa demande : *« on a fait une planche pour ajouter un bouton forfait pour le devis. Et il faudrait aussi qu'il soit pour les factures »* ; sa réponse à la planche : *« Oui ça me vas »*. Codé sur la branche `claude/forfait-sur-la-facture` (`ARCHITECTURE.md` §687) :
-
-| | |
-|---|---|
-| la règle | `forfaitDesLignes`, la même que le devis ; `lireLesLignesDeFactureDuForfait` (`src/lib/lier-en-forfait.ts`), 4 cas de plus dans `test-lier-en-forfait.ts` |
-| la base | migration `0229_lignes_de_facture_du_forfait.sql` (une colonne jsonb nullable, expand seul) ; `lierEnForfaitSurLaFacture`, `delierLeForfaitDeLaFacture` dans `factures.ts` ; suite `test-lier-en-forfait-facture-db.ts` |
-| l'écran | `TravauxSupplementairesClient.tsx`, pièces partagées avec le devis (`src/components/atlas/ChoixDuForfait.tsx`) ; suite `test-lier-en-forfait-facture-e2e.ts` |
-
-Seules les lignes qu'il saisit se lient (les travaux en plus ; toutes sur une facture sans devis), jamais celles du devis. Suite base verte, vue rougir sur deux sabotages (une ligne du devis liée, « Délier » sans décaler la suite). Suites navigateur vertes (facture 7/7, devis 9/9). **Ce qui n'a pas su rougir** : le cas « un prix tapé juste avant de lier » est resté vert sans la file (`aLaSuite`), le serveur local répond trop vite pour que la course arrive ; il tient le résultat, pas la file. Écran regardé au téléphone et sur ordinateur : sur ordinateur le rond couvrait le montant, il se pose au bout de la description comme sur le devis. **Batterie du 11 décembre** : 700/700 suites base, 242/243 navigateur ; le rouge, `test-main-oeuvre-sur-une-ligne-e2e.ts` (la carte de la dictée attendue 60 s, déjà vu au lot de la case du prix), vert deux fois rejoué seul. Document de retour : `docs/lier-en-forfait-facture.md`.
-
-## ✅ LA CASE DU PRIX PLEINE (10 décembre 2026) : CHOISIE (« la B »), SUR `main` LE 11 DÉCEMBRE, BATTERIE VERTE
-
-`https://florianmarrins0978-svg.github.io/Atlas-app/soignee/devis-prix-encadre.html`. Sa remarque : *« sur le prix unitaire hors taxe, souvent les utilisateurs ne savent pas où cliquer, ils cliquent sur celui du dessous parce qu'il est plus foncé »*, pour le devis et pour les travaux ajoutés à la facture. Constaté sur les deux vrais écrans : la case du prix (`ChiffreSaisi`, `src/app/chantiers/[id]/devis-complet/ChampsDuDevis.tsx`) n'a qu'un trait fin de `lineSoft` et un « 0,00 » gris ; le Montant HT dessous est un texte à l'encre. Posée sur les écrans figés (base de démo, sur son « oui » du 10 décembre ; `appli/scripts/devis-prix-encadre/`). A : un cadre d'encre voilée à 38 % ; B : la case pleine `.atlas-case`. L'or au focus dans les deux. Son choix du 11 décembre : *« Je veux la B »*.
-
-**Codée** sur la branche `claude/case-du-prix-pleine` : `ChiffreSaisi` prend `prix`, qui pose `.atlas-case` et son modificateur `.atlas-case-prix` (`globals.css` : la largeur seule, 8,5 rem sur le téléphone, la colonne au-delà). Sur le prix d'une ligne du devis, le montant de la main d'œuvre au forfait (c'est là qu'on tape son prix) et le prix des travaux en plus de la facture. La quantité garde son trait ; une case figée redevient du texte. Suite `test-case-du-prix-pleine-e2e.ts`, verte, et vue rougir sans `prix` sur la facture. Écrans regardés, téléphone et ordinateur. **Niveau 3, batterie du 11 décembre** : 696/696 suites base, 240/241 navigateur ; le rouge, `test-main-oeuvre-sur-une-ligne-e2e.ts` (la carte de la dictée attendue 60 s), est passé vert deux fois rejoué seul, et la case du prix n'est pas sur son chemin. La mémoire rougissait sur un chemin abrégé de ce même TODO, corrigé.
-
-## ✅ LIER DES LIGNES DU DEVIS EN UN FORFAIT : SUR `main` LE 10 DÉCEMBRE 2026, BATTERIE VERTE
-
-Sa planche `https://florianmarrins0978-svg.github.io/Atlas-app/soignee/devis-lier-en-forfait.html`, et son *« ta planche me va, ne me fais pas d'erreur en la codant »*. Codée sur la branche `claude/sharp-cerf-32axrw` ; le détail, ce qui a été fait autrement que la planche et pourquoi, est dans `docs/lier-en-forfait.md` et `ARCHITECTURE.md` §684.
-
-| | |
-|---|---|
-| la règle | `src/lib/lier-en-forfait.ts`, suite `test-lier-en-forfait.ts` (18 cas) |
-| la base | migration `0225_lignes_du_forfait.sql` (une colonne jsonb nullable, expand seul) ; `lierEnForfait`, `delierLeForfait` dans `lignes-prix.ts` ; suite `test-lier-en-forfait-db.ts` (11 cas, vue rougir sur deux sabotages) |
-| l'écran | `DevisCompletClient.tsx` ; suite `test-lier-en-forfait-e2e.ts` (8 cas, par son geste, téléphone 390 × 664) |
-
-**Le devis de dictée vidé qui se refaisait** : corrigé sur `main` par une autre session (`devisAPreparer`, `dejaChiffree`) ; ma correction en double (migration 0226) est retirée. **Revenue le 11 décembre 2026 sous le numéro 0228, à la place de `dejaChiffree`** : l'indice laissait passer les questions passées (§685).
-
-**Batterie verte le 10 décembre 2026**, poussé sur `main`.
-
-**Ce qui n'est pas tenu, et le sait** : un forfait repris par « Dernier devis » sur un autre chantier arrive comme une ligne ordinaire, sans « Délier » (les prestations ne suivent pas non plus une reprise, `reprendreLesLignesPrix`) ; pendant qu'une ligne est liée, sa leçon de prix n'existe plus (elle revient au « Délier »).
-
-## ⏳ LE BOUTON DE LA FEUILLE « MAIN D'ŒUVRE » HORS DE L'ÉCRAN : CORRIGÉ LE 9 DÉCEMBRE 2026, LA BATTERIE ATTEND SON « OUI »
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] ⏳ LE BOUTON DE LA FEUILLE « MAIN D'ŒUVRE » HORS DE L'ÉCRAN : CORRIGÉ LE 9 DÉCEMBRE 2026, LA BATTERIE ATTEND SON « OUI »
 
 Sa plainte, précisée le même jour : *« quand je clique sur Main d'œuvre, la main d'œuvre s'affiche avec les journées, mais je ne peux pas l'ajouter ; pareil avec Mes partenaires ; avant c'était possible »*. **Reproduit** à 390 × 664 (iPhone 13) : le bouton « Ajouter la main d'œuvre » était à 907 px, sous la liste des travaux, et rien ne disait qu'il fallait faire défiler la feuille. Il est désormais collé au bas de ce qui défile (`FeuilleMainDoeuvre.tsx`, `sticky`), avec « Annuler ». Le cas qui le tient : `test-feuille-main-oeuvre-e2e.ts`, « sur un téléphone, le bouton qui ajoute se voit dès l'ouverture », **vu rouge** avant (907 à 959 px, écran de 664), vert après, les douze autres cas verts. **Reste** : la batterie de son niveau, sur son « oui ».
 
@@ -908,7 +761,7 @@ Sa plainte, précisée le même jour : *« quand je clique sur Main d'œuvre, la
 
 **Ce que son choix ouvrira** (niveau 3 : migrations) : l'apprentissage sur le salarié (table `equipes`, sous RLS), son interrupteur sur la ligne d'Équipe et la ligne entière qui ouvre la fiche ; ses jours d'école, des absences d'une nature neuve « École » **comptée travaillée** (le temps au CFA est du temps de travail, article L6222-24 du Code du travail ; même règle que Formation, `nature-absence.ts`), par périodes seulement ; la couleur de chaque apprenti sur le salarié lui-même (table `equipes`), pas une colonne de plus aux couleurs du planning : elles sont autant que d'apprentis ; leur lisibilité éprouvée dans les huit chartes, Nuit et Sylve comprises ; la case partagée en bandes (`MoisCharge.tsx`) ; la case du mois (`MoisCharge.tsx`), la pastille (`PastilleFerie.tsx` en sert de modèle), la légende, la fiche du jour, les cases à cocher (`cocheRefusee`, `equipe-absente.ts`). L'import : un service de lecture sur le modèle de `lire-document-vehicule.ts` (le fournisseur Anthropic lit déjà le PDF comme « document »), une règle pure qui relit sa réponse en périodes et refuse une date impossible, le document gardé à côté de la fiche de Léa ; **pas vérifiable ICI** sans clé ni vrai calendrier de CFA : à éprouver sur son espace, avec le sien.
 
-## LES NOTIFICATIONS SUR LE TÉLÉPHONE, SANS SMS (8 décembre 2026) : SUR `main` LE 9 DÉCEMBRE, BATTERIE VERTE ; ÉCRAN ET IPHONE À REGARDER
+## ⏳ LES NOTIFICATIONS SUR LE TÉLÉPHONE, SANS SMS (8 décembre 2026) : SUR `main`, ESSAYÉES SUR SON IPHONE LE 16 DÉCEMBRE ; RESTENT DEUX CONSTATS CHEZ LUI
 
 **CODÉ LE 9 DÉCEMBRE** sur `claude/magical-cerf-2e30xe`, par-dessus les lots « devis sans date » et « accord avant le délai », sur son *« Très bien, tu peux coder ça, ne lance pas de batterie »* (`ARCHITECTURE.md` §671, retour : `docs/lot-notifications-telephone.md`). **Niveau 3** (migration 0223, un service worker servi à toute l'appli, la page publique du devis) : sur `main` le 9 décembre, après la troisième batterie, verte (`test-notifications-telephone-db` compris). **Pas regardé** : l'écran (`npm run voir -- /reglages/notifications`).
 
@@ -990,21 +843,7 @@ Sa capture : le lien en noir, « Tapez cette adresse e-mail », « : rien » seu
 
 **Trou connu, à corriger** : l'invitation n'applique pas `ouvrableParLeClient` comme le devis. Cause ouvert par la redirection de port (`localhost`) enverrait au comptable un lien mort, et l'invitation serait quand même posée. À faire : refuser avant de poser l'invitation, avec une phrase pour le comptable (celle du devis parle du client) ; la suite navigateur tourne sur `127.0.0.1`, il lui faudra `ATLAS_URL_PUBLIQUE`.
 
-## Le comptable voit le dossier en cours (lot B1, 15 décembre 2026) : codé, deux défauts comptables corrigés, batterie au vert, sur `main`
-
-Sa demande du 15 décembre, après être entré comme comptable : *« qu'il puisse avoir accès en temps réel au dossier comptable et voir l'évolution, pas seulement au dossier arrêté »*. C'était sa planche du 8 décembre (« Les mois en cours »), déjà tranchée. Codé sur la branche `claude/charming-cori-10kc7n` : chez le comptable, la ligne « En cours » sous le nom du client, puis `/comptable/clients/<accès>/en-cours` (« Peut encore changer », Ventes, Achats et frais, Banque ; chaque rangée s'ouvre, « sans pièce » en ambre ; rien ne se télécharge) ; chez le patron, « Ce que votre comptable voit » dans « Votre comptable » (« Tout, au fil des jours » par défaut, ou « Les dossiers arrêtés seulement »). Migration 0232 (une colonne, `true` par défaut, expand seul). Les lectures sont celles de l'arrêt (`ARCHITECTURE.md` §693). Le mot « mois » de la planche est devenu « dossier » : un dossier arrêté couvre une période choisie, et l'en cours part du lendemain du dernier arrêt.
-
-| | |
-|---|---|
-| éprouvé | `test-acces-comptables-db.ts` 23 sur 23, sous `atlas_app` (vu rouge en retirant le réglage, puis en faisant partir l'en cours du 1er janvier) ; `test-acces-comptable.ts` 17 sur 17 (vu rouge en forçant « sans pièce » à faux) ; contrôles statiques verts |
-| joué | les 9 suites navigateur de la comptabilité, 9 sur 9 ; la batterie entière sur son « oui » du 15 décembre (*« Tu peux faire des tests »*) : base 704 sur 705, navigateur 244 sur 244, connexion verte ; le seul rouge (la ligne « En cours » prise pour un bouton carré par `test-boutons-arrondis.ts`, déclarée plage bornée à son repère) rejoué seul, base 705 sur 705 ; puis la batterie entière sur l'arbre fusionné avec `main` : base 709 sur 709, navigateur 244 sur 244, connexion verte |
-| regardé | à 390 px, sur une démo remplie : chez la comptable son client, l'en cours, chaque rangée ; chez lui « Votre comptable » et « Pour mon comptable » |
-| corrigé en jouant | « Votre comptable » gardait la phrase du geste précédent (chaque geste l'efface, `VotreComptable.tsx`) ; deux suites navigateur qui lisaient trop tôt |
-| pas encore | ~~ouvrir une pièce depuis le dossier en cours~~ codé le 15 décembre (`ARCHITECTURE.md` §699) ; le reste du lot B ci-dessous |
-| ajouté au lot, ses captures du 15 décembre | arrêté au jour même, « Arrêter mon dossier ici » proposait « du 16 décembre au 15 décembre » et l'aperçu refusait : le bouton se grise jusqu'à demain (`rienAArreter`), l'en-tête dit « Prochain dossier à partir du ». Suite pure rouge puis verte ; `test-dossiers-comptables-e2e.ts` adaptée, verte |
-| ajouté au lot, sa demande « aucun problème sur l'aspect comptable » | ce qui était saisi après un arrêt, daté d'un jour arrêté, n'entrait dans aucun dossier : il entre au suivant (`ARCHITECTURE.md` §694, suite base rouge puis verte). Le FEC rendait due une autre TVA que l'écran TVA : une seule règle (`partsDesReglements`), `test-fec-au-hasard.ts` (1 500 dossiers, rouge sur 584 sur 2 000 avec l'ancienne règle) et le chemin d'un virement confirmé en base |
-
-## ~~⏳ UNE PLANCHE À CHOISIR (8 décembre 2026) : l'accès permanent du comptable~~ LOT A SUR `main` LE 14 DÉCEMBRE 2026, batterie au vert ; lot B1 sur `main` le 15 décembre ; le reste du lot B à faire
+## ⏳ L'ACCÈS PERMANENT DU COMPTABLE (8 décembre 2026) : LOTS A ET B SUR `main` ; RESTENT L'AVIS PAR E-MAIL ET LA CLÔTURE
 
 **CODÉ LE 14 décembre 2026** (*« tu peux coder la planche aussi »*), lot A : la porte « Votre comptable » (patron seul), inviter avec une preuve récente, renvoyer, annuler, retirer, le journal ; chez le comptable, `/comptable/connexion` (un code e-mail, puis connectée sans limite : sa décision du 14 décembre), `/comptable/clients`, `/comptable/clients/<accès>` et ses fichiers PDF, Excel, FEC. Migration 0231, `ARCHITECTURE.md` §689, `docs/lot-acces-du-comptable-a.md`. Suites : `test-acces-comptable.ts`, `test-acces-comptables-db.ts`, `test-acces-comptable-e2e.ts` (7 sur 7), toutes vertes ; batterie jouée sur son « oui » du 14 décembre (navigateur 244 sur 244, ses trois rouges de suites base corrigés : la sauvegarde, les actions de la porte, le rôle commercial ; rejouée en entier au vert, 703 sur 703 et 244 sur 244). **Lot B1, sur `main` le 15 décembre** (entrée juste au-dessus) : le dossier en cours et le réglage « Ce que votre comptable voit ». **Le rangement par exercice, codé le 15 décembre 2026** (`ARCHITECTURE.md` §698, sur `main` le 15 décembre, batterie verte) : la ligne « exercice clos le … » sous le nom du client, ses exercices au-dessus de ses dossiers. Le mot « mois » de la planche reste « dossier » (B1). **Ouvrir une pièce depuis le dossier en cours, codé le 15 décembre 2026** (`ARCHITECTURE.md` §699) : chaque rang qui a sa pièce l'ouvre à côté. **Chercher une pièce sur l'exercice, codé le 15 décembre 2026** (`ARCHITECTURE.md` §749) : un numéro, un nom, un montant, sur le dossier en cours et les dossiers arrêtés ; la pièce d'un dossier arrêté s'ouvre aussi. **Tout un dossier arrêté en un .zip rangé, codé le 15 décembre 2026** (`ARCHITECTURE.md` §750) : Ventes, Achats et frais, Banque, Pour votre logiciel, d'un appui sous ses trois fichiers ; sur sa branche, en attente de la batterie suivante. **« Nouveau depuis votre passage », codé le 15 décembre 2026** (`ARCHITECTURE.md` §751, migration 0251) : en haut de la page d'un client et sous lui dans sa liste ; sur sa branche, en attente de la même batterie. **Valider et rejeter depuis son espace, codé le 15 décembre 2026** (*« il faut que la comptable puisse rejeter une ligne »*, `ARCHITECTURE.md` §753) : « Vérifier ligne à ligne » sous chaque dossier arrêté ; sur sa branche, en attente de la batterie commune. **Signer l'attestation et revoir une ligne corrigée depuis son espace, codés le 16 décembre 2026** (`ARCHITECTURE.md` §754) : sur sa branche, en attente de la batterie commune. **La revue indépendante du 20 décembre 2026 bloque la fusion telle quelle** (`HANDOVER.md`, première entrée) : le lot « règlement retiré après l'arrêt » a été retiré de la branche le 20 décembre, **refait le 21 décembre sur le socle de `main`** (§752, migration 0252) ; les quatre doublons et deux défauts corrigés, migrations et paragraphes renumérotés, le tout porté dans `lot/dossier-sans-banque` pour la batterie commune. **Ce qui reste du lot B** : « Le dossier de clôture » dans « À traiter », qui attend que Cause prépare une clôture.
 
@@ -1040,11 +879,7 @@ rien n'est retouché ; tout est faux en silence si quelque chose l'est. Niveau 3
 | la TVA d'une annulation se recalcule au retrait (`tvaDueDuReglement`), par la règle de Ma TVA et du FEC (`partsDesReglements`) | la réserve connue de cette règle (« un avoir émis APRÈS un acompte déplace les parts par taux », plus bas) la touche aussi : un avoir d'un autre taux émis entre l'arrêt et le retrait ferait différer sa TVA de celle que l'arrêté a écrite. **Pas vérifié** : aucun essai ne monte ce cas | se traite avec la réserve : garder les parts par taux de chaque règlement quand elles sont déclarées |
 | une écriture commencée avant l'instant de l'arrêt et validée après ses lectures (`ARCHITECTURE.md` §694) | elle porte une heure d'avant l'arrêt sans avoir été lue : elle manque aux deux dossiers. Fenêtre de quelques secondes | ranger à l'arrêt CE QUE le dossier a pris (une table d'appartenance) plutôt que de le déduire des heures |
 
-## ⏳ À VÉRIFIER (8 décembre 2026) : la TVA d'un acompte encaissé sur devis, dans le FEC
-
-Trouvé en écrivant les écritures de clôture, **pas vérifié** : `src/lib/fec-import.ts` passe un encaissement client sans facture (un acompte sur devis) en 512/411, part de TVA nulle, alors que `src/lib/exigibilite-tva.ts` dit qu'un acompte sur devis porte sa propre TVA, due à l'encaissement. Peut-être comptée ailleurs (Ma TVA). Argent, donc niveau 3 : reproduire d'abord (un devis, un acompte, le FEC du mois), test rouge, puis seulement corriger.
-
-## ~~⏳ UNE PLANCHE À REGARDER (8 décembre 2026) : Poser, et la durée~~ CODÉE LE 8 DÉCEMBRE 2026, SUR `main` LE 9 DÉCEMBRE, BATTERIE VERTE ; écrans à regarder
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] ~~⏳ UNE PLANCHE À REGARDER (8 décembre 2026) : Poser, et la durée~~ CODÉE LE 8 DÉCEMBRE 2026, SUR `main` LE 9 DÉCEMBRE, BATTERIE VERTE ; écrans à regarder
 
 **CODÉ LE 8 décembre 2026**, sur la branche, pas sur `main`, sans batterie ni suite navigateur (sa consigne : *« code ça, pas de batterie »*). Une seule règle pure, `poserLesMoities` (`src/lib/creneaux-chantier.ts`), lue par la carte (cases cochées d'office par `moitiesDOffice`, bandeau `ditLeResteAPoser`, refus) et par le serveur (`poserDesMoities`, `chantiers.ts` ; `poserLesMoitiesAction`). La demi-journée rendue du tiroir passe par le même chemin : `reposerDemiJournee`, `reposerDemiJourneeAction` et `avecLaDemi` sont retirés. « Poser » n'est plus `aria-disabled` (le rouge connu de `test-bloquer-sans-devis-e2e`). `ARCHITECTURE.md` §676, `docs/lot-poser-et-la-duree.md`.
 
@@ -1067,14 +902,6 @@ Trouvé en écrivant les écritures de clôture, **pas vérifié** : `src/lib/fe
 **Ce qui l'empêche aujourd'hui** : `planifierDansLaTransaction` (`chantiers.ts`) écrit toujours `creneauxDuChantier(départ, durée)`, le bloc entier ; `choix.demi` ne décide que du départ. Sa décision du 10 septembre l'avait voulu (*« Matin sur un chantier d'une journée réservait une demi-journée, sans un mot »*, §308) : sa version garde la durée et DIT le reste, ce qui lève le « sans un mot ».
 
 **Tranché le 8 décembre : plusieurs jours se posent jour par jour.** Les cases ne disent que le jour touché ; le reste attend dans la liste, et son libellé dit des jours (« 2 jours à poser », pas « 4 demi-journées », `AjoutAuJour.tsx` et `TiroirDuBas.tsx` l'écrivent aujourd'hui en demi-journées). Cela change le chemin d'aujourd'hui, qui pose le bloc entier d'un coup sur les jours suivants. **Tranché le 8 décembre aussi : un chantier d'une demi-journée coche d'office la première moitié libre du jour**, le matin quand il est libre (*« l'utilisateur décochera et cochera l'après-midi si c'est l'après-midi »*). Plus rien à trancher : la planche attend son regard, puis son « oui » pour coder. **Ce que son « oui » ouvrira** : niveau 3 (planning, `planifierChantierAction` et sa revalidation) ; la règle « cases d'office selon la durée, reste = durée moins posé » une fois dans `src/lib/`, lue par l'écran et par l'action ; ce lot attend que « Ajouter dans la carte » soit sur `main`.
-
-## UN DEVIS PART SANS DATE (8 décembre 2026) : CODÉ, SUR `main` LE 9 DÉCEMBRE, TROISIÈME BATTERIE VERTE
-
-Planche `https://florianmarrins0978-svg.github.io/Atlas-app/soignee/devis-sans-date.html`, puis son *« Très bien, tu peux coder ça et ne lance pas de batterie. »* **CODÉ LE 8 DÉCEMBRE** sur `claude/magical-cerf-2e30xe`, tel que la planche le montre (`ARCHITECTURE.md` §669, retour : `docs/lot-devis-sans-date.md`). **Niveau 3** (devis, migration 0219) : **sur `main` le 9 décembre, après la troisième batterie, verte**.
-
-**Ce que disait cette entrée, et c'était faux** : « pas de migration ». Vrai pour l'envoi (la contrainte de 0015 laissait passer un tableau vide par accident), faux pour l'accord : `envois_devis_acceptation_a_une_date` refusait toute acceptation sans date. D'où 0219, qui desserre sans rien réécrire.
-
-~~**Reste ouvert, à lui de trancher (une planche)** : signé sans date, la case « délai de rétractation » (demande expresse, L221-25) ne se montre pas. S'il pose ensuite le chantier dans les 14 jours de la signature, rien ne la demande au client. Le même trou existe déjà quand il déplace un chantier accepté vers une date plus proche.~~ Fermé le 9 décembre 2026 : « Commencer avant la fin du délai », ci-dessus.
 
 ## ⏳ LE LOGO À SA PLACE (planche du 8 décembre 2026) : LOT 1 SUR `main` LE 9 DÉCEMBRE ; LOTS 2 ET 3 SUR `main` LE 10 DÉCEMBRE ; RESTENT SES RÉPONSES
 
@@ -1124,23 +951,13 @@ Codé en un seul lot sur `claude/gallant-johnson-beqkt5` (`ARCHITECTURE.md` §66
 | les polices | quatorze familles neuves en 400 et 700, OFL 1.1 (`src/server/pdf/polices/AUTEURS.md`), servies à l'écran par `/api/polices` ; l'italique est penché par le navigateur et par le PDF, sans fichier à part |
 | la facture | `FactureClient.tsx` et les travaux supplémentaires la montrent (`TexteMisEnForme.tsx`) ; l'avoir la reçoit et la perd s'il réécrit le texte |
 
-### La planche, telle qu'elle était posée
+### [tri du 26 décembre 2026 : réglé, sauf un reste à relire] La planche, telle qu'elle était posée
 
 `https://florianmarrins0978-svg.github.io/Atlas-app/devis-mise-en-forme.html`. Sa demande, après la planche « Gras et surligné » (`devis-gras-et-surligne.html`, qui reste et raconte le chemin) : *« la même capacité que dans Word : souligner, changer la typographie, la taille de la police, un bandeau avec pas mal de petites modifications, et si tu penses à d'autres trucs, propose »*. Un bandeau posé sur le clavier. **A**, tout Word : police et taille en listes qui défilent (sa réponse du même soir), vingt polices libres dont neuf remplacent une police de Word (`appli/polices/`, celles de Word ne peuvent pas venir), tailles de 8 à 28 points (9, la taille d'une ligne sur le PDF), gras, italique, souligné, barré, couleur (les siennes, un nuancier de soixante et le spectre), surligné, puces, numéros, effacer. **B**, ce que je conseille : gras, souligné, surligné, Petit, Normal, Grand, puces, les unités (m², m³, ø, °, ×, ½) que le clavier du téléphone n'a pas, et « Corriger » (l'IA ne touche qu'à l'orthographe, Annuler remet le texte). **Rien n'est codé.**
 
 **Ce que son choix ouvrait, écrit avant le code** : la description d'une ligne était alors du texte simple (`lignes_prix.libelle`) ; garder une mise en forme demande une forme écrite en base (une migration, en deux temps), le rendu sur le PDF (une seule police et une seule taille par ligne aujourd'hui, `document-commun.ts`, l'écriture du libellé), la page publique du devis et la facture, et que la dictée et la rédaction par l'IA la laissent intacte. **Ce que A coûte en plus** : l'italique demande des fichiers de police que `src/server/pdf/polices/` n'a pas (400 et 700 seulement) ; les vingt polices demandent leurs fichiers TTF sur le serveur du PDF (quatorze de plus que l'allure), et le PDF n'embarque que celles qu'un devis emploie ; une police par mot mélange les familles sur un même devis, alors qu'elle se choisit déjà une fois dans l'allure (`src/lib/allure-documents.ts`).
 
-## ⏳ UNE LIGNE LONGUE NE CACHE PLUS SON PRIX (8 décembre 2026) : SUR `main` LE 9 DÉCEMBRE, RESTE À REGARDER
-
-`ARCHITECTURE.md` §661, sur `main` le 9 décembre 2026, batterie verte (674 suites base, 234 navigateur, la connexion derrière un proxy ; le seul rouge, la fermeture de compte, tenait à l'heure et s'est rejoué vert). Reste à regarder le retrait d'une ligne sur le devis, le planning, les tarifs et l'accueil (`npm run voir`).
-
-**Dans la même batterie, sur `main` aussi** : la description sans limite sur le papier (`ARCHITECTURE.md` §662, `scripts/test-libelle-sans-limite-pdf.ts`). Reste à regarder l'écran de la facture et celui des travaux en plus avec une description de plusieurs milliers de caractères.
-
-## ~~⏳ UNE SUITE QUI ROUGIT ENTRE MINUIT ET UNE HEURE À PARIS (vu le 8 décembre 2026 à 23 h 29 UTC)~~ CORRIGÉE LE 16 DÉCEMBRE 2026 (l'entrée du 7 décembre, plus bas)
-
-`scripts/test-fermeture-compte-db.ts`, ligne 487 : la facture de douze ans est émise au jour de PARIS (`jourIso`, `src/lib/jour.ts`), le paiement est daté au jour UTC (`versJourIso`, `src/lib/disponibilites.ts`). Entre minuit et une heure à Paris (deux l'été), le paiement tombe la veille de la facture et `refusDuPaiement` le refuse, à juste titre. Le produit a raison ; c'est la suite qui se trompe de jour. Rejouée à 1 h 30, verte. **La correction, dans la suite seulement** : dater le paiement par `jourIso`. Hors du lot de la mise en forme, donc pas faite ce soir-là ; une batterie jouée dans cette heure-là la verra rougir.
-
-## ⏳ DEUX LOTS SORTIS DE LA VAGUE DU 8 DÉCEMBRE 2026 : ROUGES À CORRIGER SUR LEUR BRANCHE
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] ⏳ DEUX LOTS SORTIS DE LA VAGUE DU 8 DÉCEMBRE 2026 : ROUGES À CORRIGER SUR LEUR BRANCHE
 
 Sa demande : *« des sessions attendent de jouer une batterie, fusionne avec celles que tu peux et joue une batterie pour vous »*. Six lots réunis, une batterie : 234 suites navigateur sur 236. Rejoués sur `main` (`verifier-rouge-prealable.ts`), les deux rouges viennent de deux lots, sortis de la vague ; les quatre autres sont sur `main`, complément `verifier-ce-qui-a-bouge.ts` vert (122/122).
 
@@ -1151,7 +968,7 @@ Sa demande : *« des sessions attendent de jouer une batterie, fusionne avec cel
 
 Chaque lot se corrige sur SA branche (test rouge déjà là), puis repart pour sa batterie. Leurs paragraphes d'`ARCHITECTURE.md` (§650 à §653 et §650) reprennent des numéros pris sur `main` : à renuméroter à partir de §665 (§661 à §664 sont pris depuis le 8 décembre au soir).
 
-## ~~⏳ UNE PLANCHE À CHOISIR (8 décembre 2026) : le micro, toujours en vue~~ TRANCHÉ LE 8 DÉCEMBRE 2026 : COMME AUJOURD'HUI
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] ~~⏳ UNE PLANCHE À CHOISIR (8 décembre 2026) : le micro, toujours en vue~~ TRANCHÉ LE 8 DÉCEMBRE 2026 : COMME AUJOURD'HUI
 
 **Son choix, le 8 décembre 2026 :** *« Reste comme aujourd'hui »*. Ni A ni B : la fiche ne change pas, rien à coder. La planche reste, elle raconte le chemin.
 
@@ -1161,16 +978,6 @@ Sa demande : *« Fais une maquette »*, pour le micro du devis à la voix d'un c
 
 **Pour le code** : dans `FormulaireNouveauChantier.tsx`, le bloc qui porte `devis-a-la-voix` et l'anneau. A : son ordre dans la colonne. B : `position: sticky`, `bottom` à la hauteur de la barre (`--atlas-barre`) hors feuille, 0 dans la feuille, un fond crème et un fondu de 18 px au-dessus ; ses marges rendent ce que le fond ajoute, pour que rien ne bouge quand il n'est pas collé. À regarder alors : la dictée (le disque d'envoi se pose à la place du micro, `test-anneau-dictee-e2e.ts`), et la zone de sécurité du bas de son iPhone dans la feuille.
 
-## ~~PAS COMPTÉ COMME MAIN D’ŒUVRE~~ LIVRÉ SUR `main` LE 8 DÉCEMBRE 2026, BATTERIE VERTE (vague de quatre lots)
-
-**Choisie et codée le jour même**, sur sa consigne *« Code ça pas de batterie »* : branche `claude/clever-maxwell-83miky`, commit « Dire sur Mes tarifs qu'un tarif de main d'œuvre ne compte pas ». `mainDoeuvreNonComptee` (`src/lib/tarif-main-oeuvre.ts`, suite `test-tarif-main-oeuvre.ts` rouge puis verte), l'avis `AvisMainOeuvre` dans `ReglagesClient.tsx`. Types, lint, tirets, couches, chartes : verts. Écran regardé sur la base de démo : avis replié, avis ouvert, « Passer en jour/homme » enregistre l'unité et l'avis part. **Niveau 3 (argent) : pas sur `main` tant que la batterie n’est pas jouée, sur son « oui ».** Une unité choisie dans la liste (heure, forfait) ne déclenche pas l’avis : la passer en jour/homme d’un appui fausserait le prix.
-
-
-Sa question : *« pourquoi il lit pas ma main d'œuvre ? »*. Son tarif « Mains d’œuvre, 400 €, par Homme » porte l’unité libre « Homme » ; seul « jour/homme » désigne la main d’œuvre (`auJourParHomme`, `src/lib/tarif-main-oeuvre.ts`), donc sa ligne « Main d’œuvre » du devis reste à chiffrer, sans un mot à l’écran. Son remède immédiat : passer l’unité en jour/homme.
-
-**La planche**, sur le vrai écran Mes tarifs figé (ses trois tarifs recopiés dans la base de démo, sur son « oui » du 8 décembre) : https://florianmarrins0978-svg.github.io/Atlas-app/soignee/main-oeuvre-pas-comptee.html (`appli/scripts/main-oeuvre-pas-comptee/` : `figer.mjs`, puis `npx tsx composer.mjs`). Sous le tarif replié, et au-dessus de l’unité quand il est ouvert : « Pas compté comme main d’œuvre. » et « Passer en jour/homme ». **Rien n’est codé.**
-
-**Pour le code** : la règle de « parle de main d’œuvre » est à écrire dans `src/lib/` (le nom contient « main d’œuvre », au singulier ou au pluriel, apostrophe droite ou courbe), et l’avis s’affiche seulement si `auJourParHomme(unite)` est faux. Traduire « Homme » en jour/homme d’office a été écarté : l’unité ne dit pas la durée, et un prix faux partirait sur un devis sans rien dire.
 ## ~~L'ÉVACUATION AU BON TRAVAIL ET LES LIBELLÉS RÉDIGÉS~~ LIVRÉS SUR `main` LE 8 DÉCEMBRE 2026, BATTERIE VERTE (vague de quatre lots) ; reste à LE JUGER sur son espace
 
 `lignesVendables` range un accessoire sous le travail qu'il nomme (`ARCHITECTURE.md` §657, `docs/lot-accessoire-au-bon-travail.md`). Avec lui, la règle commune de rédaction des libellés (`ARCHITECTURE.md` §658). Batterie verte, sur `main`. Reste à le juger en dictant sur son espace. Le lien dit par le modèle (`accompagne_id`, migration 0218, §664) est **sur `main` le 9 décembre 2026, batterie verte (674 suites base, 234 navigateur, la connexion derrière un proxy ; le seul rouge, la fermeture de compte, tenait à l'heure et s'est rejoué vert)**, avec `test-accessoire-lie-db.ts`. Le nom répété (« Évacuation » puis « Évacuation des déchets de… ») est corrigé aussi (§659).
@@ -1180,7 +987,7 @@ Sa capture du 7 : Jean et Pierre à 22 jours, jamais mis au planning ; sa répon
 
 **Restent à lui** : un jour sans chantier au planning compte travaillé (au dépôt, son choix du 5 novembre) ; s'il veut que seul le planning compte, c'est un autre calcul, à dessiner. Et la date d'entrée ou de sortie d'un salarié, toujours inconnue (plus bas, « hors du compte, à dire »).
 
-## ~~UNE PLANCHE À CHOISIR (7 décembre 2026) : salarié absent, en cases dorées~~ TRANCHÉ LE 7 DÉCEMBRE 2026 : ON NE CHANGE RIEN
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] ~~UNE PLANCHE À CHOISIR (7 décembre 2026) : salarié absent, en cases dorées~~ TRANCHÉ LE 7 DÉCEMBRE 2026 : ON NE CHANGE RIEN
 
 **Sa réponse, devant la planche** : *« je change rien pour absent. On laisse comme c'est déjà dans l'appli »*. Ni la feuille des salariés, ni « Absent ? » d'un artisan seul (le lot du planning qui les touchait a été défait sur ce point). La planche reste, pour le chemin.
 
@@ -1190,15 +997,11 @@ Sa demande : *« Fais-moi une planche pour salarié absent. Ne code rien pour sa
 
 **Pour le code** : dans `PasLaCeJour.tsx`, `PisteAbsence` laisse place à `CasesDuMoment` (repère `quand-absent`, déjà employé par l'artisan seul) ; `PisteAbsence.tsx` part alors (code mort). Les suites lisent `piste-quand` et `data-quand="present"` (`test-pas-la-ce-jour-e2e.ts`) : à adapter avec elles.
 
-## ~~⏳ UN ROUGE SUR `main` (vu le 7 décembre 2026) : quatre planches et la barre de recherche~~ CORRIGÉ LE 8 DÉCEMBRE 2026
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] ~~⏳ UN ROUGE SUR `main` (vu le 7 décembre 2026) : quatre planches et la barre de recherche~~ CORRIGÉ LE 8 DÉCEMBRE 2026
 
 **Corrigé le 8 décembre 2026, dans le contrôle.** Lu à l'écran : ce champ est `ChampRecherche`, la barre de l'appli, figée telle quelle par `figer.mjs` (les quatre planches posent le geste sur le vrai planning, `CLAUDE.md` §3 quinquies). Les planches disaient vrai ; c'est le contrôle qui ne reconnaissait que la barre du kit. Il reconnaît désormais aussi la classe `atlas-recherche`, et vérifie que `ChampRecherche.tsx` est seul à la poser. La boîte du 31 octobre reste refusée.
 
 `test-une-seule-recherche.ts` rougit sur `main` (commit `00a9bac25`, vérifié par `verifier-rouge-prealable.ts`) : `appli/soignee/ajouter-au-jour.html`, `duree-cases-dorees.html`, `duree-et-salaries.html` et `duree-sans-noir.html` portent un `<input inputmode="search" placeholder="Nom du client">` figé du vrai planning, que le contrôle des planches lit comme une barre dessinée à la main. Posées le 7 décembre par une autre session. **Pas touché** (hors du lot de la session qui l'a vu). À trancher en lisant le vrai écran d'abord : si ce champ est une recherche, l'appli et le kit doivent le dire de la même façon ; sinon, c'est le contrôle des planches qui le lit mal. Test rouge d'abord, il l'est déjà.
-
-## ~~UNE SEULE TVA À 10 %~~ LIVRÉE SUR `main` LE 7 DÉCEMBRE 2026, BATTERIE VERTE
-
-Sa remarque : la main d'œuvre ne se posait pas sous sa ligne de TVA à 10 %. Reproduit, corrigé à la racine (`tauxANommer`, `ARCHITECTURE.md` §651). Batterie commune aux trois lots du jour (`docs/lot-une-seule-tva.md`).
 
 ## ~~GLISSER UNE LIGNE DU DEVIS~~ LIVRÉE SUR `main` LE 7 DÉCEMBRE 2026, BATTERIE VERTE
 
@@ -1218,7 +1021,7 @@ devis. **Batterie jouée sur son « oui » le 7 décembre, sur `main`** (`docs/l
 appelée par aucun écran ; deux suites s'en servent (`test-prix-repo.ts`,
 `test-sauts-de-page-db.ts`). Laissée telle quelle : hors du lot.
 
-## ✅ SUR `main` LE 8 DÉCEMBRE 2026 : la barre du bas en lettre A gras, l'onglet « Outils »
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] ✅ SUR `main` LE 8 DÉCEMBRE 2026 : la barre du bas en lettre A gras, l'onglet « Outils »
 
 Sa remarque : *« le bandeau du menu du bas ne correspond pas à la typographie
 de l'application »*. La planche
@@ -1269,7 +1072,7 @@ sien. **À 360 px**, « Chantiers » courant prend 62 px pour une part de 66,4
 avec Inter (SF est proche, Roboto plus étroite) ; une lettre aussi large que
 DejaVu Sans déborderait, aucun téléphone ne la sert.
 
-## ⏳ AJOUTER AU JOUR, LA DURÉE ET LES SALARIÉS : CODÉS LE 7 DÉCEMBRE 2026, ÉCRANS ET BATTERIE EN ATTENTE DE SON « OUI »
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] ⏳ AJOUTER AU JOUR, LA DURÉE ET LES SALARIÉS : CODÉS LE 7 DÉCEMBRE 2026, ÉCRANS ET BATTERIE EN ATTENTE DE SON « OUI »
 
 **Ses choix du 7 décembre** : la durée B (deux moitiés qui font la journée) en **cases dorées** (*« Je valide les dorer »*), les salariés A (« Valider » en bouton plein), et *« je choisis les cases dorées, et dans la carte »*. Les planches : https://florianmarrins0978-svg.github.io/Atlas-app/soignee/ajouter-au-jour.html, https://florianmarrins0978-svg.github.io/Atlas-app/soignee/duree-et-salaries.html, https://florianmarrins0978-svg.github.io/Atlas-app/soignee/duree-cases-dorees.html.
 
@@ -1284,10 +1087,6 @@ DejaVu Sans déborderait, aucun téléphone ne la sert.
 **Ce qui reste, dans cet ordre, et chaque pas attend son « oui »** : (1) lancer l'appli ici et regarder le planning (`npm run voir -- /planning`, la carte d'un jour, « Ajouter », les deux onglets, un client inconnu, « Autre chose », la liste des salariés) ; (2) la batterie, `npm run verifier:avant-livraison` (le lot est de niveau 3) ; (3) `main`. Les suites navigateur sont adaptées (`voie-chantier` et `voie-expire` n'existent plus, « Annuler » referme tout, la journée se fait en deux cases) mais **n'ont pas été jouées**.
 
 **Ce que ce lot ne touche pas, sa décision** : l'absence. Après sa planche (l'entrée « salarié absent, en cases dorées », en tête) : *« je change rien pour absent, on laisse comme c'est déjà dans l'appli »*. La feuille des salariés garde sa piste, « Absent ? » d'un artisan seul ses trois mots (`BasculeDuMoment`).
-
-## ⏳ LE CONTRÔLE DE LA BARRE DE RECHERCHE ROUGIT SUR `main` DEPUIS LES PLANCHES FIGÉES DU 7 DÉCEMBRE 2026
-
-`scripts/test-une-seule-recherche.ts` refuse quatre planches (`appli/soignee/ajouter-au-jour.html`, `duree-cases-dorees.html`, `duree-et-salaries.html`, `duree-sans-noir.html`) : elles portent la VRAIE barre de l'appli, figée depuis `ChampRecherche.tsx` (ses classes Tailwind, l'`input` de classe `atlas-recherche`), et le contrôle n'accepte dans une planche que `.champ-recherche` du kit. Les planches disent vrai, c'est le contrôle qui ne connaît pas la barre figée. **À la racine** : qu'il accepte, dans une planche, la barre que seule `ChampRecherche.tsx` écrit (la classe `atlas-recherche`), sans rouvrir une exception par fichier. Lot à part depuis `origin/main` (`scripts/`, niveau 2, `npm run verifier:avant-fusion` avec son « oui »).
 
 ## ⏳ À REGARDER PAR LUI (7 décembre 2026) : la porte de vos clients
 
@@ -1323,7 +1122,7 @@ Détail dans `appli/scripts/porte-vos-clients/LISEZ-MOI.md`.
 | s'ils sont gardés : les lire dans `page.tsx` (le planning du jour, le total des non payées) ; « À encaisser » touche l'argent, donc niveau 3 | une session |
 | coder le choix : le `Link href="/clients"` d'`EcranChantiers.tsx` (son chevron « › » devient un dessin, et sort de la liste de `test-aucune-fleche.ts`) ; les suites qui lisent ce lien à adapter | une session |
 
-## ~~« COMPLET » ALORS QU'IL RESTE QUELQU'UN~~ RÈGLE ET CASE PATRON : BATTERIE VERTE, ÉCRANS REGARDÉS LE 8 DÉCEMBRE 2026
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] ~~« COMPLET » ALORS QU'IL RESTE QUELQU'UN~~ RÈGLE ET CASE PATRON : BATTERIE VERTE, ÉCRANS REGARDÉS LE 8 DÉCEMBRE 2026
 
 Sa remontée, d'un collègue qui s'inscrit : 2 chantiers par jour, 3 personnes (il s'est mis en salarié, faute de case pour lui). **Un seul chantier avec 2 personnes cochées s'affiche « complet »**, avec 1 personne « incomplet ».
 
@@ -1364,25 +1163,12 @@ Sa remontée, d'un collègue qui s'inscrit : 2 chantiers par jour, 3 personnes (
 
 Sa capture : un devis accepté et signé en ligne, cadre « Bon pour accord » vide à l'écran. Avec elle, la feuille de chantier qui montrait deux traits sous sa dernière ligne. **Sur `main` le 7 décembre à 10 h 21** (heure de Paris) : la session `claude/wizardly-pascal-u7cws8` a fusionné la branche à 8 h 58 et l'a poussée 83 minutes plus tard, ce qui laisse le temps d'une batterie ; son verdict n'est lisible que sur sa machine, et le garde-fou de `main` refuse une poussée sans contrôle vert sur l'arbre poussé. **L'écran corrigé n'a pas été regardé ici** : à voir sur son espace, sur un devis signé.
 
-## ~~« 2 JOURS N'Y TIENT PAS » À L'ÉCRAN D'ENVOI~~ CORRIGÉ LE 7 DÉCEMBRE 2026, AVEC LA RÈGLE DU COMPLET
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] ~~« 2 JOURS N'Y TIENT PAS » À L'ÉCRAN D'ENVOI~~ CORRIGÉ LE 7 DÉCEMBRE 2026, AVEC LA RÈGLE DU COMPLET
 
 **Vu à l'écran, pas touché (hors du lot)** : un jour complet touché dans « Choisir la date » affiche « Ce jour est complet, 2 jours n'y tient pas. » (`src/server/repositories/preparation-envoi.ts`, ligne 624 : le verbe reste au singulier quelle que soit `libelleDuree`). Un lot à part, test rouge d'abord (`scripts/test-preparation-envoi.ts`).
 
 
 Sur sa demande (*« je veux bien que tu corriges la faute sur l'écran »*) : `phraseJourComplet` (`src/lib/disponibilites.ts`), vue rouge puis verte ; regardée à l'écran, « 2 jours n'y tiennent pas ». Même branche et même batterie que la règle.
-
-## ~~LE JOUR TOUCHÉ À L'ÉCRAN D'ENVOI NE VOIT NI LES ABSENCES NI L'AGENDA (trouvé le 7 décembre 2026)~~ CORRIGÉ LE 8 DÉCEMBRE 2026 SUR LA BRANCHE `claude/nifty-clarke-fq1w8z`, lot à part ; sa suite base attend son « oui »
-
-**CODÉ LE 8 décembre 2026**, sur son « oui » (*« corrige le défaut, pas de batterie »*). `contrainteSurHorizon` est supprimée : le jour touché lit la carte de la préparation (`preparerSurUneCarte`), chantiers, absences et agenda, sur dix-huit mois au lieu de douze. Commit à part, qui se cueille seul sur `main`. Le cas « une équipe absente, à dix jours comme à treize mois » est écrit dans `test-preparation-envoi.ts`, **pas joué** (il vide la base) : son rouge sur l'ancien code et son vert restent à voir. L'agenda extérieur ne s'éprouve pas sans identifiants. `ARCHITECTURE.md` §677, `docs/lot-jour-touche-a-l-envoi.md`.
-
-`verifierJourPropose` relit l'occupation sur dix-huit mois par `contrainteSurHorizon` (`src/server/repositories/preparation-envoi.ts`) : seuls les chantiers y entrent, jamais les absences ni l'agenda extérieur, alors que le calendrier de la même feuille les compte. Un jour fermé par une absence peut donc se dire libre au toucher. Écart d'avant le lot de la règle du complet, qui passe une carte d'absents vide à cet endroit et le dit. Un lot à part, test rouge d'abord.
-## ⏳ LES CHIFFRES COUPÉS DANS LEUR CASE : SUR `main` LE 7 DÉCEMBRE 2026, LES ÉCRANS À REGARDER
-
-« Acompte 30.0( % », et trois autres cases du même défaut (`ARCHITECTURE.md` §650). **Livré** : batterie commune aux trois lots du jour, verte pour lui (`docs/lot-chiffre-dans-la-case.md`). **Reste** : les écrans touchés (devis, facture, travaux en plus, Réglages, tarifs) n'ont pas été regardés, le serveur de développement ayant été refusé dans le conteneur de la session. Leurs parcours sont joués au navigateur par la batterie ; l'image, non. `npm run voir` sur un devis avec acompte d'abord.
-
-## ⏳ LE HAUT DE L'APPLI SOUS LE FLOU DE L'HEURE : CODÉ, PAS EN LIGNE (6 décembre 2026)
-
-Sur la branche `claude/trusting-archimedes-r5nhwz` (commit « Descendre le haut de l'appli installée sous le flou de l'heure »). Son choix sur trois pages d'essai : l'essai C, 32 points (`appli/essai-flou-c.html`). Touche `src/app/globals.css`, donc niveau 3 : **il a refusé la batterie le 6 décembre** (*« Pas de batterie »*). Rien ne part sur `main` sans elle et sans son « oui ». Une fois en ligne : retirer les trois pages `appli/essai-flou-*.html` et leurs liens d'`appli/essais.html`.
 
 ## ~~LE COMPTE NEUF SANS PRIX INVENTÉ, LA CARTE « VOS PRIX », LE CAMION HORS DU DEVIS~~ LIVRÉS LE 6 DÉCEMBRE 2026, BATTERIE VERTE
 
@@ -1391,10 +1177,6 @@ Les trois lots du jour, réunis sur `claude/upbeat-hawking-tapl49` sur son accor
 - **À jouer sur son espace, avec sa clé** : `npm run verifier:chaine-dictee`. Sa dictée du 6 décembre y est (reconstituée de ses messages) ; c'est le seul contrôle qui dit si le modèle tient la seconde exception de l'invite (le pin et ce qu'on lui enlève). Rien ici ne peut le prouver.
 - **À trancher par lui** : un tarif « Camion » posé dans ses prix ne se compte plus nulle part. Sa phrase du 5 août, *« ça change le prix »*, ne dit pas où il entre.
 - **À trancher par lui** : « Plus tard » cache la carte « Vos prix » jusqu'à la fermeture du navigateur ; une appli installée sur un téléphone peut s'en souvenir plusieurs jours. S'il veut, elle revient le lendemain.
-
-## ~~LES FICHIERS TÉLÉCHARGÉS DISENT CAUSE~~ SUR `main` LE 7 DÉCEMBRE 2026
-
-Sa capture de « Mes données » : la sauvegarde s'appelait « atlas-cause-2026-12-06.zip ». Elle devient « cause-2026-12-06.zip » (`src/lib/nom-sauvegarde.ts`, la marque une fois), et les codes de secours « cause-codes-de-secours.txt ». `scripts/test-nom-cause.ts` lit désormais les noms de fichiers téléchargés (vu rouge sur les deux). Sur `main` le 7 décembre 2026, emmené par une autre session à travers le garde-fou de `main` (niveau 3 : aucune suite navigateur n'ouvre la double vérification).
 
 ## ~~LA FRANCHISE DE TVA : LA A~~ LIVRÉE LE 7 DÉCEMBRE 2026, BATTERIE VERTE
 
@@ -1407,12 +1189,6 @@ Sa question du 6 décembre : *« si on est en franchise de TVA, normalement ça 
 - **Un contrat signé à 20 % avant la franchise** : ses passages se facturent sans TVA, donc au prix HT du contrat. Le prix qu'il a annoncé à son client change ; à lui de dire si le contrat doit être repris.
 - **Les factures déjà parties à 20 % en franchise** restent telles quelles (une pièce partie ne se réécrit pas). La TVA écrite y est due ; la corriger passe par un avoir, et c'est à son comptable de le dire, compte par compte.
 - ~~**`docs/QUESTIONS.md` dit encore « Atlas le fait déjà »**~~ corrigé le 7 décembre 2026 sur son « 2 corrige » (question 31).
-
-## ~~⏳ `test-fermeture-compte-db.ts` ROUGIT ENTRE MINUIT ET UNE HEURE, HEURE DE PARIS (trouvé le 7 décembre 2026)~~ CORRIGÉE LE 16 DÉCEMBRE 2026
-
-**Corrigée dans la suite seule**, le produit avait raison : le règlement se date par `jourIso`, comme la facture. Rouge d'abord, sous une horloge posée à 23 h 55 UTC (« ligne 487 », le règlement refusé) ; verte ensuite sous la même horloge, et à l'heure réelle (28 sur 28).
-
-Le défaut est dans la suite, pas dans le produit. Elle date un règlement par `versJourIso` (le jour en UTC) et la facture par `emettreFacture`, qui compte le jour à Paris (`jourIso`). Entre minuit et une heure à Paris (deux heures l'été), les deux tombent sur deux jours, et le règlement est refusé : « daté d'avant la facture » (ligne 487, l'archive de douze ans). Prouvé sur les fonctions pures, à 23 h 55 et 0 h 55 UTC ; c'est ce qui a fait rougir la batterie de la franchise, lancée à 0 h 49. **À corriger dans la suite seule** : dater ses jours par `jourIso`, comme le produit (même famille que les suites du calendrier, plus bas). Test rouge d'abord : la suite jouée sous une horloge posée à 23 h 55 UTC.
 
 ## ⏳ CE QUE LE LOT DU COMPTE NEUF A TROUVÉ ET N'A PAS TOUCHÉ (6 décembre 2026)
 
@@ -1428,15 +1204,9 @@ Le défaut est dans la suite, pas dans le produit. Elle date un règlement par `
 - **Ce que la planche propose** : dans la visionneuse (`src/app/documents/pdf/VisionneusePdf.tsx`), deux doigts agrandissent la page seule, de 1 à 4 fois, en gardant sous les doigts le point touché ; un doigt fait défiler la page agrandie dans les deux sens ; deux touches rapides agrandissent à 2,5 fois ou reviennent ; « Page entière » apparaît dès que la page est agrandie ; Ctrl et la molette sur l'ordinateur.
 - **À tenir en codant** : la toile se repeint à la taille agrandie, sinon le texte devient flou (la planche triche avec une image de 2 736 points) ; la visionneuse sert onze écrans (devis, factures, avoirs, fiches de sécurité, contrats…), le geste vaut pour tous ; sur l'aperçu d'un devis brouillon, les lignes à toucher pour couper la page doivent rester touchables, et deux touches rapides ne doivent pas choisir une ligne.
 
-## ~~UNE PLANCHE À REGARDER : LES VERTS DE L'APPLI~~ TRANCHÉ LE 6 DÉCEMBRE 2026 : ON GARDE TOUT
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] ~~UNE PLANCHE À REGARDER : LES VERTS DE L'APPLI~~ TRANCHÉ LE 6 DÉCEMBRE 2026 : ON GARDE TOUT
 
 `appli/soignee/les-verts-de-l-appli.html`. Sa réponse : *« les boutons, on n'y touche pas en fait, on laisse comme c'est »*, et, à la question « quels boutons ? » : les verts. Les huit verts d'Origine restent tels quels ; ne pas rouvrir sans lui.
-
-## ~~UNE PLANCHE À REGARDER : LA FICHE CLIENT, PLUS JOLIE~~ A CODÉE LE 6 DÉCEMBRE 2026
-
-`https://florianmarrins0978-svg.github.io/Atlas-app/soignee/fiche-client-plus-jolie.html`. Sa réponse : *« Tu peux coder la A pour la fiche client plus jolie. Et les boutons, on n'y touche pas »* (les boutons : les huit verts, qui restent tels quels). **Codé** : un seul rythme de 12 px entre les blocs (`FormulaireNouveauChantier.tsx`), la phrase de la dictée sous le titre (`DicterCoordonnees.tsx`, `useDicterCoordonnees`), la civilité en rail (`ChoixCivilite.tsx`, **qui change aussi « Ses coordonnées »**), les deux adresses qui grandissent avec leur texte (`ChampAdresse.tsx`, `surPlusieursLignes`), l'indice du micro à 12,5 px (`AnneauNoteVocale.tsx`). B n'est pas codée.
-
-**Le défaut « Je rédige à la main » collé à gauche est corrigé à la racine** : `PrimaryButton` centre sa capsule `part` par des marges automatiques, plus par `alignSelf`, qui supposait un parent en colonne flex. `test-fiche-client-d-aplomb-e2e` le tient, avec l'adresse longue lue en entier. **Livré sur `main` le 7 décembre 2026** : une autre session l'a fusionné et joué dans sa batterie du 6 au soir, avec deux autres lots (`CHANGELOG.md` : 217 suites vertes sur 230, les treize rouges venaient de l'adresse devenue `textarea`, cherchée par sa balise). `test-fiche-client-d-aplomb-e2e` n'a jamais été vu rouge sur l'ancien code.
 
 ## ⏳ SA PANNE SUR L'IPHONE : À SURVEILLER, LA CAUSE N'EST PAS CONNUE (6 décembre 2026)
 
@@ -1444,25 +1214,15 @@ Le défaut est dans la suite, pas dans le produit. Elle date un règlement par `
 
 Depuis l'icône de Cause sur son iPhone : la page anglaise « This page couldn't load », recharger n'y change rien. Non reproduit ici (Chrome, production locale, app.cause.fr, et le moteur WebKit de Safari en se présentant comme un iPhone). **Ni l'icône ni son compte** : la même page revient dans Safari et en navigation privée, donc sans aucun compte connecté, dès `/bienvenue`. Ce qui reste propre à son iPhone, probablement la version d'iOS (non vérifié). L'écran d'erreur de Cause écrit désormais la cause (bloc « Détail ») : dès sa capture, corriger à la racine avec un test rouge.
 
-## ⏳ LE BANDEAU « ESSAI GRATUIT » FLOUTÉ PAR L'IPHONE, SOUS L'HEURE (6 décembre 2026)
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] ⏳ LE BANDEAU « ESSAI GRATUIT » FLOUTÉ PAR L'IPHONE, SOUS L'HEURE (6 décembre 2026)
 
 Sa capture de l'accueil, appli installée : « Essai gratuit, 15 jours restants / S'abonner » est flou, comme le titre « Double vérification » juste avant. Aucun flou n'est écrit dans Cause (`RubanEssai.tsx` est un simple bandeau, aucun `backdrop-filter` dans `src/`) : c'est l'iPhone (iOS 26) qui floute une bande sous l'heure, plus haute que `env(safe-area-inset-top)`, et le ruban commence juste à cette marge (`globals.css`, `body`). La correction fait commencer l'écran sous cette bande, ce qui demande de la mesurer sur son iPhone (une page d'essai ouverte depuis l'icône). **Sa décision : « Si une autre session travaille dessus on attend. »** C'est la session de la bande sous l'heure (`claude/trusting-archimedes-r5nhwz`, « que l'iPhone peint sous l'heure ») qui la prend.
-
-## ~~« CE CODE N'EST PAS LE BON » APRÈS UNE ACTIVATION RECOMMENCÉE~~ (corrigé le 6 décembre 2026)
-
-Reproduit sur l'écran, puis corrigé : rallumer garde la clé en attente quinze minutes. `ARCHITECTURE.md` §649.
 
 ## ⏳ LA DOUBLE VÉRIFICATION SUR SON IPHONE : LE BOUTON N'A RIEN OUVERT (6 décembre 2026, non vérifié)
 
 Il a écrit : *« il n'y a pas d'appli d'authentification qui s'ouvre »*, après « Ajouter à mon appli d'authentification » (`SectionDoubleVerification.tsx`, lien `otpauth://`). Il a d'abord tapé un code faux, puis la feuille d'iOS « Ajouter un code de validation » (appli Mots de passe) est apparue, et l'activation a abouti. On ne sait pas si c'est le bouton qui l'a ouverte. Deux points à vérifier sur son iPhone avant de toucher : le lien ouvre-t-il l'appli Mots de passe depuis l'appli installée ; et la phrase de l'étape cite Google Authenticator, alors que l'appli Mots de passe de l'iPhone suffit.
 
-## ~~LE VERROU DE LA BATTERIE SE ROUVRE PENDANT LES SUITES NAVIGATEUR~~ CORRIGÉ LE 6 DÉCEMBRE 2026
-
-**Corrigé à la racine** (sa demande : « Corrige le défaut ») : le plafond de silence est retiré, le verrou garde la naissance de son processus contre un numéro recyclé (`verrou-batterie.mjs`, `naissance`), et la batterie ne signe plus rien. `test-verrou-batterie.ts` : une batterie d'une heure sans un signe tient le dossier (vu rouge avant), un numéro repris par un autre processus ne tient rien, et le verrou posé par `prendreLeVerrou` porte bien sa naissance.
-
-Constaté pendant la batterie du lot IBAN : à la 64ᵉ minute, `node scripts/verrou-batterie.mjs etat` répondait « Aucune batterie en cours : le dossier est libre », alors que le processus 26256 vivait et mesurait encore. Le dernier signe du verrou datait du lancement des suites navigateur (`dernierSigne`), et celles-ci durent plus que le plafond de silence de quarante-cinq minutes. La garde ne protège donc plus la fin de chaque batterie, contrairement à ce que dit `CLAUDE.md` §5 (« un verrou dont le processus vit tient désormais »). À corriger dans `scripts/verrou-batterie.mjs` (un processus vivant qui est bien celui de la batterie ne devrait pas céder au plafond), test rouge d'abord.
-
-## ⏳ À FAIRE DEMAIN, 6 DÉCEMBRE 2026 (sa demande : « si je te demande qu'est-ce qu'il y a à faire demain, tu me diras qu'il y a ça »)
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] ⏳ À FAIRE DEMAIN, 6 DÉCEMBRE 2026 (sa demande : « si je te demande qu'est-ce qu'il y a à faire demain, tu me diras qu'il y a ça »)
 
 1. **L'accès limité à Scaleway** : `docs/A-FAIRE.md` §20. Il crée la clé de lecture, Claude ouvre `request_credential` (hôte `api.scaleway.com`), puis vérifie **d'abord** les sauvegardes automatiques de la base. La clé d'écriture, conteneurs seulement, vient après. Jamais de clé qui touche la base ou le stockage.
 2. ~~**Son icône grise**~~ **RÉGLÉ le 6 décembre 2026** (sa réponse : « Le nouveau fonctionne »). La feuille d'ajout de Safari sur iOS ne se sert pas du `<link rel="apple-touch-icon">` qui vise un sous-dossier : il lui faut le fichier à la RACINE du site. Correction sur `main` (2f1b53f), batterie complète au vert : `public/apple-touch-icon.png` et ses trois noms d'usage, le `<link>` du gabarit racine qui vise la racine, `scripts/generer-icones.mjs` qui les écrit. `ARCHITECTURE.md` §643. **Deux de mes verdicts de la nuit étaient FAUX** : « l'iPhone garde l'icône du premier ajout », puis « le défaut est sur son iPhone ou son Safari » (Essai B gris). C'est lemonde.fr, ajouté avec son logo sur le même iPhone, qui a remis la piste du fichier à la racine. **Reste** : l'ancienne icône grise peut garder une note dictée non envoyée (IndexedDB, propre à chaque icône sur iOS) ; il l'ouvre, envoie ce qui attend, puis la supprime. Les pages `appli/essai-icone-a…e.html` ont fini leur office.
@@ -1471,7 +1231,7 @@ Constaté pendant la batterie du lot IBAN : à la 64ᵉ minute, `node scripts/ve
    **Suite, 6 décembre au matin :** C, D et E (adresse d'icône jamais demandée) restent gris sur l'écran d'accueil, alors que la feuille de partage de Safari montre le C point pour D et E : Safari charge l'icône, la feuille d'ajout ne s'en sert pas. **lemonde.fr, lui, s'ajoute avec son logo** sur le même iPhone : le téléphone n'est pas en cause. Le seul trait commun à tous les essais gris : aucun fichier d'icône à la racine du site. La correction sert donc aussi les noms avec la taille (`-180x180`). lemonde.fr n'a pas pu être lu d'ici (hôte refusé), donc ce qu'il sert à sa racine reste supposé.
    **Résultat, sa capture du 6 décembre, 0 h 50 : Essai A ET Essai B sont gris.** Essai B est le cas d'école (une page statique, un `<link rel="apple-touch-icon">`, un PNG 180 opaque, alpha minimum 255, vérifié) : un iPhone ordinaire y montre l'icône. Le défaut est donc **sur son iPhone ou son Safari**, pas dans Cause. Ne rien changer au code de l'icône. Pistes, aucune vérifiée : onglet en navigation privée, Mode Isolement, bloqueur de contenu ou VPN/DNS filtrant, protection avancée contre l'empreinte réglée sur « toute la navigation ». Le test qui tranche : Essai B ajouté depuis l'iPhone de quelqu'un d'autre.
 
-## ⏳ EN PRODUCTION, LE CODE DE CRÉATION DE COMPTE NE PART PAS (5 décembre 2026, 22 h 46)
+## ⏳ LE CODE DE CRÉATION DE COMPTE EN PRODUCTION (5 décembre 2026) : LA PANNE EST RÉGLÉE ; RESTE LE BLOCAGE DES ADRESSES DE BREVO, À RÉACTIVER
 
 Sa capture : un premier inscrit sur https://app.cause.fr reçoit « Le code n’a pas pu partir. Appuyez sur « Renvoyer ». ». Ce texte ne sort que d'un envoi Brevo refusé ou injoignable (`src/server/repositories/verification-email.ts`, `src/server/courriel/brevo.ts`) : le code de l'appli fait ce qu'il doit, c'est la configuration de l'envoi qui manque. **Non diagnostiqué ici** : les journaux Scaleway et la console Brevo ne s'ouvrent que depuis son compte, et cet environnement ne joint pas app.cause.fr.
 
@@ -1487,12 +1247,7 @@ Ensuite, l'inscrit appuie sur « Renvoyer » : son compte attend toujours son co
 
 **Fait par lui le 5 décembre 2026** : blocage désactivé pour les clés API. Reste ouvert, à décider par lui avant les premiers clients nombreux : une adresse de sortie fixe chez Scaleway (passerelle publique sur `cause-prive`), puis le blocage réactivé avec cette seule adresse. Sans elle, une clé `cause-production` qui fuirait enverrait des e-mails au nom de contact@cause.fr depuis n'importe où.
 
-## ~~LA DOUBLE VÉRIFICATION OBLIGATOIRE N'EST JOUÉE PAR AUCUNE SUITE NAVIGATEUR (5 décembre 2026)~~ SANS OBJET le 6 décembre 2026 : l'obligation est retirée à sa demande (`ARCHITECTURE.md` §644)
-
-Elle n'agit qu'en production réelle, et la batterie sert le profil banc : la boucle de redirections du premier soir de app.cause.fr est passée sous toutes les suites. le contrôle de la boucle (retiré le 6 décembre) tenait la forme du code ; il manque une suite navigateur qui serve SANS le profil banc et parcoure connexion, conditions, double vérification, accueil.
-
-
-## ⏳ LA MISE EN LIGNE AUTOMATIQUE SUR SCALEWAY (4 décembre 2026) : SUR `main` ; L'AMORÇAGE DE LA BASE ATTEND SON « OUI » POUR LE NIVEAU 2
+## ⏳ LA MISE EN LIGNE AUTOMATIQUE SUR SCALEWAY (4 décembre 2026) : SUR `main`, L'AMORÇAGE AUSSI ; RESTENT LES COPIES DE LA BASE
 
 - **Fait** : `Dockerfile` (cibles `execution` et `migrateur`), `.dockerignore`, `scripts/serveur-migrations.mjs`, `scripts/deployer-scaleway.mjs`, `.github/workflows/deployer-scaleway.yml` et `revenir-en-arriere-scaleway.yml`. Éprouvé : `scripts/test-deployer-scaleway.ts` (20/20, sait rougir), image servie et migrateur réels sur une vraie base. `ARCHITECTURE.md` §637.
 - **Sur `main`** depuis le 4 décembre (niveau 2, 649/649). Sans variable Scaleway, le workflow ne fait rien.
@@ -1521,23 +1276,7 @@ Migration 0214, `src/server/rate-limit/postgres.ts`, `ARCHITECTURE.md` §636. Ba
 
 Planche validée (« c'est bien »), puis le numéro de TVA demandé en plus. Codé sur `claude/modest-albattani-fw7sim` (`ARCHITECTURE.md` §640). Batterie verte, sur `main`. Reste : regarder l'écran sur un serveur (pas fait ici) ; une suite navigateur demanderait un faux registre au serveur de la batterie (`REGISTRE_ENTREPRISES_BASE`), à prévoir.
 
-## ✅ VOIR LE DOSSIER AVANT DE TOUT JUSTIFIER (4 décembre 2026) : SUR `main` LE 5 DÉCEMBRE
-
-Sa demande : *« j'étais censé pouvoir voir le document que le comptable allait
-recevoir avant de lui envoyer »*. L'aperçu existe (1er décembre) mais ne
-s'ouvre qu'après la justification de toutes les lignes, par « Arrêter mon
-dossier ici ». Planche figée sur ses vrais écrans :
-`appli/soignee/voir-le-dossier-avant-de-tout-justifier.html`. Proposé : « Voir
-le dossier » toujours sous le bouton d'arrêt ; l'aperçu dit « N lignes à
-justifier : elles n'y sont pas encore », le PDF titre « Dossier en cours » et
-sa bande dit combien attendent ; « Arrêter et ranger » attend.
-
-**Planche validée et CODÉE le 4 décembre 2026** (`ARCHITECTURE.md` §639),
-sur la branche `claude/modest-albattani-fw7sim`. Reste : la batterie (niveau 3,
-argent), **sur son « oui » seulement**, puis `main`. La suite navigateur
-`test-dossiers-comptables-e2e.ts` porte un cas neuf, jamais joué.
-
-## ⏳ L'ICÔNE RESTE LE C POINT : IL FAUT QU'ELLE ARRIVE SUR SON IPHONE (5 décembre 2026)
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] ⏳ L'ICÔNE RESTE LE C POINT : IL FAUT QU'ELLE ARRIVE SUR SON IPHONE (5 décembre 2026)
 
 **Sa décision, devant la planche 9 :** *« Non, j'aime pas en fait. Il faut vraiment que ça soit le C point comme celui qui était censé être dans l'appli. »* Le C point est déjà installé dans le code depuis le 18 novembre (`public/icones/apple-touch-icon.png`, regardé ce jour). Les planches 8 et 9 sont **écartées** ; elles restent, elles racontent le chemin.
 
@@ -1548,13 +1287,13 @@ argent), **sur son « oui » seulement**, puis `main`. La suite navigateur
 - **Regardé le 5 décembre au soir, sur son accord (hôtes `app.cause.fr` et `cause.fr` ouverts à l'environnement) :** `app.cause.fr` est juste. La page `/bienvenue` déclare `apple-touch-icon`, le fichier répond 200 sans connexion et il est identique octet pour octet à `public/icones/apple-touch-icon.png` (le C point). L'adresse de son espace (`…-3000.app.github.dev`) rend 404 sur la même icône sans connexion. Hypothèse la plus probable : l'icône de son écran d'accueil a été ajoutée depuis l'adresse de son espace, ou avant le 18 novembre. Le remède est le geste ci-dessus, depuis `app.cause.fr`.
 - **Sa capture du même soir** : l'aperçu du lien app.cause.fr dans WhatsApp montre le C point, l'écran d'accueil non. Revu : aucune page ne remplace les icônes du gabarit racine, aucun script ne touche aux `<link>`, l'icône part en 200 sans connexion avec les en-têtes de Safari. Rien à corriger côté serveur. Une icône d'écran d'accueil iOS est prise UNE fois, à l'ajout, et jamais rafraîchie ; app.cause.fr ne sert que depuis le premier déploiement réussi du 5 décembre. Une icône ajoutée avant, ou d'ailleurs, reste grise pour toujours. Pas vérifiable ici (pas de Safari) : c'est son nouvel ajout qui le dira.
 
-## ~~⏳ UNE PLANCHE À REGARDER : AUSE SORT DU C (5 décembre 2026)~~ écartée le 5 décembre, il garde le C point
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] ~~⏳ UNE PLANCHE À REGARDER : AUSE SORT DU C (5 décembre 2026)~~ écartée le 5 décembre, il garde le C point
 
 **Sa réponse devant la planche du C en couleurs (ci-dessous) :** *« garde le C blanc sur fond noir, ouvre un petit peu plus le C, pas beaucoup plus mais un petit peu plus, et écrit AUSE collé à l'intérieur du C et qui traverse et qui sort par la bouche du C. »*
 
 **La planche :** `appli/icone-de-cause-9.html`. Le C d'Inter 400 blanc sur noir, ses bouts reculés (masque `OUVERTURES`), AUSE en Inter qui part contre la paroi intérieure et sort par l'ouverture. Réglages : ouverture (comme avant, un peu plus, encore un peu), taille de AUSE (petit, moyen, grand), épaisseur (fin, gras), couleur (blanc, or, gris). **Ce qu'il a à dire : un choix par réglage.** Le mot qui dépasse oblige à rendre le C plus petit que sur la planche 8.
 
-## ~~⏳ UNE PLANCHE À REGARDER : LE C GRIS, EN COULEURS (5 décembre 2026)~~ écartée le 5 décembre, il garde le C point
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] ~~⏳ UNE PLANCHE À REGARDER : LE C GRIS, EN COULEURS (5 décembre 2026)~~ écartée le 5 décembre, il garde le C point
 
 **Sa demande, avec une capture de son écran d'accueil (Cause y porte un C blanc sur gris) :** *« le C, gris, en vrai, je l'aime bien. Juste, garde-moi le C comme ça. Et le fond gris, tu me le mets différentes couleurs [...] je te laisse un peu te faire ton kiff. »*
 
@@ -1562,23 +1301,13 @@ argent), **sur son « oui » seulement**, puis `main`. La suite navigateur
 
 - **Ce C gris est la tuile de secours d'iOS** : la première lettre du nom, quand l'iPhone n'a pas trouvé d'icône. Or `apple-touch-icon` est déclarée (`src/app/layout.tsx`) et le middleware laisse passer les fichiers. Hypothèse, non vérifiée : son iPhone a ajouté l'appli par une adresse qui demande une connexion (le port de son espace), et l'icône lui a été refusée. À regarder avant d'installer l'icône choisie, sinon il verra encore le C gris. Dit dans la conversation.
 
-## ⏳ L'ICÔNE DE CAUSE : TOUTES LES VERSIONS SUR UNE PAGE (5 décembre 2026)
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] ⏳ L'ICÔNE DE CAUSE : TOUTES LES VERSIONS SUR UNE PAGE (5 décembre 2026)
 
 **Sa demande :** *« Ressors-moi la planche avec toutes les versions de la miniature de l'application, même les dernières. Et ensuite, moi, je vais t'envoyer une photo et je vais te demander de la décliner. »*
 
 **La planche :** `appli/icone-de-cause-toutes.html`. Les 24 icônes (A à Z, sans S ni T) relevées telles que leurs planches les peignent (forme iPhone, trait épais), A à G avec leur fond, H à Z en vert, or, crème. Une icône touchée monte sur le téléphone, la notification, l'onglet. **La suite attendue : sa photo, à décliner** en une huitième planche. L'icône installée reste C.
 
-## ⏳ UNE PLANCHE À REGARDER : L'ICÔNE DE CAUSE, UNE APPLI DE GESTION (3 décembre 2026)
-
-**Sa réponse devant la sixième planche (ci-dessous), le même jour :** *« J'aimerais que ça fasse référence à l'appli, qu'on comprenne que c'est une appli de gestion. »*
-
-**La planche :** `appli/icone-de-cause-7.html`. Les deux visages du C et du S restent (planche 6) ; s'ajoute ce qui dit la gestion : X (une feuille de devis, les deux lettres en en-tête, les lignes, le total et la coche en or), Y (« Cause » en toutes lettres, deux lignes cochées dessous), Z (« Cause » en toutes lettres, trois pictos dessous : devis, planning, facture). **Ce qu'il a à dire : une lettre, un trait, un fond.** R, U, V, W (le mot seul) ne sont pas écartés tant qu'il ne l'a pas dit.
-
-- **Plus il y a de choses, moins elles se lisent à 60 px** : X reste une feuille, Y et Z deviennent un mot et des points. Dit dans la conversation.
-- Le jour du choix, le tracé se recopie dans `public/icone-source.svg` depuis la console : `document.querySelector('.fiche svg').outerHTML`.
-- Pas regardé dans Safari, ni cherché si une marque porte déjà un dessin proche.
-
-## ⏳ LA PLANCHE D'AVANT : L'ICÔNE DE CAUSE, LE C ET LE S SE REGARDENT (3 décembre 2026)
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] ⏳ LA PLANCHE D'AVANT : L'ICÔNE DE CAUSE, LE C ET LE S SE REGARDENT (3 décembre 2026)
 
 **Sa réponse devant la cinquième planche (ci-dessous), le même jour :** *« Essaye en mieux et plus jolie, avec le C et le S pas seulement au-dessus : faut que le C et le S se parlent. »*
 
@@ -1590,32 +1319,7 @@ argent), **sur son « oui » seulement**, puis `main`. La suite navigateur
 - **Le trait est calculé** dans le script (`VISAGE`, `grandC`, `grandS`), la serif est en tracés (`SERIF`). Le jour du choix, le tracé se recopie dans `public/icone-source.svg` depuis la console : `document.querySelector('.fiche svg').outerHTML`.
 - Pas regardé dans Safari, ni cherché si une marque porte déjà un dessin proche.
 
-## ⏳ LA PLANCHE D'AVANT : L'ICÔNE DE CAUSE, D'UN SEUL TRAIT (3 décembre 2026)
-
-**Sa réponse devant la quatrième planche (ci-dessous), le même jour, avec deux images de dessins faits d'une seule ligne (un chat, deux visages) :** *« J'imaginais plus quelque chose un peu comme les photos que je t'ai envoyées, avec le mot cause écrit en toutes lettres, et le C, le S, peut-être, ou alors tu écris cause en un seul trait, et tu essayes de dessiner deux personnes qui se parlent en même temps. »*
-
-**La planche :** `appli/icone-de-cause-5.html`. Trois dessins, chacun une ligne continue d'une seule couleur : O (les deux visages, « Cause » écrit entre leurs épaules), P (le C et le S, une boucle sur chacun), Q (le mot seul, le C et le s coiffés d'une boucle), sur trois fonds. **Ce qu'il a à dire : une lettre et un fond.** K à N (la quatrième planche) ne sont pas écartés tant qu'il ne l'a pas dit.
-
-- **Le trait fin perd le mot en petit** : à 60 px, « Cause » dans O fait 5 px de haut ; P tient. Dit dans la conversation.
-- **Le s coiffé de Q peut se lire comme un 8.** Dit dans la conversation.
-- **Le trait est calculé** dans le script de la planche (`LIEES`, `PROFIL`, `relier`), sans police ni image. Le jour du choix, le tracé final se recopie dans `public/icone-source.svg` (la console : `document.querySelector('.fiche svg').outerHTML`).
-- Pas regardé dans Safari, ni cherché si une marque porte déjà un dessin proche.
-
-## ⏳ LA PLANCHE D'AVANT : L'ICÔNE DE CAUSE, LE C ET LE S QUI SE PARLENT (3 décembre 2026)
-
-Sa demande, depuis son téléphone, avec la photo d'un dessin au feutre (le mot « Cause », le C et le S plus grands, un petit rond sur chacun, des traits entre les deux) : *« pour la miniature de l'application Cause, [...] le C et le S, il faudrait que ça représente deux personnes qui se parlent. [...] Soit les couleurs de l'appli, soit tu me reprends le style minimaliste qu'on a déjà mis. Et je te laisse me proposer plusieurs styles différents. »*
-
-**La planche :** `appli/icone-de-cause-4.html`, à côté des trois premières, qui ne bougent pas. Quatre styles, K (les deux lettres : le C installé et son S, une tête chacun), L (les deux bonshommes au trait rond, trois points entre les têtes), M (les deux bulles), N (le mot entier, comme sur sa feuille), chacun sur trois fonds. **Ce qu'il a à dire : une lettre et un fond.** L'icône installée reste le C du 18 novembre tant qu'il n'a pas répondu.
-
-**À savoir pour la suite :**
-
-- **Le S n'est pas retourné.** Sur son dessin violet il est en miroir, face au C. Un S en miroir ne se lit plus comme un S. Dit dans la conversation ; à lui de dire s'il y tient.
-- **N (le mot) se brouille en petit** : à 60 px, « au » et « e » font 4 px de haut. Dit dans la conversation.
-- **Les lettres sont des tracés** relevés dans `src/server/pdf/polices/atlas-archive-serif-400.ttf` (l'objet `LETTRES` de la planche), sans police.
-- **Chaque dessin tient dans le cercle central de 80 %** (rayon 204,8 sur 512), ce qu'Android garde. Le jour du choix : `public/icone-source.svg` prend le dessin et son fond, `npm run icones`, puis le niveau se calcule (`npm run niveau`). Le fond du manifeste et de l'écran de lancement est à regarder si le fond n'est plus crème.
-- **Pas regardé dans Safari** (ce poste n'a que Chromium), ni cherché si une marque porte déjà un dessin proche.
-
-## ⏳ FAILLES DES DÉPENDANCES (2 décembre 2026) : TROIS CORRIGÉES SUR LA BRANCHE, DEUX ATTENDENT UNE VERSION MAJEURE
+## ⏳ FAILLES DES DÉPENDANCES (2 décembre 2026) : TROIS CORRIGÉES SUR `main`, DEUX ATTENDENT UNE VERSION MAJEURE
 
 `npm audit fix` (commit 719969261) : cross-spawn (critique, Windows seulement),
 typescript-eslint, terser. Niveau 3 (`package-lock.json`) : la batterie attend son « oui ».
@@ -1637,8 +1341,8 @@ l'accepte, ou forcer par `overrides` et éprouver `npm run cap:sync` sur son PC.
 batterie refuse de partir sans `--forcer`. Le garde-fou de `main` lit la même
 empreinte : à vérifier qu'il ne laisse pas passer un tel lot sans mesure.
 
-## ⏳ LES CONDITIONS GÉNÉRALES, VERSION 5 : RÉDIGÉE LE 1er DÉCEMBRE 2026, LA BATTERIE À JOUER, PUIS CE QUI RESTE AVANT LE LANCEMENT
-## ⏳ L'ABONNEMENT TIENT LES CGU (1er décembre 2026) : CODÉ, LES SUITES BASE ET LA BATTERIE À JOUER
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] ⏳ LES CONDITIONS GÉNÉRALES, VERSION 5 : RÉDIGÉE LE 1er DÉCEMBRE 2026, LA BATTERIE À JOUER, PUIS CE QUI RESTE AVANT LE LANCEMENT
+## ⏳ L'ABONNEMENT TIENT LES CGU (1er décembre 2026) : SUR `main` ; RESTENT UNE SUITE BASE ET L'APPEL PLANIFIÉ DE LA PURGE
 
 Branche `claude/abonnement-conforme`, migrations 0212 (impayé) et 0213 (préavis), `ARCHITECTURE.md` §635. **Aucune
 suite base ni navigateur n'a été jouée** : sa consigne du 1er décembre, *« Pas de batterie ! »*. Restent à jouer, avec
@@ -1654,7 +1358,7 @@ son « oui » : `test-impaye-db.ts` (neuve), `test-essai-avec-carte-db.ts` (deux
 | la liste des impayés pour le planificateur | elle parcourt toutes les entreprises (FORCE RLS) : une vue réservée si les comptes se comptent par milliers |
 | un préavis de moins de trente jours | se dit au journal ; repousser alors `enVigueurLe` dans `versions.ts` |
 
-## ⏳ GARDER SES FACTURES AU DÉPART : UNE PLANCHE À REGARDER (30 NOVEMBRE 2026)
+## ⏳ CE QUI BLOQUE ENCORE LE LANCEMENT (30 novembre 2026) : LE JURISTE, LA TVA DE CAUSE, LES SAUVEGARDES, LE PAIEMENT REFUSÉ
 
 Rédigée d'après le contre-audit (`docs/contre-audit-cgu-v4.md`, section « Ce que la version 5 a repris »), sur son
 « tu peux coder et écrire la version 5 » du 1er décembre. Niveau 3 (rayon de 107 points d'entrée) : la batterie
@@ -1673,8 +1377,7 @@ attend son « oui ». **Ce qu'elle ne règle pas, et qui bloque le lancement** :
 | l'attestation de caisse (`docs/A-FAIRE.md` §19), dont l'article 3 ne dit encore rien | moi, puis lui |
 | le bandeau « brouillon » de la page publique, qui dit encore « Atlas » et « la société reste à constituer » | moi, hors du texte du contrat |
 
-## ⏳ GARDER SES FACTURES AU DÉPART : UNE PLANCHE À REGARDER (30 NOVEMBRE 2026)
-## ⏳ GARDER SES FACTURES AU DÉPART : CODÉ LE 1ER DÉCEMBRE 2026, ATTEND SA BATTERIE (niveau 3, migration 0209)
+## ⏳ GARDER SES FACTURES AU DÉPART (1er décembre 2026) : SUR `main` (0209 ET 0210) ; RESTE L'APPEL PLANIFIÉ DE LA PURGE, À LUI
 
 ~~Une planche à regarder~~ : **validée le 1er décembre 2026** (*« Parfait, tu peux coder »*), planche
 `appli/soignee/garder-ses-factures.html`. **Ses décisions, à ne pas lui redemander :** l'artisan qui part choisit
@@ -1715,8 +1418,7 @@ réponse ; « effacer » efface à J+30 tout ce que porte le compte, sauf `TABLE
 - les copies d'attestation décennale des devis et factures ne partent pas en fichier (elles désignent souvent
   le fichier que l'entreprise porte encore).
 
-## ⏳ MES PRIX ET LE CATALOGUE DANS LA GRAMMAIRE DE MES TARIFS : LA PLANCHE ATTEND SON CHOIX (30 novembre 2026)
-## MES PRIX ET LE CATALOGUE DANS LA GRAMMAIRE DE MES TARIFS : CODÉS (30 novembre 2026), EN ATTENTE DE LEUR BATTERIE
+## ⏳ MES PRIX ET LE CATALOGUE DANS LA GRAMMAIRE DE MES TARIFS (30 novembre 2026) : SUR `main` ; RESTE UNE COPIE DU CHAMP DANS MES TARIFS
 
 Sa demande : *« une planche améliorée de la catégorie Mes prix et le catalogue, dans les tarifs ; ces deux pages
 ne respectent pas vraiment la direction artistique de l'application »*, puis, devant la planche
@@ -1772,7 +1474,7 @@ l'article 14.2 réécrit. **Notre décision, à lui dire** : sans choix venu du 
 - le site qui passe la formule choisie à `/creer-un-compte` (quand il sera en ligne) ;
 - un SIRET tapé après la carte ne raccourcit pas l'essai du prestataire : à trancher avec lui.
 
-## ⏳ LE PLAN D'ARROSAGE : LES SIX CORRECTIONS DU 23 NOVEMBRE SONT SUR `main`, LES AJOUTS DES 29 ET 30 NOVEMBRE ATTENDENT LEUR BATTERIE
+## ⏳ LE PLAN D'ARROSAGE : LES CORRECTIONS ET LES AJOUTS DE NOVEMBRE 2026 SONT SUR `main` ; RESTENT UN SCRIPT QUI PLANTE ET UN TUYAU NON DESSINÉ
 
 Le tuyau au plus court en PE, les parts égales, un modèle par vanne, le minimum de Rain Bird au dernier arroseur (1,7 bar, le surpresseur proposé), une vanne de plus dès 0,1 bar, deux nourrices au-delà de six voies (`ARCHITECTURE.md` §616, `.claude/rules/arrosage.md`). Sa réponse à la batterie : *« Et jouer la batterie »*.
 
@@ -1787,24 +1489,7 @@ Le tuyau au plus court en PE, les parts égales, un modèle par vanne, le minimu
 - ~~**Les numéros de la nourrice en 3D s'entassent à douze voies, en vue éclatée.**~~ **Tranché et codé le 29 novembre 2026** sur sa planche `appli/arrosage-nourrice-3d-numeros-12.html` : *« c'est une à la fois »* (éclatées, une nourrice à la fois, « Nourrice 1, Nourrice 2 » sous la vue ; montées, côte à côte), puis *« B un par pièces »* (un numéro par modèle, sur sa première pose restée ; toucher sa ligne allume les autres). Ses couleurs par pièce, montrées en C, ne sont pas retenues. `nourrice-3d/numeros.js`, `vue.js`, `Nourrice3D.tsx`.
 - **`scripts/verifier-maquette-arrosage-plan.mjs` plante** (`TypeError: Cannot read properties of null (reading 'getAttribute')`), avec les anciens instantanés comme avec les neufs : un repère de `appli/arrosage-plan.html` qu'il cherche n'existe plus. Il n'est pas dans la batterie, c'est pourquoi rien ne l'a dit. Vu le 29 novembre 2026.
 
-## ✅ ~~UNE PLANCHE À REGARDER : LE RÉDUCTEUR NICKELÉ DANS LA NOURRICE EN 3D (30 novembre 2026)~~ DANS L'APPLI LE 30 NOVEMBRE 2026
-
-Sa réponse : *« J'ai vu la planche et elle me va »*, et son « oui » à la batterie du lot. Les six gestes sont faits :
-la pièce dans `nourrice-3d/pieces/vanne-regulateur.js` (clé `regulateur-ff34`), ses matières dans
-`nourrice-3d/matieres.js`, `appli/regulateur-3d/` supprimé, la planche sur `ouvrirNourrice` sans son bouton
-« Noir » ; « Réducteur de pression PN15 3/4" » au catalogue et partout où l'ancien nom était recopié ; sa photo
-de profil dans la liste des pièces et le dessin de repli (`COLONNE`) ; les 27 photos de l'éclaté rendues ; la
-démonstration du site rebâtie. `ARCHITECTURE.md` §619. ~~**Reste à lui :** les 32 mm sur plats du corps, au pied
-à coulisse~~ : **mesurés par lui le 30 novembre 2026, 32 mm**, la pièce ne change pas.
-
-## ✅ ~~LA SCÈNE 3D REDESSINE SANS FIN SUR CERTAINS CADRAGES (vu le 30 novembre 2026, non corrigé)~~ CORRIGÉE LE 30 NOVEMBRE 2026
-
-La scène mesure elle-même si l'appareil photo a bougé (`aBouge`, `appli/nourrice-3d/scene.js`), au lieu de croire
-chaque « change » des commandes de three. Test rouge d'abord, sur le cadrage du défaut (3 voies dont 1, éclatée,
-« De face » puis « De biais », toile de 358 × 447) : 7 images en trois secondes au repos, zéro depuis
-(`scripts/test-scene-3d-au-repos.ts`). `ARCHITECTURE.md` §620.
-
-## ✅ LES DEUX REGARDS : VALIDÉE ET CODÉE SUR LA BRANCHE DE L'ARROSAGE (30 novembre 2026)
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] ✅ LES DEUX REGARDS : VALIDÉE ET CODÉE SUR LA BRANCHE DE L'ARROSAGE (30 novembre 2026)
 
 Sa réponse : *« ça peut être les deux, soit côte à côte, soit ailleurs dans le jardin. Donc il faut que
 l'utilisateur puisse choisir et mettre la distance qui sépare les deux regards. »* Planche :
@@ -1815,15 +1500,6 @@ de la valider**~~ **Validée le 30 novembre 2026** (*« Je valide la planche tu 
 sur `claude/laughing-wright-xxntzg`** : la perte du tuyau entre dans la pression de tous les réseaux (au
 calcul, on ne sait pas encore lesquels iront au second regard). Elle attend la batterie de cette branche,
 puis `main`. Placer le second regard sur le plan, pour « Ailleurs », reste à lui de le demander.
-
-## ✅ LA PIÈCE CHANGÉE EN 3D : SA A, ET LE GRIS POSE PAR POSE CODÉ SUR LA BRANCHE DE L'ARROSAGE (29 novembre 2026)
-
-Sa demande : *« fais-moi le tout dans l'ordre »*. La 3D (nourrice et pile du robinet) dessine une pièce
-changée telle qu'elle était proposée ; et sur la nourrice elle ne grise pas une pièce supprimée. Planche :
-`appli/arrosage-nourrice-3d-changee.html`. Le gris, pose par pose, suit sa réponse du 24 (*« grise-la »*).
-~~**À lui de choisir**~~ : *« je choisis la A »*, la pièce changée reste dessinée telle que proposée. Le gris
-pose par pose est codé sur `claude/laughing-wright-xxntzg` (`grisees.js`, `scene.js`), et part avec la
-batterie de fin, sur son accord.
 
 ## ⏳ UNE PLANCHE À REGARDER : QUI SOMMES-NOUS, EN SIX FORMES (24 et 29 novembre 2026)
 
@@ -1838,15 +1514,7 @@ six, les photos, ses mots sur les phrases de moi (`docs/qui-sommes-nous.md`).
 **La 3D n'a pas été jouée sur Safari d'iPhone** : à regarder chez lui en
 premier, c'est la forme qui risque le plus.
 
-## ✅ LES COINS DU TICKET ET LA PHOTO FLOUE : CODÉS (29 novembre 2026)
-
-**Sa réponse sur la planche** `appli/soignee/ticket-coins-au-doigt.html` :
-*« oui pour les coins, oui pour floue »*. Quand le téléphone doute, la feuille
-des coins s'ouvre ; une photo floue ou un ticket trop loin se disent à la prise
-de vue, avec « Reprendre la photo ». Dans Ma TVA et sur la carte du relevé
-(`ARCHITECTURE.md` §621). **Batterie : une seule, à la fin, pour l'ensemble des lots** (sa consigne du 29).
-
-## ✅ LES NUMÉROS DE SON COMPTABLE : VALIDÉE ET CODÉE (30 novembre 2026), EN ATTENTE DE LA BATTERIE COMMUNE
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] ✅ LES NUMÉROS DE SON COMPTABLE : VALIDÉE ET CODÉE (30 novembre 2026), EN ATTENTE DE LA BATTERIE COMMUNE
 
 **Sa question :** *« mon comptable peut-il me donner un exemple de bilan, pour
 reprendre tous ces numéros d'un coup ? »*. Un bilan regroupe les comptes ;
@@ -1867,7 +1535,7 @@ envoyé dans la conversation. Ses réponses tranchent : le schéma de
 l'autoliquidation, la franchise, les comptes, la caisse, le plafond des
 espèces, le logiciel de caisse, le FEC.
 
-## ⏳ LE LOGICIEL DE CAISSE : LE JOURNAL EN COULISSE CODÉ (30 novembre 2026), LE RESTE À FAIRE
+## ⏳ LE LOGICIEL DE CAISSE (30 novembre 2026) : FAIT ET SIGNÉ ; RESTE L'ANNÉE SANS PAIEMENT SUIVANT, QUI NE SE CLÔT PAS
 
 **Sa planche** `appli/soignee/journal-des-paiements.html` montrait chaque geste
 écrit sous la carte. **Sa remarque du 29 :** *« si la personne s'est trompée,
@@ -1902,7 +1570,7 @@ rouge sans le contexte de la reprise) et `test-journal-des-paiements-db.ts`
    sa planche validée le 30 novembre, codée le même jour, avec le total
    cumulé des encaissements (0205).
 
-## ✅ VOIR LE DOSSIER AVANT DE L'ARRÊTER : CODÉ LE 1er DÉCEMBRE 2026, SUR LA BRANCHE (batterie pas encore jouée)
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] ✅ VOIR LE DOSSIER AVANT DE L'ARRÊTER : CODÉ LE 1er DÉCEMBRE 2026, SUR LA BRANCHE (batterie pas encore jouée)
 
 **Sa remarque du 30 novembre 2026 :** *« ça serait bien de pouvoir voir le
 document comptable avant de l'arrêter et de l'envoyer au comptable, car s'il y
@@ -1918,20 +1586,6 @@ l'aperçu montre les TROIS fichiers, PDF, Excel et FEC (§631). Codé :
 `composerLeDossier`, `src/app/termines/comptable/apercu/page.tsx`, `src/app/termines/comptable/apercu/pdf/route.ts`. **Reste** : les
 suites `test-dossiers-comptables-db` et `-e2e` à jouer (il a refusé toute
 batterie le 1er décembre), puis main. Écartée : remplacer un dossier rangé par une version
-neuve (deux dossiers pour une période, le comptable sur le mauvais).
-
-## ⏳ VOIR LE DOSSIER AVANT DE L'ARRÊTER : PLANCHE À REGARDER (30 novembre 2026)
-
-**Sa remarque du 30 novembre 2026 :** *« ça serait bien de pouvoir voir le
-document comptable avant de l'arrêter et de l'envoyer au comptable, car s'il y
-a une erreur, comment on la corrige ? »* Lu dans le code : « Arrêter et
-ranger » range tout de suite, pour de bon (`dossiers_comptables` sans UPDATE
-ni DELETE, 0144), et un dossier rangé ne se refait pas (« Ce dossier est déjà
-rangé »). Son « oui » à l'idée, puis la planche
-`appli/soignee/apercu-du-dossier.html`, sur les vrais écrans : le bouton de la
-feuille devient « Voir le dossier », l'aperçu se compose sans rien ranger, une
-erreur se corrige sur sa ligne, et « Arrêter et ranger » vit sous l'aperçu.
-**Attend son choix.** Écartée : remplacer un dossier rangé par une version
 neuve (deux dossiers pour une période, le comptable sur le mauvais).
 
 ## ✅ LE FEC, DEUX CAS : LES ESPÈCES (29 novembre 2026) ET L'AUTOLIQUIDATION (30 novembre 2026) CODÉES, SUR MAIN DEPUIS c54090ded
@@ -1994,7 +1648,7 @@ trace (`majReglementRecu`, `retirerReglementRecu`, l'interrupteur
 « acquittée »), et il n'y a ni empreinte chaînée ni archive annuelle. Le
 détail : `docs/coins-du-ticket-et-fec.md`, section 6.
 
-## ✅ LE DOSSIER DU COMPTABLE EN TROIS FICHIERS : CODÉ (25 novembre 2026), SUR `main` (29 novembre)
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] ✅ LE DOSSIER DU COMPTABLE EN TROIS FICHIERS : CODÉ (25 novembre 2026), SUR `main` (29 novembre)
 
 **Ses réponses, à ne pas lui redemander :** *« B ticket, 2 catégories
 cotisation. On code tout et à la fin on jouera une seule batterie pour
@@ -2028,7 +1682,7 @@ FEC prennent chacun une ligne de fichier sous celle du PDF, qui ne bouge pas.
 - **la date d'une facture reçue** n'est pas lue : son achat au journal HA se
   date du jour de la banque.
 
-## ✅ LE TICKET LISIBLE : B CHOISI LE 24, CODÉ LE 25 NOVEMBRE 2026
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] ✅ LE TICKET LISIBLE : B CHOISI LE 24, CODÉ LE 25 NOVEMBRE 2026
 
 **Choisi (B) et codé : voir l'entrée du haut.** Ce qui suit est le chemin de la planche.
 
@@ -2081,7 +1735,7 @@ photo d'origine telle quelle, c'est la pièce ; la version nettoyée sert à lir
 quand la détection doute. Rien dans `src/` avant son choix. Au codage, le même
 calcul (fonction pure, `src/lib/`) sert au téléphone et au serveur.
 
-## ✅ LE DOSSIER DU COMPTABLE EN TROIS FICHIERS, RANGÉ PAR CATÉGORIE : CODÉ LE 25 NOVEMBRE 2026
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] ✅ LE DOSSIER DU COMPTABLE EN TROIS FICHIERS, RANGÉ PAR CATÉGORIE : CODÉ LE 25 NOVEMBRE 2026
 
 **Codé : voir l'entrée du haut.** Ce qui suit est le chemin de la planche.
 
@@ -2155,7 +1809,7 @@ doit alors porter la TVA des deux côtés, pas encore dessiné). Rien dans `src/
 avant son choix. Avant de la lui redemander, chercher `comptable-trois-fichiers`
 dans `src/`.
 
-## ✅ LE ROBINET SANS PROGRAMMATEUR : C'EST LE ROBINET AVEC REGARD (24 novembre 2026)
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] ✅ LE ROBINET SANS PROGRAMMATEUR : C'EST LE ROBINET AVEC REGARD (24 novembre 2026)
 
 Sa remarque : *« on a oublié de faire un montage. C'est sans programmateur [...] juste une double
 sortie d'arrosage. Ou pas, si le client n'en veut pas. Et ensuite, tout de suite, le 25 taraudé 3/4 ou
@@ -2221,7 +1875,7 @@ répertoire des métiers, « J'ai reçu le paiement », la date d'un chantier
 terminé, la visionneuse des retours, l'assistant hors métier, les tubes
 d'arrosage, Jours travaillés.
 
-## ✅ LE GOUTTE-À-GOUTTE EN GAG SUR LA NOURRICE EN 3D : CHOISI, CODÉ AVEC LES DEUX NOURRICES (23 novembre 2026)
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] ✅ LE GOUTTE-À-GOUTTE EN GAG SUR LA NOURRICE EN 3D : CHOISI, CODÉ AVEC LES DEUX NOURRICES (23 novembre 2026)
 
 Sa demande, devant les mots « goutte-à-goutte » qui s'empilent au bout des colonnes : *« tu les mets
 en escalier [...] tu mets une goutte à goutte et l'autre GAG. Et tous les autres GAG. »* Planche :
@@ -2246,7 +1900,7 @@ couleurs. ~~**À lui de choisir** entre A, B et C.~~ Sa réponse : *« B un par 
 `claude/laughing-wright-xxntzg` (`nourrice-3d/numeros.js`, `vue.js`, « Nourrice 1, Nourrice 2 » sous la vue), part avec la
 batterie de fin, sur son accord.
 
-## ⚠️ LA BARRE DU BAS FIGÉE : LES BOUTONS FLOTTANTS DES PLANCHES PASSENT SOUS ELLE SUR IPHONE (vu le 23 novembre 2026)
+## ⚠️ LA BARRE DU BAS FIGÉE SUR LES PLANCHES (23 novembre 2026) : LA RACINE EST CORRIGÉE LE 16 DÉCEMBRE ; RESTE LE PANSEMENT DE LA PLANCHE « CHANGER DE FORMULE »
 
 Sa capture, sur « Changer de formule » : *« Passer à Entreprise flottant, il
 est coupé à moitié par le bandeau déroulant du menu en bas »*. L'appli mesure
@@ -2269,11 +1923,7 @@ niveau 2 (`npm run verifier:avant-fusion`), qui attend son « oui ».
 `abonnement-module-paysage`, `visite-guidee`. Elles se répareront en les
 recomposant, une fois l'outil corrigé.
 
-## ✅ DEUX LOTS RÉUNIS POUR UNE SEULE BATTERIE : LA PILE DU ROBINET EN 3D ET LES ÉCARTEMENTS DE RAIN BIRD, SUR `main` (23 novembre 2026)
-
-Batterie complète au vert, puis le complément d'après-fusion (types, lint), puis `main`.
-
-## ⏳ CHANGER DE FORMULE : CODÉ LE 23 NOVEMBRE 2026 SUR `claude/ecstatic-einstein-g0dncn`, ATTEND SA BATTERIE
+## ⏳ CHANGER DE FORMULE (23 novembre 2026) : SUR `main` ; RESTENT SES ESSAIS CONTRE STRIPE
 
 **⚠️ ÉPROUVÉ CONTRE STRIPE LE 30 NOVEMBRE 2026 : LA MONTÉE AU MOIS EST REFUSÉE.**
 Sur son espace, clé de test, Entreprise vers Illimité : la feuille annonce
@@ -2356,7 +2006,7 @@ confirme.
 (`claude/happy-cannon-2rci5s`) aussi. Celui qui part second refusionne, et une
 seule version 4 des conditions doit en sortir.
 
-### La planche et ses décisions (pour mémoire)
+### [tri du 26 décembre 2026 : réglé, sauf un reste à relire] La planche et ses décisions (pour mémoire)
 
 **Trouvé par lui le 23 novembre, en payant pour de vrai avec une clé Stripe de
 test** : « Passer à Entreprise » change la formule sans rien dire du montant
@@ -2432,7 +2082,7 @@ règle. C'est aussi ce que dit son texte de la descente, depuis Entreprise.
   acceptée, sans quoi on débiterait contre la version 3 qu'il a signée
   (prorata).
 
-## ⏳ DEUX LOTS RÉUNIS POUR UNE SEULE BATTERIE : LA PILE DU ROBINET EN 3D ET LES ÉCARTEMENTS DE RAIN BIRD (23 novembre 2026)
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] ⏳ DEUX LOTS RÉUNIS POUR UNE SEULE BATTERIE : LA PILE DU ROBINET EN 3D ET LES ÉCARTEMENTS DE RAIN BIRD (23 novembre 2026)
 
 Sa demande : *« Regarde les sessions qui attendent de jouer une batterie et fusionne avec elles »*. Sur `claude/laughing-wright-xxntzg` : la pile du robinet en 3D (§608) et les turbines aux écartements de Rain Bird (`claude/wonderful-goldberg-q0uoee`, §609 ; il portait §603, déjà pris sur `main`). Puis sa réponse : *« Oui, une batterie »*, une seule pour les deux.
 
@@ -2507,12 +2157,6 @@ Proposé : poser une vraie question avant le plan quand le piquage est sur un ro
 - **Ses photos sont des photos de studio, peut-être retouchées** (celle du Rain Bird porte « WATEHRING », et son filetage y est au pas américain : le modèle garde le 3/4" gaz du contrat) : les proportions sont tenues à 5 ou 10 % près, l'étalon est le filetage 3/4".
 - **Les teintes sont réglées sur le RENDU comparé aux photos**, pas sur les photos seules : prises telles quelles, elles sortaient deux à trois fois trop sombres sous l'éclairage de la scène (`robinet-3d/matieres.js`).
 - **La pile debout est une option de `nourrice-3d/scene.js`** (`debout`), et le toucher vit dans `nourrice-3d/toucher.js` pour les deux : la scène à part de la planche et son toucher recopié ont disparu en entrant dans l'appli, comme promis ici.
-
-## LES NUMÉROS DE LA NOURRICE EN 3D : SUR `main` (23 novembre 2026), CE QUI RESTE
-
-Sa planche `appli/arrosage-nourrice-3d-numeros.html`, son choix (la A, à l'éclaté), « Voir » et les ombres : codés (`ARCHITECTURE.md` §607). **Sur `main` le 23 novembre**, batterie complète verte (618/618 suites base, 218/218 navigateur, connexion). **Le bas blanc de la 3D sous la barre collante : un défaut du Chromium d'ici, pas de l'appli** (enquêté le 22 novembre 2026, à sa demande de le corriger). Quand un élément posé par-dessus recouvre le haut d'une toile WebGL, ce Chromium sans carte graphique (SwiftShader) ne peint plus le bas de la toile, sur la même hauteur. Reproduit avec une page de six lignes sans rien de l'appli (une barre collante, une toile WebGL), à l'écran (Xvfb) comme en capture, barre collante ou fixe, opaque ou non ; une toile 2D n'a rien. Rien n'y change côté page (coins, coupe, `will-change`, `isolation`, `contain`), sauf `desynchronized: true` sur le contexte WebGL, qui change la façon dont le navigateur présente la toile : **non appliqué**, ce serait un pansement pour un navigateur de test. Sur iPhone (WebKit), ce défaut de Chromium ne peut pas se produire. **S'il le voit sur un vrai appareil** (Chrome sur Android ou sur son PC), on revient ici : `desynchronized` est la piste.
-
-**Un trou du calcul du niveau, vu en posant cette planche** : `npm run niveau` classe `appli/nourrice-3d/` au niveau 1 (« rien qui s'exécute »), or l'écran du plan l'importe depuis le 22 novembre (`ARCHITECTURE.md` §601). Une retouche de la 3D peut donc casser l'appli sans qu'aucun contrôle ne soit exigé. À corriger dans `scripts/garde-fusion-main.mjs` (outillage, niveau 2) : un fichier de `appli/` que `src/` importe prend le niveau de ce qui l'importe. En attendant, une retouche de `appli/nourrice-3d/` se joue avec `npx tsc --noEmit` et la construction.
 
 ## LA NOURRICE EN 3D DANS L'APPLI (22 novembre 2026) : CE QUI RESTE
 
@@ -2633,7 +2277,7 @@ lire le diamètre de la pièce du réseau au lieu de l'écrire, avec une suite q
 rougit sur un réseau en Ø32. Le film des turbines du site est cadré pour ne pas
 montrer cette ligne ; une fois l'écran juste, les films du plan se retournent.
 
-## LE PRIX D'UNE PIÈCE : CODÉ LE 20 NOVEMBRE 2026, SUR `main`
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] LE PRIX D'UNE PIÈCE : CODÉ LE 20 NOVEMBRE 2026, SUR `main`
 
 Sa réponse : *« 4e planche parfait tu peux coder tout, pas de batterie »*.
 Codé sur la branche de session (`ARCHITECTURE.md` §593, migration 0188),
@@ -2641,7 +2285,7 @@ parcouru dans un navigateur sur la base de démonstration. Batterie jouée le
 20 novembre 2026 : 216 sur 217, le rouge corrigé et rejoué vert (612 sur
 612). Ce qui suit est la planche telle qu'elle a été posée.
 
-## ✅ LE DÉBUT DE LA VISITE GUIDÉE : LA PREMIÈRE PROPOSITION, PORTÉE SUR TOUTE LA VISITE (21 novembre 2026)
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] ✅ LE DÉBUT DE LA VISITE GUIDÉE : LA PREMIÈRE PROPOSITION, PORTÉE SUR TOUTE LA VISITE (21 novembre 2026)
 
 **Sa réponse, le 21 au soir, devant la première :** *« Très bien tu peux tout
 faire maintenant en gardant en tête que l'utilisateur puisse avoir accès à
@@ -2684,18 +2328,6 @@ l'anneau rond pour un bouton rond (sa remarque du 20, `formeDe`), les essais
 libres du devis et de la facture, les Réglages libres, la bulle retirée pendant
 que les champs s'écrivent, et la bulle en haut quand la cible est collée au bas
 de l'écran.
-
-## ⚠️ LA PUBLICATION DES PLANCHES ÉCHOUE PAR INTERMITTENCE (vu trois fois le 21 novembre 2026)
-
-`pages.yml`, job « Déploiement » : l'artefact `github-pages` est bien envoyé
-(110 Mo, « successfully finalized »), puis `deploy-pages` le cherche une
-demi-seconde plus tard et répond « Found 0 artifact(s) » (runs 1034, 1035,
-1040). **Ce n'est pas le code du lot** : les tests sont verts et rien n'est
-publié. Remède du moment : relancer le job échoué, ou attendre la poussée
-suivante, qui republie tout `main`. **La racine probable**, non vérifiée :
-envoi et déploiement dans le même job, alors que GitHub les sépare (un job qui
-envoie, un job `needs:` qui déploie). Toucher `pages.yml` est de l'outillage,
-niveau 2.
 
 ## ⚠️ VISITE GUIDÉE : CE QUI RESTE À RÉPARER DANS SES ÉCRANS FIGÉS (vu le 21 novembre 2026)
 
@@ -2827,60 +2459,7 @@ exemple dans trois champs (`EnvoiAuClient.tsx`, `TransmettreAuClient.tsx`,
 `FactureClient.tsx`) ; ce numéro peut appartenir à quelqu'un, le passer en
 06 39 98 00 00 serait plus sûr.
 
-## ⏳ UNE PLANCHE À REGARDER : LE PRIX D'UNE PIÈCE (20 novembre 2026)
-
-Sa demande : chercher « sac de terreau » pour voir combien un fournisseur le
-lui facture ; et, sur un devis tapé à la main, voir sous la ligne (pour lui
-seul) les prix enregistrés chez chaque fournisseur, et choisir.
-
-**Ce qui existait, regardé sur l'écran** : la recherche de Ce que je paie
-trouve déjà une pièce (`societesAMontrer` cherche dans les noms des prix) et
-écrit sa désignation sous la société, **sans son prix** ; la fiche ouverte ne
-garde pas la recherche. Sur le devis tapé à la main, rien ne propose les prix
-d'achat (les `rappels` du devis viennent des devis passés, pas des
-fournisseurs). Et le devis **dicté**, quand deux fournisseurs répondent, prend
-d'office le moins cher sans montrer l'autre (`prixAchatCorrespondant`).
-
-**La planche** : `appli/le-prix-d-une-piece.html`. Chercher : le prix d'achat
-après la pièce trouvée (« Terreau universel 40 L, 8,90 € HT le sac »), et
-« Chercher un fournisseur ou une pièce ». Devis tapé à la main : sous
-« Sac de terreau », les prix que la règle du devis dicté trouve
-(`lesMieuxNommees`, le moins cher d'abord) ; un appui pose le prix × sa marge,
-l'unité, le montant et les totaux, et le fournisseur reste écrit sous la ligne
-pour lui seul (la planche du 19 novembre). Toucher cette mention rouvre le
-choix. **Une seule règle de rapprochement pour la dictée et la saisie**
-(`CLAUDE.md` §3) : la proposer telle quelle, jamais une seconde.
-
-## SANS MARGE : LA B, EN POUR CENT, CODÉE LE 20 NOVEMBRE 2026, SUR `main`
-
-Sa réponse : *« la 3e planche je choisis la B en % »*. Codé avec le prix d'une
-pièce (`ARCHITECTURE.md` §593), même lot, même batterie. Ce qui
-suit est la planche telle qu'elle a été posée.
-
-
-Sa demande : *« si un utilisateur ne veut pas prendre de marge sur les pièces
-d'un fournisseur, il faut qu'il puisse le faire »*. Aujourd'hui la marge est
-un coefficient (`lireMarge`, `src/lib/prix-achat.ts`) : **1** vaut sans marge
-mais rien ne le dit (la pastille écrit « Marge × 1,00 ») ; **0** est refusé
-(« Tapez un coefficient : 1,30 pour 30 % de marge. ») ; **vide** laisse les
-lignes du devis dicté « à chiffrer » (`prixDepuisAchat` rend `null`).
-
-**La planche** : `appli/sans-marge-sur-les-pieces.html`, figée sur le vrai
-écran Ce que je paie. Aujourd'hui (la règle recopiée), **A** (le × reste, un
-bouton « Sans marge » pose 1,00, 0 et 1 se lisent « Sans marge » sur les
-pastilles), **B** (la marge en pour cent : « 30 % », 0 % vaut « Sans marge »).
-Recommandé : **B**, parce qu'un artisan dit « 30 % de marge », jamais « × 1,30 »,
-et que l'appli porte déjà un message pour qui tape 20 en voulant 20 %
-(`conseilDeMarge`) : le coefficient trompe. La base garderait le coefficient
-(1,30 s'afficherait 30 %) : aucune migration.
-
-**Ce qui ne change dans aucune des deux** : la case **vide** reste « Marge à
-donner » et la ligne « à chiffrer ». Faire du vide un « sans marge » vendrait
-au prix d'achat, sans rien dire, chez l'artisan qui a simplement oublié de la
-remplir. Gravité argent : niveau 3 une fois codé (`lireMarge`, `BandeDeMarge`,
-`ligneDeMarge`, `phraseDeLaMargePropre`, et la marge propre de chaque fiche).
-
-## LE FOURNISSEUR DEPUIS SON DEVIS : LES DEUX PLANCHES CODÉES (19 et 20 novembre 2026)
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] LE FOURNISSEUR DEPUIS SON DEVIS : LES DEUX PLANCHES CODÉES (19 et 20 novembre 2026)
 
 **CODÉES LE 20 novembre 2026** (`ARCHITECTURE.md` §594, §595 ; migrations 0188, 0189), sur `main` le 20 novembre 2026, batterie jouée (`test-achat-retenu-db` et `test-devis-prix-achat-db` compris).
 
@@ -2923,19 +2502,6 @@ imprimée). Gravité argent : niveau 3.
 dans la maquette* ; le nom du partenaire sur la ligne « Main d'œuvre :
 Élagage Durand », qui partait chez le client, **le retirer** (voir l'entrée
 suivante).
-
-## LE NOM DU PARTENAIRE NE PART PLUS CHEZ LE CLIENT (19 novembre 2026), CODÉ, SUR `main`
-
-Sa réponse : **le retirer**. `ligneDeSonPartenaire`
-(`src/lib/feuille-main-oeuvre.ts`) écrivait « Main d’œuvre : Élagage Durand »
-sur la ligne du devis, donc sur le PDF et la page du client. La ligne dit
-désormais « Main d’œuvre » ; le partenaire reste dans l'encadré « Calcul » de
-l'écran Prix, pour lui seul. Les lignes déjà écrites gardent leur texte : il
-les corrige à la main s'il le veut. `ARCHITECTURE.md` §592. Gravité argent (devis) : niveau 3. Joués ici : la
-suite pure (vue rouge puis verte), les types, le style. **Pas joués** : la
-suite base et les deux suites navigateur adaptées (et `test-main-oeuvre-change-sa-ligne-db`,
-arrivée de `main` le 20 novembre, qui reconnaît désormais la ligne du
-partenaire à son unité), et la batterie avant `main`, qui attendent son accord.
 
 ## ⏳ UNE PLANCHE À REGARDER : LA FICHE DE DIAGNOSTIC SOIGNÉE (19 novembre 2026)
 
@@ -2984,40 +2550,6 @@ s'ajoute au lot du 22 septembre (migration, donc niveau 3).
 légende de sa photo finit par un point, et `PhotosDeReference` en ajoute un
 (« feuille de peuplier.. »). Les fiches 1 à 3 n'en ont pas, d'où le silence.
 
-## LA FEUILLE ROUVERTE APRÈS « RÉPARTIS » : SUR `main` (21 novembre 2026)
-
-**Son « code ça » du 20 novembre**, sans batterie. Codée sur la branche du lot
-§596 (même sujet), `ARCHITECTURE.md` §596. Joués : types, style, gardes,
-`test-feuille-main-oeuvre.ts` (ses parts redisent son équipe, l'arrondi au
-centime, le partenaire). `test-feuille-main-oeuvre-e2e.ts` porte son geste
-(rouvrir sur « Répartis », la changer, la reposer en ligne) ; batterie verte le
-21, écran regardé.
-
-Répartie, sa main d'œuvre n'a plus de ligne : la feuille rouverte repartait de
-la dictée (ici 1 homme, 1 journée), sur « Sur une ligne », avec « Ajouter la
-main d’œuvre ». Sur `main`, l'appui ajoute une ligne et les travaux gardent
-leur part : la main d'œuvre compte deux fois. La correction de l'argent
-(`ARCHITECTURE.md` §592 : poser son équipe fait sortir sa part des travaux)
-est codée sur `claude/sleepy-sagan-gq6c0x`, pas encore sur `main` ; l'écran,
-lui, ne dit toujours rien. Son « ok » du 20 pour la planche, figée sur son
-vrai devis (deux travaux, 2 hommes × 2 jours × 280 € répartis), rien dans
-`src/` :
-https://florianmarrins0978-svg.github.io/Atlas-app/soignee/devis-main-d-oeuvre-repartie-se-rouvre.html
-
-| Tranché pour la planche | Pourquoi |
-|---|---|
-| hommes et durée « Repris de vos travaux » (leurs jours d'homme, 4 ici, en 2 × 2) | le pendant de « Repris de votre ligne » qu'il a validé le 18 |
-| « Répartis sur les travaux » déjà choisi, ses parts actuelles dans la barre (560 € et 560 €) | c'est la forme où elle est ; repartir « Sur une ligne » la déplacerait sans qu'il l'ait demandé |
-| « Changer la main d’œuvre », dans les deux modes | les mots de sa planche du 18 : elle change la sienne, elle ne s'ajoute pas |
-| « Sur une ligne » montre les travaux à leur prix SANS elle (750 € et 180 €) | c'est ce qu'ils deviendront, §592 |
-| un homme de plus puis « Changer » : 1 680 € à la place des 1 120 €, dans les travaux | rien ne compte deux fois |
-
-**Ce que coûtera le code, une fois choisi** : la feuille doit recevoir les
-travaux de la TVA avec leur part et leurs jours d'homme (`partDeSonEquipe`,
-§592), en tirer hommes et durée comme `equipeDeSaLigne` le fait d'une ligne,
-et ouvrir « Répartis » sur leurs parts. Après §592 sur `main` ; argent,
-niveau 3.
-
 ## « MAIN D'ŒUVRE » DU DEVIS CHANGE LA LIGNE DE SON ÉQUIPE : SUR `main` (20 novembre 2026)
 
 Sa capture du 18 novembre, sa réponse (*« changer ma ligne »*), sa planche
@@ -3038,17 +2570,6 @@ signe : « Redis n'était pas là au départ » dans
 range son virement à `CURRENT_DATE` de PostgreSQL (UTC) ; à l'heure où Paris a
 déjà changé de jour, les deux dates diffèrent. À vérifier si elle retombe à la
 même heure (confiance moyenne).
-
-## LA MAIN D'ŒUVRE DE SON ÉQUIPE NE COMPTE PLUS DEUX FOIS : SUR `main` (21 novembre 2026)
-
-Son « oui corrige les 2 défauts » du 20. `ARCHITECTURE.md` §596. Répartir une
-seconde fois remplace, reposer en ligne fait sortir ses parts, la ligne
-renommée reste un doublon. **Le relevé du 19 se trompait sur le second** :
-rejouer la préparation garde déjà sa ligne changée ; le vrai trou était la
-ligne renommée. Joués : types, style, gardes, `test-feuille-main-oeuvre.ts`,
-`test-proposition-au-detail.ts`, `test-main-oeuvre-change-sa-ligne-db.ts`
-(quatre vus rouges). Batterie verte le 21 novembre (614 suites base,
-217 navigateur), après une première à trois rouges sans défaut du lot (§598).
 
 ## SES RÉPONSES À LA GRILLE DANS LEURS CASES, PLUS DANS LE NOM DU TRAVAIL : SUR `main` SAUF LE CONTRACT (21 novembre 2026)
 
@@ -3093,64 +2614,7 @@ habitée). Batterie verte : son chêne à 1 100 € se chiffre sans le texte.
 réponses dans `libelleClient`. La fiche de son espace dit quand sa base est à
 jour (« Base : »). Niveau 3, argent.
 
-## SON ESPACE N'AVANCE PLUS : LIRE LA RAISON SUR SA FICHE, PUIS LA CORRIGER (18 novembre 2026)
-
-Son espace 6cdb1c servait `d673dbb` (9 novembre, 11 h 36), 86 versions derrière
-`main` ; rallumé à 22 h 15, il servait encore `d673dbb` au quart d'heure, arbre
-propre, rien de divergent. Son devis du soir en est sorti, avec le défaut que §579
-a corrigé le 9 au soir. Depuis §587, `mettre-a-jour.sh` écrit son issue dans
-`/tmp/atlas-mise-a-jour.txt` : la fiche la publie (« Dernière m.à.j. »), Réglages
-aussi (« Dernier essai »). **Ce qui reste** : une fois ce code chez lui (bouton
-« Chercher les dernières corrections », qui notait déjà son issue), lire la
-raison au premier allumage qui refuse, et corriger CETTE cause.
-
-**Hypothèse, non prouvée (confiance faible)** : à l'allumage, la fiche part
-détachée JUSTE AVANT la mise à jour (`demarrer.sh`, publication « avant les
-étapes qui bloquent ») et `diagnostiquer-espace.mjs` lance son propre
-`git fetch origin main` en même temps que celui de `mettre-a-jour.sh`. Deux
-fetch simultanés : l'un échoue sur « cannot lock ref 'refs/remotes/origin/main':
-is at … but expected … » (reproduit en local avec deux fetch d'un dépôt
-`file://`). Rejoué avec le vrai script contre GitHub, la mise à jour a gagné
-huit fois sur huit : le cas n'est pas tranché. Le refus porterait alors « le
-dépôt distant n'a pas pu être joint ». Ne rien corriger avant de l'avoir lu.
-
-## ⏳ CODÉ, ATTEND SA BATTERIE : LE MODULE PAYSAGE, ET ARTISAN POUR UNE SEULE PERSONNE (19 novembre 2026)
-
-**Réuni le 24 novembre 2026 au changement de formule** (`claude/ecstatic-einstein-g0dncn`, son « oui »), voir « CHANGER DE FORMULE » plus haut : une seule batterie, une seule version 4 des conditions. Le refus d'une équipe trop grande ne vaut plus que pour s'abonner.
-
-**Codé le 19 novembre** sur la branche `claude/happy-cannon-2rci5s` (`ARCHITECTURE.md` §617), sur ses planches choisies. **Niveau 3, batterie NON jouée à sa demande** (« code mais pas de batterie ») : elle attend son « oui », puis `main`. Avant toute vente : la version 4 des conditions générales, sa décision. Ce qui suit est l'historique des décisions.
-
-`appli/soignee/abonnement-module-paysage.html`, posée sur le vrai écran
-Abonnement (figé avec `scripts/planche-figee/`). Le détail et ce que le code
-devra faire : `docs/abonnement-module-paysage.md`. **Rien dans `src/`.**
-
-**Tranché par lui le 18 novembre** : Artisan est **un seul accès**, salariés
-compris ; le module **Paysage** coûte **6 € HT par mois, 60 € HT à l'année**,
-ouvre les **trois** outils de Paysage (arrosage, diagnostic, fiches de
-chantier) et se vend **avec les trois formules** (sa correction du soir :
-*« ça doit être pour toutes les formules »*), donc Entreprise et Illimité ne
-les comprennent plus ; choisir Artisan avec des salariés déjà invités est
-**refusé** tant qu'il ne les a pas retirés (article 14.6). **Remplacé le 23 novembre** : la descente avec salariés n'est plus refusée, elle prévient que les autres comptes seront supprimés à l'échéance (« CHANGER DE FORMULE », en tête). Le module se règle
-**en haut**, une fois pour les trois (la variante « dans la carte Artisan » est
-tombée avec sa correction). Le même prix pour les trois formules, **confirmé
-le 19 novembre**. **Le 19 novembre aussi** : un plan d'arrosage et un
-diagnostic **offerts une seule fois par entreprise, essai compris**, puis
-Paysage ; planche `appli/soignee/paysage-plan-offert.html` sur la vraie page
-Paysage (ce qui consomme l'offre, et ce qui ne la consomme pas : même
-document). **Le 19 novembre encore** : le bloc dit « Ajoutez les outils de
-paysage », **sans image** (le plan réduit ne se lisait pas), et se choisit en
-**A, trois lignes** ou **B, trois tuiles**, **vert profond** ou **doré**.
-**Tranché par lui le 19 novembre : A, trois lignes, en doré.** « Dans les trois formules » disparaît : Artisan porte ses
-quatre lignes cochées, Entreprise dit « Tout ce qu'offre Artisan, et : », Illimité « Tout ce qu'offre Entreprise, et : ». Puis : la version 4 des conditions générales (la version 3 dit
-les salariés jamais comptés et Paysage compris dans Entreprise), et les
-plafonds d'IA avec le module.
-
-**Écart trouvé en chemin, déjà là** : le passage d'Entreprise à Artisan avec
-plusieurs personnes qui facturent n'est refusé nulle part (`placePourUnFabricant`
-ne sert qu'à l'invitation, `membres-entreprise.ts`), contre l'article 14.6. Le
-lot du module le fermera.
-
-## ~~`npm ci` REFUSÉ SUR `main` DEPUIS FACE ID 13.3.3~~ RÉPARÉ LE 18 NOVEMBRE 2026
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] ~~`npm ci` REFUSÉ SUR `main` DEPUIS FACE ID 13.3.3~~ RÉPARÉ LE 18 NOVEMBRE 2026
 
 **Réparé par un `overrides` limité à next-auth dans `package.json`** (`ARCHITECTURE.md` §585), pas par `.npmrc` `legacy-peer-deps=true`, qui tairait tous les conflits de pairs, le suivant compris. Éprouvé par un `npm ci` sur un dossier vide (574 paquets, `@simplewebauthn` 13), batterie de niveau 3 verte ; `test-dependances-installables.ts` refait la résolution de `npm ci` à chaque `npm test`. Ce qui suit est le constat d'origine.
 
@@ -3195,7 +2659,7 @@ Le texte de l'appli dit Cause (`ARCHITECTURE.md` §581). Restent, et chacun est 
   **État du domaine chez OVH (4 décembre 2026, sa capture)** : enregistré, **expire le 4 décembre 2029** (renouvellement à surveiller), protégé contre le transfert, données personnelles masquées, et **DNSSEC activé par lui**. Conséquence à ne pas oublier : le jour où les DNS de cause.fr quittent la zone OVH (Scaleway, Cloudflare…), **désactiver le DNSSEC AVANT** de changer les serveurs DNS, sans quoi le domaine, le site et les e-mails cessent de répondre. Tant que la zone reste chez OVH, ajouter des lignes (Brevo, Scaleway) ne demande rien de plus.
   **Courriel, fait le 4 décembre 2026 (son récapitulatif)** : titulaire validé (NIS2). Boîte **contact@cause.fr** sur Zimbra Starter OVH (15 Go, webmail OVH), envoi et réception éprouvés ; MX vers Zimbra, SPF d'OVH gardé (`v=spf1 include:mx.ovh.com ~all`). **Brevo** : domaine cause.fr authentifié (TXT brevo-code, DKIM `brevo1`/`brevo2._domainkey` en CNAME, DMARC `_dmarc` en `p=none` avec rapports vers Brevo, sous-domaine de marque `mail` avec `r.mail` et `img.mail`), expéditeur **Cause <contact@cause.fr>** vérifié, anciens expéditeurs personnels supprimés.
   **Ce qui reste pour que l'appli envoie** : l'appli parle à l'**API** de Brevo (`src/server/courriel/brevo.ts`), pas au SMTP. Il faut donc une **clé API** (Brevo, SMTP et API, onglet Clés API), jamais des identifiants SMTP, posée dans la configuration de l'espace : `BREVO_API_KEY` et `COURRIEL_EXPEDITEUR=contact@cause.fr` (`env.ts` refuse l'une sans l'autre). La clé ne passe jamais par une conversation. Plus tard : DMARC en `quarantine` après quelques semaines de rapports propres ; changer le mot de passe Zimbra s'il est apparu sur une capture. Stripe : **fait le 23 novembre 2026**, ne rien refaire (`docs/lot-abonnement-stripe.md`). En test, sur son espace : la clé `ATLAS_PAIEMENT_CLE` (sk_test, posée dans `.env.local`, aucune clé publiable `pk_` n'est employée par l'appli), un abonnement Artisan payé à la carte 4242 (46,80 € TTC), le guichet et la résiliation éprouvés. Compte réel : paiements activés, libellé `CAUSE ABONNEMENT`, `sk_live_` posée nulle part. Restent, le jour de l'hébergement : le crochet, le portail client en réel, couper l'envoi des factures Stripe (non conformes), et passer cause.fr et contact@cause.fr dans ses informations publiques. Le 4 décembre, une session sans le dépôt lui a fait refaire ce test : c'est ce que cette ligne évite.
-## ✅ LIVRÉ SUR `main` : FAIRE SIGNER LA FICHE D'ENTRETIEN (17 novembre 2026)
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] ✅ LIVRÉ SUR `main` : FAIRE SIGNER LA FICHE D'ENTRETIEN (17 novembre 2026)
 
 **Sa demande, qui revient sur sa décision du 16 août** (pas de signature sur les
 rapports) : *« quand les gars font la tonte, l'entretien des massifs, ils mettent
@@ -3219,7 +2683,7 @@ d'où elle vient), et l'empreinte du rapport doit dire QUEL contenu a été sign
 0183), sur la branche de session, pas sur `main`. Le jour seul, sans l'heure,
 comme sur le devis. Jouée dans la batterie verte du 18 novembre, puis `main`.
 
-## ✅ LIVRÉE SUR `main` : LA SIGNATURE DU DEVIS DANS UNE FEUILLE, OPTION B (18 novembre 2026)
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] ✅ LIVRÉE SUR `main` : LA SIGNATURE DU DEVIS DANS UNE FEUILLE, OPTION B (18 novembre 2026)
 
 **Sa demande :** *« fais-moi une planche pour la B »*. La toile de 170 px de la
 planche d'avant faisait déborder la page du client, que sa règle du 31 août
@@ -3267,49 +2731,7 @@ planche la fait déborder. Soit la planche l'emporte (la suite s'adapte), soit
 page garde sa hauteur). **Tranché le 18 novembre : la feuille (B).** Les 27 suites qui acceptaient un devis signent
 désormais (`_signature-essai.ts`, `_signer-au-doigt.ts`).
 
-## DEUX DÉFAUTS VUS EN FABRIQUANT CETTE PLANCHE, NON CORRIGÉS (17 novembre 2026)
-
-Trouvés sur une base neuve, par le vrai parcours d'inscription. Ni l'un ni
-l'autre n'est dans le lot de la planche ; chacun demande son lot, son test rouge.
-
-1. ~~**Un compte créé par l'inscription ne peut pas faire son premier devis.**~~ **Corrigé le 19 novembre 2026** (`poserLEntrepriseNeuve`, migration 0186), sur sa demande.
-   `creerCompteDepuisLaPorte` (`src/server/repositories/creation-compte.ts`)
-   n'insère pas la ligne `entreprise_compteurs`, que `creerEntreprise` pose.
-   `attribuerNumeroDevis` lit alors `rows[0].numero` sur zéro ligne :
-   « Cannot read properties of undefined (reading 'numero') » sur
-   `/chantiers/<id>/devis-complet`. Gravité argent, niveau 3. Les comptes déjà
-   créés par la porte n'ont pas la ligne non plus : il faudra une migration
-   qui la pose pour chaque entreprise qui n'en a pas (`ON CONFLICT DO NOTHING`,
-   sous FORCE RLS, `.claude/rules/migrations.md`). Vérifier aussi le numéro de
-   facture, qui lit le même compteur.
-2. ~~**Le PDF du retour d'intervention écrit « Mr. » devant toutes les
-   clientes.**~~ **Corrigé le 19 novembre 2026** (migration 0185, la civilité
-   figée avec le nom), sur sa demande. `composerRapportEntretienPdf` ne passe pas `clientCivilite` :
-   `avecCivilite` retombe sur la civilité par défaut. `RapportPublic` ne porte
-   pas la civilité ; la page du client écrit « chez Lefèvre », sans civilité.
-
-## DEUX SUITES ROUGES UN JOUR PAR MOIS : LE « 1ER » (17 novembre 2026)
-
-`test-le-client-s-est-trompe-e2e` et `test-message-sans-autre-date-e2e`
-cherchent une date par `\d+ ` (un nombre suivi d'une espace). Le jour où
-« dans 45 jours » tombe un 1er du mois, l'appli écrit, à juste titre,
-« vendredi 1er janvier » : les deux suites rougissent, sur `main` comme
-ailleurs. Vu le 17 novembre 2026 (17 novembre + 45 jours = 1er janvier),
-rejoué sur `main` (`verifier-rouge-prealable.ts` : même sort des deux côtés).
-Le produit est juste ; ce sont les deux motifs à corriger, dans un lot à part
-(accepter `\d+(er)? `). D'ici là, ces deux rouges ne bloquent personne : le
-garde-fou les reconnaît comme préexistants.
-
-**Revu le 18 décembre 2026 à 0 h UTC** : `test-le-client-s-est-trompe-e2e` est
-corrigé (`78c9123ec`) ; `test-message-sans-autre-date-e2e` ne l'est pas, et il
-est retombé (18 décembre + 45 jours = lundi 1er février 2027). Son motif, ligne
-171, refuse « 1er » : `node -e` sur « lundi 1er février 2027 » rend `false`,
-sur « mardi 2 février 2027 » `true`. Ni la suite ni `src/lib/message-client.ts`
-ne sont touchés par le lot du prix négatif (`docs/lot-prix-negatif-autres-ecrans.md`).
-
-**Corrigé le 20 décembre 2026** (`docs/lot-petits-defauts.md`) : le motif de la ligne 171 accepte « 1er », comme celui de `test-le-client-s-est-trompe-e2e` ; vu sur `node -e` : l'ancien motif refuse « lundi 1er février 2027 », le nouveau l'accepte, et les deux acceptent « mardi 2 février 2027 ».
-
-## ~~⏳ UNE PLANCHE À REGARDER : L'ICÔNE DE CAUSE, EN DESSIN (17 novembre 2026)~~ TRANCHÉ LE 18 NOVEMBRE : LE C DE LA PREMIÈRE PLANCHE (« JE PRENDS LA C DE LA PREMIÈRE PLANCHE »), INSTALLÉ LE 18 NOVEMBRE
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] ~~⏳ UNE PLANCHE À REGARDER : L'ICÔNE DE CAUSE, EN DESSIN (17 novembre 2026)~~ TRANCHÉ LE 18 NOVEMBRE : LE C DE LA PREMIÈRE PLANCHE (« JE PRENDS LA C DE LA PREMIÈRE PLANCHE »), INSTALLÉ LE 18 NOVEMBRE
 
 **Installé** (`ARCHITECTURE.md` §586) : `public/icone-source.svg` porte le C, `npm run icones` a refait les icônes et le favicon. Les deux défauts notés plus bas pour l'installation (le crème écrit en dur pour Android, le motif réduit à 60 %) ont disparu avec la marge : la source garde elle-même son dessin dans le cercle d'Android. Les dessins (H, I, J) et les lettres D à G sont écartés ; les planches restent, elles racontent le chemin. **Pas vu sur un vrai téléphone** : à regarder une fois l'appli réinstallée sur son écran d'accueil.
 
@@ -3876,7 +3298,7 @@ publié : il le tape). Planche sur le vrai écran Mon entreprise, sur son « oui
 Le code de l'appli (l'essai avec Stripe, l'option à 6 €) et les conditions
 générales (article 14.2) sont des lots à part, qui restent à faire.
 
-## 🔜 LA CARTE DE VISITE À QR CODE : ATTEND CAUSE.FR ET L'INSTALLATION CHEZ SCALEWAY (son idée du 2 décembre 2026)
+## 🔜 LA CARTE DE VISITE À QR CODE (son idée du 2 décembre 2026) : CAUSE.FR ET SCALEWAY SONT LÀ ; LA MAQUETTE EST À LUI REPROPOSER
 
 **Sa demande :** *« J'aimerais réaliser une carte de visite avec un QR code pour
 pouvoir télécharger l'appli directement »*, puis, une fois dit ce qui manque :
@@ -4089,7 +3511,7 @@ enchaînées par minuteries : il n'a servi que pour la bascule des prix et les
 questions. La direction retenue est dans
 `.impeccable/surfaces/appli-vente-cause-2-visite-html.md`.
 
-## ⏳ LA MAIN D'ŒUVRE « SUR UNE LIGNE », SUR `main` LE 9 NOVEMBRE 2026 ; restent la croix de la carte et un frêne inventé
+## ⏳ LA MAIN D'ŒUVRE « SUR UNE LIGNE » (9 novembre 2026) : SUR `main`, LA CROIX AUSSI ; RESTE LE FRÊNE INVENTÉ
 
 Sa plainte, capture à l'appui (devis de Luc, 12 rue Marcadet) : *« j'ai dicté
 trois tâches différentes, j'ai sélectionné la main d'œuvre sur une seule ligne
@@ -4195,7 +3617,7 @@ libellé dans la consigne, et `npm run verifier:dictee` sur son espace.
 fois, pour Taille de haie de laurier de ml, vous aviez retenu 650 € HT »
 compare la ligne de main d'œuvre à une taille de haie.
 
-## ~~⏳ À REGARDER PAR LUI (9 novembre 2026, refaite le 17) : jeter la dictée, en clair~~ TRANCHÉ LE 17 NOVEMBRE : LA 1, SON CHOIX DU 16 (« ON LAISSE COMME ON A DÉCIDÉ LE 16 »), SUR `main` LE 17 NOVEMBRE
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] ~~⏳ À REGARDER PAR LUI (9 novembre 2026, refaite le 17) : jeter la dictée, en clair~~ TRANCHÉ LE 17 NOVEMBRE : LA 1, SON CHOIX DU 16 (« ON LAISSE COMME ON A DÉCIDÉ LE 16 »), SUR `main` LE 17 NOVEMBRE
 
 Sa demande du 9 novembre, capture de la fiche client : *« retire-moi la
 phrase "votre dictée" »*. Codée d'abord « cachée pendant le devis » (son
@@ -4228,7 +3650,7 @@ dictée (sa règle du 16 novembre : *« ça va me supprimer aussi le nom […] d
 client. Ça, il faut pas »*). Types, lint, `test-mode-emploi`,
 `test-pas-de-code-mort`, `test-aucun-tiret`, `test-couches` verts.
 
-## ~~⏳ À REGARDER PAR LUI (9 novembre 2026) : la fiche ouverte et Composer ma fiche, soignées~~ TRANCHÉ LE 17 NOVEMBRE (« POUR LA 1 LA A, ET LA 2 A AUSSI »), CODÉ ET SUR `main` LE 17 NOVEMBRE, AVEC LA DICTÉE, EN UNE SEULE BATTERIE
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] ~~⏳ À REGARDER PAR LUI (9 novembre 2026) : la fiche ouverte et Composer ma fiche, soignées~~ TRANCHÉ LE 17 NOVEMBRE (« POUR LA 1 LA A, ET LA 2 A AUSSI »), CODÉ ET SUR `main` LE 17 NOVEMBRE, AVEC LA DICTÉE, EN UNE SEULE BATTERIE
 
 Sa demande, après avoir validé D et B : *« ensuite, tu t'attelles à ce qui se
 passe quand on clique sur créer une fiche, composer ma fiche et les fiches
@@ -4374,7 +3796,7 @@ salariés et absence relisent `/reglages/equipe` (`revaliderLesJoursDEquipe`).
 | qu'il le regarde sur son espace, une fois rallumé | lui |
 | `situerQuelquesChantiers` tourne désormais à chaque ouverture d'Équipe : à mesurer sur sa base | moi |
 
-## BATTERIE COMMUNE DU 8 NOVEMBRE : VERTE, SUR main LE 8 NOVEMBRE
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] BATTERIE COMMUNE DU 8 NOVEMBRE : VERTE, SUR main LE 8 NOVEMBRE
 
 Trois lots, une batterie (sa demande : *« fusionne les 3 et joue qu'une seule
 batterie pour les 3 »*) : Mon année ; le téléphone du chantier, l'import
@@ -4386,7 +3808,7 @@ d'impôt et l'avance immédiate. Le détail : `docs/batterie-commune-8-novembre.
 | reste | qu'il regarde les écrans de ces lots sur son espace |
 | reste, à moi | la lecture sans IA d'une facture importée ne reconnaît que « 293 B » : une facture de 2027 (« L. 233-3 du CIBS ») garde un HT vide, jamais faux (`lireChampsDuTexte`, `src/lib/import-pieces.ts`) |
 
-## ~~⏳ À REGARDER PAR LUI (8 novembre 2026) : importer un devis depuis la fiche d'un client~~ TRANCHÉ LE 8 NOVEMBRE : « CODE LA 2, PAS DE BATTERIE » ; CODÉ LE 8 NOVEMBRE (§572), SUR main LE 8 NOVEMBRE (batterie commune)
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] ~~⏳ À REGARDER PAR LUI (8 novembre 2026) : importer un devis depuis la fiche d'un client~~ TRANCHÉ LE 8 NOVEMBRE : « CODE LA 2, PAS DE BATTERIE » ; CODÉ LE 8 NOVEMBRE (§572), SUR main LE 8 NOVEMBRE (batterie commune)
 
 Sa correction de la planche « Nouvelle facture » : *« c'est pas ce que je
 voulais ; j'étais avant sur une autre application et j'avais juste un devis à
@@ -4413,7 +3835,7 @@ depuis Vos clients. Règle, base (23) et navigateur (13, rouge sur l'appli sans
 le geste) verts ici ; **reste la batterie entière**, avec son accord, puis
 `main`.
 
-## ~~⏳ À REGARDER PAR LUI (8 novembre 2026) : vos entrées et sorties, deux cases, et l'assistant~~ TRANCHÉ LE 8 NOVEMBRE : « 1 TU PEUX CODER » ; CODÉ LE 8 NOVEMBRE (§571), SUR main LE 8 NOVEMBRE (batterie commune)
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] ~~⏳ À REGARDER PAR LUI (8 novembre 2026) : vos entrées et sorties, deux cases, et l'assistant~~ TRANCHÉ LE 8 NOVEMBRE : « 1 TU PEUX CODER » ; CODÉ LE 8 NOVEMBRE (§571), SUR main LE 8 NOVEMBRE (batterie commune)
 
 Sa question, sur « Pour mon comptable » : *« c'est normal que quand je lui
 demande mes entrées et mes sorties de l'année, il me les trouve pas »*. Puis :
@@ -4444,7 +3866,7 @@ la banque a donné ; l'outil `LireReleve` rend les totaux puis le détail mois p
 mois, comme sa planche. Règles, outil et écran éprouvés rouge puis vert ici ;
 **reste la batterie entière** (niveau 3), avec son accord, puis `main`.
 
-## ~~⏳ À REGARDER PAR LUI (8 novembre 2026) : « Autre chose », en entier~~ TRANCHÉ LE 8 NOVEMBRE : « 1, C'EST OK » ; CODÉ LE 8 NOVEMBRE (§569), SUR main LE 8 NOVEMBRE (batterie commune)
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] ~~⏳ À REGARDER PAR LUI (8 novembre 2026) : « Autre chose », en entier~~ TRANCHÉ LE 8 NOVEMBRE : « 1, C'EST OK » ; CODÉ LE 8 NOVEMBRE (§569), SUR main LE 8 NOVEMBRE (batterie commune)
 
 Sa demande, en quatre temps le même jour (le chemin est dans l'en-tête de la
 planche) ; sa décision, photo de la fiche d'intervention à l'appui : *« quand
@@ -4493,7 +3915,7 @@ mesurer la colonne.
 de 10 px de chaque côté (`mx-4` contre `mx-[26px]`, `src/app/paysage/page.tsx`),
 téléphone compris. Proposé à part sur la planche.
 
-## ~~La fiche de l'espace ne dit pas QUEL espace l'a écrite (8 novembre 2026)~~ CODÉ LE 8 NOVEMBRE, à son « tu peux le faire » (§573) ; contrôle de niveau 2 à jouer avec son accord
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] ~~La fiche de l'espace ne dit pas QUEL espace l'a écrite (8 novembre 2026)~~ CODÉ LE 8 NOVEMBRE, à son « tu peux le faire » (§573) ; contrôle de niveau 2 à jouer avec son accord
 
 Deux espaces allumés (son PC et son téléphone) réécrivent la même fiche n°47
 tour à tour, et rien n'y dit lequel parle : une session qui la lit croit lire
@@ -4628,7 +4050,7 @@ bénéfice (*« oui, ça compte comme une dépense »*) ; c'est ce que
 `beneficeEstime` fait déjà. Par défaut : sans an dernier dans l'appli, ni
 trait, ni retard, ni Face à l'an dernier.
 
-## BATTERIE COMMUNE DU 6 NOVEMBRE AU SOIR : VERTE, SUR main LE 7 NOVEMBRE
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] BATTERIE COMMUNE DU 6 NOVEMBRE AU SOIR : VERTE, SUR main LE 7 NOVEMBRE
 
 **Sa demande, à 18 h** : *« il y a déjà 3 sessions ou 4 sessions qui attendent
 de jouer une batterie. Fusionne-la avec la tienne. Ne la lance toujours pas.
@@ -4671,7 +4093,7 @@ ceux de la CI. Niveau calculé : 3 (migrations, argent). **Batterie** : 583 suit
 fois, verte), construction et connexion vertes ; sur `main` le 7 novembre.
 **Reste** : regarder les écrans sur son espace.
 
-## LE « ≤ » DU PDF DE LA FICHE DE SÉCURITÉ : CORRIGÉ LE 6 NOVEMBRE 2026, SUR main LE 7 NOVEMBRE
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] LE « ≤ » DU PDF DE LA FICHE DE SÉCURITÉ : CORRIGÉ LE 6 NOVEMBRE 2026, SUR main LE 7 NOVEMBRE
 
 **Sa réponse du 6 novembre** : *« Oui corrige le maintenant. Pas de
 batterie »*. Codé sur la branche `lot/police-inferieur-ou-egal`, poussée sur
@@ -4686,23 +4108,6 @@ GitHub le même jour sur son « oui » (*« pousse-les »*), puis réuni dans
 | la correction | Inter v20 repris de `fonts.gstatic.com`, réduit par la commande de `src/server/pdf/polices/LISEZ-MOI.md` plus `U+2264,U+2265`. Sans ces deux signes, la commande redonne les fichiers d'avant à l'octet près |
 | éprouvé ici | le contrôle vert, les types, `test-fiche-securite.ts`, un PDF de fiche regardé : « HTA (U ≤ 50 000 V) » |
 | reste | rien : batterie commune verte, sur `main` le 7 novembre |
-
-## La case « À signaler » des travaux à faire ne grandit pas (6 novembre 2026)
-
-Vu en refaisant les captures du site de vente, pas encore signalé par lui ni
-corrigé. Sur la fiche d'intervention du planning, la case tient deux lignes
-(`src/app/planning/TravauxAFaire.tsx`, `rows={2}` et `resize-none`), et rien ne
-l'agrandit quand on écrit. La fiche est étroite depuis qu'elle vit dans la carte
-du jour : « Le portail ferme mal, à revoir au prochain passage. » y prend trois
-lignes, et la troisième se cache dans la case (mesuré : 66 px visibles pour
-90 px de texte). Un salarié qui relit ce qu'il envoie ne voit donc pas tout.
-C'est une apparence : **la maquette d'abord** (`CLAUDE.md` §3 bis), puis son
-choix. Rien n'est perdu à l'envoi, le retour reçu dans Terminés montre tout.
-**Réglé sur la planche le 6 novembre** (`appli/soignee/fiche-travaux.html`) :
-dans A comme dans B, la case grandit avec le texte (`field-sizing: content`,
-et sa hauteur reprise à chaque frappe pour un Safari qui ne le connaît pas).
-Aujourd'hui y garde le défaut, pour comparer. Le code suivra son choix.
-
 
 ## LA FICHE TRAVAUX : QUE LES TRAVAUX, SUR main LE 7 NOVEMBRE (batterie commune)
 
@@ -5106,11 +4511,11 @@ de Terminés. **Jamais ouvert** : aucun des trois écrans.
   est peut-être à renuméroter. **Vérifié depuis** : l'entrée de la mention de
 la franchise, plus haut.
 
-## UNE IDÉE POUR L'APPLI, CODÉE LE 5 NOVEMBRE : SUR main LE 6 NOVEMBRE (batterie commune)
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] UNE IDÉE POUR L'APPLI, CODÉE LE 5 NOVEMBRE : SUR main LE 6 NOVEMBRE (batterie commune)
 
 **Codé** (`ARCHITECTURE.md` §558, `PROJECT_STATE.md`). **Sur `main` le 6 novembre**, par la batterie commune (`docs/batterie-commune-6-novembre.md`) : sa migration y devient 0170 et son paragraphe §558 ; la batterie a trouvé cinq défauts, corrigés (le limiteur d'une heure ramené au quart d'heure, la table hors de la sauvegarde déclarée, deux écrans au préchauffage, l'écran d'une idée déclaré à soi, le contrôle de l'éditeur qui exigeait un 404). Reste : regarder les trois écrans (`npm run voir -- /reglages`, `/reglages/idee`). **Écarts à la planche, dits** : pas de bouton « Écouter » (la voix n'est pas gardée), pas de « Demandée 3 fois » (écartée par lui le 6 novembre), la carte de l'assistant est une proposition comme les autres. **Tranché par lui le 6 novembre** : pas d'idée après la fin de l'essai ni sous un abonnement arrêté (*« on va pas laisser envoyer une idée à la fin de l'essai gratuit »*), c'est ce que fait déjà le code ; la ligne de confidentialité *« si c'est obligatoire, on le fait »* : elle l'est (article 13 du RGPD), faite en `canevas-2` (`versions.ts`, `docs/RGPD.md` §2.6), qui reste un canevas à faire rédiger avant de vrais clients. Pas de pastille « Demandée 3 fois » (*« j'en ai pas besoin en vrai, on laisse comme ça, pas de pastille »*). Et **pas d'idées dans le fichier de « Mes données »** : sa réponse du 6 novembre, à la question posée en propre (la session des idées l'avait écrit sans elle) : *« Non, on s'en fout. Les idées, les gens, ils s'en foutent de ça. »* Plus rien à trancher.
 
-### L'historique de la planche
+### [tri du 26 décembre 2026 : réglé, sauf un reste à relire] L'historique de la planche
 
 **Sa demande du 5 novembre** : *« un petit espace, pas vraiment contact, pour
 que l'utilisateur puisse à chaque fois me dire ce qu'il aimerait avoir en plus
@@ -5182,7 +4587,7 @@ main ou par Atlas IA, non tranché. **À vérifier aussi** : la page
 Confidentialité devra dire que l'idée et la note vocale partent chez
 l'éditeur (documents versionnés, `src/server/documents-legaux/versions.ts`).
 
-## ~~⏳ À REGARDER PAR LUI (5 novembre 2026) : les zones de déplacement, et le motif d'une absence~~ CODÉS LE 6 NOVEMBRE, SUR main LE 6
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] ~~⏳ À REGARDER PAR LUI (5 novembre 2026) : les zones de déplacement, et le motif d'une absence~~ CODÉS LE 6 NOVEMBRE, SUR main LE 6
 
 **Ses réponses du 5 novembre au soir** : jours travaillés dans **Pour mon
 comptable**, **avec motif** demandé quand on note l'absence ; et pour les
@@ -5261,7 +4666,7 @@ Sans motif, l'absence se note quand même, et Jours travaillés dit « pourquoi 
 aussi ; en plein soleil, c'est ce qui se lit le moins bien. Non touché : c'est
 sa charte, à lui proposer à part.
 
-## ~~⏳ À CHOISIR PAR LUI (5 novembre 2026) : la couleur des jours fériés sur le planning~~ TRANCHÉ LE 5 NOVEMBRE : LE BLEU, CODÉ ET SUR main LE 6
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] ~~⏳ À CHOISIR PAR LUI (5 novembre 2026) : la couleur des jours fériés sur le planning~~ TRANCHÉ LE 5 NOVEMBRE : LE BLEU, CODÉ ET SUR main LE 6
 
 **Sa réponse, le 5 novembre au soir** : *« bleue pour les jours fériés »*
 (`carteBleuFond` pour la case, `carteBleuTexte` pour le chiffre et la
@@ -5293,7 +4698,7 @@ planning et au choix des dates du client (`EnvoiAuClient.tsx`, lu dans le
 code). Le calcul des disponibilités n'y touche pas : sa règle est « on peut
 quand même les proposer ».
 
-## ~~⏳ À CHOISIR PAR LUI (5 novembre 2026) : les jours travaillés de chaque salarié~~ TRANCHÉ LE 5 NOVEMBRE : A, CODÉ ET SUR main LE 6
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] ~~⏳ À CHOISIR PAR LUI (5 novembre 2026) : les jours travaillés de chaque salarié~~ TRANCHÉ LE 5 NOVEMBRE : A, CODÉ ET SUR main LE 6
 
 **Sa réponse, le 5 novembre au soir** : *« faut la A »*. Le chiffre se
 corrige, et dès qu'il bouge un appui dit pourquoi (Congé, Maladie, Sans
@@ -5680,7 +5085,7 @@ sa clé, sur un compte d'essai.
 - **L'assistant peut-il CRÉER un devis ?** Aujourd'hui il retrouve un devis existant et joint son PDF (`ARCHITECTURE.md` §525), mais aucun de ses gestes n'en fabrique un : un nouveau devis passe par la dictée. Question posée : *« Tu veux que l'assistant sache aussi créer un devis quand tu le lui demandes ? »* Pas de réponse. À lui.
 - **L'en-tête de Vos clients** : l'assistant y est sur la ligne du retour, pas à la place de sa planche (`appli/soignee/clients.html`). Le laisser ou le déplacer ? Pas de réponse. À lui.
 
-## ~~⏳ À CHOISIR PAR LUI (4 novembre 2026) : « Mes partenaires » sur la question de la main d'œuvre dictée~~ TRANCHÉ ET CODÉ LE 4 NOVEMBRE : B
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] ~~⏳ À CHOISIR PAR LUI (4 novembre 2026) : « Mes partenaires » sur la question de la main d'œuvre dictée~~ TRANCHÉ ET CODÉ LE 4 NOVEMBRE : B
 
 Son « B ». Codé (`ARCHITECTURE.md` §551), niveau 3 (le devis, l'argent). **Sur `main` le 4 novembre**, par la batterie commune des quatre lots (`docs/batterie-commune-4-novembre.md`). Branche `lot/mo-dictee-partenaires` (poussée sur son accord du 4 novembre). **Pas vérifiable ICI** : le geste sur son iPhone (joué dans Chromium à la taille d'un iPhone 13). Ce qui était proposé :
 
@@ -5731,7 +5136,7 @@ Codé le 3 novembre (`ARCHITECTURE.md` §545) : toutes les écritures des civili
 - **Des initiales de société écrites comme une civilité** (« MR Rénovation », « MM Services ») se liraient comme une personne. Aucun cas réel vu.
 - **Une école privée sans forme juridique** (« École Sainte-Marie ») passe pour publique tant qu'il n'a rien choisi ; la pastille la corrige.
 
-## ~~LE DÉTAIL SOUS LA LIGNE DU DEVIS : PLANCHE, À TRANCHER PAR LUI (3 novembre 2026)~~ CODÉ LE 4 NOVEMBRE, SUR `main`
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] ~~LE DÉTAIL SOUS LA LIGNE DU DEVIS : PLANCHE, À TRANCHER PAR LUI (3 novembre 2026)~~ CODÉ LE 4 NOVEMBRE, SUR `main`
 
 Sa question, devant son devis du frêne : la rétention, le bois mort, l'allègement et les charpentières côté voisin, dictés, ne sont pas sur la ligne « Élagage d'un frêne ». **Cause lue dans le code** : la ligne porte l'intitulé du tarif ; les précisions restent sur la prestation (écran Informations), `src/server/services/devis-depuis-dictee.ts` (« Portée exacte »). Planche `appli/soignee/devis-detail-ligne.html` : le détail en une phrase sous le nom, modifiable, imprimé sous la désignation du PDF comme sur son ancien devis Beseme. **Tranché le 4 novembre** : ses mots légèrement embellis, *« s'il y a des mais ou des mots qui servent un peu à rien, il faut la transformer en belle phrase »* ; rien n'est ajouté qu'il n'a pas dit. Le nom de la ligne se modifie aussi, et tout est en noir (sa demande du même jour). **Et le nom et le détail sont UN SEUL texte** (sa demande du même jour) : effacer devant « Suppression » remonte le détail sur la ligne du nom, avec un espace ; Entrée le renvoie dessous, au téléphone comme à l'ordinateur ; le PDF imprime la désignation comme elle est écrite, à la même taille. Donc pas de colonne de détail à part : la désignation de la ligne devient multi-ligne. « Repris de ta dictée » retiré (sa réponse du même jour). **Codé le 4 novembre sur son « code tout »**, branche `lot/objet-et-detail` (`ARCHITECTURE.md` §550, migration 0162). **Sur `main` le 4 novembre**, par la batterie commune des quatre lots (`docs/batterie-commune-4-novembre.md`). Les chantiers dictés avant n'ont pas de détail. 
 
@@ -5741,13 +5146,6 @@ Sa question, devant son devis du frêne : la rétention, le bois mort, l'allège
 - ~~**Le lot n'est pas sur `main`**~~ **Sur `main` le 3 novembre**, réuni avec les quatre autres lots du jour en une seule batterie (migration 0158).
 - ~~**Un client retenu par une pièce reste dans « Vos clients »**~~ **Codé le 2 novembre 2026** sur sa règle (*« si je le coche, il faut que je puisse le supprimer »*) : `listerFichesClients` filtre `deletedAt` (§542). **Pas regardé à l'écran** (il a demandé de ne rien lancer) : sur son espace, supprimer un client qui a une facture, vérifier qu'il quitte la liste, et que sa facture s'ouvre encore depuis Terminés.
 - **Retirer les vingt-six anciens liens à une seule colonne une fois les clés composites VALIDÉES** (l'entrée E10 ci-dessous). Depuis 0158 elles effacent pareil ; l'ancien lien ne sert plus qu'à garantir les lignes anciennes, ce que la validation fera à sa place.
-
-## APRÈS L'INTÉGRATION DU 28 OCTOBRE : CE QUI RESTE (29 octobre 2026)
-
-- **Validé, et pas entièrement codé : le relevé du 29 octobre** (trois relectures du code, planche par planche, depuis le vendredi 23 au soir). ~~*Abonnement* et *Crédits IA* : « Attention au mot » garde son encadré bleu. *Crédits IA* : la barre sans sa plage ni sa pastille. *Mon compte* : la feuille de la photo sans « Annuler ».~~ **Codés le 29 octobre** sur ses réponses du jour (« oui », « en rouge », « oui »), **sur `main` le 31 octobre (`ec0a53bc`, batterie verte sauf `test-poser-une-date-e2e`, rouge aussi sur `main`)**, avec *Voir le dossier, A*. *Fondations* : ses réponses du 28 octobre (libellés en or à 13 px, `texteSituation` à 14,5 px) ne sont pas codées. ~~*Voir le dossier, A* : « 60 lignes » ne s'affiche pas.~~ Codé le 29 octobre, même branche. ~~*Attestation* : le PDF joint au courriel et la copie au comptable attendent sa décision.~~ Sa réponse « oui et oui » du 29 octobre : codés, sur `main` le 31 octobre. ~~*Vos clients soignée* (les cartes « Vos partenaires ») : sa condition était le CSV, livré le 29.~~ Codée le 29 octobre sur son « oui ».
-- **~~Payé par (bouts ronds)~~ : non repris le 29 octobre** : sa remarque visait le bouton, déjà en bouts ronds ; le champ suit sa planche (case à filet), `ARCHITECTURE.md` §531. **Le rond « Tout » au-dessus du A de Vos clients : sur `main` le 29 octobre (`bdea976e`).** Il portait : Ils vivent sur deux branches LOCALES de la session « Dernière correction » : `claude/paye-par-bouts-ronds` (2ceda082) et `claude/tout-cocher-au-dessus-de-a` (9ebeb010). Elle refuse de les pousser sans son accord : il doit lui écrire « oui, pousse les deux branches ». Ensuite, leur lot depuis `main` et sa batterie (Payé par touche l'argent : niveau 3).
-- ~~**Le chemin de Chromium est écrit en dur, et il est faux sur les postes du nuage.**~~ **Corrigé le 5 novembre 2026** : une seule fonction, `scripts/_navigateur.mjs`, remplace 79 des quatre-vingt-douze copies ; plus de variable à passer (`ARCHITECTURE.md` §554, `test-navigateur.ts`). ~~**Restent 13 scripts de capture et de maquette**, sortis du lot parce que « devis », « facture », « prix », « avoir » ou « remise » dans leur nom le classe argent, donc batterie entière : `screenshot-devis-reel.ts`, `screenshot-prix-reel.ts`, `test-motif-avoir-lisible.ts`, `capture-allure-devis.mts`, `capture-conditions-devis.mts`, `capture-devis-tva-multiple.mts`, `capture-facture-sans-devis.mts`, `capture-fiche-qui-facture.mts`, `screenshot-prix.mjs`, `verifier-maquette-avoir.mjs`, `verifier-maquette-bouton-facture.mjs`, `verifier-maquette-conditions-devis.mjs`, `verifier-maquette-retirer-remise.mjs`.mts`, `capture-conditions-devis.mts`, `capture-devis-tva-multiple.mts`, `capture-facture-sans-devis.mts`, `capture-fiche-qui-facture.mts`, `screenshot-devis-reel.ts`. Ils devinent encore le chemin, certains visent `chromium-1194` : à passer à `cheminDuNavigateur()` dans le prochain lot qui joue une batterie~~ **Faits le 20 décembre 2026**, dans le lot qui joue la batterie (`docs/lot-petits-defauts.md`) : les treize passent par `cheminDuNavigateur()`, et `test-navigateur.ts` refuse désormais toute autre façon.
-- ~~**Deux suites navigateur rouges sur `main` aussi, en fin de mois.**~~ **Réglées toutes les deux** : la première le 30 novembre 2026 (elle feuillette jusqu'au mois qui porte le chantier et l'accueil, `ac25ef298`) ; la seconde le 6 novembre 2026 (elle se pose sur son propre jour, que nulle autre suite ne remplit), puis le 16 décembre pour un autre défaut (le jour du « 1er »). Le constat d'alors : `test-poser-une-date-e2e` cherche un jour d'accueil après un chantier de quatre demi-journées dans la grille du mois en cours : posé le jeudi 29, il occupe le vendredi 30, et le samedi 31 n'est pas ouvrable. `test-le-client-s-est-trompe-e2e` ne trouve aucun jour proposé sur la page du client, rouge à l'identique sur `main` le 29 à 2 h 30, alors qu'elle était verte à la batterie de minuit, sur le même code. Décor à corriger (avancer d'un mois comme `test-pas-la-ce-jour-e2e`), lot à part ; la seconde reste à diagnostiquer.
 
 ## L'ATTESTATION DU COMPTABLE : SUR `main` LE 28 OCTOBRE, CE QUI RESTE À TRANCHER
 
@@ -5763,7 +5161,7 @@ Sa question, devant son devis du frêne : la rétention, le bois mort, l'allège
 - **Les pièces disparaissent au rechargement du fil** : `messages_assistant` ne garde que le texte. Une colonne `pieces` (jsonb, nullable, expand) les garderait.
 - **Sur son espace** : vérifier que le vrai modèle cite bien les clés (« [[P1]] »). Sans clé ici, seul le fournisseur `dev` l'a fait.
 
-## ⏳ DES PLANCHES À REGARDER : L'APPLI SOIGNÉE, ÉCRAN PAR ÉCRAN (25 octobre 2026)
+## ⏳ L'APPLI SOIGNÉE, ÉCRAN PAR ÉCRAN (25 octobre 2026) : EN GRANDE PARTIE CODÉE ; RESTE UNE LISTE DE DÉFAUTS
 
 **Sa demande :** *« reprends toutes les pages de l'application et améliore-moi le
 rendu visuel ; une planche pour chaque page ; le but, une application très jolie
@@ -5897,7 +5295,7 @@ qui sert de modèle. Le jeu de démonstration ne pose aucun chantier au planning
 - **l'écran « Dix ans »** de la planche (« vous pouvez fermer l'appli ») n'est pas codé : le rangement de dix ans prend 1,3 s, le bouton dit « Rangement… » le temps qu'il faut ;
 - **la batterie**, niveau 3, avant `main`.
 
-## LA FICHE D'UN CLIENT : TITRE, MONTANT, PREMIÈRE TÂCHE ET LOUPE : SUR `main` LE 29 OCTOBRE 2026
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] LA FICHE D'UN CLIENT : TITRE, MONTANT, PREMIÈRE TÂCHE ET LOUPE : SUR `main` LE 29 OCTOBRE 2026
 
 **Ses réponses du 28 octobre 2026**, devant `appli/soignee/client.html` : *« le titre du devis visible, le montant »*, *« faut faire pareil pour les factures »*, *« rajouter la loupe pour faire une recherche par nom ou montant »*, la phrase *« Chercher un nom, un titre, un montant »*, et pour les fiches *« mets la première tâche »*, puis *« tu peux coder, ne lance pas de batterie »*.
 
@@ -5912,33 +5310,11 @@ qui sert de modèle. Le jeu de démonstration ne pose aucun chantier au planning
 
 Il mesure bien (33,8 % le 25 octobre), puis son nettoyage tombe : `DELETE FROM entreprises` sous `atlas_app`, droit retiré par la migration 0147 le même jour (§503). Le compte de mesure reste dans la base. À faire effacer par le rôle propriétaire, avec le contexte d'entreprise.
 
-## AUDIT DE SÉCURITÉ : LE LOT 0 EST FAIT, LA SUITE ATTEND SON PROMPT (25 octobre 2026)
+## ⏳ AUDIT DE SÉCURITÉ (25 octobre 2026) : CLOS LE 26 OCTOBRE ; RESTENT LA RESTAURATION, LA COPIE HORS MACHINE, LE TEST D'INTRUSION ET LES CLÉS E10
 
 Le prompt renforcé est au §6 de `docs/audit-securite-prompt-renforce.md`. Étape 2 faite (`docs/audit-2026-10-etape-2.md`) ; R1, R2, R3, l'empreinte des e-mails et les protections fragiles faits (vague 1, `ARCHITECTURE.md` §500 et §501). Étape 3 faite (`docs/audit-2026-10-etape-3-inventaire.md`), vague 2 faite (E2 à E7, `ARCHITECTURE.md` §502). E1, E9 et E17 faits (`ARCHITECTURE.md` §503) ; E16 refusé (§503). E8 fait (`ARCHITECTURE.md` §504), E11 fait (§507), E13 moitié faite (§508). **Le plafond mensuel de dépense d'IA, décidé par lui le 26 octobre 2026, est CODÉ** (compteur, coupure, barre en rouge à l'épuisé, phrase de la dictée, §509 ; sur SON espace, `npm run ia:sans-plafond -- son@adresse` puis rallumer) : essai 5 €, Artisan 10 €, Entreprise 20 €, Illimité 60 €, entreprise sans abonnement 10 €, SON entreprise sans plafond (désignée par un réglage de son espace, jamais en dur) ; mois du calendrier, « presque épuisé » à 80 %, coupure à 100 % de l'IA seule (la saisie à la main continue). La planche de la barre attend cette règle : `appli/soignee/abonnement-credits-ia.html`, qui lira le pourcentage, l'état normal, presque épuisé ou épuisé, et la date de reprise ; l'écran de dictée devra dire, épuisé, « Atlas IA reprend le 1er… D'ici là, tout s'écrit à la main » (oui de sa part). E10 fait (§510 ; **reste à VALIDER les anciennes lignes** des vingt-six clés composites, posées `NOT VALID` : mesurer d'abord sur sa base qu'aucun lien ancien ne traverse deux entreprises, puis `ALTER TABLE … VALIDATE CONSTRAINT` dans une migration à part), E12 refusé (§510). E15 fait (§511 ; `min-release-age` à poser quand l'espace et la CI passeront à npm 11.10 ou plus). E14 se règle au déploiement (`docs/cloture-avant-premier-artisan.md`), `CRON_SECRET` fait, étapes du compte dans chaque écran (§512). **L'audit est clos le 26 octobre 2026** (`docs/audit-securite-2026-10.md`, §513). Restent, hors du code : SA restauration de sauvegarde à jouer **chez l'hébergeur**, sur une copie `.sql` (sur son espace, `sauvegarder:banc` sort un `.json`, faute de `pg_dump`, et `eprouver-restauration.ts` ne le lit pas : provisoire, décidé le 26 octobre de ne pas outiller ce format), la sauvegarde hors machine et la rétention du journal chez l'hébergeur, un test d'intrusion extérieur avant le premier artisan payant, et **le jour où il crée son vrai compte** : `npm run ia:sans-plafond -- son@adresse` (le compte de démonstration reste plafonné à 10 € par mois, sa décision du 26 octobre), `CRON_SECRET` lui aussi public dans `docker-compose.yml` (même remède que E1), et la rétention du journal chez l'hébergeur. Restent hors du lot 0 : poser `min-release-age` (npm 11.10+, à vérifier sur son espace et en CI), épingler les actions GitHub par empreinte, passer `@simplewebauthn/server` en 13.x dans son propre lot (`ARCHITECTURE.md` §499).
 
-## Campagne red team du 27 octobre 2026 : ce qui en sort (`docs/audit-securite-2026-10-27-redteam.md`)
-
-**Menée en parallèle de la clôture de l'audit ci-dessus, sans le savoir au départ — d'où le
-recoupement.** `CRON_SECRET`, les permissions de `pages.yml`, E10 et E12 avaient déjà été traités,
-plus complètement, par l'autre session (§510 à §512 ci-dessus) : les correctifs redondants de cette
-campagne-ci ont été retirés à la fusion plutôt que gardés en double. Un seul apport réel, nouveau,
-trouvé en ATTAQUANT (pas en relisant) :
-
-**`photos` et `notes_vocales`, dans `/api/fichiers/[...key]`, gagnent le même second rempart que le
-logo** (fait, sur `main` après fusion) — un scénario e2e A-contre-B a vu A recevoir, pour de vrai,
-la photo d'un chantier de B, sous le rôle qui traverse la RLS (celui des suites e2e, par
-construction) ; non reproduit sous le rôle réel (`atlas_app`). `ARCHITECTURE.md` §527. Batterie
-complète rejouée après la fusion : 513/513 base, 196/197 navigateur (le seul rouge,
-`test-dossiers-comptables-e2e.ts`, est déjà rouge sur `main` par ailleurs, sans rapport avec ce lot).
-
-**Reste ouvert, comme le disait déjà l'autre session** : valider les vingt-six clés composites
-`NOT VALID` d'E10 sur sa base habitée (§510).
-
-## ~~LE SEED LANCÉ À LA MAIN VIDE ENCORE SA BASE HABITÉE~~ corrigé le 25 octobre 2026
-
-Le seed refuse lui-même `atlas_dev` qui porte du travail (`ARCHITECTURE.md` §498).
-
-## ⏳ POUR MON COMPTABLE SOIGNÉ : CE QUI RESTE APRÈS LE LOT DU 26 OCTOBRE 2026
+## ⏳ POUR MON COMPTABLE SOIGNÉ (26 octobre 2026) : 0150 SUR `main` ; RESTE À VALIDER SA CONTRAINTE
 
 - **La batterie, puis `main`.** Le lot est de niveau 3 (migration 0150, argent) : `npm run verifier:avant-livraison` se joue avant de pousser sur `main`, et se PRÉVIENT (`CLAUDE.md` §5). Il ne l'a pas demandée ce soir (*« ne lance pas de batterie »*).
 - **Valider la contrainte de cohérence de 0150 sur sa base**, une fois regardée : `SELECT count(*)` des lignes qui ne la tiennent pas (la requête est dans `scripts/test-migration-0150-base-habitee.ts`), puis `ALTER TABLE "mouvements_bancaires" VALIDATE CONSTRAINT "mouvements_bancaires_justification_coherente";` par une migration. Posée NOT VALID pour ne jamais bloquer sa base (§515).
@@ -5946,7 +5322,7 @@ Le seed refuse lui-même `atlas_dev` qui porte du travail (`ARCHITECTURE.md` §4
 - **Une entrée rejetée par le comptable alors qu'elle était justifiée par une facture d'Atlas** ne propose que ses réponses dans sa carte : choisir une autre facture demande de défaire le règlement sur la facture d'abord. À trancher s'il le rencontre.
 - **Sur ce poste, le navigateur des suites nomme « download » tout fichier tiré d'un blob** : `test-dossiers-comptables-e2e.ts` rougit sur « Télécharger » ici, et ici seulement (éprouvé sur une page nue, sans le code d'Atlas). Le navigateur de la CI est celui des suites ; rien à corriger dans le produit.
 
-## ~~UN VIREMENT REÇU SANS FACTURE D'ATLAS BLOQUE LE DOSSIER POUR TOUJOURS~~ CODÉ LE 26 OCTOBRE 2026 (signalé le 25)
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] ~~UN VIREMENT REÇU SANS FACTURE D'ATLAS BLOQUE LE DOSSIER POUR TOUJOURS~~ CODÉ LE 26 OCTOBRE 2026 (signalé le 25)
 
 **Codé sur sa demande du 25 au soir** (*« tu peux coder tout ça »*) : la carte du virement reçu se règle sur place, comme proposé ci-dessous (`ARCHITECTURE.md` §515, `docs/pour-mon-comptable-soigne.md`). Branche `claude/pour-mon-comptable-soigne`, pas encore sur `main` : niveau 3 (migration 0150, argent), la batterie se joue avant.
 
@@ -5956,7 +5332,7 @@ Le seed refuse lui-même `atlas_dev` qui porte du travail (`ARCHITECTURE.md` §4
 
 **Proposé sur la planche `appli/soignee/termines-comptable.html`, à trancher par lui avant d'y toucher :** la carte du virement reçu se règle sur place, comme une sortie : choisir la facture qui attend (même en partie), joindre une facture faite hors d'Atlas, ou dire ce que c'est (un remboursement, mon argent perso, un prêt, une aide ou une subvention, entre mes comptes). Une fois choisi, le correctif se code avec son test rouge d'abord (`.claude/rules/testing.md`) : une entrée sans facture correspondante doit pouvoir être justifiée, et le dossier rangé.
 
-## ~~UNE FACTURE OU UN TICKET D'UN AUTRE MONTANT SE JOINT SANS RIEN DIRE~~ CODÉ LE 26 OCTOBRE 2026 (signalé le 25)
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] ~~UNE FACTURE OU UN TICKET D'UN AUTRE MONTANT SE JOINT SANS RIEN DIRE~~ CODÉ LE 26 OCTOBRE 2026 (signalé le 25)
 
 **Codé** comme proposé ci-dessous : refusé sans son accord, avec les deux montants ; joint quand même, l'écart reste écrit partout (`ARCHITECTURE.md` §515). Même branche, même batterie à jouer.
 
@@ -5966,7 +5342,7 @@ Le seed refuse lui-même `atlas_dev` qui porte du travail (`ARCHITECTURE.md` §4
 
 **Proposé sur la planche `appli/soignee/termines-comptable.html`, à trancher par lui :** chaque pièce montre son montant, vert s'il tombe juste ; une pièce qui ne tombe pas juste montre l'écart avant d'être jointe (« Pas le même montant », les deux montants, ce qui manque) ; la joindre quand même reste possible (un acompte, deux factures pour un virement) et l'écart reste écrit sur le relevé et chez le comptable. Sa seconde adresse, `termines-comptable.html?forme=arrondi`, est la même planche avec chaque bouton en pilule, comme l'appli d'aujourd'hui : il choisit entre les deux.
 
-## POUR MON COMPTABLE : SES CHOIX SONT DONNÉS, À CODER (23 octobre 2026)
+## ⏳ POUR MON COMPTABLE : SES CHOIX DU 23 OCTOBRE 2026 SONT SUR `main` (0142 À 0146) ; RESTENT QUELQUES POINTS
 
 **Sa demande :** préparer la visite annuelle au comptable. Chaque sortie de la
 banque avec son ticket ou sa facture, une couleur par catégorie, un Check up qui
@@ -6094,10 +5470,6 @@ après son « ça marche pas » ; c'est à lui de le confirmer.
 Planche `appli/supprimer-plusieurs-clients.html`, retenue (« Super code ça »).
 Reste : éprouver l'appui long sur son téléphone, ce poste n'a qu'un navigateur.
 
-## ⏳ UNE PLANCHE À REGARDER : LA TVA D'UNE VOITURE, A OU B (23 octobre 2026)
-
-`appli/tva-voiture-80.html`. À coder dans `TableauCalculette` (page TVA déductible) avec `tvaTicket`, déjà en base, dès qu'il a choisi.
-
 ## LA FACTURE ACQUITTÉE APRÈS L'ENVOI : CODÉE LE 23 OCTOBRE 2026, SUR `main` LE 24 OCTOBRE 2026
 
 Planche `appli/facture-acquittee.html`, son « code ça » du 23 octobre. Livrée
@@ -6105,7 +5477,7 @@ par la batterie commune des quatre lots (migration 0141). Reste à jouer sur
 son espace : le bouton « Envoyer la facture acquittée », refusé sur adresse
 locale ici. `ARCHITECTURE.md` §490, `docs/facture-acquittee.md`.
 
-## ⏳ MA BANQUE : LA SUITE EST CODÉE, SUR `main` LE 24 OCTOBRE 2026 (batterie commune)
+## ⏳ MA BANQUE (24 octobre 2026) : SUR `main` ; RESTE LE CONTRAT AVEC ENABLE BANKING, À LUI
 
 `/reglages/banque` lit ses virements reçus par Enable Banking et propose une facture pour chacun. **Joué par lui le 23 octobre 2026, de bout en bout** : application « Atlas » active en production restreinte, Crédit Mutuel relié, « Votre banque est reliée », deux virements reçus listés. **Le Crédit Mutuel est couvert.**
 
@@ -6152,11 +5524,7 @@ Ce que l'essai a appris, et qui servira au parcours de ses clients :
   `main` comme sur le lot du 21 octobre (« 1 date(s) retenues au lieu de
   deux »). Comparé par `verifier-rouge-prealable.ts`. À diagnostiquer : il
   dépend peut-être de la date du jour.
-## ~~`test-mode-sombre-lisible-e2e` est tombée UNE fois, sans cause connue (20 octobre 2026)~~ trouvé le 21 octobre 2026
-
-La cause : le rouge d'alerte de Nuit était détaché du fond à 4,5 tout juste, et le texte posé DESSUS (`surPlein`) tenait donc 4,50 contre 6,47 en Origine. Elle est retombée pour de bon sur la pastille de la TVA ; les charte sombres détachent désormais leur alerte autant que l'Origine (`chartes.ts`). | fait |
-
-## ⏳ ARROSAGE : PRIX DES FOURNISSEURS ET IMPORT D'UN DEVIS, CODÉS (19 octobre 2026)
+## ⏳ ARROSAGE : PRIX DES FOURNISSEURS ET IMPORT D'UN DEVIS (19 octobre 2026) : SUR `main` ; RESTE OÙ GARDER LE PLAN, À LUI
 
 - [ ] Sur son espace : un devis Aqua Plus en photo dans « J'ai déjà un devis fournisseur » (l'IA n'est pas éprouvable ici).
 - [ ] « Garder la liste sans plan » la garde sur l'écran seulement : le plan d'arrosage ne s'enregistre nulle part encore. Où la garder (un chantier, un client) : à lui.
@@ -6165,24 +5533,12 @@ La cause : le rouge d'alerte de Nuit était détaché du fond à 4,5 tout juste,
 - [ ] À la prochaine fusion de `main` : la nourrice y arrive avec son `ARCHITECTURE.md` §473, donc nos §473 et §474 deviennent §474 et §475, renvois relus un par un.
 - [ ] Sur son téléphone : « Écrire à Aqua Plus » ouvre-t-il le mail avec toute la liste ? (environ 2 100 caractères dans le lien, `ARCHITECTURE.md` §474.)
 
-## ⏳ FOURNISSEURS ET PARTENAIRES : CODÉ, À ÉPROUVER ET À LIVRER (19 octobre 2026)
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] ⏳ FOURNISSEURS ET PARTENAIRES : CODÉ, À ÉPROUVER ET À LIVRER (19 octobre 2026)
 
 - [ ] La batterie entière (niveau 3 : migration et argent), lancée par lui, puis `main` avec son accord.
 - [ ] Sur son espace, lire un vrai devis Aqua Plus en photo et en PDF : la lecture IA n'est pas éprouvable ici.
 - [x] ~~Le premier appelant de `enregistrerDemande`~~ : le message au fournisseur du plan d'arrosage, et le complément d'un devis importé (19 octobre 2026).
 - [x] ~~Le matériel dicté sans aucun prix~~ : tranché par lui le 19 octobre 2026, il part au devis « à chiffrer », sans prix. Codé.
-## ⏳ `test-travaux-a-faire-e2e` est tombée UNE fois, sans cause connue (20 octobre 2026)
-
-Pendant la batterie du lot de la carte grise, deux cas ont rougi : « le
-lendemain, 2 retours envoyés ne rouvre plus rien » (délai dépassé) et « envoyé
-aujourd'hui, il se rouvre depuis une autre journée » (« depuis le 2026-10-19,
-le retour d'aujourd'hui ne se rouvre pas »). Rejouée seule ensuite : verte trois
-fois. Le lot ne touche ni au planning ni aux retours. Le témoin de `main` n'a
-rien pu lire (« illisible » des deux côtés), donc rien ne dit qu'elle était déjà
-fragile. **Ce n'est pas un caprice tant que la cause n'est pas trouvée** : ces
-deux cas jouent sur « le lendemain », à chercher du côté du jour compté pendant
-une longue batterie, ou d'un état laissé par une suite voisine. | nous |
-
 ## ⏳ ARROSAGE : CE QUE LE LOT DES SORTIES DU GOUTTE-À-GOUTTE LAISSE OUVERT (21 octobre 2026)
 
 - **Pansement assumé** dans `pieces.ts` : l'option `goutte` de `piecesDuPlan`
@@ -6244,7 +5600,7 @@ batterie : une seule à la fin de tout le lot, et il la demande.
 | **corriger les cotes d'une zone lue sur le croquis** (sa demande du 20 octobre) : planche `appli/arrosage-cotes-des-zones.html`. **« La A, c'est la mieux »** (20 octobre) : « Modifier » à droite du nom de la zone, sur chaque réseau, avec la longueur, la largeur, et **Supprimer la zone** (sa demande du même soir : « lue à tort ou qu'on ne voudrait plus », touchée deux fois). **Ajouter une zone** non lue, sous les réseaux, glissée au doigt sur le plan, aimant de 50 cm (le geste de Dessiner le plan, pour la photo comme pour le dessin). La B est écartée. **CODÉ le 20 octobre au soir**, sans batterie (`ZonesDuPlan.tsx`, `zones-du-plan.ts`, `ARCHITECTURE.md` §476) ; reste la batterie, et l'essai sur son espace avec sa photo | lui, puis nous |
 | **le pointillé calculé quand la distance entre deux zones est connue** (sa règle du 18 octobre, pas codée) : il faut que le calcul sache si les places des zones sont cotées ou estimées | nous |
 
-## ✅ LES PAIEMENTS OUBLIÉS : SA RÉPONSE « B », CODÉE LE 20 OCTOBRE 2026
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] ✅ LES PAIEMENTS OUBLIÉS : SA RÉPONSE « B », CODÉE LE 20 OCTOBRE 2026
 
 Sa demande : *« voir tout de suite si j'ai oublié un paiement à marquer reçu
 sur les mois précédents : dans le filtre, un petit chiffre à côté des mois »*.
@@ -6309,7 +5665,7 @@ recharger d'office une page où il saisit) reste à concevoir. Détail :
 | les débits et durées affichés peuvent être jusqu'à 5 % sous le réel, quand le plan retenu reçoit jusqu'à 0,2 bar de plus que sa pression de choix (la limite du tuyau, elle, est vérifiée au débit réel) | nous, si cela compte |
 | un plan coûte environ 0,1 s depuis le §468 (une recherche de 5 en 5 centièmes, puis au centième là où le plan change) ; la page publiée `appli/arrosage.html` recalcule à chaque frappe | nous, à regarder sur téléphone |
 
-## ⏳ ARROSAGE : CE QUE LE CATALOGUE AQUA PLUS LAISSE AU CALCUL (16 octobre 2026)
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] ⏳ ARROSAGE : CE QUE LE CATALOGUE AQUA PLUS LAISSE AU CALCUL (16 octobre 2026)
 
 Ses réponses du 16 octobre, sur `docs/arrosage-catalogue-aquaplus.md`. Toutes
 touchent `src/lib/arrosage/calcul.js`. Le recouvrement et le bridage y sont
@@ -6451,7 +5807,7 @@ bandeau « diam 25 ou diam 32 » à la fin, les raccords en 32, les tés 32×25�
 attend la planche ; les références des pièces en 32 sont au catalogue (voir
 plus bas, corrigé le 20 octobre 2026).
 
-## ⏳ ARROSAGE : LE Ø32 QUAND LE Ø25 NE PASSE PAS — sa règle du 16 octobre 2026
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] ⏳ ARROSAGE : LE Ø32 QUAND LE Ø25 NE PASSE PAS — sa règle du 16 octobre 2026
 
 *« La règle est bonne ! »* Pour CHAQUE réseau, goutte-à-goutte ET arroseurs :
 
@@ -6501,7 +5857,7 @@ entré au catalogue : trois questions lui sont posées.
 | suite, 17 octobre 2026 | **sa réponse : « je pense comme les tuyères »**, confirmé par la fiche Hunter (pluviométrie égale, environ 10 mm/h, donc débit selon l'angle ; 2,8 bar, corps PRS40 conseillé). **Reste à lui** : sur une vanne, avec les VAN (4 fois plus rapides), avec les turbines (même vitesse), ou seules ? Rien n'entre avant |
 | six chiffres douteux | MPR+ 12T 0,60 ; PRECISION 15Q 0,089 et 8F 0,124 ; PSU 17A 90° 0,41 ; Maxi-Paw 06 11,4 m ; Mini 8 2,5 0,56 |
 
-## ⏳ ARROSAGE : LA VUE ÉCLATÉE, SES PHOTOS, ET LE DEVIS D'UN FOURNISSEUR (17 octobre 2026)
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] ⏳ ARROSAGE : LA VUE ÉCLATÉE, SES PHOTOS, ET LE DEVIS D'UN FOURNISSEUR (17 octobre 2026)
 
 **La vue éclatée** : `appli/arrosage-vue-eclatee.html`, planche, rien de codé.
 Chaque pièce en photo, écartée, sur fond blanc ; retirer ou ajouter refait la
@@ -6567,24 +5923,7 @@ découpage du jardin (ni cotes, ni places), et toute pièce hors catalogue,
 montrée « non reconnue ». Ordre : son montage de nourrice, ses photos
 validées, puis la planche, puis le code.
 
-## ⏳ ARROSAGE : AJOUTER OU RETIRER UNE PIÈCE DE LA LISTE — sa demande du 16 octobre 2026
-
-*« Une fois que la liste des pièces est créée pour l'utilisateur, qu'il y ait
-une petite touche "ajouter une pièce" ; on clique, ça ouvre des catégories,
-genre électrovanne, avec les différentes qui existent, leur photo, et
-l'utilisateur choisit les pièces qu'il veut rajouter ou enlever. D'ailleurs il
-doit pouvoir en enlever sur la liste qu'on lui donne, s'il a des pièces en
-double déjà. »*
-
-Planche d'abord (`CLAUDE.md` §3 bis), dans celle de l'écran Plan d'arrosage.
-Les catégories sortent du catalogue, qui n'a pas de photos : à trouver (les
-photos du PDF Aqua Plus ne s'extraient pas sur ce PC).
-
-**Ce qui manque désormais se voit** : une zone en tuyères Toro n'est plus
-arrosée (aucune buse de tuyère Toro au catalogue). Le lot des ajouts Aqua Plus
-y entre les buses Toro 570Z (p. 5 et 6).
-
-## ✅ LE PLANNING ÉPURÉ ET LA FICHE DU JOUR : SUR `main` LE 15 OCTOBRE 2026
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] ✅ LE PLANNING ÉPURÉ ET LA FICHE DU JOUR : SUR `main` LE 15 OCTOBRE 2026
 
 **Son oui du 15 octobre :** *« tu peux coder ces deux planches, et ne lance pas
 de batterie »*. Le lot est sur la branche locale `lot/planning-epure`, dossier
@@ -6709,8 +6048,6 @@ l'iPhone (Photothèque, Prendre une photo, Choisir un fichier), son choix du
 3. le numéro de migration 0131 : si une autre session en pose une avant, le
    renuméroter au moment de fusionner (`test-numeros-migrations.ts`).
 
-## ✅ LA TVA QUI NE SE RÉCUPÈRE PAS : SUR `main` LE 14 OCTOBRE 2026
-
 ## 🔜 CE QUI RESTE DE LA CAMPAGNE QA (14 octobre 2026)
 
 | | qui | niveau |
@@ -6730,7 +6067,7 @@ la suivra.
 
 **Aucune batterie sans son autorisation** (sa consigne du 14 octobre 2026).
 
-## 🔜 LA TVA QUI NE SE RÉCUPÈRE PAS : PLANCHE POSÉE, SES CHOIX DONNÉS (13 octobre 2026)
+## ⏳ LA TVA QUI NE SE RÉCUPÈRE PAS (13 octobre 2026) : SUR `main` DEPUIS LE 14 OCTOBRE ; RESTENT TROIS QUESTIONS À SA COMPTABLE
 
 **Le défaut** : tout achat saisi dans « Ma TVA » entre EN ENTIER dans la TVA
 déductible (`src/lib/achat-tva.ts`, `achats_tva` n'a aucune nature). Un hôtel
@@ -6780,50 +6117,6 @@ Et la gravité « argent » se lit dans le NOM d'un fichier (`_niveau-de-risque.
 `scripts/test-import-tarifs-e2e.ts`, une suite navigateur, met le lot au niveau 3 à cause du mot
 « tarifs », et `verifier-ce-qui-a-bouge` renvoie à la batterie entière. Côté sûr, mais cinquante
 minutes pour une ligne de contrôle.
-
-## ✅ NEUF PLANCHES /impeccable : CODÉES LE 11 OCTOBRE 2026
-
-Une planche par écran, lien dans `appli/essais.html` sous
-« Neuf écrans jamais repris » : `paysage-les-outils`, `fiche-de-chantier-l-accueil`,
-`fiche-de-chantier-remplir`, `fiche-de-chantier-composer`, `catalogue-les-mots`,
-`mes-tarifs-corrige`, `donner-un-acces-corrige`, `documents-legaux-accepter`,
-`verifier-son-email`. Reprises le 11 octobre sur sa relecture : boutons en capsule serif, or #B98B47,
-sous-titre doré remis partout, liseré d'or de « Composer ma fiche » gardé. Documents légaux :
-pas de « Retour », un « Se déconnecter » discret (son accord du 11 octobre). Filtre de date :
-sa A (11 octobre), SUR `main` le 11 octobre (b4e117ac) : rapports envoyés, fiches de
-sécurité, retours. Catalogue sur `main` (aa61c564), avec l'onglet Réglages allumé sur `/catalogue`.
-Les six autres (Paysage, fiche de chantier, Mes tarifs, nouveau compte, documents légaux,
-vérifier son email) codés le 11 octobre en un seul lot, `lot/six-ecrans`, une seule batterie. Ensuite : la
-dizaine d'écrans jamais repris listés au `CHANGELOG.md` du 11 octobre.
-
-## ✅ LE NUMÉRO RM : SON CHOIX B, SUR `main` LE 9 OCTOBRE 2026
-
-Sa question en préparant la vente de l'application : la mention à écrire à
-côté du SIREN d'un artisan depuis la fin du répertoire des métiers (2023)
-n'est confirmée par aucun texte trouvé (`docs/check-up-legal-documents.md`,
-« à confirmer »). Son choix : un champ facultatif « Répertoire des métiers »
-sous le SIRET dans Mon entreprise, imprimé tel qu'écrit sur le devis et la
-facture, rien s'il est vide, rien ne bloque. Planche `appli/numero-rm.html` :
-A, sa ligne sous le SIRET ; B, sur la ligne du SIRET après une virgule.
-**Il a choisi B ; codé le 9 octobre** (migration 0128, `ARCHITECTURE.md` §458).
-**Sur `main` le 9 octobre**, dans la batterie commune avec « Solde » et « Payé par ».
-
-## ✅ « SOLDE » ET « PAYÉ PAR » DANS LES RÈGLEMENTS : SUR `main` LE 9 OCTOBRE 2026
-
-Branche `claude/solde-pas-acompte`, partie de `main`. La ligne posée par
-« Facture acquittée » s'écrit « Solde » ; les acomptes versés gardent
-« Acompte 30 % », « Acompte 50 % » (`nomAcompte`). Dans Terminés, le versement qui termine le
-paiement est marqué solde à la source (`noterPaiement`, `test-paiements-facture-db`
-rouge puis vert). Et « Payé par » dans Terminés (sa planche du 9 octobre,
-retenue) : `test-paiements-facture-db` rouge puis vert, `test-tva-au-paiement-e2e`
-et les deux suites voisines vertes, écran regardé. Contrôles du papier rouges
-puis verts, `test-papier-facture-db` vert. Niveau 3 (argent, rayon de 42
-points d'entrée). **Sur `main` le 9 octobre**, batterie commune avec le
-numéro RM : 460/460 suites base, 181/183 navigateur, connexion derrière un
-proxy. Les deux rouges (`test-connexion-service-en-panne-e2e`,
-`test-le-client-s-est-trompe-e2e`) ont le même sort sur la base de `main`
-(`verifier-rouge-prealable`), et repassent verts dans le complément d'après
-fusion (`verifier-ce-qui-a-bouge`).
 
 ## ⏳ LE CRÉDIT D'IMPÔT DE SES CLIENTS : LOTS 1, 2 ET 3 CODÉS LE 8 NOVEMBRE 2026, SUR main LE 8 NOVEMBRE (batterie commune), CODES DE L'URSSAF À ATTENDRE (8 octobre 2026)
 
@@ -7309,14 +6602,6 @@ migration 0178). Jamais le numéro de sécurité sociale. Mention exacte de la
 facture et condition d'activité exclusive : à confirmer (page officielle
 servicesalapersonne.gouv.fr ou DDETS, bloquées d'ici).
 
-## 🔜 UN TIRET À L'ÉCRAN DE LA FACTURE (8 octobre 2026)
-
-`src/app/chantiers/[id]/facture/FactureClient.tsx:527` écrit « F2026-000001 —
-Mr. Lambert » : un tiret contraire à sa règle du 22 septembre, que
-`test-aucun-tiret` ne voit pas (le « — » est séparé du texte par une
-expression JSX). Trouvé en figeant la vraie page pour une planche. À corriger,
-et à faire voir au contrôle.
-
 ## ✅ LES DEVIS EXPIRÉS : SUR `main` LE 8 OCTOBRE 2026 (8 octobre 2026)
 
 Branche `claude/devis-expires`. Ses planches du 7 octobre, codées : « Devis
@@ -7337,29 +6622,7 @@ Pas vérifiable ici, faute de clé. Dans Réglages : déposer une vraie attestat
 première, « Votre attestation ne ressemble pas à une attestation décennale. »
 pour la seconde. Le format `file` d'OpenAI pour un PDF n'a jamais été joué.
 
-## ✅ SUPPRIMER DU PLANNING UN DEVIS ACCEPTÉ PAR ERREUR : LA B, CODÉE LE 7 OCTOBRE 2026
-
-**Sa demande :** *« si un client valide un devis sans faire exprès [...] qu'on
-puisse supprimer, avec une protection »*. Planche
-`appli/supprimer-du-planning.html` ; **son choix : « La B »**. Codée :
-« Supprimer » sur la fiche du jour, une question, puis les six secondes ; la
-même question dans « Sans date ». Le défaut d'« Annuler » qui disparaissait
-avec le dernier client sans date est corrigé (`ARCHITECTURE.md` §452). Reste :
-`main`, avec son accord.
-
-**Ouvert, à lui de trancher :**
-
-- ~~le devis reste « accepté » pour toujours~~ : **son choix 3, CODÉ LE
-  7 OCTOBRE 2026** (« Le client s'est trompé », la barre des six secondes,
-  `ARCHITECTURE.md` §453, migration 0123). Reste : la batterie (niveau 3),
-  puis `main` avec son accord ;
-- la barre qui diminue reste sur le planning et la page Devis SEULEMENT :
-  **son « non » du 7 octobre 2026** pour les autres écrans qui retirent. Ne
-  pas l'étendre ;
-- une absence d'équipe s'efface d'un seul appui, sans question : **son « non »
-  du 7 octobre 2026**, elle reste ainsi. Ne pas y ajouter de question.
-
-## ⏳ LA DOUBLE VÉRIFICATION : CODÉE, SUR SA BRANCHE, BATTERIE À JOUER (7 octobre 2026)
+## ⏳ LA DOUBLE VÉRIFICATION (7 octobre 2026) : SUR `main` (0125) ; RESTENT LA RÉGÉNÉRATION DES CODES DE SECOURS ET L'E-MAIL D'AVIS
 
 **Sa réponse du 30 septembre** sur `appli/double-verification.html` : la A
 (obligatoire pour le patron et la facturation) et « oui » (appareil retenu
@@ -7380,22 +6643,6 @@ Ce qui reste, par ordre d'importance :
   authentification : c'était faux (le mot de passe restait seul). À corriger,
   **avec son accord** (document tenu pour lui).
 
-
-## ✅ LES TRAVAUX D'UN CLIENT POSÉ SANS DEVIS : SA RÉPONSE « OUI, ET 1 », CODÉE LE 7 OCTOBRE 2026 (7 octobre 2026)
-
-**Sa demande :** *« on peut ajouter un client au planning alors qu'on n'a pas
-envoyé le devis ; il faut que l'on puisse ajouter les travaux à faire dans la
-fiche du client »*. **Constat dans le code :** `tachesDuChantier`
-(`src/server/repositories/devis.ts`) rend une liste vide sans devis, et
-`TravauxAFaire.tsx` n'offre aucun geste pour en ajouter. Planche
-`appli/travaux-sans-devis.html` : un champ « Ajouter un travail » dans le
-bandeau de la fiche d'intervention, chaque travail coché part dans le retour du
-jour ; avec un devis, rien ne change. **Attend sa réponse** : oui ou non, et
-quand le devis part, ses lignes remplacent les travaux écrits à la main (1,
-recommandé) ou s'y ajoutent (2). **CODÉ LE 7 OCTOBRE 2026, sa réponse « oui,
-et 1 »** (`ARCHITECTURE.md` §454), migration 0126, branche
-`claude/travaux-sans-devis`. **Reste : la batterie entière (niveau 3), qu'il a
-demandé de ne pas lancer ce soir, puis `main` avec son accord.**
 
 ## ✅ POSER À SA PLACE : SA RÉPONSE « B », CODÉE LE 7 OCTOBRE 2026 (7 octobre 2026)
 
@@ -7423,7 +6670,7 @@ peut pas faire à sa place** : les prix qu'il avait posés dans sa grille de
 fente l'avaient été par hauteur d'ARBRE ; ils sont désormais lus comme des
 hauteurs de fût (Réglages, Mes prix, Fendre le bois). À lui dire au moment de
 la livraison.
-## ✅ LE BOUTON « CRÉER UN DEVIS » : LA B, CODÉE LE 6 OCTOBRE 2026 (5 octobre 2026)
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] ✅ LE BOUTON « CRÉER UN DEVIS » : LA B, CODÉE LE 6 OCTOBRE 2026 (5 octobre 2026)
 
 **Sa remarque :** *« le bouton "Créer un devis" de l'écran Chantiers manque de
 style »*. Planche `appli/creer-un-devis-trois-boutons.html` (A le sceau, B la
@@ -7514,7 +6761,7 @@ son accord. Ensuite, lui demander de vérifier sur le téléphone de son amie.
 **Ne pas retoucher le texte de la page du devis** : il est juste, et il a
 demandé de le garder tel quel.
 
-## ✅ LA CROIX DU DEVIS PLUS À DROITE, ET PLUS DE GLISSEMENT : CODÉ LE 16 OCTOBRE 2026
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] ✅ LA CROIX DU DEVIS PLUS À DROITE, ET PLUS DE GLISSEMENT : CODÉ LE 16 OCTOBRE 2026
 
 Sa demande : *« il arrive encore fréquemment qu'on appuie sur la petite croix
 pour supprimer une ligne sans faire exprès ; est-ce qu'on ne pourrait pas la
@@ -7546,8 +6793,6 @@ comme pour l'ordinateur : un seul code sert les deux (`ARCHITECTURE.md` §447).
 `appli/retirer-par-une-croix.html` ne se code pas. Reste ouvert : la croix sur
 les AUTRES écrans qui retirent par glissement (informations, prix, note vocale,
 planning, tarifs), que sa demande visait sur le devis seul.
-
-## ⏳ SUR ORDINATEUR : la planche attend son choix (30 septembre 2026)
 
 ## ✅ SUR ORDINATEUR : CODÉ LE 3 OCTOBRE 2026 (`ARCHITECTURE.md` §447)
 
@@ -7604,35 +6849,7 @@ n'est pas concernée : Apple n'y prend rien. Sources :
 `developer.apple.com/support/payment-options-on-the-app-store-in-the-eu/`,
 communiqué d'Apple du 18 août 2026.
 
-## 🔜 `test-poser-une-date-e2e` ROUGE LE 30 SEPTEMBRE 2026, SUR `main` AUSSI
-
-« aucun jour d'accueil ouvrable au calendrier » : rouge de la même façon sur
-`main` seul (`verifier-rouge-prealable.ts`, base `bdc2228b`), donc pas un défaut
-des lots livrés ce jour-là. Hypothèse non vérifiée : la grille du mois affiché
-n'a plus de jour ouvrable après le chantier en fin de mois. Reproduire en
-figeant la date, test rouge, puis corriger la suite (le produit n'est pas mis
-en cause à ce stade).
-
-## ✅ LE MODÈLE DE FICHE DÉJÀ LÀ : CODÉ LE 29 SEPTEMBRE 2026, sa réponse « B »
-
-## ✅ LE MESSAGE DU DEVIS : codé le 29 septembre 2026, SUR `main` LE 30 SEPTEMBRE 2026
-
-Branche `claude/message-du-premier-envoi`. Planche
-`appli/lien-valable-45-jours.html`, **A retenue**. `ARCHITECTURE.md` §438.
-
-| Codé et éprouvé ici | |
-|---|---|
-| le premier envoi porte SON message, plus celui d'Atlas | `test-message-du-premier-envoi-e2e`, rouge puis vert |
-| case « autre date » décochée : la phrase ne part plus | `test-message-sans-autre-date-e2e`, rouge puis vert |
-| sous le lien : 45 jours, la date, et qu'après il faudra appeler | même suite, et `test-message-client` |
-| le message par défaut de Réglages porte les deux morceaux, en doré | regardé à l'écran |
-| ses messages déjà réécrits, par la migration 0115 | `test-migration-0115-base-habitee` |
-
-| Reste | Qui |
-|---|---|
-| ~~batterie, puis `main`~~ batterie commune jouée le 30 septembre, sur `main` le 30 | fait |
-
-## ⏳ UNE PLANCHE À REGARDER : LE MODÈLE DE FICHE DÉJÀ LÀ (29 septembre 2026)
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] ⏳ UNE PLANCHE À REGARDER : LE MODÈLE DE FICHE DÉJÀ LÀ (29 septembre 2026)
 
 Planche `appli/fiche-paysage-modele.html`. Le modèle est posé à la création
 du compte (`creation-compte.ts`, `creerEntreprise`, le jeu de démonstration)
@@ -7656,7 +6873,7 @@ ajoutée dans l'écran jusqu'au premier mot, comme la ligne ouverte d'avance.
 Travail dans l'écran du devis (identifiant qui ne change pas, ordre des
 écritures), donc un lot à lui, de niveau 3.
 
-## ✅ DIRE QUE LE MICRO RÉDIGE LE DEVIS : « LA A », CODÉE LE 3 OCTOBRE 2026, SUR `main` LE 6
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] ✅ DIRE QUE LE MICRO RÉDIGE LE DEVIS : « LA A », CODÉE LE 3 OCTOBRE 2026, SUR `main` LE 6
 
 **Sa réponse : « la A », et pas de batterie.** Libellé « Devis à la voix »
 au-dessus du micro, branche `claude/devis-a-la-voix`. Niveau 2 : `main` attend
@@ -7675,66 +6892,6 @@ le devis. » (recommandée), **C** B et l'indice raccourci en « Appuyez pour
 commencer ». **Rien n'est codé.** À savoir : le petit micro en haut à droite
 (`DicterCoordonnees`) remplit les coordonnées, pas le devis ; deux micros sur
 un écran peuvent entretenir la confusion.
-
-## ✅ OUVRIR LA FICHE D'INTERVENTION : « LA C », CODÉE LE 3 OCTOBRE 2026, SUR `main` LE 6
-
-**Sa remarque, capture du planning à l'appui :** *« le fait de cliquer pour
-faire apparaître la fiche chantier n'est pas intuitif »*. Aujourd'hui la fiche
-ne s'ouvre qu'en touchant le nom du chantier (`data-atlas="nom-du-jour"`,
-`PlanningClient.tsx`), et rien ne le montre. Planche
-`appli/ouvrir-la-fiche.html` : **A** ouverte d'office quand le chantier est
-seul ce jour-là, **B** un chevron sur chaque nom, **C** les deux (recommandée).
-**Sa réponse : « la C ».** Codée : `ficheOuverteDOffice` (`planning-jour.ts`),
-le chevron `chevron-fiche` sur `nom-du-jour`. Niveau 3 (rayon de 54 points
-d'entrée) : la batterie entière attend son accord avant `main`.
-
-## ⏳ UNE PLANCHE À REGARDER : LES COULEURS DU PLANNING (29 septembre 2026)
-
-## ✅ LES COULEURS DU PLANNING : CODÉ LE 29 SEPTEMBRE 2026, SUR `main` LE 30 SEPTEMBRE 2026
-
-Planche `appli/couleurs-du-planning.html`, « Parfait code ça ». Branche
-`claude/couleurs-du-planning`, migration 0113 (`ARCHITECTURE.md` §435). **Sa
-consigne : pas de batterie.** Niveau 3 (migration) : `main` attend la batterie,
-et son accord pour la lancer. Joués : types, lint, `test-couleurs-du-planning`
-(vu rouge sans l'éclaircissement), allure, couches, code mort, pansements,
-chartes lisibles ; regardés : le planning (Origine et Nuit), le calendrier et la fiche du jour quand il propose une date, le carré « complet » de Réglages Équipe.
-
-## ✅ ABSENT LE MATIN, COCHABLE L'APRÈS-MIDI : SUR `main` LE 28 SEPTEMBRE 2026
-
-`cocheRefusee` juge la demi-journée, l'écran l'appelle au lieu de sa propre
-règle (`ARCHITECTURE.md` §432). ~~La batterie reste à jouer~~ : jouée en
-commun avec les photos et l'assistant (`CHANGELOG.md`, 28 septembre).
-
-## ✅ Travaux à faire : la photo s'ouvre en grand, SUR `main` LE 28 SEPTEMBRE 2026
-
-Toucher une vignette ouvre la visionneuse commune ; « Joindre » / « Ne pas
-joindre » s'y choisit. Branche `claude/photos-consultation-issue-aiygzb`.
-
-~~La rangée de `VisionneusePhoto` débordait de l'écran passé six photos~~ :
-corrigée le même soir, à la racine (bornée à l'écran, elle défile, la photo
-ouverte vient au milieu). Batterie non jouée à sa demande : suites
-`travaux-a-faire`, `onglets-termines`, `fiche-securite` rejouées au vert.
-~~Reste le contrôle de niveau avant `main`~~ : batterie commune du 28 septembre.
-
-## ✅ SES DATES, GARDÉES AVEC LA CORRECTION : SUR `main` LE 28 SEPTEMBRE 2026
-
-Sa plainte : *« mon client a demandé une correction et proposé des dates ; quand
-je corrige et renvoie, je ne vois pas ses dates, donc je repropose les mêmes »*.
-Planche `appli/dates-du-client-au-renvoi.html`, **A retenue**. Sa consigne :
-*« lance aucune batterie »*. Niveau 3 (migration 0109, devis) : sur `main` le
-28 septembre, batterie commune des six lots au vert. `ARCHITECTURE.md` §429.
-
-| Codé et éprouvé ici | |
-|---|---|
-| la correction garde ses jours (`jours_souhaites`), sans rien retenir au planning | `test-correction-devis` |
-| l'écran du devis envoyé : « Ses dates : le lundi 12 octobre et le mardi 13 octobre. » sous son message | regardé |
-| « Choisir la date » au renvoi s'ouvre sur son mois, ses jours posés | regardé |
-| la notification « Correction demandée » dit ses dates, dans la même phrase (sa réponse : « Oui je veux voir ses dates ») | regardé |
-| un jour passé ou sans place : retour au premier jour libre | `test-propositions-de-jours` |
-
-| Reste | Qui |
-|---|---|
-| la batterie entière, puis `main` | avec son accord |
 
 ## ✅ RAPPELS PAR RÔLE ET ORGANIGRAMME : SUR `main` LE 28 SEPTEMBRE 2026
 
@@ -7777,7 +6934,7 @@ vert le 27, sur `main` avec son accord. `ARCHITECTURE.md` §427, document de ret
 | le patron n'est pas notifié quand le client valide ou déplace : le planning bouge seul | à trancher par lui |
 | un contrat dans le jeu de démonstration, pour que `test-pages-publiques-sans-navigation-e2e` ouvre vraiment `/contrat` et `/contrat/dates` | à coder |
 
-## ✅ LE CONTRAT QUITTÉ, ET RETIRER SANS COUPER LE LIEN : codé le 29 septembre 2026, SUR `main` LE 30 SEPTEMBRE 2026
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] ✅ LE CONTRAT QUITTÉ, ET RETIRER SANS COUPER LE LIEN : codé le 29 septembre 2026, SUR `main` LE 30 SEPTEMBRE 2026
 
 Sa plainte : un contrat d'entretien commencé puis quitté ne se retrouvait pas
 dans ses chantiers en cours. Corrigé à la racine (`ARCHITECTURE.md` §436,
@@ -7818,29 +6975,6 @@ lance pas de batterie »*.
 | le message du contrat modifiable dans Réglages, comme les trois autres | lui demander s'il le veut |
 | les passages d'un même mois regroupés sur une ligne (« 2 à poser ») comme la planche ; la poignée compte des passages, pas des clients | une ligne par passage aujourd'hui |
 
-## ⏳ (ARCHIVE) LA PLANCHE DU CONTRAT D'ENTRETIEN, B RETENUE (26 septembre 2026)
-
-`appli/contrat-d-entretien.html`, planche 128. Sa demande après la comparaison
-avec Extrabat. **Facturation tranchée le 26 septembre : B, une facture après
-chaque passage** (j'avais défendu la A). Et sa question : *« il faut qu'il
-puisse l'automatiser s'il veut, non ? »* Oui, par un interrupteur du contrat,
-éteint d'office : la facture part AVEC le compte rendu du passage. Jamais à une
-date, qui facturerait un passage annulé par la pluie ; le compte rendu reste le
-geste du patron que `CLAUDE.md` §4 exige avant de facturer.
-
-**Ses réponses suivantes, le même soir :**
-
-| | |
-|---|---|
-| A et B | **les deux restent sur le contrat**, l'utilisateur choisit avant d'envoyer, B cochée d'office ; le PDF suit le choix |
-| arrivée au planning | **le 20 du mois d'avant**, dans « Sans date » (le 1er était trop tard pour la première semaine) |
-| la couleur | il aime la **planche verte** (129, `appli/contrat-d-entretien-vert.html`), avec A et B en **or** comme l'origine |
-| Terminés | un passage posé et passé y arrive « À facturer », facture pré-remplie aux prix du contrat ; avec l'interrupteur, directement « Facturé » ; montré sur la 129 | Proposé sans question : pas de date fixe, les passages du mois tombent le
-1er dans « Sans date » ; le contrat part chez le client comme un devis ; les
-prestations viennent de `MODELE_FOURNI`. **Rien n'est codé.** Une fois codé :
-niveau 3 (argent, migration). Question ouverte à lui poser ensuite :
-l'attestation fiscale des services à la personne.
-
 ## 🔜 BRANCHER PENNYLANE : CHAQUE ARTISAN CONNECTE SON COMPTE (26 septembre 2026)
 
 Sa décision : *« Pennylane et toutes les applis compatibles avec la nôtre.
@@ -7879,28 +7013,13 @@ et bac à sable, formule exigée de l'artisan, Factur-X transmise ou
 « informative », conditions). Rien n'est codé ; leur réponse se lit avant,
 et rien d'autre ne l'attend : Super PDP continue.
 
-## La photo de chaque personne : CODÉE le 27 septembre 2026, reste à livrer
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] La photo de chaque personne : CODÉE le 27 septembre 2026, reste à livrer
 
 Planche `appli/photo-des-salaries.html` (B), puis chacun pose la sienne dans
 Mon compte ; le patron relie chaque compte à son nom (« C'est qui ? »). Codée
 sur la branche `claude/employee-profile-photo-g1mkbk` (migration 0111,
 `ARCHITECTURE.md` §430). **Sur `main` le 28 septembre**, batterie commune
 des six lots au vert.
-
-## ✅ VOS CLIENTS DE A À Z : SUR `main` LE 28 SEPTEMBRE 2026
-
-Il a retenu la planche A (`appli/clients-a-a-z.html`), avec la recherche
-d'aujourd'hui gardée telle quelle. Codé sur `claude/filtre-client-tri-alpha-1aj8xi`
-(`ARCHITECTURE.md` §428). Joués : types, lint, `test-bandes-clients`,
-`test-liste-clients` (vu rouge sans la correction), couches, code mort, tirets,
-pansements, et l'écran regardé. Sur `main` le 28 septembre,
-batterie commune des six lots au vert.
-
-## ✅ Terminés : le bouton Filtre : SUR `main` LE 28 SEPTEMBRE 2026
-
-B retenue et codée sur `claude/factures-devis-ordre-5b7b8z`. Niveau 3 (le lot
-touche la lecture des factures) : sur `main` le 28 septembre, reposé sur le
-montant prévu du contrat (`totalPrevuTtc`), batterie commune des six lots au vert.
 
 ## Site de vente : l'adresse de contact et le nom (27 septembre 2026)
 
@@ -7922,17 +7041,7 @@ gardée 12 mois), éprouvé par une restauration depuis ce second fournisseur.
 avoirs, règlements, achats, PDF) gardée 10 ans, indépendante de la base
 vivante. Aujourd'hui les 10 ans ne tiennent que par la base elle-même.
 
-## ~~Un règlement se retire sans limite de date~~ (réglé le 26 septembre 2026)
-
-Sa planche `appli/retirer-un-acompte.html`, la B, codée sur la branche
-`claude/previous-years-access-eigwds` : le règlement retiré part dans
-`reglements_retires` (migration 0103), barré et daté à l'écran, « Remettre »
-le rend (`ARCHITECTURE.md` §417). **Pas encore sur `main`** : la batterie
-n'a pas été jouée, à sa demande ; seules les suites concernées l'ont été.
-
-## 🔴 « DERNIER DEVIS » CHANGE LES PRIX SANS LE DIRE (26 septembre 2026)
-
-## « DERNIER DEVIS » CHANGE LES PRIX SANS LE DIRE (26 septembre 2026) : CODÉ, BATTERIE À JOUER AVANT `main`
+## ⏳ « DERNIER DEVIS » CHANGE LES PRIX SANS LE DIRE (26 septembre 2026) : SUR `main` ; RESTE LE DEVIS EXPIRÉ REPRIS
 
 **Codé le 26 septembre** sur `claude/client-disappearance-no-date-f26td1` (`ARCHITECTURE.md` §423). Niveau 3 : la batterie entière n'a pas été jouée, à sa demande ; elle se joue avant `main`. Reste : « Reprendre le devis » sur un devis expiré n'a pas la bande.
 
@@ -7958,9 +7067,7 @@ sans réponse. La hausse en pourcentage part ensuite du prix affiché, sur toute
 les lignes. Dessiné dans la planche, **pas codé**. `reprise-des-prix.ts` et son
 en-tête sont à réécrire en conséquence.
 
-## ⏳ UNE PLANCHE À REGARDER : VOIR UN EXEMPLE DE FACTURE (26 septembre 2026)
-
-## VOIR UN EXEMPLE DE FACTURE : CODÉ, PAS ENCORE SUR `main` (26 septembre 2026)
+## ⏳ VOIR UN EXEMPLE DE FACTURE (26 septembre 2026) : SUR `main` ; L'EXEMPLE DU DEVIS RESTE À LUI PROPOSER
 
 Planche `appli/apercu-du-document.html`, sa réponse **« A et B »** : codée sur
 la branche `claude/invoice-preview-mock-data-ti2n5y`, avec le « ; » de la
@@ -7974,7 +7081,7 @@ couches, code mort, pansements, flèches, chartes. `test-aucun-tiret` porte
 **Pas fait, et c'est délibéré :** l'exemple du DEVIS (la planche le montrait
 aussi). Il demande son propre chemin (`devis-pdf.ts`) ; à proposer ensuite.
 
-## MON AGENDA, EN SIMPLE : A ET C CODÉES, PAS SUR `main` (26 septembre 2026)
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] MON AGENDA, EN SIMPLE : A ET C CODÉES, PAS SUR `main` (26 septembre 2026)
 
 **Codé sur `claude/simplifier-mon-agenda-2lexkg`** (`ARCHITECTURE.md` §418).
 Niveau 3 (migration 0102). **Il a refusé toute batterie** : rien ne part sur
@@ -8003,7 +7110,7 @@ le symptôme classique d'un projet Google laissé en mode « Test » (jetons
 expirés au bout de sept jours). Si c'est le cas, simplifier l'écran ne
 suffira pas : la panne reviendra chaque semaine.
 
-## LE RAPPEL DU RETOUR : CODÉ, LA BATTERIE RESTE À JOUER (26 septembre 2026)
+## ⏳ LE RAPPEL DU RETOUR (26 septembre 2026) : SUR `main` (0104) ; UN MOT À LUI FAIRE CHOISIR
 
 Codé sur la branche `claude/access-titles-r9m6l8` avec « Accès » (Réglages,
 Équipe) : `ARCHITECTURE.md` §419, migration 0104. **Niveau 3** (schéma,
@@ -8018,7 +7125,7 @@ regarder » de l'accueil compte toutes les cartes repliées, factures impayées
 comprises, et maintenant « Retour pas reçu ». Le mot « devis » y est faux
 depuis avant ce lot ; le changer est une question d'écran à lui poser.
 
-## ⏳ À LIVRER — L'ASSISTANT DÉBRIDÉ (26 septembre 2026)
+## ⏳ L'ASSISTANT DÉBRIDÉ (26 septembre 2026) : SUR `main` ; À ESSAYER PAR LUI
 
 Codé sur `claude/is-this-normal-6jbxjy` : les champs de ses outils déclarés,
 plusieurs recherches par tour sans doublon d'identifiant, réponses à 4096
@@ -8039,7 +7146,7 @@ test-ia-03 à 08, test-diagnostic-base, test-rappels-db.
 À essayer chez lui : « Huguette Groupiron », « qui me doit de l'argent »,
 « qui est absent la semaine prochaine ».
 
-## ⏳ À LIVRER — FERMER L'ASSISTANT, « LA A » (26 septembre 2026)
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] ⏳ À LIVRER — FERMER L'ASSISTANT, « LA A » (26 septembre 2026)
 
 Sa réponse devant `appli/fermer-l-assistant.html` : la A. CODÉ LE 26 septembre
 sur `claude/is-this-normal-6jbxjy` (`AssistantSidebar.tsx`) : toucher le gris
@@ -8048,7 +7155,7 @@ et le champ de saisie ne pousse plus le bouton d'envoi hors de l'écran.
 Regardé à 320, 390 et 430 px. Niveau 3 avec le lot ci-dessus : batterie
 à lui demander avant `main`.
 
-## LA MAIN D'ŒUVRE QUI S'ADDITIONNE, DANS CHAQUE TVA : SA RÉPONSE A, SUR `main` LE 14 OCTOBRE 2026
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] LA MAIN D'ŒUVRE QUI S'ADDITIONNE, DANS CHAQUE TVA : SA RÉPONSE A, SUR `main` LE 14 OCTOBRE 2026
 
 **Sa demande :** *« il faut pouvoir ajouter une main d'œuvre dans chaque devis,
 pas seulement "dont main d'œuvre" comme aujourd'hui, mais dire main d'œuvre
@@ -8113,20 +7220,7 @@ brouillon est INJECTÉ dans la planche, il ne se retape pas) plus
 `npx tsx scripts/test-import-fiches-phyto.ts` et `test-diagnostic-base.ts`, et
 `PROJECT_STATE.md` passe à « 6 sur ~50 ».
 
-## GLISSER VERS LA DROITE POUR REVENIR : CODÉ (B), PAS ENCORE SUR `main` (25 septembre 2026)
-
-**Il a retenu la B.** Codé : `GesteRetour.tsx`, §415. Reste : la batterie
-entière (niveau 3, la flèche touche 58 écrans), qu'il a demandé de ne pas
-lancer ce jour-là, puis `main`. Non essayé ici : la fiche de sécurité (pas de
-fiche dans le jeu de démo) et un vrai iPhone.
-
-**Sa mise en garde du même jour** : une fenêtre avec un retour arrive, « Ma
-TVA à la calculette » (planche sur `claude/tva-collecter-verification-qlli2x`).
-Codée avec `FlecheRetour`, elle a le geste d'office ; avec un retour dessiné à
-la main, `test-geste-retour-partout.ts` exige `data-geste-retour`. Ouverte
-DANS Ma TVA, la flèche de Ma TVA doit être masquée pendant ce temps (§415).
-
-### La demande d'origine
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] La demande d'origine
 
 Sa demande : *« à chaque fois qu'il y a une touche retour pour une page, qu'on
 puisse faire retour en slidant de gauche vers la droite »*. Planche
@@ -8140,42 +7234,6 @@ puis `repli`). En B, chaque écran qui glisse de côté (calendrier, signature d
 la fiche de sécurité, curseurs) doit le refuser nommément. Safari recule déjà
 depuis le bord par son historique ; le geste manque dans l'application posée
 sur l'écran d'accueil et dans l'application Capacitor.
-
-## ~~LES NOUVEAUX PRIX~~ : SUR `main` LE 25 SEPTEMBRE 2026, avec l'avoir et « Facturé » en doré (une batterie pour les trois)
-
-Sur la branche `claude/subscription-breakdown-rcv5i7`, prêts : 39 €, 59 €,
-159 € ; Artisan sans le plan d'arrosage, le diagnostic végétal ni la fiche de
-chantier (les fiches de sécurité restent ouvertes, sa réponse) ; ce qu'une
-formule n'ouvre pas s'affiche barré sur l'écran Abonnement ; les conditions
-générales version 3 disent la même chose. **Niveau 3 (argent) : la batterie
-entière avant `main`**, et il a demandé de ne pas la lancer tant qu'il ne l'a
-pas dit. À lui annoncer avant de la jouer. Publier fait réaccepter les
-conditions à chaque compte à sa prochaine connexion.
-
-## ~~MOT DE PASSE OUBLIÉ~~ : SUR `main` LE 24 SEPTEMBRE 2026
-
-**Codé le 24 septembre** sur sa branche, après son oui à la planche
-(`ARCHITECTURE.md` §412). Suite base verte, écrans regardés, parcours joué
-dans un navigateur. Batterie jouée le soir même, avec le lot de l'assistant
-(sa demande : une batterie pour plusieurs sessions) : 165/167, puis les deux
-rouges corrigés ou rejoués verts deux fois. Poussé sur `main`.
-
-Ce qui suit est l'entrée d'origine.
-
-Sa question : *« si un utilisateur a oublié son mot de passe il ne pourra
-jamais le récupérer ou le changer ? Il faut mettre cette fonction ! »* Vrai :
-`/login` n'offre rien, et le mot de passe n'est gardé qu'en empreinte bcrypt
-(`creation-compte.ts`). Changer son mot de passe CONNECTÉ existe
-(Réglages › Connexion) ; le retrouver sans l'être, non.
-
-**Son choix : un CODE par e-mail, pas un lien** (24 septembre). On reprend
-`code-verification.ts`, `SaisieDuCode.tsx` et l'envoi Brevo déjà branchés.
-Planche : `appli/mot-de-passe-oublie.html`, validée le 24 septembre.
-
-À tenir au codage (niveau 3, authentification) : une adresse sans compte mène
-au même écran sans rien envoyer ; essais et renvois limités comme à la
-création ; après le changement, `deconnecterPartout` ; un compte
-Google/Apple sans mot de passe en reçoit un.
 
 ## FAIT : MA TVA À LA CALCULETTE, SUR `main` (25 septembre 2026)
 
@@ -8218,7 +7276,7 @@ acompte déplace les parts par taux de cet acompte déjà déclaré (même rése
 que la TVA de l'acompte, plus bas dans ce fichier). Les totaux, eux, ne
 bougent pas.
 
-## FAIT : MA TVA, OUVRIR LA FACTURE DEPUIS LE CLIENT, SUR `main` (24 septembre 2026)
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] FAIT : MA TVA, OUVRIR LA FACTURE DEPUIS LE CLIENT, SUR `main` (24 septembre 2026)
 
 **Parti sur `main` avec la batterie commune d'une autre session** (`dad7ff5`, « Réunir le lot invoice-pdf-display-0pugox »). Ce qui suit est l'état au moment du codage.
 
@@ -8233,12 +7291,6 @@ faussée), `test-visionneuse-pdf-e2e`, code mort, couches, pansements, tirets.
 la visionneuse (`PlanningClient.tsx`) ? `/documents/pdf` lui est fermé comme il
 l'était à la facturation ; si oui, il tombe sur un refus.
 
-## TERMINÉS, « FACTURÉ » EN GRAS DORÉ : CODÉ, PAS ENCORE SUR `main` (24 septembre 2026)
-
-Il a choisi la A ; codée le jour même dans `ListeTermines.tsx`. Il a demandé
-qu'aucune batterie ne soit lancée : le lot attend sur sa branche de session
-les contrôles que `garde-fusion-main.mjs` exigera pour `main`.
-
 ## LE GESTE « RETOUR » DU NAVIGATEUR SUR LA FICHE CLIENT PERD LA SAISIE (22 septembre 2026)
 
 La flèche, le voile et Échap enregistrent depuis le 22 septembre
@@ -8246,44 +7298,6 @@ La flèche, le voile et Échap enregistrent depuis le 22 septembre
 en page (`/chantiers/[id]/coordonnees`) ne passe par aucun code d'Atlas : ce qui
 est tapé se perd encore. Il ramène au devis, pas à l'accueil — moins grave,
 mais à regarder s'il le signale.
-
-## 🔧 `test-fiche-securite-e2e` : SON PREMIER CAS LIT L'ORDRE AVANT QUE « TRAVAUX À FAIRE » SOIT MONTÉ (22 septembre 2026)
-
-Relevé en jouant la suite seule, trois fois : rouge deux fois, vert une.
-« le bandeau est sur la fiche du jour… » attend « à remplir » puis lit l'ordre
-des blocs tout de suite ; or `PlanningClient.tsx` affiche « Lecture du
-devis… » tant que la feuille n'est pas lue, et `travaux-a-faire` n'existe pas
-encore. Le cas rend alors `['fiche-de-securite']`. Défaut du CONTRÔLE, pas du
-produit : attendre `[data-atlas='travaux-a-faire']` avant de mesurer. Hors du
-lot « nom et prénom repris », laissé tel quel.
-
-## ~~LA VÉRIFICATION DU SITE EN LIGNE TOMBE SUR DES 503 PASSAGERS (22 septembre 2026)~~ CORRIGÉ LE 21 DÉCEMBRE 2026
-
-Sur sa réponse « 2 ok », avec la ligne `fiche-maladie.css fiche-maladie.js`
-plus bas : `docs/lot-pages-reprise.md`. La batterie en ligne qui suit
-(`appli/tests/e2e.js`), trouvée par la revue avec le même défaut, passe
-depuis par un relais local qui redemande de même chaque fichier du site
-(`appli/tests/relais-qui-reprend.js`), à l'ouverture comme en plein test.
-
-`pages.yml`, étape « Vérifier que chaque écran est servi ». Elle interroge
-aujourd'hui **plus de cent cinquante adresses à la suite, sans une pause et
-sans réessai**. Deux poussées consécutives ont échoué ce jour-là sur deux
-pages différentes, `planning-simple.html` puis `devis-tva-deplacer-ligne.html`,
-qu'aucun lot ne touchait : GitHub Pages a rendu un **503**, et les deux
-répondaient 200 trois fois de suite l'instant d'après. Un `gh run rerun
---failed` est passé au vert les deux fois.
-
-**Ce que ça coûte :** un rouge qui n'accuse personne, à chaque livraison de
-planche, et l'habitude de rejouer sans regarder. C'est exactement le
-garde-fou qui parle à tort de `CLAUDE.md` §1 bis.
-
-**Le correctif, fait le 21 décembre 2026 :** chaque adresse se redemande
-trois fois, trois secondes entre deux (`curl --retry 3 --retry-delay 3`),
-avant d'être dite morte ; une page vraiment absente (404) échoue toujours, du
-premier coup. ~~Réessayer deux fois, avec une seconde d'attente~~ : la
-proposition du 22 septembre. ~~Pourquoi ce n'est pas fait : niveau 2, et pas
-de batterie ce soir-là~~ : fait avec la ligne `fiche-maladie.css
-fiche-maladie.js` ci-dessous, dans le même lot d'outillage.
 
 ## ⏳ DEUX PLANCHES À REGARDER — FICHE 3 A LE CHÊNE, FICHE 3 B LE HÊTRE (25 septembre 2026)
 
@@ -8340,7 +7354,7 @@ Elles entrent avec la 004 du peuplier, plus
 code de fiche (`anthracnose-chene-hetre`) et en crée deux — regarder ce que
 `test-import-fiches-phyto.ts` fait d'un code disparu avant de livrer.
 
-## LA BASE COMMUNE DES PLANCHES DE MALADIES (22 septembre 2026)
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] LA BASE COMMUNE DES PLANCHES DE MALADIES (22 septembre 2026)
 
 **Sa demande, la planche du peuplier une fois finie :** *« garde cette planche,
 elle est finie, avance sur les autres planches en gardant la même base que
@@ -8411,7 +7425,7 @@ leur, **sciemment** :
 |---|---|
 | `src/server/documents-legaux/versions.ts` | « ARTICLE 1 — Qui édite Atlas ». Une version publiée ne se modifie JAMAIS : une acceptation déjà recueillie désignerait un texte disparu. Le tiret partira avec la rédaction par un juriste, qui sera une entrée de plus (`docs/RGPD.md` §9) |
 | `docs/`, dont `docs/maquettes/` | la mémoire du dépôt cite ses messages mot pour mot, et l'ancienne galerie n'est pas publiée : il ne peut pas l'ouvrir depuis son téléphone (`.github/workflows/pages.yml` ne publie que `appli/`). **À lui de dire s'il veut qu'on la reprenne aussi** |
-## ⏳ LES POINTS : RETIRÉS ET TENUS — LA BATTERIE RESTE À JOUER (23 septembre 2026)
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] ⏳ LES POINTS : RETIRÉS ET TENUS — LA BATTERIE RESTE À JOUER (23 septembre 2026)
 
 Les 72 lignes qui affichaient un point du milieu de phrase sont corrigées, les
 onze suites qui en réclamaient un sont adaptées, et
@@ -8447,14 +7461,6 @@ l'une de ces planches fait donc rougir le contrôle. **Ce n'est pas un défaut d
 contrôle : c'est le bon moment pour corriger le générateur**, puisque la
 planche repart chez le patron.
 
-## ⏳ LES TIRETS `—` NE SONT PAS RELEVÉS (23 septembre 2026)
-
-C'est la deuxième moitié de sa règle du 22 septembre : *« plus jamais de
-tiret, fais des phrases normales »*. Le contrôle des points ne les porte PAS,
-et c'est délibéré : les ajouter d'un coup ferait rougir le dépôt entier au
-premier jour, donc désarmer le garde-fou. Il faut d'abord le relevé — écran
-par écran, comme pour les points —, puis son arbitrage, puis l'élargissement
-de `test-aucun-tiret.ts`.
 ## ⏳ UNE PLANCHE À REGARDER — FICHE 4, LA BRUNISSURE DES FEUILLES DE PEUPLIER (22 septembre 2026)
 
 `appli/fiche-brunissure-des-feuilles-de-peuplier.html`, liée depuis
@@ -8613,163 +7619,6 @@ qui précède avant de rejoindre `main`. Rien dans `src/` avant son oui
 (`CLAUDE.md` §3 bis). **Rien ne se pré-coche sur une fiche de sécurité** — les
 lignes du devis se montrent au-dessus des travaux, elles ne se cochent pas.
 
-## ~~MAIN D'ŒUVRE, RÈGLEMENTS ET « ACQUITTÉE » LÀ OÙ IL REMPLIT~~ — CODÉ LE 21 SEPTEMBRE 2026
-
-**Ses trois corrections, capture à l'appui :** *« à corriger : le + main
-d'œuvre et + règlement reçu. Le bouton facture acquittée doit apparaître
-lorsque je remplis la facture comme sur le devis ! Et si je clique sur facture
-acquittée l'encadré doré doit apparaître sous le total ttc au-dessus de revenir
-à la facture. »*
-
-**Planche : `appli/facture-remplir-acquittee.html`** — les deux écrans réels,
-le bouton « Aujourd'hui » pour comparer. **RIEN N'EST CODÉ.**
-
-| Ce qu'elle propose | Où |
-|---|---|
-| « + Main d'œuvre » | `TravauxSupplementairesClient`, sous « + Ajouter une TVA » — la place du devis |
-| « + Règlement reçu » et les lignes | même écran, sous le Total TTC |
-| l'interrupteur « Facture acquittée » | même écran, sous les règlements |
-| l'encadré doré | sous le Total TTC, au-dessus de « Revenir à la facture » |
-| `FactureClient` / `ReglementsRecus` | n'affichent plus que la lecture — plus de « + », plus d'interrupteur |
-
-**TRANCHÉ ET CODÉ LE 21 SEPTEMBRE 2026** — *« code exactement cette
-planche »*. Les trois gestes ont quitté la page de la facture : un seul
-endroit. S'y sont ajoutés, sur ses corrections du même soir : le libellé d'un
-règlement écrit par lui (migration 0098), « Acquittée le … » en or et
-identique sur les deux pages, et le bouton collé sous le pouce.
-`ARCHITECTURE.md` §398.
-
-**CORRIGÉ LE 22 SEPTEMBRE 2026 — l'interrupteur était parti de trop.** *« Depuis
-terminé, à facturer […] il doit y avoir sous net à payer un bouton on off
-facture acquitté. J'ai essayé de cliquer dessus depuis la facture mais
-impossible. »* Les deux « + » composent le document et restent sur la feuille
-où il remplit ; l'acquittement CONSTATE, et il revient sur la page que « À
-facturer » ouvre — sur les deux écrans, **sous le net à payer**, et fermé par
-l'émission seule. `ARCHITECTURE.md` §404.
-
-**ET LA PANNE DESSOUS, LE MÊME JOUR :** *« je peux pas mettre de règlement reçu
-non plus »* — « Il ne reste que 0,00 € à recevoir » sous un Total TTC de
-552,52 €. Sur une facture faite SANS devis, le garde lisait `factures.total_ttc`,
-restée à zéro. Corrigé à la racine : il calcule, comme l'écran et le PDF.
-`ARCHITECTURE.md` §405.
-
-## 🔧 `test-repartir-du-client-e2e` TOMBE DANS LA BATTERIE, JAMAIS SEULE (20 septembre 2026)
-
-Elle rougit sur `le chantier n'a aucun devis à envoyer` — l'`UPDATE devis`
-touche zéro ligne, donc la page du devis n'avait pas encore écrit son
-brouillon quand la suite a interrogé la base.
-
-**Ce n'est pas le lot de la ligne ouverte** : `verifier-rouge-prealable.ts` l'a
-rejouée dos à dos, **verte sur la base de `main` comme sur le lot**. Elle ne
-tombe que dans la batterie entière, où le serveur est chargé.
-
-**La piste** : `creerPuisFiche` attend l'ADRESSE (`waitForURL`), pas l'écran.
-Next rend la main dès que la navigation est validée, et le devis brouillon naît
-pendant le rendu du serveur (`getOuCreerDevisBrouillon`). Sous charge, la suite
-lit la base avant. Le remède est du côté de la suite — attendre un repère de
-l'écran du devis —, jamais un délai.
-
-## ~~L'ÉCRAN DU CLIENT : LA FEUILLE DE CONFIRMATION, SES JOURS, ET LE PLURIEL~~ — CODÉ LE 20 SEPTEMBRE 2026
-
-**Son point de départ, capture à l'appui :** *« j'ai sans faire exprès cliqué
-sur je ne donne pas suite, aucun moyen d'annuler, il faut mettre une sécurité
-avant l'envoi »*. Puis, planche après planche, trois autres demandes sur le
-même écran — et l'ordre de tout coder d'un coup.
-
-**CODÉ**, en un seul lot :
-
-| sa demande | ce qui a été fait |
-|---|---|
-| une sécurité avant le refus | la feuille de la maison (`BottomSheet`), sa réponse « la A » — le bouton n'envoie plus rien par lui-même |
-| « Cette date ne me convient pas ? Je propose » | `libelleAutreDate` |
-| au pluriel dès qu'il y a plusieurs dates | **sur les JOURS**, pas sur le nombre de propositions — sa capture listait quatre dates au-dessus d'un « cette date » |
-| le geste de son écran d'envoi | `toucherUnJourDuClient` : `toucherUnJour` avec **une seule proposition autorisée**, jamais une seconde règle |
-| « Les travaux sont prévus sur N jours » | sous la question, sur la page — et repris dans la feuille |
-
-**Ce que le serveur a dû apprendre**, et qui n'était dans aucune de ses
-phrases : accepter une LISTE de jours du client (migration 0097,
-`jours_retenus`), refuser une liste plus courte que le chantier
-(`jours_incomplets`), et surtout **décider de la contre-proposition sur les
-JOURS et non sur le premier d'entre eux** — en gardant le premier jour et en
-poussant le quatrième, sa liste aurait été jetée au profit de celle du patron,
-sans que rien ne le dise.
-
-**TRANCHÉ LE 21 SEPTEMBRE 2026, ET IL NE SE ROUVRE PAS.** Il lui avait été
-signalé qu'un jour barré peut être libre pour une journée seule, et que combler
-y est donc refusé. Sa réponse : *« si le jour est barré il ne faut pas qu'elle
-puisse proposer cette date, c'est tout »*.
-
-C'est déjà ce que fait le produit — un jour `occupe` est `disabled` dans
-`Calendrier`, et un jour reste ouvert seulement si le chantier ENTIER tient à
-partir de là (`jourRetenable` → `departPossible`), donc un bloc posé ne
-recouvre jamais un jour barré. **Rien à coder, et rien à lui redemander.**
-
-**Reste, et lui seul peut le dire :** la place de la phrase du compte, posée
-juste sous la question. Il l'a demandée « en dessous de "quels jours vous
-arrangent ?" et au-dessus de la touche pour valider » — les deux sont vrais,
-mais elle pourrait descendre.
-
-## 🔧 DEUX BLOCAGES DE LIVRAISON SUR SON PC, RELEVÉS LA NUIT DU 21 SEPTEMBRE 2026 — LE PREMIER CORRIGÉ LE MATIN MÊME (`ARCHITECTURE.md` §397)
-
-**1. Le garde-fou de `main` est celui du DOSSIER PRINCIPAL, jamais celui du lot.**
-`.claude/settings.json` lance `${CLAUDE_PROJECT_DIR}/scripts/garde-fusion-main.mjs`
-— le code du dossier où la session a été ouverte. Ce dossier portait douze
-commits non fusionnés d'une autre session sur son `main` local, donc son
-garde-fou datait d'avant `lot/outillage-se-tait-sur-windows` : il ne sait pas
-lire un verdict aux chemins « façon git » et refuse à tort un lot vert, sans
-régression nouvelle, que le garde-fou à jour (joué depuis le dossier du lot)
-laisse passer. **À faire :** que le déclencheur délègue au
-`scripts/garde-fusion-main.mjs` du dossier VISÉ par la commande quand il
-existe — le garde-fou mesure déjà ce dossier-là, il doit aussi être le sien.
-En attendant : mettre le dossier principal sur `main` débloque ce lot.
-
-**2. `test-travaux-a-faire-e2e` rougit selon l'ORDRE des suites.** Verte seule
-et dans la batterie du lot photos ; rouge deux fois d'affilée quand elle suit
-`acomptes-devis`, `ligne-du-client`, `pages-publiques`, `recherche-client`
-dans le même serveur (le clic sur la première case ne coche plus, puis le
-bandeau ne s'ouvre plus : quelque chose intercepte les clics). Pas de capture à
-l'échec dans le moteur navigateur : à rejouer dans cet ordre exact avec
-`--seulement`, une capture au premier rouge, avant de toucher à la suite.
-
-## 🔧 UNE PLANCHE NOMMÉE « PAIEMENT » EXIGE LA BATTERIE ENTIÈRE (18 septembre 2026)
-
-`scripts/_niveau-de-risque.mjs` applique la gravité « argent » (`ARGENT`) à
-TOUT chemin, y compris `appli/` et `docs/` : la planche
-`appli/moyens-de-paiement-a-choisir.html` est sortie en niveau 3 alors que
-`.claude/rules/testing.md` la range en niveau 1 — *ce qui ne s'exécute pas*.
-Un lot d'une seule planche aurait coûté cinquante minutes.
-
-Ce soir, la planche a été livrée avec le code (niveau 3 de toute façon), donc
-rien n'a été payé. **La correction est à la racine** : la gravité ne regarde
-que ce qui s'exécute — `src/`, `drizzle/`, `scripts/` —, avec cette planche
-comme cas dans le contrôle du niveau. Une liste qui REMONTE le niveau a le
-droit de se tromper vers le haut (`testing.md`), mais pas sur un fichier qui
-ne s'exécute jamais.
-
-## ~~UNE PLANCHE À REGARDER — LES MOYENS DE PAIEMENT SE CHOISISSENT DU DOIGT~~ — CHOISIE ET CODÉE LE JOUR MÊME (18 septembre 2026, « pas besoin de planche, je choisis celle-là »)
-
-**Sa demande :** *« au moment de créer son compte on a une case qui demande nos
-moyens de paiement, aujourd'hui il faut écrire ; il faudrait plutôt proposer
-des choix pré-écrits et qu'il ait qu'à cliquer — par défaut virement et chèque,
-virement seul, et virement, chèque, espèces »*.
-
-**CODÉ**, planche `appli/moyens-de-paiement-a-choisir.html` : la liste vit
-dans `MOYENS_ACCEPTES` (`modalites-paiement.ts`) et sert la porte, le dépôt
-et Réglages → Documents → Conditions. Ses deux exigences — enregistré dans les
-réglages, inscrit tout seul sur devis et factures — tiennent parce que la
-valeur choisie EST le texte que les documents imprimaient déjà
-(`CHANGELOG.md`, 18 septembre).
-
-**Ce que la planche propose** : trois pastilles à l'allure de la `liste` de la
-TVA, la première déjà entourée (anneau or de 2 px, celui de la civilité), et
-« Créer mon compte » gardé — pas d'avance automatique. Valeurs en base : les
-textes que les factures portent déjà (`virement, chèque` / `virement` /
-`virement, chèque, espèces`).
-
-**Les trois questions de la planche, tranchées par son « je choisis celle-là »** :
-le bouton reste (pas d'avance automatique), « Passer » disparaît, et les mêmes
-trois choix dans les réglages.
-
 ## ~~« LA TVA À 10 N'APPARAÎT PAS SUR L'APERÇU PDF »~~ — SANS OBJET (17 septembre 2026)
 
 **Sa remarque :** *« lorsque je rajoute une tva à 10 par exemple sur le devis et
@@ -8818,108 +7667,6 @@ créer des comptes en rafale est précisément ce qu'un tel seuil doit borner, d
 la question « faut-il rendre la place d'une création réussie ? » ne se tranche
 pas de la même façon. Le libellé, lui, est faux dans les deux cas.
 
-## ~~CINQ CONNEXIONS RÉUSSIES ET LE SIXIÈME EST DEHORS~~ — CORRIGÉ LE 17 SEPTEMBRE 2026
-
-**Sa remarque :** *« un ami s'était connecté à mon appli via son tél, et sur le
-sien ça n'a pas marché »*.
-
-**REPRODUIT ICI, et c'est un vrai défaut.** Six connexions d'affilée avec le
-BON mot de passe, même compte, même adresse, deux téléphones différents :
-
-```
-essai 1 (iPhone)  → entré      essai 4 (Android) → entré
-essai 2 (Android) → entré      essai 5 (iPhone)  → entré
-essai 3 (iPhone)  → entré      essai 6 (Android) → REFUSÉ
-                       « Trop de tentatives depuis cet appareil.
-                         Réessayez dans 15 minutes. »
-```
-
-**La racine, et elle tient en une ligne.** `verifierLimite` appelle
-`verifierEtIncrementer` **avant** `signIn` : le compteur monte à CHAQUE
-tentative, réussie ou non. Cinq par quart d'heure (`LIMITES.connexion`), sur la
-clé `connexion:<email>:<source>`. Or :
-
-| | |
-|---|---|
-| la **source** | l'adresse IP publique — deux téléphones sur le MÊME wifi n'en font qu'une |
-| le **compte** | le sien, que ses proches essaient |
-| le **compteur** | monte même quand la connexion RÉUSSIT |
-
-Donc : lui plus quatre connexions de la soirée, et l'ami qui arrive sur son wifi
-avec le bon mot de passe lit qu'il a trop essayé.
-
-**C'EST LA PANNE DU 6 AOÛT 2026, SOUS UNE AUTRE FORME.** Ce jour-là ses parents
-lisaient « Email ou mot de passe incorrect » avec les bons identifiants ; le
-compteur était tenu par e-mail seul. La correction a séparé les visiteurs **par
-adresse** — elle ne pouvait rien pour deux visiteurs qui PARTAGENT l'adresse, et
-elle n'a jamais cessé de compter les réussites.
-
-**Et le message ment.** « depuis cet appareil » : ce n'est pas son appareil, c'est
-l'adresse qu'il partage. Un message qui accuse le mauvais coupable coûte plus
-cher que pas de message du tout (`AGENTS.md`).
-
-**~~CE QUI A ÉTÉ FAIT, le soir même~~** (`ARCHITECTURE.md` §386) : un seuil sait
-désormais **rendre** ce qu'un geste réussi lui avait pris, et la connexion rend
-ses deux jetons là où elle efface déjà ses échecs. Le compteur reste incrémenté
-avant `signIn` — c'est ce qui le rend atomique ; « regarder puis consommer »
-aurait ouvert entre les deux la fenêtre par laquelle un martèlement passe.
-
-Le message ne dit plus « depuis cet appareil ».
-
-Trois contrôles le tiennent, et les trois ont été **vus rouges** avant :
-`test-connexion-limite-e2e` (six entrées réussies d'affilée),
-`test-rate-limit-redis-real` (la clé absente, le plancher à zéro),
-`test-limite-magasin-en-panne` (rendre ne lève jamais).
-
-## ~~LES SUITES D'OUTILLAGE SONT ROUGES SUR SON PC~~ — CODÉ ET MESURÉ CHEZ LUI LE 20 SEPTEMBRE 2026
-
-**Relevé le 18 septembre 2026**, dans le document du lot « deux jours qui ne se
-touchent pas » : dix-neuf suites d'outillage (`batterie-solitaire`,
-`ouvrir-session`, `migrations-banc`, `verrou-construction`, `port-remesure`…)
-rougissent sur son PC **Windows** — `bash`, `ps -o`, `gh`, des ports d'essai.
-Elles sont rouges sur `main` aussi, avec ou sans lot.
-
-Conséquence : chaque lot paie ~30 min de `verifier-rouge-prealable` pour
-réapprendre ce qu'on sait déjà.
-
-**Ce qui est REFUSÉ** : une liste « ces suites-là ne comptent pas ». Une liste
-qui abaisse une exigence oublie un jour un fichier, et du danger part sans que
-rien ne le dise (`.claude/rules/testing.md`).
-
-**Ce qu'il faut faire à la racine :** une suite qui ne peut pas MESURER ici doit
-**refuser de conclure** — « non applicable sur cette machine » — au lieu de
-rougir. C'est déjà la doctrine du dépôt (« un contrôle qui mesure ZÉRO ne mesure
-rien »), et un « non applicable » n'entre pas dans les rouges, donc ne déclenche
-aucune comparaison.
-
-**CODÉ LE 20 SEPTEMBRE 2026** (`ARCHITECTURE.md` §390). Dix-sept suites
-déclarent l'outil qu'elles appellent — `bash`, `gh`, `curl`, `npx`, `sleep`,
-`cat`, `mkdir` — et refusent de conclure quand la machine ne l'a pas. Le moteur
-les compte à part (« 19 non mesurable(s) ici. »), et le bilan refuse de
-conclure si les deux chiffres ne se recoupent pas.
-
-**CE QUI RESTE, ET IL NE FAUT PAS LE CROIRE TENU :** que les dix-neuf se
-taisent VRAIMENT chez lui. Ce poste est sous Linux — quatorze des dix-sept y
-mesurent normalement, `test-ouvrir-port` s'y tait faute de `gh`, ce qui est le
-comportement voulu. Sur Windows, `bash` livré avec Git est parfois sur le
-chemin : la suite tourne alors et peut tomber pour une AUTRE raison — chemins,
-`ps -o`, un port. **À rejouer depuis son espace Windows**, et à compléter suite
-par suite avec le vrai message rendu là-bas.
-
-**MESURÉ SUR SON PC LE 20 SEPTEMBRE 2026** (`ARCHITECTURE.md` §396). C'était
-exactement ça : `bash`, `gh`, `curl` répondent, seules les trois suites à `npx`
-se taisaient, et treize rougissaient — chemins en `\`, CRLF de son git, une
-suite base qui ignorait l'atelier, et six suites sur des mécanismes que Windows
-n'a pas (groupes de processus, `#!/bin/sh`, `PATH` en `:`). Toutes corrigées à
-la racine ; `exigerUnSystemePosix(…)` tient les six dernières. Chiffres avant /
-après dans `CHANGELOG.md`.
-
-**Ce qui reste vrai :** une suite qui fait `process.kill(-pid)` sans déclarer
-les groupes de processus laisse un orphelin sur Windows — rien n'y est tué.
-`test-outil-requis` refuse désormais une telle suite dans les deux sens
-(déclaré sans employer, employé sans déclarer) ; les autres mécanismes ne sont
-tenus que dans le premier.
-
 ## LES SUITES NAVIGATEUR TRAVERSENT LA RLS — ce qu'elles ne peuvent pas mesurer
 
 **Trouvé le 17 septembre 2026**, par une suite verte à la main et rouge dans la
@@ -8939,7 +7686,7 @@ mesurer, plutôt que de rendre un vert sur rien.
 qui n'inspectent pas la base. À peser — deux serveurs, c'est deux ports et deux
 compilations par batterie.
 
-## LE COMPLÉMENT COMPTE UNE RENUMÉROTATION DE `.md` COMME « UN AUTRE LOT »
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] LE COMPLÉMENT COMPTE UNE RENUMÉROTATION DE `.md` COMME « UN AUTRE LOT »
 
 **Payé le 17 septembre 2026, deux fois dans la même soirée.** `main` a bougé
 deux fois sous un lot déjà éprouvé ; chaque fusion a forcé à renuméroter son
@@ -8963,55 +7710,7 @@ lot qui croise deux fusions à repayer la batterie pour un numéro de paragraphe
 Non fait ici : c'est le lot d'une autre session (`CLAUDE.md` §5, hors
 périmètre).
 
-## ⏳ `test-accueil-vide-porte-e2e` dépend de l'état que la base a gardé
-
-**Mesuré le 17 septembre 2026, des deux côtés.** Jouée seule, elle passe ; jouée
-en fin de batterie, elle rougit sur son PREMIER cas — *« ce compte porte des
-chantiers », `'4' !== '0'`* — alors qu'elle vient de créer un compte neuf. Le
-même écart se reproduit **sur `main` sans aucun lot** : ce n'est pas un diff,
-c'est un montage qui suppose une base vierge.
-
-Ce qu'elle doit faire à la place : ne rien supposer de ce que les suites d'avant
-ont laissé (`CLAUDE.md` §5 bis). Tant que ce n'est pas fait, elle rougit dans
-chaque batterie et le garde-fou doit la départager à chaque fusion.
-
-**Et son second cas est un vrai désaccord** : la porte du devis se pose à 26 %
-de la hauteur, il la veut à 33 %. Le réglage des deux ressorts ne la déplace
-pas — essayé, mesuré, rendu. La racine est ailleurs.
-
-## 🔧 `DATABASE_APP_URL` N'EST POSÉE PAR PERSONNE — une suite rougit hors du rang 0 (17 septembre 2026)
-
-**Trouvé en livrant le déplacement**, et ce n'est pas ce lot :
-`scripts/test-secret-authentification-db.ts` est **le seul fichier du dépôt qui
-lit `DATABASE_APP_URL`** — et rien ne la pose. Elle retombe donc sur son défaut
-écrit en dur, `…@localhost:5432/atlas_test`, tandis que son rôle propriétaire
-suit `DATABASE_ADMIN_URL`, que l'atelier suffixe.
-
-| l'atelier | ce qui se passe |
-|---|---|
-| rang 0 (`atlas_test`) | les deux tombent sur la même base : **verte, par coïncidence** |
-| rang 1 et au-delà (`atlas_test_a1`…) | le propriétaire écrit dans une base, le rôle applicatif lit l'autre — **cinq rouges**, dont « le bon mot de passe n'ouvre plus » |
-
-**Ce que ça coûte :** toute session qui n'a pas le rang 0 voit cinq rouges sur
-l'authentification, et croit à une régression. Trois batteries y sont passées
-le 17 septembre avant que la cause soit trouvée. Le garde-fou, lui, fait son
-travail : `verifier-rouge-prealable.ts` répond « même sort des deux côtés ».
-
-**La correction, et elle est à la racine :** la suite doit prendre ses deux
-connexions par `scripts/_bases-essai.ts`, qui compose déjà `APP`, `OWNER` et
-`SUPER` en appliquant le suffixe de l'atelier. Une valeur en dur dans un test
-est un rang 0 supposé.
-
-**À vérifier dans la foulée** : aucun autre fichier ne lit une variable que
-personne ne pose — `grep -rn "process.env.DATABASE" scripts/ src/`.
-
-**Et sur cette machine**, la base `atlas_test_a1` a dû être créée à la main :
-`scripts/monter-base-locale.sh` n'en monte qu'une, et son
-`bootstrap-postgres-ci.sql` porte `ALTER DATABASE atlas_test OWNER` **en dur** —
-appliqué ailleurs, il agit sur la mauvaise base. Le port 3000 répondant sans
-que rien n'écoute dans un conteneur d'agent, le rang 0 y est rarement libre.
-
-## ~~UNE PLANCHE À REGARDER — LE MOIS ENTIER AU-DESSUS PENDANT UN DÉPLACEMENT~~ — CHOISIE ET CODÉE LE JOUR MÊME (17 septembre 2026, « la A » + « 1 sans le nom »)
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] ~~UNE PLANCHE À REGARDER — LE MOIS ENTIER AU-DESSUS PENDANT UN DÉPLACEMENT~~ — CHOISIE ET CODÉE LE JOUR MÊME (17 septembre 2026, « la A » + « 1 sans le nom »)
 
 **Sa capture :** *« il dit toucher le jour au-dessus mais le planning apparaît
 en-dessous. »* Mesuré : dix jours du mois étaient sous la consigne, dont le 24.
@@ -9029,7 +7728,7 @@ le second affichage du geste sous le calendrier est supprimé, le nom ne se
 redit plus, et « Annuler » est passé en noir gras à 2 cm à droite de la
 consigne. `ARCHITECTURE.md` §381.
 
-## ~~⏳ LA FICHE D'INTERVENTION : LA DEUXIÈME OU LA TROISIÈME~~ — CODÉ LE 20 SEPTEMBRE 2026
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] ~~⏳ LA FICHE D'INTERVENTION : LA DEUXIÈME OU LA TROISIÈME~~ — CODÉ LE 20 SEPTEMBRE 2026
 
 **Sa réponse du 20 à 2 h : *« Change PDF sans les prix par : ouvrir le devis
 sans les prix, et tu peux coder exactement cette planche »*** — la sixième.
@@ -9095,24 +7794,7 @@ son oui définitif.** Si c'est la troisième, `FinDeChantier.tsx` garde son
 l'ancien bandeau portait « Terminés · Retour d'intervention » ; **fait le
 20 septembre** (`TravauxAFaire.tsx`), sans point.
 
-## ⏳ LA FICHE D'INTERVENTION EMBELLIE ATTEND SON OUI (18 septembre 2026, refaite le 19)
-
-**Sa demande, capture à l'appui :** *« embellir cette page comme on l'a fait pour
-la partie juste au-dessus — joli, facilement compréhensible, minimaliste, sans
-gros bouton tout moche »*. Une première planche appliquait la règle du planning
-à la lettre (plus un cadre, plus un bouton) ; **sa réponse du 19 au matin :**
-*« garde l'esprit de la page d'avant quand même, juste essaye de l'embellir, et
-mets les deux côte à côte »*. **Ne pas rouvrir la version sans bouton.**
-Planche `appli/fiche-intervention-en-mieux.html`, refaite : la même fiche —
-carte teintée, quatre cases, note cadrée, puces or, bouton vert, PDF en gras —,
-embellie : cases de 46 px serrées à 6 px avec un dessin SVG devant chaque mot,
-note dans le même blanc que les cases, curseur or, **bouton vert de 46 px arrêté
-au mot** (même dessin que « C'est fini »), filets égaux. **Ne pas coder avant
-son oui.** Si oui, le lot touche `PlanningClient.tsx` (`FeuilleChantier`,
-`NoteDuChantier`, `Geste`) et `FinDeChantier.tsx` ; aucun mot, aucune place
-ne change.
-
-## ✅ CODÉE LE 19 SEPTEMBRE 2026 — la fiche du jour sans un bouton, d'après `planning-tout-ensemble-en-mieux`
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] ✅ CODÉE LE 19 SEPTEMBRE 2026 — la fiche du jour sans un bouton, d'après `planning-tout-ensemble-en-mieux`
 
 Son oui du 19 au matin ; le lot est `docs/lot-planning-tout-ensemble.md`. Ce
 qui reste à lui : les trois endroits que la planche ne dessinait pas (la liste
@@ -9120,7 +7802,7 @@ derrière « Client en attente », les formulaires « Un client » / « Autre
 chose », le bandeau de « Déplacer ») gardent l'ancienne forme. L'entrée
 ci-dessous est l'histoire de la planche, gardée pour mémoire.
 
-## ~~⏳ LA PLANCHE D'ENSEMBLE ATTEND SON OUI — PUIS ON CODE (17 septembre 2026)~~ — codée le 19
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] ~~⏳ LA PLANCHE D'ENSEMBLE ATTEND SON OUI — PUIS ON CODE (17 septembre 2026)~~ — codée le 19
 
 **DEUX PLANCHES DEPUIS LE 18 SEPTEMBRE, PAS UNE.** Sa demande du 18 : *« propose
 mieux : plus joli et facile d'utilisation »*. `appli/planning-tout-ensemble-en-mieux.html`
@@ -9180,79 +7862,7 @@ geste, et il n'a pas été montré). **La planche fait foi : ce qui n'y est pas
 « Sans date » du tiroir (`Petit` « Poser » → le nom seul, `ChevronDesPortes`
 retiré). Niveau à recalculer sur le diff — `npm run niveau`.
 
-## ⏳ SA RÉPONSE EST DONNÉE — LES QUATRE VOIES : « LE C, PAS D'ANNULER » (17 septembre 2026)
-
-**Sa demande, capture à l'appui :** *« je veux que les 4 rentrent sur la même
-ligne, et peut-être de la même taille, ça sera plus joli ? Ou le "Annuler"
-d'une autre manière, je sais pas, propose »*.
-
-**RIEN N'EST CODÉ** — la planche `appli/quatre-sur-une-ligne.html` attend sa
-réponse.
-
-**Ce que l'écran fait aujourd'hui** (`AjoutAuJour`) : trois voies sur une ligne
-qui se replie — « Un chantier en attente » y tient sur deux lignes de texte —,
-puis « Annuler » seul, collé à droite, sur une ligne à lui.
-
-**LE CHIFFRE QUI DÉCIDE, et il est mesuré dans le navigateur à 390 pt :** à
-quatre pastilles égales il reste **50 px pour le mot**. « Un chantier en
-attente » en réclame 135, « Autre chose » 72, « En attente » 62, « Chantier »
-51. **Quatre sur une ligne à taille égale oblige donc à raccourcir les mots.**
-Ce n'est pas un réglage, c'est un échange — et c'est ce que la planche montre,
-en écrivant sous la carte ce que chaque mot réclame et ce qu'il a.
-
-| | |
-|---|---|
-| **A** | quatre pastilles égales, mots courts : Chantier · Client · Autre · Annuler — sa demande, mot pour mot |
-| **B** | trois voies égales + « Annuler » en croix de 34 px (la forme de « Ajouter », à l'envers) ; le rond prend de la place, « Autre chose » y redevient « Autre » |
-| **C** | plus d'« Annuler » : le « ＋ Ajouter » qui a ouvert les voies reste à sa place et devient « ✕ Fermer » |
-
-**Ce que je défends : C.** Elle ENLÈVE un bouton au lieu d'en ajouter un
-quatrième (`CLAUDE.md` §4 quater : un correctif qui n'enlève rien doit
-alerter), elle laisse aux trois voies leurs mots, et elle reprend un geste qui
-vit déjà dans la même carte — « + Salarié absent ? » referme ce qu'il a ouvert.
-
-**Deux mesures fausses corrigées en chemin**, et elles valent d'être sues :
-`scrollWidth` contre `clientWidth` ne voit pas un texte qui se replie ; un
-`Range` sur le contenu rend la ligne la plus longue, donc **41 px pour un mot
-qui en réclame 62**. La planche mesure désormais dans un jumeau invisible qu'on
-empêche de se replier, et compte les lignes réellement peintes. Et l'animation
-de largeur a été retirée : la mesure se prenait pendant la transition, donc sur
-une largeur qui n'était celle de rien (`CLAUDE.md` §5).
-
-## ⏳ SA RÉPONSE EST DONNÉE — L'ABSENCE : « A, À CÔTÉ » (17 septembre 2026)
-
-**Sa demande, capture à l'appui :** *« rajoute-moi un "Annuler" à côté de
-"Journée" si je veux annuler la requête »*.
-
-**RIEN N'EST CODÉ** — la planche `appli/annuler-l-absence.html` attend sa
-réponse.
-
-**Ce qui manque aujourd'hui**, lu dans `PlanningClient.tsx` : il touche
-« + Salarié absent ? » puis un nom, l'absence est posée sur la journée et
-`BasculeDuMoment` s'ouvre pour la restreindre. Pour la défaire, un seul
-chemin — retoucher « + Salarié absent ? », ouvrir la liste, toucher le nom qui
-porte alors « Annuler ». C'est SON chemin du 10 septembre, et il ne se
-supprime pas ; mais au moment où il vient de se tromper, l'interrupteur est
-sous ses yeux et la sortie est ailleurs, en deux appuis non écrits.
-
-**Deux placements sur la planche**, parce que la largeur tranche et qu'elle a
-déjà coûté une fois (`PlanningClient.tsx`, 8 septembre — 440 px pour 354) :
-
-| | |
-|---|---|
-| **A** | « Annuler » **à droite de l'interrupteur** — sa phrase, mot pour mot |
-| **B** | « Annuler » **sous l'interrupteur**, à droite — indépendant de la largeur |
-
-**Mesuré aux deux largeurs, pas supposé.** À 390 pt, A tient. **À 320 pt,
-« Après-midi » passe SOUS la case verte** — et un contrôle qui comparait
-`scrollWidth` à `clientWidth` a répondu « rien n'est coupé » sur une capture
-qui montrait le contraire (`CLAUDE.md` §5). C'est l'image qui a tranché.
-
-**Écarté, et c'est le seul arbitrage :** « Annuler » en quatrième case DANS
-l'interrupteur — « Matin · Après-midi · Journée · Annuler » se lirait comme un
-quatrième moment.
-
-## ⏳ SA RÉPONSE EST DONNÉE — LE NOM SEUL, SANS CONTOUR (17 septembre 2026)
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] ⏳ SA RÉPONSE EST DONNÉE — LE NOM SEUL, SANS CONTOUR (17 septembre 2026)
 
 **Sa demande, capture à l'appui :** *« au lieu du "Poser" entouré, pour poser
 le client le mieux serait qu'on clique sur Mr. Linotte — donc trouve un moyen
@@ -9289,118 +7899,6 @@ redisait mot pour mot la ligne dorée deux centimètres plus haut. Il reste dans
 le seul cas où il ne redit rien : sans jour touché, il dit « Touchez d'abord un
 jour du calendrier », et c'est la seule ligne qui l'explique.
 
-## CODÉ LE 18 SEPTEMBRE 2026 — DEUX JOURS QUI NE SE TOUCHENT PAS (planche du 17, « la B »)
-
-**Ce qui reste, et ce n'est pas rien :** à sa demande — *« tu peux coder ça, ne
-lance pas de batterie »* —, ce lot est parti sans les suites navigateur ni la
-batterie. Vert ici : types, lint, mémoire, `test-propositions-de-jours`,
-`test-envoi-jours-pas-colles-db`, `test-creneaux-planning`,
-`test-envois-devis`, `test-preparation-envoi`, `test-etat-envoi`,
-`test-calendrier`, les garde-fous. **Puis, sur son « vas-y » :** les six
-suites navigateur des écrans touchés — `envoi-client`,
-`deux-dates-calendrier`, `reste-equipes`, `feuille-envoi-lisible`,
-`date-lointaine`, `devis-client` — vertes sur l'atelier 2, et l'écran
-REGARDÉ dans la version bâtie : un chantier de 2 jours, le 22 effacé, le 23
-posé, une seconde proposition, l'envoi, et la page de la cliente (« Quels
-jours vous arrangent ? » avec les deux listes). Deux choses ont été redressées
-par ces suites : effacer la seule date d'une journée la laisse vide (c'est
-l'envoi qui refuse, pas le geste), et au-delà de deux, c'est LA PLUS ANCIENNE
-qui cède — la règle d'avant. Reste la batterie, niveau 3 (`drizzle/`, devis).
-
-**Les libellés que les suites visent n'ont pas bougé** : `invite-dates`,
-`text=proposée` (gardé sur une journée) et `reste-equipes`. Ce qui a changé
-de nom — « Votre client peut proposer une autre date », « Il ne verra que vos
-jours libres. » — n'était visé par aucune.
-
----
-
-## ~~⏳ UNE PLANCHE À REGARDER — DEUX JOURS QUI NE SE TOUCHENT PAS (17 septembre 2026)~~ — codée le 18
-
-**Sa question, capture à l'appui :** *« là j'ai un chantier de deux jours mais
-si je fais une proposition de date à mon client ça va automatiquement mettre
-les deux jours consécutifs, or si là je veux lui proposer le premier jour le 18
-et on vient finir le chantier le 22 vu qu'il est sur 2 jours comment je
-fais ??? »*
-
-~~**RIEN N'EST CODÉ** — la planche `appli/deux-jours-pas-colles.html` (119)
-attend sa réponse.~~ **Codé le 18 septembre 2026** sur son « tu peux coder
-ça » — `CHANGELOG.md` du jour, `ARCHITECTURE.md` §388.
-
-**Refaite le soir même, après sa réponse à la première version** : *« je
-comprends rien, l'idée c'est que ce soit simple et joli »*, puis sa règle en
-clair — *« quand je propose une date à un client et que le chantier dure deux
-jours, je dois pouvoir lui proposer le 18 et le 22 en lui disant : on viendra
-un jour le 18 et le deuxième le 22 »*. Les trois états, l'interrupteur et les
-trois notes sont partis. Ce qu'elle montre maintenant, et rien d'autre :
-**un appui = un jour du chantier**. Il touche le 18 et le 22 ; sa cliente lit
-« nous venons le 18 et le 22 ». S'il ne touche que le 18, le jour d'à côté se
-pose tout seul, en creux, et bouge dès qu'il touche ailleurs — le geste de
-tous les jours ne change pas.
-
-**Puis « fais les deux »**, puis *« je comprends pas comment ça marche »* —
-et il a dicté le geste, qui est la version en ligne (la troisième du soir) :
-
-| | |
-|---|---|
-| un appui sur un jour libre | pose le **premier jour** ; le chantier se remplit **d'affilée** derrière (8 jours, le 23 : les 8 se posent) |
-| un appui sur un jour **du chantier** | l'**efface**, et rien ne bouge : « Il manque un jour — touchez celui que vous voulez », et l'appui suivant sur un jour libre le remet là. Le 18 et le 22, c'est toucher le 18, effacer le 21, toucher le 22. *(Sa correction devant la version qui décalait le bloc : « il ne doit pas se décaler d'une case, il doit s'effacer, et on clique sur le jour qu'on souhaite pour le remettre ! »)* |
-| l'interrupteur « Vous proposez deux dates » (son libellé, 18 septembre) | allumé, le prochain appui pose le premier jour de la 2e, en or ; éteint, elle disparaît |
-| la cliente | « Quels jours vous arrangent ? », un bouton radio par proposition ; une seule : « Nous venons le … et le … » |
-
-**Deux peintures du jour à comparer, en haut de la planche** — sa demande :
-*« garde cette présentation et mets celle de tout à l'heure à côté, avec le
-numéro qui était entouré, que je compare les deux »*. **A** la case entière
-(son écran d'aujourd'hui, `MoisCharge`) ; **B** le chiffre entouré (la
-planche du 31 août). **Il a choisi la B** (17 septembre 2026, le soir) — la A
-est partie de la planche. Avec trois retouches, faites : la phrase du geste
-sous le calendrier et au-dessus de la liste, en noir ; « Votre client peut
-proposer une autre date », et dessous « Il ne verra que vos jours libres. »
-(l'écran dit encore « Il peut… » et « Un calendrier de vos jours libres
-s'ouvrira sous vos dates. » — les deux à changer quand le lot se code) ; le bouton « Envoyer le devis » dans la
-capsule de l'application.
-
-Une seule règle pour toutes les durées : sur une journée, deux propositions
-d'un jour sont les deux dates au choix d'aujourd'hui. « Une ou deux, jamais
-plus » ne bouge pas. **Ce que le lot devra ranger, s'il tranche :** par
-proposition, la **liste de ses jours** (le bloc d'affilée n'est que le
-remplissage du premier appui) ; la réponse de la cliente désigne une
-proposition ; et l'acceptation écrit les créneaux tels quels au lieu de les
-étaler.
-
-**Ce que le code fait aujourd'hui**, et il faut le savoir avant d'ouvrir le lot :
-
-| | |
-|---|---|
-| les deux dates du calendrier | deux **choix**, pas un début et une fin — boutons radio chez le client (`src/app/devis/[jeton]/formulaire.tsx`) |
-| la date retenue | un **bloc d'un seul tenant** : `creneauxDuChantier` étale la durée sur des demi-journées qui se suivent (`src/server/repositories/envois-devis.ts`) |
-| ce que l'écran en dit | **rien** à deux jours : `aideDuree` ne parle qu'au-delà de trois jours (`EnvoiAuClient.tsx`) |
-| le morcellement | il existe, mais **après** l'acceptation, au planning — et le client n'en sait rien |
-
-**Ce que la première version craignait, et ce que la seconde en fait.** Elle
-refusait qu'un appui veuille dire « un choix » sur un chantier d'un jour et
-« un jour du chantier » sur un chantier de deux, et proposait un interrupteur.
-Il n'a pas compris l'interrupteur, et sa règle tranche : sur plusieurs jours,
-les jours qu'il touche SONT les jours du chantier. Le sens de l'appui s'écrit
-alors sur l'écran — « Posez les 2 jours du chantier » / « Proposez une ou deux
-dates », et « 1er jour · 2e jour » / « proposée » sur chaque ligne —, et la
-carte « ce que Linotte lit » le montre. Ce que cette version lui faisait
-perdre — deux dates au choix sur plusieurs jours —, il l'a vu et refusé le
-soir même ; et « un appui = un jour » ne lui parlait pas non plus. Sa
-version à lui garde le geste d'aujourd'hui (un appui, un bloc d'affilée) et
-n'y ajoute qu'un retrait — c'est la moins étrangère à ce qu'il fait déjà.
-
-**Ce que sa règle interdit toujours :** montrer une demi-journée au client
-(`scripts/test-creneaux-planning.ts`). Les deux issues ne montrent que des
-JOURS — elle n'est pas touchée.
-
-**Ce que le lot coûtera, le jour où il tranche :** `envois_devis` ne porte
-qu'une liste de dates proposées et une `date_retenue`. Il faut y ranger, en
-plus, **quels jours** le chantier prend quand ils ne se suivent pas — donc une
-migration, et une acceptation qui écrit les créneaux tels quels au lieu de les
-étaler. Expand/contract (`.claude/rules/deployment-safety.md`).
-
----
-
 ## LES AUTRES ÉCRANS D'ARGENT N'ONT PAS ENCORE L'ENVELOPPE DE LA PANNE DE BASE
 
 **Fait le 17 septembre 2026 :** les trois gestes de règlement de `/termines/tva`
@@ -9418,7 +7916,7 @@ Le patron seul peut dire si cela vaut un lot ; ce n'est pas à refaire à l'aveu
 partout, parce qu'une enveloppe posée sans discernement finirait par avaler des
 refus métier.
 
-## LA NOTIFICATION POUSSÉE — ATLAS FERMÉ, RIEN NE SONNE
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] LA NOTIFICATION POUSSÉE — ATLAS FERMÉ, RIEN NE SONNE
 
 **Née de sa remarque du 17 septembre 2026** : *« mon client vient d'accepter mon
 devis, sauf que j'ai l'impression qu'il n'apparaîtra dans mes notifications que
@@ -9499,7 +7997,7 @@ sans serveur en dix minutes sous charge, **verte rejouée seule**.
 | **« ni sur le devis en PDF »** | pas reproduit : le devis porte le champ Unité après Qté depuis le 12 septembre, et le PDF l'imprime — désormais « u » quand rien n'est posé. S'il voit encore un vide, une capture de l'écran du devis |
 | **une suite navigateur qui tape « 2,50 » et « ml » sur une ligne de facture** | à écrire, et à voir rouge d'abord (`test-facture-sans-devis-e2e` cherche déjà le prix par son nom et attend l'écriture en base) |
 
-## LES DEUX GARDE-FOUS NE CONNAISSENT PAS LES DOSSIERS DE SESSION — 14 septembre 2026
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] LES DEUX GARDE-FOUS NE CONNAISSENT PAS LES DOSSIERS DE SESSION — 14 septembre 2026
 
 Payé ce soir. Une batterie tenait le dossier principal ; il a demandé *« prend
 un autre dossier et un autre port ! »*. Depuis une session ouverte dans le
@@ -9520,40 +8018,7 @@ son diff, son verdict. Tant que ce n'est pas fait, la seule voie propre est
 d'ouvrir la session DANS le dossier (`npm run session 2`), jamais d'y aller
 depuis le principal.
 
-## ~~LE GARDE-FOU DE `main` NE DISTINGUE PAS LES ROUGES D'OUTILLAGE WINDOWS~~ — CORRIGÉ À LA RACINE LE SOIR MÊME (16 septembre 2026)
-
-Sur son PC, la batterie ne peut pas être verte : onze suites base (verrous,
-veilleur, port du banc, migrations du banc, seed) veulent `bash`, `ps -o` ou
-`gh`, et cinq navigateur (`bandeau-banc`, `ia-03/04`, `ligne-du-client`,
-`reprise-chantier`) rougissent pour `npx.cmd` ou une mesure — toutes connues
-depuis le 13. `garde-fusion-main.mjs` lisait « ROUGE » et refusait tout lot de
-niveau 3 poussé d'ici, même quand chaque suite du produit était verte.
-
-**Ce qui a été écrit ici d'abord était faux, et se corrige noir sur blanc :**
-une première version de cette entrée disait qu'il avait tranché « passer
-outre » et que la poussée s'était faite hors du déclencheur. **Non.** Il a
-refusé le contournement — *« nous avons justement créé ce garde-fou pour
-empêcher une livraison non validée »* — et demandé une règle générale : état de
-référence connu + nouveau lot → aucun nouveau rouge. Aucune poussée n'a
-contourné quoi que ce soit (la tentative a été refusée par la sécurité de la
-session, et c'est tant mieux).
-
-**Codé :** la batterie nomme ses suites rouges et enregistre l'état de
-référence quand elle mesure `main` propre ; le garde-fou compare, et dit ce
-qu'il tolère (`ARCHITECTURE.md` §369, `.claude/rules/testing.md`).
-
-**Ce qui reste, et c'est autre chose :** ces seize suites devraient savoir
-qu'elles ne peuvent pas tourner ici et le DIRE sans rougir (« pas mesurable sur
-cette machine »), comme `verifier:dictee` refuse un vert sans clé. Tant qu'elles
-rougissent, elles sont tolérées par mesure — pas par liste —, et un vrai défaut
-dans l'une d'elles resterait invisible sur ce PC. C'est le prix, et il est dit.
-
-**Et la référence se remesure sur une BRANCHE** : celle du 16 septembre a été
-prise dans le dossier de batterie, détaché, où `test-version-executee` rougit
-faute de nom de branche — donc tolérée jusqu'à la prochaine batterie jouée sur
-`main` propre, qui réécrit la référence d'elle-même.
-
-## ~~UNE PLANCHE À REGARDER — LE BOUTON « PAYÉE » DES FACTURES EN ATTENTE~~ — CHOISIE ET CODÉE LE JOUR MÊME (16 septembre 2026, « La B avec ouverte le »)
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] ~~UNE PLANCHE À REGARDER — LE BOUTON « PAYÉE » DES FACTURES EN ATTENTE~~ — CHOISIE ET CODÉE LE JOUR MÊME (16 septembre 2026, « La B avec ouverte le »)
 
 **Codé :** « J'ai reçu le paiement » / « J'ai reçu une partie » dans
 `EnAttenteDePaiement.tsx` et sur la carte « Facture impayée » ; « Ouverte le
@@ -9586,7 +8051,7 @@ du client `receptionEnMots` avec sa suite `test-reception-facture`. La planche 2
 tient sur une ligne à 390 px de large, de justesse (328 px sur 342) : à
 remesurer sur l'écran, pas seulement dans la planche.
 
-## ~~UNE PLANCHE À REGARDER — LE PDF SANS LES PRIX AU PLANNING~~ — CHOISIE ET CODÉE LE 15 SEPTEMBRE 2026 (« la A, mais on garde la phrase existante, en gras doré »)
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] ~~UNE PLANCHE À REGARDER — LE PDF SANS LES PRIX AU PLANNING~~ — CHOISIE ET CODÉE LE 15 SEPTEMBRE 2026 (« la A, mais on garde la phrase existante, en gras doré »)
 
 **Codé :** le lien `pdf-sans-prix` de `FeuilleChantier` (`PlanningClient.tsx`)
 garde sa phrase et sa place, perd son fond vert : gras, `colors.or`. Rien
@@ -9618,15 +8083,7 @@ valeur de départ arbitrée le 14 septembre 2026 : à ce seuil, 189 fichiers sur
 697 valent la batterie entière. Ce qui manque pour la régler : le temps réel
 d'un niveau 2 ciblé, jamais chronométré — seulement extrapolé.
 
-## ⏳ Les écrans qu'aucune suite navigateur n'ouvre
-
-Dix-neuf adresses sur cinquante-six n'ont aucune suite qui les ouvre, dont
-`/reglages/notifications`, `/reglages/abonnement`, `/termines/retours` et
-`/verifier-email` (le reste est `/design/*`). Depuis le 14 septembre, un lot qui
-les atteint remonte en niveau 3 faute de quoi que ce soit qui les regarde : leur
-donner une suite les rend fusionnables au niveau 2.
-
-## ~~À TRANCHER PAR LUI — VÉRIFIER L'ADRESSE E-MAIL À LA CRÉATION DU COMPTE~~ — CODÉ LE JOUR MÊME (14 septembre 2026, Brevo)
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] ~~À TRANCHER PAR LUI — VÉRIFIER L'ADRESSE E-MAIL À LA CRÉATION DU COMPTE~~ — CODÉ LE JOUR MÊME (14 septembre 2026, Brevo)
 
 **Codé** (*« Brevo »*) : migration 0091, `src/server/courriel/`,
 `src/lib/code-verification.ts`, `SaisieDuCode`, `GardeVerificationEmail`,
@@ -9668,39 +8125,7 @@ nom de domaine). Resend et Postmark exigent un domaine, qu'il n'a pas encore.
 
 ---
 
-## ~~`test-fin-de-chantier-e2e` ROUGIT ENTRE MINUIT ET DEUX HEURES~~ — CORRIGÉ le 15 septembre 2026
-
-**Fait, et deux fois plutôt qu'une.** La suite pose sa date avec `jourDuPatron()`
-(`_jour-e2e.ts`, qui existait depuis le 25 août et qu'elle n'avait pas repris) ;
-rejouée à 00 h 30, l'heure même où elle tombait : 7 cas, 0 échec.
-
-**Et le même piège vivait ailleurs, en JavaScript :** `test-suivi-devis-e2e`
-comparait la date affichée à `new Date().toISOString()`. Le garde-fou qui
-interdit ce geste (`test-jour-du-patron.ts`) ne parcourait que `src/` — il
-parcourt aussi `scripts/` désormais, confronté au geste qu'il refuse avant
-d'être cru.
-
-**Ce qui RESTE, et qui ne bascule pas :** les autres `CURRENT_DATE` des suites
-posent des jours à trois jours de distance ou plus. Ils sont sans danger, et ils
-restent — les convertir sans raison ferait du bruit dans un diff.
-
-*(Relevé d'origine, gardé pour la trace.)*
-
-**Vu le 15 septembre 2026 à 00:30 et 01:40**, deux fois rouge, verte à midi sur
-le même planning. La suite pose `date_planifiee = CURRENT_DATE` — la date du
-serveur Postgres, en UTC dans Docker — puis attend la ligne du jour sur le
-planning, qui compte en heure de Paris. Entre 00:00 et 02:00 (heure d'été), les
-deux jours diffèrent : le chantier est planifié « hier », et la ligne n'existe
-pas. C'est la famille du §355 (une date est un jour, pas un instant), côté
-suites. `test-ligne-planning-e2e` mesure aussi faux jouée seule (ordre des
-suites, déjà noté plus haut) — ne pas confondre les deux.
-
-~~**À faire :** poser la date du jour calculée côté Node (`jourIso`, §177) au
-lieu de `CURRENT_DATE`, dans cette suite et dans toute suite qui écrit
-`CURRENT_DATE` pour dire « aujourd'hui ».~~ **Fait le 15 septembre 2026.**
----
-
-## ~~LES GARDES NE SE REJOUENT PAS QUAND ON SE DÉPLACE DANS L'APPLI — et le template ne suffit pas~~ corrigé le 26 octobre 2026 (`ARCHITECTURE.md` §504 et §512)
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] ~~LES GARDES NE SE REJOUENT PAS QUAND ON SE DÉPLACE DANS L'APPLI — et le template ne suffit pas~~ corrigé le 26 octobre 2026 (`ARCHITECTURE.md` §504 et §512)
 
 **Le défaut, vu par lui le 14 septembre 2026 :** compte créé, « Entrer dans
 Atlas », une heure de travail, et les conditions générales ne lui sont parvenues
@@ -9732,20 +8157,7 @@ son `redirect()` n'est pas suivi par le routeur. Ne pas repartir de cette idée.
 **Qui :** nous. Lot à part, batterie complète (il touche tous les écrans).
 ---
 
-## LES AUTRES ACTIONS SERVEUR TOMBENT ENCORE SUR L'ÉCRAN MUET
-
-Même lot, même racine. Une exception qui sort d'une action serveur est
-remplacée par un numéro opaque (`src/app/error.tsx`) : le patron voit « Une
-erreur », et le journal reste muet si personne n'a écrit de `catch`.
-`src/lib/panne-de-base.ts` sait désormais nommer les refus de la base — il ne
-sert qu'à la création de compte (`ARCHITECTURE.md` §357). **À poser là où une panne coûte le plus** : la
-connexion, l'enregistrement d'un devis, celui d'une facture.
-
-**Qui :** nous. Pas de lot dédié — au fil de ce qu'on touche.
-
----
-
-## ~~UNE PLANCHE À REGARDER — LA NOTE VOCALE À PLAT, SUR LA FICHE CLIENT~~ — CHOISI ET CODÉ LE 16 SEPTEMBRE 2026 (« code-moi un cercle, l'or clair de l'appli »)
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] ~~UNE PLANCHE À REGARDER — LA NOTE VOCALE À PLAT, SUR LA FICHE CLIENT~~ — CHOISI ET CODÉ LE 16 SEPTEMBRE 2026 (« code-moi un cercle, l'or clair de l'appli »)
 
 **Codé :** `.atlas-micro` et `.atlas-envoyer` dans `globals.css` — le disque
 à plat en `--atlas-plein`, le signe blanc, un cercle d'`orClair` (2 px sur le
@@ -9772,7 +8184,7 @@ l'appli »**, codé le soir même. Le 16 au soir, le code
 avait été posé une première fois avant son choix — retiré aussitôt, c'était
 une faute de §3 bis ; il a choisi ensuite, et le code est revenu avec le cercle.
 
-## ~~UNE PLANCHE À REGARDER — MAIN D’ŒUVRE ET RÈGLEMENTS SUR LA FACTURE~~ — CODÉE LE 14 SEPTEMBRE 2026 (« PARFAIT ! Code exactement cette planche »)
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] ~~UNE PLANCHE À REGARDER — MAIN D’ŒUVRE ET RÈGLEMENTS SUR LA FACTURE~~ — CODÉE LE 14 SEPTEMBRE 2026 (« PARFAIT ! Code exactement cette planche »)
 
 **Codé :** migration 0092, `src/lib/lignes-du-papier.ts`,
 `src/lib/acomptes-facture.ts`, le composeur commun, l'écran de la facture
@@ -9844,26 +8256,7 @@ tampon « Facture acquittée » s’imprime-t-il seul, ou avec la date du dernie
 règlement.
 ---
 
-## ~~LES PHRASES DU BLOC « NOTES / CONDITIONS » — ses deux planches disent deux choses~~ — TRANCHÉ « B », CODÉ LE 14 SEPTEMBRE 2026
-
-**Sa réponse, dans l'heure : « B ».** Codé : `phrasesAcomptes` et
-`lignesConditionsDevis` écrivent le mode de règlement, un montant par acompte,
-le solde (`ARCHITECTURE.md` §360, point 4).
-
-**Sa plainte, à minuit :** *« les conditions sous le devis ne sont pas les
-bonnes »*, devant `appli/devis-remise-main-d-oeuvre-conditions.html` rouverte.
-
-| La planche | Ce qu'elle écrit dans les notes |
-|---|---|
-| **acompte** (12 sept. au soir, ses trois retours) — **ce que l'appli fait** | « Acompte de 30 % à la signature, soit 853,20 €. » ; le reste à régler dans les totaux |
-| **B** (12 sept., codée le 13) | « Mode de règlement : 30 % à la commande, solde à réception de la facture. » · « Montant à régler à la commande : 573,12 € » · « Solde restant à régler : 1 337,28 € » |
-
-Le §348 a retenu la première sans le lui dire. **À lui de dire laquelle** — ou
-si « pas les bonnes » désigne autre chose (une capture tranche). Ne pas coder
-une troisième rédaction. Les deux autres plaintes de la même minute sont
-réglées : `ARCHITECTURE.md` §360.
-
-## ~~CHOISIE, À CODER — L'ACOMPTE SUR LE DEVIS, la B~~ — CODÉE LE SOIR MÊME (12 septembre 2026)
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] ~~CHOISIE, À CODER — L'ACOMPTE SUR LE DEVIS, la B~~ — CODÉE LE SOIR MÊME (12 septembre 2026)
 
 **Codé** (*« Parfait code la B »*) : migration 0088, `src/lib/acomptes-devis.ts`,
 l'écran, le PDF, la colonne Unité, trois suites. Détail : `ARCHITECTURE.md`
@@ -9900,197 +8293,6 @@ colonne Qté du PDF — **l'écran du devis ne la montre ni ne la saisit**
 planche la pose entre Qté et P.U. HT, avec les unités usuelles (u, ml, m², m³,
 kg, h, forfait) sous la ligne quand le champ prend le doigt. Même planche,
 même adresse.
-
-## ~~HUIT~~ QUATRE SUITES DE PLUS ROUGISSENT SUR SON PC — les quatre dates sont CORRIGÉES (13 septembre 2026, soir)
-
-**Les quatre suites de date sont réparées à la racine** — au pilote, pas dans
-les suites : `src/server/db/client.ts` rend désormais `date` et `date[]` en
-« AAAA-MM-JJ » sur le `pool` brut, comme Drizzle le faisait déjà pour ses
-propres requêtes. Le `instanceof Date ? toISOString()` des quatre suites est
-parti avec. `scripts/test-date-est-un-jour-db.ts` sait rougir sur l'ancien
-pilote, dans n'importe quel fuseau. Détail : `ARCHITECTURE.md` §355.
-
-**Et ce que ce relevé disait de `PlanningClient.tsx` était FAUX** : ses deux
-fonctions ancrent la date à `T12:00:00Z` et n'emploient que des méthodes UTC —
-aucun décalage possible, quel que soit le fuseau du navigateur. Vérifié dans le
-code avant d'y toucher ; rien à corriger là. En revanche `src/app/termines/page.tsx`
-comptait le mois du jour en UTC, contre la règle du 25 août (§177) : le 1ᵉʳ du
-mois entre minuit et deux heures, l'écran ouvrait sur le mois d'avant. Il
-passe par `jourIso`.
-
-**Batterie rejouée sur son PC après la correction** (atelier 0, Docker rallumé,
-`ATLAS_BASE_SUPER` posé au mot de passe local) : les quatre suites de date
-**vertes** ; navigateur **133/151**, et les dix-huit rouges sont toutes déjà
-nommées ici (les quinze de `main`, `bandeau-banc`, `ia-03`, `ligne-du-client`)
-plus `bloquer-sans-devis`, connue depuis le 11 ; base **358/368**, les dix
-rouges étant l’outillage qui veut `bash`, `ps -o` ou `gh` — introuvables sur
-Windows — et `seed-conserve-identifiants`, qui réclame `DATABASE_SUPER_URL`.
-
-**Restent les quatre autres**, qui ne tiennent pas au fuseau :
-
-**Relevé depuis `atlas-app-oeil`, sur Windows, fuseau Europe/Paris**, en
-rejouant les rouges de la batterie du lot de l'œil (121/147, puis 8/31 sur
-les rouges seuls). Aux dix-huit ci-dessous s'ajoutent **huit suites qui ne
-touchent aucun fichier du lot**, et dont le message désigne l'environnement :
-
-| | |
-|---|---|
-| ~~`date-lointaine`, `deux-dates-calendrier`, `poser-une-date`, `liberer-une-demi-journee`~~ | **corrigées le soir même** — voir ci-dessus. Le défaut : `pg` rendait un `Date` à minuit LOCAL, et minuit à Paris est 22 h la veille en UTC |
-| `bandeau-banc` | `spawn npx ENOENT` — sur Windows, `npx` est `npx.cmd` ; la suite ne peut pas tourner ici |
-| `ia-03`, `ia-04` | le bouton « Ouvrir l'assistant » n'apparaît pas en 45 s |
-| `ligne-du-client` | « l'adresse longue ne déborde pas : ce contrôle ne mesure alors plus rien » |
-
-**Et une neuvième était mienne, réparée** : `test-onglets-termines-e2e` prenait
-le dernier chantier du jeu, déjà facturé quand les suites qui facturent sont
-passées avant — l'œil n'avait rien à montrer. Elle prend un chantier sans
-facture émise.
-
-**Deux suites lisaient déjà juste** — `absence-equipe` par `to_char`,
-`reste-equipes` par `::text` : c'est la règle recopiée deux fois, et une
-troisième fois oubliée. Elle vit désormais au pilote ; ces deux contournements
-peuvent tomber au prochain passage sur ces suites.
-## ~~UN ROUGE « CAPRICIEUX » ÉTAIT UNE ÉCRITURE PERDUE~~ — TROUVÉ ET CORRIGÉ (13 septembre 2026)
-
-`test-reduction-devis-e2e` tombait une fois sur deux depuis des jours, et trois
-sessions l'avaient mise sur le compte d'un contrôle fragile. **Ce n'en était
-pas un.** À la sonde : le prix accordé au client, retiré, **revenait tout seul**
-— deux chemins du serveur écrivaient la même ligne de devis, et un seul prenait
-le verrou. Un devis parti chez le client plus cher que ce qui lui avait été
-promis, sans un mot à l'écran (`ARCHITECTURE.md` §353).
-
-**La leçon, pour la prochaine fois :** un rouge intermittent qu'on apprend à
-ignorer est pire qu'un contrôle absent. Avant d'écrire « suite capricieuse »
-dans ce fichier, rendre le produit bavard et REGARDER (`AGENTS.md`).
-
-`test-remise-qui-revient-db.ts` joue désormais la course sans navigateur : elle
-rougit au premier essai si le verrou saute.
-
----
-
-## ~~DIX-HUIT SUITES NAVIGATEUR ROUGES SUR `main`~~ — ÉTEINTES, BATTERIE 153/153 (14 septembre 2026)
-
-**REPRISES UNE PAR UNE LE 14 SEPTEMBRE 2026, et la batterie rend 153/153.**
-
-**Dix sur douze étaient des CONTRÔLES PÉRIMÉS**, pas des défauts : ils
-réclamaient ce que le patron avait fait changer, ou le décor d'un mécanisme
-remplacé. Les causes, par ordre de fréquence :
-
-| | |
-|---|---|
-| le fournisseur de dictée `essai` (9 sept.) | `ia-01`, `anneau-vers-devis`, `madame-lucie` : la chaîne part seule, donc avant les écritures que ces suites posaient à la main |
-| un libellé ou une adresse écrits en dur | `suivi-devis`, `fiche-client`, `message-au-client`, `recherche-client` : ils visent désormais la SECTION, le FICHIER, la FONCTION qui décide |
-| un clic au centre d'une ligne | `reprise-chantier`, `madame-lucie` : le centre, c'est « Adresse non renseignée » — on appuie sur le NOM, comme lui |
-| un montage derrière une assertion qui tombe | `fiche-entretien` : sept faux coupables pour un seul retour d'écran manqué |
-
-**Deux étaient de VRAIES pannes, et elles sont corrigées :** la flèche du devis
-ne ramenait plus à la feuille du planning (`ARCHITECTURE.md` §362), et deux
-écrans débordaient du téléphone (§363, sa décision : les petits défilent).
-
-**Ce qui reste vrai, et qu'il ne faut pas croire éteint :** ces reprises ont été
-faites une par une, chacune vérifiée seule puis en batterie. Un rouge qui
-reviendrait n'est pas « capricieux » — il se regarde (`ARCHITECTURE.md` §353).
-
-**Batterie complète jouée dans un atelier à un seul occupant** — dossier, port,
-base et verrou vérifiés libres avant de lancer : **131/150** aux suites
-navigateur. Types, lint, mémoire, **365/365 suites base** et connexion derrière
-un proxy sont verts.
-
-**Ce qui a changé depuis le relevé de la veille :**
-
-| | |
-|---|---|
-| `test-visionneuse-pdf-e2e` | **corrigé** — pdf.js exigeait une méthode d'un an ; version épinglée (`ARCHITECTURE.md` §341) |
-| `test-reste-equipes-e2e` | passé au vert de lui-même |
-| `test-planning-e2e` | **rouge du jour, et il était mien** : la feuille passe par la visionneuse, le contrôle lisait encore l'adresse directe. Adapté à la règle |
-| `test-anneau-dictee-e2e` | **idem** : il réclamait le lecteur retiré. Vise désormais la note jetable (§5 bis) |
-
-**Les dix-huit qui restent vivaient déjà sur `main` avant ces lots** :
-`adresse-suggestions`, `anneau-vers-devis`, `carte-reponse-mene-au-geste`,
-`catalogue-mes-mots`, `devis-client` (666 px pour 664), `devis-complet` (le
-total d'une ligne ne s'affiche pas), `devis-papier` (5 400 € au lieu de 900),
-`fiche-client`, `fiche-entretien`, `ia-01`, `madame-lucie`,
-`message-au-client`, `planning-vers-facture`, `recherche-client`,
-`reprise-chantier`, `reprise-morceau`, `suivi-devis`, `anneau-dictee` (le reste
-de la suite, qui demande une transcription — pas de clé sur ce poste).
-
-**~~Les deux qui portent sur un CHIFFRE~~ — TRANCHÉS le 13 septembre 2026, et
-l'addition n'y était pour rien.** Mesuré au lieu d'être supposé : la base
-portait `quantite = 12.00` pour un prix unitaire de `450.00`, et 12 × 450 fait
-bien 5 400. **Le calcul était juste ; c'est la SAISIE de la suite qui ne l'était
-pas** — `fill()` insère sans effacer, là où le champ pose volontairement le
-curseur À DROITE du chiffre (sa règle du 11 septembre). Les deux suites font
-désormais son geste — entrer, tout sélectionner, taper — et elles sont vertes.
-
-**~~CE QUI RESTAIT POUR LUI~~ — TRANCHÉ LE 13 SEPTEMBRE 2026 : « fais le B ».**
-Entrer dans la case sélectionne désormais tout, et un appui remplace. Sa demande
-du 11 septembre tient — une seule touche efface (`ARCHITECTURE.md` §354). Le
-tableau ci-dessous est ce qu'il a arbitré :
-
-| Son geste sur la case « Qté » | Ce qui se passe |
-|---|---|
-| poser le doigt, taper « 2 » sur une case qui affiche « 1 » | **12** — le chiffre s'AJOUTE |
-| sélectionner d'abord, puis taper « 2 » | 2 |
-
-**Il a choisi la seconde**, et le « on a juste à supprimer » n'est pas perdu :
-tout étant sélectionné, une seule touche efface — c'est moins de gestes qu'avant.
-Retiré avec : le `ControlOrMeta+a` que deux suites employaient pour contourner
-l'ancien comportement, et qui les aurait laissées vertes le jour où le B saute.
-
-**RELEVÉ DU 13 SEPTEMBRE AU SOIR, après le lot des calculs et le B : 136/151**,
-et **aucun rouge nouveau** — les quinze restants sont tous dans la liste
-ci-dessus. Trois sont passées au vert (`anneau-dictee`, `devis-complet`,
-`devis-papier`) ; `reduction-devis` a rejoint la liste un moment — c'est elle
-qui a livré l'écriture perdue plus haut, et elle est verte depuis.
-
-**À reprendre en propre**, suite par suite : le journal entier est nécessaire
-(`npm run verifier:avant-livraison > /tmp/batterie.log 2>&1`, jamais par `tail`).
-
-## ~~Vingt suites navigateur rouges~~ — ÉTEINTES le 14 septembre 2026
-
-**Relevé, pas causé.** La batterie du 12 septembre au soir rend **126/146** aux
-suites navigateur. Le lot de ce soir ne touche **aucun fichier de `src/`**
-(`git diff --name-only origin/main...` le montre) : ces rouges vivaient déjà
-sur `main`. Types, lint, mémoire, suites base et connexion derrière un proxy
-sont **verts**.
-
-Ce n'est pas un effondrement de base — l'étape « Connexion derrière un proxy »
-passe, donc le jeu de démonstration est en place, et les messages sont tous
-différents :
-
-| La suite | Ce qu'elle dit |
-|---|---|
-| `test-devis-client-e2e` | « la page fait 666 px pour 664 px d'écran », avec la case de rétractation |
-| `test-devis-complet-e2e` | « Le total de la ligne (3 × 250 €) ne s'affiche pas » |
-| `test-fiche-entretien-e2e` | la rubrique fait 40 px sous les 44 px du pouce ; deux boutons « Retirer … » introuvables |
-| `test-visionneuse-pdf-e2e` | « Le document ne s'ouvre pas (`this[#ne].getOrInsertComputed is not a function`) » — sent la version de Node, pas l'écran |
-
-Les seize autres : `adresse-suggestions`, `anneau-dictee`, `anneau-vers-devis`,
-`carte-reponse-mene-au-geste`, `catalogue-mes-mots`, `devis-papier`,
-`fiche-client`, `ia-01`, `madame-lucie`, `message-au-client`,
-`planning-vers-facture`, `recherche-client`, `reprise-chantier`,
-`reprise-morceau`, `reste-equipes`, `suivi-devis`.
-
-**À reprendre en propre**, suite par suite : le journal entier est nécessaire
-(`npm run verifier:avant-livraison > /tmp/batterie.log 2>&1`, jamais par `tail`).
-
-## ~~SON ESPACE DOIT ÊTRE DÉBLOQUÉ UNE FOIS À LA MAIN~~ — FAIT (13 septembre 2026)
-
-**RÉGLÉ.** Sa fiche du 13 septembre à 1 h 59 porte « Code récupéré : dadc9d2 »
-et « Code SERVI : dadc9d2 », sans modification non enregistrée : son espace a
-rattrapé `main` et reçoit de nouveau du code. Gardé pour mémoire.
-
-**CODÉ LE 12 SEPTEMBRE — il portait encore l'ancien script.** `mettre-a-jour.sh`
-met désormais `package-lock.json` de côté au lieu de se figer devant lui
-(`ARCHITECTURE.md` §339). Son espace, lui, est resté sur le code de 3 h 38 :
-il ne peut pas recevoir le correctif qui lui permettrait de recevoir du code.
-
-Le déblocage de CETTE fois-là passe par ses mains, une dernière fois — dans le
-terminal de son espace :
-
-    git stash push -- package-lock.json
-
-puis rallumer l'espace. **À barrer dès qu'il confirme que sa version a avancé**
-(l'écran Réglages donne la version servie).
 
 ## LE PORT QUE LE RELAIS PERD — UNE HYPOTHÈSE À TRANCHER À LA RÉCIDIVE (13 septembre 2026)
 
@@ -10226,82 +8428,6 @@ Ce qui reste ne se code pas ici :
 | **La durée de conservation des photos, et ce que le fournisseur garde** — le fournisseur de vision est **déjà** au registre (`docs/RGPD.md`, ligne « Vision (diagnostic végétal) », 20 août) : ce qui reste, c'est la durée | lui |
 | **Les seuils** (0,35 · 0,15 · plafonds) — un point de départ nommé, pas mesuré. Ne bougent pas au jugé | de vraies photos, de vraies fiches |
 
-## ~~UN CHANTIER RETIRÉ REVENAIT À L'ÉCRAN~~ — CORRIGÉ le 12 septembre 2026
-
-**Sa plainte, capture à l'appui :** *« lorsqu'on retire un chantier posé au
-planning, il réapparaît sur la page d'accueil ! »* Mesuré avant de corriger, et
-c'était double : la ligne revenait aussi **sur le planning**, six secondes après
-le geste — la base ayant pourtant bien écrit la suppression.
-
-Personne ne redemandait la page après l'écriture : `useRetraits` s'en charge, et
-le planning retire de sa liste le chantier effacé, comme le font déjà les six
-autres écrans. La recopie d'`EcranChantiers` est retirée. Tenu par
-`test-retrait-ne-revient-pas-e2e.ts`, qui rougit contre la version d'avant.
-Détail : `ARCHITECTURE.md` §336.
-
----
-
-## ~~DEUX ÉCRITURES DE LA REMISE PEUVENT SE DOUBLER~~ — CORRIGÉ le 11 septembre 2026
-
-**Mesuré, pas supposé.** `test-reduction-devis-e2e.ts` a rougi deux fois sur
-trois sur la pièce « le « − » existe » : le « + Prix accordé au client » pose
-5 %, et la base rend `null`. Avec deux `console.log` de plus dans la suite —
-donc quelques millisecondes — elle passe 11/11. Ce n'est pas le contrôle qui
-est fragile, **c'est le produit** : `enregistrerRemise` lance une écriture sans
-attendre la précédente, et rien ne garantit leur ordre d'arrivée. Effacer une
-remise puis la reposer aussitôt peut donc la faire disparaître.
-
-**Le défaut est ANTÉRIEUR au lot du 11 septembre** — le même code asynchrone
-existait avant la pièce commune (vérifié : la version d'avant passe, mais elle
-joue sur les mêmes millisecondes). Ce que le lot a changé, c'est la fréquence.
-
-**Fait le soir même**, après que la batterie l'a rendue systématique :
-`src/lib/file-d-ecritures.ts` fait attendre chaque écriture que la précédente
-soit finie, et les deux écrans l'emploient. Le contrôle n'a PAS été rallongé —
-c'était la course qu'il fallait retirer, pas le rouge qu'il fallait taire.
-Trois exécutions d'affilée sans un échec, là où c'était deux sur trois.
-Détail : `ARCHITECTURE.md` §334.
-
----
-
-## ✅ CHOISIE ET CODÉE — « Noter un règlement », planche n° 1 (11 septembre 2026)
-
-*« Je choisis la 1. »* Codé le soir même dans `EnAttenteDePaiement.tsx` :
-
-| Ce qu'il a demandé | Ce qui est fait |
-|---|---|
-| les deux cases nommées | « Payé le » et « Montant reçu », au-dessus de chacune |
-| « le montant doit être le chiffre qu'on a écrit » | la case part **vide**, et le bouton reste éteint tant que rien n'est tapé |
-| « 11/09/2026 » | le jour s'écrit par `jourNumerique`, plus par le champ natif |
-| la phrase trop longue | « Seule la part reçue entre au relevé. » — six mots |
-
-**LE DÉFAUT QUE SA CAPTURE A RÉVÉLÉ, et qu'aucun contrôle ne voyait :** le champ
-`<input type="date">` se formate selon la **langue du téléphone**, pas selon la
-page. Sur le sien il rendait « 09/11/2026 » pour un 11 septembre — il lisait
-novembre. Le champ natif reste (lui seul ouvre le rouleau de l'iPhone), mais il
-est posé **transparent par-dessus notre propre texte**.
-
-La planche reste en ligne, elle montre les deux autres propositions :
-https://florianmarrins0978-svg.github.io/Atlas-app/noter-un-reglement.html
-
-## ⏳ « CE QUI RESTE D'ÉQUIPES » REND UNE PHRASE QUE LA RÈGLE NE DIT PAS (11 septembre 2026)
-
-`test-reste-equipes-e2e.ts`, relevé le 11 septembre au soir :
-
-    attendu : « Reste 1 équipe sur 2 »
-    lu      : « Plus d'équipe libre sur 2 »
-
-Sur un jour à moitié pris, l'écran annonce qu'il ne reste plus rien. **Soit la
-règle est juste et l'écran la réécrit à sa façon, soit c'est la règle qui
-compte mal** — dans les deux cas, c'est une phrase que le patron lit avant de
-poser un chantier.
-
-**Ce n'est pas le lot des factures du 11 septembre** : il ne touche ni le
-planning, ni les équipes, ni les créneaux. Le rouge est apparu après la fusion
-des lots voisins du jour (créneaux, « poser un client sur un jour »).
-
----
-
 ## ⏳ LE LANCEUR NE VOIT PAS UNE SESSION OUVERTE DEPUIS L'ÉDITEUR (11 septembre 2026)
 
 **Constaté à 18:01, dans `atlas-app-s2`** : deux sessions dans le même
@@ -10327,7 +8453,7 @@ chemin, comme le veilleur remesure le port au lieu de le croire. Et que
 là » — c'est la leçon du verrou de la batterie, un jeton que personne ne
 ramasse ment dès la deuxième soirée.
 
-## ~~DIX-HUIT SUITES NAVIGATEUR SONT ROUGES SUR `main`~~ — ÉTEINTES le 14 septembre 2026
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] ~~DIX-HUIT SUITES NAVIGATEUR SONT ROUGES SUR `main`~~ — ÉTEINTES le 14 septembre 2026
 
 **Relevé du 12 septembre 2026** (batterie de la bibliothèque de photos, `main`
 fusionné) : 112/143. Aux dix-huit s’ajoutent `bloquer-sans-devis`,
@@ -10401,7 +8527,7 @@ Ce qui reste vrai, et qui se dit s'il revient dessus : le correctif ne vaut que
 pour ce qui se compose APRÈS lui. Un document ancien qu'il veut lisible se
 refait en émettant la pièce à neuf, pas en retouchant l'archive.
 
-## ~~SEIZE SUITES NAVIGATEUR SONT ROUGES SUR `main`~~ — ÉTEINTES le 14 septembre 2026
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] ~~SEIZE SUITES NAVIGATEUR SONT ROUGES SUR `main`~~ — ÉTEINTES le 14 septembre 2026
 
 **Ce n'est pas une régression d'un lot : c'est l'état de `main`**, vérifié en
 rejouant les mêmes suites sur la version d'avant. Écrit ici pour que la
@@ -10471,63 +8597,7 @@ en passant, au milieu d'un autre lot.
 
 ---
 
-## ~~UNE BATTERIE À JOUER — la photo en bibliothèque est codée~~ — JOUÉE ET LIVRÉE le 12 septembre 2026
-
-Rejouée dans un dossier à part (`.claude/worktrees/livraison-photos`, `main`
-fusionné avant), avec `ATLAS_BASE_SUPER` : base **350/358**, navigateur
-**112/143**, connexion derrière proxy verte.
-
-| | |
-|---|---|
-| les 8 rouges de base | les mêmes scripts d’outillage que la veille — verrou, ports, lanceur, seed — aucun ne touche les photos |
-| les 31 rouges navigateur | les dix-huit connus de `main`, plus des suites planning / devis / IA / outillage — **aucune ne cite la visionneuse, les retours ni la pellicule** (vérifié par `grep`) |
-| les suites du lot | `onglets-termines` (photo plus petite que l’écran, croix à droite, chevron, rangée, voile qui ferme), `photos-e2e`, `retrait-differe-e2e` : **vertes** — et `onglets-termines` était dans les dix-huit rouges de `main` |
-
-**Ce qui n’a PAS été comparé :** la batterie n’a été jouée qu’APRÈS le lot, pas
-avant sur ce `main`-là — les treize rouges hors des dix-huit connus restent
-donc à rejouer sur `main` nu pour savoir s’ils sont du jour (12 septembre :
-plusieurs visent une date) ou d’un lot voisin. Entrée mise à jour sous
-« DIX-HUIT SUITES NAVIGATEUR ». **Qui :** nous.
----
-## ~~UNE PLANCHE À REGARDER — LA PHOTO EN BIBLIOTHÈQUE~~ — CHOISIE ET CODÉE LE SOIR MÊME (11 septembre 2026)
-
-Il a répondu dans l’heure, planche en main — *« Voilà je veux ça ! »*, la
-variante **avec la rangée**, plus : *« si on touche un endroit hors de la photo
-ça ferme aussi »*. Codé : `VisionneusePhoto.tsx` prend la liste et le rang, ses
-deux appelants suivent, `test-onglets-termines-e2e.ts` mesure désormais une
-photo qui ne couvre PAS l’écran, feuillette, et ferme en touchant le voile.
-
----
-
-## ~~LA PLANCHE DE LA PORTE N'A PAS SUIVI L'AÉRATION~~ — réglé autrement, 11 septembre 2026
-
-**Ce point était mal posé, et le corriger vaut mieux que de le faire.** Il
-demandait de reporter l'aération dans `appli/la-porte-d-atlas.html`. Or cette
-planche n'est pas un miroir de l'application : c'est le relevé du choix à TROIS
-du 7 septembre, et la repeindre aurait effacé les deux propositions écartées —
-donc le chemin qui l'a amené à la troisième.
-
-**Ce qui a été fait à la place :** la planche DIT son état. Son bandeau annonce
-que la C est tranchée et codée, et que l'application a été aérée depuis. La
-ligne d'avant affirmait *« rien n'est codé dans l'application »* — fausse depuis
-trois jours, et c'est exactement la faute que `CLAUDE.md` §1 nomme : un état
-périmé sur une planche lui fait redemander ce qu'il a déjà donné.
-
----
-
-## ⏳ AUCUN CONTRÔLE NE DIT QUE LA PORTE DE L'APPLICATION TIENT EN UN ÉCRAN (11 septembre 2026)
-
-`test-porte-tient-en-une-page.mts` mesure la **planche**
-(`appli/la-porte-d-atlas.html`), pas l'écran servi. Sa contrainte du 31 août —
-*« je veux qu'elle tienne sur une seule page »* — n'est donc défendue que sur le
-dessin, alors que c'est l'application qu'il ouvre.
-
-L'aération du 11 septembre a été mesurée à la main (390 × 664, zéro
-débordement) ; rien ne le rejouera au prochain changement d'espacement.
-
-**Ce qu'il faut :** la même mesure dans une suite navigateur sur `/login`, aux
-deux hauteurs qui comptent — son iPhone, et un écran plus court. **Qui :** nous.
-## ⏳ LA FACTURE SANS DEVIS, À ESSAYER CHEZ LUI (11 septembre 2026)
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] ⏳ LA FACTURE SANS DEVIS, À ESSAYER CHEZ LUI (11 septembre 2026)
 
 Le parcours entier est codé et éprouvé ici — de « Créer une facture » dans
 Terminés jusqu'au SMS tout prêt. Ce qui **ne peut pas** l'être sur ce poste, et
@@ -10586,7 +8656,7 @@ La marche à suivre est dans [`docs/entrer-avec-google.md`](docs/entrer-avec-goo
 
 ---
 
-## ⏳ UNE BATTERIE À JOUER — « Se déconnecter » est codé (9 septembre 2026)
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] ⏳ UNE BATTERIE À JOUER — « Se déconnecter » est codé (9 septembre 2026)
 
 **Sa question :** *« si je clique sur me déconnecter dans les réglages, est-ce
 que ça me remet à la page de connexion ? »* — et le bouton n'existe pas. Le seul
@@ -10627,21 +8697,7 @@ clés Face ID. Une clé rouvre une session sans mot de passe
 (`signIn("cle-appareil")`), donc l'appareil qu'on voulait couper rentrerait à
 l'instant d'après. C'est le défaut réparé le 7 septembre 2026.
 
-## ~~LE PETIT + DU PLANNING~~ — TRANCHÉ LE 9 SEPTEMBRE 2026
-
-~~Trois tailles de + à choisir sur `appli/salarie-s-absente.html`.~~ **Son
-choix, le jour même :** la variante A, « Salarié absent ? », **sans contour**, et
-le titre « Ce jour-là » retiré. **Codé** — `GesteAbsence` dans
-`src/app/planning/PlanningClient.tsx`, `ARCHITECTURE.md` §312.
-
-**Et sans aucun salarié : « + Absent ? »**, tranché le soir même. Le mot
-« salarié » tomberait à faux quand il n'en a aucun, et « Je ne suis pas là »
-était une phrase là où le reste de l'écran pose une question. Plus rien
-d'ouvert sur ce geste.
-
----
-
-## ⏳ DEUX DEMANDES POSÉES SUR PLANCHE, EN ATTENTE DE SON CHOIX (10 septembre 2026)
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] ⏳ DEUX DEMANDES POSÉES SUR PLANCHE, EN ATTENTE DE SON CHOIX (10 septembre 2026)
 
 | | |
 |---|---|
@@ -10681,7 +8737,7 @@ entre dans les terminés et la TVA (non).
 
 ---
 
-## ~~« DÉPLACER » AGIT SUR UN JOUR QU'IL NE REGARDE PAS~~ — RÉGLÉ LE 10 SEPTEMBRE 2026
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] ~~« DÉPLACER » AGIT SUR UN JOUR QU'IL NE REGARDE PAS~~ — RÉGLÉ LE 10 SEPTEMBRE 2026
 
 **Sa question, captures à l'appui :** *« quand je clique sur déplacer l'aprem,
 c'est le 15 et le 11 qui bougent, je comprends pas pourquoi. »*
@@ -10721,47 +8777,7 @@ passe pour un oubli est une décision.
 
 ---
 
-## ~~TROIS ROUGES ARRIVÉS AVEC LA PORTE DE CONNEXION~~ — RÉGLÉS LE 10 SEPTEMBRE 2026
-
-Relevés le soir même, en comparant deux batteries : `test-accueil-en-tete`,
-`test-porte-bienvenue` et `test-actions-gardees-db`, tous les trois sur
-`src/app/login/`. **La session qui avait livré la porte les a corrigés dans la
-foulée** (« Rendre bavard le silence de Google et d'Apple »).
-
-Ce qui reste de l'épisode, et qui vaut d'être gardé : comparer la liste des
-rouges AVANT et APRÈS un lot dit en trois secondes ce qui est à soi. Sans cette
-comparaison, ces trois-là auraient été portés au compte du planning.
-
----
-
-## ~~ET LE TEMPS QUI N'EST PAS UN CLIENT ?~~ — TRANCHÉ LE 10 SEPTEMBRE 2026
-
-Sa réponse, le soir même : *« ok fais ça »*. La troisième voie existe —
-« Autre chose », un champ libre, les trois moments, et c'est posé.
-
-**Ce que ça crée est un chantier SANS client**, et il apparaît donc dans la
-liste des chantiers. C'est le prix de ne pas inventer une seconde sorte
-d'occupation ; s'il le signale, c'est là qu'il faudra regarder
-(`ARCHITECTURE.md` §323).
-
----
-
-## ~~« DÉPLACER » N'A PAS D'ANNULER~~ — CODÉ LE 17 SEPTEMBRE 2026
-
-Sa demande, capture à l'appui : *« si je clique sur déplacer j'ai aucun moyen
-d'annuler mon choix si je veux plus déplacer »*. Le geste ouvre désormais le
-calendrier, et le bandeau porte son « Annuler » à chaque étape
-(`data-atlas="annuler-deplacer"`, `BandeauDeplacement`). Il n'y a plus de
-question à lui poser : **il l'a posée lui-même, et elle est répondue**.
-
-**Le titre est resté sept jours au-dessus d'un corps qui attendait une réponse
-déjà donnée** — c'est exactement le piège du 11 septembre (`CLAUDE.md` §1) :
-une planche présentée comme en attente alors qu'elle était codée. Le geste qui
-l'attrape coûte trente secondes, et il est écrit là-bas.
-
----
-
-## ~~LE GESTE D'ABSENCE PASSE SOUS LE TIROIR DU BAS~~ — RÉGLÉ LE 11 SEPTEMBRE 2026
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] ~~LE GESTE D'ABSENCE PASSE SOUS LE TIROIR DU BAS~~ — RÉGLÉ LE 11 SEPTEMBRE 2026
 
 Sa décision : *« corrige la 2, laisse la 1 »*.
 
@@ -10781,46 +8797,7 @@ client de 956 px. Il vit sur le geste du calendrier, et nulle part ailleurs.
 
 ---
 
-## ✅ LES SIX ROUGES DE LA NUIT — QUATRE CORRIGÉS, DEUX AU LOT DU PRIX (11 septembre 2026)
-
-Batterie complète sur `7cbbb26` : **120 suites navigateur vertes sur 142**, base
-au vert. Six rouges étaient apparus depuis la veille ; aucun ne venait du
-planning.
-
-### ~~Quatre venaient du calendrier à trois mois~~ — corrigés le 11 septembre
-
-`test-envoi-client-e2e` (2 cas), `test-facture-au-client-e2e`,
-`test-date-lointaine-e2e`, `test-reste-equipes-e2e`. Tous la même racine : le
-glissement des mois monte trois mois, les suites cherchaient une case dans toute
-la page et en visaient une hors du cadre. Portée commune `MOIS_A_L_ECRAN` et
-geste de retenue écrit une seule fois (`ARCHITECTURE.md` §324). **Mesuré : 8
-suites au vert, dont les cinq qui étaient rouges.**
-
-### ❗ UN VERDICT DE LA VEILLE ÉTAIT FAUX, et le voici corrigé
-
-`test-reste-equipes-e2e` avait été rangée ici avec les rouges du carrousel — au
-motif que les deux suites voisines tombaient sur « `<div class="flex w-[300%]">`
-intercepts pointer events ». **Elle, non** : son message disait « l'écran écrit
-"Plus d'équipe libre sur 2" », ce qui n'a rien à voir. L'attribution avait été
-faite sur la voisine plutôt que sur son propre message.
-
-Sa vraie cause, mesurée le lendemain, tient à **deux** choses, et l'une est de
-mon lot des créneaux : la suite cherchait un jour libre en extrapolant
-`date_planifiee + durée`, alors que ce qui est posé se lit désormais dans
-`creneaux_chantier` (§322) — un chantier dont une demi-journée a déménagé lui
-paraissait occuper des jours vides. Et le jour qu'elle visait était **déjà
-proposé** par l'écran : son clic le retirait.
-
-### ~~Le lot du glissement des mois~~ — deux rouges, corrigés avec les précédents
-
-`test-date-lointaine-e2e` et `test-reste-equipes-e2e` étaient cités ici. Le
-premier relevait bien du calendrier à trois mois ; le second non (ci-dessus).
-
-**Ce qui reste vrai et qu'il faut lui redire : son doigt n'est pas touché.**
-Mesuré trois fois sur son écran — après zéro, un et deux appuis sur « Mois
-suivant », toucher un jour ouvre bien sa journée.
-
-### 🔴 Deux rouges restants, au lot du prix
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] 🔴 Deux rouges restants, au lot du prix
 
 `test-devis-papier-e2e` (5 400 ≠ 900) et `test-devis-complet-e2e` (*« le total
 de la ligne 3 × 250 € ne s'affiche pas »*).
@@ -10869,78 +8846,6 @@ de CELUI QUI MESURE. Il ne se lance que sur un verrou dont le processus est mort
 — jamais pour se faire de la place.
 
 ---
-
-## ⏳ LA PLANCHE 86 MONTRE ENCORE « QUI PUIS QUAND » (9 septembre 2026)
-
-`appli/planning-simple.html` — retenue par lui le 21 août — demande toujours
-« Matin · Après-midi · Journée » après avoir touché le nom d'un chantier.
-L'application ne le demande plus depuis le 9 septembre (`ARCHITECTURE.md` §308) :
-la durée est en base, et ces trois boutons la réécrivaient.
-
-**Rien n'a été touché à la planche**, et c'est délibéré : une planche qu'il a
-retenue ne se réécrit pas sans lui. À lui de dire s'il veut la reprendre —
-`scripts/verifier-maquette-planning-simple.mjs` suit la planche, pas
-l'application, et reste vert dans les deux cas.
-
----
-
-## ~~L'ordre des deux moitiés du jour~~ — tranché le 10 septembre 2026
-
-**Sa réponse :** *« oui, matin puis aprèm »*. La journée se lit désormais dans
-son ordre, quelle que soit l'heure du chantier. Cela revient sur sa règle du
-21 août — *« le nom toujours en premier ! »* — et le pourquoi est écrit dans
-`ARCHITECTURE.md` §313, pour qu'on ne la défasse pas une troisième fois.
-
-| | |
-|---|---|
-| la logique | **juste** — chantier posé l'après-midi, « Après-midi » est la pastille allumée ; un appui sur « Matin » écrit bien `creneau_debut = matin` |
-| ce que l'œil lit | **les deux moitiés de la journée changent de place** : chantier l'après-midi → la fiche se lit `APRÈS-MIDI` puis `MATIN` ; chantier le matin → `MATIN` puis `APRÈS-MIDI` |
-
-C'est ce SAUT qu'il lit comme une inversion : le bloc qu'il regardait part là où
-était l'autre. La cause est `blocsDeLaJournee` (`src/lib/planning-jour.ts`), qui
-pose tous les chantiers d'abord et les demi-journées libres ensuite.
-
-**ET CELA ENTRE EN CONFLIT AVEC UNE RÈGLE QU'IL A POSÉE**, le 21 août 2026 :
-*« fais pareil pour les autres, le nom toujours en premier ! »* — il refusait
-qu'une demi-journée vide ouvre la fiche. Mettre le matin en haut, c'est parfois
-ouvrir sur « libre ». **Les deux demandes ne peuvent pas être tenues ensemble,
-et l'arbitrage lui revient** : rien n'a été changé dans `src/`.
-
-**La planche :** `appli/deplacer-plus-simple.html`, liée dans `essais.html`.
-Trois gestes, tous avec le matin en haut :
-
-1. **on appuie sur la moitié libre** — un geste, pas de menu ;
-2. **un interrupteur à deux positions**, toujours visible — un appui de moins ;
-3. **une poignée** qu'on fait glisser.
-
-**Une quatrième question y est posée** : « Déplacer » ne change pas le JOUR,
-seulement la demi-journée. C'est peut-être le vrai malentendu du mot.
-
-**Elle n'a pas d'adresse tant qu'elle n'est pas sur `main`** —
-`.github/workflows/pages.yml` ne publie que depuis là.
-
-## ~~UNE DÉCISION QUI LUI APPARTIENT — couper un chantier en deux poses~~ — FAIT LE 10 SEPTEMBRE 2026
-
-Née de sa panne du 9 : *« lorsque je clique sur le matin pour Mr. Julien, ça me
-met d'office toute la journée »*. Un chantier de deux jours posé « Matin »
-prenait forcément la journée entière — l'application ne savait poser qu'**un
-bloc continu** (`creneau_debut` + `duree_demi_journees`).
-
-**Il a tranché en le dessinant** : « Déplacer » libère la demi-journée qu'on
-regarde, elle attend dans le tiroir du bas, et se repose où il veut
-(`appli/liberer-une-demi-journee.html`, retenue). Le découpage existe donc,
-sans jamais avoir à ressaisir une durée : la table `creneaux_chantier` porte où
-chaque demi-journée est posée, `duree_demi_journees` reste ce que le devis a
-vendu (`ARCHITECTURE.md` §322).
-
-**Ce qui reste ouvert, et qui est un vrai manque :** un chantier ne se pose
-toujours pas en deux morceaux **d'un seul geste**. Il faut le poser entier, puis
-rendre ce qui ne va pas.
-
-**ROUVERT LE 17 SEPTEMBRE 2026 — il l'a signalé**, et par un chemin que cette
-note n'avait pas vu : ce n'est pas au planning que ça manque, c'est **avant**,
-quand il propose ses dates. Son client accepte « le 18 » et découvre le 22.
-Voir la planche 119 en tête de ce fichier.
 
 ## ⏳ RETIRER LA MOITIÉ DEVENUE REDONDANTE DES RÈGLES `?de=` (9 septembre 2026)
 
@@ -10993,12 +8898,7 @@ la moins chère et la plus sûre.
 
 **Qui peut le trancher :** nous — c'est du code. À ouvrir seulement s'il
 signale un écran qui ment au retour ; sinon, la place rendue vaut mieux.
-## ⏳ L'ABONNEMENT EST CODÉ — quatre choses restent, et trois sont pour LUI
-
-*Lot du 9 septembre 2026, `docs/lot-abonnement-stripe.md`. Le paiement marche de
-bout en bout dans le code ; ce qui suit ne s'écrit pas en codant.*
-
-### 1. Le premier essai avec une vraie clé — POUR LUI, puis pour nous
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] 1. Le premier essai avec une vraie clé — POUR LUI, puis pour nous
 
 Aucun compte Stripe n'existe. Tant qu'il n'en a pas créé un, l'écran
 « Abonnement » **dit** que le paiement n'est pas branché et n'offre aucun bouton
@@ -11016,16 +8916,7 @@ les paramètres qu'Atlas envoie : ici, seul un faux prestataire local répond
 (`scripts/test-paiement-stripe.ts`). Ne pas présenter ce chemin comme éprouvé
 avant.
 
-### ~~2. LES FONCTIONS NE SONT PAS CLOISONNÉES PAR FORMULE — à trancher par lui~~ — TRANCHÉ ET CODÉ (10 → 13 septembre 2026)
-
-*« Oui bloqué pour l'abonnement artisan »* (10 septembre). Codé le 13 : les
-absences (Réglages → Équipe) et les retours d'intervention s'ouvrent, à
-« Artisan », sur « c'est dans Entreprise » (`FonctionReservee`) ; la garde
-`exigerFonction` tient les actions ; la pastille des retours s'éteint ; les
-salariés d'un « Artisan » ne se voient plus réclamer un retour. Sans
-abonnement, tout reste ouvert. `ARCHITECTURE.md` §344.
-
-### ~~3. La durée de l'essai gratuit n'est pas décidée~~ — DÉCIDÉE ET CODÉE (10 → 13 septembre 2026)
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] ~~3. La durée de l'essai gratuit n'est pas décidée~~ — DÉCIDÉE ET CODÉE (10 → 13 septembre 2026)
 
 *« Essai gratuit 15 jours »*. Migration 0089, `JOURS_ESSAI`, la ligne posée par
 la porte, le ruban, la lecture seule au 16ᵉ jour dans `withEntreprise`.
@@ -11037,17 +8928,7 @@ le « quinze (15) jours » entrera avec la **version 3**, quand il remplira les
 quinze autres cases — et `test-abonnements` refusera alors que le texte et
 `JOURS_ESSAI` divergent.
 
-### 4. Le portail ne sait pas changer de formule, et c'est Atlas qui le fait
-
-Conséquence assumée du choix de tarif (`ARCHITECTURE.md` §319) : le portail
-client de Stripe ne propose un changement de formule que parmi des tarifs
-déclarés à la main, ce qui serait une seconde grille tarifaire. Le changement se
-fait donc dans Atlas, au prorata. **Ne pas « simplifier » en le renvoyant au
-portail** sans avoir relu ce paragraphe.
-
----
-
-## ~~UNE PLANCHE À REGARDER — « Me déconnecter »~~ — CODÉE, et ce titre mentait
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] ~~UNE PLANCHE À REGARDER — « Me déconnecter »~~ — CODÉE, et ce titre mentait
 
 **Corrigé le 11 septembre 2026, et c'est LUI qui l'a relevé :** *« la planche
 déconnecter est déjà faite, va vérifier ! »* Elle l'était. Le code fait foi
@@ -11112,7 +8993,7 @@ l’attend dans les Réglages. Deux événements méritent de sonner : « devis
 accepté » et « facture reçue ».
 
 ---
-## ~~UNE PLANCHE À REGARDER~~ — « Aujourd'hui » EN TÊTE EST CODÉ (une seule question reste)
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] ~~UNE PLANCHE À REGARDER~~ — « Aujourd'hui » EN TÊTE EST CODÉ (une seule question reste)
 
 **Le titre mentait, et c'est LUI qui l'a relevé le 11 septembre 2026** — *« la
 2ᵉ aussi ! »*. Le corps de cette entrée disait déjà « CODÉ LE 9 SEPTEMBRE », mais
@@ -11198,26 +9079,7 @@ aujourd'hui, les jours passés reviennent éteints derrière la flèche, et le t
 
 ---
 
-## ⏳ TROIS CHOIX POSÉS, DEUX CODÉS — planche `appli/fiche-sans-doublon.html`
-
-| Ce qu'il a tranché | État |
-|---|---|
-| **A** — la liste du devis s'efface quand la fin de chantier s'ouvre | **codé** (`ARCHITECTURE.md` §303) |
-| **G** — le bouton se fige et dit où c'est parti, sans retour possible | **codé** |
-| le nom de l'onglet dans Terminés | **codé** — « Retours d'intervention » en entier, 375 px sur 390 |
-
-**Le nom, tranché.** Il voulait « Retours d'intervention » en entier, et il avait
-raison de tiquer sur les 38 px : ce n'était pas le mot, c'était le rembourrage.
-Les trois pastilles sont resserrées — 375 px sur 390, hauteur du pouce intacte.
-La ligne pleine largeur de la planche est donc **écartée**, et n'a pas à être
-reproposée.
-
-**Et ce qu'il a refusé, pour qu'on ne le repropose pas** : la variante H, une
-ligne « Corriger » sous le bloc figé. Un retour vaut preuve. Le prix en est
-écrit au §303 : un salarié qui coche de travers devra passer par lui.
-
----
-## ❌ LOT 3 ABANDONNÉ LE 9 SEPTEMBRE 2026 — le client n'a pas à être informé
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] ❌ LOT 3 ABANDONNÉ LE 9 SEPTEMBRE 2026 — le client n'a pas à être informé
 
 **Sa décision, en une phrase :** *« mais ça c'est juste pour que le patron sache
 ce que le salarié a fait sur le chantier, pas besoin d'informer le client »*.
@@ -11262,33 +9124,7 @@ Le bouton « Refaire » s'appelle désormais **« Dernier devis »**, à sa dema
 | **La reconnaissance ne joue pas sur l'écran des coordonnées d'un chantier repris** (`/chantiers/[id]/coordonnees`) : on y arrive avec un chantier déjà rattaché, il n'y a rien à reconnaître. À vérifier s'il y saisit un client pour la première fois | **nous** |
 
 ---
-## Les rouges qui ne sont à personne — relevé du 9 septembre 2026
-
-**Mesuré sur la batterie du lot « retour d'intervention »**, atelier au rang 0,
-`atlas_test` à jour. À lire AVANT d'accuser son propre lot : refaire la mesure
-plutôt que de croire cette liste, elle vieillira.
-
-| | |
-|---|---|
-| suites base | **314 / 325** |
-| suites navigateur | **115 / 133** |
-
-**Les onze rouges base**, tous d'infrastructure ou d'un lot voisin, aucun de ce
-lot : `test-fiche-pendant-relance`, `test-mise-a-jour-role-db`,
-`test-ouvrir-port`, `test-prechauffage`, `test-relance-construction`,
-`test-roles-capacites-db`, `test-salarie-planning-lecture-seule-db`,
-`test-seed-conserve-identifiants`, `test-verrou-construction` — ceux-là ouvrent
-des ports ou relancent des serveurs, et se gênent entre eux — plus
-`test-boutons-arrondis` et `test-mode-emploi`, qui viennent de la planche
-« A — Épurée » et sont consignés depuis le 4 septembre.
-
-**Les dix-sept rouges navigateur restants** (après correction de
-`test-fiche-chantier-e2e`) : plusieurs dépendent de l'IA, que la batterie coupe
-délibérément (`SANS_CLES_IA`) — `test-anneau-dictee`, `test-anneau-vers-devis`,
-`test-devis-doublon`, `test-carte-reponse-mene-au-geste`. Les autres n'ont pas
-été instruits un par un.
-
-### Remesuré le 11 septembre 2026 — 353/353 base, 126/143 navigateur
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] Remesuré le 11 septembre 2026 — 353/353 base, 126/143 navigateur
 
 **Deux passages du même jour, l'un sur le code du lot « pastille des retours »,
 l'autre sur le code NON MODIFIÉ**, pour savoir ce qui était à ce lot : les
@@ -11316,24 +9152,7 @@ soit les réparer, soit les nommer**. Huit rouges permanents deviennent un bruit
 dans lequel un vrai défaut se cache — c'est déjà écrit plus bas dans ce fichier,
 et la liste s'allonge.
 
-### ~~🔴 `test-pages-legales-uniques` — les CGU publiées ne sont pas celles qu'il signe~~ — **RÉGLÉ le 9 septembre 2026**
-
-**Relevé le 9 septembre au soir, 334/336 suites base.** Les deux exemplaires de
-`conditions-utilisation.html` avaient divergé : `appli/` portait l'article 14
-rempli — les trois formules, leurs prix — écrit par le lot de l'abonnement le
-même jour ; `public/`, celui que l'application SERT et qu'on fait accepter, en
-était resté à « Prix et abonnement », sans tarifs.
-
-**Ce n'était pas un défaut de contrôle**, c'est ce qu'il attrape : on faisait
-accepter un texte qui n'est pas celui qu'on publie. Refermé le soir même par la
-session de l'abonnement (`6136cc3`), qui a aussi posé
-`scripts/capture-documents-legaux.mts` pour le voir sur le vrai écran. Gardé ici
-barré : c'est le seul rouge de la batterie du soir, et savoir qu'il a été réglé
-évite de le rouvrir.
-
----
-
-## ✅ FAIT LE 8 SEPTEMBRE 2026 — prévenir des factures parties avec l'ancien IBAN
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] ✅ FAIT LE 8 SEPTEMBRE 2026 — prévenir des factures parties avec l'ancien IBAN
 
 ~~À coder~~ — **codé et éprouvé** : les trois endroits, la trace de ce qui a été
 signalé (migration 0078) et l'ouverture d'une seule colonne dans le trigger
@@ -11376,21 +9195,6 @@ contrediraient.
 
 ---
 
-## ✅ ABANDONNÉ — la porte d'Atlas (connexion Google et Apple)
-
-**Le 8 septembre 2026 :** *« j'ai changé d'idée, je ne fais plus ça »*, après
-trois propositions dessinées et publiées
-(`appli/la-porte-d-atlas.html`). **Rien n'avait été codé.**
-
-**À ne pas rouvrir sans qu'il le redemande.** Conséquence à retenir : **le
-compte développeur Apple (99 $/an) n'a pas à être pris** — il ne servait qu'à
-« Continuer avec Apple ».
-
-La serrure Face ID, elle, a bien été réparée : elle ne dépendait pas de la
-porte (`docs/lot-pages-du-client.md`).
-
----
-
 ## 🧹 `tsconfig.json` GROSSIT D'UNE LIGNE PAR ATELIER — à replier en un motif
 
 **Constaté le 8 septembre 2026, en jouant trois batteries de suite.** Next.js
@@ -11409,68 +9213,6 @@ Next.js relit cette liste pour savoir s'il doit s'y ajouter. S'il compare des
 chaînes plutôt que d'évaluer le motif, il rajoutera sa ligne quand même et l'on
 aura les deux. À éprouver sur un atelier neuf, machine libre — pas pendant une
 batterie.
-
-## ~~🔎 UNE SUITE BASE SUR L'AUTHENTIFICATION, ROUGE SANS EXPLICATION~~ — expliquée le 9 septembre 2026
-
-~~`scripts/test-secret-authentification-db.ts` verte au premier passage, rouge aux
-deux suivants.~~ **C'ÉTAIT LA BASE, PAS LE CODE**, et le passage suivant l'a
-montré : **329/329 suites base**, celle-ci comprise.
-
-**Ce qui s'était passé**, dans l'ordre — et aucune de ces trois choses n'accuse
-le produit :
-
-1. un moteur de suites survivant à l'arrêt de sa batterie a vidé la base sous la
-   suivante (`TRUNCATE … CASCADE`) ;
-2. des captures et des essais joués à la main ont écrit dedans par-dessus ;
-3. PostgreSQL est tombé dans la foulée, et la base a été **remontée puis
-   remigrée** (`source scripts/monter-base-locale.sh`) avant le passage suivant.
-
-**La leçon, et elle est déjà dans `CLAUDE.md` §5 :** cinq contrôles qui tombent
-d'un coup sur une ligne qu'on vient d'insérer, c'est la signature d'une base
-maltraitée, jamais celle d'un défaut de code. La chercher dans le produit coûte
-une demi-heure — la troisième fois que ce dépôt la paie.
-
-**Ce qui empêche la première cause de revenir** est posé depuis :
-`scripts/_batterie-solitaire.ts` (`ARCHITECTURE.md` §299).
-
----
-
-## 🔴 CE QUI RESTE ROUGE AU NAVIGATEUR — sept cas, et ce ne sont pas des flottements
-
-**Repris le 9 septembre 2026, à sa demande** — *« il faut corriger les rouges,
-personne ne le fait »*. Cinq défauts réparés, dix suites encore rouges. Ce qui
-suit est ce que la mesure dit, pour que la prochaine session ne recommence pas
-le diagnostic.
-
-**CE QU'IL NE FAUT PLUS SUPPOSER**, chacun mesuré et écarté :
-
-| Hypothèse | Ce que la mesure a montré |
-|---|---|
-| la base meurt pendant la course | PostgreSQL debout, 94 relevés, 15 Go libres |
-| le chemin de création est cassé | n'explique qu'une suite sur dix-sept |
-| le serveur est en erreur | son journal n'en porte aucune |
-| c'est un « flottement » | elles tombent SEULES, à l'identique |
-
-**LES SEPT CAS QUI RESTENT**, et ils sont distincts — il n'y a pas de cause
-unique, et en chercher une a déjà coûté une nuit :
-
-- « l'anneau est redevenu le lecteur, au même endroit » ;
-- « avec une dictée lisible, un appui mène AU DEVIS, sans écran intermédiaire » ;
-- « un devis parti reste joignable, par le planning » ;
-- « et l'écran d'arrivée offre l'envoi, sans étape de plus » ;
-- « les trois messages disent chacun le sien, et rien de l'autre » ;
-- « reprendre ne ferme aucune porte — la flèche mène à la fiche client » ;
-- « SA SÉQUENCE : retour par mégarde, puis la ligne le ramène à l'envoi ».
-
-**PAR OÙ COMMENCER, ET ÇA MARCHE** : jouer UNE suite seule
-(`npm run test:e2e -- --seulement <nom>`, deux minutes), puis écrire une sonde
-Playwright qui refait ses gestes et IMPRIME l'écran. C'est ce qui a fini par
-rendre le défaut bavard, quand trois hypothèses de suite étaient tombées.
-
-**CE QU'IL NE FAUT PAS FAIRE** : les rejouer jusqu'au vert. Elles ne flottent
-pas.
-
----
 
 ## ⏳ LA PORTE EN PLEIN AIR — CODÉE ; trois points attendent encore sa réponse
 
@@ -11557,48 +9299,7 @@ une case `[À COMPLÉTER]`, et refuse qu'il reste quand il n'y en a plus.
 
 ---
 
-## ~~UNE PLANCHE À REGARDER — repartir d'un client~~ — TRANCHÉE **E**, ET CODÉE
-
-**Corrigé le 11 septembre 2026, et c'est LUI qui l'a relevé** — *« et la
-3ᵉ aussi ! »*. Il avait choisi la **E** le 8 septembre, et le mot a même été
-corrigé le 9 : *« la phrase "Refaire", c'est pas bizarre ? »* → **« Dernier
-devis »**.
-
-| | |
-|---|---|
-| l'écran | `src/app/clients/[id]/RepartirDeCeClient.tsx`, monté dans `src/app/clients/[id]/page.tsx:300` |
-| les deux gestes | « Dernier devis » (aplat) et « Autre chantier » (creux) |
-| la suite | `scripts/test-repartir-du-client-e2e.ts` |
-
-**Ce qui reste vraiment ouvert sur ce lot :**
-
-- ~~**`main` ne compile pas pour qui le récupère à neuf**~~ — **réparé le
-  8 septembre 2026, et la cause était MOI.**
-
-  Mon `git add scripts/` a mis sur `main` 527 lignes du travail EN COURS d'une
-  session voisine, laissé non enregistré dans l'arbre partagé : `test-compte-db`,
-  `test-facture-reprend-le-devis-db`, et deux fichiers entiers
-  (`test-identite-personne`, `test-modalites-paiement`). `main` réclamait alors
-  du code jamais poussé — dix-neuf erreurs `tsc` dans tout dossier autre que
-  celui du patron.
-
-  **J'ai d'abord annoncé que c'était une autre session.** Il a demandé laquelle,
-  et `git log` a répondu : la mienne. Corrigé par `9c34d4f0`, sans rien changer
-  sur le disque — la session concernée retrouve son travail intact.
-
-  **Ce qui reste à en tirer :** ne jamais faire `git add <dossier>` dans un
-  arbre partagé. On nomme les fichiers de son lot, un par un.
-
-- `src/app/chantiers/nouveau/actions.ts` — `trouverOuCreerClient` rend déjà le
-  motif du rapprochement ; il faut le remonter jusqu'à l'écran, pas le recalculer ;
-- `src/app/clients/[id]/page.tsx` — un chemin vers un chantier pour lui. Attention :
-  cet écran a été délibérément vidé le 2 septembre (*« c'est du trop »*). On ajoute
-  **un geste, aucun mot** ;
-- ~~« Ce n'est pas lui » doit **séparer pour de bon**~~ — le geste existe, sur le
-  formulaire du nouveau chantier (`FormulaireNouveauChantier.tsx:322`) : il
-  retire ce qu'Atlas a posé, et rien d'autre.
-
-## ~~LOT 2 — la fiche d’intervention du salarié~~ — CODÉ LE 8 SEPTEMBRE 2026
+## ⏳ LA FICHE D'INTERVENTION DU SALARIÉ (8 septembre 2026) : CODÉE ; AUCUNE SUITE OÙ UN SALARIÉ ÉCRIT SON RETOUR
 
 Migration 0080, `ARCHITECTURE.md` §299. Ce qui a été livré : la fiche renommée,
 le bandeau « Fin de chantier » qui déplie dans la fiche, l’onglet « Retours »
@@ -11611,23 +9312,7 @@ de Terminés et sa page rangée par client, les deux interrupteurs du patron.
 | **la carte d’un retour ne mène nulle part.** Le chantier s’ouvre sur sa facture, mais l’adresse dépend de son état et cette règle vit dans `portesDuPlanning` : la recopier ferait une seconde vérité (`CLAUDE.md` §3). Un faux lien promettrait un geste qui ne se passe pas — c’est donc un bloc, pas une porte | **nous**, en nommant la porte plutôt qu’en la recopiant |
 | **aucune suite de bout en bout** ne joue le parcours du salarié : il faudrait un compte salarié amorcé, et le jeu de démonstration n’en porte pas. La règle et l’isolation sont éprouvées (pure + base), le RACCORD ne l’est pas — et c’est exactement le défaut du 28 août (`CLAUDE.md` §5 quater) | **nous**, au prochain lot |
 
-## 🔜 LOT 3 — ce que le client reçoit
-
-**Une question ouverte, qu'il a remise à ce lot-là :** le compte rendu par jeton
-porte `client_id`, jamais `chantier_id` (`passages_entretien`, `src/server/db/schema.ts`).
-C'est l'outil des tournées d'entretien, pas la preuve de fin d'un chantier. Il
-faudra soit l'y rattacher, soit donner au chantier sa propre page de preuve.
-
-**Et sa confirmation ne bloque rien** — décision A du 8 septembre.
-
-**Le point de sécurité qui prime :** des photos de chantier partent chez un client.
-La page par jeton s'éprouve avec une suite **base**, sous `atlas_app` — les suites
-navigateur traversent la RLS et ne verraient rien (`CLAUDE.md` §5, le lien de
-facture mort en production le 8 août 2026).
-
----
-
-## ⏳ LE PORT NE SUIT QU'À MOITIÉ — 120 suites l'écrivent en dur
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] ⏳ LE PORT NE SUIT QU'À MOITIÉ — 120 suites l'écrivent en dur
 
 **Sa consigne du 8 septembre 2026 :** *« maintenant chaque session a son dossier
 et son port pour ne pas vous bousculer ; vérifie et prends un port libre. »*
@@ -11656,66 +9341,7 @@ pas un à-côté.
 
 ---
 
-## ✅ ~~UNE RÉPONSE ATTENDUE — cocher quelqu'un PAR JOUR~~ — **TRANCHÉ le 8 septembre 2026**
-
-**Ses choix : C et D2** (planche `appli/qui-travaille-quel-jour.html`), codés le
-jour même. `ARCHITECTURE.md` §295.
-
-**Et le chiffrage était faux dans mon sens :** j'annonçais deux migrations, une
-seule était nécessaire. C déduit l'exception des congés au lieu de la faire
-saisir — sa façon de cocher ne change pas.
-
----
-
-## ~~UNE RÉPONSE ATTENDUE — cocher quelqu'un PAR JOUR, et non par chantier~~
-
-**Née le 8 septembre 2026**, en corrigeant à la racine ce qu'il a signalé
-(`ARCHITECTURE.md` §294).
-
-**Le manque.** `equipes_du_chantier` porte `(chantier, demi, équipe)` — **aucun
-jour**. Une coche vaut pour le chantier entier. L'application ne peut donc pas
-dire « Julien le 11 mais pas le 10 ».
-
-**Ce que ça coûte aujourd'hui.** Sur un chantier de deux jours dont un seul
-tombe sur un congé : poser le congé retire la personne du chantier entier, et
-elle ne peut plus y être recochée — y compris pour le jour où elle est là.
-
-**Ce qu'il faudrait.** Une migration (un jour sur la ligne, ou une ligne par
-jour) et un écran où l'on coche par journée. Ce n'est pas un correctif, c'est un
-changement de son geste : **maquette d'abord** (`CLAUDE.md` §3 bis).
-
-**Qui peut le trancher :** lui seul — une migration touche ses données, et le
-geste est le sien. La question : *veux-tu cocher tes salariés jour par jour sur
-les chantiers de plusieurs jours, ou l'affectation reste-t-elle globale ?*
-
----
-
-## ✅ ~~UNE RÉPONSE ATTENDUE — le devis PAS ENCORE parti, depuis le planning~~ — **TRANCHÉ le 8 septembre 2026**
-
-**Né le 7 septembre 2026**, en corrigeant le retour au planning
-(`ARCHITECTURE.md` §273) : depuis le planning, la porte du devis non parti
-menait à `/devis-complet`, dont la flèche allait toujours à la fiche client.
-Deux pas pour sortir.
-
-**Sa réponse, captures à l'appui :** *« oui fais la 1 »* — la flèche ramène au
-planning quand on en vient, et reste sur la fiche client partout ailleurs.
-Codé le jour même, `ARCHITECTURE.md` §296.
-
-**Ce que la question avait de faux, et il faut le dire :** elle était posée
-comme un arbitrage entre deux de ses décisions, alors que les deux tenaient
-ensemble — sa règle du 31 août corrigeait une flèche qui déposait sur la fiche
-du CHANTIER, elle ne disait rien d'une provenance. Attendre sa réponse pour
-cela lui a coûté un aller-retour.
-
-**Reste ouvert, et personne ne l'a signalé :** `planning → devis → fiche client`
-retombe sur la liste au retour. Une adresse ne porte qu'un cran de mémoire, et
-sa règle du 7 septembre veut de toute façon que la flèche de la fiche SORTE.
-S'il le signale, c'est une chaîne de provenances qu'il faudra — pas un cas de
-plus.
-
----
-
-## ⚠ QUINZE SUITES ROUGES SUR `main` — recomptées le 8 septembre 2026
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] ⚠ QUINZE SUITES ROUGES SUR `main` — recomptées le 8 septembre 2026
 
 **Elles étaient sept le 7 septembre. Elles sont quinze**, et le relevé n'est
 plus une impression : chacune a été **rejouée sur `main` dans un arbre témoin**,
@@ -11756,39 +9382,7 @@ l'ordre des suites qui décide laquelle des deux fautes se voit la première.
 
 ---
 
-## ⚠ UN PIXEL DE TROP SUR LA PAGE DU CLIENT — constaté le 7 septembre 2026
-
-`test-devis-client-e2e.ts`, « TOUT TIENT DANS UN ÉCRAN » : **665 px pour 664 px
-d'écran**, avec la case de rétractation ouverte. Rouge sur `main`, et **pas du
-fait du lot du téléchargement** — celui-ci ne change que des en-têtes de
-réponse, aucune ligne d'affichage.
-
-Un pixel ne se voit pas ; c'est le contrôle qui a raison de le dire, parce que
-c'est ainsi que la page se met à dépasser de vingt. À reprendre par qui touchera
-cet écran — et **sans relever le seuil** : 664 px est la hauteur réelle de son
-téléphone, barre d'adresse comprise (`scripts/e2e-browser.ts`).
-
----
-
-## ✅ ~~Retirer sa dictée là où il la fait~~ — **A, CODÉ le 13 septembre 2026**
-
-**Sa réponse :** *« C'est sur cet écran que je le voulais ! Car en cas de
-problème on peut supprimer la dictée comme ça. »*
-
-Codé sous le micro, avec les pièces communes (`LigneRetirable`, `useRetraits`)
-— il glisse, « Retirer » se découvre, « Annuler » retient six secondes
-(`ARCHITECTURE.md` §342, `test-retirer-sa-dictee-e2e.ts`). Le lecteur mort de
-l'anneau est parti avec : 244 lignes et 40 règles de style que personne ne
-pouvait atteindre.
-
-**Ce qui reste ouvert, et c'est écrit pour ne pas se croire couvert :** le
-chemin destructeur — laisser le tiroir se fermer — n'était éprouvé que sur
-l'écran Note vocale, retiré le 3 novembre 2026 : il ne l'est plus au
-navigateur. Même action, même crochet ; l'éprouver ici détruirait la note du
-jeu de démonstration dont les suites voisines ont besoin. La purge, elle, reste
-tenue (`test-note-vocale-repo.ts`, `test-retrait-differe-e2e.ts`).
-
-## ✅ ~~La visionneuse PDF exige une API très récente~~ — **CORRIGÉ le 13 septembre 2026**
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] ✅ ~~La visionneuse PDF exige une API très récente~~ — **CORRIGÉ le 13 septembre 2026**
 
 **C'était un vrai défaut, et il était total :** la visionneuse livrée le
 11 septembre ne peignait AUCUN document — « Le document ne s'ouvre pas
@@ -11800,7 +9394,7 @@ l'épingle (`ARCHITECTURE.md` §341).
 **Ce qui reste à lui, et à lui seul :** dire si la feuille de partage d'iOS
 range bien le fichier. Aucun WebKit ici.
 
-## ⚠ DEUX ROUGES SUR LES MONTANTS D'UN DEVIS — relevés le 12 septembre 2026
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] ⚠ DEUX ROUGES SUR LES MONTANTS D'UN DEVIS — relevés le 12 septembre 2026
 
 **Trouvés en élargissant la preuve d'un autre lot, et ils n'appartiennent à
 personne pour l'instant.** Ce sont les deux seuls rouges de la soirée qui
@@ -11826,7 +9420,7 @@ deux défauts différents, et il faut les traiter séparément.
 **À reprendre par qui touchera la saisie du devis** — en commençant par
 reproduire, jamais par corriger.
 
-## ⏳ SUR SON IPHONE : la feuille de partage range-t-elle le fichier ?
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] ⏳ SUR SON IPHONE : la feuille de partage range-t-elle le fichier ?
 
 **CODÉ LE 12 SEPTEMBRE 2026 — ce qui reste n'est pas un choix, c'est un essai
 sur son téléphone.** Sa capture du jour, la troisième sur le même bouton :
@@ -11858,55 +9452,6 @@ parce que l'écran parle maintenant :
 | un message rouge sous le bouton | la route a refusé, et le message dit lequel — session, document absent, réseau |
 | le PDF s'ouvre quand même dans le lecteur | iOS a refusé le partage (geste jugé trop vieux) et le repli s'est appliqué : à reprendre en préparant le fichier AVANT l'appui, jamais en remettant un type générique |
 | rien du tout, pas même un message | le bouton n'a pas reçu l'appui : viser l'élément, pas la ligne |
-
-## ✅ ~~Comment retirer une note vocale déjà partie ?~~ — **2, le 7 septembre 2026**
-
-**Sa réponse :** *« je veux la déplacer vers la gauche pour laisser apparaître
-le supprimer »*. Codé : `.atlas-glisseur` est un rail horizontal
-(`ARCHITECTURE.md` §283).
-
----
-
-## LA NOTE N'EXISTE PAS SUR L'ÉCRAN OÙ IL LA CHERCHE
-
-**Né le 7 septembre 2026, dans le même message que la réponse ci-dessus :**
-*« aujourd'hui, lever la note vocale ne propose pas de la supprimer, je viens
-d'essayer »* — capture de la fiche client pendant « Atlas prépare votre
-devis… ».
-
-`FormulaireNouveauChantier` monte `AnneauNoteVocale` avec `storageKey={null}`
-— le rendu « lecteur », celui qui porte le glisseur, n'est jamais atteint là.
-**Le geste corrigé n'a rien à saisir sur cet écran.**
-
-**Ce qui manque est un OBJET, pas un geste :** faire apparaître la note
-envoyée pendant que le devis se prépare, et que la retirer interrompe la
-préparation. Cela touche la chaîne de préparation — ça se dessine avant de
-s'écrire (`CLAUDE.md` §3 bis), et ça ne se vérifie pas sans son espace.
-
----
-
-## ✅ ~~Le ⌀ sur « souches de 60 cm » ?~~ — **OUI, le 7 septembre 2026**
-
-**Sa réponse le jour même :** *« Lorsque l'on parle de diamètre, mets le
-signe. D'ailleurs quand on dit souche de 60, ou 60 au pied, on parle de
-diamètre en réalité. »* Posé sur le libellé client et sur les trois formes de
-cases de grille ; pas là où le mot « diamètre » est déjà écrit
-(`ARCHITECTURE.md` §279).
-
-**Mon arbitrage était le mauvais, et c'est noté :** j'avais gardé la ligne
-sans signe en invoquant le français. Le nombre EST un diamètre, et rien ne le
-disait au client qui lit le devis.
-
----
-
-## LA BATTERIE COMPLÈTE DU LOT DU 7 SEPTEMBRE N'A PAS ÉTÉ JOUÉE
-
-Son feu vert était attendu (`CLAUDE.md` §5 : ses sessions partagent le
-dossier). **Rien de ce lot n'est sur `main` tant qu'elle n'est pas verte.**
-Ce qui a été joué : 18 suites concernées, vertes ; 4 rouges faute de
-`DATABASE_URL` sur ce poste — elles tombent à l'import, avant le code du lot.
-
----
 
 ## ✅ ~~UNE RÉPONSE ATTENDUE — le texte secondaire est-il assez gros ?~~ — **OUI, le 6 septembre 2026**
 
@@ -11962,32 +9507,7 @@ vraiment l'application.
 
 ---
 
-## Quatre rouges navigateur apparus à la batterie du 6 septembre (soir)
-
-Relevés en jouant la batterie du lot de l'en-tête unique, **après** la fusion
-avec `main` :
-
-| Suite | Ce qu'elle dit |
-|---|---|
-| `test-anneau-dictee-e2e` | « un appui dicte, l'avion envoie » et « l'anneau est redevenu le lecteur » — délai dépassé |
-| `test-arrosage-e2e` | une erreur, sans message utile |
-| `test-brouillon-e2e` | « rouvrir le chantier ne mène pas au devis mais à `/chantiers/<id>` » |
-| `test-feuille-envoi-lisible-e2e` | « un devis vide offre la porte des prix » — délai dépassé au clic |
-
-**Ils ne sont pas du lot de l'en-tête** : vérifié fichier par fichier, aucune
-des quatre ne cite `/reglages/agenda`, `/reglages/prix`,
-`/reglages/vocabulaire`, ni aucun des titres touchés. Et les six suites qui
-parcourent ces écrans-là sont vertes.
-
-**Ce que je ne sais PAS, et qu'il ne faut pas supposer :** d'où ils viennent.
-Ils tombent dans les zones que la fusion a apportées — la fiche client, l'anneau
-de la note vocale, le devis —, et l'arbre portait au même moment le travail non
-enregistré d'une session voisine sur ces mêmes suites. **Trois causes possibles,
-aucune mesurée.** Les rejouer sur un arbre propre est la première chose à faire.
-
----
-
-## La fusion du 6 septembre, et ce qu'elle a demandé de faire au travail d'à côté
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] La fusion du 6 septembre, et ce qu'elle a demandé de faire au travail d'à côté
 
 **Réglé le 6 septembre 2026 — laissé écrit parce que la situation reviendra.**
 
@@ -12032,7 +9552,7 @@ seulement étaient les miens.
 
 ---
 
-## IL A RÉPONDU — « on coupe » Devis & factures (7 septembre 2026)
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] IL A RÉPONDU — « on coupe » Devis & factures (7 septembre 2026)
 
 **Posée le 6 septembre 2026** dans `docs/lot-devis-et-factures.md`, répondue le
 7 : *« On coupe fait une maquette »*.
@@ -12050,7 +9570,7 @@ découpage renverse trois de ses propres réponses (allure B et message A du
 quitte « Devis & factures » — le sommaire des Réglages garde ses douze lignes —,
 mais tout descend d'un cran.
 
-### Ses trois remarques du 7 septembre, portées sur la planche
+### [tri du 26 décembre 2026 : réglé, sauf un reste à relire] Ses trois remarques du 7 septembre, portées sur la planche
 
 | | |
 |---|---|
@@ -12132,30 +9652,7 @@ ajouté en cours de route.
 
 ---
 
-## Le texte secondaire de TOUTE l'application est écrit en gris trop pâle
-
-**Relevé le 6 septembre 2026, en reprenant le sommaire des réglages.** Le jeton
-`muted` tient de **2,85** (Moka) à **3,59** (Brume) de contraste sur les six
-chartes claires, là où la norme demande 4,5 — et il porte `libelleCaps`
-(9,5 px) et `texteSituation` (11,5 px), c'est-à-dire les intertitres et les
-lignes de situation de tous les écrans.
-
-**Les deux chartes qui passent sont les sombres** (Sylve 5,80, Nuit 5,19) :
-elles ont été corrigées après sa plainte du 22 août, les claires jamais.
-
-**Ce qui a été fait dans le lot du sommaire, et rien de plus :** les deux
-intertitres et la phrase du salarié sont passés à `inkSoft` (8,0). **La charte
-n'a pas été touchée** — c'est la sienne, relevée au navigateur sur le site
-d'Arborea, et `scripts/test-chartes-lisibles.ts` §144 refuse délibérément d'y
-poser un seuil pour ne pas accuser un choix qu'il a fait.
-
-**Ce qui reste : l'emploi, écran par écran.** C'est un lot à soi seul, pas une
-retouche à glisser dans un autre — il traverse tous les écrans, donc la
-batterie complète et des captures sur les deux pôles.
-
----
-
-## `test-garde-travail-non-enregistre` NE PEUT PAS ÊTRE VERTE EN BATTERIE (5 sept. 2026)
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] `test-garde-travail-non-enregistre` NE PEUT PAS ÊTRE VERTE EN BATTERIE (5 sept. 2026)
 
 Son dernier cas — *« arbre sale : le déclencheur REFUSE »* — exige une
 modification en cours pour mesurer quoi que ce soit, et refuse de conclure sur
@@ -12170,41 +9667,7 @@ le temps du cas (un fichier temporaire), ou sortir cette suite de la batterie.
 
 ---
 
-## QUATRE ROUGES DE `main` REPRIS, PARCE QU'ILS TOMBAIENT SUR CET ÉCRAN (5 sept. 2026)
-
-`main` en portait vingt-trois au 5 septembre, et son propre `HANDOVER` les
-laissait « aux sessions qui tiennent ces écrans ». Quatre tenaient à la fiche
-client : ils sont réparés ici, les autres restent à leurs sessions.
-
-| Suite | Ce qui l'avait cassée | Ce qui a été fait |
-|---|---|---|
-| `test-boutons-arrondis` | l'envoi devenu un RÉGLAGE (planche « A — Épurée ») : deux mots soulignés d'or, plus une capsule | une exception BORNÉE au seul rendu `reglage` — la capsule pleine largeur du même fichier reste surveillée |
-| `test-mode-emploi` | la fiche citait « Par e-mail », un libellé retiré le 4 septembre | elle cite ce qu'il lit aujourd'hui — « Envoi », « E-mail » |
-| `test-adresse-suggestions-e2e` | elle attendait la fiche du CHANTIER, retirée le 4 (§254) | elle relit l'adresse là où elle vit : le champ de la fiche client |
-| `test-anneau-dictee-e2e` | elle EXIGEAIT le lecteur au retour — l'écran qu'il a fait corriger (§261) | elle exige le même objet aux deux visites, et vérifie que la note reste écoutable et retirable sur l'écran Note vocale |
-
----
-
-## `main` NE COMPILAIT PLUS : un module importé mais jamais poussé (5 sept. 2026)
-
-`scripts/capture-relire-sa-dictee.mts` est arrivé sur `main` en important
-`./_adresse` — un fichier resté dans l'arbre de la session qui menait le passage
-à `ADRESSE`. Conséquence pour toutes les sessions : `tsc` rendait `TS2307` et
-`verifier:memoire` un chemin mort. **La batterie ne pouvait donc plus être verte,
-quel que soit le code livré.**
-
-Le module a été **reconstitué** (`scripts/_adresse.ts`, une ligne, surchargeable
-par `BASE_URL` comme les deux autres scripts de capture). **Si la session voisine
-pousse le sien, garder LE SIEN.**
-
-Dans le même geste, un renvoi mort de `CHANGELOG.md` vers la configuration
-locale d'`impeccable` — un fichier qui vit sur sa machine, pas dans le dépôt —
-a été reformulé. (Et cette ligne-ci a dû l'être aussi : en le CITANT, elle
-refaisait exactement le renvoi mort qu'elle décrit.)
-
----
-
-## ~~À TRANCHER PAR LE PATRON : écouter sa note depuis la fiche client ?~~ Tranché le 3 novembre 2026 : la réécoute part avec l'ancien écran
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] ~~À TRANCHER PAR LE PATRON : écouter sa note depuis la fiche client ?~~ Tranché le 3 novembre 2026 : la réécoute part avec l'ancien écran
 
 **Depuis le 3 novembre 2026, plus aucun écran ne fait réécouter une note.**
 L'écran Note vocale, qui portait seul la lecture, est retiré avec son accord
@@ -12228,52 +9691,6 @@ plus tard, à dessiner d'abord (`CLAUDE.md` §3 bis) s'il la redemande ; ne pas
 la lui reproposer de soi-même.
 
 ---
-
-## ~~DÛ : la batterie et les captures des deux écrans de relecture~~ — fait le 5 sept. 2026
-
-Batterie jouée (304/314 base, 115/128 navigateur, les six suites du lot vertes)
-et dix-huit captures prises, qui ont trouvé trois défauts d'alignement et de
-mot. Détail : `docs/lot-relire-sa-dictee.md`.
-
-**Ce qui reste, et qui n'appartient pas à ce lot :** treize suites navigateur
-rouges sur le devis, le planning, la page du client et le calendrier, et deux
-qui accusent du travail non enregistré (`FormulaireNouveauChantier.tsx`,
-`ChoixCanal.tsx`). Aux sessions qui tiennent ces écrans.
-
-## LA COULEUR DU BANDEAU DU TÉLÉPHONE NE SUIT PAS LA CHARTE (5 sept. 2026)
-
-**Relevé par l'audit de santé et NON signalé dans son rapport — la faute est
-mienne, elle est écrite ici pour ne pas se reperdre.**
-
-`src/app/layout.tsx` ligne 85 :
-
-```ts
-export const viewport: Viewport = { themeColor: "#f5f3ee", … };
-```
-
-C'est le crème d'**Origine**, écrit en dur, et c'est la seule couleur de
-l'application qui ne passe par aucune charte. Elle ne peint pas la page : elle
-peint ce que le TÉLÉPHONE met autour — la barre d'état, la teinte de la barre
-d'adresse, l'écran de lancement quand l'application est posée sur l'accueil.
-
-**Ce que ça donne sur Nuit** (fond `#101210`) : une bande claire au-dessus d'une
-application noire. Sur Sylve (`#16241c`), pareil. C'est-à-dire précisément les
-deux apparences sur lesquelles il avait écrit *« le mode nuit est illisible »*.
-
-**Pourquoi ce n'est pas corrigé dans le lot du 5 septembre :** `viewport` est un
-export statique, et le rendre dépendant de la session demande de passer par
-`generateViewport()` — donc de toucher `layout.tsx`, qui est une **pièce
-partagée** au sens de `CLAUDE.md` §6 : cela impose la batterie complète. Elle
-n'a pas pu être jouée ce soir-là (une autre session écrivait dans l'arbre, et il
-demande à être prévenu avant).
-
-**Ce n'est pas mesuré non plus, et il faut le dire :** l'effet dépend du
-navigateur et du mode (onglet Safari, application posée sur l'accueil). Avant de
-coder, une capture de son téléphone sur Nuit dirait si la bande se voit
-vraiment — et si elle ne se voit pas, il n'y a rien à faire.
-
-**Qui peut le faire : n'importe quelle session**, avec la batterie complète et
-une capture de sa part.
 
 ## GÉNÉRALISER LE CONTRÔLE DES COULEURS EN CLAIR (5 sept. 2026)
 
@@ -12367,26 +9784,6 @@ tombe »). L'ajouter avant de l'avoir réparé rendrait les 76 autres inutiles.
 **Qui peut le faire : n'importe quelle session.** Le rejouer avec
 `--headed`, ou réduire la planche, dira lequel des deux plante.
 
-## ~~Deux migrations portent le numéro 0067~~ — GARDÉ depuis le 5 septembre 2026
-
-~~`0067_propositions_sans_chantier.sql` et `0067_salaries_a_part.sql`…~~
-
-**Ce que cette entrée disait était juste et INCOMPLET**, et l'audit du
-5 septembre l'a mesuré : le dépôt porte **onze numéros pris deux ou trois fois**,
-soit vingt-quatre fichiers — et `0067` en porte **trois**, pas deux
-(`isolation_contexte_vide` s'y ajoutait).
-
-Ce qui reste vrai, mot pour mot : **rien ne casse**, et **il ne faut PAS les
-renuméroter** — la clé de suivi est le nom du fichier, un renommage rejoue la
-migration sur toute base à jour. Vérifié en plus, cette fois : aucun couple de
-même numéro n'a de dépendance croisée.
-
-Ce qui est nouveau : `scripts/test-numeros-migrations.ts` refuse désormais tout
-numéro NEUF en double, et sa liste ne peut pas pourrir. **Le prochain numéro
-libre est 0075.** Détail et pourquoi : `ARCHITECTURE.md` §259.
-
----
-
 ## LES SUITES NAVIGATEUR EN PARALLÈLE — à faire LA NUIT, sa décision du 5 septembre 2026
 
 **Il l'a demandé, puis il a lui-même choisi le moment.** Après avoir attendu deux
@@ -12413,7 +9810,7 @@ ni option nouvelle.
 
 ---
 
-## L'ÉCRAN DES PRIX — codé le 5 septembre, la batterie et les captures restent dues
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] L'ÉCRAN DES PRIX — codé le 5 septembre, la batterie et les captures restent dues
 
 **Il a répondu « la B » le 5 septembre 2026**, et les quatre points sont écrits :
 « à chiffrer » se voit et se compte, le refus emmène le doigt sur la case, la
@@ -12458,148 +9855,7 @@ d'accent depuis le 31 août — et `rgba(0,0,0,0.035)`, tous deux invisibles sur
 et Sylve. C'est la session du devis qui travaille sur cet écran ; le patron la
 prévient.
 
-## ~~LA BATTERIE NE PEUT PAS ÊTRE VERTE SUR LE POSTE DU PATRON~~ — RÉGLÉ le 4 septembre 2026
-
-**Mesuré le 4 septembre 2026 au soir**, et ce n'est aucun lot : les trois
-dernières étapes de `npm run verifier:avant-livraison` tombent toujours sur sa
-machine. Le script code en dur le mot de passe de la CI —
-`postgresql://postgres:postgres_ci_pw@…` — alors que le rôle `postgres` de son
-Docker répond à `postgres_dev_pw`.
-
-L'enchaînement est trompeur : « Données de démonstration » échoue sur
-`auth_failed`, puis « Suites navigateur » et « Connexion derrière un proxy »
-échouent **faute de jeu de démonstration**, et l'écran de connexion accuse alors
-le produit — *« un service d'Atlas ne répond pas »*.
-
-**Le piège de diagnostic, à ne pas retomber dedans :** `docker exec … psql`
-accepte les DEUX mots de passe (l'authentification locale du conteneur est en
-confiance). Il faut essayer **depuis l'hôte** pour voir l'échec.
-
-- ~~**À faire : rendre l'adresse surchargeable**~~ — **FAIT le 4 septembre au
-  soir.** Les trois adresses se surchargent désormais par l'environnement :
-  `ATLAS_BASE_APP`, `ATLAS_BASE_OWNER`, `ATLAS_BASE_SUPER`. **Le défaut ne bouge
-  pas d'un caractère** — la CI ne pose aucune de ces variables et retombe
-  exactement sur ce qu'elle avait ; une valeur vide retombe sur le défaut elle
-  aussi, sans quoi un `export` malheureux aurait donné une adresse creuse.
-
-  Sur son poste, la batterie se joue donc ainsi, et elle va au bout :
-
-  ```bash
-  export ATLAS_BASE_SUPER="postgresql://postgres:postgres_dev_pw@localhost:5432/atlas_test"
-  npm run verifier:avant-livraison
-  ```
-
-  Éprouvé en jouant le seed par ce chemin : il amorce `atlas_test` au lieu de
-  tomber sur `auth_failed`.
-
-## LE DEVIS — CE QUI RESTE APRÈS LE LOT DU 4 SEPTEMBRE
-
-Le lot est fait (`ARCHITECTURE.md` §256, `docs/lot-devis-le-premier-arret.md`).
-Le refus « à chiffrer » remonte avant la feuille des dates, les neuf couleurs
-écrites en clair suivent la charte, et 299 lignes de champs sont sorties dans
-`ChampsDuDevis.tsx`. Ce qui reste :
-
-- ~~**La planche attend sa lettre**~~ **RÉPONDU LE 4 SEPTEMBRE : « La B ».**
-  La barre collée est codée ; « Choisir la date » tient à 648 px d'une fenêtre
-  de 664, à toute hauteur de lecture. **⚠ « Voir le document » (la A) a été
-  ÉCARTÉ par lui — ne pas le rouvrir.** Le brief du 4 septembre le rangeait dans
-  « déjà tranché » : c'était inexact, et la réponse est venue, et c'est non.
-- ~~**LA BARRE D'ONGLETS COUVRAIT LE BOUTON DU DEVIS**~~ **— réparé le
-  5 septembre 2026. Et les deux mesures qui se contredisaient étaient justes
-  toutes les deux.**
-
-  **L'histoire, en entier, parce qu'elle apprend quelque chose.** Le 4 septembre
-  j'ai annoncé que la barre était revenue sur le devis **et sur les pages
-  publiques du client**, en m'appuyant sur la seule assertion de
-  `test-devis-complet-e2e` (1 au lieu de 0). Le patron a mesuré page par page
-  sur le serveur : aucune barre nulle part. C'est allé au journal en
-  « non reproduit », et j'ai eu tort de conclure sans regarder le produit.
-
-  **Ce que ni lui ni moi ne voyions : la façon d'arriver sur la page.**
-
-  | Le devis ouvert… | La barre |
-  |---|---|
-  | à son adresse, ou en rechargeant | absente — SA mesure, exacte |
-  | en appuyant sur « Je rédige à la main » | présente — LA suite, exacte |
-
-  La décision vivait dans la mise en page RACINE, que Next.js ne rejoue pas sur
-  une navigation de lien. C'était bien ce qui couvrait son bouton d'envoi sur sa
-  capture iPhone du 4 septembre.
-
-  **Ce qui reste vrai de ma faute :** « et sur les pages publiques du client »
-  était faux, et surtout je l'avais déduit d'un contrôle rouge sans regarder
-  l'écran. **Une suite rouge dit qu'une mesure a échoué, jamais laquelle des deux
-  — le produit ou la mesure.** Ici c'était le produit, mais je ne le savais pas
-  en l'écrivant.
-
-  **Ce qui l'a réparé :** la règle est descendue dans `src/lib/ecrans-sans-navigation.ts`,
-  appelée au serveur par `layout.tsx` ET dans le navigateur par `AtlasBottomNav`,
-  qui suit le chemin courant. `ARCHITECTURE.md` §258. Mesuré : par le lien,
-  0 barre, bouton à 652 px d'une fenêtre de 664 — exactement l'écran qu'on
-  obtient à son adresse.
-
-- **Le tableau des lignes et le bloc des totaux sont encore dans l'écran**
-  (1 479 lignes). Les sortir demanderait quinze à vingt paramètres chacun : à
-  ne faire que si un besoin le justifie, pas pour le compte de lignes.
-- **« Atlas prépare toujours votre devis… (96 s) »** — signalé le 1ᵉʳ septembre,
-  jamais reproduit sur un poste de développement. **Pas touché dans ce lot.**
-
-## LA FACTURE — CE QUI RESTE APRÈS LE LOT DU 4 SEPTEMBRE
-
-Le lot est fait (`ARCHITECTURE.md` §255, `docs/facture-impeccable.md`). Quatre
-choses restent, et trois attendent SA réponse :
-
-- ~~**La trace de l'accord sur les travaux supplémentaires**~~ **TRANCHÉ LE
-  4 SEPT. 2026 : « la A »** — aucun champ, aucune pastille, aucune réserve. Le
-  bloc reste celui du 1ᵉʳ septembre. C'est la DEUXIÈME fois qu'il écarte cette
-  question ; ne pas la reposer. Sa réponse au risque est le bon signé sur place
-  (`appli/ts-bon-sur-place.html`), pas un champ de plus sur la facture.
-  Verdict écrit en tête de `appli/ts-la-trace-de-laccord.html`.
-
-  *Sa correction du même soir vaut d'être retenue :* la planche proposait « ou
-  lui renvoyer le devis ». **On ne renvoie pas un devis après coup** — un devis
-  se fait AVANT le travail, et le travail est fait. **Sa forme, elle, était
-  déjà tranchée le 1ᵉʳ septembre** — le brief du 4 se trompait en la rouvrant.
-- ~~**« Envoyer la facture » sous le pli**~~ **TRANCHÉ LE 4 SEPT. 2026 : « on
-  laisse et on descend comme aujourd'hui ».** Le bouton ne bouge pas. Le chiffre
-  juste est **287 px** (951 px pour 664 d'écran), et non 309 — première mesure
-  faussée par un nom de client d'essai qui passait à la ligne.
-  `scripts/capture-facture-impeccable.mts` le remesure à chaque passage.
-
-  **Sa question mérite d'être gardée, parce qu'elle reviendra :** « on ne peut pas
-  resserrer toute la page ? ». Non — le resserrage rend une soixantaine de pixels
-  contre 287 manquants, et 53 ont déjà été pris le 31 août dans ces mêmes
-  espacements. La carte qui pèse (297 px) est celle des totaux, qui a grossi le
-  jour même pour que le total se recompose : la resserrer déferait la correction.
-- ~~**L'allure des documents figée sur la facture émise**~~ **FAIT LE 4 SEPT.
-  2026** — migration 0074, sur sa décision : *« une facture partie ne change plus
-  d'aspect »*. `ARCHITECTURE.md` §255.
-
-- ~~**L'immuabilité d'une facture émise n'a aucun contrôle automatique**~~ **FAIT
-  LE 4 SEPT. 2026 — et j'avais écrit le contraire de la vérité.** La protection
-  tient **dans tous les sens** : par le dépôt, en SQL brut, sur l'aspect comme sur
-  le montant ; hors contexte RLS l'écriture ne touche aucune ligne. Le contrôle
-  existe et sait échouer (trigger désactivé : rouge ; réactivé : vert).
-
-  **Le piège qui m'avait fait conclure l'inverse, et il vaut pour tout le dépôt :**
-  `drizzle` ENVELOPPE l'erreur de PostgreSQL. `Error.message` ne porte que
-  « Failed query: … » ; le texte du trigger vit dans `error.cause`. Un
-  `assert.rejects(fn, /immuable/i)` échoue donc sur une protection qui marche.
-  `scripts/db-tests.ts` y échappe parce qu'il passe par `pg` sans ORM. Lire la
-  chaîne des causes — `refusDe`, dans
-  `scripts/test-facture-reprend-le-devis-db.ts`.
-
-  **Et « aucun contrôle » était faux aussi :** `test-factures.ts` en portait un
-  sur `lignes_facture` (« immuable jusque dans ses lignes »), qui passe parce
-  qu'il n'emploie AUCUN motif — `assert.rejects(fn)` se contente d'une erreur
-  quelconque. Ce qui manquait était la ligne `factures` elle-même : aspect,
-  totaux, et le chemin SQL direct.
-- **Les trois suites navigateur que le brief annonce rouges** — `test-facture-e2e`,
-  `test-tva-au-paiement-e2e`, `test-facture-au-client-e2e` — n'ont pas pu être
-  mesurées dans ce lot : deux autres sessions écrivaient dans le même dossier,
-  et l'arbre ne compilait pas. À rejouer une fois leurs lots posés.
-
-## ~~LA FEUILLE « ENVOYER À … » — SEPT POINTS~~ FAIT LE 4 SEPT. 2026
+## ⏳ LA FEUILLE « ENVOYER À … » (4 septembre 2026) : FAITE ; RESTE LE BOUTON ÉTEINT ÉCRIT EN GRIS
 
 ~~Planche 102, sept défauts trouvés à l'image.~~ **Sa réponse : « 1 à 7 fais-les,
 et le 8 je choisis la B ».** Tout est codé — `ARCHITECTURE.md` §252,
@@ -12614,7 +9870,7 @@ et le 8 je choisis la B ».** Tout est codé — `ARCHITECTURE.md` §252,
 - Le bouton principal **éteint** est écrit en `muted` sur `line` : illisible sur
   les dix-sept écrans qui emploient `PrimaryButton`.
 
-## HUIT SUITES NAVIGATEUR SONT ROUGES SUR CE POSTE, ET LE PRODUIT N'Y EST POUR RIEN (4 sept. 2026)
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] HUIT SUITES NAVIGATEUR SONT ROUGES SUR CE POSTE, ET LE PRODUIT N'Y EST POUR RIEN (4 sept. 2026)
 
 **Elles étaient VINGT-SIX le 10 septembre 2026**, et la cause du bandeau a été
 trouvée puis corrigée le jour même (`ARCHITECTURE.md` §317) : `next start`
@@ -12684,38 +9940,7 @@ s'affiche comme du texte nu au milieu de la liste, et il décrit une version
 périmée de la planche. Trouvé en ajoutant la planche 102 ; laissé en place pour
 ne pas mêler une correction de fusion à un lot de diagnostic.
 
-## ROUGE SUR `main` : le mode d'emploi enseigne « Par SMS », l'écran dit « SMS » (4 sept. 2026)
-
-`test-mode-emploi` échoue sur `main` depuis la planche « A — Épurée » :
-
-```
-nouveau-chantier-saisie : « Par SMS » ne se trouve plus dans
-  src/app/chantiers/nouveau/FormulaireNouveauChantier.tsx
-```
-
-Les deux suites navigateur du même lot ont été adaptées (elles visent
-`data-atlas="canal-sms"`) ; **les fiches du mode d'emploi ne l'ont pas été**. Or
-c'est ce que l'assistant récite au patron : il lui décrira un bouton qui n'existe
-plus, et le contrôle existe précisément pour empêcher ça.
-
-**Qui peut le faire : n'importe quelle session.** Corriger la preuve de la fiche
-`nouveau-chantier-saisie`, pas l'écran — le libellé court est son choix du
-4 septembre.
-
-*(Relevé en jouant la batterie du lot « boutons verts ». Ce lot-là ne touche
-aucun de ces fichiers.)*
-
-## ROUGE SUR `main` : un bouton à coins carrés dans `ChoixCanal` (4 sept. 2026)
-
-`test-boutons-arrondis` échoue sur `ChoixCanal.tsx:84`, `rounded-[2px]`, arrivé
-avec la même planche. Sa règle du 12 août — *« il faut qu'il soit arrondi comme
-tous les autres »* — vaut pour tout ce qui se touche.
-
-**Deux issues, et c'est une question de dessin, pas de code :** rendre la
-capsule ronde, ou déclarer ce cas dans le contrôle avec sa raison. La seconde
-demande son accord, comme pour les flèches.
-
-## « AVANT DE COMMENCER » N'EST PAS ENCORE TOUT À FAIT DANS LA CHARTE (4 sept. 2026)
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] « AVANT DE COMMENCER » N'EST PAS ENCORE TOUT À FAIT DANS LA CHARTE (4 sept. 2026)
 
 L'écran des documents légaux — le tout premier qu'un artisan voit — a été ramené
 sur les jetons le 4 septembre : fond, cartes, liens, liseré et bouton
@@ -12734,29 +9959,7 @@ Il reste trois choses qui ne cassent rien mais qui le distinguent du reste :
 l'écran est court. Ne pas y toucher en revanche sans regarder la capture : il
 n'est atteignable qu'avec un document légal en attente d'acceptation.
 
-## ROUGE SUR `main` : un chantier à date passée est AUSSI au planning (3 sept. 2026)
-
-`test-planning-vers-facture-e2e` échoue, **seule et avec une base fraîche** —
-ce n'est donc ni un dépassement de délai ni un effet de découpe :
-
-```
-❌ date passée : dans les terminés, et nulle part ailleurs
-   attendu : ['termines']
-   obtenu  : ['planning', 'termines']
-```
-
-Un chantier dont la date est passée apparaît dans les DEUX onglets. Soit
-l'écran a changé et le contrôle n'a pas suivi, soit la règle a été cassée —
-et dans ce cas le patron voit au planning un chantier qu'il a terminé.
-
-| | |
-|---|---|
-| **ce n'est pas le lot « page blanche »** | ce lot ne touche AUCUN fichier de `src/`, ni cette suite : le code applicatif est identique à `main`, donc le rouge y est déjà |
-| où regarder | `scripts/test-planning-vers-facture-e2e.ts`, et ce qui range un chantier entre planning et terminés |
-| qui peut trancher | la session qui a touché « Terminés » ou le planning en dernier — `git log -5 -- src/app/termines src/app/planning` |
-| ce que ça coûte de ne rien faire | un rouge permanent dans la batterie, et un rouge permanent s'apprend à être ignoré |
-
-## ~~Le planning : la journée dans le mois~~ — CODÉ le 3 septembre 2026
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] ~~Le planning : la journée dans le mois~~ — CODÉ le 3 septembre 2026
 
 **Sa validation :** *« je valide la maquette que tu as faite pour la page
 planning, code-moi exactement cette maquette pour mon appli ! Ne fais pas de
@@ -12782,48 +9985,7 @@ suite entière défend. La ligne garde son dépliage sur place.
 
 ---
 
-## ~~La refonte de « Ma TVA »~~ — CODÉE le 3 septembre 2026
-
-**Son verdict :** *« je valide cette maquette pour la page Ma TVA, tu peux coder
-exactement ça — pas de pansement, pas d'ajout de code qui ne sert à rien, pas de
-sur couche »*. Détail : `ARCHITECTURE.md` §242 ; verdict point par point :
-`docs/tva-verdict.md`.
-
-**Ce qui reste ouvert, et qui est à LUI :**
-
-- **le retrait d'un achat.** `supprimerAchatAction` existe, est gardée par rôle
-  et éprouvée (`test-roles-capacites-db.ts`) — et **aucun écran ne l'appelle**.
-  Un ticket mal lu ne se retire donc pas. Le dépôt a déjà la pièce qu'il faut
-  (`LigneRetirable` + `TiroirDesRetires`, la réversibilité après plutôt que la
-  confirmation avant). Non fait ici : ce n'était pas dans la maquette validée ;
-- **le rond de la flèche de retour** reste sur `rustTint`, invisible sur Nuit et
-  Sylve. Il vient d'`EnTeteEcran`, partagé par tous les écrans : le corriger
-  ici seul aurait fait diverger la grammaire commune. Le chevron, lui, se voit.
-
----
-## ~~EN ATTENTE DE SA RÉPONSE : la liste de ses clients~~ — CODÉ le 3 septembre 2026
-
-**Son verdict :** *« tu peux coder exactement cette maquette »*. Planche :
-`appli/vos-clients.html`. Détail et pourquoi : `ARCHITECTURE.md` §240 ; verdict
-point par point : `docs/liste-clients-verdict.md`.
-
-**Ce qu'il a tranché en répondant :** le total facturé par client
-(« 2 400,00 € facturés ») quitte la ligne. Deux montants sur une même ligne,
-l'un gris l'autre rouge, se confondent d'un coup d'œil — et depuis l'allègement
-de la fiche le 2 septembre, **ce total ne se lit plus nulle part ailleurs**. Le
-prix lui avait été dit avant.
-
-**Ce que ça a coûté, et c'était bien peu :** `clients.adresse` chargée dans
-`listerFichesClients` (une ligne), `dernierJour` transmis par `page.tsx` (il
-était déjà calculé), et de la mise en forme. Deux règles pures neuves :
-`src/lib/bandes-clients.ts` et `morceauxSurlignes` dans
-`src/lib/recherche-client.ts`.
-
-**Ce qui reste ouvert, et qui n'attend que lui :** rien sur cet écran. S'il
-trouve le lieu trop discret ou les bandes bavardes, les deux se règlent d'une
-ligne — mais ne rien changer sans qu'il le demande.
-
-## ~~EN ATTENTE DE SA RÉPONSE : la matière de la note vocale sur tous les boutons verts~~ — CODÉ le 3 septembre 2026
+## ⏳ LA MATIÈRE DE LA NOTE VOCALE SUR LES BOUTONS VERTS (3 septembre 2026) : CODÉE ; RESTE LE CONTRASTE DES LETTRES, À SA MAIN
 
 Son verdict, après cinq déclinaisons : **la D — le vert du milieu de sa note
 vocale, `#7d9a6d`, à plat**. Codé le même jour par un jeton nommé
@@ -12835,144 +9997,7 @@ vocale, `#7d9a6d`, à plat**. Codé le même jour par un jeton nommé
 S'il trouve le mot pâle en plein soleil, les lettres à l'encre en tiennent 5,46
 sans toucher à sa couleur. **Ne pas le faire sans lui.**
 
-## À FAIRE : la batterie ne peut pas être verte sous Windows (3 sept. 2026)
-
-Trouvé en jouant `npm run verifier:avant-livraison` sur le poste de
-développement Windows : **huit suites échouent pour des raisons de machine, pas
-de code**, et elles échouaient déjà avant le lot du jour.
-
-| Ce qui échoue | La cause |
-|---|---|
-| `test-reglages-gardes`, `test-mise-a-jour-role-db`, `test-actions-gardees-db` | elles comparent des chemins écrits avec des barres obliques à ce que `path.relative` rend ici, avec des barres inverses |
-| `test-fiche-pendant-relance`, `test-port-remesure` | `EPERM` en supprimant un dossier temporaire |
-| une série de suites | `MaxRetriesPerRequestError` : Redis n'écoute pas |
-| suites navigateur, `verifier:connexion` | refusent de tourner tant qu'un serveur occupe le port 3000 — celui du développement |
-
-**Ce que ça coûte tel quel :** on ne peut pas obtenir un vert complet ici, donc
-la règle du §5 (« ne rien demander au patron tant qu'elle n'est pas au vert »)
-ne peut se tenir que par la CI, sous Linux. C'est jouable, mais il faut le
-savoir : un lot livré depuis Windows n'a PAS été éprouvé en entier avant la
-poussée.
-
-| | |
-|---|---|
-| qui peut le faire | une session, sans lui — c'est du code d'outillage |
-| le plus rentable | normaliser les séparateurs dans les trois suites de chemins (`split(path.sep).join("/")`), ce qui en rend trois sur huit |
-| ce qui restera | Redis et le port 3000 : ce sont des services, pas des suites |
-
-## À FAIRE : la CI est rouge sur `main` depuis le 2 septembre — trois suites e2e
-
-**Mis à jour le 5 novembre 2026.** Depuis au moins le 27 octobre, la CI
-tombait plus tôt, sur l'étape des suites base (558/560) : les suites navigateur
-ne tournaient donc plus du tout, et l'état des trois ci-dessous n'est plus
-mesuré. Les deux rouges base (`test-maquettes-hors-production`,
-`test-stockage-banc`) venaient d'un import suffixé que tsx 4.23 rend vide ;
-corrigés, 560/560 en local. **Reste à lire** la course de `ci.yml` qui suit la
-poussée de cette correction sur `main` : si les trois suites e2e y sont encore
-rouges, c'est ce qui reste de cette entrée. Une course lancée à la main sur une
-branche ne compte pas : sans `origin/main`, `test-pas-de-pansement` et les
-suites qui lisent le diff tombent faute d'historique.
-
-Le même soir, la CI de `main` rendait encore 558/560 : deux suites base qui
-ouvrent un navigateur, alors que la CI n'installait Chromium qu'après elles.
-L'installation est passée avant les suites base (`ci.yml`).
-
-**Course suivante (5 novembre, 20 h 57 UTC) : 560/560 base, construction
-verte, 212/213 navigateur.** Les trois suites e2e du tableau ci-dessous
-passent. Reste **`test-anneau-dictee-e2e`**, un seul cas : « l'avion est à
-44.0 px du micro ». **NON REPRODUIT ici**, ni seule, ni derrière les 13 suites
-qui la précèdent en CI (14/14). La cause n'est pas trouvée, et rien ne dit
-encore si son écran a un défaut. Le rouge écrit désormais les deux boîtes et le
-texte de l'anneau : lire la prochaine course de `ci.yml` avant de corriger.
-
-**TROUVÉ le soir même.** La course suivante a écrit les boîtes : disque à
-`y 441.84`, micro à `y 485.84`, même texte. La fiche fait 709 px pour une
-fenêtre de 664 : Playwright, en réessayant un appui sur un bouton qui s'anime
-encore, fait défiler la page de 44 px, et `boundingBox()` est relatif à la
-fenêtre. Reproduit ici au chiffre près en faisant défiler de 44 px. La suite
-mesure désormais dans la page ; elle reste rouge contre un disque vraiment
-décalé (30 px, éprouvé). L'écran du patron n'avait rien. **Reste à lire** la
-course de `ci.yml` qui suit : si elle est verte, barrer cette entrée.
-
-**Course suivante (6 novembre, 0 h 16 UTC) : le cas des 44 px passe.** Un
-autre cas de la même suite tombe : « un appui dicte, l'avion envoie »,
-`All promises were rejected` (ni la préparation ne s'annonce, ni le devis ne
-s'ouvre en 60 s). Il passait aux trois autres courses lues (1732, 1739, 1757) :
-une sur quatre. **NON REPRODUIT ici, cause inconnue** ; ne pas le classer
-capricieux sans l'avoir compris (`ARCHITECTURE.md` §353). Son rouge dit
-désormais l'adresse et ce que montre l'anneau : lire la course suivante.
-
-**Ce n'est pas le lot des boutons verts, et c'est MESURÉ, pas supposé.** Les
-mêmes trois suites échouent sur la CI de `main` (course 33753872485, arbre sans
-une ligne de mon code) et sur celle de la branche (33762884903) — la comparaison
-des deux journaux ne fait apparaître AUCUN échec neuf. La commande qui le
-refait, sur les deux courses puis `comm -13` entre les deux listes :
-
-```bash
-gh run view <course> --log-failed | grep "a échoué (code"
-```
-
-| La suite | Ce que dit son rouge |
-|---|---|
-| `test-facture-e2e` | « le chantier réalisé apparaît dans l'onglet Terminés, et mène à sa facture » |
-| `test-lecons-prix-e2e` | « Le prix 1400 n'est arrivé sur AUCUNE ligne du chantier — lues : ["0.00"] » |
-| `test-planning-vers-facture-e2e` | « date passée : dans les terminés, et nulle part ailleurs » |
-
-Les huit dernières courses de `ci.yml` sont rouges, la plus ancienne remontant à
-`9edfe4b9` (2 septembre). **Personne ne l'a signalé depuis**, et c'est le vrai
-coût : une CI rouge en permanence cesse d'être lue, et le jour où un lot casse
-quelque chose, plus rien ne le dit.
-
-| | |
-|---|---|
-| qui peut le faire | une session, sans lui |
-| par où commencer | les trois messages ci-dessus désignent le même coin — le passage du chantier réalisé à sa facture ; il est probable qu'une seule cause les tienne toutes les trois |
-| ce qu'il ne faut PAS faire | les rejouer pour voir : elles sont rouges depuis huit courses, ce n'est pas de l'intermittence |
-## ~~NON REPRODUIT : rien ne servait sur son port~~ — TROUVÉ le 2 septembre 2026, au soir
-
-Sa plainte : *« l'appli ne démarre pas, page blanche »*. Sa fiche, à 18 h 55
-UTC, portait un état que le dessin du banc interdit :
-
-| Ce que la fiche mesurait | Ce que le banc promet |
-|---|---|
-| construction en cours | oui, c'est normal |
-| `Code SERVI : ddf69f2` | donc `.next-batie` existe et est utilisable |
-| **rien sur le port 3000** | **la version d'avant DEVAIT servir pendant ce temps** |
-
-Depuis le 31 août (`relais-version-batie.mjs`), `banc.mjs` lance le serveur sur
-la version bâtie **avant** de bâtir la neuve. Une version bâtie existait. Elle
-n'a pas pris le port, et l'on ne sait pas pourquoi.
-
-**RÉSOLU LE SOIR MÊME.** Son journal, lu depuis son espace, portait la réponse :
-`npm ci` effaçait `node_modules` pendant qu'un banc y tenait des fichiers
-ouverts, laissait l'arbre amputé, et `next` disparaissait. Cause, correction et
-preuves : `ARCHITECTURE.md` §238. Ce qui suit décrit l'état d'AVANT cette
-découverte, et se lit comme tel.
-
-| | |
-|---|---|
-| où est la réponse | son `/tmp/essai.log`, et nulle part ailleurs |
-| ce qu'il faut y chercher | ce qu'a écrit `next start` juste après « Atlas répond déjà, sur la version rapide PRÉCÉDENTE » |
-| qui peut le lire | l'agent, dans une session lancée depuis son espace (`claude`) |
-| ce que ça coûte de ne pas le faire | la panne reviendra, et la fiche la nommera sans dire d'où elle vient |
-
-### Ce que TROIS fiches d'affilée ont établi, et qui désigne la vraie lacune
-
-Relevés le 2 septembre, sur le même allumage de 18 h 40 :
-
-| Heure | Construction | Échec enregistré | Serveur |
-|---|---|---|---|
-| 18 h 55 | **en cours** | aucun | rien sur le port |
-| 19 h 10 | aucune | **aucun** | rien sur le port |
-| 19 h 25 | aucune | **aucun** | rien sur le port |
-
-Quarante-cinq minutes, et **rien n'a jamais servi**. Le veilleur relance un banc
-toutes les quinze secondes ; le banc meurt ; on recommence. Et **aucune trace
-n'est écrite nulle part** : `banc.mjs` ne dépose son témoin d'échec que lorsque
-`next build` rend un code non nul. Quand c'est le SERVEUR qui meurt, le script
-sort avec lui (`surSortie`), en silence.
-
-### LA LACUNE À COMBLER, ET ELLE SE DÉCIDE AVANT DE CODER
+## LA LACUNE À COMBLER, ET ELLE SE DÉCIDE AVANT DE CODER
 
 **Un défaut muet se rend bavard AVANT d'être corrigé** (`AGENTS.md`). Ici, la
 mort du serveur ne laisse de trace que dans `/tmp/essai.log` — que le patron ne
@@ -13011,11 +10036,6 @@ ainsi ? »* **Rien n'a été changé sans lui** — c'est sa demande qu'on touch
 | où c'est écrit | `src/app/termines/ListeTermines.tsx`, `data-atlas="compte-du-mois"` |
 | ce que ça coûte s'il ne répond pas | rien ne casse ; on continue de lire deux portées différentes à trois centimètres l'une de l'autre |
 
-## ~~Déplacer une ligne d'une TVA à l'autre~~ — FAIT le 1ᵉʳ septembre 2026
-
-Il a choisi l'appui long, et c'est codé. Le sous-total HT par catégorie est
-gardé, à sa demande.
-
 ## `test-aucun-texte-coupe-e2e` EST ROUGE SUR `main` — pas un lot (1ᵉʳ sept. 2026)
 
 Son message le dit lui-même : *« aucun devis non envoyé en base. Ce contrôle ne
@@ -13032,7 +10052,7 @@ en faisant créer à la suite le devis dont elle a besoin plutôt que d'en atten
 un du jeu de démonstration (`CLAUDE.md` §5 bis : un contrôle ne doit pas réclamer
 ce qu'un autre a fait disparaître).
 
-## SA NOTE VOCALE N'ATTEINT PAS LE DEVIS — l'impasse est fermée (3 sept. 2026)
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] SA NOTE VOCALE N'ATTEINT PAS LE DEVIS — l'impasse est fermée (3 sept. 2026)
 
 Sa capture : « Atlas prépare toujours votre devis… (96 s) », et rien ne vient.
 
@@ -13057,46 +10077,7 @@ reproduite ici. Le parcours passe au vert sur un poste de développement.
 l'état au lieu de compter. À défaut, le journal de son espace porte déjà
 « Devis depuis dictée : la chaîne a échoué ».
 
-## ~~IL RESTE 53 px DE TROP SUR L'ÉCRAN DU CLIENT~~ — CLOS le 4 sept. 2026
-
-**Sa troisième voie :** *« il y a pas moyen de garder aujourd'hui mais de
-resserrer le texte ? »*. Oui — et les 53 px sont venus des espacements, sans
-qu'un seul mot soit retiré. L'écran tient dans tous ses états, y compris avec
-la case de rétractation (`ARCHITECTURE.md` §250).
-
-**Ce qui reste vrai, et qui n'est pas une tâche mais un avertissement :** il ne
-reste plus un pixel de marge. Le contrôle éprouve le pire cas ; s'il rougit
-après un ajout ici, il ne se trompe pas.
-
-## ~~SA PAGE SUIT-ELLE LES COULEURS DE SON DEVIS ?~~ — TRANCHÉ le 4 sept. 2026
-
-La seconde question de la planche, restée ouverte quand il a répondu à la
-première :
-https://florianmarrins0978-svg.github.io/Atlas-app/ecran-de-son-client.html
-
-**Sa réponse : *« non, garde les couleurs d'origine »*.**
-
-La page du client garde ses couleurs écrites en clair et ne suit pas l'allure
-des documents. Les deux identités cohabitent, et c'est assumé.
-
-**À ne pas rouvrir.** Brancher cette page sur `couleursDocument` « pour faire
-propre » défairait un arbitrage rendu planche en main (`ARCHITECTURE.md` §248).
-
-## `monter-base-locale.sh` N'EXPORTE PAS `REDIS_URL` — et ça coûte une heure (1ᵉʳ sept. 2026)
-
-Le script démarre Redis mais laisse `REDIS_URL` vide. Or `CLAUDE.md` §5 la liste
-parmi les variables nécessaires, et sans elle le limiteur de connexion vit en
-mémoire : **toutes les suites navigateur tombent à partir de la deuxième**, sur
-un « dépassement de délai » à la connexion qui accuse le formulaire alors qu'il
-va très bien. `run-e2e-tests.ts` sait pourtant le dire — mais seulement quand on
-l'appelle directement, pas à travers `verifier:avant-livraison`.
-
-**Qui peut le faire :** une session, en deux lignes — poser
-`export REDIS_URL=redis://localhost:6379` dans `monter-base-locale.sh`, et faire
-remonter la garde de `run-e2e-tests.ts` dans `verifier-avant-livraison.ts` pour
-qu'elle parle aussi en batterie.
-
-## LA BATTERIE E2E COMPLÈTE NE TIENT PAS DANS LE CONTENEUR (1ᵉʳ sept. 2026)
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] LA BATTERIE E2E COMPLÈTE NE TIENT PAS DANS LE CONTENEUR (1ᵉʳ sept. 2026)
 
 Le serveur s'arrête vers la troisième suite navigateur — le journal noyau dit
 « out of memory », et le runner le signale lui-même en proposant de rejouer par
@@ -13105,7 +10086,7 @@ groupes. Les suites passent toutes une par une ou par cinq.
 Ce n'est donc **pas** un rouge du produit, mais on ne peut pas rendre un vert de
 batterie complète depuis ici. À jouer sur un espace plus large, ou en CI.
 
-## ACCORDÉ : supprimer la fiche du chantier — en attente de sa photo (1er sept. 2026)
+## ⏳ LA FICHE DU CHANTIER (1er septembre 2026) : RETIRÉE LE 4 SEPTEMBRE ; RESTE SA QUESTION SUR LA PORTE VERS LE CLIENT
 
 *« On peut supprimer cette page, et je vais te montrer où emmener le bouton
 Créer la facture. »* Il a tranché ; ce qui manque est **l'endroit du bouton**,
@@ -13178,64 +10159,9 @@ d'ouvrir ce qu'Atlas sait du client — ou la liste des clients suffit ?*
 Le glissement à l'iPhone a été dessiné puis **jeté** : il pousse la ligne
 entière, donc le nom du chantier sort de l'écran.
 
-## CINQ SUITES SONT ROUGES SUR `main` — ce n'est aucun lot en cours (31 août 2026)
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] EN ATTENTE DE SA RÉPONSE : l'aplatissement de la touche d'envoi (31 août 2026)
 
-Mesuré en rejouant les mêmes six suites sur `f208e68` (l'état de `main` ce
-soir-là) puis sur une branche : **cinq échouent des deux côtés, à l'identique**.
-
-| La suite | Ce qu'elle dit |
-|---|---|
-| `test-facture-e2e.ts` | « la facture réglée ne figure pas au relevé » |
-| `test-tva-au-paiement-e2e.ts` | le relevé reste à 0 quand une facture passe à PAYÉE (4 cas) |
-| `test-planning-vers-facture-e2e.ts` | la confirmation ne porte pas la facture au relevé |
-| `test-facture-au-client-e2e.ts` | « Envoyer le devis » reste désactivé |
-| `test-envoi-client-e2e.ts` | le canal déduit de la seule coordonnée renseignée |
-
-Les quatre premières tournent autour du **relevé de TVA** : une seule cause,
-probablement. Personne ne peut livrer au vert tant qu'elles rougissent, et une
-session qui les découvre les impute à son propre lot — c'est ce qui vient
-d'arriver.
-
-## `test-madame-lucie-e2e.ts` rougit une fois sur deux, et la cause est trouvée
-
-Elle compte les lignes du devis **avant** le clic et exige zéro. Or l'accueil
-pose un `<Link>` vers `/chantiers/<id>/devis-complet` (`lienDeReprise`), et
-**Next.js le préextrait** : le serveur rend alors la page, qui prépare le devis
-(`devisAPreparer`, dans `src/app/chantiers/[id]/devis-complet/page.tsx`). Les lignes existent avant qu'il
-touche quoi que ce soit — sans qu'il ait rien touché, justement.
-
-Ce n'est pas une lenteur : c'est une course entre la préextraction et le clic.
-Le contrôle vise juste (« il n'a appuyé sur rien ») mais le mesure par un état
-que le navigateur peut fabriquer tout seul. À reprendre par quelqu'un qui
-touche ce domaine — vérifié rouge et vert sur la même branche, deux fois
-chacun.
-
-## EN ATTENTE DE SA RÉPONSE : l'aplatissement de la touche d'envoi (31 août 2026)
-
-## `test-facture-e2e` ROUGIT LES PREMIERS JOURS D'UN MOIS — pas d'un lot (1ᵉʳ sept. 2026)
-
-Cas *« le chantier réalisé apparaît dans l'onglet Terminés »*, qui rend **« le
-chantier n'apparaît pas »**. **Vérifié sur `origin/main` tel quel** (commit
-`f03e112`, sans aucun lot), en rejouant le même groupe de six : il tombe
-pareil. Vert joué seul.
-
-**Le mécanisme, et il n'est pas dans le produit.** La suite pose son chantier à
-`CURRENT_DATE - 3`. Le 1ᵉʳ septembre, cela le range en **août** — pendant que
-les suites d'à côté, dans le même groupe, laissent des chantiers datés de
-**septembre**. « Terminés » s'ouvre alors sur septembre (le mois le plus récent
-qui porte quelque chose, `bornesDuFeuilletage`), et le chantier d'août est
-derrière la flèche ‹. Le 31 août, les deux tombaient dans le même mois : la
-suite était verte.
-
-**Ce n'est donc pas l'écran qui a un défaut, c'est la suite qui suppose que
-« il y a trois jours » et « aujourd'hui » sont le même mois.** Le remède, quand
-quelqu'un la reprendra : viser la ligne par son lien
-(`a[href="/chantiers/…/facture"]`) **depuis l'onglet « À facturer »**, qui
-ignore délibérément le mois affiché — la seconde moitié du cas le fait déjà.
-Ne pas « corriger » l'écran : son ouverture sur le mois le plus récent est une
-demande du patron du 22 août.
-
-## ~~La date du chantier dans « Terminés »~~ — FAIT le 31 août 2026
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] ~~La date du chantier dans « Terminés »~~ — FAIT le 31 août 2026
 
 Sa demande du 31 août — *« changer le bouton FACTURER en À FACTURER, et à côté du
 nom du client inscrire la date à laquelle le chantier a été réalisé »*, puis,
@@ -13322,7 +10248,7 @@ porte (le point ci-dessous), et l'écran ne peut plus rien en dire.
 facture est déjà préparée, ou garder le geste et ranger ces chantiers au mois
 de leur facture. Rien n'est codé.
 
-## ~~Un chantier terminé SANS DATE n'appartient à aucun mois~~ — CODÉ LE 21 SEPTEMBRE 2026
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] ~~Un chantier terminé SANS DATE n'appartient à aucun mois~~ — CODÉ LE 21 SEPTEMBRE 2026
 
 *« Pq Julien n'a pas de date ? »*, devant deux rangées « À FACTURER » dont la
 deuxième ligne est vide.
@@ -13363,7 +10289,7 @@ planning NI facture n'a toujours aucune date — il n'existe qu'en théorie
 (`termine_at` ne s'écrit qu'avec une facture), et la rangée reste muette plutôt
 que d'inventer.
 
-## EN ATTENTE DE SA DÉCISION : les travaux supplémentaires sur la facture (31 août 2026)
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] EN ATTENTE DE SA DÉCISION : les travaux supplémentaires sur la facture (31 août 2026)
 
 **Son constat :** *« si on effectue des travaux en plus chez un client, on n'a
 aucun moyen de rajouter les TS sur la facture »*. Il est juste : la facture
@@ -13478,7 +10404,7 @@ facture déjà en brouillon **sans regarder si un devis plus récent existe**
 jamais la facture, et rien ne le dit à l'écran. *Lu dans le code, non rejoué à
 l'écran.*
 
-## ~~L'allure de la dictée~~ — TRANCHÉ ET CODÉ le 31 août 2026
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] ~~L'allure de la dictée~~ — TRANCHÉ ET CODÉ le 31 août 2026
 
 > **Remplacée le 1er novembre 2026 par la dictée B** (§535), son choix sur `appli/soignee/chantier.html` : la ligne et `.atlas-ligne-dictee` n'existent plus.
 
@@ -13514,29 +10440,7 @@ elles choisissent des dates relatives à aujourd'hui et tombent quand le mois se
 termine. Personne ne l'a encore fait ; le premier qui repasse un 30 ou un 31 le
 repaiera.
 
-## LES BOUTONS PLEINS : fait (31 août 2026)
-
-**Ses réponses sont acquises :** couleur **#29382F**, force **discret**,
-**Origine seule**. Rien à lui redemander.
-
-**Fait :** la classe `.atlas-plein` (`globals.css`), la variable
-`--atlas-plein-fond` ecrite pour Origine seule (`chartes.ts`), les trois pieces
-partagees, puis les **38 autres boutons** de 25 fichiers et les deux notes
-vocales (`AnneauNoteVocale`, un seul composant pour les deux ecrans).
-
-**Ce qui a ete ECARTE volontairement**, et qu'il ne faut pas « corriger » un
-jour en croyant bien faire : huit emplois du meme vert qui ne sont pas des
-boutons — pastilles clignotantes, barres de progression, fonds pales
-(`colors.rustTint`). Ni les capsules creuses. Ni `src/app/design/*`, hors
-produit.
-
-**Si un bouton plein est ajoute plus tard**, il lui faut la classe : sans elle
-il gardera l'ancien vert et n'aura aucun geste, et cela ne se verra qu'a
-l'usage.
-
----
-
-## EN ATTENTE DE SA RÉPONSE : la force du geste des boutons (31 août 2026)
+## ⏳ LA FORCE DU GESTE DES BOUTONS (31 août 2026) : RÉPONDUE ; RESTE LA VIBRATION SUR IPHONE
 
 Sa demande du 31 août — une mini vibration à l'appui, et le bouton qui s'enfonce
 en s'éclaircissant. **Rien n'est codé, et rien ne doit l'être avant sa réponse**
@@ -13612,67 +10516,7 @@ ailleurs — jamais en gris sous le bouton.
 
 ---
 
-## ✅ ~~UNE RÉPONSE ATTENDUE — le réglage et le planning, planche 99~~ — RÉPONDUE ET CODÉE (31 août 2026)
-
-Sa demande : *« écrit deux chantiers par jour, planning complet, et met le petit
-carré vert foncé avec écrit "complet" du planning »* — et, devant la planche 98 :
-*« c'est sur cette page que doit se faire la modification »*, l'écran **Réglages**.
-
-**Sa réponse, le jour même : la A.** L'écran porte « 2 chantiers par jour.
-Planning ▪ complet. » — `src/app/reglages/VosEquipes.tsx`, avec le carré pris
-dans `fondDeLEtat` et le mot dans `MOT_ETAT` (`src/lib/planning-jour.ts`, table
-neuve que la légende du calendrier lit désormais aussi).
-
-La planche garde B et C : elles restent le chemin, si l'échelle lui manque un
-jour.
-
----
-
-## UNE RÉPONSE ATTENDUE — le jour proposé, planche 98 (31 août 2026)
-
-**Née d'une mauvaise lecture de sa demande** — voir juste au-dessus. La
-question reste réelle, mais il ne l'a pas posée : ne pas la relancer.
-
-Sa remarque : *« écrit deux chantiers par jour, planning complet, et met le
-petit carré vert foncé avec écrit "complet" du planning »*. Un jour PROPOSÉ au
-client se peint aujourd'hui du vert que la légende appelle COMPLET, et l'aplat
-recouvre les deux barres de charge (`src/components/atlas/MoisCharge.tsx` :
-`fondDeLEtat("plein")` et `retenus.has(jour)` valent tous deux `colors.rust`).
-
-`appli/jour-propose-pas-complet.html` lui pose la question : **le point** ou
-**la pastille**. Le liseré a été écarté — il se confond avec la case touchée.
-
-**Rien n'est codé** : sa consigne était *« ne code rien, fais-moi un visuel »*.
-Quand il aura répondu, la marque se pose dans `MoisCharge` (la case retenue) et
-dans `Legende` (un cinquième repère, rond), et rien d'autre : le calcul de la
-charge ne bouge pas.
----
-
-## ✅ LE « 16.3.3 » EST EXPLIQUÉ — c'était `npx`, pas une dérive (31 août 2026)
-
-Ce document portait depuis le 29 août : *« reste inexpliqué : comment ses
-`node_modules` ont dérivé »*. **Ils n'ont jamais dérivé.**
-
-`node_modules/next` MANQUAIT, et `npx next build` télécharge alors la dernière
-version publiée pour la lancer — d'où un 16.3.3 sur un projet qui épingle
-16.3.2. Reproduit à l'identique en écartant le paquet. Corrigé aux trois
-endroits : `ARCHITECTURE.md` §219.
-
-**Ce qui reste ouvert, et c'est la vraie question :** POURQUOI
-`node_modules/next` disparaît de son espace. Trois suspects, aucun mesuré — une
-mise en veille pendant un `npm install`, un `npm install` concurrent (le banc et
-le veilleur), un disque plein à un moment (21 Go libres au moment de l'échec,
-donc peu probable). Le banc répare désormais la conséquence à chaque démarrage ;
-il n'empêche pas la cause.
-
-**Comment le trancher quand cela se reproduira :** le journal du banc
-(`/tmp/essai.log`) porte maintenant « next ABSENT alors que le projet exige
-16.3.2 » avec son heure. La rapprocher de l'heure du dernier `npm install` et de
-la dernière mise en veille répond sans rien demander au patron.
-
----
-
-## ~~LE PLANNING GARDE-T-IL LES JOURS PASSÉS~~ — fait le 31 août 2026
+## ⏳ LE PLANNING GARDE LES JOURS PASSÉS (31 août 2026) : FAIT ; RESTE UN CALCUL EN DOUBLE AVEC `useOccupation`
 
 ~~Sa demande : « il faut qu'il les garde en mémoire au moins sur une année ».~~
 
@@ -13690,43 +10534,7 @@ changement de comportement — mais la dette est là, et elle porte un vrai risq
 
 ---
 
-## ⚠ LES SUITES NAVIGATEUR FLOTTENT CONTRE LA VERSION BÂTIE (8 septembre 2026)
-
-**Le mur de mémoire est tombé** — les 133 suites vont jusqu'au bout, serveur à
-236-451 Mo au lieu de 13 200, et 14,6 Go libres du début à la fin. C'était le
-point ; il est acquis.
-
-**Ce qui reste : le jeu des rouges CHANGE d'une course à l'autre.**
-
-| Course | Rouges |
-|---|---|
-| première | 19 sur 133 |
-| seconde, même code | 21 — et pas les mêmes |
-
-Sept d'entre eux étaient déjà rouges avant la bascule. Trois écrivaient le port
-3000 en dur et sont **corrigés**. Un est le travail en vol d'une autre session
-(le prénom séparé du nom). Le reste flotte : `bandeau-banc`, `cases-reglables`,
-`connexion-figee`, `face-id`, `grille-prix`, `pas-la-ce-jour`,
-`reduction-devis`, `retour-messagerie` rougissent dans une course et passent
-dans l'autre, à code identique.
-
-**La piste, et elle n'est pas mesurée** : la version bâtie répond beaucoup plus
-vite que le serveur de développement. Les attentes écrites pour un serveur qui
-compilait à la demande peuvent maintenant courir après un écran déjà rendu — ce
-sont des attentes de temps, pas d'état.
-
-**Ce qui est interdit ici, et il faut l'écrire avant que quelqu'un y pense :**
-rejouer automatiquement une suite rouge pour obtenir du vert. Un rejeu qui
-masque un flottement masquera aussi le vrai défaut du lendemain
-(`CLAUDE.md` §4 quater).
-
-**Par où commencer** : prendre une des huit, la jouer dix fois seule contre la
-version bâtie, et regarder si elle flotte encore. Si oui, c'est son attente
-qu'il faut viser — `waitForURL`/`textContent` remplacés par une attente d'ÉTAT.
-
----
-
-## ✅ ~~LA CI TUE SON RUNNER~~ — **trouvé et corrigé le 8 septembre 2026**
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] ✅ ~~LA CI TUE SON RUNNER~~ — **trouvé et corrigé le 8 septembre 2026**
 
 **C'était la mémoire, et il a fallu quatre morts pour le prouver.** Le relevé
 posé dans le journal de la CI (une ligne toutes les dix secondes, parce qu'un
@@ -13766,28 +10574,7 @@ par le chemin de production).
 
 ---
 
-## ✅ ~~LA DETTE DE STRUCTURE : `disponibilites.ts` au mauvais étage~~ — **réglée le 8 septembre 2026**
-
-Relevée en posant sa règle « pas de spaghettis » (`CLAUDE.md` §4 sexies), et
-corrigée dans la foulée sur son accord : *« oui fais-le »*.
-
-**Ce n'était pas un mélange, c'était un mauvais rangement** — et le regarder de
-près l'a montré : `disponibilites.ts` ne portait **aucune** requête, aucune
-fonction `async`, rien que des calculs. Il était pourtant sous `src/server/`,
-si bien que six fichiers d'étages inférieurs remontaient l'y chercher.
-
-**Le fichier a été déplacé dans `src/lib/`**, et ses 39 imports réécrits. Aucun
-comportement ne change : c'est le même code, au bon étage.
-`scripts/test-couches.ts` porte désormais une dette **vide**.
-
-**Et le déménagement a révélé un trou dans le contrôle lui-même** : deux
-fichiers de `lib` remontaient par un chemin relatif (`../server/…`) que le motif
-ne visait pas — il ne cherchait que `@/server/…`. Une règle qui ne tient qu'une
-écriture sur deux ne tient rien ; le contrôle vise maintenant les deux.
-
----
-
-## ✅ ~~LA PORTE : A, B OU C ?~~ — **tranché le 8 septembre 2026 : ni l'un ni l'autre**
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] ✅ ~~LA PORTE : A, B OU C ?~~ — **tranché le 8 septembre 2026 : ni l'un ni l'autre**
 
 Sa réponse, et elle est nette : *« j'ai déjà choisi, c'était la deuxième
 maquette, la porte en plein air »*.
@@ -13831,7 +10618,7 @@ sans rien demander au patron.
 
 ---
 
-## ✅ LA NOTE VOCALE EST CODÉE — ses trois choix, dans l'application (30 août 2026)
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] ✅ LA NOTE VOCALE EST CODÉE — ses trois choix, dans l'application (30 août 2026)
 
 *« Très bien, code exactement ça ! Réfère-toi à cette page une fois que tu auras
 fini pour être sûr que tu n'as rien oublié. »*
@@ -13877,7 +10664,7 @@ le chemin, et la troisième est la référence du code.
 Le rapport complet est dans `docs/cloture-avant-premier-artisan.md`. Il ne reste
 que ceci.
 
-### 0. Le modèle des rôles est FIGÉ — ce qui en découle
+### [tri du 26 décembre 2026 : réglé, sauf un reste à relire] 0. Le modèle des rôles est FIGÉ — ce qui en découle
 
 **Lot du 30 août 2026**, `docs/modele-des-roles.md`. Quatre rôles : patron,
 facturation, commercial, salarié. Rien ne reste à coder ; deux points sont
@@ -13894,54 +10681,6 @@ seulement à savoir avant le déploiement.
   la note qui existait déjà plus bas dans ce fichier, et ce lot ne l'a pas
   élargie — la facturation n'y a pas accès non plus.
 
-### ~~1. LA DÉCISION DU PATRON — un salarié peut-il supprimer un chantier ?~~
-
-**~~TRANCHÉE LE 30 AOÛT 2026, et plus largement que la question :~~**
-
-> ~~*« Un salarié peut uniquement CONSULTER son planning. Il ne doit pouvoir
-> effectuer AUCUNE modification depuis le planning. »*~~
-
-~~Ni supprimer, ni poser, ni déplacer, ni déplanifier, ni annoter, ni changer
-d'équipe. La règle vit dans `peutModifierLePlanning` (`src/lib/acces-roles.ts`),
-la garde dans `exigerEcritureSurLePlanning` (`src/server/garde-action.ts`), et
-elle ouvre les six actions d'écriture du planning — avant la portée.~~
-
-~~Le périmètre de LECTURE n'a pas bougé : il voit toujours ce que sa portée lui
-montre, et il garde sa feuille de chantier sans montants.
-Rapport : `docs/salarie-planning-lecture-seule.md`.~~
-
-~~**Et la question laissée ouverte a été tranchée le même jour** : *« le
-commercial garde-t-il le droit d'écrire sur le planning ? »* — **oui**. Le droit
-est confirmé, plus seulement laissé en place (`ARCHITECTURE.md` §208).~~
-
-### 2. L'infrastructure, et elle seule
-
-Tout est écrit pas à pas dans `docs/DEPLOIEMENT-PURGE.md`.
-
-- **Bloquant** : brancher le planificateur de purge (un *Serverless Job*
-  Scaleway avec déclencheur *cron*, `curl --fail`), et poser la sonde sur
-  `/api/health/purge` ;
-- **Bloquant** : `ATLAS_URL_PUBLIQUE` — l'application refuse désormais de
-  démarrer sans elle en production ;
-- **Recommandé** : `ATLAS_PROXY_SAUTS`, `ATLAS_RP_ID`, `AUTH_URL`, et la
-  rétention des journaux à poser chez Scaleway.
-
-### 3. Deux durées qui décrivent ce qui n'existe pas
-
-- ~~`RETENTION.compteFermeJours`~~ **codé le 5 novembre 2026** (`lot/fermeture-compte`), la constante a déménagé dans `src/lib/fermeture-compte.ts`. Texte d'origine : **il n'y a aucun chemin de fermeture de compte**
-  dans le produit : ni écran, ni fonction. Soit on écrit le chemin, soit on
-  retire la durée. Elle est marquée comme telle dans le code en attendant ;
-- le **lien d'un compte rendu d'entretien n'expire jamais**, alors que celui d'un
-  devis expire à 45 jours et celui d'une facture à 60.
-
-### 4. Ce que l'effacement d'un client oublie encore
-
-Inchangé depuis l'audit : le compte rendu d'entretien survit avec le nom figé du
-client, les PDF de devis restent dans le stockage, les jetons de facture ne sont
-pas retirés, et la photo d'un ticket supprimé n'est jamais mise en file. Un
-contrôle qui balaie les colonnes `jeton` et les clés de stockage après un
-effacement vaudrait mieux qu'une énumération table par table.
-
 ### 5. IA — ce qui n'a pas pu être éprouvé ici
 
 Les corrections d'invite sont **structurelles et déterministes**, et testées
@@ -13956,23 +10695,6 @@ extractions qui en résulte, se vérifient sur l'espace du patron —
 
 Le détail complet est dans `docs/audit-securite-final.md`. Ce qui suit est ce
 qui reste à FAIRE, par ordre de gravité.
-
-### 1. BLOQUANT — la purge n'est appelée par personne
-
-`/api/cron/purge-fichiers` existe et fonctionne. **Rien ne l'appelle** : ni
-`vercel.json`, ni aucun `schedule:` de `.github/workflows/`. Tant que c'est le
-cas, aucun audio de dictée n'est jamais effacé, aucune photo de diagnostic
-échue, aucun fichier en attente — et toutes les durées annoncées dans
-`docs/RGPD.md` sont des promesses vides.
-
-**Personne ne s'en apercevrait**, et c'est le pire : la purge « marche » quand
-on l'appelle. Il faut donc les deux :
-
-1. un `schedule:` qui appelle la route avec son secret — le dépôt sait déjà le
-   faire (`adresses.yml`, `itineraire.yml`) ;
-2. **une sonde qui rougit** : la date de la dernière purge réussie, et une
-   anomalie au-delà de 48 h. Sans elle, le planificateur se débranchera un jour
-   sans bruit — c'est exactement la fiche figée de `CLAUDE.md` §1 bis.
 
 ### 2. Ce que l'effacement d'un client oublie
 
@@ -13996,32 +10718,13 @@ table à la main** — un contrôle qui balaie les colonnes `jeton` et les colon
 de clé de stockage après un effacement vaut mieux qu'une énumération qui
 s'oubliera à la prochaine table.
 
-### 3. L'export d'un client se dit exhaustif et ne l'est pas
+### 3. L'export d'un client se dit exhaustif, ne l'est pas, et aucun écran ne l'appelle
 
 Le commentaire promet l'exhaustivité — c'est lui qui rend le trou invisible.
 Manquent : passages d'entretien, factures et paiements, précisions de chantier,
 diagnostics et leurs photos, envois. Remplacer la promesse par un contrôle qui
 la tient : le même patron que pour l'export d'entreprise, qui avait déjà réclamé
 `achats_tva` avant qu'on y pense.
-
-### 4. IA — trois constats réels, non corrigés faute de pouvoir les éprouver ici
-
-Cet environnement n'a **aucune clé d'IA** (`CLAUDE.md` §1 ter). Livrer un
-remaniement d'invite non éprouvé serait exactement ce que le dépôt interdit.
-
-- **du contenu appris entre dans la consigne système** — corrections passées et
-  libellés de lignes de devis, recopiés dans la position de plus haute autorité.
-  Un libellé rédigé comme une instruction en devient une. À sortir vers un
-  message utilisateur encadré, et à tronquer ;
-- **le patron approuve un texte, et c'est une autre donnée qui s'écrit** :
-  l'écran affiche la `description` du modèle, l'application lit `donnees`, et
-  rien ne confronte les deux. La description doit se **recomposer** côté
-  serveur — mais cela change ce qu'il voit, donc **maquette d'abord**
-  (`CLAUDE.md` §3 bis) ;
-- **un prix venu du modèle est écrit sans borne de vraisemblance.** La base
-  refuse les négatifs, pas 99 999 999,99 €. La lecture d'un ticket de caisse
-  valide déjà ses montants ; le chemin qui écrit vraiment un prix sur un devis
-  en fait moins. Le seuil est un arbitrage métier.
 
 ### 5. Défense en profondeur, quand il y aura le temps
 
@@ -14039,31 +10742,6 @@ remaniement d'invite non éprouvé serait exactement ce que le dépôt interdit.
 
 ---
 
-## L'export d'une entreprise oublie son logo et ses tickets de caisse (27 août 2026)
-
-**Trouvé pendant le lot Sauvegarde, en cartographiant les fichiers d'Atlas.
-Laissé tel quel, délibérément** : c'est de la portabilité RGPD, pas de la
-sauvegarde, et le brief interdit d'élargir le périmètre.
-
-`src/server/repositories/export-entreprise.ts` attache quatre familles de
-fichiers à l'archive : photos, notes vocales, PDF de devis, PDF de factures.
-Il en manque deux :
-
-| Ce qui manque | Pourquoi ça compte |
-|---|---|
-| `entreprises.logo_storage_key` | l'artisan récupère son entreprise sans son logo |
-| `achats_tva.photo_cle` | **les lignes `achats_tva` PARTENT** (ligne 290) mais pas les photos des tickets — l'export dit qu'un achat a un justificatif, et le justificatif n'est pas dedans |
-
-La seconde est la plus gênante : l'archive se contredit elle-même.
-
-`src/lib/objets-stockes.ts` porte la liste complète des onze colonnes et
-explique, dans son en-tête, pourquoi les deux listes ne doivent PAS être
-fondues — elles répondent à deux questions différentes. **Ne pas « réparer » en
-les alignant** : corriger l'export, oui ; le brancher sur la liste du lot
-Sauvegarde, non.
-
----
-
 ## Une écriture refusée pendant un gel ne dit rien de compréhensible (27 août 2026)
 
 `scripts/geler-les-ecritures.sh` passe l'application en lecture seule le temps
@@ -14077,107 +10755,6 @@ heure. Ça ne le serait pas pour un usage courant.
 Ce qu'il faudrait : reconnaître ce refus précis et rendre « Atlas est en
 maintenance, vos données sont là, l'enregistrement reprend dans un instant ».
 Petit travail, mais il touche tous les chemins d'écriture — donc un lot à lui.
-
-## D'où vient la dérive de ses `node_modules` ? (29 août 2026)
-
-**Le symptôme est réparé, la cause ne l'est pas.** Son espace exécutait
-`Next 16.3.3` alors que `package.json` ET `package-lock.json` épinglent
-`16.3.2`, tous deux à la version exacte. Sa construction mourait donc sans un
-mot (`ARCHITECTURE.md` §204), et le banc réinstalle désormais avant de bâtir.
-
-**Ce qu'on ne s'explique pas :** `demarrer.sh` joue `npm ci`, et en repli
-`npm install`. Aucun des deux ne devrait installer 16.3.3 devant un pin exact
-et un verrou concordant.
-
-Pistes, aucune vérifiée :
-
-| | |
-|---|---|
-| un `npm install <paquet>` joué à la main dans son espace | remonterait Next au passage |
-| un `npm ci` interrompu, repris par le repli `npm install` | laisserait un état mixte |
-| un cache npm servant une archive d'une autre version | expliquerait le pin ignoré |
-| son `.env.local` ou un outil tiers touchant à `node_modules` | non exploré |
-
-**Comment le savoir la prochaine fois :** son témoin d'échec porte maintenant la
-sortie de la construction, et sa fiche la publie. Si la dérive revient, le banc
-la nommera avant de bâtir (« next 16.3.3 au lieu de 16.3.2 ») — c'est cette
-ligne-là qu'il faudra rapprocher de ce qu'il venait de faire.
-
----
-
-## `test-acces-salarie-e2e` tombe sur main — la MOITIÉ est réglée (30 août 2026)
-
-**Ce qui est réglé : le rouge de la suite.** La feuille de chantier en PDF
-mettait **quarante-cinq à cinquante secondes** à se compiler la première fois,
-et le serveur ne répondait plus à rien pendant ce temps — la suite tombait sur
-son propre délai de 45 s. Le préchauffage ne connaissait que des ÉCRANS, jamais
-une route d'API : `API_DE_CHANTIER` (`scripts/prechauffer.mjs`) l'y ajoute, et
-la route répond désormais en **476 ms**. Aucune assertion touchée.
-
-**Ce qui NE l'est PAS : la mort du serveur juste après.** Elle est
-indépendante — c'est le plafond mémoire du conteneur, mesuré au paragraphe
-« la batterie ne tient plus » ci-dessous. Ne pas écrire ailleurs que ce point
-est clos.
-
-Le texte d'origine, gardé parce qu'il dit comment le symptôme trompait :
-
-**Établi, pas supposé** : la suite échoue à l'identique sur `main` (`a23bf24`),
-jouée SEULE, sans aucun commit par-dessus. Ce n'est donc ni une collision entre
-suites, ni le manque de mémoire du ticket ci-dessous.
-
-L'étape qui tombe, toujours la même :
-
-    ✗ mais SA feuille de chantier, elle, sort — sans un seul montant
-
-Le symptôme change d'un essai à l'autre, et c'est ce qui rend le diagnostic
-trompeur :
-
-| Contexte | Ce que Playwright dit |
-|---|---|
-| dans la batterie complète | `page.goto: Timeout 45000ms exceeded` |
-| jouée seule | `page.goto: net::ERR_CONNECTION_RESET` |
-
-Les deux portent sur `http://localhost:3000/login`, et les deux disent la même
-chose : **le serveur ne répond plus à cet instant précis.** Le journal du
-serveur montre juste avant une route PDF lourde qui se compile
-(`/api/chantiers/[chantierId]/feuille/pdf`, rendue en 404 après 6,5 s) et un
-`GET /login` à **86 secondes**.
-
-**Piste, non vérifiée :** la compilation de la route PDF de la feuille de
-chantier étrangle le serveur au point qu'il ne répond plus, voire se fait
-abattre. À confronter au ticket ci-dessous, qui décrit le même coupable
-(Turbopack) dans un autre contexte.
-
-**Ce que ça ne doit PAS faire croire :** la fonctionnalité n'est pas forcément
-cassée. Les sept autres vérifications de cette suite passent, y compris celles
-qui gardent l'isolation du salarié. Ce qui échoue est l'ACCÈS au serveur, pas la
-règle métier.
-
----
-
-## ~~La fiche ne sait pas dire « construction TUÉE »~~ — RÉGLÉ le 29 août 2026
-
-**Trouvé en diagnostiquant sa lenteur du 29 août** (`ARCHITECTURE.md` §203), et
-c'est ce qui a rendu ce défaut si long à voir — de son côté comme du nôtre.
-
-`diagnostiquer-espace.mjs` distingue trois états : version bâtie, construction
-**échouée** (témoin d'échec présent), construction **en cours**. Mais le témoin
-d'échec n'est écrit par `banc.mjs` que lorsque `next build` **rend un code de
-sortie**. Or une construction abattue par le tueur de mémoire n'en rend aucun :
-le processus disparaît, personne n'écrit le témoin, et la fiche annonce
-« construction en cours » — indéfiniment, et à tort.
-
-**Ce que ça coûte :** le patron lit « en cours » et attend ; nous lisons « en
-cours » et concluons que ça avance. Les deux sont faux, et rien ne le dit.
-
-**RÉGLÉ, et la piste ci-dessus n'a pas servi : le diagnostic de départ était
-faux.** Un processus abattu rend bien un code à son père — la capture du patron
-de 22 h 37 montrait « La dernière construction a échoué », donc le témoin ÉTAIT
-écrit. Le vrai défaut était ailleurs, et plus grave : `banc.mjs` jetait le
-SIGNAL (`code ?? 1`), si bien qu'un abattage mémoire s'écrivait `code: 1`,
-exactement comme une erreur de compilation. Le signal est désormais consigné et
-relu (`scripts/lire-echec-construction.mjs`), et la fiche nomme le manque de
-mémoire avec le relevé de l'instant. Voir `ARCHITECTURE.md` §203.
 
 ## ⚠ Les deux suites du veilleur rougissent quand un `next build` traîne — DIAGNOSTIQUÉ, non corrigé (29 août 2026)
 
@@ -14226,144 +10803,7 @@ veilleur du banc, rien d'autre.
 
 ---
 
-## La batterie ne tient plus en un seul serveur — NON DIAGNOSTIQUÉ (27 août 2026)
-
-**Mesuré, pas supposé.** Relevé de la mémoire du serveur toutes les cinq
-secondes, en face de la suite en cours :
-
-| | |
-|---|---|
-| les 13 premières suites | serveur **plat à 2,0–2,4 Go** |
-| `test-coupure-sessions-e2e` | 2,8 → **5,9 Go** en quelques secondes |
-| ensuite, **sans plus une seule requête** | montée continue jusqu'à **13,5 Go**, puis le tueur de mémoire abat le serveur |
-
-Les fils qui brûlent le processeur pendant cette montée sont les `tokio-rt` :
-c'est **Turbopack**, le compilateur de Next — le fil JavaScript d'Atlas est au
-repos, et le journal du serveur ne montre plus aucune requête. Ce n'est donc pas
-du code d'Atlas qui alloue.
-
-**La suite PASSE.** Jouée seule : 1/1. Ce qui meurt, c'est la suite d'APRÈS,
-emportée avec le serveur — d'où un rouge qui accuse `test-cron-purge` alors
-qu'elle n'a jamais été lancée.
-
-**Ce qui n'est PAS expliqué, et c'est pour ça que ce point reste ouvert :** la
-même batterie a tourné d'une traite sur 115 suites deux heures plus tôt, dans ce
-même conteneur. Ce qui a changé entre les deux n'est pas établi. Ne pas écrire
-ailleurs que c'est réglé.
-
-**INTERMITTENT — mesuré le même jour.** Le tour suivant, après la fusion de la
-migration 0068, a rejoué les mêmes 115 suites dans les mêmes tranches : **aucune
-mort de serveur**, `test-cron-purge` comprise. Le code n'avait pas changé pour ce
-qui touche `test-coupure-sessions-e2e`. Une cause qui va et vient n'est donc pas
-dans le produit — mais elle n'est pas comprise pour autant.
-
-**Ce qui a été fait en attendant**, pour mesurer quand même : les 115 suites ont
-été jouées par tranches, un serveur neuf par tranche
-(`scripts/` non modifié ; pilote jeté, dans le bac à sable de la session).
-Aucune assertion touchée, aucun délai ajouté, aucune suite écartée. Résultat
-**115/115**.
-
-**REVU LE 30 AOÛT 2026 — et cette fois la mort arrive PLUS TÔT.** Batterie
-complète : le serveur est abattu après la **deuxième** suite navigateur
-(`test-acces-salarie-e2e`), pas après la treizième. `dmesg` :
-`Memory cgroup out of memory: Killed process … next-server … anon-rss:13287232kB`
-— 13,2 Go, le même plafond qu'au 27 août. Résultat de la batterie d'une traite :
-**1/116**.
-
-Rejouées par tranches, un serveur neuf par tranche, puis **seules** pour les
-quinze suites qu'aucune tranche n'avait pu jouer : **116/116**. Aucune assertion
-touchée, aucun délai ajouté.
-
-Ce que ce tour ajoute au diagnostic :
-
-  · le point de bascule n'est **pas** `test-coupure-sessions-e2e` — ce jour-là
-    la mort est arrivée onze suites plus tôt, sur une suite qui passe seule ;
-  · le plafond, lui, ne bouge pas : 13,2–13,5 Go dans les deux relevés ;
-  · **piège de méthode, payé ce jour-là :** un pilote de tranches signalé
-    « échoué » par l'outillage tournait encore. Un second pilote lancé dessus a
-    partagé le port 3000, et a rendu **quatorze faux rouges** d'affilée. C'est
-    `CLAUDE.md` §5 à la lettre — la batterie est une machine à un seul occupant
-    —, et cela vaut aussi pour les pilotes qui la découpent. **Vérifier
-    `ps aux | grep test:e2e` avant d'en relancer un**, plutôt que de croire le
-    code de sortie.
-
-**MESURÉ LE 30 AOÛT 2026 — la courbe, enfin, et elle déplace le coupable.**
-`next-server` échantillonné toutes les vingt secondes pendant une batterie
-réduite à UNE suite :
-
-| Moment | `anon-rss` |
-|---|---|
-| serveur démarré | **0,6 Go** |
-| les 33 écrans préchauffés | **8,9 Go** |
-| une suite plus tard | **12,7 Go**, puis abattu |
-
-**Ce n'est donc aucune suite en particulier**, et ce n'était déjà pas
-`test-coupure-sessions-e2e` : c'est **l'application entière compilée par
-Turbopack** qui ne tient pas dans le plafond du conteneur. Le préchauffage n'en
-crée pas la mémoire, il l'avance — mais devant un plafond, avancer c'est mourir
-plus tôt, et il consomme les deux tiers du budget avant la première suite.
-
-**Ce qui a été fait :**
-
-  · `API_DE_CHANTIER` (`scripts/prechauffer.mjs`) : la feuille de chantier en
-    PDF compilait en 45–50 s et étranglait le serveur — elle répond maintenant
-    en 476 ms. C'était la cause du rouge de `test-acces-salarie`, pas de la
-    mort du serveur ;
-  · **en TRANCHE (`--seulement`), le préchauffage se réduit à trois routes** —
-    connexion, accueil, et la seule route dont la première compilation dépasse
-    le délai des suites. Une tranche démarre alors à 1 Go au lieu de 9, et ne
-    compile que ce que ses suites touchent. La batterie ENTIÈRE, elle,
-    préchauffe tout : c'est elle qui autorise une livraison.
-
-**Une piste essayée et ÉCARTÉE, pour que personne ne la repaie :**
-`next dev --webpack` tient le serveur à 5,7 Go au lieu de 13 — mais il **ne sert
-pas la même application** : dès la première suite, la feuille « Absences » ne
-s'ouvrait plus, deux vérifications rouges sur du code juste. Un empaqueteur qui
-fabrique des faux rouges fait pire que ne rien mesurer.
-
-**Ce qui reste ouvert :** la batterie d'une traite ne tient toujours pas dans ce
-conteneur. Deux pistes non éprouvées — jouer les suites contre une version
-BÂTIE (`next build && next start`, ce que sert d'ailleurs son banc), ou
-redémarrer le serveur toutes les N suites depuis le pilote. Une piste écartée
-d'avance : plafonner le tas V8 (`--max-old-space-size`) ne bornerait rien, la
-mémoire est allouée par le Rust de Turbopack, hors du tas.
-
----
-
-## Un refus de rôle sort en 500, là où un 403 conviendrait (27 août 2026)
-
-Relevé dans le journal du serveur pendant la batterie : quand un **salarié**
-demande `/api/mes-donnees`, l'accès est bien refusé — `exigerProprietaire` lève
-`AccesRoleRefuseError` — mais la route laisse l'exception remonter, et Next rend
-un **500 avec la pile**. La sécurité tient (rien ne sort), c'est la FORME du
-refus qui est fausse.
-
-Ce que ça coûte : un 500 est indiscernable d'une panne dans les journaux de
-production, et `test-acces-salarie-e2e` ne le voit pas — elle vérifie
-`status != 200`, ce qu'un 500 satisfait. Le contrôle est donc juste et aveugle
-à la fois.
-
-**Hors du lot 3 en cours** : corriger la route demanderait de rejouer la
-batterie entière, et le patron a demandé qu'on ne touche à rien tant qu'elle
-n'est pas verte. À reprendre au lot suivant — `src/app/api/mes-donnees/route.ts`,
-rendre un `403` en valeur de retour plutôt que de lever.
-
----
-
-## ~~Supprimer un client~~ — **CODÉ le 27 août 2026 : sa proposition C**
-
-Sa réponse : *« je pense la C ; lorsqu'un client a des documents il faut mettre
-la phrase de prévention, et une phrase disant avez-vous sauvegardé ses documents
-autre part — et s'il dit oui il peut supprimer quand même »*. Le bouton est en
-bas de sa fiche, la feuille prévient, la question de la sauvegarde verrouille.
-Le détail est dans `CHANGELOG.md`.
-
-**Une question reste ouverte, et elle est mineure :** la planche proposait deux
-places pour le geste — le bas de la fiche, ou en glissant la ligne dans la liste.
-Il n'a pas tranché ; le bas de la fiche a été retenu parce qu'on l'y trouve en le
-cherchant, jamais du pouce en faisant défiler.
-
-## ⚠ `test-poignee-ferme-e2e` conduit une feuille qui a DÉMÉNAGÉ
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] ⚠ `test-poignee-ferme-e2e` conduit une feuille qui a DÉMÉNAGÉ
 
 **Constaté le 27 août 2026.** Trois cas tombent sur *« waiting for
 getByLabel('Refermer') »* : la suite ouvre `/reglages/equipe`, y cherche
@@ -14377,101 +10817,6 @@ le produit a raison, c'est l'adresse du montage qui a vieilli.
 **Une ligne à corriger** : `ouvrirLaFeuille()` doit viser l'écran où la feuille
 vit désormais. Rien d'autre de la suite n'est en cause : ses deux derniers cas
 passent.
-
-## ~~`test-carte-reponse-mene-au-geste-e2e` rougit en FIN DE MOIS~~ — **corrigé le 27 août 2026**
-
-**Deux sessions ont trouvé la même chose la même nuit, et le diagnostic ci-dessous
-était juste de bout en bout.** La correction est faite : le montage lit les dates
-proposées en base et les écarte, en tournant la page du mois s'il le faut
-(`unJourAutreQueLesProposees`). Il y avait un piège de plus, qui n'était pas
-visible d'ici : `dates_proposees` est un `date[]`, le pilote rend des objets
-`Date`, et la comparaison avec une chaîne « AAAA-MM-JJ » est **toujours fausse**
-— l'exclusion n'excluait donc rien, sans erreur ni avertissement. Détail plus
-bas, section « La fin de mois faisait rougir deux suites sur du code sain ».
-
-Le diagnostic d'origine, conservé parce qu'il est exact :
-
-**Constaté le 27 août 2026, vers 2 h.** Le cas *« accepté : la carte mène au
-devis VALIDÉ »* tombe : *« aucune carte de réponse pour le chantier … à
-l'accueil »*. Le reste de la suite passe.
-
-**Ce n'est pas la carte, c'est la DATE choisie.** Le montage fait accepter le
-client sur « une autre date », en touchant **le dernier jour non désactivé** du
-calendrier. Or la carte n'apparaît, délibérément, que si le client propose une
-date **différente** de celles du patron — la suite l'écrit elle-même. En fin de
-mois, il ne reste que quelques jours touchables, et ce « dernier jour » finit
-par être **l'une des dates déjà proposées** : l'acceptation réussit, et aucune
-carte n'est due.
-
-**C'est la troisième suite de la soirée à tomber sur la fin du mois**, après
-`test-envoi-client-e2e` (jours proposables) et `test-liste-clients` (UTC contre
-heure de Paris). Le montage doit choisir un jour en **excluant** les dates
-proposées, et tourner la page du calendrier si le mois n'en offre plus —
-`joursRetenables` dans `test-envoi-client-e2e.ts` fait déjà la seconde moitié.
-
-## ⚠ `test-nouveau-compte-e2e` rougit sur l'arbre, et ce n'est pas ce lot
-
-**Constaté le 26 août 2026 au soir.** Sept cas tombent, à commencer par
-*« l'écran de création s'ouvre à son ADRESSE »* : `waitForURL` n'atteint jamais
-`/reglages/equipe/nouveau`. **Identique sans le lot en cours**, éprouvé en
-remisant les modifications — ce n'est donc pas une régression. La route existe
-(`src/app/reglages/equipe/nouveau/`), posée le jour même par une autre session
-(`787ecebd`).
-
-## ⚠ Trois suites navigateur rougissent SOUS LA BATTERIE, vertes jouées seules
-
-**Relevé le 26 août 2026, sur trois batteries d'affilée du même arbre.** À
-chaque tour, une ou deux suites tombent — et **jamais les mêmes** :
-`test-reduction-devis-e2e` et `test-tva-au-paiement-e2e` au premier tour,
-`test-lecons-prix-e2e` au deuxième.
-
-**Les trois sont VERTES rejouées seules**, immédiatement après, et aucune n'est
-touchée par le lot en cours. Rien n'a été joué en parallèle de la batterie — la
-règle du 26 août a été respectée.
-
-**C'est le piège déjà écrit dans `HANDOVER.md` :** un délai fixe à la place d'un
-signal. Sous la batterie entière, la machine est chargée, l'action serveur met
-plus longtemps que le délai, et la suite lit l'écran d'avant. `test-lecons-prix`
-vient pourtant d'être porté de 30 à 60 secondes le même jour — **allonger ne
-suffit plus**, et c'est ce que ce constat ajoute.
-
-**Ce qu'il faudrait, pour qui reprend :** remplacer l'attente par un témoin — la
-valeur relue en base, la classe que le composant pose — plutôt que d'allonger
-les délais un à un. Le seuil suivant sera atteint par la machine suivante.
-
-### Sixième occurrence, 30 août 2026 — et ce qu'elle a coûté faute d'un message
-
-`test-lecons-prix-e2e` est retombé deux fois, sur la même phrase. Ce qui a été
-mesuré ce jour-là, arbre par arbre, sous les 119 suites :
-
-| Arbre | Résultat |
-|---|---|
-| `main` seul | vert (118/118) |
-| le lot des rôles, avant la fusion de `main` | vert, deux fois |
-| le lot fusionné | **rouge, puis rouge** |
-| le lot fusionné, tour suivant | vert (119/119) |
-| la suite seule, sur le même arbre | verte |
-
-**Rien n'a été attribué, et c'est le résultat honnête.** Trois verts et deux
-rouges sur le même arbre ne désignent pas un coupable. Aucun défaut produit n'a
-été trouvé : l'action écrit, la suite passe seule, et une piste sérieuse — un
-prix lu sur un rendu en retard — a été **écrite puis retirée**, la sonde qui la
-« prouvait » étant fausse (elle envoyait `blur`, que React n'écoute pas ; il
-écoute `focusout`).
-
-**Ce qui a été livré à la place : le contrôle DIT désormais ce que le navigateur
-a envoyé.** Il relève chaque action serveur postée, son corps et son code de
-réponse, et les écrit dans le message d'échec. Les trois cas se séparent alors
-en une ligne :
-
-| Ce que dit le message | Où chercher |
-|---|---|
-| aucune action n'est partie | l'écran n'a pas enregistré — côté client |
-| partie, réponse 200 | le serveur a écrit autre chose |
-| partie, autre réponse | une garde, ou une panne |
-
-Vu rouge exprès avant d'être livré. **Six enquêtes ont recommencé de zéro faute
-de cette ligne ; la septième commencera avec.**
 
 ## ✅ ~~Coder « Quand je reverse la TVA »~~ — fait le 26 août 2026
 
@@ -14510,26 +10855,6 @@ et en corrigeant les renvois du même geste.
 
 ---
 
-## ⏳ `test-fiche-pendant-relance.ts` — rouge sur `main`, et ce n'est PAS une régression
-
-**Mesuré le 26 août 2026, pas supposé :** rejouée sur `main` nu (`git stash`),
-la suite rougit exactement pareil. **Et elle est repassée verte le soir même,
-dans une batterie complète jouée sur une machine reposée** — elle dépend donc
-aussi de la charge, comme celles listées plus bas. Son message est honnête — *« le veilleur n'a
-jamais tenté de relance : le montage ne reproduit pas le cas réel »* : c'est son
-auto-contrôle qui REFUSE de rendre un vert qui ne prouverait rien
-(`CLAUDE.md` §5). Le montage ne déclenche plus la relance dans cet
-environnement.
-
-**Pourquoi ça compte :** c'est la suite qui défend la correction du 16 août — la
-fiche d'état publiée pendant que le veilleur relance le serveur. Tant qu'elle est
-rouge, ce garde-fou ne prouve rien, et c'est lui qui lui évite d'aller rallumer
-un espace qui tourne (`CLAUDE.md` §1 bis).
-
-À reprendre dans un lot à part : le sujet est le veilleur, pas le produit.
-
----
-
 ## Renommer `equipes` en `salaries` — la dette du lot du 26 août
 
 **Ce n'est pas un caprice de vocabulaire, c'est un piège pour la prochaine
@@ -14553,91 +10878,6 @@ et la batterie complète avant ET après.
 
 ---
 
-## ~~Séparer la capacité du planning et les gens qui partent~~ — **fait le 26 août 2026**
-
-Sa demande du 26 août 2026, et **la planche 97 lui pose la question** :
-`appli/salaries-et-equipes.html`. Trois propositions, rien n'est codé.
-
-**Sa réponse : A**, et *« on garde la même façon de faire »* pour l'affiliation.
-Codé le jour même — `ARCHITECTURE.md` §192, migration 0067.
-
-**Ce qui reste ouvert, et qui n'est pas ce lot :** l'étiquette de repli
-« Salarié 3 » est plus large que le « Équipe ? » que dessine la planche 84, et
-la ligne du planning déborde alors de quelques pixels chez une entreprise qui
-n'a nommé personne. Le corriger, c'est retoucher un dessin qu'il a validé
-(`CLAUDE.md` §3 bis) : à lui montrer d'abord.
-
-**Ce que le lot coûtera, le jour où il choisit** — établi en lisant le code,
-pas supposé :
-
-- une table `salaries` (entreprise, nom), et `withEntreprise` comme partout ;
-- une table de liaison `salaries_du_chantier` en A et C ; en B, une colonne
-  d'équipe sur `salaries` suffit ;
-- `libelleEquipe()` (`src/lib/equipes.ts`) cesse de fabriquer « Équipe A » à
-  partir de `nombreEquipes` : les deux usages du nombre se séparent enfin ;
-- l'écran Équipe des Réglages (planche 96, dont il attend aussi la réponse) et
-  la feuille de chantier suivent.
-
-**Un piège à ne pas rater en B :** baisser le compteur d'équipes ne doit perdre
-personne. La planche montre ce qu'il faut faire — les gens restent visibles sous
-« Sans équipe » plutôt que de disparaître sans geste.
-
----
-## ⚠ Quatre suites navigateur rougissent SOUS LA BATTERIE, vertes jouées seules
-
-**Relevé le 26 août 2026, sur trois batteries d'affilée du même arbre.** À
-chaque tour, une ou deux suites tombent — et **jamais les mêmes** :
-
-| Tour | Ce qui est tombé |
-|---|---|
-| 1 | `test-reduction-devis-e2e` (8 cas), `test-tva-au-paiement-e2e` |
-| 2 | `test-lecons-prix-e2e` — « le prix 1400 n'est jamais arrivé en base : 0.00 » |
-| 3 | `test-periodicite-tva-e2e` — « Tous les trimestres n'a pas été enregistré : la case n'est pas cochée après rechargement » (relevé depuis un AUTRE lot, celui des salariés) |
-| 4 | `test-fiche-pendant-relance` — verte à la batterie suivante, sur une machine reposée |
-| 5 | `test-devis-doublon-e2e` — « Aucune proposition de prix après trente secondes », **verte 1/1 rejouée seule** dans la minute (29 août) |
-
-**⚠ Le tour 4 n'appartient PAS à cette liste, et son vrai motif a été trouvé le
-29 août 2026.** `test-fiche-pendant-relance` ne dépend pas de la charge :
-`veiller.sh` demande à `pgrep -f 'next build'` si une construction tourne déjà,
-et pgrep balaie **toute la machine**. Tout processus portant ce texte fait
-sauter la relance que la suite attend. Le veilleur retente en **39 ms** quand on
-le chronomètre seul, là où la suite lui laisse 3 500 ms : le temps n'y était
-pour rien. Le diagnostic complet, et l'expérience qui le prouve, sont à l'entrée
-« Les deux suites du veilleur » en tête de ce fichier.
-
-**Pourquoi ça compte au-delà de cette ligne :** une suite classée « aléatoire »
-cesse d'être crue, et celle-ci avait une cause nette. Avant d'ajouter une
-sixième occurrence ici, vérifier qu'il s'agit bien d'un délai fixe — sinon on
-range un vrai défaut dans le tiroir des faux.
-
-**Toutes sont VERTES rejouées seules**, immédiatement après. Aucune n'est
-touchée par les lots en cours — le planning d'un côté, les salariés de l'autre —
-et rien n'a été joué en parallèle de la batterie : la règle du 26 août a été
-respectée.
-
-**Le tour 3 vient d'une autre session et d'un autre arbre**, et c'est ce qui
-ferme la question : ce n'est pas un lot qui les fragilise, c'est la machine.
-
-**C'est le piège déjà écrit dans `HANDOVER.md` :** un délai fixe à la place d'un
-signal. Sous la batterie entière, la machine est chargée, l'action serveur met
-plus longtemps que le délai, et la suite lit l'écran d'avant. `test-lecons-prix`
-vient pourtant d'être porté de 30 à 60 secondes le même jour — **allonger ne
-suffit plus**, et c'est ce que ce constat ajoute.
-
-**Ce qu'il faudrait, pour qui reprend :** remplacer l'attente par un témoin — la
-valeur relue en base, la classe que le composant pose — plutôt que d'allonger
-les délais un à un. Le seuil suivant sera atteint par la machine suivante.
-
-## ~~« Sans date » vide sur le planning~~ — **CODÉ le 26 août 2026**
-
-Sa question : *« est-ce que la catégorie sans date a un réel besoin
-d'exister ? »*. Réponse : oui — c'est le seul endroit d'où un chantier reçoit sa
-date, et « Retirer » l'y renvoie —, mais **vide**, elle ne rendait qu'un titre
-et un refus. Elle disparaît quand rien n'attend de jour, et revient dès qu'un
-chantier attend. Le détail est dans `CHANGELOG.md`.
-
----
-
 ## ⏳ Le même piège de bouton radio dort sur le choix des tarifs ambigus
 
 `src/app/chantiers/[id]/prix/PropositionPrixSection.tsx` — quand deux tarifs
@@ -14656,35 +10896,7 @@ par un autre.
 
 ---
 
-## ✅ ~~« Terminés » : les traits, et la carte de TVA~~ — fait le 26 août 2026
-
-~~Ses deux demandes du 26 août, planche `appli/termines-sans-traits.html`, sa
-réponse « le 3 ».~~ `ARCHITECTURE.md` §198.
-
-**Ce qui reste à surveiller, et qui n'est pas une tâche :** la démarcation sous
-la phrase de compte ne tient plus que sur 22 px, depuis que son trait est parti.
-`test-tva-en-tete-e2e.ts` les mesure — une rangée qui reviendrait à 19 px la
-ferait disparaître, et le contrôle est la seule chose qui le dira.
-
----
-
-## Dictée → devis : ce que l'audit du 26 août a trouvé
-
-### Un dossier pour ChatGPT à chaque étape
-
-**Sa consigne du 26 août 2026 :** *« Je vais tout montrer à ChatGPT, donc fais-moi
-des dossiers que je peux lui copier-coller à chaque fois. »*
-
-`docs/pour-chatgpt/` — un fichier numéroté par étape, autonome (ChatGPT n'a pas
-le dépôt), qui se termine par des questions dont au moins une lui demande de nous
-contredire. La convention tient dans `docs/pour-chatgpt/README.md`.
-
-**Ce ne sont pas des documents de mémoire** : ce sont des instantanés, ils ne se
-tiennent pas à jour et ne se corrigent pas après coup. Un verdict qui se révèle
-faux est repris **dans le dossier suivant**, noir sur blanc (`CLAUDE.md` §2 bis).
-Les tenir à jour recréerait la règle en double que `CLAUDE.md` §3 interdit.
-
-### ⏰ À LUI RAPPELER : la liste complète des travaux qu'il vend
+## ⏰ À LUI RAPPELER : la liste complète des travaux qu'il vend
 
 **Sa réponse du 27 août 2026 :** *« Oui j'en vend mais attend on créera une
 liste complète ensuite si tu le veux faudra que tu me le rappelle. »*
@@ -14709,7 +10921,7 @@ absente de la liste ferait retomber le travail dans le fourre-tout `principal`
 mesuré. **Ne pas inventer les natures manquantes** (`CLAUDE.md` §4 : « inventer
 une prestation » est interdit) ; les lui demander.
 
-### ✅ La correction complète est faite — 27 août 2026
+## ✅ La correction complète est faite — 27 août 2026
 
 **Sa consigne du 27 août :** *« Je ne veux plus découper cette correction en une
 succession de micro-lots nécessitant ma validation. Tu as l'autonomie technique
@@ -14776,7 +10988,7 @@ conclure s'il n'en trouve aucun.
 
 ---
 
-### Le plan ajusté après cartographie (26 août 2026)
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] Le plan ajusté après cartographie (26 août 2026)
 
 **Historique — ce qui suit décrit l'état d'AVANT la correction du 27 août.**
 Conservé parce que le chemin explique les décisions ; ce qui fait foi
@@ -14921,33 +11133,7 @@ TEXTE des messages — le nom du client, celui de ses chantiers. C'est faisable
 et ce n'est pas anodin (un nom courant balaierait des échanges sans rapport) :
 à trancher avant de coder, pas en codant.
 
-## ~~Deux dictées ne reçoivent pas le vocabulaire~~ — **réglé le 28 août 2026**
-
-Le fournisseur pose lui-même l'indice du métier quand personne ne lui en donne
-(`src/server/ai/providers/transcription/openai.ts`). **Aucun chemin ne peut plus écouter sans savoir**,
-y compris ceux qu'on oublierait — c'était sa remarque : *« pourquoi dans une
-appli SPÉCIFIQUE pour l'espace vert elle comprend pas ? »*
-
-Ce qui reste souhaitable, sans être bloquant : que `retouches-devis-service.ts`
-reçoive un `Ctx` pour y ajouter SES mots à lui, en plus du fond de langue.
-
-## ~~⚠ Deux dictées ne reçoivent pas encore le vocabulaire~~ (repris ci-dessus)
-
-**Depuis le 28 août 2026**, le transcripteur reçoit un indice AVANT d'écouter
-(sa colère : « je lui ai dit désherbage mais il comprend mal »). Il est posé sur
-**la dictée de l'assistant** et sur **la note vocale**.
-
-**Deux chemins ne l'ont pas** :
-
-- `retouches-devis-service.ts` — il dicte une correction sur son devis, et c'est
-  exactement là qu'un libellé de prestation compte. Son service ne reçoit **pas
-  de `Ctx`** : le poser demande de changer sa signature et son appelant ;
-- `coordonnees-service.ts` — la dictée d'une fiche client. Moins urgent : un nom
-  propre ne figure dans aucun vocabulaire, et l'indice n'y peut pas grand-chose.
-
-**Ce n'est pas une régression** : ces deux-là transcrivent comme avant.
-
-## ⚠ « Ça ne marche pas la dictée » — NON REPRODUIT ici
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] ⚠ « Ça ne marche pas la dictée » — NON REPRODUIT ici
 
 **Sa capture du 27 août 2026 au soir**, sur son espace : *« La dictée n'a pas
 abouti. Vous pouvez écrire votre question. »* — la phrase du `catch` de l'écran,
@@ -15036,60 +11222,7 @@ ouvert, et qu'il faudra sans doute lui demander :
 
 ---
 
-## ~~La fin de mois faisait rougir deux suites sur du code sain~~ — **désamorcé le 27 août 2026**
-
-Deux bombes de la même famille, à deux jours d'écart, et la seconde a coûté
-trois rejouages. **Le calendrier de démonstration se vide en fin de mois** : ce
-qui tenait le 20 ne tient plus le 27, et la suite accuse alors le produit.
-
-| Suite | Ce qu'elle prenait | Ce qu'elle prend depuis |
-|---|---|---|
-| `test-envoi-client-e2e` (26 août) | les jours libres du seul mois affiché | `joursRetenables()`, qui tourne la page du mois |
-| `test-carte-reponse-mene-au-geste` (27 août) | le DERNIER jour cliquable | `unJourAutreQueLesProposees()`, qui écarte les dates offertes |
-
-**Le second cas est le plus instructif, parce qu'il accusait un produit
-parfaitement juste.** Fin août il ne restait qu'un jour libre — et c'était celui
-que l'artisan proposait déjà. Le client « contre-proposait » donc la date
-offerte, ce qui ne fait **volontairement** aucune carte (`notificationsPatron` :
-une acceptation sans surprise ne se signale pas, sans quoi elle noierait les
-deux nouvelles qui appellent un geste). Vert le 26, rouge le 27, code identique.
-
-**Et un piège de pilote qui reviendra :** `dates_proposees` est un `date[]`. Le
-pilote PostgreSQL rend alors des objets `Date` — la comparaison avec une chaîne
-« AAAA-MM-JJ » est **toujours fausse**, sans erreur ni avertissement. Le
-contrôle écartait donc les dates proposées sans en écarter aucune, et rougissait
-exactement comme avant sa correction. On lit désormais `dates_proposees::text[]`,
-et le contrôle **refuse de conclure** sur une liste vide plutôt que de rendre un
-vert qui ne mesure rien.
-
-**Et une TROISIÈME suite, le même jour, pour une raison voisine mais distincte :**
-`test-reste-equipes-e2e.ts` lisait les chantiers et les absences en base pour se
-donner deux jours libres. La base disait le 31 août libre — aucun chantier,
-aucune absence —, **et l'écran a refusé de le retenir** : c'est
-`verifierJourProposeAction` qui tranche, pas cette requête, qui n'en est qu'une
-approximation. Le contrôle annonçait « 1 date retenue au lieu de deux », sans
-dire laquelle manquait ni pourquoi, et envoyait chercher un défaut dans un écran
-qui obéissait exactement à son serveur.
-
-**La règle du 25 août se prolonge donc d'un cran** : *un contrôle ne suppose pas
-l'état commun, il le lit* — et il ne suppose pas davantage **ce que le serveur
-acceptera**, il le lui demande. La suite essaie désormais huit candidats et garde
-celui que l'écran retient vraiment ; si aucun ne tient, elle rougit **en citant
-la raison affichée** (« Ce jour est trop proche… ») plutôt qu'un nombre. Vérifié
-en la confrontant à un jour que le serveur refuse.
-
-**Quatrième correction du même jour, de la même famille** : `joursRetenables()`
-calculait son plancher J+3 avec `toISOString()`. Entre minuit et 2 h du matin en
-France, c'est la veille (`ARCHITECTURE.md` §182) — la suite retenait alors un
-jour que le serveur refuse. Elle emploie `jourIso`, comme tout le reste du dépôt.
-
-**Ce qui reste ouvert** : comprendre pourquoi le jeu de démonstration ne laisse
-plus qu'**un** jour libre en fin de mois. Les suites ne s'y cassent plus les
-dents, mais la cause, elle, n'a pas bougé — voir la section ci-dessous.
-
----
-
-## ⏳ `test-envoi-client-e2e.ts` — deux cas rouges, et ce n'est PAS une régression
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] ⏳ `test-envoi-client-e2e.ts` — deux cas rouges, et ce n'est PAS une régression
 
 **Le 26 août 2026**, dans la batterie du lot « rôles et accès » :
 
@@ -15180,25 +11313,6 @@ réponse du serveur, un attribut qui change — jamais un instant.
 
 ---
 
-## ~~« Donner un accès » : sa réponse attendue, A ou B~~ — **RÉPONDU ET CODÉ le 26 août 2026**
-
-**Sa réponse : « B, tu peux coder ».** L'écran vit à `/reglages/equipe/nouveau`,
-la liste ne porte plus de formulaire, le mot de passe s'écrit deux fois avec un
-œil sur chacune, et le rôle choisi est teinté au lieu d'être un aplat plein.
-Détail dans `CHANGELOG.md`. Ce qui suit est gardé pour le chemin.
-
-Planche : **https://florianmarrins0978-svg.github.io/Atlas-app/donner-un-acces.html**
-
-Ses trois reproches du 26 août 2026 sur l'écran livré le matin (l'œil et la
-double saisie du mot de passe, le bouton noir confondu avec la pastille de rôle,
-la démarcation avec son propre compte). Les deux propositions ne diffèrent que
-sur la SÉPARATION : **A** une carte posée sur la liste, **B** un écran à lui
-seul. Le reste — œil, double saisie, rôle teinté au lieu de noir — est commun
-aux deux et ne se rediscute pas : il vient de décisions déjà prises.
-
-**Rien n'est codé tant qu'il n'a pas répondu.** L'écran de production porte
-encore le défaut qu'il a photographié.
-
 ## Un commercial doit LIRE les tarifs sans pouvoir les changer
 
 *Né du lot « rôles et accès » du 25 août 2026, et laissé ouvert délibérément.*
@@ -15218,54 +11332,6 @@ devient un champ de prix qu'on ne peut pas toucher, que devient le bouton
 **Ce qui n'est PAS en jeu :** l'écriture est déjà fermée côté serveur. Les
 actions de tarifs et de grille portent `exigerProprietaire` depuis le 23 août —
 ouvrir la lecture ne rouvrira rien.
-
-## Trois suites navigateur rougissent SOUS LA BATTERIE et passent seules
-
-**Constaté le 26 août 2026**, sur deux batteries complètes de suite :
-`test-fiche-chantier-e2e`, `test-lecons-prix-e2e` et `test-planning-vers-facture-e2e`
-tombent en batterie et rendent **toutes trois 100 % vert rejouées seules** —
-vérifié une par une. Ce n'est jamais la même qui tombe d'une batterie à l'autre.
-
-C'est la première des deux causes écrites en tête de `HANDOVER.md` : un délai
-plutôt qu'un signal. Sous les cent douze suites, cette machine met plus
-longtemps que le délai posé — quinze secondes pour un écran, trente puis
-soixante pour une action serveur.
-
-**Ce que ça coûte, et pourquoi ce n'est pas rien :** une batterie qu'on prend
-l'habitude de voir rouge cesse d'être lue, et le jour où elle attrape un vrai
-défaut, personne ne la croit.
-
-**Ce qu'il faudrait, pour qui reprend :** remplacer ces attentes par un signal
-(la réponse du serveur, la classe posée par le composant) plutôt que d'allonger
-les délais un à un — allonger ne fait que repousser le seuil, et la machine
-suivante sera plus lente encore.
-
----
-
-## `test-fiche-pendant-relance.ts` rougit sur `main`, et ce n'est pas ce lot
-
-**Constaté le 25 août 2026.** La batterie complète rend `232/233` : seule
-`scripts/test-fiche-pendant-relance.ts` tombe, sur son deuxième cas —
-*« le veilleur est bien bloqué à relancer — sans quoi la suite ne prouve rien »*,
-avec la phrase *« le veilleur n'a jamais tenté de relance : le montage ne
-reproduit pas le cas réel »*.
-
-**Elle tombe à l'identique sur `origin/main`**, éprouvé dans un arbre de travail
-séparé au commit `77e0073` — ce n'est donc pas une régression du lot des flèches,
-et c'est écrit ici plutôt que tenu sous silence : une batterie qu'on prend l'habitude de voir
-rouge cesse d'être lue.
-
-**Ce qu'elle défend, et pourquoi ça compte** (`CLAUDE.md` §1 bis) : la fiche
-d'état de son espace doit continuer d'être publiée PENDANT que le veilleur
-relance le serveur. Le premier cas passe ; c'est le **montage** de la suite qui
-ne parvient plus à mettre le veilleur en situation de relance. Une suite dont le
-montage ne reproduit plus le cas réel rend un vert qui ne prouve rien — c'est
-exactement ce que son deuxième cas refuse, et il a raison de refuser.
-
-À reprendre par qui touche au veilleur : la suite est juste, c'est son décor qui
-a vieilli.
-
----
 
 ## Le mode d'emploi de l'assistant : le tenir vivant
 
@@ -15309,7 +11375,7 @@ et qui ne se règle pas en une fois :
 
 ---
 
-## ~~Photographier son devis / sa facture pour en reprendre l'allure~~ — FAIT le 25 août 2026
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] ~~Photographier son devis / sa facture pour en reprendre l'allure~~ — FAIT le 25 août 2026
 
 **FAIT.** L'écran Réglages → Documents porte désormais, en tête de « L'allure de
 mes devis », deux boutons *Photographier mon devis / ma facture* (appareil photo
@@ -15362,67 +11428,6 @@ dans sa galerie. Et **« régler à la main » a été retiré** : il a demandé
 | pas vérifiable ici | la lecture d'image réelle demande une clé de vision, absente de cet environnement — à jouer sur son espace |
 
 </details>
-## ~~`test-envoi-client-e2e.ts` dépend de la place qui reste dans le mois~~ — réglé le 26 août 2026
-
-**Le défaut, mesuré :** le mois affiché s'ouvre au 1er, le délai minimal écarte
-trois jours de plus, et les week-ends ne se proposent pas. Rejoué sur les
-365 jours de 2026, le contrôle rougissait **57 jours** — toujours les derniers
-du mois, jusqu'à six d'affilée en août.
-
-**Le remède :** `scripts/_calendrier-e2e.ts`, qui tourne la page du mois quand
-celui-ci est trop entamé. Il porte désormais la seule implémentation de cette
-recherche : `test-deux-dates-calendrier-e2e.ts` avait la sienne
-(`troisJoursAuMoins`), `test-envoi-client-e2e.ts` n'en avait pas, et la recopier
-aurait fait une troisième version de la même règle.
-
-**Aucune assertion métier n'a bougé** — le diff ne retire que les préconditions
-« assez de jours », reprises par la pièce commune, qui échoue plus durement
-qu'elles : trois mois consultés sans trouver, et elle nomme la navigation.
-
-**Éprouvé sur 730 jours** (2026 et 2027, changements d'année compris) : 114 jours
-rouges sans le remède, **730/730 verts avec**, et jamais plus d'un tour de page.
-
-## ~~Essayer une vraie dictée d'iPhone~~ — FAIT, et RÉUSSI le 26 août 2026
-
-Le patron a dicté depuis son propre iPhone, dans Safari, sur son banc : le
-fichier a été accepté, la note traitée, et le parcours est allé jusqu'à la
-génération des informations du devis. **La reconnaissance de format ne casse pas
-la dictée réelle sur iPhone.**
-
-*Ce qui reste vrai :* cette machine n'a toujours ni iPhone ni Safari. C'est un
-essai HUMAIN qui a levé la réserve, pas un test automatique — un futur
-changement de `signature-audio.ts` demandera le même essai.
-
----
-
-## LOT À VENIR — la QUALITÉ de ce qui sort de la dictée (26 août 2026)
-
-**Constaté par le patron pendant l'essai iPhone**, et **délibérément séparé du
-lot Audio** : le fichier entre bien, c'est ce qu'on en fait qui déçoit.
-
-| Ce qu'il a relevé |
-|---|
-| certaines prestations sont mal organisées |
-| certaines quantités ou unités sont mal interprétées |
-| certaines propositions de prix, ou reprises de prix historiques, sont incohérentes |
-
-**Le parcours à reprendre :** transcription → compréhension de la dictée →
-extraction des prestations → quantités et unités → rapprochement avec
-l'historique → proposition des prix → construction du devis → affichage.
-
-**Pourquoi c'est un lot à soi, et pourquoi il ne faut pas mélanger.** Le lot
-Audio garantissait l'ENTRÉE du fichier — enregistrement, réception,
-reconnaissance du format, validation, stockage ou transcription. Ce parcours-là
-fonctionne, éprouvé sur un vrai iPhone. Ce qui suit relève du jugement de l'IA
-et des règles de chiffrage : mêler les deux rendrait les deux illisibles, et
-ferait douter d'un lot qui, lui, tient.
-
-**Ce qu'il faudra avant de coder :** des exemples RÉELS de ses dictées et du
-devis produit — sans quoi on corrigerait une qualité imaginée. C'est lui qui les
-a.
-
----
-
 ## Les suites qui lisent l'heure doivent lire CELLE DU SERVEUR (26 août 2026)
 
 **Deux suites ont rougi le même jour pour la même famille de raison**, et
@@ -15453,147 +11458,7 @@ mélange. Deux l'ont eu ; rien ne dit qu'il n'y en a pas une troisième. Corrige
 
 ---
 
-## Trois suites navigateur rougissent sous la batterie, jamais seules (26 août 2026)
-
-**Constaté sur deux tours de batterie, avec des suites DIFFÉRENTES à chaque
-fois** — et le même code entre les deux :
-
-| Tour | Rouges | Rejeu seule |
-|---|---|---|
-| n° 4 | `fiche-chantier`, `note-hors-documents`, `planning` | les trois vertes |
-| n° 1 | `anneau-dictee`, `arrosage` | les deux vertes |
-
-**Ce n'est PAS de la charge machine** : mémoire libre, PostgreSQL debout, aucune
-erreur serveur dans le journal des tours rouges. Et **les mêmes 110 suites sont
-passées ensemble trois fois** — dont le tour n° 5, entièrement vert.
-
-**Le symptôme est parlant, et il faut le suivre :** deux des trois échouent sur
-`GET /api/chantiers/<id>/feuille/pdf` → **404**, la troisième sur « rallumer
-n'est pas arrivé en base ». Trois fois « l'état n'a pas atteint la base avant
-qu'on le relise ». C'est la famille décrite dans `HANDOVER.md` — un délai fixe
-là où il faudrait attendre un signal — et cette route rend 404 quand le devis
-n'a pas encore de ligne.
-
-**Ce qu'il faut faire :** dans ces trois suites, remplacer l'attente qui précède
-la relecture par un vrai signal (la ligne visible à l'écran, ou la valeur en
-base), comme l'ont déjà été les suites du lot 2B. **Ne pas allonger un délai** :
-cela déplacerait le seuil sans supprimer la course.
-
-**Et ne pas les exclure** : elles éprouvent des règles réelles — un salarié ne
-doit voir aucun prix sur la feuille de chantier.
-
----
-
-## `ATLAS_PROXY_SAUTS` n'est posé nulle part en production (25 août 2026)
-
-Tant qu'il ne l'est pas, `sourceDuVisiteur` rend délibérément une valeur commune
-(`src/lib/source-visiteur.ts`) : **tous les visiteurs partagent le même seau**, et
-tous les seuils comptés « par source » sont en réalité globaux.
-
-Conséquences, à connaître avant de régler un seuil :
-
-| | |
-|---|---|
-| connexion, clé d'appareil, recherche d'adresse | ces seuils protègent encore, mais moins finement |
-| réponse à un devis (F9) | le seuil par source **se désactive** plutôt que de bloquer tout le monde — un seul seau en aurait fait une arme retournée. Le seuil par jeton, lui, tient toujours |
-
-**Qui peut le faire :** celui qui déploie. Poser `ATLAS_PROXY_SAUTS` au nombre de
-mandataires de confiance devant Atlas (1 pour un hébergeur ordinaire), **et**
-s'assurer que ce mandataire ÉCRASE `x-forwarded-for` au lieu d'y ajouter la
-valeur du client. Sans les deux, poser la variable serait pire que de ne rien
-faire : on ferait alors confiance à ce que l'attaquant écrit.
-
----
-
-## `ARCHITECTURE.md` porte deux fois §164 et §165 (relevé le 25 août 2026)
-
-Dette d'une fusion antérieure, **déjà sur `main`** : quatre paragraphes pour deux
-numéros. Les références croisées de `PROJECT_STATE.md`, `TODO.md` et
-`CHANGELOG.md` pointent vers les deux sens à la fois, sans qu'on puisse dire
-lequel depuis le numéro seul.
-
-**Non corrigé pendant le lot 3, délibérément** : démêler les références dépasse
-ce lot, et une renumérotation faite à moitié laisserait des renvois faux — pires
-que des renvois ambigus, parce qu'ils ont l'air justes.
-
-**Ce qu'il faut faire :** renuméroter les deux paragraphes de FIN de fichier
-(« Les images d'utilisateur », « Le corps d'une requête ») aux deux prochains
-numéros libres, puis reprendre chaque renvoi un par un.
-
-**Mis à jour à la fusion du 27 août 2026 :** `main` est monté à §199 (« Il
-comprend rien »), et le lot 3 avait pris §199 et §200 — la règle dit de
-renuméroter CELUI QUI N'EST PAS ENCORE SUR MAIN, et c'était le nôtre : les deux
-sont devenus §200 et §201. **C'est la deuxième renumérotation du même lot en
-deux jours**, ce qui mesure le coût réel de la dette décrite ci-dessus.
-
-Trois renvois ont suivi le décalage (`PROJECT_STATE.md`, `CHANGELOG.md` ×2), et
-un quatrième s'est révélé **faux depuis le début** : `PROJECT_STATE.md` envoyait
-en §199 pour « je dois pouvoir désélectionner », qui est en §191 — un renvoi qui
-n'a jamais rien désigné, et que seule la relecture des renvois a fait tomber.
-C'est exactement l'argument de ce point : un renvoi faux a l'air juste.
-
-La dette de `main` ne bouge pas : §134, §135 et §136 sont toujours en double.
----
-
-## Le devis et la facture n'ont pas encore le refus d'adresse locale (24 août 2026)
-
-## ~~Le devis et la facture n'ont pas encore le refus d'adresse locale~~ (fait le 24 août 2026)
-
-Le lien envoyé au client prenait l'adresse du navigateur qui l'avait fabriqué —
-et son client a reçu une page morte sur `localhost` (`ARCHITECTURE.md` §169).
-
-**Ce qui est fait pour les quatre écrans** : l'adresse se calcule au même
-endroit, et `ATLAS_URL_PUBLIQUE` la commande quand elle est posée.
-
-**Réglé le même soir, sur sa réponse « oui tu peux le faire ».** Les cinq
-gestes qui envoient un lien à un client portent le refus — fiche de chantier
-(envoi et rapport rouvert), devis parti, message tout prêt de la facture, envoi
-de la facture, envoi depuis le devis complet.
-
-Ce qui reste vrai et mérite d'être su : le refus arrive APRÈS l'enregistrement,
-partout. Un devis envoyé reste envoyé, une facture arrêtée reste arrêtée — on ne
-défait pas une écriture comptable pour une histoire d'adresse.
-
----
-
-## ⚠ Six numéros de section en DOUBLE dans `ARCHITECTURE.md` (25 août 2026)
-
-`## 125`, `## 134`, `## 135`, `## 136`, `## 164`, `## 165` désignent chacun
-**deux sections différentes**. Constaté sur `main` nu, sans modification locale :
-ce n'est la faute d'aucun lot en cours.
-
-**Ce que ça coûte :** un renvoi « `ARCHITECTURE.md` §164 » écrit dans le code ne
-désigne plus rien de sûr — et c'est par ces renvois qu'on retrouve le POURQUOI
-d'une décision. Le dépôt en compte des dizaines.
-
-**Pourquoi ce n'est pas corrigé ici :** renuméroter suppose de reprendre tous les
-renvois qui pointent dessus, dans un fichier où trois ou quatre sessions écrivent
-en même temps. Fait au milieu de leurs lots, cela produirait des conflits sur
-chacun et des renvois faux partout.
-
-**À faire d'un coup, par une session qui n'a que ça à faire** : renuméroter les
-six seconds, corriger les renvois, et poser un contrôle qui refuse un numéro
-déjà pris — sans quoi la même dérive recommence dès la semaine suivante.
-
-## ⚠ `verifier-maquette-message-et-allure` est ROUGE sur main (24 août 2026)
-
-```
-❌ Les planches du 23 août ne tiennent pas :
-   • le fond de départ est rgb(250, 249, 245) au lieu du crème d'aujourd'hui
-   • le retour ne rend pas le crème : rgb(250, 249, 245)
-```
-
-**Ce n'est pas une régression d'un lot en cours** : vérifié dépôt propre, sans
-aucune modification locale — il tombe déjà. Il porte sur les planches
-« Mon message au client » et « Allure bleutée », livrées par une autre session le
-23 août.
-
-**Laissé à la session qui les a écrites**, qui saura si c'est le contrôle ou la
-planche qui a raison. Signalé ici plutôt que corrigé au jugé : toucher à l'allure
-d'une planche qu'on n'a pas dessinée, c'est risquer de défaire un choix du patron
-qu'on ne connaît pas.
-
-## ~~Supprimer une fiche en cours, et retrouver où la fiche se compose~~ (fait le 24 août 2026)
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] ~~Supprimer une fiche en cours, et retrouver où la fiche se compose~~ (fait le 24 août 2026)
 
 Ses deux phrases du jour. Les deux sont livrées — `ARCHITECTURE.md` §168.
 
@@ -15606,7 +11471,7 @@ retiré. Le second demande une colonne ; le premier ne demande rien et ment.
 
 ---
 
-## ⚠ `ARCHITECTURE.md` porte SIX paragraphes pour trois numéros (23 août 2026)
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] ⚠ `ARCHITECTURE.md` porte SIX paragraphes pour trois numéros (23 août 2026)
 
 Trois numéros sont pris deux fois, et cela existe déjà sur `main` — ce n'est
 donc pas une fusion à rattraper, c'est un état à corriger une fois :
@@ -15658,7 +11523,7 @@ curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:3000/   # 000 = personne
 tranchent ; `ss` seul ne tranche rien. Et devant un port occupé, chercher
 **ses propres serveurs** avant de soupçonner la machine : une capture d'écran
 prise plus tôt dans la session laisse un `next dev` derrière elle.
-## Face ID — ~~à coder~~ **fait le 24 août 2026** (planche 94, réponse **B**)
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] Face ID — ~~à coder~~ **fait le 24 août 2026** (planche 94, réponse **B**)
 
 Migration 0063, règles pures, second fournisseur `Credentials`, porte et écran
 d'activation. Parcouru en navigateur (`test-face-id-e2e.ts`).
@@ -15676,83 +11541,7 @@ d'activation. Parcouru en navigateur (`test-face-id-e2e.ts`).
 
 ---
 
-## Le type AUDIO n'est pas vérifié — signalé le 24 août 2026, non traité
-
-Trouvé en dressant le tableau transversal des téléversements du lot 2B. Les
-images voient leur **signature** vérifiée depuis ce lot ; les dictées, non : un
-fichier annoncé `audio/webm` qui n'en est pas serait rangé.
-
-**Ce qui borne la portée :** le type servi est dérivé de la clé (liste blanche,
-jamais rien d'exécutable) et `nosniff` couvre toutes les routes. Ce qui reste
-possible est de ranger un fichier inerte sous une extension audio.
-
-**Non traité à dessein** : hors de M3 (aucune métadonnée d'image) et de M6
-(aucune question de mémoire), et l'on n'ouvre pas un lot sans qu'il soit demandé.
-
----
-
-## Audit de sécurité : ~~le lot 2~~ **fait le 24 août 2026**, et les suivants
-
-Le **lot 1 est fait** — C1, E1, E2, E3, M7, M8 (`ARCHITECTURE.md` §162). Le
-**lot 2 aussi** — M1 à M5, plus le croquis d'arrosage (`ARCHITECTURE.md` §165) ;
-M6 n'avait pas lieu d'être. Ce qui suit vient du même audit et attend son tour.
-Rien ici n'est théorique : chaque point a été constaté dans le code.
-
-### Avant d'ouvrir Atlas à d'autres artisans
-
-- **Sauvegardes.** Il n'y en a aucune. « Télécharger mes données » est un export
-  manuel pour le patron, pas une sauvegarde. Il faut une sauvegarde automatique
-  de PostgreSQL **et** du compartiment objet, plus **une restauration réellement
-  jouée une fois** — un contrôle jamais vu réussir ne prouve rien (`AGENTS.md`).
-  C'est ce qui rendait E1 grave : il n'y a pas de filet.
-- **M11 — la double authentification**, et une session plus courte que trente
-  jours (le défaut d'Auth.js s'applique aujourd'hui). Le lot 1 a durci le mot de
-  passe et la temporisation ; c'est la marche suivante.
-
-### ~~Les téléversements : quatre chemins, un seul fait bien~~ — **réglé le 24 août 2026**
-
-Les quatre chemins font désormais la même chose (`ARCHITECTURE.md` §165). Les
-constats sont barrés ci-dessous plutôt que supprimés : savoir qu'ils ont été
-traités évite de les rouvrir.
-
-- ~~**M2 — le type d'image n'est pas contrôlé** sur les photos de chantier
-  (`photos-actions.ts`) ni sur les tickets de TVA : `startsWith("image/")`
-  accepte `image/svg+xml`, et `/api/fichiers/[...key]` renvoie ce type tel quel.
-  Un SVG ouvert en navigation directe exécute son script sur l'origine d'Atlas.
-  **Le diagnostic végétal fait déjà tout bien** (`typeImageAccepte` +
-  `retirerMetadonnees`) : il n'y a qu'à reprendre.~~
-- ~~**M3 — les photos de chantier gardent leurs métadonnées**, coordonnées GPS
-  comprises — donc l'adresse du domicile d'un client. Celles du diagnostic sont
-  nettoyées, avec un commentaire qui explique pourquoi. Même correction.~~
-- ~~**M1 — traversée de chemin** : `local-storage.ts` n'assainit pas le dossier
-  alors que `s3-storage.ts` le fait, et le dossier contient un `chantierId` venu
-  d'une action serveur. Vérifié : `../../../../tmp/x` sort de `.storage`. Le
-  stockage local étant refusé en production, cela vise le banc — mais la clé
-  ainsi fabriquée part ensuite dans l'archive ZIP de l'export.~~
-- ~~**M4 — `lireLeCroquis` (arrosage) n'a aucune limite de débit**, ni liste
-  blanche de type, ni retrait de métadonnées — alors que le diagnostic a les
-  trois. Chaque appel est une facture chez le fournisseur de vision.~~
-
-  *Nuance retenue le 24 août : le croquis N'EST PAS nettoyé de ses métadonnées.
-  C'est un dessin sur une feuille, pas une photo de la maison du client, et il
-  n'est jamais rangé — il part au fournisseur puis disparaît. Le type et la
-  cadence, eux, sont posés.*
-
-### Robustesse
-
-- ~~**M5 — bombe de décompression** : `inflateRawSync` sans `maxOutputLength` dans
-  `lire-classeur.ts`, sur un `.xlsx` téléversé.~~ **Fait le 24 août** — borne à
-  32 Mo gonflés, plus une borne sur le nombre d'entrées et sur les décalages lus
-  dans l'archive. `test-classeur-bombe.ts` assemble une vraie bombe.
-- ~~**M6 — corps de requête non borné** : `/api/notes-vocales/[chantierId]` fait
-  `formData()` avant toute vérification de taille, et la limite des actions
-  serveur ne s'applique pas aux routes.~~ **Fait le 24 août** — `content-length`
-  est lu avant `formData()`, et rend un 413. L'en-tête vient du client : c'est le
-  premier rempart, pas le seul (`fichier.size` tranche ensuite).
-- **M10 — dépendances** : 11 avis, dont Next lui-même (16.2.12 → 16.3.2) et
-  `next-auth` encore en bêta sur le chemin d'authentification.
-
-### Défense en profondeur
+## Défense en profondeur
 
 - **M9 — `users` n'a aucune RLS**, et `atlas_app` y lit `password_hash`. Le code
   se discipline (toute lecture bornée par `ctx.utilisateurId`), mais rien en base
@@ -15769,28 +11558,7 @@ traités évite de les rouvrir.
 
 ---
 
-## ⏳ `verifier-maquette-message-et-allure.mjs` est rouge, et ce n'est pas l'arrosage
-
-Constaté le 23 août 2026 au soir, sur `main` :
-
-```
-❌ Les planches du 23 août ne tiennent pas :
-   • le fond de départ est rgb(250, 249, 245) au lieu du crème d'aujourd'hui
-   • le retour ne rend pas le crème : rgb(250, 249, 245)
-```
-
-**Vérifié rouge AVANT le lot arrosage**, en mettant celui-ci de côté : il n'en
-vient pas. Les planches sont `appli/mon-message-au-client.html` et
-`appli/allure-de-mes-devis.html`, arrivées avec la branche
-`claude/devis-dicte-ecrit-buttons-x7iw0c`.
-
-**Écrit ici plutôt que corrigé au jugé** : le fond attendu est une décision de
-cette maquette-là. La deviner ferait passer un contrôle au vert sur la mauvaise
-couleur, ce qui est pire que rouge.
-
----
-
-## ~~Arrosage : l'interface pour discuter le plan~~ — **FAIT le 23 août 2026** (`ARCHITECTURE.md` §167)
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] ~~Arrosage : l'interface pour discuter le plan~~ — **FAIT le 23 août 2026** (`ARCHITECTURE.md` §167)
 
 Le plan se dessine (`ARCHITECTURE.md` §150). Reste ce qu'il a demandé le 21 :
 *« j'ai besoin que si l'utilisateur a besoin de te demander de faire une
@@ -15840,18 +11608,7 @@ cliente pourra faire. Il l'a découvert en ouvrant le lien, et n'avait aucun moy
 de savoir s'il avait mal visé ou si l'application était en panne. Une maquette
 avant de toucher à l'écran (`CLAUDE.md` §3 bis).
 
-## Arrosage : lire les positions sur une vraie photo (23 août 2026)
-
-`lire-croquis.ts` demande maintenant au modèle un repère en mètres, la position
-de chaque zone et l'endroit de la nourrice. **Cela n'a été éprouvé sur aucune
-photo** — cet environnement n'a pas de clé de vision (`AGENTS.md`). Le premier
-essai sur son banc dira si le modèle sait tenir un repère cohérent ; s'il ne le
-sait pas, le repli est une saisie à la main des positions, pas un placement
-inventé.
-
----
-
-## ~~Une note sur la feuille de chantier~~ — **TRANCHÉ le 23 août 2026 : A, codée**
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] ~~Une note sur la feuille de chantier~~ — **TRANCHÉ le 23 août 2026 : A, codée**
 
 Sa réponse à la planche 93 : *« oui prends A »*, et sur le PDF : *« non, elle
 peut rester là, car les salariés auront accès au planning ; justement, c'est
@@ -15868,7 +11625,7 @@ chantier ; c'est un renseignement, pas une distraction de sa part.
 
 ---
 
-## ~~L'anneau doré d'aujourd'hui~~ — **TRANCHÉ le 23 août 2026 : on garde**
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] ~~L'anneau doré d'aujourd'hui~~ — **TRANCHÉ le 23 août 2026 : on garde**
 
 Sa remarque : *« je ne comprends pas pourquoi le vingt-deux reste sélectionné,
 ce n'est pas très clair ; ça doit être un bug, je pense »*. Puis, la planche 92
@@ -15888,7 +11645,7 @@ chemin, et le prochain qui trouvera deux cases entourées saura pourquoi.
 
 ---
 
-## ~~CINQ RÉGLAGES DE DOCUMENTS N'ATTEIGNENT PAS LE DEVIS~~ — **BRANCHÉS le 25 août 2026**
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] ~~CINQ RÉGLAGES DE DOCUMENTS N'ATTEIGNENT PAS LE DEVIS~~ — **BRANCHÉS le 25 août 2026**
 
 **Il l'a relevé lui-même :** *« les autres qui sont en ON doivent-ils être
 visibles sur le devis ? car je ne vois rien, est-ce normal ? »*
@@ -15939,7 +11696,7 @@ vrai. Une documentation périmée est pire qu'absente.
 
 ---
 
-## LES SUITES NAVIGATEUR SONT INSTABLES SOUS LA CHARGE DE LA BATTERIE (25 août 2026)
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] LES SUITES NAVIGATEUR SONT INSTABLES SOUS LA CHARGE DE LA BATTERIE (25 août 2026)
 
 **Le fait, mesuré trois fois plutôt que supposé.** Des suites rougissent dans la
 batterie complète — 110 suites d'affilée — et **passent au vert jouées seules**,
@@ -16014,12 +11771,7 @@ payée avec les contrôles qui mesurent zéro.
 
 ---
 
-## ~~DEUX SUITES NAVIGATEUR ROUGES SUR `main`~~ — **RÉPARÉES le 25 août 2026**
-
-**Vérifié sur `main` nu**, dans un arbre séparé, sans aucun lot par-dessus : les
-deux rougissent à l'identique. Elles ne viennent pas de la pastille des dates.
-
-### 1. `test-date-lointaine-e2e.ts` — le contrôle a vieilli, pas l'écran
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] 1. `test-date-lointaine-e2e.ts` — le contrôle a vieilli, pas l'écran
 
 Il exige `/1 mars/i` et l'écran affiche **« lundi 1er mars 2027 »**. L'écran a
 raison : `src/lib/jour.ts` porte la règle en toutes lettres — *« le premier du
@@ -16031,7 +11783,7 @@ de français. La bonne cible est `/1er mars/i`, ou mieux, la date composée par
 `jourLisible()` — une suite qui recopie un format finit toujours par diverger de
 la fonction qui l'écrit (`CLAUDE.md` §3).
 
-### 2. `test-deux-dates-calendrier-e2e.ts` — son garde-fou parle
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] 2. `test-deux-dates-calendrier-e2e.ts` — son garde-fou parle
 
 *« Le calendrier n'offre que 2 jour(s) : trop peu pour éprouver. »* Il refuse de
 conclure, et c'est exactement ce qu'on lui demande — un contrôle qui mesure zéro
@@ -16051,33 +11803,6 @@ trouvées le même jour.
 la première passe désormais par `jourLisible()`, la seconde tourne la page du
 mois quand celui qui s'affiche n'offre pas trois jours. Rien n'a été touché au
 produit. Détail dans `CHANGELOG.md` du 25 août.
-
----
-
-## `verifier:maquette` est ROUGE sur `main`, et ce n'est pas le mode nuit (23 août 2026)
-
-`scripts/verifier-maquette-message-et-allure.mjs` échoue sur `main` nu, à
-l'identique, depuis le commit `5fa4d25` (« Rendre au patron le message qui part
-à ses clients ») :
-
-```
-• le fond de départ est rgb(250, 249, 245) au lieu du crème d'aujourd'hui
-• le retour ne rend pas le crème : rgb(250, 249, 245)
-```
-
-Il lit `#faf9f5` — la **plage** — là où il attend `#f5f3ee`, le **crème** de la
-page. Les deux se ressemblent à l'œil et ne sont pas la même chose : c'est
-typiquement une planche qui a changé de fond sans que son contrôle suive, ou
-l'inverse.
-
-**Vérifié sur `main` sans aucun lot par-dessus**, dans un arbre séparé : le
-défaut n'appartient à personne d'autre qu'à ce commit-là. Il est noté ici plutôt
-que corrigé au passage — élargir un lot de maquette pour réparer celui d'une
-autre session, c'est mêler deux changements et masquer les erreurs de chacun.
-
-**Conséquence pratique tant que ce n'est pas réglé :** `npm run verifier:maquette`
-s'arrête là et ne joue PAS les contrôles qui suivent dans la chaîne. Ce qui est
-en aval passe pour vérifié sans l'avoir été.
 
 ---
 
@@ -16122,7 +11847,7 @@ interdit de réécrire. Ce qui reste se tranche par LUI, pas en codant :
 
 ---
 
-## Arrosage : deux calculs manquent encore, et il ne les a pas commandés (22 août 2026)
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] Arrosage : deux calculs manquent encore, et il ne les a pas commandés (22 août 2026)
 
 Sa question du 22 août — *« quel calcul utilisent-ils pour savoir cela ? »* — a
 sorti trois manques du calcul d'arrosage. **Les trois sont faits** — le diamètre du tuyau
@@ -16140,7 +11865,7 @@ métier, pas de code.
 
 ---
 
-## Les suites du devis « à la main » lâchent sous charge (22 août 2026)
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] Les suites du devis « à la main » lâchent sous charge (22 août 2026)
 
 **Constaté sur quatre batteries complètes du 22 août**, sur du code qu'aucune
 d'elles ne modifiait : `test-devis-complet-e2e.ts` (« Taux enregistré : 20.00 »
@@ -16218,7 +11943,7 @@ avant toute autre hypothèse.
 l'enregistrement plutôt qu'un délai — la même leçon que le `networkidle` du
 15 août. Il reste à l'appliquer aux quatre.
 
-## ⚠ `CHANGELOG.md` porte DEUX en-têtes « 2026-08-24 » (25 août 2026)
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] ⚠ `CHANGELOG.md` porte DEUX en-têtes « 2026-08-24 » (25 août 2026)
 
 `CLAUDE.md` §C l'interdit nommément : *« une entrée neuve se glisse sous
 l'en-tête du jour qui existe déjà ; on n'en crée jamais un second »*. La règle
@@ -16230,55 +11955,6 @@ quelques centaines de lignes écrites par une autre session, peut-être encore
 ouverte. Le faire sous ses doigts lui vaudrait un conflit sur tout le fichier.
 **À réunir par la prochaine session qui trouvera le champ libre**, ou par
 l'auteur de la seconde en-tête.
-
-## 🔴 `verifier-maquette-message-et-allure.mjs` est ROUGE sur `main` (24 août 2026)
-
-**Constaté en jouant `npm run verifier:maquette` sur un `main` fraîchement
-fusionné, sur un lot qui ne touche NI cette planche NI ce contrôle.** Deux
-échecs, tous deux sur la même valeur :
-
-```
-• le fond de départ est rgb(250, 249, 245) au lieu du crème d'aujourd'hui
-• le retour ne rend pas le crème : rgb(250, 249, 245)
-```
-
-**Vérifié pré-existant** : le contrôle rougit à l'identique sur `main` seul,
-sans aucune de mes modifications. Ce n'est donc pas une régression de ce lot.
-
-`rgb(250, 249, 245)` est `#faf9f5` — la **plage** de l'application
-(`colors.card`), pas le **crème du document** `#ece9e1` (`couleursDocument.papier`,
-la valeur d'`ALLURE_PAR_DEFAUT.fond`). La planche part donc sur la couleur des
-cartes de l'écran au lieu de celle du papier. **C'est exactement la confusion
-que `ARCHITECTURE.md` sépare** entre les jetons d'écran et ceux du document :
-le patron, lui, verrait une planche annonçant un fond que ses devis n'ont pas.
-
-**Non corrigé ici, et c'est délibéré** : la planche appartient à une autre
-session, qui la tient peut-être encore ouverte. La corriger à l'aveugle
-risquerait de défaire son travail en cours. **À reprendre par qui l'a écrite**,
-ou par la prochaine session si personne ne s'en saisit.
-
-## ~~Voir son devis pendant qu'on le change~~ — **CODÉ le 24 août 2026 : sa proposition B**
-
-Planche 96, trois rangements ; il a répondu **« la B »**. L'aperçu est collé en
-tête du bloc « L'allure de mes devis » et suit tout ce qu'on touche. Le détail
-est dans `CHANGELOG.md`.
-
-**Une question reste ouverte, et elle est indépendante** : les dix polices
-tiennent sur cinq rangées. S'il préfère une seule ligne qui défile de côté,
-l'aperçu remonte d'autant — il ne s'est pas prononcé.
-
-**DEUX SESSIONS L'ONT CODÉ LE MÊME JOUR**, et c'est à noter : le 25 août, une
-seconde a posé un aperçu collé identique, sans voir celui-ci. Un seul survit — la
-place de `main` —, et son ombre suit désormais la charte (`voile`) au lieu d'un
-noir écrit en dur, qui ne se voit pas sur les deux chartes sombres.
-**Trente secondes de `git branch -r --sort=-committerdate` l'auraient évité**
-(`CLAUDE.md` §6-A).
-
-**Le contrôle sait rougir**, et c'est ce qui le rend croyable :
-`scripts/test-apercu-colle-e2e.ts` remis en A — l'aperçu simplement remonté en
-tête — tombe en nommant A et en citant ce que la planche en disait. A et B ne
-diffèrent que pendant le DÉFILEMENT : un contrôle qui n'aurait pas descendu
-serait resté vert sur la moitié de réponse qu'il a écartée.
 
 ## ⚠ La planche 90 a DÉRIVÉ de l'écran « Terminés » qu'elle référence (23 août 2026)
 
@@ -16323,54 +11999,7 @@ client a lu. Le détail est dans `CHANGELOG.md`.
 | **Le réglage de départ** | Codé sur **Visible**, ce que l'application faisait déjà. S'il préfère que chaque fiche parte **Masquée**, c'est le défaut de la colonne à retourner (une migration d'une ligne) |
 | **Masquer ou ne rien saisir ?** | Aujourd'hui masquer garde la durée pour lui. S'il voulait pouvoir ne rien saisir du tout, la molette devrait pouvoir revenir à « — », ce qu'elle ne sait pas faire |
 
-## ~~EN ATTENTE DE SA RÉPONSE — deux chantiers le même jour ?~~ — **B CODÉE le 25 août 2026**
-
-Sa colère du 22 août : *« je peux proposer le 24 alors qu'un client a validé le
-24 — corrige-moi ça ! Ça ne doit jamais se reproduire, c'est une erreur
-gravissime !!!! »*
-
-**Le défaut de code est CORRIGÉ** (voir `CHANGELOG.md` et `HANDOVER.md`) : un
-chantier commencé avant la fenêtre et encore en cours dedans n'était compté
-nulle part. Trois contrôles le tiennent, vus rouges contre l'ancienne borne.
-
-**Ce qui reste, et qui n'est PAS un défaut :** avec **deux équipes**,
-l'application propose un jour où une seule équipe est prise. C'est le
-fonctionnement voulu — mais **aucun écran ne le signale**, et rien ne distingue
-un jour vide d'un jour à moitié pris.
-
-Planche 88, `appli/envoi-jour-deja-pris.html`. Deux questions posées, pas une :
-
-**SA RÉPONSE, le 25 août : B** — avec une réserve : *« par contre "1 chantier
-sur 2" on ne comprend pas très bien, comment on peut faire pour comprendre
-mieux ? »*
-
-**Le libellé a donc changé, et il avait raison.** « 1 chantier sur 2 équipes »
-compte ce qui est PRIS, alors que ce qu'il décide dépend de ce qui RESTE : il est
-en train de proposer une date, et la question est *puis-je encore envoyer
-quelqu'un ce jour-là*. D'où **« Reste 1 équipe sur 2 »** — même information,
-tournée du côté du geste. La planche 88 porte le nouveau libellé, et un contrôle
-interdit aux deux de diverger.
-
-**Codé** sur la liste des dates retenues, dans l'écran d'envoi : c'est le dernier
-endroit où il peut retirer une date, et le seul qu'il relit avant de partir. Le
-PIRE des deux demi-journées commande — un matin plein et un après-midi libre ne
-font pas « une équipe et demie ». Rien ne s'écrit sur un jour entièrement libre,
-ni quand il n'a qu'une équipe.
-
-**Sur le fond — interdire ou seulement voir —, il n'a pas répondu en ces
-termes**, et choisir B (une mention) plutôt qu'un refus se lit comme
-« seulement le voir ». C'est aussi le sens sûr : interdire bloquerait un jour où
-il peut réellement envoyer quelqu'un. **S'il veut l'interdiction, il le dira** —
-c'est une ligne de plus dans `verifierJourPropose`.
-
-**Sa liste — 24, 25, 26, 27, 28, 31 — était compatible avec les deux causes**,
-et rien dans sa capture ne permettait de trancher. Ne pas conclure à sa place :
-c'est le nombre d'équipes de SON entreprise qui décide, et il se lit sur son
-écran Réglages.
-
----
-
-## ⚠ EN ATTENTE DE SA RÉPONSE — un devis accepté, invisible (22 août 2026)
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] ⚠ EN ATTENTE DE SA RÉPONSE — un devis accepté, invisible (22 août 2026)
 
 Sa panne, capture de la confirmation client à l'appui : *« un devis a été
 accepter mais rien n'ai visible sur mon planning »*.
@@ -16414,7 +12043,7 @@ liste finiraient par ne plus dire pareil (`CLAUDE.md` §3).
 
 ---
 
-## ~~⚠ CONSIGNE — « Terminés » : MAQUETTE SEULEMENT~~ — **LEVÉE le 22 août 2026**
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] ~~⚠ CONSIGNE — « Terminés » : MAQUETTE SEULEMENT~~ — **LEVÉE le 22 août 2026**
 
 Sa consigne du matin — *« ne code rien, je veux des maquettes dynamiques que je
 puisse essayer »* — a été levée le soir même : **« je choisis la B avec les
@@ -16430,7 +12059,7 @@ avant de se coder (`CLAUDE.md` §3 bis).
 
 ---
 
-## ~~⚠ CONSIGNE — le planning : MAQUETTE SEULEMENT~~ — **LEVÉE le 21 août 2026**
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] ~~⚠ CONSIGNE — le planning : MAQUETTE SEULEMENT~~ — **LEVÉE le 21 août 2026**
 
 Sa consigne du 21 août au matin — *« ne code rien, je veux qu'on finisse toute
 la page ensemble en maquette dynamique [...] une fois que tout est validé, je te
@@ -16449,7 +12078,7 @@ avant de se coder (`CLAUDE.md` §3 bis), et la planche 84 reste la référence.
 Toute correction du planning se porte D'ABORD sur elle, sinon les deux
 divergent — et c'est elle qu'il ouvre sur son téléphone.
 
-### Les planifiés : trois corrections dessinées, EN ATTENTE DE SA RÉPONSE
+### [tri du 26 décembre 2026 : réglé, sauf un reste à relire] Les planifiés : trois corrections dessinées, EN ATTENTE DE SA RÉPONSE
 
 Ses trois remarques du 22 août, sur la liste des planifiés de l'écran codé.
 La planche est `appli/planning-planifies.html` (planche 86), liée depuis
@@ -16595,7 +12224,7 @@ TVA à l'encaissement — je répare ? »*
 
 ---
 
-## Bloqué par une décision du patron
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] Bloqué par une décision du patron
 
 Rien à coder tant que ces points ne sont pas tranchés. Ne pas les redécouvrir :
 ils sont écrits, avec leur coût et leur propriétaire, dans `docs/A-FAIRE.md`.
@@ -16610,136 +12239,6 @@ ils sont écrits, avec leur coût et leur propriétaire, dans `docs/A-FAIRE.md`.
 | 6 | Outil comptable choisi — le patron n'en a **aucun** au 2026-08-08 | Brancher son API : envoyer client, lignes, montants, taux et période, récupérer le numéro et le document émis. Quelques jours. **Rien à écrire avant le choix** — chaque outil a son API, ce serait du code à jeter. Ce qui n'est PAS en jeu : qu'Atlas n'émette pas légalement est définitif (`docs/AGENT.md` §6) |
 
 ---
-
-## ~~🔴 `test-reduction-devis-e2e.ts` est ROUGE SUR `main`~~ — **TROUVÉ le 20 août 2026**
-
-**La cause n'était pas dans l'affichage de la remise, mais dans la SAISIE des
-lignes** — c'est-à-dire dans le montage de la suite, et non dans le produit.
-
-La boucle qui écrit les trois lignes du devis comptait 500 ms après avoir
-demandé une ligne neuve, puis visait `nth(count - 1)`. Sous charge, la ligne
-n'était pas encore rendue : `count - 1` désignait alors la **précédente**, et
-l'écrasait. Une ligne disparaissait du devis, le total tombait de 870 à 180 ou
-420 selon celle qui sautait — d'où le `'180.00' !== '870.00'` relevé, et d'où
-le nombre variable de cas qui tombaient.
-
-Le contrôle accusait donc la remise, qui n'y était pour rien.
-
-**Le remède, déjà employé quatre fois dans ce lot :** attendre que la ligne
-EXISTE, puis relire jusqu'à voir le devis complet — **attendre ce qu'on affirme,
-jamais une durée** (`test-prix-e2e.ts`, même motif).
-
-Rejouée sur l'arbre fusionné, serveur réchauffé : **11 cas sur 11 au vert.**
-
-**Ce qu'il faut en retenir, et qui vaut plus que le correctif :** le journal du
-serveur n'aurait rien dit ici — le serveur faisait exactement ce qu'on lui
-demandait. Le défaut était dans ce que la suite lui demandait.
-
----
-
-## ⏳ `test-fiche-pendant-relance.ts` tombe quand la machine est chargée
-
-**Le 20 août 2026.** La suite rend :
-
-    ✗ le veilleur est bien bloqué à relancer — sans quoi la suite ne prouve rien
-      le veilleur n'a jamais tenté de relance : le montage ne reproduit pas le cas réel
-
-**Ce n'est pas le produit qui tombe, c'est le MONTAGE de la suite** — et elle le
-dit elle-même, ce qui est à son honneur : elle refuse de conclure au vert sur un
-cas qu'elle n'a pas su reproduire. Elle lance un vrai serveur et attend qu'un
-veilleur le relance ; sur une machine occupée, la fenêtre ne s'ouvre pas.
-
-Vérifié : elle tombe **aussi sans le lot du diagnostic végétal** (travail mis de
-côté, suite rejouée), et elle était **verte** dans la batterie complète jouée une
-heure plus tôt sur le même arbre. C'est donc la charge, pas le code.
-
-**À faire quand on y reviendra :** lui donner plus de temps, ou lui faire
-attendre un signal du veilleur plutôt qu'un délai. Un contrôle qui dépend de la
-charge de la machine finit par être ignoré.
-
----
-
-## ⏳ `test-fiche-client-e2e.ts` rougit sous charge — deux occurrences, deux causes possibles
-
-**Le 20 août 2026**, sur une batterie parmi trois jouées d'affilée, trois cas de
-cette suite sont tombés ensemble :
-
-    ✗ chaque colonne porte ses PDF, du plus récent au plus ancien
-    ✗ les dates s'écrivent toutes de la même façon
-    ✗ rien ne déborde — la colonne la plus étroite fait 0 px
-
-**« 0 px » est le tell : les colonnes étaient VIDES.** La fiche n'avait aucun
-document à montrer, et les trois contrôles se sont plaints chacun à sa façon de
-la même absence. Jouée seule, et rejouée en batterie ensuite, la suite est
-verte : la cause est donc dans **ce que les suites précédentes laissent en
-base**, pas dans l'écran.
-
-**Pourquoi ça compte plus qu'un rouge de passage.** Un contrôle qui échoue au
-hasard apprend à ignorer le rouge, et l'on perd alors tout ce qu'il surveille.
-Celui-ci est neuf (posé le même jour, par une autre conversation) et il garde la
-refonte que le patron vient de demander.
-
-**Ce qu'il faudrait :** que la suite crée elle-même les documents dont elle a
-besoin, au lieu de compter sur ceux qu'une suite d'avant a produits — ou qu'elle
-refuse de conclure sur une colonne vide, plutôt que de mesurer zéro pixel
-(`CLAUDE.md` §5). Non reproduit ici : à confirmer avant de corriger.
-
-### Deuxième occurrence, le 23 août 2026 — et elle désigne AUTRE CHOSE
-
-Trois cas sont retombés dans une batterie complète, mais **pas les mêmes**, et
-le message change tout :
-
-    ✗ elle porte son nom, et les informations sous le nom
-      le nom du client manque :
-      ATLAS
-      Chargement…
-      CHANTIERS PLANNING TERMINÉS PAYSAGE RÉGLAGES
-
-**« Chargement… », c'est l'écran qui n'a pas fini de se rendre** — pas une base
-vide. La lecture de 20 août (« les colonnes étaient VIDES, une suite d'avant n'a
-rien laissé ») ne couvre donc pas ce cas-ci : ici la page n'a simplement pas eu
-le temps. Les deux occurrences n'ont peut-être pas la même cause, et **traiter
-la seconde avec l'explication de la première ferait chercher au mauvais
-endroit** — ce que ce dépôt paie régulièrement.
-
-**Vérifié avant de conclure**, comme pour `test-lecons-prix-e2e.ts` :
-
-- le lot en cours ne touche **rien** de ce chemin (photo d'une fiche phyto,
-  script de capture, documents) — `git diff --name-only` le dit ;
-- rejouée **seule** juste après : **13 cas sur 13 au vert** ;
-- 105 des 106 suites de la même batterie sont vertes.
-
-**Ce qu'il faudrait, et c'est le même remède que pour `test-prix-e2e.ts` :**
-attendre **ce qu'on affirme** — le nom du client à l'écran — plutôt que la fin
-d'un chargement réseau. `networkidle` ne dit rien du rendu, et une machine
-chargée fait le reste.
-
----
-
-## ⏳ `test-lecons-prix-e2e.ts` a tenu 30 s puis lâché — une seule fois
-
-**Le 20 août 2026**, dans une batterie complète jouée juste après une fusion de
-`main` :
-
-    ❌ page.waitForResponse: Timeout 30000ms exceeded while waiting for event "response"
-
-**Vérifié avant de conclure**, et c'est ce qui compte ici :
-
-- elle était **verte** dans la batterie complète jouée une heure plus tôt, sur le
-  même lot, avant la fusion ;
-- **ni la suite ni le code qu'elle éprouve** ne figurent dans ce que `main` a
-  apporté (`git diff --name-only`, aucun fichier `lecon`) ;
-- **rejouée seule** sur l'arbre fusionné, elle est verte.
-
-Le faisceau désigne donc la charge — cent trois suites sur un seul serveur de
-développement — et non une régression. **Mais c'est le troisième contrôle de ce
-dépôt qui dépend de la charge de la machine**, et c'est cela le vrai sujet : un
-rouge qui tombe au hasard apprend à ignorer le rouge, et l'on perd tout ce qu'il
-surveille.
-
-**Ce qu'il faudrait :** attendre la réponse sur un signal plutôt qu'un délai
-fixe, ou porter ce délai bien au-delà de ce qu'une machine chargée demande. Le
-délai de 30 s est celui de Playwright par défaut, jamais choisi.
 
 ## 🌿 Diagnostic végétal — le module tourne, il lui manque des FICHES
 
@@ -16821,7 +12320,7 @@ joue la commande**. Deux épreuves se sont tuées elles-mêmes parce que le moti
 figurait dans leur propre ligne. Les crochets (`[n]ext`) protègent le motif
 contre lui-même, pas contre un `echo` qui le contient.
 
-## ⏸ « Trop compliquée » — sa plainte du 19 août 2026, RIEN n'est tranché
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] ⏸ « Trop compliquée » — sa plainte du 19 août 2026, RIEN n'est tranché
 
 **Ses mots, qui valent mieux qu'un résumé :** *« l'application va être trop
 compliquée à utiliser, il y a beaucoup trop de mots dans tous les sens. Ce n'est
@@ -16912,7 +12411,7 @@ jugé, et c'est l'erreur qu'on cherche à arrêter. Et il faudra se souvenir que
 corriger trois écrans de plus ne suffira pas : c'est déjà la troisième fois, et
 rien n'empêche l'application de regrossir.
 
-## En attente d'une réponse — le planning
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] En attente d'une réponse — le planning
 
 ### Sa demande du 19 août, et la planche 84
 
@@ -17053,7 +12552,7 @@ faux.
 du mois amène la liste sur SA semaine. Sans ce lien, l'écran porterait deux
 navigations qui s'ignorent — exactement le genre de page qu'il trouve
 incompréhensible.
-## ~~Deux maquettes que le patron ne peut pas ouvrir~~ — **RÉGLÉ le 20 août 2026**
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] ~~Deux maquettes que le patron ne peut pas ouvrir~~ — **RÉGLÉ le 20 août 2026**
 
 `appli/deux-boutons-devis.html` et `appli/en-cours-le-chiffre.html` existent,
 sont publiées, sont vérifiées après déploiement — et **aucun lien d'`essais.html`
@@ -17075,49 +12574,7 @@ veille.
 
 ---
 
-## ~~L'arrosage simplifié~~ — **CODÉ le 20 août 2026**
-
-`/paysage/arrosage` dans l'application : le piquage, le **kit de mesure
-débit / pression (buse 5)** — seau chronométré, bar statique, bar dynamique —,
-le croquis photographié et **lu par l'IA**, puis le plan et le détail des
-pièces. Au compteur, rien n'est demandé : en Ø25 on a d'office ce qu'il faut.
-Ailleurs, le seuil est **2,5 bar en dynamique**. Voir `CHANGELOG.md` et
-`PROJECT_STATE.md`.
-
-## Discuter le plan avec Atlas — **maquette à valider, 21 août 2026**
-
-*« Si l'utilisateur a besoin de te demander une modification, qu'il puisse le
-faire. Une petite interface pour discuter avec toi — par exemple : tu m'as mis
-cinq turbines en 5000, j'aurais préféré des 3500, recalcule-moi le schéma. Ou :
-tu m'as mis des VAN 12, est-il possible de mettre de la VAN 15 ? »*
-
-**`appli/arrosage-discuter.html`** — trois échanges essayables : pourquoi deux
-réseaux, passer en 15-VAN, préférer des 5004. Le plan se redessine, les pièces
-suivent.
-
-**LE POINT D'ARCHITECTURE, ET IL PRIME SUR LE RESTE :** *Atlas ne dessine pas le
-plan.* Il lit la demande, **pose un paramètre du calcul** (famille, buse, marque,
-nombre de voies), et c'est le calcul déterministe qui refait le schéma et la
-liste. Trois droits, pas un de plus : lire le catalogue pour répondre, poser un
-paramètre, refuser en expliquant. **Jamais écrire un chiffre absent du
-catalogue.**
-
-C'est la leçon du 21 août : laissé libre, il a inventé « 5004 buse 3.0, portée
-6 m » — qui n'existe pas — et tout le maillage en dépendait. Une conversation
-rend cette dérive **plus** facile, pas moins : on écrit une phrase plausible et
-personne ne la recompte. Son contrôle vérifie donc que **toute portée citée
-existe au catalogue**, prise par l'autre bout : pas « une bonne valeur est
-présente », mais « aucune valeur inventée n'est écrite ».
-
-**Ce qui attend sa réponse :** ~~la pluviométrie entre un coin et un plein
-cercle~~ — **tranchée le 23 août 2026** : *« ne prends pas en compte la
-pluviométrie »*, elle est sortie de la clé de secteur. Reste « combien de
-turbines par voie », auquel le code répond déjà (`decouper()` plafonne une voie
-au plus petit de la source et du Ø25) sans qu'il l'ait validé.
-
----
-
-## Le plan DESSINÉ — **maquette à valider, 21 août 2026**
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] Le plan DESSINÉ — **maquette à valider, 21 août 2026**
 
 *« Il manque la photo, le schéma avec les réseaux, et l'implantation des
 arroseurs. Les différents réseaux de couleurs. Crée-moi des maquettes dynamiques
@@ -17186,37 +12643,7 @@ Voir `CHANGELOG.md` et `PROJECT_STATE.md` §« Atlas fabrique TROIS documents »
 
 ---
 
-## ~~Les deux boutons du devis~~ — **tranché et codé le 18 août 2026**
-
-Sa demande : *« supprime "je dicterai" et "je l'écris", remplace par un bouton
-cliquable "je dicte mon devis" et un autre "j'écris mon devis", en gardant le
-chemin »*. Cinq façons lui ont été montrées (`appli/deux-boutons-devis.html`),
-**il a retenu la 5, sans les flèches** : deux capsules vertes empilées, à
-égalité, « Je dicte mon devis » et « J'écris mon devis ».
-
-**Ce qui a changé dans le produit** (`FormulaireNouveauChantier.tsx`) : la
-bascule `BasculePorte` et le bouton `LibelleDeLaPorte` sont retirés ; chaque
-bouton porte sa destination. Le geste passe de deux temps (choisir, puis agir)
-à un seul.
-
-**Deux conséquences assumées, pas des oublis :**
-
-- **« Créer le chantier » a disparu de l'écran.** C'était le seul endroit qui
-  annonçait la création. Les deux boutons créent le chantier avant d'aller où
-  ils disent — sinon le devis serait orphelin. Il n'a pas voulu de la ligne qui
-  le redisait (proposition 2) ;
-- **en reprise, un seul bouton « Enregistrer »**, comme avant. Cet écran sert
-  alors à corriger des coordonnées (« RIEN DE PLUS, RIEN DE MOINS », 17 août) :
-  lui proposer deux devis pour changer une adresse serait lui poser une question
-  qu'il n'a pas. **À revoir s'il dit le contraire.**
-
-**Les 73 suites qui créaient un chantier en cliquant « Créer le chantier »**
-visent désormais le repère `[data-atlas="action-dicter"]` — un libellé
-n'aurait pas survécu au prochain changement de mot.
-
----
-
-## ~~Le quinconce~~ — **FAIT le 18 août 2026**
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] ~~Le quinconce~~ — **FAIT le 18 août 2026**
 
 Sa règle, puis son croquis : un couloir à **14** arroseurs alignés se pose à
 **7** en quinconce. Le code n'en posait aucun — il ne décalait que les rangées
@@ -17266,22 +12693,6 @@ mentirait sur ce qu'il a vraiment compris.
 
 ---
 
-## ~~`test-fiche-client-e2e.ts` rouge sur `main`~~ — **réglé le 20 août 2026, par une autre session**
-
-Constaté en fin d'après-midi : deux cas rouges (l'ordre des colonnes, et le
-titre de la dernière prestation), **vérifiés rouges sur `origin/main` seul**,
-dans un espace de travail à part et sans la moindre modification. Écrit ici
-plutôt que corrigé, délibérément : c'était le lot d'une autre session, sans
-doute encore en cours, et réécrire son attente pendant qu'elle travaille dessus
-aurait tranché une question qui n'était pas la nôtre.
-
-**Elle l'a réglé quelques heures plus tard**, et la batterie suivante est
-repartie au vert (102/102 suites navigateur). La ligne reste ici parce que la
-conduite, elle, se garde : devant une suite rouge qu'on n'a pas cassée, on
-vérifie sur `main` seul, on l'écrit, et on laisse la main à qui tient le lot.
-
----
-
 ## 🔴 SA PAGE DE CONNEXION NE SURVIT PAS À SON BANC — reproduit le 20 août 2026
 
 **Sa plainte, au soir :** *« Je ne peux plus me connecter à l'application. »*
@@ -17313,7 +12724,7 @@ MESSAGE de l'erreur (`estPageVieillie`, alors nommée `estMorceauIntrouvable`), 
 transmet pas ce message** : le rattrapage écrit le 11 août tient en
 développement et lâche exactement là où le patron vit.
 
-### Ce qu'il faut faire, et ce qu'il ne faut pas faire
+### [tri du 26 décembre 2026 : réglé, sauf un reste à relire] Ce qu'il faut faire, et ce qu'il ne faut pas faire
 
 **Ne pas rallonger la liste des motifs** de `reprise-erreur.ts` : on ne peut pas
 reconnaître un message qui n'arrive pas. Le remède doit tenir sans message.
@@ -17376,7 +12787,7 @@ la prochaine fois se rediagnostiquera de zéro, exactement comme celle-ci.
 
 ---
 
-## ⏸ La fiche client qui dicte le devis — **dessinée le 21 août, il tranche avant qu'on code**
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] ⏸ La fiche client qui dicte le devis — **dessinée le 21 août, il tranche avant qu'on code**
 
 `appli/fiche-client-vocale.html` (adresse : `…github.io/Atlas-app/essais.html`).
 **Rien n'est codé**, et rien ne doit l'être avant sa réponse.
@@ -17483,46 +12894,6 @@ rend quatre. Aucune des deux ne passe par la fiche client de ce lot.
 
 ## À surveiller — non reproduit
 
-### Cinq suites navigateur tombent sur `/prix` — 21 août 2026, PAS le lot en cours
-
-**Ce qui tombe :** `test-brouillon-e2e`, `test-calcul-prix-e2e`,
-`test-anneau-vers-devis-e2e`, `test-choisir-la-date-e2e` et quelques voisines,
-toutes sur la même marche — une navigation vers `/chantiers/[id]/prix` qui
-n'arrive jamais (`page.goto` ou `waitForURL` qui expire).
-
-**Ce n'est pas le lot de la fiche client, et c'est VÉRIFIÉ, pas supposé :** la
-même suite a été rejouée seule après `git stash` de toutes les modifications —
-elle tombe à l'identique sur le code d'avant.
-
-**Et l'écran, lui, va bien.** Interrogé directement avec une vraie session, sur
-un serveur monté à part : `/prix` répond **200 en 107 ms**. Le journal du
-serveur d'essai montre par ailleurs `validerInformationsAction` qui **réussit**
-(200 en 22 ms) — puis plus aucune requête vers `/prix`. La navigation se perd
-donc côté navigateur, pas côté serveur.
-
-**La piste la plus probable, et elle se mesure :** le préchauffage du serveur
-d'essai annonce « 2 écran(s) en échec » et met **376 s** au lieu des 86 s
-habituelles. Un écran non préchauffé se compile à la première ouverture, en mode
-développement, sur une machine chargée — et dépasse le délai de la suite.
-
-**À reprendre ainsi :** faire dire au préchauffage QUELS écrans échouent (il ne
-donne aujourd'hui qu'un compte), plutôt que d'allonger les délais des suites —
-un délai qu'on allonge cache la lenteur au lieu de la montrer.
-
----
-
-### `test-pastille-equipe-e2e.ts` est tombée une fois — 20 août
-
-Pendant la batterie du 20 août, un seul cas rouge : *« Depuis la feuille du
-chevron aussi, l'équipe se retire »*. **Rejouée seule sur la même base : les
-neuf cas passent.** Rien n'a été corrigé, parce que rien de reproductible n'a
-été trouvé — et le lot en cours ne touche ni au planning ni aux équipes.
-
-Même piste que la suite du 18 août ci-dessous : les suites navigateur partagent
-une base semée une seule fois. Si elle retombe, chercher quelle suite touche aux
-équipes de démonstration avant elle, plutôt que de la rejouer en croyant que ça
-suffit.
-
 ### `test-devis-doublon-e2e.ts` est tombé une fois, et une seule — 18 août
 
 **Écrit comme NON REPRODUIT, pas comme corrigé.** Pendant la batterie du
@@ -17549,9 +12920,7 @@ Sans lui, elle aurait rendu du vert sans avoir rien éprouvé — le piège du
 
 ---
 
-## Ce que je peux faire seul
-
-### 0 duodetricies. `test-fiche-pendant-relance` rougit — sur `main` NU
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] 0 duodetricies. `test-fiche-pendant-relance` rougit — sur `main` NU
 
 **Constaté le 27 août 2026**, et vérifié dans un arbre séparé sur `origin/main`
 sans un seul de mes commits : la suite rougit à l'identique. Ce n'est donc pas
@@ -17572,64 +12941,7 @@ veilleur sur une relance, ou dire pourquoi ce n'est plus possible ici.
 
 ---
 
-## 0 duotricies. ~~« Choisir la date »~~ — **CODÉE le 20 août 2026 (A, et la 2)**
-
-**Sa demande, trois captures à l'appui :** *« Le bouton envoyer au client, tu vas
-me le modifier par Choisir la date […] sous forme de bouton vert comme tous les
-autres […] j'arrive directement sur la page où je peux choisir la date […] on
-supprime la page qui est entre les deux […] et l'aperçu en PDF, tu me le mets en
-dessous. Et je ne veux pas de flèche. »*
-
-Planche : `docs/maquettes/82-choisir-la-date.html`.
-
-**Ce qui est vérifié dans le code, et qui rend la chose petite :** le calendrier
-vit dans une FEUILLE (`src/app/chantiers/[id]/export/EnvoiAuClient.tsx`), pas dans une page — elle
-s'ouvre par-dessus l'écran récapitulatif. La monter sur le devis, c'est l'ouvrir
-plus tôt : elle ne demande que `chantierId`, `devisId` et `clientNom`, tous trois
-présents sur `devis-complet`.
-
-**Il a tranché : « A et la 2 ».** L'aperçu reste un lien discret ; l'écran du
-milieu ne s'ouvre plus avant l'envoi — l'adresse renvoie au devis tant que rien
-n'est parti, et sa face récapitulative est supprimée pour de bon.
-
-**FAIT.** Le geste vit sur `devis-complet` ; `/export` ne rend plus que l'écran
-du devis parti. Éprouvé par `scripts/test-choisir-la-date-e2e.ts`, vu rouge en
-réintercalant l'écran du milieu. Vingt-six suites ont dû suivre — puis onze de
-plus, que la batterie complète a fait rougir alors que deux suites jouées seules
-étaient vertes. L'une d'elles a trouvé un vrai défaut : rechargé, l'écran d'après
-l'envoi reprenait « Devis prêt pour … » indéfiniment. Corrigé.
-`ARCHITECTURE.md` §136.
-
-### ~~0 duotricies bis. `test-fiche-pendant-relance` est ROUGE~~ — **C'ÉTAIT MOI**
-
-**Écrit le 20 août 2026, et faux dès la première ligne.** J'avais consigné cette
-suite comme « rouge indépendamment du lot », avec pour preuve qu'elle échouait
-aussi sur son propre commit d'introduction. La conclusion était fausse, et le
-dépôt portait déjà la bonne explication : **`TODO.md` 0 trigies quater**, écrite
-le 17 août par une autre session, qui décrit exactement ce piège.
-
-`veiller.sh` ne se déclare « serveur mort » que si
-`pgrep -f '[n]ext(-server| dev| start)'` ne trouve rien. Or `pgrep -f` compare la
-**ligne de commande entière de tout processus de la machine**. J'ai lancé mes
-batteries par une commande qui commençait par
-`pgrep -af "next dev|next-server" … | xargs kill` — un ménage des serveurs
-orphelins. **Ce shell-là vit pendant toute la batterie, et sa ligne de commande
-contient littéralement les motifs surveillés.** Le veilleur voyait donc un
-serveur, prenait l'autre branche, et n'écrivait jamais le message attendu.
-
-**La preuve :** rejouée depuis un script qui ne nomme aucun de ces motifs, et
-sans serveur orphelin vivant, la suite rend **3 cas sur 3 au vert**.
-
-**Ce que ça coûte, et pourquoi ce point reste écrit plutôt que supprimé :**
-j'ai consigné une hypothèse comme un fait, et je l'ai dite au patron. Une
-hypothèse rangée dans les tâches se relit ensuite comme un constat — c'est
-précisément l'avertissement que porte 0 trigies quater, et je ne l'avais pas lu
-avant d'écrire.
-
-**Faire le ménage des serveurs dans un appel SÉPARÉ**, qui se termine avant la
-batterie. C'est la seule chose à retenir pour la prochaine fois.
-
-### 0 duotricies ter. Reconstruire tout seul quand du code neuf arrive
+## 0 duotricies ter. Reconstruire tout seul quand du code neuf arrive
 
 Posé le 21 août 2026, après *« j'ai encore l'ancienne version »*.
 
@@ -17652,7 +12964,7 @@ qu'on va éteindre.
 bouton qui coupe ou un bouton qui prévient. Ne pas trancher à sa place : c'est
 son application pendant ses heures de travail.
 
-### 0 quinquadragies. L'AVOIR — codé le 24 septembre 2026, lots 1 à 3, **sur `main` le 25 septembre 2026**
+## 0 quinquadragies. L'AVOIR — codé le 24 septembre 2026, lots 1 à 3, **sur `main` le 25 septembre 2026**
 
 Sa demande : *« si jamais on facture un client et qui décide de ne pas nous
 payer, il faut avoir la possibilité de créer un avoir »*.
@@ -17799,7 +13111,7 @@ prépare une **mise en demeure** avant de renoncer ? et le cas du client qui
 **paie après** qu'on a déclaré la facture perdue (le règlement se note
 normalement, rien n'est définitif — mais ça reste à confirmer avec lui).
 
-### ~~0 quadragies bis. « Adresse non renseignée » ouvre l'écran du chantier~~ — **FAIT le 17 août 2026**
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] ~~0 quadragies bis. « Adresse non renseignée » ouvre l'écran du chantier~~ — **FAIT le 17 août 2026**
 
 *Dessiné, corrigé par lui, puis codé le même jour.* `ARCHITECTURE.md` §124.
 
@@ -17824,7 +13136,7 @@ Les deux écrans ne se confondent pas — celui-ci corrige les coordonnées d'un
 chantier. C'est la meilleure preuve que la fiche inventée au premier essai aurait
 été un troisième écran de trop.
 
-### 0 quaterquadragies AB. Où vivent les outils métier — TRANCHÉ le 17 août
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] 0 quaterquadragies AB. Où vivent les outils métier — TRANCHÉ le 17 août
 
 **Sa question :** *« L'idée c'est de créer des outils comme celui-là pour les
 paysagistes ; après je ferai la même chose pour les terrasses bois. Une
@@ -17872,7 +13184,7 @@ Rien n'est encore posé pour ça.
 
 ---
 
-### 0 quaterquadragies AA. Le parcours COMPLET, dicté par lui le 17 août 2026
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] 0 quaterquadragies AA. Le parcours COMPLET, dicté par lui le 17 août 2026
 
 **C'est la cible du produit, dans son ordre à lui.** Tout ce qui précède
 (catalogue, pose, nourrice, réseau latéral) sont des pièces de ce parcours ;
@@ -18127,7 +13439,7 @@ tolèrent, la clé se relâche en une ligne.
 
 ---
 
-### 0 quaterquadragies. Le plan d'arrosage — **DEUX CHOIX TRANCHÉS, une maquette essayable**
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] 0 quaterquadragies. Le plan d'arrosage — **DEUX CHOIX TRANCHÉS, une maquette essayable**
 
 **Tranché le 17 août 2026 :**
 
@@ -18575,61 +13887,7 @@ Atlas sait déjà importer un tarif Excel/CSV (`src/app/reglages/ImportTarifs.ts
 + `src/lib/import-tarifs.ts`). Ses prix à lui, pas des prix publics. Les deux
 sites fournisseurs sont par ailleurs **refusés par le mandataire réseau** ici.
 
-### 0 quaterquadragies bis. Le plan d'arrosage — le raisonnement des trois planches
-
-**Sa demande du 17 août 2026 :** *« j'ai besoin qu'on crée un outil pour les
-paysagistes pour réaliser des plans d'arrosage automatique. »*
-
-Terrain neuf, donc trois planches et **aucune ligne de `src/`** (`CLAUDE.md`
-§3 bis) : `docs/maquettes/69-le-plan-darrosage.html`,
-`70-le-debit-ne-se-partage-pas.html`, `71-ce-qui-sort-du-plan.html`.
-
-**Deux questions attendent sa réponse, et aucune n'est du rangement :**
-
-| Ce qu'il choisit | Les trois possibles |
-|---|---|
-| **Par où il entre son jardin** | **A** la feuille (il saisit tout, Atlas additionne) · **B** les zones (il mesure, Atlas pose le matériel, découpe et calcule les durées) · **C** le plan dessiné |
-| **Par quelle sortie on commence** | **A** le devis · **B** la carte de programmation du coffret · **C** le plan remis au client |
-
-**Ce que je recommande, écrit sur les planches :** **B, puis A** — les zones
-d'abord parce que c'est la seule entrée qui rend du temps de bureau, et le devis
-d'abord parce qu'il entre dans le parcours qui existe déjà (devis → envoi →
-acceptation → facture) sans aucune plomberie nouvelle. Le plan dessiné se pose
-PAR-DESSUS le calcul, jamais à sa place.
-
-**CE QUI N'EST PAS À CHOISIR — ce sont des conséquences du métier :**
-
-- **Le débit se mesure au seau**, il ne se suppose pas. Un plan bâti sur un débit
-  supposé s'écroule à la mise en eau, et c'est le paysagiste qui revient
-  gratuitement.
-- **Un seul MATÉRIEL par secteur.** La vanne ouvre son secteur entier pour la
-  même durée : turbines (11 mm/h) et tuyères (38 mm/h) ensemble, c'est trois
-  fois trop d'eau d'un côté, quoi qu'on règle. **Un seul rythme par secteur**
-  pour la même raison. *(La pluviométrie, elle, ne sépare plus deux vannes
-  depuis sa décision du 23 août 2026 : deux turbines de buses différentes
-  peuvent se retrouver ensemble.)*
-- **Aucun prix inventé** (§4 du dépôt) : la nomenclature sort avec ses
-  quantités, le prix vient de « Mes prix », et ce qui n'y est pas part vide et
-  signalé.
-- **Rien ne part tout seul.** Le mot « automatique » désigne l'arrosage, pas
-  l'expédition (`docs/A-FAIRE.md` §5, tranché le 3 août).
-
-**Ce qui reste HORS du calcul, et qu'il faut lui dire plutôt que laisser
-croire :** les pertes de charge et le dimensionnement des tuyaux. Sans effet sur
-un jardin de pavillon en PE 32 ; déterminants sur une longue ligne.
-
-**Ce que ça touche quand ce sera codé :** le devis existe déjà (lignes,
-quantités, unités, TVA, envoi, acceptation) — la nomenclature s'y verse, elle
-n'a pas de parcours à elle. L'entretien de l'arrosage (mise en route au
-printemps, hivernage à l'automne) rejoint la **fiche d'entretien** : deux lignes
-de plus dans le modèle, pas un quatrième parcours.
-
-**Ne pas retoucher les planches à la main** : elles sont engendrées d'une seule
-source (`scripts/engendrer-maquette-arrosage.mjs`) et tous leurs nombres sont
-calculés. Contrôle : `scripts/verifier-maquette-arrosage.mjs`, dans
-`npm run verifier:maquette`.
-
-### 0 triquadragies bis. `test-fiche-chantier-e2e` tombe SOUS CHARGE, comme les autres
+## 0 triquadragies bis. `test-fiche-chantier-e2e` tombe SOUS CHARGE, comme les autres
 
 Constaté deux fois le 21 août 2026, sur deux batteries d'affilée :
 
@@ -18651,7 +13909,7 @@ innocent.
 n'est pas urgent pour le produit ; c'est urgent pour la batterie, qu'un rouge
 au hasard finit par rendre inutile.
 
-### 0 triquadragies. `test-facture-impayee-e2e` tombe SOUS CHARGE, pas seule
+## 0 triquadragies. `test-facture-impayee-e2e` tombe SOUS CHARGE, pas seule
 
 *Constaté le 16 août 2026 en jouant la batterie complète d'un autre lot.*
 
@@ -18674,166 +13932,7 @@ plutôt que d'attendre un nombre de millisecondes.
 Écrit ici pour qu'elle ne reparte pas de zéro, et pour que personne ne conclue
 au hasard.
 
-### 0 unquadragies. ~~Montrer ce que l'application sait déjà d'un client~~ — **CODÉE le 16 août 2026 (fiche B)**
-
-### 0 quattuorquadragies. ~~Le « petit moins » du prix accordé~~ — **CODÉ le 17 août 2026 (proposition B)**
-
-*`docs/maquettes/68-retirer-le-prix-accorde.html`, écrite le 17 août 2026 —
-24 contrôles, sur SES chiffres (1 850,00 € HT, 5 %). Rien n'est codé pour le
-geste : `CLAUDE.md` §3 bis.*
-
-**Sa demande, le 17 août 2026 :** *« Tout comme on ajoute une ligne avec un petit
-plus, il faudrait qu'on ait un petit moins pour supprimer la ligne de la
-réduction. »*
-
-| | Ce que ça fait | Ce que ça coûte |
-|---|---|---|
-| **A — glisser la ligne** | Le geste unique de l'application depuis le 10 août : la ligne découvre « Retirer », le tiroir « Annuler » dessous | Rien à inventer. Mais c'est un **total**, pas une ligne du tableau : rien d'autre ne glisse dans ce bloc, et un geste qu'on ne soupçonne pas n'existe pas — c'est exactement ce qu'il vient de vivre |
-| **B — le petit « − » en face** | Ce qu'il a demandé, mot pour mot : un rond de 26 px devant le libellé, en or | Un bouton dans le bloc des totaux, le seul endroit du devis qui n'en portait aucun. Et le « + » ajoute une ligne AU TABLEAU quand ce « − » retire un TOTAL : lisible, mais pas symétrique |
-| **C — la ligne du bas bascule** | « + Prix accordé au client » devient « − Retirer le prix accordé » dès qu'il y en a une. Un seul endroit à connaître | Presque rien : la ligne existe déjà, elle change de mot. Mais le geste est sous le total TTC, pas en face de la remise |
-
-**Il a choisi B** le 17 août, contre ma préférence pour C. C'est codé : un rond
-de 26 px devant le libellé, le même tiroir « Annuler » que les lignes, et le
-prix plein affiché dès l'appui. `ARCHITECTURE.md` §120.
-
-*Ce qui suit reste pour mémoire du raisonnement.*
-
-**Ce qui est DÉJÀ réparé, et ne l'attend pas** (`ARCHITECTURE.md` §120) : écrire
-0 % retire la remise pour de bon, et la dictée aussi.
-
-### 0 unquadragies. Montrer ce que l'application sait déjà d'un client
-
-**Sa question du 16 août 2026**, photo d'un « graphe de connaissances » à
-l'appui : *« tu peux m'expliquer et me dire si ça peut me servir pour mon
-appli ? »*
-
-**La réponse a été NON, deux fois, et il faut la garder** pour ne pas la
-reprendre : comme mémoire de travail, le dépôt la tient déjà (`CLAUDE.md`,
-`HANDOVER.md`…), et un graphe à côté serait une seconde vérité ; comme fonction,
-ses données sont déjà reliées dans une base SQL, qui répond mieux qu'un graphe.
-
-**Ce qu'il restait à en prendre, et qu'il a demandé de dessiner :** l'application
-SAIT qu'un client est venu quatre fois, qu'il a payé 2 460 € et en doit 740,
-qu'on lui fait toujours de l'élagage — **et elle ne le montre nulle part.**
-
-Planche : `docs/maquettes/66-ce-que-je-sais-du-client.html`, éprouvée par
-`scripts/verifier-maquette-fiche-client.mjs`. **Rien n'est codé** (`CLAUDE.md`
-§3 bis).
-
-| | Ce que ça montre | Ce que ça coûte |
-|---|---|---|
-| **A** | un encart sous le nom du client, dans la fiche du chantier | le moins de tout : aucun écran neuf. Mais on ne peut pas chercher un client |
-| **B** | une vraie fiche client, atteinte en touchant son nom | un écran de plus, sans toucher à la barre du bas |
-| **C** | un onglet « Clients » : la liste + la fiche | **un cinquième onglet**, et deux écrans au lieu d'un. Le seul qui réponde à « qui me doit de l'argent ? » |
-
-**IL N'EXISTE AUCUN ÉCRAN CLIENT AUJOURD'HUI** — vérifié : quatre onglets, et le
-nom d'un client ne mène nulle part. `listerClients` existe dans le dépôt et
-n'est appelé par aucun écran.
-
-**Tout est calculable, rien n'est à inventer** : `chantiers.client_id`,
-`factures` + `paiements_facture`, `lignes_prix` pour les prestations qui
-reviennent, `lecons_prix` pour les prix pratiqués.
-
-**Livré** : `src/lib/fiche-client.ts`, `src/server/repositories/fiche-client.ts`,
-`src/app/clients/[id]/page.tsx`, atteinte depuis le tiroir de la fiche du
-chantier. Les deux chiffres sont montrés — facturé, et reste dû. Détail :
-`ARCHITECTURE.md` §121.
-
----
-
-### 0 duoquadragies. ~~Un client n'était jamais réutilisé~~ — **TRANCHÉ ET CODÉ le 17 août 2026**
-
-`creerClient` insérait **toujours** : deux chantiers pour « M. Martins »
-faisaient deux fiches, et la fiche client annonçait « 1 chantier » à vie.
-
-**Le patron a écarté le chemin « proposer »** — *« non justement, il ne faut
-pas »* — et demandé le rapprochement **automatique** : *« si je crée un
-nouveau chantier, mais que c'est monsieur Martins et qu'on a déjà une fiche
-client monsieur Martins, [il faut que] le devis, la facture s'ajoute à la fiche
-client de monsieur Martins qui est déjà créé. »*
-
-Le risque qu'il portait — fusionner deux homonymes — est borné par une règle :
-**une coordonnée qui contredit interdit le rapprochement**. Deux « Martins »
-aux téléphones différents restent deux fiches. `src/lib/rapprochement-client.ts`,
-`ARCHITECTURE.md` §122.
-
-**CE QUI RESTE OUVERT, ET QU'IL FAUDRA LUI POSER UN JOUR :** deux homonymes que
-**rien** ne distingue (aucun téléphone, aucun e-mail des deux côtés) sont
-rapprochés, et **rien ne permet de les reséparer**. Il n'existe aucun geste
-« ce chantier n'est pas ce client-là ». À dessiner le jour où le cas se
-présente — pas avant : une commande de démixage jamais utilisée coûterait plus
-cher à tenir qu'à attendre.
-
-### 0 quadragies. ~~Le rappel « facture impayée »~~ — CODÉ le 16 août 2026
-
-*Dessiné (`maquettes/atlas-rappel-facture-impayee.html`, cinq écrans), tranché,
-puis codé le même jour : « oui c'est bon, code le ».*
-
-Ce qu'il demandait est en place : le **« A plus B »** (échéance = envoi + le
-délai de paiement réglé, ou le jour de l'envoi sinon), le **reste dû** avec son
-total quand un acompte est arrivé, l'extinction **automatique** dès que le
-règlement est enregistré, et les **trois rythmes** en pastilles avec « Plus
-tard » pour seul moteur.
-
-Migration `drizzle/0050_rappel_facture_impayee.sql`, règles pures dans
-`src/lib/rappels.ts`, `ARCHITECTURE.md` §118. Éprouvé par `test-rappels.ts`,
-`test-rappels-db.ts` et `test-facture-impayee-e2e.ts`, photographié par
-`scripts/capture-facture-impayee.mts`.
-
-**Ce que ce lot apprend, et qui vaut au-delà de lui :**
-
-- la date de report vit sur le **chantier**, pas sur la facture —
-  `trg_facture_immuable` refuse toute écriture sur une facture émise, et
-  l'affaiblir pour une commodité d'écran aurait été le contournement que
-  `CLAUDE.md` §4 interdit ;
-- **la valeur d'un `<input>` ne figure PAS dans `innerText`.** Un contrôle qui
-  cherchait « 1 jours » dans le texte de la page ne pouvait jamais le trouver :
-  vert sur l'écran fautif, il ne mesurait rien. Cinquième fois que ce dépôt paie
-  un contrôle qui mesure zéro ;
-- **une capture ment aussi.** `fullPage` a photographié le milieu du cadre qui
-  défile, sans une seule carte, pendant que le contrôle lisait le DOM et se
-  déclarait vert. Et un montage écrit `WHERE id = NULL` sans se plaindre :
-  vérifier le `rowCount` de toute écriture de montage.
-
-### 0 trigies quater. `test-fiche-pendant-relance` : le rouge venait de CELUI QUI L'OBSERVAIT
-
-**Vu le 17 août 2026**, et d'abord mal expliqué — ce point a été écrit une
-première fois sous le titre « rougit sous charge », ce qui était **faux**. La
-correction est ici parce qu'une hypothèse consignée dans les tâches se lit
-ensuite comme un fait (`TODO.md` 0 tricies nonies bis).
-
-**Le symptôme :** son deuxième cas — *« le veilleur est bien bloqué à relancer »*
-— rouge dans la batterie complète, vert rejoué seul. Quatre fois de suite.
-
-**LA CAUSE, MESURÉE.** `veiller.sh` ne se déclare « serveur mort » que si
-`pgrep -f '[n]ext(-server| dev| start)'` ne trouve **rien**. Or `pgrep -f`
-compare la **ligne de commande entière de tout processus de la machine**. Les
-batteries rouges avaient été lancées par une commande qui commençait par
-`pgrep -af "next-server|next dev" | xargs kill` — un ménage des serveurs
-orphelins. **Ce shell-là reste vivant pendant toute la batterie, et sa ligne de
-commande contient littéralement « next-server » et « next dev ».** Le veilleur
-voyait donc un serveur, prenait l'autre branche, et n'écrivait jamais le message
-que la suite attend.
-
-**La preuve tient en deux lignes de journal :** la batterie lancée SANS ce
-préfixe (`batterie19`) a la suite au vert ; les quatre suivantes, avec, au rouge.
-
-**CE QUE ÇA APPREND, ET CE N'EST PAS UNE ANECDOTE :**
-
-- **`pgrep -f` attrape l'observateur.** Toute commande de diagnostic qui NOMME
-  un motif surveillé par le produit devient elle-même ce qu'elle cherche. Faire
-  le ménage des serveurs dans un appel SÉPARÉ, qui se termine avant la batterie.
-- **Un rouge reproductible n'est pas forcément un défaut du code.** Celui-ci
-  l'était quatre fois d'affilée, et « sous charge » était une explication
-  plausible, cohérente, et fausse. Deux voisines de ce fichier rougissent
-  vraiment sous charge : la ressemblance est précisément ce qui a fait mal
-  deviner.
-
-**Rien n'est à corriger dans le produit ni dans la suite.** Elle a raison de
-refuser de conclure quand son montage n'a pas reproduit le cas — c'est ce qui a
-permis de le voir.
-
-### 0 quinvicies octies. ~~Ses maquettes étaient HORS LIGNE depuis dix heures~~ — **RÉPARÉ le 23 août 2026**
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] 0 quinvicies octies. ~~Ses maquettes étaient HORS LIGNE depuis dix heures~~ — **RÉPARÉ le 23 août 2026**
 
 **Sa plainte, en cinq mots :** *« Les pages ne s'ouvrent pas. »* Et elles ne
 s'ouvraient pas : la publication GitHub Pages échouait depuis 10 h 50, donc le
@@ -18863,7 +13962,7 @@ vanne, son tuyau visite toutes ses têtes où qu'elles soient, et le départ se
 mesure depuis le regard — sa règle du 21 août. Regardé à l'écran sur les trois
 jardins d'exemple, pas seulement compté.
 
-### 0 quinvicies septies. Son message au client et l'allure de ses devis — **LES DEUX SONT CODÉS** (23 et 24 août 2026)
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] 0 quinvicies septies. Son message au client et l'allure de ses devis — **LES DEUX SONT CODÉS** (23 et 24 août 2026)
 
 **SES RÉPONSES DU 23 AOÛT AU SOIR, sur le message :** *« Message client A. Liens
 obligatoire. Et message pour tous. »*
@@ -18995,41 +14094,7 @@ fin, et le fond figé.
 obligatoires, disposition des colonnes, ordre des totaux. Un devis mal posé
 n'est pas un devis moins joli, c'est un devis qu'on peut lui contester.
 
-### ~~0 trigies septies. Deux suites de calendrier tombent EN FIN DE MOIS~~ — **RÉPARÉES le 25 août 2026**
-### 0 trigies nonies. Le format des numéros est FIGÉ À 2026 — **et ce n'est pas qu'un réglage manquant**
-
-**Sa demande du 26 août 2026**, capture d'une autre application à l'appui :
-*« dans la catégorie facture il faut rajouter le format de numéro, c'est
-obligatoire il me semble »*.
-
-**CHERCHÉ AVANT DE RÉPONDRE** (`CLAUDE.md` §5 ter), et ce qu'on a trouvé est
-pire que ce qu'il demandait :
-
-| | |
-|---|---|
-| ce qu'il croyait obligatoire | **le format ne l'est pas.** Ce que la loi exige, c'est une suite chronologique **sans trou ni doublon** — Atlas la tient déjà, par un compteur atomique par entreprise |
-| ce que personne n'avait vu | **le millésime est écrit en dur** : `` `2026-${…}` `` dans `devis.ts`, `` `F2026-${…}` `` dans `factures.ts`. **En janvier 2027, ses factures diront encore 2026** |
-
-**Le défaut a une DATE, et elle approche.** Il ne se verra pas d'ici là : le
-code est juste tant qu'on est en 2026. C'est exactement le genre de chose qu'une
-suite ne voit pas non plus — elle tourne aujourd'hui.
-
-**La planche est en ligne** (`appli/format-de-numero.html`), avec cinq formats
-qu'il essaie du doigt et trois questions au bas. **Rien n'est codé** tant qu'il
-n'a pas répondu (`CLAUDE.md` §3 bis).
-
-**Ce qu'il faudra tenir en codant, et qui n'est pas évident :**
-
-- **changer de format en cours d'année casse la suite** — c'est la seule vraie
-  contrainte légale du réglage, et elle est dite à l'écran, pas seulement ici ;
-- **un numéro déjà envoyé ne se réécrit jamais** : il est sur la facture du
-  client et dans sa comptabilité. Le changement ne vaut que pour les suivants ;
-- **le compteur doit repartir à 1 au 1ᵉʳ janvier** si l'année figure dans le
-  format — sinon `2027-0149` succède à `2026-0148`, ce qui se lit mal ;
-- **la suite des devis et celle des factures restent distinctes** : les mêler
-  rendrait illisible la numérotation continue qu'attend un contrôle.
-
-### 0 trigies octies. ~~Le brouillon confirmé ne se corrigeait plus~~ — **RÉPARÉ le 25 août 2026**
+## 0 trigies octies. ~~Le brouillon confirmé ne se corrigeait plus~~ — **RÉPARÉ le 25 août 2026**
 
 Ses trois notes — déchets, contraintes d'accès, remarques — n'ont aucune autre
 case dans l'application, et le brouillon confirmé les figeait. Elles s'écrivent
@@ -19042,7 +14107,7 @@ ce poste** — ça se juge sur son espace, à la première dictée (`CLAUDE.md`
 §1 ter). L'écran, lui, plafonne à cinq lignes quoi que le modèle rende, et c'est
 éprouvé (`test-brouillon-reserves.ts`).
 
-### 0 trigies septies. Deux suites de calendrier tombent EN FIN DE MOIS — **CONSTATÉ le 25 août 2026, PAS RÉPARÉ**
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] 0 trigies septies. Deux suites de calendrier tombent EN FIN DE MOIS — **CONSTATÉ le 25 août 2026, PAS RÉPARÉ**
 
 **Elles rougissent sur `main`, sans aucun changement**, et elles bloquent la
 livraison de toutes les sessions tant qu'on est en fin de mois. Vérifié : même
@@ -19088,7 +14153,7 @@ n'a été élargie.*
 septembre. Le premier du mois, les deux repasseront au vert toutes seules — et
 le défaut, lui, sera toujours là.
 
-### 0 trigies sexies. Deux suites navigateur rougissent encore sous charge — **CONSTATÉ le 24 août 2026, PAS RÉPARÉ**
+## 0 trigies sexies. Deux suites navigateur rougissent encore sous charge — **CONSTATÉ le 24 août 2026, PAS RÉPARÉ**
 
 **Écrit parce que le silence coûterait l'enquête une seconde fois.** Ce n'est
 pas une réparation annoncée : c'est un constat, et il n'a pas été corrigé.
@@ -19152,7 +14217,7 @@ pendant que l'autre tombe sur `main` : c'est la charge, pas le code.
 qu'elle passe. Une suite qui rougit une fois sur trois barre la publication une
 fois sur trois, et c'est déjà arrivé (`CLAUDE.md` §5).
 
-### 0 trigies quinquies. ~~Cinq suites du devis rougissaient une batterie sur deux~~ — **RÉPARÉES le 23 août 2026**
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] 0 trigies quinquies. ~~Cinq suites du devis rougissaient une batterie sur deux~~ — **RÉPARÉES le 23 août 2026**
 
 **Quatre l'étaient pour la même raison, et la cinquième pour une autre.** C'est
 cette distinction qui a coûté l'enquête, et qui vaut d'être écrite : leur
@@ -19199,34 +14264,7 @@ taper.** La garde interroge désormais `lignes_prix`. Éprouvée rouge en tapant
 prix nul : elle nomme le total réellement en base, et accuse le prix, pas
 l'écran d'arrivée.
 
-### 0 trigies ter. ~~`test-reduction-devis-e2e` rougit sous charge, pas toute seule~~ — **RÉPARÉE le 23 août 2026** (`80a12bc`, et le point ci-dessus)
-
-**Vu le 16 août 2026**, sur la batterie qui suivait la fusion de son lot. Le
-dernier de ses six cas — *« elle se retire, et le devis revient à son prix
-plein »* — a lu **870,00 €** là où il attendait **1 044,00 €**, et « après
-remise » était encore à l'écran.
-
-**Mesuré, pas supposé :** rejouée seule dans la foulée, sur le même code et la
-même base, la suite passe ses six cas. Ce n'est donc pas une règle fausse.
-
-**Le mécanisme, lisible dans la suite elle-même** (`scripts/test-reduction-devis-e2e.ts`,
-vers la ligne 156) : elle vide le champ, appuie sur Tab, attend **une seconde
-fixe**, puis **recharge**. L'enregistrement part au serveur pendant cette
-seconde ; sous une batterie de quatre-vingt-dix suites, il ne l'a pas toujours
-finie, et le rechargement rend la page d'avant. C'est la même famille que
-`test-devis-parti-signet` juste en dessous : un délai fixe qui suffit à vide et
-plus sous charge.
-
-**Ce qu'il faudrait, et c'est à la session qui tient ce lot :** attendre la
-RÉPONSE de l'enregistrement plutôt qu'une seconde — c'est ce qui a réparé
-`test-unite-tarif-e2e` le 16 août. Un délai plus long ne ferait que déplacer le
-seuil.
-
-**Ce lot-ci n'y touche pas**, et il faut le dire : le rappel d'impayé ne passe
-nulle part près des totaux d'un devis. Corriger la suite d'un autre à sa place
-ferait deux sessions écrivant le même fichier au même moment.
-
-### 0 septvicies. La fiche d'entretien — **TOUT EST TRANCHÉ**, reste à coder
+## 0 septvicies. La fiche d'entretien : codée ; reste le bouton « J'ai bien reçu », à lui
 
 **Ses décisions des 16 août 2026**, toutes prises sur maquettes :
 
@@ -19327,31 +14365,7 @@ Planches : `docs/maquettes/62-la-fiche-dentretien.html`,
 `63-le-rapport-au-client.html`, `64-composer-sa-fiche.html`,
 `65-choisir-l-heure.html`.
 
-### 0 trigies bis. `test-devis-parti-signet` a rougi une fois sur deux batteries — instable sous charge
-
-**Vu le 16 août 2026**, sur une batterie complète : la suite attendait le total
-« 840,00 € » et a **dépassé son délai**. Ce n'est donc pas une valeur fausse —
-les contrôles qui la précèdent dans la même suite étaient verts, et le numéro du
-devis était bien affiché.
-
-**Ce qui a été éliminé, mesuré et non supposé :**
-
-- elle **passe seule** ;
-- elle **passe enchaînée derrière `test-devis-complet`**, qui écrit un taux de
-  TVA à 10 % — le premier soupçon, puisque 700 € HT font 840 € à 20 % et 770 € à
-  10 % ;
-- la batterie complète rejouée juste après : **86/86**, le rouge ne revient pas.
-
-**Ce que ça laisse :** un écran lent à rendre pendant qu'une batterie occupe la
-machine. Le `waitForSelector` de cette assertion n'a pas de délai propre, là où
-ses voisines en portent un de 20 s.
-
-**À faire, et ce n'est pas urgent :** lui donner un délai explicite, comme ses
-voisines. Ne PAS la déclarer instable en la retirant — un contrôle qu'on
-neutralise est un contrôle perdu, et celui-ci tient la pièce maîtresse d'un
-écran que le patron a dessiné lui-même.
-
-### 0 septvicies. La fiche d'entretien — **DEUX MAQUETTES POSÉES, sa décision attendue**
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] 0 septvicies. La fiche d'entretien — **DEUX MAQUETTES POSÉES, sa décision attendue**
 
 **Sa réponse du 16 août 2026 : « B et B »**, plus deux ajouts.
 
@@ -19436,7 +14450,7 @@ d'un geste de plus à la signature.
 passages récurrents, un rapport par passage. C'est un troisième parcours à côté
 du devis → facture, pas une case à ajouter.
 
-### 0 quadragies ter. ~~« Le nouveau chantier fait le plus gros et en gras »~~ — **CODÉ le 16 août 2026 (A · les capitales, gros, très gras)**
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] 0 quadragies ter. ~~« Le nouveau chantier fait le plus gros et en gras »~~ — **CODÉ le 16 août 2026 (A · les capitales, gros, très gras)**
 
 **Sa demande du 16 août 2026**, capture de l'écran Chantiers à l'appui : *« Le
 nouveau chantier fait le plus gros et en gras. »*
@@ -19468,7 +14482,7 @@ couper le mot** sur un écran de 360 px — 284 px pour 308 disponibles. Au-del�
 il mesure le mot à 360 px et refuse aussi bien un retour au libellé minuscule
 (≥ 12 px, ≥ 700) qu'une coupure en « … ».
 
-### 0 quadragies bis. ~~La fiche du banc se figeait quand le veilleur travaillait~~ — **CORRIGÉ le 16 août 2026**
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] 0 quadragies bis. ~~La fiche du banc se figeait quand le veilleur travaillait~~ — **CORRIGÉ le 16 août 2026**
 
 Trouvé en cherchant pourquoi il n'arrivait plus à ouvrir l'application. La
 publication vivait dans la boucle de surveillance, qui s'arrête d'avancer dès
@@ -19484,7 +14498,7 @@ l'aveuglement l'est. Si elle revient, la fiche saura enfin la raconter.
 « Écrite : par le veilleur, au quart d'heure » — la première publication
 périodique jamais observée chez lui.
 
-### 0 quadragies quater. ~~POURQUOI sa construction échoue~~ — **TROUVÉ le 16 août 2026**
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] 0 quadragies quater. ~~POURQUOI sa construction échoue~~ — **TROUVÉ le 16 août 2026**
 
 `demarrer.sh` tuait `next-server`, `next dev` et `next start` avant de relancer
 le veilleur, **mais pas `next build`**. La construction lancée par le premier
@@ -19501,7 +14515,7 @@ orpheliner une. **La piste « ne pas bâtir pendant qu'on sert » est écartée 
 n'était pas une question de ressources.** Ne pas la rouvrir sans une mesure qui
 la justifie.
 
-### 0 quadragies ter. Une PAGE BLANCHE sur son banc n'est presque jamais une panne
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] 0 quadragies ter. Une PAGE BLANCHE sur son banc n'est presque jamais une panne
 
 **Payé le 16 août 2026 au soir.** Il redémarre, l'application s'ouvre sur du
 blanc, il écrit « corrige-moi ça ». Rien n'était cassé : la page de connexion
@@ -19528,7 +14542,7 @@ panne. Une page d'attente qui dirait « Atlas se prépare, deux minutes » vaudr
 mieux que le blanc. **À dessiner avant de coder** (`CLAUDE.md` §3 bis) et à lui
 montrer : ce n'est pas à nous de décider qu'il veut un écran de plus.
 
-### 0 quadragies. ~~La réduction accordée au client~~ — **CODÉE le 16 août 2026 (B + « Prix accordé au client »)**
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] 0 quadragies. ~~La réduction accordée au client~~ — **CODÉE le 16 août 2026 (B + « Prix accordé au client »)**
 
 **Sa demande du 16 août 2026 :** *« si jamais un client me demande une
 réduction, [pouvoir] lui demander "fais cinq pour cent sur le montant du devis"
@@ -19580,48 +14594,7 @@ un **montant** au lieu d'un pourcentage (« fais-moi 50 € ») — pas dans sa
 demande, donc pas ajouté ; et un **bouton** sur l'écran du devis en plus de la
 voix.
 
-### 0 novivicies. ~~Le devis qui tarde~~ — **CODÉ le 16 août 2026 (B, 4 jours, « Chantier sans devis »)**
-
-*Planche : `docs/maquettes/56-le-devis-qui-tarde.html`. Code : `src/lib/rappels.ts`,
-`src/server/repositories/rappels.ts`, `src/app/reglages/notifications/`,
-`src/app/Notifications.tsx`, migration `drizzle/0046_rappel_chantier_sans_devis.sql`.
-Détail et raisons : `ARCHITECTURE.md` §112.*
-
-**Sa demande du 14 août :** *« un rappel lorsque le chantier a été ouvert mais le
-devis n'a pas été envoyé […] comme la Mme Félicie, vue il y a quatorze jours,
-aucun devis envoyé »*. **Ses quatre décisions, toutes appliquées :** *« la B et
-4 »*, *« le G »*, *« le B »* (le ton, reposé capture à l'appui), *« fait la B »*
-(le rang).
-
-**LA PLACE GARANTIE : TRANCHÉE ET CODÉE** (16 août, *« ok alors fait le »*,
-après deux photos). Les rappels passant devant, cinq d'entre eux masquaient
-toutes les réponses de clients — la batterie l'avait dit en rougissant avant que
-l'image ne le montre. Son choix B tient : la **première** place reste au rappel,
-c'est la **dernière place visible** qui revient à une réponse, et seulement s'il
-en existe. Règle pure dans `src/lib/ordre-notifications.ts`, éprouvée sur les cas
-limites et sur les 108 combinaisons — aucune carte perdue ni dupliquée.
-
-**Plus aucun point n'attend son avis sur ce lot.**
-
-**Trois leçons de ce lot, à ne pas repayer :**
-
-1. **Chercher ce qui existe AVANT de dessiner.** La planche a décrit deux fois un
-   monde disparu — un écran déjà dessiné le 13, un délai déjà codé le 14. Les
-   planches de l'application vivent dans `maquettes/`, celles des décisions dans
-   `docs/maquettes/`, et le code est un troisième endroit.
-2. **Une confusion entre deux libellés n'existe qu'en contexte.** Montrer une
-   ligne seule ne prouve rien : c'est côte à côte avec sa VOISINE qu'elle se
-   juge. D'où la règle tenue par `test-devis-qui-tarde-e2e` — deux réglages
-   voisins ne commencent pas par le même mot —, plus étroite qu'un « toutes les
-   paires » qui refuserait un choix qu'il a fait en connaissance de cause.
-3. **Photographier plutôt que décrire, et sur la BONNE scène.** Deux
-   descriptions que je lui avais données étaient fausses, et l'image l'a dit :
-   sa carte ne passe derrière qu'à partir de DEUX réponses en attente, et
-   « montrer trois cartes » met la troisième sous le bord de l'écran.
-   `scripts/capture-rang-trois-cas.sh` monte la scène minimale et rend le code
-   même en cas d'échec.
-
-### 0 novovicies. ~~La TVA au PAIEMENT~~ — **CODÉE le 16 août 2026**
+## 0 novovicies. ~~La TVA au PAIEMENT~~ — **CODÉE le 16 août 2026**
 
 *Fait : `ARCHITECTURE.md` §111. Ce qui suit reste pour mémoire du raisonnement.*
 
@@ -19672,39 +14645,8 @@ dans `docs/A-FAIRE.md` §12 — son comptable le sait en une phrase.
 poser au hasard ferait déclarer trop tôt ou trop tard, et c'est l'administration
 qui arbitrerait.
 
-### 0 undetricies. L'absence d'une équipe — DESSINÉE le 14 août 2026, en attente de son choix
-### 0 tricies nonies. ~~`test-pastille-equipe-e2e` est ROUGE sur `main`~~ — **RÉGLÉ le 16 août 2026**
-
-**La cause n'était ni le code ni `.first()` : c'était le CALENDRIER.** La suite
-visait « aujourd'hui + 20 jours » et supposait un jour ouvré. Le 16 août, cela
-tombait sur le **samedi 5 septembre** : le panneau affichait « Jamais proposé »,
-aucun bouton « Poser » n'existait — comportement voulu — et la suite rougissait
-sans qu'aucun code n'ait bougé. Constaté à la sonde, en lisant le panneau :
-`sansDate` n'était pas vide, il en comptait cinq.
-
-Elle avance désormais au premier jour ouvré. **Une suite qui échoue selon le
-jour de la semaine s'apprend à être ignorée** — et c'est ce garde-fou-là qu'on
-perd, pas seulement dix minutes.
-
-*Le constat d'origine est gardé ci-dessous : il dit bien ce qui avait été
-écarté, et la piste `.first()` reste juste dans son principe — elle n'était
-simplement pas la cause ici.*
-
-**Et une seconde fragilité, corrigée par-dessus le 16 août :** le contrôle
-cliquait `[data-atlas="sans-date"]` **avec `.first()`**, alors que le jeu de
-démonstration porte d'autres chantiers sans date et que les sections
-précédentes de la même suite en posent. Il vise désormais le chantier **par son
-nom**, horodaté donc unique. Ce n'était pas la cause du rouge — la leur l'a
-élucidée — mais c'était bien une loterie.
-
-**Le jour visé part maintenant à six mois** plutôt qu'à vingt jours, toujours
-ramené au premier jour ouvré par `estWeekEndIso` : à trois semaines, on tombe
-dans la plage où les autres suites posent leurs chantiers, la journée s'annonce
-« pleine », et le panneau ne rend alors **aucun bouton** — le même symptôme, une
-autre cause. Le contrôle lit désormais le panneau AVANT de conclure : une
-journée pleine se dit en toutes lettres au lieu d'accuser le bouton.
-
-### 0 tricies nonies bis. Deviner une cause coûte plus cher que la regarder
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] 0 undetricies. L'absence d'une équipe — DESSINÉE le 14 août 2026, en attente de son choix
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] 0 tricies nonies bis. Deviner une cause coûte plus cher que la regarder
 
 *Écrit le 16 août 2026, en marge du correctif de `test-pastille-equipe-e2e`.*
 
@@ -19721,7 +14663,7 @@ session suivante corriger ce qui n'était pas cassé.
 rouge, relever ce que la page DIT avant d'écrire une cause. Une hypothèse
 consignée dans les tâches se lit ensuite comme un fait.
 
-### ~~0 tricies octies. Marquer une facture PAYÉE~~ — **FAIT les 15 et 16 août 2026**
+## ~~0 tricies octies. Marquer une facture PAYÉE~~ — **FAIT les 15 et 16 août 2026**
 
 *Écrit le 14 août en codant « Notifications », quand rien dans Atlas
 n'enregistrait qu'une facture était réglée. Le manque bloquait alors trois
@@ -19740,24 +14682,7 @@ ne sont plus impossibles — seulement pas demandées :
 | « Facture à échéance dans trois jours » | Un rappel AVANT l'échéance, symétrique de l'actuel |
 | « Client à relancer » | Se poser sur le client plutôt que sur la facture |
 
-### 0 duodetricies quater. La couleur de la barre du navigateur ne suit pas la charte
-
-`themeColor` vaut toujours le crème dans les métadonnées : sur « Nuit », la
-barre d'adresse de l'iPhone reste claire au-dessus d'un écran noir. Ce n'est pas
-dans le rendu de la page — c'est une métadonnée, et elle ne connaît pas la
-personne connectée. Il faut la produire depuis `generateViewport`, ce qui ajoute
-une lecture de base à chaque page : à peser avant de le faire.
-
-### ~~0 duodetricies ter. Apparence : le mode sombre OU l'accent~~ — **FAIT le 14 août 2026**
-
-Ni l'un ni l'autre séparément : **les sept chartes**, dont deux sombres
-(`ARCHITECTURE.md` §114). Le mode sombre qu'il demandait EST Nuit et Sylve.
-
-**Ce qu'il ne faut pas rouvrir :** un interrupteur « sombre » à côté du choix de
-charte. Les deux se contrediraient à la première combinaison — « Nuit » avec le
-sombre éteint ne veut rien dire.
-
-### ~~0 duodetricies ter (d'origine). Apparence : le mode sombre OU l'accent, à trancher~~
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] ~~0 duodetricies ter (d'origine). Apparence : le mode sombre OU l'accent, à trancher~~
 
 L'écran existe et ne règle rien, délibérément (`ARCHITECTURE.md` §108). Les
 deux chantiers possibles, et leur coût :
@@ -19770,7 +14695,7 @@ deux chantiers possibles, et leur coût :
 **Ne pas poser d'interrupteur en attendant.** Sa phrase sur la planche : *« on le
 touche, rien ne bouge, et on croit à une panne »*.
 
-### 0 tervicies. ~~Apparier deux demi-journées par la proximité~~ — **CODÉ le 16 août 2026, par la route**
+## 0 tervicies. ~~Apparier deux demi-journées par la proximité~~ — **CODÉ le 16 août 2026, par la route**
 
 **Sa demande du 13 août 2026** : quand une demi-journée est prise et l'autre
 libre, que le planning propose le chantier en attente **le plus proche**. Son
@@ -19804,7 +14729,7 @@ la refonte du planning, le calcul restant en place. Détail et pourquoi :
   jamais une mauvaise décision. Une colonne de plus serait à tenir à jour à
   chaque correction d'adresse.
 
-### 0 quatervicies. Des suites navigateur tombent en batterie et passent seules
+## 0 quatervicies. Des suites navigateur tombent en batterie et passent seules
 
 **Constaté le 16 août 2026.** En batterie : *« le serveur de banc n'a jamais
 répondu »* après trois minutes d'attente. Rejoué seul dans la foulée, sans rien
@@ -19844,38 +14769,7 @@ une soirée le 16 août.
 demeure : une batterie qui ment une fois sur dix finit par être crue quand elle
 dit vrai. La piste ci-dessus — un seul serveur Next partagé — vaut pour les deux.
 
-### 0 duovicies. `/chantiers/<id>/facture` ne répond plus en fin de batterie
-
-### 0 undetricies. ~~L'absence d'une équipe~~ — **CODÉE le 14 août 2026 (proposition A)**
-
-**Sa question :** *« Comment on fait si jamais il y a une équipe qui doit partir
-en déplacement pour cinq jours ? »* Réponse complète dans `docs/QUESTIONS.md`
-§19 ; trois propositions dans `docs/maquettes/55`.
-
-**Ce qui existe déjà, et qu'il ne faut pas refaire :** si TOUTE l'entreprise
-part, l'agenda Google relié suffit — une période de plusieurs jours occupe
-toutes les demi-journées qu'elle traverse. **Rien à coder pour ce cas-là.**
-
-**Ce qui manque :** une absence datée **par équipe**. L'agenda bloque tout le
-monde — délibérément, `fusionnerOccupationExterne` pose l'occupation au niveau
-du nombre d'équipes parce qu'Atlas ne peut pas deviner si une équipe sait partir
-sans le patron — et le nombre d'équipes est un nombre **sans dates**.
-
-**Il a retenu la A** — sous les noms, dans Réglages → Équipe. Les deux autres
-restent dessinées : (B) un appui long sur un jour du planning, (C) une ligne de
-déplacement posée comme un chantier. Si l'usage montre que le geste tombe au
-mauvais endroit, le chemin est tracé.
-
-**FAIT.** `drizzle/0044_absences_equipe.sql`, `src/lib/absences-equipe.ts`,
-`src/server/repositories/absences-equipe.ts`, `src/app/reglages/AbsencesEquipe.tsx`.
-Une absence est traitée comme une **occupation** — elle prend la place qu'un
-chantier aurait prise — ce qui la fait entrer dans les quatre calculs de
-capacité sans changer une seule signature. Éprouvée à trois niveaux :
-`test-absences-equipe.ts` (25 cas purs), `test-absences-equipe-repo.ts`
-(isolation, sous `atlas_app`), `test-absence-equipe-e2e.ts` (du doigt jusqu'au
-calendrier, vu rouge quand on retire la réparation). `ARCHITECTURE.md` §109.
-
-### 0 undetricies ter. ~~La page « toutes les maquettes » a pris du retard, en silence~~ — **le contrôle demandé existe (15 août 2026)**
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] 0 undetricies ter. ~~La page « toutes les maquettes » a pris du retard, en silence~~ — **le contrôle demandé existe (15 août 2026)**
 
 **Ce que cette entrée demandait, le 14 août :** *« un contrôle qui refuse une
 planche présente sur le disque et absente de la liste […]. Le rattrapage des six
@@ -19893,24 +14787,7 @@ délibérés, et un contrôle qui accuse à tort finit contourné.
 ici pour `47-ou-mettre-l-assistant` et `53-le-mot-juste-sans-la-date` sont tirés
 de leurs propres en-têtes, pas inventés.
 
-### 0 undetricies bis. L'équipe d'un chantier est une étiquette, pas une contrainte
-
-**Trouvé le 14 août 2026 en répondant à la question ci-dessus, et pas signalé
-par lui.** `compterOccupation` compte les chantiers par demi-journée et compare
-ce total au nombre d'équipes ; il ne regarde **jamais** `equipeId`. Deux
-chantiers le même matin, tous les deux sur « Équipe 1 » : Atlas les accepte sans
-rien dire.
-
-Sans conséquence tant que le patron répartit lui-même. **Faux dès qu'une équipe
-est absente** — d'où le lien avec le point précédent.
-
-**Pourquoi ce n'est PAS dans le même lot :** le régler oblige à choisir l'équipe
-**avant** de proposer une date au client, donc à toucher au parcours du devis
-(trois arrêts, `docs/AGENT.md`). C'est un chantier à part, et il n'a de sens que
-si le télescopage se produit vraiment. **Question posée au patron le 14 août,
-sans réponse à ce jour.**
-
-### 0 octovicies. ~~Mon compte et Connexion~~ — **CODÉS le 14 août 2026 (« A A »)**
+## 0 octovicies. Mon compte et Connexion : codés le 14 août 2026 ; reste le changement d'adresse e-mail, à lui
 
 Les deux écrans existent : `/reglages/compte` et `/reglages/connexion`
 (`ARCHITECTURE.md` §107). **Ses deux réponses ont été appliquées** — pas de
@@ -19938,26 +14815,7 @@ faire ici**, et surtout rien à contourner : la cause n'était pas la place de m
 bouton, c'était un élément `fixed` — cinq écrans avaient déjà été déplacés cet
 été pour l'éviter.
 
-### 0 duodetricies. ~~L'assistant flottant recouvrait les écrans~~ — **réglé le 13 août 2026 (proposition B)**
-
-*« L'onglet de l'assistant est hyper mal placé »*, puis *« la B mais de la même
-couleur qu'elle est déjà »*. Le bouton a quitté le coin flottant pour l'en-tête,
-en gardant son vert pin plein. `ARCHITECTURE.md` §106.
-
-**Quatre choses à ne pas défaire :**
-
-1. **Il ne doit plus jamais être `fixed`.** C'est la cause, pas la position :
-   cinq écrans ont été déplacés cet été pour éviter cette bulle.
-2. **Il reste À CÔTÉ DU TITRE, pas sur une ligne à lui.** Une ligne propre
-   ajoute 72 px en tête de chaque écran et repousse la dernière semaine du
-   planning sous la barre — essayé, mesuré, défait.
-3. **La couleur ne vient pas du composant qui le porte** : `colors.rust` plein,
-   icône blanche, c'est sa demande explicite.
-4. **`useAssistant()` rend `null` hors du fournisseur** au lieu de lever :
-   `EnTeteEcran` sert onze écrans, et une page hors gabarit ne doit pas tomber
-   pour un bouton d'agrément.
-
-### 0 duodetricies bis. La dernière semaine du planning déborde de onze pixels sous la barre
+## 0 duodetricies bis. La dernière semaine du planning déborde de onze pixels sous la barre
 
 **Trouvé le 13 août 2026 en mesurant autre chose**, et **antérieur** à ce
 travail : la dernière case du mois finit à 626 px quand la barre du bas commence
@@ -19969,7 +14827,7 @@ a demandé, la correction touche la hauteur réservée du calendrier, et un
 contrôle qui l'aurait attrapé aurait accusé le déplacement de l'assistant — ce
 qui n'est pas le coupable.
 
-### 0 trigies. ~~Dicter dans le devis~~ — **CODÉ le 15 août 2026 (proposition A)**
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] 0 trigies. ~~Dicter dans le devis~~ — **CODÉ le 15 août 2026 (proposition A)**
 
 Sa demande du 15 août 2026, capture du devis à l'appui : *« rajoute-moi un petit
 dictaphone en haut à droite comme il y a pour les infos clients [...] pour
@@ -20005,57 +14863,7 @@ nom, changer un prix, en ajouter une, corriger une faute — et sa phrase :
    comme pour les autres champs de cet écran, qui n'en ont jamais eu d'autre. À
    corriger pour tous en même temps, pas pour celui-ci seul.
 
-### 0 novemvicies. ~~L'équipe n'était pas applicable~~ — **la pastille CODÉE le 14 août 2026 (geste A)**
-
-Sa remarque du 13 août 2026 : *« appliquer une équipe à un chantier n'est pas
-intuitif »*. Elle était fondée : `planifierChantier` était alors le **seul**
-chemin qui écrivait `equipeId` — six gestes pour changer une lettre, à commencer
-par « Déplacer », un mot qui annonce une **date**.
-
-**Deux choses ont été livrées le 14 août, par deux sessions :**
-
-| | |
-|---|---|
-| la ligne « Équipe » dans la feuille du chevron (geste B) | par une autre session |
-| **la pastille sur la ligne du planning** (geste A) — son choix | ce lot |
-
-**Ce que la pastille règle, et que la feuille ne réglait pas :** un chantier
-**sans** équipe le dit enfin — « Équipe&nbsp;? » en or pointillé. Jusque-là la
-ligne n'écrivait rien du tout, et rien ne signalait qu'il en manquait une.
-
-**Trois conséquences assumées, écrites pour ne pas être défaites par surprise :**
-
-1. **« Déplacer » a quitté la ligne pour la feuille du chevron.** À 390 px la
-   ligne ne peut porter le nom, l'occupation, l'équipe, « Déplacer » et le
-   chevron — c'est le NOM qui aurait rétréci. Le geste n'est pas perdu : le
-   supprimer aurait refermé la seule façon de changer une date, et le planning
-   a déjà été un cul-de-sac une fois (8 août).
-2. **`changerEquipeChantier` accepte `null` : l'équipe se RETIRE.** C'était
-   impossible par tout chemin jusqu'à ce jour — `planifierChantier` ignore le
-   cas en silence, et le geste neuf exigeait un rang. « Personne pour
-   l'instant » figure sur l'écran qu'il a retenu ; le montrer sans pouvoir
-   l'exécuter aurait été livrer un bouton mort.
-3. **Retirer ne se refuse jamais pour occupation** : libérer une place n'en
-   prend aucune, et refuser enfermerait le patron dans son erreur.
-4. **Les DEUX chemins savent retirer** — la pastille et la feuille du chevron.
-   Le second l'a gagné le soir même, sur sa question : le laisser manquer aurait
-   donné deux portes et deux réponses, et celui qui prend la seconde en conclut
-   que c'est impossible.
-
-**Geste C — CODÉ le 14 août 2026**, à sa demande (« tu peux faire la C ») : au
-moment de **poser**, les équipes sont devenues des **cases côte à côte**, et le
-bouton reste à l'écran, éteint, en disant « Choisissez d'abord ». Il ne comblait
-aucun trou — le choix existait — mais il ne ressemblait pas à un choix, et c'est
-le geste qu'il fait à chaque nouveau chantier.
-
-**Et le défaut de fond n'est PAS refermé :** à la **pose**, le serveur revalide
-le compte de la demi-journée (`occupation < nombreEquipes`), jamais l'identité
-de l'équipe demandée. Le chemin du changement, lui, la vérifie pour de bon
-(`EquipeIndisponible`). Deux chemins qui protègent différemment la même chose
-finissent par diverger — inatteignable par l'écran aujourd'hui, qui éteint les
-lignes prises.
-
-### 0 novemvicies bis. ~~La ligne du planning disait « matin » quoi qu'il arrive~~ — **CODÉ le 2026-08-14**
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] 0 novemvicies bis. ~~La ligne du planning disait « matin » quoi qu'il arrive~~ — **CODÉ le 2026-08-14**
 
 Sa capture du 13 août 2026 : *« pourquoi sous le chantier il y a marqué matin ?
 Cela laisse à penser que juste le matin est bloqué alors que c'est la journée. »*
@@ -20095,27 +14903,7 @@ nulle part ailleurs — l'en retirer laisserait un chantier sans jour.
 l'ait redemandé explicitement après avoir vu les deux versions côte à côte**.
 Un mot de lui la ramène.
 
-### 0 novemvicies ter. L'icône installée est un A, et personne ne l'avait vu
-
-Trouvé le 13 août 2026 en dessinant les planches du nom (ci-dessous), pas
-cherché : `public/icone-source.svg` est **un A** — « un A bâti comme un chevron
-de charpente », dit son propre en-tête, posé comme provisoire et jamais
-remplacé. Elle est de surcroît restée en **terre cuite `#C0621F`**, la couleur
-d'avant la charte vert pin du 3 août.
-
-Deux conséquences, et elles ne dépendent pas l'une de l'autre :
-
-- **Si un autre nom est retenu**, l'icône devient fausse — un A sur l'écran
-  d'accueil d'un outil qui ne s'appelle plus Atlas. Ce serait le seul des quatre
-  fichiers à reprendre qui demande un **dessin**, pas un remplacement de mot.
-- **Même si le nom ne change pas**, elle est hors charte depuis dix jours.
-
-Le remplacement est mécanique : un fichier, puis `npm run icones` régénère les
-PNG. Ce qui manque est la décision de dessin. Les planches 45 proposent le
-**sceau de la porte** — rose des vents dans son rond d'or sur crème —, ce qui
-ferait de la porte et de l'écran d'accueil la même image. **Rien n'est décidé.**
-
-### 0 novemvicies quater. Trois noms proposés — Gunzi, Goonzi, Gunzy
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] 0 novemvicies quater. Trois noms proposés — Gunzi, Goonzi, Gunzy
 
 **⚠ MIS EN ATTENTE PAR LE PATRON, le 16 août 2026 :** *« Oublie le mot
 Gunzy, on s'en fout pour l'instant, on verra ça plus tard. »* **Ne plus le lui
@@ -20150,42 +14938,7 @@ nul aujourd'hui, puisque personne n'a encore accepté la `canevas-1`.
 
 Les largeurs sont **mesurées à l'écran**, pas estimées : ATLAS et GUNZI font
 97 px, GUNZY 105, GOONZI 118. Cinq lettres ne veut pas dire la même largeur.
-### ~~0 octovicies (d'origine). Mon compte et Connexion : dessinés, avec DEUX QUESTIONS~~
-
-*`maquettes/atlas-reglages-moi.html`, le 14 août 2026 — quatre écrans, 53
-contrôles. **Les onze autres rubriques du sommaire ont leur planche ; c'étaient
-les deux dernières.***
-
-**Ce qui se code dès son accord, sans rien décider :**
-
-| Écran | Ce qu'il porte | Ce qu'il faut |
-|---|---|---|
-| **Mon compte** | Nom, e-mail, initiales | Rien à créer : `users.nom` et `users.email` existent |
-| **Connexion** | Changer son mot de passe | Rien à créer : `users.password_hash` existe, haché |
-
-**Ce qu'il a tranché le 14 août 2026, et qui n'est plus discutable :** *« il faut
-pouvoir confirmer son mdp 2× avant de le changer et met le petit œil à côté pour
-afficher ou non le mdp »*. Ma première planche proposait l'œil **à la place** de
-la seconde saisie ; il veut **les deux**, et il a raison : l'œil se touche après
-coup, la confirmation attrape la faute au moment où elle se fait.
-
-L'œil est sur **les trois champs** — une confirmation qu'on ne peut pas relire ne
-confirme rien. Il est **gris**, et bronze une fois ouvert : un pictogramme plein
-au bord d'un champ se lirait comme un bouton d'envoi, et le seul plein de
-l'écran doit rester « Changer mon mot de passe ».
-
-**Et DEUX QUESTIONS, parce que le sommaire promet ce qui n'existe pas :**
-
-| | La promesse | Le fait | Les deux réponses |
-|---|---|---|---|
-| **1** | « Nom, e-mail et **téléphone** » | `users` n'a pas de colonne téléphone, et rien n'appellerait ce numéro : ni SMS ni e-mail sortant (tranché le 4 août) | **A** retirer le mot du libellé · **B** créer la colonne |
-| **2** | « Mot de passe et **appareils** » | `src/auth.ts` pose `session: {strategy: "jwt"}` — **aucune session n'est en base**, il n'y a rien à lister | **A** juste « me déconnecter partout » (une colonne) · **B** la vraie liste (une table, 2-3 jours) |
-
-**Ne pas dessiner d'appareils en attendant.** Une liste plausible — « iPhone ·
-il y a 2 h » — se valide en dix secondes et le défaut n'apparaît qu'au moment de
-coder. Le contrôle de la planche l'interdit explicitement, et il sait rougir.
-
-### 0 novemvicies quinquies. ~~« Le nombre de jour en doré »~~ — **CODÉ le 15 août 2026**
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] 0 novemvicies quinquies. ~~« Le nombre de jour en doré »~~ — **CODÉ le 15 août 2026**
 
 **Sa réponse finale : « je veux journée et toute la ligne. Tu peux coder. »**
 La ligne du planning porte désormais la date, le moment de départ et la durée,
@@ -20270,7 +15023,7 @@ Le contrôle de la planche existe et **a été vu rouge trois fois** avant d'êt
 livré (`scripts/verifier-maquette-nombre-de-jours.mjs`) : or retiré, bascule
 morte, nom trop long — chacun nomme le bon coupable.
 
-### 0 octovicies bis. ~~L'écran du catalogue~~ — CODÉ le 17 août 2026
+## 0 octovicies bis. ~~L'écran du catalogue~~ — CODÉ le 17 août 2026
 
 *Deux captures, trois jours d'écart, la même question : « À quoi sert cette page
 ?? On peut rien modifier rajouter ». Il a choisi **« Réparer + mes mots »**, puis
@@ -20299,7 +15052,7 @@ deviennent « Aussi appelé » ; l'écran est passé à la charte.
    relève. Le vocabulaire commun, lui, n'est jamais touché (`ARCHITECTURE.md`
    §123).
 
-### 0 quinvicies bis. Faire ARRIVER les conditions jusqu'au devis
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] 0 quinvicies bis. Faire ARRIVER les conditions jusqu'au devis
 
 **⚠ IL L'A VU LUI-MÊME, le 16 août 2026** — et c'est la troisième fois qu'un
 défaut de ce dépôt se trouve en regardant l'écran plutôt qu'en lisant un
@@ -20356,103 +15109,7 @@ les deux doivent cohabiter.
   d'un écran qu'il n'a pas demandé de changer, et ça se dessine avant
   (`CLAUDE.md` §3 bis).
 
-### 0 quatervicies novies. NE PAS recoder le blocage de l'envoi sans SIRET
-
-Décidé par le patron le matin du 14 août 2026, codé, montré — puis **retiré le
-même jour à sa demande** : *« rien de plus, rien de moins »* (`ARCHITECTURE.md`
-§97). Les réglages alimentent le devis ; ils ne commandent pas l'écran d'envoi.
-
-**Cette ligne existe pour empêcher qu'on le refasse.** Un devis part aujourd'hui
-sans SIRET si le patron n'en a pas saisi, et rien ne l'en avertit : ce n'est pas
-un oubli, c'est un risque qu'il assume, l'argument lui ayant été donné.
-
-### 0 quatervicies octies. ~~CODER le sommaire des réglages~~ — fait le 2026-08-14
-
-Le sommaire est en place (`ARCHITECTURE.md` §96), en filets et dans la charte,
-et tout ce qui s'empilait sur l'écran est parti dans sa rubrique.
-
-**Ce qui reste sous « Bientôt », et qui est du vrai travail** — six rubriques :
-mon compte, notifications, connexion, apparence, l'équipe au sens des COMPTES
-(§88), et « Devis & factures » (les conditions, la numérotation et les mentions
-sont encore écrites en dur, §91). Elles se voient à l'écran, marquées, et ne
-mentent pas.
-
-**Et le cloisonnement n'est posé QUE là.** Les réglages refusent un membre ;
-les chantiers, les devis et les factures lui montrent encore tous les montants.
-Ne pas lire la §96 comme si le sujet était clos.
-
-### 0 tricies septies. ~~La page qui rassemble les maquettes a décroché~~ — **contrôlé depuis le 15 août 2026**
-
-**C'était plus grave que ce qui était écrit ici.** L'entrée disait « les 41, 42
-et 43 n'y sont pas » et concluait « sans conséquence pour le patron : les
-planches s'ouvrent une par une, et c'est ainsi qu'elles lui sont envoyées ».
-
-En mesurant plutôt qu'en supposant, **six maquettes** — 38, 39, 41, 42, 43 et
-46 — n'étaient inscrites **ni dans la page unique, ni au sommaire**. Ce n'était
-donc pas la comparaison qui se perdait : c'était le seul chemin qui y menait.
-Elles n'existaient que pour qui connaissait leur nom de fichier.
-
-**Ce qui l'a laissé passer :** le compte affiché. « 36 maquettes fusionnées »
-reste parfaitement plausible quand il en manque six.
-
-**Le contrôle vit maintenant dans `fusionner-maquettes.mjs`**, joué à chaque
-régénération, et il refuse trois états :
-
-- une maquette sur le disque **qu'aucune des deux portes n'atteint** — l'exigence
-  porte sur leur réunion, pas sur chacune : la page unique est une *sélection*
-  (elle laisse dehors les planches qui se manipulent), le sommaire est le
-  *catalogue* ;
-- un **lien mort** dans le sommaire — le défaut d'origine de ce dossier, trouvé
-  par le patron en cliquant ;
-- un **numéro porté deux fois**. Il les désigne par leur chiffre — « fais la
-  34 » — et cinq numéros l'étaient déjà (33, 34, 35, 36, 37). Ces cinq-là sont
-  tolérés **nommément** : les renuméroter casserait les renvois déjà écrits.
-  **Le 50 aussi, et volontairement** : Gunzi, Goonzi et Gunzy sont la même
-  planche sous trois noms, et les séparer les rendrait incomparables. Tout
-  nouveau doublon rougit.
-
-Éprouvé en le confrontant aux trois états : une maquette orpheline, un doublon
-de numéro, un `href` vers un fichier absent. Il les nomme un par un.
-
-**Et il a servi deux fois dans l'heure qui a suivi.** En fusionnant `main`, il a
-nommé deux planches de plus tombées dans le même trou — `47-ou-mettre-l-assistant`
-et `53-le-mot-juste-sans-la-date` — inscrites au sommaire dans la foulée. C'est
-lui, aussi, qui a fait renommer cette planche-ci **deux fois** : le 46 était pris
-par `46-pendant-que-ca-batit`, puis le 47 par `47-ou-mettre-l-assistant`. Elle
-porte le **56**.
-
-**Avant d'écrire une nouvelle planche, jouer `node scripts/fusionner-maquettes.mjs`**
-: il donne le prochain numéro libre en refusant le doublon, plutôt que de le
-laisser découvrir à la fusion suivante.
-
-### 0 tricies sexies. ~~Un conflit non refermé était arrivé sur `main`~~ — **contrôlé depuis le 13 août 2026**
-
-**Constaté en refusionnant :** `ARCHITECTURE.md` portait **trois marqueurs de
-conflit** sur `main` — une session avait poussé une fusion sans la refermer.
-
-**Pourquoi personne ne l'a vu, et c'est le cœur du sujet.** Ni les types, ni le
-lint, ni les suites ne lisent les fichiers de mémoire, et la documentation se
-consulte surtout par recherche : on tombe sur le passage qu'on cherche, pas sur
-les marqueurs vingt lignes plus haut. Le fichier avait l'air complet — il portait
-même **les deux versions** du passage, sans que rien ne dise laquelle fait foi.
-C'est le pire état pour une mémoire : plus trompeur qu'une section absente.
-
-**`verifier:memoire` les refuse désormais**, et nomme le fichier, le marqueur et
-sa ligne. Éprouvé en réintroduisant l'état exact qui était passé.
-
-**Deux sessions l'ont écrit le même jour, sans se voir** — c'est le sujet de
-`CLAUDE.md` §6 en action. Celui qui est resté est **celui qui était déjà sur
-`main`** : il gère en plus un faux positif que l'autre ignorait (`=======` seul
-est un soulignement Markdown parfaitement légitime, et ne compte que s'il
-accompagne un vrai marqueur). Le second a été retiré plutôt qu'empilé : deux
-contrôles pour la même chose finissent par diverger, et l'on ne sait plus lequel
-fait foi.
-
-Le doublon de section qu'il avait entraîné est défait au passage : deux `## 81`
-coexistaient (la civilité, l'en-tête du SMS). La première garde son numéro,
-la seconde devient `## 82` — aucun renvoi ne la visait, vérifié avant de renommer.
-
-### 0 sexvicies. Faire confirmer par le patron que le numéro n'est plus un lien d'appel
+## 0 sexvicies. Faire confirmer par le patron que le numéro n'est plus un lien d'appel
 
 **Livré le 13 août 2026, non éprouvé ici, et ça ne peut pas l'être.** Le numéro
 du devis et celui de la facture s'écrivent désormais de façon qu'un détecteur
@@ -20467,7 +15124,7 @@ son devis **depuis ses SMS** — pas depuis Safari, le chemin compte — et dire
 doigt. Sans cette réponse, ce défaut n'est pas clos : c'est la deuxième
 tentative sur le même, et la première paraissait juste elle aussi.
 
-### 0 quatervicies. Les réglages : les dix rubriques sont dessinées, rien n'est codé
+## 0 quatervicies. Les réglages : les dix rubriques sont codées ; les coûts de chiffrage n'ont pas d'écran
 
 **Le plan est dessiné et attend son accord** — `maquettes/atlas-reglages-plan.html`
 (`ARCHITECTURE.md` §86). Les deux niveaux, les quatre rôles et la forme de
@@ -20596,9 +15253,7 @@ phrase qui dit qu'une grille vide n'est pas une panne (`ARCHITECTURE.md` §89).
 
 ---
 
-### 0 unvicies. Le chevron de retour, dernier bouton hors charte
-
-### 0 tricies. ~~Les trois points de la dictée~~ — **CODÉ le 13 août 2026 (proposition C)**
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] 0 tricies. ~~Les trois points de la dictée~~ — **CODÉ le 13 août 2026 (proposition C)**
 
 **Sa demande du 13 août 2026**, capture de l'écran « Un chantier » à l'appui :
 *« une fois qu'on a appuyé sur le dictaphone, on ne sait pas ce qui se passe.
@@ -20660,187 +15315,7 @@ au défaut d'origine : les quatre points rougissent, chacun **en nommant son
 coupable** — et c'est le second jet, le premier sortait un « Timeout » sur un
 sélecteur, ce qui envoie lire le contrôle au lieu de l'écran.
 
-### 0 tricies ter. ~~La même attente immobile sur le bouton d'ajout de photo~~ — **fait le 13 août 2026**
-
-Signalé en passant, puis tranché par lui le jour même : *« oui souffle aussi pour
-la photo »*. `Pellicule.tsx` portait le même caractère « … » immobile que la
-dictée, à la lettre près — donc le même défaut. Il prend le même composant, et
-les points y sont **or** et non vert : ils héritent de `currentColor`, donc de la
-couleur du bouton qui les porte. Le libellé annonce l'envoi pendant l'envoi, au
-lieu de continuer à proposer d'ajouter.
-
-**Un piège d'outillage payé ici, et qui resservira à toute suite qui RALENTIT le
-serveur :** router une adresse dans Playwright **désactive le cache HTTP de toute
-la page**, pas seulement des requêtes visées. La visionneuse repartait donc du
-réseau pour une image déjà affichée, son `<img>` n'avait pas fini de charger, sa
-boîte faisait zéro pixel — et l'échec accusait la visionneuse, qui n'y était pour
-rien. Deux règles en sortent :
-
-1. **relâcher la route dès la mesure faite** (`page.unroute`) ;
-2. **la relâcher APRÈS que l'envoi soit terminé** — la couper en vol laisse un
-   appel à moitié traité, et Playwright répond « Route is already handled! », une
-   erreur qui n'apprend rien sur ce qu'on éprouve.
-
-Trouvé en **affichant les images présentes** plutôt qu'en supposant : elles
-étaient là, toutes les deux, au bon endroit.
-
-**Trois choses à savoir avant d'y toucher :**
-
-1. **Une image fixe ne peut pas montrer un mouvement.**
-   `scripts/animer-maquette-points.mjs` fabrique un GIF par proposition, sans
-   ffmpeg (absent d'ici) — et il relit ce qu'il vient d'écrire, parce qu'au
-   premier jet il annonçait « ✓ » sur une image FIXE : `pageHeight` passé à côté
-   de `raw` au lieu de dedans est ignoré **en silence**. Un script qui ne relit
-   pas sa sortie certifie exactement le défaut qu'il répare.
-2. **Le contrôle mesure une VAGUE, pas un mouvement.**
-   `scripts/verifier-maquette-points.mjs` exige un déphasage entre le premier et
-   le troisième point : trois points qui montent **ensemble** bougent de 4 px,
-   passeraient tout contrôle d'amplitude, et ne feraient aucune vague. Éprouvé
-   en cassant les délais — il rougit en nommant A.
-3. **L'avant sert de témoin, dans les trois outils.** Il doit rester immobile
-   **et à demi effacé** — le montrer à pleine encre le ferait paraître moins
-   mauvais qu'il n'est, et fausserait la comparaison en sa faveur. S'il bouge,
-   c'est la mesure qui ment. Le GIF le prouve tout seul : l'encodeur fusionne
-   les images identiques, et l'avant se réduit à **une seule**.
-4. **La 41 se PARCOURT, elle ne se constate pas.**
-   `scripts/verifier-maquette-sequence.mjs` joue les deux appuis puis
-   « Recommencer », sur les six. Un parcours à moitié joué ne prouve que la
-   moitié qu'on joue. Deux pièges y sont écrits : le bouton d'arrêt **bat**,
-   donc Playwright refuse d'appuyer dessus (`{ force: true }`, même famille que
-   `locator.screenshot()`) ; et le retour du résultat est **décoché par
-   défaut**, sans quoi on jugerait cinq gestes sur quatre secondes chacun.
-
-### 0 tricies quater. ~~L'attente qui s'éternise~~ — **faite le 13 août 2026**
-
-Sa réponse à la question laissée ouverte : *« oui fait ça »*. Une vague qui
-souffle depuis trente secondes redevient une vague qui ne dit rien.
-
-**Trois temps**, dans `src/lib/attente-longue.ts` — fonction pure, éprouvée sans
-navigateur :
-
-| | Ce que l'écran dit | Pourquoi ce moment-là |
-|---|---|---|
-| 0 s | « Atlas rédige… » | la chaîne prend deux à dix secondes |
-| 12 s | « C'est plus long que d'habitude. » | au-delà de la bande normale, sans être soupçonneux |
-| 45 s | « Pas de réponse. Réessayez. » + le micro revient | assez long pour qu'une chaîne lente aboutisse |
-
-**Trois choses à ne pas défaire :**
-
-1. **Renoncer n'interrompt PAS l'appel.** S'il répond enfin, les champs vides se
-   remplissent. Le couper obligerait à tout redicter alors que la réponse était
-   peut-être à une seconde.
-2. **Une réponse en retard ne touche l'écran que si elle est encore attendue**
-   (`tour` dans `DicterCoordonnees`). Sans ce garde-fou, la première dictée, en
-   revenant, remettait l'écran au repos **au milieu du nouvel enregistrement**.
-3. **L'étape se calcule sur le temps ÉCOULÉ**, jamais posée en dur : un téléphone
-   qui s'endort étire ses minuteries, et le réveil des douze secondes peut tomber
-   à la cinquantième — il faut alors rendre la main, pas dire « c'est un peu
-   long ».
-
-**LE DÉFAUT À RETENIR, et il ne se voyait qu'à la capture.** La première phrase
-des douze secondes faisait cent caractères. Dans la colonne de 190 px, elle
-prenait toute la largeur et **cassait « Un chantier » en deux lignes**, en plein
-milieu de l'attente. Mesuré ensuite dans la vraie page, sur son écran de 390 px :
-31 caractères font 163 px et tiennent sur une ligne, 33 en font 181 et passent à
-deux.
-
-Deux contrôles en sont nés, et le second existe parce que le premier a dormi :
-
-- un **plafond de 31 caractères**, sans navigateur, qui rougit à l'écriture de la
-  phrase. Posé d'abord à 60, il laissait passer la phrase de l'abandon — *un
-  plafond trop généreux est un contrôle qui dort* ;
-- le **nombre de lignes du titre**, mesuré à l'écran **dans les deux états**.
-  Posé au seul état des douze secondes, il n'a rien vu de l'abandon : un contrôle
-  posé à un seul endroit d'un parcours n'éprouve que cet endroit-là.
-
-### 0 tricies quinquies. Le message de fin de dictée casse le titre, lui aussi
-
-**Trouvé le 13 août 2026 en mesurant les phrases d'attente**, et **antérieur à ce
-travail** : « 1 information reprise — relisez avant de créer. » fait 47 caractères
-et 184 px — donc deux lignes, donc « Un chantier » cassé en deux. À chaque dictée
-réussie.
-
-**Non touché, et c'est délibéré** : c'est une phrase que le patron voit depuis
-des jours sans s'en plaindre, et la raccourcir change ce qu'elle lui dit. À lui
-de trancher. Une piste s'il le veut : « 3 informations reprises — relisez. »
-(35 caractères), ou déplacer la ligne sous l'en-tête, où elle aurait toute la
-largeur.
-
-### 0 tricies bis. Les contrôles de maquette ne sont joués par personne
-
-`scripts/verifier-maquette-*.mjs` (pastille, logo, bascule, bouton de la facture,
-et désormais les points) ne sont appelés **ni par la batterie, ni par la CI** :
-ils se lancent à la main. Un contrôle que personne ne joue est un contrôle qui
-n'existe pas — il rougira le jour où plus personne ne saura pourquoi.
-
-Non fait d'office : les brancher allonge `verifier:avant-livraison` de plusieurs
-minutes pour éprouver des pages qui ne partent pas en production. Le bon endroit
-est vraisemblablement la CI, sur les seuls fichiers touchés.
-
-### ~~0 sexvicies. Le chemin vers le devis modifiable~~ — **choisi et codé le 13 août 2026**
-
-**Sa décision, après avoir vu les cinq :** *« le modifier en or à droite du mot
-devis est parfait, code celui-là »* — la proposition B. C'est fait,
-`ARCHITECTURE.md` §104. Ce qui suit est gardé parce que le raisonnement, lui,
-resservira.
-
-**Sa capture du 13 août 2026, 21 h 00 :** *« J'ai un devis sur le feu. En
-cliquant sur Mme Félicie, voilà où j'arrive, mais si je veux modifier mon devis
-avant de l'envoyer, je peux pas. Fais en sorte qu'en cliquant sur le mot devis
-en haut à gauche j'arrive sur la page de mon devis pour la modifier. Crée-moi
-des visuels avant de coder, et il faut que ce soit intuitif. »*
-
-**Le manque est réel, et vérifié dans le code.** `ExportClient` n'offre
-« Modifier mon devis » que sur `EcranDevisParti`, c'est-à-dire APRÈS l'envoi.
-Avant — au moment précis où l'on corrige — aucun chemin ne mène à
-`/chantiers/<id>/devis-complet` depuis cet écran.
-
-**Cinq propositions dessinées**, `docs/maquettes/45-modifier-son-devis.html` :
-
-| | Où le geste se pose | Ce qu'elle vaut |
-|---|---|---|
-| A | Le mot « Devis » devient la porte — **son idée** | Zéro place. Mais un titre qui est secrètement un lien ne s'annonce pas : dessinée avec un crayon et un filet doré, sans quoi personne ne devine |
-| B | « Modifier » en face du titre | Se lit sans deviner, place jusque-là vide |
-| C | « Modifier » sur la carte des lignes | **On touche ce qu'on veut changer** — c'est là que l'œil est quand un prix cloche |
-| D | À côté de « Aperçu du PDF » | Aucune place nouvelle : relire et corriger côte à côte |
-| E | La carte des lignes entière, chevron doré | La cible la plus large ; un peu de mobilier en plus |
-
-**Rien n'est codé.** `CLAUDE.md` §3 bis : une demande d'apparence se dessine
-avant de se coder. **Il reste à en désigner une.**
-
-**Ce qu'elle coûtera, une fois choisie** : un `<Link>` dans `ExportClient`, sur
-la branche d'AVANT l'envoi uniquement — après, le devis ne se modifie plus, il
-se *reprend*, et c'est un autre geste (`ARCHITECTURE.md` §66). Plus une suite
-qui vérifie que le chemin existe avant l'envoi et **pas** après. Une heure.
-
-### 0 quinvicies. Le chevron de retour, dernier bouton hors charte
-
-<!-- Renuméroté le 13 août 2026 : « 0 unvicies » désignait DÉJÀ le raccordement
-     de l'agenda iCloud, plus bas, et `HANDOVER.md` le vise sous ce numéro. Deux
-     sessions avaient posé le même. C'est l'aîné qui garde le sien — la règle du
-     HANDOVER, « celle qui est déjà là garde son numéro ». Aucun renvoi ne
-     visait celui-ci. -->
-### 0 quattuorvicies. ~~Le corps de la fiche montre encore un chantier neuf~~ — **CLOS le 13 août : « ne touche pas au centre »**
-
-**Trouvé en corrigeant son défaut du 13 août** (`ARCHITECTURE.md` §98), et
-laissé ouvert exprès. L'état dit maintenant « Devis prêt à envoyer » et l'étape
-suivante « Envoyer le devis au client » — mais **le centre de l'écran affiche
-toujours l'anneau de dictée** et « Appuyez et décrivez le chantier », sur un
-chantier dont le devis est écrit.
-
-**Il a tranché le jour même : « non non, mais ne touche pas au centre en fait.
-Tu n'as pas compris ma requête ».** Ce qu'il voulait était ailleurs — que la
-liste le ramène à l'écran où il s'est arrêté (`ARCHITECTURE.md` §98), et c'est
-fait. La maquette `maquettes/atlas-centre-de-la-fiche.html` reste au placard :
-elle n'a rien changé dans `src/`, et elle raconte le chemin.
-
-**Ne pas rouvrir ce point sans qu'il le demande.**
-
-Ce qui est déjà su, et qui cadre le dessin : l'étape suivante ne vit que dans le
-tiroir, replié par défaut. Un chantier avancé devrait probablement porter son
-geste au centre, là où l'anneau se trouve — mais c'est lui qui tranche.
-
-### 0 septvicies. Cinq boutons carrés, hors des écrans du patron — à trancher
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] 0 septvicies. Cinq boutons carrés, hors des écrans du patron — à trancher
 
 **Trouvé le 13 août 2026**, en réparant le contrôle des boutons arrondis : son
 motif ne regardait ni les `<Link>`, ni les rayons NOMMÉS de Tailwind. Réparé, il
@@ -20866,7 +15341,7 @@ carré ailleurs fait toujours rougir le contrôle.
 chevron, sur lequel il ne s'est pas prononcé — et qui n'est pas un bouton
 d'action, d'où l'hésitation.
 
-### 0 quinvicies. Deux migrations portent le même numéro — à ranger avant que ça morde
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] 0 quinvicies. Deux migrations portent le même numéro — à ranger avant que ça morde
 
 **Constaté le 13 août 2026, en fusionnant.** `drizzle/` contient deux `0035` et
 deux `0036` :
@@ -20895,50 +15370,7 @@ ici et peut-être sur son banc ; un fichier renommé serait rejoué de zéro.
 numéro, pour que la prochaine collision se voie à l'écriture et non six mois
 plus tard. Une demi-heure. Qui peut le faire : n'importe quelle conversation.
 
-### 0 tervicies. ~~`test-planning-vers-facture-e2e` échoue par intermittence~~ — **CAUSE TROUVÉE ET CORRIGÉE le 13 août 2026**
-
-**Constaté le 13 août 2026, en éprouvant autre chose.** Le dernier cas de cette
-suite — *« clôturé AVANT sa date : il quitte le planning pour les terminés »* —
-échoue **par intermittence** sur `page.goto` au bout de 45 s, tantôt sur
-`/termines`, tantôt sur `/planning`. Sur **six exécutions** ce jour-là : quatre
-rouges, deux vertes.
-
-**Et « le serveur est chargé » n'explique plus.** `ouvrir()` fait déjà DEUX
-tentatives de 45 s : la page reste donc muette **plus de quatre-vingt-dix
-secondes**, alors qu'elle répond en 333 ms mesurées hors batterie. Ce n'est pas
-de la lenteur, c'est un blocage. Piste non écartée, faute de l'avoir creusée :
-l'épuisement du bassin de connexions (`poolMax`) en fin de batterie — cette
-suite bâtit sept chantiers avec devis et PDF, et c'est la plus lourde du lot.
-
-**Ce n'est PAS la civilité** : vérifié en remisant toutes les modifications du
-jour et en rejouant la suite sur `main` intact — même échec, au même endroit.
-Le défaut lui est antérieur.
-
-**Et son message n'explique pas tout.** Il affirme : *« C'est le serveur de
-développement qui n'a pas suivi, pas l'écran : il répond en quelques centaines
-de millisecondes hors batterie »*. Or **la suite a aussi échoué jouée seule**,
-sans aucune autre en parallèle — la charge de la batterie ne suffit donc pas à
-l'expliquer. Un message qui donne une cause certaine là où elle ne l'est pas
-envoie chercher au mauvais endroit (`AGENTS.md`).
-
-**LA CAUSE, et elle donne raison à cette fiche sur toute la ligne.** Ce n'était
-ni ce cas-là, ni la charge : `run-e2e-tests.ts` recueillait la sortie du serveur
-par un **tuyau**, drainé par son propre processus — lequel lance chaque suite
-avec `spawnSync`, **qui bloque sa boucle d'événements**. Pendant une suite,
-personne ne vidait le tuyau ; à 64 Ko, le serveur se bloquait **en écriture** et
-cessait de répondre. Le dépassement tombait alors sur l'écran suivant, au
-hasard : `/planning` une fois, `/termines` la fois d'avant.
-
-**C'est exactement pourquoi elle échouait aussi jouée seule** — l'observation de
-cette fiche, celle que le message d'origine ne pouvait pas expliquer. Et
-pourquoi elle passait toujours lancée à la main : le serveur écrit alors dans un
-terminal, que personne ne bloque.
-
-La sortie va désormais dans un fichier, par descripteur passé à l'enfant.
-Mesuré des deux côtés : rouge 3 fois sur 3 avec le tuyau, vert avec le fichier,
-à code applicatif identique.
-
-### ~~0 duovicies. La civilité du client~~ — **tranchée et codée le 13 août 2026**
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] ~~0 duovicies. La civilité du client~~ — **tranchée et codée le 13 août 2026**
 
 **Sa décision, le soir même :** *« Tu as raison, il faut intégrer une case
 monsieur-madame. Mais je veux que ça soit sous la forme Mr Mme, en cliquable, on
@@ -20962,85 +15394,7 @@ la laisser deviner. Qui peut le faire : lui.
 *Ce qui suit est gardé parce que le raisonnement resservira le jour de cette
 question-là.*
 
-### ~~0 duovicies bis. La civilité du client — l'arbitrage d'origine~~
-
-Le 13 août 2026, il a demandé que le devis dise « Mr. Martins » et non « Chez
-Martins ». C'est **fait**, écran et message tout prêt compris
-(`ARCHITECTURE.md` §77). Mais la fiche client ne porte **aucun champ de
-civilité** : « Mr. » est un défaut posé sur tout nom qui n'en annonce pas
-d'autre.
-
-**Ce que ça veut dire concrètement, et pourquoi ça ne peut pas rester ainsi
-indéfiniment :** une cliente saisie « Roux » verra « Mr. Roux » sur son devis,
-**et le message qui part chez elle dira « Bonjour Mr. Roux »**. L'application sait déjà se taire devant « Mme Roux » ou « SARL Untel » —
-ces deux cas sont couverts — mais elle ne devine pas un patronyme nu.
-
-| | Piste | Ce que ça vaut |
-|---|---|---|
-| a | **Un choix à la création du client** : trois pastilles — Mr., Mme, ni l'un ni l'autre (société). Un appui. | La seule qui dise la vérité. Coûte une colonne, une migration, et trois pastilles sur un écran déjà chargé. |
-| b | Laisser le patron écrire « Mme Roux » lui-même dans le nom | Gratuit, marche déjà — mais il faut qu'il y pense à chaque fois, et un oubli part chez la cliente. |
-| c | Ne rien mettre du tout et revenir au nom nu | Annule sa demande du 13 août. |
-
-**Qui peut le faire : lui seul.** C'est un arbitrage de produit, pas un choix
-technique — et rien ne sera ajouté sans son accord (`CLAUDE.md` §4).
-
-*(La seconde question — le message qui part chez le client — a été tranchée le
-soir même : il dit désormais « Bonjour Mr. Martins ». C'est ce que ses clients
-lisent, et c'est donc là que l'erreur de civilité se verra en premier.)*
-
-### ~~0 octodecies. Le message du devis figé désignait une porte invisible~~ — **codé le 2026-08-13 (proposition A)**
-
-**Rien n'est codé** (`CLAUDE.md` §3 bis). Le patron, le 13 août, capture à
-l'appui : *« le message dit de consulter la case devis mais aucune case devis
-existe »*, et il demande un avis — créer la case, ou retirer le message ?
-
-**Ce qui est vrai, vérifié dans le code :** l'écran Devis existe bien
-(`/chantiers/[id]/export`, `chantier-etat.ts` le pose comme étape « Devis »),
-mais il vit dans le **tiroir** de la fiche, et **aucune porte n'y mène depuis
-`devis-complet`** — où le message s'affiche. De plus, **deux écrans s'appellent
-« Devis »** de son point de vue : celui qu'il regarde, et celui où l'on corrige.
-
-`docs/maquettes/40-le-message-du-devis-fige.html` — témoin + trois façons :
-
-| | Ce que c'est | Ce que ça coûte |
-|---|---|---|
-| A | le message devient la porte (lien sous la phrase) | rien — la retouche la plus courte |
-| B | un vrai bouton en capsule | il attire l'œil avant le devis qu'on vient lire |
-| C | plus de message du tout | le jour où il touche un prix, rien ne se passe et rien ne le dit |
-
-**Mon avis, donné et assumé : A.** Ne PAS créer de nouvelle case — l'écran
-existe, et lui donner un second accès permanent ferait deux portes vers la même
-pièce, ce qu'on vient d'éviter sur l'écran du devis.
-
-**Les mots ne sont pas tranchés** : « Le corriger et le renvoyer », « Corriger
-ce devis », « Reprendre le devis ». Ils lui appartiennent.
-### 0 duovicies. ~~`/chantiers/<id>/facture` ne répond plus en fin de batterie~~ **élucidé le 13 août 2026**
-
-**Ce n'était ni la base, ni le pool, ni l'écran.** Le contrôle « clôturé AVANT
-sa date » de `test-planning-vers-facture-e2e.ts` échouait **trois fois sur
-cinq** en batterie complète et passait **7/7 joué seul**.
-
-| Piste | Comment elle a été écartée |
-|---|---|
-| `networkidle` attendait un silence qui n'arrive jamais | Remplacé par `domcontentloaded` — **sans effet** |
-| Simple lenteur | Délai porté à 120 s — **dépassé aussi** |
-| Verrou en base | Guetteur sur `pg_stat_activity` : **aucune** requête bloquée. Deux transactions arrêtées dès leur `begin`, PostgreSQL attendant que l'application lui reparle |
-| Pool de connexions saturé | Relevé à l'instant même : **2 connexions, 1 libre, 0 en attente** |
-
-**Ce que la sonde posée dans la page a montré :** elle lit la session, le
-chantier et la facture existante en **193 ms**, puis le premier `await` suivant
-prend **44 920 ms** — et repart **à la milliseconde où le navigateur
-abandonne**. Le serveur de DÉVELOPPEMENT met ce rendu en attente jusqu'à ce que
-le client s'en aille.
-
-**Ce que ça ne concerne pas :** le banc du patron sert une version **bâtie**, où
-ce comportement n'existe pas. Aucun défaut de produit ici.
-
-**Corrigé** en appliquant à cette navigation le `ouvrir()` qui vivait déjà plus
-haut dans le fichier, écrit pour exactement cette raison : il retente une fois,
-et nomme le vrai coupable s'il échoue encore.
-
-### 0 unvicies. La feuille d'envoi montre deux boutons pleins à la fois
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] 0 unvicies. La feuille d'envoi montre deux boutons pleins à la fois
 
 **Sa capture du 13 août 2026**, sur un devis dont le client demandait une
 correction : « Ouvrir le SMS tout prêt » et « Corriger et renvoyer », l'un sous
@@ -21066,7 +15420,7 @@ bouton quitte la page ; B : un seul bouton par moment) montrées dans les DEUX
 moments, plus trois dosages de la ligne dorée. **En attente de sa lettre et de
 son numéro. Rien n'est posé dans `src/`.**
 
-### 0 unvicies. ~~Relier l'agenda iCloud~~ — **codé le 12 août 2026**, reste à éprouver chez lui
+## 0 unvicies. ~~Relier l'agenda iCloud~~ — **codé le 12 août 2026**, reste à éprouver chez lui
 
 **Sa question du 12 août 2026**, capture du Calendrier d'Apple à l'appui : *« je
 peux connecter ce calendrier à mon appli ? »* Réponses obtenues : le compte
@@ -21106,49 +15460,7 @@ Ce que le patron verra dans les trois cas : la phrase d'Apple, telle quelle, sur
 l'écran des réglages. C'est voulu — une erreur reformulée envoie chercher au
 mauvais endroit.
 
-### 0 vicies. Le badge de Next recouvre son onglet « Chantiers »
-
-**Mesuré le 12 août 2026**, en cherchant pourquoi la CI virait au rouge six
-fois de suite sur `test-rien-de-recouvert-e2e.ts`.
-
-Le badge de développement de Next — celui qui affiche « 1 Issue », et par lequel
-le patron a trouvé l'erreur d'hydratation de Safari — se pose **en bas à
-gauche**, exactement sur l'onglet « CHANTIERS » (mesuré : l'onglet occupe
-x 14→105, y 632→654 ; le badge, 56 px dans le coin, le recouvre). Il
-n'apparaît que lorsqu'il a quelque chose à signaler — d'où une CI rouge par
-intermittence, et une suite verte ici où rien n'était signalé.
-
-**La suite l'écarte désormais nommément** : ce badge n'existe pas dans la
-version bâtie, et un contrôle qui échoue au hasard apprend à ignorer le rouge.
-Le témoin vérifie qu'un vrai recouvrement est toujours attrapé.
-
-**Mais chez lui, le problème est réel** : son banc sert le mode développement,
-donc le badge est sur son écran, sur sa navigation.
-
-Trois pistes, aucune tranchée — et aucune bonne telle quelle :
-
-- le **déplacer** (`devIndicators: { position }`) : les deux coins du bas sont
-  pris par la barre d'onglets, et sur l'accueil les deux coins du haut portent
-  déjà un bouton. Mesuré, pas supposé ;
-- l'**éteindre** (`devIndicators: false`) : on perdrait le « 1 Issue » — or
-  c'est par lui qu'il a signalé la panne de Safari. Mauvais échange ;
-- faire **servir une version bâtie** à son banc, où le badge n'existe pas. C'est
-  probablement la bonne réponse, et elle dépasse ce point.
-
-### 0 quindecies. ~~La ligne « Planifiés » porte un geste de trop~~ — **réglé le 12 août 2026**
-
-Vu en capture en posant le chevron : la ligne portait trois gestes et un nom sur
-390 px, et c'est le nom qui cédait — « Chez M. Bernard » s'affichait
-« Chez M. Be… ».
-
-**Il a tranché le jour même**, en regardant la capture : *« il faut que le créer
-la facture, tu le mettes dans le chevron. Il faut cliquer sur le chevron, la
-page s'ouvre avec le GPS et tout machin, et là tu mets créer la facture. »*
-« Créer la facture » est donc passé dans la feuille ; la ligne ne garde que le
-nom, la date, « Déplacer » et le chevron. Le nom passe d'environ 110 px à plus
-de 250. `ARCHITECTURE.md` §70.
-
-### 0 quaterdecies bis. ~~Un chantier sans adresse n'a plus de chemin pour la saisir~~ — **réglé le 13 août 2026**
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] 0 quaterdecies bis. ~~Un chantier sans adresse n'a plus de chemin pour la saisir~~ — **réglé le 13 août 2026**
 
 Il a tranché sur maquette (`docs/maquettes/34`, variante B) : *« ça, c'est au cas
 où la fiche entière n'a pas été rentrée. Dans ce cas-là, tu peux faire ça, mais
@@ -21158,7 +15470,7 @@ Un bouton **« Saisir l'adresse »** en pastille creuse, qui n'apparaît que san
 adresse et mène au devis complet — seul écran où elle s'édite.
 `ARCHITECTURE.md` §70.
 
-### 0 nonies. ~~L'écran de connexion est resté dans l'ancienne identité~~ **fait le 12 août 2026**
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] 0 nonies. ~~L'écran de connexion est resté dans l'ancienne identité~~ **fait le 12 août 2026**
 
 **Vu en capture le 12 août 2026**, en vérifiant que les boutons arrondis
 n'avaient rien cassé. `src/app/login/page.tsx` n'a jamais été repris par la
@@ -21209,7 +15521,7 @@ proposition : il se corrige avec celle qu'il retiendra. Même remarque pour le
 refus de connexion, peint en `text-red-600` (rouge de Tailwind) au lieu du
 `colors.alert` de la charte.
 
-### 0 octies. Les actions principales encore dessinées à la main
+## 0 octies. Les actions principales encore dessinées à la main
 
 **Trouvé le 12 août 2026, parce que le patron l'a vu avant nous.** La feuille
 d'envoi du devis dessinait son bouton sur place ; la capsule ne l'avait donc
@@ -21228,81 +15540,7 @@ sait le faire pour les écrans qui ont une ADRESSE ; les feuilles qui montent su
 un geste demandent d'ouvrir le tiroir — c'est ce qui manque au script, et c'est
 exactement le trou par lequel ce défaut est passé.
 
-### ~~0 quindecies. Un serveur fantôme sur le port 3000, et la batterie accusait le prix~~ — **corrigé le 11 août 2026**
-
-**Vu sur une batterie qui venait de passer entièrement au vert.** La même
-commande, rejouée sur le même code, a donné deux rouges :
-
-| Ce qu'on lisait | Ce que c'était |
-|---|---|
-| `test-prix-e2e` : `'0.00' == '34.50'` | un enregistrement qui n'a pas eu le temps de partir — l'occupant du port compilait |
-| `❌ Le port 3000 est déjà pris.` | la vraie cause, mais annoncée **en dernier**, deux étapes trop tard |
-
-**La cause, établie et non supposée.** Une sentinelle a noté ce qui tournait au
-moment où le serveur apparaissait : parent déjà mort (`ppid = 1`), aucune suite
-en cours, `/tmp/atlas-banc.pid` à la même minute. Ce n'était donc **pas** une
-suite oublieuse — l'hypothèse écrite d'abord, et fausse — mais
-`verifier-connexion-avec-serveur.mts`, qui lance `npm run banc` puis tue son
-groupe dès la connexion éprouvée.
-
-Pourquoi le serveur survivait : `banc.mjs` **sert d'abord et bâtit ensuite**, et
-ses gestionnaires de `SIGTERM` vivaient en **fin de fichier**, c'est-à-dire après
-la construction. Entre le lancement du serveur et leur installation, il
-s'écoulait plusieurs minutes ; un signal reçu dans cette fenêtre tuait le script
-net, et le serveur — **détaché**, pour d'excellentes raisons — survivait,
-accroché au port. Un gardien juste, arrivé en retard.
-
-**Corrigé en deux endroits :**
-
-1. `scripts/banc.mjs` — les gardiens sont posés **ligne suivante après le
-   lancement**, avant toute attente.
-2. `scripts/run-e2e-tests.ts` — la batterie **refuse** désormais un port déjà
-   pris, au lieu de se rabattre en silence sur l'occupant. C'était le plus grave
-   : cinquante suites avaient travaillé, une fois, sur un serveur qu'elle
-   n'avait pas lancé, **sans un mot**.
-
-**Éprouvé, dans les deux sens** (`test-prechauffage.ts`, section « deux serveurs
-ne se battent plus pour le port ») :
-
-- gardiens remis en fin de fichier → rouge, en nommant la fenêtre ;
-- garde neutralisée d'un `if (false && …)` → rouge. La première version du
-  contrôle cherchait le nom de la fonction et restait verte : **un contrôle qui
-  se contente de trouver un mot ne protège que du mot** ;
-- et en vrai : le script de connexion rejoué rend le port (`000`), là où il
-  laissait un serveur ; la batterie navigateur, lancée sur un port occupé,
-  s'arrête en une seconde avec le remède à taper.
-
-### ~~0 sexdecies. Des suites dépassent leur délai en batterie et font rejouer 25 minutes~~ — **CAUSE TROUVÉE le 2026-08-12**
-
-**Quatre faux rouges dans la journée, sur trois suites sans rapport** —
-« clôturé AVANT sa date » (deux fois), « Créer la facture », puis « un appui
-dicte, un second enregistre ». Chacune diagnostiquait la même chose et avait
-raison — le serveur de développement n'avait pas suivi — et chacune passait au
-vert jouée seule. Coût : une batterie complète rejouée à chaque fois.
-
-**Ce n'était pas la machine** : 13 Go libres, charge à 1,2. C'était le
-préchauffage de `run-e2e-tests.ts`, et il avait deux défauts qui n'en font
-qu'un :
-
-1. **il tournait sans session.** Un appel anonyme sur `/termines` est renvoyé
-   vers `/login` par le middleware : la route visée n'est jamais rendue, donc
-   jamais compilée. Il ne préchauffait que `/login` — et faisait croire au
-   contraire ;
-2. **sa liste était incomplète.** `/termines`, justement, n'y figurait pas.
-
-**Les deux venaient d'une deuxième implémentation.** `scripts/prechauffer.mjs`
-sait ouvrir une session et parcourir la liste complète, écrans de chantier
-compris — c'est ce que le banc d'essai fait depuis toujours. La batterie avait
-sa propre version naïve. Deux copies de la même idée finissent toujours par
-diverger, et c'est la plus faible qui servait ici.
-
-La batterie emprunte désormais le même préchauffage que le banc.
-
-**Ce qui reste à surveiller :** si un faux rouge de ce genre revient malgré le
-préchauffage, ne pas allonger les délais — cela cacherait un écran devenu lent
-au lieu de le dire. Mesurer d'abord quel écran, et pourquoi.
-
-### 0 quaterdecies. Deux maquettes `/design` décrivent un écran supprimé
+## 0 quaterdecies. Deux maquettes `/design` décrivent un écran supprimé
 
 **Né le 11 août 2026**, en supprimant `/chantiers/[id]/photos` (`ARCHITECTURE.md`
 §60). Restent derrière lui :
@@ -21320,168 +15558,7 @@ au lieu de le dire. Mesurer d'abord quel écran, et pourquoi.
 pas ce qui n'était pas demandé. À trancher : les supprimer, ou les marquer
 « maquette historique ».
 
-### ~~0. « Impossible d'enregistrer la note »~~ — **CAUSE TROUVÉE ET REPRODUITE le 2026-08-12**
-### ~~0 septdecies. L'écran du devis parti~~ — **codé et éprouvé le 2026-08-12**
-
-*« Code le 5 »* — le signet d'or. `ExportClient.tsx`, `TransmettreAuClient.tsx`,
-`src/lib/numero-lisible.ts`, `scripts/test-devis-parti-signet-e2e.ts`. Les mesures
-viennent de `docs/maquettes/34-le-devis-sur-sa-base.html` : **les reprendre de là**
-si on y retouche, jamais de mémoire.
-
-**Cinq choses à ne pas défaire, chacune payée par un défaut réel :**
-
-1. **`atlas-ecran` sur la page, pas de hauteur écrite à la main.** Deux
-   tentatives ont débordé avant — un en-tête « mesuré » à 232 px, puis
-   `min-h-screen` + `pb-16` qui comptait deux fois la barre du bas
-   (`main.atlas-contenu` la réserve déjà). 100 px, puis 68.
-2. **L'avertissement de « Modifier mon devis ».** Rouvrir un devis parti crée une
-   version mais **n'annule pas l'envoi** : le client voit toujours celle qu'il a
-   reçue et peut l'accepter au prix d'avant. Refuser ne doit créer AUCUNE version.
-3. **Le voile de la feuille est `aria-hidden`** — sinon deux boutons s'appellent
-   « Annuler », et qui ne voit pas l'écran en entend deux.
-4. **La bascule de canal reste.** Elle manquait à mes cinq maquettes ; la livrer
-   ainsi aurait défait sa demande du 4 août.
-5. **`numeroLisible` refuse de grouper ce qu'elle ne reconnaît pas.** Un numéro
-   étranger découpé par paires aurait l'air juste sans l'être — pire que rien sur
-   une ligne dont le seul rôle est la vérification.
-
-**Ce qui reste ouvert, et n'a pas été tranché :** le rayon du bouton. Tout est au
-rayon d'aujourd'hui (4 px). La bande de comparaison — 4, 8, 12, pilule — est au
-bas de `docs/maquettes/33-le-devis-parti-allege.html`. Son choix vaudra pour
-**vingt-sept écrans** (`PrimaryButton`) : ne pas le poser sur ce seul écran.
-
-*Ce qui suit est l'énoncé d'origine, gardé parce qu'il porte la mesure.*
-
-### ~~0 septdecies bis. L'énoncé~~ — le CONTENU arrêté par lui le 12 août
-
-**Arrêté par lui le 12 août** — c'est acquis, ne pas le rediscuter :
-
-- ne garder que **le nom du devis et le total** ;
-- **retirer les lignes de prestations** ;
-- un lien **« Modifier mon devis »** sous le total, qui ramène au devis ;
-- « Télécharger le PDF », « Copier le lien », « Partager » **en encre foncée**,
-  visiblement cliquables.
-
-`docs/maquettes/34-le-devis-sur-sa-base.html` : sa base au mot près, plus quatre
-mises en page du même contenu (sans carte · dans le titre · actions empilées ·
-signet d'or). **Rien n'est codé** tant qu'il n'a pas donné un numéro.
-
-**Trois points ouverts, à ne pas trancher seul :**
-
-1. **Reprendre un devis déjà parti crée une nouvelle version** et rend l'ancien
-   lien caduc. Faut-il le prévenir au clic sur « Modifier mon devis » ? Une
-   phrase courte, une seule fois, est proposée — pas décidée.
-2. **« Partager autrement (WhatsApp… ) » ne tient pas** à trois sur une ligne. Il
-   devient « Partager », ou les trois s'empilent (idée 4). Son choix.
-3. **Le rayon du bouton reste sans réponse** (bande de la maquette 33 : 4, 8, 12,
-   pilule). Tout est dessiné à 4 px pour ne rien présumer.
-
-### ~~0 sexdecies. L'écran du devis parti : quatre maquettes~~ — **dépassée le 2026-08-12 par la 26**
-
-*Gardée parce qu'elle porte la mesure d'origine : onze blocs, 382 px de trop.*
-
-**Rien n'est codé, et rien ne doit l'être avant qu'il ait désigné une lettre**
-(`CLAUDE.md` §3 bis). Il a demandé la maquette explicitement : *« fabrique-moi la
-maquette et montre-la-moi avant de coder quoi que ce soit »*.
-
-`docs/maquettes/33-le-devis-parti-allege.html`. Mesuré : l'écran porte **onze
-blocs** et déborde de **382 px** sur sa dalle.
-
-| | Blocs | Ce qu'elle retranche | Ce qu'elle coûte |
-|---|---|---|---|
-| A | 6 | l'adresse illisible, la phrase en double, la carte Chantier/Client | il ne relit plus l'adresse à l'œil |
-| B | 4 | la carte d'état, montée dans le titre | un appui pour les autres canaux |
-| C | 5 | le devis replié derrière une ligne | un appui pour le détail |
-| D | 3 | tout sauf le montant et le geste | rien du devis sans un appui |
-
-**Trois choses que la maquette propose et qui ne sont PAS acquises :** « il y a
-2 jours » (la date d'envoi est en base, jamais affichée) ; le libellé qui passe
-d'« Ouvrir le SMS tout prêt » à « Relancer par SMS » une fois le devis parti ; et
-le numéro écrit espacé plutôt que collé.
-
-**Et le rayon du bouton, qui se choisit en même temps.** Il a dit *« le bouton
-est toujours carré »*. Vérifié : il est **déjà au rayon des cartes** (4 px,
-`radius.card`, posé le 10 août à sa demande). Ce n'est pas un oubli — c'est que
-sur un aplat vert foncé, 4 px ne se voient pas. La bande du bas de la maquette
-montre 4 / 8 / 12 / pilule. **Son choix vaudra pour vingt-sept écrans**
-(`PrimaryButton`) : ne pas le poser sur ce seul écran, deux formes de bouton
-dans la même application est précisément ce qui vient d'être démêlé.
-
-### ~~0 quindecies bis. « Le mail n'est pas parti »~~ — **ce n'était pas un défaut, 2026-08-12**
-
-**Ne pas rouvrir, et surtout ne rien « réparer ».** Signalé comme une panne —
-*« lorsque le mail est parti je n'ai pas de message qui prouve qu'il est bien
-parti, la page reste figée »* — puis démenti par lui-même dans la foulée :
-*« en fait le mail n'était pas parti […] il y avait une faute sur l'adresse
-mail »*.
-
-Sa messagerie s'est bien ouverte ; l'adresse du destinataire était fausse.
-Vérifié avant de conclure : la CSP ne régit pas la navigation `mailto:`
-(`next.config.ts`), et l'adresse construite pour son cas exact fait
-574 caractères — très en deçà de toute limite. `useRetourDeMessagerie` n'a donc
-pas renvoyé à l'accueil pour la seule bonne raison : **il n'est jamais parti de
-la page**.
-
-### 0. Si « Impossible d'enregistrer la note » revient : lire la phrase, ne pas la deviner
-**Ouvert le 11 août 2026, et volontairement laissé ouvert.** Le patron a signalé
-ce message ; il n'a **pas pu être reproduit ici** — la dictée passe avec un micro
-simulé, en développement comme sur la version bâtie derrière une origine
-étrangère. Ce qui a été corrigé, c'est le silence : l'écran nommait le refus
-« Impossible… Réessayez » quelle qu'en fût la cause, et rien n'était journalisé.
-
-**Le 12 août, le patron a rapporté la phrase — et elle accusait le mauvais
-coupable.** Il a lu *« L'enregistrement n'a pas pu être transmis — la connexion
-a été interrompue »*. C'était la branche `catch` de l'écran, c'est-à-dire la
-seule catégorie que le correctif de la veille avait laissée muette : les refus
-ATTENDUS étaient devenus bavards, les pannes IMPRÉVUES continuaient de lever.
-**Le correctif était à moitié fait, et la moitié manquante était exactement
-celle qui se produisait.**
-
-Pire que muet : cette phrase désignait le réseau alors que l'aller-retour avait
-peut-être très bien eu lieu. Elle envoyait chercher au mauvais endroit.
-
-Deux choses ont changé le 12 août :
-
-1. **L'action ne lève plus rien.** Toute panne rend une phrase qui **nomme le
-   maillon** — session, cadence, lecture, stockage, base (`src/lib/panne-note-vocale.ts`).
-   Le disque plein, le droit d'écriture refusé et le service absent ont leur
-   propre phrase, parce qu'ils appellent chacun un geste différent.
-2. **L'écran ne conclut plus, il demande.** Quand l'appel lui-même échoue, il
-   interroge le serveur avant de parler (`src/lib/diagnostic-liaison.ts`) :
-   s'il répond, ce n'était pas la connexion mais une **page vieillie** — le cas
-   le plus probable sur ce banc, où l'espace se reconstruit et où les actions
-   changent d'identifiant sous une page déjà ouverte.
-
-**Puis la cause a été trouvée, le 12 août, en reproduisant son parcours plutôt
-qu'en raisonnant dessus.** Une action serveur porte un identifiant fabriqué à la
-construction ; son banc se met à jour tout seul ; une page restée ouverte appelle
-un identifiant disparu, et l'envoi échoue sans atteindre le serveur.
-`scripts/eprouver-page-vieillie.mts` le rejoue : code d'avant, `500` et le
-message du patron mot pour mot. L'enregistrement passe désormais par une URL
-(`ARCHITECTURE.md`, `HANDOVER.md`).
-
-**Ce qui reste utile si une panne d'un autre ordre survient :** les phrases
-ci-dessous désignent chacune un endroit différent, et aucune ne demande de
-deviner.
-
-| Ce qu'il lit | Ce que ça désigne |
-|---|---|
-| « (étape : session) » | sa session a expiré — recharger et se reconnecter |
-| « (étape : stockage) », disque plein | l'espace de travail n'a plus de place |
-| « (étape : cadence) » ou un service qui ne répond pas | Redis absent — l'espace est à relancer |
-| « (étape : base) » | la fiche n'a pas pu être mise à jour — le journal porte le détail |
-| « cette page a été ouverte avant la dernière mise à jour » | il suffit de recharger |
-| « le serveur est injoignable depuis ce téléphone » | c'est bien le réseau, cette fois |
-
-**Ne rien supposer avant d'avoir la phrase** : trois diagnostics à distance ont
-déjà coûté un aller-retour chacun.
-
-**Ce qui n'est toujours pas fait, et qui coûte à chaque échec :** la note captée
-est **perdue** quand l'envoi échoue — il faut tout redicter. La garder en local
-(IndexedDB) et la reproposer au retour serait le vrai confort ; ce n'est pas
-fait, et ce n'est pas un détail pour quelqu'un qui dicte debout sur un chantier.
-
-### ~~0 bis. Si le fil accroche ENCORE chez le patron : le masque, sur iOS~~ — **close le 2026-08-11 par le patron lui-même**
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] ~~0 bis. Si le fil accroche ENCORE chez le patron : le masque, sur iOS~~ — **close le 2026-08-11 par le patron lui-même**
 
 **Ouvert puis refermé le même soir, et c'est le refermer qui compte.** Le
 saccadé avait pour cause `scroll-snap-stop: always`, retiré ; la mesure
@@ -21509,45 +15586,7 @@ précautions alors : les dégradés se placent aux bords de la zone qui défile,
 du cadre (l'en-tête n'est pas dedans), et une capture avant/après doit être
 identique — sinon on aura échangé un défaut contre un autre.
 
-### ~~0 septies. Les deux portes de la création~~ — **close le 2026-08-11**
-
-Il a choisi, maquettes en main : la **bascule « le trait qui glisse »**
-(`docs/maquettes/26-la-bascule-affinee.html`, déclinaison 1) et le bouton **« la
-capsule »** (`docs/maquettes/28-le-bouton.html`, proposition 5). Les deux sont en
-place sur l'écran de création, et « Je l'écris » mène à la page du devis entier
-avec le client déjà en en-tête. Le raisonnement complet est dans
-`ARCHITECTURE.md` §64.
-
-**Tranché le 11 août au soir : « partout ».** La capsule est la seule forme
-d'action principale de l'application, sur les dix-sept écrans, et la variante
-rectangulaire a été retirée. Elle lui a été montrée **sur ses vrais écrans avant
-d'être posée** — sa règle : « montre-moi avant de faire, plutôt que de faire pour
-revenir en arrière ». `scripts/capture-bouton-partout.mjs` refait la planche.
-
-### ~~0 ter. Les suites navigateur mesuraient un écran que personne ne possède~~ — **close le 2026-08-11**
-
-**Trouvé le 11 août 2026, et le patron l'a payé.** Les suites posaient un cadre
-de 393 × 852. La hauteur **utile** d'un vrai iPhone 13, barre du navigateur
-déduite, est de 390 × **664** (`devices["iPhone 13"]` de Playwright). Sur ce
-cadre trop haut, un contrôle de chevauchement passait au vert alors que, sur son
-téléphone, la bulle de l'assistant recouvrait « ou rédiger le devis à la main ».
-
-**Fait.** L'écran vit désormais dans `ECRAN_DU_PATRON` (`scripts/e2e-browser.ts`)
-et toutes les suites en héritent ; deux tolérances écrites à la main sont tombées
-avec (« 400 px » de débordement toléré sur un écran de 393 ; une grille cadrée à
-393 au lieu de 390).
-
-**Ce que ça a trouvé : rien.** 46/47, l'unique rouge étant un dépassement de
-délai du serveur de développement. Il fallait quand même le faire — un contrôle
-qui mesure un écran inventé ne prouve rien, vert ou rouge — mais le dire tel
-quel : le cadre honnête n'a révélé aucun défaut caché.
-
-**Ce qui manquait vraiment**, et qui existe maintenant :
-`scripts/test-rien-de-recouvert-e2e.ts`, qui cherche sur quatorze écrans ce que
-le doigt n'atteint pas. Un seul écran vérifiait cela auparavant, pour un seul
-bouton.
-
-### ~~0 quater. Le bandeau d'alerte est coupé en haut, à l'arrivée sur l'accueil~~ — **tranché le 2026-08-11 : on laisse tel quel**
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] ~~0 quater. Le bandeau d'alerte est coupé en haut, à l'arrivée sur l'accueil~~ — **tranché le 2026-08-11 : on laisse tel quel**
 
 **Le patron, après avoir vu le raisonnement :** *« Dans ce cas-là, laisse tel
 quel. »* Ne pas rouvrir ce point sans lui : ce n'est pas un défaut oublié, c'est
@@ -21575,48 +15614,7 @@ peuvent pas être vraies ensemble.
 Un repère abîmé à chaque ouverture coûte plus cher qu'une ligne de capitales
 coupée : c'est ce qui a emporté la décision.
 
-### ~~0 bis. Une session périmée~~ — **close le 2026-08-10, test compris**
-
-`GET /api/session-perimee` efface les cookies et renvoie à la connexion ;
-`GardeDocumentsLegaux` (layout racine) et `getCurrentCtx` y mènent.
-`scripts/test-session-perimee-e2e.ts` le tient en cinq contrôles, dont un
-parcours dans un vrai navigateur, JavaScript coupé.
-
-**Trois défauts que ce test a trouvés, et qu'il faut connaître avant de toucher
-à ce coin du code** (le détail est dans `CHANGELOG.md` du 2026-08-10) :
-
-1. Une redirection lancée depuis une **page** ne peut pas être un 307 : elle
-   rend sous la frontière de `src/app/loading.tsx`, où l'enveloppe est déjà
-   partie. Next.js répond alors 200, et le renvoi est joué en JavaScript. Tout
-   contrôle d'accès qui doit valoir sans JavaScript vit dans le **layout**.
-2. `NextResponse.redirect` fabrique une adresse absolue depuis `request.url`,
-   c'est-à-dire l'adresse d'**écoute** (`0.0.0.0`). Derrière le relais du
-   patron, elle ne mène nulle part. Renvoyer relatif.
-3. « Compte disparu » et « compte sans entreprise » ne se traitent pas pareil :
-   effacer la session du second l'enfermerait dans une boucle
-   connexion → effacement → connexion.
-
-#### La forme d'origine du défaut, pour mémoire
-
-**Constaté chez le patron le 10 août 2026, sur son banc.** Son navigateur
-portait la session d'un compte de démonstration supprimé par un nouveau seed.
-Le cookie restait valide, `auth()` rendait donc un `utilisateurId` — et
-`resoudreEntrepriseId` levait `AucuneEntrepriseError`, qui n'est **attrapée
-nulle part** (`src/server/session-ctx.ts`). Résultat : toutes les pages en 500,
-et un écran qui ne dit rien de ce qu'il faut faire.
-
-**Ce qu'il faut, et pourquoi ce n'est pas une ligne de code :** une session
-valide sans adhésion doit ramener à l'écran de connexion, **et la session doit
-être révoquée** — sinon la page de connexion renvoie vers l'accueil, qui
-renvoie vers la connexion, en boucle. `getCurrentCtx` sert aussi les actions
-serveur et les routes d'API : le remède doit valoir pour les trois, sans
-affaiblir l'isolation. À écrire avec un test qui reproduit la panne : session
-signée d'un utilisateur sans adhésion.
-
-**En attendant**, le contournement est écrit dans `docs/ESSAYER.md` : ouvrir en
-navigation privée, ou rejouer le seed.
-
-### 0. Le banc d'essai tient debout — ~~à faire~~ **fait le 9 août 2026**
+## 0. Le banc d'essai tient debout — ~~à faire~~ **fait le 9 août 2026**
 
 Veilleur qui relance le serveur mort, préchauffage de seize écrans, garde contre
 un second serveur, et construction possible sans les secrets de production.
@@ -21639,49 +15637,7 @@ un second serveur, et construction possible sans les secrets de production.
 - **Les PDF et la dictée ne sont pas mesurés** — le premier exige un vrai
   stockage, la seconde un appel facturé. Dit plutôt que supposé.
 
-### 0. La sauvegarde des données — À FAIRE, dans cet ordre
-
-**Décidé avec le patron le 5 août 2026.** Il a demandé explicitement que ce
-point soit écrit : *« oublie pas de le faire, note-le, enregistre-le ! »*
-
-| | Quoi | Quand | État |
-|---|---|---|---|
-| **a** | ~~**Bouton « Télécharger mes données »** dans Réglages. Un fichier arrive sur son téléphone. Aucun terminal, aucun compte, aucune dépendance.~~ | | **fait le 2026-08-05** |
-| **b** | **Sauvegarde automatique**, sans qu'il ait à y penser. | **Dès que l'hébergement est choisi** (point 3 de `docs/A-FAIRE.md`) | bloqué |
-
-**(a) est livré.** Un ZIP contenant les vingt-trois tables de l'entreprise, ses
-photos, ses enregistrements et ses PDF, plus un mode d'emploi qui dit ce que le
-fichier contient de sensible. Les choix et ce qu'ils écartent sont dans
-`ARCHITECTURE.md` §26 ; le code dans `src/server/repositories/export-entreprise.ts`,
-`src/app/api/mes-donnees/route.ts` et `src/lib/archive-zip.ts`.
-
-**Ce qui le garde honnête, et qu'il ne faut pas défaire :**
-`test-export-entreprise.ts` interroge `information_schema` et **échoue si une
-table portant un `entreprise_id` n'est pas exportée**. Une table ajoutée demain
-et oubliée disparaîtrait sinon des sauvegardes sans un bruit. En ajouter une
-sans l'exporter fera rougir la batterie — c'est voulu.
-
-**Pourquoi (b) ne peut pas se faire maintenant, et il faut le redire à chaque
-fois que la question revient :** une sauvegarde automatique doit déposer son
-fichier quelque part.
-
-- **Pas dans le dépôt** : il est public. Y écrire une base contenant les noms et
-  adresses des clients serait une fuite, pas une sauvegarde.
-- **Pas sur le disque de l'espace de travail** : c'est précisément ce dont on
-  cherche à se protéger, puisqu'il disparaît avec l'espace.
-- **Il faut donc une destination extérieure** — celle de l'hébergeur, ou un
-  stockage objet que le patron n'a pas encore.
-
-**Ce que (a) débloque :** il pourra nourrir la mémoire de l'agent sans craindre
-de tout perdre au passage en ligne. C'est la condition qu'il a posée lui-même
-pour commencer — voir `docs/A-FAIRE.md` §1 bis.
-
-**Ne pas confondre avec l'export RGPD existant.**
-`src/server/repositories/donnees-client.ts` exporte les données **d'un client**,
-pour répondre à une demande d'accès. Ce qu'il faut ici est l'inverse : **toutes
-les données de l'entreprise**, pour les emporter ailleurs.
-
-### 0 ter. L'agent demande ce qui coûte de l'argent — ~~à faire~~ **fait le 6 août 2026**
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] 0 ter. L'agent demande ce qui coûte de l'argent — ~~à faire~~ **fait le 6 août 2026**
 
 **Choisi par le patron en QCM le 6 août 2026**, devant la mémoire des
 corrections et l'entretien de départ : *« Les questions qui coûtent de
@@ -21709,46 +15665,7 @@ existe deux devis d'abattage avec leur technique, le rapport se calcule et le
 montant peut se proposer — arrondi à la dizaine d'euros HT (`§9b`), et présenté
 comme un **rappel** de la dernière fois, jamais comme un calcul non sourcé.
 
-### 0 quater. La mémoire des corrections — ~~à faire~~ **faite le 6 août 2026**
-
-**Choisi par le patron le 6 août 2026**, devant l'entretien de départ et les
-photos. Ce qu'il chiffre sur un devis est désormais retenu, et lui revient sur
-le chantier comparable suivant.
-
-**Ce que ça a révélé :** `historique_prix` existait, était lue par le chiffrage
-— et **n'était jamais écrite par l'application**. Seuls les tests l'alimentaient.
-Une mémoire que personne ne remplit n'est pas une mémoire.
-
-| Où | Quoi |
-|---|---|
-| `src/lib/lecons-prix.ts` | Ce qui se rapproche, ce qui ne se rapproche **pas**, et le rappel |
-| `src/lib/arrondi-prix.ts` | « En HT on fait des prix ronds » (§9b), enfin appliqué |
-| `drizzle/0023_lecons_prix.sql` | Une leçon par ligne de devis, jamais une de plus |
-| `devis-complet` | Le rappel sous la ligne, et « Reprendre ce prix » |
-
-**Pourquoi une table de plus plutôt qu'`historique_prix`.** Celle-ci s'appuie
-sur `catalogue_prestations`, catalogue **partagé** repéré par nom canonique :
-elle ne sait pas distinguer un abattage au pied d'un démontage avec rétention —
-les deux seules choses qui font passer le même chêne de 600 à 1 400 €. Une
-mémoire aveugle à cette distinction rappellerait un prix faux de 800 € avec
-l'autorité de l'expérience.
-
-**Trois garde-fous à ne pas défaire :**
-
-- **Un rappel, jamais un calcul** (`EXEMPLE-DICTEE.md` §9c). La phrase dit d'où
-  vient le chiffre et de quel chantier. Rien ne s'applique tout seul.
-- **Le rapprochement se trompe dans le bon sens.** Les diamètres sont groupés
-  par tranche de dix centimètres, au plus proche ; une frontière subsiste, et
-  elle fait **manquer** un rappel, jamais en fabriquer un faux. Élargir le
-  rapprochement échangerait un manque contre une erreur.
-- **L'apprentissage ne gêne jamais le travail.** Une ligne dont on ne sait rien
-  tirer s'enregistre quand même.
-
-**Ce qui reste ouvert :** le rapport entre techniques (×1,67, ×2,33 — §9a),
-qui demande plusieurs devis comparables. La mémoire l'accumule désormais ; la
-règle se calculera quand il y aura de quoi.
-
-### 0 quinquies. Lignes vendables et grille de fendage — ~~à faire~~ **fait le 8 août 2026**
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] 0 quinquies. Lignes vendables et grille de fendage — ~~à faire~~ **fait le 8 août 2026**
 
 Ce qui est en place, et qu'il ne faut pas refaire :
 
@@ -21776,7 +15693,7 @@ délibéré (il n'y a pas d'écart à mesurer), mais cela veut dire que sa phras
 vaut que pour les devis dictés. La grille de fendage, elle, se remplit dans les
 deux cas.
 
-### 0 sexies. Le PDF d'une liste de prix — à trancher avec le patron
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] 0 sexies. Le PDF d'une liste de prix — à trancher avec le patron
 
 L'import d'une liste de prix accepte **Excel et CSV** (`ARCHITECTURE.md` §31).
 Le **PDF est refusé**, avec un message qui donne la sortie : « Ouvrez la liste
@@ -21796,44 +15713,7 @@ gardées ci-dessous pour qu'on n'ait pas à les réinventer ce jour-là.
 | a | Faire lire le PDF par le modèle déjà branché, et lui faire valider l'aperçu comme aujourd'hui | Marche sur les PDF scannés comme sur les autres. Coûte des jetons, et demande d'envoyer le fichier chez un sous-traitant — donc l'accord du patron (`docs/A-FAIRE.md` point 2) |
 | b | Extraire la couche texte à la main (flux `Tj`/`TJ`, positions `Td`/`Tm`) | Sans dépendance ni réseau, mais muet sur un PDF scanné, et fragile sur les encodages de sous-ensembles de polices |
 
-### 0 nonies. Le calendrier, des deux côtés — ~~à faire~~ **fait le 9 août 2026**
-
-Le client ne peut plus choisir un jour déjà pris : il est barré et ne répond
-pas. Le patron a le même calendrier, jusqu'à dix-huit mois. `ARCHITECTURE.md`
-§36.
-
-**À savoir avant d'y toucher** : le composant ne décide de rien, tout vient de
-`src/lib/calendrier.ts`. Et l'ordre des raisons dans `etatDuJour` n'est pas
-indifférent — un jour hors fenêtre ne doit JAMAIS se dire « déjà pris » chez le
-client, sinon la page laisse filtrer le planning du patron.
-
-**~~Ce qui restait ouvert~~ — tranché le 9 août 2026 : « tu peux aller jusqu'à
-douze mois d'occupation ».** Son calendrier barre donc ses journées complètes sur
-365 jours. Au-delà, c'est toujours le serveur qui refuse après coup, et un
-contrôle tient cette borne pour qu'on ne l'élargisse pas sans le décider.
-
-**Ce que voit le client n'a pas bougé** — deux nombres, deux personnes. Ne jamais
-les réunir « pour simplifier » : `HORIZON_OCCUPATION_PATRON_JOURS` est à lui,
-`FENETRE_PROPOSITION_JOURS` est à son client.
-
-### 0 octies. Ce qui se détache d'un chantier — ~~à trancher~~ **tranché le 8 août 2026**
-
-Question posée : « autre chose se détache-t-il — dessouchage, évacuation seule,
-enlèvement des grumes ? » Sa réponse : **« le dessouchage oui, et les grumes
-aussi »**. L'évacuation seule reste donc avec l'abattage et le broyage.
-
-Fait : cinq natures de grille, trois formes, 82 cases (`ARCHITECTURE.md` §35).
-
-**~~Ce qui restait ouvert~~ — tranché le 9 août 2026 : « à la tonne ».** La case
-porte un prix unitaire, multiplié par le tonnage lu dans la dictée. L'ancien
-forfait a été **effacé** et non converti (migration 0029) : on ne sait pas
-combien pesait le chantier qui l'avait produit.
-
-La réserve, écrite à l'écran plutôt que dans un commentaire, aura tenu moins de
-vingt-quatre heures. À imiter : une question posée là où le patron la lit se
-répond ; enfouie dans le code, elle attend qu'un devis sorte faux.
-
-### 0 septies. Du planning à la facture — ~~à faire~~ **fait le 8 août 2026**
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] 0 septies. Du planning à la facture — ~~à faire~~ **fait le 8 août 2026**
 
 Le patron ne pouvait pas atteindre le devis d'un chantier planifié : toucher sa
 carte n'ouvrait qu'un sélecteur de date. La chaîne facture → TVA existait
@@ -21856,7 +15736,7 @@ planning n'affiche rien tant qu'il n'est pas clôturé. Faut-il un rappel — «
 chantier était prévu hier » — sur l'écran d'accueil ? Aujourd'hui il bascule
 silencieusement dans « Terminés », ce qui est correct mais discret.
 
-### 0 decies. La nouvelle direction graphique — en attente de son choix
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] 0 decies. La nouvelle direction graphique — en attente de son choix
 
 Le 9 août au soir, le patron a trouvé l'écran refait « trop application créée
 en 2013 » et demandé quelque chose de **minimaliste et luxueux**, en s'appuyant
@@ -21877,42 +15757,7 @@ Ce que la bascule coûtera, quand il aura choisi : la charte de
 encre au lieu du vert pin pour l'action, bronze au lieu de l'or), et **tous** les
 écrans suivent — pas seulement Chantiers. À ne pas entamer écran par écran.
 
-### ~~0 quindecies. Le bouton était codé mais PAS chez lui~~ — **fusionné dans `main` le 2026-08-11, sur son accord**
-
-**C'était le seul point qui le séparait de son bouton, et il n'était pas
-technique.** Il a répondu *« fusionne dans main »* : c'est fait (`6059641`), et
-son espace le prendra au prochain allumage — ou tout de suite par « Chercher les
-dernières corrections ».
-
-*Ce qui suit est gardé parce que le piège, lui, resservira.*
-
-Le 11 août au soir : *« la modification du bouton nouveau chantier n'est pas
-effectuée. Corrige ça. Et pourtant, j'ai la nouvelle dernière mise à jour, celle
-de dix-neuf heures et quelques. »* Les deux moitiés de la phrase étaient vraies.
-
-- Le bouton vit sur `claude/nouveau-chantier-button-design-2vuu9h`.
-- Son espace de travail suit **`main`** — `.devcontainer/mettre-a-jour.sh` fait
-  un `git merge --ff-only origin/<branche courante>`, à chaque allumage et
-  derrière le bouton « Chercher les dernières corrections ». **Les deux suivent
-  la branche courante.** Aucun des deux n'ira jamais chercher ailleurs.
-- `main` n'a jamais reçu ce travail, et avançait en parallèle ce soir-là
-  (19:02, 19:11, 19:13, 19:37). D'où sa « mise à jour de dix-neuf heures ».
-
-**Ce qu'il a fallu faire, et qui n'appartenait pas à l'agent :** fusionner la
-branche dans `main` — **fait le 2026-08-11, sur son accord explicite**
-(`6059641`, en avance rapide, `main` fusionné dans la branche juste avant).
-
-**Ne pas contourner en lui demandant de changer de branche** : ce serait des
-commandes git tapées au doigt sur six pouces, ce que tout ce dépôt s'emploie à
-lui épargner (`.devcontainer/demarrer.sh`).
-
-**Ce qui, lui, a été corrigé sans attendre :** la ligne « Version » de Réglages
-nomme désormais la **branche** suivie, et le bandeau du terminal ne l'annonce
-plus périmée. Un espace en retard d'une branche se voit maintenant sur une
-capture, sans avoir à poser la question — c'est précisément ce à quoi cette
-ligne servait, et ce qu'elle n'a pas su faire ce soir-là.
-
-### ~~0 terdecies. L'action « Nouveau chantier »~~ — **close le 2026-08-11, codée et éprouvée**
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] ~~0 terdecies. L'action « Nouveau chantier »~~ — **close le 2026-08-11, codée et éprouvée**
 
 Le 11 août 2026, capture à l'appui : *« j'aime pas le gros bouton nouveau
 chantier […] ce gros bouton en plein milieu, ça ne fait pas très luxe »*. Le
@@ -22032,18 +15877,7 @@ c'est une décision à prendre avec lui, pas un détail de mise en page. Et le
 geste de traction (K) ne doit jamais partir seul : un geste caché est élégant le
 premier jour et coûteux le trentième, quand un remplaçant prend le téléphone.
 
-### 0 duodecies. `test-devis-papier-e2e` échoue sur le banc local
-
-`TypeError: Cannot read properties of undefined (reading 'id')` — la suite
-cherche une ligne dans `devis` pour son chantier et n'en trouve aucune.
-
-**Ce n'est PAS la refonte** : vérifié en remisant les modifications et en
-rejouant la suite sur le code d'avant — même échec, à la même ligne. Le défaut
-lui est antérieur. Reste à savoir s'il tient au harnais (`run-e2e-tests` monte
-son propre serveur et son propre jeu de données) ou à la suite elle-même. À
-reproduire d'abord par `npm run test:e2e` complet avant de conclure.
-
-### 0 bis. L'agent qui apprend — LA SUITE, demandée explicitement
+## 0 bis. L'agent qui apprend — LA SUITE, demandée explicitement
 
 **Consigne du patron, le 6 août 2026, après la fusion de la mémoire des
 corrections :** *« Ok, garde ça en mémoire et on fera ça après. N'oublie pas de
@@ -22089,61 +15923,7 @@ ne sera durable qu'une fois l'hébergement choisi (point 3 de `A-FAIRE.md`).
 Construire l'apprentissage sur le banc reste utile pour l'éprouver ; ce qui s'y
 accumule ne doit pas être présenté comme conservé.
 
-### 1. Agenda Google — au choix de chaque artisan
-
-> **Fait le 9 août 2026, sauf les identifiants.** L'écran « Mon agenda », le
-> stockage chiffré, la fusion dans la disponibilité et les deux chemins du
-> client sont écrits et éprouvés (`ARCHITECTURE.md` §39). **Ce qui reste tient
-> en une chose, et elle n'est pas codable** : les identifiants OAuth, que seul
-> le patron peut créer (`docs/A-FAIRE.md` §7). Tant qu'ils manquent, l'écran
-> l'annonce et ne propose aucun bouton.
->
-> **Et ce qui n'a pas pu être éprouvé ici** : l'aller-retour réel avec Google —
-> autorisation, échange du code, renouvellement du jeton. Trois appels HTTP, pas
-> davantage : tout ce qui décide en a été sorti exprès. À vérifier chez lui, le
-> jour où les identifiants existent.
-
-**Partiellement bloqué.** La connexion du compte demande des identifiants OAuth
-que le patron doit créer ; le reste est codable. Le point bloquant est détaillé
-dans `docs/A-FAIRE.md` §7.
-
-Aujourd'hui, les jours libres se déduisent des seuls chantiers planifiés dans
-Atlas (`src/lib/disponibilites.ts`). Un patron qui tient son agenda ailleurs
-verra donc proposer des jours où il est déjà pris — et c'est le client qui
-choisira ce jour-là.
-
-**Décision du patron, le 9 août 2026** — *« ce qui serait bien, c'est que
-l'utilisateur puisse, s'il le souhaite ou non, connecter son planning à son
-agenda Google »* — et elle contraint la conception :
-
-- **C'est un choix par artisan, pas un réglage de l'application.** Chacun relie
-  son agenda ou ne le relie pas. Celui qui ne relie rien garde exactement
-  l'Atlas d'aujourd'hui : pas d'écran en plus, pas de compte à créer, aucun
-  chemin de code nouveau à traverser.
-- **Le jeton de raccordement appartient à l'entreprise**, donc il vit en base
-  sous RLS, comme tout le reste — jamais dans une variable d'environnement
-  partagée, qui vaudrait pour tout le monde à la fois.
-- **Atlas ne lit que les créneaux occupés.** Jamais l'intitulé, jamais les
-  participants. Un agenda personnel porte les rendez-vous médicaux et les
-  vacances de la famille ; Atlas n'en a pas besoin pour savoir qu'une journée
-  est prise. Même règle qu'à la page du client, qui reçoit des dates et rien
-  d'autre (`docs/AGENT.md` §2.2 bis).
-- **Une seule fonction de disponibilité**, jamais deux. La fusion des créneaux
-  Google et des chantiers Atlas se fait *dans* `src/lib/disponibilites.ts`.
-  Un second calcul à côté finirait par diverger du premier — c'est exactement le
-  défaut qui a produit, le 9 août, un chantier rangé dans deux onglets à la fois
-  (`ARCHITECTURE.md` §33).
-
-À faire une fois les identifiants disponibles : le bouton « Relier mon agenda »
-dans les réglages, le raccordement du compte, la lecture des créneaux sur la
-fenêtre de proposition, la fusion ci-dessus, et l'écriture de l'intervention
-après acceptation.
-
-**Ce qui ne pourra pas être éprouvé ici :** sans compte Google raccordé, aucun
-contrôle local ne parcourt le vrai chemin. La partie fusion, elle, est une
-fonction pure et s'éprouve entièrement (`CLAUDE.md` §5).
-
-### 2. Code SMS en renfort de l'acceptation
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] 2. Code SMS en renfort de l'acceptation
 
 L'acceptation conserve déjà l'empreinte du PDF, l'horodatage, l'adresse IP et le
 canal (`docs/AGENT.md` §5, ligne « Acceptation tracée »). Ce qui manque est un
@@ -22153,79 +15933,7 @@ code à usage unique envoyé au client au moment où il accepte.
 (`ARCHITECTURE.md` §13), et un code qu'il devrait transmettre lui-même
 n'apporterait rien. À rouvrir seulement si un fournisseur est un jour souscrit.
 
-### 3. Relance automatique d'un devis sans réponse
-
-L'état « à relancer » existe, s'affiche, et le lien reste proposé pour un renvoi
-manuel. **Sans objet en l'état**, pour la même raison qu'au point 2 : la relance
-part de la messagerie du patron, comme l'envoi.
-
-### 4. ~~L'assistant répond en JSON brut~~ — **réglé le 27 août 2026**
-
-Interrogé « Comment a été envoyé le devis ? », il répondait :
-`D'après LireDevis, voici ce que j'ai trouvé : {"existe":true,"numeroCommercial":"2026-0003",…}`.
-
-Une seule fonction (`direEnFrancais`, dans `src/server/ai/providers/llm/dev.ts`)
-met désormais tout retour d'outil en français avant de l'afficher : la phrase de
-l'outil si elle existe, son refus s'il refuse, sinon champ par champ. **Aucune
-accolade ne peut plus atteindre l'écran.**
-
-**Et un « non » se dit.** Le même trajet escamotait la réponse : `{existe:false}`
-— le chantier n'a pas encore de devis — sortait « Rien à signaler du côté de
-LireDevis », alors que c'est exactement ce qu'il demandait. Trois refus courants
-ont leur phrase.
-
-Trouvé à la capture, pas par un test. `ARCHITECTURE.md` §199.
-
-### 5. ~~Les équipes nommées~~ — fait le 10 août 2026
-
-**Demandé par le patron le 10 août** : *« il faut que dans le fichier réglages
-on puisse mettre le nom des équipes — soit équipe A équipe B, soit des noms et
-prénoms. Mais s'il n'a pas d'équipe et qu'il ne met rien, il ne faut pas qu'il y
-ait quand même écrit équipe A équipe B. »*
-
-Table `equipes` (`nom` **nullable**), colonne `chantiers.equipe_id`, et une
-seule fonction pure qui décide du libellé (`src/lib/equipes.ts`). Le planning se
-lit désormais au mois, avec une ligne par équipe sous chaque demi-journée.
-Détail et pièges dans `ARCHITECTURE.md` §51 et §52.
-
-**Ce qui n'a PAS bougé, et qu'il ne faut pas « corriger » :**
-
-- **`entreprises.nombre_equipes` fait toujours autorité sur le NOMBRE.** La
-  table ne porte que des noms. Un `COUNT(*)` ferait dépendre le calcul des
-  disponibilités de lignes qu'aucun écran n'oblige à créer.
-- **Aucun nom n'est écrit en base au moment de l'insertion.** Le repli
-  « Équipe A » est un affichage — l'écrire en donnée le rendrait indiscernable
-  d'un nom choisi, et un retour à une seule équipe le ferait parler.
-
-Écarté aussi, et volontairement : les **heures réelles** (« la demi-journée
-suffit ») et la **capacité en hommes** — `taille_equipe` est du texte libre, il
-faudrait le fiabiliser avant d'en faire une contrainte. Voir `ARCHITECTURE.md`
-§22 pour les arbitrages.
-
-### 5 bis. ~~« Terminés » et le parcours de facturation~~ — fait le 10 août 2026
-
-Le §6 quinquies de `docs/INTEGRER-ORIGINE.md` : l'écran devient un **fil par
-mois**, l'encart « à facturer » se pose **dans le mois** plutôt qu'à côté, et le
-relevé de TVA cesse d'être un pavé pour devenir une ligne au pied.
-`ARCHITECTURE.md` §53.
-
-**Trois décisions du patron, prises le 10 août et à ne pas rouvrir :**
-
-1. **« Fin de chantier » devient « Créer la facture »**, sur les trois écrans
-   qui portaient le mot (fiche, planning, écran de facture). Le nom dit
-   désormais ce que la touche fabrique.
-2. **Une facture à 0,00 € s'affiche telle quelle**, sans mention ni
-   avertissement. Il en a une dans ses données réelles (F2026-0001) : un
-   montant nul se lit, il ne se commente pas.
-3. **La bulle de l'assistant s'écarte du bandeau** — elle venait toucher la
-   dernière ligne de l'écran.
-
-**Ce qui a été vérifié et qui n'était PAS un défaut :** `listerChantiersTermines`
-compte bien un chantier du 20 comme terminé **le 21**, jamais le 20 à minuit
-(`ongletDepuisJalons` : `datePlanifiee < aujourdHui`). La journée entière reste
-au planning — c'est de là que le patron clôture en rentrant.
-
-### 7 bis. ~~Le retrait, partout~~ — fait le 10 août 2026
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] 7 bis. ~~Le retrait, partout~~ — fait le 10 août 2026
 
 Le cinquième choix du patron sur les maquettes : « le tiroir des retirés »,
 appliqué aux **huit** endroits qui suppriment (le recensement de
@@ -22248,33 +15956,7 @@ retour, quand l'ouverture retenue raconte une feuille modale.
   axe, mais un pouce, lui, bouge en biais. Un navigateur piloté ne le
   reproduit pas — à essayer sur un vrai téléphone.
 
-### 7 ter. ~~L'anneau muet et la pellicule~~ — fait le 10 août 2026, au soir
-
-Le §6 bis de `docs/INTEGRER-ORIGINE.md` : sur la fiche chantier, un **anneau
-muet** remplace la ligne « Note vocale » comme accès direct — on le touche, la
-note se lit ; on le pousse vers le haut, « Retirer » se découvre. Les photos
-deviennent une **pellicule** dans le tiroir du bas, case « + » en tête, et la
-ligne « Photos · 6 photos » disparaît. Détail et pièges dans
-`ARCHITECTURE.md` §49.
-
-**L'en-tête de la fiche ne bouge pas — ~~à trancher~~ TRANCHÉ le 10 août 2026.**
-
-La maquette `atlas-note-vocale.html` raconte en plus de l'anneau une **scène**
-entière : grand titre serif, phrase de situation (« Intervention prévue vendredi
-15 août »), à la place de l'en-tête commun. La question lui a été posée en
-image ; sa réponse : **« N'y touche pas. »**
-
-**Ne pas la rouvrir en découvrant l'écart avec la maquette.** L'écart est connu
-et voulu. `EnTeteEcran` est **une seule pièce partagée** par la fiche, le
-planning, les terminés, les réglages et les six écrans d'étape : la refaire
-pour la seule fiche désaccorderait cet écran de tous les autres, et la refaire
-partout serait un lot en soi, touchant l'accueil — que le patron a arrêté et
-qu'il ne veut pas revoir.
-
-Si le sujet revient, c'est **lui** qui le rouvre, et alors c'est « partout »
-ou rien.
-
-### ~~9. La ligne sous le nom, dans la liste des chantiers~~ — **tranché et codé le 13 août 2026 : le D, avec la date d'envoi**
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] ~~9. La ligne sous le nom, dans la liste des chantiers~~ — **tranché et codé le 13 août 2026 : le D, avec la date d'envoi**
 
 **Le patron, le 13 août 2026 :** *« le devis a été envoyé et il n'a toujours pas
 eu de réponse […] tu marques quelque chose du style devis envoyé, attente de
@@ -22314,7 +15996,7 @@ partout.
 E est la seule qui coûte une sous-requête de plus (le montant n'est pas chargé
 par l'écran d'accueil).
 
-### 8. L'écran Facture — trois manques signalés par le patron le 10 août 2026
+## [tri du 26 décembre 2026 : réglé, sauf un reste à relire] 8. L'écran Facture — trois manques signalés par le patron le 10 août 2026
 
 Constatés par lui sur son banc, capture à l'appui. Aucun n'est corrigé.
 
@@ -22398,122 +16080,7 @@ une ligne de mémoire.
    saisit sur place** — il n'existe aucun écran de fiche client où l'envoyer.
    `ARCHITECTURE.md` §73.
 
-### 7. Finir la refonte — l'ordre, les pièges, les valeurs
-
-**Ce point existe pour qu'une conversation neuve puisse reprendre le travail
-sans rien redemander.** Le CSS n'est pas recopié ici : il est dans la maquette
-publiée, `docs/maquettes/13-le-fil-quatre-couleurs.html`, qui est du HTML pur —
-ouvrez-la, lisez la feuille de style, elle fait foi pour le dessin.
-
-#### L'ordre, et où l'on en est
-
-| | Écran | État |
-|---|---|---|
-| — | Accueil, Planning, Terminés, Réglages, relevé de TVA | **fait** le 10 août 2026 |
-| — | Fiche chantier, entièrement | **fait** |
-| — | En-tête + boutons des six écrans d'étape | **fait**, par remplacement de motif |
-| — | Corps de Photos | **fait** |
-| ~~1~~ | ~~Corps de **Note vocale**~~ | **fait** le 10 août 2026 |
-| ~~2~~ | ~~Corps d'**Informations** puis de **Prix**~~ | **fait** le 10 août 2026 |
-| — | Fiche chantier : **l'anneau muet** et **la pellicule** | **fait** le 10 août 2026, au soir |
-| **3** | Corps de **Devis**, **Export**, **Facture** | à faire |
-
-**Ce que l'étape 2 a appris, et qui sert à l'étape 3.**
-
-- **Les deux voix sont désormais des jetons** : `libelleCaps` et
-  `texteSituation` dans `src/lib/design-tokens.ts`. Ne plus les retaper à la
-  main. `smallCaps`, l'ancienne voix, ne sert plus qu'aux maquettes
-  `/design/*` — un écran qui l'importe encore n'est pas refait.
-- **L'écran Informations n'était pas dans « les six »** : son en-tête avait été
-  oublié le 10 août au matin, et il est passé à `EnTeteEcran` avec son corps.
-  Vérifier que **Transcription** ne dort pas dans le même angle mort.
-- **Une action en capitales prend deux fois la place.** « Voir la
-  transcription » à droite du titre repliait le nom du chantier sur deux
-  lignes ; une flèche de plus faisait passer « Aller jusqu'au devis d'un seul
-  geste » à deux lignes, la flèche seule sur la seconde. Mesurer avant, ou
-  déplacer l'action.
-- **Une plage occupe la largeur ; une action en toutes lettres s'aligne à
-  gauche.** Sans `self-start`, un bouton texte s'étire et se centre tout seul.
-- **`innerText` rend le texte TEL QU'IL S'AFFICHE.** Trois contrôles cherchaient
-  « Prix Calculé » ou « Déjà au détail » ; les capitales les ont cassés sans
-  qu'aucun défaut n'existe. Le réflexe utile : avant de corriger le produit,
-  regarder si le contrôle lit du rendu ou de la donnée.
-- **Prendre la capture d'abord, et à deux endroits** :
-  `npx tsx scripts/capture-etape.mts <dossier> <chantierId> <étape…>` écrit le
-  haut ET le bas de chaque écran. Les deux défauts réels de l'étape 2 — une
-  croix hors de l'écran, la bulle sur le bouton — n'étaient visibles que là.
-- **Le jeu de démonstration ne pose ni brouillon ni dictée analysable ici** :
-  pour regarder un écran plein, insérer soi-même une ligne dans
-  `brouillons_informations`. Sans cela on juge un écran vide.
-
-Il n'y a plus de motif commun à remplacer : chacun a sa structure, donc plus de
-codemod possible. C'est du cas par cas, **et chaque écran se regarde en capture
-avant d'être déclaré fait** — trois défauts réels de cette refonte n'ont été
-trouvés que là (`CLAUDE.md` §5).
-
-#### Les valeurs de la grammaire
-
-Elles ne s'inventent pas écran par écran : elles viennent des trois pièces
-partagées — `EnTeteEcran`, `PrimaryButton`, `src/lib/design-tokens.ts`.
-
-| Quoi | Valeur |
-|---|---|
-| Marge horizontale | **26 px** partout (`px-[26px]`), jamais 24 |
-| Rayon | **4 px** pour une plage, **5 px** pour une action. Rien au-delà |
-| Ombre | **aucune** (`cardShadow` vaut `"none"`) |
-| Titre d'écran | serif, **36 px**, `letter-spacing: -0.018em` |
-| Nom d'un chantier, intitulé d'étape | serif, **19 px** |
-| Libellé, état, action secondaire | capitales, **9,5 px**, `letter-spacing: 0.28em` |
-| Texte de situation (adresse, meta) | **11,5 px**, en `colors.muted` |
-| Séparateur | un cheveu d'1 px, `colors.line` |
-| Couleur d'attente | l'or, **et uniquement sur ce qui réclame un geste du patron** |
-
-#### Les pièges, tous rencontrés une fois
-
-1. **`npm run banc` ne rebâtit que si le commit a changé.** Tant que le travail
-   n'est pas commité, il ressert la version d'avant : on mesure du code qui
-   n'est pas sur le disque. `rm .next/atlas-version-batie.txt` force le rebâti.
-2. **`npm test` abîme le jeu de démonstration.** Après la batterie, la connexion
-   `demo@atlas.local` échoue jusqu'à un nouveau
-   `DATABASE_URL="$DATABASE_ADMIN_URL" npm run db:seed`.
-3. **Un bandeau posé dans l'en-tête écrase la liste.** Tout ce qui peut
-   apparaître (notifications, annonces) va DANS la zone qui défile.
-4. **`CarteGlissante` repeint ce qui est dessous** : sa couche porte le fond de
-   la page. Un trait dessiné sous une liste glissante disparaît — le dessiner
-   ligne par ligne.
-5. **`position: sticky` est borné par le PARENT**, pas par le conteneur qui
-   défile. Un élément collant enfermé dans un `div` d'une ligne ne colle que sur
-   cette ligne : utiliser un fragment.
-6. **Une feuille en `absolute` passe SOUS le bandeau et la bulle**, tous deux
-   fixés. Une feuille modale se pose en `fixed`, au-dessus de `z-40`.
-7. **Le navigateur d'essai** : `chromium.launch({ executablePath:
-   cheminDuNavigateur() })` (`scripts/_navigateur.mjs`), sinon Playwright
-   réclame une installation qui est pourtant là (voir §0).
-
-#### Les deux réserves — ce qui ne doit PAS suivre
-
-- **Les maquettes `/design/*`** : découplées du produit depuis le 1er août,
-  elles ne sont pas des écrans du patron.
-- **Les pages que le CLIENT reçoit** — `devis/[jeton]`, `factures/[jeton]`, et
-  le PDF. Un devis n'est pas un écran : c'est la pièce que le client garde,
-  imprime et signe, et le patron a choisi sa terre cuite le 3 août **en
-  connaissance de cause**, puis l'a maintenue.
-
-**~~Question ouverte~~ — tranchée par le patron le 10 août 2026 :** *« il faut
-que toutes les écritures de l'appli changent de police, on harmonise le tout. »*
-Le devis et la facture suivent donc l'écran, et il n'y a plus d'exception de
-typographie nulle part.
-
-**Et la couleur suit aussi**, tranchée dans la foulée : *« oui, harmonise aussi
-le devis »*. La terre cuite disparaît, l'accent des documents devient l'or.
-`couleursDocument` reste néanmoins un jeton à part — papier et encre d'une
-pièce imprimée ne suivront pas forcément un futur écran sombre.
-
-Le **PDF**, lui, n'a jamais chargé Playfair ni Inter : il embarque Times et
-Helvetica, les polices standard du format — il était déjà d'accord avec ce que
-l'écran est devenu.
-
-### 6. Rien ne mène le patron d'un écran au suivant
+## 6. Rien ne mène le patron d'un écran au suivant
 
 **Le tronçon principal est réglé** (2026-08-04) : depuis la transcription, un
 seul appui va jusqu'au devis chiffré. Restent les marches d'à côté — après une
@@ -22523,53 +16090,9 @@ et c'est déjà arrivé.
 
 ---
 
-## Terminé
+## ⏳ CE QUI RESTE DE L'ANCIENNE LISTE « TERMINÉ » (octobre 2026)
 
-- ~~La TVA n'entre au relevé qu'au paiement, avec l'endroit où les factures attendent~~ — 2026-08-16
-- ~~Ajouter et retirer des cases : tranches, façons d'abattre et travaux se règlent~~ — 2026-08-14
-- ~~L'unité d'un tarif se choisit dans un bandeau déroulant, sans fermer la case~~ — 2026-08-14
-- ~~Reprendre l'application Arborea sans le site vitrine, et la publier~~ — 2026-07-31
-- ~~Vérifier le site publié à son adresse publique~~ — 2026-07-31
-- ~~Cadrer l'agent (`docs/AGENT.md`) et la conformité (`docs/RGPD.md`)~~ — 2026-08-01
-- ~~Acceptation des documents légaux avec empreinte~~ — 2026-08-01
-- ~~Page publique de réponse du client, jeton, expiration, contre-proposition~~ — 2026-08-01
-- ~~Purge de l'audio, export et effacement d'un client~~ — 2026-08-01
-- ~~Envoi du devis au client, canal recueilli à la création~~ — 2026-08-01
-- ~~Onglet « Terminés », fin de chantier, facture, relevé de TVA~~ — 2026-08-01
-- ~~Suivi du devis parti : cinq états, notification, reprise~~ — 2026-08-01
-- ~~Mémoire permanente du dépôt (ces fichiers)~~ — 2026-08-01
-- ~~Caducité distincte du refus, et remontée à l'accueil~~ — 2026-08-01
-- ~~Compteur d'accueil : ne plus compter les chantiers facturés~~ — 2026-08-01
-- ~~Découpler les maquettes `/design/*` du type de statut vivant~~ — 2026-08-01
-- ~~Le devis PDF reprend le modèle d'Arborea, et se pagine~~ — 2026-08-03
-- ~~`test-reglages-e2e.ts` : attendre l'enregistrement, pas un délai fixe~~ — 2026-08-03
-- ~~Document PDF pour la facture, sur le moteur partagé avec le devis~~ — 2026-08-03
-- ~~Le devis à 0 € : bouton grisé, marche à suivre, et refus côté serveur~~ — 2026-08-03
-- ~~Navigation : la barre du bas reste (décidé) ; l'action principale prend la carte d'Arborea~~ — 2026-08-03
-- ~~La dictée arrivait amputée à l'écran : découpage, durée, vocabulaire, déchets~~ — 2026-08-03
-- ~~Écrire le devis soi-même depuis l'écran Informations~~ — 2026-08-03
-- ~~Le devis doublait au retour arrière du navigateur (4 017,60 € au lieu de 2 008,80 €)~~ — 2026-08-03
-- ~~« Fin de chantier » injoignable sur un chantier planifié~~ — 2026-08-03
-- ~~Planifier en demi-journées, et compter les équipes (le client ne voit que la date)~~ — 2026-08-03
-- ~~Le client peut demander une correction, et son message parvient au patron~~ — 2026-08-03
-- ~~La durée du chantier se choisit à la molette (½ journée à 100 jours)~~ — 2026-08-03
-- ~~La durée dictée n'entrait pas dans la planification : un chantier de 2 jours n'en bloquait qu'un~~ — 2026-08-03
-- ~~Le SMS s'ouvrait sans destinataire ; le canal se change désormais, et la coordonnée manquante se saisit sur place~~ — 2026-08-04
-- ~~De la dictée au devis en un seul geste, et plus aucun écran mort quand le fournisseur répond à côté~~ — 2026-08-04
-- ~~L'espace d'essai récupère le code neuf à chaque allumage, et l'application annonce sa version~~ — 2026-08-04
-- ~~La date des documents s'écrit jour/mois/année~~ — 2026-08-04
-- ~~La bande des durées est aussi sur l'écran Informations, là où il la cherchait~~ — 2026-08-04
-- ~~Rédiger le devis entièrement à la main, depuis la fiche du chantier~~ — 2026-08-04
-- ~~Retirer la case « Nom du chantier » : plus rien n'est obligatoire à la création~~ — 2026-08-05
-- ~~« Rédiger à la main » ouvre le devis ENTIER, à l'image du modèle, et il reste dans Atlas~~ — 2026-08-05
-- [x] ~~**Le calendrier n'offre que 2 jours sur une base fraîchement montée.**~~
-  Réglé le 24 août 2026 par une autre session, dans l'heure — les deux suites
-  (`test-deux-dates-calendrier-e2e`, `test-date-lointaine-e2e`) passent après
-  fusion. **Ce qui reste à en retenir** : elles étaient vertes deux heures plus
-  tôt sur la même version, et rouges sur une base neuve. Un contrôle qui dépend
-  de l'âge de la base accuse au hasard — c'est la même leçon que l'instabilité
-  notée juste au-dessus.
-- [ ] **Le calendrier manque de jours libres sur une base fraîche — la racine
+- [tri du 26 décembre 2026 : réglé, sauf un reste à relire] [ ] **Le calendrier manque de jours libres sur une base fraîche — la racine
   n'est pas traitée.** Deux suites de dates ont été réparées le 24 août par une
   autre session, mais le même symptôme est réapparu le soir même sur une
   troisième : `test-envoi-client-e2e` tombe sur *« pas assez de jours
@@ -22579,7 +16102,7 @@ et c'est déjà arrivé.
   et il ne reste presque rien à proposer quand on l'amorce à neuf en fin de
   mois. Tant qu'elle tient, ces rouges reviendront sur une suite ou une autre —
   et un rouge qui tourne s'apprend à être ignoré. *(24 août 2026)*
-- [ ] **La batterie rougit sur des suites DIFFÉRENTES à chaque exécution**, et
+- [tri du 26 décembre 2026 : réglé, sauf un reste à relire] [ ] **La batterie rougit sur des suites DIFFÉRENTES à chaque exécution**, et
   chacune passe seule sur le même code. Relevé le 24 août 2026, trois
   exécutions d'affilée : d'abord `test-planning-vers-facture-e2e` (un texte
   attendu qui n'apparaît pas), puis `test-fiche-chantier-e2e` et
@@ -22599,19 +16122,14 @@ et c'est déjà arrivé.
   Corriger demande de toucher le composeur, donc les documents du patron :
   à faire dans un lot qui les regarde, pas en passant. *(24 août 2026)*
 
-- **⏳ UNE PLANCHE À REGARDER : tout télécharger d'un client** (`appli/telecharger-un-client.html`, 22 octobre 2026). Attend : la place (A, B, C), les fiches en PDF ou non, salariés ou non. Avant de la lui redemander, chercher `telecharger-client` dans `src/`. Et à trancher avec lui : devis accepté gardé 5 ou 10 ans (`src/server/retention.ts`, décennale), lot à part de niveau 3. Détail : `docs/telecharger-un-client.md`.
+- [tri du 26 décembre 2026 : réglé, sauf un reste à relire] **⏳ UNE PLANCHE À REGARDER : tout télécharger d'un client** (`appli/telecharger-un-client.html`, 22 octobre 2026). Attend : la place (A, B, C), les fiches en PDF ou non, salariés ou non. Avant de la lui redemander, chercher `telecharger-client` dans `src/`. Et à trancher avec lui : devis accepté gardé 5 ou 10 ans (`src/server/retention.ts`, décennale), lot à part de niveau 3. Détail : `docs/telecharger-un-client.md`.
 
-- ~~**UNE PLANCHE À REGARDER : importer son ancienne appli**~~ **CODÉ LE 22 OCTOBRE 2026**, branche `claude/importer-devis-factures`, pas sur `main` : batterie à jouer avec les autres lots, à son signal. Décidé sans lui, et dit dans `docs/importer-devis-factures.md` : les anciennes factures impayées sont seulement rangées, la numérotation d'Atlas ne change pas. Restent :
+- **IMPORTER SON ANCIENNE APPLI** : codé le 22 octobre 2026, sur `main`. Décidé sans lui, et dit dans `docs/importer-devis-factures.md` : les anciennes factures impayées sont seulement rangées, la numérotation d'Atlas ne change pas. Restent :
   - ~~supprimer un client laisse ses pièces importées~~ réglé le 22 octobre, sur sa décision : elles partent avec lui, après le même message ;
   - **« Tout télécharger » d'un client** (branche `claude/tout-telecharger-client`) ne porte pas les pièces importées : à brancher à la réunion des deux lots ;
   - **non éprouvé ici** : un zip de 1 Go sur un iPhone, la lecture par l'IA d'un scan ou d'un PDF sans civilité (aucune clé sur ce poste).
 
-- **⏳ UNE PLANCHE À REGARDER : facturer une mairie** (`appli/facture-mairie-chorus.html`, 22 octobre 2026). **Retenu le 22 octobre** : pastille « Public » sur la fiche, et porte « Services publics » sous « Vos entreprises », même liste A à Z et même recherche. Les deux portes TOUJOURS visibles, même vides (sa décision ; aujourd'hui « Vos entreprises » se cache sans entreprise, `src/app/clients/page.tsx`). Le bouton « Filtre » de Terminés (`BoutonFiltre`, `VoletTri`, `ListeTermines.tsx`) sur les trois listes, pour retrouver un devis de 2017 : nom du client, date du devis, date de facturation, et le sens (sa demande ; aucune liste de clients n'a de tri par date aujourd'hui). Toucher « Date du devis » ou « Date de facturation » dans le volet OUVRE LE CALENDRIER tout de suite, sans flèches de mois avant (sa correction du 22 octobre : « quand c’est marqué par date, que je puisse cliquer et que le calendrier s’ouvre ») ; la liste montre alors les pièces du mois, et toucher « Devis de juin 2017 » rouvre le calendrier. L’OR RESTE L’OR (sa correction du 22 octobre) : portes, total TTC, pastille choisie (contour d’or) gardent leurs couleurs d’aujourd’hui ; la clé choisie du volet, NOIRE aujourd’hui dans Terminés, passe au plein ; le bouton Filtre garde ses couleurs d’aujourd’hui même actif (sa capture du 22 octobre, « pas vert »). **Retenu A et A** : code service sur la fiche, REPRIS sur chaque facture et modifiable pour elle seule (une mairie a plusieurs services qui commandent ; figé sur la facture comme `client_siret`), n° d'engagement sur la facture ; « Télécharger pour Chorus Pro » à la place de l'envoi. **Ajouté à sa demande** (Code de la commande publique, art. D2192-2, lu sur Légifrance) : échéance plafonnée à 30 jours pour un client public, et la phrase des retards de la commande publique (BCE + 8 points, 40 €) au lieu de « trois fois le taux légal », À FAIRE CONFIRMER par son comptable (R2192-31 non lu).  Suivent sans choix : les numéros sous le nom sur le PDF, et « Sous-traitance, sans TVA » retiré pour une mairie (aujourd'hui offert sur le devis et la facture d'une « Mairie de… », `estUneEntreprise`). Le devis ne porte pas le n° d'engagement : la mairie le donne après l'accord. Niveau 3 (argent, migration). Avant de la lui redemander, chercher `numero_engagement` dans `src/`.
-
-- ~~**UNE PLANCHE À REGARDER : tout télécharger d'un client**~~ CODÉ LE 22 OCTOBRE 2026 : sa réponse « la A, et tout en PDF » (`api/clients/[id]/dossier`, §483). ~~Devis accepté 5 ou 10 ans~~ : **10 ans**, sa décision du 22 octobre 2026, codé dans un lot à part. **Les deux lots attendent la batterie entière** (niveau 3) avant `main` : il a demandé de ne pas la lancer ce jour-là. Détail : `docs/telecharger-un-client.md`.
-
 - **FACTURER UNE MAIRIE : CODÉ LE 22 OCTOBRE 2026, SUR `main` LE 23 OCTOBRE 2026 (batterie commune)** (branche `lot/facture-mairie-code`, dossier `atlas-app-chorus`, migration 0137, document `docs/facture-mairie-chorus.md`). Batterie commune jouée, lot sur `main` avec les six autres. Reste : la phrase des retards à faire confirmer par son comptable. Le Filtre et son calendrier sur les trois listes est **codé à part, sur la branche `lot/filtre-clients` posée sur celle-ci** (dossier `atlas-app-filtre`, `docs/filtre-clients.md`) : les deux partent sur `main` ensemble. Ce que la planche (`appli/facture-mairie-chorus.html`) a fait retenir : **Retenu le 22 octobre** : pastille « Public » sur la fiche, et porte « Services publics » sous « Vos entreprises », même liste A à Z et même recherche. Les deux portes TOUJOURS visibles, même vides (sa décision ; aujourd'hui « Vos entreprises » se cache sans entreprise, `src/app/clients/page.tsx`). Le bouton « Filtre » de Terminés (`BoutonFiltre`, `VoletTri`, `ListeTermines.tsx`) sur les trois listes, pour retrouver un devis de 2017 : nom du client, date du devis, date de facturation, et le sens (sa demande ; aucune liste de clients n'a de tri par date aujourd'hui). Toucher « Date du devis » ou « Date de facturation » dans le volet OUVRE LE CALENDRIER tout de suite, sans flèches de mois avant (sa correction du 22 octobre : « quand c’est marqué par date, que je puisse cliquer et que le calendrier s’ouvre ») ; la liste montre alors les pièces du mois, et toucher « Devis de juin 2017 » rouvre le calendrier. L’OR RESTE L’OR (sa correction du 22 octobre) : portes, total TTC, pastille choisie (contour d’or) gardent leurs couleurs d’aujourd’hui ; la clé choisie du volet, NOIRE aujourd’hui dans Terminés, passe au plein ; le bouton Filtre garde ses couleurs d’aujourd’hui même actif (sa capture du 22 octobre, « pas vert »). **Retenu A et A** : code service sur la fiche, REPRIS sur chaque facture et modifiable pour elle seule (une mairie a plusieurs services qui commandent ; figé sur la facture comme `client_siret`), n° d'engagement sur la facture ; « Télécharger pour Chorus Pro » à la place de l'envoi. **Ajouté à sa demande** (Code de la commande publique, art. D2192-2, lu sur Légifrance) : échéance plafonnée à 30 jours pour un client public, et la phrase des retards de la commande publique (BCE + 8 points, 40 €) au lieu de « trois fois le taux légal », À FAIRE CONFIRMER par son comptable (R2192-31 non lu).  Suivent sans choix : les numéros sous le nom sur le PDF, et « Sous-traitance, sans TVA » retiré pour une mairie (aujourd'hui offert sur le devis et la facture d'une « Mairie de… », `estUneEntreprise`). Le devis ne porte pas le n° d'engagement : la mairie le donne après l'accord. Niveau 3 (argent, migration). Avant de la lui redemander, chercher `numero_engagement` dans `src/`.
 
-- ~~**SÉCURITÉ : une requête en vol peut RESSUSCITER une session fermée**~~ **CORRIGÉ LE 23 OCTOBRE 2026** : la sortie révoque la session (`sessions_fermees`, `getCurrentCtx`), la suite joue la course à coup sûr et n'attend plus que la page se pose (`ARCHITECTURE.md` §488, `docs/session-revoquee.md`). Texte d'origine : (trouvé le 22 octobre 2026 par la batterie commune, `test-se-deconnecter-e2e`). Chaque réponse qui passe par la garde de session repose le cookie `authjs.session-token` (session prolongée à chaque requête). Si une réponse partie AVANT la déconnexion revient APRÈS, elle repose le cookie que la déconnexion venait d’effacer : préchargement des Réglages, sondage du bandeau du banc. Hors d’atteinte d’un doigt (il faut confirmer moins de 100 ms après l’ouverture de la feuille), mais réel. Racine à traiter dans un lot de niveau 3 (authentification) : une session révoquée côté serveur à la déconnexion, et non seulement un cookie effacé. La suite reproduit désormais sa séquence (attendre que la page se pose avant de confirmer) et exige la mort du cookie.
 - **SÉCURITÉ, reste du 23 octobre : huit lectures d’`auth()` ne passent pas par `getCurrentCtx`** (`GardeDocumentsLegaux`, `GardeVerificationEmail`, `src/server/repositories/charte-personne.ts`, `src/app/documents-legaux/page.tsx` et `src/app/documents-legaux/actions.ts`, `src/app/verifier-email/page.tsx` et `src/app/verifier-email/actions.ts`). Elles ne consultent ni la coupure de « me déconnecter partout » ni la fermeture de « se déconnecter ». Ce qu’un cookie révoqué y obtient : lire sa charte, accepter les documents légaux, saisir ou renvoyer le code de l’adresse. Rien qui touche aux données de l’entreprise (celles-ci passent toutes par `getCurrentCtx`), mais la règle « une session fermée n’ouvre rien » n’y tient pas. Racine : une seule fonction qui rend la session VALIDE (coupure et fermeture lues), que ces huit appels emploient à la place d’`auth()`. Niveau 3, lot à part.
 - **OUTILLAGE : `verifier-ce-qui-a-bouge.ts` ne sait pas rattraper un verdict de niveau 2** (trouvé le 23 octobre 2026). Après un `verifier:avant-fusion` rouge sur « Écrans atteints (/clients) », il répond « ne correspond à aucune étape connue » et renvoie à la batterie entière, alors que le lot est de niveau 2. Le rouge venait d'un `node_modules` lié par un lien symbolique (Turbopack refuse un lien qui sort du dossier) : rien du lot. Racine : faire connaître à l'outil les étapes nommées par écran du niveau 2.
