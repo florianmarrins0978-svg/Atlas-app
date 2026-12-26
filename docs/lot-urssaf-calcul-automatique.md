@@ -219,6 +219,12 @@ chambre de métiers 9 600 € × 0,48 % + 3 200 € × 0,22 % = 46,08 € + 7,04
 53,12 € ; total 2 520,32 €. Les six encaissements font 12 800 €, dont 3 200 €
 de fournitures.
 
+**Sa remarque, mot pour mot** : « précise peut-être que les données sont
+fictives, les noms et les chiffres. » La couverture du PDF le dit dans un
+encadré (« Données fictives. Les noms des clients, les chiffres, l'IBAN et les
+dates de ces écrans sont inventés pour la maquette »), chaque page le porte en
+haut à droite et dans son pied, et la planche dit « fictifs ».
+
 **Fait autrement, et pourquoi** : la planche est dessinée avec le kit de
 l'appli soignée, pas posée sur l'écran figé de Mon entreprise
 (`CLAUDE.md` §3 bis) : c'est une pièce du dossier de l'Urssaf, pas encore un
