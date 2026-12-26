@@ -4,7 +4,7 @@
 
 > Je trouve que la manière d'ajouter un hivernage à un client est un peu compliquée. Il faut savoir qu'il faut cliquer sur modifier les coordonnées pour ensuite ajouter le contrat d'hivernage. Est-ce qu'on peut pas faire une porte plus simple, plus visible?
 
-La suite de sa demande (le devis accepté qui dit « arrosage automatique ») est un lot de code à part : `docs/lot-hivernage-devis-accepte.md`, sur `claude/laughing-gauss-tl77wv`.
+La suite de sa demande (le devis accepté qui dit « arrosage automatique ») est un lot de code à part, sur la branche `claude/laughing-gauss-tl77wv`, avec son document de retour.
 
 ## Le verdict
 

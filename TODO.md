@@ -17,7 +17,7 @@ Trié le 26 décembre 2026 (`docs/lot-tri-du-todo.md`) : 410 entrées en sont so
 - Sa planche : `appli/soignee/porte-de-l-hivernage.html`. Le détail : `docs/lot-planche-porte-de-l-hivernage.md`.
 - À lui : A (un quatrième geste « Hivernage » sur la fiche, recommandée), B (une ligne « Ajouter son hivernage » sous son téléphone), ou rien.
 - Puis le lot de code : la porte ouvre la carte `question-hivernage` de `ArrosageDuClient.tsx` sur un client dont rien ne dit l'arrosage, et son « Oui » écrit les deux réponses (`repondreSurLArrosage` puis l'hivernage, `src/server/repositories/hivernage.ts`).
-- Le lot qui l'accompagne (le devis accepté qui dit « arrosage automatique ») est sur `claude/laughing-gauss-tl77wv` : `docs/lot-hivernage-devis-accepte.md`.
+- Le lot qui l'accompagne (le devis accepté qui dit « arrosage automatique ») attend sa batterie sur la branche `claude/laughing-gauss-tl77wv`, avec son document de retour.
 
 ## ⏳ REPRENDRE SON DEVIS : TOUTES SES PHRASES EN COULEUR, ET SA FORME EN TABLEAU (26 décembre 2026) : PLANCHE PUBLIÉE ; À LUI DE CHOISIR
 
