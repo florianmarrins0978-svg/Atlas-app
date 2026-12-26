@@ -31,8 +31,8 @@ CE QU'IL Y A DANS CE FICHIER
                  devis, factures, tarifs, transcriptions. Un fichier texte.
                  Il s'ouvre dans n'importe quel éditeur, sans Cause.
   fichiers/      Vos photos et vos PDF, rangés par client puis par
-                 chantier. Une dictée part en texte dans donnees.json ;
-                 son enregistrement seulement si elle n'a pas été écrite.
+                 chantier. Une dictée part en texte dans donnees.json,
+                 sans son enregistrement.
 
 CE QU'IL CONTIENT DE SENSIBLE
 -----------------------------

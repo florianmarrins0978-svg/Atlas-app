@@ -877,10 +877,9 @@ mal placé s'y voient — et ne se verraient nulle part ailleurs.
 **3. Un fichier absent n'interrompt pas la sauvegarde.** Faire échouer l'export
 dessus interdirait toute sauvegarde à qui a chargé le jeu de démonstration, dont
 les photos n'ont pas de fichier. `fichiers-absents.txt` liste ce qui manque : sur
-ses propres chantiers, un espace de travail supprimé puis recréé. L'audio d'une
-dictée transcrite ne part plus (sa demande du 26 décembre 2026) : ses mots sont
-dans `notes_vocales`, et seul l'audio d'une dictée sans mots, sa seule trace,
-part encore (`transcriptionDisponible`).
+ses propres chantiers, un espace de travail supprimé puis recréé. Aucun audio de
+dictée ne part, transcrite ou non (sa décision du 26 décembre 2026) : ses mots,
+quand il y en a, sont dans `notes_vocales`.
 
 ### Un lien, pas une action serveur
 

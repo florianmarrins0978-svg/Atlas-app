@@ -16,7 +16,6 @@
 
 export type OrigineFichier =
   | "photo"
-  | "note-vocale"
   | "devis-pdf"
   | "facture-pdf"
   | "avoir-pdf"
@@ -53,7 +52,6 @@ export type ChantierDeRangement = { nom: string; client: string | null };
 
 const DOSSIER_PAR_ORIGINE: Record<OrigineFichier, string> = {
   photo: "Photos",
-  "note-vocale": "Notes vocales",
   "devis-pdf": "Devis",
   "facture-pdf": "Factures",
   "avoir-pdf": "Factures",
@@ -72,7 +70,6 @@ const DOSSIER_PAR_ORIGINE: Record<OrigineFichier, string> = {
 
 const NOM_PAR_ORIGINE: Record<OrigineFichier, string> = {
   photo: "Photo",
-  "note-vocale": "Note vocale",
   "devis-pdf": "Devis",
   "facture-pdf": "Facture",
   "avoir-pdf": "Avoir",

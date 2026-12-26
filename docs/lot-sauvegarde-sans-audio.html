@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Atlas — La sauvegarde sans l'audio des dictées transcrites</title>
+<title>Atlas — La sauvegarde sans aucun audio de dictée</title>
 <style>
   :root{
     --ground:#f5f3ee; --surface:#faf9f5; --raised:#ece9e1;
@@ -57,7 +57,7 @@
 </head>
 <body>
 <main>
-<h1 id="la-sauvegarde-sans-laudio-des-dictées-transcrites">La sauvegarde sans l'audio des dictées transcrites</h1>
+<h1 id="la-sauvegarde-sans-aucun-audio-de-dictée">La sauvegarde sans aucun audio de dictée</h1>
 <p>26 décembre 2026.</p>
 <h2 id="le-verdict">Le verdict</h2>
 <div class="tablewrap"><table><thead><tr>
@@ -68,9 +68,9 @@
 </tr></thead><tbody>
 <tr>
 <td>« Télécharger mes données » (tous les clients d'un coup)</td>
-<td><strong>Corrigé</strong> : l'audio d'une dictée transcrite ne part plus ; ses mots restent dans <code>donnees.json</code> (table <code>notes_vocales</code>)</td>
-<td>l'ajout sans condition de chaque audio à l'archive ; le paragraphe « un enregistrement audio absent est NORMAL » de <code>fichiers-absents.txt</code> et son commentaire, devenus faux</td>
-<td><code>src/server/repositories/export-entreprise.ts</code>, <code>src/app/api/mes-donnees/route.ts</code></td>
+<td><strong>Corrigé</strong> : aucun audio de dictée ne part, transcrite ou non ; ses mots restent dans <code>donnees.json</code> (table <code>notes_vocales</code>)</td>
+<td>l'ajout de chaque audio à l'archive ; le rangement « Notes vocales » de l'archive (<code>"note-vocale"</code> dans <code>rangement-sauvegarde.ts</code>), devenu sans emploi ; le paragraphe « un enregistrement audio absent est NORMAL » de <code>fichiers-absents.txt</code> et son commentaire</td>
+<td><code>src/server/repositories/export-entreprise.ts</code>, <code>src/lib/rangement-sauvegarde.ts</code>, <code>src/app/api/mes-donnees/route.ts</code></td>
 </tr>
 <tr>
 <td>Le dossier d'un client</td>
@@ -79,14 +79,21 @@
 <td><code>src/app/api/clients/[id]/dossier/route.ts</code></td>
 </tr>
 <tr>
-<td>L'audio d'une dictée sans mots (transcription échouée, en cours, jamais lancée, texte simulé)</td>
-<td><strong>Fait autrement que la demande, à ton choix</strong> : il part encore, car c'est la seule trace de ce qui a été dit. Un mot de toi et il part aussi</td>
+<td>L'archive de démonstration</td>
+<td>475 831 octets avant, 90 823 après (la suite navigateur les écrit)</td>
 <td></td>
+<td><code>scripts/test-mes-donnees-e2e.ts</code></td>
+</tr>
+<tr>
+<td>La première version</td>
+<td>elle gardait l'audio d'une dictée non transcrite, sa seule trace ; ta réponse : « sans exception ». Retirée</td>
+<td>l'exception et son import de <code>etatTranscription</code></td>
 <td><code>src/server/repositories/export-entreprise.ts</code></td>
 </tr>
 </tbody></table></div>
 <h2 id="la-demande">La demande</h2>
 <p><em>« Lorsque lon télécharge toute les données ça sert a rien de prendre les notes vocal, ne les télécharge plus lorsque lon télécharge un client ou tout les clients d'un coup »</em></p>
+<p>Puis, devant l'exception des dictées non transcrites : <em>« Toute les audio sans exception »</em></p>
 <h2 id="les-inventaires">Les inventaires</h2>
 <div class="tablewrap"><table><thead><tr>
 <th>Liste</th>
@@ -96,7 +103,7 @@
 <tr>
 <td>fichiers du lot</td>
 <td><code>git diff --name-only origin/main</code></td>
-<td>7, ce document compris</td>
+<td>11, ce document et sa page compris</td>
 </tr>
 <tr>
 <td>archives .zip que l'appli fabrique</td>
@@ -109,14 +116,19 @@
 <td>1 : <code>src/app/api/mes-donnees/route.ts:104</code></td>
 </tr>
 <tr>
-<td>lecteurs de l'état d'une dictée</td>
-<td><code>git grep -l "etatTranscription(" -- src</code></td>
-<td>3 : les écrans Transcription et Informations, et l'export</td>
+<td>ce qui emploie le rangement</td>
+<td><code>git grep -l "rangement-sauvegarde" -- src scripts</code></td>
+<td>5 : <code>export-entreprise.ts</code>, <code>dossier-du-client.ts</code>, <code>zip-du-dossier.ts</code>, <code>test-rangement-sauvegarde.ts</code>, <code>test-facture-d-acompte-db.ts</code></td>
 </tr>
 <tr>
 <td>suites qui emploient l'export</td>
 <td><code>git grep -l "exporterEntreprise|mes-donnees" -- scripts</code></td>
 <td>17 ; 3 nomment une note vocale : <code>test-export-entreprise.ts</code>, deux suites navigateur (une adresse de page) et <code>prechauffer.mjs</code> (un commentaire)</td>
+</tr>
+<tr>
+<td>écrans atteints</td>
+<td><code>npm run niveau</code></td>
+<td>37 écrans par le rangement ; aucun ne change : le lot ne touche ni texte ni composant d'écran</td>
 </tr>
 </tbody></table></div>
 <h2 id="ce-que-chaque-modification-peut-casser-ailleurs">Ce que chaque modification peut casser ailleurs</h2>
@@ -127,27 +139,27 @@
 <th>Ce qui y a été joué</th>
 </tr></thead><tbody>
 <tr>
-<td>l'audio d'une dictée transcrite retiré de l'archive</td>
+<td>aucun audio de dictée dans l'archive</td>
 <td><code>git grep -l "fluxDeLArchive" -- src</code> : le dossier d'un client et le .zip du comptable ne prennent aucun audio</td>
 <td><code>git grep -n "exporterEntreprise(" -- src</code> : la seule route <code>mes-donnees</code></td>
-<td><code>test-export-entreprise.ts</code> : 13 sur 13, rouge d'abord (« l'audio d'une dictée transcrite part encore ») ; <code>test-mes-donnees-e2e.ts</code> : 1 sur 1, l'archive ouverte et conforme</td>
+<td><code>test-export-entreprise.ts</code> : 13 sur 13, rouge d'abord sur l'ancien code ; <code>test-mes-donnees-e2e.ts</code> : vert, et rouge d'abord sur l'ancien code (« Note vocale 2026-12-26.wav »)</td>
 </tr>
 <tr>
-<td>la règle de l'état d'une dictée, réemployée</td>
-<td><code>git grep -l "etatTranscription(" -- src</code> : la même lecture que les deux écrans, sans copie</td>
-<td><code>git grep -l "etatTranscription(" -- src</code> : les deux écrans, inchangés</td>
-<td><code>test-etat-transcription.ts</code> : 10 sur 10 ; <code>test-pas-de-doublon.ts</code> vert</td>
+<td><code>"note-vocale"</code> retiré du rangement</td>
+<td><code>git grep -n "\"note-vocale\"" -- src/lib/rangement-sauvegarde.ts src/server/repositories/export-entreprise.ts</code> : plus rien</td>
+<td><code>git grep -l "rangement-sauvegarde" -- src scripts</code> : 5</td>
+<td><code>test-rangement-sauvegarde.ts</code> vert ; <code>test-facture-d-acompte-db.ts</code> : 0 échec ; <code>test-tout-telecharger-client-e2e.ts</code> : vert ; <code>npx tsc --noEmit</code> sans erreur</td>
 </tr>
 <tr>
 <td>le LISEZ-MOI et <code>fichiers-absents.txt</code></td>
 <td><code>git grep -n -i "enregistrements et vos PDF|fichiers-absents" -- "*.md"</code> : <code>ARCHITECTURE.md</code> et <code>PROJECT_STATE.md</code> corrigés</td>
 <td><code>git grep -n "LISEZ_MOI|fichiers-absents" -- src</code> : la seule route <code>mes-donnees</code> ; aucun écran ne les montre</td>
-<td><code>test-mes-donnees-e2e.ts</code> : 1 sur 1 ; <code>garde-tirets.mjs</code> vert</td>
+<td><code>test-mes-donnees-e2e.ts</code> : vert ; <code>garde-tirets.mjs</code> vert</td>
 </tr>
 </tbody></table></div>
-<p>Et partout : <code>npx tsc --noEmit</code> sans erreur ; <code>test-couches.ts</code>, <code>test-pas-de-pansement.ts</code>, <code>test-pas-de-code-mort.ts</code> verts.</p>
+<p>Et partout : <code>test-couches.ts</code>, <code>test-pas-de-pansement.ts</code>, <code>test-pas-de-doublon.ts</code>, <code>test-pas-de-code-mort.ts</code> verts.</p>
 <h2 id="la-revue-indépendante">La revue indépendante</h2>
-<p>Jouée une fois sur le diff (<code>revue-des-oublis</code>). Chaque trouvaille a été relue dans le code.</p>
+<p>Jouée deux fois (<code>revue-des-oublis</code>), une par poussée. Chaque trouvaille a été relue dans le code.</p>
 <div class="tablewrap"><table><thead><tr>
 <th>Ce qu'elle a cherché</th>
 <th>Ce qu'elle a trouvé</th>
@@ -155,42 +167,62 @@
 </tr></thead><tbody>
 <tr>
 <td>sa demande, phrase par phrase (<code>sed -n 808,817p src/server/repositories/export-entreprise.ts</code>)</td>
-<td>l'exception des dictées sans mots n'est pas dans sa demande</td>
-<td>gardée et soumise, lu dans <code>docs/lot-sauvegarde-analyse.md:151</code> (« Ne se régénère JAMAIS : notes vocales non transcrites ») : le retirer perd ce qui a été dit ; à toi de trancher</td>
+<td>l'exception des dictées sans mots n'était pas dans sa demande</td>
+<td>soumise, puis retirée sur sa réponse « sans exception » : <code>export-entreprise.ts:808</code> n'ajoute plus aucune note</td>
 </tr>
 <tr>
-<td>la mémoire du dépôt (<code>sed -n 877,882p ARCHITECTURE.md</code>)</td>
-<td><code>ARCHITECTURE.md</code> disait encore « l'audio absent est le cas normal »</td>
-<td>vrai, lu à <code>ARCHITECTURE.md:877</code> : réécrit</td>
-</tr>
-<tr>
-<td>la mémoire du dépôt (<code>sed -n 4257p PROJECT_STATE.md</code>)</td>
-<td>« les photos, les enregistrements et les PDF »</td>
-<td>vrai, lu à <code>PROJECT_STATE.md:4257</code> : réécrit</td>
+<td>la mémoire du dépôt (<code>sed -n 877,882p ARCHITECTURE.md</code>, <code>sed -n 4257p PROJECT_STATE.md</code>)</td>
+<td>les deux disaient encore l'ancien contenu</td>
+<td>vrai, lu à <code>ARCHITECTURE.md:877</code> et <code>PROJECT_STATE.md:4257</code> : réécrits</td>
 </tr>
 <tr>
 <td>la mémoire du dépôt (<code>git diff --stat</code>)</td>
 <td>ni <code>CHANGELOG.md</code> ni ce document</td>
-<td>vrai, <code>git diff --stat</code> ne montrait aucun document : l'entrée du 26 décembre de <code>CHANGELOG.md</code> et ce document écrits</td>
+<td>vrai, <code>git diff --stat</code> ne montrait aucun document : l'entrée du 26 décembre et ce document écrits</td>
 </tr>
 <tr>
-<td>le niveau (<code>npm run niveau</code>)</td>
-<td>la suite navigateur de la route pas déclarée jouée</td>
-<td>vrai : <code>test-mes-donnees-e2e.ts</code> jouée, 1 sur 1</td>
+<td>ce document, à la seconde poussée (<code>sed -n 1,16p docs/lot-sauvegarde-sans-audio.md</code>)</td>
+<td>sa seconde phrase absente, l'exception encore décrite, deux nombres faux</td>
+<td>vrai, lu par <code>git show HEAD:docs/lot-sauvegarde-sans-audio.md</code> : réécrit, commandes rejouées</td>
+</tr>
+<tr>
+<td>le rangement (<code>git grep -n "rangement-sauvegarde|OrigineFichier" -- src scripts</code>)</td>
+<td>ses appelants pas déclarés joués</td>
+<td>vrai : <code>test-facture-d-acompte-db.ts</code>, <code>test-tout-telecharger-client-e2e.ts</code> et <code>tsc</code> joués, verts</td>
+</tr>
+<tr>
+<td>la suite navigateur (<code>git grep -n -i "audio|vocal" -- scripts/test-mes-donnees-e2e.ts</code>)</td>
+<td>elle ne vérifiait pas l'absence d'audio dans la vraie archive</td>
+<td>vrai, <code>git grep -n -i "audio" -- scripts/test-mes-donnees-e2e.ts</code> ne rendait rien : elle exige des notes en base et aucun audio dans l'archive, rouge d'abord</td>
+</tr>
+<tr>
+<td>le ménage du test (<code>sed -n 237,274p scripts/test-export-entreprise.ts</code>)</td>
+<td>un identifiant vide aurait levé et retenu la connexion</td>
+<td>vrai, lu dans <code>scripts/test-export-entreprise.ts</code> (<code>let chantierId = ""</code> puis <code>DELETE … WHERE id = $1</code>) : le ménage ne tourne que sur un chantier créé, et la connexion se rend dans tous les cas</td>
+</tr>
+<tr>
+<td>l'écran (<code>sed -n 95,100p src/app/reglages/donnees/page.tsx</code>)</td>
+<td>« Tout ce que Cause garde pour vous »</td>
+<td>écarté, lu à <code>src/app/reglages/donnees/page.tsx:99</code> et <code>docs/RGPD.md:272</code> : l'audio est un brouillon que Cause efface après transcription ; changer cet écran sort du lot (<code>CLAUDE.md</code> §0.5)</td>
+</tr>
+<tr>
+<td>les anciennes entrées (<code>git grep -n -i "enregistrements" -- HANDOVER.md TODO.md</code>)</td>
+<td>« ses photos, ses enregistrements et ses PDF »</td>
+<td>écarté, lu à <code>HANDOVER.md:11118</code> et <code>TODO.md:21638</code> : entrées datées d'août 2026, de l'histoire, comme <code>CHANGELOG.md</code></td>
 </tr>
 <tr>
 <td>ce qu'elle n'a pas pu vérifier</td>
-<td>la suite base (elle écrit en base) ; un ménage qui échouerait après une insertion tombée</td>
-<td>joué : <code>test-export-entreprise.ts</code>, 13 sur 13 ; le ménage referme d'abord la transaction (<code>ROLLBACK</code>)</td>
+<td>les suites (sa consigne les lui interdit) ; le chiffre de l'archive</td>
+<td>joué : <code>test-export-entreprise.ts</code> 13 sur 13, <code>test-mes-donnees-e2e.ts</code> vert, qui écrit 90 823 octets</td>
 </tr>
 </tbody></table></div>
 <h2 id="la-mesure">La mesure</h2>
 <ul>
-<li>trouvé par la revue : 4</li>
+<li>trouvé par la revue : 9</li>
 <li>trouvé par le patron après livraison : 0</li>
 </ul>
 <h2 id="la-batterie">La batterie</h2>
-<p>Niveau 3 (une route d'API) : <code>npm run verifier:avant-livraison</code> attend ton oui. Pas encore sur <code>main</code>.</p>
+<p>Niveau 3 (une route d'API) : <code>npm run verifier:avant-livraison</code> attend ton go. Pas encore sur <code>main</code>.</p>
 </main>
 </body>
 </html>

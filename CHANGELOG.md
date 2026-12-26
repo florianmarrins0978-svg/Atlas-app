@@ -8,7 +8,7 @@ Format : le plus récent en tête.
 ---
 ## 2026-12-26
 
-- **La sauvegarde n'emporte plus l'audio des dictées transcrites** (sa demande : *« Lorsque lon télécharge toute les données ça sert a rien de prendre les notes vocal, ne les télécharge plus »* ; `docs/lot-sauvegarde-sans-audio.md`). « Télécharger mes données » mettait l'enregistrement à côté de sa transcription, déjà dans `donnees.json`. Seul l'audio d'une dictée que la transcription n'a pas écrite part encore : c'est sa seule trace. Le dossier d'un client n'a jamais emporté d'audio. Évite : une archive alourdie de sons dont le texte est déjà là.
+- **La sauvegarde n'emporte plus aucun audio de dictée** (sa demande : *« Lorsque lon télécharge toute les données ça sert a rien de prendre les notes vocal, ne les télécharge plus »*, puis *« Toute les audio sans exception »* ; `docs/lot-sauvegarde-sans-audio.md`). « Télécharger mes données » mettait l'enregistrement à côté de sa transcription, déjà dans `donnees.json`. Plus aucun ne part, transcrit ou non ; le rangement « Notes vocales » de l'archive est retiré. Le dossier d'un client n'a jamais emporté d'audio. L'archive de démonstration passe de 475 831 à 90 823 octets. Évite : une archive alourdie de sons dont le texte est déjà là.
 
 ## 2026-12-24
 

@@ -37,7 +37,6 @@ cas("client, puis chantier, puis la nature du fichier", () => {
         f({}),
         f({ storageKey: "d/1.pdf", origine: "devis-pdf", libelle: "D-2026-012", jour: null }),
         f({ storageKey: "f/1.pdf", origine: "facture-pdf", libelle: "F-2026-004", jour: null }),
-        f({ storageKey: "n/1.webm", origine: "note-vocale" }),
       ],
       chantiers
     ),
@@ -45,7 +44,6 @@ cas("client, puis chantier, puis la nature du fichier", () => {
       "fichiers/Mme Costa/Taille de haie/Photos/Photo 2026-09-12.jpg",
       "fichiers/Mme Costa/Taille de haie/Devis/Devis D-2026-012.pdf",
       "fichiers/Mme Costa/Taille de haie/Factures/Facture F-2026-004.pdf",
-      "fichiers/Mme Costa/Taille de haie/Notes vocales/Note vocale 2026-09-12.webm",
     ]
   );
 });

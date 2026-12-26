@@ -2,8 +2,6 @@ import { eq, getTableColumns, sql } from "drizzle-orm";
 import { withEntreprise } from "../db/with-entreprise";
 import { sortirLesDossiers } from "../dossier-comptable";
 import { lireLesDossiersArretes } from "./dossiers-comptables";
-import { estTranscriptionSimulee } from "../ai/providers/transcription/dev";
-import { etatTranscription, transcriptionDisponible } from "@/lib/etat-transcription";
 import {
   absencesEquipe,
   joursTravaillesCorriges,
@@ -807,13 +805,9 @@ export async function exporterEntreprise(
       d ? (typeof d === "string" ? d.slice(0, 10) : jourIso(d)) : null;
 
     for (const p of lesPhotos) ajouter(p.storageKey, "photo", p.chantierId, null, jourDe(p.createdAt));
-    // Sa demande du 26 décembre 2026 : l'audio d'une dictée transcrite ne sert
-    // à rien dans l'archive, ses mots partent dans `notes_vocales`. Seul
-    // l'audio d'une dictée sans mots part : il n'en reste pas d'autre trace.
-    for (const n of lesNotes) {
-      if (transcriptionDisponible(etatTranscription(n, estTranscriptionSimulee(n.transcription)))) continue;
-      ajouter(n.storageKey, "note-vocale", n.chantierId, null, jourDe(n.createdAt));
-    }
+    // Aucun audio de dictée ne part, transcrit ou non : sa décision du
+    // 26 décembre 2026 (« toutes les audio sans exception »). Ses mots, quand
+    // il y en a, partent dans `notes_vocales`.
     for (const d of lesDevis)
       ajouter(
         d.pdfStorageKey,
