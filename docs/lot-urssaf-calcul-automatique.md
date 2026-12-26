@@ -189,6 +189,58 @@ ventilé par activité ; chaque déclaration vue et validée avant l'envoi ;
 opérations utilisées : éligibilité et périodicité, mandat, estimation,
 déclaration, télépaiement.
 
+## La maquette du projet, le 26 décembre 2026
+
+**Sa demande, mot pour mot** : « Prépare-moi une maquette. » (la case
+« Maquette du projet » de l'étape « Mon projet » sur DataPass : PDF, 10 Mo au
+plus, facultative).
+
+**Ce qui a été fait** :
+
+| quoi | fichier | verdict |
+|---|---|---|
+| la planche, deux écrans et leurs états | `appli/soignee/urssaf-declaration.html`, lien dans `appli/essais.html` | faite ; chaque bouton touché par un script (onze gestes, chacun change l'écran ou dit ce qu'il ferait), aucune erreur de la page |
+| le PDF du dossier, 5 pages A4 en paysage, 0,9 Mo | `docs/urssaf-maquette-du-projet.pdf` | fait ; tiré de treize captures de la planche, relu page par page en image |
+
+Ce que la maquette montre à l'Urssaf : l'autorisation donnée une fois dans
+Mon entreprise, sans aucun code à taper par l'artisan ; son retrait d'un geste ;
+le cas d'une autre application déjà tiers déclarant (« un seul tiers déclarant
+actif », FAQ de l'Urssaf) ; la déclaration du trimestre, tirée des
+encaissements et partagée entre services et ventes, avec le détail de chaque
+encaissement ; les cotisations calculées par l'Urssaf ; l'envoi qui attend la
+confirmation ; le suivi ; le trimestre à zéro. Chaque page du PDF nomme les
+opérations de l'API qu'elle emploie, en mots (vérification du compte, mandat,
+mandat de prélèvement SEPA, estimation, déclaration, paiement).
+
+Les montants d'exemple suivent les taux 2026 d'un artisan, calculés à la main :
+services 9 600 € × 21,2 % = 2 035,20 € ; ventes 3 200 € × 12,3 % = 393,60 € ;
+cotisations sociales 2 428,80 € ; formation 12 800 € × 0,3 % = 38,40 € ;
+chambre de métiers 9 600 € × 0,48 % + 3 200 € × 0,22 % = 46,08 € + 7,04 € =
+53,12 € ; total 2 520,32 €. Les six encaissements font 12 800 €, dont 3 200 €
+de fournitures.
+
+**Fait autrement, et pourquoi** : la planche est dessinée avec le kit de
+l'appli soignée, pas posée sur l'écran figé de Mon entreprise
+(`CLAUDE.md` §3 bis) : c'est une pièce du dossier de l'Urssaf, pas encore un
+choix pour `src/`. Quand il choisira, la rubrique se posera sur le vrai écran.
+Les deux réglages « Statut » et « Activité » ne s'y ouvrent pas : ils disent ce
+qu'ils proposeraient.
+
+**Ce que ce lot a supprimé** : rien. Il ajoute une planche et un PDF ; aucun
+écran ni aucune règle n'existait pour la déclaration.
+
+**Les contrôles** : `npm run niveau`, niveau 1, « rien qui s'exécute » ;
+`npx tsx scripts/test-aucun-tiret.ts`, vert ; `npx tsx
+scripts/test-une-seule-recherche.ts`, 0 échec. Le crochet de dessin a signalé
+trois contrastes faibles (le titre de rubrique en or, le bouton plein, le
+bouton texte en or) : ce sont les styles du kit, communs à toutes les
+planches, laissés tels quels.
+
+**Ce qui reste ouvert** : la planche n'est pas publiée, faute de poussée sur
+`main` (sa règle du 21 décembre : son feu vert d'abord) ; le PDF lui est envoyé
+directement. Les choix de la planche (où vit la déclaration, la marque
+« fourniture » sur chaque ligne) restent les siens.
+
 ## Ce qui reste ouvert
 
 | Point | Pourquoi | Qui le tranche |
