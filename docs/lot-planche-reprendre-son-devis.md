@@ -1,4 +1,4 @@
-# Planche : reprendre son devis (26 décembre 2026)
+# Planche : reprendre son devis (26 et 27 décembre 2026)
 
 ## La demande
 
@@ -21,31 +21,40 @@ Puis, après la réponse :
 | le filigrane de sa capture | **c'est l'interrupteur « En fond de page »** | le grand logo pâle derrière les lignes. Son devis Aqua n'en a pas. Quand la photo n'a pas de fond, l'appli garde celui qu'il avait (`placesDeLaPhoto`, `src/lib/logo-de-la-photo.ts:333`) ; s'il n'en avait pas, c'est la lecture qui en a vu un. Lequel des deux : pas vérifiable ICI, sa base est sur son espace |
 | reprendre le tableau en cases | **faisable, c'est le plus gros morceau** | le PDF est dessiné à la main, une seule mise en page (`src/server/pdf/document-commun.ts`, 2 527 lignes) : la forme tableau en est une seconde, avec les mêmes blocs (mentions, conditions, signature) |
 | ses colonnes « Ref » et « Remise » | **l'appli n'a pas ces données par ligne** | une ligne de devis porte libellé, quantité, unité, prix unitaire, montant, taux de TVA (`src/server/db/schema.ts:1915`) ; la remise existe pour tout le devis (`reductionPourcent`, `reductionMontant`), pas par ligne. Le tableau en cases de l'appli, retenu ensuite, ne les a pas |
-| « virement, chèque, espèces » sur sa capture | **pas lu sur le devis Aqua** | son PDF a une couche de texte (8 189 caractères) et ne nomme aucun moyen de paiement (`pdftotext`, recherche de « virement », « chèque », « espèces », « paiement », « règlement » : rien). C'est l'un des trois choix de l'appli (`src/lib/modalites-paiement.ts:65`) : déjà dans ses réglages, ou dit par la lecture. À lui de dire |
+| « virement, chèque, espèces » sur sa capture | **son réglage, pas un défaut** | son PDF ne nomme aucun moyen de paiement (`pdftotext` : rien) ; c'est l'un des trois choix de l'appli (`src/lib/modalites-paiement.ts:65`), et il l'a confirmé le 27 décembre : « c'était déjà choisi dans les réglages » |
 | une demande d'apparence se dessine d'abord | **planche faite** | `CLAUDE.md` §3 bis ; `appli/soignee/reprendre-son-devis.html`, en tête de `appli/essais.html` |
 | rien dans `src/` | **vrai** | `git diff --stat origin/main -- src` : vide |
 
-Ce que la planche a supprimé : rien. Elle ne touche que `appli/` ; la
-correction de fond viendra avec le lot de code, sur son choix.
+Ce que la planche a supprimé : rien dans l'appli. Elle ne touche que
+`appli/` ; la correction de fond viendra avec le lot de code, sur sa
+validation. Dans la planche elle-même, la version finie a retiré : le script
+écrit en ligne dans `composer.mjs` (il vit dans `planche.js`), le texte figé
+en image de « Placer mon logo » (remplacé par des phrases en texte, qui se
+réécrivent), les images fixes de « Ce que reçoit son client » (remplacées par
+la copie de la page laissée par le doigt), la retouche qui descendait la phrase
+à la main (la place vient des phrases lues), et le « à 20 % » de la case TVA,
+qui débordait.
 
-## Ce que la planche montre
+## Ce que la planche montre (version finie, 27 décembre)
 
 Posée sur les vrais écrans « L'allure de mes devis » et « Placer mon logo »,
 figés sur la base de démonstration, et sur les vraies pages que l'appli compose
 (`appli/scripts/reprendre-son-devis/`). La planche est publique : le devis
 d'Aqua Plus, son logo et son client n'y sont pas. Deux devis inventés pour
 Atelier Démo les remplacent, l'un de la même forme (logo à droite, cases
-Numéro, Date, Référence, tableau encadré à six colonnes, phrase verte sous les
-lignes), l'autre sans cases avec une phrase bleue en italique sous le logo.
+Numéro, Date, Référence, tableau encadré à six colonnes, totaux en cinq cases,
+phrase verte sous les lignes), l'autre sans cases, avec deux phrases bleues :
+une en italique sous le logo, une en gras en bas de la page.
 
 | État | Ce qu'on voit |
 |---|---|
 | Son devis | le devis en cases, « Le donner à l'appli » |
 | L'appli | le vrai écran ; « Photographier mon devis » mène à la lecture |
-| Lu | le devis donné, encadré : Logo, Phrase, Tableau ; deux choix, « Garder la forme Cause » et « Un tableau en cases » (« Reprendre votre tableau » dans la première version) |
-| Forme Cause | le vrai « Placer mon logo », la phrase verte posée en bas de la page, dans sa police et sa couleur. Le logo et la phrase se tirent du doigt ; « Un texte » la retire et la remet ; « En fond de page » montre le filigrane et dit ce que c'est ; « Valider le devis » montre la page que reçoit son client |
-| Son tableau (refait après sa décision, plus bas) | la page de M. Faucher dans le tableau en cases de l'appli : les cases du haut (Numéro, Date), les lignes (les colonnes de l'appli), les totaux (Total HT, TVA, Total TTC). « Les cases », « Les lignes », « Les totaux », ou la partie touchée sur la page : elle s'encadre d'or et s'affiche en grand dessous ; un trait se tire pour élargir une colonne aux dépens de sa voisine, la barre du bas change la hauteur. Les titres sont ceux de l'appli, rien à réécrire. « Valider le devis » : « Tous vos prochains devis auront cette forme », et « Revenir à la forme Cause » |
-| Un autre devis | sa phrase bleue en haut, pas de cases : la lecture encadre le logo et la phrase, un seul choix, « Garder la forme Cause » |
+| Lu | le devis donné, encadré avec ce que la lecture a compté : « Logo », « 3 cases », « 6 colonnes », « TVA par taux », « 5 totaux », « Phrase ». Deux choix : « Garder la forme Cause », « Un tableau en cases » (« Vos colonnes, à vos mesures. ») |
+| Forme Cause | le vrai « Placer mon logo ». Chaque phrase lue a sa ligne dans la carte, écrite dans sa police et sa couleur, avec son interrupteur : retirée, elle quitte la page et sa ligne reste pour la remettre. Toucher une phrase, sur la page ou à sa ligne, la choisit : son texte se réécrit, les outils disent sa police, sa taille, gras ou italique, centrée ou non. « Ajouter un texte » en pose un neuf. Le logo et les phrases se tirent du doigt, et s'agrandissent par la poignée de leur coin, comme dans le vrai écran (le logo en largeur, la phrase par sa taille de police, que les outils affichent) ; « En fond de page » montre le filigrane. « Valider le devis » : la page que reçoit son client, copiée telle que le doigt l'a laissée (une phrase retirée n'y est pas) |
+| Son tableau | la page de M. Faucher dans le tableau en cases de l'appli, **avec les colonnes lues sur son devis** : leurs intitulés tels qu'écrits et leurs largeurs. « Montant HT » y est lu « Montant H », exprès, pour le geste qui corrige. Toucher un intitulé (dans la bande ou sur la page) ouvre sa feuille : l'intitulé se réécrit et se voit changer sur la page, « Remettre » rend celui de l'appli, « Ce qu'elle montre » choisit la donnée (ou « Rien », case vide : c'est le cas de Remise, Référence, Code, que l'appli n'a pas ; « Ref » montre la référence de la ligne, la faïence venue d'un prix fournisseur porte la sienne, le travail n'en a pas), « Retirer la colonne ». « Ajouter une colonne » en pose une avec la première donnée libre. Un intitulé vidé revient à l'ancien. Ce qu'un devis doit porter (numéro, date, désignation, quantité, prix unitaire, total HT, TVA, TTC) ne se retire pas et ne se vide pas : « Obligatoire sur un devis : elle reste. » Les traits et la barre règlent largeurs et hauteurs des quatre parties (Cases, Lignes, TVA, Totaux). La case TVA par taux se retire tout entière et se remet. « Placer le logo et les phrases » ouvre « Placer mon logo » sur cette forme ; « Valider le devis » : « Tous vos prochains devis auront cette forme » |
+| Placer sur le tableau | le vrai « Placer mon logo », la page en cases dessous (ses colonnes et mesures telles que réglées), le logo où la lecture l'a trouvé, la phrase verte ; ce qui s'y fait se retrouve sur la page validée |
+| Un autre devis | deux phrases bleues, pas de cases : la lecture encadre le logo et les deux phrases, un seul choix ; dans « Placer mon logo », deux lignes, chacune gardée ou retirée |
 
 ## Ce que je recommande
 
@@ -60,41 +69,81 @@ lignes), l'autre sans cases avec une phrase bleue en italique sous le logo.
   les phrases et la forme du tableau se reprennent ; l'identité reste celle de
   ses réglages.
 
-## Ce que le code devra trancher (les lots suivants, sur son choix)
+## Ce que le code devra trancher (les lots suivants, sur sa validation)
 
 - **La lecture rend toutes les phrases** : une liste `phrases`, chacune avec
-  son texte, sa couleur, sa police, sa taille, gras ou italique, et son cadre
-  sur la page, à la place du seul `pied`. Le filtre des coordonnées reste
-  (`lire-allure-devis.ts:109` et `:118`) : une phrase qui porte un SIRET, une
-  adresse ou une mention légale n'est pas une phrase à reposer.
-- **Plusieurs textes posés**, chacun avec son ancre : l'en-tête (les bornes
-  d'aujourd'hui) ou le bas de la page, au-dessus du pied. `texte` devient une
-  liste ; l'ancien `texte` se lit comme le premier, rien n'est perdu (en deux
-  temps, `.claude/rules/deployment-safety.md`).
+  son texte, sa couleur, sa police, sa taille, gras ou italique, centrée ou
+  non, et son cadre sur la page, à la place du seul `pied`. Le filtre des
+  coordonnées reste (`lire-allure-devis.ts:109` et `:118`) : une phrase qui
+  porte un SIRET, une adresse ou une mention légale n'est pas une phrase à
+  reposer.
+- **Plusieurs textes posés** : `texte` devient une liste, chaque texte avec sa
+  place, son style et `visible` (retiré, il reste dans la liste pour être
+  remis). Sa place peut descendre sous les lignes (`bornerTexte` ne le tient
+  plus dans l'en-tête). L'ancien `texte` se lit comme le premier, rien n'est
+  perdu (en deux temps, `.claude/rules/deployment-safety.md`).
 - **La phrase reprise ne va plus dans « Notes / conditions »** : posée, elle
   n'y est plus recopiée, sans quoi elle sortirait deux fois. `textePied` reste
   pour ce qu'il écrit lui-même.
+- **La lecture d'un devis en cases rend ses colonnes** : pour chaque partie
+  (cases du haut, lignes, totaux), les intitulés écrits et leurs largeurs. Le
+  PDF d'un logiciel les porte avec leur place exacte (pdf.js, déjà dans
+  l'appli) ; une photo les approche. Chaque intitulé se range sous une donnée
+  de l'appli par une règle pure de `src/lib/` (la planche en joue une :
+  `RANGER`, `composer.mjs`), jamais par l'IA seule : ce qui ne se range sous
+  rien devient une case vide, jamais une donnée devinée.
+- **Le réglage de la forme** : `forme` (Cause ou en cases) et, pour chaque
+  partie, sa hauteur et ses colonnes (intitulé, donnée ou rien, largeur),
+  bornées par une règle pure : largeur d'une partie constante, une colonne pas
+  plus étroite qu'un minimum, la dernière colonne d'une donnée obligatoire
+  intouchable.
+- **Les données que le tableau peut montrer**, déjà en base sauf une : numéro,
+  date d'émission, validité (`date_validite`), titre du devis ; désignation,
+  quantité, unité, prix unitaire, total HT, taux de TVA, total TTC de chaque
+  ligne ; par taux, la base HT et la TVA ; total HT, TVA, TTC, acompte (son
+  pourcentage des conditions, `acompte_pourcent`, sur le TTC), main d'œuvre
+  (`main_doeuvre_ht`).
+- **La référence d'une ligne, la seule donnée neuve** : une colonne
+  `reference` sur la ligne, vide permise (étendre d'abord). Elle se remplit
+  seule quand il chiffre une ligne depuis un prix fournisseur : c'est là que
+  le prix choisi est connu (`choisirUnPrixDAchatAction`,
+  `src/app/chantiers/[id]/devis-complet/actions.ts:213`), et le prix porte déjà
+  sa référence (`prix_achat.reference`, `src/server/db/schema.ts:5040`).
+  Aujourd'hui elle ne suit pas la ligne : aucune ligne ne garde le prix d'où
+  elle vient (recherche de `prixAchatId` dans `src/` et `drizzle/` : la seule
+  action ci-dessus, qui ne l'écrit pas). Elle se tape aussi à la main sur la
+  ligne ; sans référence, la case reste vide.
+- **La case TVA par taux** : une quatrième partie, rien d'obligatoire (la TVA
+  est dans les totaux), retirée ou remise d'un geste.
+- **La seconde mise en page dans le PDF** : les trois parties aux mesures
+  réglées, mêmes mentions, mêmes conditions, même signature ; ce qui est sous
+  le tableau suit sa fin, un devis long passe sur deux pages.
+- **« Placer mon logo » sert les deux formes** : sous ses pièces, la page de la
+  forme choisie ; chaque phrase garde sa poignée d'agrandissement, comme le
+  logo et le texte d'aujourd'hui.
 - **Le fond** : quand la photo n'en a pas, la reprise propose la page sans
   fond ; « Remettre le logo comme aujourd'hui » rend l'ancien.
-- **Le tableau en cases** (sa décision, plus bas) : un réglage `forme` (Cause
-  ou en cases) et les mesures des trois parties (largeur de chaque colonne,
-  hauteur), bornées par une règle pure (une colonne pas plus étroite qu'un
-  minimum, la largeur d'une partie constante) ; la lecture ne dit que « en
-  cases ou non » ; la seconde mise en page dans le PDF, mêmes colonnes, mêmes
-  mentions, mêmes totaux.
 - **Les suites** : la lecture sur des réponses enregistrées (une phrase en
-  haut, une en bas, une avec un SIRET refusée), la règle des textes posés, les
-  pages rendues des deux formes, et le parcours de « Placer mon logo ».
+  haut, une en bas, une avec un SIRET refusée ; un tableau à six colonnes, un
+  intitulé mal lu), la règle qui range les intitulés, celle des mesures et des
+  obligatoires, les pages rendues des deux formes, et le parcours de « Placer
+  mon logo » et du tableau.
 
 ## Ce qui reste ouvert, et qui le tranche
 
-- **Lui** : le tableau en cases refait, puis le go du code (la forme Cause
-  d'abord, le tableau en cases ensuite).
-- « Ref » et « Remise » par ligne : tranché par sa décision, le tableau de
-  l'appli ne les a pas. Les ajouter aux lignes reste possible plus tard, en
-  lot à part, s'il le demande.
-- **Lui** : « virement, chèque, espèces », choisi par lui avant, ou pas. Sinon,
-  la lecture l'a dit sans le lire, et c'est un défaut à corriger.
+- **Lui** : valider la planche finie ; le code ne commence qu'après (sa
+  consigne du 27 décembre). L'ordre proposé : la forme Cause avec toutes les
+  phrases d'abord, le tableau en cases ensuite.
+- **Lui** : les colonnes que l'appli n'a pas (Remise, Référence, Code) sont
+  gardées vides, comme lues, pour que la page ressemble à la sienne ; un
+  toucher les retire. S'il préfère qu'elles partent d'office, c'est une ligne
+  de la règle.
+- Tranché le 27 décembre : la case TVA par taux est gardée, et se retire.
+- Tranché le 27 décembre : « Ref » montre la référence de la ligne (la donnée
+  neuve, plus haut).
+- Tranché : « virement, chèque, espèces » était son réglage.
+- Tranché : la remise par ligne n'existe pas dans l'appli ; l'ajouter serait
+  un lot à part, s'il le demande.
 
 ## Sa question suivante : une page comme Word, est-ce faisable ? (26 décembre 2026)
 
@@ -149,16 +198,14 @@ qui pré-remplit le tout, en dernier.
 
 Ce que ça change :
 
-- **La lecture ne recopie plus le tableau** : elle dit seulement que le devis
-  était en cases, et l'appli propose son tableau en cases. Une question à
-  laquelle l'IA répond juste presque toujours, au lieu de six titres et six
-  largeurs à deviner : l'inquiétude des « 80 % de devis qui ne marchent pas »
-  tombe pour le tableau. Confiance haute.
-- **Les colonnes et les titres sont ceux de l'appli**, pour tous : plus de
-  colonne vide (Réf, Remise), plus de titre à corriger. Seules les mesures se
-  règlent, des trois parties de la même façon : sa critique de la première
+- **Le tableau est celui de l'appli**, le même cadre pour tous : la lecture
+  n'a pas à recopier un dessin, seulement à remplir ce cadre. Les mesures se
+  règlent des trois parties de la même façon : sa critique de la première
   planche (les lignes se réglaient, les cases du haut et les totaux non) est
   levée.
+- Corrigé le lendemain par sa demande suivante (plus bas) : les colonnes et
+  leurs intitulés ne sont plus d'office ceux de l'appli ; la lecture les lit
+  sur son devis, et tout s'y corrige.
 - **La dictée et les prix fournisseurs ne sont pas touchés** : le tableau en
   cases est un cadre, ses cases se remplissent des lignes du devis comme la
   forme Cause.
@@ -166,21 +213,83 @@ Ce que ça change :
   retenue pour le tableau. Le logo et les phrases gardent leurs gestes de
   « Placer mon logo ».
 
+## Sa demande du 27 décembre : la planche finie, ses colonnes lues, tout modifiable
+
+> Oui, virement, chèque, espèce, c'était déjà choisi dans les réglages. Fais-moi la planche 100% finie. Et une fois qu'on a la planche finale, qu'on l'a validée, ainsi tu pourras coder. Et comme je t'avais demandé sur la planche, il faut pouvoir aussi changer les intitulés. Donc désignation, prix, machin, etc. Pas les lignes pas les lignes du devis avec les tâches, mais seulement les intitulés des colonnes et des lignes. Par exemple, s'il s'est trompé sur prix hors taxe, qu'il a mal lu et qu'il a écrit prix hors, tu vois, qu'il puisse cliquer et réécrire prix hors taxe.
+
+> Et oui, je pense qu'il faut que l'outil comprenne simplement que la photo du devis qu'on vient de lui envoyer, c'est un devis sous format tableau, et que du coup tout de suite ils se mettent à modifier, à comprendre qu'il y a 6 lignes et 4 colonnes par exemple, enfin plutôt des colonnes, en bref tu m'as compris. Comme ça pour lui c'est plus simple, surtout si tout est modifiable.
+
+| Point | Verdict | Ce qui le fonde |
+|---|---|---|
+| l'outil comprend que c'est un tableau, et combien de colonnes | **fait** | la lecture rend ses trois parties et leurs colonnes, intitulés et largeurs mesurés sur la page donnée (`photographier.mjs`, `cadres.json`) ; « Lu » l'affiche : 3 cases, 6 colonnes, 5 totaux |
+| les intitulés des colonnes se réécrivent | **fait, partout** | les cases du haut, les colonnes des lignes, les cases des totaux ; touchés dans la bande ou sur la page ; « Montant H » mal lu exprès pour le montrer |
+| « tout modifiable » | **fait pour le cadre** | intitulés, ce que chaque colonne montre, retirer, ajouter, largeurs, hauteurs ; logo et phrases placés sur la forme tableau. Ce qu'un devis doit porter ne se retire pas |
+| les lignes du devis ne se touchent pas | **tenu** | elles viennent de l'appli (la dictée, les prix fournisseurs) ; le tableau n'en change que la mise en page |
+| toutes les phrases, chacune gardée ou retirée | **fait** | une ligne par phrase dans « Placer mon logo » ; l'autre devis en a deux |
+
+Un choix fait à sa place, à dire : une colonne lue que l'appli ne sait pas
+remplir (Ref, Remise) reste, vide, pour que la page ressemble à la sienne. Un
+toucher la retire. La lecture qui range un intitulé sous une donnée de l'appli
+est une règle, pas l'IA : un intitulé mal rangé se corrige d'une pastille, il ne
+met jamais une donnée fausse dans une case.
+
+## Ses trois remarques suivantes (27 décembre)
+
+> C'est bien par contre si la réf il y a un numéro comment on fait ? Et le logo et la phrase faut pouvoir l'agrandir comme c'est déjà le cas avec notre devis
+
+> Garde aussi le tableau case tva par taux et si l'utilisateur veux le supprimer faut qu'il puisse le faire
+
+| Point | Verdict | Ce qui le fonde |
+|---|---|---|
+| une référence par ligne | **une donnée neuve, remplie seule depuis ses prix fournisseurs** | le prix fournisseur a sa référence (`schema.ts:5040`) mais la ligne ne la garde pas ; elle se copie au moment où il chiffre la ligne depuis ce prix (`devis-complet/actions.ts:213`), ou se tape. Dans la planche, la colonne Ref montre FAI2020 sur la faïence, rien sur le travail |
+| agrandir le logo et la phrase | **la poignée du vrai écran, remise** | la planche l'avait retirée avec le cadre figé ; elle revient au coin de la pièce prise, comme dans « Placer mon logo » aujourd'hui (son aide, « Tirez son coin pour l'agrandir », lue sur l'écran figé) |
+| la case TVA par taux, gardée et supprimable | **fait** | une quatrième partie, lue sur son devis (Code, Base, Taux, TVA) ; « Retirer la case TVA » l'ôte de la page, « Remettre la case TVA » la rend |
+
+Ce que la correction a supprimé : la phrase de la planche qui disait la case
+TVA « pas reprise », et la colonne Ref « vide, que l'appli n'a pas ». Rien
+dans l'appli.
+
 ## Les contrôles
 
-- La planche parcourue par `appli/scripts/reprendre-son-devis/parcourir.mjs`, à
-  390 px, chaque geste touché : les deux devis, la lecture, les deux choix, la
-  phrase et le logo tirés, le filigrane allumé puis éteint, la phrase retirée
-  puis remise, « Valider le devis » ; puis le tableau en cases refait : les
-  trois parties choisies tour à tour, chacune un trait et sa hauteur tirés
-  (Désignation de 220 à 194 points, lignes de 14 à 24 ; Numéro de 150 à 185,
-  cases de 20 à 30 ; Total HT de 112 à 138, totaux de 24 à 34), la partie
-  touchée sur la page, la page finale qui garde les mesures sans le cadre
-  d'or, « Revenir à la forme Cause ». 34 gestes ; gestes sans réponse : 0 ;
-  erreurs : aucune.
-- Un défaut trouvé au parcours et corrigé : le message du filigrane effaçait
-  celui du geste suivant (son propre minuteur) ; il passe désormais par le
-  message commun de la planche. Puis, sur le tableau refait : les poignées des
-  traits, rognées par le bord de la bande, ont reçu leur place.
+- La planche finie parcourue par
+  `appli/scripts/reprendre-son-devis/parcourir.mjs`, à 390 px, chaque geste
+  touché, 76 gestes ; gestes sans réponse : 0 ; erreurs : aucune. Ce que le
+  parcours a lu, entre autres :
+  - « Lu » : `Logo, 3 cases, 6 colonnes, TVA par taux, 5 totaux, Phrase` ; l'autre devis :
+    `Logo, Phrase, Phrase`, un seul choix ;
+  - les intitulés lus : `Ref | Désignation | Qté | Px unitaire | Remise |
+    Montant H`, `NUMERO | DATE | REFERENCE`, `Total HT | TVA | Total TTC |
+    Acompte | NET A PAYER` ;
+  - « Montant H » réécrit en « Montant HT » ; Ref montre la référence (`· · ·
+    FAI2020 ·`), passé à l'unité (`u u u m² u`), rendu à la référence et à
+    l'intitulé de l'appli « Réf. » ; Remise retirée ;
+    Désignation refusée au retrait et à « Rien » ; un intitulé vidé revenu ;
+    une colonne ajoutée (« Unité ») ; REFERENCE touchée sur la page, passée au
+    titre du devis puis à « Objet » (« Salle de bain ») ; les trois parties,
+    chacune un trait et sa hauteur tirés ; la case TVA lue (`Code | Base |
+    Taux | TVA`, `1 915,00 € | 20 % | 383,00 €`), Code retiré, la case retirée
+    puis remise, sa hauteur de 16 à 26 ;
+  - les poignées : le logo de 120,28 à 160,28 px, la phrase de 14 à 21 points
+    (les outils le disent) ; la page reçue n'emporte pas la poignée ;
+  - la forme Cause : la phrase tirée (455,86 → 415,86 px), retirée (sa ligne
+    reste), remise, réécrite ; un texte ajouté, réécrit « Garantie
+    décennale », tiré, retiré ; la page reçue ne porte que « Le jardin qui
+    pousse » ;
+  - sur le tableau : le logo tiré, la phrase retirée, le filigrane allumé ; la
+    page validée garde le logo à sa nouvelle place et sa nouvelle largeur, la
+    case TVA, le filigrane, pas de phrase, pas de cadre d'or, les intitulés
+    réécrits et les largeurs `47 255 51 59 73 56` ;
+  - l'autre devis : la seconde phrase choisie, ses outils disent « Lora 12,
+    gras, centré » ; retirée, la page reçue ne porte que la première.
+- Défauts trouvés au parcours et corrigés : l'onglet « Le texte » ou « Le
+  logo » lu à l'envers sur l'autre devis (son allure se lit désormais à
+  `aria-pressed`) ; la copie de la page reçue prenait l'ombre des images de la
+  planche ; la feuille d'un intitulé cachait le tableau (la page remonte
+  au-dessus, l'intitulé ouvert se marque d'or) ; une phrase centrée perdait son
+  centre en s'allongeant ; deux noms de cadres de « Lu » se chevauchaient ; le
+  « à 20 % » de la case TVA débordait ; la bande de la case TVA, étroite,
+  coupait ses chiffres (une partie étroite s'étale désormais sur toute la
+  largeur) ; « Remettre la case TVA » était de la couleur d'un retrait.
 - Aucune suite de l'appli jouée : rien dans `src/`. `npm run niveau` : niveau
-  1, « rien qui s'exécute ».
+  1, « rien qui s'exécute ». La revue des oublis vise les lots de code
+  (`CLAUDE.md`, première règle, point 5) : pas jouée sur une planche.

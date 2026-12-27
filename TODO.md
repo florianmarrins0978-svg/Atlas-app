@@ -4,18 +4,30 @@ Trié le 26 décembre 2026 (`docs/lot-tri-du-todo.md`) : 410 entrées en sont so
 
 ## ⏳ LE DEVIS ACCEPTÉ QUI DIT « ARROSAGE AUTOMATIQUE », ET LA PORTE DE SON HIVERNAGE (26 décembre 2026) : CODÉS SUR `claude/laughing-gauss-tl77wv`, NIVEAU 3 ; SA BATTERIE ET `main` ATTENDENT SON GO
 
-`docs/lot-hivernage-devis-accepte.md` et `docs/lot-porte-de-l-hivernage.md`, `ARCHITECTURE.md` §772 et §773. Ses demandes : un devis accepté avec un arrosage automatique enregistre le client, et l'hivernage se propose en temps et en heure ; puis « la B », la ligne « Ajouter son hivernage » sous son téléphone.
+`docs/lot-hivernage-devis-accepte.md` et `docs/lot-porte-de-l-hivernage.md`, `ARCHITECTURE.md` §773 et §774. Ses demandes : un devis accepté avec un arrosage automatique enregistre le client, et l'hivernage se propose en temps et en heure ; puis « la B », la ligne « Ajouter son hivernage » sous son téléphone.
 
 | | |
 |---|---|
-| à faire, sur son « oui » | `npm run verifier:avant-livraison` (niveau 3 : migration 0260), pour les deux lots, puis `main` |
-| à lui : la façon | **sa réponse du 27 décembre 2026 : « Faut la réserver au paysagiste et élagueur mais comment faire ? »**. Aujourd'hui la ligne paraît chez tout artisan : aucune colonne ne dit le métier d'une entreprise (`git grep -n -i "metier" -- src/server/db/schema.ts` : seulement `termes_metier`, le vocabulaire partagé), `METIER_ATLAS` ne parle qu'aux IA, et le module des outils de paysage est un abonnement, vide pendant l'essai. Proposé : une question « Votre métier ? » à la création du compte et dans Réglages (une colonne neuve, vide pour les comptes existants), la ligne pour un paysagiste ou un élagueur. Attend ses réponses : le jardinier d'entretien, et un compte qui n'a pas encore répondu ; puis la planche (`CLAUDE.md` §3 bis). La batterie des deux lots attend ce réglage, pour n'en jouer qu'une |
+| à faire, sur son « oui » | `npm run verifier:avant-livraison` (niveau 3 : migration 0260), une seule fois pour les trois lots (le devis accepté, la porte, le métier une fois codé), puis `main` |
+| à lui : la planche | **ses réponses du 27 décembre 2026 : « Faut la resserve au paysagiste et Elageur mais comment faire ? », puis « Oui pour le jardinier 2 oui »** : la ligne pour un paysagiste, un élagueur ou un jardinier ; un compte qui n'a pas répondu la garde. Sa planche est publiée (« LE MÉTIER DE L'ENTREPRISE », plus bas) ; le code se fait sur cette branche après son accord |
 | à lui, à confirmer | la goutte paraît désormais en saison pour un hivernage **jamais demandé** (sa fiche pose alors « Vous faites son hivernage ? ») ; le 6 novembre, elle ne venait qu'avec les deux « Oui » |
 | à lui, s'il le veut | une facture qui écrit « arrosage automatique » compte-t-elle comme le devis accepté ? Aujourd'hui elle ne fait que poser la question (sa « B » du 6 novembre) |
 | à lui, s'il le veut | un rappel sur l'accueil au 1er novembre (« N arrosages à hiverner ») : aujourd'hui, la proposition vit dans Vos clients et sur la fiche ; il se dessine d'abord |
 | limites connues | un devis qui pose un réseau sans écrire « arrosage automatique » (« 9 turbines ») garde la question ; la porte plus visible, « la B » de sa planche (`appli/soignee/porte-de-l-hivernage.html`), est codée |
 | vu en passant, rouge préexistant | `test-fiche-client-e2e`, « un nom de la liste ouvre sa fiche », rougit une fois sur deux à trois, **sur `main` propre aussi** (`04efa5e`, 1 sur 3, même message). Diagnostic posé le 26 décembre : à l'instant où l'écran d'attente part (`attendreLEcranAvecLAdresse`, `scripts/e2e-browser.ts`), le `<main>` du cadre (`CadreApplication.tsx`) est VIDE, ni attente ni fiche, et la fiche est là deux secondes plus tard. Pas reproduit en 20 essais hors de la suite (serveur de production, même geste). À trancher dans son lot : un écran blanc réel entre deux écrans, ou une attente du banc incomplète |
 | vu en passant, hors lot | enregistrer ses coordonnées range à part la civilité d'un nom qui la portait (« M. Faucher » du jeu de démo) : le titre de la fiche dit ensuite « Faucher » (`src/app/clients/[id]/page.tsx:231` affiche `nom` seul). Voulu ou non : pas vérifié |
+
+## ⏳ LE MÉTIER DE L'ENTREPRISE (27 décembre 2026) : PLANCHE PUBLIÉE ; À LUI DE CHOISIR
+
+- Sa réponse : *« Faut la resserve au paysagiste et Elageur mais comment faire ? »*, puis *« Oui pour le jardinier 2 oui »*. Sa planche : `appli/soignee/metier-de-l-entreprise.html`. Le détail : `docs/lot-planche-metier-de-l-entreprise.md`.
+- À lui : la planche telle quelle, ou ce qu'il faut changer (les mots, la place de la question).
+- Puis le code, sur la branche `claude/laughing-gauss-tl77wv` (où vit la ligne « Ajouter son hivernage ») : une colonne neuve sur les entreprises, vide pour les comptes d'aujourd'hui ; une règle pure ; la question de la création du compte ; les cases de Mon entreprise. Une seule batterie pour les trois lots (le devis accepté, la porte, le métier).
+
+## ⏳ LA TVA D'UNE VENTE DE BIENS (27 décembre 2026) : PLANCHE PUBLIÉE ; À LUI DE CHOISIR
+
+- La trouvaille 8 de la revue du lot « Ce que vous facturez » : la TVA d'une vente de biens est due le mois de la facture, ou de l'acompte payé avant (CGI, art. 269, 2-a), jamais au paiement. Sa planche : `appli/soignee/tva-d-une-vente.html`. Le détail : `docs/lot-planche-tva-d-une-vente.md`.
+- À lui : A (une seule ligne, cochée, recommandée) ou B (plus de question) chez qui répond « Des ventes de biens » ; chez qui fait « Les deux », le titre « Je reverse la TVA de mes prestations ». Avec sa comptable : une facture « Les deux » comptée comme des prestations.
+- Puis le code, après le lot « Ce que vous facturez » (branche `claude/relaxed-noether-61oz7k`) : une règle pure du mois où la TVA d'une facture est due, selon sa catégorie, lue par le relevé, la plage dorée et le dossier comptable.
 
 ## ⏳ LES PRIX D'UN FOURNISSEUR : SCANNER, IMPORTER, CHANGER, RETIRER PLUSIEURS, AUGMENTER (26 décembre 2026) : PLANCHE PUBLIÉE ; À LUI DE CHOISIR
 
@@ -33,25 +45,34 @@ Trié le 26 décembre 2026 (`docs/lot-tri-du-todo.md`) : 410 entrées en sont so
 | `CHANGELOG.md` | deux en-têtes pour le 30 novembre 2026 (lignes 423 et 433) et deux pour le 5 novembre (751 et 770), contre la règle d'un seul par date (`CLAUDE.md` §2) |
 | renvois sans cible | six commentaires de `src/` citent une section que le tri a retirée : `src/app/api/mes-donnees/route.ts:13` (§0, le sujet est `ARCHITECTURE.md` §25), `src/server/import/lire-fichier-tarifs.ts:60` (§0 sexies, §31), `src/app/api/factures/[id]/pdf/route.ts:18` et `src/app/chantiers/[id]/facture/TransmettreLaFacture.tsx:17` et `:32` (§8, §73), `src/app/chantiers/[id]/informations/InformationsClient.tsx:154` (§7, `docs/maquettes/13-le-fil-quatre-couleurs.html`). Leur texte reste lisible (la ligne de tête) ; les repointer au prochain lot qui ouvre ces fichiers : seuls, ces six commentaires font un lot de niveau 3 (`npm run niveau`, mesuré le 26 décembre : « une route d'API » pour `mes-donnees`, « l'argent » pour la facture) |
 
-## ⏳ CE QUE VOUS FACTUREZ, ET LES MOTS DU DEVIS (26 décembre 2026) : PLANCHES PUBLIÉES ; À LUI DE CHOISIR
+## ⏳ UNE ENTREPRISE À L'ÉTRANGER (27 décembre 2026) : PLANCHE PUBLIÉE ; À LUI DE CHOISIR
+
+- Sa réponse : *« Je peux avoir des clients d'entreprise à l'étranger, oui. C'est hyper rare, mais ça peut arriver. »* Sa planche : `appli/soignee/entreprise-a-l-etranger.html`. Le détail : `docs/lot-planche-entreprise-a-l-etranger.md`.
+- À lui : A (une case « À l'étranger » sous les numéros) ou B (deux pastilles sous la civilité).
+- Puis, dans le lot du cadre de facturation : la fiche le retient ; une entreprise à l'étranger n'a ni case SIRET, ni SIRET exigé, ni passage par la plateforme (sans quoi l'annuaire la refuserait faute de SIRET, sur la branche `claude/relaxed-noether-61oz7k`). Son e-reporting, au 1er septembre 2027 : avec la liaison de la plateforme.
+
+## ⏳ CE QUE VOUS FACTUREZ, ET LES MOTS DU DEVIS (26 décembre 2026) : SES CHOIX DU 27 DÉCEMBRE ; À CODER
 
 - Ses planches : `appli/soignee/ce-que-vous-facturez.html` et `appli/soignee/les-mots-du-devis.html`. Le détail : `docs/lot-planche-ce-que-vous-facturez.md`.
-- À lui : « Vous facturez » A ou B ; « Les deux » A ou B ; le papier ; la facture d'entreprise sans SIRET arrêtée dès aujourd'hui ou au 1er septembre 2027 ; les mots du devis.
+- Ses choix du 27 décembre 2026 : « Vous facturez » B ; « Les deux » A ; le papier proposé ; le SIRET d'une entreprise exigé (reste à lui : dès aujourd'hui ou au 1er septembre 2027) ; les mots du devis comme la facture.
 - Puis le lot de code : le réglage, la question sur la facture, le code du cadre de facturation (BT-23) dans la Factur-X, les mentions du papier, et la TVA d'une vente de biens exigible à la livraison.
 
-## ⏳ REPRENDRE SON DEVIS : TOUTES SES PHRASES EN COULEUR, ET SA FORME EN TABLEAU (26 décembre 2026) : PLANCHE PUBLIÉE ; À LUI DE CHOISIR
+## ⏳ REPRENDRE SON DEVIS : TOUTES SES PHRASES EN COULEUR, ET SA FORME EN TABLEAU (26 décembre 2026) : PLANCHE FINIE ; À LUI DE LA VALIDER
 
 - Sa planche : `appli/soignee/reprendre-son-devis.html`. Le détail, le verdict et ce que le code devra trancher : `docs/lot-planche-reprendre-son-devis.md`.
 - La racine : la lecture ne rend qu'une phrase, le `pied`, qui tombe dans « Notes / conditions » (`src/lib/conditions-documents.ts:271`) ; un seul texte posé, tenu dans l'en-tête (`bornerTexte`, `src/lib/places-du-papier.ts:957`).
-- Sa question du 26 décembre au soir : une page comme Word, faisable ? Oui à trois conditions (le modèle sans données, des textes fixes et des champs, l'éditeur avant la lecture) : `docs/lot-planche-reprendre-son-devis.md`, « Sa question suivante ». Puis sa décision : un tableau prêt dans l'appli, seules les mesures se règlent ; « Son tableau » refait ainsi.
-- À lui : le tableau en cases refait, puis le go du code ; « virement, chèque, espèces » choisi par lui avant, ou dit par la lecture sans le lire (son devis Aqua n'en nomme aucun).
-- Puis deux lots de code : la forme Cause (la lecture rend toutes les phrases, plusieurs textes posés avec leur ancre, la phrase posée n'est plus recopiée dans les notes, pas de fond quand la photo n'en a pas), puis le tableau en cases de l'appli, ses trois parties à ses mesures (une seconde mise en page dans `src/server/pdf/document-commun.ts`).
+- Ses décisions : un tableau prêt dans l'appli (26 décembre) ; puis ses colonnes lues sur son devis, tout intitulé réécrivable, chaque phrase gardée ou retirée (27 décembre). « Virement, chèque, espèces » était son réglage.
+- Ses remarques suivantes du 27 décembre, dans la planche : la référence par ligne (donnée neuve, copiée du prix fournisseur), la poignée qui agrandit logo et phrases, la case TVA par taux gardée et supprimable.
+- À lui : valider la planche finie (le code attend, sa consigne du 27 décembre) ; les colonnes que l'appli n'a pas (Remise, Référence, Code) gardées vides ou retirées d'office.
+- Puis deux lots de code : la forme Cause (la lecture rend toutes les phrases, plusieurs textes posés, la phrase posée n'est plus recopiée dans les notes, pas de fond quand la photo n'en a pas), puis le tableau en cases (la lecture rend les colonnes, une règle pure les range, la référence sur la ligne, la case TVA par taux, le réglage de la forme et des mesures, une seconde mise en page dans `src/server/pdf/document-commun.ts`).
 
-## ⏳ TVA COLLECTÉE : UNE LIGNE PAR FACTURE, LA FACTURE OUVERTE SURLIGNÉE (26 décembre 2026) : PLANCHE PUBLIÉE ; À LUI DE CHOISIR
+## ⏳ TVA COLLECTÉE : UNE LIGNE PAR FACTURE, LA FACTURE OUVERTE SURLIGNÉE (26 décembre 2026) : SUR `main`, BATTERIE COMMUNE ; L'ACOMPTE À LUI, AVEC SA COMPTABLE ; LES ACOMPTES À PART EN PLANCHE
 
-- Sa planche : `appli/soignee/tva-collectee-par-facture.html`. Le détail, le verdict et ce que le code devra trancher : `docs/lot-planche-tva-collectee-par-facture.md`.
-- À lui : A (recommandée) ou B ; le surlignage tel que dessiné ; la liste par règlement de Ma TVA (`src/app/termines/tva/page.tsx:382`) passée par facture ou retirée.
-- Puis le lot de code : le regroupement par pièce dans `src/lib/tva-par-taux.ts`, une rangée par pièce dans `TableauCalculette`, le surlignage dans la visionneuse, les suites base et navigateur.
+- Sa planche : `appli/soignee/tva-collectee-par-facture.html`, la A (« Ok pour la A »). Le détail du code : `docs/lot-tva-collectee-par-facture.md` ; celui de la planche : `docs/lot-planche-tva-collectee-par-facture.md`.
+- ~~À lui : A ou B ; le surlignage ; la liste par règlement de Ma TVA.~~ Fait : la A, le surlignage tel que dessiné, et la liste « Vos factures » de Ma TVA passée par facture, comme la planche l'annonçait.
+- ~~Niveau 3 : `npm run verifier:avant-livraison` sur son « oui », puis `main`.~~ Fait : batterie commune avec la sauvegarde sans audio (27 décembre 2026), `docs/lot-tva-collectee-par-facture.md`, « Les contrôles ».
+- À lui, avec sa comptable (la question 15 de `appli/soignee/questions-au-comptable.html`, ajoutée le 27 décembre 2026) : un acompte sur une facture à plusieurs taux reste réparti au prorata (`partsDesReglements`, `src/lib/exigibilite-tva.ts`) ; s'il paie une partie précise des travaux, il faudrait un réglage par devis.
+- À lui (27 décembre 2026) : la planche `appli/soignee/tva-acomptes-a-part.html` ; « Les acomptes » (aujourd'hui ou à part) et « Une facture à deux taux » (aujourd'hui, A ou B). Le calcul ne bouge pas : la TVA d'un acompte est due le mois où il est reçu. Le détail : `docs/lot-planche-tva-acomptes-a-part.md`.
 
 ## ⏳ DU, AU : UN SEUL CALENDRIER, PLUSIEURS PÉRIODES D'UN COUP (25 décembre 2026) : SUR `main`, BATTERIE COMMUNE ; À LUI DE DIRE POUR LA SUITE
 

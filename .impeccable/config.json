@@ -1092,6 +1092,42 @@
         ],
         "createdAt": "2026-12-05T22:23:53.249Z",
         "reason": "agent: le crème est la charte de Cause et une couleur qu'il a demandée nommément"
+      },
+      {
+        "rule": "undersized-ui-text",
+        "value": "*",
+        "files": [
+          "appli/scripts/reprendre-son-devis/devis-en-cases.html"
+        ],
+        "createdAt": "2026-12-27T00:02:22.819Z",
+        "reason": "Agent: page A4 inventée, dessinée à taille papier pour être photographiée dans la planche, jamais lue à l écran"
+      },
+      {
+        "rule": "undersized-ui-text",
+        "value": "*",
+        "files": [
+          "appli/scripts/reprendre-son-devis/devis-sans-cases.html"
+        ],
+        "createdAt": "2026-12-27T00:02:22.838Z",
+        "reason": "Agent: page A4 inventée, dessinée à taille papier pour être photographiée dans la planche, jamais lue à l écran"
+      },
+      {
+        "rule": "overused-font",
+        "value": "arial",
+        "files": [
+          "appli/scripts/reprendre-son-devis/devis-en-cases.html"
+        ],
+        "createdAt": "2026-12-27T08:52:35.000Z",
+        "reason": "Agent: page A4 inventée qui imite un devis papier de fournisseur, tapé en Arial comme l'original ; photographiée pour la planche, jamais une interface"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "appli/scripts/reprendre-son-devis/devis-sans-cases.html"
+        ],
+        "createdAt": "2026-12-27T08:52:35.000Z",
+        "reason": "Agent: page A4 inventée, totaux et phrase posés à filets comme sur un devis papier ; photographiée pour la planche, jamais une interface"
       }
     ]
   }

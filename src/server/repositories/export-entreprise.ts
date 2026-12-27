@@ -805,7 +805,9 @@ export async function exporterEntreprise(
       d ? (typeof d === "string" ? d.slice(0, 10) : jourIso(d)) : null;
 
     for (const p of lesPhotos) ajouter(p.storageKey, "photo", p.chantierId, null, jourDe(p.createdAt));
-    for (const n of lesNotes) ajouter(n.storageKey, "note-vocale", n.chantierId, null, jourDe(n.createdAt));
+    // Aucun audio de dictée ne part, transcrit ou non : sa décision du
+    // 26 décembre 2026 (« toutes les audio sans exception »). Ses mots, quand
+    // il y en a, partent dans `notes_vocales`.
     for (const d of lesDevis)
       ajouter(
         d.pdfStorageKey,

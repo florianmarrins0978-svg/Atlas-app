@@ -874,12 +874,12 @@ une dispense périmée couvre la prochaine omission.
 disque et la donne à `unzip`. Un décalage d'un octet, un CRC faux, un catalogue
 mal placé s'y voient — et ne se verraient nulle part ailleurs.
 
-**3. Un fichier absent n'interrompt pas la sauvegarde.** L'audio est purgé après
-transcription (`docs/RGPD.md` §4) : l'absence est le cas *normal*. Faire échouer
-l'export dessus reviendrait à interdire toute sauvegarde à qui a laissé tourner
-la purge une fois. `fichiers-absents.txt` liste ce qui manque **et dit lequel
-des deux cas s'applique** — une photo absente, elle, signale un espace de
-travail supprimé puis recréé.
+**3. Un fichier absent n'interrompt pas la sauvegarde.** Faire échouer l'export
+dessus interdirait toute sauvegarde à qui a chargé le jeu de démonstration, dont
+les photos n'ont pas de fichier. `fichiers-absents.txt` liste ce qui manque : sur
+ses propres chantiers, un espace de travail supprimé puis recréé. Aucun audio de
+dictée ne part, transcrite ou non (sa décision du 26 décembre 2026) : ses mots,
+quand il y en a, sont dans `notes_vocales`.
 
 ### Un lien, pas une action serveur
 
@@ -28716,7 +28716,7 @@ fichier à **la même route qu'avant** et le peint page par page avec pdf.js
 
 | | |
 |---|---|
-| `src/lib/visionneuse-pdf.ts` | l'adresse dans les deux sens : `adresseDeLaVisionneuse(fichier, titre)` pour un écran, `fichierAccepteParLaVisionneuse` pour la page |
+| `src/lib/visionneuse-pdf.ts` | l'adresse dans les deux sens : `adresseDeLaVisionneuse(fichier, titre, options)` pour un écran (`surligner`, des libellés du papier à surligner et une note, §772), `fichierAccepteParLaVisionneuse` pour la page |
 | ce qu'elle accepte | une adresse de CE site, qui se termine par `/pdf` — ni `https://…`, ni `//…`, ni `..` : le paramètre arrive de l'adresse, donc de n'importe qui, et une adresse étrangère ferait charger un document d'ailleurs sous l'en-tête d'Atlas |
 | le fil de travail de pdf.js | l'entrée `webpack.mjs` de `pdfjs-dist`, qui le branche par `new URL(…, import.meta.url)` — pas une copie dans `public/`, que pdf.js refuserait dès que sa version ne serait plus la sienne |
 | la bibliothèque | chargée **à l'appui** (`import()` dans l'effet), jamais avec l'écran qui porte le lien |
@@ -33439,7 +33439,7 @@ faudrait savoir c'est une TVA à combien »*.
 | Décision | Pourquoi |
 |---|---|
 | une part par TAUX, lue sur les lignes de la facture (`categoriesDeLaFacture`, le calcul de l'émission) | `LigneReleveTva.tauxTva` vaut TVA ÷ HT de la facture entière : 18 % sur 400 € à 20 % et 100 € à 10 %. Un taux qui n'existe pas ne se vérifie pas |
-| la ligne du relevé se RÉPARTIT, elle ne se recalcule pas (`ventilerParTaux`) | le montant au prorata du TTC de chaque taux, la TVA au prorata de la TVA de chaque taux, le centime restant au plus gros : la somme retombe sur `entreesDuReleve`, donc sur Ma TVA |
+| la pièce se RÉPARTIT, elle ne se recalcule pas (`ventilerParTaux`) ; depuis le 26 décembre 2026, une pièce par facture (§772) | le montant au prorata du TTC de chaque taux, la TVA au prorata de la TVA de chaque taux, le centime restant au plus gros : la somme retombe sur `entreesDuReleve`, donc sur Ma TVA |
 | un règlement se répartit sur la facture APRÈS ses avoirs (`retirerLesAvoirs`) ; une ligne d'avoir aux débits, sur les lignes de L'AVOIR | un avoir sur la ligne à 10 % ne laisse plus croire que le client paie du 10 % |
 | le total de TVA vient de Ma TVA (`tvaDeLaPeriode`, §766), pas d'une addition de la page | un seul chiffre pour une seule question (`CLAUDE.md` §3) |
 | achat sans total ni taux : « non noté », et le total payé ne compte que ce qui est noté | un zéro silencieux rendrait un total juste à la calculette et faux sur les tickets |
@@ -45070,24 +45070,43 @@ Contrôles : `test-feuille-main-oeuvre.ts` (la règle, ses cinq cas), `test-main
 - **Le déploiement pousse l'image de la copie à côté de celle de l'appli** (travail `sauvegarde` de `deployer-scaleway.yml`, qui n'attend que la construction), et ne bascule son conteneur que si `SCW_CONTENEUR_SAUVEGARDE` est posée. Une image de copie qui ne se construit pas ne retient pas la mise en ligne, et un déploiement de l'appli refusé ne prive pas la copie de son image.
 - Éprouvé par `scripts/test-copie-horaire-db.ts` (base à la Scaleway migrée par le vrai migrateur, jeu de démonstration, vrai serveur, faux compartiment), `scripts/test-guetter-sauvegarde.ts` et `scripts/test-image-complete.ts`. Ses gestes de branchement : `docs/scaleway-a-transmettre.md`, partie D bis.
 
-## §772 : Le devis accepté qui dit « arrosage automatique »
+## §772 : TVA collectée, une ligne par facture, et la facture qui s'ouvre surlignée
+
+**Sa capture du 26 décembre 2026** : *« c'est hyper brouillon »*, une facture
+payée en trois fois revenait trois fois sur « TVA collectée », chaque règlement
+coupé en une rangée par taux. Puis : *« ça ouvre du coup la facture avec la
+ligne surlignée de ce qui correspond à l'encaissé et à la TVA »*. Planche
+`appli/soignee/tva-collectee-par-facture.html`, la A.
+
+| Décision | Pourquoi |
+|---|---|
+| une pièce par facture (`regrouperParPiece`, `src/lib/tva-par-taux.ts`) ; un avoir sous son numéro, un acompte sur devis sous son devis | la pièce qu'un contrôle demanderait ; le relevé, ses lignes et son total ne bougent pas |
+| chaque ligne apporte sa part de chaque taux au prorata de SES catégories, sans arrondi ; la pièce s'arrondit une fois | additionner des parts arrondies laissait un centime d'écart avec le papier ; additionner les catégories pesait un petit règlement comme la facture entière |
+| `piecesDuReleve` prend le relevé de `tvaDeLaPeriode` | « TVA collectée » et la liste de Ma TVA montrent les mêmes pièces, et le relevé ne se lit qu'une fois |
+| la place des rangées se lit dans le PDF servi (`bandesDeLaPage`), jamais dans un calcul refait | une facture archivée garde sa mise en page ; les libellés sont écrits une fois (`libelleDeLaTva`, `LIBELLE_TOTAL_TTC`, `LIBELLE_TOTAL_A_PAYER`), pour le papier et pour la recherche |
+| un libellé se lit sur la rangée, morceau après morceau, sans les blancs | sous Cousine, pdf.js rend « TVA 20 % » en trois morceaux ; un écart plus large qu'une lettre arrête la lecture |
+| le total se cherche sous ses deux noms | le papier prend le régime de l'entreprise au jour où il se compose : une facture archivée a pu sortir sous l'autre |
+| payée en partie, seule la TVA se surligne, et une note dit l'encaissé (« Encaissé en décembre : 529,35 € sur 1 074,00 € ») | le Total TTC n'est pas ce qui est entré ; « Encaissé », le mot de la colonne |
+| rien de trouvé sur le papier se dit à l'écran (`rien-a-surligner`) | une facture sous d'autres libellés s'ouvrirait blanche, sans un mot |
+
+## §773 : Le devis accepté qui dit « arrosage automatique »
 
 *Sa demande du 26 décembre 2026 : « lorsque je rédige un devis avec un arrosage automatique et que ce devis est accepté, qu'automatiquement tu enregistres que c'est un client qui a un arrosage automatique et donc potentiellement un hivernage, et que l'application me le propose d'elle-même en temps et en heure. » Elle amende §561.*
 
 | Décision | Pourquoi |
 |---|---|
-| **la pièce est la mémoire** : rien ne se recopie sur le client à l'acceptation ; `sonArrosage` (`src/lib/hivernage.ts`) lit les devis acceptés (lignes et titre) avec ses réponses. *Amendé le même jour (§773) : son « Oui » à l'hivernage dit aussi l'arrosage, qui tient alors sans le devis.* | l'acceptation s'écrit par plusieurs chemins (le lien, ses trois branches, le papier) et se défait (`defaireLAcceptation`) ; une copie aurait demandé un crochet par chemin, un retrait à la défaite, et n'aurait rien dit des devis déjà acceptés |
+| **la pièce est la mémoire** : rien ne se recopie sur le client à l'acceptation ; `sonArrosage` (`src/lib/hivernage.ts`) lit les devis acceptés (lignes et titre) avec ses réponses. *Amendé le même jour (§774) : son « Oui » à l'hivernage dit aussi l'arrosage, qui tient alors sans le devis.* | l'acceptation s'écrit par plusieurs chemins (le lien, ses trois branches, le papier) et se défait (`defaireLAcceptation`) ; une copie aurait demandé un crochet par chemin, un retrait à la défaite, et n'aurait rien dit des devis déjà acceptés |
 | deux degrés de texte, une seule fonction (`ceQueDitLeTexte`) : « arrosage automatique » (casse, accents, pluriel, trait d'union ignorés) nomme le réseau ; « arrosage » seul ne fait que poser la question | « arrosage de reprise » n'est pas un réseau ; « turbines » ou « électrovannes » ne sont pas lus, ce serait deviner |
 | **seul le devis accepté répond à sa place** ; une facture, même « arrosage automatique », ne fait que poser la question | sa « B » du 6 novembre (§561), que sa demande ne change pas |
 | sa réponse se date (`clients.arrosage_repondu_le`, migration 0260) ; une pièce strictement plus tardive passe devant, le même jour sa réponse garde le dernier mot | un « Non » donné à une facture d'« arrosage de reprise » ne doit pas cacher le réseau posé l'année d'après ; un « Non » donné après le devis doit tenir |
 | ses réponses d'avant reçoivent le jour où 0260 passe, un **plafond** vrai, jamais un jour supposé ; boucle par entreprise sous FORCE RLS | « Non » ne se redemande pas : sans jour, un client répondu « Non » en novembre ne se serait jamais vu proposer le réseau qu'on lui pose ensuite |
-| une case des coordonnées n'est envoyée que si on l'a touchée (`SesCoordonnees.tsx`) ; chaque écriture date donc une vraie réponse (`saReponseSurLArrosage`, devenue `ceQueSesReponsesEcrivent` au §773) | la case de l'arrosage se coche d'elle-même pour un devis accepté ; renvoyée telle quelle, corriger un téléphone l'écrivait comme sa réponse, et une acceptation défaite ne l'aurait plus retirée |
+| une case des coordonnées n'est envoyée que si on l'a touchée (`SesCoordonnees.tsx`) ; chaque écriture date donc une vraie réponse (`saReponseSurLArrosage`, devenue `ceQueSesReponsesEcrivent` au §774) | la case de l'arrosage se coche d'elle-même pour un devis accepté ; renvoyée telle quelle, corriger un téléphone l'écrivait comme sa réponse, et une acceptation défaite ne l'aurait plus retirée |
 | **en saison, l'hivernage jamais demandé se propose aussi** : la goutte paraît, la fiche pose « Vous faites son hivernage ? » ; « Non » la retire | « en temps et en heure » : un devis accepté en mai ne doit pas attendre qu'il pense à ouvrir la fiche en novembre |
 | la fiche et Vos clients lisent les mêmes morceaux : ses réponses (`SES_REPONSES`) et ses pièces (`lireLesPiecesQuiParlent`, `src/server/repositories/hivernage.ts`) ; la liste ne lit que celles qui répondent (`PIECES_QUI_REPONDENT`, `src/lib/hivernage.ts`, que `sonArrosage` pèse aussi), en un aller ; la case des coordonnées montre `sonArrosage` | la goutte dépend maintenant des devis : la liste, qui ne lisait que les colonnes du client, aurait contredit la fiche ; et lire pour elle toutes les lignes de factures, ses contrats et ses hivernages posés coûtait sept allers vers la base sur l'écran dont il a dit la lenteur le 24 décembre (§768) |
 
 Contrôles : `test-hivernage.ts` (la règle pure), `test-hivernage-db.ts` (sous `atlas_app` : le lien, le papier, l'acceptation défaite, le titre, la réponse datée, l'autre entreprise), `test-migration-0260-base-habitee.ts` (le plafond, sous FORCE RLS), `test-hivernage-devis-accepte-e2e.ts` (son geste : le client signe sur son lien, la fiche, les coordonnées, Vos clients).
 
-## §773 : La porte de son hivernage, sous son téléphone
+## §774 : La porte de son hivernage, sous son téléphone
 
 *Sa demande du 26 décembre 2026 : « Il faut savoir qu'il faut cliquer sur modifier les coordonnées pour ensuite ajouter le contrat d'hivernage. Est-ce qu'on peut pas faire une porte plus simple, plus visible? » Sa réponse devant la planche (`appli/soignee/porte-de-l-hivernage.html`) : « La B ». Elle amende §561 et §772.*
 
