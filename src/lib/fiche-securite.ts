@@ -56,7 +56,7 @@ import { estUnIdentifiant } from "./identifiant";
 import { signatureAuDoigtValable } from "./signature-au-doigt";
 import { filtrerClientsParNom, normaliserPourRecherche } from "./recherche-client";
 import { dansLaPeriode } from "./periode";
-import { croquisRecu, croquisVide, manquesDuCroquis, type Croquis } from "./croquis-securite";
+import { croquisRecu, croquisVide, estUnArbre, manquesDuCroquis, type Croquis } from "./croquis-securite";
 
 /** La réponse « j'ai regardé, il n'y a rien » : elle se coche seule, et décoche le reste de sa famille. */
 export const RIEN_A_SIGNALER = "Rien à signaler";
@@ -662,6 +662,15 @@ export function ecritureRecue(brut: unknown): { ok: true; ecriture: EcritureDeLa
 export function coches(contenu: ContenuFiche, famille: Famille): readonly string[] {
   return contenu.coches[famille] ?? [];
 }
+/**
+ * Une vraie case cochée dans la famille, autre qu'une réponse « rien »
+ * (`REPONSES_VIDES`) : ce qui compte pour les travaux et le matériel du minimum
+ * légal, et ce qui ouvre les mesures d'un risque à l'écran. Une seule écriture :
+ * l'écran en tenait une copie, avec deux des trois réponses vides en dur.
+ */
+export function aUneVraieCase(contenu: ContenuFiche, famille: Famille): boolean {
+  return coches(contenu, famille).some((x) => !REPONSES_VIDES.includes(x));
+}
 export function estCoche(contenu: ContenuFiche, famille: Famille, libelle: string): boolean {
   return coches(contenu, famille).includes(libelle);
 }
@@ -794,6 +803,49 @@ export function appliquerLaMemoire(contenu: ContenuFiche, memoire: MemoireDesFic
   };
 }
 
+/**
+ * « Les numéros des arbres sont ceux des arbres dangereux » ne se dit qu'avec
+ * les deux : des arbres dangereux décrits, et des arbres sur le croquis. L'écran
+ * le décidait ainsi, le PDF l'imprimait sous toute légende, même sur une fiche
+ * qui répondait « Non » aux arbres dangereux.
+ */
+export function numerosDesArbresALire(contenu: ContenuFiche): boolean {
+  return contenu.arbresDangereux === "oui" && contenu.arbres.length > 0 && contenu.croquis.marques.some(estUnArbre);
+}
+
+/**
+ * **CE QU'ATLAS SAIT DÉJÀ, POSÉ SUR UNE FICHE NEUVE ; JAMAIS SUR UNE FICHE
+ * COMMENCÉE.** La règle vivait dans l'écran (`FormulaireFicheDeSecurite.tsx`),
+ * contre `CLAUDE.md` §3 ; elle descend ici telle quelle (26 décembre 2026).
+ * Le signataire se propose même sur une fiche commencée : celles d'avant le
+ * 22 septembre 2026 ne l'ont pas dans leur contenu, et l'écran le proposait.
+ */
+export function preremplirLaFiche(
+  fiche: { contenu: ContenuFiche; etapeVue: number; signeeLe: Date | null },
+  contexte: {
+    patron: { nom: string | null; prenom: string | null };
+    entreprise: { telephone: string | null };
+    equipes: readonly string[];
+    client: object | null;
+  }
+): ContenuFiche {
+  const signataire = fiche.contenu.signataire || `${contexte.patron.prenom ?? ""} ${contexte.patron.nom ?? ""}`.trim();
+  if (fiche.etapeVue > 0 || fiche.signeeLe) return { ...fiche.contenu, signataire };
+  return {
+    ...fiche.contenu,
+    signataire,
+    telephoneIncident: fiche.contenu.telephoneIncident || contexte.entreprise.telephone || "",
+    responsableNom: fiche.contenu.responsableNom || contexte.patron.nom || "",
+    responsablePrenom: fiche.contenu.responsablePrenom || contexte.patron.prenom || "",
+    responsableTel: fiche.contenu.responsableTel || contexte.entreprise.telephone || "",
+    nombreDeTravailleurs: Math.max(1, contexte.equipes.length, fiche.contenu.nombreDeTravailleurs),
+    equipe: fiche.contenu.equipe.length
+      ? fiche.contenu.equipe
+      : signataire ? [{ nom: signataire, present: true, formations: [], sst: "", gsa: "" }] : [],
+    donneur: fiche.contenu.donneur ?? (contexte.client ? "client" : null),
+  };
+}
+
 /** Un élément que la loi exige et qui manque : ce que c'est, ce qu'il faut faire, et où. */
 export type Manque = { quoi: string; faire: string; etape: number; bloc: string };
 
@@ -823,6 +875,102 @@ export function minimumLegal(contenu: ContenuFiche, chantier: ChantierDeLaFiche)
 /** Ce que la fiche lit du chantier : il peut porter le lieu et les dates à sa place. */
 export type ChantierDeLaFiche = { adresse: string | null; datePlanifiee: string | null };
 
+/**
+ * **CE QUE LA FICHE IMPRIME DU CHANTIER, ARRÊTÉ À SA SIGNATURE.** Sa règle du
+ * 26 décembre 2026 : *« une fiche qui est signée, arrêtée, on ne peut pas
+ * modifier les informations »*. Le PDF relisait le chantier du jour : déplacé
+ * au planning, renommé, réadressé, un devis refait, un client renommé, et la
+ * fiche signée disait autre chose que ce qui avait été signé.
+ */
+export type CeQueLaFicheDit = ChantierDeLaFiche & {
+  chantierNom: string;
+  numeroDevis: string | null;
+  entrepriseNom: string;
+  clientNom: string | null;
+};
+
+/**
+ * Écrit par la signature, qui le lit dans la même transaction
+ * (`signerLaFiche`), effacé par « Modifier » (`rouvrirLaFiche`), gardé en base
+ * (`fiches_securite.chantier_signe`, migration 0266).
+ *
+ * `arreteLe` dit quand il a été lu : le jour de la signature, ou celui de la
+ * migration pour une fiche signée avant elle, dont personne ne sait ce que le
+ * chantier disait à sa signature. Il lie aussi l'arrêt à SA signature : le code
+ * d'avant la 0266, qui tourne encore pendant son déploiement, signe et
+ * « Modifie » sans toucher à la colonne (`ceQueDitLaFiche`).
+ */
+export type ChantierSigne = CeQueLaFicheDit & { arreteLe: string };
+
+/** Ce que le contexte d'un chantier donne à imprimer sur sa fiche. */
+type ChantierLu = ChantierDeLaFiche & {
+  chantierNom: string;
+  numeroDevis: string | null;
+  entreprise: { nom: string };
+  client: { nom: string; telephone: string | null } | null;
+};
+
+/** Le chantier du jour, tel que la fiche l'imprime : ce que la signature arrête. */
+export function ceQueLaFicheDitDuChantier(chantier: ChantierLu): CeQueLaFicheDit {
+  return {
+    chantierNom: chantier.chantierNom,
+    numeroDevis: chantier.numeroDevis,
+    adresse: chantier.adresse,
+    datePlanifiee: chantier.datePlanifiee,
+    entrepriseNom: chantier.entreprise.nom,
+    clientNom: chantier.client ? chantier.client.nom : null,
+  };
+}
+
+/**
+ * **Ce que la signature de la fiche a arrêté, ou `null`** : le chantier
+ * (`chantierSigne`, 0266) comme la carte (`carteSignee`, 0266). Un arrêt n'est
+ * celui de la signature que s'il est posé, la fiche signée, et pas plus ancien
+ * qu'elle : le code d'avant la 0266 re-signait après « Modifier » sans
+ * l'effacer, et la fiche se lit alors sur le jour, comme ce code l'imprimait.
+ */
+export function arretDeLaSignature<A extends { arreteLe: string }>(signeeLe: Date | null, arret: A | null): A | null {
+  if (!signeeLe || !arret || new Date(arret.arreteLe).getTime() < signeeLe.getTime()) return null;
+  return arret;
+}
+
+/**
+ * **LA SEULE RÈGLE : signée, la fiche dit ce que SA signature a arrêté ; sinon,
+ * le chantier du jour**, qu'elle suit jusqu'à sa signature. Le PDF, la liste de
+ * Paysage, l'écran de la fiche signée, son enregistrement final et l'assistant
+ * passent par elle, chacun avec les champs qu'il lit du jour.
+ */
+export function ceQueDitLaFiche<K extends keyof CeQueLaFicheDit>(
+  fiche: { signeeLe: Date | null; chantierSigne: ChantierSigne | null },
+  duJour: Pick<CeQueLaFicheDit, K>
+): Pick<CeQueLaFicheDit, K> {
+  const arrete = arretDeLaSignature(fiche.signeeLe, fiche.chantierSigne);
+  if (!arrete) return duJour;
+  return Object.fromEntries(Object.keys(duJour).map((cle) => [cle, arrete[cle as K]])) as Pick<CeQueLaFicheDit, K>;
+}
+
+/**
+ * Le contexte du chantier, tel que la fiche le dit (`ceQueDitLaFiche`) : signée,
+ * un chantier déplacé depuis ne lui fait pas refuser le minimum légal qu'elle
+ * avait à sa signature. Le téléphone du client et la position, qu'elle
+ * n'imprime pas, restent ceux du jour.
+ */
+export function contexteQueDitLaFiche<C extends ChantierLu>(
+  vivant: C,
+  fiche: { signeeLe: Date | null; chantierSigne: ChantierSigne | null }
+): C {
+  const dit = ceQueDitLaFiche(fiche, ceQueLaFicheDitDuChantier(vivant));
+  return {
+    ...vivant,
+    chantierNom: dit.chantierNom,
+    adresse: dit.adresse,
+    datePlanifiee: dit.datePlanifiee,
+    numeroDevis: dit.numeroDevis,
+    entreprise: { ...vivant.entreprise, nom: dit.entrepriseNom },
+    client: dit.clientNom === null ? null : { nom: dit.clientNom, telephone: vivant.client ? vivant.client.telephone : null },
+  };
+}
+
 /** Un point du minimum légal, rempli ou non. `faire` ne sert qu'à celui qui manque. */
 export type PointDuMinimum = Manque & { fait: boolean };
 
@@ -838,15 +986,14 @@ const repondu = (c: ContenuFiche, famille: Famille) => coches(c, famille).length
  */
 export function pointsDuMinimumLegal(contenu: ContenuFiche, chantier: ChantierDeLaFiche): PointDuMinimum[] {
   const c = contenu;
-  const n = (famille: Famille) => coches(c, famille).filter((x) => !REPONSES_VIDES.includes(x)).length;
   const croquis = manquesDuCroquis(c.croquis);
   const sansReponse = RISQUES_A_REGARDER.filter(([f]) => !repondu(c, f));
   const points: PointDuMinimum[] = [];
   if (!chantier.adresse) points.push({ quoi: "Le lieu", faire: "Relevez la position GPS : le chantier n’a pas d’adresse.", etape: 1, bloc: "lieu", fait: c.gps.trim() !== "" });
   points.push(
     { quoi: "Les dates", faire: "Posez le chantier au planning : la fiche reprend ses jours.", etape: 1, bloc: "lieu", fait: Boolean(chantier.datePlanifiee) },
-    { quoi: "Les travaux", faire: "Cochez au moins un type de travaux.", etape: 2, bloc: "travaux", fait: n("travaux") > 0 },
-    { quoi: "Le matériel", faire: "Cochez le matériel ou les moyens d’élévation utilisés.", etape: 2, bloc: "materiel", fait: n("elevation") + n("coupe") + n("autresMateriels") > 0 },
+    { quoi: "Les travaux", faire: "Cochez au moins un type de travaux.", etape: 2, bloc: "travaux", fait: aUneVraieCase(c, "travaux") },
+    { quoi: "Le matériel", faire: "Cochez le matériel ou les moyens d’élévation utilisés.", etape: 2, bloc: "materiel", fait: aUneVraieCase(c, "elevation") || aUneVraieCase(c, "coupe") || aUneVraieCase(c, "autresMateriels") },
     { quoi: "Le croquis", faire: `Posez sur le croquis : ${croquis.join(", ")}.`, etape: 3, bloc: "croquis", fait: croquis.length === 0 },
     { quoi: "La délimitation du chantier", faire: "Cochez comment le chantier est balisé.", etape: 3, bloc: "balisage", fait: repondu(c, "balisage") },
     {
@@ -973,19 +1120,20 @@ export function phraseDeGarde(signeeLe: Date, jourLong: (d: Date) => string): st
  *
  * La comparaison est celle de la recherche des clients (`filtrerClientsParNom`),
  * sur le client et sur le nom du chantier — une seule façon de chercher un nom
- * dans l'application (`CLAUDE.md` §3).
+ * dans l'application (`CLAUDE.md` §3). Une fiche signée porte les noms de sa
+ * signature : elle se cherche aussi sous ceux du jour (`nomsDuJour`).
  *
  * **Le jour aussi — sa demande du même soir :** *« rajoute le jour aussi en
  * filtre jour mois année »*. La période est donc `2026-09` (le mois) ou
  * `2026-09-22` (le jour), lue à l'heure du patron (`dansLaPeriode`).
  */
-export function fichesAMontrer<T extends { client: string; chantierNom: string; signeeLe: Date }>(
+export function fichesAMontrer<T extends { client: string; chantierNom: string; nomsDuJour: string | null; signeeLe: Date }>(
   fiches: readonly T[],
   choix: { periode: string; saisie: string }
 ): T[] {
   if (normaliserPourRecherche(choix.saisie)) {
     return filtrerClientsParNom(
-      fiches.map((f) => ({ nom: `${f.client} ${f.chantierNom}`, fiche: f })),
+      fiches.map((f) => ({ nom: [f.client, f.chantierNom, f.nomsDuJour].filter(Boolean).join(" "), fiche: f })),
       choix.saisie
     ).map((x) => x.fiche);
   }

@@ -20,6 +20,9 @@
  *   G. Une autre entreprise ne peut rien poser.
  *   H. Retiré du planning, le lien redevient celui d'avant.
  *   I. Une correction sur des jours posés ne porte aucun souhait de date.
+ *   J. Ses travaux à faire, écrits sur la feuille (sa règle du 26 décembre
+ *      2026) : sur sa fiche, à côté du devis, qui ne bouge pas.
+ *   K. Un travail refusé ne pose rien, et le lien reste ce qu'il était.
  *
  *   npx tsx scripts/test-pose-a-sa-place-db.ts   (sur atlas_test)
  */
@@ -32,6 +35,8 @@ import * as entreprisesRepo from "../src/server/repositories/entreprises";
 import * as chantiersRepo from "../src/server/repositories/chantiers";
 import * as clientsRepo from "../src/server/repositories/clients";
 import * as devisRepo from "../src/server/repositories/devis";
+import * as prixRepo from "../src/server/repositories/lignes-prix";
+import { TRAVAIL_MAX } from "../src/lib/taches-du-devis";
 import { creerEnvoi, enregistrerReponse, lireParJeton } from "../src/server/repositories/envois-devis";
 import { poserALaPlaceDuClient } from "../src/server/repositories/pose-a-sa-place";
 import { notificationsPatron } from "../src/server/repositories/envois-devis";
@@ -74,6 +79,7 @@ async function devisParti(ctx: Ctx, nom: string) {
   await clientsRepo.mettreAJourClient(ctx, client.id, { canalCommunication: "email" });
   const chantier = await chantiersRepo.creerChantier(ctx, { nom, clientId: client.id });
   await chantiersRepo.mettreAJourDureeEquipe(ctx, chantier.id, { dureePrevue: "2 jours" });
+  await prixRepo.ajouterLignePrix(ctx, chantier.id, "Taille de la haie de thuyas", "380.00");
   const devis = await devisRepo.getOuCreerDevisBrouillon(ctx, chantier.id);
   const envoi = await creerEnvoi(
     ctx,
@@ -99,7 +105,7 @@ async function main() {
   await test("A. signe sur son lien : posé, PAS accepté, et le lien montre les jours posés", async () => {
     const ctx = await contexte(`lien-${Date.now()}@t.test`);
     const c = await devisParti(ctx, "Taille de haie");
-    const r = await poserALaPlaceDuClient(ctx, c.chantierId, HORS_DELAI, { maniere: "lien" }, MARDI);
+    const r = await poserALaPlaceDuClient(ctx, c.chantierId, HORS_DELAI, { maniere: "lien" }, [], MARDI);
     assert.equal(r.succes, true, "La pose a été refusée.");
 
     const poses = await chantiersRepo.creneauxDunChantier(ctx, c.chantierId);
@@ -118,7 +124,7 @@ async function main() {
   await test("B. sa réponse ne déplace jamais le chantier, même si le formulaire poste un autre jour", async () => {
     const ctx = await contexte(`fixe-${Date.now()}@t.test`);
     const c = await devisParti(ctx, "Élagage");
-    await poserALaPlaceDuClient(ctx, c.chantierId, HORS_DELAI, { maniere: "lien" }, MARDI);
+    await poserALaPlaceDuClient(ctx, c.chantierId, HORS_DELAI, { maniere: "lien" }, [], MARDI);
     // Le patron décale le départ à l'après-midi : c'est SA place, demi-journée comprise.
     await chantiersRepo.deplacerChantier(ctx, c.chantierId, "apres_midi");
     const avant = cles(await chantiersRepo.creneauxDunChantier(ctx, c.chantierId));
@@ -141,7 +147,7 @@ async function main() {
   await test("C. sur le lien, les 14 jours de rétractation tiennent comme avant", async () => {
     const ctx = await contexte(`delai-${Date.now()}@t.test`);
     const c = await devisParti(ctx, "Tonte");
-    await poserALaPlaceDuClient(ctx, c.chantierId, DANS_LE_DELAI, { maniere: "lien" }, MARDI);
+    await poserALaPlaceDuClient(ctx, c.chantierId, DANS_LE_DELAI, { maniere: "lien" }, [], MARDI);
     const sans = await enregistrerReponse(c.jeton, { decision: "accepte", signature: SIGNATURE_ESSAI, dateRetenue: DANS_LE_DELAI }, MARDI);
     assert.deepEqual(sans, { succes: false, motif: "demarrage_non_demande" });
     const avec = await enregistrerReponse(
@@ -160,6 +166,7 @@ async function main() {
       c.chantierId,
       HORS_DELAI,
       { maniere: "papier", demarrageAnticipe: false },
+      [],
       MARDI
     );
     assert.equal(r.succes, true);
@@ -188,6 +195,7 @@ async function main() {
       c.chantierId,
       DANS_LE_DELAI,
       { maniere: "papier", demarrageAnticipe: false },
+      [],
       MARDI
     );
     assert.deepEqual(r, { succes: false, motif: "demarrage_non_demande" });
@@ -201,6 +209,7 @@ async function main() {
       c.chantierId,
       DANS_LE_DELAI,
       { maniere: "papier", demarrageAnticipe: true },
+      [],
       MARDI
     );
     assert.equal(ok.succes, true);
@@ -211,7 +220,7 @@ async function main() {
     const ctx = await contexte(`repondu-${Date.now()}@t.test`);
     const c = await devisParti(ctx, "Arrosage");
     await enregistrerReponse(c.jeton, { decision: "refuse" }, MARDI);
-    const r = await poserALaPlaceDuClient(ctx, c.chantierId, HORS_DELAI, { maniere: "lien" }, MARDI);
+    const r = await poserALaPlaceDuClient(ctx, c.chantierId, HORS_DELAI, { maniere: "lien" }, [], MARDI);
     assert.deepEqual(r, { succes: false, motif: "plus_en_attente" });
     assert.equal((await chantiersRepo.creneauxDunChantier(ctx, c.chantierId)).length, 0);
   });
@@ -220,7 +229,7 @@ async function main() {
     const ctx = await contexte(`proprio-${Date.now()}@t.test`);
     const autre = await contexte(`intrus-${Date.now()}@t.test`);
     const c = await devisParti(ctx, "Clôture");
-    const r = await poserALaPlaceDuClient(autre, c.chantierId, HORS_DELAI, { maniere: "papier", demarrageAnticipe: true }, MARDI);
+    const r = await poserALaPlaceDuClient(autre, c.chantierId, HORS_DELAI, { maniere: "papier", demarrageAnticipe: true }, [], MARDI);
     assert.deepEqual(r, { succes: false, motif: "plus_en_attente" });
     const e = await lireEnvoi(ctx, c.envoiId);
     assert.equal(e.reponse, null);
@@ -230,7 +239,7 @@ async function main() {
   await test("H. retiré du planning, le lien redevient celui d'avant", async () => {
     const ctx = await contexte(`retire-${Date.now()}@t.test`);
     const c = await devisParti(ctx, "Pelouse");
-    await poserALaPlaceDuClient(ctx, c.chantierId, HORS_DELAI, { maniere: "lien" }, MARDI);
+    await poserALaPlaceDuClient(ctx, c.chantierId, HORS_DELAI, { maniere: "lien" }, [], MARDI);
     await chantiersRepo.deplanifierChantier(ctx, c.chantierId);
     const lu = await lireParJeton(c.jeton, MARDI);
     assert.equal(lu?.joursFixes, null, "Le lien montre des jours qui ne sont plus posés.");
@@ -241,7 +250,7 @@ async function main() {
   await test("I. une correction sur des jours posés ne porte aucun souhait de date", async () => {
     const ctx = await contexte(`correction-${Date.now()}@t.test`);
     const c = await devisParti(ctx, "Massif");
-    await poserALaPlaceDuClient(ctx, c.chantierId, HORS_DELAI, { maniere: "lien" }, MARDI);
+    await poserALaPlaceDuClient(ctx, c.chantierId, HORS_DELAI, { maniere: "lien" }, [], MARDI);
     const r = await enregistrerReponse(
       c.jeton,
       { decision: "correction", precision: "Le prix de la haie", dateRetenue: HORS_DELAI },
@@ -251,6 +260,41 @@ async function main() {
     const e = await lireEnvoi(ctx, c.envoiId);
     assert.equal(e.reponse, "correction");
     assert.equal(e.joursSouhaites, null, "Les jours du patron se sont inscrits comme un souhait du client.");
+  });
+
+  await test("J. ses travaux écrits sur la feuille vont sur sa fiche, à côté du devis, qui ne bouge pas", async () => {
+    const ctx = await contexte(`travaux-${Date.now()}@t.test`);
+    const c = await devisParti(ctx, "Tonte et haie");
+    const d = await devisRepo.getDevisPourChantier(ctx, c.chantierId);
+    assert.ok(d, "le décor n'a pas de devis");
+    const lignesAvant = await devisRepo.getLignesDevis(ctx, d.id);
+    const r = await poserALaPlaceDuClient(ctx, c.chantierId, HORS_DELAI, { maniere: "lien" }, ["Ramassage"], MARDI);
+    assert.ok(r.succes, `La pose a été refusée : ${JSON.stringify(r)}`);
+    assert.deepEqual(r.succes && r.travaux?.taches.slice(-1), ["Ramassage"]);
+    const fiche = await devisRepo.tachesDuChantier(ctx, c.chantierId);
+    assert.deepEqual(fiche.taches.slice(fiche.duDevis), ["Ramassage"], "le travail n'est pas sur sa fiche, après le devis");
+    assert.deepEqual(await devisRepo.getLignesDevis(ctx, d.id), lignesAvant, "le devis envoyé a bougé");
+    assert.equal((await lireEnvoi(ctx, c.envoiId)).datesFixeesParArtisan, true);
+  });
+
+  await test("K. un travail refusé ne pose rien, et le lien reste ce qu'il était", async () => {
+    const ctx = await contexte(`refuse-${Date.now()}@t.test`);
+    const c = await devisParti(ctx, "Élagage");
+    const r = await poserALaPlaceDuClient(
+      ctx,
+      c.chantierId,
+      HORS_DELAI,
+      { maniere: "papier", demarrageAnticipe: false },
+      ["x".repeat(TRAVAIL_MAX + 1)],
+      MARDI
+    );
+    assert.deepEqual(r, { succes: false, motif: "travail", raison: `Un travail tient en ${TRAVAIL_MAX} caractères.` });
+    assert.equal((await chantiersRepo.creneauxDunChantier(ctx, c.chantierId)).length, 0, "Un jour a été posé.");
+    const e = await lireEnvoi(ctx, c.envoiId);
+    assert.equal(e.reponse, null, "L'accord papier s'est écrit.");
+    assert.equal(e.datesFixeesParArtisan, false);
+    const fiche = await devisRepo.tachesDuChantier(ctx, c.chantierId);
+    assert.deepEqual(fiche.taches.slice(fiche.duDevis), [], "Le travail refusé est sur sa fiche.");
   });
 
   console.log(`\n${reussis} réussi(s), ${echoues} échoué(s)`);

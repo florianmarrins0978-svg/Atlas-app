@@ -4,9 +4,7 @@ import { exigerChantierDansSaPortee, exigerEcritureSurLePlanning, exigerGestionD
 import { getCurrentCtx } from "@/server/session-ctx";
 import {
   getChantier,
-  creerChantier,
   listerChantiersPourPlanning,
-  planifierChantier,
   deplanifierChantier,
   DeplanificationImpossibleError,
   ecrireNoteChantier,
@@ -32,14 +30,13 @@ import {
   type ResultatTravaux,
 } from "@/server/repositories/devis";
 import { dernierEnvoiDuChantier, nombreDeRetoursDuChantier } from "@/server/repositories/retours-intervention";
-import { getClient, listerClients, mettreAJourClient, trouverOuCreerClient } from "@/server/repositories/clients";
+import { getClient, listerClients, mettreAJourClient } from "@/server/repositories/clients";
 import { filtrerClientsParNom } from "@/lib/recherche-client";
 import { poserALaPlaceDuClient } from "@/server/repositories/pose-a-sa-place";
-import { poserLeClientSurLeJour } from "@/server/repositories/pose-d-un-client";
+import { poserDuTempsSurLeJour, trouverEtPoserLeClient } from "@/server/repositories/pose-d-un-client";
 import type { QuandPoser } from "@/lib/planning-jour";
 import { dernierEnvoi } from "@/server/repositories/envois-devis";
 import { etatEnvoi } from "@/lib/etat-envoi";
-import { refusDuTravail } from "@/lib/taches-du-devis";
 import { getOuCreerDevisBrouillon } from "@/server/repositories/devis";
 import { proposerLaGrilleDuJour } from "@/server/repositories/lignes-prix";
 import { envoyerAuClientAction } from "@/app/chantiers/[id]/export/actions";
@@ -55,6 +52,7 @@ import type { AccordAuPlanning, DecisionDAccord } from "@/lib/accord-avant-le-de
 import { originePublique } from "@/server/origine-publique";
 import { headers } from "next/headers";
 import { declarerLEcriture } from "@/server/declarer-l-ecriture";
+import { travauxDeLaSaisie, type TravauxAffiches } from "@/lib/taches-du-devis";
 
 /**
  * LES ACTIONS DU PLANNING.
@@ -137,7 +135,14 @@ export type DemandeAOuvrir = DemandeDAccord & { origine: string };
 
 /** `accord` : la ligne rouge sous son nom après le geste, relue en base. */
 export type ResultatPose =
-  | { succes: true; etat: EtatPose; demande?: DemandeAOuvrir | null; accord: AccordAuPlanning | null }
+  | {
+      succes: true;
+      etat: EtatPose;
+      demande?: DemandeAOuvrir | null;
+      accord: AccordAuPlanning | null;
+      /** La liste de sa fiche une fois ceux de « Ajouter » ajoutés ; `null` quand la pose n'en portait pas. */
+      travaux: TravauxAffiches | null;
+    }
   | RefusDAccord;
 
 /** Ce qui arrive du navigateur se relit : deux décisions existent, et rien d'autre. */
@@ -194,9 +199,10 @@ async function demandeAOuvrir(
 export async function poserALaPlaceAction(
   chantierId: string,
   jour: string,
-  signature: { maniere: "lien" } | { maniere: "papier"; demarrageAnticipe: boolean }
+  signature: { maniere: "lien" } | { maniere: "papier"; demarrageAnticipe: boolean },
+  travaux: Parameters<typeof poserALaPlaceDuClient>[4]
 ): Promise<
-  | { succes: true; etat: EtatPose; envoiReponse: "acceptee" | null }
+  | { succes: true; etat: EtatPose; envoiReponse: "acceptee" | null; travaux: TravauxAffiches | null }
   | { succes: false; erreur: string }
 > {
   const ctx = await getCurrentCtx();
@@ -208,14 +214,16 @@ export async function poserALaPlaceAction(
     signature?.maniere === "papier"
       ? { maniere: "papier" as const, demarrageAnticipe: signature.demarrageAnticipe === true }
       : { maniere: "lien" as const };
-  const r = await poserALaPlaceDuClient(ctx, chantierId, jour, lue);
+  const r = await poserALaPlaceDuClient(ctx, chantierId, jour, lue, travaux);
   if (!r.succes) {
     return {
       succes: false,
       erreur:
-        r.motif === "demarrage_non_demande"
-          ? "Ce jour tombe dans ses 14 jours de rétractation : cochez sa demande écrite de commencer plus tôt."
-          : "Ce client a déjà répondu. Rechargez la page.",
+        r.motif === "travail"
+          ? r.raison
+          : r.motif === "demarrage_non_demande"
+            ? "Ce jour tombe dans ses 14 jours de rétractation : cochez sa demande écrite de commencer plus tôt."
+            : "Ce client a déjà répondu. Rechargez la page.",
     };
   }
   await porterChantierDansAgenda(ctx, chantierId);
@@ -224,6 +232,7 @@ export async function poserALaPlaceAction(
     succes: true,
     etat: { ...r.pose, creneaux: await creneauxApres(ctx, chantierId) },
     envoiReponse: lue.maniere === "papier" ? "acceptee" : null,
+    travaux: r.travaux,
   };
 }
 
@@ -273,15 +282,21 @@ export async function relireLeDevisExpireAction(
 export async function relancerLeDevisExpireAction(
   chantierId: string,
   jour: string,
-  signature: { maniere: "lien" } | { maniere: "papier"; demarrageAnticipe: boolean }
+  signature: { maniere: "lien" } | { maniere: "papier"; demarrageAnticipe: boolean },
+  travaux: Parameters<typeof poserALaPlaceDuClient>[4]
 ): Promise<
-  | { succes: true; etat: EtatPose; envoiReponse: "acceptee" | null }
+  | { succes: true; etat: EtatPose; envoiReponse: "acceptee" | null; travaux: TravauxAffiches | null }
   | { succes: false; erreur: string }
 > {
   const ctx = await getCurrentCtx();
   await exigerEcritureSurLePlanning(ctx, "renvoyer ce devis");
   await exigerChantierDansSaPortee(ctx, chantierId, "renvoyer ce devis");
   if (!estUnJourValide(jour)) return { succes: false, erreur: "Ce jour n'existe pas." };
+  // **Un travail refusé ne renvoie pas le devis** : l'envoi part avant la pose,
+  // hors de sa transaction. La règle se relit donc avant, derrière ce que sa
+  // fiche porte déjà ; la pose la relit dans sa transaction.
+  const lus = travauxDeLaSaisie(travaux, (await tachesDuChantier(ctx, chantierId)).taches.length);
+  if ("refus" in lus) return { succes: false, erreur: lus.refus };
   const expire = await envoiExpire(ctx, chantierId);
   if (!expire) return { succes: false, erreur: PLUS_EXPIRE };
 
@@ -305,7 +320,7 @@ export async function relancerLeDevisExpireAction(
 
   // Le lien est neuf et attend sa réponse : la pose est celle de « Poser à sa
   // place », qui le referme sur ce jour, ou l'accepte sur papier.
-  return poserALaPlaceAction(chantierId, jour, signature);
+  return poserALaPlaceAction(chantierId, jour, signature, travaux);
 }
 
 /**
@@ -375,6 +390,7 @@ export async function poserLesMoitiesAction(
   chantierId: string,
   jour: string,
   moities: Moment[],
+  travaux: Parameters<typeof poserDesMoities>[4],
   decisionBrute?: DecisionDAccord
 ): Promise<ResultatPose> {
   const ctx = await getCurrentCtx();
@@ -388,7 +404,7 @@ export async function poserLesMoitiesAction(
   // les moitiés d'un chantier signé dans les 14 jours de son client ouvre la
   // feuille, et l'écran rejoue ce même geste avec sa décision (§670).
   const decision = decisionLue(decisionBrute);
-  const r = await sousLeDelai(() => poserDesMoities(ctx, chantierId, jour as JourIso, moities, decision));
+  const r = await sousLeDelai(() => poserDesMoities(ctx, chantierId, jour as JourIso, moities, travaux, decision));
   if ("succes" in r) return r;
   if ("refus" in r) return { succes: false, erreur: r.refus };
   await porterChantierDansAgenda(ctx, chantierId);
@@ -405,6 +421,7 @@ export async function poserLesMoitiesAction(
     },
     demande: await demandeAOuvrir(ctx, chantierId, decision),
     accord: await accordApres(ctx, chantierId, creneaux),
+    travaux: r.travaux,
   };
 }
 
@@ -514,9 +531,11 @@ export async function ecrireNoteChantierAction(
 }
 
 /**
- * Ajouter un travail, écrit à la main, à un client posé sans devis — sa
- * réponse du 7 octobre 2026 (`appli/travaux-sans-devis.html`). Mêmes gardes que
- * le pense-bête : c'est écrire sur le planning, sur un chantier de sa portée.
+ * Ajouter un travail sur sa fiche : à un client posé sans devis (sa réponse du
+ * 7 octobre 2026, `appli/travaux-sans-devis.html`), et à côté d'un devis parti,
+ * qui ne bouge pas (sa règle du 26 décembre 2026, `listeOuAjouter`). Mêmes
+ * gardes que le pense-bête : c'est écrire sur le planning, sur un chantier de
+ * sa portée.
  */
 export async function ajouterTravailAction(chantierId: string, libelle: string): Promise<ResultatTravaux> {
   const ctx = await getCurrentCtx();
@@ -731,24 +750,17 @@ type ChantierDuPlanning = Awaited<ReturnType<typeof listerChantiersPourPlanning>
 export async function poserUnClientAction(
   jour: JourIso,
   quand: QuandPoser,
-  saisie: { nom: string; telephone?: string; email?: string; adresse?: string }
+  saisie: Parameters<typeof trouverEtPoserLeClient>[1]
 ): Promise<ResultatPoseClient> {
   const ctx = await getCurrentCtx();
   await exigerEcritureSurLePlanning(ctx, "poser un client sur ce jour");
 
-  const nom = saisie.nom.trim();
-  if (nom.length < 2) return { succes: false, erreur: "Écrivez le nom du client." };
-
-  const { client, reutilise } = await trouverOuCreerClient(ctx, {
-    nom,
-    telephone: saisie.telephone?.trim() || undefined,
-    email: saisie.email?.trim() || undefined,
-    adresse: saisie.adresse?.trim() || undefined,
-  });
-
-  // **Le geste de poser vit une seule fois** (`poserLeClientSurLeJour`) : la
-  // fiche d'un client le reprend pour l'hivernage (« Le prévoir »).
-  const chantier = await poserLeClientSurLeJour(ctx, client, jour, quand);
+  // **Le geste entier vit dans le dépôt** (`trouverEtPoserLeClient`), où la
+  // suite base l'éprouve tel quel ; sa pose (`poserLeClientSurLeJour`) est
+  // celle que la fiche d'un client reprend pour l'hivernage (« Le prévoir »).
+  const pose = await trouverEtPoserLeClient(ctx, saisie, jour, quand);
+  if ("refus" in pose) return { succes: false, erreur: pose.refus };
+  const { chantier, reutilise } = pose;
   declarerLEcriture();
 
   // **On relit par la requête du planning**, plutôt que de fabriquer la ligne :
@@ -789,43 +801,16 @@ export async function poserUnClientAction(
 export async function poserDuTempsAction(
   jour: JourIso,
   quand: QuandPoser,
-  saisie: { quoi: string; adresse?: string; telephone?: string; travaux?: string[] }
+  saisie: Parameters<typeof poserDuTempsSurLeJour>[1]
 ): Promise<ResultatPoseClient> {
   const ctx = await getCurrentCtx();
   await exigerEcritureSurLePlanning(ctx, "bloquer du temps sur ce jour");
 
-  const nom = saisie.quoi.trim();
-  if (nom.length < 2) return { succes: false, erreur: "Écrivez ce que c'est." };
-
-  // **Les travaux passent par la règle de la fiche d'intervention**, la même
-  // que « Ajouter un travail » une fois posé (`refusDuTravail`) : écrits ici ou
-  // là, ils obéissent à une seule règle, et la fiche les relit tels quels.
-  const travaux: string[] = [];
-  for (const brut of saisie.travaux ?? []) {
-    const refus = refusDuTravail(brut, travaux.length);
-    if (refus) return { succes: false, erreur: refus };
-    travaux.push(brut.trim());
-  }
-
-  // **Aucun client, et c'est tout ce qui le distingue.** `nomDuChantier` sait
-  // déjà nommer un chantier sans client — mais ici le nom est écrit par lui, et
-  // c'est le seul qui dise de quoi il s'agit : « Banque », « Livraison ».
-  //
-  // **Ni l'adresse ni le téléphone ne créent de fiche** (sa question du
-  // 8 novembre 2026 : « est-ce que ça va pas créer de fiches clients ? »). Pour
-  // un client facturé ailleurs, ils restent sur le chantier : l'adresse où
-  // « Y aller » la lit déjà, le téléphone dans sa colonne (migration 0176).
-  const chantier = await creerChantier(ctx, {
-    nom: nom.slice(0, 120),
-    dureeDemiJournees: quand === "journee" ? 2 : 1,
-    adresseChantier: saisie.adresse?.trim() || undefined,
-    telephone: saisie.telephone?.trim() || undefined,
-    ...(travaux.length > 0 ? { travauxALaMain: travaux } : null),
-  });
-  await planifierChantier(ctx, chantier.id, jour, {
-    demi: quand === "apres_midi" ? "apres_midi" : "matin",
-  });
-  await porterChantierDansAgenda(ctx, chantier.id);
+  // **Le geste entier vit dans le dépôt** (`poserDuTempsSurLeJour`), avec la
+  // même pose que « Un client » : la suite base l'éprouve tel quel.
+  const pose = await poserDuTempsSurLeJour(ctx, saisie, jour, quand);
+  if ("refus" in pose) return { succes: false, erreur: pose.refus };
+  const { chantier } = pose;
   declarerLEcriture();
 
   const ligne = (await listerChantiersPourPlanning(ctx)).find((c) => c.id === chantier.id);

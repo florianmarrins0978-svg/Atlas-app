@@ -22,6 +22,12 @@ const BASE: RapportPublic = {
   clientNom: "Lefèvre",
   clientCivilite: "mme",
   entrepriseNom: "Perret Paysage",
+  entrepriseAdresse: null,
+  entrepriseSiret: null,
+  entrepriseTelephone: null,
+  entrepriseEmail: null,
+  clientAdresse: null,
+  clientTelephone: null,
   faites: [
     { famille: "Pelouse", libelle: "Tonte et ébarbage" },
     { famille: "Tailles", libelle: "Taille de haie automne" },
@@ -36,16 +42,7 @@ const SIGNEE: RapportPublic = {
 
 const papier = async (rapport: RapportPublic) =>
   (
-    await composerRapportEntretienPdf({
-      rapport,
-      entrepriseAdresse: null,
-      entrepriseSiret: null,
-      entrepriseTelephone: null,
-      entrepriseEmail: null,
-      entrepriseIban: null,
-      clientAdresse: null,
-      clientTelephone: null,
-    })
+    await composerRapportEntretienPdf({ rapport })
   ).trace;
 
 const texte = (trace: { textes: { contenu: string }[] }) => trace.textes.map((t) => t.contenu).join(" ").replace(/\s+/g, " ");

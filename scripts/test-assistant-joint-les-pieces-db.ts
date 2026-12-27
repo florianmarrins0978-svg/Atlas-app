@@ -15,6 +15,9 @@ import { _reinitialiserFabriqueLLM } from "../src/server/ai/providers/llm/fabriq
 import { unAppel, type FournisseurLLM } from "../src/server/ai/providers/llm/interface";
 import { fermerLimiteur } from "../src/server/rate-limit";
 import { fichierAccepteParLaVisionneuse } from "../src/lib/visionneuse-pdf";
+import { ouvrirLaFiche, signerLaFiche } from "../src/server/repositories/fiches-securite";
+import { withEntreprise } from "../src/server/db/with-entreprise";
+import { sql } from "drizzle-orm";
 
 /**
  * L'ASSISTANT JOINT LE DOCUMENT QU'IL A TROUVÉ, sous la RLS.
@@ -237,6 +240,23 @@ async function main() {
       trouve: boolean;
     };
     assert.equal(chezB.trouve, false, "B ouvre les PDF d'un chantier de A");
+  });
+
+  // Sa règle du 26 décembre 2026 : « une fiche qui est signée, arrêtée, on ne
+  // peut pas modifier les informations ». Son PDF garde le nom de sa signature.
+  await cas("LA FICHE DE SÉCURITÉ SIGNÉE S'OUVRE SOUS LE NOM QU'ELLE IMPRIME, PAS CELUI DONNÉ AU CHANTIER DEPUIS", async () => {
+    const signe = await creerChantier(A, { nom: "Élagage du tilleul" });
+    await ouvrirLaFiche(A, signe.id);
+    assert.ok(await signerLaFiche(A, signe.id, { signaturePng: "data:image/png;base64,iVBORw0KGgo=", signataire: "Anne" }), "la fiche ne se signe pas : le cas ne mesure rien");
+    await withEntreprise(A.utilisateurId, A.entrepriseId, (tx) => tx.execute(sql`UPDATE chantiers SET nom = 'Élagage du tilleul et du chêne' WHERE id = ${signe.id}`));
+    const r = (await getOutil("LireDocumentsChantier")!.executer({ ctx: A, chantierId: signe.id }, {})) as {
+      chantier: string;
+      ficheDeSecurite: { signee: boolean; piece: { adresse: string; titre: string } };
+    };
+    assert.equal(r.chantier, "Élagage du tilleul et du chêne", "le chantier n'a pas changé de nom : le cas ne mesure rien");
+    assert.equal(r.ficheDeSecurite.signee, true);
+    assert.equal(r.ficheDeSecurite.piece.titre, "Fiche de sécurité, Élagage du tilleul", "la fiche signée s'ouvre sous le nom donné au chantier après sa signature");
+    assert.equal(new URL(r.ficheDeSecurite.piece.adresse, "http://cause.local").searchParams.get("titre"), "Élagage du tilleul", "la visionneuse s'ouvre sous le nom donné au chantier après sa signature");
   });
 
   await cas("SANS PIÈCE REÇUE NI PAPIER DE VÉHICULE, IL LE DIT", async () => {

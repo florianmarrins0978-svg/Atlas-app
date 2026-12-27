@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { colors, font, surPlein, voile } from "@/lib/design-tokens";
 import {
+  FORME_DES_MARQUES,
   HAUTEUR_DU_CROQUIS,
   LARGEUR_DU_CROQUIS,
   OBLIGATOIRES_DU_CROQUIS,
@@ -10,8 +11,11 @@ import {
   cheminDuRuisseau,
   genreDe,
   manquesDuCroquis,
+  motDeLaZone,
   numeroDeLArbre,
   numeroDeLaZone,
+  outilsDeLaLegende,
+  pointDansLaFeuille,
   rectangleDeLaLimite,
   type Croquis,
   type FondDuCroquis,
@@ -80,19 +84,21 @@ function Fond({ croquis, fondUrl }: { croquis: Croquis; fondUrl: string | null }
   return <rect width={LARGEUR_DU_CROQUIS} height={HAUTEUR_DU_CROQUIS} fill={colors.rustTint} />;
 }
 
+const F = FORME_DES_MARQUES;
+const tirets = (t?: readonly number[]) => t?.join(" ");
 type StyleDeTrait = { stroke: string; strokeWidth: number; strokeDasharray?: string; strokeOpacity?: number };
-const STYLE_DU_TRAIT: Record<string, StyleDeTrait> = {
-  acces: { stroke: colors.rust, strokeWidth: 5, strokeDasharray: "10 7" },
-  voie: { stroke: colors.or, strokeWidth: 8, strokeOpacity: 0.8 },
-  ligne: { stroke: colors.alert, strokeWidth: 3, strokeDasharray: "14 4 2 4" },
-  limite: { stroke: colors.ink, strokeWidth: 2, strokeDasharray: "3 5" },
-  ruisseau: { stroke: colors.rustDeep, strokeWidth: 6 },
+const STYLE_DU_TRAIT: Record<"acces" | "voie" | "ligne" | "limite" | "ruisseau", StyleDeTrait> = {
+  acces: { stroke: colors.rust, strokeWidth: F.acces.epaisseur, strokeDasharray: tirets(F.acces.tirets) },
+  voie: { stroke: colors.or, strokeWidth: F.voie.epaisseur, strokeOpacity: F.voie.opacite },
+  ligne: { stroke: colors.alert, strokeWidth: F.ligne.epaisseur, strokeDasharray: tirets(F.ligne.tirets) },
+  limite: { stroke: colors.ink, strokeWidth: F.limite.epaisseur, strokeDasharray: tirets(F.limite.tirets) },
+  ruisseau: { stroke: colors.rustDeep, strokeWidth: F.ruisseau.epaisseur },
 };
 
 function DessinDUneMarque({ m, rang, marques }: { m: Marque; rang: number; marques: readonly Marque[] }) {
   switch (m.t) {
     case "crayon":
-      return <polyline points={m.pts.join(" ")} fill="none" stroke={colors.ink} strokeWidth={3.5} strokeLinecap="round" strokeLinejoin="round" />;
+      return <polyline points={m.pts.join(" ")} fill="none" stroke={colors.ink} strokeWidth={F.crayon.epaisseur} strokeLinecap="round" strokeLinejoin="round" />;
     case "ruisseau":
       return <path d={cheminDuRuisseau(m)} fill="none" strokeLinecap="round" {...STYLE_DU_TRAIT.ruisseau} />;
     case "limite": {
@@ -108,44 +114,46 @@ function DessinDUneMarque({ m, rang, marques }: { m: Marque; rang: number; marqu
       const plein = m.t === "abattre";
       return (
         <>
-          <circle cx={m.x} cy={m.y} r={15} fill={plein ? colors.alert : colors.card} stroke={plein ? colors.card : colors.or} strokeWidth={plein ? 2 : 4} />
-          <text x={m.x} y={m.y + 6} textAnchor="middle" fontSize={17} fontWeight={700} fill={plein ? surPlein : colors.ink}>{numeroDeLArbre(marques, rang)}</text>
+          <circle cx={m.x} cy={m.y} r={F.arbre.rayon} fill={plein ? colors.alert : colors.card} stroke={plein ? colors.card : colors.or} strokeWidth={plein ? F.arbre.bordPlein : F.arbre.bordCreux} />
+          <text x={m.x} y={m.y + F.arbre.sousLeCentre} textAnchor="middle" fontSize={F.arbre.chiffre} fontWeight={700} fill={plein ? surPlein : colors.ink}>{numeroDeLArbre(marques, rang)}</text>
         </>
       );
     }
-    case "maison":
+    case "maison": {
+      const l = F.maison.largeur / 2, h = F.maison.hauteur / 2;
       return (
         <>
-          <rect x={m.x - 34} y={m.y - 26} width={68} height={52} fill={voile(colors.or, 0.35)} stroke={colors.ink} strokeWidth={2} />
-          <path d={`M${m.x - 34} ${m.y - 26} L${m.x + 34} ${m.y + 26} M${m.x + 34} ${m.y - 26} L${m.x - 34} ${m.y + 26}`} stroke={colors.ink} strokeWidth={1} opacity={0.35} />
-        </>
-      );
-    case "danger": {
-      const n = numeroDeLaZone(marques, rang);
-      return (
-        <>
-          <circle cx={m.x} cy={m.y} r={46} fill={voile(colors.alert, 0.12)} stroke={colors.alert} strokeWidth={3} strokeDasharray="7 5" />
-          <text data-zone={n} x={m.x} y={m.y + 64} textAnchor="middle" fontSize={14} fontWeight={700} fill={colors.alert}>{m.mot || `Zone ${n}`}</text>
+          <rect x={m.x - l} y={m.y - h} width={F.maison.largeur} height={F.maison.hauteur} fill={voile(colors.or, F.maison.fond)} stroke={colors.ink} strokeWidth={F.maison.bord} />
+          <path d={`M${m.x - l} ${m.y - h} L${m.x + l} ${m.y + h} M${m.x + l} ${m.y - h} L${m.x - l} ${m.y + h}`} stroke={colors.ink} strokeWidth={F.maison.diagonales} opacity={F.maison.opaciteDesDiagonales} />
         </>
       );
     }
+    case "danger":
+      return (
+        <>
+          <circle cx={m.x} cy={m.y} r={F.danger.rayon} fill={voile(colors.alert, F.danger.fond)} stroke={colors.alert} strokeWidth={F.danger.bord} strokeDasharray={tirets(F.danger.tirets)} />
+          <text data-zone={numeroDeLaZone(marques, rang)} x={m.x} y={m.y + F.danger.sousLeCentre} textAnchor="middle" fontSize={F.danger.taille} fontWeight={700} fill={colors.alert}>{motDeLaZone(marques, rang)}</text>
+        </>
+      );
     case "stockage":
-      return <rect x={m.x - 36} y={m.y - 22} width={72} height={44} rx={4} fill={voile(colors.or, 0.13)} stroke={colors.or} strokeWidth={2.5} strokeDasharray="6 4" />;
+      return <rect x={m.x - F.stockage.largeur / 2} y={m.y - F.stockage.hauteur / 2} width={F.stockage.largeur} height={F.stockage.hauteur} rx={4} fill={voile(colors.or, F.stockage.fond)} stroke={colors.or} strokeWidth={F.stockage.bord} strokeDasharray={tirets(F.stockage.tirets)} />;
     case "reseau":
       return (
-        <g transform={`translate(${m.x - 14} ${m.y - 14})`}>
-          <rect x={0} y={18} width={7} height={10} fill={colors.rust} />
-          <rect x={10} y={10} width={7} height={18} fill={colors.rust} />
-          <rect x={20} y={2} width={7} height={26} fill={colors.rust} />
-        </g>
-      );
-    case "secours":
-      return (
         <>
-          <rect x={m.x - 15} y={m.y - 15} width={30} height={30} rx={6} fill={colors.plein} />
-          <path d={`M${m.x - 8} ${m.y}h16M${m.x} ${m.y - 8}v16`} stroke={surPlein} strokeWidth={4} strokeLinecap="round" />
+          {F.reseau.barres.map(([dx, haut]) => (
+            <rect key={dx} x={m.x - F.reseau.demiCote + dx} y={m.y + F.reseau.demiCote - haut} width={F.reseau.largeur} height={haut} fill={colors.rust} />
+          ))}
         </>
       );
+    case "secours": {
+      const c = F.secours.cote / 2, x = F.secours.croix;
+      return (
+        <>
+          <rect x={m.x - c} y={m.y - c} width={F.secours.cote} height={F.secours.cote} rx={6} fill={colors.plein} />
+          <path d={`M${m.x - x} ${m.y}h${2 * x}M${m.x} ${m.y - x}v${2 * x}`} stroke={surPlein} strokeWidth={F.secours.epaisseurDeLaCroix} strokeLinecap="round" />
+        </>
+      );
+    }
   }
 }
 
@@ -240,14 +248,17 @@ export function EditeurDuCroquis({
   const [refus, setRefus] = useState<string | null>(null);
   const svg = useRef<SVGSVGElement>(null);
   // Le geste en cours vit hors de React : un rendu par mouvement de doigt, c'est le trait haché.
-  const geste = useRef<{ trait: SVGPolylineElement; points: number[] } | { prise: number; origine: { x: number; y: number }; groupe: SVGGElement | null } | null>(null);
+  // `depart` : où était le repère quand le doigt l'a pris ; il arrive à `depart` + le chemin du doigt.
+  const geste = useRef<{ trait: SVGPolylineElement; points: number[] } | { prise: number; origine: { x: number; y: number }; depart: { x: number; y: number }; groupe: SVGGElement | null } | null>(null);
   const manques = manquesDuCroquis(croquis);
 
+  // Le doigt dans la marge autour du dessin se lit au bord de la feuille (`pointDansLaFeuille`).
   const point = (ev: { clientX: number; clientY: number }) => {
     const s = svg.current!;
-    const q = new DOMPoint(ev.clientX, ev.clientY).matrixTransform(s.getScreenCTM()!.inverse());
-    return { x: Math.round(q.x), y: Math.round(q.y) };
+    return pointDansLaFeuille(new DOMPoint(ev.clientX, ev.clientY).matrixTransform(s.getScreenCTM()!.inverse()));
   };
+  const arrivee = (g: { origine: { x: number; y: number }; depart: { x: number; y: number } }, p: { x: number; y: number }) =>
+    pointDansLaFeuille({ x: g.depart.x + p.x - g.origine.x, y: g.depart.y + p.y - g.origine.y });
   const ajouter = (m: Marque) => onChange({ ...croquis, marques: [...croquis.marques, m] });
 
   function appuyer(ev: React.PointerEvent<SVGSVGElement>) {
@@ -275,12 +286,13 @@ export function EditeurDuCroquis({
     const repris = croquis.marques.findLastIndex((m) => "x" in m && !("x2" in m) && Math.hypot(m.x - p.x, m.y - p.y) < (m.t === "maison" || m.t === "danger" ? 40 : 22));
     ev.currentTarget.setPointerCapture(ev.pointerId);
     if (repris >= 0) {
-      geste.current = { prise: repris, origine: p, groupe: svg.current!.querySelector(`g[data-m="${repris}"]`) };
+      const m = croquis.marques[repris] as { x: number; y: number };
+      geste.current = { prise: repris, origine: p, depart: { x: m.x, y: m.y }, groupe: svg.current!.querySelector(`g[data-m="${repris}"]`) };
       return;
     }
     const neuve: Marque = outil === "danger" ? { t: "danger", x: p.x, y: p.y, mot: "" } : ({ t: outil, x: p.x, y: p.y } as Marque);
     ajouter(neuve);
-    geste.current = { prise: croquis.marques.length, origine: p, groupe: null };
+    geste.current = { prise: croquis.marques.length, origine: p, depart: p, groupe: null };
   }
 
   function bouger(ev: React.PointerEvent<SVGSVGElement>) {
@@ -294,9 +306,9 @@ export function EditeurDuCroquis({
       g.trait.setAttribute("points", pairs(g.points));
       return;
     }
-    const p = point(ev);
+    const a = arrivee(g, point(ev));
     g.groupe ??= svg.current!.querySelector(`g[data-m="${g.prise}"]`);
-    g.groupe?.setAttribute("transform", `translate(${p.x - g.origine.x} ${p.y - g.origine.y})`);
+    g.groupe?.setAttribute("transform", `translate(${a.x - g.depart.x} ${a.y - g.depart.y})`);
   }
 
   function lacher(ev: React.PointerEvent<SVGSVGElement>) {
@@ -310,10 +322,9 @@ export function EditeurDuCroquis({
     }
     // Le décalage posé à la main s'efface avant que React redessine le repère à sa nouvelle place.
     g.groupe?.removeAttribute("transform");
-    const p = point(ev);
-    const dx = p.x - g.origine.x, dy = p.y - g.origine.y;
-    if (dx === 0 && dy === 0) return;
-    onChange({ ...croquis, marques: croquis.marques.map((m, i) => (i === g.prise && "x" in m && !("x2" in m) ? { ...m, x: m.x + dx, y: m.y + dy } : m)) });
+    const a = arrivee(g, point(ev));
+    if (a.x === g.depart.x && a.y === g.depart.y) return;
+    onChange({ ...croquis, marques: croquis.marques.map((m, i) => (i === g.prise && "x" in m && !("x2" in m) ? { ...m, x: a.x, y: a.y } : m)) });
   }
 
   const consigne = refus
@@ -394,8 +405,7 @@ const pairs = (pts: number[]) => {
 
 /** La légende : les outils effectivement posés, avec leur symbole. */
 export function LegendeDuCroquis({ croquis }: { croquis: Croquis }) {
-  const poses = new Set(croquis.marques.map((m) => m.t));
-  const outils = OUTILS_DU_CROQUIS.filter((o) => o.t !== "crayon" && poses.has(o.t));
+  const outils = outilsDeLaLegende(croquis);
   if (outils.length === 0) return null;
   return (
     <ul className="m-0 mt-2.5 list-none p-0">

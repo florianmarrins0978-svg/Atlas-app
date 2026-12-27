@@ -18,10 +18,13 @@ import { withEntreprise } from "../db/with-entreprise";
 import { lignesPassage, passagesEntretien, clients, entreprises } from "../db/schema";
 import type { Ctx } from "./context";
 import { listerPrestations } from "./prestations-entretien";
+import { emetteurDuJour } from "./factures";
 import {
   empechementEnvoi,
   minutesValides,
   cocherCommeLaDerniereFois,
+  enTeteDuRetour,
+  type EnTeteDuRetour,
   type LignePassage,
   type RefusPassage,
 } from "@/lib/passage-entretien";
@@ -386,12 +389,26 @@ export async function figerPassage(
   const jeton = randomBytes(32).toString("base64url");
 
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
+    // L'en-tête part avec le rapport, lu dans la même transaction : la page et
+    // le PDF du client ne relisent plus l'entreprise ni le client (migration 0267).
+    // L'émetteur se lit comme pour la facture et le contrat (`emetteurDuJour`).
+    const entreprise = await emetteurDuJour(tx, ctx.entrepriseId);
+    const [client] = passage.clientId
+      ? await tx.select({ adresse: clients.adresse, telephone: clients.telephone }).from(clients).where(eq(clients.id, passage.clientId)).limit(1)
+      : [];
     await tx
       .update(passagesEntretien)
       .set({
         envoyeLe: maintenant,
         empreinte,
         jeton,
+        entrepriseNomFige: entreprise.entrepriseNom,
+        entrepriseAdresseFigee: entreprise.entrepriseAdresse,
+        entrepriseSiretFige: entreprise.entrepriseSiret,
+        entrepriseTelephoneFige: entreprise.entrepriseTelephone,
+        entrepriseEmailFige: entreprise.entrepriseEmail,
+        clientAdresseFigee: client ? client.adresse : null,
+        clientTelephoneFige: client ? client.telephone : null,
         // Le nom part avec le rapport : voir la migration 0055. Le relire à la
         // lecture le ferait changer sous les yeux du client.
         clientNomFige: passage.clientNom,
@@ -563,7 +580,6 @@ export type RapportPublic = {
   clientNom: string | null;
   /** Figée avec le nom, à l'envoi (migration 0185). */
   clientCivilite: CiviliteClient | null;
-  entrepriseNom: string;
   /** **Ce qui a été FAIT, et rien d'autre** — voir plus bas. */
   faites: { famille: string; libelle: string }[];
   /**
@@ -571,7 +587,7 @@ export type RapportPublic = {
    * et le jour. `null` sinon, et rien ne s'affiche : jamais de « Non signé ».
    */
   signature: { png: string; signataire: string; jour: string } | null;
-};
+} & EnTeteDuRetour;
 
 /**
  * Lecture du rapport par son jeton — **la page du client**.
@@ -604,7 +620,22 @@ export async function lireRapportParJeton(jeton: string): Promise<RapportPublic 
         envoyeLe: passagesEntretien.envoyeLe,
         clientNom: passagesEntretien.clientNomFige,
         clientCivilite: passagesEntretien.clientCiviliteFigee,
-        entrepriseNom: entreprises.nom,
+        fige: {
+          entrepriseNom: passagesEntretien.entrepriseNomFige,
+          entrepriseAdresse: passagesEntretien.entrepriseAdresseFigee,
+          entrepriseSiret: passagesEntretien.entrepriseSiretFige,
+          entrepriseTelephone: passagesEntretien.entrepriseTelephoneFige,
+          entrepriseEmail: passagesEntretien.entrepriseEmailFige,
+          clientAdresse: passagesEntretien.clientAdresseFigee,
+          clientTelephone: passagesEntretien.clientTelephoneFige,
+        },
+        duJour: {
+          entrepriseNom: entreprises.nom,
+          entrepriseAdresse: entreprises.adresse,
+          entrepriseSiret: entreprises.siret,
+          entrepriseTelephone: entreprises.telephone,
+          entrepriseEmail: entreprises.email,
+        },
         signaturePng: passagesEntretien.signaturePng,
         signataire: passagesEntretien.signataire,
         signeeLe: passagesEntretien.signeeLe,
@@ -631,7 +662,9 @@ export async function lireRapportParJeton(jeton: string): Promise<RapportPublic 
       observations: p.observations,
       clientNom: p.clientNom ?? null,
       clientCivilite: p.clientCivilite ?? null,
-      entrepriseNom: p.entrepriseNom,
+      // Figé à l'envoi : une entreprise renommée, un client qui déménage ne
+      // changent pas un retour déjà parti (migration 0267).
+      ...enTeteDuRetour(p.fige, p.duJour),
       faites,
       signature:
         p.signaturePng && p.signataire && p.signeeLe

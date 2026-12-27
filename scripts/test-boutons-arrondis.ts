@@ -549,9 +549,10 @@ const HORS_CHARTE: Array<{
     // **LE « + » D'UN TRAVAIL À FAIRE** (sa planche « Ajouter au jour » du
     // 7 décembre 2026) : un carré de 48 px collé au champ « Ajouter un
     // travail », à son rayon de 9 px. En capsule, il ne prolongerait plus le
-    // champ qu'il complète.
+    // champ qu'il complète. Le même bouton sert « Autre chose » et « Un
+    // client » depuis le 26 décembre 2026 (`TravauxAvantLaPose`).
     motif: /^src[/\\]app[/\\]planning[/\\]AjoutDunClient\.tsx$/,
-    seulement: /data-atlas="temps-ajouter-travail"/,
+    seulement: /data-atlas=\{`\$\{repere\}-ajouter-travail`\}/,
     pourquoi: "le + collé au champ d'un travail, à 9 px comme lui",
   },
   {

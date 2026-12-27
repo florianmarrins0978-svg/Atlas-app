@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { randomBytes } from "node:crypto";
 import { Client } from "pg";
 import { pool } from "../src/server/db/client";
+import { composerRapportEntretienPdf } from "../src/server/pdf/rapport-entretien-pdf";
 import * as entreprisesRepo from "../src/server/repositories/entreprises";
 import { creerClient, mettreAJourClient } from "../src/server/repositories/clients";
 import {
@@ -653,6 +654,55 @@ async function main() {
     assert.ok(await mettreAJourClient(ctx, client.id, { nom: "Rousseau et Fils" }));
     const relu = await lireRapportParJeton(fige.jeton);
     assert.equal(relu!.clientNom, "Rousseau", "le rapport a suivi le renommage du client");
+  });
+
+  // Sa réponse du 27 décembre 2026 (« Ok pour le retour ») : envoyé, le retour
+  // fige tout son en-tête, comme le devis et la facture. Sa page et son PDF
+  // relisaient l'entreprise du jour, et le PDF les coordonnées du jour du client.
+  await cas("UN RETOUR PARTI GARDE SON EN-TÊTE : l'entreprise renommée et réadressée, le client qui déménage ne changent ni sa page ni son PDF", async () => {
+    const ctx = await contexte("en-tete");
+    await petitModele(ctx);
+    await entreprisesRepo.mettreAJourEntreprise(ctx, { adresse: "3 rue des Saules, Rezé", siret: "12345678200010", telephone: "0240000001", email: "atelier@example.com" });
+    const client = await creerClient(ctx, { nom: "Garnier", adresse: "8 impasse du Moulin, Vertou", telephone: "0600000002" });
+    const ouverte = await ouvrirPassage(ctx, "2026-12-20");
+    assert.equal(ouverte.ok, true);
+    if (!ouverte.ok) return;
+    const lue = await lirePassage(ctx, ouverte.id);
+    assert.equal((await cocherLigne(ctx, ouverte.id, lue!.lignes[0].id, true)).ok, true);
+    assert.equal((await nommerClient(ctx, ouverte.id, client.id)).ok, true);
+    const fige = await figerPassage(ctx, ouverte.id);
+    assert.equal(fige.ok, true);
+    if (!fige.ok) return;
+    const parti = { entrepriseNom: "Atelier en-tete", entrepriseAdresse: "3 rue des Saules, Rezé", entrepriseSiret: "12345678200010", entrepriseTelephone: "0240000001", entrepriseEmail: "atelier@example.com", clientAdresse: "8 impasse du Moulin, Vertou", clientTelephone: "0600000002" };
+    const enTete = (r: Awaited<ReturnType<typeof lireRapportParJeton>>) => r && { entrepriseNom: r.entrepriseNom, entrepriseAdresse: r.entrepriseAdresse, entrepriseSiret: r.entrepriseSiret, entrepriseTelephone: r.entrepriseTelephone, entrepriseEmail: r.entrepriseEmail, clientAdresse: r.clientAdresse, clientTelephone: r.clientTelephone };
+    assert.deepEqual(enTete(await lireRapportParJeton(fige.jeton)), parti, "l'en-tête parti n'est pas celui du jour de l'envoi");
+
+    await entreprisesRepo.mettreAJourEntreprise(ctx, { nom: "Jardins Garnier-Leroy", adresse: "1 place du Marché, Clisson", siret: "87654321600033", telephone: "0240999999", email: "autre@example.com" });
+    assert.ok(await mettreAJourClient(ctx, client.id, { adresse: "12 rue Neuve, Nantes", telephone: "0699999999" }));
+    const relu = await lireRapportParJeton(fige.jeton);
+    assert.deepEqual(enTete(relu), parti, "le retour parti a suivi l'entreprise ou le client du jour");
+    const papier = (await composerRapportEntretienPdf({ rapport: relu! })).trace.textes.map((t) => t.contenu).join(" ");
+    for (const garde of ["Atelier en-tete", "3 rue des Saules", "8 impasse du Moulin"]) assert.ok(papier.includes(garde), `le PDF du retour parti n'imprime plus « ${garde} »`);
+    for (const nouveau of ["Garnier-Leroy", "place du Marché", "rue Neuve"]) assert.ok(!papier.includes(nouveau), `le PDF du retour parti imprime « ${nouveau} », venu après l'envoi`);
+
+    // Envoyé par le code d'avant la 0267 pendant sa mise en ligne : rien de
+    // figé, il se lit sur l'entreprise du jour, comme ce code le lisait.
+    const autre = await ouvrirPassage(ctx, "2026-12-21");
+    assert.equal(autre.ok, true);
+    if (!autre.ok) return;
+    const jeton = `ancien-${randomBytes(16).toString("hex")}`;
+    const admin = new Client({ connectionString: process.env.DATABASE_ADMIN_URL });
+    await admin.connect();
+    try {
+      await admin.query("BEGIN");
+      await admin.query("SELECT set_config('app.entreprise_id', $1, true)", [ctx.entrepriseId]);
+      await admin.query("UPDATE passages_entretien SET envoye_le = now(), empreinte = repeat('0', 64), jeton = $1, client_nom = 'Garnier' WHERE id = $2", [jeton, autre.id]);
+      await admin.query("COMMIT");
+    } finally {
+      await admin.end();
+    }
+    const ancien = await lireRapportParJeton(jeton);
+    assert.deepEqual(enTete(ancien), { entrepriseNom: "Jardins Garnier-Leroy", entrepriseAdresse: "1 place du Marché, Clisson", entrepriseSiret: "87654321600033", entrepriseTelephone: "0240999999", entrepriseEmail: "autre@example.com", clientAdresse: null, clientTelephone: null }, "un retour envoyé par le code d'avant ne se lit pas comme ce code le lisait");
   });
 
   await cas("le temps MASQUÉ ne quitte pas le serveur, et reste enregistré", async () => {

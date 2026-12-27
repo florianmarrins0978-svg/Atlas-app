@@ -77,9 +77,15 @@ async function main() {
   const SANS = `Mme Ferrand ${SUFFIXE}`;
   const LIEN = `M. Bastide ${SUFFIXE}`;
   const RELU = `Mme Morel ${SUFFIXE}`;
+  const SANS_DUREE = `M. Durand ${SUFFIXE}`;
   const ferrand = await devisParti(SANS);
   const bastide = await devisParti(LIEN);
   const morel = await devisParti(RELU);
+  const durand = await devisParti(SANS_DUREE);
+  // **Sans durée en base** : un envoi la fixe aujourd'hui (`creerEnvoi`), mais
+  // la colonne l'admet vide (0019) et rien ne l'a remplie depuis ; un vieux
+  // devis expiré peut donc en être là.
+  await pool.query(`UPDATE chantiers SET duree_demi_journees = NULL, duree_prevue = NULL WHERE id = $1`, [durand.chantierId]);
 
   const navigateur = await lancerNavigateur();
   const contexte = await navigateur.newContext({ ...ECRAN_DU_PATRON });
@@ -165,14 +171,28 @@ async function main() {
     assert.equal(await carte.locator(`[data-qui-expire="${ferrand.chantierId}"]`).count(), 1, "la liste d'attente ne le propose pas");
   });
 
-  await cas("« Le poser sans le renvoyer » le pose, sans « Pas encore signé »", async () => {
+  await cas("« Le poser sans le renvoyer » le pose avec son travail ajouté, sans « Pas encore signé »", async () => {
     const carte = page.locator(`[data-atlas="carte-jour"][data-jour="${jour}"]`);
     await carte.locator(`[data-qui-expire="${ferrand.chantierId}"]`).click();
     assert.match(await carte.locator('[data-atlas="relance-du-devis"]').innerText(), /a expiré le/);
+    // **Ses travaux à faire, sur cette feuille aussi** (sa règle du 26 décembre
+    // 2026 : « dans tous les cas ») : ses lignes se lisent, le travail ajouté
+    // va sur sa fiche, à côté du devis.
+    await carte.locator('[data-atlas="client-travail"]').waitFor({ timeout: 15_000 });
+    assert.deepEqual(
+      (await carte.locator('[data-atlas="client-travail-deja"]').allInnerTexts()).map((t) => t.trim()),
+      ["Taille de haie"],
+      "les lignes de son devis ne se lisent pas sur la feuille"
+    );
+    await carte.locator('[data-atlas="client-travail"]').fill("Ramassage");
+    await carte.locator('[data-atlas="client-ajouter-travail"]').click();
     await carte.locator('[data-atlas="poser-sans-renvoyer"]').click();
     await page.waitForTimeout(1000);
-    const pose = (await pool.query(`SELECT date_planifiee::text AS jour FROM chantiers WHERE id = $1`, [ferrand.chantierId])).rows[0];
+    const pose = (
+      await pool.query(`SELECT date_planifiee::text AS jour, travaux_en_plus AS t FROM chantiers WHERE id = $1`, [ferrand.chantierId])
+    ).rows[0];
     assert.equal(pose?.jour, jour);
+    assert.deepEqual(pose?.t, ["Ramassage"], "le travail écrit sur la feuille n'est pas sur sa fiche");
     const relue = await ouvrirLeJour(jour);
     assert.equal(
       await relue.locator(`[data-atlas="bloc-chantier"][data-chantier="${ferrand.chantierId}"] [data-atlas="pas-encore-signe"]`).count(),
@@ -188,7 +208,18 @@ async function main() {
     const carte = await ouvrirLeJour(jourB);
     await carte.locator('[data-atlas="ajouter"]').click();
     await carte.locator(`[data-qui-expire="${bastide.chantierId}"]`).click();
+    // Le travail écrit avant « Le renvoyer tel quel » suit sur la feuille suivante.
+    await carte.locator('[data-atlas="client-travail"]').waitFor({ timeout: 15_000 });
+    await carte.locator('[data-atlas="client-travail"]').fill("Arrosage");
+    await carte.locator('[data-atlas="client-ajouter-travail"]').click();
     await carte.locator('[data-atlas="renvoyer-tel-quel"]').click();
+    await carte.locator('[data-atlas="signe-sur-son-lien"]').waitFor({ timeout: 15_000 });
+    // Le libellé, sans la croix qui l'enlève.
+    assert.deepEqual(
+      (await carte.locator('[data-atlas="client-travail-ecrit"]').allInnerTexts()).map((t) => t.split("\n")[0].trim()),
+      ["Arrosage"],
+      "le travail écrit sur la première feuille s'est perdu"
+    );
     await carte.locator('[data-atlas="signe-sur-son-lien"]').click();
     // **Un refus se lit, il ne se devine pas** : sans lui, un délai dépassé
     // n'accuserait personne.
@@ -210,14 +241,24 @@ async function main() {
     assert.equal(neuf.dates_fixees_par_artisan, true);
     assert.equal(neuf.reponse, null, "renvoyer a valu accord");
     assert.equal(neuf.vivant, true);
-    const pose = (await pool.query(`SELECT date_planifiee::text AS jour FROM chantiers WHERE id = $1`, [bastide.chantierId])).rows[0];
+    const pose = (
+      await pool.query(`SELECT date_planifiee::text AS jour, travaux_en_plus AS t FROM chantiers WHERE id = $1`, [bastide.chantierId])
+    ).rows[0];
     assert.equal(pose?.jour, jourB);
+    assert.deepEqual(pose?.t, ["Arrosage"], "le travail n'a pas suivi jusqu'à sa fiche");
   });
 
-  await cas("« Relire le devis » ouvre le devis, et « Continuer » ramène à sa signature, sur ce jour", async () => {
+  await cas("« Relire le devis » ouvre le devis, et « Continuer » ramène à sa signature, sur ce jour, ses travaux avec", async () => {
     const carte = await ouvrirLeJour(jourB);
     await carte.locator('[data-atlas="ajouter"]').click();
     await carte.locator(`[data-qui-expire="${morel.chantierId}"]`).click();
+    // Sa règle du 26 décembre 2026 : un travail écrit sur la feuille finit sur
+    // sa fiche. L'un ajouté par +, l'autre resté dans le champ : la relecture
+    // quitte le planning, et aucun des deux ne doit s'y perdre.
+    await carte.locator('[data-atlas="client-travail"]').waitFor({ timeout: 15_000 });
+    await carte.locator('[data-atlas="client-travail"]').fill("Taille des rosiers");
+    await carte.locator('[data-atlas="client-ajouter-travail"]').click();
+    await carte.locator('[data-atlas="client-travail"]').fill("Broyage");
     await carte.locator('[data-atlas="relire-le-devis"]').click();
     await page.waitForURL(new RegExp(`/chantiers/${morel.chantierId}/devis-complet\\?relance=${jourB}`), { timeout: 30_000 });
     await page.waitForLoadState("networkidle");
@@ -227,11 +268,45 @@ async function main() {
     const retour = page.locator(`[data-atlas="carte-jour"][data-jour="${jourB}"]`);
     await retour.locator('[data-atlas="signe-sur-son-lien"]').waitFor({ timeout: 15_000 });
     assert.match(await retour.innerText(), new RegExp(`${RELU} n.a pas encore signé`));
+    // Le bloc paraît d'un coup, avec ce que la saisie porte : l'attendre, lui,
+    // et non un travail écrit, pour qu'une perte se dise comme telle.
+    await retour.locator('[data-atlas="client-travail"]').waitFor({ timeout: 15_000 });
+    const ecrits = (await retour.locator('[data-atlas="client-travail-ecrit"]').allInnerTexts()).map((t) => t.split("\n")[0]);
+    assert.deepEqual(ecrits, ["Taille des rosiers", "Broyage"], "un travail écrit s'est perdu pendant la relecture");
+  });
+
+  await cas("« Le poser sans le renvoyer », sans durée : « Un client » s'ouvre sur lui avec son travail écrit", async () => {
+    // **Sans durée, rien ne se pose d'un appui** : la main passe à « Un client »,
+    // et le travail écrit sur la feuille du devis expiré la suit.
+    const jourC = await jourLibre(jourB);
+    const carte = await ouvrirLeJour(jourC);
+    await carte.locator('[data-atlas="ajouter"]').click();
+    await carte.locator(`[data-qui-expire="${durand.chantierId}"]`).click();
+    await carte.locator('[data-atlas="client-travail"]').waitFor({ timeout: 15_000 });
+    await carte.locator('[data-atlas="client-travail"]').fill("Désherbage");
+    await carte.locator('[data-atlas="client-ajouter-travail"]').click();
+    await carte.locator('[data-atlas="poser-sans-renvoyer"]').click();
+    await carte.locator('[data-atlas="poser-le-client"]').waitFor({ timeout: 15_000 });
+    // Le bloc paraît quand sa liste est lue, comme sous tout chantier qui attend.
+    await carte.locator('[data-atlas="client-travail"]').waitFor({ timeout: 15_000 });
+    assert.deepEqual(
+      (await carte.locator('[data-atlas="client-travail-ecrit"]').allInnerTexts()).map((t) => t.split("\n")[0].trim()),
+      ["Désherbage"],
+      "le travail écrit sur la feuille du devis expiré s'est perdu"
+    );
+    await carte.locator('[data-atlas="quand-poser"][data-quand="matin"]').click();
+    await carte.locator('[data-atlas="poser-le-client"]').click();
+    const pose = async () =>
+      (await pool.query(`SELECT date_planifiee::text AS jour FROM chantiers WHERE id = $1`, [durand.chantierId])).rows[0]?.jour;
+    for (let i = 0; i < 40 && (await pose()) !== jourC; i++) await page.waitForTimeout(250);
+    assert.equal(await pose(), jourC, "le chantier n'est pas posé");
+    const fiche = await devisRepo.tachesDuChantier(ctx, durand.chantierId);
+    assert.deepEqual(fiche.taches.slice(fiche.duDevis), ["Désherbage"], "le travail n'est pas sur sa fiche");
   });
 
   // **On rend la base comme on l'a trouvée** : ces chantiers occupent des
   // jours que les autres suites cherchent libres (`CLAUDE.md` §5).
-  for (const id of [ferrand.chantierId, bastide.chantierId, morel.chantierId]) {
+  for (const id of [ferrand.chantierId, bastide.chantierId, morel.chantierId, durand.chantierId]) {
     await daterLeChantier(pool, id, null);
     await pool.query(`UPDATE chantiers SET creneau_debut = NULL, deleted_at = now() WHERE id = $1`, [id]);
   }

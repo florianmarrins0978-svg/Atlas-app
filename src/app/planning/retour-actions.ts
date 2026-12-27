@@ -108,9 +108,11 @@ export async function etatDuRetourAction(chantierId: string) {
 
   return {
     regles,
-    // Ce qu'il y a à faire vient du DEVIS, sans un prix — c'est déjà ce que la
-    // feuille de chantier affiche, et une seconde source divergerait.
-    aFaire: feuille?.taches ?? [],
+    // Ce qu'il y a à faire est la liste de sa fiche, sans un prix — celle que
+    // la feuille de chantier affiche, et une seconde source divergerait.
+    aFaire: feuille.taches,
+    // Lu de la même lecture que la liste : les croix tombent sur les bons rangs.
+    duDevis: feuille.duDevis,
     // Le DERNIER retour : ses cases pré-cochent la fiche du lendemain.
     retour,
     envoyes,

@@ -5,7 +5,7 @@ import { colors } from "@/lib/design-tokens";
 import type { JourIso } from "@/lib/disponibilites";
 import { moitiesSansPlace } from "@/lib/planning-jour";
 import type { ChantierPlanning, GestesCarte } from "./types-du-planning";
-import { CommentIlSigne, RelanceDuDevisExpire } from "./RelancesDuDevis";
+import { CommentIlSigne, RelanceDuDevisExpire, useTravauxDeLaFeuille } from "./RelancesDuDevis";
 import { AjoutDeTemps, AjoutDunClient, LigneAChoisir, nomDe, sousDe } from "./AjoutDunClient";
 
 /**
@@ -79,34 +79,22 @@ export function AjoutAuJour({
     poserUnClient(chantier);
   };
 
-  if (ici === "ajout-signature" && ouvert?.quoi === "ajout-signature") {
+  if (ici !== null && (ouvert?.quoi === "ajout-signature" || ouvert?.quoi === "ajout-relance")) {
     return (
-      <CommentIlSigne
+      <FeuilleDUnDevis
+        // **Une saisie par chantier** : la feuille d'un autre devis repart vide,
+        // celle du même chantier la garde d'une étape à l'autre, et sa lecture.
+        key={ouvert.chantierId}
+        ouvert={ouvert}
+        cle={cle}
         jour={jour}
-        chantier={attenteClient.find((c) => c.id === ouvert.chantierId) ?? null}
-        onAnnuler={() => setOuvert({ quoi: "ajout-client", cle })}
+        setOuvert={setOuvert}
+        poser={poser}
+        attenteClient={attenteClient}
         poserALaPlace={poserALaPlace}
-      />
-    );
-  }
-  if (ici === "ajout-relance" && ouvert?.quoi === "ajout-relance") {
-    /* **La même question que « Poser à sa place »**, et le même composant :
-       seul change ce qui l'écrit, un lien NEUF d'abord. */
-    return ouvert.etape === "signe" ? (
-      <CommentIlSigne
-        jour={jour}
-        chantier={devisExpires.find((c) => c.id === ouvert.chantierId) ?? null}
-        onAnnuler={() => setOuvert({ ...ouvert, etape: "choix" })}
-        poserALaPlace={relancerLeDevisExpire}
-      />
-    ) : (
-      <RelanceDuDevisExpire
-        jour={jour}
-        chantier={devisExpires.find((c) => c.id === ouvert.chantierId) ?? null}
-        onRenvoyer={() => setOuvert({ ...ouvert, etape: "signe" })}
-        onPoser={(c) => poser(c, jour, cle)}
-        relire={relireLeDevisExpire}
-        onAnnuler={() => setOuvert({ quoi: "ajout-client", cle })}
+        devisExpires={devisExpires}
+        relancerLeDevisExpire={relancerLeDevisExpire}
+        relireLeDevisExpire={relireLeDevisExpire}
       />
     );
   }
@@ -114,7 +102,7 @@ export function AjoutAuJour({
     /* **Plus de filet au-dessus d'« Ajouter »** — sa demande du 23 août 2026 :
        *« la ligne qui se trouve entre le nom et le "+ Ajouter un chantier",
        supprime-la »*. */
-    return <GesteAjouter onClick={() => setOuvert({ quoi: "ajout-client", cle })} />;
+    return <GesteAjouter onClick={() => setOuvert({ quoi: "ajout-client", cle, travaux: [] })} />;
   }
 
   /**
@@ -150,7 +138,7 @@ export function AjoutAuJour({
         nom={nomDe(c)}
         sous={sousDe(c, "devis envoyé")}
         mot="Poser"
-        onClick={() => setOuvert({ quoi: "ajout-signature", cle, chantierId: c.id })}
+        onClick={() => setOuvert({ quoi: "ajout-signature", cle, chantierId: c.id, travaux: [] })}
       />
     )),
     /* **Un devis expiré ne se pose pas comme les autres** — sa demande du
@@ -163,7 +151,7 @@ export function AjoutAuJour({
         nom={nomDe(c)}
         sous={sousDe(c, "devis expiré")}
         mot="Relancer"
-        onClick={() => setOuvert({ quoi: "ajout-relance", cle, chantierId: c.id, etape: "choix" })}
+        onClick={() => setOuvert({ quoi: "ajout-relance", cle, chantierId: c.id, etape: "choix", travaux: [] })}
       />
     )),
   ];
@@ -176,7 +164,7 @@ export function AjoutAuJour({
           panneau={`${onglets}-panneau`}
           actif={ici === "ajout-client"}
           data-atlas="voie-client"
-          onClick={() => setOuvert({ quoi: "ajout-client", cle })}
+          onClick={() => setOuvert({ quoi: "ajout-client", cle, travaux: [] })}
         >
           Un client
         </Onglet>
@@ -211,6 +199,7 @@ export function AjoutAuJour({
             autresEnAttente={autresEnAttente}
             pleines={moitiesSansPlace((d) => occupationDe(jour, d))}
             poserLesMoities={poserLesMoities}
+            travauxDOffice={ouvert?.quoi === "ajout-client" && ouvert.cle === cle ? ouvert.travaux : []}
           />
         ) : (
           <AjoutDeTemps jour={jour} onAnnuler={refermer} onPose={surLeJour} />
@@ -298,5 +287,71 @@ function Onglet({
         />
       )}
     </button>
+  );
+}
+
+/**
+ * LES FEUILLES D'UN DEVIS ENVOYÉ OU EXPIRÉ, avec leurs travaux à faire (sa
+ * règle du 26 décembre 2026 : « dans tous les cas »). Elles gardent ce qu'elles
+ * faisaient ; seule la saisie des travaux vit ici, au-dessus des deux, pour
+ * suivre le chantier de « Relancer » à « Comment il signe ».
+ */
+function FeuilleDUnDevis({
+  ouvert,
+  cle,
+  jour,
+  setOuvert,
+  poser,
+  attenteClient,
+  poserALaPlace,
+  devisExpires,
+  relancerLeDevisExpire,
+  relireLeDevisExpire,
+}: {
+  ouvert: Extract<NonNullable<GestesCarte["ouvert"]>, { quoi: "ajout-signature" | "ajout-relance" }>;
+  cle: string;
+  jour: JourIso;
+} & Pick<
+  GestesCarte,
+  | "setOuvert"
+  | "poser"
+  | "attenteClient"
+  | "poserALaPlace"
+  | "devisExpires"
+  | "relancerLeDevisExpire"
+  | "relireLeDevisExpire"
+>) {
+  const travaux = useTravauxDeLaFeuille(ouvert.chantierId, ouvert.travaux);
+  if (ouvert.quoi === "ajout-signature") {
+    return (
+      <CommentIlSigne
+        jour={jour}
+        chantier={attenteClient.find((c) => c.id === ouvert.chantierId) ?? null}
+        onAnnuler={() => setOuvert({ quoi: "ajout-client", cle, travaux: [] })}
+        poserALaPlace={poserALaPlace}
+        travaux={travaux}
+      />
+    );
+  }
+  /* **La même question que « Poser à sa place »**, et le même composant :
+     seul change ce qui l'écrit, un lien NEUF d'abord. */
+  return ouvert.etape === "signe" ? (
+    <CommentIlSigne
+      jour={jour}
+      chantier={devisExpires.find((c) => c.id === ouvert.chantierId) ?? null}
+      onAnnuler={() => setOuvert({ ...ouvert, etape: "choix" })}
+      poserALaPlace={relancerLeDevisExpire}
+      travaux={travaux}
+    />
+  ) : (
+    <RelanceDuDevisExpire
+      jour={jour}
+      chantier={devisExpires.find((c) => c.id === ouvert.chantierId) ?? null}
+      onRenvoyer={() => setOuvert({ ...ouvert, etape: "signe" })}
+      onPoser={(c, aEnvoyer) => poser(c, jour, cle, aEnvoyer)}
+      relire={relireLeDevisExpire}
+      onAnnuler={() => setOuvert({ quoi: "ajout-client", cle, travaux: [] })}
+      travaux={travaux}
+    />
   );
 }

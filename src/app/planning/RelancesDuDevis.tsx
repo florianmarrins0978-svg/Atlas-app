@@ -6,6 +6,42 @@ import { colors } from "@/lib/design-tokens";
 import type { JourIso } from "@/lib/disponibilites";
 import type { ChantierPlanning, GestesCarte } from "./types-du-planning";
 import { Choisir, Petit } from "./ElementsDuPlanning";
+import { TravauxAvantLaPose, useTravauxAvantLaPose, useTravauxDejaLa } from "./AjoutDunClient";
+
+/**
+ * **Ses travaux à faire, sur chaque feuille** — sa règle du 26 décembre 2026 :
+ * *« quand on ajoute un client, dans tous les cas, que l'on puisse ajouter un
+ * travail […] mais en aucun cas que ça ne rajoute un travail sur le devis »*.
+ * Le bloc de « Un client », sous la phrase et avant les choix, qui posent d'un
+ * appui. Saisie et lecture vivent au-dessus des deux feuilles (`AjoutAuJour`) :
+ * passer de « Le renvoyer tel quel » à « Comment il signe » ne perd pas ce qui
+ * est écrit et ne relit pas la fiche.
+ */
+type TravauxDeLaFeuille = {
+  saisie: ReturnType<typeof useTravauxAvantLaPose>;
+  dejaLa: string[] | null;
+  panne: string | null;
+};
+
+export function useTravauxDeLaFeuille(chantierId: string, dOffice: readonly string[]): TravauxDeLaFeuille {
+  const saisie = useTravauxAvantLaPose(dOffice);
+  const [panne, setPanne] = useState<string | null>(null);
+  const dejaLa = useTravauxDejaLa(chantierId, setPanne);
+  return { saisie, dejaLa, panne };
+}
+
+/** Le bloc, ou ce qui dit que sa fiche n'est pas arrivée : rien ne s'écrit derrière une liste qu'on n'a pas vue. */
+function BlocDesTravaux({ travaux, onRefus }: { travaux: TravauxDeLaFeuille; onRefus: (refus: string | null) => void }) {
+  if (travaux.panne !== null) {
+    return (
+      <p data-atlas="refus-du-geste" className="mt-2 text-[13px]" style={{ color: colors.bordeaux }}>
+        {travaux.panne}
+      </p>
+    );
+  }
+  if (travaux.dejaLa === null) return null;
+  return <TravauxAvantLaPose repere="client" dejaLa={travaux.dejaLa} travaux={travaux.saisie} onRefus={onRefus} />;
+}
 
 /**
  * COMMENT IL SIGNERA — son choix B du 7 octobre 2026.
@@ -42,13 +78,15 @@ export function RelanceDuDevisExpire({
   onPoser,
   relire,
   onAnnuler,
+  travaux,
 }: {
   jour: JourIso;
   chantier: ChantierPlanning | null;
   onRenvoyer: () => void;
-  onPoser: (chantier: ChantierPlanning) => void;
+  onPoser: (chantier: ChantierPlanning, travaux: readonly string[]) => void;
   relire: GestesCarte["relireLeDevisExpire"];
   onAnnuler: () => void;
+  travaux: TravauxDeLaFeuille;
 }) {
   const [enCours, setEnCours] = useState(false);
   const [refus, setRefus] = useState<string | null>(null);
@@ -72,6 +110,7 @@ export function RelanceDuDevisExpire({
       <p className="text-[14px]" style={{ color: colors.inkSoft }}>
         Le lien de son devis a expiré{c.envoiExpireAt ? ` le ${jourEtMois(jourIso(new Date(c.envoiExpireAt)))}` : ""}.
       </p>
+      <BlocDesTravaux travaux={travaux} onRefus={setRefus} />
       <Choisir>
         <Petit
           data-atlas="relire-le-devis"
@@ -79,7 +118,7 @@ export function RelanceDuDevisExpire({
             if (enCours) return;
             setEnCours(true);
             setRefus(null);
-            relire(c.id, jour).then((erreur) => {
+            relire(c.id, jour, travaux.saisie.aEnvoyer).then((erreur) => {
               setEnCours(false);
               if (erreur) setRefus(erreur);
             });
@@ -90,7 +129,7 @@ export function RelanceDuDevisExpire({
         <Petit data-atlas="renvoyer-tel-quel" onClick={onRenvoyer}>
           Le renvoyer tel quel
         </Petit>
-        <Petit data-atlas="poser-sans-renvoyer" onClick={() => onPoser(c)}>
+        <Petit data-atlas="poser-sans-renvoyer" onClick={() => onPoser(c, travaux.saisie.aEnvoyer)}>
           Le poser sans le renvoyer
         </Petit>
       </Choisir>
@@ -113,11 +152,13 @@ export function CommentIlSigne({
   chantier,
   onAnnuler,
   poserALaPlace,
+  travaux,
 }: {
   jour: JourIso;
   chantier: ChantierPlanning | null;
   onAnnuler: () => void;
   poserALaPlace: GestesCarte["poserALaPlace"];
+  travaux: TravauxDeLaFeuille;
 }) {
   const [papier, setPapier] = useState(false);
   const [demandeEcrite, setDemandeEcrite] = useState(false);
@@ -145,7 +186,7 @@ export function CommentIlSigne({
     if (enCours || !chantier) return;
     setEnCours(true);
     setRefus(null);
-    poserALaPlace(chantier.id, jour, signature).then((erreur) => {
+    poserALaPlace(chantier.id, jour, signature, travaux.saisie.aEnvoyer).then((erreur) => {
       setEnCours(false);
       if (erreur) setRefus(erreur);
     });
@@ -156,6 +197,7 @@ export function CommentIlSigne({
       <p className="text-[14px]" style={{ color: colors.inkSoft }}>
         {chantier.nom} n&apos;a pas encore signé son devis.
       </p>
+      <BlocDesTravaux travaux={travaux} onRefus={setRefus} />
       <Choisir>
         <Petit data-atlas="signe-sur-son-lien" onClick={() => envoyer({ maniere: "lien" })}>
           Signe sur son lien

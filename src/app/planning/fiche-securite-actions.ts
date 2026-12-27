@@ -1,5 +1,6 @@
 "use server";
 
+import { after } from "next/server";
 import { declarerLEcriture } from "@/server/declarer-l-ecriture";
 import { getCurrentCtx } from "@/server/session-ctx";
 import { getRole } from "@/server/autorisation";
@@ -20,11 +21,14 @@ import {
   type FicheEnregistree,
 } from "@/server/repositories/fiches-securite";
 import { listerPhotos, recevoirPhotoDeChantier, supprimerPhoto } from "@/server/repositories/photos";
+import { laCarteDeLaFicheSignee } from "@/server/pdf/pdf-de-la-fiche-de-securite";
+import { carteDuPointImprimee } from "@/server/carte/geoplateforme-tuiles";
 import { situerLeChantier } from "@/server/planning/appariement";
 import { verifierLimite, LIMITES } from "@/server/rate-limit";
 import type { Ctx } from "@/server/repositories/context";
 import {
   NOMBRE_D_ETAPES,
+  contexteQueDitLaFiche,
   contenuRecu,
   ecritureRecue,
   lecturesManquantes,
@@ -102,7 +106,8 @@ export async function ouvrirLaFicheAction(chantierId: string): Promise<FicheOuve
     contexte = (await contexteDuChantier(ctx, chantierId)) ?? contexte;
   }
   const [fiche, photos] = await Promise.all([ouvrirLaFiche(ctx, chantierId), listerPhotos(ctx, chantierId)]);
-  return { fiche, contexte, photos: photos.map((p) => ({ id: p.id, storageKey: p.storageKey })) };
+  // Signée, elle se montre avec le chantier qu'elle a signé.
+  return { fiche, contexte: contexteQueDitLaFiche(contexte, fiche), photos: photos.map((p) => ({ id: p.id, storageKey: p.storageKey })) };
 }
 
 /**
@@ -208,6 +213,16 @@ export async function signerLaFicheAction(
   if (!enregistree) return { ok: false, raison: await raisonDuRefusDEcriture(ctx, chantierId) };
   const signee = await signerLaFiche(ctx, chantierId, { signaturePng: quoi.signaturePng, signataire: recu.contenu.signataire });
   if (!signee?.signeeLe) return { ok: false, raison: "La signature n’a pas pu être enregistrée." };
+  // La carte se fait juste après la réponse, et se garde : c'est celle du jour
+  // de la signature que la fiche imprimera (`laCarteDeLaFicheSignee`). Après la
+  // réponse, parce que l'IGN peut mettre six secondes à ne pas répondre, et que
+  // la signature est déjà enregistrée. Une panne ne la défait pas : la carte
+  // reste à faire, et la première impression la fera.
+  after(() =>
+    laCarteDeLaFicheSignee(ctx, chantierId, signee.contenu.gps, carteDuPointImprimee).catch((erreur) =>
+      console.error("[fiche-securite] carte non gardée après la signature", { chantierId, erreur: String(erreur) })
+    )
+  );
   declarerLEcriture();
   return { ok: true, signeeLe: signee.signeeLe.toISOString() };
 }
@@ -298,8 +313,10 @@ export async function noterUnEnvoiAction(chantierId: string, a: string): Promise
  */
 export async function finaliserLaFicheAction(chantierId: string): Promise<{ ok: true } | Refus> {
   const ctx = await garder(chantierId, "enregistrer la fiche de sécurité");
-  const contexte = await contexteDuChantier(ctx, chantierId);
-  if (!contexte) return { ok: false, raison: "Chantier introuvable." };
+  const [vivant, signee] = await Promise.all([contexteDuChantier(ctx, chantierId), ficheDuChantier(ctx, chantierId)]);
+  if (!vivant) return { ok: false, raison: "Chantier introuvable." };
+  // Le minimum légal de la fiche signée se relit sur le chantier qu'elle a signé.
+  const contexte = signee ? contexteQueDitLaFiche(vivant, signee) : vivant;
   let refus: string | null = null;
   const fiche = await completerLaFicheSignee(ctx, chantierId, (c) => {
     refus = refusDeFinaliser(c, true, contexte);
