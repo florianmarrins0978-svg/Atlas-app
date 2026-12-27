@@ -112,8 +112,8 @@
 </tr>
 <tr>
 <td>la facture de solde reprend l'acompte à son taux</td>
-<td><strong>pas fait : à lui</strong></td>
-<td>la planche le promettait ; le papier le reprend en TTC (<code>src/server/pdf/facture-pdf.ts</code>). Un papier se dessine d'abord</td>
+<td><strong>pas fait, sa décision</strong></td>
+<td>le papier le reprend en TTC (<code>src/server/pdf/facture-pdf.ts</code>) ; sa réponse : « ce que les impôts vont voir, c'est que l'acompte de 30% de la somme totale du devis a été payé à 513 €, et que à la fin, dans la TVA, s'il fait le calcul, il va voir que les 513 € plus la facture acquittée sur l'ensemble, toute la TVA a été payée ». Le taux de l'acompte est sur sa facture d'acompte</td>
 </tr>
 </tbody></table></div>
 <h2 id="ce-que-la-correction-a-supprimé">Ce que la correction a supprimé</h2>
@@ -387,7 +387,7 @@
 <tr>
 <td>sa demande (<code>git diff origin/main...HEAD --stat | grep facture-pdf</code>, <code>sed -n 143,147p docs/lot-planche-tva-acomptes-a-part.md</code>)</td>
 <td>4. la planche promettait que la facture de solde reprendrait l'acompte à son taux ; elle le reprend en TTC</td>
-<td>vrai, lu dans <code>src/server/pdf/facture-pdf.ts</code> (l'acompte déduit en TTC) : un papier change, il se dessine d'abord ; <strong>à lui</strong>, avec sa comptable (« Ce qui reste ouvert », la réserve de la question 15)</td>
+<td>vrai, lu dans <code>src/server/pdf/facture-pdf.ts</code> (l'acompte déduit en TTC) ; posé à lui : <strong>pas besoin</strong>, le taux de l'acompte est sur sa facture d'acompte et la TVA de la facture, taux par taux, est payée en entier (sa réponse, le 27 décembre 2026) ; la réserve retirée de la question 15</td>
 </tr>
 <tr>
 <td>sa demande (<code>grep -n -o "Les règlements déjà reçus gardent[^&lt;]*" appli/soignee/tva-acomptes-a-part.html</code>)</td>
@@ -402,7 +402,7 @@
 <tr>
 <td>la mémoire du dépôt (<code>sed -e 's/&lt;[^&gt;]*&gt;/ /g' appli/soignee/questions-au-comptable.html | grep -n "Cause répartit|Tout au taux"</code>)</td>
 <td>7. la question 15 décrivait l'état d'avant</td>
-<td>vrai : elle décrit les deux réglages, son choix, la facture d'acompte qui nomme sa part, la réserve sur la facture de solde, et demande de valider la D (<code>appli/soignee/questions-au-comptable.html#q15</code>) ; la commande ne rend plus rien</td>
+<td>vrai : elle décrit les deux réglages, son choix, la facture d'acompte qui nomme sa part, et demande de valider la D (<code>appli/soignee/questions-au-comptable.html#q15</code>) ; la commande ne rend plus rien</td>
 </tr>
 <tr>
 <td>le même défaut ailleurs (<code>git grep -n 'tvaExigibilite ??' -- src</code>)</td>
@@ -467,12 +467,8 @@
 <th>Qui le tranche</th>
 </tr></thead><tbody>
 <tr>
-<td>la facture de solde reprend l'acompte en TTC, sans son taux ; la planche disait qu'elle le reprendrait à son taux, une des conditions qui rendent la D défendable (<code>docs/lot-planche-tva-acomptes-a-part.md</code>)</td>
-<td>lui, sur une planche du papier, avec sa comptable</td>
-</tr>
-<tr>
-<td>le dossier du comptable ne dit pas la méthode des taux (<code>src/server/pdf/dossier-comptable-pdf.ts</code>)</td>
-<td>lui, sur une planche du papier</td>
+<td>le dossier du comptable ne dit pas la méthode des taux (<code>src/server/pdf/dossier-comptable-pdf.ts</code>) ; sa demande : <em>« Pour la 2, tu peux me faire la planche »</em> (<code>appli/soignee/dossier-dit-la-methode.html</code>)</td>
+<td>lui, sur la planche</td>
 </tr>
 <tr>
 <td>la D validée par sa comptable (question 15, <code>appli/soignee/questions-au-comptable.html#q15</code>), puis cochée par lui dans Mon entreprise</td>

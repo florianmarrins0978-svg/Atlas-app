@@ -101,8 +101,8 @@ Trié le 26 décembre 2026 (`docs/lot-tri-du-todo.md`) : 410 entrées en sont so
 
 - Le détail : `docs/lot-tva-methode-d.md`. La règle : `src/lib/methode-des-taux.ts` ; le réglage : `src/app/reglages/MethodeDesTaux.tsx` ; la migration : `drizzle/0268_methode_des_taux.sql`.
 - Niveau 3 : `npm run verifier:avant-livraison` sur son « oui », puis `main`.
-- À lui (le papier se dessine d'abord, `CLAUDE.md` § 3 bis) : la facture de solde reprend un acompte en TTC, sans son taux (`src/server/pdf/facture-pdf.ts`). La planche disait qu'elle le reprendrait à son taux, l'une des trois conditions qui rendent la méthode défendable (`docs/lot-planche-tva-acomptes-a-part.md`, « La méthode, vérifiée »). Une planche du papier de la facture de solde.
-- À lui : le dossier du comptable dit le régime de TVA, pas la méthode des taux (`src/server/pdf/dossier-comptable-pdf.ts`) ; une ligne de plus sur ce papier se dessine d'abord.
+- ~~À lui : la facture de solde reprend un acompte en TTC, sans son taux.~~ Pas besoin, sa réponse du 27 décembre 2026 : « ce que les impôts vont voir, c'est que l'acompte de 30% de la somme totale du devis a été payé à 513 €, et que à la fin, dans la TVA, s'il fait le calcul, il va voir que les 513 € plus la facture acquittée sur l'ensemble, toute la TVA a été payée ». Le taux de l'acompte est écrit sur sa facture d'acompte.
+- À lui : le dossier du comptable dit le régime de TVA, pas la méthode des taux (`src/server/pdf/dossier-comptable-pdf.ts`). Sa demande du 27 décembre 2026 : *« Pour la 2, tu peux me faire la planche »* ; la planche : `appli/soignee/dossier-dit-la-methode.html`.
 
 ## ⏳ DU, AU : UN SEUL CALENDRIER, PLUSIEURS PÉRIODES D'UN COUP (25 décembre 2026) : SUR `main`, BATTERIE COMMUNE ; À LUI DE DIRE POUR LA SUITE
 
