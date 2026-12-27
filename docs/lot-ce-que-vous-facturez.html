@@ -212,7 +212,7 @@
 <tr>
 <td>« Nouveau devis » allume-t-il la pastille ? (sa question, sixième temps)</td>
 <td><strong>non ; ma première réponse donnait une raison fausse</strong>. J'avais dit qu'allumer « Entreprise » y montrerait vide la case SIRET d'une fiche qui en porte un : c'était déjà le cas de toute fiche « Entreprise », car « Nouveau devis » ne reprenait ni son SIRET, ni son n° TVA, ni son code service (trouvaille 1 de la sixième revue). Ce défaut est corrigé (rangée suivante) ; l'obstacle tombe, et allumer la pastille là aussi devient son choix</td>
-<td><code>src/app/chantiers/nouveau/page.tsx:72</code>, <code>completerLaFiche</code> (<code>src/server/repositories/clients.ts:282</code>)</td>
+<td><code>src/app/chantiers/nouveau/page.tsx:72</code>, <code>completerLaFiche</code> (<code>src/server/repositories/clients.ts:283</code>)</td>
 </tr>
 <tr>
 <td>« Nouveau devis » reprend les numéros de la fiche (trouvaille 1 de la sixième revue)</td>
@@ -804,7 +804,7 @@
 <tr>
 <td>appelants de <code>casesDuClient</code></td>
 <td><code>git grep -n 'casesDuClient(' -- src | grep -v 'export function'</code></td>
-<td>5 : la fiche (<code>SesCoordonnees.tsx:79</code>, <code>coordonnees/actions.ts:91</code>), <code>attendUnSiret</code> (<code>civilite.ts:147</code>), et les deux de « Nouveau devis », qui passent désormais « À l'étranger » comme la fiche</td>
+<td>5 : la fiche (<code>SesCoordonnees.tsx:83</code>, <code>coordonnees/actions.ts:91</code>), <code>attendUnSiret</code> (<code>civilite.ts:147</code>), et les deux de « Nouveau devis », qui passent désormais « À l'étranger » comme la fiche</td>
 </tr>
 <tr>
 <td>suites navigateur jouées</td>
@@ -1094,7 +1094,7 @@
 <tr>
 <td>« Nouveau devis » reprend le SIRET, le n° TVA, le code service et « À l'étranger » de la fiche (trouvaille 1)</td>
 <td><code>git grep -n 'depuisClient = {' -- src</code> : un seul départ ; chaque champ de la fiche que le formulaire montre y passe désormais</td>
-<td><code>completerLaFiche</code> (<code>src/server/repositories/clients.ts:282</code>) n'écrit que ce qui est vide : un numéro repris est déjà celui de la fiche ; tous les écrivains du SIRET d'une fiche le valident (<code>siretLu</code>), il ne peut arriver mal formé et bloquer la sortie</td>
+<td><code>completerLaFiche</code> (<code>src/server/repositories/clients.ts:283</code>) n'écrit que ce qui est vide : un numéro repris est déjà celui de la fiche ; tous les écrivains du SIRET d'une fiche le valident (<code>siretLu</code>), il ne peut arriver mal formé et bloquer la sortie</td>
 <td><code>scripts/test-repartir-du-client-e2e.ts</code> (trois cas neufs : SARL, mairie, entreprise à l'étranger ; rouges avant la correction), <code>test-entreprises-et-sous-traitance-e2e</code> (9), <code>test-nouveau-chantier-action</code> (3), <code>test-siret-du-client-db</code> (14), <code>test-facture-sans-devis-db</code> (21), <code>test-rapprochement-client-db</code> (0 échec)</td>
 </tr>
 <tr>
@@ -1108,6 +1108,12 @@
 <td><code>git grep -n "categorie:|regime:" -- appli/scripts/*/exemple.ts</code> : les autres exemples portent déjà les deux champs</td>
 <td><code>npx tsc --noEmit</code> lit <code>appli/scripts</code></td>
 <td><code>npx tsc --noEmit</code> 0</td>
+</tr>
+<tr>
+<td>La fusion de <code>main</code> (<code>6f01502fc</code>) : la fiche client, son action, sa page, <code>clients.ts</code>, le seed</td>
+<td><code>git diff --name-only &lt;base&gt;..FETCH_HEAD -- src | sort</code> croisé avec le lot : 10 fichiers communs, chacun relu ; les suites de <code>main</code> qui supposent « Enregistrer, puis la fiche » (<code>git grep -l 'waitForURL(</code>${BASE}/clients/${' -- 'scripts/test-<em>e2e</em>.ts'<code> : 4) : deux n'ouvrent pas « Ses coordonnées » (</code>test-contrat-quitte-e2e<code>, </code>test-importer-pieces-e2e<code>), </code>test-porte-de-l-hivernage-e2e<code> y entre par la fiche et reste verte, </code>test-hivernage-devis-accepte-e2e` corrigée</td>
+<td>le verrou RLS d'<code>entreprises</code> : toute écriture du lot sur <code>entreprises</code> passe par <code>withEntreprise</code> (<code>reglerCeQueVousFacturez</code>, <code>src/server/repositories/entreprises.ts</code>)</td>
+<td>47 suites hors navigateur (dont <code>npx tsx scripts/test-verrou-des-entreprises-db.ts</code> et <code>npx tsx scripts/test-creation-compte.ts</code>), 40 suites navigateur, puis <code>npm run test:e2e -- --seulement "test-ce-que-vous-facturez-e2e,test-hivernage-devis-accepte-e2e"</code> deux fois (« Les tests »)</td>
 </tr>
 </tbody></table></div>
 <h2 id="la-revue-indépendante">La revue indépendante</h2>
@@ -1378,7 +1384,7 @@
 <tr>
 <td><code>grep -n 'router.push' "src/app/clients/[id]/coordonnees/SesCoordonnees.tsx"</code></td>
 <td>2. après « Enregistrer », la flèche de la facture retrouvée renvoyait à la fiche, laissée au journal</td>
-<td><strong>corrigé</strong> : <code>oublierCetEcran</code> (<code>SesCoordonnees.tsx:108</code>), le geste de <code>FormulaireNouveauChantier</code> ; le cas de <code>test-fiche-sans-pastille-e2e</code> rouge sans, vert avec</td>
+<td><strong>corrigé</strong> : <code>oublierCetEcran</code> (<code>SesCoordonnees.tsx:112</code>), le geste de <code>FormulaireNouveauChantier</code> ; le cas de <code>test-fiche-sans-pastille-e2e</code> rouge sans, vert avec</td>
 </tr>
 <tr>
 <td><code>grep -c -i 'cinquième temps' docs/lot-ce-que-vous-facturez.md</code></td>
@@ -1538,11 +1544,20 @@
 <li><strong>Un oubli du cinquième temps</strong> : sa fusion de <code>main</code> avait été jugée sans <code>tsc</code>, au motif qu'elle n'apportait rien sous <code>src</code>, <code>scripts</code> ou <code>drizzle</code> ; elle apportait <code>appli/scripts/dossier-dit-la-methode/exemple.ts</code>, que <code>tsc</code> lit. La branche a porté un commit avec <code>tsc</code> rouge (<code>473bdd621</code>), corrigé par <code>7583a8906</code>. Ce qu'une fusion apporte se lit entier (<code>git diff --name-only &lt;base&gt;..FETCH_HEAD</code>), et <code>tsc</code> se rejoue après chaque fusion.</li>
 <li><strong>Les gardes</strong> : <code>npx tsc --noEmit</code> 0 ; les douze gardes vertes ; <code>garde-tirets</code> et <code>garde-doublons</code> sur les lignes ajoutées de chacun des 14 fichiers : rien de refusé ; <code>npm run niveau</code> : 3, <code>npm run verifier:avant-livraison</code>, 160 fichiers.</li>
 </ul>
+<p><strong>La fusion de <code>main</code></strong> (<code>6f01502fc</code>, <code>main</code> à <code>34c26ea5a</code>), après le commit du sixième temps :</p>
+<ul>
+<li><strong>Lue entière avant de fusionner</strong> (<code>git diff --name-only &lt;base&gt;..FETCH_HEAD</code>) : 120 fichiers, dont trois migrations (0269 à 0271 : l'arrosage daté, le métier, le verrou RLS du tableau des entreprises) et <code>poserLEntrepriseNeuve</code>, la fonction qui crée désormais toute entreprise. Les migrations du lot (0262, 0263) n'ajoutent que des colonnes nullables, sans <code>UPDATE</code> : le verrou ne les touche pas ; et le lanceur (<code>scripts/run-migrations.ts:33</code>) applique tout fichier pas encore passé, quel que soit son numéro, donc elles passent après 0271.</li>
+<li><strong>Sept conflits</strong>, résolus en gardant les deux côtés : la fiche client (<code>SesCoordonnees.tsx</code>, son action, sa page) garde la case « À l'étranger » et la pastille que le nom dit, avec l'arrosage de <code>main</code>, qui n'écrit que si l'on a touché la case ; <code>clients.ts</code> écrit <code>aLEtranger</code> et laisse l'arrosage à <code>sesReponsesPesees</code> ; le seed passe « Vous facturez » à <code>poserLEntrepriseNeuve</code> ; <code>TODO.md</code> perd les trois sections que chaque côté a codées ; <code>CHANGELOG.md</code> garde les entrées des deux. <code>npx tsc --noEmit</code> 0 sur l'arbre fusionné.</li>
+<li><strong>Suites hors navigateur</strong> : les 29 que <code>main</code> a changées et 18 du lot, une à une, sans rien à côté : 47 sur 47 (dont <code>test-verrou-des-entreprises-db</code>, <code>test-creation-compte</code>, <code>test-civilite</code>, <code>test-fermeture-compte-db</code>, <code>test-rectifications-db</code>, communes aux deux).</li>
+<li><strong>Suites navigateur</strong> : les 40 qui ouvrent la fiche client ou Mon entreprise, celles du lot et celles de <code>main</code> (<code>git grep -l -E "coordonnees\|reglages/identite" -- 'scripts/test-*e2e*.ts'</code>, plus les changées des deux côtés) : « 38/40 suites réussies ». Deux défauts, tous deux corrigés : - <code>test-hivernage-devis-accepte-e2e</code> (de <code>main</code>) ouvrait « Ses coordonnées » par l'adresse, juste après la liste des clients, et attendait la fiche après « Enregistrer » ; la règle de ce lot ramène d'où l'on vient, donc à la liste. Ses trois cas entrent désormais par la porte, la fiche puis son lien (<code>CLAUDE.md</code> §5 quater), comme lui. - <code>test-ce-que-vous-facturez-e2e</code> (de ce lot) datait un règlement du jour en temps universel (<code>new Date().toISOString().slice(0, 10)</code>) : entre minuit à Paris et minuit UTC, la facture est du lendemain et le règlement « d'avant la facture ». Corrigé par <code>jourDuPatron()</code> (<code>scripts/_jour-e2e.ts:24</code>). <strong>La garde existait</strong> : <code>test-jour-du-patron</code> rougit sur ce fichier, et le dit ; elle n'était pas dans ma liste de douze gardes, une liste tenue de mémoire et non tirée du code (<code>CLAUDE.md</code>, première règle, point 4). Tirée par une commande (<code>grep -l -E "readdirSync\|git (ls-files\|grep)\|execSync\(.git" scripts/test-*.ts \| grep -v -E "e2e\|-db\.ts"</code>), elle en compte 51 : toutes jouées, 51 vertes. - Rejouées seules, deux fois, dans la fenêtre de minuit (0 h 40 et 0 h 44 à Paris) : « 2/2 suites réussies », deux fois.</li>
+<li><strong>Renvois</strong> : les lignes que la fusion a décalées sous ce document, relues contre la branche d'avant (<code>git show 818e784fd:&lt;fichier&gt;</code>) : 4, recalées (<code>clients.ts:283</code>, <code>SesCoordonnees.tsx:83</code> et <code>:112</code>) ; celles des documents de <code>main</code> écrites depuis la base commune, relues contre <code>main</code> : 1 signalée, juste (<code>modulesChoisis</code>, <code>abonnements.ts:243</code>).</li>
+</ul>
 <h2 id="la-batterie">La batterie</h2>
 <p>Pas jouée. Niveau 3 (<code>npm run verifier:avant-livraison</code>) : elle attend son « oui », et <code>main</code> aussi.</p>
 <h2 id="la-mesure">La mesure</h2>
 <ul>
 <li>trouvé par la revue : 61 (11 au sixième temps : 8 corrigées, 1 vérifiée sans rien à corriger, 1 laissée à lui, 1 écartée ; 9 au cinquième temps : 8 corrigées, 1 laissée à lui ; 12 au premier temps : 8 corrigées, 1 en partie, 3 écartées ou laissées à lui ; 11 au second, toutes corrigées ; 8 au troisième : 5 corrigées, 1 en partie, 2 laissées à lui ; 10 au quatrième : 8 corrigées, 1 en partie, 1 laissée à lui)</li>
+<li>trouvé par la vérification de la fusion de <code>main</code>, hors revue : 2, corrigés (la suite de <code>main</code> qui attendait la fiche, ma suite datée en temps universel)</li>
 <li>trouvé par le patron après livraison : 0 (le lot n'est pas livré, il n'est pas sur <code>main</code> ; sa question du sixième temps sur « Nouveau devis » a mené la revue au défaut de la reprise, que ma réponse avait mal expliqué ; sa phrase du troisième temps redit la règle, et le défaut de la civilité retirée a été trouvé par la relecture qu'elle a demandée)</li>
 </ul>
 <h2 id="ce-qui-reste-ouvert">Ce qui reste ouvert</h2>

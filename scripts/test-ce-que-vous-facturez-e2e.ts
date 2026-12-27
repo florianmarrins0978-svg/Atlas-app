@@ -7,6 +7,7 @@ import { factureNeuve } from "./_facture-neuve-e2e";
 import { ADRESSE } from "./_adresse";
 import { serre, texteDuPdf } from "./_simulation-du-dossier";
 import { facturesAvecPaiements, noterPaiement, retirerPaiement } from "../src/server/repositories/paiements-facture";
+import { jourDuPatron } from "./_jour-e2e";
 
 /**
  * CE QUE L'ARTISAN FACTURE, par la porte d'entrée (`CLAUDE.md` §5 quater) —
@@ -238,7 +239,7 @@ async function main() {
 
       const { rows: moi } = await pool.query<{ id: string }>(`SELECT id FROM users WHERE email = 'demo@atlas.local'`);
       const ctx = { utilisateurId: moi[0]!.id, entrepriseId: entreprise.id };
-      const note = await noterPaiement(ctx, vente!.id, { date: new Date().toISOString().slice(0, 10), montant: vente!.ttc, moyen: "virement" });
+      const note = await noterPaiement(ctx, vente!.id, { date: jourDuPatron(), montant: vente!.ttc, moyen: "virement" });
       assert.equal(note.ok, true, JSON.stringify(note));
       const paiement = (await facturesAvecPaiements(ctx)).find((f) => f.id === vente!.id)?.paiements[0];
       assert.ok(paiement, "le règlement n'est pas noté");
