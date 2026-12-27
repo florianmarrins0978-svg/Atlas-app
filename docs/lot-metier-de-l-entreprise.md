@@ -124,8 +124,28 @@ Et deux défauts trouvés par les suites elles-mêmes : le bandeau collé au bor
 | | Qui |
 |---|---|
 | la batterie unique des trois lots de la branche, puis `main` | la session, sur son « oui » |
-| une recherche dans la liste ; un métier ou un nom à changer ; le métier sur « Tout est prêt » ; un geste pour revenir à « pas répondu » dans Mon entreprise | lui, s'il le veut (chacun se dessine d'abord) |
+| un métier ou un nom à changer | lui, s'il le veut |
+| ~~la recherche dans la liste ; le métier sur « Tout est prêt » ; un geste pour revenir à « pas répondu »~~ | tranché le 27 décembre 2026 (plus bas) |
 | la NAFA 2025, en vigueur le 1er janvier 2027 : reprendre les codes de `src/lib/metiers.ts` quand l'annexe de l'arrêté se lit en fichier | une session |
-| **vu en passant, préexistant** : la table `entreprises` n'a pas de RLS (`docs/audit-2026-10-etape-2.md`, « ouvert » depuis octobre) ; le métier tient au filtre explicite du dépôt, éprouvé entre deux entreprises par `test-metier-db.ts` | lui : l'ajouter au document à faire ou non |
+| **vu en passant, préexistant** : la table `entreprises` n'a pas de RLS (`docs/audit-2026-10-etape-2.md`, « ouvert » depuis octobre) | sa réponse : *« non, tu vas le faire toi »* : son propre lot, `docs/lot-verrou-des-entreprises.md` |
+
+## Ses réponses du 27 décembre 2026, et la recherche codée
+
+> Pas besoin de le dessiner. Et pas besoin de l'ajouter non plus. Pour la 2, on fait rien. Pour la 3, oui, tu peux mettre une barre de recherche si tu veux. Et pour la 4, non, tu vas le faire toi.
+
+| Point | Verdict | Ce qui le fonde |
+|---|---|---|
+| le métier sur « Tout est prêt » | **refusé**, rien codé | sa réponse ; `TODO.md` |
+| revenir à « pas répondu » dans Mon entreprise | **refusé**, rien codé | sa réponse ; `TODO.md` |
+| la recherche dans la liste | **fait** : la barre de l'appli (`ChampRecherche`) en tête de la liste ouverte, à la création du compte et dans Mon entreprise. Un nom répond quand il contient ce qu'il tape, accents et majuscules ignorés (`normaliserPourRecherche`, la règle de toutes les recherches de l'appli, reprise, pas recopiée) ; une famille sans nom trouvé perd son titre ; « Autre métier » reste en dernier ; la barre se vide quand la liste se referme | `src/lib/recherche-metier.ts`, `BandeauDeroulant.tsx`, `BandeauDesMetiers.tsx` ; `npx tsx scripts/test-metiers.ts` (6 cas neufs, rouges avant le code, « is not a function ») ; `test-metier-de-l-entreprise-e2e` (7 sur 7, dont « plom », « zz » et la liste rouverte entière) ; regardée dans Mon entreprise et sur la création du compte, fond sombre compris |
+| le verrou du tableau des entreprises | son propre lot | `docs/lot-verrou-des-entreprises.md` |
+
+**Fait autrement, et pourquoi** : la règle vit dans `src/lib/recherche-metier.ts` et non dans `src/lib/metiers.ts`, parce que le script de la planche (`appli/scripts/metier-de-l-entreprise/composer-bandeau.mjs`) lit `metiers.ts` avec Node seul, qui ne suit pas les imports `@/` de l'appli : y importer `normaliserPourRecherche` l'aurait cassé. Vérifié après coup : `node appli/scripts/metier-de-l-entreprise/composer-bandeau.mjs` s'arrête sur ses arguments manquants, l'import se résout.
+
+**Ce que la recherche a supprimé** : rien, et c'est voulu. Elle ajoute un geste ; la liste des groupes, que `BandeauDesMetiers.tsx` composait lui-même, vient désormais de `metiersTrouves`, qui la rend entière quand rien n'est tapé (le cas « rien de tapé » le tient).
+
+**Vu en passant, hors lot** : `src/lib/acces-comptable.ts:145` (`pourChercher`) replie les accents à sa façon au lieu de `normaliserPourRecherche` ; `src/lib/arrosage/choix-de-pieces.ts:72` ne les replie pas. Non touchés : ce sont d'autres écrans, et leur changement changerait ce qu'ils trouvent.
+
+Suites jouées après la recherche : `npm run test:e2e -- --seulement "metier-de-l-entreprise,creer-son-compte,forme-juridique,fin-d-exercice,barre-enregistrer"` : 5 sur 5 ; `npx tsx scripts/test-mode-emploi.ts` : 39 sur 39 (la fiche « Dire mon métier » apprend la barre) ; `npx tsc --noEmit`, ESLint, `test-une-seule-recherche`, `test-pas-de-doublon`, `garde-doublons`, `test-couches`, `test-pas-de-code-mort`, `test-pas-de-pansement`, `test-chartes-lisibles`, `test-aucune-fleche` : à 0.
 
 Sources de la NAFA 2025 : [Décret n° 2026-87 du 13 février 2026](https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000053482499), [la publication de l'arrêté par la DGE](https://www.entreprises.gouv.fr/la-dge/actualites/publication-de-larrete-precisant-les-activites-relevant-du-secteur-de-lartisanat), [la réforme expliquée par une chambre de métiers](https://cma-nouvelleaquitaine.fr/ressources/reforme-nafa-2027).

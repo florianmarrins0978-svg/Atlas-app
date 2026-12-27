@@ -44,7 +44,7 @@ export const METIERS_DU_JARDIN: readonly string[] = ["Paysagiste", "Élagueur", 
 /** Le dernier choix : un métier que la liste ne nomme pas. C'est une réponse. */
 export const AUTRE_METIER = "Autre métier";
 
-type FamilleDeMetiers = {
+export type FamilleDeMetiers = {
   famille: "Alimentation" | "Bâtiment" | "Fabrication" | "Services";
   /** Le nom, puis les codes NAFA qu'il recouvre. */
   metiers: readonly (readonly [string, ...string[]])[];

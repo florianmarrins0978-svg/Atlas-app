@@ -274,14 +274,15 @@ export const FICHES_REGLAGES: FicheModeEmploi[] = [
     // paysagiste, élagueur, jardinier et tu mets tous les autres métiers ».
     geste:
       "Touchez « Votre métier », sous le nom de l'entreprise, et choisissez dans la liste : paysagiste, élagueur et jardinier en tête, " +
-      "puis tous les métiers de l'artisanat, « Autre métier » en dernier. Il est enregistré dès le choix.",
+      "puis tous les métiers de l'artisanat, « Autre métier » en dernier. « Chercher un métier », en tête de la liste, la réduit à ce que vous tapez. " +
+      "Il est enregistré dès le choix.",
     reserve:
       "La ligne « Ajouter son hivernage » des fiches clients paraît seulement pour un paysagiste, un élagueur ou un jardinier, " +
       "ou sans métier choisi.",
     source: "src/app/reglages/identite/IdentiteClient.tsx",
     preuves: ['libelle="Votre métier"', "enregistrer({ metier: m })"],
     ailleurs: [
-      { source: "src/components/atlas/reglages/BandeauDesMetiers.tsx", preuves: ["Paysagiste, élagueur, jardinier…"] },
+      { source: "src/components/atlas/reglages/BandeauDesMetiers.tsx", preuves: ["Paysagiste, élagueur, jardinier…", 'placeholder: "Chercher un métier"'] },
       { source: "src/lib/metiers.ts", preuves: ['"Autre métier"'] },
     ],
   },

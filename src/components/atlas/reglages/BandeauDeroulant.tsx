@@ -6,12 +6,16 @@ import { styleValeurReglage } from "@/components/atlas/reglages/LigneReglage";
 import { styleTitreDePaquet } from "@/components/atlas/reglages/Paquet";
 import Picto from "@/components/atlas/reglages/Picto";
 import ListeDeroulante, { LigneDeLaListe } from "@/components/atlas/reglages/ListeDeroulante";
+import { ChampRecherche } from "@/components/atlas/ChampRecherche";
 
 /** Une ligne de la liste : ce qu'elle choisit, son nom, et ce qu'on lit à droite. */
 type ChoixDuBandeau = { valeur: string; titre: string; note?: string; repere?: string };
 
 /** Des lignes, sous le nom de leur famille quand la liste en a. */
 export type GroupeDuBandeau = { famille?: string; repere?: string; choix: readonly ChoixDuBandeau[] };
+
+/** La barre de recherche en tête de la liste ouverte ; celui qui la pose filtre ses groupes. */
+type RechercheDuBandeau = { valeur: string; onChange: (valeur: string) => void; placeholder: string; repere: string };
 
 /**
  * LE BANDEAU DÉROULANT — *« un bandeau déroulant avec toutes les formes
@@ -31,6 +35,11 @@ export type GroupeDuBandeau = { famille?: string; repere?: string; choix: readon
  * écrans, et la liste qui se referme laissait la page sur ce qui suit, la
  * valeur choisie hors de vue. Au plus près, il se collait au bord du haut, son
  * libellé au-dessus, caché.
+ *
+ * **Une longue liste a sa barre de recherche en tête** (le métier : sa réponse
+ * du 27 décembre 2026, *« oui, tu peux mettre une barre de recherche »*). La
+ * barre de l'appli (`ChampRecherche`) ; elle se vide quand la liste se referme,
+ * pour que la liste rouverte soit entière.
  */
 export default function BandeauDeroulant({
   valeur,
@@ -39,6 +48,7 @@ export default function BandeauDeroulant({
   pris,
   onChoix,
   repere,
+  recherche,
 }: {
   /** Ce que le bandeau fermé montre. */
   valeur: string;
@@ -49,13 +59,19 @@ export default function BandeauDeroulant({
   pris: string | null;
   onChoix: (valeur: string) => void;
   repere?: string;
+  recherche?: RechercheDuBandeau;
 }) {
   const [ouvert, setOuvert] = useState(false);
   const bandeau = useRef<HTMLButtonElement>(null);
   const sansValeur = valeur.trim() === "";
 
-  function choisir(choisie: string) {
+  function fermer() {
     setOuvert(false);
+    recherche?.onChange("");
+  }
+
+  function choisir(choisie: string) {
+    fermer();
     bandeau.current?.scrollIntoView({ block: "center" });
     onChoix(choisie);
   }
@@ -65,7 +81,7 @@ export default function BandeauDeroulant({
       <button
         ref={bandeau}
         type="button"
-        onClick={() => setOuvert((o) => !o)}
+        onClick={() => (ouvert ? fermer() : setOuvert(true))}
         aria-expanded={ouvert}
         className="flex w-full items-center gap-3 text-left"
         style={{ minHeight: 30 }}
@@ -83,6 +99,17 @@ export default function BandeauDeroulant({
 
       {ouvert && (
         <ListeDeroulante>
+          {recherche && (
+            <div className="px-3.5">
+              <ChampRecherche
+                valeur={recherche.valeur}
+                onChange={recherche.onChange}
+                placeholder={recherche.placeholder}
+                ariaLabel={recherche.placeholder}
+                dataAtlas={recherche.repere}
+              />
+            </div>
+          )}
           {groupes.map((groupe, rangDuGroupe) => (
             <div key={groupe.famille ?? `groupe-${rangDuGroupe}`}>
               {groupe.famille && (

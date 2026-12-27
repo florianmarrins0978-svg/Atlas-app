@@ -405,18 +405,54 @@
 <td>la session, sur son « oui »</td>
 </tr>
 <tr>
-<td>une recherche dans la liste ; un métier ou un nom à changer ; le métier sur « Tout est prêt » ; un geste pour revenir à « pas répondu » dans Mon entreprise</td>
-<td>lui, s'il le veut (chacun se dessine d'abord)</td>
+<td>un métier ou un nom à changer</td>
+<td>lui, s'il le veut</td>
+</tr>
+<tr>
+<td>~~la recherche dans la liste ; le métier sur « Tout est prêt » ; un geste pour revenir à « pas répondu »~~</td>
+<td>tranché le 27 décembre 2026 (plus bas)</td>
 </tr>
 <tr>
 <td>la NAFA 2025, en vigueur le 1er janvier 2027 : reprendre les codes de <code>src/lib/metiers.ts</code> quand l'annexe de l'arrêté se lit en fichier</td>
 <td>une session</td>
 </tr>
 <tr>
-<td><strong>vu en passant, préexistant</strong> : la table <code>entreprises</code> n'a pas de RLS (<code>docs/audit-2026-10-etape-2.md</code>, « ouvert » depuis octobre) ; le métier tient au filtre explicite du dépôt, éprouvé entre deux entreprises par <code>test-metier-db.ts</code></td>
-<td>lui : l'ajouter au document à faire ou non</td>
+<td><strong>vu en passant, préexistant</strong> : la table <code>entreprises</code> n'a pas de RLS (<code>docs/audit-2026-10-etape-2.md</code>, « ouvert » depuis octobre)</td>
+<td>sa réponse : <em>« non, tu vas le faire toi »</em> : son propre lot, <code>docs/lot-verrou-des-entreprises.md</code></td>
 </tr>
 </tbody></table></div>
+<h2 id="ses-réponses-du-27-décembre-2026-et-la-recherche-codée">Ses réponses du 27 décembre 2026, et la recherche codée</h2>
+<blockquote>Pas besoin de le dessiner. Et pas besoin de l'ajouter non plus. Pour la 2, on fait rien. Pour la 3, oui, tu peux mettre une barre de recherche si tu veux. Et pour la 4, non, tu vas le faire toi.</blockquote>
+<div class="tablewrap"><table><thead><tr>
+<th>Point</th>
+<th>Verdict</th>
+<th>Ce qui le fonde</th>
+</tr></thead><tbody>
+<tr>
+<td>le métier sur « Tout est prêt »</td>
+<td><strong>refusé</strong>, rien codé</td>
+<td>sa réponse ; <code>TODO.md</code></td>
+</tr>
+<tr>
+<td>revenir à « pas répondu » dans Mon entreprise</td>
+<td><strong>refusé</strong>, rien codé</td>
+<td>sa réponse ; <code>TODO.md</code></td>
+</tr>
+<tr>
+<td>la recherche dans la liste</td>
+<td><strong>fait</strong> : la barre de l'appli (<code>ChampRecherche</code>) en tête de la liste ouverte, à la création du compte et dans Mon entreprise. Un nom répond quand il contient ce qu'il tape, accents et majuscules ignorés (<code>normaliserPourRecherche</code>, la règle de toutes les recherches de l'appli, reprise, pas recopiée) ; une famille sans nom trouvé perd son titre ; « Autre métier » reste en dernier ; la barre se vide quand la liste se referme</td>
+<td><code>src/lib/recherche-metier.ts</code>, <code>BandeauDeroulant.tsx</code>, <code>BandeauDesMetiers.tsx</code> ; <code>npx tsx scripts/test-metiers.ts</code> (6 cas neufs, rouges avant le code, « is not a function ») ; <code>test-metier-de-l-entreprise-e2e</code> (7 sur 7, dont « plom », « zz » et la liste rouverte entière) ; regardée dans Mon entreprise et sur la création du compte, fond sombre compris</td>
+</tr>
+<tr>
+<td>le verrou du tableau des entreprises</td>
+<td>son propre lot</td>
+<td><code>docs/lot-verrou-des-entreprises.md</code></td>
+</tr>
+</tbody></table></div>
+<p><strong>Fait autrement, et pourquoi</strong> : la règle vit dans <code>src/lib/recherche-metier.ts</code> et non dans <code>src/lib/metiers.ts</code>, parce que le script de la planche (<code>appli/scripts/metier-de-l-entreprise/composer-bandeau.mjs</code>) lit <code>metiers.ts</code> avec Node seul, qui ne suit pas les imports <code>@/</code> de l'appli : y importer <code>normaliserPourRecherche</code> l'aurait cassé. Vérifié après coup : <code>node appli/scripts/metier-de-l-entreprise/composer-bandeau.mjs</code> s'arrête sur ses arguments manquants, l'import se résout.</p>
+<p><strong>Ce que la recherche a supprimé</strong> : rien, et c'est voulu. Elle ajoute un geste ; la liste des groupes, que <code>BandeauDesMetiers.tsx</code> composait lui-même, vient désormais de <code>metiersTrouves</code>, qui la rend entière quand rien n'est tapé (le cas « rien de tapé » le tient).</p>
+<p><strong>Vu en passant, hors lot</strong> : <code>src/lib/acces-comptable.ts:145</code> (<code>pourChercher</code>) replie les accents à sa façon au lieu de <code>normaliserPourRecherche</code> ; <code>src/lib/arrosage/choix-de-pieces.ts:72</code> ne les replie pas. Non touchés : ce sont d'autres écrans, et leur changement changerait ce qu'ils trouvent.</p>
+<p>Suites jouées après la recherche : <code>npm run test:e2e -- --seulement "metier-de-l-entreprise,creer-son-compte,forme-juridique,fin-d-exercice,barre-enregistrer"</code> : 5 sur 5 ; <code>npx tsx scripts/test-mode-emploi.ts</code> : 39 sur 39 (la fiche « Dire mon métier » apprend la barre) ; <code>npx tsc --noEmit</code>, ESLint, <code>test-une-seule-recherche</code>, <code>test-pas-de-doublon</code>, <code>garde-doublons</code>, <code>test-couches</code>, <code>test-pas-de-code-mort</code>, <code>test-pas-de-pansement</code>, <code>test-chartes-lisibles</code>, <code>test-aucune-fleche</code> : à 0.</p>
 <p>Sources de la NAFA 2025 : <a href="https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000053482499" target="_blank" rel="noopener">Décret n° 2026-87 du 13 février 2026</a>, <a href="https://www.entreprises.gouv.fr/la-dge/actualites/publication-de-larrete-precisant-les-activites-relevant-du-secteur-de-lartisanat" target="_blank" rel="noopener">la publication de l'arrêté par la DGE</a>, <a href="https://cma-nouvelleaquitaine.fr/ressources/reforme-nafa-2027" target="_blank" rel="noopener">la réforme expliquée par une chambre de métiers</a>.</p>
 </main>
 </body>

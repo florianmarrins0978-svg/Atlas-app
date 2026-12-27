@@ -141,6 +141,31 @@ async function main() {
       assert.equal(await lignes(client.id), 1, "la ligne n'est pas revenue pour un jardinier");
     });
 
+    await cas("la recherche : « plom » laisse Plombier sous « Bâtiment », « zz » laisse « Autre métier », et la liste rouverte est entière", async () => {
+      await monEntreprise();
+      await page.click('[data-atlas="bandeau-metier"]');
+      const choix = page.locator('[data-atlas="choix-metier"]');
+      const familles = page.locator('[data-atlas="famille-metier"]');
+      const champ = page.locator('[data-atlas="chercher-metier"]');
+      assert.equal(await champ.inputValue(), "", "la barre s'ouvre déjà remplie");
+      await champ.fill("plom");
+      await page.waitForFunction(() => document.querySelectorAll('[data-atlas="choix-metier"]').length === 2);
+      assert.deepEqual((await choix.allInnerTexts()).map((t) => t.trim()), ["Plombier", "Autre métier"]);
+      assert.deepEqual((await familles.allInnerTexts()).map((t) => t.trim().toLowerCase()), ["bâtiment"]);
+      await champ.fill("zz");
+      await page.waitForFunction(() => document.querySelectorAll('[data-atlas="choix-metier"]').length === 1);
+      assert.deepEqual((await choix.allInnerTexts()).map((t) => t.trim()), ["Autre métier"]);
+      assert.equal(await familles.count(), 0, "une famille sans nom trouvé garde son titre");
+      await champ.fill("plom");
+      await choix.filter({ hasText: /^Plombier$/ }).click();
+      assert.equal(await choix.count(), 0, "la liste ne s'est pas refermée");
+      await attendreEnBase("Plombier");
+      await page.click('[data-atlas="bandeau-metier"]');
+      assert.equal(await champ.inputValue(), "", "la barre a gardé la recherche d'avant");
+      assert.equal(await choix.count(), 235, "la liste rouverte n'est pas entière");
+      await page.click('[data-atlas="bandeau-metier"]');
+    });
+
     await cas("choisi tout en bas de la liste, le bandeau refermé reste sous les yeux", async () => {
       await monEntreprise();
       await choisir("Toiletteur");

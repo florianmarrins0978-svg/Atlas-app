@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { AUTRE_METIER, FAMILLES, METIERS, METIERS_DU_JARDIN, metierEnBase } from "../src/lib/metiers";
+import { metiersTrouves } from "../src/lib/recherche-metier";
 
 // LES MÉTIERS DU BANDEAU, sans base et sans navigateur — sa réponse du
 // 27 décembre 2026 : « tu mets tous les autres métiers artisans. Tu les nommes
@@ -101,6 +102,38 @@ essai("un nom que la liste ignore se refuse, même à une majuscule près", () =
   assert.equal(metierEnBase("Astronaute"), undefined);
   assert.equal(metierEnBase("paysagiste"), undefined);
   assert.equal(metierEnBase("Jardinier paysagiste"), undefined);
+});
+
+console.log("La recherche dans la liste (`metiersTrouves`), sa réponse du 27 décembre 2026");
+const noms = (saisie: string) => metiersTrouves(saisie).flatMap((g) => g.metiers);
+const familles = (saisie: string) => metiersTrouves(saisie).flatMap((g) => (g.famille ? [g.famille] : []));
+essai("rien de tapé : la liste entière, dans l'ordre du bandeau, et ses quatre familles", () => {
+  assert.deepEqual(noms(""), METIERS);
+  assert.deepEqual(noms("   "), METIERS);
+  assert.deepEqual(familles(""), FAMILLES.map((f) => f.famille));
+});
+essai("le début d'un nom suffit, sans accent ni majuscule : il tape vite, sur un téléphone", () => {
+  assert.deepEqual(noms("plom"), ["Plombier", AUTRE_METIER]);
+  assert.deepEqual(noms("ELAG"), ["Élagueur", AUTRE_METIER]);
+  assert.deepEqual(noms("paysag"), ["Paysagiste", AUTRE_METIER]);
+});
+essai("un mot pris au milieu d'un nom le trouve aussi", () => {
+  const fosses = noms("fosses");
+  assert.ok(fosses.includes("Vidangeur de fosses septiques"), fosses.join(", "));
+});
+essai("une famille sans aucun nom trouvé perd son titre ; celle qui en garde un le garde", () => {
+  assert.deepEqual(familles("plom"), ["Bâtiment"]);
+  assert.deepEqual(familles("paysag"), []);
+});
+essai("« Autre métier » reste toujours en dernier, même quand rien d'autre ne répond", () => {
+  assert.deepEqual(noms("astronaute"), [AUTRE_METIER]);
+  for (const saisie of ["", "plom", "e", "zz"]) assert.equal(noms(saisie).at(-1), AUTRE_METIER);
+});
+essai("chaque nom trouvé est un nom de la liste, gardé dans son ordre", () => {
+  for (const saisie of ["e", "ier", "eur", "a"]) {
+    const trouves = noms(saisie);
+    assert.deepEqual(trouves, METIERS.filter((m) => trouves.includes(m)));
+  }
 });
 
 if (echecs > 0) {
