@@ -233,14 +233,31 @@ export type PlaceDuTexte = StyleDuTexte & { x: number; t: number; a: number; vis
  * ordre est celui de la table, jamais celui des clés. `fond`, le fond de
  * page : absent, il n'y en a pas. `textes`, ses phrases, dans l'ordre où il les
  * a posées ou où la photo de son devis les a lues : absent, il n'y en a pas ;
- * éteint, un texte reste dans la liste pour être rallumé.
+ * éteint, un texte reste dans la liste pour être rallumé. `supprimes`, ceux
+ * qu'il a supprimés, du brouillon seulement (`TexteSupprime`).
  */
 export type PlacesDuPapier = {
   tete?: PlaceDuLogo;
   autres?: Record<string, PlaceDuLogo>;
   fond?: PlaceDuFond;
   textes?: PlaceDuTexte[];
+  supprimes?: TexteSupprime[];
 };
+
+/**
+ * UN TEXTE SUPPRIMÉ GARDE « REMETTRE » JUSQU'À « VALIDER » (sa planche du
+ * 27 décembre 2026, `appli/soignee/supprimer-un-texte.html`, « oui ça me
+ * va », et sa règle du 24 décembre : *« Il faut pouvoir faire marche arrière à
+ * chaque fois »*). Supprimé, il quitte `textes`, donc la page et les six
+ * places : rien de ce qui pose un texte ne le voit. Il attend ici, avec `rang`,
+ * la ligne où il revient, même si l'écran se ferme entre-temps : le brouillon
+ * se garde. « Valider » le jette (`sansLesSupprimes`) : un papier validé n'en
+ * porte jamais.
+ */
+export type TexteSupprime = { rang: number; texte: PlaceDuTexte };
+
+/** Ses textes tels que « Placer mon logo » les tient : ceux de la page, et ceux qu'il a supprimés. */
+export type SesTextes = { textes: PlaceDuTexte[]; supprimes: TexteSupprime[] };
 
 /** La taille d'une image en pixels, telle que le PDF la lit. */
 export type TailleImage = { largeur: number; hauteur: number };
@@ -416,11 +433,13 @@ export function lirePlaces(brut: unknown): PlacesDuPapier | null {
   // reste demeure où il l'a mis.
   const fond = lireFond((brut as { fond?: unknown }).fond);
   const textes = lireTextes(brut as { textes?: unknown; texte?: unknown });
+  const supprimes = lireSupprimes((brut as { supprimes?: unknown }).supprimes);
   const lues: PlacesDuPapier = {
     ...(tete ? { tete } : {}),
     ...(Object.keys(autres).length ? { autres } : {}),
     ...(fond ? { fond } : {}),
     ...(textes.length ? { textes } : {}),
+    ...(supprimes.length ? { supprimes } : {}),
   };
   return Object.keys(lues).length ? lues : null;
 }
@@ -438,6 +457,80 @@ export function lirePlaces(brut: unknown): PlacesDuPapier | null {
 function lireTextes(brut: { textes?: unknown; texte?: unknown }): PlaceDuTexte[] {
   const bruts = Array.isArray(brut.textes) ? brut.textes : brut.texte === undefined ? [] : [brut.texte];
   return bruts.flatMap((t) => lireTexte(t) ?? []).slice(0, TEXTES_AU_PLUS);
+}
+
+/**
+ * Ses textes supprimés relus, chacun seul. **Aucun plafond** : chacun garde
+ * « Remettre » jusqu'à « Valider », qui les jette tous (sa règle : *« pouvoir
+ * faire marche arrière à chaque fois »*). Un rang va de 0 à `TEXTES_AU_PLUS` :
+ * six textes posés, le dernier rang est « après eux ».
+ */
+function lireSupprimes(brut: unknown): TexteSupprime[] {
+  if (!Array.isArray(brut)) return [];
+  return brut.flatMap((s) => {
+    if (!s || typeof s !== "object") return [];
+    const { rang, texte } = s as Record<string, unknown>;
+    const lu = lireTexte(texte);
+    return lu && typeof rang === "number" && Number.isInteger(rang) && rang >= 0 && rang <= TEXTES_AU_PLUS ? [{ rang, texte: lu }] : [];
+  });
+}
+
+/**
+ * « Supprimer le texte » : il quitte la page et ses six places, et attend
+ * « Remettre » à sa ligne (`TexteSupprime`). **Les lignes gardent leur ordre** :
+ * à rang égal, `lignesDesTextes` suit l'ordre de la liste, alors il s'y range
+ * après ceux qui attendaient au-dessus de lui et avant ceux d'en dessous, qui
+ * remontent d'un rang avec les lignes. **Un texte sans aucun mot part sans
+ * attendre** : il n'a rien à rendre (`placesAEcrire` y passe aussi).
+ */
+export function supprimerUnTexte({ textes, supprimes }: SesTextes, i: number): SesTextes {
+  const texte = textes[i];
+  if (!texte) return { textes, supprimes };
+  const dessus = supprimes.filter((s) => s.rang <= i);
+  const dessous = supprimes.filter((s) => s.rang > i).map((s) => ({ ...s, rang: s.rang - 1 }));
+  return {
+    textes: textes.filter((_, j) => j !== i),
+    supprimes: [...dessus, ...(texte.valeur.trim() ? [{ rang: i, texte }] : []), ...dessous],
+  };
+}
+
+/**
+ * « Remettre » : le texte revient à sa ligne, tel qu'il était (mots, police,
+ * couleur, place, allumé ou éteint). Refusé quand les six places sont prises :
+ * il attend qu'une se libère. Ceux qui attendaient sous sa ligne restent sous
+ * lui, d'un rang plus bas. `rang` : sa ligne, pour le reprendre sous le doigt.
+ */
+export function remettreUnTexte({ textes, supprimes }: SesTextes, j: number): (SesTextes & { rang: number }) | null {
+  const s = supprimes[j];
+  if (!s || textes.length >= TEXTES_AU_PLUS) return null;
+  const rang = Math.min(s.rang, textes.length);
+  const sousLui = (x: TexteSupprime, k: number) => x.rang > rang || (x.rang === rang && k > j);
+  return {
+    textes: [...textes.slice(0, rang), s.texte, ...textes.slice(rang)],
+    supprimes: supprimes.flatMap((x, k) => (k === j ? [] : [sousLui(x, k) ? { ...x, rang: x.rang + 1 } : x])),
+    rang,
+  };
+}
+
+/** Les lignes de « Placer mon logo », dans l'ordre : chaque supprimé avant le texte de son rang, ou en fin. */
+export type LigneDeTexte = { texte: number } | { supprime: number };
+export function lignesDesTextes({ textes, supprimes }: SesTextes): LigneDeTexte[] {
+  const lignes: LigneDeTexte[] = [];
+  for (let i = 0; i <= textes.length; i++) {
+    supprimes.forEach((s, j) => {
+      if (Math.min(s.rang, textes.length) === i) lignes.push({ supprime: j });
+    });
+    if (i < textes.length) lignes.push({ texte: i });
+  }
+  return lignes;
+}
+
+/** « Valider » : ce qu'il a supprimé part pour de bon (`TexteSupprime`). */
+export function sansLesSupprimes(places: PlacesDuPapier | null): PlacesDuPapier | null {
+  if (!places?.supprimes) return places;
+  const reste: PlacesDuPapier = { ...places };
+  delete reste.supprimes;
+  return Object.keys(reste).length ? reste : null;
 }
 
 /** Ce que l'écran envoie pour désigner un logo en plus : un identifiant, ou rien. */
@@ -559,15 +652,25 @@ export function placesAEcrire(places: PlacesDuPapier | null, taille: TailleImage
   if (!lues) return null;
   // **Un texte éteint sans aucun mot ne se garde pas** : il n'a rien à
   // rendre, et chaque « Ajouter un texte » éteint aussitôt laisserait sa ligne
-  // vide dans « Placer mon logo », jusqu'à remplir les six.
-  const { textes: tous, ...reste } = lues;
-  const textes = (tous ?? []).filter((t) => t.visible || t.valeur.trim());
-  const gardees: PlacesDuPapier = { ...reste, ...(textes.length ? { textes } : {}) };
+  // vide dans « Placer mon logo », jusqu'à remplir les six. Il part comme un
+  // texte supprimé sans mot (`supprimerUnTexte`) : ceux qui attendent sous lui
+  // remontent avec les lignes.
+  const { textes: tous, supprimes: attendus, ...reste } = lues;
+  let ses: SesTextes = { textes: tous ?? [], supprimes: attendus ?? [] };
+  for (let i = ses.textes.length - 1; i >= 0; i--) {
+    if (!ses.textes[i].visible && !ses.textes[i].valeur.trim()) ses = supprimerUnTexte(ses, i);
+  }
+  const supprimes = ses.supprimes.length ? { supprimes: ses.supprimes } : {};
+  const gardees: PlacesDuPapier = { ...reste, ...(ses.textes.length ? { textes: ses.textes } : {}) };
   // **Un fond ou un texte, même éteints, se gardent** : ce qu'il a écrit et
   // l'image qu'il a choisie l'attendent pour le jour où il les rallume.
-  if (gardees.autres || gardees.fond || gardees.textes) return gardees;
-  if (!gardees.tete) return null;
-  return taille && estDuJour(gardees.tete, taille.largeur, taille.hauteur) ? null : gardees;
+  // **La page du jour se décide sans ses supprimés** : « Valider » les jette
+  // (`sansLesSupprimes`), et le papier validé doit être celui que ce même
+  // geste écrirait sans eux.
+  if (gardees.autres || gardees.fond || gardees.textes) return { ...gardees, ...supprimes };
+  const duJour = !gardees.tete || (!!taille && estDuJour(gardees.tete, taille.largeur, taille.hauteur));
+  const page = duJour ? {} : gardees;
+  return Object.keys({ ...page, ...supprimes }).length ? { ...page, ...supprimes } : null;
 }
 
 /**
@@ -668,7 +771,8 @@ export function apresLeChangementDe(
  * - un logo en plus (`retire`, son identifiant) : sa place part avec lui ;
  * - le sien (`retire` à `null`) : le suivant (`promu`) devient le premier, là
  *   où il était. Sans suivant, c'est la page d'aujourd'hui (`null`), au fond
- *   et au texte près : ils ne dépendent d'aucun logo, et restent.
+ *   et aux textes près (supprimés compris) : ils ne dépendent d'aucun logo,
+ *   et restent.
  *
  * Un suivant sans place (une base écrite par autre chose que l'écran) n'en a
  * pas à donner : tout revient à aujourd'hui, et les autres s'éteignent.
@@ -680,11 +784,11 @@ export function apresLeRetrait(
 ): PlacesDuPapier | null {
   const lues = lirePlaces(places);
   if (!lues) return null;
-  // Le fond et les textes ne dépendent d'aucun logo : ils restent.
-  const autour: PlacesDuPapier = {
-    ...(lues.fond ? { fond: lues.fond } : {}),
-    ...(lues.textes ? { textes: lues.textes } : {}),
-  };
+  // Tout ce qui n'est pas un logo reste : ôter les logos, plutôt que nommer
+  // ce qui reste, garde aussi ce qu'une page apprendra à porter.
+  const autour: PlacesDuPapier = { ...lues };
+  delete autour.tete;
+  delete autour.autres;
   if (retire !== null) {
     if (!lues.autres) return lues;
     const autres = sauf(lues.autres, retire);

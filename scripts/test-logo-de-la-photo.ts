@@ -482,6 +482,18 @@ test(`au plus ${TEXTES_AU_PLUS} textes : ce qui dépasse se compte ; rien de lu 
   assert.deepEqual(avecLesTextesDeLaPhoto(null, [texteA("Seule")], []).places, { textes: [texteA("Seule")] });
 });
 
+test("une phrase qu'il a supprimée ne revient pas d'une seconde photo, ni ne prend une des six places", () => {
+  const siens: PlacesDuPapier = {
+    textes: Array.from({ length: TEXTES_AU_PLUS - 1 }, (_, i) => texteA(`T${i}`)),
+    supprimes: [{ rang: 0, texte: texteA("Pensez à l'arrosage") }],
+  };
+  const r = avecLesTextesDeLaPhoto(siens, [texteA("pensez a l'arrosage !"), texteA("Devis gratuit")], []);
+  assert.deepEqual(r.places?.textes?.slice(-1).map((t) => t.valeur), ["Devis gratuit"], "la phrase ôtée revient en double de sa ligne barrée");
+  assert.deepEqual(r.places?.supprimes, siens.supprimes, "son « Remettre » est perdu");
+  assert.equal(r.ajoutes, 1);
+  assert.equal(r.deTrop, 0);
+});
+
 test("une phrase que son bas de page imprime déjà ne se pose pas une seconde fois", () => {
   const r = avecLesTextesDeLaPhoto(null, [texteA("Merci de votre confiance"), texteA("À bientôt")], ["Merci de votre confiance."]);
   assert.deepEqual(r.places?.textes?.map((t) => t.valeur), ["À bientôt"]);

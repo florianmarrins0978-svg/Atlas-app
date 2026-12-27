@@ -592,6 +592,7 @@ export const QUESTIONS_PAR_ZONE: Record<string, [string, string][]> = {
     ["agrandir mon logo sur le devis", "logo-placer"],
     ["déplacer le logo sur la page", "logo-placer"],
     ["écrire un texte en arc sur mon devis", "logo-texte"],
+    ["supprimer une phrase de mon devis", "logo-texte"],
     ["mettre une photo en fond de page du devis", "logo-fond-de-page"],
     ["mettre mon logo en filigrane", "logo-fond-de-page"],
     // Abonnement

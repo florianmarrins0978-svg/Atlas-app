@@ -412,8 +412,9 @@ export function texteDeLaPhoto(style: StyleDuTexte, cadre: CadreDeLaPage, u: Mes
  * ferait choisir entre les couleurs de la photo et son slogan (sa règle du
  * 24 décembre 2026 : *« pouvoir faire marche arrière à chaque fois »*).
  *
- * Une phrase qu'il a déjà, même retirée, ne revient pas : photographier deux
- * fois son devis ne la double pas, et ne rallume pas ce qu'il a éteint. Une
+ * Une phrase qu'il a déjà, même retirée ou supprimée en attendant « Valider »
+ * (`TexteSupprime`), ne revient pas : photographier deux fois son devis ne la
+ * double pas, et ne rallume pas ce qu'il a éteint ni ne rend ce qu'il a ôté. Une
  * phrase que ses documents impriment déjà (`dejaImprimees` : son bas de page,
  * qu'une photo d'avant le 27 décembre 2026 remplissait) ne se pose pas non
  * plus : elle sortirait deux fois. Les mots se comparent sans casse, accents
@@ -427,7 +428,8 @@ export function avecLesTextesDeLaPhoto(
   dejaImprimees: readonly string[]
 ): { places: PlacesDuPapier | null; ajoutes: number; deTrop: number } {
   const siens = places?.textes ?? [];
-  const deja = new Set([...siens.map((t) => t.valeur), ...dejaImprimees].map(normaliserEnMots));
+  const supprimes = (places?.supprimes ?? []).map((s) => s.texte.valeur);
+  const deja = new Set([...siens.map((t) => t.valeur), ...supprimes, ...dejaImprimees].map(normaliserEnMots));
   const neufs = lus.filter((t) => {
     const mots = normaliserEnMots(t.valeur);
     if (deja.has(mots)) return false;

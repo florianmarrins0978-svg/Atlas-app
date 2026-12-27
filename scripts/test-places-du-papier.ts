@@ -21,6 +21,7 @@ import {
   estDuJour,
   HAUTEUR_PAGE,
   LARGEUR_PAGE,
+  lignesDesTextes,
   lirePlaces,
   LOGOS_AU_PLUS,
   MARGE_PAGE,
@@ -57,6 +58,10 @@ import {
   type PlaceDuFond,
   type PlaceDuLogo,
   type PlaceDuTexte,
+  remettreUnTexte,
+  sansLesSupprimes,
+  supprimerUnTexte,
+  type TexteSupprime,
 } from "../src/lib/places-du-papier";
 
 /**
@@ -514,6 +519,17 @@ cas("le sien retiré, le suivant prend sa place de premier, là où il était", 
   assert.equal(apresLeRetrait({ tete: p.tete }, null, null), null);
 });
 
+cas("un logo retiré laisse tout ce qui n'est pas un logo : fond, textes, supprimés", () => {
+  const fond = fondDuJour(2);
+  const mot = { ...STYLE_DU_TEXTE_DU_JOUR, valeur: "Jardins", x: 100, t: 40, a: 0, visible: true };
+  const supprimes = [{ rang: 0, texte: { ...mot, valeur: "Ôté" } }];
+  const autour = { fond, textes: [mot], supprimes };
+  const p = { tete: placeDuJour(400, 100), autres: { [DEUX]: ailleurs(300) }, ...autour };
+  assert.deepEqual(apresLeRetrait(p, DEUX, null), { tete: p.tete, ...autour }, "un logo en plus retiré");
+  assert.deepEqual(apresLeRetrait(p, null, DEUX), { tete: ailleurs(300), ...autour }, "le sien retiré, un suivant");
+  assert.deepEqual(apresLeRetrait({ tete: p.tete, supprimes }, null, null), { supprimes }, "le dernier retiré, son « Remettre » perdu");
+});
+
 cas("le PDF pose un logo en plus allumé, jamais un éteint ni un sans place", () => {
   const r = autreDuDocument(ailleurs(300), 200, 100);
   proche(r?.h ?? 0, 40, "hauteur");
@@ -887,6 +903,110 @@ cas("les trois genres de page sont ceux de la planche, dans son ordre", () => {
 cas("ses choix de pages suivent le fond quand l'image change", () => {
   const f: PlaceDuFond = { ...fondDuJour(2), pages: { document: false, conditions: true, retractation: true } };
   assert.deepEqual(fondAvecUneAutreImage(f, 2, 1, true).pages, f.pages);
+});
+
+// ── Supprimer un texte, et « Remettre » jusqu'à « Valider » (sa planche du 27 décembre 2026) ──
+
+const A = texte({ valeur: "Jardins et terrasses" });
+const B = texte({ valeur: "Le jardin qui pousse", couleur: "#1f7a3a", t: 700 });
+const C = texte({ valeur: "Devis gratuit sous 48 heures", visible: false });
+
+cas("supprimé, il quitte la page et attend « Remettre » à sa ligne, tel qu'il était", () => {
+  const apres = supprimerUnTexte({ textes: [A, B, C], supprimes: [] }, 1);
+  assert.deepEqual(apres.textes, [A, C]);
+  assert.deepEqual(apres.supprimes, [{ rang: 1, texte: B }]);
+  assert.deepEqual(lignesDesTextes(apres), [{ texte: 0 }, { supprime: 0 }, { texte: 1 }]);
+  const remis = remettreUnTexte(apres, 0);
+  assert.ok(remis);
+  assert.deepEqual(remis.textes, [A, B, C], "il ne revient pas à sa place, tel qu'il était");
+  assert.deepEqual(remis.supprimes, []);
+  assert.equal(remis.rang, 1);
+});
+
+cas("éteint, il se supprime aussi, et revient éteint", () => {
+  const apres = supprimerUnTexte({ textes: [A, B, C], supprimes: [] }, 2);
+  assert.deepEqual(apres.textes, [A, B]);
+  assert.deepEqual(lignesDesTextes(apres), [{ texte: 0 }, { texte: 1 }, { supprime: 0 }]);
+  assert.equal(remettreUnTexte(apres, 0)?.textes[2].visible, false);
+});
+
+cas("un texte sans aucun mot part sans attendre : il n'a rien à rendre", () => {
+  const vide = texte({ valeur: "  " });
+  assert.deepEqual(supprimerUnTexte({ textes: [A, vide], supprimes: [] }, 1), { textes: [A], supprimes: [] });
+});
+
+cas("les lignes gardent leur ordre, quel que soit l'ordre des suppressions et des retours", () => {
+  // B supprimé, puis A : les deux attendent avant C, A au-dessus de B, comme sur la page.
+  const deux = supprimerUnTexte(supprimerUnTexte({ textes: [A, B, C], supprimes: [] }, 1), 0);
+  assert.deepEqual(deux.textes, [C]);
+  const ordre = (s: { textes: PlaceDuTexte[]; supprimes: TexteSupprime[] }) =>
+    lignesDesTextes(s).map((l) => ("texte" in l ? s.textes[l.texte].valeur : `~${s.supprimes[l.supprime].texte.valeur}`));
+  assert.deepEqual(ordre(deux), [`~${A.valeur}`, `~${B.valeur}`, C.valeur]);
+  // A remis : B attend toujours sous lui. Puis B : la page d'avant.
+  const a = remettreUnTexte(deux, deux.supprimes.findIndex((s) => s.texte === A));
+  assert.ok(a);
+  assert.deepEqual(ordre(a), [A.valeur, `~${B.valeur}`, C.valeur]);
+  assert.deepEqual(remettreUnTexte(a, 0)?.textes, [A, B, C]);
+  // B remis d'abord : A attend toujours au-dessus de lui. Puis A : la page d'avant.
+  const b = remettreUnTexte(deux, deux.supprimes.findIndex((s) => s.texte === B));
+  assert.ok(b);
+  assert.deepEqual(ordre(b), [`~${A.valeur}`, B.valeur, C.valeur]);
+  assert.deepEqual(remettreUnTexte(b, 0)?.textes, [A, B, C]);
+  // A puis C supprimés, puis B : trois lignes barrées, dans l'ordre de la page.
+  const trois = supprimerUnTexte(supprimerUnTexte(supprimerUnTexte({ textes: [A, B, C], supprimes: [] }, 0), 1), 0);
+  assert.deepEqual(ordre(trois), [`~${A.valeur}`, `~${B.valeur}`, `~${C.valeur}`]);
+});
+
+cas("six places prises : « Remettre » attend qu'une se libère", () => {
+  const six = Array.from({ length: TEXTES_AU_PLUS }, (_, i) => texte({ valeur: `Texte ${i + 1}` }));
+  const cinq = supprimerUnTexte({ textes: six, supprimes: [] }, 2);
+  assert.equal(cinq.textes.length, TEXTES_AU_PLUS - 1, "supprimé, il garde sa place parmi les six");
+  const pleine = { textes: [...cinq.textes, texte({ valeur: "Un neuf" })], supprimes: cinq.supprimes };
+  assert.equal(remettreUnTexte(pleine, 0), null, "un septième texte serait revenu");
+  assert.ok(remettreUnTexte(supprimerUnTexte(pleine, 0), 0), "une place libérée ne le rend pas");
+});
+
+cas("chaque supprimé garde « Remettre » jusqu'à « Valider », même au-delà de six, et se relit", () => {
+  let s: { textes: PlaceDuTexte[]; supprimes: TexteSupprime[] } = { textes: [], supprimes: [] };
+  for (let i = 0; i < TEXTES_AU_PLUS + 2; i++) s = supprimerUnTexte({ textes: [texte({ valeur: `T${i}` })], supprimes: s.supprimes }, 0);
+  assert.equal(s.supprimes.length, TEXTES_AU_PLUS + 2, "le plus ancien a perdu son « Remettre »");
+  assert.equal(lirePlaces({ supprimes: s.supprimes })?.supprimes?.length, TEXTES_AU_PLUS + 2, "relu, le plus ancien est perdu");
+});
+
+cas("six textes posés, un supprimé attend « après eux » : ce rang se relit", () => {
+  const six = Array.from({ length: TEXTES_AU_PLUS }, (_, i) => texte({ valeur: `T${i}` }));
+  // T0 supprimé, « Promo » ajouté puis supprimé (rang 5), T0 remis : « Promo » attend après les six.
+  const sans = supprimerUnTexte({ textes: six, supprimes: [] }, 0);
+  const promo = supprimerUnTexte({ textes: [...sans.textes, texte({ valeur: "Promo" })], supprimes: sans.supprimes }, TEXTES_AU_PLUS - 1);
+  const remis = remettreUnTexte(promo, promo.supprimes.findIndex((x) => x.texte.valeur === "T0"));
+  assert.ok(remis);
+  assert.deepEqual(remis.supprimes.map((x) => [x.texte.valeur, x.rang]), [["Promo", TEXTES_AU_PLUS]]);
+  assert.deepEqual(lirePlaces(remis)?.supprimes, remis.supprimes, "relu, le supprimé d'après les six a perdu son « Remettre »");
+});
+
+cas("un texte éteint sans mot s'efface à l'écriture, et ceux qui attendent sous lui remontent avec les lignes", () => {
+  const vide = texte({ valeur: "", visible: false });
+  const ecrit = placesAEcrire({ textes: [A, vide, C], supprimes: [{ rang: 2, texte: B }] }, null);
+  assert.deepEqual(ecrit, { textes: [A, C], supprimes: [{ rang: 1, texte: B }] });
+});
+
+cas("la page du jour se décide sans ses supprimés : validée, elle s'écrit comme sans eux", () => {
+  const jour = placeDuJour(400, 100);
+  const supprimes = [{ rang: 0, texte: B }];
+  assert.deepEqual(placesAEcrire({ tete: jour, supprimes }, { largeur: 400, hauteur: 100 }), { supprimes });
+  assert.equal(sansLesSupprimes(placesAEcrire({ tete: jour, supprimes }, { largeur: 400, hauteur: 100 })), null);
+  const ailleurs = { ...jour, x: jour.x + 40 };
+  assert.deepEqual(placesAEcrire({ tete: ailleurs, supprimes }, { largeur: 400, hauteur: 100 }), { tete: ailleurs, supprimes });
+});
+
+cas("ses supprimés se relisent de la base ; un abîmé tombe seul ; « Valider » les jette", () => {
+  const brut = { textes: [A], supprimes: [{ rang: 1, texte: B }, { rang: 9, texte: C }, { rang: 0, texte: { valeur: 3 } }, "rien"] };
+  const lues = lirePlaces(brut);
+  assert.deepEqual(lues?.supprimes, [{ rang: 1, texte: B }]);
+  assert.deepEqual(sansLesSupprimes(lues), { textes: [A] });
+  assert.equal(sansLesSupprimes({ supprimes: [{ rang: 0, texte: B }] }), null, "une page sans rien d'autre reste la page d'aujourd'hui");
+  assert.deepEqual(placesAEcrire({ supprimes: [{ rang: 0, texte: B }] }, null), { supprimes: [{ rang: 0, texte: B }] }, "le brouillon a perdu son « Remettre »");
+  assert.ok(commeAujourdhui({ supprimes: [{ rang: 0, texte: B }] }, 200, 100), "un supprimé est encore sur la page");
 });
 
 cas("la page est un A4, et sa marge celle du modèle", () => {

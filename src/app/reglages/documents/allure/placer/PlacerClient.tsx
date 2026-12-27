@@ -31,12 +31,15 @@ import {
   pagesDuFond,
   placeDesServices,
   placeDuJour,
+  lignesDesTextes,
   placesAEcrire,
   regleDeLEnTete,
+  remettreUnTexte,
   restylerTexte,
   estSousLesLignes,
   sousLeTotal,
   STYLE_DU_TEXTE_DU_JOUR,
+  supprimerUnTexte,
   TEXTES_AU_PLUS,
   texteDuDocument,
   texteNeuf,
@@ -54,6 +57,7 @@ import {
   type PlacesDuPapier,
   type StyleDuTexte,
   type TailleImage,
+  type TexteSupprime,
 } from "@/lib/places-du-papier";
 import { motDeValider, type AlluresMontrees, type DocumentHabille } from "@/lib/reglages-du-papier";
 import BarreEnregistrer from "@/components/atlas/BarreEnregistrer";
@@ -270,7 +274,8 @@ function posesDeDepart(
 function versLesPlaces(
   poses: Record<string, PlaceDuLogo>,
   fond: PlaceDuFond | null,
-  textes: PlaceDuTexte[]
+  textes: PlaceDuTexte[],
+  supprimes: TexteSupprime[]
 ): PlacesDuPapier | null {
   const { [SIEN]: tete, ...autres } = poses;
   const places: PlacesDuPapier = {
@@ -278,6 +283,7 @@ function versLesPlaces(
     ...(Object.keys(autres).length > 0 ? { autres } : {}),
     ...(fond ? { fond } : {}),
     ...(textes.length > 0 ? { textes } : {}),
+    ...(supprimes.length > 0 ? { supprimes } : {}),
   };
   return Object.keys(places).length > 0 ? places : null;
 }
@@ -356,6 +362,8 @@ export default function PlacerClient({
   const [poses, setPoses] = useState<Record<string, PlaceDuLogo> | null>(logos.length === 0 ? {} : null);
   const [fond, setFond] = useState<PlaceDuFond | null>(placesInitiales?.fond ?? null);
   const [textes, setTextes] = useState<PlaceDuTexte[]>(placesInitiales?.textes ?? []);
+  /** Ceux qu'il a supprimés : leur ligne barrée garde « Remettre » jusqu'à « Valider » (`TexteSupprime`). */
+  const [supprimes, setSupprimes] = useState<TexteSupprime[]>(placesInitiales?.supprimes ?? []);
   const [fondCle, setFondCle] = useState<string | null>(fondInitial);
   /** La taille de l'image du fond, rangée avec l'adresse qui l'a donnée. */
   const [tailleDuFond, setTailleDuFond] = useState<{ src: string; taille: TailleImage | null } | null>(null);
@@ -556,7 +564,7 @@ export default function PlacerClient({
   // d'une pause dans ce qu'il écrit.
   useEffect(() => {
     if (!poses || gesteEnCours || !touche.current) return;
-    const envoyer = () => placerLogoAction(document, placesAEcrire(versLesPlaces(poses, fond, textes), tailleDuSien));
+    const envoyer = () => placerLogoAction(document, placesAEcrire(versLesPlaces(poses, fond, textes, supprimes), tailleDuSien));
     enAttente.current = envoyer;
     const minuterie = window.setTimeout(() => {
       // « Valider » l'a déjà emportée.
@@ -565,7 +573,7 @@ export default function PlacerClient({
       demarrer(async () => void suivre(await envoyer()));
     }, 300);
     return () => window.clearTimeout(minuterie);
-  }, [document, poses, fond, textes, gesteEnCours, tailleDuSien, suivre]);
+  }, [document, poses, fond, textes, supprimes, gesteEnCours, tailleDuSien, suivre]);
 
   const valider = () => {
     setEchec(null);
@@ -574,8 +582,14 @@ export default function PlacerClient({
     demarrerLaValidation(async () => {
       if (envoyer && !suivre(await envoyer())) return;
       const r = await validerLesAlluresAction();
-      if (r.ok) setAValider(r.aValider);
-      else setEchec(r.raison);
+      if (!r.ok) {
+        setEchec(r.raison);
+        return;
+      }
+      setAValider(r.aValider);
+      // Validé, ce qu'il avait supprimé est parti pour de bon : l'écran reprend
+      // ce que la base garde, sans quoi le geste suivant le renverrait.
+      setSupprimes(r.reglages[document].places?.supprimes ?? []);
     });
   };
 
@@ -651,6 +665,31 @@ export default function PlacerClient({
     poserTexte(i, { ...texte, visible });
     if (!visible && rangChoisi === i) setArquer(false);
     apresLaBascule(cleDuTexte(i), visible);
+  };
+
+  /**
+   * « Supprimer le texte », allumé ou éteint : il quitte la page et ses six
+   * places, sa ligne reste barrée avec « Remettre » (`supprimerUnTexte`). Les
+   * textes d'après changent de rang : le doigt passe à un logo ou au fond.
+   */
+  const supprimerTexte = (i: number) => {
+    const apres = supprimerUnTexte({ textes, supprimes }, i);
+    touche.current = true;
+    setArquer(false);
+    setTextes(apres.textes);
+    setSupprimes(apres.supprimes);
+    setTexteRetenu(0);
+    setChoisi(allumes.find((q) => rangDuTexte(q) < 0) ?? SIEN);
+  };
+
+  /** « Remettre » : il revient à sa ligne, tel qu'il était, pris sous le doigt (`remettreUnTexte`). */
+  const remettreTexte = (j: number) => {
+    const apres = remettreUnTexte({ textes, supprimes }, j);
+    if (!apres) return;
+    touche.current = true;
+    setTextes(apres.textes);
+    setSupprimes(apres.supprimes);
+    choisir(cleDuTexte(apres.rang));
   };
 
   /** Sa première place : à droite du premier logo posé, à mi-hauteur de lui, sous les textes déjà posés. */
@@ -942,7 +981,7 @@ export default function PlacerClient({
   const coin = formeDuChoisi && k && !arquerActif ? coinVisible(formeDuChoisi, 10 / k) : null;
   const boiteDeLaPastille = formeDuChoisi && pastille && k ? boite(formeDuChoisi) : null;
   const pastilleDessous = boiteDeLaPastille ? boiteDeLaPastille.t - 6 / k < 30 / k : false;
-  const placesDeLEcran = poses ? versLesPlaces(poses, fond, textes) : null;
+  const placesDeLEcran = poses ? versLesPlaces(poses, fond, textes, supprimes) : null;
   const remettable = poses
     ? !commeAujourdhui(
         tailleDuSien ? placesDeLEcran : placesDeLEcran && { ...placesDeLEcran, tete: undefined },
@@ -1248,13 +1287,48 @@ export default function PlacerClient({
           {/* Ses textes : une ligne chacun, ses mots dans leur police (la planche
               du 27 décembre 2026). Retiré, il garde sa ligne pour revenir ; le
               texte choisi porte « Arquer » et ses outils. */}
-          {textes.map((t, i) => {
+          {lignesDesTextes({ textes, supprimes }).map((ligne, n) => {
+            const premiere = montres.length === 0 && n === 0;
+            if ("supprime" in ligne) {
+              const { texte: s } = supprimes[ligne.supprime];
+              return (
+                <div key={`supprime-${ligne.supprime}`} className="flex min-h-[60px] items-center gap-3.5" style={rang(premiere)}>
+                  <span
+                    data-atlas="placer-texte-supprime"
+                    className="mr-auto min-w-0 truncate text-[16px]"
+                    style={{
+                      fontFamily: pileDuFichier(fichierDuTexte(s, typographie)),
+                      fontStyle: s.italique ? "italic" : "normal",
+                      color: s.couleur,
+                      opacity: 0.45,
+                      textDecoration: "line-through",
+                    }}
+                  >
+                    {s.valeur.trim().split("\n")[0]}
+                  </span>
+                  {/* Six places prises, il attend qu'une se libère (`remettreUnTexte`). */}
+                  {remettreUnTexte({ textes, supprimes }, ligne.supprime) && (
+                    <button
+                      type="button"
+                      data-atlas="placer-texte-remettre"
+                      onClick={() => remettreTexte(ligne.supprime)}
+                      className="min-h-[44px] flex-none text-[16px] font-semibold"
+                      style={{ color: colors.or }}
+                    >
+                      Remettre
+                    </button>
+                  )}
+                </div>
+              );
+            }
+            const i = ligne.texte;
+            const t = textes[i];
             const cle = cleDuTexte(i);
             const pris = rangChoisi === i;
             const nom = textes.length > 1 ? `Le texte ${i + 1}` : "Le texte";
             return (
-              <Fragment key={i}>
-                <div className="flex min-h-[60px] items-center gap-3.5" style={rang(montres.length === 0 && i === 0)}>
+              <Fragment key={`texte-${i}`}>
+                <div className="flex min-h-[60px] items-center gap-3.5" style={rang(premiere)}>
                   <button
                     type="button"
                     data-atlas={i === 0 ? "placer-texte-choisir" : `placer-texte-choisir-${i + 1}`}
@@ -1295,24 +1369,37 @@ export default function PlacerClient({
                     onChange={(visible) => basculerTexte(i, visible)}
                   />
                 </div>
-                {t.visible && pris && (
+                {/* Choisi, il porte ses outils s'il est allumé, et « Supprimer le
+                    texte » dans les deux cas (sa planche du 27 décembre 2026). */}
+                {pris && (
                   <div className="flex flex-col gap-2 pb-3.5 pt-0.5">
-                    <OutilsDuTexte
-                      style={t}
-                      document={typographie}
-                      ecrire={(change) => ecrire(i, change)}
-                      colorer={(couleur) => {
-                        choisir(cle);
-                        poserTexte(i, { ...t, couleur });
-                      }}
-                    />
+                    {t.visible && (
+                      <OutilsDuTexte
+                        style={t}
+                        document={typographie}
+                        ecrire={(change) => ecrire(i, change)}
+                        colorer={(couleur) => {
+                          choisir(cle);
+                          poserTexte(i, { ...t, couleur });
+                        }}
+                      />
+                    )}
+                    <button
+                      type="button"
+                      data-atlas="placer-texte-supprimer"
+                      onClick={() => supprimerTexte(i)}
+                      className="min-h-[44px] self-start text-[16px] font-semibold"
+                      style={{ color: colors.alert }}
+                    >
+                      Supprimer le texte
+                    </button>
                   </div>
                 )}
               </Fragment>
             );
           })}
           {textes.length < TEXTES_AU_PLUS && (
-            <div className="flex min-h-[60px] items-center" style={rang(montres.length === 0 && textes.length === 0)}>
+            <div className="flex min-h-[60px] items-center" style={rang(montres.length === 0 && textes.length + supprimes.length === 0)}>
               <button
                 type="button"
                 data-atlas="placer-ajouter-texte"

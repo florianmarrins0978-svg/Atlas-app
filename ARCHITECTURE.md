@@ -45124,6 +45124,8 @@ la forme Cause (le tableau en cases suit).
 | une phrase entre le bas de l'en-tête et le milieu de la page remonte dans l'en-tête, et se dit (`texteDeLaPhoto` rend `deplacee`) | ses devis écrivent là le client et les lignes ; la déplacer sans le dire la mettrait ailleurs que sur son papier, en silence |
 | la phrase lue ne va plus dans `conditions.textePied` | posée sur la page, elle s'y garde ou s'y retire ; recopiée aussi dans ses notes, elle s'imprimait deux fois |
 | « Placer mon logo » : une ligne par texte (ses mots dans leur police), son interrupteur, « Ajouter un texte » ; « Arquer » et les outils sur le texte choisi ; le rail garde « Le texte » | retiré, un texte garde sa ligne pour revenir (*« pouvoir faire marche arrière à chaque fois »*) |
+| « Supprimer le texte » sous le texte choisi, allumé ou éteint : il quitte `textes` pour `supprimes` (`TexteSupprime` : `rang`, `texte`), du brouillon seulement ; sa ligne reste barrée avec « Remettre », qui le rend à sa ligne tant que les six places ne sont pas prises (`supprimerUnTexte`, `remettreUnTexte`, `lignesDesTextes`) ; « Valider » les jette (`sansLesSupprimes`, dans `valides`) | sa planche du 27 décembre 2026 (`appli/soignee/supprimer-un-texte.html`, « oui ça me va ») ; hors de `textes`, aucun lecteur (PDF, écrans, mesure) n'a à les écarter, et un papier validé ou une facture émise n'en porte jamais ; un texte sans mot part sans attendre |
+| un logo retiré garde tout ce qui n'est pas un logo (`apresLeRetrait` ôte `tete` et `autres`) ; une photo relue ne repose pas une phrase supprimée (`avecLesTextesDeLaPhoto`) | nommer ce qui reste perdait les supprimés ; reposée, la phrase serait sortie en double de sa ligne barrée |
 
 **Écarté.** Ne poser une phrase lue qu'en haut, comme le texte d'avant : la
 sienne est sous les lignes. Remplacer ses textes par ceux de la photo : il
@@ -45135,4 +45137,5 @@ toucher :
 - **un texte se mesure par `composerLeTexte`, et nulle part ailleurs** : la lecture de la photo, l'écran et le PDF passent par la même composition ;
 - **un texte du bas se dessine après le pied** : tout ce qui se pose sur la première page avant le pied entre dans `ecritSurLaPage` ;
 - **un texte du bas ne touche pas au corps** : aucune page ne s'arrête au-dessus de lui ; c'est lui qui descend sous le total (`sousLeTotal`), le même calcul à l'écran et sur le papier, pour tout papier qui porte ses places (devis, facture, acompte, avoir, contrat) ;
+- **un texte supprimé ne quitte jamais le brouillon** : tout chemin qui écrit le papier validé passe par `valides` (`sansLesSupprimes`), et la page du jour se décide sans lui (`placesAEcrire`) ;
 - **la consigne `phrases` ne se retouche pas sans la rejouer sur un vrai modèle** : `npx tsx scripts/eprouver-phrases-de-la-photo.mts` (trois devis inventés, la lecture de production, les clés de son espace). Pas jouée le 27 décembre 2026 : le crédit OpenAI de la session était épuisé.

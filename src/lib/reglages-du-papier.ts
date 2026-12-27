@@ -12,6 +12,7 @@ import {
   type LogoPose,
   type PlaceDuLogo,
   type PlacesDuPapier,
+  sansLesSupprimes,
   type TailleImage,
 } from "./places-du-papier";
 
@@ -120,9 +121,10 @@ export const commeLeDevis = (e: EtatsDuPapier): EtatsDuPapier => avecLeBrouillon
 
 export const documentsAValider = (e: EtatsDuPapier): DocumentHabille[] => DOCUMENTS_HABILLES.filter((d) => e.brouillon[d]);
 
-/** « Valider » : ce qui était réglé s'imprime. */
+/** « Valider » : ce qui était réglé s'imprime, et ce qu'il a supprimé part pour de bon (`sansLesSupprimes`). */
+const aImprimer = (r: ReglagesDuPapier): ReglagesDuPapier => ({ ...r, places: sansLesSupprimes(r.places) });
 export const valides = (e: EtatsDuPapier): EtatsDuPapier => ({
-  valide: { devis: reglagesCourants(e, "devis"), facture: reglagesCourants(e, "facture") },
+  valide: { devis: aImprimer(reglagesCourants(e, "devis")), facture: aImprimer(reglagesCourants(e, "facture")) },
   brouillon: {},
 });
 

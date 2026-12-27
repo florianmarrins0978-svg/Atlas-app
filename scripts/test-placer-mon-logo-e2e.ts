@@ -603,6 +603,96 @@ async function main() {
     await page.screenshot({ path: `${CAPTURES}/placer-texte-sous-le-total.png` });
   });
 
+  // ── SUPPRIMER UN TEXTE, sa planche du 27 décembre 2026 (`appli/soignee/supprimer-un-texte.html`,
+  // « oui ça me va ») : il quitte la page, sa ligne reste barrée avec
+  // « Remettre » jusqu'à « Valider », même l'écran quitté.
+  const supprime = page.locator('[data-atlas="placer-texte-supprime"]');
+  const remettre = page.locator('[data-atlas="placer-texte-remettre"]');
+  let placeDuSecond = 0;
+  await cas("allumé et choisi, « Supprimer le texte » l'ôte de la page ; sa ligne reste barrée", async () => {
+    await page.click('[data-atlas="placer-texte-choisir-2"]');
+    placeDuSecond = (await placesEnBase())?.textes?.[1]?.t ?? 0;
+    assert.ok(placeDuSecond > 0, "le second texte n'est pas en base");
+    await page.click('[data-atlas="placer-texte-supprimer"]');
+    const lu = await attendreEnBase(placesEnBase, (p) => p?.supprimes?.length === 1);
+    assert.deepEqual(lu?.textes?.map((t) => t.valeur), [SES_MOTS], "le texte supprimé est resté parmi ses textes");
+    assert.equal(lu?.supprimes?.[0]?.texte.valeur, SA_PHRASE, "le brouillon n'a pas gardé le texte supprimé");
+    assert.equal(lu?.supprimes?.[0]?.rang, 1);
+    await page.locator('[data-atlas="placer-texte-2"]').waitFor({ state: "detached", timeout: 10_000 });
+    assert.equal(await page.locator('[data-atlas="placer-texte-choisir-2"]').count(), 0, "sa ligne de texte vivant est restée");
+    assert.equal(await supprime.innerText(), SA_PHRASE);
+    assert.equal(await supprime.evaluate((n) => getComputedStyle(n).textDecorationLine), "line-through", "ses mots ne sont pas barrés");
+    // Sa ligne garde son rang : sous le premier texte.
+    const ordre = await page.evaluate(() =>
+      [...document.querySelectorAll('[data-atlas="placer-texte-choisir"], [data-atlas="placer-texte-supprime"]')].map((n) => n.getAttribute("data-atlas"))
+    );
+    assert.deepEqual(ordre, ["placer-texte-choisir", "placer-texte-supprime"], `les lignes ne sont pas dans l'ordre : ${ordre.join(", ")}`);
+    await remettre.waitFor({ timeout: 10_000 });
+    await supprime.scrollIntoViewIfNeeded();
+    await page.screenshot({ path: `${CAPTURES}/placer-texte-supprime.png` });
+  });
+
+  await cas("l'écran quitté puis rouvert, « Remettre » le rend tel qu'il était, à sa place", async () => {
+    await page.click('[aria-label="Retour"]');
+    await page.waitForURL(`${BASE}/reglages/documents/allure`, { timeout: 30_000 });
+    await page.click('[data-atlas="logo-placer"]');
+    await page.waitForURL(`${BASE}/reglages/documents/allure/placer`, { timeout: 30_000 });
+    await attendreLaPage(page);
+    assert.equal(await supprime.innerText(), SA_PHRASE, "rouvert, l'écran a perdu sa ligne barrée");
+    await remettre.click();
+    const lu = await attendreEnBase(placesEnBase, (p) => p?.textes?.length === 2);
+    assert.equal(lu?.supprimes, undefined, "remis, il attend encore parmi les supprimés");
+    assert.equal(lu?.textes?.[1]?.valeur, SA_PHRASE);
+    assert.equal(lu?.textes?.[1]?.visible, true, "remis éteint alors qu'il était allumé");
+    assert.ok(Math.abs((lu?.textes?.[1]?.t ?? 0) - placeDuSecond) < 0.01, `il n'est pas revenu à sa place : ${lu?.textes?.[1]?.t}, avant ${placeDuSecond}`);
+    await page.locator('[data-atlas="placer-texte-2"]').waitFor({ timeout: 10_000 });
+    assert.equal(await page.getAttribute('[data-atlas="placer-texte-choisir-2"]', "aria-pressed"), "true", "remis, il n'est pas sous le doigt");
+    assert.equal(await supprime.count(), 0, "sa ligne barrée est restée");
+  });
+
+  await cas("« Remettre le logo comme aujourd'hui » éteint ses textes et garde la ligne barrée", async () => {
+    await page.click('[data-atlas="placer-texte-choisir-2"]');
+    await page.click('[data-atlas="placer-texte-supprimer"]');
+    await attendreEnBase(placesEnBase, (p) => p?.supprimes?.length === 1);
+    await page.click('[data-atlas="placer-remettre"]');
+    const lu = await attendreEnBase(placesEnBase, (p) => !(p?.textes ?? []).some((t) => t.visible));
+    assert.ok(!(lu?.textes ?? []).some((t) => t.visible), "un texte est resté allumé");
+    assert.equal(lu?.supprimes?.[0]?.texte.valeur, SA_PHRASE, "« comme aujourd'hui » a perdu son « Remettre »");
+    assert.equal(await supprime.innerText(), SA_PHRASE, "« comme aujourd'hui » a ôté sa ligne barrée");
+    // Remis allumé, comme il était supprimé ; le premier rallumé : la suite
+    // repart des deux textes allumés.
+    await remettre.click();
+    const remis = await attendreEnBase(placesEnBase, (p) => p?.textes?.length === 2 && !p?.supprimes);
+    assert.equal(remis?.textes?.[1]?.visible, true, "remis, il n'est pas revenu allumé");
+    await page.click('[data-atlas="bascule-placer-texte"]');
+    await attendreEnBase(placesEnBase, (p) => (p?.textes ?? []).every((t) => t.visible));
+  });
+
+  await cas("éteint, il se choisit et se supprime aussi ; « Valider le devis » sur cet écran l'ôte pour de bon", async () => {
+    await page.click('[data-atlas="bascule-placer-texte-2"]');
+    await attendreEnBase(placesEnBase, (p) => p?.textes?.[1]?.visible === false);
+    await page.click('[data-atlas="placer-texte-choisir-2"]');
+    assert.equal(await page.locator('[data-atlas="placer-texte-gras"]').count(), 0, "éteint, il porte ses outils");
+    await page.click('[data-atlas="placer-texte-supprimer"]');
+    const lu = await attendreEnBase(placesEnBase, (p) => p?.supprimes?.length === 1);
+    assert.equal(lu?.supprimes?.[0]?.texte.visible, false, "supprimé éteint, il attend allumé");
+    await remettre.waitFor({ timeout: 10_000 });
+    await valider(page, "Valider le devis");
+    const valide = await attendreEnBase(placesEnBase, (p) => !p?.supprimes);
+    assert.equal(valide?.supprimes, undefined, "« Valider » a gardé le texte supprimé");
+    assert.deepEqual(valide?.textes?.map((t) => t.valeur), [SES_MOTS]);
+    await supprime.waitFor({ state: "detached", timeout: 10_000 });
+    // Le geste suivant ne renvoie pas ce que « Valider » a ôté.
+    const angle = valide?.tete?.a ?? 0;
+    await page.focus('[data-atlas="placer-logo"]');
+    await page.keyboard.press("[");
+    const apres = await attendreEnBase(placesEnBase, (p) => Math.abs((p?.tete?.a ?? 0) - (angle - 5)) < 0.01);
+    assert.ok(Math.abs((apres?.tete?.a ?? 0) - (angle - 5)) < 0.01, `le geste n'est pas arrivé en base : ${apres?.tete?.a}`);
+    assert.equal(apres?.supprimes, undefined, "le geste après « Valider » a renvoyé le texte supprimé");
+    await page.keyboard.press("]");
+    await attendreEnBase(placesEnBase, (p) => Math.abs((p?.tete?.a ?? 0) - angle) < 0.01);
+  });
+
   await cas("« En fond de page » allumé : son logo, derrière tout, et la base le porte", async () => {
     await page.click('[data-atlas="bascule-placer-fond"]');
     await page.locator('[data-atlas="placer-fond"] img').waitFor({ timeout: 10_000 });

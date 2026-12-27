@@ -20,7 +20,7 @@ import {
   type ReglagesDuPapier,
 } from "../src/lib/reglages-du-papier";
 import { ALLURE_PAR_DEFAUT } from "../src/lib/allure-documents";
-import { placeDuJour } from "../src/lib/places-du-papier";
+import { placeDuJour, STYLE_DU_TEXTE_DU_JOUR } from "../src/lib/places-du-papier";
 
 /**
  * CE QUE LE DEVIS ET LA FACTURE PORTENT, sans base ni écran (sa demande du
@@ -70,6 +70,22 @@ cas("« Valider » imprime les deux et ne laisse aucun brouillon", () => {
   const e = valides(commeLeDevis(avecLeBrouillon(neuf(), "devis", { ...RIEN, allure: VERT })));
   assert.equal(e.valide.facture.allure?.fond, "#1c2b1c");
   assert.deepEqual(documentsAValider(e), []);
+});
+
+cas("« Valider » jette ce qu'il a supprimé, sur le devis comme sur la facture reprise", () => {
+  const texte = { ...STYLE_DU_TEXTE_DU_JOUR, valeur: "Le jardin qui pousse", x: 100, t: 700, a: 0, visible: true };
+  const garde = { ...texte, valeur: "Jardins et terrasses", t: 40 };
+  const avant = valides(avecLeBrouillon(neuf(), "devis", { ...RIEN, places: { textes: [garde, texte] } }));
+  const supprime = { ...RIEN, places: { textes: [garde], supprimes: [{ rang: 1, texte }] } };
+  const e = commeLeDevis(avecLeBrouillon(avant, "devis", supprime));
+  assert.deepEqual(documentsAValider(e), ["devis", "facture"], "supprimer n'attend pas « Valider »");
+  assert.deepEqual(reglagesCourants(e, "facture").places?.supprimes, [{ rang: 1, texte }], "la facture reprise a perdu son « Remettre »");
+  const v = valides(e);
+  assert.deepEqual(v.valide.devis.places, { textes: [garde] });
+  assert.deepEqual(v.valide.facture.places, { textes: [garde] });
+  // Remis avant « Valider » : le brouillon redevient le papier validé, rien n'attend.
+  const remis = avecLeBrouillon(avant, "devis", { ...RIEN, places: { textes: [garde, texte] } });
+  assert.deepEqual(documentsAValider(remis), []);
 });
 
 cas("le mot du bouton dit ce qu'il valide", () => {

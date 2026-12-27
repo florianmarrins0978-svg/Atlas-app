@@ -1011,7 +1011,7 @@ export const FICHES_REGLAGES: FicheModeEmploi[] = [
     // l'assistant aurait dit que la photo ne les reprend pas.
     reserve:
       "Le logo, les couleurs, la police et vos phrases sont repris ; les mentions, du devis seulement ; ni les lignes, ni les prix. " +
-      "Chaque phrase se pose à sa place sur « Placer mon logo », où vous la gardez ou la retirez. " +
+      "Chaque phrase se pose à sa place sur « Placer mon logo », où vous la gardez, la retirez ou la supprimez. " +
       "Le logo de la photo ne remplace le vôtre que si vous touchez « Prendre ce logo ».",
     source: "src/app/reglages/documents/allure/AllureClient.tsx",
     preuves: ["Photographier mon devis", "Photographier ma facture", "Prendre ce logo", "Garder le mien"],

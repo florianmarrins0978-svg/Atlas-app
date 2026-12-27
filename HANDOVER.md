@@ -12,6 +12,8 @@
 - **un texte du bas se pose sous le total, sur sa page** (`sousLeTotal`, sa réponse du 27 décembre 2026), c'est-à-dire sous le pied qui le suit : aucune page ne s'arrête au-dessus de lui ; l'écran de placement prend le pied de son aperçu (`PapierAPlacer.basDuPied`) décalé de l'en-tête poussé (`dCorps`), le papier celui du document ;
 - **un glisser qui attend « rien n'a bougé » ne prouve rien** : le cas « plus haut que le total » part d'abord tout en bas, sans quoi il passait sur un écran qui ne range pas le texte (le cas d'avant le laissait déjà sous le total) ;
 - **une photo sans fond éteint le sien, à sa place, dans le brouillon de la lecture** (`avecLeFondDeLaPhoto`), qu'il prenne le logo ou garde le sien ; une réponse muette ne vaut pas « aucun ».
+- **un texte supprimé vit dans `PlacesDuPapier.supprimes`, du brouillon seulement** (`docs/lot-supprimer-un-texte.md`) : tout chemin qui écrit le papier validé passe par `valides` (`sansLesSupprimes`) ; un calcul qui reconstruit des places ôte ce qu'il change plutôt que nommer ce qui reste (`apresLeRetrait` perdait les supprimés) ; à rang égal, l'ordre de la liste est l'ordre des lignes (`supprimerUnTexte`, `remettreUnTexte`) ;
+- **une page PDF se lit par pdf.js dès qu'elle porte ses textes** (`texteDuPdf` de `_simulation-du-dossier.ts`, puis `serre`) : leurs polices embarquées échappent au lecteur des flux bruts, et leurs lettres sortent une à une.
 
 ## TOUTE SA MAIN D'ŒUVRE S'ADDITIONNE, SUR UNE SEULE LIGNE (25 décembre 2026), CODÉ, PAS SUR `main`
 

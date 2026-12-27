@@ -200,6 +200,19 @@ async function main() {
       assert.ok(r.repris.repris.includes("votre phrase"), r.repris.repris.join(", "));
     });
 
+    // Sa planche « Supprimer un texte » (27 décembre 2026) : supprimée, une
+    // phrase attend « Remettre » jusqu'à « Valider ». Reposée par une seconde
+    // photo, elle sortirait en double de sa ligne barrée.
+    await essai("une phrase qu'il a supprimée ne revient pas d'une photo ; son « Remettre » reste", async () => {
+      const ctx = await monter();
+      const { reglerUnDocument } = await import("../src/server/repositories/allures-documents");
+      const otee = { ...STYLE_DU_TEXTE_DU_JOUR, valeur: "Pensez à l'arrosage", x: 40, t: 600, a: 0, visible: true };
+      await reglerUnDocument(ctx, "devis", (r) => ({ ...r, places: { supprimes: [{ rang: 0, texte: otee }] } }));
+      const r = await photographier(ctx, {}, {}, "devis", [sousLesLignes("pensez a l'arrosage !"), sousLesLignes("À bientôt")]);
+      assert.deepEqual(r.textes.map((t) => t.valeur), ["À bientôt"], "la phrase supprimée est revenue de la photo");
+      assert.deepEqual((await relire(ctx)).places?.supprimes, [{ rang: 0, texte: otee }], "la photo a perdu son « Remettre »");
+    });
+
     // Une photo d'avant le 27 décembre 2026 rangeait sa phrase dans son bas de
     // page : la poser aussi sur la page l'imprimerait deux fois.
     await essai("une phrase que son bas de page imprime déjà ne se pose pas une seconde fois", async () => {
