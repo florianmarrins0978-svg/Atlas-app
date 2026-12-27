@@ -7,7 +7,7 @@ import {
   categorieDeLaFacture,
   estCeQueLOnFacture,
 } from "../src/lib/cadre-de-facturation";
-import { JOUR_DU_SIRET_DU_CLIENT, manquesDeLaFacture, type EmetteurAVerifier } from "../src/lib/mentions-manquantes";
+import { JOUR_DU_SIRET_DU_CLIENT, manquesDeLaFacture, porteDuManque, type EmetteurAVerifier } from "../src/lib/mentions-manquantes";
 import { refusDeLaFactureDAcompte } from "../src/lib/facture-d-acompte";
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -127,9 +127,20 @@ cas("une entreprise en France sans SIRET : la facture part jusqu'à la veille, e
   assert.equal(siretManque(sarl, JOUR), false);
   assert.equal(siretManque(sarl, VEILLE), false);
   const m = manquesDeLaFacture(EN_REGLE, { ...CLIENT, ...sarl }, SANS, "prestations", JOUR_DU_SIRET_DU_CLIENT);
-  assert.deepEqual(m, [{ cle: "client-siret", libelle: "Le SIRET du client", ou: "client" }]);
+  assert.deepEqual(m, [{ cle: "client-siret", libelle: "Le SIRET du client", ou: "fiche" }]);
   assert.equal(siretManque({ ...sarl, siret: "987 654 321 00014" }, JOUR_DU_SIRET_DU_CLIENT), false);
   assert.equal(siretManque({ ...sarl, siret: "  " }, JOUR_DU_SIRET_DU_CLIENT), true, "des espaces ne sont pas un SIRET");
+});
+
+cas("« Compléter » ouvre la page où la case vit", () => {
+  // Le SIRET vit sur « Ses coordonnées », avec « À l'étranger » : le formulaire
+  // du chantier ne l'enregistre pas. Son nom et son adresse, eux, s'y règlent,
+  // et un chantier sans client y fait naître sa fiche.
+  const ids = { chantierId: "ch-1", clientId: "cl-1" };
+  assert.equal(porteDuManque("fiche", ids), "/clients/cl-1/coordonnees");
+  assert.equal(porteDuManque("client", ids), "/chantiers/ch-1/coordonnees");
+  assert.equal(porteDuManque("entreprise", ids), "/reglages/identite");
+  assert.equal(porteDuManque("fiche", { chantierId: "ch-1", clientId: null }), "/chantiers/ch-1/coordonnees");
 });
 
 cas("un client public l'attend aussi, une société sans civilité aussi ; jamais un particulier ni une entreprise à l'étranger", () => {

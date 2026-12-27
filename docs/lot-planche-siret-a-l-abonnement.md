@@ -8,7 +8,7 @@
 | Au 1er septembre 2027, elle doit le porter | **vrai** (même règle que les factures des artisans, CGI ann. II art. 242 nonies A, I-1°) | `docs/lot-ce-que-vous-facturez.md`, la date posée à sa comptable (question 16) |
 | Un artisan peut s'abonner sans SIRET | **vrai** | la question « Votre SIRET ? » de la création du compte n'est pas requise (`src/lib/creation-compte.ts:239`, sans `requis`) : « Passer » la laisse vide |
 | Aucun geste ne vient le redemander avant le paiement | **vrai** | la carte se pose juste après la création (`src/app/essai`), le prestataire tient l'essai et prélève seul à sa fin (`src/server/repositories/creation-compte.ts:270`, le modèle A) ; la facture naît au crochet `invoice.paid` (`src/app/api/paiement/route.ts:110`), sans écran |
-| Ceux qui facturent l'ont déjà | **vrai** | leur propre facture ne part pas sans « Votre SIRET » (`src/lib/mentions-manquantes.ts:148`) : reste l'artisan qui, en quinze jours d'essai, n'a envoyé aucune facture |
+| Ceux qui facturent l'ont déjà | **vrai** | leur propre facture ne part pas sans « Votre SIRET » (`src/lib/mentions-manquantes.ts:167`) : reste l'artisan qui, en quinze jours d'essai, n'a envoyé aucune facture |
 | La planche : deux moments pour le demander, sur les vrais écrans figés | **faite** | `appli/soignee/siret-a-l-abonnement.html` ; A, une ligne « Votre SIRET » dans le relevé de « Votre essai. », avec la carte ; B, une ligne sous le ruban de l'essai, à l'accueil, tant qu'il manque, « Compléter » vers Mon entreprise |
 
 ## La demande

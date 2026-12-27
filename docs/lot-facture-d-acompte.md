@@ -82,7 +82,7 @@ Puis *« Oui ça me vas »* (pas de TVA d'acompte sans devis envoyé), *« 1 »*
   parti (il était offert, puis refusé).
 - **La flèche de retour de son écran** dit « Retour au planning » : ce n'est
   que le repli. Elle ramène d'abord à la page d'avant
-  (`src/components/atlas/FlecheRetour.tsx:83`), planning ou facture.
+  (`src/components/atlas/FlecheRetour.tsx:64`), planning ou facture.
 - **Le FEC la nomme, sur sa réponse du 22 décembre au soir** (*« Met le
   numéro que tu penses être le bon elle pourra le changer dans tout les
   cas »*) : l'écriture de l'acompte reste au jour reçu, où la TVA est due, et
@@ -121,7 +121,7 @@ trouvailles.
 | `sed -n 50,56p 'src/app/api/clients/[id]/dossier/route.ts'` | 3. absente de la fiche du client et de son dossier | corrigé : `chargerFicheClient` la range avec les factures (`facturesDAcompteDesChantiers`, réemployée), `sourcesDuDossier` lit son papier ; test et deux sabotages |
 | `grep -n "factureDAcompte" src/app/planning/AcomptesDuChantier.tsx src/app/termines/tva/EnAttenteDePaiement.tsx` | 4. la note du planning et la croix de Ma TVA s'offraient, puis le serveur refusait | corrigé : la note est éteinte, la croix n'est plus posée (`PaiementEnregistre.factureDAcompte`) ; test base et cas e2e |
 | `git grep -n -i "facture d.acompte" -- src/lib/fiches-mode-emploi` | 5. le mode d'emploi n'en disait rien | corrigé (`npx tsx scripts/test-mode-emploi.ts` : 39 sur 39) : la fiche « planning-acomptes » (« La faire » en preuve) et celle de la page du client |
-| `git grep -n "<AcomptesDuChantier" -- src` | 6. « Retour au planning » depuis la facture à créer | écarté : la flèche ramène à la page d'avant, le libellé n'est que le repli (`FlecheRetour.tsx:83`) |
+| `git grep -n "<AcomptesDuChantier" -- src` | 6. « Retour au planning » depuis la facture à créer | écarté : la flèche ramène à la page d'avant, le libellé n'est que le repli (`FlecheRetour.tsx:64`) |
 | `grep -n "export function refus" src/lib/facture-d-acompte.ts` | 7. deux renvois faux (l'adresse du PDF, le nom du refus) | corrigés (`factures-d-acompte.ts`, `0256_facture_d_acompte.sql`) |
 | `sed -n 95,130p src/server/repositories/factures-d-acompte.ts` | 8. le papier imprimait le nom du client du jour, la ligne celui que l'acompte a figé | corrigé : un seul `nomDuClient`, le nom figé |
 | `git grep -n "seulSonNom\|const tenu" -- src` | 9. deux règles hors de `src/lib/` | corrigé : `seulSonNomChange` et `reglementTenu`, `src/lib/facture-d-acompte.ts` |

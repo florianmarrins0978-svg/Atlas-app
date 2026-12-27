@@ -3,6 +3,8 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import EnTeteEcran from "@/components/atlas/EnTeteEcran";
+import { usePagePrecedente } from "@/components/atlas/FlecheRetour";
+import { oublierCetEcran } from "@/components/atlas/journal-navigateur";
 import ChoixCivilite from "@/components/atlas/ChoixCivilite";
 import ChampAdresse from "@/components/atlas/ChampAdresse";
 import AvisNumeroTva from "@/components/atlas/AvisNumeroTva";
@@ -57,6 +59,7 @@ export default function SesCoordonnees({
   retour: { href: string; libelle: string };
 }) {
   const router = useRouter();
+  const precedente = usePagePrecedente();
   const [nom, setNom] = useState(depart.nom);
   const [civilite, setCivilite] = useState<CiviliteClient | null>(depart.civilite);
   const [telephone, setTelephone] = useState(depart.telephone);
@@ -97,9 +100,13 @@ export default function SesCoordonnees({
         setRefus(r.raison);
         return;
       }
-      // **On le repose sur sa fiche, pas ailleurs.** C'est l'écran d'où il
-      // vient, et c'est là qu'il vérifie que la correction a pris.
-      router.push(retour.href);
+      // **On le repose d'où il vient**, là où sa flèche mène : sa fiche, où il
+      // vérifie que la correction a pris, ou la facture dont « Compléter »
+      // l'a envoyé chercher le SIRET (`porteDuManque`). Sa fiche, sans journal.
+      // Revenir se déclare, comme à la flèche : sans quoi la flèche de la page
+      // retrouvée le renverrait ici (`FormulaireNouveauChantier`, le même geste).
+      if (precedente) oublierCetEcran(window.location.pathname);
+      router.push(precedente ?? retour.href);
     });
   }
 

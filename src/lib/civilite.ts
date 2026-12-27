@@ -144,8 +144,12 @@ export function attendUnSiret(client: {
   civilite: CiviliteChoisie;
   aLEtranger?: boolean | null;
 }): boolean {
-  const categorie = categorieDuClient(client.nom, client.civilite);
-  return casesDuClient(categorie === "particulier" ? null : categorie, client.aLEtranger).siret;
+  return casesDuClient(pastilleDeLaCategorie(categorieDuClient(client.nom, client.civilite)), client.aLEtranger).siret;
+}
+
+/** La pastille d'une catégorie : un particulier n'en a aucune d'office (Mr ou Mme se choisissent). */
+function pastilleDeLaCategorie(categorie: CategorieClient): "entreprise" | "public" | null {
+  return categorie === "particulier" ? null : categorie;
 }
 
 /**
@@ -572,4 +576,30 @@ export function detacherCivilite(nom: string | null | undefined): {
   const civilite = CIVILITES_A_RETIRER[mot];
 
   return { nom: propre.slice(tete[0].length).trim(), civilite };
+}
+
+/**
+ * Le nom et la pastille que sa fiche montre en s'ouvrant (« Ses coordonnées »).
+ *
+ * **Son choix d'abord**, puis le titre resté dans le nom des fiches d'avant la
+ * colonne (« M. Bernard » s'ouvre sur « Mr », nom « Bernard » :
+ * `detacherCivilite`), puis **ce que le nom dit d'une société ou d'une
+ * collectivité**. Sa réponse A du 27 décembre 2026, *« Ok pour la A »*
+ * (`appli/soignee/societe-sans-pastille.html`) : « SARL Les Tilleuls » s'ouvre
+ * sur « Entreprise », « Collège Jules Verne » sur « Public », leurs cases
+ * ouvertes. Sans elle, la case SIRET que sa facture réclame au 1er septembre
+ * 2027 restait cachée sur la fiche où « Compléter » le mène.
+ *
+ * « Enregistrer » l'écrit, « Mr » ou « Mme » la remplace. Elle ne change rien
+ * à ses pièces : sa catégorie et son nom imprimé lisaient déjà le nom
+ * (`categorieDuClient`, `avecCivilite`).
+ */
+export function ficheAOuvrir(client: { nom: string | null | undefined; civilite: CiviliteChoisie }): {
+  nom: string;
+  civilite: CiviliteClient | null;
+} {
+  const lu = detacherCivilite(client.nom);
+  if (client.civilite) return { nom: lu.nom, civilite: client.civilite };
+  if (lu.civilite) return lu;
+  return { nom: lu.nom, civilite: pastilleDeLaCategorie(categorieDuClient(lu.nom, null)) };
 }

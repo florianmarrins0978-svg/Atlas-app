@@ -304,7 +304,7 @@
 <td><code>npx tsx scripts/test-lecture-allure-devis.ts</code> : 4 rouges avant, 0 après ; <code>npx tsx scripts/test-allure-photo-db.ts</code> sous <code>atlas_app</code> : 3 rouges sur 6 sans la correction, 6 sur 6 avec (12 sur 12 sur le code final) ; le geste : 14 constats sur 5 photos, « ✅ 0 échec »</td>
 </tr>
 <tr>
-<td>la liste des voies (<code>VOIES</code>, <code>import-pieces.ts:150</code>) et les formes de société (<code>FORMES_DE_SOCIETE</code>, <code>civilite.ts:346</code>) exportées, reprises au lieu d'une copie</td>
+<td>la liste des voies (<code>VOIES</code>, <code>import-pieces.ts:150</code>) et les formes de société (<code>FORMES_DE_SOCIETE</code>, <code>civilite.ts:350</code>) exportées, reprises au lieu d'une copie</td>
 <td><code>git grep -lnE "boulevard" -- src</code> : une seconde liste des voies, <code>EST_UNE_VOIE</code> de <code>commune-adresse.ts</code>, préexistante (voir « Ce qui reste ouvert »)</td>
 <td><code>git grep -nw "VOIES" -- src/lib/import-pieces.ts src/server</code> : l'import (3 lignes), la photo ; <code>git grep -nw "FORMES_DE_SOCIETE" -- src</code> : la civilité, la photo</td>
 <td>seul le mot <code>export</code> change : <code>npx tsx scripts/test-import-pieces.ts</code>, <code>npx tsx scripts/test-civilite.ts</code>, <code>npx tsx scripts/test-rapport-civilite-pdf.ts</code> dans les 141, verts ; <code>npx tsc --noEmit</code> : 0 erreur</td>

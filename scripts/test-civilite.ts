@@ -4,7 +4,9 @@ import path from "node:path";
 import { Pool } from "pg";
 import {
   avecCivilite,
+  categorieDuClient,
   detacherCivilite,
+  ficheAOuvrir,
   porteDejaSonAppellation,
   CIVILITE_PAR_DEFAUT,
   CIVILITES,
@@ -334,6 +336,41 @@ cas("le contrôle sait échouer : une pastille inventée ne se détache pas", ()
   // n'est dans aucune des deux listes : s'il se détachait, c'est que la
   // reconnaissance devine au lieu de lire.
   assert.deepEqual(detacherCivilite("Sieur Ludovic"), { nom: "Sieur Ludovic", civilite: null });
+});
+
+// ─── La fiche s'ouvre sur la pastille que le nom dit ─────────────────────────
+//
+// Sa réponse du 27 décembre 2026, « Ok pour la A »
+// (`appli/soignee/societe-sans-pastille.html`) : « SARL Les Tilleuls » ou
+// « Collège Jules Verne » sans pastille s'ouvrent sur « Entreprise » ou
+// « Public », leurs cases ouvertes.
+
+cas("une société ou une collectivité sans pastille s'ouvre sur la sienne", () => {
+  assert.deepEqual(ficheAOuvrir({ nom: "SARL Les Tilleuls", civilite: null }), { nom: "SARL Les Tilleuls", civilite: "entreprise" });
+  assert.deepEqual(ficheAOuvrir({ nom: "Collège Jules Verne", civilite: null }), { nom: "Collège Jules Verne", civilite: "public" });
+  assert.deepEqual(ficheAOuvrir({ nom: "Mairie de Rezé", civilite: null }), { nom: "Mairie de Rezé", civilite: "public" });
+});
+
+cas("son choix d'abord, puis le titre resté dans le nom ; un particulier reste sans pastille", () => {
+  assert.deepEqual(ficheAOuvrir({ nom: "SARL Les Tilleuls", civilite: "mme" }), { nom: "SARL Les Tilleuls", civilite: "mme" });
+  assert.deepEqual(ficheAOuvrir({ nom: "M. Bernard", civilite: null }), { nom: "Bernard", civilite: "mr" });
+  assert.deepEqual(ficheAOuvrir({ nom: "Madame Roux", civilite: "entreprise" }), { nom: "Roux", civilite: "entreprise" });
+  assert.deepEqual(ficheAOuvrir({ nom: "Jean Morel", civilite: null }), { nom: "Jean Morel", civilite: null });
+  assert.deepEqual(ficheAOuvrir({ nom: null, civilite: null }), { nom: "", civilite: null });
+});
+
+cas("écrire la pastille allumée ne change ni sa catégorie, ni son nom sur les pièces", () => {
+  // « Enregistrer » l'écrit : ses pièces doivent rester ce qu'elles étaient.
+  const noms = ["SARL Les Tilleuls", "Collège Jules Verne", "Mairie de Rezé", "SAS Démo Bardage", "Communauté de communes du Pays", "EURL Martin", "Jean Morel", "3F Habitat"];
+  let allumees = 0;
+  for (const nom of noms) {
+    const { civilite } = ficheAOuvrir({ nom, civilite: null });
+    if (civilite !== null) allumees++;
+    assert.equal(categorieDuClient(nom, civilite), categorieDuClient(nom, null), nom);
+    assert.equal(avecCivilite(nom, civilite), avecCivilite(nom, null), nom);
+  }
+  // Une mesure de zéro ne conclut rien : six de ces noms allument leur pastille.
+  assert.equal(allumees, 6);
 });
 
 // ─── La migration et la fonction disent la même chose ────────────────────────

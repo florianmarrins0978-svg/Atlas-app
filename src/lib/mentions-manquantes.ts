@@ -50,10 +50,29 @@ import type { CeQueLOnFacture } from "./cadre-de-facturation";
 import { attendUnSiret, type CiviliteChoisie } from "./civilite";
 
 /**
- * Où il complète : l'écran de son entreprise, la fiche du client, ou la pièce
- * elle-même (le numéro de TVA du donneur d'ordre se saisit sur la facture).
+ * Où il complète : l'écran de son entreprise, le client de son chantier (son
+ * nom, son adresse), la fiche du client (son SIRET), ou la pièce elle-même (le
+ * numéro de TVA du donneur d'ordre se saisit sur la facture).
  */
-export type OuCompleter = "entreprise" | "client" | "piece";
+export type OuCompleter = "entreprise" | "client" | "fiche" | "piece";
+
+/**
+ * La page que « Compléter » ouvre : celle où la case vit.
+ *
+ * **Le SIRET du client vit sur sa fiche** (« Ses coordonnées »), avec
+ * « À l'étranger » qui l'ôte : le formulaire du chantier ne l'enregistre pas
+ * (`reprendreChantierAction`). Il y menait, et la case manquait (trouvée en
+ * codant sa A du 27 décembre 2026). Un chantier sans client n'a pas de fiche :
+ * le formulaire du chantier la fait naître.
+ */
+export function porteDuManque(
+  ou: Exclude<OuCompleter, "piece">,
+  ids: { chantierId: string; clientId: string | null }
+): string {
+  if (ou === "entreprise") return "/reglages/identite";
+  if (ou === "fiche" && ids.clientId !== null) return `/clients/${ids.clientId}/coordonnees`;
+  return `/chantiers/${ids.chantierId}/coordonnees`;
+}
 
 export type Manque = { cle: string; libelle: string; ou: OuCompleter };
 
@@ -252,7 +271,7 @@ export function manquesDeLaFacture(
   // Après le numéro de TVA, dans l'ordre de Mon entreprise.
   if (ceQueVousFacturez === null) m.push({ cle: "ce-que-vous-facturez", libelle: "Ce que vous facturez", ou: "entreprise" });
   const duClient = manquesDuClient(client, true);
-  if (siretDuClientManque(client, jour)) duClient.push({ cle: "client-siret", libelle: "Le SIRET du client", ou: "client" });
+  if (siretDuClientManque(client, jour)) duClient.push({ cle: "client-siret", libelle: "Le SIRET du client", ou: "fiche" });
   if (autoliquidation.active && vide(autoliquidation.numeroTvaClient)) {
     duClient.push({
       cle: "tva-client",

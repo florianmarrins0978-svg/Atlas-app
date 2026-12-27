@@ -6,8 +6,8 @@
 |---|---|---|
 | Une fiche nommée « SARL Les Tilleuls », sans pastille, est une entreprise pour ses pièces | **vrai** | `siretDuClient` et `attendUnSiret` lisent la catégorie (`categorieDuClient`, `src/lib/civilite.ts:142`) : son SIRET part sur le devis et la facture |
 | Une fiche nommée « Collège Jules Verne », sans pastille, est un client public pour ses pièces | **vrai** (trouvaille 2 de la quatrième revue du lot « Ce que vous facturez ») | `estUnClientPublic` lit `MARQUEURS_PUBLICS` (`src/lib/civilite.ts`), « collège » en est |
-| Leur fiche, elle, ne montre pas la case SIRET | **vrai** | `SesCoordonnees.tsx:76` : `casesDuClient(civilite, aLEtranger)`, la civilité seule ; sans pastille, ni SIRET, ni n° TVA, ni code service |
-| Au 1er septembre 2027, leur facture demandera ce SIRET | **vrai** (codé sur la branche `claude/relaxed-noether-61oz7k`) | `siretDuClientManque` (`src/lib/mentions-manquantes.ts:112`) ; « Compléter » mène à la fiche, où la case n'apparaît qu'en touchant « Entreprise » ou « Public » |
+| Leur fiche, elle, ne montre pas la case SIRET | **vrai** | `SesCoordonnees.tsx:79` : `casesDuClient(civilite, aLEtranger)`, la civilité seule ; sans pastille, ni SIRET, ni n° TVA, ni code service |
+| Au 1er septembre 2027, leur facture demandera ce SIRET | **vrai** (codé sur la branche `claude/relaxed-noether-61oz7k`) | `siretDuClientManque` (`src/lib/mentions-manquantes.ts:131`) ; « Compléter » menait au formulaire du chantier, qui n'enregistre pas le SIRET et n'en montre pas la case (`FormulaireNouveauChantier.tsx:331`). Corrigé avec la A : il ouvre leur fiche (`porteDuManque`) |
 | La planche : deux façons d'ouvrir la case, sur le vrai écran figé, pour la société et pour le collège | **faite** | `appli/soignee/societe-sans-pastille.html` ; A, la pastille que le nom dit (« Entreprise », « Public ») allumée d'office, ses cases ouvertes ; B, ses cases ouvertes sans pastille allumée. « Mr » touché les cache |
 
 ## La demande
@@ -47,8 +47,8 @@ Rien : une planche ajoute une page à regarder, elle ne compense rien dans le co
 
 | Point | Qui |
 |---|---|
-| A ou B, pour la société et pour le collège | lui |
-| Puis le code : la fiche d'une société ou d'une collectivité sans pastille montre sa case SIRET, et « Enregistrer » écrit la pastille (A) ou rien (B) | la session, une fois son choix fait |
+| ~~A ou B, pour la société et pour le collège~~ | tranché le 27 décembre 2026 : *« Ok pour la A »* |
+| ~~Puis le code~~ | codé sur la branche `claude/relaxed-noether-61oz7k` (`ficheAOuvrir`, `src/lib/civilite.ts`), avec le lot « Ce que vous facturez » : `docs/lot-ce-que-vous-facturez.md`, cinquième temps |
 
 ## La mesure
 

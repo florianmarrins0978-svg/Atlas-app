@@ -349,7 +349,7 @@ async function main() {
   // pas, mais sa page relisait le nom de l'entreprise du jour (migration 0265).
   await essai("l'entreprise renommée, la page de la pièce dit le nom de son émission, celui de son PDF ; émise avant la 0265, elle dit celui du jour", async () => {
     const seule = await nouvelle("Jardins Gautier");
-    const chez = await devisParti(seule, { nom: "SARL Bâtir Ouest", civilite: "entreprise", adresse: "3 quai des Docks, 44000 Nantes" });
+    const chez = await devisParti(seule, { nom: "SARL Bâtir Ouest", civilite: "entreprise", adresse: "3 quai des Docks, 44000 Nantes", siret: "552 100 554 00025" });
     const faite = await faireLaFactureDAcompte(seule, await acompteNote(seule, chez.chantierId));
     if (!faite.ok) throw new Error(faite.raison);
     const lien = await preparerLienFactureDAcompte(seule, faite.factureDAcompte.id, "sms");

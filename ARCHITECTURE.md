@@ -26648,13 +26648,14 @@ laisse exactement la même trace** — ouvrir un devis, passer à l'accueil, rou
 ce devis depuis l'accueil. Le journal dépilait alors l'accueil, et la flèche
 sautait deux écrans : la panne qu'on corrigeait, par l'autre bout.
 
-Reculer n'est pas une forme, c'est un **geste** : les trois seuls qui reculent le
+Reculer n'est pas une forme, c'est un **geste** : les quatre seuls qui reculent le
 disent eux-mêmes (`journalSansCetEcran`).
 
 | le geste | où il le dit |
 |---|---|
 | la flèche est appuyée | `FlecheRetour.tsx`, à l'appui |
 | une fiche client enregistrée ramène au devis | `FormulaireNouveauChantier.tsx` |
+| « Ses coordonnées » enregistrées ramènent là où leur flèche ramène, sa fiche ou la facture dont « Compléter » réclamait le SIRET (27 décembre 2026) | `SesCoordonnees.tsx`, qui lit la même page que la flèche (`usePagePrecedente`, `FlecheRetour.tsx`) |
 | le bouton du navigateur, ou le balayage sur un téléphone | `JournalDeNavigation.tsx`, sur `popstate` |
 
 **2. « La lecture est insensible à l'ordre » — FAUX au premier essai.** La flèche

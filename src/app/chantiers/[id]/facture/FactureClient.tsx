@@ -1401,8 +1401,8 @@ export default function FactureClient({
       )}
       <ListeDesManques
         manques={manques}
-        lienEntreprise="/reglages/identite"
-        lienClient={`/chantiers/${chantierId}/coordonnees`}
+        chantierId={chantierId}
+        clientId={clientId}
       />
 
       {emise ? (

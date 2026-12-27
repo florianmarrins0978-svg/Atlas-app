@@ -25,8 +25,8 @@ import { serre, texteDuPdf } from "./_simulation-du-dossier";
  *
  *   1. l'adresse du siège reçoit son code postal, dans Réglages, Identité ;
  *   2. un chantier pour une société, son devis envoyé, sa facture créée ;
- *   3. dans Ses coordonnées, « Entreprise » puis son SIRET (la case n'apparaît
- *      qu'une fois « Entreprise » touché, `casesDuClient`) ;
+ *   3. dans Ses coordonnées, « Entreprise » allumée par son nom, puis son
+ *      SIRET (`ficheAOuvrir`, `casesDuClient`) ;
  *   4. « Envoyer en PDF » : la facture s'arrête et son PDF descend, celui-là
  *      même que Cause archive (son empreinte en base) ;
  *   5. ce PDF est jugé : il porte une Factur-X ; veraPDF le dit PDF/A-3b ; les
@@ -106,12 +106,14 @@ async function main() {
     const facture = avant[0];
     if (!facture) throw new Error("aucune facture créée pour ce chantier : la suite ne peut rien éprouver");
 
-    await cas("« Entreprise » puis le SIRET du client, dans Ses coordonnées", async () => {
+    await cas("« Entreprise » allumée par son nom, puis le SIRET du client, dans Ses coordonnées", async () => {
       await page.goto(`${BASE}/clients/${facture.client_id}/coordonnees`, { waitUntil: "networkidle" });
-      await page.locator('[data-atlas="civilite-entreprise"]').click();
+      // « SARL… » sans pastille s'ouvre sur « Entreprise » (sa A du 27 décembre
+      // 2026, `ficheAOuvrir`) : l'appuyer l'éteindrait.
+      assert.equal(await page.locator('[data-atlas="civilite-entreprise"]').getAttribute("aria-pressed"), "true");
       await page.locator('[data-atlas="siret-client"]').fill("987 654 321 00014");
       await page.getByRole("button", { name: "Enregistrer" }).click();
-      // Enregistrer le repose sur sa fiche : c'est la fin de l'écriture.
+      // Enregistrer le repose d'où il vient : c'est la fin de l'écriture.
       await page.waitForURL((u) => !u.pathname.endsWith("/coordonnees"), { timeout: 30_000 });
       const { rows } = await pool.query<{ siret: string | null; civilite: string | null }>(
         `SELECT siret, civilite FROM clients WHERE id = $1`,
