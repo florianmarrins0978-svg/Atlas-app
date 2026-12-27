@@ -6,6 +6,7 @@ import { lignesLaisseesDeCote, montantLu, type LectureTableau } from "./import-t
 import { jourNumerique } from "./jour";
 import { enCapitale } from "./capitale";
 import { champDuModele } from "./json-du-modele";
+import { enEuros } from "./euros";
 
 /**
  * CE QUE L'IA A LU SUR UN DEVIS REÇU d'un fournisseur ou d'un partenaire, en
@@ -302,14 +303,47 @@ export function detailDeLaLigneLue(reference: string | null, r: Rapprochement, r
   return enCapitale(etat);
 }
 
+/**
+ * **Une date se dit une fois** (27 décembre 2026). Un document déposé sans nom
+ * prend sa date pour nom (« Devis du 27/12/2026 ») : ce qui le cite ne la
+ * redit pas, ni sur ses prix ni sous son nom. Rend le jour à dire, ou `null`.
+ */
+export function jourHorsDuNom(nom: string, jour: string): string | null {
+  return nom.includes(jour) ? null : jour;
+}
+
 /** « Lu sur le devis « Haie Durand » du 12/10/2026 ». */
 export function sourceDuDevisLu(nomDuDevis: string, recuLe: string): string {
-  return `Lu sur le devis « ${nomDuDevis} » du ${jourNumerique(recuLe)}`;
+  const jour = jourHorsDuNom(nomDuDevis, jourNumerique(recuLe));
+  return `Lu sur le devis « ${nomDuDevis} »${jour ? ` du ${jour}` : ""}`;
 }
 
 /** « Lu sur la facture « Point P octobre » du 23/10/2026 ». */
 export function sourceDeLaFactureLue(nomDeLaFacture: string, recuLe: string): string {
-  return `Lu sur la facture « ${nomDeLaFacture} » du ${jourNumerique(recuLe)}`;
+  const jour = jourHorsDuNom(nomDeLaFacture, jourNumerique(recuLe));
+  return `Lu sur la facture « ${nomDeLaFacture} »${jour ? ` du ${jour}` : ""}`;
+}
+
+/**
+ * Ce qui se lit sous le nom d'un document reçu : sa date, sauf si son nom la
+ * porte déjà, puis ses totaux (une facture) ou son fichier (un devis).
+ * `recuLe` est le jour déjà écrit (« 27/12/2026 »).
+ */
+export function recuEnMots(d: {
+  nom: string;
+  recuLe: string;
+  genre: "devis" | "facture";
+  nature: "photo" | "pdf" | "tableur";
+  fichierNom: string | null;
+  totalTtc: string | null;
+  totauxATaper: boolean;
+}): string {
+  const jour = jourHorsDuNom(d.nom, d.recuLe);
+  if (d.genre === "facture") {
+    if (d.totauxATaper) return [jour && `Reçue le ${jour}.`, "Totaux non lus."].filter(Boolean).join(" ");
+    return [jour && `Reçue le ${jour}`, d.totalTtc && `${enEuros(d.totalTtc)} TTC`].filter(Boolean).join(", ");
+  }
+  return [jour && `Reçu le ${jour}`, d.nature === "photo" ? "Photo" : (d.fichierNom ?? "PDF")].filter(Boolean).join(", ");
 }
 
 /**

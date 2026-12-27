@@ -9,11 +9,13 @@ import {
   societeReconnue,
   sourceDeLaFactureLue,
   reunirLesPages,
+  recuEnMots,
   sourceDuDevisLu,
   type DevisLu,
   typeDuFichierRecu,
 } from "../src/lib/devis-fournisseur-lu";
 import { lireTableau } from "../src/lib/import-tarifs";
+import { enEuros } from "../src/lib/euros";
 
 // La relecture d'un devis reçu (`src/lib/devis-fournisseur-lu.ts`) : rien ne se
 // devine, une ligne sans prix lisible n'est pas proposée.
@@ -137,6 +139,26 @@ test("un sac et une palette du même produit sont deux prix", () => {
 
 test("la source d'un prix lu sur une facture nomme la facture et sa date", () => {
   assert.equal(sourceDeLaFactureLue("Point P octobre", "2026-10-23"), "Lu sur la facture « Point P octobre » du 23/10/2026");
+});
+
+test("une date se dit une fois : un document qui porte sa date pour nom ne la redit pas", () => {
+  // Un document déposé sans nom s'appelle « Devis du 27/12/2026 » : la ligne de
+  // ses prix disait « Lu sur le devis « Devis du 27/12/2026 » du 27/12/2026 ».
+  assert.equal(sourceDuDevisLu("Devis du 27/12/2026", "2026-12-27"), "Lu sur le devis « Devis du 27/12/2026 »");
+  assert.equal(sourceDeLaFactureLue("Facture du 27/12/2026", "2026-12-27"), "Lu sur la facture « Facture du 27/12/2026 »");
+  // Un autre jour dans le nom ne vaut pas le sien : la date reçue se dit.
+  assert.equal(sourceDuDevisLu("Devis du 26/12/2026", "2026-12-27"), "Lu sur le devis « Devis du 26/12/2026 » du 27/12/2026");
+  const recu = { nom: "Devis du 27/12/2026", recuLe: "27/12/2026", nature: "tableur" as const, fichierNom: "tarif.csv", totalTtc: null, totauxATaper: false };
+  assert.equal(recuEnMots({ ...recu, genre: "devis" }), "tarif.csv");
+  assert.equal(recuEnMots({ ...recu, nom: "Haie Durand", genre: "devis" }), "Reçu le 27/12/2026, tarif.csv");
+  assert.equal(recuEnMots({ ...recu, nom: "Haie Durand", nature: "photo", genre: "devis" }), "Reçu le 27/12/2026, Photo");
+  assert.equal(recuEnMots({ ...recu, nom: "Haie Durand", nature: "pdf", fichierNom: null, genre: "devis" }), "Reçu le 27/12/2026, PDF");
+  const facture = { ...recu, nom: "Facture du 27/12/2026", genre: "facture" as const };
+  assert.equal(recuEnMots({ ...facture, totalTtc: "120.00" }), `${enEuros("120.00")} TTC`);
+  assert.equal(recuEnMots({ ...facture, totauxATaper: true }), "Totaux non lus.");
+  assert.equal(recuEnMots({ ...facture, nom: "Point P", totalTtc: "120.00" }), `Reçue le 27/12/2026, ${enEuros("120.00")} TTC`);
+  assert.equal(recuEnMots({ ...facture, nom: "Point P", totauxATaper: true }), "Reçue le 27/12/2026. Totaux non lus.");
+  assert.equal(recuEnMots({ ...facture, nom: "Point P" }), "Reçue le 27/12/2026");
 });
 
 test("un tableur reçu se télécharge, une photo ou un PDF s'ouvrent, le reste ne se sert pas", () => {

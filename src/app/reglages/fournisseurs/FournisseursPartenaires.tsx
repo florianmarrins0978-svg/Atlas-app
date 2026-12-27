@@ -41,7 +41,7 @@ import {
   type RubriqueAchat,
 } from "@/lib/prix-achat";
 import { lireUnMontantTape } from "@/lib/import-tarifs";
-import { detailDeLaLigneLue, ecarteesEnMots, prixAProposer, rapprocherDuPrix, type EmetteurLu, type LectureDuDevis, type LigneDevisLue, type PrixConnu } from "@/lib/devis-fournisseur-lu";
+import { detailDeLaLigneLue, ecarteesEnMots, prixAProposer, rapprocherDuPrix, recuEnMots, type EmetteurLu, type LectureDuDevis, type LigneDevisLue, type PrixConnu } from "@/lib/devis-fournisseur-lu";
 import {
   accepterLignesDuDevisAction,
   ajouterLEtiquetteAction,
@@ -1190,6 +1190,15 @@ function Fiche({
                 </button>
               </div>
             )}
+            {/* L'« Annuler » d'une hausse se lit sous le bouton qui l'a posée :
+                sous la liste, il quittait l'écran dès quatre prix (vu le
+                27 décembre 2026, `npm run voir`). */}
+            {tiroirDeLaHausse}
+            {refusDeLaHausse && (
+              <p role="alert" className="mx-[2px] mt-3 text-[14px] font-semibold leading-[1.4]" style={{ color: colors.alert }} data-atlas="refus-hausse">
+                {refusDeLaHausse}
+              </p>
+            )}
             {restants.length === 0 ? (
               <Rien>
                 {rubrique === "fournisseur"
@@ -1267,12 +1276,6 @@ function Fiche({
               </div>
             )}
             {tiroirDesPrix}
-            {tiroirDeLaHausse}
-            {refusDeLaHausse && (
-              <p role="alert" className="mx-[2px] mt-3 text-[14px] font-semibold leading-[1.4]" style={{ color: colors.alert }} data-atlas="refus-hausse">
-                {refusDeLaHausse}
-              </p>
-            )}
             <div className="mt-3.5 grid grid-cols-[minmax(0,1fr)_96px_92px] gap-2">
               <input
                 value={article.nom}
@@ -1448,11 +1451,7 @@ function Fiche({
                           <Surligne texte={d.nom} saisie={saisie} />
                         </span>
                         <small className="mt-0.5 block text-[14px] leading-[1.35]" style={{ color: colors.inkSoft }}>
-                          {facture
-                            ? d.totauxATaper
-                              ? `Reçue le ${d.recuLe}. Totaux non lus.`
-                              : `Reçue le ${d.recuLe}${d.totalTtc ? `, ${enEuros(d.totalTtc)} TTC` : ""}`
-                            : `Reçu le ${d.recuLe}, ${d.nature === "photo" ? "Photo" : d.fichierNom ?? "PDF"}`}
+                          {recuEnMots({ ...d, genre: facture ? "facture" : "devis" })}
                         </small>
                         {retraitsDevis.refuses[d.id] && (
                           <small role="alert" className="mt-1 block text-[13.5px] font-semibold leading-[1.35]" style={{ color: colors.alert }}>

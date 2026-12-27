@@ -101,6 +101,16 @@
 <td><code>scripts/test-gestes-des-prix-db.ts</code></td>
 </tr>
 <tr>
+<td>Une date dite une fois</td>
+<td><strong>corrigé</strong>, vu à l'écran : un document déposé sans nom s'appelle « Devis du 27/12/2026 », et ses prix disaient « Lu sur le devis « Devis du 27/12/2026 » du 27/12/2026 » (sa ligne sous « Devis » aussi). Le défaut était sur <code>main</code> ; l'import depuis Prix le mettait sous chaque prix</td>
+<td><code>jourHorsDuNom</code>, <code>recuEnMots</code> (<code>src/lib/devis-fournisseur-lu.ts</code>) ; <code>scripts/test-devis-fournisseur-lu.ts</code>, rouge sur l'ancienne règle</td>
+</tr>
+<tr>
+<td>L'« Annuler » de la hausse se voit sans défiler</td>
+<td><strong>corrigé</strong>, vu à l'écran : posé sous la liste, il sortait de l'écran dès quatre prix ; il se lit sous « Augmenter les prix »</td>
+<td>« Les écrans regardés »</td>
+</tr>
+<tr>
 <td>Pas de doublon, pas de rustine, la racine</td>
 <td>six copies fondues (dont deux d'avant ce lot), un verrou corrigé à sa racine, sept copies anciennes relevées avec leur raison</td>
 <td>« Ce que la correction a supprimé », <code>docs/doublons-et-rustines.md</code></td>
@@ -117,6 +127,7 @@
 <li>Le remplacement d'un prix écrit deux fois (<code>remplacerPrixAchat</code> et le changement) : <code>quiRemplace</code>.</li>
 <li>L'effet qui levait le masque des lignes écrites (<code>useRetraits</code>), refusé par la règle de lint de React : l'état se règle pendant le rendu.</li>
 <li>Le compte « huit endroits » dans l'en-tête de <code>useRetraits</code>, faux (19 fichiers) : la commande qui les liste.</li>
+<li>La date redite après un nom qui la porte, dans les deux sources d'un document lu et sous son nom dans « Devis » et « Factures » ; et les trois phrases de cette ligne, écrites dans l'écran : une règle, <code>recuEnMots</code>, à côté des sources (<code>src/lib/devis-fournisseur-lu.ts</code>), que l'écran affiche.</li>
 </ul>
 <h2 id="ce-qui-a-été-fait-autrement-ou-refusé-et-pourquoi">Ce qui a été fait autrement, ou refusé, et pourquoi</h2>
 <div class="tablewrap"><table><thead><tr>
@@ -251,6 +262,21 @@
 <td>3 avant (dont 2 d'avant ce lot), 1 après (<code>nomDuPrix</code>)</td>
 </tr>
 <tr>
+<td>fabriques de la source d'un document lu</td>
+<td><code>git grep -n "sourceDuDevisLu(|sourceDeLaFactureLue(" -- src</code></td>
+<td>2 définitions, appelées par <code>origineDuDocument</code> seul ; toutes deux passent par <code>jourHorsDuNom</code></td>
+</tr>
+<tr>
+<td>phrases « Reçu le », « Reçue le »</td>
+<td><code>git grep -n "Reçu le|Reçue le" -- src</code>, puis <code>HEAD</code></td>
+<td>3 dans l'écran avant, 0 après ; 3 dans <code>recuEnMots</code></td>
+</tr>
+<tr>
+<td>autres phrases « &lt;nom&gt; du &lt;date&gt; »</td>
+<td><code>git grep -nE '» du \$\{|\$\{[a-zA-Z.]*nom[a-zA-Z]*\} du \$\{' -- src</code>, et <code>git grep -nE '</code>(Devis|Facture|Ticket|Photo) du \$\{' -- src`</td>
+<td>2 : le plan d'arrosage nomme le fournisseur, pas un document ; les chantiers terminés n'écrivent pas de nom. Aucune ne redit sa date</td>
+</tr>
+<tr>
 <td>phrases du refus d'une hausse</td>
 <td><code>git grep -n 'Entre 0,1 et' f670dc554 -- src</code>, et <code>git grep -n "Écrivez un pourcentage, de 0,1"</code></td>
 <td>2 avant ce lot, 3 pendant, 1 après (<code>HAUSSE_REFUSEE</code>)</td>
@@ -290,7 +316,7 @@
 <tr>
 <td><code>lireEtiquette</code>, <code>lireReponseEtiquette</code>, <code>lireUneEtiquetteAction</code>, <code>ajouterLEtiquetteAction</code></td>
 <td><code>git grep -ln "lireObjetJson(" -- src/lib</code> : la lecture commune du JSON d'un modèle, prise ici</td>
-<td>la fiche</td>
+<td><code>git grep -n "lireUneEtiquetteAction|ajouterLEtiquetteAction" -- src/app</code> : 6 lignes, les actions et la fiche</td>
 <td><code>npx tsx scripts/test-etiquette-lue.ts</code> (9 cas) ; <code>test-gestes-des-prix-db.ts</code> (lecteur de suite : lue, sans nom, réponse illisible, sans photo ; à la pièce, par sa référence, chez un partenaire) ; le vrai lecteur : <strong>pas vérifiable ICI</strong> (OpenAI rend 429 <code>insufficient_quota</code>) ; « Ajouter, étiquette suivante » : <strong>pas vérifié</strong> au navigateur, faute de lecteur</td>
 </tr>
 <tr>
@@ -308,7 +334,7 @@
 <tr>
 <td><code>useRetraits</code> : <code>retirerEnsemble</code>, le masque levé pendant le rendu</td>
 <td><code>git grep -n "setEcrits|retirerEnsemble" -- src</code></td>
-<td>19 fichiers</td>
+<td><code>git grep -l "from \"[^\"]*/useRetraits\"" -- src</code> : 19 fichiers</td>
 <td>les 35 suites navigateur (la ligne sous ce tableau) ; eslint vert sur le crochet (rouge avant, sur la branche, l'effet de <code>d0ce14933</code>). Le vocabulaire, les tarifs des Réglages et les fiches en cours : <strong>pas vérifié</strong> par une suite, aucune n'y ouvre le tiroir ; le masque y tombe comme avant, lu dans le code : l'effet ne tournait que sur <code>[rafraichit]</code> (<code>git show d0ce14933 -- src/components/atlas/useRetraits.ts</code>), la règle pendant le rendu aussi (<code>useRetraits.ts:145-149</code>)</td>
 </tr>
 <tr>
@@ -320,25 +346,25 @@
 <tr>
 <td><code>TiroirDesRetires</code> : <code>annule</code></td>
 <td><code>git grep -n "situation=" -- src/app</code> : 6, trois disaient « Annuler le retrait » sans en être un</td>
-<td>17 écrans</td>
+<td><code>git grep -l "from \"[^\"]*/TiroirDesRetires\"" -- src</code> : 17</td>
 <td><code>test-idees-e2e.ts</code> dans les 35 ; <code>test-gestes-des-prix-e2e.ts</code> lit « Annuler la hausse de 10 % » ; le tri des idées reçues : <strong>pas vérifié</strong> au lecteur d'écran</td>
 </tr>
 <tr>
 <td><code>AnnulerLaFeuille</code></td>
-<td>la commande de l'inventaire : 4, puis 0</td>
-<td>3 fichiers</td>
+<td><code>git grep -n "block min-h-\[44px\] w-full text-center text-\[15px\] font-semibold" -- src</code> : 4 avant, 0 après</td>
+<td><code>git grep -l "AnnulerLaFeuille" -- src</code> : 4, le composant et trois feuilles</td>
 <td><code>test-feuille-main-oeuvre-e2e.ts</code>, <code>test-feuilles-du-devis-e2e.ts</code> et les suites de la remise et de la TVA, dans les 35</td>
 </tr>
 <tr>
 <td><code>CauseLit</code></td>
 <td><code>grep -n "PointsQuiSoufflent /&gt;" …FournisseursPartenaires.tsx</code> : 3, puis 1</td>
-<td>la fiche</td>
+<td><code>git grep -n "&lt;CauseLit" -- src</code> : 3, dans la fiche</td>
 <td><code>test-fournisseurs-devis-e2e.ts</code> (vise <code>lecture-devis</code>) dans les 35</td>
 </tr>
 <tr>
 <td>Le picto <code>images</code></td>
 <td><code>grep -n '"images"' src/components/atlas/reglages/Picto.tsx</code></td>
-<td>la feuille « Importer un fichier »</td>
+<td><code>grep -n '"images"' src/app/reglages/fournisseurs/FournisseursPartenaires.tsx</code> : la feuille « Importer un fichier »</td>
 <td><code>test-gestes-des-prix-e2e.ts</code> étape 1 ; <code>npx tsx scripts/test-chartes-lisibles.ts</code> 17/17</td>
 </tr>
 <tr>
@@ -349,142 +375,151 @@
 </tr>
 <tr>
 <td>La fiche du mode d'emploi « Noter le prix d'achat »</td>
-<td>ses preuves visent les libellés de la fiche</td>
+<td><code>git grep -n "Chaque geste a son" -- src scripts</code> : 0 ; ses preuves visent les libellés de la fiche</td>
 <td><code>git grep -n "fournisseur-prix" -- src scripts</code> : 2</td>
 <td><code>npx tsx scripts/test-mode-emploi.ts</code> 39/39</td>
 </tr>
 <tr>
 <td><code>HAUSSE_REFUSEE</code> : la phrase du refus, dans <code>src/lib/hausse-du-devis.ts</code> (la revue)</td>
-<td>l'inventaire des phrases : 1</td>
+<td><code>git grep -n 'Entre 0,1 et' -- src</code> : 1</td>
 <td><code>git grep -n "HAUSSE_REFUSEE" -- src</code> : <code>RepriseDuDevis.tsx</code>, <code>devis-complet/actions.ts</code>, <code>lireUneHausse</code></td>
 <td><code>test-feuilles-du-taux.ts</code>, <code>test-hausse-du-devis.ts</code>, <code>test-gestes-des-prix-db.ts</code> (six taux refusés, la phrase lue) ; <code>test-repartir-du-client-e2e.ts</code> dans les 17 ; le texte du devis est le même, octet pour octet</td>
 </tr>
 <tr>
 <td><code>nomDuPrix</code> (la revue)</td>
-<td>l'inventaire des nettoyages : 1</td>
+<td><code>git grep -nF 'replace(/\s+/g, " ").trim().slice(0, 160)' -- src</code> : 1</td>
 <td><code>git grep -n "nomDuPrix" -- src</code> : le prix tapé, <code>prendreLesLignes</code>, l'étiquette, le tableur d'un fournisseur (<code>lignesDuTableau</code>), <code>nomDeLEtiquette</code></td>
 <td><code>test-devis-fournisseur-lu.ts</code> 22/22, <code>test-etiquette-lue.ts</code> 9/9, <code>test-gestes-des-prix-db.ts</code>, <code>test-devis-prix-achat-db.ts</code> 8/8, <code>test-fournisseurs-partenaires-rls.ts</code> 19/19</td>
 </tr>
 <tr>
 <td>Une étiquette qui n'ajoute rien dit « Réessayez », plus « Donnez son nom » (la revue)</td>
 <td><code>git grep -n 'ajoutes === 0' -- src</code> : 1</td>
-<td>la fiche</td>
+<td><code>git grep -n "ajouterLEtiquetteAction" -- src/app</code> : la fiche</td>
 <td><code>test-gestes-des-prix-db.ts</code>, la course neuve : une étiquette reprise pendant que son ancien prix se retire, dix fois ; deux issues vues, dont « dit, puis rejouée »</td>
 </tr>
 <tr>
 <td><code>FeuilleDuTaux</code> : aucun refus avant qu'il ait tapé (la revue)</td>
-<td>les trois autres feuilles s'ouvrent sur une valeur lue : leur refus n'apparaissait qu'après une frappe, il ne change pas</td>
-<td>4 écrans</td>
-<td>les 12 suites des feuilles dans les 17</td>
+<td><code>git grep -n "aria-invalid" -- src/components/atlas</code> : 3 ; les trois autres feuilles du taux s'ouvrent sur une valeur lue, et la feuille d'un numéro de compte sur le numéro qu'il porte (<code>FeuilleDuNumero.tsx:39</code>) : leur refus ne vient qu'après une frappe</td>
+<td><code>git grep -l "from \"[^\"]*/FeuilleDuTaux\"" -- src</code> : 4</td>
+<td>les 12 suites des feuilles dans les 17, dont <code>test-feuilles-du-devis-e2e.ts</code> et <code>test-reduction-devis-e2e.ts</code></td>
 </tr>
 <tr>
 <td>Le refus montré d'une hausse est celui de la dernière (la revue)</td>
 <td><code>git grep -n "Object.values(.*refuses)" -- src</code></td>
-<td>la fiche</td>
+<td><code>git grep -n "refusDeLaHausse" -- src</code> : 3, dans la fiche</td>
 <td><code>test-gestes-des-prix-e2e.ts</code> dans les 17 ; une hausse refusée puis réussie : <strong>pas vérifié</strong> au navigateur (un refus de hausse ne se provoque pas par l'écran)</td>
 </tr>
 <tr>
 <td>« Annuler le dernier envoi », « Annuler le dernier tri » quand plusieurs attendent (la revue)</td>
 <td><code>git grep -n "annule=" -- src/app</code> : 3, la hausse nomme déjà la dernière</td>
-<td>les idées</td>
+<td><code>git grep -n 'annule={' -- src/app/reglages/idee src/app/reglages/idees-recues</code> : 2, les idées</td>
 <td><code>test-idees-e2e.ts</code> dans les 17 ; au lecteur d'écran : <strong>pas vérifié</strong></td>
 </tr>
 <tr>
 <td><code>lireUneEtiquetteAction</code> nommée parmi les actions qui n'écrivent rien</td>
-<td>—</td>
-<td><code>scripts/test-ecritures-declarees.ts</code></td>
-<td>rouge à la relecture des suites de base (1 cas), vert après</td>
+<td><code>npx tsx scripts/test-ecritures-declarees.ts</code> relève toute action non déclarée : celle-ci seule</td>
+<td><code>git grep -n "lireUneEtiquetteAction" -- scripts/test-ecritures-declarees.ts</code> : 1</td>
+<td><code>npx tsx scripts/test-ecritures-declarees.ts</code> rouge (1 cas), vert après</td>
+</tr>
+<tr>
+<td><code>jourHorsDuNom</code> dans <code>sourceDuDevisLu</code>, <code>sourceDeLaFactureLue</code> (vu à l'écran)</td>
+<td><code>git grep -nE '» du \$\{' -- src</code> : 0 ; l'inventaire « autres phrases » : aucune ne redit sa date</td>
+<td><code>origineDuDocument</code> : tout devis ou facture pris, depuis la liste ou depuis Prix</td>
+<td><code>test-devis-fournisseur-lu.ts</code> 23/23 (rouge à 1 cas sur l'ancienne règle) ; <code>test-gestes-des-prix-db.ts</code> 25/25 ; <code>test-devis-retire-emporte-ses-prix-db.ts</code> 12/12 ; <code>test-fournisseurs-partenaires-rls.ts</code> 19/19 ; <code>test-devis-prix-achat-db.ts</code> 8/8 ; <code>test-sans-banque-la-suite-db.ts</code> 49/49 ; <code>test-gestes-des-prix-e2e.ts</code> lit la ligne d'un prix importé et refuse une date dite deux fois</td>
+</tr>
+<tr>
+<td><code>recuEnMots</code> : la ligne sous un document reçu</td>
+<td><code>git grep -n "Reçu le|Reçue le" -- src</code> : 3, toutes dans <code>recuEnMots</code></td>
+<td><code>git grep -n "recuEnMots(" -- src</code> : « Devis » et « Factures » de la fiche</td>
+<td><code>test-devis-fournisseur-lu.ts</code> (devis et facture, nommés ou datés, photo, PDF, totaux non lus) ; <code>test-sans-banque-la-suite-e2e.ts</code> (« Reçue le … Totaux non lus. »), <code>test-fournisseurs-devis-e2e.ts</code></td>
+</tr>
+<tr>
+<td>L'« Annuler » de la hausse sous son bouton (vu à l'écran)</td>
+<td><code>grep -n "{tiroirDesPrix}|{tiroirDesDevis}" src/app/reglages/fournisseurs/FournisseursPartenaires.tsx</code> : les deux autres tiroirs se lisent sous ce qu'ils retirent, la liste et les devis</td>
+<td><code>git grep -n "tiroirDeLaHausse" -- src</code> : 3, dans la fiche</td>
+<td><code>test-gestes-des-prix-e2e.ts</code> (« Annuler la hausse de 10 % ») ; sa place, mesurée par le script qui regarde : dans l'écran sans défiler</td>
 </tr>
 </tbody></table></div>
-<p>Les 35 suites navigateur des appelants, jouées par <code>npm run test:e2e -- --seulement</code> sur leurs noms (la commande de l'inventaire), avant les corrections de la revue : <strong>35/35</strong>. Les 17 des écrans que ces corrections touchent, rejouées après : en cours au moment de ce commit, leur résultat s'écrit au suivant.</p>
+<p>Les 35 suites navigateur des appelants, jouées par <code>npm run test:e2e -- --seulement</code> sur leurs noms (la commande de l'inventaire), avant les corrections de la revue : <strong>35/35</strong>. Les 17 des écrans que ces corrections touchent, rejouées après : <strong>17/17</strong>. Puis, après les deux corrections vues à l'écran (la date, l'« Annuler » de la hausse), les 6 suites qui ouvrent la fiche d'un fournisseur (<code>grep -l "fiche-societe\|reglages/fournisseurs" scripts/*-e2e.ts</code> : <code>test-gestes-des-prix</code>, <code>test-fournisseurs-devis</code>, <code>test-sans-banque-la-suite</code>, <code>test-assistant-joint-le-devis</code>, <code>test-marche-arriere</code>, <code>test-prix-negatif-partout</code>) : <strong>6/6</strong>.</p>
 <h2 id="la-revue-indépendante">La revue indépendante</h2>
 <p>Le skill <code>revue-des-oublis</code>, une fois, sur le diff non commité au-dessus de <code>f670dc554</code>. Treize trouvailles, chacune relue dans le code :</p>
 <div class="tablewrap"><table><thead><tr>
-<th>#</th>
-<th>Trouvaille</th>
-<th>Verdict</th>
-<th>Ce qui a été fait</th>
+<th>Ce qu'elle a cherché</th>
+<th>Ce qu'elle a trouvé</th>
+<th>Ce que la session en a fait, et ce qu'elle a lu pour le dire</th>
 </tr></thead><tbody>
 <tr>
-<td>1</td>
-<td>le mode d'emploi disait « Chaque geste a son Annuler », faux pour un prix changé et une étiquette ajoutée (<code>FournisseursPartenaires.tsx</code>, <code>apres(await changerPrixAction</code> et <code>apres(await ajouterLEtiquetteAction</code>)</td>
-<td><strong>vraie</strong></td>
-<td>la phrase dit lesquels (<code>src/lib/fiches-mode-emploi/entreprise.ts</code>), l'en-tête de la suite aussi ; les deux gestes restent comme sur la planche</td>
+<td>le mode d'emploi contre les gestes de la fiche (<code>src/lib/fiches-mode-emploi/entreprise.ts</code>, <code>FournisseursPartenaires.tsx</code> : <code>apres(await changerPrixAction</code>, <code>apres(await ajouterLEtiquetteAction</code>)</td>
+<td>« Chaque geste a son Annuler » était faux pour un prix changé et une étiquette ajoutée</td>
+<td>vrai ; la phrase dit lesquels (<code>src/lib/fiches-mode-emploi/entreprise.ts:259</code>), l'en-tête de la suite aussi ; <code>git grep -n "Chaque geste a son" -- src scripts</code> : 0. Les deux gestes restent comme sur la planche</td>
 </tr>
 <tr>
-<td>2</td>
-<td>« Annuler les envois » alors qu'« Annuler » ne rend que le dernier (<code>useRetraits.ts</code>, <code>annuler</code>)</td>
-<td><strong>vraie</strong></td>
-<td>« Annuler le dernier envoi », et « le dernier tri » de même</td>
+<td>ce que rend « Annuler » (<code>src/components/atlas/useRetraits.ts</code>, <code>annuler</code>) contre ce que disent les tiroirs (<code>git grep -n "annule=" -- src/app</code>)</td>
+<td>« Annuler les envois » alors qu'« Annuler » ne rend que le dernier</td>
+<td>vrai ; « le dernier envoi » (<code>src/app/reglages/idee/UneIdee.tsx:295</code>), « le dernier tri » (<code>src/app/reglages/idees-recues/IdeesRecues.tsx:171</code>)</td>
 </tr>
 <tr>
-<td>3</td>
-<td>une seconde phrase pour la même règle de hausse</td>
-<td><strong>vraie</strong> ; la raison donnée pour la laisser était fausse</td>
-<td>une seule phrase, celle du devis (<code>HAUSSE_REFUSEE</code>), et ses deux copies d'avant ce lot avec</td>
+<td>les phrases du refus d'une hausse (<code>git grep -n 'Entre 0,1 et' f670dc554 -- src</code>)</td>
+<td>une seconde phrase pour la même règle ; la raison donnée pour la laisser était fausse</td>
+<td>vrai ; une seule phrase, <code>HAUSSE_REFUSEE</code> (<code>src/lib/hausse-du-devis.ts:37</code>), lue par <code>RepriseDuDevis.tsx:105</code>, <code>devis-complet/actions.ts:770</code>, <code>feuilles-du-taux.ts:87</code> ; <code>git grep -n 'Entre 0,1 et' -- src</code> : 1</td>
 </tr>
 <tr>
-<td>4</td>
-<td>le résultat des 35 suites manquait au document</td>
-<td><strong>vraie</strong></td>
-<td>35/35, écrit sous le tableau</td>
+<td>le document contre les suites jouées (<code>docs/lot-gestes-des-prix-du-fournisseur.md</code>)</td>
+<td>le résultat des 35 suites manquait</td>
+<td>vrai ; 35/35 écrit sous le tableau « casser ailleurs », puis 17/17 et 6/6 (<code>grep -n "35/35" docs/lot-gestes-des-prix-du-fournisseur.md</code>)</td>
 </tr>
 <tr>
-<td>5</td>
+<td>les écrans touchés contre <code>.claude/rules/regarder-l-ecran.md</code></td>
 <td>aucun écran regardé</td>
-<td><strong>vraie</strong></td>
-<td>regardés après les suites (« Les écrans regardés »)</td>
+<td>vrai ; regardés sur le build de production (<code>next start</code>, iPhone 13, treize images ouvertes une à une ; « Les écrans regardés ») : deux défauts de plus en sont sortis</td>
 </tr>
 <tr>
-<td>6</td>
+<td>pour chacun des écrans de <code>useRetraits</code> (<code>git grep -l "from \"[^\"]*/useRetraits\"" -- src</code>), une suite qui ouvre son tiroir</td>
 <td>le vocabulaire monte le crochet changé sans suite qui ouvre son tiroir</td>
-<td><strong>vraie</strong>, et deux autres écrans de même</td>
-<td>dit « pas vérifié », avec la lecture qui montre que le masque tombe comme avant</td>
+<td>vrai, et deux autres de même ; dit « pas vérifié », avec la lecture qui montre que le masque tombe comme avant (<code>useRetraits.ts:145-149</code>, <code>git show d0ce14933 -- src/components/atlas/useRetraits.ts</code>)</td>
 </tr>
 <tr>
-<td>7</td>
-<td>un refus de hausse restait affiché après une hausse réussie (<code>refuses</code>, chaque hausse sous une clé neuve)</td>
-<td><strong>vraie</strong></td>
-<td>le refus montré est celui de la dernière hausse posée</td>
+<td>les refus de la hausse (<code>augmentations.refuses</code>, une clé neuve par hausse, <code>FournisseursPartenaires.tsx</code>)</td>
+<td>un refus restait affiché après une hausse réussie</td>
+<td>vrai ; le refus montré est celui de la dernière hausse posée (<code>FournisseursPartenaires.tsx:953-954</code>)</td>
 </tr>
 <tr>
-<td>8</td>
-<td>la feuille de l'étiquette s'ouvrait en alerte, case vide refusée avant toute frappe</td>
-<td><strong>vraie</strong></td>
-<td><code>FeuilleDuTaux</code> ne dit un refus qu'après une frappe ; le bouton se tait avant</td>
+<td>la feuille de l'étiquette à son ouverture (<code>src/components/atlas/FeuilleDuTaux.tsx</code>)</td>
+<td>case vide refusée avant toute frappe, la feuille s'ouvrait en alerte</td>
+<td>vrai ; un refus ne se dit qu'après une frappe (<code>FeuilleDuTaux.tsx:98</code>, <code>FeuilleDuTaux.tsx:107</code>)</td>
 </tr>
 <tr>
-<td>9</td>
-<td><code>HANDOVER.md</code> et <code>ARCHITECTURE.md</code> disaient « passe par <code>remplacerPrixAchat</code> », et renvoyaient à une entrée de <code>TODO.md</code> retirée</td>
-<td><strong>vraie</strong></td>
-<td>« s'écrit par <code>quiRemplace</code> », et ses trois chemins ; le renvoi pointe <code>HANDOVER.md</code></td>
+<td>la mémoire du dépôt (<code>HANDOVER.md</code>, <code>ARCHITECTURE.md</code>, <code>TODO.md</code>)</td>
+<td>« passe par <code>remplacerPrixAchat</code> », et un renvoi à une entrée de <code>TODO.md</code> retirée</td>
+<td>vrai ; « s'écrit par <code>quiRemplace</code> », et ses trois chemins (<code>HANDOVER.md:289</code>) ; le renvoi pointe <code>HANDOVER.md</code></td>
 </tr>
 <tr>
-<td>10</td>
-<td>le document de la planche disait « dessiné », « rien dans <code>src/</code> »</td>
-<td><strong>vraie</strong></td>
-<td><code>docs/lot-planche-prix-du-fournisseur.md</code> dit « codé sur la branche » et renvoie ici</td>
+<td>le document de la planche (<code>docs/lot-planche-prix-du-fournisseur.md</code>)</td>
+<td>il disait « dessiné », « rien dans <code>src/</code> »</td>
+<td>vrai ; il dit « codé sur la branche » (<code>docs/lot-planche-prix-du-fournisseur.md:20</code>) et renvoie ici</td>
 </tr>
 <tr>
-<td>11</td>
-<td>la page du document manquait</td>
-<td><strong>vraie</strong></td>
-<td>faite (<code>docs/lot-gestes-des-prix-du-fournisseur.html</code>)</td>
+<td>la page du document (<code>node scripts/md-en-page.mjs</code>)</td>
+<td>elle manquait</td>
+<td>vrai ; faite (<code>docs/lot-gestes-des-prix-du-fournisseur.html</code>), refaite à chaque version</td>
 </tr>
 <tr>
-<td>12</td>
-<td>une étiquette qui n'ajoutait rien répondait « Donnez son nom », alors que seul un prix retiré entre-temps y mène</td>
-<td><strong>vraie</strong></td>
-<td>le nom se lit avant (<code>nomDuPrix</code>), et « rien d'ajouté » dit « Réessayez » ; une course neuve le prouve</td>
+<td>les chemins de « Donnez son nom » (<code>git grep -n "Donnez son nom" -- src/app/reglages/fournisseurs/actions.ts</code>)</td>
+<td>une étiquette qui n'ajoutait rien le répondait, alors que seul un prix retiré entre-temps y mène</td>
+<td>vrai ; le nom se lit avant (<code>actions.ts:324</code>), « rien d'ajouté » dit « Réessayez » (<code>actions.ts:341</code>) ; la course neuve (<code>scripts/test-gestes-des-prix-db.ts:441</code>) le prouve</td>
 </tr>
 <tr>
-<td>13</td>
+<td>les commentaires déplacés (<code>FournisseursPartenaires.tsx</code>, <code>function Rien</code>)</td>
 <td>le commentaire de <code>Rien</code> restait au-dessus de <code>CauseLit</code></td>
-<td><strong>vraie</strong></td>
-<td>remis à sa place</td>
+<td>vrai ; remis au-dessus de <code>Rien</code> (<code>FournisseursPartenaires.tsx:303</code>)</td>
+</tr>
+<tr>
+<td>ce qu'elle n'a pas pu vérifier</td>
+<td>la visite guidée (<code>appli/visite-guidee.html</code>) fige encore l'ancienne partie « Prix »</td>
+<td>la refaire demande une base de démonstration amorcée ; elle attend ton « oui », comme pour les lots précédents (<code>docs/lot-corriger-la-facture.md</code>)</td>
 </tr>
 </tbody></table></div>
-<p>Ce qu'elle n'a pas pu vérifier, et ce qui en est fait : la visite guidée (<code>appli/visite-guidee.html</code>) fige encore l'ancienne partie « Prix » ; la refaire demande une base de démonstration amorcée, et attend ton « oui » comme pour les lots précédents (<code>docs/lot-corriger-la-facture.md</code>).</p>
+<p>Deux défauts sont venus après elle, vus à l'écran (« Les écrans regardés ») : la date redite, l'« Annuler » de la hausse hors de l'écran. Corrigés, éprouvés (lignes du tableau « casser ailleurs »), <strong>pas relus par une seconde revue</strong>.</p>
 <h2 id="les-tests">Les tests</h2>
 <div class="tablewrap"><table><thead><tr>
 <th>Suite</th>
@@ -503,7 +538,7 @@
 <td>vert</td>
 </tr>
 <tr>
-<td><code>test-devis-retire-emporte-ses-prix-db</code> (12/12), <code>test-hausse-du-devis</code>, <code>test-devis-fournisseur-lu</code> (22/22), <code>test-prix-achat</code> (26/26), <code>test-chiffre-saisi</code>, <code>test-mode-emploi</code> (39/39), <code>test-todo-sans-titre-menteur</code></td>
+<td><code>test-devis-retire-emporte-ses-prix-db</code> (12/12), <code>test-hausse-du-devis</code>, <code>test-devis-fournisseur-lu</code> (22/22, puis 23/23 avec la date dite une fois), <code>test-prix-achat</code> (26/26), <code>test-chiffre-saisi</code>, <code>test-mode-emploi</code> (39/39), <code>test-todo-sans-titre-menteur</code></td>
 <td>verts, rejoués après la revue</td>
 </tr>
 <tr>
@@ -523,12 +558,68 @@
 <td>7/7 étapes, après deux corrections de la suite elle-même (elle lisait la base avant la fin de l'écriture du tiroir ; elle cherchait le refus par <code>role="alert"</code>, que la fiche ne pose pas)</td>
 </tr>
 </tbody></table></div>
+<h2 id="les-écrans-regardés">Les écrans regardés</h2>
+<p>Le build de production de la branche, sur un iPhone 13 émulé, compte de démonstration, un fournisseur neuf, un tableur de quatre prix importé par « Importer un fichier ». Le script qui regarde (hors du dépôt) prend treize images ; chacune a été ouverte.</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Image</th>
+<th>Ce qu'elle montre</th>
+</tr></thead><tbody>
+<tr>
+<td>Prix vide</td>
+<td>« Ajouter ce prix », « Scanner une étiquette » en vert, « Importer un fichier » dessous ; ni « Augmenter » ni « Choisir » sans prix</td>
+</tr>
+<tr>
+<td>La feuille « Importer un fichier »</td>
+<td>Prendre une photo, Photothèque, PDF, Annuler</td>
+</tr>
+<tr>
+<td>Le tableur lu</td>
+<td>le bloc « Cause lit », puis les quatre lignes cochées dans Prix, sans passer par « Devis »</td>
+</tr>
+<tr>
+<td>Les prix pris</td>
+<td>les quatre prix ; sous chacun, <strong>« Lu sur le devis « Devis du 27/12/2026 » du 27/12/2026 »</strong> : la date redite, corrigée depuis, revue : « Lu sur le devis « Devis du 27/12/2026 » »</td>
+</tr>
+<tr>
+<td>La feuille d'un prix</td>
+<td>« Laurier-palme C5L », « Son prix hors taxes, par pièce », la case sur 9,9 €, Enregistrer, Annuler</td>
+</tr>
+<tr>
+<td>Un prix refusé</td>
+<td>« « abc » n'est pas un prix. » après la frappe, Enregistrer éteint ; rien avant la frappe</td>
+</tr>
+<tr>
+<td>Le prix changé</td>
+<td>9,90 € barré, 26,50 €, « Tapé le 27/12/2026 »</td>
+</tr>
+<tr>
+<td>« Choisir »</td>
+<td>quatre ronds, « 2 prix choisis », « Retirer les 2 prix », Annuler</td>
+</tr>
+<tr>
+<td>La hausse</td>
+<td>5, 10, 15 %, la case ; à 10 % : « Laurier-palme C5L, 26,50 € devient 29,15 € », « Et ainsi de ses 4 prix, au centime le plus proche », « Augmenter les 4 prix de 10 % »</td>
+</tr>
+<tr>
+<td>La hausse posée</td>
+<td>les prix barrés et augmentés ; <strong>son « Annuler » était sous la liste, hors de l'écran dès quatre prix</strong>. Corrigé : « Augmentés à l'instant, Annuler » se lit sous « Augmenter les prix », dans l'écran sans défiler (mesuré : à 302 px du haut sur 844) ; son nom pour le lecteur d'écran : « Annuler la hausse de 10 % »</td>
+</tr>
+<tr>
+<td>La hausse annulée</td>
+<td>les prix d'avant, aucun barré de hausse</td>
+</tr>
+<tr>
+<td>« Devis »</td>
+<td>« Devis du 27/12/2026 », dessous « tarif.csv » ; avant, « Reçu le 27/12/2026, tarif.csv » redisait la date du nom</td>
+</tr>
+</tbody></table></div>
+<p>Pas regardé : la feuille d'une étiquette lue, faute de lecteur ici (OpenAI à sec) ; l'image de la page entière montre derrière la fiche la barre « PDF, photo ou Excel » de la liste des fournisseurs, hors de l'écran, d'avant ce lot.</p>
 <h2 id="la-batterie">La batterie</h2>
 <p>Pas jouée : tu as dit « Pas de batterie ». Niveau 3 (<code>npm run niveau</code> : la migration 0262 du lot de l'étiquette, sur la même branche), <code>npm run verifier:avant-livraison</code> attend ton « oui ».</p>
 <h2 id="la-mesure">La mesure</h2>
 <ul>
 <li>trouvé par la revue : 13</li>
-<li>trouvé par la session en l'éprouvant : 4 (un prix changé pendant une hausse faisait échouer la hausse ; « Annuler le retrait » sur une hausse, un envoi d'idée et un tri ; la case vide d'une étiquette aurait levé une erreur ; l'effet du masque refusé par le lint, venu du lot d'avant)</li>
+<li>trouvé par la session en l'éprouvant : 6 (un prix changé pendant une hausse faisait échouer la hausse ; « Annuler le retrait » sur une hausse, un envoi d'idée et un tri ; la case vide d'une étiquette aurait levé une erreur ; l'effet du masque refusé par le lint, venu du lot d'avant ; et, à l'écran après la revue, la date redite sous un prix importé et sous son devis, venue de <code>main</code>, et l'« Annuler » de la hausse hors de l'écran)</li>
 <li>trouvé par le patron après livraison : 0</li>
 </ul>
 <h2 id="ce-qui-reste-ouvert">Ce qui reste ouvert</h2>
@@ -543,6 +634,10 @@
 <tr>
 <td>Un prix changé ou augmenté reste quand son devis part</td>
 <td>toi, si tu veux l'inverse</td>
+</tr>
+<tr>
+<td>Les prix déjà importés chez toi gardent l'ancienne phrase (« … « Devis du 12/11/2026 » du 12/11/2026 ») : elle est écrite dans chaque prix, la correction ne vaut que pour les prochains. La réécrire touche tes données</td>
+<td>toi, si tu veux une migration qui la réécrit</td>
 </tr>
 <tr>
 <td>La batterie, puis <code>main</code></td>

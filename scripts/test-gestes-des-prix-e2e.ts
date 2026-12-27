@@ -121,6 +121,11 @@ async function main() {
     const recus = (await pool.query(`SELECT nom FROM devis_recus WHERE societe_id = $1 AND deleted_at IS NULL`, [societeId])).rows;
     assert.equal(recus.length, 1, "Le fichier importé depuis Prix n'est pas gardé sous « Devis ».");
     assert.match(recus[0].nom, /^Devis du /);
+    // Une date se dit une fois : le document porte sa date pour nom, la ligne
+    // de ses prix ne la redit pas (« … « Devis du 27/12/2026 » du 27/12/2026 »).
+    const sousLePrix = espaces(await ligne(`Buis ${M}`).innerText());
+    assert.match(sousLePrix, /Lu sur le devis « Devis du \d{2}\/\d{2}\/\d{4} »/);
+    assert.doesNotMatch(sousLePrix, /(\d{2}\/\d{2}\/\d{4}).*\1/, `la date se dit deux fois : « ${sousLePrix} »`);
     console.log("  ✓ Importer un fichier : l'appareil, la photothèque, le PDF qui ouvre aussi Excel ; les prix arrivent, le document est gardé");
 
     // ── 2. Toucher une ligne : son prix se change, l'ancien se lit barré ────
