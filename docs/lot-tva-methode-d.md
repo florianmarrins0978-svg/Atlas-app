@@ -112,7 +112,7 @@ Et la veille, ce qui a mené à la planche :
 Le skill `revue-des-oublis`, sur le lot commité (`2868b2550`, fusionné avec
 `main` en `4bed378e2`), une fois la demande, les inventaires et « ce que chaque
 modification peut casser ailleurs » écrits. 14 trouvailles, chacune relue dans
-le code ; douze corrigées, deux laissées à lui parce qu'elles changent un papier
+le code ; onze corrigées, deux laissées à lui parce qu'elles changent un papier
 (`CLAUDE.md` § 3 bis), une écartée avec sa raison. La commande est celle de son
 rapport.
 
