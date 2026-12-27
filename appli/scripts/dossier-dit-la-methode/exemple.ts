@@ -44,6 +44,7 @@ const facture: RangDuRegistre = {
   date: "2026-12-10",
   client: "Mme Garnier",
   chantier: "Salle de bains",
+  categorie: null,
   parTaux: [
     { taux: "20.00", ht: 60000, tva: 12000 },
     { taux: "10.00", ht: 90000, tva: 9000 },
@@ -73,6 +74,7 @@ const decembre: DonneesDossier = {
   annulations: [],
   comptes,
   exigibilite: "encaissements",
+  regime: "encaissements",
   franchise: false,
   enAttente: 0,
   encaisse: 171000,
