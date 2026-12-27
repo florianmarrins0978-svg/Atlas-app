@@ -43,11 +43,11 @@ Rien : un lot de planches ajoute des pages à regarder, il ne remplace rien.
 
 | Point | Qui |
 |---|---|
-| Vous facturez : A ou B | lui |
-| Les deux : A ou B | lui |
-| Le papier tel que rendu | lui |
-| Client sans SIRET : la facture attend dès aujourd'hui, ou au 1er septembre 2027 | lui |
-| Les mots du devis : aujourd'hui, ou comme la facture | lui |
+| Vous facturez | **B**, rien de coché, la première facture le demande (ses mots du 27 décembre 2026 : *« Vous facture la B »*) |
+| Les deux | **A**, une carte sous les lignes, « Prestations » d'office (*« Les deux la A »*) |
+| Le papier | **proposé** (*« Le papier et client je choisis proposé »*) |
+| Client sans SIRET | **proposé** : la facture attend le SIRET, comme l'adresse. Reste à lui : dès aujourd'hui, ou au 1er septembre 2027. Et une entreprise établie à l'étranger n'a pas de SIRET : elle ne doit pas être arrêtée (sa réponse du 27 décembre, *« ça peut arriver »* ; planche `appli/soignee/entreprise-a-l-etranger.html`) |
+| Les mots du devis | **comme la facture** (*« La planche rappel des pénalité me vas »*) |
 | Une vente de biens rend la TVA exigible à la livraison, pas à l'encaissement : un artisan qui coche « Des ventes de biens » ne devrait plus pouvoir choisir « Le mois où mon client me paie ». À trancher dans le lot de code, avec son comptable si besoin | la session, puis lui |
 | Puis le lot de code : le réglage, la question, le code BT-23 de la Factur-X, les mentions du papier | la session |
 

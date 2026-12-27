@@ -138,6 +138,13 @@ async function main() {
     const illisible = chemins.find((c) => identifiant.test(c));
     assert.equal(illisible, undefined, `Un dossier porte un identifiant au lieu d'un nom : « ${illisible} ».`);
 
+    // Sa décision du 26 décembre 2026 : aucun audio de dictée dans l'archive,
+    // ses mots seuls. Le jeu de démonstration en dépose de vrais : sans note,
+    // l'absence ne prouverait rien.
+    assert.ok(donnees.compte.notes_vocales > 0, "Aucune note vocale dans le compte de démonstration.");
+    const audio = chemins.find((c) => /\.(wav|webm|m4a|mp4|mp3|ogg)$/i.test(c));
+    assert.equal(audio, undefined, `Un audio de dictée est dans la sauvegarde : « ${audio} ».`);
+
     console.log(`✅ Sauvegarde téléchargée (${taille} octets), ouverte, et conforme.`);
     console.log(`   ${Object.entries(donnees.compte).filter(([, n]) => n > 0).map(([t, n]) => `${t}=${n}`).join(", ")}`);
   } finally {

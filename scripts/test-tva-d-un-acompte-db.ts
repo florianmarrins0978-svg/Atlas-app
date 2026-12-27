@@ -7,7 +7,8 @@ import * as chantiersRepo from "../src/server/repositories/chantiers";
 import * as clientsRepo from "../src/server/repositories/clients";
 import * as devisRepo from "../src/server/repositories/devis";
 import * as prixRepo from "../src/server/repositories/lignes-prix";
-import { emettreFacture, releveTvaCollectee, releveTvaCollecteeParTaux, terminerChantier } from "../src/server/repositories/factures";
+import { emettreFacture, piecesDuReleve, releveTvaCollectee, terminerChantier } from "../src/server/repositories/factures";
+import { tvaDeLaPeriode } from "../src/server/tva-courante";
 import {
   acomptesSansTvaFigee,
   corrigerAcompteDuChantier,
@@ -23,6 +24,13 @@ import { arreterLeDossier, composerLeDossier } from "../src/server/dossier-compt
 import { lireLesCorrections } from "../src/server/repositories/ecritures-correctives";
 import { fautesDeFormat, le, lireFec, solde } from "./_simulation-du-dossier";
 import type { Ctx } from "../src/server/repositories/context";
+
+// Les pièces comme les pages les lisent : le relevé de `tvaDeLaPeriode`, puis
+// ses pièces, sans seconde lecture.
+async function lesPieces(c: Parameters<typeof tvaDeLaPeriode>[0], debut: string, fin: string) {
+  const { releve } = await tvaDeLaPeriode(c, { debut, fin });
+  return { releve, pieces: await piecesDuReleve(c, releve) };
+}
 
 /**
  * LA TVA D'UN ACOMPTE, AU MOIS OÙ IL EST REÇU — sa décision du 20 décembre
@@ -120,9 +128,12 @@ async function main() {
     assert.equal(l!.totalTtc, "850.00");
     assert.match(l!.numeroCommercial, new RegExp(a.numero));
     assert.equal(r.totalTva, "100.00");
-    // La page par taux le répartit sur ce qu'il a figé.
-    const parTaux = await releveTvaCollecteeParTaux(ctx, "2026-11-01", "2026-11-30");
-    assert.deepEqual(parTaux.lignes[0]!.parts.map((p) => [p.taux, p.tva]).sort(), [["10.00", "50.00"], ["20.00", "50.00"]]);
+    // La page par taux le répartit sur ce qu'il a figé, en une pièce à son
+    // devis, qui ne s'ouvre pas sur une facture.
+    const parTaux = await lesPieces(ctx, "2026-11-01", "2026-11-30");
+    assert.equal(parTaux.pieces.length, 1);
+    assert.equal(parTaux.pieces[0]!.ttcDeLaFacture, null);
+    assert.deepEqual(parTaux.pieces[0]!.parts.map((p) => [p.taux, p.tva]).sort(), [["10.00", "50.00"], ["20.00", "50.00"]]);
   });
 
   await essai("corrigé avant tout arrêt, sa TVA se refige sur le nouveau montant", async () => {

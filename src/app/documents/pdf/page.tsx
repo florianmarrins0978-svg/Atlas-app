@@ -7,6 +7,7 @@ import {
   devisAMettreEnPage,
   estLePapierDeLaPiece,
   fichierAccepteParLaVisionneuse,
+  surlignageDeLAdresse,
 } from "@/lib/visionneuse-pdf";
 import VisionneusePdf from "./VisionneusePdf";
 import { garderLaPage } from "@/server/garde-page";
@@ -54,6 +55,7 @@ export default async function VisionneusePdfPage({
         <VisionneusePdf
           fichier={fichier}
           miseEnPage={devisId ? { devisId, adresse: adresseDeLaMiseEnPage(devisId) } : null}
+          surligner={surlignageDeLAdresse(params.surligner, params.note)}
         />
       </div>
     </div>
