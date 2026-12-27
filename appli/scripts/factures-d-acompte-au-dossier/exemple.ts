@@ -12,15 +12,14 @@
 //                posé ; un repère disparu du code lève.
 // Rien n'est écrit dans la base ni dans `src/`. Usage :
 //   npx tsx appli/scripts/factures-d-acompte-au-dossier/exemple.ts <dossier de sortie>
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname, resolve } from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { mkdirSync, writeFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { composerDossierComptable, type DonneesDossier } from "../../../src/server/pdf/dossier-comptable-pdf";
 import { piecesDesAcomptes, type FactureDAcompteDuDossier, type RangDuRegistre } from "../../../src/lib/dossier-du-comptable";
+import { copieRetouchee } from "../_copie-du-pdf";
 
 const S = resolve(process.argv[2]!);
 mkdirSync(S, { recursive: true });
-const RACINE = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
 
 const acompte: FactureDAcompteDuDossier = {
   numero: "F2026-000001",
@@ -114,20 +113,8 @@ const RETOUCHES_DE_B: [string, string][] = [
   ],
 ];
 
-async function copieDeB(): Promise<typeof composerDossierComptable> {
-  let source = readFileSync(`${RACINE}/src/server/pdf/dossier-comptable-pdf.ts`, "utf8")
-    .replace(/from "@\//g, `from "${RACINE}/src/`)
-    .replace(`from "../logger"`, `from "${RACINE}/src/server/logger"`)
-    .replace(`from "./image-du-pdf"`, `from "${RACINE}/src/server/pdf/image-du-pdf"`)
-    .replace(`from "pdf-lib"`, `from "${RACINE}/node_modules/pdf-lib/cjs/index.js"`);
-  for (const [repere, remplace] of RETOUCHES_DE_B) {
-    if (source.split(repere).length !== 2) throw new Error(`Le repère « ${repere.trim().slice(0, 60)} » n'est plus une fois et une seule dans le code du PDF.`);
-    source = source.replace(repere, () => remplace);
-  }
-  const chemin = `${S}/copie-b.ts`;
-  writeFileSync(chemin, source);
-  return (await import(pathToFileURL(chemin).href)).composerDossierComptable;
-}
+const copieDeB = async () =>
+  (await copieRetouchee<{ composerDossierComptable: typeof composerDossierComptable }>("dossier-comptable-pdf.ts", `${S}/copie-b.ts`, RETOUCHES_DE_B)).composerDossierComptable;
 
 void (async () => {
   const b = await copieDeB();

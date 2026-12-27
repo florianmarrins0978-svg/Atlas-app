@@ -5,15 +5,16 @@
 # Usage (le dossier de `exemple.ts`) :
 #   for v in aujourdhui a b; do pdftoppm -r 200 -png <dossier>/$v.pdf <dossier>/hd-$v; done
 #   python3 appli/scripts/apport-sur-le-pdf/decouper.py <dossier>
+import os
 import sys
-from PIL import Image
+from functools import partial
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from _coupe_du_papier import coupe as coupe_du_papier  # noqa: E402
 
 D = sys.argv[1]
-K = 200 / 110
 
-
-def coupe(source, sortie, haut, bas, gauche=50, droite=860):
-    Image.open(f"{D}/{source}").crop((int(gauche * K), int(haut * K), int(droite * K), int(bas * K))).save(f"{D}/{sortie}")
+coupe = partial(coupe_du_papier, D, gauche=50, droite=860, k=200 / 110, quantifier=False)
 
 
 for v in ["aujourdhui", "a", "b"]:

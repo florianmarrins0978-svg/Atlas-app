@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas — Le dossier dit la méthode des taux : la planche (27 décembre 2026)</title>
+<style>
+  :root{
+    --ground:#f5f3ee; --surface:#faf9f5; --raised:#ece9e1;
+    --ink:#1c1c1a; --ink-soft:#4a4a44; --muted:#8a8578;
+    --accent:#2f3b2f; --alert:#b5562a; --line:rgba(28,28,26,0.13);
+    --serif:Georgia,'Times New Roman',serif;
+    --sans:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --ground:#161815; --surface:#1d201c; --raised:#252924;
+      --ink:#eae7df; --ink-soft:#c2bdb1; --muted:#948f83;
+      --accent:#9fbd82; --alert:#e0885a; --line:rgba(234,231,223,0.17);
+    }
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);
+    line-height:1.65;}
+  main{max-width:44rem;margin:0 auto;padding:2.5rem 1.2rem 5rem;}
+  h1,h2,h3,h4{font-family:var(--serif);font-weight:600;line-height:1.2;
+    text-wrap:balance;margin:2rem 0 0.6rem;scroll-margin-top:1rem;}
+  h1{font-size:2rem;margin-top:0;}
+  h2{font-size:1.5rem;padding-top:1.2rem;border-top:1px solid var(--line);}
+  h3{font-size:1.12rem;}
+  h4{font-size:1rem;}
+  p{margin:0 0 0.9rem;}
+  a{color:var(--accent);text-underline-offset:3px;}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px;}
+  ul,ol{margin:0 0 1rem;padding-left:1.3rem;}
+  li{margin-bottom:0.4rem;}
+  li::marker{color:var(--muted);}
+  /* Le sommaire : des cibles larges, confortables au doigt sur téléphone. */
+  ol li a{display:inline-block;padding:0.15rem 0;}
+  blockquote{margin:1rem 0;padding:0.85rem 1.05rem;background:var(--raised);
+    border-left:3px solid var(--accent);border-radius:0 10px 10px 0;color:var(--ink-soft);}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:0.87em;
+    background:var(--raised);padding:0.1rem 0.35rem;border-radius:5px;}
+  hr{border:0;border-top:1px solid var(--line);margin:2rem 0;}
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;
+    background:var(--surface);margin:0 0 1.2rem;}
+  table{border-collapse:collapse;width:100%;font-size:0.92rem;min-width:22rem;}
+  th,td{text-align:left;padding:0.55rem 0.8rem;border-bottom:1px solid var(--line);
+    vertical-align:top;}
+  th{font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;
+    color:var(--muted);white-space:nowrap;}
+  tr:last-child td{border-bottom:none;}
+  .retour{display:inline-block;font-size:0.76rem;color:var(--muted);
+    text-decoration:none;margin:-0.3rem 0 1rem;}
+  .retour:hover{color:var(--accent);text-decoration:underline;}
+</style>
+</head>
+<body>
+<main>
+<h1 id="le-dossier-dit-la-méthode-des-taux--la-planche-27-décembre-2026">Le dossier dit la méthode des taux : la planche (27 décembre 2026)</h1>
+<h2 id="la-demande">La demande</h2>
+<blockquote>Pour la 2, tu peux me faire la planche.</blockquote>
+<p>« La 2 » : le dossier que Cause range pour sa comptable dit quand la TVA est due, pas qu'il a choisi « d'abord le taux le plus haut ». Elle y verrait un acompte tout à 20 % sans savoir pourquoi (le document de retour de la méthode, sur la branche <code>claude/eager-thompson-3pcx0j</code>, pas encore sur <code>main</code>). Il avait d'abord répondu « 2 pareille rien compris » ; réexpliqué avec Mme Garnier, il a demandé la planche. Sa règle de <code>CLAUDE.md</code> § 3 bis : un papier qui change se dessine d'abord.</p>
+<p>Sur « la 1 » (la facture de solde qui reprendrait l'acompte à son taux), ses mots du même jour : <em>« Et je pense qu'il n'y a pas besoin de ça, parce que ce que les impôts vont voir, c'est que l'acompte de 30% de la somme totale du devis a été payé à 513 €, et que à la fin, dans la TVA, s'il fait le calcul, il va voir que les 513 € plus la facture acquittée sur l'ensemble, toute la TVA a été payée. Donc je comprends pas pourquoi tu veux modifier ça. »</em> Rien n'est changé ; c'est écrit dans le document de la méthode.</p>
+<h2 id="le-verdict">Le verdict</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Point</th>
+<th>Verdict</th>
+<th>Ce qui le fonde</th>
+</tr></thead><tbody>
+<tr>
+<td>le vrai papier</td>
+<td><strong>fait</strong></td>
+<td>composé par le moteur des dossiers (<code>composerDossierComptable</code>, <code>src/server/pdf/dossier-comptable-pdf.ts</code>), sur un compte fictif ; A et B par une copie de ce code où leur retouche est posée (<code>appli/scripts/_copie-du-pdf.ts</code>), un repère disparu lève</td>
+</tr>
+<tr>
+<td>« Sans » : la méthode choisie, le dossier tel qu'il est</td>
+<td><strong>montré</strong></td>
+<td>l'acompte de 513 € de Mme Garnier, tout à 20 % dans le registre des ventes, sans un mot ; ses chiffres sont écrits dans <code>appli/scripts/dossier-dit-la-methode/exemple.ts</code> tels que la méthode les donne (513 € tiennent dans les 720 € à 20 %)</td>
+</tr>
+<tr>
+<td>A : une phrase en tête du registre des ventes</td>
+<td><strong>dessinée</strong></td>
+<td>sous celle qui dit quand la TVA est due : « Un acompte ou un règlement paie d'abord la part au taux le plus haut, puis la suivante. »</td>
+</tr>
+<tr>
+<td>B : une ligne sur la couverture, sous l'entreprise</td>
+<td><strong>dessinée</strong></td>
+<td>« TVA : d'abord le taux le plus haut »</td>
+</tr>
+<tr>
+<td>chaque état montre les deux pages</td>
+<td><strong>fait</strong></td>
+<td>la page qui change d'abord, l'autre ensuite : on compare A, B et « Sans » page à page</td>
+</tr>
+<tr>
+<td>quand la phrase s'écrit</td>
+<td><strong>dit sur la planche</strong></td>
+<td>seulement si un acompte ou un règlement du dossier a payé d'abord le taux le plus haut ; à proportion, le dossier ne change pas</td>
+</tr>
+<tr>
+<td><code>src/</code></td>
+<td><strong>rien n'est codé</strong></td>
+<td>le code suivra son choix, sur la branche de la méthode</td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-que-la-correction-a-supprimé">Ce que la correction a supprimé</h2>
+<p>Trois copies, que la revue a trouvées, chacune remplacée par un outil commun des planches du papier :</p>
+<ul>
+<li>la copie retouchée du code du PDF, écrite trois fois (<code>annulations-sur-le-pdf/exemple.ts</code>, <code>factures-d-acompte-au-dossier/exemple.ts</code> et la mienne) : <code>appli/scripts/_copie-du-pdf.ts</code> ;</li>
+<li>la figure d'un morceau de papier, trois fois (les trois <code>composer.mjs</code>) : <code>appli/scripts/_figure-du-papier.mjs</code> ;</li>
+<li>la découpe d'une page, quatre fois (les quatre <code>decouper.py</code>) : <code>appli/scripts/_coupe_du_papier.py</code>.</li>
+</ul>
+<p>Les deux planches publiées qui les employaient ressortent identiques, octet pour octet (la mesure plus bas). Sur les sept fichiers anciens : 71 lignes retirées.</p>
+<h2 id="ce-qui-a-été-fait-autrement-et-pourquoi">Ce qui a été fait autrement, et pourquoi</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Ce qui était attendu</th>
+<th>Ce qui a été fait</th>
+<th>Pourquoi</th>
+</tr></thead><tbody>
+<tr>
+<td>la planche sur le vrai écran figé (<code>CLAUDE.md</code> § 3 bis)</td>
+<td>le vrai PDF du dossier, mis en image</td>
+<td>aucun écran ne change : c'est un papier ; modèle <code>appli/scripts/factures-d-acompte-au-dossier/</code></td>
+</tr>
+<tr>
+<td>lire la phrase sur l'image</td>
+<td>la phrase écrite aussi au-dessus de l'image</td>
+<td>à 390 px, le registre se fait glisser et sa ligne est coupée</td>
+</tr>
+<tr>
+<td>« Aujourd'hui » comme premier bouton</td>
+<td>« Sans », et « Avec la D » dans sa phrase</td>
+<td>la méthode n'est pas sur <code>main</code> : aujourd'hui, l'acompte de Mme Garnier se partage à proportion (216 € à 20 %, 297 € à 10 %, la planche <code>appli/soignee/tva-acomptes-a-part.html</code>) ; « Aujourd'hui » l'aurait contredite</td>
+</tr>
+<tr>
+<td>mettre en commun aussi la figure de <code>appli/scripts/sans-banque-suite/composer.mjs</code></td>
+<td>laissée</td>
+<td>sa légende est centrée et ne dit pas « à faire glisser » ; sa planche se compose sur des écrans figés par <code>figer.mts</code>, qui vivent sur la branche du lot sans banque : impossible ici de prouver qu'elle ressortirait identique</td>
+</tr>
+</tbody></table></div>
+<h2 id="les-inventaires">Les inventaires</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Liste</th>
+<th>Commande qui l'a tirée du code</th>
+<th>Nombre</th>
+</tr></thead><tbody>
+<tr>
+<td>fichiers du lot</td>
+<td><code>git diff --name-only --cached origin/main | wc -l</code></td>
+<td>20</td>
+</tr>
+<tr>
+<td>copies du code du PDF qui restent</td>
+<td><code>git grep -n -F 'replace(/from "@\//g' -- appli scripts</code></td>
+<td>1, l'outil commun</td>
+</tr>
+<tr>
+<td>planches qui composent par cette copie</td>
+<td><code>grep -l '_copie-du-pdf' appli/scripts/*/exemple.ts | wc -l</code></td>
+<td>3</td>
+</tr>
+<tr>
+<td>figures en copie qui restent</td>
+<td><code>grep -l 'const figure' appli/scripts/*/composer.mjs | wc -l</code></td>
+<td>0</td>
+</tr>
+<tr>
+<td>planches qui emploient la figure commune</td>
+<td><code>grep -l '_figure-du-papier' appli/scripts/*/composer.mjs | wc -l</code></td>
+<td>3</td>
+</tr>
+<tr>
+<td>découpes en copie qui restent</td>
+<td><code>grep -l 'def coupe' appli/scripts/*/decouper.py | wc -l</code></td>
+<td>0</td>
+</tr>
+<tr>
+<td>planches qui emploient la découpe commune</td>
+<td><code>grep -l '_coupe_du_papier' appli/scripts/*/decouper.py | wc -l</code></td>
+<td>4</td>
+</tr>
+<tr>
+<td>le même calcul ailleurs (largeur lue dans le PNG)</td>
+<td><code>git grep -n "readUInt32BE(16)" -- appli scripts</code></td>
+<td>3 : l'outil commun, <code>sans-banque-suite/composer.mjs</code> (laissé, plus haut), <code>tournage/mesurer-devis.cjs</code> (autre calcul : il lit les pixels)</td>
+</tr>
+<tr>
+<td>repères des retouches dans le code du PDF, chacun une fois</td>
+<td><code>grep -c 'quand le client paie.\</code>' src/server/pdf/dossier-comptable-pdf.ts<code>, </code>grep -c 'SIRET \${d.entreprise.siret}' src/server/pdf/dossier-comptable-pdf.ts`</td>
+<td>1 et 1</td>
+</tr>
+<tr>
+<td>gestes de la planche</td>
+<td><code>grep -o 'data-va="[^"]*"' appli/soignee/dossier-dit-la-methode.html | sort -u | wc -l</code></td>
+<td>3</td>
+</tr>
+<tr>
+<td>suites qui lisent <code>appli/essais.html</code></td>
+<td><code>grep -l "essais.html" scripts/test-*.ts</code></td>
+<td>4</td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-que-chaque-modification-peut-casser-ailleurs">Ce que chaque modification peut casser ailleurs</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Modification</th>
+<th>Le même défaut ailleurs</th>
+<th>Qui emploie ce qui a été touché</th>
+<th>Ce qui y a été joué (la suite, ou « pas vérifié »)</th>
+</tr></thead><tbody>
+<tr>
+<td><code>appli/scripts/_copie-du-pdf.ts</code>, neuf, que <code>tsc</code> compile</td>
+<td><code>git grep -n -F 'replace(/from "@\//g' -- appli scripts</code> : plus aucune autre copie</td>
+<td><code>grep -l '_copie-du-pdf' appli/scripts/*/exemple.ts</code> : 3</td>
+<td><code>npx tsc --noEmit</code> : 0 erreur ; les trois <code>exemple.ts</code> rejoués : leurs planches ressortent identiques (annulations, factures d'acompte au dossier) ou composées (la neuve)</td>
+</tr>
+<tr>
+<td><code>appli/scripts/_figure-du-papier.mjs</code>, neuf</td>
+<td><code>git grep -n "readUInt32BE(16)" -- appli scripts</code> : <code>sans-banque-suite</code> laissée, raison plus haut</td>
+<td><code>grep -l '_figure-du-papier' appli/scripts/*/composer.mjs</code> : 3</td>
+<td><code>cmp</code> de la planche recomposée contre la publiée : <code>factures-d-acompte-au-dossier.html</code> identique ; <code>annulations-sur-le-pdf.html</code> identique à celle que son script rendait avant la mise en commun (la publiée diffère déjà, d'avant ce lot)</td>
+</tr>
+<tr>
+<td><code>appli/scripts/_coupe_du_papier.py</code>, neuf</td>
+<td><code>git grep -ln "\.crop(" -- appli scripts</code> : <code>barre-du-bas-les-mots/poser-barre.py</code> et <code>photo-reprend-le-logo/banc/</code> coupent des photos, pas des pages de PDF : autre calcul</td>
+<td><code>grep -l '_coupe_du_papier' appli/scripts/*/decouper.py</code> : 4</td>
+<td><code>cmp</code> des morceaux : identiques pour les quatre planches ; pour <code>apport-sur-le-pdf</code>, sur « aujourd'hui » et A seulement : son <code>exemple.ts</code> lève sur B (« Le bandeau « Chaque ligne de la banque » est introuvable »), déjà sur <code>origin/main</code>, le code ayant changé depuis, ce qu'il doit dire en levant</td>
+</tr>
+<tr>
+<td><code>appli/scripts/dossier-dit-la-methode/</code>, neuf</td>
+<td>le modèle <code>appli/scripts/factures-d-acompte-au-dossier/</code></td>
+<td><code>grep -rn "dossier-dit-la-methode/" --include=*.ts --include=*.mjs --include=*.mts . | grep -v node_modules</code> hors de son dossier : 0 appelant</td>
+<td><code>node scripts/planche-figee/parcourir.mjs</code> : départ et 3 gestes, 0 sans réponse, 0 erreur ; les trois états regardés</td>
+</tr>
+<tr>
+<td><code>appli/essais.html</code>, un lien de plus</td>
+<td><code>grep -c "dossier-dit-la-methode.html" appli/essais.html</code> : 1</td>
+<td><code>grep -l "essais.html" scripts/test-*.ts</code> : 4 suites</td>
+<td><code>test-assembler-site.ts</code>, <code>test-garde-fusion-main.ts</code>, <code>test-garde-tirets.ts</code>, <code>test-pages-servies-reprise.ts</code> : verts</td>
+</tr>
+<tr>
+<td><code>CHANGELOG.md</code>, <code>TODO.md</code></td>
+<td><code>grep -n "dossier-dit-la-methode" TODO.md</code> : 1 renvoi</td>
+<td><code>grep -rln "TODO.md" scripts/test-*.ts | wc -l</code> : 33 suites le lisent</td>
+<td><code>npx tsx scripts/test-todo-sans-titre-menteur.ts</code>, <code>node scripts/verifier-memoire.mjs</code> : verts</td>
+</tr>
+</tbody></table></div>
+<h2 id="la-revue-indépendante">La revue indépendante</h2>
+<p>Le skill <code>revue-des-oublis</code>, sur le dossier du lot (<code>/home/user/atlas-planche</code>, rien de commité), une fois la demande, les inventaires et « ce que chaque modification peut casser ailleurs » écrits. Six trouvailles, chacune relue : cinq corrigées, une écartée avec sa raison. La commande est celle de son rapport.</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Ce qu'elle a cherché</th>
+<th>Ce qu'elle a trouvé</th>
+<th>Ce que la session en a fait, et ce qu'elle a lu pour le dire</th>
+</tr></thead><tbody>
+<tr>
+<td>les écrans, et ce que montre déjà une autre planche (<code>git grep -c 'taux_haut|partsDAbordLePlusHaut' origin/main -- src</code>, <code>appli/soignee/tva-acomptes-a-part.html</code>)</td>
+<td>1. « Aujourd'hui » montrait l'acompte tout à 20 %, ce que <code>main</code> ne fait pas ; la planche des acomptes le montre partagé, 216 € à 20 % et 297 € à 10 %</td>
+<td>vrai, la commande ne rend rien sur <code>main</code> ; corrigé : le bouton devient « Sans » et sa phrase dit « Avec la D » (<code>appli/scripts/dossier-dit-la-methode/composer.mjs</code>, <code>ETATS</code>) ; l'en-tête de <code>exemple.ts</code> dit que les chiffres de l'acompte sont ceux de la méthode</td>
+</tr>
+<tr>
+<td>la mémoire et les pages des documents (<code>git log --since=2026-12-26 --name-only --format= origin/main -- 'docs/lot-planche-*.md'</code>)</td>
+<td>2. la page du document de retour manquait ; les 13 documents de planche du 26 décembre ont la leur</td>
+<td>vrai, <code>ls docs/lot-planche-dossier-dit-la-methode.*</code> ne rendait que le <code>.md</code> ; corrigé par <code>node scripts/md-en-page.mjs docs/lot-planche-dossier-dit-la-methode.md</code></td>
+</tr>
+<tr>
+<td>les écrans, morceau par morceau (<code>grep -n 'morceaux:' appli/scripts/dossier-dit-la-methode/composer.mjs</code>)</td>
+<td>3. « Aujourd'hui » ne montrait pas la couverture que B change, B ne montrait pas le registre où est l'acompte ; la couverture de « Aujourd'hui » était coupée sans servir</td>
+<td>vrai ; corrigé : chaque état montre les deux pages, celle qui change d'abord (<code>composer.mjs</code>, <code>ETATS</code>) ; regardé à 390 px</td>
+</tr>
+<tr>
+<td>le même défaut ailleurs (<code>sed -n 1006,1010p src/server/pdf/dossier-comptable-pdf.ts</code>)</td>
+<td>4. le repère de A ne vise que la phrase des encaissements ; aux débits, où va la phrase ?</td>
+<td>écarté : la planche dit « sous la phrase qui dit quand la TVA est due », et cette phrase existe dans les deux régimes, lue à <code>src/server/pdf/dossier-comptable-pdf.ts:1009</code> (« quand le client paie ») et <code>:1010</code> (« dès la facture ») ; le code la posera sous l'une ou l'autre. Le compte fictif est aux encaissements, d'où le seul repère</td>
+</tr>
+<tr>
+<td>les règles, les doublons par leur calcul (<code>git grep -n -F 'replace(/from "@\//g' -- appli scripts</code>, <code>grep -n 'const figure' appli/scripts/*/composer.mjs</code>, <code>grep -n 'def coupe' appli/scripts/*/decouper.py</code>)</td>
+<td>5. trois copies : le code du PDF retouché (3 fois), la figure (3 fois), la découpe (4 fois)</td>
+<td>vrai, les trois commandes rendaient 3, 3 et 4 ; corrigé : <code>appli/scripts/_copie-du-pdf.ts</code>, <code>appli/scripts/_figure-du-papier.mjs</code>, <code>appli/scripts/_coupe_du_papier.py</code>, employés par les quatre planches ; elles rendent maintenant 1 (l'outil), 0 et 0 ; sorties comparées par <code>cmp</code>, identiques</td>
+</tr>
+<tr>
+<td>sa demande, et ses mots sur « la 1 » (<code>git show origin/claude/eager-thompson-3pcx0j:docs/lot-tva-methode-d.md | sed -n 20p</code>)</td>
+<td>6. le document lui prêtait une raison (« le taux est sur la facture d'acompte ») qui est celle de la session, pas la sienne</td>
+<td>vrai, sa phrase parle de ce que voient les impôts ; corrigé : « La demande » cite ses mots à la lettre (<code>docs/lot-planche-dossier-dit-la-methode.md</code>)</td>
+</tr>
+<tr>
+<td>ce qu'elle n'a pas pu vérifier</td>
+<td><code>npm run verifier:avant-fusion</code> ; <code>tsc</code> et le parcours ; la publication ; si « 2 pareille rien compris » visait la même « 2 »</td>
+<td>joué : <code>tsc</code>, le parcours et <code>verifier:avant-fusion</code> (« Les contrôles ») ; la publication se vérifie à la réponse 200 de l'adresse ; « 2 pareille rien compris » visait bien le dossier qui ne dit pas la méthode, ce que « La demande » dit maintenant</td>
+</tr>
+</tbody></table></div>
+<h2 id="les-contrôles-avec-leurs-chiffres">Les contrôles, avec leurs chiffres</h2>
+<ul>
+<li><code>npx tsc --noEmit</code> : 0 erreur.</li>
+<li><code>test-pas-de-doublon.ts</code>, <code>test-pas-de-code-mort.ts</code>, <code>test-couches.ts</code>, <code>garde-doublons.mjs</code> : verts.</li>
+<li>Les suites de <code>appli/essais.html</code> et des mots (<code>test-aucun-tiret.ts</code>, <code>test-nom-cause.ts</code>, <code>test-aucune-fleche.ts</code>) : 7 sur 7.</li>
+<li>Mise en commun, comparée octet pour octet (<code>cmp</code>) : 2 planches HTML et 4 morceaux d'<code>apport-sur-le-pdf</code> identiques ; les PDF eux-mêmes diffèrent par leur date de création, même ceux que compose le vrai code sans copie.</li>
+<li>Parcours à 390 px : départ et 3 gestes, chacun répond ; les trois états regardés.</li>
+<li><code>npm run niveau</code> : niveau 2 (un fichier que <code>tsc</code> compile). <code>npm run verifier:avant-fusion</code> : vert, code 0 ; types, lint, mémoire, base montée, suites du dépôt (786 sur 786) ; aucun écran atteint, donc aucune suite navigateur exigée. Un premier passage était tombé sur la base d'essai éteinte (« La base d'essai est INJOIGNABLE ») : base montée (<code>source scripts/monter-base-locale.sh</code>), rejoué.</li>
+</ul>
+<h2 id="la-mesure">La mesure</h2>
+<ul>
+<li>trouvé par la revue : 6</li>
+<li>trouvé par le patron après livraison : 0</li>
+</ul>
+<h2 id="après-la-livraison">Après la livraison</h2>
+<p>Vu par la session en fusionnant <code>main</code> dans la branche de la méthode : le lot avait commité <code>appli/scripts/__pycache__/_coupe_du_papier.cpython-313.pyc</code>, le cache que Python dépose en important la découpe commune (<code>git add -A appli</code> l'a pris), publié avec <code>appli/</code>. Retiré ; <code>.gitignore</code> écarte désormais tout <code>__pycache__/</code> (<code>git check-ignore -v appli/scripts/__pycache__/x.pyc</code> répond par sa ligne). Une découpe rejouée ensuite ne laisse rien à commiter (<code>git status --porcelain</code>). Les « 20 fichiers du lot » comptaient ce cache : 19 en vérité.</p>
+<h2 id="ce-qui-reste-ouvert">Ce qui reste ouvert</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Point</th>
+<th>Qui le tranche</th>
+</tr></thead><tbody>
+<tr>
+<td>A ou B</td>
+<td>lui</td>
+</tr>
+<tr>
+<td>le code, une fois choisi, sur la branche de la méthode des taux, puis sa batterie</td>
+<td>lui : son « go »</td>
+</tr>
+</tbody></table></div>
+</main>
+</body>
+</html>
