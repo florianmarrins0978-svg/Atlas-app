@@ -65,12 +65,15 @@
     phrases.forEach(poser);
     // Une phrase centrée sur son devis se centre quand la page se montre : sa
     // largeur n'existe qu'à l'écran.
-    new ResizeObserver(() => phrases.forEach((p, i) => {
-      if (p.x == null && pieces[i].offsetWidth) {
-        p.x = 595.28 / 2 - pieces[i].offsetWidth / 2 / k;
-        pieces[i].style.left = p.x * k + "px";
-      }
-    })).observe(page);
+    new ResizeObserver(() => {
+      phrases.forEach((p, i) => {
+        if (p.x == null && pieces[i].offsetWidth) {
+          p.x = 595.28 / 2 - pieces[i].offsetWidth / 2 / k;
+          pieces[i].style.left = p.x * k + "px";
+        }
+      });
+      placerPoignee();
+    }).observe(page);
 
     // Les deux onglets du vrai écran, « Le logo » et « Le texte ».
     const ongletLogo = ecran.querySelector('[data-atlas="placer-choisir-1"]');
@@ -84,9 +87,31 @@
       ongletLogo.setAttribute("aria-pressed", String(surLeLogo));
       ongletTexte.setAttribute("aria-pressed", String(!surLeLogo));
     };
+    // La poignée du vrai écran, au coin de ce que le doigt a pris : tirée, elle
+    // agrandit le logo, ou la phrase par sa taille de police (sa demande du 27
+    // décembre : « comme c'est déjà le cas avec notre devis »).
+    const poignee = document.createElement("span");
+    poignee.className = "rp-poignee";
+    poignee.setAttribute("aria-label", "Agrandir");
+    page.append(poignee);
+    const aide = ecran.querySelector('[data-atlas="placer-aide"]');
+    let prise = null;
+    const placerPoignee = () => {
+      const voit = !!prise && prise.style.display !== "none" && prise.offsetWidth > 0;
+      poignee.hidden = !voit;
+      if (!voit) return;
+      poignee.style.left = prise.offsetLeft + prise.offsetWidth + "px";
+      poignee.style.top = prise.offsetTop + prise.offsetHeight + "px";
+    };
     const prendre = (el) => {
+      prise = el;
       [logo, ...pieces].forEach((p) => p.toggleAttribute("data-rp-pris", p === el));
       onglet(el === logo);
+      placerPoignee();
+      if (aide) {
+        aide.textContent = el === logo ? "Glissez le logo. Tirez son coin pour l’agrandir." : "Glissez le texte. Tirez son coin pour l’agrandir.";
+        aide.style.opacity = "1";
+      }
     };
 
     // Les lignes des phrases, faites sur la vraie ligne « Un texte ».
@@ -150,7 +175,7 @@
       if (el === logo) prendre(logo);
       else choisir(Number(el.dataset.rpI));
       const x0 = ev.clientX, y0 = ev.clientY, g0 = parseFloat(el.style.left), h0 = parseFloat(el.style.top);
-      const bouger = (e) => { el.style.left = g0 + e.clientX - x0 + "px"; el.style.top = h0 + e.clientY - y0 + "px"; };
+      const bouger = (e) => { el.style.left = g0 + e.clientX - x0 + "px"; el.style.top = h0 + e.clientY - y0 + "px"; placerPoignee(); };
       const lacher = () => {
         removeEventListener("pointermove", bouger);
         removeEventListener("pointerup", lacher);
@@ -164,6 +189,38 @@
         }
         signaler();
       };
+      addEventListener("pointermove", bouger);
+      addEventListener("pointerup", lacher);
+    });
+
+    // Tirer la poignée : le coin haut gauche reste, le reste grandit avec le doigt.
+    poignee.addEventListener("pointerdown", (ev) => {
+      arreter(ev);
+      const el = prise, x0 = ev.clientX;
+      if (!el) return;
+      let bouger;
+      if (el === logo) {
+        const w0 = parseFloat(el.style.width), proportion = parseFloat(el.style.height) / w0;
+        bouger = (e) => {
+          const w = Math.max(30 * k, Math.min(500 * k, w0 + e.clientX - x0));
+          el.style.width = w + "px";
+          el.style.height = w * proportion + "px";
+          placerPoignee();
+        };
+      } else {
+        const p = phrases[Number(el.dataset.rpI)], t0 = p.taille, w0 = el.offsetWidth;
+        bouger = (e) => {
+          p.taille = Math.max(6, Math.min(48, Math.round((t0 * (w0 + e.clientX - x0)) / w0)));
+          el.style.font = police(p, p.taille * k);
+          if (p.centree) {
+            p.x = 595.28 / 2 - el.offsetWidth / 2 / k;
+            el.style.left = p.x * k + "px";
+          }
+          outils.querySelector(".tx-nombre").textContent = String(p.taille);
+          placerPoignee();
+        };
+      }
+      const lacher = () => { removeEventListener("pointermove", bouger); removeEventListener("pointerup", lacher); signaler(); };
       addEventListener("pointermove", bouger);
       addEventListener("pointerup", lacher);
     });
@@ -217,6 +274,7 @@
         el.style.left = p.x * k + "px";
       }
       lignes[choisie].querySelector(".rp-mot").textContent = champ.value;
+      placerPoignee();
       signaler();
     });
 
@@ -256,6 +314,7 @@
     if (!w) return;
     const double = source.cloneNode(true);
     double.querySelectorAll("[data-rp-pris]").forEach((n) => n.removeAttribute("data-rp-pris"));
+    double.querySelectorAll(".rp-poignee").forEach((n) => n.remove());
     [double, ...double.querySelectorAll("[data-atlas]")].forEach((n) => n.removeAttribute("data-atlas"));
     Object.assign(double.style, { margin: "0", width: w + "px", height: h + "px", pointerEvents: "none", transformOrigin: "0 0", boxShadow: "none" });
     copie.replaceChildren(double);
@@ -286,40 +345,53 @@
   // l'appli, comme la dictée et les prix fournisseurs les ont faites.
   const editeur = document.querySelector("[data-rp-editeur]");
   if (!editeur) return;
-  // Les lignes du devis de la démo, telles que l'appli les compose.
+  // Les lignes du devis de la démo, telles que l'appli les compose. La faïence
+  // vient d'un prix fournisseur : elle porte sa référence (sa question du 27
+  // décembre, « si la réf il y a un numéro comment on fait ? ») ; le travail
+  // n'en a pas, sa case reste vide.
   const LIGNES = [
-    { designation: "Main d’œuvre, 2 hommes × 2 jours", quantite: "1", unite: "u", pu: "1 120,00 €", montant: "1 120,00 €", tva: "20", ttc: "1 344,00 €" },
-    { designation: "Dépose carrelage, 8 m²", quantite: "1", unite: "u", pu: "144,00 €", montant: "144,00 €", tva: "20", ttc: "172,80 €" },
-    { designation: "Pose faïence, 8 m²", quantite: "1", unite: "u", pu: "360,00 €", montant: "360,00 €", tva: "20", ttc: "432,00 €" },
-    { designation: "Forfait déplacement", quantite: "1", unite: "u", pu: "35,00 €", montant: "35,00 €", tva: "20", ttc: "42,00 €" },
+    { reference: "", designation: "Main d’œuvre, 2 hommes × 2 jours", quantite: "1", unite: "u", pu: "1 120,00 €", montant: "1 120,00 €", tva: "20", ttc: "1 344,00 €" },
+    { reference: "", designation: "Dépose carrelage, 8 m²", quantite: "1", unite: "u", pu: "144,00 €", montant: "144,00 €", tva: "20", ttc: "172,80 €" },
+    { reference: "", designation: "Pose faïence, 8 m²", quantite: "1", unite: "u", pu: "360,00 €", montant: "360,00 €", tva: "20", ttc: "432,00 €" },
+    { reference: "FAI2020", designation: "Faïence murale blanche 20 × 20", quantite: "8", unite: "m²", pu: "32,00 €", montant: "256,00 €", tva: "20", ttc: "307,20 €" },
+    { reference: "", designation: "Forfait déplacement", quantite: "1", unite: "u", pu: "35,00 €", montant: "35,00 €", tva: "20", ttc: "42,00 €" },
   ];
   // Ce que chaque partie peut montrer : la donnée de l'appli, son nom dans la
   // feuille, son intitulé dans l'appli.
   const DONNEES = {
     cases: [["numero", "Le numéro", "Numéro"], ["date", "La date", "Date"], ["validite", "La validité", "Valable jusqu’au"], ["titre", "Le titre du devis", "Objet"]],
-    lignes: [["designation", "La désignation", "Désignation"], ["quantite", "La quantité", "Qté"], ["unite", "L’unité", "Unité"], ["pu", "Le prix unitaire HT", "P.U. HT"], ["montant", "Le total HT", "Total HT"], ["tva", "Le taux de TVA", "TVA %"], ["ttc", "Le total TTC", "Total TTC"]],
+    lignes: [["reference", "La référence", "Réf."], ["designation", "La désignation", "Désignation"], ["quantite", "La quantité", "Qté"], ["unite", "L’unité", "Unité"], ["pu", "Le prix unitaire HT", "P.U. HT"], ["montant", "Le total HT", "Total HT"], ["tva", "Le taux de TVA", "TVA %"], ["ttc", "Le total TTC", "Total TTC"]],
+    tva: [["base", "La base HT", "Base HT"], ["taux", "Le taux", "Taux"], ["montant", "La TVA", "TVA"]],
     totaux: [["ht", "Le total HT", "Total HT"], ["tva", "La TVA", "TVA"], ["ttc", "Le total TTC", "Total TTC"], ["acompte", "L’acompte", "Acompte"], ["mo", "Dont main d’œuvre HT", "Dont main d’œuvre"]],
   };
   const VALEURS = {
     cases: { numero: "2026-000001", date: "25/07/2026", validite: "24/08/2026", titre: "Salle de bain" },
+    // Une ligne par taux : la démo n'en a qu'un.
+    tva: { base: "1 915,00 €", taux: "20 %", montant: "383,00 €" },
     // L'acompte : ses 30 % des conditions, sur le total TTC.
-    totaux: { ht: "1 659,00 €", tva: "331,80 €", ttc: "1 990,80 €", acompte: "597,24 €", mo: "1 120,00 €" },
+    totaux: { ht: "1 915,00 €", tva: "383,00 €", ttc: "2 298,00 €", acompte: "689,40 €", mo: "1 120,00 €" },
   };
   // Ce qu'un devis doit porter : la dernière colonne qui le montre reste.
-  const OBLIGATOIRES = { cases: ["numero", "date"], lignes: ["designation", "quantite", "pu", "montant"], totaux: ["ht", "tva", "ttc"] };
+  // La case TVA par taux n'a rien d'obligatoire : la TVA est dans les totaux,
+  // elle se retire tout entière (sa demande du 27 décembre) et se remet.
+  const OBLIGATOIRES = { cases: ["numero", "date"], lignes: ["designation", "quantite", "pu", "montant"], tva: [], totaux: ["ht", "tva", "ttc"] };
   // Ce que la lecture a compris de son devis (`RP.lu`, tiré de la page
-  // donnée par `composer.mjs`) : trois parties, leurs colonnes, leurs
+  // donnée par `composer.mjs`) : quatre parties, leurs colonnes, leurs
   // intitulés tels qu'écrits et leurs largeurs, chacune rangée sous une donnée
   // de l'appli. La place des parties et leur hauteur sont celles de l'appli.
   const G = {
     cases: { x: 38, t: 262, h: 20, min: 14, max: 40, cols: RP.lu.cases },
     lignes: { x: 26, t: 318, h: 14, min: 10, max: 26, cols: RP.lu.lignes },
+    tva: { x: 26, t: 512, h: 16, min: 12, max: 30, cols: RP.lu.tva, retiree: false },
     totaux: { x: 232, t: 512, h: 24, min: 18, max: 44, cols: RP.lu.totaux },
   };
-  const NOMS_DES_PARTIES = { cases: "La case", lignes: "La colonne", totaux: "La case" };
-  const BAS_DES_LIGNES = 500, MIN = 22, B = 1.15;
-  const NUMERIQUES = ["quantite", "pu", "montant", "ttc"];
-  const classe = (d) => (NUMERIQUES.includes(d) ? "n" : d === "unite" || d === "tva" ? "c" : "");
+  const NOMS_DES_PARTIES = { cases: "La case", lignes: "La colonne", tva: "La colonne", totaux: "La case" };
+  const BAS_DES_LIGNES = 500, MIN = 22;
+  // L'échelle de la bande : un peu plus grande que la page, et une partie
+  // étroite (la case TVA) s'étale sur toute la largeur pour rester lisible.
+  let B = 1.15;
+  const NUMERIQUES = ["quantite", "pu", "montant", "ttc", "base"];
+  const classe = (d) => (NUMERIQUES.includes(d) ? "n" : ["unite", "tva", "taux"].includes(d) ? "c" : "");
   const largeur = (g) => g.cols.reduce((s, c) => s + c.l, 0);
   const valeur = (partie, c, ligne = LIGNES[0]) => (!c.d ? "" : partie === "lignes" ? ligne[c.d] : VALEURS[partie][c.d]);
   const titreAppli = (partie, d) => (DONNEES[partie].find((x) => x[0] === d) || [])[2];
@@ -350,6 +422,7 @@
       grille("cases", avecChoix, enTetes("cases", avecChoix) + '<tr style="height:' + G.cases.h + 'px">' + G.cases.cols.map((c) => caseDe("cases", c)).join("") + "</tr>") +
       grille("lignes", avecChoix, enTetes("lignes", avecChoix) + vides(6) +
         LIGNES.map((l) => '<tr style="height:' + L.h + 'px">' + L.cols.map((c) => '<td class="' + classe(c.d) + '">' + sur(valeur("lignes", c, l)) + "</td>").join("") + "</tr>").join("") + vides(reste)) +
+      (G.tva.retiree ? "" : grille("tva", avecChoix, enTetes("tva", avecChoix) + '<tr style="height:' + G.tva.h + 'px">' + G.tva.cols.map((c) => '<td class="' + classe(c.d) + '">' + sur(valeur("tva", c)) + "</td>").join("") + "</tr>")) +
       grille("totaux", avecChoix, enTetes("totaux", avecChoix) + '<tr style="height:' + G.totaux.h + 'px">' + G.totaux.cols.map((c) => caseDe("totaux", c)).join("") + "</tr>") +
       '<div class="rp-p rp-p-notes" style="left:38px;top:590px;width:300px"><b>NOTES / CONDITIONS</b>Acompte de 30% à la signature, solde à réception des travaux.<b>MODALITÉS DE PAIEMENT</b>Paiement par virement bancaire<br>IBAN : FR76 3000 1000 0000 0000 0000 000</div>' +
       '<div class="rp-p rp-p-notes" style="left:38px;top:672px;width:300px">Devis établi par Atelier Démo. Bon pour accord précédé de la mention manuscrite, daté et signé par le client.</div>' +
@@ -382,6 +455,7 @@
   // La bande : la partie choisie en grand, ses intitulés, ses traits, sa barre.
   const bande = editeur.querySelector("[data-rp-bande]");
   const boutonAjouter = editeur.querySelector("[data-rp-ajouter]");
+  const boutonPartie = editeur.querySelector("[data-rp-retirer-partie]");
   const hauteurDuModele = () => Math.max(32, G[choisie].h * 2.6);
   const majMesures = () => {
     const g = G[choisie];
@@ -395,6 +469,7 @@
   };
   const dessinerLaBande = () => {
     const g = G[choisie];
+    B = Math.max(1.15, (bande.parentElement.clientWidth - 2) / largeur(g));
     bande.innerHTML =
       "<table><colgroup>" + g.cols.map(() => "<col>").join("") + "</colgroup><tr>" +
       g.cols.map((c, i) => '<th data-rp-col="' + i + '"><span>' + sur(c.titre) + "</span></th>").join("") +
@@ -402,7 +477,14 @@
       g.cols.slice(0, -1).map((c, i) => '<div class="rp-trait" data-rp-trait="' + i + '" aria-label="Le trait entre ' + sur(c.titre) + " et " + sur(g.cols[i + 1].titre) + '"></div>').join("") +
       '<div class="rp-hauteur" aria-label="La hauteur"></div>';
     editeur.querySelectorAll("[data-rp-choisir]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.rpChoisir === choisie)));
-    boutonAjouter.textContent = choisie === "lignes" ? "Ajouter une colonne" : "Ajouter une case";
+    boutonAjouter.textContent = choisie === "lignes" || choisie === "tva" ? "Ajouter une colonne" : "Ajouter une case";
+    // La case TVA retirée : sa bande pâlit, seul « Remettre » la touche.
+    const retiree = choisie === "tva" && G.tva.retiree;
+    bande.classList.toggle("retiree", retiree);
+    boutonAjouter.hidden = retiree;
+    boutonPartie.hidden = choisie !== "tva";
+    boutonPartie.textContent = retiree ? "Remettre la case TVA" : "Retirer la case TVA";
+    boutonPartie.classList.toggle("rp-retirer", !retiree);
     majMesures();
   };
   const choisir = (cle) => {
@@ -510,11 +592,17 @@
       return;
     }
     if (ev.target.closest("[data-rp-ok]")) { arreter(ev); fermer(); return; }
+    if (ev.target.closest("[data-rp-retirer-partie]")) {
+      arreter(ev);
+      G.tva.retiree = !G.tva.retiree;
+      dessinerLaBande();
+      return;
+    }
     if (ev.target.closest("[data-rp-retirer]")) {
       arreter(ev);
       const g = G[choisie], c = g.cols[ouverte];
       if (derniereObligatoire(c.d)) { dire("Obligatoire sur un devis : elle reste."); return; }
-      if (g.cols.length < 2) return;
+      if (g.cols.length < 2) { dire(choisie === "tva" ? "Pour l’enlever, retirez la case TVA." : "La dernière reste."); return; }
       g.cols.splice(ouverte, 1);
       g.cols.reduce((a, x) => (x.l > a.l ? x : a)).l += c.l;
       voile.hidden = true;

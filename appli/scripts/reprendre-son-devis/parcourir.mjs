@@ -68,7 +68,18 @@ await photo("phrase-tiree");
 await tirer('[data-atlas="placer-page"] [data-atlas="placer-logo"]', -30, 0);
 console.log("   l’onglet pris :", await lire((s) => document.querySelector(s + ' [aria-pressed="true"][data-atlas^="placer-choisir"]').textContent, P));
 await photo("logo-tire");
+// La poignée : le logo pris s'agrandit par son coin, puis la phrase.
+const largeurLogo = () => lire((s) => document.querySelector(s).style.width, `${P} [data-atlas="placer-logo"]`);
+const lAvant = await largeurLogo();
+await tirer(".rp-poignee", 40, 20);
+console.log(`   le logo agrandi par son coin : ${lAvant} → ${await largeurLogo()}`);
+await photo("logo-agrandi");
 await toucher('[data-atlas="placer-choisir-texte"]', "placer-cases", "onglet-texte");
+const taille = () => lire((s) => document.querySelector(s + " .tx-nombre").textContent, P);
+const tAvant = await taille();
+await tirer(".rp-poignee", 50, 0);
+console.log(`   la phrase agrandie par son coin : ${tAvant} → ${await taille()} points, sur la page ${await lire((s) => document.querySelector(s).style.font, `${P} [data-rp-i="0"]`)}`);
+await photo("phrase-agrandie");
 await toucher('[data-atlas="placer-choisir-1"]', "placer-cases", "onglet-logo");
 await toucher('[data-atlas="bascule-placer-fond"]', "placer-cases", "filigrane-allume");
 await toucher('[data-atlas="bascule-placer-fond"]', "placer-cases", "filigrane-eteint");
@@ -87,7 +98,7 @@ await toucher('[data-atlas="placer-texte-gras"]', "placer-cases", "deja-dans-l-a
 await toucher('[data-rp-ligne="1"] [data-atlas="bascule-placer-texte"]', "placer-cases", "texte-ajoute-retire");
 console.log("   ses outils, la phrase retirée :", await ici('[data-atlas="placer-texte-valeur"]').isVisible());
 await toucher('button:has-text("Valider le devis")', "devis-a", "devis-a");
-console.log("   reçu par le client :", await lire(() => [...document.querySelectorAll('[data-planche="devis-a"] .rp-phrase')].filter((n) => n.style.display !== "none").map((n) => n.textContent).join(" | ")));
+console.log("   reçu par le client :", await lire(() => [...document.querySelectorAll('[data-planche="devis-a"] .rp-phrase')].filter((n) => n.style.display !== "none").map((n) => n.textContent + " (" + n.style.fontSize + ")").join(" | ")), "| poignée copiée :", await lire(() => !!document.querySelector('[data-planche="devis-a"] .rp-poignee')));
 await photo("devis-a-entier", true);
 
 // SON TABLEAU : ses colonnes lues, chaque intitulé réécrit, chaque mesure tirée.
@@ -112,11 +123,14 @@ await colonne("Montant H", "feuille-montant");
 await remplir("[data-rp-titre]", "Montant HT");
 await toucher("[data-rp-ok]", "tableau", "montant-reecrit");
 console.log("   après :", await titres("lignes"));
-// « Ref » : l'appli n'a rien à y mettre ; il lui fait montrer l'unité, puis l'intitulé de l'appli.
+// « Ref » : la référence de la ligne, quand elle vient d'un prix fournisseur.
 await colonne("Ref", "feuille-ref");
+const caseRef = () => lire(() => [...document.querySelectorAll('[data-planche="tableau"] [data-rp-page] .rp-p-lignes tr')].slice(2, 7).map((r) => r.cells[0].textContent || "·").join(" "));
+console.log("   les cases sous Ref :", await caseRef());
 await toucher('[data-rp-donnee="unite"]', "tableau", "ref-montre-l-unite");
-console.log("   la case sous Ref :", await lire(() => document.querySelector('[data-planche="tableau"] [data-rp-page] .rp-p-lignes tr:nth-child(3) td').textContent));
-await toucher("[data-rp-remettre]", "tableau", "ref-remis-unite");
+console.log("   montrant l’unité :", await caseRef());
+await toucher('[data-rp-donnee="reference"]', "tableau", "ref-montre-la-reference");
+await toucher("[data-rp-remettre]", "tableau", "ref-remis");
 await toucher("[data-rp-ok]", "tableau", "ref-ferme");
 // « Remise » retirée ; « Désignation » refusée, à la pastille comme au retrait.
 await colonne("Remise", "feuille-remise");
@@ -159,6 +173,21 @@ await toucher('[data-rp-donnee="titre"]', "tableau", "reference-montre-le-titre"
 await toucher("[data-rp-remettre]", "tableau", "reference-remise-objet");
 await toucher("[data-rp-ok]", "tableau", "reference-fermee");
 console.log("   les cases :", await titres("cases"), "|", await lire(() => [...document.querySelectorAll('[data-planche="tableau"] [data-rp-page] .rp-p-cases td')].map((t) => t.textContent).join(" | ")));
+// La case TVA par taux : lue, réécrite, retirée, remise.
+await toucher('[data-rp-choisir="tva"]', "tableau", "partie-tva");
+console.log("   lu, la TVA :", await titres("tva"), "|", await lire(() => [...document.querySelectorAll('[data-planche="tableau"] [data-rp-page] .rp-p-tva td')].map((t) => t.textContent).join(" | ")));
+await colonne("Code", "feuille-code");
+await toucher("[data-rp-retirer]", "tableau", "code-retire");
+console.log("   après :", await titres("tva"));
+await toucher("[data-rp-retirer-partie]", "tableau", "tva-retiree");
+console.log("   case TVA sur la page :", await lire(() => !!document.querySelector('[data-planche="tableau"] [data-rp-page] .rp-p-tva')), "| le bouton :", await ici("[data-rp-retirer-partie]").textContent());
+await photo("tva-retiree-entier", true);
+await toucher("[data-rp-retirer-partie]", "tableau", "tva-remise");
+console.log("   case TVA sur la page :", await lire(() => !!document.querySelector('[data-planche="tableau"] [data-rp-page] .rp-p-tva')));
+const tvaRang = ".rp-p-tva tr:nth-child(2)";
+const tvaH = await mesure(tvaRang);
+await tirer(".rp-hauteur", 0, 26);
+console.log(`   tva, hauteur : ${tvaH} → ${await mesure(tvaRang)}`);
 await toucher('[data-rp-choisir="totaux"]', "tableau", "totaux-de-nouveau");
 await colonne("Acompte", "feuille-acompte");
 await toucher("[data-rp-ok]", "tableau", "acompte-ferme");
@@ -170,13 +199,14 @@ await photo("choisie-du-doigt");
 // PLACER SUR LA FORME TABLEAU, puis ce que reçoit son client.
 await toucher('button[data-va="placer-tableau"]', "placer-tableau", "placer-tableau");
 await tirer('[data-atlas="placer-page"] [data-atlas="placer-logo"]', -200, 0);
+await tirer(".rp-poignee", -30, 0);
 await toucher('[data-rp-ligne="0"] [data-atlas="bascule-placer-texte"]', "placer-tableau", "tableau-phrase-retiree");
 await toucher('[data-atlas="bascule-placer-fond"]', "placer-tableau", "tableau-filigrane");
 await toucher('button:has-text("Valider le devis")', "devis-b", "devis-b");
 const finale = await lire(() => {
   const p = document.querySelector("[data-rp-page-finale]");
   const logos = [...p.querySelectorAll("img")];
-  return { logo: logos.at(-1)?.style.left, filigrane: logos.length === 2, phrase: !!p.querySelector(".rp-p-phrase"), cadreDOr: !!p.querySelector(".rp-choisie"), lignes: [...p.querySelectorAll(".rp-p-lignes th")].map((t) => t.textContent).join(" | "), largeurs: [...p.querySelectorAll(".rp-p-lignes col")].map((c) => parseInt(c.style.width)).join(" ") };
+  return { logo: logos.at(-1)?.style.left + ", " + logos.at(-1)?.style.width, tva: !!p.querySelector(".rp-p-tva"), filigrane: logos.length === 2, phrase: !!p.querySelector(".rp-p-phrase"), cadreDOr: !!p.querySelector(".rp-choisie"), lignes: [...p.querySelectorAll(".rp-p-lignes th")].map((t) => t.textContent).join(" | "), largeurs: [...p.querySelectorAll(".rp-p-lignes col")].map((c) => parseInt(c.style.width)).join(" ") };
 });
 console.log("   la page finale :", JSON.stringify(finale));
 await photo("devis-b-entier", true);
