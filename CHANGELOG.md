@@ -6,6 +6,10 @@ ajustements de test ne figurent pas ici : `git log` les porte déjà.
 Format : le plus récent en tête.
 
 ---
+## 2026-12-27
+
+- **Planche « Une entreprise à l'étranger »** (sa réponse : *« Je peux avoir des clients d'entreprise à l'étranger, oui. C'est hyper rare, mais ça peut arriver »* ; `docs/lot-planche-entreprise-a-l-etranger.md`) : une entreprise établie hors de France n'a pas de SIRET et relève de l'e-reporting, pas de la facture électronique (BOI-TVA-DECLA-20-30-50-10, § 50). Sur sa vraie fiche, deux places pour le dire. Évite d'exiger un SIRET qui n'existe pas, et de déposer sur la plateforme une facture qu'elle refuserait. Ses choix sur « Ce que vous facturez » et « Les mots du devis » sont notés dans `docs/lot-planche-ce-que-vous-facturez.md`.
+
 ## 2026-12-26
 
 - **Planche « Les prix d'un fournisseur »** (ses demandes du 26 décembre : scanner les étiquettes en pépinière, *« importer un fichier […] prendre une photo, la photothèque ou le PDF »*, changer un prix en touchant sa ligne, en retirer plusieurs, *« rajouter 5, 10, 15 % »* sur tous les prix ; et ses devis reçus qu'on ne pouvait pas enlever ; `docs/lot-planche-prix-du-fournisseur.md`). Sur la vraie fiche figée ; rien dans `src/` : ce qu'elle évite, coder une hausse de prix ou un scan avant qu'il ait choisi comment compter le prix d'une étiquette (A ou B).

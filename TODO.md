@@ -19,10 +19,16 @@ Trié le 26 décembre 2026 (`docs/lot-tri-du-todo.md`) : 410 entrées en sont so
 | `CHANGELOG.md` | deux en-têtes pour le 30 novembre 2026 (lignes 423 et 433) et deux pour le 5 novembre (751 et 770), contre la règle d'un seul par date (`CLAUDE.md` §2) |
 | renvois sans cible | six commentaires de `src/` citent une section que le tri a retirée : `src/app/api/mes-donnees/route.ts:13` (§0, le sujet est `ARCHITECTURE.md` §25), `src/server/import/lire-fichier-tarifs.ts:60` (§0 sexies, §31), `src/app/api/factures/[id]/pdf/route.ts:18` et `src/app/chantiers/[id]/facture/TransmettreLaFacture.tsx:17` et `:32` (§8, §73), `src/app/chantiers/[id]/informations/InformationsClient.tsx:154` (§7, `docs/maquettes/13-le-fil-quatre-couleurs.html`). Leur texte reste lisible (la ligne de tête) ; les repointer au prochain lot qui ouvre ces fichiers : seuls, ces six commentaires font un lot de niveau 3 (`npm run niveau`, mesuré le 26 décembre : « une route d'API » pour `mes-donnees`, « l'argent » pour la facture) |
 
-## ⏳ CE QUE VOUS FACTUREZ, ET LES MOTS DU DEVIS (26 décembre 2026) : PLANCHES PUBLIÉES ; À LUI DE CHOISIR
+## ⏳ UNE ENTREPRISE À L'ÉTRANGER (27 décembre 2026) : PLANCHE PUBLIÉE ; À LUI DE CHOISIR
+
+- Sa réponse : *« Je peux avoir des clients d'entreprise à l'étranger, oui. C'est hyper rare, mais ça peut arriver. »* Sa planche : `appli/soignee/entreprise-a-l-etranger.html`. Le détail : `docs/lot-planche-entreprise-a-l-etranger.md`.
+- À lui : A (une case « À l'étranger » sous les numéros) ou B (deux pastilles sous la civilité).
+- Puis, dans le lot du cadre de facturation : la fiche le retient ; une entreprise à l'étranger n'a ni case SIRET, ni SIRET exigé, ni passage par la plateforme (sans quoi l'annuaire la refuserait faute de SIRET, sur la branche `claude/relaxed-noether-61oz7k`). Son e-reporting, au 1er septembre 2027 : avec la liaison de la plateforme.
+
+## ⏳ CE QUE VOUS FACTUREZ, ET LES MOTS DU DEVIS (26 décembre 2026) : SES CHOIX DU 27 DÉCEMBRE ; À CODER
 
 - Ses planches : `appli/soignee/ce-que-vous-facturez.html` et `appli/soignee/les-mots-du-devis.html`. Le détail : `docs/lot-planche-ce-que-vous-facturez.md`.
-- À lui : « Vous facturez » A ou B ; « Les deux » A ou B ; le papier ; la facture d'entreprise sans SIRET arrêtée dès aujourd'hui ou au 1er septembre 2027 ; les mots du devis.
+- Ses choix du 27 décembre 2026 : « Vous facturez » B ; « Les deux » A ; le papier proposé ; le SIRET d'une entreprise exigé (reste à lui : dès aujourd'hui ou au 1er septembre 2027) ; les mots du devis comme la facture.
 - Puis le lot de code : le réglage, la question sur la facture, le code du cadre de facturation (BT-23) dans la Factur-X, les mentions du papier, et la TVA d'une vente de biens exigible à la livraison.
 
 ## ⏳ UNE PORTE POUR SON HIVERNAGE (26 décembre 2026) : PLANCHE PUBLIÉE ; À LUI DE CHOISIR
