@@ -64,6 +64,8 @@
 <blockquote>Oui fait la planche pour ça</blockquote>
 <p>Puis, devant la variante A, avec sa capture :</p>
 <blockquote>ce que je comprends pas, c'est que là, il y a marqué 3 règlements. Pourquoi il n'y en a que 2? Pourquoi, s'il y a marqué 3 règlements, en haut, tu laisses le montant total et tu listes les 3 règlements qu'il y a eu? Donc, s'il y a eu un règlement à 500 €, bah, tu mets 500 €. Si on a eu un à 100, tu mets 100. Si on a eu un à 44, tu mets 44. Et à côté, tu mets, du coup, le pourcentage de TVA. Je comprends pas pourquoi tu veux pas faire ça.</blockquote>
+<p>Puis, devant la variante C :</p>
+<blockquote>Ok mais maintenant il faut expliquer pq il y a deux tva sur un paiement  Et va vérifier que ça soit vraiment cette méthode là qu'il faut faire je te donne accès à tout les sites que tu veux regarde peux être aussi comment font les autres appli Pask si on fait un accompte a 20 et a la fin l'ensemble de la facture on régule ça peux être plus simple et plus compréhensible pour les utilisateurs</blockquote>
 <h2 id="le-verdict">Le verdict</h2>
 <div class="tablewrap"><table><thead><tr>
 <th>Point</th>
@@ -94,6 +96,21 @@
 <td>le total, puis les 3 règlements, chacun avec son taux</td>
 <td><strong>faisable, avec une limite : sur une facture à deux taux, un règlement paie les deux</strong></td>
 <td>le relevé compte déjà la TVA de chaque règlement (<code>releveTvaCollectee</code>, une ligne par paiement : 529,35 € donne 54,69 €, 500,00 € donne 51,66 €, 44,65 € donne 4,62 €, soit 110,97 €, la TVA de la facture au centime) ; mais chacun est réparti entre 20 % et 5,5 % au prorata (<code>partsDesReglements</code>, <code>src/lib/exigibilite-tva.ts</code>), son « taux » de la ligne vaut 11,52 % (<code>tauxTva</code>), qui n'est pas un taux légal. Ses deux taux s'écrivent donc à côté de chaque règlement ; sur une facture à un seul taux, le taux est unique. C'est la variante C</td>
+</tr>
+<tr>
+<td>expliquer pourquoi un paiement a deux TVA</td>
+<td><strong>fait au toucher, avec les chiffres</strong></td>
+<td>dans C, toucher un règlement d'une facture à deux taux ouvre sous lui « Un règlement paie toute la facture, à proportion de ses taux : 45 % à 20 %, 55 % à 5,5 % », puis sa part à chaque taux (529,35 € : 236,58 € à 20 %, TVA 39,43 € ; 292,77 € à 5,5 %, TVA 15,26 €), calculée par la fonction de l'appli (<code>ventilerParTaux</code>, <code>src/lib/tva-par-taux.ts:235</code>) ; le toucher encore la referme. L'écran montre, il n'explique pas (<code>CLAUDE.md</code> § 3) : la phrase ne vient qu'au geste</td>
+</tr>
+<tr>
+<td>la répartition au prorata est-elle la bonne méthode</td>
+<td><strong>c'est celle du marché et du guide de la facture électronique ; aucun texte officiel ne tranche le partage entre taux</strong></td>
+<td>voir « La méthode, vérifiée » ci-dessous. Confiance : 85 % que la comptable l'attend</td>
+</tr>
+<tr>
+<td>sa méthode : l'acompte à 20 %, la facture de solde régularise</td>
+<td><strong>défendable, jamais en retard d'un euro de TVA, mais pas la norme ; à faire valider par sa comptable</strong></td>
+<td>voir ci-dessous ; dessinée dans la variante D</td>
 </tr>
 <tr>
 <td>une demande d'apparence se dessine d'abord</td>
@@ -140,15 +157,81 @@
 </tr>
 <tr>
 <td></td>
+<td><strong>D</strong>, sa méthode</td>
+<td>les mêmes règlements, payant d'abord la part à 20 % de la facture (480,00 €), puis la suivante : 529,35 € donne 480,00 € à 20 % et 49,35 € à 5,5 % (TVA 82,57 €), puis 500,00 € et 44,65 € tout à 5,5 % (26,07 € et 2,33 €). Calculé pour la planche (<code>lire-les-reglements.mjs</code>, <code>dAbord</code>) : l'appli ne le fait pas. La TVA de la facture, celle de chaque taux et le total du mois sont les mêmes qu'en C</td>
+</tr>
+<tr>
+<td></td>
 <td><strong>C</strong>, sa version</td>
 <td>la ligne porte le total (1 074,00 €, TVA 110,97 €), puis une rangée par règlement : son jour, son montant, ses taux (« 20 % et 5,5 % » sur une facture à deux taux, « 20 % » sur une facture à un taux), sa TVA lue dans le relevé. La planche refuse de se composer si la TVA des règlements ne retombe pas sur celle de la facture</td>
 </tr>
 </tbody></table></div>
-<p>Le total (2 593,00 €, TVA 343,30 €) et « Par taux » ne bougent pas d'un centime dans les six états.</p>
-<h2 id="ce-que-je-recommande--à-part-et-c">Ce que je recommande : à part, et C</h2>
+<p>Le total (2 593,00 €, TVA 343,30 €) et « Par taux » ne bougent pas d'un centime dans les sept états.</p>
+<h2 id="la-méthode-vérifiée-27-décembre-2026">La méthode, vérifiée (27 décembre 2026)</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Source</th>
+<th>Ce qu'elle dit</th>
+<th>Lu</th>
+</tr></thead><tbody>
+<tr>
+<td>BOFiP, rescrit <a href="https://bofip.impots.gouv.fr/bofip/14730-PGP.html/identifiant=BOI-RES-TVA-000213-20251210" target="_blank" rel="noopener">BOI-RES-TVA-000213-20251210</a>, reprenant CJUE BUPA (C-419/02) et CE 24 février 2021 n° 429647</td>
+<td>un acompte n'en est un, pour la TVA, que si « une désignation précise, lors du versement de la somme, des biens ou services auxquels elle se rapporte » est faite. Sa TVA est donc celle des travaux qu'il paie</td>
+<td>oui, la page</td>
+</tr>
+<tr>
+<td>BOFiP <a href="https://bofip.impots.gouv.fr/bofip/13877-PGP.html/identifiant=BOI-TVA-CHAMP-60-30-20230823" target="_blank" rel="noopener">BOI-TVA-CHAMP-60-30-20230823</a> § 10 (déjà cité par la question 15)</td>
+<td>un prix unique pour deux opérations se ventile entre elles pour appliquer à chacune son régime</td>
+<td>oui, la page, plus tôt dans la session</td>
+</tr>
+<tr>
+<td>FNFE-MPE et DGFiP, <a href="https://fnfe-mpe.org/wp-content/uploads/2026/04/Fiche_Flash-Acomptes.pdf" target="_blank" rel="noopener">fiche « Acomptes » de la facture électronique</a> (avril 2026)</td>
+<td>la facture finale « doit prendre en compte » la TVA déjà versée sur l'acompte ; la DGFiP préfère la reprise de l'acompte « à la ligne ». Son exemple n'a qu'un taux : elle ne tranche pas le partage</td>
+<td>oui, le PDF</td>
+</tr>
+<tr>
+<td><a href="https://ma-facture-electronique.org/cas-dusage/acomptes/" target="_blank" rel="noopener">ma-facture-electronique.org, cas d'usage « Acomptes »</a></td>
+<td>« en cas de pluralité de taux, il faut créer autant de lignes d'acompte que de taux, au prorata de chacun » ; un logiciel prêt sait « ventiler un acompte multi-taux au prorata »</td>
+<td>oui, la page</td>
+</tr>
+<tr>
+<td>Altoviz, <a href="https://docs.altoviz.com/fr/reference/calculs/calcul-des-acomptes" target="_blank" rel="noopener">« Calcul des acomptes »</a></td>
+<td>« Son montant est réparti sur les taux du récapitulatif de TVA du devis, au prorata du Total TTC de chaque taux » ; « un acompte de 30 % représente 30 % de chaque taux »</td>
+<td>oui, la page</td>
+</tr>
+<tr>
+<td>Pennylane, <a href="https://help.pennylane.com/fr/articles/817999-comprendre-l-impact-tva-d-une-facture-d-acompte-client" target="_blank" rel="noopener">« Comprendre l'impact TVA d'une facture d'acompte client »</a></td>
+<td>reprend la TVA de l'acompte « au prorata » du montant réconcilié sur chaque facture de situation</td>
+<td>oui, la page</td>
+</tr>
+<tr>
+<td>Sage Batigest, <a href="https://communityhub.sage.com/fr/sage-batigest-connect/f/discussion-generale/271048/gestion-de-la-tva-avec-acompte-et-facture-de-situation" target="_blank" rel="noopener">question d'une utilisatrice</a></td>
+<td>« La TVA est alors calculée au prorata des taux de TVA présents sur le devis, ce qui est correct » ; Batigest connaît aussi un acompte « imputé de façon unique »</td>
+<td>oui, la page ; c'est une utilisatrice, pas l'éditeur</td>
+</tr>
+<tr>
+<td>Compta-Online, <a href="https://www.compta-online.com/facture-acompte-avec-deux-taux-tva-t21710" target="_blank" rel="noopener">forum de 2008</a></td>
+<td>un membre : taxer l'acompte au taux le plus élevé puis régulariser, ou le prorata ; si la grosse part est au taux réduit, « d'abord acquitté à 19,6 % puis le surplus à 5,5 % »</td>
+<td>oui ; un avis, pas une règle</td>
+</tr>
+<tr>
+<td>Evoliz (aide), Sage (base de connaissances)</td>
+<td>selon le moteur de recherche : Evoliz répartit « proportionnellement », Sage préremplit le taux le plus élevé puis régularise</td>
+<td><strong>pas lu</strong> : Evoliz répond 403, la page de Sage se charge depuis un hôte que le réseau refuse</td>
+</tr>
+</tbody></table></div>
+<p><strong>Ce qu'on en tire.</strong> Aucun texte officiel ne dit comment partager un acompte entre deux taux. Le principe officiel est qu'un acompte paie des travaux désignés, à leur taux. Faute de désignation, il paie le devis entier : c'est le prorata, et c'est ce que font Altoviz, Pennylane, Batigest et ce que demande le guide de la facture électronique.</p>
+<p><strong>Sa méthode</strong> revient à désigner d'office la part au taux le plus haut. Elle est défendable si la facture d'acompte le dit, et à trois conditions :</p>
+<ul>
+<li>l'acompte ne dépasse pas la part à ce taux ; au delà, le reste va au taux suivant (c'est le règlement à deux taux de la variante D) ;</li>
+<li>la facture de solde reprend l'acompte à son taux, et prend le reste de chaque taux ;</li>
+<li>elle ne met jamais la TVA en retard : à chaque date, la TVA déclarée est au moins celle du prorata (le taux le plus haut passe en premier).</li>
+</ul>
+<p>Ce qu'elle coûte : un client qui attend 5,5 % lit 20 % sur sa facture d'acompte ; un client professionnel déduit plus tôt ; la comptable voit une autre ventilation que celle du marché. Elle ne fait pas disparaître les deux taux : le règlement qui passe d'une part à l'autre en garde deux.</p>
+<h2 id="ce-que-je-recommande--à-part-c-et-d-posée-à-sa-comptable">Ce que je recommande : à part, C, et D posée à sa comptable</h2>
 <ul>
 <li><strong>À part</strong> : c'est sa demande, et le mot « Acomptes reçus » est celui du dossier comptable ; sa comptable retrouve la même rubrique.</li>
 <li><strong>C</strong> (révisé après sa question du 27 décembre ; je recommandais A) : il pense en règlements, et C les montre tels qu'il les a reçus, chacun avec sa TVA, qu'il retrouve sur sa banque ; le total en tête en est la somme. La limite : sur une facture à deux taux, la TVA d'un règlement mêle ses deux taux, et ne se refait pas de tête ; la part de chaque taux, celle de la déclaration, reste dans « Par taux ». A dit cette part facture par facture ; B met deux séries de chiffres côte à côte. Confiance : 70 %.</li>
+<li><strong>D</strong> : seulement si sa comptable l'accepte (la question 15 de <code>appli/soignee/questions-au-comptable.html</code> porte déjà « tout au taux le plus haut » ; sa variante exacte, dans la limite de la part et reprise au solde, y irait sur son accord). Elle deviendrait alors un réglage, le prorata restant le défaut (<code>CLAUDE.md</code> § 3 : une règle qui dépend de la situation devient un réglage).</li>
 </ul>
 <h2 id="ce-que-le-code-devra-trancher-le-lot-suivant-sur-son-choix">Ce que le code devra trancher (le lot suivant, sur son choix)</h2>
 <ul>
@@ -164,7 +247,7 @@
 <h2 id="les-contrôles">Les contrôles</h2>
 <ul>
 <li><code>npm run niveau</code> : niveau 1 (planche, documents).</li>
-<li>Parcours à 390 px (<code>scripts/planche-figee/parcourir.mjs</code>) : 6 états, largeur 390, gestes sans mot ni réponse : 0, erreurs : aucune ; chaque état photographié en entier.</li>
+<li>Parcours à 390 px (<code>scripts/planche-figee/parcourir.mjs</code>) : 7 états et le détail d'un règlement ouvert dans C et D, largeur 390, gestes sans mot ni réponse : 0, erreurs : aucune ; chaque état photographié en entier.</li>
 <li><code>npm run verifier:memoire</code>, <code>scripts/test-todo-sans-titre-menteur.ts</code>, le garde des tirets sur les lignes ajoutées : voir la livraison.</li>
 </ul>
 <h2 id="ce-qui-reste-ouvert-et-qui-le-tranche">Ce qui reste ouvert, et qui le tranche</h2>
@@ -177,8 +260,12 @@
 <td>lui</td>
 </tr>
 <tr>
-<td>une facture à deux taux : aujourd'hui, A, B ou C</td>
+<td>une facture à deux taux : aujourd'hui, A, B, C ou D</td>
 <td>lui</td>
+</tr>
+<tr>
+<td>sa méthode D, l'acompte d'abord au taux le plus haut</td>
+<td>sa comptable, par la question 15</td>
 </tr>
 <tr>
 <td>la part d'un acompte à chaque taux (prorata ou un seul taux)</td>
