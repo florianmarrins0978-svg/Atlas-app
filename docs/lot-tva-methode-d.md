@@ -160,6 +160,15 @@ rapport.
 - Écrans regardés : Mon entreprise (les deux réglages, les mots de la planche),
   TVA collectée (Garnier, ses trois règlements et leurs taux, la phrase au
   toucher ; Lambert sous « Acomptes reçus »), TVA déductible (le gras).
+- Après la fusion de `main` (`89f012e81`, dont la 0265 qui fige le nom de
+  l'émetteur sur la facture d'acompte, à côté de la ligne qui nomme sa part) :
+  `tsc` 0 erreur ; `test-methode-des-taux`, `test-facture-d-acompte-db`,
+  `test-methode-des-taux-db`, `test-migration-0268-base-habitee`,
+  `test-migration-0267-base-habitee`, `test-tva-d-un-acompte-db`,
+  `test-pas-de-doublon`, `test-pas-de-code-mort`, `test-couches` : 9 sur 9 ;
+  navigateur `test-facture-d-acompte-e2e`,
+  `test-factures-d-acompte-chez-la-comptable-e2e`, `test-methode-des-taux-e2e` :
+  3 sur 3.
 - `npm run niveau` : niveau 3 (la TVA), qui exige
   `npm run verifier:avant-livraison`, sur son « oui ».
 
