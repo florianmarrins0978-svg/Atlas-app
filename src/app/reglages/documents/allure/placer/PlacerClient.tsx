@@ -23,6 +23,8 @@ import {
   grandirFond,
   grandirTete,
   grandirTexte,
+  hautDesTextesDuBas,
+  HAUT_DU_PIED_DE_PAGE,
   HAUTEUR_PAGE,
   LARGEUR_PAGE,
   MARGE_PAGE,
@@ -33,7 +35,9 @@ import {
   placesAEcrire,
   regleDeLEnTete,
   restylerTexte,
+  estSousLesLignes,
   STYLE_DU_TEXTE_DU_JOUR,
+  TEXTES_AU_PLUS,
   texteDuDocument,
   texteNeuf,
   tourner,
@@ -54,7 +58,16 @@ import { motDeValider, type AlluresMontrees, type DocumentHabille } from "@/lib/
 import BarreEnregistrer from "@/components/atlas/BarreEnregistrer";
 import RailDeChoix from "@/components/atlas/RailDeChoix";
 import { changerFondAction, fondSurMonLogoAction, placerLogoAction, validerLesAlluresAction, type EtatDesAllures } from "../../actions";
-import { composerALEcran, fichierDuTexte, quandPret, TexteDessine, useFichierPret, useTexteALEcran, type FichiersDuDocument } from "../../texte-encadre";
+import {
+  composerALEcran,
+  fichierDuTexte,
+  pileDuFichier,
+  quandPret,
+  TexteDessine,
+  useFichiersPrets,
+  useTextesALEcran,
+  type FichiersDuDocument,
+} from "../../texte-encadre";
 import OutilsDuTexte from "./OutilsDuTexte";
 
 /**
@@ -86,8 +99,6 @@ import OutilsDuTexte from "./OutilsDuTexte";
 const SEUIL_DU_GLISSER = 6;
 /** La toile : trois pixels par point, nette sur un téléphone. */
 const DEFINITION = 3;
-/** Le numéro de page vit sous cette ligne : il ne bouge jamais. */
-const HAUT_DU_PIED = HAUTEUR_PAGE - 50;
 /**
  * Ce que le doigt parcourt, en pixels, pour aller du texte droit à l'arc le
  * plus fort ; près du droit, l'arc s'y aimante (la planche).
@@ -97,9 +108,16 @@ const AIMANT_DE_L_ARC = 4;
 
 /** Le sien, parmi ses logos : celui sans ligne dans `logos_documents`. */
 const SIEN = "sien";
-/** Ce que le doigt peut prendre en plus des logos (dont les clés sont des identifiants). */
+/**
+ * Ce que le doigt peut prendre en plus des logos (dont les clés sont des
+ * identifiants) : chaque texte, par son rang (`texte:0`), et le fond. `TEXTE`
+ * seul est l'option du rail, qui mène au texte choisi.
+ */
 const TEXTE = "texte";
 const FOND = "fond";
+const cleDuTexte = (i: number) => `${TEXTE}:${i}`;
+/** Le rang du texte que désigne `quoi`, ou -1 : ce n'est pas un texte. */
+const rangDuTexte = (quoi: string) => (quoi.startsWith(`${TEXTE}:`) ? Number(quoi.slice(TEXTE.length + 1)) : -1);
 
 type Morceau = { url: string };
 type Papier = {
@@ -186,8 +204,8 @@ async function chargerLePapier(quoi: DocumentHabille): Promise<Papier | { refus:
   return {
     gauche: couper(toile, 0, 0, colonne, coupe),
     droite: couper(toile, colonne, 0, LARGEUR_PAGE, coupe),
-    corps: couper(toile, 0, coupe, LARGEUR_PAGE, HAUT_DU_PIED),
-    pied: couper(toile, 0, HAUT_DU_PIED, LARGEUR_PAGE, HAUTEUR_PAGE),
+    corps: couper(toile, 0, coupe, LARGEUR_PAGE, HAUT_DU_PIED_DE_PAGE),
+    pied: couper(toile, 0, HAUT_DU_PIED_DE_PAGE, LARGEUR_PAGE, HAUTEUR_PAGE),
     enTete,
     fond,
     services: services && { url: services.image, largeur: services.largeur, hauteur: services.hauteur },
@@ -247,14 +265,14 @@ function posesDeDepart(
 function versLesPlaces(
   poses: Record<string, PlaceDuLogo>,
   fond: PlaceDuFond | null,
-  texte: PlaceDuTexte | null
+  textes: PlaceDuTexte[]
 ): PlacesDuPapier | null {
   const { [SIEN]: tete, ...autres } = poses;
   const places: PlacesDuPapier = {
     ...(tete ? { tete } : {}),
     ...(Object.keys(autres).length > 0 ? { autres } : {}),
     ...(fond ? { fond } : {}),
-    ...(texte ? { texte } : {}),
+    ...(textes.length > 0 ? { textes } : {}),
   };
   return Object.keys(places).length > 0 ? places : null;
 }
@@ -275,9 +293,10 @@ const PAGES_DU_FOND: Record<DocumentHabille, readonly [GenreDePage, string][]> =
   facture: [["document", "Sur la facture"]],
 };
 
-/** Le premier allumé, dans l'ordre de la planche : ses logos, le texte, le fond. */
-function premierAllume(logos: string[], texte: boolean, fond: boolean): string | null {
-  return logos[0] ?? (texte ? TEXTE : fond ? FOND : null);
+/** Le premier allumé, dans l'ordre de la planche : ses logos, ses textes, le fond. */
+function premierAllume(logos: string[], textes: PlaceDuTexte[] | undefined, fond: boolean): string | null {
+  const texte = (textes ?? []).findIndex((t) => t.visible);
+  return logos[0] ?? (texte >= 0 ? cleDuTexte(texte) : fond ? FOND : null);
 }
 
 /** Le curseur de visibilité d'un logo ou du fond, celui de la planche. */
@@ -331,14 +350,16 @@ export default function PlacerClient({
   // Sans logo, il n'y a rien à lire : les places existent tout de suite.
   const [poses, setPoses] = useState<Record<string, PlaceDuLogo> | null>(logos.length === 0 ? {} : null);
   const [fond, setFond] = useState<PlaceDuFond | null>(placesInitiales?.fond ?? null);
-  const [texte, setTexte] = useState<PlaceDuTexte | null>(placesInitiales?.texte ?? null);
+  const [textes, setTextes] = useState<PlaceDuTexte[]>(placesInitiales?.textes ?? []);
   const [fondCle, setFondCle] = useState<string | null>(fondInitial);
   /** La taille de l'image du fond, rangée avec l'adresse qui l'a donnée. */
   const [tailleDuFond, setTailleDuFond] = useState<{ src: string; taille: TailleImage | null } | null>(null);
-  /** Ce que le doigt déplace : un logo, le texte ou le fond (sa planche). */
+  /** Ce que le doigt déplace : un logo, un texte ou le fond (sa planche). */
   const [choisi, setChoisi] = useState<string>(
-    () => premierAllume([], !!placesInitiales?.texte?.visible, !!placesInitiales?.fond?.visible) ?? SIEN
+    () => premierAllume([], placesInitiales?.textes, !!placesInitiales?.fond?.visible) ?? SIEN
   );
+  /** Le dernier texte pris : l'option « Le texte » du rail y ramène. */
+  const [texteRetenu, setTexteRetenu] = useState(() => Math.max(0, rangDuTexte(choisi)));
   /** « Arquer » enfoncé : le doigt sur la page courbe le texte au lieu de le déplacer. */
   const [arquer, setArquer] = useState(false);
   const [k, setK] = useState(0);
@@ -374,11 +395,10 @@ export default function PlacerClient({
   const tailleFond = tailleDuFond && tailleDuFond.src === srcDuFond ? tailleDuFond.taille : null;
   const rapportFond = tailleFond ? tailleFond.largeur / tailleFond.hauteur : null;
 
-  // Le texte se mesure lettre par lettre, dans la police même du PDF : il se
-  // recompose quand elle arrive.
-  const fichierDuTexteDuJour = fichierDuTexte(STYLE_DU_TEXTE_DU_JOUR, typographie);
-  useFichierPret(fichierDuTexteDuJour);
-  const ecrit = useTexteALEcran(texte, typographie);
+  // Ses textes se mesurent lettre par lettre, dans la police même du PDF : ils
+  // se recomposent quand elle arrive. Celle d'un texte neuf se charge d'avance.
+  useFichiersPrets([fichierDuTexte(STYLE_DU_TEXTE_DU_JOUR, typographie)]);
+  const ecrits = useTextesALEcran(textes, typographie);
   const mesureDe = (style: StyleDuTexte) => composerALEcran(style, typographie).compose.mesure;
 
   const rapportDe = (c: string) => {
@@ -390,13 +410,20 @@ export default function PlacerClient({
   const montres = logos.flatMap((l, rang) => (tailles[cleDe(l)] && poses?.[cleDe(l)] ? [{ ...l, c: cleDe(l), rang }] : []));
   const logosAllumes = montres.filter((l) => poses?.[l.c]?.visible);
   const plusieurs = logos.length > 1;
-  const texteForme: Forme | null = texte?.visible && ecrit ? boiteDuTexte(texte, ecrit.compose.mesure) : null;
+  const formesDesTextes: (Forme | null)[] = textes.map((t, i) => {
+    const ecrit = ecrits?.[i];
+    return t.visible && ecrit ? boiteDuTexte(t, ecrit.compose.mesure) : null;
+  });
+  const textesAllumes = textes.flatMap((_, i) => (formesDesTextes[i] ? [cleDuTexte(i)] : []));
   const fondForme: Forme | null = fond?.visible && rapportFond ? { ...fond, h: fond.w / rapportFond } : null;
-  /** Ce qui est sur la page, dans l'ordre du rail : ses logos, le texte, le fond. */
-  const allumes = [...logosAllumes.map((l) => l.c), ...(texteForme ? [TEXTE] : []), ...(fondForme ? [FOND] : [])];
-  const arquerActif = arquer && choisi === TEXTE && !!texte?.visible;
+  /** Ce qui est sur la page, dans l'ordre de la planche : ses logos, ses textes, le fond. */
+  const allumes = [...logosAllumes.map((l) => l.c), ...textesAllumes, ...(fondForme ? [FOND] : [])];
+  /** Le rang du texte choisi, ou -1. */
+  const rangChoisi = rangDuTexte(choisi);
+  const texteChoisi = rangChoisi >= 0 ? (textes[rangChoisi] ?? null) : null;
+  const arquerActif = arquer && !!texteChoisi?.visible;
   const nomDe = (quoi: string) => {
-    if (quoi === TEXTE) return "le texte";
+    if (rangDuTexte(quoi) >= 0) return textes.length > 1 ? `le texte ${rangDuTexte(quoi) + 1}` : "le texte";
     if (quoi === FOND) return "le fond";
     const rang = logos.findIndex((l) => cleDe(l) === quoi);
     return plusieurs ? `le logo ${Math.max(0, rang) + 1}` : "le logo";
@@ -434,7 +461,7 @@ export default function PlacerClient({
         setPoses(depart);
         // Le doigt prend d'abord le premier posé sur la page.
         const allumesAuDepart = logos.map(cleDe).filter((c) => t[c] && depart[c]?.visible);
-        setChoisi(premierAllume(allumesAuDepart, !!placesInitiales?.texte?.visible, !!placesInitiales?.fond?.visible) ?? SIEN);
+        setChoisi(premierAllume(allumesAuDepart, placesInitiales?.textes, !!placesInitiales?.fond?.visible) ?? SIEN);
       }
     );
     return () => {
@@ -476,7 +503,7 @@ export default function PlacerClient({
   // d'une pause dans ce qu'il écrit.
   useEffect(() => {
     if (!poses || gesteEnCours || !touche.current) return;
-    const envoyer = () => placerLogoAction(document, placesAEcrire(versLesPlaces(poses, fond, texte), tailleDuSien));
+    const envoyer = () => placerLogoAction(document, placesAEcrire(versLesPlaces(poses, fond, textes), tailleDuSien));
     enAttente.current = envoyer;
     const minuterie = window.setTimeout(() => {
       // « Valider » l'a déjà emportée.
@@ -485,7 +512,7 @@ export default function PlacerClient({
       demarrer(async () => void suivre(await envoyer()));
     }, 300);
     return () => window.clearTimeout(minuterie);
-  }, [document, poses, fond, texte, gesteEnCours, tailleDuSien, suivre]);
+  }, [document, poses, fond, textes, gesteEnCours, tailleDuSien, suivre]);
 
   const valider = () => {
     setEchec(null);
@@ -507,15 +534,20 @@ export default function PlacerClient({
     touche.current = true;
     setFond(v);
   };
-  const poserTexte = (v: PlaceDuTexte) => {
+  const poserTexte = (i: number, v: PlaceDuTexte) => {
     touche.current = true;
-    setTexte(v);
+    setTextes((avant) => avant.map((t, j) => (j === i ? v : t)));
   };
 
-  /** Un autre choix relâche « Arquer » : l'arc n'appartient qu'au texte. */
+  /**
+   * Un autre choix relâche « Arquer » : l'arc n'appartient qu'au texte qu'il
+   * courbait. L'option « Le texte » du rail mène au dernier texte pris.
+   */
   const choisir = (quoi: string) => {
-    setChoisi(quoi);
-    if (quoi !== TEXTE) setArquer(false);
+    const voulu = quoi === TEXTE ? cleDuTexte(textes[texteRetenu]?.visible ? texteRetenu : Math.max(0, textes.findIndex((t) => t.visible))) : quoi;
+    if (voulu !== choisi) setArquer(false);
+    setChoisi(voulu);
+    if (rangDuTexte(voulu) >= 0) setTexteRetenu(rangDuTexte(voulu));
   };
 
   /** Allumé, il est pris sous le doigt ; éteint, le doigt passe à ce qui reste. */
@@ -535,38 +567,49 @@ export default function PlacerClient({
    * **Ce qui change l'écrit garde son ancre** (`restylerTexte`) : le bord qu'il
    * suit, ou le milieu pour l'arc. Mesuré des deux côtés dans la même police.
    */
-  const restyler = (change: Partial<StyleDuTexte>, ancrage?: Alignement | "milieu") => {
+  const restyler = (i: number, change: Partial<StyleDuTexte>, ancrage?: Alignement | "milieu") => {
     touche.current = true;
-    setTexte((r0) => {
-      if (!r0) return r0;
-      const r1 = { ...r0, ...change };
-      return restylerTexte(r0, mesureDe(r0), r1, mesureDe(r1), ancrage ?? r0.aligne);
-    });
+    setTextes((avant) =>
+      avant.map((r0, j) => {
+        if (j !== i) return r0;
+        const r1 = { ...r0, ...change };
+        return restylerTexte(r0, mesureDe(r0), r1, mesureDe(r1), ancrage ?? r0.aligne);
+      })
+    );
   };
 
   /**
    * Ce qu'il change aux outils. Une autre police se mesure UNE FOIS ARRIVÉE :
    * mesurée sur celle de secours, la boîte sauterait quand elle arrive.
    */
-  const ecrire = (change: Partial<StyleDuTexte>) => {
-    choisir(TEXTE);
+  const ecrire = (i: number, change: Partial<StyleDuTexte>) => {
+    choisir(cleDuTexte(i));
+    const texte = textes[i];
     if (!texte) return;
     const fichier = fichierDuTexte({ ...texte, ...change }, typographie);
-    if (fichier === fichierDuTexte(texte, typographie)) restyler(change);
-    else void quandPret(fichier).then(() => restyler(change));
+    if (fichier === fichierDuTexte(texte, typographie)) restyler(i, change);
+    else void quandPret(fichier).then(() => restyler(i, change));
   };
 
-  const basculerTexte = (visible: boolean) => {
-    if (texte) poserTexte({ ...texte, visible });
-    else if (visible) {
-      // Sa première place : à droite du premier logo posé, à mi-hauteur de lui.
-      const premier = logosAllumes[0];
-      const p = premier ? poses?.[premier.c] : null;
-      const boiteDuPremier = premier && p ? boite({ ...p, h: p.w / rapportDe(premier.c) }) : null;
-      poserTexte({ ...texteNeuf(STYLE_DU_TEXTE_DU_JOUR, mesureDe(STYLE_DU_TEXTE_DU_JOUR), boiteDuPremier), visible: true });
-    }
-    if (!visible) setArquer(false);
-    apresLaBascule(TEXTE, visible);
+  /** Garder ou retirer : la ligne reste, pour le remettre (sa règle : *« pouvoir faire marche arrière à chaque fois »*). */
+  const basculerTexte = (i: number, visible: boolean) => {
+    const texte = textes[i];
+    if (!texte) return;
+    poserTexte(i, { ...texte, visible });
+    if (!visible && rangChoisi === i) setArquer(false);
+    apresLaBascule(cleDuTexte(i), visible);
+  };
+
+  /** Sa première place : à droite du premier logo posé, à mi-hauteur de lui, sous les textes déjà posés. */
+  const ajouterTexte = () => {
+    if (textes.length >= TEXTES_AU_PLUS) return;
+    const premier = logosAllumes[0];
+    const p = premier ? poses?.[premier.c] : null;
+    const boiteDuPremier = premier && p ? boite({ ...p, h: p.w / rapportDe(premier.c) }) : null;
+    const neuf = { ...texteNeuf(STYLE_DU_TEXTE_DU_JOUR, mesureDe(STYLE_DU_TEXTE_DU_JOUR), boiteDuPremier, textes.length), visible: true };
+    touche.current = true;
+    setTextes((avant) => [...avant, neuf]);
+    choisir(cleDuTexte(textes.length));
   };
 
   const basculerFond = (visible: boolean) => {
@@ -598,7 +641,7 @@ export default function PlacerClient({
       neuves[c] = c === SIEN && tailleDuSien ? placeDuJour(tailleDuSien.largeur, tailleDuSien.hauteur) : { ...p, visible: c === SIEN };
     }
     setPoses(neuves);
-    if (texte) setTexte({ ...texte, visible: false });
+    setTextes((avant) => avant.map((t) => ({ ...t, visible: false })));
     if (fond) setFond({ ...fond, visible: false });
     choisir(SIEN);
     setAideVue(true);
@@ -612,20 +655,23 @@ export default function PlacerClient({
 
   /** Ce que le doigt sait faire de ce qui est sur la page, depuis sa place de maintenant. */
   const maniere = (quoi: string): Maniere | null => {
-    if (quoi === TEXTE) {
-      if (!texte || !texteForme || !ecrit) return null;
-      const r0 = texte;
+    const i = rangDuTexte(quoi);
+    if (i >= 0) {
+      const r0 = textes[i];
+      const forme = formesDesTextes[i];
+      const ecrit = ecrits?.[i];
+      if (!r0 || !forme || !ecrit) return null;
       const u = ecrit.compose.mesure;
       return {
-        forme: texteForme,
+        forme,
         rapport: u.w / u.h,
         glisser: (dx, dy, seuil) => {
           const a = aimanterTexte(bornerTexte({ ...r0, x: r0.x + dx, t: r0.t + dy }, u), u, seuil);
-          poserTexte(bornerTexte(a.place, u));
+          poserTexte(i, bornerTexte(a.place, u));
           return a.guides;
         },
-        grandir: (voulue, pince, angle) => poserTexte(grandirTexte({ ...r0, a: angle }, u, voulue, pince)),
-        tourner: (angle) => poserTexte(bornerTexte({ ...r0, a: angle }, u)),
+        grandir: (voulue, pince, angle) => poserTexte(i, grandirTexte({ ...r0, a: angle }, u, voulue, pince)),
+        tourner: (angle) => poserTexte(i, bornerTexte({ ...r0, a: angle }, u)),
       };
     }
     if (quoi === FOND) {
@@ -661,14 +707,17 @@ export default function PlacerClient({
   };
 
   /**
-   * Ce qui est sous le doigt : le texte, puis les logos du dernier posé au
-   * premier (ils sont dessus), ce que le doigt couvre vraiment avant ce qu'il
-   * frôle, puis le fond. Un logo ou le texte se touchent sur 44 pixels au
-   * moins ; le fond, qui est dessous, seulement là où il est.
+   * Ce qui est sous le doigt : ses textes, du dernier posé au premier, puis
+   * les logos de même (ils sont dessus), ce que le doigt couvre vraiment avant
+   * ce qu'il frôle, puis le fond. Un logo ou un texte se touchent sur 44
+   * pixels au moins ; le fond, qui est dessous, seulement là où il est.
    */
   const sousLeDoigt = (x: number, y: number): string | null => {
     const dessus: { quoi: string; r: Forme }[] = [
-      ...(texteForme ? [{ quoi: TEXTE, r: texteForme }] : []),
+      ...textes.flatMap((_, i) => {
+        const r = formesDesTextes[i];
+        return r ? [{ quoi: cleDuTexte(i), r }] : [];
+      }).reverse(),
       ...[...logosAllumes].reverse().map((l) => {
         const p = poses![l.c];
         return { quoi: l.c, r: { ...p, h: p.w / rapportDe(l.c) } };
@@ -690,7 +739,7 @@ export default function PlacerClient({
     const m = milieuDesDoigts();
     g.x = m.x;
     g.y = m.y;
-    g.a0 = texte?.arc ?? 0;
+    g.a0 = texteChoisi?.arc ?? 0;
   };
 
   const surLaPage = (ev: PointerEvent<HTMLDivElement>) => {
@@ -700,9 +749,9 @@ export default function PlacerClient({
     if (arquerActif && g?.sorte === "arquer") {
       repartirDeLArc(g);
       g.glisse = true;
-    } else if (arquerActif && texte && doigts.current.size === 1) {
+    } else if (arquerActif && texteChoisi && doigts.current.size === 1) {
       const { x, y } = pointDeLaPage(ev);
-      geste.current = { sorte: "arquer", x: ev.clientX, y: ev.clientY, a0: texte.arc, glisse: false, touche: sousLeDoigt(x, y) };
+      geste.current = { sorte: "arquer", x: ev.clientX, y: ev.clientY, a0: texteChoisi.arc, glisse: false, touche: sousLeDoigt(x, y) };
     } else {
       const m = maniere(choisi);
       if (!m) {
@@ -751,7 +800,7 @@ export default function PlacerClient({
       setPastille("arc");
       let v = Math.round(borne(g.a0 - ((m.y - g.y) * 100) / COURSE_DE_L_ARC, -100, 100));
       if (Math.abs(v) <= AIMANT_DE_L_ARC) v = 0;
-      if (texte && v !== texte.arc) restyler({ arc: v }, "milieu");
+      if (texteChoisi && v !== texteChoisi.arc) restyler(rangChoisi, { arc: v }, "milieu");
     } else if (g.sorte === "pincer" && doigts.current.size >= 2) {
       const [a, b] = [...doigts.current.values()];
       // Les deux doigts qui pivotent le font tourner d'autant.
@@ -805,8 +854,8 @@ export default function PlacerClient({
     if (!m) return;
     const pas = ev.shiftKey ? 10 : 2;
     const fleches: Record<string, [number, number]> = { ArrowLeft: [-pas, 0], ArrowRight: [pas, 0], ArrowUp: [0, -pas], ArrowDown: [0, pas] };
-    if (arquerActif && quoi === TEXTE && texte && (ev.key === "ArrowUp" || ev.key === "ArrowDown")) {
-      restyler({ arc: borne(texte.arc + (ev.key === "ArrowUp" ? 5 : -5), -100, 100) }, "milieu");
+    if (arquerActif && quoi === choisi && texteChoisi && (ev.key === "ArrowUp" || ev.key === "ArrowDown")) {
+      restyler(rangChoisi, { arc: borne(texteChoisi.arc + (ev.key === "ArrowUp" ? 5 : -5), -100, 100) }, "milieu");
     } else if (fleches[ev.key]) m.glisser(fleches[ev.key][0], fleches[ev.key][1], 0);
     else if (ev.key === "+" || ev.key === "=") m.grandir(m.forme.w * 1.06, false, m.forme.a);
     else if (ev.key === "-") m.grandir(m.forme.w / 1.06, false, m.forme.a);
@@ -828,7 +877,6 @@ export default function PlacerClient({
     const enfonce = !arquerActif;
     setArquer(enfonce);
     if (!enfonce) return;
-    setChoisi(TEXTE);
     setAideVue(true);
     const doux = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     pageRef.current?.scrollIntoView({ behavior: doux ? "smooth" : "auto", block: "start" });
@@ -840,9 +888,15 @@ export default function PlacerClient({
     const p = poses![l.c];
     return { ...l, posee: { ...p, h: p.w / rapportDe(l.c) } };
   });
-  // Le texte pousse l'en-tête s'il est écrit, comme sur le papier ; vide, il
-  // ne s'y pose pas.
-  const texteDuPapier = texte && ecrit && !ecrit.vide ? texteDuDocument(texte, ecrit.compose.mesure) : null;
+  // Ses textes, comme sur le papier : écrits, ceux du haut poussent l'en-tête,
+  // et le corps s'arrête au-dessus de ceux d'en bas ; vide, un texte ne se
+  // pose pas.
+  const boitesDuPapier = textes.flatMap((t, i) => {
+    const ecrit = ecrits?.[i];
+    const pose = ecrit && !ecrit.vide ? texteDuDocument(t, ecrit.compose.mesure) : null;
+    return pose ? [boite(pose)] : [];
+  });
+  const hautDuBas = hautDesTextesDuBas(boitesDuPapier);
   // Le logo des services suit les siens, et pousse l'en-tête avec eux : la
   // place et l'ordre de `document-commun.ts`.
   const services = pret?.services
@@ -853,7 +907,7 @@ export default function PlacerClient({
     : null;
   const regle = pret
     ? regleDeLEnTete(
-        [...posees.map((l) => boite(l.posee)), ...(services ? [services] : []), ...(texteDuPapier ? [boite(texteDuPapier)] : [])],
+        [...posees.map((l) => boite(l.posee)), ...(services ? [services] : []), ...boitesDuPapier.filter((b) => !estSousLesLignes(b))],
         pret.enTete.gauche,
         pret.enTete.droite
       )
@@ -862,11 +916,12 @@ export default function PlacerClient({
   const colonne = pret ? pret.enTete.droite.x0 - 4 : 0;
   const dCorps = pret && regle ? regle.bas + 8 - pret.enTete.trait : 0;
   const hautDuCorps = coupe + dCorps;
-  const formeDuChoisi = choisi === TEXTE ? texteForme : choisi === FOND ? fondForme : (posees.find((l) => l.c === choisi)?.posee ?? null);
+  const formeDuChoisi =
+    rangChoisi >= 0 ? (formesDesTextes[rangChoisi] ?? null) : choisi === FOND ? fondForme : (posees.find((l) => l.c === choisi)?.posee ?? null);
   const coin = formeDuChoisi && k && !arquerActif ? coinVisible(formeDuChoisi, 10 / k) : null;
   const boiteDeLaPastille = formeDuChoisi && pastille && k ? boite(formeDuChoisi) : null;
   const pastilleDessous = boiteDeLaPastille ? boiteDeLaPastille.t - 6 / k < 30 / k : false;
-  const placesDeLEcran = poses ? versLesPlaces(poses, fond, texte) : null;
+  const placesDeLEcran = poses ? versLesPlaces(poses, fond, textes) : null;
   const remettable = poses
     ? !commeAujourdhui(
         tailleDuSien ? placesDeLEcran : placesDeLEcran && { ...placesDeLEcran, tete: undefined },
@@ -884,6 +939,8 @@ export default function PlacerClient({
       : "";
 
   const rang = (premier: boolean): CSSProperties | undefined => (premier ? undefined : { boxShadow: `inset 0 1px 0 ${colors.lineSoft}` });
+  /** Le rail : ses logos, « Le texte » pour tous ses textes (les lignes dessous choisissent lequel), le fond. */
+  const auRail = [...logosAllumes.map((l) => l.c), ...(textesAllumes.length > 0 ? [TEXTE] : []), ...(fondForme ? [FOND] : [])];
 
   return (
     <div className={aValider.length > 0 || validation ? "pb-40" : "pb-10"}>
@@ -891,12 +948,12 @@ export default function PlacerClient({
       {/* Le rail de `ChoixCivilite` : il ne montre que ce qui est sur la page,
           dès qu'il y en a deux. À plusieurs, chaque logo par sa vignette (sa
           planche). */}
-      {allumes.length >= 2 && (
+      {auRail.length >= 2 && (
         <RailDeChoix
           libelle="Ce que le doigt déplace"
           repere="placer-choix"
           className="mx-4 mb-2.5 mt-0.5"
-          options={allumes.map((quoi) => {
+          options={auRail.map((quoi) => {
             const logo = logosAllumes.find((l) => l.c === quoi);
             return {
               valeur: quoi,
@@ -910,7 +967,7 @@ export default function PlacerClient({
                 ),
             };
           })}
-          valeur={choisi}
+          valeur={rangChoisi >= 0 ? TEXTE : choisi}
           onChoix={choisir}
         />
       )}
@@ -967,11 +1024,15 @@ export default function PlacerClient({
                 Next n'a pas à réécrire, et son logo derrière sa session. */}
             <img alt="" src={pret.gauche.url} draggable={false} className="pointer-events-none max-w-none" style={aLEchelle(0, regle.dG, colonne, coupe, k)} />
             <img alt="" src={pret.droite.url} draggable={false} className="pointer-events-none max-w-none" style={aLEchelle(colonne, regle.dD, LARGEUR_PAGE - colonne, coupe, k)} />
-            {/* Au-delà du numéro de page, le corps passerait sur la page suivante. */}
-            <div className="pointer-events-none overflow-hidden" style={aLEchelle(0, hautDuCorps, LARGEUR_PAGE, Math.max(0, HAUT_DU_PIED - 6 - hautDuCorps), k)}>
-              <img alt="" src={pret.corps.url} draggable={false} className="block max-w-none" style={{ width: LARGEUR_PAGE * k, height: (HAUT_DU_PIED - coupe) * k }} />
+            {/* Au-delà du numéro de page, ou d'un texte posé sous les lignes, le
+                corps passerait sur la page suivante. */}
+            <div
+              className="pointer-events-none overflow-hidden"
+              style={aLEchelle(0, hautDuCorps, LARGEUR_PAGE, Math.max(0, Math.min(HAUT_DU_PIED_DE_PAGE - 6, hautDuBas ?? Infinity) - hautDuCorps), k)}
+            >
+              <img alt="" src={pret.corps.url} draggable={false} className="block max-w-none" style={{ width: LARGEUR_PAGE * k, height: (HAUT_DU_PIED_DE_PAGE - coupe) * k }} />
             </div>
-            <img alt="" src={pret.pied.url} draggable={false} className="pointer-events-none max-w-none" style={aLEchelle(0, HAUT_DU_PIED, LARGEUR_PAGE, HAUTEUR_PAGE - HAUT_DU_PIED, k)} />
+            <img alt="" src={pret.pied.url} draggable={false} className="pointer-events-none max-w-none" style={aLEchelle(0, HAUT_DU_PIED_DE_PAGE, LARGEUR_PAGE, HAUTEUR_PAGE - HAUT_DU_PIED_DE_PAGE, k)} />
           </>
         )}
 
@@ -1010,26 +1071,33 @@ export default function PlacerClient({
           />
         )}
 
-        {/* Le texte, sur les logos : la boîte même que le PDF mesure. Vide, il
-            montre « Votre texte », pâli, de quoi le prendre du doigt. */}
-        {texteForme && ecrit && texte && k > 0 && (
-          <div
-            data-atlas="placer-texte"
-            tabIndex={0}
-            role="button"
-            aria-label="Le texte"
-            onKeyDown={(ev) => auClavier(TEXTE, ev)}
-            className="cursor-grab outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[3px]"
-            style={{
-              ...aLEchelle(texteForme.x, texteForme.t, texteForme.w, texteForme.h, k),
-              transform: texteForme.a ? `rotate(${texteForme.a}deg)` : undefined,
-              outlineColor: colors.or,
-              touchAction: "none",
-            }}
-          >
-            <TexteDessine style={texte} ecrit={ecrit} />
-          </div>
-        )}
+        {/* Ses textes, sur les logos : la boîte même que le PDF mesure. Vide, un
+            texte montre « Votre texte », pâli, de quoi le prendre du doigt. */}
+        {k > 0 &&
+          textes.map((t, i) => {
+            const forme = formesDesTextes[i];
+            const ecrit = ecrits?.[i];
+            if (!forme || !ecrit) return null;
+            return (
+              <div
+                key={i}
+                data-atlas={i === 0 ? "placer-texte" : `placer-texte-${i + 1}`}
+                tabIndex={0}
+                role="button"
+                aria-label={textes.length > 1 ? `Le texte ${i + 1}` : "Le texte"}
+                onKeyDown={(ev) => auClavier(cleDuTexte(i), ev)}
+                className="cursor-grab outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[3px]"
+                style={{
+                  ...aLEchelle(forme.x, forme.t, forme.w, forme.h, k),
+                  transform: forme.a ? `rotate(${forme.a}deg)` : undefined,
+                  outlineColor: colors.or,
+                  touchAction: "none",
+                }}
+              >
+                <TexteDessine style={t} ecrit={ecrit} />
+              </div>
+            );
+          })}
 
         {/* Les repères de l'aimant : le milieu de la page, ses deux marges, et
             le milieu de sa hauteur pour le fond. */}
@@ -1098,7 +1166,7 @@ export default function PlacerClient({
               fontVariantNumeric: "tabular-nums",
             }}
           >
-            {pastille === "arc" ? (texte?.arc ? `${Math.abs(texte.arc)} %` : "Droit") : `${Math.round(formeDuChoisi.a)}°`}
+            {pastille === "arc" ? (texteChoisi?.arc ? `${Math.abs(texteChoisi.arc)} %` : "Droit") : `${Math.round(formeDuChoisi.a)}°`}
           </span>
         )}
       </div>
@@ -1156,32 +1224,83 @@ export default function PlacerClient({
             );
           })}
 
-          {/* « Un texte » : ses mots à lui, dans l'en-tête, avec ses outils. */}
-          <div className="flex min-h-[60px] items-center gap-3.5" style={rang(montres.length === 0)}>
-            <span className="mr-auto text-[16px]">Un texte</span>
-            {texte?.visible && (
+          {/* Ses textes : une ligne chacun, ses mots dans leur police (la planche
+              du 27 décembre 2026). Retiré, il garde sa ligne pour revenir ; le
+              texte choisi porte « Arquer » et ses outils. */}
+          {textes.map((t, i) => {
+            const cle = cleDuTexte(i);
+            const pris = rangChoisi === i;
+            const nom = textes.length > 1 ? `Le texte ${i + 1}` : "Le texte";
+            return (
+              <Fragment key={i}>
+                <div className="flex min-h-[60px] items-center gap-3.5" style={rang(montres.length === 0 && i === 0)}>
+                  <button
+                    type="button"
+                    data-atlas={i === 0 ? "placer-texte-choisir" : `placer-texte-choisir-${i + 1}`}
+                    aria-label={`Choisir ${nom.toLowerCase()}`}
+                    aria-pressed={pris}
+                    onClick={() => choisir(cle)}
+                    className="mr-auto min-h-[44px] min-w-0 truncate text-left text-[16px]"
+                    style={{
+                      fontFamily: pileDuFichier(fichierDuTexte(t, typographie)),
+                      fontStyle: t.italique ? "italic" : "normal",
+                      color: t.couleur,
+                      opacity: t.visible ? 1 : 0.45,
+                      textDecoration: pris ? "underline" : "none",
+                      textUnderlineOffset: 4,
+                    }}
+                  >
+                    {t.valeur.trim().split("\n")[0] || "Votre texte"}
+                  </button>
+                  {t.visible && pris && (
+                    <button
+                      type="button"
+                      data-atlas="placer-arquer"
+                      aria-pressed={arquerActif}
+                      onClick={basculerArquer}
+                      className="placer-arquer inline-flex min-h-10 flex-none items-center gap-1.5 rounded-full py-0 pl-2.5 pr-3.5 text-[15px] font-semibold"
+                    >
+                      <svg viewBox="0 0 24 24" aria-hidden>
+                        <path d="M4 17c2.5-6.5 13.5-6.5 16 0" />
+                        <path d="M4 12.5c2.5-6.5 13.5-6.5 16 0" opacity={0.5} />
+                      </svg>
+                      Arquer
+                    </button>
+                  )}
+                  <Interrupteur
+                    actif={t.visible}
+                    libelle={`Garder ${nom.toLowerCase()}`}
+                    repere={i === 0 ? "placer-texte" : `placer-texte-${i + 1}`}
+                    onChange={(visible) => basculerTexte(i, visible)}
+                  />
+                </div>
+                {t.visible && pris && (
+                  <div className="flex flex-col gap-2 pb-3.5 pt-0.5">
+                    <OutilsDuTexte
+                      style={t}
+                      document={typographie}
+                      ecrire={(change) => ecrire(i, change)}
+                      colorer={(couleur) => {
+                        choisir(cle);
+                        poserTexte(i, { ...t, couleur });
+                      }}
+                    />
+                  </div>
+                )}
+              </Fragment>
+            );
+          })}
+          {textes.length < TEXTES_AU_PLUS && (
+            <div className="flex min-h-[60px] items-center" style={rang(montres.length === 0 && textes.length === 0)}>
               <button
                 type="button"
-                data-atlas="placer-arquer"
-                aria-pressed={arquerActif}
-                onClick={basculerArquer}
-                className="placer-arquer inline-flex min-h-10 flex-none items-center gap-1.5 rounded-full py-0 pl-2.5 pr-3.5 text-[15px] font-semibold"
+                data-atlas="placer-ajouter-texte"
+                onClick={ajouterTexte}
+                className="min-h-[44px] text-[16px] font-semibold"
+                style={{ color: colors.or }}
               >
-                <svg viewBox="0 0 24 24" aria-hidden>
-                  <path d="M4 17c2.5-6.5 13.5-6.5 16 0" />
-                  <path d="M4 12.5c2.5-6.5 13.5-6.5 16 0" opacity={0.5} />
-                </svg>
-                Arquer
+                Ajouter un texte
               </button>
-            )}
-            <Interrupteur actif={!!texte?.visible} libelle="Un texte" repere="placer-texte" onChange={basculerTexte} />
-          </div>
-          {texte?.visible && (
-            <div className="flex flex-col gap-2 pb-3.5 pt-0.5">
-              <OutilsDuTexte style={texte} document={typographie} ecrire={ecrire} colorer={(couleur) => {
-                choisir(TEXTE);
-                poserTexte({ ...texte, couleur });
-              }} />
             </div>
           )}
 

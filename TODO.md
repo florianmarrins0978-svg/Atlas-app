@@ -44,14 +44,18 @@ Trié le 26 décembre 2026 (`docs/lot-tri-du-todo.md`) : 410 entrées en sont so
 - Puis le lot de code : la porte ouvre la carte `question-hivernage` de `ArrosageDuClient.tsx` sur un client dont rien ne dit l'arrosage, et son « Oui » écrit les deux réponses (`repondreSurLArrosage` puis l'hivernage, `src/server/repositories/hivernage.ts`).
 - Le lot qui l'accompagne (le devis accepté qui dit « arrosage automatique ») attend sa batterie sur la branche `claude/laughing-gauss-tl77wv`, avec son document de retour.
 
-## ⏳ REPRENDRE SON DEVIS : TOUTES SES PHRASES EN COULEUR, ET SA FORME EN TABLEAU (26 décembre 2026) : PLANCHE FINIE ; À LUI DE LA VALIDER
+## ⏳ REPRENDRE SON DEVIS : TOUTES SES PHRASES EN COULEUR, ET SA FORME EN TABLEAU (26 décembre 2026) : LOT 1 SUR LA BRANCHE, BATTERIE ET `main` SUR SON GO ; LOT 2 À FAIRE
 
 - Sa planche : `appli/soignee/reprendre-son-devis.html`. Le détail, le verdict et ce que le code devra trancher : `docs/lot-planche-reprendre-son-devis.md`.
-- La racine : la lecture ne rend qu'une phrase, le `pied`, qui tombe dans « Notes / conditions » (`src/lib/conditions-documents.ts:271`) ; un seul texte posé, tenu dans l'en-tête (`bornerTexte`, `src/lib/places-du-papier.ts:957`).
+- ~~La racine : la lecture ne rend qu'une phrase, le `pied`, qui tombe dans « Notes / conditions » ; un seul texte posé, tenu dans l'en-tête.~~ Corrigée par le lot 1 (27 décembre 2026, `docs/lot-forme-cause-toutes-les-phrases.md`, `ARCHITECTURE.md` §773) : la lecture rend ses phrases (`phrases`, `src/server/ai/services/lire-allure-devis.ts`), six textes posés en haut ou sous les lignes (`textes`, `src/lib/places-du-papier.ts`).
 - Ses décisions : un tableau prêt dans l'appli (26 décembre) ; puis ses colonnes lues sur son devis, tout intitulé réécrivable, chaque phrase gardée ou retirée (27 décembre). « Virement, chèque, espèces » était son réglage.
 - Ses remarques suivantes du 27 décembre, dans la planche : la référence par ligne (donnée neuve, copiée du prix fournisseur), la poignée qui agrandit logo et phrases, la case TVA par taux gardée et supprimable.
-- À lui : valider la planche finie (le code attend, sa consigne du 27 décembre) ; les colonnes que l'appli n'a pas (Remise, Référence, Code) gardées vides ou retirées d'office.
-- Puis deux lots de code : la forme Cause (la lecture rend toutes les phrases, plusieurs textes posés, la phrase posée n'est plus recopiée dans les notes, pas de fond quand la photo n'en a pas), puis le tableau en cases (la lecture rend les colonnes, une règle pure les range, la référence sur la ligne, la case TVA par taux, le réglage de la forme et des mesures, une seconde mise en page dans `src/server/pdf/document-commun.ts`).
+- Planche validée le 27 décembre : les colonnes que l'appli n'a pas (Remise, Référence, Code) restent vides, comme lues, et se retirent d'un toucher.
+- Lot 1, la forme Cause : fait sur `claude/pensive-noether-enq6ik` (toutes les phrases lues, plusieurs textes posés, chacun gardé ou retiré, la phrase posée n'est plus recopiée dans les notes). Niveau 3 : `npm run verifier:avant-livraison` sur son « oui », puis `main`.
+- À lui : « pas de fond quand la photo n'en a pas » (la planche) contredit la règle d'aujourd'hui, *le fond que la photo ne montre pas reste le sien* (`placesDeLaPhoto`, `src/lib/logo-de-la-photo.ts`). Rien n'est changé tant qu'il n'a pas choisi.
+- À lui : sur un devis de deux pages, un texte posé sous les lignes s'imprime en bas de la PREMIÈRE page, où il l'a placé, et les lignes continuent page 2 (`ctx.plancher`, `src/server/pdf/document-commun.ts`). L'autre choix : le mettre sur la dernière page, sous le total. Rien n'est changé tant qu'il n'a pas choisi.
+- À jouer sur son espace : la consigne `phrases` par un vrai modèle, `npx tsx scripts/eprouver-phrases-de-la-photo.mts` (pas jouée ici, crédit OpenAI de la session épuisé).
+- Lot 2, le tableau en cases : la lecture rend les colonnes, une règle pure les range, la référence sur la ligne, la case TVA par taux, le réglage de la forme et des mesures, une seconde mise en page dans `src/server/pdf/document-commun.ts`.
 
 ## ⏳ TVA COLLECTÉE : UNE LIGNE PAR FACTURE, LA FACTURE OUVERTE SURLIGNÉE (26 décembre 2026) : SUR `main`, BATTERIE COMMUNE ; L'ACOMPTE À LUI, AVEC SA COMPTABLE
 
@@ -481,14 +485,14 @@ Sa plainte, capture à l'appui : *« J'ai donné cette photo pour qu'il reprenne
 
 **Reste ouvert, à lui de trancher** :
 
-- ~~**un nom d'entreprise NU au bas de page passe encore**~~ **tranché le 18 décembre 2026** (*« La 1 avec la possibilité de tout modifier ou supprimer »*) : la photo reprend le bas de page, il le modifie ou l'éteint sur « Ce qui s'imprime ».
+- ~~**un nom d'entreprise NU au bas de page passe encore**~~ **tranché le 18 décembre 2026** (*« La 1 avec la possibilité de tout modifier ou supprimer »*) : la photo reprend le bas de page, il le modifie ou l'éteint sur « Ce qui s'imprime ». **Depuis le 27 décembre 2026**, la photo ne remplit plus le bas de page : chaque phrase se pose sur la page, et il la retire sur « Placer mon logo » (`ARCHITECTURE.md` §773).
 - **ce que d'anciennes photos ont déjà écrit reste en base** : un IBAN ou une adresse d'un autre dans ses moyens de paiement ou son bas de page. Aucune migration : rien ne distingue son propre IBAN de celui d'un autre. L'écran des conditions montre une ancienne valeur de paiement en pastille de plus (`ConditionsClient.tsx`) ; son bas de page, lui, se relit sur l'écran des conditions. Pas vérifié sur sa base.
 
 Trouvé par le banc (`docs/essais-photo-reprend-le-logo.md`, §5), en rejouant TELLE QUELLE la lecture de production (`lire-allure-devis.ts`) sur 25 documents, gpt-4o et gpt-5.5. Défauts déjà dans l'appli, indépendants du logo :
 
 | Défaut | Mesuré | Correction proposée |
 |---|---|---|
-| bas de page = SIRET, adresse, RCS du document photographié | 8 sur 25 (les deux modèles) | refuser un `textePied` qui porte SIRET, SIREN, RCS, capital, adresse, téléphone ou e-mail |
+| bas de page = SIRET, adresse, RCS du document photographié | 8 sur 25 (les deux modèles) | refuser une phrase (un `textePied` jusqu'au 27 décembre 2026) qui porte SIRET, SIREN, RCS, capital, adresse, téléphone ou e-mail |
 | un IBAN dans `moyensPaiement` | 5 sur 25 avec gpt-5.5, dont un IBAN complet avec son BIC | refuser IBAN, BIC et tout numéro de compte |
 | « TVA non applicable, art. 293 B » pris comme bas de page | 2 | refuser : la mention vient de son réglage de TVA (`franchise-tva.ts`) |
 | bas de page sans sens (« Page 1 », « Signature ») | 3 à 6 | refuser |

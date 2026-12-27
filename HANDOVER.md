@@ -1,5 +1,15 @@
 # Reprendre le travail
 
+## SES PHRASES, CHACUNE À SA PLACE (27 décembre 2026), CODÉ, PAS SUR `main`
+
+`ARCHITECTURE.md` §773, aucune migration, document de retour `docs/lot-forme-cause-toutes-les-phrases.md`. Avant d'y toucher :
+
+- **la photo pose ses phrases sur la page (`PlacesDuPapier.textes`), jamais dans son bas de page** : `conditions.textePied` ne s'écrit plus depuis une photo ;
+- **une phrase lue se compare à ses textes et à son bas de page par `normaliserEnMots`** (`avecLesTextesDeLaPhoto`) : une comparaison à soi laissait revenir une phrase qu'il avait retirée, dès que la lecture rendait un point de plus ;
+- **une phrase que les bornes déplacent se dit** (`deplacee`, `texteDeLaPhoto`) ;
+- **la consigne `phrases` n'a pas été jouée sur un vrai modèle** : `npx tsx scripts/eprouver-phrases-de-la-photo.mts`, sur son espace ;
+- **un glisser de suite navigateur part d'un point dans la fenêtre** : `test-placer-mon-logo-e2e` vise 85 % de la page, et l'écran descendu par les interrupteurs le mettait dehors (le texte ne bougeait pas, `t` 147).
+
 ## TOUTE SA MAIN D'ŒUVRE S'ADDITIONNE, SUR UNE SEULE LIGNE (25 décembre 2026), CODÉ, PAS SUR `main`
 
 Une seule règle : `mainDoeuvreAdditionnee` (`src/lib/feuille-main-oeuvre.ts`), lue par la feuille (son total) et par le serveur (`ajouterALaLigneDeMainDoeuvre`, `src/server/repositories/lignes-prix.ts`). La feuille envoie une liste de choix (son équipe et ses partenaires) ; rouverte, elle AJOUTE à la ligne de main d'œuvre de la TVA, jamais ne la remplace. Tout en jours d'homme et au centime près : « jour/homme » au prix moyen ; sinon un forfait au total exact. Une ligne à chiffrer ne s'additionne pas (refus dit). Répartir s'ajoute aux parts déjà posées (`poserLesPartsDeMainDoeuvre`). `ligneDejaAuDetail` prend toute ligne `main_doeuvre` comme la sienne, partenaire dicté compris. `ARCHITECTURE.md` §769, qui remplace §591 et §596.
@@ -224,7 +234,7 @@ Les lots de la comptable (recherche, zip, « Nouveau depuis votre passage », va
 
 ## UNE IMAGE ENTRE DANS UN PDF PAR `embarquerImage`, ET RIEN D'AUTRE (17 décembre 2026)
 
-`ARCHITECTURE.md` §721 et §722, `docs/lot-page-du-logo.md`. **Une image posée dans un PDF passe par `embarquerImage`** (`src/server/pdf/image-du-pdf.ts`), jamais par `embedJpg` ou `embedPng` appelés à la main : une seule porte, qui choisit le lecteur du format. pdf-lib 1.17.1 lisait un JPEG depuis le début de son bloc de mémoire ; sa reprise le lit à sa place (§725). `scripts/test-image-du-pdf.ts` refuse toute autre porte, et pose chacune au milieu d'un bloc. **Ce qui se mesure dans le navigateur ne se compose pas au rendu du serveur** : `useSurLeClient` (`src/lib/use-sur-le-client.ts`) dit quand le navigateur a la main, et `useTexteALEcran` attend ce moment pour composer le texte de la page. **Les refus d'une image du logo se journalisent** (`imageRecue`, « Image du logo refusée » et sa cause) : c'est ce qui a donné la cause du rouge du logo.
+`ARCHITECTURE.md` §721 et §722, `docs/lot-page-du-logo.md`. **Une image posée dans un PDF passe par `embarquerImage`** (`src/server/pdf/image-du-pdf.ts`), jamais par `embedJpg` ou `embedPng` appelés à la main : une seule porte, qui choisit le lecteur du format. pdf-lib 1.17.1 lisait un JPEG depuis le début de son bloc de mémoire ; sa reprise le lit à sa place (§725). `scripts/test-image-du-pdf.ts` refuse toute autre porte, et pose chacune au milieu d'un bloc. **Ce qui se mesure dans le navigateur ne se compose pas au rendu du serveur** : `useSurLeClient` (`src/lib/use-sur-le-client.ts`) dit quand le navigateur a la main, et `useTextesALEcran` attend ce moment pour composer le texte de la page. **Les refus d'une image du logo se journalisent** (`imageRecue`, « Image du logo refusée » et sa cause) : c'est ce qui a donné la cause du rouge du logo.
 
 ## UN ÉTAT SEMÉ PAR LE SERVEUR LE SUIT : `useSuitLeServeur` (17 décembre 2026)
 
@@ -312,9 +322,9 @@ Les lots de la comptable (recherche, zip, « Nouveau depuis votre passage », va
 - **le cadre du logo se lit sur la page que le téléphone a envoyée** (`preparerLeDocument`) : changer ce qui part au serveur sans changer ce qui se découpe décale le cadre, en silence ;
 - **la découpe est la règle de `appli/scripts/photo-reprend-le-logo/decouper.py`, à un écart près** (l'allongement en pixels) : une retouche se mesure d'abord sur le banc, puis se recopie ; le harnais de comparaison n'est pas commité, il se refait en lisant les pages en `.rgba` ;
 - **une famille de police ne se propose que si ses fichiers ont tous les signes d'un devis** : `manque` dans `FAMILLES_MISE_EN_FORME`, relu dans les fichiers par `test-polices-documents.ts` ;
-- **un bas de page ou un moyen de paiement lus sur une photo passent par les règles de `main`** (`COORDONNEES`, `SANS_CONTENU` et `DEJA_IMPRIME` dans `lire-allure-devis.ts`, `moyenAccepteLu` dans `modalites-paiement.ts`) : la consigne seule ne suffit pas, les modèles la débordent. Les règles propres à ce lot sont parties à la fusion du 21 décembre (§746) ;
+- **une phrase ou un moyen de paiement lus sur une photo passent par les règles de `main`** (`COORDONNEES`, `SANS_CONTENU` et `DEJA_IMPRIME` dans `lire-allure-devis.ts`, `moyenAccepteLu` dans `modalites-paiement.ts`) : la consigne seule ne suffit pas, les modèles la débordent. Les règles propres à ce lot sont parties à la fusion du 21 décembre (§746) ;
 - **une image se lit entre quatre coins par `lireEntreLesCoins`, ses taches s'étiquettent par `etiqueter`** (`redresser-ticket.ts`), la toile du téléphone se prend par `toile` (`nettoyer-photo.ts`), un fichier se fait par `toileEnFichier` (`logo-pret.ts`) : le ticket et la page photographiée partagent ces pièces depuis le 20 décembre ; une retouche se rejoue sur les deux (`test-redresser-ticket.ts`, `test-logo-de-la-photo.ts`) ;
-- **un bas de page qui ne redit que le numéro de page, la signature ou le cachet tombe sans bruit ; mêlé à d'autres mots, il tombe et se dit** (`DEJA_IMPRIME`, une seule liste pour les deux usages) : une règle qui efface un bas de page sans le dire perd ce qu'il disait d'autre ;
+- **une phrase qui ne redit que le numéro de page, la signature ou le cachet tombe sans bruit ; mêlée à d'autres mots, elle tombe et se dit** (`DEJA_IMPRIME`, une seule liste pour les deux usages) : une règle qui efface une phrase sans le dire perd ce qu'elle disait d'autre ;
 - **une image contenue se centre dans une boîte souple, jamais dans une grille `place-items-center`** : la hauteur à 100 % de l'image ne s'y résout pas, et un logo plus haut que sa case y est rogné ; `imagesRognees` (`scripts/_images-entieres.ts`) le mesure dans les suites qui ouvrent ces cases ;
 - **éprouvé à la fusion** : « Prendre ce logo » en base (`test-logo-de-la-photo-db.ts`) et au doigt (`eprouver-photo-du-devis.mts`, hors batterie), l'écran regardé ; la batterie et la livraison : `docs/lot-fusion-sessions-2-3-8.md`.
 

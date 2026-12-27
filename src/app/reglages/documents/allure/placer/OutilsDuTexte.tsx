@@ -5,7 +5,7 @@ import { PolicesMiseEnForme } from "@/components/atlas/TexteMisEnForme";
 import { colors, voile } from "@/lib/design-tokens";
 import { FAMILLES_MISE_EN_FORME, SES_COULEURS, SURLIGNEUR, TAILLES_MISE_EN_FORME, TOUR_DES_TEINTES } from "@/lib/mise-en-forme";
 import { TEXTE_LONGUEUR_MAX, type Alignement, type StyleDuTexte } from "@/lib/places-du-papier";
-import { fichierDuTexte, pileDuFichier, useFichierPret, type FichiersDuDocument } from "../../texte-encadre";
+import { fichierDuTexte, pileDuFichier, useFichiersPrets, type FichiersDuDocument } from "../../texte-encadre";
 
 /**
  * LES OUTILS DU TEXTE ENCADRÉ — sa planche du 8 décembre 2026 (lot 3).
@@ -70,7 +70,7 @@ export default function OutilsDuTexte({
   const fichier = fichierDuTexte(style, typographie);
   const fichierDuJour = fichierDuTexte({ famille: "", gras: false }, typographie);
   // « Celle d'aujourd'hui » s'écrit dans sa police, comme les autres lignes.
-  useFichierPret(fichierDuJour);
+  useFichiersPrets([fichierDuJour]);
   const pile = pileDuFichier(fichier);
   const nomDeLaPolice = style.famille ? (FAMILLES_MISE_EN_FORME.find((f) => f.cle === style.famille)?.nom ?? "") : "Celle d'aujourd'hui";
   const dansLaPalette = SES_COULEURS.some((c) => c.hexa === style.couleur);

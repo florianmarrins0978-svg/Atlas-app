@@ -47,6 +47,11 @@ import {
   texteNeuf,
   TEXTE_TAILLE_MAX,
   TEXTE_TAILLE_MIN,
+  TEXTES_AU_PLUS,
+  aimanterTexte,
+  estSousLesLignes,
+  hautDesTextesDuBas,
+  HAUT_DU_PIED_DE_PAGE,
   type Bloc,
   type Mesure,
   type PlaceDuFond,
@@ -661,10 +666,10 @@ cas("le logo changé, le fond qui le porte suit son image ; un fond à lui ne bo
   assert.deepEqual(apresLeChangementDe(sien, null, { largeur: 400, hauteur: 100 }, { largeur: 100, hauteur: 100 })?.fond, sien.fond);
 });
 
-cas("le sien retiré sans suivant : le fond et le texte restent", () => {
+cas("le sien retiré sans suivant : le fond et ses textes restent", () => {
   const texte: PlaceDuTexte = { ...STYLE_DU_TEXTE_DU_JOUR, valeur: "Jardins", x: 100, t: 40, a: 0, visible: true };
-  const p = { tete: placeDuJour(400, 100), fond: fondDuJour(4), texte };
-  assert.deepEqual(apresLeRetrait(p, null, null), { fond: p.fond, texte });
+  const p = { tete: placeDuJour(400, 100), fond: fondDuJour(4), textes: [texte] };
+  assert.deepEqual(apresLeRetrait(p, null, null), { fond: p.fond, textes: [texte] });
 });
 
 console.log("Le texte encadré");
@@ -678,9 +683,35 @@ cas("sa taille reste entre 6 et 60 points, et il tient dans la largeur du papier
   assert.equal(bornerTexte(texte({ taille: 600 }), U).taille <= TEXTE_TAILLE_MAX, true);
   const large = bornerTexte(texte({ taille: 60 }), { ...U, w: 30 });
   assert.ok(large.taille * 30 <= LARGEUR_PAGE + 1e-6, "dans la largeur");
-  const r = bornerTexte(texte({ x: 900, t: 900 }), U);
+  const r = bornerTexte(texte({ x: 900, t: 200 }), U);
   assert.ok(r.x < LARGEUR_PAGE, "à droite, un morceau reste sur la page");
   assert.ok(r.t <= 240, "dans l'en-tête");
+});
+
+/**
+ * SA DEMANDE DU 26 DÉCEMBRE 2026 : *« une phrase en vert sous les lignes du
+ * devis […] il faut la reprendre aussi »*. Le milieu de sa boîte dit sa
+ * moitié : en haut, il est de l'en-tête ; en bas, sous les lignes, au-dessus
+ * du numéro de page, et jamais remonté dans l'en-tête.
+ */
+cas("sous les lignes, il reste au-dessus du numéro de page, et sous le milieu de la page", () => {
+  const h = U.h * texte().taille;
+  const bas = bornerTexte(texte({ t: 2000 }), U);
+  proche(bas.t, HAUT_DU_PIED_DE_PAGE - h, "au plus bas, juste au-dessus du numéro de page");
+  assert.equal(estSousLesLignes(boite({ ...bas, w: U.w * bas.taille, h })), true);
+  const juste = bornerTexte(texte({ t: HAUTEUR_PAGE / 2 - h / 2 + 1 }), U);
+  proche(juste.t, HAUTEUR_PAGE / 2, "son milieu passé sous celui de la page, il descend sous les lignes");
+  const haut = bornerTexte(texte({ t: HAUTEUR_PAGE / 2 - h / 2 - 1 }), U);
+  assert.ok(haut.t <= 240 + 1e-6, "au-dessus, il reste à l'en-tête");
+  const enorme = bornerTexte(texte({ taille: 60, t: 700 }), { ...U, w: 1, h: 6 });
+  assert.ok(enorme.t >= HAUTEUR_PAGE / 2 - 1e-6 && enorme.t + 6 * enorme.taille <= HAUT_DU_PIED_DE_PAGE + 1e-6, "trop haut, il rapetisse");
+});
+
+cas("le corps s'arrête au-dessus du plus haut texte d'en bas ; ceux d'en haut n'y comptent pas", () => {
+  const b = (t: number) => ({ x: 40, t, w: 100, h: 20 });
+  assert.equal(hautDesTextesDuBas([]), null);
+  assert.equal(hautDesTextesDuBas([b(40)]), null, "un texte d'en-tête ne touche pas le corps");
+  assert.equal(hautDesTextesDuBas([b(40), b(700), b(650)]), 650 - ECART_EN_TETE);
 });
 
 /**
@@ -710,14 +741,27 @@ cas("vide ou éteint, il n'est pas sur le papier", () => {
   proche(d?.h ?? 0, 13.2, "hauteur");
 });
 
-cas("sa première place : à droite du premier logo, à mi-hauteur de lui, éteint", () => {
+cas("sa première place : à droite du premier logo, à mi-hauteur de lui, éteint ; le suivant dessous", () => {
   const logo = { x: 31.2, t: 31.2, w: 80, h: 34 };
-  const r = texteNeuf(STYLE_DU_TEXTE_DU_JOUR, U, logo);
+  const r = texteNeuf(STYLE_DU_TEXTE_DU_JOUR, U, logo, 0);
   proche(r.x, 31.2 + 80 + 12, "x");
   proche(r.t + (U.h * r.taille) / 2, 31.2 + 17, "mi-hauteur");
   assert.equal(r.visible, false);
-  const seul = texteNeuf(STYLE_DU_TEXTE_DU_JOUR, U, null);
+  const seul = texteNeuf(STYLE_DU_TEXTE_DU_JOUR, U, null, 0);
   proche(seul.x, MARGE_PAGE, "sans logo, la marge");
+  const second = texteNeuf(STYLE_DU_TEXTE_DU_JOUR, U, logo, 1);
+  proche(second.t - r.t, U.h * r.taille + ECART_EN_TETE, "le second sous le premier, sans le couvrir");
+  proche(second.x, r.x, "au même bord");
+});
+
+cas("glissé, il s'aimante au milieu de la page et au haut du papier, jamais d'une moitié à l'autre", () => {
+  const w = U.w * texte().taille;
+  const centre = aimanterTexte(texte({ x: (LARGEUR_PAGE - w) / 2 + 2, t: 2 }), U, 4);
+  proche(centre.place.x, (LARGEUR_PAGE - w) / 2, "au milieu");
+  proche(centre.place.t, 0, "au haut du papier");
+  assert.deepEqual(centre.guides.centre, true);
+  const bas = aimanterTexte(texte({ t: 600 }), U, 4);
+  proche(bas.place.t, 600, "sous les lignes, rien ne le remonte");
 });
 
 cas("un mot ajouté allonge la ligne du côté de son alignement, sans faire sauter la boîte", () => {
@@ -741,21 +785,46 @@ cas("le texte grandit par sa taille, comme un logo par sa largeur", () => {
   proche(g.x, 200, "le coin haut gauche tient");
 });
 
-cas("le texte se relit de la base : la famille connue, la couleur en hexa, l'arc borné", () => {
-  const p = lirePlaces({ texte: { ...texte(), famille: "lora", couleur: "#ABC", arc: 340, aligne: "centre", taille: 2 } })?.texte;
+cas("ses textes se relisent de la base : la famille connue, la couleur en hexa, l'arc borné ; un abîmé tombe seul", () => {
+  const p = lirePlaces({ textes: [{ ...texte(), famille: "lora", couleur: "#ABC", arc: 340, aligne: "centre", taille: 2 }] })?.textes?.[0];
   assert.ok(p);
   assert.equal(p.famille, "lora");
   assert.equal(p.couleur, "#aabbcc");
   assert.equal(p.arc, 100);
   assert.equal(p.taille, TEXTE_TAILLE_MIN);
   for (const faux of [{ famille: "Comic<script>" }, { aligne: "justifie" }, { couleur: "url(x)" }, { valeur: "x".repeat(121) }, { gras: "oui" }]) {
-    assert.equal(lirePlaces({ texte: { ...texte(), ...faux } }), null, JSON.stringify(faux));
+    assert.equal(lirePlaces({ textes: [{ ...texte(), ...faux }] }), null, JSON.stringify(faux));
+    assert.deepEqual(lirePlaces({ textes: [{ ...texte(), ...faux }, texte({ valeur: "Sain" })] })?.textes, [texte({ valeur: "Sain" })], "le sain reste");
   }
+  const trop = Array.from({ length: TEXTES_AU_PLUS + 3 }, (_, i) => texte({ valeur: `T${i}` }));
+  assert.equal(lirePlaces({ textes: trop })?.textes?.length, TEXTES_AU_PLUS, "pas plus que la page n'en tient");
 });
 
-cas("un texte allumé n'est plus la page d'aujourd'hui", () => {
-  assert.equal(commeAujourdhui({ texte: texte() }, 400, 100), false);
-  assert.equal(commeAujourdhui({ texte: texte({ visible: false }) }, 400, 100), true);
+/**
+ * UNE FACTURE ÉMISE NE CHANGE JAMAIS (`trg_facture_immuable`) : celles d'avant
+ * le 27 décembre 2026 gardent leur texte seul, sous la clé `texte`. Il se relit
+ * en premier texte, pour toujours.
+ */
+cas("le texte seul d'avant se relit en premier texte, et s'écrit désormais en liste", () => {
+  const ancien = lirePlaces({ texte: texte() });
+  assert.deepEqual(ancien, { textes: [texte()] });
+  assert.equal(lirePlaces({ texte: { ...texte(), couleur: "url(x)" } }), null);
+  assert.deepEqual(lirePlaces({ textes: [texte({ valeur: "Neuf" })], texte: texte() })?.textes, [texte({ valeur: "Neuf" })], "la liste prime");
+});
+
+cas("un texte allumé n'est plus la page d'aujourd'hui ; tous éteints, si", () => {
+  assert.equal(commeAujourdhui({ textes: [texte()] }, 400, 100), false);
+  assert.equal(commeAujourdhui({ textes: [texte({ visible: false }), texte({ visible: false, valeur: "B" })] }, 400, 100), true);
+  assert.equal(commeAujourdhui({ textes: [texte({ visible: false }), texte({ valeur: "B" })] }, 400, 100), false);
+});
+
+cas("un texte éteint et sans mots ne s'écrit pas ; éteint avec ses mots, il reste pour revenir", () => {
+  const taille = { largeur: 400, hauteur: 100 };
+  const tete = placeDuJour(400, 100);
+  const eteintVide = texte({ visible: false, valeur: " " });
+  const eteint = texte({ visible: false, valeur: "Merci" });
+  assert.deepEqual(placesAEcrire({ tete, textes: [eteintVide, eteint, texte()] }, taille)?.textes, [eteint, texte()]);
+  assert.equal(placesAEcrire({ tete, textes: [eteintVide] }, taille), null, "rien qu'un vide : la page d'aujourd'hui");
 });
 
 // ── Le fond, sur quelles pages (sa planche du 16 décembre 2026) ─────────────

@@ -131,13 +131,12 @@ une en italique sous le logo, une en gras en bas de la page.
 
 ## Ce qui reste ouvert, et qui le tranche
 
-- **Lui** : valider la planche finie ; le code ne commence qu'après (sa
-  consigne du 27 décembre). L'ordre proposé : la forme Cause avec toutes les
-  phrases d'abord, le tableau en cases ensuite.
-- **Lui** : les colonnes que l'appli n'a pas (Remise, Référence, Code) sont
-  gardées vides, comme lues, pour que la page ressemble à la sienne ; un
-  toucher les retire. S'il préfère qu'elles partent d'office, c'est une ligne
-  de la règle.
+- Tranché le 27 décembre, planche validée : *« Faut pouvoir les supprimer
+  les colonne si on veux ensuite oui tu peux coder ça »*. L'ordre : la forme
+  Cause avec toutes les phrases d'abord, le tableau en cases ensuite.
+- Tranché le 27 décembre : les colonnes que l'appli n'a pas (Remise,
+  Référence, Code) sont gardées vides, comme lues, et se retirent d'un
+  toucher, comme dans la planche.
 - Tranché le 27 décembre : la case TVA par taux est gardée, et se retire.
 - Tranché le 27 décembre : « Ref » montre la référence de la ligne (la donnée
   neuve, plus haut).

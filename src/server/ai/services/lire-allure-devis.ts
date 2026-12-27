@@ -1,6 +1,6 @@
 import { getFournisseurLLM } from "../providers/llm/fabrique";
 import type { Ctx } from "../../repositories/context";
-import { mettreAJourEntreprise } from "../../repositories/entreprises";
+import { getEntreprise, mettreAJourEntreprise } from "../../repositories/entreprises";
 import { reglerUnDocument, sesReglages, type Changement } from "../../repositories/allures-documents";
 import { allureAEcrire, type DocumentHabille } from "@/lib/reglages-du-papier";
 import {
@@ -17,8 +17,10 @@ import { FORMES_DE_SOCIETE } from "@/lib/civilite";
 import { citeLaFranchise } from "@/lib/franchise-tva";
 import { VOIES } from "@/lib/import-pieces";
 import { moyenAccepteLu } from "@/lib/modalites-paiement";
-import { cadreDeLaPage, type CadreDeLaPage } from "@/lib/logo-de-la-photo";
+import { avecLesTextesDeLaPhoto, cadreDeLaPage, texteDeLaPhoto, type CadreDeLaPage } from "@/lib/logo-de-la-photo";
+import { STYLE_DU_TEXTE_DU_JOUR, TEXTE_LONGUEUR_MAX, TEXTES_AU_PLUS, type StyleDuTexte } from "@/lib/places-du-papier";
 import { enCapitale } from "@/lib/capitale";
+import { mesureDuTexte } from "../../pdf/document-commun";
 
 /**
  * Lire l'ALLURE d'un devis photographié — pour que ses futurs documents lui
@@ -36,6 +38,14 @@ import { enCapitale } from "@/lib/capitale";
  * image, il DÉSIGNE où est le logo, et le fond de page qui le reprend. Le
  * téléphone découpe ensuite l'encre autour de ce cadre (`logo-de-la-photo.ts`),
  * et rien ne remplace son logo sans son geste.
+ *
+ * **Ses phrases, depuis le 27 décembre 2026** (sa planche
+ * `appli/soignee/reprendre-son-devis.html`, validée ce jour-là) : chaque
+ * phrase que SON devis écrit en plus de ce que tout devis porte (un slogan,
+ * une phrase en couleur sous les lignes, une formule de politesse) se pose à
+ * sa place sur « Placer mon logo », dans sa couleur, et il la garde ou la
+ * retire. Elle remplace le « pied » d'avant, qui n'en prenait qu'une, en bas,
+ * et la recopiait dans ses notes.
  *
  * **Ce que la photo NE rend pas, et pourquoi c'est dit et non caché :**
  *   · **une police hors de la liste.** Le modèle choisit la plus proche PARMI
@@ -55,6 +65,19 @@ import { enCapitale } from "@/lib/capitale";
  * L'appel lui-même a été joué chez OpenAI le 22 décembre 2026, jamais chez
  * Anthropic.
  */
+
+/** Une phrase lue sur la page : ses mots, où elle est, et ce qui se voit de son style. */
+export type PhraseLue = {
+  valeur: string;
+  cadre: CadreDeLaPage;
+  /** `#rrggbb`, ou `null` : l'encre du jour. */
+  couleur: string | null;
+  /** La clef d'une famille connue, ou `null` : celle du document. */
+  famille: string | null;
+  gras: boolean;
+  italique: boolean;
+  centree: boolean;
+};
 
 /** Ce que la lecture rend : chaque champ peut être `null` — non trouvé se dit. */
 export type AllureLue = {
@@ -84,6 +107,8 @@ export type AllureLue = {
    * fond qui porte un AUTRE dessin ne se reprend pas : rien ne le découpe.
    */
   fondDeLaPage: CadreDeLaPage | null;
+  /** Ses phrases, de la plus haute à la plus basse ; aucune : `[]`. */
+  phrases: readonly PhraseLue[];
 };
 
 export type ResultatAllure =
@@ -104,9 +129,11 @@ Champs attendus :
 - fond (string|null) : la couleur de fond de la page, au format "#rrggbb". Le blanc pur vaut "#ffffff".
 - accent (string|null) : la couleur des intertitres, filets ou de l'en-tête, au format "#rrggbb".
 - police (objet) : { "empattements": true|false|null, "nom": string|null }. "empattements" = true si le texte a des serifs (empattements), false si c'est une linéale. "nom" = parmi cette liste et nulle part ailleurs, la famille qui RESSEMBLE le plus au texte courant du document, écrite exactement comme ici : ${PROPOSABLES.map((f) => (f.comme ? `${f.nom} (comme ${f.comme})` : f.nom)).join(", ")}. null seulement si le document n'a pas de texte lisible.
-- conditions (objet) : { "validite_jours": number|null, "acompte_pourcent": number|null, "delai_paiement_jours": number|null, "moyens_paiement": string[]|null, "penalites": true|false|null, "pied": string|null }.
+- conditions (objet) : { "validite_jours": number|null, "acompte_pourcent": number|null, "delai_paiement_jours": number|null, "moyens_paiement": string[]|null, "penalites": true|false|null }.
   "moyens_paiement" = les moyens acceptés, chacun pris dans cette liste et nulle part ailleurs : "virement", "cheque", "especes", "carte". Jamais un numéro de compte.
-  "pied" = la formule de politesse en bas de page, telle qu'écrite, SEULEMENT si elle ne porte aucune coordonnée ni mention légale : ni nom d'entreprise, ni SIRET, ni RCS, ni adresse, ni téléphone, ni e-mail, ni site, ni IBAN, ni BIC, ni numéro de TVA, ni assurance, ni validité, ni paiement, ni pénalités, ni signature, ni « bon pour accord », ni numéro de page. Sinon null.
+- phrases (liste) : chaque phrase que CE document écrit en plus de ce que tout devis porte, là où il l'écrit, de la plus haute à la plus basse : un slogan, une phrase en couleur sous les lignes, une formule de politesse. Au plus ${TEXTES_AU_PLUS}. Aucune : [].
+  Chacune : { "texte": string, "cadre": [g,h,d,b], "couleur": "#rrggbb"|null, "police": string|null, "gras": true|false, "italique": true|false, "centree": true|false }. "texte" tel qu'écrit, ses retours à la ligne compris. "cadre" serre la phrase entière. "police" parmi la même liste que plus haut. "centree" = true si elle est centrée sur la page.
+  Une phrase n'est JAMAIS : le nom, l'adresse ou les coordonnées d'une entreprise ou du client, un SIRET, un RCS, un IBAN, un BIC, un numéro ou une mention de TVA, une assurance, le titre ou le numéro du document, une date, une ligne du devis, un prix, un total, un intitulé de colonne, la validité, l'acompte, le paiement, les pénalités, la signature, « bon pour accord », un numéro de page.
 - logo (objet) : { "etat": "logo"|"emplacement"|"aucun", "cadre": [g,h,d,b]|null }.
   "logo" : l'entreprise qui émet le document a un vrai logo dessiné (un dessin, un symbole, ou son nom écrit en lettrage graphique). "cadre" serre le logo entier, dessin et lettrage compris, sans rien d'autre.
   "emplacement" : il n'y a qu'une case à remplir (« Votre logo ici », « Logo », « Ajouter votre logo », un cadre vide). "cadre" vaut null.
@@ -115,7 +142,7 @@ Champs attendus :
 Règles ABSOLUES :
 - Tu ne DEVINES jamais. Un champ que tu ne lis pas clairement vaut null.
 - Tu ne rends NI les lignes, NI les prix, NI le nom du client : seulement l'allure et les conditions.
-- "pied" ne porte JAMAIS l'identité de l'entreprise (SIRET, RCS, capital, adresse, téléphone, e-mail) ni une mention de TVA. "moyens_paiement" ne porte JAMAIS d'IBAN, de BIC ni de numéro de compte.
+- "phrases" ne portent JAMAIS l'identité de l'entreprise (SIRET, RCS, capital, adresse, téléphone, e-mail) ni une mention de TVA. "moyens_paiement" ne porte JAMAIS d'IBAN, de BIC ni de numéro de compte.
 - Les couleurs sont en hexadécimal "#rrggbb". Les pourcentages et durées sont des nombres.`;
 
 const CONSIGNE = "Décris l'allure de ce document et rends l'objet JSON demandé.";
@@ -195,16 +222,11 @@ const COORDONNEES: RegExp[] = [
  * et au milieu d'autre chose (« Devis D202402-2 | Page 1/1 », « A Mention Nom
  * Signature »).
  *
- * **Une seule liste, deux usages.** Un bas de page qui ne dit QUE cela tombe
- * sans bruit : rien n'est perdu. Un bas de page qui le dit parmi d'autres mots
- * tombe aussi (« Page 1/2 » imprimé sur chaque page mentirait), mais il se dit
- * en réserve : « Merci de votre confiance. Page 1/2 » perdrait sinon sa
- * première phrase en silence, et chaque perte se dit.
- *
- * La validité, le paiement ou les pénalités écrits en bas de page, eux, se
- * reprennent : sa décision du 17 décembre 2026 (« La 1 avec la possibilité de
- * tout modifier ou supprimer », `docs/lot-photo-d-un-devis.md`), et il les
- * retire sur « Ce qui s'imprime ».
+ * **Une seule liste, deux usages.** Une phrase qui ne dit QUE cela tombe sans
+ * bruit : rien n'est perdu. Une phrase qui le dit parmi d'autres mots tombe
+ * aussi (« Page 1/2 » posé sur la page mentirait), mais elle se dit en
+ * réserve : « Merci de votre confiance. Page 1/2 » perdrait sinon sa première
+ * phrase en silence, et chaque perte se dit.
  */
 const DEJA_IMPRIME = String.raw`page\s*\d+(?:\s*(?:\/|sur)\s*\d+)?|signature(?:\s+du\s+client)?|sign[ée]e?s?|bon\s+pour\s+accord|lu\s+et\s+approuv[ée]e?|cachet(?:\s+de\s+l['’]entreprise)?|pour\s+l['’]entreprise`;
 // Un « 1/2 » seul est un numéro de page ; au milieu d'une phrase, c'est une
@@ -215,6 +237,48 @@ const SANS_CONTENU = new RegExp(String.raw`^(?:(?:${DEJA_IMPRIME}|\d+\s*\/\s*\d+
 const PARLE_DE_CE_QUI_EST_IMPRIME = new RegExp(String.raw`(?<!\p{L})(?:${DEJA_IMPRIME})`, "iu");
 
 const porte = (texte: string, motifs: RegExp[]) => motifs.some((m) => m.test(texte));
+
+/** Pourquoi une phrase lue ne se pose pas : pour une, puis pour plusieurs. */
+const REFUS_D_UNE_PHRASE = {
+  coordonnees: ["elle portait les coordonnées d’une entreprise", "elles portaient les coordonnées d’une entreprise"],
+  imprime: [
+    "elle redisait la signature ou le numéro de page, que vos devis impriment déjà",
+    "elles redisaient la signature ou le numéro de page, que vos devis impriment déjà",
+  ],
+  longue: [`elle passait ${TEXTE_LONGUEUR_MAX} caractères`, `elles passaient ${TEXTE_LONGUEUR_MAX} caractères`],
+  sansCadre: ["on ne voyait pas où elle était", "on ne voyait pas où elles étaient"],
+  deTrop: [`${TEXTES_AU_PLUS} au plus sur la page`, `${TEXTES_AU_PLUS} au plus sur la page`],
+  pagePleine: [`vos textes occupent déjà la page, ${TEXTES_AU_PLUS} au plus`, `vos textes occupent déjà la page, ${TEXTES_AU_PLUS} au plus`],
+} as const;
+
+/** Une phrase posée ailleurs que sur la photo : glissée par les bornes de la page (`texteDeLaPhoto`). */
+const deplacees = (n: number) =>
+  n > 1
+    ? `${n} phrases ont changé de place (vos documents écrivent déjà à la leur), à glisser sur « Placer mon logo »`
+    : "une phrase a changé de place (vos documents écrivent déjà à la sienne), à glisser sur « Placer mon logo »";
+type RefusDUnePhrase = keyof typeof REFUS_D_UNE_PHRASE | "franchise";
+
+/**
+ * Pourquoi une phrase lue ne se pose pas, ou `null` : elle se pose. Les
+ * coordonnées d'un autre et la franchise ne passent jamais (`COORDONNEES`) ;
+ * une phrase plus longue que le texte posé n'en tient pas
+ * (`TEXTE_LONGUEUR_MAX`), et la couper en changerait le sens.
+ */
+function refusDUnePhrase(valeur: string): RefusDUnePhrase | null {
+  // La franchise se dit par SON réglage de TVA, jamais par une photo.
+  if (citeLaFranchise(valeur)) return "franchise";
+  if (porte(valeur, COORDONNEES)) return "coordonnees";
+  if (PARLE_DE_CE_QUI_EST_IMPRIME.test(valeur)) return "imprime";
+  if (valeur.length > TEXTE_LONGUEUR_MAX) return "longue";
+  return null;
+}
+
+/** « une phrase n’est pas reprise (…) », ou « 2 phrases ne sont pas reprises (…) » ; la TVA se dit d'une phrase à elle. */
+function reserveDesPhrases(refus: RefusDUnePhrase, n: number): string {
+  if (refus === "franchise") return "la mention de TVA n’est pas reprise (elle suit vos réglages de TVA)";
+  const [une, plusieurs] = REFUS_D_UNE_PHRASE[refus];
+  return n > 1 ? `${n} phrases ne sont pas reprises (${plusieurs})` : `une phrase n’est pas reprise (${une})`;
+}
 
 /**
  * Le texte du modèle, transformé en allure — ou refusé.
@@ -293,21 +357,6 @@ export function lireReponseAllure(texte: string): ResultatAllure {
   if (moyensEcrits !== null && moyensPaiement === null) {
     reservesDesMentions.push("les moyens de paiement sont à choisir à la main");
   }
-  let textePied = chaine(c.pied);
-  if (textePied !== null && SANS_CONTENU.test(textePied)) {
-    // Rien de perdu : « Page 1 » n'était pas une mention.
-    textePied = null;
-  } else if (textePied !== null && citeLaFranchise(textePied)) {
-    // La franchise se dit par SON réglage de TVA, jamais par une photo.
-    textePied = null;
-    reservesDesMentions.push("la mention de TVA n’est pas reprise (elle suit vos réglages de TVA)");
-  } else if (textePied !== null && porte(textePied, COORDONNEES)) {
-    textePied = null;
-    reservesDesMentions.push("le bas de page n’est pas repris (il portait les coordonnées d’une entreprise)");
-  } else if (textePied !== null && PARLE_DE_CE_QUI_EST_IMPRIME.test(textePied)) {
-    textePied = null;
-    reservesDesMentions.push("le bas de page n’est pas repris (il redisait la signature ou le numéro de page, que vos devis impriment déjà)");
-  }
   const validiteJours = dansBornes(nombre(c.validite_jours), BORNES.validiteJours);
   const acompteBrut = dansBornes(nombre(c.acompte_pourcent), BORNES.acomptePourcent);
   const delaiPaiementJours = dansBornes(nombre(c.delai_paiement_jours), BORNES.delaiPaiementJours);
@@ -319,7 +368,6 @@ export function lireReponseAllure(texte: string): ResultatAllure {
     delaiPaiementJours,
     moyensPaiement,
     rappelerPenalites: booleen(c.penalites),
-    textePied,
   };
   // **Le logo et son fond : un cadre en millièmes, relu comme ce que l'écran
   // renverra.** Seul un vrai logo en a un ; une case « Votre logo ici » n'en a
@@ -332,6 +380,35 @@ export function lireReponseAllure(texte: string): ResultatAllure {
   const f = (brut.fond_de_page ?? {}) as Record<string, unknown>;
   const fondDeLaPage = logo && f.present === true && f.meme_dessin_que_logo === true ? enMilliemes(f.cadre) : null;
 
+  // **Ses phrases, une à une** : chacune passe les mêmes portes, et chaque
+  // perte se dit (une seule fois par raison, comptée). Une phrase sans cadre
+  // lisible ne se pose pas au hasard.
+  const phrases: PhraseLue[] = [];
+  const refusees = new Map<RefusDUnePhrase, number>();
+  const refuser = (refus: RefusDUnePhrase) => refusees.set(refus, (refusees.get(refus) ?? 0) + 1);
+  for (const brute of Array.isArray(brut.phrases) ? brut.phrases : []) {
+    const p = (brute && typeof brute === "object" ? brute : {}) as Record<string, unknown>;
+    const valeur = typeof p.texte === "string" ? p.texte.trim() : "";
+    // Rien de perdu : « Page 1 » n'était pas une phrase.
+    if (valeur === "" || valeur.toLowerCase() === "null" || SANS_CONTENU.test(valeur)) continue;
+    const refus = refusDUnePhrase(valeur);
+    const cadre = enMilliemes(p.cadre);
+    if (refus) refuser(refus);
+    else if (!cadre) refuser("sansCadre");
+    else if (phrases.length >= TEXTES_AU_PLUS) refuser("deTrop");
+    else
+      phrases.push({
+        valeur,
+        cadre,
+        couleur: couleurNettoyee(chaine(p.couleur)),
+        famille: typographieDepuisNom(chaine(p.police)),
+        gras: p.gras === true,
+        italique: p.italique === true,
+        centree: p.centree === true,
+      });
+  }
+  reserves.push(...[...refusees].map(([refus, n]) => reserveDesPhrases(refus, n)));
+
   return {
     ok: true,
     allure: {
@@ -343,6 +420,7 @@ export function lireReponseAllure(texte: string): ResultatAllure {
       reservesDesMentions,
       logo,
       fondDeLaPage,
+      phrases,
     },
   };
 }
@@ -354,15 +432,17 @@ export function lireReponseAllure(texte: string): ResultatAllure {
  * réglage à la main, qui reste dessous. Un fournisseur peut ne pas porter
  * `lireImages` : c'est un état prévu, pas une panne.
  *
- * **1 024 jetons** : la réponse porte le logo et le fond en plus des couleurs
- * et des mentions. Elle en a pris 164, mesurée le 22 décembre 2026.
+ * **2 048 jetons** : la réponse porte le logo, le fond et jusqu'à six phrases
+ * en plus des couleurs et des mentions. Sans les phrases, elle en a pris 164,
+ * mesurée le 22 décembre 2026 ; avec, pas encore mesurée. Une réponse coupée
+ * ne se lit plus du tout : la marge ne coûte que si elle sert.
  */
 export async function lireAllureDevis(base64: string, mimeType: string): Promise<ResultatAllure> {
   const fournisseur = getFournisseurLLM();
   if (!fournisseur.lireImages) {
     return { ok: false, raison: "La lecture automatique n’est pas disponible ici." };
   }
-  const r = await fournisseur.lireImages(SYSTEME, CONSIGNE, [{ base64, mimeType }], { maxTokens: 1024 });
+  const r = await fournisseur.lireImages(SYSTEME, CONSIGNE, [{ base64, mimeType }], { maxTokens: 2048 });
   if (!r.succes) {
     return { ok: false, raison: r.erreur.message };
   }
@@ -378,6 +458,10 @@ export async function lireAllureDevis(base64: string, mimeType: string): Promise
  * **La photo ne règle que son document** : celle de la facture ne touche pas à
  * l'allure du devis, ni l'inverse. L'allure attend « Valider », comme un
  * réglage à la main.
+ *
+ * **Ses phrases se posent sur la page de ce document** (`texteDeLaPhoto`),
+ * mesurées dans la police que le papier leur donnera, à côté des textes qu'il
+ * a déjà : « Placer mon logo » les montre, et chacune se garde ou se retire.
  *
  * **Les mentions ne se reprennent que du devis** (sa réponse du 22 décembre
  * 2026) : elles sont celles de l'entreprise, communes aux deux papiers, et une
@@ -416,7 +500,37 @@ export async function reprendreAllureLue(
   const aDesConditions = Object.keys(conditions).length > 0;
   if (aDesConditions) await mettreAJourEntreprise(ctx, { conditions });
 
-  const changement = await reglerUnDocument(ctx, document, (r) => ({ ...r, allure }));
+  // Chaque phrase, mesurée dans la police que le papier lui donnera : la sienne
+  // si la lecture l'a reconnue, sinon celle du document qu'il aura.
+  const posees = await Promise.all(
+    lue.phrases.map(async (p) => {
+      const style: StyleDuTexte = {
+        ...STYLE_DU_TEXTE_DU_JOUR,
+        valeur: p.valeur,
+        famille: p.famille ?? "",
+        gras: p.gras,
+        italique: p.italique,
+        aligne: p.centree ? "centre" : "gauche",
+        couleur: p.couleur ?? STYLE_DU_TEXTE_DU_JOUR.couleur,
+      };
+      return texteDeLaPhoto(style, p.cadre, await mesureDuTexte(style, allure));
+    })
+  );
+  // Le bas de page qu'une photo d'avant le 27 décembre 2026 a rempli de sa
+  // phrase : la poser aussi sur la page l'imprimerait deux fois.
+  const sonBasDePage = posees.length ? (await getEntreprise(ctx))?.textePiedDocuments : null;
+  let phrasesPosees = 0;
+  let phrasesDeTrop = 0;
+  const changement = await reglerUnDocument(ctx, document, (r) => {
+    const avec = avecLesTextesDeLaPhoto(
+      r.places,
+      posees.map((p) => p.texte),
+      sonBasDePage ? [sonBasDePage] : []
+    );
+    phrasesPosees = avec.ajoutes;
+    phrasesDeTrop = avec.deTrop;
+    return { ...r, allure, places: avec.places };
+  });
   if (!changement) throw new Error("L'allure lue sur la photo n'a pas été rangée.");
 
   // Ce qui a réellement été repris — pour que l'écran le montre, et ne
@@ -431,11 +545,14 @@ export async function reprendreAllureLue(
   else if (lue.accent !== null) repris.push("votre couleur d’accent");
   if (lue.typographie !== null) repris.push("votre police");
   if (aDesConditions) repris.push("vos mentions");
+  if (phrasesPosees > 0) repris.push(phrasesPosees > 1 ? "vos phrases" : "votre phrase");
 
   // Les couleurs d'abord, dans l'ordre où la lecture dit le reste.
   const reserves = [
     ...(accent !== accentVoulu ? ["la couleur d’accent est ajustée pour rester lisible"] : []),
     ...lue.reserves,
+    ...(phrasesDeTrop > 0 ? [reserveDesPhrases("pagePleine", phrasesDeTrop)] : []),
+    ...(posees.some((p) => p.deplacee) ? [deplacees(posees.filter((p) => p.deplacee).length)] : []),
     ...(document === "devis" ? lue.reservesDesMentions : []),
   ];
   // Une phrase, qui commence comme une phrase (la planche du 16 décembre) :

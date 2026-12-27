@@ -39877,7 +39877,7 @@ Un ticket est rangé une fois, puis montré à cinq endroits : le relevé, la pa
 
 **9 décembre 2026, lots 2 et 3 de sa planche du 8** (`appli/logo-a-sa-place.html`), sur son rappel du même jour : *« je t'avais demandé de me coder entièrement la page »*. Le §674 portait le seul logo d'en-tête ; tout le reste de la planche est ici.
 
-**Une colonne de plus seulement, pour une image (migration 0227, étendre seul).** `entreprises.fond_storage_key` et `fond_mime` rangent l'image que « Changer » donne au fond ; NULL, le fond porte son logo. Le texte n'a besoin d'aucune colonne : ses mots et son style vivent dans `doc_places.texte`, et la place du fond dans `doc_places.fond`, la même colonne que le §674.
+**Une colonne de plus seulement, pour une image (migration 0227, étendre seul).** `entreprises.fond_storage_key` et `fond_mime` rangent l'image que « Changer » donne au fond ; NULL, le fond porte son logo. Le texte n'a besoin d'aucune colonne : ses mots et son style vivent dans `doc_places.textes` (une liste depuis le §773 ; la clé `texte` d'avant se relit en premier texte), et la place du fond dans `doc_places.fond`, la même colonne que le §674.
 
 **`lirePlaces` relit les deux clés, contre une liste fermée.** Le fond se relit comme une image (trois pages au plus par son plus grand côté, l'angle ramené, la visibilité bornée de 3 % à 60 %) ; au doigt, 60 points en restent toujours sur la page, ou sa moitié s'il est plus petit (§679). Le texte, lui, **ne se corrige pas en silence** : une famille inconnue, une couleur illisible, plus de 120 signes, et c'est le texte entier qui n'est pas posé ; seules la taille (6 à 60 points) et l'arc (−100 à 100) se bornent. `fond.autre` ne se croit pas sur parole : `placerLesLogos` l'impose d'après la base (une clé d'image rangée, ou non), sans quoi un écran resté ouvert pourrait annoncer une image qui n'existe plus.
 
@@ -39893,7 +39893,7 @@ Un ticket est rangé une fois, puis montré à cinq endroits : le relevé, la pa
 
 **« Arquer » est un mode, pas un curseur** (sa remarque : *« on le fait sans pouvoir voir ce qui se passe »*). Enfoncé, il choisit le texte et remonte la page sous ses yeux ; le doigt (ou le milieu de deux doigts) qui monte bombe le texte, celui qui descend le creuse, 140 pixels pour aller de droit à plein, aimanté au droit à 4 près ; ↑ et ↓ au clavier font cinq. **L'arc tourne autour du milieu** (`restylerTexte`, ancrage « milieu ») ; un autre style garde le bord qu'il suit (gauche, centre, droite), et une police changée attend son fichier (`quandPret`) avant de remesurer.
 
-**Les outils du texte n'appellent pas de fonction pendant le dessin** (`OutilsDuTexte.tsx`, `Curseur`) : le compilateur de React refuse une fonction qui touche une référence appelée pendant le rendu. Les menus se retrouvent par `data-tx-menu` et `data-tx-liste` dans leur cadre, et `useFichierPret` ne pose plus d'état dans son effet : ce qui est prêt se lit dans l'ensemble des fichiers chargés, l'état ne sert qu'à redessiner.
+**Les outils du texte n'appellent pas de fonction pendant le dessin** (`OutilsDuTexte.tsx`, `Curseur`) : le compilateur de React refuse une fonction qui touche une référence appelée pendant le rendu. Les menus se retrouvent par `data-tx-menu` et `data-tx-liste` dans leur cadre, et `useFichiersPrets` ne pose plus d'état dans son effet : ce qui est prêt se lit dans l'ensemble des fichiers chargés, l'état ne sert qu'à redessiner.
 
 **L'aperçu de « L'allure » montre les deux** : le texte à l'échelle du premier logo (`apercuDUnAutre`), le fond en part de la page, derrière (`zIndex: -1` dans une feuille `isolation: isolate`). « En fond de page » s'y allume aussi, avec « Changer » et « Mon logo ».
 
@@ -41964,7 +41964,7 @@ La chasse d'une lettre se lit sur la toile du navigateur (`texte-encadre.tsx`),
 et le texte se composait pendant le rendu, serveur compris. Le serveur rendait
 alors une page sans l'écran, et le téléphone le refaisait seul.
 
-**La règle.** `useTexteALEcran` compose le texte une fois le navigateur aux
+**La règle.** `useTextesALEcran` compose ses textes une fois le navigateur aux
 commandes, et rend `null` au rendu du serveur. Le savoir « le navigateur a-t-il
 la main » vit dans `useSurLeClient` (`src/lib/use-sur-le-client.ts`), un
 `useSyncExternalStore` à deux instantanés : le premier rendu du navigateur reste
@@ -41972,7 +41972,7 @@ celui du serveur (sans quoi « Hydration failed », §68).
 
 **Ce que la correction a supprimé.** Les deux copies de ce savoir dans
 `use-adresse-client.ts` (le même `useSyncExternalStore` écrit deux fois), et la
-paire `useFichierPret` + `composerALEcran` recopiée dans L'allure et dans
+paire `useFichiersPrets` + `composerALEcran` recopiée dans L'allure et dans
 « Placer sur la page » : un seul crochet la porte.
 
 **Le test qui le tient.** `test-placer-mon-logo-e2e`, « un texte posé, L'allure
@@ -43113,8 +43113,10 @@ de `mettreAJourEntreprise`, n'écrit pas le reste. L'assistant le DIT
 (`regler_documents`, un conflit qui nomme les trois choix) au lieu d'annoncer
 « appliqué » un réglage qui n'a pas bougé.
 
-**Le bas de page reste un texte libre**, c'est le sien. La photo seule en
-retire ce qui appartient à une entreprise (`lire-allure-devis.ts`) : un numéro
+**Le bas de page reste un texte libre**, c'est le sien ; la photo ne le remplit
+plus depuis le 27 décembre 2026 (§773), ses phrases se posent sur la page et
+passent par les mêmes règles. La photo en retire ce qui appartient à une
+entreprise (`lire-allure-devis.ts`) : un numéro
 de compte, un SIREN, un téléphone, un e-mail, une voie, un code postal, une
 forme de société en capitales, et la mention de franchise, qui suit son réglage
 de TVA. Les listes sont reprises, jamais recopiées : les voies de l'import des
@@ -45089,3 +45091,38 @@ ligne surlignée de ce qui correspond à l'encaissé et à la TVA »*. Planche
 | payée en partie, seule la TVA se surligne, et une note dit l'encaissé (« Encaissé en décembre : 529,35 € sur 1 074,00 € ») | le Total TTC n'est pas ce qui est entré ; « Encaissé », le mot de la colonne |
 | rien de trouvé sur le papier se dit à l'écran (`rien-a-surligner`) | une facture sous d'autres libellés s'ouvrirait blanche, sans un mot |
 
+## §773 : Ses textes posés, une liste, en haut ou sous les lignes
+
+**Sa demande du 26 décembre 2026**, devant le devis d'un fournisseur repris par
+la photo : *« il y a également une phrase en vert sous les lignes du devis. Et
+je pense que cette phrase-là, il faut la reprendre aussi »*, puis *« si un autre
+devis arrive avec une phrase en couleur à un autre endroit, il faut qu'il puisse
+la capter et la remettre. Avec la possibilité de la supprimer ou non »*. Planche
+`appli/soignee/reprendre-son-devis.html`, validée le 27 décembre ; premier lot,
+la forme Cause (le tableau en cases suit).
+
+| Décision | Pourquoi |
+|---|---|
+| `PlacesDuPapier.textes` : une liste, `TEXTES_AU_PLUS` (six) ; la clé `texte` d'avant se relit en premier texte, pour toujours (`lireTextes`) | une facture émise ne change jamais (`trg_facture_immuable`) : la sienne garde son texte seul, et elle doit se relire ; aucune migration |
+| le milieu de la boîte dit sa moitié (`estSousLesLignes`) : en haut, il pousse l'en-tête comme un logo ; en bas, il reste entre le milieu de la page et `HAUT_DU_PIED_DE_PAGE` (`bornerTexte`) | une phrase sous les lignes n'est pas de l'en-tête : la compter dans `regleDeLEnTete` enverrait le nom de l'entreprise sous elle |
+| sous les lignes, le corps de la première page s'arrête au-dessus du plus haut texte (`hautDesTextesDuBas`, `ctx.plancher`) ; le reste passe à la page suivante, qui garde toute sa hauteur | la phrase est de la première page, comme les logos ; une ligne posée dessus serait illisible |
+| les textes du bas se dessinent une fois le pied placé, sur la première page (`poserLeTexte` reçoit sa page) | le pied se cale sous la dernière ligne écrite de sa page : posée avant lui, la phrase l'aurait attiré tout en bas |
+| le pied déborde sous `ctx.plancher` moins l'écart qu'il a toujours eu sur le corps | la même règle qu'avant sans texte en bas (`PLANCHER - BAS_DU_PIED`), et la phrase compte comme le numéro de page |
+| la lecture rend `phrases` (texte, cadre, couleur, police, gras, italique, centrée) au lieu de `pied` ; chaque phrase passe `SANS_CONTENU`, la franchise, `COORDONNEES`, `DEJA_IMPRIME` et `TEXTE_LONGUEUR_MAX`, et chaque perte se dit une fois, comptée | les règles du pied (§746) valent pour toute phrase ; une phrase coupée à 120 signes changerait de sens |
+| chaque phrase se mesure dans la police que le papier lui donnera (`mesureDuTexte`, `document-commun.ts`) et se pose à la largeur de son cadre (`texteDeLaPhoto`) | l'écran et le papier n'ont qu'une mesure (§678) ; une taille devinée poserait une boîte que son devis n'a pas |
+| ses textes restent, les phrases lues s'y ajoutent ; une qu'il a déjà, même éteinte, ne revient pas, ni une que son bas de page imprime (`avecLesTextesDeLaPhoto`, mots comparés par `normaliserEnMots`) | « Valider » applique tout le brouillon : remplacer ses textes lui ferait choisir entre les couleurs de la photo et son slogan ; une photo d'avant ce lot a pu ranger la phrase dans son bas de page, et une seconde lecture rend parfois le point final |
+| une phrase entre le bas de l'en-tête et le milieu de la page remonte dans l'en-tête, et se dit (`texteDeLaPhoto` rend `deplacee`) | ses devis écrivent là le client et les lignes ; la déplacer sans le dire la mettrait ailleurs que sur son papier, en silence |
+| la phrase lue ne va plus dans `conditions.textePied` | posée sur la page, elle s'y garde ou s'y retire ; recopiée aussi dans ses notes, elle s'imprimait deux fois |
+| « Placer mon logo » : une ligne par texte (ses mots dans leur police), son interrupteur, « Ajouter un texte » ; « Arquer » et les outils sur le texte choisi ; le rail garde « Le texte » | retiré, un texte garde sa ligne pour revenir (*« pouvoir faire marche arrière à chaque fois »*) |
+
+**Écarté.** Ne poser une phrase lue qu'en haut, comme le texte d'avant : la
+sienne est sous les lignes. Remplacer ses textes par ceux de la photo : il
+perdrait son slogan au premier « Valider ». Couper une phrase trop longue.
+
+Document de retour `docs/lot-forme-cause-toutes-les-phrases.md`. Avant d'y
+toucher :
+
+- **un texte se mesure par `composerLeTexte`, et nulle part ailleurs** : la lecture de la photo, l'écran et le PDF passent par la même composition ;
+- **un texte du bas se dessine après le pied** : tout ce qui se pose sur la première page avant le pied entre dans `ecritSurLaPage` ;
+- **un plancher se lit dans `ctx.plancher`**, jamais dans `PLANCHER` : seule la place d'une page neuve (`placeDUnePageNeuve`) garde `PLANCHER`, puisque la page suivante n'a pas de texte du bas ;
+- **la consigne `phrases` ne se retouche pas sans la rejouer sur un vrai modèle** : `npx tsx scripts/eprouver-phrases-de-la-photo.mts` (trois devis inventés, la lecture de production, les clés de son espace). Pas jouée le 27 décembre 2026 : le crédit OpenAI de la session était épuisé.

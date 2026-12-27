@@ -1,7 +1,18 @@
 import assert from "node:assert/strict";
-import { cadreDeLaPage, decouperLeLogo, placesDeLaPhoto, type CadreDeLaPage } from "../src/lib/logo-de-la-photo";
+import { avecLesTextesDeLaPhoto, cadreDeLaPage, decouperLeLogo, placesDeLaPhoto, texteDeLaPhoto, type CadreDeLaPage } from "../src/lib/logo-de-la-photo";
 import { feuilleARedresser, pageBlanchie, pageRedressee } from "../src/lib/page-photographiee";
-import { HAUTEUR_PAGE, LARGEUR_PAGE, OPACITE_FOND_DU_JOUR, type PlacesDuPapier } from "../src/lib/places-du-papier";
+import {
+  HAUT_DU_PIED_DE_PAGE,
+  HAUTEUR_PAGE,
+  LARGEUR_PAGE,
+  OPACITE_FOND_DU_JOUR,
+  STYLE_DU_TEXTE_DU_JOUR,
+  TEXTE_TAILLE_MAX,
+  TEXTE_TAILLE_MIN,
+  TEXTES_AU_PLUS,
+  type PlaceDuTexte,
+  type PlacesDuPapier,
+} from "../src/lib/places-du-papier";
 import { homographie, trouverLeTicket, type Coins, type ImageRvba, type Point } from "../src/lib/redresser-ticket";
 
 // LA PHOTO REPREND LE LOGO — sa planche validée du 16 décembre 2026
@@ -375,13 +386,83 @@ test("ses autres logos, son texte, et les pages de son fond restent les siens", 
       autre: true,
       pages: { document: true, conditions: false, retractation: false },
     },
+    textes: [{ ...STYLE_DU_TEXTE_DU_JOUR, valeur: "Paysagiste", x: 40, t: 600, a: 0, visible: true }],
   };
   const avecFond = placesDeLaPhoto(lues, 1, [0.1, 0.05, 0.3, 0.15], [0.2, 0.3, 0.8, 0.7]);
   assert.deepEqual(avecFond.autres, lues.autres);
+  assert.deepEqual(avecFond.textes, lues.textes, "ses textes");
+  assert.deepEqual(placesDeLaPhoto(lues, 1, [0.1, 0.05, 0.3, 0.15], null).textes, lues.textes, "ses textes, sans fond");
   assert.deepEqual(avecFond.fond?.pages, lues.fond!.pages, "les pages où il a voulu son fond");
   const sansFond = placesDeLaPhoto(lues, 1, [0.1, 0.05, 0.3, 0.15], null);
   assert.deepEqual(sansFond.fond, lues.fond, "la photo ne montre pas de fond : le sien ne change pas");
   assert.deepEqual(sansFond.autres, lues.autres);
+});
+
+// ── Ses phrases, posées d'après la photo (27 décembre 2026) ────────────────
+// Sa demande du 26 décembre : *« il y a également une phrase en vert sous les
+// lignes du devis […] il faut la reprendre aussi »*.
+
+/** « Merci » mesuré : 3 cadratins sur 1,2 à la taille 1. */
+const U = { x0: 0, y0: -0.9, w: 3, h: 1.2 };
+const phrase = { ...STYLE_DU_TEXTE_DU_JOUR, valeur: "Merci", couleur: "#2e7d32" };
+
+test("une phrase lue prend la largeur de son cadre, centrée où elle était, allumée", () => {
+  const cadre: CadreDeLaPage = [0.3, 0.8, 0.5, 0.82];
+  const { texte: t, deplacee } = texteDeLaPhoto(phrase, cadre, U);
+  assert.equal(deplacee, false, "posée où elle était, elle ne se dit pas déplacée");
+  const largeur = 0.2 * LARGEUR_PAGE;
+  presque(t.taille, largeur / U.w, "taille");
+  presque(t.x + (U.w * t.taille) / 2, 0.4 * LARGEUR_PAGE, "milieu en largeur");
+  presque(t.t + (U.h * t.taille) / 2, 0.81 * HAUTEUR_PAGE, "milieu en hauteur");
+  assert.equal(t.visible, true);
+  assert.equal(t.couleur, "#2e7d32");
+  assert.ok(t.t + U.h * t.taille <= HAUT_DU_PIED_DE_PAGE + 1e-6, "au-dessus du numéro de page");
+});
+
+test("une phrase minuscule ou immense garde une taille que le papier sait poser", () => {
+  assert.equal(texteDeLaPhoto(phrase, [0.4, 0.8, 0.401, 0.81], U).texte.taille, TEXTE_TAILLE_MIN);
+  assert.ok(texteDeLaPhoto(phrase, [0, 0.1, 1, 0.2], U).texte.taille <= TEXTE_TAILLE_MAX);
+});
+
+test("une phrase entre l'en-tête et le milieu de la page remonte dans l'en-tête, et se dit déplacée", () => {
+  const { texte, deplacee } = texteDeLaPhoto(phrase, [0.2, 0.44, 0.4, 0.46], U);
+  assert.ok(texte.t <= 240 + 1e-6, `restée au milieu (t=${texte.t})`);
+  assert.equal(deplacee, true);
+  assert.equal(texteDeLaPhoto(phrase, [0.3, 0.1, 0.5, 0.12], U).deplacee, false, "dans l'en-tête, elle reste");
+});
+
+const texteA = (valeur: string, visible = true): PlaceDuTexte => ({ ...STYLE_DU_TEXTE_DU_JOUR, valeur, x: 40, t: 40, a: 0, visible });
+
+test("ses textes restent devant, les phrases lues s'ajoutent ; une qu'il a déjà, même éteinte, ne revient pas", () => {
+  const siens: PlacesDuPapier = { tete: { x: 30, t: 30, w: 80, a: 0, intensite: 1, visible: true }, textes: [texteA("Paysagiste"), texteA("Merci  de  votre confiance", false)] };
+  const r = avecLesTextesDeLaPhoto(siens, [texteA("merci de votre confiance."), texteA("Pensez à l'arrosage"), texteA("pensez a l'arrosage !")], []);
+  assert.deepEqual(r.places?.textes?.map((t) => [t.valeur, t.visible]), [
+    ["Paysagiste", true],
+    ["Merci  de  votre confiance", false],
+    ["Pensez à l'arrosage", true],
+  ]);
+  assert.deepEqual(r.places?.tete, siens.tete, "son logo ne bouge pas");
+  assert.equal(r.ajoutes, 1);
+  assert.equal(r.deTrop, 0);
+});
+
+test(`au plus ${TEXTES_AU_PLUS} textes : ce qui dépasse se compte ; rien de lu ne touche à rien`, () => {
+  const siens: PlacesDuPapier = { textes: Array.from({ length: TEXTES_AU_PLUS - 1 }, (_, i) => texteA(`T${i}`)) };
+  const r = avecLesTextesDeLaPhoto(siens, [texteA("A"), texteA("B"), texteA("C")], []);
+  assert.equal(r.places?.textes?.length, TEXTES_AU_PLUS);
+  assert.equal(r.places?.textes?.at(-1)?.valeur, "A");
+  assert.equal(r.ajoutes, 1);
+  assert.equal(r.deTrop, 2);
+  const rien = avecLesTextesDeLaPhoto(siens, [], []);
+  assert.equal(rien.places, siens, "une photo sans phrase rend sa page telle quelle");
+  assert.deepEqual(avecLesTextesDeLaPhoto(null, [texteA("Seule")], []).places, { textes: [texteA("Seule")] });
+});
+
+test("une phrase que son bas de page imprime déjà ne se pose pas une seconde fois", () => {
+  const r = avecLesTextesDeLaPhoto(null, [texteA("Merci de votre confiance"), texteA("À bientôt")], ["Merci de votre confiance."]);
+  assert.deepEqual(r.places?.textes?.map((t) => t.valeur), ["À bientôt"]);
+  assert.equal(r.ajoutes, 1);
+  assert.equal(r.deTrop, 0, "elle n'est pas de trop : elle est déjà imprimée");
 });
 
 console.log(`\n${passed} réussi(s), ${failed} échec(s)`);

@@ -1,12 +1,20 @@
 import { blancMalEclaire } from "./page-photographiee";
+import { normaliserEnMots } from "./recherche-client";
 import { etiqueter, seuilOtsu, type ImageRvba } from "./redresser-ticket";
 import {
   bornerFond,
   bornerTete,
+  bornerTexte,
   HAUTEUR_PAGE,
   LARGEUR_PAGE,
   OPACITE_FOND_DU_JOUR,
+  TEXTE_TAILLE_MAX,
+  TEXTE_TAILLE_MIN,
+  TEXTES_AU_PLUS,
+  type Mesure,
+  type PlaceDuTexte,
   type PlacesDuPapier,
+  type StyleDuTexte,
 } from "./places-du-papier";
 
 /**
@@ -318,7 +326,7 @@ export function decouperLeLogo(page: ImageRvba, cadre: CadreDeLaPage): LogoDecou
  *
  * **Le fond qu'elle ne montre pas reste le sien** : ce que la photo n'a pas lu
  * ne change pas, la règle des couleurs et des mentions. Ses logos en plus et
- * son texte restent où il les a mis.
+ * ses textes restent où il les a mis.
  */
 export function placesDeLaPhoto(
   lues: PlacesDuPapier | null,
@@ -345,4 +353,66 @@ export function placesDeLaPhoto(
   );
   // Les pages où il l'a voulu (sa planche du 16 décembre) restent les siennes.
   return { ...(lues ?? {}), tete, fond: lues?.fond?.pages ? { ...place, pages: lues.fond.pages } : place };
+}
+
+/**
+ * UNE PHRASE DE SON DEVIS, POSÉE OÙ LA PHOTO LA MONTRE (sa demande du
+ * 26 décembre 2026 : *« il y a également une phrase en vert sous les lignes
+ * du devis. Et je pense que cette phrase-là, il faut la reprendre aussi »*).
+ *
+ * **Sa taille se tire de la LARGEUR du cadre**, mesurée dans la police même du
+ * papier (`u`) : le cadre que l'IA rend serre la phrase, et c'est sur la
+ * largeur que l'œil juge une phrase reprise, centrée sous un tableau. Elle se
+ * pose au milieu du cadre, puis dans les bornes de « Placer mon logo » : en
+ * haut dans l'en-tête, en bas sous les lignes (`bornerTexte`).
+ *
+ * **Une phrase que les bornes déplacent se dit** (`deplacee`) : entre le bas
+ * de l'en-tête et le milieu de la page, ses devis écrivent le client et les
+ * lignes, et la phrase remonte dans l'en-tête. Déplacée de plus que sa propre
+ * hauteur, elle n'est plus là où il l'avait.
+ */
+export function texteDeLaPhoto(style: StyleDuTexte, cadre: CadreDeLaPage, u: Mesure): { texte: PlaceDuTexte; deplacee: boolean } {
+  const largeur = (cadre[2] - cadre[0]) * LARGEUR_PAGE;
+  const taille = Math.min(Math.max(largeur / u.w, TEXTE_TAILLE_MIN), TEXTE_TAILLE_MAX);
+  const x = ((cadre[0] + cadre[2]) / 2) * LARGEUR_PAGE - (u.w * taille) / 2;
+  const t = ((cadre[1] + cadre[3]) / 2) * HAUTEUR_PAGE - (u.h * taille) / 2;
+  const texte = bornerTexte({ ...style, taille, x, t, a: 0, visible: true }, u);
+  return { texte, deplacee: Math.abs(texte.t - t) > u.h * texte.taille };
+}
+
+/**
+ * Ses textes après la lecture d'une photo : **les siens restent, tels qu'il
+ * les a laissés, et les phrases lues s'y ajoutent**. « Valider » applique tout
+ * le brouillon à la fois (couleurs comprises) : remplacer ses textes lui
+ * ferait choisir entre les couleurs de la photo et son slogan (sa règle du
+ * 24 décembre 2026 : *« pouvoir faire marche arrière à chaque fois »*).
+ *
+ * Une phrase qu'il a déjà, même retirée, ne revient pas : photographier deux
+ * fois son devis ne la double pas, et ne rallume pas ce qu'il a éteint. Une
+ * phrase que ses documents impriment déjà (`dejaImprimees` : son bas de page,
+ * qu'une photo d'avant le 27 décembre 2026 remplissait) ne se pose pas non
+ * plus : elle sortirait deux fois. Les mots se comparent sans casse, accents
+ * ni ponctuation (`normaliserEnMots`) : une seconde photo qui lit le point
+ * final ne la double pas. Ce qui dépasse `TEXTES_AU_PLUS` ne se pose pas, et
+ * se compte : la lecture le dit.
+ */
+export function avecLesTextesDeLaPhoto(
+  places: PlacesDuPapier | null,
+  lus: PlaceDuTexte[],
+  dejaImprimees: readonly string[]
+): { places: PlacesDuPapier | null; ajoutes: number; deTrop: number } {
+  const siens = places?.textes ?? [];
+  const deja = new Set([...siens.map((t) => t.valeur), ...dejaImprimees].map(normaliserEnMots));
+  const neufs = lus.filter((t) => {
+    const mots = normaliserEnMots(t.valeur);
+    if (deja.has(mots)) return false;
+    deja.add(mots);
+    return true;
+  });
+  const pris = neufs.slice(0, Math.max(0, TEXTES_AU_PLUS - siens.length));
+  return {
+    places: pris.length ? { ...(places ?? {}), textes: [...siens, ...pris] } : places,
+    ajoutes: pris.length,
+    deTrop: neufs.length - pris.length,
+  };
 }

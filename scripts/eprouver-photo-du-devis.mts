@@ -30,8 +30,12 @@ import { contraste } from "../src/lib/chartes";
  *
  * **Ce qu'il suppose** : `DATABASE_URL` sur un rôle qui traverse la RLS, et la
  * base de l'atelier amorcée (le compte de démonstration). Il change les moyens
- * de paiement et le bas de page d'« Atelier Démo » : une base d'essai, jamais
+ * de paiement et les textes posés d'« Atelier Démo » : une base d'essai, jamais
  * la sienne.
+ *
+ * **Ses phrases, depuis le 27 décembre 2026** (`docs/lot-forme-cause-toutes-les-phrases.md`) :
+ * la photo ne remplit plus le bas de page ; chaque phrase se pose sur la page,
+ * et il la retire d'un toucher sur « Placer mon logo ».
  *
  *     npx tsx scripts/eprouver-photo-du-devis.mts [préfixe des captures]
  * ───────────────────────────────────────────────────────────────────────────
@@ -131,6 +135,9 @@ try {
   await page.waitForURL((u) => !u.pathname.startsWith("/login"), { timeout: 120_000 });
 
   const image = readFileSync(path.join(RACINE, "public/apple-touch-icon.png"));
+  /** Une phrase lue sous les lignes, telle que le modèle la désigne (`phrases`). */
+  const phrase = (texte: string) => ({ phrases: [{ texte, cadre: [120, 760, 880, 785], couleur: "#2E7D32", police: null, gras: false, italique: false, centree: true }] });
+  const textesDuBrouillon = async (papier: "devis" | "facture" = "devis") => (await brouillon(papier))?.places?.textes ?? [];
   const photographier = async (
     conditions: Record<string, unknown>,
     nom: string,
@@ -166,13 +173,15 @@ try {
   const a = await photographier(
     {
       moyens_paiement: "Virement bancaire IBAN FR76 3000 6000 0112 3456 7890 189 BIC AGRIFRPP",
-      pied: "SARL Jardins du Val, 12 rue des Lilas 78200 Mantes, SIRET 812 345 678 00021",
     },
-    "iban-siret"
+    "iban-siret",
+    {},
+    phrase("SARL Jardins du Val, 12 rue des Lilas 78200 Mantes, SIRET 812 345 678 00021")
   );
   console.log("  l'écran :", a.texte);
   verifier(a.appele === 1, "la photo est passée par le modèle", `appels : ${a.appele}`);
-  verifier(/n.est pas repris \(il portait les coordonnées d.une entreprise\)/.test(a.texte), "l'écran dit que le bas de page n'est pas repris");
+  verifier(/une phrase n.est pas reprise \(elle portait les coordonnées d.une entreprise\)/.test(a.texte), "l'écran dit que la phrase n'est pas reprise");
+  verifier(!(await textesDuBrouillon()).some((t) => /SIRET/.test(t.valeur)), "la phrase de l'autre n'est pas sur sa page");
   const apresA = await reglages();
   verifier(apresA.moyens_paiement === "virement", "seul le virement se range dans ses moyens de paiement", JSON.stringify(apresA.moyens_paiement));
   verifier(apresA.texte_pied_documents === avant.texte_pied_documents, "son bas de page reste le sien", JSON.stringify(apresA.texte_pied_documents));
@@ -180,7 +189,7 @@ try {
   // tout IBAN français, celui de la démonstration compris.
   verifier(!/0112 3456|AGRIFRPP|812 345/.test(JSON.stringify(apresA)), "ni l'IBAN ni le SIRET de l'autre dans sa ligne d'entreprise");
 
-  const b = await photographier({ pied: "TVA non applicable, art. 293 B du CGI" }, "293b");
+  const b = await photographier({}, "293b", {}, phrase("TVA non applicable, art. 293 B du CGI"));
   console.log("  l'écran :", b.texte);
   verifier(/la mention de TVA n.est pas reprise/.test(b.texte), "l'écran dit que la mention de TVA n'est pas reprise");
   verifier((await reglages()).texte_pied_documents === avant.texte_pied_documents, "son bas de page reste le sien après la 293 B");
@@ -190,15 +199,34 @@ try {
   verifier(/moyens de paiement sont à choisir à la main/.test(c.texte), "l'écran dit que les moyens de paiement sont à choisir");
   verifier((await reglages()).moyens_paiement === "virement", "un moyen hors des trois choix ne touche pas les siens");
 
-  const d = await photographier({ moyens_paiement: "Virement ou chèque", pied: "Merci de votre confiance" }, "propre");
+  const SA_PHRASE = "Merci de votre confiance";
+  const d = await photographier({ moyens_paiement: "Virement ou chèque" }, "propre", {}, phrase(SA_PHRASE));
   console.log("  l'écran :", d.texte);
-  verifier(/Repris : .*vos mentions/.test(d.texte), "des mentions propres sont reprises, et l'écran le dit");
+  verifier(/Repris : .*vos mentions.*votre phrase/.test(d.texte), "des mentions propres et sa phrase sont reprises, et l'écran le dit");
   const apresD = await reglages();
-  verifier(
-    apresD.moyens_paiement === "virement, chèque" && apresD.texte_pied_documents === "Merci de votre confiance",
-    "elles sont dans ses réglages, rangées dans l'un des trois choix",
-    JSON.stringify({ moyens: apresD.moyens_paiement, pied: apresD.texte_pied_documents })
-  );
+  verifier(apresD.moyens_paiement === "virement, chèque", "les moyens sont dans ses réglages, rangés dans l'un des trois choix", JSON.stringify(apresD.moyens_paiement));
+  verifier(apresD.texte_pied_documents === avant.texte_pied_documents, "sa phrase n'est plus recopiée dans son bas de page", JSON.stringify(apresD.texte_pied_documents));
+  const posee = (await textesDuBrouillon()).find((t) => t.valeur === SA_PHRASE);
+  verifier(!!posee && posee.visible && posee.t > HAUTEUR_PAGE / 2, "sa phrase est posée sous les lignes, allumée", JSON.stringify(posee));
+
+  // Sa demande du 26 décembre 2026 : *« Avec la possibilité de la supprimer ou
+  // non »*. Sur « Placer mon logo », sa ligne et son interrupteur.
+  await page.goto(`${BASE}/reglages/documents/allure/placer`, { waitUntil: "networkidle" });
+  const lignes = page.locator('[data-atlas^="placer-texte-choisir"]');
+  await lignes.first().waitFor({ timeout: 120_000 });
+  const reperes = await lignes.evaluateAll((ns) => ns.map((n) => [n.getAttribute("data-atlas") ?? "", (n as HTMLElement).innerText.trim()]));
+  const saLigne = reperes.find(([, mots]) => mots === SA_PHRASE)?.[0];
+  verifier(!!saLigne, "« Placer mon logo » montre sa phrase en une ligne", JSON.stringify(reperes));
+  if (saLigne) {
+    await page.click(`[data-atlas="${saLigne.replace("placer-texte-choisir", "bascule-placer-texte")}"]`);
+    let eteinte = false;
+    for (let i = 0; i < 50 && !eteinte; i++) {
+      eteinte = (await textesDuBrouillon()).find((t) => t.valeur === SA_PHRASE)?.visible === false;
+      if (!eteinte) await attendre(200);
+    }
+    verifier(eteinte, "son interrupteur la retire, et la base garde ses mots");
+    await page.screenshot({ path: `${sortie}-phrase-retiree.png` });
+  }
 
   // Le papier blanc teinté par la lumière, et un doré trop pâle pour écrire
   // « CLIENT » (17 décembre 2026, `docs/essais-photo-reprend-le-logo.md` §5).
@@ -294,7 +322,7 @@ try {
   // LA PHOTO DE SA FACTURE (sa réponse du 22 décembre 2026) : elle ne règle que
   // la facture, et les mentions du devis restent les siennes.
   const avantH = await reglages();
-  const h = await photographier({ moyens_paiement: "Chèque", pied: "Un autre pied" }, "facture", { accent: "#6E2433" }, {}, image, "facture");
+  const h = await photographier({ moyens_paiement: "Chèque" }, "facture", { accent: "#6E2433" }, phrase("Un autre mot"), image, "facture");
   console.log("  l'écran :", h.texte);
   verifier(!/mentions/.test(h.texte), "la photo de la facture n'annonce aucune mention");
   verifier((await brouillon("facture"))?.allure?.accent === "#6e2433", "la facture attend « Valider » avec l'accent de sa photo");
@@ -302,6 +330,8 @@ try {
   for (const colonne of ["moyens_paiement", "texte_pied_documents", "doc_accent", "logo_storage_key"]) {
     verifier(apresH[colonne] === avantH[colonne], `le devis garde : ${colonne}`, JSON.stringify(apresH[colonne]));
   }
+  verifier((await textesDuBrouillon("facture")).some((t) => t.valeur === "Un autre mot"), "la phrase de la facture se pose sur la facture");
+  verifier(!(await textesDuBrouillon("devis")).some((t) => t.valeur === "Un autre mot"), "et pas sur le devis");
 
   await navigateur.close();
 } catch (e) {

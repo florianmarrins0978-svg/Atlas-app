@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { lireReponseAllure, SYSTEME, typographieDepuisNom } from "../src/server/ai/services/lire-allure-devis";
 import { TYPOGRAPHIES } from "../src/lib/allure-documents";
+import { TEXTE_LONGUEUR_MAX, TEXTES_AU_PLUS } from "../src/lib/places-du-papier";
 
 // Ce que le modèle répond quand il regarde la photo d'un devis, et ce qu'on en
 // tire pour l'allure. **C'est ici que vivent les pièges**, pas dans l'appel
@@ -27,7 +28,7 @@ console.log("=== Lire l'allure d'un devis photographié ===\n");
 const reserve = (a: { reserves: readonly string[]; reservesDesMentions: readonly string[] }) =>
   [...a.reserves, ...a.reservesDesMentions].join(", ");
 
-const BON = `{"fond":"#FAF9F5","accent":"#2F3B2F","police":{"empattements":true,"nom":"EB Garamond"},"conditions":{"validite_jours":30,"acompte_pourcent":30,"delai_paiement_jours":45,"moyens_paiement":"Virement, chèque","penalites":true,"pied":"Bien à vous, Eden Nature"}}`;
+const BON = `{"fond":"#FAF9F5","accent":"#2F3B2F","police":{"empattements":true,"nom":"EB Garamond"},"conditions":{"validite_jours":30,"acompte_pourcent":30,"delai_paiement_jours":45,"moyens_paiement":"Virement, chèque","penalites":true},"phrases":[{"texte":"Bien à vous, Eden Nature","cadre":[120,900,880,930],"couleur":"#2E7D32","police":"Lora","gras":true,"italique":false,"centree":true}]}`;
 
 cas("un objet propre se lit entièrement", () => {
   const r = lireReponseAllure(BON);
@@ -43,7 +44,20 @@ cas("un objet propre se lit entièrement", () => {
   // Rangé dans l'un des trois choix, comme les pastilles l'écrivent (18 septembre 2026).
   assert.equal(r.allure.conditions.moyensPaiement, "virement, chèque");
   assert.equal(r.allure.conditions.rappelerPenalites, true);
-  assert.equal(r.allure.conditions.textePied, "Bien à vous, Eden Nature");
+  // Sa phrase se pose sur la page, à sa place : elle n'est plus recopiée dans
+  // ses notes (sa planche validée du 27 décembre 2026).
+  assert.equal(r.allure.conditions.textePied, undefined);
+  assert.deepEqual(r.allure.phrases, [
+    { valeur: "Bien à vous, Eden Nature", cadre: [0.12, 0.9, 0.88, 0.93], couleur: "#2e7d32", famille: "lora", gras: true, italique: false, centree: true },
+  ]);
+});
+
+cas("un modèle qui rend encore un « pied » ne le recopie plus dans ses notes", () => {
+  const r = lireReponseAllure(`{"fond":null,"accent":"#2F3B2F","police":{"nom":"Inter"},"conditions":{"pied":"Merci de votre confiance."}}`);
+  assert.equal(r.ok, true);
+  if (!r.ok) return;
+  assert.equal(r.allure.conditions.textePied, undefined);
+  assert.deepEqual(r.allure.phrases, []);
 });
 
 // **Le logo, depuis sa planche validée du 16 décembre 2026**
@@ -182,8 +196,12 @@ const avec = (conditions: Record<string, unknown>) =>
   lireReponseAllure(
     JSON.stringify({ fond: "#ffffff", accent: "#1f3a5f", police: { nom: null }, conditions })
   );
-const piedLu = (pied: string) => {
-  const r = avec({ pied });
+/** Une phrase lue en bas de page, ou d'autres passées telles quelles. */
+const avecPhrases = (phrases: unknown) =>
+  lireReponseAllure(JSON.stringify({ fond: "#ffffff", accent: "#1f3a5f", police: { nom: null }, conditions: {}, phrases }));
+const CADRE = [100, 900, 900, 930];
+const phraseLue = (texte: string) => {
+  const r = avecPhrases([{ texte, cadre: CADRE }]);
   assert.equal(r.ok, true);
   return r.ok ? r.allure : null;
 };
@@ -201,10 +219,10 @@ for (const [nom, pied] of [
   ["l'assurance décennale", "Assurance décennale n° 123456, Axa"],
   ["des coordonnées bancaires à remplir", "Nom + Prénom entrepreneur Détails bancaires Directeur:"],
 ] as const) {
-  cas(`un bas de page qui porte ${nom} n'est PAS repris, et c'est dit`, () => {
-    const a = piedLu(pied);
-    assert.equal(a?.conditions.textePied, null, `repris : ${a?.conditions.textePied}`);
-    assert.match(a ? reserve(a) : "", /bas de page/i);
+  cas(`une phrase qui porte ${nom} n'est PAS reprise, et c'est dit`, () => {
+    const a = phraseLue(pied);
+    assert.deepEqual(a?.phrases, [], `reprise : ${a?.phrases[0]?.valeur}`);
+    assert.match(a ? reserve(a) : "", /une phrase n’est pas reprise \(elle portait les coordonnées d’une entreprise\)/);
   });
 }
 
@@ -222,9 +240,9 @@ for (const pied of [
   "Lu et approuvé, bon pour accord",
 ]) {
   cas(`« ${pied} » est déjà sur le devis : rien n'est repris, sans bruit`, () => {
-    const a = piedLu(pied);
-    assert.equal(a?.conditions.textePied, null);
-    assert.doesNotMatch(a ? reserve(a) : "", /bas de page/);
+    const a = phraseLue(pied);
+    assert.deepEqual(a?.phrases, []);
+    assert.doesNotMatch(a ? reserve(a) : "", /phrase/);
   });
 }
 
@@ -238,17 +256,17 @@ for (const pied of [
   "Merci de votre confiance. Page 1/2",
 ]) {
   cas(`« ${pied} » n'est pas repris, et c'est dit`, () => {
-    const a = piedLu(pied);
-    assert.equal(a?.conditions.textePied, null);
-    assert.match(a ? reserve(a) : "", /bas de page n’est pas repris \(il redisait la signature ou le numéro de page/);
+    const a = phraseLue(pied);
+    assert.deepEqual(a?.phrases, []);
+    assert.match(a ? reserve(a) : "", /une phrase n’est pas reprise \(elle redisait la signature ou le numéro de page/);
   });
 }
 
-// **La validité, le paiement ou les pénalités écrits en bas de page se
+// **La validité, le paiement ou les pénalités écrits en phrase se
 // reprennent** : sa décision du 17 décembre 2026 sur le bas de page (« La 1
 // avec la possibilité de tout modifier ou supprimer »,
-// `docs/lot-photo-d-un-devis.md`), postérieure au banc qui les relevait. Il
-// les retire sur « Ce qui s'imprime ».
+// `docs/lot-photo-d-un-devis.md`). La consigne les range dans les conditions ;
+// un modèle qui en fait une phrase la pose, et il la retire d'un toucher.
 for (const pied of [
   "Ce devis est valable 30 jours à compter de sa date de réalisation.",
   "Règlement à réception de la facture",
@@ -256,13 +274,96 @@ for (const pied of [
   "Pénalités de retard : trois fois le taux d'intérêt légal",
   "La présente commande est soumise aux conditions générales de vente présentes au verso.",
 ]) {
-  cas(`« ${pied} » se reprend : il le modifie ou l'efface sur « Ce qui s'imprime »`, () => {
-    assert.equal(piedLu(pied)?.conditions.textePied, pied);
+  cas(`« ${pied} » se pose : il la retire d'un toucher sur « Placer mon logo »`, () => {
+    assert.equal(phraseLue(pied)?.phrases[0]?.valeur, pied);
   });
 }
 
 cas("une formule à lui, sans coordonnées, est reprise telle quelle", () => {
-  assert.equal(piedLu("Merci de votre confiance.")?.conditions.textePied, "Merci de votre confiance.");
+  assert.equal(phraseLue("Merci de votre confiance.")?.phrases[0]?.valeur, "Merci de votre confiance.");
+});
+
+console.log("\n=== Ses phrases, chacune à sa place ===\n");
+
+cas("plusieurs phrases se lisent chacune, dans l'ordre, et la police inconnue reste celle du document", () => {
+  const r = avecPhrases([
+    { texte: "Votre jardin, notre métier", cadre: [60, 40, 400, 60], couleur: "vert", police: "Comic Sans" },
+    { texte: "Pensez à l'arrosage avant l'hiver", cadre: [100, 700, 900, 720], couleur: "#1B5E20", italique: true },
+  ]);
+  assert.equal(r.ok, true);
+  if (!r.ok) return;
+  assert.deepEqual(
+    r.allure.phrases.map((p) => [p.valeur, p.couleur, p.famille, p.italique, p.gras, p.centree]),
+    [
+      ["Votre jardin, notre métier", null, null, false, false, false],
+      ["Pensez à l'arrosage avant l'hiver", "#1b5e20", null, true, false, false],
+    ]
+  );
+  assert.doesNotMatch(reserve(r.allure), /phrase/);
+});
+
+cas("une phrase sans cadre lisible ne se pose pas au hasard, et se dit", () => {
+  for (const cadre of [null, [10, 20], [900, 900, 100, 100], "partout"]) {
+    const r = avecPhrases([{ texte: "Merci de votre confiance", cadre }]);
+    assert.equal(r.ok, true);
+    if (!r.ok) continue;
+    assert.deepEqual(r.allure.phrases, [], JSON.stringify(cadre));
+    assert.match(reserve(r.allure), /une phrase n’est pas reprise \(on ne voyait pas où elle était\)/);
+  }
+});
+
+cas(`au plus ${TEXTES_AU_PLUS} phrases : les suivantes se disent, comptées`, () => {
+  const r = avecPhrases(Array.from({ length: TEXTES_AU_PLUS + 2 }, (_, i) => ({ texte: `Phrase ${i + 1}`, cadre: [100, 100 + i * 50, 600, 130 + i * 50] })));
+  assert.equal(r.ok, true);
+  if (!r.ok) return;
+  assert.equal(r.allure.phrases.length, TEXTES_AU_PLUS);
+  assert.equal(r.allure.phrases.at(-1)?.valeur, `Phrase ${TEXTES_AU_PLUS}`, "les plus hautes d'abord");
+  assert.match(reserve(r.allure), new RegExp(`2 phrases ne sont pas reprises \\(${TEXTES_AU_PLUS} au plus sur la page\\)`));
+});
+
+cas(`une phrase de plus de ${TEXTE_LONGUEUR_MAX} caractères ne se coupe pas : elle se dit`, () => {
+  const longue = `Nous vous remercions ${"vraiment ".repeat(14)}de votre confiance.`;
+  assert.ok(longue.length > TEXTE_LONGUEUR_MAX);
+  const a = phraseLue(longue);
+  assert.deepEqual(a?.phrases, []);
+  assert.match(a ? reserve(a) : "", new RegExp(`elle passait ${TEXTE_LONGUEUR_MAX} caractères`));
+  assert.equal(phraseLue("x".repeat(TEXTE_LONGUEUR_MAX))?.phrases.length, 1, "à la limite, elle passe");
+});
+
+cas("deux phrases refusées pour la même raison se disent une fois, comptées ; la TVA, une fois", () => {
+  const r = avecPhrases([
+    { texte: "SIRET 512 345 678 00021", cadre: CADRE },
+    { texte: "Tél. 01 46 12 34 56", cadre: CADRE },
+    { texte: "TVA non applicable, art. 293 B du CGI", cadre: CADRE },
+    { texte: "TVA non applicable article 293B du Code général des impôts", cadre: CADRE },
+    { texte: "Merci", cadre: CADRE },
+  ]);
+  assert.equal(r.ok, true);
+  if (!r.ok) return;
+  assert.deepEqual(r.allure.phrases.map((p) => p.valeur), ["Merci"]);
+  assert.deepEqual(r.allure.reserves.filter((x) => /phrase|TVA/.test(x)), [
+    "2 phrases ne sont pas reprises (elles portaient les coordonnées d’une entreprise)",
+    "la mention de TVA n’est pas reprise (elle suit vos réglages de TVA)",
+  ]);
+});
+
+cas("des phrases rendues de travers ne font pas tomber la lecture", () => {
+  for (const phrases of [null, "Merci", 12, [null, 3, "x", { texte: 4, cadre: CADRE }, { cadre: CADRE }]]) {
+    const r = avecPhrases(phrases);
+    assert.equal(r.ok, true, JSON.stringify(phrases));
+    if (r.ok) assert.deepEqual(r.allure.phrases, [], JSON.stringify(phrases));
+  }
+});
+
+cas("les réserves des phrases valent pour la facture aussi : elles ne sont pas des mentions", () => {
+  const a = phraseLue("SIRET 512 345 678 00021");
+  assert.ok(a?.reserves.some((x) => /phrase/.test(x)));
+  assert.ok(!a?.reservesDesMentions.some((x) => /phrase/.test(x)));
+});
+
+cas("la consigne demande ses phrases, et plus le bas de page", () => {
+  assert.match(SYSTEME, /- phrases \(liste\)/);
+  assert.doesNotMatch(SYSTEME, /"pied"/);
 });
 
 for (const [nom, moyens] of [
@@ -403,7 +504,7 @@ cas("des moyens hors des trois choix ne se reprennent pas, et se disent", () => 
   }
 });
 
-cas("un bas de page qui porte l'identité d'une entreprise n'est PAS repris, et se dit", () => {
+cas("une phrase qui porte l'identité d'une entreprise n'est PAS reprise, et se dit", () => {
   for (const pied of [
     "SARL Les Jardins du Val, capital 10 000 €, RCS Nanterre 512 345 678",
     "SIRET 512 345 678 00021",
@@ -417,9 +518,9 @@ cas("un bas de page qui porte l'identité d'une entreprise n'est PAS repris, et 
     "Bien à vous, SARL Les Jardins du Val",
     "Jardins du Val, 78200 Mantes-la-Jolie",
   ]) {
-    const a = lu({ pied });
-    assert.equal(a.conditions.textePied, null, `repris : « ${pied} »`);
-    assert.match(reserve(a), /bas de page/, `rien ne le dit pour « ${pied} »`);
+    const a = phraseLue(pied);
+    assert.deepEqual(a?.phrases, [], `reprise : « ${pied} »`);
+    assert.match(a ? reserve(a) : "", /une phrase n’est pas reprise/, `rien ne le dit pour « ${pied} »`);
   }
 });
 
@@ -429,21 +530,21 @@ cas("la mention de franchise de TVA ne se reprend pas d'une photo : elle suit se
     "TVA non applicable article 293B du Code général des impôts",
     "TVA non applicable, article L. 233-3 du code des impositions sur les biens et services (CIBS).",
   ]) {
-    const a = lu({ pied });
-    assert.equal(a.conditions.textePied, null, `repris : « ${pied} »`);
-    assert.match(reserve(a), /TVA/, `rien ne le dit pour « ${pied} »`);
+    const a = phraseLue(pied);
+    assert.deepEqual(a?.phrases, [], `reprise : « ${pied} »`);
+    assert.match(a ? reserve(a) : "", /TVA/, `rien ne le dit pour « ${pied} »`);
   }
 });
 
-cas("un bas de page sans contenu (« Page 1 », « Signature ») tombe sans bruit", () => {
+cas("une phrase sans contenu (« Page 1 », « Signature ») tombe sans bruit", () => {
   for (const pied of ["Page 1", "Page 1/2", "page 2 sur 3", "Signature", "Bon pour accord", "Lu et approuvé"]) {
-    const a = lu({ pied });
-    assert.equal(a.conditions.textePied, null, `repris : « ${pied} »`);
-    assert.doesNotMatch(reserve(a), /bas de page/, `réserve inutile pour « ${pied} »`);
+    const a = phraseLue(pied);
+    assert.deepEqual(a?.phrases, [], `reprise : « ${pied} »`);
+    assert.doesNotMatch(a ? reserve(a) : "", /phrase/, `réserve inutile pour « ${pied} »`);
   }
 });
 
-cas("une vraie formule de bas de page se reprend telle quelle", () => {
+cas("une vraie formule se reprend telle quelle", () => {
   for (const pied of [
     "Bien à vous, Eden Nature",
     "Merci de votre confiance, à très bientôt",
@@ -458,8 +559,7 @@ cas("une vraie formule de bas de page se reprend telle quelle", () => {
     "La date de passage désignée ensemble",
     "Entretien en 1/2 journée",
   ]) {
-    const a = lu({ pied });
-    assert.equal(a.conditions.textePied, pied);
+    assert.equal(phraseLue(pied)?.phrases[0]?.valeur, pied);
   }
 });
 

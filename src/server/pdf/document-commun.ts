@@ -49,8 +49,10 @@ import { descriptionEnLignes, type Graisses, type LignePosee, type PolicesDeLaDe
 import {
   autreDuDocument,
   boite,
+  estSousLesLignes,
   fondDuDocument,
   fondSurLaPage,
+  hautDesTextesDuBas,
   HAUTEUR_PAGE,
   LARGEUR_PAGE,
   MARGE_PAGE,
@@ -60,9 +62,11 @@ import {
   texteDuDocument,
   type Bloc,
   type GenreDePage,
+  type Mesure,
   type PlaceDuFond,
   type PlaceDuTexte,
   type PlacesDuPapier,
+  type StyleDuTexte,
   type TailleImage,
 } from "@/lib/places-du-papier";
 import { composerLeTexte, enChemin, EPAISSEUR_SOULIGNE, surLaPage, type Point, type TexteCompose } from "@/lib/texte-de-la-page";
@@ -424,6 +428,12 @@ type Contexte = {
    * deux pages ouvre sa seconde par `place`, qui ignore tout de l'annexe.
    */
   genre: GenreDePage;
+  /**
+   * Le plancher de la page en cours : `PLANCHER`, sauf sur la première quand
+   * il a posé un texte sous les lignes (`hautDesTextesDuBas`). Le corps
+   * s'arrête alors au-dessus de lui, et le reste passe à la page suivante.
+   */
+  plancher: number;
 };
 
 /** Une image à sa place sur la page, en points depuis le HAUT, comme l'écran la voit. */
@@ -658,6 +668,7 @@ const HAUTEUR_TITRE_BLOC = 15;
 function pageSuivante(ctx: Contexte): number {
   ctx.page = ctx.pdfDoc.addPage([LARGEUR, HAUTEUR]);
   ctx.numeroPage += 1;
+  ctx.plancher = PLANCHER;
   ctx.trace.pages = ctx.numeroPage;
   poserPapier(ctx);
   poserLeFond(ctx);
@@ -922,26 +933,31 @@ function poserImage(ctx: Contexte, image: ImageDuPdf, p: PlaceSurLaPage): ImageT
 // arqué. Ici, l'encre. La seule chose qui diffère de l'écran est la mesure
 // d'une lettre, lue par `fontkit` dans le même fichier de police.
 
-type TexteDeLEnTete = { place: PlaceDuTexte & { w: number; h: number }; compose: TexteCompose; police: PDFFont };
+type TexteAPoser = { place: PlaceDuTexte & { w: number; h: number }; compose: TexteCompose; police: PDFFont };
 
 /** Le dossier des polices embarquées : celles de l'allure et de la mise en forme. */
 const DOSSIER_DES_POLICES = path.join(process.cwd(), "src/server/pdf/polices");
 
 /**
- * Le texte prêt à poser, ou `null` : éteint, vide, ou vidé par ce que la police
+ * Ce que le papier écrit d'un texte posé : ligne par ligne, puisque le retour
+ * à la ligne n'est pas une lettre que la police écrit, et `surLePapier` le
+ * retirerait.
+ */
+const valeurSurLePapier = (valeur: string) => valeur.split("\n").map(surLePapier).join("\n");
+
+/**
+ * Un texte prêt à poser, ou `null` : éteint, vide, ou vidé par ce que la police
  * ne sait pas écrire. La police ne s'embarque qu'une fois ces portes passées.
  */
-async function texteDeLEnTete(
+async function texteAPoser(
   ctx: Contexte,
-  place: PlaceDuTexte | undefined,
+  place: PlaceDuTexte,
   description: PolicesDeLaDescription
-): Promise<TexteDeLEnTete | null> {
-  if (!place?.visible || !place.valeur.trim()) return null;
-  // Ligne par ligne : le retour à la ligne n'est pas une lettre que la police
-  // écrit, et `surLePapier` le retirerait.
-  const valeur = place.valeur.split("\n").map(surLePapier).join("\n");
+): Promise<TexteAPoser | null> {
+  if (!place.visible || !place.valeur.trim()) return null;
+  const valeur = valeurSurLePapier(place.valeur);
   if (!valeur.trim()) return null;
-  const police = await policeDuTexte(ctx, place, description);
+  const police = await policeDuTexte(ctx.pdfDoc, ctx, place, description.familles);
   const compose = composerLeTexte(valeur, place, (c) => police.widthOfTextAtSize(c, 1));
   const posee = texteDuDocument({ ...place, valeur }, compose.mesure);
   return posee ? { place: posee, compose, police } : null;
@@ -954,23 +970,41 @@ async function texteDeLEnTete(
  * `policesDesFormes`) : le texte s'écrit dans la police du document, et le
  * journal le dit.
  */
-async function policeDuTexte(ctx: Contexte, place: PlaceDuTexte, description: PolicesDeLaDescription): Promise<PDFFont> {
-  const duDocument = place.gras ? ctx.sansGras : ctx.sans;
-  const famille = familleDe(place.famille);
-  if (!famille) return duDocument;
-  const deja = description.familles.get(famille.cle);
-  if (deja) return place.gras ? deja.gras : deja.normal;
+async function policeDuTexte(
+  pdfDoc: PDFDocument,
+  duDocument: { sans: PDFFont; sansGras: PDFFont },
+  style: Pick<StyleDuTexte, "famille" | "gras">,
+  familles: PolicesDeLaDescription["familles"]
+): Promise<PDFFont> {
+  const parDefaut = style.gras ? duDocument.sansGras : duDocument.sans;
+  const famille = familleDe(style.famille);
+  if (!famille) return parDefaut;
+  const deja = familles.get(famille.cle);
+  if (deja) return style.gras ? deja.gras : deja.normal;
   try {
-    const octets = await readFile(path.join(DOSSIER_DES_POLICES, `${famille.fichier}-${place.gras ? 700 : 400}.ttf`));
+    const octets = await readFile(path.join(DOSSIER_DES_POLICES, `${famille.fichier}-${style.gras ? 700 : 400}.ttf`));
     // `subset: false` : le découpeur du fontkit perd des caractères en silence (`policesDu`).
-    return await ctx.pdfDoc.embedFont(octets, { subset: false });
+    return await pdfDoc.embedFont(octets, { subset: false });
   } catch (err) {
-    logger.error("Police du texte de l'en-tête introuvable, écrit dans celle du document", {
+    logger.error("Police d'un texte posé introuvable, écrit dans celle du document", {
       police: famille.cle,
       erreur: err instanceof Error ? err.message : String(err),
     });
-    return duDocument;
+    return parDefaut;
   }
+}
+
+/**
+ * LA MESURE D'UN TEXTE, AVANT TOUT DOCUMENT : la lecture d'une photo de devis
+ * pose ses phrases à la taille que le papier leur donnera
+ * (`texteDeLaPhoto`). Mêmes polices que le document de cette allure, même
+ * composition : la boîte mesurée ici est celle que le devis posera.
+ */
+export async function mesureDuTexte(style: StyleDuTexte, allure: Allure | null): Promise<Mesure> {
+  const pdfDoc = await PDFDocument.create();
+  pdfDoc.registerFontkit(fontkit);
+  const police = await policeDuTexte(pdfDoc, await policesDu(pdfDoc, allure), style, new Map());
+  return composerLeTexte(valeurSurLePapier(style.valeur), style, (c) => police.widthOfTextAtSize(c, 1)).mesure;
 }
 
 /**
@@ -983,14 +1017,14 @@ async function policeDuTexte(ctx: Contexte, place: PlaceDuTexte, description: Po
  * seule matrice approchée qui écrase la lettre dès qu'elle tourne ; ici, la
  * pente s'applique dans le repère déjà tourné, comme à l'écran.
  */
-function poserLeTexte(ctx: Contexte, t: TexteDeLEnTete) {
+function poserLeTexte(ctx: Contexte, page: PDFPage, numeroPage: number, t: TexteAPoser) {
   const r = t.place;
   const u = t.compose.mesure;
   const encre = couleurHexa(r.couleur);
   const surLaFeuille = (points: Point[]) => points.map((p) => surLaPage(r, u, p));
   for (const ligne of t.compose.lignes) {
     if (!ligne.fond) continue;
-    ctx.page.drawSvgPath(enChemin(surLaFeuille(ligne.fond), true), {
+    page.drawSvgPath(enChemin(surLaFeuille(ligne.fond), true), {
       x: 0,
       y: HAUTEUR,
       color: couleurHexa(SURLIGNEUR.hexa),
@@ -1005,8 +1039,8 @@ function poserLeTexte(ctx: Contexte, t: TexteDeLEnTete) {
       const theta = -((lettre.angle * 180) / Math.PI + r.a) * (Math.PI / 180);
       const cos = Math.cos(theta);
       const sin = Math.sin(theta);
-      ctx.page.pushOperators(pushGraphicsState(), concatTransformationMatrix(cos, sin, -sin, cos, o.x, HAUTEUR - o.y));
-      ctx.page.drawText(lettre.c, {
+      page.pushOperators(pushGraphicsState(), concatTransformationMatrix(cos, sin, -sin, cos, o.x, HAUTEUR - o.y));
+      page.drawText(lettre.c, {
         x: 0,
         y: 0,
         size: r.taille,
@@ -1014,10 +1048,10 @@ function poserLeTexte(ctx: Contexte, t: TexteDeLEnTete) {
         color: encre,
         ...(r.italique ? { ySkew: PENTE_ITALIQUE } : {}),
       });
-      ctx.page.pushOperators(popGraphicsState());
+      page.pushOperators(popGraphicsState());
     }
     if (ligne.sous) {
-      ctx.page.drawSvgPath(enChemin(surLaFeuille(ligne.sous), false), {
+      page.drawSvgPath(enChemin(surLaFeuille(ligne.sous), false), {
         x: 0,
         y: HAUTEUR,
         borderColor: encre,
@@ -1034,7 +1068,7 @@ function poserLeTexte(ctx: Contexte, t: TexteDeLEnTete) {
       x: o.x,
       y: HAUTEUR - o.y,
       taille: r.taille,
-      page: ctx.numeroPage,
+      page: numeroPage,
       couleur: enHexa(encre),
       gras: r.gras,
     });
@@ -1500,6 +1534,7 @@ async function composerUneFois(
     sansPapier: options.sansPapier === true,
     fond: null,
     genre: "document",
+    plancher: PLANCHER,
   };
   poserPapier(ctx);
 
@@ -1515,7 +1550,7 @@ async function composerUneFois(
 
   /** Descend de `hauteur`, en changeant de page si le bas est atteint. */
   const place = (hauteur: number): void => {
-    if (y - hauteur < PLANCHER) {
+    if (y - hauteur < ctx.plancher) {
       y = pageSuivante(ctx);
       enHautDePage = true;
     }
@@ -1538,7 +1573,7 @@ async function composerUneFois(
   const espacerSiDemande = (cle: string, hauteur: number): void => {
     const demandes = Math.floor(espaces[cle] ?? 0);
     if (demandes < 1 || enHautDePage || sauts.has(cle)) return;
-    const tiennent = Math.floor((y - hauteur - PLANCHER) / ESPACE_D_UNE_LIGNE);
+    const tiennent = Math.floor((y - hauteur - ctx.plancher) / ESPACE_D_UNE_LIGNE);
     const n = Math.min(demandes, Math.max(0, tiennent));
     if (n < 1) return;
     ctx.trace.espaces.push({ cle, n, page: ctx.numeroPage, haut: y + 11, bas: y - n * ESPACE_D_UNE_LIGNE + 11 });
@@ -1630,11 +1665,22 @@ async function composerUneFois(
   }
   for (const p of poses) poserLogo(ctx, p.image, p);
 
-  // ─── Le texte encadré : au-dessus des logos, et il pousse l'en-tête ─────
-  // comme eux. Vide ou éteint, rien ne s'embarque ni ne bouge.
-  const texte = await texteDeLEnTete(ctx, options.places?.texte, policesDescription);
-  if (texte) poserLeTexte(ctx, texte);
-  const regle = regleDeLEnTete([...poses.map(boite), ...(texte ? [boite(texte.place)] : [])], gauche, droite);
+  // ─── Ses textes : au-dessus des logos. En haut, ils poussent l'en-tête ──
+  // comme eux ; sous les lignes, ils arrêtent le corps de cette page
+  // au-dessus d'eux, et se posent à la fin (plus bas). Vides ou éteints,
+  // rien ne s'embarque ni ne bouge.
+  const textes: TexteAPoser[] = [];
+  for (const place of options.places?.textes ?? []) {
+    const t = await texteAPoser(ctx, place, policesDescription);
+    if (t) textes.push(t);
+  }
+  const textesDuBas = textes.filter((t) => estSousLesLignes(boite(t.place)));
+  const textesDuHaut = textes.filter((t) => !textesDuBas.includes(t));
+  for (const t of textesDuHaut) poserLeTexte(ctx, ctx.page, ctx.numeroPage, t);
+  const regle = regleDeLEnTete([...poses.map(boite), ...textesDuHaut.map((t) => boite(t.place))], gauche, droite);
+  const hautDuBas = hautDesTextesDuBas(textesDuBas.map((t) => boite(t.place)));
+  if (hautDuBas !== null) ctx.plancher = Math.max(PLANCHER, HAUTEUR - hautDuBas);
+  const premierePage = ctx.page;
 
   // ─── En-tête : l'entreprise à gauche, les références à droite ───────────
   // Chacun descend de ce que la règle lui donne ; sans logo, rien.
@@ -1912,7 +1958,7 @@ async function composerUneFois(
       y -= HAUTEUR_TITRE_BLOC;
     };
     if (montrerBlocs && bloc.supplement) {
-      if (y - 34 < PLANCHER) {
+      if (y - 34 < ctx.plancher) {
         y = pageSuivante(ctx);
         enHautDePage = true;
         enTeteTableau();
@@ -1951,7 +1997,7 @@ async function composerUneFois(
         titreBloc(true);
       } else {
         espacerSiDemande(cle, hauteurLigne);
-        if (y - hauteurLigne < PLANCHER && (entiereAilleurs || y - 30 < PLANCHER)) tableauDeLaPage();
+        if (y - hauteurLigne < ctx.plancher && (entiereAilleurs || y - 30 < ctx.plancher)) tableauDeLaPage();
       }
       const yDebutLigne = y;
       // Les montants se posent en face du premier mot, sur sa page, et après
@@ -1995,7 +2041,7 @@ async function composerUneFois(
         // quoi ne pas toucher le numéro de page.
         const dessous = i === lignesLibelle.length - 1 ? 30 : 8;
         const plusBas = ligneDePapier.hauteur - 11;
-        if (i > 0 && y - plusBas - dessous < PLANCHER) {
+        if (i > 0 && y - plusBas - dessous < ctx.plancher) {
           if (!suite) poserLesMontants();
           consigner(cle, yDuMorceau, suite);
           tableauDeLaPage();
@@ -2332,7 +2378,9 @@ async function composerUneFois(
   const basDuCadre = yPied - 38 - (signature && options.legendeCadre !== null ? 10 : 0);
   const basDuPied =
     Math.min(yPied - (lignesDuPied.length - 1) * 10, options.cadreSignature ? basDuCadre : Number.POSITIVE_INFINITY) - 3;
-  const piedDeborde = basDuPied < BAS_DU_PIED;
+  // Sous le plancher de la page, de l'écart que le pied a toujours eu sur le
+  // corps : au-dessus du numéro de page, ou d'un texte posé sous les lignes.
+  const piedDeborde = basDuPied < ctx.plancher - (PLANCHER - BAS_DU_PIED);
   ctx.trace.pied = { page: ctx.numeroPage, haut: yPied + (options.cadreSignature ? 26 : 22), bas: basDuPied };
   if (filetSousLeContenu === null) trait(ctx, yPied + 22, 0.7, ctx.teintes.traitClair);
   lignesDuPied.forEach((l, i) =>
@@ -2387,6 +2435,13 @@ async function composerUneFois(
       ctx.trace.signatures.push({ page: ctx.numeroPage, x, y: yImage, largeur, hauteur });
     }
   }
+
+  // ─── Ses textes sous les lignes, sur la première page ───────────────────
+  // Posés une fois le pied placé : le pied se cale sous la dernière ligne
+  // écrite de sa page (`ecritSurLaPage`), et un texte du bas posé avant lui
+  // l'aurait attiré tout en bas. Le corps, lui, s'est arrêté au-dessus d'eux
+  // (`ctx.plancher`).
+  for (const t of textesDuBas) poserLeTexte(ctx, premierePage, 1, t);
 
   // ─── L'annexe : ses conditions générales, après le bon pour accord ─────────
   // Toujours une page neuve, même s'il restait de la place : le client signe la

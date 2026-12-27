@@ -383,14 +383,15 @@ export const FICHES_ENTREPRISE: FicheModeEmploi[] = [
     id: "logo-texte",
     ecran: "Placer mon logo",
     ou: OU_PLACER,
-    intitule: "Écrire un texte sur la page du devis, l'arquer, changer sa police",
-    motsCles: ["texte", "arquer", "arc", "courber", "slogan", "gras", "italique", "souligne", "surligner", "encadre"],
+    intitule: "Écrire des textes sur la page du devis, les arquer, changer leur police",
+    motsCles: ["texte", "phrase", "arquer", "arc", "courber", "slogan", "gras", "italique", "souligne", "surligner", "encadre", "retirer"],
     geste:
-      "Allumez « Un texte » et écrivez-le. Choisissez police, taille, couleur, gras, italique, souligné, alignement. " +
-      "Pour le courber, touchez « Arquer », puis glissez vers le haut ou vers le bas. « Valider » le met sur vos documents.",
+      "Touchez « Ajouter un texte » et écrivez-le, jusqu'à six. En haut de la page, il est dans l'en-tête ; en bas, sous les lignes. " +
+      "Choisissez police, taille, couleur, gras, italique, souligné, alignement. Pour le courber, touchez « Arquer », " +
+      "puis glissez vers le haut ou vers le bas. L'interrupteur de chacun le garde ou le retire. « Valider » les met sur vos documents.",
     reserve: "Réservé au patron.",
     source: PLACER,
-    preuves: ['libelle="Un texte"', "Arquer", "Glissez vers le haut ou vers le bas pour arquer le texte."],
+    preuves: ["Ajouter un texte", "Arquer", "Glissez vers le haut ou vers le bas pour arquer le texte.", "libelle={`Garder ${nom.toLowerCase()}`}"],
     ailleurs: [
       {
         source: "src/app/reglages/documents/allure/placer/OutilsDuTexte.tsx",

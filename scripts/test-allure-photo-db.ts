@@ -45,13 +45,16 @@ async function essai(nom: string, fn: () => Promise<void>) {
 type CouleursLues = { fond?: string | null; accent?: string | null };
 // Une couleur absente de l'objet prend celle d'une photo ordinaire ; `null`
 // est une photo où le modèle n'a pas su la lire.
-const reponse = (conditions: Record<string, unknown>, couleurs: CouleursLues = {}) =>
+const reponse = (conditions: Record<string, unknown>, couleurs: CouleursLues = {}, phrases: unknown[] = []) =>
   JSON.stringify({
     fond: "fond" in couleurs ? couleurs.fond : "#FFFFFF",
     accent: "accent" in couleurs ? couleurs.accent : "#2F3B2F",
     police: { empattements: false, nom: null },
     conditions: { validite_jours: 30, acompte_pourcent: null, delai_paiement_jours: null, penalites: null, ...conditions },
+    phrases,
   });
+/** Une phrase lue sous les lignes, en vert, comme celle du devis de son fournisseur. */
+const sousLesLignes = (texte: string) => ({ texte, cadre: [120, 760, 880, 785], couleur: "#2E7D32", police: null, gras: false, italique: false, centree: true });
 
 // Une image quelconque : la lecture ne la regarde pas, le faux modèle non plus.
 const IMAGE = Buffer.from("photo-d-essai").toString("base64");
@@ -71,6 +74,7 @@ async function main() {
   const { pool } = await import("../src/server/db/client");
   const { nettoyerBase, prouverIdentite } = await import("./_test-db");
   const { habiller, relire } = await import("./_allures");
+  const { HAUTEUR_PAGE, STYLE_DU_TEXTE_DU_JOUR, TEXTES_AU_PLUS } = await import("../src/lib/places-du-papier");
 
   // L'un des trois choix (sa décision du 18 septembre 2026), et pas celui que
   // les photos ci-dessous rangent : on voit ainsi ce qui a bougé.
@@ -92,9 +96,10 @@ async function main() {
     ctx: Awaited<ReturnType<typeof monter>>,
     conditions: Record<string, unknown>,
     couleurs: CouleursLues = {},
-    document: "devis" | "facture" = "devis"
+    document: "devis" | "facture" = "devis",
+    phrases: unknown[] = []
   ) {
-    reponseDuModele = reponse(conditions, couleurs);
+    reponseDuModele = reponse(conditions, couleurs, phrases);
     const avant = appels;
     const lu = await lireAllureDevis(IMAGE, "image/png");
     assert.equal(appels, avant + 1, "la lecture n'est pas passée par le fournisseur");
@@ -102,13 +107,14 @@ async function main() {
     const repris = await reprendreAllureLue(ctx, document, lu.allure);
     const e = await entreprisesRepo.getEntreprise(ctx);
     // L'allure attend « Valider » : elle se lit là où l'écran la règle.
-    const { allure } = await relire(ctx, document);
+    const { allure, places } = await relire(ctx, document);
     return {
       repris,
       moyens: e?.moyensPaiement ?? null,
       pied: e?.textePiedDocuments ?? null,
       fond: allure?.fond ?? null,
       accent: allure?.accent ?? null,
+      textes: places?.textes ?? [],
     };
   }
 
@@ -132,27 +138,90 @@ async function main() {
       assert.match(r.repris.reserve ?? "", /moyens de paiement sont à choisir à la main/);
     });
 
-    await essai("le SIRET et l'adresse d'un autre n'entrent pas dans son bas de page : le sien reste", async () => {
+    await essai("le SIRET et l'adresse d'un autre ne se posent pas sur sa page : rien de lui ne bouge", async () => {
       const ctx = await monter();
-      const r = await photographier(ctx, { pied: "SARL Les Jardins du Val, 12 rue des Lilas, 92000 Nanterre, SIRET 512 345 678 00021" });
+      const r = await photographier(ctx, {}, {}, "devis", [sousLesLignes("SARL Les Jardins du Val, 12 rue des Lilas, 92000 Nanterre, SIRET 512 345 678 00021")]);
       assert.equal(r.pied, SON_PIED);
-      assert.match(r.repris.reserve ?? "", /bas de page n’est pas repris/);
+      assert.deepEqual(r.textes, []);
+      assert.match(r.repris.reserve ?? "", /une phrase n’est pas reprise \(elle portait les coordonnées d’une entreprise\)/);
     });
 
-    await essai("la mention de franchise lue sur la photo n'entre pas : elle suit son réglage de TVA", async () => {
+    await essai("la mention de franchise lue sur la photo ne se pose pas : elle suit son réglage de TVA", async () => {
       const ctx = await monter();
-      const r = await photographier(ctx, { pied: "TVA non applicable, art. 293 B du CGI" });
+      const r = await photographier(ctx, {}, {}, "devis", [sousLesLignes("TVA non applicable, art. 293 B du CGI")]);
       assert.equal(r.pied, SON_PIED);
+      assert.deepEqual(r.textes, []);
       assert.match(r.repris.reserve ?? "", /mention de TVA/);
     });
 
-    await essai("des mentions sans compte ni coordonnées se reprennent, et le disent", async () => {
+    // **Sa demande du 26 décembre 2026** : *« il y a également une phrase en
+    // vert sous les lignes du devis. Et je pense que cette phrase-là, il faut
+    // la reprendre aussi »*. Elle se pose à sa place, dans sa couleur, allumée ;
+    // ses notes ne la recopient plus (sa planche validée du 27 décembre).
+    await essai("sa phrase en vert se pose sous les lignes, à sa place et dans sa couleur ; ses notes ne bougent pas", async () => {
       const ctx = await monter();
-      const r = await photographier(ctx, { moyens_paiement: "Chèque ou virement", pied: "Merci de votre confiance" });
+      const r = await photographier(ctx, { moyens_paiement: "Chèque ou virement" }, {}, "devis", [sousLesLignes("Merci de votre confiance")]);
       assert.equal(r.moyens, "virement, chèque");
-      assert.equal(r.pied, "Merci de votre confiance");
-      assert.ok(r.repris.repris.includes("vos mentions"), `repris : ${r.repris.repris.join(", ")}`);
-      assert.doesNotMatch(r.repris.reserve ?? "", /moyens de paiement|bas de page/);
+      assert.equal(r.pied, SON_PIED, "la phrase a été recopiée dans ses notes");
+      assert.equal(r.textes.length, 1);
+      const [t] = r.textes;
+      assert.equal(t.valeur, "Merci de votre confiance");
+      assert.equal(t.couleur, "#2e7d32");
+      assert.equal(t.aligne, "centre");
+      assert.equal(t.visible, true);
+      assert.ok(t.t > HAUTEUR_PAGE / 2 && t.t < HAUTEUR_PAGE * 0.79, `sa place, sous les lignes (t=${t.t})`);
+      assert.ok(r.repris.repris.includes("vos mentions") && r.repris.repris.includes("votre phrase"), `repris : ${r.repris.repris.join(", ")}`);
+      assert.doesNotMatch(r.repris.reserve ?? "", /moyens de paiement|phrase/);
+      assert.equal((await entreprisesRepo.getEntreprise(ctx))?.docPlaces ?? null, null, "la phrase est sur le papier avant « Valider »");
+    });
+
+    await essai("ses textes restent ; une phrase qu'il a déjà, même retirée, ne revient pas ni ne se rallume", async () => {
+      const ctx = await monter();
+      await habiller(ctx, {
+        places: {
+          textes: [
+            { ...STYLE_DU_TEXTE_DU_JOUR, valeur: "Paysagiste depuis 1998", x: 40, t: 40, a: 0, visible: true },
+            { ...STYLE_DU_TEXTE_DU_JOUR, valeur: "Merci  de votre confiance", x: 40, t: 600, a: 0, visible: false },
+          ],
+        },
+      });
+      const r = await photographier(ctx, {}, {}, "devis", [sousLesLignes("merci de votre confiance"), sousLesLignes("Pensez à l'arrosage")]);
+      assert.deepEqual(
+        r.textes.map((t) => [t.valeur, t.visible]),
+        [
+          ["Paysagiste depuis 1998", true],
+          ["Merci  de votre confiance", false],
+          ["Pensez à l'arrosage", true],
+        ]
+      );
+      assert.ok(r.repris.repris.includes("votre phrase"), r.repris.repris.join(", "));
+    });
+
+    // Une photo d'avant le 27 décembre 2026 rangeait sa phrase dans son bas de
+    // page : la poser aussi sur la page l'imprimerait deux fois.
+    await essai("une phrase que son bas de page imprime déjà ne se pose pas une seconde fois", async () => {
+      const ctx = await monter();
+      const r = await photographier(ctx, {}, {}, "devis", [sousLesLignes(`${SON_PIED}.`), sousLesLignes("Pensez à l'arrosage")]);
+      assert.deepEqual(r.textes.map((t) => t.valeur), ["Pensez à l'arrosage"]);
+      assert.equal(r.pied, SON_PIED);
+    });
+
+    await essai("une phrase au milieu de la page remonte dans l'en-tête, et l'écran le dit", async () => {
+      const ctx = await monter();
+      const r = await photographier(ctx, {}, {}, "devis", [{ ...sousLesLignes("Votre jardin, notre métier"), cadre: [200, 440, 800, 460] }]);
+      assert.equal(r.textes.length, 1);
+      assert.ok(r.textes[0].t <= 240 + 1e-6, `t=${r.textes[0].t}`);
+      assert.match(r.repris.reserve ?? "", /une phrase a changé de place/);
+    });
+
+    await essai("une page déjà pleine de ses textes : les phrases lues ne se posent pas, et c'est dit", async () => {
+      const ctx = await monter();
+      const siens = Array.from({ length: TEXTES_AU_PLUS }, (_, i) => ({ ...STYLE_DU_TEXTE_DU_JOUR, valeur: `Le sien ${i + 1}`, x: 40, t: 40 + i * 20, a: 0, visible: true }));
+      await habiller(ctx, { places: { textes: siens } });
+      const r = await photographier(ctx, {}, {}, "devis", [sousLesLignes("Pensez à l'arrosage"), sousLesLignes("À bientôt")]);
+      assert.deepEqual(r.textes.map((t) => t.valeur), siens.map((t) => t.valeur));
+      assert.ok(!r.repris.repris.some((x) => /phrase/.test(x)), r.repris.repris.join(", "));
+      assert.match(r.repris.reserve ?? "", /2 phrases ne sont pas reprises \(vos textes occupent déjà la page/);
     });
 
     // 17 décembre 2026, le reste du banc (`docs/essais-photo-reprend-le-logo.md`
@@ -227,16 +296,22 @@ async function main() {
       const ctx = await monter();
       const r = await photographier(
         ctx,
-        { moyens_paiement: "Virement IBAN FR76 3000 6000 0112 3456 7890 189", pied: "TVA non applicable, art. 293 B du CGI" },
+        { moyens_paiement: "Virement IBAN FR76 3000 6000 0112 3456 7890 189" },
         { accent: "#6E2433" },
-        "facture"
+        "facture",
+        [sousLesLignes("Merci de votre confiance"), sousLesLignes("TVA non applicable, art. 293 B du CGI")]
       );
       assert.equal(r.accent, "#6e2433", "la facture n'a pas pris la couleur de sa photo");
-      assert.equal((await relire(ctx, "devis")).allure, null, "le devis a changé d'allure");
+      const devis = await relire(ctx, "devis");
+      assert.equal(devis.allure, null, "le devis a changé d'allure");
+      assert.equal(devis.places, null, "la phrase de la facture s'est posée sur le devis");
+      assert.deepEqual(r.textes.map((t) => t.valeur), ["Merci de votre confiance"], "la phrase n'est pas sur la facture");
       assert.equal(r.moyens, SES_MOYENS, "la photo de la facture a changé les moyens de paiement du devis");
       assert.equal(r.pied, SON_PIED);
       assert.ok(!r.repris.repris.includes("vos mentions"), r.repris.repris.join(", "));
-      assert.doesNotMatch(r.repris.reserve ?? "", /moyens de paiement|TVA|bas de page/);
+      assert.doesNotMatch(r.repris.reserve ?? "", /moyens de paiement/);
+      // La phrase se poserait sur la facture : son refus se dit, comme sur le devis.
+      assert.match(r.repris.reserve ?? "", /mention de TVA n’est pas reprise/);
       assert.deepEqual(r.repris.changement.allures.aValider, ["facture"]);
     });
 
@@ -249,10 +324,11 @@ async function main() {
     await essai("une entreprise voisine ne voit rien bouger chez elle", async () => {
       const a = await monter();
       const b = await monter();
-      await photographier(a, { moyens_paiement: "Virement bancaire", pied: "À bientôt" });
+      await photographier(a, { moyens_paiement: "Virement bancaire" }, {}, "devis", [sousLesLignes("À bientôt")]);
       const chezB = await entreprisesRepo.getEntreprise(b);
       assert.equal(chezB?.moyensPaiement, SES_MOYENS);
       assert.equal(chezB?.textePiedDocuments, SON_PIED);
+      assert.equal((await relire(b, "devis")).places, null, "la phrase de A est chez B");
     });
   } finally {
     serveur.close();

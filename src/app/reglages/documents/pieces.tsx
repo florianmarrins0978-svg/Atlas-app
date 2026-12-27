@@ -7,6 +7,8 @@ import { moisDuPatron } from "@/lib/jour";
 import { encreSurFond, LOGO_HAUTEUR, LOGO_LARGEUR_MAX, typographieDe, type Allure } from "@/lib/allure-documents";
 import {
   autreDuDocument,
+  boite,
+  estSousLesLignes,
   fondSurLaPage,
   HAUTEUR_PAGE,
   LARGEUR_PAGE,
@@ -19,7 +21,7 @@ import {
 import type { DocumentHabille } from "@/lib/reglages-du-papier";
 import { teintesDuTon, type Ton } from "@/components/atlas/reglages/PlageTon";
 import Picto from "@/components/atlas/reglages/Picto";
-import { TexteDessine, useTexteALEcran } from "./texte-encadre";
+import { TexteDessine, useTextesALEcran } from "./texte-encadre";
 
 /**
  * LES PIÈCES COMMUNES AUX QUATRE ÉCRANS DE « DEVIS & FACTURES ».
@@ -275,9 +277,11 @@ export function Enregistre({ enCours }: { enCours: boolean }) {
  * sa planche du 14 septembre 2026). L'aperçu centrait « DEVIS » depuis le
  * 23 août : il montrait une mise en page que le document n'a plus.
  *
- * **Le texte encadré et le fond de page y sont** (sa planche du 8 décembre
- * 2026) : le texte à l'échelle du premier logo, comme les autres logos ; le
- * fond derrière tout, à la part de la page qu'il occupe sur le papier.
+ * **Ses textes et le fond de page y sont** (sa planche du 8 décembre 2026) :
+ * chaque texte à l'échelle du premier logo, comme les autres logos, ceux du
+ * haut dans l'en-tête et ceux d'en bas sous le total (sa demande du
+ * 26 décembre : la phrase sous les lignes) ; le fond derrière tout, à la part
+ * de la page qu'il occupe sur le papier.
  */
 export function Feuille({
   document,
@@ -327,10 +331,21 @@ export function Feuille({
     const r = taille && tete && apercu ? autreDuDocument(l.place, taille.largeur, taille.hauteur) : null;
     return { ...l, pose: r && tete && apercu ? apercuDUnAutre(r, tete, apercu, sienVisible) : null };
   });
-  // Le texte, mesuré dans la police même du PDF ; vide, le papier ne le pose pas.
-  const ecrit = useTexteALEcran(places?.texte, typo.fichiers);
-  const texte = places?.texte && ecrit && !ecrit.vide ? texteDuDocument(places.texte, ecrit.compose.mesure) : null;
-  const texteDansLApercu = texte && tete && apercu ? apercuDUnAutre({ ...texte, intensite: 1, visible: true }, tete, apercu, sienVisible) : null;
+  // Ses textes, mesurés dans la police même du PDF ; vide, le papier ne pose
+  // pas un texte. Ceux du haut se posent comme un autre logo ; ceux d'en bas,
+  // à l'échelle du premier logo, sous le total.
+  const textes = places?.textes ?? [];
+  const ecrits = useTextesALEcran(textes, typo.fichiers);
+  const surLePapier = textes.flatMap((style, i) => {
+    const ecrit = ecrits?.[i];
+    const pose = ecrit && !ecrit.vide ? texteDuDocument(style, ecrit.compose.mesure) : null;
+    return pose && ecrit ? [{ style, ecrit, pose, enBas: estSousLesLignes(boite(pose)) }] : [];
+  });
+  const textesDuHaut = surLePapier.flatMap((x) =>
+    !x.enBas && tete && apercu ? [{ ...x, apercu: apercuDUnAutre({ ...x.pose, intensite: 1, visible: true }, tete, apercu, sienVisible) }] : []
+  );
+  const echelle = tete && apercu ? apercu.hauteur / tete.h : null;
+  const textesDuBas = surLePapier.filter((x) => x.enBas);
   // Le fond porte l'image qu'il lui a donnée, sinon son logo. La feuille est
   // la première page du document : il y est si « Sur le devis », ou « Sur la
   // facture », est allumé, la même règle que le papier.
@@ -338,7 +353,7 @@ export function Feuille({
   const sien = logos.find((l) => l.id === null);
   const srcDuFond = fondCle ? `/api/fichiers/${fondCle}` : sien ? `/api/fichiers/${sien.cle}` : null;
   // Le nom passe sous le plus bas de tous.
-  const dessous = Math.max(6, ...poses.map((p) => p.pose?.dessous ?? 0), texteDansLApercu?.dessous ?? 0);
+  const dessous = Math.max(6, ...poses.map((p) => p.pose?.dessous ?? 0), ...textesDuHaut.map((x) => x.apercu.dessous));
   return (
     <div
       data-atlas="allure-feuille"
@@ -379,7 +394,7 @@ export function Feuille({
           session ; l'optimiseur d'images de Next ne la traverserait pas.
           Caché dans « Placer mon logo », il ne garde aucune place, comme sur
           le PDF ; il reste seulement le repère des autres, sans hauteur. */}
-      {premier && (sienVisible || autres.length > 0 || texteDansLApercu) && (
+      {premier && (sienVisible || autres.length > 0 || textesDuHaut.length > 0) && (
         <Image
           src={`/api/fichiers/${premier.cle}`}
           alt=""
@@ -413,13 +428,18 @@ export function Feuille({
           style={l.pose ? l.pose.style : { visibility: "hidden", left: 0, top: 0 }}
         />
       ))}
-      {/* Sans logo, le texte garde sa place au-dessus du nom. */}
-      {!premier && texteDansLApercu && <div aria-hidden style={{ height: dessous }} />}
-      {texteDansLApercu && places?.texte && ecrit && (
-        <div data-atlas="allure-feuille-texte" className="pointer-events-none absolute" style={texteDansLApercu.style}>
-          <TexteDessine style={places.texte} ecrit={ecrit} />
+      {/* Sans logo, ses textes gardent leur place au-dessus du nom. */}
+      {!premier && textesDuHaut.length > 0 && <div aria-hidden style={{ height: dessous }} />}
+      {textesDuHaut.map((x, i) => (
+        <div
+          key={i}
+          data-atlas={i === 0 ? "allure-feuille-texte" : `allure-feuille-texte-${i + 1}`}
+          className="pointer-events-none absolute"
+          style={x.apercu.style}
+        >
+          <TexteDessine style={x.style} ecrit={x.ecrit} />
         </div>
-      )}
+      ))}
       <p className="text-[19px] leading-[1.15]">{nom || "Votre entreprise"}</p>
       {/* Les coordonnées et le numéro s'écrivent à l'encre, comme sur le papier
           (`teintesDe` : `coordonnees` et `etiquette` valent l'encre depuis le
@@ -458,6 +478,28 @@ export function Feuille({
       <p className="mt-2 text-right text-[14px]" style={{ color: encre }}>
         Total TTC
       </p>
+      {/* Ses textes sous les lignes : à la même part de la largeur que sur le
+          papier, centrés s'il les a centrés. */}
+      {echelle !== null &&
+        textesDuBas.map((x, i) => {
+          const largeur = x.pose.w * echelle;
+          const part = LARGEUR_PAGE - x.pose.w > 0.5 ? Math.min(Math.max(x.pose.x / (LARGEUR_PAGE - x.pose.w), 0), 1) : 0.5;
+          return (
+            <div
+              key={i}
+              data-atlas={i === 0 ? "allure-feuille-texte-bas" : `allure-feuille-texte-bas-${i + 1}`}
+              className="pointer-events-none relative mt-2.5"
+              style={{
+                width: largeur,
+                height: x.pose.h * echelle,
+                marginLeft: `max(0px, calc((100% - ${largeur}px) * ${part}))`,
+                transform: x.pose.a ? `rotate(${x.pose.a}deg)` : undefined,
+              }}
+            >
+              <TexteDessine style={x.style} ecrit={x.ecrit} />
+            </div>
+          );
+        })}
     </div>
   );
 }

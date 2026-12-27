@@ -1003,12 +1003,15 @@ export const FICHES_REGLAGES: FicheModeEmploi[] = [
     ecran: "L'allure de mes devis",
     ou: "Réglages, puis Devis & factures, puis L'allure de mes devis",
     intitule: "Reprendre l'allure de son ancien devis ou de sa facture en photo",
-    motsCles: ["photo", "photographier", "allure", "couleur", "police", "logo", "devis", "reprendre", "modele"],
+    motsCles: ["photo", "photographier", "allure", "couleur", "police", "logo", "devis", "reprendre", "modele", "phrase", "slogan"],
     geste: "Ouvrez « L’allure de mes devis », appuyez sur « Photographier mon devis » ou « Photographier ma facture », choisissez l'appareil photo ou la photothèque, puis « Valider ».",
     // **Le logo se reprend depuis sa planche du 16 décembre 2026** : la fiche
     // disait « ni le logo », et l'assistant l'aurait répété (`ARCHITECTURE.md` §746).
+    // **Ses phrases depuis le 27 décembre 2026** (`ARCHITECTURE.md` §773) :
+    // l'assistant aurait dit que la photo ne les reprend pas.
     reserve:
-      "Le logo, les couleurs et la police sont repris ; les mentions, du devis seulement ; ni les lignes, ni les prix. " +
+      "Le logo, les couleurs, la police et vos phrases sont repris ; les mentions, du devis seulement ; ni les lignes, ni les prix. " +
+      "Chaque phrase se pose à sa place sur « Placer mon logo », où vous la gardez ou la retirez. " +
       "Le logo de la photo ne remplace le vôtre que si vous touchez « Prendre ce logo ».",
     source: "src/app/reglages/documents/allure/AllureClient.tsx",
     preuves: ["Photographier mon devis", "Photographier ma facture", "Prendre ce logo", "Garder le mien"],

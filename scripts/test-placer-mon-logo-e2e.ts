@@ -27,7 +27,7 @@ import { creerChantier } from "../src/server/repositories/chantiers";
 import { ajouterLignePrix } from "../src/server/repositories/lignes-prix";
 import { envoyerDevis, getOuCreerDevisBrouillon } from "../src/server/repositories/devis";
 import { terminerChantier } from "../src/server/repositories/factures";
-import { commeAujourdhui, MARGE_PAGE, opaciteDuCurseur, type PlacesDuPapier } from "../src/lib/places-du-papier";
+import { commeAujourdhui, HAUT_DU_PIED_DE_PAGE, HAUTEUR_PAGE, MARGE_PAGE, opaciteDuCurseur, type PlacesDuPapier } from "../src/lib/places-du-papier";
 
 const CAPTURES = process.env.CAPTURES_E2E ?? "/tmp/captures-atlas";
 const BASE = ADRESSE;
@@ -72,6 +72,8 @@ const reglesEnBase = async (): Promise<Regles> => {
   );
 };
 const placesEnBase = async () => (await reglesEnBase()).places;
+/** Son premier texte, en base : celui que les cas d'avant le 27 décembre 2026 posaient seul. */
+const premier = (p: PlacesDuPapier | null | undefined) => p?.textes?.[0];
 const sienEnBase = async () => (await reglesEnBase()).logos.find((l) => l.id === null)?.cle ?? null;
 const fondEnBase = async () => (await reglesEnBase()).fond?.cle ?? null;
 
@@ -205,7 +207,7 @@ async function main() {
     }
     await page.click('[data-atlas="logo-placer"]');
     await page.waitForURL(`${BASE}/reglages/documents/allure/placer`, { timeout: 30_000 });
-    await page.waitForSelector('[data-atlas="bascule-placer-texte"]', { timeout: 30_000 });
+    await page.waitForSelector('[data-atlas="placer-ajouter-texte"]', { timeout: 30_000 });
     assert.equal(await page.locator('[data-atlas="placer-logo"]').count(), 0, "un logo est sur la page alors qu'il n'en a aucun");
     await page.goto(`${BASE}/reglages/documents/allure`, { waitUntil: "networkidle" });
     await page.waitForSelector('[data-atlas="logo-ajouter"]', { timeout: 30_000 });
@@ -345,17 +347,17 @@ async function main() {
   });
 
   // ── LE TEXTE ET LE FOND, lots 2 et 3 de la même planche ───────────────
-  await cas("« Un texte » allumé : rien d'inventé, et ses mots partent en base", async () => {
+  await cas("« Ajouter un texte » : rien d'inventé, et ses mots partent en base", async () => {
     await page.click('[data-atlas="logo-placer"]');
     await page.waitForURL(`${BASE}/reglages/documents/allure/placer`, { timeout: 30_000 });
     await attendreLaPage(page);
-    await page.click('[data-atlas="bascule-placer-texte"]');
+    await page.click('[data-atlas="placer-ajouter-texte"]');
     const champ = page.locator('[data-atlas="placer-texte-valeur"]');
     await champ.waitFor({ timeout: 10_000 });
     assert.equal(await champ.inputValue(), "", "un texte d'exemple s'est écrit à sa place");
     await champ.fill(SES_MOTS);
-    const lu = await attendreEnBase(placesEnBase, (p) => p?.texte?.visible === true && p.texte.valeur === SES_MOTS);
-    assert.equal(lu?.texte?.valeur, SES_MOTS, "ses mots ne sont pas arrivés en base");
+    const lu = await attendreEnBase(placesEnBase, (p) => premier(p)?.visible === true && premier(p)!.valeur === SES_MOTS);
+    assert.equal(premier(lu)?.valeur, SES_MOTS, "ses mots ne sont pas arrivés en base");
     await page.locator('[data-atlas="placer-texte"]').waitFor({ timeout: 10_000 });
   });
 
@@ -364,10 +366,10 @@ async function main() {
     await page.click('[data-atlas="placer-texte-centre"]');
     await page.click('[data-atlas="placer-texte-police"]');
     await page.locator(".tx-polices").getByRole("button", { name: /^Arvo\b/ }).click();
-    const lu = await attendreEnBase(placesEnBase, (p) => !!p?.texte?.gras && p.texte.aligne === "centre" && p.texte.famille === "arvo");
-    assert.ok(lu?.texte?.gras, "le gras n'est pas en base");
-    assert.equal(lu?.texte?.aligne, "centre");
-    assert.equal(lu?.texte?.famille, "arvo");
+    const lu = await attendreEnBase(placesEnBase, (p) => !!premier(p)?.gras && premier(p)!.aligne === "centre" && premier(p)!.famille === "arvo");
+    assert.ok(premier(lu)?.gras, "le gras n'est pas en base");
+    assert.equal(premier(lu)?.aligne, "centre");
+    assert.equal(premier(lu)?.famille, "arvo");
     assert.equal(await page.getAttribute('[data-atlas="placer-texte-gras"]', "aria-pressed"), "true");
   });
 
@@ -389,7 +391,7 @@ async function main() {
   });
 
   await cas("« Arquer » : le doigt qui monte bombe le texte, sans le déplacer", async () => {
-    const avant = (await placesEnBase())?.texte;
+    const avant = premier(await placesEnBase());
     assert.ok(avant, "pas de texte en base à arquer");
     await page.click('[data-atlas="placer-arquer"]');
     assert.equal(await page.getAttribute('[data-atlas="placer-arquer"]', "aria-pressed"), "true");
@@ -421,8 +423,8 @@ async function main() {
     await page.mouse.down();
     for (let i = 1; i <= 10; i++) await page.mouse.move(x, y - 7 * i);
     await page.mouse.up();
-    const lu = await attendreEnBase(placesEnBase, (p) => (p?.texte?.arc ?? 0) > 30);
-    assert.ok((lu?.texte?.arc ?? 0) > 30, `arc en base : ${lu?.texte?.arc}`);
+    const lu = await attendreEnBase(placesEnBase, (p) => (premier(p)?.arc ?? 0) > 30);
+    assert.ok((premier(lu)?.arc ?? 0) > 30, `arc en base : ${premier(lu)?.arc}`);
     // « Sans le déplacer » : l'arc se courbe autour du MILIEU de la boîte
     // (`restylerTexte`). Son coin, lui, bouge forcément : la boîte courbée
     // n'a plus la même hauteur.
@@ -441,7 +443,7 @@ async function main() {
   });
 
   await cas("l'arc fait, le doigt suivant déplace le texte sans le courber", async () => {
-    const avant = (await placesEnBase())?.texte;
+    const avant = premier(await placesEnBase());
     assert.ok(avant, "pas de texte en base à déplacer");
     const b = await page.locator('[data-atlas="placer-texte"]').boundingBox();
     assert.ok(b && b.width > 4, "le texte ne se mesure pas : rien à glisser");
@@ -451,15 +453,15 @@ async function main() {
     await page.mouse.down();
     for (let i = 1; i <= 10; i++) await page.mouse.move(x - 4 * i, y);
     await page.mouse.up();
-    const lu = await attendreEnBase(placesEnBase, (p) => Math.abs((p?.texte?.x ?? avant.x) - avant.x) > 5);
-    assert.ok(Math.abs((lu?.texte?.x ?? avant.x) - avant.x) > 5, `le texte n'a pas bougé : x ${avant.x} puis ${lu?.texte?.x}`);
-    assert.equal(lu?.texte?.arc, avant.arc, "le doigt a courbé le texte au lieu de le déplacer");
+    const lu = await attendreEnBase(placesEnBase, (p) => Math.abs((premier(p)?.x ?? avant.x) - avant.x) > 5);
+    assert.ok(Math.abs((premier(lu)?.x ?? avant.x) - avant.x) > 5, `le texte n'a pas bougé : x ${avant.x} puis ${premier(lu)?.x}`);
+    assert.equal(premier(lu)?.arc, avant.arc, "le doigt a courbé le texte au lieu de le déplacer");
   });
 
   // Sa demande du 14 décembre 2026 : *« le sortir du cadre s'il faut, pour
   // n'en voir que la moitié »*. La règle du logo (`garderUnMorceau`).
   await cas("arqué, le texte se tire hors du papier par la gauche, et la base garde sa place", async () => {
-    const avant = (await placesEnBase())?.texte;
+    const avant = premier(await placesEnBase());
     assert.ok(avant, "pas de texte en base à déplacer");
     const papier = await page.locator('[data-atlas="placer-page"]').boundingBox();
     const b = await page.locator('[data-atlas="placer-texte"]').boundingBox();
@@ -470,14 +472,74 @@ async function main() {
     await page.mouse.down();
     for (let i = 1; i <= 10; i++) await page.mouse.move(x + ((papier.x - x) * i) / 10, y);
     await page.mouse.up();
-    const lu = await attendreEnBase(placesEnBase, (p) => (p?.texte?.x ?? 0) < 0);
-    assert.ok((lu?.texte?.x ?? 0) < 0, `le texte est resté dans le papier : x ${lu?.texte?.x}`);
-    assert.equal(lu?.texte?.arc, avant.arc, "le doigt a courbé le texte au lieu de le déplacer");
+    const lu = await attendreEnBase(placesEnBase, (p) => (premier(p)?.x ?? 0) < 0);
+    assert.ok((premier(lu)?.x ?? 0) < 0, `le texte est resté dans le papier : x ${premier(lu)?.x}`);
+    assert.equal(premier(lu)?.arc, avant.arc, "le doigt a courbé le texte au lieu de le déplacer");
     // À l'écran aussi : il dépasse de la page, qui le coupe.
     const coupe = await page.locator('[data-atlas="placer-texte"]').boundingBox();
     assert.ok(coupe && coupe.x < papier.x, "à l'écran, le texte est resté dans la page");
     await page.locator('[data-atlas="placer-page"]').scrollIntoViewIfNeeded();
     await page.screenshot({ path: `${CAPTURES}/placer-texte-coupe.png` });
+  });
+
+  // ── PLUSIEURS TEXTES, sa planche validée du 27 décembre 2026 ───────────
+  // `appli/soignee/reprendre-son-devis.html` : chaque phrase gardée ou
+  // retirée, et celle qu'il veut sous les lignes du devis.
+  const SA_PHRASE = "Pensez à couper l'arrosage";
+  await cas("un second texte s'ajoute sous le premier ; retiré, il quitte la page et garde sa ligne", async () => {
+    await page.click('[data-atlas="placer-ajouter-texte"]');
+    const champ = page.locator('[data-atlas="placer-texte-valeur"]');
+    await champ.waitFor({ timeout: 10_000 });
+    assert.equal(await champ.inputValue(), "", "le second texte n'a pas son champ vide");
+    await champ.fill(SA_PHRASE);
+    const lu = await attendreEnBase(placesEnBase, (p) => p?.textes?.[1]?.valeur === SA_PHRASE);
+    assert.equal(lu?.textes?.length, 2, `${lu?.textes?.length} textes en base`);
+    assert.equal(lu?.textes?.[0]?.valeur, SES_MOTS, "le premier a perdu ses mots");
+    await page.locator('[data-atlas="placer-texte-2"]').waitFor({ timeout: 10_000 });
+    assert.equal(await page.getAttribute('[data-atlas="placer-texte-choisir-2"]', "aria-pressed"), "true", "le texte ajouté n'est pas celui qu'on écrit");
+
+    await page.click('[data-atlas="bascule-placer-texte-2"]');
+    const eteint = await attendreEnBase(placesEnBase, (p) => p?.textes?.[1]?.visible === false);
+    assert.equal(eteint?.textes?.[1]?.valeur, SA_PHRASE, "retiré, il a perdu ses mots");
+    await page.locator('[data-atlas="placer-texte-2"]').waitFor({ state: "detached", timeout: 10_000 });
+    assert.equal(await page.locator('[data-atlas="placer-texte-choisir-2"]').innerText(), SA_PHRASE, "sa ligne est partie avec lui");
+    await page.locator('[data-atlas="placer-texte"]').waitFor({ timeout: 10_000 });
+
+    await page.click('[data-atlas="bascule-placer-texte-2"]');
+    await attendreEnBase(placesEnBase, (p) => p?.textes?.[1]?.visible === true);
+    await page.locator('[data-atlas="placer-texte-2"]').waitFor({ timeout: 10_000 });
+  });
+
+  await cas("glissé au bas de la page, il passe sous les lignes, au-dessus du numéro de page, et l'aperçu le montre sous le total", async () => {
+    // La page entière sous le doigt : après les interrupteurs de la carte,
+    // l'écran est descendu, et le doigt ne glisse pas hors de la fenêtre.
+    await page.locator('[data-atlas="placer-page"]').evaluate((n) => n.scrollIntoView({ block: "start" }));
+    const papier = await page.locator('[data-atlas="placer-page"]').boundingBox();
+    const b = await page.locator('[data-atlas="placer-texte-2"]').boundingBox();
+    assert.ok(papier && b && b.width > 4, "la page ou le second texte ne se mesure pas");
+    const x = b.x + b.width / 2;
+    const y = b.y + b.height / 2;
+    const vers = papier.y + papier.height * 0.85;
+    assert.ok(vers < (page.viewportSize()?.height ?? 0), `le bas de la page est hors de la fenêtre (${vers})`);
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    for (let i = 1; i <= 12; i++) await page.mouse.move(x, y + ((vers - y) * i) / 12);
+    await page.mouse.up();
+    const lu = await attendreEnBase(placesEnBase, (p) => (p?.textes?.[1]?.t ?? 0) > HAUTEUR_PAGE / 2);
+    const t = lu?.textes?.[1];
+    assert.ok(t && t.t > HAUTEUR_PAGE / 2, `le texte est resté en haut : t ${t?.t}`);
+    assert.ok(t && t.t < HAUT_DU_PIED_DE_PAGE, `le texte passe sur le numéro de page : t ${t?.t}`);
+    assert.equal(premier(lu)?.valeur, SES_MOTS, "le doigt a pris le premier texte");
+    await page.locator('[data-atlas="placer-page"]').scrollIntoViewIfNeeded();
+    await page.screenshot({ path: `${CAPTURES}/placer-texte-sous-les-lignes.png` });
+
+    await page.click('[aria-label="Retour"]');
+    await page.waitForURL(`${BASE}/reglages/documents/allure`, { timeout: 30_000 });
+    await page.locator('[data-atlas="allure-feuille-texte-bas"]').waitFor({ timeout: 30_000 });
+    await page.screenshot({ path: `${CAPTURES}/allure-texte-sous-les-lignes.png`, fullPage: true });
+    await page.click('[data-atlas="logo-placer"]');
+    await page.waitForURL(`${BASE}/reglages/documents/allure/placer`, { timeout: 30_000 });
+    await attendreLaPage(page);
   });
 
   await cas("« En fond de page » allumé : son logo, derrière tout, et la base le porte", async () => {
@@ -649,7 +711,7 @@ async function main() {
     // Le PNG de l'essai : 400 × 100 pixels.
     const lu = await attendreEnBase(placesEnBase, (p) => commeAujourdhui(p, 400, 100));
     assert.ok(commeAujourdhui(lu, 400, 100), "la page n'est pas redevenue celle d'aujourd'hui");
-    assert.equal(lu?.texte?.valeur, SES_MOTS, "« Remettre » a effacé ses mots");
+    assert.equal(premier(lu)?.valeur, SES_MOTS, "« Remettre » a effacé ses mots");
     await page.locator('[data-atlas="placer-remettre"]').waitFor({ state: "detached", timeout: 10_000 });
   });
 

@@ -57,6 +57,12 @@ const HAUT_MAX_EN_TETE = 240;
  */
 const BAS_MAX_EN_TETE = HAUTEUR_PAGE / 2;
 
+/**
+ * Le numéro de page vit sous cette ligne : rien ne s'y pose, et l'écran qui
+ * place les logos coupe sa page là.
+ */
+export const HAUT_DU_PIED_DE_PAGE = HAUTEUR_PAGE - 50;
+
 /** Il ne rapetisse pas sous cette hauteur : plus petit, il ne se lit plus. */
 const HAUTEUR_MIN = 16;
 
@@ -114,6 +120,15 @@ const FOND_LARGEUR_MIN = 60;
 export const TEXTE_TAILLE_MIN = 6;
 export const TEXTE_TAILLE_MAX = 60;
 export const TEXTE_LONGUEUR_MAX = 120;
+
+/**
+ * **Six textes au plus** (sa demande du 26 décembre 2026 : toute phrase en
+ * couleur de son devis reprise, *« si un autre devis arrive avec une phrase en
+ * couleur à un autre endroit, il faut qu'il puisse la capter »*). Les devis
+ * lus pour la planche en portaient deux ; six laissent de la marge sans que la
+ * liste de « Placer mon logo » déborde l'écran.
+ */
+export const TEXTES_AU_PLUS = 6;
 
 /**
  * Le texte qu'il n'a pas encore réglé : la police du document, à 11 points,
@@ -215,14 +230,16 @@ export type PlaceDuTexte = StyleDuTexte & { x: number; t: number; a: number; vis
  * sous l'identifiant de leur ligne. **Un logo en plus n'est posé que s'il a sa
  * place ici et qu'elle est allumée** : la facture émise fige donc aussi QUELS
  * logos elle portait, et un logo ajouté après son envoi n'y entre pas. Leur
- * ordre est celui de la table, jamais celui des clés. `fond` et `texte`, le
- * fond de page et le texte encadré : absents, il n'y en a pas.
+ * ordre est celui de la table, jamais celui des clés. `fond`, le fond de
+ * page : absent, il n'y en a pas. `textes`, ses phrases, dans l'ordre où il les
+ * a posées ou où la photo de son devis les a lues : absent, il n'y en a pas ;
+ * éteint, un texte reste dans la liste pour être rallumé.
  */
 export type PlacesDuPapier = {
   tete?: PlaceDuLogo;
   autres?: Record<string, PlaceDuLogo>;
   fond?: PlaceDuFond;
-  texte?: PlaceDuTexte;
+  textes?: PlaceDuTexte[];
 };
 
 /** La taille d'une image en pixels, telle que le PDF la lit. */
@@ -287,15 +304,16 @@ export function placeDuJour(largeur: number, hauteur: number): PlaceDuLogo {
 /**
  * Ce qui est posé, déplacé pour que sa boîte `b` (tournée comprise) garde un
  * morceau sur la page : il sort par le haut, la gauche ou la droite, et son
- * haut ne descend pas sous `hautMax`. **Une seule règle pour les images et le
+ * haut ne descend pas sous `hautMax`. Un texte sous les lignes ne remonte pas
+ * au-dessus de `hautMin` : la moitié haute est à l'en-tête. **Une seule règle pour les images et le
  * texte** : le texte l'a prise le 14 décembre 2026, quand il a voulu le sortir
  * du papier comme son logo.
  */
-function garderUnMorceau<T extends { x: number; t: number }>(r: T, b: Boite, hautMax: number): T {
+function garderUnMorceau<T extends { x: number; t: number }>(r: T, b: Boite, hautMax: number, hautMin = morceauGarde(b.h) - b.h): T {
   return {
     ...r,
     x: r.x + borne(b.x, morceauGarde(b.w) - b.w, LARGEUR_PAGE - morceauGarde(b.w)) - b.x,
-    t: r.t + borne(b.t, morceauGarde(b.h) - b.h, hautMax) - b.t,
+    t: r.t + borne(b.t, hautMin, hautMax) - b.t,
   };
 }
 
@@ -394,17 +412,32 @@ export function lirePlaces(brut: unknown): PlacesDuPapier | null {
       if (lue) autres[id] = lue;
     }
   }
-  // Le fond et le texte, chacun seul aussi : abîmé, il n'est pas posé, et les
-  // logos restent où il les a mis.
+  // Le fond et chaque texte, seuls aussi : abîmé, il n'est pas posé, et le
+  // reste demeure où il l'a mis.
   const fond = lireFond((brut as { fond?: unknown }).fond);
-  const texte = lireTexte((brut as { texte?: unknown }).texte);
+  const textes = lireTextes(brut as { textes?: unknown; texte?: unknown });
   const lues: PlacesDuPapier = {
     ...(tete ? { tete } : {}),
     ...(Object.keys(autres).length ? { autres } : {}),
     ...(fond ? { fond } : {}),
-    ...(texte ? { texte } : {}),
+    ...(textes.length ? { textes } : {}),
   };
   return Object.keys(lues).length ? lues : null;
+}
+
+/**
+ * Ses textes relus, chacun seul : celui qui ne se relit pas tombe sans emporter
+ * les autres.
+ *
+ * **L'unique texte d'avant le 27 décembre 2026 se lit comme le premier.** Il
+ * s'écrivait sous la clé `texte` ; une facture émise fige ses places telles
+ * quelles et ne se réécrit jamais (`trg_facture_immuable`, migration 0018) :
+ * cette lecture vit donc aussi longtemps que ses factures. Les réglages, eux,
+ * passent à `textes` au premier geste qui les réécrit.
+ */
+function lireTextes(brut: { textes?: unknown; texte?: unknown }): PlaceDuTexte[] {
+  const bruts = Array.isArray(brut.textes) ? brut.textes : brut.texte === undefined ? [] : [brut.texte];
+  return bruts.flatMap((t) => lireTexte(t) ?? []).slice(0, TEXTES_AU_PLUS);
 }
 
 /** Ce que l'écran envoie pour désigner un logo en plus : un identifiant, ou rien. */
@@ -509,7 +542,7 @@ export function commeAujourdhui(places: PlacesDuPapier | null, largeur: number, 
     (!places.tete || estDuJour(places.tete, largeur, hauteur)) &&
     Object.values(places.autres ?? {}).every((p) => !p.visible) &&
     !places.fond?.visible &&
-    !places.texte?.visible
+    !(places.textes ?? []).some((t) => t.visible)
   );
 }
 
@@ -524,11 +557,17 @@ export function commeAujourdhui(places: PlacesDuPapier | null, largeur: number, 
 export function placesAEcrire(places: PlacesDuPapier | null, taille: TailleImage | null): PlacesDuPapier | null {
   const lues = lirePlaces(places);
   if (!lues) return null;
+  // **Un texte éteint sans aucun mot ne se garde pas** : il n'a rien à
+  // rendre, et chaque « Ajouter un texte » éteint aussitôt laisserait sa ligne
+  // vide dans « Placer mon logo », jusqu'à remplir les six.
+  const { textes: tous, ...reste } = lues;
+  const textes = (tous ?? []).filter((t) => t.visible || t.valeur.trim());
+  const gardees: PlacesDuPapier = { ...reste, ...(textes.length ? { textes } : {}) };
   // **Un fond ou un texte, même éteints, se gardent** : ce qu'il a écrit et
   // l'image qu'il a choisie l'attendent pour le jour où il les rallume.
-  if (lues.autres || lues.fond || lues.texte) return lues;
-  if (!lues.tete) return null;
-  return taille && estDuJour(lues.tete, taille.largeur, taille.hauteur) ? null : lues;
+  if (gardees.autres || gardees.fond || gardees.textes) return gardees;
+  if (!gardees.tete) return null;
+  return taille && estDuJour(gardees.tete, taille.largeur, taille.hauteur) ? null : gardees;
 }
 
 /**
@@ -641,10 +680,10 @@ export function apresLeRetrait(
 ): PlacesDuPapier | null {
   const lues = lirePlaces(places);
   if (!lues) return null;
-  // Le fond et le texte ne dépendent d'aucun logo : ils restent.
+  // Le fond et les textes ne dépendent d'aucun logo : ils restent.
   const autour: PlacesDuPapier = {
     ...(lues.fond ? { fond: lues.fond } : {}),
-    ...(lues.texte ? { texte: lues.texte } : {}),
+    ...(lues.textes ? { textes: lues.textes } : {}),
   };
   if (retire !== null) {
     if (!lues.autres) return lues;
@@ -949,21 +988,48 @@ export function boiteDuTexte(r: PlaceDuTexte, u: Mesure): { x: number; t: number
 }
 
 /**
+ * **En haut, il est de l'en-tête ; en bas, il est sous les lignes** (sa demande
+ * du 26 décembre 2026 : *« une phrase en vert sous les lignes du devis […] il
+ * faut la reprendre aussi »*). Le milieu de sa boîte le dit. En haut, il pousse
+ * l'en-tête comme un logo (`regleDeLEnTete`) ; en bas, le corps de la première
+ * page s'arrête au-dessus de lui (`hautDesTextesDuBas`), et ce qui ne tient
+ * plus passe à la page suivante. Le milieu de la page n'est qu'aux lignes.
+ */
+export function estSousLesLignes(b: Boite): boolean {
+  return b.t + b.h / 2 > HAUTEUR_PAGE / 2;
+}
+
+/**
+ * Le haut de ce qui est posé sous les lignes, l'écart de l'en-tête compris :
+ * le corps de la première page ne descend pas plus bas. `null` sans rien en
+ * bas : le corps va jusqu'au plancher de la page.
+ */
+export function hautDesTextesDuBas(boites: Boite[]): number | null {
+  const enBas = boites.filter(estSousLesLignes);
+  return enBas.length ? Math.min(...enBas.map((b) => b.t)) - ECART_EN_TETE : null;
+}
+
+/**
  * Les bornes du texte : de 6 à 60 points, jamais plus large que le papier, et
- * il se pose comme le logo (`garderUnMorceau`) : dans l'en-tête, et hors du
- * papier par le haut, la gauche ou la droite s'il le veut (*« le sortir du
- * cadre s'il faut, pour n'en voir que la moitié »*, 14 décembre 2026).
+ * il se pose comme le logo (`garderUnMorceau`) : hors du papier par le haut,
+ * la gauche ou la droite s'il le veut (*« le sortir du cadre s'il faut, pour
+ * n'en voir que la moitié »*, 14 décembre 2026). En haut, il reste dans
+ * l'en-tête ; en bas, entre le milieu de la page et le numéro de page.
  */
 export function bornerTexte(r: PlaceDuTexte, u: Mesure): PlaceDuTexte {
   const rapport = u.w / u.h;
   let taille = borne(r.taille, TEXTE_TAILLE_MIN, TEXTE_TAILLE_MAX);
   let b = boite({ ...r, w: u.w * taille, h: (u.w * taille) / rapport });
-  const reduction = Math.min(1, LARGEUR_PAGE / b.w, BAS_MAX_EN_TETE / b.h);
+  const enBas = estSousLesLignes(b);
+  const hauteurMax = enBas ? HAUT_DU_PIED_DE_PAGE - HAUTEUR_PAGE / 2 : BAS_MAX_EN_TETE;
+  const reduction = Math.min(1, LARGEUR_PAGE / b.w, hauteurMax / b.h);
   if (reduction < 1) {
     taille *= reduction;
     b = boite({ ...r, w: u.w * taille, h: (u.w * taille) / rapport });
   }
-  return garderUnMorceau({ ...r, taille }, b, Math.min(HAUT_MAX_EN_TETE, BAS_MAX_EN_TETE - b.h));
+  return enBas
+    ? garderUnMorceau({ ...r, taille }, b, HAUT_DU_PIED_DE_PAGE - b.h, HAUTEUR_PAGE / 2)
+    : garderUnMorceau({ ...r, taille }, b, Math.min(HAUT_MAX_EN_TETE, BAS_MAX_EN_TETE - b.h));
 }
 
 /** Ce qui se pose sur le papier : allumé ET écrit. Un texte vide ne pousse rien. */
@@ -978,12 +1044,14 @@ export function texteDuDocument(
 
 /**
  * Sa première place : à droite du premier logo posé, à mi-hauteur de lui ;
- * sans logo, sur les marges. Éteint : il s'allume par son interrupteur.
+ * sans logo, sur les marges. `rang` textes déjà posés : il passe sous eux,
+ * d'une ligne chacun, pour ne pas en cacher un. Éteint : il s'allume par son
+ * interrupteur.
  */
-export function texteNeuf(style: StyleDuTexte, u: Mesure, premier: Boite | null): PlaceDuTexte {
+export function texteNeuf(style: StyleDuTexte, u: Mesure, premier: Boite | null, rang: number): PlaceDuTexte {
   const h = u.h * style.taille;
   const x = premier ? premier.x + premier.w + ECART_ENTRE_LOGOS : MARGE_PAGE;
-  const t = premier ? premier.t + premier.h / 2 - h / 2 : MARGE_PAGE;
+  const t = (premier ? premier.t + premier.h / 2 - h / 2 : MARGE_PAGE) + rang * (h + ECART_EN_TETE);
   return bornerTexte({ ...style, x, t, a: 0, visible: false }, u);
 }
 
@@ -1025,12 +1093,18 @@ export function grandirTexte(r0: PlaceDuTexte, u: Mesure, voulue: number, pince:
 }
 
 /**
- * L'aimant du texte : le milieu de la largeur et les bords du papier, comme
- * le fond (la planche). Les marges, elles, n'attirent que les logos. Le
- * milieu de la hauteur et le bas ne se rencontrent pas : il reste dans
- * l'en-tête.
+ * L'aimant du texte : le milieu de la largeur, les côtés et le haut du papier,
+ * comme le fond (la planche). Les marges, elles, n'attirent que les logos.
+ * **Le milieu de la hauteur ne l'attire pas** : c'est la ligne qui sépare
+ * l'en-tête de ce qui est sous les lignes (`estSousLesLignes`), et un texte du
+ * bas aimanté dessus sauterait dans l'en-tête. Le bas du papier, il ne
+ * l'atteint pas : le numéro de page est dessous.
  */
 export function aimanterTexte(r: PlaceDuTexte, u: Mesure, seuil: number): { place: PlaceDuTexte; guides: Guides } {
   const { place, guides } = aimanterFond(enImage(r, u), u.w / u.h, seuil);
-  return { place: { ...r, x: place.x, t: place.t }, guides };
+  const b = boite(boiteDuTexte(r, u));
+  return {
+    place: { ...r, x: place.x, t: Math.abs(b.t) < seuil ? r.t - b.t : r.t },
+    guides: { ...(guides.centre ? { centre: true } : {}) },
+  };
 }

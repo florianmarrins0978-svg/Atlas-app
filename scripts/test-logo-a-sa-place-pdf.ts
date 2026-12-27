@@ -489,7 +489,7 @@ async function main() {
       logo: LOGO,
       imageDuFond: LOGO,
       // Éteint sur son autre image : une image embarquée pour rien se compterait.
-      places: { ...avecFond({ ...fondDuJour(RAPPORT, true), visible: false }), texte: { ...ecrit({}), valeur: "  \n " } },
+      places: { ...avecFond({ ...fondDuJour(RAPPORT, true), visible: false }), textes: [{ ...ecrit({}), valeur: "  \n " }] },
       archivable: true,
     });
     assert.equal(await fluxDeLaPage(apres.pdf, 0), await fluxDeLaPage(avant.pdf, 0), "le dessin de la page a changé");
@@ -509,13 +509,13 @@ async function main() {
 
   await cas("le texte est sur la première page, et le nom passe dessous", async () => {
     const sans = await composerDevisPdf(DEVIS);
-    const long = await composerFacturePdf(LONGUE, { places: { texte: ecrit({ gras: true }) } });
+    const long = await composerFacturePdf(LONGUE, { places: { textes: [ecrit({ gras: true })] } });
     const [ligne, ...deTrop] = ligneDe(long.trace);
     assert.ok(ligne, "le texte n'est pas sur le papier");
     assert.equal(deTrop.length, 0, "le texte s'écrit sur plusieurs pages");
     assert.equal(ligne.page, 1);
     assert.equal(ligne.gras, true);
-    const { trace } = await composerDevisPdf(DEVIS, { places: { texte: ecrit({}) } });
+    const { trace } = await composerDevisPdf(DEVIS, { places: { textes: [ecrit({})] } });
     const [enTete] = ligneDe(trace);
     assert.ok(nomDe(trace)!.y + 22 <= enTete.y - 10 + 0.01, `le nom (y=${nomDe(trace)!.y}) passe sur le texte (y=${enTete.y})`);
     assert.ok(nomDe(trace)!.y < nomDe(sans.trace)!.y, "le nom n'a pas bougé");
@@ -525,7 +525,7 @@ async function main() {
   await cas("le texte éteint, ou allumé sans rien d'écrit : l'en-tête ne bouge pas", async () => {
     const sans = await composerDevisPdf(DEVIS, { logo: LOGO, places: placee({}) });
     for (const texte of [ecrit({ visible: false }), ecrit({ valeur: "   " }), ecrit({ valeur: "\n\n" })]) {
-      const { trace } = await composerDevisPdf(DEVIS, { logo: LOGO, places: { ...placee({}), texte } });
+      const { trace } = await composerDevisPdf(DEVIS, { logo: LOGO, places: { ...placee({}), textes: [texte] } });
       assert.equal(trace.textes.length, sans.trace.textes.length, `« ${texte.valeur} » a laissé une ligne`);
       assert.equal(nomDe(trace)!.y, nomDe(sans.trace)!.y, `« ${texte.valeur} » a poussé le nom`);
       assert.deepEqual(trace.enTete, sans.trace.enTete);
@@ -533,14 +533,14 @@ async function main() {
   });
 
   await cas("droit, chaque lettre suit l'angle de sa boîte ; arqué, elles tournent le long de l'arc", async () => {
-    const droit = await anglesDesLettres((await composerFacturePdf(FACTURE, { places: { texte: ecrit({}) }, archivable: true })).pdf);
+    const droit = await anglesDesLettres((await composerFacturePdf(FACTURE, { places: { textes: [ecrit({})] }, archivable: true })).pdf);
     assert.equal(droit.length, LETTRES, `${droit.length} lettres posées sur ${LETTRES}`);
     assert.ok(droit.every((a) => Math.abs(a) < 1e-6), "une lettre d'un texte droit est tournée");
-    const penche = await anglesDesLettres((await composerFacturePdf(FACTURE, { places: { texte: ecrit({ a: 20 }) }, archivable: true })).pdf);
+    const penche = await anglesDesLettres((await composerFacturePdf(FACTURE, { places: { textes: [ecrit({ a: 20 })] }, archivable: true })).pdf);
     // Dans le sens des aiguilles à l'écran, donc -20 degrés dans le repère du PDF.
     assert.ok(penche.every((a) => Math.abs(a + 20) < 1e-6), `angles ${penche.slice(0, 3).join(", ")}`);
     for (const arc of [60, -60]) {
-      const angles = await anglesDesLettres((await composerFacturePdf(FACTURE, { places: { texte: ecrit({ arc }) }, archivable: true })).pdf);
+      const angles = await anglesDesLettres((await composerFacturePdf(FACTURE, { places: { textes: [ecrit({ arc })] }, archivable: true })).pdf);
       assert.equal(angles.length, LETTRES);
       const [premiere, derniere] = [angles[0], angles[angles.length - 1]];
       assert.ok(Math.abs(premiere) > 1 && premiere * derniere < 0, `arc ${arc} : les deux bouts ne penchent pas chacun de son côté (${premiere}, ${derniere})`);
@@ -549,31 +549,80 @@ async function main() {
   });
 
   await cas("la police de la mise en forme est embarquée ; inconnue, le texte s'écrit dans celle du document", async () => {
-    const lora = await composerFacturePdf(FACTURE, { places: { texte: ecrit({ famille: "lora" }) } });
+    const lora = await composerFacturePdf(FACTURE, { places: { textes: [ecrit({ famille: "lora" })] } });
     assert.ok((await policesDuPdf(lora.pdf)).some((n) => /lora/i.test(n)), "Lora n'est pas dans le PDF");
     assert.equal(ligneDe(lora.trace).length, 1);
-    const sans = await composerFacturePdf(FACTURE, { places: { texte: ecrit({}) } });
+    const sans = await composerFacturePdf(FACTURE, { places: { textes: [ecrit({})] } });
     assert.ok(!(await policesDuPdf(sans.pdf)).some((n) => /lora/i.test(n)), "Lora est embarquée sans avoir été choisie");
-    const inconnue = await composerFacturePdf(FACTURE, { places: { texte: ecrit({ famille: "pas-une-famille" }) } });
+    const inconnue = await composerFacturePdf(FACTURE, { places: { textes: [ecrit({ famille: "pas-une-famille" })] } });
     assert.deepEqual(await policesDuPdf(inconnue.pdf), await policesDuPdf(sans.pdf));
     assert.equal(ligneDe(inconnue.trace).length, 1);
   });
 
   await cas("souligné et surligné sont sur le papier, et seulement quand ils sont choisis", async () => {
     const taille = 25;
-    const orne = await composerFacturePdf(FACTURE, { places: { texte: ecrit({ taille, souligne: true, surligne: true }) }, archivable: true });
+    const orne = await composerFacturePdf(FACTURE, { places: { textes: [ecrit({ taille, souligne: true, surligne: true })] }, archivable: true });
     assert.ok((await opacitesDuPdf(orne.pdf)).some((o) => Math.abs(o - SURLIGNEUR.opacite) < 1e-6), "le surligné n'est pas dans le PDF");
     const epaisseurs = [...(await fluxDeLaPage(orne.pdf, 0)).matchAll(/([\d.]+) w\b/g)].map((m) => Number(m[1]));
     assert.ok(epaisseurs.some((e) => Math.abs(e - 0.06 * taille) < 1e-6), `aucun trait du souligné (${epaisseurs.join(", ")})`);
-    const nu = await composerFacturePdf(FACTURE, { places: { texte: ecrit({ taille }) }, archivable: true });
+    const nu = await composerFacturePdf(FACTURE, { places: { textes: [ecrit({ taille })] }, archivable: true });
     assert.ok(!(await opacitesDuPdf(nu.pdf)).some((o) => Math.abs(o - SURLIGNEUR.opacite) < 1e-6), "un surligné non choisi");
     const nus = [...(await fluxDeLaPage(nu.pdf, 0)).matchAll(/([\d.]+) w\b/g)].map((m) => Number(m[1]));
     assert.ok(!nus.some((e) => Math.abs(e - 0.06 * taille) < 1e-6), "un souligné non choisi");
   });
 
+  // ── Plusieurs textes, en haut et sous les lignes (27 décembre 2026) ──────
+  // Sa demande du 26 décembre : *« une phrase en vert sous les lignes du devis
+  // […] il faut la reprendre aussi »*.
+  const SLOGAN = "Votre jardin, notre métier";
+  const PHRASE = "Pensez à couper l'arrosage avant l'hiver";
+
+  await cas("deux textes en haut : chacun sur la première page, et le nom passe sous le plus bas", async () => {
+    const { trace } = await composerDevisPdf(DEVIS, {
+      places: { textes: [ecrit({}), ecrit({ valeur: SLOGAN, t: MARGE_PAGE + 40 })] },
+    });
+    const premier = trace.textes.find((t) => t.contenu === ECRIT);
+    const second = trace.textes.find((t) => t.contenu === SLOGAN);
+    assert.ok(premier && second, "un des deux textes n'est pas sur le papier");
+    assert.equal(premier.page, 1);
+    assert.equal(second.page, 1);
+    assert.ok(nomDe(trace)!.y + 22 <= second.y - 10 + 0.01, `le nom (y=${nomDe(trace)!.y}) passe sur le second texte (y=${second.y})`);
+  });
+
+  /** Le haut d'un texte posé à `t` points du haut, dans le repère du PDF (depuis le bas). */
+  const hautSurLePdf = (t: number) => HAUTEUR_PAGE - t;
+  const T_DU_BAS = 640;
+
+  await cas("un texte sous les lignes : sur la première page seulement, et rien de la page ne passe dessous", async () => {
+    const sans = await composerFacturePdf(LONGUE, {});
+    const { trace } = await composerFacturePdf(LONGUE, { places: { textes: [ecrit({ valeur: PHRASE, t: T_DU_BAS })] } });
+    const lignes = trace.textes.filter((t) => t.contenu === PHRASE);
+    assert.equal(lignes.length, 1, `la phrase s'écrit ${lignes.length} fois`);
+    assert.equal(lignes[0].page, 1);
+    const plafond = hautSurLePdf(T_DU_BAS);
+    const dessous = trace.textes.filter((t) => t.page === 1 && t.contenu !== PHRASE && !t.contenu.startsWith("Page ") && t.y < plafond + 0.01);
+    assert.deepEqual(dessous.map((t) => `${t.contenu} (y=${t.y})`), [], "une ligne du corps passe sur la phrase");
+    const traits = trace.traits.filter((t) => t.page === 1 && t.y < plafond);
+    assert.deepEqual(traits, [], "un trait du corps passe sur la phrase");
+    assert.ok(trace.pages >= sans.trace.pages, "le corps n'a pas laissé de place à la phrase");
+    // La page d'après garde toute sa hauteur : la phrase n'est que de la première.
+    const page2 = trace.textes.filter((t) => t.page === 2 && !t.contenu.startsWith("Page "));
+    assert.ok(Math.min(...page2.map((t) => t.y)) < plafond, "la page 2 s'arrête aussi au-dessus de la phrase");
+  });
+
+  await cas("un devis court : le pied reste sous ses lignes, au-dessus du texte d'en bas, et le texte d'en haut ne bouge pas", async () => {
+    const seul = await composerDevisPdf(DEVIS, { places: { textes: [ecrit({})] } });
+    const deux = await composerDevisPdf(DEVIS, { places: { textes: [ecrit({}), ecrit({ valeur: PHRASE, t: T_DU_BAS })] } });
+    assert.deepEqual(deux.trace.pied, seul.trace.pied, "le pied a été attiré vers la phrase du bas");
+    assert.equal(nomDe(deux.trace)!.y, nomDe(seul.trace)!.y, "le texte du bas a poussé l'en-tête");
+    assert.equal(deux.trace.pages, seul.trace.pages);
+    assert.ok(deux.trace.pied && deux.trace.pied.bas > hautSurLePdf(T_DU_BAS), "le pied passe sur la phrase");
+  });
+
   await cas("la feuille de chantier ne porte pas le texte", async () => {
-    const { trace } = await composerDevisPdf(DEVIS, { sansChiffrage: true, places: { texte: ecrit({}) } });
+    const { trace } = await composerDevisPdf(DEVIS, { sansChiffrage: true, places: { textes: [ecrit({}), ecrit({ valeur: PHRASE, t: T_DU_BAS })] } });
     assert.equal(ligneDe(trace).length, 0);
+    assert.equal(trace.textes.filter((t) => t.contenu === PHRASE).length, 0, "la phrase du bas est sur la feuille de chantier");
   });
 
   console.log(echecs ? `\n${echecs} échec(s).` : "\nLe logo arrive à sa place sur le papier.");
