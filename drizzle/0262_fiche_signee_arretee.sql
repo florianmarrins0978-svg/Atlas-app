@@ -13,6 +13,20 @@
 -- effacées par « Modifier » (`rouvrirLaFiche`), relues de là tant que la fiche
 -- est signée, par une seule règle (`ceQueDitLaFiche`).
 --
+-- `carte_signee` : la carte IGN que la fiche imprime, gardée à sa signature
+-- (sa réponse du 27 décembre 2026 : *« il faut [la] garde[r] au moment de la
+-- signature »*). Refaite à chaque impression, elle changeait avec le plan de
+-- l'IGN, ou manquait le jour où l'IGN ne répondait pas. Une image PNG en base64
+-- et son `arreteLe` (`CarteSignee`, `src/lib/carte-du-point.ts`), faite juste
+-- après la signature (`signerLaFicheAction`), effacée par « Modifier », lue par
+-- la même règle que le chantier (`arretDeLaSignature`). Seule une carte entière
+-- se garde : l'IGN muet ou une tuile manquante ce jour-là, l'impression
+-- suivante réessaie. Les fiches signées
+-- avant elle n'en ont pas : leur carte du jour de la signature n'a été écrite
+-- nulle part, et une migration ne peut pas la refaire (il faudrait l'IGN). La
+-- première impression qui suit la fait et la garde (`laCarteDeLaFicheSignee`),
+-- comme cette migration arrête leur chantier le jour où elle passe.
+--
 -- =========================================================================
 -- Les fiches signées avant elle : arrêtées sur le chantier d'aujourd'hui
 -- =========================================================================
@@ -39,15 +53,17 @@
 -- un mot. On boucle sur les entreprises en posant le contexte de chacune
 -- (modèle : 0037), et l'on compte ce qui a été écrit.
 --
--- **EXPAND SEUL** : une colonne neuve, nullable. Le code d'avant ne la connaît
--- pas et tourne tel quel pendant le déploiement : son « Modifier » retire la
+-- **EXPAND SEUL** : deux colonnes neuves, nullables. Le code d'avant ne les
+-- connaît pas et tourne tel quel pendant le déploiement : son « Modifier » retire la
 -- signature sans effacer l'arrêt, et sa signature en pose une nouvelle sans en
 -- écrire. Un arrêt sans signature, ou plus ancien qu'elle, n'est donc pas le
 -- sien : la fiche se lit sur le chantier du jour, comme ce code l'imprimait
--- (`ceQueDitLaFiche`). La contrainte « signée, donc arrêtée par sa signature »
--- viendra dans un déploiement ultérieur (`TODO.md`).
+-- (`arretDeLaSignature`), et sa carte se refait, puis se garde. La
+-- contrainte « signée, donc arrêtée par sa signature » viendra dans un
+-- déploiement ultérieur (`TODO.md`).
 
 ALTER TABLE "fiches_securite" ADD COLUMN IF NOT EXISTS "chantier_signe" jsonb;
+ALTER TABLE "fiches_securite" ADD COLUMN IF NOT EXISTS "carte_signee" jsonb;
 
 DO $$
 DECLARE

@@ -2,14 +2,13 @@ import { lireContratParJeton } from "@/server/repositories/contrats-entretien";
 import { colors, font, surPlein, voile } from "@/lib/design-tokens";
 import { avecCivilite } from "@/lib/civilite";
 import { enEuros } from "@/lib/euros";
-import { mensualites, passagesDeLaPrestation, periodeEnLettres, totauxDuContrat } from "@/lib/contrats-entretien";
+import { jourDuContrat, mensualites, passagesDeLaPrestation, periodeEnLettres, totauxDuContrat } from "@/lib/contrats-entretien";
 import BoutonTelechargerDocument from "@/components/atlas/BoutonTelechargerDocument";
 import ReponseContrat from "./ReponseContrat";
 import { EcranDeRetour, TeteDeLettre } from "@/components/atlas/LettreDuClient";
 import IconeTrait from "@/components/atlas/IconeTrait";
 import { garderLaPage } from "@/server/garde-page";
 import { ligneDeTvaFranchise, sousFranchise } from "@/lib/franchise-tva";
-import { jourIso } from "@/lib/jour";
 
 // LA PAGE DU CONTRAT, telle que le CLIENT la reçoit par son lien.
 //
@@ -45,7 +44,7 @@ export default async function PageContratClient({ params }: { params: Promise<{ 
   const mensuel = mensualites(totaux.totalTtc, contrat.periode.dureeMois);
   // Un contrat n'a ni sous-traitance ni régime figé : sans TVA, c'est la
   // franchise (`sousFranchise`), et la phrase remplace le détail de la TVA.
-  const franchise = sousFranchise(null, contrat.tauxTva) ? ligneDeTvaFranchise(jourIso(new Date())) : null;
+  const franchise = sousFranchise(null, contrat.tauxTva) ? ligneDeTvaFranchise(jourDuContrat(contrat.envoyeLe, new Date())) : null;
 
   /* Par la porte des documents, jamais un lien posé à la main : sur iPhone un
      lien direct PEINT le PDF au lieu de le ranger (`test-tous-les-pdf`). En

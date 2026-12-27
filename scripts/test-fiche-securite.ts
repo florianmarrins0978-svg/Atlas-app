@@ -33,6 +33,7 @@ import {
   preremplirLaFiche,
 } from "../src/lib/fiche-securite";
 import { composerFicheSecuritePdf } from "../src/server/pdf/fiche-securite-pdf";
+import { composerLaCarte } from "../src/server/carte/geoplateforme-tuiles";
 import { croquisRecu, manquesDuCroquis, motDeLaZone, outilsDeLaLegende, pointDansLaFeuille, type Marque } from "../src/lib/croquis-securite";
 import configurationDeNext from "../next.config";
 import { ecrireLeGps, lireLeGps, pointSousLAppui, tuileDemandee, tuilesAutour, versTuile } from "../src/lib/carte-du-point";
@@ -408,8 +409,8 @@ async function main() {
       signeeLe: new Date(2026, 8, 18, 8, 5),
       signaturePng: signature,
       photos: [],
-      // Une tuile de carte en guise de vraie (la vraie demande le réseau) : le rognage doit passer.
-      carte: { largeur: 640, hauteur: 250, tuiles: [{ gauche: -40, haut: -60, octets: Buffer.from(signature.split(",")[1], "base64"), mime: "image/png" }] },
+      // Une tuile de carte en guise de vraie (la vraie demande le réseau), qui déborde de la vue.
+      carte: await composerLaCarte({ largeur: 640, hauteur: 250 }, [{ gauche: -40, haut: -60, octets: Buffer.from(signature.split(",")[1], "base64") }]),
     });
     const doc = await PDFDocument.load(pdf);
     assert.ok(doc.getPageCount() >= 2, `une fiche entière tient sur plusieurs pages, pas ${doc.getPageCount()}`);

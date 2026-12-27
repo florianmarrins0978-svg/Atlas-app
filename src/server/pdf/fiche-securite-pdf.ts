@@ -64,7 +64,7 @@ export type FicheSecuritePdfData = {
   signaturePng: string | null;
   /** Les photos jointes, déjà lues (JPEG ou PNG). Celle qui porte l'identifiant du fond du croquis va sous le croquis. */
   photos: readonly { id: string; octets: Uint8Array; mime: string }[];
-  /** La carte IGN autour du point GPS, déjà lue ; `null` sans point, ou quand l'IGN n'a pas répondu. */
+  /** La carte IGN autour du point GPS, déjà assemblée (gardée à la signature pour une fiche signée) ; `null` sans point, ou sans aucune tuile. */
   carte?: CarteImprimee | null;
 };
 
@@ -319,8 +319,8 @@ const TEINTES_DU_CROQUIS = {
 const TEINTE_SIGNEE = "#506f44";
 
 /**
- * Ce que `dessiner` peint ne sort pas du rectangle : la carte et le croquis,
- * rognés à leur cadre comme à l'écran. L'état graphique se rend même si le
+ * Ce que `dessiner` peint ne sort pas du rectangle : le croquis, rogné à son
+ * cadre comme à l'écran (la carte arrive déjà découpée à sa vue). L'état graphique se rend même si le
  * dessin lève, sinon tout le reste de la page serait rogné avec.
  */
 async function rogneAuCadre(page: PDFPage, cadre: { x: number; y: number; largeur: number; hauteur: number }, dessiner: () => Promise<void>) {
@@ -422,36 +422,35 @@ async function dessinerLeCroquis(doc: PDFDocument, plume: Plume, croquis: Croqui
   plume.y = haut - hauteur - 8;
 }
 
-/** La carte du point, rognée à son cadre, le repère au centre : la même vue qu'à l'écran. */
-async function dessinerLaCarte(doc: PDFDocument, plume: Plume, carte: CarteImprimee, police: PDFFont) {
+/**
+ * La carte du point, le repère au centre : la même vue qu'à l'écran. Une seule
+ * image, déjà assemblée (`composerLaCarte`) ; une tuile qui manquait s'y voit
+ * en trou, et le crédit le dit. `false` : l'image ne se lit pas, et la feuille
+ * le dit comme une carte absente.
+ */
+async function dessinerLaCarte(doc: PDFDocument, plume: Plume, carte: CarteImprimee, police: PDFFont): Promise<boolean> {
+  let image: ImageDuPdf;
+  try {
+    image = await embarquerImage(doc, carte.png, "image/png");
+  } catch (erreur) {
+    console.error("[fiche-securite-pdf] carte illisible", erreur);
+    return false;
+  }
   const largeur = LARGEUR - 2 * MARGE;
-  const k = largeur / carte.largeur;
-  const hauteur = carte.hauteur * k;
+  const hauteur = carte.hauteur * (largeur / carte.largeur);
   plume.place(hauteur + 8);
   const page = plume.page;
   const haut = plume.y;
-  // Une tuile illisible laisse un trou dans la carte : le crédit le dit, comme
-  // chaque photo illisible de la fiche dit la sienne, au lieu d'un trou muet.
-  let incomplete = false;
-  await rogneAuCadre(page, { x: MARGE, y: haut - hauteur, largeur, hauteur }, async () => {
-    for (const t of carte.tuiles) {
-      try {
-        const img = await embarquerImage(doc, t.octets, t.mime);
-        dessinerImage(page, img, { x: MARGE + t.gauche * k, y: haut - (t.haut + 256) * k, largeur: 256 * k, hauteur: 256 * k });
-      } catch (erreur) {
-        console.error("[fiche-securite-pdf] tuile de carte illisible", erreur);
-        incomplete = true;
-      }
-    }
-  });
+  dessinerImage(page, image, { x: MARGE, y: haut - hauteur, largeur, hauteur });
   page.drawRectangle({ x: MARGE, y: haut - hauteur, width: largeur, height: hauteur, borderColor: teinte(TEINTES_DU_CROQUIS.pin), borderWidth: 0.4, borderOpacity: 0.3 });
   // Le repère : une goutte dont la pointe est le point.
   const cx = MARGE + largeur / 2, cy = haut - hauteur / 2;
   page.drawSvgPath("M17 43c-12-16-16-23-16-28a16 16 0 1 1 32 0c0 5-4 12-16 28z", { x: cx - 17 * 0.6, y: cy + 43 * 0.6, scale: 0.6, color: teinte(TEINTES_DU_CROQUIS.alerte), borderColor: rgb(1, 1, 1), borderWidth: 1.2 });
   page.drawCircle({ x: cx, y: cy + (43 - 15) * 0.6, size: 6 * 0.6, color: rgb(1, 1, 1) });
-  const credit = incomplete ? "Carte IGN incomplète" : "Carte IGN";
+  const credit = carte.incomplete ? "Carte IGN incomplète" : "Carte IGN";
   page.drawText(credit, { x: MARGE + largeur - police.widthOfTextAtSize(credit, 6.5) - 6, y: haut - hauteur + 4, size: 6.5, font: police, color: teinte(TEINTES_DU_CROQUIS.pin) });
   plume.y = haut - hauteur - 8;
+  return true;
 }
 
 async function polices(doc: PDFDocument): Promise<{ normale: PDFFont; grasse: PDFFont }> {
@@ -587,8 +586,7 @@ export async function composerFicheSecuritePdf(data: FicheSecuritePdfData): Prom
     { nom: "Dates d’exécution, fin", valeur: jours(c.heureFin) },
   ]);
   if (c.gps.trim()) {
-    if (data.carte) await dessinerLaCarte(doc, plume, data.carte, p.normale);
-    else plume.note("La carte du point n’a pas pu être imprimée.");
+    if (!data.carte || !(await dessinerLaCarte(doc, plume, data.carte, p.normale))) plume.note("La carte du point n’a pas pu être imprimée.");
   }
   plume.vigilance(POINTS_DE_VIGILANCE.horaires);
 

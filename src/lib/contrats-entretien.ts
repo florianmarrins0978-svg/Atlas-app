@@ -2,7 +2,7 @@ import { Decimal } from "decimal.js";
 import { chiffreCanonique } from "./chiffre-saisi";
 import { lireUnMontantAuCentime } from "./montant-ecrivable";
 import { enEuros } from "./euros";
-import { duJourAuJourEnEntier, jourDeLettre, jourLisible, MOIS_LONGS } from "./jour";
+import { duJourAuJourEnEntier, jourDeLettre, jourIso, jourLisible, MOIS_LONGS } from "./jour";
 import { nombreAccorde } from "./accord";
 import { enCapitale } from "./capitale";
 import { libelleNettoye } from "./prestations-entretien";
@@ -73,6 +73,15 @@ function moisDeDebut(debut: string): MoisCalendrier {
  * Les mois de la période, dans l'ordre. Un contrat de 18 mois compte deux mai :
  * c'est ce qui fait qu'une durée ne se résume pas à « les mois cochés ».
  */
+/**
+ * Le jour du contrat : celui de son envoi, et le jour même pour un brouillon.
+ * C'est à ce jour que se lit la loi qu'il cite (la phrase de la franchise
+ * change au 1er janvier 2027) : sur le papier ET sur la page du client.
+ */
+export function jourDuContrat(envoyeLe: Date | null, maintenant: Date): string {
+  return jourIso(envoyeLe ?? maintenant);
+}
+
 export function moisDeLaPeriode(periode: PeriodeContrat): MoisCalendrier[] {
   const depart = moisDeDebut(periode.debut);
   return Array.from({ length: periode.dureeMois }, (_, i) => {

@@ -17,17 +17,20 @@ import * as devisRepo from "../src/server/repositories/devis";
 import { withEntreprise } from "../src/server/db/with-entreprise";
 import { fichesSecurite } from "../src/server/db/schema";
 import {
+  carteGardeeDeLaFiche,
   completerLaFicheSignee,
   contexteDuChantier,
   enregistrerLaFiche,
   ficheDuChantier,
+  garderLaCarteDeLaFiche,
   listerLesFichesSignees,
   memoireDeLEntreprise,
   ouvrirLaFiche,
   rouvrirLaFiche,
   signerLaFiche,
 } from "../src/server/repositories/fiches-securite";
-import { pdfDeLaFicheDeSecurite } from "../src/server/pdf/pdf-de-la-fiche-de-securite";
+import { laCarteDeLaFicheSignee, pdfDeLaFicheDeSecurite } from "../src/server/pdf/pdf-de-la-fiche-de-securite";
+import { composerLaCarte, versLaCarteGardee, type CarteImprimee } from "../src/server/carte/geoplateforme-tuiles";
 import { cocher, contenuVide, contexteQueDitLaFiche, ecritureRecue, fichesAMontrer, minimumLegal, type ContenuFiche } from "../src/lib/fiche-securite";
 import {
   croquisVide,
@@ -182,6 +185,7 @@ const lire = async (cle: string) => {
   return o;
 };
 const sansCarte = async () => null;
+const VUE = { largeur: 640, hauteur: 250 };
 const BLEU = { r: 20, g: 40, b: 220 };
 
 async function poserUnePhoto(ctx: Ctx, chantierId: string, nom: string, octets: Uint8Array, mime: string) {
@@ -487,7 +491,7 @@ async function main() {
     await entreprisesRepo.mettreAJourEntreprise(ctxB, { nom: "Élagage B" });
   });
 
-  // La 0261 s'applique avant que le code d'avant cesse de servir : il « Modifie »
+  // La 0262 s'applique avant que le code d'avant cesse de servir : il « Modifie »
   // et re-signe sans toucher à ce que la signature a arrêté.
   await essai("pendant le déploiement, le code d'avant « Modifie » puis re-signe sans effacer l'arrêt : la fiche suit le chantier du jour, et un arrêt plus ancien que sa signature ne la fige pas", async () => {
     const c = await chantiersRepo.creerChantier(ctxB, { nom: "Tonte Vallée", adresseChantier: "1 chemin du Moulin, Gétigné" });
@@ -530,10 +534,118 @@ async function main() {
     const fiche = (await ficheDuChantier(c.ctx, c.id))!;
     await envoyer(c.ctx, c.id, { ...fiche.contenu, gps: "48.99, 1.71" });
     const tuile = new Uint8Array(await sharp({ create: { width: 256, height: 256, channels: 3, background: { r: 200, g: 210, b: 190 } } }).png().toBuffer());
-    const carte = (illisible: boolean) => async () => ({ largeur: 640, hauteur: 250, tuiles: [{ gauche: 0, haut: 0, octets: tuile, mime: "image/png" }, { gauche: 256, haut: 0, octets: illisible ? new Uint8Array([1, 2, 3]) : tuile, mime: "image/png" }] });
-    const entiere = texte((await pdfDeLaFicheDeSecurite(c.ctx, c.id, { lire, carte: carte(false) }))!);
-    assert.ok(entiere.includes("Carte IGN") && !entiere.includes("Carte IGN incomplète"), "la carte entière n'a pas son crédit, ou se dit incomplète");
-    assert.ok(texte((await pdfDeLaFicheDeSecurite(c.ctx, c.id, { lire, carte: carte(true) }))!).includes("Carte IGN incomplète"), "une tuile manque sans que la feuille le dise");
+    const carte = (seconde: Uint8Array | null) => () => composerLaCarte(VUE, [{ gauche: -40, haut: -60, octets: tuile }, { gauche: 216, haut: -60, octets: seconde }, { gauche: 472, haut: -60, octets: tuile }, { gauche: -40, haut: 196, octets: tuile }, { gauche: 216, haut: 196, octets: tuile }, { gauche: 472, haut: 196, octets: tuile }]);
+    const entiere = await carte(tuile)();
+    assert.ok(entiere && entiere.largeur === 640 && entiere.hauteur === 250 && !entiere.incomplete, "six tuiles lisibles ne font pas une carte entière de la taille de la vue");
+    const meta = await sharp(entiere.png).metadata();
+    assert.deepEqual([meta.width, meta.height], [640, 250], "l'image assemblée n'est pas découpée à la vue");
+    const surLaFeuille = texte((await pdfDeLaFicheDeSecurite(c.ctx, c.id, { lire, carte: carte(tuile) }))!);
+    assert.ok(surLaFeuille.includes("Carte IGN") && !surLaFeuille.includes("Carte IGN incomplète"), "la carte entière n'a pas son crédit, ou se dit incomplète");
+    assert.ok(texte((await pdfDeLaFicheDeSecurite(c.ctx, c.id, { lire, carte: carte(new Uint8Array([1, 2, 3])) }))!).includes("Carte IGN incomplète"), "une tuile illisible manque sans que la feuille le dise");
+    // L'IGN qui ne répond pas pour une tuile : le même trou, la même phrase.
+    assert.ok(texte((await pdfDeLaFicheDeSecurite(c.ctx, c.id, { lire, carte: carte(null) }))!).includes("Carte IGN incomplète"), "une tuile que l'IGN n'a pas rendue manque sans que la feuille le dise");
+    assert.equal(await composerLaCarte(VUE, [{ gauche: 0, haut: 0, octets: null }, { gauche: 256, haut: 0, octets: new Uint8Array([1]) }]), null, "aucune tuile posée donne une carte vide au lieu de « pas de carte »");
+  });
+
+  // Sa réponse du 27 décembre 2026 : « il faut [la] garde[r] au moment de la
+  // signature ». La carte se refaisait à chaque impression, avec le plan de
+  // l'IGN du jour, ou sans carte le jour où l'IGN ne répondait pas.
+  await essai("signée, la fiche garde la carte de sa signature : l'IGN change son plan ou ne répond plus, elle imprime la même sans le redemander ; une carte manquée ou trouée ne se garde pas ; « Modifier » la défait, la signature suivante en refait une", async () => {
+    const tuile = async (r: number, g: number, b: number) => new Uint8Array(await sharp({ create: { width: 256, height: 256, channels: 3, background: { r, g, b } } }).png().toBuffer());
+    const [rouge, bleue] = [await tuile(220, 40, 40), await tuile(40, 40, 220)];
+    const POSEES = [[-100, -100], [156, -100], [412, -100], [-100, 156], [156, 156], [412, 156]] as const;
+    const entiere = (octets: Uint8Array) => () => composerLaCarte(VUE, POSEES.map(([gauche, haut]) => ({ gauche, haut, octets })));
+    const [ceJourLa, plusTard] = [entiere(rouge), entiere(bleue)];
+    const trouee = () => composerLaCarte(VUE, POSEES.map(([gauche, haut], i) => ({ gauche, haut, octets: i === 4 ? null : rouge })));
+    const sansIGN = async () => null;
+    const enBase64 = async (faire: () => Promise<CarteImprimee | null>) => Buffer.from((await faire())!.png).toString("base64");
+    const [ROUGE, BLEUE] = [await enBase64(ceJourLa), await enBase64(plusTard)];
+    assert.notEqual(ROUGE, BLEUE, "le cas ne mesure rien : les deux cartes sont la même image");
+    let demandes = 0;
+    const compte = (faire: (gps: string) => Promise<CarteImprimee | null>) => async (gps: string) => {
+      demandes++;
+      return faire(gps);
+    };
+    const imprime = async (id: string, faire: (gps: string) => Promise<CarteImprimee | null>) => texte((await pdfDeLaFicheDeSecurite(ctxB, id, { lire, carte: faire }))!);
+    const gardee = async (id: string) => (await carteGardeeDeLaFiche(ctxB, id))!.carte?.image.base64 ?? null;
+    const PAS_DE_CARTE = "La carte du point n’a pas pu être imprimée.";
+    const signer = async (id: string, faire: (gps: string) => Promise<CarteImprimee | null>) => {
+      // Ce que fait `signerLaFicheAction` : signer, puis faire la carte et la garder.
+      const signee = (await signerLaFiche(ctxB, id, { signaturePng: PNG, signataire: "Bruno" }))!;
+      return laCarteDeLaFicheSignee(ctxB, id, signee.contenu.gps, faire);
+    };
+    const nouvelle = async (nom: string) => {
+      const c = await chantiersRepo.creerChantier(ctxB, { nom });
+      await ouvrirLaFiche(ctxB, c.id);
+      await envoyer(ctxB, c.id, { ...contenuSignable(croquisAuHasard(hasard, 6)), gps: "47.18, -1.55" });
+      return c.id;
+    };
+
+    const id = await nouvelle("Élagage des platanes");
+    await signer(id, ceJourLa);
+    const lue = (await carteGardeeDeLaFiche(ctxB, id))!;
+    assert.equal(lue.carte?.image.base64, ROUGE, "la carte gardée n'est pas celle du jour de la signature");
+    assert.ok(lue.signeeLe && new Date(lue.carte!.arreteLe) >= lue.signeeLe, "la carte n'est pas gardée avec la signature");
+    for (const [faire, quoi] of [[plusTard, "l'IGN a changé son plan"], [sansIGN, "l'IGN ne répond plus"]] as const) {
+      demandes = 0;
+      const papier = await imprime(id, compte(faire));
+      assert.equal(demandes, 0, `${quoi} : l'impression d'une fiche signée redemande la carte à l'IGN`);
+      assert.ok(papier.includes("Carte IGN") && !papier.includes(PAS_DE_CARTE), `${quoi}, et la fiche signée n'imprime plus sa carte`);
+    }
+    assert.equal(await gardee(id), ROUGE, "une impression a réécrit la carte gardée");
+    assert.equal(await carteGardeeDeLaFiche(ctxA, id), null, "A lit la carte d'une fiche de B");
+    assert.equal(await garderLaCarteDeLaFiche(ctxA, id, { signeeLe: lue.signeeLe!, lue: lue.carte, carte: versLaCarteGardee((await plusTard())!, new Date()) }), false, "A réécrit la carte d'une fiche de B");
+
+    // « Modifier » : la carte part avec la signature ; rouverte, la fiche imprime l'IGN du jour sans la garder.
+    await rouvrirLaFiche(ctxB, id, { memeTransmise: true });
+    assert.equal(await gardee(id), null, "rouverte, elle garde la carte de la signature d'avant");
+    const rouverte = await imprime(id, plusTard);
+    assert.ok(rouverte.includes("Carte IGN") && !rouverte.includes(PAS_DE_CARTE), "rouverte, elle n'imprime pas la carte du jour");
+    assert.equal(await gardee(id), null, "imprimée avant sa signature, elle garde une carte");
+    await signer(id, plusTard);
+    assert.equal(await gardee(id), BLEUE, "re-signée, elle garde la carte de la signature d'avant");
+
+    // L'IGN muet à la signature, puis une carte trouée : rien ne se garde, et
+    // la fiche n'est pas privée de carte jusqu'à une nouvelle signature. La
+    // première carte entière se garde.
+    const muette = await nouvelle("Taille de la glycine");
+    assert.equal(await signer(muette, sansIGN), null);
+    assert.equal(await gardee(muette), null, "signée sans carte, elle garde « pas de carte »");
+    assert.ok((await imprime(muette, trouee)).includes("Carte IGN incomplète"));
+    assert.equal(await gardee(muette), null, "une carte trouée s'est gardée");
+    assert.ok(!(await imprime(muette, plusTard)).includes(PAS_DE_CARTE));
+    assert.equal(await gardee(muette), BLEUE, "la première carte entière ne s'est pas gardée");
+    demandes = 0;
+    await imprime(muette, compte(ceJourLa));
+    assert.equal(demandes, 0, "gardée, sa carte se redemande à l'IGN");
+
+    // Signée avant que la carte se garde : la première impression la fait et la garde.
+    const avant = await nouvelle("Abattage du peuplier");
+    await signerLaFiche(ctxB, avant, { signaturePng: PNG, signataire: "Bruno" });
+    assert.equal(await gardee(avant), null, "le cas ne mesure rien : la fiche a déjà une carte");
+    await imprime(avant, ceJourLa);
+    assert.equal(await gardee(avant), ROUGE, "signée avant la 0262, sa première impression ne garde pas sa carte");
+    demandes = 0;
+    await imprime(avant, compte(plusTard));
+    assert.equal(demandes, 0, "signée avant la 0262, sa carte se refait à chaque impression");
+
+    // Deux impressions à la fois : la première gardée fait foi.
+    const deux = await nouvelle("Débroussaillage du talus");
+    await signerLaFiche(ctxB, deux, { signaturePng: PNG, signataire: "Bruno" });
+    const signeeLe = (await carteGardeeDeLaFiche(ctxB, deux))!.signeeLe!;
+    assert.equal(await garderLaCarteDeLaFiche(ctxB, deux, { signeeLe, lue: null, carte: versLaCarteGardee((await ceJourLa())!, new Date()) }), true);
+    assert.equal(await garderLaCarteDeLaFiche(ctxB, deux, { signeeLe, lue: null, carte: versLaCarteGardee((await plusTard())!, new Date()) }), false, "une seconde impression a remplacé la carte gardée par la première");
+    assert.equal(await gardee(deux), ROUGE);
+
+    // Le code d'avant re-signe sans toucher à la carte : elle n'est plus celle de sa signature, et se refait.
+    const commeLeCodeDAvant = (quoi: ReturnType<typeof sql>) => withEntreprise(ctxB.utilisateurId, ctxB.entrepriseId, (tx) => tx.execute(quoi));
+    await commeLeCodeDAvant(sql`UPDATE fiches_securite SET signee_le = clock_timestamp() WHERE chantier_id = ${deux}`);
+    const resignee = (await carteGardeeDeLaFiche(ctxB, deux))!;
+    assert.ok(new Date(resignee.carte!.arreteLe) < resignee.signeeLe!, "le cas ne mesure rien : la carte n'est pas plus ancienne que la signature");
+    demandes = 0;
+    await imprime(deux, compte(plusTard));
+    assert.equal(demandes, 1, "re-signée par le code d'avant, elle imprime la carte d'une autre signature");
+    assert.equal(await gardee(deux), BLEUE, "re-signée par le code d'avant, sa nouvelle carte ne s'est pas gardée");
   });
 
   await essai("imprimé, ce qui est posé au bord de la feuille est rogné à son cadre : rien de rouge autour, du rouge dedans", async () => {
