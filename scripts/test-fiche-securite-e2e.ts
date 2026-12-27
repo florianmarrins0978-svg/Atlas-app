@@ -264,16 +264,36 @@ async function main() {
     await toucher(390, 270);
     await page.locator("[data-atlas='outil-abattre']").click();
     await toucher(260, 100);
+    // LA MARGE AU-DESSUS DU DESSIN — le 26 décembre 2026, un arbre touché là
+    // se posait à y = -62, et toute la fiche refusait ensuite de s'enregistrer.
+    // Sur un téléphone en hauteur, le dessin (400 sur 300) laisse cette bande
+    // vide dessus et dessous ; le doigt y tombe, il doit arriver au bord.
+    const marge = await dessin.evaluate((s) => {
+      const svg = s as SVGSVGElement;
+      const haut = new DOMPoint(0, 0).matrixTransform(svg.getScreenCTM()!).y;
+      return (haut - svg.getBoundingClientRect().top) / svg.getScreenCTM()!.d;
+    });
+    assert.ok(marge > 20, `${marge} de marge au-dessus du dessin : le cas ne mesure rien sur cet écran`);
+    await page.locator("[data-atlas='outil-tailler']").click();
+    await toucher(300, -marge / 2);
+    // Un trait se pose en deux appuis, sans glisser : son arrivée lue dans la marge du bas revient elle aussi au bord.
+    await page.locator("[data-atlas='outil-ligne']").click();
+    await toucher(50, 150);
+    await toucher(350, 300 + marge / 2);
     await page.locator("[data-atlas='croquis-termine']").click({ force: true });
     await dessin.waitFor({ state: "detached", timeout: 5_000 });
     assert.equal(await page.locator("[data-atlas='obligatoire-du-croquis'][data-pose='true']").count(), 3, "les trois éléments de la loi ne sont pas cochés");
-    const enBase = async () => {
-      const { rows } = await pool.query<{ contenu: { croquis?: { marques?: { t: string }[] } } }>(`SELECT contenu FROM fiches_securite WHERE chantier_id = $1`, [chantierId]);
-      return (rows[0]?.contenu?.croquis?.marques ?? []).map((m) => m.t).join(",");
+    const marques = async () => {
+      const { rows } = await pool.query<{ contenu: { croquis?: { marques?: { t: string; y?: number; y2?: number }[] } } }>(`SELECT contenu FROM fiches_securite WHERE chantier_id = $1`, [chantierId]);
+      return rows[0]?.contenu?.croquis?.marques ?? [];
     };
+    const enBase = async () => (await marques()).map((m) => m.t).join(",");
     const jusqua = Date.now() + 15_000;
-    while ((await enBase()) !== "acces,voie,abattre" && Date.now() < jusqua) await page.waitForTimeout(500);
-    assert.equal(await enBase(), "acces,voie,abattre", "le croquis n'est pas enregistré");
+    while ((await enBase()) !== "acces,voie,abattre,tailler,ligne" && Date.now() < jusqua) await page.waitForTimeout(500);
+    assert.equal(await enBase(), "acces,voie,abattre,tailler,ligne", "le croquis n'est pas enregistré (un repère touché dans la marge a-t-il fait refuser la fiche ?)");
+    assert.equal((await marques()).find((m) => m.t === "tailler")?.y, 0, "l'arbre touché au-dessus du dessin n'est pas arrivé à son bord");
+    assert.equal((await marques()).find((m) => m.t === "ligne")?.y2, 300, "la ligne tirée sous le dessin n'est pas arrivée à son bord");
+    assert.equal(await page.getByText("Le croquis reçu n’a pas la bonne forme.").count(), 0, "le serveur a refusé le croquis");
   });
 
   await cas("sans le minimum légal, la signature est refusée, et chaque ligne emmène où remplir", async () => {
@@ -399,6 +419,54 @@ async function main() {
     assert.equal(octets.subarray(0, 4).toString(), "%PDF");
     const t = await page.request.get(`${BASE}${ECRAN}/${chantierId}/pdf?telecharger=1`);
     assert.match(t.headers()["content-disposition"] ?? "", /attachment.*fiche-de-securite\.pdf/);
+  });
+
+  // Sa liste le promet : « Gardée deux ans après la signature, même si le
+  // chantier est supprimé. » Le 26 décembre 2026, la fiche y restait, mais son
+  // PDF répondait 404 dès la suppression du chantier.
+  await cas("le chantier supprimé, sa fiche signée reste dans la liste et s'ouvre dans la visionneuse", async () => {
+    // La suppression elle-même a ses suites (`supprimerChantierAction`) ; ici, ce
+    // que la fiche devient ensuite, par les gestes de la liste.
+    await pool.query("UPDATE chantiers SET deleted_at = now() WHERE id = $1", [chantierId]);
+    try {
+      await page.goto(`${BASE}/paysage/fiches-securite`, { waitUntil: "networkidle" });
+      const carte = page.locator("[data-atlas='carte-de-fiche']").filter({ hasText: chantierNom }).first();
+      await carte.waitFor({ timeout: 20_000 });
+      await carte.click();
+      const reponse = page.waitForResponse((r) => r.url().includes(`${ECRAN}/${chantierId}/pdf`), { timeout: 30_000 });
+      await page.getByRole("link", { name: "Ouvrir le PDF" }).first().click();
+      const r = await reponse;
+      assert.equal(r.status(), 200, `la visionneuse demande le PDF d'un chantier supprimé et reçoit ${r.status()}`);
+      assert.equal((await r.body()).subarray(0, 4).toString(), "%PDF");
+      // Ce qu'il voit : la feuille peinte, et aucun refus à la place.
+      await page.locator("[data-atlas='page-pdf']").first().waitFor({ timeout: 30_000 });
+      assert.equal(await page.locator("[data-atlas='refus-pdf']").count(), 0, "la visionneuse affiche un refus pour la fiche d'un chantier supprimé");
+      const t = await page.request.get(`${BASE}${ECRAN}/${chantierId}/pdf?telecharger=1`);
+      assert.equal(t.status(), 200, "« Enregistrer le PDF » d'un chantier supprimé ne reçoit rien");
+      if (process.env.CAPTURE_FICHE) await page.screenshot({ path: process.env.CAPTURE_FICHE });
+    } finally {
+      await pool.query("UPDATE chantiers SET deleted_at = NULL WHERE id = $1", [chantierId]);
+    }
+  });
+
+  // Sa règle du 26 décembre 2026 : « une fiche qui est signée, arrêtée, on ne
+  // peut pas modifier les informations ».
+  await cas("signée, elle est arrêtée : le chantier renommé après la signature, sa fiche et la liste de Paysage gardent le nom signé", async () => {
+    // Le renommage a ses suites ; ici, ce que la fiche signée devient ensuite.
+    await pool.query("UPDATE chantiers SET nom = $2 WHERE id = $1", [chantierId, `${chantierNom} (renommé)`]);
+    try {
+      await page.goto(`${BASE}${ECRAN}/${chantierId}`, { waitUntil: "networkidle" });
+      const lien = page.locator("[data-atlas='ouvrir-le-pdf-de-la-fiche']");
+      await lien.waitFor({ timeout: 30_000 });
+      const titre = new URL(`${BASE}${await lien.getAttribute("href")}`).searchParams.get("titre");
+      assert.equal(titre, chantierNom, "la fiche signée prend le nom donné au chantier après sa signature");
+      await page.goto(`${BASE}/paysage/fiches-securite`, { waitUntil: "networkidle" });
+      const carte = page.locator("[data-atlas='carte-de-fiche']").filter({ hasText: chantierNom }).first();
+      await carte.waitFor({ timeout: 20_000 });
+      assert.ok(!(await carte.innerText()).includes("(renommé)"), "la liste de Paysage montre le nom donné au chantier après la signature");
+    } finally {
+      await pool.query("UPDATE chantiers SET nom = $2 WHERE id = $1", [chantierId, chantierNom]);
+    }
   });
 
   await cas("la liste de Paysage porte la fiche signée, avec « gardée jusqu'au »", async () => {

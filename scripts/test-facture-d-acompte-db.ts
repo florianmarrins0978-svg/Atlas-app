@@ -342,6 +342,34 @@ async function main() {
     assert.ok(f && f.octets.length > 1000, "le papier ne se lit pas par le lien");
   });
 
+  // La revue du 27 décembre 2026 : son PDF naît à l'émission et ne se refait
+  // pas, mais sa page relisait le nom de l'entreprise du jour (migration 0265).
+  await essai("l'entreprise renommée, la page de la pièce dit le nom de son émission, celui de son PDF ; émise avant la 0265, elle dit celui du jour", async () => {
+    const seule = await nouvelle("Jardins Gautier");
+    const chez = await devisParti(seule, { nom: "SARL Bâtir Ouest", civilite: "entreprise", adresse: "3 quai des Docks, 44000 Nantes" });
+    const faite = await faireLaFactureDAcompte(seule, await acompteNote(seule, chez.chantierId));
+    if (!faite.ok) throw new Error(faite.raison);
+    const lien = await preparerLienFactureDAcompte(seule, faite.factureDAcompte.id, "sms");
+    if (!lien.ok) throw new Error(lien.raison);
+    // Émise par le code d'avant : la même pièce, sans le nom figé.
+    const [avant] = await lire<{ id: string }>(
+      seule,
+      `INSERT INTO factures_d_acompte (entreprise_id, paiement_id, numero, date_emission, devis_numero, client_nom, parts, total_ht, total_tva, total_ttc, pdf_storage_key, pdf_checksum)
+       SELECT entreprise_id, $1, 'F-AVANT-0265', date_emission, devis_numero, client_nom, parts, total_ht, total_tva, total_ttc, pdf_storage_key, pdf_checksum
+         FROM factures_d_acompte WHERE id = $2 RETURNING id`,
+      [await acompteNote(seule, chez.chantierId), faite.factureDAcompte.id]
+    );
+    const lienAvant = await preparerLienFactureDAcompte(seule, avant!.id, "sms");
+    if (!lienAvant.ok) throw new Error(lienAvant.raison);
+    const papier = async () => texteDuPdf(new Uint8Array((await pdfFactureDAcompteParJeton(lien.jeton))!.octets));
+
+    assert.ok((await papier()).includes("Jardins Gautier"), "le cas ne mesure rien : le PDF ne porte pas le nom de l'émission");
+    await entreprisesRepo.mettreAJourEntreprise(seule, { nom: "Jardins Gautier et Fils" });
+    assert.equal((await factureDAcompteParJeton(lien.jeton))?.entrepriseNom, "Jardins Gautier", "renommée, l'entreprise change le nom que sa pièce émise dit à son client");
+    assert.ok(!(await papier()).includes("Jardins Gautier et Fils"), "le PDF né à l'émission s'est refait");
+    assert.equal((await factureDAcompteParJeton(lienAvant.jeton))?.entrepriseNom, "Jardins Gautier et Fils", "émise avant la 0265, la pièce ne dit plus aucun nom");
+  });
+
   await essai("un jeton inconnu, ou celui d'une facture, ne lit rien", async () => {
     assert.equal(await factureDAcompteParJeton("x".repeat(43)), null);
     assert.equal(await pdfFactureDAcompteParJeton(""), null);

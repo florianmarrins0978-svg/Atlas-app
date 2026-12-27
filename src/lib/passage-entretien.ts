@@ -236,3 +236,32 @@ export function rapportsAMontrer<T extends { clientNom: string | null; jour: str
   }
   return rapports.filter((r) => r.jour.startsWith(choix.periode));
 }
+
+/** Ce que l'en-tête d'un retour d'intervention porte de l'entreprise et du client, sur sa page et son PDF. */
+export type EnTeteDuRetour = {
+  entrepriseNom: string;
+  entrepriseAdresse: string | null;
+  entrepriseSiret: string | null;
+  entrepriseTelephone: string | null;
+  entrepriseEmail: string | null;
+  clientAdresse: string | null;
+  clientTelephone: string | null;
+};
+
+type EntrepriseDuRetour = Pick<EnTeteDuRetour, "entrepriseNom" | "entrepriseAdresse" | "entrepriseSiret" | "entrepriseTelephone" | "entrepriseEmail">;
+
+/**
+ * L'en-tête d'un retour envoyé : celui figé à son envoi (migration 0263), comme
+ * le devis et la facture figent le leur (sa réponse du 27 décembre 2026). Le
+ * nom de l'entreprise, jamais vide en base, dit qu'il a été figé. Sans lui, le
+ * retour a été envoyé par le code d'avant la 0263 pendant sa mise en ligne : il
+ * se lit sur l'entreprise du jour, comme ce code le lisait, sans coordonnées de
+ * client, que ce code ne lisait que pour le dossier (`TODO.md`, la contraction).
+ */
+export function enTeteDuRetour(
+  fige: { [K in keyof EnTeteDuRetour]: EnTeteDuRetour[K] | null },
+  duJour: EntrepriseDuRetour
+): EnTeteDuRetour {
+  if (fige.entrepriseNom === null) return { ...duJour, clientAdresse: null, clientTelephone: null };
+  return { ...fige, entrepriseNom: fige.entrepriseNom };
+}

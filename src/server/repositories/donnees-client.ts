@@ -18,6 +18,7 @@ import {
   propositionsIa,
   messagesAssistant,
   paiementsFacture,
+  passagesEntretien,
   piecesImportees,
 } from "../db/schema";
 import { dossiersDuClientDans, oublierDesDossiersDans } from "./dossiers-arrosage";
@@ -826,6 +827,27 @@ export async function effacerClientDans(
   // calcul seul reste, cinq ans, sans rien qui le désigne : la même règle que
   // la suppression d'un dossier (`oublierDesDossiersDans`).
   detail.dossiersArrosage = await oublierDesDossiersDans(tx, ctx.entrepriseId, await dossiersDuClientDans(tx, clientId), maintenant);
+
+  // **Ses coordonnées figées partent aussi, son nom reste** (migrations 0263 et
+  // 0264). Un retour envoyé et un contrat parti les recopient pour garder leur
+  // en-tête ; avant ces migrations, ils les relisaient sur sa fiche, que la
+  // suite vide. Sans ceci, son adresse et son téléphone survivraient à
+  // l'effacement dans leurs papiers. Avant la suppression de la fiche : la clé
+  // des retours tombe à nul avec elle.
+  await tx
+    .update(passagesEntretien)
+    .set({ clientAdresseFigee: null, clientTelephoneFige: null })
+    .where(and(eq(passagesEntretien.clientId, clientId), eq(passagesEntretien.entrepriseId, ctx.entrepriseId)));
+  await tx
+    .update(contratsEntretien)
+    .set({ enTeteFige: sql`${contratsEntretien.enTeteFige} || '{"clientAdresse": null, "clientTelephone": null}'::jsonb` })
+    .where(
+      and(
+        eq(contratsEntretien.clientId, clientId),
+        eq(contratsEntretien.entrepriseId, ctx.entrepriseId),
+        isNotNull(contratsEntretien.enTeteFige)
+      )
+    );
 
   const echeance = pieces.length > 0 ? pieces.map((p) => p.jusquAu).sort().at(-1) ?? null : null;
   const motif = motifConservation(pieces.length, echeance ? new Date(`${echeance}T00:00:00Z`) : null);

@@ -4,7 +4,6 @@ import { exigerOuverture } from "@/server/garde-route";
 import { getRole } from "@/server/autorisation";
 import { chargerFicheClient } from "@/server/repositories/fiche-client";
 import { sourcesDuDossier } from "@/server/repositories/dossier-client";
-import { getEntreprise } from "@/server/repositories/entreprises";
 import { lireRapportParJeton } from "@/server/repositories/passages-entretien";
 import { genererPdfRapportEntretien } from "@/server/pdf/rapport-entretien-pdf";
 import { lireObjet } from "@/server/storage";
@@ -56,7 +55,7 @@ export async function GET(_requete: Request, { params }: { params: Promise<{ id:
   ]);
   const chemins = cheminsDuDossier(pieces);
   const client = fiche.client;
-  const [sources, entreprise] = await Promise.all([sourcesDuDossier(ctx, pieces), getEntreprise(ctx)]);
+  const sources = await sourcesDuDossier(ctx, pieces);
 
   async function octetsDe(p: PieceDuDossier): Promise<Uint8Array | null> {
     const source = sources.get(p.piece.id);
@@ -64,17 +63,8 @@ export async function GET(_requete: Request, { params }: { params: Promise<{ id:
     if ("cle" in source) return new Uint8Array(await lireObjet(source.cle));
     const rapport = await lireRapportParJeton(source.jeton);
     if (!rapport) return null;
-    return genererPdfRapportEntretien({
-      rapport,
-      entrepriseAdresse: entreprise?.adresse ?? null,
-      entrepriseSiret: entreprise?.siret ?? null,
-      entrepriseTelephone: entreprise?.telephone ?? null,
-      entrepriseEmail: entreprise?.email ?? null,
-      // Sans montant, un IBAN inviterait à payer une somme que personne n'a écrite.
-      entrepriseIban: null,
-      clientAdresse: client.adresse ?? null,
-      clientTelephone: client.telephone ?? null,
-    });
+    // L'en-tête vient du rapport, figé à son envoi (migration 0263).
+    return genererPdfRapportEntretien({ rapport });
   }
 
   const maintenant = new Date();

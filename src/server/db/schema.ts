@@ -12,6 +12,7 @@ import type { ReglagesDuPapier } from "../../lib/reglages-du-papier";
 import type { LigneAvoirStockee } from "../../lib/avoir";
 import type { AttestationLue } from "../../lib/attestation-lue";
 import type { PrestationContrat } from "../../lib/contrats-entretien";
+import type { EnTeteDuContrat } from "../repositories/contrats-entretien";
 import type { SourcesVehicule } from "../../lib/vehicules";
 import type { LigneImprimee } from "../../lib/ticket-imprime";
 import type { PlanFige, SaisieDuPlan } from "../../lib/arrosage/plan-enregistre";
@@ -590,6 +591,19 @@ export const passagesEntretien = pgTable(
      * « Mr. » chaque cliente. NULL : un client sans civilité, ou disparu.
      */
     clientCiviliteFigee: text("client_civilite", { enum: ["mr", "mme", "entreprise", "public"] }),
+    /**
+     * L'en-tête du retour, figé à l'envoi comme celui du devis et de la facture
+     * (migration 0263) : l'entreprise et les coordonnées du client que sa page
+     * et son PDF portent. Un retour parti ne change plus quand une fiche bouge.
+     * Se lit par `enTeteDuRetour`, jamais seul.
+     */
+    entrepriseNomFige: text("entreprise_nom"),
+    entrepriseAdresseFigee: text("entreprise_adresse"),
+    entrepriseSiretFige: text("entreprise_siret"),
+    entrepriseTelephoneFige: text("entreprise_telephone"),
+    entrepriseEmailFige: text("entreprise_email"),
+    clientAdresseFigee: text("client_adresse"),
+    clientTelephoneFige: text("client_telephone"),
     envoyeLe: timestamp("envoye_le", { withTimezone: true }),
     empreinte: char("empreinte", { length: 64 }),
     /** L'adresse publique du rapport. NULL tant qu'il n'est pas parti. */
@@ -1108,6 +1122,12 @@ export const contratsEntretien = pgTable(
     reponseAgent: text("reponse_agent"),
     /** Le trait du client, signé au doigt sur son lien (migration 0184). */
     signaturePng: text("signature_png"),
+    /**
+     * L'entreprise et le client tels que le contrat les imprime, figés à son
+     * envoi (migration 0264), comme le devis et la facture figent les leurs. Un
+     * brouillon n'en a pas : il montre le jour (`enTeteDuContrat`).
+     */
+    enTeteFige: jsonb("en_tete_fige").$type<EnTeteDuContrat>(),
     // Retiré de « Vos chantiers » par un glissement, sans rien effacer : le
     // lien du client reste ouvert (migration 0114).
     retireDeLaListeAt: timestamp("retire_de_la_liste_at", { withTimezone: true }),
@@ -3171,6 +3191,10 @@ export const facturesDAcompte = pgTable(
     dateEmission: date("date_emission").notNull(),
     devisNumero: text("devis_numero").notNull(),
     clientNom: text("client_nom"),
+    // L'émetteur tel que sa page le dit, figé à l'émission comme son PDF
+    // (migration 0265) ; `null` : émise avant, elle lit le nom du jour.
+    entrepriseNom: text("entreprise_nom"),
+    entrepriseFormeJuridique: text("entreprise_forme_juridique"),
     parts: jsonb("parts").$type<PartFigee[]>().notNull(),
     totalHt: numeric("total_ht", { precision: 12, scale: 2 }).notNull(),
     totalTva: numeric("total_tva", { precision: 12, scale: 2 }).notNull(),
@@ -4908,6 +4932,10 @@ export const fichesSecurite = pgTable(
     signeePar: uuid("signee_par").references(() => users.id, { onDelete: "set null" }),
     signeeLe: timestamp("signee_le", { withTimezone: true }),
     transmiseLe: timestamp("transmise_le", { withTimezone: true }),
+    /** Ce que la fiche dit du chantier, arrêté à sa signature (`ChantierSigne`, migration 0262) ; se lit par `ceQueDitLaFiche`. */
+    chantierSigne: jsonb("chantier_signe"),
+    /** La carte imprimée, gardée à la signature (`CarteSignee`, migration 0262) ; se lit par `arretDeLaSignature`, jamais seule. */
+    carteSignee: jsonb("carte_signee"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },

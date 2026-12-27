@@ -889,7 +889,7 @@ Sur la branche `claude/happy-cannon-2rci5s`, sur ses planches choisies (`appli/s
 
 ## DEUX DÉFAUTS CORRIGÉS, SUR `main` (19 novembre 2026)
 
-Le PDF du retour d'intervention appelait « Mr. » chaque cliente : la civilité se fige désormais avec le nom à l'envoi (migration 0185, `ARCHITECTURE.md` §589). Un compte créé par l'inscription ne pouvait faire ni devis, ni facture, ni avoir, faute de compteur de numéros : toute entreprise neuve passe par `poserLEntrepriseNeuve`, et la migration 0186 pose le compteur aux comptes déjà inscrits (§590). Une seule batterie pour les deux, sur sa demande, verte.
+Le PDF du retour d'intervention appelait « Mr. » chaque cliente : la civilité se fige désormais avec le nom à l'envoi (migration 0185, `ARCHITECTURE.md` §589). Depuis le 27 décembre 2026, tout son en-tête se fige aussi à l'envoi (migration 0263, `enTeteDuRetour`, `ARCHITECTURE.md` §775) : sa page et son PDF ne relisent plus ni l'entreprise ni la fiche du client. Un compte créé par l'inscription ne pouvait faire ni devis, ni facture, ni avoir, faute de compteur de numéros : toute entreprise neuve passe par `poserLEntrepriseNeuve`, et la migration 0186 pose le compteur aux comptes déjà inscrits (§590). Une seule batterie pour les deux, sur sa demande, verte.
 
 ## LA DÉSIGNATION NE PORTE NI SES RÉPONSES À LA GRILLE NI PARENTHÈSES (19 novembre 2026), SUR `main`
 
@@ -1674,7 +1674,7 @@ compte par `bilanDeLaPeriode`, jamais par le modèle. §434.
 | | |
 |---|---|
 | **les règles** | `src/lib/contrats-entretien.ts` : période, passages, totaux, mensualités, arrivée, relecture |
-| **la base** | `drizzle/0107_contrats_entretien.sql`, `contratsEntretien` et deux colonnes de `chantiers` |
+| **la base** | `drizzle/0107_contrats_entretien.sql`, `contratsEntretien` et deux colonnes de `chantiers` ; `en_tete_fige` (0264, 27 décembre 2026) : l'entreprise et le client figés à l'envoi, lus par `enTeteDuContrat` pour la page et le PDF ; un brouillon montre le jour |
 | **le dépôt** | `src/server/repositories/contrats-entretien.ts` ; le PDF `src/server/pdf/contrat-pdf.ts` |
 | **les écrans** | `src/app/clients/[id]/contrat/`, la page du client `src/app/contrat/[jeton]/`, le PDF `src/app/api/contrats/[id]/pdf` |
 | **l'arrivée** | `contextePlanning` appelle `poserLesPassagesArrives` avant de lire |
@@ -1850,12 +1850,13 @@ milieu. »* 240 tirets et points médians réécrits dans tout ce qui s'affiche.
 | | |
 |---|---|
 | la règle pure | `src/lib/fiche-securite.ts` : les mots de la MSA (`LIBELLES`), les points de vigilance, ce qui manque, ce qui est gardé d'une fiche à l'autre |
-| la base | `fiches_securite` (une par chantier, jsonb), `fiches_securite_photos`, `fiches_securite_memoire` — migration 0099, FORCE RLS |
+| le croquis | `src/lib/croquis-securite.ts` : les outils, la forme de chaque marque pour l'écran ET le PDF (`FORME_DES_MARQUES`), la feuille de 400 sur 300 où tout point est ramené (`pointDansLaFeuille`, `croquisDansLaFeuille`) |
+| la base | `fiches_securite` (une par chantier, jsonb), `fiches_securite_photos`, `fiches_securite_memoire` — migration 0099, FORCE RLS ; `chantier_signe` (0262) : **une fiche signée est arrêtée** (sa règle du 26 décembre 2026), ce qu'elle dit du chantier s'écrit à la signature, part avec « Modifier », et une seule règle le relit (`ceQueDitLaFiche`, `src/lib/fiche-securite.ts`) ; `carte_signee` (0262, sa réponse du 27 décembre 2026) : la carte IGN gardée juste après la réponse de la signature (`after`), à part de `FicheEnregistree` et des lectures de la fiche (`COLONNES_DE_LA_FICHE`), lue par `arretDeLaSignature`, gardée par le seul `laCarteDeLaFicheSignee`, et seulement entière (l'IGN muet ou une tuile manquante : l'impression suivante réessaie) |
 | le dépôt | `src/server/repositories/fiches-securite.ts` |
 | les gestes | `src/app/planning/fiche-securite-actions.ts` (sous /planning : les salariés doivent pouvoir la lire) |
 | les écrans | `src/app/planning/FicheDeSecurite.tsx` (bandeau), `src/app/planning/fiche-de-securite/[chantierId]/` (formulaire, signature, PDF), `src/app/paysage/fiches-securite/` (liste) |
-| le PDF | `src/server/pdf/fiche-securite-pdf.ts`, son propre moteur (cases, signature, note de la feuille) |
-| les suites | `test-fiche-securite.ts` (règles + PDF), `test-fiche-securite-db.ts` (RLS, mémoire, purge), `test-fiche-securite-e2e.ts` (le chemin entier) |
+| le PDF | `src/server/pdf/fiche-securite-pdf.ts`, son propre moteur (cases, signature, note de la feuille) ; `src/server/pdf/pdf-de-la-fiche-de-securite.ts` le compose depuis la base, pour la route et pour les suites : signée, avec le chantier et la carte qu'elle a signés ; en cours, avec celui du jour, même supprimé, et la carte que l'IGN rend ce jour-là (`carteDuPointImprimee`, une image assemblée) |
+| les suites | `test-fiche-securite.ts` (règles + PDF), `test-fiche-securite-db.ts` (RLS, mémoire, purge), `test-fiche-securite-croquis-db.ts` (croquis tirés au hasard sur dix chantiers, bornes, PDF, rognage au pixel ; `GRAINE=` rejoue un tirage), `test-fiche-securite-e2e.ts` (le chemin entier) |
 
 **UNE PHOTO APPARTIENT À L'ENDROIT OÙ ELLE A ÉTÉ POSÉE — 22 septembre 2026,
 `ARCHITECTURE.md` §406.** Celle de la fiche ne se voit QUE sur la fiche : la
