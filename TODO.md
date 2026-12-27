@@ -2,6 +2,13 @@
 
 Trié le 26 décembre 2026 (`docs/lot-tri-du-todo.md`) : 410 entrées en sont sorties, 363 réglées et 47 vieux essais sans trace retirés sur son « Oui » (ses phrases qui n'étaient écrites nulle part ailleurs sont recopiées dans ce document) ; 208 autres, que le tri croit réglées mais qui portent un reste possible, sont restées, marquées « [tri du 26 décembre 2026 : réglé, sauf un reste à relire] ». Elles se relisent telles qu'elles étaient par `git show 553f026:TODO.md`, et un renvoi « `TODO.md` §… » d'un document plus ancien y trouve sa cible.
 
+## ⏳ LE SITE DE VENTE, POUR VOTRE COMPTABLE (27 décembre 2026) : PLANCHE SUR SA BRANCHE ; À LUI DE LA VALIDER
+
+- Sa demande : une rubrique du site « pour mon comptable », et la facture électronique. Sa planche : `appli/vente/pour-votre-comptable.html`. Le détail : `docs/lot-planche-pour-votre-comptable.md`.
+- À lui, avant de publier : la phrase « opérationnelle pour 2027 » (fausse tant qu'aucune plateforme agréée n'est branchée, ni l'e-reporting des ventes aux particuliers) ; la banque reliée pour ses clients (contrat d'agrégateur, `docs/A-FAIRE.md` §13) ; « des cabinets d'experts comptables », ou « une experte-comptable ».
+- Puis : la page dans `scripts/assembler-site.mjs` et dans la navigation de `cause-2-visite.html`.
+- Deux défauts de l'appli vus en capturant, chacun dans son propre lot : une ligne URSSAF rangée par le motif « Impôts, cotisations » part au 635 (impôts et taxes) au lieu du 646 (ses cotisations à lui) ; une ligne dont un seul ticket correspond affiche « Aucun ticket ne correspond » (`src/app/termines/comptable/CarteARegarder.tsx`) alors que le Check up le relie (verdict « relie », la carte ne propose un ticket que pour « choix », `src/app/termines/comptable/page.tsx`).
+
 ## ⏳ LE MÉTIER DE L'ENTREPRISE, EN BANDEAU DÉROULANT (27 décembre 2026) : PLANCHE PUBLIÉE ; À LUI DE CHOISIR
 
 - Sa réponse : *« Faut la resserve au paysagiste et Elageur mais comment faire ? »*, puis *« Oui pour le jardinier 2 oui »*. Sa planche : `appli/soignee/metier-de-l-entreprise.html`. Le détail : `docs/lot-planche-metier-de-l-entreprise.md`.
