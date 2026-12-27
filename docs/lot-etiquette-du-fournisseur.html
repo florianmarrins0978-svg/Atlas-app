@@ -171,8 +171,8 @@
 </tr></thead><tbody>
 <tr>
 <td>fichiers du lot</td>
-<td><code>git diff --name-only origin/main...HEAD</code> (après le commit du 27)</td>
-<td>34</td>
+<td><code>git diff --name-only origin/main...HEAD</code> (après le commit du 27 et la fusion de <code>main</code>)</td>
+<td>35</td>
 </tr>
 <tr>
 <td>écrans atteints</td>
@@ -286,21 +286,21 @@
 </tr>
 <tr>
 <td><code>retirerDevisRecu</code> emporte ses prix</td>
-<td><code>git grep -nE 'insert\(prixAchat\)|update\(prixAchat\)' -- src</code> : 7, un seul fichier ; aucune autre table ne vise <code>prix_achat</code></td>
-<td>6 fichiers</td>
+<td><code>git grep -nE 'insert\(prixAchat\)|update\(prixAchat\)' -- src</code> : 7, un seul fichier ; aucune autre table ne vise <code>prix_achat</code> (<code>grep -c prixAchatId src/server/db/schema.ts</code> : 0)</td>
+<td><code>grep -rl retirerDevisRecu src scripts</code> : 6</td>
 <td><code>test-fournisseurs-partenaires-rls.ts</code> sous <code>atlas_app</code> (19/19 ; rouge « n'est pas revenu » sans le retour, rouge « garde son montant barré » sans le recalcul) ; <code>test-prix-achat.ts</code> (26/26)</td>
 </tr>
 <tr>
 <td><code>useRetraits</code> garde l'écrit masqué jusqu'à la page redemandée</td>
-<td>les 18 fichiers qui le montent</td>
-<td>17 écrans</td>
+<td><code>git grep -l "&lt;TiroirDesRetires" -- src</code> : 18 tiroirs, tous nourris par le crochet (<code>TiroirDuBas.tsx:194</code> le reçoit de son parent)</td>
+<td><code>git grep -l 'useRetraits(' -- src</code> : 18 fichiers, le crochet compris</td>
 <td><code>test-fournisseurs-devis-e2e.ts</code> étape 7 ter : aucune ligne ne reparaît, rouge à <code>[0,2,0]</code> sur l'ancien crochet ; 26 suites navigateur des retraits (corriger-la-facture, glisser-ligne-facture, glisser-supprimer, glisser-une-ligne, ia-03, informations, le-client-s-est-trompe, prix, retirer-sans-casser-le-lien, retrait-differe, retrait-ne-revient-pas, supprimer-du-planning, catalogue-mes-mots, fiche-entretien, photos, marche-arriere, et celles que ces motifs prennent) : 26/26, 136 contrôles</td>
 </tr>
 <tr>
 <td><code>prixEncoreLa</code> et la lecture pendant « Annuler » (<code>connus</code>)</td>
 <td><code>grep -n "societe\.prix\b" FournisseursPartenaires.tsx</code> : 1, la source de <code>restants</code></td>
 <td><code>/reglages/fournisseurs</code></td>
-<td>les 5 suites navigateur qui ouvrent la fiche d’un fournisseur (assistant-joint-le-devis, fournisseurs-devis, marche-arriere, prix-negatif-partout, sans-banque-la-suite) : 5/5</td>
+<td><code>npm run test:e2e -- --seulement "assistant-joint-le-devis,fournisseurs-devis,marche-arriere,prix-negatif-partout,sans-banque-la-suite"</code> (les 5 qui ouvrent la fiche d’un fournisseur) : 5/5</td>
 </tr>
 <tr>
 <td>La planche</td>
@@ -402,57 +402,57 @@
 <tr>
 <td><code>git grep -n 'comme les prix déjà pris' -- docs</code></td>
 <td>2. ce document disait encore que les prix restent</td>
-<td>corrigé</td>
+<td>corrigé : <code>git grep -n 'comme les prix déjà pris' -- docs ARCHITECTURE.md</code> ne rend plus que ce document, à la ligne qui dit l'avoir retirée et à cette revue</td>
 </tr>
 <tr>
 <td><code>git status --porcelain docs/</code></td>
 <td>3. ce document ne parlait pas du 27</td>
-<td>corrigé : la demande, le verdict, les inventaires, ce que ça casse</td>
+<td>corrigé : la demande du 27 recopiée, le verdict, les inventaires, ce que ça casse ; contrôlé par <code>manquesDuDocument</code> (<code>scripts/_document-de-retour.mjs</code>)</td>
 </tr>
 <tr>
 <td><code>git grep -l 'useRetraits(' -- src</code></td>
 <td>4. les suites des écrans du tiroir jouées avant le changement du crochet</td>
-<td>corrigé : rejouées après, 26/26</td>
+<td>corrigé : <code>npm run test:e2e -- --seulement "corriger-la-facture,fournisseurs-devis,glisser-ligne-facture,glisser-supprimer,glisser-une-ligne,ia-03,informations,le-client-s-est-trompe,prix,retirer-sans-casser-le-lien,retrait-differe,retrait-ne-revient-pas,supprimer-du-planning,catalogue-mes-mots,fiche-entretien,photos,marche-arriere"</code> après le changement du crochet : 26/26</td>
 </tr>
 <tr>
 <td><code>grep -n '^## 2026-12-27' CHANGELOG.md</code></td>
 <td>5. pas d'entrée du jour</td>
-<td>corrigé : sous le 27 décembre</td>
+<td>corrigé : <code>sed -n 9,11p CHANGELOG.md</code>, l'entrée sous le 27 décembre</td>
 </tr>
 <tr>
 <td><code>grep -n 'pas au-delà|pas mesuré' ARCHITECTURE.md</code></td>
 <td>6. <code>ARCHITECTURE.md</code> et <code>HANDOVER.md</code> disaient encore « pas mesuré »</td>
-<td>corrigé</td>
+<td>corrigé : <code>ARCHITECTURE.md:42335</code> et <code>HANDOVER.md:191</code> renvoient à §773 ; <code>node scripts/verifier-memoire.mjs</code> cohérente</td>
 </tr>
 <tr>
 <td><code>origin/main:src/app/reglages/fournisseurs/actions.ts:483</code></td>
 <td>7. les remplacements faits sur ta base avant ce lot n'ont pas de trace : leur devis retiré ne rend rien</td>
-<td>écarté, dit plus haut : deviner l'ancien prix est interdit ; « Annuler » protège</td>
+<td>écarté, dit plus haut : l'ancien est daté par l'horloge de Node (<code>fournisseurs-partenaires.ts:296</code>, <code>new Date()</code>), le nouveau par celle de la base (<code>schema.ts:5052</code>, <code>defaultNow()</code>) ; rien ne les apparie sûrement, et deviner est interdit (<code>.claude/rules/migrations.md</code>) ; « Annuler » protège</td>
 </tr>
 <tr>
 <td><code>fournisseurs-partenaires.ts:293</code></td>
 <td>8. le prix barré d'un prix plus récent gardait le montant du devis retiré</td>
-<td>corrigé : <code>prixAvantApresRetrait</code>, joué en base</td>
+<td>corrigé : <code>prixAvantApresRetrait</code> ; <code>npx tsx scripts/test-fournisseurs-partenaires-rls.ts</code> rouge (18/19) sans le recalcul, vert (19/19) avec</td>
 </tr>
 <tr>
 <td><code>FournisseursPartenaires.tsx:1195</code></td>
 <td>9. un document déposé pendant « Annuler » rapprochait encore les prix masqués</td>
-<td>corrigé : la lecture reçoit <code>restants</code></td>
+<td>corrigé : la lecture reçoit <code>restants</code> (<code>FournisseursPartenaires.tsx:1194</code>)</td>
 </tr>
 <tr>
 <td><code>grep -o 'Lu sur [^&lt;"]*' appli/soignee/prix-du-fournisseur.html</code></td>
 <td>10. la planche disait ce qu'elle ne montre pas</td>
-<td>corrigé : la planche reste telle que publiée</td>
+<td>corrigé : la planche reste telle que publiée (<code>git diff origin/main -- appli/soignee/prix-du-fournisseur.html</code> vide)</td>
 </tr>
 <tr>
 <td><code>FournisseursPartenaires.tsx:874</code></td>
 <td>11. la règle « un prix part avec son devis » écrite dans l'écran</td>
-<td>corrigé : <code>prixEncoreLa</code>, <code>src/lib/prix-achat.ts</code>, jouée par <code>test-prix-achat.ts</code></td>
+<td>corrigé : <code>prixEncoreLa</code>, <code>src/lib/prix-achat.ts</code>, jouée par <code>npx tsx scripts/test-prix-achat.ts</code> (26/26)</td>
 </tr>
 <tr>
 <td><code>git diff --name-only origin/main...HEAD | wc -l</code></td>
 <td>12. le nombre de fichiers du lot ne se retrouvait pas</td>
-<td>corrigé</td>
+<td>corrigé : <code>git diff --name-only origin/main...HEAD | wc -l</code> rend 35 après la fusion de <code>main</code></td>
 </tr>
 </tbody></table></div>
 <h2 id="les-tests">Les tests</h2>
