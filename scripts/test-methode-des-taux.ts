@@ -14,6 +14,7 @@ import { methodeDeLAcompte, methodeDeLaFacture, partsDAbordLePlusHaut, pourquoiC
 import { regrouperParPiece, type LigneDUnePiece } from "../src/lib/tva-par-taux";
 import { lignesDeLaFactureDAcompte } from "../src/lib/facture-d-acompte";
 import { enEuros } from "../src/lib/euros";
+import { phraseDeLaMethode, reglementDe, type FactureDuDossier } from "../src/lib/dossier-du-comptable";
 
 // **D'ABORD LE TAUX LE PLUS HAUT** — sa décision du 27 décembre 2026, sur la
 // planche `appli/soignee/tva-acomptes-a-part.html` : « Une facture à deux taux
@@ -341,6 +342,67 @@ cas("l'acompte dit la part du devis qu'il paie", () => {
   assert.equal(pourquoiDeLAcompte({ devis: "2026-000005", client: null, ...fige }), `Il va à la part à 20 % du devis (${enEuros("720.00")}), payée en premier.`);
   const proportion = partsDeLAcompte("513.00", DEVIS, "proportion", [])!;
   assert.equal(pourquoiDeLAcompte({ devis: "2026-000005", client: null, ...proportion }), "Un acompte paie tout le devis, à proportion de ses taux : 42 % à 20 %, 58 % à 10 %.");
+});
+
+// Sa réponse « A » du 27 décembre 2026 : le registre des ventes du dossier le
+// dit, seulement quand une pièce du registre a payé d'abord le taux le plus haut.
+// Ce qu'un règlement a payé ainsi vient de la règle de l'écran TVA
+// (`partsDesReglements`), par `reglementDe` : aucun second calcul.
+cas("un règlement dit s'il a payé d'abord le taux le plus haut, comme la règle de l'écran TVA l'a partagé", () => {
+  const paiement = (id: string, montant: number, fige: Pick<FactureDuDossier["paiements"][number], "figees" | "methodeFigee"> = { figees: null, methodeFigee: null }) =>
+    ({ id, date: `2026-12-1${id.length}`, saisiLe: null, montant, moyen: "virement" as const, numero: null, ...fige });
+  const facture = (methode: "proportion" | "taux_haut", paiements: FactureDuDossier["paiements"], avoirs: FactureDuDossier["avoirs"] = []): FactureDuDossier => ({
+    numero: "F2026-000002",
+    date: "2026-12-02",
+    client: "Mme Garnier",
+    chantier: null,
+    parTaux: [{ taux: "20.00", ht: 60000, tva: 12000 }, { taux: "10.00", ht: 90000, tva: 9000 }],
+    methode,
+    ht: 150000,
+    tva: 21000,
+    ttc: 171000,
+    emiseLe: null,
+    avoirs,
+    paiements,
+  });
+  const dAbord = (f: FactureDuDossier, id: string) => reglementDe(f, id).dAbordLePlusHaut;
+  assert.equal(dAbord(facture("taux_haut", [paiement("r", 50000)]), "r"), true, "500 € sur 1 710 € vont d'abord à 20 %");
+  assert.equal(dAbord(facture("taux_haut", [paiement("r", 171000)]), "r"), false, "payée seule d'un coup, chaque part l'est, comme à proportion");
+  const enDeux = facture("taux_haut", [paiement("r", 50000), paiement("rr", 121000)]);
+  assert.deepEqual([dAbord(enDeux, "r"), dAbord(enDeux, "rr")], [true, true], "le solde paie ce qui reste à chaque taux");
+  assert.equal(dAbord(facture("proportion", [paiement("r", 50000)]), "r"), false);
+  const avoirDuDix = { numero: "AV2026-000001", date: "2026-12-05", saisiLe: null, parTaux: [{ taux: "10.00", ht: 90000, tva: 9000 }], ht: 90000, tva: 9000, ttc: 99000 };
+  assert.equal(dAbord(facture("taux_haut", [paiement("r", 30000)], [avoirDuDix]), "r"), false, "l'avoir a retiré le taux à 10 % : il ne reste qu'un taux, rien ne se partage");
+  const fige = [{ taux: "20.00", ht: "427.50", tva: "85.50" }];
+  assert.equal(dAbord(facture("taux_haut", [paiement("a", 51300, { figees: fige, methodeFigee: "taux_haut" })]), "a"), true, "l'acompte garde la méthode du jour reçu");
+  assert.equal(dAbord(facture("taux_haut", [paiement("a", 51300, { figees: fige, methodeFigee: "proportion" })]), "a"), false, "un acompte figé à proportion, sur une facture émise ensuite d'abord au taux le plus haut");
+  assert.equal(reglementDe(facture("taux_haut", [paiement("r", 50000)]), null).dAbordLePlusHaut, false, "retiré de la facture, il ne paie rien");
+});
+
+cas("le registre dit la méthode seulement quand une pièce du registre a payé d'abord le taux le plus haut", () => {
+  const ce = (dAbordLePlusHaut: boolean) => ({ numero: "F2026-000002", client: "Mme Garnier", tvaDue: 0, dAbordLePlusHaut, paiement: null });
+  const acompte = (d: boolean) => ({ acompte: { ht: 42750, tva: 8550 }, facture: ce(d) });
+  const reglement = (d: boolean) => ({ acompte: null, facture: ce(d) });
+  const phrase = (
+    exigibilite: "encaissements" | "debits",
+    reglements: Parameters<typeof phraseDeLaMethode>[0]["reglements"],
+    facturesDAcompte: { dAbordLePlusHaut: boolean }[] = [],
+    franchise = false
+  ) => phraseDeLaMethode({ exigibilite, franchise, reglements, facturesDAcompte });
+  const ENCAISSEMENTS = "Un acompte ou un règlement paie d'abord la part au taux le plus haut, puis la suivante.";
+  const DEBITS = "Un acompte paie d'abord la part au taux le plus haut, puis la suivante.";
+  assert.equal(phrase("encaissements", [acompte(true)]), ENCAISSEMENTS);
+  assert.equal(phrase("debits", [acompte(true)]), DEBITS);
+  assert.equal(phrase("encaissements", [acompte(false)]), null, "un acompte figé à proportion fait parler le registre");
+  assert.equal(phrase("encaissements", [reglement(true)]), ENCAISSEMENTS);
+  assert.equal(phrase("debits", [reglement(true)]), null, "aux débits, un règlement ne partage rien");
+  assert.equal(phrase("encaissements", [reglement(false)]), null);
+  // Une facture d'acompte faite dans le dossier, son acompte reçu dans un dossier d'avant.
+  assert.equal(phrase("encaissements", [], [{ dAbordLePlusHaut: true }]), ENCAISSEMENTS);
+  assert.equal(phrase("debits", [], [{ dAbordLePlusHaut: true }]), DEBITS);
+  assert.equal(phrase("debits", [], [{ dAbordLePlusHaut: false }]), null);
+  assert.equal(phrase("encaissements", [acompte(true), reglement(true)], [{ dAbordLePlusHaut: true }], true), null, "en franchise, il n'y a pas de TVA à partager");
+  assert.equal(phrase("encaissements", []), null);
 });
 
 if (echecs > 0) {

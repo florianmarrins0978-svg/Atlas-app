@@ -74,6 +74,7 @@ void (async () => {
       corrections: [],
       comptes,
       exigibilite: "encaissements",
+      phraseDesTaux: null,
       franchise: false,
       enAttente: 0,
       // La vente de 362,00 € payée en espèces, seul encaissement du mois.

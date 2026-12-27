@@ -29,7 +29,7 @@ import { copieRetouchee } from "../_copie-du-pdf";
 const S = resolve(process.argv[2]!);
 mkdirSync(S, { recursive: true });
 
-const paiement = { numero: "F2026-000047", client: "M. Petit", tvaDue: 20000, paiement: { moyen: "virement" as const, montant: 120000, cle: "banque" as const } };
+const paiement = { numero: "F2026-000047", client: "M. Petit", tvaDue: 20000, dAbordLePlusHaut: false, paiement: { moyen: "virement" as const, montant: 120000, cle: "banque" as const } };
 const lignes: LignePourLeDossier[] = [
   l({ ref: "F2026-000047", jour: "2026-12-11", libelle: "VIR SEPA M PETIT", sens: "entree", ttc: 120000, ht: 120000, cle: "clients", compte: "411", achat: false, tiers: "M. Petit", facture: paiement, justificatif: "facture-emise", pieceEnMots: "Facture F2026-000047", piece: { genre: "facture-emise", numero: "F2026-000047" } }),
   l({ ref: "A 001", jour: "2026-12-04", libelle: "CB BRICOMARCHE", ttc: 5400, ht: 4500, tva: 900, cle: "materiaux", compte: "601", compteTva: "44566", tiers: "Bricomarché", pieceDate: "2026-12-04", piece: ticket("Bricomarché", "2026-12-04", "54.00", "9.00") }),
@@ -92,6 +92,7 @@ const donnees: DonneesDossier = {
   corrections: [],
   comptes,
   exigibilite: "encaissements",
+  phraseDesTaux: null,
   franchise: false,
   enAttente: 0,
   encaisse: 120000,

@@ -176,7 +176,7 @@ export function ligneComptable(l: LigneDuReleve, ref: string, x: Contexte, ecrit
     // Sa part d'apport se sait quand la caisse du dossier a été parcourue.
     ...(ecriture !== null && "seul" in ecriture ? { sansLigne: { paiement: ecriture.seul.paiement, apport: 0 } } : {}),
     ...(dAilleurs ? { piecePayee: { dejaEcrit: dAilleurs === "deja-paye" } } : {}),
-    facture: facture && l.factureEmise ? reglementDe(facture, l.factureEmise.paiementId, l.factureEmise.retire) : l.acompteRecu ? reglementDeLAcompte({ ...l.acompteRecu, montant: enCentimes(l.acompteRecu.montant) }, 0) : null,
+    facture: facture && l.factureEmise ? reglementDe(facture, l.factureEmise.paiementId, l.factureEmise.retire) : l.acompteRecu ? reglementDeLAcompte({ ...l.acompteRecu, montant: enCentimes(l.acompteRecu.montant) }, { tvaDue: 0, dAbordLePlusHaut: false }) : null,
     justificatif: justificatif.genre,
     pieceEnMots: justificatif.mots,
   };

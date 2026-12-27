@@ -2,7 +2,7 @@ import { arretQuiRange, factureQuiNommeLAcompte, gardeJusquAu, refusDArret, refu
 import { libelleDuCompte, type CleCompta } from "@/lib/categories-comptables";
 import type { FormeDuDossier } from "@/lib/acces-comptable";
 import { fichiersDuDossierArrete } from "@/lib/zip-du-dossier";
-import { encaisseDuDossier, facturesDAcompteDuDossier, piecesDesAcomptes, refusDeLaCaisse, registreDesVentes, acompteFige, reglementDe, type LigneComptable, type ReglementDuDossier } from "@/lib/dossier-du-comptable";
+import { encaisseDuDossier, facturesDAcompteDuDossier, phraseDeLaMethode, piecesDesAcomptes, refusDeLaCaisse, registreDesVentes, acompteFige, reglementDe, type LigneComptable, type ReglementDuDossier } from "@/lib/dossier-du-comptable";
 import { correctionsDuDossier, entreParSaLigne, entreeDuReglement, ligneDuReglement, type LigneDuReglement } from "@/lib/ecritures-correctives";
 import { cleDeLEntree, corrigeesDans, corrigeesQuiLeRefont, marcheAvecLesRectifications, rectificationsDuDossier, rectificationsEcrites, type PiecesDuDossier, type ReglagesDuDossier } from "@/lib/rectifications";
 import { annulationsAuRegistre } from "@/lib/annulations-au-registre";
@@ -291,6 +291,8 @@ async function lireLeContenu(tx: DbOrTx, { entreprise, fenetre, arrete }: ALire)
   // Les lignes d'un dossier arrêté corrigées depuis : la différence de chaque compte.
   const corrigees = rectificationsEcrites(caisse.rectifiees, arrets, { compte: comptes.apport, lib: libelleDuCompte(comptes.apport, "apport", intitules) });
   const exigibilite = entreprise.tvaExigibilite;
+  const facturesDAcompteDuRegistre = facturesDAcompteDuDossier(facturesDAcompte, fenetre);
+  const phraseDesTaux = phraseDeLaMethode({ exigibilite, franchise: x.franchise, reglements, facturesDAcompte: facturesDAcompteDuRegistre });
   const ecritures = ecrituresDuDossier(
     {
       du,
@@ -316,13 +318,14 @@ async function lireLeContenu(tx: DbOrTx, { entreprise, fenetre, arrete }: ALire)
     gardeJusquAu: arrete?.gardeJusquAu ?? gardeJusquAu(au),
     lignes: ecrites,
     ventes,
-    facturesDAcompte: facturesDAcompteDuDossier(facturesDAcompte, fenetre),
+    facturesDAcompte: facturesDAcompteDuRegistre,
     piecesDesAcomptes: acomptes,
     annulations: annulationsAuRegistre({ annulations, factures, fenetre, arrets, noms: await lireLesNomsDesReglements(tx, annulations.map((a) => a.reglementId)), compte }),
     corrections: corrigees,
     encaisse: encaisseDuDossier(reglements, ecrites.map((e) => e.ligne), annulations),
     comptes,
     exigibilite,
+    phraseDesTaux,
     franchise: x.franchise,
     enAttente,
     ecritures,

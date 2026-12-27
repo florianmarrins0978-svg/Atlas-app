@@ -96,10 +96,11 @@ Trié le 26 décembre 2026 (`docs/lot-tri-du-todo.md`) : 410 entrées en sont so
 - À lui : valider la planche finie (le code attend, sa consigne du 27 décembre) ; les colonnes que l'appli n'a pas (Remise, Référence, Code) gardées vides ou retirées d'office.
 - Puis deux lots de code : la forme Cause (la lecture rend toutes les phrases, plusieurs textes posés, la phrase posée n'est plus recopiée dans les notes, pas de fond quand la photo n'en a pas), puis le tableau en cases (la lecture rend les colonnes, une règle pure les range, la référence sur la ligne, la case TVA par taux, le réglage de la forme et des mesures, une seconde mise en page dans `src/server/pdf/document-commun.ts`).
 
-## ⏳ LE DOSSIER DIT LA MÉTHODE DES TAUX (27 décembre 2026) : PLANCHE PUBLIÉE ; À LUI DE CHOISIR
+## ⏳ LE DOSSIER DIT LA MÉTHODE DES TAUX (27 décembre 2026) : SA RÉPONSE « A », CODÉE SUR LA BRANCHE ; BATTERIE ET `main` SUR SON GO
 
-- Sa demande : *« Pour la 2, tu peux me faire la planche »*. La planche : `appli/soignee/dossier-dit-la-methode.html`, A (une phrase en tête du registre des ventes) ou B (une ligne sous l'entreprise, sur la couverture). Le détail : `docs/lot-planche-dossier-dit-la-methode.md`.
-- Le code suivra son choix sur la branche de la méthode des taux (`claude/eager-thompson-3pcx0j`, son document de retour y est), qui attend son « go » pour sa batterie et `main`.
+- Sa demande : *« Pour la 2, tu peux me faire la planche »* ; la planche : `appli/soignee/dossier-dit-la-methode.html` (`docs/lot-planche-dossier-dit-la-methode.md`). Sa réponse : *« À »*, une phrase en tête du registre des ventes.
+- Codée sur la branche de la méthode des taux (`claude/eager-thompson-3pcx0j`) : `phraseDeLaMethode`, `src/lib/dossier-du-comptable.ts`. Le détail : `docs/lot-dossier-dit-la-methode.md`.
+- Niveau 3 avec la méthode : `npm run verifier:avant-livraison` sur son « oui », puis `main`.
 
 ## ✅ TVA COLLECTÉE : UNE LIGNE PAR FACTURE, LA FACTURE OUVERTE SURLIGNÉE (26 décembre 2026) : SUR `main`, BATTERIE COMMUNE ; L'ACOMPTE ET LES ACOMPTES À PART SONT PASSÉS DANS LA MÉTHODE DES TAUX
 
@@ -114,7 +115,7 @@ Trié le 26 décembre 2026 (`docs/lot-tri-du-todo.md`) : 410 entrées en sont so
 - Le détail : `docs/lot-tva-methode-d.md`. La règle : `src/lib/methode-des-taux.ts` ; le réglage : `src/app/reglages/MethodeDesTaux.tsx` ; la migration : `drizzle/0268_methode_des_taux.sql`.
 - Niveau 3 : `npm run verifier:avant-livraison` sur son « oui », puis `main`.
 - ~~À lui : la facture de solde reprend un acompte en TTC, sans son taux.~~ Pas besoin, sa réponse du 27 décembre 2026 : « ce que les impôts vont voir, c'est que l'acompte de 30% de la somme totale du devis a été payé à 513 €, et que à la fin, dans la TVA, s'il fait le calcul, il va voir que les 513 € plus la facture acquittée sur l'ensemble, toute la TVA a été payée ». Le taux de l'acompte est écrit sur sa facture d'acompte.
-- À lui : le dossier du comptable dit le régime de TVA, pas la méthode des taux (`src/server/pdf/dossier-comptable-pdf.ts`). Sa demande du 27 décembre 2026 : *« Pour la 2, tu peux me faire la planche »* ; la planche : `appli/soignee/dossier-dit-la-methode.html`.
+- ~~À lui : le dossier du comptable dit le régime de TVA, pas la méthode des taux (`src/server/pdf/dossier-comptable-pdf.ts`). Sa demande du 27 décembre 2026 : *« Pour la 2, tu peux me faire la planche »* ; la planche : `appli/soignee/dossier-dit-la-methode.html`.~~ Fait : sa réponse « A », codée sur la branche (`docs/lot-dossier-dit-la-methode.md`).
 
 ## ⏳ DU, AU : UN SEUL CALENDRIER, PLUSIEURS PÉRIODES D'UN COUP (25 décembre 2026) : SUR `main`, BATTERIE COMMUNE ; À LUI DE DIRE POUR LA SUITE
 

@@ -79,7 +79,7 @@ for (let t = 0; t < tours; t++) {
     while (aPayer > 0 && k < 4) {
       const m = k === 3 || hasard() < 0.4 ? aPayer : entier(1, aPayer);
       const moyen = un(MOYENS);
-      f.paiements.push({ id: `${f.numero}-p${k}`, date: jour(), saisiLe: null, montant: m, moyen, numero: moyen === "cheque" && hasard() < 0.7 ? String(entier(1000000, 9999999)) : null, figees: null });
+      f.paiements.push({ id: `${f.numero}-p${k}`, date: jour(), saisiLe: null, montant: m, moyen, numero: moyen === "cheque" && hasard() < 0.7 ? String(entier(1000000, 9999999)) : null, figees: null, methodeFigee: null });
       aPayer -= m;
       k++;
     }

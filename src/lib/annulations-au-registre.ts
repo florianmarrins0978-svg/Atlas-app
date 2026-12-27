@@ -114,7 +114,7 @@ export function annulationsDuDossier(e: CeQuiLesNomme & { annulations: readonly 
   // sa TVA figée n'y change rien (`etatAu`).
   const factures = e.factures.map((f) => ({
     ...f,
-    paiements: [...f.paiements, ...retiresDepuis.filter((c) => !c.surSonDevis && c.facture === f.numero).map((c) => ({ id: c.reglementId, date: c.jourDOrigine, saisiLe: c.saisieDOrigine, montant: c.montant, moyen: c.moyen, numero: c.numero, figees: null }))],
+    paiements: [...f.paiements, ...retiresDepuis.filter((c) => !c.surSonDevis && c.facture === f.numero).map((c) => ({ id: c.reglementId, date: c.jourDOrigine, saisiLe: c.saisieDOrigine, montant: c.montant, moyen: c.moyen, numero: c.numero, figees: null, methodeFigee: null }))],
   }));
   return e.annulations.filter(queLeFecEcrit).map((a) => dite(a, { ...e, factures }));
 }

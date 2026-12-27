@@ -1,6 +1,7 @@
 import { and, eq, inArray } from "drizzle-orm";
 import { avoirs, chantiers, factures, facturesDAcompte } from "../db/schema";
 import type { CategoriePiece } from "@/lib/tva-par-taux";
+import { methodeDeLAcompte } from "@/lib/methode-des-taux";
 import { clientDuDossier, enCentimes, reglementsEtAcomptesDuDossier, type FactureDuDossier, type MouvementDeCaisse, type PartDeTaux, type ReglementDuDossier } from "@/lib/dossier-du-comptable";
 import { avantLeDossier, dansLeDossier, type FenetreDuDossier } from "@/lib/pour-mon-comptable";
 import { lireAcomptesAvantLaFacture, lireFacturesAvecPaiements, lireFacturesEtAcomptes } from "./paiements-facture";
@@ -57,7 +58,16 @@ export async function lireFacturesDuDossier(tx: DbOrTx, fenetre: FenetreDuDossie
       ttc: enCentimes(f.totalTtc),
       avoirs: f.avoirs.map((a) => ({ numero: a.numero, date: a.date, saisiLe: a.saisiLe, parTaux: enParts(a.parTaux), ht: enCentimes(a.ht), tva: enCentimes(a.tva), ttc: enCentimes(a.ttc) })),
       // Le moyen dit par quel compte le paiement entre (`cleDuMoyen`).
-      paiements: f.paiements.map((p) => ({ id: p.id, date: p.date, saisiLe: p.saisiLe, montant: enCentimes(p.montant), moyen: p.moyen, numero: p.numero, figees: p.figees })),
+      paiements: f.paiements.map((p) => ({
+        id: p.id,
+        date: p.date,
+        saisiLe: p.saisiLe,
+        montant: enCentimes(p.montant),
+        moyen: p.moyen,
+        numero: p.numero,
+        figees: p.figees,
+        methodeFigee: p.tvaDeLAcompte === null ? null : methodeDeLAcompte(p.tvaDeLAcompte),
+      })),
     };
   });
 }

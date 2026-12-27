@@ -12,6 +12,7 @@ import { periodeCourante } from "../src/server/periode-tva";
 import { fermerLimiteur } from "../src/server/rate-limit";
 import { ADRESSE } from "./_adresse";
 import { jourDuPatron } from "./_jour-e2e";
+import { texteDuPdf } from "./_simulation-du-dossier";
 
 /**
  * **D'ABORD LE TAUX LE PLUS HAUT, À L'ÉCRAN** — sa décision du 27 décembre
@@ -203,6 +204,18 @@ async function main() {
       await acompte.locator('[role="button"]').click();
       const phrase = acompte.locator('xpath=following-sibling::tr[1][@data-atlas="detail-calculette"]');
       assert.equal(sansEspaces(await phrase.textContent()), sansEspaces("Il va à la part à 20 % du devis (720,00 €), payée en premier."));
+    });
+
+    // Sa réponse « A » du 27 décembre 2026 (`appli/soignee/dossier-dit-la-methode.html`) :
+    // le dossier qu'il ouvre pour sa comptable le dit, sous la phrase de la TVA.
+    await test("l'aperçu du dossier : le registre dit que l'acompte paie d'abord la part au taux le plus haut", async () => {
+      const pdf = page.waitForResponse((r) => r.url().includes("/termines/comptable/apercu/pdf") && r.ok(), { timeout: 120_000 });
+      await page.goto(`${BASE}/termines/comptable/apercu?au=${aujourdhui}`, { waitUntil: "domcontentloaded" });
+      const texte = sansEspaces(await texteDuPdf(new Uint8Array(await (await pdf).body())));
+      assert.ok(
+        texte.includes(sansEspaces("quand le client paie. Un acompte ou un règlement paie d'abord la part au taux le plus haut, puis la suivante.")),
+        `le registre ne dit pas la méthode : ${texte.slice(0, 600)}`
+      );
     });
   } finally {
     // L'atelier de démonstration sert les autres suites : il repart à proportion.

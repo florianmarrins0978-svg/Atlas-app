@@ -20,7 +20,7 @@ import {
 } from "../src/server/repositories/paiements-facture";
 import { faireLaFactureDAcompte, pdfDeLaFactureDAcompte } from "../src/server/repositories/factures-d-acompte";
 import { composerLeDossier } from "../src/server/dossier-comptable";
-import { fautesDeFormat, le, lireFec, serre, solde, texteDuPdf } from "./_simulation-du-dossier";
+import { fautesDeFormat, le, lireFec, quatreChiffres, serre, solde, texteDuPdf } from "./_simulation-du-dossier";
 import { jourIso } from "../src/lib/jour";
 import { enEuros } from "../src/lib/euros";
 import type { Ctx } from "../src/server/repositories/context";
@@ -310,6 +310,85 @@ async function main() {
     const piece = await pdfDeLaFactureDAcompte(pro, r.factureDAcompte.id);
     const texte = serre(await texteDuPdf(new Uint8Array(piece!.pdf)));
     assert.ok(texte.includes(serre(`Acompte sur la part à 20 % du devis n° ${c.numero}`)), `la ligne ne nomme pas sa part : ${texte.slice(0, 400)}`);
+  });
+
+  // Sa réponse « A » du 27 décembre 2026 (`appli/soignee/dossier-dit-la-methode.html`) :
+  // une phrase en tête du registre des ventes, seulement quand un règlement du
+  // dossier a payé d'abord le taux le plus haut. Le registre se lit par le PDF
+  // que le patron range, `composerLeDossier`.
+  console.log("\n=== Le registre des ventes dit la méthode ===\n");
+  const AUX_ENCAISSEMENTS = "quand le client paie. Un acompte ou un règlement paie d'abord la part au taux le plus haut, puis la suivante.";
+  const AUX_DEBITS = "dès la facture. Un acompte paie d'abord la part au taux le plus haut, puis la suivante.";
+  const registreDe = async (qui: Ctx, du: string, au: string, maintenant: string) => {
+    const r = await composerLeDossier(qui, { du, au, maintenant: le(maintenant) });
+    assert.ok(r.ok, JSON.stringify(r));
+    const texte = serre(await texteDuPdf(r.dossier.pdf));
+    assert.ok(texte.includes(serre("Registre des ventes")), "pas de registre : la phrase n'a pas de place, le cas ne mesure rien");
+    return texte;
+  };
+  await essai("aux encaissements, le solde d'une facture partagée d'abord au taux le plus haut : la phrase suit celle de la TVA", async () => {
+    // L'Atelier Démo : la facture émise le 2 décembre sous ce réglage, soldée le 10.
+    assert.ok((await registreDe(ctx, "2026-12-01", "2026-12-31", "2027-01-02")).includes(serre(AUX_ENCAISSEMENTS)));
+  });
+  await essai("à proportion, le même acompte et le même solde : le registre ne dit rien de plus", async () => {
+    const mauges = await nouvelle("Atelier des Mauges");
+    const m = await devisParti(mauges, "SCI du Layon");
+    assert.ok((await noterAcompteDuChantier(mauges, m.chantierId, { date: "2026-12-01", montant: "513,00", moyen: "cheque" })).ok);
+    const f = await emettreFacture(mauges, (await terminerChantier(mauges, m.chantierId, le("2026-12-02"))).id, le("2026-12-02"));
+    assert.ok((await noterPaiement(mauges, f!.id as string, { date: "2026-12-10", montant: "1197", moyen: "virement" })).ok);
+    const texte = await registreDe(mauges, "2026-12-01", "2026-12-31", "2027-01-02");
+    assert.ok(texte.includes(serre("quand le client paie.")), "la phrase de la TVA manque : le cas ne lit pas le registre");
+    assert.ok(!texte.includes(serre("paie d'abord la part au taux le plus haut")), "la phrase est écrite à proportion");
+  });
+  const thouet = await nouvelle("Atelier du Thouet");
+  await reglerExigibilite(thouet, "debits");
+  await reglerMethodeDesTaux(thouet, "taux_haut");
+  await essai("aux débits, l'acompte payé d'abord au taux le plus haut : la phrase ne parle que de l'acompte", async () => {
+    const t = await devisParti(thouet, "SARL Bocage");
+    assert.ok((await noterAcompteDuChantier(thouet, t.chantierId, { date: "2026-12-01", montant: "513,00", moyen: "cheque" })).ok);
+    const f = await emettreFacture(thouet, (await terminerChantier(thouet, t.chantierId, le("2026-12-05"))).id, le("2026-12-05"));
+    assert.ok((await noterPaiement(thouet, f!.id as string, { date: "2026-12-10", montant: "1197", moyen: "virement" })).ok);
+    assert.ok((await registreDe(thouet, "2026-12-01", "2026-12-31", "2027-01-02")).includes(serre(AUX_DEBITS)));
+  });
+  await essai("aux débits, le règlement seul d'une facture à deux taux ne partage rien : le registre ne dit rien de plus", async () => {
+    const t = await devisParti(thouet, "SARL Gâtine");
+    const f = await emettreFacture(thouet, (await terminerChantier(thouet, t.chantierId, le("2026-12-06"))).id, le("2026-12-06"));
+    assert.ok((await noterPaiement(thouet, f!.id as string, { date: "2027-01-08", montant: "500", moyen: "virement" })).ok);
+    const texte = await registreDe(thouet, "2027-01-01", "2027-01-31", "2027-02-01");
+    assert.ok(texte.includes(serre("dès la facture.")), "la phrase de la TVA manque : le cas ne lit pas le registre");
+    assert.ok(!texte.includes(serre("paie d'abord la part au taux le plus haut")), "la phrase est écrite pour un règlement aux débits");
+  });
+  await essai("aux encaissements, ce même règlement seul se partage d'abord à 20 % : la phrase est là", async () => {
+    const sevre = await nouvelle("Atelier de la Sèvre");
+    await reglerMethodeDesTaux(sevre, "taux_haut");
+    const s = await devisParti(sevre, "SARL Gâtine");
+    const f = await emettreFacture(sevre, (await terminerChantier(sevre, s.chantierId, le("2026-12-06"))).id, le("2026-12-06"));
+    assert.ok((await noterPaiement(sevre, f!.id as string, { date: "2027-01-08", montant: "500", moyen: "virement" })).ok);
+    assert.ok((await registreDe(sevre, "2027-01-01", "2027-01-31", "2027-02-01")).includes(serre(AUX_ENCAISSEMENTS)));
+  });
+  await essai("payée seule d'un coup, chaque part l'est, comme à proportion : le registre ne dit rien de plus", async () => {
+    const loir = await nouvelle("Atelier du Loir");
+    await reglerMethodeDesTaux(loir, "taux_haut");
+    const l = await devisParti(loir, "SARL Gâtine");
+    const f = await emettreFacture(loir, (await terminerChantier(loir, l.chantierId, le("2026-12-06"))).id, le("2026-12-06"));
+    assert.ok((await noterPaiement(loir, f!.id as string, { date: "2026-12-12", montant: "1710", moyen: "virement" })).ok);
+    const texte = await registreDe(loir, "2026-12-01", "2026-12-31", "2027-01-02");
+    assert.ok(texte.includes(serre("quand le client paie.")), "la phrase de la TVA manque : le cas ne lit pas le registre");
+    assert.ok(!texte.includes(serre("paie d'abord la part au taux le plus haut")), "la phrase est écrite pour un règlement qui paie tout");
+  });
+  await essai("sa facture d'acompte faite en décembre, l'acompte reçu en novembre : le registre de décembre dit la méthode", async () => {
+    const authion = await nouvelle("Atelier de l'Authion");
+    await reglerMethodeDesTaux(authion, "taux_haut");
+    const t = await devisParti(authion, "Mme Garnier");
+    const n = await noterAcompteDuChantier(authion, t.chantierId, { date: "2026-11-28", montant: "513,00", moyen: "cheque" });
+    assert.ok(n.ok, JSON.stringify(n));
+    const r = await faireLaFactureDAcompte(authion, n.acomptes.notes.at(-1)!.id, le("2026-12-02"));
+    if (!r.ok) throw new Error(`refusée : ${r.raison}`);
+    const texte = await registreDe(authion, "2026-12-01", "2026-12-31", "2027-01-02");
+    assert.ok(texte.includes(serre(r.factureDAcompte.numero)), "la facture d'acompte n'est pas au registre de décembre : le cas ne mesure rien");
+    const encaisse = quatreChiffres(texte)?.[1];
+    assert.ok(encaisse !== undefined && !encaisse.includes("513"), `l'acompte de novembre est au dossier de décembre (encaissé : ${encaisse}) : le cas ne mesure rien`);
+    assert.ok(texte.includes(serre(AUX_ENCAISSEMENTS)));
   });
 
   await pool.end();

@@ -181,7 +181,7 @@ rapport.
 
 | Point | Qui le tranche |
 |---|---|
-| le dossier du comptable ne dit pas la méthode des taux (`src/server/pdf/dossier-comptable-pdf.ts`) ; sa demande : *« Pour la 2, tu peux me faire la planche »* (`appli/soignee/dossier-dit-la-methode.html`) | lui, sur la planche |
+| ~~le dossier du comptable ne dit pas la méthode des taux (`src/server/pdf/dossier-comptable-pdf.ts`) ; sa demande : *« Pour la 2, tu peux me faire la planche »* (`appli/soignee/dossier-dit-la-methode.html`)~~ | tranché : sa réponse « A », codée sur cette branche (`docs/lot-dossier-dit-la-methode.md`) |
 | la D validée par sa comptable (question 15, `appli/soignee/questions-au-comptable.html#q15`), puis cochée par lui dans Mon entreprise | sa comptable, puis lui |
 | `e?.moisFinExercice ?? MOIS_FIN_PAR_DEFAUT` sur Mon entreprise (`src/app/reglages/identite/page.tsx:87`, tout le formulaire lit `e?.…`) et Pour mon comptable (`src/app/termines/comptable/page.tsx:206`) : une entreprise absente y donnerait un formulaire vide ou décembre, d'avant le lot et hors de ses écrans de TVA | une session, s'il veut un lot |
 | les onze copies de « a, b et c » d'avant le lot (`docs/doublons-et-rustines.md`) | une vague des doublons |
