@@ -57,8 +57,15 @@ function ancre(titre) {
 
 /** Gras, italique, code, liens — après échappement pour ne rien réintroduire. */
 function enligne(texte) {
+  // **Le code se met de côté AVANT toute mise en forme (26 décembre 2026).**
+  // L'italique s'appliquait aussi entre accents graves : l'horaire `20 * * * *`
+  // d'un geste à faire dans la console s'affichait « 20 » suivi de blancs, sur
+  // quarante pages. Chaque morceau de code devient une marque que rien d'autre
+  // ne lit, et revient à la fin : un lien dont le libellé est du code reste un
+  // lien.
+  const codes = [];
   return echapper(texte)
-    .replace(/`([^`]+)`/g, "<code>$1</code>")
+    .replace(/`([^`]+)`/g, (_m, code) => `\u0000${codes.push(code) - 1}\u0000`)
     .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
     // L'italique APRÈS le gras : `**` a déjà disparu, il ne reste que les
     // simples. L'inverse ferait de `**mot**` un italique contenant un astérisque.
@@ -71,7 +78,8 @@ function enligne(texte) {
     .replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_m, libelle, cible) => {
       const sur = cible.startsWith("#") ? "" : ' target="_blank" rel="noopener"';
       return `<a href="${cible}"${sur}>${libelle}</a>`;
-    });
+    })
+    .replace(/\u0000(\d+)\u0000/g, (_m, i) => `<code>${codes[Number(i)]}</code>`);
 }
 
 function convertir(markdown) {

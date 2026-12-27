@@ -26,13 +26,44 @@
 # **Le seul contrôle qui l'attrape est celui-ci : compter table par table, et
 # comparer à la base vivante.**
 #
-#   bash scripts/_compter-lignes-sauvegarde.sh <fichier.sql> <url-de-la-base>
+#   bash scripts/_compter-lignes-sauvegarde.sh <fichier.sql> <url-de-la-base> <instantané>
 #
-# Rend 0 si tout concorde, 1 sinon, et DIT les tables qui divergent.
+# Rend 0 si tout concorde, 1 sinon, et DIT les tables qui divergent. Une
+# question à la base qui échoue rend 1 aussi : ne pas savoir n'est pas concorder.
+#
+# L'instantané (`pg_export_snapshot`, voir `_copier-base.sh`, seul appelant)
+# fait compter la base telle que la copie l'a lue : sans lui, une ligne écrite
+# pendant la copie ferait diverger un fichier sain.
 
 set -uo pipefail
+# `join` exige deux relevés triés dans le MÊME ordre. Dans une langue qui
+# ignore le « _ » en triant, `devis` et `devis_lignes` se croisent, et `join`
+# saute des paires : des tables sortiraient de la comparaison sans un mot.
+export LC_ALL=C
 FICHIER="${1:?fichier de sauvegarde attendu}"
 URL="${2:?adresse de la base attendue}"
+INSTANTANE="${3:?instantané de la copie attendu}"
+# Un dossier à soi : deux copies sur la même machine (deux sessions, le banc et
+# une suite) s'écrasaient leurs relevés dans des chemins fixes de /tmp.
+TRAVAIL="$(mktemp -d)"
+trap 'rm -rf "$TRAVAIL"' EXIT
+RELEVE_FICHIER="$TRAVAIL/fichier.tsv"
+RELEVE_BASE="$TRAVAIL/base.tsv"
+ERREURS="$TRAVAIL/erreurs"
+
+# **Une question qui échoue arrête tout (26 décembre 2026).** Le contrôle des
+# droits jetait les erreurs de psql : une requête refusée rendait un texte vide,
+# et le vide se lisait « aucune table aveugle », le faux vert du 27 août. Ce que
+# psql répond va au journal privé de la copie, jamais à la réponse du serveur.
+demander() {
+  local quoi="$1"
+  shift
+  if ! psql "$URL" -qtAX -v ON_ERROR_STOP=1 "$@" 2> "$ERREURS"; then
+    echo "❌ La base n'a pas répondu à la question : $quoi. Rien n'est conclu." >&2
+    sed 's/^/   /' "$ERREURS" | head -3 >&2
+    return 1
+  fi
+}
 
 # ═════════════════════════════════════════════════════════════════════════════
 # **D'ABORD : AI-JE LE DROIT DE COMPTER ?**
@@ -52,10 +83,10 @@ URL="${2:?adresse de la base attendue}"
 #   · le rôle traverse la RLS (superutilisateur ou BYPASSRLS) ;
 #   · chaque table sous RLS porte une politique de lecture pour ce rôle —
 #     c'est le chemin sans superutilisateur, celui de Scaleway.
-DROIT=$(psql "$URL" -tAc "SELECT rolsuper OR rolbypassrls FROM pg_roles WHERE rolname = current_user" 2>/dev/null | tr -d ' ')
+DROIT=$(demander "le rôle traverse-t-il la RLS" -c "SELECT rolsuper OR rolbypassrls FROM pg_roles WHERE rolname = current_user") || exit 1
 
 if [ "$DROIT" != "t" ]; then
-  AVEUGLES=$(psql "$URL" -tAc "
+  AVEUGLES=$(demander "quelles tables ce rôle ne lit pas en entier" -c "
     SELECT string_agg(c.relname, ', ' ORDER BY c.relname)
       FROM pg_class c
      WHERE c.relnamespace = 'public'::regnamespace AND c.relkind = 'r' AND c.relrowsecurity
@@ -65,7 +96,7 @@ if [ "$DROIT" != "t" ]; then
             AND p.cmd IN ('SELECT', 'ALL')
             AND p.qual = 'true'
             AND current_user = ANY(p.roles)
-       )" 2>/dev/null)
+       )") || exit 1
 
   if [ -n "$AVEUGLES" ]; then
     echo "❌ CE RÔLE NE VOIT PAS TOUTE LA BASE — la sauvegarde serait amputée."
@@ -88,40 +119,71 @@ fi
 # Ce que le FICHIER porte, table par table. Le format de `pg_dump` est stable :
 # `COPY public.<table> (…) FROM stdin;`, les lignes, puis `\.` seul.
 awk '
-  /^COPY public\.[a-z_]+ .* FROM stdin;$/ {
+  /^COPY public\.[a-z0-9_]+ .* FROM stdin;$/ {
     t = $2; sub(/^public\./, "", t); dedans = 1; if (!(t in n)) n[t] = 0; next
   }
   /^\\\.$/ { dedans = 0; next }
   dedans   { n[t]++ }
   END      { for (k in n) print k "\t" n[k] }
-' "$FICHIER" | sort > /tmp/atlas-sauvegarde-fichier.tsv
+' "$FICHIER" | sort > "$RELEVE_FICHIER"
 
 # **REFUS DE CONCLURE SUR RIEN — et ce garde-fou est né d'un vrai faux vert.**
 # La première version de l'awk ci-dessus portait une faute de frappe. Il
 # rendait une erreur de syntaxe, zéro table, et ce script annonçait alors
 # « 0 ligne(s) copiée(s) — autant qu'en base » : un VERT PARFAIT sur une mesure
 # qui n'avait pas eu lieu. Exactement ce que ce lot combat.
-if [ ! -s /tmp/atlas-sauvegarde-fichier.tsv ]; then
+if [ ! -s "$RELEVE_FICHIER" ]; then
   echo "❌ Aucun bloc de données lu dans le fichier."
   echo "   Ce contrôle n'a RIEN mesuré — ce n'est pas un succès."
   echo "   Soit le fichier ne contient aucune donnée, soit sa lecture a échoué."
   exit 1
 fi
+# Un bloc que le motif ne lit pas (un nom de table qu'il ne reconnaît pas)
+# sortirait de la comparaison sans un mot : toute la table échapperait au
+# contrôle.
+BLOCS=$(grep -c '^COPY .* FROM stdin;$' "$FICHIER")
+LUS=$(wc -l < "$RELEVE_FICHIER")
+if [ "$BLOCS" -ne "$LUS" ]; then
+  echo "❌ Aucun bloc de données lu pour $((BLOCS - LUS)) table(s) du fichier, sur $BLOCS."
+  echo "   Ces tables échapperaient à la comparaison. Ce n'est pas un succès."
+  exit 1
+fi
 
-# Ce que la BASE porte. On ne demande que les tables présentes dans le fichier :
-# une table vide n'écrit pas de bloc COPY, et la réclamer ferait rougir à tort.
-: > /tmp/atlas-sauvegarde-base.tsv
-while IFS=$'\t' read -r TABLE _; do
-  N=$(psql "$URL" -tAc "SELECT count(*) FROM \"$TABLE\"" 2>/dev/null | tr -d ' ')
-  [ -n "$N" ] && printf '%s\t%s\n' "$TABLE" "$N" >> /tmp/atlas-sauvegarde-base.tsv
-done < /tmp/atlas-sauvegarde-fichier.tsv
-sort -o /tmp/atlas-sauvegarde-base.tsv /tmp/atlas-sauvegarde-base.tsv
+# Ce que la BASE porte, pour chaque table du fichier (pg_dump écrit un bloc
+# même pour une table vide), dans l'instantané de la copie.
+#
+# **Une seule session pour toutes les tables (26 décembre 2026).** Une
+# connexion par table, c'était 149 connexions à chaque copie, et cinq secondes
+# sur six de la copie entière, mesurées au banc. Désormais une transaction
+# reprend l'instantané une fois et compte tout.
+REQUETES="$TRAVAIL/comptes.sql"
+{
+  echo "BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY;"
+  echo "SET TRANSACTION SNAPSHOT '$INSTANTANE';"
+  while IFS=$'\t' read -r TABLE _; do
+    echo "SELECT '$TABLE', count(*) FROM public.\"$TABLE\";"
+  done < "$RELEVE_FICHIER"
+  echo "COMMIT;"
+} > "$REQUETES"
+demander "combien de lignes dans chaque table" -F $'\t' -f "$REQUETES" | sort > "$RELEVE_BASE" || exit 1
 
-ECARTS=$(join -t $'\t' /tmp/atlas-sauvegarde-fichier.tsv /tmp/atlas-sauvegarde-base.tsv \
+# **Un compte qui manque arrête tout (26 décembre 2026).** Avant, une table
+# dont le compte échouait était sautée en silence : absente du relevé de la
+# base, elle sortait de la comparaison, et un instantané refusé faisait sauter
+# TOUTES les tables pour un « autant qu'en base » sans rien avoir compté.
+MANQUANTS=$(join -t $'\t' -v 1 "$RELEVE_FICHIER" "$RELEVE_BASE" | cut -f1 | head -5 | tr '\n' ' ')
+ILLISIBLES=$(awk -F'\t' '$2 !~ /^[0-9]+$/ { print $1 }' "$RELEVE_BASE" | head -5 | tr '\n' ' ')
+if [ -n "$MANQUANTS$ILLISIBLES" ]; then
+  echo "❌ Le compte de la table ${MANQUANTS}${ILLISIBLES}a échoué : rien n'est conclu."
+  echo "   Ce contrôle n'a pas mesuré la base. Ce n'est pas un succès."
+  exit 1
+fi
+
+ECARTS=$(join -t $'\t' "$RELEVE_FICHIER" "$RELEVE_BASE" \
   | awk -F'\t' '$2 != $3 { print "     · " $1 " : " $2 " copiée(s), " $3 " en base" }')
 
-TOTAL_FICHIER=$(awk -F'\t' '{s+=$2} END {print s+0}' /tmp/atlas-sauvegarde-fichier.tsv)
-TOTAL_BASE=$(awk -F'\t' '{s+=$2} END {print s+0}' /tmp/atlas-sauvegarde-base.tsv)
+TOTAL_FICHIER=$(awk -F'\t' '{s+=$2} END {print s+0}' "$RELEVE_FICHIER")
+TOTAL_BASE=$(awk -F'\t' '{s+=$2} END {print s+0}' "$RELEVE_BASE")
 
 if [ -n "$ECARTS" ]; then
   echo "❌ LA SAUVEGARDE EST INCOMPLÈTE — et elle n'en a pas l'air."

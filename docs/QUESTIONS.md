@@ -60,6 +60,8 @@ relues à chaque session) :
 35. [Si l'abonnement se prend dans l'appli iPhone, combien Apple prend-il ?](#35-si-labonnement-se-prend-dans-lappli-iphone-combien-apple-prend-il-)
 36. [Quand un client me paie, faut-il photographier un justificatif ?](#36-quand-un-client-me-paie-faut-il-photographier-un-justificatif-)
 37. [Combien me coûte un client qui utilise Cause ?](#37-combien-me-coûte-un-client-qui-utilise-cause-)
+38. [Faut-il un code SMS quand mon client accepte un devis ?](#38-faut-il-un-code-sms-quand-mon-client-accepte-un-devis-)
+39. [Les copies toutes les heures vont-elles remplir la place chez Scaleway, ou ralentir l'appli ?](#39-les-copies-toutes-les-heures-vont-elles-remplir-la-place-chez-scaleway-ou-ralentir-lappli-)
 
 ---
 
@@ -2547,3 +2549,97 @@ annoncé à 70 % de moins, en oubliant que le premier envoi coûte plus cher.
    utilisateur, c'est donc le coût d'un artisan qui s'en sert beaucoup.
 2. Votre facture Scaleway du mois : le coût fixe à partager.
 3. Au premier vrai client, son compteur d'IA du mois, que l'appli tient déjà.
+
+---
+
+## 38. Faut-il un code SMS quand mon client accepte un devis ?
+
+*Votre question du 26 décembre 2026 : « Le code SMS au client quand il accepte
+un devis. Est-ce que tu penses que c'est nécessaire ou pas ? Est-ce que la
+manière dont on procède aujourd'hui n'est pas suffisante ? »* Votre réponse à
+la proposition ci-dessous, le même jour : *« Ok »*.
+
+### La réponse courte
+
+**Non, pas de code SMS.** La façon dont le client accepte aujourd'hui suffit.
+C'est votre décision du 26 décembre 2026.
+
+### Ce que fait déjà l'acceptation
+
+- Le client reçoit un lien qui n'est qu'à lui, par SMS ou par e-mail.
+- Il signe au doigt ; le serveur vérifie que le trait est vraiment dessiné
+  (`src/lib/signature-au-doigt.ts:34`).
+- On garde l'empreinte du devis exact qu'il a accepté, l'heure, l'adresse de sa
+  connexion, l'appareil dont il s'est servi, le canal et sa signature
+  (`src/server/db/schema.ts`, la table `envois_devis`, lignes 2544 à 2645).
+- S'il veut que vous commenciez avant la fin des 14 jours de rétractation, il
+  coche une case à part (`src/app/devis/[jeton]/actions.ts:234`).
+
+### Ce qu'un code ajouterait, et ce qu'il coûterait
+
+Il prouverait une seule chose : que celui qui accepte a le téléphone du client
+en main. Le lien est déjà arrivé sur ce téléphone ou sur cette adresse, c'est
+donc la même preuve une seconde fois. Il ne protège que de deux cas : un lien
+transféré à quelqu'un d'autre, et un client qui dirait que vous avez signé à sa
+place (vous voyez aussi son lien dans l'appli).
+
+En face :
+
+- **un client sur deux n'a pas de portable** (votre constat du 10 août 2026) :
+  il ne pourrait plus accepter, sauf à ajouter un second code par e-mail ;
+- une étape de plus, et un SMS qui n'arrive pas laisse le devis sans signature ;
+- quelques centimes par SMS (le prix exact chez Brevo n'a pas été vérifié).
+
+### Ce que dit la loi
+
+Une signature électronique simple vaut signature (Code civil, articles 1366 et
+1367) : rien n'oblige à un code. Confiance élevée sur ce point ; moyenne sur le
+poids exact qu'un juge donnerait à la seule signature au doigt. Dans un
+désaccord, ce qui prouve le mieux l'accord reste **l'acompte payé et le
+chantier fait** en présence du client.
+
+### Ce qui ferait rouvrir la question
+
+Un client qui conteste un jour avoir signé, ou des devis de gros montants. Ce
+serait alors un réglage que chaque artisan coche s'il le veut, jamais une
+étape imposée à tous.
+
+## 39. Les copies toutes les heures vont-elles remplir la place chez Scaleway, ou ralentir l'appli ?
+
+*Votre question du 26 décembre 2026 : « Les fopie toute les heures ne vont pas
+me bouffer toute la memoir disponible chez scaleway ? Ou rendre lappli plus
+lente ? »* Votre réponse, le même jour : *« Ok, je te fais confiance, donc
+vas-y, go. »*
+
+### La réponse courte
+
+**Non, ni l'un ni l'autre.** Les copies prennent peu de place et se mesurent,
+et l'appli ne les sent pas. La copie horaire est codée depuis le 26 décembre
+2026 ; elle tourne une fois branchée chez Scaleway
+(`docs/scaleway-a-transmettre.md`, partie D bis).
+
+### La place
+
+- **Chaque copie est gardée 30 jours, pas moins.** Le compartiment
+  `cause-sauvegardes` est verrouillé en Conformité pour 30 jours depuis le
+  5 décembre 2026 : personne ne peut effacer une copie avant, pas même vous.
+  C'est ce verrou qui protège vos copies d'un effacement volontaire.
+- Une copie par heure pendant 30 jours fait environ 720 copies. Une base d'essai
+  de 17,8 Mo donne une copie compressée de 96 Ko
+  (`scripts/test-copie-horaire-db.ts`) : moins de 100 Mo en tout, quelques
+  centimes par mois. C'est une estimation, confiance moyenne : votre base n'a
+  pas les mêmes lignes, et elle grandira.
+- Chaque heure, le guetteur écrit le nombre de copies et leur poids réel ; il
+  vous alerte si la plus vieille dépasse 32 jours, c'est-à-dire si les copies
+  ne s'effacent plus (`scripts/guetter-sauvegarde.mjs`).
+
+### La lenteur
+
+- La copie tourne dans son propre conteneur, pas dans celui de l'appli.
+- Elle ne fait que lire la base : 0,47 seconde par copie sur la base d'essai,
+  une fois par heure. Chaque copie dit sa durée dans son journal (`duree_ms`).
+
+### Ce qui ferait rouvrir la question
+
+Un poids réel bien au-dessus de l'estimation, ou une durée de lecture qui se
+compte en minutes : le guetteur et le journal de la copie le diront.

@@ -280,7 +280,7 @@
 </tr>
 <tr>
 <td>capitales prises à la main dans <code>src</code></td>
-<td><code>git grep -nE "(\.charAt\(0\)|\[0\]\??|\.at\(0\)\??|\.(slice|substring|substr)\(0, ?1\))\.(toUpperCase|toLocaleUpperCase)\(" -- 'src/<em>.ts' 'src/</em>.tsx' | grep -v "src/lib/capitale.ts|src/app/design/" | wc -l</code></td>
+<td><code>git grep -nE "(\.charAt\(0\)|\[0\]\??|\.at\(0\)\??|\.(slice|substring|substr)\(0, ?1\))\.(toUpperCase|toLocaleUpperCase)\(" -- 'src/*.ts' 'src/*.tsx' | grep -v "src/lib/capitale.ts|src/app/design/" | wc -l</code></td>
 <td>7, des initiales seules (un rond, un repli), que la garde laisse ; 8 avant la revue, la huitième recollée (<code>periode-tva.ts:105</code>), corrigée</td>
 </tr>
 <tr>
@@ -364,7 +364,7 @@
 </tr>
 <tr>
 <td>le contrôle <code>imagesRognees</code> (<code>scripts/_images-entieres.ts</code>)</td>
-<td><code>git grep -ln "naturalWidth|imagesRognees" -- scripts</code> : 8 ; les six autres attendent qu'une image soit chargée, aucune ne la compare à sa case (lu dans chacune) ; <code>ls scripts/_<em>.ts scripts/_</em>.mjs | xargs grep -ln "getBoundingClientRect"</code> : aucune autre aide partagée qui mesure</td>
+<td><code>git grep -ln "naturalWidth|imagesRognees" -- scripts</code> : 8 ; les six autres attendent qu'une image soit chargée, aucune ne la compare à sa case (lu dans chacune) ; <code>ls scripts/_*.ts scripts/_*.mjs | xargs grep -ln "getBoundingClientRect"</code> : aucune autre aide partagée qui mesure</td>
 <td><code>eprouver-photo-du-devis.mts</code>, <code>test-placer-mon-logo-e2e.ts</code></td>
 <td><code>npm run test:e2e -- --seulement "test-placer-mon-logo-e2e"</code> et <code>npx tsx scripts/eprouver-photo-du-devis.mts</code> : verts ; rouges sur l'ancien code, et rouges de nouveau quand seules deux cases reviennent en grille</td>
 </tr>

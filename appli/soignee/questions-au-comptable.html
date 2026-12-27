@@ -89,7 +89,7 @@ th { font-size: 12.5px; letter-spacing: 0.1em; text-transform: uppercase; color:
 <body>
 <main>
   <h1 class="titre-doc">Questions pour le comptable</h1>
-  <p class="qui">Florian Martins, pour Cause, logiciel de gestion des artisans. 30 novembre 2026 ; questions 10 et 11 ajoutées le 22 décembre 2026.</p>
+  <p class="qui">Florian Martins, pour Cause, logiciel de gestion des artisans. 30 novembre 2026 ; questions 10 à 14 ajoutées le 22 décembre 2026, question 15 le 27 décembre 2026.</p>
   <p class="chapeau">Cause prépare chaque mois, pour votre logiciel, un PDF, un Excel et un FEC d'import. Avant de figer certaines règles, nous voulons votre avis. Quand un écran le montre, la question le donne tel que l'artisan le verra, avec la source sur laquelle nous nous appuyons.</p>
 
   <ol class="sommaire">
@@ -107,6 +107,7 @@ th { font-size: 12.5px; letter-spacing: 0.1em; text-transform: uppercase; color:
     <li><a href="#q12"><b>12</b>L'acompte reçu avant la facture : quels comptes ?</a></li>
     <li><a href="#q13"><b>13</b>Un avoir sur une facture payée par ses acomptes : quand baisse la TVA ?</a></li>
     <li><a href="#q14"><b>14</b>La facture d'acompte : son numéro au FEC et dans la suite des factures</a></li>
+    <li><a href="#q15"><b>15</b>Un acompte sur un devis à plusieurs taux : réparti, ou à un seul taux ?</a></li>
   </ol>
 
   <section class="question" id="q1">
@@ -283,6 +284,23 @@ th { font-size: 12.5px; letter-spacing: 0.1em; text-transform: uppercase; color:
     </ul>
     <p class="source">Source : CGI, art. 289, I, 1, c (facture des acomptes entre assujettis) ; art. 242 nonies A (une numérotation unique et continue).</p>
     <div class="demande"><strong>Notre question</strong>Ce choix pour la pièce de l'acompte au FEC vous convient-il ? Et voulez-vous voir les factures d'acompte dans la liste des factures du dossier, pour que la suite des numéros s'y lise sans manque ?</div>
+  </section>
+
+  <section class="question" id="q15">
+    <h2><span>Question 15</span>Un acompte sur un devis à plusieurs taux : réparti entre les taux, ou à un seul ?</h2>
+    <p>Exemple : un devis de 2&nbsp;000,00&nbsp;€ hors taxe à 20&nbsp;% (2&nbsp;400,00&nbsp;€ TTC) et de 1&nbsp;000,00&nbsp;€ hors taxe à 10&nbsp;% (1&nbsp;100,00&nbsp;€ TTC), soit 3&nbsp;500,00&nbsp;€ TTC. Le client verse un acompte de 1&nbsp;000,00&nbsp;€.</p>
+    <p>Aujourd'hui, Cause répartit l'acompte entre les taux, à proportion de ce que chacun pèse dans le devis TTC (première ligne du tableau). L'artisan trouve cette répartition difficile à suivre : un acompte de 100&nbsp;€ y devient par exemple 70&nbsp;€ à 20&nbsp;% et 30&nbsp;€ à 10&nbsp;%.</p>
+    <table>
+      <thead><tr><th>Règle</th><th>À 20&nbsp;%</th><th>À 10&nbsp;%</th><th>TVA de l'acompte</th></tr></thead>
+      <tbody>
+        <tr><td>Au prorata (Cause aujourd'hui)</td><td>685,71&nbsp;€</td><td>314,29&nbsp;€</td><td>142,86&nbsp;€</td></tr>
+        <tr><td>Tout au taux le plus haut</td><td>1&nbsp;000,00&nbsp;€</td><td>0,00&nbsp;€</td><td>166,67&nbsp;€</td></tr>
+        <tr><td>Tout au taux le plus bas</td><td>0,00&nbsp;€</td><td>1&nbsp;000,00&nbsp;€</td><td>90,91&nbsp;€</td></tr>
+      </tbody>
+    </table>
+    <p>Quelle que soit la règle, la TVA du chantier reste 500,00&nbsp;€ : la facture déclare ce que l'acompte n'a pas déclaré. Ce qui change, c'est la TVA déclarée le mois de l'acompte, et le taux sous lequel elle l'est. Une autre voie : l'artisan dirait, sur le devis, quelle partie des travaux l'acompte paie.</p>
+    <p class="source">Sources : CGI, art. 269, 2, a et c (la TVA d'un acompte est exigible à son encaissement) ; BOI-TVA-CHAMP-60-30-20230823 § 10 et § 160 (un prix unique pour des opérations distinctes se ventile entre elles, chacune à son régime propre, par exemple à proportion de leur valeur). Nous lisons l'acompte par analogie : aucun texte ne le traite en toutes lettres.</p>
+    <div class="demande"><strong>Notre question</strong>La répartition au prorata vous convient-elle ? Sinon, laquelle préférez-vous : tout à un seul taux (lequel), ou la partie des travaux que l'acompte paie, dite par l'artisan ?</div>
   </section>
 
   <p class="fin">Merci. Vos réponses peuvent s'écrire sous chaque question, ou nous être envoyées comme il vous convient.</p>

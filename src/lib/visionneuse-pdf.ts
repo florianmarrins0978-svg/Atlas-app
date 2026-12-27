@@ -32,7 +32,7 @@ export const CHEMIN_VISIONNEUSE = "/documents/pdf";
 export function adresseDeLaVisionneuse(
   fichier: string,
   entete: { surtitre: string; titre: string },
-  options: { couper?: boolean } = {}
+  options: { couper?: boolean; surligner?: Surlignage } = {}
 ): string {
   // Le surtitre porte la nature (« Facture »), le titre le numéro : en un seul
   // titre, « Devis 2026-000002 » passait à la ligne en 36 px sur son téléphone.
@@ -42,7 +42,24 @@ export function adresseDeLaVisionneuse(
   // (`devisAMettreEnPage`). Ce n'est pas un droit : la route et l'action le
   // vérifient chacune, le rôle comme le statut.
   if (options.couper) params.set("couper", "1");
+  for (const libelle of options.surligner?.libelles ?? []) params.append("surligner", libelle);
+  if (options.surligner?.note) params.set("note", options.surligner.note);
   return `${CHEMIN_VISIONNEUSE}?${params.toString()}`;
+}
+
+/**
+ * Ce que la visionneuse surligne sur le papier, et la phrase qu'elle met
+ * au-dessus (sa demande du 26 décembre 2026, depuis la page « TVA collectée »).
+ * Les libellés sont ceux que le papier imprime (`libelleDeLaTva`,
+ * `LIBELLE_TOTAL_TTC`) : leur place se lit dans le PDF servi, jamais ici.
+ */
+export type Surlignage = { libelles: readonly string[]; note: string | null };
+
+/** Le surlignage que l'adresse porte, ou rien : une valeur inattendue ne surligne pas. */
+export function surlignageDeLAdresse(surligner: unknown, note: unknown): Surlignage | null {
+  const libelles = (Array.isArray(surligner) ? surligner : [surligner]).filter((l): l is string => typeof l === "string" && l.trim() !== "");
+  if (libelles.length === 0) return null;
+  return { libelles, note: typeof note === "string" && note.trim() !== "" ? note.trim() : null };
 }
 
 const APERCU_DU_DEVIS = /^\/api\/devis\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\/pdf$/;
@@ -81,11 +98,12 @@ export function adresseDeLaMiseEnPage(devisId: string): string {
  * voulait « voir le pdf de la facture envoyée en cliquant sur le client ».
  * Trois copies de la même chaîne finiraient par viser trois routes.
  */
-export function visionneuseDeLaFacture(facture: { id: string; numeroCommercial: string }): string {
-  return adresseDeLaVisionneuse(`/api/factures/${facture.id}/pdf`, {
-    surtitre: "Facture",
-    titre: facture.numeroCommercial,
-  });
+export function visionneuseDeLaFacture(facture: { id: string; numeroCommercial: string }, surligner?: Surlignage): string {
+  return adresseDeLaVisionneuse(
+    `/api/factures/${facture.id}/pdf`,
+    { surtitre: "Facture", titre: facture.numeroCommercial },
+    { surligner }
+  );
 }
 
 /**

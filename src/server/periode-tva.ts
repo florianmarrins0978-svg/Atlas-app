@@ -99,12 +99,24 @@ export function libellePeriode(p: PeriodeTva): string {
   return libelleTrimestre(trimestre(p.annee, p.numero));
 }
 
+/**
+ * « en décembre », « au 4ᵉ trimestre » : la période au milieu d'une phrase,
+ * sans l'année que le titre de l'écran porte déjà (la note de la facture
+ * ouverte depuis « TVA collectée », sa demande du 26 décembre 2026).
+ */
+export function periodeDansLaPhrase(p: PeriodeTva): string {
+  return `${p.periodicite === "mensuelle" ? "en" : "au"} ${nomDeLaPeriode(p.periodicite, p.numero)}`;
+}
+
 /** « Août » ou « 3ᵉ trimestre » — sans l'année, pour le calendrier. */
 export function libelleCourt(periodicite: PeriodiciteTva, numero: number): string {
-  if (periodicite === "mensuelle") {
-    return enCapitale(MOIS_LONGS[numero - 1]);
-  }
-  return rangDuTrimestre(numero);
+  return enCapitale(nomDeLaPeriode(periodicite, numero));
+}
+
+// « août » ou « 3ᵉ trimestre » : le nom que le calendrier et la phrase
+// partagent, écrit une fois.
+function nomDeLaPeriode(periodicite: PeriodiciteTva, numero: number): string {
+  return periodicite === "mensuelle" ? MOIS_LONGS[numero - 1] : rangDuTrimestre(numero);
 }
 
 /**

@@ -1389,14 +1389,18 @@ ChatGPT : une seule erreur pourrait effacer la base de vos clients, sans retour.
 
 **Dans cet ordre :**
 
-1. **Vous** : console Scaleway, IAM, Applications. Créer l'application
+1. ~~**Vous** : console Scaleway, IAM, Applications. Créer l'application
    « Lecture Claude », lui donner une règle en lecture seule sur le projet de
-   Cause, créer sa clé API.
-2. **Vous** : dire à Claude « c'est prêt ». Il ouvre un formulaire sécurisé ;
-   la clé ne se colle **jamais** dans la conversation.
-3. **Claude, en premier** : vérifier que la base Scaleway a ses **sauvegardes
-   automatiques** activées. C'est ce qui protège vos données, avant toute clé
-   d'écriture.
+   Cause, créer sa clé API.~~ **Fait le 26 décembre 2026** : lecture de la base
+   et des conteneurs seulement, sur Cause-beta, clé valable un an. Elle ne lit
+   pas les fichiers de vos clients.
+2. ~~**Vous** : dire à Claude « c'est prêt ». Il ouvre un formulaire sécurisé ;
+   la clé ne se colle **jamais** dans la conversation.~~ **Fait le même soir** :
+   Claude a lu votre base et ses 21 copies.
+3. ~~**Claude, en premier** : vérifier que la base Scaleway a ses **sauvegardes
+   automatiques** activées.~~ **Fait par vous le 26 décembre 2026** : 21 copies
+   quotidiennes, gardées 30 jours. Elles restent chez Scaleway : la copie hors
+   de Scaleway reste à faire.
 4. **Ensuite seulement**, la clé « Conteneurs », de la même façon.
 
 Un problème de déploiement se corrige toujours d'abord dans le dépôt (le

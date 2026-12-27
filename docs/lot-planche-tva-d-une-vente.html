@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas — Planche : la TVA d'une vente de biens, dans Mon entreprise</title>
+<style>
+  :root{
+    --ground:#f5f3ee; --surface:#faf9f5; --raised:#ece9e1;
+    --ink:#1c1c1a; --ink-soft:#4a4a44; --muted:#8a8578;
+    --accent:#2f3b2f; --alert:#b5562a; --line:rgba(28,28,26,0.13);
+    --serif:Georgia,'Times New Roman',serif;
+    --sans:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --ground:#161815; --surface:#1d201c; --raised:#252924;
+      --ink:#eae7df; --ink-soft:#c2bdb1; --muted:#948f83;
+      --accent:#9fbd82; --alert:#e0885a; --line:rgba(234,231,223,0.17);
+    }
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);
+    line-height:1.65;}
+  main{max-width:44rem;margin:0 auto;padding:2.5rem 1.2rem 5rem;}
+  h1,h2,h3,h4{font-family:var(--serif);font-weight:600;line-height:1.2;
+    text-wrap:balance;margin:2rem 0 0.6rem;scroll-margin-top:1rem;}
+  h1{font-size:2rem;margin-top:0;}
+  h2{font-size:1.5rem;padding-top:1.2rem;border-top:1px solid var(--line);}
+  h3{font-size:1.12rem;}
+  h4{font-size:1rem;}
+  p{margin:0 0 0.9rem;}
+  a{color:var(--accent);text-underline-offset:3px;}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px;}
+  ul,ol{margin:0 0 1rem;padding-left:1.3rem;}
+  li{margin-bottom:0.4rem;}
+  li::marker{color:var(--muted);}
+  /* Le sommaire : des cibles larges, confortables au doigt sur téléphone. */
+  ol li a{display:inline-block;padding:0.15rem 0;}
+  blockquote{margin:1rem 0;padding:0.85rem 1.05rem;background:var(--raised);
+    border-left:3px solid var(--accent);border-radius:0 10px 10px 0;color:var(--ink-soft);}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:0.87em;
+    background:var(--raised);padding:0.1rem 0.35rem;border-radius:5px;}
+  hr{border:0;border-top:1px solid var(--line);margin:2rem 0;}
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;
+    background:var(--surface);margin:0 0 1.2rem;}
+  table{border-collapse:collapse;width:100%;font-size:0.92rem;min-width:22rem;}
+  th,td{text-align:left;padding:0.55rem 0.8rem;border-bottom:1px solid var(--line);
+    vertical-align:top;}
+  th{font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;
+    color:var(--muted);white-space:nowrap;}
+  tr:last-child td{border-bottom:none;}
+  .retour{display:inline-block;font-size:0.76rem;color:var(--muted);
+    text-decoration:none;margin:-0.3rem 0 1rem;}
+  .retour:hover{color:var(--accent);text-decoration:underline;}
+</style>
+</head>
+<body>
+<main>
+<h1 id="planche--la-tva-dune-vente-de-biens-dans-mon-entreprise">Planche : la TVA d'une vente de biens, dans Mon entreprise</h1>
+<h2 id="le-verdict">Le verdict</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Point</th>
+<th>Verdict</th>
+<th>Ce qui le fonde</th>
+</tr></thead><tbody>
+<tr>
+<td>La TVA d'une vente de biens est due à la livraison, ou à l'encaissement d'un acompte s'il vient avant</td>
+<td><strong>vrai</strong></td>
+<td>CGI, art. 269, 1-a et 2-a. Les acomptes sur une vente de biens rendent la TVA exigible depuis le 1er janvier 2023 (loi de finances pour 2022, art. 30 ; BOI-TVA-BASE-20-10). Confiance haute sur la règle ; le paragraphe exact du BOFiP a été lu dans les résultats de recherche, pas sur la page entière</td>
+</tr>
+<tr>
+<td>L'option pour les débits ne vaut que pour des prestations</td>
+<td><strong>vrai</strong></td>
+<td>CGI, art. 269, 2-c ; ann. II, art. 242 nonies A, I-11° bis, mot pour mot : « Lorsque le prestataire a opté pour le paiement de la taxe d'après les débits » ; BOI-TVA-BASE-20-50-10</td>
+</tr>
+<tr>
+<td>Chez qui répond « Des ventes de biens », Mon entreprise propose encore « Le mois où mon client me paie »</td>
+<td><strong>vrai</strong></td>
+<td><code>src/app/reglages/ExigibiliteTva.tsx</code>, <code>OPTIONS</code> : les deux lignes pour tous ; le composant ne lit pas « Vous facturez » (<code>grep -n "ceQueVousFacturez" src/app/reglages/ExigibiliteTva.tsx</code> : rien)</td>
+</tr>
+<tr>
+<td>Le relevé compte toutes les factures sur un seul régime</td>
+<td><strong>vrai</strong></td>
+<td><code>exigibiliteDe</code> (<code>src/server/repositories/paiements-facture.ts</code>) rend le réglage de l'entreprise, lu par le relevé (<code>grep -n "exigibiliteDe(ctx)" src/server/repositories/factures.ts</code> : 2 lectures) ; le dossier comptable lit la même colonne (<code>src/server/dossier-comptable.ts</code>, <code>tvaExigibilite</code>)</td>
+</tr>
+<tr>
+<td>La planche : deux façons de le dire, sur le vrai écran figé</td>
+<td><strong>faite</strong></td>
+<td><code>appli/soignee/tva-d-une-vente.html</code></td>
+</tr>
+</tbody></table></div>
+<h2 id="la-demande">La demande</h2>
+<blockquote>Écoute, on fait tout avant de jouer une batterie. Donc faisons toutes les corrections et les planches.</blockquote>
+<p>La trouvaille 8 de la revue indépendante du lot « Ce que vous facturez » (<code>docs/lot-ce-que-vous-facturez.md</code>, sur la branche <code>claude/relaxed-noether-61oz7k</code>) : un artisan qui répond « Des ventes de biens » garde un choix que la loi a déjà tranché pour lui, et son relevé compterait la TVA d'une vente au paiement.</p>
+<h2 id="ce-qui-est-vrai-ce-qui-est-inventé">Ce qui est vrai, ce qui est inventé</h2>
+<p>L'écran est le vrai « Mon entreprise » du compte de démonstration, figé par <code>appli/scripts/tva-d-une-vente/figer.mjs</code> sur le code du lot « Ce que vous facturez » : sa carte « Vous facturez » est codée sur la branche, <strong>pas encore dans son appli</strong>. « Vous facturez » y est touché à l'écran (« Des ventes de biens », puis « Les deux »), puis rendu à « Des prestations ». Rien d'inventé : ni nom ni montant ajouté. Seuls changent :</p>
+<ul>
+<li><strong>A</strong> : « Je reverse ma TVA aux impôts » garde une seule ligne, cochée, qui ne se change pas : « Le mois de la facture », et dessous « Ou celui de l'acompte, s'il est payé avant ». La plage dorée qui compare les deux régimes et la phrase du comptable partent : il n'y a plus de choix ;</li>
+<li><strong>B</strong> : la question part entière ;</li>
+<li><strong>Les deux</strong> : les mêmes lignes, le titre devient « Je reverse la TVA de mes prestations ».</li>
+</ul>
+<p>Refaire la planche : <code>bash appli/scripts/tva-d-une-vente/fabriquer.sh &lt;dossier&gt;</code>, le serveur sur le code du lot.</p>
+<h2 id="ce-que-le-choix-changera-dans-le-code">Ce que le choix changera dans le code</h2>
+<p>Pour la session qui codera, une fois son choix fait :</p>
+<ul>
+<li>une règle pure dans <code>src/lib/</code> : le mois où la TVA d'une facture est due suit sa catégorie, figée à l'émission (<code>categorieOperations</code>, migration 0262 du lot) : une vente de biens, le mois de la facture ou de l'acompte encaissé avant ; des prestations ou les deux, le réglage ;</li>
+<li>le relevé, la plage dorée et le dossier comptable la lisent, au lieu du seul réglage ;</li>
+<li>l'écran : A, <code>ExigibiliteTva</code> reçoit la réponse de « Vous facturez » et ne montre qu'une ligne ; B, il n'est pas monté ; « Les deux », son titre.</li>
+</ul>
+<h2 id="les-contrôles">Les contrôles</h2>
+<ul>
+<li><code>node scripts/planche-figee/parcourir.mjs</code> sur la planche : 12 gestes (les trois variantes de « Des ventes de biens », les deux de « Les deux », chaque rangée de « Vous facturez » et de « Je reverse ma TVA » touchée, les deux étapes), « gestes sans mot ni réponse : 0 », aucune erreur ; chaque état regardé à 390 px. La ligne fixe de A dit sa phrase (vérifié à part : « Une vente : la loi ne laisse pas le choix. »).</li>
+</ul>
+<h2 id="les-chiffres">Les chiffres</h2>
+<ul>
+<li><code>npx tsx scripts/test-assembler-site.ts</code>, <code>test-pages-servies-reprise</code>, <code>test-aucune-fleche</code>, <code>test-nom-cause</code>, <code>test-garde-tirets</code>, <code>test-todo-sans-titre-menteur</code> : 6 verts sur 6.</li>
+<li><code>scripts/garde-tirets.mjs</code> sur chaque fichier écrit (ce document, <code>appli/essais.html</code>, <code>TODO.md</code>, <code>CHANGELOG.md</code>, <code>composer.mjs</code>) : rien refusé.</li>
+</ul>
+<h2 id="ce-que-le-lot-a-supprimé">Ce que le lot a supprimé</h2>
+<p>Rien : une planche ajoute une page à regarder, elle ne compense rien dans le code.</p>
+<h2 id="ce-qui-reste-ouvert-et-qui-le-tranche">Ce qui reste ouvert, et qui le tranche</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Point</th>
+<th>Qui</th>
+</tr></thead><tbody>
+<tr>
+<td>A ou B ; le titre de « Les deux ». A recommandée : il lit quand sa TVA est due, sans choix à faire</td>
+<td>lui</td>
+</tr>
+<tr>
+<td>Une facture « Les deux » porte une vente et des prestations : la catégorie est celle de la facture, pas de chaque ligne, et la planche la compte sur le réglage, comme des prestations. Si ses ventes comptent, une ligne par nature : à voir avec sa comptable</td>
+<td>lui, avec sa comptable</td>
+</tr>
+<tr>
+<td>Un acompte de vente encaissé sans facture d'acompte : le relevé le compterait au mois de la facture finale</td>
+<td>la session qui codera, à vérifier sur le relevé</td>
+</tr>
+</tbody></table></div>
+<h2 id="la-mesure">La mesure</h2>
+<ul>
+<li>trouvé par la revue : 0 (lot de niveau 1, sans revue)</li>
+<li>trouvé par le patron après livraison : 0</li>
+</ul>
+</main>
+</body>
+</html>

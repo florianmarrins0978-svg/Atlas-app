@@ -4,9 +4,12 @@ import {
   categoriesDeLAvoir,
   categoriesDeLaFacture,
   recapParTaux,
+  regrouperParPiece,
   retirerLesAvoirs,
+  surlignageDeLaPiece,
   tauxLisible,
   ventilerParTaux,
+  type CategoriePiece,
 } from "../src/lib/tva-par-taux";
 import { entreesDuReleve } from "../src/lib/exigibilite-tva";
 
@@ -138,6 +141,114 @@ cas("le récapitulatif : du plus fort taux au plus faible, « sans taux » en de
 cas("le taux s'écrit comme il se dit", () => {
   assert.equal(tauxLisible("20.00"), "20 %");
   assert.equal(tauxLisible("5.50"), "5,5 %");
+});
+
+// ─── UNE LIGNE PAR FACTURE — sa planche A du 26 décembre 2026 ────────────────
+//
+// *« c'est hyper brouillon »* : la facture de Roux, payée en trois fois sur
+// deux taux, prenait six rangées. Ses chiffres sont ceux du cas posé pour la
+// planche (`appli/scripts/tva-collectee-par-facture/poser-le-cas.mjs`) : 400 €
+// à 20 % et 563,03 € à 5,5 %, 1 074 € TTC, 110,97 € de TVA.
+const terrasse: CategoriePiece[] = [
+  { taux: "20.00", ht: "400.00", tva: "80.00" },
+  { taux: "5.50", ht: "563.03", tva: "30.97" },
+];
+const reglement = (date: string, ttc: string, tva: string, numero = "F2026-000003") => ({
+  factureId: `id-${numero}`,
+  numeroCommercial: numero,
+  motif: "paiement" as const,
+  dateEmission: date,
+  totalTtc: ttc,
+  totalTva: tva,
+});
+// La TVA de chaque règlement comme `entreesDuReleve` la compte : au prorata
+// du TTC, et le dernier porte le reliquat.
+const roux = [reglement("2026-12-23", "44.65", "4.61"), reglement("2026-12-23", "500.00", "51.66"), reglement("2026-12-21", "529.35", "54.70")];
+
+cas("une facture payée en trois fois fait UNE pièce, au total de ses règlements", () => {
+  const pieces = regrouperParPiece(roux, () => terrasse);
+  assert.equal(pieces.length, 1);
+  assert.equal(pieces[0]!.lignes.length, 3);
+  assert.equal(pieces[0]!.totalTtc, "1074.00");
+  assert.equal(pieces[0]!.totalTva, "110.97");
+  // Ses jours, du premier au dernier règlement, quel que soit l'ordre du relevé.
+  assert.deepEqual([pieces[0]!.premierJour, pieces[0]!.dernierJour], ["2026-12-21", "2026-12-23"]);
+});
+
+cas("soldée dans la période, la pièce retombe au centime sur les taux que la facture imprime", () => {
+  const [piece] = regrouperParPiece(roux, () => terrasse);
+  assert.deepEqual(piece!.parts, [
+    { taux: "20.00", tva: "80.00", ttc: "480.00" },
+    { taux: "5.50", tva: "30.97", ttc: "594.00" },
+  ]);
+});
+
+cas("les parts d'une pièce font toujours son total, au centime", () => {
+  const [piece] = regrouperParPiece(roux.slice(0, 2), () => terrasse);
+  assert.equal(somme(piece!.parts.map((p) => p.ttc)), piece!.totalTtc);
+  assert.equal(somme(piece!.parts.map((p) => p.tva)), piece!.totalTva);
+});
+
+cas("chaque ligne pèse son propre montant : un petit écart ne compte pas comme la facture entière", () => {
+  // Un règlement de 100 € au taux plein, et un écart de 10 € tout à 5,5 %.
+  const lignes = [reglement("2026-12-20", "100.00", "16.67"), { ...reglement("2026-12-20", "10.55", "0.55"), motif: "emission" as const }];
+  const cats = (l: (typeof lignes)[number]): CategoriePiece[] =>
+    l.motif === "emission" ? [{ taux: "5.50", ht: "10.00", tva: "0.55" }] : [{ taux: "20.00", ht: "500.00", tva: "100.00" }];
+  const [piece] = regrouperParPiece(lignes, cats);
+  assert.deepEqual(piece!.parts, [
+    { taux: "20.00", tva: "16.67", ttc: "100.00" },
+    { taux: "5.50", tva: "0.55", ttc: "10.55" },
+  ]);
+});
+
+cas("un avoir, un acompte sur devis et une autre facture restent des pièces à part, dans l'ordre du relevé", () => {
+  const lignes = [
+    reglement("2026-12-17", "479.00", "70.00", "F2026-000002"),
+    { ...reglement("2026-12-16", "-110.00", "-10.00", "A2026-000001"), motif: "avoir" as const },
+    { factureId: null, numeroCommercial: "D2026-000004", motif: "acompte" as const, dateEmission: "2026-12-15", totalTtc: "120.00", totalTva: "20.00" },
+    { factureId: null, numeroCommercial: "D2026-000004", motif: "acompte" as const, dateEmission: "2026-12-10", totalTtc: "120.00", totalTva: "20.00" },
+    reglement("2026-12-09", "300.00", "35.00", "F2026-000002"),
+  ];
+  const cats = (l: (typeof lignes)[number]): CategoriePiece[] =>
+    l.motif === "avoir" ? [{ taux: "10.00", ht: "100.00", tva: "10.00" }] : [{ taux: "20.00", ht: "100.00", tva: "20.00" }];
+  const pieces = regrouperParPiece(lignes, cats);
+  assert.deepEqual(
+    pieces.map((p) => [p.lignes[0].numeroCommercial, p.lignes.length]),
+    [["F2026-000002", 2], ["A2026-000001", 1], ["D2026-000004", 2]]
+  );
+  // Trois clés distinctes : l'écran les prend pour ses rangées.
+  assert.deepEqual(pieces.map((p) => p.cle), ["facture|id-F2026-000002", "avoir|A2026-000001", "acompte|D2026-000004"]);
+  // L'avoir compte en moins, à SON taux : un poids négatif ne le rend pas « non noté ».
+  assert.deepEqual(pieces[1]!.parts, [{ taux: "10.00", tva: "-10.00", ttc: "-110.00" }]);
+});
+
+cas("une ligne sans taux lisible reste « non noté », à côté des taux des autres", () => {
+  const lignes = [reglement("2026-12-20", "120.00", "20.00"), reglement("2026-12-19", "60.00", "10.00")];
+  const [piece] = regrouperParPiece(lignes, (l) => (l.totalTtc === "60.00" ? [] : [{ taux: "20.00", ht: "100.00", tva: "20.00" }]));
+  assert.deepEqual(piece!.parts, [
+    { taux: "20.00", tva: "20.00", ttc: "120.00" },
+    { taux: null, tva: "10.00", ttc: "60.00" },
+  ]);
+});
+
+cas("soldée : la facture surligne ses lignes de TVA et son total, sans note", () => {
+  const [piece] = regrouperParPiece(roux, () => terrasse);
+  assert.deepEqual(surlignageDeLaPiece(piece!, "1074.00", "Encaissé en décembre"), {
+    libelles: ["TVA 20 %", "TVA 5,5 %", "Total TTC", "Total à payer"],
+    note: null,
+  });
+});
+
+cas("payée en partie : ses lignes de TVA seules, et la note dit ce qui est entré sur quoi", () => {
+  const [piece] = regrouperParPiece(roux.slice(2), () => terrasse);
+  const s = surlignageDeLaPiece(piece!, "1074.00", "Encaissé en décembre");
+  assert.deepEqual(s.libelles, ["TVA 20 %", "TVA 5,5 %"]);
+  assert.equal(s.note?.replace(/[\s\u00a0\u202f]/g, " "), "Encaissé en décembre : 529,35 € sur 1 074,00 €");
+});
+
+cas("une part sans TVA (autoliquidée) ne cherche pas de rangée que le papier n'imprime pas", () => {
+  const [piece] = regrouperParPiece([reglement("2026-12-20", "500.00", "0.00")], () => [{ taux: "20.00", ht: "500.00", tva: "0.00" }]);
+  assert.deepEqual(surlignageDeLaPiece(piece!, "500.00", "Encaissé en décembre").libelles, ["Total TTC", "Total à payer"]);
 });
 
 console.log(`\n✅ ${n} cas : la TVA par taux retombe toujours sur le relevé.`);

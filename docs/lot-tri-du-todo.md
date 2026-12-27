@@ -49,14 +49,13 @@ l'annexe.
    décembre, sans trace que tu l'as fait. **Retirés sur ton « Oui » du
    26 décembre.** Tes 40 phrases qui n'étaient écrites nulle part ailleurs
    sont recopiées en dernière annexe.
-2. **Un geste, avant de supprimer l'ancienne icône grise de ton écran
-   d'accueil** : l'ouvrir, et envoyer la note dictée qu'elle garderait encore
-   (sur iPhone, chaque icône a sa propre mémoire). Retrouvé par la
-   contre-vérification dans l'entrée du 6 décembre, que le tri avait retirée.
-3. **Le code SMS à l'acceptation d'un devis** : écarté parce que tu n'avais
-   aucun fournisseur d'envoi, *« à rouvrir seulement si un fournisseur est un
-   jour souscrit »*. Brevo l'est depuis le 14 septembre
-   (`src/server/courriel/index.ts:8`) : veux-tu qu'on en reparle ?
+2. ~~**Un geste, avant de supprimer l'ancienne icône grise**~~ : **sans objet**,
+   ta réponse du 26 décembre : *« il n'y a pas d'icône grise sur mon écran
+   d'accueil »*, et tu n'as pas dicté sans réseau dans une vieille icône.
+   L'entrée de `TODO.md` est retirée ; son autre point, la clé Scaleway,
+   reste dans `docs/A-FAIRE.md` §20.
+3. ~~**Le code SMS à l'acceptation d'un devis**~~ : **tranché le 26 décembre,
+   pas de code SMS** (`docs/QUESTIONS.md` §38).
 4. ~~**La poussée sur `main`**~~ : ce lot ne touche que `TODO.md`,
    `CHANGELOG.md` et ce document (niveau 1, « rien qui s'exécute ») ; **sur
    `main` sur ton « Oui » du 26 décembre.**

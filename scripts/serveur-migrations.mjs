@@ -28,38 +28,17 @@ import { spawn } from "node:child_process";
 import path from "node:path";
 import pg from "pg";
 import { amorcerAvant, amorcerApres } from "./_amorcer-base.mjs";
+import { attendreLaBase } from "./_attendre-base.mjs";
 
 const RACINE = path.join(import.meta.dirname, "..");
 const PORT = Number(process.env.PORT ?? 8080);
 
-// Juste après le démarrage d'une instance, le réseau privé peut refuser
-// quelques secondes : la doc de Scaleway le dit (« transient connection
-// errors ») et recommande de réessayer. On attend donc que la base réponde
-// avant de jouer quoi que ce soit, plutôt que de faire échouer un déploiement
-// sur un hoquet du réseau.
+// L'attente de la base (`_attendre-base.mjs`) se règle par l'environnement
+// pour les contrôles.
 const ESSAIS_CONNEXION = Number(process.env.MIGRATEUR_ESSAIS ?? 10);
 const PAUSE_MS = Number(process.env.MIGRATEUR_PAUSE_MS ?? 3000);
 
 let enCours = false;
-
-async function attendreLaBase(url) {
-  let derniere = null;
-  for (let essai = 1; essai <= ESSAIS_CONNEXION; essai++) {
-    const client = new pg.Client({ connectionString: url, connectionTimeoutMillis: 5000 });
-    try {
-      await client.connect();
-      await client.query("SELECT 1");
-      await client.end();
-      return { ok: true, essais: essai };
-    } catch (err) {
-      derniere = err;
-      await client.end().catch((e) => console.error(`Fermeture du client : ${e?.message}`));
-      console.error(`Base injoignable (essai ${essai}/${ESSAIS_CONNEXION}) : ${err?.code ?? err?.message}`);
-      if (essai < ESSAIS_CONNEXION) await new Promise((r) => setTimeout(r, PAUSE_MS));
-    }
-  }
-  return { ok: false, code: derniere?.code ?? "inconnu" };
-}
 
 async function avecUnClient(url, geste) {
   const client = new pg.Client({ connectionString: url });
@@ -127,7 +106,7 @@ const serveur = http.createServer(async (req, res) => {
     // Une erreur de l'amorçage (un droit que la console n'a pas donné) se
     // journalise ici, et la réponse ne dit que le code SQL : jamais le texte,
     // qui part dans un journal public.
-    const base = await attendreLaBase(url);
+    const base = await attendreLaBase(url, { essais: ESSAIS_CONNEXION, pauseMs: PAUSE_MS });
     if (!base.ok) return repondre(res, 503, { ok: false, erreur: `base injoignable après ${ESSAIS_CONNEXION} essais (${base.code})` });
     // L'amorçage (`_amorcer-base.mjs`) encadre le runner : avant, il refuse un
     // `atlas_app` qui traverse la RLS et pose les droits par défaut ; après,

@@ -97,10 +97,10 @@ import { avecCivilite, type CiviliteChoisie, type CiviliteClient } from "../../l
 import {
   categoriesDeLAvoir,
   categoriesDeLaFacture,
+  regrouperParPiece,
   retirerLesAvoirs,
-  ventilerParTaux,
   type CategoriePiece,
-  type PartDuTaux,
+  type PieceRegroupee,
 } from "../../lib/tva-par-taux";
 
 // Fin de chantier, facture et TVA — docs/AGENT.md §2.3.
@@ -3083,34 +3083,36 @@ function ceQueLeReleveLit(ctx: Ctx) {
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, lireFacturesEtAcomptes);
 }
 
-/** Une ligne du relevé, et ses parts par taux. */
-export type LigneReleveParTaux = LigneReleveTva & { parts: PartDuTaux[] };
+/**
+ * Une pièce de la page « TVA collectée » : une facture, un avoir ou un acompte,
+ * ses lignes du relevé additionnées (`regrouperParPiece`). `ttcDeLaFacture` :
+ * le total que la facture imprime, pour dire si la pièce la compte entière ;
+ * `null` pour un avoir ou un acompte, qui ne s'ouvrent pas sur la facture.
+ */
+export type PieceDuReleve = PieceRegroupee<LigneReleveTva> & { ttcDeLaFacture: string | null };
 
 /**
- * Le relevé de la période, chaque ligne découpée par taux — la page
- * « TVA collectée » (`termines/tva/collectee`), sa planche du 25 septembre 2026.
+ * Les pièces du relevé, une par facture, découpées par taux — la page
+ * « TVA collectée » (`termines/tva/collectee`) et la liste « Vos factures » de
+ * Ma TVA, ses planches du 25 septembre et du 26 décembre 2026 (la A : une
+ * ligne par facture).
  *
- * **Le relevé reste celui de `releveTvaCollectee`**, lu tel quel : les parts ne
- * font que répartir chaque ligne entre les taux de sa pièce
- * (`src/lib/tva-par-taux.ts`), et retombent au centime sur elle. Le total de
- * cette page est donc, par construction, celui de Ma TVA.
+ * **Le relevé est celui que `tvaDeLaPeriode` a lu**, pris tel quel : les
+ * pièces ne font que regrouper ses lignes et les répartir entre les taux de la
+ * pièce (`src/lib/tva-par-taux.ts`), au centime. Leur total est donc, par
+ * construction, celui de Ma TVA, et le relevé ne se lit pas deux fois.
  *
  * Les taux se lisent sur les LIGNES de la facture et de ses avoirs : le
  * `tauxTva` de la ligne du relevé est la moyenne de la facture entière, et sur
  * une facture qui mêle 10 % et 20 % ce n'est pas un taux.
  */
-export async function releveTvaCollecteeParTaux(
-  ctx: Ctx,
-  debut: string,
-  fin: string
-): Promise<{ releve: ReleveTva; lignes: LigneReleveParTaux[] }> {
-  const releve = await releveTvaCollectee(ctx, debut, fin);
+export async function piecesDuReleve(ctx: Ctx, releve: ReleveTva): Promise<PieceDuReleve[]> {
   const ids = [...new Set(releve.lignes.flatMap((l) => (l.factureId === null ? [] : [l.factureId])))];
 
-  const { pieces, avoirsLus } = await withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
+  const { pieces, ttc, avoirsLus } = await withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
     const [pieces, lignes, avoirsLus] = await Promise.all([
       tx
-        .select({ id: factures.id, tauxTva: factures.tauxTva, reductionPourcent: factures.reductionPourcent })
+        .select({ id: factures.id, tauxTva: factures.tauxTva, reductionPourcent: factures.reductionPourcent, totalTtc: factures.totalTtc })
         .from(factures)
         .where(inArray(factures.id, ids)),
       tx
@@ -3133,6 +3135,7 @@ export async function releveTvaCollecteeParTaux(
       pieces: new Map(
         pieces.map((f) => [f.id, categoriesDeLaFacture(lignesPar.get(f.id) ?? [], f.tauxTva, f.reductionPourcent)])
       ),
+      ttc: new Map(pieces.map((f) => [f.id, f.totalTtc])),
       avoirsLus,
     };
   });
@@ -3144,25 +3147,34 @@ export async function releveTvaCollecteeParTaux(
     avoirsPar.set(a.factureId, liste);
   }
 
-  return {
-    releve,
-    lignes: releve.lignes.map((l) => {
-      // Un acompte se répartit sur ce qu'il a figé le jour reçu, taux par taux.
-      if (l.figees) return { ...l, parts: ventilerParTaux({ tva: l.totalTva, ttc: l.totalTtc }, l.figees) };
-      if (l.factureId === null) throw new Error(`La ligne ${l.numeroCommercial} n'a ni facture ni parts figées.`);
-      const desAvoirs = avoirsPar.get(l.factureId) ?? [];
-      // Aux débits, une ligne d'avoir se répartit sur les taux de L'AVOIR ; aux
-      // encaissements, un règlement sur ce que la facture vaut après ses avoirs,
-      // comme `entreesDuReleve` le compte.
-      const categories =
-        l.motif === "avoir"
-          ? (desAvoirs.find((a) => a.numero === l.numeroCommercial)?.categories ?? [])
-          : l.motif === "paiement"
-            ? retirerLesAvoirs(pieces.get(l.factureId) ?? [], desAvoirs.map((a) => a.categories))
-            : (pieces.get(l.factureId) ?? []);
-      return { ...l, parts: ventilerParTaux({ tva: l.totalTva, ttc: l.totalTtc }, categories) };
-    }),
+  // Une pièce que le relevé annonce et que la lecture ne rend pas : le relevé
+  // et la base se contredisent. Elle se dit, au lieu de passer pour « non
+  // noté » ou de surligner au hasard.
+  const lue = <T>(valeur: T | undefined, quoi: string): T => {
+    if (valeur === undefined) throw new Error(`${quoi} manque à la lecture de ses taux.`);
+    return valeur;
   };
+
+  const categoriesDe = (l: LigneReleveTva): readonly CategoriePiece[] => {
+    // Un acompte se répartit sur ce qu'il a figé le jour reçu, taux par taux.
+    if (l.figees) return l.figees;
+    if (l.factureId === null) throw new Error(`La ligne ${l.numeroCommercial} n'a ni facture ni parts figées.`);
+    // Une facture sans avoir n'en a aucun : la liste vide est sa réponse.
+    const desAvoirs = avoirsPar.get(l.factureId) ?? [];
+    // Aux débits, une ligne d'avoir se répartit sur les taux de L'AVOIR ; aux
+    // encaissements, un règlement sur ce que la facture vaut après ses avoirs,
+    // comme `entreesDuReleve` le compte.
+    if (l.motif === "avoir") return lue(desAvoirs.find((a) => a.numero === l.numeroCommercial), `L'avoir ${l.numeroCommercial}`).categories;
+    const facture = lue(pieces.get(l.factureId), `La facture ${l.numeroCommercial}`);
+    if (l.motif === "paiement") return retirerLesAvoirs(facture, desAvoirs.map((a) => a.categories));
+    return facture;
+  };
+
+  return regrouperParPiece(releve.lignes, categoriesDe).map((p) => {
+    const [premiere] = p.lignes;
+    if (premiere.factureId === null || premiere.motif === "avoir") return { ...p, ttcDeLaFacture: null };
+    return { ...p, ttcDeLaFacture: lue(ttc.get(premiere.factureId), `La facture ${premiere.numeroCommercial}`) };
+  });
 }
 
 /** Ce que les factures déjà lues donnent, sous un régime donné. */

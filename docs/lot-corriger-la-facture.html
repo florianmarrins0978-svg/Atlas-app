@@ -136,7 +136,7 @@
 </tr>
 <tr>
 <td>suites navigateur du devis qui touchent la croix ou « Retirer »</td>
-<td><code>comm -12 &lt;(git grep -l "devis-complet" -- 'scripts/<em>-e2e.ts' | sort) &lt;(git grep -lE "croix-ligne|\"Retirer|'Retirer|/Retirer" -- 'scripts/</em>-e2e.ts' | sort)</code></td>
+<td><code>comm -12 &lt;(git grep -l "devis-complet" -- 'scripts/*-e2e.ts' | sort) &lt;(git grep -lE "croix-ligne|\"Retirer|'Retirer|/Retirer" -- 'scripts/*-e2e.ts' | sort)</code></td>
 <td>9, plus <code>test-retirer-sans-casser-le-lien-e2e</code> (qui ouvre le devis complet et retire)</td>
 </tr>
 <tr>

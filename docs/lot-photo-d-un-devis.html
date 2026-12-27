@@ -178,7 +178,7 @@
 </tr>
 <tr>
 <td>lectures d'un texte de moyens de paiement</td>
-<td><code>git grep -nE "virement" -- 'src/lib/<em>.ts' 'src/server/</em>.ts'</code>, puis lecture</td>
+<td><code>git grep -nE "virement" -- 'src/lib/*.ts' 'src/server/*.ts'</code>, puis lecture</td>
 <td>1 : <code>modalites-paiement.ts:106</code> ; les autres lignes sont des libellés ou la banque</td>
 </tr>
 <tr>
@@ -193,7 +193,7 @@
 </tr>
 <tr>
 <td>détections de la franchise hors de <code>franchise-tva.ts</code></td>
-<td><code>git grep -nE "293" -- 'src/<em>.ts' 'src/</em>.tsx'</code>, puis lecture</td>
+<td><code>git grep -nE "293" -- 'src/*.ts' 'src/*.tsx'</code>, puis lecture</td>
 <td>0 : les autres lignes sont des textes d'aide et la phrase elle-même</td>
 </tr>
 <tr>
@@ -233,7 +233,7 @@
 </tr>
 <tr>
 <td>copies de <code>normalize("NFD")</code> dans <code>src/lib</code></td>
-<td><code>git grep -c 'normalize("NFD")' -- 'src/lib/<em>.ts' 'src/lib/</em><em>/</em>.ts'</code></td>
+<td><code>git grep -c 'normalize("NFD")' -- 'src/lib/*.ts' 'src/lib/**/*.ts'</code></td>
 <td>39 fichiers, comme avant le lot : la photo reprend <code>normaliserPourRecherche</code></td>
 </tr>
 <tr>
@@ -281,7 +281,7 @@
 </tr></thead><tbody>
 <tr>
 <td><code>moyenAccepteLu</code> range un texte dans l'un de ses trois choix, ou dans aucun (<code>src/lib/modalites-paiement.ts:100</code>) ; un autre moyen (carte, prélèvement…) dans le texte donne aucun, pour ne pas lui retirer en silence ce qu'il accepte</td>
-<td>une autre lecture d'un texte de moyens : <code>git grep -nE "virement" -- 'src/lib/<em>.ts' 'src/server/</em>.ts'</code> : aucune</td>
+<td>une autre lecture d'un texte de moyens : <code>git grep -nE "virement" -- 'src/lib/*.ts' 'src/server/*.ts'</code> : aucune</td>
 <td><code>git grep -n "moyenAccepteLu(" -- src scripts</code> : 6</td>
 <td><code>npx tsx scripts/test-modalites-paiement.ts</code> : rouge avant (la fonction n'existait pas), 0 échec après, 14 textes et les 3 valeurs</td>
 </tr>
@@ -311,13 +311,13 @@
 </tr>
 <tr>
 <td><code>citeLaFranchise</code> reconnaît la franchise (<code>src/lib/franchise-tva.ts:43</code>), confrontée aux deux phrases que Cause imprime ; l'import des pièces l'emploie au lieu de « 293 B » seul (<code>src/lib/import-pieces.ts:689</code>)</td>
-<td><code>git grep -nE "293" -- 'src/<em>.ts' 'src/</em>.tsx'</code> : aucune autre détection</td>
+<td><code>git grep -nE "293" -- 'src/*.ts' 'src/*.tsx'</code> : aucune autre détection</td>
 <td><code>git grep -lE "(lib/|\./|\.\./)import-pieces\"" -- src</code> : 10, dont l'écran <code>/clients/importer</code></td>
 <td><code>npx tsx scripts/test-mention-franchise.ts</code> et <code>npx tsx scripts/test-import-pieces.ts</code> : rouges avant (un cas de 2027), verts après ; <code>test-importer-pieces-e2e</code> : vert, dans les 16</td>
 </tr>
 <tr>
 <td><code>normaliserPourRecherche</code> reprise pour retirer les accents, au lieu d'une quarantième copie (<code>modalites-paiement.ts:103</code>)</td>
-<td><code>git grep -c 'normalize("NFD")' -- 'src/lib/<em>.ts' 'src/lib/</em><em>/</em>.ts'</code> : 39 fichiers, déjà relevés (<code>docs/doublons-et-rustines.md</code>, « Textes et imports »)</td>
+<td><code>git grep -c 'normalize("NFD")' -- 'src/lib/*.ts' 'src/lib/**/*.ts'</code> : 39 fichiers, déjà relevés (<code>docs/doublons-et-rustines.md</code>, « Textes et imports »)</td>
 <td><code>git grep -lE "(lib/|\./|\.\./)recherche-client\"" -- src</code> : 15</td>
 <td><code>recherche-client.ts</code> n'est pas touchée ; les 24 suites rejouées sur le code final, vertes</td>
 </tr>
@@ -337,7 +337,7 @@
 <td>trois imports morts retirés de <code>src/server/pdf/document-commun.ts</code></td>
 <td><code>npx eslint src</code> : 0 import inutilisé restant</td>
 <td><code>git grep -l 'pdf/document-commun' -- src scripts</code> : 19 ; 112 points d'entrée</td>
-<td><code>npx tsc --noEmit</code> : 0 erreur ; les suites PDF (<code>ls scripts/test-<em>pdf</em>.ts</code>) dans les 141 : vertes ; <code>test-visionneuse-pdf-e2e</code>, <code>test-envoyer-en-pdf-e2e</code> : verts, dans les 16</td>
+<td><code>npx tsc --noEmit</code> : 0 erreur ; les suites PDF (<code>ls scripts/test-*pdf*.ts</code>) dans les 141 : vertes ; <code>test-visionneuse-pdf-e2e</code>, <code>test-envoyer-en-pdf-e2e</code> : verts, dans les 16</td>
 </tr>
 <tr>
 <td><code>fondClair</code> (<code>src/lib/allure-documents.ts:352</code>) sort d'<code>encreSurFond</code> (<code>:338</code>), puis se mesure au contraste des chartes : le fond où l'encre sombre se lit mieux que la claire. L'ancienne luminosité pesée à part (0,299, 0,587, 0,114, seuil 150) est retirée</td>
@@ -365,7 +365,7 @@
 </tr>
 <tr>
 <td>l'écran de l'allure ne promet plus « Émetteur » : l'aide de l'accent dit « Les intitulés « Client » et « Lieu des travaux », et la remise quand il y en a une. » (<code>src/app/reglages/documents/allure/AllureClient.tsx:549</code>), l'aperçu « CLIENT et LIEU DES TRAVAUX » (<code>src/app/reglages/documents/pieces.tsx:431</code>), aux mêmes places ; deux commentaires suivent (<code>document-commun.ts:102</code>, <code>eprouver-photo-du-devis.mts:175</code>)</td>
-<td>un autre texte qui promet « Émetteur » : <code>git grep -n -i "émetteur" -- 'src/<em>.tsx' 'src/</em>.ts'</code> : 4 lignes, trois commentaires du devis et « vos documents n'ont pas d'émetteur » (<code>IdentiteClient.tsx:359</code>), qui parle du nom de l'entreprise, juste</td>
+<td>un autre texte qui promet « Émetteur » : <code>git grep -n -i "émetteur" -- 'src/*.tsx' 'src/*.ts'</code> : 4 lignes, trois commentaires du devis et « vos documents n'ont pas d'émetteur » (<code>IdentiteClient.tsx:359</code>), qui parle du nom de l'entreprise, juste</td>
 <td><code>git grep -n "CLIENT et LIEU|Lieu des travaux »" -- src</code> : 3 lignes, l'aide et l'aperçu ; l'écran <code>/reglages/documents/allure</code></td>
 <td>les 9 suites navigateur qui ouvrent <code>/reglages/documents</code> (<code>npm run test:e2e -- --seulement "…"</code>) : « 9/9 suites réussies » ; l'écran regardé avec <code>npm run voir -- /reglages/documents/allure --large</code> : les deux phrases à leur place</td>
 </tr>

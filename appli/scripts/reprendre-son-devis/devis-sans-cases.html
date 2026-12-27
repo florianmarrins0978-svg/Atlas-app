@@ -1,0 +1,57 @@
+<!doctype html>
+<!-- Un AUTRE devis inventé pour la planche « Reprendre son devis » : sa règle
+     (sa demande du 26 décembre 2026, « si un autre devis arrive avec une
+     phrase en couleur à un autre endroit, il faut qu'il puisse la capter et la
+     remettre »). Ici, pas de tableau en cases : des lignes à filets, le logo à
+     gauche, une phrase en bleu sous le logo, en haut, et une seconde en bas. La lecture ne propose
+     donc pas de reprendre un tableau. Tout est à Atelier Démo, chiffres
+     inventés. -->
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<style>
+  @font-face { font-family: "Lora"; font-style: italic; src: url("../../polices/lora-400.woff2") format("woff2"); }
+  html, body { margin: 0; background: #fff; }
+  .page { width: 595px; height: 842px; position: relative; font-family: Georgia, "Times New Roman", serif; color: #222; }
+  .logo { position: absolute; left: 36px; top: 28px; width: 150px; }
+  .phrase { position: absolute; left: 40px; top: 128px; font: italic 13px Georgia, "Times New Roman", serif; color: #2456a6; }
+  .phrase.bas { left: 0; right: 0; top: 768px; text-align: center; font: bold 12px Georgia, "Times New Roman", serif; }
+  .emetteur { position: absolute; left: 40px; top: 160px; font-size: 8.5px; line-height: 1.6; color: #444; }
+  .titre { position: absolute; right: 40px; top: 44px; text-align: right; font-size: 22px; letter-spacing: 3px; color: #2456a6; }
+  .titre small { display: block; font-size: 8.5px; letter-spacing: 0; color: #444; margin-top: 6px; line-height: 1.6; }
+  .client { position: absolute; left: 330px; top: 160px; font-size: 8.5px; line-height: 1.6; }
+  .client b { font-size: 9.5px; }
+  table { position: absolute; left: 40px; top: 250px; width: 515px; border-collapse: collapse; font-size: 8px; }
+  th { text-align: left; font-weight: 400; font-size: 7.5px; letter-spacing: 1px; color: #2456a6; border-bottom: 1.2px solid #2456a6; padding: 0 4px 5px; }
+  td { padding: 6px 4px; border-bottom: .6px solid #cfd6e3; }
+  .n { text-align: right; }
+  .totaux { position: absolute; right: 40px; top: 470px; width: 200px; font-size: 8.5px; line-height: 2; }
+  .totaux div { display: flex; justify-content: space-between; }
+  .totaux .ttc { border-top: 1.2px solid #2456a6; font-size: 11px; color: #2456a6; }
+  .pied { position: absolute; left: 0; right: 0; top: 790px; text-align: center; font-size: 7px; color: #666; line-height: 1.5; }
+</style>
+</head>
+<body>
+<div class="page">
+  <img class="logo" src="../logo-a-sa-place/logo-demo.svg" alt="">
+  <div class="phrase">Des jardins qui durent, saison après saison</div>
+  <div class="emetteur">10 rue des Artisans<br>44000 Nantes<br>02 00 00 00 00</div>
+  <div class="titre">DEVIS<small>N° D2026-118<br>Le 14 novembre 2026</small></div>
+  <div class="client"><b>M. Bernard</b><br>3 chemin du Moulin<br>44300 Nantes</div>
+  <table>
+    <tr><th>DÉSIGNATION</th><th class="n">QTÉ</th><th class="n">PRIX UNIT. HT</th><th class="n">TOTAL HT</th></tr>
+    <tr><td>Taille de la haie de charmes, 40 m</td><td class="n">1</td><td class="n">420,00 €</td><td class="n">420,00 €</td></tr>
+    <tr><td>Évacuation des déchets verts</td><td class="n">1</td><td class="n">90,00 €</td><td class="n">90,00 €</td></tr>
+    <tr><td>Paillage des massifs</td><td class="n">12 m²</td><td class="n">8,50 €</td><td class="n">102,00 €</td></tr>
+    <tr><td>Plantation de trois érables du Japon</td><td class="n">3</td><td class="n">85,00 €</td><td class="n">255,00 €</td></tr>
+  </table>
+  <div class="totaux">
+    <div><span>Total HT</span><span>867,00 €</span></div>
+    <div><span>TVA 20 %</span><span>173,40 €</span></div>
+    <div class="ttc"><span>Total TTC</span><span>1 040,40 €</span></div>
+  </div>
+  <div class="phrase bas"><span>Merci de votre confiance</span></div>
+  <div class="pied">Atelier Démo, 10 rue des Artisans, 44000 Nantes. SIRET 123 456 789 00012.</div>
+</div>
+</body>
+</html>
