@@ -164,78 +164,120 @@
 </tr>
 </tbody></table></div>
 <h2 id="ce-que-chaque-modification-peut-casser-ailleurs">Ce que chaque modification peut casser ailleurs</h2>
-<ul>
-<li><strong><code>appli/essais.html</code></strong> : une entrée de plus en tête de « Vendre Atlas ». Suites qui le lisent : <code>test-assembler-site.ts</code>, <code>test-pages-servies-reprise.ts</code>, <code>test-garde-tirets.ts</code> (<code>grep -l essais.html scripts/*.ts</code>) : vertes.</li>
-<li><strong>Le site en ligne</strong> (<code>cause-2-visite.html</code>) : rien ne change, la page n'est ni dans <code>assembler-site.mjs</code> ni dans sa navigation.</li>
-<li><strong><code>appli/scripts/pour-votre-comptable/capturer.mts</code></strong> : compilé par <code>tsconfig.json</code> (<code>**/*.mts</code>) ; <code>npx tsc --noEmit</code> sans erreur. Il n'écrit que dans la base d'essai et la vide d'abord (<code>nettoyerBase</code>) ; son dossier temporaire se supprime à la fin.</li>
-<li><strong><code>src/</code></strong> : rien.</li>
-</ul>
+<div class="tablewrap"><table><thead><tr>
+<th>Modification</th>
+<th>Le même défaut ailleurs</th>
+<th>Qui emploie ce qui a été touché</th>
+<th>Ce qui y a été joué (la suite, ou « pas vérifié »)</th>
+</tr></thead><tbody>
+<tr>
+<td>La planche <code>appli/vente/pour-votre-comptable.html</code>, neuve</td>
+<td>les affirmations relues une à une contre le code (<code>grep -n</code> sur chaque source citée dans l'en-tête de la page, lignes 40 à 75)</td>
+<td><code>grep -rln "pour-votre-comptable" appli/ scripts/</code>, hors la page et son script : <code>appli/essais.html</code> (et le cache local du détecteur, hors dépôt) ; ni <code>assembler-site.mjs</code> ni <code>cause-2-visite.html</code></td>
+<td><code>regarder.cjs</code> (390 et 1280 px) et <code>toucher.cjs</code> : aucune erreur, 14 liens, 0 mort ; <code>npx tsx scripts/test-aucun-tiret.ts</code>, <code>test-aucune-fleche.ts</code>, <code>test-nom-cause.ts</code>, <code>test-toujours-un-retour.ts</code> : verts</td>
+</tr>
+<tr>
+<td>Une entrée dans <code>appli/essais.html</code></td>
+<td><code>grep -c 'pour-votre-comptable' appli/essais.html</code> : 1 entrée, pas de doublon</td>
+<td><code>grep -l essais.html scripts/*.ts</code> : <code>test-assembler-site.ts</code>, <code>test-pages-servies-reprise.ts</code>, <code>test-garde-tirets.ts</code>, <code>test-garde-fusion-main.ts</code></td>
+<td><code>npx tsx scripts/test-assembler-site.ts</code>, <code>test-pages-servies-reprise.ts</code>, <code>test-garde-tirets.ts</code> : verts</td>
+</tr>
+<tr>
+<td>Le script <code>appli/scripts/pour-votre-comptable/capturer.mts</code>, neuf</td>
+<td><code>grep -rn "catch(() =&gt; {})" appli/scripts/pour-votre-comptable/</code> : 0 ; le port vient de <code>BASE</code> (<code>scripts/planche-figee/figer.mjs</code>)</td>
+<td><code>grep -n "mts" tsconfig.json</code> : compilé par <code>tsc</code> ; appelé par personne d'autre</td>
+<td><code>npx tsc --noEmit</code> : aucune erreur ; deux passes sur base vidée, 19 images sur 21 identiques au pixel, les 2 autres corrigées entre les passes</td>
+</tr>
+<tr>
+<td>21 images <code>appli/vente/images/compta-*.jpg</code>, neuves</td>
+<td><code>comm -3</code> entre les images de la page et le dossier : 0 écart</td>
+<td><code>grep -rl "compta-" appli/vente/*.html</code> : la seule page qui les emploie</td>
+<td><code>regarder.cjs</code> : 21 images chargées, aucune 404</td>
+</tr>
+<tr>
+<td><code>.impeccable/config.json</code> : six relevés écartés, pour ce seul fichier</td>
+<td>les mêmes relevés déjà écartés pour <code>cause-2-visite.html</code> et <code>qui-sommes-nous.html</code> (<code>impeccable ignores list</code>)</td>
+<td><code>impeccable ignores list</code> : le détecteur de style seul le lit</td>
+<td><code>impeccable detect appli/vente/pour-votre-comptable.html</code> : aucun relevé ; <code>python3 -c "import json;json.load(open('.impeccable/config.json'))"</code> : le fichier se lit</td>
+</tr>
+<tr>
+<td><code>CHANGELOG.md</code>, <code>TODO.md</code> : une entrée chacun</td>
+<td><code>grep -c "^## 2026-12-27" CHANGELOG.md</code> : 1 en-tête</td>
+<td><code>grep -n "LE SITE DE VENTE, POUR VOTRE COMPTABLE" TODO.md</code> : 1 rubrique</td>
+<td><code>npx tsx scripts/test-todo-sans-titre-menteur.ts</code> : vert</td>
+</tr>
+</tbody></table></div>
 <h2 id="la-revue-indépendante">La revue indépendante</h2>
 <p>Le skill <code>revue-des-oublis</code>, sur le lot avant sa correction. Douze trouvailles, toutes relues dans le code, toutes retenues.</p>
 <div class="tablewrap"><table><thead><tr>
-<th>#</th>
-<th>Trouvaille</th>
-<th>Verdict</th>
+<th>Ce qu'elle a cherché</th>
+<th>Ce qu'elle a trouvé</th>
+<th>Ce que la session en a fait, et ce qu'elle a lu pour le dire</th>
 </tr></thead><tbody>
 <tr>
-<td>1</td>
-<td>Ce qui dépend de la banque n'était pas marqué, et « Sans banque, tout marche déjà » est faux : le Check up, les lignes à justifier et la question du virement viennent des lignes de banque (<code>DossierEnCours.tsx:124</code>)</td>
-<td><strong>corrigé</strong> : chaque passage le dit (« Avec la banque reliée »), la note dit ce qui marche sans elle et ce qui l'attend, et un plan « Sans banque » montre le dossier rempli de tickets et d'un règlement</td>
+<td>Ce qui, dans la page, dépend de la banque : <code>src/app/termines/comptable/DossierEnCours.tsx</code> lu</td>
+<td>« Sans banque, tout marche déjà » est faux : le Check up vient des lignes de banque (<code>DossierEnCours.tsx:124</code>)</td>
+<td><strong>corrigé</strong> : « Avec la banque reliée » sur chaque passage qui en vient, la note réécrite (<code>pour-votre-comptable.html:621</code>), un plan « Sans banque » avec son écran (<code>:624</code>)</td>
 </tr>
 <tr>
-<td>2</td>
-<td>La scène TVA venait d'un autre compte (images <code>nov-*</code>) et contredisait le dossier de la page</td>
-<td><strong>corrigé</strong> : ses deux captures sortent du même compte que le reste ; ses mesures sont refaites (le script imprime la position du montant sur la facture)</td>
+<td>Les images de la scène TVA contre le dossier de la page : <code>grep -n "nov-" appli/vente/pour-votre-comptable.html</code></td>
+<td>elles venaient d'un autre compte et contredisaient les chiffres du dossier</td>
+<td><strong>corrigé</strong> : <code>compta-facture.jpg</code> et <code>compta-tva-avant.jpg</code> du même compte (<code>:1152</code>), la position du montant imprimée par le script (<code>:1137</code>) ; <code>grep -c "nov-"</code> : 0</td>
 </tr>
 <tr>
-<td>3</td>
-<td>« Un toucher le renouvelle » : faux, l'accord se redonne chez la banque (<code>reglages/banque/page.tsx:469</code>)</td>
-<td><strong>corrigé</strong> : « vous redonnez votre accord chez votre banque »</td>
+<td>Le renouvellement de l'accord : <code>src/app/reglages/banque/page.tsx</code> lu</td>
+<td>« Un toucher le renouvelle » est faux, le même bouton repart chez la banque (<code>page.tsx:469</code>)</td>
+<td><strong>corrigé</strong> : « vous redonnez votre accord chez votre banque » (<code>pour-votre-comptable.html:638</code>)</td>
 </tr>
 <tr>
-<td>4</td>
-<td>« À la facture la TVA attend » ne vaut qu'aux encaissements (un réglage), et la facture d'acompte n'existe que pour un client professionnel (<code>facture-d-acompte.ts:42</code>)</td>
-<td><strong>corrigé</strong> : le texte du FEC dit « Ici, TVA sur les encaissements » ; l'acompte dit « Pour un client professionnel, Cause fait sa facture d'acompte », et le jeu d'essai le fait pour la SCI du Moulin</td>
+<td>La TVA de la facture et de l'acompte : <code>src/lib/fec-import.ts</code>, <code>src/lib/facture-d-acompte.ts</code> lus</td>
+<td>« à la facture la TVA attend » ne vaut qu'aux encaissements ; la facture d'acompte est refusée pour un particulier (<code>facture-d-acompte.ts:42</code>)</td>
+<td><strong>corrigé</strong> : « Ici, TVA sur les encaissements » (<code>:753</code>) ; « Pour un client professionnel » (<code>:588</code>), et le jeu d'essai le fait pour la SCI du Moulin</td>
 </tr>
 <tr>
-<td>5</td>
-<td>« À chaque ouverture » : la banque est lue au plus toutes les 30 minutes (<code>lecture.ts:25</code>)</td>
-<td><strong>corrigé</strong></td>
+<td>Le rythme de lecture de la banque : <code>src/server/banque/lecture.ts</code> lu</td>
+<td>lue au plus toutes les 30 minutes (<code>lecture.ts:25</code>), pas « à chaque ouverture »</td>
+<td><strong>corrigé</strong> : « au plus toutes les demi-heures » (<code>pour-votre-comptable.html:642</code>)</td>
 </tr>
 <tr>
-<td>6</td>
-<td>« Une pièce pour chaque ligne » oubliait les lignes justifiées par leur nature</td>
-<td><strong>corrigé</strong> : « ou la raison de son absence : un prêt, une cotisation, un ticket perdu »</td>
+<td>Ce qui justifie une ligne : <code>src/lib/categories-comptables.ts</code> lu</td>
+<td>« une pièce pour chaque ligne » oubliait le prêt et les cotisations, justifiés par leur nature</td>
+<td><strong>corrigé</strong> : « ou la raison de son absence : un prêt, une cotisation, un ticket perdu » (<code>:564</code>)</td>
 </tr>
 <tr>
-<td>7</td>
-<td>L'Excel était annoncé « case par case » alors que des colonnes manquaient</td>
-<td><strong>corrigé</strong> : l'Excel est recopié en entier par un script ; le FEC est dit « extrait » avec ses nombres</td>
+<td>L'Excel de la page contre le .xlsx : <code>openpyxl</code> sur le fichier du dossier</td>
+<td>« case par case », mais des colonnes manquaient</td>
+<td><strong>corrigé</strong> : les quatre feuilles recopiées par script, toutes leurs colonnes (<code>:703</code>) ; le FEC dit « extrait », 6 colonnes sur 18 (<code>:38</code>)</td>
 </tr>
 <tr>
-<td>8</td>
-<td>CHANGELOG, TODO et document de retour manquaient</td>
-<td><strong>corrigé</strong> : ce document, son entrée du 27 décembre, sa rubrique dans <code>TODO.md</code></td>
+<td>La mémoire du dépôt : <code>git status --short CHANGELOG.md TODO.md docs/</code></td>
+<td>ni CHANGELOG, ni TODO, ni document de retour</td>
+<td><strong>corrigé</strong> : <code>CHANGELOG.md:9</code>, <code>TODO.md:5</code>, ce document</td>
 </tr>
 <tr>
-<td>9</td>
-<td>L'acompte et la voie sans banque n'avaient pas d'image</td>
-<td><strong>corrigé</strong> : la facture d'acompte et l'écran « Sans banque » rempli</td>
+<td>Les points de la demande sans image : <code>grep -o 'images/[a-z-]*\.jpg' appli/vente/pour-votre-comptable.html</code></td>
+<td>l'acompte et la voie sans banque n'avaient pas d'image</td>
+<td><strong>corrigé</strong> : <code>compta-facture-acompte.jpg</code> (<code>:599</code>) et <code>compta-sans-banque-rempli.jpg</code> (<code>:625</code>)</td>
 </tr>
 <tr>
-<td>10</td>
-<td>« Vos dépenses » manquait à la navigation</td>
-<td><strong>corrigé</strong> : barre, menu et pied ; la barre tient sur une ligne à 1100 px (liens de 142 à 900 px, bouton à 967 px)</td>
+<td>La navigation : <code>grep -n 'href="#' appli/vente/pour-votre-comptable.html</code></td>
+<td>« Vos dépenses » manquait</td>
+<td><strong>corrigé</strong> : barre, menu et pied (<code>:504</code>, <code>:521</code>, <code>:903</code>) ; la barre tient sur une ligne à 1100 px (<code>scene.cjs</code> : liens de 142 à 900 px)</td>
 </tr>
 <tr>
-<td>11</td>
-<td>Le script avalait une erreur (<code>.catch(() =&gt; {})</code>), forçait un port, laissait un dossier temporaire</td>
-<td><strong>corrigé</strong> : plus de <code>catch</code>, l'adresse vient de <code>ATLAS_ADRESSE</code>, le dossier se supprime dans le <code>finally</code></td>
+<td>Les pansements du script : <code>grep -n "catch|3001|tmp" appli/scripts/pour-votre-comptable/capturer.mts</code></td>
+<td>un <code>.catch(() =&gt; {})</code>, un port forcé, un dossier temporaire laissé</td>
+<td><strong>corrigé</strong> : <code>grep -c "catch(() =&gt; {})"</code> : 0 ; l'adresse vient de <code>BASE</code> (<code>capturer.mts:52</code>) ; le dossier se supprime (<code>capturer.mts:397</code>)</td>
 </tr>
 <tr>
-<td>12</td>
-<td>Le texte de remplacement de la vérification d'une ligne décrivait un ticket absent de l'image</td>
-<td><strong>corrigé</strong> : il décrit ce que montre l'image</td>
+<td>Les textes de remplacement contre les images : <code>grep -o 'alt="[^"]*"' appli/vente/pour-votre-comptable.html</code>, chaque capture ouverte</td>
+<td>celui de la vérification d'une ligne décrivait un ticket absent de l'image</td>
+<td><strong>corrigé</strong> : il décrit la pièce, la TVA, la catégorie et le compte (<code>:808</code>)</td>
+</tr>
+<tr>
+<td>ce qu'elle n'a pas pu vérifier</td>
+<td>les deux écrans pris chez la banque (son choix, l'accord) ne se capturent pas ici ; la facture électronique déposée chez une plateforme agréée n'existe pas encore</td>
+<td><strong>écarté avec sa raison</strong> : la page les dit en mots, et une note de planche signale ce qui n'est pas vrai (<code>grep -c 'class="note-planche"'</code> : 3)</td>
 </tr>
 </tbody></table></div>
 <p><strong>Trouvé après la revue, en regardant l'écran</strong> : les extraits du PDF étaient pris par numéro de page. L'acompte ajoute une rubrique au dossier, et les numéros ont glissé : « une page du PDF : la dépense, son compte, son ticket » montrait la page des acomptes, et la page des photos montrait « À classer ». Le script trouve maintenant une page par son titre, et refuse de continuer s'il ne la trouve pas.</p>
