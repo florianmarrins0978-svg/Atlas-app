@@ -5,8 +5,7 @@ import { chantiers, clients } from "../db/schema";
 import type { Ctx } from "./context";
 import type { CiviliteClient } from "@/lib/civilite";
 import type { CanalClient } from "@/lib/canal-client";
-import { jourIso } from "@/lib/jour";
-import { saReponseSurLArrosage } from "./hivernage";
+import { sesReponsesPesees } from "./hivernage";
 import {
   rapprocherClient,
   complementsPourFiche,
@@ -342,6 +341,16 @@ export async function mettreAJourClient(
   }
 ) {
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
+    // Ses réponses sur l'arrosage et l'hivernage, envoyées seulement s'il a
+    // touché la case, s'écrivent par la règle de sa fiche
+    // (`ceQueSesReponsesEcrivent`) ; les six autres appelants n'en envoient
+    // pas, et ne paient pas la lecture qui les pèse.
+    const reponses = { arrosage: data.arrosageAutomatique, hivernage: data.hivernageParNous };
+    const sesReponses =
+      reponses.arrosage === undefined && reponses.hivernage === undefined
+        ? {}
+        : await sesReponsesPesees(tx, ctx.entrepriseId, id, reponses);
+    if (!sesReponses) return null;
     const [row] = await tx
       .update(clients)
       // Les champs déclarés et eux seuls : `{ ...data }` laissait écrire la date
@@ -349,11 +358,8 @@ export async function mettreAJourClient(
       .set({
         ...seulement(data, [
           "nom", "civilite", "telephone", "adresse", "email", "canalCommunication", "siret", "numeroTva", "codeService",
-          "hivernageParNous",
         ]),
-        // Sa réponse sur l'arrosage se date du jour où il la donne : ses coordonnées ne
-        // l'envoient que s'il a touché la case (`saReponseSurLArrosage`).
-        ...(data.arrosageAutomatique !== undefined ? saReponseSurLArrosage(data.arrosageAutomatique, jourIso(new Date())) : {}),
+        ...sesReponses,
         updatedAt: new Date(),
       })
       .where(

@@ -18,7 +18,8 @@ import {
 } from "../src/server/repositories/hivernage";
 import { listerFichesClients } from "../src/server/repositories/fiche-client";
 import { poserLeClientSurLeJour } from "../src/server/repositories/pose-d-un-client";
-import { ceQueLaFicheDit, TRAVAUX_DE_L_HIVERNAGE } from "../src/lib/hivernage";
+import { ceQueLaFicheDit, porteDeLHivernage, TRAVAUX_DE_L_HIVERNAGE } from "../src/lib/hivernage";
+import { jourIso } from "../src/lib/jour";
 import type { ContratSaisi } from "../src/lib/contrats-entretien";
 import { SIGNATURE_ESSAI } from "./_signature-essai";
 import { creerEnvoi, enregistrerReponse } from "../src/server/repositories/envois-devis";
@@ -159,7 +160,7 @@ async function main() {
     const client = await creerClient(a, { nom: "M. et Mme Roux" });
     assert.equal(await repondreSurLArrosage(a, client.id, "arrosage", true), true);
     let etat = await etatHivernageDuClient(a, client.id);
-    assert.deepEqual(ceQueLaFicheDit(etat!, "2026-11-05"), { genre: "question-hivernage" });
+    assert.deepEqual(ceQueLaFicheDit(etat!, "2026-11-05"), { genre: "question-hivernage", arrosageSu: true });
     assert.equal(await repondreSurLArrosage(a, client.id, "hivernage", true), true);
     etat = await etatHivernageDuClient(a, client.id);
     assert.equal(ceQueLaFicheDit(etat!, "2026-11-05")?.genre, "a-hiverner");
@@ -233,17 +234,19 @@ async function main() {
     assert.equal(ceQueLaFicheDit(etat!, "2026-11-05"), null, "un devis envoyé, sans réponse, n'a rien dit");
     await devisAccepte(a, client.id, "Fourniture et pose d'un arrosage automatique, 3 réseaux", "lien");
     etat = await etatHivernageDuClient(a, client.id);
-    assert.deepEqual(ceQueLaFicheDit(etat!, "2026-07-16"), { genre: "question-hivernage" }, "accepté, il ne faut plus demander s'il a un arrosage");
+    assert.deepEqual(ceQueLaFicheDit(etat!, "2026-07-16"), { genre: "question-hivernage", arrosageSu: true }, "accepté, il ne faut plus demander s'il a un arrosage");
   });
+
+  // La goutte de Vos clients, ce jour-là, pour ce client : ce qu'il voit dans la liste.
+  const goutteLe = async (ctx: Ctx, clientId: string, le: string) =>
+    (await listerFichesClients(ctx, new Date(`${le}T10:00:00Z`))).find((c) => c.id === clientId)?.aHiverner;
 
   await cas("en temps et en heure : dès le 1er novembre, la liste le propose, sans qu'il ait ouvert sa fiche", async () => {
     const client = await creerClient(a, { nom: "Mme Vidal", telephone: "0601020305" });
     await mettreAJourClient(a, client.id, { canalCommunication: "sms" });
     await devisAccepte(a, client.id, "Création d'un ARROSAGE AUTOMATIQUE goutte à goutte", "lien");
-    const goutte = async (le: string) =>
-      (await listerFichesClients(a, new Date(`${le}T10:00:00Z`))).find((c) => c.id === client.id)?.aHiverner;
-    assert.equal(await goutte("2026-10-20"), false, "une goutte en octobre dirait « à hiverner » sur un réseau qui arrose");
-    assert.equal(await goutte("2026-11-03"), true, "le 3 novembre, la liste ne propose pas son hivernage");
+    assert.equal(await goutteLe(a, client.id, "2026-10-20"), false, "une goutte en octobre dirait « à hiverner » sur un réseau qui arrose");
+    assert.equal(await goutteLe(a, client.id, "2026-11-03"), true, "le 3 novembre, la liste ne propose pas son hivernage");
   });
 
   await cas("une acceptation défaite emporte l'arrosage qu'elle disait, sans rien d'autre à défaire", async () => {
@@ -325,7 +328,111 @@ async function main() {
     await mettreAJourClient(a, client.id, { canalCommunication: "sms" });
     await devisAccepte(a, client.id, "Arrosage automatique du jardin de devant", "papier");
     const etat = await etatHivernageDuClient(a, client.id);
-    assert.deepEqual(ceQueLaFicheDit(etat!, "2026-11-05"), { genre: "question-hivernage" });
+    assert.deepEqual(ceQueLaFicheDit(etat!, "2026-11-05"), { genre: "question-hivernage", arrosageSu: true });
+  });
+
+  // ─── LA PORTE DE SON HIVERNAGE, SOUS SON TÉLÉPHONE (« la B », 26 décembre 2026) ───
+  // Sa demande : *« une porte plus simple, plus visible »* que « Modifier ses
+  // coordonnées », puis deux cases. La ligne ouvre la question que la fiche
+  // pose déjà ; ce qui se prouve ici, c'est ce que sa réponse écrit en base.
+
+  await cas("la porte, sur un client dont rien ne dit l'arrosage : « Ajouter son hivernage »", async () => {
+    const client = await creerClient(a, { nom: "Mme Lucas", telephone: "0601020320" });
+    const etat = await etatHivernageDuClient(a, client.id);
+    assert.equal(ceQueLaFicheDit(etat!, "2026-11-05"), null, "sa fiche ne pose aucune question : c'est pour ça qu'il faut une porte");
+    assert.deepEqual(porteDeLHivernage(etat!), {
+      mot: "Ajouter son hivernage",
+      question: { genre: "question-hivernage", arrosageSu: false },
+    });
+  });
+
+  await cas("son « Oui » par la porte note l'arrosage ET l'hivernage, datés : la saison le propose", async () => {
+    const client = await creerClient(a, { nom: "M. Garnier", telephone: "0601020321" });
+    assert.equal(await repondreSurLArrosage(a, client.id, "hivernage", true), true);
+    const etat = await etatHivernageDuClient(a, client.id);
+    assert.deepEqual(
+      etat?.faits,
+      { arrosageAutomatique: true, arrosageReponduLe: jourIso(new Date()), hivernageParNous: true, hiverneLe: null },
+      "son « Oui » n'a noté qu'une moitié : ni goutte ni carte ne paraîtraient"
+    );
+    assert.equal(ceQueLaFicheDit(etat!, "2026-11-05")?.genre, "a-hiverner");
+    assert.equal(await goutteLe(a, client.id, "2026-11-03"), true, "Vos clients ne le propose pas en saison");
+    assert.equal(await goutteLe(a, client.id, "2026-10-20"), false);
+    assert.equal(porteDeLHivernage(etat!).mot, "Vous faites son hivernage");
+  });
+
+  await cas("son « Non » par la porte retire l'hivernage, garde l'arrosage, et la ligne repropose", async () => {
+    const client = await creerClient(a, { nom: "Mme Picard", telephone: "0601020322" });
+    await repondreSurLArrosage(a, client.id, "hivernage", true);
+    assert.equal(await repondreSurLArrosage(a, client.id, "hivernage", false), true);
+    const etat = await etatHivernageDuClient(a, client.id);
+    assert.equal(etat?.faits.hivernageParNous, false);
+    assert.equal(etat?.faits.arrosageAutomatique, true, "« Non » à l'hivernage n'a rien dit de son arrosage");
+    assert.equal(ceQueLaFicheDit(etat!, "2026-11-05"), null);
+    assert.equal(await goutteLe(a, client.id, "2026-11-03"), false, "une goutte sur un hivernage qu'il ne fait pas");
+    assert.deepEqual(porteDeLHivernage(etat!), {
+      mot: "Ajouter son hivernage",
+      question: { genre: "question-hivernage", arrosageSu: true },
+    });
+  });
+
+  await cas("son « Non » sur un client dont rien ne dit l'arrosage ne note rien (la planche B) : un devis accepté plus tard le propose", async () => {
+    const client = await creerClient(a, { nom: "M. Brun", telephone: "0601020323" });
+    await mettreAJourClient(a, client.id, { canalCommunication: "sms" });
+    const avant = (await getClient(a, client.id))?.updatedAt;
+    assert.equal(await repondreSurLArrosage(a, client.id, "hivernage", false), true, "« Non » ne s'est pas rendu à sa fiche");
+    let etat = await etatHivernageDuClient(a, client.id);
+    assert.deepEqual(
+      etat?.faits,
+      { arrosageAutomatique: null, arrosageReponduLe: null, hivernageParNous: null, hiverneLe: null },
+      "« Rien n'est noté », disait sa planche"
+    );
+    assert.deepEqual((await getClient(a, client.id))?.updatedAt, avant, "rien n'est noté, mais le client a été réécrit");
+    await devisAccepte(a, client.id, "Arrosage automatique, 2 réseaux", "lien");
+    etat = await etatHivernageDuClient(a, client.id);
+    assert.deepEqual(ceQueLaFicheDit(etat!, "2026-11-05"), { genre: "question-hivernage", arrosageSu: true }, "le devis accepté ne le propose plus");
+    assert.equal(await goutteLe(a, client.id, "2026-11-03"), true);
+  });
+
+  await cas("son « Oui » à l'hivernage d'un devis accepté tient, même l'acceptation défaite", async () => {
+    const client = await creerClient(a, { nom: "Mme Leroy", telephone: "0601020324" });
+    await mettreAJourClient(a, client.id, { canalCommunication: "sms" });
+    const c = await devisAccepte(a, client.id, "Arrosage automatique, pelouse de devant", "lien");
+    assert.equal(await repondreSurLArrosage(a, client.id, "hivernage", true), true);
+    await defaireLAcceptation(a, c.id, "refusee");
+    const etat = await etatHivernageDuClient(a, client.id);
+    assert.deepEqual(etat?.pieces, []);
+    assert.equal(
+      ceQueLaFicheDit(etat!, "2026-11-05")?.genre,
+      "a-hiverner",
+      "son « Oui » à « Il a un arrosage automatique. Vous faites son hivernage ? » est parti avec le devis"
+    );
+  });
+
+  await cas("dans ses coordonnées, cocher son hivernage sous l'arrosage que dit le devis le note aussi ; décocher l'arrosage du même geste garde le dernier mot", async () => {
+    const client = await creerClient(a, { nom: "M. Royer", telephone: "0601020325" });
+    await mettreAJourClient(a, client.id, { canalCommunication: "sms" });
+    await devisAccepte(a, client.id, "Arrosage automatique du potager", "lien");
+    // La case de l'arrosage, cochée par le devis, n'a pas été touchée : elle ne part pas.
+    await mettreAJourClient(a, client.id, { hivernageParNous: true });
+    let etat = await etatHivernageDuClient(a, client.id);
+    assert.equal(etat?.faits.arrosageAutomatique, true, "la case de son hivernage cochée ne dit pas l'arrosage qu'elle suppose");
+    assert.equal(etat?.faits.arrosageReponduLe, jourIso(new Date()));
+    await mettreAJourClient(a, client.id, { hivernageParNous: false });
+    etat = await etatHivernageDuClient(a, client.id);
+    assert.equal(etat?.faits.hivernageParNous, false, "décocher son hivernage sous un arrosage su ne l'a pas retiré");
+    assert.equal(etat?.faits.arrosageAutomatique, true);
+    await mettreAJourClient(a, client.id, { arrosageAutomatique: false, hivernageParNous: true });
+    etat = await etatHivernageDuClient(a, client.id);
+    assert.equal(etat?.faits.arrosageAutomatique, false, "l'arrosage décoché a été recoché par l'hivernage");
+    assert.equal(await goutteLe(a, client.id, "2026-11-03"), false);
+  });
+
+  await cas("une autre entreprise ne passe pas par sa porte", async () => {
+    const client = await creerClient(a, { nom: "Mme Gauthier", telephone: "0601020326" });
+    assert.equal(await repondreSurLArrosage(b, client.id, "hivernage", true), false, "B a répondu pour un client de A");
+    const etat = await etatHivernageDuClient(a, client.id);
+    assert.deepEqual(etat?.faits, { arrosageAutomatique: null, arrosageReponduLe: null, hivernageParNous: null, hiverneLe: null });
   });
 
   await pool.end();

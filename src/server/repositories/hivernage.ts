@@ -17,7 +17,10 @@ import type { JourIso } from "@/lib/disponibilites";
 import { jourIso } from "@/lib/jour";
 import {
   ceQueDitLeTexte,
+  ceQueSesReponsesEcrivent,
   momentDuChantierPose,
+  PIECES_QUI_REPONDENT,
+  type CeQueSesReponsesEcrivent,
   type CeQuOnSait,
   type HivernagePose,
   type PieceQuiParle,
@@ -235,21 +238,35 @@ export async function etatHivernageDuClient(ctx: Ctx, clientId: string): Promise
 }
 
 /**
- * SA RÉPONSE SUR L'ARROSAGE, DATÉE DU JOUR OÙ IL LA DONNE : c'est ce jour qui
- * la fait passer devant une pièce plus ancienne, ou derrière une plus récente
- * (`sonArrosage`). Chaque écriture est une réponse : ses coordonnées n'envoient
- * la case que s'il l'a touchée (`SesCoordonnees.tsx`). Un « Non » redonné après
- * un devis qui disait oui doit donc reprendre la date du jour, sans quoi le
- * devis repasserait devant. Les deux portes qui l'écrivent, la fiche et ses
- * coordonnées, passent par ici.
+ * SES RÉPONSES, PESÉES CONTRE CE QUE LA BASE SAIT : ses réponses sur
+ * l'arrosage et ses pièces qui répondent à sa place, lues dans la même
+ * transaction que l'écriture, puis `ceQueSesReponsesEcrivent`. Sa fiche et
+ * ses coordonnées (`mettreAJourClient`) passent par ici. `null` : ce client
+ * n'est pas à vous.
  */
-export function saReponseSurLArrosage(oui: boolean | null, jour: JourIso) {
-  return { arrosageAutomatique: oui, arrosageReponduLe: jour };
+export async function sesReponsesPesees(
+  tx: DbOrTx,
+  entrepriseId: string,
+  clientId: string,
+  reponses: Parameters<typeof ceQueSesReponsesEcrivent>[0]
+): Promise<CeQueSesReponsesEcrivent | null> {
+  const [[client], pieces] = await Promise.all([
+    tx
+      .select({ faits: SES_REPONSES })
+      .from(clients)
+      .where(and(eq(clients.id, clientId), eq(clients.entrepriseId, entrepriseId), isNull(clients.deletedAt)))
+      .limit(1),
+    lireLesPiecesQuiParlent(tx, entrepriseId, PIECES_QUI_REPONDENT, [clientId]),
+  ]);
+  if (!client) return null;
+  return ceQueSesReponsesEcrivent(reponses, { faits: client.faits, pieces: pieces.get(clientId) ?? [] }, jourIso(new Date()));
 }
 
 /**
  * SA RÉPONSE À L'UNE DES DEUX QUESTIONS. Rend `false` quand le client n'est
- * pas à vous : zéro ligne touchée ne doit jamais s'annoncer « noté ».
+ * pas à vous : zéro ligne touchée ne doit jamais s'annoncer « noté ». Une
+ * réponse qui n'a rien à noter (son « Non » quand rien ne dit son arrosage)
+ * n'écrit rien, pas même le jour de la modification.
  */
 export async function repondreSurLArrosage(
   ctx: Ctx,
@@ -258,12 +275,12 @@ export async function repondreSurLArrosage(
   oui: boolean
 ): Promise<boolean> {
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
+    const aEcrire = await sesReponsesPesees(tx, ctx.entrepriseId, clientId, question === "arrosage" ? { arrosage: oui } : { hivernage: oui });
+    if (!aEcrire) return false;
+    if (Object.keys(aEcrire).length === 0) return true;
     const lignes = await tx
       .update(clients)
-      .set({
-        ...(question === "arrosage" ? saReponseSurLArrosage(oui, jourIso(new Date())) : { hivernageParNous: oui }),
-        updatedAt: new Date(),
-      })
+      .set({ ...aEcrire, updatedAt: new Date() })
       .where(and(eq(clients.id, clientId), eq(clients.entrepriseId, ctx.entrepriseId), isNull(clients.deletedAt)))
       .returning({ id: clients.id });
     return lignes.length > 0;

@@ -29,6 +29,8 @@ import {
   ceQueDitLeTexte,
   phraseDuFait,
   phraseDuPrevu,
+  ceQueSesReponsesEcrivent,
+  porteDeLHivernage,
   sonArrosage,
   type FaitsDArrosage,
   type HivernagePose,
@@ -196,12 +198,12 @@ essai("« non » à l'arrosage : plus rien, même avec une facture", () => {
   );
 });
 essai("un devis accepté qui pose un arrosage automatique : la fiche ne demande plus l'arrosage, elle demande l'hivernage", () => {
-  assert.deepEqual(ceQueLaFicheDit({ ...base, pieces: [DEVIS_AUTO] }, "2026-07-16"), { genre: "question-hivernage" });
+  assert.deepEqual(ceQueLaFicheDit({ ...base, pieces: [DEVIS_AUTO] }, "2026-07-16"), { genre: "question-hivernage", arrosageSu: true });
 });
 essai("arrosage oui, hivernage jamais demandé : la seconde question", () => {
   assert.deepEqual(
     ceQueLaFicheDit({ ...base, faits: { ...OUI_OUI, hivernageParNous: null } }, "2026-11-03"),
-    { genre: "question-hivernage" }
+    { genre: "question-hivernage", arrosageSu: true }
   );
 });
 essai("arrosage oui, hivernage non : plus rien", () => {
@@ -220,6 +222,88 @@ essai("fait cette saison : « Hiverné le 12 novembre »", () => {
   });
   assert.equal(phraseDuFait("2026-11-12"), "Hiverné le 12 novembre");
   assert.equal(phraseDuFait("2026-12-01"), "Hiverné le 1ᵉʳ décembre");
+});
+
+console.log("La porte de son hivernage, sous son téléphone (« la B », 26 décembre 2026)");
+const porte = (faits: FaitsDArrosage, pieces: PieceQuiParle[] = []) => porteDeLHivernage(su(faits, pieces));
+essai("rien ne dit son arrosage : « Ajouter son hivernage », et sa question ne prétend pas savoir", () => {
+  assert.deepEqual(porte(JAMAIS), {
+    mot: "Ajouter son hivernage",
+    question: { genre: "question-hivernage", arrosageSu: false },
+  });
+});
+essai("un devis accepté dit l'arrosage : la question le dit, la ligne propose encore", () => {
+  assert.deepEqual(porte(JAMAIS, [DEVIS_AUTO]), {
+    mot: "Ajouter son hivernage",
+    question: { genre: "question-hivernage", arrosageSu: true },
+  });
+});
+essai("les deux « oui » : « Vous faites son hivernage », en toute saison", () => {
+  assert.equal(porte(OUI_OUI).mot, "Vous faites son hivernage");
+});
+essai("son hivernage dit oui, son arrosage dit non : la ligne propose, elle ne ment pas", () => {
+  assert.equal(porte({ ...OUI_OUI, arrosageAutomatique: false }).mot, "Ajouter son hivernage");
+});
+essai("« Non » à son hivernage : la ligne propose de nouveau", () => {
+  assert.equal(porte({ ...OUI_OUI, hivernageParNous: false }).mot, "Ajouter son hivernage");
+});
+essai("la ligne et la goutte disent la même chose en saison : « Vous faites » exactement quand la goutte peut paraître", () => {
+  for (const arrosageAutomatique of [true, false, null])
+    for (const hivernageParNous of [true, false, null])
+      for (const pieces of [[], [DEVIS_AUTO]] as PieceQuiParle[][]) {
+        const faits = { ...JAMAIS, arrosageAutomatique, hivernageParNous };
+        const vousFaites = porte(faits, pieces).mot === "Vous faites son hivernage";
+        // La goutte paraît aussi pour un hivernage jamais demandé : « Vous
+        // faites » est la seule réponse oui, jamais une goutte sans réponse.
+        if (vousFaites) assert.equal(aHiverner(su(faits, pieces), "2026-11-03"), true, JSON.stringify({ faits, pieces }));
+      }
+});
+
+console.log("Ce que ses réponses écrivent, sur sa fiche comme dans ses coordonnées");
+const LE = "2026-12-26";
+const ecrit = (reponses: Parameters<typeof ceQueSesReponsesEcrivent>[0], faits: FaitsDArrosage, pieces: PieceQuiParle[] = []) =>
+  ceQueSesReponsesEcrivent(reponses, su(faits, pieces), LE);
+essai("sa réponse sur l'arrosage s'écrit datée du jour", () => {
+  assert.deepEqual(ecrit({ arrosage: false }, JAMAIS), { arrosageAutomatique: false, arrosageReponduLe: LE });
+});
+essai("son « Oui » à l'hivernage dit aussi l'arrosage, daté du jour", () => {
+  assert.deepEqual(ecrit({ hivernage: true }, JAMAIS), { arrosageAutomatique: true, arrosageReponduLe: LE, hivernageParNous: true });
+});
+essai("son « Oui », puis la règle : la goutte et « Vous faites son hivernage » suivent", () => {
+  const apres = { ...JAMAIS, ...ecrit({ hivernage: true }, JAMAIS) };
+  assert.equal(aHiverner(su(apres, []), "2026-11-03"), true);
+  assert.equal(porte(apres).mot, "Vous faites son hivernage");
+});
+essai("l'arrosage décoché du même geste garde le dernier mot sur son « Oui »", () => {
+  assert.deepEqual(ecrit({ arrosage: false, hivernage: true }, JAMAIS), {
+    arrosageAutomatique: false,
+    arrosageReponduLe: LE,
+    hivernageParNous: true,
+  });
+});
+essai("« Non » quand rien ne dit son arrosage ni son hivernage : rien n'est noté (la planche B)", () => {
+  assert.deepEqual(ecrit({ hivernage: false }, JAMAIS), {});
+  // Un devis accepté plus tard le propose donc encore.
+  assert.equal(aHiverner(su(JAMAIS, [{ ...DEVIS_AUTO, jour: "2026-12-28" }]), "2027-01-04"), true);
+});
+essai("« Non » quand un devis accepté dit l'arrosage : son hivernage est refusé", () => {
+  assert.deepEqual(ecrit({ hivernage: false }, JAMAIS, [DEVIS_AUTO]), { hivernageParNous: false });
+});
+essai("« Non » après son « Oui » : son hivernage est retiré, l'arrosage reste", () => {
+  assert.deepEqual(ecrit({ hivernage: false }, OUI_OUI), { hivernageParNous: false });
+});
+essai("« Non » sur un hivernage noté dont l'arrosage a été décoché : il est retiré aussi", () => {
+  assert.deepEqual(ecrit({ hivernage: false }, { ...OUI_OUI, arrosageAutomatique: false }), { hivernageParNous: false });
+});
+essai("« Non » avec l'arrosage coché du même geste : son hivernage est refusé", () => {
+  assert.deepEqual(ecrit({ arrosage: true, hivernage: false }, JAMAIS), {
+    arrosageAutomatique: true,
+    arrosageReponduLe: LE,
+    hivernageParNous: false,
+  });
+});
+essai("rien d'envoyé : rien d'écrit", () => {
+  assert.deepEqual(ecrit({}, OUI_OUI), {});
 });
 
 console.log("Le prévu");

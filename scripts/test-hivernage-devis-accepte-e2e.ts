@@ -170,7 +170,9 @@ async function main() {
       await pool.query(`SELECT arrosage_automatique, hivernage_par_nous FROM clients WHERE id = $1`, [client.id])
     ).rows[0];
     assert.equal(lu.hivernage_par_nous, true, "sa réponse ne s'est pas écrite");
-    assert.equal(lu.arrosage_automatique, null, "le devis n'a pas à se recopier sur le client");
+    // « Il a un arrosage automatique. Vous faites son hivernage ? Oui » : son
+    // « Oui » dit les deux, et l'arrosage tient désormais sans le devis.
+    assert.equal(lu.arrosage_automatique, true, "son « Oui » n'a pas dit l'arrosage qu'il suppose");
     assert.equal(await page.locator('[data-atlas="arrosage-a-hiverner"]').count(), enSaison ? 1 : 0);
   });
 
@@ -189,10 +191,43 @@ async function main() {
       )
     ).rows[0];
     assert.equal(lu.hivernage_par_nous, false);
-    // La case de l'arrosage, pas touchée, ne s'écrit pas : le devis le dit.
-    assert.equal(lu.arrosage_automatique, null);
-    assert.equal(lu.date, false);
+    // « Non » à son hivernage ne dit rien de son arrosage : il reste celui que
+    // son « Oui » avait noté.
+    assert.equal(lu.arrosage_automatique, true);
+    assert.equal(lu.date, true);
     assert.equal((await goutteDansLaListe()).gouttes, 0);
+  });
+
+  // **Par ses coordonnées aussi, son « Oui » dit l'arrosage** (« la B »,
+  // 26 décembre 2026) : la case de son hivernage paraît sous l'arrosage que le
+  // devis coche, sans qu'il l'ait touché. On le remet là où seul le devis le dit.
+  await cas("dans ses coordonnées, cocher son hivernage sous l'arrosage du devis note les deux", async () => {
+    const remis = await pool.query(
+      `UPDATE clients SET arrosage_automatique = NULL, arrosage_repondu_le = NULL, hivernage_par_nous = NULL WHERE id = $1`,
+      [client.id]
+    );
+    assert.equal(remis.rowCount, 1, "le montage n'a pas remis le client sans réponse : il n'y a rien à mesurer");
+    await page.goto(`${BASE}/clients/${client.id}/coordonnees`, { waitUntil: "networkidle" });
+    const caseArrosage = page.locator('[data-atlas="case-arrosage"]');
+    const caseHivernage = page.locator('[data-atlas="case-hivernage"]');
+    await caseHivernage.waitFor({ timeout: 15_000 });
+    assert.equal(await caseArrosage.getAttribute("aria-checked"), "true", "la case dément le devis");
+    assert.equal(await caseHivernage.getAttribute("aria-checked"), "false");
+    await caseHivernage.click();
+    await page.locator('[data-atlas="enregistrer-coordonnees"]').click();
+    await page.waitForURL(`${BASE}/clients/${client.id}`, { timeout: 15_000 });
+    const lu = (
+      await pool.query(
+        `SELECT arrosage_automatique, arrosage_repondu_le::text AS le, hivernage_par_nous FROM clients WHERE id = $1`,
+        [client.id]
+      )
+    ).rows[0];
+    assert.deepEqual(
+      lu,
+      { arrosage_automatique: true, le: jourDuPatron(), hivernage_par_nous: true },
+      "la case de son hivernage cochée ne dit pas l'arrosage qu'elle suppose"
+    );
+    assert.equal((await goutteDansLaListe()).gouttes, enSaison ? 1 : 0);
   });
 
   // **On rend le planning comme on l'a trouvé** : le chantier accepté occupe un

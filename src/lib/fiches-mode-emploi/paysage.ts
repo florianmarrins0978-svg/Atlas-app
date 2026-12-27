@@ -879,22 +879,24 @@ export const FICHES_PAYSAGE: FicheModeEmploi[] = [
     ecran: "Client",
     ou: "« Chantiers », « Vos clients », puis son nom",
     intitule: "Ne pas oublier d'hiverner l'arrosage d'un client",
-    motsCles: ["hivernage", "hiverner", "hiver", "arrosage", "goutte", "purger", "vidanger", "rappel", "oublier"],
+    motsCles: ["hivernage", "hiverner", "hiver", "arrosage", "goutte", "purger", "vidanger", "rappel", "oublier", "ajouter"],
     // Sa demande du 5 novembre 2026, planche « la B » du 6 : Cause ne devine
     // pas qui a un arrosage, il pose la question. Le 26 décembre : un devis
-    // accepté qui écrit « arrosage automatique » vaut sa réponse, et en saison
-    // l'hivernage jamais demandé se propose de lui-même.
+    // accepté qui écrit « arrosage automatique » vaut sa réponse, en saison
+    // l'hivernage jamais demandé se propose de lui-même, et sa porte (« la B »)
+    // est sous son téléphone, pour tous ses clients.
     geste:
-      "Sur sa fiche, répondez « Oui » à « Ce client a un arrosage automatique ? » puis à « Vous faites son hivernage ? ». " +
+      "Sur sa fiche, touchez « Ajouter son hivernage », sous son téléphone, puis « Oui » : son arrosage et son hivernage sont notés. " +
       "De novembre à février, la carte « Arrosage à hiverner » s'affiche : « Le prévoir » le pose au planning, " +
       "« C’est fait » le marque hiverné.",
     reserve:
-      "Un devis accepté où vous avez écrit « arrosage automatique » répond à la première question à votre place : " +
-      "sa fiche vous pose la seconde, et de novembre à février la goutte paraît à côté de son nom. " +
-      "La première question vient quand une facture ou un devis accepté parle d'arrosage, ou qu'il a un contrat d'entretien. " +
-      "Sinon, cochez « Arrosage automatique » et « Vous faites son hivernage » dans « Modifier ses coordonnées ».",
+      "Un devis accepté où vous avez écrit « arrosage automatique » répond pour l'arrosage : sa fiche vous demande alors " +
+      "« Vous faites son hivernage ? », et de novembre à février la goutte paraît à côté de son nom. " +
+      "Une facture ou un devis accepté qui parle d'arrosage, ou un contrat d'entretien, lui fait demander « Ce client a un arrosage automatique ? ». " +
+      "La même ligne reprend un « Non » ; les deux cases restent aussi dans « Modifier ses coordonnées ».",
     source: "src/app/clients/[id]/ArrosageDuClient.tsx",
     preuves: [
+      'data-atlas="porte-hivernage"',
       "Ce client a un arrosage automatique ?",
       "Vous faites son hivernage ?",
       "Arrosage à hiverner",
@@ -903,7 +905,10 @@ export const FICHES_PAYSAGE: FicheModeEmploi[] = [
       "Le poser au planning",
     ],
     ailleurs: [
-      { source: "src/lib/hivernage.ts", preuves: ["Il a un contrat d’entretien.", "parle d’arrosage.", '"Son devis"', '"arrosage-automatique"'] },
+      {
+        source: "src/lib/hivernage.ts",
+        preuves: ['"Ajouter son hivernage"', '"Vous faites son hivernage"', "Il a un contrat d’entretien.", "parle d’arrosage.", '"Son devis"', '"arrosage-automatique"'],
+      },
       { source: "src/app/clients/[id]/coordonnees/SesCoordonnees.tsx", preuves: ['libelle="Arrosage automatique"', 'libelle="Vous faites son hivernage"'] },
       { source: DOSSIER, preuves: ["Modifier ses coordonnées"] },
     ],

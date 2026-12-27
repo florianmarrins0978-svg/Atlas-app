@@ -134,8 +134,9 @@ export function ceQueDitLeTexte(texte: string): CeQueDitLeTexte {
 /**
  * A-T-IL UN ARROSAGE AUTOMATIQUE ? `true`, `false`, ou `null` quand rien ne le
  * dit encore. **La seule règle qui le décide** : sa fiche (`ceQueLaFicheDit`),
- * Vos clients (`aHiverner`) et la case de ses coordonnées la lisent
- * (`git grep -n -E "sonArrosage\(|aHiverner\(|ceQueLaFicheDit\(" -- src`).
+ * sa porte (`porteDeLHivernage`), ce que ses réponses écrivent
+ * (`ceQueSesReponsesEcrivent`), Vos clients (`aHiverner`) et la case de ses
+ * coordonnées la lisent (`git grep -n -E "sonArrosage\(|aHiverner\(|ceQueLaFicheDit\(|porteDeLHivernage\(|ceQueSesReponsesEcrivent\(" -- src`).
  *
  * Un devis accepté qui nomme l'arrosage automatique le dit, sauf s'il a
  * répondu depuis : sa réponse du même jour, ou d'un jour qui n'est pas
@@ -215,7 +216,8 @@ export function phraseDuPrevu(pose: { jour: JourIso; moment: QuandPoser }): stri
 /** Ce que la fiche du client dit de son arrosage. `null` : rien. */
 export type CeQueLaFicheDit =
   | { genre: "question-arrosage"; pourquoi: string }
-  | { genre: "question-hivernage" }
+  /** `arrosageSu` : la question peut dire « Il a un arrosage automatique. ». */
+  | { genre: "question-hivernage"; arrosageSu: boolean }
   | { genre: "a-hiverner"; prevu: HivernagePose | null }
   | { genre: "hiverne"; le: JourIso }
   | null;
@@ -254,12 +256,80 @@ export function ceQueLaFicheDit(
     return null;
   }
   if (arrosage === false) return null;
-  if (faits.hivernageParNous === null) return { genre: "question-hivernage" };
+  if (faits.hivernageParNous === null) return { genre: "question-hivernage", arrosageSu: true };
   if (faits.hivernageParNous === false) return null;
   if (aHiverner(entree, jour)) return { genre: "a-hiverner", prevu: hivernagePrevu(entree.poses, jour) };
   const debut = debutDeLaSaison(jour);
   if (debut && faits.hiverneLe && faits.hiverneLe >= debut) return { genre: "hiverne", le: faits.hiverneLe };
   return null;
+}
+
+/** La ligne de son hivernage, sous son téléphone, et la question qu'elle ouvre. */
+export type PorteDeLHivernage = {
+  mot: "Ajouter son hivernage" | "Vous faites son hivernage";
+  question: Extract<NonNullable<CeQueLaFicheDit>, { genre: "question-hivernage" }>;
+};
+
+/**
+ * LA PORTE DE SON HIVERNAGE — sa demande du 26 décembre 2026, « la B »
+ * (`appli/soignee/porte-de-l-hivernage.html`) : *« Il faut savoir qu'il faut
+ * cliquer sur modifier les coordonnées pour ensuite ajouter le contrat
+ * d'hivernage. Est-ce qu'on peut pas faire une porte plus simple, plus
+ * visible? »*
+ *
+ * **Sur chaque fiche, en toute saison** : la question que `ceQueLaFicheDit` ne
+ * pose que quand une pièce en parle s'ouvre ici pour tous ses clients. La ligne
+ * dit « Vous faites son hivernage » exactement quand ses deux réponses le
+ * disent ; sinon elle propose, et c'est par elle qu'un « Non » se reprend. Sa
+ * question ne dit « Il a un arrosage automatique. » que quand c'est su : sinon,
+ * c'est son « Oui » qui le notera (`ceQueSesReponsesEcrivent`).
+ */
+export function porteDeLHivernage(su: CeQuOnSait): PorteDeLHivernage {
+  const arrosageSu = sonArrosage(su.faits, su.pieces) === true;
+  return {
+    mot: arrosageSu && su.faits.hivernageParNous === true ? "Vous faites son hivernage" : "Ajouter son hivernage",
+    question: { genre: "question-hivernage", arrosageSu },
+  };
+}
+
+/** Ce que ses réponses écrivent sur le client : ces colonnes, et elles seules. */
+export type CeQueSesReponsesEcrivent = Partial<
+  Pick<FaitsDArrosage, "arrosageAutomatique" | "arrosageReponduLe" | "hivernageParNous">
+>;
+
+/**
+ * CE QUE SES RÉPONSES ÉCRIVENT, sur sa fiche comme dans ses coordonnées : la
+ * seule règle, et ce qu'elle rend est tout ce qui s'écrit.
+ *
+ *   - **Sa réponse sur l'arrosage est datée du jour où il la donne** : c'est ce
+ *     jour qui la fait passer devant une pièce plus ancienne, ou derrière une
+ *     plus récente (`sonArrosage`). Ses coordonnées n'envoient une case que
+ *     s'il l'a touchée : chaque écriture est donc une vraie réponse.
+ *   - **Son « Oui » à l'hivernage dit aussi l'arrosage** : on n'hiverne pas un
+ *     arrosage qu'il n'a pas, et sa porte (`porteDeLHivernage`) pose la
+ *     question à un client dont rien ne dit encore l'arrosage. Noté seul, ce
+ *     « Oui » ne ferait paraître ni goutte ni carte (`aHiverner`), et
+ *     l'arrosage que seul un devis disait partirait avec son acceptation
+ *     défaite. Sa réponse sur l'arrosage, donnée du même geste, garde le
+ *     dernier mot.
+ *   - **Son « Non » ne note rien quand rien ne dit son arrosage ni son
+ *     hivernage** : sa planche choisie, « la B » (*« Rien n'est noté. »*). Un
+ *     devis accepté plus tard le lui proposera donc encore. Une fois son
+ *     arrosage su, ou son hivernage noté, « Non » le retire.
+ */
+export function ceQueSesReponsesEcrivent(
+  reponses: { arrosage?: boolean | null; hivernage?: boolean | null },
+  su: CeQuOnSait,
+  jour: JourIso
+): CeQueSesReponsesEcrivent {
+  const surLArrosage = reponses.arrosage === undefined ? {} : { arrosageAutomatique: reponses.arrosage, arrosageReponduLe: jour };
+  if (reponses.hivernage === undefined) return surLArrosage;
+  if (reponses.hivernage === true) {
+    return { arrosageAutomatique: true, arrosageReponduLe: jour, ...surLArrosage, hivernageParNous: true };
+  }
+  const arrosageSu = (reponses.arrosage === undefined ? sonArrosage(su.faits, su.pieces) : reponses.arrosage) === true;
+  const rienANoter = reponses.hivernage === false && !arrosageSu && su.faits.hivernageParNous !== true;
+  return rienANoter ? surLArrosage : { ...surLArrosage, hivernageParNous: reponses.hivernage };
 }
 
 /** « 10 octobre », ou « 12 mai 2025 » quand ce n'est pas l'année de ce jour. */
