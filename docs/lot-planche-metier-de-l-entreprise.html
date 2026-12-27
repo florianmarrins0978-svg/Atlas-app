@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas — Planche : le métier de votre entreprise (27 décembre 2026)</title>
+<style>
+  :root{
+    --ground:#f5f3ee; --surface:#faf9f5; --raised:#ece9e1;
+    --ink:#1c1c1a; --ink-soft:#4a4a44; --muted:#8a8578;
+    --accent:#2f3b2f; --alert:#b5562a; --line:rgba(28,28,26,0.13);
+    --serif:Georgia,'Times New Roman',serif;
+    --sans:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --ground:#161815; --surface:#1d201c; --raised:#252924;
+      --ink:#eae7df; --ink-soft:#c2bdb1; --muted:#948f83;
+      --accent:#9fbd82; --alert:#e0885a; --line:rgba(234,231,223,0.17);
+    }
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);
+    line-height:1.65;}
+  main{max-width:44rem;margin:0 auto;padding:2.5rem 1.2rem 5rem;}
+  h1,h2,h3,h4{font-family:var(--serif);font-weight:600;line-height:1.2;
+    text-wrap:balance;margin:2rem 0 0.6rem;scroll-margin-top:1rem;}
+  h1{font-size:2rem;margin-top:0;}
+  h2{font-size:1.5rem;padding-top:1.2rem;border-top:1px solid var(--line);}
+  h3{font-size:1.12rem;}
+  h4{font-size:1rem;}
+  p{margin:0 0 0.9rem;}
+  a{color:var(--accent);text-underline-offset:3px;}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px;}
+  ul,ol{margin:0 0 1rem;padding-left:1.3rem;}
+  li{margin-bottom:0.4rem;}
+  li::marker{color:var(--muted);}
+  /* Le sommaire : des cibles larges, confortables au doigt sur téléphone. */
+  ol li a{display:inline-block;padding:0.15rem 0;}
+  blockquote{margin:1rem 0;padding:0.85rem 1.05rem;background:var(--raised);
+    border-left:3px solid var(--accent);border-radius:0 10px 10px 0;color:var(--ink-soft);}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:0.87em;
+    background:var(--raised);padding:0.1rem 0.35rem;border-radius:5px;}
+  hr{border:0;border-top:1px solid var(--line);margin:2rem 0;}
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;
+    background:var(--surface);margin:0 0 1.2rem;}
+  table{border-collapse:collapse;width:100%;font-size:0.92rem;min-width:22rem;}
+  th,td{text-align:left;padding:0.55rem 0.8rem;border-bottom:1px solid var(--line);
+    vertical-align:top;}
+  th{font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;
+    color:var(--muted);white-space:nowrap;}
+  tr:last-child td{border-bottom:none;}
+  .retour{display:inline-block;font-size:0.76rem;color:var(--muted);
+    text-decoration:none;margin:-0.3rem 0 1rem;}
+  .retour:hover{color:var(--accent);text-decoration:underline;}
+</style>
+</head>
+<body>
+<main>
+<h1 id="planche--le-métier-de-votre-entreprise-27-décembre-2026">Planche : le métier de votre entreprise (27 décembre 2026)</h1>
+<h2 id="la-demande">La demande</h2>
+<blockquote>Faut la resserve au paysagiste et Elageur mais comment faire ?</blockquote>
+<p>Puis, aux deux questions posées (le jardinier d'entretien l'a-t-il aussi ? un compte qui n'a pas encore répondu garde-t-il la ligne ?) :</p>
+<blockquote>Oui pour le jardinier 2 oui</blockquote>
+<p>« La », c'est la ligne « Ajouter son hivernage » sous son téléphone (« la B »), codée sur la branche <code>claude/laughing-gauss-tl77wv</code> (<code>docs/lot-porte-de-l-hivernage.md</code>), qui attend la batterie. Elle paraît sur la fiche de chaque client, chez tout artisan.</p>
+<h2 id="le-verdict">Le verdict</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Point</th>
+<th>Verdict</th>
+<th>Ce qui le fonde</th>
+</tr></thead><tbody>
+<tr>
+<td>l'appli sait-elle le métier d'une entreprise ?</td>
+<td><strong>non</strong> : aucune colonne ne le dit</td>
+<td><code>git grep -n -i "metier" -- src/server/db/schema.ts</code> : seulement <code>termes_metier</code>, le vocabulaire partagé ; <code>METIER_ATLAS</code> (<code>src/lib/metier-atlas.ts</code>) ne parle qu'aux IA</td>
+</tr>
+<tr>
+<td>le module des outils de paysage peut-il en tenir lieu ?</td>
+<td><strong>non</strong> : c'est un abonnement, vide pendant l'essai ; s'en servir cacherait la ligne à un paysagiste qui essaie l'appli</td>
+<td><code>modulesChoisis</code>, <code>src/lib/abonnements.ts:235</code></td>
+</tr>
+<tr>
+<td>comment la réserver</td>
+<td><strong>une question « Votre métier ? », dessinée sur les vrais écrans</strong> : à la création du compte, juste après le nom de l'entreprise ; dans Mon entreprise, sous le nom ; sur ses fiches, la ligne ou rien</td>
+<td><code>appli/soignee/metier-de-l-entreprise.html</code>, en tête de <code>appli/essais.html</code></td>
+</tr>
+<tr>
+<td>le jardinier</td>
+<td><strong>la ligne, comme le paysagiste et l'élagueur</strong> (son « Oui pour le jardinier »)</td>
+<td>la variante « Paysagiste, élagueur ou jardinier »</td>
+</tr>
+<tr>
+<td>un compte qui n'a pas répondu</td>
+<td><strong>la ligne reste</strong>, comme aujourd'hui (son « 2 oui ») ; le sien compris, tant qu'il n'a rien coché</td>
+<td>la variante « Rien de coché »</td>
+</tr>
+<tr>
+<td>une demande d'apparence se dessine d'abord</td>
+<td><strong>planche faite, rien dans <code>src/</code></strong></td>
+<td><code>CLAUDE.md</code> §3 bis ; <code>git diff --stat origin/main -- src</code> : vide</td>
+</tr>
+</tbody></table></div>
+<p>Ce que la planche a supprimé : rien. Elle ne touche que <code>appli/</code>, <code>docs/</code>, <code>CHANGELOG.md</code> et <code>TODO.md</code> ; le réglage se codera sur son accord.</p>
+<h2 id="ce-que-la-planche-montre">Ce que la planche montre</h2>
+<p>Figée par <code>appli/scripts/metier-de-l-entreprise/figer.mjs</code> sur trois vrais écrans, composée par <code>composer.mjs</code>.</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Étape</th>
+<th>Ce qu'on voit</th>
+</tr></thead><tbody>
+<tr>
+<td>À la création du compte</td>
+<td>« Votre métier ? », dans le chapitre « Votre entreprise », juste après le nom : Paysagiste, Élagueur, Jardinier, Autre métier, plusieurs réponses possibles ; « Continuer » dit ce qui est noté et si la ligne sera sur ses fiches ; « Passer » ne note rien. « Retour » mène au nom de l'entreprise, « Continuer » à la forme juridique. Les compteurs prennent la question de plus (« 5 sur 21 », « 6 sur 21 », « 7 sur 21 »)</td>
+</tr>
+<tr>
+<td>Dans Mon entreprise</td>
+<td>« Votre métier », sous le nom de l'entreprise dans « Qui vous êtes » : les mêmes quatre cases, rien de coché pour un compte d'aujourd'hui ; cocher dit que « Enregistrer » paraît en bas, comme pour tout champ de cet écran</td>
+</tr>
+<tr>
+<td>Sur ses fiches</td>
+<td>la fiche de M. Faucher : la ligne pour un paysagiste, un élagueur ou un jardinier (même avec « Autre métier ») ; rien pour « Autre métier » seul ; la ligne quand rien n'est coché</td>
+</tr>
+</tbody></table></div>
+<p>Les écrans de la création du compte sont joués jusqu'aux moyens de paiement avec des réponses inventées (« Jean Moreau », « Moreau Paysage ») ; le compte n'est pas créé. Mon entreprise et la fiche sont ceux du compte de démonstration.</p>
+<h2 id="ce-qui-a-été-choisi-et-pourquoi">Ce qui a été choisi, et pourquoi</h2>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th>Pourquoi</th>
+</tr></thead><tbody>
+<tr>
+<td><strong>plusieurs réponses</strong></td>
+<td>une entreprise fait souvent le paysage ET l'élagage, la sienne la première (ses grilles d'abattage et de dessouchage, son arrosage) : une seule réponse serait fausse dès son compte. La création du compte n'a aujourd'hui que des questions à une réponse (<code>liste</code> et <code>LigneDeChoix</code>, <code>src/app/creer-un-compte/page.tsx</code>) : ce sera la première à plusieurs</td>
+</tr>
+<tr>
+<td><strong>la pastille ronde dorée</strong></td>
+<td>c'est la case que l'appli coche déjà (<code>CocheRonde</code>, <code>src/components/atlas/reglages/CocheRonde.tsx</code>, et la case « Arrosage automatique » de ses coordonnées) : aucun dessin neuf</td>
+</tr>
+<tr>
+<td><strong>juste après le nom de l'entreprise</strong></td>
+<td>le même chapitre « Votre entreprise », avant ce qui est administratif (forme, SIRET, TVA)</td>
+</tr>
+<tr>
+<td><strong>« Passer », sans rappel à la fin</strong></td>
+<td>sans réponse, la ligne reste (son « 2 oui ») : rien ne manque, il n'y a rien à réclamer</td>
+</tr>
+<tr>
+<td><strong>seule la ligne est réservée</strong></td>
+<td>un devis accepté qui dit « arrosage automatique » pose la question sur la fiche quel que soit le métier : c'est le devis qui le dit, pas une supposition</td>
+</tr>
+<tr>
+<td><strong>pas de préremplissage par le code d'activité du SIRET</strong></td>
+<td>le registre que l'appli interroge (<code>src/server/registre-entreprises.ts</code>) donne sans doute ce code, mais rien dans le dépôt ne le relève (<code>git grep -n "activite_principale"</code> : rien) ; et un paysagiste n'est pas toujours inscrit sous 81.30Z. Pas dessiné ; à vérifier si on le veut un jour</td>
+</tr>
+</tbody></table></div>
+<p><strong>Ce que coûtera le code</strong>, une fois la planche acceptée : une colonne neuve sur les entreprises, vide pour les comptes d'aujourd'hui (une migration, <code>.claude/rules/migrations.md</code> : rien n'est supposé de leur métier) ; une règle pure (la ligne pour qui a coché l'un des trois métiers verts, ou rien) ; la question de la création du compte, les cases de Mon entreprise. Niveau 3 à cause de la migration : la batterie se jouera une fois pour les trois lots (le devis accepté, la porte, le métier).</p>
+<h2 id="ce-qui-a-été-vérifié">Ce qui a été vérifié</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Contrôle</th>
+<th>Résultat</th>
+</tr></thead><tbody>
+<tr>
+<td>chaque bouton de la planche répond</td>
+<td><code>node scripts/planche-figee/parcourir.mjs</code> : 31 gestes joués (chaque case cochée et décochée, « Continuer » avec un métier vert, avec « Autre métier » seul, sans rien, « Passer », chaque « Retour », la ligne des deux fiches), 0 état inattendu, 0 muet, 0 erreur, largeur 390</td>
+</tr>
+<tr>
+<td>la question se lit, « Continuer » et « Passer » en bas ; les cases de Mon entreprise ; la fiche sans la ligne</td>
+<td>regardé sur les images du parcours, et l'écran de la question en entier</td>
+</tr>
+<tr>
+<td>ni tiret entre deux mots, ni point médian</td>
+<td><code>tiretsDuLot</code> (<code>scripts/_tirets.mjs</code>) sur la planche, <code>essais.html</code>, les deux scripts, ce document, <code>CHANGELOG.md</code> et <code>TODO.md</code> : rien</td>
+</tr>
+<tr>
+<td>aucune donnée réelle dans la page publiée</td>
+<td>la base de démonstration (« Atelier Démo », « M. Faucher », « 07 11 22 33 44 ») et des réponses inventées (« Jean Moreau », « Moreau Paysage »)</td>
+</tr>
+<tr>
+<td>la planche ne pèse pas plus qu'il ne faut</td>
+<td>337 Ko : chaque feuille de style n'est gardée qu'une fois (elle était recopiée treize fois, 3 Mo)</td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-qui-reste-ouvert">Ce qui reste ouvert</h2>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th>Qui</th>
+</tr></thead><tbody>
+<tr>
+<td>la planche telle quelle (« c'est bon, tu peux coder »), ou ce qu'il faut changer : les mots (« Jardinier », « Autre métier »), la place de la question</td>
+<td>lui</td>
+</tr>
+<tr>
+<td>le code, sur son accord, avec la batterie des trois lots</td>
+<td>la session, sur son « oui »</td>
+</tr>
+</tbody></table></div>
+</main>
+</body>
+</html>

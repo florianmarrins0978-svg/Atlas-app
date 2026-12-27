@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas — Planche : les acomptes à part (27 décembre 2026)</title>
+<style>
+  :root{
+    --ground:#f5f3ee; --surface:#faf9f5; --raised:#ece9e1;
+    --ink:#1c1c1a; --ink-soft:#4a4a44; --muted:#8a8578;
+    --accent:#2f3b2f; --alert:#b5562a; --line:rgba(28,28,26,0.13);
+    --serif:Georgia,'Times New Roman',serif;
+    --sans:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --ground:#161815; --surface:#1d201c; --raised:#252924;
+      --ink:#eae7df; --ink-soft:#c2bdb1; --muted:#948f83;
+      --accent:#9fbd82; --alert:#e0885a; --line:rgba(234,231,223,0.17);
+    }
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);
+    line-height:1.65;}
+  main{max-width:44rem;margin:0 auto;padding:2.5rem 1.2rem 5rem;}
+  h1,h2,h3,h4{font-family:var(--serif);font-weight:600;line-height:1.2;
+    text-wrap:balance;margin:2rem 0 0.6rem;scroll-margin-top:1rem;}
+  h1{font-size:2rem;margin-top:0;}
+  h2{font-size:1.5rem;padding-top:1.2rem;border-top:1px solid var(--line);}
+  h3{font-size:1.12rem;}
+  h4{font-size:1rem;}
+  p{margin:0 0 0.9rem;}
+  a{color:var(--accent);text-underline-offset:3px;}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px;}
+  ul,ol{margin:0 0 1rem;padding-left:1.3rem;}
+  li{margin-bottom:0.4rem;}
+  li::marker{color:var(--muted);}
+  /* Le sommaire : des cibles larges, confortables au doigt sur téléphone. */
+  ol li a{display:inline-block;padding:0.15rem 0;}
+  blockquote{margin:1rem 0;padding:0.85rem 1.05rem;background:var(--raised);
+    border-left:3px solid var(--accent);border-radius:0 10px 10px 0;color:var(--ink-soft);}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:0.87em;
+    background:var(--raised);padding:0.1rem 0.35rem;border-radius:5px;}
+  hr{border:0;border-top:1px solid var(--line);margin:2rem 0;}
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;
+    background:var(--surface);margin:0 0 1.2rem;}
+  table{border-collapse:collapse;width:100%;font-size:0.92rem;min-width:22rem;}
+  th,td{text-align:left;padding:0.55rem 0.8rem;border-bottom:1px solid var(--line);
+    vertical-align:top;}
+  th{font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;
+    color:var(--muted);white-space:nowrap;}
+  tr:last-child td{border-bottom:none;}
+  .retour{display:inline-block;font-size:0.76rem;color:var(--muted);
+    text-decoration:none;margin:-0.3rem 0 1rem;}
+  .retour:hover{color:var(--accent);text-decoration:underline;}
+</style>
+</head>
+<body>
+<main>
+<h1 id="planche--les-acomptes-à-part-27-décembre-2026">Planche : les acomptes à part (27 décembre 2026)</h1>
+<h2 id="la-demande">La demande</h2>
+<blockquote>Je pense que les accompte ne doivent pas apparaître dans le calcule de tva et que seulement une fois la facture entièrement payer la on la rentre dans le calcule de tva ça évitera les problème et les incompréhensions comme on as la, et du coup les accompte doivent rentrer dans une catégorie apart dans le document comptable Va vérifier mais je pense qu'on peux faire comme ça</blockquote>
+<p>Puis, après ma réponse (le calcul ne peut pas changer, l'affichage oui) :</p>
+<blockquote>Oui fait la planche pour ça</blockquote>
+<h2 id="le-verdict">Le verdict</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Point</th>
+<th>Verdict</th>
+<th>Ce qui le fonde</th>
+</tr></thead><tbody>
+<tr>
+<td>sortir les acomptes du calcul de la TVA, attendre la facture soldée</td>
+<td><strong>non : la loi l'interdit</strong></td>
+<td>« c'est l'encaissement de chacun des acomptes qui donne ouverture à l'exigibilité de la TVA », les entrepreneurs de travaux nommés (BOFiP <a href="https://bofip.impots.gouv.fr/bofip/283-PGP.html/identifiant=BOI-TVA-BASE-20-20-20181107" target="_blank" rel="noopener">BOI-TVA-BASE-20-20</a> § 70) ; les sommes taxables sont « avances, acomptes, règlements pour solde » (même page, § 30) ; article 269, 2, c du code des impôts. <code>docs/QUESTIONS.md</code> § 20 le disait : la TVA est due « quand vous êtes payé ». Attendre le solde, c'est déclarer en retard : redressement et intérêts. Confiance : 95 %</td>
+</tr>
+<tr>
+<td>une catégorie à part pour les acomptes dans le dossier comptable</td>
+<td><strong>elle existe</strong></td>
+<td>la rubrique « Acomptes reçus », compte 4191 (<code>src/lib/categories-comptables.ts:108</code>), dans le PDF (<code>src/server/pdf/dossier-comptable-pdf.ts:642</code>, <code>:1100</code>), l'Excel (<code>src/lib/excel-du-dossier.ts:96</code>, <code>:236</code>) et le fichier d'import de la comptable (<code>src/lib/fec-import.ts:181</code>)</td>
+</tr>
+<tr>
+<td>« 3 règlements » mais deux lignes</td>
+<td><strong>ses deux lignes sont les deux taux de la facture</strong></td>
+<td>une rangée par taux dans la ligne de la facture (<code>src/app/termines/tva/TableauCalculette.tsx</code>, la grille sous « UNE LIGNE PAR PIÈCE ») ; le compte des règlements, c'est <code>p.lignes.length</code> (<code>src/app/termines/tva/collectee/page.tsx:95</code>). Reproduit ici : F2026-000003 réglée en 3 fois (529,35 €, 500,00 €, 44,65 €), deux rangées, 480,00 € à 20 % et 594,00 € à 5,5 %</td>
+</tr>
+<tr>
+<td>ce qu'il appelle « acompte »</td>
+<td><strong>deux choses pour lui, une seule pour l'appli</strong></td>
+<td>l'appli n'écrit « Acompte » que pour l'argent reçu sur le devis, avant la facture (<code>collectee/page.tsx:93</code>) ; un paiement en plusieurs fois après la facture est un règlement de la facture, au compte client (411) chez la comptable. La planche garde ce sens, celui du dossier comptable</td>
+</tr>
+<tr>
+<td>une demande d'apparence se dessine d'abord</td>
+<td><strong>planche faite</strong></td>
+<td><code>CLAUDE.md</code> § 3 bis ; <code>appli/soignee/tva-acomptes-a-part.html</code>, en tête de <code>appli/essais.html</code></td>
+</tr>
+<tr>
+<td>rien dans <code>src/</code></td>
+<td><strong>vrai</strong></td>
+<td><code>git diff --stat origin/main -- src</code> : vide</td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-que-la-planche-montre">Ce que la planche montre</h2>
+<p>Posée sur la vraie page « TVA collectée » de décembre, figée sur la base de démonstration (<code>appli/scripts/tva-acomptes-a-part/</code>) : le cas de sa capture (trois factures réglées en sept fois, <code>../tva-collectee-par-facture/poser-le-cas.mjs</code>, rejoué tel quel) et un acompte de 540 € reçu le 10 décembre sur un devis parti. Les noms et les montants sont inventés ; les règlements écrits dans B sont lus dans la base (<code>figer.mjs</code>, <code>reglements.json</code>).</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Choix</th>
+<th>État</th>
+<th>Ce qu'on voit</th>
+</tr></thead><tbody>
+<tr>
+<td>Les acomptes</td>
+<td>Aujourd'hui</td>
+<td>l'acompte « Garnier, Acompte 2026-000005 » mêlé aux factures</td>
+</tr>
+<tr>
+<td></td>
+<td><strong>À part</strong></td>
+<td>un intertitre « Factures » sur les factures, et sous elles « Acomptes reçus » avec l'acompte ; « Acompte » monte dans l'intertitre, la ligne garde « Devis 2026-000005 »</td>
+</tr>
+<tr>
+<td>Une facture à deux taux (acomptes à part dans les trois)</td>
+<td>Aujourd'hui</td>
+<td>« 3 règlements », deux rangées</td>
+</tr>
+<tr>
+<td></td>
+<td><strong>A</strong></td>
+<td>la ligne de la facture porte son total encaissé (1 074,00 €, TVA 110,97 €), puis « dont à 20 % » et « dont à 5,5 % » en dessous, plus discrets</td>
+</tr>
+<tr>
+<td></td>
+<td><strong>B</strong></td>
+<td>ses règlements écrits sous le numéro (« 529,35 € le 21/12 », « 500,00 € le 23/12 », « 44,65 € le 23/12 »), ses rangées par taux comme aujourd'hui</td>
+</tr>
+</tbody></table></div>
+<p>Le total (2 593,00 €, TVA 343,30 €) et « Par taux » ne bougent pas d'un centime dans les cinq états.</p>
+<h2 id="ce-que-je-recommande--à-part-et-a">Ce que je recommande : à part, et A</h2>
+<ul>
+<li><strong>À part</strong> : c'est sa demande, et le mot « Acomptes reçus » est celui du dossier comptable ; sa comptable retrouve la même rubrique.</li>
+<li><strong>A</strong> : le total de la ligne est la somme de ses règlements (529,35 + 500,00 + 44,65 = 1 074,00), qu'il peut vérifier ; « dont à 20 % » dit en toutes lettres ce que sont les rangées. Dans B, les montants des règlements (529,35 €) et ceux des taux (480,00 €) ne se ressemblent pas : deux séries de chiffres à côté l'une de l'autre. Confiance moyenne : s'il veut retrouver chaque virement sur sa banque, B.</li>
+</ul>
+<h2 id="ce-que-le-code-devra-trancher-le-lot-suivant-sur-son-choix">Ce que le code devra trancher (le lot suivant, sur son choix)</h2>
+<ul>
+<li><strong>Le classement est une règle</strong> : un acompte est une pièce dont le motif est « acompte » (<code>regrouperParPiece</code>, <code>src/lib/tva-par-taux.ts:148</code>) ; le bloc se tire de ce motif, jamais du libellé.</li>
+<li><strong>Une seule pièce pour les deux pages</strong> (<code>TableauCalculette</code>) : la TVA déductible n'a pas d'acompte ; ses intertitres ne doivent pas y apparaître.</li>
+<li><strong>A</strong> : le total de la ligne se tire des parts déjà calculées, sans seconde addition (<code>p.parts</code>) ; une facture à un seul taux garde sa ligne d'aujourd'hui.</li>
+<li><strong>Ma TVA, « Vos factures »</strong> passe aussi par facture : le même classement s'y pose, ou la planche le dit avant.</li>
+<li>Les suites qui lisent les rangées (<code>scripts/test-tva-collectee-par-facture-e2e.ts</code>, <code>[data-atlas="ligne-calculette"]</code>) suivront la règle, pas le libellé (<code>CLAUDE.md</code> § 5 bis).</li>
+</ul>
+<h2 id="ce-que-la-correction-a-supprimé">Ce que la correction a supprimé</h2>
+<p>Rien : c'est une planche, aucun code ne change. Le calcul que sa demande voulait modifier reste, parce que la loi le veut ainsi.</p>
+<h2 id="les-contrôles">Les contrôles</h2>
+<ul>
+<li><code>npm run niveau</code> : niveau 1 (planche, documents).</li>
+<li>Parcours à 390 px (<code>scripts/planche-figee/parcourir.mjs</code>) : 5 états, largeur 390, gestes sans mot ni réponse : 0, erreurs : aucune ; chaque état photographié en entier.</li>
+<li><code>npm run verifier:memoire</code>, <code>scripts/test-todo-sans-titre-menteur.ts</code>, le garde des tirets sur les lignes ajoutées : voir la livraison.</li>
+</ul>
+<h2 id="ce-qui-reste-ouvert-et-qui-le-tranche">Ce qui reste ouvert, et qui le tranche</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Point</th>
+<th>Qui</th>
+</tr></thead><tbody>
+<tr>
+<td>les acomptes : aujourd'hui ou à part</td>
+<td>lui</td>
+</tr>
+<tr>
+<td>une facture à deux taux : aujourd'hui, A ou B</td>
+<td>lui</td>
+</tr>
+<tr>
+<td>la part d'un acompte à chaque taux (prorata ou un seul taux)</td>
+<td>sa comptable, question 15 de <code>appli/soignee/questions-au-comptable.html</code></td>
+</tr>
+<tr>
+<td>ajouter au § 20 de <code>docs/QUESTIONS.md</code> la réponse sur les acomptes et la TVA</td>
+<td>lui (<code>AGENTS.md</code> : je propose, il dit oui)</td>
+</tr>
+</tbody></table></div>
+</main>
+</body>
+</html>
