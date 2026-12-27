@@ -1,0 +1,445 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas — Ce que vous facturez : le réglage, la question de chaque facture, la ligne « Opérations », l'option pour les débits et BT-23</title>
+<style>
+  :root{
+    --ground:#f5f3ee; --surface:#faf9f5; --raised:#ece9e1;
+    --ink:#1c1c1a; --ink-soft:#4a4a44; --muted:#8a8578;
+    --accent:#2f3b2f; --alert:#b5562a; --line:rgba(28,28,26,0.13);
+    --serif:Georgia,'Times New Roman',serif;
+    --sans:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --ground:#161815; --surface:#1d201c; --raised:#252924;
+      --ink:#eae7df; --ink-soft:#c2bdb1; --muted:#948f83;
+      --accent:#9fbd82; --alert:#e0885a; --line:rgba(234,231,223,0.17);
+    }
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);
+    line-height:1.65;}
+  main{max-width:44rem;margin:0 auto;padding:2.5rem 1.2rem 5rem;}
+  h1,h2,h3,h4{font-family:var(--serif);font-weight:600;line-height:1.2;
+    text-wrap:balance;margin:2rem 0 0.6rem;scroll-margin-top:1rem;}
+  h1{font-size:2rem;margin-top:0;}
+  h2{font-size:1.5rem;padding-top:1.2rem;border-top:1px solid var(--line);}
+  h3{font-size:1.12rem;}
+  h4{font-size:1rem;}
+  p{margin:0 0 0.9rem;}
+  a{color:var(--accent);text-underline-offset:3px;}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px;}
+  ul,ol{margin:0 0 1rem;padding-left:1.3rem;}
+  li{margin-bottom:0.4rem;}
+  li::marker{color:var(--muted);}
+  /* Le sommaire : des cibles larges, confortables au doigt sur téléphone. */
+  ol li a{display:inline-block;padding:0.15rem 0;}
+  blockquote{margin:1rem 0;padding:0.85rem 1.05rem;background:var(--raised);
+    border-left:3px solid var(--accent);border-radius:0 10px 10px 0;color:var(--ink-soft);}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:0.87em;
+    background:var(--raised);padding:0.1rem 0.35rem;border-radius:5px;}
+  hr{border:0;border-top:1px solid var(--line);margin:2rem 0;}
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;
+    background:var(--surface);margin:0 0 1.2rem;}
+  table{border-collapse:collapse;width:100%;font-size:0.92rem;min-width:22rem;}
+  th,td{text-align:left;padding:0.55rem 0.8rem;border-bottom:1px solid var(--line);
+    vertical-align:top;}
+  th{font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;
+    color:var(--muted);white-space:nowrap;}
+  tr:last-child td{border-bottom:none;}
+  .retour{display:inline-block;font-size:0.76rem;color:var(--muted);
+    text-decoration:none;margin:-0.3rem 0 1rem;}
+  .retour:hover{color:var(--accent);text-decoration:underline;}
+</style>
+</head>
+<body>
+<main>
+<h1 id="ce-que-vous-facturez--le-réglage-la-question-de-chaque-facture-la-ligne--opérations--loption-pour-les-débits-et-bt-23">Ce que vous facturez : le réglage, la question de chaque facture, la ligne « Opérations », l'option pour les débits et BT-23</h1>
+<h2 id="le-verdict">Le verdict</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Point</th>
+<th>Verdict</th>
+<th>Ce qui le fonde</th>
+</tr></thead><tbody>
+<tr>
+<td>Le réglage « Vous facturez » dans Mon entreprise (sa B : rien de coché, la première facture le demande)</td>
+<td><strong>codé</strong> : trois rangées sous « Votre TVA », aucune cochée tant qu'il n'a pas répondu ; sans réponse, « Envoyer » nomme « Ce que vous facturez » dans la liste de ce qui manque, et « Compléter » mène à Mon entreprise</td>
+<td><code>src/app/reglages/CeQueVousFacturez.tsx</code>, <code>src/lib/mentions-manquantes.ts:223</code>, migration <code>drizzle/0262_ce_que_vous_facturez.sql</code></td>
+</tr>
+<tr>
+<td>Chez qui répond « Les deux », la carte « Cette facture » (sa A)</td>
+<td><strong>codé</strong> : sous les lignes du brouillon, « Prestations, Vente, Les deux », « Prestations » d'office ; absente d'une facture émise et chez qui n'a pas répondu « les deux »</td>
+<td><code>src/app/chantiers/[id]/facture/FactureClient.tsx:1123</code>, <code>majCategorieDeLaFacture</code> (<code>src/server/repositories/factures.ts:2015</code>)</td>
+</tr>
+<tr>
+<td>Le papier (« proposé »)</td>
+<td><strong>codé</strong> : « Opérations » dans les références en haut à droite, facture et facture d'acompte ; <em>« Option pour le paiement de la taxe d'après les débits. »</em> parmi les mentions, chez qui a pris l'option, seulement si la facture porte de la TVA et des prestations. La plus longue, « Livraisons de biens et prestations de services », passe à la ligne sous « Opérations » sans rien chevaucher (PDF d'une facture « Les deux » rendu et regardé)</td>
+<td><code>referenceDesOperations</code> (<code>src/server/pdf/facture-pdf.ts:100</code>), <code>mentionsDeTva</code> (<code>src/lib/mention-de-la-facture.ts</code>)</td>
+</tr>
+<tr>
+<td>Ce que la pièce partie garde</td>
+<td><strong>codé</strong> : le réglage, l'option et le choix de la facture sont figés à l'émission ; les changer ensuite ne touche ni le papier ni le fichier d'une facture partie</td>
+<td><code>identiteDeLEmetteur</code> (<code>src/server/repositories/factures.ts:380</code>), <code>scripts/test-cadre-de-facturation-db.ts</code></td>
+</tr>
+<tr>
+<td>BT-23 dans la Factur-X (BR-FR-08)</td>
+<td><strong>codé</strong> : S1, B1 ou M1 ; sans catégorie, la Factur-X se refuse. Les règles françaises de la FNFE ne refusent plus rien sur les factures types</td>
+<td><code>cadreDeFacturation</code> (<code>src/lib/cadre-de-facturation.ts:64</code>), <code>src/lib/facture-x.ts:194</code> et <code>:350</code>, <code>scripts/test-facture-x.ts</code></td>
+</tr>
+<tr>
+<td>Les mots du devis (« me vas »)</td>
+<td><strong>codé</strong> : le rappel du devis dit la phrase de la facture mot pour mot, sans les 40 € pour un particulier</td>
+<td><code>phraseDuRetard</code>, <code>src/lib/conditions-documents.ts:266</code></td>
+</tr>
+<tr>
+<td>La facture d'un passage d'entretien, partie avec son compte rendu</td>
+<td><strong>corrigé</strong> (le même défaut ailleurs) : elle partait sans regarder ce qui manque ; elle attend désormais dans Terminés</td>
+<td><code>src/server/repositories/contrats-entretien.ts</code>, <code>scripts/test-contrats-entretien-db.ts</code></td>
+</tr>
+<tr>
+<td>L'option pour les débits sur une vente de biens</td>
+<td><strong>corrigé</strong> : elle ne s'imprime plus sur une facture « Vente » ; l'option ne vaut que pour des prestations (CGI, art. 269, 2-c ; 242 nonies A, I-11° bis : « Lorsque le prestataire a opté »)</td>
+<td><code>mentionsDeTva</code> (<code>src/lib/mention-de-la-facture.ts</code>), <code>scripts/test-facture-x.ts</code> (cas des débits)</td>
+</tr>
+<tr>
+<td>L'avoir</td>
+<td><strong>corrigé</strong> : il écrivait « prestation de services » en dur, quelle que soit sa facture, et ne portait que la mention de la franchise. Il redit la catégorie de sa facture (rien sur une facture d'avant la migration 0262, qui n'en disait rien) et ses mentions de TVA : l'autoliquidation, l'option pour les débits (CGI, art. 289, I-5 : l'avoir porte les mentions de la facture)</td>
+<td><code>src/server/pdf/avoir-pdf.ts</code>, <code>scripts/test-cadre-de-facturation-db.ts</code> (deux cas, rouges sans la correction)</td>
+</tr>
+<tr>
+<td>BT-8, le moment où la TVA est due, dans la Factur-X</td>
+<td><strong>pas exigé</strong> : aucune règle française de la FNFE ne le nomme (schématrons v1.4.0 : <code>BR-FR-Flux2-Schematron-CII.sch</code> ne contrôle que l'année de BT-7, BR-FR-03) ; la norme européenne interdit seulement BT-7 et BT-8 ensemble (BR-CO-03). Le papier porte la mention</td>
+<td>les schématrons de la FNFE, v1.4.0 du 4 septembre 2026 (page « ressources » de la FNFE), <code>BR-FR-Flux2-Schematron-CII.sch</code> et <code>FACTUR-X_EN16931.sch</code>, lus le 27 décembre 2026</td>
+</tr>
+<tr>
+<td>La TVA d'une vente de biens</td>
+<td><strong>planche publiée</strong> : due le mois de la facture, ou de l'acompte payé avant (CGI, art. 269, 2-a), Mon entreprise propose encore « Le mois où mon client me paie ». A, une seule ligne cochée ; B, plus de question ; chez qui fait les deux, le choix ne vaut que pour les prestations</td>
+<td><code>appli/soignee/tva-d-une-vente.html</code>, <code>docs/lot-planche-tva-d-une-vente.md</code> (sur <code>main</code>)</td>
+</tr>
+<tr>
+<td>Le SIRET du client exigé</td>
+<td><strong>pas codé</strong> : attend ses deux réponses (une entreprise à l'étranger, A ou B ; la date)</td>
+<td><code>appli/soignee/entreprise-a-l-etranger.html</code></td>
+</tr>
+</tbody></table></div>
+<p>Livré sur la branche <code>claude/relaxed-noether-61oz7k</code> seulement. Niveau 3 (« l'argent ») : la batterie et <code>main</code> attendent son go.</p>
+<h2 id="la-demande">La demande</h2>
+<blockquote>Vous facture la B Les deux la A Le papier et client je choisis proposé</blockquote>
+<blockquote>La planche rappel des pénalité me vas</blockquote>
+<blockquote>Écoute, on fait tout avant de jouer une batterie. Donc faisons toutes les corrections et les planches.</blockquote>
+<blockquote>Continue</blockquote>
+<h2 id="ce-qui-se-passait">Ce qui se passait</h2>
+<p>La Factur-X de Cause tombait sur BR-FR-08 : aucune trace, dans <code>src/</code>, de ce que l'artisan facture (<code>docs/facture-electronique-plateforme-comprise.md</code>). Le papier ne disait pas non plus la catégorie des opérations (242 nonies A, I, 8° bis de l'annexe II du CGI), ni l'option pour les débits (11° bis) que Mon entreprise connaît déjà (<code>ExigibiliteTva.tsx</code>). Le rappel des pénalités du devis avait sa propre rédaction, et donnait les 40 € à un particulier.</p>
+<h2 id="la-correction">La correction</h2>
+<ul>
+<li><strong>La règle</strong> : <code>src/lib/cadre-de-facturation.ts</code>, les trois réponses (<code>CE_QUE_L_ON_FACTURE</code>), la catégorie d'une facture (<code>categorieDeLaFacture</code> : rien sans réglage ; le réglage, sauf chez qui fait les deux, où la facture dit la sienne, « Prestations » d'office), les mots du papier (<code>MOTS_DES_OPERATIONS</code>), le cadre de facturation (<code>cadreDeFacturation</code>).</li>
+<li><strong>La base</strong> (migration 0262, étendre seulement, sans <code>UPDATE</code>) : <code>entreprises.ce_que_vous_facturez</code>, et sur la facture <code>entreprise_ce_que_vous_facturez</code>, <code>entreprise_tva_sur_les_debits</code>, <code>categorie_operations</code>, chacune avec sa contrainte. Une entreprise existante n'a pas de réponse : c'est sa B, la première facture la demande.</li>
+<li><strong>L'émission</strong> fige le réglage et l'option comme le reste de l'émetteur (<code>identiteDeLEmetteur</code>) ; le déclencheur <code>trg_facture_immuable</code> laisse passer l'écriture de l'arrêt et rien après.</li>
+<li><strong>Ce qui manque</strong> : <code>manquesDeLaFacture</code> prend le réglage ; <code>refusDeLaFactureDAcompte</code> aussi, avec sa phrase.</li>
+<li><strong>Le papier</strong> : <code>referenceDesOperations</code>, dans la facture et la facture d'acompte ; les mentions de TVA d'une pièce dans une seule règle, <code>mentionsDeTva</code> (l'autoliquidation, sinon la franchise, sinon l'option pour les débits sur des prestations), que <code>mentionDeLaFacture</code> pose en notes sans code.</li>
+<li><strong>L'avoir</strong> : il redit la catégorie de sa facture et prend <code>mentionsDeTva</code>, la règle de la facture.</li>
+<li><strong>L'écran</strong> : <code>CeQueVousFacturez</code> dans Mon entreprise, sur <code>ChoixEnRangees</code>, le dessin des rangées d'<code>ExigibiliteTva</code> mis en commun ; la carte « Cette facture ».</li>
+<li><strong>Le passage d'entretien</strong> : sa facture demande <code>manquesDeLaFactureAEmettre</code> avant d'émettre, comme l'écran et l'envoi à l'Urssaf.</li>
+</ul>
+<h2 id="ce-que-la-correction-a-supprimé">Ce que la correction a supprimé</h2>
+<ul>
+<li><code>ENCORE_REFUSE</code> (<code>scripts/_juger-facture-x.ts</code>) et ses deux emplois : la liste de ce que les règles françaises refusaient encore est vide, elle part.</li>
+<li>La rédaction propre du rappel du devis, en trois cas (<code>src/lib/conditions-documents.ts</code>) : il prend <code>phraseDuRetard</code>.</li>
+<li>L'export de <code>PENALITE_PUBLIQUE</code>, que seul ce rappel importait, et celui de <code>MENTION_DEBITS</code>, que rien n'importait.</li>
+<li>« prestation de services » écrit en dur dans l'avoir (<code>src/server/pdf/avoir-pdf.ts</code>), et son propre choix de mention (la franchise seule) : il prend la règle de la facture.</li>
+<li>Le choix des mentions de TVA écrit dans <code>mentionDeLaFacture</code> : il vit dans <code>mentionsDeTva</code>, que l'avoir lit aussi.</li>
+<li>Le choix « taux public ou commercial » écrit deux fois dans <code>mention-de-la-facture.ts</code> : <code>penaliteDe</code>.</li>
+<li>Le dessin des rangées à cocher d'<code>ExigibiliteTva.tsx</code>, passé dans <code>ChoixEnRangees</code>.</li>
+</ul>
+<h2 id="ce-qui-a-été-fait-autrement-et-pourquoi">Ce qui a été fait autrement, et pourquoi</h2>
+<ul>
+<li><strong>Le chiffre de BT-23 est toujours 1</strong> (« dépôt d'une facture ») : 2 demande un net à payer nul, 4 des factures d'acompte déposées et citées, et celles de Cause ne passent par aucune plateforme ; 5 et 6 viennent de la commande publique. Confiance moyenne : la norme lue donne les codes, pas leur définition détaillée ; une vraie plateforme le dira (<code>src/lib/cadre-de-facturation.ts:54</code>).</li>
+<li><strong>L'option pour les débits ne s'imprime que si la facture porte de la TVA et des prestations</strong> : en franchise ou en autoliquidation, l'artisan n'en reverse aucune, et la pièce porterait deux mentions qui se contredisent ; sur une vente de biens seule, l'option ne vaut pas (CGI, art. 269, 2-c).</li>
+<li><strong>Le papier de l'avoir change sans planche</strong> : le texte change, pas la place. La phrase « Rectifie la facture… » portait déjà une catégorie, fausse pour une vente ; les mentions de TVA s'écrivent là où la franchise s'écrivait. Les mots sont ceux de la loi et de la facture.</li>
+<li><strong>La facture d'acompte de qui fait « les deux » prend « Prestations » d'office</strong>, sans question : rien ne se choisit sur un acompte aujourd'hui. Ouvert ci-dessous.</li>
+<li><strong>Le SIRET du client n'est pas exigé</strong> : sa planche est choisie, mais une entreprise étrangère n'a pas de SIRET et ne passe par aucune plateforme (e-reporting, BOFiP BOI-TVA-DECLA-20-30-50-10 § 50). Sans son repère (A ou B), l'exiger arrêterait ces factures.</li>
+<li><strong>La règle des manques dans le passage d'entretien est un pansement assumé</strong> : elle vit chez chaque appelant d'<code>emettreFacture</code>, pas dans l'émission. La racine (l'émission refuse elle-même) touche les 68 suites qui émettent, souvent sur des entreprises incomplètes : <code>TODO.md</code>, « Ce que vous facturez ».</li>
+</ul>
+<h2 id="les-inventaires">Les inventaires</h2>
+<p>Recomptées le 27 décembre 2026, après la fusion de <code>main</code> et les corrections de la revue (sa trouvaille 10 : quatre chiffres ne se retrouvaient pas).</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Liste</th>
+<th>Commande qui l'a tirée du code</th>
+<th>Nombre</th>
+</tr></thead><tbody>
+<tr>
+<td>fichiers du lot</td>
+<td><code>git diff --name-only $(git merge-base origin/main HEAD) HEAD | wc -l</code>, après la fusion de <code>main</code></td>
+<td>75</td>
+</tr>
+<tr>
+<td>appelants de <code>mentionDeLaFacture</code> dans <code>src/</code></td>
+<td><code>grep -rn "mentionDeLaFacture(" src | grep -v "export function"</code></td>
+<td>1 (<code>facture-pdf.ts:89</code>)</td>
+</tr>
+<tr>
+<td>appelants de <code>mentionsDeTva</code> dans <code>src/</code></td>
+<td><code>grep -rn "mentionsDeTva(" src | grep -v "export function"</code></td>
+<td>2 (<code>mentionDeLaFacture</code>, l'avoir <code>avoir-pdf.ts:140</code>)</td>
+</tr>
+<tr>
+<td>appelants de <code>phraseDuRetard</code></td>
+<td><code>grep -rn "phraseDuRetard(" src | grep -v "export function"</code></td>
+<td>2 (la facture, le rappel du devis <code>conditions-documents.ts:266</code>)</td>
+</tr>
+<tr>
+<td>appelants de <code>manquesDeLaFacture</code> dans <code>src/</code></td>
+<td><code>grep -rn "manquesDeLaFacture(" src | grep -v "export function"</code></td>
+<td>1 (<code>manquesDeLaFactureAEmettre</code>, <code>factures.ts:2119</code>)</td>
+</tr>
+<tr>
+<td>appelants d'<code>emettreFacture</code> dans <code>src/</code></td>
+<td><code>grep -rn "emettreFacture(" src | grep -v "export async function"</code></td>
+<td>3 (l'écran <code>actions.ts:157</code>, l'Urssaf <code>actions.ts:199</code>, le passage d'entretien <code>contrats-entretien.ts:580</code>) ; les trois demandent ce qui manque</td>
+</tr>
+<tr>
+<td>suites qui appellent <code>emettreFacture</code></td>
+<td><code>grep -n "emettreFacture(" scripts/*.ts | cut -d: -f1 | sort -u | wc -l</code></td>
+<td>68</td>
+</tr>
+<tr>
+<td>appelants de <code>donneesFacture</code></td>
+<td><code>grep -rn "donneesFacture(" src | grep -v "export function"</code></td>
+<td>5 (dont l'avoir, <code>avoirs.ts:146</code>, qui redit la catégorie)</td>
+</tr>
+<tr>
+<td>appelants d'<code>identiteDeLEmetteur</code></td>
+<td><code>grep -rn "identiteDeLEmetteur(" src | grep -v "export function"</code></td>
+<td>5 (dont le passage d'entretien, <code>contrats-entretien.ts:462</code>)</td>
+</tr>
+<tr>
+<td>appelants de <code>composerFactureDAcomptePdf</code></td>
+<td><code>grep -rn "composerFactureDAcomptePdf(" src | grep -v "export async"</code></td>
+<td>1</td>
+</tr>
+<tr>
+<td>fabriques de la Factur-X</td>
+<td><code>grep -rn "xmlFactureX(|fabriquerFactureX(" src | grep -v export</code></td>
+<td>3 (<code>factures.ts:2817</code>, <code>facture-x-pdf.ts:56</code> et <code>:91</code>) ; la facture de Cause y passe par <code>pieceDeLaFacture</code> (<code>factures-atlas.ts:101</code>)</td>
+</tr>
+<tr>
+<td>copies restantes du dessin des rangées</td>
+<td>`<code>git grep -ln 'absolute left-\[34px\]' -- src ':!src/components/atlas/reglages/ChoixEnRangees.tsx'</code>`</td>
+<td>5 (<code>docs/doublons-et-rustines.md</code>)</td>
+</tr>
+<tr>
+<td>suites base visées</td>
+<td><code>grep -rlE "mention-de-la-facture|conditions-documents|pdf/facture-pdf|facture-x-pdf|lib/facture-x\"|facture-d-acompte|mentions-manquantes|facture-atlas|cadre-de-facturation|_entreprise-en-regle|_facture-d-acompte|faireLaFactureDAcompte|manquesDeLaFactureAEmettre|reglerExigibilite|getFacturePourChantier" scripts --include=test-*.ts</code>, sans les <code>-e2e</code> : 72 ; plus celles de l'avoir (<code>grep -lE "pdf/avoir-pdf|faireUnAvoir|pdfDeLAvoir" scripts/test-*.ts</code>) et <code>test-rappels-db</code></td>
+<td>77</td>
+</tr>
+<tr>
+<td>suites navigateur visées</td>
+<td><code>grep -lE "reglages/identite|/facture\</code>|/facture\"|/facture'|telecharger-facture|ExigibiliteTva|Je reverse ma TVA" scripts/*-e2e.ts` : 27 ; plus celles qui font une facture d'acompte, un avoir ou une autoliquidation, et la suite neuve</td>
+<td>32 joués : 29 à la première passe, puis 9 après la revue, dont 3 neufs (<code>test-prix-negatif-partout-e2e</code>, <code>test-autoliquidation-e2e</code>, <code>test-reglages-e2e</code>)</td>
+</tr>
+<tr>
+<td>écrans atteints</td>
+<td><code>npm run niveau</code> (« Écrans atteints »)</td>
+<td>88</td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-que-chaque-modification-peut-casser-ailleurs">Ce que chaque modification peut casser ailleurs</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Modification</th>
+<th>Le même défaut ailleurs</th>
+<th>Qui emploie ce qui a été touché</th>
+<th>Ce qui y a été joué</th>
+</tr></thead><tbody>
+<tr>
+<td>Un manque neuf, « Ce que vous facturez »</td>
+<td><code>grep -rn "emettreFacture(" src | grep -v "export async function"</code> : 3 ; le passage d'entretien émettait sans regarder ce qui manque : <strong>corrigé</strong></td>
+<td><code>grep -rn "manquesDeLaFactureAEmettre(" src | grep -v "export async function"</code> : 3 (l'écran, l'Urssaf, le passage)</td>
+<td><code>npx tsx scripts/test-cadre-de-facturation-db.ts</code> (10, dont l'Urssaf par la porte de l'écran), <code>test-documents-en-regle</code>, <code>test-documents-en-regle-db</code>, <code>test-contrats-entretien-db</code> (rouge sans la correction, vert avec) ; <code>test-ce-que-vous-facturez-e2e</code></td>
+</tr>
+<tr>
+<td>La facture d'acompte se refuse sans réponse</td>
+<td><code>grep -ln "faireLaFactureDAcompte" scripts/test-*.ts</code> : 6 ; celles qui font un acompte sur une entreprise neuve : 5 rouges, réglage posé à leur montage</td>
+<td><code>grep -rn "faireLaFactureDAcompte(" src | grep -v "export async"</code> : 2</td>
+<td><code>test-facture-d-acompte-db</code>, <code>test-acompte-par-la-banque-db</code>, <code>test-fermeture-compte-db</code>, <code>test-rectifications-db</code>, verts ; <code>test-factures-d-acompte-chez-la-comptable-e2e</code>, vert</td>
+</tr>
+<tr>
+<td>Trois colonnes figées sur la facture</td>
+<td><code>grep -rn "donneesFacture(" src | grep -v "export function"</code> : 5, dont l'avoir (<code>avoirs.ts:146</code>), qui disait « prestation de services » en dur : <strong>corrigé</strong></td>
+<td><code>grep -rn "identiteDeLEmetteur(" src | grep -v "export function"</code> : 5</td>
+<td><code>npx tsx scripts/test-cadre-de-facturation-db.ts</code> : la pièce partie garde ses mots après un réglage changé ; trois avoirs</td>
+</tr>
+<tr>
+<td>« Opérations » sur le papier</td>
+<td><code>grep -rln "composerDocument(" src/server/pdf</code> : 7 composeurs ; seuls la facture, la facture d'acompte et l'avoir sont des factures, l'avoir redit la catégorie dans sa phrase</td>
+<td><code>grep -rn "referenceDesOperations(" src | grep -v "export function"</code> : 3</td>
+<td><code>test-facture-pdf</code>, <code>test-papier-facture-db</code>, <code>test-facture-sans-devis-db</code>, <code>test-facture-mairie-db</code>, <code>test-papier-facture-e2e</code>, verts ; le PDF d'une facture « Les deux » regardé</td>
+</tr>
+<tr>
+<td>L'option pour les débits imprimée</td>
+<td><code>grep -rn "mentionsDeTva(|mentionFranchise(" src/server/pdf</code> : 4 ; la vente de biens, où l'option ne vaut pas, et l'avoir qui ne la portait pas : <strong>corrigés</strong> ; le devis et le contrat n'impriment que la franchise : ce ne sont pas des factures</td>
+<td><code>grep -rn "mentionDeLaFacture(|mentionsDeTva(" src | grep -v "export function"</code> : 3</td>
+<td><code>npx tsx scripts/test-facture-x.ts</code> (38 : la phrase, la note, aucune en franchise, en autoliquidation ni sur une vente), <code>test-cadre-de-facturation-db</code>, <code>test-mention-franchise</code>, <code>test-papier-franchise</code></td>
+</tr>
+<tr>
+<td>BT-23 dans la Factur-X ; refus sans catégorie</td>
+<td><code>grep -rn "xmlFactureX(" src | grep -v export</code> : 1 ; la facture de Cause (<code>facture-atlas.ts</code>) : « prestations », un abonnement est un service</td>
+<td><code>grep -rn "xmlFactureX(|fabriquerFactureX(" src | grep -v export</code> : 3</td>
+<td><code>test-facture-x</code> (38, dont le témoin sans cadre refusé sur BR-FR-08), <code>test-facture-atlas</code>, <code>test-facture-x-emission-db</code>, <code>test-facture-x-de-l-ecran-e2e</code> (S1 dans le fichier), verts</td>
+</tr>
+<tr>
+<td>Le rappel du devis prend <code>phraseDuRetard</code></td>
+<td>`<code>git grep -n "taux d’intérêt légal|taux d'intérêt légal" -- src/lib</code>` : 4 ; la clause 3 des conditions générales d'origine, une troisième rédaction : écartée, c'est son texte</td>
+<td><code>git grep -n "lignesConditionsDevis(|ceQueLeDevisDira(" -- src | grep -v "export function"</code> : 5</td>
+<td><code>test-conditions-documents</code>, <code>test-documents-en-regle</code>, <code>test-conditions-sur-le-devis</code> (adaptée : elle attendait l'ancienne phrase), verts ; regardés : l'aperçu de <code>/reglages/documents/conditions</code> et le devis complet d'une entreprise</td>
+</tr>
+<tr>
+<td><code>ChoixEnRangees</code></td>
+<td>`<code>git grep -ln 'absolute left-\[34px\]' -- src ':!src/components/atlas/reglages/ChoixEnRangees.tsx'</code><code> : 5 copies restantes, relevées dans </code>docs/doublons-et-rustines.md`</td>
+<td><code>grep -rln "ChoixEnRangees" src</code> : 3</td>
+<td><code>npm run voir -- /reglages/identite</code> ; <code>test-ce-que-vous-facturez-e2e</code>, <code>test-reglages-e2e</code></td>
+</tr>
+<tr>
+<td>Un refus d'enregistrer le réglage ou la catégorie</td>
+<td><code>grep -rn "catch" src/app/reglages/ExigibiliteTva.tsx src/app/reglages/CeQueVousFacturez.tsx</code> : 2, le voisin rendait déjà l'ancien choix</td>
+<td><code>grep -rn "reglerCeQueVousFacturezAction|majCategorieDeLaFactureAction" src/app | grep -v "export async"</code> : 4</td>
+<td><code>npx tsx scripts/test-cadre-de-facturation-db.ts</code> (un choix illisible refusé avec sa phrase)</td>
+</tr>
+<tr>
+<td><code>mettreEnRegle</code> répond « prestations »</td>
+<td><code>grep -ln "reglerCeQueVousFacturez" scripts/*.ts</code> : 7 (les fixtures qui répondent elles-mêmes)</td>
+<td><code>grep -ln "mettreEnRegle" scripts/*.ts</code> : 9</td>
+<td><code>npx tsx scripts/test-documents-en-regle-db.ts</code>, <code>test-contrats-entretien-db</code>, <code>test-cadre-de-facturation-db</code>, verts</td>
+</tr>
+<tr>
+<td>L'avoir redit sa facture</td>
+<td><code>grep -rn "prestation de services\." src --include=*.ts</code> : 0 (l'avoir était le seul)</td>
+<td><code>grep -rn "genererPdfAvoir(" src | grep -v "export async"</code> : 1</td>
+<td><code>test-avoirs-db</code> (9), <code>test-cadre-de-facturation-db</code> (deux cas, rouges sans la correction), <code>test-avoir-et-non-payee-e2e</code>, <code>test-devis-facture-a-l-encre-e2e</code>, <code>test-prix-negatif-partout-e2e</code>, verts</td>
+</tr>
+</tbody></table></div>
+<h2 id="la-revue-indépendante">La revue indépendante</h2>
+<p>Le skill <code>revue-des-oublis</code>, sur le diff <code>46fc050d2</code> et la fusion <code>8ef25ccd3</code>, en lecture seule. Douze trouvailles, chacune relue dans le code avant d'en décider :</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Ce qu'elle a cherché</th>
+<th>Ce qu'elle a trouvé</th>
+<th>Ce que la session en a fait, et ce qu'elle a lu pour le dire</th>
+</tr></thead><tbody>
+<tr>
+<td>le même défaut dans les suites : <code>git grep -n "pénalités au taux|retard de paiement :" -- 'scripts/*.ts'</code></td>
+<td>1. <code>test-conditions-sur-le-devis</code> attend l'ancienne phrase du rappel (« pénalités », au pluriel), ses vérifications « interdit » passent à vide ; hors des 70 suites jouées</td>
+<td><strong>corrigé</strong> : jouée, rouge ; elle attend <code>phraseDuRetard</code> de son client (la règle, pas le libellé) ; <code>npx tsx scripts/test-conditions-sur-le-devis.ts</code> vert</td>
+</tr>
+<tr>
+<td>les trois fonctions côte à côte : <code>src/app/reglages/actions.ts</code>, <code>CeQueVousFacturez.tsx</code>, <code>ExigibiliteTva.tsx:93</code></td>
+<td>2. <code>reglerCeQueVousFacturezAction</code> lève sur un refus (en lecture seule), l'écran garde le nouveau choix sans rien dire</td>
+<td><strong>corrigé</strong> : l'action journalise et rend sa phrase, <code>CeQueVousFacturez</code> et la carte de <code>FactureClient.tsx</code> remettent l'ancien choix ; <code>npx tsc --noEmit</code> 0, <code>test-cadre-de-facturation-db</code> (un choix illisible refusé avec sa phrase)</td>
+</tr>
+<tr>
+<td><code>grep -n -B14 "export async function reglerCeQueVousFacturezAction" src/app/reglages/actions.ts</code></td>
+<td>3. trois fonctions neuves posées entre une fonction existante et son commentaire</td>
+<td><strong>corrigé</strong> : chaque commentaire rendu à sa fonction (<code>factures.ts</code>, <code>facture/actions.ts</code>, <code>reglages/actions.ts</code>), relu par le même <code>grep -B14</code> ; les autres commentaires empilés de ces fichiers datent de <code>639edfc1e</code>, hors du lot</td>
+</tr>
+<tr>
+<td><code>git grep -n "lignesConditionsDevis(|ceQueLeDevisDira(" -- src</code></td>
+<td>4. l'aperçu de <code>/reglages/documents/conditions</code> et le devis complet montrent la phrase neuve, sans avoir été regardés</td>
+<td><strong>corrigé</strong> : <code>npm run voir -- /reglages/documents/conditions --large</code> et <code>npm run voir -- /chantiers/&lt;id&gt;/devis-complet --large</code>, le rappel allumé : la phrase d'un particulier, puis celle d'une entreprise avec les 40 € ; la démonstration rendue</td>
+</tr>
+<tr>
+<td>la ligne <code>src/app/reglages/documents/conditions/ConditionsClient.tsx:394</code></td>
+<td>5. la description de la mention légale ne cite ni l'option pour les débits ni « Opérations »</td>
+<td><strong>écarté</strong> : relue, elle reste vraie et ne prétend pas tout énumérer ; « Opérations » est une référence en haut à droite, pas une mention du pied (<code>facture-pdf.ts:198</code>)</td>
+</tr>
+<tr>
+<td>`<code>git grep -n "taux d’intérêt légal" -- src/lib/conditions-generales.ts</code>`</td>
+<td>6. la clause 3 des conditions générales d'origine, une troisième rédaction, fausse pour une mairie</td>
+<td><strong>écarté, à lui</strong> : <code>src/lib/conditions-generales.ts:1-30</code> dit que c'est son texte, retenu tel quel, réécrit par chaque artisan, figé par entreprise ; avant le lot ; une ligne dans <code>TODO.md</code></td>
+</tr>
+<tr>
+<td><code>grep -n "SIRET du client" TODO.md docs/QUESTIONS.md</code></td>
+<td>7. le SIRET du client n'est pas exigé, et ses deux questions ne sont pas dans <code>docs/QUESTIONS.md</code></td>
+<td><strong>à lui</strong> : <code>appli/soignee/entreprise-a-l-etranger.html</code> attend son A ou B, et la date ; je lui propose de les ajouter à <code>docs/QUESTIONS.md</code> (<code>AGENTS.md</code> : jamais d'office)</td>
+</tr>
+<tr>
+<td>`<code>git show b073ee7c8:TODO.md | grep -n "vente de biens exigible"</code>`</td>
+<td>8. la TVA d'une vente de biens, annoncée dans ce lot, ni tranchée ni dessinée ; trois lectures qui ne sont pas des choix à lui : l'option pour les débits sur une vente, la mention de l'avoir, BT-8</td>
+<td><strong>corrigé</strong> : la planche publiée (<code>appli/soignee/tva-d-une-vente.html</code>, 200) ; l'option ne s'imprime plus sur une vente (<code>mentionsDeTva</code>, cas de <code>scripts/test-facture-x.ts</code>) ; l'avoir redit sa facture (<code>src/server/pdf/avoir-pdf.ts</code>, deux cas de <code>test-cadre-de-facturation-db</code>, rouges sans la correction) ; BT-8 : <code>grep -n "DueDateTypeCode" BR-FR-Flux2-Schematron-CII.sch</code>, aucune règle française</td>
+</tr>
+<tr>
+<td><code>sed -n 4417,4421p TODO.md</code></td>
+<td>9. <code>TODO.md</code> gardait BT-23 comme reste</td>
+<td><strong>corrigé</strong> : la ligne dit BT-23 codé le 27 décembre, relue par le même <code>sed</code></td>
+</tr>
+<tr>
+<td>chaque commande de « Les inventaires » rejouée à <code>46fc050d2</code> puis à <code>HEAD</code> (<code>git grep … 46fc050d2</code>)</td>
+<td>10. quatre chiffres ne se retrouvaient pas</td>
+<td><strong>corrigé</strong> : toutes rejouées après la fusion de <code>main</code> (« Les inventaires »)</td>
+</tr>
+<tr>
+<td><code>git grep -ln "envoyerALUrssafAction" -- scripts</code></td>
+<td>11. aucune suite n'appelle l'envoi à l'Urssaf, que le manque neuf arrête aussi</td>
+<td><strong>corrigé</strong> : un cas par la porte de l'écran, <code>scripts/test-cadre-de-facturation-db.ts</code> ; le même <code>git grep</code> le trouve</td>
+</tr>
+<tr>
+<td><code>git grep -n "MENTION_DEBITS" -- src scripts</code></td>
+<td>12. <code>MENTION_DEBITS</code> exporté pour rien ; le contrôle « pas de réponse » écrit deux fois, avec deux phrases</td>
+<td><strong>corrigé</strong> pour l'export (<code>src/lib/mention-de-la-facture.ts:47</code>, privé) ; <strong>écarté</strong> pour le double contrôle : il suit l'adresse (<code>src/lib/facture-d-acompte.ts:49</code>), la facture d'acompte refuse avec sa propre phrase</td>
+</tr>
+<tr>
+<td>ce qu'elle n'a pas pu vérifier</td>
+<td>la suite du devis jouée ; la plus longue catégorie dans la colonne des références ; <code>npx tsc --noEmit</code> ; la démonstration du banc et son réglage ; si les questions du SIRET lui ont été posées</td>
+<td>jouée (trouvaille 1) ; le PDF d'une facture « Les deux » rendu par <code>genererPdfFacturePourApercu</code> et regardé : la catégorie passe à la ligne sous « Opérations » ; <code>npx tsc --noEmit</code> 0 ; <code>src/server/db/seed.ts</code> pose « prestations » à la démonstration, que la batterie resème ; les questions du SIRET lui ont été posées le 27 décembre, sans réponse encore</td>
+</tr>
+</tbody></table></div>
+<h2 id="les-tests">Les tests</h2>
+<p>Contre une base montée (<code>source scripts/monter-base-locale.sh</code>), sans la batterie :</p>
+<ul>
+<li><strong>Première passe, sur le lot</strong> : 70 suites base et pures, 65 vertes et 5 rouges, toutes du même défaut (leur entreprise neuve n'avait pas répondu au réglage, et la facture d'acompte se refusait) : réglage posé à leur montage, liste attendue mise à jour ; rejouées deux fois, vertes. Navigateur : 29 sur 29 (dont <code>test-ce-que-vous-facturez-e2e</code> 6 sur 6, <code>test-facture-x-de-l-ecran-e2e</code> 10 sur 10, S1 dans le fichier).</li>
+<li><strong>Après la fusion de <code>main</code></strong> : 13 suites base, vertes ; navigateur, les deux suites du lot, vertes.</li>
+<li><strong>Après les corrections de la revue</strong> : 33 suites base et pures, 33 vertes, dont <code>test-cadre-de-facturation-db</code> (10 cas), <code>test-facture-x</code> (38), <code>test-avoirs-db</code> (9), <code>test-documents-en-regle</code> (38 vérifications), <code>test-conditions-sur-le-devis</code>, <code>test-contrats-entretien-db</code>, <code>test-mention-franchise</code>, <code>test-papier-franchise</code>, <code>test-dossiers-comptables-db</code>. Navigateur : 9 sur 9 (<code>test-ce-que-vous-facturez-e2e</code> 6, qui choisit maintenant « Les deux », la plus longue ; <code>test-facture-x-de-l-ecran-e2e</code> 10 ; <code>test-avoir-et-non-payee-e2e</code> ; <code>test-devis-facture-a-l-encre-e2e</code> ; <code>test-prix-negatif-partout-e2e</code> ; <code>test-autoliquidation-e2e</code> 4 ; <code>test-papier-facture-e2e</code> ; <code>test-envoyer-la-facture-e2e</code> 5 ; <code>test-reglages-e2e</code>).</li>
+<li><strong>Un contrôle sait échouer</strong> : sans la correction du passage d'entretien, <code>test-contrats-entretien-db</code> rouge (« la facture est partie sans ses mentions obligatoires ») ; sans celle de l'avoir, <code>test-cadre-de-facturation-db</code> 8 sur 10, ses deux cas d'avoir rouges.</li>
+<li><strong>Les gardes</strong> : <code>npx tsc --noEmit</code> 0 ; <code>test-pas-de-code-mort</code>, <code>test-pas-de-doublon</code>, <code>test-couches</code>, <code>test-chartes-lisibles</code>, <code>test-pas-de-pansement</code>, <code>test-todo-sans-titre-menteur</code>, <code>test-garde-tirets</code>, <code>test-nom-cause</code>, <code>test-aucune-fleche</code>, <code>test-toujours-un-retour</code>, <code>test-une-seule-recherche</code>, <code>test-chiffre-dans-la-case</code> : 12 verts ; <code>garde-tirets</code> et <code>garde-doublons</code> sur chaque fichier touché : rien refusé.</li>
+<li><strong>Regardés</strong> : <code>/reglages/identite</code> (« Vous facturez », trois rangées, aucune cochée sans réponse) ; la carte « Cette facture » d'un brouillon chez qui fait les deux ; l'aperçu de <code>/reglages/documents/conditions</code> et le devis complet, le rappel allumé ; le PDF d'une facture « Les deux ».</li>
+</ul>
+<h2 id="la-batterie">La batterie</h2>
+<p>Pas jouée. Niveau 3 (<code>npm run verifier:avant-livraison</code>) : elle attend son « oui », et <code>main</code> aussi.</p>
+<h2 id="la-mesure">La mesure</h2>
+<ul>
+<li>trouvé par la revue : 12 (8 corrigées, 1 corrigée en partie, 3 écartées ou laissées à lui, chacune avec sa raison)</li>
+<li>trouvé par le patron après livraison : 0</li>
+</ul>
+<h2 id="ce-qui-reste-ouvert">Ce qui reste ouvert</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Point</th>
+<th>Qui le tranche</th>
+</tr></thead><tbody>
+<tr>
+<td>Le SIRET du client exigé : une entreprise à l'étranger, A (une case « À l'étranger ») ou B (deux pastilles « En France, À l'étranger ») ; et la date, dès aujourd'hui ou au 1er septembre 2027</td>
+<td>lui, sur <code>appli/soignee/entreprise-a-l-etranger.html</code></td>
+</tr>
+<tr>
+<td>La TVA d'une vente de biens : A (une seule ligne cochée) ou B (plus de question) ; le titre chez qui fait les deux. Avec sa comptable : une facture « Les deux » comptée comme des prestations</td>
+<td>lui, sur <code>appli/soignee/tva-d-une-vente.html</code> ; puis le code</td>
+</tr>
+<tr>
+<td>La clause 3 des conditions générales d'origine, sans le taux d'une mairie</td>
+<td>lui : c'est son texte</td>
+</tr>
+<tr>
+<td>La règle des manques dans l'émission elle-même, et non chez chaque appelant (le pansement assumé du passage d'entretien)</td>
+<td>la session, dans son propre lot (<code>TODO.md</code>)</td>
+</tr>
+<tr>
+<td>La facture d'acompte de qui fait « les deux » : « Prestations » d'office</td>
+<td>lui, si un acompte de vente se présente</td>
+</tr>
+<tr>
+<td>Les 5 copies du dessin des rangées</td>
+<td>la session, dans leur propre lot : les fondre touche cinq écrans que ce lot n'ouvre pas</td>
+</tr>
+</tbody></table></div>
+</main>
+</body>
+</html>
