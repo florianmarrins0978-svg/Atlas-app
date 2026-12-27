@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas — Le verrou du tableau des entreprises, second temps (27 décembre 2026)</title>
+<style>
+  :root{
+    --ground:#f5f3ee; --surface:#faf9f5; --raised:#ece9e1;
+    --ink:#1c1c1a; --ink-soft:#4a4a44; --muted:#8a8578;
+    --accent:#2f3b2f; --alert:#b5562a; --line:rgba(28,28,26,0.13);
+    --serif:Georgia,'Times New Roman',serif;
+    --sans:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --ground:#161815; --surface:#1d201c; --raised:#252924;
+      --ink:#eae7df; --ink-soft:#c2bdb1; --muted:#948f83;
+      --accent:#9fbd82; --alert:#e0885a; --line:rgba(234,231,223,0.17);
+    }
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);
+    line-height:1.65;}
+  main{max-width:44rem;margin:0 auto;padding:2.5rem 1.2rem 5rem;}
+  h1,h2,h3,h4{font-family:var(--serif);font-weight:600;line-height:1.2;
+    text-wrap:balance;margin:2rem 0 0.6rem;scroll-margin-top:1rem;}
+  h1{font-size:2rem;margin-top:0;}
+  h2{font-size:1.5rem;padding-top:1.2rem;border-top:1px solid var(--line);}
+  h3{font-size:1.12rem;}
+  h4{font-size:1rem;}
+  p{margin:0 0 0.9rem;}
+  a{color:var(--accent);text-underline-offset:3px;}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px;}
+  ul,ol{margin:0 0 1rem;padding-left:1.3rem;}
+  li{margin-bottom:0.4rem;}
+  li::marker{color:var(--muted);}
+  /* Le sommaire : des cibles larges, confortables au doigt sur téléphone. */
+  ol li a{display:inline-block;padding:0.15rem 0;}
+  blockquote{margin:1rem 0;padding:0.85rem 1.05rem;background:var(--raised);
+    border-left:3px solid var(--accent);border-radius:0 10px 10px 0;color:var(--ink-soft);}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:0.87em;
+    background:var(--raised);padding:0.1rem 0.35rem;border-radius:5px;}
+  hr{border:0;border-top:1px solid var(--line);margin:2rem 0;}
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;
+    background:var(--surface);margin:0 0 1.2rem;}
+  table{border-collapse:collapse;width:100%;font-size:0.92rem;min-width:22rem;}
+  th,td{text-align:left;padding:0.55rem 0.8rem;border-bottom:1px solid var(--line);
+    vertical-align:top;}
+  th{font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;
+    color:var(--muted);white-space:nowrap;}
+  tr:last-child td{border-bottom:none;}
+  .retour{display:inline-block;font-size:0.76rem;color:var(--muted);
+    text-decoration:none;margin:-0.3rem 0 1rem;}
+  .retour:hover{color:var(--accent);text-decoration:underline;}
+</style>
+</head>
+<body>
+<main>
+<h1 id="le-verrou-du-tableau-des-entreprises-second-temps-27-décembre-2026">Le verrou du tableau des entreprises, second temps (27 décembre 2026)</h1>
+<p>Le premier temps : <code>docs/lot-verrou-des-entreprises.md</code> (migration 0271 et le code qui marche dans les deux états). Celui-ci ferme le verrou.</p>
+<h2 id="le-verdict">Le verdict</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Point</th>
+<th>Verdict</th>
+<th>Ce qui le fonde</th>
+</tr></thead><tbody>
+<tr>
+<td>Le premier temps servi avant que le second parte</td>
+<td><strong>vérifié</strong> : le conteneur <code>cause</code> de Scaleway sert <code>34c26ea5a</code> depuis le 27 décembre 2026 à 22 h 07 (UTC) ; migrations 0269 à 0271 jouées ; adresse publique vérifiée ; retour arrière non déclenché</td>
+<td><code>curl https://api.scaleway.com/containers/v1beta1/regions/nl-ams/containers</code> (lecture seule : <code>registry_image</code> finit par <code>34c26ea5aafa</code>) ; <code>gh api …/actions/jobs/&lt;deployer&gt;/logs</code> : « Migrations vertes : 3 appliquée(s), 270 déjà à jour » ; « Remettre l'image d'avant » sauté</td>
+</tr>
+<tr>
+<td>Une entreprise ne lit ni n'écrit plus la ligne d'une autre</td>
+<td>fait : 0272 pose <code>tenant_isolation</code> sur <code>id</code> et <code>entreprises_lecture_du_proprietaire</code>, puis <code>ENABLE</code> et <code>FORCE ROW LEVEL SECURITY</code>, d'un seul geste</td>
+<td><code>drizzle/0272_verrou_des_entreprises_allume.sql</code> ; <code>npx tsx scripts/test-verrou-des-entreprises-db.ts</code> vert sous <code>atlas_app</code>, rouge (9 lignes d'échec) la RLS éteinte</td>
+</tr>
+<tr>
+<td>Le retour arrière manuel de Scaleway</td>
+<td><strong>trouvé par la revue et corrigé</strong> : il acceptait n'importe quel commit ; après 0272, un code d'avant 0271 y aurait créé les comptes sans contexte (refusé) et ses tournées de nuit n'y auraient vu aucun compte, sans que la vérification finale le voie. 0272 écrit son plancher, le retour refuse un commit qui ne le franchit pas</td>
+<td><code>scripts/plancher-du-retour.mjs</code>, <code>.github/workflows/revenir-en-arriere-scaleway.yml</code> ; <code>npx tsx scripts/test-plancher-du-retour.ts</code> (rouge avant la ligne dans 0272, vert après) ; sur les vrais commits : <code>71991e24ea4b</code> (servi avant le premier temps) refusé, <code>34c26ea5aafa</code> accepté</td>
+</tr>
+<tr>
+<td>Le filet qui dit qu'une table d'entreprise a sa RLS</td>
+<td>fait : <code>entreprises</code> y compte, tirée du schéma (la table que visent les clés étrangères des <code>entreprise_id</code>), sans être nommée</td>
+<td><code>scripts/test-toute-table-est-cloisonnee.ts</code> : vert verrouillé ; nomme <code>entreprises</code> la RLS éteinte</td>
+</tr>
+<tr>
+<td>Une migration future qui écrirait la table sans contexte</td>
+<td>dénoncée, toute migration postérieure à 0272, sous les trois formes (<code>UPDATE t SET</code>, <code>UPDATE t alias SET</code>, <code>DELETE FROM t</code>) ; les huit d'avant (0040, 0043, 0046, 0050, 0075, 0115, 0120, 0178), justes à leur époque, ne le sont pas</td>
+<td><code>scripts/test-migrations-sous-rls.ts</code> : une fausse 0273 le fait rougir et il la nomme (« La mesure ») ; la forme avec alias passait avant la revue</td>
+</tr>
+<tr>
+<td>Les outils des planches sous le verrou</td>
+<td><strong>trouvé et corrigé</strong> : huit cherchaient le compte de démonstration par une jointure sur <code>entreprises</code> sans contexte ; sous <code>atlas_app</code> ils s'arrêtaient sur « le compte de démonstration manque » alors qu'il était là</td>
+<td>rouge reproduit : <code>entreprise-a-l-etranger/poser-le-cas.mjs</code> et <code>tva-collectee-par-facture/poser-le-cas.mjs</code>, code 1 ; après : les huit, code 0</td>
+</tr>
+<tr>
+<td>Les deux outils qui écrivaient sans contexte</td>
+<td><strong>trouvé et corrigé</strong> : le rappel des pénalités (sur l'entreprise et sur le devis) et la périodicité de TVA passent par <code>mettreAJourEntreprise</code></td>
+<td>relu en base après : <code>rappeler_penalites_devis</code> et <code>rappeler_penalites</code> à <code>t</code> ; <code>periodicite_tva</code> à <code>mensuelle</code></td>
+</tr>
+<tr>
+<td>Son espace</td>
+<td>sans geste de sa part : il prend <code>main</code> à l'allumage, migre, puis lance le serveur, et reçoit les deux temps ensemble</td>
+<td><code>.devcontainer/demarrer.sh:214</code> ; sa fiche (issue 47) date du 26 décembre 2026 à 20 h 21 : l'espace est arrêté. Le bouton de Réglages : « Ce qui reste ouvert »</td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-que-la-correction-a-supprimé">Ce que la correction a supprimé</h2>
+<ul>
+<li>les copies de la recherche du compte de démonstration : huit dans les outils des planches (la jointure <code>entreprises</code> et <code>users</code> par le nom « Atelier Démo »), trois <code>contexteDemo()</code> dans les suites navigateur, la jumelle de <code>test-tva-collectee-par-facture-e2e.ts</code> et <code>contexteDeDemo()</code> de <code>capture-trace-reception.mts</code>, qui ouvrait une connexion sous un rôle qui traverse la RLS sans en avoir besoin : une seule fonction, <code>leCompteDeDemo</code> (<code>scripts/_compte-de-demo.ts</code>), qui appelle les deux fonctions de la connexion (<code>identifiantPourEmailProuve</code>, <code>lirePersonne</code>) ;</li>
+<li>les écritures nues de deux outils et d'une suite (<code>UPDATE entreprises SET rappeler_penalites_devis</code>, <code>UPDATE devis SET rappeler_penalites</code>, deux fois <code>UPDATE entreprises SET periodicite_tva</code>) : l'appli les fait par <code>mettreAJourEntreprise</code>, et le devis prend le rappel à sa création comme chez lui (<code>src/server/repositories/devis.ts:310-326</code>) ;</li>
+<li>dans <code>test-migrations-sous-rls.ts</code>, la copie du motif d'écriture que son propre contrôle éprouvait (<code>dangereux</code>) : il éprouve désormais le motif qu'il applique ; et les deux motifs, celui des tables filtrées et celui de <code>entreprises</code>, n'en font plus qu'un (<code>ecritLaTable</code>) ;</li>
+<li>dans <code>test-toute-table-est-cloisonnee.ts</code>, le nom <code>entreprises</code> écrit à côté de la règle : le schéma la donne ;</li>
+<li>le document d'attente <code>docs/verrou-des-entreprises-second-temps.md</code> et son patch : appliqués, ils n'avaient plus d'objet. Ce qu'ils disaient vit ici, dans la migration 0272 et dans <code>ARCHITECTURE.md</code> §779.</li>
+</ul>
+<h2 id="ce-qui-a-été-fait-autrement-et-pourquoi">Ce qui a été fait autrement, et pourquoi</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Ce qui était prévu</th>
+<th>Ce qui a été fait</th>
+<th>Pourquoi</th>
+</tr></thead><tbody>
+<tr>
+<td>sa phrase : « Tu as accès à Scaleway normalement depuis hier. Donc tu peux faire la deuxième étape. »</td>
+<td>l'accès a servi à VÉRIFIER que le premier temps était servi ; les deux temps sont partis l'un après l'autre, chacun avec sa batterie</td>
+<td>Scaleway joue les migrations avant de basculer l'image, et son retour arrière les garde (<code>.github/workflows/deployer-scaleway.yml</code>) : partis ensemble, si la bascule échouait, l'ancien code serait revenu sur une table verrouillée, et la création des comptes et les tournées de nuit seraient tombées sans un message</td>
+</tr>
+<tr>
+<td>le patch disait 7 outils de planche à relire</td>
+<td>8 branchés sur <code>leCompteDeDemo</code></td>
+<td><code>main</code> a apporté <code>siret-a-l-abonnement/poser-le-cas.mjs</code> le même jour, avec la même recherche</td>
+</tr>
+<tr>
+<td><code>papier.mjs</code> lisait la facture par la même jointure (sur <code>factures</code>, cloisonnée aussi)</td>
+<td><code>getFacturePourChantier(ctx, chantier)</code> puis <code>genererPdfFacturePourApercu(ctx, lue.facture.id)</code></td>
+<td>l'appli lit la facture d'un chantier par cette fonction (<code>src/server/repositories/factures.ts:960</code>) ; le papier rendu sous <code>atlas_app</code> : un PDF de 12 004 octets qui porte « Atelier Démo EI », « Mr. Jardins Tardifs », « Taille de haies »</td>
+</tr>
+<tr>
+<td>deux lectures du compte de démonstration restent à part</td>
+<td><code>entrepriseDeDemonstration</code> (<code>scripts/_effectif-e2e.ts:40</code>) et <code>contexteDemo()</code> de <code>test-diagnostic-quatre-issues-e2e.ts</code></td>
+<td>elles lisent par la connexion de la suite (un <code>Pool</code> passé en paramètre, ou ouvert par la suite) ; <code>leCompteDeDemo</code> passe par celle de l'appli, qui resterait ouverte après leur <code>pool.end()</code> : la suite attendrait cinq minutes pour finir. Écrit dans le commentaire de <code>leCompteDeDemo</code></td>
+</tr>
+<tr>
+<td>le commentaire de 0271 renvoyait au document d'attente</td>
+<td>renvoi corrigé dans 0271, SQL inchangé</td>
+<td>0271 est passée sur Scaleway ; le journal ne retient que le nom du fichier (<code>scripts/run-migrations.ts:24</code> et <code>:41</code>), un commentaire changé ne la rejoue pas ; un renvoi vers un fichier supprimé aurait été une documentation périmée</td>
+</tr>
+<tr>
+<td>le journal du déploiement disait les migrations, pas la copie horaire</td>
+<td>il dit aussi sur combien de tables la lecture de la sauvegarde a été posée</td>
+<td>après 0272, <code>amorcerApres</code> (<code>scripts/_amorcer-base.mjs:93</code>) pose <code>sauvegarde_lit_tout</code> sur <code>entreprises</code> ; sans cette ligne, une table que la copie horaire ne lirait plus passerait en silence. <code>scripts/test-deployer-scaleway.ts</code> : vu rouge sans la ligne</td>
+</tr>
+</tbody></table></div>
+<h2 id="la-demande">La demande</h2>
+<p>« Tu as accès à Scalaway normalement depuis hier. Donc tu peux faire la deuxième étape. Ensuite, oui, tu peux lancer une série complète d'essais qui couvre l'hivernage, le métier, la recherche et le verrou. Mais également, tu vérifies en base réelle, tu fais des tests, tu corriges si besoin, et tu vérifies qu'il n'y a pas de rustine, pas de doublon, et que tout a été corrigé à la racine. »</p>
+<h2 id="les-inventaires">Les inventaires</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Liste</th>
+<th>Commande</th>
+<th>Nombre</th>
+</tr></thead><tbody>
+<tr>
+<td>copies de la recherche du compte de démonstration par une jointure sur <code>entreprises</code>, avant</td>
+<td><code>git grep -l "FROM entreprises e JOIN users u" 34c26ea5a -- appli/scripts scripts</code></td>
+<td>9 (8 outils, 1 suite)</td>
+</tr>
+<tr>
+<td>la même, après</td>
+<td><code>grep -rln "FROM entreprises e JOIN users u" appli/scripts scripts</code></td>
+<td>0</td>
+</tr>
+<tr>
+<td>fonctions qui cherchent le compte de démonstration, après</td>
+<td><code>git grep -nE "function (leCompteDeDemo|entrepriseDeDemonstration|contexteDemo|contexteDeDemo)" -- scripts appli/scripts</code></td>
+<td>3 : <code>leCompteDeDemo</code>, et les deux qui gardent la connexion de leur suite</td>
+</tr>
+<tr>
+<td>appelants de <code>leCompteDeDemo</code></td>
+<td><code>grep -rl leCompteDeDemo appli/scripts scripts | grep -v _compte-de-demo</code></td>
+<td>13 : 8 outils, 4 suites navigateur, 1 capture</td>
+</tr>
+<tr>
+<td>outils de planche qui touchent encore <code>entreprises</code></td>
+<td><code>grep -rliE '(FROM|JOIN|UPDATE|INTO)\s+"?entreprises"?\b|\bentreprises\.(id|nom)\b|from\(entreprises\)' appli/scripts --include=*.ts --include=*.mts --include=*.mjs</code></td>
+<td>7, tous sous <code>postgres</code> (« Hors des suites »)</td>
+</tr>
+<tr>
+<td>scripts du dépôt qui touchent <code>entreprises</code></td>
+<td>la même commande sur <code>scripts</code></td>
+<td>119 : 51 suites navigateur, 47 suites sans navigateur (dans <code>npm test</code>), 2 aides de suites navigateur, 19 autres scripts (« Hors des suites »)</td>
+</tr>
+<tr>
+<td>migrations qui posent un plancher</td>
+<td><code>grep -l "^-- Plancher du code" drizzle/*.sql</code></td>
+<td>1 : 0272</td>
+</tr>
+<tr>
+<td>suites changées depuis le début de la branche jusqu'au premier temps, jouées contre la base verrouillée</td>
+<td><code>git diff --name-only 67822c5b2 34c26ea5a -- 'scripts/test-*' | grep -v -- '-e2e\.ts$'</code></td>
+<td>51, toutes vertes ; jusqu'à <code>4eb795d2a</code>, 53 : les deux de plus (<code>test-migrations-sous-rls</code>, <code>test-toute-table-est-cloisonnee</code>) jouées à part, vertes</td>
+</tr>
+<tr>
+<td>migrations postérieures à 0272</td>
+<td><code>ls drizzle/*.sql | awk -F/ '$2&gt;"0272_z"'</code></td>
+<td>0</td>
+</tr>
+</tbody></table></div>
+<h2 id="hors-des-suites">Hors des suites</h2>
+<p>Ce que la batterie ne joue pas, relu à la main, avec la connexion qu'il prend. Les 18 premiers scripts ont été lus au premier temps (<code>docs/lot-verrou-des-entreprises.md</code>) ; <code>capturer-tva.ts</code> et les outils de planche, ce soir.</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Script</th>
+<th>Sa connexion, et ce que le verrou y change</th>
+</tr></thead><tbody>
+<tr>
+<td><code>scripts/_entreprise-d-essai.ts</code></td>
+<td><code>DATABASE_URL</code> ; ses trois suites vertes sous la RLS allumée</td>
+</tr>
+<tr>
+<td><code>scripts/_entreprise-en-regle.ts</code>, <code>scripts/_sous-son-contexte.ts</code>, <code>scripts/creer-chantiers-test-trajets.mts</code>, <code>scripts/mesurer-porte-accueil-vide.mts</code>, <code>scripts/screenshot-ia-04.ts</code>, <code>scripts/screenshot-planning-reel.ts</code></td>
+<td>sous contexte : rien</td>
+</tr>
+<tr>
+<td><code>scripts/capturer-tva.ts</code></td>
+<td>pose <code>app.entreprise_id</code> avant d'écrire sa propre ligne (<code>:84</code>) : rien</td>
+</tr>
+<tr>
+<td><code>scripts/capture-identite.mts</code>, <code>scripts/capture-inrae.mts</code>, <code>scripts/eprouver-restauration.ts</code></td>
+<td>propriétaire, sous contexte : rien</td>
+</tr>
+<tr>
+<td><code>scripts/voir-envoi-au-client.mts</code></td>
+<td>propriétaire</td>
+</tr>
+<tr>
+<td><code>scripts/_poser-secret-temoin.ts</code>, <code>scripts/_setup-facture-jeton.mts</code>, <code>scripts/capture-facture-impayee.mts</code>, <code>scripts/capture-reste-equipes.mts</code>, <code>scripts/capture-salaries-et-equipes.mts</code>, <code>scripts/eprouver-photo-du-devis.mts</code></td>
+<td><code>DATABASE_URL</code> ; ils écrivent nu d'autres tables cloisonnées, et exigeaient déjà un rôle qui traverse la RLS</td>
+</tr>
+<tr>
+<td><code>scripts/ia-sans-plafond.ts</code></td>
+<td>aucune connexion trouvée</td>
+</tr>
+<tr>
+<td><code>scripts/_allures-e2e.ts</code>, <code>scripts/_effectif-e2e.ts</code></td>
+<td>aides de suites navigateur, jouées sous <code>postgres</code> (<code>scripts/_etapes-batterie.ts:167</code>) : rien</td>
+</tr>
+<tr>
+<td><code>appli/scripts/visite-guidee/donnees.ts</code></td>
+<td><code>postgres</code> en dur pour écrire (<code>:23</code>), l'appli pour lire : rien</td>
+</tr>
+<tr>
+<td><code>appli/scripts/prix-du-fournisseur/figer.mjs</code></td>
+<td><code>DATABASE_URL</code> ; écrit nu <code>prix_achat</code> et <code>societes_achat</code> : exigeait déjà un rôle qui traverse la RLS</td>
+</tr>
+<tr>
+<td><code>appli/scripts/fond-sur-quelles-pages/pages.mjs</code>, <code>appli/scripts/photo-reprend-le-logo/figer.mjs</code>, <code>appli/scripts/photo-reprend-le-logo/banc/rendre-dans-le-devis.mjs</code>, <code>appli/scripts/reprendre-son-devis/figer.mjs</code>, <code>appli/scripts/supprimer-un-texte/figer.mjs</code></td>
+<td><code>psql</code> sous <code>ADMIN_URL=postgresql://postgres@…</code> : rien</td>
+</tr>
+<tr>
+<td><code>appli/scripts/case-patron/LISEZ-MOI.md</code></td>
+<td><code>psql -U postgres</code> : rien</td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-que-chaque-modification-peut-casser-ailleurs">Ce que chaque modification peut casser ailleurs</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Modification</th>
+<th>Où ailleurs le même défaut</th>
+<th>Qui emploie ce qui a été touché</th>
+<th>Ce qui y a été joué</th>
+</tr></thead><tbody>
+<tr>
+<td>0272 : la RLS allumée sur <code>entreprises</code></td>
+<td>tout lecteur sans contexte : <code>git grep -nE "from\(entreprises\)|FROM entreprises" -- src</code> (relu au premier temps, et les deux lectures neuves de <code>main</code>, <code>fiches-securite.ts</code> sous <code>withEntreprise</code> et <code>passages-entretien.ts</code> sous contexte)</td>
+<td><code>git grep -lw entreprises -- src</code> : 156 fichiers ; les suites et les outils : les inventaires ci-dessus</td>
+<td><code>npx tsx scripts/test-verrou-des-entreprises-db.ts</code>, les 51 suites changées, <code>npx tsx scripts/test-isolation-contexte-vide-db.ts</code> : vertes ; la batterie (« La mesure »)</td>
+</tr>
+<tr>
+<td>le plancher du retour arrière</td>
+<td><code>grep -rn "basculer --conteneur" .github/workflows</code> : le déploiement (son retour remet l'image servie juste avant, au moins <code>34c26ea5a</code>) et le retour manuel, désormais gardé</td>
+<td><code>grep -rn "plancher-du-retour" .github scripts</code> : le workflow et sa suite</td>
+<td><code>npx tsx scripts/test-plancher-du-retour.ts</code> (6 sur 6) ; <code>node scripts/plancher-du-retour.mjs 71991e24ea4b</code> refusé, <code>34c26ea5aafa</code> accepté. Le workflow lui-même : pas vérifié (le lancer ferait servir une autre image en production)</td>
+</tr>
+<tr>
+<td><code>leCompteDeDemo</code> et ses 13 appelants</td>
+<td><code>git grep -n "demo@atlas.local" -- scripts appli/scripts</code> (les connexions par le formulaire n'en sont pas)</td>
+<td><code>grep -rl leCompteDeDemo appli/scripts scripts</code></td>
+<td>les 8 outils lancés par <code>npx tsx</code> sous <code>atlas_app</code> contre la base verrouillée, code 0 ; <code>npx tsc --noEmit</code> : 0 ; les 4 suites navigateur et la capture : par la batterie (« La mesure »)</td>
+</tr>
+<tr>
+<td>le rappel des pénalités et la périodicité par <code>mettreAJourEntreprise</code></td>
+<td><code>grep -rn "UPDATE entreprises" appli/scripts scripts --include=*.ts --include=*.mts --include=*.mjs</code></td>
+<td><code>grep -rln "mettreAJourEntreprise" src --include=*.ts --include=*.tsx</code> : 11 fichiers, les réglages (identité, documents, équipe), le planning, le chantier, la lecture de l'allure</td>
+<td>relu en base : <code>t</code>, <code>t</code>, <code>mensuelle</code> ; <code>test-tva-collectee-par-facture-e2e</code> par la batterie</td>
+</tr>
+<tr>
+<td><code>ecritLaTable</code> dans <code>test-migrations-sous-rls.ts</code></td>
+<td><code>grep -n "RegExp(\</code>UPDATE" scripts/test-*.ts`</td>
+<td><code>grep -n "ecritLaTable|ecritDepuisUneTable|ecritLesEntreprises" scripts/test-migrations-sous-rls.ts</code> : le contrôle et son propre contrôle, seuls</td>
+<td><code>npx tsx scripts/test-migrations-sous-rls.ts</code> vert : le motif élargi n'accuse aucune migration existante ; rouge sur une fausse 0273 avec alias (« La mesure »)</td>
+</tr>
+<tr>
+<td>le filet par les clés étrangères</td>
+<td><code>grep -n "relname = '" scripts/test-toute-table-est-cloisonnee.ts</code></td>
+<td>la batterie, qui prend toute suite <code>test-*.ts</code> (<code>scripts/run-all-tests.ts:14</code>)</td>
+<td><code>npx tsx scripts/test-toute-table-est-cloisonnee.ts</code> : vert, 114 tables d'entreprise ; nomme <code>entreprises</code> la RLS éteinte</td>
+</tr>
+<tr>
+<td>la ligne des politiques de la sauvegarde dans le journal</td>
+<td><code>grep -n "Migrations vertes" scripts/*.mjs</code></td>
+<td><code>.github/workflows/deployer-scaleway.yml</code></td>
+<td><code>npx tsx scripts/test-deployer-scaleway.ts</code> : 24 sur 24, rouge sans la ligne ; <code>npx tsx scripts/test-amorcer-base-scaleway.ts</code> : 14 sur 14 (chaque table sous RLS porte <code>sauvegarde_lit_tout</code>)</td>
+</tr>
+<tr>
+<td>les commentaires de <code>src</code> qui disaient la table sans RLS</td>
+<td><code>git grep -niE "entreprises.{0,40}sans RLS|n'en a pas \(la fuite|ne se lira plus" -- src scripts drizzle</code> : 0</td>
+<td><code>git grep -nE "0271 et 0272|migration 0272" -- src</code> : les trois commentaires, rien qui s’exécute</td>
+<td>pas vérifié : des commentaires</td>
+</tr>
+<tr>
+<td>les règles de <code>.claude/rules/</code></td>
+<td><code>grep -n "entreprises|Plancher" .claude/rules/*.md</code></td>
+<td>chaque session, qui les lit par <code>CLAUDE.md</code> (<code>grep -n "@.claude/rules" CLAUDE.md</code>)</td>
+<td>pas vérifié : un texte, sans code</td>
+</tr>
+</tbody></table></div>
+<h2 id="la-revue-indépendante">La revue indépendante</h2>
+<p>Le skill <code>revue-des-oublis</code>, une fois, sur <code>git diff 34c26ea5a..4eb795d2a</code> : 12 trouvailles, chacune relue dans le code.</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Ce qu'elle a cherché</th>
+<th>Ce qu'elle a trouvé</th>
+<th>Ce que la session en a fait, et ce qu'elle a lu pour le dire</th>
+</tr></thead><tbody>
+<tr>
+<td>ceux qui dépendent de la base hors du code : <code>.github/workflows/revenir-en-arriere-scaleway.yml</code></td>
+<td>1. le retour arrière manuel accepte n'importe quel commit ; après 0272, un code d'avant 0271 ne tourne plus, et la vérification finale ne le verrait pas</td>
+<td><strong>corrigée</strong> : le plancher écrit dans 0272, <code>scripts/plancher-du-retour.mjs</code> dans le workflow ; lu : <code>sed -n 1,60p .github/workflows/revenir-en-arriere-scaleway.yml</code>, <code>scripts/deployer-scaleway.mjs:154-166</code></td>
+</tr>
+<tr>
+<td>la mise à jour depuis Réglages : <code>src/app/reglages/actions.ts:606</code> et <code>:639</code></td>
+<td>2. le bouton tire <code>main</code> et migre pendant que le serveur tourne ; l'en-tête de 0272 ne le disait pas</td>
+<td><strong>corrigée en partie</strong> : l'en-tête et ce document le disent. Le code n'est pas changé : sur son espace le veilleur coupe et reconstruit le serveur juste après (<code>src/lib/issue-mise-a-jour.ts:76-82</code>, <code>veilleurEnVie</code>, <code>src/server/etat-banc.ts:295</code>), et l'espace prend <code>main</code> avant de servir (<code>.devcontainer/demarrer.sh:214</code>). Sans veilleur, l'ancienne version tourne jusqu'à ce qu'il rouvre l'espace, ce que l'écran lui demande : écrit dans <code>TODO.md</code> pour la prochaine contraction</td>
+</tr>
+<tr>
+<td><code>grep -lE "^\s*UPDATE\s+\"?[a-z_]+\"?\s+[a-z]{1,3}\s*$" drizzle/*.sql</code></td>
+<td>3. <code>UPDATE entreprises e SET</code> échappait au contrôle des migrations, et la même lacune pour les cinq tables filtrées ; le contrôle du contrôle éprouvait une copie</td>
+<td><strong>corrigée</strong> : un seul motif, <code>ecritLaTable</code>, avec l'alias ; le contrôle du contrôle l'éprouve lui-même ; <code>npx tsx scripts/test-migrations-sous-rls.ts</code> vert, rouge sur une fausse 0273</td>
+</tr>
+<tr>
+<td><code>grep -rln "FROM entreprises e JOIN users u" appli/scripts scripts</code></td>
+<td>4. la jumelle dans <code>test-tva-collectee-par-facture-e2e.ts:75</code> et <code>:85</code> ; l'inventaire « 0 » était faux</td>
+<td><strong>corrigée</strong> : la suite passe par <code>leCompteDeDemo</code> et <code>mettreAJourEntreprise</code> ; la commande rend 0</td>
+</tr>
+<tr>
+<td><code>git grep -nE "function (entrepriseDeDemonstration|contexteDemo|contexteDeDemo)" -- scripts</code></td>
+<td>5. le même calcul existait déjà six fois</td>
+<td><strong>corrigée</strong> : <code>leCompteDeDemo</code> déplacée dans <code>scripts/_compte-de-demo.ts</code>, quatre copies retirées ; deux gardées, la raison écrite dans son commentaire (la connexion de la suite)</td>
+</tr>
+<tr>
+<td><code>sed -n 36,39p scripts/test-toute-table-est-cloisonnee.ts</code></td>
+<td>6. <code>OR c.relname = 'entreprises'</code>, un cas nommé à côté de la règle</td>
+<td><strong>corrigée</strong> : la table que visent les clés étrangères des <code>entreprise_id</code> ; vert, 114 tables d'entreprise</td>
+</tr>
+<tr>
+<td><code>git grep -n "n'en a pas (la fuite|ne se lira plus" -- src</code></td>
+<td>7. trois commentaires périmés</td>
+<td><strong>corrigée</strong> : <code>allures-documents.ts</code>, la route des fichiers, <code>chaque-entreprise.ts</code></td>
+</tr>
+<tr>
+<td><code>grep -c "Hors des suites" docs/lot-verrou-des-entreprises-second-temps.md</code></td>
+<td>8. les renvois du premier lot menaient à une section absente et à un patch supprimé ; les pages pas refaites</td>
+<td><strong>corrigée</strong> : la section « Hors des suites » ici ; les deux mentions du patch réécrites ; les pages refaites (<code>node scripts/md-en-page.mjs</code>)</td>
+</tr>
+<tr>
+<td>les commandes du document, puis <code>grep -rliE</code></td>
+<td>9. les nombres faux (51 contre 53, 116 contre 118, les aides comptées deux fois, la casse, <code>origin/main</code>)</td>
+<td><strong>corrigée</strong> : les inventaires rejoués sur la commande insensible à la casse et sur des commits fixes ; 51 jusqu'au premier temps (<code>34c26ea5a</code>), 53 jusqu'au second, les deux de plus jouées à part</td>
+</tr>
+<tr>
+<td><code>git diff --name-status 3952a73f3^1 3952a73f3 -- drizzle</code></td>
+<td>10. aucune série complète encore ; « fermé » et « Réglé » écrits avant <code>main</code></td>
+<td><strong>écartée pour l'ordre, tenue pour le fond</strong> : <code>CLAUDE.md</code> §5 place la batterie après la revue ; ces lignes ne partent sur <code>main</code> qu'avec le code, après la batterie, dont les chiffres s'ajoutent ici et au journal</td>
+</tr>
+<tr>
+<td><code>sed -n 96,107p scripts/_amorcer-base.mjs</code></td>
+<td>11. rien ne prévoit de relire sur Scaleway que 0272 est passée et que la copie horaire lit toujours <code>entreprises</code></td>
+<td><strong>corrigée</strong> : le journal du déploiement dit le nombre de tables qui reçoivent la lecture de la sauvegarde (<code>scripts/deployer-scaleway.mjs</code>, <code>scripts/_amorcer-base.mjs:93</code> lu) ; relu après la livraison (« La mesure »)</td>
+</tr>
+<tr>
+<td><code>grep -n "Sept le" appli/scripts/_compte-de-demo.ts</code></td>
+<td>12. « Sept » pour huit</td>
+<td><strong>corrigée</strong> : le commentaire réécrit (<code>scripts/_compte-de-demo.ts</code>)</td>
+</tr>
+<tr>
+<td>ce qu'elle n'a pas pu vérifier</td>
+<td>Scaleway et <code>gh</code> (interdits à la revue) ; la fiche de son espace ; les résultats annoncés ; la batterie ; la copie horaire réelle</td>
+<td>Scaleway, <code>gh</code> et la fiche : lus par la session (le verdict) ; la batterie et la copie : « La mesure »</td>
+</tr>
+</tbody></table></div>
+<h2 id="la-mesure">La mesure</h2>
+<ul>
+<li>trouvé par la revue : 12</li>
+<li>trouvé par le patron après livraison : 0</li>
+<li>contrôles avant la batterie : <code>npx tsc --noEmit</code> : 0 erreur ; les suites du verrou et les gardes (<code>test-verrou-des-entreprises-db</code>, <code>test-toute-table-est-cloisonnee</code>, <code>test-migrations-sous-rls</code>, <code>test-isolation-contexte-vide-db</code>, <code>test-allure-documents-db</code>, <code>test-plancher-du-retour</code>, <code>test-deployer-scaleway</code>, <code>test-amorcer-base-scaleway</code>, <code>test-pas-de-doublon</code>, <code>test-couches</code>, <code>test-pas-de-code-mort</code>, <code>test-pas-de-pansement</code>) : vertes.</li>
+<li>contrôles vus rouges sur l'état dégradé : la RLS éteinte, <code>test-verrou-des-entreprises-db</code> (9 lignes d'échec) et <code>test-toute-table-est-cloisonnee</code> (nomme <code>entreprises</code>) ; une fausse <code>0273_essai_ecrit_sans_contexte.sql</code>, <code>test-migrations-sous-rls</code> la nomme ; 0272 sans sa ligne de plancher, <code>test-plancher-du-retour</code> rougit ; le journal sans sa ligne, <code>test-deployer-scaleway</code> rougit.</li>
+<li>la batterie : à venir.</li>
+<li>ce qui reste ouvert, et qui le tranche : le bouton de Réglages sans veilleur (<code>TODO.md</code>, par une session, avant la prochaine contraction).</li>
+</ul>
+</main>
+</body>
+</html>

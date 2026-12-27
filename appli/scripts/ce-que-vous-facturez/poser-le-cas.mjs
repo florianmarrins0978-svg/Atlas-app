@@ -13,7 +13,7 @@ import * as prixRepo from "../../../src/server/repositories/lignes-prix";
 import { getOuCreerDevisBrouillon } from "../../../src/server/repositories/devis";
 import { mettreAJourEntreprise } from "../../../src/server/repositories/entreprises";
 import { creerFactureSansDevis, ajouterLigneDeFacture, majLigneDeFacture } from "../../../src/server/repositories/factures";
-import { leCompteDeDemo } from "../_compte-de-demo";
+import { leCompteDeDemo } from "../../../scripts/_compte-de-demo";
 
 const ctx = await leCompteDeDemo();
 

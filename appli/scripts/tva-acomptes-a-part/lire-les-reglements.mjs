@@ -18,7 +18,7 @@
 // Usage, après `poser-le-cas.mjs` :
 //   npx tsx appli/scripts/tva-acomptes-a-part/lire-les-reglements.mjs <dossier de figer.mjs>
 import { writeFileSync } from "node:fs";
-import { leCompteDeDemo } from "../_compte-de-demo";
+import { leCompteDeDemo } from "../../../scripts/_compte-de-demo";
 import { pool } from "../../../src/server/db/client";
 import Decimal from "decimal.js";
 import { piecesDuReleve, releveTvaCollectee } from "../../../src/server/repositories/factures";

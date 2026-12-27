@@ -214,6 +214,15 @@ async function principal() {
     m.fermer();
     assert.equal(r.code, 0, r.sortie);
   });
+  await test("le journal dit sur combien de tables la lecture de la sauvegarde a été posée", async () => {
+    const a = await fausseApi("redeploie");
+    const m = await fauxMigrateur([[200, { ok: true, appliquees: 1, dejaAJour: 273, amorcage: { politiquesDeSauvegarde: 1, sauvegarde: true } }]]);
+    const r = await lancer(["migrer", "--conteneur", "c1", "--image", "rg/cause-migrateur:neuf"], { SCW_API: a.url, MIGRATEUR_URL: `${m.url}/migrer` });
+    a.fermer();
+    m.fermer();
+    assert.equal(r.code, 0, r.sortie);
+    assert.match(r.sortie, /lecture de la sauvegarde posée sur 1 table\(s\)/);
+  });
   await test("une migration en échec : rouge, et le nom du fichier est dit", async () => {
     const a = await fausseApi("redeploie");
     const m = await fauxMigrateur([[500, { ok: false, migrationEnEchec: "0215_y.sql" }]]);

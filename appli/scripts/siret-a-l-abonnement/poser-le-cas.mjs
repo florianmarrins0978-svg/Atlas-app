@@ -12,7 +12,7 @@ import { pool } from "../../../src/server/db/client";
 import { withEntreprise } from "../../../src/server/db/with-entreprise";
 import { abonnements } from "../../../src/server/db/schema";
 import * as entreprisesRepo from "../../../src/server/repositories/entreprises";
-import { leCompteDeDemo } from "../_compte-de-demo";
+import { leCompteDeDemo } from "../../../scripts/_compte-de-demo";
 
 const moment = process.argv[2];
 if (moment !== "carte" && moment !== "essai") throw new Error("Usage : poser-le-cas.mjs <carte|essai>");

@@ -7,7 +7,7 @@
 // Il écrit l'identifiant du client, pour `figer.mjs`.
 import { pool } from "../../../src/server/db/client";
 import * as clientsRepo from "../../../src/server/repositories/clients";
-import { leCompteDeDemo } from "../_compte-de-demo";
+import { leCompteDeDemo } from "../../../scripts/_compte-de-demo";
 
 const ctx = await leCompteDeDemo();
 

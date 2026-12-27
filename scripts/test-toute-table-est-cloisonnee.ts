@@ -38,8 +38,10 @@
 // Aucune liste à tenir à la main, aucune table neuve à penser à inscrire — c'est
 // le schéma qui répond, et c'est ce qui fait tenir le contrôle dans six mois.
 //
-// **Et la table `entreprises` elle-même**, que ce critère laissait passer : sa
-// clé s'appelle `id`, et c'est elle que tous les `entreprise_id` désignent. Elle
+// **Et la table que désignent les `entreprise_id`**, celle des entreprises, que
+// ce critère laissait passer : sa clé s'appelle `id`. Le schéma la donne aussi,
+// par les clés étrangères des colonnes `entreprise_id` (`pg_constraint`), sans
+// la nommer. Elle
 // est restée sans RLS d'août à décembre 2026 (`docs/audit-2026-10-etape-2.md`)
 // sans qu'aucun contrôle ne rougisse ; sa réponse du 27 décembre 2026, *« tu vas
 // le faire toi »*, a posé son verrou (`ARCHITECTURE.md` §779) et ce critère avec.
@@ -137,7 +139,9 @@ async function main() {
            EXISTS (SELECT 1 FROM pg_attribute a
                     WHERE a.attrelid = c.oid AND a.attname = 'entreprise_id'
                       AND a.attnum > 0 AND NOT a.attisdropped)
-             OR c.relname = 'entreprises'                                     AS d_entreprise,
+             OR c.oid IN (SELECT con.confrelid FROM pg_constraint con
+                           JOIN pg_attribute a ON a.attrelid = con.conrelid AND a.attnum = ANY (con.conkey)
+                          WHERE con.contype = 'f' AND a.attname = 'entreprise_id')  AS d_entreprise,
            EXISTS (SELECT 1 FROM information_schema.table_privileges tp
                     WHERE tp.table_schema = 'public' AND tp.table_name = c.relname
                       AND tp.grantee = 'atlas_app'

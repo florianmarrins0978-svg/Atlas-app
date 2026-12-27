@@ -11,10 +11,20 @@
 -- par le déploiement. Le déploiement joue les migrations AVANT de basculer
 -- l'image, et son retour arrière les garde : c'est donc ce code-là qui tourne
 -- quand celle-ci s'applique, et lui qui revient si la bascule échoue. Son
--- espace, lui, prend `main` à l'allumage, migre, puis lance le serveur : il
--- reçoit les deux temps ensemble sans que l'ancien code ne tourne entre eux.
--- Les politiques et la RLS partent ensemble : une politique sur une table dont
--- la RLS est éteinte ne protège rien.
+-- espace prend `main` à l'allumage, migre, puis lance le serveur : il reçoit
+-- les deux temps ensemble. Par le bouton de Réglages, qui tire `main` puis
+-- migre pendant que le serveur tourne, l'ancien code ne sert après celle-ci que
+-- le temps que le veilleur coupe et reconstruit le serveur
+-- (`src/lib/issue-mise-a-jour.ts`) ; sans veilleur, jusqu'à ce qu'il rouvre
+-- l'espace, comme l'écran le lui dit. Les politiques et la RLS partent
+-- ensemble : une politique sur une table dont la RLS est éteinte ne protège
+-- rien.
+--
+-- **ELLE CONTRACTE LA BASE** : un code d'avant 0271 n'y tourne plus (il crée
+-- les comptes sans contexte, et ses tournées de nuit n'y voient aucun compte).
+-- La ligne qui suit l'écrit pour le retour arrière manuel de Scaleway, qui
+-- refuse un commit qui ne l'a pas (`scripts/plancher-du-retour.mjs`).
+-- Plancher du code : 0271_verrou_des_entreprises.sql
 --
 -- **DEUX POLITIQUES, ET RIEN D'AUTRE.**
 --

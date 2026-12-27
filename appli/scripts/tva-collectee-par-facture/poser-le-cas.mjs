@@ -6,7 +6,7 @@
 // (`tsx` parce que les dépôts qu'il appelle sont en TypeScript ; le script,
 // lui, ne se compile pas : comme `figer.mjs`, il ne touche que la base de démonstration.)
 import { mettreAJourEntreprise } from "../../../src/server/repositories/entreprises";
-import { leCompteDeDemo } from "../_compte-de-demo";
+import { leCompteDeDemo } from "../../../scripts/_compte-de-demo";
 import { pool } from "../../../src/server/db/client";
 import * as chantiersRepo from "../../../src/server/repositories/chantiers";
 import * as clientsRepo from "../../../src/server/repositories/clients";

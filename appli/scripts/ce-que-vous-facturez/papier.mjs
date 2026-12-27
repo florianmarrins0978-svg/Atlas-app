@@ -7,7 +7,7 @@
 import { writeFileSync } from "node:fs";
 import { pool } from "../../../src/server/db/client";
 import { genererPdfFacturePourApercu, getFacturePourChantier } from "../../../src/server/repositories/factures";
-import { leCompteDeDemo } from "../_compte-de-demo";
+import { leCompteDeDemo } from "../../../scripts/_compte-de-demo";
 
 const [chantier, sortie] = process.argv.slice(2);
 const ctx = await leCompteDeDemo();
