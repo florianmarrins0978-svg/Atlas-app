@@ -1,8 +1,8 @@
 // Parcourt la planche « Reprendre son devis » comme lui, à 390 px, chaque geste
 // compris (`CLAUDE.md` §3 bis : chaque bouton fait quelque chose, tout toucher
 // avant de donner l'adresse) : les deux chemins, la phrase tirée du doigt, les
-// interrupteurs, et l'éditeur du tableau (un trait tiré, un titre réécrit, une
-// donnée changée, une colonne retirée puis ajoutée). Une image par geste.
+// interrupteurs, et le tableau en cases (les trois parties choisies, à la
+// pastille et du doigt, chacune un trait et sa hauteur tirés). Une image par geste.
 //
 // Usage : node appli/scripts/reprendre-son-devis/parcourir.mjs <planche absolue> <dossier des images>
 import { lancer } from "../../../scripts/planche-figee/figer.mjs";
@@ -68,32 +68,31 @@ await toucher('[data-atlas="placer-choisir-1"]', "placer-cases", "deja-dans-l-ap
 await toucher('button:has-text("Valider le devis")', "devis-a", "devis-a");
 await photo("devis-a-entier", true);
 
-// LE DEVIS EN CASES, son tableau.
+// LE DEVIS EN CASES, le tableau en cases de l'appli.
 await page.locator('.planche-etapes button[data-va="lu-cases"]').click();
 await toucher('button[data-va="tableau"]', "tableau", "son-tableau");
 await photo("son-tableau-entier", true);
-const largeurAvant = await page.evaluate(() => document.querySelector('[data-planche="tableau"] [data-rp-page] col').style.width);
-await tirer('.rp-trait[data-rp-trait="0"]', -30, 0);
-const largeurApres = await page.evaluate(() => document.querySelector('[data-planche="tableau"] [data-rp-page] col').style.width);
-console.log(`   la colonne Ref : ${largeurAvant} → ${largeurApres}`);
-await photo("trait-tire");
-await tirer(".rp-hauteur", 0, 26);
-console.log("   hauteur des lignes :", await page.evaluate(() => document.querySelector('[data-planche="tableau"] [data-rp-page] .rp-p-lignes tr:nth-child(3)').style.height));
-await photo("lignes-plus-hautes");
-await toucher('th[data-rp-col="3"]', "tableau", "feuille-colonne");
-await page.locator('[data-planche="tableau"] [data-rp-titre]').fill("Prix unitaire");
-await toucher('button[data-rp-donnee="ttc"]', "tableau", "donnee-ttc");
-await toucher('button[data-rp-donnee="pu"]', "tableau", "donnee-pu");
-await toucher("button[data-rp-ok]", "tableau", "titre-reecrit");
-console.log("   titres :", await page.evaluate(() => [...document.querySelectorAll('[data-planche="tableau"] [data-rp-page] th')].map((t) => t.textContent).join(" | ")));
-await toucher('th[data-rp-col="4"]', "tableau", "feuille-remise");
-await toucher("button[data-rp-retirer]", "tableau", "remise-retiree");
-await toucher("button[data-rp-ajouter]", "tableau", "colonne-ajoutee");
-await toucher("button[data-rp-ok]", "tableau", "colonne-ajoutee-ok");
-console.log("   titres :", await page.evaluate(() => [...document.querySelectorAll('[data-planche="tableau"] [data-rp-page] th')].map((t) => t.textContent).join(" | ")));
+const mesure = (sel) => page.evaluate((s) => document.querySelector('[data-planche="tableau"] [data-rp-page] ' + s)?.style.cssText, sel);
+for (const [partie, sel, dx] of [["lignes", ".rp-p-lignes col", -30], ["cases", ".rp-p-cases col", 40], ["totaux", ".rp-p-totaux col", 30]]) {
+  await toucher(`[data-rp-choisir="${partie}"]`, "tableau", `partie-${partie}`);
+  console.log(`   choisie sur la page : ${await page.evaluate(() => document.querySelector('[data-planche="tableau"] [data-rp-page] .rp-choisie')?.dataset.rpGrille)}`);
+  const avant = await mesure(sel);
+  await tirer('.rp-trait[data-rp-trait="0"]', dx, 0);
+  console.log(`   ${partie}, première colonne : ${avant} → ${await mesure(sel)}`);
+  await photo(`trait-${partie}`);
+  const rang = `.rp-p-${partie} tr:nth-child(${partie === "lignes" ? 3 : 2})`;
+  const hAvant = await mesure(rang);
+  await tirer(".rp-hauteur", 0, 26);
+  console.log(`   ${partie}, hauteur : ${hAvant} → ${await mesure(rang)}`);
+  await photo(`hauteur-${partie}`);
+}
+// Choisir du doigt sur la page : les lignes.
+await page.locator('[data-planche="tableau"] [data-rp-page] [data-rp-grille="lignes"]').click({ position: { x: 20, y: 30 } });
+console.log("   touchée sur la page :", await page.evaluate(() => document.querySelector('[data-planche="tableau"] [data-rp-choisir][aria-pressed="true"]').dataset.rpChoisir));
+await photo("choisie-du-doigt");
 await toucher('button[data-va="devis-b"]', "devis-b", "devis-b");
 await photo("devis-b-entier", true);
-console.log("   la page finale garde les titres :", await page.evaluate(() => [...document.querySelectorAll("[data-rp-page-finale] th")].map((t) => t.textContent).join(" | ")));
+console.log("   la page finale garde les mesures :", await page.evaluate(() => [...document.querySelectorAll("[data-rp-page-finale] col")].map((c) => parseInt(c.style.width)).join(" ")), "| sans cadre d’or :", await page.evaluate(() => !document.querySelector("[data-rp-page-finale] .rp-choisie")));
 await toucher('button[data-va="aujourdhui"]', "aujourdhui", "revenir-forme-cause");
 
 // L'AUTRE DEVIS : pas de tableau en cases, un seul choix.

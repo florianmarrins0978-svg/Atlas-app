@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas — Planche : une entreprise à l'étranger, sur la fiche du client</title>
+<style>
+  :root{
+    --ground:#f5f3ee; --surface:#faf9f5; --raised:#ece9e1;
+    --ink:#1c1c1a; --ink-soft:#4a4a44; --muted:#8a8578;
+    --accent:#2f3b2f; --alert:#b5562a; --line:rgba(28,28,26,0.13);
+    --serif:Georgia,'Times New Roman',serif;
+    --sans:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --ground:#161815; --surface:#1d201c; --raised:#252924;
+      --ink:#eae7df; --ink-soft:#c2bdb1; --muted:#948f83;
+      --accent:#9fbd82; --alert:#e0885a; --line:rgba(234,231,223,0.17);
+    }
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);
+    line-height:1.65;}
+  main{max-width:44rem;margin:0 auto;padding:2.5rem 1.2rem 5rem;}
+  h1,h2,h3,h4{font-family:var(--serif);font-weight:600;line-height:1.2;
+    text-wrap:balance;margin:2rem 0 0.6rem;scroll-margin-top:1rem;}
+  h1{font-size:2rem;margin-top:0;}
+  h2{font-size:1.5rem;padding-top:1.2rem;border-top:1px solid var(--line);}
+  h3{font-size:1.12rem;}
+  h4{font-size:1rem;}
+  p{margin:0 0 0.9rem;}
+  a{color:var(--accent);text-underline-offset:3px;}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px;}
+  ul,ol{margin:0 0 1rem;padding-left:1.3rem;}
+  li{margin-bottom:0.4rem;}
+  li::marker{color:var(--muted);}
+  /* Le sommaire : des cibles larges, confortables au doigt sur téléphone. */
+  ol li a{display:inline-block;padding:0.15rem 0;}
+  blockquote{margin:1rem 0;padding:0.85rem 1.05rem;background:var(--raised);
+    border-left:3px solid var(--accent);border-radius:0 10px 10px 0;color:var(--ink-soft);}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:0.87em;
+    background:var(--raised);padding:0.1rem 0.35rem;border-radius:5px;}
+  hr{border:0;border-top:1px solid var(--line);margin:2rem 0;}
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;
+    background:var(--surface);margin:0 0 1.2rem;}
+  table{border-collapse:collapse;width:100%;font-size:0.92rem;min-width:22rem;}
+  th,td{text-align:left;padding:0.55rem 0.8rem;border-bottom:1px solid var(--line);
+    vertical-align:top;}
+  th{font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;
+    color:var(--muted);white-space:nowrap;}
+  tr:last-child td{border-bottom:none;}
+  .retour{display:inline-block;font-size:0.76rem;color:var(--muted);
+    text-decoration:none;margin:-0.3rem 0 1rem;}
+  .retour:hover{color:var(--accent);text-decoration:underline;}
+</style>
+</head>
+<body>
+<main>
+<h1 id="planche--une-entreprise-à-létranger-sur-la-fiche-du-client">Planche : une entreprise à l'étranger, sur la fiche du client</h1>
+<h2 id="le-verdict">Le verdict</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Point</th>
+<th>Verdict</th>
+<th>Ce qui le fonde</th>
+</tr></thead><tbody>
+<tr>
+<td>Une entreprise établie hors de France relève de l'e-reporting, pas de la facture électronique</td>
+<td><strong>vrai</strong></td>
+<td>BOI-TVA-DECLA-20-30-50-10, version en vigueur du 30/09/2026, § 50 : parmi les données de transaction que l'assujetti établi en France transmet, « les prestations de services, qui sont situées en France en application de l'article 259 du CGI […] et de l'article 259 A du CGI […], réalisées au profit d'un preneur assujetti non établi en France (CGI, art. 290, I-1°-d) » ; l'article 259 A couvre les travaux sur un immeuble</td>
+</tr>
+<tr>
+<td>Sa date pour une petite entreprise</td>
+<td><strong>1er septembre 2027</strong></td>
+<td>BOI-TVA-DECLA-20-30-50, § 10 : « 1er septembre 2027 pour les petites et moyennes entreprises et les micro-entreprises »</td>
+</tr>
+<tr>
+<td>La fiche accepte déjà un n° TVA étranger</td>
+<td><strong>vrai</strong></td>
+<td><code>src/lib/autoliquidation.ts:89</code> (<code>numeroTvaLu</code> : deux lettres d'un pays, puis 2 à 13 signes)</td>
+</tr>
+<tr>
+<td>Sur la fiche, rien ne dit qu'une entreprise est à l'étranger</td>
+<td><strong>vrai</strong></td>
+<td><code>src/app/clients/[id]/coordonnees/SesCoordonnees.tsx</code> : la case SIRET suit la seule civilité (<code>casesDuClient</code>) ; aucune colonne de pays dans <code>clients</code> (<code>grep -n "pays" src/server/db/schema.ts</code>)</td>
+</tr>
+<tr>
+<td>La planche : deux places pour le dire, sur le vrai écran figé</td>
+<td><strong>faite</strong></td>
+<td><code>appli/soignee/entreprise-a-l-etranger.html</code> ; A, une case « À l'étranger » sous les numéros ; B, deux pastilles « En France » et « À l'étranger » sous la civilité. Cochée, la case SIRET part</td>
+</tr>
+<tr>
+<td>Le défaut que la planche évite</td>
+<td><strong>trouvé</strong></td>
+<td>sur la branche <code>claude/relaxed-noether-61oz7k</code>, une facture d'entreprise passe par la plateforme reliée (<code>src/server/repositories/factures.ts:2775</code>, <code>estUneEntreprise</code>), et l'annuaire la refuse sans SIRET (<code>adresseDuClientPourLaPlateforme</code>). Une entreprise belge y serait arrêtée pour un numéro qu'elle n'a pas. Sans effet aujourd'hui : aucune plateforme n'est offerte</td>
+</tr>
+</tbody></table></div>
+<p>Confiance haute sur la règle (le BOFiP en vigueur, lu le 27 décembre 2026) ; le site impots.gouv.fr était en maintenance, sa FAQ et son arbre de décision n'ont pas pu être relus. Ce qui la ferait changer : une entreprise étrangère qui a un établissement en France (alors elle a un SIRET, et c'est une entreprise française pour la facture).</p>
+<h2 id="la-demande">La demande</h2>
+<blockquote>Je peux avoir des clients d'entreprise à l'étranger, oui. C'est hyper rare, mais ça peut arriver.</blockquote>
+<p>En réponse à : <em>« As-tu des clients entreprises à l'étranger ? Si non, la règle « entreprise sans SIRET » suffit. Si oui, il faudra dire sur la fiche que le client est étranger. »</em></p>
+<h2 id="ce-qui-est-vrai-ce-qui-est-inventé">Ce qui est vrai, ce qui est inventé</h2>
+<p>L'écran est le vrai « Ses coordonnées », figé par <code>appli/scripts/entreprise-a-l-etranger/figer.mjs</code>. Seuls s'ajoutent la case (A) ou les pastilles (B), du dessin de l'écran : la case ronde de « Arrosage automatique », les pastilles de la civilité. Domaine Peeters, son téléphone, son adresse et son n° TVA sont inventés (<code>poser-le-cas.mjs</code>). Refaire la planche : <code>bash appli/scripts/entreprise-a-l-etranger/fabriquer.sh &lt;dossier&gt;</code>.</p>
+<h2 id="les-contrôles">Les contrôles</h2>
+<ul>
+<li><code>node scripts/planche-figee/parcourir.mjs</code> sur la planche : 7 gestes (A, la case cochée puis décochée, B, « À l'étranger », « En France », Aujourd'hui), « gestes sans mot ni réponse : 0 », aucune erreur ; chaque état regardé à 390 px.</li>
+<li><code>npx tsx scripts/test-assembler-site.ts</code>, <code>test-pages-servies-reprise</code>, <code>test-aucune-fleche</code>, <code>test-nom-cause</code>, <code>test-garde-tirets</code>, <code>test-todo-sans-titre-menteur</code> : 6 verts.</li>
+</ul>
+<h2 id="ce-que-le-lot-a-supprimé">Ce que le lot a supprimé</h2>
+<p>Rien : une planche ajoute une page à regarder, elle ne compense rien dans le code.</p>
+<h2 id="ce-qui-reste-ouvert-et-qui-le-tranche">Ce qui reste ouvert, et qui le tranche</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Point</th>
+<th>Qui</th>
+</tr></thead><tbody>
+<tr>
+<td>A ou B</td>
+<td>lui</td>
+</tr>
+<tr>
+<td>Puis le code, dans le lot du cadre de facturation : la fiche retient « à l'étranger » ; ni case SIRET, ni SIRET exigé, ni passage par la plateforme pour cette entreprise</td>
+<td>la session</td>
+</tr>
+<tr>
+<td>Son e-reporting au 1er septembre 2027 (la facture transmise comme donnée de transaction)</td>
+<td>la session, avec la liaison de la plateforme</td>
+</tr>
+<tr>
+<td>Une vente de biens expédiée à une entreprise d'un autre pays d'Europe (livraison intracommunautaire, exonérée) : pas traitée, aucun cas chez lui</td>
+<td>la session, si un artisan le demande</td>
+</tr>
+</tbody></table></div>
+<h2 id="la-mesure">La mesure</h2>
+<ul>
+<li>trouvé par la revue : 0 (lot de niveau 1, sans revue)</li>
+<li>trouvé par le patron après livraison : 0</li>
+</ul>
+</main>
+</body>
+</html>
