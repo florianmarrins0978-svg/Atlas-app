@@ -10,7 +10,7 @@ import {
   type Paiement,
   type TauxDeLaFacture,
 } from "../src/lib/exigibilite-tva";
-import { methodeDeLaFacture, partsDAbordLePlusHaut, pourquoiCesTaux } from "../src/lib/methode-des-taux";
+import { methodeDeLAcompte, methodeDeLaFacture, partsDAbordLePlusHaut, pourquoiCesTaux } from "../src/lib/methode-des-taux";
 import { regrouperParPiece, type LigneDUnePiece } from "../src/lib/tva-par-taux";
 import { lignesDeLaFactureDAcompte } from "../src/lib/facture-d-acompte";
 import { enEuros } from "../src/lib/euros";
@@ -134,7 +134,10 @@ cas("une facture émise à proportion après un acompte payé d'abord à 20 % fi
   // reçu : partagé à proportion de toute la facture, le solde laisserait le
   // 20 % à 156,64 € de TVA pour 120 € imprimés.
   assert.equal(methodeDeLaFacture("proportion", ["taux_haut"]), "taux_haut");
-  assert.equal(methodeDeLaFacture("proportion", [undefined, "proportion"]), "proportion");
+  assert.equal(methodeDeLaFacture("proportion", ["proportion"]), "proportion");
+  // Un acompte sans le mot a été figé à proportion : un devis à un taux, ou reçu avant ce réglage.
+  assert.equal(methodeDeLAcompte({}), "proportion");
+  assert.equal(methodeDeLAcompte({ methode: "taux_haut" }), "taux_haut");
   assert.equal(methodeDeLaFacture("taux_haut", []), "taux_haut");
   const acompte: Paiement = { date: "2026-11-03", montant: "513.00", figees: [{ taux: "20.00", ht: "427.50", tva: "85.50" }] };
   const taux: TauxDeLaFacture = { methode: methodeDeLaFacture("proportion", ["taux_haut"]), categories: SALLE_DE_BAINS };
@@ -285,13 +288,13 @@ const parts = (...xs: [string, string][]) => xs.map(([taux, ttc]) => ({ taux, tt
 
 cas("à proportion, la part de chaque taux de la facture", () => {
   assert.equal(
-    pourquoiCesTaux({ methode: "proportion", piece: "facture", categories: SALLE_DE_BAINS, parts: [] }),
+    pourquoiCesTaux({ methode: "proportion", piece: "facture", categories: SALLE_DE_BAINS, parts: [], solde: false }),
     "Un règlement paie toute la facture, à proportion de ses taux : 42 % à 20 %, 58 % à 10 %."
   );
 });
 
 cas("d'abord au taux le plus haut, les trois cas de la planche", () => {
-  const dAbord = (p: { taux: string; ttc: string }[]) => pourquoiCesTaux({ methode: "taux_haut", piece: "facture", categories: SALLE_DE_BAINS, parts: p });
+  const dAbord = (p: { taux: string; ttc: string }[]) => pourquoiCesTaux({ methode: "taux_haut", piece: "facture", categories: SALLE_DE_BAINS, parts: p, solde: false });
   assert.equal(dAbord(parts(["20.00", "513.00"])), `Il va à la part à 20 % de la facture (${enEuros("720.00")}), payée en premier.`);
   assert.equal(dAbord(parts(["20.00", "207.00"], ["10.00", "293.00"])), `Il finit la part à 20 % de la facture (${enEuros("720.00")}), payée en premier, puis commence la suivante.`);
   assert.equal(dAbord(parts(["10.00", "697.00"])), "La part à 20 % de la facture est déjà payée : il va à la part à 10 %.");
@@ -299,7 +302,26 @@ cas("d'abord au taux le plus haut, les trois cas de la planche", () => {
 });
 
 cas("une pièce à un seul taux n'a rien à expliquer", () => {
-  assert.equal(pourquoiCesTaux({ methode: "taux_haut", piece: "facture", categories: [SALLE_DE_BAINS[0]!], parts: parts(["20.00", "100.00"]) }), null);
+  assert.equal(pourquoiCesTaux({ methode: "taux_haut", piece: "facture", categories: [SALLE_DE_BAINS[0]!], parts: parts(["20.00", "100.00"]), solde: false }), null);
+});
+
+cas("le règlement qui solde finit toutes les parts : il n'en commence aucune", () => {
+  // Trouvé par la revue du lot : payée d'un coup, ou finie par un dernier
+  // règlement qui prend le reste des deux taux, la facture disait « il finit
+  // la part à 20 %, puis commence la suivante », alors qu'il n'y en a plus.
+  const D: TauxDeLaFacture = { methode: "taux_haut", categories: SALLE_DE_BAINS };
+  const pourquoi = (montants: string[]) =>
+    entreesDuReleve(FACTURE, montants.map((montant, k) => ({ date: `2026-12-${String(10 + k)}`, montant })), "encaissements", D).map((e) => e.pourquoi);
+  assert.deepEqual(pourquoi(["1710.00"]), ["Il solde la facture, taux par taux."]);
+  assert.deepEqual(pourquoi(["500.00", "1210.00"]), [
+    `Il va à la part à 20 % de la facture (${enEuros("720.00")}), payée en premier.`,
+    "Il solde la facture, taux par taux.",
+  ]);
+  // Le dernier qui ne paie plus qu'un taux garde sa phrase : elle dit pourquoi ce taux.
+  assert.deepEqual(pourquoi(["800.00", "910.00"]), [
+    `Il finit la part à 20 % de la facture (${enEuros("720.00")}), payée en premier, puis commence la suivante.`,
+    "La part à 20 % de la facture est déjà payée : il va à la part à 10 %.",
+  ]);
 });
 
 cas("l'acompte dit la part du devis qu'il paie", () => {

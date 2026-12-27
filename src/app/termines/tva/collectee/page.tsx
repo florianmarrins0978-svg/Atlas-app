@@ -72,7 +72,7 @@ export default async function TvaCollecteePage({
   // pièce (`partsDesLignes`), sur cette seule ligne.
   const detailDe = (l: LigneReleveTva): DetailDesTaux | undefined =>
     l.pourquoi === null ? undefined : { phrase: l.pourquoi, parts: partsDesLignes([l]).map((x) => ({ taux: x.taux, montant: x.ttc, tva: x.tva })) };
-  const enCalculette = (p: PieceDuReleve, intertitre: string | undefined): PieceCalculette => {
+  const enCalculette = (p: PieceDuReleve): PieceCalculette => {
     const [l] = p.lignes;
     // Un encaissement en plusieurs fois montre chaque règlement : c'est lui
     // qui a ses taux. L'émission d'une facture, aux débits, reste d'un bloc.
@@ -81,7 +81,6 @@ export default async function TvaCollecteePage({
     const dansLOrdre = [...p.lignes].sort((a, b) => (a.dateEmission < b.dateEmission ? -1 : a.dateEmission > b.dateEmission ? 1 : 0));
     return {
       cle: p.cle,
-      intertitre,
       nom: l.clientNom ?? "Client non renseigné",
       sous: [
         // Le numéro seul, comme sur la planche : « Facture » devant le coupait
@@ -110,10 +109,32 @@ export default async function TvaCollecteePage({
         : { detail: detailDe(l) }),
     };
   };
-  const desFactures = pieces.filter((p) => p.lignes[0].motif !== "acompte");
-  const desAcomptes = pieces.filter((p) => p.lignes[0].motif === "acompte");
-  // Les intertitres ne viennent qu'avec des acomptes : sans eux, la page reste celle d'avant.
-  const aPart = desAcomptes.length > 0;
+  // Ses factures d'abord : les siennes, l'autoliquidation d'un sous-traitant
+  // et les corrections de sa comptable, qui sont des factures aussi ; puis les
+  // acomptes reçus avant leur facture.
+  const factures: PieceCalculette[] = [
+    ...pieces.filter((p) => p.lignes[0].motif !== "acompte").map(enCalculette),
+    ...autoliquides.map((a) => ({
+      cle: `auto|${a.id}`,
+      nom: a.fournisseur,
+      sous: ["Autoliquidation", `payée le ${jourCourt(a.dateAchat, aujourdHui)}`, ...corrigeDepuis(a.ensuite, aujourdHui)],
+      parts: [
+        {
+          taux: a.tauxTva,
+          montant: a.totalTtc === null ? null : new Decimal(a.totalTtc).plus(new Decimal(a.tvaAutoliquidee as string)).toFixed(2),
+          tva: a.tvaAutoliquidee as string,
+        },
+      ],
+    })),
+    ...corrections.map((c) => pieceDeLaCorrection(c, aujourdHui, "autoliquidee")),
+  ];
+  const acomptes = pieces.filter((p) => p.lignes[0].motif === "acompte").map(enCalculette);
+  // **L'intertitre se pose sur la première pièce de son bloc, quelle qu'elle
+  // soit** : posé sur la première facture du patron, il laissait une
+  // autoliquidation sans titre quand il n'en avait aucune (trouvé par la revue
+  // du lot). Sans acompte, pas d'intertitre : la page reste celle d'avant.
+  const sous = (bloc: PieceCalculette[], intertitre: string) => bloc.map((p, k) => (k === 0 ? { ...p, intertitre } : p));
+  const lesPieces = acomptes.length > 0 ? [...sous(factures, "Factures"), ...sous(acomptes, "Acomptes reçus")] : factures;
 
   return (
     <div style={{ backgroundColor: colors.cream, color: colors.ink, fontFamily: font.body, minHeight: "100%" }}>
@@ -137,20 +158,7 @@ export default async function TvaCollecteePage({
               qui="Client"
               montant={motDuMontant(releve.regime)}
               totalTva={centimesEnTexte(collectee)}
-              pieces={[...desFactures.map((p, k) => enCalculette(p, aPart && k === 0 ? "Factures" : undefined)),
-              ...autoliquides.map((a) => ({
-                cle: `auto|${a.id}`,
-                nom: a.fournisseur,
-                sous: ["Autoliquidation", `payée le ${jourCourt(a.dateAchat, aujourdHui)}`, ...corrigeDepuis(a.ensuite, aujourdHui)],
-                parts: [
-                  {
-                    taux: a.tauxTva,
-                    montant: a.totalTtc === null ? null : new Decimal(a.totalTtc).plus(new Decimal(a.tvaAutoliquidee as string)).toFixed(2),
-                    tva: a.tvaAutoliquidee as string,
-                  },
-                ],
-              })), ...corrections.map((c) => pieceDeLaCorrection(c, aujourdHui, "autoliquidee")),
-              ...desAcomptes.map((p, k) => enCalculette(p, k === 0 ? "Acomptes reçus" : undefined))]}
+              pieces={lesPieces}
             />
           )}
 

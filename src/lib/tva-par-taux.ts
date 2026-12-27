@@ -177,7 +177,12 @@ const totalDesLignes = (ls: readonly { totalTva: string; totalTtc: string }[], k
 /** Le même taux écrit « 20 » ou « 20.00 » reste un seul taux. */
 const cleDuTaux = (taux: string) => new Decimal(taux).toFixed(2);
 
-const utile = (c: CategoriePiece) => !new Decimal(c.ht).isZero() || !new Decimal(c.tva).isZero();
+/**
+ * Une part qui porte quelque chose : un montant ou une TVA non nuls. Une part
+ * à zéro ne s'écrit nulle part (ni au relevé, ni figée sur un acompte) ; une
+ * part négative, la régularisation du solde, si.
+ */
+export const porteUnMontant = (...montants: readonly Decimal.Value[]) => montants.some((m) => !new Decimal(m).isZero());
 
 /**
  * Ce que des lignes du relevé comptent à chaque taux, ensemble.
@@ -210,9 +215,9 @@ export function partsDesLignes(lignes: readonly LigneDUnePiece[]): PartDuTaux[] 
   const sansTaux: LigneDUnePiece[] = [];
   for (const l of lignes) {
     if ("parts" in l.repartition) {
-      const parts = l.repartition.parts.filter(utile);
+      const parts = l.repartition.parts.filter((c) => porteUnMontant(c.ht, c.tva));
       if (parts.length === 0) {
-        if (!new Decimal(l.totalTtc).isZero() || !new Decimal(l.totalTva).isZero()) sansTaux.push(l);
+        if (porteUnMontant(l.totalTtc, l.totalTva)) sansTaux.push(l);
         continue;
       }
       for (const x of parts) ajouter(x.taux, new Decimal(x.ht).plus(new Decimal(x.tva)), new Decimal(x.tva));
@@ -254,7 +259,7 @@ export function partsDesLignes(lignes: readonly LigneDUnePiece[]): PartDuTaux[] 
     .map((e) => ({ taux: e.taux, tva: e.tva.toFixed(2), ttc: e.ttc.toFixed(2) }));
   // Un taux qu'une régularisation a ramené à zéro ne fait pas une rangée de
   // zéros, tant qu'un autre en reste.
-  const nonNuls = avecTaux.filter((p) => !new Decimal(p.ttc).isZero() || !new Decimal(p.tva).isZero());
+  const nonNuls = avecTaux.filter((p) => porteUnMontant(p.ttc, p.tva));
   const parts: PartDuTaux[] = [...(nonNuls.length > 0 ? nonNuls : avecTaux.slice(0, 1)), ...nonNotees];
   if (sansTaux.length > 0) parts.push(...ventilerParTaux({ tva: totalDesLignes(sansTaux, "totalTva").toFixed(2), ttc: totalDesLignes(sansTaux, "totalTtc").toFixed(2) }, []));
   if (parts.length === 0) parts.push(...ventilerParTaux({ tva: totalDesLignes(lignes, "totalTva").toFixed(2), ttc: totalDesLignes(lignes, "totalTtc").toFixed(2) }, []));

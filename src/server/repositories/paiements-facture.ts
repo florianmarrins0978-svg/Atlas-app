@@ -17,7 +17,7 @@ import {
   type TauxDeLaFacture,
   type TvaDeLAcompte,
 } from "../../lib/exigibilite-tva";
-import { methodeDeLaFacture, type MethodeDesTaux } from "../../lib/methode-des-taux";
+import { methodeDeLAcompte, methodeDeLaFacture, type MethodeDesTaux } from "../../lib/methode-des-taux";
 import { categoriesDeLaFacture } from "../../lib/tva-par-taux";
 import type { LigneRemisable } from "../../lib/reduction-devis";
 import {
@@ -216,10 +216,10 @@ export async function tauxDesFactures(tx: DbOrTx, ids: readonly string[]): Promi
   ]);
   const lignesPar = new Map<string, LigneRemisable[]>();
   for (const l of lignes) lignesPar.set(l.factureId, [...(lignesPar.get(l.factureId) ?? []), l]);
-  const acomptesPar = new Map<string, (MethodeDesTaux | undefined)[]>();
+  const acomptesPar = new Map<string, MethodeDesTaux[]>();
   // La requête ne rend que des acomptes posés sur une facture : la garde ne
   // sert qu'au typage des deux colonnes, nullables en base.
-  for (const { factureId, tva } of acomptes) if (factureId && tva) acomptesPar.set(factureId, [...(acomptesPar.get(factureId) ?? []), tva.methode]);
+  for (const { factureId, tva } of acomptes) if (factureId && tva) acomptesPar.set(factureId, [...(acomptesPar.get(factureId) ?? []), methodeDeLAcompte(tva)]);
   return new Map(
     pieces.map((f) => [
       f.id,
@@ -1055,15 +1055,22 @@ async function tvaAuJourRecu(
   entrepriseId: string,
   chantierId: string,
   montant: string,
-  /** L'acompte qu'on corrige : il ne se retire pas de lui-même. `null` : un acompte neuf. */
-  sauf: string | null
+  /**
+   * L'acompte qu'on corrige : il ne se retire pas de lui-même, et **garde la
+   * méthode qu'il a figée** (`methodeDeLAcompte`) ; le réglage du jour ne sert
+   * qu'à celui qui n'en a figé aucune. `null` : un acompte neuf.
+   */
+  corrige: { id: string; tva: TvaDeLAcompte | null } | null
 ): Promise<TvaDeLAcompte | null> {
   const piece = await lireTvaDuDevisQuiFaitFoi(tx, chantierId);
   if (!piece) return null;
-  const [methode, deja] = await Promise.all([methodeDesTauxDans(tx, entrepriseId), acomptesFigesDuChantier(tx, chantierId)]);
+  const [methode, deja] = await Promise.all([
+    corrige?.tva ? methodeDeLAcompte(corrige.tva) : methodeDesTauxDans(tx, entrepriseId),
+    acomptesFigesDuChantier(tx, chantierId),
+  ]);
   // Ce que les autres acomptes du même devis ont figé : payés d'abord au taux
   // le plus haut, ils en ont déjà pris leur part.
-  const autres = deja.filter((a) => a.id !== sauf && a.tva.devis === piece.numero).map((a) => a.tva.parts);
+  const autres = deja.filter((a) => a.id !== corrige?.id && a.tva.devis === piece.numero).map((a) => a.tva.parts);
   const fige = partsDeLAcompte(montant, piece, methode, autres);
   return fige ? { devis: piece.numero, client: piece.client, ...fige } : null;
 }
@@ -1241,7 +1248,7 @@ export async function majReglementRecu(
         libelle: libellePropre(saisie.libelle),
         // Le solde de « Facture acquittée » se paie à l'émission : sa part se
         // calcule sur la facture, comme celle d'un règlement de facture émise.
-        tvaDeLAcompte: p.solde ? null : factureDAcompte ? p.tvaDeLAcompte : await tvaAuJourRecu(tx, ctx.entrepriseId, garde.facture.chantierId, montant, reglementId),
+        tvaDeLAcompte: p.solde ? null : factureDAcompte ? p.tvaDeLAcompte : await tvaAuJourRecu(tx, ctx.entrepriseId, garde.facture.chantierId, montant, { id: reglementId, tva: p.tvaDeLAcompte }),
       })
       .where(eq(paiementsFacture.id, reglementId));
     return { ok: true as const, reglements: await lireReglements(tx, p.factureId) };
@@ -1556,7 +1563,7 @@ export async function corrigerAcompteDuChantier(
         montant,
         moyen: saisie.moyen,
         acompteRang: rangDeLAcompteNote(montant, regard.lignes, regard.pris),
-        tvaDeLAcompte: await tvaAuJourRecu(tx, ctx.entrepriseId, lu.chantierId, montant, paiementId),
+        tvaDeLAcompte: await tvaAuJourRecu(tx, ctx.entrepriseId, lu.chantierId, montant, { id: paiementId, tva: lu.p.tvaDeLAcompte }),
       })
       .where(eq(paiementsFacture.id, paiementId));
     return { ok: true as const, acomptes: await lireAcomptesDuChantier(tx, lu.chantierId) };

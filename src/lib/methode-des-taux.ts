@@ -1,7 +1,8 @@
 import Decimal from "decimal.js";
 import { enEuros } from "./euros";
-import { tauxLisible, type CategoriePiece } from "./tva-par-taux";
-import type { PartFigee } from "./exigibilite-tva";
+import { porteUnMontant, tauxLisible, type CategoriePiece } from "./tva-par-taux";
+import type { PartFigee, TvaDeLAcompte } from "./exigibilite-tva";
+import { enListe } from "./en-liste";
 
 /**
  * COMMENT UN RÈGLEMENT SE PARTAGE ENTRE LES TAUX DE SA PIÈCE.
@@ -40,14 +41,23 @@ export type MethodeDesTaux = "proportion" | "taux_haut";
  * quand des acomptes sont déjà reçus sur des chantiers ouverts : le réglage
  * dit déjà que « les acomptes déjà reçus ne changent pas ».
  */
-export function methodeDeLaFacture(aLEmission: MethodeDesTaux, acomptes: readonly (MethodeDesTaux | undefined)[]): MethodeDesTaux {
+export function methodeDeLaFacture(aLEmission: MethodeDesTaux, acomptes: readonly MethodeDesTaux[]): MethodeDesTaux {
   return acomptes.includes("taux_haut") ? "taux_haut" : aLEmission;
+}
+
+/**
+ * La méthode qu'un acompte a figée le jour reçu. Il ne porte le mot que figé
+ * d'abord au taux le plus haut sur un devis à plusieurs taux
+ * (`partsDeLAcompte`) : sans lui, il a été figé à proportion (un devis à un
+ * seul taux, ou reçu avant ce réglage). **Corrigé, il garde la sienne** : le
+ * réglage dit que les acomptes déjà reçus ne changent pas.
+ */
+export function methodeDeLAcompte(tva: Pick<TvaDeLAcompte, "methode">): MethodeDesTaux {
+  return tva.methode === "taux_haut" ? "taux_haut" : "proportion";
 }
 
 /** Ce qui reste dû à un taux, en cours de partage. */
 type Reste = { taux: string; ttc: Decimal; tva: Decimal };
-
-const utile = (c: { ttc: Decimal; tva: Decimal }) => !c.ttc.isZero() || !c.tva.isZero();
 
 /**
  * Les parts de chaque montant, dans l'ordre où l'argent est entré, payées
@@ -80,7 +90,7 @@ export function partsDAbordLePlusHaut(restes: readonly CategoriePiece[], montant
       parts.set(taux, { ttc: p.ttc.plus(ttc), tva: p.tva.plus(tva) });
     };
     if (solde && k === montants.length - 1) {
-      for (const x of r.filter(utile)) prendre(x.taux, x.ttc, x.tva);
+      for (const x of r.filter((y) => porteUnMontant(y.ttc, y.tva))) prendre(x.taux, x.ttc, x.tva);
       for (const x of r) {
         x.ttc = new Decimal(0);
         x.tva = new Decimal(0);
@@ -110,10 +120,7 @@ export function partsDAbordLePlusHaut(restes: readonly CategoriePiece[], montant
 }
 
 /** Les taux d'une liste, lus : « 20 % », « 20 % et 10 % ». */
-function enMots(taux: readonly string[]): string {
-  const lus = taux.map(tauxLisible);
-  return lus.length <= 1 ? (lus[0] ?? "") : `${lus.slice(0, -1).join(", ")} et ${lus.at(-1)}`;
-}
+const enMots = (taux: readonly string[]) => enListe(taux.map(tauxLisible));
 
 const pareil = (a: string, b: string) => new Decimal(a).equals(new Decimal(b));
 
@@ -135,6 +142,8 @@ export function pourquoiCesTaux(o: {
   piece: "facture" | "devis";
   categories: readonly CategoriePiece[];
   parts: readonly { taux: string | null; ttc: string }[];
+  /** Le règlement solde la facture : il prend ce qui reste à chaque taux. */
+  solde: boolean;
 }): string | null {
   const dela = o.piece === "facture" ? "de la facture" : "du devis";
   const desTaux = o.categories
@@ -153,9 +162,11 @@ export function pourquoiCesTaux(o: {
     .filter((p): p is { taux: string; ttc: string } => p.taux !== null && !new Decimal(p.ttc).isZero())
     .sort((a, b) => new Decimal(b.taux).comparedTo(new Decimal(a.taux)));
   if (siennes.length === 0) return null;
-  // Le dernier règlement ramène chaque taux à ce que la facture porte : un
-  // acompte payé d'abord au taux le plus haut en avait pris plus.
-  if (siennes.some((p) => new Decimal(p.ttc).isNegative())) return `Il solde la facture, taux par taux.`;
+  // **Le règlement qui solde prend ce qui reste à chaque taux** : il finit
+  // toutes les parts à la fois, il n'en « commence » aucune (trouvé par la
+  // revue du lot). Il ramène aussi chaque taux à ce que la facture porte,
+  // quand un acompte payé d'abord au taux le plus haut en avait pris plus.
+  if ((o.solde && siennes.length > 1) || siennes.some((p) => new Decimal(p.ttc).isNegative())) return `Il solde la facture, taux par taux.`;
   const [haut] = desTaux;
   const laPart = (taux: string) => {
     const c = desTaux.find((x) => pareil(x.taux, taux));

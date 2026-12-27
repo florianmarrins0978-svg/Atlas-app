@@ -1730,7 +1730,7 @@ avant `main`, **uniquement sur son accord**. Détail : `ARCHITECTURE.md` §421.
 |---|---|
 | **les écrans** | `src/app/termines/tva/collectee/`, `deductible/`, le tableau commun `TableauCalculette.tsx` |
 | **la porte** | `LigneMontant` avec `lien` : le mot ouvre, le chiffre copie ; sans `lien`, la rangée entière copie |
-| **la règle** | `src/lib/tva-par-taux.ts` : `regrouperParPiece` range les lignes du relevé par pièce (une facture, un avoir, un acompte sur devis) et répartit la pièce UNE fois entre ses taux, sans jamais changer un total (planche A du 26 décembre 2026) |
+| **la règle** | `src/lib/tva-par-taux.ts` : `regrouperParPiece` range les lignes du relevé par pièce (une facture, un avoir, un acompte sur devis) ; chaque ligne porte sa répartition, ses parts exactes sous « d'abord le taux le plus haut » ou ses poids à proportion, que `partsDesLignes` arrondit une fois, sans jamais changer un total (planche A du 26 décembre 2026, méthode des taux du 27, `ARCHITECTURE.md` §776) |
 | **le dépôt** | `piecesDuReleve` (`factures.ts`), qui prend le relevé que `tvaDeLaPeriode` a lu : « TVA collectée » et la liste de Ma TVA en font les mêmes pièces, sans seconde lecture |
 | **le surligné** | toucher une pièce ouvre sa facture surlignée (`lienDeLaPiece`, `src/app/termines/tva/piece-du-releve.ts`) ; la place se lit dans le PDF servi (`bandesDeLaPage`, `src/lib/surligner-le-papier.ts`), par les libellés que le papier imprime (`src/lib/lignes-du-papier.ts`) |
 | **les suites** | `test-tva-par-taux`, `test-tva-par-taux-db`, `test-surligner-le-papier` (toutes les typographies), `test-tva-calculette-e2e`, `test-tva-collectee-par-facture-e2e` |

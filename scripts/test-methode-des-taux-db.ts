@@ -10,9 +10,11 @@ import * as prixRepo from "../src/server/repositories/lignes-prix";
 import { emettreFacture, piecesDuReleve, releveTvaCollectee, terminerChantier } from "../src/server/repositories/factures";
 import { tvaDeLaPeriode } from "../src/server/tva-courante";
 import {
+  corrigerAcompteDuChantier,
   methodeDesTauxDe,
   noterAcompteDuChantier,
   noterPaiement,
+  retirerPaiement,
   reglerExigibilite,
   reglerMethodeDesTaux,
 } from "../src/server/repositories/paiements-facture";
@@ -232,6 +234,59 @@ async function main() {
     // Le solde finit les 207 € qui restent à 20 %, puis paie les 990 € à 10 %.
     assert.deepEqual(parTaux(piecesDuReleve(releve)[0]!.parts), [
       ["20.00", "34.50", "207.00"],
+      ["10.00", "90.00", "990.00"],
+    ]);
+  });
+
+  console.log("\n=== Corrigé après un changement de réglage, l'acompte garde sa méthode ===\n");
+  // Trouvé par la revue du lot : corriger le montant d'un acompte le refigeait
+  // sous le réglage du jour, quand l'écran promet que les acomptes déjà reçus
+  // ne changent pas.
+  const cher = await nouvelle("Atelier du Cher");
+  const petit = await devisParti(cher, "Mme Petit");
+  await essai("reçu à proportion, puis le réglage changé : corrigé, il reste à proportion", async () => {
+    assert.ok((await noterAcompteDuChantier(cher, petit.chantierId, { date: "2026-11-03", montant: "513,00", moyen: "cheque" })).ok);
+    await reglerMethodeDesTaux(cher, "taux_haut");
+    const [recu] = await figees(cher, petit.chantierId);
+    assert.ok(recu?.tva, "aucune TVA figée");
+    assert.equal(recu.tva.methode, undefined, "reçu à proportion, il ne porte pas le mot");
+    const r = await corrigerAcompteDuChantier(cher, recu.id, { montant: "600,00" });
+    assert.ok(r.ok, JSON.stringify(r));
+    const [corrige] = await figees(cher, petit.chantierId);
+    assert.ok(corrige?.tva, "aucune TVA figée");
+    assert.equal(corrige.tva.methode, undefined, "le réglage du jour l'a refigé d'abord au taux le plus haut");
+    assert.deepEqual(corrige.tva.parts.map((x) => x.taux), ["20.00", "10.00"]);
+  });
+  await essai("reçu d'abord au taux le plus haut, puis le réglage rendu : corrigé, il reste au taux le plus haut", async () => {
+    const d = await devisParti(cher, "M. Roux");
+    assert.ok((await noterAcompteDuChantier(cher, d.chantierId, { date: "2026-11-04", montant: "513,00", moyen: "cheque" })).ok);
+    await reglerMethodeDesTaux(cher, "proportion");
+    const [recu] = await figees(cher, d.chantierId);
+    assert.ok((await corrigerAcompteDuChantier(cher, recu!.id, { montant: "600,00" })).ok);
+    const [corrige] = await figees(cher, d.chantierId);
+    assert.ok(corrige?.tva, "aucune TVA figée");
+    assert.equal(corrige.tva.methode, "taux_haut");
+    assert.deepEqual(corrige.tva.parts, [{ taux: "20.00", ht: "500.00", tva: "100.00" }]);
+  });
+
+  console.log("\n=== L'acompte retiré, chaque taux retombe encore sur le papier ===\n");
+  // La revue demandait ce que devient une facture émise à proportion quand on
+  // lui retire l'acompte payé d'abord à 20 % : elle revient à sa méthode, et
+  // ses règlements se partagent ce qui reste, comme avant ce lot.
+  const indre = await nouvelle("Atelier de l'Indre");
+  await reglerMethodeDesTaux(indre, "taux_haut");
+  const i = await devisParti(indre, "SCI des Prés");
+  await essai("retiré après l'émission, la facture repart à proportion et tombe juste une fois soldée", async () => {
+    assert.ok((await noterAcompteDuChantier(indre, i.chantierId, { date: "2026-11-03", montant: "513,00", moyen: "cheque" })).ok);
+    await reglerMethodeDesTaux(indre, "proportion");
+    const f = await emettreFacture(indre, (await terminerChantier(indre, i.chantierId, le("2026-12-02"))).id, le("2026-12-02"));
+    const [recu] = await figees(indre, i.chantierId);
+    assert.equal(await retirerPaiement(indre, recu!.id), null);
+    assert.ok((await noterPaiement(indre, f!.id as string, { date: "2026-12-10", montant: "1710", moyen: "virement" })).ok);
+    const { releve } = await tvaDeLaPeriode(indre, { debut: "2026-12-01", fin: "2026-12-31" });
+    const [piece] = piecesDuReleve(releve).filter((p) => p.lignes[0].motif === "paiement");
+    assert.deepEqual(parTaux(piece!.parts), [
+      ["20.00", "120.00", "720.00"],
       ["10.00", "90.00", "990.00"],
     ]);
   });

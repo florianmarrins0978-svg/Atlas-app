@@ -60,13 +60,20 @@ Trié le 26 décembre 2026 (`docs/lot-tri-du-todo.md`) : 410 entrées en sont so
 - À lui : valider la planche finie (le code attend, sa consigne du 27 décembre) ; les colonnes que l'appli n'a pas (Remise, Référence, Code) gardées vides ou retirées d'office.
 - Puis deux lots de code : la forme Cause (la lecture rend toutes les phrases, plusieurs textes posés, la phrase posée n'est plus recopiée dans les notes, pas de fond quand la photo n'en a pas), puis le tableau en cases (la lecture rend les colonnes, une règle pure les range, la référence sur la ligne, la case TVA par taux, le réglage de la forme et des mesures, une seconde mise en page dans `src/server/pdf/document-commun.ts`).
 
-## ⏳ TVA COLLECTÉE : UNE LIGNE PAR FACTURE, LA FACTURE OUVERTE SURLIGNÉE (26 décembre 2026) : SUR `main`, BATTERIE COMMUNE ; L'ACOMPTE À LUI, AVEC SA COMPTABLE ; LES ACOMPTES À PART EN PLANCHE
+## ✅ TVA COLLECTÉE : UNE LIGNE PAR FACTURE, LA FACTURE OUVERTE SURLIGNÉE (26 décembre 2026) : SUR `main`, BATTERIE COMMUNE ; L'ACOMPTE ET LES ACOMPTES À PART SONT PASSÉS DANS LA MÉTHODE DES TAUX
 
 - Sa planche : `appli/soignee/tva-collectee-par-facture.html`, la A (« Ok pour la A »). Le détail du code : `docs/lot-tva-collectee-par-facture.md` ; celui de la planche : `docs/lot-planche-tva-collectee-par-facture.md`.
 - ~~À lui : A ou B ; le surlignage ; la liste par règlement de Ma TVA.~~ Fait : la A, le surlignage tel que dessiné, et la liste « Vos factures » de Ma TVA passée par facture, comme la planche l'annonçait.
 - ~~Niveau 3 : `npm run verifier:avant-livraison` sur son « oui », puis `main`.~~ Fait : batterie commune avec la sauvegarde sans audio (27 décembre 2026), `docs/lot-tva-collectee-par-facture.md`, « Les contrôles ».
-- À lui, avec sa comptable (la question 15 de `appli/soignee/questions-au-comptable.html`, ajoutée le 27 décembre 2026) : un acompte sur une facture à plusieurs taux reste réparti au prorata (`partsDesReglements`, `src/lib/exigibilite-tva.ts`) ; s'il paie une partie précise des travaux, il faudrait un réglage par devis.
-- À lui (27 décembre 2026) : la planche `appli/soignee/tva-acomptes-a-part.html` ; « Les acomptes » (aujourd'hui ou à part) et « Une facture à deux taux » : il a choisi la D (« d'abord à 20 % »), pour les acomptes aussi, montants en gras ; reste à valider le réglage dessiné dans « Mon entreprise », puis le code (sa comptable valide avant qu'il le coche). Le calcul ne bouge pas : la TVA d'un acompte est due le mois où il est reçu. Le détail : `docs/lot-planche-tva-acomptes-a-part.md`.
+- ~~À lui, avec sa comptable : un acompte sur une facture à plusieurs taux reste réparti au prorata ; il faudrait un réglage.~~ Le réglage est codé (27 décembre 2026) : « Un acompte ou un règlement paie », dans Mon entreprise, à proportion par défaut ou d'abord le taux le plus haut. La question 15 (`appli/soignee/questions-au-comptable.html#q15`) demande désormais à sa comptable de valider la seconde.
+- ~~À lui : la planche `appli/soignee/tva-acomptes-a-part.html`, puis le code.~~ Il a choisi la D, pour les factures à deux taux et pour les acomptes, montants en gras, avec le réglage (« Oui code la D avec le réglage ») : codée sur la branche `claude/eager-thompson-3pcx0j`, `docs/lot-tva-methode-d.md`.
+
+## ⏳ TVA : D'ABORD LE TAUX LE PLUS HAUT, EN RÉGLAGE (27 décembre 2026) : SUR LA BRANCHE ; BATTERIE ET `main` SUR SON GO
+
+- Le détail : `docs/lot-tva-methode-d.md`. La règle : `src/lib/methode-des-taux.ts` ; le réglage : `src/app/reglages/MethodeDesTaux.tsx` ; la migration : `drizzle/0268_methode_des_taux.sql`.
+- Niveau 3 : `npm run verifier:avant-livraison` sur son « oui », puis `main`.
+- À lui (le papier se dessine d'abord, `CLAUDE.md` § 3 bis) : la facture de solde reprend un acompte en TTC, sans son taux (`src/server/pdf/facture-pdf.ts`). La planche disait qu'elle le reprendrait à son taux, l'une des trois conditions qui rendent la méthode défendable (`docs/lot-planche-tva-acomptes-a-part.md`, « La méthode, vérifiée »). Une planche du papier de la facture de solde.
+- À lui : le dossier du comptable dit le régime de TVA, pas la méthode des taux (`src/server/pdf/dossier-comptable-pdf.ts`) ; une ligne de plus sur ce papier se dessine d'abord.
 
 ## ⏳ DU, AU : UN SEUL CALENDRIER, PLUSIEURS PÉRIODES D'UN COUP (25 décembre 2026) : SUR `main`, BATTERIE COMMUNE ; À LUI DE DIRE POUR LA SUITE
 

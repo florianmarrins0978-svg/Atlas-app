@@ -1,8 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { colors, font } from "@/lib/design-tokens";
-import CocheRonde from "@/components/atlas/reglages/CocheRonde";
+import { colors } from "@/lib/design-tokens";
+import ChoixEnPhrases, { useChoixEnregistre } from "@/components/atlas/reglages/ChoixEnPhrases";
 import PlageTon from "@/components/atlas/reglages/PlageTon";
 import { reglerExigibiliteAction } from "./actions";
 import type { Exigibilite } from "@/lib/exigibilite-tva";
@@ -81,21 +80,7 @@ export default function ExigibiliteTva({
   /** La même, sous l'autre régime. */
   tvaAutre: string;
 }) {
-  const [choisie, setChoisie] = useState<Exigibilite>(actuelle);
-  const [enCours, setEnCours] = useState(false);
-
-  async function choisir(regime: Exigibilite) {
-    if (regime === choisie) return;
-    setChoisie(regime);
-    setEnCours(true);
-    try {
-      await reglerExigibiliteAction(regime);
-    } catch {
-      setChoisie(actuelle);
-    } finally {
-      setEnCours(false);
-    }
-  }
+  const { valeur, enCours, choisir } = useChoixEnregistre(actuelle, reglerExigibiliteAction);
 
   const OPTIONS: { valeur: Exigibilite; titre: string; quoi: string }[] = [
     {
@@ -133,47 +118,14 @@ export default function ExigibiliteTva({
 
   return (
     <div className="mt-[18px]">
-      {/* Le libellé en toutes lettres, et non plus en petites capitales
-          espacées (planche soignée du 26 octobre 2026) : les mots, eux, sont
-          ceux qu'il a validés. */}
-      <p className="mb-0.5 text-[14px] font-semibold" style={{ color: colors.inkSoft }}>
-        Je reverse ma TVA aux impôts
-      </p>
-      <div
-        role="radiogroup"
-        aria-label="Quand ma TVA devient exigible"
-        className="overflow-hidden rounded-[6px] px-[18px]"
-        style={{ backgroundColor: colors.card }}
-      >
-        {OPTIONS.map((o, rang) => (
-          <button
-            key={o.valeur}
-            type="button"
-            role="radio"
-            aria-checked={choisie === o.valeur}
-            disabled={enCours}
-            onClick={() => choisir(o.valeur)}
-            className="relative flex min-h-[60px] w-full items-start gap-3 py-[13px] text-left disabled:opacity-50"
-          >
-            {/* Le filet part après la pastille, comme sur la planche : il
-                sépare deux phrases, pas deux pastilles. */}
-            {rang > 0 && (
-              <span aria-hidden className="absolute left-[34px] right-0 top-0 h-px" style={{ backgroundColor: colors.line }} />
-            )}
-            <span className="mt-px">
-              <CocheRonde pris={choisie === o.valeur} />
-            </span>
-            <span className="min-w-0">
-              <span className="block text-[17.5px] leading-[1.25]" style={{ fontFamily: font.display, color: colors.ink }}>
-                {o.titre}
-              </span>
-              <span className="mt-0.5 block text-[14px] leading-[1.4]" style={{ color: colors.inkSoft }}>
-                {o.quoi}
-              </span>
-            </span>
-          </button>
-        ))}
-      </div>
+      <ChoixEnPhrases
+        libelle="Je reverse ma TVA aux impôts"
+        annonce="Quand ma TVA devient exigible"
+        options={OPTIONS}
+        valeur={valeur}
+        enCours={enCours}
+        onChoix={choisir}
+      />
       {/* **La ligne qui répond à « rien ne se passe ».** Elle est là même quand
           les deux régimes donnent le même chiffre — c'est ce cas-là, le plus
           fréquent chez lui, qui l'a fait douter de l'application. */}

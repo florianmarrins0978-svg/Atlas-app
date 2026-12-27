@@ -44663,7 +44663,8 @@ comptable). Le plan : `docs/plan-acomptes-vague-2.md`, lot 1.
 facture en brouillon, écrit sa TVA sur sa ligne
 (`paiements_facture.tva_de_l_acompte`, migration 0255, étendre seulement) : le
 devis qui fait foi, son client, ses parts par taux (`partsDeLAcompte`, qui
-répartit par `ventilerParTaux`). Sans devis parti, la colonne reste nulle et
+répartit par `ventilerParTaux`, ou d'abord au taux le plus haut sous ce
+réglage, §776). Sans devis parti, la colonne reste nulle et
 l'acompte attend la facture ; Ma TVA le dit (`acomptesSansTvaFigee`, qui ne
 compte pas un acompte d'avant 0255 dont le chantier a son devis).
 
@@ -45089,3 +45090,24 @@ ligne surlignée de ce qui correspond à l'encaissé et à la TVA »*. Planche
 | payée en partie, seule la TVA se surligne, et une note dit l'encaissé (« Encaissé en décembre : 529,35 € sur 1 074,00 € ») | le Total TTC n'est pas ce qui est entré ; « Encaissé », le mot de la colonne |
 | rien de trouvé sur le papier se dit à l'écran (`rien-a-surligner`) | une facture sous d'autres libellés s'ouvrirait blanche, sans un mot |
 
+## §776 : TVA, d'abord le taux le plus haut, en réglage
+
+**Sa décision du 27 décembre 2026**, sur la planche
+`appli/soignee/tva-acomptes-a-part.html` : *« Une facture à deux taux je
+choisis la D / Et pour les accompte je veux que tu fasse aussi la D »*, puis
+*« Oui code la D avec le réglage »*. Le détail : `docs/lot-tva-methode-d.md`.
+
+| Décision | Pourquoi |
+|---|---|
+| un réglage d'entreprise, `entreprises.methode_des_taux` (`proportion` par défaut, `taux_haut`), migration 0268, étendre seul | `CLAUDE.md` § 3 : une règle qui dépend de la situation devient un réglage ; la proportion reste celle des autres logiciels et du guide de la facture électronique |
+| la facture fige sa méthode à l'émission (`factures.methode_des_taux`), l'acompte la sienne le jour reçu (`tva_de_l_acompte.methode`) | changer d'avis ne réécrit aucune période déclarée ; le déclencheur de 0209 interdit déjà de toucher une facture émise |
+| une facture dont un acompte a payé d'abord le taux le plus haut finit dans le même ordre (`methodeDeLaFacture`), lue par la seule lecture `tauxDesFactures` | sinon le solde, partagé à proportion de toute la facture, ne retombe plus sur ce qu'elle imprime à chaque taux |
+| corrigé, un acompte garde la méthode qu'il a figée (`methodeDeLAcompte`) | « Les règlements déjà reçus gardent leur TVA », la phrase du réglage |
+| `partsDAbordLePlusHaut` (`src/lib/methode-des-taux.ts`) : dans l'ordre où l'argent entre, le taux le plus haut d'abord ; le morceau qui finit un taux en prend exactement la TVA ; le règlement qui solde prend ce qui reste, négatif compris | chaque taux retombe au centime sur la facture ; la TVA n'est jamais en retard sur la proportion |
+| une ligne du relevé porte sa répartition (`{ parts }` exactes, ou `{ poids }` à proportion) et sa phrase (`pourquoi`) ; `partsDesLignes` additionne les unes, arrondit les autres une fois | la page, le FEC et le dossier lisent les mêmes parts ; `piecesDuReleve` devient pur |
+| la page TVA collectée : les acomptes à part sous leur devis, chaque règlement sous sa facture avec ses taux, sa phrase au toucher, les montants en gras ; l'intertitre se pose sur la première pièce de son bloc | la planche choisie ; une autoliquidation sans facture du patron gardait sinon un bloc sans titre |
+| les deux réglages de la TVA de Mon entreprise passent par `ChoixEnPhrases` et `useChoixEnregistre` | le second avait recopié le premier ; la pastille revient à ce qui était coché avant, jamais à la valeur reçue à l'ouverture |
+
+**Le piège** : un acompte qui ne porte pas le mot `methode` a été figé à
+proportion (un devis à un seul taux, ou reçu avant 0268) ; ne jamais lire son
+absence comme « pas encore choisi ».

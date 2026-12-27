@@ -30,6 +30,7 @@ import Decimal from "decimal.js";
 import { estUnePersonne, avecCivilite, type CiviliteChoisie } from "./civilite";
 import type { MoyenDePaiement } from "./acomptes-facture";
 import { enEuros } from "./euros";
+import { enListe } from "./en-liste";
 import { apresAvoirs, type FacturePourTva } from "./exigibilite-tva";
 import { dureeLisible } from "./heures-d-intervention";
 import { jourDeLettre, jourEtMois } from "./jour";
@@ -317,11 +318,6 @@ const PAR_MOYEN: Record<MoyenConnu, string> = {
   carte: "par carte",
   especes: "en espèces",
 };
-
-function enListe(mots: readonly string[]): string {
-  if (mots.length <= 1) return mots.join("");
-  return `${mots.slice(0, -1).join(", ")} et ${mots[mots.length - 1]}`;
-}
 
 /**
  * La phrase du haut. **La qualité du signataire n'est écrite nulle part dans

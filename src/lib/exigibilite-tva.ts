@@ -1,6 +1,6 @@
 import Decimal from "decimal.js";
 import { montantRecuAEcrire } from "./acomptes-facture";
-import { retirerLesAvoirs, ventilerParTaux, type CategoriePiece, type Repartition } from "./tva-par-taux";
+import { porteUnMontant, retirerLesAvoirs, ventilerParTaux, type CategoriePiece, type Repartition } from "./tva-par-taux";
 import { partsDAbordLePlusHaut, pourquoiCesTaux, type MethodeDesTaux } from "./methode-des-taux";
 
 /**
@@ -326,7 +326,7 @@ export function entreesDuReleve<P extends Paiement>(
   // ses avoirs, comme avant ce réglage : les montants déjà déclarés ne
   // bougent pas d'un centime.
   const poids = retirerLesAvoirs(taux.categories, facture.avoirs.map((a) => a.parTaux));
-  const entrees: EntreeReleve<P>[] = partsDesReglements(facture, paiements, taux).map(({ reglement, ht, tva, parts }) =>
+  const entrees: EntreeReleve<P>[] = partsDesReglements(facture, paiements, taux).map(({ reglement, ht, tva, parts, solde }) =>
     estFige(reglement)
       ? entreeDeLAcompte(reglement)
       : {
@@ -341,6 +341,7 @@ export function entreesDuReleve<P extends Paiement>(
             piece: "facture",
             categories: parts ? net : poids,
             parts: parts ? parts.map((x) => ({ taux: x.taux, ttc: d(x.ht).plus(d(x.tva)).toFixed(2) })) : [],
+            solde,
           }),
         }
   );
@@ -399,7 +400,7 @@ function moinsLesParts(categories: readonly CategoriePiece[], acomptes: readonly
 function ceQueLEmissionDeclare(facture: FacturePourTva, taux: TauxDeLaFacture, paiements: readonly Paiement[]): Repartition {
   const telleQuEmise = enCategories(ventilerParTaux({ tva: facture.totalTva, ttc: facture.totalTtc }, taux.categories));
   if (telleQuEmise.length === 0) return { poids: [] };
-  return { parts: moinsLesParts(telleQuEmise, paiements.filter(estFige)).filter((c) => !d(c.ht).isZero() || !d(c.tva).isZero()) };
+  return { parts: moinsLesParts(telleQuEmise, paiements.filter(estFige)).filter((c) => porteUnMontant(c.ht, c.tva)) };
 }
 
 /** Un acompte reçu avant sa facture, dont la TVA est figée. */
@@ -434,8 +435,9 @@ export function entreeDeLAcompte<P extends Paiement>(p: P): EntreeReleve<P> {
  */
 export function pourquoiDeLAcompte(tva: TvaDeLAcompte): string | null {
   const parts = tva.parts.map((x) => ({ taux: x.taux, ttc: d(x.ht).plus(d(x.tva)).toFixed(2) }));
-  if (tva.methode === "taux_haut" && tva.devisParTaux) return pourquoiCesTaux({ methode: "taux_haut", piece: "devis", categories: tva.devisParTaux, parts });
-  return pourquoiCesTaux({ methode: "proportion", piece: "devis", categories: tva.parts, parts });
+  // Un acompte ne solde pas son devis : la facture le fera.
+  if (tva.methode === "taux_haut" && tva.devisParTaux) return pourquoiCesTaux({ methode: "taux_haut", piece: "devis", categories: tva.devisParTaux, parts, solde: false });
+  return pourquoiCesTaux({ methode: "proportion", piece: "devis", categories: tva.parts, parts, solde: false });
 }
 
 /**
@@ -475,7 +477,7 @@ export function partsDeLAcompte(
   if (methode === "taux_haut" && utiles.length >= 2) {
     const restes = moinsLesParts(utiles, autres.map((figees) => ({ date: "", montant: "0", figees })));
     const [parts] = partsDAbordLePlusHaut(restes, [montant.toFixed(2)], false);
-    return { parts: parts!.filter((p) => !d(p.ht).isZero() || !d(p.tva).isZero()), methode, devisParTaux: utiles.map((c) => ({ taux: c.taux, ht: c.ht, tva: c.tva })) };
+    return { parts: parts!.filter((p) => porteUnMontant(p.ht, p.tva)), methode, devisParTaux: utiles.map((c) => ({ taux: c.taux, ht: c.ht, tva: c.tva })) };
   }
   const tvaDuDevis = piece.parTaux.reduce((s, c) => s.plus(d(c.tva)), new Decimal(0));
   const tva = montant.times(tvaDuDevis).dividedBy(ttc).toDecimalPlaces(2);
@@ -520,12 +522,13 @@ export function ecartDesAcomptes(facture: FacturePourTva, paiements: readonly Pa
  * méthode et porte plusieurs taux (`methode-des-taux.ts`) : `parts` dit alors
  * ce que le règlement paie à chaque taux. `null` : à proportion, la page par
  * taux le répartit à la pièce, d'un seul arrondi, comme avant ce réglage.
+ * `solde` : le dernier règlement d'une facture soldée, qui prend ce qui reste.
  */
 export function partsDesReglements<R extends Paiement>(
   facture: FacturePourTva,
   paiements: readonly R[],
   taux: TauxDeLaFacture
-): { reglement: R; ht: string; tva: string; parts: readonly PartFigee[] | null }[] {
+): { reglement: R; ht: string; tva: string; parts: readonly PartFigee[] | null; solde: boolean }[] {
   const net = apresAvoirs(facture);
   if (d(net.totalTtc).lessThanOrEqualTo(0)) return [];
 
@@ -538,16 +541,17 @@ export function partsDesReglements<R extends Paiement>(
     // solde va tout entier à 10 %. Compter les restes le renvoyait à la
     // proportion de toute la facture (trouvé par `test-methode-des-taux-db.ts`).
     const enJeu = new Set(
-      [...parTaux.filter((c) => !d(c.ht).isZero() || !d(c.tva).isZero()), ...figes.flatMap((p) => p.figees!)].map((c) => d(c.taux).toFixed(2))
+      [...parTaux.filter((c) => porteUnMontant(c.ht, c.tva)), ...figes.flatMap((p) => p.figees!)].map((c) => d(c.taux).toFixed(2))
     );
     const restes = moinsLesParts(parTaux, figes);
     if (enJeu.size >= 2) {
       const libres = ordonnesDAbord.filter((p) => !estFige(p));
-      const partsLibres = partsDAbordLePlusHaut(restes, libres.map((p) => d(p.montant).toFixed(2)), etatPaiement(facture, paiements) === "soldee");
+      const soldee = etatPaiement(facture, paiements) === "soldee";
+      const partsLibres = partsDAbordLePlusHaut(restes, libres.map((p) => d(p.montant).toFixed(2)), soldee);
       return ordonnesDAbord.map((p) => {
         const parts = estFige(p) ? p.figees! : partsLibres[libres.indexOf(p)]!;
         const s = sommeDesParts([{ ...p, figees: parts }]);
-        return { reglement: p, ht: s.ht.toFixed(2), tva: s.tva.toFixed(2), parts };
+        return { reglement: p, ht: s.ht.toFixed(2), tva: s.tva.toFixed(2), parts, solde: soldee && p === libres.at(-1) };
       });
     }
   }
@@ -573,7 +577,7 @@ export function partsDesReglements<R extends Paiement>(
   return ordonnes.map((p) => {
     if (estFige(p)) {
       const s = sommeDesParts([p]);
-      return { reglement: p, ht: s.ht.toFixed(2), tva: s.tva.toFixed(2), parts: p.figees! };
+      return { reglement: p, ht: s.ht.toFixed(2), tva: s.tva.toFixed(2), parts: p.figees!, solde: false };
     }
     const montant = d(p.montant);
     const dernier = p === dernierLibre;
@@ -588,7 +592,7 @@ export function partsDesReglements<R extends Paiement>(
     htCumule = htCumule.plus(htArrondi);
     tvaCumulee = tvaCumulee.plus(tvaArrondie);
 
-    return { reglement: p, ht: htArrondi.toFixed(2), tva: tvaArrondie.toFixed(2), parts: null };
+    return { reglement: p, ht: htArrondi.toFixed(2), tva: tvaArrondie.toFixed(2), parts: null, solde: dernier && solde };
   });
 }
 
