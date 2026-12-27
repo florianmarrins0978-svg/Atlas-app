@@ -297,8 +297,7 @@ async function main() {
     assert.deepEqual(etat?.pieces, [{ piece: "devis", jour: "2026-03-03", dit: "arrosage-automatique" }]);
     assert.equal(ceQueLaFicheDit(etat!, "2026-07-16")?.genre, "question-hivernage");
     // Vos clients lit le titre par la même lecture, et le dit dès novembre.
-    const ligne = (await listerFichesClients(a, new Date("2026-11-03T10:00:00Z"))).find((c) => c.id === client.id);
-    assert.equal(ligne?.aHiverner, true, "la liste ne lit pas le titre que lit sa fiche");
+    assert.equal(await goutteLe(a, client.id, "2026-11-03"), true, "la liste ne lit pas le titre que lit sa fiche");
   });
 
   // **Vos clients ne lit que les pièces qui RÉPONDENT** (`PIECES_QUI_REPONDENT`) :
@@ -310,8 +309,7 @@ async function main() {
     await factureEmise(a, client.id, "Remise en route de l'arrosage automatique");
     const etat = await etatHivernageDuClient(a, client.id);
     assert.equal(ceQueLaFicheDit(etat!, "2026-11-03")?.genre, "question-arrosage");
-    const ligne = (await listerFichesClients(a, new Date("2026-11-03T10:00:00Z"))).find((c) => c.id === client.id);
-    assert.equal(ligne?.aHiverner, false, "une goutte sur un client dont sa fiche ne sait pas s'il a un arrosage");
+    assert.equal(await goutteLe(a, client.id, "2026-11-03"), false, "une goutte sur un client dont sa fiche ne sait pas s'il a un arrosage");
   });
 
   await cas("une autre entreprise ne voit pas l'arrosage que disent ses devis", async () => {
