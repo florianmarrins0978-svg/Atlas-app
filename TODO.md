@@ -16,12 +16,10 @@ devis aligné. Reste :
 | | |
 |---|---|
 | **le SIRET du client exigé** | sa planche est choisie (*« Le papier et client je choisis proposé »*) ; attendent ses deux réponses : une entreprise à l'étranger, A ou B (`appli/soignee/entreprise-a-l-etranger.html`), et la date, dès aujourd'hui ou le 1er septembre 2027. Une entreprise étrangère ne passe par aucune plateforme (e-reporting, BOFiP BOI-TVA-DECLA-20-30-50-10 § 50) : sans le repère, elle serait refusée faute de SIRET |
-| **la TVA d'une vente de biens** | elle est due à la livraison, pas à l'encaissement : chez qui répond « Des ventes de biens », « Le mois où mon client me paie » ne devrait plus se proposer, et chez qui fait les deux, le relevé de TVA devrait lire la catégorie de chaque facture. Cela change son relevé : à lui, avec son comptable si besoin, puis une planche |
+| **la TVA d'une vente de biens** | elle est due le mois de la facture, ou de l'acompte payé avant (CGI, art. 269, 2-a) : planche publiée, `appli/soignee/tva-d-une-vente.html` (« La TVA d'une vente de biens », plus haut). À lui : A ou B |
 | la règle des manques chez chaque appelant d'`emettreFacture` | pansement assumé (`src/server/repositories/contrats-entretien.ts`, la facture du passage) : l'écran, l'envoi à l'Urssaf et le passage d'entretien demandent chacun `manquesDeLaFactureAEmettre`. La racine : l'émission refuse elle-même, et les suites qui émettent sur une entreprise incomplète passent par `mettreEnRegle` (`grep -n "emettreFacture(" scripts/*.ts \| cut -d: -f1 \| sort -u \| wc -l` : 67 suites à relire) |
 | la facture d'acompte chez qui fait « les deux » | elle prend « Prestations » d'office, sans question : rien ne se choisit sur un acompte aujourd'hui. À lui, si un acompte de vente de biens se présente |
-| l'avoir | son papier ne porte pas la ligne « Opérations » : la pièce qu'il corrige la porte. Mention exigée sur l'avoir lui-même : pas lu, confiance moyenne. Un changement du papier de l'avoir : planche d'abord |
-| l'option pour les débits sur une vente de biens | elle s'imprime dès que l'option est prise et que la facture porte de la TVA ; l'option ne vaut que pour les services. À relire dans le texte avant le 1er septembre 2027 |
-| BT-8 (le moment où la TVA est due) | non écrit dans la Factur-X ; les règles de la FNFE ne le demandent pas (`scripts/test-facture-x.ts`, cas « sur les débits »). À relire avec une vraie plateforme |
+| la clause 3 des conditions générales d'origine | elle dit le taux d'un particulier ou d'une entreprise ; pour une mairie, le taux de la commande publique n'y est pas, quand le rappel du devis le dit (`src/lib/conditions-generales.ts`, `TEXTE_ORIGINE_CONDITIONS_GENERALES`). C'est son texte, qu'il a retenu tel quel et que chaque artisan réécrit : à lui |
 | les rangées à cocher | 5 copies du dessin de `ChoixEnRangees` restent (`docs/doublons-et-rustines.md`) |
 
 ## ⏳ LES PRIX D'UN FOURNISSEUR : SCANNER, IMPORTER, CHANGER, RETIRER PLUSIEURS, AUGMENTER (26 décembre 2026) : PLANCHE PUBLIÉE ; À LUI DE CHOISIR
@@ -4415,9 +4413,9 @@ pour un particulier et une mairie. **Rien n'est codé.** Reste, dans l'ordre :
 
 1. ~~**le lot Factur-X**~~ **CODÉ LE 5 NOVEMBRE** (branche `lot/facture-x`,
    `ARCHITECTURE.md` §555) : une entreprise reçoit une Factur-X, jugée par les
-   règles EN 16931 officielles et veraPDF. Reste dans ce lot : les règles
-   françaises de XP Z12-012 (BT-23 ; BT-49 codée le 26 décembre 2026 ; voir « la Factur-X échoue sur 5
-   règles françaises », plus bas ; BR-FR-05 tenue le 26 décembre 2026) ; et le rappel au patron que
+   règles EN 16931 officielles et veraPDF. ~~Les règles françaises de XP Z12-012~~
+   tenues (BR-FR-05 et BT-49 le 26 décembre 2026, BT-23 le 27 décembre ; voir « la Factur-X
+   échoue sur 5 règles françaises », plus bas). Reste dans ce lot : le rappel au patron que
    **son adresse dans Mon entreprise doit porter le code postal**, sinon la
    facture repart en PDF ordinaire (journalisé, pas affiché) ;
 2. ~~**le branchement**~~ **CODÉ LE 5 NOVEMBRE** (`ARCHITECTURE.md` §555,
@@ -4550,8 +4548,8 @@ pour un particulier et une mairie. **Rien n'est codé.** Reste, dans l'ordre :
      d'entreprise (1°), qui ne l'arrête pas aujourd'hui (sa planche est
      choisie ; restent ses deux réponses, plus haut) ; ~~*« Option pour le
      paiement de la taxe d'après les débits »* (11° bis), jamais imprimée~~
-     **imprimée depuis le 27 décembre** quand la facture porte de la TVA
-     (`MENTION_DEBITS`) ; l'adresse de
+     **imprimée depuis le 27 décembre** quand la facture porte de la TVA et
+     des prestations (`mentionsDeTva`) ; l'adresse de
      livraison (7° bis), que le lieu des travaux couvre sans doute, à
      confirmer. Avec le lot du cadre de facturation : même article, même
      planche ;

@@ -141,7 +141,7 @@ cas("la casse se garde : Chorus Pro compare le code service à la lettre près",
 });
 
 cas("la phrase des retards est celle de la commande publique", () => {
-  const { phrase } = mentionDeLaFacture({ acheteur: "public", autoliquidation: false, franchise: false, dateEmission: "2026-12-26", tvaSurLesDebits: false });
+  const { phrase } = mentionDeLaFacture({ acheteur: "public", autoliquidation: false, franchise: false, dateEmission: "2026-12-26", tvaSurLesDebits: false, categorie: "prestations" });
   assert.match(phrase, /BCE majoré de 8 points/);
   assert.match(phrase, /40 €/);
   assert.doesNotMatch(phrase, /trois fois le taux/);

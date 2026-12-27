@@ -32,6 +32,7 @@ import {
 } from "../src/lib/facture-x";
 import { adresseEnParties } from "../src/lib/adresses";
 import { mentionDeLaFacture } from "../src/lib/mention-de-la-facture";
+import type { CeQueLOnFacture } from "../src/lib/cadre-de-facturation";
 import { sousFranchise } from "../src/lib/franchise-tva";
 import { totauxAvecReduction } from "../src/lib/reduction-devis";
 import { PDFDocument, StandardFonts } from "pdf-lib";
@@ -50,7 +51,7 @@ async function ok(nom: string, fn: () => void | Promise<void>) {
   console.log(`  ✓ ${nom}`);
 }
 
-const MENTION = mentionDeLaFacture({ acheteur: "entreprise", autoliquidation: false, franchise: false, dateEmission: "2026-11-04", tvaSurLesDebits: false }).notes;
+const MENTION = mentionDeLaFacture({ acheteur: "entreprise", autoliquidation: false, franchise: false, dateEmission: "2026-11-04", tvaSurLesDebits: false, categorie: "prestations" }).notes;
 /**
  * Les notes qu'une entreprise reçoit pour CETTE facture : la sous-traitance et
  * la franchise y ajoutent leur mention de TVA, une note sans code que les
@@ -63,6 +64,7 @@ const notesDe = (f: FacturePourFactureX, tvaSurLesDebits = false) =>
     franchise: !f.autoliquidation && sousFranchise(f.regimeTva ?? null, f.tauxTva),
     dateEmission: f.dateEmission,
     tvaSurLesDebits,
+    categorie: f.categorieOperations ?? null,
   }).notes;
 
 /** Une facture dont les totaux sortent de la règle commune, comme `donneesFacture`. */
@@ -226,7 +228,7 @@ await ok("la phrase imprimée reste celle d'avant, au caractère près", () => {
   // Une facture émise est archivée, mais son exemplaire acquitté se refait sur
   // ce texte : il doit dire ce que disait l'original (26 décembre 2026).
   const phrase = (acheteur: "entreprise" | "public" | "particulier", autoliquidation = false, franchise = false) =>
-    mentionDeLaFacture({ acheteur, autoliquidation, franchise, dateEmission: "2026-11-04", tvaSurLesDebits: false }).phrase;
+    mentionDeLaFacture({ acheteur, autoliquidation, franchise, dateEmission: "2026-11-04", tvaSurLesDebits: false, categorie: "prestations" }).phrase;
   assert.equal(
     phrase("entreprise"),
     "En cas de retard de paiement, une pénalité au taux de trois fois le taux d'intérêt légal est exigible, " +
@@ -258,9 +260,9 @@ await ok("le cadre de facturation dit ce qu'il facture : S1, B1, M1 (BT-23)", ()
   assert.equal(cadre("les_deux"), "M1");
 });
 
-await ok("l'option pour les débits s'écrit au papier et en note, seulement quand la TVA est facturée", () => {
-  const m = (tvaSurLesDebits: boolean, autoliquidation = false, franchise = false) =>
-    mentionDeLaFacture({ acheteur: "entreprise", autoliquidation, franchise, dateEmission: "2026-11-04", tvaSurLesDebits });
+await ok("l'option pour les débits s'écrit au papier et en note, seulement sur des prestations qui portent de la TVA", () => {
+  const m = (tvaSurLesDebits: boolean, autoliquidation = false, franchise = false, categorie: CeQueLOnFacture = "prestations") =>
+    mentionDeLaFacture({ acheteur: "entreprise", autoliquidation, franchise, dateEmission: "2026-11-04", tvaSurLesDebits, categorie });
   const debits = "Option pour le paiement de la taxe d'après les débits.";
   assert.ok(m(true).phrase.endsWith(` ${debits}`), m(true).phrase);
   assert.ok(m(true).notes.some((n) => n.texte === debits && n.code === null));
@@ -268,6 +270,11 @@ await ok("l'option pour les débits s'écrit au papier et en note, seulement qua
   // Sans TVA facturée, l'option n'a rien à dire.
   assert.ok(!m(true, true).phrase.includes(debits));
   assert.ok(!m(true, false, true).phrase.includes(debits));
+  // L'option ne vaut que pour des prestations (CGI, art. 269, 2-c) : une
+  // vente de biens seule n'en dit rien, une facture des deux la porte.
+  assert.ok(!m(true, false, false, "biens").phrase.includes(debits));
+  assert.ok(!m(true, false, false, "biens").notes.some((n) => n.texte === debits));
+  assert.ok(m(true, false, false, "les_deux").phrase.endsWith(` ${debits}`));
 });
 
 await ok("pénalités, 40 € et escompte partent chacun dans sa note codée (BR-FR-05)", () => {
@@ -282,7 +289,7 @@ await ok("pénalités, 40 € et escompte partent chacun dans sa note codée (BR
   }
   assert.match(xml, /<ram:Content>En cas de retard de paiement, une indemnité forfaitaire pour frais de recouvrement de 40 € est due\.<\/ram:Content><ram:SubjectCode>PMT<\/ram:SubjectCode>/);
   // Un particulier ne doit pas les 40 € : la note n'existe pas pour lui.
-  const particulier = mentionDeLaFacture({ acheteur: "particulier", autoliquidation: false, franchise: false, dateEmission: "2026-11-04", tvaSurLesDebits: false });
+  const particulier = mentionDeLaFacture({ acheteur: "particulier", autoliquidation: false, franchise: false, dateEmission: "2026-11-04", tvaSurLesDebits: false, categorie: "prestations" });
   assert.deepEqual(particulier.notes.map((n) => n.code), ["PMD", "AAB"]);
 });
 

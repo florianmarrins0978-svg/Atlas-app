@@ -16,10 +16,11 @@ import { serre, texteDuPdf } from "./_simulation-du-dossier";
  *   2. « Compléter » mène à Mon entreprise ; il y touche « Les deux », puis
  *      « Le mois où j'envoie la facture » (l'option pour les débits) ;
  *   3. sur la facture, la carte « Cette facture » paraît, « Prestations »
- *      d'office (son choix A) ; il touche « Vente » ;
+ *      d'office (son choix A) ; il touche « Les deux » ;
  *   4. « Envoyer en PDF » : la facture part, son papier porte « Opérations :
- *      Livraisons de biens » et la mention des débits (le papier proposé), et
- *      la ligne garde ce qui était vrai ce jour-là ;
+ *      Livraisons de biens et prestations de services », la plus longue, et
+ *      la mention des débits, que porte une facture où il y a des prestations
+ *      (le papier proposé) ; la ligne garde ce qui était vrai ce jour-là ;
  *   5. la facture partie n'offre plus la carte.
  *
  * Le réglage et l'option du compte de démonstration sont rendus à la fin,
@@ -123,14 +124,14 @@ async function main() {
       assert.equal((await enBase(async () => (await lireEntreprise())?.exigibilite, "debits")), "debits");
     });
 
-    await cas("la carte « Cette facture » paraît, « Prestations » d'office ; il touche « Vente »", async () => {
+    await cas("la carte « Cette facture » paraît, « Prestations » d'office ; il touche « Les deux »", async () => {
       await page.goto(`${BASE}/chantiers/${chantierId}/facture`, { waitUntil: "networkidle" });
       const carte = page.locator('[data-atlas="cette-facture"]');
       await carte.waitFor({ timeout: 30_000 });
       assert.equal(await page.locator('[data-atlas="cette-facture-prestations"]').getAttribute("aria-pressed"), "true");
-      await page.locator('[data-atlas="cette-facture-biens"]').click();
-      assert.equal((await enBase(async () => (await lireFacture())?.categorie ?? null, "biens")), "biens");
-      assert.equal(await page.locator('[data-atlas="cette-facture-biens"]').getAttribute("aria-pressed"), "true");
+      await page.locator('[data-atlas="cette-facture-les-deux"]').click();
+      assert.equal((await enBase(async () => (await lireFacture())?.categorie ?? null, "les_deux")), "les_deux");
+      assert.equal(await page.locator('[data-atlas="cette-facture-les-deux"]').getAttribute("aria-pressed"), "true");
     });
 
     let texte = "";
@@ -142,15 +143,15 @@ async function main() {
       const lue = await lireFacture();
       assert.deepEqual(
         { statut: lue?.statut, categorie: lue?.categorie, reglage: lue?.reglage, debits: lue?.debits },
-        { statut: "emise", categorie: "biens", reglage: "les_deux", debits: true }
+        { statut: "emise", categorie: "les_deux", reglage: "les_deux", debits: true }
       );
     });
 
-    await cas("le papier porte « Opérations : Livraisons de biens » et la mention des débits", async () => {
+    await cas("le papier porte « Opérations : Livraisons de biens et prestations de services » et la mention des débits", async () => {
       assert.ok(texte, "pas de PDF à lire");
       assert.ok(texte.includes(serre("Opérations")), "pas de ligne « Opérations »");
-      assert.ok(texte.includes(serre("Livraisons de biens")), "la catégorie n'est pas imprimée");
-      assert.ok(!texte.includes(serre("Prestations de services")), "la catégorie d'office est imprimée malgré « Vente »");
+      assert.ok(texte.includes(serre("Livraisons de biens et prestations de services")), "la catégorie n'est pas imprimée en entier");
+      assert.ok(!texte.includes(serre("Prestations de services")), "la catégorie d'office est imprimée malgré « Les deux »");
       assert.ok(texte.includes(serre(DEBITS)), "la mention des débits n'est pas imprimée");
     });
 

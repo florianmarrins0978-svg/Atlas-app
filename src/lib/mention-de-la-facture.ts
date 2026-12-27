@@ -1,6 +1,7 @@
 import { MENTION_AUTOLIQUIDATION } from "./autoliquidation";
 import { mentionFranchise } from "./franchise-tva";
 import type { CategorieClient } from "./civilite";
+import type { CeQueLOnFacture } from "./cadre-de-facturation";
 
 /**
  * LA MENTION DU BAS DE LA FACTURE, en une phrase pour le papier et en notes
@@ -43,7 +44,33 @@ const ESCOMPTE = "Pas d'escompte pour paiement anticipé.";
  * L'option pour la TVA sur les débits, mention de chaque facture de qui l'a
  * prise (CGI, ann. II, art. 242 nonies A, I-11° bis), mot pour mot.
  */
-export const MENTION_DEBITS = "Option pour le paiement de la taxe d'après les débits.";
+const MENTION_DEBITS = "Option pour le paiement de la taxe d'après les débits.";
+
+/**
+ * LES MENTIONS DE TVA D'UNE PIÈCE : la facture, et l'avoir qui la corrige, qui
+ * porte les mentions de sa facture (CGI, art. 289, I-5).
+ *
+ * L'autoliquidation passe AVANT la franchise : à 0 % sur une facture d'avant
+ * 0039 (régime nul), la franchise se lirait aussi, et la pièce porterait deux
+ * mentions qui se contredisent. **L'option pour les débits ne vaut que pour des
+ * prestations** (CGI, art. 269, 2-c ; « Lorsque le prestataire a opté »,
+ * 242 nonies A, I-11° bis) : ni sur une vente de biens seule, dont la TVA est
+ * due à la livraison, ni sur une pièce sans TVA, où l'artisan n'en reverse
+ * aucune.
+ */
+export function mentionsDeTva(p: {
+  autoliquidation: boolean;
+  franchise: boolean;
+  /** `AAAA-MM-JJ` : la phrase de la franchise change au 1er janvier 2027. */
+  dateEmission: string;
+  /** Figée sur la facture à son émission (migration 0262). */
+  tvaSurLesDebits: boolean;
+  categorie: CeQueLOnFacture | null;
+}): string[] {
+  const tva = p.autoliquidation ? MENTION_AUTOLIQUIDATION : p.franchise ? mentionFranchise(p.dateEmission) : null;
+  if (tva) return [tva];
+  return p.tvaSurLesDebits && p.categorie !== "biens" ? [MENTION_DEBITS] : [];
+}
 
 /**
  * La phrase du retard, celle de la facture et du rappel du devis : les 40 € à
@@ -65,28 +92,13 @@ export function mentionDeLaFacture(p: {
    * D441-5), et un acheteur public a son propre taux (`PENALITE_PUBLIQUE`).
    */
   acheteur: CategorieClient;
-  autoliquidation: boolean;
-  franchise: boolean;
-  /** `AAAA-MM-JJ` : la phrase de la franchise change au 1er janvier 2027. */
-  dateEmission: string;
-  /**
-   * L'option pour les débits, figée sur la facture à son émission. Elle ne
-   * s'imprime que sur une facture qui porte de la TVA : en franchise ou en
-   * autoliquidation, l'artisan n'en reverse aucune.
-   */
-  tvaSurLesDebits: boolean;
-}): MentionDeLaFacture {
+} & Parameters<typeof mentionsDeTva>[0]): MentionDeLaFacture {
   const retard = phraseDuRetard(p.acheteur);
   const notes: NoteDeFacture[] = [{ code: "PMD", texte: `${SI_RETARD}, ${penaliteDe(p.acheteur)}.` }];
   if (p.acheteur !== "particulier") notes.push({ code: "PMT", texte: `${SI_RETARD}, une ${INDEMNITE} est due.` });
   notes.push({ code: "AAB", texte: ESCOMPTE });
 
-  // L'autoliquidation passe AVANT la franchise : à 0 % sur une facture
-  // d'avant 0039 (régime nul), la franchise se lirait aussi, et la pièce
-  // porterait deux mentions qui se contredisent.
-  const tva = p.autoliquidation ? MENTION_AUTOLIQUIDATION : p.franchise ? mentionFranchise(p.dateEmission) : null;
-  if (tva) notes.push({ code: null, texte: tva });
-  const debits = p.tvaSurLesDebits && !tva ? MENTION_DEBITS : null;
-  if (debits) notes.push({ code: null, texte: debits });
-  return { phrase: [retard, ESCOMPTE, tva, debits].filter(Boolean).join(" "), notes };
+  const tva = mentionsDeTva(p);
+  for (const texte of tva) notes.push({ code: null, texte });
+  return { phrase: [retard, ESCOMPTE, ...tva].join(" "), notes };
 }

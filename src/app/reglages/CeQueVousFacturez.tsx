@@ -37,6 +37,11 @@ export default function CeQueVousFacturez({ initial }: { initial: CeQueLOnFactur
         setChoisi(avant);
         setRefus(r.raison);
       }
+    } catch {
+      // L'appel n'a pas abouti (réseau, droits) : la rangée revient à ce qui
+      // est enregistré, comme `ExigibiliteTva`, et il le lit.
+      setChoisi(avant);
+      setRefus("Le changement n'a pas pu être enregistré. Réessayez.");
     } finally {
       setEnCours(false);
     }

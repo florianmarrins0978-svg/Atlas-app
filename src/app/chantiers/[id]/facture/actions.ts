@@ -847,10 +847,6 @@ export async function majAutoliquidationFactureAction(
   }
 }
 
-/**
- * La case « Services à la personne » de la facture (migration 0178), tant
- * qu'elle est un brouillon. Le refus revient en valeur, jamais en exception.
- */
 /** « Cette facture » (son choix A du 27 décembre 2026). Un refus revient en valeur, avec sa phrase. */
 export async function majCategorieDeLaFactureAction(
   factureId: string,
@@ -871,6 +867,10 @@ export async function majCategorieDeLaFactureAction(
   }
 }
 
+/**
+ * La case « Services à la personne » de la facture (migration 0178), tant
+ * qu'elle est un brouillon. Le refus revient en valeur, jamais en exception.
+ */
 export async function majServicesALaPersonneFactureAction(
   factureId: string,
   coche: boolean

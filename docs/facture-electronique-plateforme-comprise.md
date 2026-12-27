@@ -158,7 +158,8 @@ client**, à côté du sien ; 7° bis l'adresse de livraison des biens si elle
 diffère de celle du client ; 11° bis, s'il a opté pour la TVA sur les débits,
 la mention *« Option pour le paiement de la taxe d'après les débits »*. Cause
 connaît l'option (`src/app/reglages/ExigibiliteTva.tsx`) ; elle l'imprime depuis
-le 27 décembre, quand la facture porte de la TVA (`MENTION_DEBITS`). Elle
+le 27 décembre, quand la facture porte de la TVA et des prestations : l'option
+ne vaut pas pour une vente de biens (`mentionsDeTva`). Elle
 n'arrête pas encore une facture d'entreprise sans SIREN du client : sa date
 (aujourd'hui ou le 1er septembre 2027) et le cas d'une entreprise à l'étranger
 attendent sa réponse. Elle imprime le

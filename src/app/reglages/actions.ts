@@ -351,6 +351,25 @@ export async function mettreAJourPeriodiciteTvaAction(periodiciteTva: "mensuelle
 }
 
 /**
+ * « Vous facturez » (sa planche du 27 décembre 2026). Un refus revient en
+ * valeur, avec sa phrase : le message d'une exception levée ici ne lui
+ * arriverait jamais (`HANDOVER.md`, piège 0 ter).
+ */
+export async function reglerCeQueVousFacturezAction(valeur: unknown): Promise<{ ok: true } | { ok: false; raison: string }> {
+  const ctx = await getCurrentCtx();
+  await exigerProprietaire(ctx, "dire ce que vous facturez");
+  if (!estCeQueLOnFacture(valeur)) return { ok: false, raison: "Ce choix ne se lit pas." };
+  try {
+    await reglerCeQueVousFacturez(ctx, valeur);
+  } catch (err) {
+    logger.error("Ce que vous facturez non enregistré", { erreur: err instanceof Error ? err.message : String(err) });
+    return { ok: false, raison: "Le changement n'a pas pu être enregistré. Réessayez." };
+  }
+  declarerLEcriture();
+  return { ok: true };
+}
+
+/**
  * Changer le moment où la TVA devient exigible — encaissements ou débits.
  *
  * **Arrivée ici le 12 septembre 2026, avec son écran.** Elle vivait dans
@@ -362,20 +381,6 @@ export async function mettreAJourPeriodiciteTvaAction(periodiciteTva: "mensuelle
  * choix décide de ce qui part à l'administration pour toute l'entreprise, et il
  * se déclare aux impôts. Un salarié n'a aucune raison d'y toucher.
  */
-/**
- * « Vous facturez » (sa planche du 27 décembre 2026). Un refus revient en
- * valeur, avec sa phrase : le message d'une exception levée ici ne lui
- * arriverait jamais (`HANDOVER.md`, piège 0 ter).
- */
-export async function reglerCeQueVousFacturezAction(valeur: unknown): Promise<{ ok: true } | { ok: false; raison: string }> {
-  const ctx = await getCurrentCtx();
-  await exigerProprietaire(ctx, "dire ce que vous facturez");
-  if (!estCeQueLOnFacture(valeur)) return { ok: false, raison: "Ce choix ne se lit pas." };
-  await reglerCeQueVousFacturez(ctx, valeur);
-  declarerLEcriture();
-  return { ok: true };
-}
-
 export async function reglerExigibiliteAction(regime: Exigibilite): Promise<void> {
   const ctx = await getCurrentCtx();
   await exigerProprietaire(ctx, "changer le moment où votre TVA devient exigible");

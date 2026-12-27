@@ -11,12 +11,16 @@ import {
   creerFactureSansDevis,
   emettreFacture,
   genererPdfFacturePourApercu,
+  majAutoliquidationFacture,
   majCategorieDeLaFacture,
   majLigneDeFacture,
   manquesDeLaFactureAEmettre,
 } from "../src/server/repositories/factures";
 import { faireLaFactureDAcompte, pdfDeLaFactureDAcompte } from "../src/server/repositories/factures-d-acompte";
+import { avoirsDeLaFacture, faireUnAvoir, pdfDeLAvoir } from "../src/server/repositories/avoirs";
 import { reglerExigibilite } from "../src/server/repositories/paiements-facture";
+import { envoyerALUrssafAction } from "../src/app/chantiers/[id]/facture/actions";
+import { reglerCeQueVousFacturezAction } from "../src/app/reglages/actions";
 import { nettoyerBase } from "./_test-db";
 import { texteDuPdf } from "./_lecteur-pdf-protege";
 import { mettreEnRegle } from "./_entreprise-en-regle";
@@ -108,6 +112,21 @@ async function main() {
     assert.deepEqual(await manquesDeLaFactureAEmettre(ctx, facture.id), []);
   });
 
+  await test("par les portes de l'écran : un choix illisible refusé avec sa phrase, l'envoi à l'Urssaf arrêté sans réponse", async () => {
+    const ctx = await contexte("portes");
+    process.env.AUTH_TEST_UTILISATEUR_ID = ctx.utilisateurId;
+    await sansReponse(ctx);
+    const facture = await brouillon(ctx);
+    const urssaf = await envoyerALUrssafAction(facture.id);
+    assert.equal(urssaf.succes, false, "l'envoi à l'Urssaf est parti sans ce qu'il facture");
+    assert.deepEqual(!urssaf.succes && urssaf.manques?.map((m) => m.cle), ["ce-que-vous-facturez"]);
+    assert.equal((await ligne(ctx, facture.id))?.statut, "brouillon");
+
+    assert.deepEqual(await reglerCeQueVousFacturezAction("services"), { ok: false, raison: "Ce choix ne se lit pas." });
+    assert.deepEqual(await reglerCeQueVousFacturezAction("biens"), { ok: true });
+    assert.deepEqual(await manquesDeLaFactureAEmettre(ctx, facture.id), []);
+  });
+
   await test("sans réglage, le papier n'écrit aucune catégorie (le témoin)", async () => {
     const ctx = await contexte("temoin");
     await sansReponse(ctx);
@@ -174,6 +193,50 @@ async function main() {
     const r = await majCategorieDeLaFacture(voisin, facture.id, "biens");
     assert.equal(r.ok, false);
     assert.equal((await ligne(ctx, facture.id))?.categorie, null);
+  });
+
+  console.log("\n=== L'avoir, qui porte les mentions de sa facture (CGI, art. 289, I-5) ===\n");
+
+  const papierDeLAvoir = async (ctx: Ctx, factureId: string) => {
+    const r = await faireUnAvoir(ctx, factureId, { portee: null, montantTtc: "60", motif: "Geste commercial" });
+    assert.ok(r.ok, r.ok ? "" : r.refus);
+    const [a] = await avoirsDeLaFacture(ctx, factureId);
+    const pdf = await pdfDeLAvoir(ctx, a!.id);
+    assert.ok(pdf, "le papier de l'avoir ne se relit pas");
+    return texteDuPdf(pdf.pdf).replace(/\s+/g, " ");
+  };
+
+  await test("l'avoir d'une vente de biens le dit, sans l'option pour les débits, qui ne vaut que pour des prestations", async () => {
+    const ctx = await contexte("avoir-biens");
+    await entreprisesRepo.reglerCeQueVousFacturez(ctx, "biens");
+    await reglerExigibilite(ctx, "debits");
+    const facture = await brouillon(ctx);
+    const deLaFacture = await papier(ctx, facture.id);
+    assert.ok(deLaFacture.includes("Opérations Livraisons de biens"));
+    assert.ok(!deLaFacture.includes(DEBITS), "la facture d'une vente de biens porte l'option pour les débits");
+    await emettreFacture(ctx, facture.id);
+    const texte = await papierDeLAvoir(ctx, facture.id);
+    assert.match(texte, /Rectifie la facture n° \S+ du \S+, livraisons de biens\./);
+    assert.ok(!texte.includes("prestation de services"), "l'avoir dit encore « prestation de services » en dur");
+    assert.ok(!texte.includes(DEBITS));
+  });
+
+  await test("l'avoir de prestations sur les débits porte l'option, celui d'une sous-traitance la mention de l'autoliquidation", async () => {
+    const ctx = await contexte("avoir-prestations");
+    await reglerExigibilite(ctx, "debits");
+    const facture = await brouillon(ctx);
+    await emettreFacture(ctx, facture.id);
+    const texte = await papierDeLAvoir(ctx, facture.id);
+    assert.match(texte, /Rectifie la facture n° \S+ du \S+, prestations de services\./);
+    assert.ok(texte.includes(DEBITS), "l'avoir a perdu l'option de sa facture");
+
+    const sousTraitance = await brouillon(ctx);
+    const on = await majAutoliquidationFacture(ctx, sousTraitance.id, true);
+    assert.ok(on.ok, on.ok ? "" : on.raison);
+    await emettreFacture(ctx, sousTraitance.id);
+    const texteSt = await papierDeLAvoir(ctx, sousTraitance.id);
+    assert.ok(texteSt.includes("Autoliquidation : TVA due par le preneur"), "l'avoir d'une sous-traitance n'a pas la mention de sa facture");
+    assert.ok(!texteSt.includes(DEBITS), "une pièce sans TVA porte l'option pour les débits");
   });
 
   console.log("\n=== La facture d'acompte, qui est une facture ===\n");

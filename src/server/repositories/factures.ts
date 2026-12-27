@@ -2008,17 +2008,6 @@ export async function majAutoliquidationFacture(
 }
 
 /**
- * LA CASE « SERVICES À LA PERSONNE » DE LA FACTURE (migration 0178).
- *
- * Reprise du devis, elle **se change encore tant que la facture est un
- * brouillon**, comme le reste de la facture (sa planche du 8 novembre 2026 :
- * décochée, la facture redevient normale) ; arrêtée, elle ne bouge plus
- * (`factureEncoreEnBrouillon`, et `trg_facture_immuable` derrière lui).
- *
- * Cochée seulement si elle existe : une entreprise déclarée et le client
- * PORTÉ par la facture, particulier (`laCaseExiste`, la règle de l'écran).
- */
-/**
  * « Cette facture » (son choix A du 27 décembre 2026) : chez qui fait les
  * deux, ce que la facture porte. Elle se change tant qu'elle est un
  * brouillon ; l'action a déjà lu la valeur.
@@ -2036,6 +2025,17 @@ export async function majCategorieDeLaFacture(
   });
 }
 
+/**
+ * LA CASE « SERVICES À LA PERSONNE » DE LA FACTURE (migration 0178).
+ *
+ * Reprise du devis, elle **se change encore tant que la facture est un
+ * brouillon**, comme le reste de la facture (sa planche du 8 novembre 2026 :
+ * décochée, la facture redevient normale) ; arrêtée, elle ne bouge plus
+ * (`factureEncoreEnBrouillon`, et `trg_facture_immuable` derrière lui).
+ *
+ * Cochée seulement si elle existe : une entreprise déclarée et le client
+ * PORTÉ par la facture, particulier (`laCaseExiste`, la règle de l'écran).
+ */
 export async function majServicesALaPersonneFacture(
   ctx: Ctx,
   factureId: string,

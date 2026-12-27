@@ -212,7 +212,7 @@ Pas jouée. Niveau 3 (`npm run verifier:avant-livraison`) : elle attend son « o
 
 | Point | Qui le tranche |
 |---|---|
-| Le cadre de facturation (BT-23) : la planche du réglage « prestations, ventes de biens, les deux », et chez qui répond « les deux », la question sur chaque facture (travaux par défaut) | lui, sur la planche |
+| ~~Le cadre de facturation (BT-23) : la planche du réglage « prestations, ventes de biens, les deux », et chez qui répond « les deux », la question sur chaque facture (travaux par défaut)~~ | codé le 27 décembre 2026, sur ses choix de la planche : `docs/lot-ce-que-vous-facturez.md` |
 | Les autres mentions neuves du même article, à émettre au 1er septembre 2027 : SIREN du client exigé, « Option pour le paiement de la taxe d'après les débits », adresse de livraison | la session, avec le lot du cadre de facturation ; lui sur la planche |
 | Plantes fournies et plantées : 10 ou 20 % | son comptable (`docs/check-up-legal-documents.md`) |
 | L'adresse du client (BT-49) devant un vrai annuaire : ce que rend celui de Super PDP pour Tricatel, et pour un SIREN inconnu (liste vide, ou 404) | le lot de la liaison Super PDP par bouton OAuth, planche d'abord, sur son bac à sable |

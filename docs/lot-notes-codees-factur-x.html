@@ -261,7 +261,7 @@
 </tr>
 <tr>
 <td>suites navigateur atteintes</td>
-<td><code>grep -lE "/facture\b|/facture/|factureNeuve|telecharger-facture|facture-x" scripts/test-<em>e2e</em>.ts</code></td>
+<td><code>grep -lE "/facture\b|/facture/|factureNeuve|telecharger-facture|facture-x" scripts/test-*e2e*.ts</code></td>
 <td>35</td>
 </tr>
 <tr>
@@ -399,7 +399,7 @@
 <td><strong>corrigé pour la mairie</strong> : <code>src/lib/conditions-documents.ts:268</code> ; <code>npx tsx scripts/test-documents-en-regle.ts</code> : 38 verts. <strong>À lui pour les mots</strong> d'une entreprise et d'un particulier, <code>TODO.md</code></td>
 </tr>
 <tr>
-<td>un appelant sans suite : <code>grep -ln 'pénalit|40 €|escompte' scripts/<em>acompte</em></code> (rien)</td>
+<td>un appelant sans suite : <code>grep -ln 'pénalit|40 €|escompte' scripts/*acompte*</code> (rien)</td>
 <td>la facture d'acompte, et un test qui ne passe pas par le PDF</td>
 <td><strong>corrigé</strong> : <code>scripts/test-identite-entreprise.ts:179</code> compose la facture et la facture d'acompte d'une mairie et lit leur pied ; base montée : 10 verts</td>
 </tr>
@@ -590,8 +590,8 @@
 <th>Qui le tranche</th>
 </tr></thead><tbody>
 <tr>
-<td>Le cadre de facturation (BT-23) : la planche du réglage « prestations, ventes de biens, les deux », et chez qui répond « les deux », la question sur chaque facture (travaux par défaut)</td>
-<td>lui, sur la planche</td>
+<td>~~Le cadre de facturation (BT-23) : la planche du réglage « prestations, ventes de biens, les deux », et chez qui répond « les deux », la question sur chaque facture (travaux par défaut)~~</td>
+<td>codé le 27 décembre 2026, sur ses choix de la planche : <code>docs/lot-ce-que-vous-facturez.md</code></td>
 </tr>
 <tr>
 <td>Les autres mentions neuves du même article, à émettre au 1er septembre 2027 : SIREN du client exigé, « Option pour le paiement de la taxe d'après les débits », adresse de livraison</td>

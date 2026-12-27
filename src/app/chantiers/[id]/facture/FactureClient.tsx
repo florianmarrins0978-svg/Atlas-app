@@ -394,10 +394,16 @@ export default function FactureClient({
     const avant = categorie;
     setCategorie(v);
     setRefusCategorie(null);
-    const r = await majCategorieDeLaFactureAction(initialFacture.id, v);
-    if (!r.succes) {
+    try {
+      const r = await majCategorieDeLaFactureAction(initialFacture.id, v);
+      if (!r.succes) {
+        setCategorie(avant);
+        setRefusCategorie(r.erreur);
+      }
+    } catch {
+      // L'appel n'a pas abouti : le choix enregistré revient, et il le lit.
       setCategorie(avant);
-      setRefusCategorie(r.erreur);
+      setRefusCategorie("Le changement n'a pas pu être enregistré. Réessayez.");
     }
   }
 

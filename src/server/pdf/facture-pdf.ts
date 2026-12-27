@@ -92,6 +92,7 @@ export function mentionLegaleFacture(data: FacturePdfData): MentionDeLaFacture {
     franchise: enFranchise(data),
     dateEmission: data.dateEmission,
     tvaSurLesDebits: data.tvaSurLesDebits === true,
+    categorie: data.categorieOperations ?? null,
   });
 }
 
