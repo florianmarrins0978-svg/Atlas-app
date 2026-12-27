@@ -194,7 +194,7 @@
 <td><code>fiches_securite.carte_signee</code> (0262), gardée par <code>laCarteDeLaFicheSignee</code></td>
 <td><code>grep -rnw arretDeLaSignature src</code> : la carte et le chantier passent par la même règle</td>
 <td><code>grep -rlw laCarteDeLaFicheSignee src scripts</code> : 4 ; <code>grep -rlw signerLaFiche src scripts appli</code> : 7</td>
-<td><code>npx tsx scripts/test-fiche-securite-croquis-db.ts</code> (l'IGN changé ou muet, la RLS, « Modifier », la fiche d'avant, deux impressions à la fois, le code d'avant), <code>npx tsx scripts/test-migration-0262-base-habitee.ts</code> (3), l'e2e de la fiche (21). Les vraies tuiles de l'IGN : <strong>pas vérifiable ICI</strong> (<code>data.geopf.fr</code> refusé par le réseau de cette session)</td>
+<td><code>npx tsx scripts/test-fiche-securite-croquis-db.ts</code> (l'IGN changé ou muet, la RLS, « Modifier », la fiche d'avant, deux impressions à la fois, le code d'avant), <code>npx tsx scripts/test-migration-0262-base-habitee.ts</code> (3), l'e2e de la fiche (21). Les vraies tuiles de l'IGN, une fois <code>data.geopf.fr</code> ouvert au réseau de la session : <code>carteDuPointImprimee</code> sur Nantes, Paris et Lyon rend trois cartes entières de 640 × 250 (0,4 à 1,4 s), celle de Nantes regardée</td>
 </tr>
 <tr>
 <td><code>arretDeLaSignature</code>, sortie de <code>ceQueDitLaFiche</code></td>
@@ -333,7 +333,7 @@
 <tr>
 <td>ce qu'elle n'a pas pu vérifier</td>
 <td>la date de signature lue à la milliseconde face à <code>date_trunc('milliseconds')</code> ; les vraies tuiles de l'IGN ; le bouchon de la démo (<code>appli/scripts/demo-outils/bouchons/fiches.ts:200</code>) qui rend un retour sans les champs neufs ; les numéros de migration des autres branches</td>
-<td>la milliseconde : <strong>vérifiée</strong>, le pilote coupe les microsecondes (<code>postgres-date</code> : <code>03.456789</code> rend <code>03.456Z</code>, <code>03.9999</code> rend <code>03.999Z</code>), ce que la garde compare ; les tuiles : <strong>pas vérifiable ICI</strong> (<code>data.geopf.fr</code> refusé par le réseau de cette session), la composition est éprouvée sur des tuiles faites par <code>sharp</code> ; le bouchon : <strong>laissé</strong>, la démo ne fait pas de PDF et son écran ne lit que le nom de l'entreprise ; les numéros : <strong>vérifiés</strong> après <code>git fetch origin</code>, 0262 à 0265 libres partout (le plus haut ailleurs : 0261, <code>epic-clarke-zot062</code>)</td>
+<td>la milliseconde : <strong>vérifiée</strong>, le pilote coupe les microsecondes (<code>postgres-date</code> : <code>03.456789</code> rend <code>03.456Z</code>, <code>03.9999</code> rend <code>03.999Z</code>), ce que la garde compare ; les tuiles : <strong>vérifiées</strong> une fois <code>data.geopf.fr</code> ouvert au réseau de la session (<code>carteDuPointImprimee</code> sur Nantes, Paris et Lyon : trois cartes entières de 640 × 250, celle de Nantes regardée ; dans cette session, le <code>fetch</code> de Node ne passe par le proxy qu'avec <code>NODE_USE_ENV_PROXY=1</code>, un réglage propre à cette session) ; le bouchon : <strong>laissé</strong>, la démo ne fait pas de PDF et son écran ne lit que le nom de l'entreprise ; les numéros : <strong>vérifiés</strong> après <code>git fetch origin</code>, 0262 à 0265 libres partout (le plus haut ailleurs : 0261, <code>epic-clarke-zot062</code>)</td>
 </tr>
 </tbody></table></div>
 <h2 id="ce-que-la-correction-a-supprimé">Ce que la correction a supprimé</h2>
@@ -374,10 +374,6 @@
 <tr>
 <td>les trois contractions (0262, 0263, 0264), dans <code>TODO.md</code></td>
 <td>une session, quand ces migrations tournent sur ton espace</td>
-</tr>
-<tr>
-<td>les vraies tuiles de l'IGN</td>
-<td>à jouer sur ton espace, ou ici si le réseau de la session autorise <code>data.geopf.fr</code></td>
 </tr>
 <tr>
 <td>le fond de croquis remplacé, et « Arbre 3 » sans troisième arbre (<code>TODO.md</code>)</td>
