@@ -197,7 +197,7 @@
 </tr>
 <tr>
 <td>Les copies mises en commun dans les suites</td>
-<td><code>grep -ln "empreinteDuCode(" scripts/<em>.ts</code> et <code>grep -ln "session_replication_role = replica" scripts/</em>.ts</code></td>
+<td><code>grep -ln "empreinteDuCode(" scripts/*.ts</code> et <code>grep -ln "session_replication_role = replica" scripts/*.ts</code></td>
 <td>3 copies du code de la comptable et 1 de l'effacement, mises en commun ; les deux autres <code>session_replication_role</code> vieillissent une facture, une autre chose</td>
 </tr>
 </tbody></table></div>
@@ -356,7 +356,7 @@
 <td><strong>Corrigé</strong> : <code>venteDeLaLigne</code> ne rend la vente que si aucune justification ne passe avant, comme son mot (<code>motDeLaPiece</code>) ; <code>lignes-a-verifier.ts</code> l'appelle sans condition à elle ; <code>test-acces-comptable.ts</code> (une ligne au motif n'ouvre pas sa facture)</td>
 </tr>
 <tr>
-<td>Les écrans : <code>git diff HEAD --stat -- 'scripts/<em>e2e</em>'</code></td>
+<td>Les écrans : <code>git diff HEAD --stat -- 'scripts/*e2e*'</code></td>
 <td>11. Les nouvelles ouvertures ni jouées au navigateur ni regardées</td>
 <td><strong>Joué et regardé</strong> : <code>test-factures-d-acompte-chez-la-comptable-e2e.ts</code> (espace et écran de vérification d'un dossier arrêté, PDF 200), <code>test-tva-virement-de-la-banque-e2e.ts</code> (son relevé, PDF 200) ; captures <code>/tmp/atlas-vu/facture-d-acompte-a-l-origine.png</code> et <code>releve-ouvre-la-facture.png</code> regardées</td>
 </tr>

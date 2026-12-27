@@ -272,7 +272,7 @@
 <tr>
 <td>les fichiers compilés hors d'<code>appli/</code>, <code>git ls-files</code> des <code>.ts</code> à la racine</td>
 <td><code>instrumentation.ts</code>, <code>sentry.server.config.ts</code> au niveau 1</td>
-<td><strong>corrigé</strong> : la règle vaut pour tout fichier compilé ; l'<code>include</code> de <code>tsconfig.json</code> (<code>*<em>/</em>.ts</code>, <code>*<em>/</em>.tsx</code>, <code>*<em>/</em>.mts</code>, <code>.cts</code> exclu) relu, la règle s'y aligne</td>
+<td><strong>corrigé</strong> : la règle vaut pour tout fichier compilé ; l'<code>include</code> de <code>tsconfig.json</code> (<code>**/*.ts</code>, <code>**/*.tsx</code>, <code>**/*.mts</code>, <code>.cts</code> exclu) relu, la règle s'y aligne</td>
 </tr>
 <tr>
 <td>les commentaires de contournement, <code>git grep -n "c'est ainsi que le calcul du niveau sait" -- scripts</code></td>

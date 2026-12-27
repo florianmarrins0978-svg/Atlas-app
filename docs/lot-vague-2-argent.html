@@ -616,7 +616,7 @@
 <td>inscrits au cas 5, lu : <code>docs/doublons-et-rustines.md:98</code></td>
 </tr>
 <tr>
-<td>skill, trouvailles 1 à 4 : le même défaut ailleurs (<code>git grep -nE 'replace\\(/\\[\\^\\\\d' -- src</code>, <code>git grep -nE "Number\\([^)]<em>\\)\\.toFixed\\(2\\)" -- src</code>, <code>git grep -nF '.replace("€", "")' -- src</code>, <code>git grep -nE "\\.times\\(.</em>(taux|Tva)" -- src/server src/lib</code>)</td>
+<td>skill, trouvailles 1 à 4 : le même défaut ailleurs (<code>git grep -nE 'replace\\(/\\[\\^\\\\d' -- src</code>, <code>git grep -nE "Number\\([^)]*\\)\\.toFixed\\(2\\)" -- src</code>, <code>git grep -nF '.replace("€", "")' -- src</code>, <code>git grep -nE "\\.times\\(.*(taux|Tva)" -- src/server src/lib</code>)</td>
 <td>4 : le prix du jour de la main d'œuvre, la grille de prix (et le prix appris, A8), le prix dicté, la main d'œuvre TTC de la facture</td>
 <td>les quatre vrais une fois lus, corrigés à la racine (§3 ter), lu : <code>src/components/atlas/FeuilleMainDoeuvre.tsx:155</code>, <code>src/server/repositories/grille-prix.ts:101</code>, <code>src/app/reglages/prix/GrillesPrixClient.tsx:100</code>, <code>src/server/services/apprendre-grille.ts:46</code>, <code>src/lib/prestation-structuree.ts:79</code>, <code>src/server/pdf/facture-pdf.ts:178</code>. L'exemple chiffré de la quatrième était faux : mesuré, 100,05 € à 10 % et 20 % ne diverge pas, 99,99 € à 7 % et 5,5 % si. Rouges puis verts : <code>npx tsx scripts/test-papier-devis-facture.ts</code>, <code>npx tsx scripts/test-prestation-structuree.ts</code>, <code>npx tsx scripts/test-cases-reglables-db.ts</code>, <code>npx tsx scripts/test-haie-par-essence-db.ts</code>, <code>npm run test:e2e -- --seulement "montants-tapes"</code></td>
 </tr>

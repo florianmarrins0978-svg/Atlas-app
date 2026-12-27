@@ -163,6 +163,7 @@
 <td>ce qui écrit <code>arrosage_automatique</code></td>
 <td><code>git grep -n "saReponseSurLArrosage(" -- src</code></td>
 <td>2 : <code>clients.ts:356</code>, <code>hivernage.ts</code> (<code>repondreSurLArrosage</code>)</td>
+<td><em>(Le lot de la porte, le même jour, l'a remplacée par <code>ceQueSesReponsesEcrivent</code> : <code>git grep -n "ceQueSesReponsesEcrivent(" -- src</code>, <code>docs/lot-porte-de-l-hivernage.md</code>.)</em></td>
 </tr>
 <tr>
 <td>appelants de <code>mettreAJourClient</code></td>
@@ -278,7 +279,7 @@
 <tr>
 <td><code>git grep -n 'parleDArrosage' -- '*.md'</code></td>
 <td>7. <code>ARCHITECTURE.md</code> §561 cite une fonction retirée et deux règles changées ; pas de paragraphe neuf</td>
-<td><strong>vraie</strong> : §561 annoté, §771 écrit ; <code>git grep -n 'parleDArrosage' -- ARCHITECTURE.md</code> ne rend plus rien</td>
+<td><strong>vraie</strong> : §561 annoté, §771 écrit (§772 après la fusion de <code>main</code>, qui avait pris le §771) ; <code>git grep -n 'parleDArrosage' -- ARCHITECTURE.md</code> ne rend plus rien</td>
 </tr>
 <tr>
 <td><code>git status --porcelain</code></td>
