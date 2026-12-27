@@ -2,8 +2,8 @@
 // deux fois la taille de la page : ce que le patron donnerait à l'appli.
 //
 // Et ce que la lecture y trouverait, mesuré sur la page même et non recopié à
-// la main : le cadre du logo, de la phrase, du tableau (`cadres.json`, en
-// points de la page, son coin haut gauche en 0,0).
+// la main : le cadre du logo, de chaque phrase, de chaque tableau et ses
+// colonnes (`cadres.json`, en points de la page, son coin haut gauche en 0,0).
 //
 // Usage : node appli/scripts/reprendre-son-devis/photographier.mjs <dossier>
 import { writeFileSync } from "node:fs";
@@ -13,7 +13,7 @@ import { lancer } from "../../../scripts/planche-figee/figer.mjs";
 const [SORTIE] = process.argv.slice(2);
 const nav = await lancer();
 const page = await (await nav.newContext({ viewport: { width: 595, height: 842 }, deviceScaleFactor: 2 })).newPage();
-const CHERCHES = { logo: ".logo", phrase: ".phrase", tableau: ".lignes" };
+const CHERCHES = { logo: ".logo", phrase: ".phrase", cases: ".cases", tableau: ".lignes", totaux: ".totaux" };
 const cadres = {};
 for (const nom of ["devis-en-cases", "devis-sans-cases"]) {
   await page.goto(new URL(`./${nom}.html`, import.meta.url).href);
@@ -22,11 +22,17 @@ for (const nom of ["devis-en-cases", "devis-sans-cases"]) {
   cadres[nom] = await page.evaluate((cherches) => {
     const trouves = {};
     for (const [quoi, sel] of Object.entries(cherches)) {
-      const n = document.querySelector(sel);
-      if (!n) continue;
-      // La phrase se mesure à son encre, pas à la largeur de sa boîte.
-      const r = quoi === "phrase" ? (() => { const g = document.createRange(); g.selectNodeContents(n); return g.getBoundingClientRect(); })() : n.getBoundingClientRect();
-      trouves[quoi] = [r.left, r.top, r.right, r.bottom].map((v) => Math.round(v));
+      // Chaque phrase en couleur a son cadre : « phrase », « phrase-2 »…
+      document.querySelectorAll(sel).forEach((n, i) => {
+        // La phrase se mesure à son encre, pas à la largeur de sa boîte.
+        const r = quoi === "phrase" ? (() => { const g = document.createRange(); g.selectNodeContents(n); return g.getBoundingClientRect(); })() : n.getBoundingClientRect();
+        trouves[i ? `${quoi}-${i + 1}` : quoi] = [r.left, r.top, r.right, r.bottom].map((v) => Math.round(v));
+        // Un tableau dit aussi ses colonnes : l'intitulé écrit et sa largeur.
+        if (n.tagName === "TABLE") {
+          trouves.colonnes ??= {};
+          trouves.colonnes[quoi] = [...n.rows[0].cells].map((c) => [c.textContent.trim(), Math.round(c.getBoundingClientRect().width)]);
+        }
+      });
     }
     return trouves;
   }, CHERCHES);
