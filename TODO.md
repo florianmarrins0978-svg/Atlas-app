@@ -2,6 +2,13 @@
 
 Trié le 26 décembre 2026 (`docs/lot-tri-du-todo.md`) : 410 entrées en sont sorties, 363 réglées et 47 vieux essais sans trace retirés sur son « Oui » (ses phrases qui n'étaient écrites nulle part ailleurs sont recopiées dans ce document) ; 208 autres, que le tri croit réglées mais qui portent un reste possible, sont restées, marquées « [tri du 26 décembre 2026 : réglé, sauf un reste à relire] ». Elles se relisent telles qu'elles étaient par `git show 553f026:TODO.md`, et un renvoi « `TODO.md` §… » d'un document plus ancien y trouve sa cible.
 
+## ⏳ LES PRIX D'UN FOURNISSEUR : SCANNER, IMPORTER, CHANGER, RETIRER PLUSIEURS, AUGMENTER (26 décembre 2026) : PLANCHE PUBLIÉE ; À LUI DE CHOISIR
+
+- Sa planche : `appli/soignee/prix-du-fournisseur.html`. Le détail : `docs/lot-planche-prix-du-fournisseur.md`.
+- À lui : le prix d'une étiquette, A (il tape le sien, le prix public reste en note) ou B (le prix public sans la TVA des végétaux, moins sa remise réglée sur la fiche) ; l'étiquette scannée ne garde ni photo ni devis ; « PDF » de la feuille d'import couvre aussi Excel.
+- Puis le lot de code : une ligne de prix touchée ouvre sa feuille et garde l'ancien prix barré ; « Choisir » et le retrait de plusieurs prix par `useRetraits` ; la hausse en pourcentage par la feuille du taux du devis (`FeuilleDuTaux`), au centime le plus proche ; « Scanner une étiquette » et « Importer un fichier » sous « Ajouter ce prix ». Une lecture d'étiquette par l'IA, qui ne devine aucun prix hors taxes.
+- Le lot qui l'accompagne (« Retirer » un devis reçu, la phrase qui dit pourquoi aucun prix) est codé sur la branche `claude/blissful-galileo-6y17q0`, avec son document de retour, et attend la batterie.
+
 ## ⏳ VU PENDANT LE TRI DU 26 DÉCEMBRE 2026 : HORS DE TODO.md JUSQU'ICI, À CORRIGER DANS LEUR PROPRE LOT
 
 `docs/lot-tri-du-todo.md`, « Vu en passant ».
@@ -27,6 +34,13 @@ Trié le 26 décembre 2026 (`docs/lot-tri-du-todo.md`) : 410 entrées en sont so
 | « Tout effacer » vide le croquis sans retour : contre sa règle du 24 décembre 2026 (« marche arrière à chaque fois ») ; la flèche « Fermer sans valider », relue, garde ce qui a été dessiné et ne retire que la vérification de « Terminé » | lui, planche d'abord | un « Annuler » après « Tout effacer », ou une flèche qui rend le croquis de l'ouverture |
 | le nombre de travailleurs d'une fiche neuve part du nombre d'équipes du planning, puis devient le nombre de présents dès que l'équipe change ; le PDF l'imprime « de l'entreprise » ; et une personne posée au planning mais absente de l'équipe de la fiche n'est jamais appelée à signer la lecture | lui | ce que ce nombre compte, et si l'équipe du planning doit entrer dans la fiche |
 | la maison est désormais barrée sur le PDF comme à l'écran : la session a pris l'écran pour modèle en écrivant les mesures une fois (`FORME_DES_MARQUES`, `src/lib/croquis-securite.ts`) | lui | la garder ; le rectangle seul, s'il le préfère, change aux deux endroits d'un coup |
+
+## ⏳ CE QUE VOUS FACTUREZ, ET LES MOTS DU DEVIS (26 décembre 2026) : PLANCHES PUBLIÉES ; À LUI DE CHOISIR
+
+- Ses planches : `appli/soignee/ce-que-vous-facturez.html` et `appli/soignee/les-mots-du-devis.html`. Le détail : `docs/lot-planche-ce-que-vous-facturez.md`.
+- À lui : « Vous facturez » A ou B ; « Les deux » A ou B ; le papier ; la facture d'entreprise sans SIRET arrêtée dès aujourd'hui ou au 1er septembre 2027 ; les mots du devis.
+- Puis le lot de code : le réglage, la question sur la facture, le code du cadre de facturation (BT-23) dans la Factur-X, les mentions du papier, et la TVA d'une vente de biens exigible à la livraison.
+
 ## ⏳ UNE PORTE POUR SON HIVERNAGE (26 décembre 2026) : PLANCHE PUBLIÉE ; À LUI DE CHOISIR
 
 - Sa planche : `appli/soignee/porte-de-l-hivernage.html`. Le détail : `docs/lot-planche-porte-de-l-hivernage.md`.
@@ -38,8 +52,9 @@ Trié le 26 décembre 2026 (`docs/lot-tri-du-todo.md`) : 410 entrées en sont so
 
 - Sa planche : `appli/soignee/reprendre-son-devis.html`. Le détail, le verdict et ce que le code devra trancher : `docs/lot-planche-reprendre-son-devis.md`.
 - La racine : la lecture ne rend qu'une phrase, le `pied`, qui tombe dans « Notes / conditions » (`src/lib/conditions-documents.ts:271`) ; un seul texte posé, tenu dans l'en-tête (`bornerTexte`, `src/lib/places-du-papier.ts:957`).
-- À lui : la planche ; « Ref » et « Remise » par ligne (vides, retirées, ou ajoutées aux lignes) ; « virement, chèque, espèces » choisi par lui avant, ou dit par la lecture sans le lire (son devis Aqua n'en nomme aucun).
-- Puis deux lots de code : la forme Cause (la lecture rend toutes les phrases, plusieurs textes posés avec leur ancre, la phrase posée n'est plus recopiée dans les notes, pas de fond quand la photo n'en a pas), puis la forme tableau (une seconde mise en page dans `src/server/pdf/document-commun.ts`).
+- Sa question du 26 décembre au soir : une page comme Word, faisable ? Oui à trois conditions (le modèle sans données, des textes fixes et des champs, l'éditeur avant la lecture) : `docs/lot-planche-reprendre-son-devis.md`, « Sa question suivante ». Puis sa décision : un tableau prêt dans l'appli, seules les mesures se règlent ; « Son tableau » refait ainsi.
+- À lui : le tableau en cases refait, puis le go du code ; « virement, chèque, espèces » choisi par lui avant, ou dit par la lecture sans le lire (son devis Aqua n'en nomme aucun).
+- Puis deux lots de code : la forme Cause (la lecture rend toutes les phrases, plusieurs textes posés avec leur ancre, la phrase posée n'est plus recopiée dans les notes, pas de fond quand la photo n'en a pas), puis le tableau en cases de l'appli, ses trois parties à ses mesures (une seconde mise en page dans `src/server/pdf/document-commun.ts`).
 
 ## ⏳ TVA COLLECTÉE : UNE LIGNE PAR FACTURE, LA FACTURE OUVERTE SURLIGNÉE (26 décembre 2026) : PLANCHE PUBLIÉE ; À LUI DE CHOISIR
 

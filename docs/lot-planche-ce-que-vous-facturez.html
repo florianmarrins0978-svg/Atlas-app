@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas — Planches : ce que vous facturez, et les mots du devis</title>
+<style>
+  :root{
+    --ground:#f5f3ee; --surface:#faf9f5; --raised:#ece9e1;
+    --ink:#1c1c1a; --ink-soft:#4a4a44; --muted:#8a8578;
+    --accent:#2f3b2f; --alert:#b5562a; --line:rgba(28,28,26,0.13);
+    --serif:Georgia,'Times New Roman',serif;
+    --sans:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --ground:#161815; --surface:#1d201c; --raised:#252924;
+      --ink:#eae7df; --ink-soft:#c2bdb1; --muted:#948f83;
+      --accent:#9fbd82; --alert:#e0885a; --line:rgba(234,231,223,0.17);
+    }
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);
+    line-height:1.65;}
+  main{max-width:44rem;margin:0 auto;padding:2.5rem 1.2rem 5rem;}
+  h1,h2,h3,h4{font-family:var(--serif);font-weight:600;line-height:1.2;
+    text-wrap:balance;margin:2rem 0 0.6rem;scroll-margin-top:1rem;}
+  h1{font-size:2rem;margin-top:0;}
+  h2{font-size:1.5rem;padding-top:1.2rem;border-top:1px solid var(--line);}
+  h3{font-size:1.12rem;}
+  h4{font-size:1rem;}
+  p{margin:0 0 0.9rem;}
+  a{color:var(--accent);text-underline-offset:3px;}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px;}
+  ul,ol{margin:0 0 1rem;padding-left:1.3rem;}
+  li{margin-bottom:0.4rem;}
+  li::marker{color:var(--muted);}
+  /* Le sommaire : des cibles larges, confortables au doigt sur téléphone. */
+  ol li a{display:inline-block;padding:0.15rem 0;}
+  blockquote{margin:1rem 0;padding:0.85rem 1.05rem;background:var(--raised);
+    border-left:3px solid var(--accent);border-radius:0 10px 10px 0;color:var(--ink-soft);}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:0.87em;
+    background:var(--raised);padding:0.1rem 0.35rem;border-radius:5px;}
+  hr{border:0;border-top:1px solid var(--line);margin:2rem 0;}
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;
+    background:var(--surface);margin:0 0 1.2rem;}
+  table{border-collapse:collapse;width:100%;font-size:0.92rem;min-width:22rem;}
+  th,td{text-align:left;padding:0.55rem 0.8rem;border-bottom:1px solid var(--line);
+    vertical-align:top;}
+  th{font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;
+    color:var(--muted);white-space:nowrap;}
+  tr:last-child td{border-bottom:none;}
+  .retour{display:inline-block;font-size:0.76rem;color:var(--muted);
+    text-decoration:none;margin:-0.3rem 0 1rem;}
+  .retour:hover{color:var(--accent);text-decoration:underline;}
+</style>
+</head>
+<body>
+<main>
+<h1 id="planches--ce-que-vous-facturez-et-les-mots-du-devis">Planches : ce que vous facturez, et les mots du devis</h1>
+<h2 id="le-verdict">Le verdict</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Point</th>
+<th>Verdict</th>
+<th>Ce qui le fonde</th>
+</tr></thead><tbody>
+<tr>
+<td>Le réglage « Vous facturez » dans Mon entreprise, sous « Votre TVA »</td>
+<td><strong>dessiné</strong> : A, « Des prestations » coché d'office ; B, rien de coché, la première facture le demande</td>
+<td><code>appli/soignee/ce-que-vous-facturez.html</code>, sujet « Vous facturez », posé sur le vrai écran figé</td>
+</tr>
+<tr>
+<td>Chez qui répond « Les deux », la question sur chaque facture</td>
+<td><strong>dessiné</strong> : A, une carte « Cette facture » sous les lignes ; B, une ligne « Prestations » sous la date, qui s'ouvre sur les trois choix</td>
+<td>sujet « Les deux », sur la vraie facture figée ; le sélecteur est celui de « À quel rythme vous la déclarez »</td>
+</tr>
+<tr>
+<td>Le papier</td>
+<td><strong>rendu par le vrai moteur PDF</strong> : « Opérations : Prestations de services » dans les références en haut à droite, et <em>« Option pour le paiement de la taxe d'après les débits »</em> en bas, avec les autres mentions de TVA</td>
+<td>sujet « Le papier » ; <code>appli/scripts/ce-que-vous-facturez/papier-propose.diff</code>, posé le temps du rendu puis retiré (<code>fabriquer.sh</code>)</td>
+</tr>
+<tr>
+<td>Une facture d'entreprise sans SIRET</td>
+<td><strong>dessiné</strong> : elle attend le SIRET, comme l'adresse, par la liste de ce qui manque</td>
+<td>sujet « Client sans SIRET », sur la vraie facture figée après « Envoyer en PDF »</td>
+</tr>
+<tr>
+<td>Les mots des pénalités sur le devis</td>
+<td><strong>dessiné</strong> : aujourd'hui, ou la phrase de la facture mot pour mot</td>
+<td><code>appli/soignee/les-mots-du-devis.html</code>, sur le vrai devis complet figé</td>
+</tr>
+</tbody></table></div>
+<p>Rien dans <code>src/</code>.</p>
+<h2 id="la-demande">La demande</h2>
+<blockquote>Écoute, on fait tout avant de jouer une batterie. Donc faisons toutes les corrections et les planches.</blockquote>
+<p>Et sa décision du 26 décembre 2026, que la première planche dessine : <em>« Le choix, c'est seulement des prestations ou des ventes de biens. Ou les deux. Il n'y a pas d'autre choix possible. »</em></p>
+<h2 id="ce-qui-fonde-les-propositions">Ce qui fonde les propositions</h2>
+<ul>
+<li><strong>Trois réponses, pas une de plus</strong> : l'article 242 nonies A, I, 8° bis de l'annexe II du CGI demande sur chaque facture si elle porte <em>« exclusivement des livraisons de biens »</em>, <em>« exclusivement des prestations de services »</em>, ou <em>« ces deux catégories »</em>. La norme de la facture électronique (XP Z12-012, règle BR-FR-08) a les mêmes trois lettres, B, S et M.</li>
+<li><strong>« Des prestations » couvre les fournitures posées</strong> : c'est l'opération principale qui fixe la catégorie (article 257 ter, II du CGI). D'où la phrase sous le choix.</li>
+<li><strong>La mention des débits</strong> : 242 nonies A, I, 11° bis. Elle ne s'imprime que chez qui a choisi « Le mois où j'envoie la facture » dans Mon entreprise.</li>
+<li><strong>Le SIREN du client</strong> : 242 nonies A, I, 1°. La pièce imprime déjà le SIRET du client, qui le contient ; ce qui manque, c'est d'arrêter une facture d'entreprise qui n'en a pas. Ces mentions s'imposent à l'émission au 1er septembre 2027 (<code>docs/check-up-legal-documents.md</code>).</li>
+</ul>
+<h2 id="ce-qui-est-vrai-ce-qui-est-inventé">Ce qui est vrai, ce qui est inventé</h2>
+<p>Les écrans sont les vrais, figés (<code>scripts/planche-figee/figer.mjs</code>) ; seules les rangées neuves y sont ajoutées. Le papier est le vrai PDF de l'aperçu. Jardins Tardifs, Paysages Lemoine et leurs montants sont inventés (<code>appli/scripts/ce-que-vous-facturez/poser-le-cas.mjs</code>). Le tout se refait d'une commande : <code>bash appli/scripts/ce-que-vous-facturez/fabriquer.sh &lt;dossier&gt;</code>, sur une base de démonstration fraîche, le serveur lancé.</p>
+<h2 id="les-contrôles">Les contrôles</h2>
+<ul>
+<li><code>node scripts/planche-figee/parcourir.mjs</code> sur chaque planche régénérée par <code>fabriquer.sh</code> : 17 gestes sur la première, 2 sur la seconde, chacun mène à l'état attendu ; gestes sans mot ni réponse : 0 ; erreurs : aucune. Aucune ressource manquante au chargement.</li>
+<li><code>npx tsx scripts/test-assembler-site.ts</code>, <code>test-pages-servies-reprise.ts</code>, <code>test-aucune-fleche.ts</code>, <code>test-nom-cause.ts</code>, <code>test-garde-tirets.ts</code> : verts.</li>
+<li><code>node scripts/dire-le-niveau.mjs</code> : niveau 1, rien qui s'exécute.</li>
+</ul>
+<h2 id="ce-que-le-lot-a-supprimé">Ce que le lot a supprimé</h2>
+<p>Rien : un lot de planches ajoute des pages à regarder, il ne remplace rien.</p>
+<h2 id="ce-qui-reste-ouvert-et-qui-le-tranche">Ce qui reste ouvert, et qui le tranche</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Point</th>
+<th>Qui</th>
+</tr></thead><tbody>
+<tr>
+<td>Vous facturez : A ou B</td>
+<td>lui</td>
+</tr>
+<tr>
+<td>Les deux : A ou B</td>
+<td>lui</td>
+</tr>
+<tr>
+<td>Le papier tel que rendu</td>
+<td>lui</td>
+</tr>
+<tr>
+<td>Client sans SIRET : la facture attend dès aujourd'hui, ou au 1er septembre 2027</td>
+<td>lui</td>
+</tr>
+<tr>
+<td>Les mots du devis : aujourd'hui, ou comme la facture</td>
+<td>lui</td>
+</tr>
+<tr>
+<td>Une vente de biens rend la TVA exigible à la livraison, pas à l'encaissement : un artisan qui coche « Des ventes de biens » ne devrait plus pouvoir choisir « Le mois où mon client me paie ». À trancher dans le lot de code, avec son comptable si besoin</td>
+<td>la session, puis lui</td>
+</tr>
+<tr>
+<td>Puis le lot de code : le réglage, la question, le code BT-23 de la Factur-X, les mentions du papier</td>
+<td>la session</td>
+</tr>
+</tbody></table></div>
+<h2 id="la-mesure">La mesure</h2>
+<ul>
+<li>trouvé par la revue : 0 (lot de niveau 1, sans revue)</li>
+<li>trouvé par le patron après livraison : 0</li>
+</ul>
+</main>
+</body>
+</html>
