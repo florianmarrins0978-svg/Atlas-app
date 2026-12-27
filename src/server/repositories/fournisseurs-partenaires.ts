@@ -182,9 +182,9 @@ export async function ajouterDevisRecu(
  * article ne reste pas sans prix parce qu'un document faux est parti. Un prix
  * qu'un document plus récent a déjà remplacé ne revient pas ; le prix barré de
  * ce document perd le montant du devis retiré (`prixAvantApresRetrait`). Un
- * prix du devis qu'il a déjà retiré à la main ne fait rien revenir, et
- * l'article reste sans prix : rendre l'ancien est un choix qui reste le sien
- * (`docs/lot-etiquette-du-fournisseur.md`, ce qui reste ouvert).
+ * prix du devis qu'il a déjà retiré à la main ne fait rien revenir : sa
+ * décision du 27 décembre 2026, *« si je retire le prix à la main, il reste
+ * sans prix jusqu'à ce que je le modifie »*.
  *
  * **Une facture ne se retire pas** (`seRetire`, `achat-tva.ts`).
  */

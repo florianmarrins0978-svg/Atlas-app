@@ -235,6 +235,8 @@ async function main() {
     assert.deepEqual(await enVigueur(A, s.id), []);
   });
 
+  // Sa décision du 27 décembre 2026 : « si je retire le prix à la main, il
+  // reste sans prix jusqu'à ce que je le modifie ».
   await test("un prix du devis retiré à la main, puis le devis : le prix d'avant ne revient pas", async () => {
     const s = await creerSociete(A, "fournisseur", "Roseraie Blanc");
     await taper(A, s.id, "Rosier buisson", "pièce", "15.00");
