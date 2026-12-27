@@ -25,7 +25,7 @@ import { acomptesDuChantier, reglementsRecus } from "../src/server/repositories/
 import { lireObjet } from "../src/server/storage";
 import { enregistrerSesCoordonneesAction, type SesCoordonnees } from "../src/app/clients/[id]/coordonnees/actions";
 import { creerChantierAction } from "../src/app/chantiers/nouveau/actions";
-import type { CiviliteClient } from "../src/lib/civilite";
+import { CIVILITES, type CiviliteClient } from "../src/lib/civilite";
 import { nettoyerBase } from "./_test-db";
 // pdf.js : il lit aussi les polices embarquées de la Factur-X, où le lecteur
 // des pièces verrouillées ne voit que des numéros de glyphes.
@@ -374,6 +374,22 @@ async function main() {
       tx.select({ id: facturesDAcompte.id }).from(facturesDAcompte).where(eq(facturesDAcompte.paiementId, paiementId))
     );
     assert.equal(await porteLeSiret((await pdfDeLaFactureDAcompte(ctx, lue!.id))!.pdf), true, "son papier ne porte pas le SIRET tapé");
+  });
+
+  // Sa réponse du 27 décembre 2026 : *« ok, de toute façon il écrira MR si besoin »*.
+  await test("une collectivité sans pastille : ni « Mr. » au nom du chantier créé, ni sur son devis ; son « Mr » touché, si", async () => {
+    const ctx = await contexte("college");
+    const { id: chantierId } = await creerChantierAction({ nomClient: "Collège Jules Verne", adresseChantier: "2 rue Haute, 44000 Nantes" });
+    const chantier = await chantiersRepo.getChantier(ctx, chantierId);
+    assert.equal(chantier?.nom, "Collège Jules Verne", "le chantier s'appelle « Mr. Collège Jules Verne »");
+    await prixRepo.ajouterLignePrix(ctx, chantierId, "Taille des haies", "1000.00", { quantite: "1", prixUnitaire: "1000.00", unite: "forfait", tauxTva: "20.00" });
+    const d = await devisRepo.getOuCreerDevisBrouillon(ctx, chantierId);
+    const texte = await texteDuPdf(new Uint8Array(await devisRepo.genererPdfPourApercu(ctx, d.id)));
+    assert.match(texte, /Collège Jules Verne/, "le devis ne nomme pas le collège : le montage ne mesure rien");
+    assert.doesNotMatch(texte, /Mr\.\s*Collège/, "le devis écrit « Mr. Collège Jules Verne »");
+
+    const { id: autre } = await creerChantierAction({ nomClient: "Hôpital", civilite: "mr", adresseChantier: "2 rue Haute, 44000 Nantes" });
+    assert.equal((await chantiersRepo.getChantier(ctx, autre))?.nom, `${CIVILITES.mr} Hôpital`, "son « Mr » touché ne compte plus");
   });
 
   await test("un SIRET tapé sous Mr ne s'écrit nulle part : ni par la fiche, ni par la création du chantier", async () => {

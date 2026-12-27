@@ -181,6 +181,20 @@ cas("un choix prime sur la DÉTECTION DE SOCIÉTÉ, jamais l'inverse", () => {
   assert.equal(avecCivilite("Ville Dubois", null), "Ville Dubois");
 });
 
+cas("une collectivité sans civilité ne reçoit pas de « Mr. » ; son choix, lui, prime", () => {
+  // Sa réponse du 27 décembre 2026 : *« ok, de toute façon il écrira MR si
+  // besoin »*. Les mots d'une collectivité (`estUnClientPublic`) retirent le
+  // « Mr. » sans toucher à la liste que la migration 0036 partage.
+  for (const nom of ["Collège Jules Verne", "Département de Loire-Atlantique", "Lycée Livet", "Hôpital de Nantes", "Conseil départemental de Loire-Atlantique"]) {
+    assert.equal(avecCivilite(nom, null), nom, `« ${nom} » reçoit un « Mr. »`);
+    assert.equal(avecCivilite(nom, undefined), nom);
+    assert.equal(avecCivilite(avecCivilite(nom, null), null), nom, `« ${nom} » n'est pas stable`);
+  }
+  assert.equal(avecCivilite("Hôpital", "mr"), `${CIVILITES.mr} Hôpital`, "son « Mr » touché ne compte plus");
+  assert.equal(avecCivilite("Collège Jules Verne", "public"), "Collège Jules Verne");
+  assert.equal(avecCivilite("Martins", null), `${CIVILITE_PAR_DEFAUT} Martins`, "un patronyme a perdu son « Mr. »");
+});
+
 cas("un choix ne DOUBLE JAMAIS une civilité déjà écrite", () => {
   // Le piège du jour : les deux questions — « a-t-il déjà sa civilité ? » et
   // « est-ce une société ? » — étaient mêlées dans une seule fonction. Le choix

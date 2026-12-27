@@ -121,9 +121,9 @@ export function casesDuClient(
  * **Sans civilité, c'est le nom qui dit ce qu'il est** (`categorieDuClient`),
  * comme pour sa liste de clients, la sous-traitance et Chorus Pro. Une
  * civilité retirée laissait partir le SIRET resté sur la fiche sous « Mr. Jean
- * Morel » (`scripts/test-siret-du-client-db.ts`). Le « Mr. » ne lit pas les
- * mots d'une collectivité (`MARQUEURS_PUBLICS`, et pourquoi) : « Collège Jules
- * Verne » sans civilité s'imprime « Mr. », avec le SIRET d'un client public.
+ * Morel » (`scripts/test-siret-du-client-db.ts`). « Collège Jules Verne » sans
+ * civilité est un client public : son SIRET part, sans « Mr. » devant
+ * (`avecCivilite`).
  */
 export function siretDuClient(client: {
   nom: string | null | undefined;
@@ -373,8 +373,11 @@ export function recoitLaFactureElectronique(client: {
  *
  * **Séparée de `MARQUEURS_SOCIETE`, et c'est voulu.** Celle-là décide aussi du
  * « Mr. », et elle est confrontée mot pour mot à la migration 0036
- * (`scripts/test-civilite.ts`) : y ajouter « département » changerait le nom
- * imprimé de clients déjà facturés. Celle-ci ne décide que de la catégorie.
+ * (`scripts/test-civilite.ts`) : y ajouter « département » ferait diverger le
+ * code des noms de chantiers que la migration a écrits. Celle-ci décide de la
+ * catégorie, et retire le « Mr. » d'une collectivité nommée sans pastille
+ * (`avecCivilite`, sa réponse du 27 décembre 2026) ; un chantier déjà créé
+ * garde le nom écrit à sa création.
  */
 const MARQUEURS_PUBLICS = [
   "mairie",
@@ -505,6 +508,10 @@ export function avecCivilite(nom: string | null | undefined, civilite?: Civilite
   // Une entreprise ou une mairie ne reçoit ni Mr ni Mme : c'est tout le sens du choix.
   if (civilite) return propre;
   if (porteDejaSonAppellation(propre)) return propre;
+  // Une collectivité non plus, nommée sans pastille (sa réponse du 27 décembre
+  // 2026 : *« ok, de toute façon il écrira MR si besoin »*). Ses mots restent
+  // hors de `porteDejaSonAppellation`, que la migration 0036 partage.
+  if (estUnClientPublic(propre, null)) return propre;
   return `${CIVILITE_PAR_DEFAUT} ${propre}`;
 }
 
