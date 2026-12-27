@@ -107,36 +107,81 @@ export function enDeuxParts(tache: string): DeuxParts {
 // ─── Les travaux écrits à la main ─────────────────────────────────────────
 
 /**
- * D'où vient la liste « Travaux à faire » : du devis, ou de la main du patron.
+ * D'où vient la liste « Travaux à faire » : du devis, de la main du patron, ou
+ * des deux.
  *
  * **Sa réponse du 7 octobre 2026** (`appli/travaux-sans-devis.html`) : un
  * client posé au planning sans devis doit pouvoir porter ses travaux, écrits
  * à la main sur la fiche ; et quand le devis part ensuite, *ses lignes
- * remplacent* ces travaux (son choix 1). Une seule liste à l'écran, celle que
- * le client a reçue.
+ * remplacent* ces travaux (son choix 1). La colonne n'est pas vidée pour
+ * autant (`drizzle/0126_travaux_a_la_main.sql`) : elle cesse d'être lue.
  *
- * | ce que le chantier porte | ce qui s'affiche |
- * |---|---|
- * | un devis ENVOYÉ | ses lignes, toujours |
- * | des travaux écrits à la main | eux, même si un brouillon existe |
- * | un brouillon seul, avec des lignes | ses lignes, comme avant |
- * | rien | une liste vide, qu'on peut remplir à la main |
+ * **Sa règle du 26 décembre 2026** : *« quand on ajoute un client, dans tous
+ * les cas, que l'on puisse ajouter un travail et que ce travail-là apparaisse
+ * dans les travaux à faire sur la fiche du client. Mais en aucun cas que ça ne
+ * rajoute un travail sur le devis. Un devis envoyé, on ne doit pas pouvoir le
+ * modifier. »* Un travail ajouté quand un devis fait la liste va donc à côté
+ * de lui (`enPlus`, migration 0261), jamais dans la liste d'avant le devis :
+ * celle-là, le devis l'a remplacée, et la rouvrir ferait revenir des travaux
+ * qu'il reprend déjà.
+ *
+ * | ce que le chantier porte | ce qui s'affiche | où va un travail ajouté |
+ * |---|---|---|
+ * | un devis ENVOYÉ | ses lignes, puis ceux en plus | en plus |
+ * | des travaux écrits à la main | eux, puis ceux en plus | à la main |
+ * | un brouillon seul, avec des lignes | ses lignes, puis ceux en plus | en plus |
+ * | rien | ceux en plus, s'il en reste | à la main |
  *
  * **Un brouillon ne remplace rien** : il n'est pas parti, il peut être à moitié
- * écrit, et son choix porte sur le devis qui PART.
+ * écrit, et son choix porte sur le devis qui PART. **Ceux en plus restent**
+ * quand un devis part ou repart : ils ne sont pas sur le devis, il ne les
+ * reprend pas.
  */
-export type TravauxAffiches = { taches: string[]; aLaMain: boolean };
-
-export function travauxAffiches(source: {
+export type SourceDesTravaux = {
   envoye: string[] | null;
   brouillon: string[] | null;
   aLaMain: readonly string[];
-}): TravauxAffiches {
-  if (source.envoye !== null) return { taches: source.envoye, aLaMain: false };
+  enPlus: readonly string[];
+};
+
+/**
+ * La liste affichée, et combien de ses premières lignes viennent du devis :
+ * celles-là ne s'enlèvent pas sur la fiche (un devis envoyé ne se modifie pas,
+ * un brouillon se modifie sur le devis).
+ */
+export type TravauxAffiches = { taches: string[]; duDevis: number };
+
+/** Les lignes d'avant ceux en plus : le devis qui fait la liste, ou la main. */
+function laBase(source: SourceDesTravaux): { taches: readonly string[]; duDevis: boolean } {
+  if (source.envoye !== null) return { taches: source.envoye, duDevis: true };
   if (source.aLaMain.length === 0 && source.brouillon !== null && source.brouillon.length > 0) {
-    return { taches: source.brouillon, aLaMain: false };
+    return { taches: source.brouillon, duDevis: true };
   }
-  return { taches: [...source.aLaMain], aLaMain: true };
+  return { taches: source.aLaMain, duDevis: false };
+}
+
+export function travauxAffiches(source: SourceDesTravaux): TravauxAffiches {
+  const base = laBase(source);
+  return { taches: [...base.taches, ...source.enPlus], duDevis: base.duDevis ? base.taches.length : 0 };
+}
+
+/** Les deux listes que la fiche écrit, colonnes du chantier. */
+export type ListeEcrite = "aLaMain" | "enPlus";
+
+/** Où s'écrit un travail ajouté : à la main tant qu'aucun devis ne fait la liste, à côté de lui sinon. */
+export function listeOuAjouter(source: SourceDesTravaux): ListeEcrite {
+  return laBase(source).duDevis ? "enPlus" : "aLaMain";
+}
+
+/**
+ * Où vit le travail affiché au rang `rang` : sa liste et son rang dans elle,
+ * ou `null` s'il vient du devis. Un rang au delà de la liste tombe au delà de
+ * ceux en plus : le libellé, relu par l'appelant, le refuse.
+ */
+export function travailAuRang(source: SourceDesTravaux, rang: number): { liste: ListeEcrite; rang: number } | null {
+  const base = laBase(source);
+  if (rang < base.taches.length) return base.duDevis ? null : { liste: "aLaMain", rang };
+  return { liste: "enPlus", rang: rang - base.taches.length };
 }
 
 /** Un travail tient sur une ligne de fiche ; la colonne en porte cent au plus (migration 0126). */
@@ -144,9 +189,41 @@ export const TRAVAIL_MAX = 200;
 export const TRAVAUX_MAX = 100;
 
 /** Le refus d'un travail à ajouter, dans ses mots, ou `null` s'il passe. */
+/** Une liste de travaux qui n'en est pas une : seule une page faussée l'envoie. */
+export const TRAVAUX_ILLISIBLES = "Les travaux à faire ne se lisent pas. Rechargez la page.";
+
 export function refusDuTravail(libelle: string, dejaLa: number): string | null {
   if (ligneSansTexte(libelle)) return "Écrivez le travail avant de l’ajouter.";
   if (libelle.trim().length > TRAVAIL_MAX) return `Un travail tient en ${TRAVAIL_MAX} caractères.`;
   if (dejaLa >= TRAVAUX_MAX) return `Cette fiche porte déjà ${TRAVAUX_MAX} travaux.`;
   return null;
+}
+
+/**
+ * Des travaux écrits d'un coup (« Poser », ses deux onglets, le chantier qui
+ * attend, avec ou sans devis, « Poser à sa place » et la relance d'un devis
+ * expiré), passés un à un par `refusDuTravail` derrière les `dejaLa` que la
+ * fiche porte déjà : la liste entière, ou le premier refus.
+ *
+ * **Une seule écriture pour tous ces gestes** : chacun relisait la règle à sa
+ * façon, et le dernier aurait fini par laisser passer ce que le premier
+ * refuse. Le refus revient AVANT toute écriture, pour qu'une fiche client ne
+ * naisse pas d'un geste refusé, ni un jour posé d'un travail refusé.
+ */
+export function travauxDeLaSaisie(
+  bruts: unknown,
+  dejaLa: number
+): { travaux: string[] } | { refus: string } {
+  // **Ce qui arrive du navigateur se relit** : une chaîne à la place de la
+  // liste se lirait lettre à lettre, chaque lettre écrite comme un travail.
+  if (!Array.isArray(bruts) || !bruts.every((b) => typeof b === "string")) {
+    return { refus: TRAVAUX_ILLISIBLES };
+  }
+  const travaux: string[] = [];
+  for (const brut of bruts) {
+    const refus = refusDuTravail(brut, dejaLa + travaux.length);
+    if (refus) return { refus };
+    travaux.push(brut.trim());
+  }
+  return { travaux };
 }

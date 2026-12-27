@@ -5,7 +5,9 @@ import { attendLeClient, etatEnvoi } from "../../lib/etat-envoi";
 import { dansDelaiRetractation, jourIso } from "../../lib/jour";
 import { planifierDansLaTransaction } from "./chantiers";
 import { devisEnSousTraitance, joursOuLeChantierEstPose } from "./envois-devis";
+import { ajouterDesTravauxALaMain } from "./devis";
 import type { Ctx } from "./context";
+import type { TravauxAffiches } from "../../lib/taches-du-devis";
 
 /**
  * ═══════════════════════════════════════════════════════════════════════════
@@ -50,14 +52,23 @@ type PoseEcrite = {
 };
 
 export type ResultatPoseALaPlace =
-  | { succes: true; pose: PoseEcrite }
-  | { succes: false; motif: "plus_en_attente" | "demarrage_non_demande" };
+  | { succes: true; pose: PoseEcrite; travaux: TravauxAffiches | null }
+  | { succes: false; motif: "plus_en_attente" | "demarrage_non_demande" }
+  | { succes: false; motif: "travail"; raison: string };
 
 export async function poserALaPlaceDuClient(
   ctx: Ctx,
   chantierId: string,
   jour: string,
   signature: ManiereDeSigner,
+  /**
+   * Les travaux écrits sur la feuille, avant « Signe sur son lien » ou « Signé
+   * sur papier » — sa règle du 26 décembre 2026 : *« quand on ajoute un
+   * client, dans tous les cas, que l'on puisse ajouter un travail […] mais en
+   * aucun cas que ça ne rajoute un travail sur le devis »*. Ils vont sur sa
+   * fiche, à côté du devis, dans cette transaction : refusés, rien ne se pose.
+   */
+  travaux: readonly string[],
   maintenant: Date = new Date()
 ): Promise<ResultatPoseALaPlace> {
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
@@ -87,6 +98,13 @@ export async function poserALaPlaceDuClient(
       return { succes: false as const, motif: "demarrage_non_demande" as const };
     }
 
+    let liste: TravauxAffiches | null = null;
+    if (travaux.length > 0) {
+      const ajout = await ajouterDesTravauxALaMain(tx, ctx, chantierId, travaux);
+      if (!ajout.ok) return { succes: false as const, motif: "travail" as const, raison: ajout.raison };
+      liste = { taches: ajout.taches, duDevis: ajout.duDevis };
+    }
+
     const row = await planifierDansLaTransaction(tx, ctx, chantierId, jour);
     const pose: PoseEcrite = {
       datePlanifiee: row?.datePlanifiee ?? null,
@@ -99,7 +117,7 @@ export async function poserALaPlaceDuClient(
         .update(envoisDevis)
         .set({ datesFixeesParArtisan: true })
         .where(eq(envoisDevis.id, envoi.id));
-      return { succes: true as const, pose };
+      return { succes: true as const, pose, travaux: liste };
     }
 
     const jours = await joursOuLeChantierEstPose(tx, chantierId);
@@ -119,6 +137,6 @@ export async function poserALaPlaceDuClient(
         vuParPatronAt: maintenant,
       })
       .where(eq(envoisDevis.id, envoi.id));
-    return { succes: true as const, pose };
+    return { succes: true as const, pose, travaux: liste };
   });
 }

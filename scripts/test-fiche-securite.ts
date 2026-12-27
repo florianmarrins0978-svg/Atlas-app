@@ -28,9 +28,13 @@ import {
   ecritureRecue,
   refusDeLaSignature,
   refusDuReleveGps,
+  aUneVraieCase,
+  numerosDesArbresALire,
+  preremplirLaFiche,
 } from "../src/lib/fiche-securite";
 import { composerFicheSecuritePdf } from "../src/server/pdf/fiche-securite-pdf";
-import { croquisRecu, manquesDuCroquis, type Marque } from "../src/lib/croquis-securite";
+import { composerLaCarte } from "../src/server/carte/geoplateforme-tuiles";
+import { croquisRecu, manquesDuCroquis, motDeLaZone, outilsDeLaLegende, pointDansLaFeuille, type Marque } from "../src/lib/croquis-securite";
 import configurationDeNext from "../next.config";
 import { ecrireLeGps, lireLeGps, pointSousLAppui, tuileDemandee, tuilesAutour, versTuile } from "../src/lib/carte-du-point";
 
@@ -201,6 +205,53 @@ async function main() {
     assert.deepEqual(manquesDuCroquis({ fond: "blanc", fondPhotoId: null, marques: [...sansVoie, { t: "tailler", x: 1, y: 1 }, { t: "voie", x: 0, y: 0, x2: 1, y2: 1 }] }), [], "un arbre à tailler compte comme arbre à traiter");
   });
 
+  // Le 26 décembre 2026 : un arbre touché dans la marge au-dessus du dessin se
+  // posait à y = -62, et le serveur refusait alors toute la fiche.
+  await cas("le doigt se pose dans la feuille : hors d'elle, il revient à son bord, en entiers", () => {
+    assert.deepEqual(pointDansLaFeuille({ x: 120.4, y: -62 }), { x: 120, y: 0 });
+    assert.deepEqual(pointDansLaFeuille({ x: -300, y: 9_999 }), { x: 0, y: 300 });
+    assert.deepEqual(pointDansLaFeuille({ x: 400.6, y: 150.5 }), { x: 400, y: 151 });
+    assert.ok(Object.is(pointDansLaFeuille({ x: -0.4, y: -0.2 }).x, 0), "un « -0 » s'écrirait 0 en base et ne se relirait pas pareil");
+    assert.ok(croquisRecu({ fond: "blanc", fondPhotoId: null, marques: [{ t: "abattre", ...pointDansLaFeuille({ x: 200, y: -62 }) }] }).ok);
+  });
+
+  await cas("une famille n'a une vraie case que si ce n'est pas une réponse vide ; le matériel en tient trois", () => {
+    assert.equal(aUneVraieCase(cocher(contenuVide(), "biologique", RIEN_A_SIGNALER), "biologique"), false);
+    assert.equal(aUneVraieCase(cocher(contenuVide(), "noyade", "Pas de risque de noyade"), "noyade"), false);
+    assert.equal(aUneVraieCase(cocher(contenuVide(), "elevation", "Pas besoin pour ce chantier"), "elevation"), false);
+    assert.equal(aUneVraieCase(cocher(contenuVide(), "biologique", "Tiques sp"), "biologique"), true);
+    const materiel = (c: ContenuFiche) => pointsDuMinimumLegal(c, chantier).find((p) => p.quoi === "Le matériel")?.fait;
+    assert.equal(materiel(cocher(contenuVide(), "elevation", "Pas besoin pour ce chantier")), false, "« Pas besoin » n'est pas du matériel");
+    assert.equal(materiel(cocher(contenuVide(), "coupe", "Sécateur")), true);
+    assert.equal(materiel(cocher(contenuVide(), "autresMateriels", "Broyeur")), true);
+  });
+
+  await cas("la légende : les outils posés, dans l'ordre de la boîte, sans le crayon ; la note des numéros, seulement s'il y a de quoi la lire", () => {
+    const croquis = { fond: "blanc" as const, fondPhotoId: null, marques: [{ t: "ruisseau", x: 0, y: 0, x2: 9, y2: 9 }, { t: "crayon", pts: [1, 1, 2, 2] }, { t: "acces", x: 0, y: 0, x2: 1, y2: 1 }, { t: "acces", x: 3, y: 3, x2: 4, y2: 4 }] as Marque[] };
+    assert.deepEqual(outilsDeLaLegende(croquis).map((o) => o.t), ["acces", "ruisseau"]);
+    const arbre = { groupe: false, intervention: "Abattage" as const, dangers: [], consignes: [], autres: "" };
+    const avecArbre = { ...croquis, marques: [...croquis.marques, { t: "tailler", x: 5, y: 5 } as Marque] };
+    assert.equal(numerosDesArbresALire({ ...contenuVide(), arbresDangereux: "oui", arbres: [arbre], croquis: avecArbre }), true);
+    assert.equal(numerosDesArbresALire({ ...contenuVide(), arbresDangereux: "oui", arbres: [arbre], croquis }), false, "aucun arbre au croquis : pas de numéro à lire");
+    assert.equal(numerosDesArbresALire({ ...contenuVide(), arbresDangereux: "non", arbres: [arbre], croquis: avecArbre }), false);
+    assert.equal(numerosDesArbresALire({ ...contenuVide(), arbresDangereux: "oui", arbres: [], croquis: avecArbre }), false);
+    const zones: Marque[] = [{ t: "danger", x: 1, y: 1, mot: "Ruche" }, { t: "maison", x: 1, y: 1 }, { t: "danger", x: 1, y: 1, mot: "   " }];
+    assert.deepEqual([motDeLaZone(zones, 0), motDeLaZone(zones, 2)], ["Ruche", "Zone 2"], "un mot fait d'espaces s'écrivait vide à l'écran, « Zone 2 » sur le papier");
+  });
+
+  await cas("une fiche neuve part de ce qu'Atlas sait ; une fiche commencée ne reçoit que le signataire qui lui manque", () => {
+    const contexte = { patron: { nom: "Martins", prenom: "Florian" }, entreprise: { telephone: "06 00 00 00 00" }, equipes: ["Kevin", "Lucas"], client: { nom: "Pagnol" } };
+    const neuve = preremplirLaFiche({ contenu: contenuVide(), etapeVue: 0, signeeLe: null }, contexte);
+    assert.equal(neuve.signataire, "Florian Martins");
+    assert.equal(neuve.responsableTel, "06 00 00 00 00");
+    assert.equal(neuve.nombreDeTravailleurs, 2);
+    assert.deepEqual(neuve.equipe.map((p) => p.nom), ["Florian Martins"]);
+    assert.equal(neuve.donneur, "client");
+    const commencee = preremplirLaFiche({ contenu: { ...contenuVide(), responsableTel: "" }, etapeVue: 2, signeeLe: null }, contexte);
+    assert.equal(commencee.responsableTel, "", "une fiche commencée a été réécrite");
+    assert.equal(commencee.signataire, "Florian Martins");
+  });
+
   await cas("le croquis reçu se vérifie : forme, bornes, trop de points", () => {
     assert.ok(croquisRecu({ fond: "photo", fondPhotoId: "8f5c2a0e-1b2c-4d3e-9f40-123456789abc", marques: croquisComplet }).ok);
     const faux: unknown[] = [
@@ -358,8 +409,8 @@ async function main() {
       signeeLe: new Date(2026, 8, 18, 8, 5),
       signaturePng: signature,
       photos: [],
-      // Une tuile de carte en guise de vraie (la vraie demande le réseau) : le rognage doit passer.
-      carte: { largeur: 640, hauteur: 250, tuiles: [{ gauche: -40, haut: -60, octets: Buffer.from(signature.split(",")[1], "base64"), mime: "image/png" }] },
+      // Une tuile de carte en guise de vraie (la vraie demande le réseau), qui déborde de la vue.
+      carte: await composerLaCarte({ largeur: 640, hauteur: 250 }, [{ gauche: -40, haut: -60, octets: Buffer.from(signature.split(",")[1], "base64") }]),
     });
     const doc = await PDFDocument.load(pdf);
     assert.ok(doc.getPageCount() >= 2, `une fiche entière tient sur plusieurs pages, pas ${doc.getPageCount()}`);

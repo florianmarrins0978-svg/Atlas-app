@@ -10,6 +10,7 @@ import { lienAppel, liensItineraire } from "@/lib/itineraire";
 import { NOTE_MAX } from "@/lib/note-chantier";
 import { ecrireNoteChantierAction } from "./actions";
 import type { ChantierPlanning, FeuilleEtRetour } from "./types-du-planning";
+import type { TravauxAffiches } from "@/lib/taches-du-devis";
 
 /**
  * LE PENSE-BÊTE DU CHANTIER — « penser à prendre le broyeur ».
@@ -186,7 +187,7 @@ export function FeuilleChantier({
   feuille?: FeuilleEtRetour;
   /** Faux pour un salarié : la note se LIT, elle ne s'écrit pas (30 août 2026). */
   ecriture?: boolean;
-  travauxChanges: (liste: string[]) => void;
+  travauxChanges: (liste: TravauxAffiches) => void;
 }) {
   // **`key={chantier.id}` là où elle est rendue** : changer de chantier remonte
   // le composant, et « Adresse copiée » repart à zéro sans qu'un effet ait à le
@@ -300,7 +301,8 @@ export function FeuilleChantier({
         <TravauxAFaire
           chantierId={chantier.id}
           lignes={feuille.taches}
-          aLaMain={feuille.aLaMain && ecriture}
+          duDevis={feuille.duDevis}
+          ecriture={ecriture}
           travauxChanges={travauxChanges}
           retoursEnvoyes={feuille.retours}
           dernierRetourLe={feuille.dernierRetourLe}
