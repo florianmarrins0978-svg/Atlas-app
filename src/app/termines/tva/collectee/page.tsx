@@ -11,8 +11,9 @@ import { getEntreprise } from "@/server/repositories/entreprises";
 import { lirePeriode, periodeCourante, libellePeriode, PERIODICITE_TVA_PAR_DEFAUT } from "@/server/periode-tva";
 import { centimesEnTexte } from "@/lib/dossier-du-comptable";
 import { jourCourt, jourIso } from "@/lib/jour";
+import { dontLaTvaAttend } from "@/lib/exigibilite-tva";
 import { corrigeDepuis, pieceDeLaCorrection } from "../piece-de-la-correction";
-import { joursDeLaPiece, lienDeLaPiece, motDuMontant } from "../piece-du-releve";
+import { joursDeLaPiece, lienDeLaPiece, motDeLaColonne } from "../piece-du-releve";
 import TableauCalculette from "../TableauCalculette";
 import { garderLaPage } from "@/server/garde-page";
 
@@ -46,7 +47,7 @@ export default async function TvaCollecteePage({
   const periodicite = entreprise?.periodiciteTva ?? PERIODICITE_TVA_PAR_DEFAUT;
   const periode = lirePeriode(periodicite, annee, t) ?? periodeCourante(periodicite);
 
-  const [{ releve, achats: tva, collectee }, retires] = await Promise.all([
+  const [{ releve, achats: tva, collectee }, retiresDeLaPeriode] = await Promise.all([
     tvaDeLaPeriode(ctx, periode),
     reglementsRetiresDeLaPeriode(ctx, periode.debut, periode.fin),
   ]);
@@ -57,7 +58,9 @@ export default async function TvaCollecteePage({
   const autoliquides = tva.achats.filter((a) => a.autoliquidation && a.tvaAutoliquidee !== null);
   const corrections = tva.corrections.filter((c) => c.parts.some((p) => p.autoliquidee !== 0));
   const aujourdHui = jourIso(new Date());
-  const reglements = releve.regime === "encaissements";
+  // Ceux qui avaient fait le relevé : aucun aux débits, ni celui d'une vente,
+  // entrée à sa facture (`dontLaTvaAttend`).
+  const retires = dontLaTvaAttend(retiresDeLaPeriode, releve.reglage);
 
   return (
     <div style={{ backgroundColor: colors.cream, color: colors.ink, fontFamily: font.body, minHeight: "100%" }}>
@@ -74,12 +77,12 @@ export default async function TvaCollecteePage({
         <section className="px-6">
           {pieces.length === 0 && autoliquides.length === 0 && corrections.length === 0 ? (
             <p className="mt-6 text-center text-[13px]" style={{ color: colors.inkSoft }}>
-              {reglements ? "Aucun règlement reçu sur cette période." : "Aucune facture émise sur cette période."}
+              {releve.regime === "encaissements" ? "Aucun règlement reçu sur cette période." : "Aucune facture émise sur cette période."}
             </p>
           ) : (
             <TableauCalculette
               qui="Client"
-              montant={motDuMontant(releve.regime)}
+              montant={motDeLaColonne(releve)}
               totalTva={centimesEnTexte(collectee)}
               pieces={[...pieces.map((p) => {
                 const [l] = p.lignes;
@@ -95,7 +98,7 @@ export default async function TvaCollecteePage({
                     ...(p.lignes.length > 1 ? [`${p.lignes.length} ${l.motif === "acompte" ? "acomptes" : "règlements"}`] : []),
                     joursDeLaPiece(p, (j) => jourCourt(j, aujourdHui)),
                   ],
-                  href: lienDeLaPiece(p, releve.regime, periode),
+                  href: lienDeLaPiece(p, periode),
                   parts: p.parts.map((x) => ({ taux: x.taux, montant: x.ttc, tva: x.tva })),
                 };
               }),
@@ -116,9 +119,8 @@ export default async function TvaCollecteePage({
 
           {/* **Un règlement retiré reste LISIBLE au mois où il était entré**
               (sa planche du 26 septembre 2026). Il ne compte plus au total ;
-              barré ici, il dit pourquoi un mois déjà déclaré a baissé. Aux
-              débits, un règlement ne fait pas le relevé : rien à montrer. */}
-          {reglements && retires.length > 0 && (
+              barré ici, il dit pourquoi un mois déjà déclaré a baissé. */}
+          {retires.length > 0 && (
             <ul data-atlas="retires-du-releve" className="mt-5 flex flex-col gap-1.5">
               {retires.map((r) => (
                 <li

@@ -52,7 +52,7 @@ export default async function FacturePage({
 
   // Ce que la facture arrêtée devient dépend du régime : au relevé tout de
   // suite, ou en attente de règlement (migration 0045).
-  const regimeTva = await exigibiliteDe(ctx);
+  const { reglage: regimeTva } = await exigibiliteDe(ctx);
 
   // La facture n'est PAS bâtie à l'ouverture de l'écran : consulter n'est pas
   // clôturer. Elle naît de l'appui sur « Créer la facture », jamais d'un regard.

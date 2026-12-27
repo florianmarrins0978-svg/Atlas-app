@@ -36,8 +36,8 @@ Rien : une planche ajoute une page à regarder, elle ne compense rien dans le co
 
 | Point | Qui |
 |---|---|
-| A ou B | lui |
-| Puis le code, dans le lot du cadre de facturation : la fiche retient « à l'étranger » ; ni case SIRET, ni SIRET exigé, ni passage par la plateforme pour cette entreprise | la session |
+| A ou B | **tranché le 27 décembre 2026** : *« La À »* |
+| Puis le code, dans le lot du cadre de facturation : la fiche retient « à l'étranger » ; ni case SIRET, ni SIRET exigé, ni passage par la plateforme pour cette entreprise | **codé** sur la branche `claude/relaxed-noether-61oz7k` (`docs/lot-ce-que-vous-facturez.md`) |
 | Son e-reporting au 1er septembre 2027 (la facture transmise comme donnée de transaction) | la session, avec la liaison de la plateforme |
 | Une vente de biens expédiée à une entreprise d'un autre pays d'Europe (livraison intracommunautaire, exonérée) : pas traitée, aucun cas chez lui | la session, si un artisan le demande |
 

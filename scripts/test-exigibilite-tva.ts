@@ -2,11 +2,13 @@ import assert from "node:assert/strict";
 import Decimal from "decimal.js";
 import {
   dansLaPeriode,
+  dontLaTvaAttend,
   enAttenteDeReglement,
   entreesDuReleve,
   etatPaiement,
   refusDuMontant,
   refusDuPaiement,
+  regimeDeCeQuiEstFacture,
   resteDu,
   totalRegle,
   partsDeLAcompte,
@@ -246,30 +248,67 @@ cas("un règlement qui tombe juste est ACCEPTÉ", () => {
 console.log("\n=== Ce qui attend, et qu'il faut ANNONCER ===");
 
 cas("l'attente compte les factures non soldées, et leur TVA", () => {
-  const attente = enAttenteDeReglement(
-    [
-      { facture: FACTURE, paiements: [] },
-      { facture: FACTURE, paiements: [{ date: "2026-08-20", montant: "1440.00" }] },
-    ],
-    "encaissements"
-  );
+  const attente = enAttenteDeReglement([
+    { facture: FACTURE, paiements: [], regime: "encaissements" },
+    { facture: FACTURE, paiements: [{ date: "2026-08-20", montant: "1440.00" }], regime: "encaissements" },
+  ]);
   assert.equal(attente.nombre, 1);
   assert.equal(attente.ttc, "1440.00");
   assert.equal(attente.tva, "240.00");
 });
 
 cas("une facture à moitié réglée n'attend plus que sa moitié", () => {
-  const attente = enAttenteDeReglement(
-    [{ facture: FACTURE, paiements: [{ date: "2026-08-20", montant: "500.00" }] }],
-    "encaissements"
-  );
+  const attente = enAttenteDeReglement([{ facture: FACTURE, paiements: [{ date: "2026-08-20", montant: "500.00" }], regime: "encaissements" }]);
   assert.equal(attente.ttc, "940.00");
   assert.equal(attente.tva, "156.67");
 });
 
 cas("aux débits, rien n'attend — tout est déjà déclaré", () => {
-  const attente = enAttenteDeReglement([{ facture: FACTURE, paiements: [] }], "debits");
+  const attente = enAttenteDeReglement([{ facture: FACTURE, paiements: [], regime: "debits" }]);
   assert.deepEqual(attente, { nombre: 0, ttc: "0.00", tva: "0.00" });
+});
+
+cas("une vente n'attend rien, même aux encaissements : sa TVA est déjà au relevé", () => {
+  // Le régime de chaque facture, sa réponse A du 27 décembre 2026.
+  const prestation = { facture: FACTURE, paiements: [], regime: regimeDeCeQuiEstFacture("prestations", "encaissements") };
+  const vente = { facture: FACTURE, paiements: [], regime: regimeDeCeQuiEstFacture("biens", "encaissements") };
+  const attente = enAttenteDeReglement([prestation, vente]);
+  assert.equal(attente.nombre, 1);
+  assert.equal(attente.tva, "240.00");
+});
+
+cas("Ma TVA ne garde en attente que les factures dont la TVA attend le paiement", () => {
+  const factures = [
+    { n: "vente", categorie: "biens" as const },
+    { n: "prestation", categorie: "prestations" as const },
+    { n: "ancienne", categorie: null },
+  ];
+  assert.deepEqual(dontLaTvaAttend(factures, "encaissements").map((f) => f.n), ["prestation", "ancienne"]);
+  assert.deepEqual(dontLaTvaAttend(factures, "debits"), []);
+});
+
+cas("le régime de ce qui est facturé : une vente comme aux débits, le reste suit le réglage", () => {
+  assert.equal(regimeDeCeQuiEstFacture("biens", "encaissements"), "debits");
+  assert.equal(regimeDeCeQuiEstFacture("biens", "debits"), "debits");
+  assert.equal(regimeDeCeQuiEstFacture("prestations", "encaissements"), "encaissements");
+  assert.equal(regimeDeCeQuiEstFacture("les_deux", "encaissements"), "encaissements");
+  assert.equal(regimeDeCeQuiEstFacture("prestations", "debits"), "debits");
+  // Une facture d'avant la migration 0262, ou un réglage sans réponse.
+  assert.equal(regimeDeCeQuiEstFacture(null, "encaissements"), "encaissements");
+});
+
+cas("une vente aux encaissements entre au relevé le mois de sa facture, l'acompte reçu avant le sien", () => {
+  const vente = { ...FACTURE, dateEmission: "2026-09-10" };
+  const acompte = { date: "2026-08-20", montant: "480.00", figees: [{ taux: "20.00", ht: "400.00", tva: "80.00" }] };
+  const entrees = entreesDuReleve(vente, [acompte, { date: "2026-10-05", montant: "960.00" }], regimeDeCeQuiEstFacture("biens", "encaissements"));
+  assert.deepEqual(
+    entrees.map((e) => [e.date, e.tva, e.motif]),
+    [
+      ["2026-08-20", "80.00", "acompte"],
+      ["2026-09-10", "160.00", "emission"],
+    ],
+    "le règlement d'octobre ne déclare rien : la vente a tout déclaré à sa facture"
+  );
 });
 
 console.log("\n=== Ce qui ne doit pas casser ===");
@@ -277,7 +316,7 @@ console.log("\n=== Ce qui ne doit pas casser ===");
 cas("une facture à zéro n'apporte rien, et ne divise pas par zéro", () => {
   const gratuite: FacturePourTva = { dateEmission: "2026-08-05", totalHt: "0.00", totalTva: "0.00", totalTtc: "0.00", avoirs: [] };
   assert.deepEqual(entreesDuReleve(gratuite, [{ date: "2026-08-20", montant: "10.00" }], "encaissements"), []);
-  assert.equal(enAttenteDeReglement([{ facture: gratuite, paiements: [] }], "encaissements").tva, "0.00");
+  assert.equal(enAttenteDeReglement([{ facture: gratuite, paiements: [], regime: "encaissements" }]).tva, "0.00");
 });
 
 cas("UNE FACTURE À ZÉRO N'ATTEND AUCUN RÈGLEMENT — vu sur son écran", () => {
@@ -289,7 +328,7 @@ cas("UNE FACTURE À ZÉRO N'ATTEND AUCUN RÈGLEMENT — vu sur son écran", () =
   const gratuite: FacturePourTva = { dateEmission: "2026-08-05", totalHt: "0.00", totalTva: "0.00", totalTtc: "0.00", avoirs: [] };
   assert.equal(etatPaiement(gratuite, []), "soldee");
   assert.equal(refusDuPaiement(gratuite, [], { date: "2026-09-09", montant: "0.00" }) === null, false);
-  assert.deepEqual(enAttenteDeReglement([{ facture: gratuite, paiements: [] }], "encaissements"), {
+  assert.deepEqual(enAttenteDeReglement([{ facture: gratuite, paiements: [], regime: "encaissements" }]), {
     nombre: 0,
     ttc: "0.00",
     tva: "0.00",
@@ -357,11 +396,11 @@ cas("un avoir total solde la facture sans aucun paiement, et rien n'attend plus"
   assert.equal(resteDu(annulee, []), "0.00");
   assert.equal(etatPaiement(annulee, []), "soldee");
   assert.deepEqual(entreesDuReleve(annulee, [], "encaissements"), []);
-  assert.equal(enAttenteDeReglement([{ facture: annulee, paiements: [] }], "encaissements").nombre, 0);
+  assert.equal(enAttenteDeReglement([{ facture: annulee, paiements: [], regime: "encaissements" }]).nombre, 0);
 });
 
 cas("ce qui attend se compte après l'avoir : 1 140 € et 190 € de TVA", () => {
-  const attente = enAttenteDeReglement([{ facture: AVEC_AVOIR, paiements: [] }], "encaissements");
+  const attente = enAttenteDeReglement([{ facture: AVEC_AVOIR, paiements: [], regime: "encaissements" }]);
   assert.equal(attente.ttc, "1140.00");
   assert.equal(attente.tva, "190.00");
 });
@@ -447,7 +486,7 @@ cas("un avoir venu après l'émission ne réécrit pas l'écart déclaré à l'�
 });
 
 cas("ce qu'un acompte a déclaré n'attend plus le paiement", () => {
-  const attente = enAttenteDeReglement([{ facture: FACTURE, paiements: [ACOMPTE] }], "encaissements");
+  const attente = enAttenteDeReglement([{ facture: FACTURE, paiements: [ACOMPTE], regime: "encaissements" }]);
   assert.equal(attente.ttc, "1140.00");
   assert.equal(attente.tva, "190.00");
 });

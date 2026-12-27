@@ -310,7 +310,9 @@ export const FICHES_REGLAGES: FicheModeEmploi[] = [
     geste:
       "Sous « Je reverse ma TVA aux impôts », touchez « Le mois où mon client me paie » " +
       "ou « Le mois où j'envoie la facture ».",
-    reserve: "Ce choix doit correspondre à ce que les impôts savent de vous : votre comptable vous le dit.",
+    reserve:
+      "Pour vos prestations : une vente de biens compte le mois de sa facture. " +
+      "Ce choix doit correspondre à ce que les impôts savent de vous : votre comptable vous le dit.",
     source: "src/app/reglages/ExigibiliteTva.tsx",
     preuves: ["Je reverse ma TVA aux impôts", "Le mois où mon client me paie", "Le mois où j'envoie la facture"],
     ailleurs: [{ source: "src/app/reglages/identite/page.tsx", preuves: ["<ExigibiliteTva"] }],

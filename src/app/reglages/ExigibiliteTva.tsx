@@ -5,7 +5,8 @@ import { colors } from "@/lib/design-tokens";
 import ChoixEnRangees from "@/components/atlas/reglages/ChoixEnRangees";
 import PlageTon from "@/components/atlas/reglages/PlageTon";
 import { reglerExigibiliteAction } from "./actions";
-import type { Exigibilite } from "@/lib/exigibilite-tva";
+import { laLoiFixeLeRegime, type Exigibilite } from "@/lib/exigibilite-tva";
+import type { CeQueLOnFacture } from "@/lib/cadre-de-facturation";
 
 /**
  * Quand la TVA devient exigible — le réglage, dans « Mon entreprise » depuis le
@@ -66,14 +67,27 @@ import type { Exigibilite } from "@/lib/exigibilite-tva";
  * **Et la phrase ne suit PAS le doigt** — voir le commentaire qui la précède :
  * elle nomme les deux régimes plutôt que « cette ligne », sans quoi elle
  * devance le grand chiffre du dessus pendant l'aller-retour avec le serveur.
+ *
+ * ─── CE QU'IL FACTURE DÉCIDE DE LA QUESTION, sa réponse A du 27 décembre 2026 ───
+ *
+ * Planche `appli/soignee/tva-d-une-vente.html`. La TVA d'une vente de biens
+ * est due à sa facture, ou à l'acompte payé avant (CGI, art. 269, 2-a) :
+ * « Le mois où mon client me paie » ne se propose plus à qui ne vend que des
+ * biens (`laLoiFixeLeRegime`). Une seule rangée, cochée, et ni l'écart ni la
+ * phrase du comptable : il n'y a rien à choisir. Le réglage reste écrit tel
+ * quel, et revient s'il facture des prestations. Chez qui fait les deux, le
+ * choix ne vaut plus que pour ses prestations, et le titre le dit.
  */
 export default function ExigibiliteTva({
   actuelle,
+  vousFacturez,
   periode,
   tvaRetenue,
   tvaAutre,
 }: {
   actuelle: Exigibilite;
+  /** « Vous facturez », juste en dessous : il décide de ce qui se propose ici. */
+  vousFacturez: CeQueLOnFacture | null;
   /** Le mois ou le trimestre affiché, tel qu'il est écrit dans le titre. */
   periode: string;
   /** La TVA collectée de cette période sous le régime ENREGISTRÉ. */
@@ -82,6 +96,13 @@ export default function ExigibiliteTva({
   tvaAutre: string;
 }) {
   const [choisie, setChoisie] = useState<Exigibilite>(actuelle);
+  // « Vous facturez » relit la page : le régime du serveur reprend la main
+  // quand il change (une vente le fixe, des prestations le rendent).
+  const [actuelleLue, setActuelleLue] = useState(actuelle);
+  if (actuelleLue !== actuelle) {
+    setActuelleLue(actuelle);
+    setChoisie(actuelle);
+  }
   const [enCours, setEnCours] = useState(false);
 
   async function choisir(regime: Exigibilite) {
@@ -131,13 +152,30 @@ export default function ExigibiliteTva({
   const siPaye = actuelle === "encaissements" ? tvaRetenue : tvaAutre;
   const siEnvoye = actuelle === "encaissements" ? tvaAutre : tvaRetenue;
 
+  if (laLoiFixeLeRegime(vousFacturez)) {
+    return (
+      <div className="mt-[18px]" data-atlas="tva-d-une-vente">
+        <p className="mb-0.5 text-[14px] font-semibold" style={{ color: colors.inkSoft }}>
+          Je reverse ma TVA aux impôts
+        </p>
+        <ChoixEnRangees
+          libelle="Quand ma TVA devient exigible"
+          options={[{ valeur: "vente", titre: "Le mois de la facture", quoi: "Ou celui de l'acompte, s'il est payé avant." }]}
+          valeur="vente"
+          // Rien à choisir : la rangée se lit, et le réglage enregistré n'est pas touché.
+          onChoix={() => {}}
+        />
+      </div>
+    );
+  }
+
   return (
     <div className="mt-[18px]">
       {/* Le libellé en toutes lettres, et non plus en petites capitales
           espacées (planche soignée du 26 octobre 2026) : les mots, eux, sont
           ceux qu'il a validés. */}
       <p className="mb-0.5 text-[14px] font-semibold" style={{ color: colors.inkSoft }}>
-        Je reverse ma TVA aux impôts
+        {vousFacturez === "les_deux" ? "Je reverse la TVA de mes prestations" : "Je reverse ma TVA aux impôts"}
       </p>
       <ChoixEnRangees
         libelle="Quand ma TVA devient exigible"

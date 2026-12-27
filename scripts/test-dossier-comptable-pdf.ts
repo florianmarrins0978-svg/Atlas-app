@@ -118,6 +118,7 @@ const composer = (lignes: LignePourLeDossier[], autour: Partial<DonneesDossier> 
     corrections: [],
     comptes: COMPTES,
     exigibilite: "encaissements",
+    regime: "encaissements",
     franchise: false,
     enAttente: 0,
     // Sans règlement noté : ce que les lignes des clients apportent.
@@ -184,8 +185,8 @@ const pageDe = (pages: PageLue[], titre: string) => pages.find((p) => p.texte.st
 const OCTOBRE: FenetreDuDossier = { du: "2026-10-01", au: "2026-10-31", debut: null, apres: null, jusqua: null };
 
 const FACTURES: FactureDuDossier[] = [
-  { numero: "F-2026-038", date: "2026-09-17", emiseLe: null, client: "M. Lefèvre", chantier: "Création de massif", parTaux: [{ taux: "10.00", ht: 234000, tva: 23400 }], ht: 234000, tva: 23400, ttc: 257400, avoirs: [], paiements: [{ id: "p38", date: "2026-10-08", saisiLe: null, montant: 257400, moyen: "virement", numero: null, figees: null }] },
-  { numero: "F-2026-041", date: "2026-10-05", emiseLe: null, client: "Mairie de Cholet", chantier: "Élagage des platanes", parTaux: [{ taux: "20.00", ht: 315000, tva: 63000 }], ht: 315000, tva: 63000, ttc: 378000, avoirs: [], paiements: [{ id: "p41", date: "2026-10-20", saisiLe: null, montant: 378000, moyen: "virement", numero: null, figees: null }] },
+  { numero: "F-2026-038", date: "2026-09-17", emiseLe: null, client: "M. Lefèvre", chantier: "Création de massif", parTaux: [{ taux: "10.00", ht: 234000, tva: 23400 }], ht: 234000, tva: 23400, ttc: 257400, categorie: null, avoirs: [], paiements: [{ id: "p38", date: "2026-10-08", saisiLe: null, montant: 257400, moyen: "virement", numero: null, figees: null }] },
+  { numero: "F-2026-041", date: "2026-10-05", emiseLe: null, client: "Mairie de Cholet", chantier: "Élagage des platanes", parTaux: [{ taux: "20.00", ht: 315000, tva: 63000 }], ht: 315000, tva: 63000, ttc: 378000, categorie: null, avoirs: [], paiements: [{ id: "p41", date: "2026-10-20", saisiLe: null, montant: 378000, moyen: "virement", numero: null, figees: null }] },
   {
     numero: "F-2026-042",
     date: "2026-10-12",
@@ -199,6 +200,7 @@ const FACTURES: FactureDuDossier[] = [
     ht: 330000,
     tva: 37000,
     ttc: 367000,
+    categorie: null,
     avoirs: [{ numero: "AV-2026-001", date: "2026-10-28", saisiLe: null, parTaux: [{ taux: "20.00", ht: 10000, tva: 2000 }], ht: 10000, tva: 2000, ttc: 12000 }],
     paiements: [{ id: "p42", date: "2026-10-25", saisiLe: null, montant: 100000, moyen: "virement", numero: null, figees: null }],
   },
@@ -388,6 +390,27 @@ async function main() {
     const franchise = (await lirePages(await dossier([], { ventes, franchise: true }))).find((p) => p.texte.startsWith("Registre des ventes"));
     assert.match(franchise?.texte ?? "", /TVA non applicable, art\. 293 B du CGI\./);
     assert.doesNotMatch(franchise?.texte ?? "", /TVA 10 %/, "une franchise n'a pas de colonne de TVA");
+  });
+
+  // Sa réponse A du 27 décembre 2026 : la TVA d'une vente de biens est due à
+  // sa facture, même aux encaissements, et la phrase dit ce que les lignes portent.
+  await test("la phrase du registre suit ses lignes : une vente y ajoute sa TVA due dès la facture ; que des ventes, ou aucune ligne chez qui ne vend que des biens, les débits", async () => {
+    const phrase = async (autour: Partial<DonneesDossier>) =>
+      ((await lirePages(await dossier([], autour))).find((p) => p.texte.startsWith("Registre des ventes"))?.texte ?? "").replace(/\s+/g, " ");
+    const enVente = <R extends { categorie: unknown }>(r: R): R => ({ ...r, categorie: "biens" });
+    const ATTENTE = "TVA en attente du paiement au 44574, due au 44571 quand le client paie.";
+    const VENTE = "Celle d'une vente de biens est due au 44571 dès la facture.";
+    const DES_LA_FACTURE = "TVA due au 44571 dès la facture.";
+
+    const melees = await phrase({ ventes: { periode: [enVente(ventes.periode[0]!), ...ventes.periode.slice(1)], avant: ventes.avant } });
+    assert.ok(melees.includes(`${ATTENTE} ${VENTE}`), `la vente n'est pas dite à côté des prestations : ${melees.slice(0, 300)}`);
+    const toutes = await phrase({ ventes: { periode: ventes.periode.map(enVente), avant: ventes.avant.map(enVente) } });
+    assert.ok(toutes.includes(DES_LA_FACTURE), `que des ventes : ${toutes.slice(0, 300)}`);
+    assert.ok(!toutes.includes("44574"), "un registre sans rien en attente parle du 44574");
+    const prestations = await phrase({ ventes });
+    assert.ok(prestations.includes(ATTENTE) && !prestations.includes(VENTE), "des prestations seules disent la vente");
+    const sansLigne = await phrase({ ventes: SANS_VENTES, annulations: [annulee()], regime: "debits" });
+    assert.ok(sansLigne.includes(DES_LA_FACTURE) && !sansLigne.includes("44574"), `sans ligne, la phrase ne suit pas ce qu'il facture : ${sansLigne.slice(0, 300)}`);
   });
 
   // Son choix A du 23 décembre 2026 (`appli/soignee/factures-d-acompte-au-dossier.html`).

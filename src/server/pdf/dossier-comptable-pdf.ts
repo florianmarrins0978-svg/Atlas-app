@@ -12,6 +12,7 @@ import { ligneDuTotal, type LigneImprimee } from "@/lib/ticket-imprime";
 import { couleurDe, nomCategorie, type CleCompta } from "@/lib/categories-comptables";
 import { colonneDuPaiement, ecritSurSonCompte, estUneDepense, libelleAvecLApport, ordreDesCategories, tauxDuRegistre, tauxEnMots, tvaAuTaux, estUneFactureDAcompte, moinsLesAcomptes, registreEnSuite, ventesEnMots, type FactureDAcompteDuDossier, type LigneComptable, type RangDuRegistre } from "@/lib/dossier-du-comptable";
 import { mentionFranchise } from "@/lib/franchise-tva";
+import { regimeDeCeQuiEstFacture, regimesPresents } from "@/lib/exigibilite-tva";
 import { motDuTicket } from "@/lib/achat-tva";
 import { libelleMotif, motDeLAcompte, origineDeLAcompte, suiteDeLaPiece, type AcompteNomme, ecartSignale, totalSigne, type Categorie, type Ecart, type Motif } from "@/lib/pour-mon-comptable";
 import { duJourAuJour, duJourAuJourEnEntier, jourDeLettre, jourEtMoisEnChiffres, jourNumerique } from "@/lib/jour";
@@ -107,7 +108,10 @@ export type DonneesDossier = {
   encaisse: number;
   /** Les numéros que le registre et les phrases citent, tels que Réglages les donne. */
   comptes: Record<"ventes" | "clients" | "acomptesRecus" | "tvaCollectee" | "tvaEnAttente" | "tvaDeductible" | "tvaImmobilisations" | "tvaAutoliquidee" | "apport", string>;
+  /** Son réglage, tel qu'écrit : chaque facture du registre est lue dessus (`regimeDeCeQuiEstFacture`). */
   exigibilite: "encaissements" | "debits";
+  /** Le régime de ce qu'il facture : ce que le registre annonce quand il n'a aucune ligne. */
+  regime: "encaissements" | "debits";
   franchise: boolean;
   /**
    * Les lignes du relevé qui attendent encore leur pièce, et qui ne sont donc
@@ -1003,10 +1007,15 @@ function registre(c: Composition, d: DonneesDossier): { premiere: PDFPage; annul
     { t: centimesEnEuros(somme(periode, (r) => r.ht)), police: p.gras, teinte: ENCRE },
   ];
   let y = enTete(page, p, "Registre des ventes", bilan, { compte: d.comptes.ventes });
+  // La phrase dit ce que ses lignes portent : une vente de biens n'attend pas
+  // le paiement (`regimeDeCeQuiEstFacture`), et la comptable lit pourquoi sa
+  // TVA est déjà au 44571.
+  const regimes = regimesPresents([...periode, ...avant].map((r) => regimeDeCeQuiEstFacture(r.categorie, d.exigibilite)), d.regime);
   const mot = d.franchise
     ? `Une ligne par facture de la période. Clients au ${d.comptes.clients}. ${mentionFranchise(d.au)}`
-    : d.exigibilite === "encaissements"
-      ? `Une ligne par facture de la période. Clients au ${d.comptes.clients}, TVA en attente du paiement au ${d.comptes.tvaEnAttente}, due au ${d.comptes.tvaCollectee} quand le client paie.`
+    : regimes.includes("encaissements")
+      ? `Une ligne par facture de la période. Clients au ${d.comptes.clients}, TVA en attente du paiement au ${d.comptes.tvaEnAttente}, due au ${d.comptes.tvaCollectee} quand le client paie.` +
+        (regimes.includes("debits") ? ` Celle d'une vente de biens est due au ${d.comptes.tvaCollectee} dès la facture.` : "")
       : `Une ligne par facture de la période. Clients au ${d.comptes.clients}, TVA due au ${d.comptes.tvaCollectee} dès la facture.`;
   const lignesDuMot = enLignes([{ t: mot, police: p.sans, teinte: ENCRE }], 9, UTILE);
   poserLignes(page, lignesDuMot, MARGE, y - 14, 9, 12);

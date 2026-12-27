@@ -59,7 +59,7 @@ for (let t = 0; t < tours; t++) {
     });
     const ht = parTaux.reduce((s, p) => s + p.ht, 0);
     const tva = parTaux.reduce((s, p) => s + p.tva, 0);
-    const f: FactureDuDossier = { numero: `F-${String(++n).padStart(3, "0")}`, date: jour(), emiseLe: null, client: un(["M. Roux", "Mme Perrin", "SCI Les Tilleuls"]), chantier: null, parTaux, ht, tva, ttc: ht + tva, avoirs: [], paiements: [] };
+    const f: FactureDuDossier = { numero: `F-${String(++n).padStart(3, "0")}`, date: jour(), emiseLe: null, client: un(["M. Roux", "Mme Perrin", "SCI Les Tilleuls"]), chantier: null, parTaux, ht, tva, ttc: ht + tva, categorie: null, avoirs: [], paiements: [] };
     // Des avoirs : chacun sur un taux, jamais plus que ce que ce taux porte encore.
     const reste = new Map(parTaux.map((p) => [p.taux, { ...p }]));
     for (let a = 0; a < (hasard() < 0.3 ? entier(1, 2) : 0); a++) {

@@ -63,6 +63,7 @@ const facture: FactureDuDossier = {
   ht: 3000000,
   tva: 600000,
   ttc: 3600000,
+  categorie: null,
   avoirs: [],
   paiements: [
     { id: "a1", date: "2026-10-14", saisiLe: null, montant: 1080000, moyen: "cheque", numero: "1234567", figees: [{ taux: "20.00", ht: "9000.00", tva: "1800.00" }] },
@@ -138,6 +139,7 @@ test("annulé après l'arrêt de son dossier, l'acompte non repris sort du 4191 
     reprise: null,
     montant: 600000,
     tva: 100000,
+    categorie: null,
     acompteHt: 500000,
     surSonDevis: true,
     jourDOrigine: "2026-11-05",
@@ -185,6 +187,53 @@ test("soldée par ses seuls acomptes, la facture rend due l'écart avec le devis
   assert.equal(solde(e, "44574"), 0, "rien ne reste en attente");
   assert.equal(solde(e, "4191"), 0);
   assert.equal(solde(e, "411"), 0);
+});
+
+// Sa réponse A du 27 décembre 2026 : la TVA d'une vente de biens est due à sa
+// facture (CGI, art. 269, 2-a), même chez qui reverse aux encaissements.
+test("une vente de biens aux encaissements : sa TVA au 44571 dès la facture, rien au 44574, son règlement ne la redéclare pas", () => {
+  const vente: FactureDuDossier = { ...facture, numero: "F-2026-046", categorie: "biens", paiements: [{ id: "s2", date: "2026-12-10", saisiLe: null, montant: 3600000, moyen: "virement", numero: null, figees: null }] };
+  const { periode } = registreDesVentes([vente], FENETRE);
+  const e = fec({ ventes: periode, reglements: reglementsEtAcomptesDuDossier([vente], [], FENETRE) });
+  assert.deepEqual(ecrituresEquilibrees(e).desequilibrees, []);
+  assert.deepEqual(e.filter((x) => x.journal === "VT" && x.compte.startsWith("445")).map((x) => [x.compte, x.credit]), [["44571", 600000]], "la vente écrit sa TVA due");
+  assert.equal(solde(e, "44574"), 0, "rien n'attend le paiement");
+  assert.equal(solde(e, "44571"), -600000, "6 000 € de TVA due, une seule fois");
+  // Le témoin : la même facture en prestations attend au 44574 jusqu'au paiement.
+  const prestation: FactureDuDossier = { ...vente, categorie: "prestations" };
+  const t = fec({ ventes: registreDesVentes([prestation], FENETRE).periode, reglements: [] });
+  assert.equal(solde(t, "44574"), -600000, "le témoin attend");
+});
+
+test("une vente de biens retirée après l'arrêt : rien ne repasse en attente", () => {
+  const annulation: Correction & { apport: number } = {
+    reglementId: "s2",
+    jour: "2026-12-20",
+    saisieLe: new Date("2026-12-20T10:00:00Z"),
+    facture: "F-2026-046",
+    client: "SARL Bâtir Ouest",
+    moyen: "virement",
+    numero: null,
+    compte: "banque",
+    reprise: null,
+    montant: 3600000,
+    tva: 600000,
+    categorie: "biens",
+    acompteHt: null,
+    surSonDevis: false,
+    jourDOrigine: "2026-12-10",
+    saisieDOrigine: new Date("2026-12-10T10:00:00Z"),
+    virementId: null,
+    apport: 0,
+  };
+  const e = fec({ corrections: [annulation] });
+  assert.deepEqual(ecrituresEquilibrees(e).desequilibrees, []);
+  assert.equal(solde(e, "44574"), 0);
+  assert.equal(solde(e, "44571"), 0);
+  assert.equal(solde(e, "411"), 3600000, "le client redoit");
+  // Le témoin : un règlement de prestations retiré fait repasser sa TVA en attente.
+  const t = fec({ corrections: [{ ...annulation, categorie: "prestations" }] });
+  assert.equal(solde(t, "44574"), -600000);
 });
 
 console.log(`\n${passed} passé(s), ${failed} échec(s).`);

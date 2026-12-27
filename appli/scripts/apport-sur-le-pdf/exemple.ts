@@ -52,7 +52,7 @@ const lignes = (variante: "aujourdhui" | "a" | "b"): LignePourLeDossier[] => [
 ];
 // La vente du mois, payée en espèces : la caisse qu'il avait.
 const ventes: RangDuRegistre[] = [
-  { numero: "F2026-000012", genre: "facture", facture: "F2026-000012", date: "2026-12-02", client: "Mme Durand", chantier: "Taille de haie", parTaux: [{ taux: "10.00", ht: 32909, tva: 3291 }], ht: 32909, tva: 3291, ttc: 36200, acomptes: [], tvaDueALEmission: 0, payeeLe: "2026-12-02", enPartie: false, reste: 0 },
+  { numero: "F2026-000012", genre: "facture", facture: "F2026-000012", date: "2026-12-02", client: "Mme Durand", chantier: "Taille de haie", categorie: null, parTaux: [{ taux: "10.00", ht: 32909, tva: 3291 }], ht: 32909, tva: 3291, ttc: 36200, acomptes: [], tvaDueALEmission: 0, payeeLe: "2026-12-02", enPartie: false, reste: 0 },
 ];
 const comptes = { clients: "411", acomptesRecus: "4191", fournisseurs: "401", banque: "512", caisse: "530", ventes: "706", tvaCollectee: "44571", tvaEnAttente: "44574", tvaDeductible: "44566", tvaImmobilisations: "44562", tvaAutoliquidee: "4452", chequesAEncaisser: "5112", cartesAEncaisser: "5115", aClasser: "471", apport: "108" };
 
@@ -74,6 +74,7 @@ void (async () => {
       corrections: [],
       comptes,
       exigibilite: "encaissements",
+      regime: "encaissements",
       franchise: false,
       enAttente: 0,
       // La vente de 362,00 € payée en espèces, seul encaissement du mois.

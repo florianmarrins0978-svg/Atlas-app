@@ -10,6 +10,7 @@ import {
   resteDu,
   type EtatPaiement,
   type Exigibilite,
+  type RegimeDeLEntreprise,
   type FacturePourTva,
   type Paiement,
   partsDeLAcompte,
@@ -41,6 +42,7 @@ import { lireLesCorrections, noterUneAnnulation } from "./ecritures-correctives"
 import { lePatronRectifieLeVirement, relierLeVirement } from "./rectifications";
 import type { DbOrTx } from "../db/client";
 import type { CiviliteClient } from "../../lib/civilite";
+import { categorieDeLaFacture, type CeQueLOnFacture } from "../../lib/cadre-de-facturation";
 import { avoirsDesFactures, type AvoirEnregistre } from "./avoirs";
 
 /**
@@ -117,6 +119,12 @@ export type FactureEnAttente = {
   // `avecCivilite` sous le titre de quatre écrans, et une chaîne quelconque
   // aurait demandé un transtypage à chacun d'eux.
   clientCivilite: CiviliteClient | null;
+  /**
+   * Ce que la facture porte, figé à son émission (`categorieDeLaFacture`,
+   * migration 0262) : une vente compte sa TVA le mois de sa facture, quel que
+   * soit le réglage (`regimeDeCeQuiEstFacture`). `null` : une facture d'avant.
+   */
+  categorie: CeQueLOnFacture | null;
   /** Ce qui reste à recevoir. */
   reste: string;
   etat: EtatPaiement;
@@ -128,14 +136,18 @@ export type FactureEnAttente = {
 /** Un règlement retiré : ce qu'il était, et quand il a été retiré. */
 export type ReglementRetire = { id: string; date: string; montant: string; retireLe: Date };
 
-/** Le régime de l'entreprise. Aucun défaut deviné : la colonne le porte. */
-export async function exigibiliteDe(ctx: Ctx): Promise<Exigibilite> {
+/**
+ * Son réglage, tel qu'il l'a écrit, et ce qu'il facture : les deux entrées de
+ * `regimeDeCeQuiEstFacture`, qui les lit facture par facture (sa réponse A du
+ * 27 décembre 2026). Aucun défaut deviné : la colonne porte le réglage.
+ */
+export async function exigibiliteDe(ctx: Ctx): Promise<RegimeDeLEntreprise> {
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
     const [ligne] = await tx
-      .select({ regime: entreprises.tvaExigibilite })
+      .select({ regime: entreprises.tvaExigibilite, ceQueVousFacturez: entreprises.ceQueVousFacturez })
       .from(entreprises)
       .where(eq(entreprises.id, ctx.entrepriseId));
-    return (ligne?.regime ?? "encaissements") as Exigibilite;
+    return { reglage: (ligne?.regime ?? "encaissements") as Exigibilite, vousFacturez: ligne?.ceQueVousFacturez ?? null };
   });
 }
 
@@ -187,6 +199,8 @@ export async function lireFacturesAvecPaiements(tx: DbOrTx): Promise<FactureEnAt
         clientTelephone: factures.clientTelephone,
         clientEmail: factures.clientEmail,
         clientCivilite: factures.clientCivilite,
+        entrepriseCeQueVousFacturez: factures.entrepriseCeQueVousFacturez,
+        categorieOperations: factures.categorieOperations,
       })
       .from(factures)
       .where(eq(factures.statut, "emise"))
@@ -235,12 +249,13 @@ export async function lireFacturesAvecPaiements(tx: DbOrTx): Promise<FactureEnAt
 
   const avoirsParFacture = await avoirsDesFactures(tx, lignes.map((f) => f.id));
 
-  return lignes.map((f) => {
+  return lignes.map(({ entrepriseCeQueVousFacturez, categorieOperations, ...f }) => {
     const paiements = parFacture.get(f.id) ?? [];
     const avoirs = avoirsParFacture.get(f.id) ?? [];
     const pourTva: FacturePourTva = { ...f, avoirs };
     return {
       ...f,
+      categorie: categorieDeLaFacture(entrepriseCeQueVousFacturez, categorieOperations),
       avoirs,
       paiements,
       retires: retiresParFacture.get(f.id) ?? [],
@@ -751,9 +766,9 @@ export async function reglementsRetiresDeLaPeriode(
   ctx: Ctx,
   debut: string,
   fin: string
-): Promise<(ReglementRetire & { factureId: string; numeroCommercial: string; clientNom: string | null })[]> {
-  return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, (tx) =>
-    tx
+): Promise<(ReglementRetire & { factureId: string; numeroCommercial: string; clientNom: string | null; categorie: CeQueLOnFacture | null })[]> {
+  return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
+    const lus = await tx
       .select({
         id: reglementsRetires.id,
         factureId: reglementsRetires.factureId,
@@ -762,12 +777,16 @@ export async function reglementsRetiresDeLaPeriode(
         date: reglementsRetires.datePaiement,
         montant: reglementsRetires.montant,
         retireLe: reglementsRetires.retireLe,
+        ceQueVousFacturez: factures.entrepriseCeQueVousFacturez,
+        categorieOperations: factures.categorieOperations,
       })
       .from(reglementsRetires)
       .innerJoin(factures, eq(factures.id, reglementsRetires.factureId))
       .where(and(gte(reglementsRetires.datePaiement, debut), lte(reglementsRetires.datePaiement, fin)))
-      .orderBy(desc(reglementsRetires.datePaiement))
-  );
+      .orderBy(desc(reglementsRetires.datePaiement));
+    // Sa catégorie : le règlement retiré d'une vente n'a jamais fait le relevé (`dontLaTvaAttend`).
+    return lus.map(({ ceQueVousFacturez, categorieOperations, ...r }) => ({ ...r, categorie: categorieDeLaFacture(ceQueVousFacturez, categorieOperations) }));
+  });
 }
 
 /** Combien de factures attendent, et depuis combien de temps la plus ancienne. */

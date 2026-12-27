@@ -1,4 +1,5 @@
 import type { MoyenDePaiement } from "./acomptes-facture";
+import type { CeQueLOnFacture } from "./cadre-de-facturation";
 import type { CompteDuPaiement } from "./achats-par-la-piece";
 import { tvaDeLaFacture } from "./achat-tva";
 import { CLES_COMPTA, estPaiementDeClient, FAMILLES, familleDe, tvaDe, type CleCompta } from "./categories-comptables";
@@ -168,6 +169,12 @@ export type FactureDuDossier = {
   tva: number;
   ttc: number;
   /**
+   * Ce qu'elle porte, figé à son émission (`categorieDeLaFacture`) : la TVA
+   * d'une vente est due à sa facture, quel que soit le réglage
+   * (`regimeDeCeQuiEstFacture`). `null` : une facture d'avant la migration 0262.
+   */
+  categorie: CeQueLOnFacture | null;
+  /**
    * Quand elle a été émise, avoirs et règlements quand ils ont été saisis :
    * c'est ce qui range une saisie faite après un arrêt dans le dossier suivant
    * (`dansLeDossier`). `null` : une facture d'avant les horodatages, que sa
@@ -204,7 +211,14 @@ export function acompteFige(figees: readonly PartFigee[] | null): AcompteFige | 
  * `paiement` : le règlement noté lui-même, son moyen et son montant. `null` :
  * il a été retiré de la facture, et la ligne de la banque paie seule.
  */
-export type ReglementDeFacture = { numero: string; client: string; tvaDue: number; paiement: { moyen: MoyenDePaiement | null; montant: number; cle: CleDuMoyen } | null };
+export type ReglementDeFacture = {
+  numero: string;
+  client: string;
+  tvaDue: number;
+  paiement: { moyen: MoyenDePaiement | null; montant: number; cle: CleDuMoyen } | null;
+  /** Ce que porte la facture (`FactureDuDossier`) ; `null` pour un acompte qu'aucune facture n'a repris, dont la TVA est due le jour reçu sous les deux régimes. */
+  categorie: CeQueLOnFacture | null;
+};
 
 export const centimesEnTexte = (centimes: number) => (centimes / 100).toFixed(2);
 
@@ -263,7 +277,7 @@ export function reglementDe(f: FactureDuDossier, paiementId: string | null, reti
   const note = paiementId === null ? undefined : f.paiements.find((x) => x.id === paiementId);
   const p = note ?? retire;
   const tvaDue = note ? (tvaDueParReglement(f).get(note.id) ?? 0) : 0;
-  return { numero: f.numero, client: f.client, tvaDue, paiement: p ? { moyen: p.moyen, montant: p.montant, cle: cleDuMoyen(p.moyen) } : null };
+  return { numero: f.numero, client: f.client, tvaDue, paiement: p ? { moyen: p.moyen, montant: p.montant, cle: cleDuMoyen(p.moyen) } : null, categorie: f.categorie };
 }
 
 // ─── Les paiements notés ─────────────────────────────────────────────────────
@@ -379,7 +393,7 @@ export function reglementsEtAcomptesDuDossier(
  * de la banque qui l'apporte : la ligne n'en fait que la remise (`montantRemis`).
  */
 export function reglementDeLAcompte(a: { devis: string; client: string | null; montant: number; moyen: MoyenDePaiement | null }, tvaDue: number): ReglementDeFacture {
-  return { numero: a.devis, client: clientDuDossier(a.client), tvaDue, paiement: { moyen: a.moyen, montant: a.montant, cle: cleDuMoyen(a.moyen) } };
+  return { numero: a.devis, client: clientDuDossier(a.client), tvaDue, paiement: { moyen: a.moyen, montant: a.montant, cle: cleDuMoyen(a.moyen) }, categorie: null };
 }
 
 /** Un règlement compté parmi les entrées d'un relevé, comme une ligne : il est sa propre pièce. */
@@ -543,6 +557,8 @@ export type RangDuRegistre = {
   date: string;
   client: string;
   chantier: string | null;
+  /** Ce que porte la facture ; pour un avoir, celle qu'il corrige (`FactureDuDossier`). */
+  categorie: CeQueLOnFacture | null;
   parTaux: PartDeTaux[];
   ht: number;
   tva: number;
@@ -592,7 +608,7 @@ export function registreDesVentes(factures: readonly FactureDuDossier[], fenetre
   const dedans = (jour: string, saisiLe: Date | null) => dansLeDossier(fenetre, jour, saisiLe);
   for (const f of factures) {
     const etat = etatAu(f, fenetre);
-    const commun = { facture: f.numero, client: f.client, chantier: f.chantier };
+    const commun = { facture: f.numero, client: f.client, chantier: f.chantier, categorie: f.categorie };
     const acomptes = f.paiements.flatMap((p) => {
       const a = acompteFige(p.figees);
       return a ? [{ ...a, ttc: p.montant, paiementId: p.id }] : [];

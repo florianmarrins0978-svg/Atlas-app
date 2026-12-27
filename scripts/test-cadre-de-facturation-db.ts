@@ -15,10 +15,13 @@ import {
   majCategorieDeLaFacture,
   majLigneDeFacture,
   manquesDeLaFactureAEmettre,
+  releveTvaCollectee,
+  relevesSousLesDeuxRegimes,
 } from "../src/server/repositories/factures";
 import { faireLaFactureDAcompte, pdfDeLaFactureDAcompte } from "../src/server/repositories/factures-d-acompte";
 import { avoirsDeLaFacture, faireUnAvoir, pdfDeLAvoir } from "../src/server/repositories/avoirs";
-import { reglerExigibilite } from "../src/server/repositories/paiements-facture";
+import { exigibiliteDe, facturesEnAttente, reglerExigibilite } from "../src/server/repositories/paiements-facture";
+import { dontLaTvaAttend } from "../src/lib/exigibilite-tva";
 import { envoyerALUrssafAction } from "../src/app/chantiers/[id]/facture/actions";
 import { reglerCeQueVousFacturezAction } from "../src/app/reglages/actions";
 import { nettoyerBase } from "./_test-db";
@@ -263,6 +266,80 @@ async function main() {
     const texte = texteDuPdf(pdf.pdf).replace(/\s+/g, " ");
     // Rien ne se choisit sur un acompte : la catégorie d'office.
     assert.ok(texte.includes("Opérations Prestations de services"), `la catégorie n'est pas sur le papier : ${texte.slice(0, 300)}`);
+  });
+
+  console.log("\n=== La TVA d'une vente (sa réponse A du 27 décembre 2026) ===\n");
+
+  // Un an de chaque côté : la période ne dépend pas du jour où la suite tourne.
+  const AN = { debut: "2025-01-01", fin: "2028-12-31" };
+
+  await test("chez qui fait les deux, aux encaissements : la vente entre au relevé à sa facture, la prestation attend son paiement", async () => {
+    const ctx = await contexte("vente-releve");
+    await entreprisesRepo.reglerCeQueVousFacturez(ctx, "les_deux");
+    await reglerExigibilite(ctx, "encaissements");
+    const vente = await brouillon(ctx);
+    assert.equal((await majCategorieDeLaFacture(ctx, vente.id, "biens")).ok, true);
+    await emettreFacture(ctx, vente.id);
+    const prestation = await brouillon(ctx);
+    await emettreFacture(ctx, prestation.id);
+
+    const r = await releveTvaCollectee(ctx, AN.debut, AN.fin);
+    assert.deepEqual([r.reglage, r.regime], ["encaissements", "encaissements"], "le relevé a perdu son réglage");
+    assert.deepEqual(
+      r.lignes.map((l) => [l.factureId, l.motif, l.regime, l.totalTva]),
+      [[vente.id, "emission", "debits", "60.00"]],
+      "la vente n'est pas entrée à sa facture, ou la prestation impayée y est entrée"
+    );
+    assert.deepEqual(r.enAttente, { nombre: 1, ttc: "360.00", tva: "60.00" }, "l'attente ne compte que la prestation");
+    // Les deux restent à payer ; seule la prestation attend pour sa TVA (`dontLaTvaAttend`).
+    assert.equal((await facturesEnAttente(ctx)).length, 2);
+    // L'autre régime ne déplace pas la vente : l'écart ne vient que de la prestation.
+    const deux = await relevesSousLesDeuxRegimes(ctx, AN.debut, AN.fin);
+    assert.deepEqual([deux.retenu.totalTva, deux.autre.totalTva], ["60.00", "120.00"]);
+  });
+
+  await test("qui ne vend que des biens n'a plus de choix : le relevé compte aux débits, le réglage écrit reste et revient avec des prestations", async () => {
+    const ctx = await contexte("vente-seule");
+    await reglerExigibilite(ctx, "encaissements");
+    await entreprisesRepo.reglerCeQueVousFacturez(ctx, "biens");
+    assert.deepEqual(await exigibiliteDe(ctx), { reglage: "encaissements", vousFacturez: "biens" });
+    const facture = await brouillon(ctx);
+    await emettreFacture(ctx, facture.id);
+    const r = await releveTvaCollectee(ctx, AN.debut, AN.fin);
+    assert.deepEqual([r.reglage, r.regime], ["encaissements", "debits"], "l'écran annoncerait les encaissements à qui ne vend que des biens");
+    assert.equal(r.totalTva, "60.00");
+    assert.equal(r.enAttente.nombre, 0);
+    const [e] = await withEntreprise(ctx.utilisateurId, ctx.entrepriseId, (tx) =>
+      tx.select({ reglage: entreprises.tvaExigibilite }).from(entreprises).where(eq(entreprises.id, ctx.entrepriseId))
+    );
+    assert.equal(e?.reglage, "encaissements", "le réglage écrit a été remplacé");
+
+    await entreprisesRepo.reglerCeQueVousFacturez(ctx, "prestations");
+    const revenu = await releveTvaCollectee(ctx, AN.debut, AN.fin);
+    assert.equal(revenu.regime, "encaissements", "le réglage n'est pas revenu");
+    // La facture partie reste une vente : sa TVA reste au relevé.
+    assert.equal(revenu.totalTva, "60.00");
+  });
+
+  // La trouvaille 1 de la revue du second temps : la règle s'appliquait deux
+  // fois, à l'entreprise puis à la facture, et une prestation déjà partie
+  // passait aux débits le jour où il répondait « Des ventes de biens ».
+  await test("une prestation partie avant « Des ventes de biens » garde son réglage : elle attend son paiement, le mois passé ne bouge pas", async () => {
+    const ctx = await contexte("prestation-puis-vente");
+    await entreprisesRepo.reglerCeQueVousFacturez(ctx, "prestations");
+    await reglerExigibilite(ctx, "encaissements");
+    const prestation = await brouillon(ctx);
+    await emettreFacture(ctx, prestation.id);
+    const avant = await releveTvaCollectee(ctx, AN.debut, AN.fin);
+
+    await entreprisesRepo.reglerCeQueVousFacturez(ctx, "biens");
+    const apres = await releveTvaCollectee(ctx, AN.debut, AN.fin);
+    assert.deepEqual(apres.lignes, avant.lignes, "la prestation impayée est entrée au relevé");
+    assert.equal(apres.totalTva, "0.00");
+    assert.deepEqual(apres.enAttente, { nombre: 1, ttc: "360.00", tva: "60.00" }, "la prestation n'attend plus son paiement");
+    // Ma TVA la garde en attente, et l'écran annonce les débits de ce qu'il vend.
+    assert.deepEqual(dontLaTvaAttend(await facturesEnAttente(ctx), apres.reglage).map((f) => f.id), [prestation.id]);
+    assert.deepEqual([apres.reglage, apres.regime], ["encaissements", "debits"]);
   });
 
   console.log(`\n${failed === 0 ? "✅" : "❌"} Ce que vous facturez, en base : ${passed} réussi(s), ${failed} échec(s).`);

@@ -161,8 +161,9 @@ connaît l'option (`src/app/reglages/ExigibiliteTva.tsx`) ; elle l'imprime depui
 le 27 décembre, quand la facture porte de la TVA et des prestations : l'option
 ne vaut pas pour une vente de biens (`mentionsDeTva`). Elle
 n'arrête pas encore une facture d'entreprise sans SIREN du client : sa date
-(aujourd'hui ou le 1er septembre 2027) et le cas d'une entreprise à l'étranger
-attendent sa réponse. Elle imprime le
+(aujourd'hui ou le 1er septembre 2027) attend sa réponse. Une entreprise à
+l'étranger n'a pas de SIRET : la case « À l'étranger » de sa fiche le dit, et sa
+facture part en PDF (`recoitLaFactureElectronique`). Elle imprime le
 lieu des travaux : pour des plantes livrées sur le chantier, c'est l'adresse de
 livraison, à confirmer quand le lot se fera.
 

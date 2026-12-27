@@ -1,7 +1,7 @@
 import { manquesDuDevis, type Manque } from "@/lib/mentions-manquantes";
 import { TAUX_SANS_TVA, tauxRendus, tauxSousAutoliquidation } from "@/lib/autoliquidation";
 import { lignesDeLaPiece, sansTva } from "@/lib/franchise-tva";
-import { avecCivilite, estUneEntreprise } from "@/lib/civilite";
+import { avecCivilite, estUneEntreprise, siretDuClient } from "@/lib/civilite";
 import { caseParDefaut, laCaseExiste } from "@/lib/services-a-la-personne";
 import { and, asc, desc, eq, isNull, sql } from "drizzle-orm";
 import { jourIso, moisDuPatron } from "@/lib/jour";
@@ -353,7 +353,7 @@ export async function getOuCreerDevisBrouillon(ctx: Ctx, chantierId: string) {
       // Recopiée comme le nom : le document dit comment on s'adressait à son
       // destinataire CE JOUR-LÀ (migration 0038).
       clientCivilite: client?.civilite ?? null,
-      clientSiret: client?.siret ?? null,
+      clientSiret: client ? siretDuClient(client) : null,
       // La sous-traitance du CHANTIER, figée sur le devis (migration 0119) :
       // un devis parti garde ce qu'il disait, même si le chantier bascule.
       autoliquidation: chantier.autoliquidation,

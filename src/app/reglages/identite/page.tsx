@@ -127,7 +127,8 @@ export default async function IdentitePage() {
           <>
             <PeriodiciteTvaReglage initiale={periodicite} />
             <ExigibiliteTva
-              actuelle={releves.retenu.regime}
+              actuelle={releves.retenu.reglage}
+              vousFacturez={e?.ceQueVousFacturez ?? null}
               periode={libellePeriode(courante)}
               tvaRetenue={enEuros(Number(releves.retenu.totalTva))}
               tvaAutre={enEuros(Number(releves.autre.totalTva))}

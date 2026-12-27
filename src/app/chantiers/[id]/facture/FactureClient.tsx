@@ -53,6 +53,7 @@ import type { ArretDuPlafond as Arret } from "@/lib/franchise-plafond";
 import type { Manque } from "@/lib/mentions-manquantes";
 import { estUneEntreprise, estUnClientPublic, type CiviliteClient } from "@/lib/civilite";
 import type { CeQueLOnFacture } from "@/lib/cadre-de-facturation";
+import { regimeDeCeQuiEstFacture } from "@/lib/exigibilite-tva";
 import ChoixEnMots from "@/components/atlas/reglages/ChoixEnMots";
 import { peutPreparerLaPiece } from "@/lib/preparation-devis";
 import { echeanceMaxJours, lignesChorus, referenceChorusLue } from "@/lib/facture-publique";
@@ -273,6 +274,10 @@ export default function FactureClient({
    * attend son règlement. Lui dire l'inverse — ce que cet écran faisait — lui
    * ferait chercher dans son relevé un montant qui n'y est pas, et douter de
    * l'application au lieu de noter son paiement.
+   *
+   * Son réglage (`exigibiliteDe`), que `regimeDeCeQuiEstFacture` lit sur la
+   * catégorie de la facture : une facture « Vente » entre au relevé à son
+   * émission.
    */
   regimeTva: "encaissements" | "debits";
 }) {
@@ -1718,7 +1723,7 @@ export default function FactureClient({
               {clientPublic ? "En la téléchargeant" : "En l'envoyant"}, vous l&apos;arrêtez :{" "}
               {franchise !== null
                 ? "elle ne se modifie plus."
-                : regimeTva === "encaissements"
+                : regimeDeCeQuiEstFacture(categorie, regimeTva) === "encaissements"
                   ? "elle ne se modifie plus, et entrera au relevé de TVA le jour où votre client vous paiera."
                   : "elle entre dans votre TVA et ne se modifie plus."}
             </p>

@@ -11,7 +11,7 @@ import { withEntreprise } from "../db/with-entreprise";
 import { chantiers, clients, envoisFacturesDAcompte, factures, facturesDAcompte, paiementsFacture } from "../db/schema";
 import type { Ctx } from "./context";
 import type { CanalClient } from "@/lib/canal-client";
-import type { CiviliteClient } from "@/lib/civilite";
+import { siretDuClient, type CiviliteClient } from "@/lib/civilite";
 import { jourIso } from "@/lib/jour";
 import { categorieDeLaFacture } from "@/lib/cadre-de-facturation";
 import { enCentimes, type FactureDAcompteDuDossier } from "@/lib/dossier-du-comptable";
@@ -49,6 +49,7 @@ async function clientDuPaiement(tx: DbOrTx, p: { chantierId: string | null; fact
       adresse: clients.adresse,
       telephone: clients.telephone,
       siret: clients.siret,
+      aLEtranger: clients.aLEtranger,
       adresseChantier: chantiers.adresseChantier,
     })
     .from(chantiers)
@@ -118,7 +119,7 @@ export async function faireLaFactureDAcompte(ctx: Ctx, paiementId: string, maint
         clientCivilite: (client.civilite as CiviliteClient | null) ?? null,
         clientAdresse: client.adresse,
         clientTelephone: client.telephone,
-        clientSiret: client.siret,
+        clientSiret: siretDuClient(client),
         adresseChantier: client.adresseChantier,
         devise: "EUR",
         tauxTva: tva.parts[0]?.taux ?? "0.00",

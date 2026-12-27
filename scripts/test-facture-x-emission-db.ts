@@ -31,6 +31,11 @@ import { joints } from "./_juger-facture-x";
 // garde le PDF ordinaire au lieu de ne rien recevoir. Tout tourne sous
 // `atlas_app`, comme chez lui.
 //
+// **Une entreprise à l'étranger** (sa réponse A du 27 décembre 2026) relève de
+// l'e-reporting : sa pièce est le PDF verrouillé, même quand son adresse se
+// lit (un code postal allemand a cinq chiffres, et le pays manque souvent), et la case de sa fiche, cochée
+// après la facture créée, atteint le brouillon.
+//
 // Le XML lui-même est jugé par les règles officielles dans
 // `test-facture-x.ts` ; ici, c'est le chemin.
 
@@ -64,12 +69,14 @@ async function contexte(suffixe: string, adresse: string | null): Promise<Ctx> {
 /** Une facture d'une ligne, émise, et la pièce archivée relue. */
 async function pieceEmise(
   ctx: Ctx,
-  client: { nom: string; civilite: "entreprise" | "mme"; siret?: string; adresse: string }
-): Promise<{ octets: Buffer; numero: string }> {
+  client: { nom: string; civilite: "entreprise" | "mme"; siret?: string; adresse: string; aLEtranger?: boolean }
+): Promise<{ octets: Buffer; numero: string; aLEtranger: boolean | null }> {
   const fiche = await clientsRepo.creerClient(ctx, { nom: client.nom, civilite: client.civilite });
   await clientsRepo.mettreAJourClient(ctx, fiche.id, { adresse: client.adresse, ...(client.siret ? { siret: client.siret } : {}) });
   const chantier = await chantiersRepo.creerChantier(ctx, { nom: "Taille des haies", clientId: fiche.id });
   const facture = await creerFactureSansDevis(ctx, chantier.id, new Date("2026-11-04T09:00:00Z"));
+  // Cochée APRÈS la facture créée : c'est la fiche qui le dit, jamais la facture.
+  if (client.aLEtranger !== undefined) await clientsRepo.mettreAJourClient(ctx, fiche.id, { aLEtranger: client.aLEtranger });
   const a = await ajouterLigneDeFacture(ctx, facture.id, "20.00");
   assert.ok(a.ok);
   await majLigneDeFacture(ctx, facture.id, a.ligne.id, { libelle: "Taille des haies de la résidence", prixUnitaire: "2400" });
@@ -78,7 +85,7 @@ async function pieceEmise(
     tx.select().from(factures).where(eq(factures.id, facture.id)).limit(1)
   );
   assert.ok(f.pdfStorageKey, "la facture émise n'a pas de pièce archivée");
-  return { octets: await lireObjet(f.pdfStorageKey!), numero: f.numeroCommercial };
+  return { octets: await lireObjet(f.pdfStorageKey!), numero: f.numeroCommercial, aLEtranger: f.clientALEtranger };
 }
 
 /**
@@ -134,6 +141,33 @@ async function main() {
     const { chiffre, xml } = await lire(octets);
     assert.equal(chiffre, true);
     assert.equal(xml, null);
+  });
+
+  await test("une entreprise à l'étranger garde le PDF verrouillé, sans XML, même quand son adresse se lit", async () => {
+    const ctx = await contexte("etranger", "10 rue des Artisans 44000 Nantes");
+    const client = { nom: "Gartenbau Weber GmbH", civilite: "entreprise" as const, adresse: "Hauptstraße 5, 10115 Berlin" };
+    // Le témoin : la même, en France, reçoit une Factur-X ; sans quoi ce cas
+    // passerait sur une adresse refusée, et ne prouverait rien.
+    const temoin = await lire((await pieceEmise(ctx, client)).octets);
+    assert.ok(temoin.xml, "le témoin n'a pas reçu de Factur-X : le cas ne prouve rien");
+    const { octets, aLEtranger } = await pieceEmise(ctx, { ...client, aLEtranger: true });
+    assert.equal(aLEtranger, true, "la facture émise n'a pas gardé la case de la fiche");
+    const { chiffre, xml } = await lire(octets);
+    assert.equal(chiffre, true, "la facture d'une entreprise à l'étranger n'est pas le PDF verrouillé");
+    assert.equal(xml, null, "une Factur-X est partie pour une entreprise à l'étranger");
+  });
+
+  await test("décochée avant l'émission, l'entreprise reçoit de nouveau sa Factur-X", async () => {
+    const ctx = await contexte("revenue", "10 rue des Artisans 44000 Nantes");
+    const { octets, aLEtranger } = await pieceEmise(ctx, {
+      nom: "Syndic Les Tilleuls",
+      civilite: "entreprise",
+      siret: "98765432100014",
+      adresse: "18 avenue de la Gare, 33000 Bordeaux",
+      aLEtranger: false,
+    });
+    assert.equal(aLEtranger, false);
+    assert.ok((await lire(octets)).xml, "aucune Factur-X après la case décochée");
   });
 
   console.log(`\n${passed} test(s) réussi(s), ${failed} échec(s)`);

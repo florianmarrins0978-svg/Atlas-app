@@ -6,6 +6,7 @@ import { pool } from "../src/server/db/client";
 import { factureNeuve } from "./_facture-neuve-e2e";
 import { ADRESSE } from "./_adresse";
 import { serre, texteDuPdf } from "./_simulation-du-dossier";
+import { facturesAvecPaiements, noterPaiement, retirerPaiement } from "../src/server/repositories/paiements-facture";
 
 /**
  * CE QUE L'ARTISAN FACTURE, par la porte d'entrée (`CLAUDE.md` §5 quater) —
@@ -22,6 +23,12 @@ import { serre, texteDuPdf } from "./_simulation-du-dossier";
  *      la mention des débits, que porte une facture où il y a des prestations
  *      (le papier proposé) ; la ligne garde ce qui était vrai ce jour-là ;
  *   5. la facture partie n'offre plus la carte.
+ *
+ * Et la TVA d'une vente (sa réponse A du 27 décembre 2026) : « Des ventes de
+ * biens » ne laisse qu'une ligne cochée, « Les deux » titre le choix pour les
+ * prestations ; sur la facture, la phrase sous « Envoyer » suit la carte ; une
+ * vente au règlement retiré n'est ni barrée dans TVA collectée, ni en attente
+ * dans Ma TVA.
  *
  * Le réglage et l'option du compte de démonstration sont rendus à la fin,
  * même sur un échec : d'autres suites lisent ceux du jeu de démonstration.
@@ -124,6 +131,29 @@ async function main() {
       assert.equal((await enBase(async () => (await lireEntreprise())?.exigibilite, "debits")), "debits");
     });
 
+    // Sa réponse A du 27 décembre 2026 (`appli/soignee/tva-d-une-vente.html`).
+    const exigible = page.locator('[aria-label="Quand ma TVA devient exigible"]');
+    await cas("« Des ventes de biens » : une seule ligne cochée, « Le mois de la facture » ; « Les deux » rend le choix, titré pour les prestations", async () => {
+      assert.ok(await page.getByText("Je reverse la TVA de mes prestations").isVisible(), "chez qui fait les deux, le titre ne dit pas les prestations");
+      await page.locator('[data-atlas="vous-facturez-biens"]').click();
+      assert.equal((await enBase(async () => (await lireEntreprise())?.reglage, "biens")), "biens");
+      await page.locator('[data-atlas="tva-d-une-vente"]').waitFor({ timeout: 30_000 });
+      const rangees = exigible.locator('[role="radio"]');
+      assert.equal(await rangees.count(), 1, "une vente propose encore un choix");
+      assert.equal(await rangees.first().getAttribute("aria-checked"), "true");
+      assert.match((await rangees.first().innerText()).replace(/\s+/g, " "), /Le mois de la facture Ou celui de l'acompte, s'il est payé avant\./);
+      assert.equal(await page.locator('[data-atlas="ecart-des-regimes"]').count(), 0, "l'écart des régimes reste sans choix à faire");
+      await rangees.first().click();
+      assert.equal((await lireEntreprise())?.exigibilite, "debits", "toucher la ligne a changé le réglage");
+
+      await page.locator('[data-atlas="vous-facturez-les_deux"]').click();
+      assert.equal((await enBase(async () => (await lireEntreprise())?.reglage, "les_deux")), "les_deux");
+      await page.getByText("Je reverse la TVA de mes prestations").waitFor({ timeout: 30_000 });
+      assert.equal(await page.locator('[data-atlas="tva-d-une-vente"]').count(), 0);
+      assert.equal(await exigible.locator('[role="radio"]').count(), 2);
+      assert.equal(await page.getByRole("radio", { name: /Le mois où j'envoie la facture/ }).getAttribute("aria-checked"), "true", "le réglage écrit n'est pas revenu");
+    });
+
     await cas("la carte « Cette facture » paraît, « Prestations » d'office ; il touche « Les deux »", async () => {
       await page.goto(`${BASE}/chantiers/${chantierId}/facture`, { waitUntil: "networkidle" });
       const carte = page.locator('[data-atlas="cette-facture"]');
@@ -132,6 +162,28 @@ async function main() {
       await page.locator('[data-atlas="cette-facture-les-deux"]').click();
       assert.equal((await enBase(async () => (await lireFacture())?.categorie ?? null, "les_deux")), "les_deux");
       assert.equal(await page.locator('[data-atlas="cette-facture-les-deux"]').getAttribute("aria-pressed"), "true");
+    });
+
+    await cas("aux encaissements, la phrase sous « Envoyer » suit la carte : une vente entre dans la TVA, une prestation attend le paiement", async () => {
+      await page.goto(`${BASE}/reglages/identite`, { waitUntil: "networkidle" });
+      await page.getByRole("radio", { name: /Le mois où mon client me paie/ }).click();
+      assert.equal((await enBase(async () => (await lireEntreprise())?.exigibilite, "encaissements")), "encaissements");
+      await page.goto(`${BASE}/chantiers/${chantierId}/facture`, { waitUntil: "networkidle" });
+      const phrase = page.getByText(/vous l.arrêtez :/);
+      await page.locator('[data-atlas="cette-facture-biens"]').click();
+      assert.equal((await enBase(async () => (await lireFacture())?.categorie ?? null, "biens")), "biens");
+      assert.match(await phrase.innerText(), /elle entre dans votre TVA/, "une vente attendrait le paiement");
+      await page.locator('[data-atlas="cette-facture-prestations"]').click();
+      assert.equal((await enBase(async () => (await lireFacture())?.categorie ?? null, "prestations")), "prestations");
+      assert.match(await phrase.innerText(), /le jour où votre client vous paiera/);
+      // L'état que la suite attend ensuite : « Les deux » sur la facture, les débits.
+      await page.locator('[data-atlas="cette-facture-les-deux"]').click();
+      assert.equal((await enBase(async () => (await lireFacture())?.categorie ?? null, "les_deux")), "les_deux");
+      await page.goto(`${BASE}/reglages/identite`, { waitUntil: "networkidle" });
+      await page.getByRole("radio", { name: /Le mois où j'envoie la facture/ }).click();
+      assert.equal((await enBase(async () => (await lireEntreprise())?.exigibilite, "debits")), "debits");
+      await page.goto(`${BASE}/chantiers/${chantierId}/facture`, { waitUntil: "networkidle" });
+      await page.locator('[data-atlas="cette-facture"]').waitFor({ timeout: 30_000 });
     });
 
     let texte = "";
@@ -159,6 +211,48 @@ async function main() {
       await page.goto(`${BASE}/chantiers/${chantierId}/facture`, { waitUntil: "networkidle" });
       await page.locator('[data-atlas="lignes-de-la-facture"]').waitFor({ timeout: 30_000 });
       assert.equal(await page.locator('[data-atlas="cette-facture"]').count(), 0);
+    });
+
+    // La trouvaille 1 de la revue du second temps, jusqu'à Ma TVA : seuls les
+    // règlements qui avaient fait le relevé s'y lisent barrés, et seules les
+    // factures dont la TVA attend le paiement restent en attente.
+    await cas("une vente payée puis son règlement retiré : TVA collectée ne la barre pas, Ma TVA ne la garde pas en attente", async () => {
+      await pool.query(`UPDATE entreprises SET tva_exigibilite = 'encaissements' WHERE id = $1`, [entreprise.id]);
+      const nom = `Pépinière Témoin ${Date.now()}`;
+      const venteChantier = await factureNeuve(page, nom);
+      const lireVente = async () =>
+        (
+          await pool.query<{ id: string; statut: string; categorie: string | null; ttc: string }>(
+            `SELECT id, statut, categorie_operations AS categorie, total_ttc AS ttc FROM factures WHERE chantier_id = $1`,
+            [venteChantier]
+          )
+        ).rows[0];
+      await page.goto(`${BASE}/chantiers/${venteChantier}/facture`, { waitUntil: "networkidle" });
+      await page.locator('[data-atlas="cette-facture-biens"]').click();
+      assert.equal((await enBase(async () => (await lireVente())?.categorie ?? null, "biens")), "biens");
+      const descente = page.waitForEvent("download", { timeout: 90_000 });
+      await page.locator('[data-atlas="telecharger-facture"]').click();
+      await descente;
+      const vente = await lireVente();
+      assert.equal(vente?.statut, "emise", "la vente n'est pas partie");
+
+      const { rows: moi } = await pool.query<{ id: string }>(`SELECT id FROM users WHERE email = 'demo@atlas.local'`);
+      const ctx = { utilisateurId: moi[0]!.id, entrepriseId: entreprise.id };
+      const note = await noterPaiement(ctx, vente!.id, { date: new Date().toISOString().slice(0, 10), montant: vente!.ttc, moyen: "virement" });
+      assert.equal(note.ok, true, JSON.stringify(note));
+      const paiement = (await facturesAvecPaiements(ctx)).find((f) => f.id === vente!.id)?.paiements[0];
+      assert.ok(paiement, "le règlement n'est pas noté");
+      assert.equal(await retirerPaiement(ctx, paiement.id), null);
+
+      await page.goto(`${BASE}/termines/tva/collectee`, { waitUntil: "networkidle" });
+      assert.ok((await page.locator('[data-atlas="ouvrir-la-facture"]', { hasText: nom }).count()) > 0, "la vente n'est pas au relevé à sa facture");
+      assert.equal(await page.locator('[data-atlas="retires-du-releve"] li', { hasText: nom }).count(), 0, "le règlement retiré d'une vente se lit comme s'il avait fait baisser le mois");
+
+      await page.goto(`${BASE}/termines/tva`, { waitUntil: "networkidle" });
+      const toutes = page.locator('[data-atlas="voir-toutes-en-attente"]');
+      if ((await toutes.count()) > 0) await toutes.click();
+      const enAttente = page.locator("li", { has: page.locator('[data-atlas="solder-la-facture"]') });
+      assert.equal(await enAttente.filter({ hasText: nom }).count(), 0, "Ma TVA garde en attente une vente déjà au relevé");
     });
   } finally {
     await navigateur.close();

@@ -6,7 +6,8 @@ import { clientChange, clientDuBrouillon, type ClientDeLaFacture, type FicheDuCl
  *
  * Né le 26 décembre 2026 : un SIRET tapé sur la fiche après la facture créée
  * n'atteignait pas la pièce ; puis la revue du lot a trouvé le brouillon parti
- * en « Mr. » qui aurait reçu le SIRET d'une société.
+ * en « Mr. » qui aurait reçu le SIRET d'une société. Le 27 décembre 2026, la
+ * case « À l'étranger » de la fiche (sa réponse A), que le brouillon suit.
  */
 
 let reussis = 0;
@@ -16,12 +17,13 @@ function ok(nom: string, verifier: () => void) {
   reussis++;
 }
 
-const vide: ClientDeLaFacture = { clientAdresse: null, adresseChantier: null, clientCivilite: null, clientSiret: null };
+const vide: ClientDeLaFacture = { clientAdresse: null, adresseChantier: null, clientCivilite: null, clientSiret: null, clientALEtranger: null };
 const fiche: FicheDuClient = {
   adresse: "3 rue du Port, 44000 Nantes",
   adresseChantier: "18 avenue de la Gare, 44000 Nantes",
   civilite: "entreprise",
   siret: "552 100 554 00025",
+  aLEtranger: null,
 };
 
 console.log("=== Le client d'un brouillon de facture ===\n");
@@ -32,6 +34,7 @@ ok("un brouillon vide prend tout de la fiche", () => {
     adresseChantier: fiche.adresseChantier,
     clientCivilite: "entreprise",
     clientSiret: "552 100 554 00025",
+    clientALEtranger: null,
   });
 });
 
@@ -41,6 +44,7 @@ ok("ce que le brouillon porte ne bouge pas : c'est ce que le devis portait", () 
     adresseChantier: "2 allée des Pins, 44700 Orvault",
     clientCivilite: "entreprise",
     clientSiret: "812 345 678 00021",
+    clientALEtranger: null,
   };
   assert.deepEqual(clientDuBrouillon(porte, fiche), porte);
   assert.equal(clientChange(porte, clientDuBrouillon(porte, fiche)), false);
@@ -80,11 +84,33 @@ ok("sans fiche (chantier sans client), rien ne change", () => {
   assert.equal(clientChange(vide, clientDuBrouillon(vide, null)), false);
 });
 
+ok("« À l'étranger » suit la fiche, cochée puis décochée : la facture n'a pas de case à elle", () => {
+  const coche = clientDuBrouillon(vide, { ...fiche, aLEtranger: true });
+  assert.equal(coche.clientALEtranger, true);
+  assert.equal(clientDuBrouillon(coche, { ...fiche, aLEtranger: false }).clientALEtranger, false);
+  assert.equal(clientChange(coche, clientDuBrouillon(coche, { ...fiche, aLEtranger: false })), true);
+  // Sans fiche, le brouillon garde ce qu'il portait.
+  assert.equal(clientDuBrouillon(coche, null).clientALEtranger, true);
+});
+
+// La trouvaille 5 de la revue du second temps : le SIRET caché partait sur la pièce.
+ok("« À l'étranger » cache le SIRET de la pièce, celui de la fiche comme celui du devis ; décochée, il revient de la fiche", () => {
+  const ailleurs = { ...fiche, aLEtranger: true };
+  assert.equal(clientDuBrouillon(vide, ailleurs).clientSiret, null, "le SIRET caché de la fiche part sur la pièce");
+  const duDevis: ClientDeLaFacture = { ...vide, clientCivilite: "entreprise", clientSiret: "812 345 678 00021" };
+  const coche = clientDuBrouillon(duDevis, ailleurs);
+  assert.equal(coche.clientSiret, null, "le SIRET du devis reste sur la pièce d'une entreprise à l'étranger");
+  assert.equal(clientDuBrouillon(coche, fiche).clientSiret, "552 100 554 00025");
+  // Repassée sur Mr ou Mme, la fiche garde son SIRET, que la pièce ne porte pas.
+  assert.equal(clientDuBrouillon(vide, { ...fiche, civilite: "mme" }).clientSiret, null);
+});
+
 ok("le moindre champ repris se voit, pour que le dépôt l'écrive", () => {
   assert.equal(clientChange(vide, { ...vide, clientSiret: "552 100 554 00025" }), true);
   assert.equal(clientChange(vide, { ...vide, clientCivilite: "mme" }), true);
   assert.equal(clientChange(vide, { ...vide, adresseChantier: "x" }), true);
   assert.equal(clientChange(vide, { ...vide, clientAdresse: "x" }), true);
+  assert.equal(clientChange(vide, { ...vide, clientALEtranger: true }), true);
 });
 
 console.log(`\n${reussis} test(s) réussi(s).`);

@@ -86,17 +86,39 @@ export function estUnePersonne(civilite: CiviliteChoisie): civilite is Civilite 
  * Les cases de plus qu'une pastille ouvre, sous le nom du client — la fiche,
  * la création du chantier et l'enregistrement posent la même question.
  *
- * | | SIRET | N° TVA | Code service |
- * |---|---|---|---|
- * | Entreprise | oui | oui | non |
- * | Public | oui | non : la sous-traitance ne vaut pas pour lui | oui, pour Chorus Pro |
+ * | | SIRET | N° TVA | Code service | À l'étranger |
+ * |---|---|---|---|---|
+ * | Entreprise | oui, sauf à l'étranger | oui | non | oui |
+ * | Public | oui | non : la sous-traitance ne vaut pas pour lui | oui, pour Chorus Pro | non |
+ *
+ * **« À l'étranger », sa réponse A du 27 décembre 2026**
+ * (`appli/soignee/entreprise-a-l-etranger.html`) : une entreprise établie hors
+ * de France n'a pas de SIRET ; cochée, sa case part, sans rien effacer, comme
+ * repassé sur Mr ou Mme. La case n'est dessinée que sur sa fiche : la création
+ * du chantier ne la demande pas (`aLEtranger` absent), et y garde la case
+ * SIRET, qui n'y est jamais exigée.
  */
-export function casesDuClient(civilite: CiviliteChoisie): { siret: boolean; numeroTva: boolean; codeService: boolean } {
+export function casesDuClient(
+  civilite: CiviliteChoisie,
+  aLEtranger?: boolean | null
+): { siret: boolean; numeroTva: boolean; codeService: boolean; aLEtranger: boolean } {
   return {
-    siret: civilite === "entreprise" || civilite === "public",
+    siret: civilite === "public" || (civilite === "entreprise" && aLEtranger !== true),
     numeroTva: civilite === "entreprise",
     codeService: civilite === "public",
+    aLEtranger: civilite === "entreprise",
   };
+}
+
+/**
+ * Le SIRET que ses pièces portent : celui de sa fiche, sauf quand un choix le
+ * cache (`casesDuClient`). Repassé sur Mr ou Mme, ou coché « À l'étranger »,
+ * il reste sur la fiche sans partir sur un devis ni une facture, qu'il
+ * contredirait (la trouvaille 5 de la revue du 27 décembre 2026). Sans
+ * civilité, rien n'a été choisi : aucun choix ne le cache.
+ */
+export function siretDuClient(client: { civilite: CiviliteChoisie; aLEtranger?: boolean | null; siret: string | null }): string | null {
+  return client.civilite == null || casesDuClient(client.civilite, client.aLEtranger).siret ? client.siret : null;
 }
 
 /**
@@ -296,6 +318,27 @@ export function estUneEntreprise(nom: string | null | undefined, civilite?: Civi
   if (estUnClientPublic(nom, civilite)) return false;
   const mots = aplati((nom ?? "").trim()).split(/[^0-9a-z]+/).filter(Boolean);
   return mots.some((mot) => MARQUEURS_SOCIETE.includes(mot));
+}
+
+/**
+ * SA FACTURE PASSE-T-ELLE PAR LA FACTURE ÉLECTRONIQUE ? Une entreprise établie
+ * en France, et elle seule : la pièce qui part est alors une Factur-X, déposée
+ * sur la plateforme quand il en a relié une.
+ *
+ * **Une entreprise à l'étranger, sa réponse A du 27 décembre 2026**
+ * (`appli/soignee/entreprise-a-l-etranger.html`) : sa facture relève de
+ * l'e-reporting, pas de la facture électronique (CGI, art. 290, I-1°-d ;
+ * BOI-TVA-DECLA-20-30-50-10, § 50). Elle part en PDF : l'annuaire de la
+ * plateforme la refuserait faute de SIRET, et la Factur-X écrirait la France
+ * pour son pays. Une mairie passe par Chorus Pro : `estUneEntreprise` la laisse
+ * déjà dehors.
+ */
+export function recoitLaFactureElectronique(client: {
+  nom: string | null | undefined;
+  civilite?: CiviliteChoisie;
+  aLEtranger?: boolean | null;
+}): boolean {
+  return estUneEntreprise(client.nom, client.civilite) && client.aLEtranger !== true;
 }
 
 /**

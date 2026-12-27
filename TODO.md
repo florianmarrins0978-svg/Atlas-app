@@ -2,27 +2,24 @@
 
 Trié le 26 décembre 2026 (`docs/lot-tri-du-todo.md`) : 410 entrées en sont sorties, 363 réglées et 47 vieux essais sans trace retirés sur son « Oui » (ses phrases qui n'étaient écrites nulle part ailleurs sont recopiées dans ce document) ; 208 autres, que le tri croit réglées mais qui portent un reste possible, sont restées, marquées « [tri du 26 décembre 2026 : réglé, sauf un reste à relire] ». Elles se relisent telles qu'elles étaient par `git show 553f026:TODO.md`, et un renvoi « `TODO.md` §… » d'un document plus ancien y trouve sa cible.
 
-## ⏳ LA TVA D'UNE VENTE DE BIENS (27 décembre 2026) : PLANCHE PUBLIÉE ; À LUI DE CHOISIR
-
-- La trouvaille 8 de la revue du lot « Ce que vous facturez » : la TVA d'une vente de biens est due le mois de la facture, ou de l'acompte payé avant (CGI, art. 269, 2-a), jamais au paiement. Sa planche : `appli/soignee/tva-d-une-vente.html`. Le détail : `docs/lot-planche-tva-d-une-vente.md`.
-- À lui : A (une seule ligne, cochée, recommandée) ou B (plus de question) chez qui répond « Des ventes de biens » ; chez qui fait « Les deux », le titre « Je reverse la TVA de mes prestations ». Avec sa comptable : une facture « Les deux » comptée comme des prestations.
-- Puis le code, après le lot « Ce que vous facturez » (branche `claude/relaxed-noether-61oz7k`) : une règle pure du mois où la TVA d'une facture est due, selon sa catégorie, lue par le relevé, la plage dorée et le dossier comptable.
-
 ## ⏳ CE QUE VOUS FACTUREZ (27 décembre 2026) : CODÉ SUR LA BRANCHE, CE QUI RESTE
 
 `docs/lot-ce-que-vous-facturez.md`, sur ses planches
 `appli/soignee/ce-que-vous-facturez.html` et `appli/soignee/les-mots-du-devis.html`
 (`docs/lot-planche-ce-que-vous-facturez.md`) et ses choix du 27 décembre 2026
 (« Vous facturez » B ; « Les deux » A ; le papier et le SIRET du client
-proposés ; les mots du devis comme la facture). Codé : le réglage « Vous
-facturez », la question « Cette facture », la ligne « Opérations », l'option
-pour les débits imprimée, BT-23 dans la Factur-X, le rappel des pénalités du
-devis aligné. Reste :
+proposés ; les mots du devis comme la facture ; « À l'étranger » A ; la TVA
+d'une vente A). Codé : le réglage « Vous facturez », la question « Cette
+facture », la ligne « Opérations », l'option pour les débits imprimée, BT-23
+dans la Factur-X, le rappel des pénalités du devis aligné, la case « À
+l'étranger » de la fiche, la TVA d'une vente due à sa facture. Reste :
 
 | | |
 |---|---|
-| **le SIRET du client exigé** | sa planche est choisie (*« Le papier et client je choisis proposé »*) ; attendent ses deux réponses : une entreprise à l'étranger, A ou B (`appli/soignee/entreprise-a-l-etranger.html`), et la date, dès aujourd'hui ou le 1er septembre 2027. Une entreprise étrangère ne passe par aucune plateforme (e-reporting, BOFiP BOI-TVA-DECLA-20-30-50-10 § 50) : sans le repère, elle serait refusée faute de SIRET |
-| **la TVA d'une vente de biens** | elle est due le mois de la facture, ou de l'acompte payé avant (CGI, art. 269, 2-a) : planche publiée, `appli/soignee/tva-d-une-vente.html` (« La TVA d'une vente de biens », plus haut). À lui : A ou B |
+| **le SIRET du client exigé** | sa planche est choisie (*« Le papier et client je choisis proposé »*), et le repère d'une entreprise à l'étranger est codé (sa A : `casesDuClient`, `recoitLaFactureElectronique`, migration 0263). Attend sa réponse : la date, dès aujourd'hui ou le 1er septembre 2027 |
+| une entreprise à l'étranger, à la création du chantier | la case n'est que sur la fiche (`src/lib/civilite.ts`, `casesDuClient`) : la création du chantier garde la case SIRET, que l'on peut laisser vide. À lui, s'il veut la case là aussi (pas dessinée) |
+| l'e-reporting d'une entreprise à l'étranger | au 1er septembre 2027, avec la liaison de la plateforme : sa facture part en PDF (`pieceDeLaFacture`), rien ne se transmet encore |
+| la TVA d'une facture « Les deux » | comptée comme des prestations (`regimeDeCeQuiEstFacture`, sa planche) : à confirmer avec sa comptable |
 | la règle des manques chez chaque appelant d'`emettreFacture` | pansement assumé (`src/server/repositories/contrats-entretien.ts`, la facture du passage) : l'écran, l'envoi à l'Urssaf et le passage d'entretien demandent chacun `manquesDeLaFactureAEmettre`. La racine : l'émission refuse elle-même, et les suites qui émettent sur une entreprise incomplète passent par `mettreEnRegle` (`grep -n "emettreFacture(" scripts/*.ts \| cut -d: -f1 \| sort -u \| wc -l` : 68 suites à relire) |
 | la facture d'acompte chez qui fait « les deux » | elle prend « Prestations » d'office, sans question : rien ne se choisit sur un acompte aujourd'hui. À lui, si un acompte de vente de biens se présente |
 | la clause 3 des conditions générales d'origine | elle dit le taux d'un particulier ou d'une entreprise ; pour une mairie, le taux de la commande publique n'y est pas, quand le rappel du devis le dit (`src/lib/conditions-generales.ts`, `TEXTE_ORIGINE_CONDITIONS_GENERALES`). C'est son texte, qu'il a retenu tel quel et que chaque artisan réécrit : à lui |
@@ -44,12 +41,6 @@ devis aligné. Reste :
 | code mort (`CLAUDE.md` §4 quinquies) | trois fonctions exportées que seule leur suite appelle : `versFicheClient` (`src/lib/retour-fiche-client.ts`, appelée par `scripts/test-retour-fiche-client.ts`), `libelleOccupation` (`src/lib/disponibilites.ts`, par `scripts/test-libelle-occupation.ts`), `propositionsPourDemiJournee` (`src/server/planning/appariement.ts`, par `scripts/test-appariement-chantiers.ts`). `scripts/test-pas-de-code-mort.ts` ne les voit pas : un appel depuis une suite le contente. Avant de supprimer `propositionsPourDemiJournee`, lui demander s'il veut retrouver les propositions d'appariement, retirées de l'écran le 21 août 2026 |
 | `CHANGELOG.md` | deux en-têtes pour le 30 novembre 2026 (lignes 423 et 433) et deux pour le 5 novembre (751 et 770), contre la règle d'un seul par date (`CLAUDE.md` §2) |
 | renvois sans cible | six commentaires de `src/` citent une section que le tri a retirée : `src/app/api/mes-donnees/route.ts:13` (§0, le sujet est `ARCHITECTURE.md` §25), `src/server/import/lire-fichier-tarifs.ts:60` (§0 sexies, §31), `src/app/api/factures/[id]/pdf/route.ts:18` et `src/app/chantiers/[id]/facture/TransmettreLaFacture.tsx:17` et `:32` (§8, §73), `src/app/chantiers/[id]/informations/InformationsClient.tsx:154` (§7, `docs/maquettes/13-le-fil-quatre-couleurs.html`). Leur texte reste lisible (la ligne de tête) ; les repointer au prochain lot qui ouvre ces fichiers : seuls, ces six commentaires font un lot de niveau 3 (`npm run niveau`, mesuré le 26 décembre : « une route d'API » pour `mes-donnees`, « l'argent » pour la facture) |
-
-## ⏳ UNE ENTREPRISE À L'ÉTRANGER (27 décembre 2026) : PLANCHE PUBLIÉE ; À LUI DE CHOISIR
-
-- Sa réponse : *« Je peux avoir des clients d'entreprise à l'étranger, oui. C'est hyper rare, mais ça peut arriver. »* Sa planche : `appli/soignee/entreprise-a-l-etranger.html`. Le détail : `docs/lot-planche-entreprise-a-l-etranger.md`.
-- À lui : A (une case « À l'étranger » sous les numéros) ou B (deux pastilles sous la civilité).
-- Puis, dans le lot du cadre de facturation : la fiche le retient ; une entreprise à l'étranger n'a ni case SIRET, ni SIRET exigé, ni passage par la plateforme (sans quoi l'annuaire la refuserait faute de SIRET, sur la branche `claude/relaxed-noether-61oz7k`). Son e-reporting, au 1er septembre 2027 : avec la liaison de la plateforme.
 
 ## ⏳ UNE PORTE POUR SON HIVERNAGE (26 décembre 2026) : PLANCHE PUBLIÉE ; À LUI DE CHOISIR
 

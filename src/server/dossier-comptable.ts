@@ -11,6 +11,7 @@ import { ecrituresDuDossier, ecrituresEquilibrees, enIso885915, memesEcritures, 
 import { feuillesDuDossier } from "@/lib/excel-du-dossier";
 import { ecrireClasseur, type Feuille } from "@/lib/xlsx";
 import { jourIso } from "@/lib/jour";
+import { regimeDeCeQuiEstFacture } from "@/lib/exigibilite-tva";
 import type { DbOrTx } from "./db/client";
 import { withEntreprise } from "./db/with-entreprise";
 import { logger } from "./logger";
@@ -278,6 +279,7 @@ async function lireLeContenu(tx: DbOrTx, { entreprise, fenetre, arrete }: ALire)
   const comptes = comptesDuDossier(compte);
   // Les lignes d'un dossier arrêté corrigées depuis : la différence de chaque compte.
   const corrigees = rectificationsEcrites(caisse.rectifiees, arrets, { compte: comptes.apport, lib: libelleDuCompte(comptes.apport, "apport", intitules) });
+  // Son réglage, tel qu'écrit : `regimeDeCeQuiEstFacture` le lit facture par facture.
   const exigibilite = entreprise?.tvaExigibilite ?? ("encaissements" as const);
   const ecritures = ecrituresDuDossier(
     {
@@ -311,6 +313,7 @@ async function lireLeContenu(tx: DbOrTx, { entreprise, fenetre, arrete }: ALire)
     encaisse: encaisseDuDossier(reglements, ecrites.map((e) => e.ligne), annulations),
     comptes,
     exigibilite,
+    regime: regimeDeCeQuiEstFacture(entreprise?.ceQueVousFacturez ?? null, exigibilite),
     franchise: x.franchise,
     enAttente,
     ecritures,

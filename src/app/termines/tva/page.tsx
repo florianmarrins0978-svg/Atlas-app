@@ -28,7 +28,7 @@ import { questionsEnAttente } from "@/server/banque/questions";
 import { receptionsDesFactures } from "@/server/repositories/envois-factures";
 import { receptionEnMots } from "@/lib/reception-facture";
 import { acomptesSansTvaFigee, facturesEnAttente } from "@/server/repositories/paiements-facture";
-import { phraseDesAcomptesEnAttente } from "@/lib/exigibilite-tva";
+import { dontLaTvaAttend, phraseDesAcomptesEnAttente } from "@/lib/exigibilite-tva";
 import { facturesAPayer } from "@/server/repositories/pour-mon-comptable";
 import { achatsAuPayeParADemander, questionsDeDouble, type AchatTva } from "@/server/repositories/achats-tva";
 import { tvaDeLaPeriode } from "@/server/tva-courante";
@@ -39,7 +39,7 @@ import PayeParDuTicket from "./PayeParDuTicket";
 import PayerLaFacture from "./PayerLaFacture";
 import EnDouble from "./EnDouble";
 import { facturesAvecAncienIban, piecesDuReleve } from "@/server/repositories/factures";
-import { joursDeLaPiece, lienDeLaPiece } from "./piece-du-releve";
+import { ceQueLeReleveCompte, compteDesLignes, joursDeLaPiece, lienDeLaPiece } from "./piece-du-releve";
 import { garderLaPage } from "@/server/garde-page";
 
 export const dynamic = "force-dynamic";
@@ -146,7 +146,7 @@ export default async function ReleveTvaPage({
   const { releve, achats: tva, collectee, reste } = await tvaDeLaPeriode(ctx, periode);
   const { achats, corrections, deductible, autoliquide } = tva;
   const montres = achats.map((a) => a.id);
-  const [pieces, payeParADire, aPayer, enDouble, enAttente, aPrevenir, virements, sansDevis] = await Promise.all([
+  const [pieces, payeParADire, aPayer, enDouble, nonSoldees, aPrevenir, virements, sansDevis] = await Promise.all([
     piecesDuReleve(ctx, releve),
     achatsAuPayeParADemander(ctx, montres),
     facturesAPayer(ctx).then((f) => new Set(f.map((a) => a.id))),
@@ -161,6 +161,10 @@ export default async function ReleveTvaPage({
     acomptesSansTvaFigee(ctx),
   ]);
   const acomptesSansDevis = phraseDesAcomptesEnAttente(sansDevis);
+  // **Celles dont la TVA attend le paiement**, et elles seules : une vente est
+  // déjà au relevé, le mois de sa facture (sa réponse A du 27 décembre 2026),
+  // comme tout aux débits.
+  const enAttente = dontLaTvaAttend(nonSoldees, releve.reglage);
   // Comme l'accueil : la banque se lit après l'affichage, une fois par
   // demi-heure au plus (`lireLaBanque`). Sans banque reliée, rien ne se passe.
   after(() => lireLaBanque(ctx, { maintenant }).then(() => undefined));
@@ -175,7 +179,7 @@ export default async function ReleveTvaPage({
   // liste d'attente n'y est pas montrée — un chiffre pointerait vers le vide.
   const oublies = enAttenteParPeriode(
     periodicite,
-    releve.regime === "encaissements" ? enAttente.map((f) => f.dateEmission) : [],
+    enAttente.map((f) => f.dateEmission),
     courante
   );
 
@@ -353,10 +357,7 @@ export default async function ReleveTvaPage({
               TVA collectée
             </h2>
             <span className="text-[14px] tabular-nums" style={{ color: colors.inkSoft }}>
-              {releve.lignes.length > 0 &&
-                (releve.regime === "encaissements"
-                  ? `${releve.lignes.length} règlement${releve.lignes.length > 1 ? "s" : ""}`
-                  : `${releve.lignes.length} facture${releve.lignes.length > 1 ? "s" : ""}`)}
+              {compteDesLignes(releve.lignes)}
             </span>
           </div>
           <p className="mt-2 text-[13px] font-semibold uppercase tracking-[0.12em]" style={{ color: colors.inkSoft }}>
@@ -384,7 +385,7 @@ export default async function ReleveTvaPage({
               {pieces.map((p) => {
                 const [l] = p.lignes;
                 const plusieurs = p.lignes.length > 1;
-                const href = lienDeLaPiece(p, releve.regime, periode);
+                const href = lienDeLaPiece(p, periode);
                 const contenu = (
                   <>
                     <p className="truncate text-[18px]" style={{ color: colors.ink, fontFamily: font.display }}>
@@ -517,7 +518,7 @@ export default async function ReleveTvaPage({
             « règlements » à qui déclare aux débits. */}
         <p className="mt-10 px-8 text-center text-[14px] leading-[1.55]" style={{ color: colors.inkSoft }}>
           Ce relevé est préparé par Cause à partir de vos{" "}
-          {releve.regime === "encaissements" ? "règlements" : "factures émises"}. Il ne
+          {ceQueLeReleveCompte(releve)}. Il ne
           vaut pas déclaration : celle-ci reste à faire par votre outil
           comptable.
         </p>

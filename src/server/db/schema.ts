@@ -1051,6 +1051,13 @@ export const clients = pgTable(
      * pour elle seule.
      */
     codeService: text("code_service"),
+    /**
+     * Une entreprise établie hors de France (migration 0263, sa réponse A du 27
+     * décembre 2026). Elle n'a pas de SIRET, et sa facture ne passe pas par la
+     * facture électronique (`recoitLaFactureElectronique`). NUL : jamais dit,
+     * donc en France, comme la case décochée.
+     */
+    aLEtranger: boolean("a_l_etranger"),
     // Canal convenu avec le client pour l'envoi du devis (docs/AGENT.md §2.1).
     // Sans lui, l'envoi est impossible : mieux vaut bloquer qu'envoyer dans le vide.
     // WhatsApp depuis la migration 0234 ; la liste vit dans `canal-client.ts`.
@@ -2881,6 +2888,13 @@ export const factures = pgTable(
     clientCivilite: text("client_civilite", { enum: ["mr", "mme", "entreprise", "public"] }),
     /** Le SIRET d'une entreprise cliente, figé comme son nom (migration 0119). */
     clientSiret: text("client_siret"),
+    /**
+     * L'entreprise cliente établie hors de France (migration 0263), reprise de
+     * sa fiche tant que la facture est un brouillon (`clientDuBrouillon`), figée
+     * à l'émission : c'est ce jour-là qu'elle part en PDF plutôt qu'en facture
+     * électronique. NUL : jamais dit, et toute facture d'avant.
+     */
+    clientALEtranger: boolean("client_a_l_etranger"),
     /**
      * Pour Chorus Pro (migration 0137) : le code service, repris de la fiche et
      * modifiable pour cette facture, et le numéro d'engagement de SON bon de

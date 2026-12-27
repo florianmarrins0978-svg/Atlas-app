@@ -12,11 +12,16 @@
 // souvent après la facture créée. La pièce partait sans, et sa Factur-X sans
 // l'identifiant de l'acheteur (`scripts/test-facture-x-de-l-ecran-e2e.ts`).
 //
+// **« À l'étranger », depuis le 27 décembre 2026** : la case n'existe que sur
+// la fiche, la facture n'en a pas. Le brouillon suit donc la fiche, cochée ou
+// décochée, et la valeur se fige à l'émission : c'est ce jour-là que la pièce
+// part en PDF plutôt qu'en facture électronique (`recoitLaFactureElectronique`).
+//
 // **Règle pure** : le dépôt l'écrit dans le brouillon, et tout ce qui lit la
 // facture (son écran, son aperçu, l'émission, la case des services à la
 // personne) lit la même chose.
 
-import type { CiviliteClient } from "./civilite";
+import { siretDuClient, type CiviliteClient } from "./civilite";
 
 /** Ce qu'une facture porte de son client. */
 export type ClientDeLaFacture = {
@@ -24,6 +29,7 @@ export type ClientDeLaFacture = {
   adresseChantier: string | null;
   clientCivilite: CiviliteClient | null;
   clientSiret: string | null;
+  clientALEtranger: boolean | null;
 };
 
 /** Ce que sa fiche (et celle de son chantier) en dit aujourd'hui. */
@@ -32,6 +38,7 @@ export type FicheDuClient = {
   adresseChantier: string | null;
   civilite: CiviliteClient | null;
   siret: string | null;
+  aLEtranger: boolean | null;
 };
 
 const rempli = (v: string | null): v is string => Boolean(v?.trim());
@@ -47,14 +54,19 @@ const rempli = (v: string | null): v is string => Boolean(v?.trim());
  * sous le SIRET d'une société.
  */
 export function clientDuBrouillon(brouillon: ClientDeLaFacture, fiche: FicheDuClient | null): ClientDeLaFacture {
-  const sonSiret = !rempli(brouillon.clientSiret) && fiche !== null && rempli(fiche.siret);
+  const siretDeLaFiche = fiche === null ? null : siretDuClient(fiche);
+  const sonSiret = !rempli(brouillon.clientSiret) && fiche !== null && rempli(siretDeLaFiche);
+  const clientCivilite = sonSiret ? (fiche.civilite ?? brouillon.clientCivilite) : (brouillon.clientCivilite ?? fiche?.civilite ?? null);
+  const clientALEtranger = fiche !== null ? fiche.aLEtranger : brouillon.clientALEtranger;
   return {
     clientAdresse: rempli(brouillon.clientAdresse) ? brouillon.clientAdresse : (fiche?.adresse ?? null),
     adresseChantier: rempli(brouillon.adresseChantier) ? brouillon.adresseChantier : (fiche?.adresseChantier ?? null),
-    clientCivilite: sonSiret
-      ? (fiche.civilite ?? brouillon.clientCivilite)
-      : (brouillon.clientCivilite ?? fiche?.civilite ?? null),
-    clientSiret: sonSiret ? fiche.siret : brouillon.clientSiret,
+    clientCivilite,
+    // La pièce ne porte jamais un SIRET que sa propre civilité cache : celui
+    // du devis part quand la fiche passe « À l'étranger », et revient de la
+    // fiche, décochée (`siretDuClient`).
+    clientSiret: siretDuClient({ civilite: clientCivilite, aLEtranger: clientALEtranger, siret: sonSiret ? siretDeLaFiche : brouillon.clientSiret }),
+    clientALEtranger,
   };
 }
 
@@ -64,6 +76,7 @@ export function clientChange(avant: ClientDeLaFacture, apres: ClientDeLaFacture)
     avant.clientAdresse !== apres.clientAdresse ||
     avant.adresseChantier !== apres.adresseChantier ||
     avant.clientCivilite !== apres.clientCivilite ||
-    avant.clientSiret !== apres.clientSiret
+    avant.clientSiret !== apres.clientSiret ||
+    avant.clientALEtranger !== apres.clientALEtranger
   );
 }

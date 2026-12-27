@@ -5,17 +5,20 @@
 | Point | Verdict | Ce qui le fonde |
 |---|---|---|
 | Le réglage « Vous facturez » dans Mon entreprise (sa B : rien de coché, la première facture le demande) | **codé** : trois rangées sous « Votre TVA », aucune cochée tant qu'il n'a pas répondu ; sans réponse, « Envoyer » nomme « Ce que vous facturez » dans la liste de ce qui manque, et « Compléter » mène à Mon entreprise | `src/app/reglages/CeQueVousFacturez.tsx`, `src/lib/mentions-manquantes.ts:223`, migration `drizzle/0262_ce_que_vous_facturez.sql` |
-| Chez qui répond « Les deux », la carte « Cette facture » (sa A) | **codé** : sous les lignes du brouillon, « Prestations, Vente, Les deux », « Prestations » d'office ; absente d'une facture émise et chez qui n'a pas répondu « les deux » | `src/app/chantiers/[id]/facture/FactureClient.tsx:1123`, `majCategorieDeLaFacture` (`src/server/repositories/factures.ts:2015`) |
-| Le papier (« proposé ») | **codé** : « Opérations » dans les références en haut à droite, facture et facture d'acompte ; *« Option pour le paiement de la taxe d'après les débits. »* parmi les mentions, chez qui a pris l'option, seulement si la facture porte de la TVA et des prestations. La plus longue, « Livraisons de biens et prestations de services », passe à la ligne sous « Opérations » sans rien chevaucher (PDF d'une facture « Les deux » rendu et regardé) | `referenceDesOperations` (`src/server/pdf/facture-pdf.ts:100`), `mentionsDeTva` (`src/lib/mention-de-la-facture.ts`) |
-| Ce que la pièce partie garde | **codé** : le réglage, l'option et le choix de la facture sont figés à l'émission ; les changer ensuite ne touche ni le papier ni le fichier d'une facture partie | `identiteDeLEmetteur` (`src/server/repositories/factures.ts:380`), `scripts/test-cadre-de-facturation-db.ts` |
+| Chez qui répond « Les deux », la carte « Cette facture » (sa A) | **codé** : sous les lignes du brouillon, « Prestations, Vente, Les deux », « Prestations » d'office ; absente d'une facture émise et chez qui n'a pas répondu « les deux » | `src/app/chantiers/[id]/facture/FactureClient.tsx:1123`, `majCategorieDeLaFacture` (`src/server/repositories/factures.ts:2018`) |
+| Le papier (« proposé ») | **codé** : « Opérations » dans les références en haut à droite, facture et facture d'acompte ; *« Option pour le paiement de la taxe d'après les débits. »* parmi les mentions, chez qui a pris l'option, seulement si la facture porte de la TVA et des prestations. La plus longue, « Livraisons de biens et prestations de services », passe à la ligne sous « Opérations » sans rien chevaucher (PDF d'une facture « Les deux » rendu et regardé) | `referenceDesOperations` (`src/server/pdf/facture-pdf.ts:106`), `mentionsDeTva` (`src/lib/mention-de-la-facture.ts`) |
+| Ce que la pièce partie garde | **codé** : le réglage, l'option et le choix de la facture sont figés à l'émission ; les changer ensuite ne touche ni le papier ni le fichier d'une facture partie | `identiteDeLEmetteur` (`src/server/repositories/factures.ts:382`), `scripts/test-cadre-de-facturation-db.ts` |
 | BT-23 dans la Factur-X (BR-FR-08) | **codé** : S1, B1 ou M1 ; sans catégorie, la Factur-X se refuse. Les règles françaises de la FNFE ne refusent plus rien sur les factures types | `cadreDeFacturation` (`src/lib/cadre-de-facturation.ts:64`), `src/lib/facture-x.ts:194` et `:350`, `scripts/test-facture-x.ts` |
 | Les mots du devis (« me vas ») | **codé** : le rappel du devis dit la phrase de la facture mot pour mot, sans les 40 € pour un particulier | `phraseDuRetard`, `src/lib/conditions-documents.ts:266` |
 | La facture d'un passage d'entretien, partie avec son compte rendu | **corrigé** (le même défaut ailleurs) : elle partait sans regarder ce qui manque ; elle attend désormais dans Terminés | `src/server/repositories/contrats-entretien.ts`, `scripts/test-contrats-entretien-db.ts` |
 | L'option pour les débits sur une vente de biens | **corrigé** : elle ne s'imprime plus sur une facture « Vente » ; l'option ne vaut que pour des prestations (CGI, art. 269, 2-c ; 242 nonies A, I-11° bis : « Lorsque le prestataire a opté ») | `mentionsDeTva` (`src/lib/mention-de-la-facture.ts`), `scripts/test-facture-x.ts` (cas des débits) |
 | L'avoir | **corrigé** : il écrivait « prestation de services » en dur, quelle que soit sa facture, et ne portait que la mention de la franchise. Il redit la catégorie de sa facture (rien sur une facture d'avant la migration 0262, qui n'en disait rien) et ses mentions de TVA : l'autoliquidation, l'option pour les débits (CGI, art. 289, I-5 : l'avoir porte les mentions de la facture) | `src/server/pdf/avoir-pdf.ts`, `scripts/test-cadre-de-facturation-db.ts` (deux cas, rouges sans la correction) |
 | BT-8, le moment où la TVA est due, dans la Factur-X | **pas exigé** : aucune règle française de la FNFE ne le nomme (schématrons v1.4.0 : `BR-FR-Flux2-Schematron-CII.sch` ne contrôle que l'année de BT-7, BR-FR-03) ; la norme européenne interdit seulement BT-7 et BT-8 ensemble (BR-CO-03). Le papier porte la mention | les schématrons de la FNFE, v1.4.0 du 4 septembre 2026 (page « ressources » de la FNFE), `BR-FR-Flux2-Schematron-CII.sch` et `FACTUR-X_EN16931.sch`, lus le 27 décembre 2026 |
-| La TVA d'une vente de biens | **planche publiée** : due le mois de la facture, ou de l'acompte payé avant (CGI, art. 269, 2-a), Mon entreprise propose encore « Le mois où mon client me paie ». A, une seule ligne cochée ; B, plus de question ; chez qui fait les deux, le choix ne vaut que pour les prestations | `appli/soignee/tva-d-une-vente.html`, `docs/lot-planche-tva-d-une-vente.md` (sur `main`) |
-| Le SIRET du client exigé | **pas codé** : attend ses deux réponses (une entreprise à l'étranger, A ou B ; la date) | `appli/soignee/entreprise-a-l-etranger.html` |
+| La TVA d'une vente de biens (sa A, second temps) | **codé** : due le mois de sa facture, ou de l'acompte payé avant (CGI, art. 269, 2-a). Qui ne vend que des biens lit dans Mon entreprise une seule ligne cochée, « Le mois de la facture » ; chez qui fait les deux, « Je reverse la TVA de mes prestations ». Le relevé, Ma TVA, TVA collectée, la phrase sous « Envoyer », le FEC et le registre des ventes lisent la même règle, une fois par facture, sur le réglage écrit | `regimeDeCeQuiEstFacture` (`src/lib/exigibilite-tva.ts:61`), `src/app/reglages/ExigibiliteTva.tsx:155`, `assemblerReleve` (`src/server/repositories/factures.ts:3278`), `src/lib/fec-import.ts:181` |
+| Une entreprise à l'étranger (sa A, second temps) | **codé** : la case « À l'étranger » sous les numéros d'une entreprise ; cochée, la case SIRET part, la fiche le retient (migration 0263), sa facture part en PDF, sans Factur-X ni plateforme | `casesDuClient`, `recoitLaFactureElectronique` (`src/lib/civilite.ts`), `drizzle/0263_entreprise_a_l_etranger.sql`, `pieceDeLaFacture` |
+| Le SIRET caché d'une fiche (trouvailles 4 et 5 de la seconde revue) | **corrigé** : une case cachée ne refuse plus l'enregistrement et garde ce que la fiche portait ; un SIRET caché ne part plus sur un devis, une facture ou une facture d'acompte. Le même défaut valait pour une fiche repassée sur Mr ou Mme, et pour le n° TVA et le code service | `enregistrerSesCoordonneesAction` (`src/app/clients/[id]/coordonnees/actions.ts:91`), `siretDuClient` (`src/lib/civilite.ts:120`) |
+| Une prestation partie avant « Des ventes de biens » (trouvaille 1 de la seconde revue) | **corrigé** : la règle s'appliquait deux fois, à l'entreprise puis à la facture ; la prestation passait aux débits, un mois déclaré changeait, et le FEC la mettait au 44571 impayée. Elle attend désormais son paiement | `exigibiliteDe` (`src/server/repositories/paiements-facture.ts:144`), `ReleveTva.reglage`, `scripts/test-cadre-de-facturation-db.ts`, `scripts/test-dossiers-comptables-db.ts` |
+| Le SIRET du client exigé | **pas codé** : attend sa réponse sur la date, dès aujourd'hui ou au 1er septembre 2027 | `appli/soignee/ce-que-vous-facturez.html` |
 
 Livré sur la branche `claude/relaxed-noether-61oz7k` seulement. Niveau 3 (« l'argent ») : la batterie et `main` attendent son go.
 
@@ -31,11 +34,21 @@ Livré sur la branche `claude/relaxed-noether-61oz7k` seulement. Niveau 3 (« l'
 
 > Continue
 
+Le second temps :
+
+> Je vois pas la planche avec à l'étranger
+
+> La À
+
+> Sur la planche précédente la À aussi
+
 ## Ce qui se passait
 
 La Factur-X de Cause tombait sur BR-FR-08 : aucune trace, dans `src/`, de ce que l'artisan facture (`docs/facture-electronique-plateforme-comprise.md`). Le papier ne disait pas non plus la catégorie des opérations (242 nonies A, I, 8° bis de l'annexe II du CGI), ni l'option pour les débits (11° bis) que Mon entreprise connaît déjà (`ExigibiliteTva.tsx`). Le rappel des pénalités du devis avait sa propre rédaction, et donnait les 40 € à un particulier.
 
 ## La correction
+
+**Premier temps.**
 
 - **La règle** : `src/lib/cadre-de-facturation.ts`, les trois réponses (`CE_QUE_L_ON_FACTURE`), la catégorie d'une facture (`categorieDeLaFacture` : rien sans réglage ; le réglage, sauf chez qui fait les deux, où la facture dit la sienne, « Prestations » d'office), les mots du papier (`MOTS_DES_OPERATIONS`), le cadre de facturation (`cadreDeFacturation`).
 - **La base** (migration 0262, étendre seulement, sans `UPDATE`) : `entreprises.ce_que_vous_facturez`, et sur la facture `entreprise_ce_que_vous_facturez`, `entreprise_tva_sur_les_debits`, `categorie_operations`, chacune avec sa contrainte. Une entreprise existante n'a pas de réponse : c'est sa B, la première facture la demande.
@@ -46,6 +59,12 @@ La Factur-X de Cause tombait sur BR-FR-08 : aucune trace, dans `src/`, de ce que
 - **L'écran** : `CeQueVousFacturez` dans Mon entreprise, sur `ChoixEnRangees`, le dessin des rangées d'`ExigibiliteTva` mis en commun ; la carte « Cette facture ».
 - **Le passage d'entretien** : sa facture demande `manquesDeLaFactureAEmettre` avant d'émettre, comme l'écran et l'envoi à l'Urssaf.
 
+**Second temps, ses deux A.**
+
+- **« À l'étranger »** : `clients.a_l_etranger` et `factures.client_a_l_etranger` (migration 0263, étendre seulement) ; la case sur la fiche (`SesCoordonnees.tsx`, repère `case-etranger`) ; `casesDuClient` la montre pour une entreprise et cache alors le SIRET ; `recoitLaFactureElectronique` laisse dehors l'entreprise à l'étranger, à l'émission et dans `pieceDeLaFacture` ; le brouillon suit la fiche (`clientDuBrouillon`).
+- **La TVA d'une vente** : `regimeDeCeQuiEstFacture(categorie, reglage)`, `dontLaTvaAttend`, `laLoiFixeLeRegime`, `regimesPresents` (`src/lib/exigibilite-tva.ts`). `exigibiliteDe` rend le réglage écrit et ce qu'il facture ; le relevé lit chaque facture sur le réglage, sa ligne porte son régime, et `ReleveTva` porte `reglage` (ce que Mon entreprise coche) et `regime` (ce que l'écran annonce sans ligne). `enAttenteDeReglement` prend le régime de chaque facture. Le FEC et le registre lisent la catégorie de chaque facture, de chaque correction et de chaque avoir. Mon entreprise : une seule ligne cochée chez qui ne vend que des biens, le titre des prestations chez qui fait les deux ; la fiche du mode d'emploi le dit.
+- **Les corrections de la seconde revue** : la règle appliquée une fois (trouvaille 1) ; les règlements retirés d'une vente hors de TVA collectée (`reglementsRetiresDeLaPeriode` rend leur catégorie) ; la carte « Factures en attente » montrée chez qui ne vend que des biens si une prestation attend encore ; la phrase du registre tirée de ses lignes ; une case cachée ni lue ni effacée ; `siretDuClient` aux cinq copies du SIRET.
+
 ## Ce que la correction a supprimé
 
 - `ENCORE_REFUSE` (`scripts/_juger-facture-x.ts`) et ses deux emplois : la liste de ce que les règles françaises refusaient encore est vide, elle part.
@@ -55,6 +74,7 @@ La Factur-X de Cause tombait sur BR-FR-08 : aucune trace, dans `src/`, de ce que
 - Le choix des mentions de TVA écrit dans `mentionDeLaFacture` : il vit dans `mentionsDeTva`, que l'avoir lit aussi.
 - Le choix « taux public ou commercial » écrit deux fois dans `mention-de-la-facture.ts` : `penaliteDe`.
 - Le dessin des rangées à cocher d'`ExigibiliteTva.tsx`, passé dans `ChoixEnRangees`.
+- Second temps : le régime unique d'`enAttenteDeReglement` (chaque facture porte le sien) ; l'export de `motDuMontant` (`piece-du-releve.ts`, privé) ; le calcul des régimes présents écrit dans l'écran du relevé, passé dans `regimesPresents`, que le registre lit aussi au lieu de son propre `periode.some(…)` ; le choix de la phrase du registre sur le seul réglage (`d.exigibilite === "encaissements"`) ; la variable `reglements` de TVA collectée, remplacée par le filtre de chaque catégorie ; la lecture des cases cachées dans `enregistrerSesCoordonneesAction` ; les quatre copies nues `client?.siret ?? null` et `client.siret`, remplacées par `siretDuClient`.
 
 ## Ce qui a été fait autrement, et pourquoi
 
@@ -62,7 +82,12 @@ La Factur-X de Cause tombait sur BR-FR-08 : aucune trace, dans `src/`, de ce que
 - **L'option pour les débits ne s'imprime que si la facture porte de la TVA et des prestations** : en franchise ou en autoliquidation, l'artisan n'en reverse aucune, et la pièce porterait deux mentions qui se contredisent ; sur une vente de biens seule, l'option ne vaut pas (CGI, art. 269, 2-c).
 - **Le papier de l'avoir change sans planche** : le texte change, pas la place. La phrase « Rectifie la facture… » portait déjà une catégorie, fausse pour une vente ; les mentions de TVA s'écrivent là où la franchise s'écrivait. Les mots sont ceux de la loi et de la facture.
 - **La facture d'acompte de qui fait « les deux » prend « Prestations » d'office**, sans question : rien ne se choisit sur un acompte aujourd'hui. Ouvert ci-dessous.
-- **Le SIRET du client n'est pas exigé** : sa planche est choisie, mais une entreprise étrangère n'a pas de SIRET et ne passe par aucune plateforme (e-reporting, BOFiP BOI-TVA-DECLA-20-30-50-10 § 50). Sans son repère (A ou B), l'exiger arrêterait ces factures.
+- **Le SIRET du client n'est pas exigé** : le repère d'une entreprise à l'étranger est codé (sa A) ; reste sa date, dès aujourd'hui ou au 1er septembre 2027.
+- **Le réglage écrit ne se réécrit jamais** : qui répond « Des ventes de biens » garde « Le mois où mon client me paie » en base ; l'écran ne le propose plus, et il revient s'il facture un jour des prestations. Une facture se lit sur lui, une vente exceptée.
+- **Une facture « Les deux » se compte comme des prestations** : la catégorie est celle de la facture, pas de chaque ligne (sa planche, sous réserve de sa comptable).
+- **Les mots du relevé suivent ses lignes** : « Encaissé ou facturé » dans la colonne quand il mêle les deux, « 2 règlements, 1 facture » au compte, « vos règlements et de vos factures émises » au pied ; sans ligne, le régime de ce qu'il facture.
+- **Le registre vide annonce ce qu'il facture** : le dossier porte `regime` à côté du réglage, sans quoi un vendeur de biens lirait le 44574 sur un registre où il n'y en a pas.
+- **La case « À l'étranger » n'est que sur la fiche** : la création du chantier garde la case SIRET, jamais exigée là. Pas dessinée : ouvert ci-dessous.
 - **La règle des manques dans le passage d'entretien est un pansement assumé** : elle vit chez chaque appelant d'`emettreFacture`, pas dans l'émission. La racine (l'émission refuse elle-même) touche les 68 suites qui émettent, souvent sur des entreprises incomplètes : `TODO.md`, « Ce que vous facturez ».
 
 ## Les inventaires
@@ -71,21 +96,39 @@ Recomptées le 27 décembre 2026, après la fusion de `main` et les corrections 
 
 | Liste | Commande qui l'a tirée du code | Nombre |
 |---|---|---|
-| fichiers du lot | `git diff --name-only $(git merge-base origin/main HEAD) HEAD \| wc -l`, après la fusion de `main` | 76 |
-| appelants de `mentionDeLaFacture` dans `src/` | `grep -rn "mentionDeLaFacture(" src \| grep -v "export function"` | 1 (`facture-pdf.ts:89`) |
+| fichiers du lot, au premier temps | `git diff --name-only $(git merge-base origin/main HEAD) HEAD \| wc -l`, après la fusion de `main`, avant le second temps (recompté plus bas) | 76 |
+| appelants de `mentionDeLaFacture` dans `src/` | `grep -rn "mentionDeLaFacture(" src \| grep -v "export function"` | 1 (`facture-pdf.ts:95`) |
 | appelants de `mentionsDeTva` dans `src/` | `grep -rn "mentionsDeTva(" src \| grep -v "export function"` | 2 (`mentionDeLaFacture`, l'avoir `avoir-pdf.ts:140`) |
 | appelants de `phraseDuRetard` | `grep -rn "phraseDuRetard(" src \| grep -v "export function"` | 2 (la facture, le rappel du devis `conditions-documents.ts:266`) |
-| appelants de `manquesDeLaFacture` dans `src/` | `grep -rn "manquesDeLaFacture(" src \| grep -v "export function"` | 1 (`manquesDeLaFactureAEmettre`, `factures.ts:2119`) |
+| appelants de `manquesDeLaFacture` dans `src/` | `grep -rn "manquesDeLaFacture(" src \| grep -v "export function"` | 1 (`manquesDeLaFactureAEmettre`, `factures.ts:2122`) |
 | appelants d'`emettreFacture` dans `src/` | `grep -rn "emettreFacture(" src \| grep -v "export async function"` | 3 (l'écran `actions.ts:157`, l'Urssaf `actions.ts:199`, le passage d'entretien `contrats-entretien.ts:580`) ; les trois demandent ce qui manque |
 | suites qui appellent `emettreFacture` | `grep -n "emettreFacture(" scripts/*.ts \| cut -d: -f1 \| sort -u \| wc -l` | 68 |
 | appelants de `donneesFacture` | `grep -rn "donneesFacture(" src \| grep -v "export function"` | 5 (dont l'avoir, `avoirs.ts:146`, qui redit la catégorie) |
 | appelants d'`identiteDeLEmetteur` | `grep -rn "identiteDeLEmetteur(" src \| grep -v "export function"` | 5 (dont le passage d'entretien, `contrats-entretien.ts:462`) |
 | appelants de `composerFactureDAcomptePdf` | `grep -rn "composerFactureDAcomptePdf(" src \| grep -v "export async"` | 1 |
-| fabriques de la Factur-X | `grep -rn "xmlFactureX(\|fabriquerFactureX(" src \| grep -v export` | 3 (`factures.ts:2817`, `facture-x-pdf.ts:56` et `:91`) ; la facture de Cause y passe par `pieceDeLaFacture` (`factures-atlas.ts:101`) |
+| fabriques de la Factur-X | `grep -rn "xmlFactureX(\|fabriquerFactureX(" src \| grep -v export` | 3 (`factures.ts:2822`, `facture-x-pdf.ts:56` et `:94`) ; la facture de Cause y passe par `pieceDeLaFacture` (`factures-atlas.ts:101`) |
 | copies restantes du dessin des rangées | ``git grep -ln 'absolute left-\[34px\]' -- src ':!src/components/atlas/reglages/ChoixEnRangees.tsx'`` | 5 (`docs/doublons-et-rustines.md`) |
 | suites base visées | `grep -rlE "mention-de-la-facture\|conditions-documents\|pdf/facture-pdf\|facture-x-pdf\|lib/facture-x\"\|facture-d-acompte\|mentions-manquantes\|facture-atlas\|cadre-de-facturation\|_entreprise-en-regle\|_facture-d-acompte\|faireLaFactureDAcompte\|manquesDeLaFactureAEmettre\|reglerExigibilite\|getFacturePourChantier" scripts --include=test-*.ts`, sans les `-e2e` : 72 ; plus celles de l'avoir (`grep -lE "pdf/avoir-pdf\|faireUnAvoir\|pdfDeLAvoir" scripts/test-*.ts`) et `test-rappels-db` | 77 |
 | suites navigateur visées | `grep -lE "reglages/identite\|/facture\`\|/facture\"\|/facture'\|telecharger-facture\|ExigibiliteTva\|Je reverse ma TVA" scripts/*-e2e.ts` : 27 ; plus celles qui font une facture d'acompte, un avoir ou une autoliquidation, et la suite neuve | 32 joués : 29 à la première passe, puis 9 après la revue, dont 3 neufs (`test-prix-negatif-partout-e2e`, `test-autoliquidation-e2e`, `test-reglages-e2e`) |
 | écrans atteints | `npm run niveau` (« Écrans atteints ») | 88 |
+
+Le second temps, recompté le 27 décembre 2026 au soir après les corrections de la seconde revue (sa trouvaille 9 : les renvois du premier temps avaient glissé, corrigés dans le tableau ci-dessus) :
+
+| Liste | Commande qui l'a tirée du code | Nombre |
+|---|---|---|
+| fichiers du lot entier | `git diff --name-only $(git merge-base origin/main HEAD) \| wc -l` plus `git ls-files --others --exclude-standard \| wc -l` | 114 (113 suivis, 1 neuf : `drizzle/0263_entreprise_a_l_etranger.sql`) |
+| fichiers du second temps | `git diff --name-only HEAD \| wc -l`, avant le commit | 57, plus la migration |
+| lecteurs de `regimeDeCeQuiEstFacture` | `git grep -n 'regimeDeCeQuiEstFacture(' -- src \| grep -v 'export function'` | 7 (`FactureClient.tsx:1726`, `exigibilite-tva.ts:70`, `fec-import.ts:181`, `dossier-comptable.ts:316`, `dossier-comptable-pdf.ts:1013`, `factures.ts:3278` et `:3346`) |
+| appelants d'`exigibiliteDe` | `git grep -n 'exigibiliteDe(' -- src \| grep -v 'export async function'` | 3 (le relevé deux fois, l'écran de la facture) |
+| appelants de `dontLaTvaAttend` | `git grep -n 'dontLaTvaAttend(' -- src \| grep -v 'export function'` | 2 (Ma TVA, TVA collectée) |
+| appelants de `regimesPresents` | `git grep -n 'regimesPresents(' -- src \| grep -v 'export function'` | 2 (le relevé, le registre) |
+| lecteurs de `ReleveTva.regime` | `git grep -n 'releve\.regime' -- src` | 4 (des phrases d'écran, la carte des factures en attente) |
+| lecteurs de `ReleveTva.reglage` | `git grep -n 'releve\.reglage\\|retenu\.reglage' -- src` | 3 (Ma TVA, TVA collectée, Mon entreprise) |
+| appelants de `facturesEnAttente` | `git grep -n 'facturesEnAttente(' -- src \| grep -v 'export async function'` | 5 |
+| copies du SIRET de la fiche sur une pièce | `git grep -n 'siretDuClient(' -- src \| grep -v 'export function'` | 6 (le brouillon deux fois, le devis, la facture d'acompte, la facture deux fois) |
+| appelants de `casesDuClient` | `git grep -n 'casesDuClient(' -- src \| grep -v 'export function'` | 5 |
+| appelants de `recoitLaFactureElectronique` | `git grep -n 'recoitLaFactureElectronique(' -- src \| grep -v 'export function'` | 2 (l'émission, `pieceDeLaFacture`) |
+| suites navigateur des écrans touchés | `grep -lE "termines/tva\|reglages/identite\|Je reverse ma TVA\|TVA collectée\|tva/collectee\|entrera au relevé\|Le mois où mon client me paie\|clients/.*/coordonnees\|SesCoordonnees\|case-etranger" scripts/*-e2e.ts` | 31 (30 et `test-ce-que-vous-facturez-e2e`) |
 
 ## Ce que chaque modification peut casser ailleurs
 
@@ -103,6 +146,17 @@ Recomptées le 27 décembre 2026, après la fusion de `main` et les corrections 
 | `mettreEnRegle` répond « prestations » | `grep -ln "reglerCeQueVousFacturez" scripts/*.ts` : 7 (les fixtures qui répondent elles-mêmes) | `grep -ln "mettreEnRegle" scripts/*.ts` : 9 | `npx tsx scripts/test-documents-en-regle-db.ts`, `test-contrats-entretien-db`, `test-cadre-de-facturation-db`, verts |
 | L'avoir redit sa facture | `grep -rn "prestation de services\." src --include=*.ts` : 0 (l'avoir était le seul) | `grep -rn "genererPdfAvoir(" src \| grep -v "export async"` : 1 | `test-avoirs-db` (9), `test-cadre-de-facturation-db` (deux cas, rouges sans la correction), `test-avoir-et-non-payee-e2e`, `test-devis-facture-a-l-encre-e2e`, `test-prix-negatif-partout-e2e`, verts |
 
+Le second temps :
+
+| Modification | Le même défaut ailleurs | Qui emploie ce qui a été touché | Ce qui y a été joué |
+|---|---|---|---|
+| La règle d'une vente, une fois par facture, sur le réglage écrit | `git grep -n 'regimeDeCeQuiEstFacture(' -- src` : le relevé et le dossier l'appliquaient sur un régime qu'elle avait déjà rendu, **corrigé** ; les règlements retirés de TVA collectée ne la lisaient pas, **corrigé** | `git grep -n 'exigibiliteDe(\|releveTvaCollectee(\|relevesSousLesDeuxRegimes(' -- src` : 6 | `npx tsx scripts/test-cadre-de-facturation-db.ts` (13), `test-dossiers-comptables-db` (42), `test-exigibilite-tva`, `test-fec-acomptes` (9), `test-dossier-comptable-pdf` (33), et 25 autres suites du relevé et du dossier, vertes ; `test-ce-que-vous-facturez-e2e` (9) |
+| `ReleveTva.reglage` à côté de `regime` | `git grep -n '\.regime\b' -- src/app src/server/pdf src/components` : chaque lecteur relu, celui qui filtre prend le réglage, celui qui parle prend le régime | `git grep -n 'releve\.regime\|releve\.reglage\|retenu\.reglage' -- src` : 7 | `npm run test:e2e -- --seulement` sur les 31 suites navigateur des écrans touchés |
+| La phrase du registre tirée de ses lignes | `git grep -n 'd.exigibilite ===' -- src/server/pdf` : 0 après la correction | `git grep -n 'regimesPresents(' -- src` : 2 | `npx tsx scripts/test-dossier-comptable-pdf.ts` (un cas neuf, rouge sur deux sabotages) |
+| La case cachée de la fiche | `git grep -n 'casesDuClient(' -- src` : la création du chantier ne lisait déjà que ses cases (`chantiers/nouveau/actions.ts:160`), la fiche lisait les trois : **corrigé** | `git grep -n 'enregistrerSesCoordonneesAction' -- src` : 2 | `test-entreprises-et-sous-traitance-e2e` (un SIRET entamé puis caché) |
+| `siretDuClient` | `git grep -n 'clientSiret: client' -- src` avant : 4 copies nues, **corrigées** ; `plateforme-facture.ts:135` lit le SIRET de la facture, déjà passé par elle | `git grep -n 'siretDuClient(' -- src` : 6 | `npx tsx scripts/test-client-du-brouillon.ts` (11, rouge sans la règle), `test-plateforme-facture-db` (18), `test-facture-x-emission-db`, `test-facture-d-acompte-db`, `test-devis-signe-db`, `test-fiche-client-db` |
+| Les fiches du mode d'emploi | `grep -n 'if (regime === \"debits\") return null;' src/lib/fiches-mode-emploi/*.ts` : 2 fiches citaient la ligne changée, **corrigées** (trouvées par `test-mode-emploi`, pas par la revue) | `git grep -n 'EnAttenteDePaiement' -- src/lib/fiches-mode-emploi` : 3 fiches | `npx tsx scripts/test-mode-emploi.ts` (39) |
+
 ## La revue indépendante
 
 Le skill `revue-des-oublis`, sur le diff `46fc050d2` et la fusion `8ef25ccd3`, en lecture seule. Douze trouvailles, chacune relue dans le code avant d'en décider :
@@ -113,7 +167,7 @@ Le skill `revue-des-oublis`, sur le diff `46fc050d2` et la fusion `8ef25ccd3`, e
 | les trois fonctions côte à côte : `src/app/reglages/actions.ts`, `CeQueVousFacturez.tsx`, `ExigibiliteTva.tsx:93` | 2. `reglerCeQueVousFacturezAction` lève sur un refus (en lecture seule), l'écran garde le nouveau choix sans rien dire | **corrigé** : l'action journalise et rend sa phrase, `CeQueVousFacturez` et la carte de `FactureClient.tsx` remettent l'ancien choix ; `npx tsc --noEmit` 0, `test-cadre-de-facturation-db` (un choix illisible refusé avec sa phrase) |
 | `grep -n -B14 "export async function reglerCeQueVousFacturezAction" src/app/reglages/actions.ts` | 3. trois fonctions neuves posées entre une fonction existante et son commentaire | **corrigé** : chaque commentaire rendu à sa fonction (`factures.ts`, `facture/actions.ts`, `reglages/actions.ts`), relu par le même `grep -B14` ; les autres commentaires empilés de ces fichiers datent de `639edfc1e`, hors du lot |
 | `git grep -n "lignesConditionsDevis(\|ceQueLeDevisDira(" -- src` | 4. l'aperçu de `/reglages/documents/conditions` et le devis complet montrent la phrase neuve, sans avoir été regardés | **corrigé** : `npm run voir -- /reglages/documents/conditions --large` et `npm run voir -- /chantiers/<id>/devis-complet --large`, le rappel allumé : la phrase d'un particulier, puis celle d'une entreprise avec les 40 € ; la démonstration rendue |
-| la ligne `src/app/reglages/documents/conditions/ConditionsClient.tsx:394` | 5. la description de la mention légale ne cite ni l'option pour les débits ni « Opérations » | **écarté** : relue, elle reste vraie et ne prétend pas tout énumérer ; « Opérations » est une référence en haut à droite, pas une mention du pied (`facture-pdf.ts:198`) |
+| la ligne `src/app/reglages/documents/conditions/ConditionsClient.tsx:394` | 5. la description de la mention légale ne cite ni l'option pour les débits ni « Opérations » | **écarté** : relue, elle reste vraie et ne prétend pas tout énumérer ; « Opérations » est une référence en haut à droite, pas une mention du pied (`facture-pdf.ts:206`) |
 | ``git grep -n "taux d’intérêt légal" -- src/lib/conditions-generales.ts`` | 6. la clause 3 des conditions générales d'origine, une troisième rédaction, fausse pour une mairie | **écarté, à lui** : `src/lib/conditions-generales.ts:1-30` dit que c'est son texte, retenu tel quel, réécrit par chaque artisan, figé par entreprise ; avant le lot ; une ligne dans `TODO.md` |
 | `grep -n "SIRET du client" TODO.md docs/QUESTIONS.md` | 7. le SIRET du client n'est pas exigé, et ses deux questions ne sont pas dans `docs/QUESTIONS.md` | **à lui** : `appli/soignee/entreprise-a-l-etranger.html` attend son A ou B, et la date ; je lui propose de les ajouter à `docs/QUESTIONS.md` (`AGENTS.md` : jamais d'office) |
 | ``git show b073ee7c8:TODO.md \| grep -n "vente de biens exigible"`` | 8. la TVA d'une vente de biens, annoncée dans ce lot, ni tranchée ni dessinée ; trois lectures qui ne sont pas des choix à lui : l'option pour les débits sur une vente, la mention de l'avoir, BT-8 | **corrigé** : la planche publiée (`appli/soignee/tva-d-une-vente.html`, 200) ; l'option ne s'imprime plus sur une vente (`mentionsDeTva`, cas de `scripts/test-facture-x.ts`) ; l'avoir redit sa facture (`src/server/pdf/avoir-pdf.ts`, deux cas de `test-cadre-de-facturation-db`, rouges sans la correction) ; BT-8 : `grep -n "DueDateTypeCode" BR-FR-Flux2-Schematron-CII.sch`, aucune règle française |
@@ -122,6 +176,23 @@ Le skill `revue-des-oublis`, sur le diff `46fc050d2` et la fusion `8ef25ccd3`, e
 | `git grep -ln "envoyerALUrssafAction" -- scripts` | 11. aucune suite n'appelle l'envoi à l'Urssaf, que le manque neuf arrête aussi | **corrigé** : un cas par la porte de l'écran, `scripts/test-cadre-de-facturation-db.ts` ; le même `git grep` le trouve |
 | `git grep -n "MENTION_DEBITS" -- src scripts` | 12. `MENTION_DEBITS` exporté pour rien ; le contrôle « pas de réponse » écrit deux fois, avec deux phrases | **corrigé** pour l'export (`src/lib/mention-de-la-facture.ts:47`, privé) ; **écarté** pour le double contrôle : il suit l'adresse (`src/lib/facture-d-acompte.ts:49`), la facture d'acompte refuse avec sa propre phrase |
 | ce qu'elle n'a pas pu vérifier | la suite du devis jouée ; la plus longue catégorie dans la colonne des références ; `npx tsc --noEmit` ; la démonstration du banc et son réglage ; si les questions du SIRET lui ont été posées | jouée (trouvaille 1) ; le PDF d'une facture « Les deux » rendu par `genererPdfFacturePourApercu` et regardé : la catégorie passe à la ligne sous « Opérations » ; `npx tsc --noEmit` 0 ; `src/server/db/seed.ts` pose « prestations » à la démonstration, que la batterie resème ; les questions du SIRET lui ont été posées le 27 décembre, sans réponse encore |
+
+Le second temps : le skill `revue-des-oublis` sur `git diff HEAD` et la migration 0263, en lecture seule. Onze trouvailles :
+
+| Ce qu'elle a cherché | Ce qu'elle a trouvé | Ce que la session en a fait, et ce qu'elle a lu pour le dire |
+|---|---|---|
+| `sed -n 145,152p src/server/repositories/paiements-facture.ts`, `sed -n 3266,3272p src/server/repositories/factures.ts` | 1. la règle appliquée deux fois : une prestation partie avant « Des ventes de biens » passait aux débits, au relevé et au FEC | **corrigé** : `exigibiliteDe` rend le réglage et ce qu'il facture ; `npx tsx scripts/test-cadre-de-facturation-db.ts` et `test-dossiers-comptables-db`, un cas chacune, rouges en remettant la double application, verts avec |
+| `git diff HEAD --stat -- docs/lot-ce-que-vous-facturez.md` | 2. le document de retour pas tenu pour ce temps | **corrigé** : ce document, relu par `node -e` sur `manquesDuDocument` (vide) |
+| `grep -rln "ou facturé\|et de vos factures émises\|Celle d'une vente de biens" scripts` | 3. les mots neufs du relevé et du registre ni regardés ni éprouvés | **corrigé** : un cas pur du registre (`test-dossier-comptable-pdf`), un cas navigateur de TVA collectée et Ma TVA (`test-ce-que-vous-facturez-e2e`), rouges sans leur code ; les écrans regardés (« Les tests ») |
+| `sed -n 84,92p "src/app/clients/[id]/coordonnees/actions.ts"` | 4. un SIRET entamé puis caché refusait l'enregistrement | **corrigé** : `casesDuClient` dans l'action, le même défaut pour le n° TVA et le code service ; `test-entreprises-et-sous-traitance-e2e` |
+| `sed -n 55,66p src/lib/client-du-brouillon.ts` | 5. le SIRET caché partait sur la facture d'une entreprise à l'étranger | **corrigé** : `siretDuClient`, aux cinq copies et sur le brouillon lui-même ; `npx tsx scripts/test-client-du-brouillon.ts`, rouge sans la règle |
+| `sed -n 36987p ARCHITECTURE.md ; sed -n 38465p ARCHITECTURE.md` | 6. l'architecture disait encore `estUneEntreprise` et le 44574 pour toute vente | **corrigé** : trois lignes d'`ARCHITECTURE.md`, relues par `grep -n "recoitLaFactureElectronique\|une vente de biens sous les deux" ARCHITECTURE.md` |
+| `sed -n 158,168p docs/facture-electronique-plateforme-comprise.md` | 7. le cas de l'étranger dit encore en attente | **corrigé** : la phrase et sa page, `node scripts/md-en-page.mjs` |
+| `grep -c 'tranché le 27 décembre' docs/lot-planche-*.html` | 8. les pages des deux planches pas refaites | **corrigé** : `node scripts/md-en-page.mjs` sur les deux |
+| les commandes de « Les inventaires » rejouées (`grep -rn "mentionDeLaFacture(" src`, et les autres) | 9. les renvois du premier temps avaient glissé, et 76 ne comptait que le commité | **corrigé** : les renvois rejoués (`facture-pdf.ts:95`, `factures.ts:2122`, `:2822`, `facture-x-pdf.ts:94`), le lot recompté (114) |
+| `git grep -n 'regimeDeCeQuiEstFacture(' -- src` | 10. le journal donnait cinq lecteurs sans commande, il y en a sept | **corrigé** : `CHANGELOG.md` renvoie à l'inventaire, qui a sa commande |
+| `sed -n 655,668p src/lib/fiches-mode-emploi/facture.ts` | 11. la fiche de Ma TVA promettait les ventes en attente | **corrigé** : trois fiches (`test-mode-emploi` en a trouvé une troisième) |
+| ce qu'elle n'a pas pu vérifier | `tsc`, les suites, les écrans, les gardes, la mémoire de l'utilisateur | `npx tsc --noEmit` 0 ; les suites et les écrans : « Les tests » ; les douze gardes vertes ; la mémoire : lue par la session |
 
 ## Les tests
 
@@ -134,21 +205,32 @@ Contre une base montée (`source scripts/monter-base-locale.sh`), sans la batter
 - **Les gardes** : `npx tsc --noEmit` 0 ; `test-pas-de-code-mort`, `test-pas-de-doublon`, `test-couches`, `test-chartes-lisibles`, `test-pas-de-pansement`, `test-todo-sans-titre-menteur`, `test-garde-tirets`, `test-nom-cause`, `test-aucune-fleche`, `test-toujours-un-retour`, `test-une-seule-recherche`, `test-chiffre-dans-la-case` : 12 verts ; `garde-tirets` et `garde-doublons` sur chaque fichier touché : rien refusé.
 - **Regardés** : `/reglages/identite` (« Vous facturez », trois rangées, aucune cochée sans réponse) ; la carte « Cette facture » d'un brouillon chez qui fait les deux ; l'aperçu de `/reglages/documents/conditions` et le devis complet, le rappel allumé ; le PDF d'une facture « Les deux ».
 
+**Le second temps**, contre une base montée :
+
+- **Suites base et pures** : 35 jouées l'une après l'autre après les corrections de la seconde revue, 35 vertes (code 0) : `test-cadre-de-facturation-db` (13), `test-dossiers-comptables-db` (42), `test-paiements-facture-db` (21), `test-plateforme-facture-db` (18), `test-client-du-brouillon` (11), `test-dossier-comptable-pdf` (33), `test-mode-emploi` (39), `test-dossier-trois-fichiers` (32), `test-acces-comptable` (38), `test-ecritures-correctives` (27), `test-fec-acomptes` (9), `test-fec-au-hasard`, `test-exigibilite-tva`, `test-tva-d-un-acompte-db`, `test-tva-par-taux-db` (7), `test-facture-sans-devis-db` (21), `test-banque-db` (14), `test-pour-mon-comptable-db` (26), `test-dossier-simule-db` (19), `test-dossier-deux-mois-db` (16), `test-dossier-sans-banque-db` (35), `test-sans-banque-la-suite-db` (49), `test-facture-a-payer-db` (17), `test-rectifications-db` (20), `test-acompte-par-la-banque-db`, `test-facture-d-acompte-db`, `test-fermeture-compte-db` (30), `test-factures` (25), `test-facture-x-emission-db` (5), `test-reduction-parcours-db`, `test-documents-en-regle-db` (28), `test-fiche-client-db`, `test-siret-au-registre-db`, `test-devis-signe-db` (8), `test-devis-sans-ligne-vide-db`.
+- **Navigateur** : les 31 suites des écrans touchés, `npm run test:e2e -- --seulement`, 31 sur 31 après les corrections (dont `test-ce-que-vous-facturez-e2e` 9 sur 9, `test-entreprises-et-sous-traitance-e2e`, `test-facture-x-de-l-ecran-e2e`, `test-tva-collectee-par-facture-e2e`, `test-tva-au-paiement-e2e`, `test-modifier-client-e2e`) ; `test-ce-que-vous-facturez-e2e` rejouée seule ensuite, 9 sur 9.
+- **Un faux rouge, écarté** : deux essais du sabotage de la fiche lancés sans `source scripts/monter-base-locale.sh` sont tombés à la connexion, sabotés ou non (le journal du serveur : « Variable d'environnement obligatoire manquante : AUTH_SECRET ») ; ils n'accusaient pas le bon coupable et ne comptent pas.
+- **Un contrôle sait échouer** : la double application remise, `test-cadre-de-facturation-db` et `test-dossiers-comptables-db` rouges ; la phrase du registre sur le seul réglage, `test-dossier-comptable-pdf` rouge (deux sabotages) ; sans `dontLaTvaAttend` dans TVA collectée, puis dans Ma TVA, le cas navigateur rouge chaque fois ; sans la ligne unique et sans la règle de la phrase sous « Envoyer », `test-ce-que-vous-facturez-e2e` 3 sur 8 ; sans `siretDuClient`, `test-client-du-brouillon` rouge ; la fiche relisant la case SIRET cachée, `test-entreprises-et-sous-traitance-e2e` rouge sur son seul cas (« la fiche n'a pas retenu « À l'étranger » »).
+- **Regardés** (`npm run voir`) : Mon entreprise d'un vendeur de biens (« Je reverse ma TVA aux impôts », une seule ligne cochée, « Le mois de la facture ») et de qui fait les deux (« Je reverse la TVA de mes prestations », deux lignes) ; la fiche d'une entreprise cochée « À l'étranger » (pas de SIRET, le n° TVA reste) ; TVA collectée et Ma TVA sur un relevé mêlé, une vente émise et une prestation payée (« Encaissé ou facturé », « 1 règlement, 1 facture »). Le signal « 1 Issue » du mode développement est le refus d'`eval()` par la politique de sécurité, le même sur `/planning`, que le lot ne touche pas. Le registre du dossier n'a pas été regardé à l'écran : sa phrase est lue dans le texte du PDF par `test-dossiers-comptables-db`.
+- **Les gardes** : `npx tsc --noEmit` 0 ; les douze gardes vertes ; `garde-tirets` sur les lignes ajoutées a refusé un tiret dans un commentaire d'`ExigibiliteTva.tsx`, corrigé ; `garde-doublons` : rien refusé.
+
 ## La batterie
 
 Pas jouée. Niveau 3 (`npm run verifier:avant-livraison`) : elle attend son « oui », et `main` aussi.
 
 ## La mesure
 
-- trouvé par la revue : 12 (8 corrigées, 1 corrigée en partie, 3 écartées ou laissées à lui, chacune avec sa raison)
+- trouvé par la revue : 23 (12 au premier temps : 8 corrigées, 1 en partie, 3 écartées ou laissées à lui ; 11 au second, toutes corrigées)
 - trouvé par le patron après livraison : 0
 
 ## Ce qui reste ouvert
 
 | Point | Qui le tranche |
 |---|---|
-| Le SIRET du client exigé : une entreprise à l'étranger, A (une case « À l'étranger ») ou B (deux pastilles « En France, À l'étranger ») ; et la date, dès aujourd'hui ou au 1er septembre 2027 | lui, sur `appli/soignee/entreprise-a-l-etranger.html` |
-| La TVA d'une vente de biens : A (une seule ligne cochée) ou B (plus de question) ; le titre chez qui fait les deux. Avec sa comptable : une facture « Les deux » comptée comme des prestations | lui, sur `appli/soignee/tva-d-une-vente.html` ; puis le code |
+| Le SIRET du client exigé : la date, dès aujourd'hui ou au 1er septembre 2027 | lui |
+| Une facture « Les deux » comptée comme des prestations | lui, avec sa comptable |
+| La case « À l'étranger » à la création du chantier (pas dessinée) | lui, s'il la veut là aussi |
+| L'e-reporting d'une entreprise à l'étranger, au 1er septembre 2027 | la session, avec la liaison de la plateforme |
 | La clause 3 des conditions générales d'origine, sans le taux d'une mairie | lui : c'est son texte |
 | La règle des manques dans l'émission elle-même, et non chez chaque appelant (le pansement assumé du passage d'entretien) | la session, dans son propre lot (`TODO.md`) |
 | La facture d'acompte de qui fait « les deux » : « Prestations » d'office | lui, si un acompte de vente se présente |

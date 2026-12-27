@@ -47,6 +47,7 @@ export default async function SesCoordonneesPage({
         siret: client.siret ?? "",
         numeroTva: client.numeroTva ?? "",
         codeService: client.codeService ?? "",
+        aLEtranger: client.aLEtranger,
         arrosageAutomatique: client.arrosageAutomatique,
         hivernageParNous: client.hivernageParNous,
       }}

@@ -76,12 +76,16 @@ async function contexte(suffixe: string): Promise<Ctx> {
   return ctx;
 }
 
-async function brouillon(ctx: Ctx, client: { nom: string; civilite: "entreprise" | "mme"; siret?: string | null }) {
+async function brouillon(
+  ctx: Ctx,
+  client: { nom: string; civilite: "entreprise" | "mme"; siret?: string | null; adresse?: string; aLEtranger?: boolean }
+) {
   const fiche = await clientsRepo.creerClient(ctx, { nom: client.nom, civilite: client.civilite });
   const siret = client.siret === undefined ? (client.civilite === "entreprise" ? SIRET_DU_SYNDIC : null) : client.siret;
   await clientsRepo.mettreAJourClient(ctx, fiche.id, {
-    adresse: "18 avenue de la Gare, 33000 Bordeaux",
+    adresse: client.adresse ?? "18 avenue de la Gare, 33000 Bordeaux",
     ...(siret ? { siret } : {}),
+    ...(client.aLEtranger !== undefined ? { aLEtranger: client.aLEtranger } : {}),
   });
   const chantier = await chantiersRepo.creerChantier(ctx, { nom: "Taille des haies", clientId: fiche.id });
   const facture = await creerFactureSansDevis(ctx, chantier.id, new Date("2026-11-04T09:00:00Z"));
@@ -233,6 +237,24 @@ async function main() {
     await emettreFacture(ctx, id, new Date("2026-11-05T09:00:00Z"));
     assert.equal((await lireFacture(ctx, id)).statut, "emise");
     assert.equal(plateforme.depots.length, avant);
+  });
+
+  await test("une entreprise à l'étranger ne passe pas par la plateforme, même reliée : sa facture part en PDF", async () => {
+    // Sans SIRET, l'annuaire ne la trouverait pas, et la facture resterait en
+    // brouillon pour un numéro qu'elle n'a pas (sa réponse A du 27 décembre 2026).
+    const avant = plateforme.depots.length;
+    const id = await brouillon(ctx, {
+      nom: "Gartenbau Weber GmbH",
+      civilite: "entreprise",
+      siret: null,
+      adresse: "Hauptstraße 5, 10115 Berlin",
+      aLEtranger: true,
+    });
+    await emettreFacture(ctx, id, new Date("2026-11-05T09:00:00Z"));
+    const f = await lireFacture(ctx, id);
+    assert.equal(f.statut, "emise");
+    assert.equal(f.clientALEtranger, true);
+    assert.equal(plateforme.depots.length, avant, "une facture d'entreprise à l'étranger a été déposée");
   });
 
   await test("3 B : la plateforme refuse la facture, elle reste en brouillon avec la raison", async () => {

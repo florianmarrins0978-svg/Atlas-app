@@ -65,6 +65,7 @@ export async function lireFacturesDuDossier(tx: DbOrTx, fenetre: FenetreDuDossie
       ht: enCentimes(f.totalHt),
       tva: enCentimes(f.totalTva),
       ttc: enCentimes(f.totalTtc),
+      categorie: f.categorie,
       avoirs: f.avoirs.map((a) => ({ numero: a.numero, date: a.date, saisiLe: a.saisiLe, parTaux: enParts(partsDeLAvoir.get(a.numero) ?? []), ht: enCentimes(a.ht), tva: enCentimes(a.tva), ttc: enCentimes(a.ttc) })),
       // Le moyen dit par quel compte le paiement entre (`cleDuMoyen`).
       paiements: f.paiements.map((p) => ({ id: p.id, date: p.date, saisiLe: p.saisiLe, montant: enCentimes(p.montant), moyen: p.moyen, numero: p.numero, figees: p.figees })),

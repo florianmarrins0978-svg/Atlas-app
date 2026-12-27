@@ -83,6 +83,12 @@ export type FacturePdfData = DonneesDocument & {
   categorieOperations?: CeQueLOnFacture | null;
   /** L'option pour les débits, figée à l'émission (migration 0262). */
   tvaSurLesDebits?: boolean;
+  /**
+   * L'entreprise cliente établie hors de France (migration 0263), figée à
+   * l'émission : sa pièce part en PDF (`recoitLaFactureElectronique`). Rien ne
+   * s'imprime de plus.
+   */
+  clientALEtranger?: boolean | null;
 };
 
 export function mentionLegaleFacture(data: FacturePdfData): MentionDeLaFacture {

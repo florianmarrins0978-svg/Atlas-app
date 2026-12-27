@@ -66,6 +66,7 @@ const correction = (c: Partial<Correction> = {}): Correction => ({
   compte: "caisse",
   montant: 5000,
   tva: 833,
+  categorie: null,
   acompteHt: null,
   surSonDevis: false,
   jourDOrigine: "2026-11-20",
@@ -234,7 +235,7 @@ async function main() {
   });
 
   await test("un virement d'une ligne arrêtée attend au 471, et le règlement qui entre ensuite l'en sort", () => {
-    const facture = { numero: "F-2026-041", client: "M. Juste", tvaDue: 833, paiement: { moyen: "virement" as const, montant: 5000, cle: "aClasser" as const } };
+    const facture = { numero: "F-2026-041", client: "M. Juste", categorie: null, tvaDue: 833, paiement: { moyen: "virement" as const, montant: 5000, cle: "aClasser" as const } };
     const e = fec({
       corrections: [{ ...correction({ moyen: "virement", compte: "aClasser", client: "Mme Erreur", virementId: "v1" }), apport: 0 }],
       reglements: [{ id: "r2", jour: "2026-12-20", montant: 5000, moyen: "virement", numero: null, cle: "aClasser", facture, acompte: null }],
@@ -263,7 +264,7 @@ async function main() {
   });
 
   await test("une ligne qui apporte un chèque d'avant la règle l'écrit par la banque, sans rien remettre du 5112", () => {
-    const facture = { numero: "F-2026-030", client: "Mme Chèque", tvaDue: 2000, paiement: { moyen: "cheque" as const, montant: 12000, cle: "banque" as const } };
+    const facture = { numero: "F-2026-030", client: "Mme Chèque", categorie: null, tvaDue: 2000, paiement: { moyen: "cheque" as const, montant: 12000, cle: "banque" as const } };
     const ligne: LigneComptable = {
       ref: "F-2026-030", jour: "2026-12-18", libelle: "REMISE CHEQUE", sens: "entree", ttc: 12000, ht: 12000, tva: 0, tvaNonLue: false,
       cle: "clients", compte: "411", compteTva: null, tiers: "Mme Chèque", pieceDate: null, achat: false, facture, justificatif: "facture-emise", pieceEnMots: "Facture F-2026-030",
@@ -279,7 +280,7 @@ async function main() {
 
   // Sa réponse du 22 décembre 2026 : « 1 ok », « Encaissé » baisse des annulations.
   await test("l'encaissé du dossier est ce que le FEC porte au client, annulations comprises", () => {
-    const reglements: ReglementDuDossier[] = [{ id: "r2", jour: "2026-12-10", montant: 12000, moyen: "virement", numero: null, cle: "banque", facture: { numero: "F-2026-041", client: "M. Juste", tvaDue: 2000, paiement: { moyen: "virement", montant: 12000, cle: "banque" } }, acompte: null }];
+    const reglements: ReglementDuDossier[] = [{ id: "r2", jour: "2026-12-10", montant: 12000, moyen: "virement", numero: null, cle: "banque", facture: { numero: "F-2026-041", client: "M. Juste", categorie: null, tvaDue: 2000, paiement: { moyen: "virement", montant: 12000, cle: "banque" } }, acompte: null }];
     const corrections = [
       { ...correction(), apport: 3000 },
       { ...correction({ reglementId: "r3", moyen: "cheque", compte: "aClasser", reprise: "chequesAEncaisser", tva: 0, montant: 7000 }), apport: 0 },
@@ -289,7 +290,7 @@ async function main() {
   });
 
   // Son choix C du 22 décembre 2026 : ce que le registre du PDF en montre.
-  const facture = (f: Partial<FactureDuDossier> = {}): FactureDuDossier => ({ numero: "F-2026-040", date: "2026-11-10", client: "Mme Rendu", chantier: null, parTaux: [], ht: 150000, tva: 30000, ttc: 180000, emiseLe: instant("2026-11-10"), avoirs: [], paiements: [], ...f });
+  const facture = (f: Partial<FactureDuDossier> = {}): FactureDuDossier => ({ numero: "F-2026-040", date: "2026-11-10", client: "Mme Rendu", chantier: null, parTaux: [], ht: 150000, tva: 30000, ttc: 180000, emiseLe: instant("2026-11-10"), categorie: null, avoirs: [], paiements: [], ...f });
   const auRegistre = (c: Partial<Correction> & { apport?: number }, autour: { f?: FactureDuDossier; noms?: [string, string][]; arrets?: Arret[] } = {}) =>
     annulationsAuRegistre({
       annulations: [{ ...correction(c), apport: c.apport ?? 0 }],
