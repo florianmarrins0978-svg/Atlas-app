@@ -18,10 +18,10 @@ Trié le 26 décembre 2026 (`docs/lot-tri-du-todo.md`) : 410 entrées en sont so
 
 | | |
 |---|---|
-| à faire, sur son « oui » | niveau 3 : la batterie (`npm run verifier:avant-livraison`), puis `main` |
+| à faire, sur son « oui » | niveau 3 : la batterie (`npm run verifier:avant-livraison`), puis `main` ; le 27 décembre 2026 : *« Non pas encore »* |
 | ~~à lui de trancher : un chantier venu d'un devis envoyé reçoit-il le bloc ?~~ | tranché le 26 décembre 2026 : *« dans tous les cas […] mais en aucun cas que ça ne rajoute un travail sur le devis »*. Codé : les ajouts vont à côté du devis (`travaux_en_plus`, migration 0261), sur la fiche et sous chaque feuille d'« Ajouter » (`ARCHITECTURE.md` §771) |
-| à lui de trancher | un travail écrit à la main AVANT qu'un devis parte quitte la fiche quand le devis part (son choix 1 du 7 octobre, `travauxAffiches`) : le garder ainsi, ou le laisser à côté des lignes du devis (au risque d'un doublon quand le devis le reprend) |
-| à lui de trancher | « Poser » du tiroir et le morceau tenu au doigt posent d'un appui, sans bloc (`PlanningClient.tsx:2335`, `:1432`) : laisser l'ajout à la fiche, ou y mettre le bloc (planche d'abord) |
+| ~~à lui de trancher : un travail écrit à la main AVANT qu'un devis parte quitte la fiche quand le devis part~~ | tranché le 27 décembre 2026 : *« Laisse comme ça »*. Son choix 1 du 7 octobre reste (`travauxAffiches`) |
+| ~~à lui de trancher : « Poser » du tiroir et le morceau tenu au doigt posent d'un appui, sans bloc~~ | tranché le 27 décembre 2026 : *« Laisse comme ça »*. L'ajout se fait sur la fiche (`PlanningClient.tsx:2335`, `:1432`) |
 | à lui, à essayer | une fois sur `main` : « Un client », un client choisi, deux travaux, « Poser », puis sa fiche d'intervention ; un chantier venu d'un devis, choisi sous « En attente d'un jour », avec un travail de plus : sur sa fiche, les lignes du devis sans croix, le travail avec la sienne ; « Poser » d'un devis envoyé (« Signe sur son lien ») avec un travail ; un devis expiré, un travail écrit, « Relire le devis » puis « Continuer » : le travail est toujours là |
 
 ## ⏳ DU, AU : UN SEUL CALENDRIER, PLUSIEURS PÉRIODES D'UN COUP (25 décembre 2026) : SUR `main`, BATTERIE COMMUNE ; À LUI DE DIRE POUR LA SUITE

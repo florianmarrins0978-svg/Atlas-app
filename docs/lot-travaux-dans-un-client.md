@@ -30,8 +30,8 @@
 |---|---|
 | **pas de planche** | `CLAUDE.md` §3 bis veut une maquette avant le code. Ici le bloc existe déjà sous « Autre chose », tu l'as désigné (« comme il y a dans autre chose »), et il est repris sans changer un trait ; puis ton second message demandait le code et des tests en base. La place choisie est la seule qui reprenne « Autre chose » : sous les champs du client, au-dessus de « Durée du chantier ». Si tu la veux ailleurs, c'est une ligne |
 | **une colonne à part pour les travaux en plus** | à la première et à la deuxième livraison, le bloc ne s'offrait pas sous un chantier venu d'un devis ; ta règle l'a tranché. La liste à la main (0126) aurait pu recevoir ces ajouts, mais elle n'est plus lue une fois le devis parti et garde ce qu'elle portait : y écrire aurait fait revenir à l'écran ce que le devis a remplacé (ton choix 1 du 7 octobre). D'où `travaux_en_plus`, lue après la base, quelle qu'elle soit |
-| **une liste à la main que le devis remplace** | un travail écrit à la main AVANT qu'un devis parte quitte la fiche quand le devis part : c'est ton choix 1 du 7 octobre (le devis parti remplace la liste à la main), qui n'a pas bougé. Ta règle du 26 décembre (« que ce travail-là apparaisse dans les travaux à faire sur la fiche ») peut se lire contre lui : **à toi**, voir « Ce qui reste ouvert » |
-| **le tiroir pose d'un appui, sans bloc** | « Poser » du tiroir et le morceau tenu au doigt posent sans formulaire ; ce qu'il oublie s'ajoute sur la fiche, qui l'offre partout. Ajouter un formulaire changerait un geste d'un appui : **à toi** |
+| **une liste à la main que le devis remplace** | un travail écrit à la main AVANT qu'un devis parte quitte la fiche quand le devis part : c'est ton choix 1 du 7 octobre (le devis parti remplace la liste à la main), qui n'a pas bougé. Ta règle du 26 décembre (« que ce travail-là apparaisse dans les travaux à faire sur la fiche ») pouvait se lire contre lui : tranché le 27 décembre, « Laisse comme ça » |
+| **le tiroir pose d'un appui, sans bloc** | « Poser » du tiroir et le morceau tenu au doigt posent sans formulaire ; ce qu'il oublie s'ajoute sur la fiche, qui l'offre partout. Ajouter un formulaire changerait un geste d'un appui : tranché le 27 décembre, « Laisse comme ça » |
 | **« Ouvrir le devis sans les prix » n'imprime pas les travaux en plus** | écarté (la revue le signalait) : c'est le devis, et ta règle dit qu'un travail ajouté n'y va jamais. L'équipe les voit sur la fiche |
 | **0261, et non 0260** | une branche active a pris 0260 (`git ls-tree --name-only origin/claude/laughing-gauss-tl77wv drizzle/` : `0260_arrosage_repondu_le.sql`) ; `main` s'arrête à 0259. Renumérotée avant toute poussée, avec son épreuve (`scripts/test-migration-0261-base-habitee.ts`) |
 | **la migration ajoute `NOT NULL DEFAULT '{}'`, pas une colonne vide** | `.claude/rules/deployment-safety.md` dit « nullable » pour que le code d'avant écrive encore : la valeur par défaut le permet aussi (éprouvé : `scripts/test-migration-0261-base-habitee.ts`, « le code d'avant… écrit encore un chantier »), et le code neuf n'a jamais à distinguer « vide » de « pas lu ». Même forme que 0126 |
@@ -58,6 +58,11 @@ Puis, à la livraison, sur « un chantier en attente touché sous « Un client �
 Puis, à la deuxième livraison, sur « un chantier venu d'un devis envoyé : le bloc ou pas » :
 
 > Ce que je veux, c'est qu'en gros, quand on ajoute un client, dans tous les cas, que l'on puisse ajouter un travail et que ce travail-là apparaisse dans les travaux à faire sur la fiche du client. Mais en aucun cas que ça ne rajoute un travail sur le devis. Un devis envoyé, on ne doit pas pouvoir le modifier.
+
+Puis, à la troisième livraison, sur la liste à la main qu'un devis parti remplace, le tiroir qui pose sans bloc, et la batterie suivie de `main` :
+
+> Laisse Comme ça
+> Non pas encore
 
 ## Les inventaires
 
@@ -192,8 +197,8 @@ Une faute de la session pendant le lot : des suites base lancées pendant les su
 
 | | Qui tranche |
 |---|---|
-| la batterie entière, puis la poussée sur `main` (ton espace ne suit que `main`) | toi : ton « oui » |
+| la batterie entière, puis la poussée sur `main` (ton espace ne suit que `main`) | toi : ton « oui » ; le 27 décembre, « Non pas encore » |
 | ~~un chantier « Choisir » venu d'un devis envoyé n'a pas le bloc~~ : tranché par ta règle du 26 décembre, fait au troisième morceau | |
-| un travail écrit à la main AVANT qu'un devis parte quitte la fiche quand le devis part (ton choix 1 du 7 octobre). Le garder ainsi, ou le laisser sur la fiche à côté des lignes du devis (au risque de voir deux fois un travail que le devis reprend) | toi |
-| « Poser » du tiroir et le morceau tenu au doigt posent d'un appui, sans bloc : les laisser ainsi (l'ajout se fait sur la fiche), ou y ajouter le bloc | toi |
+| ~~un travail écrit à la main AVANT qu'un devis parte quitte la fiche quand le devis part~~ : tranché le 27 décembre, « Laisse comme ça » (ton choix 1 du 7 octobre reste) | |
+| ~~« Poser » du tiroir et le morceau tenu au doigt posent d'un appui, sans bloc~~ : tranché le 27 décembre, « Laisse comme ça » (l'ajout se fait sur la fiche) | |
 | essayer sur ton téléphone : « Un client », choisir un client, deux travaux, « Poser », puis ouvrir sa fiche d'intervention ; une demi-journée rendue avec un travail de plus ; un devis envoyé (« Signe sur son lien ») avec un travail de plus, puis sa fiche : le travail y est, le devis n'a pas bougé | toi, une fois sur `main` |
