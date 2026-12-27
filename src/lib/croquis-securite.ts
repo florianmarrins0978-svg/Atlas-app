@@ -119,10 +119,11 @@ export function pointDansLaFeuille(p: { x: number; y: number }): { x: number; y:
 
 /**
  * Tout le croquis dans la feuille : chaque point passe par `pointDansLaFeuille`.
- * Le serveur l'applique à ce qu'il reçoit (`croquisRecu`) et à ce qu'il relit
- * (`lireContenu`) : un croquis d'avant le 26 décembre 2026 a pu garder un repère
+ * Le serveur l'applique à ce qu'il reçoit (`croquisRecu`) et à ce qu'il montre
+ * (`versFiche`) : un croquis d'avant le 26 décembre 2026 a pu garder un repère
  * dans la bande hors feuille, que l'aperçu et le PDF rognent et que le doigt,
- * ramené au bord, ne reprenait plus. Il revient au bord, comme un repère neuf.
+ * ramené au bord, ne reprenait plus. Il se montre au bord, comme un repère neuf ;
+ * celui d'une fiche signée reste en base tel qu'il a été signé.
  */
 export function croquisDansLaFeuille(croquis: Croquis): Croquis {
   const dedans = (x: number, y: number) => pointDansLaFeuille({ x, y });

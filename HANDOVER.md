@@ -1847,7 +1847,7 @@ milieu. »* 240 tirets et points médians réécrits dans tout ce qui s'affiche.
 |---|---|
 | la règle pure | `src/lib/fiche-securite.ts` : les mots de la MSA (`LIBELLES`), les points de vigilance, ce qui manque, ce qui est gardé d'une fiche à l'autre |
 | le croquis | `src/lib/croquis-securite.ts` : les outils, la forme de chaque marque pour l'écran ET le PDF (`FORME_DES_MARQUES`), la feuille de 400 sur 300 où tout point est ramené (`pointDansLaFeuille`, `croquisDansLaFeuille`) |
-| la base | `fiches_securite` (une par chantier, jsonb), `fiches_securite_photos`, `fiches_securite_memoire` — migration 0099, FORCE RLS ; `chantier_signe` (0261) : **une fiche signée est arrêtée** (sa règle du 26 décembre 2026), ce qu'elle dit du chantier s'écrit à la signature, part avec « Modifier », et rien ne le relit plus sur le chantier (`ChantierSigne`) |
+| la base | `fiches_securite` (une par chantier, jsonb), `fiches_securite_photos`, `fiches_securite_memoire` — migration 0099, FORCE RLS ; `chantier_signe` (0261) : **une fiche signée est arrêtée** (sa règle du 26 décembre 2026), ce qu'elle dit du chantier s'écrit à la signature, part avec « Modifier », et une seule règle le relit (`ceQueDitLaFiche`, `src/lib/fiche-securite.ts`) |
 | le dépôt | `src/server/repositories/fiches-securite.ts` |
 | les gestes | `src/app/planning/fiche-securite-actions.ts` (sous /planning : les salariés doivent pouvoir la lire) |
 | les écrans | `src/app/planning/FicheDeSecurite.tsx` (bandeau), `src/app/planning/fiche-de-securite/[chantierId]/` (formulaire, signature, PDF), `src/app/paysage/fiches-securite/` (liste) |

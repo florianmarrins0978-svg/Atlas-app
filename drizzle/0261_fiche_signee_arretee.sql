@@ -7,18 +7,29 @@
 -- fiche signée imprimait une autre date, un autre nom, une autre adresse que
 -- ce qui avait été signé.
 --
--- `chantier_signe` : les six informations que la fiche imprime du chantier
--- (`ChantierSigne`, `src/lib/fiche-securite.ts`), écrites à la signature
--- (`signerLaFiche`), effacées par « Modifier » (`rouvrirLaFiche`), relues de
--- là tant que la fiche est signée.
+-- `chantier_signe` : les six informations que la fiche imprime du chantier,
+-- et `arreteLe`, quand elles ont été lues (`ChantierSigne`,
+-- `src/lib/fiche-securite.ts`). Écrites à la signature (`signerLaFiche`),
+-- effacées par « Modifier » (`rouvrirLaFiche`), relues de là tant que la fiche
+-- est signée, par une seule règle (`ceQueDitLaFiche`).
 --
 -- =========================================================================
 -- Les fiches signées avant elle : arrêtées sur le chantier d'aujourd'hui
 -- =========================================================================
 --
 -- Ce qu'elles disaient le jour de leur signature n'est écrit nulle part : le
--- chantier a pu changer depuis. Ce qu'elles impriment aujourd'hui est la seule
--- vérité disponible ; la figer arrête la dérive ici, sans rien inventer.
+-- chantier a pu changer depuis. Ce qu'elles impriment aujourd'hui, si : leur
+-- PDF le lit sur le chantier. La migration arrête CELA, et `arreteLe` dit le
+-- jour où elle l'a lu, pas celui de la signature : rien n'est donné pour ce que
+-- la fiche disait en la signant.
+--
+-- **Un écart à `.claude/rules/migrations.md`, écrit ici** (« une ligne qu'on ne
+-- sait pas convertir reçoit « non enregistré », jamais une valeur plausible ») :
+-- « non enregistré » imprimerait ce mot à la place du nom, de l'adresse et de
+-- la date que ces fiches impriment depuis leur signature, et que la loi
+-- demande de garder deux ans. Ce qui est arrêté n'est pas deviné : c'est ce
+-- que le document montre au jour dit.
+--
 -- Chaque information se lit comme `contexteDuChantier` la lit : le nom et
 -- l'adresse du chantier, sa date planifiée, le numéro de son devis de plus
 -- haute version, le nom de l'entreprise, celui du client (vide : aucun).
@@ -29,10 +40,12 @@
 -- (modèle : 0037), et l'on compte ce qui a été écrit.
 --
 -- **EXPAND SEUL** : une colonne neuve, nullable. Le code d'avant ne la connaît
--- pas et tourne tel quel ; une fiche qu'il signerait pendant le déploiement
--- n'a pas la colonne, et se lit sur le chantier du jour, comme avant. La
--- contrainte « signée, donc arrêtée » viendra dans un déploiement ultérieur
--- (`TODO.md`).
+-- pas et tourne tel quel pendant le déploiement : son « Modifier » retire la
+-- signature sans effacer l'arrêt, et sa signature en pose une nouvelle sans en
+-- écrire. Un arrêt sans signature, ou plus ancien qu'elle, n'est donc pas le
+-- sien : la fiche se lit sur le chantier du jour, comme ce code l'imprimait
+-- (`ceQueDitLaFiche`). La contrainte « signée, donc arrêtée par sa signature »
+-- viendra dans un déploiement ultérieur (`TODO.md`).
 
 ALTER TABLE "fiches_securite" ADD COLUMN IF NOT EXISTS "chantier_signe" jsonb;
 
@@ -57,7 +70,8 @@ BEGIN
       'adresse', c.adresse_chantier,
       'datePlanifiee', to_char(c.date_planifiee, 'YYYY-MM-DD'),
       'entrepriseNom', coalesce(e.nom, ''),
-      'clientNom', NULLIF(cl.nom, '')
+      'clientNom', NULLIF(cl.nom, ''),
+      'arreteLe', to_char(now() AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"')
     )
     FROM chantiers c
     LEFT JOIN entreprises e ON e.id = ent.id

@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { Pool } from "pg";
+import { ceQueDitLaFiche } from "../src/lib/fiche-securite";
 
 /**
  * **LA MIGRATION 0261 SUR UNE BASE QUI A DÉJÀ DES FICHES SIGNÉES.**
@@ -89,13 +90,22 @@ async function main() {
     assert.deepEqual(await lire(`SELECT * FROM "fiches_securite"`), [], "le propriétaire voit les fiches sans contexte : la mesure ne prouverait rien");
 
     console.log("=== 0261 sur une base qui a déjà des fiches signées ===");
+    const avantLaMigration = new Date();
     await cas("elle s'applique sans contexte d'entreprise", async () => {
       await migrer();
     });
     await cas("chaque fiche signée est arrêtée sur son chantier, dans chaque entreprise ; une fiche en cours ne l'est pas", async () => {
       for (const e of ENTREPRISES) {
         await sous(e.id);
-        const lignes = (await lire(`SELECT c."nom" AS chantier, f."chantier_signe" AS arrete FROM "fiches_securite" f JOIN "chantiers" c ON c.id = f.chantier_id`)).sort((a, b) => a.chantier.localeCompare(b.chantier, "fr"));
+        const lues = (await lire(`SELECT c."nom" AS chantier, f."chantier_signe" AS arrete, f."signee_le" AS signee FROM "fiches_securite" f JOIN "chantiers" c ON c.id = f.chantier_id`)).sort((a, b) => a.chantier.localeCompare(b.chantier, "fr"));
+        // Arrêtées le jour de la migration, pas celui de la signature ; et la règle
+        // du code les tient pour l'arrêt de leur signature.
+        for (const l of lues.filter((x) => x.arrete)) {
+          const le = new Date(l.arrete.arreteLe);
+          assert.ok(le >= new Date(avantLaMigration.getTime() - 1000) && le <= new Date(Date.now() + 1000), `${l.chantier} : arrêtée le ${l.arrete.arreteLe}, pas le jour de la migration`);
+          assert.equal(ceQueDitLaFiche({ signeeLe: l.signee, chantierSigne: l.arrete }, { chantierNom: "le chantier du jour" }).chantierNom, l.chantier, `${l.chantier} : le code ne lit pas son arrêt`);
+        }
+        const lignes = lues.map(({ chantier, arrete }) => ({ chantier, arrete: arrete ? (({ arreteLe: _, ...reste }) => reste)(arrete) : null }));
         assert.deepEqual(lignes, [
           { chantier: "Abattage", arrete: { chantierNom: "Abattage", numeroDevis: null, adresse: "Le Bourg", datePlanifiee: "2026-11-20", entrepriseNom: e.nom, clientNom: null } },
           { chantier: "Élagage", arrete: { chantierNom: "Élagage", numeroDevis: null, adresse: null, datePlanifiee: null, entrepriseNom: e.nom, clientNom: null } },

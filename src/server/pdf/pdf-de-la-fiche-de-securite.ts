@@ -3,7 +3,7 @@ import { contexteDuChantier, ficheDuChantier } from "../repositories/fiches-secu
 import { listerPhotos } from "../repositories/photos";
 import type { CarteImprimee } from "../carte/geoplateforme-tuiles";
 import { composerFicheSecuritePdf } from "./fiche-securite-pdf";
-import { chantierSigne } from "../../lib/fiche-securite";
+import { ceQueDitLaFiche, ceQueLaFicheDitDuChantier } from "../../lib/fiche-securite";
 
 /**
  * LE PDF D'UNE FICHE DE SÉCURITÉ, DEPUIS LA BASE — ce que sa route sert, et ce
@@ -16,8 +16,7 @@ import { chantierSigne } from "../../lib/fiche-securite";
  * route passe les vraies, la suite des fichiers fabriqués et pas de réseau.
  *
  * `null` : aucune fiche pour ce chantier. Une fiche dont le chantier a été
- * supprimé depuis s'imprime : signée, elle porte son chantier ; pas encore
- * signée, elle le lit même supprimé (`contexteDuChantier`, `memeSupprime`).
+ * supprimé depuis s'imprime (`contexteDuChantier`, `memeSupprime`).
  */
 export async function pdfDeLaFicheDeSecurite(
   ctx: Ctx,
@@ -26,12 +25,10 @@ export async function pdfDeLaFicheDeSecurite(
 ): Promise<Uint8Array | null> {
   const fiche = await ficheDuChantier(ctx, chantierId);
   if (!fiche) return null;
-  // Signée, elle imprime le chantier qu'elle a signé et ne relit plus celui du
-  // jour (`ChantierSigne`, sa règle du 26 décembre 2026). Pas encore signée, elle
-  // le suit : même supprimé depuis, pour qu'un aperçu s'ouvre encore.
-  const vivant = fiche.chantierSigne ? null : await contexteDuChantier(ctx, chantierId, { memeSupprime: true });
-  const chantier = fiche.chantierSigne ?? (vivant ? chantierSigne(vivant) : null);
-  if (!chantier) return null;
+  const vivant = await contexteDuChantier(ctx, chantierId, { memeSupprime: true });
+  if (!vivant) return null;
+  // Signée, elle imprime le chantier qu'elle a signé (sa règle du 26 décembre 2026).
+  const chantier = ceQueDitLaFiche(fiche, ceQueLaFicheDitDuChantier(vivant));
   const photosDuChantier = await listerPhotos(ctx, chantierId);
   const gardees = fiche.contenu.photoIds
     .map((id) => photosDuChantier.find((p) => p.id === id))

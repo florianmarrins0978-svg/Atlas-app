@@ -1,5 +1,6 @@
 import { and, asc, desc, eq, inArray, isNotNull, isNull, or, sql } from "drizzle-orm";
 import { withEntreprise } from "../db/with-entreprise";
+import type { DbOrTx } from "../db/client";
 import {
   chantiers,
   clients,
@@ -21,6 +22,8 @@ import { RANG_DE_LA_COCHE } from "./occupation-chantiers";
 import { patronDans } from "./membres-entreprise";
 import {
   appliquerLaMemoire,
+  ceQueDitLaFiche,
+  ceQueLaFicheDitDuChantier,
   contenuVide,
   type ChantierSigne,
   memoireDepuis,
@@ -46,7 +49,7 @@ export type FicheEnregistree = {
   signataire: string | null;
   signeeLe: Date | null;
   transmiseLe: Date | null;
-  /** Ce qu'elle dit du chantier, arrêté à sa signature ; `null` tant qu'elle n'est pas signée (`ChantierSigne`). */
+  /** Ce qu'elle dit du chantier, arrêté à sa signature ; se lit par `ceQueDitLaFiche`, jamais seul. */
   chantierSigne: ChantierSigne | null;
 };
 
@@ -114,11 +117,11 @@ export type ContexteDuChantier = {
  * après la signature, même si le chantier est supprimé »*. Le chantier supprimé
  * n'est qu'une ligne marquée (`supprimerChantier`) : son nom, son adresse et son
  * client restent, et le PDF les imprime. Sans ce choix, la fiche restait dans la
- * liste et son PDF répondait 404 (26 décembre 2026). Une fiche signée depuis la
- * 0261 porte son chantier (`ChantierSigne`) et ne le relit plus : ce choix sert
- * à l'aperçu d'une fiche pas encore signée, et à celle que le code d'avant
- * aurait signée pendant le déploiement de la 0261. L'ouvrir, la signer et la
- * finaliser, eux, ne voient pas un chantier supprimé (`ouvrirLaFicheAction`,
+ * liste et son PDF répondait 404 (26 décembre 2026). Signée, ce que la fiche
+ * imprime du chantier est arrêté (`ceQueDitLaFiche`) ; le PDF lit pourtant le
+ * chantier ici, pour une fiche pas encore signée et pour ce que l'arrêt
+ * n'imprime pas. L'ouvrir, la signer et la finaliser, eux, ne voient pas un
+ * chantier supprimé (`ouvrirLaFicheAction`,
  * `signerLaFicheAction`, `finaliserLaFicheAction`) ; l'enregistrement au fil de
  * la saisie et « Modifier » ne lisent pas le chantier : ils écrivent une fiche
  * déjà ouverte.
@@ -128,105 +131,88 @@ export async function contexteDuChantier(
   chantierId: string,
   { memeSupprime }: { memeSupprime: boolean } = { memeSupprime: false }
 ): Promise<ContexteDuChantier | null> {
-  return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
-    const [c] = await tx
-      .select({
-        nom: chantiers.nom,
-        adresse: chantiers.adresseChantier,
-        latitude: chantiers.latitude,
-        longitude: chantiers.longitude,
-        adresseSituee: chantiers.adresseSituee,
-        datePlanifiee: chantiers.datePlanifiee,
-        clientNom: clients.nom,
-        clientTelephone: clients.telephone,
-      })
-      .from(chantiers)
-      .leftJoin(clients, eq(chantiers.clientId, clients.id))
-      .where(memeSupprime ? eq(chantiers.id, chantierId) : and(eq(chantiers.id, chantierId), isNull(chantiers.deletedAt)))
-      .limit(1);
-    if (!c) return null;
-    const [dernierDevis] = await tx
-      .select({ numero: devis.numeroCommercial, id: devis.id })
-      .from(devis)
-      .where(eq(devis.chantierId, chantierId))
-      .orderBy(desc(devis.numeroVersion))
-      .limit(1);
-    const lignes = dernierDevis
-      ? await tx
-          .select({ libelle: lignesDevis.libelle })
-          .from(lignesDevis)
-          .where(eq(lignesDevis.devisId, dernierDevis.id))
-          .orderBy(asc(lignesDevis.ordre))
-      : [];
-    // **Le patron coché y est aussi** (sa réponse du 7 décembre 2026, *« oui
-    // je veux y figurer »*) : sa coche n'a pas de salarié (`equipe_id` NULL,
-    // migration 0216), donc une jointure externe et le rang 0 en tête. Le
-    // nombre de travailleurs proposé sur une fiche neuve se compte sur cette
-    // liste : sans lui, trois hommes sur le chantier en annonçaient deux.
-    const siennes = await tx
-      .select({ nom: equipes.nom, rang: RANG_DE_LA_COCHE })
-      .from(equipesDuChantier)
-      .leftJoin(equipes, eq(equipesDuChantier.equipeId, equipes.id))
-      .where(eq(equipesDuChantier.chantierId, chantierId));
-    const [entreprise] = await tx
-      .select({
-        nom: entreprises.nom,
-        telephone: entreprises.telephone,
-        nombreSalaries: entreprises.nombreSalaries,
-        patronSurLesChantiers: entreprises.patronSurLesChantiers,
-        nomDuPatronAuPlanning: entreprises.nomDuPatronAuPlanning,
-      })
-      .from(entreprises)
-      .where(eq(entreprises.id, ctx.entrepriseId))
-      .limit(1);
-    const [patron] = await tx
-      .select({ nom: users.nom, prenom: users.prenom })
-      .from(users)
-      .where(eq(users.id, ctx.utilisateurId))
-      .limit(1);
-    const patronCoche = entreprise !== undefined && patronSeCoche(entreprise) && siennes.some((e) => e.rang === RANG_DU_PATRON);
-    const nomsDEquipes = [
-      ...(patronCoche
-        ? [nomDuPatronSurUnPapier(entreprise.nomDuPatronAuPlanning, (await patronDans(tx, ctx.entrepriseId))?.nom ?? null)]
-        : []),
-      ...new Set(siennes.filter((e) => e.rang !== RANG_DU_PATRON).map((e) => e.nom?.trim() || `Équipe ${e.rang}`)),
-    ];
-    return {
-      chantierNom: c.nom,
-      adresse: c.adresse,
-      // Des coordonnées posées sur une adresse corrigée depuis seraient pires que rien (schéma, `adresseSituee`).
-      position:
-        c.latitude !== null && c.longitude !== null && c.adresseSituee !== null && c.adresseSituee === c.adresse
-          ? { lat: Number(c.latitude), lon: Number(c.longitude) }
-          : null,
-      datePlanifiee: c.datePlanifiee,
-      numeroDevis: dernierDevis?.numero ?? null,
-      lignesDuDevis: lignes.map((l) => l.libelle).filter((l) => !ligneSansTexte(l)),
-      client: c.clientNom ? { nom: c.clientNom, telephone: c.clientTelephone } : null,
-      equipes: nomsDEquipes,
-      entreprise: { nom: entreprise?.nom ?? "", telephone: entreprise?.telephone ?? null },
-      patron: { nom: patron?.nom ?? null, prenom: patron?.prenom ?? null },
-    };
-  });
+  return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, (tx) => lireLeContexte(tx, ctx, chantierId, memeSupprime));
 }
 
-/**
- * Le chantier tel qu'une fiche le dit : arrêté si elle est signée
- * (`ChantierSigne`, sa règle du 26 décembre 2026), le chantier du jour sinon.
- * L'écran d'une fiche signée et son enregistrement final lisent celui-là : un
- * chantier déplacé depuis ne lui fait pas refuser le minimum légal qu'elle
- * avait à sa signature.
- */
-export function contexteArrete(vivant: ContexteDuChantier, arrete: ChantierSigne | null): ContexteDuChantier {
-  if (!arrete) return vivant;
+/** Le contexte lu dans une transaction déjà ouverte : la signature arrête ce qu'elle lit, dans la sienne. */
+async function lireLeContexte(tx: DbOrTx, ctx: Ctx, chantierId: string, memeSupprime: boolean): Promise<ContexteDuChantier | null> {
+  const [c] = await tx
+    .select({
+      nom: chantiers.nom,
+      adresse: chantiers.adresseChantier,
+      latitude: chantiers.latitude,
+      longitude: chantiers.longitude,
+      adresseSituee: chantiers.adresseSituee,
+      datePlanifiee: chantiers.datePlanifiee,
+      clientNom: clients.nom,
+      clientTelephone: clients.telephone,
+    })
+    .from(chantiers)
+    .leftJoin(clients, eq(chantiers.clientId, clients.id))
+    .where(memeSupprime ? eq(chantiers.id, chantierId) : and(eq(chantiers.id, chantierId), isNull(chantiers.deletedAt)))
+    .limit(1);
+  if (!c) return null;
+  const [dernierDevis] = await tx
+    .select({ numero: devis.numeroCommercial, id: devis.id })
+    .from(devis)
+    .where(eq(devis.chantierId, chantierId))
+    .orderBy(desc(devis.numeroVersion))
+    .limit(1);
+  const lignes = dernierDevis
+    ? await tx
+        .select({ libelle: lignesDevis.libelle })
+        .from(lignesDevis)
+        .where(eq(lignesDevis.devisId, dernierDevis.id))
+        .orderBy(asc(lignesDevis.ordre))
+    : [];
+  // **Le patron coché y est aussi** (sa réponse du 7 décembre 2026, *« oui
+  // je veux y figurer »*) : sa coche n'a pas de salarié (`equipe_id` NULL,
+  // migration 0216), donc une jointure externe et le rang 0 en tête. Le
+  // nombre de travailleurs proposé sur une fiche neuve se compte sur cette
+  // liste : sans lui, trois hommes sur le chantier en annonçaient deux.
+  const siennes = await tx
+    .select({ nom: equipes.nom, rang: RANG_DE_LA_COCHE })
+    .from(equipesDuChantier)
+    .leftJoin(equipes, eq(equipesDuChantier.equipeId, equipes.id))
+    .where(eq(equipesDuChantier.chantierId, chantierId));
+  const [entreprise] = await tx
+    .select({
+      nom: entreprises.nom,
+      telephone: entreprises.telephone,
+      nombreSalaries: entreprises.nombreSalaries,
+      patronSurLesChantiers: entreprises.patronSurLesChantiers,
+      nomDuPatronAuPlanning: entreprises.nomDuPatronAuPlanning,
+    })
+    .from(entreprises)
+    .where(eq(entreprises.id, ctx.entrepriseId))
+    .limit(1);
+  const [patron] = await tx
+    .select({ nom: users.nom, prenom: users.prenom })
+    .from(users)
+    .where(eq(users.id, ctx.utilisateurId))
+    .limit(1);
+  const patronCoche = entreprise !== undefined && patronSeCoche(entreprise) && siennes.some((e) => e.rang === RANG_DU_PATRON);
+  const nomsDEquipes = [
+    ...(patronCoche
+      ? [nomDuPatronSurUnPapier(entreprise.nomDuPatronAuPlanning, (await patronDans(tx, ctx.entrepriseId))?.nom ?? null)]
+      : []),
+    ...new Set(siennes.filter((e) => e.rang !== RANG_DU_PATRON).map((e) => e.nom?.trim() || `Équipe ${e.rang}`)),
+  ];
   return {
-    ...vivant,
-    chantierNom: arrete.chantierNom,
-    adresse: arrete.adresse,
-    datePlanifiee: arrete.datePlanifiee,
-    numeroDevis: arrete.numeroDevis,
-    entreprise: { ...vivant.entreprise, nom: arrete.entrepriseNom },
-    client: arrete.clientNom === null ? null : { nom: arrete.clientNom, telephone: vivant.client ? vivant.client.telephone : null },
+    chantierNom: c.nom,
+    adresse: c.adresse,
+    // Des coordonnées posées sur une adresse corrigée depuis seraient pires que rien (schéma, `adresseSituee`).
+    position:
+      c.latitude !== null && c.longitude !== null && c.adresseSituee !== null && c.adresseSituee === c.adresse
+        ? { lat: Number(c.latitude), lon: Number(c.longitude) }
+        : null,
+    datePlanifiee: c.datePlanifiee,
+    numeroDevis: dernierDevis?.numero ?? null,
+    lignesDuDevis: lignes.map((l) => l.libelle).filter((l) => !ligneSansTexte(l)),
+    client: c.clientNom ? { nom: c.clientNom, telephone: c.clientTelephone } : null,
+    equipes: nomsDEquipes,
+    entreprise: { nom: entreprise?.nom ?? "", telephone: entreprise?.telephone ?? null },
+    patron: { nom: patron?.nom ?? null, prenom: patron?.prenom ?? null },
   };
 }
 
@@ -326,20 +312,24 @@ export async function enregistrerLaFiche(
 export async function signerLaFiche(
   ctx: Ctx,
   chantierId: string,
-  quoi: { signaturePng: string; signataire: string; chantier: ChantierSigne }
+  quoi: { signaturePng: string; signataire: string }
 ): Promise<FicheEnregistree | null> {
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
+    // Arrêté avec elle, lu dans sa transaction : son PDF ne relira plus le
+    // chantier (sa règle du 26 décembre 2026). Un chantier supprimé ne se signe pas.
+    const chantier = await lireLeContexte(tx, ctx, chantierId, false);
+    if (!chantier) return null;
+    const maintenant = new Date();
     const [ligne] = await tx
       .update(fichesSecurite)
       .set({
         signaturePng: quoi.signaturePng,
         signataire: quoi.signataire.trim(),
         signeePar: ctx.utilisateurId,
-        signeeLe: new Date(),
+        signeeLe: maintenant,
         transmiseLe: null,
-        // Arrêté avec elle : son PDF ne relira plus le chantier (sa règle du 26 décembre 2026).
-        chantierSigne: quoi.chantier,
-        updatedAt: new Date(),
+        chantierSigne: { ...ceQueLaFicheDitDuChantier(chantier), arreteLe: maintenant.toISOString() } satisfies ChantierSigne,
+        updatedAt: maintenant,
       })
       // Une signature ne se pose pas par-dessus une autre : elle effacerait la
       // date d'envoi d'une fiche transmise. On la refait après « Modifier ».
@@ -431,8 +421,15 @@ export async function completerLaFicheSignee(
 
 export type FicheEnListe = {
   chantierId: string;
+  /** Le nom et le client qu'elle dit (`ceQueDitLaFiche`) : ceux de sa signature. */
   chantierNom: string;
   client: string;
+  /**
+   * Ceux du jour, quand ils ont changé depuis : sa recherche par nom (sa demande
+   * du 22 septembre 2026, *« il te sort toutes les fiches de ce client »*) la
+   * trouve aussi sous le nom que le client porte aujourd'hui.
+   */
+  nomsDuJour: string | null;
   signataire: string | null;
   signeeLe: Date;
   transmiseLe: Date | null;
@@ -479,12 +476,15 @@ export async function listerLesFichesSignees(ctx: Ctx): Promise<FicheEnListe[]> 
     return lignes
       .filter((l): l is typeof l & { signeeLe: Date } => l.signeeLe !== null)
       .map(({ chantierSigne, ...l }) => {
-        // Le nom et le client qu'elle a signés, pas ceux du chantier d'aujourd'hui
-        // (`ChantierSigne`). Sans eux, signée par le code d'avant la 0261 pendant
-        // son déploiement : le chantier du jour, comme avant.
-        const arrete = chantierSigne as ChantierSigne | null;
-        const client = arrete ? arrete.clientNom : l.client;
-        return { ...l, chantierNom: arrete ? arrete.chantierNom : l.chantierNom, client: client?.trim() || "Sans client" };
+        const duJour = { chantierNom: l.chantierNom, clientNom: l.client };
+        const dit = ceQueDitLaFiche({ signeeLe: l.signeeLe, chantierSigne: chantierSigne as ChantierSigne | null }, duJour);
+        const change = dit.chantierNom !== duJour.chantierNom || dit.clientNom !== duJour.clientNom;
+        return {
+          ...l,
+          chantierNom: dit.chantierNom,
+          client: dit.clientNom?.trim() || "Sans client",
+          nomsDuJour: change ? `${duJour.clientNom ?? ""} ${duJour.chantierNom}`.trim() : null,
+        };
       });
   });
 }

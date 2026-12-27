@@ -881,26 +881,37 @@ export type ChantierDeLaFiche = { adresse: string | null; datePlanifiee: string 
  * modifier les informations »*. Le PDF relisait le chantier du jour : déplacé
  * au planning, renommé, réadressé, un devis refait, un client renommé, et la
  * fiche signée disait autre chose que ce qui avait été signé.
- *
- * Écrit par la signature (`signerLaFiche`), effacé par « Modifier »
- * (`rouvrirLaFiche`), gardé en base (`fiches_securite.chantier_signe`, migration
- * 0261). Une fiche qui ne l'a pas n'est pas signée : elle se lit sur le
- * chantier du jour, qu'elle suit jusqu'à sa signature.
  */
-export type ChantierSigne = ChantierDeLaFiche & {
+export type CeQueLaFicheDit = ChantierDeLaFiche & {
   chantierNom: string;
   numeroDevis: string | null;
   entrepriseNom: string;
   clientNom: string | null;
 };
 
-/** Le chantier du jour, tel que la fiche l'imprime : ce que la signature arrête. */
-export function chantierSigne(chantier: ChantierDeLaFiche & {
+/**
+ * Écrit par la signature, qui le lit dans la même transaction
+ * (`signerLaFiche`), effacé par « Modifier » (`rouvrirLaFiche`), gardé en base
+ * (`fiches_securite.chantier_signe`, migration 0261).
+ *
+ * `arreteLe` dit quand il a été lu : le jour de la signature, ou celui de la
+ * migration pour une fiche signée avant elle, dont personne ne sait ce que le
+ * chantier disait à sa signature. Il lie aussi l'arrêt à SA signature : le code
+ * d'avant la 0261, qui tourne encore pendant son déploiement, signe et
+ * « Modifie » sans toucher à la colonne (`ceQueDitLaFiche`).
+ */
+export type ChantierSigne = CeQueLaFicheDit & { arreteLe: string };
+
+/** Ce que le contexte d'un chantier donne à imprimer sur sa fiche. */
+type ChantierLu = ChantierDeLaFiche & {
   chantierNom: string;
   numeroDevis: string | null;
   entreprise: { nom: string };
-  client: { nom: string } | null;
-}): ChantierSigne {
+  client: { nom: string; telephone: string | null } | null;
+};
+
+/** Le chantier du jour, tel que la fiche l'imprime : ce que la signature arrête. */
+export function ceQueLaFicheDitDuChantier(chantier: ChantierLu): CeQueLaFicheDit {
   return {
     chantierNom: chantier.chantierNom,
     numeroDevis: chantier.numeroDevis,
@@ -908,6 +919,47 @@ export function chantierSigne(chantier: ChantierDeLaFiche & {
     datePlanifiee: chantier.datePlanifiee,
     entrepriseNom: chantier.entreprise.nom,
     clientNom: chantier.client ? chantier.client.nom : null,
+  };
+}
+
+/**
+ * **LA SEULE RÈGLE : signée, la fiche dit ce que SA signature a arrêté ; sinon,
+ * le chantier du jour**, qu'elle suit jusqu'à sa signature. Le PDF, la liste de
+ * Paysage, l'écran de la fiche signée, son enregistrement final et l'assistant
+ * passent par elle, chacun avec les champs qu'il lit du jour.
+ *
+ * Un arrêt plus ancien que la signature n'est pas le sien : le code d'avant la
+ * 0261 a re-signé après « Modifier » sans l'effacer. Elle se lit alors sur le
+ * chantier du jour, comme ce code l'imprimait.
+ */
+export function ceQueDitLaFiche<K extends keyof CeQueLaFicheDit>(
+  fiche: { signeeLe: Date | null; chantierSigne: ChantierSigne | null },
+  duJour: Pick<CeQueLaFicheDit, K>
+): Pick<CeQueLaFicheDit, K> {
+  const arrete = fiche.chantierSigne;
+  if (!fiche.signeeLe || !arrete || new Date(arrete.arreteLe).getTime() < fiche.signeeLe.getTime()) return duJour;
+  return Object.fromEntries(Object.keys(duJour).map((cle) => [cle, arrete[cle as K]])) as Pick<CeQueLaFicheDit, K>;
+}
+
+/**
+ * Le contexte du chantier, tel que la fiche le dit (`ceQueDitLaFiche`) : signée,
+ * un chantier déplacé depuis ne lui fait pas refuser le minimum légal qu'elle
+ * avait à sa signature. Le téléphone du client et la position, qu'elle
+ * n'imprime pas, restent ceux du jour.
+ */
+export function contexteQueDitLaFiche<C extends ChantierLu>(
+  vivant: C,
+  fiche: { signeeLe: Date | null; chantierSigne: ChantierSigne | null }
+): C {
+  const dit = ceQueDitLaFiche(fiche, ceQueLaFicheDitDuChantier(vivant));
+  return {
+    ...vivant,
+    chantierNom: dit.chantierNom,
+    adresse: dit.adresse,
+    datePlanifiee: dit.datePlanifiee,
+    numeroDevis: dit.numeroDevis,
+    entreprise: { ...vivant.entreprise, nom: dit.entrepriseNom },
+    client: dit.clientNom === null ? null : { nom: dit.clientNom, telephone: vivant.client ? vivant.client.telephone : null },
   };
 }
 
@@ -1060,19 +1112,20 @@ export function phraseDeGarde(signeeLe: Date, jourLong: (d: Date) => string): st
  *
  * La comparaison est celle de la recherche des clients (`filtrerClientsParNom`),
  * sur le client et sur le nom du chantier — une seule façon de chercher un nom
- * dans l'application (`CLAUDE.md` §3).
+ * dans l'application (`CLAUDE.md` §3). Une fiche signée porte les noms de sa
+ * signature : elle se cherche aussi sous ceux du jour (`nomsDuJour`).
  *
  * **Le jour aussi — sa demande du même soir :** *« rajoute le jour aussi en
  * filtre jour mois année »*. La période est donc `2026-09` (le mois) ou
  * `2026-09-22` (le jour), lue à l'heure du patron (`dansLaPeriode`).
  */
-export function fichesAMontrer<T extends { client: string; chantierNom: string; signeeLe: Date }>(
+export function fichesAMontrer<T extends { client: string; chantierNom: string; nomsDuJour: string | null; signeeLe: Date }>(
   fiches: readonly T[],
   choix: { periode: string; saisie: string }
 ): T[] {
   if (normaliserPourRecherche(choix.saisie)) {
     return filtrerClientsParNom(
-      fiches.map((f) => ({ nom: `${f.client} ${f.chantierNom}`, fiche: f })),
+      fiches.map((f) => ({ nom: [f.client, f.chantierNom, f.nomsDuJour].filter(Boolean).join(" "), fiche: f })),
       choix.saisie
     ).map((x) => x.fiche);
   }

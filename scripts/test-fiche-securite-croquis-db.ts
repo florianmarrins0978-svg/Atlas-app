@@ -18,7 +18,6 @@ import { withEntreprise } from "../src/server/db/with-entreprise";
 import { fichesSecurite } from "../src/server/db/schema";
 import {
   completerLaFicheSignee,
-  contexteArrete,
   contexteDuChantier,
   enregistrerLaFiche,
   ficheDuChantier,
@@ -26,10 +25,10 @@ import {
   memoireDeLEntreprise,
   ouvrirLaFiche,
   rouvrirLaFiche,
+  signerLaFiche,
 } from "../src/server/repositories/fiches-securite";
-import { signerEnEssai } from "./_signer-la-fiche";
 import { pdfDeLaFicheDeSecurite } from "../src/server/pdf/pdf-de-la-fiche-de-securite";
-import { cocher, contenuVide, ecritureRecue, minimumLegal, type ContenuFiche } from "../src/lib/fiche-securite";
+import { cocher, contenuVide, contexteQueDitLaFiche, ecritureRecue, fichesAMontrer, minimumLegal, type ContenuFiche } from "../src/lib/fiche-securite";
 import {
   croquisVide,
   estUnArbre,
@@ -382,7 +381,7 @@ async function main() {
     const c = { ...contenuSignable(croquis), gps: "48.99, 1.71" };
     assert.deepEqual(minimumLegal(c, ctxCible), [], "la fiche complète manque encore de quelque chose");
     await envoyer(cible.ctx, cible.id, c);
-    const signee = await signerEnEssai(cible.ctx, cible.id, { signaturePng: PNG, signataire: "Anne" });
+    const signee = await signerLaFiche(cible.ctx, cible.id, { signaturePng: PNG, signataire: "Anne" });
     assert.ok(signee?.signeeLe);
     assert.equal(await enregistrerLaFiche(cible.ctx, cible.id, { contenu: { ...c, croquis: croquisVide() }, etapeVue: 3, loiLue: true }), null, "une fiche signée a vu son croquis effacé");
     assert.deepEqual((await ficheDuChantier(cible.ctx, cible.id))!.contenu.croquis, croquis);
@@ -395,7 +394,7 @@ async function main() {
   await essai("signée puis chantier supprimé : la fiche reste dans la liste ET son PDF s'imprime ; l'autre entreprise n'a rien", async () => {
     const c = chantiers[3];
     await envoyer(c.ctx, c.id, { ...contenuSignable(croquisAuHasard(hasard, 40)), gps: "48.9, 1.7" });
-    await signerEnEssai(c.ctx, c.id, { signaturePng: PNG, signataire: "Anne" });
+    await signerLaFiche(c.ctx, c.id, { signaturePng: PNG, signataire: "Anne" });
     await chantiersRepo.supprimerChantier(c.ctx, c.id);
     assert.equal(await contexteDuChantier(c.ctx, c.id), null, "un chantier supprimé se lit encore partout");
     assert.ok(await contexteDuChantier(c.ctx, c.id, { memeSupprime: true }), "la fiche d'un chantier supprimé n'a plus de chantier");
@@ -451,9 +450,9 @@ async function main() {
     await envoyer(ctxB, c.id, { ...contenuSignable(croquisAuHasard(hasard, 12)), gps: "47.1, -1.5", donneur: "client" });
     const avant = await contexteDuChantier(ctxB, c.id);
     assert.ok(avant && avant.numeroDevis === null, "le chantier a déjà un devis : son premier devis ne mesurerait rien");
-    await signerEnEssai(ctxB, c.id, { signaturePng: PNG, signataire: "Bruno" });
+    await signerLaFiche(ctxB, c.id, { signaturePng: PNG, signataire: "Bruno" });
     const signee = (await ficheDuChantier(ctxB, c.id))!;
-    assert.deepEqual(signee.chantierSigne, { chantierNom: "Taille de la haie Pagnol", numeroDevis: null, adresse: "2 route de Vertou, Vertou", datePlanifiee: "2027-03-02", entrepriseNom: "Élagage B", clientNom: "Mme Pagnol" });
+    assert.deepEqual(signee.chantierSigne, { chantierNom: "Taille de la haie Pagnol", numeroDevis: null, adresse: "2 route de Vertou, Vertou", datePlanifiee: "2027-03-02", entrepriseNom: "Élagage B", clientNom: "Mme Pagnol", arreteLe: signee.signeeLe!.toISOString() });
 
     await withEntreprise(ctxB.utilisateurId, ctxB.entrepriseId, (tx) => tx.execute(sql`UPDATE chantiers SET nom = 'Haie Pagnol (refait)', adresse_chantier = '9 rue Neuve, Clisson' WHERE id = ${c.id}`));
     await chantiersRepo.planifierChantier(ctxB, c.id, "2027-04-15");
@@ -469,15 +468,46 @@ async function main() {
     for (const nouveau of ["Haie Pagnol (refait)", "9 rue Neuve", "15 avril 2027", "Pagnol-Ricard", "Bocage Services", apres.numeroDevis!]) assert.ok(!papier.includes(nouveau), `la fiche signée imprime « ${nouveau} », venu du chantier après sa signature`);
     const enListe = (await listerLesFichesSignees(ctxB)).find((f) => f.chantierId === c.id)!;
     assert.deepEqual([enListe.chantierNom, enListe.client], ["Taille de la haie Pagnol", "Mme Pagnol"], "la liste de Paysage montre le chantier d'aujourd'hui");
-    const montre = contexteArrete(apres, signee.chantierSigne);
+    // Sa recherche par nom la trouve sous les deux noms du client.
+    for (const tape of ["pagnol", "ricard", "refait"]) assert.ok(fichesAMontrer([enListe], { periode: "2027-03", saisie: tape }).length === 1, `cherchée « ${tape} », la fiche signée ne sort pas`);
+    const montre = contexteQueDitLaFiche(apres, (await ouvrirLaFiche(ctxB, c.id)));
     assert.deepEqual([montre.chantierNom, montre.datePlanifiee, montre.adresse], ["Taille de la haie Pagnol", "2027-03-02", "2 route de Vertou, Vertou"], "l'écran de la fiche signée montre le chantier d'aujourd'hui");
 
     const rouverte = await rouvrirLaFiche(ctxB, c.id, { memeTransmise: true });
     assert.equal(rouverte?.chantierSigne, null, "rouverte, elle garde le chantier de la signature d'avant");
     assert.ok(texte((await pdfDeLaFicheDeSecurite(ctxB, c.id, { lire, carte: sansCarte }))!).includes("Haie Pagnol (refait)"), "rouverte, elle ne suit pas le chantier du jour");
-    await signerEnEssai(ctxB, c.id, { signaturePng: PNG, signataire: "Bruno" });
+    await signerLaFiche(ctxB, c.id, { signaturePng: PNG, signataire: "Bruno" });
     assert.equal((await ficheDuChantier(ctxB, c.id))!.chantierSigne?.datePlanifiee, "2027-04-15", "re-signée, elle n'arrête pas le chantier du jour");
+
+    // Supprimé, le chantier ne se signe plus : ni à l'écran, ni par le dépôt.
+    const supprime = await chantiersRepo.creerChantier(ctxB, { nom: "Chantier supprimé avant sa signature" });
+    await ouvrirLaFiche(ctxB, supprime.id);
+    await chantiersRepo.supprimerChantier(ctxB, supprime.id);
+    assert.equal(await signerLaFiche(ctxB, supprime.id, { signaturePng: PNG, signataire: "Bruno" }), null, "la fiche d'un chantier supprimé se signe");
     await entreprisesRepo.mettreAJourEntreprise(ctxB, { nom: "Élagage B" });
+  });
+
+  // La 0261 s'applique avant que le code d'avant cesse de servir : il « Modifie »
+  // et re-signe sans toucher à ce que la signature a arrêté.
+  await essai("pendant le déploiement, le code d'avant « Modifie » puis re-signe sans effacer l'arrêt : la fiche suit le chantier du jour, et un arrêt plus ancien que sa signature ne la fige pas", async () => {
+    const c = await chantiersRepo.creerChantier(ctxB, { nom: "Tonte Vallée", adresseChantier: "1 chemin du Moulin, Gétigné" });
+    await chantiersRepo.planifierChantier(ctxB, c.id, "2027-05-03");
+    await ouvrirLaFiche(ctxB, c.id);
+    await envoyer(ctxB, c.id, { ...contenuSignable(croquisAuHasard(hasard, 8)), gps: "47.0, -1.2" });
+    await signerLaFiche(ctxB, c.id, { signaturePng: PNG, signataire: "Bruno" });
+    const commeLeCodeDAvant = (quoi: ReturnType<typeof sql>) => withEntreprise(ctxB.utilisateurId, ctxB.entrepriseId, (tx) => tx.execute(quoi));
+    await commeLeCodeDAvant(sql`UPDATE chantiers SET nom = 'Tonte Vallée (déplacée)' WHERE id = ${c.id}`);
+    // Son « Modifier » : la signature part, l'arrêt reste.
+    await commeLeCodeDAvant(sql`UPDATE fiches_securite SET signature_png = NULL, signataire = NULL, signee_par = NULL, signee_le = NULL WHERE chantier_id = ${c.id}`);
+    assert.ok((await ficheDuChantier(ctxB, c.id))!.chantierSigne, "le cas ne mesure rien : l'arrêt est parti");
+    assert.ok(texte((await pdfDeLaFicheDeSecurite(ctxB, c.id, { lire, carte: sansCarte }))!).includes("Tonte Vallée (déplacée)"), "rouverte par le code d'avant, elle imprime le chantier d'une signature retirée");
+    // Sa signature : une date, et l'arrêt d'avant pas touché.
+    await commeLeCodeDAvant(sql`UPDATE fiches_securite SET signature_png = ${PNG}, signataire = 'Bruno', signee_le = now() + interval '1 second' WHERE chantier_id = ${c.id}`);
+    const resignee = (await ficheDuChantier(ctxB, c.id))!;
+    assert.ok(resignee.signeeLe && resignee.chantierSigne && new Date(resignee.chantierSigne.arreteLe) < resignee.signeeLe, "le cas ne mesure rien : l'arrêt n'est pas plus ancien que la signature");
+    assert.ok(texte((await pdfDeLaFicheDeSecurite(ctxB, c.id, { lire, carte: sansCarte }))!).includes("Tonte Vallée (déplacée)"), "re-signée par le code d'avant, elle imprime le chantier d'une autre signature");
+    const enListe = (await listerLesFichesSignees(ctxB)).find((f) => f.chantierId === c.id);
+    assert.equal(enListe?.chantierNom, "Tonte Vallée (déplacée)", "re-signée par le code d'avant, la liste montre le chantier d'une autre signature");
   });
 
   await essai("signée, son croquis gardé ne se réécrit pas : une lecture signée le laisse tel qu'il a été signé, même un repère d'avant hors de la feuille", async () => {
@@ -486,7 +516,7 @@ async function main() {
     const signe: Croquis = { fond: "blanc", fondPhotoId: null, marques: [{ t: "abattre", x: 200, y: -40 }, { t: "acces", x: 0, y: 150, x2: 400, y2: 150 }, { t: "voie", x: 0, y: 200, x2: 400, y2: 200 }] };
     // Gardé ainsi avant le 26 décembre 2026 : le dépôt écrit ce qu'on lui donne.
     await enregistrerLaFiche(ctxB, c.id, { contenu: { ...contenuSignable(croquisVide()), croquis: signe }, etapeVue: 6, loiLue: true });
-    await signerEnEssai(ctxB, c.id, { signaturePng: PNG, signataire: "Bruno" });
+    await signerLaFiche(ctxB, c.id, { signaturePng: PNG, signataire: "Bruno" });
     const garde = async () => (await withEntreprise(ctxB.utilisateurId, ctxB.entrepriseId, (tx) => tx.select({ contenu: fichesSecurite.contenu }).from(fichesSecurite).where(eq(fichesSecurite.chantierId, c.id))))[0]!.contenu as ContenuFiche;
     const lue = await completerLaFicheSignee(ctxB, c.id, (contenu) => ({ ...contenu, lectures: [{ nom: "Kévin", png: PNG, le: new Date().toISOString() }] }));
     assert.ok(lue, "la lecture signée n'a pas été écrite");

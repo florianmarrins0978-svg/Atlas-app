@@ -646,7 +646,8 @@ export const FICHES_PLANNING: FicheModeEmploi[] = [
     intitule: "Corriger une fiche de sécurité déjà signée",
     motsCles: ["modifier", "corriger", "changer", "erreur", "signee", "securite", "fiche", "resigner"],
     geste: "Ouvrez le bandeau « Fiche de sécurité », puis « Modifier ».",
-    reserve: "La signature part : il faut signer à nouveau, puis la retransmettre.",
+    reserve:
+      "La signature part : il faut signer à nouveau, puis la retransmettre. Signée, la fiche garde le chantier tel qu'il était ce jour-là : déplacé ou renommé depuis, il ne la change pas ; signée à nouveau, elle reprend le chantier du jour.",
     source: FS,
     preuves: ['data-atlas="modifier-la-fiche"', "Modifier", "rouvrirLaFicheAction"],
   },

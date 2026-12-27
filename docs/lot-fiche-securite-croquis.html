@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Atlas — La fiche de sécurité vérifiée : le croquis ne bloque plus la fiche, le PDF reste ouvert, les doublons en moins</title>
+<title>Atlas — La fiche de sécurité vérifiée : le croquis ne bloque plus la fiche, le PDF reste ouvert, la fiche signée est arrêtée</title>
 <style>
   :root{
     --ground:#f5f3ee; --surface:#faf9f5; --raised:#ece9e1;
@@ -57,8 +57,8 @@
 </head>
 <body>
 <main>
-<h1 id="la-fiche-de-sécurité-vérifiée--le-croquis-ne-bloque-plus-la-fiche-le-pdf-reste-ouvert-les-doublons-en-moins">La fiche de sécurité vérifiée : le croquis ne bloque plus la fiche, le PDF reste ouvert, les doublons en moins</h1>
-<p>26 décembre 2026. Ta demande de vérifier la fiche de sécurité, avec des essais en base sur plusieurs chantiers et des croquis dans tous les sens.</p>
+<h1 id="la-fiche-de-sécurité-vérifiée--le-croquis-ne-bloque-plus-la-fiche-le-pdf-reste-ouvert-la-fiche-signée-est-arrêtée">La fiche de sécurité vérifiée : le croquis ne bloque plus la fiche, le PDF reste ouvert, la fiche signée est arrêtée</h1>
+<p>26 décembre 2026. Ta demande de vérifier la fiche de sécurité, avec des essais en base sur plusieurs chantiers et des croquis dans tous les sens ; puis ta réponse au point que j'avais laissé ouvert : une fiche signée est arrêtée.</p>
 <h2 id="le-verdict">Le verdict</h2>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
@@ -74,9 +74,9 @@
 </tr>
 <tr>
 <td>Les repères d'avant restés hors de la feuille</td>
-<td><strong>Corrigé</strong> (trouvé par la revue) : un croquis enregistré avant ce jour a pu garder un repère dans la bande hors feuille ; rogné, il ne se voyait plus ni à l'aperçu ni au PDF, et le doigt ne le reprenait plus. Il revient au bord, à la lecture comme à l'écriture</td>
+<td><strong>Corrigé</strong> (trouvé par la revue) : un croquis enregistré avant ce jour a pu garder un repère dans la bande hors feuille ; rogné, il ne se voyait plus ni à l'aperçu ni au PDF, et le doigt ne le reprenait plus. Il se montre au bord ; une fiche en cours le reçoit au bord à son prochain enregistrement, une fiche signée le garde en base tel qu'il a été signé</td>
 <td>les arrondis de chaque coordonnée dans la vérification du serveur : une seule fonction ramène et arrondit</td>
-<td><code>src/lib/croquis-securite.ts</code> (<code>croquisDansLaFeuille</code>), <code>src/server/repositories/fiches-securite.ts</code> (<code>lireContenu</code>)</td>
+<td><code>src/lib/croquis-securite.ts</code> (<code>croquisDansLaFeuille</code>), <code>src/server/repositories/fiches-securite.ts</code> (<code>versFiche</code>)</td>
 </tr>
 <tr>
 <td>Le croquis imprimé</td>
@@ -115,6 +115,36 @@
 <td><code>src/server/pdf/fiche-securite-pdf.ts</code></td>
 </tr>
 <tr>
+<td><strong>Une fiche signée qui changeait après sa signature</strong> (ta réponse)</td>
+<td><strong>Corrigé.</strong> Son PDF relisait le chantier du jour : déplacé au planning, renommé, réadressé, un premier devis, le client ou l'entreprise renommés, et la fiche signée imprimait autre chose que ce qui avait été signé. La signature arrête désormais ce que la fiche dit du chantier ; « Modifier » le rend au chantier du jour, la signature suivante l'arrête de nouveau. Le PDF, la liste de Paysage, l'écran de la fiche signée, son enregistrement final et l'assistant le lisent par une seule règle</td>
+<td>la relecture du chantier du jour pour une fiche signée, à quatre endroits ; et ce que mon premier lot faisait de travers : il réécrivait le croquis d'une fiche signée à chaque lecture signée</td>
+<td><code>src/lib/fiche-securite.ts</code> (<code>ceQueDitLaFiche</code>, <code>contexteQueDitLaFiche</code>), <code>src/server/repositories/fiches-securite.ts</code> (<code>signerLaFiche</code>), <code>drizzle/0261_fiche_signee_arretee.sql</code></td>
+</tr>
+<tr>
+<td>Les fiches déjà signées</td>
+<td><strong>Arrêtées le jour de la migration</strong> sur ce qu'elles impriment ce jour-là, la seule chose connue : ce qu'elles disaient en les signant n'est écrit nulle part. L'arrêt porte sa date : rien ne le fait passer pour celui de la signature</td>
+<td>rien : il n'y avait rien à arrêter</td>
+<td><code>drizzle/0261_fiche_signee_arretee.sql</code></td>
+</tr>
+<tr>
+<td>Pendant la mise en ligne</td>
+<td><strong>Tenu</strong> (trouvé par la revue) : l'ancien code tourne encore quelques minutes après la migration ; son « Modifier » et sa signature ne touchent pas à l'arrêt. Un arrêt sans signature, ou plus ancien qu'elle, n'est pas le sien : la fiche suit alors le chantier du jour, comme avant</td>
+<td>rien</td>
+<td><code>src/lib/fiche-securite.ts</code> (<code>ceQueDitLaFiche</code>)</td>
+</tr>
+<tr>
+<td>La recherche de Paysage</td>
+<td><strong>Corrigée</strong> (trouvé par la revue) : signée sous un nom de client changé depuis, la fiche ne sortait plus sous le nom d'aujourd'hui. Elle sort sous les deux</td>
+<td>rien</td>
+<td><code>src/lib/fiche-securite.ts</code> (<code>fichesAMontrer</code>), <code>listerLesFichesSignees</code> (<code>nomsDuJour</code>)</td>
+</tr>
+<tr>
+<td>L'assistant</td>
+<td><strong>Corrigé</strong> (trouvé par la revue) : il ouvrait la fiche signée sous le nom donné au chantier depuis. Son mode d'emploi dit maintenant qu'une fiche signée garde son chantier</td>
+<td>rien</td>
+<td><code>src/server/ai/tools/lire-documents-chantier.ts</code>, <code>src/lib/fiches-mode-emploi/planning.ts</code></td>
+</tr>
+<tr>
 <td>Les essais en base que tu as demandés</td>
 <td><strong>Faits, et ils restent</strong> : dix chantiers de deux entreprises, quatre tours écrits en même temps, des croquis tirés au hasard (la graine s'affiche, et se rejoue), les quatre coins, les traits de longueur nulle, la limite tirée à l'envers, les bornes, un croquis d'avant hors de la feuille, la signature, le chantier supprimé, le PDF de chaque fiche, la carte incomplète, et le rognage mesuré au pixel</td>
 <td></td>
@@ -132,8 +162,8 @@
 <td>les croquis enregistrés avant ce jour ont pu garder un repère dans cette bande ; la serrer ferait refuser leur fiche entière à la prochaine écriture, la panne même que le lot retire. Acceptés, ils sont ramenés au bord : rien ne reste hors de la feuille</td>
 </tr>
 <tr>
-<td>Le croquis d'une fiche <strong>signée</strong> est ramené lui aussi</td>
-<td>il l'est à la lecture, donc à l'écran et au PDF : un repère d'avant dans la bande, jusqu'ici imprimé par-dessus le titre voisin, s'imprime au bord. Les gestes qui complètent une fiche signée (une lecture signée, un envoi) réécrivent ce croquis ramené, le même que celui qui s'affiche</td>
+<td>Le croquis d'une fiche <strong>signée</strong> se montre ramené au bord, sans être réécrit</td>
+<td>un repère d'avant resté hors de la feuille ne peut pas s'imprimer où il est : par-dessus le titre voisin (avant ce lot), invisible (rogné), ou au bord. Le bord est le seul qui ne cache pas un danger. En base, il reste tel qu'il a été signé, et rien ne l'y réécrit (écarté de la revue : ce n'est pas l'information qui change, c'est l'endroit où une feuille peut la montrer)</td>
 </tr>
 <tr>
 <td>La flèche « Fermer sans valider » est gardée</td>
@@ -144,8 +174,16 @@
 <td>il ne peut plus venir de l'éditeur ; il ne répond plus qu'à un envoi trafiqué</td>
 </tr>
 <tr>
-<td>Le PDF de la fiche signée ne se fige pas (date, adresse, nom)</td>
-<td>c'est un choix de données, le tien : voir « Ce qui reste ouvert »</td>
+<td>Les fiches signées avant ce jour sont arrêtées sur ce qu'elles imprimaient, pas marquées « non enregistré »</td>
+<td>la règle du dépôt (<code>.claude/rules/migrations.md</code>) dit « non enregistré » pour ce qu'on ne sait pas convertir. Ce mot remplacerait sur ces fiches le nom, l'adresse et la date qu'elles impriment depuis leur signature, et que la loi demande de garder deux ans. L'écart est écrit dans la migration ; l'arrêt dit sa date</td>
+</tr>
+<tr>
+<td>Le même défaut sur le retour d'intervention n'est pas corrigé ici</td>
+<td>trouvé par la revue : envoyé, il fige le nom du client, mais relit l'entreprise du jour (son nom, et l'en-tête de son PDF). Ce qu'un retour envoyé fige est un choix sur tes documents, hors de la fiche : voir « Ce qui reste ouvert »</td>
+</tr>
+<tr>
+<td>La carte IGN d'une fiche signée n'est pas arrêtée</td>
+<td>trouvé par la revue : elle se refait à chaque impression. L'arrêter, c'est garder une image par fiche : un choix, le tien</td>
 </tr>
 </tbody></table></div>
 <h2 id="les-tests">Les tests</h2>
@@ -155,7 +193,7 @@
 </tr></thead><tbody>
 <tr>
 <td><code>scripts/test-fiche-securite-croquis-db.ts</code> (neuve, base sous <code>atlas_app</code>)</td>
-<td>12 cas verts, sur neuf tirages différents ; rouge sur le code dégradé : sans <code>memeSupprime</code> (« la fiche d'un chantier supprimé ne s'imprime pas »), note sans condition (« imprimée sans arbre au croquis »), sans rognage (« 7265 pixels rouges hors du cadre »), lecture non ramenée (« relu, l'ancien croquis garde un repère hors de la feuille »)</td>
+<td>15 cas verts, sur une douzaine de tirages ; trois neufs pour la fiche arrêtée (tout change autour d'une fiche signée : son PDF, sa liste, sa recherche et son écran disent ce qui a été signé, « Modifier » la rend au chantier du jour, un chantier supprimé ne se signe pas ; l'ancien code pendant la mise en ligne ; une lecture signée ne réécrit pas le croquis). Rouge sur le code dégradé : sans <code>memeSupprime</code> (« la fiche d'un chantier supprimé ne s'imprime pas »), note sans condition (« imprimée sans arbre au croquis »), sans rognage (« 7265 pixels rouges hors du cadre »), le PDF qui relit le chantier du jour (« la fiche signée n'imprime plus « Taille de la haie Pagnol » »), la liste qui l'ignore (« la liste de Paysage montre le chantier d'aujourd'hui »), le croquis ramené à l'écriture (« une lecture signée a réécrit le croquis de la fiche signée »), l'arrêt sans signature (« rouverte par le code d'avant, elle imprime le chantier d'une signature retirée »), l'arrêt plus ancien que la signature (« re-signée par le code d'avant, elle imprime le chantier d'une autre signature »)</td>
 </tr>
 <tr>
 <td><code>scripts/test-fiche-securite.ts</code></td>
@@ -163,14 +201,26 @@
 </tr>
 <tr>
 <td><code>scripts/test-fiche-securite-e2e.ts</code></td>
-<td>20 cas verts, trois fois après la dernière modification ; deux gestes neufs : un arbre touché au-dessus du dessin et une ligne tirée sous lui arrivent au bord ; le chantier supprimé, sa fiche se touche dans la liste de Paysage, « Ouvrir le PDF » peint la feuille dans la visionneuse, « Enregistrer le PDF » répond. Rouge sur le code dégradé : « 334 !== 300 » (le doigt non ramené), « la visionneuse demande le PDF d'un chantier supprimé et reçoit 404 »</td>
+<td>21 cas verts ; trois gestes neufs : un arbre touché au-dessus du dessin et une ligne tirée sous lui arrivent au bord ; le chantier supprimé, sa fiche se touche dans la liste de Paysage, « Ouvrir le PDF » peint la feuille dans la visionneuse, « Enregistrer le PDF » répond ; le chantier renommé après la signature, la fiche signée et la liste gardent le nom signé. Rouge sur le code dégradé : « 334 !== 300 » (le doigt non ramené), « la visionneuse demande le PDF d'un chantier supprimé et reçoit 404 », « la fiche signée prend le nom donné au chantier après sa signature »</td>
 </tr>
 <tr>
 <td><code>scripts/test-travaux-a-faire-e2e.ts</code> (la seconde suite navigateur qui ouvre la fiche)</td>
 <td>13 cas verts, deux fois</td>
 </tr>
 <tr>
-<td><code>test-fiche-securite-db</code> 14, <code>test-fiche-signee-db</code> 5, <code>test-fiche-signee-pdf</code> 2, <code>test-fiches-securite-recherche</code> 9, <code>test-patron-sur-les-chantiers-db</code> 8, <code>test-appariement-chantiers</code>, <code>test-photos-debout-pdf</code> 13, <code>test-polices-documents</code> 98, <code>test-geometrie-croquis</code> 39, <code>test-lecture-croquis</code> 54</td>
+<td><code>scripts/test-migration-0261-base-habitee.ts</code> (neuve)</td>
+<td>3 cas verts : deux entreprises, des fiches signées avec et sans client, adresse, date ou devis, un chantier supprimé, une fiche en cours ; la migration passe sans contexte, arrête chaque fiche signée sur son chantier dans chaque entreprise avec la date du jour, et rejouée ne réarrête rien. Rouge sans le contexte d'entreprise (2 cas sur 3)</td>
+</tr>
+<tr>
+<td><code>scripts/test-fiches-securite-recherche.ts</code></td>
+<td>10 cas verts, dont un neuf : signée sous un nom changé depuis, elle se trouve sous les deux. Rouge sans <code>nomsDuJour</code></td>
+</tr>
+<tr>
+<td><code>scripts/test-assistant-joint-les-pieces-db.ts</code></td>
+<td>14 cas verts, dont un neuf : la fiche signée s'ouvre sous le nom qu'elle imprime. Rouge quand l'assistant prend le nom du jour</td>
+</tr>
+<tr>
+<td><code>test-fiche-securite-db</code> 14, <code>test-fiche-signee-db</code> 5, <code>test-fiche-signee-pdf</code> 2, <code>test-patron-sur-les-chantiers-db</code> 8, <code>test-appariement-chantiers</code>, <code>test-photos-debout-pdf</code> 13, <code>test-polices-documents</code> 98, <code>test-mode-emploi</code> 39, <code>test-geometrie-croquis</code> 39, <code>test-lecture-croquis</code> 54</td>
 <td>verts</td>
 </tr>
 <tr>
@@ -180,10 +230,13 @@
 </tbody></table></div>
 <h2 id="les-écrans-regardés">Les écrans regardés</h2>
 <p>À 390 de large, serveur de l'atelier (<code>npm run voir</code>, et un parcours pour la fiche) : l'éditeur du croquis avec les 13 repères, l'aperçu de l'étape 3, l'étape 1 pré-remplie (le téléphone de l'entreprise, le client comme donneur d'ordre), la visionneuse sur la fiche d'un chantier supprimé, <code>/planning</code>, <code>/paysage/fiches-securite</code>, <code>/</code>, <code>/chantiers/nouveau</code>, <code>/clients</code>, <code>/chantiers/&lt;id&gt;/coordonnees</code>. <code>/chantiers</code> répond 404 : il n'a pas de page, sur <code>main</code> non plus (<code>git ls-tree origin/main --name-only src/app/chantiers/</code> : <code>[id]</code>, <code>loading.tsx</code>, <code>nouveau</code>) ; <code>npm run niveau</code> le compte pour son <code>loading.tsx</code>. Le PDF du croquis : rendu en image et regardé.</p>
+<p>Pour la fiche arrêtée : une fiche signée sur un chantier de démonstration, puis le chantier renommé et réadressé en base. <code>/planning/fiche-de-securite/&lt;id&gt;</code> montre la fiche signée (le nom du chantier n'y paraît que dans le titre de la visionneuse, que le parcours navigateur vérifie) ; <code>/paysage/fiches-securite</code> montre « Reprise de toiture », le nom signé, et non « Reprise de toiture et gouttières ». Le chantier et la base remis ensuite comme avant.</p>
 <h2 id="la-batterie">La batterie</h2>
-<p><code>npm run niveau</code> : niveau 3 (<code>npm run verifier:avant-livraison</code>), 7 écrans atteints. <strong>Pas jouée</strong> : elle attend ton « oui » (ta règle du 21 décembre 2026), et la poussée sur <code>main</code> après elle.</p>
+<p><code>npm run niveau</code> : niveau 3 (<code>npm run verifier:avant-livraison</code>), 88 écrans atteints (le schéma de la base est touché : <code>src/server/db/schema.ts</code>, rayon de 182 points d'entrée). <strong>Pas jouée</strong> : elle attend ton « oui » (ta règle du 21 décembre 2026), et la poussée sur <code>main</code> après elle.</p>
 <h2 id="la-demande">La demande</h2>
 <blockquote>Je veux que tu ailles me vérifier la fiche de sécurité, voir si c'est possible de l'améliorer, vérifier qu'elle fonctionne correctement, qu'il n'y a pas de rustine, pas de doublon, et que tout est bien corrigé à la racine. Je veux que tu fasses des tests en base avec plusieurs chantiers, plusieurs croquis dans tous les sens, voir qu'il n'y ait aucun souci, aucune erreur.</blockquote>
+<p>Puis, à ma question sur le PDF d'une fiche signée refait avec le chantier du jour :</p>
+<blockquote>Ah non, une fiche qui est signée arrêtée, on ne peut pas modifier les informations.</blockquote>
 <h2 id="les-inventaires">Les inventaires</h2>
 <div class="tablewrap"><table><thead><tr>
 <th>Liste</th>
@@ -193,12 +246,12 @@
 <tr>
 <td>fichiers du lot</td>
 <td><code>git diff --name-only origin/main...HEAD</code></td>
-<td>16 (dont ce document et sa page)</td>
+<td>25 (dont ce document et sa page ; <code>scripts/_signer-la-fiche.ts</code>, ajouté puis supprimé, n'y est pas)</td>
 </tr>
 <tr>
 <td>écrans atteints</td>
 <td><code>npm run niveau</code></td>
-<td>7</td>
+<td>88 (le schéma de la base est touché)</td>
 </tr>
 <tr>
 <td>fichiers qui appellent <code>contexteDuChantier</code></td>
@@ -231,9 +284,9 @@
 <td>3 lignes dans 2 fichiers (la fiche ; <code>svg-vers-pdf.ts</code>, deux fois)</td>
 </tr>
 <tr>
-<td>ce qui lit le contenu d'une fiche, donc son croquis ramené</td>
+<td>ce qui reprend le contenu gardé d'une fiche</td>
 <td><code>grep -n "lireContenu(" src/server/repositories/fiches-securite.ts</code></td>
-<td>5 appels (la fiche lue, « Modifier », compléter une fiche signée, attacher et détacher une photo) et sa définition</td>
+<td>6 lignes : sa définition, <code>versFiche</code> (la fiche montrée, seule à ramener le croquis), « Modifier », compléter une fiche signée, attacher et détacher une photo</td>
 </tr>
 <tr>
 <td>ce qui peint une marque du croquis</td>
@@ -249,6 +302,36 @@
 <td>suites navigateur qui ouvrent la fiche</td>
 <td><code>grep -l "fiche-de-securite|fiches-securite|fiche de sécurité" scripts/*-e2e.ts</code></td>
 <td>2</td>
+</tr>
+<tr>
+<td>ce qui lit l'arrêt de la signature</td>
+<td><code>grep -rn "\.chantierSigne\b" src</code></td>
+<td>3 lignes : la colonne lue par <code>versFiche</code> et par la liste, et <code>ceQueDitLaFiche</code> ; seule la règle le lit</td>
+</tr>
+<tr>
+<td>ce qui passe par la règle</td>
+<td><code>grep -rlw ceQueDitLaFiche src</code></td>
+<td>5 fichiers : la règle, le dépôt (la liste), le PDF, l'assistant, et le commentaire du schéma ; l'écran et l'enregistrement final y passent par <code>contexteQueDitLaFiche</code> (<code>grep -rlw contexteQueDitLaFiche src</code> : 2)</td>
+</tr>
+<tr>
+<td>ce qui signe une fiche</td>
+<td><code>grep -rlw signerLaFiche src scripts appli</code></td>
+<td>7 fichiers : le dépôt, l'action, un commentaire de la règle, trois suites, la visite guidée ; aucun ne lui passe plus le chantier</td>
+</tr>
+<tr>
+<td>ce qui lit une fiche enregistrée</td>
+<td><code>grep -rlw ficheDuChantier src</code></td>
+<td>4 : le dépôt, le PDF, les actions, l'assistant</td>
+</tr>
+<tr>
+<td>ce qui lit la liste de Paysage</td>
+<td><code>grep -rlw FicheEnListe src</code></td>
+<td>2 : le dépôt et l'écran</td>
+</tr>
+<tr>
+<td>documents qui relisent le nom de l'entreprise du jour</td>
+<td><code>git grep -n -e 'entrepriseNom: entreprises.nom' -- src/server/repositories</code></td>
+<td>3 : le retour d'intervention envoyé (le même défaut : laissé à toi), la page publique du choix des dates d'un contrat et le message d'une idée (ni signés ni envoyés une fois pour toutes : pas le même défaut)</td>
 </tr>
 </tbody></table></div>
 <h2 id="ce-que-chaque-modification-peut-casser-ailleurs">Ce que chaque modification peut casser ailleurs</h2>
@@ -318,6 +401,42 @@
 <td><code>grep -rlw outilsDeLaLegende src</code> : <code>Croquis.tsx</code> et le PDF</td>
 <td><code>test-fiche-securite.ts</code>, <code>test-polices-documents.ts</code>, <code>test-fiche-securite-croquis-db.ts</code>, l'e2e</td>
 </tr>
+<tr>
+<td><code>fiches_securite.chantier_signe</code> (0261), écrit par <code>signerLaFiche</code> qui lit le chantier dans sa transaction</td>
+<td><code>git grep -n -e 'entrepriseNom: entreprises.nom' -- src/server/repositories</code> : le retour d'intervention, laissé à toi ; la carte IGN, laissée à toi</td>
+<td><code>grep -rlw signerLaFiche src scripts appli</code> : 7 ; l'action ne lui passe plus rien, la visite guidée et les suites reviennent à l'appel d'avant</td>
+<td><code>test-fiche-securite-croquis-db.ts</code>, <code>test-fiche-securite-db.ts</code>, <code>test-assistant-joint-les-pieces-db.ts</code>, <code>test-migration-0261-base-habitee.ts</code>, l'e2e (signer, puis le chantier renommé)</td>
+</tr>
+<tr>
+<td><code>ceQueDitLaFiche</code> et <code>contexteQueDitLaFiche</code>, la seule règle</td>
+<td><code>grep -rn "\.chantierSigne\b" src</code> : seule la règle lit l'arrêt</td>
+<td>le PDF, la liste, l'écran signé, l'enregistrement final, l'assistant (<code>grep -rlw ceQueDitLaFiche src</code> : 5)</td>
+<td><code>npx tsx scripts/test-fiche-securite-croquis-db.ts</code>, <code>npx tsx scripts/test-fiches-securite-recherche.ts</code>, <code>npx tsx scripts/test-assistant-joint-les-pieces-db.ts</code>, l'e2e ; l'écran signé et la liste regardés</td>
+</tr>
+<tr>
+<td><code>rouvrirLaFiche</code> efface l'arrêt</td>
+<td><code>grep -n "signeeLe: null" src/server/repositories/fiches-securite.ts</code> : il est le seul à retirer une signature ; l'ancien code ne l'efface pas : tenu par la date de l'arrêt</td>
+<td><code>grep -rn "rouvrirLaFiche(" src</code> : l'action « Modifier » (<code>fiche-securite-actions.ts:222</code>)</td>
+<td><code>test-fiche-securite-croquis-db.ts</code> (rouverte, puis re-signée ; et rouverte par l'ancien code)</td>
+</tr>
+<tr>
+<td><code>lireContenu</code> rendu brut, le croquis ramené dans <code>versFiche</code></td>
+<td><code>grep -n "lireContenu(" src/server/repositories/fiches-securite.ts</code> : les 4 écritures reprennent le contenu gardé</td>
+<td><code>grep -rlw ficheDuChantier src</code> : 4 (le dépôt, le PDF, les actions, l'assistant)</td>
+<td><code>test-fiche-securite-croquis-db.ts</code> (le croquis d'avant, ramené à la lecture ; une lecture signée qui ne le réécrit pas)</td>
+</tr>
+<tr>
+<td><code>FicheEnListe.nomsDuJour</code>, <code>fichesAMontrer</code></td>
+<td><code>grep -rn "filtrerClientsParNom(" src</code> : 11 lignes ; seule la liste des fiches montre des noms arrêtés ; celle des retours d'intervention (<code>rapportsAMontrer</code>) cherche sous le nom du jour (<code>clientNom: clients.nom</code>, <code>passages-entretien.ts:493</code>) : pas le même défaut</td>
+<td><code>grep -rlw FicheEnListe src</code> : 2</td>
+<td><code>test-fiches-securite-recherche.ts</code>, <code>test-fiche-securite-croquis-db.ts</code>, l'e2e (la recherche par nom)</td>
+</tr>
+<tr>
+<td>le mode d'emploi de « Modifier »</td>
+<td><code>grep -n "fiche-securite" src/lib/fiches-mode-emploi/planning.ts</code> : la seule fiche qui parle d'une fiche signée qu'on change</td>
+<td><code>grep -rln "fiches-mode-emploi" src/server src/lib</code> : <code>src/lib/mode-emploi.ts</code>, que lit l'assistant</td>
+<td><code>test-mode-emploi.ts</code> 39</td>
+</tr>
 </tbody></table></div>
 <h2 id="la-revue-indépendante">La revue indépendante</h2>
 <p>Un agent seul, en lecture, sans la conversation (skill <code>revue-des-oublis</code>). Neuf trouvailles ; huit corrigées, une écartée en partie.</p>
@@ -377,11 +496,95 @@
 <td>la visionneuse est désormais éprouvée (trouvaille 4). Le reste est <strong>pas vérifié</strong> : ta base ne se lit pas d'ici ; un croquis de forme cassée (un trait à nombre impair de points), s'il en existe un d'avant la vérification du serveur, cassait déjà l'écran et le PDF ; la lecture ramenée ne lève pas d'erreur dessus (essayé : <code>[1,2,3]</code> devient <code>[1,2,3,null]</code>)</td>
 </tr>
 </tbody></table></div>
+<h3 id="la-seconde-revue-sur-la-fiche-arrêtée">La seconde revue, sur la fiche arrêtée</h3>
+<p>Un agent seul, en lecture, sans la conversation (skill <code>revue-des-oublis</code>), sur le commit de la fiche arrêtée. Quatorze trouvailles ; onze corrigées, trois laissées : une écartée, deux qui sont des choix à toi.</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Ce qu'elle a cherché</th>
+<th>Ce qu'elle a trouvé</th>
+<th>Ce que la session en a fait, et ce qu'elle a lu pour le dire</th>
+</tr></thead><tbody>
+<tr>
+<td>le même défaut ailleurs (<code>git grep -n 'nom: chantier.nom' src/server/ai</code>)</td>
+<td>1. L'assistant ouvrait la fiche signée sous le nom donné au chantier depuis (<code>lire-documents-chantier.ts:29</code>)</td>
+<td><strong>corrigé</strong> : la pièce prend le nom que la fiche dit (<code>ceQueDitLaFiche</code>) ; cas neuf dans <code>test-assistant-joint-les-pieces-db.ts</code>, rouge quand l'outil reprend le nom du jour</td>
+</tr>
+<tr>
+<td>les lecteurs de la liste (<code>grep -rlw FicheEnListe src</code>)</td>
+<td>2. Un client renommé après la signature : sa recherche par nom ne sortait plus ses anciennes fiches, contre ta demande du 22 septembre</td>
+<td><strong>corrigé</strong> : la liste porte aussi les noms du jour (<code>nomsDuJour</code>), la recherche les lit ; cas neuf dans <code>test-fiches-securite-recherche.ts</code> et la suite base. Les groupes restent par nom signé : un client renommé a deux groupes, et la recherche les sort ensemble</td>
+</tr>
+<tr>
+<td>sa phrase, mot par mot (<code>grep -n 'y: 0 }' scripts/test-fiche-securite-croquis-db.ts</code>)</td>
+<td>3. Le croquis d'une fiche signée s'imprime ramené au bord quand un repère d'avant était hors de la feuille</td>
+<td><strong>écarté</strong>, relu <code>src/server/repositories/fiches-securite.ts:77</code> (le seul endroit qui ramène, à l'affichage) : en base il reste tel qu'il a été signé (cas « une lecture signée le laisse tel qu'il a été signé ») ; une feuille ne peut pas montrer un point hors d'elle, et le bord est le seul endroit qui ne cache pas un danger. Écrit dans « Ce qui a été fait autrement »</td>
+</tr>
+<tr>
+<td>la même phrase (<code>sed -n 39,42p src/server/pdf/pdf-de-la-fiche-de-securite.ts</code>)</td>
+<td>4. La carte IGN d'une fiche signée se refait à chaque impression</td>
+<td><strong>laissé à toi</strong> : l'arrêter demande de garder une image par fiche. <code>TODO.md</code> et « Ce qui reste ouvert »</td>
+</tr>
+<tr>
+<td><code>.claude/rules/migrations.md</code> contre la 0261</td>
+<td>5. Les fiches d'avant sont arrêtées sur le chantier du jour de la migration, sans que l'écart à « non enregistré » soit écrit</td>
+<td><strong>corrigé</strong> : l'écart et sa raison sont écrits dans la migration ; l'arrêt porte sa date (<code>arreteLe</code>), le jour de la migration pour elles</td>
+</tr>
+<tr>
+<td>la mise en ligne (<code>sed -n 31,34p drizzle/0261_fiche_signee_arretee.sql</code>)</td>
+<td>6. L'ancien code, qui tourne encore après la migration, « Modifie » sans effacer l'arrêt : une fiche rouverte aurait imprimé l'ancien chantier, et re-signée, serait restée arrêtée sur une autre signature</td>
+<td><strong>corrigé</strong> : un arrêt sans signature ou plus ancien qu'elle n'est pas le sien (<code>ceQueDitLaFiche</code>) ; cas neuf, rouge sur chacune des deux moitiés de la règle</td>
+</tr>
+<tr>
+<td>la copie d'un assemblage (<code>git grep -n 'chantierSigne(contexte' -- src scripts appli</code>)</td>
+<td>7. L'action, une aide de suite et la visite guidée assemblaient chacune ce que la signature arrête : la suite éprouvait une copie</td>
+<td><strong>corrigé à la racine</strong> : <code>signerLaFiche</code> lit le chantier dans sa propre transaction ; l'aide <code>scripts/_signer-la-fiche.ts</code> est supprimée, la visite guidée et <code>test-fiche-securite-db.ts</code> reviennent à l'appel d'avant</td>
+</tr>
+<tr>
+<td>la règle écrite plusieurs fois (<code>git grep -n -e 'if (!arrete) return vivant' -e 'arrete ? arrete' -e 'chantierSigne ??' src</code>)</td>
+<td>8. « Signée, donc arrêtée, sinon le jour » écrite trois fois, et une règle pure posée dans <code>src/server/</code></td>
+<td><strong>corrigé</strong> : une seule règle, <code>ceQueDitLaFiche</code>, dans <code>src/lib/fiche-securite.ts</code> ; <code>grep -rn "\.chantierSigne\b" src</code> : seule elle lit l'arrêt</td>
+</tr>
+<tr>
+<td>ce qu'<code>ARCHITECTURE.md</code> affirme (<code>git grep -n contexteArrete src</code>)</td>
+<td>9. Le paragraphe disait faux sur la liste et l'assistant</td>
+<td><strong>corrigé</strong> : §772 (<code>ARCHITECTURE.md:45073</code>) réécrit sur le code d'aujourd'hui ; <code>git grep -n contexteArrete src</code> ne rend plus rien</td>
+</tr>
+<tr>
+<td>un commentaire relu dans le code (<code>sed -n 120,126p src/lib/croquis-securite.ts</code>)</td>
+<td>10. Le commentaire de <code>croquisDansLaFeuille</code> nommait encore <code>lireContenu</code></td>
+<td><strong>corrigé</strong> : il nomme <code>versFiche</code>, et dit qu'une fiche signée garde son croquis en base</td>
+</tr>
+<tr>
+<td><code>TODO.md</code> contre le code (<code>grep -n 'ne servira plus' TODO.md</code>)</td>
+<td>11. La ligne de la contraction disait que <code>memeSupprime</code> ne servirait plus</td>
+<td><strong>corrigé</strong> : le PDF le lit toujours (<code>src/server/pdf/pdf-de-la-fiche-de-securite.ts:28</code>) ; la ligne dit ce que la contraction fera vraiment (arrêter les fiches re-signées par l'ancien code, puis la contrainte)</td>
+</tr>
+<tr>
+<td>les nombres et les sections du document (<code>git diff --name-only origin/main...HEAD</code>, <code>npm run niveau</code>)</td>
+<td>12. Le document ne disait rien du complément, et ses nombres ne se retrouvaient plus</td>
+<td><strong>corrigé</strong> : ce document, ses inventaires recomptés (<code>git diff --name-only origin/main...HEAD</code>, <code>npm run niveau</code> : 88 écrans), ses écrans regardés</td>
+</tr>
+<tr>
+<td>le mode d'emploi que lit l'assistant (<code>sed -n 643,652p src/lib/fiches-mode-emploi/planning.ts</code>)</td>
+<td>13. Il ne disait pas qu'une fiche signée garde son chantier</td>
+<td><strong>corrigé</strong> : la réserve de « Corriger une fiche déjà signée » le dit ; <code>test-mode-emploi.ts</code> 39</td>
+</tr>
+<tr>
+<td>l'autre papier signé (<code>sed -n 597,614p src/server/repositories/passages-entretien.ts</code>)</td>
+<td>14. Le retour d'intervention envoyé fige le nom du client, et relit l'entreprise du jour</td>
+<td><strong>laissé à toi</strong> : ce qu'un retour envoyé fige (le nom, ou tout l'en-tête comme le devis et la facture) est un choix sur tes documents, hors de la fiche. <code>TODO.md</code></td>
+</tr>
+<tr>
+<td>ce qu'elle n'a pas pu vérifier</td>
+<td>la mise en ligne elle-même (si l'ancien conteneur sert encore une fois la migration passée), les suites, le contrat d'entretien signé, la purge des photos d'une fiche signée</td>
+<td>la mise en ligne : tenue par la règle (<code>src/lib/fiche-securite.ts:935</code>, <code>ceQueDitLaFiche</code>), quel que soit le chevauchement ; les suites : jouées, voir « Les tests » ; le contrat et la purge : <strong>pas vérifié</strong>, hors de la fiche arrêtée</td>
+</tr>
+</tbody></table></div>
 <h2 id="la-mesure">La mesure</h2>
 <ul>
-<li>trouvé par la revue : 9</li>
-<li>trouvé par le patron après livraison : 0</li>
+<li>trouvé par la revue : 23 (9 au premier passage, 14 au second)</li>
+<li>trouvé par le patron après livraison : 1</li>
 </ul>
+<p>Le lot n'était pas sur <code>main</code>, mais il t'était rendu. Le PDF d'une fiche signée refait avec le chantier du jour, je te l'avais posé comme une question : il ne compte pas. Ce qui compte, c'est ce que ta réponse a montré de travers dans mon premier lot : il réécrivait le croquis d'une fiche signée à chaque lecture signée, et je l'avais écrit comme un choix acceptable.</p>
 <h2 id="ce-qui-reste-ouvert">Ce qui reste ouvert</h2>
 <p>Écrit aussi dans <code>TODO.md</code>, « Fiche de sécurité : ce que la revue du 26 décembre 2026 laisse à trancher ».</p>
 <div class="tablewrap"><table><thead><tr>
@@ -390,9 +593,19 @@
 <th>Ce que je recommande</th>
 </tr></thead><tbody>
 <tr>
-<td>Le PDF d'une fiche <strong>signée</strong> se refait avec le chantier d'aujourd'hui : déplacé au planning, renommé ou réadressé, il change la date, le nom ou l'adresse d'une fiche déjà signée</td>
+<td>La carte d'une fiche signée se refait à chaque impression avec le plan IGN du jour : mis à jour, ou absent si l'IGN ne répond pas</td>
 <td>toi</td>
-<td>figer à la signature ce que le PDF lit du chantier (en deux temps : une colonne écrite à la signature, puis lue)</td>
+<td>l'arrêter à la signature : une image gardée par fiche, effacée avec elle</td>
+</tr>
+<tr>
+<td>Le retour d'intervention envoyé garde le nom du client, mais relit celui de ton entreprise et l'en-tête de son PDF</td>
+<td>toi</td>
+<td>figer tout l'en-tête à l'envoi, comme le devis et la facture</td>
+</tr>
+<tr>
+<td>La contrainte « signée, donc arrêtée par sa signature »</td>
+<td>une session, quand la 0261 tourne chez toi</td>
+<td>un déploiement suivant, jamais celui qui pose la colonne : d'abord arrêter les fiches que l'ancien code aurait re-signées pendant la mise en ligne</td>
 </tr>
 <tr>
 <td>Un fond de croquis remplacé reste sur la fiche et s'imprime sous « Photos du balisage »</td>

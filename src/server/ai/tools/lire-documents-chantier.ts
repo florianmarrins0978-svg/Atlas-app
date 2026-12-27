@@ -4,6 +4,7 @@ import { CHAMP_CHANTIER_VISE, chantierVise } from "./chantier-vise";
 import { getChantier } from "../../repositories/chantiers";
 import { ficheDuChantier } from "../../repositories/fiches-securite";
 import { pieceDuChantier } from "@/lib/pieces-de-l-assistant";
+import { ceQueDitLaFiche } from "@/lib/fiche-securite";
 
 /**
  * Les PDF d'un chantier : la feuille sans les prix, la fiche chantier, la
@@ -34,7 +35,11 @@ export const lireDocumentsChantier: Outil = {
       feuilleDeChantier: { piece: pieceDuChantier("feuille", cible) },
       ficheChantier: { piece: pieceDuChantier("fiche_chantier", cible) },
       ficheDeSecurite: securite
-        ? { signee: securite.signeeLe !== null, piece: pieceDuChantier("fiche_securite", cible) }
+        ? {
+            signee: securite.signeeLe !== null,
+            // Signée, elle s'ouvre sous le nom qu'elle imprime (sa règle du 26 décembre 2026).
+            piece: pieceDuChantier("fiche_securite", { chantierId: chantier.id, nom: ceQueDitLaFiche(securite, { chantierNom: chantier.nom }).chantierNom }),
+          }
         : null,
     };
   },
