@@ -87,11 +87,18 @@ export async function faireLaFactureDAcompte(ctx: Ctx, paiementId: string, maint
       : [];
     const emetteur = await emetteurDuJour(tx, ctx.entrepriseId);
     const refus = refusDeLaFactureDAcompte({
-      client: { nom: client?.nom ?? null, civilite: client?.civilite ?? null, adresse: client?.adresse ?? null },
+      client: {
+        nom: client?.nom ?? null,
+        civilite: client?.civilite ?? null,
+        adresse: client?.adresse ?? null,
+        aLEtranger: client?.aLEtranger ?? null,
+        siret: client?.siret ?? null,
+      },
       tva: p.tvaDeLAcompte,
       deja: deja?.numero ?? null,
       travauxPartis: travaux?.statut === "emise" ? travaux.numero : null,
       ceQueVousFacturez: emetteur.entrepriseCeQueVousFacturez,
+      jour: jourIso(maintenant),
     });
     if (refus || !p.tvaDeLAcompte || !client) return { ok: false as const, raison: refus ?? "Cet acompte est introuvable." };
 

@@ -25,6 +25,7 @@
  * | nom du client | oui | oui | |
  * | adresse du client (à défaut celle du chantier) | non | oui | 242 nonies A, I-2° |
  * | numéro de TVA du donneur d'ordre, en autoliquidation | non | oui | 242 nonies A, I-4° |
+ * | SIRET d'une entreprise en France ou d'un client public, au 1er septembre 2027 | non | oui | 242 nonies A, I-1° |
  *
  * **LA DÉCENNALE ET LE MÉDIATEUR RAPPELLENT, ILS NE BLOQUENT PAS** — sa règle
  * du 7 octobre 2026 : *« il ne faut pas que ces éléments bloquent les devis, il
@@ -46,6 +47,7 @@ import { enMinuscule } from "./capitale";
 import { CROCHET_DECENNALE, conditionsGeneralesRemplies } from "./conditions-generales";
 import { remarquesSurLAttestation, type AttestationLue } from "./attestation-lue";
 import type { CeQueLOnFacture } from "./cadre-de-facturation";
+import { attendUnSiret, type CiviliteChoisie } from "./civilite";
 
 /**
  * Où il complète : l'écran de son entreprise, la fiche du client, ou la pièce
@@ -87,6 +89,32 @@ export type ClientAVerifier = {
 };
 
 const vide = (v: string | number | null | undefined) => String(v ?? "").trim() === "";
+
+/**
+ * **LE SIRET DU CLIENT, MENTION DE LA FACTURE AU 1ER SEPTEMBRE 2027.** Le
+ * SIREN du client entre à la liste (CGI ann. II, 242 nonies A, I-1°, rédaction
+ * du décret 2024-1195) pour les factures émises à compter du 1er septembre 2026
+ * chez une grande entreprise ou une ETI, du 1er septembre 2027 chez une PME ou
+ * une micro-entreprise (loi 2023-1322, art. 91 ; Service-Public, « Mentions
+ * obligatoires sur une facture », vérifiée le 11 août 2026). Cause tient ses
+ * artisans pour des PME, comme son émission (`pieceDeLaFacture`) : d'où une
+ * date, pas un réglage. Avant elle, la facture part sans, comme la loi le
+ * permet.
+ *
+ * Son choix « Proposé » (`appli/soignee/ce-que-vous-facturez.html`) : elle
+ * attend le SIRET, comme l'adresse. Le client qui en a un est celui dont les
+ * pièces le portent (`attendUnSiret`) : une entreprise établie en France, ou un
+ * client public, que Chorus Pro ne reçoit pas sans.
+ */
+export const JOUR_DU_SIRET_DU_CLIENT = "2027-09-01";
+
+/** Le SIRET que sa facture réclame, ce `jour` (AAAA-MM-JJ, heure de Paris). */
+export function siretDuClientManque(
+  client: { nom: string | null | undefined; civilite: CiviliteChoisie; aLEtranger: boolean | null; siret: string | null },
+  jour: string
+): boolean {
+  return jour >= JOUR_DU_SIRET_DU_CLIENT && attendUnSiret(client) && vide(client.siret);
+}
 
 /**
  * **Un assureur nommé dit que ses travaux y sont soumis**, et c'est le seul
@@ -206,14 +234,16 @@ export function rappelsDeLaFacture(e: EmetteurAVerifier, jour: string): Manque[]
 /** Ce qui manque à une facture pour partir. Vide : elle part. */
 export function manquesDeLaFacture(
   e: EmetteurAVerifier,
-  client: ClientAVerifier,
+  client: ClientAVerifier & { civilite: CiviliteChoisie; aLEtranger: boolean | null; siret: string | null },
   autoliquidation: { active: boolean; numeroTvaClient: string | null | undefined },
   /**
    * Son réglage « Vous facturez » (`cadre-de-facturation.ts`). Sans réponse, la
    * facture attend, comme une adresse manquante : son choix B du 27 décembre
    * 2026, rien de coché d'office.
    */
-  ceQueVousFacturez: CeQueLOnFacture | null
+  ceQueVousFacturez: CeQueLOnFacture | null,
+  /** Le jour de l'émission (AAAA-MM-JJ, heure de Paris) : le SIRET du client en dépend. */
+  jour: string
 ): Manque[] {
   const m = manquesDeLEmetteur(e);
   if (e.regimeTva !== "franchise" && vide(e.numeroTva)) {
@@ -222,6 +252,7 @@ export function manquesDeLaFacture(
   // Après le numéro de TVA, dans l'ordre de Mon entreprise.
   if (ceQueVousFacturez === null) m.push({ cle: "ce-que-vous-facturez", libelle: "Ce que vous facturez", ou: "entreprise" });
   const duClient = manquesDuClient(client, true);
+  if (siretDuClientManque(client, jour)) duClient.push({ cle: "client-siret", libelle: "Le SIRET du client", ou: "client" });
   if (autoliquidation.active && vide(autoliquidation.numeroTvaClient)) {
     duClient.push({
       cle: "tva-client",

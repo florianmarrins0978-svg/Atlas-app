@@ -159,9 +159,14 @@ diffère de celle du client ; 11° bis, s'il a opté pour la TVA sur les débits
 la mention *« Option pour le paiement de la taxe d'après les débits »*. Cause
 connaît l'option (`src/app/reglages/ExigibiliteTva.tsx`) ; elle l'imprime depuis
 le 27 décembre, quand la facture porte de la TVA et des prestations : l'option
-ne vaut pas pour une vente de biens (`mentionsDeTva`). Elle
-n'arrête pas encore une facture d'entreprise sans SIREN du client : sa date
-(aujourd'hui ou le 1er septembre 2027) attend sa réponse. Une entreprise à
+ne vaut pas pour une vente de biens (`mentionsDeTva`). Le SIREN du client,
+elle l'exige au **1er septembre 2027** (`JOUR_DU_SIRET_DU_CLIENT`,
+`src/lib/mentions-manquantes.ts`) : c'est la date d'une PME ou d'une
+micro-entreprise, celle d'une grande entreprise ou d'une ETI étant le 1er
+septembre 2026 (article dans la rédaction du décret 2024-1195 ; loi 2023-1322,
+art. 91 ; Service-Public, « Mentions obligatoires sur une facture », vérifiée
+le 11 août 2026). Recherche du 27 décembre 2026, faite à sa demande (*« je sais
+pa va te renseigner »*). Une entreprise à
 l'étranger n'a pas de SIRET : la case « À l'étranger » de sa fiche le dit, et sa
 facture part en PDF (`recoitLaFactureElectronique`). Elle imprime le
 lieu des travaux : pour des plantes livrées sur le chantier, c'est l'adresse de

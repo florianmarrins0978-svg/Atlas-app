@@ -2106,9 +2106,10 @@ export async function majTvaClientFacture(
 /**
  * Ce qui manque à la facture pour partir en règle — son choix 1A du 3 octobre
  * 2026. Lu sur l'émetteur DU JOUR, celui que la pièce portera en partant
- * (`emetteurDuJour`), et sur le client figé sur la facture.
+ * (`emetteurDuJour`), et sur le client figé sur la facture, au jour où elle
+ * partirait (le SIRET du client au 1er septembre 2027).
  */
-export async function manquesDeLaFactureAEmettre(ctx: Ctx, factureId: string): Promise<Manque[]> {
+export async function manquesDeLaFactureAEmettre(ctx: Ctx, factureId: string, maintenant: Date = new Date()): Promise<Manque[]> {
   await reconfirmerLeSiret(ctx);
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
     const [lue] = await tx.select().from(factures).where(eq(factures.id, factureId)).limit(1);
@@ -2138,9 +2139,17 @@ export async function manquesDeLaFactureAEmettre(ctx: Ctx, factureId: string): P
         siretAConfirmer: drapeau?.siretAConfirmer ?? false,
         attestationDecennale: !!e.entrepriseAttestationDecennaleCle,
       },
-      { nom: f.clientNom, adresse: f.clientAdresse, adresseChantier: f.adresseChantier },
+      {
+        nom: f.clientNom,
+        adresse: f.clientAdresse,
+        adresseChantier: f.adresseChantier,
+        civilite: f.clientCivilite,
+        aLEtranger: f.clientALEtranger,
+        siret: f.clientSiret,
+      },
       { active: f.autoliquidation, numeroTvaClient: f.clientNumeroTva },
-      e.entrepriseCeQueVousFacturez
+      e.entrepriseCeQueVousFacturez,
+      jourIso(maintenant)
     );
   });
 }

@@ -7,7 +7,7 @@ import {
   categorieDeLaFacture,
   estCeQueLOnFacture,
 } from "../src/lib/cadre-de-facturation";
-import { manquesDeLaFacture, type EmetteurAVerifier } from "../src/lib/mentions-manquantes";
+import { JOUR_DU_SIRET_DU_CLIENT, manquesDeLaFacture, type EmetteurAVerifier } from "../src/lib/mentions-manquantes";
 import { refusDeLaFactureDAcompte } from "../src/lib/facture-d-acompte";
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -42,8 +42,9 @@ const EN_REGLE: EmetteurAVerifier = {
   adresseAssureurDecennale: null,
   attestationDecennale: false,
 };
-const CLIENT = { nom: "Bernard", adresse: "4 rue de la Garenne, 44400 Rezé", adresseChantier: null };
+const CLIENT: Parameters<typeof manquesDeLaFacture>[1] = { nom: "Bernard", adresse: "4 rue de la Garenne, 44400 Rezé", adresseChantier: null, civilite: null, aLEtranger: null, siret: null };
 const SANS = { active: false, numeroTvaClient: null };
+const JOUR = "2026-12-27";
 
 console.log("Ce que l'artisan facture");
 
@@ -85,27 +86,67 @@ cas("le cadre de facturation (BT-23) : S, B ou M, au chiffre 1", () => {
 console.log("\nLa facture attend la réponse (son choix B)");
 
 cas("sans réponse, la facture attend, et « Compléter » mène à Mon entreprise", () => {
-  const m = manquesDeLaFacture(EN_REGLE, CLIENT, SANS, null);
+  const m = manquesDeLaFacture(EN_REGLE, CLIENT, SANS, null, JOUR);
   assert.deepEqual(m, [{ cle: "ce-que-vous-facturez", libelle: "Ce que vous facturez", ou: "entreprise" }]);
-  for (const v of CE_QUE_L_ON_FACTURE) assert.deepEqual(manquesDeLaFacture(EN_REGLE, CLIENT, SANS, v), []);
+  for (const v of CE_QUE_L_ON_FACTURE) assert.deepEqual(manquesDeLaFacture(EN_REGLE, CLIENT, SANS, v, JOUR), []);
 });
 
 cas("en franchise aussi : la mention ne dépend pas de la TVA", () => {
   const franchise = { ...EN_REGLE, regimeTva: "franchise" as const, numeroTva: null };
-  assert.deepEqual(manquesDeLaFacture(franchise, CLIENT, SANS, null).map((x) => x.cle), ["ce-que-vous-facturez"]);
+  assert.deepEqual(manquesDeLaFacture(franchise, CLIENT, SANS, null, JOUR).map((x) => x.cle), ["ce-que-vous-facturez"]);
 });
 
+const ACOMPTE_D_UNE_SARL = {
+  client: { nom: "SARL Les Tilleuls", civilite: "entreprise" as const, adresse: "18 avenue de la Gare, 33000 Bordeaux", aLEtranger: null, siret: null },
+  tva: { devis: "D2026-000118", client: null, parts: [{ taux: "20.00", ht: "100.00", tva: "20.00" }] },
+  deja: null,
+  travauxPartis: null,
+  jour: JOUR,
+};
+
 cas("la facture d'acompte attend la même réponse", () => {
-  const base = {
-    client: { nom: "SARL Les Tilleuls", civilite: "entreprise" as const, adresse: "18 avenue de la Gare, 33000 Bordeaux" },
-    tva: { devis: "D2026-000118", client: null, parts: [{ taux: "20.00", ht: "100.00", tva: "20.00" }] },
-    deja: null,
-    travauxPartis: null,
-  };
+  const base = ACOMPTE_D_UNE_SARL;
   assert.match(refusDeLaFactureDAcompte({ ...base, ceQueVousFacturez: null }) ?? "", /Mon entreprise/);
   assert.equal(refusDeLaFactureDAcompte({ ...base, ceQueVousFacturez: "prestations" }), null);
   // L'adresse du client se dit d'abord : elle se règle sur sa fiche, l'autre dans Mon entreprise.
   assert.match(refusDeLaFactureDAcompte({ ...base, client: { ...base.client, adresse: null }, ceQueVousFacturez: null }) ?? "", /adresse du client/);
+});
+
+console.log("\nLe SIRET du client, au 1er septembre 2027 (242 nonies A, I-1°)");
+
+const VEILLE = "2027-08-31";
+const siretManque = (client: Partial<typeof CLIENT>, jour: string) =>
+  manquesDeLaFacture(EN_REGLE, { ...CLIENT, ...client }, SANS, "prestations", jour).some((m) => m.cle === "client-siret");
+
+cas("la date est celle d'une PME ou d'une micro-entreprise", () => {
+  assert.equal(JOUR_DU_SIRET_DU_CLIENT, "2027-09-01");
+});
+
+cas("une entreprise en France sans SIRET : la facture part jusqu'à la veille, elle l'attend le jour même, « Compléter » mène à sa fiche", () => {
+  const sarl = { nom: "SARL Les Tilleuls", civilite: "entreprise" as const };
+  assert.equal(siretManque(sarl, JOUR), false);
+  assert.equal(siretManque(sarl, VEILLE), false);
+  const m = manquesDeLaFacture(EN_REGLE, { ...CLIENT, ...sarl }, SANS, "prestations", JOUR_DU_SIRET_DU_CLIENT);
+  assert.deepEqual(m, [{ cle: "client-siret", libelle: "Le SIRET du client", ou: "client" }]);
+  assert.equal(siretManque({ ...sarl, siret: "987 654 321 00014" }, JOUR_DU_SIRET_DU_CLIENT), false);
+  assert.equal(siretManque({ ...sarl, siret: "  " }, JOUR_DU_SIRET_DU_CLIENT), true, "des espaces ne sont pas un SIRET");
+});
+
+cas("un client public l'attend aussi, une société sans civilité aussi ; jamais un particulier ni une entreprise à l'étranger", () => {
+  const jour = JOUR_DU_SIRET_DU_CLIENT;
+  assert.equal(siretManque({ nom: "Mairie de Rezé", civilite: "public" as const }, jour), true);
+  assert.equal(siretManque({ nom: "SARL Les Tilleuls", civilite: null }, jour), true);
+  assert.equal(siretManque({ nom: "Bernard", civilite: "mr" as const }, jour), false);
+  assert.equal(siretManque({ nom: "Jean Morel", civilite: null }, jour), false);
+  assert.equal(siretManque({ nom: "Gartenbau Weber", civilite: "entreprise" as const, aLEtranger: true }, jour), false);
+});
+
+cas("la facture d'acompte attend le même SIRET, après l'adresse", () => {
+  const sarl = { ...ACOMPTE_D_UNE_SARL, ceQueVousFacturez: "prestations" as const, jour: JOUR_DU_SIRET_DU_CLIENT };
+  assert.match(refusDeLaFactureDAcompte(sarl) ?? "", /SIRET du client/);
+  assert.equal(refusDeLaFactureDAcompte({ ...sarl, jour: VEILLE }), null);
+  assert.equal(refusDeLaFactureDAcompte({ ...sarl, client: { ...sarl.client, siret: "987 654 321 00014" } }), null);
+  assert.match(refusDeLaFactureDAcompte({ ...sarl, client: { ...sarl.client, adresse: null } }) ?? "", /adresse du client/);
 });
 
 console.log(`\n${ok} vérifications vertes.`);

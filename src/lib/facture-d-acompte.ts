@@ -13,6 +13,7 @@ import { LIBELLES_MOYEN, type MoyenDePaiement } from "./acomptes-facture";
 import { jourNumerique } from "./jour";
 import { tauxLisible } from "./reduction-devis";
 import type { CeQueLOnFacture } from "./cadre-de-facturation";
+import { siretDuClientManque } from "./mentions-manquantes";
 
 /**
  * La loi la veut pour un client qui n'est pas un particulier : une entreprise,
@@ -30,13 +31,15 @@ export function veutSaFactureDAcompte(client: { nom: string | null; civilite: Ci
  * envoyé, aucun taux n'est connu, et rien ne se devine (`docs/AGENT.md` §3).
  */
 export function refusDeLaFactureDAcompte(a: {
-  client: { nom: string | null; civilite: CiviliteChoisie; adresse: string | null };
+  client: { nom: string | null; civilite: CiviliteChoisie; adresse: string | null; aLEtranger: boolean | null; siret: string | null };
   tva: TvaDeLAcompte | null;
   deja: string | null;
   /** Le numéro de la facture des travaux qui le reprend, quand elle est partie. */
   travauxPartis: string | null;
   /** Son réglage « Vous facturez » (`cadre-de-facturation.ts`) ; nul : pas encore dit. */
   ceQueVousFacturez: CeQueLOnFacture | null;
+  /** Le jour où elle se fait (AAAA-MM-JJ, heure de Paris) : le SIRET du client en dépend. */
+  jour: string;
 }): string | null {
   if (a.deja) return `Cet acompte a déjà sa facture d'acompte, n° ${a.deja}.`;
   // La facture d'acompte précède la facture des travaux qui la déduit : faite
@@ -47,6 +50,8 @@ export function refusDeLaFactureDAcompte(a: {
   // L'adresse du client est une mention obligatoire (CGI ann. II, art. 242
   // nonies A, I-2°), comme sur la facture des travaux.
   if (!a.client.adresse?.trim()) return "Ajoutez l'adresse du client sur sa fiche : elle doit figurer sur la facture.";
+  // Son SIRET au 1er septembre 2027 (même article, I-1°), comme la facture des travaux.
+  if (siretDuClientManque(a.client, a.jour)) return "Ajoutez le SIRET du client sur sa fiche : il doit figurer sur la facture.";
   // Ce qu'il facture aussi (même article, I-8° bis), et la facture des travaux
   // attend la même réponse (`manquesDeLaFacture`).
   if (a.ceQueVousFacturez === null) return "Dites ce que vous facturez dans Mon entreprise : cela doit figurer sur la facture.";

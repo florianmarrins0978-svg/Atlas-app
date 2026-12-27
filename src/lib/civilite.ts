@@ -131,8 +131,21 @@ export function siretDuClient(client: {
   aLEtranger?: boolean | null;
   siret: string | null;
 }): string | null {
+  return attendUnSiret(client) ? client.siret : null;
+}
+
+/**
+ * Ce client a-t-il un SIRET : ce que ses pièces portent (`siretDuClient`), et
+ * ce que sa facture réclame au 1er septembre 2027 (`siretDuClientManque`). Une
+ * seule règle pour les deux, sans quoi l'une exigerait ce que l'autre efface.
+ */
+export function attendUnSiret(client: {
+  nom: string | null | undefined;
+  civilite: CiviliteChoisie;
+  aLEtranger?: boolean | null;
+}): boolean {
   const categorie = categorieDuClient(client.nom, client.civilite);
-  return casesDuClient(categorie === "particulier" ? null : categorie, client.aLEtranger).siret ? client.siret : null;
+  return casesDuClient(categorie === "particulier" ? null : categorie, client.aLEtranger).siret;
 }
 
 /**

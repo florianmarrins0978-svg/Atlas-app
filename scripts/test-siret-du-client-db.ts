@@ -17,6 +17,7 @@ import {
   genererPdfFacturePourApercu,
   getFacturePourChantier,
   majLigneDeFacture,
+  manquesDeLaFactureAEmettre,
 } from "../src/server/repositories/factures";
 import { faireLaFactureDAcompte, pdfDeLaFactureDAcompte } from "../src/server/repositories/factures-d-acompte";
 import { avoirsDeLaFacture, faireUnAvoir, pdfDeLAvoir } from "../src/server/repositories/avoirs";
@@ -328,6 +329,51 @@ async function main() {
     assert.deepEqual(await devisDu(ctx, chantier), { siret: SIRET, papier: true }, "le devis");
     const facture = await factureDu(ctx, id);
     assert.deepEqual(await brouillonRelu(ctx, facture), { siret: SIRET, papier: true }, "la facture");
+  });
+
+  // Sa question du 27 décembre 2026, « je sais pas va te renseigner » : le SIREN
+  // du client est une mention de la facture (242 nonies A, I-1°) au 1er
+  // septembre 2027 pour une PME ou une micro-entreprise.
+  await test("le SIRET du client exigé au 1er septembre 2027, heure de Paris : d'une entreprise en France et d'un client public, jamais d'un particulier ni d'une entreprise à l'étranger", async () => {
+    const ctx = await contexte("exige");
+    const veille = new Date("2027-08-31T21:59:00Z"); // 23 h 59 à Paris
+    const jour = new Date("2027-08-31T22:00:00Z"); // minuit à Paris
+    const manqueLeSiret = async (factureId: string, quand: Date) =>
+      (await manquesDeLaFactureAEmettre(ctx, factureId, quand)).some((m) => m.cle === "client-siret");
+    const sansSiret = async (nom: string, change: Partial<SesCoordonnees>) => {
+      const fiche = await clientsRepo.creerClient(ctx, { nom });
+      await parLaFiche(ctx, fiche.id, { adresse: "18 avenue de la Gare, 33000 Bordeaux", ...change });
+      return { clientId: fiche.id, factureId: (await factureDu(ctx, fiche.id)).factureId };
+    };
+    const ribault = await sansSiret("Paysages Ribault", { civilite: "entreprise" });
+    assert.equal(await manqueLeSiret(ribault.factureId, new Date()), false, "exigé dès aujourd'hui");
+    assert.equal(await manqueLeSiret(ribault.factureId, veille), false, "exigé la veille");
+    assert.equal(await manqueLeSiret(ribault.factureId, jour), true, "pas exigé d'une entreprise le 1er septembre 2027");
+    await parLaFiche(ctx, ribault.clientId, { siret: SIRET });
+    assert.equal(await manqueLeSiret(ribault.factureId, jour), false, "tapé sur sa fiche, il manque encore");
+    assert.equal(await manqueLeSiret((await sansSiret("Mairie de Rezé", { civilite: "public" })).factureId, jour), true, "pas exigé d'un client public");
+    assert.equal(await manqueLeSiret((await sansSiret("SARL Les Tilleuls", { civilite: null })).factureId, jour), true, "pas exigé d'une société sans civilité");
+    assert.equal(await manqueLeSiret((await sansSiret("Morel", { civilite: "mr" })).factureId, jour), false, "exigé d'un particulier");
+    assert.equal(await manqueLeSiret((await sansSiret("Jean Morel", { civilite: null })).factureId, jour), false, "exigé d'un nom de personne");
+    const weber = await sansSiret("Gartenbau Weber", { civilite: "entreprise", aLEtranger: true });
+    assert.equal(await manqueLeSiret(weber.factureId, jour), false, "exigé d'une entreprise à l'étranger");
+  });
+
+  await test("la facture d'acompte attend le même SIRET au 1er septembre 2027, et le porte une fois tapé", async () => {
+    const ctx = await contexte("exige-acompte");
+    await entreprisesRepo.mettreAJourEntreprise(ctx, { conditions: { acomptePourcent: "30" } });
+    const jour = new Date("2027-08-31T22:00:00Z"); // minuit à Paris
+    const parti = await devisParti(ctx, { nom: "Paysages Ribault", civilite: "entreprise", adresse: "18 avenue de la Gare, 33000 Bordeaux" });
+    const paiementId = await acompteNote(ctx, parti.chantierId);
+    const refusee = await faireLaFactureDAcompte(ctx, paiementId, jour);
+    assert.match(refusee.ok ? "elle est partie" : refusee.raison, /SIRET du client/);
+    await parLaFiche(ctx, parti.clientId, { siret: SIRET });
+    const faite = await faireLaFactureDAcompte(ctx, paiementId, jour);
+    assert.ok(faite.ok, faite.ok ? "" : faite.raison);
+    const [lue] = await withEntreprise(ctx.utilisateurId, ctx.entrepriseId, (tx) =>
+      tx.select({ id: facturesDAcompte.id }).from(facturesDAcompte).where(eq(facturesDAcompte.paiementId, paiementId))
+    );
+    assert.equal(await porteLeSiret((await pdfDeLaFactureDAcompte(ctx, lue!.id))!.pdf), true, "son papier ne porte pas le SIRET tapé");
   });
 
   await test("un SIRET tapé sous Mr ne s'écrit nulle part : ni par la fiche, ni par la création du chantier", async () => {
