@@ -66,6 +66,8 @@
 <blockquote>ce que je comprends pas, c'est que là, il y a marqué 3 règlements. Pourquoi il n'y en a que 2? Pourquoi, s'il y a marqué 3 règlements, en haut, tu laisses le montant total et tu listes les 3 règlements qu'il y a eu? Donc, s'il y a eu un règlement à 500 €, bah, tu mets 500 €. Si on a eu un à 100, tu mets 100. Si on a eu un à 44, tu mets 44. Et à côté, tu mets, du coup, le pourcentage de TVA. Je comprends pas pourquoi tu veux pas faire ça.</blockquote>
 <p>Puis, devant la variante C :</p>
 <blockquote>Ok mais maintenant il faut expliquer pq il y a deux tva sur un paiement  Et va vérifier que ça soit vraiment cette méthode là qu'il faut faire je te donne accès à tout les sites que tu veux regarde peux être aussi comment font les autres appli Pask si on fait un accompte a 20 et a la fin l'ensemble de la facture on régule ça peux être plus simple et plus compréhensible pour les utilisateurs</blockquote>
+<p>Puis, devant la variante D :</p>
+<blockquote>Une facture à deux taux je choisis la D Et pour les accompte je veux que tu fasse aussi la D  Met tout les montant en gras</blockquote>
 <h2 id="le-verdict">Le verdict</h2>
 <div class="tablewrap"><table><thead><tr>
 <th>Point</th>
@@ -113,6 +115,26 @@
 <td>voir ci-dessous ; dessinée dans la variante D</td>
 </tr>
 <tr>
+<td>une facture à deux taux : la D</td>
+<td><strong>son choix</strong></td>
+<td>la variante D de « Une facture à deux taux »</td>
+</tr>
+<tr>
+<td>la D aussi pour les acomptes</td>
+<td><strong>dessinée</strong> : l'acompte paie d'abord la part du devis au taux le plus haut</td>
+<td>variante D de « Les acomptes ». Pour qu'il y ait quelque chose à voir, l'acompte du cas est passé sur un devis à deux taux (720,00 € TTC à 20 %, 990,00 € à 10 %) : 513,00 € tout à 20 %, TVA 85,50 €, au lieu de 216,00 € à 20 % et 297,00 € à 10 % (TVA 63,00 €) au prorata (<code>poser-le-cas.mjs</code>, <code>lire-les-reglements.mjs</code>). Ce mois déclare <strong>22,50 € de plus</strong> ; la facture finale en déclarera autant de moins, puisque la TVA du chantier ne change pas</td>
+</tr>
+<tr>
+<td>tous les montants en gras</td>
+<td><strong>fait dans les deux D</strong></td>
+<td>chaque montant du tableau, détails compris (<code>enGras</code>, <code>composer.mjs</code>) ; les variantes écartées restent comme elles étaient (<code>CLAUDE.md</code> § 3 bis : elles racontent le chemin)</td>
+</tr>
+<tr>
+<td>la D pour tous les artisans</td>
+<td><strong>non : un réglage, la proportion restant le défaut</strong></td>
+<td><code>CLAUDE.md</code> § 3 : une règle qui dépend de la situation devient un réglage. Les autres logiciels et le guide de la facture électronique font la proportion ; la comptable d'un autre artisan l'attend. Dessiné dans « Mon entreprise », sous « Je reverse ma TVA aux impôts » (sujet « Le réglage »)</td>
+</tr>
+<tr>
 <td>une demande d'apparence se dessine d'abord</td>
 <td><strong>planche faite</strong></td>
 <td><code>CLAUDE.md</code> § 3 bis ; <code>appli/soignee/tva-acomptes-a-part.html</code>, en tête de <code>appli/essais.html</code></td>
@@ -124,7 +146,7 @@
 </tr>
 </tbody></table></div>
 <h2 id="ce-que-la-planche-montre">Ce que la planche montre</h2>
-<p>Posée sur la vraie page « TVA collectée » de décembre, figée sur la base de démonstration (<code>appli/scripts/tva-acomptes-a-part/</code>) : le cas de sa capture (trois factures réglées en sept fois, <code>../tva-collectee-par-facture/poser-le-cas.mjs</code>, rejoué tel quel) et un acompte de 540 € reçu le 10 décembre sur un devis parti. Les noms et les montants sont inventés ; les règlements écrits dans B et C, et leur TVA, sont lus par le relevé de l'appli (<code>lire-les-reglements.mjs</code>, <code>reglements.json</code>).</p>
+<p>Posée sur la vraie page « TVA collectée » de décembre, figée sur la base de démonstration (<code>appli/scripts/tva-acomptes-a-part/</code>) : le cas de sa capture (trois factures réglées en sept fois, <code>../tva-collectee-par-facture/poser-le-cas.mjs</code>, rejoué tel quel) et un acompte de 513 € reçu le 10 décembre sur un devis parti à deux taux (720,00 € TTC à 20 %, 990,00 € à 10 %). Les noms et les montants sont inventés ; les règlements écrits dans B et C, et leur TVA, sont lus par le relevé de l'appli (<code>lire-les-reglements.mjs</code>, <code>reglements.json</code>).</p>
 <div class="tablewrap"><table><thead><tr>
 <th>Choix</th>
 <th>État</th>
@@ -139,6 +161,11 @@
 <td></td>
 <td><strong>À part</strong></td>
 <td>un intertitre « Factures » sur les factures, et sous elles « Acomptes reçus » avec l'acompte ; « Acompte » monte dans l'intertitre, la ligne garde « Devis 2026-000005 »</td>
+</tr>
+<tr>
+<td></td>
+<td><strong>D</strong>, sa méthode, acompte compris</td>
+<td>à part, les factures en D, et l'acompte de 513,00 € tout à 20 % (TVA 85,50 €). Le toucher ouvre « Il va à la part à 20 % du devis (720,00 €), payée en premier. La facture finale le reprendra à 20 %. » « Par taux » et le total suivent : TVA du mois 338,80 € au lieu de 316,30 €, à 20 % 1 697,00 € (TVA 282,83 €), à 10 % 275,00 € (TVA 25,00 €). Tous les montants en gras</td>
 </tr>
 <tr>
 <td>Une facture à deux taux (acomptes à part dans les trois)</td>
@@ -157,8 +184,8 @@
 </tr>
 <tr>
 <td></td>
-<td><strong>D</strong>, sa méthode</td>
-<td>les mêmes règlements, payant d'abord la part à 20 % de la facture (480,00 €), puis la suivante : 529,35 € donne 480,00 € à 20 % et 49,35 € à 5,5 % (TVA 82,57 €), puis 500,00 € et 44,65 € tout à 5,5 % (26,07 € et 2,33 €). Calculé pour la planche (<code>lire-les-reglements.mjs</code>, <code>dAbord</code>) : l'appli ne le fait pas. La TVA de la facture, celle de chaque taux et le total du mois sont les mêmes qu'en C</td>
+<td><strong>D</strong>, son choix</td>
+<td>tous les montants en gras ; les mêmes règlements, payant d'abord la part à 20 % de la facture (480,00 €), puis la suivante : 529,35 € donne 480,00 € à 20 % et 49,35 € à 5,5 % (TVA 82,57 €), puis 500,00 € et 44,65 € tout à 5,5 % (26,07 € et 2,33 €). Calculé pour la planche (<code>lire-les-reglements.mjs</code>, <code>dAbord</code>) : l'appli ne le fait pas. La TVA de la facture, celle de chaque taux et le total du mois sont les mêmes qu'en C</td>
 </tr>
 <tr>
 <td></td>
@@ -166,7 +193,8 @@
 <td>la ligne porte le total (1 074,00 €, TVA 110,97 €), puis une rangée par règlement : son jour, son montant, ses taux (« 20 % et 5,5 % » sur une facture à deux taux, « 20 % » sur une facture à un taux), sa TVA lue dans le relevé. La planche refuse de se composer si la TVA des règlements ne retombe pas sur celle de la facture</td>
 </tr>
 </tbody></table></div>
-<p>Le total (2 593,00 €, TVA 343,30 €) et « Par taux » ne bougent pas d'un centime dans les sept états.</p>
+<p>| Le réglage | Mon entreprise | sous « Je reverse ma TVA aux impôts », sur son modèle : « Un acompte ou un règlement paie », puis « Chaque taux, à proportion » (un peu de chaque taux de la facture) ou « D'abord le taux le plus haut » (la part à 20 % d'abord, puis la suivante), cochée. Dessous : « Les règlements déjà reçus gardent leur TVA. Votre comptable valide ce choix. » Toucher une ligne la coche |</p>
+<p>Le total (2 566,00 €, TVA 316,30 €) et « Par taux » ne bougent pas d'un centime dans les huit états du relevé, sauf la D des acomptes, qui déplace 22,50 € de TVA vers ce mois.</p>
 <h2 id="la-méthode-vérifiée-27-décembre-2026">La méthode, vérifiée (27 décembre 2026)</h2>
 <div class="tablewrap"><table><thead><tr>
 <th>Source</th>
@@ -227,13 +255,23 @@
 <li>elle ne met jamais la TVA en retard : à chaque date, la TVA déclarée est au moins celle du prorata (le taux le plus haut passe en premier).</li>
 </ul>
 <p>Ce qu'elle coûte : un client qui attend 5,5 % lit 20 % sur sa facture d'acompte ; un client professionnel déduit plus tôt ; la comptable voit une autre ventilation que celle du marché. Elle ne fait pas disparaître les deux taux : le règlement qui passe d'une part à l'autre en garde deux.</p>
-<h2 id="ce-que-je-recommande--à-part-c-et-d-posée-à-sa-comptable">Ce que je recommande : à part, C, et D posée à sa comptable</h2>
+<h2 id="ce-que-je-recommandais-avant-son-choix--à-part-c-et-d-posée-à-sa-comptable">Ce que je recommandais avant son choix : à part, C, et D posée à sa comptable</h2>
+<p>Il a choisi la D le 27 décembre, pour les factures et pour les acomptes.</p>
 <ul>
 <li><strong>À part</strong> : c'est sa demande, et le mot « Acomptes reçus » est celui du dossier comptable ; sa comptable retrouve la même rubrique.</li>
 <li><strong>C</strong> (révisé après sa question du 27 décembre ; je recommandais A) : il pense en règlements, et C les montre tels qu'il les a reçus, chacun avec sa TVA, qu'il retrouve sur sa banque ; le total en tête en est la somme. La limite : sur une facture à deux taux, la TVA d'un règlement mêle ses deux taux, et ne se refait pas de tête ; la part de chaque taux, celle de la déclaration, reste dans « Par taux ». A dit cette part facture par facture ; B met deux séries de chiffres côte à côte. Confiance : 70 %.</li>
 <li><strong>D</strong> : seulement si sa comptable l'accepte (la question 15 de <code>appli/soignee/questions-au-comptable.html</code> porte déjà « tout au taux le plus haut » ; sa variante exacte, dans la limite de la part et reprise au solde, y irait sur son accord). Elle deviendrait alors un réglage, le prorata restant le défaut (<code>CLAUDE.md</code> § 3 : une règle qui dépend de la situation devient un réglage).</li>
 </ul>
 <h2 id="ce-que-le-code-devra-trancher-le-lot-suivant-sur-son-choix">Ce que le code devra trancher (le lot suivant, sur son choix)</h2>
+<p><strong>Pour la D :</strong></p>
+<ul>
+<li><strong>Une règle pure, une seule</strong> : un règlement ou un acompte se partage contre ce qui reste dû à chaque taux de la pièce, le taux le plus haut d'abord ; la dernière part d'un taux en ramène exactement la TVA. La proportion devient l'autre branche de la même règle (<code>partsDeLAcompte</code> et <code>partsDesReglements</code>, <code>src/lib/exigibilite-tva.ts</code>), jamais une seconde fonction à côté.</li>
+<li><strong>Le réglage, avec sa date</strong> : « les règlements déjà reçus gardent leur TVA ». Un mois déjà déclaré ou rangé dans un dossier arrêté ne se réécrit pas (<code>arretQuiRange</code>). Un acompte garde ses parts figées le jour reçu ; un règlement reçu avant le changement garde la méthode d'alors. Une colonne d'entreprise, nullable, en deux temps (<code>.claude/rules/deployment-safety.md</code>).</li>
+<li><strong>La facture d'acompte nomme sa part</strong> (rescrit BOI-RES-TVA-000213 : la désignation des travaux payés) : « part à 20 % du devis » sur ses lignes (<code>src/lib/facture-d-acompte.ts</code>), et la facture finale la reprend à ce taux.</li>
+<li><strong>Le relevé, le FEC, le dossier comptable et l'Excel</strong> lisent les mêmes parts (<code>dossier-du-comptable.ts:223</code>, <code>paiements-facture.ts:622</code>) : rien à refaire à côté, une suite base le prouve.</li>
+<li><strong>Les montants en gras</strong> dans <code>TableauCalculette</code>, pour les deux pages qui le montent.</li>
+</ul>
+<p><strong>Pour l'affichage :</strong></p>
 <ul>
 <li><strong>Le classement est une règle</strong> : un acompte est une pièce dont le motif est « acompte » (<code>regrouperParPiece</code>, <code>src/lib/tva-par-taux.ts:148</code>) ; le bloc se tire de ce motif, jamais du libellé.</li>
 <li><strong>Une seule pièce pour les deux pages</strong> (<code>TableauCalculette</code>) : la TVA déductible n'a pas d'acompte ; ses intertitres ne doivent pas y apparaître.</li>
@@ -243,11 +281,12 @@
 <li>Les suites qui lisent les rangées (<code>scripts/test-tva-collectee-par-facture-e2e.ts</code>, <code>[data-atlas="ligne-calculette"]</code>) suivront la règle, pas le libellé (<code>CLAUDE.md</code> § 5 bis).</li>
 </ul>
 <h2 id="ce-que-la-correction-a-supprimé">Ce que la correction a supprimé</h2>
-<p>Rien : c'est une planche, aucun code ne change. Le calcul que sa demande voulait modifier reste, parce que la loi le veut ainsi.</p>
+<p>Rien : c'est une planche, aucun code ne change. Le calcul que sa demande voulait modifier reste, parce que la loi le veut ainsi. Dans la planche, le cas de l'acompte a changé (un devis à deux taux au lieu d'un), pour que la D des acomptes ait quelque chose à montrer ; le calcul « d'abord le taux le plus haut » de <code>lire-les-reglements.mjs</code> est devenu une fonction, servie aux factures et aux acomptes.</p>
 <h2 id="les-contrôles">Les contrôles</h2>
 <ul>
 <li><code>npm run niveau</code> : niveau 1 (planche, documents).</li>
-<li>Parcours à 390 px (<code>scripts/planche-figee/parcourir.mjs</code>) : 7 états et le détail d'un règlement ouvert dans C et D, largeur 390, gestes sans mot ni réponse : 0, erreurs : aucune ; chaque état photographié en entier.</li>
+<li>Parcours à 390 px (<code>scripts/planche-figee/parcourir.mjs</code>) : 9 états, le détail d'un règlement ouvert dans C et D, celui de l'acompte dans sa D, les deux lignes du réglage touchées, largeur 390, gestes sans mot ni réponse : 0, erreurs : aucune ; la D des acomptes, la D des factures et le réglage photographiés en entier et regardés.</li>
+<li>La planche refuse de se composer si la TVA des règlements ne retombe pas sur celle de la facture, si « Par taux » n'a pas la rangée d'un taux déplacé, ou si la D changeait ce qui est encaissé.</li>
 <li><code>npm run verifier:memoire</code>, <code>scripts/test-todo-sans-titre-menteur.ts</code>, le garde des tirets sur les lignes ajoutées : voir la livraison.</li>
 </ul>
 <h2 id="ce-qui-reste-ouvert-et-qui-le-tranche">Ce qui reste ouvert, et qui le tranche</h2>
@@ -256,16 +295,16 @@
 <th>Qui</th>
 </tr></thead><tbody>
 <tr>
-<td>les acomptes : aujourd'hui ou à part</td>
-<td>lui</td>
+<td>les acomptes : la D est posée sur « À part »</td>
+<td>lui, s'il les veut mêlés aux factures</td>
 </tr>
 <tr>
-<td>une facture à deux taux : aujourd'hui, A, B, C ou D</td>
-<td>lui</td>
+<td>le réglage, ses mots et sa place</td>
+<td>lui, sur la planche ; puis le code</td>
 </tr>
 <tr>
 <td>sa méthode D, l'acompte d'abord au taux le plus haut</td>
-<td>sa comptable, par la question 15</td>
+<td>sa comptable, par la question 15, avant qu'il coche le réglage</td>
 </tr>
 <tr>
 <td>la part d'un acompte à chaque taux (prorata ou un seul taux)</td>
