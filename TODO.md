@@ -59,12 +59,13 @@ Trié le 26 décembre 2026 (`docs/lot-tri-du-todo.md`) : 410 entrées en sont so
 - À lui : valider la planche finie (le code attend, sa consigne du 27 décembre) ; les colonnes que l'appli n'a pas (Remise, Référence, Code) gardées vides ou retirées d'office.
 - Puis deux lots de code : la forme Cause (la lecture rend toutes les phrases, plusieurs textes posés, la phrase posée n'est plus recopiée dans les notes, pas de fond quand la photo n'en a pas), puis le tableau en cases (la lecture rend les colonnes, une règle pure les range, la référence sur la ligne, la case TVA par taux, le réglage de la forme et des mesures, une seconde mise en page dans `src/server/pdf/document-commun.ts`).
 
-## ⏳ TVA COLLECTÉE : UNE LIGNE PAR FACTURE, LA FACTURE OUVERTE SURLIGNÉE (26 décembre 2026) : SUR `main`, BATTERIE COMMUNE ; L'ACOMPTE À LUI, AVEC SA COMPTABLE
+## ⏳ TVA COLLECTÉE : UNE LIGNE PAR FACTURE, LA FACTURE OUVERTE SURLIGNÉE (26 décembre 2026) : SUR `main`, BATTERIE COMMUNE ; L'ACOMPTE À LUI, AVEC SA COMPTABLE ; LES ACOMPTES À PART EN PLANCHE
 
 - Sa planche : `appli/soignee/tva-collectee-par-facture.html`, la A (« Ok pour la A »). Le détail du code : `docs/lot-tva-collectee-par-facture.md` ; celui de la planche : `docs/lot-planche-tva-collectee-par-facture.md`.
 - ~~À lui : A ou B ; le surlignage ; la liste par règlement de Ma TVA.~~ Fait : la A, le surlignage tel que dessiné, et la liste « Vos factures » de Ma TVA passée par facture, comme la planche l'annonçait.
 - ~~Niveau 3 : `npm run verifier:avant-livraison` sur son « oui », puis `main`.~~ Fait : batterie commune avec la sauvegarde sans audio (27 décembre 2026), `docs/lot-tva-collectee-par-facture.md`, « Les contrôles ».
 - À lui, avec sa comptable (la question 15 de `appli/soignee/questions-au-comptable.html`, ajoutée le 27 décembre 2026) : un acompte sur une facture à plusieurs taux reste réparti au prorata (`partsDesReglements`, `src/lib/exigibilite-tva.ts`) ; s'il paie une partie précise des travaux, il faudrait un réglage par devis.
+- À lui (27 décembre 2026) : la planche `appli/soignee/tva-acomptes-a-part.html` ; « Les acomptes » (aujourd'hui ou à part) et « Une facture à deux taux » (aujourd'hui, A ou B). Le calcul ne bouge pas : la TVA d'un acompte est due le mois où il est reçu. Le détail : `docs/lot-planche-tva-acomptes-a-part.md`.
 
 ## ⏳ DU, AU : UN SEUL CALENDRIER, PLUSIEURS PÉRIODES D'UN COUP (25 décembre 2026) : SUR `main`, BATTERIE COMMUNE ; À LUI DE DIRE POUR LA SUITE
 
