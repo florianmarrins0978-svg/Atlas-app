@@ -12,6 +12,13 @@
 // et ses trois lignes. Les papiers sortent du vrai moteur
 // (`composerFactureDAcomptePdf`, `composerFacturePdf`) ; leurs parts de TVA, de
 // la vraie règle (`partsDeLAcompte`, `categoriesDeLaFacture`).
+//
+// Les écrans « faite » sont vrais aussi : la facture d'acompte s'écrit en base
+// comme `faireLaFactureDAcompte` l'écrit (numéro de la suite des factures,
+// papier, ligne), sauf le refus qu'elle oppose à un particulier sans devis,
+// précisément ce que la planche propose de lever. Sa colonne `devis_numero`
+// n'admet pas l'absence : elle reçoit `SANS_DEVIS`, que le composeur remplace
+// sur la page par ce que le lot de code y écrira.
 // Usage :
 //   ATLAS_ADRESSE=http://localhost:3000 DATABASE_URL=… DATABASE_ADMIN_URL=… npx tsx appli/scripts/facture-d-acompte-pour-tous/figer.mts <dossier>
 import { writeFileSync, mkdirSync } from "node:fs";
@@ -27,11 +34,16 @@ import {
   majLigneDeFacture,
 } from "../../../src/server/repositories/factures";
 import { poserReglementRecu } from "../../../src/server/repositories/paiements-facture";
+import { attribuerNumero } from "../../../src/server/repositories/factures";
+import { enregistrerObjet } from "../../../src/server/storage";
+import { withEntreprise } from "../../../src/server/db/with-entreprise";
+import { facturesDAcompte } from "../../../src/server/db/schema";
 import { composerFactureDAcomptePdf, composerFacturePdf, type FacturePdfData } from "../../../src/server/pdf/facture-pdf";
 import { partsDeLAcompte } from "../../../src/lib/exigibilite-tva";
 import { categoriesDeLaFacture } from "../../../src/lib/tva-par-taux";
-import { totauxDeLaFactureDAcompte, noteDeLaFactureDAcompte } from "../../../src/lib/facture-d-acompte";
-import { tauxLisible } from "../../../src/lib/reduction-devis";
+import { totauxDeLaFactureDAcompte, noteDeLaFactureDAcompte, lignesDeLaFactureDAcompte } from "../../../src/lib/facture-d-acompte";
+import { totauxAvecReduction } from "../../../src/lib/reduction-devis";
+import { ecrireNumero } from "../../../src/lib/numero-documents";
 import { jourIso } from "../../../src/lib/jour";
 import { pool } from "../../../src/server/db/client";
 import { Client } from "pg";
@@ -55,7 +67,14 @@ const ctx = { utilisateurId, entrepriseId: entreprise.id };
 await entreprisesRepo.mettreAJourEntreprise(ctx, { regimeTva: "assujettie" });
 
 const ADRESSE = "8 allée des Tilleuls, 44300 Nantes";
-const client = await creerClient(ctx, { nom: "Claire Durand", civilite: "mme", adresse: ADRESSE });
+// Son téléphone et son e-mail : sans eux, l'envoi serait grisé sur chaque écran.
+const client = await creerClient(ctx, {
+  nom: "Claire Durand",
+  civilite: "mme",
+  adresse: ADRESSE,
+  telephone: "06 00 00 00 01",
+  email: "claire.durand@exemple.test",
+});
 const chantier = await creerChantier(ctx, { nom: "Haie de photinias", clientId: client.id, adresseChantier: ADRESSE });
 
 // « Créer une facture » : la facture naît sans devis, puis ses lignes.
@@ -85,22 +104,26 @@ if (!finale) throw new Error("La facture a disparu.");
 const f = finale.facture;
 console.log(`Facture ${f.numeroCommercial} : ${f.totalHt} HT, ${f.totalTtc} TTC, ${finale.lignes.length} lignes`);
 
-// ─── Les papiers ────────────────────────────────────────────────────────────
+if (!f.numeroCommercial) throw new Error("La facture en brouillon n'a pas de numéro.");
+const numeroFacture = f.numeroCommercial;
+
+// ─── Les parts de l'acompte ─────────────────────────────────────────────────
 const MONTANT = "700.00";
-const AUJOURDHUI = jourIso(new Date());
-// La suivante de la suite de ses factures : le brouillon a pris la première.
-const NUMERO_ACOMPTE = "F2026-000002";
-const DEVIS = "D-2026-012";
+const MAINTENANT = new Date();
+const AUJOURDHUI = jourIso(MAINTENANT);
+// Le devis du papier « avec un devis » : un numéro écrit comme l'appli écrit
+// ceux des devis, au format par défaut.
+const DEVIS = ecrireNumero(null, "devis", { annee: MAINTENANT.getFullYear(), mois: MAINTENANT.getMonth() + 1, numero: 12 });
+const SANS_DEVIS = "SANS_DEVIS";
 const parTaux = categoriesDeLaFacture(
   finale.lignes.map((l) => ({ montant: l.montant, tauxTva: l.tauxTva })),
   f.tauxTva,
   f.reductionPourcent ?? null
 );
-// Les totaux de la facture se relisent de ses lignes : le brouillon tient les
-// siens à jour quand l'écran les écrit, pas quand un script pose une ligne.
-const totalHt = parTaux.reduce((s, c) => s + Number(c.ht), 0).toFixed(2);
-const totalTva = parTaux.reduce((s, c) => s + Number(c.tva), 0).toFixed(2);
-const totalTtc = (Number(totalHt) + Number(totalTva)).toFixed(2);
+// Les totaux de la facture se relisent de ses lignes, par le calcul de l'appli
+// (`totauxAvecReduction`, `factures.ts:1762`) : le brouillon tient les siens à
+// jour quand l'écran les écrit, pas quand un script pose une ligne.
+const { totalHt, totalTva, totalTtc } = totauxAvecReduction(finale.lignes, f.tauxTva, f.reductionPourcent ?? null);
 console.log(`Relue de ses lignes : ${totalHt} HT, ${totalTva} TVA, ${totalTtc} TTC`);
 const parts = partsDeLAcompte(MONTANT, { totalTtc, parTaux });
 if (!parts) throw new Error("Les parts de l'acompte ne se calculent pas sur la facture.");
@@ -136,36 +159,30 @@ async function enImage(pdf: Uint8Array, nom: string) {
   execFileSync("pdftoppm", ["-png", "-r", "110", "-f", "1", "-l", "1", "-singlefile", `${S}/${nom}.pdf`, `${S}/${nom}`]);
 }
 
-// La facture d'acompte : le vrai moteur, la ligne telle que la planche la
-// propose quand le chantier n'a pas de devis, puis avec un devis.
-const lignesAcompte = (objet: string) =>
-  parts.map((p) => ({
-    libelle: parts.length > 1 ? `${objet}, TVA ${tauxLisible(p.taux)} %` : objet,
-    quantite: "1",
-    prixUnitaire: p.ht,
-    montant: p.ht,
-    tauxTva: p.taux,
-  }));
-const acompte = (objet: string, numeroDevis: string | null): FacturePdfData & { noteDeLAcompte: string } => ({
+// La facture d'acompte : le vrai moteur et ses vraies lignes. Sans devis, la
+// seule chose qui change est ce que la ligne nomme : les travaux.
+const lignesAcompte = (devis: string | null) =>
+  lignesDeLaFactureDAcompte(devis ?? SANS_DEVIS, parts).map((l) =>
+    devis ? l : { ...l, libelle: l.libelle.replace(`Acompte sur le devis n° ${SANS_DEVIS}`, `Acompte sur les travaux : ${chantier.nom}`) }
+  );
+const acompte = (numero: string, devis: string | null): FacturePdfData & { noteDeLAcompte: string } => ({
   ...commun,
-  numeroCommercial: NUMERO_ACOMPTE,
+  numeroCommercial: numero,
   dateEmission: AUJOURDHUI,
-  numeroDevis,
+  numeroDevis: devis,
   tauxTva: parts[0]!.taux,
   totalHt: totaux.ht,
   totalTva: totaux.tva,
   totalTtc: totaux.ttc,
-  lignes: lignesAcompte(objet),
+  lignes: lignesAcompte(devis),
   reglements: [recu(MONTANT, null)],
   noteDeLAcompte: noteDeLaFactureDAcompte({ moyen: "cheque", date: AUJOURDHUI }),
 });
-await enImage((await composerFactureDAcomptePdf(acompte(`Acompte sur les travaux : ${chantier.nom}`, null))).pdf, "papier-sans-devis");
-await enImage((await composerFactureDAcomptePdf(acompte(`Acompte sur le devis n° ${DEVIS}`, DEVIS))).pdf, "papier-avec-devis");
 
 // La facture des travaux, à la fin : l'acompte déduit, nommé par sa facture.
-const travaux: FacturePdfData = {
+const travaux = (numeroAcompte: string): FacturePdfData => ({
   ...commun,
-  numeroCommercial: f.numeroCommercial ?? "F-2026-004",
+  numeroCommercial: numeroFacture,
   dateEmission: AUJOURDHUI,
   numeroDevis: null,
   tauxTva: f.tauxTva,
@@ -180,11 +197,11 @@ const travaux: FacturePdfData = {
     tauxTva: l.tauxTva,
     unite: l.unite,
   })),
-  reglements: [recu(MONTANT, NUMERO_ACOMPTE)],
-};
-await enImage((await composerFacturePdf(travaux)).pdf, "papier-travaux");
+  reglements: [recu(MONTANT, numeroAcompte)],
+});
 
 // ─── Les écrans : sa facture en brouillon ───────────────────────────────────
+let numeroAcompte = "";
 const nav = await lancer();
 try {
   const contexte = await nav.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
@@ -199,7 +216,7 @@ try {
   const FACTURE = `${BASE}/chantiers/${chantier.id}/facture`;
   // « Remplir la facture » : la page où il compose, « Règlement reçu » compris.
   const REMPLIR = `${FACTURE}/travaux-supplementaires`;
-  const aller = async (adresse: string) => {
+  const aller = async (adresse: string, attendre = '[data-atlas="reglements-recus"]') => {
     await page.goto(adresse, { waitUntil: "networkidle", timeout: 180_000 });
     // Un compte neuf accepte d'abord les conditions, puis revient où il allait.
     for (let essai = 0; essai < 3 && /documents-legaux|bienvenue/.test(page.url()); essai++) {
@@ -210,7 +227,7 @@ try {
       await page.waitForTimeout(800);
       await page.goto(adresse, { waitUntil: "networkidle", timeout: 180_000 });
     }
-    await page.locator('[data-atlas="reglements-recus"]').first().waitFor({ timeout: 60_000 });
+    await page.locator(attendre).first().waitFor({ timeout: 60_000 });
     await page.waitForTimeout(800);
   };
   const figer = async (nom: string, pleinePage = true) => {
@@ -233,18 +250,64 @@ try {
   await page.waitForTimeout(900);
   await figer("feuille", false);
 
-  // 3. Ses 700 € notés, par chèque : ce que les deux écrans montrent aujourd'hui.
+  // 3. Ses 700 € notés, par chèque : ce que « Remplir la facture » montre aujourd'hui.
   const pose = await poserReglementRecu(ctx, factureId, { date: AUJOURDHUI, montant: MONTANT, moyen: "cheque", numero: null });
   if (!pose.ok) throw new Error(`Le règlement de ${MONTANT} ne se pose pas : ${pose.raison}`);
   await aller(REMPLIR);
   await page.locator('[data-atlas="reglement-recu"]').first().waitFor({ timeout: 30_000 });
   await figer("remplir-note");
+
+  // 4. Sa facture d'acompte faite, comme `faireLaFactureDAcompte` la fait :
+  //    son numéro dans la suite des factures, son papier, sa ligne.
+  const reglement = pose.reglements.find((r) => r.montant === MONTANT);
+  if (!reglement) throw new Error("Le règlement posé ne se relit pas.");
+  const faite = await withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
+    const numero = await attribuerNumero(tx, ctx.entrepriseId, "facture", MAINTENANT);
+    const { pdf } = await composerFactureDAcomptePdf(acompte(numero, null));
+    const objet = await enregistrerObjet(`chantiers/${chantier.id}/factures-d-acompte`, Buffer.from(pdf), ".pdf");
+    const [cree] = await tx
+      .insert(facturesDAcompte)
+      .values({
+        entrepriseId: ctx.entrepriseId,
+        paiementId: reglement.id,
+        numero,
+        dateEmission: AUJOURDHUI,
+        devisNumero: SANS_DEVIS,
+        clientNom: "Claire Durand",
+        entrepriseNom: "Atelier Démo",
+        parts,
+        totalHt: totaux.ht,
+        totalTva: totaux.tva,
+        totalTtc: totaux.ttc,
+        pdfStorageKey: objet.storageKey,
+        pdfChecksum: objet.checksum,
+        createdBy: ctx.utilisateurId,
+      })
+      .returning({ id: facturesDAcompte.id, numero: facturesDAcompte.numero });
+    return { ...cree!, pdf };
+  });
+  numeroAcompte = faite.numero;
+  await enImage(faite.pdf, "papier-sans-devis");
+  await enImage((await composerFactureDAcomptePdf(acompte(faite.numero, DEVIS))).pdf, "papier-avec-devis");
+  await enImage((await composerFacturePdf(travaux(faite.numero))).pdf, "papier-travaux");
+
+  await aller(REMPLIR);
+  await page.locator('[data-atlas="facture-d-acompte-du-reglement"]').first().waitFor({ timeout: 30_000 });
+  await figer("remplir-faite");
   await aller(FACTURE);
-  await page.locator('[data-atlas="reglement-recu"]').first().waitFor({ timeout: 30_000 });
-  await figer("note");
+  await page.locator('[data-atlas="facture-d-acompte-du-reglement"]').first().waitFor({ timeout: 30_000 });
+  await figer("facture-faite");
+  // Sur `localhost`, l'envoi refuse de partir (`adresse-du-client.ts:99`) : la
+  // page se fige comme sur son téléphone, servie par une adresse publique.
+  await page.setExtraHTTPHeaders({ "x-forwarded-host": "app.cause.test" });
+  await aller(`${FACTURE}/acompte/${faite.id}`, '[data-atlas="facture-d-acompte-faite"]');
+  await figer("acompte");
 } finally {
   await nav.close();
 }
 await pool.end();
-writeFileSync(`${S}/donnees.json`, JSON.stringify({ numeroFacture: f.numeroCommercial, totalTtc, parts, totaux, numeroAcompte: NUMERO_ACOMPTE, montant: MONTANT }));
+writeFileSync(
+  `${S}/donnees.json`,
+  JSON.stringify({ numeroFacture, totalTtc, parts, totaux, numeroAcompte, montant: MONTANT, sansDevis: SANS_DEVIS, chantier: chantier.nom })
+);
 console.log(`Figé : ${S} (${email})`);

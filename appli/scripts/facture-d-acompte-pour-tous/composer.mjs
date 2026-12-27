@@ -4,13 +4,14 @@
 //
 // Sa demande du 27 décembre 2026, devant sa facture en brouillon : *« quand
 // j'arrive sur cette page-là, je puisse cliquer sur faire une facture
-// d'acompte »*. Son idée de retirer les lignes pas encore faites a été écartée
-// avec lui le même jour (une seule facture par chantier, figée une fois partie :
-// `docs/lot-planche-facture-d-acompte-pour-tous.md`) ; il a choisi « l'argent
-// reçu, sans toucher aux lignes ». Seul s'ajoute le changement (`CLAUDE.md`
-// §3 bis) :
+// d'acompte »*. Son idée de retirer les lignes pas encore faites n'est pas
+// dessinée : un chantier n'a qu'une facture, figée une fois partie
+// (`docs/lot-planche-facture-d-acompte-pour-tous.md`) ; la facture d'acompte
+// couvre l'argent reçu sans toucher aux lignes. Seul s'ajoute le changement
+// (`CLAUDE.md` §3 bis) :
 //   1. sur sa facture : A, « Facture d'acompte » sous « Règlements reçus » ;
 //      B, la feuille de « Règlement reçu » qui demande le montant et la fait ;
+//      puis la vraie page de la facture d'acompte faite, où elle s'envoie ;
 //   2. le papier, pour une facture faite sans devis, puis avec un devis ;
 //   3. la facture des travaux, à la fin : l'acompte déduit.
 // Usage :
@@ -23,8 +24,10 @@ const lire = (nom) => JSON.parse(readFileSync(`${S}/${nom}.json`, "utf8"));
 const facture = lire("facture");
 const remplir = lire("remplir");
 const feuille = lire("feuille");
-const note = lire("note");
 const remplirNote = lire("remplir-note");
+const factureFaite = lire("facture-faite");
+const remplirFaite = lire("remplir-faite");
+const pageAcompte = lire("acompte");
 const donnees = lire("donnees");
 const image = (f) => `data:image/png;base64,${readFileSync(`${S}/${f}.png`).toString("base64")}`;
 const euros = (n) => Number(n).toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).replace(/\u202f/g, "\u00a0") + "\u00a0€";
@@ -51,14 +54,14 @@ const SUJETS = [
       {
         va: "a",
         mot: "A",
-        dit: "A, votre idée : « Facture d’acompte » sur la facture. Le montant, puis le moyen : l’acompte est noté et sa facture faite. Les lignes ne bougent pas.",
-        sous: ["a-feuille", "a-faite", "a-papier"],
+        dit: "A, votre bouton : « Facture d’acompte » sur la facture, le montant, le moyen. Les lignes restent toutes : une facture partie ne se change plus, la facture d’acompte couvre l’argent reçu.",
+        sous: ["a-feuille", "a-faite", "a-page", "a-papier"],
       },
       {
         va: "b",
         mot: "B",
         dit: "B : rien de neuf sur la facture. Dans « Remplir la facture », « Règlement reçu » demande le montant et fait la facture d’acompte.",
-        sous: ["b-remplir", "b-feuille", "b-faite", "b-papier"],
+        sous: ["b-remplir", "b-feuille", "b-faite", "b-page", "b-papier"],
       },
     ],
   },
@@ -95,12 +98,14 @@ const etats = [
   { nom: "auj-note", etape: "auj", corps: remplirNote },
   { nom: "a", etape: "auj", corps: facture },
   { nom: "a-feuille", etape: "auj", corps: facture },
-  { nom: "a-faite", etape: "auj", corps: note },
+  { nom: "a-faite", etape: "auj", corps: factureFaite },
+  { nom: "a-page", etape: "auj", corps: pageAcompte },
   { nom: "a-papier", etape: "auj", corps: papier("papier-sans-devis", legendeAcompte) },
   { nom: "b", etape: "auj", corps: facture },
   { nom: "b-remplir", etape: "auj", corps: remplir },
   { nom: "b-feuille", etape: "auj", corps: feuille },
-  { nom: "b-faite", etape: "auj", corps: remplirNote },
+  { nom: "b-faite", etape: "auj", corps: remplirFaite },
+  { nom: "b-page", etape: "auj", corps: pageAcompte },
   { nom: "b-papier", etape: "auj", corps: papier("papier-sans-devis", legendeAcompte) },
   { nom: "papier-sans", etape: "papier-sans", corps: papier("papier-sans-devis", legendeAcompte) },
   { nom: "papier-avec", etape: "papier-sans", corps: papier("papier-avec-devis", legendeAcompte) },
@@ -127,7 +132,13 @@ await composer({
   surtitre: "Sur la facture",
   sujets: SUJETS,
   etats,
-  donnees: { numero: donnees.numeroAcompte, montant: euros(donnees.montant), total: euros(donnees.totalTtc) },
+  donnees: {
+    numero: donnees.numeroAcompte,
+    montant: euros(donnees.montant),
+    total: euros(donnees.totalTtc),
+    sansDevis: donnees.sansDevis,
+    chantier: donnees.chantier,
+  },
   retouches: (etat, d) => {
     const html = (h) => {
       const t = document.createElement("template");
@@ -159,7 +170,7 @@ await composer({
       ["b-faite", "b"],
     ])
       retour(nom, cible);
-    for (const nom of ["auj", "a", "b"]) dit(un(etat(nom), 'a[aria-label="Retour"]'), "Dans l’appli : retour au chantier.");
+    for (const nom of ["auj", "a", "b"]) dit(un(etat(nom), 'a[aria-label="Retour"]'), "Dans l’appli : revient à l’écran d’avant.");
     for (const [nom, cible] of [["auj-remplir", "auj"], ["auj-note", "auj"], ["b-remplir", "b"], ["b-faite", "b"]])
       va(un(etat(nom), '[data-atlas="revenir-a-la-facture"]'), cible);
 
@@ -229,20 +240,22 @@ await composer({
     fermer(etat("b-feuille"), "b-remplir");
     va(un(etat("b-faite"), '[data-atlas="poser-reglement"]'), "b-feuille");
 
-    // ── Faite : son numéro sous l'acompte, comme l'écran l'écrit déjà pour
-    //    un client professionnel (`facture-d-acompte-du-reglement`). ─────────
-    for (const [nom, cible] of [["a-faite", "a-papier"], ["b-faite", "b-papier"]]) {
-      const lien = html(`<a href="#" data-atlas="facture-d-acompte-du-reglement" style="display:block;font-size:12px;text-decoration:underline;text-underline-offset:2px;color:var(--atlas-ink, #1c1c1a)">facture <span class="whitespace-nowrap">${d.numero}</span></a>`);
-      va(lien, cible);
-      un(etat(nom), '[data-atlas="nom-acompte"]').after(lien);
-    }
-
-    // ── L'envoi est grisé sur l'écran figé : la fiche d'essai n'a ni e-mail
-    // ni téléphone. Grisé, il ne répondrait pas au doigt (`CLAUDE.md` §3 bis).
-    for (const b of document.querySelectorAll('[data-planche] button[disabled], [data-planche] button[aria-disabled="true"]')) {
-      b.removeAttribute("disabled");
-      b.removeAttribute("aria-disabled");
-      b.dataset.dit = "Dans l’appli : grisé tant que la fiche de Mme Durand n’a ni e-mail ni téléphone.";
+    // ── Faite : « facture F… » sous l'acompte, tel que l'écran l'écrit, mène
+    //    à la vraie page de la facture d'acompte. ───────────────────────────
+    for (const [faite, page, papier] of [
+      ["a-faite", "a-page", "a-papier"],
+      ["b-faite", "b-page", "b-papier"],
+    ]) {
+      va(un(etat(faite), '[data-atlas="facture-d-acompte-du-reglement"]'), page);
+      va(un(etat(page), 'a[aria-label="Retour"]'), faite);
+      va(un(etat(page), '[data-atlas="facture-d-acompte-voir-pdf"]'), papier);
+      // Sans devis, la page nomme les travaux là où elle nomme le devis.
+      const marque = [...etat(page).querySelectorAll("span")].find((e) => e.textContent === d.sansDevis);
+      if (!marque) throw new Error(`${d.sansDevis} absent de ${page}`);
+      const avant = marque.previousSibling;
+      if (!avant || !avant.textContent.endsWith(", devis ")) throw new Error(`« devis » introuvable devant ${d.sansDevis} dans ${page}`);
+      avant.textContent = avant.textContent.replace(/, devis $/, ", ");
+      marque.textContent = d.chantier;
     }
 
     // ── Chaque état s'ouvre sur ce qui change, pas en haut de l'écran. ─────
@@ -256,16 +269,15 @@ await composer({
     ])
       un(etat(nom), sel).dataset.defiler = "";
 
-    // ── Le papier : d'où il s'envoie, et le retour vers ce qui l'a ouvert. ──
-    for (const [nom, cible] of [["a-papier", "a-faite"], ["b-papier", "b-faite"]]) {
-      const main = un(etat(nom), "main");
-      const r = html(`<button type="button" data-retour-papier style="margin-bottom:12px;border:0;background:none;padding:0;font-size:15px;text-decoration:underline;text-underline-offset:2px;color:var(--atlas-ink, #1c1c1a)">Revenir à la facture</button>`);
+    // ── Le papier : le retour vers la page qui l'a ouvert, d'où il s'envoie. ──
+    for (const [nom, cible] of [["a-papier", "a-page"], ["b-papier", "b-page"]]) {
+      const r = html(`<button type="button" data-retour-papier style="margin-bottom:12px;border:0;background:none;padding:0;font-size:15px;text-decoration:underline;text-underline-offset:2px;color:var(--atlas-ink, #1c1c1a)">Revenir à la facture d’acompte</button>`);
       va(r, cible);
-      main.prepend(r);
-      const envoyer = html(`<button type="button" data-envoyer-papier style="display:block;width:100%;min-height:52px;margin-top:16px;border:0;border-radius:999px;font-size:16px;font-weight:600;background-color:var(--atlas-ink, #1c1c1a);color:var(--atlas-cream, #f5f3ee)">Envoyer à Mme Durand</button>`);
-      dit(envoyer, "Dans l’appli : SMS, e-mail ou WhatsApp, comme une facture.");
-      main.append(envoyer);
+      un(etat(nom), "main").prepend(r);
     }
+
+    // Aucune marque du figeage ne reste dans ce qu'il lit.
+    if (document.body.innerHTML.includes(d.sansDevis)) throw new Error(`${d.sansDevis} reste dans la planche.`);
   },
 });
 console.log(`Composé : ${SORTIE}`);
