@@ -1128,6 +1128,60 @@
         ],
         "createdAt": "2026-12-27T08:52:35.000Z",
         "reason": "Agent: page A4 inventée, totaux et phrase posés à filets comme sur un devis papier ; photographiée pour la planche, jamais une interface"
+      },
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "appli/vente/pour-votre-comptable.html"
+        ],
+        "createdAt": "2026-12-27T17:47:25.504Z",
+        "reason": "charte du site de vente reprise telle quelle de outils.html et cause-2-visite.html (choisi par lui le 22 novembre 2026), où le même relevé est déjà écarté ; sa demande du 27 décembre 2026 : « que ça respecte le style déjà existant du site »"
+      },
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "appli/vente/pour-votre-comptable.html"
+        ],
+        "createdAt": "2026-12-27T17:47:25.515Z",
+        "reason": "charte du site de vente reprise telle quelle de outils.html et cause-2-visite.html (choisi par lui le 22 novembre 2026), où le même relevé est déjà écarté ; sa demande du 27 décembre 2026 : « que ça respecte le style déjà existant du site »"
+      },
+      {
+        "rule": "italic-serif-display",
+        "value": "*",
+        "files": [
+          "appli/vente/pour-votre-comptable.html"
+        ],
+        "createdAt": "2026-12-27T17:47:25.525Z",
+        "reason": "charte du site de vente reprise telle quelle de outils.html et cause-2-visite.html (choisi par lui le 22 novembre 2026), où le même relevé est déjà écarté ; sa demande du 27 décembre 2026 : « que ça respecte le style déjà existant du site »"
+      },
+      {
+        "rule": "overused-font",
+        "value": "*",
+        "files": [
+          "appli/vente/pour-votre-comptable.html"
+        ],
+        "createdAt": "2026-12-27T17:47:25.536Z",
+        "reason": "charte du site de vente reprise telle quelle de outils.html et cause-2-visite.html (choisi par lui le 22 novembre 2026), où le même relevé est déjà écarté ; sa demande du 27 décembre 2026 : « que ça respecte le style déjà existant du site »"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "appli/vente/pour-votre-comptable.html"
+        ],
+        "createdAt": "2026-12-27T17:47:25.546Z",
+        "reason": "faux positif : la barre d'onglets du classeur ; chaque onglet est un bouton de 42 px de haut, son texte centré et rentré de 14 px, la barre ne porte aucun texte à elle"
+      },
+      {
+        "rule": "nested-cards",
+        "value": "*",
+        "files": [
+          "appli/vente/pour-votre-comptable.html"
+        ],
+        "createdAt": "2026-12-27T17:47:25.556Z",
+        "reason": "le classeur et le FEC posés sur la scène, comme le téléphone et les pages du PDF ailleurs dans la page et sur le site : la scène est un socle sans ombre (un trait de 1 px en dedans), la fenêtre est l'objet montré"
       }
     ]
   }
