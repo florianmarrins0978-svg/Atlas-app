@@ -50,6 +50,7 @@ import type { QuandPoser } from "./planning-jour";
 import { jourLisibleCourt, estWeekEndIso } from "./mois";
 import { jourEtMois } from "./jour";
 import { nomDuFerie } from "./jours-feries";
+import { METIERS_DU_JARDIN } from "./metiers";
 
 /** Ce que porte un chantier posé depuis « Le prévoir », et que le planning lit comme travaux. */
 export const TRAVAUX_DE_L_HIVERNAGE = "Hivernage de l’arrosage";
@@ -283,8 +284,16 @@ export type PorteDeLHivernage = {
  * disent ; sinon elle propose, et c'est par elle qu'un « Non » se reprend. Sa
  * question ne dit « Il a un arrosage automatique. » que quand c'est su : sinon,
  * c'est son « Oui » qui le notera (`ceQueSesReponsesEcrivent`).
+ *
+ * **Réservée aux métiers du jardin** (ses réponses du 27 décembre 2026,
+ * `src/lib/metiers.ts`) : *« Faut la resserve au paysagiste et Elageur »*, puis
+ * *« Oui pour le jardinier 2 oui »*. `metier` est celui de son entreprise ;
+ * `null`, il n'a pas répondu, et la ligne reste. Un autre métier n'a pas de
+ * ligne (`null`), mais la question que `ceQueLaFicheDit` pose d'elle-même,
+ * quand un devis accepté dit l'arrosage, ne dépend pas de lui.
  */
-export function porteDeLHivernage(su: CeQuOnSait): PorteDeLHivernage {
+export function porteDeLHivernage(su: CeQuOnSait, metier: string | null): PorteDeLHivernage | null {
+  if (metier !== null && !METIERS_DU_JARDIN.includes(metier)) return null;
   const arrosageSu = sonArrosage(su.faits, su.pieces) === true;
   return {
     mot: arrosageSu && su.faits.hivernageParNous === true ? "Vous faites son hivernage" : "Ajouter son hivernage",

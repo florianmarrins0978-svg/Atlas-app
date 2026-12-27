@@ -1,10 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { colors, font, voile } from "@/lib/design-tokens";
-import LigneReglage, { styleValeurReglage } from "@/components/atlas/reglages/LigneReglage";
+import { colors, font } from "@/lib/design-tokens";
+import LigneReglage from "@/components/atlas/reglages/LigneReglage";
+import BandeauDeroulant from "@/components/atlas/reglages/BandeauDeroulant";
 import { FORMES_JURIDIQUES, FORME_AUTRE, formeConnue } from "@/lib/formes-juridiques";
-import Picto from "@/components/atlas/reglages/Picto";
 
 /**
  * La forme juridique : on choisit, on n'écrit plus.
@@ -42,7 +42,6 @@ export default function ChampFormeJuridique({
   onChange: (v: string) => void;
   onFini: (v: string) => void;
 }) {
-  const [ouvert, setOuvert] = useState(false);
   const connue = formeConnue(valeur);
   // Une valeur hors liste garde son champ libre ouvert : sans cela, « GAEC »
   // disparaîtrait de l'écran en donnant l'impression d'avoir été effacé.
@@ -51,73 +50,32 @@ export default function ChampFormeJuridique({
   function choisir(sigle: string) {
     if (sigle === FORME_AUTRE) {
       setLibre(true);
-      setOuvert(false);
       return;
     }
     setLibre(false);
-    setOuvert(false);
     onChange(sigle);
     onFini(sigle);
   }
 
   return (
     <LigneReglage libelle="Forme juridique">
-      <button
-        type="button"
-        onClick={() => setOuvert((o) => !o)}
-        aria-expanded={ouvert}
-        className="flex w-full items-center gap-3 text-left"
-        style={{ minHeight: 30 }}
-      >
-        <span
-          className="min-w-0 flex-1"
-          style={{ ...styleValeurReglage, color: valeur.trim() === "" ? colors.muted : colors.ink }}
-        >
-          {valeur.trim() === "" ? "SASU, EI, EURL…" : valeur}
-        </span>
-        {/* Le chevron en or, comme sur la planche soignée : il dit qu'une
-            liste s'ouvre, sans un mot de plus. */}
-        <span style={{ color: colors.or }}>
-          <Picto nom="bas" taille={20} />
-        </span>
-      </button>
-
-      {ouvert && (
-        // Sur la plage claire du paquet, la liste se pose sur le fond de la
-        // page et un cheveu la borde : en `card`, elle s'y confondait.
-        <div
-          className="mt-2.5 overflow-hidden rounded-[10px]"
-          style={{ backgroundColor: colors.cream, boxShadow: `inset 0 0 0 1px ${colors.line}` }}
-        >
-          {[...FORMES_JURIDIQUES, { sigle: FORME_AUTRE, nom: "À écrire vous-même" }].map((f, rang) => {
-            const pris = f.sigle !== FORME_AUTRE && connue?.sigle === f.sigle;
-            return (
-              <button
-                key={f.sigle}
-                type="button"
-                onClick={() => choisir(f.sigle)}
-                aria-pressed={pris}
-                className="flex w-full items-center gap-3 px-3.5 text-left"
-                style={{
-                  borderTop: rang > 0 ? `1px solid ${colors.line}` : undefined,
-                  minHeight: 46,
-                  backgroundColor: pris ? voile(colors.ink, 0.06) : "transparent",
-                  color: colors.ink,
-                }}
-              >
-                <span className="flex-none" style={{ fontFamily: font.display, fontSize: 16 }}>
-                  {f.sigle}
-                </span>
-                {/* Le nom complet à côté du sigle : « EURL » ne se retient pas,
-                    et sans lui il faudrait chercher ailleurs pour choisir. */}
-                <span className="flex-1 text-right text-[13.5px] leading-[1.4]" style={{ color: colors.inkSoft }}>
-                  {f.nom}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-      )}
+      {/* Le nom complet à côté du sigle : « EURL » ne se retient pas, et sans
+          lui il faudrait chercher ailleurs pour choisir. */}
+      <BandeauDeroulant
+        valeur={valeur}
+        vide="SASU, EI, EURL…"
+        groupes={[
+          {
+            choix: [...FORMES_JURIDIQUES, { sigle: FORME_AUTRE, nom: "À écrire vous-même" }].map((f) => ({
+              valeur: f.sigle,
+              titre: f.sigle,
+              note: f.nom,
+            })),
+          },
+        ]}
+        pris={connue ? connue.sigle : null}
+        onChoix={choisir}
+      />
 
       {libre && (
         <input

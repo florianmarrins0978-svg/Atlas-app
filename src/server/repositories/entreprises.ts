@@ -25,6 +25,7 @@ import type { CleCouleur } from "@/lib/couleurs-planning";
 import { MAX_EQUIPES, MAX_SALARIES } from "@/lib/equipes";
 import { capitalEnBase } from "@/lib/mentions-legales";
 import { moisFinValide } from "@/lib/exercice";
+import { metierEnBase, REFUS_METIER } from "@/lib/metiers";
 import { lireObjet } from "../storage";
 import type { AttestationDocument, LogoDocument } from "../pdf/document-commun";
 import type { PlacesDuPapier } from "@/lib/places-du-papier";
@@ -121,6 +122,18 @@ export class SiretMalFormeError extends Error {
   }
 }
 
+/**
+ * Un métier que la liste ne connaît pas (`metierEnBase`) ne s'écrit pas : seul
+ * un écran resté ouvert sur une version d'avant, ou une demande forgée, peut
+ * l'envoyer. Levée ici, rendue en valeur par l'action de Mon entreprise.
+ */
+export class MetierInconnuError extends Error {
+  constructor() {
+    super(REFUS_METIER);
+    this.name = "MetierInconnuError";
+  }
+}
+
 export async function getEntreprise(ctx: Ctx) {
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, (tx) => lireLEntreprise(tx, ctx.entrepriseId));
 }
@@ -162,6 +175,8 @@ export async function mettreAJourEntreprise(
     email?: string | null;
     iban?: string | null;
     formeJuridique?: string | null;
+    /** Son métier (migration 0266) : un nom de la liste ; vide, rien de choisi. */
+    metier?: string | null;
     regimeTva?: "assujettie" | "franchise";
     numeroTva?: string | null;
     titulaireCompte?: string | null;
@@ -278,6 +293,13 @@ export async function mettreAJourEntreprise(
       // Une chaîne vide vaut « effacé », pas « inchangé » : le patron doit
       // pouvoir retirer un SIRET saisi de travers.
       if (data[champ] !== undefined) valeurs[champ] = data[champ]?.trim() || null;
+    }
+    // **Le métier se vérifie avant de s'écrire, comme à la porte** : la même
+    // fonction (`metierEnBase`), au plus près de la colonne.
+    if (data.metier !== undefined) {
+      const metier = metierEnBase(data.metier);
+      if (metier === undefined) throw new MetierInconnuError();
+      valeurs.metier = metier;
     }
     // **Le capital n'est pas un texte : un « 1 500 € » saisi de travers ne
     // s'écrit pas en base**, sans quoi il romprait le calcul des mentions

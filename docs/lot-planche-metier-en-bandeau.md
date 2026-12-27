@@ -6,6 +6,8 @@
 
 Sa réponse à la planche « Le métier de votre entreprise » (`docs/lot-planche-metier-de-l-entreprise.md`), qui posait quatre cases. Elle reste : elle raconte le chemin.
 
+**Codée le 27 décembre 2026** (*« Très bien code ça »*, `docs/lot-metier-de-l-entreprise.md`) : la liste vit depuis dans `src/lib/metiers.ts`, la planche la lit, et son contrôle contre la NAFA est `scripts/test-metiers.ts`, sur `scripts/fixtures/nafa-rev2.csv`. Les deux fichiers nommés plus bas, `metiers.mjs` et `verifier-metiers.mjs`, sont retirés : ils auraient fait une seconde liste.
+
 ## Le verdict
 
 | Point | Verdict | Ce qui le fonde |

@@ -2,6 +2,7 @@
 
 import { useMemo, useState, useTransition } from "react";
 import { colors, font } from "@/lib/design-tokens";
+import { styleTitreDePaquet } from "@/components/atlas/reglages/Paquet";
 import { jourEtMois } from "@/lib/jour";
 import PastilleIcone from "@/components/atlas/reglages/PastilleIcone";
 import Picto from "@/components/atlas/reglages/Picto";
@@ -80,7 +81,7 @@ export default function AvanceImmediateDuClient({
     <section className="mx-[22px] mt-3" data-atlas="avance-immediate-du-client">
       <h2
         className="mb-2 text-[13px] font-semibold uppercase"
-        style={{ color: colors.or, letterSpacing: "0.12em", fontFamily: font.body, fontWeight: 600 }}
+        style={styleTitreDePaquet}
       >
         Avance immédiate
       </h2>

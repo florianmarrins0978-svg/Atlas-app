@@ -132,6 +132,15 @@ async function repondreATout(
       continue;
     }
 
+    // Son métier (sa réponse du 27 décembre 2026) : le bandeau s'ouvre,
+    // « Élagueur » se choisit, et c'est « Continuer » qui confirme.
+    if (titre === "Votre métier\u00a0?") {
+      assert.match((await page.locator("body").innerText()).replace(/\s+/g, " "), /6 sur 21/, "la question du métier n'est pas la sixième sur 21");
+      await page.click('[data-atlas="bandeau-metier"]');
+      await page.locator('[data-atlas="choix-metier"]', { hasText: /^Élagueur$/ }).click();
+      assert.equal((await page.locator('[data-atlas="bandeau-metier"]').innerText()).trim(), "Élagueur");
+    }
+
     // **La question du SIRET demande au serveur** (son essai, le registre) :
     // jusqu'à quatre secondes quand le registre tarde, « Un instant… » à la
     // place de « Continuer ». On attend sa réponse, pas un délai.
@@ -357,7 +366,7 @@ async function main() {
     // Mon entreprise et Équipe relisent.
     const [e] = await surLaBase(async (c) => {
       const { rows } = await c.query(
-        `SELECT e.mediateur_nom, e.nombre_equipes, e.periodicite_tva, e.tva_exigibilite
+        `SELECT e.mediateur_nom, e.nombre_equipes, e.periodicite_tva, e.tva_exigibilite, e.metier
            FROM users u JOIN membres_entreprise m ON m.utilisateur_id = u.id
            JOIN entreprises e ON e.id = m.entreprise_id WHERE u.email = $1`,
         [second]
@@ -368,6 +377,7 @@ async function main() {
     assert.equal(e.nombre_equipes, 1);
     assert.equal(e.periodicite_tva, "mensuelle");
     assert.equal(e.tva_exigibilite, "encaissements");
+    assert.equal(e.metier, "Élagueur", "le métier choisi à la porte n'est pas en base");
 
     await page.getByRole("link", { name: "Entrer dans Cause" }).click();
     await page.waitForURL((u) => u.pathname === "/", { timeout: 30_000 });

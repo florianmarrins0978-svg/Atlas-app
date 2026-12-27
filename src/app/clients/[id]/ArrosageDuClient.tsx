@@ -100,8 +100,8 @@ export default function ArrosageDuClient({
   clientId: string;
   nomClient: string;
   dit: CeQueLaFicheDit;
-  /** La question qu'ouvre sa ligne (`porteDeLHivernage`). */
-  question: PorteDeLHivernage["question"];
+  /** La question qu'ouvre sa ligne (`porteDeLHivernage`) ; `null` : pas de ligne, son métier n'en a pas. */
+  question: PorteDeLHivernage["question"] | null;
   /** Le jour tel que le SERVEUR le compte, à l'heure de son atelier. */
   aujourdHui: string;
   /** Poser au planning, c'est écrire le planning : le patron et le commercial. */

@@ -3,7 +3,7 @@ import { pool } from "../src/server/db/client";
 import { eq } from "drizzle-orm";
 import { withEntreprise } from "../src/server/db/with-entreprise";
 import { chantiers } from "../src/server/db/schema";
-import { creerEntreprise } from "../src/server/repositories/entreprises";
+import { creerEntreprise, getEntreprise } from "../src/server/repositories/entreprises";
 import { creerChantier, listerChantiersPourPlanning } from "../src/server/repositories/chantiers";
 import { creerClient, getClient, mettreAJourClient } from "../src/server/repositories/clients";
 import { ajouterLignePrix } from "../src/server/repositories/lignes-prix";
@@ -334,11 +334,17 @@ async function main() {
   // coordonnées », puis deux cases. La ligne ouvre la question que la fiche
   // pose déjà ; ce qui se prouve ici, c'est ce que sa réponse écrit en base.
 
+  // Son entreprise est née hors de la porte (`creerEntreprise`) : aucun métier
+  // choisi, et la ligne est là. Le métier qui la retire : `test-metier-db.ts`.
+  const entrepriseDeA = await getEntreprise(a);
+  assert.ok(entrepriseDeA, "l'entreprise A ne se relit pas");
+  const METIER_DE_A = entrepriseDeA.metier;
+  assert.equal(METIER_DE_A, null, "une entreprise née hors de la porte a un métier");
   await cas("la porte, sur un client dont rien ne dit l'arrosage : « Ajouter son hivernage »", async () => {
     const client = await creerClient(a, { nom: "Mme Lucas", telephone: "0601020320" });
     const etat = await etatHivernageDuClient(a, client.id);
     assert.equal(ceQueLaFicheDit(etat!, "2026-11-05"), null, "sa fiche ne pose aucune question : c'est pour ça qu'il faut une porte");
-    assert.deepEqual(porteDeLHivernage(etat!), {
+    assert.deepEqual(porteDeLHivernage(etat!, METIER_DE_A), {
       mot: "Ajouter son hivernage",
       question: { genre: "question-hivernage", arrosageSu: false },
     });
@@ -356,7 +362,7 @@ async function main() {
     assert.equal(ceQueLaFicheDit(etat!, "2026-11-05")?.genre, "a-hiverner");
     assert.equal(await goutteLe(a, client.id, "2026-11-03"), true, "Vos clients ne le propose pas en saison");
     assert.equal(await goutteLe(a, client.id, "2026-10-20"), false);
-    assert.equal(porteDeLHivernage(etat!).mot, "Vous faites son hivernage");
+    assert.equal(porteDeLHivernage(etat!, METIER_DE_A)?.mot, "Vous faites son hivernage");
   });
 
   await cas("son « Non » par la porte retire l'hivernage, garde l'arrosage, et la ligne repropose", async () => {
@@ -368,7 +374,7 @@ async function main() {
     assert.equal(etat?.faits.arrosageAutomatique, true, "« Non » à l'hivernage n'a rien dit de son arrosage");
     assert.equal(ceQueLaFicheDit(etat!, "2026-11-05"), null);
     assert.equal(await goutteLe(a, client.id, "2026-11-03"), false, "une goutte sur un hivernage qu'il ne fait pas");
-    assert.deepEqual(porteDeLHivernage(etat!), {
+    assert.deepEqual(porteDeLHivernage(etat!, METIER_DE_A), {
       mot: "Ajouter son hivernage",
       question: { genre: "question-hivernage", arrosageSu: true },
     });

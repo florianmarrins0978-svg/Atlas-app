@@ -142,7 +142,14 @@ export default async function FicheClientPage({
     // **Son arrosage et son hivernage** (sa planche du 5 novembre 2026, « la B ») :
     // ce que la fiche en dit se décide dans `src/lib/hivernage.ts`, au jour que
     // le serveur compte, à l'heure de son atelier.
-    const [etatArrosage, role, importe] = await Promise.all([etatHivernageDuClient(ctx, id), getRole(ctx), estProprietaire(ctx)]);
+    // Son entreprise, lue une fois : son métier réserve la ligne de l'hivernage
+    // (27 décembre 2026), et l'avance immédiate lit sa déclaration.
+    const [etatArrosage, role, importe, entreprise] = await Promise.all([
+      etatHivernageDuClient(ctx, id),
+      getRole(ctx),
+      estProprietaire(ctx),
+      getEntreprise(ctx),
+    ]);
     // Une fiche née d'une pièce importée par erreur part avec elle, sur sa
     // demande (« Supprimer aussi », `PieceDuDossier`) : seul le patron importe.
     const seulePiece = importe ? await seulePieceDuClient(ctx, id) : null;
@@ -151,7 +158,6 @@ export default async function FicheClientPage({
     // entreprise déclarée, reliée à l'Urssaf, un client particulier. Les tables
     // du lot 3 ne se lisent que pour une entreprise déclarée.
     const avanceImmediate = await (async () => {
-      const entreprise = await getEntreprise(ctx);
       if (!entreprise?.sapDeclaree) return null;
       const [liaison, leClient] = await Promise.all([liaisonUrssaf(ctx), getClient(ctx, id)]);
       if (!leClient) return null;
@@ -169,12 +175,12 @@ export default async function FicheClientPage({
         }),
       };
     })();
-    return { fiche, apercu, etatArrosage, role, importe, seulePiece, avanceImmediate };
+    return { fiche, apercu, etatArrosage, role, importe, seulePiece, avanceImmediate, metier: entreprise ? entreprise.metier : null };
   });
   if (!lu) notFound();
-  const { fiche, apercu, etatArrosage, role, importe, seulePiece, avanceImmediate } = lu;
+  const { fiche, apercu, etatArrosage, role, importe, seulePiece, avanceImmediate, metier } = lu;
   const arrosage = etatArrosage ? ceQueLaFicheDit(etatArrosage, aujourdHui) : null;
-  const porte = etatArrosage ? porteDeLHivernage(etatArrosage) : null;
+  const porte = etatArrosage ? porteDeLHivernage(etatArrosage, metier) : null;
   // **L'état d'un client en attente se relit chez l'Urssaf APRÈS la réponse**,
   // au plus une fois par quelques minutes (`relireLInscription`). L'écran ne
   // l'attend plus : il pouvait patienter jusqu'à quatre secondes pour une Urssaf
@@ -317,12 +323,16 @@ export default async function FicheClientPage({
         {/* ─── SON ARROSAGE, JUSTE SOUS SES COORDONNÉES ───────────────────────
             La place de la planche : au-dessus des trois gestes, parce que c'est
             un rappel sur LUI, pas un geste vers un document. */}
-        {porte && (
+        {/* **Montée sans la ligne aussi** (un autre métier que ceux du jardin) :
+            la question que la fiche pose d'elle-même, quand un devis accepté
+            dit l'arrosage, ne dépend pas du métier. Rien à dire, elle ne
+            montre rien. */}
+        {etatArrosage && (
           <ArrosageDuClient
             clientId={fiche.client.id}
             nomClient={fiche.client.nom}
             dit={arrosage}
-            question={porte.question}
+            question={porte ? porte.question : null}
             aujourdHui={aujourdHui}
             peutPoser={role !== null && peutModifierLePlanning(role)}
           />

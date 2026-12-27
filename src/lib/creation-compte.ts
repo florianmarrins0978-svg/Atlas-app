@@ -24,7 +24,9 @@
  * capital et la ville du RCS, l'IBAN et son titulaire. Quatorze questions pour
  * une micro-entreprise sans décennale, vingt pour une société qui facture la
  * TVA et a une décennale. Son « non c'est pas trop » du 9 septembre portait sur
- * seize ; le chiffre neuf était écrit sur la planche qu'il a fait coder.
+ * seize ; le chiffre neuf était écrit sur la planche qu'il a fait coder. Son
+ * métier, le 27 décembre 2026, en ajoute une : quinze et vingt et une, le
+ * « 6 sur 21 » de sa planche.
  *
  * ─────────────────────────────────────────────────────────────────────────────
  * **POURQUOI TOUT CECI EST ICI, ET PAS DANS L'ÉCRAN.** L'ordre, ce qui est
@@ -98,6 +100,8 @@ export type Question = {
   civilite?: readonly { valeur: string; titre: string }[];
   /** La forme juridique, en liste visible (`FORMES_JURIDIQUES`). */
   formes?: true;
+  /** Son métier, dans le bandeau déroulant de Mon entreprise (`METIERS`). */
+  metiers?: true;
   /** Oui ou Non : deux cartes côte à côte, qui avancent au premier appui. */
   cartes?: readonly { valeur: string; titre: string; note: string }[];
   /** Une liste de choix ; avec `propose`, l'un d'eux est déjà entouré. */
@@ -203,6 +207,17 @@ export const QUESTIONS: readonly Question[] = [
     question: "Le nom de votre entreprise ?",
     requis: true,
     champs: [{ cle: "entreprise", placeholder: "Nom de l’entreprise", type: "text", autocomplete: "organization" }],
+  },
+  {
+    // **Sa réponse du 27 décembre 2026** (`appli/soignee/metier-en-bandeau.html`) :
+    // « Mets-le à la création du compte et mets un bandeau déroulant ». Le
+    // bandeau, et non une liste visible comme la forme : 235 lignes cacheraient
+    // la question. Il se passe, et rien n'est noté : la ligne de l'hivernage
+    // reste sur ses fiches, comme pour les comptes d'avant.
+    id: "metier",
+    chapitre: "Votre entreprise",
+    question: "Votre métier ?",
+    metiers: true,
   },
   {
     // **En liste, et non plus en déroulant** (planche du 26 octobre) : ouvert,
@@ -438,7 +453,7 @@ export function questionsApplicables(reponses: Record<string, string>): Question
 }
 
 /**
- * Le total ANNONCÉ — « 5 sur 20 » —, et **il ne monte jamais**.
+ * Le total ANNONCÉ — « 6 sur 21 » —, et **il ne monte jamais**.
  *
  * Une question conditionnelle est comptée TANT QU'ON NE SAIT PAS : un total
  * qui grossit en cours de route se lit comme une mauvaise surprise.

@@ -118,6 +118,21 @@ test("l'IBAN se dit facultatif, sous sa question, et se passe", () => {
   assert.ok(!iban.requis, "l'IBAN ne doit pas devenir obligatoire");
 });
 
+test("son métier, juste après le nom de l'entreprise : un choix du bandeau, qui se passe", () => {
+  // **Sa réponse du 27 décembre 2026** : « Mets-le à la création du compte et
+  // mets un bandeau déroulant » (`appli/soignee/metier-en-bandeau.html`).
+  const metier = q("metier");
+  assert.equal(rang("metier"), rang("entreprise") + 1, "le métier ne suit pas le nom de l'entreprise");
+  assert.equal(metier.chapitre, "Votre entreprise");
+  assert.equal(metier.question, "Votre métier ?");
+  assert.equal(metier.metiers, true);
+  assert.ok(!metier.requis, "le métier ne doit pas devenir obligatoire : sans réponse, la ligne de l'hivernage reste");
+  assert.equal(avanceToutSeul(metier), false, "un choix dans 235 lignes se confirme par « Continuer »");
+  assert.equal(refusDe(metier, {}), null);
+  assert.equal(reponsesProposees({}).metier, undefined, "aucun métier ne se propose d'office");
+  assert.ok(!resteAFaire({ ...SOCIETE, metier: "" }).some((r) => /métier/.test(r)), "un métier passé ne se réclame pas à la fin");
+});
+
 test("une question conditionnelle suit CELLE QUI LA COMMANDE", () => {
   for (const [conditionnelle, commande] of [
     ["capitalRcs", "forme"],
@@ -149,20 +164,20 @@ test("les chapitres ne s'entrecoupent pas", () => {
   }
 });
 
-test("quatorze questions pour une micro-entreprise sans décennale, vingt au plus long", () => {
+test("quinze questions pour une micro-entreprise sans décennale, vingt et une au plus long", () => {
   const micro = questionsApplicables({ forme: "Micro-entreprise", tva: "franchise", decennale: "non" }).map((x) => x.id);
   for (const absente of ["capitalRcs", "numTva", "rythme", "reversement", "attestation", "assureur"]) {
     assert.ok(!micro.includes(absente), `${absente} est posée à une micro-entreprise en franchise sans décennale`);
   }
-  assert.equal(micro.length, 14);
-  assert.equal(questionsApplicables(SOCIETE).length, 20);
-  assert.equal(QUESTIONS.length, 20);
+  assert.equal(micro.length, 15);
+  assert.equal(questionsApplicables(SOCIETE).length, 21);
+  assert.equal(QUESTIONS.length, 21);
 });
 
 test("le total annoncé ne monte JAMAIS en cours de route", () => {
-  assert.equal(totalAnnonce({}), 20);
-  assert.equal(totalAnnonce({ forme: "SASU", tva: "assujettie", decennale: "oui" }), 20);
-  assert.ok(totalAnnonce({ forme: "EI", tva: "franchise" }) < 20);
+  assert.equal(totalAnnonce({}), 21);
+  assert.equal(totalAnnonce({ forme: "SASU", tva: "assujettie", decennale: "oui" }), 21);
+  assert.ok(totalAnnonce({ forme: "EI", tva: "franchise" }) < 21);
   for (const reponses of [{}, { forme: "EI" }, { forme: "SASU" }, { decennale: "non" }, SOCIETE]) {
     assert.ok(
       totalAnnonce(reponses) >= questionsApplicables(reponses).length,

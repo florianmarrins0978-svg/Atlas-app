@@ -225,7 +225,12 @@ essai("fait cette saison : « Hiverné le 12 novembre »", () => {
 });
 
 console.log("La porte de son hivernage, sous son téléphone (« la B », 26 décembre 2026)");
-const porte = (faits: FaitsDArrosage, pieces: PieceQuiParle[] = []) => porteDeLHivernage(su(faits, pieces));
+// Sans métier choisi : les comptes d'avant le 27 décembre 2026, et qui passe la question.
+const porte = (faits: FaitsDArrosage, pieces: PieceQuiParle[] = []) => {
+  const p = porteDeLHivernage(su(faits, pieces), null);
+  assert.ok(p, "sans métier choisi, la ligne reste");
+  return p;
+};
 essai("rien ne dit son arrosage : « Ajouter son hivernage », et sa question ne prétend pas savoir", () => {
   assert.deepEqual(porte(JAMAIS), {
     mot: "Ajouter son hivernage",
@@ -257,6 +262,28 @@ essai("la ligne et la goutte disent la même chose en saison : « Vous faites »
         // faites » est la seule réponse oui, jamais une goutte sans réponse.
         if (vousFaites) assert.equal(aHiverner(su(faits, pieces), "2026-11-03"), true, JSON.stringify({ faits, pieces }));
       }
+});
+
+console.log("La ligne, réservée aux métiers du jardin (ses réponses du 27 décembre 2026)");
+essai("paysagiste, élagueur, jardinier : la même ligne que sans métier choisi", () => {
+  for (const metier of ["Paysagiste", "Élagueur", "Jardinier"]) {
+    assert.deepEqual(porteDeLHivernage(su(JAMAIS), metier), porte(JAMAIS), metier);
+    assert.deepEqual(porteDeLHivernage(su(JAMAIS, [DEVIS_AUTO]), metier), porte(JAMAIS, [DEVIS_AUTO]), metier);
+    assert.equal(porteDeLHivernage(su(OUI_OUI), metier)?.mot, "Vous faites son hivernage", metier);
+  }
+});
+essai("un autre métier, « Autre métier » ou un nom que la liste ignore : pas de ligne", () => {
+  for (const metier of ["Plombier", "Maçon", "Toiletteur", "Autre métier", "Jardinier paysagiste", "paysagiste"]) {
+    assert.equal(porteDeLHivernage(su(OUI_OUI), metier), null, metier);
+    assert.equal(porteDeLHivernage(su(JAMAIS, [DEVIS_AUTO]), metier), null, metier);
+  }
+});
+essai("sans ligne, un devis accepté qui dit l'arrosage pose quand même la question sur sa carte", () => {
+  assert.equal(porteDeLHivernage(su(JAMAIS, [DEVIS_AUTO]), "Plombier"), null);
+  assert.deepEqual(ceQueLaFicheDit({ ...base, pieces: [DEVIS_AUTO] }, "2026-10-20"), {
+    genre: "question-hivernage",
+    arrosageSu: true,
+  });
 });
 
 console.log("Ce que ses réponses écrivent, sur sa fiche comme dans ses coordonnées");

@@ -148,6 +148,11 @@ export const entreprises = pgTable("entreprises", {
   /** « SASU », « EI », « EURL »… Figure sur les documents (migration 0039). */
   formeJuridique: text("forme_juridique"),
   /**
+   * Son métier, un nom de `METIERS` (`src/lib/metiers.ts`), migration 0266.
+   * Vide : il n'a pas répondu, et la ligne de l'hivernage reste sur ses fiches.
+   */
+  metier: text("metier"),
+  /**
    * Les numéros de compte changés dans Réglages, par catégorie (migration
    * 0200). Vide : ceux que Cause propose. Relus par `lireNumerosChoisis`.
    */

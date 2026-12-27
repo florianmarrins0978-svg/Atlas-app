@@ -21,6 +21,7 @@ import { etatDemi, MOT_ETAT, partDeLaBarre } from "@/lib/planning-jour";
 import { couleurDApparence } from "@/lib/couleurs-planning";
 import { charte } from "@/lib/chartes";
 import AuRegistre from "@/components/atlas/AuRegistre";
+import BandeauDesMetiers from "@/components/atlas/reglages/BandeauDesMetiers";
 import { colors, surPlein } from "@/lib/design-tokens";
 import PorteDeNuit, { SERIF } from "@/components/atlas/PorteDeNuit";
 import SaisieDuCode from "@/components/atlas/SaisieDuCode";
@@ -167,15 +168,17 @@ export default function CreerUnComptePage() {
     champ?.select();
   }
 
-  /** « Passer » efface les réponses de l'écran : ce qui est passé est vide, pas proposé. */
+  /**
+   * « Passer » efface les réponses de l'écran : ce qui est passé est vide, pas
+   * proposé. Une question sans cases range sa réponse sous son nom (la photo de
+   * l'attestation, le métier) : elle s'efface là.
+   */
   function passer() {
     if (!question) return;
     const sans = { ...reponses };
     for (const champ of question.champs ?? []) sans[champ.cle] = "";
-    if (question.attestation) {
-      sans.attestation = "";
-      setAttestation(null);
-    }
+    if (!question.champs) sans[question.id] = "";
+    if (question.attestation) setAttestation(null);
     setReponses(sans);
     suivante(sans);
   }
@@ -199,6 +202,7 @@ export default function CreerUnComptePage() {
         motDePasse: c.mdp ?? "",
         entreprise: c.entreprise ?? "",
         forme: c.forme ?? "",
+        metier: c.metier,
         siret: c.siret,
         adresse: c.adresse,
         capital: c.capital,
@@ -411,6 +415,14 @@ export default function CreerUnComptePage() {
                 </button>
               )}
             </>
+          )}
+
+          {/* Son métier (sa planche du 27 décembre 2026) : le bandeau de Mon
+              entreprise, dans la carte de la question. */}
+          {question.metiers && (
+            <div className="rounded-[14px] px-[18px] py-[16px]" style={{ background: colors.card }}>
+              <BandeauDesMetiers metier={vues.metier ?? ""} onChoix={(m) => repondre("metier", m)} />
+            </div>
           )}
 
           {/* **Oui ou Non : deux pilules l'une sous l'autre**, et non les deux

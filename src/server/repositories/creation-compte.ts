@@ -7,6 +7,7 @@ import { CHOIX_PAR_DEFAUT } from "@/lib/essai-avec-carte";
 import { MAX_EQUIPES } from "@/lib/equipes";
 import { adresseNormalisee } from "@/lib/donner-un-acces";
 import { formeADuCapital } from "@/lib/formes-juridiques";
+import { metierEnBase, REFUS_METIER } from "@/lib/metiers";
 import { capitalEnBase } from "@/lib/mentions-legales";
 import { estUnMoyenAccepte } from "@/lib/modalites-paiement";
 import { messageRefus, verifierNouveauMotDePasse } from "@/lib/mot-de-passe";
@@ -64,6 +65,8 @@ export type SaisieCompte = {
   iban?: string;
   titulaire?: string;
   moyens?: string;
+  /** Son métier (migration 0266) : un nom de `METIERS` ; absent ou vide, rien de choisi. */
+  metier?: string;
   /**
    * Les réglages nés après septembre, demandés à la porte depuis le
    * 26 octobre 2026 (`src/lib/creation-compte.ts`). Tous facultatifs ici :
@@ -168,6 +171,10 @@ async function ecrireLeCompte(
     return { ok: false, refus: "Choisissez un moyen de paiement dans la liste." };
   }
   if (vide(saisie.entreprise)) return { ok: false, refus: "Le nom de l’entreprise est nécessaire." };
+  // La même règle que Mon entreprise (`metierEnBase`) : le bandeau n'offre que
+  // la liste, et ce qui n'en vient pas ne crée pas de compte.
+  const metier = metierEnBase(saisie.metier);
+  if (metier === undefined) return { ok: false, refus: REFUS_METIER };
   // La même règle que l'écran (`refusDe`, la clé de Luhn) : un SIRET qui ne
   // peut pas exister ne passe pas plus ici qu'à la porte.
   if (!vide(saisie.siret) && !siretBienForme(saisie.siret)) {
@@ -219,6 +226,7 @@ async function ecrireLeCompte(
         email: propre(saisie.emailPro),
         iban: propre(saisie.iban),
         formeJuridique: propre(saisie.forme),
+        metier,
         capitalSocial: capital,
         villeRcs: aDuCapital ? propre(saisie.rcs) : null,
         regimeTva: saisie.tva,

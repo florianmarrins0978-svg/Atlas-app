@@ -2,14 +2,14 @@
 
 Trié le 26 décembre 2026 (`docs/lot-tri-du-todo.md`) : 410 entrées en sont sorties, 363 réglées et 47 vieux essais sans trace retirés sur son « Oui » (ses phrases qui n'étaient écrites nulle part ailleurs sont recopiées dans ce document) ; 208 autres, que le tri croit réglées mais qui portent un reste possible, sont restées, marquées « [tri du 26 décembre 2026 : réglé, sauf un reste à relire] ». Elles se relisent telles qu'elles étaient par `git show 553f026:TODO.md`, et un renvoi « `TODO.md` §… » d'un document plus ancien y trouve sa cible.
 
-## ⏳ LE DEVIS ACCEPTÉ QUI DIT « ARROSAGE AUTOMATIQUE », ET LA PORTE DE SON HIVERNAGE (26 décembre 2026) : CODÉS SUR `claude/laughing-gauss-tl77wv`, NIVEAU 3 ; SA BATTERIE ET `main` ATTENDENT SON GO
+## ⏳ LE DEVIS ACCEPTÉ QUI DIT « ARROSAGE AUTOMATIQUE », LA PORTE DE SON HIVERNAGE ET SON MÉTIER (26 et 27 décembre 2026) : CODÉS SUR `claude/laughing-gauss-tl77wv`, NIVEAU 3 ; SA BATTERIE ET `main` ATTENDENT SON GO
 
 `docs/lot-hivernage-devis-accepte.md` et `docs/lot-porte-de-l-hivernage.md`, `ARCHITECTURE.md` §773 et §774. Ses demandes : un devis accepté avec un arrosage automatique enregistre le client, et l'hivernage se propose en temps et en heure ; puis « la B », la ligne « Ajouter son hivernage » sous son téléphone.
 
 | | |
 |---|---|
-| à faire, sur son « oui » | `npm run verifier:avant-livraison` (niveau 3 : migration 0260), une seule fois pour les trois lots (le devis accepté, la porte, le métier une fois codé), puis `main` |
-| à lui : la planche | **ses réponses du 27 décembre 2026 : « Faut la resserve au paysagiste et Elageur mais comment faire ? », puis « Oui pour le jardinier 2 oui »** : la ligne pour un paysagiste, un élagueur ou un jardinier ; un compte qui n'a pas répondu la garde. Puis : « mets un bandeau déroulant avec paysagiste, élagueur, jardinier et tu mets tous les autres métiers artisans ». Sa planche est publiée (« LE MÉTIER DE L'ENTREPRISE, EN BANDEAU DÉROULANT », plus bas) ; le code se fait sur cette branche après son accord |
+| à faire, sur son « oui » | `npm run verifier:avant-livraison` (niveau 3 : migrations 0260 et 0266), une seule fois pour les trois lots (le devis accepté, la porte, le métier), puis `main` |
+| le métier | codé (« LE MÉTIER DE L'ENTREPRISE, EN BANDEAU DÉROULANT », plus bas) : la ligne pour un paysagiste, un élagueur, un jardinier, ou un compte qui n'a pas répondu |
 | à lui, à confirmer | la goutte paraît désormais en saison pour un hivernage **jamais demandé** (sa fiche pose alors « Vous faites son hivernage ? ») ; le 6 novembre, elle ne venait qu'avec les deux « Oui » |
 | à lui, s'il le veut | une facture qui écrit « arrosage automatique » compte-t-elle comme le devis accepté ? Aujourd'hui elle ne fait que poser la question (sa « B » du 6 novembre) |
 | à lui, s'il le veut | un rappel sur l'accueil au 1er novembre (« N arrosages à hiverner ») : aujourd'hui, la proposition vit dans Vos clients et sur la fiche ; il se dessine d'abord |
@@ -17,12 +17,13 @@ Trié le 26 décembre 2026 (`docs/lot-tri-du-todo.md`) : 410 entrées en sont so
 | vu en passant, rouge préexistant | `test-fiche-client-e2e`, « un nom de la liste ouvre sa fiche », rougit une fois sur deux à trois, **sur `main` propre aussi** (`04efa5e`, 1 sur 3, même message). Diagnostic posé le 26 décembre : à l'instant où l'écran d'attente part (`attendreLEcranAvecLAdresse`, `scripts/e2e-browser.ts`), le `<main>` du cadre (`CadreApplication.tsx`) est VIDE, ni attente ni fiche, et la fiche est là deux secondes plus tard. Pas reproduit en 20 essais hors de la suite (serveur de production, même geste). À trancher dans son lot : un écran blanc réel entre deux écrans, ou une attente du banc incomplète |
 | vu en passant, hors lot | enregistrer ses coordonnées range à part la civilité d'un nom qui la portait (« M. Faucher » du jeu de démo) : le titre de la fiche dit ensuite « Faucher » (`src/app/clients/[id]/page.tsx:231` affiche `nom` seul). Voulu ou non : pas vérifié |
 
-## ⏳ LE MÉTIER DE L'ENTREPRISE, EN BANDEAU DÉROULANT (27 décembre 2026) : PLANCHE PUBLIÉE ; À LUI DE CHOISIR
+## ⏳ LE MÉTIER DE L'ENTREPRISE, EN BANDEAU DÉROULANT (27 décembre 2026) : CODÉ SUR `claude/laughing-gauss-tl77wv`, NIVEAU 3 ; SA BATTERIE ET `main` ATTENDENT SON GO
 
-- Sa réponse : *« Faut la resserve au paysagiste et Elageur mais comment faire ? »*, puis *« Oui pour le jardinier 2 oui »*. Sa planche : `appli/soignee/metier-de-l-entreprise.html`. Le détail : `docs/lot-planche-metier-de-l-entreprise.md`.
-- Sa réponse : *« Mets-le à la création du compte et mets un bandeau déroulant avec paysagiste, élagueur, jardinier et tu mets tous les autres métiers artisans. Tu les nommes tous. »* Sa nouvelle planche : `appli/soignee/metier-en-bandeau.html` (231 métiers nommés, `appli/scripts/metier-de-l-entreprise/metiers.mjs`). Le détail : `docs/lot-planche-metier-en-bandeau.md`.
-- À lui : cette planche telle quelle, ou ce qu'il faut changer (un nom, un métier qui manque, une recherche dans la liste, le bandeau dans Mon entreprise).
-- Puis le code, sur la branche `claude/laughing-gauss-tl77wv` (où vit la ligne « Ajouter son hivernage ») : une colonne neuve sur les entreprises, vide pour les comptes d'aujourd'hui ; une règle pure ; la liste des métiers dans `src/lib/` ; un seul bandeau, pour la création du compte et Mon entreprise. Une seule batterie pour les trois lots (le devis accepté, la porte, le métier).
+- Ses réponses : *« Faut la resserve au paysagiste et Elageur mais comment faire ? »*, *« Oui pour le jardinier 2 oui »*, *« Mets-le à la création du compte et mets un bandeau déroulant avec paysagiste, élagueur, jardinier et tu mets tous les autres métiers artisans. Tu les nommes tous. »*, puis *« Très bien code ça »*. Ses planches : `appli/soignee/metier-de-l-entreprise.html`, `appli/soignee/metier-en-bandeau.html`.
+- Codé : `docs/lot-metier-de-l-entreprise.md`, `ARCHITECTURE.md` §775 (migration 0266, la liste dans `src/lib/metiers.ts`, un seul bandeau, la ligne réservée aux trois du jardin et aux comptes qui n'ont pas répondu).
+- Sur son « oui » : la batterie unique des trois lots (ligne « à faire » plus haut), puis `main`.
+- À lui, s'il le veut : une recherche dans la liste (235 lignes) ; un métier qui manque ou un nom à changer (un nom ne se renomme qu'avec une migration des comptes qui l'ont choisi).
+- Vu en passant, préexistant, hors lot : la table `entreprises` n'a pas de RLS (`docs/audit-2026-10-etape-2.md`, « ouvert ») ; le métier tient au filtre explicite du dépôt, éprouvé par `test-metier-db.ts`.
 
 ## ⏳ LA TVA D'UNE VENTE DE BIENS (27 décembre 2026) : PLANCHE PUBLIÉE ; À LUI DE CHOISIR
 
