@@ -21,7 +21,16 @@
 //       B : ses règlements s'écrivent sous le numéro, un par ligne, et les
 //           rangées par taux restent celles d'aujourd'hui ;
 //       C : sa version, le même jour : le total, puis chaque règlement avec
-//           ses taux et sa TVA.
+//           ses taux et sa TVA ;
+//       D : sa méthode, choisie le même jour : les règlements paient d'abord
+//           la part au taux le plus haut.
+//   • Les acomptes, D : *« pour les accompte je veux que tu fasse aussi la
+//     D »* : l'acompte paie d'abord la part du devis au taux le plus haut.
+//   • Le réglage : la méthode D devient un choix de « Mon entreprise », sous
+//     « Je reverse ma TVA aux impôts » ; la proportion reste celle des autres
+//     artisans (`CLAUDE.md` § 3 : une règle qui dépend de la situation devient
+//     un réglage).
+// Et *« Met tout les montant en gras »* : dans les deux D, chaque montant.
 // Les règlements et leur TVA sont ceux du relevé (`lire-les-reglements.mjs`).
 //
 // Usage :
@@ -33,7 +42,15 @@ import { composer } from "../../../scripts/planche-figee/composer.mjs";
 const [D, sortieDonnee] = process.argv.slice(2);
 if (!D || !sortieDonnee) throw new Error("Usage : node composer.mjs <dossier figé> <planche.html>");
 const corps = JSON.parse(readFileSync(`${D}/collectee.json`, "utf8"));
-const reglements = JSON.parse(readFileSync(`${D}/reglements.json`, "utf8"));
+const corpsReglages = JSON.parse(readFileSync(`${D}/reglages.json`, "utf8"));
+const { factures: reglements, acomptes } = JSON.parse(readFileSync(`${D}/reglements.json`, "utf8"));
+// Ce que la méthode D ajoute à la TVA du mois, par les acomptes : la facture
+// finale en déclarera autant de moins. Lu sur le cas, pas écrit à la main.
+const centimes = (t) => Math.round(Number(t) * 100);
+const deplaceParLesAcomptes = Object.values(acomptes)
+  .flatMap((a) => a.liste)
+  .reduce((s, r) => s + r.dAbord.reduce((a, x) => a + centimes(x.tva), 0) - r.parts.reduce((a, x) => a + centimes(x.tva), 0), 0);
+const eurosLus = (c) => new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR" }).format(c / 100).replace(/\u202f/g, " ");
 
 await composer({
   css: readFileSync(`${D}/css.txt`, "utf8"),
@@ -46,6 +63,7 @@ await composer({
       variantes: [
         { va: "aujourdhui", mot: "Aujourd’hui", dit: "L’acompte reçu sur le devis se mêle aux factures." },
         { va: "a-part", mot: "À part", dit: "Les acomptes reçus avant la facture ont leur bloc, comme dans le dossier comptable. Ils comptent dans le mois où ils sont reçus : le total ne change pas." },
+        { va: "acomptes-d", mot: "D", dit: `Votre méthode, acompte compris : il paie d’abord la part à 20 % du devis. Ce mois, ${eurosLus(deplaceParLesAcomptes)} de TVA en plus ; la facture finale en déclarera autant de moins. Touchez une ligne.` },
       ],
     },
     {
@@ -56,11 +74,18 @@ await composer({
         { va: "taux-a", mot: "A", dit: "Le total encaissé de la facture, puis la part de chaque taux. Les acomptes sont à part." },
         { va: "taux-b", mot: "B", dit: "Ses règlements écrits un par un sous le numéro, ses taux à côté comme aujourd’hui. Les acomptes sont à part." },
         { va: "taux-c", mot: "C", dit: "Votre version : le total, puis chaque règlement avec sa TVA. Touchez un règlement de Roux ou du premier Petit : il paie toute la facture, à proportion de ses taux. C’est ce que fait l’appli aujourd’hui." },
-        { va: "taux-d", mot: "D", dit: "Votre idée : les règlements paient d’abord la part à 20 %, puis la suivante. La plupart n’ont qu’un taux ; celui qui passe d’une part à l’autre en a deux. Touchez un règlement. À valider par la comptable." },
+        { va: "taux-d", mot: "D", dit: "Votre choix : les règlements paient d’abord la part à 20 %, puis la suivante. Celui qui passe d’une part à l’autre a deux taux. Tous les montants en gras. Touchez un règlement." },
+      ],
+    },
+    {
+      cle: "reglage",
+      mot: "Le réglage",
+      variantes: [
+        { va: "reglage", mot: "Mon entreprise", dit: "Sous « Je reverse ma TVA » : votre méthode devient un choix, la proportion reste celle des autres artisans. Touchez une ligne." },
       ],
     },
   ],
-  donnees: { reglements },
+  donnees: { reglements, acomptes },
   etats: [
     { nom: "aujourdhui", etape: "aujourdhui", corps },
     { nom: "a-part", etape: "aujourdhui", corps },
@@ -69,8 +94,10 @@ await composer({
     { nom: "taux-b", etape: "taux-aujourdhui", corps },
     { nom: "taux-c", etape: "taux-aujourdhui", corps },
     { nom: "taux-d", etape: "taux-aujourdhui", corps },
+    { nom: "acomptes-d", etape: "aujourdhui", corps },
+    { nom: "reglage", etape: "reglage", corps: corpsReglages },
   ],
-  retouches: (etat, { reglements }) => {
+  retouches: (etat, { reglements, acomptes }) => {
     const euros = (centimes) =>
       new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR" }).format(centimes / 100).replace(/\u202f/g, " ");
     const enCentimes = (texte) => Math.round(Number(texte.replace(/[^\d,-]/g, "").replace(",", ".")) * 100);
@@ -201,6 +228,35 @@ await composer({
     // chaque taux et une phrase qui dit pourquoi, avec les chiffres de la
     // facture. Le toucher encore la referme.
     const tauxLisible = (t) => `${String(Number(t)).replace(".", ",")} %`;
+
+    // Sous la ligne touchée, cachées jusqu'au toucher : la phrase qui dit
+    // pourquoi, puis sa part à chaque taux. `tr` prête son modèle de rangée.
+    const ajouterDetails = (tr, ligne, cle, phrase, parts) => {
+      ligne.dataset.detailOuvre = cle;
+      ligne.style.cursor = "pointer";
+      const details = [
+        rangee(tr, { mot: phrase, montant: "", taux: "", tva: "" }, "detail-planche", { mot: "12px" }),
+        ...parts.map((x) =>
+          rangee(tr, { mot: `dont à ${tauxLisible(x.taux)}`, montant: euros(Math.round(Number(x.ttc) * 100)), taux: "", tva: euros(Math.round(Number(x.tva) * 100)) }, "detail-planche", { taille: "13px", mot: "12px" })
+        ),
+      ];
+      // La phrase prend toute la largeur : elle n'a pas de chiffres.
+      const td = details[0].querySelector("td");
+      details[0].querySelector("td[colspan]").remove();
+      td.colSpan = 4;
+      td.querySelector("p").style.fontStyle = "italic";
+      details.forEach((d) => {
+        d.dataset.detailDe = cle;
+        d.hidden = true;
+        d.querySelectorAll(":scope > td:first-child").forEach((c) => (c.style.paddingLeft = "12px"));
+      });
+      details.at(-1).querySelectorAll(":scope > td").forEach((c) => (c.style.paddingBottom = "10px"));
+      let apres = ligne;
+      for (const d of details) {
+        apres.after(d);
+        apres = d;
+      }
+    };
     const reglementsEnRangees = (racine, mode) => {
       let n = 0;
       for (const tr of lignes(racine).filter((l) => !estUnAcompte(l))) {
@@ -228,8 +284,6 @@ await composer({
         lues.forEach(({ parts }, k) => {
           const cle = `detail-${++n}`;
           const ligne = faites[k];
-          ligne.dataset.detailOuvre = cle;
-          ligne.style.cursor = "pointer";
           let phrase;
           if (mode === "prorata") {
             const parts100 = tauxFacture.map((x) => `${Math.round((x.ttc / ttcFacture) * 100)} % à ${x.taux}`).join(", ");
@@ -241,28 +295,7 @@ await composer({
           } else {
             phrase = `La part à ${haut.taux} de la facture est déjà payée : il va à la part à ${tauxLisible(parts[0].taux)}.`;
           }
-          const details = [
-            rangee(tr, { mot: phrase, montant: "", taux: "", tva: "" }, "detail-planche", { mot: "12px" }),
-            ...parts.map((x) =>
-              rangee(tr, { mot: `dont à ${tauxLisible(x.taux)}`, montant: euros(Math.round(Number(x.ttc) * 100)), taux: "", tva: euros(Math.round(Number(x.tva) * 100)) }, "detail-planche", { taille: "13px", mot: "12px" })
-            ),
-          ];
-          // La phrase prend toute la largeur : elle n'a pas de chiffres.
-          const td = details[0].querySelector("td");
-          details[0].querySelector("td[colspan]").remove();
-          td.colSpan = 4;
-          td.querySelector("p").style.fontStyle = "italic";
-          details.forEach((d) => {
-            d.dataset.detailDe = cle;
-            d.hidden = true;
-            d.querySelectorAll(":scope > td:first-child").forEach((c) => (c.style.paddingLeft = "12px"));
-          });
-          details.at(-1).querySelectorAll(":scope > td").forEach((c) => (c.style.paddingBottom = "10px"));
-          let apres = ligne;
-          for (const d of details) {
-            apres.after(d);
-            apres = d;
-          }
+          ajouterDetails(tr, ligne, cle, phrase, parts);
         });
       }
     };
@@ -285,13 +318,112 @@ await composer({
       }
     };
 
-    for (const n of ["a-part", "taux-aujourdhui", "taux-a", "taux-b", "taux-c", "taux-d"]) aPart(etat(n));
+    // LES ACOMPTES EN D : chaque acompte reçoit ses parts « d'abord le taux le
+    // plus haut » à la place de celles du prorata ; « Par taux » et la TVA du
+    // total suivent, au centime. Le total encaissé ne bouge pas.
+    const acomptesDAbord = (racine) => {
+      const ecart = {};
+      let n = 0;
+      for (const tr of lignes(racine).filter(estUnAcompte)) {
+        const numero = sousDe(tr)[1].textContent.trim().replace(/^(Devis|Acompte) /, "");
+        const a = acomptes[numero];
+        if (!a) throw new Error(`L'acompte de ${numero} manque.`);
+        const montant = partsDe(tr).reduce((s, p) => s + enCentimes(p.montant.textContent), 0);
+        const r = a.liste.find((x) => Math.round(Number(x.montant) * 100) === montant);
+        if (!r) throw new Error(`L'acompte de ${euros(montant)} sur ${numero} manque.`);
+        const modele = partsDe(tr)[0];
+        const cases = r.dAbord.flatMap((x) => {
+          const [m, t, v] = [modele.montant, modele.taux, modele.tva].map((c) => c.cloneNode(true));
+          m.textContent = euros(Math.round(Number(x.ttc) * 100));
+          t.textContent = tauxLisible(x.taux);
+          v.textContent = euros(Math.round(Number(x.tva) * 100));
+          return [m, t, v];
+        });
+        tr.querySelector("td[colspan] > div").replaceChildren(...cases);
+        for (const [liste, signe] of [[r.parts, -1], [r.dAbord, 1]]) {
+          for (const x of liste) {
+            const e = (ecart[tauxLisible(x.taux)] ??= { ttc: 0, tva: 0 });
+            e.ttc += signe * Math.round(Number(x.ttc) * 100);
+            e.tva += signe * Math.round(Number(x.tva) * 100);
+          }
+        }
+        const [haut] = [...a.devis].sort((x, y) => Number(y.taux) - Number(x.taux));
+        const part = `la part à ${tauxLisible(haut.taux)} du devis (${euros(Math.round(Number(haut.ttc) * 100))})`;
+        const phrase =
+          r.dAbord.length > 1
+            ? `Il finit ${part}, payée en premier, puis commence la suivante.`
+            : r.dAbord[0].taux === haut.taux
+              ? `Il va à ${part}, payée en premier. La facture finale le reprendra à ${tauxLisible(haut.taux)}.`
+              : `${part[0].toUpperCase()}${part.slice(1)} est déjà payée : il va à la part à ${tauxLisible(r.dAbord[0].taux)}.`;
+        ajouterDetails(tr, tr, `acompte-${++n}`, phrase, r.dAbord);
+      }
+      const recap = [...racine.querySelectorAll('[data-atlas="recap-taux"]')];
+      let tvaEnPlus = 0;
+      for (const [taux, e] of Object.entries(ecart)) {
+        if (!e.ttc && !e.tva) continue;
+        const tr = recap.find((x) => x.querySelector("td").textContent.trim() === `À ${taux}`);
+        if (!tr) throw new Error(`« Par taux » n'a pas de rangée à ${taux}.`);
+        const [, ttc, , tva] = tr.querySelectorAll("td");
+        ttc.textContent = euros(enCentimes(ttc.textContent) + e.ttc);
+        tva.textContent = euros(enCentimes(tva.textContent) + e.tva);
+        tvaEnPlus += e.tva;
+      }
+      if (Object.values(ecart).reduce((s, e) => s + e.ttc, 0) !== 0) throw new Error("La méthode D ne change pas ce qui est encaissé.");
+      const totalTva = racine.querySelectorAll('[data-atlas="total-calculette"] td')[3].querySelector("span");
+      totalTva.textContent = euros(enCentimes(totalTva.textContent) + tvaEnPlus);
+    };
+
+    // « Met tout les montant en gras » : chaque montant du tableau, détails
+    // compris.
+    const enGras = (racine) => {
+      for (const el of racine.querySelectorAll('[data-atlas="tableau-calculette"] *')) {
+        if (el.children.length === 0 && /€\s*$/.test(el.textContent)) el.style.fontWeight = "700";
+      }
+    };
+
+    // LE RÉGLAGE, sous « Je reverse ma TVA aux impôts », sur son modèle : la
+    // même phrase qui se finit par l'une des deux lignes. Coché : son choix.
+    const reglage = (racine) => {
+      const label = [...racine.querySelectorAll("p")].find((p) => p.textContent.trim() === "Je reverse ma TVA aux impôts");
+      if (!label) throw new Error("« Je reverse ma TVA aux impôts » manque.");
+      label.parentElement.querySelectorAll('[role="radio"]').forEach((b) => (b.dataset.dit = "Dans l’appli : ce choix se coche, comme aujourd’hui."));
+      const neuf = label.parentElement.cloneNode(true);
+      neuf.setAttribute("data-atlas", "methode-des-taux-planche");
+      neuf.querySelector('[data-atlas="ecart-des-regimes"]').parentElement.remove();
+      neuf.querySelector("p").textContent = "Un acompte ou un règlement paie";
+      const groupe = neuf.querySelector('[role="radiogroup"]');
+      groupe.setAttribute("aria-label", "Comment un règlement se partage entre les taux");
+      const [proportion, dAbord] = groupe.querySelectorAll('[role="radio"]');
+      const textes = (b, titre, quoi) => {
+        const [t, q] = b.querySelectorAll(".min-w-0 > span");
+        t.textContent = titre;
+        q.textContent = quoi;
+        b.dataset.methodePlanche = "oui";
+        b.dataset.dit = "Dans l’appli : les règlements reçus à partir d’aujourd’hui suivent ce choix.";
+      };
+      textes(proportion, "Chaque taux, à proportion", "Un peu de chaque taux de la facture.");
+      textes(dAbord, "D’abord le taux le plus haut", "La part à 20 % d’abord, puis la suivante.");
+      const coche = (b) => b.querySelector(".mt-px > span");
+      const [pris, libre] = [coche(proportion).style.boxShadow, coche(dAbord).style.boxShadow];
+      coche(proportion).style.boxShadow = libre;
+      coche(dAbord).style.boxShadow = pris;
+      proportion.setAttribute("aria-checked", "false");
+      dAbord.setAttribute("aria-checked", "true");
+      neuf.querySelector(":scope > p:last-child").textContent = "Les règlements déjà reçus gardent leur TVA. Votre comptable valide ce choix.";
+      label.parentElement.after(neuf);
+    };
+
+    for (const n of ["a-part", "taux-aujourdhui", "taux-a", "taux-b", "taux-c", "taux-d", "acomptes-d"]) aPart(etat(n));
     totalPuisTaux(etat("taux-a"));
     reglementsEcrits(etat("taux-b"));
     reglementsEnRangees(etat("taux-c"), "prorata");
     reglementsEnRangees(etat("taux-d"), "dAbord");
+    reglementsEnRangees(etat("acomptes-d"), "dAbord");
+    acomptesDAbord(etat("acomptes-d"));
+    for (const n of ["taux-d", "acomptes-d"]) enGras(etat(n));
+    reglage(etat("reglage"));
 
-    for (const n of ["aujourdhui", "a-part", "taux-aujourdhui", "taux-a", "taux-b", "taux-c", "taux-d"]) {
+    for (const n of ["aujourdhui", "a-part", "taux-aujourdhui", "taux-a", "taux-b", "taux-c", "taux-d", "acomptes-d"]) {
       const racine = etat(n);
       racine.querySelectorAll('[data-atlas="total-calculette"] button').forEach((b) => (b.dataset.dit = "Dans l’appli : le montant se copie, pour votre déclaration."));
       racine.querySelectorAll('[data-atlas="ouvrir-la-facture"]').forEach((a) => {
@@ -308,6 +440,19 @@ document.addEventListener("click", (ev) => {
   if (!ligne) return;
   ev.preventDefault(); ev.stopImmediatePropagation();
   ligne.closest("[data-planche]").querySelectorAll('[data-detail-de="' + ligne.dataset.detailOuvre + '"]').forEach((d) => { d.hidden = !d.hidden; });
+});
+// Le réglage se coche : la pastille passe d'une ligne à l'autre, puis la
+// planche dit ce que l'appli en fait.
+document.addEventListener("click", (ev) => {
+  const choisi = ev.target.closest("[data-methode-planche]");
+  if (!choisi || choisi.getAttribute("aria-checked") === "true") return;
+  const autre = [...choisi.parentElement.querySelectorAll("[data-methode-planche]")].find((b) => b !== choisi);
+  const coche = (b) => b.querySelector(".mt-px > span");
+  const pris = coche(autre).style.boxShadow;
+  coche(autre).style.boxShadow = coche(choisi).style.boxShadow;
+  coche(choisi).style.boxShadow = pris;
+  autre.setAttribute("aria-checked", "false");
+  choisi.setAttribute("aria-checked", "true");
 });
 `,
   sortie: resolve(sortieDonnee),
