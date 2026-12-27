@@ -37118,7 +37118,7 @@ Sa planche du 5 novembre 2026 (`appli/soignee/hiverner-l-arrosage.html`), sa ré
 
 **Le mois partagé ne connaît pas l'hivernage.** `MoisCharge` reçoit un `signeDuJour` que l'écran lui donne, jour par jour ; sans lui, la case reste celle d'avant, au pixel (`display: contents`). Le calendrier de l'écran d'envoi n'en sait rien.
 
-**Les coordonnées gardent trois états.** Une case ne dit que oui ou non : sans le troisième, corriger un téléphone aurait répondu « non » à la question de l'arrosage, et elle ne serait jamais revenue. *Depuis le 26 décembre 2026 (§771), une case n'est envoyée que si on l'a touchée : la case de l'arrosage peut se cocher d'elle-même pour un devis accepté, et la renvoyer l'aurait écrite comme sa réponse.*
+**Les coordonnées gardent trois états.** Une case ne dit que oui ou non : sans le troisième, corriger un téléphone aurait répondu « non » à la question de l'arrosage, et elle ne serait jamais revenue. *Depuis le 26 décembre 2026 (§771), une case n'est envoyée que si on l'a touchée : la case de l'arrosage peut se cocher d'elle-même pour un devis accepté, et la renvoyer l'aurait écrite comme sa réponse.* *Depuis le même jour (§772), sa fiche a sa porte, sous son téléphone ; les deux cases restent, et son « Oui » à l'hivernage y écrit par le même chemin que la fiche (`saReponseSurLHivernage`).*
 
 ## §562 : Une note dictée qui ne part pas est gardée sur le téléphone, et repart sur son appui
 
@@ -45064,7 +45064,7 @@ Contrôles : `test-feuille-main-oeuvre.ts` (la règle, ses cinq cas), `test-main
 
 | Décision | Pourquoi |
 |---|---|
-| **la pièce est la mémoire** : rien ne se recopie sur le client à l'acceptation ; `sonArrosage` (`src/lib/hivernage.ts`) lit les devis acceptés (lignes et titre) avec ses réponses | l'acceptation s'écrit par plusieurs chemins (le lien, ses trois branches, le papier) et se défait (`defaireLAcceptation`) ; une copie aurait demandé un crochet par chemin, un retrait à la défaite, et n'aurait rien dit des devis déjà acceptés |
+| **la pièce est la mémoire** : rien ne se recopie sur le client à l'acceptation ; `sonArrosage` (`src/lib/hivernage.ts`) lit les devis acceptés (lignes et titre) avec ses réponses. *Amendé le même jour (§772) : son « Oui » à l'hivernage dit aussi l'arrosage, qui tient alors sans le devis.* | l'acceptation s'écrit par plusieurs chemins (le lien, ses trois branches, le papier) et se défait (`defaireLAcceptation`) ; une copie aurait demandé un crochet par chemin, un retrait à la défaite, et n'aurait rien dit des devis déjà acceptés |
 | deux degrés de texte, une seule fonction (`ceQueDitLeTexte`) : « arrosage automatique » (casse, accents, pluriel, trait d'union ignorés) nomme le réseau ; « arrosage » seul ne fait que poser la question | « arrosage de reprise » n'est pas un réseau ; « turbines » ou « électrovannes » ne sont pas lus, ce serait deviner |
 | **seul le devis accepté répond à sa place** ; une facture, même « arrosage automatique », ne fait que poser la question | sa « B » du 6 novembre (§561), que sa demande ne change pas |
 | sa réponse se date (`clients.arrosage_repondu_le`, migration 0260) ; une pièce strictement plus tardive passe devant, le même jour sa réponse garde le dernier mot | un « Non » donné à une facture d'« arrosage de reprise » ne doit pas cacher le réseau posé l'année d'après ; un « Non » donné après le devis doit tenir |
@@ -45074,3 +45074,18 @@ Contrôles : `test-feuille-main-oeuvre.ts` (la règle, ses cinq cas), `test-main
 | la fiche et Vos clients lisent les mêmes morceaux : ses réponses (`SES_REPONSES`) et ses pièces (`lireLesPiecesQuiParlent`, `src/server/repositories/hivernage.ts`) ; la liste ne lit que celles qui répondent (`PIECES_QUI_REPONDENT`, `src/lib/hivernage.ts`, que `sonArrosage` pèse aussi), en un aller ; la case des coordonnées montre `sonArrosage` | la goutte dépend maintenant des devis : la liste, qui ne lisait que les colonnes du client, aurait contredit la fiche ; et lire pour elle toutes les lignes de factures, ses contrats et ses hivernages posés coûtait sept allers vers la base sur l'écran dont il a dit la lenteur le 24 décembre (§768) |
 
 Contrôles : `test-hivernage.ts` (la règle pure), `test-hivernage-db.ts` (sous `atlas_app` : le lien, le papier, l'acceptation défaite, le titre, la réponse datée, l'autre entreprise), `test-migration-0260-base-habitee.ts` (le plafond, sous FORCE RLS), `test-hivernage-devis-accepte-e2e.ts` (son geste : le client signe sur son lien, la fiche, les coordonnées, Vos clients).
+
+## §772 : La porte de son hivernage, sous son téléphone
+
+*Sa demande du 26 décembre 2026 : « Il faut savoir qu'il faut cliquer sur modifier les coordonnées pour ensuite ajouter le contrat d'hivernage. Est-ce qu'on peut pas faire une porte plus simple, plus visible? » Sa réponse devant la planche (`appli/soignee/porte-de-l-hivernage.html`) : « La B ». Elle amende §561 et §771.*
+
+| Décision | Pourquoi |
+|---|---|
+| une ligne de sa plage, sous son téléphone, sur **chaque** fiche et en toute saison : « Ajouter son hivernage », ou « Vous faites son hivernage » quand ses deux réponses le disent (`porteDeLHivernage`, `src/lib/hivernage.ts`) | la question de la fiche ne paraît que quand une pièce parle d'arrosage (`ceQueLaFicheDit`) ; pour tout autre client, la seule porte était deux cases dans ses coordonnées, la seconde cachée sous la première |
+| elle ouvre **la** question que la fiche pose déjà, à la place de ce que la fiche dit, et la referme ; elle n'écrit rien et n'ajoute aucune page à remonter (l'état ouvert vit dans l'écran, partagé par `AvecLaPorteDeLHivernage`) | une seule carte à cette place, une seule façon de répondre ; le retour ramène à la page d'avant (sa règle du 24 décembre) |
+| sa question ne dit « Il a un arrosage automatique. » que quand c'est su (`arrosageSu`) ; sinon « Arrosage automatique » | ne pas affirmer à l'écran ce que rien ne dit |
+| **son « Oui » à l'hivernage dit aussi l'arrosage**, daté du jour, sur la fiche comme dans ses coordonnées (`saReponseSurLHivernage`, le seul chemin qui écrit `hivernage_par_nous`) ; son « Non » ne dit rien de l'arrosage | on n'hiverne pas un arrosage qu'il n'a pas ; noté seul, ce « Oui » ne ferait paraître ni goutte ni carte, et l'arrosage que seul un devis disait partirait avec son acceptation défaite |
+| dans ses coordonnées, l'arrosage décoché du même geste garde le dernier mot | sa réponse explicite passe devant ce que l'hivernage suppose |
+| son « Non » est noté même quand rien ne dit l'arrosage, comme sur la carte de la fiche ; la même ligne le reprend | une seule signification pour la même question ; la planche disait « Rien n'est noté », écart dit dans `docs/lot-porte-de-l-hivernage.md` |
+
+Contrôles : `test-hivernage.ts` (la règle de la ligne, la ligne et la goutte d'accord), `test-hivernage-db.ts` (sous `atlas_app` : le « Oui » et le « Non » par la porte, l'acceptation défaite, ses coordonnées, l'autre entreprise), `test-porte-de-l-hivernage-e2e.ts` (son geste : la ligne, la question, « Oui », Vos clients, « Non », le retour).
