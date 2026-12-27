@@ -2,6 +2,12 @@
 
 Trié le 26 décembre 2026 (`docs/lot-tri-du-todo.md`) : 410 entrées en sont sorties, 363 réglées et 47 vieux essais sans trace retirés sur son « Oui » (ses phrases qui n'étaient écrites nulle part ailleurs sont recopiées dans ce document) ; 208 autres, que le tri croit réglées mais qui portent un reste possible, sont restées, marquées « [tri du 26 décembre 2026 : réglé, sauf un reste à relire] ». Elles se relisent telles qu'elles étaient par `git show 553f026:TODO.md`, et un renvoi « `TODO.md` §… » d'un document plus ancien y trouve sa cible.
 
+## ⏳ LE MÉTIER DE L'ENTREPRISE (27 décembre 2026) : PLANCHE PUBLIÉE ; À LUI DE CHOISIR
+
+- Sa réponse : *« Faut la resserve au paysagiste et Elageur mais comment faire ? »*, puis *« Oui pour le jardinier 2 oui »*. Sa planche : `appli/soignee/metier-de-l-entreprise.html`. Le détail : `docs/lot-planche-metier-de-l-entreprise.md`.
+- À lui : la planche telle quelle, ou ce qu'il faut changer (les mots, la place de la question).
+- Puis le code, sur la branche `claude/laughing-gauss-tl77wv` (où vit la ligne « Ajouter son hivernage ») : une colonne neuve sur les entreprises, vide pour les comptes d'aujourd'hui ; une règle pure ; la question de la création du compte ; les cases de Mon entreprise. Une seule batterie pour les trois lots (le devis accepté, la porte, le métier).
+
 ## ⏳ LA TVA D'UNE VENTE DE BIENS (27 décembre 2026) : PLANCHE PUBLIÉE ; À LUI DE CHOISIR
 
 - La trouvaille 8 de la revue du lot « Ce que vous facturez » : la TVA d'une vente de biens est due le mois de la facture, ou de l'acompte payé avant (CGI, art. 269, 2-a), jamais au paiement. Sa planche : `appli/soignee/tva-d-une-vente.html`. Le détail : `docs/lot-planche-tva-d-une-vente.md`.
