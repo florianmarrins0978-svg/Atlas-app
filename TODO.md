@@ -16,14 +16,16 @@ Trié le 26 décembre 2026 (`docs/lot-tri-du-todo.md`) : 410 entrées en sont so
 (`docs/lot-planche-ce-que-vous-facturez.md`) et ses choix du 27 décembre 2026
 (« Vous facturez » B ; « Les deux » A ; le papier et le SIRET du client
 proposés ; les mots du devis comme la facture ; « À l'étranger » A ; la TVA
-d'une vente A). Codé : le réglage « Vous facturez », la question « Cette
+d'une vente A ; le « Mr. » d'une collectivité retiré). Codé : le réglage « Vous facturez », la question « Cette
 facture », la ligne « Opérations », l'option pour les débits imprimée, BT-23
 dans la Factur-X, le rappel des pénalités du devis aligné, la case « À
-l'étranger » de la fiche, la TVA d'une vente due à sa facture. Reste :
+l'étranger » de la fiche, la TVA d'une vente due à sa facture, le SIRET du
+client exigé au 1er septembre 2027, plus de « Mr. » devant une collectivité
+nommée sans pastille. Reste :
 
 | | |
 |---|---|
-| **le SIRET du client exigé** | sa planche est choisie (*« Le papier et client je choisis proposé »*), et le repère d'une entreprise à l'étranger est codé (sa A : `casesDuClient`, `recoitLaFactureElectronique`, migration 0263). Attend sa réponse : la date, dès aujourd'hui ou le 1er septembre 2027 |
+| le SIRET du client, la date | codé au 1er septembre 2027 (`JOUR_DU_SIRET_DU_CLIENT`, `src/lib/mentions-manquantes.ts`), date d'une PME, sur sa demande de se renseigner. Posé à sa comptable (question 16 de `appli/soignee/questions-au-comptable.html`) : si elle dit « dès aujourd'hui », la date change, rien d'autre |
 | une entreprise à l'étranger, à la création du chantier | la case n'est que sur la fiche (`src/lib/civilite.ts`, `casesDuClient`) : la création du chantier garde la case SIRET, que l'on peut laisser vide. À lui, s'il veut la case là aussi (pas dessinée) |
 | l'e-reporting d'une entreprise à l'étranger | au 1er septembre 2027, avec la liaison de la plateforme : sa facture part en PDF (`pieceDeLaFacture`), rien ne se transmet encore |
 | la TVA d'une facture « Les deux » | comptée comme des prestations (`regimeDeCeQuiEstFacture`, sa planche) : à confirmer avec sa comptable |
@@ -31,8 +33,7 @@ l'étranger » de la fiche, la TVA d'une vente due à sa facture. Reste :
 | la facture d'acompte chez qui fait « les deux » | elle prend « Prestations » d'office, sans question : rien ne se choisit sur un acompte aujourd'hui. À lui, si un acompte de vente de biens se présente |
 | la clause 3 des conditions générales d'origine | elle dit le taux d'un particulier ou d'une entreprise ; pour une mairie, le taux de la commande publique n'y est pas, quand le rappel du devis le dit (`src/lib/conditions-generales.ts`, `TEXTE_ORIGINE_CONDITIONS_GENERALES`). C'est son texte, qu'il a retenu tel quel et que chaque artisan réécrit : à lui |
 | les rangées à cocher | 5 copies du dessin de `ChoixEnRangees` restent (`docs/doublons-et-rustines.md`) |
-| le « Mr. » d'une collectivité sans pastille | « Département de Loire-Atlantique » sans pastille s'imprime « Mr. Département… », avec le SIRET et les règles d'un client public : la liste du « Mr. » ne lit pas les mots d'une collectivité (`MARQUEURS_PUBLICS`, `src/lib/civilite.ts`), voulu pour ne pas changer le nom imprimé de clients existants. À lui |
-| la case SIRET d'une société sans pastille | ses pièces portent son SIRET (`siretDuClient` lit le nom), sa fiche ne montre la case que sous une pastille (`casesDuClient`). Antérieur, réduit le 27 décembre 2026 : l'allumer sans pastille est un écran à dessiner. À lui |
+| **la case SIRET d'une société sans pastille** | ses pièces portent son SIRET (`siretDuClient` lit le nom), sa facture le demandera au 1er septembre 2027, sa fiche ne montre la case que sous une pastille (`casesDuClient`). Sa planche est publiée (`appli/soignee/societe-sans-pastille.html`, `docs/lot-planche-societe-sans-pastille.md`) : A, « Entreprise » allumée d'office ; B, les cases ouvertes sans pastille. Attend son choix, puis le code |
 | la facture d'un passage d'entretien sans civilité | pas jouée en base : même appel (`siretDuClient`, `factures.ts`) et même relecture à l'émission que la facture sans devis, jouée par `scripts/test-siret-du-client-db.ts` |
 
 ## ⏳ LES PRIX D'UN FOURNISSEUR : SCANNER, IMPORTER, CHANGER, RETIRER PLUSIEURS, AUGMENTER (26 décembre 2026) : PLANCHE PUBLIÉE ; À LUI DE CHOISIR

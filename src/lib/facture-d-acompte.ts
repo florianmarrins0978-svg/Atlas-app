@@ -73,8 +73,9 @@ export function clientDeLaFactureDAcompte<C extends { nom: string | null }>(tva:
 /**
  * « La faire » s'offre sous l'acompte : son client en veut une, sa TVA est
  * figée, elle n'est pas faite, et la facture des travaux n'est pas partie. Le
- * planning et la facture des travaux lisent la même règle ; l'adresse manquante
- * se dit au toucher (`refusDeLaFactureDAcompte`), comme au planning.
+ * planning et la facture des travaux lisent la même règle ; l'adresse ou le
+ * SIRET qui manque se dit au toucher (`refusDeLaFactureDAcompte`), comme au
+ * planning.
  */
 export function offreLaFactureDAcompte(a: {
   client: { nom: string | null; civilite: CiviliteChoisie };
