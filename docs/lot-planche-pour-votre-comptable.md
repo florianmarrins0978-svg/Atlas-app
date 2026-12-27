@@ -118,6 +118,14 @@ Les six autres sont écartés, chacun avec sa raison, dans `.impeccable/config.j
 | Défaut de l'appli vu en capturant : une ligne URSSAF rangée par « Impôts, cotisations » part au 635 ; ses cotisations à lui vont au 646 | la session suivante, dans son propre lot (`TODO.md`) |
 | Défaut de l'appli vu en capturant : une ligne dont un seul ticket correspond affiche « Aucun ticket ne correspond » (`CarteARegarder.tsx:603`) alors que le Check up le reliera | la session suivante, dans son propre lot (`TODO.md`) |
 
+## Après la publication : sa correction du 27 décembre 2026
+
+> Modifie ligne à ligne par : ligne par ligne
+
+- **Fait** dans la page : le titre « Vérifier ligne par ligne. » et la question « Mon comptable ne veut pas d'accès. » (« se vérifie ligne par ligne ») ; dans `appli/essais.html`, la description de la planche.
+- **Laissé, avec sa raison** : le texte de remplacement de la capture de la porte cite le bouton tel que l'image le montre, « Vérifier ligne à ligne ». C'est le libellé de l'appli (`src/app/comptable/clients/[acces]/page.tsx:166`, et le titre de l'écran, `src/app/comptable/clients/[acces]/[dossier]/verifier/page.tsx:13`). Changer l'appli, puis reprendre la capture : à lui de le dire.
+- C'est un choix de mots, pas un oubli du lot : la mesure ci-dessous ne bouge pas.
+
 ## La mesure
 
 - trouvé par la revue : 12
