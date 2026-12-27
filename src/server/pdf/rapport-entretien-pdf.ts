@@ -19,7 +19,7 @@ import { libelleMinutes } from "../../lib/passage-entretien";
 // **Régénéré, jamais stocké** : un rapport parti ne change plus (`figerPassage`,
 // `supprimerPassage` refuse), donc le PDF refait dit ce que la page dit.
 
-// **L'en-tête aussi** : figé à l'envoi avec le rapport (migration 0263), il
+// **L'en-tête aussi** : figé à l'envoi avec le rapport (migration 0267), il
 // n'est plus relu sur l'entreprise ni sur la fiche du client. Sans montant, un
 // IBAN inviterait à payer une somme que personne n'a écrite : il n'y en a pas.
 export type RapportEntretienPdfData = { rapport: RapportPublic };

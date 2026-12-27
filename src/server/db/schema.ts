@@ -593,7 +593,7 @@ export const passagesEntretien = pgTable(
     clientCiviliteFigee: text("client_civilite", { enum: ["mr", "mme", "entreprise", "public"] }),
     /**
      * L'en-tête du retour, figé à l'envoi comme celui du devis et de la facture
-     * (migration 0263) : l'entreprise et les coordonnées du client que sa page
+     * (migration 0267) : l'entreprise et les coordonnées du client que sa page
      * et son PDF portent. Un retour parti ne change plus quand une fiche bouge.
      * Se lit par `enTeteDuRetour`, jamais seul.
      */
@@ -4932,9 +4932,9 @@ export const fichesSecurite = pgTable(
     signeePar: uuid("signee_par").references(() => users.id, { onDelete: "set null" }),
     signeeLe: timestamp("signee_le", { withTimezone: true }),
     transmiseLe: timestamp("transmise_le", { withTimezone: true }),
-    /** Ce que la fiche dit du chantier, arrêté à sa signature (`ChantierSigne`, migration 0262) ; se lit par `ceQueDitLaFiche`. */
+    /** Ce que la fiche dit du chantier, arrêté à sa signature (`ChantierSigne`, migration 0266) ; se lit par `ceQueDitLaFiche`. */
     chantierSigne: jsonb("chantier_signe"),
-    /** La carte imprimée, gardée à la signature (`CarteSignee`, migration 0262) ; se lit par `arretDeLaSignature`, jamais seule. */
+    /** La carte imprimée, gardée à la signature (`CarteSignee`, migration 0266) ; se lit par `arretDeLaSignature`, jamais seule. */
     carteSignee: jsonb("carte_signee"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),

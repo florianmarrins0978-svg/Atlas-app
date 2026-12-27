@@ -168,6 +168,24 @@
 <td>le <code>catch</code> qui ne faisait que journaliser (trouvé par la revue)</td>
 <td><code>src/app/planning/AjoutDunClient.tsx:427</code></td>
 </tr>
+<tr>
+<td><strong>Un nom écrit au-dessus de la liste des noms</strong> (quatrième revue, sur les deux lots fusionnés)</td>
+<td><strong>Corrigé à la racine</strong> : « Poser » posait ce nom (le serveur le retrouve, ou crée sa fiche) sans montrer « Travaux à faire », contre ta règle « dans tous les cas ». « Poser » et le bloc lisent maintenant une seule règle, <code>aUnClient</code> : un client touché, ou un nom écrit</td>
+<td>la seconde écriture de cette règle (<code>retenu !== null || inconnu</code>), et le cas de la suite qui exigeait le bloc caché, remplacé par son contraire</td>
+<td><code>src/app/planning/AjoutDunClient.tsx</code></td>
+</tr>
+<tr>
+<td><strong>Une liste de travaux qui n'en est pas une</strong> (quatrième revue, ce qu'elle n'avait pas pu vérifier)</td>
+<td><strong>Corrigé à la racine</strong> : le lecteur unique (<code>travauxDeLaSaisie</code>) refuse ce qui n'est pas une liste de textes ; une chaîne envoyée par une page faussée se serait écrite lettre à lettre, un travail par lettre</td>
+<td>rien à retirer : aucun contrôle ne le faisait ; la pose ne saute plus le lecteur que sur une vraie liste vide (<code>poserDesMoities</code>)</td>
+<td><code>src/lib/taches-du-devis.ts</code>, <code>src/server/repositories/chantiers.ts</code></td>
+</tr>
+<tr>
+<td><strong>Les numéros de migration du lot de la fiche de sécurité</strong> (quatrième revue)</td>
+<td><strong>Corrigé</strong> : 0262 devient 0266, 0263 devient 0267. Deux branches actives les tenaient avant lui (<code>relaxed-noether-61oz7k</code> : 0262 à 09:23, 0263 à 13:16 ; <code>blissful-galileo-6y17q0</code> : 0262 à 09:26, et son essai au même chemin) ; aucune n'est passée sur <code>main</code>, donc rien ne se rejoue chez toi</td>
+<td>les deux numéros en double</td>
+<td><code>drizzle/0266_fiche_signee_arretee.sql</code>, <code>drizzle/0267_retour_garde_son_en_tete.sql</code></td>
+</tr>
 </tbody></table></div>
 <h2 id="ce-qui-a-été-fait-autrement-et-pourquoi">Ce qui a été fait autrement, et pourquoi</h2>
 <div class="tablewrap"><table><thead><tr>
@@ -216,7 +234,7 @@
 </tr>
 <tr>
 <td><strong>ce qui n'est pas à l'écran ne part pas</strong></td>
-<td>même règle que les cases de la fiche d'un nouveau client : pendant que la recherche tourne, ou quand la liste des noms est à l'écran, le bloc s'efface et ses travaux ne partent pas (<code>src/app/planning/AjoutDunClient.tsx:447</code>) ; ils restent écrits, et reviennent avec le client choisi</td>
+<td>~~pendant que la recherche tourne, ou quand la liste des noms est à l'écran, le bloc s'efface et ses travaux ne partent pas~~ ; <strong>changé à la fusion du 27 décembre</strong> (trouvaille 2 de la quatrième revue) : « Poser » posait ce nom sans bloc, contre ta règle « dans tous les cas ». Le bloc suit maintenant la règle de « Poser » (<code>aUnClient</code>, <code>src/app/planning/AjoutDunClient.tsx:464</code>) : un nom écrit, au-dessus d'une liste ou non, a ses travaux, et ce que l'écran montre part</td>
 </tr>
 <tr>
 <td><strong>le composant ne s'appelle pas <code>TravauxAFaire</code></strong></td>
@@ -230,6 +248,18 @@
 <td><strong>la suite de l'hivernage n'est pas réécrite</strong></td>
 <td>la revue l'a signalée comme le même défaut. Elle appelle en une ligne <code>poserLeClientSurLeJour</code>, la fonction unique que l'action appelle (<code>src/app/clients/[id]/actions-hivernage.ts:126</code>, <code>scripts/test-hivernage-db.ts:147</code>) : elle ne recopie aucune suite d'appels. Les contrôles d'entrée de « Le prévoir » ne bougent pas dans ce lot</td>
 </tr>
+<tr>
+<td><strong>une page restée ouverte pendant le déploiement</strong> (quatrième revue, non vérifié par elle)</td>
+<td>écarté : <code>poserLesMoitiesAction</code> prend désormais <code>travaux</code> avant la décision, mais une page bâtie avant le déploiement n'atteint jamais le nouveau serveur avec ses anciens arguments : l'identifiant d'une action serveur se fabrique à la construction, et l'ancien est inconnu du nouveau (<code>ARCHITECTURE.md</code> §65). La pose part dans le vide, et l'écran le dit (<code>.catch</code> de <code>poser</code>, <code>src/app/planning/AjoutDunClient.tsx:551</code>)</td>
+</tr>
+<tr>
+<td><strong>l'adresse de la relecture qui porte les travaux</strong> (quatrième revue, non vérifié par elle)</td>
+<td>écarté : le pire cas (100 travaux de 200 caractères, <code>TRAVAUX_MAX</code> et <code>TRAVAIL_MAX</code>, <code>src/lib/taches-du-devis.ts:188</code>) fait 20 900 caractères, au delà des 16 384 que Node accepte (<code>node -e 'console.log(require("http").maxHeaderSize)'</code>) ; il faudrait écrire 79 travaux de 200 caractères sur une feuille avant « Relire le devis ». Le jour fait déjà ce chemin</td>
+</tr>
+<tr>
+<td><strong>le logo et l'habillage du contrat relus au jour</strong> (quatrième revue, non vérifié par elle)</td>
+<td>écarté : c'est la règle du devis envoyé, ton choix A du 5 octobre 2026 (<code>habillageDuDevis</code>, <code>src/server/repositories/devis.ts:916</code> : l'attestation figée, l'allure relue), que le contrat suit (<code>src/server/repositories/contrats-entretien.ts:489</code>) ; ta réponse « Ok pour le retour » visait l'en-tête</td>
+</tr>
 </tbody></table></div>
 <h2 id="la-demande">La demande</h2>
 <blockquote>il faut pouvoir rajouter travaux à faire comme il y a dans autre chose.</blockquote>
@@ -241,6 +271,8 @@
 <blockquote>Ce que je veux, c'est qu'en gros, quand on ajoute un client, dans tous les cas, que l'on puisse ajouter un travail et que ce travail-là apparaisse dans les travaux à faire sur la fiche du client. Mais en aucun cas que ça ne rajoute un travail sur le devis. Un devis envoyé, on ne doit pas pouvoir le modifier.</blockquote>
 <p>Puis, à la troisième livraison, sur la liste à la main qu'un devis parti remplace, le tiroir qui pose sans bloc, et la batterie suivie de <code>main</code> :</p>
 <blockquote>Laisse Comme ça Non pas encore</blockquote>
+<p>Puis, le 27 décembre, pour ce lot et celui de la fiche de sécurité (le lot 2, <code>docs/lot-fiche-securite-croquis.md</code> et <code>docs/lot-carte-retour-contrat-figes.md</code>) :</p>
+<blockquote>fusionne avec le lot numéro 2 et joue une seule batterie pour vous deux. Vérifiez bien qu'il n'y a pas de rustine, pas de doublon, que tout a été corrigé à la racine. Et je veux des tests en base réelle pour vérifier que tout fonctionne et que rien n'est cassé ailleurs. Et joue la batterie.</blockquote>
 <h2 id="les-inventaires">Les inventaires</h2>
 <div class="tablewrap"><table><thead><tr>
 <th>Liste</th>
@@ -285,11 +317,11 @@
 <tr>
 <td>montages de l'écran touché</td>
 <td><code>git grep -n "&lt;AjoutAuJour" -- src</code></td>
-<td>2 : la carte du jour (<code>CarteDuJour.tsx:1049</code>), la liste des jours (<code>PlanningClient.tsx:2199</code>)</td>
+<td>2 : la carte du jour (<code>CarteDuJour.tsx:1049</code>), la liste des jours (<code>PlanningClient.tsx:2236</code>)</td>
 </tr>
 <tr>
 <td>suites navigateur qui ouvrent ou mènent le geste « Poser », ou les travaux de la fiche</td>
-<td><code>grep -rlE 'data-atlas="ajouter"|data-qui|poser-le-client|poser-le-temps|voie-temps|voie-client|temps-travail|client-travail|nom-du-client|quoi-cest|ajouter-travail|ouvrir-travaux|compte-des-travaux' scripts/<em>e2e</em>.ts</code></td>
+<td><code>grep -rlE 'data-atlas="ajouter"|data-qui|poser-le-client|poser-le-temps|voie-temps|voie-client|temps-travail|client-travail|nom-du-client|quoi-cest|ajouter-travail|ouvrir-travaux|compte-des-travaux' scripts/*e2e*.ts</code></td>
 <td>10 : <code>bloquer-sans-devis</code>, <code>deplacer-sur-le-calendrier</code>, <code>devis-expire</code>, <code>fiche-securite</code>, <code>planning</code>, <code>planning-memoire</code>, <code>poser-a-sa-place</code>, <code>poser-une-date</code>, <code>travaux-a-faire</code>, <code>travaux-a-la-main</code></td>
 </tr>
 <tr>
@@ -310,7 +342,7 @@
 <tr>
 <td>qui remonte une liste dans le cache de la feuille</td>
 <td><code>git grep -n "remonterLesTravaux" -- src/app/planning/PlanningClient.tsx</code></td>
-<td>2 appels : la pose, <code>travauxChanges</code></td>
+<td>4 appels (rejoué à la fusion du 27 décembre ; le troisième morceau en avait ajouté deux sans corriger ce compte) : la pose (<code>:1386</code>), « Poser à sa place » (<code>:1566</code>), la relance (<code>:1604</code>), <code>travauxChanges</code> (<code>:1770</code>)</td>
 </tr>
 <tr>
 <td>suites base qui atteignent ces fonctions</td>
@@ -374,7 +406,7 @@
 </tr>
 <tr>
 <td>suites navigateur qui atteignent les écrans touchés</td>
-<td>les repères de <code>RelancesDuDevis.tsx</code> et <code>TravauxAFaire.tsx</code> (<code>grep -o 'data-atlas="[a-z-]<em>"'</code>), cherchés dans <code>scripts/</em>e2e<em>.ts</code> ; plus l'inventaire de « Poser » ci-dessus ; plus la page du devis (<code>grep -l "devis-complet" scripts/</em>e2e*.ts | xargs grep -l "Continuer"</code>)</td>
+<td>les repères de <code>RelancesDuDevis.tsx</code> et <code>TravauxAFaire.tsx</code> (<code>grep -o 'data-atlas="[a-z-]*"'</code>), cherchés dans <code>scripts/*e2e*.ts</code> ; plus l'inventaire de « Poser » ci-dessus ; plus la page du devis (<code>grep -l "devis-complet" scripts/*e2e*.ts | xargs grep -l "Continuer"</code>)</td>
 <td>8 par les repères, 11 avec « Poser », et <code>anneau-vers-devis</code> pour la page du devis sans relecture : 12</td>
 </tr>
 <tr>
@@ -386,6 +418,36 @@
 <td>gardes de forme rejouées</td>
 <td><code>for t in test-pas-de-doublon test-pas-de-code-mort test-couches test-pas-de-pansement test-boutons-arrondis test-boutons-pleins test-une-seule-recherche test-chartes-lisibles test-aucune-fleche test-nom-cause test-toujours-un-retour test-actions-serveur-sans-export-de-type test-chiffre-dans-la-case test-mode-emploi test-todo-sans-titre-menteur; do npx tsx scripts/$t.ts; done</code></td>
 <td>15</td>
+</tr>
+<tr>
+<td><strong>la fusion du 27 décembre</strong> : fichiers des deux lots, contre <code>main</code></td>
+<td><code>git diff --name-only origin/main | wc -l</code> ; <code>git diff --name-only origin/main -- src scripts drizzle | wc -l</code></td>
+<td>96, dont 73 de code (33 de ce lot, 42 du lot de la fiche de sécurité, 2 en commun : <code>src/lib/fiches-mode-emploi/planning.ts</code>, <code>src/server/db/schema.ts</code>, par <code>comm -12</code> des deux listes)</td>
+</tr>
+<tr>
+<td>(fusion) fichiers touchés par les deux lots, et leur conflit</td>
+<td><code>git merge</code> de <code>origin/main</code> puis de <code>origin/claude/sweet-lovelace-9xujbo</code></td>
+<td>3 fichiers en conflit (<code>git diff --name-only --diff-filter=U</code>, à chaque fusion) : <code>ARCHITECTURE.md</code>, <code>CHANGELOG.md</code>, <code>TODO.md</code> ; aucun dans le code. <code>ARCHITECTURE.md</code> : ce lot devient §773 (main a pris §771 et §772), ceux de la fiche §774 et §775, et leurs renvois suivent</td>
+</tr>
+<tr>
+<td>(fusion) écrans atteints</td>
+<td><code>npm run niveau</code></td>
+<td>88 ; niveau 3 (les migrations, et l'argent par <code>drizzle/0265_facture_d_acompte_garde_son_nom.sql</code>) : <code>npm run verifier:avant-livraison</code></td>
+</tr>
+<tr>
+<td>(fusion) migrations du lot fusionné</td>
+<td><code>ls drizzle | sort | tail -6</code></td>
+<td>0261 (ce lot), 0264, 0265, 0266, 0267 (la fiche, le retour, le contrat, la facture d'acompte)</td>
+</tr>
+<tr>
+<td>(fusion) suites base des deux lots</td>
+<td>les suites que nomment les trois documents, <code>grep -oE "scripts/test-[a-z0-9-]+\.ts" docs/lot-fiche-securite-croquis.md docs/lot-carte-retour-contrat-figes.md | sort -u</code> et celles de ce lot</td>
+<td>25 suites base, 4 essais de migration sur base habitée (0261, 0264, 0266, 0267)</td>
+</tr>
+<tr>
+<td>(fusion) suites navigateur des écrans des deux lots</td>
+<td><code>npm run test:e2e -- --seulement "&lt;20 motifs&gt;"</code></td>
+<td>25 suites retenues</td>
 </tr>
 </tbody></table></div>
 <h2 id="ce-que-chaque-modification-peut-casser-ailleurs">Ce que chaque modification peut casser ailleurs</h2>
@@ -504,7 +566,7 @@
 <td>les 15, puis <code>test-aucun-tiret</code> : code 0, aucun échec, rejoués sur le chantier qui attend (<code>test-pas-de-doublon</code> : aucun doublon neuf ; <code>test-mode-emploi</code> : 39 ; <code>test-chartes-lisibles</code> : 17) ; <code>npx tsx scripts/test-aucun-tiret.ts</code> : vert ; <code>npx tsc --noEmit</code> : 0 erreur</td>
 </tr>
 <tr>
-<td><code>ARCHITECTURE.md</code> (§323 et §561 corrigés, §771 ajouté), <code>TODO.md</code></td>
+<td><code>ARCHITECTURE.md</code> (§323 et §561 corrigés, §773 ajouté), <code>TODO.md</code></td>
 <td><code>grep -c "test-poser-un-client-db.ts\</code> (9 cas)" ARCHITECTURE.md` : 0</td>
 <td><code>node scripts/verifier-memoire.mjs</code> les relit</td>
 <td><code>node scripts/verifier-memoire.mjs</code> : cohérente (8 fichiers)</td>
@@ -558,7 +620,7 @@
 <td><code>test-devis-expire-e2e.ts</code>, « sans durée : « Un client » s'ouvre sur lui avec son travail écrit » : vert ; la mutation (la saisie ignore <code>travauxDOffice</code>) le rougit : « le travail écrit sur la feuille du devis expiré s'est perdu »</td>
 </tr>
 <tr>
-<td>les commentaires, <code>ARCHITECTURE.md</code> (§454 corrigé, §771), <code>HANDOVER.md</code>, la fiche d'aide « Poser à sa place »</td>
+<td>les commentaires, <code>ARCHITECTURE.md</code> (§454 corrigé, §773), <code>HANDOVER.md</code>, la fiche d'aide « Poser à sa place »</td>
 <td><code>git grep -n "client posé sans devis|Les mêmes lignes que le PDF" -- src</code> : plus rien (trouvé par la revue)</td>
 <td><code>node scripts/verifier-memoire.mjs</code> ; <code>scripts/test-mode-emploi.ts</code></td>
 <td><code>node scripts/verifier-memoire.mjs</code> : cohérente (8 fichiers) ; <code>npx tsx scripts/test-mode-emploi.ts</code> : code 0</td>
@@ -574,6 +636,30 @@
 <td><code>npm run niveau</code> : niveau 3</td>
 <td><code>npm run niveau</code> : 88 écrans</td>
 <td>pas vérifié : elle attend ton « oui » (<code>CLAUDE.md</code> §5)</td>
+</tr>
+<tr>
+<td>(fusion) <code>aUnClient</code>, une règle pour « Poser » et le bloc</td>
+<td><code>git grep -n "mot.length &lt; 2|mot.length &gt;= 2" -- src/app/planning</code> : 4 lignes, la recherche (<code>AjoutDunClient.tsx:423</code>, <code>:452</code>), « inconnu » qui ouvre la fiche (<code>:456</code>), et la règle du geste (<code>:464</code>), seule lue par « Poser » et le bloc</td>
+<td><code>PiedDAjout</code> (<code>pret={manque === null}</code>), <code>TravauxAvantLaPose</code>, l'envoi de <code>poser</code></td>
+<td><code>test-bloquer-sans-devis-e2e.ts</code> (11 cas), dont le cas réécrit ; vu rouge sur l'ancienne règle : « un nom écrit au-dessus de la liste se pose sans « Travaux à faire » »</td>
+</tr>
+<tr>
+<td>(fusion) <code>travauxDeLaSaisie</code> prend ce qui arrive, quel qu'il soit</td>
+<td><code>git grep -n "travauxDeLaSaisie(" -- src</code> : 4 appelants (<code>actions.ts:298</code>, <code>devis.ts:1489</code>, <code>pose-d-un-client.ts:110</code> et <code>:156</code>) ; et la pose qui le sautait sur une liste vide (<code>chantiers.ts</code>, <code>poserDesMoities</code>)</td>
+<td><code>git grep -n "poserLesMoitiesAction(|poserUnClientAction(|poserDuTempsAction(|poserALaPlaceAction(|relancerLeDevisExpireAction(|ajouterTravailAction(" -- src/app</code> : les trois gestes de « Ajouter », « Poser à sa place », la relance, « Ajouter un travail » de la fiche</td>
+<td><code>test-planning-action.ts</code> (11 cas), <code>test-poser-un-client-db.ts</code> (20), <code>test-travaux-a-la-main-db.ts</code> (15), <code>test-pose-a-sa-place-db.ts</code> (11), <code>test-accord-avant-le-delai-db.ts</code> (11)</td>
+</tr>
+<tr>
+<td>(fusion) 0262 et 0263 renommées 0266 et 0267</td>
+<td><code>git grep -n "026[23]" -- . ':!*.html'</code> : plus que des préfixes de téléphone (<code>src/lib/numero-telephone.ts:119</code>) et une autre planche</td>
+<td><code>run-migrations.ts</code> (le nom est la clé), les essais de migration, les commentaires</td>
+<td><code>test-numeros-migrations</code> 4 sur 4 ; <code>test-migration-0266-base-habitee</code> et <code>0267</code> verts ; la base locale migrée, <code>etat-de-la-base</code> « à jour »</td>
+</tr>
+<tr>
+<td>(fusion) le commentaire de <code>moisDeLaPeriode</code></td>
+<td><code>sed -n 70,84p src/lib/contrats-entretien.ts</code></td>
+<td><code>git grep -n "moisDeLaPeriode(|jourDuContrat(" -- src</code> : leurs appelants ne changent pas, seul un commentaire a bougé</td>
+<td><code>test-contrats-entretien.ts</code>, <code>test-contrats-entretien-db.ts</code> verts</td>
 </tr>
 </tbody></table></div>
 <h2 id="la-revue-indépendante">La revue indépendante</h2>
@@ -604,7 +690,7 @@
 <td>écarté : la suite appelle en une ligne la fonction unique de l'action (<code>src/app/clients/[id]/actions-hivernage.ts:126</code>), sans rien recopier ; voir « fait autrement »</td>
 </tr>
 <tr>
-<td>les suites qui ouvrent « Ajouter » : <code>grep -rlE 'data-atlas="ajouter"|data-qui' scripts/<em>e2e</em>.ts</code></td>
+<td>les suites qui ouvrent « Ajouter » : <code>grep -rlE 'data-atlas="ajouter"|data-qui' scripts/*e2e*.ts</code></td>
 <td><code>test-devis-expire-e2e</code> et <code>test-poser-a-sa-place-e2e</code> non jouées : l'inventaire les manquait</td>
 <td>corrigé : la commande de l'inventaire les prend (7 suites), toutes jouées : <code>npm run test:e2e -- --seulement "bloquer-sans-devis,deplacer-sur-le-calendrier,devis-expire,test-planning-e2e,planning-memoire,poser-a-sa-place,poser-une-date"</code> : 7/7 réussies</td>
 </tr>
@@ -631,7 +717,7 @@
 <tr>
 <td>la mémoire du dépôt : <code>grep -n "test-poser-un-client-db" ARCHITECTURE.md</code></td>
 <td>§323 comptait 9 cas ; §561 décrivait encore « Autre chose » à part</td>
-<td>corrigé : §323 (20 et 9 cas), §561, et §771 ajouté ; <code>node scripts/verifier-memoire.mjs</code> : cohérente (8 fichiers)</td>
+<td>corrigé : §323 (20 et 9 cas), §561, et §773 ajouté ; <code>node scripts/verifier-memoire.mjs</code> : cohérente (8 fichiers)</td>
 </tr>
 <tr>
 <td><code>TODO.md</code> et la page : <code>ls docs/lot-travaux-dans-un-client.*</code></td>
@@ -660,13 +746,13 @@
 </tr>
 <tr>
 <td>(seconde) <code>ARCHITECTURE.md</code> : <code>grep -n 'jamais un chantier en attente' ARCHITECTURE.md</code></td>
-<td>§771 disait l'inverse du code</td>
-<td>corrigé : §771 dit le chantier qui attend, sa lecture, l'écriture unique et la remontée (<code>ARCHITECTURE.md:45067</code>) ; la commande, rejouée, ne rend plus rien</td>
+<td>§773 (alors §771) disait l'inverse du code</td>
+<td>corrigé : §773 (alors §771) dit le chantier qui attend, sa lecture, l'écriture unique et la remontée (<code>ARCHITECTURE.md</code> §773) ; la commande, rejouée, ne rend plus rien</td>
 </tr>
 <tr>
 <td>(seconde) les comptes : <code>grep -c 'await cas(' scripts/test-bloquer-sans-devis-e2e.ts</code></td>
 <td>9 cas annoncés, <code>test-planning-action.ts</code> jamais cité</td>
-<td>corrigé : §323 et §771 disent 11 cas, §771 cite <code>scripts/test-planning-action.ts</code> (<code>grep -n "11 cas" ARCHITECTURE.md</code>)</td>
+<td>corrigé : §323 et §773 disent 11 cas, §773 cite <code>scripts/test-planning-action.ts</code> (<code>grep -n "11 cas" ARCHITECTURE.md</code>)</td>
 </tr>
 <tr>
 <td>(seconde) le document et le <code>CHANGELOG.md</code> : <code>git status --porcelain</code></td>
@@ -769,6 +855,48 @@
 <td>ce qu'elle n'a pas pu vérifier</td>
 <td>les suites et la compilation ; les écrans ; un téléphone qui garde l'ancienne page pendant un déploiement et appelle <code>poserALaPlaceAction</code> sans <code>travaux</code></td>
 <td>joués par la session : voir « ailleurs » ; les quatre écrans regardés ; l'ancienne page : pas vérifié ici. Le geste tomberait (<code>travaux.length</code> sur <code>undefined</code>) dans le <code>catch</code> de l'écran, qui dit « Rien n'est parti. Rechargez la page. » et le journalise ; même schéma que <code>poserLesMoitiesAction</code> au deuxième morceau</td>
+</tr>
+</tbody></table></div>
+<p><strong>Quatrième revue</strong>, sur les deux lots fusionnés avec <code>main</code> (<code>git diff $(git merge-base origin/main HEAD)</code>, 83 fichiers, ce lot et celui de la fiche de sécurité), en lecture seule : six trouvailles, et cinq points qu'elle n'a pas pu vérifier, chacun relu dans le code.</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Ce qu'elle a cherché</th>
+<th>Ce qu'elle a trouvé</th>
+<th>Ce que la session en a fait, et ce qu'elle a lu pour le dire</th>
+</tr></thead><tbody>
+<tr>
+<td><code>CLAUDE.md</code> §6, les numéros : <code>git ls-tree --name-only &lt;branche&gt; drizzle/</code> sur chaque branche distante</td>
+<td>1. le lot de la fiche a pris 0262 et 0263, que <code>relaxed-noether-61oz7k</code> et <code>blissful-galileo-6y17q0</code> tenaient déjà, et son essai <code>test-migration-0262-base-habitee.ts</code> est au même chemin que celui de <code>blissful-galileo</code></td>
+<td>corrigé : 0266 et 0267, et leurs essais ; 63 lignes de renvois suivent (<code>git grep -n "026[23]"</code> ne rend plus que des préfixes de téléphone et une autre planche) ; <code>test-numeros-migrations</code> 4 sur 4 ; la base locale migrée sous <code>atlas_owner</code>, ses deux anciens noms retirés de <code>_migrations</code>, <code>etat-de-la-base</code> : « à jour »</td>
+</tr>
+<tr>
+<td>ta demande, « dans tous les cas », face à <code>src/app/planning/AjoutDunClient.tsx:456</code>, <code>:467</code>, <code>:664</code></td>
+<td>2. un nom écrit au-dessus de la liste, sans toucher une proposition : « Poser » le posait, le bloc était caché</td>
+<td>corrigé à la racine : une règle, <code>aUnClient</code> (<code>src/app/planning/AjoutDunClient.tsx:464</code>), pour « Poser » et le bloc ; le cas « des travaux écrits puis cachés par la recherche ne partent pas » de <code>test-bloquer-sans-devis-e2e.ts</code> devient « un nom retapé sans toucher la liste garde ses travaux à faire, et ils partent avec lui »</td>
+</tr>
+<tr>
+<td>les inventaires, rejoués : <code>git grep -n "remonterLesTravaux|&lt;AjoutAuJour" -- src/app/planning</code></td>
+<td>3. deux numéros de ligne et un compte périmés, et aucun inventaire du lot fusionné</td>
+<td>corrigé : <code>PlanningClient.tsx:2236</code>, quatre appels de <code>remonterLesTravaux</code> (le troisième morceau en avait ajouté deux sans corriger le compte) ; l'inventaire du lot fusionné est ci-dessus</td>
+</tr>
+<tr>
+<td>la mémoire : <code>sed -n '35p;47p' TODO.md</code>, l'en-tête de <code>docs/lot-carte-retour-contrat-figes.md</code>, <code>CHANGELOG.md</code></td>
+<td>4. <code>TODO.md</code> disait « Non pas encore », le document de la carte « tu as refusé la batterie », et le <code>CHANGELOG.md</code> « une autre branche a pris le 0261 »</td>
+<td>corrigé : les deux blocs de <code>TODO.md</code> disent la fusion et la branche ; l'en-tête du document de la carte, la fusion ; le <code>CHANGELOG.md</code>, les deux renumérotations</td>
+</tr>
+<tr>
+<td>les commentaires : <code>sed -n 70,84p src/lib/contrats-entretien.ts</code></td>
+<td>5. <code>jourDuContrat</code> glissé entre <code>moisDeLaPeriode</code> et son commentaire : deux commentaires à la suite, l'un sur la mauvaise fonction</td>
+<td>corrigé : chaque commentaire au-dessus de sa fonction (<code>src/lib/contrats-entretien.ts:77</code>, <code>jourDuContrat</code> ; <code>:85</code>, <code>moisDeLaPeriode</code>)</td>
+</tr>
+<tr>
+<td>les restes de renumérotation : <code>grep -n "0260" scripts/test-migration-0261-base-habitee.ts</code></td>
+<td>6. le commentaire de l'essai de 0261 nommait encore 0260</td>
+<td>corrigé (<code>scripts/test-migration-0261-base-habitee.ts:32</code>) ; la commande rejouée ne rend plus rien</td>
+</tr>
+<tr>
+<td>ce qu'elle n'a pas pu vérifier</td>
+<td>une page restée ouverte pendant le déploiement ; une liste de travaux qui n'est pas une liste ; l'adresse de la relecture ; le logo du contrat ; la page de la facture d'acompte</td>
+<td>la liste qui n'en est pas une : <strong>un défaut</strong>, <code>for (const brut of bruts)</code> (<code>src/lib/taches-du-devis.ts:215</code> avant la correction, <code>:223</code> après) lisait une chaîne lettre à lettre ; corrigé dans le lecteur, éprouvé par <code>test-planning-action.ts</code> (une chaîne, un nombre dans la liste, un objet, rien : refusés, rien d'écrit ; vu rouge sans le contrôle : « la liste "Désherbage" a posé »). La page ouverte, l'adresse, le logo : écartés, « Ce qui a été fait autrement ». La page de la facture d'acompte : jouée par <code>test-facture-d-acompte-e2e</code></td>
 </tr>
 </tbody></table></div>
 <h2 id="la-mesure">La mesure</h2>

@@ -892,12 +892,12 @@ export type CeQueLaFicheDit = ChantierDeLaFiche & {
 /**
  * Écrit par la signature, qui le lit dans la même transaction
  * (`signerLaFiche`), effacé par « Modifier » (`rouvrirLaFiche`), gardé en base
- * (`fiches_securite.chantier_signe`, migration 0262).
+ * (`fiches_securite.chantier_signe`, migration 0266).
  *
  * `arreteLe` dit quand il a été lu : le jour de la signature, ou celui de la
  * migration pour une fiche signée avant elle, dont personne ne sait ce que le
  * chantier disait à sa signature. Il lie aussi l'arrêt à SA signature : le code
- * d'avant la 0262, qui tourne encore pendant son déploiement, signe et
+ * d'avant la 0266, qui tourne encore pendant son déploiement, signe et
  * « Modifie » sans toucher à la colonne (`ceQueDitLaFiche`).
  */
 export type ChantierSigne = CeQueLaFicheDit & { arreteLe: string };
@@ -924,9 +924,9 @@ export function ceQueLaFicheDitDuChantier(chantier: ChantierLu): CeQueLaFicheDit
 
 /**
  * **Ce que la signature de la fiche a arrêté, ou `null`** : le chantier
- * (`chantierSigne`, 0262) comme la carte (`carteSignee`, 0262). Un arrêt n'est
+ * (`chantierSigne`, 0266) comme la carte (`carteSignee`, 0266). Un arrêt n'est
  * celui de la signature que s'il est posé, la fiche signée, et pas plus ancien
- * qu'elle : le code d'avant la 0262 re-signait après « Modifier » sans
+ * qu'elle : le code d'avant la 0266 re-signait après « Modifier » sans
  * l'effacer, et la fiche se lit alors sur le jour, comme ce code l'imprimait.
  */
 export function arretDeLaSignature<A extends { arreteLe: string }>(signeeLe: Date | null, arret: A | null): A | null {

@@ -63,7 +63,7 @@ export async function GET(_requete: Request, { params }: { params: Promise<{ id:
     if ("cle" in source) return new Uint8Array(await lireObjet(source.cle));
     const rapport = await lireRapportParJeton(source.jeton);
     if (!rapport) return null;
-    // L'en-tête vient du rapport, figé à son envoi (migration 0263).
+    // L'en-tête vient du rapport, figé à son envoi (migration 0267).
     return genererPdfRapportEntretien({ rapport });
   }
 

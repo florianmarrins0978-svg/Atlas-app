@@ -455,16 +455,24 @@ export function AjoutDunClient({
   // verrait annoncer comme inconnu le temps d'un aller-retour.
   const inconnu = retenu === null && attente === null && !cherche && trouves.length === 0 && mot.length >= 2;
   /**
+   * **Le geste a un client** : touché dans la liste, ou un nom écrit, qu'il
+   * touche une proposition ou non (le serveur retrouve ce nom ou crée sa fiche,
+   * `trouverEtPoserLeClient`). « Poser » et le bloc des travaux lisent cette
+   * seule règle : écrite deux fois, elle avait oublié le nom écrit au-dessus
+   * d'une liste, que « Poser » posait sans bloc.
+   */
+  const aUnClient = retenu !== null || mot.length >= 2;
+  /**
    * **Les travaux à faire suivent le chantier que CE geste pose, dans tous les
-   * cas** : un client reconnu, un nouveau dont la fiche s'ouvre, ou un chantier
-   * qui attend, devis ou pas (sa règle du 26 décembre 2026 : *« quand on
-   * ajoute un client, dans tous les cas, que l'on puisse ajouter un travail
-   * […] mais en aucun cas que ça ne rajoute un travail sur le devis »*). Ce
-   * qui s'ajoute ici va sur sa fiche, à côté des lignes du devis
+   * cas** : un client reconnu, un nom écrit, un nouveau dont la fiche s'ouvre,
+   * ou un chantier qui attend, devis ou pas (sa règle du 26 décembre 2026 :
+   * *« quand on ajoute un client, dans tous les cas, que l'on puisse ajouter un
+   * travail […] mais en aucun cas que ça ne rajoute un travail sur le devis »*).
+   * Ce qui s'ajoute ici va sur sa fiche, à côté des lignes du devis
    * (`listeOuAjouter`). Le chantier qui attend n'a le bloc qu'une fois sa
    * liste lue : on n'écrit pas derrière une liste qu'on n'a pas vue.
    */
-  const avecTravaux = attente ? listeDeLAttente !== null : retenu !== null || inconnu;
+  const avecTravaux = attente ? listeDeLAttente !== null : aUnClient;
 
   /** Les moitiés cochées, dans l'ordre du jour. */
   const cochees = DEMIS.filter((d) => moitiesDe(quand)[d]);
@@ -478,7 +486,7 @@ export function AjoutDunClient({
     ? "refus" in pose
       ? pose.refus
       : null
-    : retenu === null && mot.length < 2
+    : !aUnClient
       ? "Il manque le nom du client."
       : quand === null
         ? MANQUE_LA_DUREE

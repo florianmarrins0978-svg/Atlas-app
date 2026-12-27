@@ -1,7 +1,7 @@
 -- LA FACTURE D'ACOMPTE GARDE LE NOM DE SON ÉMETTEUR.
 --
 -- Trouvé le 27 décembre 2026 par la revue du lot qui fige l'en-tête du retour
--- et du contrat (0263, 0264), le même défaut ailleurs : le PDF d'une facture
+-- et du contrat (0267, 0264), le même défaut ailleurs : le PDF d'une facture
 -- d'acompte naît à son émission et ne se refait jamais, mais la page que son
 -- client ouvre par son lien relisait le nom de l'entreprise du jour. Une
 -- entreprise renommée, et la page disait un autre émetteur que la pièce. La

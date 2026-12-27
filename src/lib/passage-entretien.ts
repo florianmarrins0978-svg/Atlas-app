@@ -251,10 +251,10 @@ export type EnTeteDuRetour = {
 type EntrepriseDuRetour = Pick<EnTeteDuRetour, "entrepriseNom" | "entrepriseAdresse" | "entrepriseSiret" | "entrepriseTelephone" | "entrepriseEmail">;
 
 /**
- * L'en-tête d'un retour envoyé : celui figé à son envoi (migration 0263), comme
+ * L'en-tête d'un retour envoyé : celui figé à son envoi (migration 0267), comme
  * le devis et la facture figent le leur (sa réponse du 27 décembre 2026). Le
  * nom de l'entreprise, jamais vide en base, dit qu'il a été figé. Sans lui, le
- * retour a été envoyé par le code d'avant la 0263 pendant sa mise en ligne : il
+ * retour a été envoyé par le code d'avant la 0267 pendant sa mise en ligne : il
  * se lit sur l'entreprise du jour, comme ce code le lisait, sans coordonnées de
  * client, que ce code ne lisait que pour le dossier (`TODO.md`, la contraction).
  */

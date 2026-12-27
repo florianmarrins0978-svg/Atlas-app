@@ -1,6 +1,6 @@
 -- LE CONTRAT D'ENTRETIEN ENVOYÉ GARDE SON EN-TÊTE.
 --
--- Le même défaut que le retour d'intervention (0263), trouvé en cherchant
+-- Le même défaut que le retour d'intervention (0267), trouvé en cherchant
 -- ailleurs : envoyé, puis signé par le client sur son lien, le contrat figeait
 -- ses prestations et sa période (l'empreinte), mais sa page et son PDF
 -- relisaient l'entreprise du jour (son nom, sa forme, son SIRET, sa décennale,
@@ -33,7 +33,7 @@
 --
 -- **FORCE RLS** : `contrats_entretien` et `clients` sont sous RLS forcée, et
 -- `atlas_owner` n'a pas BYPASSRLS. On boucle par entreprise en posant son
--- contexte (modèle : 0037, 0263), et l'on compte.
+-- contexte (modèle : 0037, 0267), et l'on compte.
 --
 -- **EXPAND SEUL** : une colonne neuve, nullable. Le code d'avant l'ignore. S'il
 -- envoyait un contrat pendant la mise en ligne, ce contrat n'aurait pas

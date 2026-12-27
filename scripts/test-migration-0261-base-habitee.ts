@@ -29,7 +29,7 @@ async function cas(nom: string, verifier: () => Promise<void>) {
   }
 }
 
-/** `chantiers` réduite à ce que 0260 touche, telle que 0126 la laisse : le schéma TypeScript décrit l'état d'APRÈS. */
+/** `chantiers` réduite à ce que 0261 touche, telle que 0126 la laisse : le schéma TypeScript décrit l'état d'APRÈS. */
 const TABLE_AVANT = `
   CREATE TABLE "chantiers" (
     "id" uuid PRIMARY KEY DEFAULT gen_random_uuid(),

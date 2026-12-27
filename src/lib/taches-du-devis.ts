@@ -189,6 +189,9 @@ export const TRAVAIL_MAX = 200;
 export const TRAVAUX_MAX = 100;
 
 /** Le refus d'un travail à ajouter, dans ses mots, ou `null` s'il passe. */
+/** Une liste de travaux qui n'en est pas une : seule une page faussée l'envoie. */
+export const TRAVAUX_ILLISIBLES = "Les travaux à faire ne se lisent pas. Rechargez la page.";
+
 export function refusDuTravail(libelle: string, dejaLa: number): string | null {
   if (ligneSansTexte(libelle)) return "Écrivez le travail avant de l’ajouter.";
   if (libelle.trim().length > TRAVAIL_MAX) return `Un travail tient en ${TRAVAIL_MAX} caractères.`;
@@ -208,9 +211,14 @@ export function refusDuTravail(libelle: string, dejaLa: number): string | null {
  * naisse pas d'un geste refusé, ni un jour posé d'un travail refusé.
  */
 export function travauxDeLaSaisie(
-  bruts: readonly string[],
+  bruts: unknown,
   dejaLa: number
 ): { travaux: string[] } | { refus: string } {
+  // **Ce qui arrive du navigateur se relit** : une chaîne à la place de la
+  // liste se lirait lettre à lettre, chaque lettre écrite comme un travail.
+  if (!Array.isArray(bruts) || !bruts.every((b) => typeof b === "string")) {
+    return { refus: TRAVAUX_ILLISIBLES };
+  }
   const travaux: string[] = [];
   for (const brut of bruts) {
     const refus = refusDuTravail(brut, dejaLa + travaux.length);

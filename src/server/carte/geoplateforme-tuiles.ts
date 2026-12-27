@@ -54,7 +54,7 @@ export async function lireUneTuile(
 /**
  * La carte imprimée : UNE image, les tuiles déjà assemblées et rognées à la vue,
  * le point en son centre. Une seule image, parce que c'est elle que la signature
- * garde (`CarteSignee`, migration 0262) : la fiche signée imprime la carte du
+ * garde (`CarteSignee`, migration 0266) : la fiche signée imprime la carte du
  * jour où elle a été signée, plus celle que l'IGN rend ce jour-là (sa règle du
  * 26 décembre 2026, « une fiche qui est signée arrêtée, on ne peut pas modifier
  * les informations », puis « il faut [la] garde[r] au moment de la signature »).

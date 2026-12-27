@@ -828,7 +828,7 @@ export async function effacerClientDans(
   // la suppression d'un dossier (`oublierDesDossiersDans`).
   detail.dossiersArrosage = await oublierDesDossiersDans(tx, ctx.entrepriseId, await dossiersDuClientDans(tx, clientId), maintenant);
 
-  // **Ses coordonnées figées partent aussi, son nom reste** (migrations 0263 et
+  // **Ses coordonnées figées partent aussi, son nom reste** (migrations 0267 et
   // 0264). Un retour envoyé et un contrat parti les recopient pour garder leur
   // en-tête ; avant ces migrations, ils les relisaient sur sa fiche, que la
   // suite vide. Sans ceci, son adresse et son téléphone survivraient à

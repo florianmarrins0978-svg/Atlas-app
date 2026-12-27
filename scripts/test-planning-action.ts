@@ -5,7 +5,7 @@ import * as chantiersRepo from "../src/server/repositories/chantiers";
 import * as clientsRepo from "../src/server/repositories/clients";
 import * as devisRepo from "../src/server/repositories/devis";
 import * as prixRepo from "../src/server/repositories/lignes-prix";
-import { TRAVAIL_MAX, TRAVAUX_MAX } from "../src/lib/taches-du-devis";
+import { TRAVAIL_MAX, TRAVAUX_ILLISIBLES, TRAVAUX_MAX } from "../src/lib/taches-du-devis";
 import { poserLesMoitiesAction, deplanifierChantierAction, relancerLeDevisExpireAction } from "../src/app/planning/actions";
 import { creerEnvoi, dernierEnvoi } from "../src/server/repositories/envois-devis";
 import { withEntreprise } from "../src/server/db/with-entreprise";
@@ -138,6 +138,18 @@ async function main() {
     const r = await poserLesMoitiesAction(c.id, "2027-01-15", ["matin"], ["Désherbage", "x".repeat(TRAVAIL_MAX + 1)]);
     assert.equal(r.succes, false);
     assert.equal(!r.succes && r.erreur, `Un travail tient en ${TRAVAIL_MAX} caractères.`);
+    assert.deepEqual(await etat(c.id), { taches: ["Tonte"], duDevis: 0, jour: null, poses: 0 });
+  });
+
+  await test("une liste qui n'en est pas une ne s'écrit pas lettre à lettre", async () => {
+    // **Ce qui arrive du navigateur se relit** : une page faussée peut envoyer
+    // une chaîne, ou un nombre, à la place de la liste des travaux.
+    const c = await chezMmeLefevre(["Tonte"]);
+    for (const faux of ["Désherbage", ["Désherbage", 3], { 0: "Désherbage" }, null]) {
+      const r = await poserLesMoitiesAction(c.id, "2027-01-15", ["matin"], faux as unknown as string[]);
+      assert.equal(r.succes, false, `la liste ${JSON.stringify(faux)} a posé`);
+      assert.equal(!r.succes && r.erreur, TRAVAUX_ILLISIBLES);
+    }
     assert.deepEqual(await etat(c.id), { taches: ["Tonte"], duDevis: 0, jour: null, poses: 0 });
   });
 

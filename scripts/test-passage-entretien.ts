@@ -685,7 +685,7 @@ async function main() {
     for (const garde of ["Atelier en-tete", "3 rue des Saules", "8 impasse du Moulin"]) assert.ok(papier.includes(garde), `le PDF du retour parti n'imprime plus « ${garde} »`);
     for (const nouveau of ["Garnier-Leroy", "place du Marché", "rue Neuve"]) assert.ok(!papier.includes(nouveau), `le PDF du retour parti imprime « ${nouveau} », venu après l'envoi`);
 
-    // Envoyé par le code d'avant la 0263 pendant sa mise en ligne : rien de
+    // Envoyé par le code d'avant la 0267 pendant sa mise en ligne : rien de
     // figé, il se lit sur l'entreprise du jour, comme ce code le lisait.
     const autre = await ouvrirPassage(ctx, "2026-12-21");
     assert.equal(autre.ok, true);

@@ -22,7 +22,7 @@ export type FondDeCarte = keyof typeof FONDS_DE_CARTE;
 
 /**
  * La carte qu'une fiche signée imprime, gardée le jour de sa signature
- * (migration 0262) : l'image PNG en base64, et la date de l'arrêt, qui se lit
+ * (migration 0266) : l'image PNG en base64, et la date de l'arrêt, qui se lit
  * comme celle de ce que la fiche dit du chantier (`arretDeLaSignature`). Seule
  * une carte entière se garde : l'IGN muet ou une tuile illisible ce jour-là ne
  * sont pas ce que la signature arrête, et l'impression suivante réessaie.

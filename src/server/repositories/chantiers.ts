@@ -775,9 +775,11 @@ export async function poserDesMoities(
     );
     if ("refus" in pose) return pose;
     // **Sans travaux, la liste ne se relit pas** : la pose coûte ce qu'elle
-    // coûtait, et la fiche garde ce qu'elle a déjà lu.
+    // coûtait, et la fiche garde ce qu'elle a déjà lu. « Sans travaux », c'est
+    // une liste vide : ce qui n'est pas une liste (une page faussée) va au
+    // lecteur, qui le refuse (`travauxDeLaSaisie`).
     let liste: TravauxAffiches | null = null;
-    if (travaux.length > 0) {
+    if (!Array.isArray(travaux) || travaux.length > 0) {
       const ajout = await ajouterDesTravauxALaMain(tx, ctx, chantierId, travaux);
       if (!ajout.ok) return { refus: ajout.raison };
       liste = { taches: ajout.taches, duDevis: ajout.duDevis };

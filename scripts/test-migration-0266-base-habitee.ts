@@ -5,7 +5,7 @@ import { Pool } from "pg";
 import { ceQueDitLaFiche } from "../src/lib/fiche-securite";
 
 /**
- * **LA MIGRATION 0262 SUR UNE BASE QUI A DÉJÀ DES FICHES SIGNÉES.**
+ * **LA MIGRATION 0266 SUR UNE BASE QUI A DÉJÀ DES FICHES SIGNÉES.**
  *
  * Elle arrête chaque fiche signée avant elle sur ce qu'elle imprime ce jour-là
  * du chantier (sa règle du 26 décembre 2026 : *« une fiche qui est signée,
@@ -14,8 +14,8 @@ import { ceQueDitLaFiche } from "../src/lib/fiche-securite";
  * (`.claude/rules/migrations.md`).
  */
 
-const FICHIER = path.join(__dirname, "..", "drizzle", "0262_fiche_signee_arretee.sql");
-const SCHEMA = `epreuve_0262_${process.pid}`;
+const FICHIER = path.join(__dirname, "..", "drizzle", "0266_fiche_signee_arretee.sql");
+const SCHEMA = `epreuve_0266_${process.pid}`;
 const ENTREPRISES = [
   { id: "11111111-1111-1111-1111-111111111111", nom: "Jardins Rialland" },
   { id: "44444444-4444-4444-4444-444444444444", nom: "Bocage Services" },
@@ -89,7 +89,7 @@ async function main() {
     await sansContexte();
     assert.deepEqual(await lire(`SELECT * FROM "fiches_securite"`), [], "le propriétaire voit les fiches sans contexte : la mesure ne prouverait rien");
 
-    console.log("=== 0262 sur une base qui a déjà des fiches signées ===");
+    console.log("=== 0266 sur une base qui a déjà des fiches signées ===");
     const avantLaMigration = new Date();
     await cas("elle s'applique sans contexte d'entreprise", async () => {
       await migrer();
@@ -133,7 +133,7 @@ async function main() {
     client.release();
     await pool.end();
   }
-  console.log(echecs === 0 ? "\n✅ 0262 tient sur une base habitée." : `\n❌ ${echecs} échec(s).`);
+  console.log(echecs === 0 ? "\n✅ 0266 tient sur une base habitée." : `\n❌ ${echecs} échec(s).`);
   if (echecs > 0) process.exit(1);
 }
 

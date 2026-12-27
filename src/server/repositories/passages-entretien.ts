@@ -390,7 +390,7 @@ export async function figerPassage(
 
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
     // L'en-tête part avec le rapport, lu dans la même transaction : la page et
-    // le PDF du client ne relisent plus l'entreprise ni le client (migration 0263).
+    // le PDF du client ne relisent plus l'entreprise ni le client (migration 0267).
     // L'émetteur se lit comme pour la facture et le contrat (`emetteurDuJour`).
     const entreprise = await emetteurDuJour(tx, ctx.entrepriseId);
     const [client] = passage.clientId
@@ -663,7 +663,7 @@ export async function lireRapportParJeton(jeton: string): Promise<RapportPublic 
       clientNom: p.clientNom ?? null,
       clientCivilite: p.clientCivilite ?? null,
       // Figé à l'envoi : une entreprise renommée, un client qui déménage ne
-      // changent pas un retour déjà parti (migration 0263).
+      // changent pas un retour déjà parti (migration 0267).
       ...enTeteDuRetour(p.fige, p.duJour),
       faites,
       signature:

@@ -491,7 +491,7 @@ async function main() {
     await entreprisesRepo.mettreAJourEntreprise(ctxB, { nom: "Élagage B" });
   });
 
-  // La 0262 s'applique avant que le code d'avant cesse de servir : il « Modifie »
+  // La 0266 s'applique avant que le code d'avant cesse de servir : il « Modifie »
   // et re-signe sans toucher à ce que la signature a arrêté.
   await essai("pendant le déploiement, le code d'avant « Modifie » puis re-signe sans effacer l'arrêt : la fiche suit le chantier du jour, et un arrêt plus ancien que sa signature ne la fige pas", async () => {
     const c = await chantiersRepo.creerChantier(ctxB, { nom: "Tonte Vallée", adresseChantier: "1 chemin du Moulin, Gétigné" });
@@ -624,10 +624,10 @@ async function main() {
     await signerLaFiche(ctxB, avant, { signaturePng: PNG, signataire: "Bruno" });
     assert.equal(await gardee(avant), null, "le cas ne mesure rien : la fiche a déjà une carte");
     await imprime(avant, ceJourLa);
-    assert.equal(await gardee(avant), ROUGE, "signée avant la 0262, sa première impression ne garde pas sa carte");
+    assert.equal(await gardee(avant), ROUGE, "signée avant la 0266, sa première impression ne garde pas sa carte");
     demandes = 0;
     await imprime(avant, compte(plusTard));
-    assert.equal(demandes, 0, "signée avant la 0262, sa carte se refait à chaque impression");
+    assert.equal(demandes, 0, "signée avant la 0266, sa carte se refait à chaque impression");
 
     // Deux impressions à la fois : la première gardée fait foi.
     const deux = await nouvelle("Débroussaillage du talus");

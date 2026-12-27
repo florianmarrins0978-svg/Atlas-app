@@ -5,7 +5,7 @@ import { Pool } from "pg";
 import { enTeteDuRetour } from "../src/lib/passage-entretien";
 
 /**
- * **LA MIGRATION 0263 SUR UNE BASE QUI A DÉJÀ DES RETOURS PARTIS.**
+ * **LA MIGRATION 0267 SUR UNE BASE QUI A DÉJÀ DES RETOURS PARTIS.**
  *
  * Elle fige l'en-tête de chaque retour d'intervention envoyé avant elle sur ce
  * qu'il montre ce jour-là (sa réponse du 27 décembre 2026, « Ok pour le
@@ -13,8 +13,8 @@ import { enTeteDuRetour } from "../src/lib/passage-entretien";
  * rendrait verte sans rien prouver (`.claude/rules/migrations.md`).
  */
 
-const FICHIER = path.join(__dirname, "..", "drizzle", "0263_retour_garde_son_en_tete.sql");
-const SCHEMA = `epreuve_0263_${process.pid}`;
+const FICHIER = path.join(__dirname, "..", "drizzle", "0267_retour_garde_son_en_tete.sql");
+const SCHEMA = `epreuve_0267_${process.pid}`;
 const ENTREPRISES = [
   { id: "11111111-1111-1111-1111-111111111111", nom: "Jardins Rialland", adresse: "3 rue des Saules, Rezé", siret: "12345678200010" },
   { id: "44444444-4444-4444-4444-444444444444", nom: "Bocage Services", adresse: null, siret: null },
@@ -80,7 +80,7 @@ async function main() {
     await sansContexte();
     assert.deepEqual(await lire(`SELECT * FROM "passages_entretien"`), [], "le propriétaire voit les passages sans contexte : la mesure ne prouverait rien");
 
-    console.log("=== 0263 sur une base qui a déjà des retours partis ===");
+    console.log("=== 0267 sur une base qui a déjà des retours partis ===");
     await cas("elle s'applique sans contexte d'entreprise", async () => {
       await migrer();
     });
@@ -120,7 +120,7 @@ async function main() {
     client.release();
     await pool.end();
   }
-  console.log(echecs === 0 ? "\n✅ 0263 tient sur une base habitée." : `\n❌ ${echecs} échec(s).`);
+  console.log(echecs === 0 ? "\n✅ 0267 tient sur une base habitée." : `\n❌ ${echecs} échec(s).`);
   if (echecs > 0) process.exit(1);
 }
 

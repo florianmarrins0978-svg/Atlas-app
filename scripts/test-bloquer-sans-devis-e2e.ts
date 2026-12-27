@@ -351,12 +351,12 @@ async function main() {
     assert.equal(await compte(), 1, "une seconde fiche a été créée pour le même client");
   });
 
-  await cas("des travaux écrits puis cachés par la recherche ne partent pas", async () => {
-    // **Ce qui n'est pas à l'écran ne part pas** (la règle des cases de la
-    // fiche, 10 septembre 2026, reprise pour les travaux le 26 décembre) : un
+  await cas("un nom retapé sans toucher la liste garde ses travaux à faire, et ils partent avec lui", async () => {
+    // **Dans tous les cas** (sa règle du 26 décembre 2026 : *« quand on ajoute
+    // un client, dans tous les cas, que l'on puisse ajouter un travail »*) : un
     // client touché, un travail écrit, puis « Changer » et le nom retapé sans
-    // le toucher. La liste des noms cache le bloc ; « Poser » pose ce nom, sans
-    // le travail qu'il ne voit plus.
+    // toucher la liste. « Poser » pose ce nom (le serveur le retrouve) : le bloc
+    // reste donc à l'écran, avec ce qui y est écrit, et ce qu'il montre part.
     await page.goto(`${BASE}/planning`, { waitUntil: "networkidle" });
     await page.waitForTimeout(700);
     // **Pas le second jour** : la demi-journée rendue, juste après, a besoin de lui libre.
@@ -367,7 +367,7 @@ async function main() {
     await carte.locator('[data-atlas="nom-du-client"]').fill(INCONNUE);
     await carte.locator('[data-atlas="client-trouve"]').first().waitFor({ state: "visible", timeout: 15_000 });
     await carte.locator('[data-atlas="client-trouve"]').first().click();
-    await carte.locator('[data-atlas="client-travail"]').fill("Ne doit pas partir");
+    await carte.locator('[data-atlas="client-travail"]').fill("Taille des rosiers");
     await carte.locator('[data-atlas="client-ajouter-travail"]').click();
     assert.equal(await carte.locator('[data-atlas="client-travail-ecrit"]').count(), 1, "le travail écrit ne se voit pas");
     await carte.locator('[data-atlas="client-retenu"] button', { hasText: "Changer" }).click();
@@ -375,9 +375,16 @@ async function main() {
     await carte.locator('[data-atlas="client-trouve"]').first().waitFor({ state: "visible", timeout: 15_000 });
     assert.equal(
       await carte.locator('[data-atlas="client-travail"]').count(),
-      0,
-      "« Travaux à faire » reste à l'écran alors qu'aucun client n'est choisi"
+      1,
+      "un nom écrit au-dessus de la liste se pose sans « Travaux à faire »"
     );
+    assert.deepEqual(
+      // **Le libellé, sans la croix qui le retire** : son nom accessible le dit.
+      await carte.locator('[data-atlas="client-travail-ecrit"] button').evaluateAll((b) => b.map((x) => x.getAttribute("aria-label"))),
+      ["Retirer Taille des rosiers"],
+      "le travail écrit avant « Changer » ne se voit plus"
+    );
+    await carte.locator('[data-atlas="client-travail"]').fill("Broyage");
     await carte.locator('[data-atlas="quand-poser"][data-quand="matin"]').click();
     await carte.locator('[data-atlas="poser-le-client"]').click();
     const lu = async () =>
@@ -394,7 +401,11 @@ async function main() {
       ligne = await lu();
     }
     assert.ok(ligne, "« Poser » n'a rien posé sur le nom retapé");
-    assert.deepEqual(ligne.travaux_a_la_main, [], "un travail que l'écran ne montrait plus est parti");
+    assert.deepEqual(
+      ligne.travaux_a_la_main,
+      ["Taille des rosiers", "Broyage"],
+      "les travaux à l'écran ne sont pas partis avec le nom retapé"
+    );
   });
 
   await cas("UNE DEMI-JOURNÉE RENDUE compte comme un chantier en attente, et reçoit ses travaux à faire", async () => {

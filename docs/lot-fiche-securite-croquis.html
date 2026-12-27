@@ -118,13 +118,13 @@
 <td><strong>Une fiche signée qui changeait après sa signature</strong> (ta réponse)</td>
 <td><strong>Corrigé.</strong> Son PDF relisait le chantier du jour : déplacé au planning, renommé, réadressé, un premier devis, le client ou l'entreprise renommés, et la fiche signée imprimait autre chose que ce qui avait été signé. La signature arrête désormais ce que la fiche dit du chantier ; « Modifier » le rend au chantier du jour, la signature suivante l'arrête de nouveau. Le PDF, la liste de Paysage, l'écran de la fiche signée, son enregistrement final et l'assistant le lisent par une seule règle</td>
 <td>la relecture du chantier du jour pour une fiche signée, à quatre endroits ; et ce que mon premier lot faisait de travers : il réécrivait le croquis d'une fiche signée à chaque lecture signée</td>
-<td><code>src/lib/fiche-securite.ts</code> (<code>ceQueDitLaFiche</code>, <code>contexteQueDitLaFiche</code>), <code>src/server/repositories/fiches-securite.ts</code> (<code>signerLaFiche</code>), <code>drizzle/0262_fiche_signee_arretee.sql</code></td>
+<td><code>src/lib/fiche-securite.ts</code> (<code>ceQueDitLaFiche</code>, <code>contexteQueDitLaFiche</code>), <code>src/server/repositories/fiches-securite.ts</code> (<code>signerLaFiche</code>), <code>drizzle/0266_fiche_signee_arretee.sql</code></td>
 </tr>
 <tr>
 <td>Les fiches déjà signées</td>
 <td><strong>Arrêtées le jour de la migration</strong> sur ce qu'elles impriment ce jour-là, la seule chose connue : ce qu'elles disaient en les signant n'est écrit nulle part. L'arrêt porte sa date : rien ne le fait passer pour celui de la signature</td>
 <td>rien : il n'y avait rien à arrêter</td>
-<td><code>drizzle/0262_fiche_signee_arretee.sql</code></td>
+<td><code>drizzle/0266_fiche_signee_arretee.sql</code></td>
 </tr>
 <tr>
 <td>Pendant la mise en ligne</td>
@@ -208,7 +208,7 @@
 <td>13 cas verts, deux fois</td>
 </tr>
 <tr>
-<td><code>scripts/test-migration-0262-base-habitee.ts</code> (neuve)</td>
+<td><code>scripts/test-migration-0266-base-habitee.ts</code> (neuve)</td>
 <td>3 cas verts : deux entreprises, des fiches signées avec et sans client, adresse, date ou devis, un chantier supprimé, une fiche en cours ; la migration passe sans contexte, arrête chaque fiche signée sur son chantier dans chaque entreprise avec la date du jour, et rejouée ne réarrête rien. Rouge sans le contexte d'entreprise (2 cas sur 3)</td>
 </tr>
 <tr>
@@ -233,10 +233,13 @@
 <p>Pour la fiche arrêtée : une fiche signée sur un chantier de démonstration, puis le chantier renommé et réadressé en base. <code>/planning/fiche-de-securite/&lt;id&gt;</code> montre la fiche signée (le nom du chantier n'y paraît que dans le titre de la visionneuse, que le parcours navigateur vérifie) ; <code>/paysage/fiches-securite</code> montre « Reprise de toiture », le nom signé, et non « Reprise de toiture et gouttières ». Le chantier et la base remis ensuite comme avant.</p>
 <h2 id="la-batterie">La batterie</h2>
 <p><code>npm run niveau</code> : niveau 3 (<code>npm run verifier:avant-livraison</code>), 88 écrans atteints (le schéma de la base est touché : <code>src/server/db/schema.ts</code>, rayon de 182 points d'entrée). <strong>Pas jouée</strong> : elle attend ton « oui » (ta règle du 21 décembre 2026), et la poussée sur <code>main</code> après elle.</p>
+<p>Puis, le 27 décembre, ta demande d'une seule batterie pour ce lot et celui des travaux à faire : la fusion, sa revue commune, ses suites et la batterie sont dans <code>docs/lot-travaux-dans-un-client.md</code>. Sur ce lot, la revue commune a renuméroté sa migration 0262 en 0266 (une autre branche tenait le 0262 ; <code>scripts/test-migration-0266-base-habitee.ts</code> vert).</p>
 <h2 id="la-demande">La demande</h2>
 <blockquote>Je veux que tu ailles me vérifier la fiche de sécurité, voir si c'est possible de l'améliorer, vérifier qu'elle fonctionne correctement, qu'il n'y a pas de rustine, pas de doublon, et que tout est bien corrigé à la racine. Je veux que tu fasses des tests en base avec plusieurs chantiers, plusieurs croquis dans tous les sens, voir qu'il n'y ait aucun souci, aucune erreur.</blockquote>
 <p>Puis, à ma question sur le PDF d'une fiche signée refait avec le chantier du jour :</p>
 <blockquote>Ah non, une fiche qui est signée arrêtée, on ne peut pas modifier les informations.</blockquote>
+<p>Puis, le 27 décembre, pour ce lot et celui des travaux à faire (<code>docs/lot-travaux-dans-un-client.md</code>, qui porte la batterie commune) :</p>
+<blockquote>fusionne avec le lot numéro 2 et joue une seule batterie pour vous deux. Vérifiez bien qu'il n'y a pas de rustine, pas de doublon, que tout a été corrigé à la racine. Et je veux des tests en base réelle pour vérifier que tout fonctionne et que rien n'est cassé ailleurs. Et joue la batterie.</blockquote>
 <h2 id="les-inventaires">Les inventaires</h2>
 <div class="tablewrap"><table><thead><tr>
 <th>Liste</th>
@@ -402,10 +405,10 @@
 <td><code>test-fiche-securite.ts</code>, <code>test-polices-documents.ts</code>, <code>test-fiche-securite-croquis-db.ts</code>, l'e2e</td>
 </tr>
 <tr>
-<td><code>fiches_securite.chantier_signe</code> (0262), écrit par <code>signerLaFiche</code> qui lit le chantier dans sa transaction</td>
+<td><code>fiches_securite.chantier_signe</code> (0266), écrit par <code>signerLaFiche</code> qui lit le chantier dans sa transaction</td>
 <td><code>git grep -n -e 'entrepriseNom: entreprises.nom' -- src/server/repositories</code> : le retour d'intervention, laissé à toi ; la carte IGN, laissée à toi</td>
 <td><code>grep -rlw signerLaFiche src scripts appli</code> : 7 ; l'action ne lui passe plus rien, la visite guidée et les suites reviennent à l'appel d'avant</td>
-<td><code>test-fiche-securite-croquis-db.ts</code>, <code>test-fiche-securite-db.ts</code>, <code>test-assistant-joint-les-pieces-db.ts</code>, <code>test-migration-0262-base-habitee.ts</code>, l'e2e (signer, puis le chantier renommé)</td>
+<td><code>test-fiche-securite-croquis-db.ts</code>, <code>test-fiche-securite-db.ts</code>, <code>test-assistant-joint-les-pieces-db.ts</code>, <code>test-migration-0266-base-habitee.ts</code>, l'e2e (signer, puis le chantier renommé)</td>
 </tr>
 <tr>
 <td><code>ceQueDitLaFiche</code> et <code>contexteQueDitLaFiche</code>, la seule règle</td>
@@ -524,12 +527,12 @@
 <td><strong>laissé à toi</strong> : l'arrêter demande de garder une image par fiche. <code>TODO.md</code> et « Ce qui reste ouvert »</td>
 </tr>
 <tr>
-<td><code>.claude/rules/migrations.md</code> contre la 0262</td>
+<td><code>.claude/rules/migrations.md</code> contre la 0266</td>
 <td>5. Les fiches d'avant sont arrêtées sur le chantier du jour de la migration, sans que l'écart à « non enregistré » soit écrit</td>
 <td><strong>corrigé</strong> : l'écart et sa raison sont écrits dans la migration ; l'arrêt porte sa date (<code>arreteLe</code>), le jour de la migration pour elles</td>
 </tr>
 <tr>
-<td>la mise en ligne (<code>sed -n 31,34p drizzle/0262_fiche_signee_arretee.sql</code>)</td>
+<td>la mise en ligne (<code>sed -n 31,34p drizzle/0266_fiche_signee_arretee.sql</code>)</td>
 <td>6. L'ancien code, qui tourne encore après la migration, « Modifie » sans effacer l'arrêt : une fiche rouverte aurait imprimé l'ancien chantier, et re-signée, serait restée arrêtée sur une autre signature</td>
 <td><strong>corrigé</strong> : un arrêt sans signature ou plus ancien qu'elle n'est pas le sien (<code>ceQueDitLaFiche</code>) ; cas neuf, rouge sur chacune des deux moitiés de la règle</td>
 </tr>
@@ -546,7 +549,7 @@
 <tr>
 <td>ce qu'<code>ARCHITECTURE.md</code> affirme (<code>git grep -n contexteArrete src</code>)</td>
 <td>9. Le paragraphe disait faux sur la liste et l'assistant</td>
-<td><strong>corrigé</strong> : §773 (<code>ARCHITECTURE.md:45092</code>) réécrit sur le code d'aujourd'hui ; <code>git grep -n contexteArrete src</code> ne rend plus rien</td>
+<td><strong>corrigé</strong> : §774 (<code>ARCHITECTURE.md:45112</code>) réécrit sur le code d'aujourd'hui ; <code>git grep -n contexteArrete src</code> ne rend plus rien</td>
 </tr>
 <tr>
 <td>un commentaire relu dans le code (<code>sed -n 120,126p src/lib/croquis-securite.ts</code>)</td>
@@ -604,7 +607,7 @@
 </tr>
 <tr>
 <td>La contrainte « signée, donc arrêtée par sa signature »</td>
-<td>une session, quand la 0262 tourne chez toi</td>
+<td>une session, quand la 0266 tourne chez toi</td>
 <td>un déploiement suivant, jamais celui qui pose la colonne : d'abord arrêter les fiches que l'ancien code aurait re-signées pendant la mise en ligne</td>
 </tr>
 <tr>

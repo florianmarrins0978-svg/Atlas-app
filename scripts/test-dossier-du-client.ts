@@ -118,7 +118,7 @@ async function main() {
       "04/07/2026",
       "Eden Nature",
       "M. Bernard",
-      // L'en-tête figé à l'envoi (migration 0263) : il vient du rapport, et de lui seul.
+      // L'en-tête figé à l'envoi (migration 0267) : il vient du rapport, et de lui seul.
       "3 rue des Saules",
       "123 456 789 00012",
       "contact@example.com",
