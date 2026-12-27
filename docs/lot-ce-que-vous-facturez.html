@@ -67,7 +67,7 @@
 <tr>
 <td>Le réglage « Vous facturez » dans Mon entreprise (sa B : rien de coché, la première facture le demande)</td>
 <td><strong>codé</strong> : trois rangées sous « Votre TVA », aucune cochée tant qu'il n'a pas répondu ; sans réponse, « Envoyer » nomme « Ce que vous facturez » dans la liste de ce qui manque, et « Compléter » mène à Mon entreprise</td>
-<td><code>src/app/reglages/CeQueVousFacturez.tsx</code>, <code>src/lib/mentions-manquantes.ts:242</code>, migration <code>drizzle/0262_ce_que_vous_facturez.sql</code></td>
+<td><code>src/app/reglages/CeQueVousFacturez.tsx</code>, <code>src/lib/mentions-manquantes.ts:309</code>, migration <code>drizzle/0262_ce_que_vous_facturez.sql</code></td>
 </tr>
 <tr>
 <td>Chez qui répond « Les deux », la carte « Cette facture » (sa A)</td>
@@ -162,7 +162,7 @@
 <tr>
 <td>Le SIRET du client exigé</td>
 <td><strong>codé au 1er septembre 2027</strong> : ce jour-là, la facture d'une entreprise établie en France ou d'un client public attend son SIRET comme l'adresse (« Il manque une mention obligatoire. Le SIRET du client »). Pas d'un particulier, pas d'une entreprise à l'étranger. Avant, rien ne change</td>
-<td><code>siretDuClientManque</code> (<code>src/lib/mentions-manquantes.ts:131</code>), <code>JOUR_DU_SIRET_DU_CLIENT</code> (<code>:109</code>), <code>manquesDeLaFacture</code> (<code>:255</code>), sur la règle du SIRET imprimé (<code>attendUnSiret</code>, <code>src/lib/civilite.ts:142</code>)</td>
+<td><code>siretDuClientManque</code> (<code>src/lib/mentions-manquantes.ts:136</code>), <code>JOUR_DU_SIRET_DU_CLIENT</code> (<code>:133</code>), <code>manquesDeLaFacture</code> (<code>:291</code>), sur la règle du SIRET imprimé (<code>attendUnSiret</code>, <code>src/lib/civilite.ts:142</code>)</td>
 </tr>
 <tr>
 <td>La facture d'acompte</td>
@@ -191,13 +191,38 @@
 </tr>
 <tr>
 <td>« Compléter » le SIRET du client (trouvé en codant la A, pas par la revue)</td>
-<td><strong>corrigé</strong> : au 1er septembre 2027, il menait au formulaire du chantier, qui n'a pas de case SIRET en reprise (<code>FormulaireNouveauChantier.tsx:331</code>) et ne l'enregistre pas (<code>src/app/chantiers/[id]/coordonnees/actions.ts</code>) : une impasse pour toute entreprise. Il ouvre sa fiche, « Ses coordonnées », et « Enregistrer » ramène à la facture</td>
-<td><code>porteDuManque</code> (<code>src/lib/mentions-manquantes.ts:68</code>), <code>ListeDesManques</code> ; <code>scripts/test-cadre-de-facturation.ts</code>, le cas de la porte dans <code>scripts/test-fiche-sans-pastille-e2e.ts</code></td>
+<td><strong>corrigé</strong> : au 1er septembre 2027, il menait au formulaire du chantier, qui n'a pas de case SIRET en reprise (<code>FormulaireNouveauChantier.tsx:341</code>) et ne l'enregistre pas (<code>src/app/chantiers/[id]/coordonnees/actions.ts</code>) : une impasse pour toute entreprise. Il ouvre sa fiche, « Ses coordonnées », et « Enregistrer » ramène à la facture</td>
+<td><code>porteDuManque</code> (<code>src/lib/mentions-manquantes.ts:73</code>), <code>ListeDesManques</code> ; <code>scripts/test-cadre-de-facturation.ts</code>, le cas de la porte dans <code>scripts/test-fiche-sans-pastille-e2e.ts</code></td>
 </tr>
 <tr>
 <td>« Enregistrer » sur « Ses coordonnées » (trouvaille 2 de la cinquième revue)</td>
 <td><strong>corrigé</strong> : il ramène là où sa flèche ramène, et retire la fiche du journal, sans quoi la flèche de la facture retrouvée y renvoyait</td>
 <td><code>usePagePrecedente</code> (<code>src/components/atlas/FlecheRetour.tsx</code>), <code>SesCoordonnees.tsx</code></td>
+</tr>
+<tr>
+<td>Le SIRET de la facture Cause (sa réponse sur la planche : <em>« La B »</em>)</td>
+<td><strong>codé</strong> : sous le ruban de l'essai, à l'accueil, « Votre facture Cause attend votre SIRET » et « Compléter » vers Mon entreprise, au ton calme du ruban, tant que Mon entreprise n'a pas de SIRET ; abonné, la ligne reste seule. Elle se tait quand l'accès passe en lecture seule (essai fini, abonnement résilié, impayé coupé) ou que le compte est fermé, et devant qui n'ouvre pas Mon entreprise : le patron seul l'ouvre</td>
+<td><code>phraseDeLaFactureCause</code> (<code>src/lib/mentions-manquantes.ts:161</code>), <code>RubanFactureCause</code> (<code>src/components/atlas/RubanEssai.tsx:43</code>), <code>src/app/page.tsx:162</code>, <code>scripts/test-siret-facture-cause-e2e.ts</code></td>
+</tr>
+<tr>
+<td>L'adresse de l'artisan, que la même facture lit (trouvaille 2 de la sixième revue)</td>
+<td><strong>codé</strong> : la ligne la demande aussi, « … attend votre adresse », ou « … votre SIRET et votre adresse » ; mention de toute facture, et sans code postal la Factur-X de Cause se refuse (<code>src/lib/facture-x.ts:182</code>, l'adresse de son acheteur)</td>
+<td><code>phraseDeLaFactureCause</code>, le cas de l'abonné dans <code>scripts/test-siret-facture-cause-e2e.ts</code></td>
+</tr>
+<tr>
+<td>« Nouveau devis » allume-t-il la pastille ? (sa question, sixième temps)</td>
+<td><strong>non ; ma première réponse donnait une raison fausse</strong>. J'avais dit qu'allumer « Entreprise » y montrerait vide la case SIRET d'une fiche qui en porte un : c'était déjà le cas de toute fiche « Entreprise », car « Nouveau devis » ne reprenait ni son SIRET, ni son n° TVA, ni son code service (trouvaille 1 de la sixième revue). Ce défaut est corrigé (rangée suivante) ; l'obstacle tombe, et allumer la pastille là aussi devient son choix</td>
+<td><code>src/app/chantiers/nouveau/page.tsx:72</code>, <code>completerLaFiche</code> (<code>src/server/repositories/clients.ts:282</code>)</td>
+</tr>
+<tr>
+<td>« Nouveau devis » reprend les numéros de la fiche (trouvaille 1 de la sixième revue)</td>
+<td><strong>corrigé</strong> : le SIRET, le n° TVA et le code service arrivent dans leurs cases, comme le téléphone et l'adresse ; ils partaient vides, et un numéro tapé par-dessus celui de la fiche était ignoré sans le dire. Une entreprise à l'étranger n'y ouvre pas le SIRET caché de sa fiche : le formulaire et l'action calculent les cases comme elle (<code>casesDuClient</code> avec « À l'étranger »)</td>
+<td><code>ClientDeDepart</code> (<code>src/app/chantiers/nouveau/FormulaireNouveauChantier.tsx:168</code>, <code>:237</code>, <code>:341</code>), <code>src/app/chantiers/nouveau/actions.ts:159</code>, trois cas de <code>scripts/test-repartir-du-client-e2e.ts</code></td>
+</tr>
+<tr>
+<td>L'exemple de la planche « Le dossier dit la méthode », venu de <code>main</code> (trouvé en jouant la suite neuve)</td>
+<td><strong>corrigé</strong> : la fusion du cinquième temps l'a apporté sans <code>categorie</code> ni <code>regime</code>, que ce lot rend obligatoires ; <code>tsc</code> le refusait, et la construction des suites navigateur avec</td>
+<td><code>appli/scripts/dossier-dit-la-methode/exemple.ts</code>, <code>npx tsc --noEmit</code> 0</td>
 </tr>
 </tbody></table></div>
 <p>Livré sur la branche <code>claude/relaxed-noether-61oz7k</code> seulement. Niveau 3 (« l'argent ») : la batterie et <code>main</code> attendent son go.</p>
@@ -216,6 +241,8 @@
 <blockquote>1 je sais pa va te renseigner je te donne accès à tout les site que tu veux 2 ok, de toute façon il écrira MR si besoin 3 ok 4 oui pour la comptable</blockquote>
 <p>Le cinquième temps, après la planche de la société sans pastille (A ou B) :</p>
 <blockquote>Ok pour la A</blockquote>
+<p>Le sixième temps, après la planche de la facture d'abonnement (A ou B) :</p>
+<blockquote>La B  Nouveau devis, ça allume la pastille, pourquoi?</blockquote>
 <h2 id="ce-qui-se-passait">Ce qui se passait</h2>
 <p>La Factur-X de Cause tombait sur BR-FR-08 : aucune trace, dans <code>src/</code>, de ce que l'artisan facture (<code>docs/facture-electronique-plateforme-comprise.md</code>). Le papier ne disait pas non plus la catégorie des opérations (242 nonies A, I, 8° bis de l'annexe II du CGI), ni l'option pour les débits (11° bis) que Mon entreprise connaît déjà (<code>ExigibiliteTva.tsx</code>). Le rappel des pénalités du devis avait sa propre rédaction, et donnait les 40 € à un particulier.</p>
 <h2 id="la-correction">La correction</h2>
@@ -249,6 +276,16 @@
 <li><strong>Le retour de « Ses coordonnées »</strong> : <code>usePagePrecedente</code>, sorti de <code>FlecheRetour</code>, donne à « Enregistrer » la page que la flèche montre ; revenir se déclare (<code>oublierCetEcran</code>), comme <code>FormulaireNouveauChantier</code>.</li>
 <li><strong>Les corrections de la cinquième revue</strong> : le montage « SARL Bâtir Ouest » de <code>scripts/test-facture-d-acompte-db.ts</code>, revenu de <code>main</code> sans SIRET, en reçoit un (trouvaille 1) ; le passage de la catégorie à la pastille, écrit dans <code>attendUnSiret</code> et dans <code>ficheAOuvrir</code>, est une seule fonction, <code>pastilleDeLaCategorie</code> (trouvaille 9).</li>
 </ul>
+<p><strong>Sixième temps, sa B.</strong></p>
+<ul>
+<li><strong>La règle</strong> : <code>phraseDeLaFactureCause</code> (<code>src/lib/mentions-manquantes.ts:161</code>), à côté de <code>siretDuClientManque</code>, avec le même <code>vide</code>. Elle rend la phrase de la ligne, ou <code>null</code>. Elle parle tant qu'une facture Cause peut venir : un abonnement existe (son Atlas à lui n'en a pas), et l'accès s'écrit encore (<code>accesOuvert</code>). Elle se tait devant qui n'ouvre pas Mon entreprise (<code>cheminAutorise</code>), et ne porte pas de date : elle ne bloque rien. Elle demande le SIRET et l'adresse, les deux champs que la facture Cause lit de Mon entreprise (trouvaille 2).</li>
+<li><strong>Une seule lecture seule</strong> : <code>accesOuvert</code> (<code>src/lib/abonnements.ts:198</code>), que lisent <code>phraseLectureSeule</code>, <code>enLectureSeule</code> et la règle (trouvaille 5).</li>
+<li><strong>Une seule adresse de Mon entreprise</strong> : <code>PORTE_DE_MON_ENTREPRISE</code> (<code>src/lib/mentions-manquantes.ts:62</code>), que lisent <code>porteDuManque</code>, la règle (le rôle qui l'ouvre) et le lien « Compléter » (trouvaille 6).</li>
+<li><strong>L'écran</strong> : <code>RubanFactureCause</code> (<code>src/components/atlas/RubanEssai.tsx:43</code>), la ligne de la planche, <code>data-atlas="ruban-facture-cause"</code>. Le dessin du ruban, sorti de <code>RubanEssai</code> dans <code>LigneDuRuban</code>, sert les deux lignes. L'accueil (<code>src/app/page.tsx</code>) lit Mon entreprise avec le reste (<code>getEntreprise</code>) et pose la ligne sous le ruban ; elle reste seule quand le ruban part.</li>
+<li><strong>« Nouveau devis »</strong> : <code>ClientDeDepart</code> porte le SIRET, le n° TVA, le code service et « À l'étranger » de la fiche (<code>src/app/chantiers/nouveau/page.tsx:72-75</code>) ; le formulaire en part et calcule ses cases comme la fiche, et l'action aussi (<code>actions.ts:159</code>) (trouvaille 1).</li>
+<li><strong>La recette de la planche</strong> : <code>appli/scripts/siret-a-l-abonnement/composer.mjs:109</code> retire la ligne codée des accueils figés, sans quoi B l'aurait eue deux fois (trouvaille 4).</li>
+<li><strong>L'exemple venu de <code>main</code></strong> : <code>appli/scripts/dossier-dit-la-methode/exemple.ts</code> reçoit <code>categorie: null</code> et <code>regime: "encaissements"</code>, les valeurs des autres exemples de planche.</li>
+</ul>
 <h2 id="ce-que-la-correction-a-supprimé">Ce que la correction a supprimé</h2>
 <ul>
 <li><code>ENCORE_REFUSE</code> (<code>scripts/_juger-facture-x.ts</code>) et ses deux emplois : la liste de ce que les règles françaises refusaient encore est vide, elle part.</li>
@@ -264,6 +301,7 @@
 </ul>
 <ul>
 <li>Cinquième temps : les trois paires d'adresses écrites à la main (<code>lienEntreprise="/reglages/identite"</code>, <code>lienClient={</code>/chantiers/${chantierId}/coordonnees<code>}</code>) dans <code>FactureClient.tsx</code> et les deux appels d'<code>EnvoiAuClient.tsx</code>, et les deux props de <code>ListeDesManques</code> : <code>porteDuManque</code> les remplace ; le choix <code>client.civilite ?? lu.civilite</code> de la page « Ses coordonnées » : <code>ficheAOuvrir</code> ; le passage de la catégorie à la pastille écrit une seconde fois : <code>pastilleDeLaCategorie</code>.</li>
+<li>Sixième temps : le dessin du ruban écrit dans <code>RubanEssai</code> (sa bande, son lien, sa teinte), passé dans <code>LigneDuRuban</code>, que la ligne de la facture Cause lit aussi au lieu d'en écrire une copie ; l'adresse <code>ruban={acces ? … : null}</code> de l'accueil, remplacée par les deux lignes ; les deux listes d'états écrites dans <code>phraseLectureSeule</code> (<code>acces?.statut === …</code>, cinq fois, et son <code>return null</code> final) et dans <code>enLectureSeule</code> (trois comparaisons), remplacées par <code>accesOuvert</code> ; <code>"/reglages/identite"</code> écrit dans <code>porteDuManque</code>, remplacé par <code>PORTE_DE_MON_ENTREPRISE</code> ; les trois cases vides d'office de « Nouveau devis » (<code>useState("")</code>, <code>useState(DEBUT_NUMERO_TVA)</code>), qui ignoraient la fiche. La règle et la ligne sont neuves : elles ne remplacent aucune compensation.</li>
 </ul>
 <h2 id="ce-qui-a-été-fait-autrement-et-pourquoi">Ce qui a été fait autrement, et pourquoi</h2>
 <ul>
@@ -284,8 +322,15 @@
 <li><strong>Troisième temps : le « Mr. » d'une collectivité sans pastille n'est pas touché.</strong> La règle du SIRET lit la catégorie que lisent sa liste de clients, la sous-traitance et Chorus Pro ; le « Mr. » lit une autre liste, tenue mot pour mot contre la migration 0036 (<code>scripts/test-civilite.ts</code>). Retirer ce « Mr. » change le nom imprimé de clients existants, sur 46 appels : à lui. Tranché au quatrième temps (<em>« 2 ok »</em>) : retiré, pour ce qui s'écrit désormais.</li>
 <li><strong>Troisième temps : la fiche d'une société sans pastille ne montre pas sa case SIRET</strong>, que ses pièces portent. Antérieur (l'ancienne règle portait le SIRET de toute fiche sans civilité), réduit par la correction, pas fermé : l'allumer sans pastille est un écran à dessiner. Une pastille touchée la montre. Dessiné au quatrième temps (<em>« 3 ok »</em>) : <code>appli/soignee/societe-sans-pastille.html</code>. Rien ne presse avant le 1er septembre 2027 : avant, sa facture ne demande pas ce SIRET.</li>
 <li><strong>Troisième temps : le drapeau du planning qui montre les factures d'acompte d'un chantier</strong> (<code>facturesDAcompte</code>) reste lu sur la fiche : il dit si ce client en veut aujourd'hui ; chaque bouton, lui, se juge sur sa pièce.</li>
-<li><strong>Cinquième temps : la création d'un chantier pour un client connu n'allume pas la pastille.</strong> Sa planche ne dessinait que « Ses coordonnées » ; « Nouveau devis » depuis la fiche (<code>src/app/chantiers/nouveau/page.tsx:66</code>) part de cases vides qui ne font que compléter un vide (<code>completerLaFiche</code>, <code>src/server/repositories/clients.ts</code>) : y allumer « Entreprise » ouvrirait vide la case d'un SIRET que la fiche porte. Ouvert ci-dessous.</li>
+<li><strong>Cinquième temps : la création d'un chantier pour un client connu n'allume pas la pastille.</strong> Sa planche ne dessinait que « Ses coordonnées » ; « Nouveau devis » depuis la fiche (<code>src/app/chantiers/nouveau/page.tsx:66</code>) part de cases vides qui ne font que compléter un vide (<code>completerLaFiche</code>, <code>src/server/repositories/clients.ts</code>) : y allumer « Entreprise » ouvrirait vide la case d'un SIRET que la fiche porte. Ouvert ci-dessous. <em>Raison fausse, relevée par la sixième revue : la case partait vide pour toute fiche « Entreprise », faute de reprise des numéros ; corrigé au sixième temps.</em></li>
 <li><strong>Cinquième temps : la pastille s'allume à l'écran, la base ne change qu'à « Enregistrer ».</strong> Pas de migration : écrire « entreprise » sur chaque fiche sans pastille déciderait à sa place, et la règle lit déjà le nom.</li>
+<li><strong>Sixième temps : la ligne parle aussi à un abonné.</strong> La planche la posait sous le ruban de l'essai, qui part à l'abonnement ; or chaque échéance porte une facture Cause, qui lit le même SIRET. Sans ruban, la ligne se pose seule, à la même place. Cet état n'était pas dessiné : regardé (capture à 390 px) et laissé à son choix (trouvaille 10, « Ce qui reste ouvert »).</li>
+<li><strong>Sixième temps : la ligne demande aussi l'adresse.</strong> Sa planche ne disait que le SIRET ; la même facture lit l'adresse, mention de toute facture dès aujourd'hui (CGI, annexe II, art. 242 nonies A ; texte non relu ici, confiance haute). Même ligne, même place, seul le mot change ; la phrase la plus longue passe sur deux lignes à 390 px, regardée. Les mots restent les siens.</li>
+<li><strong>Sixième temps : la ligne se tait en lecture seule.</strong> Essai fini, abonnement résilié, impayé coupé : Mon entreprise ne s'écrit plus (<code>accesOuvert</code>, <code>src/lib/abonnements.ts:198</code>), et « Compléter » mènerait à une case qui refuse.</li>
+<li><strong>Sixième temps : le patron seul la voit.</strong> Mon entreprise n'ouvre qu'à lui (<code>cheminAutorise</code>, <code>src/lib/acces-roles.ts</code>) : un salarié, un commercial ou la facturation verraient un « Compléter » qui les renvoie.</li>
+<li><strong>Sixième temps : Mon entreprise est lue pour tous les rôles</strong> (trouvaille 11, écartée). Quarante écrans la lisent déjà ainsi (<code>git grep -n "getEntreprise(ctx)" -- src/app \| wc -l</code> : 40), une ligne par sa clé ; une garde par rôle dans la page écrirait une seconde fois qui voit la ligne, à côté de la règle. Le commercial ouvre l'accueil sans erreur (<code>test-roles-facturation-e2e</code>).</li>
+<li><strong>Sixième temps : « Nouveau devis » n'allume toujours pas la pastille</strong> (sa question : <em>« Nouveau devis, ça allume la pastille, pourquoi? »</em>). Ma première réponse donnait une raison fausse : la case SIRET vide qu'elle redoutait était le sort de toute fiche « Entreprise », faute de reprise des numéros. La reprise corrigée, rien n'empêche plus de l'allumer comme sur la fiche (<code>ficheAOuvrir</code>) ; c'est un geste sur un écran que sa planche n'a pas dessiné, donc son choix. Recommandation : l'allumer, confiance 75 % ; à revoir s'il veut que « Nouveau devis » reste neutre.</li>
+<li><strong>Sixième temps : une entreprise à l'étranger n'a aucune case à « Nouveau devis ».</strong> La rangée des numéros s'ouvre sur le SIRET (<code>FormulaireNouveauChantier.tsx:1181</code>) ; son n° TVA seul à la création est l'écran que « La case À l'étranger à la création du chantier » attend déjà de lui. Aucune case ne trompe pas : son n° TVA reste sur sa fiche, et rien ne bloque.</li>
 <li><strong>La règle des manques dans le passage d'entretien est un pansement assumé</strong> : elle vit chez chaque appelant d'<code>emettreFacture</code>, pas dans l'émission. La racine (l'émission refuse elle-même) touche les 68 suites qui émettent, souvent sur des entreprises incomplètes : <code>TODO.md</code>, « Ce que vous facturez ».</li>
 </ul>
 <h2 id="les-inventaires">Les inventaires</h2>
@@ -539,12 +584,12 @@
 <tr>
 <td>appelants d'<code>attendUnSiret</code></td>
 <td><code>git grep -n 'attendUnSiret(' -- src | grep -v 'export function'</code></td>
-<td>2 (<code>civilite.ts:134</code>, le SIRET imprimé ; <code>mentions-manquantes.ts:135</code>, le SIRET exigé)</td>
+<td>2 (<code>civilite.ts:134</code>, le SIRET imprimé ; <code>mentions-manquantes.ts:140</code>, le SIRET exigé)</td>
 </tr>
 <tr>
 <td>appelants de <code>siretDuClientManque</code></td>
 <td><code>git grep -n 'siretDuClientManque(' -- src | grep -v 'export function'</code></td>
-<td>2 (la facture, <code>mentions-manquantes.ts:274</code> ; la facture d'acompte, <code>facture-d-acompte.ts:54</code>)</td>
+<td>2 (la facture, <code>mentions-manquantes.ts:311</code> ; la facture d'acompte, <code>facture-d-acompte.ts:54</code>)</td>
 </tr>
 <tr>
 <td>appelants de <code>manquesDeLaFactureAEmettre</code></td>
@@ -695,6 +740,88 @@
 </tr>
 </tbody></table></div>
 <p>Les chiffres du quatrième temps qui ont bougé depuis, recomptés par leur propre commande (trouvaille 7 de la cinquième revue) : suites qui appellent <code>emettreFacture</code>, 68 devenues 69 ; appelants d'<code>identiteDeLEmetteur</code>, 5 devenus 4 (<code>factures.ts:437,804,1111,2595</code> ; le passage d'entretien passe désormais par <code>emetteurDuJour</code>, que la fusion de <code>main</code> a apporté) ; lecteurs de <code>clientSiret</code> dans <code>src/</code>, 27 devenus 28 ; suites de la règle du SIRET exigé, 11 devenues 15 avec la neuve (<code>_facture-d-acompte.ts</code> et trois suites venues de <code>main</code>) ; union des trois listes, 37 devenue 41 (28 base et pures, 13 navigateur) ; fichiers du lot entier (<code>git diff --name-only $(git merge-base origin/main HEAD) \| wc -l</code>, l'arbre de travail compris), 122 devenus 133. Les tableaux des temps précédents gardent le chiffre de leur jour.</p>
+<p>Le sixième temps, compté le 27 décembre 2026 avant son commit, sur le code final (la base : <code>473bdd621</code>, le cinquième temps poussé) :</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Liste</th>
+<th>Commande qui l'a tirée du code</th>
+<th>Nombre</th>
+</tr></thead><tbody>
+<tr>
+<td>fichiers du code, des suites et des planches du sixième temps</td>
+<td><code>git diff --name-only 473bdd621 -- src scripts appli | wc -l</code>, plus <code>git ls-files --others --exclude-standard -- src scripts appli</code></td>
+<td>13 + 1 (<code>scripts/test-siret-facture-cause-e2e.ts</code>)</td>
+</tr>
+<tr>
+<td>appelants de <code>phraseDeLaFactureCause</code></td>
+<td><code>git grep -n 'phraseDeLaFactureCause(' -- src | grep -v 'export function'</code></td>
+<td>1 (<code>src/app/page.tsx:162</code>)</td>
+</tr>
+<tr>
+<td>lecteurs de <code>accesOuvert</code></td>
+<td><code>git grep -n 'accesOuvert(' -- src | grep -v 'export function'</code></td>
+<td>3 : <code>enLectureSeule</code>, <code>phraseLectureSeule</code>, <code>phraseDeLaFactureCause</code> ; plus aucune liste d'états écrite deux fois</td>
+</tr>
+<tr>
+<td>lecteurs d'<code>enLectureSeule</code> et de <code>phraseLectureSeule</code></td>
+<td><code>git grep -n 'enLectureSeule(|phraseLectureSeule(' -- src | grep -v 'export function'</code></td>
+<td>4 : <code>withEntreprise</code> (<code>src/server/db/with-entreprise.ts:450</code>), les crédits IA (<code>src/lib/credits-ia.ts:59</code>), l'écran de création (<code>src/app/chantiers/nouveau/page.tsx:43</code>), l'accueil (<code>src/app/page.tsx:279</code>)</td>
+</tr>
+<tr>
+<td>lecteurs de <code>PORTE_DE_MON_ENTREPRISE</code></td>
+<td><code>git grep -n 'PORTE_DE_MON_ENTREPRISE' -- src | grep -v 'export const|import'</code></td>
+<td>3 : <code>porteDuManque</code>, la règle (le rôle), le lien « Compléter » ; l'adresse reste écrite en clair dans 5 autres fichiers (<code>git grep -n '"/reglages/identite"' -- src</code>), hors du lot</td>
+</tr>
+<tr>
+<td>lignes qui montent le dessin du ruban</td>
+<td><code>git grep -n '&lt;LigneDuRuban' -- src</code></td>
+<td>2 (<code>RubanEssai</code>, <code>RubanFactureCause</code>) ; une seule copie de son style (<code>git grep -n 'voile(teinte, 0.1)' -- src</code> : 1)</td>
+</tr>
+<tr>
+<td>écrans qui montent le ruban ou la ligne</td>
+<td><code>git grep -n '&lt;RubanEssai|&lt;RubanFactureCause' -- src</code></td>
+<td>2, tous deux dans <code>src/app/page.tsx</code></td>
+</tr>
+<tr>
+<td>appelants d'<code>etatDeLAcces</code></td>
+<td><code>git grep -n 'etatDeLAcces(' -- src | grep -v 'export function'</code></td>
+<td>3 : l'accueil, l'écran de création (sa phrase de lecture seule), <code>enLectureSeule</code> ; seul l'accueil pose la ligne</td>
+</tr>
+<tr>
+<td>états de l'accès, chacun joué</td>
+<td><code>grep -n 'statut: "' src/lib/abonnements.ts</code>, sur <code>EtatAcces</code> et <code>EtatEssai</code></td>
+<td>5 plus l'accès nul : en cours, terminé, résilié, fermé, impayé coupé ; nul pour un abonné, un impayé pas encore coupé et son Atlas ; chacun a son cas dans <code>scripts/test-cadre-de-facturation.ts</code>, et <code>accesOuvert</code> y est confronté à <code>phraseLectureSeule</code> sur six états</td>
+</tr>
+<tr>
+<td>rôles qui ouvrent Mon entreprise</td>
+<td><code>npx tsx -e 'import("./src/lib/acces-roles").then(m=&gt;console.log(["proprietaire","facturation","commercial","salarie"].filter(r=&gt;m.cheminAutorise(r,"/reglages/identite"))))'</code></td>
+<td>1, le patron</td>
+</tr>
+<tr>
+<td>lecteurs du SIRET et de l'adresse de l'artisan dans la facture Cause</td>
+<td><code>git grep -n -E "entreprises\.(siret|adresse)|\.siret\b|\.adresse\b" -- src/server/repositories/factures-atlas.ts src/lib/facture-atlas.ts</code></td>
+<td>9 : la lecture au paiement (<code>factures-atlas.ts:61</code>), leur passage (<code>:116</code>, <code>:117</code>), le contrôle du vendeur Cause (<code>facture-atlas.ts:74</code>, <code>:75</code>), les adresses et SIRET imprimés du vendeur (<code>:114</code>, <code>:115</code>) et de l'artisan (<code>:123</code>, <code>:124</code>) ; aucun ne change, la ligne demande les deux que l'artisan remplit</td>
+</tr>
+<tr>
+<td>appelants de <code>casesDuClient</code></td>
+<td><code>git grep -n 'casesDuClient(' -- src | grep -v 'export function'</code></td>
+<td>5 : la fiche (<code>SesCoordonnees.tsx:79</code>, <code>coordonnees/actions.ts:91</code>), <code>attendUnSiret</code> (<code>civilite.ts:147</code>), et les deux de « Nouveau devis », qui passent désormais « À l'étranger » comme la fiche</td>
+</tr>
+<tr>
+<td>suites navigateur jouées</td>
+<td>les suites du ruban (<code>git grep -l -E 'ruban-essai|RubanEssai' -- scripts</code>), de l'accueil (<code>ls scripts | grep -E '^test-accueil.*e2e|^test-coordonnees-depuis-accueil-e2e'</code>), de la création d'une fiche (<code>test-repartir-du-client-e2e</code>, <code>test-entreprises-et-sous-traitance-e2e</code>), d'un compte neuf sans SIRET (trouvaille 3) et d'un rôle autre que le patron à l'accueil (<code>test-roles-facturation-e2e</code>)</td>
+<td>14, dont la neuve (« Les tests »)</td>
+</tr>
+<tr>
+<td>suites hors navigateur qui importent <code>mentions-manquantes.ts</code> ou <code>abonnements.ts</code></td>
+<td><code>git grep -l "mentions-manquantes" -- 'scripts/test-*.ts' | grep -v e2e</code> ; <code>git grep -l -E 'lib/abonnements' -- 'scripts/test-*.ts' | grep -v e2e</code></td>
+<td>4 et 10 (une en commun) : 13, toutes jouées</td>
+</tr>
+<tr>
+<td>renvois de ligne vers les fichiers touchés</td>
+<td><code>python3</code> relit chaque <code>fichier:NNN</code> des <code>.md</code> qui vise un des dix fichiers touchés contre sa ligne à <code>HEAD</code> (<code>git show HEAD:&lt;fichier&gt;</code>)</td>
+<td>29 ; 20 glissés et recalés dans 7 documents (dont deux renvois de <code>abonnements.ts</code> et un de <code>FormulaireNouveauChantier.tsx</code> dans des documents d'autres lots) ; les deux de <code>docs/doublons-et-rustines/inventaire-A.md:98</code> (<code>abonnements.ts:941</code> et <code>:957</code>) visaient des tables de mois qu'<code>abonnements.ts</code> n'a plus (il lit <code>jour.ts</code>, <code>grep -n -i janvier src/lib/abonnements.ts</code> : rien), périmés avant ce lot : laissés, l'inventaire est daté</td>
+</tr>
+</tbody></table></div>
 <h2 id="ce-que-chaque-modification-peut-casser-ailleurs">Ce que chaque modification peut casser ailleurs</h2>
 <div class="tablewrap"><table><thead><tr>
 <th>Modification</th>
@@ -919,6 +1046,68 @@
 <td><code>git grep -n -E 'devisParti\([^)]*civilite: "entreprise"' -- scripts | grep -v 'siret:'</code> : il ne reste que les cas voulus</td>
 <td><code>npx tsx scripts/test-facture-d-acompte-db.ts</code></td>
 <td><code>npx tsx scripts/test-facture-d-acompte-db.ts</code>, « 0 échec(s) » à la vraie date et la date avancée</td>
+</tr>
+</tbody></table></div>
+<p>Le sixième temps :</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Modification</th>
+<th>Le même défaut ailleurs</th>
+<th>Qui emploie ce qui a été touché</th>
+<th>Ce qui y a été joué</th>
+</tr></thead><tbody>
+<tr>
+<td><code>phraseDeLaFactureCause</code>, la règle neuve (SIRET et adresse)</td>
+<td><code>git grep -n "entreprises.siret" -- src/server/repositories/factures-atlas.ts</code> : la facture Cause est le seul document que Cause adresse à l'artisan ; ses propres factures réclament déjà « Votre SIRET » et « L'adresse de votre entreprise » (<code>src/lib/mentions-manquantes.ts:203-204</code>)</td>
+<td><code>git grep -n 'phraseDeLaFactureCause(' -- src</code> : l'accueil seul</td>
+<td><code>npx tsx scripts/test-cadre-de-facturation.ts</code> (15, dont chaque état de l'accès, chaque rôle, le SIRET seul, l'adresse seule et les deux), <code>test-siret-facture-cause-e2e</code> (5 cas, dont l'abonné sans SIRET ni adresse)</td>
+</tr>
+<tr>
+<td><code>accesOuvert</code>, que lisent <code>enLectureSeule</code> et <code>phraseLectureSeule</code> (trouvaille 5)</td>
+<td><code>git grep -n 'statut === "en-cours"|statut !== "en-cours"' -- src/lib</code> : plus d'autre liste des états qui ferment l'accès</td>
+<td><code>withEntreprise</code> (toute écriture de l'appli), les crédits IA, l'écran de création, l'accueil</td>
+<td>les dix suites hors navigateur qui importent <code>abonnements.ts</code>, toutes vertes (<code>test-abonnements</code>, <code>test-essai-lecture-seule-db</code>, <code>test-essai-par-siren-db</code>, <code>test-impaye</code>, <code>test-changement-de-formule</code>, <code>test-essai-avec-carte-db</code>, <code>test-essai-avec-carte</code>, <code>test-paiement-stripe</code>, <code>test-premier-du-mois</code>, <code>test-cadre-de-facturation</code>), plus <code>test-credits-ia</code>, <code>test-credits-ia-db</code>, <code>test-personne-db</code>, <code>test-abonnement-et-photo-soignes</code> ; <code>test-essai-e2e</code> (jours 1, 13 et 16)</td>
+</tr>
+<tr>
+<td><code>PORTE_DE_MON_ENTREPRISE</code> (trouvaille 6)</td>
+<td><code>git grep -n '"/reglages/identite"' -- src</code> : 5 autres fichiers l'écrivent en clair (deux écrans de réglages, <code>FranchiseDeTva</code>, la liste des chemins de <code>acces-roles.ts</code>, <code>rubriques-reglages.ts</code>) ; hors du lot, aucun ne décide de la ligne</td>
+<td><code>porteDuManque</code>, la règle, <code>RubanFactureCause</code></td>
+<td><code>test-cadre-de-facturation</code> (la porte de chaque <code>ou</code>, et la constante)</td>
+</tr>
+<tr>
+<td><code>mentions-manquantes.ts</code> importe <code>acces-roles</code> et <code>abonnements</code></td>
+<td><code>grep -n "mentions-manquantes" src/lib/acces-roles.ts src/lib/abonnements.ts</code> : aucune boucle</td>
+<td><code>git grep -l "mentions-manquantes" -- src | wc -l</code> : 10 fichiers</td>
+<td><code>npx tsx scripts/test-couches.ts</code> 0, <code>npx tsc --noEmit</code> 0, <code>test-attestation-lue</code> (9), <code>test-documents-en-regle</code> (38), <code>test-registre-entreprises</code> (0 échec), <code>test-acces-roles</code> (0 échec)</td>
+</tr>
+<tr>
+<td><code>LigneDuRuban</code>, sorti de <code>RubanEssai</code></td>
+<td><code>git grep -n 'justify-between gap-3 px-\[26px\] py-2.5' -- src</code> : aucune autre bande dessinée comme le ruban</td>
+<td><code>git grep -n '&lt;RubanEssai' -- src</code> : l'accueil</td>
+<td><code>npm run test:e2e -- --seulement "test-essai-e2e"</code> : les jours 1, 13 et 16 (état, ton, texte, place tout en haut), « Artisan » et « Entreprise »</td>
+</tr>
+<tr>
+<td>L'accueil lit Mon entreprise et passe au ruban les deux lignes</td>
+<td><code>grep -n "ruban" src/app/EcranChantiers.tsx</code> : le ruban est posé une fois (<code>:282</code>), rien ne teste s'il est vide ; Mon entreprise est lue pour tous les rôles, comme sur 40 écrans (trouvaille 11)</td>
+<td><code>git grep -n "&lt;EcranChantiers" -- src</code> : l'accueil (<code>src/app/page.tsx:268</code>)</td>
+<td>les cinq suites <code>test-accueil-*-e2e</code>, <code>test-coordonnees-depuis-accueil-e2e</code>, <code>test-essai-e2e</code>, la neuve, <code>test-roles-facturation-e2e</code> (le commercial ouvre l'accueil), et trois suites de compte neuf en essai sans SIRET (<code>test-carte-visite-e2e</code>, <code>test-carte-vos-prix-e2e</code>, <code>test-creer-son-compte-e2e</code>, trouvaille 3)</td>
+</tr>
+<tr>
+<td>« Nouveau devis » reprend le SIRET, le n° TVA, le code service et « À l'étranger » de la fiche (trouvaille 1)</td>
+<td><code>git grep -n 'depuisClient = {' -- src</code> : un seul départ ; chaque champ de la fiche que le formulaire montre y passe désormais</td>
+<td><code>completerLaFiche</code> (<code>src/server/repositories/clients.ts:282</code>) n'écrit que ce qui est vide : un numéro repris est déjà celui de la fiche ; tous les écrivains du SIRET d'une fiche le valident (<code>siretLu</code>), il ne peut arriver mal formé et bloquer la sortie</td>
+<td><code>scripts/test-repartir-du-client-e2e.ts</code> (trois cas neufs : SARL, mairie, entreprise à l'étranger ; rouges avant la correction), <code>test-entreprises-et-sous-traitance-e2e</code> (9), <code>test-nouveau-chantier-action</code> (3), <code>test-siret-du-client-db</code> (14), <code>test-facture-sans-devis-db</code> (21), <code>test-rapprochement-client-db</code> (0 échec)</td>
+</tr>
+<tr>
+<td>La recette de la planche retire la ligne codée des accueils figés (trouvaille 4)</td>
+<td><code>grep -n "querySelector" appli/scripts/siret-a-l-abonnement/composer.mjs</code> : la seule recette qui fige l'accueil avec le ruban</td>
+<td>la planche <code>appli/soignee/siret-a-l-abonnement.html</code></td>
+<td><code>node --check</code> ; la recette n'est pas rejouée (elle réécrirait la planche qu'il a choisie)</td>
+</tr>
+<tr>
+<td>L'exemple de la planche « Le dossier dit la méthode »</td>
+<td><code>git grep -n "categorie:|regime:" -- appli/scripts/*/exemple.ts</code> : les autres exemples portent déjà les deux champs</td>
+<td><code>npx tsc --noEmit</code> lit <code>appli/scripts</code></td>
+<td><code>npx tsc --noEmit</code> 0</td>
 </tr>
 </tbody></table></div>
 <h2 id="la-revue-indépendante">La revue indépendante</h2>
@@ -1209,7 +1398,7 @@
 <tr>
 <td><code>git grep -n -o -E "(FlecheRetour\.tsx|mentions-manquantes\.ts|SesCoordonnees\.tsx|civilite\.ts):[0-9]+" -- '*.md'</code></td>
 <td>6. des renvois de ligne glissés par le temps</td>
-<td><strong>corrigé</strong> : chaque renvoi relu contre la ligne qu'il visait (<code>git show HEAD:&lt;fichier&gt;</code>), retrouvée dans le fichier d'aujourd'hui ; 16 recalés dans 8 documents, dont <code>mentions-manquantes.ts:131</code> (<code>siretDuClientManque</code>) et <code>FlecheRetour.tsx:64</code> (<code>href={precedente ?? repli.href}</code>)</td>
+<td><strong>corrigé</strong> : chaque renvoi relu contre la ligne qu'il visait (<code>git show HEAD:&lt;fichier&gt;</code>), retrouvée dans le fichier d'aujourd'hui ; 16 recalés dans 8 documents, dont <code>mentions-manquantes.ts:136</code> (<code>siretDuClientManque</code>) et <code>FlecheRetour.tsx:64</code> (<code>href={precedente ?? repli.href}</code>)</td>
 </tr>
 <tr>
 <td><code>grep -n "emettreFacture(" scripts/*.ts | cut -d: -f1 | sort -u | wc -l</code>, et les cinq autres commandes de l'inventaire du quatrième temps</td>
@@ -1219,12 +1408,74 @@
 <tr>
 <td><code>sed -n 60,70p src/app/chantiers/nouveau/page.tsx</code></td>
 <td>8. « Nouveau devis » depuis la fiche n'allume pas la pastille</td>
-<td><strong>écarté, à lui</strong> : sa planche ne dessinait que « Ses coordonnées », et les cases de la création partent vides et ne font que compléter (<code>completerLaFiche</code>) : les allumer montrerait vide un SIRET que la fiche porte (« Ce qui reste ouvert »)</td>
+<td><strong>écarté, à lui</strong> : sa planche ne dessinait que « Ses coordonnées », et les cases de la création partent vides et ne font que compléter (<code>completerLaFiche</code>) : les allumer montrerait vide un SIRET que la fiche porte (« Ce qui reste ouvert »). <em>La raison était fausse (trouvaille 1 de la sixième revue) : la reprise manquait, corrigée ; le choix reste le sien</em></td>
 </tr>
 <tr>
 <td><code>git grep -n '"particulier" ? null' -- src</code></td>
 <td>9. le passage de la catégorie à la pastille écrit dans <code>attendUnSiret</code> et dans <code>ficheAOuvrir</code></td>
 <td><strong>corrigé</strong> : une seule fonction, <code>pastilleDeLaCategorie</code> (<code>src/lib/civilite.ts</code>) ; la commande rend 1</td>
+</tr>
+</tbody></table></div>
+<p>Le sixième temps : le skill <code>revue-des-oublis</code> sur <code>git diff 7583a8906</code> (la B, avant les corrections ci-dessous), en lecture seule. Onze trouvailles, chacune relue dans le code avant d'en décider :</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Ce qu'elle a cherché</th>
+<th>Ce qu'elle a trouvé</th>
+<th>Ce que la session en a fait, et ce qu'elle a lu pour le dire</th>
+</tr></thead><tbody>
+<tr>
+<td><code>sed -n 60,80p src/app/chantiers/nouveau/page.tsx</code></td>
+<td>1. « Nouveau devis » ne reprenait ni le SIRET, ni le n° TVA, ni le code service de la fiche : la raison donnée à sa question (des cases qui « ne font que compléter ») était fausse</td>
+<td><strong>corrigé</strong> : <code>ClientDeDepart</code> les porte (<code>page.tsx:72-75</code>), avec « À l'étranger », que le formulaire (<code>FormulaireNouveauChantier.tsx:341</code>) et l'action (<code>actions.ts:159</code>) passent à <code>casesDuClient</code> ; trois cas de <code>test-repartir-du-client-e2e</code>, rouges avant ; la réponse corrigée devant lui</td>
+</tr>
+<tr>
+<td><code>git grep -n "adresse" -- src/server/repositories/factures-atlas.ts src/lib/facture-x.ts</code></td>
+<td>2. la facture Cause lit aussi l'adresse de l'artisan, sans laquelle sa Factur-X se refuse (<code>facture-x.ts:182</code>)</td>
+<td><strong>corrigé</strong> : <code>phraseDeLaFactureCause</code> demande le SIRET, l'adresse ou les deux ; le cas de l'abonné sans l'un ni l'autre</td>
+</tr>
+<tr>
+<td><code>git grep -l "creer-son-compte|carte-visite|carte-vos-prix" -- scripts</code></td>
+<td>3. les comptes neufs sont en essai sans SIRET : leurs suites voient désormais la ligne</td>
+<td><strong>vérifié, rien à corriger</strong> : <code>test-carte-visite-e2e</code>, <code>test-carte-vos-prix-e2e</code>, <code>test-creer-son-compte-e2e</code> vertes ; aucune ne vise la place que la ligne prend</td>
+</tr>
+<tr>
+<td><code>sed -n 100,130p appli/scripts/siret-a-l-abonnement/composer.mjs</code></td>
+<td>4. la recette de la planche fige le vrai accueil, qui porte désormais la ligne : B l'aurait eue deux fois</td>
+<td><strong>corrigé</strong> : <code>composer.mjs:109</code> la retire des accueils figés ; pas rejouée (« Ce que chaque modification peut casser ailleurs »)</td>
+</tr>
+<tr>
+<td><code>grep -n 'statut === "' src/lib/abonnements.ts src/lib/mentions-manquantes.ts</code></td>
+<td>5. la règle réécrivait la liste des états qui ferment l'accès, déjà écrite dans <code>phraseLectureSeule</code> et <code>enLectureSeule</code></td>
+<td><strong>corrigé</strong> : <code>accesOuvert</code> (<code>abonnements.ts:198</code>), lu par les trois ; la commande ne rend plus de liste dans la règle</td>
+</tr>
+<tr>
+<td><code>git grep -n '"/reglages/identite"' -- src</code></td>
+<td>6. l'adresse de Mon entreprise écrite deux fois dans le lot (la porte des manques, le lien de la ligne)</td>
+<td><strong>corrigé</strong> : <code>PORTE_DE_MON_ENTREPRISE</code> (<code>mentions-manquantes.ts:62</code>), que lisent aussi le rôle de la règle ; les 5 autres fichiers qui l'écrivent en clair sont hors du lot</td>
+</tr>
+<tr>
+<td>les renvois courts (`<code> </code>:NNN<code> </code>`) après un nom de fichier, dans ce document</td>
+<td>7. trois renvois courts visaient l'ancienne ligne (<code>:7</code>, <code>:109</code>, <code>:255</code>)</td>
+<td><strong>corrigé</strong> : tous les renvois vers les dix fichiers touchés relus contre <code>HEAD</code> et recalés (« Les inventaires », dernière rangée)</td>
+</tr>
+<tr>
+<td><code>git diff --name-only 473bdd621 -- src scripts appli | wc -l</code>, et les autres commandes de l'inventaire du sixième temps</td>
+<td>8. trois nombres faux (les fichiers, les renvois, « 5 lecteurs du SIRET de l'artisan » qui en comptait deux de Cause)</td>
+<td><strong>corrigé</strong> : relancées sur le code final (« Les inventaires ») ; les lecteurs de la facture Cause, 9, dont ceux de Cause elle-même (<code>src/lib/facture-atlas.ts:74-75</code>) et ceux de l'artisan (<code>src/lib/facture-atlas.ts:123-124</code>)</td>
+</tr>
+<tr>
+<td><code>grep -c -i 'sixième temps' docs/lot-ce-que-vous-facturez.html docs/lot-planche-siret-a-l-abonnement.html</code></td>
+<td>9. les pages des trois documents pas refaites</td>
+<td><strong>corrigé</strong> : <code>node scripts/md-en-page.mjs</code> sur les trois, après ces corrections</td>
+</tr>
+<tr>
+<td>la planche <code>appli/soignee/siret-a-l-abonnement.html</code></td>
+<td>10. l'abonné (la ligne seule, sans ruban) n'est pas dessiné</td>
+<td><strong>laissé à lui</strong> : le comportement reste, la facture de chaque échéance lisant le même SIRET au paiement (<code>src/server/repositories/factures-atlas.ts:61</code>) ; l'écran regardé à 390 px (<code>npm run voir -- /</code>), la capture lui est montrée (« Ce qui reste ouvert »)</td>
+</tr>
+<tr>
+<td><code>git grep -n "getEntreprise(ctx)" -- src/app | wc -l</code></td>
+<td>11. l'accueil lit Mon entreprise pour tous les rôles, alors que seul le patron voit la ligne</td>
+<td><strong>écarté</strong> : la commande rend 40, autant d'écrans qui la lisent déjà ainsi, une ligne par sa clé ; une garde par rôle dans la page écrirait une seconde fois qui voit la ligne, que la règle décide déjà (<code>src/lib/mentions-manquantes.ts:168</code>)</td>
 </tr>
 </tbody></table></div>
 <h2 id="les-tests">Les tests</h2>
@@ -1277,12 +1528,22 @@
 <li><strong>Regardés</strong>, la date avancée, par la porte d'entrée (serveur de développement, sur la démonstration, 390 px) : la facture d'une « SARL Les Platanes » créée sans pastille, « Envoyer la facture » touché : « Il manque une mention obligatoire. », « Le SIRET du client », « Compléter » vers <code>/clients/&lt;id&gt;/coordonnees</code> ; « Ses coordonnées » ouverte sur « Entreprise », ses cases SIRET et n° TVA ouvertes ; le SIRET tapé, « Enregistrer » ramène sur la facture en brouillon, dont la flèche mène à la page d'avant la facture et non à la fiche. L'écran de développement signale « 1 Issue », l'avertissement d'<code>eval</code> déjà relevé au quatrième temps.</li>
 <li><strong>Les gardes</strong> : <code>npx tsc --noEmit</code> 0 ; les douze gardes vertes (<code>test-pas-de-doublon</code>, <code>test-pas-de-pansement</code>, <code>test-pas-de-code-mort</code>, <code>test-couches</code>, <code>test-chartes-lisibles</code>, <code>test-chiffre-dans-la-case</code>, <code>test-nom-cause</code>, <code>test-aucune-fleche</code>, <code>test-toujours-un-retour</code>, <code>test-une-seule-recherche</code>, <code>test-todo-sans-titre-menteur</code>, <code>test-garde-tirets</code>) ; <code>garde-tirets</code> et <code>garde-doublons</code> sur les lignes ajoutées de chaque fichier : rien de refusé ; <code>npm run niveau</code> : 3, <code>npm run verifier:avant-livraison</code>.</li>
 </ul>
+<p><strong>Le sixième temps</strong>, contre une base montée :</p>
+<ul>
+<li><strong>Rouge d'abord</strong> : <code>test-cadre-de-facturation</code> rouge avant la règle (la fonction absente), puis de nouveau avant le renommage en <code>phraseDeLaFactureCause</code> (<code>PORTE_DE_MON_ENTREPRISE</code> absente) ; <code>test-siret-facture-cause-e2e</code> avant l'écran, 3 cas rouges (la ligne pendant l'essai, « Compléter », l'abonné) et les deux cas où elle se tait verts ; <code>test-repartir-du-client-e2e</code>, ses deux cas d'une SARL et d'une mairie rouges avant la reprise des numéros, et celui de l'entreprise à l'étranger rouge tant que le formulaire calculait ses cases sans « À l'étranger ». Après : « 15 vérifications vertes », 5 cas sur 5, et la suite de « Nouveau devis » verte.</li>
+<li><strong>Le contrôle sait échouer</strong> : la condition d'accès retirée en local de la règle, <code>test-cadre-de-facturation</code> rougit sur l'essai terminé ; rendue, vert. <code>accesOuvert</code> y est aussi confronté à <code>phraseLectureSeule</code> sur six états : une liste d'états qui divergerait rougirait.</li>
+<li><strong>Suites pures et en base</strong>, une à une, sans rien à côté : <code>test-cadre-de-facturation</code> (15), <code>test-attestation-lue</code> (9), <code>test-documents-en-regle</code> (38), <code>test-registre-entreprises</code>, <code>test-acces-roles</code>, <code>test-abonnements</code>, <code>test-civilite</code>, <code>test-essai-lecture-seule-db</code>, <code>test-essai-par-siren-db</code> (7), <code>test-impaye</code>, <code>test-credits-ia</code>, <code>test-credits-ia-db</code>, <code>test-personne-db</code> (9), <code>test-abonnement-et-photo-soignes</code> (7), <code>test-nouveau-chantier-action</code> (3), <code>test-siret-du-client-db</code> (14), <code>test-facture-sans-devis-db</code> (21), <code>test-rapprochement-client-db</code>, puis <code>test-changement-de-formule</code>, <code>test-essai-avec-carte-db</code> (7), <code>test-essai-avec-carte</code>, <code>test-paiement-stripe</code>, <code>test-premier-du-mois</code> : 23 sur 23, code 0, aucun échec.</li>
+<li><strong>Navigateur</strong>, deux constructions : <code>test-siret-facture-cause-e2e</code>, <code>test-essai-e2e</code>, <code>test-roles-facturation-e2e</code>, <code>test-carte-visite-e2e</code>, <code>test-carte-vos-prix-e2e</code>, <code>test-accueil-vide-porte-e2e</code>, <code>test-creer-son-compte-e2e</code>, <code>test-repartir-du-client-e2e</code> : « 8/8 suites réussies » ; puis <code>test-accueil-chantier-neuf-en-tete-e2e</code>, <code>test-accueil-en-cours-colle-e2e</code>, <code>test-accueil-ne-glisse-pas-e2e</code>, <code>test-accueil-se-relit-tout-seul-e2e</code>, <code>test-coordonnees-depuis-accueil-e2e</code>, <code>test-entreprises-et-sous-traitance-e2e</code> : « 5/6 suites réussies », la dernière rouge sur cinq cas (la fiche n'a pas retenu « À l'étranger », puis les pastilles de la création introuvables). <strong>La faute était la mienne</strong> : j'avais joué quatre suites en base pendant cette construction (<code>test-credits-ia-db</code>, <code>test-personne-db</code> et deux autres), qui écrivent dans la même base (<code>CLAUDE.md</code> §5 : rien ne se joue à côté). Rejouée seule, deux fois : 9 cas sur 9, puis 9 sur 9. Les suites en base ont ensuite été rejouées seules (ci-dessus). La suite neuve rend ce qu'elle prend : abonnement retiré, SIRET, « à confirmer » et adresse rendus.</li>
+<li><strong>Regardés</strong>, par la porte d'entrée (serveur de développement, 390 px, <code>npm run voir</code>) : l'essai à douze jours sans SIRET, « Essai gratuit, 12 jours restants » et « S'abonner », dessous « Votre facture Cause attend votre SIRET » et « Compléter », sur la même bande dorée ; un abonné sans SIRET, la ligne seule tout en haut, sans ruban ; un abonné sans SIRET ni adresse, « Votre facture Cause attend votre SIRET et votre adresse » sur deux lignes, « Compléter » à droite ; « Nouveau devis » depuis une fiche « SARL Les Tilleuls » (insérée pour l'occasion, puis retirée), « Entreprise » allumée, « 73282932000074 » et « FR44732829320 » dans leurs cases. La démonstration a été rendue après chaque essai (aucun abonnement, son SIRET et son adresse) ; après les suites en base, qui la vident, elle a été réamorcée comme le fait le lanceur des suites navigateur (<code>src/server/db/seed.ts</code>, sur <code>atlas_test</code>). « 1 Issue » : l'avertissement du serveur de développement, sans rapport.</li>
+<li><strong>Un oubli du cinquième temps</strong> : sa fusion de <code>main</code> avait été jugée sans <code>tsc</code>, au motif qu'elle n'apportait rien sous <code>src</code>, <code>scripts</code> ou <code>drizzle</code> ; elle apportait <code>appli/scripts/dossier-dit-la-methode/exemple.ts</code>, que <code>tsc</code> lit. La branche a porté un commit avec <code>tsc</code> rouge (<code>473bdd621</code>), corrigé par <code>7583a8906</code>. Ce qu'une fusion apporte se lit entier (<code>git diff --name-only &lt;base&gt;..FETCH_HEAD</code>), et <code>tsc</code> se rejoue après chaque fusion.</li>
+<li><strong>Les gardes</strong> : <code>npx tsc --noEmit</code> 0 ; les douze gardes vertes ; <code>garde-tirets</code> et <code>garde-doublons</code> sur les lignes ajoutées de chacun des 14 fichiers : rien de refusé ; <code>npm run niveau</code> : 3, <code>npm run verifier:avant-livraison</code>, 160 fichiers.</li>
+</ul>
 <h2 id="la-batterie">La batterie</h2>
 <p>Pas jouée. Niveau 3 (<code>npm run verifier:avant-livraison</code>) : elle attend son « oui », et <code>main</code> aussi.</p>
 <h2 id="la-mesure">La mesure</h2>
 <ul>
-<li>trouvé par la revue : 50 (9 au cinquième temps : 8 corrigées, 1 laissée à lui ; 12 au premier temps : 8 corrigées, 1 en partie, 3 écartées ou laissées à lui ; 11 au second, toutes corrigées ; 8 au troisième : 5 corrigées, 1 en partie, 2 laissées à lui ; 10 au quatrième : 8 corrigées, 1 en partie, 1 laissée à lui)</li>
-<li>trouvé par le patron après livraison : 0 (le lot n'est pas livré, il n'est pas sur <code>main</code> ; sa phrase du troisième temps redit la règle, et le défaut de la civilité retirée a été trouvé par la relecture qu'elle a demandée)</li>
+<li>trouvé par la revue : 61 (11 au sixième temps : 8 corrigées, 1 vérifiée sans rien à corriger, 1 laissée à lui, 1 écartée ; 9 au cinquième temps : 8 corrigées, 1 laissée à lui ; 12 au premier temps : 8 corrigées, 1 en partie, 3 écartées ou laissées à lui ; 11 au second, toutes corrigées ; 8 au troisième : 5 corrigées, 1 en partie, 2 laissées à lui ; 10 au quatrième : 8 corrigées, 1 en partie, 1 laissée à lui)</li>
+<li>trouvé par le patron après livraison : 0 (le lot n'est pas livré, il n'est pas sur <code>main</code> ; sa question du sixième temps sur « Nouveau devis » a mené la revue au défaut de la reprise, que ma réponse avait mal expliqué ; sa phrase du troisième temps redit la règle, et le défaut de la civilité retirée a été trouvé par la relecture qu'elle a demandée)</li>
 </ul>
 <h2 id="ce-qui-reste-ouvert">Ce qui reste ouvert</h2>
 <div class="tablewrap"><table><thead><tr>
@@ -1330,16 +1591,24 @@
 <td>tranché (<em>« Ok pour la A »</em>), codé au cinquième temps</td>
 </tr>
 <tr>
-<td>La pastille que le nom dit, à « Nouveau devis » depuis la fiche (trouvaille 8 de la cinquième revue)</td>
-<td>lui, s'il la veut là aussi : une planche d'abord</td>
+<td>La pastille que le nom dit, à « Nouveau devis » depuis la fiche (trouvaille 8 de la cinquième revue ; sa question du sixième temps)</td>
+<td>lui : l'obstacle avancé est tombé (les numéros de la fiche arrivent désormais dans leurs cases) ; recommandation, l'allumer comme sur la fiche (confiance 75 %). S'il dit oui, le geste est celui de sa A sur un autre écran : une planche figée d'abord (<code>CLAUDE.md</code> §3 bis), puis le code</td>
 </tr>
 <tr>
-<td>L'entrée de la planche dans <code>appli/essais.html</code>, « choisie », à marquer « codée »</td>
+<td>Les entrées des planches « La case SIRET d'une société sans pastille » et « Le SIRET de la facture d'abonnement » dans <code>appli/essais.html</code>, « choisie », à marquer « codée »</td>
 <td>la session, une fois le lot sur <code>main</code></td>
 </tr>
 <tr>
-<td>La facture de Cause à un artisan sans SIRET, au 1er septembre 2027</td>
-<td>lui : demander le SIRET à l'abonnement, un écran à dessiner (<code>TODO.md</code>)</td>
+<td>~~La facture de Cause à un artisan sans SIRET, au 1er septembre 2027~~</td>
+<td>tranché (<em>« La B »</em>), codé au sixième temps</td>
+</tr>
+<tr>
+<td>Le SIRET ou l'adresse encore vides au prélèvement : la facture Cause part sans (elle ne peut pas attendre, l'abonnement est payé), ou elle attend</td>
+<td>lui, avec sa comptable</td>
+</tr>
+<tr>
+<td>La ligne seule chez un abonné, sans le ruban (trouvaille 10 de la sixième revue) : sa planche ne dessinait que l'essai</td>
+<td>lui : regardée à 390 px (« Les tests »), la même ligne à la même place ; il la garde ou la retire</td>
 </tr>
 <tr>
 <td>La date du SIRET du client lue dans le décret sur Légifrance</td>

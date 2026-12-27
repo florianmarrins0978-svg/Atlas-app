@@ -187,18 +187,26 @@ export function etatDeLAcces(
  * 176 gestes qui écrivent : les fermer un par un finirait par en oublier un.
  */
 export function enLectureSeule(abonnement: AbonnementLu, maintenant: Date): boolean {
-  const acces = etatDeLAcces(abonnement, maintenant);
-  return acces?.statut === "termine" || acces?.statut === "resilie" || acces?.statut === "impaye";
+  return !accesOuvert(etatDeLAcces(abonnement, maintenant));
+}
+
+/**
+ * L'accès s'écrit encore : aucun abonnement à juger (son Atlas, un abonné, un
+ * impayé pas encore coupé), ou l'essai en cours. La seule question, que lisent
+ * la lecture seule, sa phrase et la ligne de la facture Cause.
+ */
+export function accesOuvert(acces: EtatAcces | null): acces is Extract<EtatAcces, { statut: "en-cours" }> | null {
+  return acces === null || acces.statut === "en-cours";
 }
 
 /** Ce que dit l'écran quand il appuie quand même sur un bouton qui écrit ; `null` quand tout est ouvert. */
 export function phraseLectureSeule(acces: EtatAcces | null): string | null {
-  if (acces?.statut === "termine" && acces.dejaPris) return "Votre entreprise a déjà eu son essai. Choisissez une formule pour créer.";
-  if (acces?.statut === "termine") return "Votre essai est terminé. Choisissez une formule pour créer de nouveau.";
-  if (acces?.statut === "resilie") return "Votre abonnement est terminé. Choisissez une formule pour créer de nouveau.";
-  if (acces?.statut === "ferme") return "Votre compte est fermé. Rouvrez-le dans Mes données pour créer de nouveau.";
-  if (acces?.statut === "impaye") return "Votre paiement n'est pas passé. Changez de carte dans Abonnement pour créer de nouveau.";
-  return null;
+  if (accesOuvert(acces)) return null;
+  if (acces.statut === "termine" && acces.dejaPris) return "Votre entreprise a déjà eu son essai. Choisissez une formule pour créer.";
+  if (acces.statut === "termine") return "Votre essai est terminé. Choisissez une formule pour créer de nouveau.";
+  if (acces.statut === "resilie") return "Votre abonnement est terminé. Choisissez une formule pour créer de nouveau.";
+  if (acces.statut === "ferme") return "Votre compte est fermé. Rouvrez-le dans Mes données pour créer de nouveau.";
+  return "Votre paiement n'est pas passé. Changez de carte dans Abonnement pour créer de nouveau.";
 }
 
 /** Le ruban en tête de l'accueil — le seul écran qu'il ouvre tous les matins. */

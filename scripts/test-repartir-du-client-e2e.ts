@@ -291,6 +291,61 @@ async function main() {
     );
   });
 
+  // **« Nouveau devis » reprend les numéros de la fiche**, comme son téléphone
+  // et son adresse (trouvaille 1 de la sixième revue du lot « Ce que vous
+  // facturez », 27 décembre 2026). Ses cases partaient vides : la fiche d'une
+  // entreprise s'ouvrait sur « Entreprise » et une case SIRET vide, et le
+  // numéro qu'on y tapait était ignoré (`completerLaFiche` ne complète que le
+  // vide). Deux fiches posées en base : ce que l'on éprouve est la reprise.
+  const ficheEnBase = async (
+    nom: string,
+    civilite: string,
+    numeros: { siret: string; numeroTva?: string; codeService?: string; aLEtranger?: boolean }
+  ) => {
+    const { rows } = await pool.query<{ id: string }>(
+      `INSERT INTO clients (entreprise_id, nom, civilite, siret, numero_tva, code_service, a_l_etranger)
+       VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING id`,
+      [entrepriseId, nom, civilite, numeros.siret, numeros.numeroTva ?? null, numeros.codeService ?? null, numeros.aLEtranger ?? null]
+    );
+    return rows[0].id;
+  };
+
+  await cas("« Nouveau devis » d'une entreprise montre le SIRET et le n° TVA de sa fiche", async () => {
+    const id = await ficheEnBase(`SARL Les Platanes ${Date.now()}`, "entreprise", {
+      siret: "73282932000074",
+      numeroTva: "FR44732829320",
+    });
+    await page.goto(`${BASE}/chantiers/nouveau?client=${id}`, { waitUntil: "networkidle" });
+    assert.equal(await page.getByLabel("SIRET", { exact: true }).inputValue(), "73282932000074");
+    assert.equal(await page.getByLabel("N° TVA intracommunautaire").inputValue(), "FR44732829320");
+  });
+
+  await cas("« Nouveau devis » d'un client public montre son code service", async () => {
+    const id = await ficheEnBase(`Mairie de Rezé ${Date.now()}`, "public", {
+      siret: "21440001200016",
+      codeService: "SERV-VOIRIE",
+    });
+    await page.goto(`${BASE}/chantiers/nouveau?client=${id}`, { waitUntil: "networkidle" });
+    assert.equal(await page.getByLabel("SIRET", { exact: true }).inputValue(), "21440001200016");
+    assert.equal(await page.getByLabel("Code service").inputValue(), "SERV-VOIRIE");
+  });
+
+  // Une entreprise à l'étranger garde sur sa fiche le SIRET d'avant la case,
+  // caché, que ses pièces n'impriment pas (`casesDuClient`) : « Nouveau devis »
+  // ne le montre pas davantage. La rangée des numéros s'ouvre sur le SIRET :
+  // son n° TVA seul à la création est un écran à dessiner, s'il le veut ; il
+  // reste sur sa fiche, et rien ne bloque la création.
+  await cas("« Nouveau devis » d'une entreprise à l'étranger n'ouvre pas le SIRET caché de sa fiche", async () => {
+    const id = await ficheEnBase(`Gartenbau Weber ${Date.now()}`, "entreprise", {
+      siret: "73282932000074",
+      numeroTva: "DE123456789",
+      aLEtranger: true,
+    });
+    await page.goto(`${BASE}/chantiers/nouveau?client=${id}`, { waitUntil: "networkidle" });
+    assert.equal(await page.getByLabel("SIRET", { exact: true }).count(), 0, "la case SIRET d'une entreprise à l'étranger est ouverte");
+    assert.equal(await page.locator('[role="alert"]').filter({ hasText: /SIRET|TVA/ }).count(), 0, "un numéro de sa fiche bloque la création");
+  });
+
   await contexte.close();
   await navigateur.close();
   await pool.end();

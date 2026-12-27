@@ -29223,7 +29223,12 @@ le bouton « Créer un devis » **éteint avec la phrase dessous**
 case (`EcranLectureSeule`). Ailleurs, un geste d'écriture tombe sur le refus du
 serveur et sur le message de repli de l'écran — le message d'une exception
 d'action serveur n'arrive jamais tel quel (piège 0 ter). C'est assumé : la
-fermeture est TENUE partout, elle est DITE là où il crée.
+fermeture est TENUE partout, elle est DITE là où il crée. Sous le ruban, depuis
+le 27 décembre 2026, une seconde ligne du même dessin (`RubanFactureCause`,
+`LigneDuRuban`) demande le SIRET et l'adresse que la facture Cause lira au
+prélèvement, tant qu'une facture peut venir (`phraseDeLaFactureCause`) : elle
+se tait en lecture seule (`accesOuvert`, la même règle que la fermeture), où
+Mon entreprise ne s'écrit plus, et devant qui ne l'ouvre pas.
 
 **« Artisan » : l'écran reste, le dedans change.** Une rubrique qui disparaît
 se cherche — il l'a vue hier, il ne la trouve plus, il appelle. La section des

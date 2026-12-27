@@ -48,6 +48,8 @@ import { CROCHET_DECENNALE, conditionsGeneralesRemplies } from "./conditions-gen
 import { remarquesSurLAttestation, type AttestationLue } from "./attestation-lue";
 import type { CeQueLOnFacture } from "./cadre-de-facturation";
 import { attendUnSiret, type CiviliteChoisie } from "./civilite";
+import { cheminAutorise, type Role } from "./acces-roles";
+import { accesOuvert, type EtatAcces } from "./abonnements";
 
 /**
  * Où il complète : l'écran de son entreprise, le client de son chantier (son
@@ -55,6 +57,9 @@ import { attendUnSiret, type CiviliteChoisie } from "./civilite";
  * numéro de TVA du donneur d'ordre se saisit sur la facture).
  */
 export type OuCompleter = "entreprise" | "client" | "fiche" | "piece";
+
+/** Mon entreprise, où vivent les cases de l'artisan : la page que « Compléter » ouvre pour elles. */
+export const PORTE_DE_MON_ENTREPRISE = "/reglages/identite";
 
 /**
  * La page que « Compléter » ouvre : celle où la case vit.
@@ -69,7 +74,7 @@ export function porteDuManque(
   ou: Exclude<OuCompleter, "piece">,
   ids: { chantierId: string; clientId: string | null }
 ): string {
-  if (ou === "entreprise") return "/reglages/identite";
+  if (ou === "entreprise") return PORTE_DE_MON_ENTREPRISE;
   if (ou === "fiche" && ids.clientId !== null) return `/clients/${ids.clientId}/coordonnees`;
   return `/chantiers/${ids.chantierId}/coordonnees`;
 }
@@ -133,6 +138,38 @@ export function siretDuClientManque(
   jour: string
 ): boolean {
   return jour >= JOUR_DU_SIRET_DU_CLIENT && attendUnSiret(client) && vide(client.siret);
+}
+
+/**
+ * **CE QUE LA FACTURE QUE CAUSE ADRESSE À L'ARTISAN LIT DE MON ENTREPRISE** :
+ * son SIRET et son adresse, au paiement (`factures-atlas.ts`), imprimés s'ils
+ * sont remplis. Les deux questions de la création du compte se passent, et
+ * rien ne les redemandait avant le prélèvement. Sa B du 27 décembre 2026
+ * (`appli/soignee/siret-a-l-abonnement.html`) : une ligne sous le ruban de
+ * l'essai, à l'accueil, tant qu'il manque, « Compléter » vers Mon entreprise.
+ * L'adresse, mention de toute facture, la rejoint (sixième revue du lot « Ce
+ * que vous facturez ») : sans code postal, la Factur-X de Cause se refuse.
+ *
+ * Elle parle tant qu'une facture peut venir (`accesOuvert`) : pendant l'essai
+ * (le premier prélèvement) et abonné (chaque échéance), pas en lecture seule
+ * ni le compte fermé, où Mon entreprise ne s'écrit plus. Son Atlas à lui n'a
+ * pas d'abonnement, donc pas de facture Cause. Et seulement à qui ouvre Mon
+ * entreprise : une ligne qu'on ne peut pas suivre s'apprend à être ignorée.
+ * Pas de date : elle ne bloque rien, et ce qu'elle demande sert aussi ses
+ * propres factures (« Votre SIRET », « L'adresse de votre entreprise »).
+ */
+export function phraseDeLaFactureCause(a: {
+  abonnement: { statut: string } | null | undefined;
+  acces: EtatAcces | null;
+  entreprise: { siret: string | null; adresse: string | null } | null;
+  role: Role;
+}): string | null {
+  if (!a.abonnement || !a.entreprise || !accesOuvert(a.acces)) return null;
+  if (!cheminAutorise(a.role, PORTE_DE_MON_ENTREPRISE)) return null;
+  const attendus = [vide(a.entreprise.siret) && "votre SIRET", vide(a.entreprise.adresse) && "votre adresse"].filter(
+    (mot): mot is string => typeof mot === "string"
+  );
+  return attendus.length > 0 ? `Votre facture Cause attend ${attendus.join(" et ")}` : null;
 }
 
 /**

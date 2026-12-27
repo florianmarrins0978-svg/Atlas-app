@@ -7,7 +7,8 @@ import {
   categorieDeLaFacture,
   estCeQueLOnFacture,
 } from "../src/lib/cadre-de-facturation";
-import { JOUR_DU_SIRET_DU_CLIENT, manquesDeLaFacture, porteDuManque, type EmetteurAVerifier } from "../src/lib/mentions-manquantes";
+import { JOUR_DU_SIRET_DU_CLIENT, PORTE_DE_MON_ENTREPRISE, manquesDeLaFacture, phraseDeLaFactureCause, porteDuManque, type EmetteurAVerifier } from "../src/lib/mentions-manquantes";
+import { accesOuvert, etatDeLAcces, phraseLectureSeule } from "../src/lib/abonnements";
 import { refusDeLaFactureDAcompte } from "../src/lib/facture-d-acompte";
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -139,7 +140,8 @@ cas("« Compléter » ouvre la page où la case vit", () => {
   const ids = { chantierId: "ch-1", clientId: "cl-1" };
   assert.equal(porteDuManque("fiche", ids), "/clients/cl-1/coordonnees");
   assert.equal(porteDuManque("client", ids), "/chantiers/ch-1/coordonnees");
-  assert.equal(porteDuManque("entreprise", ids), "/reglages/identite");
+  assert.equal(porteDuManque("entreprise", ids), PORTE_DE_MON_ENTREPRISE);
+  assert.equal(PORTE_DE_MON_ENTREPRISE, "/reglages/identite");
   assert.equal(porteDuManque("fiche", { chantierId: "ch-1", clientId: null }), "/chantiers/ch-1/coordonnees");
 });
 
@@ -158,6 +160,59 @@ cas("la facture d'acompte attend le même SIRET, après l'adresse", () => {
   assert.equal(refusDeLaFactureDAcompte({ ...sarl, jour: VEILLE }), null);
   assert.equal(refusDeLaFactureDAcompte({ ...sarl, client: { ...sarl.client, siret: "987 654 321 00014" } }), null);
   assert.match(refusDeLaFactureDAcompte({ ...sarl, client: { ...sarl.client, adresse: null } }) ?? "", /adresse du client/);
+});
+
+// **La facture que Cause adresse à l'artisan** : sa B du 27 décembre 2026
+// (`appli/soignee/siret-a-l-abonnement.html`), une ligne sous le ruban de
+// l'essai tant que Mon entreprise n'a pas ce que cette facture lit : son SIRET,
+// et son adresse (trouvaille 2 de la sixième revue). L'accès se calcule par la
+// règle du ruban (`etatDeLAcces`), comme l'accueil.
+cas("la facture Cause attend le SIRET et l'adresse de l'artisan tant qu'une facture peut venir, et que celui qui la voit peut les taper", () => {
+  const maintenant = new Date("2026-12-27T10:00:00Z");
+  const jours = (n: number) => new Date(maintenant.getTime() + n * 86_400_000);
+  const essai = { statut: "essai" as const, periodeFin: jours(12) };
+  const complete = { siret: "732 829 320 00074", adresse: "12 rue des Lilas, 44000 Nantes" };
+  const sansSiret = { ...complete, siret: null };
+  const phrase = (
+    abonnement: Parameters<typeof etatDeLAcces>[0],
+    entreprise: { siret: string | null; adresse: string | null } | null,
+    role: "proprietaire" | "facturation" | "commercial" | "salarie" = "proprietaire"
+  ) => phraseDeLaFactureCause({ abonnement, acces: etatDeLAcces(abonnement, maintenant), entreprise, role });
+  // Pendant l'essai, le premier prélèvement fait naître sa facture.
+  assert.equal(phrase(essai, sansSiret), "Votre facture Cause attend votre SIRET");
+  assert.equal(phrase(essai, { ...complete, siret: "   " }), "Votre facture Cause attend votre SIRET");
+  assert.equal(phrase(essai, { ...complete, adresse: null }), "Votre facture Cause attend votre adresse");
+  assert.equal(phrase(essai, { siret: null, adresse: "" }), "Votre facture Cause attend votre SIRET et votre adresse");
+  assert.equal(phrase(essai, complete), null);
+  // Rien de lu, rien à dire : un membre lit toujours la ligne de son entreprise.
+  assert.equal(phrase(essai, null), null);
+  // Abonné, chaque mois porte une facture : la ligne reste, ruban ou non.
+  assert.equal(phrase({ statut: "actif", periodeFin: jours(20) }, sansSiret), "Votre facture Cause attend votre SIRET");
+  // Son Atlas à lui : aucune facture Cause.
+  assert.equal(phrase(null, sansSiret), null);
+  // Essai fini, abonnement résilié : Mon entreprise ne s'écrit plus.
+  assert.equal(phrase({ statut: "essai", periodeFin: jours(-1) }, sansSiret), null);
+  assert.equal(phrase({ statut: "resilie", periodeFin: jours(-1) }, sansSiret), null);
+  // Un impayé garde Mon entreprise ouverte jusqu'à la coupure, quinze jours
+  // après la mise en demeure (`coupePourImpaye`) : la ligne parle, puis se tait.
+  assert.equal(phrase({ statut: "impaye", periodeFin: jours(-3), miseEnDemeureLe: jours(-10) }, sansSiret), "Votre facture Cause attend votre SIRET");
+  assert.equal(phrase({ statut: "impaye", periodeFin: jours(-20), miseEnDemeureLe: jours(-16) }, sansSiret), null);
+  // Le compte fermé passe avant tout (`etatDeLAcces`).
+  assert.equal(
+    phraseDeLaFactureCause({ abonnement: essai, acces: { statut: "ferme" }, entreprise: sansSiret, role: "proprietaire" }),
+    null
+  );
+  // Qui n'ouvre pas Mon entreprise (le patron seul, `cheminAutorise`) ne voit
+  // pas une ligne qu'il ne peut pas suivre.
+  assert.equal(phrase(essai, sansSiret, "commercial"), null);
+  assert.equal(phrase(essai, sansSiret, "facturation"), null);
+  assert.equal(phrase(essai, sansSiret, "salarie"), null);
+});
+
+// La même lecture seule que l'écran (`phraseLectureSeule`) : une seule question.
+cas("l'accès s'écrit encore exactement quand l'écran ne dit pas « lecture seule »", () => {
+  const etats = [null, { statut: "en-cours" as const, joursRestants: 3, alerte: true, fin: new Date() }, { statut: "termine" as const, fin: new Date() }, { statut: "resilie" as const }, { statut: "ferme" as const }, { statut: "impaye" as const }];
+  for (const e of etats) assert.equal(accesOuvert(e), phraseLectureSeule(e) === null, JSON.stringify(e));
 });
 
 console.log(`\n${ok} vérifications vertes.`);

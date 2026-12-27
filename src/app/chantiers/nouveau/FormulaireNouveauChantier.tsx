@@ -156,6 +156,16 @@ export type ClientDeDepart = {
   email: string;
   canal: CanalClient | null;
   adresseClient: string;
+  /**
+   * Les numéros de sa fiche, montrés dans leurs cases comme son téléphone :
+   * vides, un numéro tapé par-dessus celui de la fiche était ignoré sans le
+   * dire (`completerLaFiche` ne complète que le vide).
+   */
+  siret: string;
+  numeroTva: string;
+  codeService: string;
+  /** Sa case « À l'étranger » : ses cases sont celles de sa fiche (`casesDuClient`). */
+  aLEtranger: boolean | null;
   /** Ce qu'on avait photographié chez lui, sur ses AUTRES chantiers. */
   anciennesPhotos: { id: string; storageKey: string; chantierNom: string }[];
 };
@@ -224,10 +234,10 @@ export default function FormulaireNouveauChantier({
   const [email, setEmail] = useState(depart?.email ?? "");
   // Une entreprise cliente : son SIRET et son n° TVA, comme sur sa fiche
   // (sa demande du 4 octobre 2026, « faut ajouter le siret aussi »).
-  const [siret, setSiret] = useState("");
-  const [numeroTva, setNumeroTva] = useState(DEBUT_NUMERO_TVA);
+  const [siret, setSiret] = useState(depuisClient?.siret ?? "");
+  const [numeroTva, setNumeroTva] = useState(depuisClient?.numeroTva || DEBUT_NUMERO_TVA);
   // Un service public : son code service, pour Chorus Pro (22 octobre 2026).
-  const [codeService, setCodeService] = useState("");
+  const [codeService, setCodeService] = useState(depuisClient?.codeService ?? "");
   const [canalChoisi, setCanalChoisi] = useState<CanalClient | null>(depart?.canal ?? null);
   const [adresseChantier, setAdresseChantier] = useState(reprise?.adresseChantier ?? "");
   // **L'adresse du CLIENT sert d'adresse de chantier par défaut quand on vient
@@ -328,7 +338,7 @@ export default function FormulaireNouveauChantier({
   // fiche** (`casesDuClient`). Vu à l'écran le 27 octobre 2026 : cette ligne
   // lisait « entreprise » seule, et Public n'ouvrait ni le SIRET ni le code
   // service qu'attend la facture d'une mairie, alors que sa fiche les demande.
-  const cases = reprise ? { siret: false, numeroTva: false, codeService: false } : casesDuClient(civilite);
+  const cases = reprise ? { siret: false, numeroTva: false, codeService: false } : casesDuClient(civilite, depuisClient?.aLEtranger);
   const saisieFausse =
     telephoneLu(telephone) === null
       ? "Le téléphone a 10 chiffres."

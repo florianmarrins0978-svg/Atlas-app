@@ -69,6 +69,10 @@ export default async function NouveauChantierPage({
         email: client.email ?? "",
         canal: client.canalCommunication ?? null,
         adresseClient: client.adresse ?? "",
+        siret: client.siret ?? "",
+        numeroTva: client.numeroTva ?? "",
+        codeService: client.codeService ?? "",
+        aLEtranger: client.aLEtranger,
         anciennesPhotos: anciennes.map((p) => ({
           id: p.id,
           storageKey: p.storageKey,
