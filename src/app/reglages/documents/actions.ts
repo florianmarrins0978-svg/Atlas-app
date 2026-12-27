@@ -17,6 +17,7 @@ import {
   avecLeLogoDeLaPhoto,
   avecSonLogo,
   avecUnAutreLogo,
+  avecLaForme,
   avecUneAutreImage,
   avecUneImageDeFond,
   estUnDocumentHabille,
@@ -554,7 +555,7 @@ export async function reglerLaFormeAction(forme: unknown): Promise<EtatDesAllure
     await exigerProprietaire(ctx, "régler le tableau des devis");
     const lue = forme === null ? null : lireForme(forme);
     if (forme !== null && !lue) return { ok: false, raison: NON_ENREGISTREE };
-    return repondre(await reglerUnDocument(ctx, "devis", (r) => ({ ...r, forme: lue })));
+    return repondre(await reglerUnDocument(ctx, "devis", (r) => avecLaForme(r, lue)));
   } catch (err) {
     logger.error("Réglage du tableau des devis impossible", {
       erreur: err instanceof Error ? err.message : String(err),

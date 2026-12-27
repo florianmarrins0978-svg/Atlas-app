@@ -3,6 +3,7 @@ import { feuilleARedresser, pageBlanchie, pageRedressee, PAGE_COTE_MAX } from "@
 import type { LogoDecoupe } from "@/lib/logo-de-la-photo";
 import { estUnPdf } from "@/lib/type-de-fichier";
 import { toileEnFichier } from "./logo-pret";
+import { peindreLaPremierePage } from "./premiere-page";
 import { toile, versToile } from "./nettoyer-photo";
 
 /**
@@ -43,22 +44,16 @@ function pixelsDe(source: CanvasImageSource, largeur: number, hauteur: number): 
 }
 
 async function pageDuPdf(fichier: File): Promise<ImageRvba | null> {
-  // Chargé à l'appui, comme pour un logo en PDF (`logo-pret.ts`).
-  const pdfjs = await import("pdfjs-dist/webpack.mjs");
-  const document_ = await pdfjs.getDocument({ data: await fichier.arrayBuffer(), isEvalSupported: false }).promise;
-  try {
-    const page = await document_.getPage(1);
-    const naturelle = page.getViewport({ scale: 1 });
-    const vue = page.getViewport({ scale: PAGE_COTE_MAX / Math.max(naturelle.width, naturelle.height) });
-    const t = toile(Math.ceil(vue.width), Math.ceil(vue.height));
-    if (!t) return null;
-    // Le papier en blanc : la découpe cherche ce qui s'en écarte.
-    await page.render({ canvas: t.toile, canvasContext: t.ctx, viewport: vue, background: "rgb(255,255,255)" }).promise;
-    const p = t.ctx.getImageData(0, 0, t.toile.width, t.toile.height);
-    return { data: p.data, largeur: p.width, hauteur: p.height };
-  } finally {
-    await document_.destroy();
-  }
+  // Le papier en blanc : la découpe cherche ce qui s'en écarte.
+  const peinte = await peindreLaPremierePage(
+    await fichier.arrayBuffer(),
+    (largeur, hauteur) => PAGE_COTE_MAX / Math.max(largeur, hauteur),
+    "rgb(255,255,255)",
+    true
+  );
+  if (!peinte) return null;
+  const p = peinte.contexte.getImageData(0, 0, peinte.toile.width, peinte.toile.height);
+  return { data: p.data, largeur: p.width, hauteur: p.height };
 }
 
 /**

@@ -19,7 +19,7 @@ import {
   type TailleImage,
 } from "@/lib/places-du-papier";
 import type { DocumentHabille } from "@/lib/reglages-du-papier";
-import type { FormeEnCases, PartieReglee } from "@/lib/tableau-en-cases";
+import { largeurDesColonnes, tableauImprime, type FormeEnCases, type PartieImprimee, type Situation } from "@/lib/tableau-en-cases";
 import { teintesDuTon, type Ton } from "@/components/atlas/reglages/PlageTon";
 import Picto from "@/components/atlas/reglages/Picto";
 import { TexteDessine, useTextesALEcran } from "./texte-encadre";
@@ -292,7 +292,8 @@ export function Feuille({
   fond: fondCle,
   nom,
   numero,
-  forme = null,
+  forme,
+  situation,
 }: {
   /** Le devis ou la facture : son titre. */
   document: DocumentHabille;
@@ -307,7 +308,9 @@ export function Feuille({
   /** Le numéro d'exemple, au format qu'il a choisi. */
   numero: string;
   /** Son devis en cases (sa planche du 27 décembre 2026), ou `null` : la forme Cause. */
-  forme?: FormeEnCases | null;
+  forme: FormeEnCases | null;
+  /** Ce que ses devis ordinaires imprimeront de ce tableau : sous son régime de TVA. */
+  situation: Situation;
 }) {
   const { encre, encreDouce } = encreSurFond(allure.fond);
   const typo = typographieDe(allure.typographie);
@@ -445,7 +448,7 @@ export function Feuille({
         </div>
       ))}
       {forme ? (
-        <TableauEnMiniature forme={forme} encre={encre} nom={nom} />
+        <TableauEnMiniature forme={forme} situation={situation} encre={encre} nom={nom} />
       ) : (
         <>
           <p className="text-[19px] leading-[1.15]">{nom || "Votre entreprise"}</p>
@@ -575,15 +578,19 @@ function apercuDUnAutre(
  * chaque intitulé à la largeur qu'il lui a donnée, et ses coordonnées au pied,
  * comme le PDF (`document-commun.ts`). Aucun chiffre, comme le reste de la
  * miniature : un trait tient la place d'un montant.
+ *
+ * **Ce que la page imprime, par la règle même du PDF** (`tableauImprime`) : en
+ * franchise, ni colonne de TVA ni case TVA, et ce qu'un devis doit porter y
+ * est, comme sur le papier.
  */
-function TableauEnMiniature({ forme, encre, nom }: { forme: FormeEnCases; encre: string; nom: string }) {
-  const largeurDe = (p: PartieReglee) => p.colonnes.reduce((s, c) => s + c.largeur, 0);
-  const largeurDesLignes = largeurDe(forme.lignes);
-  const bande = (partie: PartieReglee, repere: string, rangees: readonly (readonly string[])[]) => (
+function TableauEnMiniature({ forme, situation, encre, nom }: { forme: FormeEnCases; situation: Situation; encre: string; nom: string }) {
+  const imprime = tableauImprime(forme, situation);
+  const largeurDesLignes = largeurDesColonnes(imprime.lignes);
+  const bande = (partie: PartieImprimee, repere: string, rangees: readonly (readonly string[])[]) => (
     <div
       data-atlas={repere}
       className="text-[7.5px] leading-[1.15]"
-      style={{ width: `${Math.min(1, largeurDe(partie) / largeurDesLignes) * 100}%`, border: `1px solid ${encre}` }}
+      style={{ width: `${Math.min(1, largeurDesColonnes(partie) / largeurDesLignes) * 100}%`, border: `1px solid ${encre}` }}
     >
       {[partie.colonnes.map((c) => c.titre), ...rangees].map((rangee, r) => (
         <div key={r} className="flex" style={{ borderTop: r > 0 ? `1px solid ${voile(encre, 0.35)}` : undefined, fontWeight: r === 0 ? 700 : 400 }}>
@@ -591,17 +598,22 @@ function TableauEnMiniature({ forme, encre, nom }: { forme: FormeEnCases; encre:
             <span
               key={i}
               className="overflow-hidden px-[2px] py-[2px] text-center"
-              style={{ width: `${(c.largeur / largeurDe(partie)) * 100}%`, borderLeft: i > 0 ? `1px solid ${encre}` : undefined, overflowWrap: "anywhere" }}
+              style={{ width: `${(c.largeur / largeurDesColonnes(partie)) * 100}%`, borderLeft: i > 0 ? `1px solid ${encre}` : undefined, containerType: "inline-size" }}
             >
-              {rangee[i]}
+              <span style={{ fontSize: tenirDansLaCase(rangee[i]) }}>{rangee[i]}</span>
             </span>
           ))}
         </div>
       ))}
     </div>
   );
-  const traits = (p: PartieReglee) => p.colonnes.map((c) => (c.donnee ? "–" : ""));
-  const laLigne = (designation: string) => forme.lignes.colonnes.map((c) => (c.donnee === "designation" ? designation : c.donnee ? "–" : ""));
+  // Comme sur le papier (`dansLaCase`) : un mot ne se coupe jamais, il rapetisse
+  // jusqu'à tenir dans sa colonne, et la phrase passe à la ligne entre deux mots.
+  // Un caractère prend environ 0,62 de sa taille en largeur.
+  const tenirDansLaCase = (texte: string) =>
+    `min(7.5px, calc((100cqi - 4px) / ${(Math.max(1, ...texte.split(/\s+/).map((m) => m.length)) * 0.62).toFixed(2)}))`;
+  const traits = (p: PartieImprimee) => p.colonnes.map((c) => (c.donnee ? "–" : ""));
+  const laLigne = (designation: string) => imprime.lignes.colonnes.map((c) => (c.donnee === "designation" ? designation : c.donnee ? "–" : ""));
   return (
     <div data-atlas="allure-feuille-tableau">
       <p className="flex items-start justify-between gap-3">
@@ -612,11 +624,11 @@ function TableauEnMiniature({ forme, encre, nom }: { forme: FormeEnCases; encre:
           Son adresse
         </span>
       </p>
-      <div className="mt-2">{bande(forme.cases, "allure-feuille-cases", [forme.cases.colonnes.map(() => "")])}</div>
-      <div className="mt-2">{bande(forme.lignes, "allure-feuille-lignes", [laLigne("Taille de haie"), laLigne("Évacuation des déchets")])}</div>
+      <div className="mt-2">{bande(imprime.cases, "allure-feuille-cases", [imprime.cases.colonnes.map(() => "")])}</div>
+      <div className="mt-2">{bande(imprime.lignes, "allure-feuille-lignes", [laLigne("Taille de haie"), laLigne("Évacuation des déchets")])}</div>
       <div className="mt-2 flex items-start justify-between gap-2">
-        {forme.tva.retiree ? <span /> : bande(forme.tva, "allure-feuille-tva", [traits(forme.tva)])}
-        {bande(forme.totaux, "allure-feuille-totaux", [traits(forme.totaux)])}
+        {imprime.tva ? bande(imprime.tva, "allure-feuille-tva", [traits(imprime.tva)]) : <span />}
+        {bande(imprime.totaux, "allure-feuille-totaux", [traits(imprime.totaux)])}
       </div>
       <p className="mt-2.5 text-center text-[9px] font-bold" style={{ color: encre }}>
         {nom || "Votre entreprise"}, adresse, SIRET, téléphone

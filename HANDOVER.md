@@ -1,5 +1,17 @@
 # Reprendre le travail
 
+## LE TABLEAU EN CASES (27 décembre 2026), CODÉ, PAS SUR `main`
+
+`ARCHITECTURE.md` §774, migration 0260 (étendre seul), document de retour `docs/lot-tableau-en-cases.md`. Avant d'y toucher :
+
+- **une colonne ne s'imprime que par `tableauImprime(forme, situation)`** : le PDF, la miniature de « L'allure » et la bande de « Votre tableau » ; une règle ajoutée ailleurs ferait régler autre chose que ce que son client reçoit ;
+- **un régime de TVA se passe, il ne se suppose pas** : `situationOrdinaire(regimeTva)` pour les écrans de réglage et la photo, la situation du devis pour son papier ; `formeDeLAppli` n'a pas de défaut ;
+- **la forme se pose par `avecLaForme`, et nulle part ailleurs** : « Garder la forme Cause » range le tableau dans `formeQuittee`, une forme posée l'oublie, « Valider » aussi (`aImprimer`) ;
+- **l'exemple sous un intitulé vient de la trace du PDF** (`exemple`, `cadreEnCases`) : ne pas recomposer un montant à l'écran ;
+- **seul un fichier que pdf.js refuse lève `PdfQuiNeSOuvrePas`** (`premiere-page.ts`) : un `catch` plus large redirait « Ce PDF ne s'ouvre pas » pour une peinture ratée (`test-logo-pdf-au-navigateur`) ;
+- **la normalisation des intitulés garde « ° »** : « N° TVA » se lit « n° tva » (`D_UN_AUTRE`) ;
+- **la consigne `tableau` n'a pas été jouée sur un vrai modèle** : `npx tsx scripts/eprouver-tableau-de-la-photo.mts`, sur son espace.
+
 ## SES PHRASES, CHACUNE À SA PLACE (27 décembre 2026), CODÉ, PAS SUR `main`
 
 `ARCHITECTURE.md` §773, aucune migration, document de retour `docs/lot-forme-cause-toutes-les-phrases.md`. Avant d'y toucher :

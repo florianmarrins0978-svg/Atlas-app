@@ -1030,9 +1030,9 @@ export async function papierDuTableau(
  * change jamais : il reste la pièce de référence.
  *
  * **Ce que la recomposition ne garantit pas, et qui s'écrit :** l'allure, le
- * logo ou les conditions générales réglés ENTRE l'envoi et la signature
- * apparaissent sur l'exemplaire signé. Les lignes, les prix, le client et les
- * conditions du devis, eux, sont figés à l'envoi.
+ * logo, la forme (Cause ou en cases) ou les conditions générales réglés ENTRE
+ * l'envoi et la signature apparaissent sur l'exemplaire signé. Les lignes, les
+ * prix, le client et les conditions du devis, eux, sont figés à l'envoi.
  */
 export async function composerLeDevisSigne(
   tx: DbOrTx,

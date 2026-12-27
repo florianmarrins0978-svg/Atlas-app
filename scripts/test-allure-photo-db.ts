@@ -368,8 +368,27 @@ async function main() {
       const forme = (await sesReglagesDe(ctx, "devis")).forme;
       assert.ok(forme, "son tableau ne s'est pas rangé");
       assert.deepEqual(forme.lignes.colonnes.map((c) => c.titre).slice(0, 4), ["Réf", "Désignation", "Qté", "Montant H"]);
-      assert.ok(r.repris.repris.includes("votre tableau"), r.repris.repris.join(", "));
+      // Compté sur son devis, comme l'étape « Lu » de sa planche : la validité,
+      // le prix unitaire et la TVA que l'appli ajoute n'ont pas été lus.
+      assert.ok(r.repris.repris.includes("votre tableau (2 cases, 4 colonnes, 2 totaux)"), r.repris.repris.join(", "));
       assert.deepEqual(r.repris.changement.allures.aValider, ["devis"], "la forme s'imprime avant « Valider »");
+    });
+
+    await essai("en franchise de TVA, son tableau lu ne prend ni colonne ni total de TVA ; assujetti, le total de TVA s'y ajoute", async () => {
+      const donnees = (p: { colonnes: { donnee: string | null }[] }) => p.colonnes.map((c) => c.donnee);
+      const franchise = await monter();
+      await entreprisesRepo.mettreAJourEntreprise(franchise, { regimeTva: "franchise" });
+      const r = await photographier(franchise, {}, {}, "devis", [], SON_TABLEAU);
+      const sienne = (await sesReglagesDe(franchise, "devis")).forme;
+      assert.ok(sienne);
+      assert.deepEqual(donnees(sienne.totaux), ["ht", "ttc"], "un total de TVA s'ajoute en franchise");
+      assert.ok(!donnees(sienne.lignes).some((d) => d === "tva" || d === "ttc"), JSON.stringify(donnees(sienne.lignes)));
+      assert.equal(sienne.tva.retiree, true);
+      assert.ok(r.repris.repris.includes("votre tableau (2 cases, 4 colonnes, 2 totaux)"), r.repris.repris.join(", "));
+      const assujetti = await monter();
+      await photographier(assujetti, {}, {}, "devis", [], SON_TABLEAU);
+      // Ajouté après les siens, à la largeur que la page lui laisse.
+      assert.deepEqual(donnees((await sesReglagesDe(assujetti, "devis")).forme!.totaux), ["ht", "ttc", "tva"]);
     });
 
     await essai("un devis sans tableau ne touche pas à la forme qu'il a ; la photo de sa facture n'en prend pas, et le dit", async () => {

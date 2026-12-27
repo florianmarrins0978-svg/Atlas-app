@@ -195,6 +195,8 @@ export function fondSurLaPage(place: PlaceDuFond | null | undefined, genre: Genr
 }
 
 export type Alignement = "gauche" | "centre" | "droite";
+/** Le même alignement, écrit pour un écran. */
+export const ALIGNEMENT_CSS: Record<Alignement, "left" | "center" | "right"> = { gauche: "left", centre: "center", droite: "right" };
 
 /**
  * LE TEXTE ENCADRÉ (lot 3) : ce qu'il écrit, et comment. `famille` est la clé

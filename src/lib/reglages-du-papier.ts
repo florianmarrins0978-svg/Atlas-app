@@ -50,10 +50,24 @@ export type ReglagesDuPapier = {
    * facture en cases n'est pas dessinée.
    */
   forme: FormeEnCases | null;
+  /**
+   * Son tableau, quand il est revenu à la forme Cause (« Garder la forme
+   * Cause ») : « Un tableau en cases » le lui rend tel qu'il l'avait réglé,
+   * jusqu'à « Valider », qui l'oublie (sa règle du 24 décembre 2026 : « Il faut
+   * pouvoir faire marche arrière à chaque fois »). Comme ses textes supprimés.
+   */
+  formeQuittee: FormeEnCases | null;
 };
 
 /** Ce que les écrans reçoivent : l'allure toujours entière, et les images par leur clé. */
-export type ReglagesMontres = { allure: Allure; logos: LogoPose[]; places: PlacesDuPapier | null; fond: string | null; forme: FormeEnCases | null };
+export type ReglagesMontres = {
+  allure: Allure;
+  logos: LogoPose[];
+  places: PlacesDuPapier | null;
+  fond: string | null;
+  forme: FormeEnCases | null;
+  formeQuittee: FormeEnCases | null;
+};
 
 /** Les deux documents, tels que réglés, et ceux qui attendent « Valider ». */
 export type AlluresMontrees = { reglages: Record<DocumentHabille, ReglagesMontres>; aValider: DocumentHabille[] };
@@ -92,6 +106,7 @@ export function lireReglages(brut: unknown): ReglagesDuPapier {
     places: lirePlaces(r.places),
     fond: lireImage(r.fond),
     forme: lireForme(r.forme),
+    formeQuittee: lireForme(r.formeQuittee),
   };
 }
 
@@ -125,17 +140,39 @@ export function avecLeBrouillon(e: EtatsDuPapier, d: DocumentHabille, r: Reglage
 }
 
 /**
- * « La même chose pour la facture » : elle reprend tout du devis tel qu'il est
- * réglé, sauf sa forme : la facture en cases n'est pas dessinée, elle garde la
- * sienne (la forme Cause).
+ * La forme qu'il choisit (`null` : la forme Cause). Revenir à la forme Cause
+ * garde son tableau sous la main (`formeQuittee`) jusqu'à « Valider »
+ * (`aImprimer`) ; une forme posée, au doigt ou par une photo, l'oublie :
+ * c'est elle qu'il a désormais sous la main.
  */
+export const avecLaForme = (r: ReglagesDuPapier, forme: FormeEnCases | null): ReglagesDuPapier => ({
+  ...r,
+  forme,
+  formeQuittee: forme === null ? (r.forme ?? r.formeQuittee) : null,
+});
+
+/**
+ * Ce que « La même chose pour la facture » prend au devis : tout, sauf sa
+ * forme. La facture en cases n'est pas dessinée : elle garde la sienne (la
+ * forme Cause).
+ */
+const repriseParLaFacture = <R extends ReglagesDuPapier | ReglagesMontres>(devis: R, facture: R): R => ({
+  ...devis,
+  forme: facture.forme,
+  formeQuittee: facture.formeQuittee,
+});
+
 export const commeLeDevis = (e: EtatsDuPapier): EtatsDuPapier =>
-  avecLeBrouillon(e, "facture", { ...reglagesCourants(e, "devis"), forme: reglagesCourants(e, "facture").forme });
+  avecLeBrouillon(e, "facture", repriseParLaFacture(reglagesCourants(e, "devis"), reglagesCourants(e, "facture")));
+
+/** La facture a-t-elle déjà tout ce que « La même chose pour la facture » lui donnerait ? */
+export const factureCommeLeDevis = (devis: ReglagesMontres, facture: ReglagesMontres): boolean =>
+  reglagesPareils(repriseParLaFacture(devis, facture), facture);
 
 export const documentsAValider = (e: EtatsDuPapier): DocumentHabille[] => DOCUMENTS_HABILLES.filter((d) => e.brouillon[d]);
 
-/** « Valider » : ce qui était réglé s'imprime, et ce qu'il a supprimé part pour de bon (`sansLesSupprimes`). */
-const aImprimer = (r: ReglagesDuPapier): ReglagesDuPapier => ({ ...r, places: sansLesSupprimes(r.places) });
+/** « Valider » : ce qui était réglé s'imprime, et ce qu'il a supprimé ou quitté part pour de bon (`sansLesSupprimes`). */
+const aImprimer = (r: ReglagesDuPapier): ReglagesDuPapier => ({ ...r, places: sansLesSupprimes(r.places), formeQuittee: null });
 export const valides = (e: EtatsDuPapier): EtatsDuPapier => ({
   valide: { devis: aImprimer(reglagesCourants(e, "devis")), facture: aImprimer(reglagesCourants(e, "facture")) },
   brouillon: {},
@@ -148,6 +185,7 @@ const montrer = (r: ReglagesDuPapier): ReglagesMontres => ({
   places: r.places,
   fond: r.fond?.cle ?? null,
   forme: r.forme,
+  formeQuittee: r.formeQuittee,
 });
 
 export const alluresMontrees = (e: EtatsDuPapier): AlluresMontrees => ({

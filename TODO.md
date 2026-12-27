@@ -51,7 +51,7 @@ Trié le 26 décembre 2026 (`docs/lot-tri-du-todo.md`) : 410 entrées en sont so
 - Puis le lot de code : la porte ouvre la carte `question-hivernage` de `ArrosageDuClient.tsx` sur un client dont rien ne dit l'arrosage, et son « Oui » écrit les deux réponses (`repondreSurLArrosage` puis l'hivernage, `src/server/repositories/hivernage.ts`).
 - Le lot qui l'accompagne (le devis accepté qui dit « arrosage automatique ») attend sa batterie sur la branche `claude/laughing-gauss-tl77wv`, avec son document de retour.
 
-## ⏳ REPRENDRE SON DEVIS : TOUTES SES PHRASES EN COULEUR, ET SA FORME EN TABLEAU (26 décembre 2026) : LOT 1 SUR LA BRANCHE, BATTERIE ET `main` SUR SON GO ; LOT 2 À FAIRE
+## ⏳ REPRENDRE SON DEVIS : TOUTES SES PHRASES EN COULEUR, ET SA FORME EN TABLEAU (26 décembre 2026) : LOTS 1 ET 2 SUR LA BRANCHE, BATTERIE ET `main` SUR SON GO
 
 - Sa planche : `appli/soignee/reprendre-son-devis.html`. Le détail, le verdict et ce que le code devra trancher : `docs/lot-planche-reprendre-son-devis.md`.
 - ~~La racine : la lecture ne rend qu'une phrase, le `pied`, qui tombe dans « Notes / conditions » ; un seul texte posé, tenu dans l'en-tête.~~ Corrigée par le lot 1 (27 décembre 2026, `docs/lot-forme-cause-toutes-les-phrases.md`, `ARCHITECTURE.md` §773) : la lecture rend ses phrases (`phrases`, `src/server/ai/services/lire-allure-devis.ts`), six textes posés en haut ou sous les lignes (`textes`, `src/lib/places-du-papier.ts`).
@@ -63,7 +63,12 @@ Trié le 26 décembre 2026 (`docs/lot-tri-du-todo.md`) : 410 entrées en sont so
 - ~~À lui : sur un devis de deux pages, le texte du bas en bas de la première page, ou sur la dernière, sous le total.~~ Sa réponse du 27 décembre 2026 : *« La phrase sous le total »* (`sousLeTotal`, `src/lib/places-du-papier.ts`).
 - À lui : *« la mettre où il voudra »* tient en haut de la page et sous le total ; une phrase posée sur les lignes ou le total descend sous lui (`sousLeTotal`, `src/lib/places-du-papier.ts`), et le tiers du milieu reste aux lignes (`bornerTexte`). La poser par-dessus ses lignes : à dessiner d'abord.
 - À jouer sur son espace : la consigne `phrases` par un vrai modèle, `npx tsx scripts/eprouver-phrases-de-la-photo.mts` (pas jouée ici, crédit OpenAI de la session épuisé).
-- Lot 2, le tableau en cases : la lecture rend les colonnes, une règle pure les range, la référence sur la ligne, la case TVA par taux, le réglage de la forme et des mesures, une seconde mise en page dans `src/server/pdf/document-commun.ts`.
+- ~~Lot 2, le tableau en cases : la lecture rend les colonnes, une règle pure les range, la référence sur la ligne, la case TVA par taux, le réglage de la forme et des mesures, une seconde mise en page dans `src/server/pdf/document-commun.ts`.~~ Codé le 27 décembre 2026 sur `claude/pensive-noether-enq6ik` (`docs/lot-tableau-en-cases.md`, `ARCHITECTURE.md` §774). Niveau 3 : `npm run verifier:avant-livraison` sur son « oui », puis `main`.
+- À jouer sur son espace : la consigne `tableau` par un vrai modèle, `npx tsx scripts/eprouver-tableau-de-la-photo.mts` (pas jouée ici : OpenAI répond 429, crédit épuisé).
+- À lui : la facture en cases n'est pas dessinée ; sa photo ne prend pas de tableau, et l'écran le dit. La dessiner : une planche d'abord.
+- À dessiner d'abord : taper une référence à la main sur une ligne. Le document de la planche l'annonçait (`docs/lot-planche-reprendre-son-devis.md`) ; la planche validée ne l'a pas dessinée (sa référence vient du prix fournisseur, une ligne de travail reste vide).
+- À lui : ses coordonnées s'impriment au pied de la dernière page du devis en cases, pas de chaque page.
+- Après la relecture des consignes sur son espace : l'étape « Lu » de la planche, son devis donné avec chaque partie encadrée. L'appli dit ce qu'elle a lu en une ligne (« votre tableau (2 cases, 4 colonnes, 2 totaux) ») ; encadrer demande que la photo rende la place de chaque partie, une consigne de plus qu'on ne retouche pas sans la rejouer, et `phrases` comme `tableau` attendent encore la leur.
 
 ## ⏳ TVA COLLECTÉE : UNE LIGNE PAR FACTURE, LA FACTURE OUVERTE SURLIGNÉE (26 décembre 2026) : SUR `main`, BATTERIE COMMUNE ; L'ACOMPTE À LUI, AVEC SA COMPTABLE ; LES ACOMPTES À PART EN PLANCHE
 

@@ -195,6 +195,9 @@ export async function composerFacturePdf(
   if (data.dateEcheance) references.push(["Échéance", jourNumerique(data.dateEcheance)]);
   if (data.dateTravaux) references.push(["Travaux réalisés", jourNumerique(data.dateTravaux)]);
   if (data.numeroDevis) references.push(["Devis", data.numeroDevis]);
+  // Une seule réponse pour les colonnes, la TVA et le mot du total, comme le devis (`devis-pdf.ts`).
+  const franchise = enFranchise(data);
+  const sansTvaDue = !!data.autoliquidation || franchise;
 
   return composerDocument(data, {
     allure: options.allure ?? null,
@@ -218,9 +221,9 @@ export async function composerFacturePdf(
     // Sous-traitance : la maquette du 3 octobre 2026, ni ligne de TVA ni
     // « TTC » là où il n'y a pas de taxe. En franchise, pas davantage, et ni
     // « TVA % » ni « TOTAL TTC » dans les colonnes (sa A du 6 décembre 2026).
-    sansTva: !!data.autoliquidation || enFranchise(data),
-    sansColonnesDeTva: enFranchise(data),
-    libelleTotalTtc: data.autoliquidation || enFranchise(data) ? LIBELLE_TOTAL_A_PAYER : undefined,
+    sansTva: sansTvaDue,
+    sansColonnesDeTva: franchise,
+    libelleTotalTtc: sansTvaDue ? LIBELLE_TOTAL_A_PAYER : undefined,
     tampon: tamponAcquittee(data.totalTtc, data.reglements ?? []),
     informations: informations(data),
     mentionLegale: () => mentionLegaleFacture(data),

@@ -21,8 +21,8 @@ import { logoPret } from "@/components/atlas/logo-pret";
 import { logoEnPng, preparerLeDocument } from "@/components/atlas/photo-du-devis";
 import { decouperLeLogo, type CadreDeLaPage } from "@/lib/logo-de-la-photo";
 import { LOGOS_AU_PLUS } from "@/lib/places-du-papier";
-import { formeDeLAppli, type FormeEnCases } from "@/lib/tableau-en-cases";
-import { adresseDe, motDeValider, reglagesPareils, type AlluresMontrees, type DocumentHabille } from "@/lib/reglages-du-papier";
+import { formeDeLAppli, type Situation } from "@/lib/tableau-en-cases";
+import { adresseDe, factureCommeLeDevis, motDeValider, type AlluresMontrees, type DocumentHabille } from "@/lib/reglages-du-papier";
 import { retoucherLAdresse } from "@/components/atlas/journal-navigateur";
 import BarreEnregistrer from "@/components/atlas/BarreEnregistrer";
 import RailDeChoix from "@/components/atlas/RailDeChoix";
@@ -109,6 +109,7 @@ export default function AllureClient({
   documentInitial,
   entrepriseNom,
   formatNumero,
+  situation,
 }: {
   /** Ses deux documents, tels qu'il les règle, et ceux qui attendent « Valider ». */
   alluresInitiales: AlluresMontrees;
@@ -116,6 +117,8 @@ export default function AllureClient({
   entrepriseNom: string;
   /** Le format de ses numéros : l'aperçu le montre à droite du titre. */
   formatNumero: string | null;
+  /** Un devis ordinaire sous son régime de TVA : ce que le tableau de l'appli et l'aperçu en cases montrent. */
+  situation: Situation;
 }) {
   // Les deux documents, tels que chaque geste les rend RELUS en base.
   const [etat, setEtat] = useState<AlluresMontrees>(alluresInitiales);
@@ -139,9 +142,6 @@ export default function AllureClient({
   const photoVoulue = useRef<DocumentHabille>("devis");
   const [lecture, setLecture] = useState<DocumentHabille | null>(null);
   const router = useRouter();
-  // Son tableau, quand il revient à la forme Cause : « Un tableau en cases »
-  // le lui rend tel qu'il l'avait réglé, pas le tableau de l'appli.
-  const [tableauQuitte, setTableauQuitte] = useState<FormeEnCases | null>(null);
 
   // ── Reprendre l'allure d'un document PHOTOGRAPHIÉ, sa demande du 25 août ──
   // Ce que la photo a repris (couleurs, police, mentions) et ce qu'elle n'a pas
@@ -477,13 +477,14 @@ export default function AllureClient({
             nom={entrepriseNom}
             numero={ecrireNumero(formatNumero, quoi, EXEMPLE_NUMERO)}
             forme={etat.reglages[quoi].forme}
+            situation={situation}
           />
         </div>
       </div>
 
       {/* Le bouton demandé, toujours du devis vers la facture. Pareils, il n'a
           plus rien à faire : il le dit. */}
-      {reglagesPareils(etat.reglages.devis, etat.reglages.facture) ? (
+      {factureCommeLeDevis(etat.reglages.devis, etat.reglages.facture) ? (
         <p
           data-atlas="allure-pareils"
           className="mx-6 mt-[18px] flex min-h-[44px] items-center justify-center gap-2 text-[14.5px]"
@@ -525,11 +526,8 @@ export default function AllureClient({
               titre="Forme Cause"
               detail="Votre logo et vos phrases dessus."
               onChoix={() => {
-                const sienne = etat.reglages.devis.forme;
-                if (!sienne) return;
-                demarrer(async () => {
-                  if (await suivre(() => reglerLaFormeAction(null))) setTableauQuitte(sienne);
-                });
+                if (etat.reglages.devis.forme === null) return;
+                demarrer(async () => void (await suivre(() => reglerLaFormeAction(null))));
               }}
             />
             <CarteChoix
@@ -539,7 +537,9 @@ export default function AllureClient({
               detail="Vos colonnes, à vos mesures."
               onChoix={() =>
                 demarrer(async () => {
-                  if (etat.reglages.devis.forme === null && !(await suivre(() => reglerLaFormeAction(tableauQuitte ?? formeDeLAppli())))) return;
+                  // Le sien s'il l'a quitté (`formeQuittee`), sinon celui de l'appli, tout prêt.
+                  const { forme, formeQuittee } = etat.reglages.devis;
+                  if (forme === null && !(await suivre(() => reglerLaFormeAction(formeQuittee ?? formeDeLAppli(situation))))) return;
                   router.push("/reglages/documents/allure/tableau");
                 })
               }

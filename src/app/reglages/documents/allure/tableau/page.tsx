@@ -7,6 +7,7 @@ import { getEntreprise } from "@/server/repositories/entreprises";
 import { adresseDe } from "@/lib/reglages-du-papier";
 import RubriqueReservee from "../../../RubriqueReservee";
 import TableauClient from "./TableauClient";
+import { situationOrdinaire } from "@/lib/tableau-en-cases";
 import { garderLaPage } from "@/server/garde-page";
 
 export const dynamic = "force-dynamic";
@@ -36,9 +37,10 @@ export default async function TableauPage() {
       />
       <TableauClient
         formeInitiale={reglages.devis.forme}
+        formeQuittee={reglages.devis.formeQuittee}
         aValiderInitial={aValider}
         // En franchise, la TVA n'est pas une donnée qu'un devis doit porter : ses gestes le savent.
-        sansTva={entreprise?.regimeTva === "franchise"}
+        situation={situationOrdinaire(entreprise?.regimeTva)}
       />
     </div>
   );

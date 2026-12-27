@@ -370,13 +370,13 @@ function pageEnCases(
   forme: FormeEnCases,
   references: ReturnType<typeof referencesDuDevis>,
   echeancier: EcheancierDevis,
-  mainDoeuvre: string | null
+  mainDoeuvre: string | null,
+  tva: { franchise: boolean; sansTva: boolean }
 ): PageEnCases {
   const acompte = echeancier.lignes.reduce((somme, l) => somme.plus(l.montant), new Decimal(0));
   return {
     tableau: tableauImprime(forme, {
-      franchise: enFranchise(data),
-      sansTva: !!data.autoliquidation || enFranchise(data),
+      ...tva,
       remise: libelleReduction(data.reductionPourcent ?? null) !== null,
       mainDoeuvre: mainDoeuvre !== null,
     }),
@@ -402,8 +402,11 @@ export async function composerDevisPdf(
   const echeancier = echeancierDevis(data.acomptes ?? [], data.totalTtc);
   // Nommée sous le total HT de la forme Cause, dans sa case sur le devis en cases.
   const mainDoeuvre = data.mainDoeuvreHt || null;
+  // Une seule réponse pour la page en cases comme pour la forme Cause.
+  const franchise = enFranchise(data);
+  const sansTvaDue = !!data.autoliquidation || franchise;
   return composerDocument({ ...data, conditionsPaiement: notes.sien }, {
-    enCases: sansPrix || !options.forme ? null : pageEnCases(data, options.forme, references, echeancier, mainDoeuvre),
+    enCases: sansPrix || !options.forme ? null : pageEnCases(data, options.forme, references, echeancier, mainDoeuvre, { franchise, sansTva: sansTvaDue }),
     // La feuille de chantier ne reprend pas ses sauts : ils mettent en page le
     // devis qu'il envoie, pas la feuille de travail qu'on en tire.
     sauts: sansPrix ? [] : (data.sautsDePage ?? []),
@@ -417,9 +420,9 @@ export async function composerDevisPdf(
     apresTotal: lignesApresTotal(echeancier),
     // En franchise comme en sous-traitance, aucune TVA ; en franchise, ni
     // « TVA % » ni « TOTAL TTC » dans les colonnes (sa A du 6 décembre 2026).
-    sansTva: !!data.autoliquidation || enFranchise(data),
-    sansColonnesDeTva: enFranchise(data),
-    libelleTotalTtc: data.autoliquidation || enFranchise(data) ? LIBELLE_TOTAL_A_PAYER : undefined,
+    sansTva: sansTvaDue,
+    sansColonnesDeTva: franchise,
+    libelleTotalTtc: sansTvaDue ? LIBELLE_TOTAL_A_PAYER : undefined,
     // Ses conditions générales, après le bon pour accord.
     // Ses conditions générales, puis le formulaire de rétractation.
     annexes: [annexeConditionsGenerales(data, sansPrix), annexeFormulaire(data, sansPrix)].filter(

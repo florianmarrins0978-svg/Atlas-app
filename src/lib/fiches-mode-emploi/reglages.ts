@@ -511,6 +511,36 @@ export const FICHES_REGLAGES: FicheModeEmploi[] = [
     preuves: ['"La même chose pour la facture"', '{ valeur: "facture", repere: "allure-document-facture", contenu: "Facture" }'],
     ailleurs: [{ source: "src/lib/reglages-du-papier.ts", preuves: ['"Valider les deux"'] }],
   },
+  {
+    id: "reglages-allure-tableau",
+    ecran: "Votre tableau",
+    ou: `${R}, puis Devis & factures, puis L'allure de mes devis, puis « Un tableau en cases »`,
+    intitule: "Mettre son devis en tableau, régler ses colonnes, leurs intitulés et la case TVA",
+    motsCles: ["tableau", "cases", "colonne", "colonnes", "intitule", "largeur", "hauteur", "tva", "reference", "forme", "case"],
+    geste:
+      "Dans « L’allure de mes devis », touchez « Un tableau en cases » : votre devis s'ouvre en tableau. Choisissez la partie, " +
+      "touchez un intitulé, sur la page ou dans la bande, pour le réécrire, changer ce qu'il montre ou le retirer. Tirez un trait pour " +
+      "élargir, la barre pour la hauteur. « Ajouter une colonne » aux lignes, « Ajouter une case » en haut et aux totaux, « Retirer la case TVA », " +
+      "puis « Valider ». « Garder la forme Cause » revient au devis de Cause, " +
+      "et « Remettre le tableau » vous rend le vôtre jusqu'à « Valider ».",
+    reserve: "Réservé au patron. Il faut un devis déjà fait : le tableau se règle sur le vôtre. Le tableau en cases est celui du devis seulement.",
+    source: "src/app/reglages/documents/allure/tableau/TableauClient.tsx",
+    preuves: [
+      "Touchez un intitulé pour le réécrire. Tirez un trait pour élargir, la barre pour la hauteur.",
+      "Ajouter une {MOT_DE_LA_PARTIE[partie]}",
+      'cases: "case", lignes: "colonne", tva: "colonne", totaux: "case"',
+      '"Remettre la case TVA" : "Retirer la case TVA"',
+      "Garder la forme Cause",
+      '"Remettre le tableau" : "Un tableau en cases"',
+      "Retirer la {MOT_DE_LA_PARTIE[partie]}",
+      "onClick={toucherLaPage}",
+      "Faites d'abord un devis : le tableau se règle sur le vôtre.",
+    ],
+    ailleurs: [
+      { source: "src/app/reglages/documents/allure/AllureClient.tsx", preuves: ['titre="Un tableau en cases"', 'titre="Forme Cause"'] },
+      { source: "src/app/reglages/documents/allure/tableau/page.tsx", preuves: ['titre="Votre tableau"'] },
+    ],
+  },
   // --- Équipe ---------------------------------------------------------------
   {
     id: "reglages-donner-acces",
@@ -1008,9 +1038,10 @@ export const FICHES_REGLAGES: FicheModeEmploi[] = [
     // **Le logo se reprend depuis sa planche du 16 décembre 2026** : la fiche
     // disait « ni le logo », et l'assistant l'aurait répété (`ARCHITECTURE.md` §746).
     // **Ses phrases depuis le 27 décembre 2026** (`ARCHITECTURE.md` §773) :
-    // l'assistant aurait dit que la photo ne les reprend pas.
+    // l'assistant aurait dit que la photo ne les reprend pas. **Son tableau
+    // aussi, du devis seulement** (`ARCHITECTURE.md` §774).
     reserve:
-      "Le logo, les couleurs, la police et vos phrases sont repris ; les mentions, du devis seulement ; ni les lignes, ni les prix. " +
+      "Le logo, les couleurs, la police et vos phrases sont repris ; le tableau et les mentions, du devis seulement ; ni les lignes, ni les prix. " +
       "Chaque phrase se pose à sa place sur « Placer mon logo », où vous la gardez, la retirez ou la supprimez. " +
       "Le logo de la photo ne remplace le vôtre que si vous touchez « Prendre ce logo ».",
     source: "src/app/reglages/documents/allure/AllureClient.tsx",

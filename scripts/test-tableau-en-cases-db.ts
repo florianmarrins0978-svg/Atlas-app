@@ -22,7 +22,8 @@ import { appliquerPropositionPrix } from "../src/server/chiffrage/appliquer-prop
 import { achatQuiChiffreLAjout } from "../src/server/chiffrage/ajouts-dictes";
 import { reglerUnDocument, reprendreLeDevis, sesAllures, sesReglages, validerLesAllures } from "../src/server/repositories/allures-documents";
 import { ceQueLAchatLaisse } from "../src/lib/prix-achat";
-import { basculerLaTva, formeLue, SITUATION_ORDINAIRE, type FormeEnCases } from "../src/lib/tableau-en-cases";
+import { avecLaForme } from "../src/lib/reglages-du-papier";
+import { basculerLaTva, formeLue, situationOrdinaire, type FormeEnCases } from "../src/lib/tableau-en-cases";
 import { fermerLimiteur } from "../src/server/rate-limit";
 import { nettoyerBase, prouverIdentite } from "./_test-db";
 import { serre, texteDuPdf } from "./_simulation-du-dossier";
@@ -71,7 +72,7 @@ const FORME = (): FormeEnCases => {
       ],
       totaux: [{ titre: "Total HT", largeur: 52 }, { titre: "TVA", largeur: 44 }, { titre: "NET A PAYER", largeur: 60 }],
     },
-    SITUATION_ORDINAIRE
+    situationOrdinaire("assujettie")
   );
   assert.ok(f);
   return f;
@@ -85,7 +86,8 @@ const docForme = async (ctx: Ctx) =>
     )
   )[0]?.forme ?? null;
 
-const regler = (ctx: Ctx, forme: FormeEnCases | null) => reglerUnDocument(ctx, "devis", (r) => ({ ...r, forme }));
+// La règle même de « Votre tableau » et de la photo (`avecLaForme`).
+const regler = (ctx: Ctx, forme: FormeEnCases | null) => reglerUnDocument(ctx, "devis", (r) => avecLaForme(r, forme));
 
 async function main() {
   console.log("=== Le tableau en cases, en base ===\n");

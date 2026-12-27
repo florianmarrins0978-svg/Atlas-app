@@ -45139,3 +45139,47 @@ toucher :
 - **un texte du bas ne touche pas au corps** : aucune page ne s'arrête au-dessus de lui ; c'est lui qui descend sous le total (`sousLeTotal`), le même calcul à l'écran et sur le papier, pour tout papier qui porte ses places (devis, facture, acompte, avoir, contrat) ;
 - **un texte supprimé ne quitte jamais le brouillon** : tout chemin qui écrit le papier validé passe par `valides` (`sansLesSupprimes`), et la page du jour se décide sans lui (`placesAEcrire`) ;
 - **la consigne `phrases` ne se retouche pas sans la rejouer sur un vrai modèle** : `npx tsx scripts/eprouver-phrases-de-la-photo.mts` (trois devis inventés, la lecture de production, les clés de son espace). Pas jouée le 27 décembre 2026 : le crédit OpenAI de la session était épuisé.
+
+## §774 : Le devis en cases, sa forme réglée au doigt
+
+**Sa planche du 27 décembre 2026** (`appli/soignee/reprendre-son-devis.html`),
+second lot après le §773 : *« soit il reprend seulement les logos, la phrase, et
+on garde la forme que l'application propose comme devis. Soit, si c'est en mode
+tableau, on lui propose un tableau avec les lignes et les colonnes qu'il peut
+déplacer à la main »*, puis *« un tableau, c'est un tableau »*, *« Garde aussi
+le tableau case tva par taux »*, *« Faut pouvoir les supprimer les colonne »*.
+Codé sur *« tu peux coder tout ce qu'on a vu »*.
+
+| Décision | Pourquoi |
+|---|---|
+| la forme vit dans une seule règle pure, `src/lib/tableau-en-cases.ts` : quatre parties (`cases`, `lignes`, `tva`, `totaux`), chaque colonne `{ titre, donnee, largeur }`, et les gestes (`reecrire`, `remettreLeTitre`, `montrerLaDonnee`, `retirerLaColonne`, `ajouterUneColonne`, `tirerLeTrait`, `changerLaHauteur`, `basculerLaTva`) | l'écran, la lecture de la photo et le PDF ne décident de rien ; une colonne est un intitulé qu'il écrit et une donnée de l'appli qu'il montre |
+| ce qui s'imprime se calcule par `tableauImprime(forme, situation)` : en franchise, ni TVA ni TTC sur les lignes ; sans TVA due, ni case TVA ni total de TVA ; une remise ou une main d'œuvre ajoute sa colonne ; ce qu'un devis doit porter revient s'il l'a retiré | la forme est la sienne, la loi et le devis du jour décident du reste ; la miniature de « L'allure » passe par la même fonction |
+| ses écrans de réglage montrent un devis ordinaire sous son régime de TVA, `situationOrdinaire(franchise)` ; `formeDeLAppli(situation)` exige la sienne | un tableau réglé en franchise ne lui propose pas une colonne que ses devis n'imprimeront jamais ; sans défaut, un écran ne peut pas oublier son régime |
+| un intitulé lu se range sous une donnée par la première règle qui le reconnaît (`rangerLIntitule`) ; ce qui parle d'un autre que le devis (« N° client », « N° TVA », « Réf. commande ») ne se range pas dans les cases ; « Prix total HT » est un total | une case devinée imprimerait le numéro du client à la place de celui du devis |
+| la forme est un réglage du devis seul : brouillon dans `allures_documents.reglages.forme`, « Valider » l'écrit dans `entreprises.doc_forme` (migration 0260, étendre seul) | comme le logo et les couleurs ; la facture en cases n'est pas dessinée, « La même chose pour la facture » lui laisse la sienne (`repriseParLaFacture`) |
+| « pareils » se juge sur ce que le bouton donnerait (`factureCommeLeDevis`) | sinon un devis en cases n'était jamais « pareil » à sa facture, et le bouton restait là après usage |
+| « Garder la forme Cause » range le tableau quitté en brouillon (`formeQuittee`) ; « Un tableau en cases » ou « Remettre le tableau » le rend ; « Valider » l'oublie (`aImprimer`) | sa règle du 24 décembre, toujours un retour, survit au rechargement de la page, comme les textes supprimés du §773 |
+| « Votre tableau » montre SA page (`papierDuTableau`, l'habillage du brouillon sur son dernier devis) et la partie réglée entourée ; un intitulé touché sur la page ouvre sa colonne (`partieSousLeDoigt`, `colonneSousLeDoigt` par la donnée montrée) | ce qu'il règle est ce que son client recevra ; une colonne que la page ajoute seule n'ouvre rien |
+| sous chaque intitulé de la bande, la première rangée telle que le papier l'imprime : le moteur PDF la range dans sa trace (`exemple`), l'écran la lit par la donnée (`exempleDeLaColonne`) | sa planche montre une rangée sous les intitulés ; recomposer les montants à l'écran aurait fait deux écritures d'un même chiffre |
+| les cases du haut et les totaux ont des « cases », les lignes et la TVA des « colonnes » (`MOT_DE_LA_PARTIE`) ; après « Valider », « Tous vos prochains devis auront cette forme. » | les mots de sa planche |
+| la première page d'un PDF se peint par une seule fonction, `peindreLaPremierePage` (`src/components/atlas/premiere-page.ts`), pour Placer, « Votre tableau », la photo du devis et le logo en PDF ; seul un fichier que pdf.js refuse lève `PdfQuiNeSOuvrePas` | trois copies du même pdf.js (`git grep -n "getDocument(" 903e260 -- src` : Placer, la photo, le logo) ; le contexte se donne (la page noire du 9 décembre) ; une peinture ratée n'est pas dite « Ce PDF ne s'ouvre pas » ; `isEvalSupported` est éteint partout où pdf.js ouvre un fichier, la visionneuse comprise (`git grep -n "getDocument(" -- src`) |
+| la photo lit `tableau` (les intitulés et largeurs en millièmes de page, `tableauDeLaLecture`), rangé sous son régime (`situationOrdinaire`), et l'écran dit ce qu'elle a lu sur SON devis : « votre tableau (2 cases, 4 colonnes, 2 totaux) » (`ceQuiAEteLu`), sans ce que l'appli y ajoute | sa demande : *« que l'outil comprenne simplement que la photo […] c'est un devis sous format tableau »*, et l'étape « Lu » de sa planche, qui compte les parties de son devis ; une photo sans tableau ne touche pas au sien |
+| « Garder la forme Cause », une forme posée au doigt ou par la photo : une seule règle, `avecLaForme` (`reglages-du-papier.ts`) | l'action et la lecture de la photo l'écrivaient chacune |
+| la référence d'un article suit le prix fournisseur choisi jusqu'à la ligne (`lignes_prix.reference`, `lignes_devis.reference`, 80 caractères au plus) et tombe quand le prix est retapé | *« si la réf il y a un numéro comment on fait ? »* : rien ne la devine, sans prix fournisseur la case reste vide |
+
+**Écarté.** Une page entière modifiable « comme Word » : il l'a écartée lui-même
+(*« un tableau, c'est un tableau »*). Recopier les lignes et les prix de la
+photo : les lignes viennent de l'appli. Figer la forme à l'envoi : le devis
+signé suit l'allure du jour, forme comprise, comme le logo et les couleurs
+l'ont toujours fait (`composerLeDevisSigne`) ; une forme figée seule ferait
+deux règles. Une référence tapée à la main sur la ligne : le document de la
+planche l'annonçait (`docs/lot-planche-reprendre-son-devis.md`), la planche
+ne l'a pas dessinée, et l'écran des lignes ne change pas sans planche. Un
+brouillon qui ne garde que le tableau quitté reste un brouillon : « Valider »
+reste le seul geste qui l'oublie, comme un texte supprimé (§773).
+
+Document de retour `docs/lot-tableau-en-cases.md`. Avant d'y toucher :
+
+- **une colonne ne s'imprime que par `tableauImprime`** : l'écran, la miniature et le PDF ;
+- **un régime de TVA se passe, il ne se suppose pas** : `situationOrdinaire` pour les réglages, la situation du devis pour son papier ;
+- **la consigne `tableau` ne se retouche pas sans la rejouer sur un vrai modèle** : `npx tsx scripts/eprouver-tableau-de-la-photo.mts` (trois devis inventés).

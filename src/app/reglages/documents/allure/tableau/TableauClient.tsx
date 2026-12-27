@@ -1,22 +1,28 @@
 "use client";
 
-import { useEffect, useRef, useState, useTransition, type PointerEvent as EvenementDuDoigt } from "react";
+import { useCallback, useEffect, useRef, useState, useTransition, type MouseEvent as ReactMouseEvent, type PointerEvent as EvenementDuDoigt } from "react";
 import Link from "next/link";
 import BarreEnregistrer from "@/components/atlas/BarreEnregistrer";
 import BottomSheet from "@/components/atlas/BottomSheet";
 import RailDeChoix from "@/components/atlas/RailDeChoix";
 import { peindreLaPremierePage } from "@/components/atlas/premiere-page";
 import { colors, font, surPlein, voile } from "@/lib/design-tokens";
-import { HAUTEUR_PAGE, LARGEUR_PAGE } from "@/lib/places-du-papier";
+import { ALIGNEMENT_CSS, HAUTEUR_PAGE, LARGEUR_PAGE } from "@/lib/places-du-papier";
 import { adresseDe, motDeValider, type AlluresMontrees } from "@/lib/reglages-du-papier";
 import {
   ajouterUneColonne,
+  alignementDeLaDonnee,
   basculerLaTva,
+  bordsDesColonnes,
   changerLaHauteur,
+  colonneSousLeDoigt,
+  largeurDesColonnes,
   DONNEES,
+  exempleDeLaColonne,
   fermerLIntitule,
   formeDeLAppli,
   montrerLaDonnee,
+  partieSousLeDoigt,
   reecrire,
   remettreLeTitre,
   retirerLaColonne,
@@ -25,7 +31,9 @@ import {
   type FormeEnCases,
   type Geste,
   type Partie,
+  type Situation,
 } from "@/lib/tableau-en-cases";
+import type { TraceDocument } from "@/server/pdf/document-commun";
 import { reglerLaFormeAction, validerLesAlluresAction } from "../../actions";
 
 const PARTIES_DE_LA_BANDE: readonly {
@@ -45,14 +53,10 @@ const DEFINITION = 2;
 const ECHELLE_MIN = 0.9;
 const HAUTEUR_DES_INTITULES = 44;
 
-type PartieSurLaPage = {
-  partie: Partie;
-  x: number;
-  y: number;
-  largeur: number;
-  hauteur: number;
-};
-type Page = { url: string; parties: PartieSurLaPage[] } | { refus: string };
+type PartieSurLaPage = NonNullable<TraceDocument["parties"]>[number];
+/** Les cases du haut et les totaux ont des cases, les lignes et la TVA des colonnes (sa planche). */
+const MOT_DE_LA_PARTIE: Record<Partie, "case" | "colonne"> = { cases: "case", lignes: "colonne", tva: "colonne", totaux: "case" };
+type Page = { toile: HTMLCanvasElement; parties: PartieSurLaPage[] } | { refus: string };
 
 async function chargerLaPage(): Promise<Page> {
   const reponse = await fetch("/api/reglages/tableau-du-devis", {
@@ -66,13 +70,14 @@ async function chargerLaPage(): Promise<Page> {
     return {
       refus: "Faites d'abord un devis : le tableau se règle sur le vôtre.",
     };
-  const toile = await peindreLaPremierePage(
+  const peinte = await peindreLaPremierePage(
     Uint8Array.from(atob(lu.pdf), (c) => c.charCodeAt(0)),
-    DEFINITION,
+    () => DEFINITION,
     "rgb(255,255,255)"
   );
-  if (!toile) return { refus: "Ce téléphone n'a pas pu peindre la page." };
-  return { url: toile.toDataURL("image/png"), parties: lu.parties };
+  if (!peinte) return { refus: "Ce téléphone n'a pas pu peindre la page." };
+  const { toile } = peinte;
+  return { toile, parties: lu.parties };
 }
 
 /** Un trait ou la barre de hauteur, tiré depuis la forme où le doigt s'est posé. */
@@ -80,20 +85,26 @@ type Tirage = { sorte: "trait"; i: number; x: number; depart: FormeEnCases } | {
 
 export default function TableauClient({
   formeInitiale,
+  formeQuittee,
   aValiderInitial,
-  sansTva,
+  situation,
 }: {
-  /** `null` : la forme Cause ; l'écran montre alors le tableau de l'appli, que son premier geste range. */
+  /** `null` : la forme Cause ; l'écran garde alors sous la main le tableau quitté, ou celui de l'appli. */
   formeInitiale: FormeEnCases | null;
+  /** Son tableau, s'il est revenu à la forme Cause depuis « Valider » (`formeQuittee`). */
+  formeQuittee: FormeEnCases | null;
   aValiderInitial: AlluresMontrees["aValider"];
-  sansTva: boolean;
+  /** Un devis ordinaire sous son régime de TVA : ce que ses gestes permettent. */
+  situation: Situation;
 }) {
-  const [forme, setForme] = useState<FormeEnCases>(formeInitiale ?? formeDeLAppli());
-  // La forme Cause en brouillon : l'écran garde son tableau sous la main, et
-  // « Remettre le tableau » le lui rend tel qu'il l'avait réglé.
+  const [forme, setForme] = useState<FormeEnCases>(formeInitiale ?? formeQuittee ?? formeDeLAppli(situation));
+  // La forme Cause en brouillon : « Remettre le tableau » lui rend le sien tel
+  // qu'il l'avait réglé, rangé jusqu'à « Valider » (`formeQuittee`).
   const [cause, setCause] = useState(formeInitiale === null);
-  const [quitte, setQuitte] = useState(false);
+  const [quitte, setQuitte] = useState(formeQuittee !== null);
   const [aValider, setAValider] = useState(aValiderInitial);
+  // Validé sur cet écran : ses prochains devis prennent cette forme (sa planche le dit).
+  const [valide, setValide] = useState(false);
   const [partie, setPartie] = useState<Partie>("lignes");
   const [refus, setRefus] = useState<string | null>(null);
   const [ouverte, setOuverte] = useState<{
@@ -108,7 +119,6 @@ export default function TableauClient({
   const tirage = useRef<Tirage | null>(null);
   const cadre = useRef<HTMLDivElement>(null);
   const [largeurDeLaBande, setLargeurDeLaBande] = useState(340);
-  const situation = { sansTva };
 
   // La page se repeint après chaque geste rangé : c'est elle que son client recevra.
   useEffect(() => {
@@ -135,6 +145,7 @@ export default function TableauClient({
   function ranger(f: FormeEnCases) {
     setForme(f);
     setRefus(null);
+    setValide(false);
     // La feuille ouverte compare à ce qui est rangé : un intitulé vidé reprend
     // celui-ci, pas celui d'avant « Remettre ».
     setOuverte((o) => (o ? { ...o, titreAvant: f[partie].colonnes[o.i].titre } : o));
@@ -168,12 +179,14 @@ export default function TableauClient({
         return;
       }
       setAValider(r.aValider);
+      setValide(true);
       setVersion((v) => v + 1);
     });
   }
 
   function garderLaFormeCause() {
     setRefus(null);
+    setValide(false);
     demarrer(async () => {
       const r = await reglerLaFormeAction(null);
       if (!r.ok) {
@@ -188,9 +201,10 @@ export default function TableauClient({
   }
 
   const p = forme[partie];
-  const largeurEnPoints = p.colonnes.reduce((s, c) => s + c.largeur, 0);
+  const largeurEnPoints = largeurDesColonnes(p);
   const k = Math.max(ECHELLE_MIN, largeurDeLaBande / largeurEnPoints);
-  const bords = p.colonnes.reduce<number[]>((acc, c) => [...acc, (acc[acc.length - 1] ?? 0) + c.largeur * k], []);
+  // Le bord gauche de chaque colonne, puis le bord droit du tableau, en pixels de la bande.
+  const bords = bordsDesColonnes({ ...p, x: 0, largeur: largeurEnPoints }).map((b) => b * k);
   const tvaRetiree = partie === "tva" && forme.tva.retiree;
 
   function poser(e: EvenementDuDoigt<HTMLElement>, t: Tirage) {
@@ -212,6 +226,31 @@ export default function TableauClient({
     ranger(forme);
   }
 
+  // La page peinte se montre telle quelle : la recopier en image la ferait encoder en PNG à chaque peinture.
+  const montrerLaToile = useCallback(
+    (toile: HTMLCanvasElement | null) => {
+      if (!toile || !page || "refus" in page) return;
+      toile.width = page.toile.width;
+      toile.height = page.toile.height;
+      toile.getContext("2d")?.drawImage(page.toile, 0, 0);
+    },
+    [page]
+  );
+
+  /** Un intitulé touché sur la page : sa partie se règle, et la feuille de sa colonne s'ouvre (sa planche). */
+  function toucherLaPage(e: ReactMouseEvent<HTMLDivElement>) {
+    if (cause || !page || "refus" in page) return;
+    const cadreDeLaPage = e.currentTarget.getBoundingClientRect();
+    const x = ((e.clientX - cadreDeLaPage.left) / cadreDeLaPage.width) * LARGEUR_PAGE;
+    const y = HAUTEUR_PAGE - ((e.clientY - cadreDeLaPage.top) / cadreDeLaPage.height) * HAUTEUR_PAGE;
+    const touchee = partieSousLeDoigt(page.parties, x, y);
+    if (!touchee) return;
+    setPartie(touchee.partie);
+    setRefus(null);
+    const i = colonneSousLeDoigt(forme, touchee.partie, touchee.colonnes, x);
+    if (i !== null) setOuverte({ i, titreAvant: forme[touchee.partie].colonnes[i].titre });
+  }
+
   function fermerLaFeuille() {
     if (!ouverte) return;
     const f = fermerLIntitule(forme, partie, ouverte.i, ouverte.titreAvant);
@@ -222,7 +261,7 @@ export default function TableauClient({
 
   const colonne = ouverte ? p.colonnes[ouverte.i] : null;
   const titreDeLAppliDeLaColonne = colonne ? titreDeLAppli(partie, colonne.donnee) : null;
-  const surLaPage = page && "url" in page ? page.parties.find((x) => x.partie === partie) : undefined;
+  const surLaPage = page && "toile" in page ? page.parties.find((x) => x.partie === partie) : undefined;
   const puce = (choisie: boolean) => ({
     border: `1px solid ${choisie ? colors.plein : voile(colors.ink, 0.12)}`,
     backgroundColor: choisie ? colors.plein : colors.card,
@@ -234,6 +273,7 @@ export default function TableauClient({
       <div
         data-atlas="tableau-page"
         className="relative mx-auto w-full overflow-hidden"
+        onClick={toucherLaPage}
         style={{
           aspectRatio: `${LARGEUR_PAGE} / ${HAUTEUR_PAGE}`,
           backgroundColor: colors.card,
@@ -246,8 +286,7 @@ export default function TableauClient({
           </p>
         ) : (
           <>
-            {/* eslint-disable-next-line @next/next/no-img-element -- une page peinte à l'instant, en data: */}
-            <img src={page.url} alt="Votre devis" className="block h-full w-full" />
+            <canvas ref={montrerLaToile} role="img" aria-label="Votre devis" className="block h-full w-full" />
             {surLaPage ? (
               <div
                 data-atlas="tableau-partie-entouree"
@@ -264,6 +303,12 @@ export default function TableauClient({
           </>
         )}
       </div>
+
+      {valide && !cause ? (
+        <p data-atlas="tableau-valide" className="mt-3 text-center text-[14.5px]" style={{ color: colors.inkSoft }}>
+          Tous vos prochains devis auront cette forme.
+        </p>
+      ) : null}
 
       {cause ? (
         <button
@@ -330,7 +375,7 @@ export default function TableauClient({
                   disabled={tvaRetiree}
                   className="absolute top-0 flex items-center justify-center px-1 text-center text-[13px] font-semibold leading-tight"
                   style={{
-                    left: i === 0 ? 0 : bords[i - 1],
+                    left: bords[i],
                     width: c.largeur * k,
                     height: HAUTEUR_DES_INTITULES,
                     color: colors.ink,
@@ -343,7 +388,29 @@ export default function TableauClient({
                   {c.titre}
                 </button>
               ))}
-              {bords.slice(0, -1).map((x, i) => (
+              {p.colonnes.map((c, i) => (
+                <div
+                  key={i}
+                  data-atlas={`tableau-exemple-${i}`}
+                  className="pointer-events-none absolute flex items-center overflow-hidden px-1"
+                  style={{
+                    left: bords[i],
+                    top: HAUTEUR_DES_INTITULES,
+                    width: c.largeur * k,
+                    height: p.hauteur * k,
+                    fontSize: Math.min(12, p.hauteur * k * 0.75),
+                    color: colors.ink,
+                  }}
+                >
+                  <span
+                    className="w-full truncate"
+                    style={{ textAlign: ALIGNEMENT_CSS[alignementDeLaDonnee(partie, c.donnee)] }}
+                  >
+                    {surLaPage ? exempleDeLaColonne(c, surLaPage.colonnes) : ""}
+                  </span>
+                </div>
+              ))}
+              {bords.slice(1, -1).map((x, i) => (
                 <div
                   key={i}
                   data-atlas={`tableau-trait-${i}`}
@@ -415,7 +482,7 @@ export default function TableauClient({
                 style={{ color: colors.or }}
                 onClick={() => suivre(ajouterUneColonne(forme, partie))}
               >
-                Ajouter une colonne
+                Ajouter une {MOT_DE_LA_PARTIE[partie]}
               </button>
             ) : null}
             {partie === "tva" ? (
@@ -435,7 +502,8 @@ export default function TableauClient({
 
       <div className="mt-8 flex flex-col gap-3">
         <Link
-          href={adresseDe("/reglages/documents/allure/placer", "devis")}
+          // Sa flèche le ramène ici : « Toujours un retour » (sa règle du 24 décembre 2026).
+          href={`${adresseDe("/reglages/documents/allure/placer", "devis")}?depuis=tableau`}
           data-atlas="tableau-placer"
           className="flex h-[52px] items-center justify-center rounded-full text-[16px] font-semibold"
           style={{ border: `1.5px solid ${colors.or}`, color: colors.or }}
@@ -468,7 +536,7 @@ export default function TableauClient({
         {ouverte && colonne ? (
           <div data-atlas="tableau-feuille">
             <h2 className="text-[20px]" style={{ fontFamily: font.display }}>
-              La colonne
+              La {MOT_DE_LA_PARTIE[partie]}
             </h2>
             <label className="mt-4 block text-[14px]" style={{ color: colors.inkSoft }}>
               L’intitulé
@@ -550,7 +618,7 @@ export default function TableauClient({
                 ranger(g.forme);
               }}
             >
-              Retirer la colonne
+              Retirer la {MOT_DE_LA_PARTIE[partie]}
             </button>
           </div>
         ) : null}

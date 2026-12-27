@@ -6,7 +6,10 @@ import {
   alignementDeLaDonnee,
   basculerLaTva,
   bordsDesColonnes,
+  colonneSousLeDoigt,
+  partieSousLeDoigt,
   ceQuiAEteLu,
+  exempleDeLaColonne,
   changerLaHauteur,
   COLONNES_AU_PLUS,
   DONNEES,
@@ -30,7 +33,7 @@ import {
   REFUS_PLUS_DE_PLACE,
   remettreLeTitre,
   retirerLaColonne,
-  SITUATION_ORDINAIRE,
+  situationOrdinaire,
   tableauImprime,
   tirerLeTrait,
   titreDeLAppli,
@@ -59,7 +62,7 @@ function cas(nom: string, verifier: () => void) {
   }
 }
 
-const ORD = SITUATION_ORDINAIRE;
+const ORD = situationOrdinaire("assujettie");
 const largeur = (p: PartieReglee) => Math.round(p.colonnes.reduce((s, c) => s + c.largeur, 0) * 100) / 100;
 const donnees = (p: { colonnes: { donnee: string | null }[] }) => p.colonnes.map((c) => c.donnee);
 const titres = (p: { colonnes: { titre: string }[] }) => p.colonnes.map((c) => c.titre);
@@ -117,6 +120,8 @@ cas("l'ordre des règles : « Prix unitaire » n'est pas l'unité, « Montant TT
     ["lignes", "Montant TTC", "ttc"],
     ["lignes", "Total TTC", "ttc"],
     ["lignes", "Total HT", "montant"],
+    ["lignes", "Prix total HT", "montant"],
+    ["lignes", "Prix HT", "pu"],
     ["lignes", "TVA %", "tva"],
     ["lignes", "Quantité", "quantite"],
     ["lignes", "Réf.", "reference"],
@@ -132,6 +137,15 @@ cas("l'ordre des règles : « Prix unitaire » n'est pas l'unité, « Montant TT
     ["cases", "Début des travaux", "debut"],
     ["cases", "Objet", "titre"],
     ["cases", "Référence client", null],
+    ["cases", "N° client", null],
+    ["cases", "Numéro client", null],
+    ["cases", "N° TVA intracommunautaire", null],
+    ["cases", "N° TVA", null],
+    ["cases", "N°TVA", null],
+    ["cases", "No TVA", null],
+    ["cases", "Numéro TVA", null],
+    ["cases", "N° devis", "numero"],
+    ["cases", "Numéro", "numero"],
     ["tva", "Base HT", "base"],
     ["tva", "Montant TVA", "montant"],
     ["lignes", "   ", null],
@@ -179,7 +193,44 @@ cas("une case TVA que la page n'a pas est celle de l'appli, retirée ; « Remett
   assert.equal(remise.tva.retiree, false);
   assert.ok(tableauImprime(remise, ORD).tva);
   assert.equal(basculerLaTva(remise).tva.retiree, true);
-  assert.deepEqual(ceQuiAEteLu(lue()), { cases: 4, colonnes: 6, tva: true, totaux: 5 });
+  // Compté sur son devis : la validité et le total que l'appli ajoute ne sont pas lus.
+  assert.equal(ceQuiAEteLu(LU), "3 cases, 6 colonnes, la TVA par taux, 5 totaux");
+  assert.equal(ceQuiAEteLu({ lignes: LU.lignes }), "6 colonnes", "une partie que sa page n'a pas ne se nomme pas");
+});
+
+cas("sous chaque intitulé de « Votre tableau », ce que la page imprime dans la colonne qui montre la même donnée ; une case vide n'y montre rien", () => {
+  const imprimees = [
+    { donnee: "designation", exemple: "Taille de haie" },
+    { donnee: null, exemple: "" },
+    { donnee: "montant", exemple: "300,00 €" },
+  ];
+  assert.equal(exempleDeLaColonne({ donnee: "montant" }, imprimees), "300,00 €");
+  assert.equal(exempleDeLaColonne({ donnee: "designation" }, imprimees), "Taille de haie");
+  assert.equal(exempleDeLaColonne({ donnee: null }, [{ donnee: null, exemple: "ce qu'une autre case vide porterait" }]), "");
+  assert.equal(exempleDeLaColonne({ donnee: "tva" }, imprimees), "", "une donnée que la page n'imprime pas (la TVA en franchise) montre quelque chose");
+});
+
+cas("le doigt sur la page : la partie touchée, puis la colonne de SA forme qui montre la même donnée ; une colonne ajoutée par la page n'en ouvre aucune", () => {
+  const f = lue();
+  const imprime = tableauImprime(f, { ...ORD, remise: true });
+  const parties = [{ partie: "lignes" as const, x: imprime.lignes.x, y: 400, largeur: imprime.lignes.largeur, hauteur: 100 }];
+  assert.equal(partieSousLeDoigt(parties, imprime.lignes.x + 5, 450)?.partie, "lignes");
+  assert.equal(partieSousLeDoigt(parties, imprime.lignes.x + 5, 520), null, "au-dessus du cadre");
+  const bords = bordsDesColonnes(imprime.lignes);
+  const colonnes = imprime.lignes.colonnes.map((c, i) => ({ donnee: c.donnee, x: bords[i], largeur: c.largeur }));
+  const milieu = (donnee: string | null, rang = 0) => {
+    const j = colonnes.map((c, i) => [c, i] as const).filter(([c]) => c.donnee === donnee)[rang][1];
+    return colonnes[j].x + colonnes[j].largeur / 2;
+  };
+  for (const [i, c] of f.lignes.colonnes.entries()) {
+    if (c.donnee !== null) assert.equal(colonneSousLeDoigt(f, "lignes", colonnes, milieu(c.donnee)), i, `« ${c.titre} »`);
+  }
+  assert.equal(colonneSousLeDoigt(f, "lignes", colonnes, 0), null, "hors des colonnes");
+  // La remise du devis, que la page ajoute seule quand sa forme ne la montre pas.
+  if (!f.lignes.colonnes.some((c) => c.donnee === "remise")) assert.equal(colonneSousLeDoigt(f, "lignes", colonnes, milieu("remise")), null);
+  const vide = { ...f, lignes: { ...f.lignes, colonnes: [...f.lignes.colonnes.slice(0, 2), { titre: "Libre", donnee: null, largeur: 30 }, ...f.lignes.colonnes.slice(2)] } };
+  const colonnesVides = [{ donnee: null, x: 0, largeur: 10 }];
+  assert.equal(colonneSousLeDoigt(vide, "lignes", colonnesVides, 5), 2, "la première case vide imprimée est la première de sa forme");
 });
 
 cas("réécrire un intitulé ; vidé, celui d'avant revient à la fermeture ; « Remettre » rend celui de l'appli", () => {

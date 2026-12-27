@@ -2,7 +2,7 @@ import { getFournisseurLLM } from "../providers/llm/fabrique";
 import type { Ctx } from "../../repositories/context";
 import { getEntreprise, mettreAJourEntreprise } from "../../repositories/entreprises";
 import { reglerUnDocument, sesReglages, type Changement } from "../../repositories/allures-documents";
-import { allureAEcrire, type DocumentHabille } from "@/lib/reglages-du-papier";
+import { allureAEcrire, avecLaForme, type DocumentHabille } from "@/lib/reglages-du-papier";
 import {
   accentLisible,
   couleurNettoyee,
@@ -27,7 +27,7 @@ import {
 } from "@/lib/logo-de-la-photo";
 import { STYLE_DU_TEXTE_DU_JOUR, TEXTE_LONGUEUR_MAX, TEXTES_AU_PLUS, type StyleDuTexte } from "@/lib/places-du-papier";
 import { enCapitale } from "@/lib/capitale";
-import { formeLue, SITUATION_ORDINAIRE, tableauDeLaLecture, type ColonneLue, type Partie } from "@/lib/tableau-en-cases";
+import { ceQuiAEteLu, formeLue, situationOrdinaire, tableauDeLaLecture, type ColonneLue, type Partie } from "@/lib/tableau-en-cases";
 import { mesureDuTexte } from "../../pdf/document-commun";
 
 /**
@@ -542,11 +542,15 @@ export async function reprendreAllureLue(
   );
   // Le bas de page qu'une photo d'avant le 27 décembre 2026 a rempli de sa
   // phrase : la poser aussi sur la page l'imprimerait deux fois.
-  const sonBasDePage = posees.length ? (await getEntreprise(ctx))?.textePiedDocuments : null;
+  const entreprise = posees.length || lue.tableau ? await getEntreprise(ctx) : null;
+  const sonBasDePage = posees.length ? entreprise?.textePiedDocuments : null;
   // **Son tableau devient la forme de son devis, en brouillon** : « Garder la
   // forme Cause » la retire, « Valider » l'imprime. La facture en cases n'est
   // pas dessinée : sa photo ne touche pas à la forme, et la réserve le dit.
-  const forme = document === "devis" && lue.tableau ? formeLue(lue.tableau, SITUATION_ORDINAIRE) : null;
+  // Lue sous son régime de TVA : en franchise, aucune colonne de TVA ne s'y ajoute.
+  const situation = situationOrdinaire(entreprise?.regimeTva);
+  const tableauDuDevis = document === "devis" ? lue.tableau : null;
+  const forme = tableauDuDevis ? formeLue(tableauDuDevis, situation) : null;
   let phrasesPosees = 0;
   let phrasesDeTrop = 0;
   let fondEteint = false;
@@ -560,7 +564,10 @@ export async function reprendreAllureLue(
     phrasesDeTrop = avec.deTrop;
     const page = avecLeFondDeLaPhoto(avec.places, lue.fondDeLaPage);
     fondEteint = page.eteint;
-    return { ...r, allure, places: page.places, forme: forme ?? r.forme };
+    const lu = { ...r, allure, places: page.places };
+    // Une photo sans tableau ne touche pas au sien, comme une photo sans
+    // couleur ne touche pas à ses couleurs (`test-allure-photo-db.ts`).
+    return forme ? avecLaForme(lu, forme) : lu;
   });
   if (!changement) throw new Error("L'allure lue sur la photo n'a pas été rangée.");
 
@@ -578,7 +585,9 @@ export async function reprendreAllureLue(
   if (aDesConditions) repris.push("vos mentions");
   if (phrasesPosees > 0) repris.push(phrasesPosees > 1 ? "vos phrases" : "votre phrase");
   if (fondEteint) repris.push("la page sans fond");
-  if (forme) repris.push("votre tableau");
+  // Compté sur SON devis, comme l'étape « Lu » de sa planche : une case que
+  // l'appli ajoute ensuite (la validité qu'un devis doit porter) n'a pas été lue.
+  if (forme && tableauDuDevis) repris.push(`votre tableau (${ceQuiAEteLu(tableauDuDevis)})`);
 
   // Les couleurs d'abord, dans l'ordre où la lecture dit le reste.
   const reserves = [

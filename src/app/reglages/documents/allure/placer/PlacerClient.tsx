@@ -195,8 +195,9 @@ async function chargerLePapier(quoi: DocumentHabille): Promise<Papier | { refus:
   const { pdf, enTete, fond, services, basDuPied } = lu;
   const octets = Uint8Array.from(atob(pdf), (c) => c.charCodeAt(0));
   // Transparente, elle laisse l'écran peindre le fond sous les morceaux.
-  const toile = await peindreLaPremierePage(octets, DEFINITION, "rgba(0,0,0,0)");
-  if (!toile) return { refus: "Ce téléphone n'a pas pu peindre la page." };
+  const peinte = await peindreLaPremierePage(octets, () => DEFINITION, "rgba(0,0,0,0)");
+  if (!peinte) return { refus: "Ce téléphone n'a pas pu peindre la page." };
+  const { toile } = peinte;
   const coupe = enTete.trait - 3;
   const colonne = enTete.droite.x0 - 4;
   return {

@@ -1,5 +1,6 @@
+import { sansTva } from "./franchise-tva";
 import { LIBELLE_TOTAL_A_PAYER } from "./lignes-du-papier";
-import { LARGEUR_PAGE, MARGE_PAGE } from "./places-du-papier";
+import { LARGEUR_PAGE, MARGE_PAGE, type Alignement } from "./places-du-papier";
 import { normaliserPourRecherche } from "./recherche-client";
 
 /**
@@ -106,7 +107,16 @@ export type Situation = {
   mainDoeuvre: boolean;
 };
 
-export const SITUATION_ORDINAIRE: Situation = { franchise: false, sansTva: false, remise: false, mainDoeuvre: false };
+/**
+ * Un devis ordinaire de l'entreprise : sans remise, ni main d'œuvre, ni
+ * autoliquidation, sous son régime de TVA. Ce que ses écrans de réglage
+ * montrent et ce que la photo range ; le devis, lui, imprime sa situation à
+ * lui (`devis-pdf.ts`).
+ */
+export function situationOrdinaire(regimeTva: "assujettie" | "franchise" | null | undefined): Situation {
+  const franchise = sansTva({ autoliquidation: false, regimeTva });
+  return { franchise, sansTva: franchise, remise: false, mainDoeuvre: false };
+}
 
 /** Une colonne plus étroite ne tient plus un chiffre : celle de la planche. */
 export const LARGEUR_MIN = 22;
@@ -151,8 +161,9 @@ export function obligatoires(partie: Partie, s: Pick<Situation, "sansTva">): rea
 /**
  * Ranger un intitulé lu sous une donnée de l'appli : la PREMIÈRE règle qui le
  * reconnaît gagne, d'où leur ordre (« Prix unitaire » avant « Unité »,
- * « Montant TTC » avant « Montant », « Dont main d'œuvre HT » avant « HT »).
- * Rien ne le reconnaît : `null`, une case vide.
+ * « Montant TTC » avant « Montant », « Prix total HT » au total et non au prix
+ * unitaire, « Dont main d'œuvre HT » avant « HT »). Rien ne le reconnaît :
+ * `null`, une case vide.
  */
 const REGLES: Readonly<Record<Partie, readonly [RegExp, string][]>> = {
   cases: [
@@ -169,9 +180,9 @@ const REGLES: Readonly<Record<Partie, readonly [RegExp, string][]>> = {
     [/^qt|\bquantit/, "quantite"],
     [/\bremise\b|^rem\b/, "remise"],
     [/\bttc\b/, "ttc"],
+    [/\bmontant\b|\btotal\b|^ht$/, "montant"],
     [/^px\b|\bprix\b|^p u\b|\bunitaire\b/, "pu"],
     [/^unit|^u$/, "unite"],
-    [/\bmontant\b|\btotal\b|^ht$/, "montant"],
     [/\btva\b|\btaux\b/, "tva"],
   ],
   tva: [
@@ -189,9 +200,18 @@ const REGLES: Readonly<Record<Partie, readonly [RegExp, string][]>> = {
   ],
 };
 
+/**
+ * Ce qui parle d'un autre que le devis : « N° client », « Numéro de TVA »,
+ * « Réf. commande » ne sont ni son numéro ni sa référence. Jamais une donnée
+ * devinée (en tête) : la case reste vide, et il la règle.
+ */
+// La normalisation garde « ° » : « N° TVA » se lit « n° tva ».
+const D_UN_AUTRE = /\bclient|\bsiret\b|\bsiren\b|\btva intra|\bnumero (de )?tva\b|\bn[°o]?\s*tva\b|\bcommande\b/;
+
 export function rangerLIntitule(partie: Partie, titre: string): string | null {
   const mots = normaliserPourRecherche(titre);
   if (!mots) return null;
+  if (partie === "cases" && D_UN_AUTRE.test(mots)) return null;
   return REGLES[partie].find(([regle]) => regle.test(mots))?.[1] ?? null;
 }
 
@@ -201,7 +221,7 @@ const estUneDonnee = (partie: Partie, cle: unknown): cle is string => DONNEES[pa
 export const titreDeLAppli = (partie: Partie, donnee: string | null): string | null =>
   DONNEES[partie].find((d) => d.cle === donnee)?.titre ?? null;
 
-const largeurDe = (p: PartieReglee) => p.colonnes.reduce((s, c) => s + c.largeur, 0);
+export const largeurDesColonnes = (p: Pick<PartieReglee, "colonnes">) => p.colonnes.reduce((s, c) => s + c.largeur, 0);
 const indexDeLaPlusLarge = (colonnes: readonly Colonne[]) =>
   colonnes.reduce((iMax, c, i) => (c.largeur > colonnes[iMax].largeur ? i : iMax), 0);
 const arrondi = (v: number) => Math.round(v * 100) / 100;
@@ -230,7 +250,7 @@ function aLaLargeur(colonnes: readonly Colonne[], totale: number): Colonne[] {
     auMinimum.add(sous);
   }
   const ramenees = colonnes.map((c, i) => ({ ...c, largeur: arrondi(largeurs[i]) }));
-  const ecart = arrondi(totale - ramenees.reduce((s, c) => s + c.largeur, 0));
+  const ecart = arrondi(totale - largeurDesColonnes({ colonnes: ramenees }));
   const i = indexDeLaPlusLarge(ramenees);
   ramenees[i] = { ...ramenees[i], largeur: arrondi(ramenees[i].largeur + ecart) };
   return ramenees;
@@ -240,7 +260,7 @@ function aLaLargeur(colonnes: readonly Colonne[], totale: number): Colonne[] {
 function tenirSurLaPage(f: FormeEnCases): FormeEnCases {
   // Jamais moins que ses colonnes au minimum : le plafond de colonnes les fait
   // toujours tenir dans la page (`COLONNES_AU_PLUS`).
-  const auMoins = (p: PartieReglee) => Math.max(largeurDe(p), p.colonnes.length * LARGEUR_MIN);
+  const auMoins = (p: PartieReglee) => Math.max(largeurDesColonnes(p), p.colonnes.length * LARGEUR_MIN);
   const cases = Math.min(auMoins(f.cases), LARGEUR_UTILE);
   const tva = auMoins(f.tva);
   const totaux = auMoins(f.totaux);
@@ -273,13 +293,14 @@ export function partieDeLAppli(partie: Partie): PartieReglee {
 /**
  * Le tableau de l'appli, tout prêt (sa demande du 27 décembre 2026 : « que
  * nous on ait un tableau déjà prêt ») : ce qu'il règle quand il n'a pas de
- * devis en cases à reprendre.
+ * devis en cases à reprendre. Sans TVA à lui, ni ses colonnes ni sa case : il
+ * ne règle pas ce que son devis n'imprimera pas.
  */
-export const formeDeLAppli = (): FormeEnCases => ({
+export const formeDeLAppli = (s: Situation): FormeEnCases => ({
   cases: partieDeLAppli("cases"),
-  lignes: partieDeLAppli("lignes"),
-  tva: { ...partieDeLAppli("tva"), retiree: false },
-  totaux: partieDeLAppli("totaux"),
+  lignes: sansLesDonnees(partieDeLAppli("lignes"), donneesInterdites(s).lignes),
+  tva: { ...partieDeLAppli("tva"), retiree: s.sansTva },
+  totaux: sansLesDonnees(partieDeLAppli("totaux"), donneesInterdites(s).totaux),
 });
 
 /**
@@ -288,8 +309,8 @@ export const formeDeLAppli = (): FormeEnCases => ({
  * ou non (la remettre ne doit pas faire déborder les totaux).
  */
 function placeDeLaPartie(f: Pick<FormeEnCases, "tva" | "totaux">, partie: Partie): number {
-  if (partie === "tva") return LARGEUR_UTILE - ECART_DES_PARTIES - largeurDe(f.totaux);
-  if (partie === "totaux") return LARGEUR_UTILE - ECART_DES_PARTIES - largeurDe(f.tva);
+  if (partie === "tva") return LARGEUR_UTILE - ECART_DES_PARTIES - largeurDesColonnes(f.totaux);
+  if (partie === "totaux") return LARGEUR_UTILE - ECART_DES_PARTIES - largeurDesColonnes(f.tva);
   return LARGEUR_UTILE;
 }
 
@@ -302,7 +323,7 @@ function placeDeLaPartie(f: Pick<FormeEnCases, "tva" | "totaux">, partie: Partie
  */
 function avecUneColonne(p: PartieReglee, colonne: Omit<Colonne, "largeur">, partie: Partie, permise: number): PartieReglee | null {
   if (p.colonnes.length === 0 || p.colonnes.length >= COLONNES_AU_PLUS[partie]) return null;
-  const libre = Math.max(0, Math.min(LARGEUR_AJOUTEE, permise - largeurDe(p)));
+  const libre = Math.max(0, Math.min(LARGEUR_AJOUTEE, permise - largeurDesColonnes(p)));
   const i = indexDeLaPlusLarge(p.colonnes);
   const prise = Math.max(0, Math.min(LARGEUR_AJOUTEE - libre, p.colonnes[i].largeur - LARGEUR_MIN));
   const largeur = arrondi(libre + prise);
@@ -578,9 +599,11 @@ function avecLaDonnee(p: PartieReglee, partie: Partie, donnee: string, avant: st
  * Les places : les cases et la case TVA à gauche, les totaux à droite, les
  * lignes d'un bord à l'autre.
  */
+/** Ce que la loi ou sa situation interdit d'imprimer : en franchise, ni TVA ni TTC ; sans TVA due, pas de total de TVA. */
+const donneesInterdites = (s: Situation) => ({ lignes: s.franchise ? ["tva", "ttc"] : [], totaux: s.sansTva ? ["tva"] : [] });
+
 export function tableauImprime(f: FormeEnCases, s: Situation): TableauImprime {
-  const lignesInterdites = s.franchise ? ["tva", "ttc"] : [];
-  const totauxInterdits = s.sansTva ? ["tva"] : [];
+  const { lignes: lignesInterdites, totaux: totauxInterdits } = donneesInterdites(s);
   const toute = placeDeLaPartie(f, "lignes");
   let lignes = sansLesDonnees(f.lignes, lignesInterdites);
   if (s.remise) lignes = avecLaDonnee(lignes, "lignes", "remise", "montant", toute);
@@ -598,17 +621,16 @@ export function tableauImprime(f: FormeEnCases, s: Situation): TableauImprime {
     };
   }
   const cases = avecLesObligatoires(f.cases, "cases", s, placeDeLaPartie(f, "cases"));
-  const place = (p: PartieReglee, x: number): PartieImprimee => ({ x: arrondi(x), largeur: arrondi(largeurDe(p)), hauteur: p.hauteur, colonnes: p.colonnes });
+  const place = (p: PartieReglee, x: number): PartieImprimee => ({ x: arrondi(x), largeur: arrondi(largeurDesColonnes(p)), hauteur: p.hauteur, colonnes: p.colonnes });
   const avecTva = !f.tva.retiree && !s.sansTva;
   return {
     cases: place(cases, MARGE_PAGE),
     lignes: place(lignes, MARGE_PAGE),
     tva: avecTva ? place(f.tva, MARGE_PAGE) : null,
-    totaux: place(totaux, LARGEUR_PAGE - MARGE_PAGE - largeurDe(totaux)),
+    totaux: place(totaux, LARGEUR_PAGE - MARGE_PAGE - largeurDesColonnes(totaux)),
   };
 }
 
-export type Alignement = "gauche" | "centre" | "droite";
 const A_DROITE = ["quantite", "pu", "montant", "ttc", "base"];
 const AU_CENTRE = ["unite", "tva", "taux", "remise"];
 
@@ -629,7 +651,63 @@ export function alignementDeLaDonnee(partie: Partie, donnee: string | null): Ali
 export const bordsDesColonnes = (p: PartieImprimee): number[] =>
   p.colonnes.reduce((bords, c) => [...bords, arrondi(bords[bords.length - 1] + c.largeur)], [p.x]);
 
-/** Ce que l'écran « Lu » compte : « 3 cases », « 6 colonnes », « TVA par taux », « 5 totaux ». */
-export function ceQuiAEteLu(f: FormeEnCases): { cases: number; colonnes: number; tva: boolean; totaux: number } {
-  return { cases: f.cases.colonnes.length, colonnes: f.lignes.colonnes.length, tva: !f.tva.retiree, totaux: f.totaux.colonnes.length };
+type Cadre = { x: number; y: number; largeur: number; hauteur: number };
+
+/** La partie de la page sous le doigt (en points, le bas de page à zéro), ou `null`. */
+export const partieSousLeDoigt = <P extends Cadre>(parties: readonly P[], x: number, y: number): P | null =>
+  parties.find((p) => x >= p.x && x <= p.x + p.largeur && y >= p.y && y <= p.y + p.hauteur) ?? null;
+
+/**
+ * La colonne de sa forme sous le doigt posé sur la page (sa planche : les
+ * intitulés « touchés dans la bande ou sur la page ») : celle qui montre la
+ * même donnée ; une case vide, la même parmi les vides. `null` : une colonne
+ * que la page ajoute seule (`tableauImprime`), qu'il ne règle pas.
+ */
+export function colonneSousLeDoigt(
+  f: FormeEnCases,
+  partie: Partie,
+  imprimees: readonly { donnee: string | null; x: number; largeur: number }[],
+  x: number
+): number | null {
+  const j = imprimees.findIndex((c) => x >= c.x && x <= c.x + c.largeur);
+  if (j < 0) return null;
+  const { donnee } = imprimees[j];
+  if (donnee !== null) {
+    const i = f[partie].colonnes.findIndex((c) => c.donnee === donnee);
+    return i < 0 ? null : i;
+  }
+  const rang = imprimees.slice(0, j).filter((c) => c.donnee === null).length;
+  const vides = f[partie].colonnes.flatMap((c, i) => (c.donnee === null ? [i] : []));
+  return rang < vides.length ? vides[rang] : null;
+}
+
+/**
+ * Ce que la page imprime dans une colonne de SA forme, l'exemple que « Votre
+ * tableau » montre sous l'intitulé (sa planche) : la colonne imprimée qui
+ * montre la même donnée. Une case vide, ou une donnée que la page n'imprime
+ * pas, n'a rien à montrer.
+ */
+export function exempleDeLaColonne(colonne: { donnee: string | null }, imprimees: readonly { donnee: string | null; exemple: string }[]): string {
+  if (colonne.donnee === null) return "";
+  const imprimee = imprimees.find((c) => c.donnee === colonne.donnee);
+  return imprimee ? imprimee.exemple : "";
+}
+
+const compte = (n: number, un: string, plusieurs: string) => `${n} ${n > 1 ? plusieurs : un}`;
+
+/**
+ * Ce que la photo a lu de son tableau, compté sur SON devis comme l'étape
+ * « Lu » de sa planche (sa demande : « que l'outil comprenne […] que c'est un
+ * devis sous format tableau ») : « 3 cases, 6 colonnes, la TVA par taux,
+ * 3 totaux ». Ce que l'appli y ajoute ensuite n'a pas été lu, et une partie
+ * que sa page n'a pas ne se nomme pas.
+ */
+export function ceQuiAEteLu(lu: Partial<Record<Partie, readonly ColonneLue[]>>): string {
+  const lues = (p: Partie) => lu[p]?.length ?? 0;
+  return [
+    ...(lues("cases") ? [compte(lues("cases"), "case", "cases")] : []),
+    compte(lues("lignes"), "colonne", "colonnes"),
+    ...(lues("tva") ? ["la TVA par taux"] : []),
+    ...(lues("totaux") ? [compte(lues("totaux"), "total", "totaux")] : []),
+  ].join(", ");
 }

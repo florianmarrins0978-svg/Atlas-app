@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { PolicesMiseEnForme } from "@/components/atlas/TexteMisEnForme";
 import { colors, voile } from "@/lib/design-tokens";
 import { FAMILLES_MISE_EN_FORME, SES_COULEURS, SURLIGNEUR, TAILLES_MISE_EN_FORME, TOUR_DES_TEINTES } from "@/lib/mise-en-forme";
-import { TEXTE_LONGUEUR_MAX, type Alignement, type StyleDuTexte } from "@/lib/places-du-papier";
+import { ALIGNEMENT_CSS, TEXTE_LONGUEUR_MAX, type Alignement, type StyleDuTexte } from "@/lib/places-du-papier";
 import { fichierDuTexte, pileDuFichier, useFichiersPrets, type FichiersDuDocument } from "../../texte-encadre";
 
 /**
@@ -139,7 +139,7 @@ export default function OutilsDuTexte({
           fontWeight: 400,
           fontStyle: style.italique ? "italic" : "normal",
           textDecoration: style.souligne ? "underline" : "none",
-          textAlign: ({ gauche: "left", centre: "center", droite: "right" } as const)[style.aligne],
+          textAlign: ALIGNEMENT_CSS[style.aligne],
           color: style.couleur,
         }}
       />

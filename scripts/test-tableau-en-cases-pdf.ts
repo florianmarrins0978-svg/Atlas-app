@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { PDFDocument, StandardFonts, type PDFFont } from "pdf-lib";
 import { composerDevisPdf, type DevisPdfData } from "../src/server/pdf/devis-pdf";
 import type { TexteTrace, TraceDocument } from "../src/server/pdf/document-commun";
+import { SIGNATURE_ESSAI_OCTETS } from "./_signature-essai";
 import { LIBELLE_TOTAL_A_PAYER } from "../src/lib/lignes-du-papier";
 import { MENTION_AUTOLIQUIDATION } from "../src/lib/autoliquidation";
 import {
@@ -10,7 +11,7 @@ import {
   formeLue,
   formeDeLAppli,
   montrerLaDonnee,
-  SITUATION_ORDINAIRE,
+  situationOrdinaire,
   type FormeEnCases,
   type Partie,
 } from "../src/lib/tableau-en-cases";
@@ -40,7 +41,7 @@ const LARGEUR = 595.28;
 const MARGE = 31.2;
 const DROITE = LARGEUR - MARGE;
 
-const FORME_DE_L_APPLI = formeDeLAppli();
+const FORME_DE_L_APPLI = formeDeLAppli(situationOrdinaire("assujettie"));
 
 /** Sa forme lue sur un devis de fournisseur inventé : « Réf » en tête, ses intitulés à lui. */
 const FORME_LUE = formeLue(
@@ -55,7 +56,7 @@ const FORME_LUE = formeLue(
     ],
     totaux: [{ titre: "Total HT", largeur: 70 }, { titre: "TVA", largeur: 60 }, { titre: "NET A PAYER", largeur: 80 }],
   },
-  SITUATION_ORDINAIRE
+  situationOrdinaire("assujettie")
 )!;
 
 const BASE: DevisPdfData = {
@@ -214,6 +215,13 @@ async function main() {
     dansSaColonne(trace, "totaux", "ttc", "456,00 €");
     assert.ok(titres(trace, "totaux").includes("NET A PAYER"), "son intitulé « NET A PAYER » est perdu");
     assert.ok(!trace.textes.some((t) => t.contenu === "Unité"), "une colonne qu'il n'a pas s'est ajoutée");
+    // L'exemple que « Votre tableau » montre sous chaque intitulé : la première rangée, telle qu'imprimée.
+    // Les montants portent une espace insécable avant « € » : comparés en espaces simples.
+    const exemples = (partie: Partie) => Object.fromEntries(parties(trace, partie)[0].colonnes.map((c) => [c.donnee ?? "vide", c.exemple.replace(/\s/g, " ")]));
+    assert.deepEqual(exemples("lignes"), { reference: "HAI40", designation: "Taille de haie", quantite: "12", pu: "25,00 €", montant: "300,00 €" });
+    assert.equal(exemples("cases").numero, "2026-0042");
+    assert.equal(exemples("cases").date, "27/12/2026");
+    assert.equal(exemples("totaux").ttc, "456,00 €");
   });
 
   await essai("franchise : ni TVA ni TTC nulle part, « Total à payer », la mention de la franchise", async () => {
@@ -264,7 +272,7 @@ async function main() {
     const ajoutee = ajouterUneColonne(FORME_DE_L_APPLI, "totaux");
     assert.ok("forme" in ajoutee);
     const n = ajoutee.forme.totaux.colonnes.length - 1;
-    const montree = montrerLaDonnee(ajoutee.forme, "totaux", n, "acompte", SITUATION_ORDINAIRE);
+    const montree = montrerLaDonnee(ajoutee.forme, "totaux", n, "acompte", situationOrdinaire("assujettie"));
     assert.ok("forme" in montree);
     const trace = await devis(
       { acomptes: [{ rang: 1, tauxCumule: "30", moment: "à la signature" }, { rang: 2, tauxCumule: "60", moment: "au démarrage" }] },
@@ -336,6 +344,8 @@ async function main() {
     }
     for (const c of cadres) assert.ok(c.y > MARGE + 14 - 1, `page ${c.page} : le cadre descend sous le plancher (${c.y.toFixed(1)})`);
     for (let i = 0; i < 30; i++) dansSaColonne(trace, "lignes", "designation", `Poste ${i + 1}`);
+    // Chaque page porte l'exemple de la première ligne du devis, pas de la sienne.
+    for (const c of cadres) assert.equal(c.colonnes.find((x) => x.donnee === "designation")?.exemple, lignes[0].libelle);
   });
 
   await essai("le lieu des travaux s'écrit sous le client, seulement quand il est ailleurs", async () => {
@@ -352,12 +362,26 @@ async function main() {
     const ajoutee = ajouterUneColonne(FORME_DE_L_APPLI, "cases");
     assert.ok("forme" in ajoutee);
     const n = ajoutee.forme.cases.colonnes.length - 1;
-    const montree = montrerLaDonnee(ajoutee.forme, "cases", n, "titre", SITUATION_ORDINAIRE);
+    const montree = montrerLaDonnee(ajoutee.forme, "cases", n, "titre", situationOrdinaire("assujettie"));
     assert.ok("forme" in montree);
     const dansLaCase = await devis({ titre: "Jardin de derrière" }, montree.forme);
     assert.equal(dansLaCase.textes.filter((t) => serre(t.contenu).includes("Jardin")).length >= 1, true);
     const ecrits = dansLaCase.textes.filter((t) => serre(t.contenu).includes("Jardin"));
     for (const t of ecrits) assert.ok(t.taille !== 10.5, "le titre s'écrit encore sous « DEVIS »");
+  });
+
+  // Le devis signé depuis son lien se recompose par ce chemin (`composerLeDevisSigne`).
+  await essai("signé en ligne, le devis en cases porte la signature dans son encadré, sous les totaux", async () => {
+    const { trace } = await composerDevisPdf(BASE, { forme: FORME_DE_L_APPLI, signature: { png: SIGNATURE_ESSAI_OCTETS, nom: "Mme Lefèvre", jour: "2026-11-18" } });
+    verifierQueRienNeDeborde(trace);
+    assert.equal(trace.signatures.length, 1, `${trace.signatures.length} signature(s) posée(s) au lieu d'une`);
+    const [s] = trace.signatures;
+    const [c] = trace.cadres;
+    assert.ok(c && s.page === c.page, "la signature n'est pas sur la page de son encadré");
+    assert.ok(s.x >= c.x && s.y >= c.y && s.x + s.largeur <= c.x + c.largeur && s.y + s.hauteur <= c.y + c.hauteur, "la signature déborde de l'encadré");
+    const totaux = unePartie(trace, "totaux");
+    assert.ok(c.page > totaux.page || c.y + c.hauteur <= totaux.y, "l'encadré monte sur les totaux");
+    assert.ok(serre(trace.textes.map((t) => t.contenu).join(" ")).includes(serre("Signé en ligne par Mme Lefèvre, le 18/11/2026.")));
   });
 
   await essai("la feuille de chantier ne prend pas la forme : la même qu'en forme Cause", async () => {

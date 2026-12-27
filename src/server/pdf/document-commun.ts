@@ -40,7 +40,7 @@ import { enTeteDuDocument } from "@/lib/en-tete-document";
 import { lignesMentionsObligatoires } from "@/lib/mentions-obligatoires";
 import { LIBELLE_TOTAL_TTC, libelleDeLaTva, lignesDuPapier, quantiteLisible, tauxCourt } from "@/lib/lignes-du-papier";
 import { uniteDeLaLigne } from "@/lib/unite-de-ligne";
-import { alignementDeLaDonnee, bordsDesColonnes, type Alignement, type Partie, type PartieImprimee, type TableauImprime } from "@/lib/tableau-en-cases";
+import { alignementDeLaDonnee, bordsDesColonnes, type Partie, type PartieImprimee, type TableauImprime } from "@/lib/tableau-en-cases";
 import { protegerContreModification } from "./proteger-pdf";
 import { sansAnnotations } from "./attestation-deposee";
 import { annoncerLaLongueurDesPolices, POLICES_ARCHIVABLES } from "./polices-embarquees";
@@ -61,6 +61,7 @@ import {
   sousLeTotal,
   teteDuDocument,
   texteDuDocument,
+  type Alignement,
   type Bloc,
   type GenreDePage,
   type Mesure,
@@ -408,7 +409,8 @@ export type TraceDocument = {
    * LE DEVIS EN CASES : le cadre de chaque partie tel qu'il est tombé, un par
    * page pour les lignes. Un trait ne laisse pas de texte : sans cette trace,
    * aucun contrôle ne saurait qu'un montant est DANS sa case. Absent sur la
-   * forme Cause.
+   * forme Cause. `exemple` : ce que sa première rangée porte dans la colonne,
+   * tel qu'imprimé (« Votre tableau » le montre sous l'intitulé, sa planche).
    */
   parties?: {
     partie: Partie;
@@ -417,7 +419,7 @@ export type TraceDocument = {
     y: number;
     largeur: number;
     hauteur: number;
-    colonnes: { donnee: string | null; x: number; largeur: number }[];
+    colonnes: { donnee: string | null; x: number; largeur: number; exemple: string }[];
   }[];
 };
 
@@ -1297,8 +1299,20 @@ function filet(ctx: Contexte, page: PDFPage, x0: number, y0: number, x1: number,
   page.drawLine({ start: { x: x0, y: y0 }, end: { x: x1, y: y1 }, thickness: EPAISSEUR_DES_CASES, color: ctx.teintes.encre });
 }
 
-/** Le cadre d'une partie, ses traits verticaux à chaque bord de colonne, et sa trace. */
-function cadreEnCases(ctx: Contexte, page: PDFPage, numero: number, nom: Partie, p: PartieImprimee, haut: number, bas: number) {
+/** Ce qu'une cellule porte, ses lignes remises bout à bout. */
+const texteDeLaCellule = (c: Cellule | null) => (c ? c.lignes.join(" ") : "");
+
+/** Le cadre d'une partie, ses traits verticaux à chaque bord de colonne, et sa trace avec sa première rangée. */
+function cadreEnCases(
+  ctx: Contexte,
+  page: PDFPage,
+  numero: number,
+  nom: Partie,
+  p: PartieImprimee,
+  haut: number,
+  bas: number,
+  exemples: readonly string[]
+) {
   const bords = bordsDesColonnes(p);
   filet(ctx, page, p.x, haut, p.x + p.largeur, haut);
   filet(ctx, page, p.x, bas, p.x + p.largeur, bas);
@@ -1310,7 +1324,7 @@ function cadreEnCases(ctx: Contexte, page: PDFPage, numero: number, nom: Partie,
     y: bas,
     largeur: p.largeur,
     hauteur: haut - bas,
-    colonnes: p.colonnes.map((c, i) => ({ donnee: c.donnee, x: bords[i], largeur: c.largeur })),
+    colonnes: p.colonnes.map((c, i) => ({ donnee: c.donnee, x: bords[i], largeur: c.largeur, exemple: exemples[i] })),
   });
 }
 
@@ -1335,7 +1349,7 @@ function grilleEnCases(ctx: Contexte, nom: Partie, p: PartieImprimee, rangees: C
       );
       yRangee -= hauteurs[k];
     });
-    cadreEnCases(ctx, ctx.page, ctx.numeroPage, nom, p, haut, yRangee);
+    cadreEnCases(ctx, ctx.page, ctx.numeroPage, nom, p, haut, yRangee, rangees[0].map(texteDeLaCellule));
     return yRangee;
   };
   return { hauteur, poser };
@@ -2142,7 +2156,7 @@ async function composerUneFois(
   const teteL = L ? intitulesEnCases(ctx, L, HAUTEUR_DES_INTITULES_DES_LIGNES) : null;
   let cadreOuvert: { page: PDFPage; numero: number; haut: number; bas: number } | null = null;
   const fermerLeCadre = () => {
-    if (L && cadreOuvert) cadreEnCases(ctx, cadreOuvert.page, cadreOuvert.numero, "lignes", L, cadreOuvert.haut, cadreOuvert.bas);
+    if (L && cadreOuvert) cadreEnCases(ctx, cadreOuvert.page, cadreOuvert.numero, "lignes", L, cadreOuvert.haut, cadreOuvert.bas, exemplesDesLignes);
     cadreOuvert = null;
   };
   const marquerLeBas = (bas: number) => {
@@ -2190,6 +2204,15 @@ async function composerUneFois(
           return dansLaCase("", ctx.sans, 9, largeur, false);
       }
     });
+  const blocs = [
+    { supplement: false, lignes: papier.lignes.filter((p) => !p.ligne.supplement) },
+    { supplement: true, lignes: papier.lignes.filter((p) => Boolean(p.ligne.supplement)) },
+  ].filter((b) => b.lignes.length > 0);
+  // La première ligne posée, telle que son cadre la porte : la désignation est son libellé.
+  const premiere = blocs.length > 0 ? blocs[0].lignes[0] : null;
+  const exemplesDesLignes = premiere
+    ? valeursDeLaLigne(premiere).map((c, i) => (L?.colonnes[i].donnee === "designation" ? premiere.ligne.libelle : texteDeLaCellule(c)))
+    : (L?.colonnes ?? []).map(() => "");
   enTeteTableau();
 
   if (data.lignes.length === 0) {
@@ -2206,10 +2229,6 @@ async function composerUneFois(
     }
   }
 
-  const blocs = [
-    { supplement: false, lignes: papier.lignes.filter((p) => !p.ligne.supplement) },
-    { supplement: true, lignes: papier.lignes.filter((p) => Boolean(p.ligne.supplement)) },
-  ].filter((b) => b.lignes.length > 0);
   const montrerBlocs = blocs.length > 1 && !options.sansChiffrage;
   let rangDeLaLigne = 0;
   /** La page de la dernière ligne posée : une ligne qui en change ouvre le tableau de sa page. */
