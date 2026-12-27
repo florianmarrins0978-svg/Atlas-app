@@ -821,11 +821,17 @@ function sauf(autres: Record<string, PlaceDuLogo>, id: string): Record<string, P
  * **Le logo du jour rend exactement l'en-tête d'aujourd'hui** : il touche le
  * nom, qui descend de sa hauteur et de dix points (`basDesLogos - 10`), et
  * laisse les références en haut.
+ *
+ * **`ensemble` : les deux blocs sont une seule bande** (le devis en cases, sa
+ * planche du 27 décembre 2026 : « DEVIS » à gauche, le client à droite, sur la
+ * même ligne) ; ce qui pousse l'un pousse l'autre d'autant, jusqu'à ce que
+ * plus aucun logo ne touche ni l'un ni l'autre.
  */
 export function regleDeLEnTete(
   poses: Boite[],
   gauche: Bloc,
-  droite: Bloc
+  droite: Bloc,
+  ensemble = false
 ): { dG: number; dD: number; bas: number; basDesPoses: number | null } {
   const triees = [...poses].sort((a, b) => a.t - b.t);
   const touche = (r: Boite, b: Bloc) =>
@@ -833,13 +839,22 @@ export function regleDeLEnTete(
     r.x + r.w > b.x0 - ECART_EN_TETE &&
     r.t < b.t1 + ECART_EN_TETE &&
     r.t + r.h > b.t0 - ECART_EN_TETE;
-  const pousse = (b: Bloc) =>
+  const pousse = (b: Bloc, depart = 0) =>
     triees.reduce(
       (d, r) => (touche(r, { ...b, t0: b.t0 + d, t1: b.t1 + d }) ? Math.max(d, r.t + r.h + ECART_EN_TETE - MARGE_PAGE) : d),
-      0
+      depart
     );
-  const dG = pousse(gauche);
-  const dD = pousse(droite);
+  let dG = pousse(gauche);
+  let dD = pousse(droite);
+  // Chaque tour ne fait que descendre, et jamais sous le plus bas des logos :
+  // la bande trouve sa place en autant de tours au plus qu'il y a de logos.
+  if (ensemble) {
+    for (let d = Math.max(dG, dD), avant = -1; d !== avant; ) {
+      avant = d;
+      d = Math.max(pousse(gauche, d), pousse(droite, d));
+      dG = dD = d;
+    }
+  }
   let basDesPoses: number | null = null;
   for (const r of triees) basDesPoses = Math.max(basDesPoses ?? -Infinity, r.t + r.h + ECART_EN_TETE);
   const bas = Math.max(gauche.t1 + dG, droite.t1 + dD, basDesPoses ?? -Infinity);

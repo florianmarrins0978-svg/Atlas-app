@@ -2,6 +2,7 @@ import type { DbOrTx } from "../db/client";
 import { tailleDuLogo, type LogoDocument, type ServicesALaPersonneDocument, type TraceDocument } from "../pdf/document-commun";
 import { ALLURE_PAR_DEFAUT, type Allure } from "@/lib/allure-documents";
 import type { DocumentHabille } from "@/lib/reglages-du-papier";
+import type { FormeEnCases } from "@/lib/tableau-en-cases";
 import { HAUTEUR_PAGE } from "@/lib/places-du-papier";
 import { reglagesARegler } from "./allures-documents";
 
@@ -32,6 +33,7 @@ async function logoAPoser(logo: LogoDocument | null): Promise<LogoDesServicesAPo
 /** Ce que la fabrique ne peint pas : l'écran le pose lui-même. */
 type SansLogos = {
   allure: Allure | null;
+  forme: FormeEnCases | null;
   logo: null;
   places: null;
   autresLogos: [];
@@ -51,7 +53,8 @@ type SansLogos = {
  *
  * **L'allure est celle qu'il RÈGLE**, brouillon compris : la page doit porter
  * la police et le fond qu'il vient de choisir à l'écran d'avant, validés ou
- * non.
+ * non. Sa forme aussi : le tableau en cases qu'il vient de régler, ou la forme
+ * Cause, sur laquelle il place ses logos.
  *
  * Rend aussi les deux blocs de l'en-tête et son trait, tels que la fabrique les
  * a mesurés (`trace.enTete`) : l'écran ne remesure rien. **Rien ne s'écrit.**
@@ -63,11 +66,12 @@ export async function composerLePapierAPlacer<H extends { servicesALaPersonne: S
   habillage: H,
   composer: (h: H & SansLogos) => Promise<{ pdf: Uint8Array; trace: TraceDocument }>
 ): Promise<PapierAPlacer> {
-  const { allure } = await reglagesARegler(tx, entrepriseId, document);
+  const { allure, forme } = await reglagesARegler(tx, entrepriseId, document);
   const services = habillage.servicesALaPersonne;
   const { pdf, trace } = await composer({
     ...habillage,
     allure,
+    forme,
     logo: null,
     places: null,
     autresLogos: [],

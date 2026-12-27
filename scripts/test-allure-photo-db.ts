@@ -351,6 +351,38 @@ async function main() {
       assert.deepEqual(r.repris.changement.allures.aValider, ["facture"]);
     });
 
+    // ── Son devis en tableau (sa planche du 27 décembre 2026) ──
+    const SON_TABLEAU = {
+      tableau: {
+        cases: [{ titre: "N° devis", largeur: 150 }, { titre: "Date", largeur: 120 }],
+        lignes: [{ titre: "Réf", largeur: 100 }, { titre: "Désignation", largeur: 500 }, { titre: "Qté", largeur: 80 }, { titre: "Montant H", largeur: 160 }],
+        totaux: [{ titre: "Total HT", largeur: 110 }, { titre: "NET A PAYER", largeur: 150 }],
+      },
+    };
+    const sesReglagesDe = async (ctx: Awaited<ReturnType<typeof monter>>, document: "devis" | "facture") =>
+      (await import("../src/server/repositories/allures-documents")).sesReglages(ctx, document);
+
+    await essai("son devis en tableau devient la forme de son devis, en brouillon, ses intitulés tels qu'écrits ; l'écran dit « votre tableau »", async () => {
+      const ctx = await monter();
+      const r = await photographier(ctx, {}, {}, "devis", [], SON_TABLEAU);
+      const forme = (await sesReglagesDe(ctx, "devis")).forme;
+      assert.ok(forme, "son tableau ne s'est pas rangé");
+      assert.deepEqual(forme.lignes.colonnes.map((c) => c.titre).slice(0, 4), ["Réf", "Désignation", "Qté", "Montant H"]);
+      assert.ok(r.repris.repris.includes("votre tableau"), r.repris.repris.join(", "));
+      assert.deepEqual(r.repris.changement.allures.aValider, ["devis"], "la forme s'imprime avant « Valider »");
+    });
+
+    await essai("un devis sans tableau ne touche pas à la forme qu'il a ; la photo de sa facture n'en prend pas, et le dit", async () => {
+      const ctx = await monter();
+      await photographier(ctx, {}, {}, "devis", [], SON_TABLEAU);
+      const avant = (await sesReglagesDe(ctx, "devis")).forme;
+      await photographier(ctx, {}, {}, "devis");
+      assert.deepEqual((await sesReglagesDe(ctx, "devis")).forme, avant, "une photo sans tableau a retiré son tableau");
+      const f = await photographier(ctx, {}, {}, "facture", [], SON_TABLEAU);
+      assert.equal((await sesReglagesDe(ctx, "facture")).forme, null, "la facture a pris une forme en cases");
+      assert.match(f.repris.reserve ?? "", /tableau ne se reprend que sur le devis/);
+    });
+
     await essai("une photo ne change rien à ce qui s'imprime avant « Valider »", async () => {
       const ctx = await monter();
       await photographier(ctx, {}, { accent: "#6E2433" });

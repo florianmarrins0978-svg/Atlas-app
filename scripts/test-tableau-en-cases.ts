@@ -3,6 +3,7 @@ import { LIBELLE_TOTAL_A_PAYER } from "../src/lib/lignes-du-papier";
 import { LARGEUR_PAGE, MARGE_PAGE } from "../src/lib/places-du-papier";
 import {
   ajouterUneColonne,
+  alignementDeLaDonnee,
   basculerLaTva,
   bordsDesColonnes,
   ceQuiAEteLu,
@@ -13,6 +14,7 @@ import {
   fermerLIntitule,
   formeLue,
   HAUTEURS,
+  LARGEUR_AJOUTEE,
   LARGEUR_MIN,
   LARGEUR_UTILE,
   lireForme,
@@ -223,7 +225,7 @@ cas("retirer une colonne : sa largeur va à la plus large ; l'obligatoire, la de
   assert.equal(refus(retirerLaColonne(uneSeule, "cases", 0, ORD)), REFUS_DERNIERE);
 });
 
-cas("ajouter une colonne : la première donnée libre, sa largeur prise à la plus large ; plus de place, refusé", () => {
+cas("ajouter une colonne : la première donnée libre ; les lignes la prennent à la plus large, une partie qui a de la place s'élargit ; bande pleine, refusé", () => {
   const f = lue();
   const g = forme(ajouterUneColonne(f, "lignes"));
   const neuve = g.lignes.colonnes[g.lignes.colonnes.length - 1];
@@ -232,8 +234,18 @@ cas("ajouter une colonne : la première donnée libre, sa largeur prise à la pl
   assert.equal(largeur(g.lignes), largeur(f.lignes));
   assert.equal(f.tva.colonnes.length, COLONNES_AU_PLUS.tva);
   assert.equal(refus(ajouterUneColonne(f, "tva")), REFUS_PLUS_DE_PLACE, "au-delà du plafond");
-  const serre: FormeEnCases = { ...f, cases: { ...f.cases, colonnes: [{ titre: "A", donnee: "numero", largeur: 30 }, { titre: "B", donnee: "date", largeur: 30 }] } };
-  assert.equal(refus(ajouterUneColonne(serre, "cases")), REFUS_PLUS_DE_PLACE, "une colonne sous le minimum");
+  // Les cases ont la page : elles s'élargissent, aucune voisine ne rétrécit.
+  const etroites: FormeEnCases = { ...f, cases: { ...f.cases, colonnes: [{ titre: "A", donnee: "numero", largeur: 30 }, { titre: "B", donnee: "date", largeur: 30 }] } };
+  const elargie = forme(ajouterUneColonne(etroites, "cases"));
+  assert.deepEqual(elargie.cases.colonnes.map((c) => c.largeur), [30, 30, LARGEUR_AJOUTEE], "une voisine a rétréci alors que la page avait de la place");
+  // La bande des totaux pleine, ses colonnes au minimum : plus rien à prendre.
+  const totaux = [0, 1, 2].map((i) => ({ titre: `T${i}`, donnee: (["ht", "tva", "ttc"] as const)[i], largeur: LARGEUR_MIN }));
+  const pleine2: FormeEnCases = {
+    ...f,
+    tva: { ...f.tva, colonnes: [{ titre: "Base", donnee: "base", largeur: LARGEUR_UTILE - ECART_DES_PARTIES - 3 * LARGEUR_MIN }] },
+    totaux: { ...f.totaux, colonnes: totaux },
+  };
+  assert.equal(refus(ajouterUneColonne(pleine2, "totaux")), REFUS_PLUS_DE_PLACE, "la bande pleine accepte une colonne");
   const pleine = forme(ajouterUneColonne(forme(retirerLaColonne(f, "tva", 0, ORD)), "tva"));
   assert.equal(pleine.tva.colonnes[pleine.tva.colonnes.length - 1].donnee, null);
   assert.equal(pleine.tva.colonnes[pleine.tva.colonnes.length - 1].titre, "Nouvelle");
@@ -307,9 +319,22 @@ cas("imprimée avec une remise : elle se lit sur les lignes et aux totaux ; sans
   assert.deepEqual(donnees(tableauImprime(lue(), ORD).lignes), donnees(lue().lignes), "sans remise, sa colonne lue reste");
   const mo = tableauImprime(lue(), { ...ORD, mainDoeuvre: true });
   assert.equal(donnees(mo.totaux).indexOf("mo"), donnees(mo.totaux).indexOf("tva") - 1);
+  // La bande a de la place : les cases ajoutées l'élargissent, le total HT garde
+  // sa largeur (son devis du 27 décembre, « 342,0 / 0 € » coupé), et la bande
+  // ne déborde jamais de la page.
+  const lesDeux = tableauImprime(lue(), { ...ORD, remise: true, mainDoeuvre: true });
+  const avant = tableauImprime(lue(), ORD);
+  const place = LARGEUR_UTILE - ECART_DES_PARTIES - largeur(lue().tva) - avant.totaux.largeur;
+  assert.ok(place >= 2 * LARGEUR_AJOUTEE, `la bande n'a que ${place} pt de place : le cas ne prouverait rien`);
+  assert.deepEqual(
+    lesDeux.totaux.colonnes.filter((c) => c.donnee !== "remise" && c.donnee !== "mo").map((c) => c.largeur),
+    avant.totaux.colonnes.map((c) => c.largeur),
+    "une case déjà là a rétréci pour la remise et la main d'œuvre"
+  );
+  assert.ok(lesDeux.totaux.x >= (lesDeux.tva ? lesDeux.tva.x + lesDeux.tva.largeur + ECART_DES_PARTIES - 0.01 : MARGE_PAGE), "les totaux mordent sur la case TVA");
 });
 
-cas("imprimée, l'obligatoire qui manquerait s'ajoute ; sans place, il prend la case vide la plus large", () => {
+cas("imprimée, l'obligatoire qui manquerait s'ajoute, ses colonnes à lui gardées ; au plafond, il prend la case vide la plus large", () => {
   const f = lue();
   const sansDebut: FormeEnCases = { ...f, cases: { ...f.cases, colonnes: f.cases.colonnes.filter((c) => c.donnee !== "debut") } };
   assert.ok(donnees(tableauImprime(sansDebut, ORD).cases).includes("debut"));
@@ -318,8 +343,24 @@ cas("imprimée, l'obligatoire qui manquerait s'ajoute ; sans place, il prend la 
     cases: { hauteur: 20, colonnes: [{ titre: "N", donnee: "numero", largeur: 30 }, { titre: "D", donnee: "date", largeur: 30 }, { titre: "Réf", donnee: null, largeur: 40 }] },
   };
   const t = tableauImprime(plein, ORD);
-  assert.deepEqual(donnees(t.cases), ["numero", "date", "debut"]);
-  assert.equal(t.cases.colonnes[2].titre, "Début des travaux");
+  assert.deepEqual(donnees(t.cases), ["numero", "date", null, "debut"], "sa colonne « Réf » s'est perdue alors que la page avait de la place");
+  assert.equal(t.cases.colonnes[3].titre, "Début des travaux");
+  const auPlafond: FormeEnCases = {
+    ...f,
+    cases: {
+      hauteur: 20,
+      colonnes: [
+        { titre: "N", donnee: "numero", largeur: 30 },
+        { titre: "D", donnee: "date", largeur: 30 },
+        { titre: "V", donnee: "validite", largeur: 30 },
+        { titre: "Du", donnee: "duree", largeur: 30 },
+        { titre: "O", donnee: "titre", largeur: 30 },
+        { titre: "Réf", donnee: null, largeur: 60 },
+      ],
+    },
+  };
+  assert.equal(auPlafond.cases.colonnes.length, COLONNES_AU_PLUS.cases);
+  assert.deepEqual(donnees(tableauImprime(auPlafond, ORD).cases), ["numero", "date", "validite", "duree", "titre", "debut"]);
 });
 
 cas("chaque donnée a un nom pour la feuille et un intitulé ; chaque partie de l'appli tient ses bornes", () => {
@@ -333,6 +374,20 @@ cas("chaque donnée a un nom pour la feuille et un intitulé ; chaque partie de 
     assert.ok(a.colonnes.length <= COLONNES_AU_PLUS[p]);
   }
   assert.equal(largeur(partieDeLAppli("lignes")), Math.round(LARGEUR_UTILE * 100) / 100);
+});
+
+cas("chaque donnée s'aligne comme sur la planche : montants à droite, taux et unités au centre, cases et totaux au centre", () => {
+  assert.equal(alignementDeLaDonnee("lignes", "montant"), "droite");
+  assert.equal(alignementDeLaDonnee("lignes", "quantite"), "droite");
+  assert.equal(alignementDeLaDonnee("lignes", "unite"), "centre");
+  assert.equal(alignementDeLaDonnee("lignes", "tva"), "centre");
+  assert.equal(alignementDeLaDonnee("lignes", "designation"), "gauche");
+  assert.equal(alignementDeLaDonnee("lignes", "reference"), "gauche");
+  assert.equal(alignementDeLaDonnee("lignes", null), "gauche");
+  assert.equal(alignementDeLaDonnee("tva", "montant"), "droite");
+  assert.equal(alignementDeLaDonnee("tva", "taux"), "centre");
+  assert.equal(alignementDeLaDonnee("totaux", "ttc"), "centre");
+  assert.equal(alignementDeLaDonnee("cases", "numero"), "centre");
 });
 
 console.log(`\n${reussis} cas vérifiés${echecs.length ? `, ${echecs.length} en échec` : ""}.`);

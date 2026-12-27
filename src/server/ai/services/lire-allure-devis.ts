@@ -27,6 +27,7 @@ import {
 } from "@/lib/logo-de-la-photo";
 import { STYLE_DU_TEXTE_DU_JOUR, TEXTE_LONGUEUR_MAX, TEXTES_AU_PLUS, type StyleDuTexte } from "@/lib/places-du-papier";
 import { enCapitale } from "@/lib/capitale";
+import { formeLue, SITUATION_ORDINAIRE, tableauDeLaLecture, type ColonneLue, type Partie } from "@/lib/tableau-en-cases";
 import { mesureDuTexte } from "../../pdf/document-commun";
 
 /**
@@ -117,6 +118,13 @@ export type AllureLue = {
   fondDeLaPage: FondDeLaPhoto;
   /** Ses phrases, de la plus haute à la plus basse ; aucune : `[]`. */
   phrases: readonly PhraseLue[];
+  /**
+   * Son devis en cases, partie par partie, ses intitulés tels qu'écrits et
+   * leurs largeurs en points ; `null` : pas un tableau (sa planche du
+   * 27 décembre 2026, « l'outil comprend que c'est un devis sous format
+   * tableau »).
+   */
+  tableau: Partial<Record<Partie, readonly ColonneLue[]>> | null;
 };
 
 export type ResultatAllure =
@@ -147,9 +155,12 @@ Champs attendus :
   "emplacement" : il n'y a qu'une case à remplir (« Votre logo ici », « Logo », « Ajouter votre logo », un cadre vide). "cadre" vaut null.
   "aucun" : pas de logo. Le nom de l'entreprise écrit en texte ordinaire n'est pas un logo. Le logo d'un logiciel ou d'un site qui fournit le modèle (« modèle fourni par… ») n'est pas celui de l'entreprise : "aucun".
 - fond_de_page (objet) : { "present": true|false, "cadre": [g,h,d,b]|null, "meme_dessin_que_logo": true|false|null }. "present" = true seulement s'il y a une IMAGE pâle (un dessin en filigrane) derrière le texte ou le tableau. Une simple couleur de page n'est pas une image de fond.
+- tableau (objet|null) : null si le document n'est pas un tableau en cases, avec des colonnes tracées. Sinon { "cases": [colonne]|null, "lignes": [colonne], "tva": [colonne]|null, "totaux": [colonne]|null }.
+  "cases" = les cases du haut (numéro, date, référence, code client), "lignes" = les colonnes du tableau des lignes, "tva" = le petit tableau de la TVA par taux s'il y en a un, "totaux" = les cases des totaux. Chacune de gauche à droite.
+  Chaque colonne : { "titre": string, "largeur": number }. "titre" = l'intitulé tel qu'écrit, jamais ce que la case contient. "largeur" = sa largeur en millièmes de la largeur de la page.
 Règles ABSOLUES :
 - Tu ne DEVINES jamais. Un champ que tu ne lis pas clairement vaut null.
-- Tu ne rends NI les lignes, NI les prix, NI le nom du client : seulement l'allure et les conditions.
+- Tu ne rends NI les lignes, NI les prix, NI le nom du client : seulement l'allure, les intitulés du tableau et les conditions.
 - "phrases" ne portent JAMAIS l'identité de l'entreprise (SIRET, RCS, capital, adresse, téléphone, e-mail) ni une mention de TVA. "moyens_paiement" ne porte JAMAIS d'IBAN, de BIC ni de numéro de compte.
 - Les couleurs sont en hexadécimal "#rrggbb". Les pourcentages et durées sont des nombres.`;
 
@@ -433,6 +444,7 @@ export function lireReponseAllure(texte: string): ResultatAllure {
       logo,
       fondDeLaPage,
       phrases,
+      tableau: tableauDeLaLecture(brut.tableau),
     },
   };
 }
@@ -531,6 +543,10 @@ export async function reprendreAllureLue(
   // Le bas de page qu'une photo d'avant le 27 décembre 2026 a rempli de sa
   // phrase : la poser aussi sur la page l'imprimerait deux fois.
   const sonBasDePage = posees.length ? (await getEntreprise(ctx))?.textePiedDocuments : null;
+  // **Son tableau devient la forme de son devis, en brouillon** : « Garder la
+  // forme Cause » la retire, « Valider » l'imprime. La facture en cases n'est
+  // pas dessinée : sa photo ne touche pas à la forme, et la réserve le dit.
+  const forme = document === "devis" && lue.tableau ? formeLue(lue.tableau, SITUATION_ORDINAIRE) : null;
   let phrasesPosees = 0;
   let phrasesDeTrop = 0;
   let fondEteint = false;
@@ -544,7 +560,7 @@ export async function reprendreAllureLue(
     phrasesDeTrop = avec.deTrop;
     const page = avecLeFondDeLaPhoto(avec.places, lue.fondDeLaPage);
     fondEteint = page.eteint;
-    return { ...r, allure, places: page.places };
+    return { ...r, allure, places: page.places, forme: forme ?? r.forme };
   });
   if (!changement) throw new Error("L'allure lue sur la photo n'a pas été rangée.");
 
@@ -562,6 +578,7 @@ export async function reprendreAllureLue(
   if (aDesConditions) repris.push("vos mentions");
   if (phrasesPosees > 0) repris.push(phrasesPosees > 1 ? "vos phrases" : "votre phrase");
   if (fondEteint) repris.push("la page sans fond");
+  if (forme) repris.push("votre tableau");
 
   // Les couleurs d'abord, dans l'ordre où la lecture dit le reste.
   const reserves = [
@@ -570,6 +587,7 @@ export async function reprendreAllureLue(
     ...(phrasesDeTrop > 0 ? [reserveDesPhrases("pagePleine", phrasesDeTrop)] : []),
     ...(posees.some((p) => p.deplacee) ? [deplacees(posees.filter((p) => p.deplacee).length)] : []),
     ...(document === "devis" ? lue.reservesDesMentions : []),
+    ...(document === "facture" && lue.tableau ? ["le tableau ne se reprend que sur le devis"] : []),
   ];
   // Une phrase, qui commence comme une phrase (la planche du 16 décembre) :
   // l'écran la met à la suite d'une autre.

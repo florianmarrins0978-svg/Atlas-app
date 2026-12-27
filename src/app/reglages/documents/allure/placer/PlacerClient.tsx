@@ -130,7 +130,8 @@ type Papier = {
   droite: Morceau;
   corps: Morceau;
   pied: Morceau;
-  enTete: { gauche: Bloc; droite: Bloc; trait: number };
+  /** `ensemble` : le devis en cases, dont « DEVIS » et le client descendent d'un même pas. */
+  enTete: { gauche: Bloc; droite: Bloc; trait: number; ensemble?: true };
   fond: string;
   /** Le logo des services à la personne que son devis porte : il suit les siens. */
   services: { url: string; largeur: number; hauteur: number } | null;
@@ -448,7 +449,8 @@ export default function PlacerClient({
     ? regleDeLEnTete(
         [...posees.map((l) => boite(l.posee)), ...(services ? [services] : []), ...boitesDuPapier.filter((b) => !estSousLesLignes(b))],
         pret.enTete.gauche,
-        pret.enTete.droite
+        pret.enTete.droite,
+        pret.enTete.ensemble === true
       )
     : null;
   const coupe = pret ? pret.enTete.trait - 3 : 0;

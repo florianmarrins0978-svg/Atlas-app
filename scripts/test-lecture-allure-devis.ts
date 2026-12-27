@@ -572,6 +572,46 @@ cas("un genre seul (« serif ») n'est PAS une police : null", () => {
   assert.equal(typographieDepuisNom(null), null);
 });
 
+// ─── Son devis en tableau (sa planche du 27 décembre 2026) ───────────────
+const avecTableau = (tableau: unknown) => {
+  const r = lireReponseAllure(JSON.stringify({ ...JSON.parse(BON), tableau }));
+  assert.ok(r.ok);
+  return r.allure.tableau;
+};
+
+cas("son tableau se lit partie par partie, ses intitulés tels qu'écrits, des millièmes aux points", () => {
+  const t = avecTableau({
+    cases: [{ titre: "N° devis", largeur: 150 }, { titre: "Date", largeur: 120 }],
+    lignes: [{ titre: "Réf", largeur: 100 }, { titre: "Désignation", largeur: 500 }, { titre: "Montant H", largeur: 160 }],
+    tva: null,
+    totaux: [{ titre: "NET A PAYER", largeur: 200 }],
+  });
+  assert.ok(t);
+  assert.deepEqual(t.lignes?.map((c) => c.titre), ["Réf", "Désignation", "Montant H"]);
+  assert.ok(Math.abs((t.lignes?.[1].largeur ?? 0) - (500 * 595.28) / 1000) < 1e-6, "la largeur n'est pas ramenée en points");
+  assert.equal(t.tva, undefined, "une case TVA absente s'invente");
+  assert.deepEqual(t.totaux?.map((c) => c.titre), ["NET A PAYER"]);
+});
+
+cas("une case lue à la place de son intitulé se jette : jamais un montant pour titre", () => {
+  const t = avecTableau({
+    lignes: [{ titre: "Désignation", largeur: 500 }, { titre: "1 250,00 €", largeur: 150 }, { titre: "Qté", largeur: 80 }, { titre: "", largeur: 80 }],
+  });
+  assert.deepEqual(t?.lignes?.map((c) => c.titre), ["Désignation", "Qté"]);
+});
+
+cas("pas de tableau, des lignes d'une seule colonne, des largeurs absurdes : rien n'est repris", () => {
+  assert.equal(avecTableau(null), null);
+  assert.equal(avecTableau(undefined), null);
+  assert.equal(avecTableau({ lignes: [{ titre: "Désignation", largeur: 900 }] }), null);
+  assert.equal(avecTableau({ lignes: [{ titre: "A", largeur: -5 }, { titre: "B", largeur: 4000 }, { titre: "C", largeur: "80" }] }), null);
+});
+
+cas("la consigne demande les intitulés du tableau, jamais ce que les cases contiennent", () => {
+  assert.match(SYSTEME, /tableau \(objet\|null\)/);
+  assert.match(SYSTEME, /jamais ce que la case contient/);
+});
+
 if (echecs > 0) {
   console.error(`\n❌ ${echecs} échec(s).`);
   process.exit(1);

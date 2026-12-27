@@ -29,6 +29,7 @@ import { lireObjet } from "../storage";
 import type { AttestationDocument, LogoDocument } from "../pdf/document-commun";
 import type { PlacesDuPapier } from "@/lib/places-du-papier";
 import type { DocumentHabille } from "@/lib/reglages-du-papier";
+import type { FormeEnCases } from "@/lib/tableau-en-cases";
 import { reglagesValides } from "./allures-documents";
 import { logger } from "../logger";
 import { exigerPreuveRecente } from "../preuve-recente";
@@ -527,8 +528,10 @@ export async function allureDesDocuments(
   places: PlacesDuPapier | null;
   autresLogos: { id: string; logo: LogoDocument | null }[];
   imageDuFond: LogoDocument | null;
+  /** Le devis en cases qu'il a validé (migration 0260) ; la facture n'en a pas. */
+  forme: FormeEnCases | null;
 }> {
-  const { allure, logos, places, fond } = await reglagesValides(tx, entrepriseId, document);
+  const { allure, logos, places, fond, forme } = await reglagesValides(tx, entrepriseId, document);
   // Ses logos en plus aussi : le document ne pose que ceux que les places
   // allument, et chacun illisible part sans lui, comme le sien.
   const sien = logos.find((l) => l.id === null);
@@ -544,6 +547,7 @@ export async function allureDesDocuments(
     // L'image propre du fond (migration 0227) : illisible, le fond part sans
     // elle, et le journal le dit, comme pour un logo.
     imageDuFond: await logoLu(fond?.cle ?? null, fond?.mime ?? null, "Image du fond de page"),
+    forme,
   };
 }
 

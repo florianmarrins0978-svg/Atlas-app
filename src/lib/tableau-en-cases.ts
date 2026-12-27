@@ -270,13 +270,32 @@ export function partieDeLAppli(partie: Partie): PartieReglee {
   };
 }
 
-/** Une colonne ajoutée à droite, prise sur la plus large ; `null` : plus de place. */
-function avecUneColonne(p: PartieReglee, colonne: Omit<Colonne, "largeur">, partie: Partie): PartieReglee | null {
+/**
+ * La largeur qu'une partie peut prendre sur la page : les lignes et les cases,
+ * d'un bord à l'autre ; la case TVA et les totaux, leur bande à deux, retirée
+ * ou non (la remettre ne doit pas faire déborder les totaux).
+ */
+function placeDeLaPartie(f: Pick<FormeEnCases, "tva" | "totaux">, partie: Partie): number {
+  if (partie === "tva") return LARGEUR_UTILE - ECART_DES_PARTIES - largeurDe(f.totaux);
+  if (partie === "totaux") return LARGEUR_UTILE - ECART_DES_PARTIES - largeurDe(f.tva);
+  return LARGEUR_UTILE;
+}
+
+/**
+ * Une colonne ajoutée à droite. La partie s'élargit pour elle tant que la page
+ * lui laisse de la place (`permise`) ; le reste se prend à la plus large. Les
+ * lignes, déjà d'un bord à l'autre, le prennent tout : une case ajoutée aux
+ * totaux n'écrase plus le total HT quand la bande a de la place.
+ * `null` : plus de place.
+ */
+function avecUneColonne(p: PartieReglee, colonne: Omit<Colonne, "largeur">, partie: Partie, permise: number): PartieReglee | null {
   if (p.colonnes.length === 0 || p.colonnes.length >= COLONNES_AU_PLUS[partie]) return null;
+  const libre = Math.max(0, Math.min(LARGEUR_AJOUTEE, permise - largeurDe(p)));
   const i = indexDeLaPlusLarge(p.colonnes);
-  const largeur = arrondi(Math.min(LARGEUR_AJOUTEE, p.colonnes[i].largeur - LARGEUR_MIN));
+  const prise = Math.max(0, Math.min(LARGEUR_AJOUTEE - libre, p.colonnes[i].largeur - LARGEUR_MIN));
+  const largeur = arrondi(libre + prise);
   if (largeur < LARGEUR_MIN) return null;
-  const colonnes = p.colonnes.map((c, j) => (j === i ? { ...c, largeur: arrondi(c.largeur - largeur) } : c));
+  const colonnes = p.colonnes.map((c, j) => (j === i ? { ...c, largeur: arrondi(c.largeur - prise) } : c));
   return { ...p, colonnes: [...colonnes, { ...colonne, largeur }] };
 }
 
@@ -293,12 +312,12 @@ function sansLaColonne(p: PartieReglee, i: number): PartieReglee {
  * pour l'ajouter, c'est la colonne vide la plus large qui le prend, puis la
  * plus large de toutes : ce qu'un devis doit porter passe avant une case vide.
  */
-function avecLesObligatoires(p: PartieReglee, partie: Partie, s: Pick<Situation, "sansTva">): PartieReglee {
+function avecLesObligatoires(p: PartieReglee, partie: Partie, s: Pick<Situation, "sansTva">, permise: number): PartieReglee {
   let r = p;
   for (const donnee of obligatoires(partie, s)) {
     if (r.colonnes.some((c) => c.donnee === donnee)) continue;
     const colonne = { titre: titreDeLAppli(partie, donnee)!, donnee };
-    const ajoutee = avecUneColonne(r, colonne, partie);
+    const ajoutee = avecUneColonne(r, colonne, partie, permise);
     if (ajoutee) {
       r = ajoutee;
       continue;
@@ -376,11 +395,35 @@ export function formeLue(lue: Partial<Record<Partie, readonly ColonneLue[]>>, s:
     totaux: partieLue("totaux") ?? partieDeLAppli("totaux"),
   });
   return {
-    cases: avecLesObligatoires(bornee.cases, "cases", s),
-    lignes: avecLesObligatoires(bornee.lignes, "lignes", s),
+    cases: avecLesObligatoires(bornee.cases, "cases", s, placeDeLaPartie(bornee, "cases")),
+    lignes: avecLesObligatoires(bornee.lignes, "lignes", s, placeDeLaPartie(bornee, "lignes")),
     tva: bornee.tva,
-    totaux: avecLesObligatoires(bornee.totaux, "totaux", s),
+    totaux: avecLesObligatoires(bornee.totaux, "totaux", s, placeDeLaPartie(bornee, "totaux")),
   };
+}
+
+/** Un intitulé n'est jamais un montant : une case lue à la place de son titre se jette. */
+const UN_MONTANT = /€|\d[\d\s.]*[,.]\d{2}\b/;
+
+/**
+ * Le tableau tel que la lecture d'une photo le rend : chaque partie de gauche
+ * à droite, ses intitulés et leurs largeurs en millièmes de la largeur de la
+ * page, ramenés en points pour `formeLue`. Ce qui n'est pas un intitulé se
+ * jette ; des lignes sans deux colonnes : ce n'est pas un tableau, `null`.
+ */
+export function tableauDeLaLecture(brut: unknown): Partial<Record<Partie, ColonneLue[]>> | null {
+  const o = objet(brut);
+  const lu: Partial<Record<Partie, ColonneLue[]>> = {};
+  for (const partie of PARTIES) {
+    const colonnes = (Array.isArray(o[partie]) ? o[partie] : []).flatMap((c: unknown): ColonneLue[] => {
+      const { titre, largeur } = objet(c);
+      if (typeof titre !== "string" || typeof largeur !== "number" || !Number.isFinite(largeur) || largeur <= 0 || largeur > 1000) return [];
+      const t = titre.trim();
+      return t && !UN_MONTANT.test(t) ? [{ titre: t.slice(0, 40), largeur: (largeur * LARGEUR_PAGE) / 1000 }] : [];
+    });
+    if (colonnes.length) lu[partie] = colonnes;
+  }
+  return (lu.lignes?.length ?? 0) >= 2 ? lu : null;
 }
 
 // ─── Ses gestes ──────────────────────────────────────────────────────────
@@ -448,7 +491,12 @@ export function retirerLaColonne(f: FormeEnCases, partie: Partie, i: number, s: 
 export function ajouterUneColonne(f: FormeEnCases, partie: Partie): Geste {
   const p = f[partie];
   const libre = DONNEES[partie].find((d) => !p.colonnes.some((c) => c.donnee === d.cle));
-  const ajoutee = avecUneColonne(p, libre ? { titre: libre.titre, donnee: libre.cle } : { titre: "Nouvelle", donnee: null }, partie);
+  const ajoutee = avecUneColonne(
+    p,
+    libre ? { titre: libre.titre, donnee: libre.cle } : { titre: "Nouvelle", donnee: null },
+    partie,
+    placeDeLaPartie(f, partie)
+  );
   return ajoutee ? { forme: avecLaPartie(f, partie, ajoutee) } : { refus: REFUS_PLUS_DE_PLACE };
 }
 
@@ -490,9 +538,9 @@ function sansLesDonnees(p: PartieReglee, interdites: readonly string[]): PartieR
 }
 
 /** Une donnée que la page doit montrer, posée devant `avant` s'il est là, sinon à droite. */
-function avecLaDonnee(p: PartieReglee, partie: Partie, donnee: string, avant: string): PartieReglee {
+function avecLaDonnee(p: PartieReglee, partie: Partie, donnee: string, avant: string, permise: number): PartieReglee {
   if (p.colonnes.some((c) => c.donnee === donnee)) return p;
-  const ajoutee = avecUneColonne(p, { titre: titreDeLAppli(partie, donnee)!, donnee }, partie);
+  const ajoutee = avecUneColonne(p, { titre: titreDeLAppli(partie, donnee)!, donnee }, partie, permise);
   if (!ajoutee) return p;
   const neuve = ajoutee.colonnes[ajoutee.colonnes.length - 1];
   const autres = ajoutee.colonnes.slice(0, -1);
@@ -521,21 +569,23 @@ function avecLaDonnee(p: PartieReglee, partie: Partie, donnee: string, avant: st
 export function tableauImprime(f: FormeEnCases, s: Situation): TableauImprime {
   const lignesInterdites = s.franchise ? ["tva", "ttc"] : [];
   const totauxInterdits = s.sansTva ? ["tva"] : [];
+  const toute = placeDeLaPartie(f, "lignes");
   let lignes = sansLesDonnees(f.lignes, lignesInterdites);
-  if (s.remise) lignes = avecLaDonnee(lignes, "lignes", "remise", "montant");
-  lignes = avecLesObligatoires(lignes, "lignes", s);
+  if (s.remise) lignes = avecLaDonnee(lignes, "lignes", "remise", "montant", toute);
+  lignes = avecLesObligatoires(lignes, "lignes", s, toute);
 
+  const bande = placeDeLaPartie(f, "totaux");
   let totaux = sansLesDonnees(f.totaux, totauxInterdits);
-  if (s.remise) totaux = avecLaDonnee(totaux, "totaux", "remise", "ht");
-  if (s.mainDoeuvre) totaux = avecLaDonnee(totaux, "totaux", "mo", "tva");
-  totaux = avecLesObligatoires(totaux, "totaux", s);
+  if (s.remise) totaux = avecLaDonnee(totaux, "totaux", "remise", "ht", bande);
+  if (s.mainDoeuvre) totaux = avecLaDonnee(totaux, "totaux", "mo", "tva", bande);
+  totaux = avecLesObligatoires(totaux, "totaux", s, bande);
   if (s.sansTva) {
     totaux = {
       ...totaux,
       colonnes: totaux.colonnes.map((c) => (c.donnee === "ttc" && /\bttc\b/.test(normaliserPourRecherche(c.titre)) ? { ...c, titre: LIBELLE_TOTAL_A_PAYER } : c)),
     };
   }
-  const cases = avecLesObligatoires(f.cases, "cases", s);
+  const cases = avecLesObligatoires(f.cases, "cases", s, placeDeLaPartie(f, "cases"));
   const place = (p: PartieReglee, x: number): PartieImprimee => ({ x: arrondi(x), largeur: arrondi(largeurDe(p)), hauteur: p.hauteur, colonnes: p.colonnes });
   const avecTva = !f.tva.retiree && !s.sansTva;
   return {
@@ -544,6 +594,23 @@ export function tableauImprime(f: FormeEnCases, s: Situation): TableauImprime {
     tva: avecTva ? place(f.tva, MARGE_PAGE) : null,
     totaux: place(totaux, LARGEUR_PAGE - MARGE_PAGE - largeurDe(totaux)),
   };
+}
+
+export type Alignement = "gauche" | "centre" | "droite";
+const A_DROITE = ["quantite", "pu", "montant", "ttc", "base"];
+const AU_CENTRE = ["unite", "tva", "taux", "remise"];
+
+/**
+ * Où une donnée s'écrit dans sa case, comme sur la planche : les cases du haut
+ * et les totaux au centre ; dans les lignes et la case TVA, les montants et la
+ * quantité à droite, l'unité, le taux et la remise au centre, le reste à
+ * gauche, une colonne qui ne montre rien comprise.
+ */
+export function alignementDeLaDonnee(partie: Partie, donnee: string | null): Alignement {
+  if (partie === "cases" || partie === "totaux") return "centre";
+  if (donnee !== null && A_DROITE.includes(donnee)) return "droite";
+  if (donnee !== null && AU_CENTRE.includes(donnee)) return "centre";
+  return "gauche";
 }
 
 /** Les bords gauches de chaque colonne, puis le bord droit de la dernière. */

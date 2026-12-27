@@ -3,13 +3,20 @@ import { eq } from "drizzle-orm";
 import { pool } from "../src/server/db/client";
 import { entreprises, lignesDevis } from "../src/server/db/schema";
 import { withEntreprise } from "../src/server/db/with-entreprise";
-import { creerEntreprise } from "../src/server/repositories/entreprises";
+import { allureDesDocuments, creerEntreprise } from "../src/server/repositories/entreprises";
 import { creerChantier } from "../src/server/repositories/chantiers";
 import { creerClient } from "../src/server/repositories/clients";
 import { ajouterMateriel } from "../src/server/repositories/materiel";
 import { ajouterPrixAchat, creerSociete, prixAchatCandidats, reglerMarge } from "../src/server/repositories/fournisseurs-partenaires";
 import { ajouterLignePrix, delierLeForfait, lierEnForfait, listerLignesPrix, modifierLignePrix } from "../src/server/repositories/lignes-prix";
-import { getOuCreerDevisBrouillon } from "../src/server/repositories/devis";
+import {
+  envoyerDevis,
+  genererDevisSansPrix,
+  genererPdfPourApercu,
+  getOuCreerDevisBrouillon,
+  papierPourPlacerLeLogo,
+} from "../src/server/repositories/devis";
+import { emettreFacture, genererPdfFacturePourApercu, terminerChantier } from "../src/server/repositories/factures";
 import { appliquerPropositionPrix } from "../src/server/chiffrage/appliquer-proposition";
 import { achatQuiChiffreLAjout } from "../src/server/chiffrage/ajouts-dictes";
 import { reglerUnDocument, reprendreLeDevis, sesAllures, sesReglages, validerLesAllures } from "../src/server/repositories/allures-documents";
@@ -17,6 +24,7 @@ import { ceQueLAchatLaisse } from "../src/lib/prix-achat";
 import { basculerLaTva, formeLue, SITUATION_ORDINAIRE, type FormeEnCases } from "../src/lib/tableau-en-cases";
 import { fermerLimiteur } from "../src/server/rate-limit";
 import { nettoyerBase, prouverIdentite } from "./_test-db";
+import { serre, texteDuPdf } from "./_simulation-du-dossier";
 
 /**
  * LE TABLEAU EN CASES, EN BASE, sous `atlas_app` (sa planche du 27 décembre
@@ -110,6 +118,21 @@ async function main() {
     assert.deepEqual((await sesReglages(ctx, "devis")).forme, FORME());
   });
 
+  await essai("une facture sans réglage à elle ne prend pas la forme validée du devis : ni l'écran, ni le papier, ni « la même chose »", async () => {
+    const ctx = await monter("Facture sans ligne");
+    await regler(ctx, FORME());
+    await validerLesAllures(ctx);
+    assert.equal((await sesReglages(ctx, "facture")).forme, null, "l'écran de la facture montre la forme du devis");
+    assert.equal((await sesAllures(ctx)).reglages.facture.forme, null, "« Mon papier » montre la forme du devis à la facture");
+    const papier = await withEntreprise(ctx.utilisateurId, ctx.entrepriseId, (tx) => allureDesDocuments(tx, ctx.entrepriseId, "facture"));
+    assert.equal(papier.forme, null, "le papier de la facture reçoit la forme du devis");
+    const r = await reprendreLeDevis(ctx);
+    assert.equal(r.allures.reglages.facture.forme, null, "« la même chose pour la facture » lui donne la forme");
+    await validerLesAllures(ctx);
+    assert.equal((await sesReglages(ctx, "facture")).forme, null, "validée, la facture garde la forme du devis");
+    assert.deepEqual(await docForme(ctx), FORME(), "la forme du devis s'est perdue");
+  });
+
   await essai("« Garder la forme Cause » après un tableau validé : la colonne revient à vide", async () => {
     const ctx = await monter("Retour");
     await regler(ctx, FORME());
@@ -123,6 +146,43 @@ async function main() {
   // `entreprises` n'a pas de RLS : chaque requête du dépôt y nomme
   // l'entreprise en toutes lettres (`allures-documents.ts`, la fuite du logo du
   // 29 août 2026). C'est ce chemin qui s'éprouve ici.
+  await essai("validée, la forme part sur ses devis, référence comprise ; ni avant « Valider », ni sur la feuille de chantier, la facture ou une autre entreprise", async () => {
+    const ctx = await monter("Papier en cases");
+    const client = await creerClient(ctx, { nom: "Valois", civilite: "mme", email: "v@exemple.fr" });
+    const chantier = await creerChantier(ctx, { nom: "Haie", adresseChantier: "5 rue des Lilas", clientId: client.id });
+    await ajouterLignePrix(ctx, chantier.id, "Taille de haie", "300.00");
+    const devis = await getOuCreerDevisBrouillon(ctx, chantier.id);
+    await withEntreprise(ctx.utilisateurId, ctx.entrepriseId, (tx) =>
+      tx.update(lignesDevis).set({ reference: "HAI40" }).where(eq(lignesDevis.devisId, devis.id))
+    );
+    const page = async () => serre(await texteDuPdf(await genererPdfPourApercu(ctx, devis.id)));
+    // « NET A PAYER » et « Px unitaire » sont ses intitulés lus : la forme Cause ne les écrit jamais.
+    assert.doesNotMatch(await page(), /NETAPAYER|Pxunitaire/, "un devis sans forme réglée sort en cases");
+    await regler(ctx, FORME());
+    assert.doesNotMatch(await page(), /NETAPAYER/, "la forme s'imprime avant « Valider »");
+    const aPlacer = await papierPourPlacerLeLogo(ctx);
+    assert.equal(aPlacer?.enTete.ensemble, true, "« Placer mon logo » ne montre pas la forme qu'il règle");
+    assert.match(serre(await texteDuPdf(aPlacer.pdf)), /NETAPAYER/);
+    await validerLesAllures(ctx);
+    const enCases = await page();
+    assert.match(enCases, /NETAPAYER/, "la forme validée ne part pas sur l'aperçu");
+    assert.match(enCases, /Pxunitaire/);
+    assert.match(enCases, /HAI40/, "la référence de la ligne ne s'imprime pas");
+    assert.match(enCases, /300,00€/);
+    assert.doesNotMatch(serre(await texteDuPdf((await genererDevisSansPrix(ctx, chantier.id))!)), /NETAPAYER|Pxunitaire/, "la feuille de chantier prend la forme");
+    const autre = await monter("Une autre");
+    const sonClient = await creerClient(autre, { nom: "Morel", civilite: "mr", email: "m@exemple.fr" });
+    const sonChantier = await creerChantier(autre, { nom: "Gazon", adresseChantier: "2 rue Haute", clientId: sonClient.id });
+    await ajouterLignePrix(autre, sonChantier.id, "Tonte", "80.00");
+    const sonDevis = await getOuCreerDevisBrouillon(autre, sonChantier.id);
+    assert.doesNotMatch(serre(await texteDuPdf(await genererPdfPourApercu(autre, sonDevis.id))), /NETAPAYER/, "une autre entreprise prend sa forme");
+    await envoyerDevis(ctx, devis.id);
+    const MAINTENANT = new Date("2026-12-27T09:00:00Z");
+    const facture = await terminerChantier(ctx, chantier.id, MAINTENANT);
+    await emettreFacture(ctx, facture.id, MAINTENANT);
+    assert.doesNotMatch(serre(await texteDuPdf(await genererPdfFacturePourApercu(ctx, facture.id))), /NETAPAYER|Pxunitaire/, "la facture prend la forme du devis");
+  });
+
   await essai("une autre entreprise ne voit ni ne change sa forme, par les chemins de ses écrans", async () => {
     const a = await monter("A");
     const b = await monter("B");

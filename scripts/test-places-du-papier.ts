@@ -309,6 +309,29 @@ cas("posé en haut à droite, il pousse les références et laisse le nom en hau
   proche(r.dD, t.t + t.h + ECART_EN_TETE - MARGE_PAGE, "décalage des références");
 });
 
+cas("en une bande (le devis en cases) : le logo qui touche le client descend aussi « DEVIS », d'autant", () => {
+  const t = { x: LARGEUR_PAGE - MARGE_PAGE - 136, t: MARGE_PAGE, w: 136, h: 34, a: 0 };
+  const seul = regleDeLEnTete([boite(t)], GAUCHE, DROITE_);
+  const bande = regleDeLEnTete([boite(t)], GAUCHE, DROITE_, true);
+  assert.equal(seul.dG, 0, "sans la bande, le nom reste en haut : le cas témoin a changé");
+  proche(bande.dG, seul.dD, "le bloc de gauche descend comme celui de droite");
+  proche(bande.dD, seul.dD, "le bloc de droite ne descend pas plus");
+  proche(bande.bas, Math.max(GAUCHE.t1, DROITE_.t1) + seul.dD, "le corps suit la bande");
+});
+
+cas("en une bande, un second logo que la bande descendue touche la descend encore ; sans logo, rien ne bouge", () => {
+  const haut = { x: LARGEUR_PAGE - MARGE_PAGE - 136, t: MARGE_PAGE, w: 136, h: 34, a: 0 };
+  const d1 = haut.t + haut.h + ECART_EN_TETE - MARGE_PAGE;
+  // Sous le premier, à gauche seulement : il ne touche le nom qu'une fois la bande descendue.
+  const second = { x: MARGE_PAGE, t: GAUCHE.t1 + d1 - 4, w: 40, h: 30, a: 0 };
+  assert.equal(regleDeLEnTete([boite(second)], GAUCHE, DROITE_).dG, 0, "le second touche déjà le nom en haut : le cas ne prouve rien");
+  const r = regleDeLEnTete([boite(haut), boite(second)], GAUCHE, DROITE_, true);
+  proche(r.dG, second.t + second.h + ECART_EN_TETE - MARGE_PAGE, "la bande passe sous le second");
+  assert.equal(r.dD, r.dG);
+  const rien = regleDeLEnTete([], GAUCHE, DROITE_, true);
+  assert.deepEqual([rien.dG, rien.dD], [0, 0]);
+});
+
 cas("posé entre les deux sans les toucher, il ne pousse rien, mais le trait passe sous lui", () => {
   const t = { x: 290, t: MARGE_PAGE, w: 60, h: 150, a: 0 };
   const r = regleDeLEnTete([boite(t)], GAUCHE, DROITE_);
