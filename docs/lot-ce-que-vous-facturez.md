@@ -71,7 +71,7 @@ Recomptées le 27 décembre 2026, après la fusion de `main` et les corrections 
 
 | Liste | Commande qui l'a tirée du code | Nombre |
 |---|---|---|
-| fichiers du lot | `git diff --name-only $(git merge-base origin/main HEAD) HEAD \| wc -l`, après la fusion de `main` | 75 |
+| fichiers du lot | `git diff --name-only $(git merge-base origin/main HEAD) HEAD \| wc -l`, après la fusion de `main` | 76 |
 | appelants de `mentionDeLaFacture` dans `src/` | `grep -rn "mentionDeLaFacture(" src \| grep -v "export function"` | 1 (`facture-pdf.ts:89`) |
 | appelants de `mentionsDeTva` dans `src/` | `grep -rn "mentionsDeTva(" src \| grep -v "export function"` | 2 (`mentionDeLaFacture`, l'avoir `avoir-pdf.ts:140`) |
 | appelants de `phraseDuRetard` | `grep -rn "phraseDuRetard(" src \| grep -v "export function"` | 2 (la facture, le rappel du devis `conditions-documents.ts:266`) |
