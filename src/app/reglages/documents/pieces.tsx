@@ -19,6 +19,7 @@ import {
   type TailleImage,
 } from "@/lib/places-du-papier";
 import type { DocumentHabille } from "@/lib/reglages-du-papier";
+import type { FormeEnCases, PartieReglee } from "@/lib/tableau-en-cases";
 import { teintesDuTon, type Ton } from "@/components/atlas/reglages/PlageTon";
 import Picto from "@/components/atlas/reglages/Picto";
 import { TexteDessine, useTextesALEcran } from "./texte-encadre";
@@ -291,6 +292,7 @@ export function Feuille({
   fond: fondCle,
   nom,
   numero,
+  forme = null,
 }: {
   /** Le devis ou la facture : son titre. */
   document: DocumentHabille;
@@ -304,6 +306,8 @@ export function Feuille({
   nom: string;
   /** Le numéro d'exemple, au format qu'il a choisi. */
   numero: string;
+  /** Son devis en cases (sa planche du 27 décembre 2026), ou `null` : la forme Cause. */
+  forme?: FormeEnCases | null;
 }) {
   const { encre, encreDouce } = encreSurFond(allure.fond);
   const typo = typographieDe(allure.typographie);
@@ -440,44 +444,50 @@ export function Feuille({
           <TexteDessine style={x.style} ecrit={x.ecrit} />
         </div>
       ))}
-      <p className="text-[19px] leading-[1.15]">{nom || "Votre entreprise"}</p>
-      {/* Les coordonnées et le numéro s'écrivent à l'encre, comme sur le papier
-          (`teintesDe` : `coordonnees` et `etiquette` valent l'encre depuis le
-          17 septembre 2026, §378) : en encre douce, la miniature annonçait un
-          gris que le devis n'a pas (§728). L'encre douce reste aux filets. */}
-      <p className="mt-[3px] text-[13px]" style={{ color: encre }}>
-        Adresse, SIRET, téléphone
-      </p>
-      <div className="mb-[9px] mt-2.5 h-[1.5px]" style={{ backgroundColor: encre }} />
-      <p className="flex items-baseline justify-between gap-3">
-        <span className="text-[15px] tracking-[0.2em]">{document === "facture" ? "FACTURE" : "DEVIS"}</span>
-        <span className="text-[13px]" style={{ color: encre, fontVariantNumeric: "tabular-nums" }}>
-          n° {numero}
-        </span>
-      </p>
-      <p className="mb-1 mt-[9px] text-[13px] font-bold tracking-[0.1em]" style={{ color: allure.accent }}>
-        CLIENT et LIEU DES TRAVAUX
-      </p>
-      {["Taille de haie", "Évacuation des déchets"].map((l) => (
-        <div
-          key={l}
-          className="flex items-center justify-between py-1 text-[13.5px]"
-          style={{ boxShadow: `inset 0 -1px 0 ${voile(encreDouce, 0.45)}` }}
-        >
-          <span>{l}</span>
-          {/* Un trait, pas un montant : l'aperçu ne porte aucun prix. Il tient
-              la place d'un montant, que le papier écrit à l'encre. */}
-          <span aria-hidden className="block h-[2px] w-[14px]" style={{ backgroundColor: encre }} />
-        </div>
-      ))}
-      {/* **Le total reste à l'ENCRE, et c'est ce que le PDF fait.** Il a été
-          dessiné en accent sur la planche du 7 septembre 2026, à tort : la
-          fabrique (`document-commun.ts`) ne colore que les intitulés de parties
-          et la remise. Un aperçu qui colore ce que le document ne colore pas
-          est un aperçu qui ment. */}
-      <p className="mt-2 text-right text-[14px]" style={{ color: encre }}>
-        Total TTC
-      </p>
+      {forme ? (
+        <TableauEnMiniature forme={forme} encre={encre} nom={nom} />
+      ) : (
+        <>
+          <p className="text-[19px] leading-[1.15]">{nom || "Votre entreprise"}</p>
+          {/* Les coordonnées et le numéro s'écrivent à l'encre, comme sur le papier
+              (`teintesDe` : `coordonnees` et `etiquette` valent l'encre depuis le
+              17 septembre 2026, §378) : en encre douce, la miniature annonçait un
+              gris que le devis n'a pas (§728). L'encre douce reste aux filets. */}
+          <p className="mt-[3px] text-[13px]" style={{ color: encre }}>
+            Adresse, SIRET, téléphone
+          </p>
+          <div className="mb-[9px] mt-2.5 h-[1.5px]" style={{ backgroundColor: encre }} />
+          <p className="flex items-baseline justify-between gap-3">
+            <span className="text-[15px] tracking-[0.2em]">{document === "facture" ? "FACTURE" : "DEVIS"}</span>
+            <span className="text-[13px]" style={{ color: encre, fontVariantNumeric: "tabular-nums" }}>
+              n° {numero}
+            </span>
+          </p>
+          <p className="mb-1 mt-[9px] text-[13px] font-bold tracking-[0.1em]" style={{ color: allure.accent }}>
+            CLIENT et LIEU DES TRAVAUX
+          </p>
+          {["Taille de haie", "Évacuation des déchets"].map((l) => (
+            <div
+              key={l}
+              className="flex items-center justify-between py-1 text-[13.5px]"
+              style={{ boxShadow: `inset 0 -1px 0 ${voile(encreDouce, 0.45)}` }}
+            >
+              <span>{l}</span>
+              {/* Un trait, pas un montant : l'aperçu ne porte aucun prix. Il tient
+                  la place d'un montant, que le papier écrit à l'encre. */}
+              <span aria-hidden className="block h-[2px] w-[14px]" style={{ backgroundColor: encre }} />
+            </div>
+          ))}
+          {/* **Le total reste à l'ENCRE, et c'est ce que le PDF fait.** Il a été
+              dessiné en accent sur la planche du 7 septembre 2026, à tort : la
+              fabrique (`document-commun.ts`) ne colore que les intitulés de parties
+              et la remise. Un aperçu qui colore ce que le document ne colore pas
+              est un aperçu qui ment. */}
+          <p className="mt-2 text-right text-[14px]" style={{ color: encre }}>
+            Total TTC
+          </p>
+        </>
+      )}
       {/* Ses textes sous les lignes : à la même part de la largeur que sur le
           papier, centrés s'il les a centrés. */}
       {echelle !== null &&
@@ -557,4 +567,60 @@ function apercuDUnAutre(
     },
     dessous: haut + hauteur + 6 - BORD_FEUILLE - (sienVisible ? premier.hauteur : 0),
   };
+}
+
+/**
+ * Son devis en cases, en petit (sa planche du 27 décembre 2026) : la bande
+ * « DEVIS » et le client, ses cases, ses lignes, la case TVA et les totaux,
+ * chaque intitulé à la largeur qu'il lui a donnée, et ses coordonnées au pied,
+ * comme le PDF (`document-commun.ts`). Aucun chiffre, comme le reste de la
+ * miniature : un trait tient la place d'un montant.
+ */
+function TableauEnMiniature({ forme, encre, nom }: { forme: FormeEnCases; encre: string; nom: string }) {
+  const largeurDe = (p: PartieReglee) => p.colonnes.reduce((s, c) => s + c.largeur, 0);
+  const largeurDesLignes = largeurDe(forme.lignes);
+  const bande = (partie: PartieReglee, repere: string, rangees: readonly (readonly string[])[]) => (
+    <div
+      data-atlas={repere}
+      className="text-[7.5px] leading-[1.15]"
+      style={{ width: `${Math.min(1, largeurDe(partie) / largeurDesLignes) * 100}%`, border: `1px solid ${encre}` }}
+    >
+      {[partie.colonnes.map((c) => c.titre), ...rangees].map((rangee, r) => (
+        <div key={r} className="flex" style={{ borderTop: r > 0 ? `1px solid ${voile(encre, 0.35)}` : undefined, fontWeight: r === 0 ? 700 : 400 }}>
+          {partie.colonnes.map((c, i) => (
+            <span
+              key={i}
+              className="overflow-hidden px-[2px] py-[2px] text-center"
+              style={{ width: `${(c.largeur / largeurDe(partie)) * 100}%`, borderLeft: i > 0 ? `1px solid ${encre}` : undefined, overflowWrap: "anywhere" }}
+            >
+              {rangee[i]}
+            </span>
+          ))}
+        </div>
+      ))}
+    </div>
+  );
+  const traits = (p: PartieReglee) => p.colonnes.map((c) => (c.donnee ? "–" : ""));
+  const laLigne = (designation: string) => forme.lignes.colonnes.map((c) => (c.donnee === "designation" ? designation : c.donnee ? "–" : ""));
+  return (
+    <div data-atlas="allure-feuille-tableau">
+      <p className="flex items-start justify-between gap-3">
+        <span className="text-[17px] font-bold">DEVIS</span>
+        <span className="text-right text-[11px] leading-[1.25]" style={{ color: encre }}>
+          <b>Le client</b>
+          <br />
+          Son adresse
+        </span>
+      </p>
+      <div className="mt-2">{bande(forme.cases, "allure-feuille-cases", [forme.cases.colonnes.map(() => "")])}</div>
+      <div className="mt-2">{bande(forme.lignes, "allure-feuille-lignes", [laLigne("Taille de haie"), laLigne("Évacuation des déchets")])}</div>
+      <div className="mt-2 flex items-start justify-between gap-2">
+        {forme.tva.retiree ? <span /> : bande(forme.tva, "allure-feuille-tva", [traits(forme.tva)])}
+        {bande(forme.totaux, "allure-feuille-totaux", [traits(forme.totaux)])}
+      </div>
+      <p className="mt-2.5 text-center text-[9px] font-bold" style={{ color: encre }}>
+        {nom || "Votre entreprise"}, adresse, SIRET, téléphone
+      </p>
+    </div>
+  );
 }

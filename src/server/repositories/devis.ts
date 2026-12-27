@@ -6,7 +6,8 @@ import { caseParDefaut, laCaseExiste } from "@/lib/services-a-la-personne";
 import { and, asc, desc, eq, isNull, sql } from "drizzle-orm";
 import { jourIso, moisDuPatron } from "@/lib/jour";
 import { withEntreprise } from "../db/with-entreprise";
-import { allureDesDocuments, attestationLue, formatNumeroDe, reconfirmerLeSiret } from "./entreprises";
+import { allureDesDocuments, attestationLue, formatNumeroDe, habillageDesReglages, reconfirmerLeSiret } from "./entreprises";
+import { reglagesARegler } from "./allures-documents";
 import { conditionsDepuisEntreprise } from "@/lib/conditions-documents";
 import { totauxAvecReduction, pourcentValide, tauxTvaValide } from "@/lib/reduction-devis";
 import { mainDoeuvreDesLignes } from "@/lib/main-doeuvre-devis";
@@ -28,7 +29,7 @@ import { AUCUNE_PROMESSE, type PromesseDuDevis } from "@/lib/acomptes-facture";
 import type { Ctx } from "./context";
 import { composerDevisPdf, genererPdfDevis, type DevisPdfData, type OptionsDevisPdf } from "../pdf/devis-pdf";
 import { basculerSaut, cleDeSaut, sansEspacesDevant, unEspaceDePlus } from "@/lib/sauts-de-page";
-import { PIED_DOCUMENT } from "../pdf/document-commun";
+import { PIED_DOCUMENT, type TraceDocument } from "../pdf/document-commun";
 import { composerLePapierAPlacer, type PapierAPlacer } from "./papier-a-placer";
 import { enregistrerObjet } from "../storage";
 import { ecrireNumero, numeroDuDevisSurLePapier, repartChaqueAnnee } from "@/lib/numero-documents";
@@ -977,15 +978,43 @@ async function composerCeDevis(
  */
 export async function papierPourPlacerLeLogo(ctx: Ctx): Promise<PapierAPlacer | null> {
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
-    const [d] = await tx
-      .select()
-      .from(devis)
-      .orderBy(desc(sql`${devis.statut} = 'envoye'`), sql`${devis.envoyeLe} desc nulls last`, desc(devis.createdAt))
-      .limit(1);
+    const d = await sonDevisDeReglage(tx);
     if (!d) return null;
     return composerLePapierAPlacer(tx, ctx.entrepriseId, "devis", await habillageDuDevis(tx, ctx.entrepriseId, d), (h) =>
       composerCeDevis(tx, ctx.entrepriseId, d, h)
     );
+  });
+}
+
+/** Le devis sur lequel il règle son papier : son dernier envoyé, sinon son dernier brouillon. */
+async function sonDevisDeReglage(tx: DbOrTx) {
+  const [d] = await tx
+    .select()
+    .from(devis)
+    .orderBy(desc(sql`${devis.statut} = 'envoye'`), sql`${devis.envoyeLe} desc nulls last`, desc(devis.createdAt))
+    .limit(1);
+  return d ?? null;
+}
+
+/**
+ * LA PAGE DE « VOTRE TABLEAU » (sa planche du 27 décembre 2026) : son vrai
+ * devis, le même que « Placer mon logo », habillé de TOUT ce qu'il règle,
+ * brouillon compris : ses logos, ses phrases, sa forme. Et la place de chaque
+ * partie du tableau sur la première page, pour que l'écran entoure celle
+ * qu'il règle. **Rien ne s'écrit.**
+ */
+export async function papierDuTableau(
+  ctx: Ctx
+): Promise<{ pdf: Uint8Array; parties: NonNullable<TraceDocument["parties"]> } | null> {
+  return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
+    const d = await sonDevisDeReglage(tx);
+    if (!d) return null;
+    const habillage = {
+      ...(await habillageDuDevis(tx, ctx.entrepriseId, d)),
+      ...(await habillageDesReglages(await reglagesARegler(tx, ctx.entrepriseId, "devis"))),
+    };
+    const { pdf, trace } = await composerCeDevis(tx, ctx.entrepriseId, d, habillage);
+    return { pdf, parties: (trace.parties ?? []).filter((p) => p.page === 1) };
   });
 }
 

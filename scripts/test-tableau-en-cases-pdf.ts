@@ -8,8 +8,8 @@ import {
   ajouterUneColonne,
   basculerLaTva,
   formeLue,
+  formeDeLAppli,
   montrerLaDonnee,
-  partieDeLAppli,
   SITUATION_ORDINAIRE,
   type FormeEnCases,
   type Partie,
@@ -40,12 +40,7 @@ const LARGEUR = 595.28;
 const MARGE = 31.2;
 const DROITE = LARGEUR - MARGE;
 
-const FORME_DE_L_APPLI: FormeEnCases = {
-  cases: partieDeLAppli("cases"),
-  lignes: partieDeLAppli("lignes"),
-  tva: { ...partieDeLAppli("tva"), retiree: false },
-  totaux: partieDeLAppli("totaux"),
-};
+const FORME_DE_L_APPLI = formeDeLAppli();
 
 /** Sa forme lue sur un devis de fournisseur inventé : « Réf » en tête, ses intitulés à lui. */
 const FORME_LUE = formeLue(

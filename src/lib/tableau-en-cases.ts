@@ -271,6 +271,18 @@ export function partieDeLAppli(partie: Partie): PartieReglee {
 }
 
 /**
+ * Le tableau de l'appli, tout prêt (sa demande du 27 décembre 2026 : « que
+ * nous on ait un tableau déjà prêt ») : ce qu'il règle quand il n'a pas de
+ * devis en cases à reprendre.
+ */
+export const formeDeLAppli = (): FormeEnCases => ({
+  cases: partieDeLAppli("cases"),
+  lignes: partieDeLAppli("lignes"),
+  tva: { ...partieDeLAppli("tva"), retiree: false },
+  totaux: partieDeLAppli("totaux"),
+});
+
+/**
  * La largeur qu'une partie peut prendre sur la page : les lignes et les cases,
  * d'un bord à l'autre ; la case TVA et les totaux, leur bande à deux, retirée
  * ou non (la remettre ne doit pas faire déborder les totaux).

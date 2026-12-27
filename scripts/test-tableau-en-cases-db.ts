@@ -14,6 +14,7 @@ import {
   genererDevisSansPrix,
   genererPdfPourApercu,
   getOuCreerDevisBrouillon,
+  papierDuTableau,
   papierPourPlacerLeLogo,
 } from "../src/server/repositories/devis";
 import { emettreFacture, genererPdfFacturePourApercu, terminerChantier } from "../src/server/repositories/factures";
@@ -181,6 +182,57 @@ async function main() {
     const facture = await terminerChantier(ctx, chantier.id, MAINTENANT);
     await emettreFacture(ctx, facture.id, MAINTENANT);
     assert.doesNotMatch(serre(await texteDuPdf(await genererPdfFacturePourApercu(ctx, facture.id))), /NETAPAYER|Pxunitaire/, "la facture prend la forme du devis");
+  });
+
+  await essai("« Votre tableau » montre le brouillon sans l'imprimer : sans devis rien, la forme Cause sans cadre, une autre entreprise sans rien de lui", async () => {
+    const ctx = await monter("Papier du tableau");
+    assert.equal(await papierDuTableau(ctx), null, "sans devis, une page d'exemple s'est montrée");
+    const client = await creerClient(ctx, { nom: "Valois", civilite: "mme", email: "v@exemple.fr" });
+    const chantier = await creerChantier(ctx, { nom: "Haie", adresseChantier: "5 rue des Lilas", clientId: client.id });
+    await ajouterLignePrix(ctx, chantier.id, "Taille de haie", "300.00");
+    const devis = await getOuCreerDevisBrouillon(ctx, chantier.id);
+    const apercu = async () => serre(await texteDuPdf(await genererPdfPourApercu(ctx, devis.id)));
+    const montre = async (c: Ctx) => {
+      const p = await papierDuTableau(c);
+      assert.ok(p, "la page de « Votre tableau » ne s'ouvre pas");
+      return { texte: serre(await texteDuPdf(p.pdf)), parties: p.parties.map((x) => x.partie) };
+    };
+
+    let vu = await montre(ctx);
+    assert.deepEqual(vu.parties, [], "la forme Cause porte des cadres");
+    await regler(ctx, FORME());
+    vu = await montre(ctx);
+    // Son devis lu n'a pas de case TVA : la forme la retire (`formeLue`).
+    assert.deepEqual([...new Set(vu.parties)], ["cases", "lignes", "totaux"]);
+    assert.match(vu.texte, /NETAPAYER/, "le brouillon ne se montre pas");
+    assert.doesNotMatch(await apercu(), /NETAPAYER/, "le brouillon s'imprime avant « Valider »");
+
+    await validerLesAllures(ctx);
+    await regler(ctx, null);
+    vu = await montre(ctx);
+    assert.deepEqual(vu.parties, [], "la forme Cause en brouillon montre encore le tableau validé");
+    assert.match(await apercu(), /NETAPAYER/, "la forme Cause s'imprime avant « Valider »");
+
+    const autre = await monter("Autre papier");
+    const sonClient = await creerClient(autre, { nom: "Morel", civilite: "mr", email: "m@exemple.fr" });
+    const sonChantier = await creerChantier(autre, { nom: "Gazon", adresseChantier: "2 rue Haute", clientId: sonClient.id });
+    await ajouterLignePrix(autre, sonChantier.id, "Tonte", "80.00");
+    await getOuCreerDevisBrouillon(autre, sonChantier.id);
+    const chezLui = await montre(autre);
+    assert.deepEqual(chezLui.parties, []);
+    assert.doesNotMatch(chezLui.texte, /NETAPAYER|Valois/);
+
+    // Un long devis : ses totaux passent en page 2, que l'écran ne montre pas.
+    // Il n'entoure que ce qui est sur la page qu'il voit.
+    const long = await monter("Long papier");
+    const roy = await creerClient(long, { nom: "Roy", civilite: "mr", email: "r@exemple.fr" });
+    const c = await creerChantier(long, { nom: "Clôture", adresseChantier: "9 rue Basse", clientId: roy.id });
+    for (let n = 1; n <= 60; n++) await ajouterLignePrix(long, c.id, `Poteau numéro ${n}`, "12.00");
+    await getOuCreerDevisBrouillon(long, c.id);
+    await regler(long, FORME());
+    const sur1 = await montre(long);
+    assert.ok(sur1.parties.includes("lignes"), sur1.parties.join(", "));
+    assert.ok(!sur1.parties.includes("totaux"), "les totaux de la page 2 sont entourés sur la page 1");
   });
 
   await essai("une autre entreprise ne voit ni ne change sa forme, par les chemins de ses écrans", async () => {

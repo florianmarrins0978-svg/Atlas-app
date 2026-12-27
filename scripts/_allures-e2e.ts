@@ -24,7 +24,7 @@ export async function sansAllure(pool: Pool): Promise<void> {
   await pool.query(`DELETE FROM allures_documents`);
   await pool.query(
     `UPDATE entreprises SET doc_typographie = NULL, doc_fond = NULL, doc_accent = NULL,
-            doc_places = NULL, fond_storage_key = NULL, fond_mime = NULL`
+            doc_places = NULL, doc_forme = NULL, fond_storage_key = NULL, fond_mime = NULL`
   );
 }
 

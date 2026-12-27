@@ -50,6 +50,7 @@ import {
   type TailleImage,
 } from "@/lib/places-du-papier";
 import { FORMAT_PAR_DEFAUT } from "@/lib/numero-documents";
+import { lireForme } from "@/lib/tableau-en-cases";
 import { cadreDeLaPage, type CadreDeLaPage } from "@/lib/logo-de-la-photo";
 import { lireAllureDevis, reprendreAllureLue } from "@/server/ai/services/lire-allure-devis";
 import { enregistrerObjet, lireObjet, supprimerObjet } from "@/server/storage";
@@ -536,6 +537,29 @@ export async function basculerFondAction(document: DocumentHabille, visible: boo
       erreur: err instanceof Error ? err.message : String(err),
     });
     return { ok: false, raison: "Le fond n'a pas pu changer. Réessayez dans un instant." };
+  }
+}
+
+/**
+ * LE DEVIS EN CASES : la forme qu'il règle sur « Votre tableau », ou `null`
+ * pour « Garder la forme Cause » (sa planche du 27 décembre 2026). Elle attend
+ * « Valider », comme le reste. L'écran calcule chaque geste avec les règles de
+ * `tableau-en-cases.ts` ; ici rien n'est cru sur parole : `lireForme` relit ce
+ * qui arrive, et ce qu'elle ne relit pas n'est pas venu de l'écran. Ce qu'un
+ * devis doit porter, la page l'ajoute toujours (`tableauImprime`).
+ */
+export async function reglerLaFormeAction(forme: unknown): Promise<EtatDesAllures> {
+  const ctx = await getCurrentCtx();
+  try {
+    await exigerProprietaire(ctx, "régler le tableau des devis");
+    const lue = forme === null ? null : lireForme(forme);
+    if (forme !== null && !lue) return { ok: false, raison: NON_ENREGISTREE };
+    return repondre(await reglerUnDocument(ctx, "devis", (r) => ({ ...r, forme: lue })));
+  } catch (err) {
+    logger.error("Réglage du tableau des devis impossible", {
+      erreur: err instanceof Error ? err.message : String(err),
+    });
+    return { ok: false, raison: "Le tableau n'a pas pu changer. Réessayez dans un instant." };
   }
 }
 

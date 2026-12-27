@@ -3,6 +3,7 @@
 import { useRef, useState, useTransition } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import CarteChoix from "@/components/atlas/reglages/CarteChoix";
 import { colors, font, voile } from "@/lib/design-tokens";
 import {
@@ -20,6 +21,7 @@ import { logoPret } from "@/components/atlas/logo-pret";
 import { logoEnPng, preparerLeDocument } from "@/components/atlas/photo-du-devis";
 import { decouperLeLogo, type CadreDeLaPage } from "@/lib/logo-de-la-photo";
 import { LOGOS_AU_PLUS } from "@/lib/places-du-papier";
+import { formeDeLAppli, type FormeEnCases } from "@/lib/tableau-en-cases";
 import { adresseDe, motDeValider, reglagesPareils, type AlluresMontrees, type DocumentHabille } from "@/lib/reglages-du-papier";
 import { retoucherLAdresse } from "@/components/atlas/journal-navigateur";
 import BarreEnregistrer from "@/components/atlas/BarreEnregistrer";
@@ -34,6 +36,7 @@ import {
   majAllureAction,
   memeChosePourLaFactureAction,
   prendreLeLogoDeLaPhotoAction,
+  reglerLaFormeAction,
   reprendreAllurePhotoAction,
   retirerLogoAction,
   validerLesAlluresAction,
@@ -135,6 +138,10 @@ export default function AllureClient({
   // Le geste qui a ouvert le choix de la photo : c'est lui qui dit « Lecture… ».
   const photoVoulue = useRef<DocumentHabille>("devis");
   const [lecture, setLecture] = useState<DocumentHabille | null>(null);
+  const router = useRouter();
+  // Son tableau, quand il revient à la forme Cause : « Un tableau en cases »
+  // le lui rend tel qu'il l'avait réglé, pas le tableau de l'appli.
+  const [tableauQuitte, setTableauQuitte] = useState<FormeEnCases | null>(null);
 
   // ── Reprendre l'allure d'un document PHOTOGRAPHIÉ, sa demande du 25 août ──
   // Ce que la photo a repris (couleurs, police, mentions) et ce qu'elle n'a pas
@@ -341,7 +348,7 @@ export default function AllureClient({
         ))}
       </div>
       <p className="mx-6 mt-2.5 text-[14px] leading-[1.45]" style={{ color: colors.inkSoft }}>
-        Le logo, les couleurs et la police. Les mentions, du devis seulement. Ni les lignes, ni les prix.
+        Le logo, les couleurs et la police. Le tableau et les mentions, du devis seulement. Ni les lignes, ni les prix.
       </p>
 
       {reprise && (
@@ -469,6 +476,7 @@ export default function AllureClient({
             fond={fondCle}
             nom={entrepriseNom}
             numero={ecrireNumero(formatNumero, quoi, EXEMPLE_NUMERO)}
+            forme={etat.reglages[quoi].forme}
           />
         </div>
       </div>
@@ -503,6 +511,41 @@ export default function AllureClient({
             {quoi === "devis" ? "La même chose pour la facture" : "La même chose que le devis"}
           </button>
         </div>
+      )}
+
+      {/* Sa planche du 27 décembre 2026 : la forme Cause, ou un tableau en
+          cases qu'il règle sur « Votre tableau ». Le devis seul : la facture
+          garde la forme Cause. */}
+      {quoi === "devis" && (
+        <Paquet titre="Le tableau" sansPlage>
+          <div className="grid grid-cols-2 gap-2.5">
+            <CarteChoix
+              dataAtlas="forme-cause"
+              pris={etat.reglages.devis.forme === null}
+              titre="Forme Cause"
+              detail="Votre logo et vos phrases dessus."
+              onChoix={() => {
+                const sienne = etat.reglages.devis.forme;
+                if (!sienne) return;
+                demarrer(async () => {
+                  if (await suivre(() => reglerLaFormeAction(null))) setTableauQuitte(sienne);
+                });
+              }}
+            />
+            <CarteChoix
+              dataAtlas="forme-tableau"
+              pris={etat.reglages.devis.forme !== null}
+              titre="Un tableau en cases"
+              detail="Vos colonnes, à vos mesures."
+              onChoix={() =>
+                demarrer(async () => {
+                  if (etat.reglages.devis.forme === null && !(await suivre(() => reglerLaFormeAction(tableauQuitte ?? formeDeLAppli())))) return;
+                  router.push("/reglages/documents/allure/tableau");
+                })
+              }
+            />
+          </div>
+        </Paquet>
       )}
 
       <Paquet titre="Mon logo">

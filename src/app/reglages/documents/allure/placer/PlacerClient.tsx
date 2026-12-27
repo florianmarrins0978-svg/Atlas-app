@@ -3,6 +3,7 @@
 import { Fragment, useCallback, useEffect, useRef, useState, useTransition, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
 import Interrupteur from "@/components/atlas/Interrupteur";
 import { logoPret } from "@/components/atlas/logo-pret";
+import { peindreLaPremierePage } from "@/components/atlas/premiere-page";
 import { ACCEPT_LOGO, taillePourLogo } from "@/lib/allure-documents";
 import { colors, voile } from "@/lib/design-tokens";
 import {
@@ -193,21 +194,9 @@ async function chargerLePapier(quoi: DocumentHabille): Promise<Papier | { refus:
   }
   const { pdf, enTete, fond, services, basDuPied } = lu;
   const octets = Uint8Array.from(atob(pdf), (c) => c.charCodeAt(0));
-  const pdfjs = await import("pdfjs-dist/webpack.mjs");
-  const document_ = await pdfjs.getDocument({ data: octets }).promise;
-  const page = await document_.getPage(1);
-  const vue = page.getViewport({ scale: DEFINITION });
-  const toile = document.createElement("canvas");
-  toile.width = Math.ceil(vue.width);
-  toile.height = Math.ceil(vue.height);
-  // **Le contexte se donne, il ne se laisse pas créer** : sur la toile seule,
-  // pdf.js 5 ouvre un contexte OPAQUE (`alpha: false`), et le fond transparent
-  // demandé devient noir. C'est la page noire que son patron a vue le
-  // 9 décembre 2026 en agrandissant le logo. Transparente, elle laisse l'écran
-  // peindre le fond sous les morceaux.
-  const contexte = toile.getContext("2d");
-  if (!contexte) return { refus: "Ce téléphone n'a pas pu peindre la page." };
-  await page.render({ canvas: toile, canvasContext: contexte, viewport: vue, background: "rgba(0,0,0,0)" }).promise;
+  // Transparente, elle laisse l'écran peindre le fond sous les morceaux.
+  const toile = await peindreLaPremierePage(octets, DEFINITION, "rgba(0,0,0,0)");
+  if (!toile) return { refus: "Ce téléphone n'a pas pu peindre la page." };
   const coupe = enTete.trait - 3;
   const colonne = enTete.droite.x0 - 4;
   return {
