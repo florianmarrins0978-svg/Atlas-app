@@ -44,7 +44,7 @@
 
 | Liste | Commande qui l'a tirée du code | Nombre |
 |---|---|---|
-| fichiers du lot | `git diff --name-only origin/main...HEAD` | 27 |
+| fichiers du lot | `git diff --name-only origin/main...HEAD` | 26 |
 | écrans atteints | `npm run niveau` | 88 |
 | lecteurs de l'ancienne clé `texte` dans `src/` | `git grep -n -E 'places\??\.texte\b' -- src` | 0 |
 | anciens noms restés | `git grep -n -E 'useFichierPret\b\|useTexteALEcran\|texteDeLEnTete\b' -- src scripts` | 0 |
