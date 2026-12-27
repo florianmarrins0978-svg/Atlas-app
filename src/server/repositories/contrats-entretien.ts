@@ -13,10 +13,10 @@ import { sansTva } from "../../lib/franchise-tva";
 import { tauxRegle } from "./pieces-sans-tva";
 import type { Ctx } from "./context";
 import {
-  COLONNES_EMETTEUR,
   emettreFacture,
+  emetteurDuJour,
   FacturePasseLePlafondError,
-  identiteDeLEmetteur,
+  type identiteDeLEmetteur,
   manquesDeLaFactureAEmettre,
   terminerChantier,
 } from "./factures";
@@ -28,6 +28,7 @@ import { nomDuChantier } from "@/lib/nom-chantier";
 import {
   ceQuiManque,
   clePassage,
+  jourDuContrat,
   passagesArrives,
   relireContrat,
   type ContratSaisi,
@@ -63,6 +64,54 @@ export type ContratEntretien = {
 };
 
 type Ligne = typeof contratsEntretien.$inferSelect;
+
+/**
+ * L'en-tête d'un contrat : l'entreprise et le client tels que son papier et sa
+ * page les nomment. **Figé à l'envoi** (migration 0264), comme le devis et la
+ * facture figent le leur : le client signe ce qui est parti, et une entreprise
+ * renommée, un SIRET, une décennale ou une adresse de client changés depuis ne
+ * réécrivent pas un contrat qu'il a lu ou signé (sa règle du 26 décembre 2026 :
+ * *« une fiche qui est signée, arrêtée, on ne peut pas modifier les
+ * informations »* ; sa réponse du 27 décembre 2026 pour le retour
+ * d'intervention).
+ */
+export type EnTeteDuContrat = ReturnType<typeof identiteDeLEmetteur> & {
+  clientNom: string | null;
+  clientCivilite: CiviliteClient | null;
+  clientAdresse: string | null;
+  clientTelephone: string | null;
+};
+
+/** L'en-tête du jour : ce qu'un brouillon montre, et donc ce que son envoi fige. */
+async function enTeteDuJour(
+  tx: Parameters<Parameters<typeof withEntreprise>[2]>[0],
+  l: Pick<Ligne, "entrepriseId" | "clientId">
+): Promise<EnTeteDuContrat> {
+  const emetteur = await emetteurDuJour(tx, l.entrepriseId);
+  const [client] = await tx
+    .select({ nom: clients.nom, civilite: clients.civilite, adresse: clients.adresse, telephone: clients.telephone })
+    .from(clients)
+    .where(eq(clients.id, l.clientId))
+    .limit(1);
+  return {
+    ...emetteur,
+    clientNom: client?.nom ?? null,
+    clientCivilite: client?.civilite ?? null,
+    clientAdresse: client?.adresse ?? null,
+    clientTelephone: client?.telephone ?? null,
+  };
+}
+
+/**
+ * Ce que le contrat imprime. Parti, l'en-tête de son envoi. Sans en-tête figé :
+ * un brouillon, qui montre ce qui partira ; ou un contrat envoyé par le code
+ * d'avant la 0264 pendant sa mise en ligne, qui se lit sur le jour comme ce
+ * code l'imprimait (`TODO.md`, la contraction).
+ */
+async function enTeteDuContrat(tx: Parameters<Parameters<typeof withEntreprise>[2]>[0], l: Ligne): Promise<EnTeteDuContrat> {
+  if (l.enTeteFige) return l.enTeteFige;
+  return enTeteDuJour(tx, l);
+}
 
 function versContrat(l: Ligne): ContratEntretien {
   return {
@@ -270,9 +319,11 @@ export async function envoyerContrat(
     if (manque) return { ok: false as const, refus: manque };
 
     const jeton = randomBytes(32).toString("base64url");
+    // Lu dans la même transaction que l'envoi : ce qui part est ce qu'il voyait.
+    const enTeteFige = await enTeteDuJour(tx, l);
     await tx
       .update(contratsEntretien)
-      .set({ statut: "envoye", jeton, empreinte: empreinteDuContrat(l), envoyeLe: maintenant, updatedAt: maintenant })
+      .set({ statut: "envoye", jeton, empreinte: empreinteDuContrat(l), envoyeLe: maintenant, enTeteFige, updatedAt: maintenant })
       .where(and(eq(contratsEntretien.id, id), eq(contratsEntretien.statut, "brouillon")));
     return { ok: true as const, jeton };
   });
@@ -300,22 +351,13 @@ export async function lireContratParJeton(jeton: string): Promise<ContratPourCli
     // Le client vit sous l'isolation de son entreprise : on la pose, comme la
     // réponse d'un devis, d'après la ligne que le jeton vient d'ouvrir.
     await tx.execute(sql`SELECT set_config('app.entreprise_id', ${l.entrepriseId}, true)`);
-    const [client] = await tx
-      .select({ nom: clients.nom, civilite: clients.civilite })
-      .from(clients)
-      .where(eq(clients.id, l.clientId))
-      .limit(1);
-    const [e] = await tx
-      .select({ nom: entreprises.nom, formeJuridique: entreprises.formeJuridique })
-      .from(entreprises)
-      .where(eq(entreprises.id, l.entrepriseId))
-      .limit(1);
+    const enTete = await enTeteDuContrat(tx, l);
     return {
       contrat: versContrat(l),
       // « … EI » pour un entrepreneur individuel (R526-27).
-      entrepriseNom: e ? nomAvecForme(e.nom, e.formeJuridique) : "",
-      clientNom: client?.nom ?? "",
-      clientCivilite: client?.civilite ?? null,
+      entrepriseNom: nomAvecForme(enTete.entrepriseNom, enTete.entrepriseFormeJuridique),
+      clientNom: enTete.clientNom ?? "",
+      clientCivilite: enTete.clientCivilite,
     };
   });
 }
@@ -450,34 +492,29 @@ async function pdfDuContrat(
   l: Ligne,
   maintenant: Date
 ): Promise<Uint8Array> {
-  const [e] = await tx.select(COLONNES_EMETTEUR).from(entreprises).where(eq(entreprises.id, l.entrepriseId)).limit(1);
-  const [client] = await tx
-    .select({ nom: clients.nom, civilite: clients.civilite, adresse: clients.adresse, telephone: clients.telephone })
-    .from(clients)
-    .where(eq(clients.id, l.clientId))
-    .limit(1);
+  const { clientNom, clientCivilite, clientAdresse, clientTelephone, ...emetteur } = await enTeteDuContrat(tx, l);
   const habillage = await allureDesDocuments(tx, l.entrepriseId, "devis");
   const { pdf } = await composerContratPdf(
     {
-      ...identiteDeLEmetteur(e),
-      clientNom: client?.nom ?? null,
-      clientCivilite: client?.civilite ?? null,
-      clientAdresse: client?.adresse ?? null,
-      clientTelephone: client?.telephone ?? null,
-      adresseChantier: client?.adresse ?? null,
+      ...emetteur,
+      clientNom,
+      clientCivilite,
+      clientAdresse,
+      clientTelephone,
+      adresseChantier: clientAdresse,
       prestations: l.prestations,
       periode: { debut: l.debut, dureeMois: l.dureeMois },
       reconduit: l.reconduit,
       facturation: l.facturation,
       tauxTva: l.tauxTva,
-      dateDuDocument: jourIso(l.envoyeLe ?? maintenant),
+      dateDuDocument: jourDuContrat(l.envoyeLe, maintenant),
       // Signé sur son lien : le nom tel que l'en-tête l'imprime, le jour de
       // l'accord à l'heure du patron.
       signature:
         l.statut === "accepte" && l.signaturePng && l.reponduLe
           ? {
               png: new Uint8Array(Buffer.from(l.signaturePng.slice(l.signaturePng.indexOf(",") + 1), "base64")),
-              nom: avecCivilite(client?.nom, (client?.civilite ?? null) as CiviliteClient | null),
+              nom: avecCivilite(clientNom, clientCivilite),
               jour: jourIso(l.reponduLe),
             }
           : null,

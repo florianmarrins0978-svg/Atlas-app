@@ -1,0 +1,1183 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f5f1e6">
+<title>Pour votre comptable, Cause</title>
+<meta name="description" content="Vos ventes, votre banque et vos dépenses rangées dans un seul dossier. Votre comptable le reçoit en PDF, en Excel et en FEC, ou entre dans Cause.">
+<link rel="stylesheet" href="polices/polices.css">
+<!--
+  POUR VOTRE COMPTABLE : la rubrique du site pour le comptable. PLANCHE, pas
+  encore dans le site : `scripts/assembler-site.mjs` ne la publie pas, et
+  `cause-2-visite.html` n'y mène pas. Les deux se font quand il la choisit.
+
+  SA DEMANDE du 27 décembre 2026 : « une catégorie sur le site internet qui
+  sera la catégorie pour mon comptable », dire que l'appli a été faite « en
+  collaboration avec des comptables, des cabinets d'experts comptables »,
+  comment factures et acomptes entrent dans la TVA, la banque reliée ou non
+  (« tout le processus […] avec des images détaillées et simples »), les
+  achats lus, le FEC, l'Excel, le PDF, « la porte aussi pour le comptable »,
+  et, le même jour, la facture électronique, « opérationnelle pour les normes
+  de 2027 ». « Factuel, très simple à comprendre », dans le style du site.
+
+  LA FORME est celle de `outils.html` (sa sœur) : même feuille de style,
+  même mécanique, recopiées ; la scène « Vos ventes » est celle d'Encaissez
+  dans `cause-2-visite.html` (la facture F2026-000001, 143,70 € qui volent
+  dans Ma TVA), avec ses propres captures et ses mesures refaites.
+
+  LES IMAGES sont de vrais écrans de l'appli (règle du site : en-tête de
+  `index.html`), toutes prises par
+  `appli/scripts/pour-votre-comptable/capturer.mts` sur UN SEUL compte
+  d'essai, pour que leurs chiffres se tiennent : Les Jardins de Valmorin,
+  novembre arrêté (la facture de M. Lemaire, l'acompte de la SCI du Moulin
+  et sa facture d'acompte, les tickets), décembre en cours ; Élagage Moreau
+  sans banque ; un cabinet (Claire Martin, adresse d'exemple) invité par les
+  trois. Les extraits du PDF sont ses pages, rognées. L'EXCEL de la page est
+  recopié en entier, feuille par feuille et colonne par colonne, du .xlsx
+  de ce dossier ; le FEC en est un extrait : 6 de ses 18 colonnes, 10 de ses
+  26 lignes (trois écritures entières). Rien n'y est inventé.
+
+  CE QUE CHAQUE PHRASE DIT, ET OÙ LE CODE LE DIT :
+    · la TVA : Ma TVA, collectée moins déductible, préparée et non déclarée
+      (`src/app/termines/tva/page.tsx`) ; l'acompte, dû le mois où il est
+      reçu (`src/lib/exigibilite-tva.ts`) ; sa facture d'acompte, pour un
+      client professionnel seulement (`src/lib/facture-d-acompte.ts`) ; le
+      virement qui paie une facture (`src/app/Notifications.tsx`,
+      CarteVirement), qui vient de la banque reliée ; sans elle, le règlement
+      se note (`noterPaiement`). « La TVA attend son paiement » ne vaut
+      qu'aux encaissements, un réglage (`src/lib/fec-import.ts`) : la page le
+      dit sur l'extrait du FEC ;
+    · la banque : lue quand on ouvre Cause, au plus toutes les demi-heures
+      (`src/server/banque/lecture.ts`) ; l'accord de 90 jours
+      (`src/server/banque/enable-banking.ts`), prévenu sept jours avant
+      (`src/lib/accord-bancaire.ts`), renouvelé chez la banque par le même
+      bouton que pour relier (`src/app/reglages/banque/page.tsx`) ; « Sur ce
+      compte », ses trois phrases (même fichier) ; sans banque, les tickets
+      et les règlements font le dossier (`src/app/termines/comptable/page.tsx`) ;
+    · les dépenses : Check up et lignes à justifier, qui viennent des lignes
+      de banque (`src/app/termines/comptable/DossierEnCours.tsx`), Ticket
+      perdu, les catégories et leurs numéros
+      (`src/lib/categories-comptables.ts`), les numéros du cabinet repris de
+      son FEC (`src/lib/numeros-du-comptable.ts`) ;
+    · le dossier : PDF, Excel (ventes, achats, banque, comptes, et deux
+      feuilles de plus quand il y a lieu : `src/lib/excel-du-dossier.ts`),
+      FEC d'import
+      (`src/lib/fec-import.ts` : ce n'est pas le FEC de l'exercice, la page
+      le dit), gardé dix ans ;
+    · la porte : `src/lib/fiches-mode-emploi/comptable.ts` (trois personnes,
+      réservé au patron, code par e-mail, au fil des jours ou dossiers
+      arrêtés, ni devis ni chantiers ni fiches clients, retirer l'accès).
+      « Accès illimité » n'est pas écrit : l'accès dure jusqu'à ce qu'il le
+      retire, et ne s'ouvre qu'à la comptabilité.
+
+  CE QUI N'EST PAS ENCORE VRAI, marqué en pointillés sur la planche (le
+  bouton du haut les cache pour voir la page telle qu'elle serait) :
+    · la banque reliée n'est ouverte qu'à ses propres comptes, sans contrat
+      avec un agrégateur (`docs/A-FAIRE.md` §13) ; ce qui en vient (la
+      question du virement, le Check up, les lignes à justifier) le dit
+      dans son texte, « avec la banque reliée », et la note le rappelle ;
+    · la facture électronique : le Factur-X est fait (`src/lib/facture-x.ts`),
+      mais aucune plateforme agréée n'est reliée (l'appli le dit elle-même,
+      `src/app/reglages/facture-electronique/page.tsx`) ; Super PDP, choisie
+      le 23 novembre, n'est pas codée ; l'e-reporting non plus. La réforme
+      ne vaut qu'entre entreprises : un particulier reçoit sa facture comme
+      aujourd'hui, par le lien que Cause envoie par SMS, e-mail ou WhatsApp
+      (`src/app/chantiers/[id]/facture/TransmettreLaFacture.tsx`), et la
+      vente se déclare aux impôts (l'e-reporting) ; sa correction du
+      27 décembre 2026 (« mes clients sont des particuliers ») ;
+    · « avec des cabinets d'experts-comptables » : le dépôt ne parle que de
+      sa comptable. À lui de confirmer.
+
+  PAS ÉPROUVÉ SUR SAFARI ICI (Chromium seul) : à regarder sur son iPhone.
+-->
+<script>
+(function(d){
+  var calme = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  d.classList.add("js");
+  if (!calme && "IntersectionObserver" in window && d.animate && window.Promise) d.classList.add("anime");
+  setTimeout(function(){ if (!window.causePret) d.classList.remove("anime"); }, 4000);
+})(document.documentElement);
+</script>
+<style>
+:root{
+  --fond:#f5f1e6;--papier:#fcfaf3;--encre:#12261b;--encre-2:#4b5a50;--trait:#e0d9c7;
+  --sauge:#e4ebda;--sable:#efe6d3;
+  --action:#1d7a3c;--action-survol:#186a33;--action-texte:#ffffff;
+  --feuille:#237a3c;--or:#95600f;--or-clair:#f0b43c;
+  --nuit:#0e2a1b;--nuit-2:#0a2015;--sur-nuit:#f3efe3;--sur-nuit-2:#b9cbbd;--trait-nuit:rgba(243,239,227,.14);
+  --ombre:18,38,27;
+  --display:"Instrument Serif","Iowan Old Style",Georgia,serif;
+  --texte:"Hanken Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --large:1200px;
+  --sortie:cubic-bezier(.16,1,.3,1);
+  --va-et-vient:cubic-bezier(.65,0,.35,1);
+  --coin:28px;
+  color-scheme:light;
+}
+@media (min-width:960px){:root{--coin:44px}}
+*{box-sizing:border-box}
+html{overflow-x:hidden;overflow-x:clip;scroll-padding-top:76px;scrollbar-color:color-mix(in srgb,var(--encre-2) 45%,transparent) var(--fond);accent-color:var(--action)}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+body{margin:0;background:var(--fond);color:var(--encre);font:400 18px/1.55 var(--texte);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+::selection{background:color-mix(in srgb,var(--or-clair) 42%,transparent);color:inherit}
+img{display:block;max-width:100%;height:auto}
+a{color:inherit;text-underline-offset:.22em;text-decoration-thickness:1px}
+:focus-visible{outline:2px solid var(--action);outline-offset:3px;border-radius:8px}
+.nuit :focus-visible,.pied :focus-visible{outline-color:var(--or-clair)}
+h1,h2,h3{font-family:var(--display);font-weight:400;margin:0;letter-spacing:-.015em;line-height:.95;text-wrap:balance}
+p{margin:0;text-wrap:pretty}
+sup{font-size:.62em;line-height:0;vertical-align:.42em}
+.large{width:min(100% - 32px,var(--large));margin-inline:auto}
+section{padding:clamp(88px,12vw,150px) 0}
+
+/* ── Les titres montent mot à mot ; le point d'or tombe en dernier ─────── */
+html.anime [data-monte] .mt{display:inline-block;overflow:hidden;vertical-align:top;padding:.16em .12em .18em;margin:-.16em -.12em -.18em}
+html.anime [data-monte] .mi{display:inline-block;transform:translateY(140%) rotate(5deg);transform-origin:0 100%;transition:transform .8s var(--sortie);transition-delay:calc(var(--i,0) * 34ms)}
+html.anime [data-monte].vu .mi{transform:none}
+html.anime .mot .point{display:inline-block;opacity:0;transform-origin:50% 82%}
+html.anime .mot.vu .point{animation:point-tombe .52s .56s both}
+@keyframes point-tombe{
+  0%{opacity:0;transform:translateY(-.9em) scale(1,1);animation-timing-function:cubic-bezier(.5,0,1,.6)}
+  12%{opacity:1}
+  60%{opacity:1;transform:translateY(-.03em) scale(1,1);animation-timing-function:linear}
+  70%{opacity:1;transform:translateY(0) scale(1.24,.72);animation-timing-function:cubic-bezier(.2,.8,.3,1)}
+  100%{opacity:1;transform:none}
+}
+
+/* ── Le vert nuit, et les bandes qui montent comme des feuilles ────────── */
+.nuit,.pied{position:relative;isolation:isolate;background:radial-gradient(90% 70% at 85% -10%,rgba(240,180,60,.11),transparent 62%),var(--nuit);color:var(--sur-nuit)}
+.nuit::before,.pied::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;opacity:.08;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E")}
+.nuit .chapo,.nuit .sous{color:var(--sur-nuit-2)}
+.nappe{position:relative;margin-top:calc(var(--coin) * -1);border-radius:var(--coin) var(--coin) 0 0}
+html.anime .nuit.nappe.entre-etroite{-webkit-clip-path:inset(0 calc(var(--e,0) * 6%) 0 calc(var(--e,0) * 6%) round calc(var(--coin) + var(--e,0) * 22px) calc(var(--coin) + var(--e,0) * 22px) 0 0);clip-path:inset(0 calc(var(--e,0) * 6%) 0 calc(var(--e,0) * 6%) round calc(var(--coin) + var(--e,0) * 22px) calc(var(--coin) + var(--e,0) * 22px) 0 0)}
+.papier{background:var(--papier)}
+.fond{background:var(--fond)}
+
+/* ── La barre, le menu ────────────────────────────────────────────────── */
+.barre{position:fixed;inset:0 0 auto 0;z-index:20;height:64px;background:color-mix(in srgb,var(--fond) 84%,transparent);backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2);border-bottom:1px solid transparent;transition:border-color .3s}
+.barre.posee{border-bottom-color:var(--trait)}
+.barre .large{height:100%;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.fil{position:absolute;left:0;right:0;bottom:-2px;height:2px;background:var(--or-clair);transform:scaleX(0);transform-origin:0 50%;pointer-events:none}
+.marque{font:400 30px/1 var(--display);text-decoration:none;letter-spacing:-.01em}
+.liens{display:none;gap:26px;font-size:15.5px}
+.liens a{position:relative;text-decoration:none;color:var(--encre-2);white-space:nowrap;transition:color .2s}
+.liens a::after{content:"";position:absolute;left:0;right:0;bottom:-6px;height:1px;background:currentColor;transform:scaleX(0);transform-origin:0 50%;transition:transform .45s var(--sortie)}
+.liens a:hover{color:var(--encre)}
+.liens a:hover::after{transform:scaleX(1)}
+.barre .droite{display:flex;align-items:center;gap:6px}
+.ouvre-menu{border:0;background:transparent;color:var(--encre);font:500 15.5px/1 var(--texte);padding:10px 12px;min-height:44px;cursor:pointer}
+.lien-demo{font:600 14.5px/1 var(--texte);text-decoration:none;padding:13px 18px;border-radius:999px;background:var(--action);color:var(--action-texte);white-space:nowrap;transition:background .2s}
+.lien-demo:hover{background:var(--action-survol)}
+/* Cinq rubriques : la barre ne les montre qu'à partir de 1100 px. En
+   dessous, le menu. */
+@media (min-width:1100px){.liens{display:flex}.ouvre-menu{display:none}}
+.menu{position:fixed;inset:0;z-index:30;background:var(--fond);padding:92px 24px 32px;display:flex;flex-direction:column;overflow-y:auto;visibility:hidden;pointer-events:none}
+.menu.ouvert{visibility:visible;pointer-events:auto}
+html.anime .menu{clip-path:circle(0 at calc(100% - 150px) 32px);transition:clip-path .38s var(--va-et-vient),visibility 0s linear .38s}
+html.anime .menu.ouvert{clip-path:circle(150% at calc(100% - 150px) 32px);transition:clip-path .8s var(--sortie),visibility 0s}
+html.anime .menu a{opacity:0;transform:translateY(24px);transition:opacity .18s ease,transform .18s ease}
+html.anime .menu.ouvert a{opacity:1;transform:none;transition:opacity .5s ease calc(var(--i,0) * 60ms + .14s),transform .85s var(--sortie) calc(var(--i,0) * 60ms + .14s)}
+.menu a{font:400 clamp(34px,9vw,60px)/1.15 var(--display);text-decoration:none;padding:8px 0;border-bottom:1px solid var(--trait)}
+.menu .ferme{position:absolute;top:10px;right:max(16px,env(safe-area-inset-right));border:0;background:transparent;color:var(--encre);font:500 15.5px/1 var(--texte);padding:12px;min-height:44px;cursor:pointer}
+.menu .bouton{margin-top:32px;font:600 17px/1 var(--texte);border:0;flex:none}
+
+/* ── Les boutons ──────────────────────────────────────────────────────── */
+.bouton{position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;min-height:58px;padding:0 30px;border-radius:999px;background:var(--action);color:var(--action-texte);font:600 17px/1 var(--texte);text-decoration:none;border:0;cursor:pointer;box-shadow:0 1px 0 rgba(255,255,255,.18) inset,0 10px 24px -14px rgba(var(--ombre),.7);transition:transform .3s var(--sortie),box-shadow .3s var(--sortie),background .2s}
+.bouton:hover{background:var(--action-survol);transform:translateY(-2px);box-shadow:0 1px 0 rgba(255,255,255,.18) inset,0 18px 32px -16px rgba(var(--ombre),.75)}
+.bouton:active{transform:translateY(0) scale(.985)}
+.bouton::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 36%,rgba(255,255,255,.3) 50%,transparent 64%);transform:translateX(-130%);pointer-events:none}
+@media (hover:hover){.bouton:hover::after{transform:translateX(130%);transition:transform .95s var(--sortie)}}
+.bouton.clair{background:transparent;color:var(--encre);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--encre) 22%,transparent)}
+.bouton.clair:hover{background:color-mix(in srgb,var(--encre) 5%,transparent);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--encre) 45%,transparent)}
+.bouton.clair::after{display:none}
+.nuit .bouton,.bouton.or{background:var(--or-clair);color:var(--nuit);box-shadow:0 1px 0 rgba(255,255,255,.35) inset,0 18px 40px -18px rgba(240,180,60,.55)}
+.nuit .bouton:hover,.bouton.or:hover{background:#f5c25a}
+.nuit .bouton.clair{background:transparent;color:var(--sur-nuit);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--sur-nuit) 30%,transparent)}
+.nuit .bouton.clair:hover{background:rgba(243,239,227,.06);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--sur-nuit) 60%,transparent)}
+.actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:36px}
+.rassure{margin-top:16px;font-size:15px;color:var(--encre-2)}
+
+/* ── Les supports : le téléphone, la feuille, la capture à plat ─────────── */
+.appareil{position:relative;width:min(70vw,320px);padding:9px;border-radius:48px;background:linear-gradient(155deg,#26302a,#0d120f 40%);box-shadow:0 60px 90px -46px rgba(var(--ombre),.7),0 22px 34px -22px rgba(var(--ombre),.45),inset 0 0 0 1.5px #39433c,inset 0 0 0 3px #0b0f0c}
+@supports ((mask-composite:exclude) or (-webkit-mask-composite:xor)){
+  html.anime .appareil::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;pointer-events:none;background:linear-gradient(calc(132deg + var(--t,0) * 150deg),rgba(255,255,255,.62),rgba(255,255,255,0) 26%,rgba(255,255,255,0) 68%,rgba(255,255,255,.3));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+}
+.ecran{position:relative;border-radius:39px;overflow:hidden;isolation:isolate;transform:translateZ(0);aspect-ratio:1170/1992;background:var(--papier)}
+.ecran img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;object-position:top}
+.feuille{margin:0;border-radius:4px;overflow:hidden;background:#fbfaf6;box-shadow:0 50px 80px -44px rgba(var(--ombre),.6),0 4px 10px rgba(var(--ombre),.07),0 0 0 1px rgba(var(--ombre),.05)}
+.gros{margin:0;border-radius:22px;overflow:hidden;isolation:isolate;background:var(--papier);box-shadow:0 34px 70px -40px rgba(var(--ombre),.5),0 0 0 1px rgba(var(--ombre),.07)}
+.gros img{width:100%}
+html.anime .gros[data-vu] img{transform:scale(1.035);transition:transform 1.6s var(--sortie)}
+html.anime .gros[data-vu].vu img{transform:none}
+.sous{margin-top:14px;font-size:15.5px;color:var(--encre-2);text-align:center}
+.nuit .sous{color:var(--sur-nuit-2)}
+.scene{position:relative;border-radius:30px;background:radial-gradient(70% 55% at 30% 20%,rgba(255,255,255,.55),transparent 70%),var(--sauge);box-shadow:inset 0 0 0 1px rgba(var(--ombre),.05)}
+.scene.sable{background:radial-gradient(70% 55% at 70% 15%,rgba(255,255,255,.5),transparent 70%),var(--sable)}
+/* La feuille qui s'écrit de haut en bas (cause-2-visite.html) : avant, on
+   n'en voit que l'en-tête. */
+html.anime .feuille.blanche img{-webkit-mask-image:linear-gradient(to bottom,#000 0,#000 44%,transparent 56%,transparent 100%);mask-image:linear-gradient(to bottom,#000 0,#000 44%,transparent 56%,transparent 100%);-webkit-mask-size:100% 230%;mask-size:100% 230%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:0 68%;mask-position:0 68%}
+html.anime .feuille.blanche.ecrite img{-webkit-mask-position:0 0;mask-position:0 0;transition:-webkit-mask-position 1.5s cubic-bezier(.45,0,.2,1),mask-position 1.5s cubic-bezier(.45,0,.2,1)}
+
+/* ── La profondeur, au défilement seulement ───────────────────────────── */
+.socle{position:relative}
+html.anime .tourne{transform:perspective(1200px) translateY(calc(var(--t,0) * 64px)) rotateX(calc(var(--t,0) * 21deg)) rotateY(calc(var(--t,0) * var(--cote,-19deg))) scale(calc(1 - var(--tp,0) * .1))}
+html.anime .leve{transform:perspective(1100px) translateY(calc(var(--t,0) * 44px)) rotateX(calc(var(--tp,0) * 34deg)) scale(calc(1 - var(--tp,0) * .06));transform-origin:50% 100%}
+html.anime .leve.douce{transform:perspective(1300px) translateY(calc(var(--tp,0) * 40px)) rotateX(calc(var(--tp,0) * 12deg))}
+html.anime .socle.repos > .tourne,html.anime .socle.repos > .leve{transform:none}
+
+/* ── Les notes de planche : ce qui n'est pas encore vrai ────────────────── */
+/* Elles ne sont pas la page : le bouton du haut les cache, pour la voir telle
+   qu'elle serait publiée. Rien de la page ne dépend d'elles. */
+.planche-tete{padding:80px 0 0}
+.planche-tete .large{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:14px 16px 14px 18px;border:1.5px dashed var(--or);border-radius:18px;background:color-mix(in srgb,var(--or-clair) 10%,transparent);font-size:15px;line-height:1.45;color:var(--encre-2)}
+.planche-tete p{flex:1 1 260px}
+.planche-tete b{color:var(--encre);font-weight:600}
+.planche-tete button{flex:none;border:0;border-radius:999px;min-height:44px;padding:0 18px;background:var(--encre);color:var(--fond);font:600 14.5px/1 var(--texte);cursor:pointer}
+.planche-tete + main .ouverture{padding-top:clamp(44px,7vw,80px)}
+.note-planche{margin-top:28px;padding:15px 18px 16px;border:1.5px dashed var(--or);border-radius:16px;background:color-mix(in srgb,var(--or-clair) 8%,transparent);font-size:15.5px;line-height:1.5;color:var(--encre);max-width:42em}
+.note-planche strong{display:block;margin-bottom:5px;font:600 12px/1 var(--texte);letter-spacing:.11em;text-transform:uppercase;color:var(--or)}
+.nuit .note-planche{border-color:var(--or-clair);background:rgba(240,180,60,.08);color:var(--sur-nuit)}
+.nuit .note-planche strong{color:var(--or-clair)}
+html.sans-notes .note-planche{display:none}
+
+/* ── L'ouverture : le PDF derrière, les photos des tickets, et ce que lit le comptable ── */
+.ouverture{padding-top:clamp(112px,14vw,156px);padding-bottom:calc(clamp(64px,8vw,112px) + var(--coin))}
+.ouverture-grille{display:grid;gap:44px;text-align:center}
+.ouverture h1{font-size:clamp(52px,13.6vw,96px);line-height:.93}
+.ouverture h1 em{font-style:italic;color:var(--feuille)}
+.ouverture .chapo{margin:24px auto 0;font-size:clamp(19px,2vw,22px);line-height:1.45;color:var(--encre-2);max-width:30em}
+.ouverture .actions{justify-content:center}
+html.anime .ouverture .chapo,html.anime .ouverture .actions,html.anime .ouverture .rassure{opacity:0;transform:translateY(14px);transition:opacity .45s ease,transform .8s var(--sortie)}
+html.anime .ouverture.pret .chapo{opacity:1;transform:none}
+html.anime .ouverture.pret .actions{opacity:1;transform:none;transition-delay:.06s}
+html.anime .ouverture.pret .rassure{opacity:1;transform:none;transition-delay:.12s}
+.plateau{height:clamp(440px,126vw,520px);overflow:hidden;isolation:isolate;transform:translateZ(0)}
+.pose{position:absolute}
+.pose-g{width:58%;left:-4%;top:36px}
+.pose-d{width:50%;right:-4%;top:128px}
+.pose-appareil{width:min(54vw,226px);left:50%;top:74px;margin-left:calc(min(54vw,226px) / -2)}
+.plateau .appareil{width:100%}
+.plateau .pose-g .feuille{transform:rotate(-5deg);border-radius:10px}
+.plateau .pose-d .feuille{transform:rotate(4.5deg);border-radius:10px}
+html.anime .pose-g{transform:translate3d(calc(var(--mx,0) * -22px),calc(var(--my,0) * -12px + var(--t,0) * 74px),0) rotate(calc(var(--mx,0) * 1.2deg))}
+html.anime .pose-d{transform:translate3d(calc(var(--mx,0) * -16px),calc(var(--my,0) * -9px + var(--t,0) * 58px),0) rotate(calc(var(--mx,0) * -1deg))}
+html.anime .pose-appareil{transform:perspective(1500px) translate3d(calc(var(--mx,0) * 12px),calc(var(--my,0) * 8px + var(--t,0) * 30px),0) rotateX(calc(var(--my,0) * -4deg + var(--t,0) * 9deg + var(--rx,0deg))) rotateY(calc(var(--mx,0) * 7deg + var(--ry,0deg)))}
+html.anime .plateau .entre{opacity:0}
+html.anime .plateau.vu .entre-appareil{animation:arrive-appareil 1.4s var(--sortie) .1s both}
+html.anime .plateau.vu .entre-g{animation:arrive-gauche 1.25s var(--sortie) .36s both}
+html.anime .plateau.vu .entre-d{animation:arrive-droite 1.25s var(--sortie) .5s both}
+@keyframes arrive-appareil{
+  from{opacity:0;transform:perspective(1400px) translate3d(0,24%,0) rotateX(26deg) rotateY(-22deg) rotateZ(7deg) scale(.86)}
+  18%{opacity:1}
+  to{opacity:1;transform:perspective(1400px) translate3d(0,0,0) rotateX(0deg) rotateY(0deg) rotateZ(0deg) scale(1)}
+}
+@keyframes arrive-gauche{
+  from{opacity:0;transform:translate3d(44%,12%,0) rotate(8deg) scale(.82)}
+  25%{opacity:1}
+  to{opacity:1;transform:translate3d(0,0,0) rotate(0deg) scale(1)}
+}
+@keyframes arrive-droite{
+  from{opacity:0;transform:translate3d(-48%,6%,0) rotate(-8deg) scale(.82)}
+  25%{opacity:1}
+  to{opacity:1;transform:translate3d(0,0,0) rotate(0deg) scale(1)}
+}
+html.anime .plateau.flotte .appareil{animation:flotte 7s ease-in-out infinite alternate}
+html.anime .plateau.flotte .pose-g .feuille{animation:flotte-g 9s ease-in-out infinite alternate}
+html.anime .plateau.flotte .pose-d .feuille{animation:flotte-d 8s ease-in-out infinite alternate}
+@keyframes flotte{from{translate:0 0}to{translate:0 -9px}}
+@keyframes flotte-g{from{translate:0 0}to{translate:0 8px}}
+@keyframes flotte-d{from{translate:0 0}to{translate:0 -6px}}
+@media (min-width:960px){
+  .ouverture-grille{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;text-align:left;gap:56px}
+  .ouverture h1{font-size:clamp(72px,calc((100vw - 88px) * .098),96px)}
+  .ouverture .chapo{margin-inline:0}
+  .ouverture .actions{justify-content:flex-start}
+  .plateau{height:640px;--rx:2deg;--ry:-9deg}
+  .pose-g{width:56%;left:0;top:56px}
+  .pose-d{width:48%;right:2%;top:168px}
+  .pose-appareil{width:286px;top:auto;bottom:-96px;margin-left:-143px}
+}
+
+/* ── Un chapitre : son nom, sa phrase, ce qu'il faut en savoir ─────────── */
+.mot{font-size:clamp(54px,12.4vw,92px);line-height:.92}
+.chapitre .mot{font-size:clamp(52px,15vw,96px);line-height:.9}
+.mot .point{color:var(--or)}
+.nuit .mot .point{color:var(--or-clair)}
+.chapitre .chapo{margin-top:24px;font-size:clamp(20px,4.6vw,25px);line-height:1.38;color:var(--encre-2);max-width:23em}
+.nuit.chapitre .chapo{color:var(--sur-nuit-2)}
+.chap-grille{display:grid}
+.chap-texte{display:contents}
+.chap-visuel{order:1;display:grid;gap:18px;justify-items:center;min-width:0;margin-top:40px}
+.chap-texte > .faits{order:2}
+.chap-texte > .note-planche{order:3}
+.faits{list-style:none;margin:36px 0 0;padding:0;display:grid}
+.faits li{padding:22px 0 22px 46px;border-bottom:1px solid var(--trait);display:grid;gap:6px;position:relative}
+.faits li:first-child{border-top:1px solid var(--trait)}
+.faits li svg{position:absolute;left:0;top:25px;width:26px;height:26px;color:var(--feuille)}
+.faits b{font:400 clamp(25px,2.6vw,30px)/1.15 var(--display)}
+.faits span{color:var(--encre-2);font-size:16.5px}
+.nuit .faits li{border-color:var(--trait-nuit)}
+.nuit .faits li svg{color:var(--or-clair)}
+.nuit .faits span{color:var(--sur-nuit-2)}
+html.anime .faits svg circle{stroke-dasharray:76;stroke-dashoffset:76;transform:rotate(-90deg);transform-origin:13px 13px;transition:stroke-dashoffset .9s var(--sortie);transition-delay:calc(var(--i,0) * 150ms)}
+html.anime .faits svg path{stroke-dasharray:16;stroke-dashoffset:16;transition:stroke-dashoffset .45s var(--sortie);transition-delay:calc(var(--i,0) * 150ms + 420ms)}
+html.anime .faits.vu svg circle,html.anime .faits.vu svg path{stroke-dashoffset:0}
+@media (min-width:960px){
+  .chap-grille{grid-template-columns:minmax(0,5fr) minmax(0,7fr);column-gap:76px;align-items:start}
+  .chapitre .mot{font-size:clamp(70px,calc((100vw - 108px) * .088),96px)}
+  .chap-texte{display:block;position:sticky;top:132px}
+  .chap-visuel{order:0;margin-top:0}
+  .chap-grille.inverse .chap-texte{order:2}
+  .faits.deux{grid-template-columns:1fr 1fr;column-gap:56px}
+  .faits.deux li:nth-child(2){border-top:1px solid var(--trait)}
+}
+
+/* ── Pas à pas : le texte dit le geste, l'écran le montre ─────────────── */
+.suite{margin-top:clamp(56px,9vw,104px);font:italic 400 clamp(32px,8.6vw,44px)/1.06 var(--display);letter-spacing:-.01em}
+.suite .bloc{display:inline-block}
+.nuit .suite{color:var(--or-clair)}
+.plans{list-style:none;margin:clamp(36px,5vw,60px) 0 0;padding:0;display:grid;gap:clamp(64px,9vw,120px)}
+.plan{display:grid;min-width:0}
+.plan-texte{display:grid;gap:8px;max-width:25em;justify-items:start}
+.plan-texte h3{font-size:clamp(28px,6.8vw,34px);line-height:1.08;letter-spacing:-.01em}
+.plan-texte p{color:var(--encre-2);font-size:16.5px}
+.nuit .plan-texte p{color:var(--sur-nuit-2)}
+.num{display:inline-grid;place-items:center;width:40px;height:40px;margin-bottom:6px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--or);font:400 22px/1 var(--display);color:var(--or)}
+.nuit .num{box-shadow:inset 0 0 0 1.5px var(--or-clair);color:var(--or-clair)}
+.etiquette{display:inline-flex;margin-bottom:6px;padding:8px 13px;border-radius:999px;font:600 12.5px/1 var(--texte);letter-spacing:.09em;text-transform:uppercase;background:var(--or-clair);color:var(--nuit)}
+.plan-vue{display:contents}
+.scene-plan{order:1;margin-top:18px;display:flex;justify-content:center;padding:26px 16px 30px;min-width:0}
+.scene-plan .socle{width:min(72vw,300px,calc((100vh - 218px) * .5873 + 18px));width:min(72vw,300px,calc((100svh - 218px) * .5873 + 18px))}
+.scene-plan .appareil{width:100%}
+.nuit .scene-plan{background:radial-gradient(70% 55% at 30% 18%,rgba(243,239,227,.08),transparent 70%),rgba(243,239,227,.045);box-shadow:inset 0 0 0 1px var(--trait-nuit)}
+.plan > .faits{order:2;margin-top:26px}
+.plan > .de-pres{order:2;margin-top:14px;border-radius:16px}
+@media (min-width:960px){
+  .suite{padding-top:44px;border-top:1px solid var(--trait)}
+  .nuit .suite{border-top-color:var(--trait-nuit)}
+  .plans{gap:clamp(96px,9vw,136px)}
+  .plan{grid-template-columns:minmax(0,5fr) minmax(0,7fr);column-gap:76px;align-items:center}
+  .plan-texte{grid-column:1;grid-row:1;gap:12px}
+  .plan-vue{display:block;grid-column:2;grid-row:1}
+  .plan.avec-note .plan-vue{grid-row:1 / span 2}
+  .plan-texte h3{font-size:clamp(34px,3.3vw,46px)}
+  .plan-texte p{font-size:18px}
+  .scene-plan{margin-top:0;padding:48px 40px 52px}
+  .scene-plan .socle{width:min(320px,calc((100vh - 240px) * .5873 + 18px))}
+  .plan > .faits{grid-column:1;grid-row:2;align-self:start;margin-top:34px}
+  .plan > .de-pres{grid-column:1;grid-row:2;align-self:start;width:min(100%,430px);margin-top:34px}
+  .plan.avec-note .plan-texte{align-self:end}
+}
+
+/* ── Vos ventes : la facture, puis Ma TVA (cause-2-visite.html, Encaissez) ── */
+/* Le montant de la TVA sort de la facture, grossit, et rentre dans Ma TVA,
+   qui passe de 0,00 € à 143,70 €. Sans mouvement, les deux sont posés. */
+.ventes .feuille{box-shadow:0 60px 100px -40px rgba(0,0,0,.85),0 0 0 1px rgba(255,255,255,.04)}
+.scene-tva{position:relative;width:min(100%,640px);aspect-ratio:1/1.16;margin:0 auto}
+.scene-tva .feuille{position:absolute;left:0;top:0;width:76%;transition:opacity .8s ease}
+.scene-tva .appareil{position:absolute;right:0;top:21%;width:52%;z-index:2}
+.scene-tva .ecran img.etape{opacity:0}
+.scene-tva .ecran img.etape.vue{opacity:1}
+html.anime .scene-tva .appareil{opacity:0;transform:scale(1.07);transition:opacity .45s ease,transform 1s var(--sortie)}
+.scene-tva .feuille::after{content:"";position:absolute;left:55.5%;right:3.5%;top:49.5%;height:2.6%;border-radius:3px;background:rgba(240,180,60,.34);clip-path:inset(0 100% 0 0);opacity:0;pointer-events:none}
+.scene-tva.surligne .feuille::after{opacity:1;clip-path:inset(0 0 0 0);transition:clip-path .45s var(--va-et-vient)}
+html.anime .scene-tva.telephone .appareil{opacity:1;transform:none}
+html.anime .scene-tva.telephone .feuille{opacity:.55}
+.jeton{position:absolute;left:0;top:0;z-index:5;font:400 clamp(46px,12vw,68px)/1 var(--display);color:var(--or-clair);white-space:nowrap;transform-origin:0 0;opacity:0;pointer-events:none;text-shadow:0 14px 34px rgba(0,0,0,.5);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+
+/* ── Votre banque : les deux façons ───────────────────────────────────── */
+.voies{display:grid;gap:14px;margin-top:40px}
+.voie{padding:26px 24px 28px;border-radius:24px;background:var(--papier);box-shadow:0 0 0 1px var(--trait),0 24px 44px -34px rgba(var(--ombre),.45)}
+.voie svg{display:block;width:32px;height:32px;color:var(--feuille)}
+.voie h3{margin-top:16px;font-size:clamp(32px,7vw,42px)}
+.voie p{margin-top:8px;color:var(--encre-2);font-size:16.5px;max-width:26em}
+html.anime .voies .voie{opacity:0;transform:translateY(28px);transition:opacity .6s ease,transform 1s var(--sortie)}
+html.anime .voies.vu .voie{opacity:1;transform:none}
+html.anime .voies.vu .voie + .voie{transition-delay:.14s}
+@media (min-width:760px){.voies{grid-template-columns:1fr 1fr;gap:18px}}
+.carte-promesse{width:100%;max-width:470px}
+/* La facture d'acompte, sous la scène de la TVA. */
+.papier-acompte{width:100%;max-width:520px;margin:44px auto 0;border-radius:8px}
+/* Une page du PDF, à plat dans sa scène, sous le titre « Pensé avec des comptables ». */
+.scene-page{width:100%;display:flex;justify-content:center;padding:26px 16px 30px}
+.scene-page .feuille{width:100%;max-width:560px;border-radius:8px}
+@media (min-width:960px){.scene-page{padding:44px 36px}}
+
+/* ── Le dossier : le PDF, l'Excel, le FEC ─────────────────────────────── */
+.feuilles{display:grid;gap:14px;width:100%;max-width:520px}
+.feuilles .feuille{border-radius:8px}
+.feuilles .feuille:nth-child(2){width:94%;justify-self:end;transform:rotate(1deg)}
+/* L'Excel et le FEC : leurs vraies cases, recopiées du dossier de novembre.
+   Une feuille blanche, comme le fichier ouvert : la page n'y met pas ses
+   couleurs, sauf le vert de son onglet actif. */
+.tableur,.fec{width:100%;max-width:600px;border-radius:12px;overflow:hidden;background:#fff;color:#1d2b22;box-shadow:0 40px 70px -40px rgba(0,0,0,.65),0 0 0 1px rgba(var(--ombre),.08)}
+.fichier-tete{display:flex;align-items:center;gap:10px;padding:11px 14px;background:#f1f3ef;border-bottom:1px solid #dfe3dc;font:600 13px/1.4 var(--texte);color:#2c3a31;min-width:0}
+/* Le titre dit ce que montre l'extrait : il passe à la ligne plutôt que d'en perdre la fin. */
+.fichier-tete span{min-width:0;overflow-wrap:anywhere}
+.fichier-tete i{flex:none;width:22px;height:22px;border-radius:5px;display:grid;place-items:center;background:var(--action);color:#fff;font:700 11px/1 var(--texte);font-style:normal}
+.fec .fichier-tete i{background:#5b6b60}
+.defile{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.tableur table,.fec table{border-collapse:collapse;min-width:100%;font:400 13px/1.3 var(--texte);font-variant-numeric:tabular-nums}
+.tableur th,.tableur td{border:1px solid #e3e6e1;padding:7px 9px;text-align:left;white-space:nowrap}
+.tableur th{background:#f6f8f4;font-weight:600}
+.tableur td.n,.tableur th.n,.fec td.n,.fec th.n{text-align:right}
+.tableur tr.total td{font-weight:600;background:#fafbf8}
+.onglets{display:flex;gap:2px;padding:0 6px;background:#eef0ec;border-top:1px solid #dfe3dc;overflow-x:auto}
+.onglets button{flex:none;border:0;border-bottom:2px solid transparent;background:transparent;min-height:42px;padding:0 14px;font:500 13.5px/1 var(--texte);color:#4b5a50;cursor:pointer}
+.onglets button[aria-pressed="true"]{background:#fff;color:#12261b;border-bottom-color:var(--action);font-weight:600}
+.fec table{font:400 12.5px/1.35 ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+.fec th,.fec td{padding:7px 9px;text-align:left;white-space:nowrap;border-bottom:1px solid #eceee9}
+.fec td:nth-child(4){white-space:normal;min-width:9.5em}
+.fec th{font-family:var(--texte);font-weight:600;font-size:12px;color:#4b5a50;background:#f6f8f4}
+.fec tr.passe td{background:rgba(240,180,60,.17)}
+.fec tr.journal td{border-top:2px solid #d7dcd4}
+
+/* ── La facture électronique : le chemin d'une facture ─────────────────── */
+.scene-chemin{width:100%;padding:34px 24px 36px}
+.chemin{list-style:none;margin:0 auto;padding:0;display:grid;max-width:440px}
+.chemin li{position:relative;display:grid;grid-template-columns:58px 1fr;gap:18px;padding:0 0 34px;--i:0}
+.chemin li:last-child{padding-bottom:0}
+.chemin li::before{content:"";position:absolute;left:28px;top:58px;bottom:0;width:2px;background:var(--or-clair);transform-origin:50% 0}
+.chemin li:last-child::before{display:none}
+.chemin .rond{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:var(--papier);color:var(--or);box-shadow:0 0 0 1.5px var(--or),0 14px 26px -16px rgba(var(--ombre),.6)}
+.chemin .rond svg{width:26px;height:26px}
+.chemin b{display:block;padding-top:6px;font:400 clamp(26px,5.6vw,30px)/1.1 var(--display)}
+.chemin span{display:block;margin-top:5px;color:var(--encre-2);font-size:16px}
+html.anime .chemin li{opacity:0;transform:translateY(18px);transition:opacity .55s ease calc(var(--i) * .42s),transform .9s var(--sortie) calc(var(--i) * .42s)}
+html.anime .chemin li::before{transform:scaleY(0);transition:transform .5s var(--va-et-vient) calc(var(--i) * .42s + .3s)}
+html.anime .chemin.vu li{opacity:1;transform:none}
+html.anime .chemin.vu li::before{transform:none}
+.dates{margin:36px 0 0;padding:0;list-style:none;display:grid}
+.dates li{display:grid;gap:4px;padding:20px 0;border-top:1px solid var(--trait)}
+.dates li:last-child{border-bottom:1px solid var(--trait)}
+.dates b{font:400 clamp(28px,3vw,34px)/1.05 var(--display);color:var(--or)}
+.dates span{color:var(--encre-2);font-size:16.5px}
+
+/* ── Les questions ────────────────────────────────────────────────────── */
+.questions-grille{display:grid;gap:40px}
+.questions details{border-top:1px solid var(--trait)}
+.questions details:last-child{border-bottom:1px solid var(--trait)}
+.questions summary{cursor:pointer;display:flex;justify-content:space-between;align-items:baseline;gap:20px;padding:23px 0;font:400 clamp(24px,2.4vw,28px)/1.18 var(--display);list-style:none;transition:color .2s}
+.questions summary:hover{color:var(--feuille)}
+.questions summary::-webkit-details-marker{display:none}
+.questions summary::after{content:"";flex:none;width:11px;height:11px;margin-right:4px;border-right:1.5px solid var(--or);border-bottom:1.5px solid var(--or);transform:rotate(45deg) translateY(-4px);transition:transform .35s var(--sortie)}
+.questions details[open] summary::after{transform:rotate(225deg) translateY(-4px)}
+.questions details.ferme summary::after{transform:rotate(45deg) translateY(-4px)}
+.questions .corps{overflow:hidden}
+.questions details p{padding-bottom:26px;color:var(--encre-2);max-width:38em}
+@media (min-width:960px){.questions-grille{grid-template-columns:.8fr 1.2fr;gap:88px}.questions-grille .tete-q{position:sticky;top:132px;align-self:start}}
+
+/* ── La fin, le pied, le bouton sous le pouce ─────────────────────────── */
+.fin{text-align:center;padding:clamp(110px,15vw,180px) 0 calc(clamp(110px,15vw,180px) + var(--coin));overflow:hidden;background:var(--nuit)}
+.couchant{position:absolute;z-index:-2;left:50%;top:0;width:min(170vw,1300px);aspect-ratio:1;margin-left:calc(min(170vw,1300px) / -2);border-radius:50%;background:radial-gradient(closest-side,rgba(240,180,60,.3),rgba(240,180,60,.13) 44%,rgba(240,180,60,.04) 66%,transparent 76%);transform:translate3d(0,calc(-52% + var(--p,.38) * 118%),0);pointer-events:none}
+.fin h2{font-size:clamp(50px,11.5vw,108px);line-height:.98;max-width:11em;margin-inline:auto}
+.fin .actions{justify-content:center;margin-top:44px}
+.fin .rassure{color:var(--sur-nuit-2)}
+.pied{background:var(--nuit-2);padding:72px 0 0;overflow:hidden}
+.pied-grille{display:grid;gap:44px}
+.pied .marque{font-size:36px;color:var(--sur-nuit)}
+.pied .devise{margin-top:10px;color:var(--sur-nuit-2);font-size:16px}
+.pied nav{display:grid;grid-template-columns:1fr 1fr;gap:32px 24px}
+.pied h3{font:600 12.5px/1 var(--texte);letter-spacing:.12em;text-transform:uppercase;color:var(--or-clair)}
+.pied ul{list-style:none;padding:0;margin:14px 0 0}
+.pied li a{display:block;padding:7px 0;color:var(--sur-nuit);text-decoration:none;font-size:16px}
+.pied li a:hover{text-decoration:underline}
+.pied .bas{margin-top:52px;padding-top:20px;border-top:1px solid var(--trait-nuit);color:var(--sur-nuit-2);font-size:14px}
+.geant{margin:40px 0 0;padding-bottom:calc(8px + env(safe-area-inset-bottom));font:400 clamp(150px,41vw,560px)/.78 var(--display);letter-spacing:-.03em;text-align:center;white-space:nowrap;overflow:hidden;color:transparent;-webkit-text-stroke:1px color-mix(in srgb,var(--or-clair) 62%,transparent);user-select:none;-webkit-user-select:none}
+.geant span{display:block}
+html.anime .geant span{transform:translateY(62%);transition:transform 1.6s var(--sortie)}
+html.anime .geant.vu span{transform:none}
+@media (min-width:900px){.pied-grille{grid-template-columns:1fr 1.6fr}.pied nav{grid-template-columns:repeat(3,1fr)}}
+.pouce{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:15;display:flex;justify-content:center;transform:translateY(calc(100% + 24px + env(safe-area-inset-bottom)));visibility:hidden;transition:transform .5s var(--sortie),visibility 0s linear .5s;pointer-events:none}
+.pouce.vu{transform:none;visibility:visible;transition:transform .5s var(--sortie),visibility 0s;pointer-events:auto}
+.pouce .bouton{width:100%;max-width:420px;box-shadow:0 20px 44px -16px rgba(var(--ombre),.75)}
+@media (min-width:960px){.pouce{display:none}}
+@media (prefers-reduced-motion:reduce){
+  .pouce,.bouton,.bouton::after,.liens a::after,.questions summary::after{transition:none}
+}
+</style>
+</head>
+<body>
+
+<header class="barre" id="barre">
+  <div class="large">
+    <a class="marque" href="cause-2-visite.html">Cause</a>
+    <nav class="liens" aria-label="Rubriques">
+      <a href="#ventes">Les ventes</a>
+      <a href="#banque">La banque</a>
+      <a href="#depenses">Les dépenses</a>
+      <a href="#dossier">Le dossier</a>
+      <a href="#porte">La porte du comptable</a>
+      <a href="#facture-electronique">La facture électronique</a>
+    </nav>
+    <div class="droite">
+      <button type="button" class="ouvre-menu" aria-expanded="false" aria-controls="menu">Menu</button>
+      <a class="lien-demo" href="cause-2-visite.html#prix">Essai gratuit</a>
+    </div>
+  </div>
+  <span class="fil" aria-hidden="true"></span>
+</header>
+
+<nav class="menu" id="menu" aria-label="Rubriques">
+  <button type="button" class="ferme">Fermer</button>
+  <a href="#ventes" style="--i:0">Les ventes</a>
+  <a href="#banque" style="--i:1">La banque</a>
+  <a href="#depenses" style="--i:2">Les dépenses</a>
+  <a href="#dossier" style="--i:3">Le dossier</a>
+  <a href="#porte" style="--i:4">La porte du comptable</a>
+  <a href="#facture-electronique" style="--i:5">La facture électronique</a>
+  <a href="cause-2-visite.html" style="--i:6">Tout Cause</a>
+  <a class="bouton" href="cause-2-visite.html#prix" style="--i:7">Essayer 15 jours gratuits</a>
+</nav>
+
+<div class="planche-tete">
+  <div class="large">
+    <p><b>Planche du 27 décembre 2026.</b> Trois passages ne sont pas encore vrais : ils sont encadrés en pointillés.</p>
+    <button type="button" id="notes-planche" aria-pressed="false">Voir sans les notes</button>
+  </div>
+</div>
+
+<main>
+
+<section class="ouverture">
+  <div class="large ouverture-grille">
+    <div>
+      <h1 data-monte>Pour votre <em>comptable.</em></h1>
+      <p class="chapo">Vos ventes, votre banque et vos dépenses, rangées dans un seul dossier. Votre comptable le reçoit en PDF, en Excel et en FEC, ou entre dans Cause.</p>
+      <div class="actions">
+        <a class="bouton" href="cause-2-visite.html#prix">Essayer 15 jours gratuits</a>
+        <a class="bouton clair" href="#ventes">Voir comment ça marche</a>
+      </div>
+      <p class="rassure">Cause prépare. Votre comptable valide.</p>
+    </div>
+    <div class="scene plateau socle" id="plateau" data-t aria-hidden="true">
+      <div class="pose pose-g"><div class="entre entre-g"><figure class="feuille"><img src="images/compta-pdf-sommaire.jpg" alt="" width="1241" height="1000"></figure></div></div>
+      <div class="pose pose-d"><div class="entre entre-d"><figure class="feuille"><img src="images/compta-pdf-photos.jpg" alt="" width="1241" height="1000"></figure></div></div>
+      <div class="pose pose-appareil"><div class="entre entre-appareil"><div class="appareil"><div class="ecran"><img src="images/compta-client.jpg" alt="Ce que voit le comptable dans Cause : le dossier de novembre des Jardins de Valmorin, à télécharger en PDF, en Excel ou en FEC" width="1170" height="1992"></div></div></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="chapitre papier nappe" id="pense">
+  <div class="large">
+    <div class="chap-grille">
+      <div class="chap-texte">
+        <h2 class="mot" data-monte>Pensé avec des comptables<span class="point">.</span></h2>
+        <p class="chapo">Cause a été construit avec des comptables et des cabinets d'experts-comptables, pour leur remettre ce qu'ils attendent, sans rien ressaisir.</p>
+        <ul class="faits" data-vu="0.3">
+          <li><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="13" cy="13" r="12"/><path d="M8 13.4l3.4 3.3L18.2 9.5" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Une pièce pour chaque ligne.</b><span>Un ticket, une facture, ou la raison de son absence : un prêt, une cotisation, un ticket perdu.</span></li>
+          <li><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="13" cy="13" r="12"/><path d="M8 13.4l3.4 3.3L18.2 9.5" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Chaque dépense à son compte.</b><span>Le numéro du plan comptable, ou celui de votre cabinet.</span></li>
+          <li><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="13" cy="13" r="12"/><path d="M8 13.4l3.4 3.3L18.2 9.5" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Ses fichiers à lui.</b><span>Le FEC et l'Excel s'ouvrent dans son logiciel.</span></li>
+        </ul>
+        <p class="note-planche"><strong>Note de planche, à confirmer</strong>Le dépôt ne parle que de ta comptable. Si c'est une seule personne, écrire « construit avec une experte-comptable ».</p>
+      </div>
+      <div class="chap-visuel">
+        <div class="scene sable scene-page">
+          <figure class="feuille" data-vu="0.3"><img src="images/compta-pdf-ligne.jpg" alt="Une page du PDF du dossier : Matériaux et plants, compte 601, la ligne CB Point P Valmorin de 186,00 euros et son ticket, TVA déduite au 44566" width="1241" height="470" decoding="async"></figure>
+        </div>
+        <p class="sous">Une page du PDF : la dépense, son compte, son ticket.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="chapitre nuit ventes nappe" id="ventes">
+  <div class="large chap-grille inverse">
+    <div class="chap-texte">
+      <h2 class="mot" data-monte>Vos ventes<span class="point">.</span></h2>
+      <p class="chapo">Chaque facture et chaque acompte comptent dans votre TVA. Rien à ressaisir.</p>
+      <ul class="faits" data-vu="0.3">
+        <li><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="13" cy="13" r="12"/><path d="M8 13.4l3.4 3.3L18.2 9.5" stroke-linecap="round" stroke-linejoin="round"/></svg><b>La facture part.</b><span>Elle s'écrit au registre des ventes du dossier.</span></li>
+        <li><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="13" cy="13" r="12"/><path d="M8 13.4l3.4 3.3L18.2 9.5" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Le client paie.</b><span>Avec la banque reliée, Cause vous demande quelle facture le virement paie : un oui suffit. Sans banque, vous notez le règlement.</span></li>
+        <li><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="13" cy="13" r="12"/><path d="M8 13.4l3.4 3.3L18.2 9.5" stroke-linecap="round" stroke-linejoin="round"/></svg><b>L'acompte aussi.</b><span>Sa TVA compte le mois où vous le recevez. Pour un client professionnel, Cause fait sa facture d'acompte.</span></li>
+        <li><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="13" cy="13" r="12"/><path d="M8 13.4l3.4 3.3L18.2 9.5" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Ma TVA se tient seule.</b><span>TVA collectée moins TVA déductible. Cause prépare le montant ; vous le déclarez.</span></li>
+      </ul>
+    </div>
+    <div class="chap-visuel">
+      <div class="scene-tva" id="scene-tva">
+        <figure class="feuille blanche"><img src="images/compta-facture.jpg" alt="La facture F2026-000001 pour M. Lemaire, Création d'un massif : 718,50 euros hors taxe, TVA 20 % 143,70 euros, 862,20 euros à payer" width="1654" height="2339" decoding="async"></figure>
+        <div class="appareil"><div class="ecran"><img src="images/compta-tva-apres.jpg" alt="Ma TVA de novembre dans Cause : TVA collectée 236,10 euros, TVA déductible 41,40 euros, TVA à payer 194,70 euros" width="1170" height="1992" decoding="async"></div></div>
+        <span class="jeton" aria-hidden="true">143,70 €</span>
+      </div>
+      <p class="sous">Payée le 16 novembre : sa TVA rejoint celle de l'acompte, dans Ma TVA de novembre.</p>
+      <figure class="feuille papier-acompte" data-vu="0.3"><img src="images/compta-facture-acompte.jpg" alt="La facture d'acompte F2026-000002 de la SCI du Moulin : acompte sur le devis 2026-000002, 462,00 euros hors taxe, TVA 92,40 euros, 554,40 euros, acquittée le 20 novembre 2026" width="1241" height="860" decoding="async"></figure>
+      <p class="sous">La facture d'acompte, faite le jour du virement.</p>
+    </div>
+  </div>
+</section>
+
+<section class="chapitre fond nappe" id="banque">
+  <div class="large">
+    <h2 class="mot" data-monte>Votre banque<span class="point">.</span></h2>
+    <p class="chapo">Reliée, ou sans elle. Le dossier se remplit dans les deux cas.</p>
+    <div class="voies" data-vu="0.25">
+      <article class="voie">
+        <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5 16 5l12 7.5"/><path d="M6.5 13v11M12.5 13v11M19.5 13v11M25.5 13v11"/><path d="M4 27h24"/></svg>
+        <h3>Reliée.</h3>
+        <p>Chaque paiement de la carte arrive seul, et attend son ticket. Chaque virement reçu trouve sa facture.</p>
+      </article>
+      <article class="voie">
+        <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="9" width="22" height="16" rx="3"/><circle cx="16" cy="17" r="4.5"/><path d="M11.5 9l1.8-3h5.4l1.8 3"/></svg>
+        <h3>Sans banque.</h3>
+        <p>Vous photographiez vos tickets et notez vos règlements. Le dossier se remplit de ce que vous notez.</p>
+      </article>
+    </div>
+    <p class="note-planche"><strong>Note de planche, pas encore vrai</strong>La banque reliée n'est ouverte qu'à tes propres comptes : il faut un contrat avec un agrégateur bancaire (Enable Banking, ou Bridge) pour l'ouvrir à tes clients (<code>docs/A-FAIRE.md</code>, point 13). Sans banque, tes clients ont déjà les tickets, les règlements notés, les factures et la TVA. Ce qui vient de la banque attend ce contrat : la question du virement, le Check up, les lignes à justifier.</p>
+    <ol class="plans">
+      <li class="plan">
+        <div class="plan-texte"><span class="etiquette">Sans banque</span><h3>Vos tickets et vos règlements font le dossier.</h3><p>Chaque ticket photographié, chaque chèque ou virement noté sur sa facture y entre.</p></div>
+        <div class="plan-vue"><div class="scene sable scene-plan"><div class="socle" data-t><div class="tourne"><div class="appareil"><div class="ecran"><img src="images/compta-sans-banque-rempli.jpg" alt="Pour mon comptable, sans banque reliée : 2 achats et 1 règlement font le dossier en cours, 154,80 euros sortis et 780,00 euros entrés" width="1170" height="1992" decoding="async"></div></div></div></div></div></div>
+      </li>
+    </ol>
+    <p class="suite" data-monte><span class="bloc">Relier sa banque,</span> <span class="bloc">pas à pas.</span></p>
+    <ol class="plans">
+      <li class="plan">
+        <div class="plan-texte"><span class="num">1</span><h3>Touchez « Relier ma banque ».</h3><p>Dans Terminés, Pour mon comptable.</p></div>
+        <div class="plan-vue"><div class="scene scene-plan"><div class="socle" data-t><div class="tourne"><div class="appareil"><div class="ecran"><img src="images/compta-sans-banque.jpg" alt="Pour mon comptable, sans banque : Aucune banque reliée, et le bouton Relier ma banque" width="1170" height="1992" decoding="async"></div></div></div></div></div></div>
+      </li>
+      <li class="plan avec-note">
+        <div class="plan-texte"><span class="num">2</span><h3>Choisissez votre banque, et donnez votre accord chez elle.</h3><p>Vous vous connectez sur le site de votre banque, comme d'habitude. Cause ne voit jamais vos codes.</p></div>
+        <div class="plan-vue"><div class="scene scene-plan"><figure class="gros carte-promesse" data-vu="0.3"><img src="images/compta-sur-ce-compte.jpg" alt="Sur ce compte : Cause lit les entrées et les sorties. Il ne peut ni payer, ni déplacer de l'argent. Il ne met rien au relevé de TVA sans votre oui." width="1038" height="648" decoding="async"></figure></div></div>
+        <ul class="faits" data-vu="0.3">
+          <li><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="13" cy="13" r="12"/><path d="M8 13.4l3.4 3.3L18.2 9.5" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Un accord de 90 jours.</b><span>Une semaine avant la fin, Cause vous prévient : vous redonnez votre accord chez votre banque.</span></li>
+        </ul>
+      </li>
+      <li class="plan">
+        <div class="plan-texte"><span class="num">3</span><h3>Vos lignes arrivent.</h3><p>Quand vous ouvrez Cause, au plus toutes les demi-heures. Chaque ligne prend sa catégorie et son numéro de compte.</p></div>
+        <div class="plan-vue"><div class="scene scene-plan"><div class="socle" data-t style="--cote:19deg"><div class="tourne"><div class="appareil"><div class="ecran"><img src="images/compta-releve.jpg" alt="Le relevé de décembre dans Cause : 1 991,03 euros de sorties, 1 293,60 euros d'entrées, 2 lignes à justifier, chaque ligne avec sa catégorie et son compte" width="1170" height="1992" decoding="async"></div></div></div></div></div></div>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="chapitre papier nappe" id="depenses">
+  <div class="large">
+    <h2 class="mot" data-monte>Vos dépenses<span class="point">.</span></h2>
+    <p class="chapo">Photographiez le ticket : Cause le lit et le range. Avec la banque reliée, il trouve sa ligne.</p>
+    <ol class="plans">
+      <li class="plan">
+        <div class="plan-texte"><span class="num">1</span><h3>Check up.</h3><p>Avec la banque reliée, Cause relie chaque ticket à sa ligne, et vous dit ce qui attend encore.</p></div>
+        <div class="plan-vue"><div class="scene sable scene-plan"><div class="socle" data-t><div class="tourne"><div class="appareil"><div class="ecran"><img src="images/compta-checkup.jpg" alt="Après le Check up : 3 lignes vues, 1 reliée, 2 attendent votre réponse" width="1170" height="1992" decoding="async"></div></div></div></div></div></div>
+      </li>
+      <li class="plan">
+        <div class="plan-texte"><span class="num">2</span><h3>Ce qui manque se voit.</h3><p>Une ligne de banque sans pièce attend : photographiez le ticket, joignez la facture, ou dites « Ticket perdu ».</p></div>
+        <div class="plan-vue"><div class="scene sable scene-plan"><div class="socle" data-t style="--cote:19deg"><div class="tourne"><div class="appareil"><div class="ecran"><img src="images/compta-a-justifier.jpg" alt="À justifier : Quincaillerie Moreau 143,20 euros, aucun ticket ne correspond, Photographier le ticket ou Ticket perdu ; le virement à la Pépinière des Coteaux, 685,93 euros, Joindre la facture" width="1170" height="1992" decoding="async"></div></div></div></div></div></div>
+      </li>
+      <li class="plan avec-note">
+        <div class="plan-texte"><span class="num">3</span><h3>La TVA déductible suit.</h3><p>Chaque ticket lu entre dans Ma TVA. En décembre : 215,60 € collectés, 22,90 € déductibles, 192,70 € à payer.</p></div>
+        <div class="plan-vue"><div class="scene sable scene-plan"><div class="socle" data-t><div class="tourne"><div class="appareil"><div class="ecran"><img src="images/compta-tva-decembre.jpg" alt="Ma TVA de décembre : TVA collectée 215,60 euros, TVA déductible 22,90 euros, TVA à payer 192,70 euros, avec Scanner un ticket et Écrire à la main" width="1170" height="1992" decoding="async"></div></div></div></div></div></div>
+        <ul class="faits" data-vu="0.3">
+          <li><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="13" cy="13" r="12"/><path d="M8 13.4l3.4 3.3L18.2 9.5" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Un ticket perdu.</b><span>La dépense compte ; sa TVA ne se déduit pas.</span></li>
+          <li><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="13" cy="13" r="12"/><path d="M8 13.4l3.4 3.3L18.2 9.5" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Un salaire, un loyer, un prêt.</b><span>Une ligne sans ticket se range en un mot.</span></li>
+          <li><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="13" cy="13" r="12"/><path d="M8 13.4l3.4 3.3L18.2 9.5" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Les numéros de votre cabinet.</b><span>Cause les reprend de son FEC, dans Réglages.</span></li>
+        </ul>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="chapitre nuit nappe" id="dossier">
+  <div class="large">
+    <h2 class="mot" data-monte>Le dossier<span class="point">.</span></h2>
+    <p class="chapo">Chaque ligne a sa pièce : vous arrêtez le dossier. Il est rangé, gardé dix ans, et prêt pour votre comptable.</p>
+    <ol class="plans">
+      <li class="plan">
+        <div class="plan-texte"><span class="num">1</span><h3>« Arrêter mon dossier ici ».</h3><p>À la fin du mois, du trimestre, quand vous voulez. Il se range dans Mes dossiers justifiés.</p></div>
+        <div class="plan-vue"><div class="scene scene-plan"><div class="socle" data-t><div class="tourne"><div class="appareil"><div class="ecran"><img src="images/compta-mes-dossiers.jpg" alt="Mes dossiers justifiés, gardés dix ans : le dossier du 1er au 30 novembre 2026, rangé le 27 décembre 2026, en PDF" width="1170" height="1992" decoding="async"></div></div></div></div></div></div>
+      </li>
+      <li class="plan">
+        <div class="plan-texte"><span class="etiquette">PDF</span><h3>Le dossier à lire.</h3><p>Chaque ligne de banque avec sa pièce, ce que range chaque compte, et les photos des tickets.</p></div>
+        <div class="plan-vue"><div class="scene scene-plan"><div class="feuilles" data-vu="0.2">
+          <figure class="feuille"><img src="images/compta-pdf-sommaire.jpg" alt="La première page du PDF : Dossier justifié du 1er au 30 novembre 2026, Les Jardins de Valmorin, chaque ligne de la banque a son justificatif, et ce que range le dossier compte par compte" width="1241" height="1000" decoding="async"></figure>
+          <figure class="feuille"><img src="images/compta-pdf-photos.jpg" alt="La page des photos des justificatifs : les tickets Point P et Station du Val" width="1241" height="1000" decoding="async"></figure>
+        </div></div></div>
+      </li>
+      <li class="plan">
+        <div class="plan-texte"><span class="etiquette">Excel</span><h3>Le dossier à trier.</h3><p>Une feuille pour les ventes, les achats, la banque et les comptes. Touchez les onglets.</p></div>
+        <div class="plan-vue"><div class="scene scene-plan">
+          <div class="tableur" id="tableur">
+            <div class="fichier-tete"><i aria-hidden="true">X</i><span>Dossier 2026-11.xlsx</span></div>
+            <div class="defile" data-feuille="ventes" hidden><table>
+              <thead><tr><th>N° de facture</th><th>Date</th><th>Client</th><th>Chantier</th><th>Compte</th><th class="n">HT</th><th class="n">TVA 20 %</th><th class="n">TTC</th><th>Payée le</th><th class="n">Reste dû</th></tr></thead>
+              <tbody>
+                <tr><td>F2026-000001</td><td>06/11/2026</td><td>Lemaire</td><td>Création d&#x27;un massif</td><td>706</td><td class="n">718,50</td><td class="n">143,70</td><td class="n">862,20</td><td>16/11/2026</td><td class="n">0,00</td></tr>
+                <tr><td>F2026-000002</td><td>20/11/2026</td><td>SCI du Moulin</td><td>Facture d&#x27;acompte, devis 2026-000002</td><td>4191</td><td class="n">462,00</td><td class="n">92,40</td><td class="n">554,40</td><td>20/11/2026</td><td class="n">0,00</td></tr>
+                <tr class="total"><td>Total</td><td></td><td></td><td></td><td></td><td class="n">718,50</td><td class="n">143,70</td><td class="n">862,20</td><td></td><td class="n">0,00</td></tr>
+              </tbody></table></div>
+            <div class="defile" data-feuille="achats"><table>
+              <thead><tr><th>Pièce</th><th>Date</th><th>Payé à</th><th>Catégorie</th><th>Compte</th><th class="n">HT</th><th class="n">TVA</th><th>Compte TVA</th><th class="n">TVA autoliquidée</th><th class="n">TTC</th><th>Ligne de banque</th><th>Justificatif</th><th>Page PDF</th></tr></thead>
+              <tbody>
+                <tr><td>A 001</td><td>04/11/2026</td><td>Point P</td><td>Matériaux et plants</td><td>601</td><td class="n">155,00</td><td class="n">31,00</td><td>44566</td><td class="n"></td><td class="n">186,00</td><td>CB POINT P VALMORIN</td><td>Ticket Point P</td><td>5</td></tr>
+                <tr><td>A 002</td><td>09/11/2026</td><td>Station du Val</td><td>Carburant</td><td>6061</td><td class="n">52,00</td><td class="n">10,40</td><td>44566</td><td class="n"></td><td class="n">62,40</td><td>CB STATION DU VAL</td><td>Ticket Station du Val</td><td>6</td></tr>
+                <tr><td>A 006</td><td>30/11/2026</td><td>Urssaf</td><td>Vos cotisations à vous</td><td>646</td><td class="n">612,00</td><td class="n">0,00</td><td></td><td class="n"></td><td class="n">612,00</td><td>PRLV URSSAF</td><td>Par sa nature : impôts, cotisations</td><td>7</td></tr>
+                <tr><td>A 003</td><td>10/11/2026</td><td>Banque</td><td>Emprunt</td><td>164</td><td class="n">412,50</td><td class="n">0,00</td><td></td><td class="n"></td><td class="n">412,50</td><td>PRLV PRET CAMION</td><td>Par sa nature : un prêt</td><td>8</td></tr>
+                <tr><td>A 005</td><td>25/11/2026</td><td>Le Relais</td><td>À classer</td><td>471</td><td class="n">28,60</td><td class="n">0,00</td><td></td><td class="n"></td><td class="n">28,60</td><td>CB LE RELAIS</td><td>Ticket perdu, mention validée</td><td>9</td></tr>
+                <tr class="total"><td>Total</td><td></td><td></td><td></td><td></td><td class="n">1 260,10</td><td class="n">41,40</td><td></td><td class="n">0,00</td><td class="n">1 301,50</td><td></td><td></td><td></td></tr>
+              </tbody></table></div>
+            <div class="defile" data-feuille="banque" hidden><table>
+              <thead><tr><th>Date</th><th>Libellé de la banque</th><th class="n">Débit</th><th class="n">Crédit</th><th>Pièce</th><th>Catégorie</th><th>Compte</th></tr></thead>
+              <tbody>
+                <tr><td>04/11/2026</td><td>CB POINT P VALMORIN</td><td class="n">186,00</td><td class="n"></td><td>A 001</td><td>Matériaux et plants</td><td>601</td></tr>
+                <tr><td>09/11/2026</td><td>CB STATION DU VAL</td><td class="n">62,40</td><td class="n"></td><td>A 002</td><td>Carburant</td><td>6061</td></tr>
+                <tr><td>10/11/2026</td><td>PRLV PRET CAMION</td><td class="n">412,50</td><td class="n"></td><td>A 003</td><td>Emprunt</td><td>164</td></tr>
+                <tr><td>16/11/2026</td><td>VIR M LEMAIRE F2026-000001</td><td class="n"></td><td class="n">862,20</td><td>F2026-000001</td><td>Paiement de client</td><td>411</td></tr>
+                <tr><td>20/11/2026</td><td>VIR SCI DU MOULIN ACOMPTE DEVIS</td><td class="n"></td><td class="n">554,40</td><td>A 004</td><td>Acomptes reçus</td><td>4191</td></tr>
+                <tr><td>25/11/2026</td><td>CB LE RELAIS</td><td class="n">28,60</td><td class="n"></td><td>A 005</td><td>À classer</td><td>471</td></tr>
+                <tr><td>30/11/2026</td><td>PRLV URSSAF</td><td class="n">612,00</td><td class="n"></td><td>A 006</td><td>Vos cotisations à vous</td><td>646</td></tr>
+                <tr class="total"><td>Total</td><td></td><td class="n">1 301,50</td><td class="n">1 416,60</td><td></td><td></td><td></td></tr>
+              </tbody></table></div>
+            <div class="defile" data-feuille="comptes" hidden><table>
+              <thead><tr><th>Compte</th><th>Intitulé</th><th>Catégories de Cause</th><th class="n">Débit</th><th class="n">Crédit</th><th class="n">Solde</th></tr></thead>
+              <tbody>
+                <tr><td>164</td><td>Emprunts auprès des établissements de crédit</td><td>Emprunt</td><td class="n">412,50</td><td class="n">0,00</td><td class="n">412,50</td></tr>
+                <tr><td>401</td><td>Fournisseurs</td><td>Fournisseurs</td><td class="n">248,40</td><td class="n">248,40</td><td class="n">0,00</td></tr>
+                <tr><td>411</td><td>Clients</td><td>Clients</td><td class="n">862,20</td><td class="n">862,20</td><td class="n">0,00</td></tr>
+                <tr><td>4191</td><td>Clients, avances et acomptes reçus sur commandes</td><td>Acomptes reçus</td><td class="n">0,00</td><td class="n">462,00</td><td class="n">-462,00</td></tr>
+                <tr><td>44566</td><td>TVA sur autres biens et services</td><td>TVA déductible</td><td class="n">41,40</td><td class="n">0,00</td><td class="n">41,40</td></tr>
+                <tr><td>44571</td><td>TVA collectée</td><td>TVA due</td><td class="n">0,00</td><td class="n">236,10</td><td class="n">-236,10</td></tr>
+                <tr><td>44574</td><td>TVA sur encaissements, en attente</td><td>TVA en attente du paiement</td><td class="n">143,70</td><td class="n">143,70</td><td class="n">0,00</td></tr>
+                <tr><td>471</td><td>Compte d&#x27;attente</td><td>À classer</td><td class="n">28,60</td><td class="n">0,00</td><td class="n">28,60</td></tr>
+                <tr><td>512</td><td>Banques</td><td>Banque</td><td class="n">1 416,60</td><td class="n">1 301,50</td><td class="n">115,10</td></tr>
+                <tr><td>601</td><td>Achats stockés, matières premières et fournitures</td><td>Matériaux et plants</td><td class="n">155,00</td><td class="n">0,00</td><td class="n">155,00</td></tr>
+                <tr><td>6061</td><td>Fournitures non stockables, eau, énergie</td><td>Carburant</td><td class="n">52,00</td><td class="n">0,00</td><td class="n">52,00</td></tr>
+                <tr><td>646</td><td>Cotisations sociales personnelles de l&#x27;exploitant</td><td>Vos cotisations à vous</td><td class="n">612,00</td><td class="n">0,00</td><td class="n">612,00</td></tr>
+                <tr><td>706</td><td>Prestations de services</td><td>Ventes, travaux et prestations</td><td class="n">0,00</td><td class="n">718,50</td><td class="n">-718,50</td></tr>
+                <tr class="total"><td>Total</td><td></td><td></td><td class="n">3 972,40</td><td class="n">3 972,40</td><td class="n">0,00</td></tr>
+              </tbody></table></div>
+            <div class="onglets" role="group" aria-label="Feuilles du classeur">
+              <button type="button" data-montre="ventes" aria-pressed="false">Ventes</button>
+              <button type="button" data-montre="achats" aria-pressed="true">Achats</button>
+              <button type="button" data-montre="banque" aria-pressed="false">Banque</button>
+              <button type="button" data-montre="comptes" aria-pressed="false">Comptes</button>
+            </div>
+          </div>
+        </div></div>
+      </li>
+      <li class="plan avec-note">
+        <div class="plan-texte"><span class="etiquette">FEC</span><h3>Le dossier pour son logiciel.</h3><p>Le format que lit le logiciel de votre comptable, en partie double. Ici, TVA sur les encaissements : celle de la facture attend son paiement, celle de l'acompte est due à son arrivée.</p></div>
+        <div class="plan-vue"><div class="scene scene-plan">
+          <div class="fec">
+            <div class="fichier-tete"><i aria-hidden="true">F</i><span>841207395_import_FEC_2026-11.txt : la facture de M. Lemaire, son paiement, l'acompte de la SCI du Moulin</span></div>
+            <div class="defile"><table>
+              <thead><tr><th>Journal</th><th>Date</th><th>Compte</th><th>Libellé du compte</th><th class="n">Débit</th><th class="n">Crédit</th></tr></thead>
+              <tbody>
+                <tr><td>VT</td><td>20261106</td><td>411</td><td>Clients</td><td class="n">862,20</td><td class="n">0,00</td></tr>
+                <tr><td>VT</td><td>20261106</td><td>706</td><td>Prestations de services</td><td class="n">0,00</td><td class="n">718,50</td></tr>
+                <tr class="passe"><td>VT</td><td>20261106</td><td>44574</td><td>TVA sur encaissements, en attente</td><td class="n">0,00</td><td class="n">143,70</td></tr>
+                <tr class="journal"><td>BQ</td><td>20261116</td><td>512</td><td>Banques</td><td class="n">862,20</td><td class="n">0,00</td></tr>
+                <tr><td>BQ</td><td>20261116</td><td>411</td><td>Clients</td><td class="n">0,00</td><td class="n">862,20</td></tr>
+                <tr class="passe"><td>BQ</td><td>20261116</td><td>44574</td><td>TVA sur encaissements, en attente</td><td class="n">143,70</td><td class="n">0,00</td></tr>
+                <tr class="passe"><td>BQ</td><td>20261116</td><td>44571</td><td>TVA collectée</td><td class="n">0,00</td><td class="n">143,70</td></tr>
+                <tr class="journal"><td>BQ</td><td>20261120</td><td>512</td><td>Banques</td><td class="n">554,40</td><td class="n">0,00</td></tr>
+                <tr><td>BQ</td><td>20261120</td><td>4191</td><td>Clients, avances et acomptes reçus sur commandes</td><td class="n">0,00</td><td class="n">462,00</td></tr>
+                <tr class="passe"><td>BQ</td><td>20261120</td><td>44571</td><td>TVA collectée</td><td class="n">0,00</td><td class="n">92,40</td></tr>
+              </tbody></table></div>
+          </div>
+        </div></div>
+        <ul class="faits" data-vu="0.3">
+          <li><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="13" cy="13" r="12"/><path d="M8 13.4l3.4 3.3L18.2 9.5" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Un fichier d'import.</b><span>Il remplit sa comptabilité. Le FEC de l'exercice reste celui que son logiciel produit à la clôture.</span></li>
+        </ul>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="chapitre fond nappe" id="porte">
+  <div class="large">
+    <h2 class="mot" data-monte>La porte du comptable<span class="point">.</span></h2>
+    <p class="chapo">Votre comptable entre dans Cause avec son propre accès, aussi longtemps que vous le voulez. Seule la comptabilité s'ouvre.</p>
+    <ol class="plans">
+      <li class="plan avec-note">
+        <div class="plan-texte"><span class="num">1</span><h3>Invitez votre comptable.</h3><p>Son nom et son e-mail, dans Votre comptable. Vous choisissez ce qui se voit : tout, au fil des jours, ou les dossiers arrêtés seulement.</p></div>
+        <div class="plan-vue"><div class="scene scene-plan"><div class="socle" data-t><div class="tourne"><div class="appareil"><div class="ecran"><img src="images/compta-votre-comptable.jpg" alt="Votre comptable : Claire Martin, accès ouvert le 27 décembre, Retirer l'accès ; ce que votre comptable voit : Tout, au fil des jours, ou Les dossiers arrêtés seulement" width="1170" height="1992" decoding="async"></div></div></div></div></div></div>
+        <ul class="faits" data-vu="0.3">
+          <li><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="13" cy="13" r="12"/><path d="M8 13.4l3.4 3.3L18.2 9.5" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Trois personnes au plus.</b><span>Seul le patron invite.</span></li>
+        </ul>
+      </li>
+      <li class="plan">
+        <div class="plan-texte"><span class="num">2</span><h3>Un code, pas de mot de passe.</h3><p>Votre comptable reçoit un code par e-mail, et entre.</p></div>
+        <div class="plan-vue"><div class="scene sable scene-plan"><div class="socle" data-t style="--cote:19deg"><div class="tourne"><div class="appareil"><div class="ecran"><img src="images/compta-porte.jpg" alt="La porte des comptables : Vos clients sur Cause, son e-mail, et Recevoir un code" width="1170" height="1992" decoding="async"></div></div></div></div></div></div>
+      </li>
+      <li class="plan">
+        <div class="plan-texte"><span class="num">3</span><h3>Tous ses clients, une seule porte.</h3><p>Chaque artisan qui l'invite s'ajoute à la même liste.</p></div>
+        <div class="plan-vue"><div class="scene scene-plan"><div class="socle" data-t><div class="tourne"><div class="appareil"><div class="ecran"><img src="images/compta-clients.jpg" alt="Vos clients : Élagage Moreau, Les Jardins de Valmorin avec un dossier jusqu'au 30 novembre 2026, Paysages du Coteau" width="1170" height="1992" decoding="async"></div></div></div></div></div></div>
+      </li>
+      <li class="plan">
+        <div class="plan-texte"><span class="num">4</span><h3>Les fichiers, en un toucher.</h3><p>Le PDF, l'Excel, le FEC, ou tout le dossier rangé.</p></div>
+        <div class="plan-vue"><div class="scene sable scene-plan"><div class="socle" data-t style="--cote:19deg"><div class="tourne"><div class="appareil"><div class="ecran"><img src="images/compta-client.jpg" alt="Les Jardins de Valmorin chez le comptable : le dossier en cours, et celui de novembre en PDF, Excel, FEC, Tout le dossier rangé, Vérifier ligne à ligne" width="1170" height="1992" decoding="async"></div></div></div></div></div></div>
+      </li>
+      <li class="plan avec-note">
+        <div class="plan-texte"><span class="num">5</span><h3>Vérifier ligne par ligne.</h3><p>Chaque ligne se valide ou se rejette. Une ligne rejetée vous revient ; le dossier vérifié se signe.</p></div>
+        <div class="plan-vue"><div class="scene scene-plan"><div class="socle" data-t><div class="tourne"><div class="appareil"><div class="ecran"><img src="images/compta-verifier.jpg" alt="Dossier justifié, Les Jardins de Valmorin : 0 sur 7 lignes vérifiées, chaque ligne avec sa pièce et ses deux boutons, valider ou rejeter" width="1170" height="1992" decoding="async"></div></div></div></div></div></div>
+        <figure class="gros de-pres" data-vu="0.3"><img src="images/compta-verifier-ligne.jpg" alt="Une ligne ouverte chez le comptable : CB Point P Valmorin, 186,00 euros, sa pièce Point P, dont TVA 31,00 euros, Matériaux et plants, compte 601" width="1170" height="1398" decoding="async"></figure>
+      </li>
+    </ol>
+    <ul class="faits deux" data-vu="0.3">
+      <li><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="13" cy="13" r="12"/><path d="M8 13.4l3.4 3.3L18.2 9.5" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Ni devis, ni chantiers, ni fiches clients.</b><span>Votre comptable ne voit que la comptabilité.</span></li>
+      <li><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="13" cy="13" r="12"/><path d="M8 13.4l3.4 3.3L18.2 9.5" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Une correction se voit.</b><span>Corrigée dans un dossier arrêté, une ligne vous le dit. Vous pouvez revenir en arrière.</span></li>
+      <li><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="13" cy="13" r="12"/><path d="M8 13.4l3.4 3.3L18.2 9.5" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Vous savez ce qui a été pris.</b><span>Chaque téléchargement est noté.</span></li>
+      <li><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="13" cy="13" r="12"/><path d="M8 13.4l3.4 3.3L18.2 9.5" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Retirer l'accès.</b><span>Un toucher, quand vous voulez.</span></li>
+    </ul>
+  </div>
+</section>
+
+<section class="chapitre papier nappe" id="facture-electronique">
+  <div class="large">
+    <div class="chap-grille">
+      <div class="chap-texte">
+        <h2 class="mot" data-monte>La facture électronique<span class="point">.</span></h2>
+        <p class="chapo">Le 1<sup>er</sup> septembre 2027, vos factures aux entreprises passent en électronique. Vos clients particuliers reçoivent la leur comme aujourd'hui. Avec Cause, c'est prêt.</p>
+        <ul class="dates">
+          <li><b>Depuis le 1<sup>er</sup> septembre 2026</b><span>Toute entreprise doit pouvoir recevoir des factures électroniques.</span></li>
+          <li><b>Le 1<sup>er</sup> septembre 2027</b><span>Les petites entreprises les envoient, et déclarent leurs ventes aux particuliers.</span></li>
+        </ul>
+        <p class="note-planche"><strong>Note de planche, pas encore vrai</strong>Cause fabrique déjà la facture au format Factur-X, mais ne la dépose sur aucune plateforme agréée : l'appli le dit elle-même (« Aucune plateforme ne se relie encore à Cause »). Super PDP, choisie le 23 novembre, n'est pas codée ; Pennylane n'est pas en service ; les ventes aux particuliers ne partent pas. « Prêt pour 2027 » ne se publie qu'une fois tout cela branché.</p>
+      </div>
+      <div class="chap-visuel">
+        <div class="scene scene-chemin">
+          <ol class="chemin" data-vu="0.35">
+            <li style="--i:0"><span class="rond"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3.5h8.5L20 8v14.5H7z"/><path d="M15.5 3.5V8H20"/><path d="M10 13h7M10 16.5h7M10 20h4"/></svg></span><div><b>Cause fait la facture.</b><span>Au format Factur-X : un PDF qui se lit, avec ses données dedans, selon la norme européenne.</span></div></li>
+            <li style="--i:1"><span class="rond"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="13" cy="9" r="4"/><path d="M5 22c.8-4.2 4-6.5 8-6.5s7.2 2.3 8 6.5"/></svg></span><div><b>Un particulier la reçoit par un lien.</b><span>Par SMS, e-mail ou WhatsApp, comme aujourd'hui. Le montant de la vente part aux impôts par une plateforme agréée.</span></div></li>
+            <li style="--i:2"><span class="rond"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3l8 3v6.5c0 5-3.4 8.6-8 10.5-4.6-1.9-8-5.5-8-10.5V6z"/><path d="M9.4 13.2l2.5 2.4 4.8-5"/></svg></span><div><b>Une entreprise la reçoit sur sa plateforme.</b><span>Cause n'est pas plateforme agréée : il dépose la facture chez une plateforme agréée par l'État, qui la transmet. Vos factures de fournisseurs arrivent sur la vôtre.</span></div></li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="chapitre fond nappe" id="et-aussi">
+  <div class="large">
+    <h2 class="mot" data-monte>Et aussi<span class="point">.</span></h2>
+    <ul class="faits deux" data-vu="0.3">
+      <li><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="13" cy="13" r="12"/><path d="M8 13.4l3.4 3.3L18.2 9.5" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Les jours travaillés.</b><span>En PDF, pour la paie de vos salariés.</span></li>
+      <li><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="13" cy="13" r="12"/><path d="M8 13.4l3.4 3.3L18.2 9.5" stroke-linecap="round" stroke-linejoin="round"/></svg><b>L'attestation de caisse.</b><span>Prête à remettre, dans Mes données.</span></li>
+      <li><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="13" cy="13" r="12"/><path d="M8 13.4l3.4 3.3L18.2 9.5" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Vos paiements archivés.</b><span>Ils ne se modifient plus une fois notés.</span></li>
+      <li><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="13" cy="13" r="12"/><path d="M8 13.4l3.4 3.3L18.2 9.5" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Votre fin d'exercice.</b><span>À la date de votre entreprise.</span></li>
+    </ul>
+  </div>
+</section>
+
+<section class="questions papier nappe" id="questions">
+  <div class="large questions-grille">
+    <div class="tete-q"><h2 class="mot" data-monte>Vos questions.</h2></div>
+    <div>
+      <details><summary>Cause remplace-t-il mon comptable ?</summary><p>Non. Cause range les pièces et prépare la TVA. Votre comptable tient vos comptes et fait le bilan.</p></details>
+      <details><summary>Cause déclare-t-il ma TVA ?</summary><p>Non. Il calcule le montant du mois ou du trimestre. Vous, ou votre comptable, le déclarez.</p></details>
+      <details><summary>Mon comptable a déjà son logiciel.</summary><p>Le FEC et l'Excel s'y ouvrent. Ses numéros de compte peuvent aussi passer dans Cause.</p></details>
+      <details><summary>Le FEC du dossier est-il celui de l'exercice ?</summary><p>Non. Il remplit le logiciel de votre comptable. Le FEC de l'exercice reste celui que son logiciel produit à la clôture.</p></details>
+      <details><summary>Mon comptable ne veut pas d'accès.</summary><p>Envoyez-lui le dossier par un lien privé, valable un an. Il s'ouvre, se vérifie ligne par ligne et se signe, sans compte.</p></details>
+      <details><summary>Ma banque est-elle en sécurité ?</summary><p>Cause lit vos entrées et vos sorties. Il ne peut ni payer, ni déplacer de l'argent, et vos codes restent chez votre banque.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="fin nuit nappe" id="essayer">
+  <div class="couchant" aria-hidden="true"></div>
+  <div class="large">
+    <h2 data-monte>Un dossier prêt, chaque mois.</h2>
+    <div class="actions">
+      <a class="bouton" href="cause-2-visite.html#prix">Essayer 15 jours gratuits</a>
+      <a class="bouton clair" href="cause-2-visite.html">Tout Cause</a>
+    </div>
+    <p class="rassure">0 € pendant 15 jours. Sans engagement.</p>
+  </div>
+</section>
+
+</main>
+
+<div class="pouce" id="pouce"><a class="bouton" href="cause-2-visite.html#prix">Essayer 15 jours gratuits</a></div>
+
+<footer class="pied nappe">
+  <div class="large">
+    <div class="pied-grille">
+      <div>
+        <a class="marque" href="cause-2-visite.html">Cause</a>
+        <p class="devise">Le logiciel des artisans.</p>
+      </div>
+      <nav aria-label="Pied de page">
+        <div><h3>Cause</h3><ul>
+          <li><a href="cause-2-visite.html#fonctionnement">Comment ça marche</a></li>
+          <li><a href="cause-2-visite.html#prix">Les prix</a></li>
+          <li><a href="outils.html">Les outils de paysage</a></li>
+        </ul></div>
+        <div><h3>Pour votre comptable</h3><ul>
+          <li><a href="#ventes">Les ventes</a></li>
+          <li><a href="#banque">La banque</a></li>
+          <li><a href="#depenses">Les dépenses</a></li>
+          <li><a href="#dossier">Le dossier</a></li>
+          <li><a href="#porte">La porte du comptable</a></li>
+          <li><a href="#facture-electronique">La facture électronique</a></li>
+        </ul></div>
+        <div><h3>Légal</h3><ul>
+          <li><a href="mentions-legales-cause.html#mentions">Mentions légales</a></li>
+          <li><a href="mentions-legales-cause.html#conditions">Conditions générales</a></li>
+          <li><a href="mentions-legales-cause.html#donnees">Données personnelles</a></li>
+          <li><a href="mentions-legales-cause.html#cookies">Cookies</a></li>
+        </ul></div>
+      </nav>
+    </div>
+    <p class="bas">© 2026 Cause. Prix hors taxes.</p>
+  </div>
+  <div class="geant" data-vu="0.35" aria-hidden="true"><span>Cause</span></div>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+  var racine = document.documentElement, anime = racine.classList.contains("anime");
+  var un = function(s, c){ return (c || document).querySelector(s); };
+  var tous = function(s, c){ return Array.prototype.slice.call((c || document).querySelectorAll(s)); };
+  var attendre = function(ms){ return new Promise(function(r){ setTimeout(r, ms); }); };
+  var borne = function(v, a, b){ return v < a ? a : v > b ? b : v; };
+  var lisse = function(a, b, v){ var x = borne((v - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
+  var SORTIE = "cubic-bezier(.16,1,.3,1)", CAMERA = "cubic-bezier(.65,0,.35,1)";
+
+  // ── CE QUI SERT AVEC OU SANS MOUVEMENT ────────────────────────────────
+
+  var menu = document.getElementById("menu"), ouvre = un(".ouvre-menu");
+  var basculer = function(ouvert, rendre){
+    menu.classList.toggle("ouvert", ouvert); ouvre.setAttribute("aria-expanded", String(ouvert));
+    racine.style.overflow = ouvert ? "hidden" : "";
+    if (ouvert) un(".ferme", menu).focus(); else if (rendre) ouvre.focus();
+  };
+  ouvre.addEventListener("click", function(){ basculer(true); });
+  un(".ferme", menu).addEventListener("click", function(){ basculer(false, true); });
+  tous("a", menu).forEach(function(a){ a.addEventListener("click", function(){ basculer(false); }); });
+  addEventListener("keydown", function(e){ if (e.key === "Escape" && menu.classList.contains("ouvert")) basculer(false, true); });
+
+  // Les notes de planche : cachées, la page se lit telle qu'elle serait
+  // publiée ; le même bouton les rend.
+  var notes = document.getElementById("notes-planche");
+  notes.addEventListener("click", function(){
+    var cachees = racine.classList.toggle("sans-notes");
+    notes.setAttribute("aria-pressed", String(cachees));
+    notes.textContent = cachees ? "Montrer les notes" : "Voir sans les notes";
+  });
+
+  // L'Excel : ses quatre feuilles, comme les onglets du classeur.
+  var tableur = document.getElementById("tableur"), onglets = tous(".onglets button", tableur);
+  onglets.forEach(function(b){
+    b.addEventListener("click", function(){
+      var nom = b.getAttribute("data-montre");
+      onglets.forEach(function(o){ o.setAttribute("aria-pressed", String(o === b)); });
+      tous("[data-feuille]", tableur).forEach(function(f){ f.hidden = f.getAttribute("data-feuille") !== nom; });
+    });
+  });
+
+  // Le bouton du pouce : visible une fois l'ouverture passée, effacé dès qu'un
+  // autre bouton d'essai est à l'écran.
+  var pouce = document.getElementById("pouce");
+  if ("IntersectionObserver" in window){
+    var visibles = new Set();
+    var veille = new IntersectionObserver(function(entrees){
+      entrees.forEach(function(e){ e.isIntersecting ? visibles.add(e.target) : visibles.delete(e.target); });
+      pouce.classList.toggle("vu", visibles.size === 0);
+    });
+    tous(".planche-tete, .ouverture, #essayer, .pied").forEach(function(c){ veille.observe(c); });
+  }
+
+  // La seule boucle du défilement : la barre et son fil, et ce que chaque
+  // élément suivi tire de sa place à l'écran.
+  var barre = document.getElementById("barre"), fil = un(".fil", barre);
+  var proches = new Set(), prevue = false;
+  var passe = function(){
+    prevue = false;
+    var vh = innerHeight, y = scrollY, total = racine.scrollHeight - vh, lus = [];
+    proches.forEach(function(el){ lus.push([el, el.getBoundingClientRect()]); });
+    barre.classList.toggle("posee", y > 8);
+    fil.style.transform = "scaleX(" + (total > 0 ? borne(y / total, 0, 1) : 0).toFixed(4) + ")";
+    lus.forEach(function(l){ l[0].auDefilement(l[1], vh); });
+  };
+  var demander = function(){ if (!prevue){ prevue = true; requestAnimationFrame(passe); } };
+  addEventListener("scroll", demander, {passive:true});
+  addEventListener("resize", demander);
+  demander();
+
+  // Les questions : la réponse se déplie à sa hauteur, se replie plus vite.
+  tous(".questions details").forEach(function(d){
+    var s = un("summary", d), corps = document.createElement("div"), veut = d.open, cours = null;
+    corps.className = "corps";
+    while (s.nextSibling) corps.appendChild(s.nextSibling);
+    d.appendChild(corps);
+    s.addEventListener("click", function(e){
+      if (!anime) return;
+      e.preventDefault(); veut = !veut;
+      if (cours){ cours.onfinish = null; cours.cancel(); }
+      if (veut){
+        d.open = true; d.classList.remove("ferme");
+        cours = corps.animate([{ height: "0px", opacity: 0 }, { height: corps.scrollHeight + "px", opacity: 1 }], { duration: 480, easing: SORTIE });
+      } else {
+        d.classList.add("ferme");
+        cours = corps.animate([{ height: corps.offsetHeight + "px", opacity: 1 }, { height: "0px", opacity: 0 }], { duration: 260, easing: "cubic-bezier(.5,0,.75,0)" });
+        cours.onfinish = function(){ d.open = false; d.classList.remove("ferme"); };
+      }
+    });
+  });
+
+  if (!anime){ window.causePret = true; return; }
+
+  // ── LE MOUVEMENT ───────────────────────────────────────────────────────
+
+  // Sur téléphone, le bouton d'essai couvre le bas de l'écran : ce qui ne
+  // se joue qu'une fois attend d'être au-dessus de lui (cause-2-visite.html).
+  var grand = window.matchMedia && matchMedia("(min-width:960px)").matches;
+  var sousLePouce = grand ? "-40px" : "-104px";
+
+  var veilleProche = new IntersectionObserver(function(es){
+    es.forEach(function(e){ if (e.isIntersecting) proches.add(e.target); else proches.delete(e.target); });
+    demander();
+  }, {rootMargin:"30% 0px 30% 0px"});
+  var suivre = function(el, fn){ el.auDefilement = fn; veilleProche.observe(el); };
+
+  // Les titres : chaque mot dans son cache, le texte entier gardé pour qui
+  // l'écoute.
+  function enfants(n){ return Array.prototype.slice.call(n.childNodes); }
+  var decouper = function(el){
+    var rang = 0, entier = el.textContent.replace(/\s+/g, " ").trim();
+    var traiter = function(noeud){
+      enfants(noeud).forEach(function(n){
+        if (n.nodeType === 3){
+          var frag = document.createDocumentFragment();
+          n.textContent.split(/([ \n\t]+)/).forEach(function(m){
+            if (!m) return;
+            if (/^[ \n\t]+$/.test(m)){ frag.appendChild(document.createTextNode(" ")); return; }
+            var cache = document.createElement("span"), mot = document.createElement("span");
+            cache.className = "mt"; mot.className = "mi"; mot.style.setProperty("--i", rang++); mot.textContent = m;
+            cache.appendChild(mot); frag.appendChild(cache);
+          });
+          noeud.replaceChild(frag, n);
+        } else if (n.nodeType === 1 && !n.classList.contains("point")) traiter(n);
+      });
+    };
+    traiter(el);
+    if (/^H[1-6]$/.test(el.tagName)) el.setAttribute("aria-label", entier);
+  };
+  tous("[data-monte]").forEach(decouper);
+
+  var voir = function(el){ el.classList.add("vu"); };
+  var guets = {};
+  var guetter = function(el, seuil){
+    var marge = grand || el.closest(".pied") ? "-8%" : sousLePouce, cle = seuil + " " + marge;
+    if (!guets[cle]) guets[cle] = new IntersectionObserver(function(es, o){
+      es.forEach(function(e){ if (e.isIntersecting){ o.unobserve(e.target); voir(e.target); } });
+    }, {rootMargin:"0px 0px " + marge + " 0px", threshold:seuil});
+    guets[cle].observe(el);
+  };
+  tous("[data-monte]").forEach(function(el){ if (el.tagName !== "H1") guetter(el, 0.35); });
+  tous("[data-vu]").forEach(function(el){ guetter(el, Number(el.getAttribute("data-vu")) || 0.2); });
+  tous(".faits").forEach(function(liste){ Array.prototype.forEach.call(liste.children, function(li, n){ li.style.setProperty("--i", n); }); });
+
+  // La profondeur : « t » vaut 1 quand le socle entre par le bas, 0 posé.
+  tous("[data-t]").forEach(function(socle){
+    suivre(socle, function(r, vh){
+      var h = Math.min(r.height, vh * .8);
+      var entre = borne((vh - r.top) / h, 0, 1), sorti = borne((72 - r.top) / r.height, 0, 1);
+      var t = (1 - lisse(0, .75, entre)) - .3 * lisse(.3, 1, sorti);
+      socle.style.setProperty("--t", t.toFixed(3)); socle.style.setProperty("--tp", Math.max(0, t).toFixed(3));
+      socle.classList.toggle("repos", Math.abs(t) < .0005);
+    });
+  });
+  tous(".nuit.nappe").forEach(function(bande){
+    suivre(bande, function(r, vh){
+      var e = 1 - lisse(vh * .34, vh, vh * 1.34 - r.top);
+      bande.style.setProperty("--e", e.toFixed(3));
+      bande.classList.toggle("entre-etroite", e > .001 && r.top < vh);
+    });
+  });
+  var fin = un(".fin");
+  suivre(fin, function(r, vh){ fin.style.setProperty("--p", borne((vh - r.top) / (vh + r.height), 0, 1).toFixed(3)); });
+
+  // Une scène se joue quand elle est assez à l'écran ; la quitter l'arrête,
+  // y revenir la rejoue depuis le début. Ce qu'elle charge ne se charge qu'à
+  // l'approche (cause-2-visite.html).
+  var scene = function(el, seuil, prete, jouerLa, arreter){
+    var tour = 0, chargee = false;
+    var charger = function(){ if (!chargee){ chargee = true; prete(); } };
+    new IntersectionObserver(function(e){ if (e[0].isIntersecting) charger(); }, {rootMargin:"900px 0px"}).observe(el);
+    new IntersectionObserver(function(e){
+      if (e[0].isIntersecting){ charger(); tour++; var mien = tour; jouerLa(function(){ return mien === tour; }); }
+      else { tour++; if (chargee && arreter) arreter(); }
+    }, {rootMargin:"0px 0px " + sousLePouce + " 0px", threshold:seuil}).observe(el);
+  };
+
+  // 0. L'OUVERTURE. Le chapo et les boutons tout de suite ; le titre dès que
+  // sa police est là ; le plateau quand ses trois images sont décodées.
+  var ouverture = un(".ouverture"), plateau = document.getElementById("plateau");
+  var polices = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
+  requestAnimationFrame(function(){ ouverture.classList.add("pret"); });
+  Promise.race([polices, attendre(500)]).then(function(){ un("h1", ouverture).classList.add("vu"); });
+  var images = tous("img", plateau);
+  var decodees = Promise.race([Promise.all(images.map(function(i){ return i.decode ? i.decode().catch(function(){}) : Promise.resolve(); })), attendre(1800)]);
+  var plateauVu = new Promise(function(r){ new IntersectionObserver(function(e, o){ if (e[0].isIntersecting){ o.disconnect(); r(); } }, {threshold:0.3}).observe(plateau); });
+  var pretAFlotter = false, plateauEnVue = false;
+  Promise.all([decodees, plateauVu]).then(async function(){
+    plateau.classList.add("vu");
+    await attendre(2000); pretAFlotter = true; plateau.classList.toggle("flotte", plateauEnVue);
+  });
+  new IntersectionObserver(function(e){ plateauEnVue = e[0].isIntersecting; plateau.classList.toggle("flotte", pretAFlotter && plateauEnVue); }).observe(plateau);
+  if (window.matchMedia && matchMedia("(hover:hover) and (pointer:fine)").matches){
+    var vise = { x:0, y:0 }, tenu = { x:0, y:0 }, enRoute = false;
+    var glisser = function(){
+      tenu.x += (vise.x - tenu.x) * .08; tenu.y += (vise.y - tenu.y) * .08;
+      plateau.style.setProperty("--mx", tenu.x.toFixed(3)); plateau.style.setProperty("--my", tenu.y.toFixed(3));
+      if (Math.abs(vise.x - tenu.x) + Math.abs(vise.y - tenu.y) > .002) requestAnimationFrame(glisser); else enRoute = false;
+    };
+    var viser = function(x, y){ vise.x = x; vise.y = y; if (!enRoute){ enRoute = true; requestAnimationFrame(glisser); } };
+    ouverture.addEventListener("pointermove", function(e){
+      var r = ouverture.getBoundingClientRect();
+      viser(borne((e.clientX - r.left) / r.width * 2 - 1, -1, 1), borne((e.clientY - r.top) / r.height * 2 - 1, -1, 1));
+    });
+    ouverture.addEventListener("pointerleave", function(){ viser(0, 0); });
+  }
+
+  // 1. VOS VENTES : la scène d'Encaissez (cause-2-visite.html). La facture
+  // s'écrit, le montant de sa TVA en sort, grossit, Ma TVA apparaît avec
+  // l'acompte seul (92,40 €), et les 143,70 € y rentrent : 236,10 €. Les
+  // positions sont mesurées sur les captures de cette page : SOURCE, la
+  // rangée « TVA 20 % » de compta-facture (le script de capture l'imprime) ;
+  // CIBLE, la ligne « TVA collectée » de compta-tva-avant.
+  var tvaScene = document.getElementById("scene-tva"), jeton = un(".jeton", tvaScene), feuilleTva = un(".feuille", tvaScene), ecranTva = un(".ecran", tvaScene), avantTva = null;
+  var SOURCE = { x:0.9165, y:0.5081, l:0.0621 }, CIBLE = { x:0.7103, y:0.4895, l:0.1795 };
+  var ou = function(el, point){
+    var s = tvaScene.getBoundingClientRect(), r = el.getBoundingClientRect(), l = jeton.offsetWidth, h = jeton.offsetHeight, e = (point.l * r.width) / l;
+    return { x: r.left - s.left + point.x * r.width - l * e / 2, y: r.top - s.top + point.y * r.height - h * e / 2, e: e };
+  };
+  var placerJeton = function(p){ return "translate(" + p.x.toFixed(1) + "px," + p.y.toFixed(1) + "px) scale(" + p.e.toFixed(4) + ")"; };
+  var vols = [];
+  var voler = function(cles, options){ var a = jeton.animate(cles, Object.assign({ fill: "forwards" }, options)); vols.push(a); return a.finished.catch(function(){}); };
+  var factureEcriteA = 0;
+  var ecrireLaFacture = function(){
+    feuilleTva.classList.add("ecrite"); factureEcriteA = performance.now();
+    setTimeout(function(){ feuilleTva.classList.remove("blanche", "ecrite"); }, 1800);
+  };
+  new IntersectionObserver(function(e, o){ if (e[0].isIntersecting){ o.disconnect(); ecrireLaFacture(); } }, {rootMargin:"0px 0px " + sousLePouce + " 0px", threshold:0.3}).observe(feuilleTva);
+  scene(tvaScene, 0.45, function(){
+    avantTva = new Image(); avantTva.src = "images/compta-tva-avant.jpg"; avantTva.alt = ""; avantTva.className = "etape vue"; ecranTva.appendChild(avantTva);
+  }, async function(encore){
+    vols.forEach(function(a){ a.cancel(); }); vols = [];
+    tvaScene.classList.remove("telephone", "surligne"); avantTva.style.transition = "none"; avantTva.classList.add("vue");
+    if (!factureEcriteA) ecrireLaFacture();
+    var encre = factureEcriteA + 1300 - performance.now();
+    if (encre > 0){ await attendre(encre); if (!encore()) return; }
+    await attendre(400); if (!encore()) return;
+    tvaScene.classList.add("surligne");
+    await attendre(520); if (!encore()) return;
+    var depart = ou(feuilleTva, SOURCE), s = tvaScene.getBoundingClientRect();
+    var milieu = { x: s.width * 0.47 - jeton.offsetWidth / 2, y: s.height * 0.32 - jeton.offsetHeight / 2, e: 1 };
+    await voler([{ transform: placerJeton(depart), opacity: 0 }, { transform: placerJeton(depart), opacity: 1 }], { duration: 200 }); if (!encore()) return;
+    await voler([{ transform: placerJeton(depart), opacity: 1, filter: "blur(0px)" }, { transform: placerJeton({ x: depart.x + (milieu.x - depart.x) * .55, y: depart.y + (milieu.y - depart.y) * .55, e: depart.e + (1 - depart.e) * .7 }), filter: "blur(3px)", offset: .3 }, { transform: placerJeton(milieu), opacity: 1, filter: "blur(0px)" }], { duration: 1000, easing: SORTIE }); if (!encore()) return;
+    tvaScene.classList.add("telephone");
+    await attendre(1100); if (!encore()) return;
+    var arrivee = ou(ecranTva, CIBLE);
+    await voler([{ transform: placerJeton(milieu), filter: "blur(0px)", opacity: 1 }, { transform: placerJeton({ x: (milieu.x + arrivee.x) / 2, y: (milieu.y + arrivee.y) / 2 - 12, e: (1 + arrivee.e) / 2 }), filter: "blur(3px)", opacity: 1, offset: 0.5 }, { transform: placerJeton(arrivee), filter: "blur(0px)", opacity: 1 }], { duration: 850, easing: CAMERA }); if (!encore()) return;
+    avantTva.classList.remove("vue"); tvaScene.classList.remove("surligne");
+    await voler([{ opacity: 1, transform: placerJeton(arrivee) }, { opacity: 0, transform: placerJeton(arrivee) }], { duration: 160 });
+  }, function(){ vols.forEach(function(a){ a.cancel(); }); vols = []; });
+
+  window.causePret = true;
+})();
+</script>
+</body>
+</html>

@@ -1,4 +1,5 @@
-import { FONDS_DE_CARTE, ZOOM_PAR_DEFAUT, lireLeGps, tuilesAutour, type FondDeCarte } from "@/lib/carte-du-point";
+import sharp from "sharp";
+import { FONDS_DE_CARTE, TAILLE_D_UNE_TUILE, ZOOM_PAR_DEFAUT, lireLeGps, tuilesAutour, type CarteSignee, type FondDeCarte } from "@/lib/carte-du-point";
 
 /**
  * Une tuile de carte, demandée à la Géoplateforme de l'IGN par Atlas — jamais
@@ -50,21 +51,77 @@ export async function lireUneTuile(
   }
 }
 
-/** La carte imprimée : des tuiles posées en pixels sur une vue de cette taille, le point en son centre. */
-export type CarteImprimee = { largeur: number; hauteur: number; tuiles: { gauche: number; haut: number; octets: Uint8Array; mime: string }[] };
+/**
+ * La carte imprimée : UNE image, les tuiles déjà assemblées et rognées à la vue,
+ * le point en son centre. Une seule image, parce que c'est elle que la signature
+ * garde (`CarteSignee`, migration 0266) : la fiche signée imprime la carte du
+ * jour où elle a été signée, plus celle que l'IGN rend ce jour-là (sa règle du
+ * 26 décembre 2026, « une fiche qui est signée arrêtée, on ne peut pas modifier
+ * les informations », puis « il faut [la] garde[r] au moment de la signature »).
+ * `incomplete` : une tuile n'a pas pu être posée, et la feuille le dit.
+ */
+export type CarteImprimee = { largeur: number; hauteur: number; png: Uint8Array; incomplete: boolean };
 
 const VUE_IMPRIMEE = { largeur: 640, hauteur: 250 };
 
 /**
  * La carte du point pour le PDF, au plan IGN : c'est elle que lisent les
- * secours. `null` sans point lisible ; une tuile manquante laisse un trou, et
- * aucune tuile du tout rend `null` : le PDF le dit plutôt qu'un cadre vide.
+ * secours. `null` sans point lisible, ou quand aucune tuile n'a pu être posée :
+ * le PDF le dit plutôt qu'un cadre vide.
  */
 export async function carteDuPointImprimee(gps: string): Promise<CarteImprimee | null> {
   const point = lireLeGps(gps);
   if (!point) return null;
   const posees = tuilesAutour(point, ZOOM_PAR_DEFAUT, VUE_IMPRIMEE.largeur, VUE_IMPRIMEE.hauteur);
-  const lues = await Promise.all(posees.map(async (p) => ({ p, tuile: await lireUneTuile("plan", ZOOM_PAR_DEFAUT, p.x, p.y) })));
-  const tuiles = lues.flatMap(({ p, tuile }) => (tuile ? [{ gauche: p.gauche, haut: p.haut, ...tuile }] : []));
-  return tuiles.length ? { ...VUE_IMPRIMEE, tuiles } : null;
+  const lues = await Promise.all(posees.map(async (p) => ({ gauche: p.gauche, haut: p.haut, octets: (await lireUneTuile("plan", ZOOM_PAR_DEFAUT, p.x, p.y))?.octets ?? null })));
+  return composerLaCarte(VUE_IMPRIMEE, lues);
+}
+
+/**
+ * Les tuiles assemblées en une image de la taille de la vue. Une tuile absente
+ * (l'IGN n'a pas répondu) ou illisible laisse un trou, et la carte se dit
+ * incomplète : les deux étaient autrefois distinguées, la première muette.
+ * Exportée pour la suite, qui pose des tuiles fabriquées sans réseau.
+ */
+export async function composerLaCarte(
+  vue: { largeur: number; hauteur: number },
+  tuiles: { gauche: number; haut: number; octets: Uint8Array | null }[]
+): Promise<CarteImprimee | null> {
+  const lisibles = (
+    await Promise.all(
+      tuiles.map(async (t) => {
+        if (!t.octets) return null;
+        try {
+          return { gauche: t.gauche, haut: t.haut, png: await sharp(t.octets).png().toBuffer() };
+        } catch (erreur) {
+          console.error("[carte] tuile illisible", { gauche: t.gauche, haut: t.haut, erreur: String(erreur) });
+          return null;
+        }
+      })
+    )
+  ).filter((t) => t !== null);
+  if (!lisibles.length) return null;
+  // Une tuile déborde de la vue d'un côté ou de l'autre : la toile les prend
+  // toutes, puis la vue s'y découpe. `sharp` refuse une image posée hors de sa toile.
+  const gauche = Math.min(0, ...lisibles.map((t) => t.gauche));
+  const haut = Math.min(0, ...lisibles.map((t) => t.haut));
+  const largeur = Math.max(vue.largeur, ...lisibles.map((t) => t.gauche + TAILLE_D_UNE_TUILE)) - gauche;
+  const hauteur = Math.max(vue.hauteur, ...lisibles.map((t) => t.haut + TAILLE_D_UNE_TUILE)) - haut;
+  const toile = await sharp({ create: { width: largeur, height: hauteur, channels: 3, background: "#ffffff" } })
+    .composite(lisibles.map((t) => ({ input: t.png, left: t.gauche - gauche, top: t.haut - haut })))
+    .png()
+    .toBuffer();
+  const png = await sharp(toile).extract({ left: -gauche, top: -haut, width: vue.largeur, height: vue.hauteur }).png().toBuffer();
+  return { largeur: vue.largeur, hauteur: vue.hauteur, png: new Uint8Array(png), incomplete: lisibles.length < tuiles.length };
+}
+
+/** La carte telle que la base la garde : l'image en base64, datée de la signature. */
+export function versLaCarteGardee(carte: CarteImprimee, arreteLe: Date): CarteSignee {
+  return { arreteLe: arreteLe.toISOString(), image: { base64: Buffer.from(carte.png).toString("base64"), largeur: carte.largeur, hauteur: carte.hauteur } };
+}
+
+/** Une carte gardée est entière : seule une carte entière se garde (`laCarteDeLaFicheSignee`). */
+export function depuisLaCarteGardee(gardee: CarteSignee): CarteImprimee {
+  const i = gardee.image;
+  return { largeur: i.largeur, hauteur: i.hauteur, png: new Uint8Array(Buffer.from(i.base64, "base64")), incomplete: false };
 }

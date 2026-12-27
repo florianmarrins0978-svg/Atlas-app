@@ -149,6 +149,9 @@ export async function faireLaFactureDAcompte(ctx: Ctx, paiementId: string, maint
         devisNumero: tva.devis,
         // Le même nom que son papier (`clientDeLaFactureDAcompte`) : la pièce et son registre disent le même client.
         clientNom: client.nom,
+        // Le nom que le PDF imprime : la page du client le relit d'ici.
+        entrepriseNom: emetteur.entrepriseNom,
+        entrepriseFormeJuridique: emetteur.entrepriseFormeJuridique,
         parts: tva.parts,
         totalHt: totaux.ht,
         totalTva: totaux.tva,
@@ -259,12 +262,22 @@ async function lirePieceParJeton<T>(jeton: string, maintenant: Date, lire: (tx: 
 export async function factureDAcompteParJeton(jeton: string, maintenant: Date = new Date()) {
   return lirePieceParJeton(jeton, maintenant, async (tx, id) => {
     const [f] = await tx
-      .select({ numero: facturesDAcompte.numero, totalTtc: facturesDAcompte.totalTtc, devis: facturesDAcompte.devisNumero, entreprise: facturesDAcompte.entrepriseId })
+      .select({
+        numero: facturesDAcompte.numero,
+        totalTtc: facturesDAcompte.totalTtc,
+        devis: facturesDAcompte.devisNumero,
+        entreprise: facturesDAcompte.entrepriseId,
+        entrepriseNom: facturesDAcompte.entrepriseNom,
+        entrepriseFormeJuridique: facturesDAcompte.entrepriseFormeJuridique,
+      })
       .from(facturesDAcompte)
       .where(eq(facturesDAcompte.id, id))
       .limit(1);
     if (!f) return null;
-    const emetteur = await emetteurDuJour(tx, f.entreprise);
+    // Le nom de son émission, celui de son PDF (0265). Émise avant, la pièce
+    // n'en a gardé aucun, et sa ligne immuable ne se rattrape pas : elle dit
+    // le nom du jour, comme elle l'a toujours dit.
+    const emetteur = f.entrepriseNom !== null ? { entrepriseNom: f.entrepriseNom, entrepriseFormeJuridique: f.entrepriseFormeJuridique } : await emetteurDuJour(tx, f.entreprise);
     return { numero: f.numero, totalTtc: f.totalTtc, devis: f.devis, entrepriseNom: nomAvecForme(emetteur.entrepriseNom, emetteur.entrepriseFormeJuridique) };
   });
 }

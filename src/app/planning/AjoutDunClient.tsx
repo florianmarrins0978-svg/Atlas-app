@@ -20,8 +20,8 @@ import {
   poserLesMoities,
   type ChantierAPoser,
 } from "@/lib/creneaux-chantier";
-import { chercherDesClientsAction, poserUnClientAction, poserDuTempsAction } from "./actions";
-import type { ChantierPlanning } from "./types-du-planning";
+import { chercherDesClientsAction, poserUnClientAction, poserDuTempsAction, tachesDuChantierAction } from "./actions";
+import type { ChantierPlanning, GestesCarte } from "./types-du-planning";
 import { Rubrique } from "./ElementsDuPlanning";
 import { CasesDuMoment } from "./CasesDuMoment";
 import { refusDuTravail } from "@/lib/taches-du-devis";
@@ -69,28 +69,11 @@ export function AjoutDeTemps({
   const [quoi, setQuoi] = useState("");
   const [adresse, setAdresse] = useState("");
   const [telephone, setTelephone] = useState("");
-  const [travaux, setTravaux] = useState<string[]>([]);
-  const [travail, setTravail] = useState("");
+  const travaux = useTravauxAvantLaPose();
   const [quand, setQuand] = useState<QuandPoser | null>(null);
   const [enCours, setEnCours] = useState(false);
   const [refus, setRefus] = useState<string | null>(null);
   const manque = quoi.trim().length < 2 ? "Il manque ce que c’est." : quand === null ? MANQUE_LA_DUREE : null;
-
-  /**
-   * **La règle de la fiche d'intervention, avant même de poser** (`refusDuTravail`) :
-   * un travail trop long ou en trop se refuse ici dans les mots qu'il lirait sur
-   * la fiche, et le serveur relit la même règle.
-   */
-  function ajouterLeTravail() {
-    const r = refusDuTravail(travail, travaux.length);
-    if (r) {
-      setRefus(r);
-      return;
-    }
-    setRefus(null);
-    setTravaux((t) => [...t, travail.trim()]);
-    setTravail("");
-  }
 
   return (
     <div className="pt-1">
@@ -127,66 +110,7 @@ export function AjoutDeTemps({
         style={STYLE_CHAMP}
       />
 
-      <Rubrique className="mt-4">Travaux à faire</Rubrique>
-      {travaux.length > 0 && (
-        <ul className="mt-1">
-          {travaux.map((t, i) => (
-            <li
-              key={`${i}-${t}`}
-              data-atlas="temps-travail-ecrit"
-              className="flex min-h-[44px] items-center gap-2.5 text-[15px]"
-              style={{ color: colors.ink }}
-            >
-              <span
-                aria-hidden="true"
-                className="h-5 w-5 flex-none rounded-full"
-                style={{ boxShadow: `inset 0 0 0 1.5px ${colors.muted}` }}
-              />
-              <span className="min-w-0 flex-1">{t}</span>
-              <button
-                type="button"
-                aria-label={`Retirer ${t}`}
-                onClick={() => setTravaux((l) => l.filter((_, j) => j !== i))}
-                className="flex h-11 w-11 flex-none items-center justify-center text-[20px] leading-none"
-                style={{ color: colors.muted }}
-              >
-                ×
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
-      <div className="flex items-end gap-2">
-        <input
-          data-atlas="temps-travail"
-          value={travail}
-          onChange={(e) => setTravail(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === "Enter") {
-              e.preventDefault();
-              ajouterLeTravail();
-            }
-          }}
-          placeholder="Ajouter un travail"
-          aria-label="Ajouter un travail"
-          className={`${CHAMP} min-w-0 flex-1`}
-          style={STYLE_CHAMP}
-        />
-        {/* Le « + » dessiné, à la taille du champ : « Ajouter » écrit à côté
-            de « Ajouter un travail » disait deux fois la même chose. */}
-        <button
-          type="button"
-          data-atlas="temps-ajouter-travail"
-          aria-label="Ajouter le travail"
-          onClick={ajouterLeTravail}
-          className="flex h-12 w-12 flex-none cursor-pointer items-center justify-center rounded-[9px] border-0"
-          style={{ background: colors.card, boxShadow: `inset 0 0 0 1px ${colors.line}`, color: colors.or }}
-        >
-          <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round">
-            <path d="M12 5v14M5 12h14" />
-          </svg>
-        </button>
-      </div>
+      <TravauxAvantLaPose repere="temps" dejaLa={[]} travaux={travaux} onRefus={setRefus} />
 
       <CasesDuMoment retenu={quand} onChoisir={setQuand} titre="Durée du chantier" />
       <p className="mt-3.5 text-[13.5px]" style={{ color: colors.inkSoft }}>
@@ -206,10 +130,7 @@ export function AjoutDeTemps({
             }
             setRefus(null);
             setEnCours(true);
-            // **Un travail tapé sans « Ajouter » n'est pas perdu** : il part
-            // avec les autres, comme si le doigt avait touché le bouton.
-            const enAttente = travail.trim() ? [...travaux, travail.trim()] : travaux;
-            poserDuTempsAction(jour, quand, { quoi, adresse, telephone, travaux: enAttente })
+            poserDuTempsAction(jour, quand, { quoi, adresse, telephone, travaux: travaux.aEnvoyer })
               .then((r) => {
                 setEnCours(false);
                 if (r.succes) onPose(r.chantier);
@@ -226,6 +147,178 @@ export function AjoutDeTemps({
         }}
       />
     </div>
+  );
+}
+
+/**
+ * LES TRAVAUX À FAIRE, écrits avant de poser : la liste, et ce qui part avec
+ * « Poser » (sur le chantier qui naît, ou à la suite de ceux d'un chantier qui
+ * attend). `dOffice` : ceux qu'une feuille de devis expiré a déjà écrits quand
+ * la pose d'un geste lui rend la main ici.
+ */
+export function useTravauxAvantLaPose(dOffice: readonly string[] = []) {
+  const [liste, setListe] = useState<string[]>(() => [...dOffice]);
+  const [saisie, setSaisie] = useState("");
+  return {
+    liste,
+    setListe,
+    saisie,
+    setSaisie,
+    // **Un travail tapé sans « + » n'est pas perdu** : il part avec les autres,
+    // comme si le doigt avait touché le bouton.
+    aEnvoyer: saisie.trim() ? [...liste, saisie.trim()] : liste,
+  };
+}
+
+/**
+ * CE QUE LA FICHE D'UN CHANTIER QUI ATTEND PORTE DÉJÀ, lignes du devis
+ * comprises, lu quand il est touché et gardé avec le chantier qu'il concerne,
+ * comme la recherche avec son mot : une réponse arrivée pour un autre ne
+ * s'affiche pas. `null` tant qu'elle n'est pas arrivée : on n'offre pas
+ * d'écrire derrière une liste qu'on n'a pas vue.
+ *
+ * **Une lecture tombée se dit, comme une pose partie dans le vide** : sans ce
+ * mot il croirait que le chantier n'en a pas.
+ */
+export function useTravauxDejaLa(chantierId: string | null, direLeRefus: (raison: string) => void): string[] | null {
+  const [lus, setLus] = useState<{ chantierId: string; taches: string[] } | null>(null);
+  useEffect(() => {
+    if (!chantierId) return;
+    let vivant = true;
+    tachesDuChantierAction(chantierId)
+      .then((f) => {
+        if (vivant) setLus({ chantierId, taches: f.taches });
+      })
+      .catch((e) => {
+        console.error("Travaux du chantier qui attend partis dans le vide", e);
+        if (vivant) direLeRefus("Ses travaux à faire ne sont pas arrivés. Rechargez la page.");
+      });
+    return () => {
+      vivant = false;
+    };
+  }, [chantierId, direLeRefus]);
+  return chantierId !== null && lus?.chantierId === chantierId ? lus.taches : null;
+}
+
+/**
+ * « TRAVAUX À FAIRE », dessiné une fois pour les deux onglets, pour le
+ * chantier qui attend, et pour les feuilles d'un devis envoyé ou expiré (sa
+ * règle du 26 décembre 2026 : « dans tous les cas »).
+ *
+ * **Sa demande du 26 décembre 2026**, sur une capture de « Un client » :
+ * *« il faut pouvoir rajouter travaux à faire comme il y a dans autre
+ * chose »*. Le bloc d'« Autre chose » (sa planche du 8 novembre 2026) est donc
+ * sorti de son onglet tel quel ; seul change le préfixe des repères
+ * (`temps-travail`, `client-travail`), que les suites visent.
+ *
+ * **La règle de la fiche d'intervention, avant même de poser**
+ * (`refusDuTravail`) : un travail trop long ou en trop se refuse ici dans les
+ * mots qu'il lirait sur la fiche, et le serveur relit la même règle
+ * (`travauxDeLaSaisie`).
+ */
+export function TravauxAvantLaPose({
+  repere,
+  dejaLa,
+  travaux,
+  onRefus,
+}: {
+  repere: "temps" | "client";
+  /**
+   * Ceux que la fiche d'un chantier qui attend porte déjà, lignes du devis
+   * comprises : lus, pas écrits ici, donc sans croix (ceux du devis ne
+   * s'enlèvent nulle part, les autres sur sa fiche). Vide quand le chantier
+   * naît de ce geste.
+   */
+  dejaLa: readonly string[];
+  travaux: ReturnType<typeof useTravauxAvantLaPose>;
+  onRefus: (refus: string | null) => void;
+}) {
+  const { liste, setListe, saisie, setSaisie } = travaux;
+  function ajouter() {
+    const refus = refusDuTravail(saisie, dejaLa.length + liste.length);
+    onRefus(refus);
+    if (refus) return;
+    setListe((t) => [...t, saisie.trim()]);
+    setSaisie("");
+  }
+  return (
+    <>
+      <Rubrique className="mt-4">Travaux à faire</Rubrique>
+      {dejaLa.length + liste.length > 0 && (
+        <ul className="mt-1">
+          {dejaLa.map((t, i) => (
+            <li
+              key={`deja-${i}-${t}`}
+              data-atlas={`${repere}-travail-deja`}
+              className="flex min-h-[44px] items-center gap-2.5 text-[15px]"
+              style={{ color: colors.ink }}
+            >
+              <span
+                aria-hidden="true"
+                className="h-5 w-5 flex-none rounded-full"
+                style={{ boxShadow: `inset 0 0 0 1.5px ${colors.muted}` }}
+              />
+              <span className="min-w-0 flex-1">{t}</span>
+            </li>
+          ))}
+          {liste.map((t, i) => (
+            <li
+              key={`${i}-${t}`}
+              data-atlas={`${repere}-travail-ecrit`}
+              className="flex min-h-[44px] items-center gap-2.5 text-[15px]"
+              style={{ color: colors.ink }}
+            >
+              <span
+                aria-hidden="true"
+                className="h-5 w-5 flex-none rounded-full"
+                style={{ boxShadow: `inset 0 0 0 1.5px ${colors.muted}` }}
+              />
+              <span className="min-w-0 flex-1">{t}</span>
+              <button
+                type="button"
+                aria-label={`Retirer ${t}`}
+                onClick={() => setListe((l) => l.filter((_, j) => j !== i))}
+                className="flex h-11 w-11 flex-none items-center justify-center text-[20px] leading-none"
+                style={{ color: colors.muted }}
+              >
+                ×
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      <div className="flex items-end gap-2">
+        <input
+          data-atlas={`${repere}-travail`}
+          value={saisie}
+          onChange={(e) => setSaisie(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") {
+              e.preventDefault();
+              ajouter();
+            }
+          }}
+          placeholder="Ajouter un travail"
+          aria-label="Ajouter un travail"
+          className={`${CHAMP} min-w-0 flex-1`}
+          style={STYLE_CHAMP}
+        />
+        {/* Le « + » dessiné, à la taille du champ : « Ajouter » écrit à côté
+            de « Ajouter un travail » disait deux fois la même chose. */}
+        <button
+          type="button"
+          data-atlas={`${repere}-ajouter-travail`}
+          aria-label="Ajouter le travail"
+          onClick={ajouter}
+          className="flex h-12 w-12 flex-none cursor-pointer items-center justify-center rounded-[9px] border-0"
+          style={{ background: colors.card, boxShadow: `inset 0 0 0 1px ${colors.line}`, color: colors.or }}
+        >
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round">
+            <path d="M12 5v14M5 12h14" />
+          </svg>
+        </button>
+      </div>
+    </>
   );
 }
 
@@ -267,6 +360,7 @@ export function AjoutDunClient({
   pleines,
   poserLesMoities: poserSurLeJour,
   retenu: retenuDOffice = null,
+  travauxDOffice,
 }: {
   jour: JourIso;
   onAnnuler: () => void;
@@ -281,10 +375,12 @@ export function AjoutDunClient({
   autresEnAttente: React.ReactNode[];
   /** Les moitiés de ce jour où il n'y a plus de place. */
   pleines: readonly Demi[];
-  /** Pose les moitiés cochées d'un chantier qui attend ; rend le refus, ou rien. */
-  poserLesMoities: (chantierId: string, jour: JourIso, moities: Demi[]) => Promise<string | null>;
+  /** Pose les moitiés cochées d'un chantier qui attend, et ses travaux ; rend le refus, ou rien. */
+  poserLesMoities: GestesCarte["poserLesMoities"];
   /** Un chantier déjà retenu à l'ouverture : celui que le tiroir n'a pas su poser seul. */
   retenu?: ChantierPlanning | null;
+  /** Les travaux qu'une feuille de devis expiré avait écrits avant de lui rendre la main. */
+  travauxDOffice: readonly string[];
 }) {
   const [saisie, setSaisie] = useState("");
   /**
@@ -304,6 +400,7 @@ export function AjoutDunClient({
   /** Le chantier qui attend, touché dans la liste : il tient la place du client. */
   const [attente, setAttente] = useState<ChantierPlanning | null>(retenuDOffice);
   const [fiche, setFiche] = useState({ telephone: "", email: "", adresse: "" });
+  const travaux = useTravauxAvantLaPose(travauxDOffice);
   const [quand, setQuand] = useState<QuandPoser | null>(() =>
     retenuDOffice ? enQuand(moitiesDOfficeDe(retenuDOffice, jour, pleines)) : null
   );
@@ -347,6 +444,8 @@ export function AjoutDunClient({
     };
   }, [mot, retenu, attente]);
 
+  const listeDeLAttente = useTravauxDejaLa(attente ? attente.id : null, setRefus);
+
   /** Ce que le serveur a répondu POUR CE MOT — rien d'autre ne s'affiche. */
   const trouves = reponse.mot === mot ? reponse.clients : [];
   /** On interroge encore : ni liste, ni verdict. */
@@ -355,6 +454,25 @@ export function AjoutDunClient({
   // attente, la phrase clignoterait à chaque lettre — et un client connu se
   // verrait annoncer comme inconnu le temps d'un aller-retour.
   const inconnu = retenu === null && attente === null && !cherche && trouves.length === 0 && mot.length >= 2;
+  /**
+   * **Le geste a un client** : touché dans la liste, ou un nom écrit, qu'il
+   * touche une proposition ou non (le serveur retrouve ce nom ou crée sa fiche,
+   * `trouverEtPoserLeClient`). « Poser » et le bloc des travaux lisent cette
+   * seule règle : écrite deux fois, elle avait oublié le nom écrit au-dessus
+   * d'une liste, que « Poser » posait sans bloc.
+   */
+  const aUnClient = retenu !== null || mot.length >= 2;
+  /**
+   * **Les travaux à faire suivent le chantier que CE geste pose, dans tous les
+   * cas** : un client reconnu, un nom écrit, un nouveau dont la fiche s'ouvre,
+   * ou un chantier qui attend, devis ou pas (sa règle du 26 décembre 2026 :
+   * *« quand on ajoute un client, dans tous les cas, que l'on puisse ajouter un
+   * travail […] mais en aucun cas que ça ne rajoute un travail sur le devis »*).
+   * Ce qui s'ajoute ici va sur sa fiche, à côté des lignes du devis
+   * (`listeOuAjouter`). Le chantier qui attend n'a le bloc qu'une fois sa
+   * liste lue : on n'écrit pas derrière une liste qu'on n'a pas vue.
+   */
+  const avecTravaux = attente ? listeDeLAttente !== null : aUnClient;
 
   /** Les moitiés cochées, dans l'ordre du jour. */
   const cochees = DEMIS.filter((d) => moitiesDe(quand)[d]);
@@ -368,7 +486,7 @@ export function AjoutDunClient({
     ? "refus" in pose
       ? pose.refus
       : null
-    : retenu === null && mot.length < 2
+    : !aUnClient
       ? "Il manque le nom du client."
       : quand === null
         ? MANQUE_LA_DUREE
@@ -389,22 +507,35 @@ export function AjoutDunClient({
     }
     setRefus(null);
     setEnCours(true);
+    // **Même règle pour les travaux que pour la fiche** : ce qui n'est pas à
+    // l'écran ne part pas.
+    const travauxEnvoyes = avecTravaux ? travaux.aEnvoyer : [];
     if (attente) {
       // **Le geste se referme de lui-même une fois posé** : c'est la carte qui
       // le tient (`poserLesMoities`, PlanningClient). Ici, seul un refus revient.
-      void poserSurLeJour(attente.id, jour, cochees).then((r) => {
+      void poserSurLeJour(attente.id, jour, cochees, travauxEnvoyes).then((r) => {
         setEnCours(false);
         if (r) setRefus(r);
       });
       return;
     }
-    poserUnClientAction(jour, quand, {
-      nom: retenu?.nom ?? saisie,
-      // **On n'envoie SA saisie que pour un client inconnu.** Sur un client
-      // reconnu, ces cases ne sont pas à l'écran : envoyer leur contenu
-      // reviendrait à écrire dans sa fiche ce qu'il n'a pas relu.
-      ...(inconnu ? fiche : {}),
-    })
+    poserUnClientAction(
+      jour,
+      quand,
+      // **Le client touché part par son identifiant**, jamais par son nom : entre
+      // deux homonymes, le nom seul retrouverait le plus récent, pas celui qu'il
+      // a touché (`trouverEtPoserLeClient`).
+      retenu
+        ? { clientId: retenu.id, travaux: travauxEnvoyes }
+        : {
+            nom: saisie,
+            // **On n'envoie SA saisie que pour un client inconnu.** Sur un nom
+            // que la recherche reconnaît, ces cases ne sont pas à l'écran :
+            // envoyer leur contenu écrirait dans sa fiche ce qu'il n'a pas relu.
+            ...(inconnu ? fiche : {}),
+            travaux: travauxEnvoyes,
+          }
+    )
       .then((r) => {
         setEnCours(false);
         if (r.succes) onPose(r.chantier);
@@ -537,6 +668,10 @@ export function AjoutDunClient({
           ))}
         </>
       ) : null}
+
+      {avecTravaux && (
+        <TravauxAvantLaPose repere="client" dejaLa={listeDeLAttente !== null ? listeDeLAttente : []} travaux={travaux} onRefus={setRefus} />
+      )}
 
       <CasesDuMoment
         retenu={quand}

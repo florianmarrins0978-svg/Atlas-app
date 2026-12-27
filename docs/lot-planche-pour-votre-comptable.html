@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas — Planche : le site de vente, pour votre comptable</title>
+<style>
+  :root{
+    --ground:#f5f3ee; --surface:#faf9f5; --raised:#ece9e1;
+    --ink:#1c1c1a; --ink-soft:#4a4a44; --muted:#8a8578;
+    --accent:#2f3b2f; --alert:#b5562a; --line:rgba(28,28,26,0.13);
+    --serif:Georgia,'Times New Roman',serif;
+    --sans:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --ground:#161815; --surface:#1d201c; --raised:#252924;
+      --ink:#eae7df; --ink-soft:#c2bdb1; --muted:#948f83;
+      --accent:#9fbd82; --alert:#e0885a; --line:rgba(234,231,223,0.17);
+    }
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);
+    line-height:1.65;}
+  main{max-width:44rem;margin:0 auto;padding:2.5rem 1.2rem 5rem;}
+  h1,h2,h3,h4{font-family:var(--serif);font-weight:600;line-height:1.2;
+    text-wrap:balance;margin:2rem 0 0.6rem;scroll-margin-top:1rem;}
+  h1{font-size:2rem;margin-top:0;}
+  h2{font-size:1.5rem;padding-top:1.2rem;border-top:1px solid var(--line);}
+  h3{font-size:1.12rem;}
+  h4{font-size:1rem;}
+  p{margin:0 0 0.9rem;}
+  a{color:var(--accent);text-underline-offset:3px;}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px;}
+  ul,ol{margin:0 0 1rem;padding-left:1.3rem;}
+  li{margin-bottom:0.4rem;}
+  li::marker{color:var(--muted);}
+  /* Le sommaire : des cibles larges, confortables au doigt sur téléphone. */
+  ol li a{display:inline-block;padding:0.15rem 0;}
+  blockquote{margin:1rem 0;padding:0.85rem 1.05rem;background:var(--raised);
+    border-left:3px solid var(--accent);border-radius:0 10px 10px 0;color:var(--ink-soft);}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:0.87em;
+    background:var(--raised);padding:0.1rem 0.35rem;border-radius:5px;}
+  hr{border:0;border-top:1px solid var(--line);margin:2rem 0;}
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;
+    background:var(--surface);margin:0 0 1.2rem;}
+  table{border-collapse:collapse;width:100%;font-size:0.92rem;min-width:22rem;}
+  th,td{text-align:left;padding:0.55rem 0.8rem;border-bottom:1px solid var(--line);
+    vertical-align:top;}
+  th{font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;
+    color:var(--muted);white-space:nowrap;}
+  tr:last-child td{border-bottom:none;}
+  .retour{display:inline-block;font-size:0.76rem;color:var(--muted);
+    text-decoration:none;margin:-0.3rem 0 1rem;}
+  .retour:hover{color:var(--accent);text-decoration:underline;}
+</style>
+</head>
+<body>
+<main>
+<h1 id="planche--le-site-de-vente-pour-votre-comptable">Planche : le site de vente, pour votre comptable</h1>
+<h2 id="le-verdict">Le verdict</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Point</th>
+<th>Verdict</th>
+<th>Ce qui le fonde</th>
+</tr></thead><tbody>
+<tr>
+<td>Une rubrique du site pour le comptable, dans son style</td>
+<td><strong>dessiné</strong> : une page sœur de <code>outils.html</code>, même feuille de style, même mécanique, sa navigation à six entrées</td>
+<td><code>appli/vente/pour-votre-comptable.html</code></td>
+</tr>
+<tr>
+<td>« Développée en collaboration avec des comptables, des cabinets d'experts comptables »</td>
+<td><strong>écrit, à confirmer</strong> : le dépôt ne parle que de <em>sa</em> comptable ; une note de planche le dit</td>
+<td>section « Pensé avec des comptables »</td>
+</tr>
+<tr>
+<td>Les factures et les acomptes entrent au dossier par la TVA</td>
+<td><strong>montré</strong> : la facture de M. Lemaire, payée le 16 novembre, vole dans Ma TVA (92,40 € de l'acompte, puis 236,10 €) ; la facture d'acompte de la SCI du Moulin, faite le jour du virement</td>
+<td><code>src/app/termines/tva/page.tsx</code>, <code>src/lib/exigibilite-tva.ts</code>, <code>src/lib/facture-d-acompte.ts</code></td>
+</tr>
+<tr>
+<td>La banque reliée, ou à la main</td>
+<td><strong>montré</strong> : deux voies, puis « Sans banque » (2 achats, 1 règlement), puis « Relier sa banque, pas à pas » en trois plans</td>
+<td><code>src/app/reglages/banque/page.tsx</code>, <code>src/server/banque/lecture.ts</code>, <code>src/app/termines/comptable/page.tsx</code></td>
+</tr>
+<tr>
+<td>Les achats et les dépenses lus</td>
+<td><strong>montré</strong> : Check up, ce qui reste à justifier, la TVA déductible de décembre (215,60 €, 22,90 €, 192,70 €)</td>
+<td><code>src/app/termines/comptable/DossierEnCours.tsx</code></td>
+</tr>
+<tr>
+<td>Le FEC, l'Excel, le PDF</td>
+<td><strong>montré</strong> : trois extraits du vrai PDF ; l'Excel recopié en entier (quatre feuilles, toutes leurs colonnes, onglets qui se touchent) ; un extrait du FEC (trois écritures entières)</td>
+<td>les fichiers rangés par <code>arreterLeDossier</code> sur le compte d'essai</td>
+</tr>
+<tr>
+<td>La porte du comptable, « son accès illimité même que vous lui donnez »</td>
+<td><strong>montré, écrit autrement</strong> : « aussi longtemps que vous le voulez. Seule la comptabilité s'ouvre. » Cinq plans, de l'invitation à la vérification ligne à ligne</td>
+<td><code>src/server/repositories/pour-mon-comptable.ts</code></td>
+</tr>
+<tr>
+<td>La facture électronique, « opérationnelle pour les normes de 2027 »</td>
+<td><strong>écrit, pas encore vrai</strong> : une note de planche le dit, et cache la phrase quand on retire les notes</td>
+<td>section « La facture électronique »</td>
+</tr>
+<tr>
+<td>D'autres choses utiles</td>
+<td><strong>ajouté</strong> : « Une correction se voit », « Vous savez ce qui a été pris », « Retirer l'accès », une foire aux questions</td>
+<td>section « La porte du comptable » et « Vos questions »</td>
+</tr>
+</tbody></table></div>
+<p>Rien dans <code>src/</code>. La page n'est pas dans le site (<code>scripts/assembler-site.mjs</code>) : c'est une planche.</p>
+<h2 id="la-demande">La demande</h2>
+<blockquote>J'aimerais qu'on rajoute une catégorie sur le site internet qui sera la catégorie pour mon comptable. Et que là on explique du coup qu'on a travaillé et développé l'application en collaboration avec des comptables, des cabinets d'experts comptables pour répondre au mieux à leurs attentes. Et que du coup, et on explique comment fonctionne l'application. Que lorsque vous rentrez les factures, les acomptes, que ça rentre dans le document comptable via la TVA. On explique aussi que l'utilisateur se connecte à sa banque, qui peut donc soit se connecter à sa banque, soit le faire manuellement. Et on explique du coup tout le processus de comment ça se passe s'il se connecte à sa banque, avec des images détaillées et simples, toujours très simples, pour qu'ils comprennent rapidement. Que tous ces achats et toutes ces dépenses du coup vont être lus et vont rentrer dans le document comptable, et que pour le comptable il y a le FEC, l'Excel, le PDF, la porte aussi pour le comptable pour qu'il puisse rentrer dans l'application et gérer votre partie comptable, donc avec son accès illimité même que vous lui donnez, voilà. Si tu penses à d'autres choses, n'hésite pas à le mettre. Pour l'instant, on fait une planche. Et ce que je veux, c'est que ça soit factuel, très simple à comprendre, et en même temps qu'on explique bien toute la marche à suivre, la procédure, et avec des belles illustrations. Et que ça, bien évidemment, que ça respecte le style déjà existant du site internet, pardon.</blockquote>
+<blockquote>Il faut aussi également leur expliquer qu'il y a la facture électronique qui est disponible dans l'application. Donc l'application d'elle-même n'est pas agréée, mais elle passe par des agréments, par des sociétés agréées, et que du coup elle est complètement opérationnelle pour les normes de 2027.</blockquote>
+<h2 id="ce-qui-est-vrai-ce-qui-est-inventé">Ce qui est vrai, ce qui est inventé</h2>
+<ul>
+<li><strong>Les images sont de vrais écrans de l'appli</strong>, toutes prises par <code>appli/scripts/pour-votre-comptable/capturer.mts</code> sur UN SEUL compte d'essai, pour que leurs chiffres se tiennent d'une image à l'autre : Les Jardins de Valmorin (novembre arrêté, décembre en cours), Élagage Moreau sans banque, Paysages du Coteau vide, un cabinet invité par les trois. Les noms, les adresses et les montants sont inventés ; aucun n'est le sien.</li>
+<li><strong>L'Excel</strong> de la page est recopié du .xlsx du dossier par un script (feuille par feuille, colonne par colonne, les totaux recalculés depuis les formules du fichier). <strong>Le FEC</strong> est un extrait : 6 colonnes sur 18, 10 lignes sur 26.</li>
+<li><strong>Ni prix, ni témoignage, ni chiffre de clientèle.</strong></li>
+<li><strong>Deux écrans ne se capturent pas ici</strong> : le choix de la banque et l'accord chez elle se passent sur le site de la banque. La page les dit en mots, sur l'encart « Sur ce compte » de Cause.</li>
+</ul>
+<h2 id="les-inventaires">Les inventaires</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Liste</th>
+<th>Commande</th>
+<th>Nombre</th>
+</tr></thead><tbody>
+<tr>
+<td>Images de la page, et images sur le disque</td>
+<td><code>comm -3 &lt;(grep -o 'images/compta-[a-z-]*\.jpg' appli/vente/pour-votre-comptable.html | sort -u | sed 's#images/##') &lt;(ls appli/vente/images/ | grep '^compta-' | sort)</code></td>
+<td>21 et 21, aucun écart</td>
+</tr>
+<tr>
+<td>Captures reproductibles</td>
+<td>deux passes du script sur base vidée, comparées au pixel (<code>numpy</code>, écart &gt; 40)</td>
+<td>19 identiques à 0,000 % ; 2 différentes (les extraits du PDF, corrigés entre les deux passes, voir plus bas)</td>
+</tr>
+<tr>
+<td>Feuilles et colonnes de l'Excel</td>
+<td><code>openpyxl</code> sur le .xlsx (<code>tables.py</code>, dans le carnet de la session)</td>
+<td>4 feuilles : Ventes 10 colonnes, Achats 13, Banque 7, Comptes 6 ; toutes recopiées ; les deux passes donnent le même tableau (<code>diff</code> vide)</td>
+</tr>
+<tr>
+<td>Lignes du FEC</td>
+<td>même script, écritures <code>VT202611010001</code>, <code>BQ202611010004</code>, <code>BQ202611010005</code></td>
+<td>10 lignes sur 26, 6 colonnes sur 18</td>
+</tr>
+<tr>
+<td>Notes de planche</td>
+<td><code>grep -c 'class="note-planche"' appli/vente/pour-votre-comptable.html</code></td>
+<td>3</td>
+</tr>
+<tr>
+<td>Liens et boutons</td>
+<td><code>toucher.cjs</code> (Playwright, 390 et 1280 px) : onglets de l'Excel, bouton des notes, menu, Échap, liens d'ancre</td>
+<td>14 liens, 0 mort ; 4 onglets sur 4 ; erreurs : aucune</td>
+</tr>
+<tr>
+<td>Les écrans regardés</td>
+<td><code>regarder.cjs</code>, la page entière par tranches</td>
+<td>33 tranches à 390 px, 30 à 1280 px ; erreurs : aucune ; débordement : aucun</td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-que-chaque-modification-peut-casser-ailleurs">Ce que chaque modification peut casser ailleurs</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Modification</th>
+<th>Le même défaut ailleurs</th>
+<th>Qui emploie ce qui a été touché</th>
+<th>Ce qui y a été joué (la suite, ou « pas vérifié »)</th>
+</tr></thead><tbody>
+<tr>
+<td>La planche <code>appli/vente/pour-votre-comptable.html</code>, neuve</td>
+<td>les affirmations relues une à une contre le code (<code>grep -n</code> sur chaque source citée dans l'en-tête de la page, lignes 40 à 75)</td>
+<td><code>grep -rln "pour-votre-comptable" appli/ scripts/</code>, hors la page et son script : <code>appli/essais.html</code> (et le cache local du détecteur, hors dépôt) ; ni <code>assembler-site.mjs</code> ni <code>cause-2-visite.html</code></td>
+<td><code>regarder.cjs</code> (390 et 1280 px) et <code>toucher.cjs</code> : aucune erreur, 14 liens, 0 mort ; <code>npx tsx scripts/test-aucun-tiret.ts</code>, <code>test-aucune-fleche.ts</code>, <code>test-nom-cause.ts</code>, <code>test-toujours-un-retour.ts</code> : verts</td>
+</tr>
+<tr>
+<td>Une entrée dans <code>appli/essais.html</code></td>
+<td><code>grep -c 'pour-votre-comptable' appli/essais.html</code> : 1 entrée, pas de doublon</td>
+<td><code>grep -l essais.html scripts/*.ts</code> : <code>test-assembler-site.ts</code>, <code>test-pages-servies-reprise.ts</code>, <code>test-garde-tirets.ts</code>, <code>test-garde-fusion-main.ts</code></td>
+<td><code>npx tsx scripts/test-assembler-site.ts</code>, <code>test-pages-servies-reprise.ts</code>, <code>test-garde-tirets.ts</code> : verts</td>
+</tr>
+<tr>
+<td>Le script <code>appli/scripts/pour-votre-comptable/capturer.mts</code>, neuf</td>
+<td><code>grep -rn "catch(() =&gt; {})" appli/scripts/pour-votre-comptable/</code> : 0 ; le port vient de <code>BASE</code> (<code>scripts/planche-figee/figer.mjs</code>)</td>
+<td><code>grep -n "mts" tsconfig.json</code> : compilé par <code>tsc</code> ; appelé par personne d'autre</td>
+<td><code>npx tsc --noEmit</code> : aucune erreur ; deux passes sur base vidée, 19 images sur 21 identiques au pixel, les 2 autres corrigées entre les passes</td>
+</tr>
+<tr>
+<td>21 images <code>appli/vente/images/compta-*.jpg</code>, neuves</td>
+<td><code>comm -3</code> entre les images de la page et le dossier : 0 écart</td>
+<td><code>grep -rl "compta-" appli/vente/*.html</code> : la seule page qui les emploie</td>
+<td><code>regarder.cjs</code> : 21 images chargées, aucune 404</td>
+</tr>
+<tr>
+<td><code>.impeccable/config.json</code> : six relevés écartés, pour ce seul fichier</td>
+<td>les mêmes relevés déjà écartés pour <code>cause-2-visite.html</code> et <code>qui-sommes-nous.html</code> (<code>impeccable ignores list</code>)</td>
+<td><code>impeccable ignores list</code> : le détecteur de style seul le lit</td>
+<td><code>impeccable detect appli/vente/pour-votre-comptable.html</code> : aucun relevé ; <code>python3 -c "import json;json.load(open('.impeccable/config.json'))"</code> : le fichier se lit</td>
+</tr>
+<tr>
+<td><code>CHANGELOG.md</code>, <code>TODO.md</code> : une entrée chacun</td>
+<td><code>grep -c "^## 2026-12-27" CHANGELOG.md</code> : 1 en-tête</td>
+<td><code>grep -n "LE SITE DE VENTE, POUR VOTRE COMPTABLE" TODO.md</code> : 1 rubrique</td>
+<td><code>npx tsx scripts/test-todo-sans-titre-menteur.ts</code> : vert</td>
+</tr>
+</tbody></table></div>
+<h2 id="la-revue-indépendante">La revue indépendante</h2>
+<p>Le skill <code>revue-des-oublis</code>, sur le lot avant sa correction. Douze trouvailles, toutes relues dans le code, toutes retenues.</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Ce qu'elle a cherché</th>
+<th>Ce qu'elle a trouvé</th>
+<th>Ce que la session en a fait, et ce qu'elle a lu pour le dire</th>
+</tr></thead><tbody>
+<tr>
+<td>Ce qui, dans la page, dépend de la banque : <code>src/app/termines/comptable/DossierEnCours.tsx</code> lu</td>
+<td>« Sans banque, tout marche déjà » est faux : le Check up vient des lignes de banque (<code>DossierEnCours.tsx:124</code>)</td>
+<td><strong>corrigé</strong> : « Avec la banque reliée » sur chaque passage qui en vient, la note réécrite (<code>pour-votre-comptable.html:621</code>), un plan « Sans banque » avec son écran (<code>:624</code>)</td>
+</tr>
+<tr>
+<td>Les images de la scène TVA contre le dossier de la page : <code>grep -n "nov-" appli/vente/pour-votre-comptable.html</code></td>
+<td>elles venaient d'un autre compte et contredisaient les chiffres du dossier</td>
+<td><strong>corrigé</strong> : <code>compta-facture.jpg</code> et <code>compta-tva-avant.jpg</code> du même compte (<code>:1152</code>), la position du montant imprimée par le script (<code>:1137</code>) ; <code>grep -c "nov-"</code> : 0</td>
+</tr>
+<tr>
+<td>Le renouvellement de l'accord : <code>src/app/reglages/banque/page.tsx</code> lu</td>
+<td>« Un toucher le renouvelle » est faux, le même bouton repart chez la banque (<code>page.tsx:469</code>)</td>
+<td><strong>corrigé</strong> : « vous redonnez votre accord chez votre banque » (<code>pour-votre-comptable.html:638</code>)</td>
+</tr>
+<tr>
+<td>La TVA de la facture et de l'acompte : <code>src/lib/fec-import.ts</code>, <code>src/lib/facture-d-acompte.ts</code> lus</td>
+<td>« à la facture la TVA attend » ne vaut qu'aux encaissements ; la facture d'acompte est refusée pour un particulier (<code>facture-d-acompte.ts:42</code>)</td>
+<td><strong>corrigé</strong> : « Ici, TVA sur les encaissements » (<code>:753</code>) ; « Pour un client professionnel » (<code>:588</code>), et le jeu d'essai le fait pour la SCI du Moulin</td>
+</tr>
+<tr>
+<td>Le rythme de lecture de la banque : <code>src/server/banque/lecture.ts</code> lu</td>
+<td>lue au plus toutes les 30 minutes (<code>lecture.ts:25</code>), pas « à chaque ouverture »</td>
+<td><strong>corrigé</strong> : « au plus toutes les demi-heures » (<code>pour-votre-comptable.html:642</code>)</td>
+</tr>
+<tr>
+<td>Ce qui justifie une ligne : <code>src/lib/categories-comptables.ts</code> lu</td>
+<td>« une pièce pour chaque ligne » oubliait le prêt et les cotisations, justifiés par leur nature</td>
+<td><strong>corrigé</strong> : « ou la raison de son absence : un prêt, une cotisation, un ticket perdu » (<code>:564</code>)</td>
+</tr>
+<tr>
+<td>L'Excel de la page contre le .xlsx : <code>openpyxl</code> sur le fichier du dossier</td>
+<td>« case par case », mais des colonnes manquaient</td>
+<td><strong>corrigé</strong> : les quatre feuilles recopiées par script, toutes leurs colonnes (<code>:703</code>) ; le FEC dit « extrait », 6 colonnes sur 18 (<code>:38</code>)</td>
+</tr>
+<tr>
+<td>La mémoire du dépôt : <code>git status --short CHANGELOG.md TODO.md docs/</code></td>
+<td>ni CHANGELOG, ni TODO, ni document de retour</td>
+<td><strong>corrigé</strong> : <code>CHANGELOG.md:9</code>, <code>TODO.md:5</code>, ce document</td>
+</tr>
+<tr>
+<td>Les points de la demande sans image : <code>grep -o 'images/[a-z-]*\.jpg' appli/vente/pour-votre-comptable.html</code></td>
+<td>l'acompte et la voie sans banque n'avaient pas d'image</td>
+<td><strong>corrigé</strong> : <code>compta-facture-acompte.jpg</code> (<code>:599</code>) et <code>compta-sans-banque-rempli.jpg</code> (<code>:625</code>)</td>
+</tr>
+<tr>
+<td>La navigation : <code>grep -n 'href="#' appli/vente/pour-votre-comptable.html</code></td>
+<td>« Vos dépenses » manquait</td>
+<td><strong>corrigé</strong> : barre, menu et pied (<code>:504</code>, <code>:521</code>, <code>:903</code>) ; la barre tient sur une ligne à 1100 px (<code>scene.cjs</code> : liens de 142 à 900 px)</td>
+</tr>
+<tr>
+<td>Les pansements du script : <code>grep -n "catch|3001|tmp" appli/scripts/pour-votre-comptable/capturer.mts</code></td>
+<td>un <code>.catch(() =&gt; {})</code>, un port forcé, un dossier temporaire laissé</td>
+<td><strong>corrigé</strong> : <code>grep -c "catch(() =&gt; {})"</code> : 0 ; l'adresse vient de <code>BASE</code> (<code>capturer.mts:52</code>) ; le dossier se supprime (<code>capturer.mts:397</code>)</td>
+</tr>
+<tr>
+<td>Les textes de remplacement contre les images : <code>grep -o 'alt="[^"]*"' appli/vente/pour-votre-comptable.html</code>, chaque capture ouverte</td>
+<td>celui de la vérification d'une ligne décrivait un ticket absent de l'image</td>
+<td><strong>corrigé</strong> : il décrit la pièce, la TVA, la catégorie et le compte (<code>:808</code>)</td>
+</tr>
+<tr>
+<td>ce qu'elle n'a pas pu vérifier</td>
+<td>les deux écrans pris chez la banque (son choix, l'accord) ne se capturent pas ici ; la facture électronique déposée chez une plateforme agréée n'existe pas encore</td>
+<td><strong>écarté avec sa raison</strong> : la page les dit en mots, et une note de planche signale ce qui n'est pas vrai (<code>grep -c 'class="note-planche"'</code> : 3)</td>
+</tr>
+</tbody></table></div>
+<p><strong>Trouvé après la revue, en regardant l'écran</strong> : les extraits du PDF étaient pris par numéro de page. L'acompte ajoute une rubrique au dossier, et les numéros ont glissé : « une page du PDF : la dépense, son compte, son ticket » montrait la page des acomptes, et la page des photos montrait « À classer ». Le script trouve maintenant une page par son titre, et refuse de continuer s'il ne la trouve pas.</p>
+<p><strong>Trouvé ensuite par le contrôle de style</strong> (le détecteur <code>impeccable</code>, à la fin du tour) : 8 relevés, dont deux vrais défauts de cette page, corrigés :</p>
+<ul>
+<li><strong>Le titre du FEC était coupé</strong>, à 390 comme à 1280 px (<code>white-space:nowrap</code> et points de suspension) : on ne lisait pas « l'acompte de la SCI du Moulin ». Il passe à la ligne, interligne 1,4 (le relevé « tight-leading » tombe avec).</li>
+<li><strong>Le titre des notes de planche</strong> (or sur fond or pâle) était à 4,4:1, sous le seuil de 4,5:1. Le fond passe de 12 % à 8 % d'or : 4,52:1.</li>
+</ul>
+<p>Les six autres sont écartés, chacun avec sa raison, dans <code>.impeccable/config.json</code> (voir « Écarts volontaires »). Le détecteur, relancé : aucun relevé.</p>
+<h2 id="les-contrôles">Les contrôles</h2>
+<ul>
+<li><code>npx tsc --noEmit</code> : aucune erreur.</li>
+<li><code>test-aucun-tiret</code>, <code>test-une-seule-recherche</code>, <code>test-nom-cause</code>, <code>test-aucune-fleche</code>, <code>test-toujours-un-retour</code> (555 écrans), <code>test-pas-de-code-mort</code>, <code>test-pas-de-pansement</code>, <code>test-pas-de-doublon</code>, <code>test-todo-sans-titre-menteur</code>, <code>test-assembler-site</code>, <code>test-pages-servies-reprise</code>, <code>test-garde-tirets</code> : verts.</li>
+<li><code>npm run niveau</code> : niveau 1, « rien qui s'exécute », aucun contrôle exigé.</li>
+<li>Le détecteur de style <code>impeccable</code> : 8 relevés, 2 corrigés, 6 écartés avec leur raison ; relancé, aucun relevé.</li>
+<li>La scène TVA, image par image à 390 et 1280 px : la facture, sa rangée TVA surlignée, le montant qui sort, Ma TVA à 92,40 €, le montant qui y entre, 236,10 €.</li>
+</ul>
+<h2 id="ce-que-le-lot-a-supprimé">Ce que le lot a supprimé</h2>
+<ul>
+<li>Dans cette page : les images <code>nov-*</code> de la scène TVA (elles restent à <code>cause-2-visite.html</code>, qui les emploie) et leurs mesures.</li>
+<li><code>compta-dossier.jpg</code>, prise par une passe précédente et employée nulle part.</li>
+<li>Dans le script : le <code>.catch(() =&gt; {})</code>, le port forcé, le dossier temporaire laissé derrière lui, les numéros de page du PDF écrits en dur.</li>
+<li>Dans le texte : « Sans banque, tout marche déjà », « Un toucher le renouvelle », « À chaque ouverture de Cause », « case par case ».</li>
+<li>Dans le style : la coupure du titre du FEC (<code>white-space:nowrap</code>, <code>text-overflow:ellipsis</code>).</li>
+</ul>
+<h2 id="écarts-volontaires">Écarts volontaires</h2>
+<p>Écartés dans <code>.impeccable/config.json</code>, pour cette page seulement :</p>
+<ul>
+<li><strong>La charte du site</strong>, reprise telle quelle de <code>outils.html</code> et <code>cause-2-visite.html</code>, où les mêmes relevés sont déjà écartés : l'ombre dorée des boutons sur fond sombre (<code>dark-glow</code>), le fond crème (<code>cream-palette</code>), le grand titre en italique (<code>italic-serif-display</code>), la police Instrument Serif (<code>overused-font</code>). Sa demande : <em>« que ça respecte le style déjà existant du site »</em>.</li>
+<li><strong>La barre d'onglets du classeur</strong> (<code>cramped-padding</code>) : faux positif ; chaque onglet est un bouton de 42 px de haut, son texte centré et rentré de 14 px.</li>
+<li><strong>Le classeur et le FEC posés sur leur scène</strong> (<code>nested-cards</code>) : la même composition que le téléphone et les pages du PDF dans le reste de la page ; la scène n'a pas d'ombre, la fenêtre est l'objet montré.</li>
+<li><strong>Non traité</strong> : sur téléphone, le FEC défile de côté pour montrer le débit et le crédit (six colonnes ne tiennent pas en 326 px). C'est le geste d'un tableur ; à lui de dire s'il veut deux colonnes de moins sur téléphone.</li>
+</ul>
+<h2 id="ce-qui-reste-ouvert-et-qui-le-tranche">Ce qui reste ouvert, et qui le tranche</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Point</th>
+<th>Qui</th>
+</tr></thead><tbody>
+<tr>
+<td>« Opérationnelle pour les normes de 2027 » : faux aujourd'hui. Cause fait la Factur-X mais ne la dépose sur aucune plateforme agréée (l'appli le dit : « Aucune plateforme ne se relie encore à Cause ») ; Super PDP n'est pas codée ; les ventes aux particuliers ne partent pas</td>
+<td>lui : publier quand c'est branché, ou retirer la phrase</td>
+</tr>
+<tr>
+<td>La banque reliée n'est ouverte qu'à ses propres comptes : sans contrat avec un agrégateur bancaire, ses clients n'ont que la voie sans banque (<code>docs/A-FAIRE.md</code> §13)</td>
+<td>lui</td>
+</tr>
+<tr>
+<td>« Des cabinets d'experts comptables » : le dépôt ne parle que de sa comptable. Si c'est une seule personne : « construit avec une experte-comptable »</td>
+<td>lui</td>
+</tr>
+<tr>
+<td>« Accès illimité » : écrit « aussi longtemps que vous le voulez », et seule la comptabilité s'ouvre (le comptable ne voit ni devis, ni chantiers, ni fiches clients)</td>
+<td>lui, s'il veut d'autres mots</td>
+</tr>
+<tr>
+<td>Après son accord : la mettre dans <code>assembler-site.mjs</code> et dans la navigation de <code>cause-2-visite.html</code></td>
+<td>la session suivante</td>
+</tr>
+<tr>
+<td>Défaut de l'appli vu en capturant : une ligne URSSAF rangée par « Impôts, cotisations » part au 635 ; ses cotisations à lui vont au 646</td>
+<td>la session suivante, dans son propre lot (<code>TODO.md</code>)</td>
+</tr>
+<tr>
+<td>Défaut de l'appli vu en capturant : une ligne dont un seul ticket correspond affiche « Aucun ticket ne correspond » (<code>CarteARegarder.tsx:603</code>) alors que le Check up le reliera</td>
+<td>la session suivante, dans son propre lot (<code>TODO.md</code>)</td>
+</tr>
+</tbody></table></div>
+<h2 id="après-la-publication--sa-correction-du-27-décembre-2026">Après la publication : sa correction du 27 décembre 2026</h2>
+<blockquote>Modifie ligne à ligne par : ligne par ligne</blockquote>
+<ul>
+<li><strong>Fait</strong> dans la page : le titre « Vérifier ligne par ligne. » et la question « Mon comptable ne veut pas d'accès. » (« se vérifie ligne par ligne ») ; dans <code>appli/essais.html</code>, la description de la planche.</li>
+<li><strong>Laissé, avec sa raison</strong> : le texte de remplacement de la capture de la porte cite le bouton tel que l'image le montre, « Vérifier ligne à ligne ». C'est le libellé de l'appli (<code>src/app/comptable/clients/[acces]/page.tsx:166</code>, et le titre de l'écran, <code>src/app/comptable/clients/[acces]/[dossier]/verifier/page.tsx:13</code>). Changer l'appli, puis reprendre la capture : à lui de le dire.</li>
+<li>C'est un choix de mots, pas un oubli du lot : la mesure ci-dessous ne bouge pas.</li>
+</ul>
+<h2 id="après-la-publication--sa-question-sur-la-facture-électronique-le-27-décembre-2026">Après la publication : sa question sur la facture électronique, le 27 décembre 2026</h2>
+<blockquote>Pourquoi pour la facture électronique, tu dis le client la reçoit sur sa plateforme à lui, alors que mes clients sont des particuliers? Donc ils sont censés la recevoir. Enfin, c'est Cause qui est censé l'envoyer. La facture via le lien. C'est bien ce qui se passe, non?</blockquote>
+<ul>
+<li><strong>Il avait raison, la planche se trompait</strong> : ses trois étapes (Cause fait la facture, une plateforme agréée la transmet, le client la reçoit sur sa plateforme) ne valent que pour un client professionnel. La réforme ne vaut qu'entre entreprises ; un particulier reçoit sa facture comme aujourd'hui, et la vente se déclare aux impôts par la plateforme agréée (l'e-reporting, <code>docs/facture-electronique-plateforme-comprise.md</code>).</li>
+<li><strong>Ce que fait Cause aujourd'hui</strong> : la facture part chez le particulier par un lien, par SMS, e-mail ou WhatsApp (<code>src/app/chantiers/[id]/facture/TransmettreLaFacture.tsx:46</code>, <code>:59</code>, <code>:70</code>) ; le lien ouvre sa page (<code>src/app/factures/[jeton]/page.tsx</code>).</li>
+<li><strong>Corrigé à la même place</strong> : le chapeau (« vos factures aux entreprises passent en électronique. Vos clients particuliers reçoivent la leur comme aujourd'hui ») ; les étapes 2 et 3 deviennent les deux chemins, « Un particulier la reçoit par un lien » et « Une entreprise la reçoit sur sa plateforme » ; la source, dans l'en-tête de la page.</li>
+<li><strong>Supprimé</strong> : « Votre client la reçoit. Sur sa plateforme à lui. », vrai pour une entreprise seulement.</li>
+<li>La note de planche ne change pas : la déclaration des ventes aux particuliers n'est pas codée.</li>
+<li>Regardé : la section à 390 et 1280 px, aucune erreur.</li>
+</ul>
+<h2 id="la-mesure">La mesure</h2>
+<ul>
+<li>trouvé par la revue : 12</li>
+<li>trouvé par le patron après livraison : 1 (la facture électronique décrite pour un client professionnel seulement)</li>
+</ul>
+</main>
+</body>
+</html>

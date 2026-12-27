@@ -17,11 +17,13 @@ import {
   ligneDuContratEnCours,
   designationSurLePapier,
   facturesDuContrat,
+  jourDuContrat,
   type PrestationContrat,
   type PeriodeContrat,
 } from "../src/lib/contrats-entretien";
 import { getPlanificationEtat } from "../src/lib/chantier-etat";
 import { ongletDuChantier } from "../src/lib/onglet-chantier";
+import { ligneDeTvaFranchise } from "../src/lib/franchise-tva";
 
 // Les règles du contrat d'entretien, sans base ni réseau.
 //
@@ -253,6 +255,20 @@ cas("les phrases de la facturation s'accordent au nombre de factures", () => {
   assert.equal(facturesDuContratLues.apresChaquePassage(["45.00", "45.00"]), "2 factures de 45,00 € HT, le jour du compte rendu.");
   assert.equal(facturesDuContratLues.apresChaquePassage(["45.00", "60.00"]), "2 factures, de 45,00 € à 60,00 € HT, le jour du compte rendu.");
   assert.equal(facturesDuContratLues.apresChaquePassage([]), "Rien à facturer.");
+});
+
+// La revue du 27 décembre 2026 : la page du client datait la phrase de la
+// franchise du jour où il l'ouvrait, le papier du jour de l'envoi. Un contrat
+// parti en décembre 2026 et relu en 2027 citait sur sa page une autre loi que
+// sur son PDF.
+cas("le contrat se date de son envoi : relu en 2027, un contrat parti en 2026 cite la loi de 2026 ; un brouillon, celle du jour", () => {
+  const ouvertEn2027 = new Date("2027-03-01T10:00:00Z");
+  // 23 h 30 à Paris le 31 décembre : encore 2026 là-bas.
+  const parti = new Date("2026-12-31T22:30:00Z");
+  assert.equal(jourDuContrat(parti, ouvertEn2027), "2026-12-31");
+  assert.equal(ligneDeTvaFranchise(jourDuContrat(parti, ouvertEn2027)), "TVA non applicable, art. 293 B du CGI");
+  assert.equal(jourDuContrat(null, ouvertEn2027), "2027-03-01");
+  assert.equal(ligneDeTvaFranchise(jourDuContrat(null, ouvertEn2027)), "TVA non applicable, art. L. 233-3 du CIBS");
 });
 
 if (echecs > 0) {

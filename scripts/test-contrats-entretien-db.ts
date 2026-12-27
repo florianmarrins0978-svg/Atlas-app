@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { pool } from "../src/server/db/client";
 import * as entreprisesRepo from "../src/server/repositories/entreprises";
-import { creerClient } from "../src/server/repositories/clients";
+import { creerClient, mettreAJourClient } from "../src/server/repositories/clients";
+import { effacerClient } from "../src/server/repositories/donnees-client";
 import {
   dernierContratDuClient,
   enregistrerContrat,
@@ -419,6 +420,106 @@ async function main() {
     if (!r.ok) return;
     assert.equal(await retirerContratDeLaListe(a.ctx, r.contrat.id), true);
     assert.equal((await contratsEnCours(a.ctx)).some((c) => c.clientId === client.id), false);
+  });
+
+  await cas("UN CONTRAT PARTI GARDE SON EN-TÊTE : signé, puis l'entreprise renommée, son SIRET et son adresse changés, le client renommé et déménagé, sa page et son PDF disent ce qui est parti ; un brouillon suit le jour, un envoi du code d'avant aussi", async () => {
+    const c = await contexte("Gautier");
+    await entreprisesRepo.mettreAJourEntreprise(c.ctx, { siret: "12345678200010", adresse: "3 rue des Saules, Rezé" });
+    const r = await enregistrerContrat(c.ctx, { id: null, clientId: c.clientId, saisi: SAISI });
+    assert.ok(r.ok);
+    if (!r.ok) return;
+    const e = await envoyerContrat(c.ctx, r.contrat.id);
+    assert.ok(e.ok);
+    if (!e.ok) return;
+    assert.deepEqual(
+      await repondreAuContrat(e.jeton, { decision: "accepte", adresseIp: "203.0.113.4", agent: "essai", signature: SIGNATURE_ESSAI }),
+      { ok: true }
+    );
+
+    await entreprisesRepo.mettreAJourEntreprise(c.ctx, { nom: "Jardins Gautier-Leroy", siret: "87654321600033", adresse: "1 place du Marché, Clisson" });
+    await mettreAJourClient(c.ctx, c.clientId, { nom: "Costa-Martin", adresse: "5 rue Neuve, Nantes" });
+
+    const lu = await lireContratParJeton(e.jeton);
+    assert.deepEqual({ entreprise: lu?.entrepriseNom, client: lu?.clientNom }, { entreprise: "Jardins Gautier", client: "Costa" }, "la page du contrat signé relit le jour");
+    // Les lettres du PDF peuvent être espacées : on compare sans les blancs.
+    const sansBlancs = (pdf: Uint8Array | null) => texteDuPdf(pdf!).replace(/\s+/g, "");
+    for (const pdf of [await pdfDuContratParJeton(e.jeton), await pdfDuContratPourLePatron(c.ctx, r.contrat.id)]) {
+      const texte = sansBlancs(pdf);
+      for (const attendu of ["JardinsGautier", "3ruedesSaules,Rezé", "12345678200010", "Costa", "12chemindesVignes"]) {
+        assert.ok(texte.includes(attendu), `le PDF du contrat signé ne porte plus « ${attendu} »`);
+      }
+      for (const du_jour of ["Gautier-Leroy", "Clisson", "87654321600033", "Costa-Martin", "Nantes"]) {
+        assert.ok(!texte.includes(du_jour), `le PDF du contrat signé relit le jour : « ${du_jour} »`);
+      }
+    }
+
+    // Un brouillon n'est parti chez personne : il montre ce qui partira.
+    const neuf = await enregistrerContrat(c.ctx, { id: null, clientId: c.clientId, saisi: SAISI });
+    assert.ok(neuf.ok);
+    if (!neuf.ok) return;
+    const brouillon = sansBlancs(await pdfDuContratPourLePatron(c.ctx, neuf.contrat.id));
+    assert.ok(brouillon.includes("Gautier-Leroy") && brouillon.includes("Costa-Martin"), "le brouillon ne montre pas le jour");
+
+    // Le code d'avant la 0264, pendant sa mise en ligne, envoie sans figer.
+    const connexion = await pool.connect();
+    try {
+      await connexion.query("begin");
+      await connexion.query("select set_config('app.entreprise_id', $1, true)", [c.ctx.entrepriseId]);
+      await connexion.query(
+        `update contrats_entretien set statut = 'envoye', jeton = 'jeton-code-d-avant-' || id, empreinte = repeat('0', 64), envoye_le = now() where id = $1`,
+        [neuf.contrat.id]
+      );
+      await connexion.query("commit");
+    } finally {
+      connexion.release();
+    }
+    const avant = await lireContratParJeton(`jeton-code-d-avant-${neuf.contrat.id}`);
+    assert.deepEqual({ entreprise: avant?.entrepriseNom, client: avant?.clientNom }, { entreprise: "Jardins Gautier-Leroy", client: "Costa-Martin" }, "un envoi du code d'avant ne se lit pas comme ce code le lisait");
+  });
+
+  await cas("effacé, le client emporte son adresse et son téléphone figés dans son contrat signé et son retour envoyé ; son nom y reste", async () => {
+    const c = await contexte("Effacement");
+    await mettreAJourClient(c.ctx, c.clientId, { telephone: "0600000002" });
+    const r = await enregistrerContrat(c.ctx, { id: null, clientId: c.clientId, saisi: SAISI });
+    assert.ok(r.ok);
+    if (!r.ok) return;
+    const e = await envoyerContrat(c.ctx, r.contrat.id);
+    assert.ok(e.ok);
+    if (!e.ok) return;
+    await repondreAuContrat(e.jeton, { decision: "accepte", adresseIp: "203.0.113.4", agent: "essai", signature: SIGNATURE_ESSAI });
+    const fiche = await ouvrirPassage(c.ctx, "2027-04-08");
+    assert.ok(fiche.ok);
+    if (!fiche.ok) return;
+    const nomme = await nommerClient(c.ctx, fiche.id, c.clientId);
+    assert.ok(nomme.ok);
+    if (!nomme.ok) return;
+    await cocherLigne(c.ctx, fiche.id, nomme.lignes[0].id, true);
+    assert.ok((await figerPassage(c.ctx, fiche.id)).ok);
+
+    const lire = async () => {
+      const connexion = await pool.connect();
+      try {
+        await connexion.query("begin");
+        await connexion.query("select set_config('app.entreprise_id', $1, true)", [c.ctx.entrepriseId]);
+        const contrat = (await connexion.query(`select en_tete_fige->>'clientNom' as nom, en_tete_fige->>'clientAdresse' as adresse, en_tete_fige->>'clientTelephone' as telephone from contrats_entretien where id = $1`, [r.contrat.id])).rows[0];
+        const retour = (await connexion.query(`select client_nom as nom, client_adresse as adresse, client_telephone as telephone from passages_entretien where id = $1`, [fiche.id])).rows[0];
+        await connexion.query("commit");
+        return { contrat, retour };
+      } finally {
+        connexion.release();
+      }
+    };
+    const avant = await lire();
+    assert.deepEqual(avant.contrat, { nom: "Costa", adresse: "12 chemin des Vignes", telephone: "0600000002" }, "l'envoi n'a pas figé le client");
+    assert.deepEqual(avant.retour, { nom: "Costa", adresse: "12 chemin des Vignes", telephone: "0600000002" });
+
+    const efface = await effacerClient(c.ctx, c.clientId);
+    assert.equal(efface?.disparu, false, "le contrat signé retient le client");
+    const apres = await lire();
+    assert.deepEqual(apres.contrat, { nom: "Costa", adresse: null, telephone: null }, "l'adresse ou le téléphone du client effacé reste dans son contrat");
+    assert.deepEqual(apres.retour, { nom: "Costa", adresse: null, telephone: null }, "l'adresse ou le téléphone du client effacé reste dans son retour");
+    const lu = await lireContratParJeton(e.jeton);
+    assert.equal(lu?.entrepriseNom, "Jardins Effacement", "le reste de l'en-tête figé est parti avec");
   });
 
   await cas("les passages d'une entreprise ne se posent pas chez l'autre", async () => {

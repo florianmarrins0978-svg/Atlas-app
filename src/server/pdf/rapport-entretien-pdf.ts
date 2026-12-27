@@ -1,4 +1,4 @@
-import { composerDocument, type DonneesDocument, type TraceDocument } from "./document-commun";
+import { composerDocument, type TraceDocument } from "./document-commun";
 import type { RapportPublic } from "../repositories/passages-entretien";
 import { jourNumerique } from "../../lib/jour";
 import { parFamilles } from "../../lib/prestations-entretien";
@@ -19,25 +19,15 @@ import { libelleMinutes } from "../../lib/passage-entretien";
 // **Régénéré, jamais stocké** : un rapport parti ne change plus (`figerPassage`,
 // `supprimerPassage` refuse), donc le PDF refait dit ce que la page dit.
 
-export type RapportEntretienPdfData = Omit<
-  DonneesDocument,
-  | "lignes"
-  | "totalHt"
-  | "totalTva"
-  | "totalTtc"
-  | "tauxTva"
-  | "devise"
-  | "reductionPourcent"
-  | "reductionMontant"
-  | "conditionsPaiement"
-  | "entrepriseNom"
-  | "clientNom"
-> & { rapport: RapportPublic };
+// **L'en-tête aussi** : figé à l'envoi avec le rapport (migration 0267), il
+// n'est plus relu sur l'entreprise ni sur la fiche du client. Sans montant, un
+// IBAN inviterait à payer une somme que personne n'a écrite : il n'y en a pas.
+export type RapportEntretienPdfData = { rapport: RapportPublic };
 
 export async function composerRapportEntretienPdf(
   data: RapportEntretienPdfData
 ): Promise<{ pdf: Uint8Array; trace: TraceDocument }> {
-  const { rapport, ...entete } = data;
+  const { rapport } = data;
   const vide = { quantite: "", prixUnitaire: "0", montant: "0" };
   // Dans l'ordre de la page du client : famille après famille.
   const lignes = parFamilles(rapport.faites).flatMap((g) =>
@@ -49,9 +39,14 @@ export async function composerRapportEntretienPdf(
 
   return composerDocument(
     {
-      ...entete,
       entrepriseNom: rapport.entrepriseNom,
+      entrepriseAdresse: rapport.entrepriseAdresse,
+      entrepriseSiret: rapport.entrepriseSiret,
+      entrepriseTelephone: rapport.entrepriseTelephone,
+      entrepriseEmail: rapport.entrepriseEmail,
       clientNom: rapport.clientNom,
+      clientAdresse: rapport.clientAdresse,
+      clientTelephone: rapport.clientTelephone,
       // La civilité figée à l'envoi : sans elle, `avecCivilite` retombait sur
       // « Mr. » devant chaque cliente (migration 0185).
       clientCivilite: rapport.clientCivilite,
