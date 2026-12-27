@@ -63,4 +63,4 @@ Les écrans de la création du compte sont joués jusqu'aux moyens de paiement a
 | | Qui |
 |---|---|
 | ~~la planche telle quelle, ou ce qu'il faut changer~~ : **répondu le 27 décembre 2026**, « Mets-le à la création du compte et mets un bandeau déroulant avec paysagiste, élagueur, jardinier et tu mets tous les autres métiers artisans. Tu les nommes tous. » La suite : `docs/lot-planche-metier-en-bandeau.md` | lui |
-| le code, sur son accord, avec la batterie des trois lots | la session, sur son « oui » |
+| ~~le code~~ : **codé le 27 décembre 2026** (`docs/lot-metier-de-l-entreprise.md`) ; reste la batterie des trois lots | la session, sur son « oui » |

@@ -19,13 +19,13 @@ import {
   FactureEnRetardSurLeDevisError,
 } from "../src/server/repositories/factures";
 import { creerEntreprise, regler, papierDeLaFacture } from "./_devis-et-facture";
+import { sousSonContexte } from "./_sous-son-contexte";
 
 /** Les Réglages de l'entreprise, changés après coup : ce que le devis a figé ne doit pas bouger. */
 async function reglerLEntreprise(entrepriseId: string, delaiPaiementJours: number) {
-  const r = await pool.query(`UPDATE entreprises SET delai_paiement_jours = $2 WHERE id = $1`, [
-    entrepriseId,
-    delaiPaiementJours,
-  ]);
+  const r = await sousSonContexte(pool, entrepriseId, (c) =>
+    c.query(`UPDATE entreprises SET delai_paiement_jours = $2 WHERE id = $1`, [entrepriseId, delaiPaiementJours])
+  );
   assert.equal(r.rowCount, 1, "les Réglages n'ont pas changé : la suite ne mesurerait rien");
 }
 
@@ -172,7 +172,9 @@ async function main() {
   // Point 9 : le même IBAN s'écrivait brut sur le devis, groupé sur la facture.
   await test("l'IBAN du devis s'écrit groupé par quatre, comme sur la facture", async () => {
     const { ctx, chantierId } = await creerEntreprise("Hamon", "30");
-    const r = await pool.query(`UPDATE entreprises SET iban = 'FR7630001007941234567890185' WHERE id = $1`, [ctx.entrepriseId]);
+    const r = await sousSonContexte(pool, ctx.entrepriseId, (c) =>
+      c.query(`UPDATE entreprises SET iban = 'FR7630001007941234567890185' WHERE id = $1`, [ctx.entrepriseId])
+    );
     assert.equal(r.rowCount, 1);
     const v1 = await getOuCreerDevisBrouillon(ctx, chantierId);
     const texte = texteDuPdf(await genererPdfPourApercu(ctx, v1.id)).replace(/\s+/g, " ");
@@ -182,7 +184,9 @@ async function main() {
   // Point 7 : la facture imprime le numéro de TVA de l'artisan, le devis non.
   await test("le devis imprime le numéro de TVA de l'artisan, comme la facture", async () => {
     const { ctx, chantierId } = await creerEntreprise("Imbert", "30");
-    const r = await pool.query(`UPDATE entreprises SET numero_tva = 'FR32123456789' WHERE id = $1`, [ctx.entrepriseId]);
+    const r = await sousSonContexte(pool, ctx.entrepriseId, (c) =>
+      c.query(`UPDATE entreprises SET numero_tva = 'FR32123456789' WHERE id = $1`, [ctx.entrepriseId])
+    );
     assert.equal(r.rowCount, 1);
     const v1 = await getOuCreerDevisBrouillon(ctx, chantierId);
     const texte = texteDuPdf(await genererPdfPourApercu(ctx, v1.id)).replace(/\s+/g, " ");

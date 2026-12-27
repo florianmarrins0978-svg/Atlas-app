@@ -1,0 +1,961 @@
+,Nafa2,description,Nafa1,Libellé nafa1
+0,01.62Z-P,Maréchalerie,92.7C-P,Maréchalerie
+1,07.29Z-P,Orpaillage,13.2Z-P,Orpaillage
+2,08.11Z-A,Extraction de pierres ornementales et de construction et d'ardoise,14.1A-Z,Extraction de pierres pour la construction
+3,08.11Z-A,Extraction de pierres ornementales et de construction et d'ardoise,14.1E-Z,Extraction d'ardoise
+4,08.11Z-B,"Extraction de calcaire industriel, de gypse et de craie",14.1C-Z,"Extraction de calcaire industriel, de gypse et de craie"
+5,08.12Z-Z,"Exploitation de gravières et sablières, extraction d’argiles et de kaolin",14.2A-Z,Production de sables et de granulats
+6,08.12Z-Z,"Exploitation de gravières et sablières, extraction d’argiles et de kaolin",14.2C-Z,Extraction d'argiles et de kaolin
+7,08.91Z-Z,Extraction des minéraux chimiques et d'engrais minéraux,14.3Z-Z,Extraction de minéraux pour l'industrie chimique et d'engrais naturels
+8,08.91Z-Z,Extraction des minéraux chimiques et d'engrais minéraux,24.1J-B,Fabrication d'humus par lombriculture ou autres procédés
+9,08.92Z-Z,Extraction de tourbe,10.3Z-Z,Extraction et agglomération de la tourbe
+10,08.93Z-Z,Production de sel,14.4Z-P,Production de sel
+11,08.99Z-Z,Autres activités extractives n.c.a.,14.5Z-Z,Activités extractives n.c.a
+12,09.90Z-P,Activités de soutien aux autres industries extractives,10.3Z-Z,Extraction et agglomération de la tourbe
+13,09.90Z-P,Activités de soutien aux autres industries extractives,13.2Z-P,Orpaillage
+14,09.90Z-P,Activités de soutien aux autres industries extractives,14.1A-Z,Extraction de pierres pour la construction
+15,09.90Z-P,Activités de soutien aux autres industries extractives,14.1C-Z,"Extraction de calcaire industriel, de gypse et de craie"
+16,09.90Z-P,Activités de soutien aux autres industries extractives,14.1E-Z,Extraction d'ardoise
+17,09.90Z-P,Activités de soutien aux autres industries extractives,14.2A-Z,Production de sables et de granulats
+18,09.90Z-P,Activités de soutien aux autres industries extractives,14.2C-Z,Extraction d'argiles et de kaolin
+19,09.90Z-P,Activités de soutien aux autres industries extractives,14.3Z-Z,Extraction de minéraux pour l'industrie chimique et d'engrais naturels
+20,09.90Z-P,Activités de soutien aux autres industries extractives,14.4Z-P,Production de sel
+21,09.90Z-P,Activités de soutien aux autres industries extractives,14.5Z-Z,Activités extractives n.c.a
+22,10.11Z-Z,Transformation et conservation de la viande de boucherie,15.1A-A,Abattage de bétail
+23,10.11Z-Z,Transformation et conservation de la viande de boucherie,15.1A-B,Découpe à façon et désossage de viandes de boucherie
+24,10.11Z-Z,Transformation et conservation de la viande de boucherie,15.1C-Z,Production de viandes de volailles
+25,10.12Z-Z,Transformation et conservation de la viande de volaille,15.1C-Z,Production de viandes de volailles
+26,10.13A-Z,Préparation industrielle de produits à base de viande,15.1E-A,Préparation industrielle de produits à base de viandes
+27,10.13A-Z,Préparation industrielle de produits à base de viande,15.1E-B,Fabrication de plats cuisinés à base de viandes
+28,10.13B-Z,Charcuterie,15.1F-A,Charcuterie
+29,10.13B-Z,Charcuterie,15.1F-B,Préparation de plats à emporter en charcuterie
+30,10.20Z-Z,"Transformation et conservation de poisson, de crustacés et de mollusques",15.2Z-A,Conservation de poissons et crustacés
+31,10.20Z-Z,"Transformation et conservation de poisson, de crustacés et de mollusques",15.2Z-B,Fabrication de plats cuisinés à base de poissons
+32,10.31Z-Z,Transformation et conservation de pommes de terre,15.3A-Z,Transformation et conservation de pommes de terre
+33,10.32Z-Z,Préparation de jus de fruits et légumes,15.3C-Z,Préparation de jus de fruits et légumes
+34,10.39A-P,Autre transformation et conservation de longue durée de légumes,15.3E-A,Fabrication de plats cuisinés à base de légumes
+35,10.39A-P,Autre transformation et conservation de longue durée de légumes,15.3E-B,Fabrication de conserves de légumes
+36,10.39B-P,Transformation et conservation de fruits,15.3F-Z,Transformation et conservation de fruits
+37,10.41A-Z,Fabrication d'huiles et graisses brutes,15.4A-Z,Fabrication d'huiles et graisses brutes
+38,10.41B-Z,Fabrication d'huiles et graisses raffinées,15.4C-Z,Fabrication d'huiles et graisses raffinées
+39,10.42Z-Z,Fabrication de margarine et graisses comestibles similaires,15.4E-Z,Fabrication de margarine
+40,10.51A-Z,Fabrication de lait liquide et de produits frais,15.5A-Z,Fabrication de lait liquide et de produits frais
+41,10.51B-Z,Fabrication de beurre,15.5B-Z,Fabrication de beurre
+42,10.51C-Z,Fabrication de fromage,15.5C-Z,Fabrication de fromages
+43,10.51D-Z,Fabrication d'autres produits laitiers,15.5D-Z,Fabrication d'autres produits laitiers
+44,10.52Z-Z,Fabrication de glaces et sorbets,15.5F-Z,Fabrication de glaces et sorbets
+45,10.61A-Z,Meunerie,15.6A-Z,Meunerie
+46,10.61B-Z,Autres activités du trava il des grains,15.6B-Z,Autres activités de travail des grains
+47,10.62Z-Z,Fabrication de produits amylacés,15.6D-Z,Fabrication de produits amylacés
+48,10.71A-A,Fabrication industrielle de pain,15.8A-A,Fabrication de pain servi aux collectivités
+49,10.71A-B,Fabrication industrielle de pât isserie fraîche,15.8A-B,Fabrication de pâtisserie fraîche servie aux collectivités
+50,10.71C-A,Boulangerie,15.8C-A,Boulangerie
+51,10.71C-B,Boulangerie-pâtisserie,15.8C-B,Boulangerie-pâtisserie
+52,10.71C-B,Boulangerie-pâtisserie,15.8C-C,Préparation de plats à emporter en boulangerie-pâtisserie
+53,10.71D-Z,Pâtisserie,15.8D-A,Pâtisserie
+54,10.71D-Z,Pâtisserie,15.8D-B,Préparation de plats à emporter en pâtisserie
+55,10.72Z-Z,"Fabrication de biscuits, biscottes et pâtisseries de conservation",15.8F-Z,"Biscotterie, biscuiterie, pâtisserie de conservation"
+56,10.73Z-Z,Fabrication de pâtes alimentaires,15.8M-Z,Fabrication de pâtes alimentaires
+57,10.81Z-Z,Fabrication de sucre,15.8H-Z,Fabrication de sucre
+58,10.82Z-Z,"Fabrication de cacao, chocolat et de produits de confiserie",15.8K-Z,"Chocolaterie, confiserie"
+59,10.83Z-Z,Transformation du thé et du café,15.8P-Z,Transformation du thé et du café
+60,10.84Z-Z,Fabrication de condiments et assaisonnements,14.4Z-P,Production de sel
+61,10.84Z-Z,Fabrication de condiments et assaisonnements,15.8R-Z,Fabrication de condiments et assaisonnements
+62,10.85Z-Z,Fabrication de plats préparés,15.1E-A,Préparation industrielle de produits à base de viandes
+63,10.85Z-Z,Fabrication de plats préparés,15.1E-B,Fabrication de plats cuisinés à base de viandes
+64,10.85Z-Z,Fabrication de plats préparés,15.2Z-A,Conservation de poissons et crustacés
+65,10.85Z-Z,Fabrication de plats préparés,15.2Z-B,Fabrication de plats cuisinés à base de poissons
+66,10.85Z-Z,Fabrication de plats préparés,15.3A-Z,Transformation et conservation de pommes de terre
+67,10.85Z-Z,Fabrication de plats préparés,15.3E-A,Fabrication de plats cuisinés à base de légumes
+68,10.85Z-Z,Fabrication de plats préparés,15.3E-B,Fabrication de conserves de légumes
+69,10.85Z-Z,Fabrication de plats préparés,15.3F-Z,Transformation et conservation de fruits
+70,10.85Z-Z,Fabrication de plats préparés,15.8A-A,Fabrication de pain servi aux collectivités
+71,10.85Z-Z,Fabrication de plats préparés,15.8A-B,Fabrication de pâtisserie fraîche servie aux collectivités
+72,10.85Z-Z,Fabrication de plats préparés,15.8M-Z,Fabrication de pâtes alimentaires
+73,10.85Z-Z,Fabrication de plats préparés,15.8V-A,"Fabrication d'entremets, desserts, petits déjeuners"
+74,10.85Z-Z,Fabrication de plats préparés,15.8V-B,Fabrication de bouillons et potages
+75,10.85Z-Z,Fabrication de plats préparés,15.8V-C,Fabrication de produits alimentaires divers
+76,10.86Z-Z,Fabrication d'aliments homogénéisés et diététiques,15.8T-Z,Fabrication d'aliments adaptés à l'enfant et diététiques
+77,10.89Z-Z,Fabrication d'autres produits alimentaires n.c.a.,15.1E-A,Préparation industrielle de produits à base de viandes
+78,10.89Z-Z,Fabrication d'autres produits alimentaires n.c.a.,15.1E-B,Fabrication de plats cuisinés à base de viandes
+79,10.89Z-Z,Fabrication d'autres produits alimentaires n.c.a.,15.1F-A,Charcuterie
+80,10.89Z-Z,Fabrication d'autres produits alimentaires n.c.a.,15.1F-B,Préparation de plats à emporter en charcuterie
+81,10.89Z-Z,Fabrication d'autres produits alimentaires n.c.a.,15.6D-Z,Fabrication de produits amylacés
+82,10.89Z-Z,Fabrication d'autres produits alimentaires n.c.a.,15.8A-A,Fabrication de pain servi aux collectivités
+83,10.89Z-Z,Fabrication d'autres produits alimentaires n.c.a.,15.8A-B,Fabrication de pâtisserie fraîche servie aux collectivités
+84,10.89Z-Z,Fabrication d'autres produits alimentaires n.c.a.,15.8C-A,Boulangerie
+85,10.89Z-Z,Fabrication d'autres produits alimentaires n.c.a.,15.8C-B,Boulangerie-pâtisserie
+86,10.89Z-Z,Fabrication d'autres produits alimentaires n.c.a.,15.8C-C,Préparation de plats à emporter en boulangerie-pâtisserie
+87,10.89Z-Z,Fabrication d'autres produits alimentaires n.c.a.,15.8D-A,Pâtisserie
+88,10.89Z-Z,Fabrication d'autres produits alimentaires n.c.a.,15.8D-B,Préparation de plats à emporter en pâtisserie
+89,10.89Z-Z,Fabrication d'autres produits alimentaires n.c.a.,15.8V-A,"Fabrication d'entremets, desserts, petits déjeuners"
+90,10.89Z-Z,Fabrication d'autres produits alimentaires n.c.a.,15.8V-B,Fabrication de bouillons et potages
+91,10.89Z-Z,Fabrication d'autres produits alimentaires n.c.a.,15.8V-C,Fabrication de produits alimentaires divers
+92,10.91Z-Z,Fabrication d'aliments pour animaux de ferme,15.7A-Z,Fabrication d'aliments pour animaux de ferme
+93,10.92Z-Z,Fabrication d'aliments pour animaux de compagnie,15.7C-Z,Fabrication d'aliments pour animaux de compagnie
+94,11.01Z-Q,Production d'eaux de vie naturelles,15.9A-Z,Production d'eaux de vie naturelles
+95,11.01Z-R,Fabrication de spiritueux,15.9B-Z,Fabrication de spiritueux
+96,11.01Z-R,Fabrication de spiritueux,15.9D-Z,Production d'alcool éthylique de fermentation
+97,11.02A-P,Fabrication de vins e ffervescents selon la méthode champenoise ou autres méthodes,15.9F-Z,Champagnisation
+98,11.03Z-Z,Fabrication de cidre et de vins de fruits,15.9J-Z,Cidrerie
+99,11.04Z-Z,Production d'autres boissons fermentées non distillées,15.9L-Z,Production d'autres boissons fermentées
+100,11.05Z-Z,Fabrication de bière,15.9N-Z,Brasserie
+101,11.06Z-Z,Fabrication de malt,15.9Q-Z,Malterie
+102,11.07A-Z,Industrie des eaux de table,15.9S-Z,Industrie des eaux de table
+103,11.07B-Z,Production de boissons rafraîchissantes,15.9T-Z,Production de boissons rafraîchissantes
+104,13.10Z-A,Filature et préparation de la laine,17.1C-Z,Filature de l'industrie lainière - cycle cardé
+105,13.10Z-A,Filature et préparation de la laine,17.1E-Z,Préparation de la laine
+106,13.10Z-A,Filature et préparation de la laine,17.1F-Z,Filature de l'industrie lainière - cycle peigné
+107,13.10Z-B,Moulinage et texturation de la soie et des textiles artificiels ou synthétiques,17.1K-Z,Moulinage et texturation de la soie et des textiles artificiels ou synthétiques
+108,13.10Z-B,Moulinage et texturation de la soie et des textiles artificiels ou synthétiques,17.1M-Z,Fabrication de fils à coudre
+109,13.10Z-C,Préparation et filature d'autres fibres,17.1A-Z,Filature de l'industrie cotonnière
+110,13.10Z-C,Préparation et filature d'autres fibres,17.1H-Z,Préparation et filature du lin
+111,13.10Z-C,Préparation et filature d'autres fibres,17.1M-Z,Fabrication de fils à coudre
+112,13.10Z-C,Préparation et filature d'autres fibres,17.1P-Z,Préparation et filature d'autres fibres
+113,13.20Z-A,Tissage de l'industrie cotonnière,17.2A-Z,Tissage de l'industrie cotonnière
+114,13.20Z-B,Tissage de l'industrie lainière,17.2C-Z,Tissage de l'industrie lainière - cycle cardé
+115,13.20Z-B,Tissage de l'industrie lainière,17.2E-Z,Tissage de l'industrie lainière - cycle peigné
+116,13.20Z-C,Tissage de soieries,17.2G-Z,Tissage de soieries
+117,13.20Z-D,Tissage d'autres textiles,17.2J-Z,Tissage d'autres textiles
+118,13.20Z-D,Tissage d'autres textiles,18.3Z-Z,Industrie des fourrures
+119,13.30Z-Z,Ennoblissement textile,17.3Z-Z,Ennoblissement textile
+120,13.91Z-Z,Fabrication d'étoffes à mailles,17.6Z-Z,Fabrication d'étoffes à maille
+121,13.91Z-Z,Fabrication d'étoffes à mailles,18.3Z-Z,Industrie des fourrures
+122,13.92Z-A,Fabrication de linge de maison et d'articles d'ameublement,17.4A-Z,Fabrication de linge de maison et d'articles d'ameublement
+123,13.92Z-B,Fabrication de tapisserie à la main,17.4B-A,Fabrication de tapisserie à la main
+124,13.92Z-C,Fabrication de coussins et petits articles textiles divers,17.4B-B,Fabrication de coussins et petits articles textiles divers
+125,13.92Z-D,Voilerie,17.4C-A,Voilerie
+126,13.92Z-E,Fabrication d'articles de campement en textile,17.4C-B,Fabrication d'articles de campement en textile
+127,13.92Z-F,"Fabrication de bâches , lambrequins et autres articles en textile",17.4A-Z,Fabrication de linge de maison et d'articles d'ameublement
+128,13.92Z-F,"Fabrication de bâches , lambrequins et autres articles en textile",17.4C-C,"Fabrication de bâches, lambrequins et autres articles en textile"
+129,13.93Z-Z,Fabrication de tapis et moquettes,17.5A-A,Fabrication de tapis à la main
+130,13.93Z-Z,Fabrication de tapis et moquettes,17.5A-B,Fabrication de tapis et moquettes
+131,13.94Z-Z,"Fabrication de ficelles, cordes et filets",17.5C-Z,"Ficellerie, corderie, fabrication de filets"
+132,13.95Z-Z,"Fabrication de non-tissés, sauf habillement",17.5E-Z,Fabrication de non-tissés
+133,13.96Z-Z,Fabrication de textiles techniques et industriels,17.5G-A,"Fabrication de rubans, tresses, passementeries"
+134,13.96Z-Z,Fabrication de textiles techniques et industriels,17.5G-B,"Fabrication de dentelles, broderies, tulles et guipures à la main"
+135,13.96Z-Z,Fabrication de textiles techniques et industriels,17.5G-C,"Fabrication de dentelles, broderies, tulles et guipures"
+136,13.96Z-Z,Fabrication de textiles techniques et industriels,17.5G-D,Enduction d'étoffes
+137,13.99Z-A,Fabrication de feutres,17.5G-A,"Fabrication de rubans, tresses, passementeries"
+138,13.99Z-B,"Fabrication de tulles, lacets et autres textiles n.c.a.",17.5G-B,"Fabrication de dentelles, broderies, tulles et guipures à la main"
+139,13.99Z-B,"Fabrication de tulles, lacets et autres textiles n.c.a.",17.5G-C,"Fabrication de dentelles, broderies, tulles et guipures"
+140,13.99Z-B,"Fabrication de tulles, lacets et autres textiles n.c.a.",17.5G-D,Enduction d'étoffes
+141,13.99Z-B,"Fabrication de tulles, lacets et autres textiles n.c.a.",36.6E-B,Fabrication d'accessoires du vêtement
+142,14.11Z-Z,Fabrication de vêtements en cuir,18.1Z-Z,Fabrication de vêtements en cuir
+143,14.12Z-Z,Fabrication de vêtements de travail,18.2A-Z,Fabrication de vêtements de travail
+144,14.13Z-A,Modéliste-styliste,18.2C-A,Modéliste-styliste
+145,14.13Z-B,Fabrication de vêtements féminins sur mesure,18.2C-B,Fabrication de vêtements féminins sur mesure
+146,14.13Z-C,Fabrication de vêtements masculins sur mesure,18.2C-C,Fabrication de vêtements masculins sur mesure
+147,14.13Z-D,Chemiserie sur mesure,18.2C-D,Chemiserie sur mesure
+148,14.13Z-E,"Fabrication de gaines, corsets et autres vêtements sur mesure",18.2C-E,"Fabrication de gaines, corsets et autres vêtements sur mesures"
+149,14.13Z-F,Fabrication de vêtements de dessus pour hommes et garçonnets,18.2D-Z,Fabrication de vêtements de dessus pour hommes et garçonnets
+150,14.13Z-G,Fabrication de vêtements de dessus pour femmes et fillettes,18.2E-Z,Fabrication de vêtements de dessus pour femmes et fillettes
+151,14.14Z-Z,Fabrication de vêtements de dessous,18.2G-Z,Confection de vêtements de dessous
+152,14.19Z-A,Fabrication de layette,17.7A-Z,Fabrication de bas et chaussettes
+153,14.19Z-A,Fabrication de layette,18.2J-A,Fabrication de layette
+154,14.19Z-B,Fabrication de chapellerie,18.2J-B,Fabrication de chapellerie
+155,14.19Z-C,Modiste,18.2J-C,Modiste
+156,14.19Z-D,"Fabrication d'écharpes, cravates, foulards",18.2J-D,"Fabrication d'écha rpes, cravates, foulards"
+157,14.19Z-E,Fabrication d'autres vêtements et accessoires,18.2J-E,Fabrication d'autres vêtements et accessoires
+158,14.19Z-F,Fabrication d'accessoires en cuir,18.2J-E,Fabrication d'autres vêtements et accessoires
+159,14.19Z-F,Fabrication d'accessoires en cuir,18.2J-F,Fabrication de gants en cuir
+160,14.20Z-Z,Fabrication d'articles en fourrure,18.3Z-Z,Industrie des fourrures
+161,14.31Z-Z,Fabrication d'articles chaussants à mailles,17.7A-Z,Fabrication de bas et chaussettes
+162,14.39Z-A,Fabrication de lainages à la main,17.7C-A,Tricotage à la main
+163,14.39Z-B,Fabrication de lainages à la machine,17.7C-B,Fabrication de lainages
+164,15.11Z-Z,Apprêt et tannage des cuirs; préparation et teinture des fourrures,18.3Z-Z,Industrie des fourrures
+165,15.11Z-Z,Apprêt et tannage des cuirs; préparation et teinture des fourrures,19.1Z-Z,Apprêt et tannage des cuirs
+166,15.12Z-A,Fabrication d'articles de maroquinerie,19.2Z-A,Fabrication d'articles de maroquinerie
+167,15.12Z-B,Gainerie,19.2Z-B,Gainerie
+168,15.12Z-C,Sellerie,19.2Z-C,Sellerie
+169,15.12Z-D,Bourrellerie,19.2Z-D,Bourrellerie
+170,15.12Z-D,Bourrellerie,36.6E-B,Fabrication d'accessoires du vêtement
+171,15.20Z-A,Fabrication de sabots,19.3Z-A,Fabrication de sabots
+172,15.20Z-B,Fabrication de chaussures et de bottes,19.3Z-B,Fabrication de chaussures et de bottes
+173,15.20Z-B,Fabrication de chaussures et de bottes,19.3Z-C,"Fabrication de semelles, talons et accessoires de la chaussure"
+174,15.20Z-C,Fabrication de chaussures et de bottes sur mesure,19.3Z-D,Fabrication de chaussures et de bottes sur mesure
+175,16.10A-Q,Sciage et rabotage du bois,20.1A-A,Sciage et rabotage du bois
+176,16.10A-R,"Fabrication de parquets, moulures et baguettes",20.1A-B,"Fabrication de parquets, moulures et baguettes"
+177,16.10B-Z,Imprégnation du bois,20.1B-Z,Imprégnation du bois
+178,16.21Z-Z,Fabrication de placage et de panneaux de bois,20.2Z-Z,Fabrication de panneaux de bois
+179,16.22Z-Z,Fabrication de parquets assemblés,20.3Z-Z,Fabrication de charpentes et de menuiseries
+180,16.23Z-Z,Fabrication de charpentes et d'autres menuiseries,20.3Z-Z,Fabrication de charpentes et de menuiseries
+181,16.24Z-A,Fabrication de caisses et de palettes en bois,20.4Z-A,Fabrication de caisses et de palettes de bois
+182,16.24Z-B,Tonnellerie,20.4Z-B,Tonnellerie
+183,16.29Z-A,Fabrication d'objets divers en bois,19.3Z-A,Fabrication de sabots
+184,16.29Z-A,Fabrication d'objets divers en bois,19.3Z-B,Fabrication de chaussures et de bottes
+185,16.29Z-A,Fabrication d'objets divers en bois,19.3Z-C,"Fabrication de semelles, talons et accessoires de la chaussure"
+186,16.29Z-A,Fabrication d'objets divers en bois,19.3Z-D,Fabrication de chaussures et de bottes sur mesure
+187,16.29Z-A,Fabrication d'objets divers en bois,20.5A-Z,Fabrication d'objets divers en bois
+188,16.29Z-A,Fabrication d'objets divers en bois,36.6E-D,Fabrication d'articles de fumeurs
+189,16.29Z-A,Fabrication d'objets divers en bois,36.6E-F,Fabrication de produits manufacturés non classés ailleurs
+190,16.29Z-B,"Vannerie, sparterie, travail de la paille",20.5C-A,"Vannerie, sparterie, travail de la paille"
+191,16.29Z-C,Fabrication d'objets en liège,20.5C-B,Fabrication d'objets en liège
+192,17.11Z-Z,Fabrication de pâte à papier,21.1A-Z,Fabrication de pâte à papier
+193,17.12Z-Z,Fabrication de papier et de carton,21.1C-Z,Fabrication de papier et de carton
+194,17.21A-Z,Fabrication de carton ondulé,21.2A-Z,Industrie du carton ondulé
+195,17.21B-Z,Fabrication de cartonnages,21.2B-Z,Fabrication de cartonnages
+196,17.21C-Z,Fabrication d'emballages en papier,21.2C-Z,Fabrication d'emballages en papier
+197,17.22Z-Z,Fabrication d'articles en papier à usage sanitaire ou domestique,17.5G-A,"Fabrication de rubans, tresses, passementeries"
+198,17.22Z-Z,Fabrication d'articles en papier à usage sanitaire ou domestique,21.2E-Z,Fabrication d'articles en papier à usage sanitaire ou domestique
+199,17.23Z-Z,Fabrication d'articles de papeterie,21.2G-Z,Fabrication d'articles de papeterie
+200,17.23Z-Z,Fabrication d'articles de papeterie,22.2C-A,Imprimerie de labeur
+201,17.24Z-Z,Fabrication de papiers peints,21.2J-Z,Fabrication de papiers peints
+202,17.29Z-Z,Fabrication d'autres articles en papier ou en carton,21.2L-Z,Fabrication d'autres articles en papier ou en carton
+203,17.29Z-Z,Fabrication d'autres articles en papier ou en carton,36.6E-F,Fabrication de produits manufacturés non classés ailleurs
+204,18.12Z-A,Imprimerie de labeur,21.2E-Z,Fabrication d'articles en papier à usage sanitaire ou domestique
+205,18.12Z-A,Imprimerie de labeur,21.2L-Z,Fabrication d'autres articles en papier ou en carton
+206,18.12Z-A,Imprimerie de labeur,22.2C-A,Imprimerie de labeur
+207,18.12Z-B,Sérigraphie de type imprimerie,22.2C-B,Sérigraphie de type imprimerie
+208,18.13Z-A,Travaux de préparation d'impression,22.2G-Z,Activités de pré-presse
+209,18.13Z-B,Graphisme-décoration,22.2J-A,Graphisme-décoration
+210,18.13Z-C,Activités graphiques n.c.a.,22.2J-B,Activités graphiques n.c.a
+211,18.14Z-Z,Reliure et activités connexes,22.2E-Z,Reliure et finition
+212,18.20Z-Z,Reproduction d'enregistrements,22.3A-Z,Reproduction d'enregistrements sonores
+213,18.20Z-Z,Reproduction d'enregistrements,22.3C-Z,Reproduction d'enregistrements vidéo
+214,18.20Z-Z,Reproduction d'enregistrements,22.3E-Z,Reproduction d'enregistrements informatiques
+215,19.10Z-P,Production de brai et de coke de brai,24.1G-A,Fabrication d'autres produits organiques de base
+216,19.20Z-P,Agglomération de la tourbe,10.3Z-Z,Extraction et agglomération de la tourbe
+217,20.11Z-Z,Fabrication de gaz industriels,24.1A-Z,Fabrication de gaz industriels
+218,20.12Z-Z,Fabrication de colorants et de pigments,24.1C-Z,Fabrication de colorants et de pigments
+219,20.13A-Z,Enrichissement et retraitement de matières nucléaires,23.3Z-Z,Elaboration et transformation de matières nucléaires
+220,20.13B-Z,Fabrication d'autres produits chimiques inorganiques de base n.c.a.,24.1E-Z,Fabrication d'autres produits chimiques inorganiques de base
+221,20.14Z-A,Fabrication d'autres produits organiques de base,15.9D-Z,Production d'alcool éthylique de fermentation
+222,20.14Z-A,Fabrication d'autres produits organiques de base,24.1G-A,Fabrication d'autres produits organiques de base
+223,20.14Z-B,Fabrication de produits de la distillation du bois,15.9D-Z,Production d'alcool éthylique de fermentation
+224,20.14Z-B,Fabrication de produits de la distillation du bois,24.1G-B,Fabrication de charbon de bois
+225,20.15Z-Z,Fabrication de produits azotés et d'engrais,24.1J-A,Fabrication d'engrais par transformation
+226,20.16Z-Z,Fabrication de matières plastiques de base,24.1L-Z,Fabrication de matières plastiques de base
+227,20.17Z-Z,Fabrication de caoutchouc synthétique,24.1N-Z,Fabrication de caoutchouc synthétique
+228,20.20Z-Z,Fabrication de pestici des et d'autres produits agrochimiques,24.2Z-Z,Fabrication de produits agrochimiques
+229,20.30Z-Z,"Fabrication de peintures, vernis, encres et mastics",24.3Z-Z,Fabrication de peintures et vernis
+230,20.41Z-Z,"Fabrication de savons, détergents et produits d'entretien",24.5A-Z,"Fabrication de savons, détergents et produits d'entretien"
+231,20.42Z-Z,Fabrication de parfums et de produits pour la toilette,24.5A-Z,"Fabrication de savons, détergents et produits d'entretien"
+232,20.42Z-Z,Fabrication de parfums et de produits pour la toilette,24.5C-Z,Fabrication de parfums et de produits pour la toilette
+233,20.51Z-Z,Fabrication de produits explosifs,24.6A-Z,Fabrication de produits explosifs
+234,20.51Z-Z,Fabrication de produits explosifs,36.6E-A,Fabrication de bougies et allumettes
+235,20.52Z-Z,Fabrication de colles,24.6C-Z,Fabrication de colles et gélatines
+236,20.53Z-Z,Fabrication d'huiles essentielles,24.6E-Z,Fabrication d'huiles essentielles
+237,20.59Z-Z,Fabrication d'autres produits chimiques n.c.a.,24.6C-Z,Fabrication de colles et gélatines
+238,20.59Z-Z,Fabrication d'autres produits chimiques n.c.a.,24.6G-Z,Fabrication de produits chimiques pour la photographie
+239,20.59Z-Z,Fabrication d'autres produits chimiques n.c.a.,24.6L-Z,Fabrication de produits chimiques à usage industriel
+240,20.60Z-Z,Fabrication de fibres artificiel les ou synthétiques,24.7Z-Z,Fabrication de fibres artificielles ou synthétiques
+241,21.10Z-P,Fabrication d'édulcorants de synthèse,24.4A-P,Fabrication de produits pharmaceutiques de base
+242,21.20Z-P,Fabrication de substances radioactives de diagnostic et de pansements,23.3Z-Z,Elaboration et transformation de matières nucléaires
+243,21.20Z-P,Fabrication de substances radioactives de diagnostic et de pansements,24.4D-Z,Fabrication d'autres produits pharmaceutiques
+244,22.11Z-Z,Fabrication et rechapage de pneumatiques,25.1A-Z,Fabrication de pneumatiques
+245,22.11Z-Z,Fabrication et rechapage de pneumatiques,25.1C-Z,Rechapage de pneumatiques
+246,22.19Z-Z,Fabrication d'autres articles en caoutchouc,19.3Z-A,Fabrication de sabots
+247,22.19Z-Z,Fabrication d'autres articles en caoutchouc,19.3Z-B,Fabrication de chaussures et de bottes
+248,22.19Z-Z,Fabrication d'autres articles en caoutchouc,19.3Z-C,"Fabrication de semelles, talons et accessoires de la chaussure"
+249,22.19Z-Z,Fabrication d'autres articles en caoutchouc,19.3Z-D,Fabrication de chaussures et de bottes sur mesure
+250,22.19Z-Z,Fabrication d'autres articles en caoutchouc,25.1E-Z,Fabrication d'autres articles en caoutchouc
+251,22.19Z-Z,Fabrication d'autres articles en caoutchouc,36.6E-D,Fabrication d'articles de fumeurs
+252,22.19Z-Z,Fabrication d'autres articles en caoutchouc,36.6E-F,Fabrication de produits manufacturés non classés ailleurs
+253,22.21Z-Z,"Fabrication de plaques, feuilles, tubes et profilés en matières plastiques",25.2A-Z,"Fabrication de plaques, feuilles, tubes et profilés en matières plastiques"
+254,22.22Z-Z,Fabrication d'emballages en ma tières plastiques,25.2C-Z,Fabrication d'emballages en ma tières plastiques
+255,22.23Z-Z,Fabrication d'éléments en matières plastiques pour la construction,25.2E-Z,Fabrication d'éléments en matières plastiques pour la construction
+256,22.23Z-Z,Fabrication d'éléments en matières plastiques pour la construction,36.6E-F,Fabrication de produits manufacturés non classés ailleurs
+257,22.29A-Z,Fabrication de pi èces techniques à base de matières plastiques,25.2G-A,Fabrication d'éléments divers en matières plastiques
+258,22.29A-Z,Fabrication de pi èces techniques à base de matières plastiques,25.2H-Z,Fabrication de pièces techniques en matières plastiques
+259,22.29B-Z,Fabrication d'éléments divers en matières plastiques,19.3Z-A,Fabrication de sabots
+260,22.29B-Z,Fabrication d'éléments divers en matières plastiques,19.3Z-B,Fabrication de chaussures et de bottes
+261,22.29B-Z,Fabrication d'éléments divers en matières plastiques,19.3Z-C,"Fabrication de semelles, talons et accessoires de la chaussure"
+262,22.29B-Z,Fabrication d'éléments divers en matières plastiques,19.3Z-D,Fabrication de chaussures et de bottes sur mesure
+263,22.29B-Z,Fabrication d'éléments divers en matières plastiques,25.2G-A,Fabrication d'éléments divers en matières plastiques
+264,22.29B-Z,Fabrication d'éléments divers en matières plastiques,25.2G-B,Fabrication d'articles décoratifs en matières plastiques
+265,22.29B-Z,Fabrication d'éléments divers en matières plastiques,36.6E-D,Fabrication d'articles de fumeurs
+266,22.29B-Z,Fabrication d'éléments divers en matières plastiques,36.6E-F,Fabrication de produits manufacturés non classés ailleurs
+267,23.11Z-Z,Fabrication de verre plat,26.1A-Z,Fabrication de verre plat
+268,23.12Z-Z,Façonnage et transformation du verre plat,26.1C-A,Fabrication de miroiterie et façonnage de verre plat
+269,23.12Z-Z,Façonnage et transformation du verre plat,26.1C-B,Fabrication de petite miroiterie
+270,23.13Z-A,Fabrication de verre creux ou autres verres,26.1E-A,Fabrication de verre creux ou autres verres
+271,23.13Z-B,Soufflage de verre,26.1E-B,Soufflage de verre
+272,23.13Z-C,Façonnage de verre et de cristal,26.1E-C,Taille de verre et de cristal
+273,23.14Z-Z,Fabrication de fibres de verre,26.1G-Z,Fabrication de fibres de verre
+274,23.19Z-A,Fabrication de vitraux,26.1J-A,Fabrication de vitraux
+275,23.19Z-B,Fabrication d'articles techniques en verre,26.1J-B,Fabrication d'articles techniques en verre
+276,23.19Z-B,Fabrication d'articles techniques en verre,26.1K-Z,Fabrication d'isolateurs en verre
+277,23.20Z-Z,Fabrication de produits réfractaires,26.2L- Z,Fabrication de produits céramiques réfractaires
+278,23.31Z-Z,Fabrication de carreaux en céramique,26.3Z-Z,Fabrication de carreaux en céramique
+279,23.32Z-A,Fabrication de briques,26.4A-Z,Fabrication de briques
+280,23.32Z-B,Fabrication de tuiles,26.4B-Z,Fabrication de tuiles
+281,23.32Z-C,Fabrication de produits divers en terre cuite,26.4C-Z,Fabrication de produits divers en terre cuite
+282,23.41Z-Z,Fabrication d'ar ticles céramiques à usage domestique ou ornemental,26.2A-Z,Fabrication d'articles céramiques à usage domestique ou ornemental
+283,23.42Z-Z,Fabrication d'appareils sanitaires en céramique,26.2C-Z,Fabrication d'appareils sanitaires en céramique
+284,23.43Z-Z,Fabrication d'isolat eurs et pièces isolantes en céramique,26.2E-Z,Fabrication d'isolateurs et pièces isolantes en céramique
+285,23.44Z-Z,Fabrication d'autres produits céramiques à usage technique,26.2G-Z,Fabrication d'autres produits céramiques à usage technique
+286,23.44Z-Z,Fabrication d'autres produits céramiques à usage technique,31.6D-Z,Fabrication de matériels électriques n.c.a
+287,23.49Z-Z,Fabrication d'autres produits céramiques,26.2J-Z,Fabrication d'autres produits céramiques
+288,23.51Z-Z,Fabrication de ciment céramiques,26.5A-Z,Fabrication de ciment
+289,23.52Z-Z,Fabrication de chaux et plâtre.,26.5C-Z,Fabrication de chaux
+290,23.52Z-Z,Fabrication de chaux et plâtre.,26.5E-Z,Fabrication de plâtre
+291,23.61Z-Z,Fabrication d'éléments en béton pour la construction,26.6A-Z,Fabrication d'éléments en béton pour la construction
+292,23.62Z-Z,Fabrication d'éléments en plâtre pour la construction,26.6C-Z,Fabrication d'éléments en plâtre pour la construction
+293,23.63Z-Z,Fabrication de béton prêt à l'emploi,26.6E-Z,Fabrication de béton prêt à l'emploi
+294,23.64Z-Z,Fabrication de mortiers et bétons secs,26.6G-Z,Fabrication de mortiers et bétons secs
+295,23.65Z-Z,Fabrication d'ouvrages en fibre-ciment,26.6J-Z,Fabrication d'ouvrages en fibre-ciment
+296,23.69Z-A,Fabrication de chemi née décoratives,26.6L-A,Fabrication de cheminées décoratives
+297,23.69Z-B,Fabrication d'éléments décoratifs en béton ou en plâtre,26.6L-B,Fabrication d'éléments décoratifs en béton ou en plâtre
+298,23.70Z-Z,"Taille, façonnage et finissage de pierres",26.7Z-Z,"Taille, façonnage et finissage de pierres ornementales et de construction"
+299,23.91Z-Z,Fabrication de produits abrasifs,26.8A-Z,Fabrication de produits abrasifs
+300,23.99Z-Z,Fabrication d'autres produits minéraux non métalliques n.c.a.,26.8C-A,Fabrication de produits en tourbe
+301,23.99Z-Z,Fabrication d'autres produits minéraux non métalliques n.c.a.,26.8C-B,Fabrication d'autres produits minéraux non métalliques
+302,24.10Z-Z,Sidérurgie,27.1Y-Z,Sidérurgie
+303,24.20Z-Z,"Fabrication de tubes, tuyaux, profilés creux et accessoires correspondants en acier",27.2C-Z,Fabrication de tubes en acier
+304,24.31Z-Z,Etirage à froid de barres,27.3A-Z,Etirage à froid
+305,24.32Z-Z,Laminage à froid de feuillards,27.3C-Z,Laminage à froid de feuillards
+306,24.33Z-Z,Profilage à froid par formage ou pliage,27.3E-Z,Profilage à froid par formage ou pliage
+307,24.33Z-Z,Profilage à froid par formage ou pliage,28.1A-Z,Fabrication de constructions métalliques
+308,24.34Z-Z,Tréfilage à froid,27.3G-Z,Tréfilage à froid
+309,24.41Z-Z,Production de métaux précieux,27.4A-Z,Production de métaux précieux
+310,24.42Z-A,Production d'aluminium,27.4C-Z,Production d'aluminium
+311,24.42Z-B,Première transformation de l'aluminium,27.4D-Z,Première transformation de l'aluminium
+312,24.43Z-Z,"Métallurgie du plomb, du zinc ou de l'étain",27.4F-Z,"Production de plomb, de zinc ou d'étain"
+313,24.43Z-Z,"Métallurgie du plomb, du zinc ou de l'étain",27.4G-Z,"Première transformation du plomb, du zinc ou de l'étain"
+314,24.44Z-Z,Métallurgie du cuivre,27.4J-Z,Production de cuivre
+315,24.44Z-Z,Métallurgie du cuivre,27.4K-Z,Première transformation du cuivre
+316,24.45Z-Z,Métallurgie des autres métaux non ferreux,27.4M-Z,Métallurgie des autres métaux non ferreux
+317,24.46Z-Z,Elaboration et transformation de matières nucléaires,23.3Z-Z,Elaboration et transformation de matières nucléaires
+318,24.51Z-Z,Fonderie de fonte,27.2A-Z,Fabrication de tubes en fonte
+319,24.51Z-Z,Fonderie de fonte,27.5A-Z,Fonderie de fonte
+320,24.52Z-Z,Fonderie d'acier,27.2A-Z,Fabrication de tubes en fonte
+321,24.52Z-Z,Fonderie d'acier,27.5C-Z,Fonderie d'acier
+322,24.53Z-Z,Fonderie de métaux légers,27.5E-Z,Fonderie de métaux légers
+323,24.54Z-Z,Fonderie d'autres métaux non ferreux,27.5G-Z,Fonderie d'autres métaux non ferreux
+324,25.11Z-Z,Fabrication de structures métalliques et de parties de structures,28.1A-Z,Fabrication de constructions métalliques
+325,25.12Z-Z,Fabrication de portes et fenêtres en métal,28.1C-Z,Fabrication de menuiseries et fermetures métalliques
+326,25.21Z-Z,Fabrication de radiateurs et de chaudières pour le chauffage central,28.2D-Z,Fabrication de radiateurs et de chaudières pour le chauffage central
+327,25.29Z-Z,"Fabrication d'autres réservoirs, citernes et conteneurs métalliques",28.2C-Z,"Fabrication de réservoirs, citernes et conteneurs métalliques"
+328,25.30Z-A,Fabrication de générateurs de vapeur,28.3A-Z,Fabrication de générateurs de vapeur
+329,25.30Z-B,Chaudronnerie nucléaire,28.3B-Z,Chaudronnerie nucléaire
+330,25.40Z-Z,Fabrication d'armes et de munitions,29.6A-Z,Fabrication d'armement
+331,25.40Z-Z,Fabrication d'armes et de munitions,29.6B-Z,"Fabrication d'armes de chasse, de tir et de défense"
+332,25.50A-Z,"Forge, estampage, matriçage, métallurgie des poudres",28.4A-Z,"Forge, estampage, matriçage"
+333,25.50A-Z,"Forge, estampage, matriçage, métallurgie des poudres",28.4C-Z,Métallurgie des poudres
+334,25.50B-Z,"Découpage, emboutissage",28.4B-Z,"Découpage, emboutissage"
+335,25.61Z-A,Sérigraphie de type marquage,28.5A-A,Sérigraphie de type marquage
+336,25.61Z-B,Traitement et revêtement des métaux,28.5A-B,Traitement et revêtement des métaux
+337,25.62A-Z,Décolletage,28.5C-Z,Décolletage
+338,25.62B-Z,Mécanique industrielle,28.5D-A,Mécanique générale
+339,25.71Z-Z,Fabrication de coutellerie,28.6A-Z,Fabrication de coutellerie
+340,25.71Z-Z,Fabrication de coutellerie,28.7Q-B,Fabrication d'articles métalliques n.c.a
+341,25.72Z-Z,Fabrication de serrures et de ferrures,28.6F-Z,Fabrication de serrures et de ferrures
+342,25.73A-Z,Fabrication de moules et modèles ferrures,29.5N-Z,Fabrication de moules et modèles
+343,25.73B-A,Fabrication d'outillage à main,28.6C-Z,Fabrication d'outillage à main
+344,25.73B-A,Fabrication d'outillage à main,28.6D-Z,Fabrication d'outillage mécanique
+345,25.73B-B,Fabrication d'outill age mécanique,28.6C-Z,Fabrication d'outillage à main
+346,25.73B-B,Fabrication d'outill age mécanique,28.6D-Z,Fabrication d'outillage mécanique
+347,25.91Z-Z,Fabrication de fûts et emballages métalliques similaires,28.7A-Z,Fabrication de fûts et emballages métalliques similaires
+348,25.92Z-Z,Fabrication d'emballages métalliques légers,28.7C-Z,Fabrication d'em ballages métalliques légers
+349,25.93Z-A,Fabrication d'articles en fils métalliques et de chaînes,28.7E-Z,Fabrication d'articles en fils métalliques
+350,25.93Z-A,Fabrication d'articles en fils métalliques et de chaînes,28.7J-Z,Fabrication de chaînes
+351,25.93Z-B,Fabrication de ressorts,28.7H-Z,Fabrication de ressorts
+352,25.94Z-Z,Fabrication de vis et de boulons,28.7G-Z,Visserie et boulonnerie
+353,25.99A-A,Dinanderie,28.7L-A,Dinanderie
+354,25.99A-B,Autres fabrications d'articles de ménage,28.7L-B,Autres Fabrications d'articles de ménage
+355,25.99B-A,Fabrication de petits articles métalliques,28.7N-Z,Fabrication de petites articles métalliques
+356,25.99B-B,Fabrication de coffres-forts,28.7Q-A,Fabrication de coffres-forts
+357,25.99B-C,Fabrication d'autres articles métalliques n.c.a.,28.7Q-B,Fabrication d'articles métalliques n.c.a
+358,25.99B-C,Fabrication d'autres articles métalliques n.c.a.,31.6C-Z,Fabrication de matériel électromagnétique industriel
+359,25.99B-C,Fabrication d'autres articles métalliques n.c.a.,36.6E-F,Fabrication de produits manufacturés non classés ailleurs
+360,26.11Z-A,Fabrication de com posants électroniques (hors capteurs solaires),24.6L-Z,Fabrication de produits chimiques à usage industriel
+361,26.11Z-A,Fabrication de com posants électroniques (hors capteurs solaires),31.1A-A,Fabrication de chargeurs de batterie
+362,26.11Z-A,Fabrication de com posants électroniques (hors capteurs solaires),31.1A-B,Fabrication d'autres moteurs électriques de petite et moyenne puissance
+363,26.11Z-A,Fabrication de com posants électroniques (hors capteurs solaires),31.1B-Z,"Fabrication de moteurs, génératrices et transformateurs électriques de grande puissance"
+364,26.11Z-A,Fabrication de com posants électroniques (hors capteurs solaires),31.2A-Z,Fabrication de matériel de distribution et de commande électrique pour basse tension
+365,26.11Z-A,Fabrication de com posants électroniques (hors capteurs solaires),31.2B-Z,Fabrication de matériel de distribution et de commande électrique pour haute tension
+366,26.11Z-A,Fabrication de com posants électroniques (hors capteurs solaires),31.3Z-Z,Fabrication de fils et câbles isolés
+367,26.11Z-A,Fabrication de com posants électroniques (hors capteurs solaires),32.1A-Z,Fabrication de composants passifs et de condensateurs
+368,26.11Z-A,Fabrication de com posants électroniques (hors capteurs solaires),32.1C-Z,Fabrication de composants électroniques actifs
+369,26.11Z-B,Fabrication de capteurs solaires photovoltaïques,32.1C-Z,Fabrication de composants électroniques actifs
+370,26.12Z-Z,Fabrication de cartes électroniques assemblées,32.1A-Z,Fabrication de composants passifs et de condensateurs
+371,26.12Z-Z,Fabrication de cartes électroniques assemblées,32.1C-Z,Fabrication de composants électroniques actifs
+372,26.12Z-Z,Fabrication de cartes électroniques assemblées,32.1D-Z,Assemblage de cartes électroniques pour compte de tiers
+373,26.20Z-Z,Fabrication d'ordinateurs et d'autres équipements informatiques,30.0A-Z,Fabrication de machines de bureau
+374,26.20Z-Z,Fabrication d'ordinateurs et d'autres équipements informatiques,30.0C-Z,Fabrication d'ordinateurs et d'autres équipements informatiques
+375,26.20Z-Z,Fabrication d'ordinateurs et d'autres équipements informatiques,32.3Z-Z,"Fabrication d'appareils de réception, enregistrement ou reproduction du son et de l'image"
+376,26.30Z-Z,Fabrication d'équipements de communication,31.6D-Z,Fabrication de matériels électriques n.c.a
+377,26.30Z-Z,Fabrication d'équipements de communication,32.2A-Z,Fabrication d'équipements d'émission et de transmission hertzienne
+378,26.30Z-Z,Fabrication d'équipements de communication,32.2B-Z,Fabrication d'appareils de téléphonie
+379,26.30Z-Z,Fabrication d'équipements de communication,32.3Z-Z,"Fabrication d'appareils de réception, enregistrement ou reproduction du son et de l'image"
+380,26.40Z-Z,Fabrication de produits électroniques grand public,32.3Z-Z,"Fabrication d'appareils de réception, enregistrement ou reproduction du son et de l'image"
+381,26.40Z-Z,Fabrication de produits électroniques grand public,36.5Z-Z,Fabrication de jeux et jouets
+382,26.51A-Z,Fabrication d'équipements d'ai de à la navigation,33.2A-Z,Fabrication d'équipements d'aide à la navigation
+383,26.51B-Z,Fabrication d'instrumentation scientifique et technique,31.6D-Z,Fabrication de matériels électriques n.c.a
+384,26.51B-Z,Fabrication d'instrumentation scientifique et technique,33.2B-Z,Fabrication d'instrumentation scientifique et technique
+385,26.52Z-Z,Horlogerie,33.5Z-Z,Horlogerie
+386,26.60Z-Z,"Fabrication d'équipements d'irradiation médicale, d'équipements électromédicaux et électrothérapeutiques",33.1A-Z,Fabrication de matériel d'imagerie médicale et de radiologie
+387,26.60Z-Z,"Fabrication d'équipements d'irradiation médicale, d'équipements électromédicaux et électrothérapeutiques",33.1B-E,Fabrication d'équipements médico-chirurgicaux
+388,26.70Z-A,Fabrication de matériels photographiques et cinématographiques,32.3Z-Z,"Fabrication d'appareils de réception, enregistrement ou reproduction du son et de l'image"
+389,26.70Z-A,Fabrication de matériels photographiques et cinématographiques,33.4B-A,Fabrication de matériels photographiques et cinématographiques
+390,26.70Z-B,Fabrication d'instruments d'optique,33.2B-Z,Fabrication d'instrumentation scientifique et technique
+391,26.70Z-B,Fabrication d'instruments d'optique,33.4B-B,Fabrication d'instruments d'optique
+392,26.80Z-Z,Fabrication de supports magnétiques et optiques,24.6J-Z,Fabrication de supports de données
+393,27.11Z-A,Fabrication de moteurs électriques,31.1A-B,Fabrication d'autres moteurs électriques de petite et moyenne puissance
+394,27.11Z-A,Fabrication de moteurs électriques,31.1B-Z,"Fabrication de moteurs, génératrices et transformateurs électriques de grande puissance"
+395,27.11Z-B,Fabrication de transformateurs électriques,31.1A-B,Fabrication d'autres moteurs électriques de petite et moyenne puissance
+396,27.11Z-B,Fabrication de transformateurs électriques,31.1B-Z,"Fabrication de moteurs, génératrices et transformateurs électriques de grande puissance"
+397,27.11Z-C,Fabrication de groupes électrogènes,31.1A-B,Fabrication d'autres moteurs électriques de petite et moyenne puissance
+398,27.12Z-Z,Fabrication de matériel de distribution et de commande électrique,31.2A-Z,Fabrication de matériel de distribution et de commande électrique pour basse tension
+399,27.12Z-Z,Fabrication de matériel de distribution et de commande électrique,31.2B-Z,Fabrication de matériel de distribution et de commande électrique pour haute tension
+400,27.20Z-Z,Fabrication de piles et d'accumula teurs électriques,31.4Z-Z,Fabrication d'accumulateurs et de piles électriques
+401,27.31Z-Z,Fabrication de câbles de fibres optiques,31.3Z-Z,Fabrication de fils et câbles isolés
+402,27.31Z-Z,Fabrication de câbles de fibres optiques,33.4B-B,Fabrication d'instruments d'optique
+403,27.32Z-Z,Fabrication d'autres fils et câbles électroniques ou électriques,31.3Z-Z,Fabrication de fils et câbles isolés
+404,27.33Z-Z,Fabrication de matériel d'installation électrique,25.2E-Z,Fabrication d'éléments en matières plastiques pour la construction
+405,27.33Z-Z,Fabrication de matériel d'installation électrique,25.2G-A,Fabrication d'éléments divers en matières plastiques
+406,27.33Z-Z,Fabrication de matériel d'installation électrique,31.2A-Z,Fabrication de matériel de distribution et de commande électrique pour basse tension
+407,27.33Z-Z,Fabrication de matériel d'installation électrique,31.3Z-Z,Fabrication de fils et câbles isolés
+408,27.33Z-Z,Fabrication de matériel d'installation électrique,31.6D-Z,Fabrication de matériels électriques n.c.a
+409,27.40Z-A,Fabrication de lampes,31.5A-Z,Fabrication de lampes
+410,27.40Z-B,Fabrication de luminaires,31.5C-A,Fabrication de luminaires
+411,27.40Z-C,Fabrication d'abat-jour,31.5C-B,Fabrication d'abat-jour
+412,27.40Z-D,Fabrication d'autres appareils d'éclairage,31.5B-Z,Fabrication d'appareils électriques autonomes de sécurité
+413,27.40Z-D,Fabrication d'autres appareils d'éclairage,31.6A-Z,Fabrication de matériels électriques pour moteurs et véhicules
+414,27.51Z-Z,Fabrication d'appareils électroménagers,29.7A-Z,Fabrication d'appareils électroménagers
+415,27.52Z-Z,Fabrication d'appareils ménagers non électriques,29.7C-Z,Fabrication d'appareils ménagers non électriques
+416,27.90Z-Z,Fabrication d'autres matériels électriques,29.4D-Z,Fabrication de matériel de soudage
+417,27.90Z-Z,Fabrication d'autres matériels électriques,31.1A-A,Fabrication de chargeurs de batterie
+418,27.90Z-Z,Fabrication d'autres matériels électriques,31.2A-Z,Fabrication de matériel de distribution et de commande électrique pour basse tension
+419,27.90Z-Z,Fabrication d'autres matériels électriques,31.2B-Z,Fabrication de matériel de distribution et de commande électrique pour haute tension
+420,27.90Z-Z,Fabrication d'autres matériels électriques,31.3Z-Z,Fabrication de fils et câbles isolés
+421,27.90Z-Z,Fabrication d'autres matériels électriques,31.6C-Z,Fabrication de matériel électromagnétique industriel
+422,27.90Z-Z,Fabrication d'autres matériels électriques,31.6D-Z,Fabrication de matériels électriques n.c.a
+423,27.90Z-Z,Fabrication d'autres matériels électriques,32.1A-Z,Fabrication de composants passifs et de condensateurs
+424,28.11Z-A,"Fabrication de moteurs et turbines, à l'exception des moteurs d'avion et de véhicules",29.1A-A,Fabrication de moteurs et turbines
+425,28.11Z-A,"Fabrication de moteurs et turbines, à l'exception des moteurs d'avion et de véhicules",34.3Z-Z,Fabrication d'équipements automobiles
+426,28.11Z-B,Fabrication de turbines éoliennes,29.1A-A,Fabrication de moteurs et turbines
+427,28.12Z-Z,Fabrication d'équipements hydrauliques et pneumatiques,29.1B-Z,Fabrication de pompes
+428,28.12Z-Z,Fabrication d'équipements hydrauliques et pneumatiques,29.1D-Z,Fabrication de transmissions hydrauliques et pneumatiques
+429,28.12Z-Z,Fabrication d'équipements hydrauliques et pneumatiques,29.1F-Z,Fabrication d'articles de robinetterie
+430,28.13Z-A,Fabrication de pompes,29.1B-Z,Fabrication de pompes
+431,28.13Z-B,Fabrication de compresseurs,29.1E-Z,Fabrication de compresseurs
+432,28.14Z-Z,Fabrication d'autres articles de robinetterie,29.1F-Z,Fabrication d'articles de robinetterie
+433,28.15Z-Z,Fabrication d'engrenages et d'organes mécaniques de transmission,29.1H-Z,Fabrication de roulements
+434,28.15Z-Z,Fabrication d'engrenages et d'organes mécaniques de transmission,29.1J-Z,Fabrication d'organes mécaniques de transmission
+435,28.21Z-A,Fabrication de fours et brûleurs non solaires,29.2A-Z,Fabrication de fours et brûleurs
+436,28.21Z-A,Fabrication de fours et brûleurs non solaires,29.7A-Z,Fabrication d'appareils électroménagers
+437,28.21Z-A,Fabrication de fours et brûleurs non solaires,29.7C-Z,Fabrication d'appareils ménagers non électriques
+438,28.21Z-B,Fabrication de chauffages solaires,29.7C-Z,Fabrication d'appareils ménagers non électriques
+439,28.22Z-A,"Fabrication d'asc enseurs, monte-charges et escaliers mécaniques",29.2C-Z,"Fabrication d'ascenseurs, monte-charges et escaliers mécaniques"
+440,28.22Z-B,Fabrication d'équipements de levage et de manutention,29.2D-Z,Fabrication d'équipements de levage et de manutention
+441,28.22Z-B,Fabrication d'équipements de levage et de manutention,35.5Z-Z,Fabrication de matériels de transport n.c.a
+442,28.23Z-Z,Fabrication de machines de bureau (à l'exception des ordinateurs et équipements périphériques),30.0A-Z,Fabrication de machines de bureau
+443,28.23Z-Z,Fabrication de machines de bureau (à l'exception des ordinateurs et équipements périphériques),32.3Z-Z,"Fabrication d'appareils de réception, enregistrement ou reproduction du son et de l'image"
+444,28.23Z-Z,Fabrication de machines de bureau (à l'exception des ordinateurs et équipements périphériques),36.1C-Z,Fabrication de meubles de bureau et de magasin
+445,28.24Z-Z,Fabrication d'outillage portatif à moteur incorporé,29.4C-Z,Fabrication de machines-outils portatives à moteur incorporé
+446,28.25Z-A,Fabrication d'équipements de réfrigération industrielle,29.2F-A,Fabrication de capteurs solaires à effet de serre
+447,28.25Z-B,Fabrication d'équipements de réfrigération industrielle,29.2F-B,Fabrication d'équipements de réfrigération industrielle
+448,28.25Z-C,Fabrication d'équipements aérauliques,29.2F-C,Fabrication d'équipements aérauliques
+449,28.25Z-C,Fabrication d'équipements aérauliques,29.7A-Z,Fabrication d'appareils électroménagers
+450,28.29A-A,Fabrication d'équipements d'emballage et de conditionnement,29.2H-Z,Fabrication d'équipements d'emballage et de conditionnement
+451,28.29A-A,Fabrication d'équipements d'emballage et de conditionnement,33.2B-Z,Fabrication d'instrumentation scientifique et technique
+452,28.29A-B,Fabrication d'appareils de pesage,29.2J-Z,Fabrication d'appareils de pesage
+453,28.29B-Z,Fabrication d'autres machines d'usage général,29.2L-Z,Fabrication de matériels pour les industries chimiques
+454,28.29B-Z,Fabrication d'autres machines d'usage général,29.2M-Z,"Fabrications d'autres machines d'usage général, n.c.a"
+455,28.29B-Z,Fabrication d'autres machines d'usage général,29.4D-Z,Fabrication de matériel de soudage
+456,28.30Z-Z,Fabrication de machines agricoles et forestières,29.3A-Z,Fabrication de tracteurs agricoles
+457,28.30Z-Z,Fabrication de machines agricoles et forestières,29.3D-Z,Fabrication de matériel agricole
+458,28.41Z-Z,Fabrication de machines-outils pour le travail des métaux,29.4A-Z,Fabrication de machines-outils à métaux
+459,28.49Z-Z,Fabrication d'autres machines-outils,28.6D-Z,Fabrication d'outillage mécanique
+460,28.49Z-Z,Fabrication d'autres machines-outils,29.4B-Z,Fabrication de machines-outils à bois
+461,28.49Z-Z,Fabrication d'autres machines-outils,29.4D-Z,Fabrication de matériel de soudage
+462,28.49Z-Z,Fabrication d'autres machines-outils,29.4E-Z,Fabrication d'autres machines-outils
+463,28.49Z-Z,Fabrication d'autres machines-outils,31.6D-Z,Fabrication de matériels électriques n.c.a
+464,28.91Z-Z,Fabrication de machines pour la métallurgie,29.5A-Z,Fabrication de machines pour la métallurgie
+465,28.92Z-A,Fabrication de matériels de mines pour l'extraction,29.5B-Z,Fabrication de matériels de mines pour l'extraction
+466,28.92Z-A,Fabrication de matériels de mines pour l'extraction,34.1Z-B,Construction d'autres véhicules automobiles
+467,28.92Z-B,Fabrication de matériels de travaux publics,29.5D-Z,Fabrication de matériels de travaux publics
+468,28.92Z-B,Fabrication de matériels de travaux publics,34.1Z-B,Construction d'autres véhicules automobiles
+469,28.93Z-Z,Fabrication de machines pour l'industrie agro-alimentaire,29.3D-Z,Fabrication de matériel agricole
+470,28.93Z-Z,Fabrication de machines pour l'industrie agro-alimentaire,29.5E-Z,Fabrication de machines pour l'industrie agro-alimentaire
+471,28.94Z-Z,Fabrication de machines pour les industries textiles,29.5G-Z,Fabrication de machines pour les industries textiles
+472,28.94Z-Z,Fabrication de machines pour les industries textiles,29.5L-Z,Fabrication de machines d'imprimerie
+473,28.94Z-Z,Fabrication de machines pour les industries textiles,29.5R-Z,Fabrication de machines spécialisées diverses
+474,28.95Z-Z,Fabrication de machines pour les industries du papier et du carton,29.5J-Z,Fabrication de machines pour les industries du papier et du carton
+475,28.96Z-Z,Fabrication de machines pour le travail du caoutchouc ou des plastiques,29.5M-Z,Fabrication de machines pour le travail du caoutchouc ou des plastiques
+476,28.99A-Z,Fabrication de machines d'imprimerie,29.5L-Z,Fabrication de machines d'imprimerie
+477,28.99B-Z,Fabrication d'autres machines spécialisées,29.5Q-Z,Fabrication de machines d'assemblage automatique
+478,28.99B-Z,Fabrication d'autres machines spécialisées,29.5R-Z,Fabrication de machines spécialisées diverses
+479,28.99B-Z,Fabrication d'autres machines spécialisées,31.6D-Z,Fabrication de matériels électriques n.c.a
+480,28.99B-Z,Fabrication d'autres machines spécialisées,33.2B-Z,Fabrication d'instrumentation scientifique et technique
+481,28.99B-Z,Fabrication d'autres machines spécialisées,33.4B-B,Fabrication d'instruments d'optique
+482,28.99B-Z,Fabrication d'autres machines spécialisées,35.3A-Z,Construction de moteurs pour aéronefs
+483,28.99B-Z,Fabrication d'autres machines spécialisées,36.5Z-Z,Fabrication de jeux et jouets
+484,28.99B-Z,Fabrication d'autres machines spécialisées,36.6E-F,Fabrication de produits manufacturés non classés ailleurs
+485,29.10Z-A,Construction de voiturettes,34.1Z-A,Construction de voiturettes
+486,29.10Z-B,Construction d'autres véhicules automobiles,34.1Z-B,Construction d'autres véhicules automobiles
+487,29.20Z-A,Fabrication de carrosseries,34.2A-A,"Fabrication de carrosseries de véhicules de plus de 3,5 T"
+488,29.20Z-A,Fabrication de carrosseries,34.2B-A,Fabrication de remorques de tourisme
+489,29.20Z-A,Fabrication de carrosseries,34.2B-B,Fabrication de caravanes et véhicules de loisirs
+490,29.20Z-B,Aménagement de véhicules,34.2A-A,"Fabrication de carrosseries de véhicules de plus de 3,5 T"
+491,29.20Z-B,Aménagement de véhicules,34.2A-B,"Aménagement de véhicules de moins de 3,5 T"
+492,29.20Z-B,Aménagement de véhicules,34.2B-B,Fabrication de caravanes et véhicules de loisirs
+493,29.20Z-B,Aménagement de véhicules,34.2B-C,Aménagement intérieur de caravanes et camping-car
+494,29.20Z-C,Fabrication de remorques et de semi-remorques,34.2A-A,"Fabrication de carrosseries de véhicules de plus de 3,5 T"
+495,29.20Z-C,Fabrication de remorques et de semi-remorques,34.2B-A,Fabrication de remorques de tourisme
+496,29.20Z-C,Fabrication de remorques et de semi-remorques,34.2B-B,Fabrication de caravanes et véhicules de loisirs
+497,29.31Z-Z,Fabrication de matériels électriques et électroniques automobiles,31.6A-Z,Fabrication de matériels électriques pour moteurs et véhicules
+498,29.32Z-Z,Fabrication d'autres équipements automobiles,34.1Z-A,Construction de voiturettes
+499,29.32Z-Z,Fabrication d'autres équipements automobiles,34.1Z-B,Construction d'autres véhicules automobiles
+500,29.32Z-Z,Fabrication d'autres équipements automobiles,34.3Z-Z,Fabrication d'équipements automobiles
+501,29.32Z-Z,Fabrication d'autres équipements automobiles,36.1A-A,Fabrication de sièges pour véhicules
+502,30.11Z-A,Construction de navires,35.1A-Z,Construction de bâtiments de guerre
+503,30.11Z-A,Construction de navires,35.1B-Z,Construction de navires civils
+504,30.11Z-A,Construction de navires,36.1A-A,Fabrication de sièges pour véhicules
+505,30.11Z-B,Transformation et équipement des navires,35.1A-Z,Construction de bâtiments de guerre
+506,30.11Z-B,Transformation et équipement des navires,35.1C-Z,Réparation navale
+507,30.12Z-Z,Construction de bateaux de plaisance,35.1E-Z,Construction de bateaux de plaisance
+508,30.20Z-Z,Construction de locomotives et d'autre matériel ferroviaire roulant,35.2Z-Z,Construction de matériel ferroviaire roulant
+509,30.20Z-Z,Construction de locomotives et d'autre matériel ferroviaire roulant,36.1A-A,Fabrication de sièges pour véhicules
+510,30.30Z-A,Construction de moteurs pour aéronefs,35.3A-Z,Construction de moteurs pour aéronefs
+511,30.30Z-B,Construction de cellules d'aéronefs,35.3B-Z,Construction de cellules d'aéronefs
+512,30.30Z-B,Construction de cellules d'aéronefs,36.1A-A,Fabrication de sièges pour véhicules
+513,30.30Z-C,Construction de lanceurs et engins spatiaux,29.6A-Z,Fabrication d'armement
+514,30.30Z-C,Construction de lanceurs et engins spatiaux,35.3C-Z,Constructi on de lanceurs et engins spatiaux
+515,30.40Z-Z,Construction de véhicules militaires de combat,29.6A-Z,Fabrication d'armement
+516,30.91Z-A,Construction de motocycles,34.1Z-B,Construction d'autres véhicules automobiles
+517,30.91Z-A,Construction de motocycles,35.4A-A,Construction de motocycles
+518,30.91Z-B,Fabrication d'équipements pour motocycles,35.4A-B,Fabrication d'équipements pour motocycles
+519,30.92Z-A,Construction de bicyclettes,35.4C-A,Construction de bicyclettes
+520,30.92Z-B,Fabrication d'équipements pour bicyclettes,35.4C-B,Fabrication d'équipements pour bicyclettes
+521,30.92Z-C,Fabrication de véhicules pour invalides et enfants,35.4E-Z,Fabrication de véhicules pour invalides
+522,30.92Z-C,Fabrication de véhicules pour invalides et enfants,36.6E-F,Fabrication de produits manufacturés non classés ailleurs
+523,30.99Z-Z,Fabrication d'autres équipements de transport n.c.a.,35.5Z-Z,Fabrication de matériels de transport n.c.a
+524,31.01Z-Z,Fabrication de meubles de bureau et de magasin,33.1B-E,Fabrication d'équipements médico-chirurgicaux
+525,31.01Z-Z,Fabrication de meubles de bureau et de magasin,36.1A-B,Fabrication de sièges d'ameublement
+526,31.01Z-Z,Fabrication de meubles de bureau et de magasin,36.1C-Z,Fabrication de meubles de bureau et de magasin
+527,31.02Z-Z,Fabrication de meubles de cuisine,36.1A-B,Fabrication de sièges d'ameublement
+528,31.02Z-Z,Fabrication de meubles de cuisine,36.1E-Z,Fabrication de meubles de cuisine
+529,31.03Z-Z,Fabrication de matelas,36.1M-Z,Fabrication de matelas
+530,31.09A-Z,Fabrication de sièges d'ameublement d'intérieur,36.1A-B,Fabrication de sièges d'ameublement
+531,31.09A-Z,Fabrication de sièges d'ameublement d'intérieur,36.1A-C,Tapisserie de sièges
+532,31.09B-A,Fabrication et finissage de meubles divers,36.1A-B,Fabrication de sièges d'ameublement
+533,31.09B-A,Fabrication et finissage de meubles divers,36.1A-C,Tapisserie de sièges
+534,31.09B-A,Fabrication et finissage de meubles divers,36.1G-Z,Fabrication de meubles meublants
+535,31.09B-A,Fabrication et finissage de meubles divers,36.1J-B,Fabrication de meubles divers
+536,31.09B-A,Fabrication et finissage de meubles divers,36.1K-A,Finition de meubles en bois
+537,31.09B-A,Fabrication et finissage de meubles divers,36.1K-B,Encadrement
+538,31.09B-A,Fabrication et finissage de meubles divers,36.1K-C,Tapisserie-décoration
+539,31.09B-A,Fabrication et finissage de meubles divers,36.1K-D,Restauration et réparation de meubles
+540,31.09B-B,Fabrication de meubles de jardin et d'extérieur,36.1A-B,Fabrication de sièges d'ameublement
+541,31.09B-B,Fabrication de meubles de jardin et d'extérieur,36.1A-C,Tapisserie de sièges
+542,31.09B-B,Fabrication de meubles de jardin et d'extérieur,36.1H-Z,Fabrication de meubles de jardin et d'extérieur
+543,31.09B-B,Fabrication de meubles de jardin et d'extérieur,36.1J-B,Fabrication de meubles divers
+544,31.09B-B,Fabrication de meubles de jardin et d'extérieur,36.1K-A,Finition de meubles en bois
+545,31.09B-B,Fabrication de meubles de jardin et d'extérieur,36.1K-C,Tapisserie-décoration
+546,31.09B-B,Fabrication de meubles de jardin et d'extérieur,36.1K-D,Restauration et réparation de meubles
+547,31.09B-C,Fabrication de meubles en rotin,36.1J-A,Fabrication de meubles en rotin
+548,32.11Z-Z,Frappe de monnaies,36.2A-Z,Fabrication de monnaies et médailles
+549,32.12Z-Z,Fabrication d'articles de joaillerie et de bijouterie,33.5Z-Z,Horlogerie
+550,32.12Z-Z,Fabrication d'articles de joaillerie et de bijouterie,36.2C-Z,"Bijouterie , joaillerie, orfèvrerie"
+551,32.13Z-Z,Fabrication d'articles de bijouterie fantaisie et articles similaires,33.5Z-Z,Horlogerie
+552,32.13Z-Z,Fabrication d'articles de bijouterie fantaisie et articles similaires,36.6A-Z,Bijouterie fantaisie
+553,32.20Z-A,Lutherie,36.3Z-A,Lutherie
+554,32.20Z-B,Facteur d'orgues,36.3Z-B,Facteur d'orgues
+555,32.20Z-C,Fabrication d'autres instruments de musique,36.3Z-C,Fabrication d'autres instruments de musique
+556,32.30Z-Z,Fabrication d'articles de sport,19.3Z-B,Fabrication de chaussures et de bottes
+557,32.30Z-Z,Fabrication d'articles de sport,19.3Z-C,"Fabrication de semelles, talons et accessoires de la chaussure"
+558,32.30Z-Z,Fabrication d'articles de sport,19.3Z-D,Fabrication de chaussures et de bottes sur mesure
+559,32.30Z-Z,Fabrication d'articles de sport,25.2E-Z,Fabrication d'éléments en matières plastiques pour la construction
+560,32.30Z-Z,Fabrication d'articles de sport,36.4Z-Z,Fabrication d'articles de sport
+561,32.40Z-Z,Fabrication de jeux et jouets,36.5Z-Z,Fabrication de jeux et jouets
+562,32.50A-A,Fabrication de prothèses dentaires,24.4D-Z,Fabrication d'autres produits pharmaceutiques
+563,32.50A-A,Fabrication de prothèses dentaires,33.1B-B,Fabrication de prothèses dentaires
+564,32.50A-B,Fabrication de prothèses et orthèses podales,33.1B-C,Fabrication de prothèses et orthèses podales
+565,32.50A-C,Fabrication de prothèses et orthèses diverses,33.1B-D,Fabrication de prothèses et orthèses diverses
+566,32.50A-D,Fabrication d'équipements médico-chirurgicaux,17.4A-Z,Fabrication de linge de maison et d'articles d'ameublement
+567,32.50A-D,Fabrication d'équipements médico-chirurgicaux,17.4B-B,Fabrication de coussins et petits articles textiles divers
+568,32.50A-D,Fabrication d'équipements médico-chirurgicaux,17.4C-C,"Fabrication de bâches, lambrequins et autres articles en textile"
+569,32.50A-D,Fabrication d'équipements médico-chirurgicaux,25.1E-Z,Fabrication d'autres articles en caoutchouc
+570,32.50A-D,Fabrication d'équipements médico-chirurgicaux,29.2H-Z,Fabrication d'équipements d'emballage et de conditionnement
+571,32.50A-D,Fabrication d'équipements médico-chirurgicaux,29.2L-Z,Fabrication de matériels pour les industries chimiques
+572,32.50A-D,Fabrication d'équipements médico-chirurgicaux,29.2M-Z,"Fabrications d'autres machines d'usage général, n.c.a"
+573,32.50A-D,Fabrication d'équipements médico-chirurgicaux,33.1B-A,Fabrication d'appareils de correction auditive
+574,32.50A-D,Fabrication d'équipements médico-chirurgicaux,33.1B-E,Fabrication d'équipements médico-chirurgicaux
+575,32.50A-D,Fabrication d'équipements médico-chirurgicaux,33.2B-Z,Fabrication d'instrumentation scientifique et technique
+576,32.50B-P,Fabrication de lunettes de protection,33.4A-P,Fabrication de lunettes de protection
+577,32.91Z-Z,Fabrication d'articles de brosserie,36.6C-Z,Industrie de la brosserie
+578,32.99Z-A,Fabrication de bougies,36.6E-A,Fabrication de bougies et allumettes
+579,32.99Z-B,Fabrication d'accessoires du vêtements,36.6E-B,Fabrication d'accessoires du vêtement
+580,32.99Z-C,"Fabrication d'articles de Paris, d'arts ou religieux",36.6E-C,"Fabrication d'articles de Paris, d'arts ou religieux"
+581,32.99Z-D,Fabrication d'articles de fumeurs,36.6E-D,Fabrication d'articles de fumeurs
+582,32.99Z-E,Taxidermie,36.6E-E,Taxidermie
+583,32.99Z-F,Fabrication d'équipements de protection et de sécurité,18.1Z-Z,Fabrication de vêtements en cuir
+584,32.99Z-F,Fabrication d'équipements de protection et de sécurité,18.2J-E,Fabrication d'autres vêtements et accessoires
+585,32.99Z-F,Fabrication d'équipements de protection et de sécurité,20.5C-B,Fabrication d'objets en liège
+586,32.99Z-F,Fabrication d'équipements de protection et de sécurité,25.2G-A,Fabrication d'éléments divers en matières plastiques
+587,32.99Z-F,Fabrication d'équipements de protection et de sécurité,33.1B-E,Fabrication d'équipements médico-chirurgicaux
+588,32.99Z-F,Fabrication d'équipements de protection et de sécurité,36.4Z-Z,Fabrication d'articles de sport
+589,32.99Z-G,Fabrication de produits manufacturés non classés ailleurs,20.5A-Z,Fabrication d'objets divers en bois
+590,32.99Z-G,Fabrication de produits manufacturés non classés ailleurs,36.6E-F,Fabrication de produits manufacturés non classés ailleurs
+591,33.11Z-Z,Réparation d'ouvrages en métaux,28.1A-Z,Fabrication de constructions métalliques
+592,33.11Z-Z,Réparation d'ouvrages en métaux,28.2C-Z,"Fabrication de réservoirs, citernes et conteneurs métalliques"
+593,33.11Z-Z,Réparation d'ouvrages en métaux,28.2D-Z,Fabrication de radiateurs et de chaudières pour le chauffage central
+594,33.11Z-Z,Réparation d'ouvrages en métaux,28.3A-Z,Fabrication de générateurs de vapeur
+595,33.11Z-Z,Réparation d'ouvrages en métaux,28.3B-Z,Chaudronnerie nucléaire
+596,33.11Z-Z,Réparation d'ouvrages en métaux,28.3C-A,Travaux de soudure
+597,33.11Z-Z,Réparation d'ouvrages en métaux,28.3C-B,Installation de matériels de traitement des eaux
+598,33.11Z-Z,Réparation d'ouvrages en métaux,28.3C-C,Autres travaux de chaudronnerie
+599,33.11Z-Z,Réparation d'ouvrages en métaux,28.5D-A,Mécanique générale
+600,33.11Z-Z,Réparation d'ouvrages en métaux,28.5D-B,Affûtage d'outils pour machines professionnelles
+601,33.11Z-Z,Réparation d'ouvrages en métaux,28.6A-Z,Fabrication de coutellerie
+602,33.11Z-Z,Réparation d'ouvrages en métaux,28.6C-Z,Fabrication d'outillage à main
+603,33.11Z-Z,Réparation d'ouvrages en métaux,28.6D-Z,Fabrication d'outillage mécanique
+604,33.11Z-Z,Réparation d'ouvrages en métaux,28.6F-Z,Fabrication de serrures et de ferrures
+605,33.11Z-Z,Réparation d'ouvrages en métaux,28.7A-Z,Fabrication de fûts et emballages métalliques similaires
+606,33.11Z-Z,Réparation d'ouvrages en métaux,28.7L-A,Dinanderie
+607,33.11Z-Z,Réparation d'ouvrages en métaux,28.7L- B,Autres fabrications d'articles de ménage
+608,33.11Z-Z,Réparation d'ouvrages en métaux,28.7N-Z,Fabrication de petites articles métalliques
+609,33.11Z-Z,Réparation d'ouvrages en métaux,28.7Q-A,Fabrication de coffres-forts
+610,33.11Z-Z,Réparation d'ouvrages en métaux,28.7Q-B,Fabrication d'articles métalliques n.c.a
+611,33.11Z-Z,Réparation d'ouvrages en métaux,29.6A-Z,Fabrication d'armement
+612,33.11Z-Z,Réparation d'ouvrages en métaux,29.6B-Z,"Fabrication d'armes de chasse, de tir et de défense"
+613,33.11Z-Z,Réparation d'ouvrages en métaux,34.2A-A,"Fabrication de carrosseries de véhicules de plus de 3,5 T"
+614,33.11Z-Z,Réparation d'ouvrages en métaux,34.2A-B,"Aménagement de véhicules de moins de 3,5 T"
+615,33.11Z-Z,Réparation d'ouvrages en métaux,35.5Z-Z,Fabrication de matériels de transport n.c.a
+616,33.12Z-A,Réparation de matériel agricole,29.3A-Z,Fabrication de tracteurs agricoles
+617,33.12Z-A,Réparation de matériel agricole,29.3C-B,Réparation de tracteurs agricoles
+618,33.12Z-A,Réparation de matériel agricole,29.3C-C,Charronnage
+619,33.12Z-A,Réparation de matériel agricole,29.3C-D,Installation et entretien d'autres matériels agricoles et forestiers
+620,33.12Z-B,Réparation d'autres machines,28.5D-A,Mécanique générale
+621,33.12Z-B,Réparation d'autres machines,28.5D-B,Affûtage d'outils pour machines professionnelles
+622,33.12Z-B,Réparation d'autres machines,29.1A-A,Fabrication de moteurs et turbines
+623,33.12Z-B,Réparation d'autres machines,29.1A-B,Réparation de moteurs et turbines
+624,33.12Z-B,Réparation d'autres machines,29.1B-Z,Fabrication de pompes
+625,33.12Z-B,Réparation d'autres machines,29.1D-Z,Fabrication de transmissions hydrauliques et pneumatiques
+626,33.12Z-B,Réparation d'autres machines,29.1E-Z,Fabrication de compresseurs
+627,33.12Z-B,Réparation d'autres machines,29.1F-Z,Fabrication d'articles de robinetterie
+628,33.12Z-B,Réparation d'autres machines,29.1H-Z,Fabrication de roulements
+629,33.12Z-B,Réparation d'autres machines,29.1J-Z,Fabrication d'organes mécaniques de transmission
+630,33.12Z-B,Réparation d'autres machines,29.2A-Z,Fabrication de fours et brûleurs
+631,33.12Z-B,Réparation d'autres machines,29.2D-Z,Fabrication d'équipements de levage et de manutention
+632,33.12Z-B,Réparation d'autres machines,29.2F-A,Fabrication de capteurs solaires à effet de serre
+633,33.12Z-B,Réparation d'autres machines,29.2F-B,Fabrication d'équipements de réfrigération industrielle
+634,33.12Z-B,Réparation d'autres machines,29.2F-C,Fabrication d'équipements aérauliques
+635,33.12Z-B,Réparation d'autres machines,29.2H-Z,Fabrication d'équipements d'emballage et de conditionnement
+636,33.12Z-B,Réparation d'autres machines,29.2J-Z,Fabrication d'appareils de pesage
+637,33.12Z-B,Réparation d'autres machines,29.2L-Z,Fabrication de matériels pour les industries chimiques
+638,33.12Z-B,Réparation d'autres machines,29.2M-Z,"Fabrications d'autres machines d'usage général, n.c.a"
+639,33.12Z-B,Réparation d'autres machines,29.3D-Z,Fabrication de matériel agricole
+640,33.12Z-B,Réparation d'autres machines,29.4A-Z,Fabrication de machines-outils à métaux
+641,33.12Z-B,Réparation d'autres machines,29.4B-Z,Fabrication de machines-outils à bois
+642,33.12Z-B,Réparation d'autres machines,29.4C-Z,Fabrication de machines-outils portatives à moteur incorporé
+643,33.12Z-B,Réparation d'autres machines,29.4D-Z,Fabrication de matériel de soudage
+644,33.12Z-B,Réparation d'autres machines,29.4E-Z,Fabrication d'autres machines-outils
+645,33.12Z-B,Réparation d'autres machines,29.5A-Z,Fabrication de machines pour la métallurgie
+646,33.12Z-B,Réparation d'autres machines,29.5B-Z,Fabrication de matériels de mines pour l'extraction
+647,33.12Z-B,Réparation d'autres machines,29.5D-Z,Fabrication de matériels de travaux publics
+648,33.12Z-B,Réparation d'autres machines,29.5E-Z,Fabrication de machines pour l'industrie agro-alimentaire
+649,33.12Z-B,Réparation d'autres machines,29.5G-Z,Fabrication de machines pour les industries textiles
+650,33.12Z-B,Réparation d'autres machines,29.5J-Z,Fabrication de machines pour les industries du papier et du carton
+651,33.12Z-B,Réparation d'autres machines,29.5L- Z,Fabrication de machines d'imprimerie
+652,33.12Z-B,Réparation d'autres machines,29.5M-Z,Fabrication de machines pour le travail du caoutchouc ou des plastiques
+653,33.12Z-B,Réparation d'autres machines,29.5Q-Z,Fabrication de machines d'assemblage automatique
+654,33.12Z-B,Réparation d'autres machines,29.5R-Z,Fabrication de machines spécialisées diverses
+655,33.12Z-B,Réparation d'autres machines,72.5Z-R,Réparation de machines de bureau
+656,33.13Z-Z,Réparation de matériels électroniques et optiques,29.2L-Z,Fabrication de matériels pour les industries chimiques
+657,33.13Z-Z,Réparation de matériels électroniques et optiques,29.2M-Z,"Fabrications d'autres machines d'usage général, n.c.a"
+658,33.13Z-Z,Réparation de matériels électroniques et optiques,31.1C-Z,Réparation de matériels électriques
+659,33.13Z-Z,Réparation de matériels électroniques et optiques,31.6C-Z,Fabrication de matériel électromagnétique industriel
+660,33.13Z-Z,Réparation de matériels électroniques et optiques,31.6D-Z,Fabrication de matériels électriques n.c.a
+661,33.13Z-Z,Réparation de matériels électroniques et optiques,32.1C-Z,Fabrication de composants électroniques actifs
+662,33.13Z-Z,Réparation de matériels électroniques et optiques,32.3Z-Z,"Fabrication d'appareils de réception, enregistrement ou reproduction du son et de l'image"
+663,33.13Z-Z,Réparation de matériels électroniques et optiques,33.1A-Z,Fabrication de matériel d'imagerie médicale et de radiologie
+664,33.13Z-Z,Réparation de matériels électroniques et optiques,33.2A-Z,Fabrication d'équipements d'aide à la navigation
+665,33.13Z-Z,Réparation de matériels électroniques et optiques,33.2B-Z,Fabrication d'instrumentation scientifique et technique
+666,33.13Z-Z,Réparation de matériels électroniques et optiques,33.4B-A,Fabrication de matériels photographiques et cinématographiques
+667,33.13Z-Z,Réparation de matériels électroniques et optiques,33.4B-B,Fabrication d'instruments d'optique
+668,33.13Z-Z,Réparation de matériels électroniques et optiques,33.5Z-Z,Horlogerie
+669,33.14Z-Z,Réparation d'équipements électriques,29.7A-Z,Fabrication d'appareils électroménagers
+670,33.14Z-Z,Réparation d'équipements électriques,31.1C-Z,Réparation de matériels électriques
+671,33.14Z-Z,Réparation d'équipements électriques,31.2A-Z,Fabrication de matériel de distribution et de commande électrique pour basse tension
+672,33.14Z-Z,Réparation d'équipements électriques,31.2B-Z,Fabrication de matériel de distribution et de commande électrique pour haute tension
+673,33.14Z-Z,Réparation d'équipements électriques,31.6D-Z,Fabrication de matériels électriques n.c.a
+674,33.14Z-Z,Réparation d'équipements électriques,33.1B-A,Fabrication d'appareils de correction auditive
+675,33.14Z-Z,Réparation d'équipements électriques,33.1B-D,Fabrication de prothèses et orthèses diverses
+676,33.14Z-Z,Réparation d'équipements électriques,33.1B-E,Fabrication d'équipements médico-chirurgicaux
+677,33.15Z-Z,Réparation et maintenance navale,35.1C-Z,Réparation navale
+678,33.15Z-Z,Réparation et maintenance navale,35.1E-Z,Construction de bateaux de plaisance
+679,33.16Z-Z,Réparation et maintenance d'aéronefs et d'engins spatiaux,35.3A-Z,Construction de moteurs pour aéronefs
+680,33.16Z-Z,Réparation et maintenance d'aéronefs et d'engins spatiaux,35.3B-Z,Construction de cellules d'aéronefs
+681,33.17Z-Z,Réparation et maintenance d'autres équipements de transport,35.2Z-Z,Construction de matériel ferroviaire roulant
+682,33.17Z-Z,Réparation et maintenance d'autres équipements de transport,35.4E-Z,Fabrication de véhicules pour invalides
+683,33.17Z-Z,Réparation et maintenance d'autres équipements de transport,35.5Z-Z,Fabrication de matériels de transport n.c.a
+684,33.19Z-Z,Réparation d'autres équipements,17.4C-A,Voilerie
+685,33.19Z-Z,Réparation d'autres équipements,17.4C-B,Fabrication d'articles de campement en textile
+686,33.19Z-Z,Réparation d'autres équipements,17.4C-C,"Fabrication de bâches, lambrequins et autres articles en textile"
+687,33.19Z-Z,Réparation d'autres équipements,17.5C-Z,"Ficellerie, corderie, fabrication de filets"
+688,33.19Z-Z,Réparation d'autres équipements,20.4Z-A,Fabrication de caisses et de palettes de bois
+689,33.19Z-Z,Réparation d'autres équipements,20.4Z-B,Tonnellerie
+690,33.19Z-Z,Réparation d'autres équipements,20.5A-Z,Fabrication d'objets divers en bois
+691,33.19Z-Z,Réparation d'autres équipements,25.1E-Z,Fabrication d'autres articles en caoutchouc
+692,33.19Z-Z,Réparation d'autres équipements,25.2A-Z,"Fabrication de plaques, feuilles, tubes et profilés en matières plastiques"
+693,33.19Z-Z,Réparation d'autres équipements,25.2H-Z,Fabrication de pièces techniques en matières plastiques
+694,33.19Z-Z,Réparation d'autres équipements,26.1J-A,Fabrication de vitraux
+695,33.19Z-Z,Réparation d'autres équipements,26.1J-B,Fabrication d'articles techniques en verre
+696,33.19Z-Z,Réparation d'autres équipements,26.4C-Z,Fabrication de produits divers en terre cuite
+697,33.19Z-Z,Réparation d'autres équipements,26.8A-Z,Fabrication de produits abrasifs
+698,33.19Z-Z,Réparation d'autres équipements,36.3Z-B,Facteur d'orgues
+699,33.19Z-Z,Réparation d'autres équipements,36.5Z-Z,Fabrication de jeux et jouets
+700,33.20A-Z,"Installation de structures métalliques, chaudronnées et de tuyauterie",28.2C-Z,"Fabrication de réservoirs, citernes et conteneurs métalliques"
+701,33.20A-Z,"Installation de structures métalliques, chaudronnées et de tuyauterie",28.2D-Z,Fabrication de radiateurs et de chaudières pour le chauffage central
+702,33.20A-Z,"Installation de structures métalliques, chaudronnées et de tuyauterie",28.3A-Z,Fabrication de générateurs de vapeur
+703,33.20A-Z,"Installation de structures métalliques, chaudronnées et de tuyauterie",28.3B-Z,Chaudronnerie nucléaire
+704,33.20A-Z,"Installation de structures métalliques, chaudronnées et de tuyauterie",28.3C-A,Travaux de soudure
+705,33.20A-Z,"Installation de structures métalliques, chaudronnées et de tuyauterie",28.3C-B,Installation de matériels de traitement des eaux
+706,33.20A-Z,"Installation de structures métalliques, chaudronnées et de tuyauterie",28.3C-C,Autres travaux de chaudronnerie
+707,33.20A-Z,"Installation de structures métalliques, chaudronnées et de tuyauterie",28.6F-Z,Fabrication de serrures et de ferrures
+708,33.20A-Z,"Installation de structures métalliques, chaudronnées et de tuyauterie",28.7A-Z,Fabrication de fûts et emballages métalliques similaires
+709,33.20A-Z,"Installation de structures métalliques, chaudronnées et de tuyauterie",28.7L-A,Dinanderie
+710,33.20A-Z,"Installation de structures métalliques, chaudronnées et de tuyauterie",28.7L-B,Autres Fabrications d'articles de ménage
+711,33.20A-Z,"Installation de structures métalliques, chaudronnées et de tuyauterie",28.7Q-A,Fabrication de coffres-forts
+712,33.20A-Z,"Installation de structures métalliques, chaudronnées et de tuyauterie",28.7Q-B,Fabrication d'articles métalliques n.c.a
+713,33.20A-Z,"Installation de structures métalliques, chaudronnées et de tuyauterie",29.6A-Z,Fabrication d'armement
+714,33.20B-Z,Installation de machines et équipements mécaniques,29.1A-A,Fabrication de moteurs et turbines
+715,33.20B-Z,Installation de machines et équipements mécaniques,29.1B-Z,Fabrication de pompes
+716,33.20B-Z,Installation de machines et équipements mécaniques,29.1D-Z,Fabrication de transmissions hydrauliques et pneumatiques
+717,33.20B-Z,Installation de machines et équipements mécaniques,29.1E-Z,Fabrication de compresseurs
+718,33.20B-Z,Installation de machines et équipements mécaniques,29.1F-Z,Fabrication d'articles de robinetterie
+719,33.20B-Z,Installation de machines et équipements mécaniques,29.1H-Z,Fabrication de roulements
+720,33.20B-Z,Installation de machines et équipements mécaniques,29.1J-Z,Fabrication d'organes mécaniques de transmission
+721,33.20B-Z,Installation de machines et équipements mécaniques,29.2A-Z,Fabrication de fours et brûleurs
+722,33.20B-Z,Installation de machines et équipements mécaniques,29.2D-Z,Fabrication d'équipements de levage et de manutention
+723,33.20B-Z,Installation de machines et équipements mécaniques,29.2F-A,Fabrication de capteurs solaires à effet de serre
+724,33.20B-Z,Installation de machines et équipements mécaniques,29.2F-B,Fabrication d'équipements de réfrigération industrielle
+725,33.20B-Z,Installation de machines et équipements mécaniques,29.2F-C,Fabrication d'équipements aérauliques
+726,33.20B-Z,Installation de machines et équipements mécaniques,29.2H-Z,Fabrication d'équipements d'emballage et de conditionnement
+727,33.20B-Z,Installation de machines et équipements mécaniques,29.2J-Z,Fabrication d'appareils de pesage
+728,33.20B-Z,Installation de machines et équipements mécaniques,29.2L-Z,Fabrication de matériels pour les industries chimiques
+729,33.20B-Z,Installation de machines et équipements mécaniques,29.2M-Z,"Fabrications d'autres machines d'usage général, n.c.a"
+730,33.20B-Z,Installation de machines et équipements mécaniques,29.3D-Z,Fabrication de matériel agricole
+731,33.20B-Z,Installation de machines et équipements mécaniques,29.4A-Z,Fabrication de machines-outils à métaux
+732,33.20B-Z,Installation de machines et équipements mécaniques,29.4B-Z,Fabrication de machines-outils à bois
+733,33.20B-Z,Installation de machines et équipements mécaniques,29.4D-Z,Fabrication de matériel de soudage
+734,33.20B-Z,Installation de machines et équipements mécaniques,29.4E-Z,Fabrication d'autres machines-outils
+735,33.20B-Z,Installation de machines et équipements mécaniques,29.5A-Z,Fabrication de machines pour la métallurgie
+736,33.20B-Z,Installation de machines et équipements mécaniques,29.5B-Z,Fabrication de matériels de mines pour l'extraction
+737,33.20B-Z,Installation de machines et équipements mécaniques,29.5D-Z,Fabrication de matériels de travaux publics
+738,33.20B-Z,Installation de machines et équipements mécaniques,29.5E-Z,Fabrication de machines pour l'industrie agro-alimentaire
+739,33.20B-Z,Installation de machines et équipements mécaniques,29.5G-Z,Fabrication de machines pour les industries textiles
+740,33.20B-Z,Installation de machines et équipements mécaniques,29.5J-Z,Fabrication de machines pour les industries du papier et du carton
+741,33.20B-Z,Installation de machines et équipements mécaniques,29.5L-Z,Fabrication de machines d'imprimerie
+742,33.20B-Z,Installation de machines et équipements mécaniques,29.5M-Z,Fabrication de machines pour le travail du caoutchouc ou des plastiques
+743,33.20B-Z,Installation de machines et équipements mécaniques,29.5Q-Z,Fabrication de machines d'assemblage automatique
+744,33.20B-Z,Installation de machines et équipements mécaniques,29.5R-Z,Fabrication de machines spécialisées diverses
+745,33.20B-Z,Installation de machines et équipements mécaniques,30.0A-Z,Fabrication de machines de bureau
+746,33.20C-Z,Conception d'ensemble et assemblage sur site industriel d'équipements de contrôle des processus industriels,33.3Z-Z,Fabrication d'équipements de contrôle des processus industriels
+747,33.20D-Z,"Installation d'équipements électriques, de matériels électroniques et optiques ou d'autres matériels",25.2A-Z,"Fabrication de plaques, feuilles, tubes et profilés en matières plastiques"
+748,33.20D-Z,"Installation d'équipements électriques, de matériels électroniques et optiques ou d'autres matériels",26.1J-B,Fabrication d'articles techniques en verre
+749,33.20D-Z,"Installation d'équipements électriques, de matériels électroniques et optiques ou d'autres matériels",26.2E-Z,Fabrication d'isolateurs et pièces isolantes en céramique
+750,33.20D-Z,"Installation d'équipements électriques, de matériels électroniques et optiques ou d'autres matériels",26.4C-Z,Fabrication de produits divers en terre cuite
+751,33.20D-Z,"Installation d'équipements électriques, de matériels électroniques et optiques ou d'autres matériels",26.8A-Z,Fabrication de produits abrasifs
+752,33.20D-Z,"Installation d'équipements électriques, de matériels électroniques et optiques ou d'autres matériels",29.7A-Z,Fabrication d'appareils électroménagers
+753,33.20D-Z,"Installation d'équipements électriques, de matériels électroniques et optiques ou d'autres matériels",30.0C-Z,Fabrication d'ordinateurs et d'autres équipements informatiques
+754,33.20D-Z,"Installation d'équipements électriques, de matériels électroniques et optiques ou d'autres matériels",31.1A-A,Fabrication de chargeurs de batterie
+755,33.20D-Z,"Installation d'équipements électriques, de matériels électroniques et optiques ou d'autres matériels",31.1A-B,Fabrication d'autres moteurs électriques de petite et moyenne puissance
+756,33.20D-Z,"Installation d'équipements électriques, de matériels électroniques et optiques ou d'autres matériels",31.1B-Z,"Fabrication de moteurs, génératrices et transformateurs électriques de grande puissance"
+757,33.20D-Z,"Installation d'équipements électriques, de matériels électroniques et optiques ou d'autres matériels",31.2A-Z,Fabrication de matériel de distribution et de commande électrique pour basse tension
+758,33.20D-Z,"Installation d'équipements électriques, de matériels électroniques et optiques ou d'autres matériels",31.2B-Z,Fabrication de matériel de distribution et de commande électrique pour haute tension
+759,33.20D-Z,"Installation d'équipements électriques, de matériels électroniques et optiques ou d'autres matériels",31.6A-Z,Fabrication de matériels électriques pour moteurs et véhicules
+760,33.20D-Z,"Installation d'équipements électriques, de matériels électroniques et optiques ou d'autres matériels",31.6C-Z,Fabrication de matériel électromagnétique industriel
+761,33.20D-Z,"Installation d'équipements électriques, de matériels électroniques et optiques ou d'autres matériels",31.6D-Z,Fabrication de matériels électriques n.c.a
+762,33.20D-Z,"Installation d'équipements électriques, de matériels électroniques et optiques ou d'autres matériels",32.2A-Z,Fabrication d'équipements d'émission et de transmission hertzienne
+763,33.20D-Z,"Installation d'équipements électriques, de matériels électroniques et optiques ou d'autres matériels",32.2B-Z,Fabrication d'appareils de téléphonie
+764,33.20D-Z,"Installation d'équipements électriques, de matériels électroniques et optiques ou d'autres matériels",32.3Z-Z,"Fabrication d'appareils de réception, enregistrement ou reproduction du son et de l'image"
+765,33.20D-Z,"Installation d'équipements électriques, de matériels électroniques et optiques ou d'autres matériels",33.1A-Z,Fabrication de matériel d'imagerie médicale et de radiologie
+766,33.20D-Z,"Installation d'équipements électriques, de matériels électroniques et optiques ou d'autres matériels",33.1B-E,Fabrication d'équipements médico-chirurgicaux
+767,33.20D-Z,"Installation d'équipements électriques, de matériels électroniques et optiques ou d'autres matériels",33.2A-Z,Fabrication d'équipements d'aide à la navigation
+768,33.20D-Z,"Installation d'équipements électriques, de matériels électroniques et optiques ou d'autres matériels",33.2B-Z,Fabrication d'instrumentation scientifique et technique
+769,33.20D-Z,"Installation d'équipements électriques, de matériels électroniques et optiques ou d'autres matériels",33.4B-A,Fabrication de matériels photographiques et cinématographiques
+770,33.20D-Z,"Installation d'équipements électriques, de matériels électroniques et optiques ou d'autres matériels",33.4B-B,Fabrication d'instruments d'optique
+771,33.20D-Z,"Installation d'équipements électriques, de matériels électroniques et optiques ou d'autres matériels",33.5Z-Z,Horlogerie
+772,33.20D-Z,"Installation d'équipements électriques, de matériels électroniques et optiques ou d'autres matériels",36.3Z-A,Lutherie
+773,33.20D-Z,"Installation d'équipements électriques, de matériels électroniques et optiques ou d'autres matériels",36.3Z-B,Facteur d'orgues
+774,33.20D-Z,"Installation d'équipements électriques, de matériels électroniques et optiques ou d'autres matériels",36.3Z-C,Fabrication d'autres instruments de musique
+775,33.20D-Z,"Installation d'équipements électriques, de matériels électroniques et optiques ou d'autres matériels",36.4Z-Z,Fabrication d'articles de sport
+776,33.20D-Z,"Installation d'équipements électriques, de matériels électroniques et optiques ou d'autres matériels",36.5Z-Z,Fabrication de jeux et jouets
+777,37.00Z-P,Entretien de fosses septiques,90.0A-P,Entretien de fosses septiques
+778,38.12Z-P,Collecte des déchets nucléaires,23.3Z-Z,Elaboration et transformation de matières nucléaires
+779,38.21Z-P,Incinération des déchets non dangereux et production de cendres et scories associée,14.5Z-Z,Activités extractives n.c.a
+780,38.22Z-P,Traitement et élimination de déchets nucléaires radioactifs,23.3Z-Z,Elaboration et transformation de matières nucléaires
+781,38.31Z-A,Démantèlement d'épaves en vue de la récupération de matières métalliques,37.1Z-Z,Récupération de mati ères métalliques recyclables
+782,38.31Z-B,Démantèlement d'épaves en vue de la récupération de matières non métalliques,37.2Z-Z,Récupération de matières non métalliques recyclables
+783,38.32Z-A,Traitement de matières métalliques recyclables,37.1Z-Z,Récupération de mati ères métalliques recyclables
+784,38.32Z-B,Traitement de matières non métalliques recyclables,37.2Z-Z,Récupération de matières non métalliques recyclables
+785,39.00Z-P,Désamiantage,45.2U-B,Autres travaux spéciaux de construction
+786,41.20A-Z,Construction de maisons individuelles,45.2A-Z,Construction de maisons individuelles
+787,41.20B-A,Construction de bâtiments,45.2B-A,Construction de bâtiments à usage collectif
+788,41.20B-A,Construction de bâtiments,45.2C-Z,Construction d'ouvrages d'art
+789,41.20B-A,Construction de bâtiments,45.2P-B,Aménagement de chaussées et complexes sportifs
+790,41.20B-B,Réhabilitation de bâtiments,45.2B-B,Réhabilitation de bâtiments à usage collectif
+791,42.11Z-A,Pose de signalisation routière verticale,45.2P-A,Pose de signalisation routière verticale
+792,42.11Z-B,Aménagement de chaussées,45.2P-B,Aménagement de chaussées et complexes sportifs
+793,42.12Z-Z,Construction de voies ferrées de surface et souterraines,45.2D-Z,Travaux souterrains
+794,42.12Z-Z,Construction de voies ferrées de surface et souterraines,45.2N-Z,Construction de voies ferrées
+795,42.13A-Z,Construction d'ouvrages d'art,45.2C-Z,Construction d'ouvrages d'art
+796,42.13B-Z,Construction et entretien de tunnels,45.2D-Z,Travaux souterrains
+797,42.21Z-A,Construction d'installations de réseaux pour fluides,45.2C-Z,Construction d'ouvrages d'art
+798,42.21Z-A,Construction d'installations de réseaux pour fluides,45.2E-Z,Réalisation de réseaux
+799,42.21Z-A,Construction d'installations de réseaux pour fluides,45.2R-A,Construction d'équipements maritimes et fluviaux
+800,42.21Z-B,Forage des puits d'eau,45.2U-B,Autres travaux spéciaux de construction
+801,42.22Z-A,Construction de centrales électriques,45.2C-Z,Construction d'ouvrages d'art
+802,42.22Z-B,Construction de lignes électriques et de télécommunication,45.2F-Z,Construction de lignes électriques et de télécommunication
+803,42.91Z-Z,Construction d'ouvrages maritimes et fluviaux,45.2R-A,Construction d'équipements maritimes et fluviaux
+804,42.91Z-Z,Construction d'ouvrages maritimes et fluviaux,45.2R-B,Travaux sous-marins
+805,42.99Z-P,Construction d'installa tions sportives et d'ouvrages industriels ou miniers,45.2C-Z,Construction d'ouvrages d'art
+806,42.99Z-P,Construction d'installa tions sportives et d'ouvrages industriels ou miniers,45.2P-B,Aménagement de chaussées et complexes sportifs
+807,43.11Z-Z,Travaux de démolition,45.1A-B,Démolition
+808,43.12A-Z,Travaux de terrassement courants et travaux préparatoires,45.1A-A,Terrassements divers
+809,43.12B-A,Terrassements,45.1B-A,Terrassements
+810,43.12B-B,Artificiers,45.1B-B,Artificiers
+811,43.13Z-Z,Forages et sondages,45.1D-Z,Forages et sondages
+812,43.21A-A,Installation d'antennes,45.3A-A,Installation d'antennes
+813,43.21A-B,Installation électrique,45.3A-B,Installation électrique
+814,43.21B-Z,Travaux d'installation électrique sur la vo ie publique,45.3H-Z,Autres travaux d'installation
+815,43.22A-Z,Travaux d'installation d'eau et de gaz en tous locaux,45.3E-Z,Installation d'eau et de gaz
+816,43.22B-A,Installation et entretien de climatisation et chaufferie,45.3A-B,Installation électrique
+817,43.22B-A,Installation et entretien de climatisation et chaufferie,45.3F-A,Installation et entretien de climatisation et chaufferie
+818,43.22B-B,Installation de chauffage individuel,45.3A-B,Installation électrique
+819,43.22B-B,Installation de chauffage individuel,45.3F-B,Installation de chauffage individuel
+820,43.22B-C,Entretien de chaudières domestiques,45.3A-B,Installation électrique
+821,43.22B-C,Entretien de chaudières domestiques,45.3F-C,Entretien de chaudières domestiques
+822,43.29A-Z,Travaux d'isolation,45.3C-Z,Travaux d'isolation
+823,43.29B-A,Installation d'ascenseurs,29.2C-Z,"Fabrication d'ascenseurs, monte-charges et escaliers mécaniques"
+824,43.29B-A,Installation d'ascenseurs,45.3A-B,Installation électrique
+825,43.29B-B,Montage de clôtures et de grilles,45.3H-Z,Autres travaux d'installation
+826,43.29B-C,Installation de stores et bannes,45.3H-Z,Autres travaux d'installation
+827,43.29B-D,Autres travaux d'installation divers,45.3H-Z,Autres travaux d'installation
+828,43.31Z-A,Travaux de plâtrerie d'extérieur,45.4A-A,Plâtrerie d'extérieur
+829,43.31Z-B,Travaux de plâtrerie d'intérieur,45.4A-B,Plâtrerie d'intérieur
+830,43.32A-A,Menuiserie bois,20.3Z-Z,Fabrication de charpentes et de menuiseries
+831,43.32A-A,Menuiserie bois,45.4C-Z,Menui serie bois et matières plastiques
+832,43.32A-B,Menuiserie PVC,25.2E-Z,Fabrication d'éléments en matières plastiques pour la construction
+833,43.32A-B,Menuiserie PVC,45.4C-Z,Menui serie bois et matières plastiques
+834,43.32B-A,Installation de serres et de vérandas,45.4D-A,Installation de serres et vérandas
+835,43.32B-B,"Métallerie, serrurerie",28.1C-Z,Fabrication de menuiseries et fermetures métalliques
+836,43.32B-B,"Métallerie, serrurerie",45.4D-B,"Métallerie, serrurerie"
+837,43.32C-Z,Agencement de lieux de vente,45.4L-Z,Agencement de lieux de vente
+838,43.33Z-Z,Travaux de revêtement des sols et des murs,45.4F-Z,Revêtement des sols et des murs
+839,43.34Z-A,"Travaux de miroiterie de bâtiment, vitrerie",45.4H-Z,"Miroiterie de bâtiment, vitrerie"
+840,43.34Z-B,Travaux de peinture extérieure,45.4J-A,Peinture extérieure
+841,43.34Z-C,Travaux de peinture intérieure et peinture plâtrerie,45.4J-B,Peinture intérieure
+842,43.34Z-C,Travaux de peinture intérieure et peinture plâtrerie,45.4J-C,Peinture-plâtrerie
+843,43.34Z-D,Travaux de peinture en lettres sur bâtiments,45.4J-D,Peinture en lettre sur bâtiments
+844,43.39Z-Z,Autres travaux de finition,45.4M-C,Autres travaux de finition
+845,43.91A-Z,Travaux de charpente,20.3Z-Z,Fabrication de charpentes et de menuiseries
+846,43.91A-Z,Travaux de charpente,45.2L-Z,Travaux de charpente
+847,43.91B-Z,Travaux de couverture par éléments,45.2J-A,Travaux de couverture
+848,43.91B-Z,Travaux de couverture par éléments,45.2J-B,"Travaux de couverture, de plomberie, d'étanchéification"
+849,43.99A-Z,Travaux d'étanchéification,45.2K-Z,Travaux d'étanchéification
+850,43.99B-Z,Travaux de montage de structures métalliques,28.1A-Z,Fabrication de constructions métalliques
+851,43.99B-Z,Travaux de montage de structures métalliques,45.2T-Z,"Levage, montage"
+852,43.99C-Z,Travaux de maçonnerie générale et gros œuvre de bâtiment,45.2A-Z,Construction de maisons individuelles
+853,43.99C-Z,Travaux de maçonnerie générale et gros œuvre de bâtiment,45.2B-A,Construction de bâtiments à usage collectif
+854,43.99C-Z,Travaux de maçonnerie générale et gros œuvre de bâtiment,45.2V-Z,Travaux de maçonnerie générale
+855,43.99D-A,Installation de piscines de résidence et construction de piscines extérieures,45.2C-Z,Construction d'ouvrages d'art
+856,43.99D-A,Installation de piscines de résidence et construction de piscines extérieures,45.4M-A,Installation de piscines résidentielles
+857,43.99D-B,Construction de cheminées et de fours industriels,45.2U-A,Fumisterie industrielle
+858,43.99D-C,Autres travaux spéciaux de construction,45.2R-B,Travaux sous-marins
+859,43.99D-C,Autres travaux spéciaux de construction,45.2U-B,Autres travaux spéciaux de construction
+860,43.99D-C,Autres travaux spéciaux de construction,45.4M-B,Ravalement par sablage ou vapeur
+861,43.99E-Z,Location avec opérateur de matéri el de construction,45.5Z-Z,Location avec opérateur de matériel de construction
+862,45.20A-A,Réparation automobile de véhicules automobiles légers: entretien courant,50.2Z-A,Réparation automobile: entretien courant
+863,45.20A-B,Réparation automobile de véhicules automobiles légers: mécanique,50.2Z-B,Réparation automobile: mécanique
+864,45.20A-B,Réparation automobile de véhicules automobiles légers: mécanique,50.2Z-C,Réparation automobile: diesel
+865,45.20A-C,Réparation automobile de véhicules automobiles légers: carrosserie,50.2Z-D,Réparation automobile: carrosserie
+866,45.20A-D,"Réparation automobile de véhicules automobiles légers: électricité, électronique",50.2Z-E,"Réparation automobile : électricité, électronique"
+867,45.20B-A,Réparation automobile d'autres véhicules automobiles: entretien courant,50.2Z-A,Réparation automobile: entretien courant
+868,45.20B-B,Réparation automobile d'autres véhicules automobiles: mécanique,50.2Z-B,Réparation automobile: mécanique
+869,45.20B-C,Réparation automobile d'autres véhicules automobiles: diesel,50.2Z-C,Réparation automobile: diesel
+870,45.20B-D,Réparation automobile d'autres véhicules automobiles: carrosserie,50.2Z-D,Réparation automobile: carrosserie
+871,45.20B-E,"Réparation automobile d'autres véhicules automobiles: électricité, électronique",50.2Z-E,"Réparation automobile : électricité, électronique"
+872,45.40Z-P,Réparation de motocycles,50.4Z-P,Réparation de motocycles
+873,47.22Z-A,Boucherie,52.2C-A,Boucherie
+874,47.22Z-A,Boucherie,52.2C-F,Préparation de plats à emporter en boucherie
+875,47.22Z-B,Boucherie charcuterie,52.2C-B,Boucherie charcuterie
+876,47.22Z-B,Boucherie charcuterie,52.2C-F,Préparation de plats à emporter en boucherie
+877,47.22Z-C,Boucherie chevaline,52.2C-C,Boucherie chevaline
+878,47.22Z-C,Boucherie chevaline,52.2C-F,Préparation de plats à emporter en boucherie
+879,47.22Z-D,"Volailles, gibiers",52.2C-D,"Volailles, gibiers"
+880,47.22Z-D,"Volailles, gibiers",52.2C-F,Préparation de plats à emporter en boucherie
+881,47.22Z-E,Triperie,52.2C-E,Triperie
+882,47.22Z-E,Triperie,52.2C-F,Préparation de plats à emporter en boucherie
+883,47.23Z-P,"Préparation de poissons, crustacés et mollusques",52.2E-Q,"Préparation de poissons, crustacés et mollusques"
+884,47.23Z-P,"Préparation de poissons, crustacés et mollusques",52.2E-R,Préparation de plats à emporter en poissonnerie
+885,47.76Z-P,Commerce de détail de fleurs,52.4X-Z,Commerce de détail de fleurs
+886,47.81Z-Q,Boucherie sur éventaires et marchés,52.6D-Q,Boucherie sur éventaires et marchés
+887,47.81Z-R,Boucherie charcuterie sur éventaires et marchés,52.6D-Q,Boucherie sur éventaires et marchés
+888,47.81Z-S,Boucherie chevaline sur év entaires et marchés,52.6D-Q,Boucherie sur éventaires et marchés
+889,47.81Z-T,"Volailles, gibiers sur éventaires et marchés",52.6D-Q,Boucherie sur éventaires et marchés
+890,47.81Z-U,Triperie sur éventaires et marchés,52.6D-Q,Boucherie sur éventaires et marchés
+891,47.81Z-V,"Préparation de poissons, crustacés, mollusques sur éventaires, marchés",52.6D-R,"Préparation de poissons , crustacés, mollusques sur éventaires, marchés"
+892,47.89Z-P,Commerce de détail de fleurs sur éventaires et marchés,52.6E-P,Commerce de détail des fleurs sur éventaires et marchés
+893,49.32Z-A,Taxis,60.2E-A,Taxis
+894,49.32Z-B,Location de voitures avec chauffeur,60.2E-B,Voitures de petite et grande remise
+895,49.42Z-Z,Services de déménagement,60.2N-Z,Déménagement
+896,52.21Z-P,Assistance et remorquage de véhicules automobiles,50.2Z-A,Réparation automobile: entretien courant
+897,52.21Z-P,Assistance et remorquage de véhicules automobiles,50.2Z-B,Réparation automobile: mécanique
+898,52.21Z-P,Assistance et remorquage de véhicules automobiles,50.2Z-C,Réparation automobile: diesel
+899,52.21Z-P,Assistance et remorquage de véhicules automobiles,50.2Z-D,Réparation automobile: carrosserie
+900,52.21Z-P,Assistance et remorquage de véhicules automobiles,50.2Z-E,"Réparation automobile : électricité, électronique"
+901,56.10C-Q,Fabrication artisanale associée à la vente de plats pour consommation immédiate en magasins sédentaires ou sur éventaires et marchés,15.1F-A,Charcuterie
+902,56.10C-Q,Fabrication artisanale associée à la vente de plats pour consommation immédiate en magasins sédentaires ou sur éventaires et marchés,15.1F-B,Préparation de plats à emporter en charcuterie
+903,56.10C-Q,Fabrication artisanale associée à la vente de plats pour consommation immédiate en magasins sédentaires ou sur éventaires et marchés,15.8B-P,Préparation et cuisson de produits de boulangerie
+904,56.10C-R,Fabrication artisanale associée à la vente de plats pour consommation immédiate en véhicules motorisés ou non,15.1F-A,Charcuterie
+905,56.10C-R,Fabrication artisanale associée à la vente de plats pour consommation immédiate en véhicules motorisés ou non,15.1F-B,Préparation de plats à emporter en charcuterie
+906,56.10C-R,Fabrication artisanale associée à la vente de plats pour consommation immédiate en véhicules motorisés ou non,15.8B-P,Préparation et cuisson de produits de boulangerie
+907,58.19Z-P,"Edition d'imprimés fiduciaires, imprimés commerciaux, formulaires imprimés",22.2C-A,Imprimerie de labeur
+908,71.20A-Z,Contrôle technique automobile,74.3A-Z,Contrôle technique automobile
+909,73.11Z-P,Pose d'affiches,74.4A-P,Pose d'affiches
+910,74.10Z-P,Conception de modèles pour étalages et décoration,74.8K-P,"Etalage, décoration"
+911,74.20Z-Q,Studio de photographie,74.8A-A,Studio de photographie
+912,74.20Z-R,"Portrait, reportage",74.8A-B,"Portrait, reportage"
+913,74.20Z-S,Photographie industrielle et publicitaire,74.8A-C,Photographie industrielle et publicitaire
+914,74.20Z-T,Laboratoires techniques de développement et de tirage,74.8B-Z,Laboratoires techniques de développement et de tirage
+915,80.20Z-P,Activité de surveillance et installation de systèmes d'alarme non dissociées,45.3A-B,Installation électrique
+916,81.21Z-Z,Nettoyage courant des bâtiments,74.7Z-A,Nettoyage de tous types de locaux
+917,81.22Z-Z,Autres activités de nettoyage des bâtiments et nettoyage industriel,74.7Z-A,Nettoyage de tous types de locaux
+918,81.22Z-Z,Autres activités de nettoyage des bâtiments et nettoyage industriel,74.7Z-C,Ramonage
+919,81.29A-Z,"Désinfection, désinsectisati on, dératisation",74.7Z-B,Services de désinfection et de désinsectisation
+920,81.29B-P,Autres services de nettoyage,74.7Z-A,Nettoyage de tous types de locaux
+921,82.11Z-P,Services administratifs divers,74.8F-P,Travaux à façon divers
+922,82.19Z-P,Travaux à façon divers,74.8F-P,Travaux à façon divers
+923,82.92Z-Z,Activités de conditionnement,74.8D-Z,Conditionnement à façon
+924,86.90A-Z,Ambulances,85.1J-Z,Ambulances
+925,90.01Z-P,Spectacles de marionnettes,92.3K-P,Spectacles de marionnettes
+926,90.03A-P,Restauration d'objets d'art,92.3A-P,Restauration d'objets d'arts
+927,95.11Z-Z,Réparation d'ordinateurs et d'équipements périphériques,72.5Z-Q,Réparation de matériel informatique
+928,95.12Z-Z,Réparation d'équipements de communication,32.2A-Z,Fabrication d'équipements d'émission et de transmission hertzienne
+929,95.12Z-Z,Réparation d'équipements de communication,32.2B-Z,Fabrication d'appareils de téléphonie
+930,95.12Z-Z,Réparation d'équipements de communication,32.3Z-Z,"Fabrication d'appareils de réception, enregistrement ou reproduction du son et de l'image"
+931,95.12Z-Z,Réparation d'équipements de communication,52.7H-H,Réparation non classées ailleurs
+932,95.21Z-Z,Réparation de produits électroniques grand public,52.7C-Z,Réparation de matériel électronique grand public
+933,95.22Z-A,Réparation de tondeuses à gazon,29.3C-A,Réparation de motoculture de plaisance
+934,95.22Z-B,Réparation d'appareils électroménagers,52.7D-Z,Réparation d'appareils électroménagers
+935,95.23Z-Z,Réparation de chaussures et d'articles en cuir,52.7A-Z,Réparation de chaussures et d'articles en cuir
+936,95.23Z-Z,Réparation de chaussures et d'articles en cuir,52.7H-E,Services minutes
+937,95.24Z-Z,Réparation de meubles et d'équipements du foyer,36.1A-B,Fabrication de sièges d'ameublement
+938,95.24Z-Z,Réparation de meubles et d'équipements du foyer,36.1A-C,Tapisserie de sièges
+939,95.24Z-Z,Réparation de meubles et d'équipements du foyer,36.1K-D,Restauration et réparation de meubles
+940,95.25Z-Z,Réparation d'articles d'horlogerie et de bijouterie,52.7F-Z,"Réparation de montres, horloges et bijoux"
+941,95.29Z-A,Aiguisage de coutellerie,52.7H-A,Aiguisage de coutellerie
+942,95.29Z-B,Réparation de cycles,52.7H-B,Réparation de cycles
+943,95.29Z-C,Atelier de retouches,52.7H-C,Atelier de retouches
+944,95.29Z-D,Réparation d'articles de sport et de campement,36.4Z-Z,Fabrication d'articles de sport
+945,95.29Z-D,Réparation d'articles de sport et de campement,52.7H-D,Réparation d'articles de sport et de campement
+946,95.29Z-E,Accordeurs de piano et restauration d'autres instruments de musique,36.3Z-A,Lutherie
+947,95.29Z-E,Accordeurs de piano et restauration d'autres instruments de musique,36.3Z-C,Fabrication d'autres instruments de musique
+948,95.29Z-E,Accordeurs de piano et restauration d'autres instruments de musique,52.7H-G,Accordeurs de piano
+949,95.29Z-F,Réparation non classées ailleurs,52.7H-H,Réparation non classées ailleurs
+950,96.01A-Z,Blanchisserie-teinturerie de gros,93.0A-Z,Blanchisserie - teinturerie de gros
+951,96.01B-Q,"Laveries, blanchisseries et teintureries de détail",93.0B-Q,Blanchisserie de détail
+952,96.01B-Q,"Laveries, blanchisseries et teintureries de détail",93.0B-R,"Laverie, blanchisserie"
+953,96.01B-R,Pressings,93.0B-S,Pressing
+954,96.02A-A,Coiffure en salon,93.0D-A,Coiffure en salon
+955,96.02A-B,Coiffure hors salon,93.0D-B,Coiffure hors salon
+956,96.02B-A,Soins de beauté en salon,93.0E-Z,Soins de beauté
+957,96.02B-B,Soins de beauté hors salon,93.0E-Z,Soins de beauté
+958,96.03Z-P,"Embaumement, soins mortuaires",93.0G-P,"Embaumement, soins mortuaires"
+959,96.09Z-P,Toilettage d'animaux de compagnie,93.0N-P,Toilettage d'animaux de compagnie

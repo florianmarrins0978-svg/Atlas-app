@@ -15,12 +15,26 @@
  * **ATLAS NE DEVINE PAS QUI A UN ARROSAGE.** Une ligne de facture n'est qu'un
  * texte : « arrosage de reprise » sur une plantation n'est pas un réseau, et
  * « 9 turbines et 2 électrovannes » en est un sans le mot. Une goutte posée
- * sur le mauvais client s'apprend à être ignorée. Le mot « arrosage » ne sert
- * donc qu'à POSER LA QUESTION ; la réponse, c'est lui qui la donne, une fois.
+ * sur le mauvais client s'apprend à être ignorée. Le mot « arrosage » seul ne
+ * sert donc qu'à POSER LA QUESTION ; la réponse, c'est lui qui la donne, une fois.
+ *
+ * **« ARROSAGE AUTOMATIQUE », ÉCRIT SUR UN DEVIS ACCEPTÉ, VAUT SA RÉPONSE**
+ * — sa demande du 26 décembre 2026 : *« lorsque je rédige un devis avec un
+ * arrosage automatique et que ce devis est accepté, qu'automatiquement tu
+ * enregistres que c'est un client qui a un arrosage automatique et donc
+ * potentiellement un hivernage, et que l'application me le propose d'elle-même
+ * en temps et en heure. »* Ce n'est plus deviner : c'est lui qui a écrit le
+ * mot (une ligne ou le titre), et le client qui a signé. La pièce est la
+ * mémoire, et l'acceptation défaite l'emporte avec elle (`sonArrosage`). Sa
+ * réponse donnée APRÈS l'accord passe devant : il garde le dernier mot. Une
+ * facture, elle, ne fait toujours que poser la question, quel que soit le
+ * mot : c'est sa « B » du 6 novembre, et sa demande ne parle que du devis.
  *
  * **Deux questions, l'une après l'autre** : a-t-il un arrosage automatique,
- * puis faites-vous son hivernage. La goutte ne vaut que pour les deux « oui » :
- * un client dont l'hivernage est fait par un autre n'a rien à oublier chez nous.
+ * puis faites-vous son hivernage. **En saison, l'hivernage jamais demandé se
+ * propose aussi** (même demande, « en temps et en heure ») : la goutte paraît,
+ * et sa fiche pose la seconde question. Un « Non » la retire pour toujours ; un
+ * client dont l'hivernage est fait par un autre n'a rien à oublier chez nous.
  *
  * **« Non » ne se redemande pas** (décision du 6 novembre 2026, plus simple que
  * la planche qui disait « pour cette facture ») : un client à qui l'on a
@@ -36,6 +50,7 @@ import type { QuandPoser } from "./planning-jour";
 import { jourLisibleCourt, estWeekEndIso } from "./mois";
 import { jourEtMois } from "./jour";
 import { nomDuFerie } from "./jours-feries";
+import { METIERS_DU_JARDIN } from "./metiers";
 
 /** Ce que porte un chantier posé depuis « Le prévoir », et que le planning lit comme travaux. */
 export const TRAVAUX_DE_L_HIVERNAGE = "Hivernage de l’arrosage";
@@ -43,10 +58,37 @@ export const TRAVAUX_DE_L_HIVERNAGE = "Hivernage de l’arrosage";
 /** Ce que l'on sait de son arrosage. `null` : jamais demandé. */
 export type FaitsDArrosage = {
   arrosageAutomatique: boolean | null;
+  /**
+   * Le jour de sa réponse sur l'arrosage, pour la peser contre une pièce ; pour
+   * une réponse donnée avant la migration 0269, le jour où elle est passée, un
+   * plafond vrai. `null` : jour inconnu, et sa réponse garde alors le dernier
+   * mot sur toute pièce.
+   */
+  arrosageReponduLe: JourIso | null;
   hivernageParNous: boolean | null;
   /** Le jour où l'hivernage a été fait (« C'est fait »). */
   hiverneLe: JourIso | null;
 };
+
+/** Ce qu'un texte dit de l'arrosage : un arrosage automatique nommé, le seul mot, ou rien. */
+export type CeQueDitLeTexte = "arrosage-automatique" | "arrosage" | null;
+
+/**
+ * Une pièce du client qui parle d'arrosage : un devis qu'il a ACCEPTÉ, une
+ * facture ÉMISE, une facture importée rangée. Le jour est celui où elle a été
+ * acceptée, ou émise.
+ */
+export type PieceQuiParle = { piece: "devis" | "facture"; jour: JourIso; dit: NonNullable<CeQueDitLeTexte> };
+
+/**
+ * LES PIÈCES QUI RÉPONDENT À SA PLACE : un devis accepté, et lui seul (sa « B »
+ * du 6 novembre pour la facture, sa demande du 26 décembre pour le devis).
+ * `sonArrosage` ne pèse qu'elles, et Vos clients ne lit qu'elles : la goutte
+ * n'a besoin de rien d'autre, et sa liste ne paie pas la lecture de toutes les
+ * lignes de ses factures (sa plainte de lenteur du 24 décembre). Que la facture
+ * réponde un jour, c'est ici qu'elle s'ajoute, pour les deux à la fois.
+ */
+export const PIECES_QUI_REPONDENT: readonly PieceQuiParle["piece"][] = ["devis"];
 
 /**
  * Le 1er novembre qui ouvre la saison de ce jour, ou `null` hors saison.
@@ -72,31 +114,65 @@ export function finDeLaSaison(jour: JourIso): JourIso | null {
 }
 
 /**
- * UNE LIGNE PARLE-T-ELLE D'ARROSAGE ? Casse et accents ignorés.
+ * CE QU'UNE LIGNE DIT DE L'ARROSAGE. Casse, accents et séparateurs ignorés.
  *
- * Elle ne décide de rien : elle fait seulement POSER la question sur la fiche
- * du client. C'est pourquoi un mot suffit, et qu'il ne faut pas en ajouter.
+ * Deux degrés, et pas un mot de plus : **« arrosage automatique »** (au
+ * singulier ou au pluriel) nomme le réseau, et vaut sa réponse ; **« arrosage »**
+ * seul ne fait que POSER la question, parce que « arrosage de reprise » n'est
+ * pas un réseau. « Turbines » ou « électrovannes » ne sont pas lus : ce serait
+ * deviner à sa place, et une pièce qui pose un réseau sans le nommer garde la
+ * question, comme avant.
  */
-export function parleDArrosage(libelle: string): boolean {
-  return libelle
+export function ceQueDitLeTexte(texte: string): CeQueDitLeTexte {
+  const lu = texte
     .normalize("NFD")
     .replace(/\p{Diacritic}/gu, "")
-    .toLowerCase()
-    .includes("arrosage");
+    .toLowerCase();
+  if (/arrosages?[\s\-–'’]*automatiques?/.test(lu)) return "arrosage-automatique";
+  return lu.includes("arrosage") ? "arrosage" : null;
 }
+
+/**
+ * A-T-IL UN ARROSAGE AUTOMATIQUE ? `true`, `false`, ou `null` quand rien ne le
+ * dit encore. **La seule règle qui le décide** : sa fiche (`ceQueLaFicheDit`),
+ * sa porte (`porteDeLHivernage`), ce que ses réponses écrivent
+ * (`ceQueSesReponsesEcrivent`), Vos clients (`aHiverner`) et la case de ses
+ * coordonnées la lisent (`git grep -n -E "sonArrosage\(|aHiverner\(|ceQueLaFicheDit\(|porteDeLHivernage\(|ceQueSesReponsesEcrivent\(" -- src`).
+ *
+ * Un devis accepté qui nomme l'arrosage automatique le dit, sauf s'il a
+ * répondu depuis : sa réponse du même jour, ou d'un jour qui n'est pas
+ * enregistré, passe devant. Le seul mot « arrosage » ne décide jamais, ni
+ * une facture.
+ */
+export function sonArrosage(faits: FaitsDArrosage, pieces: readonly PieceQuiParle[]): boolean | null {
+  const nommePlusTard = pieces.some(
+    (p) =>
+      PIECES_QUI_REPONDENT.includes(p.piece) &&
+      p.dit === "arrosage-automatique" &&
+      (faits.arrosageAutomatique === null || (faits.arrosageReponduLe !== null && p.jour > faits.arrosageReponduLe))
+  );
+  return nommePlusTard ? true : faits.arrosageAutomatique;
+}
+
+/** Ce que la fiche et la liste savent de son arrosage, pour en décider. */
+export type CeQuOnSait = { faits: FaitsDArrosage; pieces: readonly PieceQuiParle[] };
 
 /**
  * CE CLIENT EST-IL À HIVERNER CE JOUR-LÀ ? C'est ce qui fait porter la goutte.
  *
- * Il faut les deux « oui », la saison, et aucun hivernage noté depuis le
- * 1er novembre qui l'ouvre. **Un hivernage PRÉVU ne compte pas** : prévu n'est
- * pas fait, et c'est l'oubli que la goutte évite.
+ * Il faut un arrosage, la saison, aucun hivernage noté depuis le 1er novembre
+ * qui l'ouvre, et un hivernage qui n'est pas refusé : fait par nous, ou **jamais
+ * demandé** — sa demande du 26 décembre 2026, que l'application le propose
+ * « en temps et en heure » ; sa fiche pose alors la question. **Un hivernage
+ * PRÉVU ne compte pas** : prévu n'est pas fait, et c'est l'oubli que la goutte
+ * évite.
  */
-export function aHiverner(faits: FaitsDArrosage, jour: JourIso): boolean {
-  if (faits.arrosageAutomatique !== true || faits.hivernageParNous !== true) return false;
+export function aHiverner(su: CeQuOnSait, jour: JourIso): boolean {
+  if (sonArrosage(su.faits, su.pieces) !== true || su.faits.hivernageParNous === false) return false;
   const debut = debutDeLaSaison(jour);
   if (!debut) return false;
-  return !(faits.hiverneLe && faits.hiverneLe >= debut && faits.hiverneLe <= jour);
+  const { hiverneLe } = su.faits;
+  return !(hiverneLe && hiverneLe >= debut && hiverneLe <= jour);
 }
 
 /** « 1 arrosage à hiverner », « 2 arrosages à hiverner » : la ligne qui les rassemble. */
@@ -141,7 +217,8 @@ export function phraseDuPrevu(pose: { jour: JourIso; moment: QuandPoser }): stri
 /** Ce que la fiche du client dit de son arrosage. `null` : rien. */
 export type CeQueLaFicheDit =
   | { genre: "question-arrosage"; pourquoi: string }
-  | { genre: "question-hivernage" }
+  /** `arrosageSu` : la question peut dire « Il a un arrosage automatique. ». */
+  | { genre: "question-hivernage"; arrosageSu: boolean }
   | { genre: "a-hiverner"; prevu: HivernagePose | null }
   | { genre: "hiverne"; le: JourIso }
   | null;
@@ -149,10 +226,11 @@ export type CeQueLaFicheDit =
 /**
  * CE QUE LA FICHE DIT, dans l'ordre où les choses se savent.
  *
- * 1. L'arrosage jamais demandé : la question, seulement si une facture en
- *    parle ou s'il a un contrat d'entretien accepté. **La facture passe
- *    d'abord** : « Sa facture du 10 octobre parle d'arrosage » dit d'où vient
- *    la question, quand le contrat ne fait que la rendre probable.
+ * 1. L'arrosage que rien ne dit encore (`sonArrosage`) : la question,
+ *    seulement si une pièce en parle ou s'il a un contrat d'entretien accepté.
+ *    **La pièce passe d'abord**, la plus récente : « Sa facture du 10 octobre
+ *    parle d'arrosage » dit d'où vient la question, quand le contrat ne fait
+ *    que la rendre probable.
  * 2. Un arrosage, l'hivernage jamais demandé : la seconde question, toujours.
  * 3. Les deux « oui » : à hiverner en saison, ou hiverné cette saison.
  *
@@ -160,10 +238,7 @@ export type CeQueLaFicheDit =
  * qui servira l'hiver venu.
  */
 export function ceQueLaFicheDit(
-  entree: {
-    faits: FaitsDArrosage;
-    /** Le jour de sa plus récente facture dont une ligne parle d'arrosage. */
-    factureQuiParle: JourIso | null;
+  entree: CeQuOnSait & {
     /** Un contrat d'entretien qu'il a accepté. */
     aUnContrat: boolean;
     poses: readonly HivernagePose[];
@@ -171,26 +246,105 @@ export function ceQueLaFicheDit(
   jour: JourIso
 ): CeQueLaFicheDit {
   const { faits } = entree;
-  if (faits.arrosageAutomatique === null) {
-    if (entree.factureQuiParle) {
-      return { genre: "question-arrosage", pourquoi: `Sa facture du ${dateDeLaFacture(entree.factureQuiParle, jour)} parle d’arrosage.` };
+  const arrosage = sonArrosage(faits, entree.pieces);
+  if (arrosage === null) {
+    const piece = [...entree.pieces].sort((a, b) => b.jour.localeCompare(a.jour))[0];
+    if (piece) {
+      const sa = piece.piece === "devis" ? "Son devis" : "Sa facture";
+      return { genre: "question-arrosage", pourquoi: `${sa} du ${dateDeLaPiece(piece.jour, jour)} parle d’arrosage.` };
     }
     if (entree.aUnContrat) return { genre: "question-arrosage", pourquoi: "Il a un contrat d’entretien." };
     return null;
   }
-  if (faits.arrosageAutomatique === false) return null;
-  if (faits.hivernageParNous === null) return { genre: "question-hivernage" };
+  if (arrosage === false) return null;
+  if (faits.hivernageParNous === null) return { genre: "question-hivernage", arrosageSu: true };
   if (faits.hivernageParNous === false) return null;
-  if (aHiverner(faits, jour)) return { genre: "a-hiverner", prevu: hivernagePrevu(entree.poses, jour) };
+  if (aHiverner(entree, jour)) return { genre: "a-hiverner", prevu: hivernagePrevu(entree.poses, jour) };
   const debut = debutDeLaSaison(jour);
   if (debut && faits.hiverneLe && faits.hiverneLe >= debut) return { genre: "hiverne", le: faits.hiverneLe };
   return null;
 }
 
+/** La ligne de son hivernage, sous son téléphone, et la question qu'elle ouvre. */
+export type PorteDeLHivernage = {
+  mot: "Ajouter son hivernage" | "Vous faites son hivernage";
+  question: Extract<NonNullable<CeQueLaFicheDit>, { genre: "question-hivernage" }>;
+};
+
+/**
+ * LA PORTE DE SON HIVERNAGE — sa demande du 26 décembre 2026, « la B »
+ * (`appli/soignee/porte-de-l-hivernage.html`) : *« Il faut savoir qu'il faut
+ * cliquer sur modifier les coordonnées pour ensuite ajouter le contrat
+ * d'hivernage. Est-ce qu'on peut pas faire une porte plus simple, plus
+ * visible? »*
+ *
+ * **Sur chaque fiche, en toute saison** : la question que `ceQueLaFicheDit` ne
+ * pose que quand une pièce en parle s'ouvre ici pour tous ses clients. La ligne
+ * dit « Vous faites son hivernage » exactement quand ses deux réponses le
+ * disent ; sinon elle propose, et c'est par elle qu'un « Non » se reprend. Sa
+ * question ne dit « Il a un arrosage automatique. » que quand c'est su : sinon,
+ * c'est son « Oui » qui le notera (`ceQueSesReponsesEcrivent`).
+ *
+ * **Réservée aux métiers du jardin** (ses réponses du 27 décembre 2026,
+ * `src/lib/metiers.ts`) : *« Faut la resserve au paysagiste et Elageur »*, puis
+ * *« Oui pour le jardinier 2 oui »*. `metier` est celui de son entreprise ;
+ * `null`, il n'a pas répondu, et la ligne reste. Un autre métier n'a pas de
+ * ligne (`null`), mais la question que `ceQueLaFicheDit` pose d'elle-même,
+ * quand un devis accepté dit l'arrosage, ne dépend pas de lui.
+ */
+export function porteDeLHivernage(su: CeQuOnSait, metier: string | null): PorteDeLHivernage | null {
+  if (metier !== null && !METIERS_DU_JARDIN.includes(metier)) return null;
+  const arrosageSu = sonArrosage(su.faits, su.pieces) === true;
+  return {
+    mot: arrosageSu && su.faits.hivernageParNous === true ? "Vous faites son hivernage" : "Ajouter son hivernage",
+    question: { genre: "question-hivernage", arrosageSu },
+  };
+}
+
+/** Ce que ses réponses écrivent sur le client : ces colonnes, et elles seules. */
+export type CeQueSesReponsesEcrivent = Partial<
+  Pick<FaitsDArrosage, "arrosageAutomatique" | "arrosageReponduLe" | "hivernageParNous">
+>;
+
+/**
+ * CE QUE SES RÉPONSES ÉCRIVENT, sur sa fiche comme dans ses coordonnées : la
+ * seule règle, et ce qu'elle rend est tout ce qui s'écrit.
+ *
+ *   - **Sa réponse sur l'arrosage est datée du jour où il la donne** : c'est ce
+ *     jour qui la fait passer devant une pièce plus ancienne, ou derrière une
+ *     plus récente (`sonArrosage`). Ses coordonnées n'envoient une case que
+ *     s'il l'a touchée : chaque écriture est donc une vraie réponse.
+ *   - **Son « Oui » à l'hivernage dit aussi l'arrosage** : on n'hiverne pas un
+ *     arrosage qu'il n'a pas, et sa porte (`porteDeLHivernage`) pose la
+ *     question à un client dont rien ne dit encore l'arrosage. Noté seul, ce
+ *     « Oui » ne ferait paraître ni goutte ni carte (`aHiverner`), et
+ *     l'arrosage que seul un devis disait partirait avec son acceptation
+ *     défaite. Sa réponse sur l'arrosage, donnée du même geste, garde le
+ *     dernier mot.
+ *   - **Son « Non » ne note rien quand rien ne dit son arrosage ni son
+ *     hivernage** : sa planche choisie, « la B » (*« Rien n'est noté. »*). Un
+ *     devis accepté plus tard le lui proposera donc encore. Une fois son
+ *     arrosage su, ou son hivernage noté, « Non » le retire.
+ */
+export function ceQueSesReponsesEcrivent(
+  reponses: { arrosage?: boolean | null; hivernage?: boolean | null },
+  su: CeQuOnSait,
+  jour: JourIso
+): CeQueSesReponsesEcrivent {
+  const surLArrosage = reponses.arrosage === undefined ? {} : { arrosageAutomatique: reponses.arrosage, arrosageReponduLe: jour };
+  if (reponses.hivernage === undefined) return surLArrosage;
+  if (reponses.hivernage === true) {
+    return { arrosageAutomatique: true, arrosageReponduLe: jour, ...surLArrosage, hivernageParNous: true };
+  }
+  const arrosageSu = (reponses.arrosage === undefined ? sonArrosage(su.faits, su.pieces) : reponses.arrosage) === true;
+  const rienANoter = reponses.hivernage === false && !arrosageSu && su.faits.hivernageParNous !== true;
+  return rienANoter ? surLArrosage : { ...surLArrosage, hivernageParNous: reponses.hivernage };
+}
+
 /** « 10 octobre », ou « 12 mai 2025 » quand ce n'est pas l'année de ce jour. */
-function dateDeLaFacture(facture: JourIso, jour: JourIso): string {
-  const annee = facture.slice(0, 4);
-  return annee === jour.slice(0, 4) ? jourEtMois(facture) : `${jourEtMois(facture)} ${annee}`;
+function dateDeLaPiece(piece: JourIso, jour: JourIso): string {
+  const annee = piece.slice(0, 4);
+  return annee === jour.slice(0, 4) ? jourEtMois(piece) : `${jourEtMois(piece)} ${annee}`;
 }
 
 /** « Hiverné le 3 novembre ». */

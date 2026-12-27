@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { colors, font, surPlein, voile } from "@/lib/design-tokens";
+import { styleTitreDePaquet } from "@/components/atlas/reglages/Paquet";
 import { libelleRole } from "@/lib/acces-roles";
 import { MAX_SALARIES } from "@/lib/equipes";
 import type { ChefAffiche, CompteOrganigramme, GarsAffiche, Organigramme as Donnees } from "@/lib/organigramme";
@@ -106,7 +107,7 @@ export default function Organigramme({
                   chef du tout, c'est tout le terrain, et le titre « Terrain »
                   le dit déjà. */}
               {chefs.length > 0 && (
-                <p className="mb-2.5 mt-[22px] text-center text-[13px] font-semibold uppercase" style={{ color: colors.or, letterSpacing: "0.12em" }}>
+                <p className="mb-2.5 mt-[22px] text-center text-[13px] font-semibold uppercase" style={styleTitreDePaquet}>
                   Sans chef
                 </p>
               )}
@@ -197,7 +198,7 @@ function Etage({ titre }: { titre: string }) {
       <Lien />
       <p
         className="my-1.5 text-center text-[13px] font-semibold uppercase"
-        style={{ color: colors.or, letterSpacing: "0.12em" }}
+        style={styleTitreDePaquet}
       >
         {titre}
       </p>

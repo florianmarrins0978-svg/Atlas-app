@@ -3,6 +3,7 @@ import { pool } from "../src/server/db/client";
 import { ajouterLignePrix } from "../src/server/repositories/lignes-prix";
 import { getOuCreerDevisBrouillon, mettreAJourEnTeteDevis } from "../src/server/repositories/devis";
 import { nettoyerBase } from "./_test-db";
+import { insererEntrepriseBrute } from "./_sous-son-contexte";
 
 /**
  * UNE REMISE RETIRÉE NE REVIENT PAS TOUTE SEULE.
@@ -55,8 +56,7 @@ async function test(nom: string, fn: () => Promise<void>) {
 }
 
 async function creerEntrepriseComplete(nom: string) {
-  const { rows: e } = await pool.query(`INSERT INTO entreprises (nom) VALUES ($1) RETURNING id`, [nom]);
-  const entrepriseId = e[0].id as string;
+  const entrepriseId = await insererEntrepriseBrute(pool, { nom: nom });
   const { rows: u } = await pool.query(`INSERT INTO users (email, nom) VALUES ($1,$2) RETURNING id`, [
     `${nom.toLowerCase().replace(/\s/g, "-")}@test.local`,
     nom,

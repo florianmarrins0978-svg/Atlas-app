@@ -10,6 +10,7 @@ import { randomUUID } from "node:crypto";
 import { Pool } from "pg";
 import { listerEquipes, nommerEquipe, equipeParRang, poserPhotoSalarie } from "../src/server/repositories/equipes";
 import { libelleSalarie, salariesAffiches } from "../src/lib/equipes";
+import { insererEntrepriseBrute } from "./_sous-son-contexte";
 
 let echecs = 0;
 async function essai(nom: string, fn: () => Promise<void>) {
@@ -28,8 +29,7 @@ const pg = new Pool({ connectionString: process.env.DATABASE_URL });
 /** Une entreprise, son patron et son compteur — le strict nécessaire. */
 async function monterEntreprise(nom: string): Promise<{ utilisateurId: string; entrepriseId: string }> {
   const marque = `${nom}-${randomUUID().slice(0, 8)}`;
-  const { rows: e } = await pg.query(`INSERT INTO entreprises (nom) VALUES ($1) RETURNING id`, [marque]);
-  const entrepriseId = e[0].id as string;
+  const entrepriseId = await insererEntrepriseBrute(pg, { nom: marque });
   const { rows: u } = await pg.query(`INSERT INTO users (email, nom) VALUES ($1,$2) RETURNING id`, [
     `${marque.toLowerCase().replace(/[^a-z0-9]+/g, "-")}@essai.local`,
     marque,

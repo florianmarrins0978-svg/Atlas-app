@@ -132,6 +132,24 @@ async function repondreATout(
       continue;
     }
 
+    // Son métier (sa réponse du 27 décembre 2026) : le bandeau s'ouvre, un
+    // métier choisi puis passé est effacé (le retour le montre vide), puis
+    // « Élagueur » se choisit, et c'est « Continuer » qui confirme.
+    if (titre === "Votre métier\u00a0?") {
+      const bandeau = page.locator('[data-atlas="bandeau-metier"]');
+      assert.match((await page.locator("body").innerText()).replace(/\s+/g, " "), /6 sur 21/, "la question du métier n'est pas la sixième sur 21");
+      await bandeau.click();
+      await page.locator('[data-atlas="choix-metier"]', { hasText: /^Plombier$/ }).click();
+      await page.getByRole("button", { name: "Passer", exact: true }).click();
+      await page.locator("h1, h2").first().filter({ hasNotText: "Votre métier" }).waitFor({ timeout: 10_000 });
+      await page.getByRole("button", { name: "Revenir en arrière" }).click();
+      await bandeau.waitFor({ timeout: 10_000 });
+      assert.equal((await bandeau.innerText()).trim(), "Paysagiste, élagueur, jardinier…", "« Passer » a gardé le métier choisi");
+      await bandeau.click();
+      await page.locator('[data-atlas="choix-metier"]', { hasText: /^Élagueur$/ }).click();
+      assert.equal((await bandeau.innerText()).trim(), "Élagueur");
+    }
+
     // **La question du SIRET demande au serveur** (son essai, le registre) :
     // jusqu'à quatre secondes quand le registre tarde, « Un instant… » à la
     // place de « Continuer ». On attend sa réponse, pas un délai.
@@ -357,7 +375,7 @@ async function main() {
     // Mon entreprise et Équipe relisent.
     const [e] = await surLaBase(async (c) => {
       const { rows } = await c.query(
-        `SELECT e.mediateur_nom, e.nombre_equipes, e.periodicite_tva, e.tva_exigibilite
+        `SELECT e.mediateur_nom, e.nombre_equipes, e.periodicite_tva, e.tva_exigibilite, e.metier
            FROM users u JOIN membres_entreprise m ON m.utilisateur_id = u.id
            JOIN entreprises e ON e.id = m.entreprise_id WHERE u.email = $1`,
         [second]
@@ -368,6 +386,7 @@ async function main() {
     assert.equal(e.nombre_equipes, 1);
     assert.equal(e.periodicite_tva, "mensuelle");
     assert.equal(e.tva_exigibilite, "encaissements");
+    assert.equal(e.metier, "Élagueur", "le métier choisi à la porte n'est pas en base");
 
     await page.getByRole("link", { name: "Entrer dans Cause" }).click();
     await page.waitForURL((u) => u.pathname === "/", { timeout: 30_000 });

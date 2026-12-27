@@ -16,12 +16,31 @@ Trié le 26 décembre 2026 (`docs/lot-tri-du-todo.md`) : 410 entrées en sont so
 - Puis : la page dans `scripts/assembler-site.mjs` et dans la navigation de `cause-2-visite.html`.
 - Deux défauts de l'appli vus en capturant, chacun dans son propre lot : une ligne URSSAF rangée par le motif « Impôts, cotisations » part au 635 (impôts et taxes) au lieu du 646 (ses cotisations à lui) ; une ligne dont un seul ticket correspond affiche « Aucun ticket ne correspond » (`src/app/termines/comptable/CarteARegarder.tsx`) alors que le Check up le relie (verdict « relie », la carte ne propose un ticket que pour « choix », `src/app/termines/comptable/page.tsx`).
 
-## ⏳ LE MÉTIER DE L'ENTREPRISE, EN BANDEAU DÉROULANT (27 décembre 2026) : PLANCHE PUBLIÉE ; À LUI DE CHOISIR
+## ⏳ LE DEVIS ACCEPTÉ QUI DIT « ARROSAGE AUTOMATIQUE », LA PORTE DE SON HIVERNAGE ET SON MÉTIER (26 et 27 décembre 2026) : CODÉS SUR `claude/laughing-gauss-tl77wv`, NIVEAU 3 ; SA BATTERIE ET `main` ATTENDENT SON GO
 
-- Sa réponse : *« Faut la resserve au paysagiste et Elageur mais comment faire ? »*, puis *« Oui pour le jardinier 2 oui »*. Sa planche : `appli/soignee/metier-de-l-entreprise.html`. Le détail : `docs/lot-planche-metier-de-l-entreprise.md`.
-- Sa réponse : *« Mets-le à la création du compte et mets un bandeau déroulant avec paysagiste, élagueur, jardinier et tu mets tous les autres métiers artisans. Tu les nommes tous. »* Sa nouvelle planche : `appli/soignee/metier-en-bandeau.html` (231 métiers nommés, `appli/scripts/metier-de-l-entreprise/metiers.mjs`). Le détail : `docs/lot-planche-metier-en-bandeau.md`.
-- À lui : cette planche telle quelle, ou ce qu'il faut changer (un nom, un métier qui manque, une recherche dans la liste, le bandeau dans Mon entreprise).
-- Puis le code, sur la branche `claude/laughing-gauss-tl77wv` (où vit la ligne « Ajouter son hivernage ») : une colonne neuve sur les entreprises, vide pour les comptes d'aujourd'hui ; une règle pure ; la liste des métiers dans `src/lib/` ; un seul bandeau, pour la création du compte et Mon entreprise. Une seule batterie pour les trois lots (le devis accepté, la porte, le métier).
+`docs/lot-hivernage-devis-accepte.md` et `docs/lot-porte-de-l-hivernage.md`, `ARCHITECTURE.md` §776 et §777. Ses demandes : un devis accepté avec un arrosage automatique enregistre le client, et l'hivernage se propose en temps et en heure ; puis « la B », la ligne « Ajouter son hivernage » sous son téléphone.
+
+| | |
+|---|---|
+| à faire, sur son « oui » | `npm run verifier:avant-livraison` (niveau 3 : migrations 0269 et 0270), une seule fois pour les trois lots (le devis accepté, la porte, le métier), puis `main` |
+| le métier | codé (« LE MÉTIER DE L'ENTREPRISE, EN BANDEAU DÉROULANT », plus bas) : la ligne pour un paysagiste, un élagueur, un jardinier, ou un compte qui n'a pas répondu |
+| à lui, à confirmer | la goutte paraît désormais en saison pour un hivernage **jamais demandé** (sa fiche pose alors « Vous faites son hivernage ? ») ; le 6 novembre, elle ne venait qu'avec les deux « Oui » |
+| à lui, s'il le veut | une facture qui écrit « arrosage automatique » compte-t-elle comme le devis accepté ? Aujourd'hui elle ne fait que poser la question (sa « B » du 6 novembre) |
+| à lui, s'il le veut | un rappel sur l'accueil au 1er novembre (« N arrosages à hiverner ») : aujourd'hui, la proposition vit dans Vos clients et sur la fiche ; il se dessine d'abord |
+| limites connues | un devis qui pose un réseau sans écrire « arrosage automatique » (« 9 turbines ») garde la question ; la porte plus visible, « la B » de sa planche (`appli/soignee/porte-de-l-hivernage.html`), est codée |
+| vu en passant, rouge préexistant | `test-fiche-client-e2e`, « un nom de la liste ouvre sa fiche », rougit une fois sur deux à trois, **sur `main` propre aussi** (`04efa5e`, 1 sur 3, même message). Diagnostic posé le 26 décembre : à l'instant où l'écran d'attente part (`attendreLEcranAvecLAdresse`, `scripts/e2e-browser.ts`), le `<main>` du cadre (`CadreApplication.tsx`) est VIDE, ni attente ni fiche, et la fiche est là deux secondes plus tard. Pas reproduit en 20 essais hors de la suite (serveur de production, même geste). À trancher dans son lot : un écran blanc réel entre deux écrans, ou une attente du banc incomplète |
+| vu en passant, hors lot | enregistrer ses coordonnées range à part la civilité d'un nom qui la portait (« M. Faucher » du jeu de démo) : le titre de la fiche dit ensuite « Faucher » (`src/app/clients/[id]/page.tsx:231` affiche `nom` seul). Voulu ou non : pas vérifié |
+
+## ⏳ LE MÉTIER DE L'ENTREPRISE, EN BANDEAU DÉROULANT (27 décembre 2026) : CODÉ SUR `claude/laughing-gauss-tl77wv`, NIVEAU 3 ; SA BATTERIE ET `main` ATTENDENT SON GO
+
+- Ses réponses : *« Faut la resserve au paysagiste et Elageur mais comment faire ? »*, *« Oui pour le jardinier 2 oui »*, *« Mets-le à la création du compte et mets un bandeau déroulant avec paysagiste, élagueur, jardinier et tu mets tous les autres métiers artisans. Tu les nommes tous. »*, puis *« Très bien code ça »*. Ses planches : `appli/soignee/metier-de-l-entreprise.html`, `appli/soignee/metier-en-bandeau.html`.
+- Codé : `docs/lot-metier-de-l-entreprise.md`, `ARCHITECTURE.md` §778 (migration 0270, la liste dans `src/lib/metiers.ts`, un seul bandeau, la ligne réservée aux trois du jardin et aux comptes qui n'ont pas répondu).
+- Sur son « oui » : la batterie unique des trois lots (ligne « à faire » plus haut), puis `main`.
+- Ses réponses du 27 décembre 2026 : le métier sur « Tout est prêt », *« pas besoin de l'ajouter »* ; un geste pour revenir à « pas répondu », *« on fait rien »* ; ~~une recherche dans la liste~~, *« oui, tu peux mettre une barre de recherche »* : codée le même jour (`src/lib/recherche-metier.ts`). Ne pas reproposer les deux premiers.
+- À lui, s'il le veut : un métier qui manque ou un nom à changer (un nom ne se renomme qu'avec une migration des comptes qui l'ont choisi).
+- À faire, par une session : la NAFA 2025 remplace la liste officielle le 1er janvier 2027 (décret n° 2026-87, arrêté du 24 août 2026, JO du 20 septembre 2026). Les noms du bandeau n'en dépendent pas ; les codes de `src/lib/metiers.ts` et `scripts/test-metiers.ts` se reprennent quand l'annexe de l'arrêté se lit en fichier (Légifrance refuse les robots depuis les sessions distantes ; data.gouv.fr ne la publie pas encore).
+- Vu en passant, préexistant : la table `entreprises` n'a pas de RLS (`docs/audit-2026-10-etape-2.md`). Sa réponse du 27 décembre 2026 : *« non, tu vas le faire toi »*. Premier temps fait le même jour (migration 0271, `docs/lot-verrou-des-entreprises.md`) ; **reste le second temps, par une session**, une fois le premier servi sur son espace et sur Scaleway : `docs/verrou-des-entreprises-second-temps.md` (la condition, le patch, la liste des scripts à relire), puis une batterie sur son « oui ».
+- À faire, par une session, au fil des lots : 78 suites recopient le montage « BEGIN, contexte, COMMIT » (`grep -lE 'BEGIN.{0,3}"\);?\s*$' scripts/*.ts | xargs grep -l "set_config('app.entreprise_id'"` : 79 fichiers, la version commune comprise) ; la version commune est `sousSonContexte` (`scripts/_sous-son-contexte.ts`). Une suite touchée pour autre chose la reprend.
 
 ## ⏳ CE QUE VOUS FACTUREZ (27 décembre 2026) : CODÉ SUR LA BRANCHE, CE QUI RESTE
 
@@ -59,7 +78,6 @@ ouverte sur la sienne (sa A). Reste :
 - À lui : le prix d'une étiquette, A (il tape le sien, le prix public reste en note) ou B (le prix public sans la TVA des végétaux, moins sa remise réglée sur la fiche) ; l'étiquette scannée ne garde ni photo ni devis ; « PDF » de la feuille d'import couvre aussi Excel.
 - Puis le lot de code : une ligne de prix touchée ouvre sa feuille et garde l'ancien prix barré ; « Choisir » et le retrait de plusieurs prix par `useRetraits` ; la hausse en pourcentage par la feuille du taux du devis (`FeuilleDuTaux`), au centime le plus proche ; « Scanner une étiquette » et « Importer un fichier » sous « Ajouter ce prix ». Une lecture d'étiquette par l'IA, qui ne devine aucun prix hors taxes.
 - Le lot qui l'accompagne (« Retirer » un devis reçu, la phrase qui dit pourquoi aucun prix) est codé sur la branche `claude/blissful-galileo-6y17q0`, avec son document de retour, et attend la batterie.
-
 ## ⏳ VU PENDANT LE TRI DU 26 DÉCEMBRE 2026 : HORS DE TODO.md JUSQU'ICI, À CORRIGER DANS LEUR PROPRE LOT
 
 `docs/lot-tri-du-todo.md`, « Vu en passant ».
@@ -98,13 +116,6 @@ ouverte sur la sienne (sa A). Reste :
 | « Tout effacer » vide le croquis sans retour : contre sa règle du 24 décembre 2026 (« marche arrière à chaque fois ») ; la flèche « Fermer sans valider », relue, garde ce qui a été dessiné et ne retire que la vérification de « Terminé » | lui, planche d'abord | un « Annuler » après « Tout effacer », ou une flèche qui rend le croquis de l'ouverture |
 | le nombre de travailleurs d'une fiche neuve part du nombre d'équipes du planning, puis devient le nombre de présents dès que l'équipe change ; le PDF l'imprime « de l'entreprise » ; et une personne posée au planning mais absente de l'équipe de la fiche n'est jamais appelée à signer la lecture | lui | ce que ce nombre compte, et si l'équipe du planning doit entrer dans la fiche |
 | la maison est désormais barrée sur le PDF comme à l'écran : la session a pris l'écran pour modèle en écrivant les mesures une fois (`FORME_DES_MARQUES`, `src/lib/croquis-securite.ts`) | lui | la garder ; le rectangle seul, s'il le préfère, change aux deux endroits d'un coup |
-
-## ⏳ UNE PORTE POUR SON HIVERNAGE (26 décembre 2026) : PLANCHE PUBLIÉE ; À LUI DE CHOISIR
-
-- Sa planche : `appli/soignee/porte-de-l-hivernage.html`. Le détail : `docs/lot-planche-porte-de-l-hivernage.md`.
-- À lui : A (un quatrième geste « Hivernage » sur la fiche, recommandée), B (une ligne « Ajouter son hivernage » sous son téléphone), ou rien.
-- Puis le lot de code : la porte ouvre la carte `question-hivernage` de `ArrosageDuClient.tsx` sur un client dont rien ne dit l'arrosage, et son « Oui » écrit les deux réponses (`repondreSurLArrosage` puis l'hivernage, `src/server/repositories/hivernage.ts`).
-- Le lot qui l'accompagne (le devis accepté qui dit « arrosage automatique ») attend sa batterie sur la branche `claude/laughing-gauss-tl77wv`, avec son document de retour.
 
 ## ⏳ REPRENDRE SON DEVIS : TOUTES SES PHRASES EN COULEUR, ET SA FORME EN TABLEAU (26 décembre 2026) : PLANCHE FINIE ; À LUI DE LA VALIDER
 

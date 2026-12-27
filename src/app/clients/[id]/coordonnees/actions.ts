@@ -47,17 +47,17 @@ export type SesCoordonnees = {
   codeService: string;
   /**
    * Une entreprise établie hors de France (sa réponse A du 27 décembre 2026).
-   * `null` : jamais dit, rendu tel quel tant qu'on n'y touche pas, comme
-   * l'arrosage ; il vaut « en France ».
+   * `null` : jamais dit, rendu tel quel tant qu'on n'y touche pas ; il vaut
+   * « en France ».
    */
   aLEtranger: boolean | null;
   /**
-   * Son arrosage et son hivernage (sa planche du 5 novembre 2026). `null` :
-   * jamais demandé, et l'écran le rend tel quel tant qu'on n'y touche pas,
-   * sans quoi corriger un téléphone répondrait « non » à sa place.
+   * Son arrosage et son hivernage (sa planche du 5 novembre 2026), absents
+   * quand il n'a pas touché la case : corriger un téléphone ne répond pas à
+   * sa place. `null` : jamais demandé.
    */
-  arrosageAutomatique: boolean | null;
-  hivernageParNous: boolean | null;
+  arrosageAutomatique?: boolean | null;
+  hivernageParNous?: boolean | null;
 };
 
 export type ResultatCoordonnees = { ok: true } | { ok: false; raison: string };
@@ -98,8 +98,8 @@ export async function enregistrerSesCoordonneesAction(
   const codeService = cases.codeService ? referenceChorusLue(data.codeService) : undefined;
 
   // Le type n'existe pas à l'exécution : ce qui n'est ni oui, ni non, ni
-  // « jamais demandé » ne s'écrit pas.
-  const triEtat = (v: unknown) => v === true || v === false || v === null;
+  // « jamais demandé », ni une case pas touchée, ne s'écrit pas.
+  const triEtat = (v: unknown) => v === true || v === false || v === null || v === undefined;
   if (!triEtat(data.arrosageAutomatique) || !triEtat(data.hivernageParNous)) {
     return { ok: false, raison: "La case de l'arrosage ne se lit pas." };
   }

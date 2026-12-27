@@ -5,6 +5,7 @@ import { champ, Filet, libelleChamp, LigneAjout, PiedDuFormulaire, styleChamp } 
 import TiroirDesRetires from "@/components/atlas/TiroirDesRetires";
 import { useRetraits } from "@/components/atlas/useRetraits";
 import { colors, font } from "@/lib/design-tokens";
+import { styleTitreDePaquet } from "@/components/atlas/reglages/Paquet";
 import type { CarteCatalogue } from "@/lib/mots-catalogue";
 import type { MotPropose } from "@/lib/mots-a-retenir";
 import type { Famille } from "@/server/repositories/mots-catalogue";
@@ -120,7 +121,7 @@ function TitrePaquet({ children }: { children: React.ReactNode }) {
   return (
     <h2
       className="mb-2.5 text-[13px] font-semibold uppercase"
-      style={{ color: colors.or, letterSpacing: "0.12em", fontFamily: font.body, fontWeight: 600 }}
+      style={styleTitreDePaquet}
     >
       {children}
     </h2>

@@ -613,6 +613,7 @@ export async function lireRapportParJeton(jeton: string): Promise<RapportPublic 
     const [p] = await tx
       .select({
         id: passagesEntretien.id,
+        entrepriseId: passagesEntretien.entrepriseId,
         jour: passagesEntretien.jour,
         minutes: passagesEntretien.minutes,
         tempsVisible: passagesEntretien.tempsVisible,
@@ -629,22 +630,31 @@ export async function lireRapportParJeton(jeton: string): Promise<RapportPublic 
           clientAdresse: passagesEntretien.clientAdresseFigee,
           clientTelephone: passagesEntretien.clientTelephoneFige,
         },
-        duJour: {
-          entrepriseNom: entreprises.nom,
-          entrepriseAdresse: entreprises.adresse,
-          entrepriseSiret: entreprises.siret,
-          entrepriseTelephone: entreprises.telephone,
-          entrepriseEmail: entreprises.email,
-        },
         signaturePng: passagesEntretien.signaturePng,
         signataire: passagesEntretien.signataire,
         signeeLe: passagesEntretien.signeeLe,
       })
       .from(passagesEntretien)
-      .innerJoin(entreprises, eq(entreprises.id, passagesEntretien.entrepriseId))
       .where(eq(passagesEntretien.jeton, jeton))
       .limit(1);
     if (!p || p.envoyeLe === null) return null;
+    // Son entreprise se lit sous SON contexte, posé d'après la ligne que le
+    // jeton vient d'ouvrir (le modèle de `lireContratParJeton`) : sous le
+    // verrou de `entreprises` (`ARCHITECTURE.md` §779), une jointure sans
+    // contexte ne rend rien.
+    await tx.execute(sql`SELECT set_config('app.entreprise_id', ${p.entrepriseId}, true)`);
+    const [duJour] = await tx
+      .select({
+        entrepriseNom: entreprises.nom,
+        entrepriseAdresse: entreprises.adresse,
+        entrepriseSiret: entreprises.siret,
+        entrepriseTelephone: entreprises.telephone,
+        entrepriseEmail: entreprises.email,
+      })
+      .from(entreprises)
+      .where(eq(entreprises.id, p.entrepriseId))
+      .limit(1);
+    if (!duJour) return null;
 
     const faites = await tx
       .select({ famille: lignesPassage.famille, libelle: lignesPassage.libelle })
@@ -664,7 +674,7 @@ export async function lireRapportParJeton(jeton: string): Promise<RapportPublic 
       clientCivilite: p.clientCivilite ?? null,
       // Figé à l'envoi : une entreprise renommée, un client qui déménage ne
       // changent pas un retour déjà parti (migration 0267).
-      ...enTeteDuRetour(p.fige, p.duJour),
+      ...enTeteDuRetour(p.fige, duJour),
       faites,
       signature:
         p.signaturePng && p.signataire && p.signeeLe

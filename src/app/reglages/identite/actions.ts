@@ -4,7 +4,7 @@ import { getCurrentCtx } from "@/server/session-ctx";
 import { exigerProprietaire } from "@/server/autorisation";
 import { PreuveRecenteExigeeError } from "@/server/preuve-recente";
 import { moisFinValide } from "@/lib/exercice";
-import { SiretMalFormeError, mettreAJourEntreprise, reconfirmerLeSiret } from "@/server/repositories/entreprises";
+import { MetierInconnuError, SiretMalFormeError, mettreAJourEntreprise, reconfirmerLeSiret } from "@/server/repositories/entreprises";
 import { demanderAuRegistre } from "@/server/registre-entreprises";
 import { verifierLimite, LIMITES } from "@/server/rate-limit";
 import { logger } from "@/server/logger";
@@ -45,6 +45,8 @@ export type ResultatIdentite =
 export async function majIdentiteAction(data: {
   nom?: string;
   formeJuridique?: string;
+  /** Migration 0270 : son métier, un nom du bandeau ; vide, rien de choisi. */
+  metier?: string;
   adresse?: string;
   siret?: string;
   /** Migration 0128 : la mention du répertoire des métiers, libre. */
@@ -98,7 +100,7 @@ export async function majIdentiteAction(data: {
     declarerLEcriture();
     return { ok: true };
   } catch (erreur) {
-    if (erreur instanceof SiretMalFormeError) return { ok: false, raison: erreur.message };
+    if (erreur instanceof SiretMalFormeError || erreur instanceof MetierInconnuError) return { ok: false, raison: erreur.message };
     if (erreur instanceof PreuveRecenteExigeeError) {
       return { ok: false, raison: erreur.message, preuveExigee: true };
     }

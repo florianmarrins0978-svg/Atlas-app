@@ -1,0 +1,22 @@
+-- SON MÉTIER (ses réponses du 27 décembre 2026, `appli/soignee/metier-en-bandeau.html`).
+--
+-- « Mets-le à la création du compte et mets un bandeau déroulant avec
+-- paysagiste, élagueur, jardinier et tu mets tous les autres métiers artisans.
+-- Tu les nommes tous. » Puis : « Très bien code ça ».
+--
+-- Il sert d'abord à la ligne « Ajouter son hivernage » des fiches clients,
+-- réservée aux paysagistes, élagueurs et jardiniers (`porteDeLHivernage`,
+-- `src/lib/hivernage.ts`).
+--
+-- **VIDE POUR LES COMPTES D'AUJOURD'HUI, ET C'EST LA RÉPONSE QU'IL A DONNÉE.**
+-- Un compte qui n'a pas répondu garde la ligne (« 2 oui »). Rien ne se devine
+-- d'après le nom de l'entreprise ou ses devis : la colonne s'ajoute vide, sans
+-- valeur par défaut, et seule une réponse l'écrit (`metierEnBase`,
+-- `src/lib/metiers.ts`). Aucune ligne n'est donc touchée ici : pas de FORCE RLS
+-- à traverser.
+--
+-- **Sans contrainte sur la liste** : 235 noms dans un CHECK feraient de chaque
+-- métier ajouté une migration, et le refus se fait déjà là où la colonne
+-- s'écrit, par la même fonction pour les deux portes. Nullable, et elle le
+-- reste : un métier n'est jamais obligatoire.
+ALTER TABLE entreprises ADD COLUMN IF NOT EXISTS metier text;

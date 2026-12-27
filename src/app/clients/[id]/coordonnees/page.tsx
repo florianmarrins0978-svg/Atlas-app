@@ -1,6 +1,8 @@
 import { notFound } from "next/navigation";
 import { getCurrentCtx } from "@/server/session-ctx";
 import { getClient } from "@/server/repositories/clients";
+import { etatHivernageDuClient } from "@/server/repositories/hivernage";
+import { sonArrosage } from "@/lib/hivernage";
 import { ficheAOuvrir } from "@/lib/civilite";
 import SesCoordonnees from "./SesCoordonnees";
 import { garderLaPage } from "@/server/garde-page";
@@ -24,8 +26,8 @@ export default async function SesCoordonneesPage({
   await garderLaPage();
   const { id } = await params;
   const ctx = await getCurrentCtx();
-  const client = await getClient(ctx, id);
-  if (!client) notFound();
+  const [client, arrosage] = await Promise.all([getClient(ctx, id), etatHivernageDuClient(ctx, id)]);
+  if (!client || !arrosage) notFound();
 
   // La pastille qu'elle montre en s'ouvrant : son choix, le titre resté dans
   // le nom, ou ce que le nom dit d'une société (`ficheAOuvrir`).
@@ -44,7 +46,10 @@ export default async function SesCoordonneesPage({
         numeroTva: client.numeroTva ?? "",
         codeService: client.codeService ?? "",
         aLEtranger: client.aLEtranger,
-        arrosageAutomatique: client.arrosageAutomatique,
+        // **La case dit ce que sa fiche dit** (`sonArrosage`) : un devis accepté
+        // qui pose un arrosage automatique la coche, sans quoi la fiche
+        // annoncerait un arrosage que ses coordonnées démentent.
+        arrosageAutomatique: sonArrosage(arrosage.faits, arrosage.pieces),
         hivernageParNous: client.hivernageParNous,
       }}
       retour={{ href: `/clients/${client.id}`, libelle: "Retour à sa fiche" }}

@@ -20,12 +20,13 @@ import { lireLEcran } from "@/server/db/with-entreprise";
 import { chercherLesObjets } from "@/server/import/traiter-pieces";
 import { etatHivernageDuClient } from "@/server/repositories/hivernage";
 import { getRole } from "@/server/autorisation";
-import { ceQueLaFicheDit } from "@/lib/hivernage";
+import { ceQueLaFicheDit, porteDeLHivernage } from "@/lib/hivernage";
 import { peutFacturer, peutModifierLePlanning } from "@/lib/acces-roles";
 import { estProprietaire } from "@/server/autorisation";
 import PorteImport from "../PorteImport";
 import BandeImport from "../BandeImport";
-import ArrosageDuClient from "./ArrosageDuClient";
+import ArrosageDuClient, { AvecLaPorteDeLHivernage, LigneDeLHivernage } from "./ArrosageDuClient";
+import { DESSIN_GOUTTE } from "@/components/atlas/Goutte";
 import AvanceImmediateDuClient from "./AvanceImmediateDuClient";
 import { getEntreprise } from "@/server/repositories/entreprises";
 import { getClient } from "@/server/repositories/clients";
@@ -141,7 +142,14 @@ export default async function FicheClientPage({
     // **Son arrosage et son hivernage** (sa planche du 5 novembre 2026, « la B ») :
     // ce que la fiche en dit se décide dans `src/lib/hivernage.ts`, au jour que
     // le serveur compte, à l'heure de son atelier.
-    const [etatArrosage, role, importe] = await Promise.all([etatHivernageDuClient(ctx, id), getRole(ctx), estProprietaire(ctx)]);
+    // Son entreprise, lue une fois : son métier réserve la ligne de l'hivernage
+    // (27 décembre 2026), et l'avance immédiate lit sa déclaration.
+    const [etatArrosage, role, importe, entreprise] = await Promise.all([
+      etatHivernageDuClient(ctx, id),
+      getRole(ctx),
+      estProprietaire(ctx),
+      getEntreprise(ctx),
+    ]);
     // Une fiche née d'une pièce importée par erreur part avec elle, sur sa
     // demande (« Supprimer aussi », `PieceDuDossier`) : seul le patron importe.
     const seulePiece = importe ? await seulePieceDuClient(ctx, id) : null;
@@ -150,7 +158,6 @@ export default async function FicheClientPage({
     // entreprise déclarée, reliée à l'Urssaf, un client particulier. Les tables
     // du lot 3 ne se lisent que pour une entreprise déclarée.
     const avanceImmediate = await (async () => {
-      const entreprise = await getEntreprise(ctx);
       if (!entreprise?.sapDeclaree) return null;
       const [liaison, leClient] = await Promise.all([liaisonUrssaf(ctx), getClient(ctx, id)]);
       if (!leClient) return null;
@@ -168,11 +175,12 @@ export default async function FicheClientPage({
         }),
       };
     })();
-    return { fiche, apercu, etatArrosage, role, importe, seulePiece, avanceImmediate };
+    return { fiche, apercu, etatArrosage, role, importe, seulePiece, avanceImmediate, metier: entreprise ? entreprise.metier : null };
   });
   if (!lu) notFound();
-  const { fiche, apercu, etatArrosage, role, importe, seulePiece, avanceImmediate } = lu;
+  const { fiche, apercu, etatArrosage, role, importe, seulePiece, avanceImmediate, metier } = lu;
   const arrosage = etatArrosage ? ceQueLaFicheDit(etatArrosage, aujourdHui) : null;
+  const porte = etatArrosage ? porteDeLHivernage(etatArrosage, metier) : null;
   // **L'état d'un client en attente se relit chez l'Urssaf APRÈS la réponse**,
   // au plus une fois par quelques minutes (`relireLInscription`). L'écran ne
   // l'attend plus : il pouvait patienter jusqu'à quatre secondes pour une Urssaf
@@ -214,98 +222,122 @@ export default async function FicheClientPage({
         <BoutonAssistant />
       </div>
 
-      {/* ─── LE CLIENT, DANS SA PLAGE ─────────────────────────────────────────
-          « Client » en doré AU-DESSUS du nom, comme il l'a voulu le
-          2 septembre ; l'adresse puis le téléphone À LA LIGNE, comme le
-          26 août. La plage n'a pas de liseré : il l'a fait retirer en la
-          voyant sur la planche. */}
-      <div className="mx-[22px] mt-[14px] rounded-[6px] px-4 pb-1 pt-4" style={{ backgroundColor: colors.card }}>
-        <header>
-          <p className="text-[13px] font-bold uppercase" style={{ color: colors.or, letterSpacing: "0.14em" }}>
-            Client
-          </p>
-          <h1
-            className="mt-0.5 text-[31px] leading-[1.05]"
-            style={{ fontFamily: font.display, letterSpacing: "-0.012em" }}
-          >
-            {fiche.client.nom}
-          </h1>
-          {/* **L'encre douce, et non l'encre pleine.** C'est la dernière
-              prestation, plus bas, qui porte l'encre pleine : la ligne qu'il
-              vient lire doit se détacher de ce qui l'entoure
-              (`test-fiche-client-e2e`). */}
-          {(plan || appel) && (
-            <p className="mt-2 text-[16px] leading-[1.3]" style={{ color: colors.inkSoft }}>
-              {plan && (
-                <a
-                  href={plan}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  data-atlas="adresse-du-client"
-                  className="flex min-h-[40px] items-center gap-2.5"
-                >
-                  <Icone d={DESSIN_LIEU} doree />
-                  {adresse}
-                </a>
-              )}
-              {appel && (
-                <a href={appel} data-atlas="appeler-le-client" className="flex min-h-[40px] items-center gap-2.5">
-                  <Icone d={DESSIN_TELEPHONE} doree />
-                  <span style={{ fontVariantNumeric: "tabular-nums" }}>{telephoneLu}</span>
-                </a>
-              )}
+      {/* Sa plage et la carte de son arrosage partagent la porte de son
+          hivernage : la ligne est dans l'une, sa question s'ouvre sous elle. */}
+      <AvecLaPorteDeLHivernage>
+        {/* ─── LE CLIENT, DANS SA PLAGE ─────────────────────────────────────────
+            « Client » en doré AU-DESSUS du nom, comme il l'a voulu le
+            2 septembre ; l'adresse puis le téléphone À LA LIGNE, comme le
+            26 août. La plage n'a pas de liseré : il l'a fait retirer en la
+            voyant sur la planche. */}
+        <div className="mx-[22px] mt-[14px] rounded-[6px] px-4 pb-1 pt-4" style={{ backgroundColor: colors.card }}>
+          <header>
+            <p className="text-[13px] font-bold uppercase" style={{ color: colors.or, letterSpacing: "0.14em" }}>
+              Client
             </p>
-          )}
-        </header>
+            <h1
+              className="mt-0.5 text-[31px] leading-[1.05]"
+              style={{ fontFamily: font.display, letterSpacing: "-0.012em" }}
+            >
+              {fiche.client.nom}
+            </h1>
+            {/* **L'encre douce, et non l'encre pleine.** C'est la dernière
+                prestation, plus bas, qui porte l'encre pleine : la ligne qu'il
+                vient lire doit se détacher de ce qui l'entoure
+                (`test-fiche-client-e2e`). */}
+            {(plan || appel || porte) && (
+              <div className="mt-2 text-[16px] leading-[1.3]" style={{ color: colors.inkSoft }}>
+                {(plan || appel) && (
+                  <p>
+                    {plan && (
+                      <a
+                        href={plan}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        data-atlas="adresse-du-client"
+                        className="flex min-h-[40px] items-center gap-2.5"
+                      >
+                        <Icone d={DESSIN_LIEU} doree />
+                        {adresse}
+                      </a>
+                    )}
+                    {appel && (
+                      <a href={appel} data-atlas="appeler-le-client" className="flex min-h-[40px] items-center gap-2.5">
+                        <Icone d={DESSIN_TELEPHONE} doree />
+                        <span style={{ fontVariantNumeric: "tabular-nums" }}>{telephoneLu}</span>
+                      </a>
+                    )}
+                  </p>
+                )}
+                {/* **Sa porte, sous son téléphone** (« la B », 26 décembre 2026) :
+                    la goutte dorée comme le lieu et le téléphone, pour tous ses
+                    clients, même sans numéro. Elle suit le paragraphe de ses
+                    coordonnées sans y entrer : une porte n'est pas une
+                    coordonnée, et ce paragraphe se lit comme tel
+                    (`test-fiche-client-e2e`). */}
+                {porte && (
+                  <LigneDeLHivernage mot={porte.mot}>
+                    <Icone d={DESSIN_GOUTTE} doree />
+                  </LigneDeLHivernage>
+                )}
+              </div>
+            )}
+          </header>
 
-        {/* ─── LES DEUX GESTES SUR LE CLIENT LUI-MÊME ──────────────────────────
-            Modifier ses coordonnées (« la A », 14 septembre 2026) et Tout
-            télécharger (« la A », 22 octobre 2026), dans la voix dorée de ce qui
-            MÈNE, côte à côte au pied de la plage plutôt que l'un sous l'autre en
-            petites capitales. Le second est une adresse et non une action
-            serveur : la route rend le fichier, la page le remet au téléphone. */}
-        <div className="mt-2 flex" style={{ borderTop: `1px solid ${colors.line}` }}>
-          <Link
-            href={`/clients/${fiche.client.id}/coordonnees`}
-            data-atlas="modifier-le-client"
-            className="flex min-h-[50px] flex-1 items-center justify-center gap-2 px-2 text-[14.5px] font-bold leading-[1.2]"
-            style={{ color: colors.or }}
-          >
-            <Icone d={DESSIN_CRAYON} taille={20} />
-            Modifier ses coordonnées
-          </Link>
-          {unePiece && (
-            <div className="flex-1" style={{ borderLeft: `1px solid ${colors.line}` }}>
-              {/* Récupéré par la page, jamais un lien : dans l'appli installée,
-                  un lien vers le .zip l'ouvrait à la place de l'appli, sans
-                  retour (sa capture du 24 décembre 2026). */}
-              <BoutonTelechargerDocument
-                fichier={`/api/clients/${fiche.client.id}/dossier`}
-                nom={nomDuDossierClient(fiche.client.nom, jourIso(new Date()))}
-                dataAtlas="tout-telecharger"
-                className="flex min-h-[50px] w-full items-center justify-center gap-2 px-2 text-left text-[14.5px] font-bold leading-[1.2]"
-                style={{ color: colors.or }}
-              >
-                <Icone d={DESSIN_TELECHARGER} taille={20} />
-                Tout télécharger
-              </BoutonTelechargerDocument>
-            </div>
-          )}
+          {/* ─── LES DEUX GESTES SUR LE CLIENT LUI-MÊME ──────────────────────────
+              Modifier ses coordonnées (« la A », 14 septembre 2026) et Tout
+              télécharger (« la A », 22 octobre 2026), dans la voix dorée de ce qui
+              MÈNE, côte à côte au pied de la plage plutôt que l'un sous l'autre en
+              petites capitales. Le second est une adresse et non une action
+              serveur : la route rend le fichier, la page le remet au téléphone. */}
+          <div className="mt-2 flex" style={{ borderTop: `1px solid ${colors.line}` }}>
+            <Link
+              href={`/clients/${fiche.client.id}/coordonnees`}
+              data-atlas="modifier-le-client"
+              className="flex min-h-[50px] flex-1 items-center justify-center gap-2 px-2 text-[14.5px] font-bold leading-[1.2]"
+              style={{ color: colors.or }}
+            >
+              <Icone d={DESSIN_CRAYON} taille={20} />
+              Modifier ses coordonnées
+            </Link>
+            {unePiece && (
+              <div className="flex-1" style={{ borderLeft: `1px solid ${colors.line}` }}>
+                {/* Récupéré par la page, jamais un lien : dans l'appli installée,
+                    un lien vers le .zip l'ouvrait à la place de l'appli, sans
+                    retour (sa capture du 24 décembre 2026). */}
+                <BoutonTelechargerDocument
+                  fichier={`/api/clients/${fiche.client.id}/dossier`}
+                  nom={nomDuDossierClient(fiche.client.nom, jourIso(new Date()))}
+                  dataAtlas="tout-telecharger"
+                  className="flex min-h-[50px] w-full items-center justify-center gap-2 px-2 text-left text-[14.5px] font-bold leading-[1.2]"
+                  style={{ color: colors.or }}
+                >
+                  <Icone d={DESSIN_TELECHARGER} taille={20} />
+                  Tout télécharger
+                </BoutonTelechargerDocument>
+              </div>
+            )}
+          </div>
         </div>
-      </div>
 
-      {/* ─── SON ARROSAGE, JUSTE SOUS SES COORDONNÉES ───────────────────────
-          La place de la planche : au-dessus des trois gestes, parce que c'est
-          un rappel sur LUI, pas un geste vers un document. */}
-      {arrosage && (
-        <ArrosageDuClient
-          clientId={fiche.client.id}
-          nomClient={fiche.client.nom}
-          dit={arrosage}
-          aujourdHui={aujourdHui}
-          peutPoser={role !== null && peutModifierLePlanning(role)}
-        />
-      )}
+        {/* ─── SON ARROSAGE, JUSTE SOUS SES COORDONNÉES ───────────────────────
+            La place de la planche : au-dessus des trois gestes, parce que c'est
+            un rappel sur LUI, pas un geste vers un document. */}
+        {/* **Montée sans la ligne aussi** (un autre métier que ceux du jardin) :
+            la question que la fiche pose d'elle-même, quand un devis accepté
+            dit l'arrosage, ne dépend pas du métier. Rien à dire, elle ne
+            montre rien. */}
+        {etatArrosage && (
+          <ArrosageDuClient
+            clientId={fiche.client.id}
+            nomClient={fiche.client.nom}
+            dit={arrosage}
+            question={porte ? porte.question : null}
+            aujourdHui={aujourdHui}
+            peutPoser={role !== null && peutModifierLePlanning(role)}
+          />
+        )}
+      </AvecLaPorteDeLHivernage>
 
       {avanceImmediate && (
         <AvanceImmediateDuClient

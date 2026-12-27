@@ -879,18 +879,27 @@ export const FICHES_PAYSAGE: FicheModeEmploi[] = [
     ecran: "Client",
     ou: "« Chantiers », « Vos clients », puis son nom",
     intitule: "Ne pas oublier d'hiverner l'arrosage d'un client",
-    motsCles: ["hivernage", "hiverner", "hiver", "arrosage", "goutte", "purger", "vidanger", "rappel", "oublier"],
+    motsCles: ["hivernage", "hiverner", "hiver", "arrosage", "goutte", "purger", "vidanger", "rappel", "oublier", "ajouter"],
     // Sa demande du 5 novembre 2026, planche « la B » du 6 : Cause ne devine
-    // pas qui a un arrosage, il pose la question, et la goutte suit les deux oui.
+    // pas qui a un arrosage, il pose la question. Le 26 décembre : un devis
+    // accepté qui écrit « arrosage automatique » vaut sa réponse, en saison
+    // l'hivernage jamais demandé se propose de lui-même, et sa porte (« la B »)
+    // est sous son téléphone, pour tous ses clients. Le 27 décembre : la porte
+    // est réservée aux métiers du jardin (ses « 2 oui »).
     geste:
-      "Sur sa fiche, répondez « Oui » à « Ce client a un arrosage automatique ? » puis à « Vous faites son hivernage ? ». " +
+      "Sur sa fiche, touchez « Ajouter son hivernage », sous son téléphone, puis « Oui » : son arrosage et son hivernage sont notés. " +
       "De novembre à février, la carte « Arrosage à hiverner » s'affiche : « Le prévoir » le pose au planning, " +
       "« C’est fait » le marque hiverné.",
     reserve:
-      "La question vient seule quand une facture parle d'arrosage ou qu'il a un contrat d'entretien. " +
-      "Sinon, cochez « Arrosage automatique » et « Vous faites son hivernage » dans « Modifier ses coordonnées ».",
+      "Un devis accepté où vous avez écrit « arrosage automatique » répond pour l'arrosage : sa fiche vous demande alors " +
+      "« Vous faites son hivernage ? », et de novembre à février la goutte paraît à côté de son nom. " +
+      "Une facture ou un devis accepté qui parle d'arrosage, ou un contrat d'entretien, lui fait demander « Ce client a un arrosage automatique ? ». " +
+      "La même ligne reprend un « Non » ; les deux cases restent aussi dans « Modifier ses coordonnées ». " +
+      "Cette ligne paraît seulement pour un paysagiste, un élagueur ou un jardinier (« Votre métier », dans Mon entreprise), " +
+      "ou sans métier choisi ; la question d'un devis accepté se pose à tous.",
     source: "src/app/clients/[id]/ArrosageDuClient.tsx",
     preuves: [
+      'data-atlas="porte-hivernage"',
       "Ce client a un arrosage automatique ?",
       "Vous faites son hivernage ?",
       "Arrosage à hiverner",
@@ -899,7 +908,11 @@ export const FICHES_PAYSAGE: FicheModeEmploi[] = [
       "Le poser au planning",
     ],
     ailleurs: [
-      { source: "src/lib/hivernage.ts", preuves: ["Il a un contrat d’entretien.", "parle d’arrosage."] },
+      {
+        source: "src/lib/hivernage.ts",
+        preuves: ['"Ajouter son hivernage"', '"Vous faites son hivernage"', "Il a un contrat d’entretien.", "parle d’arrosage.", '"Son devis"', '"arrosage-automatique"', "!METIERS_DU_JARDIN.includes(metier)"],
+      },
+      { source: "src/lib/metiers.ts", preuves: ['["Paysagiste", "Élagueur", "Jardinier"]'] },
       { source: "src/app/clients/[id]/coordonnees/SesCoordonnees.tsx", preuves: ['libelle="Arrosage automatique"', 'libelle="Vous faites son hivernage"'] },
       { source: DOSSIER, preuves: ["Modifier ses coordonnées"] },
     ],
@@ -913,7 +926,8 @@ export const FICHES_PAYSAGE: FicheModeEmploi[] = [
     geste:
       "De novembre à février, touchez la ligne « … arrosages à hiverner », sous la recherche : seuls ces clients restent, " +
       "une goutte à côté du nom. La croix à côté de « À hiverner » rend tous les clients.",
-    reserve: "Un client sort de la liste dès que son hivernage est marqué « C’est fait ».",
+    reserve:
+      "Un client sort de la liste dès que son hivernage est marqué « C’est fait », ou quand vous répondez « Non » à « Vous faites son hivernage ? ».",
     source: "src/app/clients/ListeClients.tsx",
     preuves: ['data-atlas="rassembler-a-hiverner"', "{compteDesArrosages(nombreAHiverner)}", "À hiverner", 'aria-label="Revenir à tous les clients"'],
     ailleurs: [{ source: "src/lib/hivernage.ts", preuves: ["arrosages à hiverner"] }],

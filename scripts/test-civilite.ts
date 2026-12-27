@@ -475,7 +475,15 @@ async function main() {
     const sql = ["0036_monsieur_plutot_que_chez.sql", "0037_mr_plutot_que_monsieur.sql"]
       .map((f) => readFileSync(path.join(__dirname, "..", "drizzle", f), "utf-8"))
       .join("\n");
-    const client = await pool.connect();
+    // **Rejouée sous le rôle qui la joue vraiment**, le propriétaire : sous le
+    // verrou de `entreprises` (`ARCHITECTURE.md` §779), `atlas_app` n'en voit
+    // aucune sans contexte et la boucle de la migration tournerait à vide, alors que le
+    // propriétaire en lit la liste (sa politique de lecture) et n'écrit,
+    // comme ici, que sous le contexte que la boucle pose.
+    const admin = process.env.DATABASE_ADMIN_URL;
+    assert.ok(admin, "DATABASE_ADMIN_URL absente : la migration ne se rejoue pas sous son rôle");
+    const proprio = new Pool({ connectionString: admin });
+    const client = await proprio.connect();
     try {
       // Tout se joue dans une transaction annulée : le contrôle ne laisse
       // aucune trace dans la base que les autres suites partagent.
@@ -564,6 +572,7 @@ async function main() {
     } finally {
       await client.query("ROLLBACK");
       client.release();
+      await proprio.end();
     }
   });
 

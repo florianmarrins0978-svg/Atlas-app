@@ -1,6 +1,6 @@
-import { and, eq, isNull, sql } from "drizzle-orm";
-import { db } from "../db/client";
-import { abonnements, entreprises } from "../db/schema";
+import { and, eq, isNull } from "drizzle-orm";
+import { abonnements } from "../db/schema";
+import { identifiantsDesEntreprises, sousLEntreprise } from "../db/chaque-entreprise";
 import { aMettreEnDemeure, courrielDeMiseEnDemeure } from "@/lib/impaye";
 import { estModule, formule, montantDu } from "@/lib/abonnements";
 import { ttcEnCentimes } from "@/lib/changement-de-formule";
@@ -37,8 +37,7 @@ import { adressesDesPatronsDans } from "./membres-entreprise";
  * @returns `true` si la mise en demeure est partie maintenant.
  */
 export async function mettreEnDemeure(entrepriseId: string, maintenant: Date = new Date()): Promise<boolean> {
-  const aEnvoyer = await db.transaction(async (tx) => {
-    await tx.execute(sql`SELECT set_config('app.entreprise_id', ${entrepriseId}, true)`);
+  const aEnvoyer = await sousLEntreprise(entrepriseId, async (tx) => {
     const [a] = await tx
       .select({
         statut: abonnements.statut,
@@ -84,8 +83,7 @@ export async function mettreEnDemeure(entrepriseId: string, maintenant: Date = n
 
   // Toujours impayé, et toujours sans mise en demeure : un paiement arrivé
   // pendant l'envoi a effacé l'impayé, et la date ne doit pas renaître dessus.
-  await db.transaction(async (tx) => {
-    await tx.execute(sql`SELECT set_config('app.entreprise_id', ${entrepriseId}, true)`);
+  await sousLEntreprise(entrepriseId, async (tx) => {
     await tx
       .update(abonnements)
       .set({ miseEnDemeureLe: maintenant, updatedAt: maintenant })
@@ -105,17 +103,18 @@ export async function mettreEnDemeure(entrepriseId: string, maintenant: Date = n
  * LE RATTRAPAGE PLANIFIÉ — chaque compte repasse par `mettreEnDemeure`.
  *
  * **Toutes les entreprises, une par une** : `abonnements` est sous FORCE RLS,
- * et la liste des impayés ne se lit pas sans contexte. `entreprises`, elle, ne
- * l'est pas. À l'échelle d'aujourd'hui (quelques comptes), une transaction
- * courte par compte et par jour ne coûte rien ; une vue réservée au planificateur
- * serait la suite si les comptes se comptaient par milliers (`TODO.md`).
+ * `entreprises` le sera (son verrou, `ARCHITECTURE.md` §779), et la liste des
+ * impayés ne se lit pas sans contexte. Les identifiants viennent de la seule porte qui les
+ * rend tous (`identifiantsDesEntreprises`). À l'échelle d'aujourd'hui (quelques
+ * comptes), une transaction courte par compte et par jour ne coûte rien ; une
+ * vue réservée au planificateur serait la suite si les comptes se comptaient
+ * par milliers (`TODO.md`).
  *
  * Un compte qui échoue n'arrête pas les autres : il repassera au passage suivant.
  */
 export async function mettreEnDemeureLesImpayes(maintenant: Date = new Date()): Promise<number> {
-  const comptes = await db.select({ id: entreprises.id }).from(entreprises);
   let parties = 0;
-  for (const { id } of comptes) {
+  for (const id of await identifiantsDesEntreprises()) {
     try {
       if (await mettreEnDemeure(id, maintenant)) parties++;
     } catch (e) {

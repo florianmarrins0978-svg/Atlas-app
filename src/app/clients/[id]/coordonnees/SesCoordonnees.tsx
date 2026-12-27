@@ -68,12 +68,16 @@ export default function SesCoordonnees({
   const [siret, setSiret] = useState(depart.siret);
   const [numeroTva, setNumeroTva] = useState(depart.numeroTva || DEBUT_NUMERO_TVA);
   const [codeService, setCodeService] = useState(depart.codeService);
-  // Trois états, comme l'arrosage : `null` (jamais dit) reste `null` tant qu'on
-  // n'y touche pas.
+  // Trois états : `null` (jamais dit) reste `null` tant qu'on n'y touche pas.
+  // Elle montre ce qui est en base, rien ne la coche d'elle-même : la renvoyer
+  // telle quelle n'écrit que ce qu'elle a lu.
   const [aLEtranger, setALEtranger] = useState<boolean | null>(depart.aLEtranger);
-  // **Trois états, pas deux** : `null` (jamais demandé) reste `null` tant
-  // qu'on n'y touche pas. Une case cochée ou non écrirait sinon « non » à
-  // chaque correction d'un téléphone, et la question de sa fiche disparaîtrait.
+  // **Une case n'écrit que si on l'a touchée.** Elle ne sait dire que oui ou
+  // non, et ce qu'elle montre n'est pas toujours ce qui est en base : la case
+  // de l'arrosage se coche d'elle-même pour un devis accepté qui le nomme
+  // (`sonArrosage`). La renvoyer telle quelle répondait à sa place à chaque
+  // correction d'un téléphone : « non » sur un fait jamais demandé, ou « oui »
+  // qu'une acceptation défaite n'aurait plus retiré.
   const [arrosage, setArrosage] = useState<boolean | null>(depart.arrosageAutomatique);
   const [hivernage, setHivernage] = useState<boolean | null>(depart.hivernageParNous);
   const cases = casesDuClient(civilite, aLEtranger);
@@ -93,8 +97,8 @@ export default function SesCoordonnees({
         numeroTva,
         codeService,
         aLEtranger,
-        arrosageAutomatique: arrosage,
-        hivernageParNous: hivernage,
+        arrosageAutomatique: arrosage === depart.arrosageAutomatique ? undefined : arrosage,
+        hivernageParNous: hivernage === depart.hivernageParNous ? undefined : hivernage,
       });
       if (!r.ok) {
         setRefus(r.raison);

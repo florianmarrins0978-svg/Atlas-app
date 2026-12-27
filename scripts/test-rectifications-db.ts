@@ -49,14 +49,17 @@ async function test(nom: string, fn: () => Promise<void>) {
 }
 
 /** Sous le rôle propriétaire : ce qu'un code d'avant a laissé en base, et que l'application ne sait pas écrire. */
+// `entreprises` aussi, sous son verrou (`ARCHITECTURE.md` §779) : un de ses états d'avant s'y écrit.
+const TABLES_COMME_AVANT = ["dossiers_comptables", "achats_tva", "entreprises"];
+
 async function commeAvant(requete: string, valeurs: unknown[]) {
   const c = new Client({ connectionString: process.env.DATABASE_ADMIN_URL });
   await c.connect();
   try {
     await c.query("BEGIN");
-    for (const t of ["dossiers_comptables", "achats_tva"]) await c.query(`ALTER TABLE ${t} NO FORCE ROW LEVEL SECURITY`);
+    for (const t of TABLES_COMME_AVANT) await c.query(`ALTER TABLE ${t} NO FORCE ROW LEVEL SECURITY`);
     const r = await c.query(requete, valeurs);
-    for (const t of ["dossiers_comptables", "achats_tva"]) await c.query(`ALTER TABLE ${t} FORCE ROW LEVEL SECURITY`);
+    for (const t of TABLES_COMME_AVANT) await c.query(`ALTER TABLE ${t} FORCE ROW LEVEL SECURITY`);
     await c.query("COMMIT");
     assert.ok((r.rowCount ?? 0) > 0, "rien n'a été touché");
   } finally {
