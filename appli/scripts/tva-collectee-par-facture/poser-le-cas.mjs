@@ -5,6 +5,8 @@
 //   npx tsx appli/scripts/tva-collectee-par-facture/poser-le-cas.mjs
 // (`tsx` parce que les dépôts qu'il appelle sont en TypeScript ; le script,
 // lui, ne se compile pas : comme `figer.mjs`, il ne touche que la base de démonstration.)
+import { mettreAJourEntreprise } from "../../../src/server/repositories/entreprises";
+import { leCompteDeDemo } from "../_compte-de-demo";
 import { pool } from "../../../src/server/db/client";
 import * as chantiersRepo from "../../../src/server/repositories/chantiers";
 import * as clientsRepo from "../../../src/server/repositories/clients";
@@ -15,13 +17,8 @@ import { noterPaiement, reglerExigibilite } from "../../../src/server/repositori
 import { fermerLimiteur } from "../../../src/server/rate-limit";
 
 async function main() {
-  const { rows } = await pool.query(
-    `SELECT e.id AS entreprise, u.id AS utilisateur FROM entreprises e JOIN users u ON u.email = 'demo@atlas.local' WHERE e.nom = 'Atelier Démo'`
-  );
-  const [demo] = rows;
-  if (!demo) throw new Error("Le compte de démonstration manque : npm run db:seed d'abord.");
-  const ctx = { utilisateurId: demo.utilisateur, entrepriseId: demo.entreprise };
-  await pool.query(`UPDATE entreprises SET periodicite_tva = 'mensuelle' WHERE id = $1`, [ctx.entrepriseId]);
+  const ctx = await leCompteDeDemo();
+  await mettreAJourEntreprise(ctx, { periodiciteTva: "mensuelle" });
   await reglerExigibilite(ctx, "encaissements");
 
   async function facture(client, chantier, lignes, jour) {

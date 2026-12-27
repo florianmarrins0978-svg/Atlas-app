@@ -8,12 +8,9 @@
 // Il écrit l'identifiant des deux clients, pour `figer.mjs`.
 import { pool } from "../../../src/server/db/client";
 import * as clientsRepo from "../../../src/server/repositories/clients";
+import { leCompteDeDemo } from "../_compte-de-demo";
 
-const { rows } = await pool.query(
-  `SELECT e.id AS entreprise, u.id AS utilisateur FROM entreprises e JOIN users u ON u.email = 'demo@atlas.local' WHERE e.nom = 'Atelier Démo'`
-);
-if (!rows[0]) throw new Error("Le compte de démonstration manque : npm run db:seed d'abord.");
-const ctx = { utilisateurId: rows[0].utilisateur, entrepriseId: rows[0].entreprise };
+const ctx = await leCompteDeDemo();
 
 const tilleuls = await clientsRepo.creerClient(ctx, {
   nom: "SARL Les Tilleuls",

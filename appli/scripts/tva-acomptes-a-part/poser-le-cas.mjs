@@ -6,6 +6,7 @@
 //   npx tsx appli/scripts/tva-acomptes-a-part/poser-le-cas.mjs
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { leCompteDeDemo } from "../_compte-de-demo";
 import { pool } from "../../../src/server/db/client";
 import * as chantiersRepo from "../../../src/server/repositories/chantiers";
 import * as clientsRepo from "../../../src/server/repositories/clients";
@@ -18,12 +19,7 @@ import { fermerLimiteur } from "../../../src/server/rate-limit";
 execFileSync("npx", ["tsx", fileURLToPath(new URL("../tva-collectee-par-facture/poser-le-cas.mjs", import.meta.url))], { stdio: "inherit" });
 
 async function main() {
-  const { rows } = await pool.query(
-    `SELECT e.id AS entreprise, u.id AS utilisateur FROM entreprises e JOIN users u ON u.email = 'demo@atlas.local' WHERE e.nom = 'Atelier Démo'`
-  );
-  const [demo] = rows;
-  if (!demo) throw new Error("Le compte de démonstration manque : npm run db:seed d'abord.");
-  const ctx = { utilisateurId: demo.utilisateur, entrepriseId: demo.entreprise };
+  const ctx = await leCompteDeDemo();
   const client = await clientsRepo.creerClient(ctx, { nom: "Garnier" });
   // Un devis à deux taux (sa demande du 27 décembre : « pour les accompte je
   // veux que tu fasse aussi la D ») : 720 € TTC à 20 %, 990 € TTC à 10 %.
