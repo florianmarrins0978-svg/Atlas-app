@@ -1,6 +1,7 @@
 import { eq, sql } from "drizzle-orm";
 import { db } from "../db/client";
-import { acceptationsDocuments, documentsLegaux, entreprises, preavisDocuments } from "../db/schema";
+import { acceptationsDocuments, documentsLegaux, preavisDocuments } from "../db/schema";
+import { lireChaqueEntreprise } from "../db/chaque-entreprise";
 import { VERSIONS_DOCUMENTS } from "../documents-legaux/versions";
 import { aPrevenirDuPreavis, courrielDePreavis, preavisTropCourt } from "@/lib/acceptation-documents";
 import { envoyerCourriel } from "../courriel";
@@ -47,15 +48,10 @@ export async function prevenirDesNouvellesVersions(maintenant: Date = new Date()
     return 0;
   }
 
-  // `entreprises` n'est pas sous RLS ; `membres_entreprise` l'est : les patrons
-  // se lisent compte par compte, sous le contexte de chacun.
-  const comptes = await db.select({ id: entreprises.id }).from(entreprises);
+  // `entreprises` et `membres_entreprise` sont sous RLS : les patrons se lisent
+  // compte par compte, sous le contexte de chacun.
   const patrons = new Map<string, string>();
-  for (const { id } of comptes) {
-    const lus = await db.transaction(async (tx) => {
-      await tx.execute(sql`SELECT set_config('app.entreprise_id', ${id}, true)`);
-      return patronsDans(tx, id);
-    });
+  for (const lus of await lireChaqueEntreprise(patronsDans)) {
     for (const p of lus) patrons.set(p.utilisateurId, p.email);
   }
 

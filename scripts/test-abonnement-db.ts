@@ -13,6 +13,7 @@ import {
 import { donnerUnAcces, listerAcces, changerLeRole } from "../src/server/repositories/membres-entreprise";
 import { fermerLimiteur } from "../src/server/rate-limit";
 import { nettoyerBase } from "./_test-db";
+import { sousSonContexte } from "./_sous-son-contexte";
 
 // ═══════════════════════════════════════════════════════════════════════════
 // L'ABONNEMENT EN BASE — isolation, idempotence, et le plafond de sa règle
@@ -252,9 +253,13 @@ async function main() {
   console.log("\n── Stripe arrête seul l'abonnement : le compte se ferme (1er décembre 2026) ──\n");
 
   async function fermeture(entrepriseId: string) {
-    const r = (await db.execute(
-      sql`SELECT fermeture_le, factures_au_depart FROM entreprises WHERE id = ${entrepriseId}`
-    )) as unknown as { rows: { fermeture_le: Date | null; factures_au_depart: string | null }[] };
+    const r = await sousSonContexte(pool, entrepriseId, (c) =>
+      c.query<{ fermeture_le: Date | null; factures_au_depart: string | null }>(
+        "SELECT fermeture_le, factures_au_depart FROM entreprises WHERE id = $1",
+        [entrepriseId]
+      )
+    );
+    assert.ok(r.rows[0], "entreprise introuvable sous son contexte : rien n'a été éprouvé");
     return r.rows[0];
   }
 
@@ -272,9 +277,14 @@ async function main() {
     const ctx = await contexte("Résiliée par lui");
     await enregistrerLAbonnement(ctx, etat({ abonnementPrestataire: "sub_LUI" }));
     const sienne = new Date("2026-12-18T00:00:00Z");
-    await db.execute(sql`UPDATE entreprises SET fermeture_demandee_le = now(), fermeture_le = ${sienne},
-      factures_au_depart = 'effacer', factures_au_depart_le = now(), factures_au_depart_phrase = 'Les effacer'
-      WHERE id = ${ctx.entrepriseId}`);
+    await sousSonContexte(pool, ctx.entrepriseId, (c) =>
+      c.query(
+        `UPDATE entreprises SET fermeture_demandee_le = now(), fermeture_le = $2,
+          factures_au_depart = 'effacer', factures_au_depart_le = now(), factures_au_depart_phrase = 'Les effacer'
+          WHERE id = $1`,
+        [ctx.entrepriseId, sienne]
+      )
+    );
     await appliquerDepuisLeCrochet("evt_lui", "customer.subscription.deleted", etat({ abonnementPrestataire: "sub_LUI", statut: "resilie" }));
     const f = await fermeture(ctx.entrepriseId);
     assert.equal(new Date(f.fermeture_le!).toISOString(), sienne.toISOString(), "sa date de fermeture a été écrasée");

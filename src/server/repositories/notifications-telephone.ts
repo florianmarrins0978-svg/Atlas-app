@@ -2,6 +2,7 @@ import { and, asc, eq, inArray, notInArray, sql } from "drizzle-orm";
 import { db } from "../db/client";
 import { abonnementsNotifications, chantiers, devis, entreprises, envoisDevis, notificationsPoussees } from "../db/schema";
 import { withEntreprise } from "../db/with-entreprise";
+import { lireChaqueEntreprise, sousLEntreprise } from "../db/chaque-entreprise";
 import type { DbOrTx } from "../db/client";
 import { getEnv } from "../env";
 import { logger } from "../logger";
@@ -304,12 +305,21 @@ export async function tourneeDesNotifications(maintenant: Date = new Date()): Pr
 
   // Les seules entreprises qui ont choisi au moins un type que la tournée
   // pousse : par défaut, aucune (seules les réponses sonnent, et elles partent
-  // à l'instant). `entreprises` n'est pas sous RLS, sa liste se lit sans contexte.
+  // à l'instant). Chacune se lit sous son contexte : sous le verrou de
+  // `entreprises` (`ARCHITECTURE.md` §776), la table ne rend rien sans lui.
   const sonnentEnTournee = TYPES_TELEPHONE.filter((t) => t !== "reponse-devis");
-  const comptes = await db
-    .select({ id: entreprises.id, debut: entreprises.rappelsHeureDebut, fin: entreprises.rappelsHeureFin })
-    .from(entreprises)
-    .where(sql`${entreprises.notificationsTelephone} && ARRAY[${sql.join(sonnentEnTournee.map((t) => sql`${t}`), sql`, `)}]::text[]`);
+  const comptes = await lireChaqueEntreprise(async (tx, id) => {
+    const [c] = await tx
+      .select({ id: entreprises.id, debut: entreprises.rappelsHeureDebut, fin: entreprises.rappelsHeureFin })
+      .from(entreprises)
+      .where(
+        and(
+          eq(entreprises.id, id),
+          sql`${entreprises.notificationsTelephone} && ARRAY[${sql.join(sonnentEnTournee.map((t) => sql`${t}`), sql`, `)}]::text[]`
+        )
+      );
+    return c;
+  });
   // Chacune à ses heures : la tournée passe toutes les heures, et celle qui
   // n'est pas dans les siennes attend la prochaine qui l'est.
   const aLHeure = comptes.filter((c) => heureDePousserLesRappels(maintenant, c));
@@ -430,19 +440,6 @@ async function envoyerATous(
     );
   }
   return issues.filter((i) => i.issue === "parti").length;
-}
-
-/**
- * Une transaction sous le contexte d'UNE entreprise, pour ce qui sonne sans
- * personne de connecté. L'identifiant vient toujours d'une ligne de la base
- * (un envoi retrouvé par son jeton, la liste des entreprises), jamais d'une
- * valeur reçue.
- */
-function sousLEntreprise<T>(entrepriseId: string, fn: (tx: DbOrTx) => Promise<T>): Promise<T> {
-  return db.transaction(async (tx) => {
-    await tx.execute(sql`SELECT set_config('app.entreprise_id', ${entrepriseId}, true)`);
-    return fn(tx);
-  });
 }
 
 async function lireLeChoix(tx: DbOrTx, entrepriseId: string): Promise<TypeTelephone[]> {

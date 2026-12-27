@@ -3,9 +3,9 @@
 // ─────────────────────────────────────────────────────────────────────────────
 // **Pourquoi cette suite existe, et pourquoi elle est DISTINCTE de la fuite du
 // logo déjà connue** (`ARCHITECTURE.md`, audit du 29 août 2026). Cette
-// fuite-là vivait dans `entreprises`, une table SANS aucune politique RLS : le
-// filtre explicite posé alors est la SEULE protection de cette ligne, pas un
-// doublon. `photos` et `notes_vocales`, elles, sont sous `FORCE ROW LEVEL
+// fuite-là vivait dans `entreprises`, une table alors SANS aucune politique
+// RLS : le filtre explicite posé alors en était la SEULE protection, pas un
+// doublon (son verrou, `ARCHITECTURE.md` §776, s'ajoute derrière lui). `photos` et `notes_vocales`, elles, sont sous `FORCE ROW LEVEL
 // SECURITY` — donc protégées en production, sous `atlas_app` — mais n'avaient
 // **aucun** filtre équivalent : leur seul rempart était la RLS elle-même.
 //

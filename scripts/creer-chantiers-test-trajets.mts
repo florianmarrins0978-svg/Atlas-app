@@ -51,6 +51,7 @@
 import { eq, like, sql } from "drizzle-orm";
 import { pool, db } from "../src/server/db/client";
 import { withEntreprise } from "../src/server/db/with-entreprise";
+import { identifiantsDesEntreprises } from "../src/server/db/chaque-entreprise";
 import { entreprises, membresEntreprise, clients, chantiers } from "../src/server/db/schema";
 import { planifierChantier } from "../src/server/repositories/chantiers";
 import { distanceOiseauKm } from "../src/lib/appariement-demi-journees";
@@ -132,18 +133,20 @@ function prochainJourOuvrable(depuis: Date): string {
 }
 
 async function main() {
-  // `entreprises` n'est pas sous RLS (drizzle/0001) : lecture directe permise.
-  const lignesEntreprise = await db
-    .select({ id: entreprises.id, nom: entreprises.nom })
-    .from(entreprises)
-    .orderBy(entreprises.createdAt)
-    .limit(1);
-  const entreprise = lignesEntreprise[0];
-  if (!entreprise) {
+  // La plus ancienne entreprise, par la seule liste qui traverse le verrou de
+  // `entreprises` (`ARCHITECTURE.md` §776) ; sa ligne se lit ensuite sous son contexte.
+  const [premiere] = await identifiantsDesEntreprises();
+  if (!premiere) {
     throw new Error(
       "Aucune entreprise en base. Lancez d'abord le seed de démonstration (npm run db:seed)."
     );
   }
+  const entreprise = await db.transaction(async (tx) => {
+    await tx.execute(sql`SELECT set_config('app.entreprise_id', ${premiere}, true)`);
+    const [e] = await tx.select({ id: entreprises.id, nom: entreprises.nom }).from(entreprises).where(eq(entreprises.id, premiere));
+    if (!e) throw new Error(`L'entreprise ${premiere} ne se lit pas sous son contexte.`);
+    return e;
+  });
 
   // Le propriétaire, pour poser `created_by` — et pour donner à withEntreprise
   // une adhésion réelle à vérifier. membres_entreprise EST sous RLS : on pose

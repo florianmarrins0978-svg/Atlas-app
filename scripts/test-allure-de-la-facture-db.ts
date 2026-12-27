@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { db, pool } from "../src/server/db/client";
+import { pool } from "../src/server/db/client";
 import { withEntreprise } from "../src/server/db/with-entreprise";
 import { alluresDocuments } from "../src/server/db/schema";
 import { allureDesDocuments, creerEntreprise, getEntreprise, mettreAJourEntreprise } from "../src/server/repositories/entreprises";
@@ -16,6 +16,7 @@ import { placeDuJour } from "../src/lib/places-du-papier";
 import { nettoyerBase, prouverIdentite } from "./_test-db";
 import { relire } from "./_allures";
 import { texteDuPdf } from "./_lecteur-pdf-protege";
+import { sousSonContexte } from "./_sous-son-contexte";
 
 /**
  * L'ALLURE DE LA FACTURE, À PART DE CELLE DU DEVIS, sous `atlas_app` (sa
@@ -49,8 +50,7 @@ const VERT = { ...ALLURE_PAR_DEFAUT, fond: "#1c2b1c" };
 const ROUGE = { ...ALLURE_PAR_DEFAUT, accent: "#6e2433" };
 const image = (n: string) => ({ cle: `entreprises/essai/${n}.png`, mime: "image/png" });
 const relireLeBrouillon = async (ctx: Ctx) => (await sesReglages(ctx, "devis")).logos.map((l) => l.id);
-const imprime = async (ctx: Ctx, d: "devis" | "facture") => (await allureDesDocuments(db, ctx.entrepriseId, d)).allure;
-/** Ce que le document porte, lu sous la RLS : `db` nu ne voit pas `allures_documents`. */
+/** Ce que le document porte, lu sous la RLS : `db` nu ne voit pas `allures_documents`, ni `entreprises` sous son verrou (§776). */
 const porte = (ctx: Ctx, d: "devis" | "facture") =>
   withEntreprise(ctx.utilisateurId, ctx.entrepriseId, (tx) => allureDesDocuments(tx, ctx.entrepriseId, d));
 
@@ -60,7 +60,9 @@ async function main() {
   await essai("avant tout « Valider », la facture porte l'allure du devis, comme avant ce lot", async () => {
     const ctx = await monter("Avant");
     // Une base d'avant ce lot : l'allure du devis déjà dans ses colonnes, aucune ligne à part.
-    await pool.query(`UPDATE entreprises SET doc_fond = '#1c2b1c', doc_typographie = 'lato', doc_accent = '#ffffff' WHERE id = $1`, [ctx.entrepriseId]);
+    await sousSonContexte(pool, ctx.entrepriseId, (c) =>
+      c.query(`UPDATE entreprises SET doc_fond = '#1c2b1c', doc_typographie = 'lato', doc_accent = '#ffffff' WHERE id = $1`, [ctx.entrepriseId])
+    );
     assert.equal((await porte(ctx, "facture")).allure?.fond, "#1c2b1c");
     assert.deepEqual((await sesAllures(ctx)).aValider, []);
   });
@@ -69,9 +71,9 @@ async function main() {
     const ctx = await monter("Brouillon");
     const c = await reglerUnDocument(ctx, "devis", (r) => ({ ...r, allure: VERT }));
     assert.deepEqual(c?.allures.aValider, ["devis"]);
-    assert.equal(await imprime(ctx, "devis"), null);
+    assert.equal((await porte(ctx, "devis")).allure, null);
     await validerLesAllures(ctx);
-    assert.equal((await imprime(ctx, "devis"))?.fond, "#1c2b1c");
+    assert.equal(((await porte(ctx, "devis")).allure)?.fond, "#1c2b1c");
   });
 
   await essai("LE DEVIS VALIDÉ SEUL NE CHANGE PAS LA FACTURE, dès la première validation", async () => {

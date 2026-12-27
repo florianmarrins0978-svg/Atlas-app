@@ -1,7 +1,7 @@
 import { hash } from "bcryptjs";
 import { eq } from "drizzle-orm";
 import { db } from "@/server/db/client";
-import { abonnements, entreprises, users } from "@/server/db/schema";
+import { abonnements, users } from "@/server/db/schema";
 import { FORMULE_DE_LESSAI, finDeLEssai } from "@/lib/abonnements";
 import { CHOIX_PAR_DEFAUT } from "@/lib/essai-avec-carte";
 import { MAX_EQUIPES } from "@/lib/equipes";
@@ -215,9 +215,24 @@ async function ecrireLeCompte(
   const capital = aDuCapital ? capitalEnBase(saisie.capital) ?? null : null;
 
   return db.transaction(async (tx) => {
-    const [entreprise] = await tx
-      .insert(entreprises)
+    const [compte] = await tx
+      .insert(users)
       .values({
+        email,
+        passwordHash,
+        civilite: saisie.civilite,
+        prenom: saisie.prenom.trim(),
+        nom: saisie.nom.trim(),
+      })
+      .returning({ id: users.id });
+
+    // Sa ligne, son propriétaire, son compteur de numéros, son modèle de fiche :
+    // la même naissance que toute entreprise neuve (`poserLEntrepriseNeuve`),
+    // sous son propre contexte. Elle était recopiée ici, sans le compteur, et
+    // son premier devis tombait.
+    const entreprise = await poserLEntrepriseNeuve(
+      tx,
+      {
         nom: saisie.entreprise.trim(),
         siret: propre(saisie.siret),
         siretAConfirmer: propre(saisie.siret) !== undefined && !registre.siretConfirme,
@@ -241,24 +256,9 @@ async function ecrireLeCompte(
         mediateurNom: propre(saisie.mediateur),
         mediateurCoordonnees: propre(saisie.mediateurCoordonnees),
         nombreEquipes,
-      })
-      .returning({ id: entreprises.id });
-
-    const [compte] = await tx
-      .insert(users)
-      .values({
-        email,
-        passwordHash,
-        civilite: saisie.civilite,
-        prenom: saisie.prenom.trim(),
-        nom: saisie.nom.trim(),
-      })
-      .returning({ id: users.id });
-
-    // Son propriétaire, son compteur de numéros, son modèle de fiche : la même
-    // mise en place que toute entreprise neuve (`poserLEntrepriseNeuve`). Elle
-    // était recopiée ici, sans le compteur, et son premier devis tombait.
-    await poserLEntrepriseNeuve(tx, entreprise.id, compte.id);
+      },
+      compte.id
+    );
 
     // **L'essai commence ICI, et seulement ici** — sa décision du 10 septembre
     // 2026 : « essai gratuit 15 jours ». Un compte créé par la porte est le

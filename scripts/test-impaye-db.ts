@@ -9,7 +9,8 @@ import {
   enregistrerLAbonnement,
   type EtatVenuDuPrestataire,
 } from "../src/server/repositories/abonnements";
-import { mettreEnDemeure } from "../src/server/repositories/impayes";
+import { mettreEnDemeure, mettreEnDemeureLesImpayes } from "../src/server/repositories/impayes";
+import { _reinitialiserEnvPourTests } from "../src/server/env";
 import { nettoyerBase } from "./_test-db";
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -153,6 +154,42 @@ async function main() {
     await appliquerDepuisLeCrochet("evt_e2", "customer.subscription.updated", etat("e", "actif"));
     assert.deepEqual(await dates(c), { impayeDepuis: null, miseEnDemeureLe: null });
     await ecrire(c);
+  });
+
+  await test("LA TOURNÉE DU JOUR met en demeure chaque impayé, chacun sous son contexte", async () => {
+    // La seule porte que le planificateur appelle. Elle parcourait la table
+    // des entreprises sans contexte : sous son verrou (§776), elle n'aurait vu
+    // aucun compte, et aucune mise en demeure ne serait partie, sans un mot.
+    const f = await compte("f");
+    const g = await compte("g");
+    for (const [c, id] of [[f, "f"], [g, "g"]] as const) {
+      await enregistrerLAbonnement(c, etat(id, "actif"));
+      await appliquerDepuisLeCrochet(`evt_${id}1`, "customer.subscription.updated", etat(id, "impaye"));
+    }
+    // Un vrai service d'e-mail, sans réseau : Brevo répond par ce faux.
+    const destinataires: string[] = [];
+    const fetchDOrigine = globalThis.fetch;
+    globalThis.fetch = (async (_url: unknown, init?: { body?: unknown }) => {
+      const corps = JSON.parse(String(init?.body)) as { to: { email: string }[] };
+      destinataires.push(...corps.to.map((t) => t.email));
+      return new Response("{}", { status: 201 });
+    }) as typeof fetch;
+    process.env.COURRIEL_PROVIDER = "brevo";
+    process.env.BREVO_API_KEY = "cle-d-essai";
+    process.env.COURRIEL_EXPEDITEUR = "contact@cause.fr";
+    _reinitialiserEnvPourTests();
+    try {
+      const parties = await mettreEnDemeureLesImpayes();
+      assert.ok(parties >= 2, `${parties} mise(s) en demeure partie(s) : la tournée n'a pas vu les deux comptes`);
+      for (const c of [f, g]) assert.ok((await dates(c)).miseEnDemeureLe, "un impayé vu par la tournée n'a pas de mise en demeure");
+      assert.ok(destinataires.length >= 2, `${destinataires.length} e-mail(s) parti(s)`);
+    } finally {
+      globalThis.fetch = fetchDOrigine;
+      process.env.COURRIEL_PROVIDER = "dev";
+      delete process.env.BREVO_API_KEY;
+      delete process.env.COURRIEL_EXPEDITEUR;
+      _reinitialiserEnvPourTests();
+    }
   });
 
   console.log(`\n${passed} réussi(s), ${failed} échec(s)`);

@@ -10,7 +10,8 @@ import { lancerNavigateur } from "./e2e-browser";
 import type { Page } from "playwright";
 import { mkdirSync } from "node:fs";
 import path from "node:path";
-import { Client } from "pg";
+import { Pool } from "pg";
+import { sousSonContexte } from "./_sous-son-contexte";
 
 const BASE = process.env.ATLAS_BASE ?? "http://localhost:3000";
 const dossier = process.argv[2] ?? "/tmp/captures-identite";
@@ -24,23 +25,33 @@ async function connecter(page: Page) {
   await page.waitForURL(`${BASE}/`, { timeout: 30_000 });
 }
 
-async function surBase<T>(fn: (c: Client) => Promise<T>): Promise<T> {
-  const client = new Client({
-    connectionString: process.env.DATABASE_ADMIN_URL ?? process.env.DATABASE_URL,
-  });
-  await client.connect();
-  try {
-    return await fn(client);
-  } finally {
-    await client.end();
+// Sous le verrou de `entreprises` (`ARCHITECTURE.md` §776), sa liste se lit
+// par sa fonction, et chaque ligne se lit et s'écrit sous son propre contexte.
+// Sans cela, le propriétaire viderait zéro ligne, sans erreur, et la capture
+// « vierge » montrerait l'écran rempli.
+const base = new Pool({ connectionString: process.env.DATABASE_ADMIN_URL ?? process.env.DATABASE_URL });
+
+type Identite = { id: string; adresse: string | null; siret: string | null; iban: string | null; forme_juridique: string | null };
+
+async function lireIdentites(): Promise<Identite[]> {
+  const { rows: ids } = await base.query<{ id: string }>("SELECT id FROM identifiants_des_entreprises() AS id");
+  const lues: Identite[] = [];
+  for (const { id } of ids) {
+    const { rows } = await sousSonContexte(base, id, (c) =>
+      c.query<Identite>("SELECT id, adresse, siret, iban, forme_juridique FROM entreprises WHERE id = $1", [id])
+    );
+    lues.push(...rows);
   }
+  return lues;
 }
 
 /** Vide l'identité en base, pour voir l'écran du premier jour. */
-async function viderIdentite() {
-  await surBase((c) =>
-    c.query("UPDATE entreprises SET adresse = NULL, siret = NULL, iban = NULL, forme_juridique = NULL")
-  );
+async function viderIdentite(avant: Identite[]) {
+  for (const e of avant) {
+    await sousSonContexte(base, e.id, (c) =>
+      c.query("UPDATE entreprises SET adresse = NULL, siret = NULL, iban = NULL, forme_juridique = NULL WHERE id = $1", [e.id])
+    );
+  }
 }
 
 /**
@@ -52,9 +63,9 @@ async function viderIdentite() {
  * jeu de démonstration parfaitement complet. Une capture ne doit rien laisser
  * derrière elle, sinon c'est la suivante qui ment.
  */
-async function rendreIdentite(avant: { id: string; adresse: string | null; siret: string | null; iban: string | null; forme_juridique: string | null }[]) {
+async function rendreIdentite(avant: Identite[]) {
   for (const e of avant) {
-    await surBase((c) =>
+    await sousSonContexte(base, e.id, (c) =>
       c.query(
         "UPDATE entreprises SET adresse = $1, siret = $2, iban = $3, forme_juridique = $4 WHERE id = $5",
         [e.adresse, e.siret, e.iban, e.forme_juridique, e.id]
@@ -80,12 +91,9 @@ await page.getByRole("button", { name: /Franchise en base/ }).click();
 await page.waitForTimeout(600);
 await page.screenshot({ path: path.join(dossier, "identite-franchise.png"), fullPage: true });
 
-const avant = await surBase(async (c) => {
-  const { rows } = await c.query("SELECT id, adresse, siret, iban, forme_juridique FROM entreprises");
-  return rows;
-});
+const avant = await lireIdentites();
 try {
-  await viderIdentite();
+  await viderIdentite(avant);
   await page.reload({ waitUntil: "networkidle" });
   await page.waitForTimeout(400);
   await page.screenshot({ path: path.join(dossier, "identite-vierge.png"), fullPage: true });
@@ -94,4 +102,5 @@ try {
 }
 
 await navigateur.close();
+await base.end();
 console.log(`Captures dans ${dossier}`);

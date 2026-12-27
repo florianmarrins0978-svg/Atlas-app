@@ -597,6 +597,7 @@ export async function lireRapportParJeton(jeton: string): Promise<RapportPublic 
     const [p] = await tx
       .select({
         id: passagesEntretien.id,
+        entrepriseId: passagesEntretien.entrepriseId,
         jour: passagesEntretien.jour,
         minutes: passagesEntretien.minutes,
         tempsVisible: passagesEntretien.tempsVisible,
@@ -604,16 +605,21 @@ export async function lireRapportParJeton(jeton: string): Promise<RapportPublic 
         envoyeLe: passagesEntretien.envoyeLe,
         clientNom: passagesEntretien.clientNomFige,
         clientCivilite: passagesEntretien.clientCiviliteFigee,
-        entrepriseNom: entreprises.nom,
         signaturePng: passagesEntretien.signaturePng,
         signataire: passagesEntretien.signataire,
         signeeLe: passagesEntretien.signeeLe,
       })
       .from(passagesEntretien)
-      .innerJoin(entreprises, eq(entreprises.id, passagesEntretien.entrepriseId))
       .where(eq(passagesEntretien.jeton, jeton))
       .limit(1);
     if (!p || p.envoyeLe === null) return null;
+    // Son entreprise se lit sous SON contexte, posé d'après la ligne que le
+    // jeton vient d'ouvrir (le modèle de `lireContratParJeton`) : sous le
+    // verrou de `entreprises` (`ARCHITECTURE.md` §776), une jointure sans
+    // contexte ne rend rien.
+    await tx.execute(sql`SELECT set_config('app.entreprise_id', ${p.entrepriseId}, true)`);
+    const [e] = await tx.select({ nom: entreprises.nom }).from(entreprises).where(eq(entreprises.id, p.entrepriseId)).limit(1);
+    if (!e) return null;
 
     const faites = await tx
       .select({ famille: lignesPassage.famille, libelle: lignesPassage.libelle })
@@ -631,7 +637,7 @@ export async function lireRapportParJeton(jeton: string): Promise<RapportPublic 
       observations: p.observations,
       clientNom: p.clientNom ?? null,
       clientCivilite: p.clientCivilite ?? null,
-      entrepriseNom: p.entrepriseNom,
+      entrepriseNom: e.nom,
       faites,
       signature:
         p.signaturePng && p.signataire && p.signeeLe

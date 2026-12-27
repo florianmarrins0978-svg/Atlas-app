@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas — Le verrou du tableau des entreprises, premier temps (27 décembre 2026)</title>
+<style>
+  :root{
+    --ground:#f5f3ee; --surface:#faf9f5; --raised:#ece9e1;
+    --ink:#1c1c1a; --ink-soft:#4a4a44; --muted:#8a8578;
+    --accent:#2f3b2f; --alert:#b5562a; --line:rgba(28,28,26,0.13);
+    --serif:Georgia,'Times New Roman',serif;
+    --sans:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --ground:#161815; --surface:#1d201c; --raised:#252924;
+      --ink:#eae7df; --ink-soft:#c2bdb1; --muted:#948f83;
+      --accent:#9fbd82; --alert:#e0885a; --line:rgba(234,231,223,0.17);
+    }
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);
+    line-height:1.65;}
+  main{max-width:44rem;margin:0 auto;padding:2.5rem 1.2rem 5rem;}
+  h1,h2,h3,h4{font-family:var(--serif);font-weight:600;line-height:1.2;
+    text-wrap:balance;margin:2rem 0 0.6rem;scroll-margin-top:1rem;}
+  h1{font-size:2rem;margin-top:0;}
+  h2{font-size:1.5rem;padding-top:1.2rem;border-top:1px solid var(--line);}
+  h3{font-size:1.12rem;}
+  h4{font-size:1rem;}
+  p{margin:0 0 0.9rem;}
+  a{color:var(--accent);text-underline-offset:3px;}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px;}
+  ul,ol{margin:0 0 1rem;padding-left:1.3rem;}
+  li{margin-bottom:0.4rem;}
+  li::marker{color:var(--muted);}
+  /* Le sommaire : des cibles larges, confortables au doigt sur téléphone. */
+  ol li a{display:inline-block;padding:0.15rem 0;}
+  blockquote{margin:1rem 0;padding:0.85rem 1.05rem;background:var(--raised);
+    border-left:3px solid var(--accent);border-radius:0 10px 10px 0;color:var(--ink-soft);}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:0.87em;
+    background:var(--raised);padding:0.1rem 0.35rem;border-radius:5px;}
+  hr{border:0;border-top:1px solid var(--line);margin:2rem 0;}
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;
+    background:var(--surface);margin:0 0 1.2rem;}
+  table{border-collapse:collapse;width:100%;font-size:0.92rem;min-width:22rem;}
+  th,td{text-align:left;padding:0.55rem 0.8rem;border-bottom:1px solid var(--line);
+    vertical-align:top;}
+  th{font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;
+    color:var(--muted);white-space:nowrap;}
+  tr:last-child td{border-bottom:none;}
+  .retour{display:inline-block;font-size:0.76rem;color:var(--muted);
+    text-decoration:none;margin:-0.3rem 0 1rem;}
+  .retour:hover{color:var(--accent);text-decoration:underline;}
+</style>
+</head>
+<body>
+<main>
+<h1 id="le-verrou-du-tableau-des-entreprises-premier-temps-27-décembre-2026">Le verrou du tableau des entreprises, premier temps (27 décembre 2026)</h1>
+<h2 id="le-verdict">Le verdict</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Point</th>
+<th>Verdict</th>
+<th>Ce qui le fonde</th>
+</tr></thead><tbody>
+<tr>
+<td>Le verrou de <code>entreprises</code></td>
+<td><strong>en deux temps</strong>. Premier temps fait : la migration 0267 pose la fonction <code>identifiants_des_entreprises()</code>, avec tout le code qui marche dans les deux états. Second temps préparé : les deux politiques et la RLS allumée, d'un seul geste, dans un patch du dépôt, à jouer une fois le premier servi sur son espace et sur Scaleway</td>
+<td><code>drizzle/0267_verrou_des_entreprises.sql</code> ; <code>docs/verrou-des-entreprises-second-temps.md</code> et <code>.patch</code> (<code>git apply --check</code> : il s'applique) ; joué sous la RLS allumée : 324/324, le patch appliqué le temps du passage (sa migration numérotée 0268), puis retiré ; et les contrôles du second temps vus rouges sur l'état dégradé : la RLS éteinte, <code>test-verrou-des-entreprises-db.ts</code> compte 8 échecs et <code>test-toute-table-est-cloisonnee.ts</code> nomme <code>entreprises</code> ; une migration postérieure qui écrit la table sans contexte, <code>test-migrations-sous-rls.ts</code> la nomme</td>
+</tr>
+<tr>
+<td>Une entreprise ne lit ni n'écrit plus la ligne d'une autre</td>
+<td><strong>au second temps</strong> : c'est la RLS allumée qui l'assure</td>
+<td>les cas A et B du patch (<code>test-verrou-des-entreprises-db.ts</code>), verts contre la base verrouillée : <code>npx tsx scripts/test-verrou-des-entreprises-db.ts</code> du patch : vert sous la RLS allumée, 8 échecs la RLS éteinte</td>
+</tr>
+<tr>
+<td>Les tournées de nuit voient chaque entreprise</td>
+<td>fait : une seule liste, <code>identifiants_des_entreprises()</code>, et <code>lireChaqueEntreprise</code>, qui lit chacune sous SON contexte</td>
+<td><code>src/server/db/chaque-entreprise.ts</code> ; impayés, préavis, fermetures, notifications ; <code>test-impaye-db.ts</code> « LA TOURNÉE DU JOUR » et <code>test-fermeture-compte-db.ts</code> « PRÉVENU », chacun vu rouge contre son code d'avant sous la RLS allumée (« 0 mise(s) en demeure partie(s) », « le compte prévenu n'a pas sa date »), vert après</td>
+</tr>
+<tr>
+<td>La création d'un compte</td>
+<td>fait : l'entreprise naît sous son propre contexte</td>
+<td><code>poserLEntrepriseNeuve</code> (<code>src/server/repositories/entreprises.ts</code>) ; cas C, sous <code>atlas_app</code> ; <code>test-creer-son-compte-e2e</code> vert (servie sous <code>postgres</code>)</td>
+</tr>
+<tr>
+<td>La page du rapport d'entretien chez le client</td>
+<td><strong>trouvé et corrigé</strong> : contre une base verrouillée elle tombait (jointure sur <code>entreprises</code> sans contexte), et l'export du dossier avec</td>
+<td><code>lireRapportParJeton</code> (<code>src/server/repositories/passages-entretien.ts</code>) ; <code>test-passage-entretien</code>, <code>test-dossier-client-db</code> rouges sous la RLS allumée, verts après ; l'écran regardé, servi sous <code>atlas_app</code> : <code>npm run voir -- /entretien/&lt;jeton&gt;</code> montre « Atelier Démo », « Tonte et ébarbage »</td>
+</tr>
+<tr>
+<td>La date « prévenu » d'un compte fermé</td>
+<td><strong>trouvé et corrigé</strong> : sous la RLS allumée, l'écriture nue ne touchait rien, et le courriel serait reparti chaque nuit</td>
+<td><code>prevenirAvantLEffacement</code>, <code>fermeture-compte.ts</code> ; le cas « PRÉVENU » ci-dessus</td>
+</tr>
+<tr>
+<td>Le bloc « transaction sous le contexte d'une entreprise »</td>
+<td><strong>trouvé et réuni</strong> : huit copies côté serveur</td>
+<td><code>sousLEntreprise</code> (<code>src/server/db/chaque-entreprise.ts</code>) ; <code>rg -U -c 'db\.transaction\(async \(tx\) =&gt; \{\s*\n\s*await tx\.execute\(sql.SELECT set_config\(.app\.entreprise_id' src</code> : 1 (la sienne)</td>
+</tr>
+<tr>
+<td>Le contrôle des tables cloisonnées</td>
+<td><strong>trouvé</strong> : il ne voit pas <code>entreprises</code> (clé <code>id</code>) ; il la comptera au second temps</td>
+<td>le patch ; vu rouge (2 échecs nommant <code>entreprises</code>) contre une base sans RLS sur la table, vert contre la base verrouillée</td>
+</tr>
+<tr>
+<td>Le contrôle des migrations sous la RLS</td>
+<td><strong>trouvé</strong> : il dit <code>entreprises</code> « sans RLS » ; au second temps il dénoncera toute migration postérieure qui l'écrit sans contexte</td>
+<td>le patch ; mesuré : compter la table sans coupure accuserait 8 migrations justes à leur époque (0040, 0043, 0046, 0050, 0075, 0115, 0120, 0178)</td>
+</tr>
+<tr>
+<td>Des politiques posées avant la RLS</td>
+<td><strong>trouvé en jouant les suites, et corrigé</strong> : le premier découpage posait les deux politiques dès 0267, la RLS éteinte ; <code>test-isolation-contexte-vide-db.ts</code> a rougi (« entreprises laisse voir 11 ligne(s) sans contexte ») : une politique sans RLS ne protège rien et laisse croire le contraire</td>
+<td>0267 ne pose plus que la fonction ; les politiques partent avec la RLS, dans la migration du second temps</td>
+</tr>
+<tr>
+<td>Les migrations qui bouclent sur les entreprises</td>
+<td>gardées : le propriétaire lit la liste sans contexte, n'écrit qu'avec</td>
+<td>politique <code>entreprises_lecture_du_proprietaire</code> ; cas E ; <code>test-civilite</code> rejoue 0036 et 0037 sous le propriétaire, vu rouge contre une migration sans contexte</td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-que-la-correction-a-supprimé">Ce que la correction a supprimé</h2>
+<ul>
+<li>huit copies du bloc « transaction, contexte, puis le travail » côté serveur (<code>agenda-executeur.ts</code> 1, <code>fermeture-compte.ts</code> 4, <code>impayes.ts</code> 2, <code>notifications-telephone.ts</code> 1, où elle était privée) : une seule, <code>sousLEntreprise</code> ;</li>
+<li>la copie du montage d'une entreprise neuve dans le seed (<code>set_config</code>, l'adhésion, le compteur, le modèle) : il passe par <code>poserLEntrepriseNeuve</code> ;</li>
+<li>la boucle de transactions propre aux préavis (<code>preavis-documents.ts</code>) : elle passe par <code>lireChaqueEntreprise</code> ;</li>
+<li>sept appels nus à <code>db</code> sur <code>entreprises</code> dans les tournées (à <code>main</code> : impayes 116, preavis 52, notifications 309, fermeture 374, 452, 515, 553 ; ici aucun) ;</li>
+<li>dans <code>scripts/_devis-et-facture.ts</code>, trois copies du bloc « BEGIN, contexte, COMMIT, ROLLBACK » : elles passent par <code>sousSonContexte</code> ;</li>
+<li>dans <code>test-allure-de-la-facture-db.ts</code>, la lecture <code>imprime</code> par <code>db</code> nu, doublon de <code>porte</code> qui lit sous le contexte ;</li>
+<li>dans <code>test-gestes-sensibles-db.ts</code>, un <code>DELETE FROM entreprises</code> avalé par son <code>catch</code> : il n'a jamais rien effacé (<code>atlas_app</code> n'a pas le droit d'effacer une entreprise : <code>has_table_privilege</code> rend <code>f</code>), et deux imports morts ;</li>
+<li>la phrase « <code>entreprises</code> n'a pas de RLS », au présent, dans la route des fichiers, <code>test-fichiers-autorisation-db</code>, <code>test-metier-db</code>, <code>test-fermeture-compte-db</code>, <code>creer-chantiers-test-trajets.mts</code> : au passé, ou rapportée au verrou (§776).</li>
+</ul>
+<h2 id="ce-qui-a-été-fait-autrement-et-pourquoi">Ce qui a été fait autrement, et pourquoi</h2>
+<ul>
+<li><strong>En deux temps plutôt qu'en un</strong> (trouvé par la revue) : la RLS allumée, l'ancien code ne tourne plus (création du compte refusée, tournées aveugles), et le déploiement de Scaleway applique les migrations avant de basculer l'image, son retour arrière les gardant (<code>.github/workflows/deployer-scaleway.yml</code>). <code>CLAUDE.md</code>, invariant 9.</li>
+<li><strong>Le second temps dans un patch du dépôt</strong> plutôt que sur une branche : une autre branche se demande à lui (<code>CLAUDE.md</code> §6), et un patch se lit, se vérifie (<code>git apply --check</code>) et s'applique. S'il ne s'applique plus, son document dit quoi refaire.</li>
+<li><strong>Les outils de planche</strong> (<code>appli/scripts</code>, 8) <strong>ne sont pas touchés</strong> : ils marchent tant que la RLS est éteinte ; ils sont listés, avec leur connexion, dans le document du second temps.</li>
+<li><strong>Pas de <code>NO FORCE</code> pour le propriétaire</strong> : une politique de lecture seule lui suffit pour boucler ; il écrit sous contexte, comme dans les autres tables.</li>
+<li><strong>Pas de politique « lecture par le membre »</strong> (sous <code>app.utilisateur_id</code> seul) : aucun chemin ne lit <code>entreprises</code> avec ce seul réglage.</li>
+<li><strong>Le filtre explicite du logo reste</strong> (<code>src/app/api/fichiers/[...key]/route.ts</code>) : second rempart ; seul son commentaire change.</li>
+<li><strong>78 suites recopient encore le bloc de contexte</strong> : elles marchent ; les reprendre toutes sort du lot (<code>CLAUDE.md</code> §0.5). Une ligne dans <code>TODO.md</code>, avec sa commande.</li>
+</ul>
+<h2 id="la-demande">La demande</h2>
+<blockquote>Et pour la 4, non, tu vas le faire toi.</blockquote>
+<p>(sa réponse du 27 décembre 2026 au point 4 : « la table sans protection », la table <code>entreprises</code> sans RLS, ouverte depuis l'audit d'octobre 2026).</p>
+<h2 id="les-inventaires">Les inventaires</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Liste</th>
+<th>Commande qui l'a tirée du code</th>
+<th>Nombre</th>
+</tr></thead><tbody>
+<tr>
+<td>fichiers de ce lot</td>
+<td><code>(git diff --name-only HEAD; git ls-files --others --exclude-standard) | sort -u</code></td>
+<td>50 (avec ce document et sa page : 52)</td>
+</tr>
+<tr>
+<td>lectures et écritures de <code>entreprises</code> dans <code>src/</code></td>
+<td><code>grep -rnE "\.(from|update|insert|innerJoin|leftJoin)\(entreprises\b|(FROM|JOIN|UPDATE|INTO) \"?entreprises\"?\b" src/ | wc -l</code></td>
+<td>111 ; 109 à <code>main</code>, les 2 autres sont nés de ce lot (<code>chaque-entreprise.ts</code>, <code>passages-entretien.ts</code>)</td>
+</tr>
+<tr>
+<td>leur classement, relu site par site là où il disait « risque »</td>
+<td>le même <code>grep</code>, chaque site lu avec sa transaction</td>
+<td>109 à <code>main</code> : 108 sous contexte ou sous filtre, 1 risque (<code>lireRapportParJeton</code>), relu et confirmé ; les 2 neufs, sous contexte</td>
+</tr>
+<tr>
+<td>appels nus à <code>db</code> sur <code>entreprises</code> hors transaction</td>
+<td><code>rg -U -n -o "\bdb\s*\.\s*(select|update|insert|delete)\b[^;]{0,80}" src/server/repositories/</code> sur <code>origin/main</code>, puis ici</td>
+<td>7 à <code>main</code>, 0 ici (deux faux positifs : des types, <code>entreprises.ts:552</code> et <code>600</code>)</td>
+</tr>
+<tr>
+<td>fonctions de la base qui lisent ou écrivent <code>entreprises</code></td>
+<td><code>psql … -c "SELECT p.proname … WHERE pg_get_functiondef(p.oid) ~* 'entreprises\M'"</code></td>
+<td>7 : <code>effacement_du_compte_autorise</code>, <code>effacer_une_table_du_compte</code>, <code>etat_de_l_essai_du_siren</code>, <code>identifiants_des_entreprises</code>, <code>journaliser_paiement</code>, <code>paiements_facture_au_journal</code>, <code>tirer_numero_intervenant</code>. Une seule ÉCRIT la table : <code>tirer_numero_intervenant</code> (0178, <code>UPDATE "entreprises" SET "dernier_numero_intervenant"</code>, par le déclencheur d'insertion de <code>equipes</code>), sous le contexte que la politique de <code>equipes</code> impose déjà à la ligne neuve</td>
+</tr>
+<tr>
+<td>suites qui touchent la base</td>
+<td><code>ls scripts/test-*.ts scripts/*-tests*.ts | grep -v -- '-e2e\.ts$' | xargs grep -lE 'DATABASE_URL|server/db/client|from "pg"|src/server/(repositories|db)/|src/app/.*/actions|src/app/api/' | grep -v run-e2e-tests</code></td>
+<td>324. Le premier inventaire (sans les suites qui atteignent la base par un import) en donnait 299, lanceur compris : il en manquait 26 (trouvé par la revue)</td>
+</tr>
+<tr>
+<td>scripts qui touchent <code>entreprises</code></td>
+<td><code>grep -rlE '(FROM|JOIN|UPDATE|INTO)\s+"?entreprises"?\b|\bentreprises\.(id|nom)\b|from\(entreprises\)' scripts --include=*.ts --include=*.mts --include=*.mjs</code></td>
+<td>113 ; 71 hors des 324 suites : 53 suites navigateur et 18 scripts, chacun classé par sa connexion dans <code>docs/verrou-des-entreprises-second-temps.md</code></td>
+</tr>
+<tr>
+<td>outils de planche qui lisent la table par <code>DATABASE_URL</code></td>
+<td><code>grep -rlE '(FROM|JOIN|UPDATE|INTO)\s+"?entreprises"?\b' appli/scripts | xargs grep -lE 'server/db/client|process\.env\.DATABASE_URL'</code></td>
+<td>8, listés dans le même document</td>
+</tr>
+<tr>
+<td>suites navigateur servies sous <code>atlas_app</code></td>
+<td><code>scripts/run-e2e-tests.ts:94</code> et <code>588-600</code> : celles qui importent <code>./_entreprise-d-essai</code></td>
+<td>3</td>
+</tr>
+<tr>
+<td>suites qui recopient le bloc « BEGIN, contexte, COMMIT »</td>
+<td><code>grep -lE 'BEGIN.{0,3}"\);?\s*$' scripts/*.ts | xargs grep -l "set_config('app.entreprise_id'"</code></td>
+<td>79 fichiers, dont la version commune</td>
+</tr>
+<tr>
+<td>écrans atteints par la branche</td>
+<td><code>npm run niveau</code></td>
+<td>88 (niveau 3 : migrations 0260, 0266, 0267)</td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-que-chaque-modification-peut-casser-ailleurs">Ce que chaque modification peut casser ailleurs</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Modification</th>
+<th>Le même défaut ailleurs</th>
+<th>Qui emploie ce qui a été touché</th>
+<th>Ce qui y a été joué (la suite, ou « pas vérifié »)</th>
+</tr></thead><tbody>
+<tr>
+<td>0267, premier temps : la fonction seule</td>
+<td>aucune ligne touchée, aucune lecture changée : <code>psql … -c "SELECT relrowsecurity, relforcerowsecurity FROM pg_class WHERE oid = 'public.entreprises'::regclass"</code> rend <code>f</code>, <code>f</code></td>
+<td>toute l'appli : les 111 sites du <code>grep</code> des inventaires</td>
+<td>les 324 suites base contre la base du premier temps, reconstruite depuis les migrations (<code>npx tsx scratchpad/jouer-suites.ts</code>, une suite après l'autre) : 323/324 au premier passage ; la seule rouge, <code>test-isolation-contexte-vide-db.ts</code>, dénonçait les politiques posées avant la RLS (corrigé : 0267 ne pose plus que la fonction) ; la base reconstruite, les 28 suites qui lisent le catalogue des politiques ou touchent le lot, rejouées : 28/28. Les 296 autres ne peuvent pas changer d'un passage à l'autre : PostgreSQL ignore une politique tant que la RLS de sa table est éteinte</td>
+</tr>
+<tr>
+<td>le second temps (le patch) : la RLS allumée</td>
+<td>tout lecteur sans contexte : les 111 sites, les 7 fonctions, les 71 scripts hors suites (<code>docs/verrou-des-entreprises-second-temps.md</code>, « Hors des suites »)</td>
+<td>toute l'appli : les mêmes 111 sites (<code>grep -rnE "…entreprises…" src/</code>, la commande des inventaires)</td>
+<td>contre une base verrouillée, les 324 suites : 324/324, le patch appliqué le temps du passage (sa migration numérotée 0268), puis retiré ; et les contrôles du second temps vus rouges sur l'état dégradé : la RLS éteinte, <code>test-verrou-des-entreprises-db.ts</code> compte 8 échecs et <code>test-toute-table-est-cloisonnee.ts</code> nomme <code>entreprises</code> ; une migration postérieure qui écrit la table sans contexte, <code>test-migrations-sous-rls.ts</code> la nomme ; dix suites navigateur rejouées sous la RLS allumée avec le code final (<code>npm run test:e2e -- --seulement …</code>), 10/10, dont les trois servies sous <code>atlas_app</code> ; le rapport d'entretien regardé (<code>npm run voir</code>)</td>
+</tr>
+<tr>
+<td>la politique de lecture du propriétaire</td>
+<td>les migrations qui bouclent : <code>grep -rln "FOR .* IN SELECT id FROM entreprises" drizzle/</code> : 14</td>
+<td><code>npm run db:migrate</code> sous <code>atlas_owner</code></td>
+<td><code>npx tsx scripts/test-verrou-des-entreprises-db.ts</code> cas E ; <code>test-civilite.ts</code> sous le propriétaire, vu rouge contre 0036 et 0037 privées de leur contexte ; les 268 migrations rejouées sous le propriétaire en reconstruisant la base locale</td>
+</tr>
+<tr>
+<td><code>lireRapportParJeton</code> lit le nom sous le contexte du passage</td>
+<td>les autres pages par jeton : <code>grep -rln "set_config('app.jeton_" src/server/repositories/</code> : 8 fichiers, chacun lu dans le classement des 111 sites</td>
+<td><code>grep -rn "lireRapportParJeton" src/app</code> : <code>src/app/entretien/[jeton]/page.tsx:38</code>, <code>src/app/documents/entretien/[jeton]/page.tsx:28</code>, <code>src/app/api/clients/[id]/dossier/route.ts:65</code></td>
+<td><code>test-passage-entretien.ts</code>, <code>test-fiche-signee-db.ts</code>, <code>test-dossier-client-db.ts</code> ; <code>test-fiche-entretien-e2e</code>, <code>test-pages-publiques-sans-navigation-e2e</code> ; les deux pages regardées sous <code>atlas_app</code> (<code>npm run voir</code>)</td>
+</tr>
+<tr>
+<td><code>lireChaqueEntreprise</code>, <code>identifiantsDesEntreprises</code></td>
+<td>les tournées : <code>rg -c "lireChaqueEntreprise|identifiantsDesEntreprises" src scripts</code></td>
+<td><code>grep -rln "lireChaqueEntreprise|identifiantsDesEntreprises" src</code> : impayés, préavis, fermetures, notifications</td>
+<td>cas D, dont la composition exacte du préavis (<code>lireChaqueEntreprise(patronsDans)</code>) ; <code>test-impaye-db.ts</code> et <code>test-fermeture-compte-db.ts</code> (leurs tournées, vues rouges puis vertes) ; <code>test-notifications-telephone-db.ts</code></td>
+</tr>
+<tr>
+<td><code>sousLEntreprise</code>, commune</td>
+<td><code>rg -U -c 'db\.transaction\(async \(tx\) =&gt; \{\s*\n\s*await tx\.execute\(sql.SELECT set_config\(.app\.entreprise_id' src</code> : 8 à <code>main</code>, 1 ici</td>
+<td><code>grep -rln "sousLEntreprise" src</code> : l'agenda public, les impayés, les fermetures, les notifications</td>
+<td><code>test-impaye-db.ts</code>, <code>test-fermeture-compte-db.ts</code>, <code>test-notifications-telephone-db.ts</code> et les suites de l'agenda public, dans les 324</td>
+</tr>
+<tr>
+<td><code>poserLEntrepriseNeuve</code> pose le contexte avant la ligne</td>
+<td>les autres créations : <code>grep -rn "insert(entreprises)" src/</code> : 1, la sienne</td>
+<td><code>grep -rn "poserLEntrepriseNeuve" src</code> : <code>creerSonCompte</code>, <code>creerEntreprise</code>, le seed</td>
+<td>cas C ; les suites qui montent par <code>creerEntreprise</code>, dans les 324 ; le seed rejoué sur la base locale sous <code>postgres</code> (<code>npm run db:seed</code>) ; <code>test-creer-son-compte-e2e</code></td>
+</tr>
+<tr>
+<td><code>scripts/_sous-son-contexte.ts</code></td>
+<td>les montages en SQL : <code>grep -lE 'BEGIN.{0,3}"\);?\s*$' scripts/*.ts | xargs grep -l "set_config('app.entreprise_id'"</code> : 79</td>
+<td><code>grep -rln "_sous-son-contexte" scripts</code> : 18 suites, <code>capture-identite.mts</code></td>
+<td>les 18 suites dans les 324 ; <code>capture-identite.mts</code> : pas vérifié (il lui faut un serveur et une capture), sa lecture et son écriture sont celles du cas E</td>
+</tr>
+<tr>
+<td><code>creer-chantiers-test-trajets.mts</code> lit la première entreprise par la liste</td>
+<td>les autres outils : les 18 scripts hors suites (<code>docs/verrou-des-entreprises-second-temps.md</code>)</td>
+<td><code>grep -n "chantiers-trajets" package.json</code></td>
+<td>pas vérifié ; <code>tsc</code> et ESLint propres</td>
+</tr>
+<tr>
+<td>les commentaires corrigés</td>
+<td><code>grep -rn "0267" src scripts</code> : chaque phrase dit vrai dans les deux temps</td>
+<td>aucun code : <code>npx tsc --noEmit</code></td>
+<td>pas vérifié à l'exécution (des commentaires) ; <code>npx tsc --noEmit</code> : 0</td>
+</tr>
+</tbody></table></div>
+<h2 id="la-revue-indépendante">La revue indépendante</h2>
+<p>Le skill <code>revue-des-oublis</code>, une fois, sur le lot tel qu'il était avant le découpage : 15 trouvailles, chacune relue dans le code.</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Ce qu'elle a cherché</th>
+<th>Ce qu'elle a trouvé</th>
+<th>Ce que la session en a fait, et ce qu'elle a lu pour le dire</th>
+</tr></thead><tbody>
+<tr>
+<td>le déploiement face au schéma : <code>.github/workflows/deployer-scaleway.yml</code></td>
+<td>0267 est incompatible avec l'ancien code, et le retour arrière de Scaleway garde les migrations (invariant 9)</td>
+<td><strong>corrigée</strong> : le verrou en deux temps, le second dans <code>docs/verrou-des-entreprises-second-temps.md</code> et son patch ; lu : <code>sed -n 110,155p .github/workflows/deployer-scaleway.yml</code>, les migrations avant la bascule</td>
+</tr>
+<tr>
+<td>les contrôles qui disent la table sans RLS : <code>scripts/test-migrations-sous-rls.ts</code></td>
+<td>il ne compte pas <code>entreprises</code> (<code>:62</code>) et affirme qu'elle n'a pas de RLS (<code>:205</code>)</td>
+<td><strong>corrigée au second temps</strong> : le patch la compte à partir de la migration qui allume la RLS ; lu : <code>npx tsx scripts/test-migrations-sous-rls.ts</code> joué avec la table comptée sans coupure accuse 8 migrations justes à leur époque</td>
+</tr>
+<tr>
+<td>les tournées que rien n'éprouve : <code>grep -rln "prevenirAvantLEffacement|mettreEnDemeureLesImpayes" scripts</code></td>
+<td>aucune suite ne les appelle</td>
+<td><strong>corrigée</strong> : un cas chacune, vu rouge contre le code d'avant sous la RLS allumée, vert après (<code>npx tsx scripts/test-impaye-db.ts</code>, <code>npx tsx scripts/test-fermeture-compte-db.ts</code>)</td>
+</tr>
+<tr>
+<td>l'inventaire des suites base : <code>grep -lE 'DATABASE_URL|server/db/client|from "pg"'</code></td>
+<td>trois suites base y manquaient (<code>test-porte-aucune-saisie-ne-tombe-db</code>, <code>test-porte-reglages-neufs-db</code>, <code>test-prix-poses-db</code>)</td>
+<td><strong>corrigée</strong> : l'inventaire refait avec les imports de <code>src/server</code> en donne 26 de plus, jouées contre la base verrouillée, 26/26 ; inventaire à 324</td>
+</tr>
+<tr>
+<td>les suites navigateur jouées : <code>scripts/run-e2e-tests.ts:94</code></td>
+<td>elles étaient servies sous <code>postgres</code>, qui traverse la RLS : elles ne voyaient pas le verrou</td>
+<td><strong>corrigée</strong> : les trois servies sous <code>atlas_app</code> (<code>scripts/run-e2e-tests.ts:588</code>) jouées contre la base verrouillée, 3/3 ; le rapport d'entretien regardé, servi sous <code>atlas_app</code> (<code>npm run voir -- /entretien/&lt;jeton&gt;</code>)</td>
+</tr>
+<tr>
+<td>le compte des scripts hors suites : <code>grep -lE "(FROM|JOIN|UPDATE|INTO) \"?entreprises\"?\b" scripts/*</code></td>
+<td>« 18 hors des 299 » était faux : 71, dont 53 suites navigateur</td>
+<td><strong>corrigée</strong> dans les inventaires ; lu : la commande des scripts, moins la liste des suites (<code>comm -23</code>)</td>
+</tr>
+<tr>
+<td>les fonctions de la base : <code>drizzle/0178_services_a_la_personne.sql</code></td>
+<td>« aucune fonction n'écrit <code>entreprises</code> » était faux : <code>tirer_numero_intervenant</code> l'écrit</td>
+<td><strong>corrigée</strong> dans les inventaires, avec pourquoi elle reste sûre ; lu : <code>sed -n 79,89p drizzle/0178_services_a_la_personne.sql</code></td>
+</tr>
+<tr>
+<td>les outils de planche : <code>appli/scripts/*/poser-le-cas.mjs</code></td>
+<td>des outils lisent la table par son nom, sans contexte</td>
+<td><strong>écartée pour ce temps</strong> : ils marchent tant que la RLS est éteinte ; les 8, avec leur connexion, listés pour le second ; lu : <code>grep -rlE '(FROM|JOIN|UPDATE|INTO)\s+"?entreprises"?\b' appli/scripts</code></td>
+</tr>
+<tr>
+<td>les commentaires au présent : <code>src/app/api/fichiers/[...key]/route.ts:89</code></td>
+<td>la route des fichiers et <code>test-fichiers-autorisation-db</code> disent au présent que la table n'a pas de RLS</td>
+<td><strong>corrigée</strong> : au passé, et le verrou nommé ; lu : <code>sed -n 85,106p "src/app/api/fichiers/[...key]/route.ts"</code></td>
+</tr>
+<tr>
+<td>l'en-tête de la migration : <code>drizzle/0267_verrou_des_entreprises.sql:17</code></td>
+<td>il nomme <code>insererLEntreprise</code>, qui n'existe pas</td>
+<td><strong>corrigée</strong> : <code>poserLEntrepriseNeuve</code> ; lu : <code>grep -rn "insererLEntreprise" src</code> (aucun)</td>
+</tr>
+<tr>
+<td>les doublons du lot : <code>src/server/repositories/notifications-telephone.ts:451</code></td>
+<td>le bloc de contexte est recopié huit fois côté serveur</td>
+<td><strong>corrigée</strong> : <code>sousLEntreprise</code>, une seule ; lu : la commande de « <code>sousLEntreprise</code>, commune », 8 puis 1</td>
+</tr>
+<tr>
+<td>la mémoire du dépôt : <code>docs/audit-2026-10-etape-2.html</code></td>
+<td>la page de l'audit d'octobre n'est pas régénérée</td>
+<td><strong>corrigée</strong> : <code>node scripts/md-en-page.mjs docs/audit-2026-10-etape-2.md</code></td>
+</tr>
+<tr>
+<td>les journaux du lot : <code>CHANGELOG.md</code>, <code>ARCHITECTURE.md</code> §776</td>
+<td>ils disent au passé un défaut que le verrou aurait créé</td>
+<td><strong>corrigée</strong> : dit comme vu contre la base verrouillée, ou au conditionnel ; lu : <code>git diff HEAD -- CHANGELOG.md ARCHITECTURE.md</code></td>
+</tr>
+<tr>
+<td>le classement des sites : <code>grep -rnE "…(entreprises\b…" src/</code></td>
+<td>il couvrait 109 sites, l'inventaire en compte 111</td>
+<td><strong>corrigée</strong> dans les inventaires : les 2 de plus viennent du lot ; lu : le même <code>grep</code> sur <code>git show HEAD:</code></td>
+</tr>
+<tr>
+<td>les libellés des cas : <code>scripts/test-verrou-des-entreprises-db.ts:126</code></td>
+<td>« <code>creerEntreprise</code> (le jeu de démonstration, les suites) » ment : le seed passe par <code>poserLEntrepriseNeuve</code></td>
+<td><strong>corrigée</strong> : « (les suites) » ; lu : <code>grep -n "poserLEntrepriseNeuve" src/server/db/seed.ts</code></td>
+</tr>
+<tr>
+<td>ce qu'elle n'a pas pu vérifier</td>
+<td>si Scaleway est branché ; le propriétaire des fonctions en production ; le rôle sous lequel les outils de planche tournent</td>
+<td>Scaleway est branché, ce qui confirme la trouvaille 1 : <code>gh api "repos/florianmarrins0978-svg/Atlas-app/actions/workflows/deployer-scaleway.yml/runs?per_page=3"</code>, 225 exécutions, la dernière le 27 décembre 2026 à 16 h 31, « Jouer les migrations » puis « Basculer l'appli sur la nouvelle image ». Le propriétaire des fonctions en production et le rôle des outils de planche : pas vérifiable ICI, ils se lisent au second temps (son document)</td>
+</tr>
+</tbody></table></div>
+<h2 id="la-mesure">La mesure</h2>
+<ul>
+<li>trouvé par la revue : 15</li>
+<li>trouvé par le patron après livraison : 0</li>
+<li>contrôles : <code>npx tsc --noEmit</code> : 0 erreur ; ESLint sur les fichiers du lot : 0 ; les gardes statiques : 12 sur 12 à 0 (<code>test-pas-de-doublon</code>, <code>test-couches</code>, <code>test-pas-de-code-mort</code>, <code>test-pas-de-pansement</code>, <code>test-nom-cause</code>, <code>test-aucune-fleche</code>, <code>test-chartes-lisibles</code>, <code>test-une-seule-recherche</code>, <code>test-toujours-un-retour</code>, <code>test-chiffre-dans-la-case</code>, <code>test-todo-sans-titre-menteur</code>, <code>garde-doublons</code>) ; les 324 suites base, premier temps : 323/324 au premier passage ; la seule rouge, <code>test-isolation-contexte-vide-db.ts</code>, dénonçait les politiques posées avant la RLS (corrigé : 0267 ne pose plus que la fonction) ; la base reconstruite, les 28 suites qui lisent le catalogue des politiques ou touchent le lot, rejouées : 28/28. Les 296 autres ne peuvent pas changer d'un passage à l'autre : PostgreSQL ignore une politique tant que la RLS de sa table est éteinte ; sous la RLS allumée : 324/324, le patch appliqué le temps du passage (sa migration numérotée 0268), puis retiré ; et les contrôles du second temps vus rouges sur l'état dégradé : la RLS éteinte, <code>test-verrou-des-entreprises-db.ts</code> compte 8 échecs et <code>test-toute-table-est-cloisonnee.ts</code> nomme <code>entreprises</code> ; une migration postérieure qui écrit la table sans contexte, <code>test-migrations-sous-rls.ts</code> la nomme ; suites navigateur : dix suites navigateur rejouées sous la RLS allumée avec le code final (<code>npm run test:e2e -- --seulement …</code>), 10/10, dont les trois servies sous <code>atlas_app</code>.</li>
+<li>ce qui reste ouvert, et qui le tranche : le second temps, par une session, une fois le premier servi (<code>TODO.md</code>) ; la batterie de la branche, sur son « oui ».</li>
+</ul>
+</main>
+</body>
+</html>

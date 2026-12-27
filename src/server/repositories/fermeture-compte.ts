@@ -1,5 +1,5 @@
 import { and, eq, isNotNull, isNull, lte, sql } from "drizzle-orm";
-import { db } from "../db/client";
+import { lireChaqueEntreprise, sousLEntreprise } from "../db/chaque-entreprise";
 import { withEntreprise } from "../db/with-entreprise";
 import {
   abonnements,
@@ -367,20 +367,24 @@ export type RapportFermetures = { comptesEffaces: number; clientsEffaces: number
  * compte l'un après l'autre (le modèle de `purgerAudiosTranscrits`).
  */
 export async function effacerLeResteDesComptesFermes(maintenant: Date = new Date()): Promise<RapportFermetures> {
-  // `entreprises` n'est pas sous RLS : la liste des comptes échus se lit sans
-  // contexte. Le filtre SQL n'est qu'un premier tri ; c'est `resteAEffacer`,
-  // la règle pure, qui décide pour chaque ligne.
+  // Chaque compte se lit sous son contexte (`lireChaqueEntreprise`) : sous le
+  // verrou de `entreprises` (`ARCHITECTURE.md` §776), la table ne rend rien
+  // sans lui. Le filtre SQL n'est qu'un premier tri ;
+  // c'est `resteAEffacer`, la règle pure, qui décide pour chaque ligne.
   const seuil = new Date(maintenant.getTime() - JOURS_AVANT_EFFACEMENT * 24 * 60 * 60 * 1000);
-  const candidats = await db
-    .select({
-      id: entreprises.id,
-      demandeeLe: entreprises.fermetureDemandeeLe,
-      effectiveLe: entreprises.fermetureLe,
-      resteEffaceLe: entreprises.resteEffaceLe,
-      choixFactures: entreprises.facturesAuDepart,
-    })
-    .from(entreprises)
-    .where(and(isNotNull(entreprises.fermetureLe), isNull(entreprises.resteEffaceLe), lte(entreprises.fermetureLe, seuil)));
+  const candidats = await lireChaqueEntreprise(async (tx, id) => {
+    const [c] = await tx
+      .select({
+        id: entreprises.id,
+        demandeeLe: entreprises.fermetureDemandeeLe,
+        effectiveLe: entreprises.fermetureLe,
+        resteEffaceLe: entreprises.resteEffaceLe,
+        choixFactures: entreprises.facturesAuDepart,
+      })
+      .from(entreprises)
+      .where(and(eq(entreprises.id, id), isNotNull(entreprises.fermetureLe), isNull(entreprises.resteEffaceLe), lte(entreprises.fermetureLe, seuil)));
+    return c;
+  });
 
   let comptesEffaces = 0;
   let clientsEffaces = 0;
@@ -388,8 +392,7 @@ export async function effacerLeResteDesComptesFermes(maintenant: Date = new Date
   for (const c of candidats) {
     if (!resteAEffacer(c, maintenant)) continue;
     try {
-      const n = await db.transaction(async (tx) => {
-        await tx.execute(sql`SELECT set_config('app.entreprise_id', ${c.id}, true)`);
+      const n = await sousLEntreprise(c.id, async (tx) => {
         // La même porte que l'effacement d'un client : sans elle, le
         // déclencheur d'immuabilité refuserait les devis envoyés jamais acceptés.
         await tx.execute(sql`SELECT set_config('atlas.effacement_client', 'oui', true)`);
@@ -446,33 +449,36 @@ export type RapportArchives = { archivesEffacees: number; archivesSansDate: numb
  * émise, un devis accepté sans date de réponse).
  */
 export async function effacerLesArchivesEchues(maintenant: Date = new Date()): Promise<RapportArchives> {
-  // `entreprises` n'est pas sous RLS : la liste se lit sans contexte. Une
+  // Chaque compte sous son contexte (`lireChaqueEntreprise`, §776). Une
   // marque plus ancienne que la fermeture vient d'un compte rouvert puis
   // refermé : ses pièces neuves ont leurs dix ans à elles.
-  const candidats = await db
-    .select({
-      id: entreprises.id,
-      demandeeLe: entreprises.fermetureDemandeeLe,
-      effectiveLe: entreprises.fermetureLe,
-      resteEffaceLe: entreprises.resteEffaceLe,
-      choixFactures: entreprises.facturesAuDepart,
-    })
-    .from(entreprises)
-    .where(
-      and(
-        isNotNull(entreprises.resteEffaceLe),
-        isNotNull(entreprises.fermetureLe),
-        sql`${entreprises.facturesAuDepart} IS DISTINCT FROM 'effacer'`,
-        sql`(${entreprises.archiveEffaceeLe} IS NULL OR ${entreprises.archiveEffaceeLe} <= ${entreprises.fermetureLe})`
-      )
-    );
+  const candidats = await lireChaqueEntreprise(async (tx, id) => {
+    const [c] = await tx
+      .select({
+        id: entreprises.id,
+        demandeeLe: entreprises.fermetureDemandeeLe,
+        effectiveLe: entreprises.fermetureLe,
+        resteEffaceLe: entreprises.resteEffaceLe,
+        choixFactures: entreprises.facturesAuDepart,
+      })
+      .from(entreprises)
+      .where(
+        and(
+          eq(entreprises.id, id),
+          isNotNull(entreprises.resteEffaceLe),
+          isNotNull(entreprises.fermetureLe),
+          sql`${entreprises.facturesAuDepart} IS DISTINCT FROM 'effacer'`,
+          sql`(${entreprises.archiveEffaceeLe} IS NULL OR ${entreprises.archiveEffaceeLe} <= ${entreprises.fermetureLe})`
+        )
+      );
+    return c;
+  });
 
   let archivesEffacees = 0;
   let archivesSansDate = 0;
   for (const c of candidats) {
     try {
-      const effacee = await db.transaction(async (tx) => {
-        await tx.execute(sql`SELECT set_config('app.entreprise_id', ${c.id}, true)`);
+      const effacee = await sousLEntreprise(c.id, async (tx) => {
         const r = (await tx.execute(
           sql`SELECT derniere_echeance_de_l_archive(${c.id}::uuid)::text AS echeance,
                      EXISTS (SELECT 1 FROM factures WHERE entreprise_id = ${c.id} AND emise_le IS NULL) AS sans_date`
@@ -512,24 +518,28 @@ export async function effacerLesArchivesEchues(maintenant: Date = new Date()): P
  */
 export async function prevenirAvantLEffacement(maintenant: Date = new Date()): Promise<number> {
   const seuil = new Date(maintenant.getTime() - (JOURS_AVANT_EFFACEMENT - JOURS_AVANT_PREVENIR) * 24 * 60 * 60 * 1000);
-  const candidats = await db
-    .select({
-      id: entreprises.id,
-      demandeeLe: entreprises.fermetureDemandeeLe,
-      effectiveLe: entreprises.fermetureLe,
-      resteEffaceLe: entreprises.resteEffaceLe,
-      prevenuLe: entreprises.prevenuLe,
-      choixFactures: entreprises.facturesAuDepart,
-    })
-    .from(entreprises)
-    .where(
-      and(
-        isNotNull(entreprises.fermetureLe),
-        isNull(entreprises.resteEffaceLe),
-        isNull(entreprises.prevenuLe),
-        lte(entreprises.fermetureLe, seuil)
-      )
-    );
+  const candidats = await lireChaqueEntreprise(async (tx, id) => {
+    const [c] = await tx
+      .select({
+        id: entreprises.id,
+        demandeeLe: entreprises.fermetureDemandeeLe,
+        effectiveLe: entreprises.fermetureLe,
+        resteEffaceLe: entreprises.resteEffaceLe,
+        prevenuLe: entreprises.prevenuLe,
+        choixFactures: entreprises.facturesAuDepart,
+      })
+      .from(entreprises)
+      .where(
+        and(
+          eq(entreprises.id, id),
+          isNotNull(entreprises.fermetureLe),
+          isNull(entreprises.resteEffaceLe),
+          isNull(entreprises.prevenuLe),
+          lte(entreprises.fermetureLe, seuil)
+        )
+      );
+    return c;
+  });
 
   let prevenus = 0;
   for (const c of candidats) {
@@ -538,8 +548,7 @@ export async function prevenirAvantLEffacement(maintenant: Date = new Date()): P
     // lue, comme pour l'effacement. « Qui est le patron » ne se lit qu'à un
     // endroit, celui de la facture d'abonnement d'Atlas (`adressesDesPatronsDans`,
     // réuni à la batterie commune du 6 novembre au soir).
-    const patrons = await db.transaction(async (tx) => {
-      await tx.execute(sql`SELECT set_config('app.entreprise_id', ${c.id}, true)`);
+    const patrons = await sousLEntreprise(c.id, async (tx) => {
       return adressesDesPatronsDans(tx, c.id);
     });
     const courriel = courrielAvantEffacement(dateDEffacement(c.effectiveLe), c.choixFactures);
@@ -550,7 +559,13 @@ export async function prevenirAvantLEffacement(maintenant: Date = new Date()): P
       else logger.warn("E-mail d'avant l'effacement non parti", { entrepriseId: c.id, raison: r.raison });
     }
     if (!parti) continue;
-    await db.update(entreprises).set({ prevenuLe: maintenant }).where(eq(entreprises.id, c.id));
+    // Sous son contexte, comme toute écriture d'une entreprise : sous le
+    // verrou de `entreprises` (`ARCHITECTURE.md` §776), une écriture sans lui
+    // ne touche rien, la date ne se poserait pas, et l'e-mail repartirait
+    // chaque jour.
+    await sousLEntreprise(c.id, async (tx) => {
+      await tx.update(entreprises).set({ prevenuLe: maintenant }).where(eq(entreprises.id, c.id));
+    });
     prevenus++;
   }
   return prevenus;

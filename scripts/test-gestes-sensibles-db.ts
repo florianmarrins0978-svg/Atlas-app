@@ -19,7 +19,7 @@ import assert from "node:assert/strict";
 import { Pool } from "pg";
 import { hash as bcrypt } from "bcryptjs";
 import { pool, db } from "../src/server/db/client";
-import { users, clesAppareil, entreprises } from "../src/server/db/schema";
+import { clesAppareil } from "../src/server/db/schema";
 import { eq } from "drizzle-orm";
 import * as entreprisesRepo from "../src/server/repositories/entreprises";
 import { poserPreuveParMotDePasse, effacerPreuves } from "../src/server/preuve-recente";
@@ -30,6 +30,7 @@ import { retirerCleAction } from "../src/app/reglages/connexion/actions";
 import { deconnecterPartoutAction } from "../src/app/reglages/connexion/actions";
 import { changerLeRoleAction, donnerUnAccesAction, retirerUnAccesAction } from "../src/app/reglages/equipe/actions";
 import { listerAcces } from "../src/server/repositories/membres-entreprise";
+import { sousSonContexte } from "./_sous-son-contexte";
 
 let echecs = 0;
 async function essai(nom: string, fn: () => Promise<void>) {
@@ -78,13 +79,17 @@ async function main() {
   process.env.AUTH_TEST_SESSION_ID = SESSION;
 
   const ibanDeDepart = "FR7630001007941234567890185";
-  await pool.query(`UPDATE entreprises SET iban = $1 WHERE id = $2`, [ibanDeDepart, entreprise.id]);
+  // Sa ligne d'`entreprises` s'écrit et se relit sous son contexte (son verrou, §776).
+  const ibanPose = await sousSonContexte(pool, entreprise.id, (c) =>
+    c.query(`UPDATE entreprises SET iban = $1 WHERE id = $2`, [ibanDeDepart, entreprise.id])
+  );
+  if (ibanPose.rowCount !== 1) throw new Error("le montage n'a pas posé l'IBAN de départ : rien ne serait éprouvé");
 
   /** L'identifiant interne de la clé d'essai — `retirerCleAction` attend celui-là. */
   let idCle = "";
 
   const ibanEnBase = async () =>
-    (await pool.query(`SELECT iban FROM entreprises WHERE id = $1`, [entreprise.id])).rows[0]?.iban ?? null;
+    (await sousSonContexte(pool, entreprise.id, (c) => c.query(`SELECT iban FROM entreprises WHERE id = $1`, [entreprise.id]))).rows[0]?.iban ?? null;
 
   // ─── 1. L'IBAN ────────────────────────────────────────────────────────────
 
@@ -379,7 +384,6 @@ async function main() {
   });
 
   await pool.query(`DELETE FROM users WHERE email = $1`, [emailMembre]).catch(() => undefined);
-  await pool.query(`DELETE FROM entreprises WHERE id = $1`, [entreprise.id]).catch(() => undefined);
   await pool.query(`DELETE FROM users WHERE id = $1`, [utilisateurId]).catch(() => undefined);
   delete process.env.AUTH_TEST_UTILISATEUR_ID;
   delete process.env.AUTH_TEST_SESSION_ID;

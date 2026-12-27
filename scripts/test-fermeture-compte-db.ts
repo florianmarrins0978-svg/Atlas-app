@@ -21,9 +21,11 @@ import {
   effacerLeResteDesComptesFermes,
   effacerLesArchivesEchues,
   lireLaFermeture,
+  prevenirAvantLEffacement,
   programmerLaFermeture,
   retirerLaFermeture,
 } from "../src/server/repositories/fermeture-compte";
+import { JOURS_AVANT_EFFACEMENT, JOURS_AVANT_PREVENIR } from "../src/lib/fermeture-compte";
 import { noterAcompteDuChantier, noterPaiement } from "../src/server/repositories/paiements-facture";
 import { acomptesAttendus, ajouterVirements, confirmerAcompte, virementsDepuis } from "../src/server/repositories/banque";
 import { faireLaFactureDAcompte, preparerLienFactureDAcompte } from "../src/server/repositories/factures-d-acompte";
@@ -34,6 +36,8 @@ import { echeanceConservation } from "../src/lib/conservation";
 import { jourIso } from "../src/lib/jour";
 import { nettoyerBase } from "./_test-db";
 import { SIGNATURE_ESSAI } from "./_signature-essai";
+import { sousSonContexte } from "./_sous-son-contexte";
+import type { QueryResultRow } from "pg";
 
 // ═══════════════════════════════════════════════════════════════════════════
 // FERMER SON COMPTE, EN BASE — sous `atlas_app`, donc sous la RLS
@@ -152,11 +156,12 @@ async function compter(ctx: Ctx) {
  * c'est voulu. La première version passait par ce geste : au second appel, sur
  * le compte que l'appel d'avant avait fermé, l'écriture était refusée, la
  * purge ne tournait jamais, et trois cas tombaient derrière elle (trouvé à la
- * batterie commune du 6 novembre au soir). Les dates s'écrivent donc ici, sur
- * `entreprises`, qui n'est pas sous RLS.
+ * batterie commune du 6 novembre au soir). Les dates s'écrivent donc ici, en
+ * SQL, sur sa ligne d'`entreprises`, sous son contexte (`surLeCompte`).
  */
 async function fermerIlYA(ctx: Ctx, jours: number) {
-  await pool.query(
+  await surLeCompte(
+    ctx.entrepriseId,
     `UPDATE entreprises
         SET fermeture_demandee_le = $2, fermeture_le = $3, reste_efface_le = NULL, prevenu_le = NULL
       WHERE id = $1`,
@@ -164,9 +169,21 @@ async function fermerIlYA(ctx: Ctx, jours: number) {
   );
 }
 
+/**
+ * Une requête sur SA ligne d'`entreprises`, sous son contexte : sous le verrou
+ * de la table (`ARCHITECTURE.md` §776), sans lui une lecture ne rend rien, une
+ * écriture ne touche rien, sans erreur.
+ */
+async function surLeCompte<L extends QueryResultRow = QueryResultRow>(entrepriseId: string, requete: string, valeurs: unknown[]) {
+  const r = await sousSonContexte(pool, entrepriseId, (c) => c.query<L>(requete, valeurs));
+  assert.equal(r.rowCount, 1, "sa ligne ne se voit pas sous son contexte : rien n'a été éprouvé");
+  return r;
+}
+
 /** Sa réponse posée comme le ferait le geste, avec sa date et sa phrase (contrainte de 0209). */
 async function repondre(ctx: Ctx, choix: ChoixFactures) {
-  await pool.query(
+  await surLeCompte(
+    ctx.entrepriseId,
     `UPDATE entreprises
         SET factures_au_depart = $2, factures_au_depart_le = now(), factures_au_depart_par = $3,
             factures_au_depart_phrase = $4
@@ -309,7 +326,7 @@ async function main() {
     // bon droit. La première version comptait tous les comptes (« 3 == 0 ») :
     // elle accusait la purge de repasser sur un compte qu'elle ne touchait pas.
     const dateDuCompte = async () =>
-      (await pool.query<{ reste: Date | null }>("SELECT reste_efface_le AS reste FROM entreprises WHERE id = $1", [ferme.entrepriseId])).rows[0]?.reste?.getTime();
+      (await surLeCompte<{ reste: Date | null }>(ferme.entrepriseId, "SELECT reste_efface_le AS reste FROM entreprises WHERE id = $1", [ferme.entrepriseId])).rows[0]?.reste?.getTime();
     const avantRepasse = await dateDuCompte();
     assert.ok(avantRepasse, "le compte archivé n'a pas de date d'effacement");
     await effacerLeResteDesComptesFermes(new Date(MAINTENANT.getTime() + 400 * JOUR));
@@ -328,13 +345,12 @@ async function main() {
   });
 
   await test("la colonne d'effacement est bien celle du compte fermé, et de lui seul", async () => {
-    const { rows } = await pool.query<{ id: string; reste: Date | null }>(
-      "SELECT id, reste_efface_le AS reste FROM entreprises WHERE id = ANY($1)",
-      [[ferme.entrepriseId, ouvert.entrepriseId]]
-    );
-    const parId = new Map(rows.map((r) => [r.id, r.reste]));
-    assert.ok(parId.get(ferme.entrepriseId));
-    assert.equal(parId.get(ouvert.entrepriseId), null);
+    // Chaque ligne se lit sous son propre contexte : sous la RLS, aucune
+    // requête ne voit les deux à la fois.
+    const reste = async (id: string) =>
+      (await surLeCompte<{ reste: Date | null }>(id, "SELECT reste_efface_le AS reste FROM entreprises WHERE id = $1", [id])).rows[0].reste;
+    assert.ok(await reste(ferme.entrepriseId));
+    assert.equal(await reste(ouvert.entrepriseId), null);
   });
 
   // La facture émise est clouée par la base : la purge ne l'a pas contournée.
@@ -454,7 +470,8 @@ async function main() {
     const restent = new Set<string>(TABLES_QUI_RESTENT);
     const encore = Object.entries(apres).filter(([t, n]) => n > 0 && !restent.has(t));
     assert.deepEqual(encore, [], `il reste des lignes : ${JSON.stringify(encore)}`);
-    const { rows } = await pool.query<{ reponse: string; reste: Date | null }>(
+    const { rows } = await surLeCompte<{ reponse: string; reste: Date | null }>(
+      efface.entrepriseId,
       "SELECT factures_au_depart AS reponse, reste_efface_le AS reste FROM entreprises WHERE id = $1",
       [efface.entrepriseId]
     );
@@ -507,7 +524,8 @@ async function main() {
     await repondre(ctx, "effacer");
     await fermerIlYA(ctx, 2);
     await retirerLaFermeture(ctx);
-    const { rows } = await pool.query<{ reponse: string | null; phrase: string | null }>(
+    const { rows } = await surLeCompte<{ reponse: string | null; phrase: string | null }>(
+      ctx.entrepriseId,
       "SELECT factures_au_depart AS reponse, factures_au_depart_phrase AS phrase FROM entreprises WHERE id = $1",
       [ctx.entrepriseId]
     );
@@ -518,7 +536,8 @@ async function main() {
   await test("la fermeture garde sa réponse, qui l'a donnée, et la phrase lue", async () => {
     const ctx = await contexte("trace");
     await programmerLaFermeture(ctx, new Date(MAINTENANT.getTime() + 20 * JOUR), { choix: "effacer", phrase: "Vos factures : Les effacer." }, MAINTENANT);
-    const { rows } = await pool.query<{ reponse: string; par: string; phrase: string; le: Date }>(
+    const { rows } = await surLeCompte<{ reponse: string; par: string; phrase: string; le: Date }>(
+      ctx.entrepriseId,
       `SELECT factures_au_depart AS reponse, factures_au_depart_par AS par, factures_au_depart_phrase AS phrase,
               factures_au_depart_le AS le FROM entreprises WHERE id = $1`,
       [ctx.entrepriseId]
@@ -554,7 +573,8 @@ async function main() {
     for (const t of ["factures", "devis", "clients", "paiements_facture", "journal_des_paiements"]) {
       assert.ok((avantArchive[t] ?? 0) > 0, `rien dans ${t} : l'archive ne prouverait rien`);
     }
-    const { rows } = await pool.query<{ reste: Date | null; reponse: string | null }>(
+    const { rows } = await surLeCompte<{ reste: Date | null; reponse: string | null }>(
+      ancien.entrepriseId,
       "SELECT reste_efface_le AS reste, factures_au_depart AS reponse FROM entreprises WHERE id = $1",
       [ancien.entrepriseId]
     );
@@ -610,7 +630,7 @@ async function main() {
   await test("la base refuse de marquer un compte ouvert, quelles que soient ses pièces", async () => {
     const ouvert = await contexte("archive-ouvert");
     await assert.rejects(
-      () => pool.query("UPDATE entreprises SET archive_effacee_le = now() WHERE id = $1", [ouvert.entrepriseId]),
+      () => surLeCompte(ouvert.entrepriseId, "UPDATE entreprises SET archive_effacee_le = now() WHERE id = $1", [ouvert.entrepriseId]),
       /n'a pas d'archive gardée/
     );
   });
@@ -622,7 +642,7 @@ async function main() {
     const restent = new Set<string>(TABLES_QUI_RESTENT);
     const encore = Object.entries(apres).filter(([t, n]) => n > 0 && !restent.has(t));
     assert.deepEqual(encore, [], `il reste des lignes : ${JSON.stringify(encore)}`);
-    const { rows } = await pool.query<{ marque: Date | null }>("SELECT archive_effacee_le AS marque FROM entreprises WHERE id = $1", [ancien.entrepriseId]);
+    const { rows } = await surLeCompte<{ marque: Date | null }>(ancien.entrepriseId, "SELECT archive_effacee_le AS marque FROM entreprises WHERE id = $1", [ancien.entrepriseId]);
     assert.ok(rows[0]?.marque, "l'archive est partie sans être marquée : elle repasserait");
   });
 
@@ -632,6 +652,24 @@ async function main() {
     const apres = await lignesParTable(garde);
     assert.ok(apres.factures! >= 1, "la facture d'une archive récente est partie");
     assert.ok(apres.journal_des_paiements! >= 1, "le journal d'une archive récente est parti");
+  });
+
+  console.log("\n── Prévenu avant l'effacement : la tournée du planificateur ──\n");
+
+  await test("PRÉVENU sept jours avant : la date se pose, et la tournée suivante ne le prévient pas de nouveau", async () => {
+    // `prevenirAvantLEffacement`, la tournée qu'aucune autre suite n'appelait.
+    // Sous le verrou de `entreprises` (§776), une écriture de la date sans le
+    // contexte du compte ne touchait rien, et l'e-mail repartait chaque nuit.
+    const ctx = await contexte("prevenu");
+    await fermerIlYA(ctx, JOURS_AVANT_EFFACEMENT - JOURS_AVANT_PREVENIR + 1);
+    const maintenant = new Date();
+    assert.ok((await prevenirAvantLEffacement(maintenant)) >= 1, "la tournée n'a prévenu aucun compte");
+    const prevenuLe = async () =>
+      (await surLeCompte<{ le: Date | null }>(ctx.entrepriseId, "SELECT prevenu_le AS le FROM entreprises WHERE id = $1", [ctx.entrepriseId])).rows[0].le;
+    const premier = await prevenuLe();
+    assert.ok(premier, "le compte prévenu n'a pas sa date : l'e-mail repartirait à la tournée suivante");
+    await prevenirAvantLEffacement(new Date(maintenant.getTime() + 24 * 60 * 60 * 1000));
+    assert.equal((await prevenuLe())?.getTime(), premier.getTime(), "la tournée du lendemain l'a prévenu de nouveau");
   });
 
   console.log(`\n${passed} réussi(s), ${failed} échec(s)`);

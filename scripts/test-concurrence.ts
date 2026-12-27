@@ -36,8 +36,7 @@ const pool = new Pool({ connectionString: process.env.DATABASE_URL });
 
 /** Une entreprise, son patron et son compteur — le strict nécessaire. */
 async function creerEntreprise(nom: string): Promise<{ utilisateurId: string; entrepriseId: string }> {
-  const { rows: e } = await pool.query(`INSERT INTO entreprises (nom) VALUES ($1) RETURNING id`, [nom]);
-  const entrepriseId = e[0].id as string;
+  const entrepriseId = await insererEntrepriseBrute(pool, { nom: nom });
   const { rows: u } = await pool.query(`INSERT INTO users (email, nom) VALUES ($1,$2) RETURNING id`, [
     `${nom.toLowerCase().replace(/[^a-z0-9]+/g, "-")}@test.local`,
     nom,
@@ -196,6 +195,7 @@ async function main() {
 }
 
 import { sql } from "drizzle-orm";
+import { insererEntrepriseBrute } from "./_sous-son-contexte";
 const sql1 = sql`SELECT nom FROM chantiers WHERE deleted_at IS NULL`;
 
 main().catch((e) => {

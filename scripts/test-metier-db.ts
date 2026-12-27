@@ -157,11 +157,10 @@ async function main() {
   });
 
   console.log("C. Deux entreprises");
-  // **La table `entreprises` n'a pas de RLS** (audit d'octobre 2026,
-  // `docs/audit-2026-10-etape-2.md`, toujours ouvert) : vue sous le contexte de
-  // A, la ligne de B se lit et s'écrit. L'isolation du métier tient donc au
-  // filtre que chaque fonction du dépôt pose sur son entreprise, et c'est lui
-  // qu'on éprouve ici, par les deux portes qui lisent et écrivent la colonne.
+  // Le métier est borné par le filtre que chaque fonction du dépôt pose sur
+  // son entreprise, et, sa RLS allumée, par le verrou de `entreprises`
+  // (`ARCHITECTURE.md` §776). On éprouve ici le filtre, par les deux portes
+  // qui lisent et écrivent la colonne.
   const a = await contexte("a");
   const b = await contexte("b");
   await cas("chacune son métier, relu par sa propre porte", async () => {
