@@ -4,6 +4,10 @@
 // comment faire ? », puis « Oui pour le jardinier 2 oui » (le jardinier l'a
 // aussi ; un compte qui n'a pas encore répondu la garde).
 //
+// Sa réponse suivante, devant la planche : « Mets-le à la création du compte et
+// mets un bandeau déroulant avec paysagiste, élagueur, jardinier et tu mets
+// tous les autres métiers artisans. Tu les nommes tous. »
+//
 // Trois écrans, JOUÉS et non redessinés :
 //   • la création d'un compte, question après question, jusqu'aux moyens de
 //     paiement : le compte n'est PAS créé (on s'arrête avant « Créer mon
@@ -112,6 +116,15 @@ const ecrire = async (page, contexte, nom) => {
     await page.goto(`${BASE}/reglages/identite`, { waitUntil: "networkidle" });
     await page.getByText("Nom de l'entreprise").first().waitFor({ timeout: 60000 });
     await ecrire(page, contexte, "mon-entreprise");
+    // Le bandeau déroulant de la forme juridique, ouvert : sa demande du
+    // 14 août 2026, et le modèle de celui du métier (sa réponse du 27 décembre :
+    // « mets un bandeau déroulant »). Ouvert à la main, puis refermé sans rien
+    // choisir : rien n'est écrit.
+    const formeJuridique = page.locator('button[aria-expanded]', { has: page.locator("text=/SASU|EI|EURL|SAS/") }).first();
+    await formeJuridique.click();
+    await page.locator('button[aria-expanded="true"]').first().waitFor({ timeout: 10000 });
+    await ecrire(page, contexte, "mon-entreprise-deroulant");
+    await formeJuridique.click();
 
     // Un client qui a un devis, et dont rien ne dit encore l'arrosage : sa fiche
     // porte la ligne seule, sans carte.

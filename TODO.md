@@ -9,7 +9,7 @@ Trié le 26 décembre 2026 (`docs/lot-tri-du-todo.md`) : 410 entrées en sont so
 | | |
 |---|---|
 | à faire, sur son « oui » | `npm run verifier:avant-livraison` (niveau 3 : migration 0260), une seule fois pour les trois lots (le devis accepté, la porte, le métier une fois codé), puis `main` |
-| à lui : la planche | **ses réponses du 27 décembre 2026 : « Faut la resserve au paysagiste et Elageur mais comment faire ? », puis « Oui pour le jardinier 2 oui »** : la ligne pour un paysagiste, un élagueur ou un jardinier ; un compte qui n'a pas répondu la garde. Sa planche est publiée (« LE MÉTIER DE L'ENTREPRISE », plus bas) ; le code se fait sur cette branche après son accord |
+| à lui : la planche | **ses réponses du 27 décembre 2026 : « Faut la resserve au paysagiste et Elageur mais comment faire ? », puis « Oui pour le jardinier 2 oui »** : la ligne pour un paysagiste, un élagueur ou un jardinier ; un compte qui n'a pas répondu la garde. Puis : « mets un bandeau déroulant avec paysagiste, élagueur, jardinier et tu mets tous les autres métiers artisans ». Sa planche est publiée (« LE MÉTIER DE L'ENTREPRISE, EN BANDEAU DÉROULANT », plus bas) ; le code se fait sur cette branche après son accord |
 | à lui, à confirmer | la goutte paraît désormais en saison pour un hivernage **jamais demandé** (sa fiche pose alors « Vous faites son hivernage ? ») ; le 6 novembre, elle ne venait qu'avec les deux « Oui » |
 | à lui, s'il le veut | une facture qui écrit « arrosage automatique » compte-t-elle comme le devis accepté ? Aujourd'hui elle ne fait que poser la question (sa « B » du 6 novembre) |
 | à lui, s'il le veut | un rappel sur l'accueil au 1er novembre (« N arrosages à hiverner ») : aujourd'hui, la proposition vit dans Vos clients et sur la fiche ; il se dessine d'abord |
@@ -17,11 +17,12 @@ Trié le 26 décembre 2026 (`docs/lot-tri-du-todo.md`) : 410 entrées en sont so
 | vu en passant, rouge préexistant | `test-fiche-client-e2e`, « un nom de la liste ouvre sa fiche », rougit une fois sur deux à trois, **sur `main` propre aussi** (`04efa5e`, 1 sur 3, même message). Diagnostic posé le 26 décembre : à l'instant où l'écran d'attente part (`attendreLEcranAvecLAdresse`, `scripts/e2e-browser.ts`), le `<main>` du cadre (`CadreApplication.tsx`) est VIDE, ni attente ni fiche, et la fiche est là deux secondes plus tard. Pas reproduit en 20 essais hors de la suite (serveur de production, même geste). À trancher dans son lot : un écran blanc réel entre deux écrans, ou une attente du banc incomplète |
 | vu en passant, hors lot | enregistrer ses coordonnées range à part la civilité d'un nom qui la portait (« M. Faucher » du jeu de démo) : le titre de la fiche dit ensuite « Faucher » (`src/app/clients/[id]/page.tsx:231` affiche `nom` seul). Voulu ou non : pas vérifié |
 
-## ⏳ LE MÉTIER DE L'ENTREPRISE (27 décembre 2026) : PLANCHE PUBLIÉE ; À LUI DE CHOISIR
+## ⏳ LE MÉTIER DE L'ENTREPRISE, EN BANDEAU DÉROULANT (27 décembre 2026) : PLANCHE PUBLIÉE ; À LUI DE CHOISIR
 
 - Sa réponse : *« Faut la resserve au paysagiste et Elageur mais comment faire ? »*, puis *« Oui pour le jardinier 2 oui »*. Sa planche : `appli/soignee/metier-de-l-entreprise.html`. Le détail : `docs/lot-planche-metier-de-l-entreprise.md`.
-- À lui : la planche telle quelle, ou ce qu'il faut changer (les mots, la place de la question).
-- Puis le code, sur la branche `claude/laughing-gauss-tl77wv` (où vit la ligne « Ajouter son hivernage ») : une colonne neuve sur les entreprises, vide pour les comptes d'aujourd'hui ; une règle pure ; la question de la création du compte ; les cases de Mon entreprise. Une seule batterie pour les trois lots (le devis accepté, la porte, le métier).
+- Sa réponse : *« Mets-le à la création du compte et mets un bandeau déroulant avec paysagiste, élagueur, jardinier et tu mets tous les autres métiers artisans. Tu les nommes tous. »* Sa nouvelle planche : `appli/soignee/metier-en-bandeau.html` (231 métiers nommés, `appli/scripts/metier-de-l-entreprise/metiers.mjs`). Le détail : `docs/lot-planche-metier-en-bandeau.md`.
+- À lui : cette planche telle quelle, ou ce qu'il faut changer (un nom, un métier qui manque, une recherche dans la liste, le bandeau dans Mon entreprise).
+- Puis le code, sur la branche `claude/laughing-gauss-tl77wv` (où vit la ligne « Ajouter son hivernage ») : une colonne neuve sur les entreprises, vide pour les comptes d'aujourd'hui ; une règle pure ; la liste des métiers dans `src/lib/` ; un seul bandeau, pour la création du compte et Mon entreprise. Une seule batterie pour les trois lots (le devis accepté, la porte, le métier).
 
 ## ⏳ LA TVA D'UNE VENTE DE BIENS (27 décembre 2026) : PLANCHE PUBLIÉE ; À LUI DE CHOISIR
 
@@ -72,7 +73,7 @@ Trié le 26 décembre 2026 (`docs/lot-tri-du-todo.md`) : 410 entrées en sont so
 - ~~À lui : A ou B ; le surlignage ; la liste par règlement de Ma TVA.~~ Fait : la A, le surlignage tel que dessiné, et la liste « Vos factures » de Ma TVA passée par facture, comme la planche l'annonçait.
 - ~~Niveau 3 : `npm run verifier:avant-livraison` sur son « oui », puis `main`.~~ Fait : batterie commune avec la sauvegarde sans audio (27 décembre 2026), `docs/lot-tva-collectee-par-facture.md`, « Les contrôles ».
 - À lui, avec sa comptable (la question 15 de `appli/soignee/questions-au-comptable.html`, ajoutée le 27 décembre 2026) : un acompte sur une facture à plusieurs taux reste réparti au prorata (`partsDesReglements`, `src/lib/exigibilite-tva.ts`) ; s'il paie une partie précise des travaux, il faudrait un réglage par devis.
-- À lui (27 décembre 2026) : la planche `appli/soignee/tva-acomptes-a-part.html` ; « Les acomptes » (aujourd'hui ou à part) et « Une facture à deux taux » (aujourd'hui, A ou B). Le calcul ne bouge pas : la TVA d'un acompte est due le mois où il est reçu. Le détail : `docs/lot-planche-tva-acomptes-a-part.md`.
+- À lui (27 décembre 2026) : la planche `appli/soignee/tva-acomptes-a-part.html` ; « Les acomptes » (aujourd'hui ou à part) et « Une facture à deux taux » (aujourd'hui, A, B ou C, sa version). Le calcul ne bouge pas : la TVA d'un acompte est due le mois où il est reçu. Le détail : `docs/lot-planche-tva-acomptes-a-part.md`.
 
 ## ⏳ DU, AU : UN SEUL CALENDRIER, PLUSIEURS PÉRIODES D'UN COUP (25 décembre 2026) : SUR `main`, BATTERIE COMMUNE ; À LUI DE DIRE POUR LA SUITE
 

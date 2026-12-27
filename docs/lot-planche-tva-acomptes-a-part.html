@@ -62,6 +62,8 @@
 <blockquote>Je pense que les accompte ne doivent pas apparaître dans le calcule de tva et que seulement une fois la facture entièrement payer la on la rentre dans le calcule de tva ça évitera les problème et les incompréhensions comme on as la, et du coup les accompte doivent rentrer dans une catégorie apart dans le document comptable Va vérifier mais je pense qu'on peux faire comme ça</blockquote>
 <p>Puis, après ma réponse (le calcul ne peut pas changer, l'affichage oui) :</p>
 <blockquote>Oui fait la planche pour ça</blockquote>
+<p>Puis, devant la variante A, avec sa capture :</p>
+<blockquote>ce que je comprends pas, c'est que là, il y a marqué 3 règlements. Pourquoi il n'y en a que 2? Pourquoi, s'il y a marqué 3 règlements, en haut, tu laisses le montant total et tu listes les 3 règlements qu'il y a eu? Donc, s'il y a eu un règlement à 500 €, bah, tu mets 500 €. Si on a eu un à 100, tu mets 100. Si on a eu un à 44, tu mets 44. Et à côté, tu mets, du coup, le pourcentage de TVA. Je comprends pas pourquoi tu veux pas faire ça.</blockquote>
 <h2 id="le-verdict">Le verdict</h2>
 <div class="tablewrap"><table><thead><tr>
 <th>Point</th>
@@ -89,6 +91,11 @@
 <td>l'appli n'écrit « Acompte » que pour l'argent reçu sur le devis, avant la facture (<code>collectee/page.tsx:93</code>) ; un paiement en plusieurs fois après la facture est un règlement de la facture, au compte client (411) chez la comptable. La planche garde ce sens, celui du dossier comptable</td>
 </tr>
 <tr>
+<td>le total, puis les 3 règlements, chacun avec son taux</td>
+<td><strong>faisable, avec une limite : sur une facture à deux taux, un règlement paie les deux</strong></td>
+<td>le relevé compte déjà la TVA de chaque règlement (<code>releveTvaCollectee</code>, une ligne par paiement : 529,35 € donne 54,69 €, 500,00 € donne 51,66 €, 44,65 € donne 4,62 €, soit 110,97 €, la TVA de la facture au centime) ; mais chacun est réparti entre 20 % et 5,5 % au prorata (<code>partsDesReglements</code>, <code>src/lib/exigibilite-tva.ts</code>), son « taux » de la ligne vaut 11,52 % (<code>tauxTva</code>), qui n'est pas un taux légal. Ses deux taux s'écrivent donc à côté de chaque règlement ; sur une facture à un seul taux, le taux est unique. C'est la variante C</td>
+</tr>
+<tr>
 <td>une demande d'apparence se dessine d'abord</td>
 <td><strong>planche faite</strong></td>
 <td><code>CLAUDE.md</code> § 3 bis ; <code>appli/soignee/tva-acomptes-a-part.html</code>, en tête de <code>appli/essais.html</code></td>
@@ -100,7 +107,7 @@
 </tr>
 </tbody></table></div>
 <h2 id="ce-que-la-planche-montre">Ce que la planche montre</h2>
-<p>Posée sur la vraie page « TVA collectée » de décembre, figée sur la base de démonstration (<code>appli/scripts/tva-acomptes-a-part/</code>) : le cas de sa capture (trois factures réglées en sept fois, <code>../tva-collectee-par-facture/poser-le-cas.mjs</code>, rejoué tel quel) et un acompte de 540 € reçu le 10 décembre sur un devis parti. Les noms et les montants sont inventés ; les règlements écrits dans B sont lus dans la base (<code>figer.mjs</code>, <code>reglements.json</code>).</p>
+<p>Posée sur la vraie page « TVA collectée » de décembre, figée sur la base de démonstration (<code>appli/scripts/tva-acomptes-a-part/</code>) : le cas de sa capture (trois factures réglées en sept fois, <code>../tva-collectee-par-facture/poser-le-cas.mjs</code>, rejoué tel quel) et un acompte de 540 € reçu le 10 décembre sur un devis parti. Les noms et les montants sont inventés ; les règlements écrits dans B et C, et leur TVA, sont lus par le relevé de l'appli (<code>lire-les-reglements.mjs</code>, <code>reglements.json</code>).</p>
 <div class="tablewrap"><table><thead><tr>
 <th>Choix</th>
 <th>État</th>
@@ -131,18 +138,24 @@
 <td><strong>B</strong></td>
 <td>ses règlements écrits sous le numéro (« 529,35 € le 21/12 », « 500,00 € le 23/12 », « 44,65 € le 23/12 »), ses rangées par taux comme aujourd'hui</td>
 </tr>
+<tr>
+<td></td>
+<td><strong>C</strong>, sa version</td>
+<td>la ligne porte le total (1 074,00 €, TVA 110,97 €), puis une rangée par règlement : son jour, son montant, ses taux (« 20 % et 5,5 % » sur une facture à deux taux, « 20 % » sur une facture à un taux), sa TVA lue dans le relevé. La planche refuse de se composer si la TVA des règlements ne retombe pas sur celle de la facture</td>
+</tr>
 </tbody></table></div>
-<p>Le total (2 593,00 €, TVA 343,30 €) et « Par taux » ne bougent pas d'un centime dans les cinq états.</p>
-<h2 id="ce-que-je-recommande--à-part-et-a">Ce que je recommande : à part, et A</h2>
+<p>Le total (2 593,00 €, TVA 343,30 €) et « Par taux » ne bougent pas d'un centime dans les six états.</p>
+<h2 id="ce-que-je-recommande--à-part-et-c">Ce que je recommande : à part, et C</h2>
 <ul>
 <li><strong>À part</strong> : c'est sa demande, et le mot « Acomptes reçus » est celui du dossier comptable ; sa comptable retrouve la même rubrique.</li>
-<li><strong>A</strong> : le total de la ligne est la somme de ses règlements (529,35 + 500,00 + 44,65 = 1 074,00), qu'il peut vérifier ; « dont à 20 % » dit en toutes lettres ce que sont les rangées. Dans B, les montants des règlements (529,35 €) et ceux des taux (480,00 €) ne se ressemblent pas : deux séries de chiffres à côté l'une de l'autre. Confiance moyenne : s'il veut retrouver chaque virement sur sa banque, B.</li>
+<li><strong>C</strong> (révisé après sa question du 27 décembre ; je recommandais A) : il pense en règlements, et C les montre tels qu'il les a reçus, chacun avec sa TVA, qu'il retrouve sur sa banque ; le total en tête en est la somme. La limite : sur une facture à deux taux, la TVA d'un règlement mêle ses deux taux, et ne se refait pas de tête ; la part de chaque taux, celle de la déclaration, reste dans « Par taux ». A dit cette part facture par facture ; B met deux séries de chiffres côte à côte. Confiance : 70 %.</li>
 </ul>
 <h2 id="ce-que-le-code-devra-trancher-le-lot-suivant-sur-son-choix">Ce que le code devra trancher (le lot suivant, sur son choix)</h2>
 <ul>
 <li><strong>Le classement est une règle</strong> : un acompte est une pièce dont le motif est « acompte » (<code>regrouperParPiece</code>, <code>src/lib/tva-par-taux.ts:148</code>) ; le bloc se tire de ce motif, jamais du libellé.</li>
 <li><strong>Une seule pièce pour les deux pages</strong> (<code>TableauCalculette</code>) : la TVA déductible n'a pas d'acompte ; ses intertitres ne doivent pas y apparaître.</li>
 <li><strong>A</strong> : le total de la ligne se tire des parts déjà calculées, sans seconde addition (<code>p.parts</code>) ; une facture à un seul taux garde sa ligne d'aujourd'hui.</li>
+<li><strong>C</strong> : la TVA de chaque règlement est celle de sa ligne du relevé (<code>totalTva</code>), et leur somme doit retomber sur la TVA de la pièce, qui est répartie UNE fois (<code>regrouperParPiece</code>). Ici elles retombent au centime ; la règle devra le garantir (un reste d'arrondi va à un règlement, jamais au total), et une suite base le prouver. Le « taux » d'une ligne de relevé (11,52 %) ne s'affiche jamais : on écrit les taux de la facture.</li>
 <li><strong>Ma TVA, « Vos factures »</strong> passe aussi par facture : le même classement s'y pose, ou la planche le dit avant.</li>
 <li>Les suites qui lisent les rangées (<code>scripts/test-tva-collectee-par-facture-e2e.ts</code>, <code>[data-atlas="ligne-calculette"]</code>) suivront la règle, pas le libellé (<code>CLAUDE.md</code> § 5 bis).</li>
 </ul>
@@ -151,7 +164,7 @@
 <h2 id="les-contrôles">Les contrôles</h2>
 <ul>
 <li><code>npm run niveau</code> : niveau 1 (planche, documents).</li>
-<li>Parcours à 390 px (<code>scripts/planche-figee/parcourir.mjs</code>) : 5 états, largeur 390, gestes sans mot ni réponse : 0, erreurs : aucune ; chaque état photographié en entier.</li>
+<li>Parcours à 390 px (<code>scripts/planche-figee/parcourir.mjs</code>) : 6 états, largeur 390, gestes sans mot ni réponse : 0, erreurs : aucune ; chaque état photographié en entier.</li>
 <li><code>npm run verifier:memoire</code>, <code>scripts/test-todo-sans-titre-menteur.ts</code>, le garde des tirets sur les lignes ajoutées : voir la livraison.</li>
 </ul>
 <h2 id="ce-qui-reste-ouvert-et-qui-le-tranche">Ce qui reste ouvert, et qui le tranche</h2>
@@ -164,7 +177,7 @@
 <td>lui</td>
 </tr>
 <tr>
-<td>une facture à deux taux : aujourd'hui, A ou B</td>
+<td>une facture à deux taux : aujourd'hui, A, B ou C</td>
 <td>lui</td>
 </tr>
 <tr>

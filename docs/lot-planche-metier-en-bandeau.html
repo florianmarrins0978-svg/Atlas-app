@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas — Planche : votre métier, en bandeau déroulant (27 décembre 2026)</title>
+<style>
+  :root{
+    --ground:#f5f3ee; --surface:#faf9f5; --raised:#ece9e1;
+    --ink:#1c1c1a; --ink-soft:#4a4a44; --muted:#8a8578;
+    --accent:#2f3b2f; --alert:#b5562a; --line:rgba(28,28,26,0.13);
+    --serif:Georgia,'Times New Roman',serif;
+    --sans:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --ground:#161815; --surface:#1d201c; --raised:#252924;
+      --ink:#eae7df; --ink-soft:#c2bdb1; --muted:#948f83;
+      --accent:#9fbd82; --alert:#e0885a; --line:rgba(234,231,223,0.17);
+    }
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);
+    line-height:1.65;}
+  main{max-width:44rem;margin:0 auto;padding:2.5rem 1.2rem 5rem;}
+  h1,h2,h3,h4{font-family:var(--serif);font-weight:600;line-height:1.2;
+    text-wrap:balance;margin:2rem 0 0.6rem;scroll-margin-top:1rem;}
+  h1{font-size:2rem;margin-top:0;}
+  h2{font-size:1.5rem;padding-top:1.2rem;border-top:1px solid var(--line);}
+  h3{font-size:1.12rem;}
+  h4{font-size:1rem;}
+  p{margin:0 0 0.9rem;}
+  a{color:var(--accent);text-underline-offset:3px;}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px;}
+  ul,ol{margin:0 0 1rem;padding-left:1.3rem;}
+  li{margin-bottom:0.4rem;}
+  li::marker{color:var(--muted);}
+  /* Le sommaire : des cibles larges, confortables au doigt sur téléphone. */
+  ol li a{display:inline-block;padding:0.15rem 0;}
+  blockquote{margin:1rem 0;padding:0.85rem 1.05rem;background:var(--raised);
+    border-left:3px solid var(--accent);border-radius:0 10px 10px 0;color:var(--ink-soft);}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:0.87em;
+    background:var(--raised);padding:0.1rem 0.35rem;border-radius:5px;}
+  hr{border:0;border-top:1px solid var(--line);margin:2rem 0;}
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;
+    background:var(--surface);margin:0 0 1.2rem;}
+  table{border-collapse:collapse;width:100%;font-size:0.92rem;min-width:22rem;}
+  th,td{text-align:left;padding:0.55rem 0.8rem;border-bottom:1px solid var(--line);
+    vertical-align:top;}
+  th{font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;
+    color:var(--muted);white-space:nowrap;}
+  tr:last-child td{border-bottom:none;}
+  .retour{display:inline-block;font-size:0.76rem;color:var(--muted);
+    text-decoration:none;margin:-0.3rem 0 1rem;}
+  .retour:hover{color:var(--accent);text-decoration:underline;}
+</style>
+</head>
+<body>
+<main>
+<h1 id="planche--votre-métier-en-bandeau-déroulant-27-décembre-2026">Planche : votre métier, en bandeau déroulant (27 décembre 2026)</h1>
+<h2 id="la-demande">La demande</h2>
+<blockquote>Mets-le à la création du compte et mets un bandeau déroulant avec paysagiste, élagueur, jardinier et tu mets tous les autres métiers artisans. Tu les nommes tous.</blockquote>
+<p>Sa réponse à la planche « Le métier de votre entreprise » (<code>docs/lot-planche-metier-de-l-entreprise.md</code>), qui posait quatre cases. Elle reste : elle raconte le chemin.</p>
+<h2 id="le-verdict">Le verdict</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Point</th>
+<th>Verdict</th>
+<th>Ce qui le fonde</th>
+</tr></thead><tbody>
+<tr>
+<td>à la création du compte</td>
+<td><strong>dessiné</strong> : « Votre métier ? », juste après le nom de l'entreprise, dans le chapitre « Votre entreprise »</td>
+<td><code>appli/soignee/metier-en-bandeau.html</code>, en tête de <code>appli/essais.html</code></td>
+</tr>
+<tr>
+<td>un bandeau déroulant</td>
+<td><strong>celui que l'appli a déjà</strong> : le bandeau de la forme juridique de Mon entreprise (sa demande du 14 août 2026), figé ouvert sur le vrai écran puis recopié ; seules ses lignes changent</td>
+<td><code>src/app/reglages/identite/ChampFormeJuridique.tsx</code> ; <code>appli/scripts/metier-de-l-entreprise/figer.mjs</code> (« mon-entreprise-deroulant »)</td>
+</tr>
+<tr>
+<td>paysagiste, élagueur, jardinier en tête</td>
+<td><strong>oui</strong>, sans titre, puis les quatre familles des chambres de métiers (Alimentation, Bâtiment, Fabrication, Services), « Autre métier » en dernier</td>
+<td><code>appli/scripts/metier-de-l-entreprise/metiers.mjs</code></td>
+</tr>
+<tr>
+<td>tous les autres métiers artisans, nommés</td>
+<td><strong>231 métiers nommés</strong>, tirés de la liste officielle des 490 activités de l'artisanat (NAFA) ; ils en couvrent 376. Les 114 autres sont des fabrications industrielles qu'aucun nom de métier artisan ne désigne : elles tombent sous « Autre métier » (la liste plus bas)</td>
+<td><code>node appli/scripts/metier-de-l-entreprise/verifier-metiers.mjs nafa.csv</code> : 0 doublon, 0 code inconnu, 376 activités couvertes sur 490 ; vu rouge sur un code faussé (« Plombier : 43.22A-Y absent de la NAFA », code 1)</td>
+</tr>
+<tr>
+<td>un seul choix</td>
+<td><strong>oui</strong> : un bandeau n'en prend qu'un. Pour la ligne de l'hivernage, il suffit de savoir si le métier principal est l'un des trois</td>
+<td><code>PILOTE</code>, <code>composer-bandeau.mjs</code></td>
+</tr>
+<tr>
+<td>rien dans <code>src/</code></td>
+<td><strong>planche faite, rien codé</strong></td>
+<td><code>CLAUDE.md</code> §3 bis ; <code>git diff --stat origin/main -- src</code> : vide</td>
+</tr>
+</tbody></table></div>
+<p>Ce que la planche a supprimé : rien. Elle ajoute une planche ; la première reste, marquée remplacée dans <code>appli/essais.html</code>.</p>
+<h2 id="la-liste-des-métiers">La liste des métiers</h2>
+<p><strong>La source</strong> : la nomenclature d'activités française du secteur des métiers de l'artisanat, révision 2 (NAFA), publiée sur data.gouv.fr (« Nomenclature d'Activités Française de l'Artisanat, Révision 2 », fichier <code>nafa.csv</code> mis en ligne le 24 octobre 2022 : 960 lignes, 490 codes distincts). Le texte officiel (annexe du décret n° 98-247) n'a pas pu être lu ici : Légifrance refuse les lectures automatiques.</p>
+<p><strong>Le principe</strong> : un nom de métier tel qu'un artisan se nomme (« Plombier », pas « Travaux d'installation d'eau et de gaz en tous locaux »). Chaque métier porte les codes NAFA qu'il recouvre (<code>metiers.mjs</code>) : 29 en Alimentation, 46 en Bâtiment, 110 en Fabrication, 46 en Services. Un code peut servir à plusieurs métiers (<code>43.33Z-Z</code> : carreleur, solier moquettiste, parqueteur, mosaïste). Les noms sont au masculin, comme il a écrit les siens.</p>
+<p><strong>Paysagiste, élagueur et jardinier ne sont pas dans la NAFA</strong> : la création et l'entretien des jardins en sont sortis en 1998 (ce sont des activités agricoles). Ils ne viennent donc pas de la liste : ils viennent de sa demande.</p>
+<p><strong>Les 114 activités sans nom de métier</strong>, sous « Autre métier » : <code>10.81Z-Z</code> Fabrication de sucre ; <code>10.91Z-Z</code> Fabrication d'aliments pour animaux de ferme ; <code>10.92Z-Z</code> Fabrication d'aliments pour animaux de compagnie ; <code>13.95Z-Z</code> Fabrication de non-tissés, sauf habillement ; <code>13.96Z-Z</code> Fabrication de textiles techniques et industriels ; <code>18.20Z-Z</code> Reproduction d'enregistrements ; <code>19.10Z-P</code> Production de brai et de coke de brai ; <code>19.20Z-P</code> Agglomération de la tourbe ; <code>20.11Z-Z</code> Fabrication de gaz industriels ; <code>20.12Z-Z</code> Fabrication de colorants et de pigments ; <code>20.13A-Z</code> Enrichissement et retraitement de matières nucléaires ; <code>20.13B-Z</code> Fabrication d'autres produits chimiques inorganiques de base n.c.a. ; <code>20.14Z-A</code> Fabrication d'autres produits organiques de base ; <code>20.14Z-B</code> Fabrication de produits de la distillation du bois ; <code>20.15Z-Z</code> Fabrication de produits azotés et d'engrais ; <code>20.16Z-Z</code> Fabrication de matières plastiques de base ; <code>20.17Z-Z</code> Fabrication de caoutchouc synthétique ; <code>20.20Z-Z</code> Fabrication de pestici des et d'autres produits agrochimiques ; <code>20.30Z-Z</code> Fabrication de peintures, vernis, encres et mastics ; <code>20.52Z-Z</code> Fabrication de colles ; <code>20.59Z-Z</code> Fabrication d'autres produits chimiques n.c.a. ; <code>20.60Z-Z</code> Fabrication de fibres artificiel les ou synthétiques ; <code>21.10Z-P</code> Fabrication d'édulcorants de synthèse ; <code>21.20Z-P</code> Fabrication de substances radioactives de diagnostic et de pansements ; <code>23.14Z-Z</code> Fabrication de fibres de verre ; <code>23.19Z-B</code> Fabrication d'articles techniques en verre ; <code>23.43Z-Z</code> Fabrication d'isolat eurs et pièces isolantes en céramique ; <code>23.44Z-Z</code> Fabrication d'autres produits céramiques à usage technique ; <code>23.51Z-Z</code> Fabrication de ciment céramiques ; <code>23.91Z-Z</code> Fabrication de produits abrasifs ; <code>23.99Z-Z</code> Fabrication d'autres produits minéraux non métalliques n.c.a. ; <code>24.10Z-Z</code> Sidérurgie ; <code>24.20Z-Z</code> Fabrication de tubes, tuyaux, profilés creux et accessoires correspondants en acier ; <code>24.31Z-Z</code> Etirage à froid de barres ; <code>24.32Z-Z</code> Laminage à froid de feuillards ; <code>24.33Z-Z</code> Profilage à froid par formage ou pliage ; <code>24.41Z-Z</code> Production de métaux précieux ; <code>24.42Z-A</code> Production d'aluminium ; <code>24.42Z-B</code> Première transformation de l'aluminium ; <code>24.43Z-Z</code> Métallurgie du plomb, du zinc ou de l'étain ; <code>24.44Z-Z</code> Métallurgie du cuivre ; <code>24.45Z-Z</code> Métallurgie des autres métaux non ferreux ; <code>24.46Z-Z</code> Elaboration et transformation de matières nucléaires ; <code>25.30Z-B</code> Chaudronnerie nucléaire ; <code>25.92Z-Z</code> Fabrication d'emballages métalliques légers ; <code>25.94Z-Z</code> Fabrication de vis et de boulons ; <code>25.99A-B</code> Autres fabrications d'articles de ménage ; <code>25.99B-B</code> Fabrication de coffres-forts ; <code>26.20Z-Z</code> Fabrication d'ordinateurs et d'autres équipements informatiques ; <code>26.51A-Z</code> Fabrication d'équipements d'ai de à la navigation ; <code>26.60Z-Z</code> Fabrication d'équipements d'irradiation médicale, d'équipements électromédicaux et électrothérapeutiques ; <code>26.70Z-A</code> Fabrication de matériels photographiques et cinématographiques ; <code>26.80Z-Z</code> Fabrication de supports magnétiques et optiques ; <code>27.12Z-Z</code> Fabrication de matériel de distribution et de commande électrique ; <code>27.20Z-Z</code> Fabrication de piles et d'accumula teurs électriques ; <code>27.31Z-Z</code> Fabrication de câbles de fibres optiques ; <code>27.32Z-Z</code> Fabrication d'autres fils et câbles électroniques ou électriques ; <code>27.33Z-Z</code> Fabrication de matériel d'installation électrique ; <code>27.51Z-Z</code> Fabrication d'appareils électroménagers ; <code>27.52Z-Z</code> Fabrication d'appareils ménagers non électriques ; <code>27.90Z-Z</code> Fabrication d'autres matériels électriques ; <code>28.11Z-A</code> Fabrication de moteurs et turbines, à l'exception des moteurs d'avion et de véhicules ; <code>28.11Z-B</code> Fabrication de turbines éoliennes ; <code>28.12Z-Z</code> Fabrication d'équipements hydrauliques et pneumatiques ; <code>28.13Z-A</code> Fabrication de pompes ; <code>28.13Z-B</code> Fabrication de compresseurs ; <code>28.14Z-Z</code> Fabrication d'autres articles de robinetterie ; <code>28.15Z-Z</code> Fabrication d'engrenages et d'organes mécaniques de transmission ; <code>28.21Z-A</code> Fabrication de fours et brûleurs non solaires ; <code>28.21Z-B</code> Fabrication de chauffages solaires ; <code>28.22Z-B</code> Fabrication d'équipements de levage et de manutention ; <code>28.23Z-Z</code> Fabrication de machines de bureau (à l'exception des ordinateurs et équipements périphériques) ; <code>28.24Z-Z</code> Fabrication d'outillage portatif à moteur incorporé ; <code>28.29A-A</code> Fabrication d'équipements d'emballage et de conditionnement ; <code>28.29A-B</code> Fabrication d'appareils de pesage ; <code>28.29B-Z</code> Fabrication d'autres machines d'usage général ; <code>28.30Z-Z</code> Fabrication de machines agricoles et forestières ; <code>28.41Z-Z</code> Fabrication de machines-outils pour le travail des métaux ; <code>28.49Z-Z</code> Fabrication d'autres machines-outils ; <code>28.91Z-Z</code> Fabrication de machines pour la métallurgie ; <code>28.92Z-A</code> Fabrication de matériels de mines pour l'extraction ; <code>28.92Z-B</code> Fabrication de matériels de travaux publics ; <code>28.93Z-Z</code> Fabrication de machines pour l'industrie agro-alimentaire ; <code>28.94Z-Z</code> Fabrication de machines pour les industries textiles ; <code>28.95Z-Z</code> Fabrication de machines pour les industries du papier et du carton ; <code>28.96Z-Z</code> Fabrication de machines pour le travail du caoutchouc ou des plastiques ; <code>28.99A-Z</code> Fabrication de machines d'imprimerie ; <code>28.99B-Z</code> Fabrication d'autres machines spécialisées ; <code>29.10Z-A</code> Construction de voiturettes ; <code>29.10Z-B</code> Construction d'autres véhicules automobiles ; <code>29.32Z-Z</code> Fabrication d'autres équipements automobiles ; <code>30.20Z-Z</code> Construction de locomotives et d'autre matériel ferroviaire roulant ; <code>30.30Z-A</code> Construction de moteurs pour aéronefs ; <code>30.30Z-B</code> Construction de cellules d'aéronefs ; <code>30.30Z-C</code> Construction de lanceurs et engins spatiaux ; <code>30.40Z-Z</code> Construction de véhicules militaires de combat ; <code>30.91Z-A</code> Construction de motocycles ; <code>30.91Z-B</code> Fabrication d'équipements pour motocycles ; <code>30.92Z-C</code> Fabrication de véhicules pour invalides et enfants ; <code>30.99Z-Z</code> Fabrication d'autres équipements de transport n.c.a. ; <code>32.11Z-Z</code> Frappe de monnaies ; <code>32.30Z-Z</code> Fabrication d'articles de sport ; <code>32.99Z-B</code> Fabrication d'accessoires du vêtements ; <code>32.99Z-C</code> Fabrication d'articles de Paris, d'arts ou religieux ; <code>32.99Z-F</code> Fabrication d'équipements de protection et de sécurité ; <code>32.99Z-G</code> Fabrication de produits manufacturés non classés ailleurs ; <code>33.16Z-Z</code> Réparation et maintenance d'aéronefs et d'engins spatiaux ; <code>33.17Z-Z</code> Réparation et maintenance d'autres équipements de transport ; <code>33.20C-Z</code> Conception d'ensemble et assemblage sur site industriel d'équipements de contrôle des processus industriels ; <code>38.12Z-P</code> Collecte des déchets nucléaires ; <code>38.21Z-P</code> Incinération des déchets non dangereux et production de cendres et scories associée ; <code>38.22Z-P</code> Traitement et élimination de déchets nucléaires radioactifs ; <code>82.11Z-P</code> Services administratifs divers ; <code>95.29Z-F</code> Réparation non classées ailleurs.</p>
+<p>Confiance : haute sur les codes (contrôlés un à un contre le fichier) ; moyenne sur les noms (choisis par moi ; un métier peut avoir un autre nom dans sa région). Une nouvelle liste officielle entre en vigueur le 1er janvier 2027 (décret n° 2026-87, rattaché à la NAF 2025), pas lue ici : à reprendre au moment du code.</p>
+<h2 id="ce-que-la-planche-montre">Ce que la planche montre</h2>
+<p>Figée par <code>appli/scripts/metier-de-l-entreprise/figer.mjs</code>, composée par <code>composer-bandeau.mjs</code>.</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Étape</th>
+<th>Ce qu'on voit</th>
+</tr></thead><tbody>
+<tr>
+<td>À la création du compte</td>
+<td>« Votre métier ? » : le bandeau fermé (« Paysagiste, élagueur, jardinier… »), son chevron d'or ; touché, il s'ouvre sur les 235 lignes ; un métier choisi referme le bandeau et s'y écrit. « Continuer » dit ce qui est noté et si la ligne de l'hivernage sera sur ses fiches ; « Passer » ne note rien, même après un choix. « Retour » mène au nom de l'entreprise, « Continuer » à la forme juridique ; les compteurs prennent la question de plus</td>
+</tr>
+<tr>
+<td>Dans Mon entreprise</td>
+<td>« Votre métier », sous le nom, du même dessin que la forme juridique qui le suit ; rien de choisi pour un compte d'aujourd'hui ; choisir dit qu'il est enregistré aussitôt, comme la forme juridique (<code>onFini</code>, <code>IdentiteClient.tsx:366</code>)</td>
+</tr>
+<tr>
+<td>Sur ses fiches</td>
+<td>la ligne pour un paysagiste, un élagueur ou un jardinier ; rien pour un autre métier ; la ligne quand rien n'est choisi</td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-qui-a-été-fait-autrement-que-demandé-et-pourquoi">Ce qui a été fait autrement que demandé, et pourquoi</h2>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th>Pourquoi</th>
+</tr></thead><tbody>
+<tr>
+<td><strong>le bandeau reste aussi dans Mon entreprise</strong></td>
+<td>sans lui, un compte d'aujourd'hui (le sien compris) ne pourrait jamais répondre, et un mauvais choix à la création ne se corrigerait pas : sa règle du 24 décembre 2026, « Il faut pouvoir faire marche arrière à chaque fois ». S'il ne le veut pas là, il le dit et il part</td>
+</tr>
+<tr>
+<td><strong>pas de recherche dans la liste</strong></td>
+<td>il a demandé un bandeau ; 235 lignes se parcourent du pouce, rangées par famille. Une recherche en tête (<code>ChampRecherche</code>) se proposerait s'il trouve la liste trop longue</td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-qui-a-été-vérifié">Ce qui a été vérifié</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Contrôle</th>
+<th>Résultat</th>
+</tr></thead><tbody>
+<tr>
+<td>chaque bouton de la planche répond</td>
+<td><code>node scripts/planche-figee/parcourir.mjs</code> : 37 gestes joués (le bandeau ouvert et refermé, un métier du jardin, Plombier, Autre métier, « Passer » après un choix, chaque « Retour », Élagueur puis Toiletteur dans Mon entreprise, la ligne des deux fiches), 0 état inattendu, 0 muet, 0 erreur, largeur 390</td>
+</tr>
+<tr>
+<td>la liste se lit, du haut au bas</td>
+<td>regardé : le bandeau fermé, ouvert, un métier choisi ; le passage d'Alimentation à Bâtiment ; la fin de la liste et « Autre métier » ; Mon entreprise ouvert</td>
+</tr>
+<tr>
+<td>la liste est juste</td>
+<td><code>verifier-metiers.mjs</code> sur <code>nafa.csv</code> : 231 métiers, 0 doublon, 0 code absent de la NAFA, 376 activités couvertes sur 490 ; rouge (code 1) sur un code faussé à la main, vert une fois rendu</td>
+</tr>
+<tr>
+<td>ni tiret entre deux mots, ni point médian</td>
+<td><code>tiretsDuLot</code> (<code>scripts/_tirets.mjs</code>) sur la planche, <code>essais.html</code>, les scripts, ce document, <code>CHANGELOG.md</code> et <code>TODO.md</code> : rien</td>
+</tr>
+<tr>
+<td>aucune donnée réelle dans la page publiée</td>
+<td>la base de démonstration et des réponses inventées (« Jean Moreau », « Moreau Paysage »)</td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-qui-reste-ouvert">Ce qui reste ouvert</h2>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th>Qui</th>
+</tr></thead><tbody>
+<tr>
+<td>la planche telle quelle, ou ce qu'il faut changer : un nom de métier, un métier qui manque, la recherche dans la liste, le bandeau dans Mon entreprise</td>
+<td>lui</td>
+</tr>
+<tr>
+<td>le code, sur son accord : une colonne neuve sur les entreprises, vide pour les comptes d'aujourd'hui ; la liste dans <code>src/lib/</code> ; le bandeau partagé par la création du compte et Mon entreprise ; la ligne réservée aux trois métiers du jardin, ou à qui n'a rien choisi. Puis une seule batterie pour les trois lots (le devis accepté, la porte, le métier)</td>
+<td>la session, sur son « oui »</td>
+</tr>
+</tbody></table></div>
+</main>
+</body>
+</html>
