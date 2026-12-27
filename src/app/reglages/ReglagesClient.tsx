@@ -178,11 +178,7 @@ export default function ReglagesClient({
           dernier={retraits.dernier}
           nombre={retraits.nombre}
           onAnnuler={retraits.annuler}
-          // `mx-0!`, et non `!mx-0` : en Tailwind 4 le modificateur s'écrit en
-          // SUFFIXE. Écrite à la mode de la version 3, la classe ne faisait rien
-          // — le tiroir gardait les 26 px de marge du composant et se décalait de
-          // la liste qu'il commente.
-          className="mt-3 mx-0!"
+          className="mt-3"
         />
       </div>
 

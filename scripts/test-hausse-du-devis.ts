@@ -14,10 +14,10 @@ import {
   prixAugmente,
   prixDeLaLigneReprise,
   lignesAMettreAJour,
-  memeValeur,
   ligneApresSaReponse,
   partsAMettreAJour,
 } from "../src/lib/hausse-du-devis";
+import { memeValeur } from "../src/lib/euros";
 
 let echecs = 0;
 function essai(nom: string, fn: () => void) {

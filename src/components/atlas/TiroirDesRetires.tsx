@@ -20,6 +20,10 @@ import type { CompteARebours, Retrait } from "./useRetraits";
  * pointant toujours la même ligne rendrait la première quand on retire la
  * deuxième : l'annulation supprimerait. Le tiroir reçoit donc le retrait lui-
  * même, identifiant compris, et son libellé accessible le nomme.
+ *
+ * **Sa marge est celle de l'écran qui le pose** (`className`) : 26 px sur un
+ * écran pleine largeur, aucune sous une liste qui a déjà la sienne. Il en
+ * imposait une, que neuf écrans écrasaient d'un `!` (27 décembre 2026).
  */
 export default function TiroirDesRetires({
   dernier,
@@ -60,7 +64,7 @@ export default function TiroirDesRetires({
   return (
     <div
       ref={nœud}
-      className={`atlas-tiroir mx-[26px] ${className ?? ""}`}
+      className={`atlas-tiroir ${className ?? ""}`}
       data-ouvert={ouvert ? "oui" : "non"}
       style={{ borderTopColor: ouvert ? colors.line : "transparent", position: "relative" }}
       // Le retrait s'annonce à qui ne regarde pas l'écran. « polite » et non

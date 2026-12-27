@@ -287,7 +287,7 @@ export default function UneIdee({ idees }: { idees: IdeeAffichee[] }) {
       )}
 
       <TiroirDesRetires
-        className="mt-4"
+        className="mx-[26px] mt-4"
         dernier={envois.dernier}
         nombre={envois.nombre}
         onAnnuler={annuler}

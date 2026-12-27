@@ -71,7 +71,7 @@ import PastilleAjout from "@/components/atlas/PastilleAjout";
 import { useEcrituresALaSuite } from "@/components/atlas/useEcrituresALaSuite";
 import DicterDansLeDevis from "./DicterDansLeDevis";
 import RepriseDuDevis from "./RepriseDuDevis";
-import { memeValeur } from "@/lib/hausse-du-devis";
+import { memeValeur } from "@/lib/euros";
 import LigneAcompte from "./LigneAcompte";
 import ChampChiffre from "@/components/atlas/ChampChiffre";
 import CroixRetirer from "@/components/atlas/CroixRetirer";
@@ -2183,7 +2183,7 @@ export default function DevisCompletClient(props: Props) {
           dernier={retraits.dernier}
           nombre={retraits.nombre}
           onAnnuler={retraits.annuler}
-          className="mt-4 !mx-0"
+          className="mt-4"
         />
       </section>
 

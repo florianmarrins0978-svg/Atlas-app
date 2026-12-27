@@ -187,6 +187,17 @@ export async function ajouterDevisRecu(
  */
 export async function retirerDevisRecu(ctx: Ctx, id: string): Promise<boolean> {
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
+    // **Un retrait à la fois par société.** Deux devis de la même chaîne
+    // retirés ensemble (deux appareils, une écriture lente) lisaient chacun la
+    // chaîne d'avant l'autre, et le prix d'un devis retiré revenait : 2 chaînes
+    // sur 8, mesuré le 27 décembre 2026 (`test-devis-retire-emporte-ses-prix-db.ts`).
+    // Le second attend ici le premier, puis relit la chaîne qu'il a écrite.
+    await tx
+      .select({ id: societesAchat.id })
+      .from(societesAchat)
+      .innerJoin(devisRecus, eq(devisRecus.societeId, societesAchat.id))
+      .where(eq(devisRecus.id, id))
+      .for("update", { of: societesAchat });
     const maintenant = new Date();
     const [devis] = await tx
       .update(devisRecus)

@@ -163,7 +163,7 @@ export default function IdeesRecues({ idees }: { idees: IdeeRecueAffichee[] }) {
       </div>
 
       <TiroirDesRetires
-        className="mt-4"
+        className="mx-[26px] mt-4"
         dernier={rangements.dernier}
         nombre={rangements.nombre}
         onAnnuler={annuler}

@@ -876,6 +876,13 @@ function Fiche({
   const tousRecus = facture ? societe.factures : societe.devis.filter((d) => !retraitsDevis.estRetire(d.id));
   const recus = dateesAMontrer(tousRecus, { saisie, periode });
   const demandes = dateesAMontrer(societe.demandes, { saisie, periode });
+  // **Un tiroir ne quitte pas l'écran avec son onglet** (27 décembre 2026) : un
+  // devis retiré, puis « Prix » touché pour voir ses prix partir, et « Annuler »
+  // disparaissait alors que le retrait courait encore. Chaque tiroir se pose
+  // sous sa liste, et en bas de la fiche sur les autres onglets.
+  const tiroirDesPrix = <TiroirDesRetires dernier={retraits.dernier} nombre={retraits.nombre} onAnnuler={retraits.annuler} className="mt-3" />;
+  const tiroirDesDevis = <TiroirDesRetires dernier={retraitsDevis.dernier} nombre={retraitsDevis.nombre} onAnnuler={retraitsDevis.annuler} className="mt-3" />;
+  const listeDesDevis = partie === "devis" || facture;
 
   return (
     <>
@@ -1067,14 +1074,7 @@ function Fiche({
                 />
               </div>
             )}
-            <TiroirDesRetires
-              dernier={retraits.dernier}
-              nombre={retraits.nombre}
-              onAnnuler={retraits.annuler}
-              // `mx-0!` : le tiroir porte la marge des écrans pleine largeur ;
-              // dans la feuille, il s'aligne sur la liste qu'il commente.
-              className="mt-3 mx-0!"
-            />
+            {tiroirDesPrix}
             <div className="mt-3.5 grid grid-cols-[minmax(0,1fr)_96px_92px] gap-2">
               <input
                 value={article.nom}
@@ -1127,7 +1127,7 @@ function Fiche({
           </>
         )}
 
-        {(partie === "devis" || facture) && (
+        {listeDesDevis && (
           <>
             {champ(appareil, "image/jpeg,image/png", "environment")}
             {champ(fichiers, "application/pdf,image/jpeg,image/png,.csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")}
@@ -1254,7 +1254,7 @@ function Fiche({
                               : `Reçue le ${d.recuLe}${d.totalTtc ? `, ${enEuros(d.totalTtc)} TTC` : ""}`
                             : `Reçu le ${d.recuLe}, ${d.nature === "photo" ? "Photo" : d.fichierNom ?? "PDF"}`}
                         </small>
-                        {!facture && retraitsDevis.refuses[d.id] && (
+                        {retraitsDevis.refuses[d.id] && (
                           <small role="alert" className="mt-1 block text-[13.5px] font-semibold leading-[1.35]" style={{ color: colors.alert }}>
                             {retraitsDevis.refuses[d.id]}
                           </small>
@@ -1314,15 +1314,7 @@ function Fiche({
                 />
               </div>
             )}
-            {!facture && (
-              <TiroirDesRetires
-                dernier={retraitsDevis.dernier}
-                nombre={retraitsDevis.nombre}
-                onAnnuler={retraitsDevis.annuler}
-                // `mx-0!` : aligné sur la liste qu'il commente, comme celui des prix.
-                className="mt-3 mx-0!"
-              />
-            )}
+            {tiroirDesDevis}
           </>
         )}
 
@@ -1360,6 +1352,9 @@ function Fiche({
               />
             </div>
           ))}
+
+        {partie !== "prix" && tiroirDesPrix}
+        {!listeDesDevis && tiroirDesDevis}
 
         {refus && (
           <p className="mx-[2px] mt-3 text-[14px] font-semibold leading-[1.4]" style={{ color: colors.alert }} data-atlas="refus-fiche">

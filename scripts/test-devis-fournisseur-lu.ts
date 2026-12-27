@@ -277,7 +277,7 @@ test("rien à proposer se dit : la lecture manquée, la ligne sans prix hors tax
     "fournisseur"
   );
   assert.ok(etiquette, "l'étiquette n'a pas été relue");
-  assert.deepEqual(prixAProposer({ ok: true, devis: etiquette }), { propose: false, pourquoi: "Une ligne laissée de côté : sans nom ou sans prix hors taxes." });
+  assert.deepEqual(prixAProposer({ ok: true, devis: etiquette }), { propose: false, pourquoi: "1 ligne laissée de côté : sans nom ou sans prix hors taxes." });
   assert.deepEqual(prixAProposer({ ok: true, devis: { ...etiquette, ecartees: 3 } }), { propose: false, pourquoi: "3 lignes laissées de côté : sans nom ou sans prix hors taxes." });
   assert.deepEqual(prixAProposer({ ok: true, devis: { ...etiquette, ecartees: 0 } }), { propose: false, pourquoi: "Cause n’y a trouvé aucun article." });
   const credit = "Cause IA est en pause : le crédit OpenAI de Cause est épuisé.";
@@ -305,7 +305,7 @@ test("les lignes laissées de côté se disent avec toutes leurs causes, le doub
   assert.equal(tableur.lignes.length, 1);
   assert.equal(tableur.ecartees, 3);
   assert.equal(ecarteesEnMots(tableur.ecartees, tableur.lignes.length), "3 lignes laissées de côté : sans nom, sans prix hors taxes ou en double.");
-  assert.equal(ecarteesEnMots(1, 0), "Une ligne laissée de côté : sans nom ou sans prix hors taxes.");
+  assert.equal(ecarteesEnMots(1, 0), "1 ligne laissée de côté : sans nom ou sans prix hors taxes.");
 });
 
 console.log(`\n${passed} test(s) réussi(s), ${failed} échoué(s).`);

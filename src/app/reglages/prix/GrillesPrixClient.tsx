@@ -164,7 +164,7 @@ export default function GrillesPrixClient({ initiales, grilles }: { initiales: C
           onAnnuler={retraits.annuler}
           situation={dernier.phrase}
           compteARebours={retraits.compteARebours}
-          className="mt-3 mx-0!"
+          className="mt-3"
         />
       </div>
     ) : null;

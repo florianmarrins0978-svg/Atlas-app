@@ -333,7 +333,6 @@ export default function InformationsClient({
           dernier={retraits.dernier}
           nombre={retraits.nombre}
           onAnnuler={retraits.annuler}
-          className="!mx-0"
         />
       </form>
     </>

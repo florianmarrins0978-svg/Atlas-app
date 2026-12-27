@@ -2,7 +2,7 @@ import Decimal from "decimal.js";
 import { auMetreLineaire, lireAdresseMail, lireTelephone, UNITES_ACHAT, type RubriqueAchat } from "./prix-achat";
 import { normaliserPourRecherche } from "./recherche-client";
 import { typeDuDocument } from "./vehicules";
-import { montantLu, type LectureTableau } from "./import-tarifs";
+import { lignesLaisseesDeCote, montantLu, type LectureTableau } from "./import-tarifs";
 import { jourNumerique } from "./jour";
 import { enCapitale } from "./capitale";
 
@@ -82,7 +82,7 @@ export function prixAProposer(lecture: LectureDuDevis): { propose: true; devis: 
  */
 export function ecarteesEnMots(ecartees: number, prises: number): string | null {
   if (ecartees === 0) return null;
-  const lignes = ecartees === 1 ? "Une ligne laissée de côté" : `${ecartees} lignes laissées de côté`;
+  const lignes = lignesLaisseesDeCote(ecartees);
   return prises === 0 ? `${lignes} : sans nom ou sans prix hors taxes.` : `${lignes} : sans nom, sans prix hors taxes ou en double.`;
 }
 

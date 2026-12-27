@@ -4,7 +4,7 @@ import { filtrerClientsParNom, normaliserPourRecherche } from "./recherche-clien
 import { rangerParNom } from "./bandes-clients";
 import { tarifsCorrespondants, tarifsLesPlusPrecis } from "./tarifs-correspondants";
 import { tarifAvecSonHomme } from "./main-oeuvre-dictee";
-import { enEuros } from "./euros";
+import { enEuros, memeValeur } from "./euros";
 import { nombreDicte } from "./prestation-structuree";
 
 /**
@@ -488,11 +488,11 @@ export function prixDUneLigneDictee(
 
 /**
  * Le prix barré d'une ligne qui en remplace une autre : l'ancien montant, sauf
- * s'il n'a pas changé. Posé au remplacement (`remplacerPrixAchat`), recalculé
+ * s'il n'a pas changé (`memeValeur` : « 18.9 » et « 18.90 » sont le même prix). Posé au remplacement (`remplacerPrixAchat`), recalculé
  * quand l'ancien part avec son devis (`prixAvantApresRetrait`).
  */
 export function prixBarre(avant: string, maintenant: string): string | null {
-  return avant === maintenant ? null : avant;
+  return memeValeur(avant, maintenant) ? null : avant;
 }
 
 /** Un prix d'achat vu dans la chaîne des remplacements : retiré ou non, ce qu'il a remplacé, et si son devis est retiré. */

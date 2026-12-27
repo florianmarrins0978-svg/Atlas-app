@@ -298,20 +298,20 @@ async function main() {
     // Le geste de tous les retraits : la ligne part, « Annuler » la rend, et
     // rien n'est écrit tant que le tiroir est ouvert (`useRetraits`).
     const captureId = await idDuRecu(pool, societeId, `Capture ${M}`);
-    const retiree = async () => (await pool.query(`SELECT deleted_at IS NOT NULL AS r FROM devis_recus WHERE id = $1`, [captureId])).rows[0].r as boolean;
+    const retireEnBase = async (id: string) => (await pool.query(`SELECT deleted_at IS NOT NULL AS r FROM devis_recus WHERE id = $1`, [id])).rows[0].r as boolean;
     await photo.locator('[data-atlas="retirer-le-devis"]').click();
     await photo.waitFor({ state: "detached" });
     await page.getByRole("button", { name: `Annuler le retrait du devis « Capture ${M} »` }).click();
     await photo.waitFor();
-    assert.equal(await retiree(), false, "« Annuler » n'a pas rendu le devis : il est retiré en base.");
+    assert.equal(await retireEnBase(captureId), false, "« Annuler » n'a pas rendu le devis : il est retiré en base.");
     // L'écriture part à la fermeture du tiroir : on attend sa réponse, pas un délai.
     const ecriture = page.waitForResponse((r) => r.request().method() === "POST" && "next-action" in r.request().headers(), { timeout: 15_000 });
     await photo.locator('[data-atlas="retirer-le-devis"]').click();
     await photo.waitFor({ state: "detached" });
-    assert.equal(await retiree(), false, "Le devis est retiré en base avant que le tiroir se ferme : « Annuler » mentirait.");
+    assert.equal(await retireEnBase(captureId), false, "Le devis est retiré en base avant que le tiroir se ferme : « Annuler » mentirait.");
     await page.waitForFunction(() => !document.querySelector('[aria-label^="Annuler le retrait du devis"]'), null, { timeout: 15_000 });
     await ecriture;
-    assert.equal(await retiree(), true, "Le tiroir fermé, le devis n'est pas retiré en base.");
+    assert.equal(await retireEnBase(captureId), true, "Le tiroir fermé, le devis n'est pas retiré en base.");
     await page.reload({ waitUntil: "networkidle" });
     await pdf.waitFor();
     assert.equal(await photo.count(), 0, "Le devis retiré revient au rechargement.");
@@ -324,6 +324,20 @@ async function main() {
     // il emporte ses deux prix, et les leurs reviennent.
     const complement = await idDuRecu(pool, societeId, `Devis complément ${M}`);
     const reviseLigne = page.locator('[data-atlas="devis-recu"]', { hasText: `Devis révisé ${M}` });
+    const prixDuRevise = page.locator('[data-atlas="prix-achat"]', { hasText: `Devis révisé ${M}` });
+    // « Annuler » ne quitte pas l'écran avec son onglet : retiré, puis « Prix »
+    // touché pour voir ses prix partir, le devis se rend depuis là.
+    await reviseLigne.locator('[data-atlas="retirer-le-devis"]').click();
+    await reviseLigne.waitFor({ state: "detached" });
+    await page.locator('[data-atlas="partie-prix"]').click();
+    await page.locator('[data-atlas="article-nom"]').waitFor();
+    assert.equal(await prixDuRevise.count(), 0, "Les prix du devis qu'on retire se voient sous « Prix ».");
+    await page.getByRole("button", { name: `Annuler le retrait du devis « Devis révisé ${M} »` }).click();
+    await prixDuRevise.first().waitFor();
+    assert.equal(await retireEnBase(revise), false, "« Annuler » touché sous « Prix » n'a pas rendu le devis.");
+    assert.ok(resume(await prixActifs(pool, societeId)).includes(`Engrais organique ${M}|sac|19.90|18.90`), "« Annuler » a laissé partir les prix du devis.");
+    await page.locator('[data-atlas="partie-devis"]').click();
+    await reviseLigne.waitFor();
     // La réponse attendue est celle du retrait de CE devis, son identifiant dans
     // le corps : changer d'onglet poste aussi.
     const ecritureRevise = page.waitForResponse(
@@ -361,12 +375,12 @@ async function main() {
     assert.equal(apresRetrait.find((p) => p.nom.startsWith("Gazon"))?.devis_recu_id, devis1);
     await engrais.filter({ hasText: `Devis complément ${M}` }).waitFor({ timeout: 15_000 });
     assert.match(espaces(await engrais.innerText()), /18,90 €\s+par sac/, "L'engrais du complément n'est pas revenu à l'écran.");
-    assert.equal(await page.locator('[data-atlas="prix-achat"]', { hasText: `Devis révisé ${M}` }).count(), 0, "Un prix du devis retiré se voit encore.");
+    assert.equal(await prixDuRevise.count(), 0, "Un prix du devis retiré se voit encore.");
     const journal = (await page.evaluate("window.__lignesDuRetire")) as number[];
     assert.deepEqual(journal.filter((n) => n > 0), [], `Une ligne du devis retiré a reparu entre l'écriture et la page redemandée : ${JSON.stringify(journal)}`);
     await page.locator('[data-atlas="partie-devis"]').click();
     await pdf.waitFor();
-    console.log("  ✓ un devis retiré emporte ses prix, et ceux qu'il avait remplacés reviennent");
+    console.log("  ✓ un devis retiré emporte ses prix, et ceux qu'il avait remplacés reviennent ; « Annuler » le rend depuis « Prix »");
 
     // ── 8. Un refus d'une partie ne s'affiche pas sous une autre ───────────
     await page.locator('[data-atlas="partie-prix"]').click();
@@ -395,6 +409,19 @@ async function main() {
     await page.locator('[data-atlas="prix-achat"]', { hasText: `Arrosoir ${M}` }).waitFor();
     assert.ok(resume(await prixActifs(pool, societeId)).includes(`Arrosoir ${M}|pièce|8.90|`));
     console.log("  ✓ un prix tapé à zéro est refusé, « 8,90 € » s'ajoute au centime");
+
+    // « Annuler » d'un prix ne quitte pas l'écran avec son onglet non plus : il
+    // se pose en bas de la fiche sous « Devis » (27 décembre 2026).
+    const arrosoir = page.locator('[data-atlas="prix-achat"]', { hasText: `Arrosoir ${M}` });
+    await page.getByRole("button", { name: `Retirer le prix « Arrosoir ${M} »` }).click();
+    await arrosoir.waitFor({ state: "detached" });
+    await page.locator('[data-atlas="partie-devis"]').click();
+    await page.locator('[data-atlas="nom-devis"]').waitFor();
+    await page.getByRole("button", { name: `Annuler le retrait du prix « Arrosoir ${M} »` }).click();
+    await page.locator('[data-atlas="partie-prix"]').click();
+    await arrosoir.waitFor();
+    assert.ok(resume(await prixActifs(pool, societeId)).includes(`Arrosoir ${M}|pièce|8.90|`), "« Annuler » touché sous « Devis » a laissé partir le prix.");
+    console.log("  ✓ « Annuler » d'un prix retiré se touche depuis « Devis »");
 
     // ── 10. Un devis déposé depuis la liste, sans fournisseur choisi ───────
     await page.goto(`${BASE}/reglages/fournisseurs`, { waitUntil: "networkidle" });

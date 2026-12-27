@@ -12,6 +12,7 @@
 | Scanner les étiquettes en pépinière | **Dessiné, rien de codé.** Le prix d'une étiquette : **A**, ton choix du 27 décembre (« Je choisis la A ») : tu tapes le tien, le prix public reste en note | `appli/soignee/prix-du-fournisseur.html` |
 | Le scan et « Importer un fichier » (photo, photothèque, PDF) là où l'on ajoute un prix | **Dessiné, rien de codé.** Sous « Ajouter ce prix » | même planche |
 | Toucher une ligne pour changer son prix, retirer plusieurs lignes, augmenter tous les prix de 5, 10, 15 % ou d'un pourcentage tapé | **Dessiné, rien de codé.** La hausse reprend la feuille du pourcentage du devis (`FeuilleDuTaux`) | même planche |
+| Vérifier qu'il n'y a ni doublon ni rustine, tout corriger à la racine, des essais en base réelle sur plusieurs situations (27 décembre) | **Fait.** Six défauts dans le code, corrigés à la racine : deux devis retirés au même instant faisaient revenir le prix d'un devis retiré ; « Annuler » disparaissait quand on changeait d'onglet ; l'écran décidait encore deux fois qu'une facture n'a pas de tiroir ; la marge du tiroir, écrasée d'un `!` sur neuf écrans ; deux règles en double (comparer deux prix, compter les lignes laissées de côté). Une suite neuve en base réelle joue douze situations, sous le rôle de l'appli | `src/server/repositories/fournisseurs-partenaires.ts` (`retirerDevisRecu`), `src/app/reglages/fournisseurs/FournisseursPartenaires.tsx`, `src/components/atlas/TiroirDesRetires.tsx`, `scripts/test-devis-retire-emporte-ses-prix-db.ts` |
 
 ## Ce qui se passait
 
@@ -29,6 +30,11 @@ Ta capture montre l'étiquette couchée. Agrandie, elle porte « PV Public TTC �
 - À l'écran, pendant « Annuler », les prix du devis se masquent avec lui (`prixEncoreLa`), et un document déposé dans ces six secondes ne les rapproche plus.
 - Le tiroir des retraits garde une ligne écrite masquée jusqu'à ce que la page redemandée soit peinte (`useRetraits`, `ecrits`). Avant, elle reparaissait entre la réponse de l'écriture et ce retour : 48 ms en local pour les deux prix du devis retiré, davantage sur ton téléphone. Le défaut valait pour les dix-sept écrans qui retirent.
 - Le tiroir des retraits contracte « de » : « Annuler le retrait du devis », plus « de le devis » ; et la remise du devis est féminine (`deLibelle`).
+- Le 27 décembre, sur ta demande de tout vérifier :
+  - **un retrait de devis à la fois par société** : `retirerDevisRecu` verrouille la ligne de la société avant de lire la chaîne des prix. Deux devis de la même chaîne retirés ensemble lisaient chacun la chaîne d'avant l'autre, et le prix d'un devis retiré revenait en vigueur ;
+  - **les deux tiroirs de la fiche ne dépendent plus de l'onglet** : chacun se pose sous sa liste, et en bas de la fiche sur les autres onglets ;
+  - **le tiroir des retraits n'impose plus de marge** : chaque écran pose la sienne (`className`), au lieu d'écraser celle du tiroir d'un `!` ; la garde des pansements dénonce désormais ce `!` dans une ligne ajoutée ;
+  - **deux règles en double ramenées à une** : `memeValeur` (deux prix écrits sont-ils le même) descend dans `src/lib/euros.ts`, et le prix barré la lit ; `lignesLaisseesDeCote` écrit le compte des lignes laissées de côté pour l'import des tarifs et pour la fiche du fournisseur.
 
 ## Ce que la correction a supprimé
 
@@ -41,18 +47,27 @@ Ta capture montre l'étiquette couchée. Agrandie, elle porte « PV Public TTC �
 - La phrase « comme les prix déjà pris de ce devis » (ici et dans `ARCHITECTURE.md` §773) : ils ne restent plus.
 - Le calcul du prix barré écrit dans `remplacerPrixAchat` : il vit dans `prixBarre`, lu aussi au retrait.
 - « pas mesuré » au sujet du rafraîchissement dans `ARCHITECTURE.md` (§ du tiroir) : mesuré et corrigé.
+- Le 27 décembre :
+  - la marge `mx-[26px]` imposée par `TiroirDesRetires`, et les dix `!` qui l'écrasaient (neuf écrans de `main`, plus le second tiroir de ce lot), avec leurs commentaires, dont celui de `ReglagesClient.tsx` qui disait à tort que `!mx-0` ne fait rien ;
+  - les deux derniers `!facture &&` de la fiche (le tiroir des devis, le refus d'un retrait) ;
+  - la seconde écriture du compte (« Une ligne laissée de côté ») et le pluriel écrit à la main dans `ImportTarifs.tsx` ;
+  - `memeValeur` dans `src/lib/hausse-du-devis.ts` (déplacée, pas copiée) et la comparaison en chaîne du prix barré ;
+  - dans `test-fournisseurs-devis-e2e.ts`, la seconde requête « ce devis est-il retiré ? », écrite deux fois.
 
 ## Ce qui a été fait autrement, ou refusé, et pourquoi
 
 | Quoi | Pourquoi |
 |---|---|
-| Le prix TTC de l'étiquette n'est pas pris pour ton prix d'achat | Un prix inventé est interdit (`CLAUDE.md` §4). La planche te propose deux façons de le compter (A ou B) : à toi de choisir |
+| Le prix TTC de l'étiquette n'est pas pris pour ton prix d'achat | Un prix inventé est interdit (`CLAUDE.md` §4). La planche proposait deux façons de le compter ; tu as choisi A le 27 décembre : tu tapes le tien |
 | Une facture reçue ne se retire pas | Ses totaux ont pu entrer dans Ma TVA et au dossier de ta comptable : un retrait la laisserait sans pièce |
 | Le fichier d'un devis retiré reste au stockage | Comme un véhicule retiré : ta sauvegarde emporte aussi les lignes retirées et leur fichier |
 | « Retirer » codé sans planche | C'est le geste de tous les retraits de l'appli, à la même place que le « Retirer » d'une ligne de prix, avec le même tiroir. Rien de neuf à dessiner. Si tu le veux ailleurs, dis-le |
 | Un remplacement d'avant ce lot ne rend rien au retrait de son devis | Il n'a laissé aucune trace de la ligne remplacée. La retrouver par le nom ou la date pourrait rendre le mauvais prix : `.claude/rules/migrations.md`, « jamais une valeur plausible ». Le geste « Annuler » protège pendant six secondes ; après, le prix se retape |
 | La planche ne change pas pour les prix d'un devis retiré | Rien ne change à l'écran sauf ce qui disparaît : les prix partent avec la ligne du devis. La planche ne montre aucun prix lu sur ces deux photos, elle n'a donc rien à montrer qui part |
 | La raison du fournisseur d'IA affichée telle quelle | C'est la phrase prévue pour l'écran dans toute l'appli : 17 lignes de 9 services la rendent ainsi (`grep -rn "raison: r.erreur.message" src`) |
+| Le verrou est posé dans `retirerDevisRecu`, pas dans `remplacerPrixAchat` | Un remplacement retire l'ancien prix sous condition qu'il soit encore en vigueur : si un retrait l'a pris d'abord, le remplacement échoue et la ligne se compte refusée ; s'il passe d'abord, le retrait relit la chaîne après lui. Seuls deux retraits se gênaient |
+| « 1 ligne laissée de côté », pas « Une ligne » | La phrase de l'import des tarifs, déjà sur `main`, est gardée ; celle de la fiche, neuve dans ce lot, s'y range |
+| Les tiroirs de la fiche descendent en bas sur les autres onglets, au lieu de rester sous leur liste | Leur liste n'est pas montée sur un autre onglet ; le bas de la fiche est la place que le tiroir prend déjà sous une liste courte |
 
 ## La demande
 
@@ -67,6 +82,10 @@ Le 27 décembre 2026 :
 > les devis supprimés n'enlèvent pas les lignes de prix ajoutées. ?
 
 > Je choisis la A
+
+> Vérifie qu'il n'y a pas de doublon pas de rustine tout soit corriger à la racine
+> Je veux des teste en base réel pour vérifier avec plusieurs situation que tout fonctionne et rien n'ai passer ailleurs
+> Corrige à chaque problème et revérifie que ça fonctionne
 
 ## Les inventaires
 
@@ -85,6 +104,19 @@ Le 27 décembre 2026 :
 | fichiers qui montent le tiroir des retraits | `git grep -l 'useRetraits(' -- src` | 18 (le crochet compris), 18 appels |
 | suites navigateur qui jouent le tiroir | `grep -lE "Annuler le retrait\|aria-label\^=\"Annuler" scripts/*e2e*.ts`, plus celles dont le nom dit retrait, supprimer, retirer, glisser | 13 |
 | gestes de la planche joués | `node scripts/planche-figee/parcourir.mjs appli/soignee/prix-du-fournisseur.html …` | 26 gestes, 0 sans réponse |
+| `!important` Tailwind dans un `className`, sur `main` puis ici | la commande sous ce tableau, sur `origin/main` puis sur la branche | 9 sur `main`, tous sur le tiroir des retraits ; 0 ici |
+| tiroirs des retraits posés | `git grep -n '<TiroirDesRetires' origin/main -- src \| wc -l` | 18 |
+| appelants de `memeValeur` | `git grep -n "memeValeur(" -- src` | 6 lignes : sa définition, `prixBarre`, `DevisCompletClient.tsx` (2), `lignes-prix.ts` (2) |
+| lecteurs du compte des lignes laissées de côté | `git grep -n "lignesLaisseesDeCote(" -- src`, `git grep -n "ecarteesEnMots(" -- src` | 2 (`ImportTarifs.tsx`, `ecarteesEnMots`) ; `ecarteesEnMots`, 3 lecteurs (la fiche, le plan d'arrosage, `prixAProposer`) |
+| appelants de `retirerDevisRecu` dans `src` | `git grep -n "retirerDevisRecu(" -- src` | 1, `retirerDevisRecuAction` |
+| effacements pour de bon d'une société, d'un devis, d'un prix ou d'une entreprise | `git grep -nE 'delete\((societesAchat\|entreprises\|prixAchat\|devisRecus)\)' -- src` | 0 : seule la cascade de la base efface |
+| suites hors navigateur du lot | `grep -lE "memeValeur\|prixBarre\|lignesLaisseesDeCote\|ecarteesEnMots\|prixAProposer\|retirerDevisRecu\|accepterLignesDuDevisAction\|laissée\|prixAncien\|remplaceId\|remplace_id" scripts/test-*.ts`, hors `-e2e`, plus les suites des tarifs, du prix d'achat au devis, des liens, de la suite sans banque et les gardes | 47 |
+
+Le compte des `!important` (le motif « important Tailwind » de `scripts/test-pas-de-pansement.ts`) :
+
+```bash
+git grep -nE 'className=[^\n]*?(["'"'"'` ]![a-z][a-z0-9-]*-|[a-z][a-z0-9-]*-[^ "'"'"'`]*!["'"'"'` ])' origin/main -- src
+```
 
 ## Ce que chaque modification peut casser ailleurs
 
@@ -101,6 +133,11 @@ Le 27 décembre 2026 :
 | `useRetraits` garde l'écrit masqué jusqu'à la page redemandée | `git grep -l "<TiroirDesRetires" -- src` : 18 tiroirs, tous nourris par le crochet (`TiroirDuBas.tsx:194` le reçoit de son parent) | `git grep -l 'useRetraits(' -- src` : 18 fichiers, le crochet compris | `test-fournisseurs-devis-e2e.ts` étape 7 ter : aucune ligne ne reparaît, rouge à `[0,2,0]` sur l'ancien crochet ; 26 suites navigateur des retraits (corriger-la-facture, glisser-ligne-facture, glisser-supprimer, glisser-une-ligne, ia-03, informations, le-client-s-est-trompe, prix, retirer-sans-casser-le-lien, retrait-differe, retrait-ne-revient-pas, supprimer-du-planning, catalogue-mes-mots, fiche-entretien, photos, marche-arriere, et celles que ces motifs prennent) : 26/26, 136 contrôles |
 | `prixEncoreLa` et la lecture pendant « Annuler » (`connus`) | `grep -n "societe\.prix\b" FournisseursPartenaires.tsx` : 1, la source de `restants` | `/reglages/fournisseurs` | `npm run test:e2e -- --seulement "assistant-joint-le-devis,fournisseurs-devis,marche-arriere,prix-negatif-partout,sans-banque-la-suite"` (les 5 qui ouvrent la fiche d’un fournisseur) : 5/5 |
 | La planche | les classes absentes de la feuille de l'appli : 2 (`bottom-4`, `h-[74px]`), passées en style | `appli/essais.html` : 1 lien | `node scripts/planche-figee/parcourir.mjs` : 26 gestes, 0 sans réponse, aucune erreur ; un contrôle des effets (changer, augmenter, retirer, annuler, étiquette B, puis retirer un devis, l'annuler, retirer les deux, six secondes) : 13/13, rouge à 3 échecs sur la planche d'avant la correction. Le téléphone du fournisseur d'essai est fictif (01 23 45 67 89) : la page est publique |
+| Le verrou de la société dans `retirerDevisRecu` | `git grep -n '\.for("update"' -- src` : 45 lignes, celui-ci compris, même écriture ; un retrait de prix seul (`retirerPrixAchat`) ne lit aucune chaîne, il n'en a pas besoin | `git grep -n "retirerDevisRecu(" -- src` : 1, l'action | `npx tsx scripts/test-devis-retire-emporte-ses-prix-db.ts` sous `atlas_app` : 12/12, trois fois ; sans le verrou, rouge quatre fois sur quatre (5, 7, 9 et 5 chaînes fautives sur 16) ; `test-fournisseurs-partenaires-rls.ts` 19/19 |
+| Les deux tiroirs de la fiche hors des onglets, et les deux `!facture &&` retirés | `git grep -n '!facture &&' -- src/app/reglages/fournisseurs` : 0 | `/reglages/fournisseurs` seul | `test-fournisseurs-devis-e2e.ts` : « Annuler » d'un devis touché sous « Prix », et d'un prix touché sous « Devis » ; rouge sur l'ancien écran (« Annuler le retrait du devis » introuvable), rouge quand seul le tiroir des prix reste lié à son onglet (« Annuler le retrait du prix » introuvable), vert corrigé. Écran regardé sur le jeu de démo : le tiroir est en bas de « Prix », « Annuler » rend le devis |
+| La marge du tiroir posée par chaque écran | la commande sous les inventaires : 9 `!` sur `main`, 0 ici ; `scripts/test-pas-de-pansement.ts` les dénonce désormais (7 marqueurs), rouge sur une ligne neuve `className="mb-3 !mx-[26px]"` | `git grep -n '<TiroirDesRetires' origin/main -- src` : 18 | marges calculées avant et après pour les 18 tiroirs : 0 écart ; mesurées dans le navigateur sur 6 écrans, identiques (`/`, `/paysage/fiche`, prix, informations et devis du chantier, `/planning`) ; les 6 autres ne montent leur tiroir qu'après un geste, couverts par le seul calcul ; 50 suites navigateur des écrans touchés : 50/50 |
+| `memeValeur` descendue dans `euros.ts`, lue par `prixBarre` | `git grep -nE "export function meme" -- src/lib` : 11, une seule sur les prix | `git grep -n "memeValeur(" -- src` : 6 lignes | `npx tsx scripts/test-hausse-du-devis.ts` (vert), `test-reprise-du-devis-db.ts` (12/12), `test-prix-achat.ts` (26/26) |
+| `lignesLaisseesDeCote` | `git grep -n "laissée" -- src/app/reglages/ImportTarifs.tsx src/lib/devis-fournisseur-lu.ts` : la phrase n'est plus écrite qu'une fois | `ImportTarifs.tsx`, `ecarteesEnMots` (fiche, plan d'arrosage) | `test-import-tarifs.ts`, `test-import-tarifs-db.ts` (7/7), `test-devis-fournisseur-lu.ts` (22/22), suite navigateur `import-tarifs` (verte) ; la planche recomposée : une ligne change (« 1 ligne laissée de côté ») |
 
 ## La revue indépendante
 
@@ -138,7 +175,7 @@ Le skill `revue-des-oublis` sur le diff des prix d'un devis retiré : 12 trouvai
 | `origin/main:src/app/reglages/fournisseurs/actions.ts:483` | 7. les remplacements faits sur ta base avant ce lot n'ont pas de trace : leur devis retiré ne rend rien | écarté, dit plus haut : l'ancien est daté par l'horloge de Node (`fournisseurs-partenaires.ts:296`, `new Date()`), le nouveau par celle de la base (`schema.ts:5052`, `defaultNow()`) ; rien ne les apparie sûrement, et deviner est interdit (`.claude/rules/migrations.md`) ; « Annuler » protège |
 | `fournisseurs-partenaires.ts:293` | 8. le prix barré d'un prix plus récent gardait le montant du devis retiré | corrigé : `prixAvantApresRetrait` ; `npx tsx scripts/test-fournisseurs-partenaires-rls.ts` rouge (18/19) sans le recalcul, vert (19/19) avec |
 | `FournisseursPartenaires.tsx:1195` | 9. un document déposé pendant « Annuler » rapprochait encore les prix masqués | corrigé : la lecture reçoit `restants` (`FournisseursPartenaires.tsx:1194`) |
-| `grep -o 'Lu sur [^<"]*' appli/soignee/prix-du-fournisseur.html` | 10. la planche disait ce qu'elle ne montre pas | corrigé : la planche reste telle que publiée (`git diff origin/main -- appli/soignee/prix-du-fournisseur.html` vide) |
+| `grep -o 'Lu sur [^<"]*' appli/soignee/prix-du-fournisseur.html` | 10. la planche disait ce qu'elle ne montre pas | corrigé : la planche reste telle que publiée ; le 27 au soir, une seule ligne y change, la phrase commune « 1 ligne laissée de côté » (`git diff origin/main -- appli/soignee/prix-du-fournisseur.html`) |
 | `FournisseursPartenaires.tsx:874` | 11. la règle « un prix part avec son devis » écrite dans l'écran | corrigé : `prixEncoreLa`, `src/lib/prix-achat.ts`, jouée par `npx tsx scripts/test-prix-achat.ts` (26/26) |
 | `git diff --name-only origin/main...HEAD \| wc -l` | 12. le nombre de fichiers du lot ne se retrouvait pas | corrigé : `git diff --name-only origin/main...HEAD \| wc -l` rend 35 après la fusion de `main` |
 
@@ -153,8 +190,11 @@ Le skill `revue-des-oublis` sur le diff des prix d'un devis retiré : 12 trouvai
 | `npx tsx scripts/test-migration-0262-base-habitee.ts`, `test-liens-dans-l-entreprise-db.ts` | 5/5, vert |
 | `test-grand-ticket-db`, `test-sans-banque-la-suite-db` (49/49), `test-ecritures-declarees`, `test-appel-fournisseurs-ia`, `test-regles-du-patron` (47) | verts |
 | gardes : doublons, pansements, code mort, couches, flèches, nom Cause, chartes, toujours un retour, chiffre dans la case, une seule recherche, `TODO.md`, tirets | verts |
-| `npx tsc --noEmit` | vert |
+| `npx tsc --noEmit` | vert (rejoué après chaque changement du 27 au soir) |
 | 19 suites navigateur : fournisseurs-devis, assistant-joint-le-devis, marche-arriere, prix-negatif-partout, sans-banque-la-suite, le-client-s-est-trompe, glisser-supprimer, retrait-ne-revient-pas, supprimer-du-planning, catalogue-mes-mots, reduction-devis, corriger-la-facture, informations, prix, calcul-prix, carte-vos-prix, case-du-prix, grille-prix, lecons-prix | 19/19, 128 contrôles |
+| Le 27 décembre au soir, `npx tsx scripts/test-devis-retire-emporte-ses-prix-db.ts` (neuve, sous `atlas_app`, par les actions) | 12/12. Les situations : une chaîne de trois prix retirée par le milieu puis par la fin, et dans l'autre ordre ; deux lignes du même devis pour la même pièce ; une facture qui a remplacé un prix du devis (elle ne se retire pas, son prix reste, son prix barré se refait ou disparaît) ; un remplacement d'avant 0262 ; un prix retiré à la main avant son devis ; le même devis retiré deux fois ; seize chaînes retirées au même instant ; une autre entreprise ; la sauvegarde ; une société effacée pour de bon ; et, à la fin, la société témoin et les prix de B relus à l'identique |
+| Les 47 suites hors navigateur du lot (la liste : sa commande dans les inventaires), contre la base montée | 47/47 |
+| 50 suites navigateur des écrans touchés (`npm run test:e2e -- --seulement` sur 45 motifs : fournisseurs, tarifs, catalogue, photos, informations, prix, grille, fiche d'entretien, planning, réglages, idées, vocabulaire, retraits, glisser, reprise, accueil…) | 50/50, 274 contrôles |
 
 ## La batterie
 
@@ -163,6 +203,7 @@ Pas jouée : niveau 3, `npm run verifier:avant-livraison` attend ton « oui ».
 ## La mesure
 
 - trouvé par la revue : 25 (13 le 26, dont 11 corrigées ; 12 le 27, dont 11 corrigées)
+- trouvé par la session, sur ta demande du 27 de tout vérifier : 7 (deux retraits au même instant ; « Annuler » perdu en changeant d'onglet, pour un devis et pour un prix ; les deux derniers `!facture &&` ; la marge du tiroir écrasée d'un `!` ; deux règles en double ; une requête en double dans une suite)
 - trouvé par le patron avant livraison : 1 (les prix d'un devis retiré restaient)
 - trouvé par le patron après livraison : 0
 
@@ -175,3 +216,4 @@ Pas jouée : niveau 3, `npm run verifier:avant-livraison` attend ton « oui ».
 | Le code de la planche (scanner, importer, changer, retirer plusieurs, augmenter) | la session suivante, après ton choix |
 | La batterie, puis `main` | ton « oui », puis ton go |
 | La raison exacte pour ton photinia | ta prochaine photo, une fois le lot sur `main` |
+| Un prix du devis que tu retires à la main, puis le devis : aujourd'hui, le prix d'avant ne revient pas (ton geste sur la ligne compte) ; s'il doit revenir, dis-le | toi |

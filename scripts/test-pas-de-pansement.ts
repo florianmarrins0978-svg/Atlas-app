@@ -86,6 +86,14 @@ const PANSEMENTS: { nom: string; motif: RegExp; pourquoi: string }[] = [
     motif: /!important/,
     pourquoi: "un style qui écrase un style : trois couches, et plus personne ne sait laquelle décide",
   },
+  {
+    // Le même geste en Tailwind, dans les deux écritures (`mx-0!`, `!mx-0`) :
+    // le tiroir des retraits imposait 26 px que dix écrans écrasaient ainsi
+    // (27 décembre 2026). Une classe, pas une négation : un nom à tiret.
+    nom: "important Tailwind",
+    motif: /className=[^\n]*?["'`\s](?:![a-z][\w-]*-[\w[\].\/%#-]+|[a-z][\w-]*-[\w[\].\/%#-]*[\w\]]!)(?=["'`\s])/,
+    pourquoi: "une classe qui en écrase une autre : le composant impose, l'écran contredit, et la marge ne se lit plus nulle part",
+  },
 ];
 
 /** L'aveu qui rend un contournement acceptable, avec sa raison. */
@@ -124,6 +132,7 @@ const ECHANTILLON_SALE = [
   "  /* eslint-disable no-console */",
   "  const devis = reponse as any;",
   "  style={{ color: 'red !important' }}",
+  '  className="mt-3 mx-0!"',
 ].map((ligne) => ({ fichier: "src/exemple.ts", ligne, precedente: "" }));
 
 const surSale = pansementsDe(ECHANTILLON_SALE);
@@ -135,11 +144,18 @@ assert.equal(
     .join(", ")}`
 );
 console.log(`  ok    les ${PANSEMENTS.length} gestes refusés sont reconnus`);
+assert.equal(
+  pansementsDe([{ fichier: "src/exemple.tsx", ligne: '  className="mt-4 !mx-0"', precedente: "" }]).length,
+  1,
+  "l'important Tailwind écrit en préfixe passe"
+);
 
 const ECHANTILLON_PROPRE = [
   "  try { await envoyer(); } catch (erreur) { journaliser(erreur); }",
   "  const devis = relireProposition(reponse);",
   "  if (!montant) return { erreur: \"Le prix manque\" };",
+  '  className={auto && !surLeDevis ? "text-center text-[14.5px]" : "text-[13px]"}',
+  '  className="mx-[26px] mt-4"',
 ].map((ligne) => ({ fichier: "src/exemple.ts", ligne, precedente: "" }));
 assert.equal(
   pansementsDe(ECHANTILLON_PROPRE).length,
