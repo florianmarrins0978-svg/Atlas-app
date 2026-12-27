@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas — La facture d'acompte, pour tous ses clients : la planche (27 décembre 2026)</title>
+<style>
+  :root{
+    --ground:#f5f3ee; --surface:#faf9f5; --raised:#ece9e1;
+    --ink:#1c1c1a; --ink-soft:#4a4a44; --muted:#8a8578;
+    --accent:#2f3b2f; --alert:#b5562a; --line:rgba(28,28,26,0.13);
+    --serif:Georgia,'Times New Roman',serif;
+    --sans:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --ground:#161815; --surface:#1d201c; --raised:#252924;
+      --ink:#eae7df; --ink-soft:#c2bdb1; --muted:#948f83;
+      --accent:#9fbd82; --alert:#e0885a; --line:rgba(234,231,223,0.17);
+    }
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);
+    line-height:1.65;}
+  main{max-width:44rem;margin:0 auto;padding:2.5rem 1.2rem 5rem;}
+  h1,h2,h3,h4{font-family:var(--serif);font-weight:600;line-height:1.2;
+    text-wrap:balance;margin:2rem 0 0.6rem;scroll-margin-top:1rem;}
+  h1{font-size:2rem;margin-top:0;}
+  h2{font-size:1.5rem;padding-top:1.2rem;border-top:1px solid var(--line);}
+  h3{font-size:1.12rem;}
+  h4{font-size:1rem;}
+  p{margin:0 0 0.9rem;}
+  a{color:var(--accent);text-underline-offset:3px;}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px;}
+  ul,ol{margin:0 0 1rem;padding-left:1.3rem;}
+  li{margin-bottom:0.4rem;}
+  li::marker{color:var(--muted);}
+  /* Le sommaire : des cibles larges, confortables au doigt sur téléphone. */
+  ol li a{display:inline-block;padding:0.15rem 0;}
+  blockquote{margin:1rem 0;padding:0.85rem 1.05rem;background:var(--raised);
+    border-left:3px solid var(--accent);border-radius:0 10px 10px 0;color:var(--ink-soft);}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:0.87em;
+    background:var(--raised);padding:0.1rem 0.35rem;border-radius:5px;}
+  hr{border:0;border-top:1px solid var(--line);margin:2rem 0;}
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;
+    background:var(--surface);margin:0 0 1.2rem;}
+  table{border-collapse:collapse;width:100%;font-size:0.92rem;min-width:22rem;}
+  th,td{text-align:left;padding:0.55rem 0.8rem;border-bottom:1px solid var(--line);
+    vertical-align:top;}
+  th{font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;
+    color:var(--muted);white-space:nowrap;}
+  tr:last-child td{border-bottom:none;}
+  .retour{display:inline-block;font-size:0.76rem;color:var(--muted);
+    text-decoration:none;margin:-0.3rem 0 1rem;}
+  .retour:hover{color:var(--accent);text-decoration:underline;}
+</style>
+</head>
+<body>
+<main>
+<h1 id="la-facture-dacompte-pour-tous-ses-clients--la-planche-27-décembre-2026">La facture d'acompte, pour tous ses clients : la planche (27 décembre 2026)</h1>
+<h2 id="la-demande">La demande</h2>
+<p>Sa question, avec la capture de sa facture F2026-000004 en brouillon :</p>
+<blockquote>Ok, donc tu vas prendre le relais. Dis-moi si c'est une bonne idée à partir de là. Donc une fois que tu as terminé, que je clique sur le client à facturer, il faudrait que du coup, quand j'arrive sur cette page-là, je puisse cliquer sur faire une facture d'acompte. Et dans ce cas-là, ça veut dire que je vais par exemple supprimer les lignes que je n'ai pas encore faites sur ma facture pour conserver que celles que j'ai déjà faites et pouvoir envoyer cette facture-là, mais sans que donc je vais l'envoyer en facture acquittée, mais sans que l'appli pense que l'entièreté de la facture, sans que l'appli pense que les lignes que j'ai supprimées sont des travaux que je n'ai pas fait. Étant donné que j'ai cliqué sur facture d'acompte, il faut qu'elle comprenne que les lignes que j'ai supprimées restent à faire. Et du coup, ce décompte de ma facture d'acompte. Maintenant, j'ai une question. Si j'ai un chantier qui dure 4 jours, est-ce qu'à partir du premier jour, il passe dans terminé ou pas? Sinon, est-ce qu'en cliquant sur créer une facture, en rentrant le nom du coup de mon client dont le chantier n'est pas fini, il faudrait que je puisse retomber sur la facture et pouvoir sélectionner facture d'acompte.</blockquote>
+<p>Puis, après la réponse (sa méthode déconseillée, la facture d'acompte qui existe proposée à sa place, une planche d'abord) :</p>
+<blockquote>Ok, bah fais-moi la planche et envoie-moi le lien.</blockquote>
+<p>Le cas de départ, sa première question du jour : un client lui verse 700 € sur 3 000 € et veut une facture d'acompte. Aujourd'hui l'appli la refuse à un particulier (<code>refusDeLaFactureDAcompte</code>, <code>src/lib/facture-d-acompte.ts:42</code> : « Un particulier n'en a pas besoin : la facture des travaux suffit. »), et demande un devis parti pour en tirer la TVA (<code>lireTvaDuDevisQuiFaitFoi</code>, <code>src/server/repositories/devis.ts:623</code>).</p>
+<h2 id="ce-qui-est-livré">Ce qui est livré</h2>
+<p>Rien dans <code>src/</code>.</p>
+<p><strong>La planche</strong> <code>appli/soignee/facture-d-acompte-pour-tous.html</code>, en tête de « L'appli soignée » dans <code>appli/essais.html</code>. Tous ses écrans sont les vrais, figés sur un compte d'essai : une facture née sans devis par <code>creerFactureSansDevis</code> (le chemin de « Créer une facture »), cliente « Mme Claire Durand », particulière, 2 500 € HT, 3 000 € TTC. Tous ses papiers sortent du vrai moteur des PDF.</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Sujet</th>
+<th>Variante</th>
+<th>Ce qu'elle montre</th>
+<th>Ce qui la fonde</th>
+</tr></thead><tbody>
+<tr>
+<td>Sur sa facture</td>
+<td>Aujourd'hui</td>
+<td>« Remplir la facture », « Règlement reçu » : la feuille pose 3 000 €, il corrige à 700 € sur la ligne ; aucune facture d'acompte</td>
+<td>les écrans figés : la page de la facture monte les règlements en lecture seule (<code>fige</code>, <code>src/app/chantiers/[id]/facture/FactureClient.tsx:1320</code>) ; « Règlement reçu » vit dans « Remplir la facture » (<code>fige={false}</code>, <code>ReglementsRecus.tsx:625</code>)</td>
+</tr>
+<tr>
+<td></td>
+<td><strong>A</strong>, son idée</td>
+<td>« Facture d'acompte » sous « Règlements reçus », sur la page même de la facture ; sa feuille : le montant (700,00 sur 3 000,00 €), puis le moyen ; l'acompte est noté, « facture F2026-000002 » sous son nom, le toucher ouvre le papier</td>
+<td>la pastille et la feuille sont des copies de celles de « Règlement reçu » ; le lien est celui qu'une facture d'acompte faite montre déjà (<code>data-atlas="facture-d-acompte-du-reglement"</code>)</td>
+</tr>
+<tr>
+<td></td>
+<td><strong>B</strong></td>
+<td>rien de neuf sur la facture ; dans « Remplir la facture », la feuille de « Règlement reçu » demande le montant et porte « Faire sa facture d'acompte », allumé</td>
+<td>la vraie feuille, deux éléments ajoutés</td>
+</tr>
+<tr>
+<td>Le papier</td>
+<td>Sans devis</td>
+<td>« FACTURE D'ACOMPTE n° F2026-000002 », « Acompte sur les travaux : Haie de photinias », 583,33 € HT, 116,67 € de TVA, 700,00 € TTC</td>
+<td><code>composerFactureDAcomptePdf</code>, sa TVA tirée des lignes de la facture (<code>categoriesDeLaFacture</code>, <code>src/lib/tva-par-taux.ts:39</code>) et partagée par <code>partsDeLAcompte</code> (<code>src/lib/exigibilite-tva.ts:338</code>)</td>
+</tr>
+<tr>
+<td></td>
+<td>Avec un devis</td>
+<td>« Acompte sur le devis n° D-2026-012 », comme aujourd'hui pour un client professionnel</td>
+<td><code>lignesDeLaFactureDAcompte</code>, <code>src/lib/facture-d-acompte.ts:77</code></td>
+</tr>
+<tr>
+<td>À la fin</td>
+<td>La facture des travaux</td>
+<td>toutes ses lignes ; « Acompte, facture F2026-000002 -700,00 € », « Net à payer 2 300,00 € »</td>
+<td><code>composerFacturePdf</code>, le règlement portant sa facture d'acompte</td>
+</tr>
+</tbody></table></div>
+<p>Les scripts qui la refont : <code>appli/scripts/facture-d-acompte-pour-tous/figer.mts</code> (contre une base locale montée et <code>next dev</code>) puis <code>composer.mjs</code>.</p>
+<h2 id="les-inventaires">Les inventaires</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Liste</th>
+<th>Commande</th>
+<th>Nombre</th>
+</tr></thead><tbody>
+<tr>
+<td>fichiers du lot</td>
+<td><code>git diff --name-only origin/main...HEAD</code></td>
+<td>8 : la planche, ses deux scripts, <code>appli/essais.html</code>, <code>TODO.md</code>, <code>CHANGELOG.md</code>, ce document et sa page</td>
+</tr>
+<tr>
+<td>états de la planche</td>
+<td><code>grep -o 'data-planche="[^"]*"' appli/soignee/facture-d-acompte-pour-tous.html | sort -u | wc -l</code></td>
+<td>16</td>
+</tr>
+<tr>
+<td>gestes joués</td>
+<td><code>node scripts/planche-figee/parcourir.mjs …</code> (« La revue indépendante », contrôles)</td>
+<td>36</td>
+</tr>
+<tr>
+<td>boutons grisés sur l'écran figé, rendus au doigt</td>
+<td><code>node -e</code> qui compte les <code>button[disabled]</code> et <code>[aria-disabled="true"]</code> de la planche composée avant la retouche</td>
+<td>4 libellés (SMS, E-mail, WhatsApp, Envoyer la facture), dans 5 états</td>
+</tr>
+<tr>
+<td>ce que le lot de code touchera : la règle et ses appelants</td>
+<td><code>grep -rln "veutSaFactureDAcompte|offreLaFactureDAcompte|refusDeLaFactureDAcompte" src | wc -l</code></td>
+<td>4 : <code>src/lib/facture-d-acompte.ts</code>, <code>src/server/repositories/factures-d-acompte.ts</code>, <code>src/server/repositories/paiements-facture.ts</code>, <code>src/app/planning/AcomptesDuChantier.tsx</code></td>
+</tr>
+<tr>
+<td>le moteur commun des planches touché</td>
+<td><code>git diff --name-only origin/main...HEAD | grep -c planche-figee</code></td>
+<td>0</td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-que-chaque-modification-peut-casser-ailleurs">Ce que chaque modification peut casser ailleurs</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Modification</th>
+<th>Le même défaut ailleurs</th>
+<th>Qui emploie ce qui a été touché</th>
+<th>Ce qui y a été joué</th>
+</tr></thead><tbody>
+<tr>
+<td><code>appli/essais.html</code>, un lien de plus</td>
+<td><code>grep -c "facture-d-acompte-pour-tous.html" appli/essais.html</code> : 1</td>
+<td><code>grep -l "essais.html" scripts/test-*.ts | wc -l</code> : 4 suites</td>
+<td><code>test-assembler-site</code>, <code>test-garde-fusion-main</code>, <code>test-garde-tirets</code>, <code>test-pages-servies-reprise</code> : vertes</td>
+</tr>
+<tr>
+<td><code>TODO.md</code> : une section neuve, et la ligne du chantier qui bascule dans Terminés réécrite avec sa question</td>
+<td><code>grep -n "onglet-chantier.ts:56" TODO.md</code> : 2 renvois, les deux ajoutés ou réécrits ici</td>
+<td><code>grep -rln "TODO.md" scripts/test-*.ts | wc -l</code> : 33 suites</td>
+<td><code>test-todo-sans-titre-menteur</code> : vert ; <code>node scripts/verifier-memoire.mjs</code> : vert une fois ce document écrit ; les 33 par <code>npm run verifier:avant-fusion</code></td>
+</tr>
+<tr>
+<td><code>figer.mts</code>, neuf, que <code>tsc</code> compile (<code>npm run niveau</code> : niveau 2)</td>
+<td><code>ls appli/scripts/*/figer.mts</code> : il reprend le modèle de <code>appli/scripts/facture-d-acompte/figer.mts</code></td>
+<td><code>grep -rln "facture-d-acompte-pour-tous" … | grep -v node_modules</code> : hors de son dossier, seulement <code>TODO.md</code> et <code>appli/essais.html</code> ; aucun code ne l'appelle</td>
+<td><code>npx tsc --noEmit</code> : 0 erreur ; joué contre la base locale montée et <code>next dev</code> : 5 écrans et 3 papiers figés</td>
+</tr>
+<tr>
+<td><code>composer.mjs</code> et la planche, neufs</td>
+<td>les styles en ligne : la feuille de style figée ne porte que les classes que l'appli emploie</td>
+<td>aucun appelant</td>
+<td><code>test-aucun-tiret</code>, <code>test-aucune-fleche</code>, <code>test-nom-cause</code>, <code>test-chartes-lisibles</code>, <code>test-une-seule-recherche</code> (qui lisent <code>appli/</code>) : vertes</td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-qui-a-été-fait-autrement-et-pourquoi">Ce qui a été fait autrement, et pourquoi</h2>
+<ul>
+<li><strong>Sa méthode (retirer les lignes pas faites, envoyer la facture acquittée) n'est pas dessinée.</strong> Un chantier n'a qu'une facture (<code>factures_chantier_uk</code>, <code>src/server/db/schema.ts:3004</code>), et une facture partie ne bouge plus : les lignes retirées ne reviendraient pas, et le reste des travaux n'aurait plus de facture. La facture d'acompte couvre l'argent reçu sans toucher aux lignes, et se déduit à la fin. La planche le montre : « Les lignes ne bougent pas ».</li>
+<li><strong>La TVA d'une facture sans devis se lit sur ses lignes.</strong> Aujourd'hui il faut un devis parti. Sur une facture née de « Créer une facture », il n'y en a pas ; ses lignes portent leurs taux, comme celles d'un devis (<code>categoriesDeLaFacture</code>, déjà employée pour le devis : <code>src/server/repositories/devis.ts:638</code>). Le papier « Sans devis » est tiré ainsi.</li>
+<li><strong>Le montant se tape avant le moyen, en A comme en B.</strong> Aujourd'hui la feuille pose tout ce qui reste à recevoir (3 000 €) et il corrige après : une facture d'acompte ne peut pas partir sur un montant à corriger. Dans la planche, la case montre 700,00 pour l'exemple.</li>
+<li><strong>Le chantier de quatre jours n'est pas dessiné.</strong> Il bascule dans Terminés dès le lendemain de son premier jour : <code>rangement</code> ne lit que la date planifiée (<code>src/lib/onglet-chantier.ts:56</code>), pas ses demi-journées réservées. C'est une règle à corriger, pas un écran à choisir : écrite dans <code>TODO.md</code>, à faire dans le lot de code.</li>
+<li><strong>« Créer une facture » crée un chantier neuf</strong>, sans devis (<code>creerFactureSansDevisAction</code>). La planche part de cette facture-là : c'est son chemin. Retrouver un chantier déjà ouvert du même client, au lieu d'en créer un second, n'est pas dessiné (voir « Ce qui reste ouvert »).</li>
+<li><strong>Sur l'écran figé, l'envoi est grisé</strong> : la fiche d'essai n'a ni e-mail ni téléphone. Grisé, il ne répondrait pas au doigt ; dans la planche, il dit pourquoi.</li>
+</ul>
+<h2 id="ce-que-je-recommande">Ce que je recommande</h2>
+<p><strong>A</strong>. Il est sur la page de la facture quand il en a besoin ; un geste, le montant, le moyen. B la cache deux écrans plus loin et, interrupteur allumé, ferait une facture d'acompte pour chaque règlement reçu avant la fin, même quand personne n'en veut. Ce que A coûte : une deuxième porte vers le même enregistrement (un règlement reçu), servie par les mêmes fonctions (<code>poserReglementRecu</code>, <code>faireLaFactureDAcompte</code>), donc aucun code en double. Confiance : moyenne, c'est une affaire de geste ; elle changerait s'il note d'habitude ses règlements depuis « Remplir la facture ».</p>
+<h2 id="la-revue-indépendante">La revue indépendante</h2>
+<p>Le skill <code>revue-des-oublis</code>, un agent en lecture seule qui ne voyait pas la conversation, sur <code>origin/main...HEAD</code>. Ses trouvailles et ce que la session en a fait sont ci-dessous.</p>
+<p>&lt;!-- REVUE --&gt;</p>
+<h2 id="la-mesure">La mesure</h2>
+<p>&lt;!-- MESURE --&gt;</p>
+<h2 id="les-contrôles">Les contrôles</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Contrôle</th>
+<th>Résultat</th>
+</tr></thead><tbody>
+<tr>
+<td><code>node scripts/planche-figee/parcourir.mjs</code>, 36 gestes à 390 px</td>
+<td>0 état inattendu, 0 geste sans mot ni réponse, 0 erreur ; saboté une fois (un état faux attendu), il rougit : 1 « ATTENDU »</td>
+</tr>
+<tr>
+<td>Regardé à l'écran</td>
+<td>les trois variantes, la feuille de A et celle de B, A et B faites, le papier ouvert, la facture des travaux ; la date d'un règlement s'affiche au format du navigateur d'essai (anglais) : sur son téléphone, au sien</td>
+</tr>
+<tr>
+<td>Les totaux des papiers, relus par <code>pdftotext</code></td>
+<td>facture d'acompte : 583,33 € HT, 700,00 € TTC ; facture des travaux : « Acompte, facture F2026-000002 -700,00 € », « Net à payer 2 300,00 € »</td>
+</tr>
+<tr>
+<td><code>npx tsc --noEmit</code></td>
+<td>0 erreur</td>
+</tr>
+<tr>
+<td><code>test-aucun-tiret</code>, <code>test-garde-tirets</code>, <code>test-nom-cause</code>, <code>test-aucune-fleche</code>, <code>test-assembler-site</code>, <code>test-pages-servies-reprise</code>, <code>test-todo-sans-titre-menteur</code>, <code>test-pas-de-pansement</code>, <code>test-pas-de-doublon</code>, <code>test-pas-de-code-mort</code>, <code>test-une-seule-recherche</code>, <code>test-chartes-lisibles</code>, <code>test-garde-fusion-main</code></td>
+<td>13 vertes</td>
+</tr>
+<tr>
+<td><code>npm run verifier:avant-fusion</code> (le niveau 2)</td>
+<td>&lt;!-- AVANT-FUSION --&gt;</td>
+</tr>
+<tr>
+<td>Batterie, suites base</td>
+<td><strong>pas jouées</strong> : aucune ligne de <code>src/</code> ne change</td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-qui-reste-ouvert-et-qui-le-tranche">Ce qui reste ouvert, et qui le tranche</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Point</th>
+<th>Qui</th>
+</tr></thead><tbody>
+<tr>
+<td>A ou B</td>
+<td>lui</td>
+</tr>
+<tr>
+<td>Le lot de code, une fois choisi : la facture d'acompte pour un particulier, sa TVA lue sur les lignes de la facture sans devis, le montant tapé dans la feuille, et le chantier de plusieurs jours rangé par son dernier jour réservé</td>
+<td>nous, dans un seul lot (<code>TODO.md</code>)</td>
+</tr>
+<tr>
+<td>« Créer une facture » au nom d'un client dont un chantier est ouvert : proposer ce chantier au lieu d'en créer un second ?</td>
+<td>lui ; une planche d'abord s'il le veut</td>
+</tr>
+<tr>
+<td>La facture d'acompte d'un particulier : la loi ne l'exige pas (CGI art. 289, I-1-c ne vise que les clients assujettis), elle est permise ; son papier porte les mêmes mentions que celui d'un professionnel</td>
+<td>rien à trancher ; à confirmer par sa comptable s'il le souhaite</td>
+</tr>
+</tbody></table></div>
+</main>
+</body>
+</html>
