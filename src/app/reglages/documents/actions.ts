@@ -574,7 +574,7 @@ export async function reprendreAllurePhotoAction(
       reserve: string | null;
       /** Où la page montre le logo, à découper sur le téléphone ; `null` : aucun. */
       logo: CadreDeLaPage | null;
-      /** Où la page le reprend en fond, ou `null`. */
+      /** Où la page reprend le logo en fond, à prendre avec lui, ou `null`. */
       fondDeLaPage: CadreDeLaPage | null;
     } & AlluresMontrees)
   | { ok: false; raison: string }
@@ -602,7 +602,10 @@ export async function reprendreAllurePhotoAction(
     const { repris, reserve, changement } = await reprendreAllureLue(ctx, document, lu.allure);
     const etat = await repondre(changement);
     if (!etat.ok) return etat;
-    return { ...etat, repris, reserve, logo: lu.allure.logo, fondDeLaPage: lu.allure.fondDeLaPage };
+    // Une page sans fond s'est déjà dite dans le brouillon : seul un cadre se
+    // prend avec le logo.
+    const fond = lu.allure.fondDeLaPage;
+    return { ...etat, repris, reserve, logo: lu.allure.logo, fondDeLaPage: fond === "aucun" ? null : fond };
   } catch (err) {
     logger.error("Reprise de l'allure depuis une photo impossible", {
       erreur: err instanceof Error ? err.message : String(err),

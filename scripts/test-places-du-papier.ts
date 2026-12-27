@@ -50,7 +50,7 @@ import {
   TEXTES_AU_PLUS,
   aimanterTexte,
   estSousLesLignes,
-  hautDesTextesDuBas,
+  sousLeTotal,
   HAUT_DU_PIED_DE_PAGE,
   type Bloc,
   type Mesure,
@@ -707,11 +707,27 @@ cas("sous les lignes, il reste au-dessus du numéro de page, et sous le milieu d
   assert.ok(enorme.t >= HAUTEUR_PAGE / 2 - 1e-6 && enorme.t + 6 * enorme.taille <= HAUT_DU_PIED_DE_PAGE + 1e-6, "trop haut, il rapetisse");
 });
 
-cas("le corps s'arrête au-dessus du plus haut texte d'en bas ; ceux d'en haut n'y comptent pas", () => {
-  const b = (t: number) => ({ x: 40, t, w: 100, h: 20 });
-  assert.equal(hautDesTextesDuBas([]), null);
-  assert.equal(hautDesTextesDuBas([b(40)]), null, "un texte d'en-tête ne touche pas le corps");
-  assert.equal(hautDesTextesDuBas([b(40), b(700), b(650)]), 650 - ECART_EN_TETE);
+// Sa réponse du 27 décembre 2026 : « La phrase sous le total mais de toute
+// façon l'utilisateur peux la déplacer et la mettre où il voudra ».
+cas("sous les lignes, ses textes se posent sous le total : plus bas, ils restent ; plus haut, ils descendent ensemble", () => {
+  const b = (t: number, h = 20) => ({ x: 40, t, w: 100, h });
+  assert.deepEqual(sousLeTotal([], 500), { decalage: 0, tiennent: true });
+  assert.deepEqual(sousLeTotal([b(40)], 500), { decalage: 0, tiennent: true }, "un texte d'en-tête ne descend pas");
+  assert.deepEqual(sousLeTotal([b(700)], 500), { decalage: 0, tiennent: true }, "sous le total, il garde sa place");
+  const deux = sousLeTotal([b(40), b(600), b(630)], 650);
+  assert.equal(deux.decalage, 650 + ECART_EN_TETE - 600, "le plus haut se pose sous le total");
+  assert.equal(deux.tiennent, true);
+  // Les deux descendent du même pas : l'un sous l'autre, ils ne se recouvrent pas.
+  const bas = 630 + deux.decalage;
+  assert.ok(bas >= 600 + deux.decalage + 20, "le second passe sur le premier");
+});
+
+cas("sous le total, jamais sur le numéro de page : sans la place, ils ne tiennent pas", () => {
+  const b = (t: number, h = 30) => ({ x: 40, t, w: 100, h });
+  const r = sousLeTotal([b(500)], HAUT_DU_PIED_DE_PAGE - 20);
+  assert.equal(r.tiennent, false);
+  assert.ok(500 + r.decalage + 30 <= HAUT_DU_PIED_DE_PAGE + 1e-6, "il passe sur le numéro de page");
+  assert.equal(sousLeTotal([b(500)], HAUT_DU_PIED_DE_PAGE - 30 - ECART_EN_TETE).tiennent, true, "à la juste place, il tient");
 });
 
 /**

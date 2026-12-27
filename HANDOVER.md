@@ -9,6 +9,9 @@
 - **une phrase que les bornes déplacent se dit** (`deplacee`, `texteDeLaPhoto`) ;
 - **la consigne `phrases` n'a pas été jouée sur un vrai modèle** : `npx tsx scripts/eprouver-phrases-de-la-photo.mts`, sur son espace ;
 - **un glisser de suite navigateur part d'un point dans la fenêtre** : `test-placer-mon-logo-e2e` vise 85 % de la page, et l'écran descendu par les interrupteurs le mettait dehors (le texte ne bougeait pas, `t` 147).
+- **un texte du bas se pose sous le total, sur sa page** (`sousLeTotal`, sa réponse du 27 décembre 2026), c'est-à-dire sous le pied qui le suit : aucune page ne s'arrête au-dessus de lui ; l'écran de placement prend le pied de son aperçu (`PapierAPlacer.basDuPied`) décalé de l'en-tête poussé (`dCorps`), le papier celui du document ;
+- **un glisser qui attend « rien n'a bougé » ne prouve rien** : le cas « plus haut que le total » part d'abord tout en bas, sans quoi il passait sur un écran qui ne range pas le texte (le cas d'avant le laissait déjà sous le total) ;
+- **une photo sans fond éteint le sien, à sa place, dans le brouillon de la lecture** (`avecLeFondDeLaPhoto`), qu'il prenne le logo ou garde le sien ; une réponse muette ne vaut pas « aucun ».
 
 ## TOUTE SA MAIN D'ŒUVRE S'ADDITIONNE, SUR UNE SEULE LIGNE (25 décembre 2026), CODÉ, PAS SUR `main`
 
@@ -207,7 +210,7 @@ Les lots de la comptable (recherche, zip, « Nouveau depuis votre passage », va
 
 - **Les moyens de paiement sont trois valeurs, en base comme à l'écran.** `normaliserConditions` n'écrit pas un texte que `moyenAccepteLu` ne range pas : un geste qui écrit autre chose ne fait RIEN, sans erreur. Une porte nouvelle qui écrit les moyens le dit à l'écran, comme l'assistant (`regler_documents`).
 - **Une valeur libre d'avant reste en base** et s'affiche en pastille de plus (`ConditionsClient.tsx`) ; la toucher la range dans l'un des trois choix.
-- **Ce que la photo retire du bas de page vit dans `lire-allure-devis.ts`** ; les listes viennent d'ailleurs (`VOIES`, `FORMES_DE_SOCIETE`, `TELEPHONE`, `EMAIL`, `citeLaFranchise`). Ne pas y recopier une liste.
+- **Ce que la photo retire de ses phrases vit dans `lire-allure-devis.ts`** (le bas de page ne s'écrit plus depuis une photo, 27 décembre 2026) ; les listes viennent d'ailleurs (`VOIES`, `FORMES_DE_SOCIETE`, `TELEPHONE`, `EMAIL`, `citeLaFranchise`). Ne pas y recopier une liste.
 - **« Clair » n'a qu'une mesure, le contraste des chartes** (`fondClair`) : l'encre des documents, le sens où l'accent se corrige et le papier que la photo ne reprend pas en dépendent. Ne pas réécrire une luminosité pesée à part : c'est elle qui posait l'encre claire sur un vert vif.
 - **La photo ne reprend pas un fond clair** (le papier), et **l'accent se mesure à l'écriture** (`reprendreAllureLue`), contre le fond qui s'imprimera. La lecture rend donc ses réserves en LISTE (`reserves`) ; la phrase de l'écran se compose à l'écriture. Une réserve neuve s'ajoute à la liste, jamais à une phrase.
 - **Le seuil de l'accent se calcule sur les teintes de l'écran** (`CONTRASTE_ACCENT_MINIMAL`). Une teinte proposée plus pâle que le doré le ferait baisser : c'est voulu, l'écran ne peut pas offrir moins lisible que ce que la photo accepte.

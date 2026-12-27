@@ -52,12 +52,12 @@ import {
   estSousLesLignes,
   fondDuDocument,
   fondSurLaPage,
-  hautDesTextesDuBas,
   HAUTEUR_PAGE,
   LARGEUR_PAGE,
   MARGE_PAGE,
   placeDesServices,
   regleDeLEnTete,
+  sousLeTotal,
   teteDuDocument,
   texteDuDocument,
   type Bloc,
@@ -428,12 +428,6 @@ type Contexte = {
    * deux pages ouvre sa seconde par `place`, qui ignore tout de l'annexe.
    */
   genre: GenreDePage;
-  /**
-   * Le plancher de la page en cours : `PLANCHER`, sauf sur la première quand
-   * il a posé un texte sous les lignes (`hautDesTextesDuBas`). Le corps
-   * s'arrête alors au-dessus de lui, et le reste passe à la page suivante.
-   */
-  plancher: number;
 };
 
 /** Une image à sa place sur la page, en points depuis le HAUT, comme l'écran la voit. */
@@ -668,7 +662,6 @@ const HAUTEUR_TITRE_BLOC = 15;
 function pageSuivante(ctx: Contexte): number {
   ctx.page = ctx.pdfDoc.addPage([LARGEUR, HAUTEUR]);
   ctx.numeroPage += 1;
-  ctx.plancher = PLANCHER;
   ctx.trace.pages = ctx.numeroPage;
   poserPapier(ctx);
   poserLeFond(ctx);
@@ -1008,7 +1001,8 @@ export async function mesureDuTexte(style: StyleDuTexte, allure: Allure | null):
 }
 
 /**
- * Pose le texte sur la page 1 : le surligné d'abord (sous les lettres), puis
+ * Pose le texte sur la page courante (la première pour ceux du haut, celle du
+ * total pour ceux du bas) : le surligné d'abord (sous les lettres), puis
  * chaque lettre, puis le souligné.
  *
  * **Chaque lettre se pose dans son propre repère** (`concatTransformationMatrix`),
@@ -1017,14 +1011,14 @@ export async function mesureDuTexte(style: StyleDuTexte, allure: Allure | null):
  * seule matrice approchée qui écrase la lettre dès qu'elle tourne ; ici, la
  * pente s'applique dans le repère déjà tourné, comme à l'écran.
  */
-function poserLeTexte(ctx: Contexte, page: PDFPage, numeroPage: number, t: TexteAPoser) {
+function poserLeTexte(ctx: Contexte, t: TexteAPoser) {
   const r = t.place;
   const u = t.compose.mesure;
   const encre = couleurHexa(r.couleur);
   const surLaFeuille = (points: Point[]) => points.map((p) => surLaPage(r, u, p));
   for (const ligne of t.compose.lignes) {
     if (!ligne.fond) continue;
-    page.drawSvgPath(enChemin(surLaFeuille(ligne.fond), true), {
+    ctx.page.drawSvgPath(enChemin(surLaFeuille(ligne.fond), true), {
       x: 0,
       y: HAUTEUR,
       color: couleurHexa(SURLIGNEUR.hexa),
@@ -1039,8 +1033,8 @@ function poserLeTexte(ctx: Contexte, page: PDFPage, numeroPage: number, t: Texte
       const theta = -((lettre.angle * 180) / Math.PI + r.a) * (Math.PI / 180);
       const cos = Math.cos(theta);
       const sin = Math.sin(theta);
-      page.pushOperators(pushGraphicsState(), concatTransformationMatrix(cos, sin, -sin, cos, o.x, HAUTEUR - o.y));
-      page.drawText(lettre.c, {
+      ctx.page.pushOperators(pushGraphicsState(), concatTransformationMatrix(cos, sin, -sin, cos, o.x, HAUTEUR - o.y));
+      ctx.page.drawText(lettre.c, {
         x: 0,
         y: 0,
         size: r.taille,
@@ -1048,10 +1042,10 @@ function poserLeTexte(ctx: Contexte, page: PDFPage, numeroPage: number, t: Texte
         color: encre,
         ...(r.italique ? { ySkew: PENTE_ITALIQUE } : {}),
       });
-      page.pushOperators(popGraphicsState());
+      ctx.page.pushOperators(popGraphicsState());
     }
     if (ligne.sous) {
-      page.drawSvgPath(enChemin(surLaFeuille(ligne.sous), false), {
+      ctx.page.drawSvgPath(enChemin(surLaFeuille(ligne.sous), false), {
         x: 0,
         y: HAUTEUR,
         borderColor: encre,
@@ -1068,7 +1062,7 @@ function poserLeTexte(ctx: Contexte, page: PDFPage, numeroPage: number, t: Texte
       x: o.x,
       y: HAUTEUR - o.y,
       taille: r.taille,
-      page: numeroPage,
+      page: ctx.numeroPage,
       couleur: enHexa(encre),
       gras: r.gras,
     });
@@ -1534,7 +1528,6 @@ async function composerUneFois(
     sansPapier: options.sansPapier === true,
     fond: null,
     genre: "document",
-    plancher: PLANCHER,
   };
   poserPapier(ctx);
 
@@ -1550,7 +1543,7 @@ async function composerUneFois(
 
   /** Descend de `hauteur`, en changeant de page si le bas est atteint. */
   const place = (hauteur: number): void => {
-    if (y - hauteur < ctx.plancher) {
+    if (y - hauteur < PLANCHER) {
       y = pageSuivante(ctx);
       enHautDePage = true;
     }
@@ -1573,7 +1566,7 @@ async function composerUneFois(
   const espacerSiDemande = (cle: string, hauteur: number): void => {
     const demandes = Math.floor(espaces[cle] ?? 0);
     if (demandes < 1 || enHautDePage || sauts.has(cle)) return;
-    const tiennent = Math.floor((y - hauteur - ctx.plancher) / ESPACE_D_UNE_LIGNE);
+    const tiennent = Math.floor((y - hauteur - PLANCHER) / ESPACE_D_UNE_LIGNE);
     const n = Math.min(demandes, Math.max(0, tiennent));
     if (n < 1) return;
     ctx.trace.espaces.push({ cle, n, page: ctx.numeroPage, haut: y + 11, bas: y - n * ESPACE_D_UNE_LIGNE + 11 });
@@ -1666,9 +1659,8 @@ async function composerUneFois(
   for (const p of poses) poserLogo(ctx, p.image, p);
 
   // ─── Ses textes : au-dessus des logos. En haut, ils poussent l'en-tête ──
-  // comme eux ; sous les lignes, ils arrêtent le corps de cette page
-  // au-dessus d'eux, et se posent à la fin (plus bas). Vides ou éteints,
-  // rien ne s'embarque ni ne bouge.
+  // comme eux ; sous les lignes, ils se posent sous le total, une fois le
+  // pied placé (plus bas). Vides ou éteints, rien ne s'embarque ni ne bouge.
   const textes: TexteAPoser[] = [];
   for (const place of options.places?.textes ?? []) {
     const t = await texteAPoser(ctx, place, policesDescription);
@@ -1676,11 +1668,8 @@ async function composerUneFois(
   }
   const textesDuBas = textes.filter((t) => estSousLesLignes(boite(t.place)));
   const textesDuHaut = textes.filter((t) => !textesDuBas.includes(t));
-  for (const t of textesDuHaut) poserLeTexte(ctx, ctx.page, ctx.numeroPage, t);
+  for (const t of textesDuHaut) poserLeTexte(ctx, t);
   const regle = regleDeLEnTete([...poses.map(boite), ...textesDuHaut.map((t) => boite(t.place))], gauche, droite);
-  const hautDuBas = hautDesTextesDuBas(textesDuBas.map((t) => boite(t.place)));
-  if (hautDuBas !== null) ctx.plancher = Math.max(PLANCHER, HAUTEUR - hautDuBas);
-  const premierePage = ctx.page;
 
   // ─── En-tête : l'entreprise à gauche, les références à droite ───────────
   // Chacun descend de ce que la règle lui donne ; sans logo, rien.
@@ -1958,7 +1947,7 @@ async function composerUneFois(
       y -= HAUTEUR_TITRE_BLOC;
     };
     if (montrerBlocs && bloc.supplement) {
-      if (y - 34 < ctx.plancher) {
+      if (y - 34 < PLANCHER) {
         y = pageSuivante(ctx);
         enHautDePage = true;
         enTeteTableau();
@@ -1997,7 +1986,7 @@ async function composerUneFois(
         titreBloc(true);
       } else {
         espacerSiDemande(cle, hauteurLigne);
-        if (y - hauteurLigne < ctx.plancher && (entiereAilleurs || y - 30 < ctx.plancher)) tableauDeLaPage();
+        if (y - hauteurLigne < PLANCHER && (entiereAilleurs || y - 30 < PLANCHER)) tableauDeLaPage();
       }
       const yDebutLigne = y;
       // Les montants se posent en face du premier mot, sur sa page, et après
@@ -2041,7 +2030,7 @@ async function composerUneFois(
         // quoi ne pas toucher le numéro de page.
         const dessous = i === lignesLibelle.length - 1 ? 30 : 8;
         const plusBas = ligneDePapier.hauteur - 11;
-        if (i > 0 && y - plusBas - dessous < ctx.plancher) {
+        if (i > 0 && y - plusBas - dessous < PLANCHER) {
           if (!suite) poserLesMontants();
           consigner(cle, yDuMorceau, suite);
           tableauDeLaPage();
@@ -2378,9 +2367,11 @@ async function composerUneFois(
   const basDuCadre = yPied - 38 - (signature && options.legendeCadre !== null ? 10 : 0);
   const basDuPied =
     Math.min(yPied - (lignesDuPied.length - 1) * 10, options.cadreSignature ? basDuCadre : Number.POSITIVE_INFINITY) - 3;
-  // Sous le plancher de la page, de l'écart que le pied a toujours eu sur le
-  // corps : au-dessus du numéro de page, ou d'un texte posé sous les lignes.
-  const piedDeborde = basDuPied < ctx.plancher - (PLANCHER - BAS_DU_PIED);
+  // Ses textes sous les lignes descendent sous le total s'il le faut
+  // (`sousLeTotal`) : s'ils n'y tiennent plus au-dessus du numéro de page, le
+  // pied déborde, et la recomposition les emmène avec lui à la page suivante.
+  const sousLePied = sousLeTotal(textesDuBas.map((t) => boite(t.place)), HAUTEUR - basDuPied);
+  const piedDeborde = basDuPied < BAS_DU_PIED || !sousLePied.tiennent;
   ctx.trace.pied = { page: ctx.numeroPage, haut: yPied + (options.cadreSignature ? 26 : 22), bas: basDuPied };
   if (filetSousLeContenu === null) trait(ctx, yPied + 22, 0.7, ctx.teintes.traitClair);
   lignesDuPied.forEach((l, i) =>
@@ -2436,12 +2427,11 @@ async function composerUneFois(
     }
   }
 
-  // ─── Ses textes sous les lignes, sur la première page ───────────────────
+  // ─── Ses textes sous les lignes, sous le total, sur sa page ─────────────
   // Posés une fois le pied placé : le pied se cale sous la dernière ligne
   // écrite de sa page (`ecritSurLaPage`), et un texte du bas posé avant lui
-  // l'aurait attiré tout en bas. Le corps, lui, s'est arrêté au-dessus d'eux
-  // (`ctx.plancher`).
-  for (const t of textesDuBas) poserLeTexte(ctx, premierePage, 1, t);
+  // l'aurait attiré tout en bas.
+  for (const t of textesDuBas) poserLeTexte(ctx, { ...t, place: { ...t.place, t: t.place.t + sousLePied.decalage } });
 
   // ─── L'annexe : ses conditions générales, après le bon pour accord ─────────
   // Toujours une page neuve, même s'il restait de la place : le client signe la

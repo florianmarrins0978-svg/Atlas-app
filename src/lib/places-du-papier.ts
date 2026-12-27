@@ -991,22 +991,35 @@ export function boiteDuTexte(r: PlaceDuTexte, u: Mesure): { x: number; t: number
  * **En haut, il est de l'en-tête ; en bas, il est sous les lignes** (sa demande
  * du 26 décembre 2026 : *« une phrase en vert sous les lignes du devis […] il
  * faut la reprendre aussi »*). Le milieu de sa boîte le dit. En haut, il pousse
- * l'en-tête comme un logo (`regleDeLEnTete`) ; en bas, le corps de la première
- * page s'arrête au-dessus de lui (`hautDesTextesDuBas`), et ce qui ne tient
- * plus passe à la page suivante. Le milieu de la page n'est qu'aux lignes.
+ * l'en-tête comme un logo (`regleDeLEnTete`) ; en bas, il se pose sous le
+ * total (`sousLeTotal`). Le milieu de la page n'est qu'aux lignes.
  */
 export function estSousLesLignes(b: Boite): boolean {
   return b.t + b.h / 2 > HAUTEUR_PAGE / 2;
 }
 
 /**
- * Le haut de ce qui est posé sous les lignes, l'écart de l'en-tête compris :
- * le corps de la première page ne descend pas plus bas. `null` sans rien en
- * bas : le corps va jusqu'au plancher de la page.
+ * SES TEXTES SOUS LES LIGNES SE POSENT SOUS LE TOTAL (sa réponse du
+ * 27 décembre 2026 : *« La phrase sous le total mais de toute façon
+ * l'utilisateur peux la déplacer et la mettre où il voudra »*).
+ *
+ * Ils sont de la page qui porte le total. **Sous le total, c'est sous le
+ * pied qui le suit** (`basDuPied`, en points depuis le haut) : ses modalités,
+ * ses mentions et le cadre de signature viennent après le total, et une
+ * phrase posée entre eux passerait dessus. Plus bas que le pied, ils gardent
+ * la place qu'il leur a donnée ; plus haut, ils descendent ensemble sous lui,
+ * à `ECART_EN_TETE`, sans changer de place entre eux : deux phrases l'une
+ * sous l'autre ne se recouvrent jamais.
+ * Ils ne passent jamais sur le numéro de page (`HAUT_DU_PIED_DE_PAGE`) ;
+ * `tiennent` dit s'ils ont trouvé leur place sous le total, sans quoi le
+ * total les emmène à la page suivante (`document-commun.ts`).
  */
-export function hautDesTextesDuBas(boites: Boite[]): number | null {
+export function sousLeTotal(boites: readonly Boite[], basDuPied: number): { decalage: number; tiennent: boolean } {
   const enBas = boites.filter(estSousLesLignes);
-  return enBas.length ? Math.min(...enBas.map((b) => b.t)) - ECART_EN_TETE : null;
+  if (enBas.length === 0) return { decalage: 0, tiennent: true };
+  const voulu = Math.max(0, basDuPied + ECART_EN_TETE - Math.min(...enBas.map((b) => b.t)));
+  const reste = Math.max(0, HAUT_DU_PIED_DE_PAGE - Math.max(...enBas.map((b) => b.t + b.h)));
+  return { decalage: Math.min(voulu, reste), tiennent: voulu <= reste };
 }
 
 /**

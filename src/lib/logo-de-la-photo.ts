@@ -45,6 +45,13 @@ import {
 /** Un cadre sur la page : gauche, haut, droite, bas, en fractions de sa largeur et de sa hauteur. */
 export type CadreDeLaPage = [number, number, number, number];
 
+/**
+ * Le fond de page qu'une photo montre : son cadre quand il porte le dessin du
+ * logo, « aucun » quand la page n'en a pas, `null` quand on ne sait pas ou
+ * qu'il porte un autre dessin (rien ne le découpe).
+ */
+export type FondDeLaPhoto = CadreDeLaPage | "aucun" | null;
+
 /** Moins d'un demi-centième de page de côté : ce n'est pas un cadre, c'est un point. */
 const COTE_MIN = 0.005;
 
@@ -319,14 +326,32 @@ export function decouperLeLogo(page: ImageRvba, cadre: CadreDeLaPage): LogoDecou
 }
 
 /**
+ * UNE PAGE SANS FOND ÉTEINT LE SIEN (sa planche validée le 27 décembre 2026 :
+ * *« quand la photo n'en a pas, la reprise propose la page sans fond »*, et sa
+ * réponse : *« 2 oui »*). Comme ses phrases, cela entre dans le brouillon que
+ * la lecture écrit, qu'il prenne le logo de la photo ou garde le sien, et
+ * « Valider » le décide. Éteint, son fond garde sa place et son image : il se
+ * rallume sur « Placer mon logo » tel qu'il était. `eteint` dit si un fond
+ * allumé s'est éteint : une page qui n'en avait pas n'a rien perdu.
+ */
+export function avecLeFondDeLaPhoto(
+  places: PlacesDuPapier | null,
+  fond: FondDeLaPhoto
+): { places: PlacesDuPapier | null; eteint: boolean } {
+  if (fond !== "aucun" || !places?.fond?.visible) return { places, eteint: false };
+  return { places: { ...places, fond: { ...places.fond, visible: false } }, eteint: true };
+}
+
+/**
  * Ses places après « Prendre ce logo » : le sien à la place que la photo
  * montre, à sa largeur ; et, si la photo porte ce même dessin en fond de page,
  * le fond à sa place, en filigrane, sur son logo. La hauteur suit toujours
  * l'image (`rapport`), et les bornes sont celles de « Placer mon logo ».
  *
- * **Le fond qu'elle ne montre pas reste le sien** : ce que la photo n'a pas lu
- * ne change pas, la règle des couleurs et des mentions. Ses logos en plus et
- * ses textes restent où il les a mis.
+ * **Sans fond à prendre, la page reste celle qu'il a** : une photo sans fond
+ * l'a déjà éteint à la lecture (`avecLeFondDeLaPhoto`), et un fond qu'on ne
+ * sait pas lire, ou qui porte un autre dessin, ne change rien. Ses logos en
+ * plus et ses textes restent où il les a mis.
  */
 export function placesDeLaPhoto(
   lues: PlacesDuPapier | null,

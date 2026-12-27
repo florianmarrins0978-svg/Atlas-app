@@ -105,7 +105,10 @@ cas("le fond de page se reprend seulement s'il est le dessin du logo", () => {
   // Une autre image en filigrane : on ne la découpe pas, on n'en a pas l'image.
   assert.equal(fond({ present: true, cadre: [150, 300, 850, 700], meme_dessin_que_logo: false }), null, "autre dessin");
   assert.equal(fond({ present: true, cadre: [150, 300, 850, 700], meme_dessin_que_logo: null }), null, "on ne sait pas");
-  assert.equal(fond({ present: false, cadre: [150, 300, 850, 700], meme_dessin_que_logo: true }), null, "pas de fond");
+  // Sa planche validée le 27 décembre 2026 : une page sans fond le dit, pour éteindre le sien.
+  assert.equal(fond({ present: false, cadre: [150, 300, 850, 700], meme_dessin_que_logo: true }), "aucun", "pas de fond");
+  assert.equal(fond({ cadre: [150, 300, 850, 700] }), null, "une réponse muette n'est pas une page sans fond");
+  assert.equal(fond({ present: false }, { etat: "aucun" }), "aucun", "une page sans fond n'a besoin d'aucun logo pour se dire");
   // Pas de logo découpé, pas de dessin à poser en fond.
   assert.equal(fond({ present: true, cadre: [150, 300, 850, 700], meme_dessin_que_logo: true }, { etat: "emplacement" }), null);
 });

@@ -2,6 +2,7 @@ import type { DbOrTx } from "../db/client";
 import { tailleDuLogo, type LogoDocument, type ServicesALaPersonneDocument, type TraceDocument } from "../pdf/document-commun";
 import { ALLURE_PAR_DEFAUT, type Allure } from "@/lib/allure-documents";
 import type { DocumentHabille } from "@/lib/reglages-du-papier";
+import { HAUTEUR_PAGE } from "@/lib/places-du-papier";
 import { reglagesARegler } from "./allures-documents";
 
 /** Le logo des services à la personne, tel que l'écran le peint : l'image et ses pixels. */
@@ -12,6 +13,13 @@ export type PapierAPlacer = {
   enTete: NonNullable<TraceDocument["enTete"]>;
   fond: string;
   services: LogoDesServicesAPoser | null;
+  /**
+   * Le bas du pied qui suit son total sur cette page (modalités, mentions,
+   * signature), en points depuis le haut : ses textes du bas se posent sous
+   * lui (`sousLeTotal`). `null` quand le total tombe sur une autre page :
+   * l'écran ne montre que la première.
+   */
+  basDuPied: number | null;
 };
 
 /** Une image que le PDF ne lit pas ne se pose pas non plus à l'écran : il la saute aussi. */
@@ -73,5 +81,6 @@ export async function composerLePapierAPlacer<H extends { servicesALaPersonne: S
     enTete: trace.enTete,
     fond: (allure ?? ALLURE_PAR_DEFAUT).fond,
     services: await logoAPoser(services?.logo ?? null),
+    basDuPied: trace.pied?.page === 1 ? HAUTEUR_PAGE - trace.pied.bas : null,
   };
 }

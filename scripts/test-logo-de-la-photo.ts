@@ -1,7 +1,16 @@
 import assert from "node:assert/strict";
-import { avecLesTextesDeLaPhoto, cadreDeLaPage, decouperLeLogo, placesDeLaPhoto, texteDeLaPhoto, type CadreDeLaPage } from "../src/lib/logo-de-la-photo";
+import {
+  avecLeFondDeLaPhoto,
+  avecLesTextesDeLaPhoto,
+  cadreDeLaPage,
+  decouperLeLogo,
+  placesDeLaPhoto,
+  texteDeLaPhoto,
+  type CadreDeLaPage,
+} from "../src/lib/logo-de-la-photo";
 import { feuilleARedresser, pageBlanchie, pageRedressee } from "../src/lib/page-photographiee";
 import {
+  fondDuJour,
   HAUT_DU_PIED_DE_PAGE,
   HAUTEUR_PAGE,
   LARGEUR_PAGE,
@@ -394,8 +403,23 @@ test("ses autres logos, son texte, et les pages de son fond restent les siens", 
   assert.deepEqual(placesDeLaPhoto(lues, 1, [0.1, 0.05, 0.3, 0.15], null).textes, lues.textes, "ses textes, sans fond");
   assert.deepEqual(avecFond.fond?.pages, lues.fond!.pages, "les pages où il a voulu son fond");
   const sansFond = placesDeLaPhoto(lues, 1, [0.1, 0.05, 0.3, 0.15], null);
-  assert.deepEqual(sansFond.fond, lues.fond, "la photo ne montre pas de fond : le sien ne change pas");
+  assert.deepEqual(sansFond.fond, lues.fond, "sans fond à prendre, le sien ne change pas");
   assert.deepEqual(sansFond.autres, lues.autres);
+});
+
+// Sa planche validée le 27 décembre 2026, et sa réponse : « 2 oui ».
+test("une page sans fond éteint le sien, qui garde sa place et ses pages pour revenir", () => {
+  const sien = { ...fondDuJour(1, true), x: 120, pages: { document: true, conditions: false, retractation: true } };
+  const lues: PlacesDuPapier = { fond: sien, textes: [{ ...STYLE_DU_TEXTE_DU_JOUR, valeur: "Paysagiste", x: 40, t: 600, a: 0, visible: true }] };
+  const p = avecLeFondDeLaPhoto(lues, "aucun");
+  assert.equal(p.eteint, true);
+  assert.deepEqual(p.places?.fond, { ...sien, visible: false }, "éteint, il garde tout le reste");
+  assert.deepEqual(p.places?.textes, lues.textes);
+  assert.deepEqual(avecLeFondDeLaPhoto(null, "aucun"), { places: null, eteint: false }, "sans fond à lui, rien ne s'invente");
+  const dejaEteint = { ...lues, fond: { ...sien, visible: false } };
+  assert.deepEqual(avecLeFondDeLaPhoto(dejaEteint, "aucun"), { places: dejaEteint, eteint: false }, "déjà éteint, rien n'est perdu");
+  assert.deepEqual(avecLeFondDeLaPhoto(lues, null), { places: lues, eteint: false }, "une réponse muette ne l'éteint pas");
+  assert.deepEqual(avecLeFondDeLaPhoto(lues, [0.2, 0.3, 0.8, 0.7]), { places: lues, eteint: false }, "un fond à prendre se prend avec le logo");
 });
 
 // ── Ses phrases, posées d'après la photo (27 décembre 2026) ────────────────

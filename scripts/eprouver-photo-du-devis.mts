@@ -319,6 +319,27 @@ try {
   verifier(/Votre logo reste\./.test(g), "« Garder le mien » le dit");
   verifier((await reglages()).logo_storage_key === cleF, "et son logo reste le sien");
 
+  // UNE PAGE SANS FOND (sa planche validée le 27 décembre 2026, et sa réponse
+  // « 2 oui ») : la reprise éteint le sien, qui garde sa place pour revenir,
+  // même s'il garde son logo.
+  const fondAvant = (sesPlaces(apresF.doc_places) as { fond?: Record<string, unknown> }).fond;
+  verifier(fondAvant?.visible === true, "avant, son fond est allumé", JSON.stringify(fondAvant));
+  await photographier({}, "page-sans-fond", {}, { ...designes, fond_de_page: { present: false, cadre: null, meme_dessin_que_logo: null } }, devisAuDessin);
+  await proposition.waitFor({ timeout: 60_000 });
+  const sf = (await page.locator('[data-atlas="photo-repris"]').innerText()).replace(/\s+/g, " ").trim();
+  console.log("  l'écran :", sf);
+  verifier(/la page sans fond/.test(sf), "l'écran dit que la page est reprise sans fond");
+  await page.click('[data-atlas="photo-logo-garder"]');
+  await proposition.waitFor({ state: "detached", timeout: 60_000 });
+  const apresSf = await reglages();
+  const fondApres = (sesPlaces(apresSf.doc_places) as { fond?: Record<string, unknown> }).fond;
+  verifier(
+    fondApres?.visible === false && JSON.stringify({ ...fondApres, visible: true }) === JSON.stringify(fondAvant),
+    "son logo gardé, son fond est éteint, à sa place, prêt à revenir",
+    JSON.stringify(fondApres)
+  );
+  verifier(apresSf.logo_storage_key === cleF, "et son logo reste le sien");
+
   // LA PHOTO DE SA FACTURE (sa réponse du 22 décembre 2026) : elle ne règle que
   // la facture, et les mentions du devis restent les siennes.
   const avantH = await reglages();

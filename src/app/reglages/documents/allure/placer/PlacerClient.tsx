@@ -23,7 +23,6 @@ import {
   grandirFond,
   grandirTete,
   grandirTexte,
-  hautDesTextesDuBas,
   HAUT_DU_PIED_DE_PAGE,
   HAUTEUR_PAGE,
   LARGEUR_PAGE,
@@ -36,6 +35,7 @@ import {
   regleDeLEnTete,
   restylerTexte,
   estSousLesLignes,
+  sousLeTotal,
   STYLE_DU_TEXTE_DU_JOUR,
   TEXTES_AU_PLUS,
   texteDuDocument,
@@ -47,6 +47,7 @@ import {
   type GenreDePage,
   type Guides,
   type LogoPose,
+  type Mesure,
   type PlaceDuFond,
   type PlaceDuLogo,
   type PlaceDuTexte,
@@ -129,6 +130,8 @@ type Papier = {
   fond: string;
   /** Le logo des services à la personne que son devis porte : il suit les siens. */
   services: { url: string; largeur: number; hauteur: number } | null;
+  /** Le bas du pied qui suit son total, sur la première page (`PapierAPlacer`), ou `null`. */
+  basDuPied: number | null;
 };
 
 /** La boîte que le doigt prend : celle d'un logo, du texte ou du fond, droite et son angle. */
@@ -172,6 +175,7 @@ async function chargerLePapier(quoi: DocumentHabille): Promise<Papier | { refus:
         enTete: Papier["enTete"];
         fond: string;
         services: { image: string; largeur: number; hauteur: number } | null;
+        basDuPied: number | null;
       };
   // Sans aucun papier, pas de page : un exemple serait un client inventé.
   if ("aucun" in lu) {
@@ -182,7 +186,7 @@ async function chargerLePapier(quoi: DocumentHabille): Promise<Papier | { refus:
           : "Faites d'abord un devis : le logo se place sur le vôtre.",
     };
   }
-  const { pdf, enTete, fond, services } = lu;
+  const { pdf, enTete, fond, services, basDuPied } = lu;
   const octets = Uint8Array.from(atob(pdf), (c) => c.charCodeAt(0));
   const pdfjs = await import("pdfjs-dist/webpack.mjs");
   const document_ = await pdfjs.getDocument({ data: octets }).promise;
@@ -209,6 +213,7 @@ async function chargerLePapier(quoi: DocumentHabille): Promise<Papier | { refus:
     enTete,
     fond,
     services: services && { url: services.image, largeur: services.largeur, hauteur: services.hauteur },
+    basDuPied,
   };
 }
 
@@ -410,9 +415,57 @@ export default function PlacerClient({
   const montres = logos.flatMap((l, rang) => (tailles[cleDe(l)] && poses?.[cleDe(l)] ? [{ ...l, c: cleDe(l), rang }] : []));
   const logosAllumes = montres.filter((l) => poses?.[l.c]?.visible);
   const plusieurs = logos.length > 1;
+  // ── Ce que la page montre ────────────────────────────────────────────────
+  const pret = papier && !("refus" in papier) ? papier : null;
+  const posees = logosAllumes.map((l) => {
+    const p = poses![l.c];
+    return { ...l, posee: { ...p, h: p.w / rapportDe(l.c) } };
+  });
+  // Ses textes, comme sur le papier : écrits, ceux du haut poussent l'en-tête,
+  // ceux d'en bas se posent sous le total ; vide, un texte ne se pose pas.
+  const boitesDuPapier = textes.flatMap((t, i) => {
+    const ecrit = ecrits?.[i];
+    const pose = ecrit && !ecrit.vide ? texteDuDocument(t, ecrit.compose.mesure) : null;
+    return pose ? [boite(pose)] : [];
+  });
+  // Le logo des services suit les siens, et pousse l'en-tête avec eux : la
+  // place et l'ordre de `document-commun.ts`.
+  const services = pret?.services
+    ? placeDesServices(
+        posees.map((l) => boite(l.posee)),
+        taillePourLogo(pret.services.largeur, pret.services.hauteur)
+      )
+    : null;
+  const regle = pret
+    ? regleDeLEnTete(
+        [...posees.map((l) => boite(l.posee)), ...(services ? [services] : []), ...boitesDuPapier.filter((b) => !estSousLesLignes(b))],
+        pret.enTete.gauche,
+        pret.enTete.droite
+      )
+    : null;
+  const coupe = pret ? pret.enTete.trait - 3 : 0;
+  const colonne = pret ? pret.enTete.droite.x0 - 4 : 0;
+  const dCorps = pret && regle ? regle.bas + 8 - pret.enTete.trait : 0;
+  const hautDuCorps = coupe + dCorps;
+  // Le bas du pied qui suit le total, à l'écran, l'en-tête poussé compris :
+  // ses textes du bas se posent sous lui, comme sur le papier. Quand le total tombe sur une autre
+  // page, l'écran n'a pas cette page : ils restent où il les a mis.
+  const basDuPied = pret?.basDuPied == null ? null : pret.basDuPied + dCorps;
+  const decalageDuBas = basDuPied === null ? 0 : sousLeTotal(boitesDuPapier, basDuPied).decalage;
+  /** Un texte posé par le doigt, sous le total s'il est en bas : ce que l'écran montre est ce qu'il garde. */
+  const sousLeTotalDuTexte = (v: PlaceDuTexte, u: Mesure): PlaceDuTexte => {
+    const pose = basDuPied === null ? null : texteDuDocument(v, u);
+    const d = pose && basDuPied !== null ? sousLeTotal([boite(pose)], basDuPied).decalage : 0;
+    return d ? { ...v, t: v.t + d } : v;
+  };
+  /** Un texte où la page le montre : ceux d'en bas descendent ensemble sous le total. */
+  const aLaPage = (v: PlaceDuTexte, u: Mesure): PlaceDuTexte => {
+    const pose = decalageDuBas ? texteDuDocument(v, u) : null;
+    return pose && estSousLesLignes(boite(pose)) ? { ...v, t: v.t + decalageDuBas } : v;
+  };
   const formesDesTextes: (Forme | null)[] = textes.map((t, i) => {
     const ecrit = ecrits?.[i];
-    return t.visible && ecrit ? boiteDuTexte(t, ecrit.compose.mesure) : null;
+    return t.visible && ecrit ? boiteDuTexte(aLaPage(t, ecrit.compose.mesure), ecrit.compose.mesure) : null;
   });
   const textesAllumes = textes.flatMap((_, i) => (formesDesTextes[i] ? [cleDuTexte(i)] : []));
   const fondForme: Forme | null = fond?.visible && rapportFond ? { ...fond, h: fond.w / rapportFond } : null;
@@ -657,21 +710,23 @@ export default function PlacerClient({
   const maniere = (quoi: string): Maniere | null => {
     const i = rangDuTexte(quoi);
     if (i >= 0) {
-      const r0 = textes[i];
+      const sien = textes[i];
       const forme = formesDesTextes[i];
       const ecrit = ecrits?.[i];
-      if (!r0 || !forme || !ecrit) return null;
+      if (!sien || !forme || !ecrit) return null;
       const u = ecrit.compose.mesure;
+      // Le doigt part d'où la page le montre, et ce qu'il pose s'y garde.
+      const r0 = aLaPage(sien, u);
       return {
         forme,
         rapport: u.w / u.h,
         glisser: (dx, dy, seuil) => {
           const a = aimanterTexte(bornerTexte({ ...r0, x: r0.x + dx, t: r0.t + dy }, u), u, seuil);
-          poserTexte(i, bornerTexte(a.place, u));
+          poserTexte(i, sousLeTotalDuTexte(bornerTexte(a.place, u), u));
           return a.guides;
         },
-        grandir: (voulue, pince, angle) => poserTexte(i, grandirTexte({ ...r0, a: angle }, u, voulue, pince)),
-        tourner: (angle) => poserTexte(i, bornerTexte({ ...r0, a: angle }, u)),
+        grandir: (voulue, pince, angle) => poserTexte(i, sousLeTotalDuTexte(grandirTexte({ ...r0, a: angle }, u, voulue, pince), u)),
+        tourner: (angle) => poserTexte(i, sousLeTotalDuTexte(bornerTexte({ ...r0, a: angle }, u), u)),
       };
     }
     if (quoi === FOND) {
@@ -882,40 +937,6 @@ export default function PlacerClient({
     pageRef.current?.scrollIntoView({ behavior: doux ? "smooth" : "auto", block: "start" });
   };
 
-  // ── Ce que la page montre ────────────────────────────────────────────────
-  const pret = papier && !("refus" in papier) ? papier : null;
-  const posees = logosAllumes.map((l) => {
-    const p = poses![l.c];
-    return { ...l, posee: { ...p, h: p.w / rapportDe(l.c) } };
-  });
-  // Ses textes, comme sur le papier : écrits, ceux du haut poussent l'en-tête,
-  // et le corps s'arrête au-dessus de ceux d'en bas ; vide, un texte ne se
-  // pose pas.
-  const boitesDuPapier = textes.flatMap((t, i) => {
-    const ecrit = ecrits?.[i];
-    const pose = ecrit && !ecrit.vide ? texteDuDocument(t, ecrit.compose.mesure) : null;
-    return pose ? [boite(pose)] : [];
-  });
-  const hautDuBas = hautDesTextesDuBas(boitesDuPapier);
-  // Le logo des services suit les siens, et pousse l'en-tête avec eux : la
-  // place et l'ordre de `document-commun.ts`.
-  const services = pret?.services
-    ? placeDesServices(
-        posees.map((l) => boite(l.posee)),
-        taillePourLogo(pret.services.largeur, pret.services.hauteur)
-      )
-    : null;
-  const regle = pret
-    ? regleDeLEnTete(
-        [...posees.map((l) => boite(l.posee)), ...(services ? [services] : []), ...boitesDuPapier.filter((b) => !estSousLesLignes(b))],
-        pret.enTete.gauche,
-        pret.enTete.droite
-      )
-    : null;
-  const coupe = pret ? pret.enTete.trait - 3 : 0;
-  const colonne = pret ? pret.enTete.droite.x0 - 4 : 0;
-  const dCorps = pret && regle ? regle.bas + 8 - pret.enTete.trait : 0;
-  const hautDuCorps = coupe + dCorps;
   const formeDuChoisi =
     rangChoisi >= 0 ? (formesDesTextes[rangChoisi] ?? null) : choisi === FOND ? fondForme : (posees.find((l) => l.c === choisi)?.posee ?? null);
   const coin = formeDuChoisi && k && !arquerActif ? coinVisible(formeDuChoisi, 10 / k) : null;
@@ -1024,11 +1045,11 @@ export default function PlacerClient({
                 Next n'a pas à réécrire, et son logo derrière sa session. */}
             <img alt="" src={pret.gauche.url} draggable={false} className="pointer-events-none max-w-none" style={aLEchelle(0, regle.dG, colonne, coupe, k)} />
             <img alt="" src={pret.droite.url} draggable={false} className="pointer-events-none max-w-none" style={aLEchelle(colonne, regle.dD, LARGEUR_PAGE - colonne, coupe, k)} />
-            {/* Au-delà du numéro de page, ou d'un texte posé sous les lignes, le
-                corps passerait sur la page suivante. */}
+            {/* Au-delà du numéro de page, le corps passerait sur la page suivante. */}
             <div
+              data-atlas="placer-corps"
               className="pointer-events-none overflow-hidden"
-              style={aLEchelle(0, hautDuCorps, LARGEUR_PAGE, Math.max(0, Math.min(HAUT_DU_PIED_DE_PAGE - 6, hautDuBas ?? Infinity) - hautDuCorps), k)}
+              style={aLEchelle(0, hautDuCorps, LARGEUR_PAGE, Math.max(0, HAUT_DU_PIED_DE_PAGE - 6 - hautDuCorps), k)}
             >
               <img alt="" src={pret.corps.url} draggable={false} className="block max-w-none" style={{ width: LARGEUR_PAGE * k, height: (HAUT_DU_PIED_DE_PAGE - coupe) * k }} />
             </div>

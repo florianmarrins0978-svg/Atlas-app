@@ -27,7 +27,16 @@ import { creerChantier } from "../src/server/repositories/chantiers";
 import { ajouterLignePrix } from "../src/server/repositories/lignes-prix";
 import { envoyerDevis, getOuCreerDevisBrouillon } from "../src/server/repositories/devis";
 import { terminerChantier } from "../src/server/repositories/factures";
-import { commeAujourdhui, HAUT_DU_PIED_DE_PAGE, HAUTEUR_PAGE, MARGE_PAGE, opaciteDuCurseur, type PlacesDuPapier } from "../src/lib/places-du-papier";
+import {
+  commeAujourdhui,
+  ECART_EN_TETE,
+  HAUT_DU_PIED_DE_PAGE,
+  HAUTEUR_PAGE,
+  LARGEUR_PAGE,
+  MARGE_PAGE,
+  opaciteDuCurseur,
+  type PlacesDuPapier,
+} from "../src/lib/places-du-papier";
 
 const CAPTURES = process.env.CAPTURES_E2E ?? "/tmp/captures-atlas";
 const BASE = ADRESSE;
@@ -540,6 +549,58 @@ async function main() {
     await page.click('[data-atlas="logo-placer"]');
     await page.waitForURL(`${BASE}/reglages/documents/allure/placer`, { timeout: 30_000 });
     await attendreLaPage(page);
+  });
+
+  // Sa réponse du 27 décembre 2026 : « La phrase sous le total mais de toute
+  // façon l'utilisateur peux la déplacer et la mettre où il voudra ».
+  await cas("posé sous les lignes plus haut que le total, il se range sous lui, à l'écran et en base", async () => {
+    const lu0 = await page.evaluate(async () => {
+      const r = await fetch("/api/reglages/papier-a-placer?document=devis", { credentials: "same-origin", cache: "no-store" });
+      return (await r.json()) as { basDuPied: number | null; enTete: { trait: number } };
+    });
+    assert.ok(lu0.basDuPied !== null, "l'aperçu ne dit pas où finit son total");
+    // Revenu sur l'écran, le doigt déplace le logo : il prend son second texte.
+    await page.click('[data-atlas="placer-choisir-texte"]');
+    await page.click('[data-atlas="placer-texte-choisir-2"]');
+    // Le bas de la page au bas de la fenêtre : le texte, posé tout en bas, et
+    // le milieu de la page sont tous deux sous le doigt.
+    await page.locator('[data-atlas="placer-page"]').evaluate((n) => n.scrollIntoView({ block: "end" }));
+    const papier = await page.locator('[data-atlas="placer-page"]').boundingBox();
+    const corps = await page.locator('[data-atlas="placer-corps"]').boundingBox();
+    assert.ok(papier && corps, "la page ou son corps ne se mesure pas");
+    // Son total tel que l'écran le montre : le corps descend sous l'en-tête
+    // que ses logos et son premier texte poussent.
+    const k = papier.width / LARGEUR_PAGE;
+    const totalALEcran = (corps.y - papier.y) / k + (lu0.basDuPied - (lu0.enTete.trait - 3));
+    const voulu = totalALEcran + ECART_EN_TETE;
+    const glisser = async (fraction: number) => {
+      const r = await page.locator('[data-atlas="placer-texte-2"]').boundingBox();
+      assert.ok(r, "le second texte ne se mesure pas");
+      const x = r.x + r.width / 2;
+      const y = r.y + r.height / 2;
+      const vers = papier.y + papier.height * fraction;
+      const haut = page.viewportSize()?.height ?? 0;
+      assert.ok(vers > 0 && vers < haut && y < haut, `le texte (${y}) ou sa destination (${vers}) est hors de la fenêtre (${haut})`);
+      await page.mouse.move(x, y);
+      await page.mouse.down();
+      for (let i = 1; i <= 12; i++) await page.mouse.move(x, y + ((vers - y) * i) / 12);
+      await page.mouse.up();
+    };
+    // D'abord tout en bas, plus bas que la place sous le total : l'essai
+    // part d'ailleurs que de ce qu'il attend.
+    await glisser(0.99);
+    const enBas = await attendreEnBase(placesEnBase, (p) => (p?.textes?.[1]?.t ?? 0) > voulu + 4);
+    assert.ok((enBas?.textes?.[1]?.t ?? 0) > voulu + 4, `tout en bas, il ne descend pas sous sa place : t ${enBas?.textes?.[1]?.t}, voulu ${voulu}`);
+    // Puis juste sous le milieu de la page : au-dessus de son total.
+    assert.ok(0.53 * HAUTEUR_PAGE < totalALEcran, "la destination n'est pas au-dessus du total");
+    await glisser(0.53);
+    const lu = await attendreEnBase(placesEnBase, (p) => Math.abs((p?.textes?.[1]?.t ?? 0) - voulu) < 2);
+    const t = lu?.textes?.[1];
+    assert.ok(t && Math.abs(t.t - voulu) < 2, `le texte n'est pas rangé sous le total : t ${t?.t}, voulu ${voulu}`);
+    assert.ok(t.t < HAUT_DU_PIED_DE_PAGE, `le texte passe sur le numéro de page : t ${t.t}`);
+    const ecran = await page.locator('[data-atlas="placer-texte-2"]').boundingBox();
+    assert.ok(ecran && Math.abs((ecran.y - papier.y) / k - t.t) < 3, `l'écran ne le montre pas où la base le garde (${ecran && (ecran.y - papier.y) / k})`);
+    await page.screenshot({ path: `${CAPTURES}/placer-texte-sous-le-total.png` });
   });
 
   await cas("« En fond de page » allumé : son logo, derrière tout, et la base le porte", async () => {

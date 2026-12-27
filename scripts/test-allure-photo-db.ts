@@ -45,13 +45,14 @@ async function essai(nom: string, fn: () => Promise<void>) {
 type CouleursLues = { fond?: string | null; accent?: string | null };
 // Une couleur absente de l'objet prend celle d'une photo ordinaire ; `null`
 // est une photo où le modèle n'a pas su la lire.
-const reponse = (conditions: Record<string, unknown>, couleurs: CouleursLues = {}, phrases: unknown[] = []) =>
+const reponse = (conditions: Record<string, unknown>, couleurs: CouleursLues = {}, phrases: unknown[] = [], page: Record<string, unknown> = {}) =>
   JSON.stringify({
     fond: "fond" in couleurs ? couleurs.fond : "#FFFFFF",
     accent: "accent" in couleurs ? couleurs.accent : "#2F3B2F",
     police: { empattements: false, nom: null },
     conditions: { validite_jours: 30, acompte_pourcent: null, delai_paiement_jours: null, penalites: null, ...conditions },
     phrases,
+    ...page,
   });
 /** Une phrase lue sous les lignes, en vert, comme celle du devis de son fournisseur. */
 const sousLesLignes = (texte: string) => ({ texte, cadre: [120, 760, 880, 785], couleur: "#2E7D32", police: null, gras: false, italique: false, centree: true });
@@ -74,7 +75,7 @@ async function main() {
   const { pool } = await import("../src/server/db/client");
   const { nettoyerBase, prouverIdentite } = await import("./_test-db");
   const { habiller, relire } = await import("./_allures");
-  const { HAUTEUR_PAGE, STYLE_DU_TEXTE_DU_JOUR, TEXTES_AU_PLUS } = await import("../src/lib/places-du-papier");
+  const { fondDuJour, HAUTEUR_PAGE, STYLE_DU_TEXTE_DU_JOUR, TEXTES_AU_PLUS } = await import("../src/lib/places-du-papier");
 
   // L'un des trois choix (sa décision du 18 septembre 2026), et pas celui que
   // les photos ci-dessous rangent : on voit ainsi ce qui a bougé.
@@ -97,9 +98,10 @@ async function main() {
     conditions: Record<string, unknown>,
     couleurs: CouleursLues = {},
     document: "devis" | "facture" = "devis",
-    phrases: unknown[] = []
+    phrases: unknown[] = [],
+    page: Record<string, unknown> = {}
   ) {
-    reponseDuModele = reponse(conditions, couleurs, phrases);
+    reponseDuModele = reponse(conditions, couleurs, phrases, page);
     const avant = appels;
     const lu = await lireAllureDevis(IMAGE, "image/png");
     assert.equal(appels, avant + 1, "la lecture n'est pas passée par le fournisseur");
@@ -115,6 +117,7 @@ async function main() {
       fond: allure?.fond ?? null,
       accent: allure?.accent ?? null,
       textes: places?.textes ?? [],
+      fondDeLaPage: places?.fond ?? null,
     };
   }
 
@@ -222,6 +225,26 @@ async function main() {
       assert.deepEqual(r.textes.map((t) => t.valeur), siens.map((t) => t.valeur));
       assert.ok(!r.repris.repris.some((x) => /phrase/.test(x)), r.repris.repris.join(", "));
       assert.match(r.repris.reserve ?? "", /2 phrases ne sont pas reprises \(vos textes occupent déjà la page/);
+    });
+
+    // Sa planche validée le 27 décembre 2026 : « quand la photo n'en a pas, la
+    // reprise propose la page sans fond » ; sa réponse : « 2 oui ».
+    await essai("une page sans fond éteint le sien dans le brouillon, sans logo pris, à sa place, et l'écran le dit", async () => {
+      const ctx = await monter();
+      const sien = { ...fondDuJour(2, false), x: 130, pages: { document: true, conditions: true, retractation: false } };
+      await habiller(ctx, { places: { fond: sien } });
+      const r = await photographier(ctx, {}, {}, "devis", [], { fond_de_page: { present: false, cadre: null, meme_dessin_que_logo: null } });
+      assert.deepEqual(r.fondDeLaPage, { ...sien, visible: false }, "son fond n'est pas éteint à sa place");
+      assert.ok(r.repris.repris.includes("la page sans fond"), r.repris.repris.join(", "));
+      const muette = await monter();
+      await habiller(muette, { places: { fond: sien } });
+      const m = await photographier(muette, {}, {}, "devis", []);
+      assert.deepEqual(m.fondDeLaPage, sien, "une photo qui ne dit rien du fond l'a éteint");
+      assert.ok(!m.repris.repris.includes("la page sans fond"), m.repris.repris.join(", "));
+      const eteint = await monter();
+      await habiller(eteint, { places: { fond: { ...sien, visible: false } } });
+      const e = await photographier(eteint, {}, {}, "devis", [], { fond_de_page: { present: false } });
+      assert.ok(!e.repris.repris.includes("la page sans fond"), "un fond déjà éteint n'a rien perdu");
     });
 
     // 17 décembre 2026, le reste du banc (`docs/essais-photo-reprend-le-logo.md`

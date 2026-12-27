@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import { deflateSync } from "node:zlib";
 import { decodePDFRawStream, PDFArray, PDFDict, PDFDocument, PDFName, PDFNumber, PDFRawStream } from "pdf-lib";
 import { composerDevisPdf, type DevisPdfData } from "../src/server/pdf/devis-pdf";
-import { composerFacturePdf, type FacturePdfData } from "../src/server/pdf/facture-pdf";
+import { composerFactureDAcomptePdf, composerFacturePdf, type FacturePdfData } from "../src/server/pdf/facture-pdf";
+import { composerContratPdf, type DonneesContratPdf } from "../src/server/pdf/contrat-pdf";
 import type { TraceDocument } from "../src/server/pdf/document-commun";
 import {
   boite,
@@ -109,6 +110,28 @@ const FACTURE: FacturePdfData = {
   totalTva: "84.00",
   totalTtc: "504.00",
   lignes: [{ libelle: "Taille des haies", quantite: "40", prixUnitaire: "6.00", montant: "240.00" }],
+};
+
+/** Un contrat d'entretien d'essai : il porte ses places comme le devis. */
+const CONTRAT: DonneesContratPdf = {
+  entrepriseNom: "Jardins Démo",
+  entrepriseAdresse: "4 rue des Tilleuls, Angers",
+  entrepriseSiret: "123 456 789 00012",
+  entrepriseTelephone: null,
+  entrepriseEmail: null,
+  entrepriseIban: null,
+  clientNom: "Lambert",
+  clientCivilite: "mme",
+  clientAdresse: "8 allée des Charmes, Angers",
+  clientTelephone: null,
+  adresseChantier: "8 allée des Charmes, Angers",
+  conditionsPaiement: null,
+  prestations: [{ libelle: "Tonte", famille: "Pelouse", mois: [4, 5, 6], foisParMois: 2, prixPassageHt: "45.00" }],
+  periode: { debut: "2027-04-01", dureeMois: 12 },
+  reconduit: true,
+  facturation: "passage",
+  tauxTva: "20.00",
+  dateDuDocument: "2026-11-18",
 };
 
 const placee = (tete: Partial<PlaceDuLogo>): PlacesDuPapier => ({ tete: { ...placeDuJour(400, 100), ...tete } });
@@ -593,30 +616,65 @@ async function main() {
   const hautSurLePdf = (t: number) => HAUTEUR_PAGE - t;
   const T_DU_BAS = 640;
 
-  await cas("un texte sous les lignes : sur la première page seulement, et rien de la page ne passe dessous", async () => {
+  // Sa réponse du 27 décembre 2026 : « La phrase sous le total mais de toute
+  // façon l'utilisateur peux la déplacer et la mettre où il voudra ».
+  await cas("un long document : le texte d'en bas est sur la page du total, sous lui, et la première page garde ses lignes", async () => {
     const sans = await composerFacturePdf(LONGUE, {});
     const { trace } = await composerFacturePdf(LONGUE, { places: { textes: [ecrit({ valeur: PHRASE, t: T_DU_BAS })] } });
     const lignes = trace.textes.filter((t) => t.contenu === PHRASE);
     assert.equal(lignes.length, 1, `la phrase s'écrit ${lignes.length} fois`);
-    assert.equal(lignes[0].page, 1);
-    const plafond = hautSurLePdf(T_DU_BAS);
-    const dessous = trace.textes.filter((t) => t.page === 1 && t.contenu !== PHRASE && !t.contenu.startsWith("Page ") && t.y < plafond + 0.01);
-    assert.deepEqual(dessous.map((t) => `${t.contenu} (y=${t.y})`), [], "une ligne du corps passe sur la phrase");
-    const traits = trace.traits.filter((t) => t.page === 1 && t.y < plafond);
-    assert.deepEqual(traits, [], "un trait du corps passe sur la phrase");
-    assert.ok(trace.pages >= sans.trace.pages, "le corps n'a pas laissé de place à la phrase");
-    // La page d'après garde toute sa hauteur : la phrase n'est que de la première.
-    const page2 = trace.textes.filter((t) => t.page === 2 && !t.contenu.startsWith("Page "));
-    assert.ok(Math.min(...page2.map((t) => t.y)) < plafond, "la page 2 s'arrête aussi au-dessus de la phrase");
+    assert.ok(trace.pied, "pas de pied");
+    assert.equal(lignes[0].page, trace.pied.page, "la phrase n'est pas sur la page du total");
+    assert.ok(trace.pied.page > 1);
+    assert.ok(lignes[0].y < trace.pied.bas, `la phrase (y=${lignes[0].y}) passe au-dessus du bas du total (${trace.pied.bas})`);
+    const page1 = (tr: TraceDocument) => tr.textes.filter((t) => t.page === 1).map((t) => `${t.contenu}@${t.y}`);
+    assert.deepEqual(page1(trace), page1(sans.trace), "la première page a changé");
   });
 
-  await cas("un devis court : le pied reste sous ses lignes, au-dessus du texte d'en bas, et le texte d'en haut ne bouge pas", async () => {
+  await cas("un devis court : plus bas que le total, le texte garde sa place, et ni le pied ni l'en-tête ne bougent", async () => {
     const seul = await composerDevisPdf(DEVIS, { places: { textes: [ecrit({})] } });
     const deux = await composerDevisPdf(DEVIS, { places: { textes: [ecrit({}), ecrit({ valeur: PHRASE, t: T_DU_BAS })] } });
     assert.deepEqual(deux.trace.pied, seul.trace.pied, "le pied a été attiré vers la phrase du bas");
     assert.equal(nomDe(deux.trace)!.y, nomDe(seul.trace)!.y, "le texte du bas a poussé l'en-tête");
     assert.equal(deux.trace.pages, seul.trace.pages);
     assert.ok(deux.trace.pied && deux.trace.pied.bas > hautSurLePdf(T_DU_BAS), "le pied passe sur la phrase");
+    const phrase = deux.trace.textes.find((t) => t.contenu === PHRASE)!;
+    const voulu = await composerDevisPdf(DEVIS, { places: { textes: [ecrit({ valeur: PHRASE, t: T_DU_BAS + 30 })] } });
+    assert.ok(Math.abs(phrase.y - 30 - voulu.trace.textes.find((t) => t.contenu === PHRASE)!.y) < 0.01, "plus bas que le total, elle ne suit pas sa place");
+  });
+
+  await cas("posé plus haut que le total, le texte d'en bas descend sous lui", async () => {
+    const { trace } = await composerDevisPdf(DEVIS, { places: { textes: [ecrit({ valeur: PHRASE, t: HAUTEUR_PAGE / 2 + 5 })] } });
+    const phrase = trace.textes.find((t) => t.contenu === PHRASE);
+    assert.ok(phrase && trace.pied);
+    assert.equal(phrase.page, trace.pied.page);
+    assert.ok(phrase.y < trace.pied.bas, `la phrase (y=${phrase.y}) passe sur le total (bas ${trace.pied.bas})`);
+  });
+
+  await cas("quelle que soit la longueur, le texte d'en bas suit le total sans passer sur le numéro de page", async () => {
+    for (let n = 1; n <= 40; n++) {
+      const donnees: FacturePdfData = { ...FACTURE, lignes: LONGUE.lignes.slice(0, n) };
+      const { trace } = await composerFacturePdf(donnees, { places: { textes: [ecrit({ valeur: PHRASE, t: T_DU_BAS, taille: 20 })] } });
+      const phrase = trace.textes.find((t) => t.contenu === PHRASE);
+      assert.ok(phrase && trace.pied, `${n} lignes : la phrase ou le pied manque`);
+      assert.equal(phrase.page, trace.pied.page, `${n} lignes : la phrase n'est pas sur la page du total`);
+      assert.ok(phrase.y < trace.pied.bas, `${n} lignes : la phrase passe sur le total`);
+      const numero = trace.textes.find((t) => t.page === phrase.page && t.contenu.startsWith("Page "));
+      assert.ok(!numero || phrase.y - 20 * 0.3 > numero.y + 7, `${n} lignes : la phrase (y=${phrase.y}) touche le numéro de page (y=${numero?.y})`);
+    }
+  });
+
+  // Les autres papiers qui portent ses places passent par le même pied.
+  await cas("la facture d'acompte et le contrat d'entretien posent aussi le texte d'en bas sous leur total", async () => {
+    const places = { textes: [ecrit({ valeur: PHRASE, t: HAUTEUR_PAGE / 2 + 5 })] };
+    const acompte = (await composerFactureDAcomptePdf({ ...FACTURE, noteDeLAcompte: "Acompte de 30 % à la commande" }, { places })).trace;
+    const contrat = (await composerContratPdf(CONTRAT, { places })).trace;
+    for (const [nom, trace] of [["la facture d'acompte", acompte], ["le contrat", contrat]] as const) {
+      const phrase = trace.textes.find((t) => t.contenu === PHRASE);
+      assert.ok(phrase && trace.pied, `${nom} : la phrase ou le pied manque`);
+      assert.equal(phrase.page, trace.pied.page, `${nom} : la phrase n'est pas sur la page du total`);
+      assert.ok(phrase.y < trace.pied.bas, `${nom} : la phrase (y=${phrase.y}) passe sur le pied (bas ${trace.pied.bas})`);
+    }
   });
 
   await cas("la feuille de chantier ne porte pas le texte", async () => {

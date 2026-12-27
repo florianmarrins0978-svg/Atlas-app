@@ -58,7 +58,7 @@
 <body>
 <main>
 <h1 id="reprendre-son-devis-lot-1--la-forme-cause-avec-toutes-ses-phrases">Reprendre son devis, lot 1 : la forme Cause, avec toutes ses phrases</h1>
-<p><em>27 décembre 2026, branche <code>claude/pensive-noether-enq6ik</code>. Niveau 3 : la batterie (<code>npm run verifier:avant-livraison</code>) et <code>main</code> attendent son go.</em></p>
+<p><em>27 décembre 2026, branche <code>claude/pensive-noether-enq6ik</code>. Niveau 3 : la batterie (<code>npm run verifier:avant-livraison</code>) et <code>main</code> attendent son go ; sa réponse du jour : « Pas de batterie ».</em></p>
 <h2 id="le-verdict">Le verdict</h2>
 <div class="tablewrap"><table><thead><tr>
 <th>Point</th>
@@ -91,9 +91,24 @@
 <td><code>pied</code> retiré de la consigne ; <code>conditions.textePied</code> n'est plus écrit par la photo ; <code>eprouver-photo-du-devis.mts</code> : « sa phrase n'est plus recopiée dans son bas de page »</td>
 </tr>
 <tr>
-<td>un texte posé sous les lignes : le PDF arrête le corps au-dessus</td>
+<td>un texte posé sous les lignes s'imprime sous le total, sur sa page, et garde sa place quand il est plus bas</td>
+<td><strong>fait</strong>, sa réponse « La phrase sous le total »</td>
+<td><code>sousLeTotal</code>, <code>src/lib/places-du-papier.ts</code> ; le pied, <code>src/server/pdf/document-commun.ts</code> ; <code>test-logo-a-sa-place-pdf.ts</code> (de 1 à 40 lignes) ; PDF regardés (ci-dessous)</td>
+</tr>
+<tr>
+<td>« Placer mon logo » le montre sous le total, et un texte posé plus haut s'y range en base</td>
 <td><strong>fait</strong></td>
-<td><code>ctx.plancher</code>, <code>hautDesTextesDuBas</code>, <code>document-commun.ts</code> ; <code>test-logo-a-sa-place-pdf.ts</code> ; PDF regardé (ci-dessous)</td>
+<td><code>PapierAPlacer.basDuPied</code>, <code>src/server/repositories/papier-a-placer.ts</code> ; <code>sousLeTotalDuTexte</code>, <code>PlacerClient.tsx</code> ; cas navigateur « posé sous les lignes plus haut que le total » ; <code>test-placer-sur-le-vrai-devis-db</code> mesure le pied par pdf.js</td>
+</tr>
+<tr>
+<td>une photo sans fond éteint le sien, qui garde sa place pour revenir, qu'il prenne le logo ou garde le sien</td>
+<td><strong>fait</strong>, sa réponse « 2 oui » (lue comme la règle de sa planche)</td>
+<td><code>avecLeFondDeLaPhoto</code>, <code>src/lib/logo-de-la-photo.ts</code>, posé dans le brouillon par <code>reprendreAllureLue</code> ; <code>eprouver-photo-du-devis.mts</code> : « son logo gardé, son fond est éteint, à sa place, prêt à revenir »</td>
+</tr>
+<tr>
+<td><em>« la mettre où il voudra »</em></td>
+<td><strong>à moitié, et dit</strong> : en haut de la page et sous le total ; pas sur les lignes ni sur le total</td>
+<td><code>bornerTexte</code> et <code>sousLeTotal</code>, <code>src/lib/places-du-papier.ts</code> ; <code>TODO.md</code>, « À lui »</td>
 </tr>
 <tr>
 <td>la consigne jouée sur un vrai modèle</td>
@@ -101,7 +116,7 @@
 <td><code>scripts/eprouver-phrases-de-la-photo.mts</code>, à jouer sur son espace</td>
 </tr>
 <tr>
-<td>la forme en tableau, la référence par ligne, la case TVA par taux</td>
+<td>la forme en tableau, les colonnes qui se retirent, la référence par ligne, la case TVA par taux</td>
 <td><strong>lot 2</strong>, pas commencé</td>
 <td><code>TODO.md</code></td>
 </tr>
@@ -113,19 +128,27 @@
 <li>le <code>HAUT_DU_PIED</code> local de <code>PlacerClient.tsx</code> : <code>HAUT_DU_PIED_DE_PAGE</code> de la règle ;</li>
 <li><code>useFichierPret</code>, <code>useTexteALEcran</code>, <code>texteDeLEnTete</code> : leurs formes à plusieurs (<code>useFichiersPrets</code>, <code>useTextesALEcran</code>, <code>texteAPoser</code>) les remplacent, aucune copie ne reste (<code>git grep</code> : 0) ;</li>
 <li>l'aimant du milieu de la hauteur dans <code>aimanterTexte</code> : le milieu de la page est devenu la frontière entre l'en-tête et le bas ;</li>
-<li>la comparaison de mots écrite pour l'occasion (<code>memeMots</code>) : <code>normaliserEnMots</code> (<code>src/lib/recherche-client.ts</code>) la remplace.</li>
+<li>la comparaison de mots écrite pour l'occasion (<code>memeMots</code>) : <code>normaliserEnMots</code> (<code>src/lib/recherche-client.ts</code>) la remplace ;</li>
+<li>après ses réponses : le plancher de la première page (<code>Contexte.plancher</code>, ses trois mises à jour, son relèvement), <code>hautDesTextesDuBas</code> et sa suite, <code>premierePage</code> et les paramètres <code>page</code> et <code>numeroPage</code> de <code>poserLeTexte</code>, la coupe du corps de « Placer mon logo » au-dessus des textes du bas : la phrase ne s'arrête plus en page 1, elle suit le total ; le PDF relit <code>PLANCHER</code> aux huit mêmes endroits que <code>main</code> (<code>grep -n '\bPLANCHER\b' src/server/pdf/document-commun.ts</code>) ;</li>
+<li>la règle « le fond que la photo ne montre pas reste le sien » pour une page qui dit n'en avoir aucun : remplacée par sa règle, le sien éteint ; la première écriture, dans « Prendre ce logo », est partie au profit du brouillon de la lecture (l'écran de l'allure et l'action reviennent à <code>main</code>) ;</li>
+<li>la recopie à la main de <code>chaine</code> pour le texte d'une phrase (<code>lire-allure-devis.ts</code>).</li>
 </ul>
 <h2 id="ce-qui-a-été-fait-autrement-et-pourquoi">Ce qui a été fait autrement, et pourquoi</h2>
 <ul>
 <li><strong>Ses textes restent, la photo ajoute</strong> au lieu de remplacer : « Valider » applique tout le brouillon, il aurait perdu son slogan.</li>
 <li><strong>Une phrase qui tombe entre l'en-tête et le milieu de la page remonte dans l'en-tête, et l'écran le dit</strong> : ses devis écrivent là le client et les lignes. Elle n'est pas refusée, il la glisse où il veut.</li>
 <li><strong>Une phrase que son bas de page imprime déjà ne se pose pas</strong> : une photo d'avant ce lot y a rangé sa phrase, elle sortirait deux fois.</li>
+<li><strong>« Sous le total », lu ainsi</strong> : plus bas que le total, le texte garde la place qu'il lui a donnée (<em>« l'utilisateur peux la déplacer et la mettre où il voudra »</em>) ; plus haut, les textes du bas descendent ensemble sous lui, sans se recouvrir. Sans la place au-dessus du numéro de page, le total et eux passent à la page suivante.</li>
+<li><strong>« 2 oui », lu comme la règle de sa planche</strong> (confiance 65 à 70 %) : seule une page que la lecture dit sans fond (<code>present: false</code>) éteint le sien ; un fond d'un autre dessin, ou une réponse muette, le laisse. Comme ses phrases, cela entre dans le brouillon, qu'il prenne le logo ou garde le sien, et « Valider » le décide. Éteint, il garde sa place et son image : l'interrupteur « En fond de page » le rallume tel qu'il était. L'écran dit « la page sans fond » seulement quand il en avait un allumé.</li>
+<li><strong>« Sous le total » est sous le pied qui le suit</strong> (modalités, mentions, cadre de signature) : posée entre le total et eux, la phrase passerait dessus. Le nom le dit : <code>basDuPied</code>.</li>
 </ul>
 <h2 id="la-demande">La demande</h2>
 <blockquote>Mais il y a également une phrase en vert sous les lignes du devis. Et je pense que cette phrase-là, il faut la reprendre aussi.</blockquote>
 <blockquote>si un autre devis arrive avec une phrase en couleur à un autre endroit, il faut qu'il puisse la capter et la remettre. Avec la possibilité de la supprimer ou non.</blockquote>
 <blockquote>Et le logo et la phrase faut pouvoir l'agrandir comme c'est déjà le cas avec notre devis</blockquote>
 <blockquote>Faut pouvoir les supprimer les colonne si on veux ensuite oui tu peux coder ça</blockquote>
+<p>Ses réponses du 27 décembre 2026, aux deux questions du lot (la phrase d'un devis de plusieurs pages ; le fond d'une page qui n'en a pas) et à la batterie :</p>
+<blockquote>La phrase sous le total mais de toute façon l'utilisateur peux la déplacer et la mettre où il voudra 2 oui Pas de batterie</blockquote>
 <h2 id="les-inventaires">Les inventaires</h2>
 <div class="tablewrap"><table><thead><tr>
 <th>Liste</th>
@@ -134,13 +157,33 @@
 </tr></thead><tbody>
 <tr>
 <td>fichiers du lot</td>
-<td><code>git diff --name-only origin/main...HEAD</code></td>
-<td>26</td>
+<td><code>git diff --name-only $(git merge-base origin/main HEAD)</code></td>
+<td>32 (26 avant ses réponses)</td>
 </tr>
 <tr>
 <td>écrans atteints</td>
 <td><code>npm run niveau</code></td>
 <td>88</td>
+</tr>
+<tr>
+<td>restes du plancher de la première page</td>
+<td><code>git grep -n -E 'hautDesTextesDuBas|ctx\.plancher|premierePage' -- src scripts | wc -l</code></td>
+<td>0</td>
+</tr>
+<tr>
+<td>lecteurs du papier à placer</td>
+<td><code>git grep -ln 'papier-a-placer|composerLePapierAPlacer|PapierAPlacer' -- src</code></td>
+<td>4 : <code>PlacerClient.tsx</code>, <code>devis.ts</code>, <code>factures.ts</code>, <code>papier-a-placer.ts</code> ; et la route <code>src/app/api/reglages/papier-a-placer/route.ts</code></td>
+</tr>
+<tr>
+<td>lecteurs du fond lu sur la photo</td>
+<td><code>git grep -ln 'fondDeLaPage|FondDeLaPhoto|avecLeFondDeLaPhoto' -- src | wc -l</code></td>
+<td>4 : la lecture, l'action, l'écran de l'allure, la règle (<code>logo-de-la-photo.ts</code>)</td>
+</tr>
+<tr>
+<td>papiers qui portent ses places</td>
+<td><code>git grep -n -E 'places: (sansPrix \? null : )?(options|habillage)\.places' -- src/server/pdf | wc -l</code></td>
+<td>5 : devis, facture, facture d'acompte, avoir, contrat</td>
 </tr>
 <tr>
 <td>lecteurs de l'ancienne clé <code>texte</code> dans <code>src/</code></td>
@@ -155,12 +198,12 @@
 <tr>
 <td><code>PLANCHER</code> encore lu dans le PDF</td>
 <td><code>grep -n '\bPLANCHER\b' src/server/pdf/document-commun.ts | wc -l</code></td>
-<td>8 : sa définition, un commentaire, les deux mises à zéro du plancher, son relèvement, la page neuve, l'écart du pied, l'export <code>PIED_DOCUMENT</code> ; chacune voulue</td>
+<td>8, comme <code>main</code> (<code>git show origin/main:src/server/pdf/document-commun.ts | grep -c '\bPLANCHER\b'</code> : 8)</td>
 </tr>
 <tr>
 <td>suites qui appellent le code touché</td>
-<td><code>{ git grep -l -E 'composerDevisPdf|composerFacturePdf|composerDocument' -- scripts; git grep -l -E 'places-du-papier|logo-de-la-photo|texte-encadre|lire-allure-devis|document-commun' -- scripts; } | grep -v "^scripts/_" | sort -u</code></td>
-<td>50 : 44 suites, 2 suites navigateur, 4 scripts (<code>capture-*</code>, <code>eprouver-photo-du-devis</code>)</td>
+<td><code>{ git grep -l -E 'composerDevisPdf|composerFacturePdf|composerDocument|papier-a-placer|composerLePapierAPlacer|papierPourPlacerLeLogo' -- scripts; git grep -l -E 'places-du-papier|logo-de-la-photo|texte-encadre|lire-allure-devis|document-commun|reglages-du-papier' -- scripts; } | grep -v "^scripts/_" | sort -u</code></td>
+<td>52 : 45 suites, 2 suites navigateur, 5 scripts (<code>capture-*</code>, <code>eprouver-photo-du-devis</code>, <code>eprouver-phrases-de-la-photo</code>)</td>
 </tr>
 <tr>
 <td>suites navigateur des écrans touchés</td>
@@ -206,13 +249,39 @@
 <td><code>npm run test:e2e -- --seulement "placer-mon-logo,allure-de-mes-devis"</code> : verts</td>
 </tr>
 <tr>
+<td>la phrase sous le total (<code>sousLeTotal</code>, le pied de <code>document-commun.ts</code>)</td>
+<td><code>git grep -n -E 'hautDesTextesDuBas|ctx\.plancher|premierePage' -- src scripts</code> : 0</td>
+<td><code>git grep -l -E 'composerDevisPdf|composerFacturePdf|composerDocument' -- src | wc -l</code> : 12</td>
+<td><code>npx tsx scripts/test-logo-a-sa-place-pdf.ts</code> vert, rouge quand le débord ou le décalage est retiré ; <code>npx tsx scripts/test-places-du-papier.ts</code> 90 cas ; les 44 suites des appelants rejouées après : 44 vertes</td>
+</tr>
+<tr>
+<td>le total de l'aperçu (<code>PapierAPlacer.basDuTotal</code>, la route, <code>PlacerClient.tsx</code>)</td>
+<td><code>git grep -n 'hautDuBas' -- src</code> : 0</td>
+<td><code>git grep -ln 'PapierAPlacer|composerLePapierAPlacer' -- src</code> : 4</td>
+<td><code>npm run test:e2e -- --seulement "placer-mon-logo"</code> 35 sur 35 ; le cas neuf rouge quand le doigt pose sans ranger (<code>t</code> 439,8 au lieu de 770,6)</td>
+</tr>
+<tr>
+<td>la page sans fond (<code>avecLeFondDeLaPhoto</code>, posée par la lecture)</td>
+<td><code>git diff origin/main -- src/app/reglages/documents/allure/AllureClient.tsx scripts/test-logo-de-la-photo-db.ts | wc -l</code> : 0, le chemin du logo revenu à <code>main</code></td>
+<td><code>git grep -ln 'reprendreAllureLue' -- src scripts</code> : l'action de la photo et ses suites</td>
+<td><code>test-logo-de-la-photo</code> 31, <code>test-lecture-allure-devis</code> et <code>test-allure-photo-db</code> 0 échec, chacun rouge sur sa règle retirée ; <code>npx tsx scripts/eprouver-photo-du-devis.mts</code> 42 sur 42</td>
+</tr>
+<tr>
+<td>les autres papiers qui portent ses places (acompte, avoir, contrat)</td>
+<td><code>git grep -n -E 'places: (sansPrix \? null : )?(options|habillage)\.places' -- src/server/pdf | wc -l</code> : 5</td>
+<td><code>git grep -ln 'composerFactureDAcomptePdf|genererPdfAvoir|composerContratPdf' -- src</code> : leurs dépôts</td>
+<td><code>test-logo-a-sa-place-pdf</code> : cas de l'acompte et du contrat, rouge sans le décalage ; l'avoir rendu et regardé</td>
+</tr>
+<tr>
 <td>les fiches du mode d'emploi (<code>entreprise.ts</code>, <code>reglages.ts</code>)</td>
 <td><code>grep -n 'Allumez « Un texte »' docs/assistant-questions-reponses.md</code> : 0 après régénération</td>
 <td><code>git grep -ln 'fiches-mode-emploi' -- src</code> : 1 (le mode d'emploi de l'assistant)</td>
 <td><code>npx tsx scripts/test-mode-emploi.ts</code> 39 sur 39 ; <code>npx tsx scripts/engendrer-questions-reponses.ts</code> : 589 questions</td>
 </tr>
 </tbody></table></div>
-<p><strong>Les écrans regardés</strong> (serveur de l'atelier, compte de démonstration) : « Placer mon logo » montre la phrase verte sous les lignes, sa poignée, sa ligne avec « Arquer » et son interrupteur ; « L'allure » montre l'écran de la photo et ce qui a été repris (« votre phrase », la phrase refusée dite). Le PDF : un devis court porte la phrase à sa hauteur, sous le pied ; une facture longue arrête ses lignes de la page 1 au-dessus de la phrase. Le badge « 1 Issue » des captures est l'avertissement du serveur de développement sur <code>eval()</code> (politique de sécurité de la page), propre au mode développement, sans lien avec ce lot.</p>
+<p><strong>Après ses réponses</strong> : la capture du cas navigateur montre la phrase sous « Bon pour accord », sous le pied de l'aperçu ; l'écran de l'allure dit « Repris : votre couleur d'accent, vos mentions, la page sans fond » ; un devis court, une facture d'acompte, un avoir et un contrat dont la phrase est posée au milieu de la page l'impriment sous leur pied ; une facture de 70 lignes l'imprime page 4, avec son total (<code>pdftoppm</code>, regardés). Sur cette page, le pied finit plus haut que la place qu'il lui a donnée : elle garde sa place.</p>
+<p><strong>Les écrans pas regardés</strong> : les 86 autres que <code>npm run niveau</code> atteint par les règles pures. Aucun ne dessine de texte du bas (<code>git grep -ln 'sousLeTotal\|basDuPied\|allure-feuille-texte' -- src/app</code> : <code>PlacerClient.tsx</code> et <code>pieces.tsx</code>, ceux de « Placer mon logo » et de « L'allure », regardés) ; leurs PDF passent par le même pied, rendu sur les cinq papiers.</p>
+<p><strong>Les écrans regardés</strong> (serveur de l'atelier, compte de démonstration) : « Placer mon logo » montre la phrase verte sous les lignes, sa poignée, sa ligne avec « Arquer » et son interrupteur ; « L'allure » montre l'écran de la photo et ce qui a été repris (« votre phrase », la phrase refusée dite). Le PDF, avant ses réponses : un devis court portait la phrase à sa hauteur, sous le pied ; une facture longue arrêtait ses lignes de la page 1 au-dessus d'elle (règle retirée depuis : la phrase suit le total). Le badge « 1 Issue » des captures est l'avertissement du serveur de développement sur <code>eval()</code> (politique de sécurité de la page), propre au mode développement, sans lien avec ce lot.</p>
 <h2 id="la-revue-indépendante">La revue indépendante</h2>
 <div class="tablewrap"><table><thead><tr>
 <th>Ce qu'elle a cherché</th>
@@ -285,13 +354,85 @@
 <td>la première est corrigée (<code>dejaImprimees</code>, <code>src/lib/logo-de-la-photo.ts:405</code>, cas pur et en base) ; le vrai modèle reste à jouer chez lui ; le garde-fou se joue à la poussée sur <code>main</code></td>
 </tr>
 </tbody></table></div>
+<p><strong>La seconde revue, après ses réponses</strong> (<code>revue-des-oublis</code>, même agent en lecture seule) :</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Ce qu'elle a cherché</th>
+<th>Ce qu'elle a trouvé</th>
+<th>Ce que la session en a fait, et ce qu'elle a lu pour le dire</th>
+</tr></thead><tbody>
+<tr>
+<td>sa demande phrase par phrase (<code>sed -n 1029,1043p src/lib/places-du-papier.ts</code>)</td>
+<td><em>« où il voudra »</em> tenu à moitié : ni sur les lignes, ni sur le total</td>
+<td><strong>écartée, et à lui</strong> : sous les lignes, ce qui n'est pas sous le pied est sur ses lignes ou son total ; les y poser se dessine d'abord (<code>TODO.md</code>, « À lui »)</td>
+</tr>
+<tr>
+<td>le bas mesuré (<code>grep -n -E '// ─── ' src/server/pdf/document-commun.ts</code>)</td>
+<td>le code mesure le pied, pas le total ; le nom <code>basDuTotal</code> le cachait</td>
+<td>renommé <code>basDuPied</code> (<code>src/server/repositories/papier-a-placer.ts</code>, <code>PlacerClient.tsx</code>, la route), le pourquoi écrit dans <code>sousLeTotal</code> (<code>src/lib/places-du-papier.ts</code>)</td>
+</tr>
+<tr>
+<td>retirer contre supprimer (<code>sed -n 557,571p src/lib/places-du-papier.ts</code>)</td>
+<td>un texte éteint avec des mots compte parmi les six, sans geste pour le supprimer</td>
+<td><strong>à lui</strong> : la planche validée retire ; une suppression avec son retour se dessine d'abord (<code>TODO.md</code>)</td>
+</tr>
+<tr>
+<td>les colonnes (<code>git diff $(git merge-base origin/main HEAD) -- src | grep -i '^[+-].*colonne'</code>)</td>
+<td>sa phrase des colonnes citée comme l'accord du lot sans dire qu'elles n'y sont pas</td>
+<td>dit dans <code>CHANGELOG.md</code> et le verdict : lot 2</td>
+</tr>
+<tr>
+<td>« 2 oui » (<code>sed -n 216,250p src/app/reglages/documents/allure/AllureClient.tsx</code>)</td>
+<td>tenu seulement sur « Prendre ce logo »</td>
+<td><strong>corrigé à la racine</strong> : <code>avecLeFondDeLaPhoto</code> dans le brouillon de la lecture (<code>lire-allure-devis.ts</code>), sans logo lu, l'écran et l'action revenus à <code>main</code> ; <code>test-allure-photo-db</code> rouge sans lui</td>
+</tr>
+<tr>
+<td>les appelants (<code>git grep -ln -E '\btextes:\s*\[' -- scripts</code>)</td>
+<td>acompte, avoir, contrat jamais joués avec un texte ; <code>test-placer-sur-le-vrai-devis-db</code> hors liste, <code>basDuPied</code> jamais éprouvé en base</td>
+<td>cas de l'acompte et du contrat (<code>test-logo-a-sa-place-pdf.ts</code>), avoir rendu et regardé ; <code>test-placer-sur-le-vrai-devis-db</code> mesure la légende du cadre par pdf.js, rouge quand le bas reste en coordonnées du PDF (409 contre 430)</td>
+</tr>
+<tr>
+<td>les écrans (<code>npm run niveau</code>)</td>
+<td>86 écrans ni regardés ni écartés</td>
+<td>écrits ci-dessus ; lu : <code>git grep -ln 'sousLeTotal|basDuPied|allure-feuille-texte' -- src/app</code> rend <code>PlacerClient.tsx</code> et <code>pieces.tsx</code> seuls</td>
+</tr>
+<tr>
+<td>le document (<code>grep -n 'arrête ses lignes' docs/lot-forme-cause-toutes-les-phrases.md</code>)</td>
+<td>une phrase décrivant la règle retirée</td>
+<td>réécrite au passé ; lu : <code>git grep -n -E 'hautDesTextesDuBas|ctx\.plancher' -- src</code> rend 0</td>
+</tr>
+<tr>
+<td>le nombre de fichiers (<code>npm run niveau | grep 'fichier(s)'</code>)</td>
+<td>47 écrit, 48 rendu</td>
+<td>retiré de l'inventaire : ce nombre bouge à chaque fichier touché ; la commande <code>git diff --name-only</code> reste</td>
+</tr>
+<tr>
+<td>la mémoire (<code>sed -n 213p HANDOVER.md</code>, <code>PROJECT_STATE.md</code>)</td>
+<td>un renvoi au bas de page ; pas d'entrée d'état</td>
+<td>corrigés : <code>HANDOVER.md:213</code>, entrée en tête de <code>PROJECT_STATE.md</code></td>
+</tr>
+<tr>
+<td>le commentaire de <code>poserLeTexte</code> (<code>sed -n 1004p src/server/pdf/document-commun.ts</code>)</td>
+<td>« sur la page 1 »</td>
+<td>corrigé : la page courante ; lu : <code>src/server/pdf/document-commun.ts:2434</code> le pose sur la page du pied</td>
+</tr>
+<tr>
+<td>un doublon (<code>sed -n 305,309p src/server/ai/services/lire-allure-devis.ts</code>)</td>
+<td>le texte d'une phrase nettoyé à la main à côté de <code>chaine</code></td>
+<td><code>chaine(p.texte)</code></td>
+</tr>
+<tr>
+<td>ce qu'elle n'a pas pu vérifier</td>
+<td>le vrai modèle ; sa vraie phrase verte (la photo est chez lui) ; un brouillon fantôme d'un texte éteint et vide d'avant</td>
+<td>le vrai modèle et sa photo restent à jouer chez lui ; le brouillon : lu, l'écran n'écrit qu'après un toucher (<code>touche.current</code>, <code>PlacerClient.tsx</code>), et un texte vide éteint se montrait déjà sur <code>main</code></td>
+</tr>
+</tbody></table></div>
 <p>Trouvé hors de la revue : le cas navigateur « glissé au bas de la page » était rouge (<code>t</code> 147). Le doigt visait 85 % de la page, hors de la fenêtre une fois l'écran descendu. La suite fait venir la page sous le doigt et vérifie que le point est dans la fenêtre ; verte deux fois de suite.</p>
 <h2 id="la-mesure">La mesure</h2>
 <ul>
-<li>trouvé par la revue : 12</li>
+<li>trouvé par la revue : 25</li>
 <li>trouvé par le patron après livraison : 0</li>
 </ul>
-<p>Sur les 12 : 11 corrigées, 1 remise à lui (la place de la phrase sur un devis de plusieurs pages).</p>
+<p>Première revue, 12 : 11 corrigées, 1 remise à lui (la place de la phrase sur plusieurs pages, tranchée par sa réponse). Seconde revue, 13 : 11 corrigées, 2 remises à lui (<em>« où il voudra »</em> sur les lignes ; la vraie suppression), chacune à dessiner d'abord.</p>
 <h2 id="les-contrôles">Les contrôles</h2>
 <div class="tablewrap"><table><thead><tr>
 <th>Contrôle</th>
@@ -303,19 +444,19 @@
 </tr>
 <tr>
 <td>suites du lot</td>
-<td><code>test-places-du-papier</code> 89 cas ; <code>test-logo-de-la-photo</code> 30 ; <code>test-lecture-allure-devis</code> 0 échec ; <code>test-allure-photo-db</code> 0 échec ; <code>test-logo-a-sa-place-pdf</code> vert</td>
+<td><code>test-places-du-papier</code> 90 cas ; <code>test-logo-de-la-photo</code> 31 ; <code>test-lecture-allure-devis</code> 0 échec ; <code>test-allure-photo-db</code> et <code>test-logo-de-la-photo-db</code> 0 échec ; <code>test-logo-a-sa-place-pdf</code> vert ; <code>test-placer-sur-le-vrai-devis-db</code> vert</td>
 </tr>
 <tr>
 <td>suites des appelants</td>
-<td>44 sur 44</td>
+<td>45 sur 45, rejouées sur l'état final (la liste tirée par la commande des inventaires)</td>
 </tr>
 <tr>
 <td>suites navigateur</td>
-<td>4 sur 4 ; <code>placer-mon-logo</code> 34 sur 34, deux fois après la correction</td>
+<td>4 sur 4, 81 cas, rejouées sur l'état final ; <code>placer-mon-logo</code> 35 sur 35</td>
 </tr>
 <tr>
 <td>au doigt</td>
-<td><code>eprouver-photo-du-devis.mts</code> 38 sur 38</td>
+<td><code>eprouver-photo-du-devis.mts</code> 42 sur 42</td>
 </tr>
 <tr>
 <td>gardes</td>
@@ -327,7 +468,7 @@
 </tr>
 <tr>
 <td>batterie</td>
-<td><strong>pas jouée</strong> : attend son go</td>
+<td><strong>pas jouée</strong> : « Pas de batterie » (sa réponse du 27 décembre 2026)</td>
 </tr>
 </tbody></table></div>
 <h2 id="ce-qui-reste-ouvert">Ce qui reste ouvert</h2>
@@ -340,11 +481,11 @@
 <td>lui, par son go</td>
 </tr>
 <tr>
-<td>la phrase du bas sur un devis de plusieurs pages : page 1 où il l'a placée (aujourd'hui), ou la dernière page sous le total</td>
+<td>« 2 oui » lu comme sa planche (une page sans fond éteint le sien) : s'il voulait dire autre chose</td>
 <td>lui</td>
 </tr>
 <tr>
-<td>« pas de fond quand la photo n'en a pas » (la planche) contre <em>le fond que la photo ne montre pas reste le sien</em> (<code>placesDeLaPhoto</code>)</td>
+<td>une phrase posée par-dessus ses lignes ; la vraie suppression d'un texte : à dessiner d'abord</td>
 <td>lui</td>
 </tr>
 <tr>

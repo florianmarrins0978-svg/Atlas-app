@@ -43635,8 +43635,16 @@ Aucun des onze logos du banc ne dépasse 1,8, et c'est le test qui l'a trouvé.
 **Le fond ne se reprend que s'il est le dessin du logo.** Une autre image en
 filigrane, on n'en a pas l'image : le cadre seul ne servirait à rien. Pris, le
 fond porte son logo (`autre: false`), son image propre s'efface, et les pages
-où il l'avait voulu restent les siennes (§707). Un fond que la photo ne montre
-pas ne change pas, la règle des couleurs et des mentions.
+où il l'avait voulu restent les siennes (§707). Un fond qu'on ne sait pas
+lire, ou qui porte un autre dessin, ne change pas, la règle des couleurs et des
+mentions. **Une page que la photo montre sans fond éteint le sien** (sa planche
+`appli/soignee/reprendre-son-devis.html`, et sa réponse du 27 décembre 2026 :
+*« 2 oui »*) : la lecture rend `"aucun"` seulement quand elle le dit
+(`present: false`), sans qu'un logo soit lu ; l'extinction entre dans le
+brouillon que la lecture écrit, comme ses phrases, qu'il prenne le logo de la
+photo ou garde le sien (`avecLeFondDeLaPhoto`, `reprendreAllureLue`), et
+l'écran le dit (« la page sans fond »). Éteint, son fond garde sa place et son
+image, pour se rallumer tel qu'il était.
 
 **« Prendre ce logo » passe par la porte de tout logo** (`logoPret` à l'écran,
 `imageRecue` au serveur : format, limite, nettoyage, orientation), relit les
@@ -45105,9 +45113,11 @@ la forme Cause (le tableau en cases suit).
 |---|---|
 | `PlacesDuPapier.textes` : une liste, `TEXTES_AU_PLUS` (six) ; la clé `texte` d'avant se relit en premier texte, pour toujours (`lireTextes`) | une facture émise ne change jamais (`trg_facture_immuable`) : la sienne garde son texte seul, et elle doit se relire ; aucune migration |
 | le milieu de la boîte dit sa moitié (`estSousLesLignes`) : en haut, il pousse l'en-tête comme un logo ; en bas, il reste entre le milieu de la page et `HAUT_DU_PIED_DE_PAGE` (`bornerTexte`) | une phrase sous les lignes n'est pas de l'en-tête : la compter dans `regleDeLEnTete` enverrait le nom de l'entreprise sous elle |
-| sous les lignes, le corps de la première page s'arrête au-dessus du plus haut texte (`hautDesTextesDuBas`, `ctx.plancher`) ; le reste passe à la page suivante, qui garde toute sa hauteur | la phrase est de la première page, comme les logos ; une ligne posée dessus serait illisible |
-| les textes du bas se dessinent une fois le pied placé, sur la première page (`poserLeTexte` reçoit sa page) | le pied se cale sous la dernière ligne écrite de sa page : posée avant lui, la phrase l'aurait attiré tout en bas |
-| le pied déborde sous `ctx.plancher` moins l'écart qu'il a toujours eu sur le corps | la même règle qu'avant sans texte en bas (`PLANCHER - BAS_DU_PIED`), et la phrase compte comme le numéro de page |
+| sous les lignes, ses textes sont de la page du total, sous lui (`sousLeTotal`) : plus bas que lui, ils gardent leur place ; plus haut, ils descendent ensemble à `ECART_EN_TETE` sous le pied, jamais sur le numéro de page | sa réponse du 27 décembre 2026 : *« La phrase sous le total mais de toute façon l'utilisateur peux la déplacer et la mettre où il voudra »* ; la première version arrêtait le corps de la première page au-dessus d'eux (`ctx.plancher`), et un devis de deux pages imprimait la phrase page 1, loin de son total |
+| les textes du bas se dessinent une fois le pied placé, sur sa page | le pied se cale sous la dernière ligne écrite de sa page : posée avant lui, la phrase l'aurait attiré tout en bas |
+| s'ils ne tiennent plus sous le pied, le pied déborde (`tiennent`), et la recomposition (`sautQuiManque`) les emmène avec lui à la page suivante | la règle du pied qui ne passe jamais sur le numéro de page (§ « Le pied SUIT la dernière ligne écrite ») ; rien de neuf |
+| « sous le total », c'est sous le pied qui le suit (modalités, mentions, cadre de signature) : `basDuPied` | ils viennent après le total ; une phrase posée entre eux passerait dessus |
+| « Placer mon logo » les montre sous le pied de son aperçu (`PapierAPlacer.basDuPied`), et un texte que le doigt pose plus haut s'y range en base | ce qu'il voit est ce qui se garde ; sur un devis plus long, le papier les descend encore sous son total |
 | la lecture rend `phrases` (texte, cadre, couleur, police, gras, italique, centrée) au lieu de `pied` ; chaque phrase passe `SANS_CONTENU`, la franchise, `COORDONNEES`, `DEJA_IMPRIME` et `TEXTE_LONGUEUR_MAX`, et chaque perte se dit une fois, comptée | les règles du pied (§746) valent pour toute phrase ; une phrase coupée à 120 signes changerait de sens |
 | chaque phrase se mesure dans la police que le papier lui donnera (`mesureDuTexte`, `document-commun.ts`) et se pose à la largeur de son cadre (`texteDeLaPhoto`) | l'écran et le papier n'ont qu'une mesure (§678) ; une taille devinée poserait une boîte que son devis n'a pas |
 | ses textes restent, les phrases lues s'y ajoutent ; une qu'il a déjà, même éteinte, ne revient pas, ni une que son bas de page imprime (`avecLesTextesDeLaPhoto`, mots comparés par `normaliserEnMots`) | « Valider » applique tout le brouillon : remplacer ses textes lui ferait choisir entre les couleurs de la photo et son slogan ; une photo d'avant ce lot a pu ranger la phrase dans son bas de page, et une seconde lecture rend parfois le point final |
@@ -45124,5 +45134,5 @@ toucher :
 
 - **un texte se mesure par `composerLeTexte`, et nulle part ailleurs** : la lecture de la photo, l'écran et le PDF passent par la même composition ;
 - **un texte du bas se dessine après le pied** : tout ce qui se pose sur la première page avant le pied entre dans `ecritSurLaPage` ;
-- **un plancher se lit dans `ctx.plancher`**, jamais dans `PLANCHER` : seule la place d'une page neuve (`placeDUnePageNeuve`) garde `PLANCHER`, puisque la page suivante n'a pas de texte du bas ;
+- **un texte du bas ne touche pas au corps** : aucune page ne s'arrête au-dessus de lui ; c'est lui qui descend sous le total (`sousLeTotal`), le même calcul à l'écran et sur le papier, pour tout papier qui porte ses places (devis, facture, acompte, avoir, contrat) ;
 - **la consigne `phrases` ne se retouche pas sans la rejouer sur un vrai modèle** : `npx tsx scripts/eprouver-phrases-de-la-photo.mts` (trois devis inventés, la lecture de production, les clés de son espace). Pas jouée le 27 décembre 2026 : le crédit OpenAI de la session était épuisé.

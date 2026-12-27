@@ -17,7 +17,14 @@ import { FORMES_DE_SOCIETE } from "@/lib/civilite";
 import { citeLaFranchise } from "@/lib/franchise-tva";
 import { VOIES } from "@/lib/import-pieces";
 import { moyenAccepteLu } from "@/lib/modalites-paiement";
-import { avecLesTextesDeLaPhoto, cadreDeLaPage, texteDeLaPhoto, type CadreDeLaPage } from "@/lib/logo-de-la-photo";
+import {
+  avecLeFondDeLaPhoto,
+  avecLesTextesDeLaPhoto,
+  cadreDeLaPage,
+  texteDeLaPhoto,
+  type CadreDeLaPage,
+  type FondDeLaPhoto,
+} from "@/lib/logo-de-la-photo";
 import { STYLE_DU_TEXTE_DU_JOUR, TEXTE_LONGUEUR_MAX, TEXTES_AU_PLUS, type StyleDuTexte } from "@/lib/places-du-papier";
 import { enCapitale } from "@/lib/capitale";
 import { mesureDuTexte } from "../../pdf/document-commun";
@@ -103,10 +110,11 @@ export type AllureLue = {
   /** Où est le logo de l'entreprise sur la page, ou `null` : pas de logo, une case vide, rien de lisible. */
   logo: CadreDeLaPage | null;
   /**
-   * Où est le fond de page, s'il reprend le dessin du logo ; `null` sinon. Un
-   * fond qui porte un AUTRE dessin ne se reprend pas : rien ne le découpe.
+   * Où est le fond de page, s'il reprend le dessin du logo ; « aucun » quand
+   * la page n'en a pas ; `null` sinon. Un fond qui porte un AUTRE dessin ne se
+   * reprend pas : rien ne le découpe (`FondDeLaPhoto`).
    */
-  fondDeLaPage: CadreDeLaPage | null;
+  fondDeLaPage: FondDeLaPhoto;
   /** Ses phrases, de la plus haute à la plus basse ; aucune : `[]`. */
   phrases: readonly PhraseLue[];
 };
@@ -378,7 +386,11 @@ export function lireReponseAllure(texte: string): ResultatAllure {
   const l = (brut.logo ?? {}) as Record<string, unknown>;
   const logo = l.etat === "logo" ? enMilliemes(l.cadre) : null;
   const f = (brut.fond_de_page ?? {}) as Record<string, unknown>;
-  const fondDeLaPage = logo && f.present === true && f.meme_dessin_que_logo === true ? enMilliemes(f.cadre) : null;
+  // « aucun » seulement quand il le dit : une réponse muette ne vaut pas une
+  // page sans fond, et n'éteint pas le sien. Une page sans fond n'a besoin
+  // d'aucun logo pour se dire.
+  const fondDeLaPage: FondDeLaPhoto =
+    f.present === false ? "aucun" : logo && f.present === true && f.meme_dessin_que_logo === true ? enMilliemes(f.cadre) : null;
 
   // **Ses phrases, une à une** : chacune passe les mêmes portes, et chaque
   // perte se dit (une seule fois par raison, comptée). Une phrase sans cadre
@@ -388,9 +400,9 @@ export function lireReponseAllure(texte: string): ResultatAllure {
   const refuser = (refus: RefusDUnePhrase) => refusees.set(refus, (refusees.get(refus) ?? 0) + 1);
   for (const brute of Array.isArray(brut.phrases) ? brut.phrases : []) {
     const p = (brute && typeof brute === "object" ? brute : {}) as Record<string, unknown>;
-    const valeur = typeof p.texte === "string" ? p.texte.trim() : "";
+    const valeur = chaine(p.texte);
     // Rien de perdu : « Page 1 » n'était pas une phrase.
-    if (valeur === "" || valeur.toLowerCase() === "null" || SANS_CONTENU.test(valeur)) continue;
+    if (valeur === null || SANS_CONTENU.test(valeur)) continue;
     const refus = refusDUnePhrase(valeur);
     const cadre = enMilliemes(p.cadre);
     if (refus) refuser(refus);
@@ -521,6 +533,7 @@ export async function reprendreAllureLue(
   const sonBasDePage = posees.length ? (await getEntreprise(ctx))?.textePiedDocuments : null;
   let phrasesPosees = 0;
   let phrasesDeTrop = 0;
+  let fondEteint = false;
   const changement = await reglerUnDocument(ctx, document, (r) => {
     const avec = avecLesTextesDeLaPhoto(
       r.places,
@@ -529,7 +542,9 @@ export async function reprendreAllureLue(
     );
     phrasesPosees = avec.ajoutes;
     phrasesDeTrop = avec.deTrop;
-    return { ...r, allure, places: avec.places };
+    const page = avecLeFondDeLaPhoto(avec.places, lue.fondDeLaPage);
+    fondEteint = page.eteint;
+    return { ...r, allure, places: page.places };
   });
   if (!changement) throw new Error("L'allure lue sur la photo n'a pas été rangée.");
 
@@ -546,6 +561,7 @@ export async function reprendreAllureLue(
   if (lue.typographie !== null) repris.push("votre police");
   if (aDesConditions) repris.push("vos mentions");
   if (phrasesPosees > 0) repris.push(phrasesPosees > 1 ? "vos phrases" : "votre phrase");
+  if (fondEteint) repris.push("la page sans fond");
 
   // Les couleurs d'abord, dans l'ordre où la lecture dit le reste.
   const reserves = [

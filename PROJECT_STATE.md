@@ -1,5 +1,9 @@
 # État du projet
 
+## REPRENDRE SON DEVIS, LOT 1 : TOUTES SES PHRASES, CHACUNE À SA PLACE (27 décembre 2026) : CODÉ, PAS SUR `main`
+
+Sur la branche `claude/pensive-noether-enq6ik`. La photo d'un devis rend chaque phrase que le sien écrit en plus, posée à sa place ; « Placer mon logo » tient six textes, chacun gardé ou retiré ; ceux du bas s'impriment sous le total, sur sa page ; une photo sans fond éteint le sien, à sa place. Niveau 3 : batterie non jouée (sa réponse : « Pas de batterie »). Le tableau en cases suit (lot 2). `ARCHITECTURE.md` §773, `docs/lot-forme-cause-toutes-les-phrases.md`.
+
 ## TOUTE SA MAIN D'ŒUVRE S'ADDITIONNE, SUR UNE SEULE LIGNE (25 décembre 2026) : CODÉ, PAS SUR `main`
 
 Sur la branche `claude/sleepy-clarke-jaj23k`. Rajoutée, la main d'œuvre s'additionne à sa ligne ; son équipe et ses partenaires se combinent dans la feuille avant « Ajouter » ; une seule ligne Main d'œuvre par TVA. Niveau 3 : batterie non jouée (elle attend son oui). `ARCHITECTURE.md` §769, `docs/lot-main-oeuvre-s-additionne.md`.
