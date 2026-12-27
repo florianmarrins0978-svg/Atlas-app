@@ -889,7 +889,7 @@ Sur la branche `claude/happy-cannon-2rci5s`, sur ses planches choisies (`appli/s
 
 ## DEUX DÉFAUTS CORRIGÉS, SUR `main` (19 novembre 2026)
 
-Le PDF du retour d'intervention appelait « Mr. » chaque cliente : la civilité se fige désormais avec le nom à l'envoi (migration 0185, `ARCHITECTURE.md` §589). Depuis le 27 décembre 2026, tout son en-tête se fige aussi à l'envoi (migration 0263, `enTeteDuRetour`, `ARCHITECTURE.md` §773) : sa page et son PDF ne relisent plus ni l'entreprise ni la fiche du client. Un compte créé par l'inscription ne pouvait faire ni devis, ni facture, ni avoir, faute de compteur de numéros : toute entreprise neuve passe par `poserLEntrepriseNeuve`, et la migration 0186 pose le compteur aux comptes déjà inscrits (§590). Une seule batterie pour les deux, sur sa demande, verte.
+Le PDF du retour d'intervention appelait « Mr. » chaque cliente : la civilité se fige désormais avec le nom à l'envoi (migration 0185, `ARCHITECTURE.md` §589). Depuis le 27 décembre 2026, tout son en-tête se fige aussi à l'envoi (migration 0263, `enTeteDuRetour`, `ARCHITECTURE.md` §774) : sa page et son PDF ne relisent plus ni l'entreprise ni la fiche du client. Un compte créé par l'inscription ne pouvait faire ni devis, ni facture, ni avoir, faute de compteur de numéros : toute entreprise neuve passe par `poserLEntrepriseNeuve`, et la migration 0186 pose le compteur aux comptes déjà inscrits (§590). Une seule batterie pour les deux, sur sa demande, verte.
 
 ## LA DÉSIGNATION NE PORTE NI SES RÉPONSES À LA GRILLE NI PARENTHÈSES (19 novembre 2026), SUR `main`
 
@@ -1730,10 +1730,12 @@ avant `main`, **uniquement sur son accord**. Détail : `ARCHITECTURE.md` §421.
 |---|---|
 | **les écrans** | `src/app/termines/tva/collectee/`, `deductible/`, le tableau commun `TableauCalculette.tsx` |
 | **la porte** | `LigneMontant` avec `lien` : le mot ouvre, le chiffre copie ; sans `lien`, la rangée entière copie |
-| **la règle** | `src/lib/tva-par-taux.ts` : répartit une ligne du relevé entre les taux de sa pièce, sans jamais changer un total |
-| **le dépôt** | `releveTvaCollecteeParTaux` (`factures.ts`), qui relit `releveTvaCollectee` et le découpe |
-| **les suites** | `test-tva-par-taux`, `test-tva-par-taux-db`, `test-tva-calculette-e2e` |
+| **la règle** | `src/lib/tva-par-taux.ts` : `regrouperParPiece` range les lignes du relevé par pièce (une facture, un avoir, un acompte sur devis) et répartit la pièce UNE fois entre ses taux, sans jamais changer un total (planche A du 26 décembre 2026) |
+| **le dépôt** | `piecesDuReleve` (`factures.ts`), qui prend le relevé que `tvaDeLaPeriode` a lu : « TVA collectée » et la liste de Ma TVA en font les mêmes pièces, sans seconde lecture |
+| **le surligné** | toucher une pièce ouvre sa facture surlignée (`lienDeLaPiece`, `src/app/termines/tva/piece-du-releve.ts`) ; la place se lit dans le PDF servi (`bandesDeLaPage`, `src/lib/surligner-le-papier.ts`), par les libellés que le papier imprime (`src/lib/lignes-du-papier.ts`) |
+| **les suites** | `test-tva-par-taux`, `test-tva-par-taux-db`, `test-surligner-le-papier` (toutes les typographies), `test-tva-calculette-e2e`, `test-tva-collectee-par-facture-e2e` |
 | **le piège** | `LigneReleveTva.tauxTva` est une MOYENNE sur une facture mixte : ne jamais l'afficher comme un taux |
+| **le second piège** | sous une police à chasse fixe (Cousine), pdf.js rend « TVA 20 % » en trois morceaux : un libellé se lit sur la rangée, jamais dans un seul morceau |
 
 ## LE RETOUR ENVOYÉ SE MODIFIE — 25 septembre 2026
 

@@ -6,6 +6,7 @@ import {
   periodeContenant,
   libelleCourt,
   libellePeriode,
+  periodeDansLaPhrase,
   lirePeriode,
   moisDuNumero,
   nombreDePeriodes,
@@ -144,6 +145,14 @@ cas("les libellés se lisent en français, sans jargon", () => {
 cas("le libellé court sert le calendrier, sans l'année", () => {
   assert.equal(libelleCourt("mensuelle", 9), "Septembre");
   assert.equal(libelleCourt("trimestrielle", 2), "2ᵉ trimestre");
+});
+
+// La note de la facture ouverte depuis « TVA collectée » (26 décembre 2026) :
+// « Encaissé en décembre : … », ou « Encaissé au 4ᵉ trimestre : … ».
+cas("au milieu d'une phrase, la période garde son nom court, sans capitale", () => {
+  assert.equal(periodeDansLaPhrase(periodeTva("mensuelle", 2026, 12)), "en décembre");
+  assert.equal(periodeDansLaPhrase(periodeTva("trimestrielle", 2026, 4)), "au 4ᵉ trimestre");
+  assert.equal(periodeDansLaPhrase(periodeTva("trimestrielle", 2026, 1)), "au 1ᵉʳ trimestre");
 });
 
 // Un mois n'a pas besoin qu'on lui explique de quels mois il est fait ; un

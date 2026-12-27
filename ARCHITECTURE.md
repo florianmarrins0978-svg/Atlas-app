@@ -874,12 +874,12 @@ une dispense périmée couvre la prochaine omission.
 disque et la donne à `unzip`. Un décalage d'un octet, un CRC faux, un catalogue
 mal placé s'y voient — et ne se verraient nulle part ailleurs.
 
-**3. Un fichier absent n'interrompt pas la sauvegarde.** L'audio est purgé après
-transcription (`docs/RGPD.md` §4) : l'absence est le cas *normal*. Faire échouer
-l'export dessus reviendrait à interdire toute sauvegarde à qui a laissé tourner
-la purge une fois. `fichiers-absents.txt` liste ce qui manque **et dit lequel
-des deux cas s'applique** — une photo absente, elle, signale un espace de
-travail supprimé puis recréé.
+**3. Un fichier absent n'interrompt pas la sauvegarde.** Faire échouer l'export
+dessus interdirait toute sauvegarde à qui a chargé le jeu de démonstration, dont
+les photos n'ont pas de fichier. `fichiers-absents.txt` liste ce qui manque : sur
+ses propres chantiers, un espace de travail supprimé puis recréé. Aucun audio de
+dictée ne part, transcrite ou non (sa décision du 26 décembre 2026) : ses mots,
+quand il y en a, sont dans `notes_vocales`.
 
 ### Un lien, pas une action serveur
 
@@ -28716,7 +28716,7 @@ fichier à **la même route qu'avant** et le peint page par page avec pdf.js
 
 | | |
 |---|---|
-| `src/lib/visionneuse-pdf.ts` | l'adresse dans les deux sens : `adresseDeLaVisionneuse(fichier, titre)` pour un écran, `fichierAccepteParLaVisionneuse` pour la page |
+| `src/lib/visionneuse-pdf.ts` | l'adresse dans les deux sens : `adresseDeLaVisionneuse(fichier, titre, options)` pour un écran (`surligner`, des libellés du papier à surligner et une note, §772), `fichierAccepteParLaVisionneuse` pour la page |
 | ce qu'elle accepte | une adresse de CE site, qui se termine par `/pdf` — ni `https://…`, ni `//…`, ni `..` : le paramètre arrive de l'adresse, donc de n'importe qui, et une adresse étrangère ferait charger un document d'ailleurs sous l'en-tête d'Atlas |
 | le fil de travail de pdf.js | l'entrée `webpack.mjs` de `pdfjs-dist`, qui le branche par `new URL(…, import.meta.url)` — pas une copie dans `public/`, que pdf.js refuserait dès que sa version ne serait plus la sienne |
 | la bibliothèque | chargée **à l'appui** (`import()` dans l'effet), jamais avec l'écran qui porte le lien |
@@ -33439,7 +33439,7 @@ faudrait savoir c'est une TVA à combien »*.
 | Décision | Pourquoi |
 |---|---|
 | une part par TAUX, lue sur les lignes de la facture (`categoriesDeLaFacture`, le calcul de l'émission) | `LigneReleveTva.tauxTva` vaut TVA ÷ HT de la facture entière : 18 % sur 400 € à 20 % et 100 € à 10 %. Un taux qui n'existe pas ne se vérifie pas |
-| la ligne du relevé se RÉPARTIT, elle ne se recalcule pas (`ventilerParTaux`) | le montant au prorata du TTC de chaque taux, la TVA au prorata de la TVA de chaque taux, le centime restant au plus gros : la somme retombe sur `entreesDuReleve`, donc sur Ma TVA |
+| la pièce se RÉPARTIT, elle ne se recalcule pas (`ventilerParTaux`) ; depuis le 26 décembre 2026, une pièce par facture (§772) | le montant au prorata du TTC de chaque taux, la TVA au prorata de la TVA de chaque taux, le centime restant au plus gros : la somme retombe sur `entreesDuReleve`, donc sur Ma TVA |
 | un règlement se répartit sur la facture APRÈS ses avoirs (`retirerLesAvoirs`) ; une ligne d'avoir aux débits, sur les lignes de L'AVOIR | un avoir sur la ligne à 10 % ne laisse plus croire que le client paie du 10 % |
 | le total de TVA vient de Ma TVA (`tvaDeLaPeriode`, §766), pas d'une addition de la page | un seul chiffre pour une seule question (`CLAUDE.md` §3) |
 | achat sans total ni taux : « non noté », et le total payé ne compte que ce qui est noté | un zéro silencieux rendrait un total juste à la calculette et faux sur les tickets |
@@ -45070,7 +45070,26 @@ Contrôles : `test-feuille-main-oeuvre.ts` (la règle, ses cinq cas), `test-main
 - **Le déploiement pousse l'image de la copie à côté de celle de l'appli** (travail `sauvegarde` de `deployer-scaleway.yml`, qui n'attend que la construction), et ne bascule son conteneur que si `SCW_CONTENEUR_SAUVEGARDE` est posée. Une image de copie qui ne se construit pas ne retient pas la mise en ligne, et un déploiement de l'appli refusé ne prive pas la copie de son image.
 - Éprouvé par `scripts/test-copie-horaire-db.ts` (base à la Scaleway migrée par le vrai migrateur, jeu de démonstration, vrai serveur, faux compartiment), `scripts/test-guetter-sauvegarde.ts` et `scripts/test-image-complete.ts`. Ses gestes de branchement : `docs/scaleway-a-transmettre.md`, partie D bis.
 
-## §772 : Une fiche de sécurité signée est arrêtée
+## §772 : TVA collectée, une ligne par facture, et la facture qui s'ouvre surlignée
+
+**Sa capture du 26 décembre 2026** : *« c'est hyper brouillon »*, une facture
+payée en trois fois revenait trois fois sur « TVA collectée », chaque règlement
+coupé en une rangée par taux. Puis : *« ça ouvre du coup la facture avec la
+ligne surlignée de ce qui correspond à l'encaissé et à la TVA »*. Planche
+`appli/soignee/tva-collectee-par-facture.html`, la A.
+
+| Décision | Pourquoi |
+|---|---|
+| une pièce par facture (`regrouperParPiece`, `src/lib/tva-par-taux.ts`) ; un avoir sous son numéro, un acompte sur devis sous son devis | la pièce qu'un contrôle demanderait ; le relevé, ses lignes et son total ne bougent pas |
+| chaque ligne apporte sa part de chaque taux au prorata de SES catégories, sans arrondi ; la pièce s'arrondit une fois | additionner des parts arrondies laissait un centime d'écart avec le papier ; additionner les catégories pesait un petit règlement comme la facture entière |
+| `piecesDuReleve` prend le relevé de `tvaDeLaPeriode` | « TVA collectée » et la liste de Ma TVA montrent les mêmes pièces, et le relevé ne se lit qu'une fois |
+| la place des rangées se lit dans le PDF servi (`bandesDeLaPage`), jamais dans un calcul refait | une facture archivée garde sa mise en page ; les libellés sont écrits une fois (`libelleDeLaTva`, `LIBELLE_TOTAL_TTC`, `LIBELLE_TOTAL_A_PAYER`), pour le papier et pour la recherche |
+| un libellé se lit sur la rangée, morceau après morceau, sans les blancs | sous Cousine, pdf.js rend « TVA 20 % » en trois morceaux ; un écart plus large qu'une lettre arrête la lecture |
+| le total se cherche sous ses deux noms | le papier prend le régime de l'entreprise au jour où il se compose : une facture archivée a pu sortir sous l'autre |
+| payée en partie, seule la TVA se surligne, et une note dit l'encaissé (« Encaissé en décembre : 529,35 € sur 1 074,00 € ») | le Total TTC n'est pas ce qui est entré ; « Encaissé », le mot de la colonne |
+| rien de trouvé sur le papier se dit à l'écran (`rien-a-surligner`) | une facture sous d'autres libellés s'ouvrirait blanche, sans un mot |
+
+## §773 : Une fiche de sécurité signée est arrêtée
 
 *Sa réponse du 26 décembre 2026 : « une fiche qui est signée, arrêtée, on ne peut pas modifier les informations ».*
 
@@ -45081,7 +45100,7 @@ Contrôles : `test-feuille-main-oeuvre.ts` (la règle, ses cinq cas), `test-main
 - **Sa carte aussi** (sa réponse du 27 décembre 2026 : « il faut [la] garde[r] au moment de la signature »). La carte imprimée est UNE image, les tuiles de l'IGN assemblées et découpées à la vue (`composerLaCarte`, `src/server/carte/geoplateforme-tuiles.ts`) ; une tuile absente ou illisible la dit « incomplète ». Faite juste après la réponse de la signature (`after`, dans `signerLaFicheAction` : l'IGN peut mettre six secondes à ne pas répondre, et la signature est déjà enregistrée) et gardée dans `fiches_securite.carte_signee` avec son `arreteLe`, elle se lit par la même règle que le chantier (`arretDeLaSignature`), à part de `FicheEnregistree` et des lectures de la fiche (`COLONNES_DE_LA_FICHE` : une image d'une centaine de kilo-octets n'a rien à faire sur le téléphone ni à chaque enregistrement). `laCarteDeLaFicheSignee` est le seul chemin : gardée, elle s'imprime sans redemander l'IGN ; pas encore gardée (fiche signée avant la 0262, panne juste après la signature, ou carte manquée), elle se fait et se garde, la première impression gardée faisant foi (`garderLaCarteDeLaFiche`). **Seule une carte entière se garde** : l'IGN muet ou une tuile manquante ce jour-là ne sont pas ce que la signature arrête, et les garder priverait la fiche de sa carte jusqu'à une nouvelle signature ; elle s'imprime alors telle quelle, et l'impression suivante réessaie. « Modifier » efface la carte avec la signature.
 - Éprouvé par `scripts/test-fiche-securite-croquis-db.ts` (chantier, client, entreprise et devis changés après la signature ; le code d'avant pendant le déploiement ; une lecture signée ; la carte gardée, l'IGN changé ou muet, une carte manquée ou trouée qui ne se garde pas, la fiche d'avant la 0262, deux impressions à la fois), `scripts/test-migration-0262-base-habitee.ts`, `scripts/test-fiches-securite-recherche.ts`, `scripts/test-assistant-joint-les-pieces-db.ts` et `scripts/test-fiche-securite-e2e.ts` (le chantier renommé, par la fiche et la liste).
 
-## §773 : Le retour d'intervention et le contrat d'entretien envoyés gardent leur en-tête
+## §774 : Le retour d'intervention et le contrat d'entretien envoyés gardent leur en-tête
 
 *Sa réponse du 27 décembre 2026 : « Ok pour le retour », à la question de la revue de la fiche de sécurité.*
 

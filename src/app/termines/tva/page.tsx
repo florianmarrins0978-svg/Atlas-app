@@ -16,7 +16,6 @@ import {
 import { jourLisible, jourEtMois, jourIso } from "@/lib/jour";
 import { centimesEnEuros, enEuros } from "@/lib/euros";
 import { finDeLAchat, type CorrectionDeTva } from "@/lib/tva-des-achats";
-import { visionneuseDeLaFacture } from "@/lib/visionneuse-pdf";
 import FrisePeriodes from "./FrisePeriodes";
 import LigneMontant from "./LigneMontant";
 import RythmeTva from "./RythmeTva";
@@ -39,7 +38,8 @@ import CompleterRepas from "./CompleterRepas";
 import PayeParDuTicket from "./PayeParDuTicket";
 import PayerLaFacture from "./PayerLaFacture";
 import EnDouble from "./EnDouble";
-import { facturesAvecAncienIban } from "@/server/repositories/factures";
+import { facturesAvecAncienIban, piecesDuReleve } from "@/server/repositories/factures";
+import { joursDeLaPiece, lienDeLaPiece } from "./piece-du-releve";
 import { garderLaPage } from "@/server/garde-page";
 
 export const dynamic = "force-dynamic";
@@ -146,7 +146,8 @@ export default async function ReleveTvaPage({
   const { releve, achats: tva, collectee, reste } = await tvaDeLaPeriode(ctx, periode);
   const { achats, corrections, deductible, autoliquide } = tva;
   const montres = achats.map((a) => a.id);
-  const [payeParADire, aPayer, enDouble, enAttente, aPrevenir, virements, sansDevis] = await Promise.all([
+  const [pieces, payeParADire, aPayer, enDouble, enAttente, aPrevenir, virements, sansDevis] = await Promise.all([
+    piecesDuReleve(ctx, releve),
     achatsAuPayeParADemander(ctx, montres),
     facturesAPayer(ctx).then((f) => new Set(f.map((a) => a.id))),
     questionsDeDouble(ctx, montres),
@@ -341,8 +342,9 @@ export default async function ReleveTvaPage({
             TVA »*. Une seule colonne de chiffres ne le disait pas.
 
             **Ce qu'une ligne EST dépend du régime**, et la ligne le sait
-            (`motif`) : aux encaissements c'est un règlement — « Règlement
-            encaissé », à la date où il l'a été ; aux débits c'est la facture
+            (`motif`) : aux encaissements ce sont les règlements d'une
+            facture — « Règlement encaissé » à sa date, « Règlements
+            encaissés » du premier au dernier ; aux débits c'est la facture
             entière — « Facture émise », à sa date d'émission. Écrire
             « règlement » sous les débits mentirait sur ce qui est compté. */}
         <section className="mt-[34px] px-6" data-atlas="preuve-collectee">
@@ -369,59 +371,58 @@ export default async function ReleveTvaPage({
             </p>
           ) : (
             <ul className="mt-2 flex flex-col">
-              {/* **La clé porte la date, pas seulement le numéro.** Aux
-                  encaissements, une facture réglée en deux acomptes produit
-                  deux lignes : deux clés identiques feraient disparaître la
-                  seconde de l'écran, sans que le total change — un écart que
-                  personne ne saurait expliquer. */}
+              {/* **Une ligne par facture** (sa planche A du 26 décembre 2026,
+                  annoncée pour cette liste aussi) : ses règlements de la
+                  période additionnés, comme sur « TVA collectée ». Une facture
+                  payée en trois fois revenait ici trois fois. */}
               {/* **La ligne entière ouvre la facture envoyée**, sa demande du
                   24 septembre 2026, *« comme sur la page Terminés, je clique
                   sur la zone du client et ça ouvre la facture »*
                   (`appli/ouvrir-la-facture-depuis-la-tva.html`). Rien ne la
-                  signale : il a refusé le nom souligné en doré. */}
-              {releve.lignes.map((l, i) => (
-                <li
-                  key={`${l.numeroCommercial}|${l.dateEmission}|${l.totalTtc}|${i}`}
-                  style={{ borderTop: `1px solid ${colors.lineSoft}` }}
-                >
-                  {(() => {
-                    const contenu = (
-                      <>
-                        <p className="truncate text-[18px]" style={{ color: colors.ink, fontFamily: font.display }}>
-                          {l.clientNom ?? "Client non renseigné"}
-                        </p>
-                        <p className="mt-0.5 text-[14px]" style={{ color: colors.inkSoft }}>
-                          {/* Aux débits, un avoir retire sa TVA sous SON numéro (§413) :
-                              l'appeler « Facture » ferait chercher la mauvaise pièce. */}
-                          {l.motif === "avoir" ? "Avoir" : l.motif === "acompte" ? "Acompte, devis" : "Facture"} n° <NumeroDeDocument valeur={l.numeroCommercial} />,{" "}
-                          {l.motif === "paiement" ? "règlement du" : l.motif === "acompte" ? "reçu le" : l.motif === "avoir" ? "émis le" : "émise le"} {jourLisible(l.dateEmission)}
-                        </p>
-                        <Paire
-                          quoi={l.motif === "paiement" ? "Règlement encaissé" : l.motif === "acompte" ? "Acompte reçu" : l.motif === "avoir" ? "Avoir émis" : "Facture émise"}
-                          combien={`${enEuros(Number(l.totalTtc))} TTC`}
-                        />
-                        <Paire quoi="TVA collectée" combien={enEuros(Number(l.totalTva))} tva />
-                      </>
-                    );
-                    // Une ligne d'avoir ne s'ouvre pas sur la facture : le
-                    // numéro affiché est celui de l'avoir, et la visionneuse
-                    // titrerait la facture de ce numéro-là. Son PDF se trouve
-                    // sous la facture et dans la fiche du client.
-                    // Un acompte d'avant la facture n'a qu'un devis : rien à ouvrir.
-                    return l.motif === "avoir" || l.factureId === null ? (
+                  signale : il a refusé le nom souligné en doré. Elle s'ouvre
+                  surlignée, comme depuis « TVA collectée » (`lienDeLaPiece`). */}
+              {pieces.map((p) => {
+                const [l] = p.lignes;
+                const plusieurs = p.lignes.length > 1;
+                const href = lienDeLaPiece(p, releve.regime, periode);
+                const contenu = (
+                  <>
+                    <p className="truncate text-[18px]" style={{ color: colors.ink, fontFamily: font.display }}>
+                      {l.clientNom ?? "Client non renseigné"}
+                    </p>
+                    <p className="mt-0.5 text-[14px]" style={{ color: colors.inkSoft }}>
+                      {/* Aux débits, un avoir retire sa TVA sous SON numéro (§413) :
+                          l'appeler « Facture » ferait chercher la mauvaise pièce. */}
+                      {l.motif === "avoir" ? "Avoir" : l.motif === "acompte" ? "Acompte, devis" : "Facture"} n° <NumeroDeDocument valeur={l.numeroCommercial} />,{" "}
+                      {plusieurs
+                        ? `${p.lignes.length} ${l.motif === "acompte" ? "acomptes" : "règlements"}, ${joursDeLaPiece(p, jourLisible)}`
+                        : `${l.motif === "paiement" ? "règlement du" : l.motif === "acompte" ? "reçu le" : l.motif === "avoir" ? "émis le" : "émise le"} ${jourLisible(l.dateEmission)}`}
+                    </p>
+                    <Paire
+                      quoi={
+                        l.motif === "paiement"
+                          ? plusieurs ? "Règlements encaissés" : "Règlement encaissé"
+                          : l.motif === "acompte"
+                            ? plusieurs ? "Acomptes reçus" : "Acompte reçu"
+                            : l.motif === "avoir" ? "Avoir émis" : "Facture émise"
+                      }
+                      combien={`${enEuros(Number(p.totalTtc))} TTC`}
+                    />
+                    <Paire quoi="TVA collectée" combien={enEuros(Number(p.totalTva))} tva />
+                  </>
+                );
+                return (
+                  <li key={p.cle} style={{ borderTop: `1px solid ${colors.lineSoft}` }}>
+                    {href === undefined ? (
                       <div className="py-3">{contenu}</div>
                     ) : (
-                      <Link
-                        href={visionneuseDeLaFacture({ id: l.factureId, numeroCommercial: l.numeroCommercial })}
-                        data-atlas="ouvrir-la-facture"
-                        className="block py-3"
-                      >
+                      <Link href={href} data-atlas="ouvrir-la-facture" className="block py-3">
                         {contenu}
                       </Link>
-                    );
-                  })()}
-                </li>
-              ))}
+                    )}
+                  </li>
+                );
+              })}
               {/* La TVA autoliquidée d'un sous-traitant : due par lui, au jour
                   du paiement, sur le hors taxe de sa facture. */}
               {autoliquides.map((a) => (

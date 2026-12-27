@@ -96,3 +96,22 @@ export function quantiteLisible(quantite: string | number): string {
 export function tauxCourt(taux: string): string {
   return new Decimal(taux).toDecimalPlaces(2).toString().replace(".", ",");
 }
+
+/**
+ * « TVA 20 % », sans parenthèses (sa planche du 14 septembre 2026) : la rangée
+ * des totaux du papier, et ce que la visionneuse y cherche pour la surligner
+ * (sa demande du 26 décembre 2026). Une seule écriture : si le papier changeait
+ * son libellé, le surligné le suivrait au lieu de s'éteindre sans rien dire.
+ */
+export function libelleDeLaTva(taux: string): string {
+  return `TVA ${tauxCourt(taux)} %`;
+}
+
+/** Le total d'un papier soumis à la TVA, écrit et cherché de la même façon. */
+export const LIBELLE_TOTAL_TTC = "Total TTC";
+
+/**
+ * Le total d'un papier sans taxe (autoliquidation, franchise) : « TTC » dirait
+ * une taxe qu'il ne porte pas (la maquette du 3 octobre 2026).
+ */
+export const LIBELLE_TOTAL_A_PAYER = "Total à payer";
