@@ -80,7 +80,12 @@
     · la facture électronique : le Factur-X est fait (`src/lib/facture-x.ts`),
       mais aucune plateforme agréée n'est reliée (l'appli le dit elle-même,
       `src/app/reglages/facture-electronique/page.tsx`) ; Super PDP, choisie
-      le 23 novembre, n'est pas codée ; l'e-reporting non plus ;
+      le 23 novembre, n'est pas codée ; l'e-reporting non plus. La réforme
+      ne vaut qu'entre entreprises : un particulier reçoit sa facture comme
+      aujourd'hui, par le lien que Cause envoie par SMS, e-mail ou WhatsApp
+      (`src/app/chantiers/[id]/facture/TransmettreLaFacture.tsx`), et la
+      vente se déclare aux impôts (l'e-reporting) ; sa correction du
+      27 décembre 2026 (« mes clients sont des particuliers ») ;
     · « avec des cabinets d'experts-comptables » : le dépôt ne parle que de
       sa comptable. À lui de confirmer.
 
@@ -822,7 +827,7 @@ html.anime .geant.vu span{transform:none}
     <div class="chap-grille">
       <div class="chap-texte">
         <h2 class="mot" data-monte>La facture électronique<span class="point">.</span></h2>
-        <p class="chapo">Le 1<sup>er</sup> septembre 2027, les petites entreprises enverront leurs factures en électronique. Avec Cause, c'est prêt.</p>
+        <p class="chapo">Le 1<sup>er</sup> septembre 2027, vos factures aux entreprises passent en électronique. Vos clients particuliers reçoivent la leur comme aujourd'hui. Avec Cause, c'est prêt.</p>
         <ul class="dates">
           <li><b>Depuis le 1<sup>er</sup> septembre 2026</b><span>Toute entreprise doit pouvoir recevoir des factures électroniques.</span></li>
           <li><b>Le 1<sup>er</sup> septembre 2027</b><span>Les petites entreprises les envoient, et déclarent leurs ventes aux particuliers.</span></li>
@@ -833,8 +838,8 @@ html.anime .geant.vu span{transform:none}
         <div class="scene scene-chemin">
           <ol class="chemin" data-vu="0.35">
             <li style="--i:0"><span class="rond"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3.5h8.5L20 8v14.5H7z"/><path d="M15.5 3.5V8H20"/><path d="M10 13h7M10 16.5h7M10 20h4"/></svg></span><div><b>Cause fait la facture.</b><span>Au format Factur-X : un PDF qui se lit, avec ses données dedans, selon la norme européenne.</span></div></li>
-            <li style="--i:1"><span class="rond"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3l8 3v6.5c0 5-3.4 8.6-8 10.5-4.6-1.9-8-5.5-8-10.5V6z"/><path d="M9.4 13.2l2.5 2.4 4.8-5"/></svg></span><div><b>Une plateforme agréée la transmet.</b><span>Cause n'est pas plateforme agréée : il dépose vos factures chez une plateforme agréée par l'État.</span></div></li>
-            <li style="--i:2"><span class="rond"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="13" cy="9" r="4"/><path d="M5 22c.8-4.2 4-6.5 8-6.5s7.2 2.3 8 6.5"/></svg></span><div><b>Votre client la reçoit.</b><span>Sur sa plateforme à lui. Vos factures de fournisseurs arrivent de la même façon, sur la vôtre.</span></div></li>
+            <li style="--i:1"><span class="rond"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="13" cy="9" r="4"/><path d="M5 22c.8-4.2 4-6.5 8-6.5s7.2 2.3 8 6.5"/></svg></span><div><b>Un particulier la reçoit par un lien.</b><span>Par SMS, e-mail ou WhatsApp, comme aujourd'hui. Le montant de la vente part aux impôts par une plateforme agréée.</span></div></li>
+            <li style="--i:2"><span class="rond"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3l8 3v6.5c0 5-3.4 8.6-8 10.5-4.6-1.9-8-5.5-8-10.5V6z"/><path d="M9.4 13.2l2.5 2.4 4.8-5"/></svg></span><div><b>Une entreprise la reçoit sur sa plateforme.</b><span>Cause n'est pas plateforme agréée : il dépose la facture chez une plateforme agréée par l'État, qui la transmet. Vos factures de fournisseurs arrivent sur la vôtre.</span></div></li>
           </ol>
         </div>
       </div>

@@ -126,7 +126,18 @@ Les six autres sont écartés, chacun avec sa raison, dans `.impeccable/config.j
 - **Laissé, avec sa raison** : le texte de remplacement de la capture de la porte cite le bouton tel que l'image le montre, « Vérifier ligne à ligne ». C'est le libellé de l'appli (`src/app/comptable/clients/[acces]/page.tsx:166`, et le titre de l'écran, `src/app/comptable/clients/[acces]/[dossier]/verifier/page.tsx:13`). Changer l'appli, puis reprendre la capture : à lui de le dire.
 - C'est un choix de mots, pas un oubli du lot : la mesure ci-dessous ne bouge pas.
 
+## Après la publication : sa question sur la facture électronique, le 27 décembre 2026
+
+> Pourquoi pour la facture électronique, tu dis le client la reçoit sur sa plateforme à lui, alors que mes clients sont des particuliers? Donc ils sont censés la recevoir. Enfin, c'est Cause qui est censé l'envoyer. La facture via le lien. C'est bien ce qui se passe, non?
+
+- **Il avait raison, la planche se trompait** : ses trois étapes (Cause fait la facture, une plateforme agréée la transmet, le client la reçoit sur sa plateforme) ne valent que pour un client professionnel. La réforme ne vaut qu'entre entreprises ; un particulier reçoit sa facture comme aujourd'hui, et la vente se déclare aux impôts par la plateforme agréée (l'e-reporting, `docs/facture-electronique-plateforme-comprise.md`).
+- **Ce que fait Cause aujourd'hui** : la facture part chez le particulier par un lien, par SMS, e-mail ou WhatsApp (`src/app/chantiers/[id]/facture/TransmettreLaFacture.tsx:46`, `:59`, `:70`) ; le lien ouvre sa page (`src/app/factures/[jeton]/page.tsx`).
+- **Corrigé à la même place** : le chapeau (« vos factures aux entreprises passent en électronique. Vos clients particuliers reçoivent la leur comme aujourd'hui ») ; les étapes 2 et 3 deviennent les deux chemins, « Un particulier la reçoit par un lien » et « Une entreprise la reçoit sur sa plateforme » ; la source, dans l'en-tête de la page.
+- **Supprimé** : « Votre client la reçoit. Sur sa plateforme à lui. », vrai pour une entreprise seulement.
+- La note de planche ne change pas : la déclaration des ventes aux particuliers n'est pas codée.
+- Regardé : la section à 390 et 1280 px, aucune erreur.
+
 ## La mesure
 
 - trouvé par la revue : 12
-- trouvé par le patron après livraison : 0
+- trouvé par le patron après livraison : 1 (la facture électronique décrite pour un client professionnel seulement)
