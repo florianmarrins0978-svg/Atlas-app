@@ -383,7 +383,7 @@ async function main() {
     await entreprisesRepo.mettreAJourEntreprise(ctx, { conditions: { acomptePourcent: "30" } });
     // Une facture d'acompte porte ce qu'il facture (migration 0262) : sans réponse, elle se refuse.
     await entreprisesRepo.reglerCeQueVousFacturez(ctx, "prestations");
-    const pro = await devisParti(ctx, { nom: "SARL Les Halles", civilite: "entreprise", adresse: "4 place du Marché, 13000 Marseille" });
+    const pro = await devisParti(ctx, { nom: "SARL Les Halles", civilite: "entreprise", adresse: "4 place du Marché, 13000 Marseille", siret: "552 100 554 00025" });
     const acompte = await acompteNote(ctx, pro.chantierId);
     const ticket = await acheter({ fournisseur: "Jardiland", date: j(-20), ttc: "24", tva: "4", moyen: "carte" });
     const arrete = await arreter(ctx, [DEUX[0], j(0)], new Date(), true);

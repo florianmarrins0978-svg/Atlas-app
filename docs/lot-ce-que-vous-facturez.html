@@ -145,9 +145,9 @@
 <td><code>clientDeLaFactureDAcompte</code> (<code>src/lib/facture-d-acompte.ts:64</code>), <code>factures-d-acompte.ts:84</code>, <code>paiements-facture.ts:920</code> et <code>:1319</code></td>
 </tr>
 <tr>
-<td>« Mr. » devant une collectivité sans pastille (trouvaille 2 de la troisième revue)</td>
-<td><strong>pas corrigé, à lui</strong> : « Département de Loire-Atlantique » sans pastille s'imprime « Mr. Département… », avec le SIRET et les règles d'un client public. Antérieur au lot, et voulu dans le code : la liste qui pose le « Mr. » ne lit pas les mots d'une collectivité, pour ne pas changer le nom imprimé de clients existants</td>
-<td><code>avecCivilite</code>, <code>MARQUEURS_PUBLICS</code> (<code>src/lib/civilite.ts:366</code>)</td>
+<td>« Mr. » devant une collectivité sans pastille (trouvaille 2 de la troisième revue ; sa réponse, quatrième temps : <em>« 2 ok, de toute façon il écrira MR si besoin »</em>)</td>
+<td><strong>corrigé</strong> : « Collège Jules Verne » ou « Département de Loire-Atlantique », nommés sans pastille, s'impriment sans « Mr. » ; son « Mr » touché le pose. Un chantier déjà créé garde son nom</td>
+<td><code>avecCivilite</code> (<code>src/lib/civilite.ts:514</code>), <code>scripts/test-civilite.ts</code>, <code>scripts/test-siret-du-client-db.ts</code> (le chantier créé et son devis)</td>
 </tr>
 <tr>
 <td>Une prestation partie avant « Des ventes de biens » (trouvaille 1 de la seconde revue)</td>
@@ -155,9 +155,39 @@
 <td><code>exigibiliteDe</code> (<code>src/server/repositories/paiements-facture.ts:144</code>), <code>ReleveTva.reglage</code>, <code>scripts/test-cadre-de-facturation-db.ts</code>, <code>scripts/test-dossiers-comptables-db.ts</code></td>
 </tr>
 <tr>
+<td>Depuis quand le SIRET du client est obligatoire (sa demande, quatrième temps : <em>« va te renseigner »</em>)</td>
+<td><strong>renseigné</strong> : le 1er septembre 2026 pour une grande entreprise ou une ETI, le 1er septembre 2027 pour une PME ou une micro-entreprise. Confiance haute (90 %) : la note d'application de l'article n'a pas été lue sur Légifrance (refusée), la date vient de la loi et de Service-Public ; elle changerait si sa comptable ou une source officielle disait l'inverse</td>
+<td>CGI, annexe II, art. 242 nonies A, I-1° (rédaction du décret 2024-1195, lue dans le code sur codes.droit.org) ; loi 2023-1322, art. 91 ; Service-Public F31808, vérifiée le 11 août 2026</td>
+</tr>
+<tr>
 <td>Le SIRET du client exigé</td>
-<td><strong>pas codé</strong> : attend sa réponse sur la date, dès aujourd'hui ou au 1er septembre 2027</td>
-<td><code>appli/soignee/ce-que-vous-facturez.html</code></td>
+<td><strong>codé au 1er septembre 2027</strong> : ce jour-là, la facture d'une entreprise établie en France ou d'un client public attend son SIRET comme l'adresse (« Il manque une mention obligatoire. Le SIRET du client »). Pas d'un particulier, pas d'une entreprise à l'étranger. Avant, rien ne change</td>
+<td><code>siretDuClientManque</code> (<code>src/lib/mentions-manquantes.ts:112</code>), <code>JOUR_DU_SIRET_DU_CLIENT</code> (<code>:109</code>), <code>manquesDeLaFacture</code> (<code>:255</code>), sur la règle du SIRET imprimé (<code>attendUnSiret</code>, <code>src/lib/civilite.ts:142</code>)</td>
+</tr>
+<tr>
+<td>La facture d'acompte</td>
+<td><strong>codé</strong> : elle attend le même SIRET, le même jour</td>
+<td><code>refusDeLaFactureDAcompte</code> (<code>src/lib/facture-d-acompte.ts:54</code>)</td>
+</tr>
+<tr>
+<td>La facture d'un passage d'entretien jugée à sa date (trouvaille 1 de la quatrième revue)</td>
+<td><strong>corrigé</strong> : elle jugeait le SIRET exigé à l'horloge et partait à la date du passage ; elle le juge à la date du passage</td>
+<td><code>src/server/repositories/contrats-entretien.ts:579</code>, le cas neuf de <code>scripts/test-contrats-entretien-db.ts</code></td>
+</tr>
+<tr>
+<td>Les suites qui rougiraient le 1er septembre 2027 (trouvaille 3 de la quatrième revue)</td>
+<td><strong>corrigé</strong> : la date avancée en local, 8 suites rougissaient (6 en base, 2 au navigateur), sur des clients « entreprise » sans SIRET jugés à l'horloge ; ils ont leur SIRET, sauf les cas qui éprouvent son absence</td>
+<td>les montages de <code>scripts/_facture-d-acompte.ts</code>, <code>test-documents-en-regle-db</code>, <code>test-cadre-de-facturation-db</code>, <code>test-facture-d-acompte-db</code>, <code>test-acompte-par-la-banque-db</code>, <code>test-fermeture-compte-db</code>, <code>test-rectifications-db</code>, <code>test-facture-d-acompte-e2e</code>, <code>test-factures-d-acompte-chez-la-comptable-e2e</code></td>
+</tr>
+<tr>
+<td>La question à sa comptable (sa réponse : <em>« 4 oui pour la comptable »</em>)</td>
+<td><strong>ajoutée et publiée</strong> : question 16, la date, dès aujourd'hui, et le client public</td>
+<td><code>appli/soignee/questions-au-comptable.html</code> (<code>#q16</code>)</td>
+</tr>
+<tr>
+<td>La case SIRET d'une société sans pastille (sa réponse : <em>« 3 ok »</em>), et d'une collectivité (trouvaille 2 de la quatrième revue)</td>
+<td><strong>planche publiée</strong> : A, la pastille que le nom dit (« Entreprise », « Public ») allumée d'office ; B, les cases ouvertes sans pastille. Attend son choix</td>
+<td><code>appli/soignee/societe-sans-pastille.html</code>, <code>docs/lot-planche-societe-sans-pastille.md</code></td>
 </tr>
 </tbody></table></div>
 <p>Livré sur la branche <code>claude/relaxed-noether-61oz7k</code> seulement. Niveau 3 (« l'argent ») : la batterie et <code>main</code> attendent son go.</p>
@@ -172,6 +202,8 @@
 <blockquote>Sur la planche précédente la À aussi</blockquote>
 <p>Le troisième temps :</p>
 <blockquote>Un client particulier n'a pas de siret seulement une entreprise Vérifie qu'il n'y a pas de doublon pas de rustine tout soit corriger à la racine Je veux des teste en base réel pour vérifier avec plusieurs situation que tout fonctionne et rien n'ai passer ailleurs Corrige à chaque problème et revérifie que ça fonctionne</blockquote>
+<p>Le quatrième temps, en réponse à quatre questions (depuis quand le SIRET du client est obligatoire ; retirer le « Mr. » d'une collectivité sans pastille ; dessiner la case SIRET d'une société sans pastille ; la question à sa comptable) :</p>
+<blockquote>1 je sais pa va te renseigner je te donne accès à tout les site que tu veux 2 ok, de toute façon il écrira MR si besoin 3 ok 4 oui pour la comptable</blockquote>
 <h2 id="ce-qui-se-passait">Ce qui se passait</h2>
 <p>La Factur-X de Cause tombait sur BR-FR-08 : aucune trace, dans <code>src/</code>, de ce que l'artisan facture (<code>docs/facture-electronique-plateforme-comprise.md</code>). Le papier ne disait pas non plus la catégorie des opérations (242 nonies A, I, 8° bis de l'annexe II du CGI), ni l'option pour les débits (11° bis) que Mon entreprise connaît déjà (<code>ExigibiliteTva.tsx</code>). Le rappel des pénalités du devis avait sa propre rédaction, et donnait les 40 € à un particulier.</p>
 <h2 id="la-correction">La correction</h2>
@@ -209,6 +241,7 @@
 <li>Le dessin des rangées à cocher d'<code>ExigibiliteTva.tsx</code>, passé dans <code>ChoixEnRangees</code>.</li>
 <li>Second temps : le régime unique d'<code>enAttenteDeReglement</code> (chaque facture porte le sien) ; l'export de <code>motDuMontant</code> (<code>piece-du-releve.ts</code>, privé) ; le calcul des régimes présents écrit dans l'écran du relevé, passé dans <code>regimesPresents</code>, que le registre lit aussi au lieu de son propre <code>periode.some(…)</code> ; le choix de la phrase du registre sur le seul réglage (<code>d.exigibilite === "encaissements"</code>) ; la variable <code>reglements</code> de TVA collectée, remplacée par le filtre de chaque catégorie ; la lecture des cases cachées dans <code>enregistrerSesCoordonneesAction</code> ; les quatre copies nues <code>client?.siret ?? null</code> et <code>client.siret</code>, remplacées par <code>siretDuClient</code>.</li>
 <li>Troisième temps : le passage d'une civilité vide dans <code>siretDuClient</code> (<code>client.civilite == null ||</code>) ; la variable <code>nomDuClient</code> de la facture d'acompte et son calcul (<code>tva.client ?? client.nom</code>), remplacés par <code>clientDeLaFactureDAcompte</code>, que ses deux boutons lisent aussi au lieu de la fiche ; le cas pur « un SIRET de la fiche sans civilité garde celle du brouillon », qui exigeait le défaut, remplacé par deux cas.</li>
+<li>Quatrième temps : le calcul de <code>siretDuClient</code>, passé dans <code>attendUnSiret</code>, que la facture et la facture d'acompte lisent au lieu d'en écrire un second ; le « Mr. » posé devant une collectivité nommée sans pastille ; la phrase « attend sa réponse » de <code>docs/facture-electronique-plateforme-comprise.md</code> ; la ligne du « Mr. » dans <code>TODO.md</code>.</li>
 </ul>
 <h2 id="ce-qui-a-été-fait-autrement-et-pourquoi">Ce qui a été fait autrement, et pourquoi</h2>
 <ul>
@@ -216,15 +249,18 @@
 <li><strong>L'option pour les débits ne s'imprime que si la facture porte de la TVA et des prestations</strong> : en franchise ou en autoliquidation, l'artisan n'en reverse aucune, et la pièce porterait deux mentions qui se contredisent ; sur une vente de biens seule, l'option ne vaut pas (CGI, art. 269, 2-c).</li>
 <li><strong>Le papier de l'avoir change sans planche</strong> : le texte change, pas la place. La phrase « Rectifie la facture… » portait déjà une catégorie, fausse pour une vente ; les mentions de TVA s'écrivent là où la franchise s'écrivait. Les mots sont ceux de la loi et de la facture.</li>
 <li><strong>La facture d'acompte de qui fait « les deux » prend « Prestations » d'office</strong>, sans question : rien ne se choisit sur un acompte aujourd'hui. Ouvert ci-dessous.</li>
-<li><strong>Le SIRET du client n'est pas exigé</strong> : le repère d'une entreprise à l'étranger est codé (sa A) ; reste sa date, dès aujourd'hui ou au 1er septembre 2027.</li>
+<li><strong>Le SIRET du client exigé au 1er septembre 2027, pas avant</strong> (quatrième temps) : la loi donne deux dates selon la taille de l'entreprise qui facture ; Cause tient ses artisans pour des PME, comme son émission (<code>pieceDeLaFacture</code>) : une date, pas un réglage. Un artisan qui serait une ETI verrait la mention exigée un an après la loi : ses factures sans SIRET d'ici là en manqueraient. Celles dont la fiche porte le SIRET l'impriment dès aujourd'hui. Posé à sa comptable.</li>
+<li><strong>Quatrième temps : le client public aussi.</strong> La règle est celle du SIRET imprimé (<code>attendUnSiret</code>) : une mairie a un SIRET, et Chorus Pro le demande.</li>
+<li><strong>Quatrième temps : l'avoir ne vérifie rien.</strong> Il redit le SIRET figé de sa facture (<code>avoir-pdf.ts</code>) ; le lui demander à part ferait deux règles.</li>
+<li><strong>Quatrième temps : rien de ce qui est parti ne change.</strong> Un chantier créé sous « Mr. Collège Jules Verne » garde son nom : pas de migration, la règle change ce qui s'écrit désormais. <code>porteDejaSonAppellation</code> ne bouge pas : il reste tenu mot pour mot contre la migration 0036 (<code>scripts/test-civilite.ts</code>).</li>
 <li><strong>Le réglage écrit ne se réécrit jamais</strong> : qui répond « Des ventes de biens » garde « Le mois où mon client me paie » en base ; l'écran ne le propose plus, et il revient s'il facture un jour des prestations. Une facture se lit sur lui, une vente exceptée.</li>
 <li><strong>Une facture « Les deux » se compte comme des prestations</strong> : la catégorie est celle de la facture, pas de chaque ligne (sa planche, sous réserve de sa comptable).</li>
 <li><strong>Les mots du relevé suivent ses lignes</strong> : « Encaissé ou facturé » dans la colonne quand il mêle les deux, « 2 règlements, 1 facture » au compte, « vos règlements et de vos factures émises » au pied ; sans ligne, le régime de ce qu'il facture.</li>
 <li><strong>Le registre vide annonce ce qu'il facture</strong> : le dossier porte <code>regime</code> à côté du réglage, sans quoi un vendeur de biens lirait le 44574 sur un registre où il n'y en a pas.</li>
 <li><strong>La case « À l'étranger » n'est que sur la fiche</strong> : la création du chantier garde la case SIRET, jamais exigée là. Pas dessinée : ouvert ci-dessous.</li>
 <li><strong>Troisième temps : un client public garde son SIRET.</strong> Sa phrase dit « seulement une entreprise » ; une mairie en a un, et Chorus Pro ne reçoit pas de facture sans lui. Confiance haute ; à lui de le confirmer.</li>
-<li><strong>Troisième temps : le « Mr. » d'une collectivité sans pastille n'est pas touché.</strong> La règle du SIRET lit la catégorie que lisent sa liste de clients, la sous-traitance et Chorus Pro ; le « Mr. » lit une autre liste, tenue mot pour mot contre la migration 0036 (<code>scripts/test-civilite.ts</code>). Retirer ce « Mr. » change le nom imprimé de clients existants, sur 46 appels : à lui.</li>
-<li><strong>Troisième temps : la fiche d'une société sans pastille ne montre pas sa case SIRET</strong>, que ses pièces portent. Antérieur (l'ancienne règle portait le SIRET de toute fiche sans civilité), réduit par la correction, pas fermé : l'allumer sans pastille est un écran à dessiner. Une pastille touchée la montre.</li>
+<li><strong>Troisième temps : le « Mr. » d'une collectivité sans pastille n'est pas touché.</strong> La règle du SIRET lit la catégorie que lisent sa liste de clients, la sous-traitance et Chorus Pro ; le « Mr. » lit une autre liste, tenue mot pour mot contre la migration 0036 (<code>scripts/test-civilite.ts</code>). Retirer ce « Mr. » change le nom imprimé de clients existants, sur 46 appels : à lui. Tranché au quatrième temps (<em>« 2 ok »</em>) : retiré, pour ce qui s'écrit désormais.</li>
+<li><strong>Troisième temps : la fiche d'une société sans pastille ne montre pas sa case SIRET</strong>, que ses pièces portent. Antérieur (l'ancienne règle portait le SIRET de toute fiche sans civilité), réduit par la correction, pas fermé : l'allumer sans pastille est un écran à dessiner. Une pastille touchée la montre. Dessiné au quatrième temps (<em>« 3 ok »</em>) : <code>appli/soignee/societe-sans-pastille.html</code>. Rien ne presse avant le 1er septembre 2027 : avant, sa facture ne demande pas ce SIRET.</li>
 <li><strong>Troisième temps : le drapeau du planning qui montre les factures d'acompte d'un chantier</strong> (<code>facturesDAcompte</code>) reste lu sur la fiche : il dit si ce client en veut aujourd'hui ; chaque bouton, lui, se juge sur sa pièce.</li>
 <li><strong>La règle des manques dans le passage d'entretien est un pansement assumé</strong> : elle vit chez chaque appelant d'<code>emettreFacture</code>, pas dans l'émission. La racine (l'émission refuse elle-même) touche les 68 suites qui émettent, souvent sur des entreprises incomplètes : <code>TODO.md</code>, « Ce que vous facturez ».</li>
 </ul>
@@ -455,6 +491,103 @@
 <td>12</td>
 </tr>
 </tbody></table></div>
+<p>Le quatrième temps, compté le 27 décembre 2026 avant son commit :</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Liste</th>
+<th>Commande qui l'a tirée du code</th>
+<th>Nombre</th>
+</tr></thead><tbody>
+<tr>
+<td>fichiers du code du quatrième temps</td>
+<td><code>git diff --name-only d71f3579b ddeb6653d | wc -l</code></td>
+<td>15</td>
+</tr>
+<tr>
+<td>fichiers de la planche</td>
+<td><code>git diff --name-only ddeb6653d 0c0d355c1 | wc -l</code></td>
+<td>8, publiés sur <code>main</code> (<code>0758a61af</code>)</td>
+</tr>
+<tr>
+<td>fichiers du lot entier</td>
+<td><code>git diff --name-only $(git merge-base origin/main HEAD) HEAD | wc -l</code>, après la fusion de <code>main</code></td>
+<td>120</td>
+</tr>
+<tr>
+<td>appelants d'<code>attendUnSiret</code></td>
+<td><code>git grep -n 'attendUnSiret(' -- src | grep -v 'export function'</code></td>
+<td>2 (<code>civilite.ts:134</code>, le SIRET imprimé ; <code>mentions-manquantes.ts:116</code>, le SIRET exigé)</td>
+</tr>
+<tr>
+<td>appelants de <code>siretDuClientManque</code></td>
+<td><code>git grep -n 'siretDuClientManque(' -- src | grep -v 'export function'</code></td>
+<td>2 (la facture, <code>mentions-manquantes.ts:255</code> ; la facture d'acompte, <code>facture-d-acompte.ts:54</code>)</td>
+</tr>
+<tr>
+<td>appelants de <code>manquesDeLaFactureAEmettre</code></td>
+<td><code>git grep -n 'manquesDeLaFactureAEmettre(' -- src | grep -v 'export async function'</code></td>
+<td>3 (l'envoi <code>actions.ts:154</code>, l'Urssaf <code>actions.ts:196</code>, le passage d'entretien <code>contrats-entretien.ts:579</code>), tous à la date du jour</td>
+</tr>
+<tr>
+<td>appelants de <code>refusDeLaFactureDAcompte</code></td>
+<td><code>git grep -n 'refusDeLaFactureDAcompte(' -- src | grep -v 'export function'</code></td>
+<td>1 (<code>factures-d-acompte.ts:89</code>)</td>
+</tr>
+<tr>
+<td>appels d'<code>avecCivilite</code></td>
+<td><code>git grep -n 'avecCivilite(' -- src | grep -v 'export function' | wc -l</code></td>
+<td>44</td>
+</tr>
+<tr>
+<td>ce qui pose une civilité ailleurs</td>
+<td><code>git grep -n "CIVILITE_PAR_DEFAUT|CIVILITES\[" -- src | grep -v '^src/lib/civilite.ts'</code></td>
+<td>5 : quatre sur un choix fait (<code>DevisCompletClient.tsx:1703</code>, <code>identite-personne.ts:49</code>, <code>import-pieces.ts:640</code>, le compte), un commentaire (<code>mise-en-demeure.ts:120</code>) ; aucune par défaut</td>
+</tr>
+<tr>
+<td>suites de la règle du SIRET exigé</td>
+<td><code>git grep -l -E "manquesDeLaFactureAEmettre|faireLaFactureDAcompte|refusDeLaFactureDAcompte|manquesDeLaFacture\b|siretDuClient|attendUnSiret|emettreFactureAction|envoyerALUrssafAction|siretDuClientManque|JOUR_DU_SIRET_DU_CLIENT" -- scripts</code></td>
+<td>11 (10 base et pures, 1 navigateur)</td>
+</tr>
+<tr>
+<td>suites qui nomment une collectivité</td>
+<td><code>git grep -l -i -E "coll[eè]ge|lyc[ée]e |[ée]cole |h[ôo]pital|d[ée]partement de|conseil d[ée]partemental|m[ée]tropole|agglom[ée]ration|pr[ée]fecture|ccas|sivom|office public" -- 'scripts/test-*'</code></td>
+<td>14</td>
+</tr>
+<tr>
+<td>suites qui lisent la règle du nom</td>
+<td><code>git grep -l -E "avecCivilite|nomDuChantier|estUnClientPublic|categorieDuClient" -- 'scripts/test-*'</code></td>
+<td>16</td>
+</tr>
+<tr>
+<td>les trois listes, sans doublon</td>
+<td>leur union, <code>sort -u</code></td>
+<td>37 (26 base et pures, 11 navigateur)</td>
+</tr>
+<tr>
+<td>suites navigateur jouées</td>
+<td>les 11, plus les écrans de la facture, de la fiche et de la facture d'acompte (<code>test-ce-que-vous-facturez-e2e</code>, <code>test-facture-x-de-l-ecran-e2e</code>, <code>test-entreprises-et-sous-traitance-e2e</code>, <code>test-modifier-client-e2e</code>, <code>test-facture-d-acompte-e2e</code>)</td>
+<td>16</td>
+</tr>
+<tr>
+<td>situations de la suite neuve</td>
+<td><code>grep -c '^  await test(' scripts/test-siret-du-client-db.ts</code></td>
+<td>14</td>
+</tr>
+<tr>
+<td>suites base qui passent par la règle datée (trouvaille 3)</td>
+<td><code>git grep -l -E "manquesDeLaFactureAEmettre|emettreFactureAction|envoyerALUrssafAction|faireLaFactureDAcompte|factureDuPassageAvecSonCompteRendu|refusDeLaFactureDAcompte|manquesDeLaFacture\b|siretDuClientManque|faireLaFactureDAcompteAction" -- 'scripts/test-*.ts' | grep -v e2e</code></td>
+<td>11</td>
+</tr>
+<tr>
+<td>suites navigateur qui envoient une facture ou font une facture d'acompte</td>
+<td><code>grep -l -E "envoyer-la-facture|faire-la-facture-d-acompte|avance-immediate|envoyer-a-l-urssaf|Envoyer la facture" scripts/*-e2e.ts</code> : 16 ; plus <code>test-ce-que-vous-facturez-e2e</code>, <code>test-facture-x-de-l-ecran-e2e</code>, <code>test-entreprises-et-sous-traitance-e2e</code>, <code>test-factures-d-acompte-chez-la-comptable-e2e</code></td>
+<td>20</td>
+</tr>
+<tr>
+<td>clients « entreprise » des montages encore sans SIRET</td>
+<td><code>git grep -n -E 'devisParti\([^)]*civilite: "entreprise"' -- scripts | grep -v 'siret:'</code></td>
+<td>4, tous dans <code>test-siret-du-client-db</code> (la suite du SIRET elle-même), plus la définition de l'aide</td>
+</tr>
+</tbody></table></div>
 <h2 id="ce-que-chaque-modification-peut-casser-ailleurs">Ce que chaque modification peut casser ailleurs</h2>
 <div class="tablewrap"><table><thead><tr>
 <th>Modification</th>
@@ -597,6 +730,50 @@
 <td><code>git grep -n 'offreLaFactureDAcompte(' -- src</code> : les deux boutons jugeaient sur la fiche, <strong>corrigés</strong> ; <code>veutSaFactureDAcompte</code> du chantier (<code>paiements-facture.ts:1329</code>) reste sur la fiche, voulu</td>
 <td><code>git grep -n 'clientDeLaFactureDAcompte(' -- src</code> : 3</td>
 <td><code>npx tsx scripts/test-siret-du-client-db.ts</code> (le cas renommé, rouge sur chacun des trois sabotages) ; les 20 suites de la facture d'acompte : 22 vertes avec la suite neuve et <code>test-client-du-brouillon</code> ; <code>test-facture-d-acompte-e2e</code></td>
+</tr>
+</tbody></table></div>
+<p>Le quatrième temps :</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Modification</th>
+<th>Le même défaut ailleurs</th>
+<th>Qui emploie ce qui a été touché</th>
+<th>Ce qui y a été joué</th>
+</tr></thead><tbody>
+<tr>
+<td>Le SIRET du client exigé, dans <code>manquesDeLaFacture</code></td>
+<td><code>git grep -n 'emettreFacture(' -- src | grep -v 'export async function'</code> : 3 portes d'émission, chacune demande <code>manquesDeLaFactureAEmettre</code> ; la facture d'acompte, qui a sa propre liste : <strong>corrigée</strong> ; l'avoir redit le SIRET figé de sa facture, voulu</td>
+<td><code>git grep -n 'manquesDeLaFactureAEmettre(' -- src</code> : 3</td>
+<td><code>npx tsx scripts/test-siret-du-client-db.ts</code> (14 : la veille et le jour, heure de Paris ; chaque catégorie ; la facture d'acompte) ; <code>test-cadre-de-facturation</code> (4 cas neufs) ; <code>test-documents-en-regle</code> ; les 10 suites base et pures de sa liste, vertes</td>
+</tr>
+<tr>
+<td><code>attendUnSiret</code>, sorti de <code>siretDuClient</code></td>
+<td><code>git grep -n 'casesDuClient(' -- src</code> : la fiche demande toujours la pastille seule, la société sans pastille n'a pas de case (planche publiée)</td>
+<td><code>git grep -n 'siretDuClient(' -- src</code> : 6 ; <code>attendUnSiret(</code> : 2</td>
+<td><code>test-client-du-brouillon</code> (12), <code>test-plateforme-facture-db</code> (18), <code>test-facture-sans-devis-db</code> (21), <code>test-facture-x-emission-db</code> (5), verts</td>
+</tr>
+<tr>
+<td>La facture d'acompte attend le SIRET</td>
+<td><code>git grep -n 'offreLaFactureDAcompte(' -- src</code> : ses boutons ne regardent ni l'adresse ni le SIRET, le refus le dit au toucher ; le commentaire de <code>offreLaFactureDAcompte</code> ne nommait que l'adresse : <strong>corrigé</strong></td>
+<td><code>git grep -n 'refusDeLaFactureDAcompte(' -- src</code> : 1</td>
+<td><code>test-facture-d-acompte-db</code>, <code>test-acompte-par-la-banque-db</code>, <code>test-fermeture-compte-db</code>, <code>test-rectifications-db</code>, <code>test-roles-capacites-db</code> ; <code>test-facture-d-acompte-e2e</code>, <code>test-factures-d-acompte-chez-la-comptable-e2e</code></td>
+</tr>
+<tr>
+<td>Le passage d'entretien juge le SIRET à sa date (trouvaille 1)</td>
+<td><code>git grep -n 'manquesDeLaFactureAEmettre(' -- src</code> : l'envoi et l'Urssaf émettent à l'horloge, comme ils jugent ; seul le passage émet à une autre date</td>
+<td>1 (<code>src/app/paysage/fiche/actions.ts:179</code>)</td>
+<td>le cas neuf de <code>test-contrats-entretien-db</code>, rouge sur l'ancien appel (« le 1er septembre 2027, la facture d'une entreprise sans SIRET est partie »), vert corrigé ; <code>test-fiche-entretien-e2e</code></td>
+</tr>
+<tr>
+<td>Les montages des suites reçoivent un SIRET (trouvaille 3)</td>
+<td>la date avancée en local (<code>JOUR_DU_SIRET_DU_CLIENT</code> à <code>2026-01-01</code>, remis ensuite) : les 11 suites base de la règle datée et les 20 suites navigateur qui envoient une facture, jouées ; 8 rougissaient hors des cas de la date</td>
+<td>les aides <code>devisParti</code> (<code>scripts/_facture-d-acompte.ts</code>, <code>test-acompte-par-la-banque-db</code>), <code>chantierAvecAcompte</code>, <code>factureDuChantier</code>, <code>brouillon</code></td>
+<td>date avancée : les 6 suites base et les 2 navigateur vertes ; vraie date : les 11 suites base, <code>test-facture-d-acompte-e2e</code>, <code>test-factures-d-acompte-chez-la-comptable-e2e</code>, <code>test-fiche-entretien-e2e</code>, <code>test-facture-e2e</code>, vertes</td>
+</tr>
+<tr>
+<td><code>avecCivilite</code> ne pose plus de « Mr. » devant une collectivité</td>
+<td><code>git grep -n "CIVILITE_PAR_DEFAUT|CIVILITES\[" -- src</code> : aucune autre civilité par défaut ; <code>porteDejaSonAppellation</code> ne change pas (la parité avec la migration 0036) ; <code>mise-en-demeure.ts:128</code> ne le lit que sous un choix fait</td>
+<td><code>git grep -n 'avecCivilite(' -- src | grep -v 'export function'</code> : 44 appels</td>
+<td><code>test-civilite</code> (le cas neuf et la parité), <code>test-client-public</code>, <code>test-nom-chantier</code>, <code>test-tri-clients</code>, <code>test-import-pieces</code>, <code>test-rapport-civilite-pdf</code>, <code>test-message-client</code> (32), <code>test-siret-du-client-db</code> (le chantier et son devis) ; <code>test-choix-civilite-e2e</code>, <code>test-nouveau-chantier-e2e</code></td>
 </tr>
 </tbody></table></div>
 <h2 id="la-revue-indépendante">La revue indépendante</h2>
@@ -791,6 +968,68 @@
 <td>« Les tests » ; <code>npx tsc --noEmit</code> 0 ; la fusion de <code>main</code> (<code>1bd360877</code>) a déplacé la base</td>
 </tr>
 </tbody></table></div>
+<p>Le quatrième temps : le skill <code>revue-des-oublis</code> sur <code>541dda791</code>, <code>ddeb6653d</code>, <code>0c0d355c1</code> et <code>846103851</code>, en lecture seule. Dix trouvailles :</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Ce qu'elle a cherché</th>
+<th>Ce qu'elle a trouvé</th>
+<th>Ce que la session en a fait, et ce qu'elle a lu pour le dire</th>
+</tr></thead><tbody>
+<tr>
+<td><code>sed -n '529,535p;575,581p' src/server/repositories/contrats-entretien.ts</code></td>
+<td>1. le passage d'entretien jugeait le SIRET exigé à l'horloge, et émettait à la date du passage</td>
+<td><strong>corrigé</strong> : <code>src/server/repositories/contrats-entretien.ts:579</code> passe <code>maintenant</code> ; un cas neuf de <code>test-contrats-entretien-db</code>, rouge sur l'ancien appel, vert corrigé</td>
+</tr>
+<tr>
+<td><code>grep -n -i 'public|coll' docs/lot-planche-societe-sans-pastille.md</code></td>
+<td>2. une collectivité nommée sans pastille : sa facture demandera le SIRET, sa fiche ne montre pas la case ; la planche ne parlait que de la société</td>
+<td><strong>corrigé pour la planche</strong> : un second sujet, « Collège Jules Verne », sur le vrai écran figé (<code>appli/soignee/societe-sans-pastille.html</code>, publiée sur <code>main</code>, <code>0eb967e75</code>) ; la ligne de <code>TODO.md</code> dit les deux. Le code attend son choix</td>
+</tr>
+<tr>
+<td><code>git grep -n 'faireLaFactureDAcompte(' -- scripts | grep -v 'new Date("20|jour)'</code></td>
+<td>3. des suites facturent une entreprise sans SIRET à l'horloge : rouges le 1er septembre 2027</td>
+<td><strong>corrigé</strong> : mesuré en avançant la date en local (« Ce que chaque modification peut casser ailleurs ») ; 8 suites rouges, leurs clients « entreprise » ont leur SIRET ; <code>scripts/test-siret-du-client-db.ts:349</code> daté du jour du lot ; date remise (<code>git diff -- src/lib/mentions-manquantes.ts</code> vide)</td>
+</tr>
+<tr>
+<td><code>grep -n 'Légifrance' appli/soignee/questions-au-comptable.html</code></td>
+<td>4. le texte de l'article pas lu sur Légifrance, alors qu'il offrait l'accès</td>
+<td><strong>en partie</strong> : l'article est lu (<code>LEGIARTI000050811276</code>, copie de Légifrance sur codes.droit.org, relue le 27 décembre : « Décret n°2024-1195 du 21 décembre 2024 - art. 1 », sans note de date) ; la disposition qui fixe la date ne l'est pas : Légifrance refuse la lecture automatique, deux fois. Une ligne de <code>TODO.md</code>, et la question 16 la pose à sa comptable</td>
+</tr>
+<tr>
+<td><code>grep -n -i siret src/lib/facture-atlas.ts src/server/repositories/factures-atlas.ts</code></td>
+<td>5. la facture de Cause à un artisan partira sans son SIREN au 1er septembre 2027, ni exigée ni écartée</td>
+<td><strong>écarté du lot, à lui</strong> : elle imprime le SIRET de l'artisan quand il le porte (<code>src/lib/facture-atlas.ts:124</code>) ; elle part à l'encaissement, sans geste, et la refuser laisserait un abonnement payé sans facture. Le geste juste (demander le SIRET à l'abonnement) est un écran de son abonnement : une ligne de <code>TODO.md</code></td>
+</tr>
+<tr>
+<td><code>grep -n 'restent ses deux réponses' TODO.md</code></td>
+<td>6. une entrée de <code>TODO.md</code> attendait encore ses réponses</td>
+<td><strong>corrigé</strong> : <code>TODO.md:4560</code> dit le SIRET exigé au 1er septembre 2027, codé, la date posée à sa comptable</td>
+</tr>
+<tr>
+<td><code>grep -n 'décide aussi du « Mr. »' ARCHITECTURE.md</code></td>
+<td>7. l'architecture et le relais disaient l'ancienne règle du « Mr. »</td>
+<td><strong>corrigé</strong> : <code>ARCHITECTURE.md:35731</code> et la règle 3 de l'ordre des questions, <code>HANDOVER.md:9590</code></td>
+</tr>
+<tr>
+<td><code>grep -c -i 'quatrième temps' docs/lot-ce-que-vous-facturez.md docs/lot-ce-que-vous-facturez.html</code></td>
+<td>8. la page du document pas refaite</td>
+<td><strong>corrigé</strong> : <code>node scripts/md-en-page.mjs docs/lot-ce-que-vous-facturez.md</code>, après ces corrections</td>
+</tr>
+<tr>
+<td><code>awk 'NR&gt;=130 &amp;&amp; NR&lt;=251' docs/lot-ce-que-vous-facturez.md | grep -n 'npm run voir|pas vérifiable'</code></td>
+<td>9. aucun écran du temps regardé</td>
+<td><strong>corrigé</strong> : regardés par la porte d'entrée, la date avancée en local (« Les tests ») : « Il manque une mention obligatoire. Le SIRET du client », « Compléter » vers la fiche ; un chantier « Collège Jules Verne » créé depuis <code>/chantiers/nouveau</code>, sans « Mr. » sur son devis ni à l'accueil</td>
+</tr>
+<tr>
+<td><code>sed -n '417,420p' src/server/repositories/factures.ts</code></td>
+<td>10. le commentaire disait « les deux mentions de la loi »</td>
+<td><strong>corrigé</strong> : <code>src/server/repositories/factures.ts:417</code>, « Deux des mentions […], celles de l'émetteur »</td>
+</tr>
+<tr>
+<td>ce qu'elle n'a pas pu vérifier</td>
+<td>la date légale ; deux dates pour une même page de Service-Public ; les suites navigateur au 1er septembre 2027 ; <code>test-contrats-entretien-db</code></td>
+<td>la date : trouvaille 4 ; les deux dates : le jour de lecture et le tampon de la page, <code>docs/check-up-legal-documents.md:104</code> les distingue désormais ; les suites navigateur et <code>test-contrats-entretien-db</code> : jouées, date avancée (trouvaille 3)</td>
+</tr>
+</tbody></table></div>
 <h2 id="les-tests">Les tests</h2>
 <p>Contre une base montée (<code>source scripts/monter-base-locale.sh</code>), sans la batterie :</p>
 <ul>
@@ -821,11 +1060,21 @@
 <li><strong>Regardés</strong> : les deux devis rendus en image, « Mr. Jean Morel » sans SIRET, « SARL Les Tilleuls » avec son SIRET sous l'adresse. Aucun écran de l'appli ne change : la fiche, la création du chantier et la facture lisent ce qu'elles lisaient.</li>
 <li><strong>Les gardes</strong> : <code>npx tsc --noEmit</code> 0 ; les douze gardes vertes ; <code>garde-tirets</code> et <code>garde-doublons</code> sur chaque ligne ajoutée et sur la suite neuve : rien refusé.</li>
 </ul>
+<p><strong>Le quatrième temps</strong>, contre une base montée :</p>
+<ul>
+<li><strong>Rouge d'abord</strong> : les cas neufs du SIRET exigé sur l'ancien code, <code>test-siret-du-client-db</code> 11 sur 13 (« pas exigé d'une entreprise le 1er septembre 2027 », la facture d'acompte « elle est partie ») ; ceux du « Mr. », <code>test-civilite</code> (« Collège Jules Verne reçoit un Mr. ») et <code>test-siret-du-client-db</code> (« le chantier s'appelle Mr. Collège Jules Verne »), rouges.</li>
+<li><strong>Suites base et pures</strong> : les 26 de la liste, jouées l'une après l'autre, 26 vertes (code 0), dont <code>test-siret-du-client-db</code> (14), <code>test-civilite</code> (« Tous les contrôles de la civilité sont passés », parité avec la migration 0036 comprise), <code>test-cadre-de-facturation</code>, <code>test-documents-en-regle</code>, <code>test-message-client</code> (32) ; puis <code>test-client-du-brouillon</code> (12), <code>test-plateforme-facture-db</code> (18), <code>test-facture-sans-devis-db</code> (21), <code>test-facture-x-emission-db</code> (5), qui lisent la règle déplacée.</li>
+<li><strong>Navigateur</strong> : <code>npm run test:e2e -- --seulement</code> sur les 16, 16 sur 16 (« 16/16 suites réussies »).</li>
+<li><strong>Le 1er septembre 2027, joué d'avance</strong> : <code>JOUR_DU_SIRET_DU_CLIENT</code> mis à <code>2026-01-01</code> en local. Les 11 suites base de la règle datée : 9 rouges, 3 attendus (les cas de la date eux-mêmes : <code>test-contrats-entretien-db</code>, <code>test-siret-du-client-db</code>, <code>test-cadre-de-facturation</code>) et 6 bombes (<code>test-acompte-par-la-banque-db</code> 2, <code>test-cadre-de-facturation-db</code> 3, <code>test-documents-en-regle-db</code> 4, <code>test-facture-d-acompte-db</code>, <code>test-fermeture-compte-db</code>, <code>test-rectifications-db</code>) ; les 20 suites navigateur qui envoient une facture : 18 sur 20 (<code>test-facture-d-acompte-e2e</code>, <code>test-factures-d-acompte-chez-la-comptable-e2e</code>). Après les SIRET des montages : les 6 et les 2, vertes. Date remise, <code>npx tsc --noEmit</code> 0, puis les 11 suites base (vertes) et 4 suites navigateur (<code>test-facture-d-acompte-e2e</code>, <code>test-factures-d-acompte-chez-la-comptable-e2e</code>, <code>test-fiche-entretien-e2e</code>, <code>test-facture-e2e</code> : « 4/4 suites réussies »).</li>
+<li><strong>Regardés</strong>, la date avancée, par la porte d'entrée (connecté, sur la démonstration) : la facture d'une entreprise sans SIRET, « Envoyer la facture » touché : « Il manque une mention obligatoire. », « Le SIRET du client », « Compléter » vers <code>/chantiers/&lt;id&gt;/coordonnees</code> ; un chantier « Collège Jules Verne » créé depuis <code>/chantiers/nouveau</code> : son devis sans « Mr. », l'accueil « Collège Jules Verne ». L'écran de développement signale « 1 Issue » : l'avertissement d'<code>eval</code> de React sous la politique de sécurité, sur chaque page (<code>/</code> compris), sans lien avec le lot.</li>
+<li><strong>La planche</strong> : <code>node scripts/planche-figee/parcourir.mjs</code>, 21 gestes, « gestes sans mot ni réponse : 0 », aucune erreur ; Aujourd'hui, A et B regardés à 390 px (<code>docs/lot-planche-societe-sans-pastille.md</code>).</li>
+<li><strong>Les gardes</strong> : <code>npx tsc --noEmit</code> 0 après une erreur de la suite neuve corrigée avant la poussée (une civilité <code>null</code> passée à <code>creerChantierAction</code>, que <code>tsc</code> refusait ; le tuyau masquait son code) ; les douze gardes vertes (<code>test-pas-de-code-mort</code>, <code>test-pas-de-doublon</code>, <code>test-couches</code>, <code>test-chartes-lisibles</code>, <code>test-pas-de-pansement</code>, <code>test-todo-sans-titre-menteur</code>, <code>test-garde-tirets</code>, <code>test-nom-cause</code>, <code>test-aucune-fleche</code>, <code>test-toujours-un-retour</code>, <code>test-une-seule-recherche</code>, <code>test-chiffre-dans-la-case</code>) ; <code>garde-tirets</code> et <code>garde-doublons</code> sur chaque ligne ajoutée : rien refusé.</li>
+</ul>
 <h2 id="la-batterie">La batterie</h2>
 <p>Pas jouée. Niveau 3 (<code>npm run verifier:avant-livraison</code>) : elle attend son « oui », et <code>main</code> aussi.</p>
 <h2 id="la-mesure">La mesure</h2>
 <ul>
-<li>trouvé par la revue : 31 (12 au premier temps : 8 corrigées, 1 en partie, 3 écartées ou laissées à lui ; 11 au second, toutes corrigées ; 8 au troisième : 5 corrigées, 1 en partie, 2 laissées à lui)</li>
+<li>trouvé par la revue : 41 (12 au premier temps : 8 corrigées, 1 en partie, 3 écartées ou laissées à lui ; 11 au second, toutes corrigées ; 8 au troisième : 5 corrigées, 1 en partie, 2 laissées à lui ; 10 au quatrième : 8 corrigées, 1 en partie, 1 laissée à lui)</li>
 <li>trouvé par le patron après livraison : 0 (le lot n'est pas livré, il n'est pas sur <code>main</code> ; sa phrase du troisième temps redit la règle, et le défaut de la civilité retirée a été trouvé par la relecture qu'elle a demandée)</li>
 </ul>
 <h2 id="ce-qui-reste-ouvert">Ce qui reste ouvert</h2>
@@ -834,8 +1083,8 @@
 <th>Qui le tranche</th>
 </tr></thead><tbody>
 <tr>
-<td>Le SIRET du client exigé : la date, dès aujourd'hui ou au 1er septembre 2027</td>
-<td>lui</td>
+<td>Le SIRET du client exigé au 1er septembre 2027 : la date, et le client public</td>
+<td>sa comptable (question 16), puis lui</td>
 </tr>
 <tr>
 <td>Une facture « Les deux » comptée comme des prestations</td>
@@ -870,12 +1119,16 @@
 <td>lui, pour le confirmer</td>
 </tr>
 <tr>
-<td>« Mr. » devant une collectivité sans pastille (« Mr. Département de Loire-Atlantique »)</td>
-<td>lui : c'est le nom imprimé de clients existants</td>
+<td>La case SIRET d'une société ou d'une collectivité sans pastille, que ses pièces portent et que sa fiche ne montre pas</td>
+<td>lui : A ou B sur la planche publiée, puis la session code</td>
 </tr>
 <tr>
-<td>La case SIRET d'une société sans pastille, que ses pièces portent et que sa fiche ne montre pas</td>
-<td>lui : un écran, une planche d'abord</td>
+<td>La facture de Cause à un artisan sans SIRET, au 1er septembre 2027</td>
+<td>lui : demander le SIRET à l'abonnement, un écran à dessiner (<code>TODO.md</code>)</td>
+</tr>
+<tr>
+<td>La date du SIRET du client lue dans le décret sur Légifrance</td>
+<td>sa comptable (question 16), ou lui</td>
 </tr>
 <tr>
 <td>La facture d'un passage d'entretien sans civilité, pas jouée en base</td>

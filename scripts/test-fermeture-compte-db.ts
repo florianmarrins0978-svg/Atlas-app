@@ -372,6 +372,10 @@ async function main() {
   // immuable et retient son acompte sans cascade. La porte de 0209 doit la
   // laisser partir, et l'ordre des tables se trouver seul.
   const pro = await clientsRepo.creerClient(efface, { nom: "SARL Démo Bâtiment", civilite: "entreprise", adresse: "3 quai des Docks, 44000 Nantes", telephone: "0644444444" });
+  // Une entreprise établie en France a son SIRET : sans lui, sa facture
+  // s'arrête au 1er septembre 2027 (`siretDuClientManque`), et la suite
+  // rougirait ce jour-là (trouvaille 3 de la quatrième revue).
+  await clientsRepo.mettreAJourClient(efface, pro.id, { siret: "552 100 554 00025" });
   const ch6 = await chantiersRepo.creerChantier(efface, { nom: "Charpente", clientId: pro.id });
   await lignesPrixRepo.ajouterLignePrix(efface, ch6.id, "Charpente", "1000.00");
   const d6 = await devisRepo.getOuCreerDevisBrouillon(efface, ch6.id);

@@ -75,6 +75,10 @@ async function sansReponse(ctx: Ctx) {
 
 async function brouillon(ctx: Ctx) {
   const client = await clientsRepo.creerClient(ctx, { nom: "SARL Les Tilleuls", civilite: "entreprise", adresse: "18 avenue de la Gare, 44000 Nantes" });
+  // Une entreprise établie en France a son SIRET : sans lui, sa facture
+  // s'arrête au 1er septembre 2027 (`siretDuClientManque`), et la suite
+  // rougirait ce jour-là (trouvaille 3 de la quatrième revue).
+  await clientsRepo.mettreAJourClient(ctx, client.id, { siret: "552 100 554 00025" });
   const chantier = await chantiersRepo.creerChantier(ctx, { nom: "Chez les Tilleuls", clientId: client.id });
   const facture = await creerFactureSansDevis(ctx, chantier.id, new Date("2026-12-20T09:00:00Z"));
   const a = await ajouterLigneDeFacture(ctx, facture.id, "20.00");
@@ -248,7 +252,7 @@ async function main() {
     const ctx = await contexte("acompte");
     await entreprisesRepo.mettreAJourEntreprise(ctx, { conditions: { acomptePourcent: "30" } });
     await sansReponse(ctx);
-    const pro = await devisParti(ctx, { nom: "SARL Bâtir Ouest", civilite: "entreprise", adresse: "3 quai des Docks, 44000 Nantes" });
+    const pro = await devisParti(ctx, { nom: "SARL Bâtir Ouest", civilite: "entreprise", adresse: "3 quai des Docks, 44000 Nantes", siret: "552 100 554 00025" });
     const paiementId = await acompteNote(ctx, pro.chantierId);
     const refus = await faireLaFactureDAcompte(ctx, paiementId);
     assert.equal(refus.ok, false);

@@ -33,7 +33,9 @@ nommée sans pastille. Reste :
 | la facture d'acompte chez qui fait « les deux » | elle prend « Prestations » d'office, sans question : rien ne se choisit sur un acompte aujourd'hui. À lui, si un acompte de vente de biens se présente |
 | la clause 3 des conditions générales d'origine | elle dit le taux d'un particulier ou d'une entreprise ; pour une mairie, le taux de la commande publique n'y est pas, quand le rappel du devis le dit (`src/lib/conditions-generales.ts`, `TEXTE_ORIGINE_CONDITIONS_GENERALES`). C'est son texte, qu'il a retenu tel quel et que chaque artisan réécrit : à lui |
 | les rangées à cocher | 5 copies du dessin de `ChoixEnRangees` restent (`docs/doublons-et-rustines.md`) |
-| **la case SIRET d'une société sans pastille** | ses pièces portent son SIRET (`siretDuClient` lit le nom), sa facture le demandera au 1er septembre 2027, sa fiche ne montre la case que sous une pastille (`casesDuClient`). Sa planche est publiée (`appli/soignee/societe-sans-pastille.html`, `docs/lot-planche-societe-sans-pastille.md`) : A, « Entreprise » allumée d'office ; B, les cases ouvertes sans pastille. Attend son choix, puis le code |
+| **la case SIRET d'une société ou d'une collectivité sans pastille** | leurs pièces portent leur SIRET (`siretDuClient` lit le nom), leur facture le demandera au 1er septembre 2027, leur fiche ne montre la case que sous une pastille (`casesDuClient`). Sa planche est publiée (`appli/soignee/societe-sans-pastille.html`, `docs/lot-planche-societe-sans-pastille.md`) : A, « Entreprise » ou « Public » allumée d'office ; B, les cases ouvertes sans pastille. Attend son choix, puis le code |
+| la facture de Cause à un artisan sans SIRET | au 1er septembre 2027, la facture de l'abonnement imprime le SIRET de l'artisan quand Mon entreprise le porte (`clientSiret: acheteur.siret`, `src/lib/facture-atlas.ts`), sans le demander : elle part à l'encaissement, sans geste, et la refuser laisserait un abonnement payé sans facture. Le geste juste : demander le SIRET à l'abonnement d'un artisan déclaré. À lui : son abonnement, un écran à dessiner (trouvaille 5 de la quatrième revue) |
+| la date du SIRET du client, lue dans le texte | l'article est lu (CGI, annexe II, art. 242 nonies A, copie de Légifrance sur codes.droit.org, rédaction du décret 2024-1195) ; la disposition qui fixe sa date, non : Légifrance refuse la lecture automatique. La date vient de la loi 2023-1322, art. 91, et de Service-Public. À vérifier par sa comptable (question 16) ou par lui sur Légifrance |
 | la facture d'un passage d'entretien sans civilité | pas jouée en base : même appel (`siretDuClient`, `factures.ts`) et même relecture à l'émission que la facture sans devis, jouée par `scripts/test-siret-du-client-db.ts` |
 
 ## ⏳ LES PRIX D'UN FOURNISSEUR : SCANNER, IMPORTER, CHANGER, RETIRER PLUSIEURS, AUGMENTER (26 décembre 2026) : PLANCHE PUBLIÉE ; À LUI DE CHOISIR
@@ -4555,8 +4557,9 @@ pour un particulier et une mairie. **Rien n'est codé.** Reste, dans l'ordre :
    - **les autres mentions neuves du même article, absentes de Cause**
      (relues le 26 décembre 2026 ; à émettre au 1er septembre 2027,
      `docs/check-up-legal-documents.md`) : le SIREN du client sur une facture
-     d'entreprise (1°), qui ne l'arrête pas aujourd'hui (sa planche est
-     choisie ; restent ses deux réponses, plus haut) ; ~~*« Option pour le
+     d'entreprise (1°), exigé au 1er septembre 2027 (codé le 27 décembre 2026 sur
+     la branche `claude/relaxed-noether-61oz7k`, `siretDuClientManque` ; la date
+     posée à sa comptable, question 16) ; ~~*« Option pour le
      paiement de la taxe d'après les débits »* (11° bis), jamais imprimée~~
      **imprimée depuis le 27 décembre** quand la facture porte de la TVA et
      des prestations (`mentionsDeTva`) ; l'adresse de

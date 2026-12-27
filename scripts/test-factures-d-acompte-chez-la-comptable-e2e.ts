@@ -51,7 +51,7 @@ async function derouler(ctx: Ctx, marque: number) {
   // Une facture d'acompte porte ce qu'il facture (migration 0262) : sans réponse, elle se refuse.
   await entreprisesRepo.reglerCeQueVousFacturez(ctx, "prestations");
   const client = `SARL Comptoir ${marque}`;
-  const pro = await devisParti(ctx, { nom: client, civilite: "entreprise", adresse: "3 quai des Docks, 44000 Nantes" });
+  const pro = await devisParti(ctx, { nom: client, civilite: "entreprise", adresse: "3 quai des Docks, 44000 Nantes", siret: "552 100 554 00025" });
   const faite = await faireLaFactureDAcompte(ctx, await acompteNote(ctx, pro.chantierId));
   if (!faite.ok) throw new Error(`la facture d'acompte ne se fait pas : ${faite.raison}`);
   const numero = faite.factureDAcompte.numero;
@@ -147,7 +147,7 @@ async function derouler(ctx: Ctx, marque: number) {
  * patron tel que l'action le joue, puis sa ligne au relevé. Rend son règlement.
  */
 async function acompteParLaBanque(ctx: Ctx, libelle: string): Promise<string> {
-  const sien = await devisParti(ctx, { nom: `SARL ${libelle}`, civilite: "entreprise", adresse: "5 quai des Docks, 44000 Nantes" });
+  const sien = await devisParti(ctx, { nom: `SARL ${libelle}`, civilite: "entreprise", adresse: "5 quai des Docks, 44000 Nantes", siret: "552 100 554 00025" });
   const cle = `e2e:${libelle}`;
   assert.equal(await ajouterVirements(ctx, [{ cle, date: AUJOURDHUI, montant: "360.00", payeur: null, libelle }]), 1);
   const v = (await virementsDepuis(ctx, AUJOURDHUI)).find((x) => x.libelle === libelle);

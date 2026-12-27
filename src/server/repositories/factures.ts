@@ -414,8 +414,8 @@ export function identiteDeLEmetteur(e: EntreprisePourFacture | undefined) {
     // Saisi dans Réglages depuis la création du compte, et oublié ici jusqu'au
     // 3 octobre 2026 : aucune facture ne le portait (migration 0117).
     entrepriseNumeroTva: e?.numeroTva ?? null,
-    // Les deux mentions de la loi du 1er septembre 2027 (migration 0262) :
-    // ce qu'il facture, et son option pour les débits.
+    // Deux des mentions de la loi du 1er septembre 2027 (migration 0262),
+    // celles de l'émetteur : ce qu'il facture, et son option pour les débits.
     entrepriseCeQueVousFacturez: e?.ceQueVousFacturez ?? null,
     entrepriseTvaSurLesDebits: e ? e.tvaExigibilite === "debits" : null,
   };

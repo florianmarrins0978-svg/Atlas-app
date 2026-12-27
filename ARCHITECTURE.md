@@ -6221,7 +6221,8 @@ indifférent :
    détection de société. « Mme Boulangerie du Bourg » est une cliente, pas une
    raison sociale, et la détection n'existe que pour combler son silence.
 3. **Sinon**, la règle d'avant : défaut sur un patronyme nu, rien sur une
-   société.
+   société, ni, depuis le 27 décembre 2026, sur une collectivité
+   (`MARQUEURS_PUBLICS`).
 
 Les deux questions — « a-t-il sa civilité ? » et « est-ce une société ? » —
 étaient mêlées dans une seule fonction ; c'est en donnant la priorité au choix
@@ -35728,8 +35729,11 @@ par « entreprise ou non » : sortir les mairies des entreprises les aurait
 retirés de leurs devis, sans qu'aucun écran ne le montre.
 
 **`MARQUEURS_PUBLICS` est une liste à part de `MARQUEURS_SOCIETE`.** Celle-ci
-décide aussi du « Mr. » et se confronte mot pour mot à la migration 0036 :
-y ajouter « département » changerait le nom imprimé de clients déjà facturés.
+se confronte mot pour mot à la migration 0036 : y ajouter « département »
+ferait diverger le code des noms de chantiers que la migration a écrits.
+Depuis le 27 décembre 2026, les deux décident du « Mr. » : une collectivité
+nommée sans pastille n'en reçoit plus (`avecCivilite`), un chantier déjà créé
+garde le sien.
 
 **Le code service vient de la fiche, quelle que soit la porte de la facture**
 (`poserLaFactureBrouillon`) : le devis ne le porte pas, le bon de commande

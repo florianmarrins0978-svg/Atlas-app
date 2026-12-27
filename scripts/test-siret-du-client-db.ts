@@ -346,7 +346,9 @@ async function main() {
       return { clientId: fiche.id, factureId: (await factureDu(ctx, fiche.id)).factureId };
     };
     const ribault = await sansSiret("Paysages Ribault", { civilite: "entreprise" });
-    assert.equal(await manqueLeSiret(ribault.factureId, new Date()), false, "exigé dès aujourd'hui");
+    // Le jour du lot, pas l'horloge : à l'horloge, ce cas rougirait le 1er
+    // septembre 2027 (trouvaille 3 de la quatrième revue).
+    assert.equal(await manqueLeSiret(ribault.factureId, new Date("2026-12-27T12:00:00Z")), false, "exigé le 27 décembre 2026");
     assert.equal(await manqueLeSiret(ribault.factureId, veille), false, "exigé la veille");
     assert.equal(await manqueLeSiret(ribault.factureId, jour), true, "pas exigé d'une entreprise le 1er septembre 2027");
     await parLaFiche(ctx, ribault.clientId, { siret: SIRET });

@@ -65,10 +65,15 @@ async function contexte(suffixe: string, enRegle = true): Promise<Ctx> {
 }
 
 /** Une facture directe, sur un chantier posé jeudi et vendredi derniers. */
-async function factureDuChantier(ctx: Ctx, nom = "Jardins Ribault", adresse: string | null = "4 rue de la Garenne, Rezé") {
+async function factureDuChantier(ctx: Ctx, nom = "Jardins Ribault", adresse: string | null = "4 rue de la Garenne, Rezé", siret: string | null = null) {
   // **Une entreprise** : la sous-traitance d'une facture sans devis ne s'offre
   // qu'à elle depuis le 4 octobre 2026.
   const client = await clientsRepo.creerClient(ctx, { nom, adresse: adresse ?? undefined, civilite: "entreprise" });
+  // Sans SIRET d'office : des cas éprouvent la fiche qui le reçoit après coup.
+  // Ceux qui demandent ce qui manque le passent : une entreprise établie en France a son SIRET : sans lui, sa facture
+  // s'arrête au 1er septembre 2027 (`siretDuClientManque`), et la suite
+  // rougirait ce jour-là (trouvaille 3 de la quatrième revue).
+  if (siret) await clientsRepo.mettreAJourClient(ctx, client.id, { siret });
   const chantier = await chantiersRepo.creerChantier(ctx, { nom: `Chez ${nom}`, clientId: client.id });
   // Posé par la base : l'application ne propose que des dates à venir, et un
   // chantier facturé est derrière soi.
@@ -195,13 +200,13 @@ async function main() {
 
   await test("une entreprise incomplète : ce qui manque se nomme", async () => {
     const nue = await contexte("nue", false);
-    const { facture } = await factureDuChantier(nue);
+    const { facture } = await factureDuChantier(nue, undefined, undefined, "552 100 554 00025");
     const cles = (await manquesDeLaFactureAEmettre(nue, facture.id)).map((m) => m.cle);
     assert.deepEqual(cles, ["adresse", "siret", "forme", "tva", "ce-que-vous-facturez"]);
   });
 
   await test("l'adresse complétée sur la fiche du client lève le refus du brouillon", async () => {
-    const { client, facture } = await factureDuChantier(ctx, "Mme Sans Adresse", null);
+    const { client, facture } = await factureDuChantier(ctx, "Mme Sans Adresse", null, "552 100 554 00025");
     assert.deepEqual((await manquesDeLaFactureAEmettre(ctx, facture.id)).map((m) => m.cle), ["client-adresse"]);
     await clientsRepo.mettreAJourClient(ctx, client.id, { adresse: "7 allée des Pins, Orvault" });
     assert.deepEqual(await manquesDeLaFactureAEmettre(ctx, facture.id), []);
@@ -289,7 +294,7 @@ async function main() {
   });
 
   await test("en sous-traitance sans numéro du donneur d'ordre, la facture ne part pas", async () => {
-    const { facture } = await factureDuChantier(ctx, "Paysages Sans Numéro");
+    const { facture } = await factureDuChantier(ctx, "Paysages Sans Numéro", undefined, "552 100 554 00025");
     await majAutoliquidationFacture(ctx, facture.id, true);
     assert.deepEqual((await manquesDeLaFactureAEmettre(ctx, facture.id)).map((m) => m.cle), ["tva-client"]);
   });
@@ -460,7 +465,7 @@ async function main() {
   await test("un assureur nommé sans attestation ni adresse : la pièce part quand même", async () => {
     const sans = await contexte("assure-incomplet");
     await entreprisesRepo.mettreAJourEntreprise(sans, { attestationDecennale: null, adresseAssureurDecennale: "" });
-    const { facture } = await factureDuChantier(sans, "Lebrun incomplet");
+    const { facture } = await factureDuChantier(sans, "Lebrun incomplet", undefined, "552 100 554 00025");
     assert.deepEqual(await manquesDeLaFactureAEmettre(sans, facture.id), []);
   });
 

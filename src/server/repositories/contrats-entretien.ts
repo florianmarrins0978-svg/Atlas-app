@@ -576,7 +576,7 @@ export async function factureDuPassageAvecSonCompteRendu(
       // d'`emettreFacture` et non dans l'émission, que des dizaines de suites
       // appellent sur des entreprises incomplètes (`TODO.md`, « Ce que vous
       // facturez »).
-      if ((await manquesDeLaFactureAEmettre(ctx, facture.id)).length > 0) return refus;
+      if ((await manquesDeLaFactureAEmettre(ctx, facture.id, maintenant)).length > 0) return refus;
       await emettreFacture(ctx, facture.id, maintenant);
     }
     const [facture] = await withEntreprise(ctx.utilisateurId, ctx.entrepriseId, (tx) =>

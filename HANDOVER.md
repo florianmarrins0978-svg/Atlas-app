@@ -9587,7 +9587,7 @@ faute d'écran de fiche client.
    tous ses clients existants changent d'apparence du jour au lendemain**.
 2. **L'ordre des questions dans `avecCivilite` n'est pas indifférent** : une
    civilité déjà écrite prime sur tout, puis son choix, puis la détection de
-   société. Inverser les deux premiers redonne « Mme Mme Roux ».
+   société et de collectivité. Inverser les deux premiers redonne « Mme Mme Roux ».
 3. **Le document garde une COPIE.** Corriger une fiche client ne doit pas
    réécrire un devis déjà parti.
 4. **Le placeholder du nom vaut « Bernard », plus « M. Bernard »** — 54 fichiers

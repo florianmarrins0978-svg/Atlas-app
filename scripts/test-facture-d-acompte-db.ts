@@ -98,7 +98,7 @@ async function main() {
   const autre = await nouvelle("Atelier voisin");
 
   console.log("\n=== La faire ===\n");
-  const pro = await devisParti(ctx, { nom: "SARL Bâtir Ouest", civilite: "entreprise", adresse: "3 quai des Docks, 44000 Nantes" });
+  const pro = await devisParti(ctx, { nom: "SARL Bâtir Ouest", civilite: "entreprise", adresse: "3 quai des Docks, 44000 Nantes", siret: "552 100 554 00025" });
   const paiementId = await acompteNote(ctx, pro.chantierId);
   let factureDAcompteId = "";
   let numero = "";
@@ -157,7 +157,7 @@ async function main() {
   });
 
   await essai("sans adresse du client, elle ne se fait pas, et aucun numéro n'est pris", async () => {
-    const s = await devisParti(ctx, { nom: "SAS Sans Adresse", civilite: "entreprise" });
+    const s = await devisParti(ctx, { nom: "SAS Sans Adresse", civilite: "entreprise", siret: "552 100 554 00025" });
     const id = await acompteNote(ctx, s.chantierId);
     const [avant] = await lire<{ n: number }>(ctx, "SELECT count(*)::int AS n FROM factures_d_acompte");
     const r = await faireLaFactureDAcompte(ctx, id);
@@ -285,7 +285,7 @@ async function main() {
   console.log("\n=== « La faire » sur la facture des travaux ===\n");
 
   await essai("repris par la facture avant sa facture d'acompte, l'acompte offre « La faire » sous lui, et elle se fait", async () => {
-    const tard = await devisParti(ctx, { nom: "SAS Démo Charpente", civilite: "entreprise", adresse: "5 rue du Port, 44000 Nantes" });
+    const tard = await devisParti(ctx, { nom: "SAS Démo Charpente", civilite: "entreprise", adresse: "5 rue du Port, 44000 Nantes", siret: "552 100 554 00025" });
     const id = await acompteNote(ctx, tard.chantierId);
     const travaux = (await terminerChantier(ctx, tard.chantierId)).id;
     const avant = (await reglementsRecus(ctx, travaux)).find((r) => r.id === id);
@@ -298,7 +298,7 @@ async function main() {
   });
 
   await essai("la facture des travaux partie, elle ne se fait plus : elle reprend déjà l'acompte", async () => {
-    const partie = await devisParti(ctx, { nom: "SCI Démo Toits", civilite: "entreprise", adresse: "7 rue Haute, 44000 Nantes" });
+    const partie = await devisParti(ctx, { nom: "SCI Démo Toits", civilite: "entreprise", adresse: "7 rue Haute, 44000 Nantes", siret: "552 100 554 00025" });
     const id = await acompteNote(ctx, partie.chantierId);
     const travaux = (await terminerChantier(ctx, partie.chantierId)).id;
     const emise = await emettreFacture(ctx, travaux, new Date());
@@ -314,6 +314,7 @@ async function main() {
 
   await essai("sans devis parti, l'acompte n'offre pas « La faire » au planning", async () => {
     const client = await clientsRepo.creerClient(ctx, { nom: "SARL Démo Sans Devis", civilite: "entreprise", adresse: "9 rue Basse, 44000 Nantes", telephone: "0698765432" });
+    await clientsRepo.mettreAJourClient(ctx, client.id, { siret: "552 100 554 00025" });
     const chantier = await chantiersRepo.creerChantier(ctx, { nom: "Clôture", adresseChantier: "9 rue Basse, 44000 Nantes", clientId: client.id });
     const n = await noterAcompteDuChantier(ctx, chantier.id, { date: AUJOURDHUI, montant: "200.00", moyen: "cheque" });
     assert.ok(n.ok, n.ok ? "" : n.raison);
@@ -383,7 +384,7 @@ async function main() {
 
   await essai("faite deux ans après son acompte, elle retient l'archive dix ans depuis SON jour", async () => {
     const archive = await nouvelle("Atelier archive");
-    const p = await devisParti(archive, { nom: "SARL Tardive", civilite: "entreprise", adresse: "2 rue Haute, 44000 Nantes" });
+    const p = await devisParti(archive, { nom: "SARL Tardive", civilite: "entreprise", adresse: "2 rue Haute, 44000 Nantes", siret: "552 100 554 00025" });
     const r = await noterAcompteDuChantier(archive, p.chantierId, { date: "2024-03-01", montant: "360.00", moyen: "virement" });
     if (!r.ok) throw new Error(`l'acompte ancien n'a pas été noté : ${r.raison}`);
     const faite = await faireLaFactureDAcompte(archive, r.acomptes.notes[0]!.id, new Date("2026-06-15T10:00:00Z"));
