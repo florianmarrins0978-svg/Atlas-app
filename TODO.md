@@ -2,6 +2,12 @@
 
 Trié le 26 décembre 2026 (`docs/lot-tri-du-todo.md`) : 410 entrées en sont sorties, 363 réglées et 47 vieux essais sans trace retirés sur son « Oui » (ses phrases qui n'étaient écrites nulle part ailleurs sont recopiées dans ce document) ; 208 autres, que le tri croit réglées mais qui portent un reste possible, sont restées, marquées « [tri du 26 décembre 2026 : réglé, sauf un reste à relire] ». Elles se relisent telles qu'elles étaient par `git show 553f026:TODO.md`, et un renvoi « `TODO.md` §… » d'un document plus ancien y trouve sa cible.
 
+## ⏳ LE MÉTIER DE L'ENTREPRISE (27 décembre 2026) : PLANCHE PUBLIÉE ; À LUI DE CHOISIR
+
+- Sa réponse : *« Faut la resserve au paysagiste et Elageur mais comment faire ? »*, puis *« Oui pour le jardinier 2 oui »*. Sa planche : `appli/soignee/metier-de-l-entreprise.html`. Le détail : `docs/lot-planche-metier-de-l-entreprise.md`.
+- À lui : la planche telle quelle, ou ce qu'il faut changer (les mots, la place de la question).
+- Puis le code, sur la branche `claude/laughing-gauss-tl77wv` (où vit la ligne « Ajouter son hivernage ») : une colonne neuve sur les entreprises, vide pour les comptes d'aujourd'hui ; une règle pure ; la question de la création du compte ; les cases de Mon entreprise. Une seule batterie pour les trois lots (le devis accepté, la porte, le métier).
+
 ## ⏳ CE QUE VOUS FACTUREZ (27 décembre 2026) : CODÉ SUR LA BRANCHE, CE QUI RESTE
 
 `docs/lot-ce-que-vous-facturez.md`, sur ses planches
@@ -54,15 +60,17 @@ l'étranger » de la fiche, la TVA d'une vente due à sa facture. Reste :
 - Sa planche : `appli/soignee/reprendre-son-devis.html`. Le détail, le verdict et ce que le code devra trancher : `docs/lot-planche-reprendre-son-devis.md`.
 - La racine : la lecture ne rend qu'une phrase, le `pied`, qui tombe dans « Notes / conditions » (`src/lib/conditions-documents.ts:271`) ; un seul texte posé, tenu dans l'en-tête (`bornerTexte`, `src/lib/places-du-papier.ts:957`).
 - Ses décisions : un tableau prêt dans l'appli (26 décembre) ; puis ses colonnes lues sur son devis, tout intitulé réécrivable, chaque phrase gardée ou retirée (27 décembre). « Virement, chèque, espèces » était son réglage.
-- À lui : valider la planche finie (le code attend, sa consigne du 27 décembre) ; la case TVA par taux de son devis, reprise ou non ; les colonnes que l'appli n'a pas (Ref, Remise) gardées vides ou retirées d'office.
-- Puis deux lots de code : la forme Cause (la lecture rend toutes les phrases, plusieurs textes posés, la phrase posée n'est plus recopiée dans les notes, pas de fond quand la photo n'en a pas), puis le tableau en cases (la lecture rend les colonnes, une règle pure les range, le réglage de la forme et des mesures, une seconde mise en page dans `src/server/pdf/document-commun.ts`).
+- Ses remarques suivantes du 27 décembre, dans la planche : la référence par ligne (donnée neuve, copiée du prix fournisseur), la poignée qui agrandit logo et phrases, la case TVA par taux gardée et supprimable.
+- À lui : valider la planche finie (le code attend, sa consigne du 27 décembre) ; les colonnes que l'appli n'a pas (Remise, Référence, Code) gardées vides ou retirées d'office.
+- Puis deux lots de code : la forme Cause (la lecture rend toutes les phrases, plusieurs textes posés, la phrase posée n'est plus recopiée dans les notes, pas de fond quand la photo n'en a pas), puis le tableau en cases (la lecture rend les colonnes, une règle pure les range, la référence sur la ligne, la case TVA par taux, le réglage de la forme et des mesures, une seconde mise en page dans `src/server/pdf/document-commun.ts`).
 
-## ⏳ TVA COLLECTÉE : UNE LIGNE PAR FACTURE, LA FACTURE OUVERTE SURLIGNÉE (26 décembre 2026) : SUR `main`, BATTERIE COMMUNE ; L'ACOMPTE À LUI, AVEC SA COMPTABLE
+## ⏳ TVA COLLECTÉE : UNE LIGNE PAR FACTURE, LA FACTURE OUVERTE SURLIGNÉE (26 décembre 2026) : SUR `main`, BATTERIE COMMUNE ; L'ACOMPTE À LUI, AVEC SA COMPTABLE ; LES ACOMPTES À PART EN PLANCHE
 
 - Sa planche : `appli/soignee/tva-collectee-par-facture.html`, la A (« Ok pour la A »). Le détail du code : `docs/lot-tva-collectee-par-facture.md` ; celui de la planche : `docs/lot-planche-tva-collectee-par-facture.md`.
 - ~~À lui : A ou B ; le surlignage ; la liste par règlement de Ma TVA.~~ Fait : la A, le surlignage tel que dessiné, et la liste « Vos factures » de Ma TVA passée par facture, comme la planche l'annonçait.
 - ~~Niveau 3 : `npm run verifier:avant-livraison` sur son « oui », puis `main`.~~ Fait : batterie commune avec la sauvegarde sans audio (27 décembre 2026), `docs/lot-tva-collectee-par-facture.md`, « Les contrôles ».
 - À lui, avec sa comptable (la question 15 de `appli/soignee/questions-au-comptable.html`, ajoutée le 27 décembre 2026) : un acompte sur une facture à plusieurs taux reste réparti au prorata (`partsDesReglements`, `src/lib/exigibilite-tva.ts`) ; s'il paie une partie précise des travaux, il faudrait un réglage par devis.
+- À lui (27 décembre 2026) : la planche `appli/soignee/tva-acomptes-a-part.html` ; « Les acomptes » (aujourd'hui ou à part) et « Une facture à deux taux » (aujourd'hui, A ou B). Le calcul ne bouge pas : la TVA d'un acompte est due le mois où il est reçu. Le détail : `docs/lot-planche-tva-acomptes-a-part.md`.
 
 ## ⏳ DU, AU : UN SEUL CALENDRIER, PLUSIEURS PÉRIODES D'UN COUP (25 décembre 2026) : SUR `main`, BATTERIE COMMUNE ; À LUI DE DIRE POUR LA SUITE
 

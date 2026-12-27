@@ -44,19 +44,20 @@ const enDonnees = (f) => `data:image/png;base64,${readFileSync(`${D}/${f}`).toSt
 const PHRASE = { texte: "Le jardin qui pousse, l’eau qui suit", t: 758, couleur: "#1f7a3a", taille: 14 };
 
 // Ce que la lecture rend d'un devis en cases (sa demande du 27 décembre :
-// « comprendre qu'il y a 6 lignes et 4 colonnes ») : ses trois parties, et pour
+// « comprendre qu'il y a 6 lignes et 4 colonnes ») : ses quatre parties, et pour
 // chacune ses colonnes, l'intitulé écrit et sa largeur, mesurés sur la page
 // donnée (`cadres.json`). Chaque intitulé se range sous une donnée de l'appli
-// par son nom ; ce qui ne se range sous rien (« Ref », « Remise »,
-// « REFERENCE ») reste une case vide : l'appli n'a rien à y mettre.
+// par son nom ; ce qui ne se range sous rien (« Remise », « REFERENCE »,
+// « Code ») reste une case vide : l'appli n'a rien à y mettre.
 const RANGER = {
   cases: [[/num/i, "numero"], [/date/i, "date"], [/valid/i, "validite"], [/objet|titre/i, "titre"]],
-  lignes: [[/d[ée]sign/i, "designation"], [/qt|quantit/i, "quantite"], [/px|prix|p\.\s?u/i, "pu"], [/montant|total ht/i, "montant"], [/tva/i, "tva"], [/ttc/i, "ttc"], [/unit/i, "unite"]],
+  lignes: [[/^r[ée]f/i, "reference"], [/d[ée]sign/i, "designation"], [/qt|quantit/i, "quantite"], [/px|prix|p\.\s?u/i, "pu"], [/montant|total ht/i, "montant"], [/tva/i, "tva"], [/ttc/i, "ttc"], [/unit/i, "unite"]],
+  tva: [[/base/i, "base"], [/taux/i, "taux"], [/tva|montant/i, "montant"]],
   totaux: [[/net|ttc/i, "ttc"], [/tva/i, "tva"], [/acompte/i, "acompte"], [/ht/i, "ht"]],
 };
 const colonnesLues = cadres["devis-en-cases"].colonnes;
 const LU = Object.fromEntries(
-  Object.entries({ cases: colonnesLues.cases, lignes: colonnesLues.tableau, totaux: colonnesLues.totaux }).map(([partie, cols]) => [
+  Object.entries({ cases: colonnesLues.cases, lignes: colonnesLues.tableau, tva: colonnesLues.tva, totaux: colonnesLues.totaux }).map(([partie, cols]) => [
     partie,
     cols.map(([titre, l]) => ({ titre, d: RANGER[partie].find(([nom]) => nom.test(titre))?.[1] ?? null, l })),
   ])
@@ -103,7 +104,7 @@ const DONNER = (va) => `<button type="button" class="rp-plein" data-va="${va}" d
 
 // Ce que la lecture trouve, encadré sur le devis donné (`cadres.json`,
 // mesurés sur la page même par `photographier.mjs`).
-const NOMS = { logo: () => "Logo", phrase: () => "Phrase", "phrase-2": () => "Phrase", cases: (n) => `${n} cases`, tableau: (n) => `${n} colonnes`, totaux: (n) => `${n} totaux` };
+const NOMS = { logo: () => "Logo", phrase: () => "Phrase", "phrase-2": () => "Phrase", cases: (n) => `${n} cases`, tableau: (n) => `${n} colonnes`, tva: () => "TVA par taux", totaux: (n) => `${n} totaux` };
 // Chaque cadre dit son nom du côté où la page est libre.
 const ENCADRE = (image, trouves, quoi) => `
 <figure class="rp-donne">
@@ -125,7 +126,7 @@ const CHOIX = (va, vignette, titre, sous, dit) => `
 
 const LU_CASES = `
 <div class="rp-ecran">
-  ${ENCADRE(enDonnees("devis-en-cases.png"), cadres["devis-en-cases"], [["logo", "gauche"], ["cases", "droite"], ["tableau", "bas"], ["totaux", "haut"], ["phrase", "gauche"]])}
+  ${ENCADRE(enDonnees("devis-en-cases.png"), cadres["devis-en-cases"], [["logo", "gauche"], ["cases", "droite"], ["tableau", "bas"], ["tva", "haut"], ["totaux", "haut"], ["phrase", "gauche"]])}
   <div class="rp-choix">
     ${CHOIX("placer-cases", enDonnees("devis-cases-1-phrase.png"), "Garder la forme Cause", "Votre logo et votre phrase dessus.", "Votre logo et votre phrase, à leur place.")}
     ${CHOIX("tableau", '<span class="rp-vignette"><span class="rp-feuille"><span class="rp-page" data-rp-page-mini></span></span></span>', "Un tableau en cases", "Vos colonnes, à vos mesures.", "Le tableau de l’appli, avec vos colonnes.")}
@@ -145,13 +146,15 @@ const TABLEAU = `
 <div class="rp-ecran" data-rp-editeur>
   <div class="rp-feuille"><div class="rp-page" data-rp-page></div></div>
   <div class="rp-segments">
-    <button type="button" data-rp-choisir="cases">Les cases</button>
-    <button type="button" data-rp-choisir="lignes">Les lignes</button>
-    <button type="button" data-rp-choisir="totaux">Les totaux</button>
+    <button type="button" data-rp-choisir="cases">Cases</button>
+    <button type="button" data-rp-choisir="lignes">Lignes</button>
+    <button type="button" data-rp-choisir="tva">TVA</button>
+    <button type="button" data-rp-choisir="totaux">Totaux</button>
   </div>
   <p class="rp-aide">Touchez un intitulé pour le réécrire. Tirez un trait pour élargir, la barre pour la hauteur.</p>
   <div class="rp-defile"><div class="rp-bande" data-rp-bande></div></div>
   <button type="button" class="rp-ajouter" data-rp-ajouter>Ajouter une colonne</button>
+  <button type="button" class="rp-ajouter rp-retirer" data-rp-retirer-partie hidden>Retirer la case TVA</button>
   <button type="button" class="rp-plein" data-va="devis-b" data-dit="Tous vos devis prennent cette forme.">Valider le devis</button>
   <button type="button" class="rp-contour" data-va="placer-tableau" data-dit="Votre logo et votre phrase, sur cette forme.">Placer le logo et les phrases</button>
   <button type="button" class="rp-lien" data-va="placer-cases" data-dit="Vos devis gardent la forme Cause.">Garder la forme Cause</button>
@@ -228,13 +231,14 @@ const STYLE = `
 .rp-p-client { font-size: 8.5px; line-height: 1.7; }
 .rp-p-client b { display: block; }
 .rp-page table { border-collapse: collapse; table-layout: fixed; font-size: 7.6px; }
-.rp-p-cases th, .rp-p-totaux th { border: 1px solid #111; height: 16px; font-size: 7.4px; font-weight: 700; padding: 0 3px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.rp-p-cases th, .rp-p-totaux th, .rp-p-tva th { border: 1px solid #111; height: 16px; font-size: 7.4px; font-weight: 700; padding: 0 3px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .rp-p-cases td { border: 1px solid #111; text-align: center; font-size: 8.5px; font-weight: 700; overflow: hidden; white-space: nowrap; }
 .rp-p-lignes th { border: 1px solid #111; height: 22px; font-weight: 700; font-size: 7.4px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; padding: 0 3px; }
 .rp-p-lignes td { border-left: 1px solid #111; border-right: 1px solid #111; padding: 0 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .rp-p-lignes tr:last-child td { border-bottom: 1px solid #111; }
 .rp-page .n { text-align: right; }
 .rp-page .c { text-align: center; }
+.rp-p-tva td { border: 1px solid #111; padding: 0 4px; font-size: 7.6px; white-space: nowrap; overflow: hidden; }
 .rp-p-totaux td { border: 1px solid #111; text-align: center; font-weight: 700; font-size: 9px; overflow: hidden; white-space: nowrap; }
 .rp-p-notes { font-size: 7.4px; line-height: 1.5; }
 .rp-p-notes b { display: block; margin-top: 6px; font-size: 7px; letter-spacing: .08em; }
@@ -290,6 +294,12 @@ const STYLE = `
 .rp-pastilles button[aria-pressed="true"] small { color: inherit; }
 .rp-tiroir .rp-plein { margin-top: 18px; }
 .rp-retirer { color: var(--atlas-rust, #a0522d); }
+.rp-ajouter[hidden] { display: none; }
+.rp-bande.retiree { opacity: 0.35; pointer-events: none; }
+/* La poignée du vrai « Placer mon logo » : un rond d'or au coin de la pièce prise. */
+.rp-poignee { position: absolute; z-index: 2; width: 36px; height: 36px; margin: -18px 0 0 -18px; cursor: nwse-resize; touch-action: none; }
+.rp-poignee::after { content: ""; position: absolute; left: 10px; top: 10px; width: 16px; height: 16px; border-radius: 50%; background: var(--atlas-card, #faf9f5);
+  box-shadow: inset 0 0 0 2px var(--atlas-or, #B98B47), 0 1px 3px color-mix(in srgb, var(--atlas-ink, #1c1c1a) 25%, transparent); }
 </style>`;
 
 // Le script de la planche : déplacer le logo et les phrases, les garder ou les
