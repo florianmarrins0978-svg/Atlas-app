@@ -230,7 +230,7 @@ html.anime .socle.repos > .tourne,html.anime .socle.repos > .leve{transform:none
 .planche-tete b{color:var(--encre);font-weight:600}
 .planche-tete button{flex:none;border:0;border-radius:999px;min-height:44px;padding:0 18px;background:var(--encre);color:var(--fond);font:600 14.5px/1 var(--texte);cursor:pointer}
 .planche-tete + main .ouverture{padding-top:clamp(44px,7vw,80px)}
-.note-planche{margin-top:28px;padding:15px 18px 16px;border:1.5px dashed var(--or);border-radius:16px;background:color-mix(in srgb,var(--or-clair) 12%,transparent);font-size:15.5px;line-height:1.5;color:var(--encre);max-width:42em}
+.note-planche{margin-top:28px;padding:15px 18px 16px;border:1.5px dashed var(--or);border-radius:16px;background:color-mix(in srgb,var(--or-clair) 8%,transparent);font-size:15.5px;line-height:1.5;color:var(--encre);max-width:42em}
 .note-planche strong{display:block;margin-bottom:5px;font:600 12px/1 var(--texte);letter-spacing:.11em;text-transform:uppercase;color:var(--or)}
 .nuit .note-planche{border-color:var(--or-clair);background:rgba(240,180,60,.08);color:var(--sur-nuit)}
 .nuit .note-planche strong{color:var(--or-clair)}
@@ -407,8 +407,9 @@ html.anime .voies.vu .voie + .voie{transition-delay:.14s}
    Une feuille blanche, comme le fichier ouvert : la page n'y met pas ses
    couleurs, sauf le vert de son onglet actif. */
 .tableur,.fec{width:100%;max-width:600px;border-radius:12px;overflow:hidden;background:#fff;color:#1d2b22;box-shadow:0 40px 70px -40px rgba(0,0,0,.65),0 0 0 1px rgba(var(--ombre),.08)}
-.fichier-tete{display:flex;align-items:center;gap:10px;padding:11px 14px;background:#f1f3ef;border-bottom:1px solid #dfe3dc;font:600 13px/1.2 var(--texte);color:#2c3a31;min-width:0}
-.fichier-tete span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fichier-tete{display:flex;align-items:center;gap:10px;padding:11px 14px;background:#f1f3ef;border-bottom:1px solid #dfe3dc;font:600 13px/1.4 var(--texte);color:#2c3a31;min-width:0}
+/* Le titre dit ce que montre l'extrait : il passe à la ligne plutôt que d'en perdre la fin. */
+.fichier-tete span{min-width:0;overflow-wrap:anywhere}
 .fichier-tete i{flex:none;width:22px;height:22px;border-radius:5px;display:grid;place-items:center;background:var(--action);color:#fff;font:700 11px/1 var(--texte);font-style:normal}
 .fec .fichier-tete i{background:#5b6b60}
 .defile{overflow-x:auto;-webkit-overflow-scrolling:touch}

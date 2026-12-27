@@ -239,11 +239,18 @@
 </tr>
 </tbody></table></div>
 <p><strong>Trouvé après la revue, en regardant l'écran</strong> : les extraits du PDF étaient pris par numéro de page. L'acompte ajoute une rubrique au dossier, et les numéros ont glissé : « une page du PDF : la dépense, son compte, son ticket » montrait la page des acomptes, et la page des photos montrait « À classer ». Le script trouve maintenant une page par son titre, et refuse de continuer s'il ne la trouve pas.</p>
+<p><strong>Trouvé ensuite par le contrôle de style</strong> (le détecteur <code>impeccable</code>, à la fin du tour) : 8 relevés, dont deux vrais défauts de cette page, corrigés :</p>
+<ul>
+<li><strong>Le titre du FEC était coupé</strong>, à 390 comme à 1280 px (<code>white-space:nowrap</code> et points de suspension) : on ne lisait pas « l'acompte de la SCI du Moulin ». Il passe à la ligne, interligne 1,4 (le relevé « tight-leading » tombe avec).</li>
+<li><strong>Le titre des notes de planche</strong> (or sur fond or pâle) était à 4,4:1, sous le seuil de 4,5:1. Le fond passe de 12 % à 8 % d'or : 4,52:1.</li>
+</ul>
+<p>Les six autres sont écartés, chacun avec sa raison, dans <code>.impeccable/config.json</code> (voir « Écarts volontaires »). Le détecteur, relancé : aucun relevé.</p>
 <h2 id="les-contrôles">Les contrôles</h2>
 <ul>
 <li><code>npx tsc --noEmit</code> : aucune erreur.</li>
 <li><code>test-aucun-tiret</code>, <code>test-une-seule-recherche</code>, <code>test-nom-cause</code>, <code>test-aucune-fleche</code>, <code>test-toujours-un-retour</code> (555 écrans), <code>test-pas-de-code-mort</code>, <code>test-pas-de-pansement</code>, <code>test-pas-de-doublon</code>, <code>test-todo-sans-titre-menteur</code>, <code>test-assembler-site</code>, <code>test-pages-servies-reprise</code>, <code>test-garde-tirets</code> : verts.</li>
 <li><code>npm run niveau</code> : niveau 1, « rien qui s'exécute », aucun contrôle exigé.</li>
+<li>Le détecteur de style <code>impeccable</code> : 8 relevés, 2 corrigés, 6 écartés avec leur raison ; relancé, aucun relevé.</li>
 <li>La scène TVA, image par image à 390 et 1280 px : la facture, sa rangée TVA surlignée, le montant qui sort, Ma TVA à 92,40 €, le montant qui y entre, 236,10 €.</li>
 </ul>
 <h2 id="ce-que-le-lot-a-supprimé">Ce que le lot a supprimé</h2>
@@ -252,10 +259,15 @@
 <li><code>compta-dossier.jpg</code>, prise par une passe précédente et employée nulle part.</li>
 <li>Dans le script : le <code>.catch(() =&gt; {})</code>, le port forcé, le dossier temporaire laissé derrière lui, les numéros de page du PDF écrits en dur.</li>
 <li>Dans le texte : « Sans banque, tout marche déjà », « Un toucher le renouvelle », « À chaque ouverture de Cause », « case par case ».</li>
+<li>Dans le style : la coupure du titre du FEC (<code>white-space:nowrap</code>, <code>text-overflow:ellipsis</code>).</li>
 </ul>
 <h2 id="écarts-volontaires">Écarts volontaires</h2>
+<p>Écartés dans <code>.impeccable/config.json</code>, pour cette page seulement :</p>
 <ul>
-<li><strong>L'ombre dorée des boutons sur fond sombre</strong> (<code>.nuit .bouton</code>), signalée par un contrôle de style : identique à <code>outils.html</code> et <code>cause-2-visite.html</code>. Gardée, pour que la page ressemble au site.</li>
+<li><strong>La charte du site</strong>, reprise telle quelle de <code>outils.html</code> et <code>cause-2-visite.html</code>, où les mêmes relevés sont déjà écartés : l'ombre dorée des boutons sur fond sombre (<code>dark-glow</code>), le fond crème (<code>cream-palette</code>), le grand titre en italique (<code>italic-serif-display</code>), la police Instrument Serif (<code>overused-font</code>). Sa demande : <em>« que ça respecte le style déjà existant du site »</em>.</li>
+<li><strong>La barre d'onglets du classeur</strong> (<code>cramped-padding</code>) : faux positif ; chaque onglet est un bouton de 42 px de haut, son texte centré et rentré de 14 px.</li>
+<li><strong>Le classeur et le FEC posés sur leur scène</strong> (<code>nested-cards</code>) : la même composition que le téléphone et les pages du PDF dans le reste de la page ; la scène n'a pas d'ombre, la fenêtre est l'objet montré.</li>
+<li><strong>Non traité</strong> : sur téléphone, le FEC défile de côté pour montrer le débit et le crédit (six colonnes ne tiennent pas en 326 px). C'est le geste d'un tableur ; à lui de dire s'il veut deux colonnes de moins sur téléphone.</li>
 </ul>
 <h2 id="ce-qui-reste-ouvert-et-qui-le-tranche">Ce qui reste ouvert, et qui le tranche</h2>
 <div class="tablewrap"><table><thead><tr>

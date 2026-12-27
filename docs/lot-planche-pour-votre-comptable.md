@@ -69,11 +69,19 @@ Le skill `revue-des-oublis`, sur le lot avant sa correction. Douze trouvailles, 
 
 **Trouvé après la revue, en regardant l'écran** : les extraits du PDF étaient pris par numéro de page. L'acompte ajoute une rubrique au dossier, et les numéros ont glissé : « une page du PDF : la dépense, son compte, son ticket » montrait la page des acomptes, et la page des photos montrait « À classer ». Le script trouve maintenant une page par son titre, et refuse de continuer s'il ne la trouve pas.
 
+**Trouvé ensuite par le contrôle de style** (le détecteur `impeccable`, à la fin du tour) : 8 relevés, dont deux vrais défauts de cette page, corrigés :
+
+- **Le titre du FEC était coupé**, à 390 comme à 1280 px (`white-space:nowrap` et points de suspension) : on ne lisait pas « l'acompte de la SCI du Moulin ». Il passe à la ligne, interligne 1,4 (le relevé « tight-leading » tombe avec).
+- **Le titre des notes de planche** (or sur fond or pâle) était à 4,4:1, sous le seuil de 4,5:1. Le fond passe de 12 % à 8 % d'or : 4,52:1.
+
+Les six autres sont écartés, chacun avec sa raison, dans `.impeccable/config.json` (voir « Écarts volontaires »). Le détecteur, relancé : aucun relevé.
+
 ## Les contrôles
 
 - `npx tsc --noEmit` : aucune erreur.
 - `test-aucun-tiret`, `test-une-seule-recherche`, `test-nom-cause`, `test-aucune-fleche`, `test-toujours-un-retour` (555 écrans), `test-pas-de-code-mort`, `test-pas-de-pansement`, `test-pas-de-doublon`, `test-todo-sans-titre-menteur`, `test-assembler-site`, `test-pages-servies-reprise`, `test-garde-tirets` : verts.
 - `npm run niveau` : niveau 1, « rien qui s'exécute », aucun contrôle exigé.
+- Le détecteur de style `impeccable` : 8 relevés, 2 corrigés, 6 écartés avec leur raison ; relancé, aucun relevé.
 - La scène TVA, image par image à 390 et 1280 px : la facture, sa rangée TVA surlignée, le montant qui sort, Ma TVA à 92,40 €, le montant qui y entre, 236,10 €.
 
 ## Ce que le lot a supprimé
@@ -82,10 +90,16 @@ Le skill `revue-des-oublis`, sur le lot avant sa correction. Douze trouvailles, 
 - `compta-dossier.jpg`, prise par une passe précédente et employée nulle part.
 - Dans le script : le `.catch(() => {})`, le port forcé, le dossier temporaire laissé derrière lui, les numéros de page du PDF écrits en dur.
 - Dans le texte : « Sans banque, tout marche déjà », « Un toucher le renouvelle », « À chaque ouverture de Cause », « case par case ».
+- Dans le style : la coupure du titre du FEC (`white-space:nowrap`, `text-overflow:ellipsis`).
 
 ## Écarts volontaires
 
-- **L'ombre dorée des boutons sur fond sombre** (`.nuit .bouton`), signalée par un contrôle de style : identique à `outils.html` et `cause-2-visite.html`. Gardée, pour que la page ressemble au site.
+Écartés dans `.impeccable/config.json`, pour cette page seulement :
+
+- **La charte du site**, reprise telle quelle de `outils.html` et `cause-2-visite.html`, où les mêmes relevés sont déjà écartés : l'ombre dorée des boutons sur fond sombre (`dark-glow`), le fond crème (`cream-palette`), le grand titre en italique (`italic-serif-display`), la police Instrument Serif (`overused-font`). Sa demande : *« que ça respecte le style déjà existant du site »*.
+- **La barre d'onglets du classeur** (`cramped-padding`) : faux positif ; chaque onglet est un bouton de 42 px de haut, son texte centré et rentré de 14 px.
+- **Le classeur et le FEC posés sur leur scène** (`nested-cards`) : la même composition que le téléphone et les pages du PDF dans le reste de la page ; la scène n'a pas d'ombre, la fenêtre est l'objet montré.
+- **Non traité** : sur téléphone, le FEC défile de côté pour montrer le débit et le crédit (six colonnes ne tiennent pas en 326 px). C'est le geste d'un tableur ; à lui de dire s'il veut deux colonnes de moins sur téléphone.
 
 ## Ce qui reste ouvert, et qui le tranche
 
