@@ -166,7 +166,7 @@ code, puis corrigée ou écartée.
 | Les totaux des papiers, relus par `pdftotext` | facture d'acompte : 583,33 € HT, 700,00 € TTC ; facture des travaux : « Acompte, facture F2026-000002 -700,00 € », « Net à payer 2 300,00 € » |
 | `npx tsc --noEmit` | 0 erreur |
 | `test-aucun-tiret`, `test-garde-tirets`, `test-nom-cause`, `test-aucune-fleche`, `test-assembler-site`, `test-pages-servies-reprise`, `test-todo-sans-titre-menteur`, `test-pas-de-pansement`, `test-pas-de-doublon`, `test-pas-de-code-mort`, `test-une-seule-recherche`, `test-chartes-lisibles`, `test-garde-fusion-main` | 13 vertes |
-| `npm run verifier:avant-fusion` (le niveau 2) | <!-- AVANT-FUSION --> |
+| `npm run verifier:avant-fusion` (le niveau 2) | vert sur `bb7229efb` : Types, Lint, Mémoire du dépôt, Atelier, suites du dépôt 786 sur 786, « Niveau 2 au vert » ; aucune suite navigateur, aucun écran de `src/` n'est touché |
 | Batterie, suites base | **pas jouées** : aucune ligne de `src/` ne change |
 
 ## Ce qui reste ouvert, et qui le tranche
