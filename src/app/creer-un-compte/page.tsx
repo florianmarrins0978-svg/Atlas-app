@@ -9,6 +9,7 @@ import {
   avanceToutSeul,
   questionsApplicables,
   refusDe,
+  reponsesPassees,
   reponsesProposees,
   totalAnnonce,
   typographie,
@@ -168,16 +169,10 @@ export default function CreerUnComptePage() {
     champ?.select();
   }
 
-  /**
-   * « Passer » efface les réponses de l'écran : ce qui est passé est vide, pas
-   * proposé. Une question sans cases range sa réponse sous son nom (la photo de
-   * l'attestation, le métier) : elle s'efface là.
-   */
+  /** « Passer » : la règle est `reponsesPassees` ; la photo choisie part avec. */
   function passer() {
     if (!question) return;
-    const sans = { ...reponses };
-    for (const champ of question.champs ?? []) sans[champ.cle] = "";
-    if (!question.champs) sans[question.id] = "";
+    const sans = reponsesPassees(question, reponses);
     if (question.attestation) setAttestation(null);
     setReponses(sans);
     suivante(sans);

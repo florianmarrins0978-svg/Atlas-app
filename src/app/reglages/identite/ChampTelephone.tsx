@@ -11,6 +11,7 @@ import {
   type PaysTelephone,
 } from "@/lib/telephone";
 import Picto from "@/components/atlas/reglages/Picto";
+import ListeDeroulante, { LigneDeLaListe } from "@/components/atlas/reglages/ListeDeroulante";
 
 /**
  * Le téléphone : drapeau, indicatif, et espaces posés sous le doigt.
@@ -113,24 +114,9 @@ export default function ChampTelephone({
       </div>
 
       {ouvert && (
-        <div
-          className="mt-2.5 overflow-hidden rounded-[10px]"
-          style={{ backgroundColor: colors.cream, boxShadow: `inset 0 0 0 1px ${colors.line}` }}
-        >
+        <ListeDeroulante>
           {PAYS_TELEPHONE.map((p, rang) => (
-            <button
-              key={p.code}
-              type="button"
-              onClick={() => choisirPays(p)}
-              aria-pressed={p.code === pays.code}
-              className="flex w-full items-center gap-3 px-3.5 text-left"
-              style={{
-                borderTop: rang > 0 ? `1px solid ${colors.line}` : undefined,
-                minHeight: 44,
-                backgroundColor: p.code === pays.code ? voile(colors.ink, 0.06) : "transparent",
-                color: colors.ink,
-              }}
-            >
+            <LigneDeLaListe key={p.code} pris={p.code === pays.code} filet={rang > 0} onChoisir={() => choisirPays(p)}>
               <span aria-hidden="true" className="text-[19px] leading-none">
                 {p.drapeau}
               </span>
@@ -138,9 +124,9 @@ export default function ChampTelephone({
               <span className="text-[14px]" style={{ color: colors.inkSoft, fontVariantNumeric: "tabular-nums" }}>
                 {p.indicatif}
               </span>
-            </button>
+            </LigneDeLaListe>
           ))}
-        </div>
+        </ListeDeroulante>
       )}
     </LigneReglage>
   );

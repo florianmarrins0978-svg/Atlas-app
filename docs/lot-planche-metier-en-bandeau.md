@@ -64,5 +64,5 @@ Figée par `appli/scripts/metier-de-l-entreprise/figer.mjs`, composée par `comp
 
 | | Qui |
 |---|---|
-| la planche telle quelle, ou ce qu'il faut changer : un nom de métier, un métier qui manque, la recherche dans la liste, le bandeau dans Mon entreprise | lui |
-| le code, sur son accord : une colonne neuve sur les entreprises, vide pour les comptes d'aujourd'hui ; la liste dans `src/lib/` ; le bandeau partagé par la création du compte et Mon entreprise ; la ligne réservée aux trois métiers du jardin, ou à qui n'a rien choisi. Puis une seule batterie pour les trois lots (le devis accepté, la porte, le métier) | la session, sur son « oui » |
+| ~~la planche telle quelle, ou ce qu'il faut changer~~ : **répondu le 27 décembre 2026**, « Très bien code ça ». Restent à lui, s'il le veut : une recherche dans la liste, un nom ou un métier à changer (`TODO.md`) | lui |
+| ~~le code~~ : **codé le 27 décembre 2026** (`docs/lot-metier-de-l-entreprise.md`). Reste la batterie unique des trois lots (le devis accepté, la porte, le métier), puis `main` | la session, sur son « oui » |

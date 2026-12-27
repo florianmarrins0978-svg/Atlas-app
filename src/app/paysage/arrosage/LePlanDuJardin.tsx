@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { colors, font, surPlein, voile } from "@/lib/design-tokens";
+import { styleTitreDePaquet } from "@/components/atlas/reglages/Paquet";
 import type { EtatPlan } from "./actions";
 import type { ParametresPlan } from "@/lib/arrosage/consignes";
 import { montageDuPlan } from "@/lib/arrosage/le-plan";
@@ -656,7 +657,7 @@ function Sommaire({ nez }: { nez: boolean }) {
 /** Le titre d'une partie : petit, en capitales dorées, celui de la planche soignée. */
 function Rubrique({ children, marge = false }: { children: React.ReactNode; marge?: boolean }) {
   return (
-    <p className={`mb-[10px] mt-8 text-[13px] font-semibold uppercase ${marge ? "mx-[22px]" : ""}`} style={{ letterSpacing: "0.12em", color: colors.or }}>
+    <p className={`mb-[10px] mt-8 text-[13px] font-semibold uppercase ${marge ? "mx-[22px]" : ""}`} style={styleTitreDePaquet}>
       {children}
     </p>
   );

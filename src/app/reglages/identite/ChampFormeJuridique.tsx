@@ -70,11 +70,13 @@ export default function ChampFormeJuridique({
               valeur: f.sigle,
               titre: f.sigle,
               note: f.nom,
+              repere: "choix-forme",
             })),
           },
         ]}
         pris={connue ? connue.sigle : null}
         onChoix={choisir}
+        repere="forme-juridique"
       />
 
       {libre && (

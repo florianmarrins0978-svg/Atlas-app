@@ -284,6 +284,7 @@ async function main() {
     ["comment ajouter un tarif", "reglages-tarifs"],
     ["comment mettre face id", "reglages-face-id"],
     ["comment changer le siret de mon entreprise", "reglages-identite"],
+    ["comment je change mon métier", "reglages-metier"],
     ["je veux mettre le mode sombre", "reglages-apparence"],
     ["comment donner la feuille de chantier à mes gars sans les prix", "planning-feuille"],
     ["comment télécharger mes données", "reglages-donnees"],

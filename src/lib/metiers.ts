@@ -21,6 +21,11 @@
  * activités qu'aucun nom de métier artisan ne désigne (sidérurgie, chimie de
  * base, matières nucléaires…) tombent sous « Autre métier ».
  *
+ * **La NAFA 2025 la remplace le 1er janvier 2027** (décret n° 2026-87, arrêté du
+ * 24 août 2026) : ses codes changent, rattachés à la NAF 2025. Les noms montrés
+ * n'en dépendent pas ; les codes et leur contrôle se reprennent quand le texte
+ * de l'arrêté est lisible en fichier (`TODO.md`).
+ *
  * Paysagiste, élagueur et jardinier ne sont pas dans la NAFA : la création et
  * l'entretien des jardins en sont sortis en 1998 (activités agricoles). Ils
  * vont en tête, à part. Les familles sont celles des chambres de métiers ;
@@ -39,7 +44,7 @@ export const METIERS_DU_JARDIN: readonly string[] = ["Paysagiste", "Élagueur", 
 /** Le dernier choix : un métier que la liste ne nomme pas. C'est une réponse. */
 export const AUTRE_METIER = "Autre métier";
 
-export type FamilleDeMetiers = {
+type FamilleDeMetiers = {
   famille: "Alimentation" | "Bâtiment" | "Fabrication" | "Services";
   /** Le nom, puis les codes NAFA qu'il recouvre. */
   metiers: readonly (readonly [string, ...string[]])[];
@@ -311,7 +316,8 @@ export const REFUS_METIER = "Choisissez votre métier dans la liste.";
 
 /**
  * CE QUI S'ÉCRIT EN BASE : un nom de la liste, `null` quand rien n'est choisi
- * (« Passer », la case vidée), `undefined` quand le nom n'est pas dans la liste
+ * (« Passer » à la création du compte ; Mon entreprise n'a pas de geste pour
+ * revenir à « pas répondu »), `undefined` quand le nom n'est pas dans la liste
  * et se refuse. Les deux portes qui écrivent la colonne, la création du compte
  * et Mon entreprise, passent par ici : un écran resté ouvert sur une version
  * d'avant ne peut pas y faire entrer un métier que la liste ne connaît plus.

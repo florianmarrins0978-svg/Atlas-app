@@ -149,7 +149,9 @@ async function main() {
     await assert.rejects(() => mettreAJourEntreprise(mon, { metier: "Astronaute" }), MetierInconnuError);
     assert.equal(await sonMetier(mon), "Élagueur");
   });
-  await cas("vider : rien de choisi", async () => {
+  // Aucun écran ne l'envoie aujourd'hui (le bandeau n'offre que des noms) ;
+  // la porte du dépôt, elle, peut le recevoir, et vide n'est pas un refus.
+  await cas("une valeur vide revient à « pas répondu »", async () => {
     await mettreAJourEntreprise(mon, { metier: "" });
     assert.equal(await sonMetier(mon), null);
   });

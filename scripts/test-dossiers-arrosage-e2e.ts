@@ -125,6 +125,11 @@ async function main() {
     await sansDebordement("« Mes dossiers »");
     await ligne.click();
     await page.waitForURL(`${BASE}${adresseDuDossier}`, { timeout: 20_000 });
+    // L'adresse change dès que l'écran d'attente (`[dossier]/loading.tsx`) se
+    // pose : compter à cet instant ne voyait aucune version une fois sur deux
+    // (mesuré le 27 décembre 2026, la version paraissait 40 ms après). On compte
+    // sur l'écran du dossier, qui porte ses versions dans le même rendu.
+    await page.locator('[data-atlas="dossier-ouvert"]').waitFor({ timeout: 20_000 });
     assert.equal(await page.locator('[data-atlas^="version-"]').count(), 1, "le même plan deux fois a fait deux versions");
     adresseDuPlan = (await page.locator('[data-atlas="version-1"]').getAttribute("href")) ?? "";
     await sansDebordement("le dossier ouvert");
@@ -184,6 +189,8 @@ async function main() {
     assert.match(await feuille.innerText(), /reste gardé 5 ans/);
     await page.click('[data-atlas="confirmer-la-suppression"]');
     await page.waitForURL(`${BASE}/paysage/dossiers-arrosage`, { timeout: 20_000 });
+    // Compter zéro sur l'écran d'attente réussirait sans rien avoir lu.
+    await page.locator('[data-atlas="mes-dossiers-ecran"]').waitFor({ timeout: 20_000 });
     assert.equal(await page.locator(`a[href="${adresseDuDossier}"]`).count(), 0, "le dossier supprimé est encore dans la liste");
     assert.equal((await page.request.get(`${BASE}${adresseDuPdf}`)).status(), 404, "le PDF d'un dossier supprimé se télécharge encore");
     // L'écran, pas le code HTTP : le gabarit racine (`loading.tsx`) diffuse la

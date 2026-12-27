@@ -7,6 +7,7 @@ import {
   phraseDeCeQuiManque,
   questionsApplicables,
   refusDe,
+  reponsesPassees,
   reponsesProposees,
   resteAFaire,
   totalAnnonce,
@@ -131,6 +132,18 @@ test("son métier, juste après le nom de l'entreprise : un choix du bandeau, qu
   assert.equal(refusDe(metier, {}), null);
   assert.equal(reponsesProposees({}).metier, undefined, "aucun métier ne se propose d'office");
   assert.ok(!resteAFaire({ ...SOCIETE, metier: "" }).some((r) => /métier/.test(r)), "un métier passé ne se réclame pas à la fin");
+});
+
+test("« Passer » : un métier choisi puis passé ne part pas, ni une photo, ni des cases remplies", () => {
+  const choisi: Record<string, string> = { ...SOCIETE, metier: "Plombier" };
+  const passe = reponsesPassees(q("metier"), choisi);
+  assert.equal(passe.metier, "", "un métier passé reste noté");
+  assert.equal(reponsesProposees(passe).metier, "", "un métier passé se repropose");
+  assert.equal(passe.entreprise, SOCIETE.entreprise, "« Passer » a effacé une autre réponse");
+  assert.equal(reponsesPassees(q("attestation"), { ...SOCIETE, attestation: "jointe" }).attestation, "");
+  const joindre = reponsesPassees(q("joindre"), { ...SOCIETE, tel: "0612345678", emailPro: "devis@exemple.fr" });
+  assert.deepEqual([joindre.tel, joindre.emailPro], ["", ""], "les cases passées gardent leur saisie");
+  assert.equal("joindre" in joindre, false, "une question à cases écrit sous son propre nom");
 });
 
 test("une question conditionnelle suit CELLE QUI LA COMMANDE", () => {

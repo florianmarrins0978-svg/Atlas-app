@@ -476,6 +476,19 @@ export function numeroTvaDuSiret(siret: string | undefined): string | null {
 }
 
 /**
+ * « PASSER » : les réponses de l'écran deviennent vides, et vide n'est pas
+ * proposé (`reponsesProposees` garde `""`). Une question sans cases range sa
+ * réponse sous son nom (la photo de l'attestation, le métier) : elle s'efface
+ * là. Ainsi un métier choisi puis passé ne part pas en base.
+ */
+export function reponsesPassees(question: Question, reponses: Record<string, string>): Record<string, string> {
+  const sans = { ...reponses };
+  if (question.champs) for (const champ of question.champs) sans[champ.cle] = "";
+  else sans[question.id] = "";
+  return sans;
+}
+
+/**
  * Les réponses, complétées par celles qu'on PROPOSE d'office.
  *
  * Deux se devinent de ce qu'il vient de dire (l'e-mail des devis, le

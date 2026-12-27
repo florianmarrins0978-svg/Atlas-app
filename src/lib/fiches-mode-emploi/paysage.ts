@@ -884,7 +884,8 @@ export const FICHES_PAYSAGE: FicheModeEmploi[] = [
     // pas qui a un arrosage, il pose la question. Le 26 décembre : un devis
     // accepté qui écrit « arrosage automatique » vaut sa réponse, en saison
     // l'hivernage jamais demandé se propose de lui-même, et sa porte (« la B »)
-    // est sous son téléphone, pour tous ses clients.
+    // est sous son téléphone, pour tous ses clients. Le 27 décembre : la porte
+    // est réservée aux métiers du jardin (ses « 2 oui »).
     geste:
       "Sur sa fiche, touchez « Ajouter son hivernage », sous son téléphone, puis « Oui » : son arrosage et son hivernage sont notés. " +
       "De novembre à février, la carte « Arrosage à hiverner » s'affiche : « Le prévoir » le pose au planning, " +
@@ -893,7 +894,9 @@ export const FICHES_PAYSAGE: FicheModeEmploi[] = [
       "Un devis accepté où vous avez écrit « arrosage automatique » répond pour l'arrosage : sa fiche vous demande alors " +
       "« Vous faites son hivernage ? », et de novembre à février la goutte paraît à côté de son nom. " +
       "Une facture ou un devis accepté qui parle d'arrosage, ou un contrat d'entretien, lui fait demander « Ce client a un arrosage automatique ? ». " +
-      "La même ligne reprend un « Non » ; les deux cases restent aussi dans « Modifier ses coordonnées ».",
+      "La même ligne reprend un « Non » ; les deux cases restent aussi dans « Modifier ses coordonnées ». " +
+      "Cette ligne paraît seulement pour un paysagiste, un élagueur ou un jardinier (« Votre métier », dans Mon entreprise), " +
+      "ou sans métier choisi ; la question d'un devis accepté se pose à tous.",
     source: "src/app/clients/[id]/ArrosageDuClient.tsx",
     preuves: [
       'data-atlas="porte-hivernage"',
@@ -907,8 +910,9 @@ export const FICHES_PAYSAGE: FicheModeEmploi[] = [
     ailleurs: [
       {
         source: "src/lib/hivernage.ts",
-        preuves: ['"Ajouter son hivernage"', '"Vous faites son hivernage"', "Il a un contrat d’entretien.", "parle d’arrosage.", '"Son devis"', '"arrosage-automatique"'],
+        preuves: ['"Ajouter son hivernage"', '"Vous faites son hivernage"', "Il a un contrat d’entretien.", "parle d’arrosage.", '"Son devis"', '"arrosage-automatique"', "!METIERS_DU_JARDIN.includes(metier)"],
       },
+      { source: "src/lib/metiers.ts", preuves: ['["Paysagiste", "Élagueur", "Jardinier"]'] },
       { source: "src/app/clients/[id]/coordonnees/SesCoordonnees.tsx", preuves: ['libelle="Arrosage automatique"', 'libelle="Vous faites son hivernage"'] },
       { source: DOSSIER, preuves: ["Modifier ses coordonnées"] },
     ],

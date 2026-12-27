@@ -132,13 +132,22 @@ async function repondreATout(
       continue;
     }
 
-    // Son métier (sa réponse du 27 décembre 2026) : le bandeau s'ouvre,
+    // Son métier (sa réponse du 27 décembre 2026) : le bandeau s'ouvre, un
+    // métier choisi puis passé est effacé (le retour le montre vide), puis
     // « Élagueur » se choisit, et c'est « Continuer » qui confirme.
     if (titre === "Votre métier\u00a0?") {
+      const bandeau = page.locator('[data-atlas="bandeau-metier"]');
       assert.match((await page.locator("body").innerText()).replace(/\s+/g, " "), /6 sur 21/, "la question du métier n'est pas la sixième sur 21");
-      await page.click('[data-atlas="bandeau-metier"]');
+      await bandeau.click();
+      await page.locator('[data-atlas="choix-metier"]', { hasText: /^Plombier$/ }).click();
+      await page.getByRole("button", { name: "Passer", exact: true }).click();
+      await page.locator("h1, h2").first().filter({ hasNotText: "Votre métier" }).waitFor({ timeout: 10_000 });
+      await page.getByRole("button", { name: "Revenir en arrière" }).click();
+      await bandeau.waitFor({ timeout: 10_000 });
+      assert.equal((await bandeau.innerText()).trim(), "Paysagiste, élagueur, jardinier…", "« Passer » a gardé le métier choisi");
+      await bandeau.click();
       await page.locator('[data-atlas="choix-metier"]', { hasText: /^Élagueur$/ }).click();
-      assert.equal((await page.locator('[data-atlas="bandeau-metier"]').innerText()).trim(), "Élagueur");
+      assert.equal((await bandeau.innerText()).trim(), "Élagueur");
     }
 
     // **La question du SIRET demande au serveur** (son essai, le registre) :
