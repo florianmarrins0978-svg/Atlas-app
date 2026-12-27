@@ -8,7 +8,7 @@ import {
   bordsDesColonnes,
   colonneSousLeDoigt,
   partieSousLeDoigt,
-  ceQuiAEteLu,
+  nomDeLaPartieLue,
   exempleDeLaColonne,
   changerLaHauteur,
   COLONNES_AU_PLUS,
@@ -193,9 +193,17 @@ cas("une case TVA que la page n'a pas est celle de l'appli, retirée ; « Remett
   assert.equal(remise.tva.retiree, false);
   assert.ok(tableauImprime(remise, ORD).tva);
   assert.equal(basculerLaTva(remise).tva.retiree, true);
-  // Compté sur son devis : la validité et le total que l'appli ajoute ne sont pas lus.
-  assert.equal(ceQuiAEteLu(LU), "3 cases, 6 colonnes, la TVA par taux, 5 totaux");
-  assert.equal(ceQuiAEteLu({ lignes: LU.lignes }), "6 colonnes", "une partie que sa page n'a pas ne se nomme pas");
+});
+
+cas("chaque partie lue porte le nom que sa planche écrit sur son cadre, au singulier comme au pluriel", () => {
+  assert.deepEqual(
+    PARTIES.map((p) => nomDeLaPartieLue(p, LU[p]!.length)),
+    ["3 cases", "6 colonnes", "TVA par taux", "5 totaux"]
+  );
+  assert.deepEqual(
+    PARTIES.map((p) => nomDeLaPartieLue(p, 1)),
+    ["1 case", "1 colonne", "TVA par taux", "1 total"]
+  );
 });
 
 cas("sous chaque intitulé de « Votre tableau », ce que la page imprime dans la colonne qui montre la même donnée ; une case vide n'y montre rien", () => {

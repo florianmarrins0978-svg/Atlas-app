@@ -1,5 +1,5 @@
 import { estLAllureParDefaut, normaliserAllure, type Allure } from "./allure-documents";
-import { placesDeLaPhoto, type CadreDeLaPage } from "./logo-de-la-photo";
+import { objet, placesDeLaPhoto, type CadreDeLaPage } from "./logo-de-la-photo";
 import {
   apresLeChangementDe,
   apresLeRetrait,
@@ -77,8 +77,6 @@ export type EtatsDuPapier = {
   valide: Record<DocumentHabille, ReglagesDuPapier>;
   brouillon: Partial<Record<DocumentHabille, ReglagesDuPapier>>;
 };
-
-const objet = (v: unknown): Record<string, unknown> => (v && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, unknown>) : {});
 
 function lireImage(v: unknown): ImageRangee | null {
   const { cle, mime } = objet(v);

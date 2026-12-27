@@ -68,6 +68,14 @@ export function cadreDeLaPage(brut: unknown): CadreDeLaPage | null {
   return d - g >= COTE_MIN && b - h >= COTE_MIN ? [g!, h!, d!, b!] : null;
 }
 
+/** Ce que la lecture ou la base rend, relu comme un objet : un tableau ou un nombre n'en est pas un. */
+export const objet = (v: unknown): Record<string, unknown> => (v && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, unknown>) : {});
+
+/** Un cadre que le modèle rend en millièmes de la page, relu comme `cadreDeLaPage`. */
+export function cadreEnMilliemes(brut: unknown): CadreDeLaPage | null {
+  return Array.isArray(brut) ? cadreDeLaPage(brut.map((n) => (typeof n === "number" ? n / 1000 : n))) : null;
+}
+
 /** Le logo découpé : son image (le papier transparent), et son cadre sur la page. */
 export type LogoDecoupe = { image: ImageRvba; cadre: CadreDeLaPage };
 
@@ -420,13 +428,13 @@ export function texteDeLaPhoto(style: StyleDuTexte, cadre: CadreDeLaPage, u: Mes
  * plus : elle sortirait deux fois. Les mots se comparent sans casse, accents
  * ni ponctuation (`normaliserEnMots`) : une seconde photo qui lit le point
  * final ne la double pas. Ce qui dépasse `TEXTES_AU_PLUS` ne se pose pas, et
- * se compte : la lecture le dit.
+ * se rend (`deTrop`) : la lecture le dit, et ne l'encadre pas sur sa photo.
  */
 export function avecLesTextesDeLaPhoto(
   places: PlacesDuPapier | null,
   lus: PlaceDuTexte[],
   dejaImprimees: readonly string[]
-): { places: PlacesDuPapier | null; ajoutes: number; deTrop: number } {
+): { places: PlacesDuPapier | null; ajoutes: number; deTrop: PlaceDuTexte[] } {
   const siens = places?.textes ?? [];
   const supprimes = (places?.supprimes ?? []).map((s) => s.texte.valeur);
   const deja = new Set([...siens.map((t) => t.valeur), ...supprimes, ...dejaImprimees].map(normaliserEnMots));
@@ -440,6 +448,95 @@ export function avecLesTextesDeLaPhoto(
   return {
     places: pris.length ? { ...(places ?? {}), textes: [...siens, ...pris] } : places,
     ajoutes: pris.length,
-    deTrop: neufs.length - pris.length,
+    deTrop: neufs.slice(pris.length),
   };
+}
+
+/**
+ * CE QUE LA LECTURE A TROUVÉ, ENCADRÉ SUR SA PHOTO : l'étape « Lu » de sa
+ * planche du 27 décembre 2026 (« Logo », « Phrase », « 3 cases », « 6 colonnes »,
+ * « TVA par taux », « 5 totaux »). Comme sur la planche, chaque cadre dit son
+ * nom du côté où la page est libre : le premier, dans l'ordre de `COTES`, où
+ * le nom reste sur la photo sans toucher un autre cadre ni un nom déjà posé ;
+ * si aucun ne l'est, celui qui en couvre le moins.
+ */
+export const COTES = ["haut", "bas", "gauche", "droite"] as const;
+export type CoteDuNom = (typeof COTES)[number];
+export type CadreLu = { nom: string; cadre: CadreDeLaPage; cote: CoteDuNom };
+
+/** La page que son téléphone a peinte, en pixels : sa largeur et sa hauteur. */
+export type PageMontree = { largeur: number; hauteur: number };
+
+/**
+ * La page telle que l'écran la montre, en pixels, à sa vraie proportion (une
+ * capture, une feuille redressée, la première page d'un PDF ne sont pas en A4)
+ * et dans la colonne du téléphone le plus étroit (360, moins ses deux marges
+ * de 22) : un nom qui y tient tient aussi sur un téléphone plus large, où il
+ * prend une moindre part de la page.
+ */
+const LARGEUR_MONTREE = 360 - 2 * 22;
+const pageAlEcran = (page: PageMontree) => ({ largeur: LARGEUR_MONTREE, hauteur: (LARGEUR_MONTREE * page.hauteur) / page.largeur });
+
+/** Les champs qui disent au serveur la page que son téléphone montre : écrits et lus sous les mêmes noms. */
+const CHAMPS_DE_LA_PAGE = { largeur: "largeurDeLaPage", hauteur: "hauteurDeLaPage" } as const;
+
+/** Le téléphone joint à sa photo la page qu'il montre. */
+export function joindreLaPage(formulaire: FormData, page: PageMontree): void {
+  formulaire.set(CHAMPS_DE_LA_PAGE.largeur, String(page.largeur));
+  formulaire.set(CHAMPS_DE_LA_PAGE.hauteur, String(page.hauteur));
+}
+
+/** La page que le formulaire dit montrée ; `null` : son téléphone n'a pas su la peindre. */
+export function pageRecue(formulaire: FormData): PageMontree | null {
+  const l = Number(formulaire.get(CHAMPS_DE_LA_PAGE.largeur));
+  const h = Number(formulaire.get(CHAMPS_DE_LA_PAGE.hauteur));
+  return Number.isFinite(l) && Number.isFinite(h) && l > 0 && h > 0 ? { largeur: l, hauteur: h } : null;
+}
+/** Le cadre dessiné déborde de 5 points de ce qui a été lu, comme sur la planche. */
+export const MARGE_DU_CADRE: readonly [number, number] = [5 / LARGEUR_PAGE, 5 / HAUTEUR_PAGE];
+/** Sa pastille : 12 pixels de texte, à peu près 7 pixels la lettre, 8 de chaque côté, 20 de haut ; 3 pixels du cadre, 6 de côté. */
+const NOM = { lettre: 7, bords: 16, hauteur: 20, ecart: 3, ecartDeCote: 6 };
+
+const seCroisent = (a: CadreDeLaPage, b: CadreDeLaPage) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
+const commun = (a: CadreDeLaPage, b: CadreDeLaPage) =>
+  Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1]));
+
+/** Le cadre tel qu'il se dessine, sa marge comprise. */
+export const cadreDessine = ([g, h, d, b]: CadreDeLaPage): CadreDeLaPage => [
+  g - MARGE_DU_CADRE[0],
+  h - MARGE_DU_CADRE[1],
+  d + MARGE_DU_CADRE[0],
+  b + MARGE_DU_CADRE[1],
+];
+
+/** Où se pose le nom d'un cadre de ce côté, en part de la page. */
+export function placeDuNomLu(nom: string, cadre: CadreDeLaPage, cote: CoteDuNom, page: PageMontree): CadreDeLaPage {
+  const [g, h, d, b] = cadreDessine(cadre);
+  const ecran = pageAlEcran(page);
+  const l = (nom.length * NOM.lettre + NOM.bords) / ecran.largeur;
+  const t = NOM.hauteur / ecran.hauteur;
+  const ey = NOM.ecart / ecran.hauteur;
+  const ex = NOM.ecartDeCote / ecran.largeur;
+  const milieu = (h + b) / 2;
+  if (cote === "haut") return [g, h - ey - t, g + l, h - ey];
+  if (cote === "bas") return [g, b + ey, g + l, b + ey + t];
+  if (cote === "gauche") return [g - ex - l, milieu - t / 2, g - ex, milieu + t / 2];
+  return [d + ex, milieu - t / 2, d + ex + l, milieu + t / 2];
+}
+
+export function cadresLus(trouves: readonly { nom: string; cadre: CadreDeLaPage }[], page: PageMontree): CadreLu[] {
+  const nomsPoses: CadreDeLaPage[] = [];
+  return trouves.map((t, i) => {
+    const autres = [...trouves.filter((_, j) => j !== i).map((o) => cadreDessine(o.cadre)), ...nomsPoses];
+    const essais = COTES.map((cote) => {
+      const boite = placeDuNomLu(t.nom, t.cadre, cote, page);
+      const surLaPhoto = boite[0] >= 0 && boite[1] >= 0 && boite[2] <= 1 && boite[3] <= 1;
+      return { cote, surLaPhoto, couvert: autres.reduce((n, o) => n + (seCroisent(boite, o) ? commun(boite, o) : 0), 0) };
+    });
+    const possibles = essais.some((e) => e.surLaPhoto) ? essais.filter((e) => e.surLaPhoto) : essais;
+    // Le premier côté libre, sinon le moins couvert : `reduce` garde le premier à égalité.
+    const choisi = possibles.reduce((a, e) => (e.couvert < a.couvert ? e : a));
+    nomsPoses.push(placeDuNomLu(t.nom, t.cadre, choisi.cote, page));
+    return { ...t, cote: choisi.cote };
+  });
 }

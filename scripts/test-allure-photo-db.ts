@@ -99,14 +99,16 @@ async function main() {
     couleurs: CouleursLues = {},
     document: "devis" | "facture" = "devis",
     phrases: unknown[] = [],
-    page: Record<string, unknown> = {}
+    page: Record<string, unknown> = {},
+    // La page que son téléphone a peinte : une photo A4, sauf quand il n'a pas su.
+    montree: { largeur: number; hauteur: number } | null = { largeur: 1190, hauteur: 1684 }
   ) {
     reponseDuModele = reponse(conditions, couleurs, phrases, page);
     const avant = appels;
     const lu = await lireAllureDevis(IMAGE, "image/png");
     assert.equal(appels, avant + 1, "la lecture n'est pas passée par le fournisseur");
     assert.ok(lu.ok, lu.ok ? "" : lu.raison);
-    const repris = await reprendreAllureLue(ctx, document, lu.allure);
+    const repris = await reprendreAllureLue(ctx, document, lu.allure, montree);
     const e = await entreprisesRepo.getEntreprise(ctx);
     // L'allure attend « Valider » : elle se lit là où l'écran la règle.
     const { allure, places } = await relire(ctx, document);
@@ -357,8 +359,17 @@ async function main() {
         cases: [{ titre: "N° devis", largeur: 150 }, { titre: "Date", largeur: 120 }],
         lignes: [{ titre: "Réf", largeur: 100 }, { titre: "Désignation", largeur: 500 }, { titre: "Qté", largeur: 80 }, { titre: "Montant H", largeur: 160 }],
         totaux: [{ titre: "Total HT", largeur: 110 }, { titre: "NET A PAYER", largeur: 150 }],
+        // Où le modèle voit chaque partie, en millièmes ; sa page n'a pas de case TVA.
+        cadres: { cases: [60, 200, 550, 260], lignes: [60, 340, 940, 620], tva: null, totaux: [560, 660, 940, 740] },
       },
     };
+    /** Les cadres que l'écran pose sur sa photo, nom et place, en part de la page. */
+    const cadresDe = (r: Awaited<ReturnType<typeof photographier>>) => r.repris.cadres.map((c) => [c.nom, c.cadre.map((v) => Math.round(v * 1000))]);
+    const CADRES_DU_TABLEAU = [
+      ["2 cases", [60, 200, 550, 260]],
+      ["4 colonnes", [60, 340, 940, 620]],
+      ["2 totaux", [560, 660, 940, 740]],
+    ];
     const sesReglagesDe = async (ctx: Awaited<ReturnType<typeof monter>>, document: "devis" | "facture") =>
       (await import("../src/server/repositories/allures-documents")).sesReglages(ctx, document);
 
@@ -368,9 +379,11 @@ async function main() {
       const forme = (await sesReglagesDe(ctx, "devis")).forme;
       assert.ok(forme, "son tableau ne s'est pas rangé");
       assert.deepEqual(forme.lignes.colonnes.map((c) => c.titre).slice(0, 4), ["Réf", "Désignation", "Qté", "Montant H"]);
+      // Chaque partie se nomme sur son cadre : « Repris » ne le redit pas.
+      assert.ok(r.repris.repris.includes("votre tableau"), r.repris.repris.join(", "));
       // Compté sur son devis, comme l'étape « Lu » de sa planche : la validité,
       // le prix unitaire et la TVA que l'appli ajoute n'ont pas été lus.
-      assert.ok(r.repris.repris.includes("votre tableau (2 cases, 4 colonnes, 2 totaux)"), r.repris.repris.join(", "));
+      assert.deepEqual(cadresDe(r), CADRES_DU_TABLEAU);
       assert.deepEqual(r.repris.changement.allures.aValider, ["devis"], "la forme s'imprime avant « Valider »");
     });
 
@@ -384,7 +397,8 @@ async function main() {
       assert.deepEqual(donnees(sienne.totaux), ["ht", "ttc"], "un total de TVA s'ajoute en franchise");
       assert.ok(!donnees(sienne.lignes).some((d) => d === "tva" || d === "ttc"), JSON.stringify(donnees(sienne.lignes)));
       assert.equal(sienne.tva.retiree, true);
-      assert.ok(r.repris.repris.includes("votre tableau (2 cases, 4 colonnes, 2 totaux)"), r.repris.repris.join(", "));
+      assert.ok(r.repris.repris.includes("votre tableau"), r.repris.repris.join(", "));
+      assert.deepEqual(cadresDe(r), CADRES_DU_TABLEAU, "le total de TVA que l'appli n'ajoute pas a changé le compte de ce qu'il a lu");
       const assujetti = await monter();
       await photographier(assujetti, {}, {}, "devis", [], SON_TABLEAU);
       // Ajouté après les siens, à la largeur que la page lui laisse.
@@ -400,6 +414,53 @@ async function main() {
       const f = await photographier(ctx, {}, {}, "facture", [], SON_TABLEAU);
       assert.equal((await sesReglagesDe(ctx, "facture")).forme, null, "la facture a pris une forme en cases");
       assert.match(f.repris.reserve ?? "", /tableau ne se reprend que sur le devis/);
+      assert.deepEqual(cadresDe(f), [], "la photo de sa facture encadre un tableau qu'elle ne reprend pas");
+    });
+
+    await essai("sa photo encadre ce qui a été lu et repris, rien d'autre : un cadre illisible ou sans sa partie ne se pose pas", async () => {
+      const ctx = await monter();
+      const tout = await photographier(ctx, {}, {}, "devis", [sousLesLignes("Merci de votre confiance")], {
+        ...SON_TABLEAU,
+        logo: { etat: "logo", cadre: [600, 0, 940, 160] },
+      });
+      assert.deepEqual(cadresDe(tout), [["Logo", [600, 0, 940, 160]], ["Phrase", [120, 760, 880, 785]], ...CADRES_DU_TABLEAU]);
+      // Chaque nom de son côté libre : le logo touche le haut de la page ; les
+      // totaux ont les colonnes au-dessus et la phrase dessous, leur nom passe à gauche.
+      assert.deepEqual(tout.repris.cadres.map((c) => c.cote), ["bas", "haut", "haut", "haut", "gauche"]);
+
+      const tableau = SON_TABLEAU.tableau;
+      const abime = await photographier(ctx, {}, {}, "devis", [], {
+        tableau: { ...tableau, cadres: { cases: [60, 200, 550], lignes: [940, 340, 60, 620], tva: [60, 660, 500, 740], totaux: "en bas" } },
+      });
+      assert.deepEqual(cadresDe(abime), [], "un cadre à trois nombres, retourné, d'une partie non lue ou fait de mots s'est posé");
+      // Sans cadre, ce qu'il a lu se dit dans « Repris » : il ne le perd pas.
+      assert.ok(abime.repris.repris.includes("votre tableau (2 cases, 4 colonnes, 2 totaux)"), abime.repris.repris.join(", "));
+
+      const muet = await photographier(ctx, {}, {}, "devis", [], { tableau: { cases: tableau.cases, lignes: tableau.lignes, totaux: tableau.totaux } });
+      assert.deepEqual(cadresDe(muet), [], "une lecture sans cadres en a inventé");
+      assert.ok(muet.repris.repris.includes("votre tableau (2 cases, 4 colonnes, 2 totaux)"), muet.repris.repris.join(", "));
+
+      // Une partie sans son cadre se nomme dans « Repris », les autres sur le leur.
+      const enPartie = await photographier(ctx, {}, {}, "devis", [], {
+        tableau: { ...tableau, cadres: { ...tableau.cadres, totaux: null } },
+      });
+      assert.deepEqual(cadresDe(enPartie), CADRES_DU_TABLEAU.slice(0, 2));
+      assert.ok(enPartie.repris.repris.includes("votre tableau (2 totaux)"), enPartie.repris.repris.join(", "));
+
+      // Un téléphone qui n'a pas su peindre sa page : rien ne s'encadre, tout se dit.
+      const sansPage = await photographier(ctx, {}, {}, "devis", [sousLesLignes("Merci de votre confiance")], { ...SON_TABLEAU, logo: { etat: "logo", cadre: [600, 0, 940, 160] } }, null);
+      assert.deepEqual(cadresDe(sansPage), [], "des cadres se posent sur une page que son téléphone ne montre pas");
+      assert.ok(sansPage.repris.repris.includes("votre tableau (2 cases, 4 colonnes, 2 totaux)"), sansPage.repris.repris.join(", "));
+    });
+
+    await essai("une phrase que sa page pleine refuse ne s'encadre pas ; celle qu'elle prend, si", async () => {
+      const ctx = await monter();
+      await photographier(ctx, {}, {}, "devis", ["Une", "Deux", "Trois", "Quatre", "Cinq"].map(sousLesLignes));
+      const ailleurs = (texte: string, h: number) => ({ ...sousLesLignes(texte), cadre: [120, h, 880, h + 25] });
+      const r = await photographier(ctx, {}, {}, "devis", [ailleurs("Six", 100), ailleurs("Sept", 300)]);
+      assert.equal(r.textes.length, 6, "sa page ne porte pas six textes");
+      assert.match(r.repris.reserve ?? "", /vos textes occupent déjà la page, 6 au plus/, r.repris.reserve ?? "");
+      assert.deepEqual(cadresDe(r), [["Phrase", [120, 100, 880, 125]]], "la phrase refusée est encadrée comme reprise");
     });
 
     await essai("une photo ne change rien à ce qui s'imprime avant « Valider »", async () => {

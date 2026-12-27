@@ -73,7 +73,7 @@
 <tr>
 <td>la photo comprend que son devis est un tableau, et dit ce qu'elle a lu</td>
 <td><strong>fait</strong> ; <strong>pas vérifiable ICI</strong> sur un vrai modèle (OpenAI répond 429, crédit épuisé)</td>
-<td><code>tableau</code> dans la consigne, <code>tableauDeLaLecture</code> et <code>formeLue</code>, <code>src/lib/tableau-en-cases.ts</code> ; « votre tableau (2 cases, 4 colonnes, 2 totaux) » (<code>ceQuiAEteLu</code>) ; <code>test-allure-photo-db.ts</code> ; <code>scripts/eprouver-tableau-de-la-photo.mts</code>, à jouer sur son espace</td>
+<td><code>tableau</code> dans la consigne, <code>tableauDeLaLecture</code> et <code>formeLue</code>, <code>src/lib/tableau-en-cases.ts</code> ; « votre tableau (2 cases, 4 colonnes, 2 totaux) » (<code>ceQuiAEteLu</code>, remplacée au lot suivant : le compte passe sur les cadres de sa photo, <code>nomDeLaPartieLue</code>, <code>docs/lot-ce-qui-manquait.md</code>) ; <code>test-allure-photo-db.ts</code> ; <code>scripts/eprouver-tableau-de-la-photo.mts</code>, à jouer sur son espace</td>
 </tr>
 <tr>
 <td>un tableau prêt dans l'appli, et ses colonnes à lui quand la photo les lit</td>
@@ -127,8 +127,8 @@
 </tr>
 <tr>
 <td>l'étape « Lu » de la planche, son devis donné avec chaque partie encadrée</td>
-<td><strong>pas fait</strong>, dit plus bas</td>
-<td><code>TODO.md</code></td>
+<td><strong>pas fait</strong>, dit plus bas ; <strong>fait au lot suivant</strong></td>
+<td><code>SaPageLue</code>, <code>docs/lot-ce-qui-manquait.md</code></td>
 </tr>
 <tr>
 <td>la facture en cases</td>
@@ -155,7 +155,7 @@
 <h2 id="ce-qui-a-été-fait-autrement-et-pourquoi">Ce qui a été fait autrement, et pourquoi</h2>
 <ul>
 <li><strong>Ce que la photo a lu se compte sur SON devis</strong> (« 2 cases, 4 colonnes, 2 totaux »), sans la validité ni le prix unitaire que l'appli ajoute ensuite : c'est ce que l'étape « Lu » de la planche compte.</li>
-<li><strong>L'étape « Lu » tient en une ligne</strong>, pas en un devis encadré : encadrer chaque partie demande que la photo rende sa place, une consigne de plus, qu'on ne retouche pas sans la rejouer sur un vrai modèle (§757), et <code>phrases</code> comme <code>tableau</code> attendent encore la leur. À faire après cette relecture, sur son espace.</li>
+<li><strong>L'étape « Lu » tient en une ligne</strong>, pas en un devis encadré : encadrer chaque partie demande que la photo rende sa place, une consigne de plus, qu'on ne retouche pas sans la rejouer sur un vrai modèle (§757), et <code>phrases</code> comme <code>tableau</code> attendent encore la leur. À faire après cette relecture, sur son espace. Encadrée au lot suivant (<code>docs/lot-ce-qui-manquait.md</code>).</li>
 <li><strong>Le devis signé suit la forme du jour</strong>, comme son logo et ses couleurs l'ont toujours fait (<code>composerLeDevisSigne</code>) : figer la forme seule ferait deux règles.</li>
 <li><strong>La référence ne se tape pas à la main</strong> : le document de la planche l'annonçait (<code>docs/lot-planche-reprendre-son-devis.md</code>), mais la planche validée ne l'a pas dessinée, et l'écran des lignes ne change pas sans planche (<code>CLAUDE.md</code> §3 bis).</li>
 <li><strong>« Garder la forme Cause » sur un tableau jamais validé laisse « Valider le devis »</strong> : le brouillon garde de quoi revenir, et « Valider » reste le seul geste qui l'oublie, comme un texte supprimé (§773).</li>
@@ -311,7 +311,7 @@
 <tr>
 <td>le texte « Repris », <code>lire-allure-devis.ts</code></td>
 <td>le compte écrit à la main</td>
-<td><code>ceQuiAEteLu</code>, <code>src/lib/tableau-en-cases.ts</code></td>
+<td><code>ceQuiAEteLu</code>, <code>src/lib/tableau-en-cases.ts</code> (devenue <code>nomDeLaPartieLue</code> au lot suivant)</td>
 </tr>
 <tr>
 <td>la franchise, <code>formeLue</code> et <code>formeDeLAppli</code></td>
@@ -398,7 +398,7 @@
 <tr>
 <td>ce que la photo compte, <code>sed -n 105,131p appli/scripts/reprendre-son-devis/composer.mjs</code></td>
 <td>la forme de l'appli, pas son devis</td>
-<td><code>ceQuiAEteLu(lu)</code>, <code>src/lib/tableau-en-cases.ts</code> ; cas pur rouge quand il compte <code>formeLue</code> (« 4 cases » au lieu de 3)</td>
+<td><code>ceQuiAEteLu(lu)</code>, <code>src/lib/tableau-en-cases.ts</code> (devenue <code>nomDeLaPartieLue</code> au lot suivant) ; cas pur rouge quand il compte <code>formeLue</code> (« 4 cases » au lieu de 3)</td>
 </tr>
 <tr>
 <td>pdf.js ailleurs, <code>git grep -n 'getDocument(' -- src</code></td>
@@ -492,9 +492,9 @@
 <ul>
 <li><strong>À lui</strong> : la batterie (<code>npm run verifier:avant-livraison</code>), puis <code>main</code>.</li>
 <li><strong>À lui, sur son espace</strong> : <code>npx tsx scripts/eprouver-tableau-de-la-photo.mts</code> et <code>npx tsx scripts/eprouver-phrases-de-la-photo.mts</code>.</li>
-<li><strong>À lui</strong> : ses coordonnées au pied de la dernière page du devis en cases seulement.</li>
+<li>~~<strong>À lui</strong> : ses coordonnées au pied de la dernière page du devis en cases seulement.~~ Au bas de chaque page depuis le lot suivant (<code>poserLeBasDePage</code>, <code>docs/lot-ce-qui-manquait.md</code>).</li>
 <li><strong>À dessiner d'abord</strong> : la référence tapée à la main sur une ligne ; la facture en cases.</li>
-<li><strong>Après la relecture des consignes</strong> : l'étape « Lu », son devis donné avec chaque partie encadrée.</li>
+<li>~~<strong>Après la relecture des consignes</strong> : l'étape « Lu », son devis donné avec chaque partie encadrée.~~ Faite au lot suivant (<code>SaPageLue</code>, <code>docs/lot-ce-qui-manquait.md</code>).</li>
 </ul>
 </main>
 </body>

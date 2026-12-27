@@ -20,14 +20,26 @@ import { moyenAccepteLu } from "@/lib/modalites-paiement";
 import {
   avecLeFondDeLaPhoto,
   avecLesTextesDeLaPhoto,
-  cadreDeLaPage,
+  cadreEnMilliemes,
+  cadresLus,
+  objet,
   texteDeLaPhoto,
   type CadreDeLaPage,
+  type CadreLu,
   type FondDeLaPhoto,
+  type PageMontree,
 } from "@/lib/logo-de-la-photo";
-import { STYLE_DU_TEXTE_DU_JOUR, TEXTE_LONGUEUR_MAX, TEXTES_AU_PLUS, type StyleDuTexte } from "@/lib/places-du-papier";
+import { STYLE_DU_TEXTE_DU_JOUR, TEXTE_LONGUEUR_MAX, TEXTES_AU_PLUS, type PlaceDuTexte, type StyleDuTexte } from "@/lib/places-du-papier";
 import { enCapitale } from "@/lib/capitale";
-import { ceQuiAEteLu, formeLue, situationOrdinaire, tableauDeLaLecture, type ColonneLue, type Partie } from "@/lib/tableau-en-cases";
+import {
+  cadresDeLaLecture,
+  formeLue,
+  partiesDites,
+  situationOrdinaire,
+  tableauDeLaLecture,
+  type ColonneLue,
+  type Partie,
+} from "@/lib/tableau-en-cases";
 import { mesureDuTexte } from "../../pdf/document-commun";
 
 /**
@@ -125,6 +137,11 @@ export type AllureLue = {
    * tableau »).
    */
   tableau: Partial<Record<Partie, readonly ColonneLue[]>> | null;
+  /**
+   * Où est chaque partie de son tableau sur la page, pour l'encadrer comme
+   * l'étape « Lu » de sa planche ; une partie sans cadre lisible n'en a pas.
+   */
+  cadresDuTableau: Partial<Record<Partie, CadreDeLaPage>>;
 };
 
 export type ResultatAllure =
@@ -155,9 +172,10 @@ Champs attendus :
   "emplacement" : il n'y a qu'une case à remplir (« Votre logo ici », « Logo », « Ajouter votre logo », un cadre vide). "cadre" vaut null.
   "aucun" : pas de logo. Le nom de l'entreprise écrit en texte ordinaire n'est pas un logo. Le logo d'un logiciel ou d'un site qui fournit le modèle (« modèle fourni par… ») n'est pas celui de l'entreprise : "aucun".
 - fond_de_page (objet) : { "present": true|false, "cadre": [g,h,d,b]|null, "meme_dessin_que_logo": true|false|null }. "present" = true seulement s'il y a une IMAGE pâle (un dessin en filigrane) derrière le texte ou le tableau. Une simple couleur de page n'est pas une image de fond.
-- tableau (objet|null) : null si le document n'est pas un tableau en cases, avec des colonnes tracées. Sinon { "cases": [colonne]|null, "lignes": [colonne], "tva": [colonne]|null, "totaux": [colonne]|null }.
+- tableau (objet|null) : null si le document n'est pas un tableau en cases, avec des colonnes tracées. Sinon { "cases": [colonne]|null, "lignes": [colonne], "tva": [colonne]|null, "totaux": [colonne]|null, "cadres": { "cases": [g,h,d,b]|null, "lignes": [g,h,d,b]|null, "tva": [g,h,d,b]|null, "totaux": [g,h,d,b]|null } }.
   "cases" = les cases du haut (numéro, date, référence, code client), "lignes" = les colonnes du tableau des lignes, "tva" = le petit tableau de la TVA par taux s'il y en a un, "totaux" = les cases des totaux. Chacune de gauche à droite.
   Chaque colonne : { "titre": string, "largeur": number }. "titre" = l'intitulé tel qu'écrit, jamais ce que la case contient. "largeur" = sa largeur en millièmes de la largeur de la page.
+  "cadres" = le cadre qui serre chaque partie entière, intitulés et dernière rangée compris ; null pour une partie que la page n'a pas.
 Règles ABSOLUES :
 - Tu ne DEVINES jamais. Un champ que tu ne lis pas clairement vaut null.
 - Tu ne rends NI les lignes, NI les prix, NI le nom du client : seulement l'allure, les intitulés du tableau et les conditions.
@@ -354,7 +372,7 @@ export function lireReponseAllure(texte: string): ResultatAllure {
   // choisit au nuancier ; se tromper dans l'autre sens repeindrait tout.
   const fond = fondLu !== null && fondClair(fondLu) ? null : fondLu;
 
-  const police = (brut.police ?? {}) as Record<string, unknown>;
+  const police = objet(brut.police);
   const typographie = typographieDepuisNom(chaine(police.nom));
   if (typographie === null) {
     // Le modèle a rendu un nom hors de la liste, ou rien : on le DIT, et la
@@ -362,7 +380,7 @@ export function lireReponseAllure(texte: string): ResultatAllure {
     reserves.push("la police n’a pas été reconnue, à choisir à la main");
   }
 
-  const c = (brut.conditions ?? {}) as Record<string, unknown>;
+  const c = objet(brut.conditions);
 
   // **L'un des trois choix, ou rien** (sa décision du 18 septembre 2026,
   // `modalites-paiement.ts`) : un IBAN n'est aucun des trois mots, et ne
@@ -393,15 +411,17 @@ export function lireReponseAllure(texte: string): ResultatAllure {
   // pas (le banc : gpt-4o l'a prise une fois pour un logo sur l'image brute,
   // jamais sur la page redressée). Le fond ne se reprend que s'il porte le
   // MÊME dessin : c'est le logo découpé qui s'y posera.
-  const enMilliemes = (v: unknown) => (Array.isArray(v) ? cadreDeLaPage(v.map((n) => (typeof n === "number" ? n / 1000 : n))) : null);
-  const l = (brut.logo ?? {}) as Record<string, unknown>;
-  const logo = l.etat === "logo" ? enMilliemes(l.cadre) : null;
-  const f = (brut.fond_de_page ?? {}) as Record<string, unknown>;
+  const l = objet(brut.logo);
+  const logo = l.etat === "logo" ? cadreEnMilliemes(l.cadre) : null;
+  const f = objet(brut.fond_de_page);
   // « aucun » seulement quand il le dit : une réponse muette ne vaut pas une
   // page sans fond, et n'éteint pas le sien. Une page sans fond n'a besoin
   // d'aucun logo pour se dire.
   const fondDeLaPage: FondDeLaPhoto =
-    f.present === false ? "aucun" : logo && f.present === true && f.meme_dessin_que_logo === true ? enMilliemes(f.cadre) : null;
+    f.present === false ? "aucun" : logo && f.present === true && f.meme_dessin_que_logo === true ? cadreEnMilliemes(f.cadre) : null;
+
+  const tableau = tableauDeLaLecture(brut.tableau);
+  const cadresDuTableau = cadresDeLaLecture(brut.tableau, tableau);
 
   // **Ses phrases, une à une** : chacune passe les mêmes portes, et chaque
   // perte se dit (une seule fois par raison, comptée). Une phrase sans cadre
@@ -410,12 +430,12 @@ export function lireReponseAllure(texte: string): ResultatAllure {
   const refusees = new Map<RefusDUnePhrase, number>();
   const refuser = (refus: RefusDUnePhrase) => refusees.set(refus, (refusees.get(refus) ?? 0) + 1);
   for (const brute of Array.isArray(brut.phrases) ? brut.phrases : []) {
-    const p = (brute && typeof brute === "object" ? brute : {}) as Record<string, unknown>;
+    const p = objet(brute);
     const valeur = chaine(p.texte);
     // Rien de perdu : « Page 1 » n'était pas une phrase.
     if (valeur === null || SANS_CONTENU.test(valeur)) continue;
     const refus = refusDUnePhrase(valeur);
-    const cadre = enMilliemes(p.cadre);
+    const cadre = cadreEnMilliemes(p.cadre);
     if (refus) refuser(refus);
     else if (!cadre) refuser("sansCadre");
     else if (phrases.length >= TEXTES_AU_PLUS) refuser("deTrop");
@@ -444,7 +464,8 @@ export function lireReponseAllure(texte: string): ResultatAllure {
       logo,
       fondDeLaPage,
       phrases,
-      tableau: tableauDeLaLecture(brut.tableau),
+      tableau,
+      cadresDuTableau,
     },
   };
 }
@@ -457,9 +478,13 @@ export function lireReponseAllure(texte: string): ResultatAllure {
  * `lireImages` : c'est un état prévu, pas une panne.
  *
  * **2 048 jetons** : la réponse porte le logo, le fond et jusqu'à six phrases
- * en plus des couleurs et des mentions. Sans les phrases, elle en a pris 164,
- * mesurée le 22 décembre 2026 ; avec, pas encore mesurée. Une réponse coupée
- * ne se lit plus du tout : la marge ne coûte que si elle sert.
+ * en plus des couleurs et des mentions, et son tableau avec le cadre de chaque
+ * partie. Sans les phrases, elle en a pris 164, mesurée le 22 décembre 2026 ;
+ * la plus longue qu'elle puisse rendre (six phrases, quatre parties de huit
+ * colonnes au plus, leurs quatre cadres) fait 3 500 caractères, soit 1 200
+ * jetons à trois caractères le jeton, estimée le 27 décembre 2026 et pas
+ * mesurée sur un vrai modèle. Une réponse coupée ne se lit plus du tout : la
+ * marge ne coûte que si elle sert.
  */
 export async function lireAllureDevis(base64: string, mimeType: string): Promise<ResultatAllure> {
   const fournisseur = getFournisseurLLM();
@@ -499,8 +524,9 @@ export async function lireAllureDevis(base64: string, mimeType: string): Promise
 export async function reprendreAllureLue(
   ctx: Ctx,
   document: DocumentHabille,
-  lue: AllureLue
-): Promise<{ repris: string[]; reserve: string | null; changement: Changement }> {
+  lue: AllureLue,
+  page: PageMontree | null
+): Promise<{ repris: string[]; reserve: string | null; changement: Changement; cadres: CadreLu[] }> {
   // **On fusionne : le lu prime, l'existant comble.** Un champ non lu (`null`)
   // ne doit pas écraser ce qu'il avait posé.
   const actuelle = normaliserAllure((await sesReglages(ctx, document)).allure);
@@ -552,7 +578,7 @@ export async function reprendreAllureLue(
   const tableauDuDevis = document === "devis" ? lue.tableau : null;
   const forme = tableauDuDevis ? formeLue(tableauDuDevis, situation) : null;
   let phrasesPosees = 0;
-  let phrasesDeTrop = 0;
+  let phrasesDeTrop: PlaceDuTexte[] = [];
   let fondEteint = false;
   const changement = await reglerUnDocument(ctx, document, (r) => {
     const avec = avecLesTextesDeLaPhoto(
@@ -585,15 +611,30 @@ export async function reprendreAllureLue(
   if (aDesConditions) repris.push("vos mentions");
   if (phrasesPosees > 0) repris.push(phrasesPosees > 1 ? "vos phrases" : "votre phrase");
   if (fondEteint) repris.push("la page sans fond");
-  // Compté sur SON devis, comme l'étape « Lu » de sa planche : une case que
-  // l'appli ajoute ensuite (la validité qu'un devis doit porter) n'a pas été lue.
-  if (forme && tableauDuDevis) repris.push(`votre tableau (${ceQuiAEteLu(tableauDuDevis)})`);
+  // Chaque partie de son tableau se nomme une fois : sur son cadre, ou ici.
+  const tableauDit = forme && tableauDuDevis ? partiesDites(tableauDuDevis, lue.cadresDuTableau, page !== null) : null;
+  if (tableauDit) repris.push(tableauDit.repris);
+
+  // Ce que la lecture a trouvé et que son papier garde, encadré sur la page
+  // que son téléphone montre, comme l'étape « Lu » de sa planche : son logo,
+  // ses phrases (pas celles que la page pleine refuse), et les parties du
+  // tableau que son devis prend (la photo d'une facture n'en prend pas).
+  const cadres = page
+    ? cadresLus(
+        [
+          ...(lue.logo ? [{ nom: "Logo", cadre: lue.logo }] : []),
+          ...lue.phrases.flatMap((p, i) => (phrasesDeTrop.includes(posees[i]!.texte) ? [] : [{ nom: "Phrase", cadre: p.cadre }])),
+          ...(tableauDit ? tableauDit.encadrees : []),
+        ],
+        page
+      )
+    : [];
 
   // Les couleurs d'abord, dans l'ordre où la lecture dit le reste.
   const reserves = [
     ...(accent !== accentVoulu ? ["la couleur d’accent est ajustée pour rester lisible"] : []),
     ...lue.reserves,
-    ...(phrasesDeTrop > 0 ? [reserveDesPhrases("pagePleine", phrasesDeTrop)] : []),
+    ...(phrasesDeTrop.length > 0 ? [reserveDesPhrases("pagePleine", phrasesDeTrop.length)] : []),
     ...(posees.some((p) => p.deplacee) ? [deplacees(posees.filter((p) => p.deplacee).length)] : []),
     ...(document === "devis" ? lue.reservesDesMentions : []),
     ...(document === "facture" && lue.tableau ? ["le tableau ne se reprend que sur le devis"] : []),
@@ -601,5 +642,5 @@ export async function reprendreAllureLue(
   // Une phrase, qui commence comme une phrase (la planche du 16 décembre) :
   // l'écran la met à la suite d'une autre.
   const phrase = reserves.join(", ");
-  return { repris, reserve: phrase === "" ? null : `${enCapitale(phrase)}.`, changement };
+  return { repris, reserve: phrase === "" ? null : `${enCapitale(phrase)}.`, changement, cadres };
 }

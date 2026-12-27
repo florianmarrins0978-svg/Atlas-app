@@ -1,4 +1,5 @@
 import { sansTva } from "./franchise-tva";
+import { cadreEnMilliemes, objet, type CadreDeLaPage } from "./logo-de-la-photo";
 import { LIBELLE_TOTAL_A_PAYER } from "./lignes-du-papier";
 import { LARGEUR_PAGE, MARGE_PAGE, type Alignement } from "./places-du-papier";
 import { normaliserPourRecherche } from "./recherche-client";
@@ -363,8 +364,6 @@ function avecLesObligatoires(p: PartieReglee, partie: Partie, s: Pick<Situation,
   return r;
 }
 
-const objet = (v: unknown): Record<string, unknown> => (v && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, unknown>) : {});
-
 function lirePartie(partie: Partie, brut: unknown): PartieReglee | null {
   const { hauteur, colonnes } = objet(brut);
   const lues = (Array.isArray(colonnes) ? colonnes : []).flatMap((c): Colonne[] => {
@@ -457,6 +456,21 @@ export function tableauDeLaLecture(brut: unknown): Partial<Record<Partie, Colonn
     if (colonnes.length) lu[partie] = colonnes;
   }
   return (lu.lignes?.length ?? 0) >= 2 ? lu : null;
+}
+
+/**
+ * Où chaque partie lue est sur sa page (`cadres`, en millièmes), pour
+ * l'encadrer comme l'étape « Lu » de sa planche ; une partie que la lecture
+ * n'a pas prise, ou un cadre illisible, n'en a pas.
+ */
+export function cadresDeLaLecture(brut: unknown, lu: Partial<Record<Partie, readonly ColonneLue[]>> | null): Partial<Record<Partie, CadreDeLaPage>> {
+  const cadres = objet(objet(brut).cadres);
+  const pris: Partial<Record<Partie, CadreDeLaPage>> = {};
+  for (const partie of PARTIES) {
+    const cadre = lu?.[partie] ? cadreEnMilliemes(cadres[partie]) : null;
+    if (cadre) pris[partie] = cadre;
+  }
+  return pris;
 }
 
 // ─── Ses gestes ──────────────────────────────────────────────────────────
@@ -696,18 +710,39 @@ export function exempleDeLaColonne(colonne: { donnee: string | null }, imprimees
 const compte = (n: number, un: string, plusieurs: string) => `${n} ${n > 1 ? plusieurs : un}`;
 
 /**
- * Ce que la photo a lu de son tableau, compté sur SON devis comme l'étape
- * « Lu » de sa planche (sa demande : « que l'outil comprenne […] que c'est un
- * devis sous format tableau ») : « 3 cases, 6 colonnes, la TVA par taux,
- * 3 totaux ». Ce que l'appli y ajoute ensuite n'a pas été lu, et une partie
- * que sa page n'a pas ne se nomme pas.
+ * Le nom d'une partie lue, tel que l'étape « Lu » de sa planche l'écrit sur son
+ * cadre : « 3 cases », « 6 colonnes », « TVA par taux », « 5 totaux ». Compté
+ * sur SON devis (sa demande : « que l'outil comprenne […] que c'est un devis
+ * sous format tableau ») : ce que l'appli y ajoute ensuite n'a pas été lu.
  */
-export function ceQuiAEteLu(lu: Partial<Record<Partie, readonly ColonneLue[]>>): string {
-  const lues = (p: Partie) => lu[p]?.length ?? 0;
-  return [
-    ...(lues("cases") ? [compte(lues("cases"), "case", "cases")] : []),
-    compte(lues("lignes"), "colonne", "colonnes"),
-    ...(lues("tva") ? ["la TVA par taux"] : []),
-    ...(lues("totaux") ? [compte(lues("totaux"), "total", "totaux")] : []),
-  ].join(", ");
+export function nomDeLaPartieLue(partie: Partie, lues: number): string {
+  if (partie === "cases") return compte(lues, "case", "cases");
+  if (partie === "lignes") return compte(lues, "colonne", "colonnes");
+  if (partie === "tva") return "TVA par taux";
+  return compte(lues, "total", "totaux");
 }
+
+/**
+ * Ce qu'il a lu de son tableau se dit une fois : sur le cadre de chaque partie
+ * quand son téléphone montre sa page, sinon entre les parenthèses de « votre
+ * tableau ». Une lecture qui n'a pas rendu le cadre d'une partie, ou une page
+ * que son téléphone n'a pas su peindre, ne lui cache pas ce qui a été compris.
+ */
+export function partiesDites(
+  lu: Partial<Record<Partie, readonly ColonneLue[]>>,
+  cadres: Partial<Record<Partie, CadreDeLaPage>>,
+  pageMontree: boolean
+): { repris: string; encadrees: { nom: string; cadre: CadreDeLaPage }[] } {
+  const encadrees: { nom: string; cadre: CadreDeLaPage }[] = [];
+  const sansCadre: string[] = [];
+  for (const partie of PARTIES) {
+    const colonnes = lu[partie];
+    if (!colonnes) continue;
+    const nom = nomDeLaPartieLue(partie, colonnes.length);
+    const cadre = cadres[partie];
+    if (pageMontree && cadre) encadrees.push({ nom, cadre });
+    else sansCadre.push(nom);
+  }
+  return { repris: sansCadre.length ? `votre tableau (${sansCadre.join(", ")})` : "votre tableau", encadrees };
+}
+

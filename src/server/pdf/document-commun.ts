@@ -58,6 +58,7 @@ import {
   MARGE_PAGE,
   placeDesServices,
   regleDeLEnTete,
+  HAUT_DU_PIED_DE_PAGE,
   sousLeTotal,
   teteDuDocument,
   texteDuDocument,
@@ -221,6 +222,21 @@ const DROITE = LARGEUR - MARGE;
  * ailleurs (`poserLePied`).
  */
 const PLANCHER = MARGE + 14;
+
+/** Le numéro de page, au bas de la page, sur la marge. */
+const TAILLE_DU_NUMERO = 7.5;
+/**
+ * Ses coordonnées descendent un point sous le plus petit corps du papier
+ * (`TEXTE_TAILLE_MIN`) : à 6 points, l'en-tête chargé d'une société prend
+ * trois lignes, qui montent dans la place des textes qu'il pose.
+ */
+const TAILLE_MIN_DU_BAS_DE_PAGE = 5;
+
+/**
+ * La ligne de ses coordonnées au bas de la page du devis en cases : le milieu,
+ * moins la place du numéro de page de chaque côté (« Page 12 / 12 »).
+ */
+const LARGEUR_DU_BAS_DE_PAGE = LARGEUR - 2 * MARGE - 2 * 56;
 
 /**
  * Le pied se pose SOUS la dernière ligne écrite, à cette distance de son trait :
@@ -446,6 +462,12 @@ type Contexte = {
    * deux pages ouvre sa seconde par `place`, qui ignore tout de l'annexe.
    */
   genre: GenreDePage;
+  /**
+   * Ses coordonnées au bas de chaque page du devis en cases, comme son devis
+   * de fournisseur et sa planche du 27 décembre 2026 ; `null` dans la forme
+   * Cause, qui les écrit en tête.
+   */
+  basDePage: Cellule | null;
 };
 
 /** Une image à sa place sur la page, en points depuis le HAUT, comme l'écran la voit. */
@@ -683,6 +705,7 @@ function pageSuivante(ctx: Contexte): number {
   ctx.trace.pages = ctx.numeroPage;
   poserPapier(ctx);
   poserLeFond(ctx);
+  poserLeBasDePage(ctx);
   return Y_PAGE_SUIVANTE;
 }
 
@@ -908,6 +931,30 @@ function poserLeFond(ctx: Contexte) {
   if (!ctx.fond || !fondSurLaPage(ctx.fond, ctx.genre)) return;
   ctx.trace.imagesDeFond.push({ ...poserImage(ctx, ctx.fond.image, ctx.fond), page: ctx.numeroPage });
 }
+
+/** La page porte ses coordonnées : celles du devis en cases, pas ses annexes. */
+const porteSesCoordonnees = (ctx: Contexte) => ctx.basDePage !== null && ctx.genre === "document";
+
+/**
+ * Ses coordonnées au bas de la page, centrées, sur la ligne du numéro de page,
+ * qui passe à droite (`numeroterLesPages`) : sous `HAUT_DU_PIED_DE_PAGE`, où
+ * aucun texte qu'il pose ne descend. Les annexes ne les portent pas : ce sont
+ * ses conditions, au dos du devis.
+ */
+function poserLeBasDePage(ctx: Contexte) {
+  const c = ctx.basDePage;
+  if (!c || !porteSesCoordonnees(ctx)) return;
+  c.lignes.forEach((l, i) =>
+    ecrire(ctx, l, (LARGEUR - c.police.widthOfTextAtSize(surLePapier(l), c.taille)) / 2, MARGE + (c.lignes.length - 1 - i) * interligneEnCase(c), {
+      taille: c.taille,
+      police: c.police,
+      couleur: ctx.teintes.coordonnees,
+    })
+  );
+}
+
+/** Le haut de ses coordonnées au bas de la page : le contenu s'arrête au-dessus. */
+const hautDuBasDePage = (c: Cellule) => MARGE + (c.lignes.length - 1) * interligneEnCase(c) + c.taille;
 
 /** Pose une image à sa place, tournée autour de son centre et pâlie ; rend ce qu'elle a posé. */
 function poserImage(ctx: Contexte, image: ImageDuPdf, p: PlaceSurLaPage): ImageTrace {
@@ -1261,15 +1308,28 @@ type Cellule = { lignes: string[]; taille: number; police: PDFFont };
 
 /**
  * Un texte dans sa case, sans jamais rien couper : ce qui `rapetisse` (un
- * chiffre, un intitulé) perd d'abord de sa taille jusqu'à tenir, puis passe à
- * la ligne ; un mot passe à la ligne. Un montant tronqué se lirait faux.
+ * chiffre, un intitulé) perd d'abord de sa taille jusqu'à `tient` (une seule
+ * ligne, sauf mention contraire) ou jusqu'à `tailleMin`, puis passe à la
+ * ligne ; un mot passe à la ligne. Un montant tronqué se lirait faux.
  */
-function dansLaCase(contenu: string, police: PDFFont, taille: number, largeur: number, rapetisse: boolean): Cellule {
+function dansLaCase(
+  contenu: string,
+  police: PDFFont,
+  taille: number,
+  largeur: number,
+  rapetisse: boolean,
+  tient: (c: Cellule) => boolean = (c) => c.lignes.length <= 1,
+  tailleMin = TAILLE_MIN_EN_CASE
+): Cellule {
   if (!contenu) return { lignes: [], taille, police };
-  const mesure = (t: number) => police.widthOfTextAtSize(surLePapier(contenu), t);
-  let t = taille;
-  while (rapetisse && t > TAILLE_MIN_EN_CASE && mesure(t) > largeur) t = Math.max(TAILLE_MIN_EN_CASE, t - 0.5);
-  return { lignes: mesure(t) <= largeur ? [contenu] : enLignes(contenu, police, t, largeur), taille: t, police };
+  const enCellule = (t: number): Cellule => ({
+    lignes: police.widthOfTextAtSize(surLePapier(contenu), t) <= largeur ? [contenu] : enLignes(contenu, police, t, largeur),
+    taille: t,
+    police,
+  });
+  let c = enCellule(taille);
+  while (rapetisse && c.taille > tailleMin && !tient(c)) c = enCellule(Math.max(tailleMin, c.taille - 0.5));
+  return c;
 }
 
 const interligneEnCase = (c: Cellule) => c.taille * 1.25;
@@ -1602,7 +1662,7 @@ export type OptionsDocument = {
   /**
    * LE DEVIS EN CASES : « DEVIS » et le client sur une bande, ses cases, ses
    * lignes dans leur cadre, la case TVA par taux et les totaux en cases ; ses
-   * coordonnées passent au pied. Absent : la forme Cause, au point près
+   * coordonnées passent au bas de chaque page. Absent : la forme Cause, au point près
    * (`scripts/test-fiche-chantier-pdf.ts`).
    */
   enCases?: PageEnCases | null;
@@ -1695,6 +1755,29 @@ async function composerUneFois(
   pdfDoc.registerFontkit(fontkit);
   const polices = await policesDu(pdfDoc, options.allure, options.archivable);
   const policesDescription = await policesDesFormes(pdfDoc, data.lignes, polices);
+  // Son nom en tête : la forme Cause l'écrit à part, en grand, et ses lignes ne le portent pas.
+  // Le plus grand corps, 8 points au plus, qui tient sous la place qu'aucun
+  // texte posé n'atteint (`HAUT_DU_PIED_DE_PAGE`) : deux lignes à 8 points
+  // pour un artisan, 5 points pour l'en-tête chargé d'une société (forme,
+  // capital, RCS, RM, TVA), trois lignes au delà de 360 caractères environ.
+  // Au delà de 545, une quatrième ligne monte dans la place des textes posés :
+  // ses champs n'ont pas de longueur bornée, et rien ne se coupe (`TODO.md`).
+  const basDePage = options.enCases
+    ? dansLaCase(
+        [data.entrepriseNom, ...enTete.lignes.map((l) => l.texte)].join(", "),
+        polices.sansGras,
+        8,
+        LARGEUR_DU_BAS_DE_PAGE,
+        true,
+        (c) => hautDuBasDePage(c) <= HAUTEUR - HAUT_DU_PIED_DE_PAGE,
+        TAILLE_MIN_DU_BAS_DE_PAGE
+      )
+    : null;
+  // Le contenu s'arrête au-dessus de ses coordonnées, à l'écart qu'il garde
+  // au-dessus du numéro de page ; le pied, de même. Les pages qui ne les
+  // portent pas (`porteSesCoordonnees`) gardent le plancher de toujours.
+  const plancherSousSesCoordonnees = basDePage ? Math.max(PLANCHER, hautDuBasDePage(basDePage) + PLANCHER - MARGE - TAILLE_DU_NUMERO) : PLANCHER;
+  const basPermisDuPied = BAS_DU_PIED + plancherSousSesCoordonnees - PLANCHER;
   const ctx: Contexte = {
     pdfDoc,
     page: pdfDoc.addPage([LARGEUR, HAUTEUR]),
@@ -1705,7 +1788,9 @@ async function composerUneFois(
     sansPapier: options.sansPapier === true,
     fond: null,
     genre: "document",
+    basDePage,
   };
+  const plancher = () => (porteSesCoordonnees(ctx) ? plancherSousSesCoordonnees : PLANCHER);
   poserPapier(ctx);
 
   /** La ligne de départ de l'en-tête, avant que le logo ne pousse le nom. */
@@ -1720,7 +1805,7 @@ async function composerUneFois(
 
   /** Descend de `hauteur`, en changeant de page si le bas est atteint. */
   const place = (hauteur: number): void => {
-    if (y - hauteur < PLANCHER) {
+    if (y - hauteur < plancher()) {
       y = pageSuivante(ctx);
       enHautDePage = true;
     }
@@ -1743,7 +1828,7 @@ async function composerUneFois(
   const espacerSiDemande = (cle: string, hauteur: number): void => {
     const demandes = Math.floor(espaces[cle] ?? 0);
     if (demandes < 1 || enHautDePage || sauts.has(cle)) return;
-    const tiennent = Math.floor((y - hauteur - PLANCHER) / ESPACE_D_UNE_LIGNE);
+    const tiennent = Math.floor((y - hauteur - plancher()) / ESPACE_D_UNE_LIGNE);
     const n = Math.min(demandes, Math.max(0, tiennent));
     if (n < 1) return;
     ctx.trace.espaces.push({ cle, n, page: ctx.numeroPage, haut: y + 11, bas: y - n * ESPACE_D_UNE_LIGNE + 11 });
@@ -1786,8 +1871,9 @@ async function composerUneFois(
   //
   // **Le devis en cases a sa bande** (sa planche du 27 décembre 2026) :
   // « DEVIS » à gauche et le client à droite, qui descendent ensemble sous
-  // ses logos (`regleDeLEnTete`, `ensemble`) ; ses coordonnées passent au
-  // pied, et le lieu des travaux sous le client quand il est ailleurs.
+  // ses logos (`regleDeLEnTete`, `ensemble`) ; ses coordonnées passent au bas
+  // de chaque page (`poserLeBasDePage`), et le lieu des travaux sous le client
+  // quand il est ailleurs.
   const enCases = options.enCases ?? null;
   const adresses = adressesDuDocument(data);
   const leClient = lignesDuClient(data, adresses.adresseClient);
@@ -1857,6 +1943,7 @@ async function composerUneFois(
       poserLeFond(ctx);
     }
   }
+  poserLeBasDePage(ctx);
 
   if (imageSienne === undefined) imageSienne = await imageDuLogo(pdfDoc, options.logo);
   const imageServices = await imageDuLogo(pdfDoc, options.servicesALaPersonne?.logo);
@@ -2247,7 +2334,7 @@ async function composerUneFois(
       y -= HAUTEUR_TITRE_BLOC;
     };
     if (montrerBlocs && bloc.supplement) {
-      if (y - 34 < PLANCHER) {
+      if (y - 34 < plancher()) {
         y = pageSuivante(ctx);
         enHautDePage = true;
         enTeteTableau();
@@ -2288,14 +2375,14 @@ async function composerUneFois(
       // tableau vide si elle ouvre celui de sa page. Elle ne passe alors que
       // si son premier texte n'a plus la place.
       const placeDUnePageNeuve =
-        Y_PAGE_SUIVANTE - hauteurDeLEnTete - (montrerBlocs && bloc.supplement ? HAUTEUR_TITRE_BLOC : 0) - PLANCHER;
+        Y_PAGE_SUIVANTE - hauteurDeLEnTete - (montrerBlocs && bloc.supplement ? HAUTEUR_TITRE_BLOC : 0) - plancher();
       const entiereAilleurs = hauteurLigne <= placeDUnePageNeuve && pageDeLaLignePrecedente === ctx.numeroPage;
       if (sauterSiDemande(cle)) {
         enTeteTableau();
         titreBloc(true);
       } else {
         espacerSiDemande(cle, hauteurLigne);
-        if (y - hauteurLigne < PLANCHER && (entiereAilleurs || y - Math.max(30, hauteurDesValeurs) < PLANCHER)) tableauDeLaPage();
+        if (y - hauteurLigne < plancher() && (entiereAilleurs || y - Math.max(30, hauteurDesValeurs) < plancher())) tableauDeLaPage();
       }
       const yDebutLigne = y;
       // Les montants se posent en face du premier mot, sur sa page, et après
@@ -2343,7 +2430,7 @@ async function composerUneFois(
         // quoi ne pas toucher le numéro de page.
         const dessous = i === lignesLibelle.length - 1 ? 30 : 8;
         const plusBas = ligneDePapier.hauteur - 11;
-        if (i > 0 && y - plusBas - dessous < PLANCHER) {
+        if (i > 0 && y - plusBas - dessous < plancher()) {
           if (!suite) poserLesMontants();
           consigner(cle, yDuMorceau, suite);
           tableauDeLaPage();
@@ -2743,7 +2830,9 @@ async function composerUneFois(
   // un trou sous l'IBAN, et c'est ce trou qu'il a vu. S'il ne tient plus
   // au-dessus du numéro de page, `composerDocument` recommence avec un saut
   // (`sautQuiManque`) : rien ne se dessine jamais par-dessus le numéro.
-  const ecritSurLaPage = ctx.trace.textes.filter((t) => t.page === ctx.numeroPage).map((t) => t.y);
+  // Le contenu, c'est ce qui est écrit au-dessus du plancher : ses coordonnées
+  // au bas de la page du devis en cases sont dessous, et le pied ne les suit pas.
+  const ecritSurLaPage = ctx.trace.textes.filter((t) => t.page === ctx.numeroPage && t.y >= plancher()).map((t) => t.y);
   const derniereLigne = ecritSurLaPage.length ? Math.min(...ecritSurLaPage) : y;
   // **Un filet déjà tiré sous la dernière ligne EST le trait du pied** : sa
   // capture du 7 décembre 2026, sur la feuille de chantier, *« on voit 2
@@ -2762,32 +2851,16 @@ async function composerUneFois(
     yPied - (lignesDuPied.length - 1) * 10,
     options.cadreSignature ? basDuCadre : Number.POSITIVE_INFINITY
   );
-  // **Le devis en cases porte ses coordonnées au pied**, centrées sous la
-  // mention et le cadre : sa bande du haut n'a plus que « DEVIS » et le
-  // client. Sa planche les posait au bas de chaque page ; elles suivent ici
-  // le pied, qui suit le contenu, pour ne jamais passer sous une ligne.
-  // Son nom en tête : la forme Cause l'écrit à part, en grand, et ses lignes ne le portent pas.
-  const coordonnees = enCases
-    ? enLignes([data.entrepriseNom, ...enTete.lignes.map((l) => l.texte)].join(", "), ctx.sansGras, 8, DROITE - MARGE - 80)
-    : [];
-  const yCoordonnees = basDuBlocDuPied - 14;
-  const basDuPied = (coordonnees.length ? yCoordonnees - (coordonnees.length - 1) * 11 - 3 : basDuBlocDuPied) - 3;
+  const basDuPied = basDuBlocDuPied - 3;
   // Ses textes sous les lignes descendent sous le total s'il le faut
   // (`sousLeTotal`) : s'ils n'y tiennent plus au-dessus du numéro de page, le
   // pied déborde, et la recomposition les emmène avec lui à la page suivante.
   const sousLePied = sousLeTotal(textesDuBas.map((t) => boite(t.place)), HAUTEUR - basDuPied);
-  const piedDeborde = basDuPied < BAS_DU_PIED || !sousLePied.tiennent;
+  const piedDeborde = basDuPied < basPermisDuPied || !sousLePied.tiennent;
   ctx.trace.pied = { page: ctx.numeroPage, haut: yPied + (options.cadreSignature ? 26 : 22), bas: basDuPied };
   if (filetSousLeContenu === null) trait(ctx, yPied + 22, 0.7, ctx.teintes.traitClair);
   lignesDuPied.forEach((l, i) =>
     ecrire(ctx, l, MARGE, yPied - i * 10, { taille: 7.8, couleur: ctx.teintes.legal })
-  );
-  coordonnees.forEach((l, i) =>
-    ecrire(ctx, l, (LARGEUR - ctx.sansGras.widthOfTextAtSize(surLePapier(l), 8)) / 2, yCoordonnees - i * 11, {
-      taille: 8,
-      police: ctx.sansGras,
-      couleur: ctx.teintes.coordonnees,
-    })
   );
 
   // Le cadre de signature n'appartient qu'au devis : une facture ne se signe
@@ -2872,19 +2945,21 @@ async function composerUneFois(
     const pages = ctx.pdfDoc.getPages();
     pages.forEach((page, i) => {
       const numero = `Page ${i + 1} / ${pages.length}`;
-      const largeurNumero = ctx.sans.widthOfTextAtSize(numero, 7.5);
+      const largeurNumero = ctx.sans.widthOfTextAtSize(numero, TAILLE_DU_NUMERO);
+      // Ses coordonnées tiennent le milieu de la ligne : le numéro passe à droite.
+      const xNumero = ctx.basDePage ? DROITE - largeurNumero : (LARGEUR - largeurNumero) / 2;
       page.drawText(numero, {
-        x: (LARGEUR - largeurNumero) / 2,
+        x: xNumero,
         y: MARGE,
-        size: 7.5,
+        size: TAILLE_DU_NUMERO,
         font: ctx.sans,
         color: ctx.teintes.legal,
       });
       ctx.trace.textes.push({
         contenu: numero,
-        x: (LARGEUR - largeurNumero) / 2,
+        x: xNumero,
         y: MARGE,
-        taille: 7.5,
+        taille: TAILLE_DU_NUMERO,
         page: i + 1,
         // La teinte POSÉE, jamais celle de la palette : c'est la faute que
         // l'en-tête de ce fichier raconte (« la trace disait #ece9e1 pendant

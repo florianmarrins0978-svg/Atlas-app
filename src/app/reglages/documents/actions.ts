@@ -52,7 +52,7 @@ import {
 } from "@/lib/places-du-papier";
 import { FORMAT_PAR_DEFAUT } from "@/lib/numero-documents";
 import { lireForme } from "@/lib/tableau-en-cases";
-import { cadreDeLaPage, type CadreDeLaPage } from "@/lib/logo-de-la-photo";
+import { cadreDeLaPage, pageRecue, type CadreDeLaPage, type CadreLu } from "@/lib/logo-de-la-photo";
 import { lireAllureDevis, reprendreAllureLue } from "@/server/ai/services/lire-allure-devis";
 import { enregistrerObjet, lireObjet, supprimerObjet } from "@/server/storage";
 import { verifierLimite, LIMITES } from "@/server/rate-limit";
@@ -601,6 +601,8 @@ export async function reprendreAllurePhotoAction(
       logo: CadreDeLaPage | null;
       /** Où la page reprend le logo en fond, à prendre avec lui, ou `null`. */
       fondDeLaPage: CadreDeLaPage | null;
+      /** Ce que la lecture a trouvé, à encadrer sur la photo (l'étape « Lu »). */
+      cadres: CadreLu[];
     } & AlluresMontrees)
   | { ok: false; raison: string }
 > {
@@ -624,13 +626,15 @@ export async function reprendreAllurePhotoAction(
     const lu = await lireAllureDevis(pret.document.octets.toString("base64"), pret.document.mimeType);
     if (!lu.ok) return { ok: false, raison: lu.raison };
 
-    const { repris, reserve, changement } = await reprendreAllureLue(ctx, document, lu.allure);
+    // Les cadres se posent sur la page que son téléphone montre, à sa proportion.
+    const page = pageRecue(formData);
+    const { repris, reserve, changement, cadres } = await reprendreAllureLue(ctx, document, lu.allure, page);
     const etat = await repondre(changement);
     if (!etat.ok) return etat;
     // Une page sans fond s'est déjà dite dans le brouillon : seul un cadre se
     // prend avec le logo.
     const fond = lu.allure.fondDeLaPage;
-    return { ...etat, repris, reserve, logo: lu.allure.logo, fondDeLaPage: fond === "aucun" ? null : fond };
+    return { ...etat, repris, reserve, logo: lu.allure.logo, fondDeLaPage: fond === "aucun" ? null : fond, cadres };
   } catch (err) {
     logger.error("Reprise de l'allure depuis une photo impossible", {
       erreur: err instanceof Error ? err.message : String(err),

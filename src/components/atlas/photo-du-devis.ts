@@ -33,7 +33,16 @@ export type DocumentPrepare = {
   envoi: File;
   /** La page où le logo se découpera, ou `null` : rien à découper. */
   page: ImageRvba | null;
+  /**
+   * Cette page en JPEG, que l'écran montre avec ce que la lecture y a trouvé
+   * encadré, ou `null` : son téléphone n'a pas su la peindre. Celle d'une photo
+   * est son envoi même ; celle d'un PDF, qui part tel quel, s'encode à part.
+   */
+  montree: { fichier: File; largeur: number; hauteur: number } | null;
 };
+
+const SANS_PAGE = (fichier: File): DocumentPrepare => ({ envoi: fichier, page: null, montree: null });
+const enMontree = (fichier: File, page: ImageRvba) => ({ fichier, largeur: page.largeur, hauteur: page.hauteur });
 
 function pixelsDe(source: CanvasImageSource, largeur: number, hauteur: number): ImageRvba | null {
   const t = toile(largeur, hauteur);
@@ -71,12 +80,16 @@ export async function preparerLeDocument(fichier: File): Promise<DocumentPrepare
     return await preparerSurLeTelephone(fichier);
   } catch (panne) {
     console.error("[photo du devis] la page n'a pas pu être préparée sur ce téléphone", panne);
-    return { envoi: fichier, page: null };
+    return SANS_PAGE(fichier);
   }
 }
 
 async function preparerSurLeTelephone(fichier: File): Promise<DocumentPrepare> {
-  if (estUnPdf(fichier.type, fichier.name)) return { envoi: fichier, page: await pageDuPdf(fichier) };
+  if (estUnPdf(fichier.type, fichier.name)) {
+    const page = await pageDuPdf(fichier);
+    const jpeg = page && (await pageEnJpeg(page, "page-lue"));
+    return { envoi: fichier, page, montree: page && jpeg ? enMontree(jpeg, page) : null };
+  }
   // L'orientation de la prise de vue est appliquée par défaut : une page
   // prise en portrait reste debout.
   const bitmap = await createImageBitmap(fichier);
@@ -94,10 +107,14 @@ async function preparerSurLeTelephone(fichier: File): Promise<DocumentPrepare> {
   } finally {
     bitmap.close();
   }
-  if (!page) return { envoi: fichier, page: null };
+  if (!page) return SANS_PAGE(fichier);
+  const envoi = await pageEnJpeg(page, fichier.name || "devis");
+  return envoi ? { envoi, page, montree: enMontree(envoi, page) } : SANS_PAGE(fichier);
+}
+
+async function pageEnJpeg(page: ImageRvba, nom: string): Promise<File | null> {
   const t = versToile(page);
-  const envoi = t && (await toileEnFichier(t, fichier.name || "devis", "image/jpeg"));
-  return envoi ? { envoi, page } : { envoi: fichier, page: null };
+  return t ? toileEnFichier(t, nom, "image/jpeg") : null;
 }
 
 /** Le logo découpé, en PNG : sa transparence est ce qui le pose sur un devis à fond crème. */

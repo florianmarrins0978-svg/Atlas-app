@@ -575,8 +575,9 @@ function apercuDUnAutre(
 /**
  * Son devis en cases, en petit (sa planche du 27 décembre 2026) : la bande
  * « DEVIS » et le client, ses cases, ses lignes, la case TVA et les totaux,
- * chaque intitulé à la largeur qu'il lui a donnée, et ses coordonnées au pied,
- * comme le PDF (`document-commun.ts`). Aucun chiffre, comme le reste de la
+ * chaque intitulé à la largeur qu'il lui a donnée, et ses coordonnées qui
+ * ferment la page, comme au bas de chaque page du PDF (`poserLeBasDePage`,
+ * `document-commun.ts`). Aucun chiffre, comme le reste de la
  * miniature : un trait tient la place d'un montant.
  *
  * **Ce que la page imprime, par la règle même du PDF** (`tableauImprime`) : en

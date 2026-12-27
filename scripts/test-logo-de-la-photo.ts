@@ -3,6 +3,12 @@ import {
   avecLeFondDeLaPhoto,
   avecLesTextesDeLaPhoto,
   cadreDeLaPage,
+  cadreDessine,
+  cadresLus,
+  COTES,
+  joindreLaPage,
+  pageRecue,
+  placeDuNomLu,
   decouperLeLogo,
   placesDeLaPhoto,
   texteDeLaPhoto,
@@ -467,7 +473,7 @@ test("ses textes restent devant, les phrases lues s'ajoutent ; une qu'il a déj�
   ]);
   assert.deepEqual(r.places?.tete, siens.tete, "son logo ne bouge pas");
   assert.equal(r.ajoutes, 1);
-  assert.equal(r.deTrop, 0);
+  assert.equal(r.deTrop.length, 0);
 });
 
 test(`au plus ${TEXTES_AU_PLUS} textes : ce qui dépasse se compte ; rien de lu ne touche à rien`, () => {
@@ -476,7 +482,7 @@ test(`au plus ${TEXTES_AU_PLUS} textes : ce qui dépasse se compte ; rien de lu 
   assert.equal(r.places?.textes?.length, TEXTES_AU_PLUS);
   assert.equal(r.places?.textes?.at(-1)?.valeur, "A");
   assert.equal(r.ajoutes, 1);
-  assert.equal(r.deTrop, 2);
+  assert.deepEqual(r.deTrop.map((t) => t.valeur), ["B", "C"], "les phrases refusées ne sont pas celles que la page n'a pas prises");
   const rien = avecLesTextesDeLaPhoto(siens, [], []);
   assert.equal(rien.places, siens, "une photo sans phrase rend sa page telle quelle");
   assert.deepEqual(avecLesTextesDeLaPhoto(null, [texteA("Seule")], []).places, { textes: [texteA("Seule")] });
@@ -491,14 +497,87 @@ test("une phrase qu'il a supprimée ne revient pas d'une seconde photo, ni ne pr
   assert.deepEqual(r.places?.textes?.slice(-1).map((t) => t.valeur), ["Devis gratuit"], "la phrase ôtée revient en double de sa ligne barrée");
   assert.deepEqual(r.places?.supprimes, siens.supprimes, "son « Remettre » est perdu");
   assert.equal(r.ajoutes, 1);
-  assert.equal(r.deTrop, 0);
+  assert.equal(r.deTrop.length, 0);
 });
 
 test("une phrase que son bas de page imprime déjà ne se pose pas une seconde fois", () => {
   const r = avecLesTextesDeLaPhoto(null, [texteA("Merci de votre confiance"), texteA("À bientôt")], ["Merci de votre confiance."]);
   assert.deepEqual(r.places?.textes?.map((t) => t.valeur), ["À bientôt"]);
   assert.equal(r.ajoutes, 1);
-  assert.equal(r.deTrop, 0, "elle n'est pas de trop : elle est déjà imprimée");
+  assert.equal(r.deTrop.length, 0, "elle n'est pas de trop : elle est déjà imprimée");
+});
+
+// ─── cadresLus : ce que la lecture a trouvé, encadré sur sa photo ─────────────
+
+/** Une page A4 peinte par son téléphone, à la proportion du papier. */
+const A4 = { largeur: 595, hauteur: 842 };
+
+test("chaque nom se pose du premier côté libre, sur la photo, sans toucher un autre cadre ni un nom posé ; sinon du moins couvert", () => {
+  // Sa page de fournisseur : le logo en haut à droite, ses trois cases dessous,
+  // les colonnes, la TVA par taux et les totaux côte à côte, la phrase au bas.
+  const trouves: { nom: string; cadre: CadreDeLaPage }[] = [
+    { nom: "Logo", cadre: [0.6, 0.0, 0.94, 0.16] },
+    { nom: "3 cases", cadre: [0.06, 0.2, 0.55, 0.26] },
+    { nom: "6 colonnes", cadre: [0.06, 0.34, 0.94, 0.62] },
+    { nom: "TVA par taux", cadre: [0.06, 0.66, 0.5, 0.74] },
+    { nom: "5 totaux", cadre: [0.56, 0.66, 0.94, 0.74] },
+    { nom: "Phrase", cadre: [0.06, 0.745, 0.94, 0.77] },
+  ];
+  const lus = cadresLus(trouves, A4);
+  assert.deepEqual(lus.map((l) => [l.nom, l.cadre]), trouves.map((t) => [t.nom, t.cadre]), "un cadre ou son nom s'est perdu");
+  const surLaPhoto = (b: CadreDeLaPage) => b[0] >= 0 && b[1] >= 0 && b[2] <= 1 && b[3] <= 1;
+  const croise = (b: CadreDeLaPage, c: CadreDeLaPage) => b[0] < c[2] && c[0] < b[2] && b[1] < c[3] && c[1] < b[3];
+  const touche = (b: CadreDeLaPage, i: number) =>
+    trouves.some((o, j) => j !== i && croise(b, cadreDessine(o.cadre))) ||
+    lus.slice(0, i).some((o) => croise(b, placeDuNomLu(o.nom, o.cadre, o.cote, A4)));
+  lus.forEach((l, i) => {
+    const libres = COTES.filter((c) => surLaPhoto(placeDuNomLu(l.nom, l.cadre, c, A4)) && !touche(placeDuNomLu(l.nom, l.cadre, c, A4), i));
+    if (libres.length) assert.equal(l.cote, libres[0], `${l.nom} : pas le premier côté libre (${libres.join(", ")})`);
+    else assert.ok(surLaPhoto(placeDuNomLu(l.nom, l.cadre, l.cote, A4)), `${l.nom} : son nom sort de la photo`);
+  });
+  // Le logo touche le haut de la page : son nom passe dessous.
+  assert.equal(lus[0]!.cote, "bas");
+  assert.equal(lus[2]!.cote, "haut");
+  // Rien de libre autour de la TVA : la colonne au-dessus, la phrase dessous, les totaux à droite, le bord à gauche.
+  assert.ok(["haut", "bas", "droite"].includes(lus[3]!.cote), lus[3]!.cote);
+  // Une case TVA étroite à côté des totaux : son nom, plus large qu'elle,
+  // déborde au-dessus d'eux ; celui des totaux ne se pose pas dessus.
+  const voisins = cadresLus(
+    [
+      { nom: "TVA par taux", cadre: [0.06, 0.66, 0.25, 0.74] },
+      { nom: "5 totaux", cadre: [0.3, 0.66, 0.94, 0.74] },
+    ],
+    A4
+  );
+  assert.equal(voisins[0]!.cote, "haut");
+  assert.ok(croise(placeDuNomLu("TVA par taux", voisins[0]!.cadre, "haut", A4), placeDuNomLu("5 totaux", voisins[1]!.cadre, "haut", A4)), "rien à éprouver : les deux noms ne se croiseraient pas");
+  assert.equal(voisins[1]!.cote, "bas", "le nom des totaux se pose sur celui de la TVA");
+  // Une phrase seule au ras du bas de la page : son nom monte, il ne sort pas de la photo.
+  assert.equal(cadresLus([{ nom: "Phrase", cadre: [0.1, 0.97, 0.9, 0.99] }], A4)[0]!.cote, "haut");
+  // Un cadre qui prend toute la page : aucun côté n'est sur la photo, le moins couvert reste le premier.
+  assert.equal(cadresLus([{ nom: "6 colonnes", cadre: [0, 0, 1, 1] }], A4)[0]!.cote, "haut");
+  assert.deepEqual(cadresLus([], A4), []);
+});
+
+test("le côté se choisit sur la page telle qu'elle est : une page couchée n'a pas la place d'une page A4", () => {
+  // Une phrase près du haut : sur une page A4, son nom tient au-dessus d'elle ;
+  // sur une page couchée, aussi large mais bien moins haute, il sortirait.
+  const phrase = [{ nom: "Phrase", cadre: [0.1, 0.06, 0.9, 0.1] as CadreDeLaPage }];
+  assert.equal(cadresLus(phrase, A4)[0]!.cote, "haut");
+  assert.equal(cadresLus(phrase, { largeur: 842, hauteur: 595 })[0]!.cote, "bas", "la page couchée est lue comme une page A4");
+});
+
+test("la page que le téléphone joint, le serveur la relit ; sans deux nombres positifs, aucune", () => {
+  const formulaire = (page?: { largeur: number; hauteur: number }) => {
+    const f = new FormData();
+    if (page) joindreLaPage(f, page);
+    return f;
+  };
+  assert.deepEqual(pageRecue(formulaire({ largeur: 1190, hauteur: 1684 })), { largeur: 1190, hauteur: 1684 }, "la page jointe ne se relit pas");
+  assert.equal(pageRecue(formulaire()), null, "un téléphone qui n'a pas peint sa page en a une");
+  assert.equal(pageRecue(formulaire({ largeur: 0, hauteur: 1684 })), null);
+  assert.equal(pageRecue(formulaire({ largeur: Number.NaN, hauteur: 1684 })), null);
+  assert.equal(pageRecue(formulaire({ largeur: 1190, hauteur: -3 })), null);
 });
 
 console.log(`\n${passed} réussi(s), ${failed} échec(s)`);

@@ -123,17 +123,29 @@ function pngEnLargeur(): Buffer {
   ]);
 }
 
-/** Une facture au compte de démonstration : « Placer mon logo » s'ouvre sur la sienne, jamais sur un exemple. */
-async function faireUneFacture() {
+/**
+ * Un devis court envoyé au compte de démonstration. « Placer » se règle sur
+ * son dernier devis envoyé (`papierPourPlacerLeLogo`) : sans celui-ci, la
+ * suite se réglait sur le dernier qu'une autre suite avait envoyé, et celui de
+ * `papier-facture` met son total au bas de la page, sans place dessous.
+ */
+async function envoyerUnDevisCourt(nom: string) {
   const { rows } = await pool.query<{ utilisateurId: string; entrepriseId: string }>(
     `SELECT u.id AS "utilisateurId", m.entreprise_id AS "entrepriseId"
        FROM users u JOIN membres_entreprise m ON m.utilisateur_id = u.id WHERE u.email = 'demo@atlas.local'`
   );
   const ctx = rows[0];
-  const client = await creerClient(ctx, { nom: "Mme Facture", telephone: "0612345678" });
+  assert.ok(ctx, "le compte de démonstration est absent : la base n'est pas amorcée");
+  const client = await creerClient(ctx, { nom, telephone: "0612345678" });
   const chantier = await creerChantier(ctx, { nom: "Taille", adresseChantier: "5 rue des Lilas", clientId: client.id });
   await ajouterLignePrix(ctx, chantier.id, "Taille de haie", "300.00");
   await envoyerDevis(ctx, (await getOuCreerDevisBrouillon(ctx, chantier.id)).id);
+  return { ctx, chantier };
+}
+
+/** Une facture au compte de démonstration : « Placer mon logo » s'ouvre sur la sienne, jamais sur un exemple. */
+async function faireUneFacture() {
+  const { ctx, chantier } = await envoyerUnDevisCourt("Mme Facture");
   await terminerChantier(ctx, chantier.id);
 }
 
@@ -196,8 +208,9 @@ async function main() {
   await page.click('button[type="submit"]');
   await page.waitForURL(`${BASE}/`, { timeout: 30_000 });
 
-  // Un point de départ connu : la place d'aujourd'hui.
+  // Un point de départ connu : la place d'aujourd'hui, et son devis.
   await sansAllure(pool);
+  await envoyerUnDevisCourt("M. Place");
 
   await page.goto(`${BASE}/reglages/documents/allure`, { waitUntil: "networkidle" });
   await page.waitForSelector('[data-atlas="logo-ajouter"], [data-atlas="logo-assez"]', { timeout: 30_000 });

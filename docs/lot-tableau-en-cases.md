@@ -7,7 +7,7 @@
 | Point | Verdict | Ce qui le fonde |
 |---|---|---|
 | deux choix après la photo : la forme Cause avec son logo et sa phrase, ou un tableau en cases | **fait** | les cartes « Forme Cause » et « Un tableau en cases », `src/app/reglages/documents/allure/AllureClient.tsx` ; `test-votre-tableau-e2e.ts`, premier cas |
-| la photo comprend que son devis est un tableau, et dit ce qu'elle a lu | **fait** ; **pas vérifiable ICI** sur un vrai modèle (OpenAI répond 429, crédit épuisé) | `tableau` dans la consigne, `tableauDeLaLecture` et `formeLue`, `src/lib/tableau-en-cases.ts` ; « votre tableau (2 cases, 4 colonnes, 2 totaux) » (`ceQuiAEteLu`) ; `test-allure-photo-db.ts` ; `scripts/eprouver-tableau-de-la-photo.mts`, à jouer sur son espace |
+| la photo comprend que son devis est un tableau, et dit ce qu'elle a lu | **fait** ; **pas vérifiable ICI** sur un vrai modèle (OpenAI répond 429, crédit épuisé) | `tableau` dans la consigne, `tableauDeLaLecture` et `formeLue`, `src/lib/tableau-en-cases.ts` ; « votre tableau (2 cases, 4 colonnes, 2 totaux) » (`ceQuiAEteLu`, remplacée au lot suivant : le compte passe sur les cadres de sa photo, `nomDeLaPartieLue`, `docs/lot-ce-qui-manquait.md`) ; `test-allure-photo-db.ts` ; `scripts/eprouver-tableau-de-la-photo.mts`, à jouer sur son espace |
 | un tableau prêt dans l'appli, et ses colonnes à lui quand la photo les lit | **fait** | `formeDeLAppli`, `formeLue`, `src/lib/tableau-en-cases.ts` ; `test-tableau-en-cases.ts` |
 | les intitulés des colonnes et des cases se réécrivent, sur la page ou dans la bande | **fait** | la feuille de « Votre tableau », `src/app/reglages/documents/allure/tableau/TableauClient.tsx` ; le doigt sur la page, `partieSousLeDoigt` et `colonneSousLeDoigt` ; cas navigateur « un intitulé touché SUR LA PAGE » |
 | les colonnes se retirent, s'ajoutent, changent de donnée ; ce qu'un devis doit porter ne se retire pas | **fait** | `retirerLaColonne`, `ajouterUneColonne`, `montrerLaDonnee` ; cas navigateur « ce qu'un devis doit porter ne se retire pas » |
@@ -18,7 +18,7 @@
 | ce qui est réglé attend « Valider », et tout se défait jusque-là (sa règle du 24 décembre) | **fait** | brouillon dans `allures_documents`, `formeQuittee` et `avecLaForme`, `src/lib/reglages-du-papier.ts` ; cas navigateur « Garder la forme Cause se défait, même après avoir rechargé » |
 | en franchise de TVA, ni colonne ni case de TVA | **fait** | `situationOrdinaire`, `tableauImprime` ; `test-allure-photo-db.ts` et cas navigateur « en franchise de TVA » |
 | la bande montre une rangée d'exemple, et nomme des cases ou des colonnes, comme la planche | **fait** | `exemple` dans la trace du PDF, `exempleDeLaColonne` ; `MOT_DE_LA_PARTIE`, `TableauClient.tsx` ; cas navigateur « sous chaque intitulé de la bande » |
-| l'étape « Lu » de la planche, son devis donné avec chaque partie encadrée | **pas fait**, dit plus bas | `TODO.md` |
+| l'étape « Lu » de la planche, son devis donné avec chaque partie encadrée | **pas fait**, dit plus bas ; **fait au lot suivant** | `SaPageLue`, `docs/lot-ce-qui-manquait.md` |
 | la facture en cases | **pas fait** : la planche ne la dessine pas | la photo de sa facture ne prend pas de tableau et l'écran le dit, `lire-allure-devis.ts` |
 
 ## Ce que la correction a supprimé
@@ -40,7 +40,7 @@
 ## Ce qui a été fait autrement, et pourquoi
 
 - **Ce que la photo a lu se compte sur SON devis** (« 2 cases, 4 colonnes, 2 totaux »), sans la validité ni le prix unitaire que l'appli ajoute ensuite : c'est ce que l'étape « Lu » de la planche compte.
-- **L'étape « Lu » tient en une ligne**, pas en un devis encadré : encadrer chaque partie demande que la photo rende sa place, une consigne de plus, qu'on ne retouche pas sans la rejouer sur un vrai modèle (§757), et `phrases` comme `tableau` attendent encore la leur. À faire après cette relecture, sur son espace.
+- **L'étape « Lu » tient en une ligne**, pas en un devis encadré : encadrer chaque partie demande que la photo rende sa place, une consigne de plus, qu'on ne retouche pas sans la rejouer sur un vrai modèle (§757), et `phrases` comme `tableau` attendent encore la leur. À faire après cette relecture, sur son espace. Encadrée au lot suivant (`docs/lot-ce-qui-manquait.md`).
 - **Le devis signé suit la forme du jour**, comme son logo et ses couleurs l'ont toujours fait (`composerLeDevisSigne`) : figer la forme seule ferait deux règles.
 - **La référence ne se tape pas à la main** : le document de la planche l'annonçait (`docs/lot-planche-reprendre-son-devis.md`), mais la planche validée ne l'a pas dessinée, et l'écran des lignes ne change pas sans planche (`CLAUDE.md` §3 bis).
 - **« Garder la forme Cause » sur un tableau jamais validé laisse « Valider le devis »** : le brouillon garde de quoi revenir, et « Valider » reste le seul geste qui l'oublie, comme un texte supprimé (§773).
@@ -103,7 +103,7 @@ Première revue (skill `revue-des-oublis`, après le premier jet), 17 trouvaille
 |---|---|---|
 | les rôles, `scripts/test-acces-roles.ts` | « Votre tableau » ouvert au commercial | fermé ; l'adresse ajoutée à la liste fermée, `scripts/test-acces-roles.ts` ; suite verte |
 | « pareils », `AllureClient.tsx` et `reglagesPareils` | « La même chose pour la facture » jamais « pareille » avec un tableau | `factureCommeLeDevis`, `src/lib/reglages-du-papier.ts` ; cas pur et cas navigateur « La même chose pour la facture » |
-| le texte « Repris », `lire-allure-devis.ts` | le compte écrit à la main | `ceQuiAEteLu`, `src/lib/tableau-en-cases.ts` |
+| le texte « Repris », `lire-allure-devis.ts` | le compte écrit à la main | `ceQuiAEteLu`, `src/lib/tableau-en-cases.ts` (devenue `nomDeLaPartieLue` au lot suivant) |
 | la franchise, `formeLue` et `formeDeLAppli` | une colonne de TVA dans un tableau de franchise | `situationOrdinaire` dans la lecture et les écrans ; `test-allure-photo-db.ts`, cas « en franchise » |
 | les règles des intitulés, `REGLES` dans `tableau-en-cases.ts` | « Prix total HT » pris pour un prix unitaire, « N° client » pour le numéro | l'ordre des règles, `D_UN_AUTRE` ; `scripts/test-tableau-en-cases.ts`, cas des intitulés |
 | le devis signé, `composerLeDevisSigne` (`src/server/repositories/devis.ts`) | il suit la forme posée après l'envoi | gardé, comme le logo et les couleurs : commentaire de `composerLeDevisSigne` ; §774 « Écarté » |
@@ -124,7 +124,7 @@ Seconde revue (même skill, sur les corrections), 15 trouvailles et une de « ce
 | Ce qu'elle a cherché | Ce qu'elle a trouvé | Ce que la session en a fait, et ce qu'elle a lu pour le dire |
 |---|---|---|
 | le document de retour, `ls docs/lot-tableau-en-cases.md`, `node scripts/verifier-memoire.mjs` | absent, quatre renvois morts | ce fichier ; sa forme relue par `manquesDuDocument` (`scripts/_document-de-retour.mjs`) |
-| ce que la photo compte, `sed -n 105,131p appli/scripts/reprendre-son-devis/composer.mjs` | la forme de l'appli, pas son devis | `ceQuiAEteLu(lu)`, `src/lib/tableau-en-cases.ts` ; cas pur rouge quand il compte `formeLue` (« 4 cases » au lieu de 3) |
+| ce que la photo compte, `sed -n 105,131p appli/scripts/reprendre-son-devis/composer.mjs` | la forme de l'appli, pas son devis | `ceQuiAEteLu(lu)`, `src/lib/tableau-en-cases.ts` (devenue `nomDeLaPartieLue` au lot suivant) ; cas pur rouge quand il compte `formeLue` (« 4 cases » au lieu de 3) |
 | pdf.js ailleurs, `git grep -n 'getDocument(' -- src` | la visionneuse évaluait ; « quatre copies » sans commande | `isEvalSupported: false`, `src/app/documents/pdf/VisionneusePdf.tsx` ; §774 corrigé : `git grep -n "getDocument(" 903e260 -- src` (3) |
 | les mots de la planche, `appli/scripts/reprendre-son-devis/planche.js:388` et `composer.mjs:182` | « La colonne » partout ; rien après « Valider » | `MOT_DE_LA_PARTIE` et `tableau-valide`, `TableauClient.tsx` ; cas navigateur, rouges sous mutation |
 | ce qui lui était renvoyé, `sed -n 106,115p docs/lot-planche-reprendre-son-devis.md`, `planche.js:476` | la rangée d'exemple et la référence tapée | la rangée codée (`exemple` de la trace, `exempleDeLaColonne`) ; la référence écartée : `planche.js:348-351`, sa raison corrigée dans `TODO.md` |
@@ -161,6 +161,6 @@ Seconde revue (même skill, sur les corrections), 15 trouvailles et une de « ce
 
 - **À lui** : la batterie (`npm run verifier:avant-livraison`), puis `main`.
 - **À lui, sur son espace** : `npx tsx scripts/eprouver-tableau-de-la-photo.mts` et `npx tsx scripts/eprouver-phrases-de-la-photo.mts`.
-- **À lui** : ses coordonnées au pied de la dernière page du devis en cases seulement.
+- ~~**À lui** : ses coordonnées au pied de la dernière page du devis en cases seulement.~~ Au bas de chaque page depuis le lot suivant (`poserLeBasDePage`, `docs/lot-ce-qui-manquait.md`).
 - **À dessiner d'abord** : la référence tapée à la main sur une ligne ; la facture en cases.
-- **Après la relecture des consignes** : l'étape « Lu », son devis donné avec chaque partie encadrée.
+- ~~**Après la relecture des consignes** : l'étape « Lu », son devis donné avec chaque partie encadrée.~~ Faite au lot suivant (`SaPageLue`, `docs/lot-ce-qui-manquait.md`).

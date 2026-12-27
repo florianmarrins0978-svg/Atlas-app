@@ -1,5 +1,9 @@
 # État du projet
 
+## REPRENDRE SON DEVIS, LOT 3 : CE QUE LE LOT 2 LAISSAIT OUVERT (27 décembre 2026) : CODÉ, PAS SUR `main`
+
+Sur la branche `claude/pensive-noether-enq6ik`, avec les lots 1 et 2. Sa page lue, chaque partie encadrée et nommée (`SaPageLue`) ; ses coordonnées au bas de chaque page du devis en cases. Détail : `docs/lot-ce-qui-manquait.md`. Niveau 3 : batterie sur son « oui », puis `main`. Les planches de la référence tapée et de la facture en cases suivent, en lots à part.
+
 ## REPRENDRE SON DEVIS, LOT 2 : LE TABLEAU EN CASES (27 décembre 2026) : CODÉ, PAS SUR `main`
 
 Sur la branche `claude/pensive-noether-enq6ik`, avec le lot 1. « Un tableau en cases » dans « L'allure de mes devis » ; « Votre tableau » règle intitulés, colonnes, largeurs, hauteur et case TVA sur sa vraie page ; le papier du devis est dessiné en cases ; la photo lit son tableau. Migration 0260. Détail : `docs/lot-tableau-en-cases.md`. Niveau 3 : batterie sur son « oui », puis `main`.

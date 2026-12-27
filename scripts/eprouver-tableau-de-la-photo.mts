@@ -19,16 +19,19 @@ import { formeLue, situationOrdinaire, type ColonneLue, type Partie } from "../s
  *
  *     npx tsx scripts/eprouver-tableau-de-la-photo.mts
  *
+ * Depuis le même jour, chaque partie lue rend son cadre (« cadres »), que
+ * l'étape « Lu » pose sur sa photo : il doit couvrir la partie dessinée.
+ *
  * Il paie trois lectures d'image. Les pages restent dans le dossier temporaire
  * (`cause-tableau-de-la-photo-*.png`) pour qu'on les regarde.
  */
 
-const cases = (titres: readonly string[], largeurs: readonly number[]) =>
-  `<table style="border-collapse:collapse;margin-top:14px" border="1" cellpadding="5"><tr>${titres.map((t, i) => `<th style="width:${largeurs[i]}px;font-size:11px">${t}</th>`).join("")}</tr><tr>${titres.map(() => "<td>&nbsp;</td>").join("")}</tr></table>`;
+const cases = (titres: readonly string[], largeurs: readonly number[], partie: Partie = "cases") =>
+  `<table data-partie="${partie}" style="border-collapse:collapse;margin-top:14px" border="1" cellpadding="5"><tr>${titres.map((t, i) => `<th style="width:${largeurs[i]}px;font-size:11px">${t}</th>`).join("")}</tr><tr>${titres.map(() => "<td>&nbsp;</td>").join("")}</tr></table>`;
 const page = (corps: string) => `<html><body style="margin:0;width:794px;height:1123px;font:12px Arial;color:#222;background:#fff">
 <div style="padding:40px 50px"><div style="display:flex;justify-content:space-between"><div style="font:bold 22px Arial;color:#1d4e89">ARROSAGE MODÈLE</div>
 <div style="width:240px">M. Exemple Fictif<br>4 allée Imaginaire<br>00000 Nulle-Part</div></div>${corps}</div></body></html>`;
-const lignes = (titres: readonly string[], largeurs: readonly number[]) => `<table style="border-collapse:collapse;margin-top:18px;width:694px" border="1" cellpadding="5">
+const lignes = (titres: readonly string[], largeurs: readonly number[]) => `<table data-partie="lignes" style="border-collapse:collapse;margin-top:18px;width:694px" border="1" cellpadding="5">
 <tr style="background:#eee">${titres.map((t, i) => `<th style="width:${largeurs[i]}px;font-size:11px">${t}</th>`).join("")}</tr>
 ${["Tuyau goutte à goutte 16 mm", "Programmateur 4 voies", "Pose et réglage"].map((d) => `<tr>${titres.map((t) => `<td>${/^R[ée]f/.test(t) ? "TG16" : /D[ée]sign/.test(t) ? d : "12,00"}</td>`).join("")}</tr>`).join("")}</table>`;
 
@@ -41,7 +44,7 @@ const CAS: Cas[] = [
     nom: "en-cases-avec-tva",
     html: page(
       `${cases(["N° devis", "Date", "Code client"], [120, 100, 120])}${lignes(["Réf.", "Désignation", "Qté", "P.U. HT", "Montant HT"], [70, 330, 60, 110, 124])}
-<div style="display:flex;justify-content:space-between;margin-top:14px">${cases(["Base HT", "Taux", "Montant TVA"], [90, 60, 100])}${cases(["Total HT", "TVA", "Net à payer"], [90, 80, 110])}</div>`
+<div style="display:flex;justify-content:space-between;margin-top:14px">${cases(["Base HT", "Taux", "Montant TVA"], [90, 60, 100], "tva")}${cases(["Total HT", "TVA", "Net à payer"], [90, 80, 110], "totaux")}</div>`
     ),
     attendu: (lu) => {
       const forme = lu ? formeLue(lu, situationOrdinaire("assujettie")) : null;
@@ -59,7 +62,7 @@ const CAS: Cas[] = [
   },
   {
     nom: "en-cases-sans-tva",
-    html: page(`${lignes(["Désignation", "Quantité", "Prix unitaire", "Total"], [360, 90, 120, 124])}<div style="margin-top:14px;margin-left:auto;width:280px">${cases(["Total HT", "TVA 20 %", "Total TTC"], [80, 80, 90])}</div>`),
+    html: page(`${lignes(["Désignation", "Quantité", "Prix unitaire", "Total"], [360, 90, 120, 124])}<div style="margin-top:14px;margin-left:auto;width:280px">${cases(["Total HT", "TVA 20 %", "Total TTC"], [80, 80, 90], "totaux")}</div>`),
     attendu: (lu) => [
       [lu !== null, "lu comme un tableau"],
       [titres(lu, "tva").length === 0, "pas de case TVA par taux inventée"],
@@ -89,7 +92,29 @@ try {
       continue;
     }
     console.log("  tableau :", JSON.stringify(r.allure.tableau));
-    for (const [ok, nom] of c.attendu(r.allure.tableau)) {
+    console.log("  cadres :", JSON.stringify(r.allure.cadresDuTableau));
+    // Où chaque partie est vraiment dessinée, en part de la page : l'étape « Lu »
+    // l'encadre sur sa photo (`cadresDuTableau`, depuis le 27 décembre 2026).
+    const dessinees = await onglet.evaluate(() =>
+      Object.fromEntries(
+        [...document.querySelectorAll<HTMLElement>("[data-partie]")].map((e) => {
+          const b = e.getBoundingClientRect();
+          return [e.dataset.partie!, [b.left / 794, b.top / 1123, b.right / 794, b.bottom / 1123]];
+        })
+      )
+    );
+    const cadres = Object.entries(dessinees).map(([partie, vrai]): [boolean, string] => {
+      const lu = r.allure.cadresDuTableau[partie as Partie];
+      if (!r.allure.tableau?.[partie as Partie]) return [true, `${partie} : non lue, rien à encadrer`];
+      if (!lu) return [false, `${partie} : lue sans son cadre`];
+      // Le cadre lu couvre au moins la moitié de la partie, et son milieu tombe dedans, à 3 % de page près.
+      const [g, h, d, b] = vrai as number[];
+      const commun = Math.max(0, Math.min(d!, lu[2]) - Math.max(g!, lu[0])) * Math.max(0, Math.min(b!, lu[3]) - Math.max(h!, lu[1]));
+      const milieu = [(lu[0] + lu[2]) / 2, (lu[1] + lu[3]) / 2];
+      const dedans = milieu[0]! >= g! - 0.03 && milieu[0]! <= d! + 0.03 && milieu[1]! >= h! - 0.03 && milieu[1]! <= b! + 0.03;
+      return [commun >= 0.5 * (d! - g!) * (b! - h!) && dedans, `${partie} : encadrée là où elle est (${JSON.stringify(lu)} pour ${JSON.stringify(vrai)})`];
+    });
+    for (const [ok, nom] of [...c.attendu(r.allure.tableau), ...cadres]) {
       if (!ok) echecs++;
       console.log(`  ${ok ? "✓" : "✗"} ${nom}`);
     }

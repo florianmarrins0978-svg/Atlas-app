@@ -19,7 +19,8 @@ import { ecrireNumero } from "@/lib/numero-documents";
 import { ACCEPT_PHOTOS_OU_PDF } from "@/lib/exif";
 import { logoPret } from "@/components/atlas/logo-pret";
 import { logoEnPng, preparerLeDocument } from "@/components/atlas/photo-du-devis";
-import { decouperLeLogo, type CadreDeLaPage } from "@/lib/logo-de-la-photo";
+import SaPageLue from "@/components/atlas/reglages/SaPageLue";
+import { decouperLeLogo, joindreLaPage, type CadreDeLaPage } from "@/lib/logo-de-la-photo";
 import { LOGOS_AU_PLUS } from "@/lib/places-du-papier";
 import { formeDeLAppli, type Situation } from "@/lib/tableau-en-cases";
 import { adresseDe, factureCommeLeDevis, motDeValider, type AlluresMontrees, type DocumentHabille } from "@/lib/reglages-du-papier";
@@ -148,6 +149,9 @@ export default function AllureClient({
   // su faire (réserve). Le même geste, la même transition que le réglage à la
   // main juste dessous : photographier n'est qu'une autre façon de le remplir.
   const [reprise, setReprise] = useState<{ repris: string[]; reserve: string | null } | null>(null);
+  // Sa page, avec ce que la lecture y a trouvé encadré (l'étape « Lu » de sa
+  // planche du 27 décembre 2026).
+  const [lue, setLue] = useState<React.ComponentProps<typeof SaPageLue> | null>(null);
   // Le logo découpé de la photo, PROPOSÉ (sa planche du 16 décembre 2026) :
   // rien ne remplace le sien sans « Prendre ce logo ». `cadre` est sa place sur
   // la page, `fond` celle du fond de page qui le reprend.
@@ -188,6 +192,8 @@ export default function AllureClient({
     setRefus(null);
     setReprise(null);
     oublierLaProposition();
+    if (lue) URL.revokeObjectURL(lue.url);
+    setLue(null);
     const document = photoVoulue.current;
     setLecture(document);
     demarrer(async () => {
@@ -197,6 +203,7 @@ export default function AllureClient({
       const formulaire = new FormData();
       formulaire.append("fichier", prepare.envoi);
       formulaire.append("document", document);
+      if (prepare.montree) joindreLaPage(formulaire, prepare.montree);
       const r = await reprendreAllurePhotoAction(formulaire);
       setLecture(null);
       if (!r.ok) {
@@ -210,6 +217,9 @@ export default function AllureClient({
       const decoupe = r.logo && prepare.page ? decouperLeLogo(prepare.page, r.logo) : null;
       const png = decoupe && (await logoEnPng(decoupe));
       if (decoupe && png) setPropose({ document, url: URL.createObjectURL(png), fichier: png, cadre: decoupe.cadre, fond: r.fondDeLaPage });
+      // Les cadres sont lus sur la page préparée : c'est elle qui les montre.
+      const montree = prepare.montree;
+      if (montree && r.cadres.length) setLue({ document, url: URL.createObjectURL(montree.fichier), largeur: montree.largeur, hauteur: montree.hauteur, cadres: r.cadres });
       // Un logo vu mais pas découpé se dit : il le chercherait sinon.
       const manque = r.logo && !png ? "Le logo n’a pas pu être découpé de cette photo, ajoutez-le à la main." : null;
       // **Les mentions relues, elles, ne sont plus affichées ICI** : elles
@@ -361,6 +371,8 @@ export default function AllureClient({
           </PlageTon>
         </div>
       )}
+
+      {lue && <SaPageLue {...lue} />}
 
       {/* Le logo de la photo, sous « Repris », avec ses deux gestes recopiés de
           la ligne de « Mon logo » (sa planche du 16 décembre 2026). « Garder

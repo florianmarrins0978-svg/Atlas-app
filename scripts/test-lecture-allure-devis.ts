@@ -612,6 +612,29 @@ cas("la consigne demande les intitulés du tableau, jamais ce que les cases cont
   assert.match(SYSTEME, /jamais ce que la case contient/);
 });
 
+cas("le cadre de chaque partie lue se relit comme celui du logo ; une partie non lue, ou un cadre illisible, n'en a pas", () => {
+  const lignes = [{ titre: "Désignation", largeur: 500 }, { titre: "Montant H", largeur: 160 }];
+  const cadresDe = (tableau: unknown) => {
+    const r = lireReponseAllure(JSON.stringify({ ...JSON.parse(BON), tableau }));
+    assert.ok(r.ok);
+    return r.allure.cadresDuTableau;
+  };
+  assert.deepEqual(
+    cadresDe({
+      cases: [{ titre: "Date", largeur: 120 }],
+      lignes,
+      totaux: [{ titre: "NET A PAYER", largeur: 200 }],
+      cadres: { cases: [60, 200, 550, 260], lignes: [60, 340, 940, 620], tva: [60, 660, 500, 740], totaux: [940, 660, 560, 740] },
+    }),
+    // La TVA n'a pas été lue ; le cadre des totaux est retourné.
+    { cases: [0.06, 0.2, 0.55, 0.26], lignes: [0.06, 0.34, 0.94, 0.62] }
+  );
+  assert.deepEqual(cadresDe({ lignes, cadres: "partout" }), {});
+  assert.deepEqual(cadresDe({ lignes }), {}, "une lecture sans cadres en invente");
+  assert.deepEqual(cadresDe({ lignes: [lignes[0]], cadres: { lignes: [60, 340, 940, 620] } }), {}, "un tableau qui ne se reprend pas s'encadre");
+  assert.match(SYSTEME, /"cadres" = le cadre qui serre chaque partie entière/);
+});
+
 if (echecs > 0) {
   console.error(`\n❌ ${echecs} échec(s).`);
   process.exit(1);

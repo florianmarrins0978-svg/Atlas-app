@@ -10,7 +10,11 @@
 - **l'exemple sous un intitulé vient de la trace du PDF** (`exemple`, `cadreEnCases`) : ne pas recomposer un montant à l'écran ;
 - **seul un fichier que pdf.js refuse lève `PdfQuiNeSOuvrePas`** (`premiere-page.ts`) : un `catch` plus large redirait « Ce PDF ne s'ouvre pas » pour une peinture ratée (`test-logo-pdf-au-navigateur`) ;
 - **la normalisation des intitulés garde « ° »** : « N° TVA » se lit « n° tva » (`D_UN_AUTRE`) ;
-- **la consigne `tableau` n'a pas été jouée sur un vrai modèle** : `npx tsx scripts/eprouver-tableau-de-la-photo.mts`, sur son espace.
+- **la consigne `tableau` n'a pas été jouée sur un vrai modèle** : `npx tsx scripts/eprouver-tableau-de-la-photo.mts`, sur son espace ; elle rend aussi le cadre de chaque partie (`cadres`), que l'épreuve compare à la partie dessinée ;
+- **le pied du devis se place sous ce qui est écrit AU-DESSUS du plancher** (`ecritSurLaPage`) : ses coordonnées, au bas de chaque page en cases (`poserLeBasDePage`), sont sous le plancher ; compter tout le texte de la page poussait le pied d'une page, et un devis court en prenait trois ;
+- **le banc au doigt (`eprouver-photo-du-devis.mts`) se lance après `source scripts/monter-base-locale.sh`** : sans `AUTH_SECRET`, la connexion échoue en silence et le bouton de la photo ne répond jamais (180 s, `filechooser`).
+- **« Placer mon logo » se règle sur le dernier devis ENVOYÉ** (`papierPourPlacerLeLogo`) : une suite navigateur qui mesure où tombe le total envoie le sien d'abord (`envoyerUnDevisCourt`, `test-placer-mon-logo-e2e.ts`), sans quoi elle hérite du devis de la suite d'avant (celui de `papier-facture` met le total au bas de la page) ;
+- **la page lue se montre à sa vraie forme** : le téléphone la joint à sa photo (`joindreLaPage`), le serveur la relit (`pageRecue`) et pose les noms dessus ; sans elle, rien ne s'encadre et chaque partie se nomme dans « Repris » (`partiesDites`).
 
 ## SES PHRASES, CHACUNE À SA PLACE (27 décembre 2026), CODÉ, PAS SUR `main`
 

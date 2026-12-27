@@ -1,10 +1,11 @@
 import assert from "node:assert/strict";
 import { PDFDocument, StandardFonts, type PDFFont } from "pdf-lib";
 import { composerDevisPdf, type DevisPdfData } from "../src/server/pdf/devis-pdf";
-import type { TexteTrace, TraceDocument } from "../src/server/pdf/document-commun";
+import { PIED_DOCUMENT, type TexteTrace, type TraceDocument } from "../src/server/pdf/document-commun";
 import { SIGNATURE_ESSAI_OCTETS } from "./_signature-essai";
 import { LIBELLE_TOTAL_A_PAYER } from "../src/lib/lignes-du-papier";
 import { MENTION_AUTOLIQUIDATION } from "../src/lib/autoliquidation";
+import { HAUT_DU_PIED_DE_PAGE, HAUTEUR_PAGE } from "../src/lib/places-du-papier";
 import {
   ajouterUneColonne,
   basculerLaTva,
@@ -40,6 +41,9 @@ async function essai(nom: string, fn: () => Promise<void>) {
 const LARGEUR = 595.28;
 const MARGE = 31.2;
 const DROITE = LARGEUR - MARGE;
+/** Aucun texte qu'il pose ne descend sous cette hauteur, comptée du bas de la page. */
+const LIMITE_DES_TEXTES_POSES = HAUTEUR_PAGE - HAUT_DU_PIED_DE_PAGE;
+const PLANCHER_DE_TOUJOURS = PIED_DOCUMENT.plancher;
 
 const FORME_DE_L_APPLI = formeDeLAppli(situationOrdinaire("assujettie"));
 
@@ -195,16 +199,193 @@ async function main() {
     assert.ok(unePartie(trace, "cases").y + unePartie(trace, "cases").hauteur < client.y, "les cases montent sur le client");
   });
 
-  await essai("ses coordonnées passent au pied, centrées, son nom en tête, au-dessus du bas de page", async () => {
+  // Ses coordonnées au bas de CHAQUE page, comme son devis de fournisseur et
+  // sa planche ; rien d'autre de la page ne descend jusqu'à elles.
+  const basDePage = (trace: TraceDocument, page: number) =>
+    trace.textes.filter((t) => t.page === page && t.gras && t.taille <= 8 && t.y <= LIMITE_DES_TEXTES_POSES).sort((a, b) => b.y - a.y);
+  const auBasDeLaPage = (trace: TraceDocument, page: number) => {
+    const lignes = basDePage(trace, page);
+    assert.ok(lignes.length >= 1, `page ${page} : ses coordonnées ne sont pas imprimées`);
+    // Sous la place qu'aucun texte posé n'atteint, et jamais sous 5 points.
+    assert.ok(lignes[0].y + lignes[0].taille <= LIMITE_DES_TEXTES_POSES + 0.01, `page ${page} : ses coordonnées montent à ${(lignes[0].y + lignes[0].taille).toFixed(1)}`);
+    assert.ok(lignes.every((l) => l.taille >= 5), `page ${page} : ses coordonnées passent sous 5 points`);
+    assert.ok(lignes[0].contenu.startsWith("Atelier Démo"), `page ${page} : son nom n'est pas en tête (« ${lignes[0].contenu} »)`);
+    assert.match(serre(lignes.map((l) => l.contenu).join(" ")), /10ruedesArtisans.*0240000000/);
+    for (const l of lignes) assert.ok(Math.abs(l.x + largeurDe(l) / 2 - LARGEUR / 2) < 0.6, `page ${page} : « ${l.contenu} » n'est pas centrée`);
+    assert.ok(Math.abs(lignes[lignes.length - 1].y - MARGE) < 0.01, `page ${page} : elles ne sont pas sur la ligne du numéro de page`);
+    const haut = lignes[0].y + lignes[0].taille;
+    const dessous = trace.textes.filter((t) => t.page === page && !lignes.includes(t) && !/^Page \d+ \/ \d+$/.test(t.contenu) && t.y - 2 < haut);
+    assert.deepEqual(dessous.map((t) => t.contenu), [], `page ${page} : un texte descend sur ses coordonnées`);
+    for (const p of (trace.parties ?? []).filter((x) => x.page === page)) assert.ok(p.y > haut, `page ${page} : le cadre « ${p.partie} » descend sur ses coordonnées`);
+    return haut;
+  };
+
+  await essai("ses coordonnées au bas de la page, centrées, son nom en tête, sous le pied", async () => {
     const trace = await devis({});
-    const coordonnees = trace.textes.filter((t) => t.gras && t.taille === 8 && t.contenu.includes("Atelier Démo"));
-    assert.equal(coordonnees.length, 1, "ses coordonnées ne sont pas au pied");
-    const [c] = coordonnees;
-    assert.ok(c.contenu.startsWith("Atelier Démo"), `son nom n'est pas en tête : « ${c.contenu} »`);
-    assert.match(serre(c.contenu), /10ruedesArtisans/);
-    assert.ok(Math.abs(c.x + largeurDe(c) / 2 - LARGEUR / 2) < 0.6, "ses coordonnées ne sont pas centrées");
-    assert.ok(trace.pied && c.y >= trace.pied.bas && c.page === trace.pied.page, "ses coordonnées sortent du pied mesuré");
-    assert.ok(c.y > MARGE, "ses coordonnées descendent dans la marge");
+    // Un devis court tient sur sa page ; la suivante est son formulaire de rétractation.
+    assert.equal(trace.pied?.page, 1, "le devis court ne tient plus sur une page");
+    const haut = auBasDeLaPage(trace, 1);
+    assert.ok(trace.pied.bas > haut, "le pied descend sur ses coordonnées");
+    assert.deepEqual(basDePage(trace, 2).map((t) => t.contenu), [], "son formulaire de rétractation porte ses coordonnées");
+  });
+
+  await essai("ses coordonnées sur chaque page d'un long devis, le numéro à droite, et pas sur ses conditions", async () => {
+    const lignes = Array.from({ length: 30 }, (_, i) => ({
+      id: `l${i}`,
+      libelle: `Poste ${i + 1}\nLa description de ce poste, assez longue pour prendre trois lignes dans la colonne de la désignation, et pousser le devis sur plusieurs pages.`,
+      quantite: "1",
+      unite: "u",
+      prixUnitaire: "10.00",
+      montant: "10.00",
+    }));
+    const trace = await devis({ lignes, totalHt: "300.00", totalTva: "60.00", totalTtc: "360.00", conditionsReglees: { acomptePourcent: "30" } });
+    const pagesDuDevis = [...new Set(trace.textes.filter((t) => /^Poste \d+$/.test(t.contenu)).map((t) => t.page)), trace.pied!.page].filter((p, i, a) => a.indexOf(p) === i);
+    assert.ok(pagesDuDevis.length >= 3, `seulement ${pagesDuDevis.length} page(s) de devis : rien à éprouver`);
+    assert.ok(trace.pages > Math.max(...pagesDuDevis), "ses conditions ne sont pas en annexe : rien à éprouver");
+    for (const page of pagesDuDevis) auBasDeLaPage(trace, page);
+    for (let page = Math.max(...pagesDuDevis) + 1; page <= trace.pages; page++) {
+      assert.deepEqual(basDePage(trace, page).map((t) => t.contenu), [], `page ${page} : ses conditions portent ses coordonnées`);
+    }
+    for (let page = 1; page <= trace.pages; page++) {
+      const numero = trace.textes.find((t) => t.page === page && t.contenu === `Page ${page} / ${trace.pages}`);
+      assert.ok(numero && Math.abs(numero.x + largeurDe(numero) - DROITE) < 0.6, `page ${page} : le numéro n'est pas à droite`);
+      for (const l of basDePage(trace, page)) assert.ok(l.x + largeurDe(l) < numero.x - 4, `page ${page} : ses coordonnées touchent le numéro`);
+    }
+  });
+
+  await essai("des coordonnées longues passent sur deux lignes, et le contenu s'arrête au-dessus sur chaque page", async () => {
+    // La première ligne grandit d'une ligne de description, et le devis d'une
+    // ligne, à chaque tour : le bas de chaque page glisse, et une rangée puis
+    // le pied finissent par tomber au ras du bas.
+    for (const [n, k, client] of [12, 16, 20, 24, 28, 32, 36, 40].flatMap((n) =>
+      [0, 1, 2, 3, 4, 5, 6, 7].flatMap((k) => [BASE.clientAdresse, "3 allée, 44300 Nantes"].map((c) => [n, k, c] as const))
+    )) {
+      const lignes = Array.from({ length: n }, (_, i) => ({
+        id: `l${i}`,
+        libelle: `Poste ${i + 1}` + (i === 0 ? "\nUne ligne de description.".repeat(k) : ""),
+        quantite: "1",
+        unite: "u",
+        prixUnitaire: "10.00",
+        montant: "10.00",
+      }));
+      const trace = await devis({
+        lignes,
+        clientAdresse: client,
+        totalHt: `${n * 10}.00`,
+        totalTva: `${n * 2}.00`,
+        totalTtc: `${n * 12}.00`,
+        entrepriseEmail: "contact@atelier-demo-des-jardins-de-l-erdre.fr",
+        entrepriseNumeroTva: "FR12123456789",
+        entrepriseAdresse: "10 rue des Artisans, zone artisanale du Bois de la Chaise, 44000 Nantes",
+      });
+      const pagesDuDevis = [...new Set([...trace.textes.filter((t) => /^Poste \d+$/.test(t.contenu)).map((t) => t.page), trace.pied!.page])];
+      for (const page of pagesDuDevis) {
+        assert.equal(basDePage(trace, page).length, 2, `${n} lignes, k=${k}, page ${page} : ses coordonnées longues ne passent pas sur deux lignes`);
+        try {
+          const haut = auBasDeLaPage(trace, page);
+          if (page === trace.pied!.page) assert.ok(trace.pied!.bas > haut, `le pied descend sur ses coordonnées (bas ${trace.pied!.bas.toFixed(1)})`);
+        } catch (e) {
+          throw new Error(`${n} lignes, k=${k} : ${(e as Error).message}`);
+        }
+      }
+    }
+  });
+
+  await essai("l'en-tête chargé d'une société rapetisse sous la place des textes posés, sans rien perdre", async () => {
+    const societe = {
+      entrepriseNom: "Les Jardins de la Vallée de l'Erdre et du Cens",
+      entrepriseFormeJuridique: "SARL",
+      entrepriseCapitalSocial: "150000.00",
+      entrepriseVilleRcs: "Nantes",
+      entrepriseAdresse: "12 boulevard des Professionnels de l'Horticulture, ZA de la Grande Lande, 44119 Treillières",
+      entrepriseEmail: "contact.jardins-vallee-erdre@exemple-de-domaine.fr",
+      entrepriseNumeroRm: "RM 44 123 456 789",
+      entrepriseNumeroTva: "FR12123456789",
+    };
+    const lignes = Array.from({ length: 30 }, (_, i) => ({ id: `l${i}`, libelle: `Poste ${i + 1}`, quantite: "1", unite: "u", prixUnitaire: "10.00", montant: "10.00" }));
+    const trace = await devis({ ...societe, lignes, totalHt: "300.00", totalTva: "60.00", totalTtc: "360.00" } as Partial<DevisPdfData>);
+    const pagesDuDevis = [...new Set([...trace.textes.filter((t) => /^Poste \d+$/.test(t.contenu)).map((t) => t.page), trace.pied!.page])];
+    for (const page of pagesDuDevis) {
+      const bande = basDePage(trace, page);
+      // À 6 points, il lui fallait trois lignes, qui montaient au-dessus de la place des textes posés.
+      assert.ok(bande[0].taille < 6, `page ${page} : ${bande.length} ligne(s) à ${bande[0].taille} points, rien à éprouver`);
+      const tout = serre(bande.map((l) => l.contenu).join(" "));
+      for (const mot of ["LesJardinsdelaVallée", "ErdreetduCens", "capitalde150000", "RCSNantes", "ZAdelaGrandeLande", "RM44123456789", "FR12123456789"]) {
+        assert.ok(tout.includes(serre(mot)), `page ${page} : « ${mot} » manque à ses coordonnées`);
+      }
+      const haut = bande[0].y + bande[0].taille;
+      const dessous = trace.textes.filter((t) => t.page === page && !bande.includes(t) && !/^Page \d+ \/ \d+$/.test(t.contenu) && t.y - 2 < haut);
+      assert.deepEqual(dessous.map((t) => t.contenu), [], `page ${page} : un texte descend sur ses coordonnées`);
+      assert.ok(haut <= LIMITE_DES_TEXTES_POSES + 0.01, `page ${page} : elles montent à ${haut.toFixed(1)}`);
+    }
+  });
+
+  await essai("une identité démesurée passe sur plus de trois lignes à 5 points : rien ne se perd, et le devis reste au-dessus", async () => {
+    // Une adresse de près de 370 lettres : au delà de 545 caractères environ,
+    // trois lignes à 5 points ne suffisent plus. La quatrième monte de quelques
+    // points dans la place des textes posés (`TODO.md`), le corps jamais.
+    const demesuree = {
+      entrepriseNom: "Les Jardins de la Vallée de l'Erdre et du Cens",
+      entrepriseFormeJuridique: "SARL",
+      entrepriseCapitalSocial: "150000.00",
+      entrepriseVilleRcs: "Nantes",
+      entrepriseAdresse:
+        "Bâtiment B, troisième étage, porte de gauche après l'ascenseur, 12 boulevard des Professionnels de l'Horticulture et du Paysage, ZA de la Grande Lande, lieu dit la Petite Métairie, chemin rural numéro quatre, au fond de l'impasse des Vergers, derrière la coopérative agricole et le hangar des Établissements Durand, 44119 Treillières, Loire Atlantique, France",
+      entrepriseEmail: "contact.jardins-vallee-erdre@exemple-de-domaine.fr",
+      entrepriseNumeroRm: "RM 44 123 456 789",
+      entrepriseNumeroTva: "FR12123456789",
+    };
+    const lignes = Array.from({ length: 30 }, (_, i) => ({ id: `l${i}`, libelle: `Poste ${i + 1}`, quantite: "1", unite: "u", prixUnitaire: "10.00", montant: "10.00" }));
+    const trace = await devis({ ...demesuree, lignes, totalHt: "300.00", totalTva: "60.00", totalTtc: "360.00" } as Partial<DevisPdfData>);
+    const pagesDuDevis = [...new Set([...trace.textes.filter((t) => /^Poste \d+$/.test(t.contenu)).map((t) => t.page), trace.pied!.page])];
+    for (const page of pagesDuDevis) {
+      // Ses lignes jusqu'où elles montent, au delà de la place des textes posés.
+      const bande = trace.textes.filter((t) => t.page === page && t.y < 70 && !/^Page \d+ \/ \d+$/.test(t.contenu)).sort((a, b) => b.y - a.y);
+      assert.ok(bande.length > 3 && bande[0]!.taille === 5, `page ${page} : ${bande.length} ligne(s) à ${bande[0]?.taille} points, rien à éprouver`);
+      const tout = serre(bande.map((l) => l.contenu).join(" "));
+      for (const mot of ["LesJardinsdelaVallée", "capitalde150000", "RCSNantes", "cheminruralnuméroquatre", "LoireAtlantique,France", "RM44123456789", "FR12123456789"]) {
+        assert.ok(tout.includes(serre(mot)), `page ${page} : « ${mot} » manque à ses coordonnées`);
+      }
+      const haut = bande[0]!.y + bande[0]!.taille;
+      const dessous = trace.textes.filter((t) => t.page === page && !bande.includes(t) && !/^Page \d+ \/ \d+$/.test(t.contenu) && t.y - 2 < haut);
+      assert.deepEqual(dessous.map((t) => t.contenu), [], `page ${page} : le devis descend sur ses coordonnées`);
+    }
+  });
+
+  await essai("ses annexes gardent le plancher de toujours : ses coordonnées n'y sont pas, la place reste au texte", async () => {
+    // Un seul long article qui passe sur une deuxième page : ses lignes vont de
+    // 11 en 11, et la page pleine s'arrête à la dernière qui tient sur le plancher.
+    const article = "Article. Les travaux sont exécutés selon les règles de l'art et les normes en vigueur au jour du devis, sous réserve d'accès au chantier.";
+    const conditions = { acomptePourcent: "30", conditionsGenerales: Array.from({ length: 160 }, () => article).join(" ") };
+    // Ses coordonnées sur deux lignes : sur la page du devis, elles relèvent le plancher de dix points.
+    const longues = {
+      conditionsReglees: conditions,
+      entrepriseEmail: "contact@atelier-demo-des-jardins-de-l-erdre.fr",
+      entrepriseNumeroTva: "FR12123456789",
+      entrepriseAdresse: "10 rue des Artisans, zone artisanale du Bois de la Chaise, 44000 Nantes",
+    };
+    const enCases = await devis(longues);
+    assert.equal(basDePage(enCases, 1).length, 2, "ses coordonnées tiennent sur une ligne : rien à éprouver");
+    const cause = await devis(longues, null);
+    // Leur première page, pleine dès qu'elles en prennent deux avant le formulaire de rétractation.
+    const basDesPagesPleines = (t: TraceDocument) => {
+      assert.ok(t.pages >= t.pied!.page + 3, `ses conditions tiennent sur une page (${t.pages} pages) : rien à éprouver`);
+      return [Math.min(...t.textes.filter((x) => x.page === t.pied!.page + 1 && !/^Page \d+ \/ \d+$/.test(x.contenu)).map((x) => x.y))];
+    };
+    const pleines = basDesPagesPleines(enCases);
+    assert.ok(pleines.every((y) => y - 11 >= PLANCHER_DE_TOUJOURS && y - 22 < PLANCHER_DE_TOUJOURS), `ses annexes s'arrêtent à ${pleines.map((y) => y.toFixed(1)).join(", ")}`);
+    assert.deepEqual(pleines, basDesPagesPleines(cause), "ses annexes ne s'arrêtent pas où s'arrêtent celles de la forme Cause");
+    assert.deepEqual(basDePage(enCases, enCases.pied!.page + 1).map((t) => t.contenu), [], "ses conditions portent ses coordonnées");
+  });
+
+  await essai("la forme Cause garde ses coordonnées en tête et son numéro de page au milieu", async () => {
+    const lignes = Array.from({ length: 40 }, (_, i) => ({ id: `l${i}`, libelle: `Poste ${i + 1}`, quantite: "1", unite: "u", prixUnitaire: "10.00", montant: "10.00" }));
+    const trace = await devis({ lignes, totalHt: "400.00", totalTva: "80.00", totalTtc: "480.00" }, null);
+    assert.ok(trace.pages >= 2, "rien à éprouver sur une page");
+    assert.ok(trace.textes.some((t) => t.contenu === "Atelier Démo" && t.taille === 22 && t.page === 1), "son nom n'est plus en tête");
+    const numero = trace.textes.find((t) => t.contenu === `Page 1 / ${trace.pages}`)!;
+    assert.ok(Math.abs(numero.x + largeurDe(numero) / 2 - LARGEUR / 2) < 0.6, "le numéro de la forme Cause n'est plus au milieu");
+    for (let page = 1; page <= trace.pages; page++) assert.deepEqual(basDePage(trace, page).map((t) => t.contenu), [], `page ${page} : la forme Cause porte un bas de page`);
   });
 
   await essai("sa forme lue : ses intitulés à lui, la référence dans sa colonne, ses cases en haut", async () => {

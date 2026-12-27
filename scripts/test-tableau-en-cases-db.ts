@@ -3,7 +3,7 @@ import { eq } from "drizzle-orm";
 import { pool } from "../src/server/db/client";
 import { entreprises, lignesDevis } from "../src/server/db/schema";
 import { withEntreprise } from "../src/server/db/with-entreprise";
-import { allureDesDocuments, creerEntreprise } from "../src/server/repositories/entreprises";
+import { allureDesDocuments, creerEntreprise, mettreAJourEntreprise } from "../src/server/repositories/entreprises";
 import { creerChantier } from "../src/server/repositories/chantiers";
 import { creerClient } from "../src/server/repositories/clients";
 import { ajouterMateriel } from "../src/server/repositories/materiel";
@@ -26,7 +26,7 @@ import { avecLaForme } from "../src/lib/reglages-du-papier";
 import { basculerLaTva, formeLue, situationOrdinaire, type FormeEnCases } from "../src/lib/tableau-en-cases";
 import { fermerLimiteur } from "../src/server/rate-limit";
 import { nettoyerBase, prouverIdentite } from "./_test-db";
-import { serre, texteDuPdf } from "./_simulation-du-dossier";
+import { pagesDuPdf, serre, texteDuPdf } from "./_simulation-du-dossier";
 
 /**
  * LE TABLEAU EN CASES, EN BASE, sous `atlas_app` (sa planche du 27 décembre
@@ -184,6 +184,65 @@ async function main() {
     const facture = await terminerChantier(ctx, chantier.id, MAINTENANT);
     await emettreFacture(ctx, facture.id, MAINTENANT);
     assert.doesNotMatch(serre(await texteDuPdf(await genererPdfFacturePourApercu(ctx, facture.id))), /NETAPAYER|Pxunitaire/, "la facture prend la forme du devis");
+  });
+
+  await essai("son vrai devis en cases porte ses coordonnées au bas de chaque page, l'artisan comme la société, et son numéro de page à droite", async () => {
+    // Deux situations : un artisan aux coordonnées courtes, une société à l'en-tête chargé.
+    const situations = [
+      {
+        nom: "Jardins Valois",
+        identite: { adresse: "5 rue des Lilas, 44000 Nantes", siret: "12345678200127", telephone: "0612345678", email: "contact@valois.fr" },
+        mots: ["JardinsValois", "5ruedesLilas", "12345678200127", "contact@valois.fr"],
+      },
+      {
+        nom: "Les Jardins de la Vallée de l'Erdre et du Cens",
+        identite: {
+          formeJuridique: "SARL",
+          capitalSocial: "150000.00",
+          villeRcs: "Nantes",
+          adresse: "12 boulevard des Professionnels de l'Horticulture, ZA de la Grande Lande, 44119 Treillières",
+          siret: "12345678200127",
+          numeroRm: "RM 44 123 456 789",
+          numeroTva: "FR11123456782",
+          telephone: "0612345678",
+          email: "contact.jardins-vallee-erdre@exemple-de-domaine.fr",
+        },
+        mots: ["LesJardinsdelaVallée", "capitalde150000", "RCSNantes", "ZAdelaGrandeLande", "RM44123456789", "FR11123456782"],
+      },
+    ];
+    // La place qu'aucun texte posé n'atteint : 50 points au bas de la page.
+    const BAS_RESERVE = 50;
+    const corps: number[] = [];
+    for (const situation of situations) {
+      const ctx = await monter(situation.nom);
+      await mettreAJourEntreprise(ctx, situation.identite);
+      const client = await creerClient(ctx, { nom: "Valois", civilite: "mme", email: "v@exemple.fr" });
+      const chantier = await creerChantier(ctx, { nom: "Jardin", adresseChantier: "5 rue des Lilas", clientId: client.id });
+      for (let i = 1; i <= 40; i++) await ajouterLignePrix(ctx, chantier.id, `Poste ${i}`, "10.00");
+      const devis = await getOuCreerDevisBrouillon(ctx, chantier.id);
+      await regler(ctx, FORME());
+      await validerLesAllures(ctx);
+      const pages = (await pagesDuPdf(await genererPdfPourApercu(ctx, devis.id))).filter((textes) =>
+        textes.some((t) => /^Poste \d+$/.test(t.texte) || t.texte === "NET A PAYER")
+      );
+      assert.ok(pages.length >= 2, `${situation.nom} : ${pages.length} page de devis, rien à éprouver sur chaque page`);
+      for (const textes of pages) {
+        const page = textes[0]!.page;
+        const numero = textes.filter((t) => /^Page \d+ \/ \d+$/.test(t.texte));
+        assert.equal(numero.length, 1, `${situation.nom}, page ${page} : ${numero.length} numéro de page`);
+        assert.ok(numero[0]!.x > 595 / 2, `${situation.nom}, page ${page} : le numéro n'est pas à droite`);
+        const bande = textes.filter((t) => !numero.includes(t) && t.y <= BAS_RESERVE);
+        const tout = serre(bande.map((t) => t.texte).join(" "));
+        for (const mot of situation.mots) assert.ok(tout.includes(mot), `${situation.nom}, page ${page} : « ${mot} » manque au bas de la page (${tout})`);
+        const haut = Math.max(...bande.map((t) => t.y + t.taille));
+        assert.ok(haut <= BAS_RESERVE + 0.5, `${situation.nom}, page ${page} : ses coordonnées montent à ${haut.toFixed(1)} points`);
+        const dessus = textes.filter((t) => !bande.includes(t) && !numero.includes(t) && t.y - 2 < haut);
+        assert.deepEqual(dessus.map((t) => t.texte), [], `${situation.nom}, page ${page} : le devis descend sur ses coordonnées`);
+        corps.push(bande[0]!.taille);
+      }
+    }
+    // L'artisan les a à 8 points ; la société, plus chargée, plus petites.
+    assert.ok(corps[corps.length - 1]! < corps[0]!, `les deux situations ont le même corps (${corps.join(", ")})`);
   });
 
   await essai("« Votre tableau » montre le brouillon sans l'imprimer : sans devis rien, la forme Cause sans cadre, une autre entreprise sans rien de lui", async () => {

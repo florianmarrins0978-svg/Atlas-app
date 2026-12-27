@@ -276,11 +276,17 @@ async function eprouver() {
         const fichier = new File([new Uint8Array(donnees)], "devis.pdf", { type: "application/pdf" });
         const prepare = await (
           window as unknown as {
-            preparerLeDocument: (f: File) => Promise<{ envoi: File; page: { data: Uint8ClampedArray; largeur: number; hauteur: number } | null }>;
+            preparerLeDocument: (f: File) => Promise<{
+              envoi: File;
+              page: { data: Uint8ClampedArray; largeur: number; hauteur: number } | null;
+              montree: { fichier: File; largeur: number; hauteur: number } | null;
+            }>;
           }
         ).preparerLeDocument(fichier);
         const p = prepare.page;
-        if (!p) return { meme: prepare.envoi === fichier, largeur: 0, hauteur: 0, coin: [], logo: [] };
+        const m = prepare.montree;
+        const montree = m && { type: m.fichier.type, largeur: m.largeur, hauteur: m.hauteur, estLEnvoi: m.fichier === prepare.envoi };
+        if (!p) return { meme: prepare.envoi === fichier, largeur: 0, hauteur: 0, coin: [], logo: [], montree };
         // Le logo, de 40 à 190 points en largeur et de 40 à 90 points depuis le haut
         // (pas de fonction nommée ici : la page ne connaît pas l'aide que tsx y glisserait).
         const echelle = p.hauteur / 842;
@@ -292,6 +298,7 @@ async function eprouver() {
           hauteur: p.hauteur,
           coin: Array.from(p.data.slice(auCoin, auCoin + 4)),
           logo: Array.from(p.data.slice(auLogo, auLogo + 4)),
+          montree,
         };
       }, Array.from(devis));
       assert.equal(r.meme, true, "le PDF n'est pas parti tel quel");
@@ -299,6 +306,25 @@ async function eprouver() {
       assert.equal(r.largeur, Math.ceil((595 * 1600) / 842));
       assert.deepEqual(r.coin, [255, 255, 255, 255], "le papier n'est pas blanc");
       assert.deepEqual(r.logo.slice(0, 3), [51, 79, 59], "le logo n'est pas peint");
+      // L'étape « Lu » montre cette page : en JPEG, à sa taille, à part du PDF qui part.
+      assert.deepEqual(r.montree, { type: "image/jpeg", largeur: r.largeur, hauteur: r.hauteur, estLEnvoi: false }, "la page montrée n'est pas celle du PDF");
+    });
+
+    await cas("une photo de son devis : la page montrée est celle qui part, à sa taille", async () => {
+      const r = await page.evaluate(async () => {
+        const w = window as unknown as {
+          photoDeTelephone: (l: number, h: number, type: string) => Promise<File>;
+          preparerLeDocument: (f: File) => Promise<{ envoi: File; page: { largeur: number; hauteur: number } | null; montree: { fichier: File; largeur: number; hauteur: number } | null }>;
+        };
+        const prepare = await w.preparerLeDocument(await w.photoDeTelephone(1200, 1600, "image/jpeg"));
+        const m = prepare.montree;
+        return {
+          page: prepare.page && { largeur: prepare.page.largeur, hauteur: prepare.page.hauteur },
+          montree: m && { largeur: m.largeur, hauteur: m.hauteur, estLEnvoi: m.fichier === prepare.envoi },
+        };
+      });
+      assert.ok(r.page, "la photo n'a pas été peinte");
+      assert.deepEqual(r.montree, { ...r.page, estLEnvoi: true }, "la page montrée n'est pas la photo qui part");
     });
 
     assert.deepEqual(erreurs, [], `la page a levé : ${erreurs.join(" ; ")}`);
