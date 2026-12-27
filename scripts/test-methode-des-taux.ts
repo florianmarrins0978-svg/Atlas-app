@@ -293,6 +293,18 @@ cas("à proportion, la part de chaque taux de la facture", () => {
   );
 });
 
+cas("à proportion de trois taux égaux, les parts dites font 100 %", () => {
+  const TROIS_TAUX = [
+    { taux: "20.00", ht: "100.00", tva: "20.00" },
+    { taux: "10.00", ht: "109.09", tva: "10.91" },
+    { taux: "5.50", ht: "113.74", tva: "6.26" },
+  ];
+  assert.equal(
+    pourquoiCesTaux({ methode: "proportion", piece: "facture", categories: TROIS_TAUX, parts: [], solde: false }),
+    "Un règlement paie toute la facture, à proportion de ses taux : 34 % à 20 %, 33 % à 10 %, 33 % à 5,5 %."
+  );
+});
+
 cas("d'abord au taux le plus haut, les trois cas de la planche", () => {
   const dAbord = (p: { taux: string; ttc: string }[]) => pourquoiCesTaux({ methode: "taux_haut", piece: "facture", categories: SALLE_DE_BAINS, parts: p, solde: false });
   assert.equal(dAbord(parts(["20.00", "513.00"])), `Il va à la part à 20 % de la facture (${enEuros("720.00")}), payée en premier.`);

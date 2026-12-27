@@ -78,7 +78,7 @@ export function categoriesDeLAvoir(avoir: {
   }
   const taux = [...ht.keys()];
   const poids = taux.map((t) => ht.get(t)!.times(new Decimal(t)));
-  const tva = repartir(new Decimal(avoir.totalTva), poids);
+  const tva = repartirAuProrata(new Decimal(avoir.totalTva), poids);
   return taux.map((t, i) => ({ taux: t, ht: ht.get(t)!.toFixed(2), tva: tva[i]!.toFixed(2) }));
 }
 
@@ -313,11 +313,11 @@ export function ventilerParTaux(
   if (utiles.length === 1) {
     return [{ taux: utiles[0]!.taux, tva: new Decimal(entree.tva).toFixed(2), ttc: new Decimal(entree.ttc).toFixed(2) }];
   }
-  const ttc = repartir(
+  const ttc = repartirAuProrata(
     new Decimal(entree.ttc),
     utiles.map((c) => new Decimal(c.ht).plus(new Decimal(c.tva)))
   );
-  const tva = repartir(
+  const tva = repartirAuProrata(
     new Decimal(entree.tva),
     utiles.map((c) => new Decimal(c.tva))
   );
@@ -358,18 +358,19 @@ export function tauxLisible(taux: string): string {
 }
 
 /**
- * Un montant partagé au prorata de poids, arrondi au centime, dont la somme
- * retombe exactement sur le montant : le centime restant va au plus gros poids,
- * là où il pèse le moins (même règle que la remise, `totauxAvecReduction`).
+ * Un montant partagé au prorata de poids, arrondi au centime (ou à l'unité,
+ * pour des pourcentages dits en mots), dont la somme retombe exactement sur le
+ * montant : le reste va au plus gros poids, là où il pèse le moins (même règle
+ * que la remise, `totauxAvecReduction`).
  */
-function repartir(montant: Decimal, poids: readonly Decimal[]): Decimal[] {
+export function repartirAuProrata(montant: Decimal, poids: readonly Decimal[], decimales = 2): Decimal[] {
   const total = poids.reduce((acc, p) => acc.plus(p), new Decimal(0));
   if (total.isZero()) return poids.map((_, i) => (i === 0 ? montant : new Decimal(0)));
   let plusGros = 0;
   poids.forEach((p, i) => {
     if (p.greaterThan(poids[plusGros]!)) plusGros = i;
   });
-  const parts = poids.map((p) => montant.times(p).dividedBy(total).toDecimalPlaces(2));
+  const parts = poids.map((p) => montant.times(p).dividedBy(total).toDecimalPlaces(decimales));
   const ecart = montant.minus(parts.reduce((acc, p) => acc.plus(p), new Decimal(0)));
   parts[plusGros] = parts[plusGros]!.plus(ecart);
   return parts;

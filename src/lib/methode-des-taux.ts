@@ -1,6 +1,6 @@
 import Decimal from "decimal.js";
 import { enEuros } from "./euros";
-import { porteUnMontant, tauxLisible, type CategoriePiece } from "./tva-par-taux";
+import { porteUnMontant, repartirAuProrata, tauxLisible, type CategoriePiece } from "./tva-par-taux";
 import type { PartFigee, TvaDeLAcompte } from "./exigibilite-tva";
 import { enListe } from "./en-liste";
 
@@ -152,8 +152,9 @@ export function pourquoiCesTaux(o: {
     .sort((a, b) => new Decimal(b.taux).comparedTo(new Decimal(a.taux)));
   if (desTaux.length < 2) return null;
   if (o.methode === "proportion") {
-    const total = desTaux.reduce((s, c) => s.plus(c.ttc), new Decimal(0));
-    const parts = desTaux.map((c) => `${c.ttc.times(100).dividedBy(total).toDecimalPlaces(0).toString()} % à ${tauxLisible(c.taux)}`);
+    // Arrondis un à un, trois tiers feraient 99 % : les parts dites font 100.
+    const pourcents = repartirAuProrata(new Decimal(100), desTaux.map((c) => c.ttc), 0);
+    const parts = desTaux.map((c, i) => `${pourcents[i]!.toString()} % à ${tauxLisible(c.taux)}`);
     return o.piece === "facture"
       ? `Un règlement paie toute la facture, à proportion de ses taux : ${parts.join(", ")}.`
       : `Un acompte paie tout le devis, à proportion de ses taux : ${parts.join(", ")}.`;
