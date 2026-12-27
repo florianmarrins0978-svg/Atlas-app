@@ -103,6 +103,11 @@ Trié le 26 décembre 2026 (`docs/lot-tri-du-todo.md`) : 410 entrées en sont so
 - À lui : valider la planche finie (le code attend, sa consigne du 27 décembre) ; les colonnes que l'appli n'a pas (Remise, Référence, Code) gardées vides ou retirées d'office.
 - Puis deux lots de code : la forme Cause (la lecture rend toutes les phrases, plusieurs textes posés, la phrase posée n'est plus recopiée dans les notes, pas de fond quand la photo n'en a pas), puis le tableau en cases (la lecture rend les colonnes, une règle pure les range, la référence sur la ligne, la case TVA par taux, le réglage de la forme et des mesures, une seconde mise en page dans `src/server/pdf/document-commun.ts`).
 
+## ⏳ LE DOSSIER DIT LA MÉTHODE DES TAUX (27 décembre 2026) : PLANCHE PUBLIÉE ; À LUI DE CHOISIR
+
+- Sa demande : *« Pour la 2, tu peux me faire la planche »*. La planche : `appli/soignee/dossier-dit-la-methode.html`, A (une phrase en tête du registre des ventes) ou B (une ligne sous l'entreprise, sur la couverture). Le détail : `docs/lot-planche-dossier-dit-la-methode.md`.
+- Le code suivra son choix sur la branche de la méthode des taux (`claude/eager-thompson-3pcx0j`, son document de retour y est), qui attend son « go » pour sa batterie et `main`.
+
 ## ⏳ TVA COLLECTÉE : UNE LIGNE PAR FACTURE, LA FACTURE OUVERTE SURLIGNÉE (26 décembre 2026) : SUR `main`, BATTERIE COMMUNE ; L'ACOMPTE À LUI, AVEC SA COMPTABLE ; LES ACOMPTES À PART EN PLANCHE
 
 - Sa planche : `appli/soignee/tva-collectee-par-facture.html`, la A (« Ok pour la A »). Le détail du code : `docs/lot-tva-collectee-par-facture.md` ; celui de la planche : `docs/lot-planche-tva-collectee-par-facture.md`.
