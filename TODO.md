@@ -8,6 +8,7 @@ Trié le 26 décembre 2026 (`docs/lot-tri-du-todo.md`) : 410 entrées en sont so
 - Le prix d'une étiquette : **A**, son choix du 27 décembre 2026 (« Je choisis la A ») : il tape le sien, le prix public reste en note.
 - À lui : l'étiquette scannée ne garde ni photo ni devis ; « PDF » de la feuille d'import couvre aussi Excel.
 - Puis le lot de code : une ligne de prix touchée ouvre sa feuille et garde l'ancien prix barré ; « Choisir » et le retrait de plusieurs prix par `useRetraits` ; la hausse en pourcentage par la feuille du taux du devis (`FeuilleDuTaux`), au centime le plus proche ; « Scanner une étiquette » et « Importer un fichier » sous « Ajouter ce prix ». Une lecture d'étiquette par l'IA, qui ne devine aucun prix hors taxes.
+- **Changer un prix passe par `remplacerPrixAchat`** (le lot de l'étiquette, 27 décembre 2026) : le nouveau prix porte `remplace_id` et sa propre source. Changé sur place, il garderait le `devis_recu_id` de son devis et partirait avec lui au retrait (`retirerDevisRecu`). Aucun prix ne se change sur place aujourd'hui (`git grep -n "update(prixAchat)" -- src` : les retraits, la remise d'un prix et le prix barré).
 - Le lot qui l'accompagne (« Retirer » un devis reçu avec ses prix, la phrase qui dit pourquoi aucun prix) est codé sur la branche `claude/blissful-galileo-6y17q0`, avec son document de retour, et attend la batterie.
 
 ## ⏳ VU PENDANT LE TRI DU 26 DÉCEMBRE 2026 : HORS DE TODO.md JUSQU'ICI, À CORRIGER DANS LEUR PROPRE LOT

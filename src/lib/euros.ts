@@ -4,6 +4,7 @@
 // « Devis préparé » — a commencé par afficher « 1674,00 € », sans l'espace des
 // milliers. Un montant qui ne se lit pas comme les autres se relit deux fois.
 import Decimal from "decimal.js";
+import { chiffreCanonique } from "./chiffre-saisi";
 
 const FORMAT_EUROS = new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR" });
 
@@ -76,17 +77,17 @@ export function sommeDesMontants(montants: readonly string[]): string {
 export const centimesEnEuros = (centimes: number) => enEuros(centimes / 100);
 
 /**
- * Deux prix écrits sont-ils le même ? Lus à la française (« 17,5 », « 1 200 »)
- * ou comme la base les rend (« 17.50 »). Un texte illisible n'égale rien :
- * dans le doute, c'est une retouche, et la ligne sort de la reprise plutôt que
- * de voir son prix réécrit sous ses yeux.
+ * Deux prix écrits sont-ils le même ? Lus à la française (« 17,5 », « 1 200 »,
+ * « 1.234,56 ») ou comme la base les rend (« 17.50 »), par LA lecture d'un
+ * nombre tapé (`chiffreCanonique`). Un texte illisible n'égale rien : dans le
+ * doute, c'est une retouche, et la ligne sort de la reprise plutôt que de voir
+ * son prix réécrit sous ses yeux.
+ *
+ * Elle avait sa lecture à elle (la revue des oublis du 27 décembre 2026) :
+ * « 1.234,56 » n'y égalait pas 1 234,56, et « 12 50 » y valait 1 250.
  */
 export function memeValeur(a: string, b: string): boolean {
-  const lire = (v: string) => {
-    const t = v.replace(/\s/g, "").replace(",", ".");
-    return /^-?\d+(\.\d+)?$/.test(t) ? new Decimal(t) : null;
-  };
-  const x = lire(a);
-  const y = lire(b);
-  return x !== null && y !== null && x.equals(y);
+  const x = chiffreCanonique(a);
+  const y = chiffreCanonique(b);
+  return x !== null && y !== null && new Decimal(x).equals(y);
 }

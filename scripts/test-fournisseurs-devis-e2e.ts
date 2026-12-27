@@ -423,6 +423,27 @@ async function main() {
     assert.ok(resume(await prixActifs(pool, societeId)).includes(`Arrosoir ${M}|pièce|8.90|`), "« Annuler » touché sous « Devis » a laissé partir le prix.");
     console.log("  ✓ « Annuler » d'un prix retiré se touche depuis « Devis »");
 
+    // Un document déposé pendant qu'un prix attend son retrait : l'écran le
+    // rapproche sans ce prix, le serveur doit faire de même (la revue des
+    // oublis du 27 décembre 2026). Avant, l'écran montrait « Arrosoir »
+    // nouveau, et le serveur remplaçait le prix en cours de retrait.
+    await page.getByRole("button", { name: `Retirer le prix « Arrosoir ${M} »` }).click();
+    await arrosoir.waitFor({ state: "detached" });
+    await page.locator('[data-atlas="partie-devis"]').click();
+    await page.locator('[data-atlas="nom-devis"]').fill(`Devis arrosoir ${M}`);
+    await deposer(page, "fichier-devis", { name: "arrosoir.csv", mimeType: "text/csv", buffer: csv([`Arrosoir ${M};9,50;pièce`]) });
+    await lu.waitFor();
+    assert.equal(await lu.getByRole("button", { name: /Arrosoir/ }).locator("s").count(), 0, "Le prix en cours de retrait se lit barré sur le document.");
+    // Le contrôle ne conclut que si le retrait attend encore : écrit avant
+    // l'appui, il n'éprouverait rien.
+    assert.equal(await page.getByRole("button", { name: `Annuler le retrait du prix « Arrosoir ${M} »` }).count(), 1, "Le tiroir s'est fermé avant l'appui : rien n'est éprouvé.");
+    assert.ok(resume(await prixActifs(pool, societeId)).includes(`Arrosoir ${M}|pièce|8.90|`), "Le retrait s'est écrit avant l'appui : rien n'est éprouvé.");
+    await page.locator('[data-atlas="prendre-les-prix"]').click();
+    await lu.waitFor({ state: "detached" });
+    const arrosoirs = resume(await prixActifs(pool, societeId)).filter((l) => l.startsWith(`Arrosoir ${M}|`));
+    assert.deepEqual(arrosoirs, [`Arrosoir ${M}|pièce|9.50|`], "Le serveur a remplacé le prix que l'écran montrait retiré.");
+    console.log("  ✓ un document pris pendant un retrait rapproche comme l'écran l'a montré");
+
     // ── 10. Un devis déposé depuis la liste, sans fournisseur choisi ───────
     await page.goto(`${BASE}/reglages/fournisseurs`, { waitUntil: "networkidle" });
     await deposer(page, "fichier-devis-liste", {

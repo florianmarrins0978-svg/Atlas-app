@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { colors, libelleCaps, texteSituation } from "@/lib/design-tokens";
-import { deLibelle } from "@/lib/contrats-entretien";
+import { deLibelle } from "@/lib/accord";
 import type { CompteARebours, Retrait } from "./useRetraits";
 
 /**

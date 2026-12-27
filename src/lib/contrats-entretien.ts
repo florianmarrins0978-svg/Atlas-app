@@ -3,7 +3,7 @@ import { chiffreCanonique } from "./chiffre-saisi";
 import { lireUnMontantAuCentime } from "./montant-ecrivable";
 import { enEuros } from "./euros";
 import { duJourAuJourEnEntier, jourDeLettre, jourLisible, MOIS_LONGS } from "./jour";
-import { nombreAccorde } from "./accord";
+import { deOuD, nombreAccorde } from "./accord";
 import { enCapitale } from "./capitale";
 import { libelleNettoye } from "./prestations-entretien";
 
@@ -444,22 +444,3 @@ export function designationSurLePapier(p: PrestationContrat): string {
 function estSuite(mois: readonly number[]): boolean {
   return mois.length > 2 && mois.every((m, i) => i === 0 || m === mois[i - 1] + 1);
 }
-
-/** « d'octobre », « de mars » : l'élision devant une voyelle. */
-export function deOuD(mot: string): string {
-  return /^[aeiouyéèêàâî]/i.test(mot) ? `d'${mot}` : `de ${mot}`;
-}
-
-/**
- * « du chantier », « des 3 prix », « de la ligne », « d'Antoine » : « de »
- * devant un libellé qui porte déjà son article. Le tiroir des retraits
- * écrivait « Annuler le retrait de le devis » (revue du 26 décembre 2026).
- * Seul l'article écrit en minuscule se contracte : un texte libre qui commence
- * par « Le » est une phrase, pas un article posé par l'écran.
- */
-export function deLibelle(libelle: string): string {
-  if (libelle.startsWith("le ")) return `du ${libelle.slice(3)}`;
-  if (libelle.startsWith("les ")) return `des ${libelle.slice(4)}`;
-  return deOuD(libelle);
-}
-

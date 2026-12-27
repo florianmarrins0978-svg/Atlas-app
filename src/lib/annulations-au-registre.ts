@@ -1,4 +1,4 @@
-import { deOuD } from "./contrats-entretien";
+import { deOuD } from "./accord";
 import { duMois, finDuMois } from "./dates-du-mois";
 import { resteALaFin, type CleDuMoyen, type FactureDuDossier } from "./dossier-du-comptable";
 import type { Correction } from "./ecritures-correctives";

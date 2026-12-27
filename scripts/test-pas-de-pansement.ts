@@ -88,7 +88,7 @@ const PANSEMENTS: { nom: string; motif: RegExp; pourquoi: string }[] = [
   },
   {
     // Le même geste en Tailwind, dans les deux écritures (`mx-0!`, `!mx-0`) :
-    // le tiroir des retraits imposait 26 px que dix écrans écrasaient ainsi
+    // le tiroir des retraits imposait 26 px que neuf écrans écrasaient ainsi
     // (27 décembre 2026). Une classe, pas une négation : un nom à tiret.
     nom: "important Tailwind",
     motif: /className=[^\n]*?["'`\s](?:![a-z][\w-]*-[\w[\].\/%#-]+|[a-z][\w-]*-[\w[\].\/%#-]*[\w\]]!)(?=["'`\s])/,

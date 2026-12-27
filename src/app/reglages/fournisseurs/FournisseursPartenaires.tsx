@@ -1197,6 +1197,13 @@ function Fiche({
                 cocher={(i) => setLu({ ...lu, gardees: lu.gardees.map((g, k) => (k === i ? !g : g)) })}
                 prendre={() =>
                   demarrer(async () => {
+                    // **Les retraits en attente s'écrivent d'abord** (la revue
+                    // des oublis du 27 décembre 2026) : l'écran a rapproché
+                    // sans les prix masqués (`restants`), le serveur rapproche
+                    // avec la base. Un prix en cours de retrait se voyait
+                    // « nouveau » et le serveur le remplaçait. L'attente de
+                    // « Remettre le modèle » (`ComposerMaFiche.tsx`).
+                    await Promise.all([retraits.fermer(), retraitsDevis.fermer()]);
                     const r = await accepterLignesDuDevisAction(
                       lu.devisId,
                       lu.lignes.filter((_, i) => lu.gardees[i])

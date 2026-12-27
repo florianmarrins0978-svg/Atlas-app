@@ -253,9 +253,10 @@ export const FICHES_ENTREPRISE: FicheModeEmploi[] = [
       "puis cochez les prix lus et ajoutez-les.",
     reserve:
       "Réservé au patron. Sur une facture lue, un prix qui a monté se voit, l'ancien barré dessous. " +
-      "Le devis dicté prend ces prix après vos tarifs, avec votre marge.",
+      "Le devis dicté prend ces prix après vos tarifs, avec votre marge. " +
+      "Un devis gardé par erreur se retire, « Retirer » : ses prix partent avec lui, ceux qu'il remplaçait reviennent, et « Annuler » le rend. Une facture ne se retire pas.",
     source: FOURNISSEURS,
-    preuves: ['libelle: "Prix"', 'aria-label="Unité"', 'placeholder="Prix HT"', "Ajouter ce prix", "Prendre une facture en photo", 'libelle: "Factures"'],
+    preuves: ['libelle: "Prix"', 'aria-label="Unité"', 'placeholder="Prix HT"', "Ajouter ce prix", "Prendre une facture en photo", 'libelle: "Factures"', "aria-label={`Retirer le devis « ${d.nom} »`}"],
   },
   {
     id: "fournisseur-marge",

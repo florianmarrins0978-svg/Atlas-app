@@ -130,6 +130,12 @@ essai("« 17,5 » et « 17.50 » sont le même prix ; « 17,6 » ne l'est pas", 
   assert.equal(memeValeur("17,6", "17.50"), false);
   assert.equal(memeValeur("", "17.50"), false);
   assert.equal(memeValeur("abc", "abc"), false);
+  // Par LA lecture d'un nombre tapé (`chiffreCanonique`), la revue des oublis
+  // du 27 décembre 2026 : sa lecture à elle refusait le point des milliers et
+  // collait deux nombres séparés d'une espace.
+  assert.equal(memeValeur("1.234,56", "1234.56"), true);
+  assert.equal(memeValeur("8 €", "8.00"), true);
+  assert.equal(memeValeur("12 50", "1250"), false);
 });
 
 // ─── SA DÉCISION DU 6 NOVEMBRE 2026 : la main d'œuvre répartie suit ───

@@ -29,7 +29,7 @@ import { CONSERVATION_LEGALE, motifConservation } from "../retention";
 import { echeanceConservation } from "@/lib/conservation";
 import { jourIso, jourNumerique, moisDuJour } from "@/lib/jour";
 import { enEuros } from "@/lib/euros";
-import { deOuD } from "@/lib/contrats-entretien";
+import { deOuD } from "@/lib/accord";
 
 // Droits des personnes — voir docs/RGPD.md §5.
 //

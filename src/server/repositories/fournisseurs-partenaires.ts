@@ -181,7 +181,10 @@ export async function ajouterDevisRecu(
  * remplacés reviennent (`prixQuiRevient`), dans la même transaction : un
  * article ne reste pas sans prix parce qu'un document faux est parti. Un prix
  * qu'un document plus récent a déjà remplacé ne revient pas ; le prix barré de
- * ce document perd le montant du devis retiré (`prixAvantApresRetrait`).
+ * ce document perd le montant du devis retiré (`prixAvantApresRetrait`). Un
+ * prix du devis qu'il a déjà retiré à la main ne fait rien revenir, et
+ * l'article reste sans prix : rendre l'ancien est un choix qui reste le sien
+ * (`docs/lot-etiquette-du-fournisseur.md`, ce qui reste ouvert).
  *
  * **Une facture ne se retire pas** (`seRetire`, `achat-tva.ts`).
  */
@@ -190,7 +193,8 @@ export async function retirerDevisRecu(ctx: Ctx, id: string): Promise<boolean> {
     // **Un retrait à la fois par société.** Deux devis de la même chaîne
     // retirés ensemble (deux appareils, une écriture lente) lisaient chacun la
     // chaîne d'avant l'autre, et le prix d'un devis retiré revenait : 2 chaînes
-    // sur 8, mesuré le 27 décembre 2026 (`test-devis-retire-emporte-ses-prix-db.ts`).
+    // sur 8, puis de 5 à 9 sur 16 en quatre essais, mesuré le 27 décembre 2026
+    // (`test-devis-retire-emporte-ses-prix-db.ts`).
     // Le second attend ici le premier, puis relit la chaîne qu'il a écrite.
     await tx
       .select({ id: societesAchat.id })
