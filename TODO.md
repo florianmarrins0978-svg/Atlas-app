@@ -32,13 +32,14 @@ Trié le 26 décembre 2026 (`docs/lot-tri-du-todo.md`) : 410 entrées en sont so
 | `CHANGELOG.md` | deux en-têtes pour le 30 novembre 2026 (lignes 423 et 433) et deux pour le 5 novembre (751 et 770), contre la règle d'un seul par date (`CLAUDE.md` §2) |
 | renvois sans cible | six commentaires de `src/` citent une section que le tri a retirée : `src/app/api/mes-donnees/route.ts:13` (§0, le sujet est `ARCHITECTURE.md` §25), `src/server/import/lire-fichier-tarifs.ts:60` (§0 sexies, §31), `src/app/api/factures/[id]/pdf/route.ts:18` et `src/app/chantiers/[id]/facture/TransmettreLaFacture.tsx:17` et `:32` (§8, §73), `src/app/chantiers/[id]/informations/InformationsClient.tsx:154` (§7, `docs/maquettes/13-le-fil-quatre-couleurs.html`). Leur texte reste lisible (la ligne de tête) ; les repointer au prochain lot qui ouvre ces fichiers : seuls, ces six commentaires font un lot de niveau 3 (`npm run niveau`, mesuré le 26 décembre : « une route d'API » pour `mes-donnees`, « l'argent » pour la facture) |
 
-## ⏳ « TRAVAUX À FAIRE » SOUS « UN CLIENT » (26 décembre 2026) : CODÉ SUR `claude/epic-clarke-zot062`, FUSIONNÉ AVEC LE LOT DE LA FICHE DE SÉCURITÉ (27 décembre 2026) ; PAS SUR `main`
+## ⏳ « TRAVAUX À FAIRE » SOUS « UN CLIENT » (26 décembre 2026) : CODÉ SUR `claude/epic-clarke-zot062`, FUSIONNÉ AVEC LE LOT DE LA FICHE DE SÉCURITÉ, BATTERIE COMMUNE VERTE (27 décembre 2026) ; PAS SUR `main`
 
 `docs/lot-travaux-dans-un-client.md`, `ARCHITECTURE.md` §773. Sa capture sur Juju : *« il faut pouvoir rajouter travaux à faire comme il y a dans autre chose »*.
 
 | | |
 |---|---|
-| à faire | niveau 3 : la batterie commune avec le lot de la fiche de sécurité (`npm run verifier:avant-livraison`), sur son « oui » du 27 décembre 2026 : *« fusionne avec le lot numéro 2 et joue une seule batterie pour vous deux »* ; puis `main` |
+| ~~niveau 3 : la batterie commune avec le lot de la fiche de sécurité~~ | jouée au vert le 27 décembre 2026 (`5a9848e5b`, sur son *« fusionne avec le lot numéro 2 et joue une seule batterie pour vous deux »*) : suites base 786 sur 786, navigateur 273 sur 273 |
+| à faire, sur son go | `main`, pour les deux lots |
 | ~~à lui de trancher : un chantier venu d'un devis envoyé reçoit-il le bloc ?~~ | tranché le 26 décembre 2026 : *« dans tous les cas […] mais en aucun cas que ça ne rajoute un travail sur le devis »*. Codé : les ajouts vont à côté du devis (`travaux_en_plus`, migration 0261), sur la fiche et sous chaque feuille d'« Ajouter » (`ARCHITECTURE.md` §773) |
 | ~~à lui de trancher : un travail écrit à la main AVANT qu'un devis parte quitte la fiche quand le devis part~~ | tranché le 27 décembre 2026 : *« Laisse comme ça »*. Son choix 1 du 7 octobre reste (`travauxAffiches`) |
 | ~~à lui de trancher : « Poser » du tiroir et le morceau tenu au doigt posent d'un appui, sans bloc~~ | tranché le 27 décembre 2026 : *« Laisse comme ça »*. L'ajout se fait sur la fiche (`PlanningClient.tsx:2335`, `:1432`) |
@@ -46,7 +47,7 @@ Trié le 26 décembre 2026 (`docs/lot-tri-du-todo.md`) : 410 entrées en sont so
 
 ## ⏳ FICHE DE SÉCURITÉ, RETOUR ET CONTRAT FIGÉS : CE QUE LES LOTS DES 26 ET 27 DÉCEMBRE 2026 LAISSENT À TRANCHER
 
-`docs/lot-fiche-securite-croquis.md`, « Ce qui reste ouvert », et `docs/lot-carte-retour-contrat-figes.md`. Le code vit sur `claude/epic-clarke-zot062`, fusionné le 27 décembre 2026 avec les travaux à faire pour une batterie commune (sa demande), ses migrations renumérotées 0266 et 0267. Le lot a corrigé le croquis qui bloquait la fiche, le PDF d'un chantier supprimé, la forme des marques écrite deux fois et cinq autres doublons, arrêté la fiche signée et sa carte, figé l'en-tête du retour d'intervention et du contrat d'entretien envoyés (ses réponses des 26 et 27 décembre 2026) ; ceci reste : trois contractions à faire, et des choix à lui.
+`docs/lot-fiche-securite-croquis.md`, « Ce qui reste ouvert », et `docs/lot-carte-retour-contrat-figes.md`. Le code vit sur `claude/epic-clarke-zot062`, fusionné le 27 décembre 2026 avec les travaux à faire pour une batterie commune (sa demande), jouée au vert ; ses migrations renumérotées 0266 et 0267 ; `main` attend son go. Le lot a corrigé le croquis qui bloquait la fiche, le PDF d'un chantier supprimé, la forme des marques écrite deux fois et cinq autres doublons, arrêté la fiche signée et sa carte, figé l'en-tête du retour d'intervention et du contrat d'entretien envoyés (ses réponses des 26 et 27 décembre 2026) ; ceci reste : trois contractions à faire, et des choix à lui.
 
 | | À qui | Ce qu'il faut |
 |---|---|---|

@@ -212,9 +212,15 @@ Jouée par le skill `revue-des-oublis` sur le premier commit du lot (`3bba1f4`) 
 | les restes de renumérotation : `grep -n "0260" scripts/test-migration-0261-base-habitee.ts` | 6. le commentaire de l'essai de 0261 nommait encore 0260 | corrigé (`scripts/test-migration-0261-base-habitee.ts:32`) ; la commande rejouée ne rend plus rien |
 | ce qu'elle n'a pas pu vérifier | une page restée ouverte pendant le déploiement ; une liste de travaux qui n'est pas une liste ; l'adresse de la relecture ; le logo du contrat ; la page de la facture d'acompte | la liste qui n'en est pas une : **un défaut**, `for (const brut of bruts)` (`src/lib/taches-du-devis.ts:215` avant la correction, `:223` après) lisait une chaîne lettre à lettre ; corrigé dans le lecteur, éprouvé par `test-planning-action.ts` (une chaîne, un nombre dans la liste, un objet, rien : refusés, rien d'écrit ; vu rouge sans le contrôle : « la liste "Désherbage" a posé »). La page ouverte, l'adresse, le logo : écartés, « Ce qui a été fait autrement ». La page de la facture d'acompte : jouée par `test-facture-d-acompte-e2e` |
 
+## La batterie commune
+
+Jouée le 27 décembre sur `5a9848e5b` : les deux lots, leurs corrections de la revue commune, et `main` du jour refusionné juste avant (des planches et des documents, aucun code). `npm run verifier:avant-livraison`, code 0, « Batterie complète au vert » : Types, Lint, Atelier, Construction, Mémoire du dépôt, Fournisseurs d'IA, Données de démonstration et Connexion derrière un proxy verts ; les migrations éprouvées sur une base habitée, dont 0261, 0264, 0266 et 0267 ; suites base 786 sur 786 ; suites navigateur 273 sur 273.
+
+Avant elle, sur la même base montée : les 25 suites base des deux lots, 25 sur 25 ; les 25 suites navigateur de leurs écrans, 24 sur 25, 245 cas verts et un rouge, le cas neuf de `test-bloquer-sans-devis-e2e.ts`, par la suite elle-même (elle lisait le libellé avec sa croix, « Taille des rosiers\n× ») ; corrigée pour lire le libellé par le nom de la croix, puis vue rouge sur l'ancienne règle du bloc (« un nom écrit au-dessus de la liste se pose sans « Travaux à faire » ») et verte deux fois sur la nouvelle, 11 cas sur 11 chaque fois. L'écran de la facture d'acompte, regardé sur la capture de sa suite (`/tmp/captures-atlas/facture-d-acompte-client.png`) : « Facture d'acompte », son numéro, « Atelier Démo EI », « Télécharger ma facture ».
+
 ## La mesure
 
-- trouvé par la revue : 30 (11 à la première, 9 à la seconde, 10 à la troisième : 8 corrigées, 2 qui sont à toi ; 2 écartées, non comptées)
+- trouvé par la revue : 37 (11 à la première, 9 à la seconde, 10 à la troisième : 8 corrigées, 2 qui étaient à toi ; 2 écartées, non comptées ; puis 7 à la revue commune des deux lots, toutes corrigées : ses 6 trouvailles, et la liste de travaux lue lettre à lettre, trouvée en vérifiant ce qu'elle n'avait pas pu vérifier ; 3 points écartés, non comptés)
 - trouvé par le patron après livraison : 0
 
 Un rouge de la session sur le chantier qui attend : le premier passage des 10 suites a rougi le cas de la demi-journée rendue, par la suite elle-même (le repère du jour visait aussi la carte ouverte, deux éléments : `scripts/test-bloquer-sans-devis-e2e.ts`, `button[data-jour]`). Corrigé dans la suite ; le passage suivant, sur le code final : 10/10.
@@ -229,7 +235,8 @@ Une faute de la session pendant le lot : des suites base lancées pendant les su
 
 | | Qui tranche |
 |---|---|
-| la batterie entière, puis la poussée sur `main` (ton espace ne suit que `main`) | toi : ton « oui » ; le 27 décembre, « Non pas encore » |
+| ~~la batterie entière~~ : jouée au vert le 27 décembre, commune avec le lot de la fiche de sécurité (« La batterie commune ») | |
+| la poussée sur `main` des deux lots (ton espace ne suit que `main`, et ses migrations 0261, 0264 à 0267 s'y appliqueront au démarrage) | toi : ton go |
 | ~~un chantier « Choisir » venu d'un devis envoyé n'a pas le bloc~~ : tranché par ta règle du 26 décembre, fait au troisième morceau | |
 | ~~un travail écrit à la main AVANT qu'un devis parte quitte la fiche quand le devis part~~ : tranché le 27 décembre, « Laisse comme ça » (ton choix 1 du 7 octobre reste) | |
 | ~~« Poser » du tiroir et le morceau tenu au doigt posent d'un appui, sans bloc~~ : tranché le 27 décembre, « Laisse comme ça » (l'ajout se fait sur la fiche) | |

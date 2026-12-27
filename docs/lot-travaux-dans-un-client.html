@@ -899,9 +899,12 @@
 <td>la liste qui n'en est pas une : <strong>un défaut</strong>, <code>for (const brut of bruts)</code> (<code>src/lib/taches-du-devis.ts:215</code> avant la correction, <code>:223</code> après) lisait une chaîne lettre à lettre ; corrigé dans le lecteur, éprouvé par <code>test-planning-action.ts</code> (une chaîne, un nombre dans la liste, un objet, rien : refusés, rien d'écrit ; vu rouge sans le contrôle : « la liste "Désherbage" a posé »). La page ouverte, l'adresse, le logo : écartés, « Ce qui a été fait autrement ». La page de la facture d'acompte : jouée par <code>test-facture-d-acompte-e2e</code></td>
 </tr>
 </tbody></table></div>
+<h2 id="la-batterie-commune">La batterie commune</h2>
+<p>Jouée le 27 décembre sur <code>5a9848e5b</code> : les deux lots, leurs corrections de la revue commune, et <code>main</code> du jour refusionné juste avant (des planches et des documents, aucun code). <code>npm run verifier:avant-livraison</code>, code 0, « Batterie complète au vert » : Types, Lint, Atelier, Construction, Mémoire du dépôt, Fournisseurs d'IA, Données de démonstration et Connexion derrière un proxy verts ; les migrations éprouvées sur une base habitée, dont 0261, 0264, 0266 et 0267 ; suites base 786 sur 786 ; suites navigateur 273 sur 273.</p>
+<p>Avant elle, sur la même base montée : les 25 suites base des deux lots, 25 sur 25 ; les 25 suites navigateur de leurs écrans, 24 sur 25, 245 cas verts et un rouge, le cas neuf de <code>test-bloquer-sans-devis-e2e.ts</code>, par la suite elle-même (elle lisait le libellé avec sa croix, « Taille des rosiers\n× ») ; corrigée pour lire le libellé par le nom de la croix, puis vue rouge sur l'ancienne règle du bloc (« un nom écrit au-dessus de la liste se pose sans « Travaux à faire » ») et verte deux fois sur la nouvelle, 11 cas sur 11 chaque fois. L'écran de la facture d'acompte, regardé sur la capture de sa suite (<code>/tmp/captures-atlas/facture-d-acompte-client.png</code>) : « Facture d'acompte », son numéro, « Atelier Démo EI », « Télécharger ma facture ».</p>
 <h2 id="la-mesure">La mesure</h2>
 <ul>
-<li>trouvé par la revue : 30 (11 à la première, 9 à la seconde, 10 à la troisième : 8 corrigées, 2 qui sont à toi ; 2 écartées, non comptées)</li>
+<li>trouvé par la revue : 37 (11 à la première, 9 à la seconde, 10 à la troisième : 8 corrigées, 2 qui étaient à toi ; 2 écartées, non comptées ; puis 7 à la revue commune des deux lots, toutes corrigées : ses 6 trouvailles, et la liste de travaux lue lettre à lettre, trouvée en vérifiant ce qu'elle n'avait pas pu vérifier ; 3 points écartés, non comptés)</li>
 <li>trouvé par le patron après livraison : 0</li>
 </ul>
 <p>Un rouge de la session sur le chantier qui attend : le premier passage des 10 suites a rougi le cas de la demi-journée rendue, par la suite elle-même (le repère du jour visait aussi la carte ouverte, deux éléments : <code>scripts/test-bloquer-sans-devis-e2e.ts</code>, <code>button[data-jour]</code>). Corrigé dans la suite ; le passage suivant, sur le code final : 10/10.</p>
@@ -914,8 +917,12 @@
 <th>Qui tranche</th>
 </tr></thead><tbody>
 <tr>
-<td>la batterie entière, puis la poussée sur <code>main</code> (ton espace ne suit que <code>main</code>)</td>
-<td>toi : ton « oui » ; le 27 décembre, « Non pas encore »</td>
+<td>~~la batterie entière~~ : jouée au vert le 27 décembre, commune avec le lot de la fiche de sécurité (« La batterie commune »)</td>
+<td></td>
+</tr>
+<tr>
+<td>la poussée sur <code>main</code> des deux lots (ton espace ne suit que <code>main</code>, et ses migrations 0261, 0264 à 0267 s'y appliqueront au démarrage)</td>
+<td>toi : ton go</td>
 </tr>
 <tr>
 <td>~~un chantier « Choisir » venu d'un devis envoyé n'a pas le bloc~~ : tranché par ta règle du 26 décembre, fait au troisième morceau</td>
