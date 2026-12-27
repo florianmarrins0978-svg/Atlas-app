@@ -115,6 +115,11 @@
 <td>0271 ne pose plus que la fonction ; les politiques partent avec la RLS, dans la migration du second temps</td>
 </tr>
 <tr>
+<td>La fusion de <code>main</code> du 27 décembre au soir</td>
+<td><strong>faite</strong> : <code>main</code> avait pris 0266, 0267 et les §773 à §775 ; nos migrations deviennent 0269, 0270, 0271 et nos paragraphes §776 à §779, sur nos seules lignes ; trois renvois anciens à §772 et §773, restes d'une fusion précédente, corrigés. Le retour d'intervention fige désormais son en-tête (0267 de <code>main</code>) : sa part « du jour » se lit sous le contexte de son entreprise, plus par une jointure</td>
+<td><code>git merge origin/main</code> ; <code>lireRapportParJeton</code> (<code>src/server/repositories/passages-entretien.ts</code>) ; 20 suites rejouées sur la base remontée de zéro (273 migrations), 20/20</td>
+</tr>
+<tr>
 <td>Les migrations qui bouclent sur les entreprises</td>
 <td>gardées : le propriétaire lit la liste sans contexte, n'écrit qu'avec</td>
 <td>politique <code>entreprises_lecture_du_proprietaire</code> ; cas E ; <code>test-civilite</code> rejoue 0036 et 0037 sous le propriétaire, vu rouge contre une migration sans contexte</td>
@@ -213,6 +218,12 @@
 <th>Qui emploie ce qui a été touché</th>
 <th>Ce qui y a été joué (la suite, ou « pas vérifié »)</th>
 </tr></thead><tbody>
+<tr>
+<td>la fusion : l'en-tête figé du retour, lu sous contexte</td>
+<td>les autres lectures neuves de <code>main</code> sur <code>entreprises</code> : <code>git diff 67822c5b2 origin/main -- src | grep -c '^+.*entreprises\.'</code>, relues au second temps</td>
+<td><code>grep -rn "lireRapportParJeton" src/app</code> : la page du client, sa version imprimable, l'export du dossier</td>
+<td><code>test-passage-entretien.ts</code>, <code>test-dossier-du-client.ts</code>, <code>test-dossier-client-db.ts</code>, <code>test-migration-0267-base-habitee.ts</code> : verts ; la batterie</td>
+</tr>
 <tr>
 <td>0271, premier temps : la fonction seule</td>
 <td>aucune ligne touchée, aucune lecture changée : <code>psql … -c "SELECT relrowsecurity, relforcerowsecurity FROM pg_class WHERE oid = 'public.entreprises'::regclass"</code> rend <code>f</code>, <code>f</code></td>
