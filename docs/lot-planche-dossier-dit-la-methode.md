@@ -122,6 +122,17 @@ rapport.
 - trouvé par la revue : 6
 - trouvé par le patron après livraison : 0
 
+## Après la livraison
+
+Vu par la session en fusionnant `main` dans la branche de la méthode : le lot
+avait commité `appli/scripts/__pycache__/_coupe_du_papier.cpython-313.pyc`,
+le cache que Python dépose en important la découpe commune (`git add -A appli`
+l'a pris), publié avec `appli/`. Retiré ; `.gitignore` écarte désormais tout
+`__pycache__/` (`git check-ignore -v appli/scripts/__pycache__/x.pyc` répond
+par sa ligne). Une découpe rejouée ensuite ne laisse rien à commiter
+(`git status --porcelain`). Les « 20 fichiers du lot » comptaient ce cache :
+19 en vérité.
+
 ## Ce qui reste ouvert
 
 | Point | Qui le tranche |

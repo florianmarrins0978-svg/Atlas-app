@@ -302,6 +302,8 @@
 <li>trouvé par la revue : 6</li>
 <li>trouvé par le patron après livraison : 0</li>
 </ul>
+<h2 id="après-la-livraison">Après la livraison</h2>
+<p>Vu par la session en fusionnant <code>main</code> dans la branche de la méthode : le lot avait commité <code>appli/scripts/__pycache__/_coupe_du_papier.cpython-313.pyc</code>, le cache que Python dépose en important la découpe commune (<code>git add -A appli</code> l'a pris), publié avec <code>appli/</code>. Retiré ; <code>.gitignore</code> écarte désormais tout <code>__pycache__/</code> (<code>git check-ignore -v appli/scripts/__pycache__/x.pyc</code> répond par sa ligne). Une découpe rejouée ensuite ne laisse rien à commiter (<code>git status --porcelain</code>). Les « 20 fichiers du lot » comptaient ce cache : 19 en vérité.</p>
 <h2 id="ce-qui-reste-ouvert">Ce qui reste ouvert</h2>
 <div class="tablewrap"><table><thead><tr>
 <th>Point</th>
