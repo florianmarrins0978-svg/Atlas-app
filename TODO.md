@@ -5,9 +5,10 @@ Trié le 26 décembre 2026 (`docs/lot-tri-du-todo.md`) : 410 entrées en sont so
 ## ⏳ LES PRIX D'UN FOURNISSEUR : SCANNER, IMPORTER, CHANGER, RETIRER PLUSIEURS, AUGMENTER (26 décembre 2026) : PLANCHE PUBLIÉE ; À LUI DE CHOISIR
 
 - Sa planche : `appli/soignee/prix-du-fournisseur.html`. Le détail : `docs/lot-planche-prix-du-fournisseur.md`.
-- À lui : le prix d'une étiquette, A (il tape le sien, le prix public reste en note) ou B (le prix public sans la TVA des végétaux, moins sa remise réglée sur la fiche) ; l'étiquette scannée ne garde ni photo ni devis ; « PDF » de la feuille d'import couvre aussi Excel.
+- Le prix d'une étiquette : **A**, son choix du 27 décembre 2026 (« Je choisis la A ») : il tape le sien, le prix public reste en note.
+- À lui : l'étiquette scannée ne garde ni photo ni devis ; « PDF » de la feuille d'import couvre aussi Excel.
 - Puis le lot de code : une ligne de prix touchée ouvre sa feuille et garde l'ancien prix barré ; « Choisir » et le retrait de plusieurs prix par `useRetraits` ; la hausse en pourcentage par la feuille du taux du devis (`FeuilleDuTaux`), au centime le plus proche ; « Scanner une étiquette » et « Importer un fichier » sous « Ajouter ce prix ». Une lecture d'étiquette par l'IA, qui ne devine aucun prix hors taxes.
-- Le lot qui l'accompagne (« Retirer » un devis reçu, la phrase qui dit pourquoi aucun prix) est codé sur la branche `claude/blissful-galileo-6y17q0`, avec son document de retour, et attend la batterie.
+- Le lot qui l'accompagne (« Retirer » un devis reçu avec ses prix, la phrase qui dit pourquoi aucun prix) est codé sur la branche `claude/blissful-galileo-6y17q0`, avec son document de retour, et attend la batterie.
 
 ## ⏳ VU PENDANT LE TRI DU 26 DÉCEMBRE 2026 : HORS DE TODO.md JUSQU'ICI, À CORRIGER DANS LEUR PROPRE LOT
 

@@ -35,6 +35,7 @@ import {
   margeQuiVaut,
   phraseDeLaMargePropre,
   prixDAchatEnMots,
+  prixEncoreLa,
   resumeDeLaSociete,
   societesAMontrer,
   type RubriqueAchat,
@@ -68,7 +69,7 @@ export type SocieteVue = {
   email: string | null;
   /** Migration 0189 : tapé, ou lu sur son devis. */
   telephone: string | null;
-  prix: { id: string; nom: string; reference: string | null; unite: string; prixHt: string; prixAvant: string | null; source: string }[];
+  prix: { id: string; nom: string; reference: string | null; unite: string; prixHt: string; prixAvant: string | null; source: string; devisRecuId: string | null }[];
   devis: Recu[];
   /** Les factures reçues, sa planche du 23 octobre 2026 (`appli/fournisseur-factures.html`, B). */
   factures: Recu[];
@@ -869,7 +870,7 @@ function Fiche({
   const enLettres = (p: string) =>
     porteeDeLaPeriode(p) === "jour" ? `le ${titreDeLaPeriode(p).toLowerCase()}` : `en ${titreDeLaPeriode(p).toLowerCase()}`;
 
-  const restants = societe.prix.filter((p) => !retraits.estRetire(p.id));
+  const restants = societe.prix.filter((p) => prixEncoreLa(p, retraits.estRetire, retraitsDevis.estRetire));
   const prix = lignesAMontrer(restants, saisie);
   const facture = partie === "factures";
   const tousRecus = facture ? societe.factures : societe.devis.filter((d) => !retraitsDevis.estRetire(d.id));
@@ -1190,7 +1191,7 @@ function Fiche({
             {lu && (
               <LuSurLeDevis
                 lu={lu}
-                connus={{ prix: societe.prix, rubrique }}
+                connus={{ prix: restants, rubrique }}
                 facture={facture}
                 enCours={enCours}
                 cocher={(i) => setLu({ ...lu, gardees: lu.gardees.map((g, k) => (k === i ? !g : g)) })}

@@ -485,3 +485,68 @@ export function prixDUneLigneDictee(
     ...(p.venteHt === null ? {} : { achatRetenu: achatRetenuEnMots(achat) }),
   };
 }
+
+/**
+ * Le prix barré d'une ligne qui en remplace une autre : l'ancien montant, sauf
+ * s'il n'a pas changé. Posé au remplacement (`remplacerPrixAchat`), recalculé
+ * quand l'ancien part avec son devis (`prixAvantApresRetrait`).
+ */
+export function prixBarre(avant: string, maintenant: string): string | null {
+  return avant === maintenant ? null : avant;
+}
+
+/** Un prix d'achat vu dans la chaîne des remplacements : retiré ou non, ce qu'il a remplacé, et si son devis est retiré. */
+export type MaillonDePrix = { id: string; prixHt: string; retire: boolean; remplaceId: string | null; devisRetire: boolean };
+
+/**
+ * Le premier prix gardé en remontant ce qu'un prix a remplacé, sa remarque du
+ * 27 décembre 2026 (*« les devis supprimés n'enlèvent pas les lignes de prix
+ * ajoutées »*) : les prix dont le devis est retiré se passent, le même devis
+ * compris (deux lignes d'un document pour la même pièce : la seconde remplace
+ * la première). Sans trace du remplacement (fait avant la migration 0262), il
+ * n'y en a pas : deviner l'ancien par son nom ou sa date pourrait rendre le
+ * mauvais.
+ */
+function premierPrixGarde(remplaceId: string | null, maillons: ReadonlyMap<string, MaillonDePrix>): MaillonDePrix | null {
+  const vus = new Set<string>();
+  for (let cible = remplaceId; cible && !vus.has(cible); ) {
+    vus.add(cible);
+    const m = maillons.get(cible);
+    if (!m) return null;
+    if (!m.devisRetire) return m;
+    cible = m.remplaceId;
+  }
+  return null;
+}
+
+/** Le prix qui revient quand un devis part avec ses prix : le premier gardé qu'ils remplaçaient, s'il est retiré. */
+export function prixQuiRevient(remplaceId: string | null, maillons: ReadonlyMap<string, MaillonDePrix>): string | null {
+  const m = premierPrixGarde(remplaceId, maillons);
+  return m && m.retire ? m.id : null;
+}
+
+/**
+ * Le prix barré d'une ligne plus récente quand celle qu'elle remplaçait part
+ * avec son devis : le montant de ce devis ne s'y lit plus, celui d'avant lui
+ * le prend, ou rien.
+ */
+export function prixAvantApresRetrait(
+  p: { prixHt: string; remplaceId: string | null },
+  maillons: ReadonlyMap<string, MaillonDePrix>
+): string | null {
+  const m = premierPrixGarde(p.remplaceId, maillons);
+  return m ? prixBarre(m.prixHt, p.prixHt) : null;
+}
+
+/**
+ * Un prix encore à l'écran : ni retiré lui-même, ni lu sur un devis qu'on
+ * retire. Le devis emporte ses prix (`retirerDevisRecu`) : tant que « Annuler »
+ * est là, ils ne se voient plus, comme lui.
+ */
+export function prixEncoreLa(
+  p: { id: string; devisRecuId: string | null },
+  estRetire: (id: string) => boolean,
+  devisEstRetire: (id: string) => boolean
+): boolean {
+  return !estRetire(p.id) && !(p.devisRecuId !== null && devisEstRetire(p.devisRecuId));
+}

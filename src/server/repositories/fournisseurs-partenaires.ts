@@ -2,7 +2,7 @@ import { and, asc, desc, eq, inArray, isNull } from "drizzle-orm";
 import { withEntreprise } from "../db/with-entreprise";
 import { demandesEnvoyees, devisRecus, margesAchat, prixAchat, societesAchat, type LigneDemandeEnvoyee } from "../db/schema";
 import type { Ctx } from "./context";
-import type { PrixAchatCandidat, RubriqueAchat } from "@/lib/prix-achat";
+import { prixAvantApresRetrait, prixBarre, prixQuiRevient, type MaillonDePrix, type PrixAchatCandidat, type RubriqueAchat } from "@/lib/prix-achat";
 import { jourNumerique } from "@/lib/jour";
 import { achatDeLaFacture, GENRE_QUI_SE_RETIRE } from "@/lib/achat-tva";
 import { entrerLaFactureAuxAchats } from "./achats-tva";
@@ -173,19 +173,59 @@ export async function ajouterDevisRecu(
  * est marquée retirée, comme un prix (`retirerPrixAchat`) ; son fichier reste
  * rangé, comme celui d'un véhicule retiré, parce que la sauvegarde de ses
  * données emporte aussi les lignes retirées et leur fichier
- * (`export-entreprise.ts`). Les prix déjà pris de ce devis restent : leur
- * source le nomme en clair.
+ * (`export-entreprise.ts`).
+ *
+ * **Ses prix partent avec lui**, sa remarque du 27 décembre 2026 (*« les devis
+ * supprimés n'enlèvent pas les lignes de prix ajoutées »*) : un devis déposé
+ * par erreur laissait des prix qui chiffrent ses devis. Ceux qu'il avait
+ * remplacés reviennent (`prixQuiRevient`), dans la même transaction : un
+ * article ne reste pas sans prix parce qu'un document faux est parti. Un prix
+ * qu'un document plus récent a déjà remplacé ne revient pas ; le prix barré de
+ * ce document perd le montant du devis retiré (`prixAvantApresRetrait`).
  *
  * **Une facture ne se retire pas** (`seRetire`, `achat-tva.ts`).
  */
 export async function retirerDevisRecu(ctx: Ctx, id: string): Promise<boolean> {
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
-    const r = await tx
+    const maintenant = new Date();
+    const [devis] = await tx
       .update(devisRecus)
-      .set({ deletedAt: new Date() })
+      .set({ deletedAt: maintenant })
       .where(and(eq(devisRecus.id, id), eq(devisRecus.genre, GENRE_QUI_SE_RETIRE), isNull(devisRecus.deletedAt)))
-      .returning({ id: devisRecus.id });
-    return r.length === 1;
+      .returning({ id: devisRecus.id, societeId: devisRecus.societeId });
+    if (!devis) return false;
+    const poses = await tx
+      .update(prixAchat)
+      .set({ deletedAt: maintenant })
+      .where(and(eq(prixAchat.devisRecuId, devis.id), isNull(prixAchat.deletedAt)))
+      .returning({ remplaceId: prixAchat.remplaceId });
+    // Tous les prix de cette société, retirés compris : la chaîne des
+    // remplacements passe par eux. Le devis qu'on retire s'y lit retiré.
+    const lignes = await tx
+      .select({
+        id: prixAchat.id,
+        prixHt: prixAchat.prixHt,
+        prixAvant: prixAchat.prixAvant,
+        retireLe: prixAchat.deletedAt,
+        remplaceId: prixAchat.remplaceId,
+        devisRecuId: prixAchat.devisRecuId,
+        devisRetireLe: devisRecus.deletedAt,
+      })
+      .from(prixAchat)
+      .leftJoin(devisRecus, eq(devisRecus.id, prixAchat.devisRecuId))
+      .where(eq(prixAchat.societeId, devis.societeId));
+    const maillons = new Map<string, MaillonDePrix>(
+      lignes.map((l) => [l.id, { id: l.id, prixHt: l.prixHt, retire: l.retireLe !== null, remplaceId: l.remplaceId, devisRetire: l.devisRetireLe !== null }])
+    );
+    const rendus = [...new Set(poses.map((p) => prixQuiRevient(p.remplaceId, maillons)).filter((r): r is string => r !== null))];
+    if (rendus.length > 0) await tx.update(prixAchat).set({ deletedAt: null }).where(inArray(prixAchat.id, rendus));
+    const duDevis = new Set(lignes.filter((l) => l.devisRecuId === devis.id).map((l) => l.id));
+    for (const l of lignes) {
+      if (l.retireLe !== null || !l.remplaceId || !duDevis.has(l.remplaceId)) continue;
+      const avant = prixAvantApresRetrait(l, maillons);
+      if (avant !== l.prixAvant) await tx.update(prixAchat).set({ prixAvant: avant }).where(eq(prixAchat.id, l.id));
+    }
+    return true;
   });
 }
 
@@ -264,7 +304,8 @@ export async function remplacerPrixAchat(
         societeId: ancien.societeId,
         createdBy: ctx.utilisateurId,
         ...ligne,
-        prixAvant: ancien.prixHt === ligne.prixHt ? null : ancien.prixHt,
+        prixAvant: prixBarre(ancien.prixHt, ligne.prixHt),
+        remplaceId: ancien.id,
       })
       .returning();
     return p;

@@ -32,7 +32,7 @@ function vue(s: SocieteComplete): SocieteVue {
     marge: s.marge,
     email: s.email,
     telephone: s.telephone,
-    prix: s.prix.map((p) => ({ id: p.id, nom: p.nom, reference: p.reference, unite: p.unite, prixHt: p.prixHt, prixAvant: p.prixAvant, source: p.source })),
+    prix: s.prix.map((p) => ({ id: p.id, nom: p.nom, reference: p.reference, unite: p.unite, prixHt: p.prixHt, prixAvant: p.prixAvant, source: p.source, devisRecuId: p.devisRecuId })),
     devis: s.devis.filter((d) => d.genre === "devis").map(recu),
     factures: s.devis.filter((d) => d.genre === "facture").map(recu),
     demandes: s.demandes.map((d) => ({

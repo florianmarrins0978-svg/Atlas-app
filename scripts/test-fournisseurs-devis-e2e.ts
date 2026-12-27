@@ -318,6 +318,56 @@ async function main() {
     assert.equal(await page.locator('[data-atlas="facture-recue"] [data-atlas="retirer-le-devis"]').count(), 0);
     console.log("  ✓ un devis gardé se retire, « Annuler » le rend, et il ne revient pas");
 
+    // ── 7 ter. Sa remarque du 27 décembre 2026 : « les devis supprimés
+    // n'enlèvent pas les lignes de prix ajoutées ». Le devis révisé a remplacé
+    // l'engrais du complément (18,90 €) et le gazon du premier devis : retiré,
+    // il emporte ses deux prix, et les leurs reviennent.
+    const complement = await idDuRecu(pool, societeId, `Devis complément ${M}`);
+    const reviseLigne = page.locator('[data-atlas="devis-recu"]', { hasText: `Devis révisé ${M}` });
+    // La réponse attendue est celle du retrait de CE devis, son identifiant dans
+    // le corps : changer d'onglet poste aussi.
+    const ecritureRevise = page.waitForResponse(
+      (r) => r.request().method() === "POST" && "next-action" in r.request().headers() && (r.request().postData() ?? "").includes(revise),
+      { timeout: 15_000 }
+    );
+    // Chaque fois que le nombre de ses lignes à l'écran change, l'heure et le
+    // nombre. Mesuré le 27 décembre 2026 avant correction : [[27,0],[6068,2],
+    // [6116,0]], ses deux prix revenus 48 ms entre l'écriture et la page
+    // redemandée (`useRetraits`). En texte : tsx habillerait une fonction d'un
+    // `__name` que la page ne connaît pas.
+    await page.evaluate(`window.__lignesDuRetire = [];
+      new MutationObserver(function () {
+        var n = Array.prototype.filter.call(document.querySelectorAll('[data-atlas="prix-achat"], [data-atlas="devis-recu"]'), function (e) { return (e.textContent || '').indexOf(${JSON.stringify(`Devis révisé ${M}`)}) >= 0; }).length;
+        var j = window.__lignesDuRetire;
+        if (j.length === 0 || j[j.length - 1] !== n) j.push(n);
+      }).observe(document.body, { subtree: true, childList: true, characterData: true });`);
+    await reviseLigne.locator('[data-atlas="retirer-le-devis"]').click();
+    await reviseLigne.waitFor({ state: "detached" });
+    await page.locator('[data-atlas="partie-prix"]').click();
+    const engrais = page.locator('[data-atlas="prix-achat"]', { hasText: `Engrais organique ${M}` });
+    assert.equal(await engrais.count(), 0, "Les prix du devis qu'on retire se voient encore pendant que « Annuler » est là.");
+    assert.ok(resume(await prixActifs(pool, societeId)).includes(`Engrais organique ${M}|sac|19.90|18.90`), "Les prix du devis sont retirés en base avant que le tiroir se ferme.");
+    await ecritureRevise;
+    const apresRetrait = await prixActifs(pool, societeId);
+    assert.deepEqual(resume(apresRetrait), [
+      `Albizia julibrissin 14/16 ${M}|pièce|249.00|235.00`,
+      `Albizia julibrissin 16/18 ${M}|pièce|420.00|`,
+      `Engrais organique ${M}|sac|18.90|`,
+      `Gazon de placage ${M}|m²|1234.56|`,
+      `Sable 0/4 ${M}|m³|45.00|`,
+      `Terreau plantation 50 L ${M}|sac|12.50|`,
+    ], "Le devis retiré devait emporter ses prix et rendre ceux qu'il avait remplacés.");
+    assert.equal(apresRetrait.find((p) => p.nom.startsWith("Engrais"))?.devis_recu_id, complement);
+    assert.equal(apresRetrait.find((p) => p.nom.startsWith("Gazon"))?.devis_recu_id, devis1);
+    await engrais.filter({ hasText: `Devis complément ${M}` }).waitFor({ timeout: 15_000 });
+    assert.match(espaces(await engrais.innerText()), /18,90 €\s+par sac/, "L'engrais du complément n'est pas revenu à l'écran.");
+    assert.equal(await page.locator('[data-atlas="prix-achat"]', { hasText: `Devis révisé ${M}` }).count(), 0, "Un prix du devis retiré se voit encore.");
+    const journal = (await page.evaluate("window.__lignesDuRetire")) as number[];
+    assert.deepEqual(journal.filter((n) => n > 0), [], `Une ligne du devis retiré a reparu entre l'écriture et la page redemandée : ${JSON.stringify(journal)}`);
+    await page.locator('[data-atlas="partie-devis"]').click();
+    await pdf.waitFor();
+    console.log("  ✓ un devis retiré emporte ses prix, et ceux qu'il avait remplacés reviennent");
+
     // ── 8. Un refus d'une partie ne s'affiche pas sous une autre ───────────
     await page.locator('[data-atlas="partie-prix"]').click();
     await page.locator('[data-atlas="ajouter-prix"]').click();

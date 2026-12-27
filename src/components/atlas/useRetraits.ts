@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { ANNULER_PENDANT_MS } from "@/lib/delai-annuler";
 
@@ -116,6 +116,21 @@ export function useRetraits({
    * plus dans le tiroir.
    */
   const [enEcriture, setEnEcriture] = useState<string[]>([]);
+  /**
+   * **Écrit, masqué jusqu'à la page redemandée — 27 décembre 2026.** Un écran
+   * dont la liste vient du serveur ne la retire qu'au retour de la page
+   * redemandée : entre la réponse de l'écriture et ce retour, la ligne
+   * reparaissait. Les deux prix d'un devis fournisseur retiré revenaient
+   * 48 ms sur un serveur local, plus longtemps au téléphone
+   * (`test-fournisseurs-devis-e2e`, étape 7 ter). Elle reste masquée jusqu'à ce
+   * que la page redemandée soit peinte, pas au-delà : la note réenregistrée
+   * (ci-dessus) reparaît avec elle.
+   */
+  const [ecrits, setEcrits] = useState<string[]>([]);
+  const [rafraichit, rafraichir] = useTransition();
+  useEffect(() => {
+    if (!rafraichit) setEcrits((cur) => (cur.length === 0 ? cur : []));
+  }, [rafraichit]);
   const enEcritureRef = useRef<string[]>([]);
   const poserEnEcriture = useCallback((ids: string[]) => {
     enEcritureRef.current = ids;
@@ -144,6 +159,7 @@ export function useRetraits({
             setRefuses((cur) => ({ ...cur, [r.id]: resultat.erreur ?? "Ce retrait a été refusé." }));
           } else {
             auMoinsUn = true;
+            setEcrits((cur) => [...cur, r.id]);
           }
         } catch {
           setRefuses((cur) => ({
@@ -161,9 +177,9 @@ export function useRetraits({
       // `router` traverse le démontage : l'écriture part souvent au moment où
       // il touche un onglet, et c'est l'écran d'ARRIVÉE qu'il faut alors
       // redemander — celui où il regarde.
-      if (auMoinsUn) router.refresh();
+      if (auMoinsUn) rafraichir(() => router.refresh());
     },
-    [router, poserEnEcriture]
+    [router, poserEnEcriture, rafraichir]
   );
 
   /**
@@ -228,8 +244,8 @@ export function useRetraits({
   }, [poserLaPile]);
 
   const estRetire = useCallback(
-    (id: string) => enAttente.some((r) => r.id === id) || enEcriture.includes(id),
-    [enAttente, enEcriture]
+    (id: string) => enAttente.some((r) => r.id === id) || enEcriture.includes(id) || ecrits.includes(id),
+    [enAttente, enEcriture, ecrits]
   );
 
   // Quitter l'écran vaut fermeture du tiroir. Sans cela, un retrait suivi d'un

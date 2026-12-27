@@ -41,6 +41,8 @@ Figée sur la vraie fiche d'un fournisseur d'essai (« Pépinière du Val », ba
 
 ## Ce que je recommande
 
+Son choix, le 27 décembre 2026 : « Je choisis la A ».
+
 - **A**, confiance moyenne : l'étiquette ne porte que le prix public, et sa remise réelle peut changer d'un article ou d'une saison à l'autre ; avec A, aucun prix n'entre sans qu'il l'ait lu. Le scan lui épargne déjà le nom, le pot, la taille et la référence.
 - Ce qui me ferait changer d'avis : si ce fournisseur lui accorde une seule remise sur tout son prix public, B lui épargne aussi la saisie du prix, sans risque.
 
@@ -59,7 +61,7 @@ Figée sur la vraie fiche d'un fournisseur d'essai (« Pépinière du Val », ba
 
 | | Qui |
 |---|---|
-| A ou B pour le prix d'une étiquette | lui |
+| A ou B pour le prix d'une étiquette | **tranché : A**, son choix du 27 décembre 2026 (« Je choisis la A ») |
 | l'étiquette scannée ne garde ni photo ni devis ; « PDF » couvre aussi Excel | lui, en choisissant |
 | la batterie et `main` pour le lot de code (`claude/blissful-galileo-6y17q0`) | son go |
 | la phrase « Codé » suppose que la lecture rend la ligne de l'étiquette sans prix ; si elle n'en rend aucune, l'écran dira « Cause n'y a trouvé aucun article. » | sa prochaine photo, sur son espace |
