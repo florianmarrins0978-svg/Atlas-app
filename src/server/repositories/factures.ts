@@ -95,6 +95,7 @@ import {
 } from "./pieces-sans-tva";
 import { avecCivilite, type CiviliteChoisie, type CiviliteClient } from "../../lib/civilite";
 import { clientChange, clientDuBrouillon } from "../../lib/client-du-brouillon";
+import { categorieDeLaFacture, type CeQueLOnFacture } from "../../lib/cadre-de-facturation";
 import {
   categoriesDeLAvoir,
   categoriesDeLaFacture,
@@ -345,6 +346,8 @@ export type EntreprisePourFacture = Pick<
   | "mentionsLegalesPosition"
   | "regimeTva"
   | "numeroTva"
+  | "ceQueVousFacturez"
+  | "tvaExigibilite"
 >;
 
 export const COLONNES_EMETTEUR = {
@@ -370,6 +373,8 @@ export const COLONNES_EMETTEUR = {
   mentionsLegalesPosition: entreprises.mentionsLegalesPosition,
   regimeTva: entreprises.regimeTva,
   numeroTva: entreprises.numeroTva,
+  ceQueVousFacturez: entreprises.ceQueVousFacturez,
+  tvaExigibilite: entreprises.tvaExigibilite,
 } as const;
 
 export function identiteDeLEmetteur(e: EntreprisePourFacture | undefined) {
@@ -407,6 +412,10 @@ export function identiteDeLEmetteur(e: EntreprisePourFacture | undefined) {
     // Saisi dans Réglages depuis la création du compte, et oublié ici jusqu'au
     // 3 octobre 2026 : aucune facture ne le portait (migration 0117).
     entrepriseNumeroTva: e?.numeroTva ?? null,
+    // Les deux mentions de la loi du 1er septembre 2027 (migration 0262) :
+    // ce qu'il facture, et son option pour les débits.
+    entrepriseCeQueVousFacturez: e?.ceQueVousFacturez ?? null,
+    entrepriseTvaSurLesDebits: e ? e.tvaExigibilite === "debits" : null,
   };
 }
 
@@ -2009,6 +2018,24 @@ export async function majAutoliquidationFacture(
  * Cochée seulement si elle existe : une entreprise déclarée et le client
  * PORTÉ par la facture, particulier (`laCaseExiste`, la règle de l'écran).
  */
+/**
+ * « Cette facture » (son choix A du 27 décembre 2026) : chez qui fait les
+ * deux, ce que la facture porte. Elle se change tant qu'elle est un
+ * brouillon ; l'action a déjà lu la valeur.
+ */
+export async function majCategorieDeLaFacture(
+  ctx: Ctx,
+  factureId: string,
+  categorie: CeQueLOnFacture
+): Promise<{ ok: true; categorie: CeQueLOnFacture } | Refus> {
+  return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
+    const garde = await factureEncoreEnBrouillon(tx, factureId);
+    if (!garde.ok) return garde;
+    await tx.update(factures).set({ categorieOperations: categorie }).where(eq(factures.id, factureId));
+    return { ok: true, categorie };
+  });
+}
+
 export async function majServicesALaPersonneFacture(
   ctx: Ctx,
   factureId: string,
@@ -2108,7 +2135,8 @@ export async function manquesDeLaFactureAEmettre(ctx: Ctx, factureId: string): P
         attestationDecennale: !!e.entrepriseAttestationDecennaleCle,
       },
       { nom: f.clientNom, adresse: f.clientAdresse, adresseChantier: f.adresseChantier },
-      { active: f.autoliquidation, numeroTvaClient: f.clientNumeroTva }
+      { active: f.autoliquidation, numeroTvaClient: f.clientNumeroTva },
+      e.entrepriseCeQueVousFacturez
     );
   });
 }
@@ -2307,6 +2335,7 @@ export type FactureAImprimer = Pick<
   | "entrepriseAssureurDecennale" | "entrepriseAdresseAssureurDecennale" | "entrepriseContratDecennale" | "entrepriseCouvertureDecennale"
   | "entrepriseMediateurNom" | "entrepriseMediateurCoordonnees" | "entrepriseMentionsLegalesPosition"
   | "entrepriseNumeroTva" | "dateTravaux" | "autoliquidation" | "clientNumeroTva" | "clientSiret"
+  | "entrepriseCeQueVousFacturez" | "entrepriseTvaSurLesDebits" | "categorieOperations"
   | "clientNumeroEngagement" | "clientCodeService"
   | "clientNom" | "clientCivilite" | "clientAdresse" | "clientTelephone" | "adresseChantier"
   | "conditionsPaiement" | "devise" | "tauxTva" | "reductionPourcent"
@@ -2334,6 +2363,8 @@ export function donneesFacture(
     dateTravaux: f.dateTravaux,
     autoliquidation: f.autoliquidation,
     numeroDevis: complements.numeroDevis,
+    categorieOperations: categorieDeLaFacture(f.entrepriseCeQueVousFacturez, f.categorieOperations),
+    tvaSurLesDebits: f.entrepriseTvaSurLesDebits === true,
     // Le même papier que le devis (migration 0092).
     mainDoeuvreHt: f.mainDoeuvreHt,
     titre: f.titre,
@@ -2558,6 +2589,9 @@ async function exempleAImprimer(tx: DbOrTx, entrepriseId: string, maintenant: Da
     dateEcheance: null,
     dateTravaux: jour,
     autoliquidation: false,
+    // L'exemple porte le réglage de l'artisan, comme ses factures : rien de
+    // choisi sur une facture qui n'existe pas.
+    categorieOperations: null,
     clientNumeroTva: null,
     clientSiret: null,
     clientNumeroEngagement: null,

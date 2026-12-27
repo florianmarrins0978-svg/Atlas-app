@@ -9,7 +9,8 @@ import { montantLu, rapprocher, type LigneImportee, type TarifExistant } from "@
 import { exigerProprietaire } from "@/server/autorisation";
 import { exigerFonction } from "@/server/garde-action";
 import { verifierLimite, LIMITES } from "@/server/rate-limit";
-import { mettreAJourEntreprise } from "@/server/repositories/entreprises";
+import { mettreAJourEntreprise, reglerCeQueVousFacturez } from "@/server/repositories/entreprises";
+import { estCeQueLOnFacture } from "@/lib/cadre-de-facturation";
 import { reglerExigibilite } from "@/server/repositories/paiements-facture";
 import type { Exigibilite } from "@/lib/exigibilite-tva";
 import {
@@ -361,6 +362,20 @@ export async function mettreAJourPeriodiciteTvaAction(periodiciteTva: "mensuelle
  * choix décide de ce qui part à l'administration pour toute l'entreprise, et il
  * se déclare aux impôts. Un salarié n'a aucune raison d'y toucher.
  */
+/**
+ * « Vous facturez » (sa planche du 27 décembre 2026). Un refus revient en
+ * valeur, avec sa phrase : le message d'une exception levée ici ne lui
+ * arriverait jamais (`HANDOVER.md`, piège 0 ter).
+ */
+export async function reglerCeQueVousFacturezAction(valeur: unknown): Promise<{ ok: true } | { ok: false; raison: string }> {
+  const ctx = await getCurrentCtx();
+  await exigerProprietaire(ctx, "dire ce que vous facturez");
+  if (!estCeQueLOnFacture(valeur)) return { ok: false, raison: "Ce choix ne se lit pas." };
+  await reglerCeQueVousFacturez(ctx, valeur);
+  declarerLEcriture();
+  return { ok: true };
+}
+
 export async function reglerExigibiliteAction(regime: Exigibilite): Promise<void> {
   const ctx = await getCurrentCtx();
   await exigerProprietaire(ctx, "changer le moment où votre TVA devient exigible");

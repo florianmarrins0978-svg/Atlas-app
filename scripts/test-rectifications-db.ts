@@ -381,6 +381,8 @@ async function main() {
   await test("une facture d'acompte faite après l'arrêt : l'arrêté refait garde le devis pour pièce, le dossier suivant la range", async () => {
     const ctx = await atelier("Acompte Apres");
     await entreprisesRepo.mettreAJourEntreprise(ctx, { conditions: { acomptePourcent: "30" } });
+    // Une facture d'acompte porte ce qu'il facture (migration 0262) : sans réponse, elle se refuse.
+    await entreprisesRepo.reglerCeQueVousFacturez(ctx, "prestations");
     const pro = await devisParti(ctx, { nom: "SARL Les Halles", civilite: "entreprise", adresse: "4 place du Marché, 13000 Marseille" });
     const acompte = await acompteNote(ctx, pro.chantierId);
     const ticket = await acheter({ fournisseur: "Jardiland", date: j(-20), ttc: "24", tva: "4", moyen: "carte" });

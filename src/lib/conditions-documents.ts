@@ -2,7 +2,7 @@ import { TEXTE_ORIGINE_CONDITIONS_GENERALES, paragraphesConditionsGenerales } fr
 import { nombreAccorde } from "./accord";
 import { phrasesDuReglage } from "./acomptes-devis";
 import { moyenAccepteLu } from "./modalites-paiement";
-import { PENALITE_PUBLIQUE } from "./mention-de-la-facture";
+import { phraseDuRetard } from "./mention-de-la-facture";
 import type { CategorieClient } from "./civilite";
 
 /**
@@ -261,18 +261,9 @@ export function lignesConditionsDevis(
   // acceptés : . » sur le devis d'un client.
   if (c.moyensPaiement) lignes.push(`Moyens de paiement acceptés : ${c.moyensPaiement}.`);
 
-  if (c.rappelerPenalites) {
-    // Le TEXTE de la facture, rappelé mot pour mot : deux formulations
-    // différentes pour la même pénalité se lisent comme deux pénalités.
-    lignes.push(
-      client === "public"
-        ? `En cas de retard de paiement : ${PENALITE_PUBLIQUE}, et indemnité forfaitaire de 40 € pour frais de recouvrement.`
-        : client === "entreprise"
-        ? "En cas de retard de paiement : pénalités au taux de trois fois le taux d'intérêt légal, " +
-          "et indemnité forfaitaire de 40 € pour frais de recouvrement."
-        : "En cas de retard de paiement : pénalités au taux de trois fois le taux d'intérêt légal."
-    );
-  }
+  // La phrase de la facture, mot pour mot (sa décision du 27 décembre 2026) :
+  // deux formulations de la même pénalité se lisent comme deux pénalités.
+  if (c.rappelerPenalites) lignes.push(phraseDuRetard(client));
 
   // Même règle : allumé sans rien écrire n'ajoute pas une ligne vide au bas du
   // devis.

@@ -9,6 +9,7 @@ import { estProprietaire } from "@/server/autorisation";
 import IdentiteClient from "./IdentiteClient";
 import PeriodiciteTvaReglage from "../PeriodiciteTva";
 import ExigibiliteTva from "../ExigibiliteTva";
+import CeQueVousFacturez from "../CeQueVousFacturez";
 import { libellePeriode, periodeCourante, PERIODICITE_TVA_PAR_DEFAUT } from "@/server/periode-tva";
 import { relevesSousLesDeuxRegimes } from "@/server/repositories/factures";
 import { enEuros } from "@/lib/euros";
@@ -112,6 +113,7 @@ export default async function IdentitePage() {
             : []
         }
         compteFranchise={<CompteurDeLaFranchise compte={franchise.compte} />}
+        ceQueVousFacturez={<CeQueVousFacturez initial={e?.ceQueVousFacturez ?? null} />}
         servicesALaPersonne={{
           declaree: e?.sapDeclaree ?? false,
           numero: e?.sapNumero ?? null,

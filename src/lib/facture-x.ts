@@ -7,6 +7,7 @@ import { uniteAdmise } from "./unite-de-ligne";
 import { adresseEnParties } from "./adresses";
 import { refusDesReglementsAuDelaDuTotal, totalRecu } from "./acomptes-facture";
 import type { NoteDeFacture } from "./mention-de-la-facture";
+import { cadreDeFacturation, type CeQueLOnFacture } from "./cadre-de-facturation";
 
 /**
  * LE FICHIER XML D'UNE FACTURE-X, écrit depuis la facture d'Atlas.
@@ -32,8 +33,8 @@ import type { NoteDeFacture } from "./mention-de-la-facture";
  * PDP. Les notes codées de BR-FR-05 sont tenues (`mentionDeLaFacture`) ;
  * l'adresse électronique de l'acheteur (BT-49) vient de l'annuaire de sa
  * plateforme, lu à l'émission (`adresseDuClientDansLAnnuaire`) ; le cadre de
- * facturation (BT-23) manque encore, et une plateforme refuserait la facture
- * (`docs/facture-electronique-plateforme-comprise.md`). Les règles
+ * facturation (BT-23) vient de ce qu'il facture (`cadreDeFacturation`, ses
+ * choix du 27 décembre 2026). Les règles
  * européennes sont jouées par `scripts/test-facture-x.ts` avec les fichiers
  * officiels, et les françaises avec le paquet de la FNFE.
  */
@@ -81,6 +82,8 @@ export type FacturePourFactureX = {
   clientNumeroEngagement?: string | null;
   /** BT-49 : lue dans l'annuaire à l'émission, quand une plateforme transmet. Jamais saisie. */
   clientAdresseElectronique?: string | null;
+  /** Ce que la facture porte (`categorieDeLaFacture`), d'où le cadre de facturation (BT-23). */
+  categorieOperations?: CeQueLOnFacture | null;
   adresseChantier?: string | null;
   conditionsPaiement?: string | null;
 };
@@ -185,6 +188,10 @@ export function xmlFactureX(f: FacturePourFactureX, notes: readonly NoteDeFactur
   if (!tvaVendeur) return refus("Votre numéro de TVA intracommunautaire manque.");
   const devise = f.devise.trim().toUpperCase();
   if (!/^[A-Z]{3}$/.test(devise)) return refus("La devise de la facture est illisible.");
+  // BT-23 est obligatoire (BR-FR-08) : sans réponse dans Mon entreprise, rien
+  // ne s'invente.
+  if (!f.categorieOperations) return refus("Ce que vous facturez n'est pas dit dans Mon entreprise.");
+  const cadre = cadreDeFacturation(f.categorieOperations);
 
   const totaux = totauxAvecReduction(f.lignes, f.tauxTva, f.reductionPourcent ?? null);
   const memes =
@@ -340,6 +347,7 @@ export function xmlFactureX(f: FacturePourFactureX, notes: readonly NoteDeFactur
     ' xmlns:qdt="urn:un:unece:uncefact:data:standard:QualifiedDataType:100"' +
     ' xmlns:udt="urn:un:unece:uncefact:data:standard:UnqualifiedDataType:100">' +
     "<rsm:ExchangedDocumentContext>" +
+    `<ram:BusinessProcessSpecifiedDocumentContextParameter><ram:ID>${cadre}</ram:ID></ram:BusinessProcessSpecifiedDocumentContextParameter>` +
     `<ram:GuidelineSpecifiedDocumentContextParameter><ram:ID>${PROFIL_EN16931}</ram:ID></ram:GuidelineSpecifiedDocumentContextParameter>` +
     "</rsm:ExchangedDocumentContext>" +
     "<rsm:ExchangedDocument>" +

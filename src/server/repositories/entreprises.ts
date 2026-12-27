@@ -1,5 +1,6 @@
 import { and, eq, gt, sql } from "drizzle-orm";
 import type { AttestationLue } from "@/lib/attestation-lue";
+import type { CeQueLOnFacture } from "@/lib/cadre-de-facturation";
 import { db, type DbOrTx } from "../db/client";
 import { LectureSeuleError, withEntreprise } from "../db/with-entreprise";
 import { demanderAuRegistre, type VerdictDuRegistre } from "../registre-entreprises";
@@ -728,5 +729,19 @@ export const poserLeCompteDuPatron = (ctx: Ctx, cle: CleCompta, compte: Paramete
 export async function rendreLesNumerosProposes(ctx: Ctx): Promise<void> {
   await withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
     await tx.update(entreprises).set({ numerosComptes: {}, intitulesComptes: {} }).where(eq(entreprises.id, ctx.entrepriseId));
+  });
+}
+
+/**
+ * « Vous facturez » (migration 0262, `src/lib/cadre-de-facturation.ts`) : sa
+ * réponse, écrite telle quelle. L'action a déjà lu la valeur : une réponse
+ * hors des trois n'arrive pas ici.
+ */
+export async function reglerCeQueVousFacturez(ctx: Ctx, valeur: CeQueLOnFacture): Promise<void> {
+  await withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
+    await tx
+      .update(entreprises)
+      .set({ ceQueVousFacturez: valeur, updatedAt: new Date() })
+      .where(eq(entreprises.id, ctx.entrepriseId));
   });
 }

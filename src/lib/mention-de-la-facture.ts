@@ -15,8 +15,9 @@ import type { CategorieClient } from "./civilite";
  * exemplaire acquitté se refait plus tard sur ce texte, et il doit dire ce que
  * disait l'original. Les deux formes se composent des mêmes morceaux : un taux
  * qui change ne change qu'à un endroit. Le rappel du devis
- * (`lignesConditionsDevis`) a encore sa propre rédaction pour une entreprise et
- * un particulier ; il ne prend ici que le taux public (`TODO.md`).
+ * (`lignesConditionsDevis`) prend la phrase du retard d'ici, mot pour mot : sa
+ * décision du 27 décembre 2026 sur la planche « Les mots du devis » (*« La
+ * planche rappel des pénalité me vas »*).
  */
 
 /** Les sujets de note de la liste UNTDID 4451 que BR-FR-05 exige. */
@@ -34,9 +35,29 @@ const PENALITE_COMMERCIALE = "une pénalité au taux de trois fois le taux d'int
  * vaut pas pour lui. Il vient de sources concordantes, pas du texte de
  * l'article R2192-31 lu ici : à faire confirmer (`ARCHITECTURE.md`).
  */
-export const PENALITE_PUBLIQUE = "intérêts moratoires au taux de la BCE majoré de 8 points";
+const PENALITE_PUBLIQUE = "intérêts moratoires au taux de la BCE majoré de 8 points";
+const penaliteDe = (acheteur: CategorieClient) => (acheteur === "public" ? PENALITE_PUBLIQUE : PENALITE_COMMERCIALE);
 const INDEMNITE = "indemnité forfaitaire pour frais de recouvrement de 40 €";
 const ESCOMPTE = "Pas d'escompte pour paiement anticipé.";
+/**
+ * L'option pour la TVA sur les débits, mention de chaque facture de qui l'a
+ * prise (CGI, ann. II, art. 242 nonies A, I-11° bis), mot pour mot.
+ */
+export const MENTION_DEBITS = "Option pour le paiement de la taxe d'après les débits.";
+
+/**
+ * La phrase du retard, celle de la facture et du rappel du devis : les 40 € à
+ * un professionnel seulement, le taux de la commande publique pour un acheteur
+ * public.
+ */
+export function phraseDuRetard(acheteur: CategorieClient): string {
+  const penalite = penaliteDe(acheteur);
+  return acheteur === "public"
+    ? `${SI_RETARD}, ${penalite}, et ${INDEMNITE}.`
+    : acheteur === "entreprise"
+    ? `${SI_RETARD}, ${penalite}, ainsi qu'une ${INDEMNITE}.`
+    : `${SI_RETARD}, ${penalite}.`;
+}
 
 export function mentionDeLaFacture(p: {
   /**
@@ -48,15 +69,15 @@ export function mentionDeLaFacture(p: {
   franchise: boolean;
   /** `AAAA-MM-JJ` : la phrase de la franchise change au 1er janvier 2027. */
   dateEmission: string;
+  /**
+   * L'option pour les débits, figée sur la facture à son émission. Elle ne
+   * s'imprime que sur une facture qui porte de la TVA : en franchise ou en
+   * autoliquidation, l'artisan n'en reverse aucune.
+   */
+  tvaSurLesDebits: boolean;
 }): MentionDeLaFacture {
-  const penalite = p.acheteur === "public" ? PENALITE_PUBLIQUE : PENALITE_COMMERCIALE;
-  const retard =
-    p.acheteur === "public"
-      ? `${SI_RETARD}, ${penalite}, et ${INDEMNITE}.`
-      : p.acheteur === "entreprise"
-      ? `${SI_RETARD}, ${penalite}, ainsi qu'une ${INDEMNITE}.`
-      : `${SI_RETARD}, ${penalite}.`;
-  const notes: NoteDeFacture[] = [{ code: "PMD", texte: `${SI_RETARD}, ${penalite}.` }];
+  const retard = phraseDuRetard(p.acheteur);
+  const notes: NoteDeFacture[] = [{ code: "PMD", texte: `${SI_RETARD}, ${penaliteDe(p.acheteur)}.` }];
   if (p.acheteur !== "particulier") notes.push({ code: "PMT", texte: `${SI_RETARD}, une ${INDEMNITE} est due.` });
   notes.push({ code: "AAB", texte: ESCOMPTE });
 
@@ -65,5 +86,7 @@ export function mentionDeLaFacture(p: {
   // porterait deux mentions qui se contredisent.
   const tva = p.autoliquidation ? MENTION_AUTOLIQUIDATION : p.franchise ? mentionFranchise(p.dateEmission) : null;
   if (tva) notes.push({ code: null, texte: tva });
-  return { phrase: [retard, ESCOMPTE, tva].filter(Boolean).join(" "), notes };
+  const debits = p.tvaSurLesDebits && !tva ? MENTION_DEBITS : null;
+  if (debits) notes.push({ code: null, texte: debits });
+  return { phrase: [retard, ESCOMPTE, tva, debits].filter(Boolean).join(" "), notes };
 }

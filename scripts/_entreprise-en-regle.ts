@@ -69,4 +69,7 @@ export async function mettreEnRegle(ctx: { utilisateurId: string; entrepriseId: 
   await withEntreprise(ctx.utilisateurId, ctx.entrepriseId, (tx) =>
     tx.update(entreprises).set({ siretAConfirmer: false }).where(eq(entreprises.id, ctx.entrepriseId))
   );
+  // « Vous facturez » (migration 0262) : sans réponse, la facture attend
+  // (son choix B du 27 décembre 2026).
+  await entreprisesRepo.reglerCeQueVousFacturez(ctx, "prestations");
 }

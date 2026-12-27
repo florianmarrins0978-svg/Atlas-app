@@ -48,6 +48,8 @@ async function main() {
 
 async function derouler(ctx: Ctx, marque: number) {
   await entreprisesRepo.mettreAJourEntreprise(ctx, { conditions: { acomptePourcent: "30" } });
+  // Une facture d'acompte porte ce qu'il facture (migration 0262) : sans réponse, elle se refuse.
+  await entreprisesRepo.reglerCeQueVousFacturez(ctx, "prestations");
   const client = `SARL Comptoir ${marque}`;
   const pro = await devisParti(ctx, { nom: client, civilite: "entreprise", adresse: "3 quai des Docks, 44000 Nantes" });
   const faite = await faireLaFactureDAcompte(ctx, await acompteNote(ctx, pro.chantierId));

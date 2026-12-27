@@ -19,6 +19,7 @@ import type { PartFigee, TvaDeLAcompte } from "../../lib/exigibilite-tva";
 import type { EtatEcrit, PiecesDuDossier, ReglagesDuDossier } from "../../lib/rectifications";
 import { NATURES_ABSENCE } from "../../lib/nature-absence";
 import { CANAUX } from "../../lib/canal-client";
+import { CE_QUE_L_ON_FACTURE } from "../../lib/cadre-de-facturation";
 
 import {
   pgTable,
@@ -436,6 +437,13 @@ export const entreprises = pgTable("entreprises", {
   tvaExigibilite: text("tva_exigibilite", { enum: ["encaissements", "debits"] })
     .notNull()
     .default("encaissements"),
+  /**
+   * CE QUE L'ARTISAN FACTURE (migration 0262) : des prestations, des ventes de
+   * biens, ou les deux (`src/lib/cadre-de-facturation.ts`). NUL : pas encore
+   * dit, et sa première facture le lui demande (son choix B du 27 décembre
+   * 2026 : rien de coché d'office).
+   */
+  ceQueVousFacturez: text("ce_que_vous_facturez", { enum: CE_QUE_L_ON_FACTURE }),
   /**
    * FERMER SON COMPTE (migration 0174, question 33 de `docs/QUESTIONS.md`).
    * Demandée le jour où il appuie ; effective à la fin de ce qui est payé ;
@@ -2805,6 +2813,15 @@ export const factures = pgTable(
      * ne s'imprime de plus sur elles.
      */
     entrepriseNumeroTva: text("entreprise_numero_tva"),
+    /**
+     * Ce que l'artisan facture et son option pour les débits, **au jour de
+     * l'émission** (migration 0262), figés comme le régime de TVA : la mention
+     * de la catégorie (CGI, ann. II, art. 242 nonies A, I-8° bis) et celle des
+     * débits (11° bis) disent ce qui était vrai le jour où la pièce est partie.
+     * NULS sur les factures d'avant : rien ne s'imprime de plus sur elles.
+     */
+    entrepriseCeQueVousFacturez: text("entreprise_ce_que_vous_facturez", { enum: CE_QUE_L_ON_FACTURE }),
+    entrepriseTvaSurLesDebits: boolean("entreprise_tva_sur_les_debits"),
     entrepriseEmail: text("entreprise_email"),
     entrepriseTelephone: text("entreprise_telephone"),
     entrepriseIban: text("entreprise_iban"),
@@ -2900,6 +2917,13 @@ export const factures = pgTable(
      * `trg_facture_immuable` la fige avec le reste.
      */
     servicesALaPersonne: boolean("services_a_la_personne").notNull().default(false),
+    /**
+     * Chez qui fait les deux, ce que CETTE facture porte (migration 0262, son
+     * choix A du 27 décembre 2026 : « Prestations » d'office). Elle se change
+     * tant que la facture est un brouillon ; `categorieDeLaFacture` la lit avec
+     * le réglage figé. NUL : rien touché.
+     */
+    categorieOperations: text("categorie_operations", { enum: CE_QUE_L_ON_FACTURE }),
     /** Le numéro de TVA du donneur d'ordre, imprimé sous son nom (242 nonies A, I-4°). */
     clientNumeroTva: text("client_numero_tva"),
     tauxAvantAutoliquidation: jsonb("taux_avant_autoliquidation").$type<{

@@ -38,6 +38,7 @@ import {
   majDateTravauxFactureAction,
   majAutoliquidationFactureAction,
   majServicesALaPersonneFactureAction,
+  majCategorieDeLaFactureAction,
   majTvaClientFactureAction,
   majReferencesChorusFactureAction,
 } from "./actions";
@@ -51,6 +52,8 @@ import { ArretDuPlafond } from "@/components/atlas/FranchiseDeTva";
 import type { ArretDuPlafond as Arret } from "@/lib/franchise-plafond";
 import type { Manque } from "@/lib/mentions-manquantes";
 import { estUneEntreprise, estUnClientPublic, type CiviliteClient } from "@/lib/civilite";
+import type { CeQueLOnFacture } from "@/lib/cadre-de-facturation";
+import ChoixEnMots from "@/components/atlas/reglages/ChoixEnMots";
 import { peutPreparerLaPiece } from "@/lib/preparation-devis";
 import { echeanceMaxJours, lignesChorus, referenceChorusLue } from "@/lib/facture-publique";
 import { jourIso } from "@/lib/jour";
@@ -92,6 +95,12 @@ export type FacturePourEcran = {
    */
   servicesALaPersonne: boolean;
   servicesALaPersonnePossible: boolean;
+  /**
+   * « Cette facture » (son choix A du 27 décembre 2026) : ce qu'elle porte,
+   * chez qui fait les deux et tant qu'elle est un brouillon. `null` : la
+   * carte ne paraît pas (`categorieDeLaFacture`, lue au serveur).
+   */
+  cetteFacture: CeQueLOnFacture | null;
   clientNumeroTva: string | null;
   /** Recopié du devis : l'avis sur la clé du n° TVA le compare au SIREN. */
   clientSiret: string | null;
@@ -367,6 +376,28 @@ export default function FactureClient({
       }
     } finally {
       setSapEnCours(false);
+    }
+  }
+
+  // Comme la case des services à la personne : le doigt d'abord, la valeur du
+  // serveur reprise si elle change, la précédente rendue sur un refus.
+  const categorieDuServeur = initialFacture?.cetteFacture ?? null;
+  const [categorieLue, setCategorieLue] = useState(categorieDuServeur);
+  const [categorie, setCategorie] = useState(categorieDuServeur);
+  if (categorieLue !== categorieDuServeur) {
+    setCategorieLue(categorieDuServeur);
+    setCategorie(categorieDuServeur);
+  }
+  const [refusCategorie, setRefusCategorie] = useState<string | null>(null);
+  async function choisirCategorie(v: CeQueLOnFacture) {
+    if (!initialFacture || v === categorie) return;
+    const avant = categorie;
+    setCategorie(v);
+    setRefusCategorie(null);
+    const r = await majCategorieDeLaFactureAction(initialFacture.id, v);
+    if (!r.succes) {
+      setCategorie(avant);
+      setRefusCategorie(r.erreur);
     }
   }
 
@@ -1074,6 +1105,33 @@ export default function FactureClient({
                 repere="ajouter-travaux-supplementaires"
               />
             </div>
+          )}
+        </section>
+      )}
+
+      {/* ── CETTE FACTURE — son choix A du 27 décembre 2026 ─────────────────
+          Une carte sous les lignes, chez qui fait les deux : ce qu'elle porte
+          s'imprime dans ses références et part dans sa Factur-X. Rien sur une
+          facture partie : le papier le dit. */}
+      {!emise && categorie !== null && (
+        <section className="rounded-[6px] p-[18px]" style={{ backgroundColor: colors.card }} data-atlas="cette-facture">
+          <p className="mb-2 text-[14px] font-semibold" style={{ color: colors.inkSoft }}>
+            Cette facture
+          </p>
+          <ChoixEnMots
+            libelle="Ce que cette facture porte"
+            options={[
+              { valeur: "prestations", libelle: "Prestations", dataAtlas: "cette-facture-prestations" },
+              { valeur: "biens", libelle: "Vente", dataAtlas: "cette-facture-biens" },
+              { valeur: "les_deux", libelle: "Les deux", dataAtlas: "cette-facture-les-deux" },
+            ]}
+            valeur={categorie}
+            onChoix={(v) => void choisirCategorie(v)}
+          />
+          {refusCategorie && (
+            <p role="alert" className="mt-2 text-[13.5px] font-semibold leading-[1.4]" style={{ color: colors.carteRougeTexte }}>
+              {refusCategorie}
+            </p>
           )}
         </section>
       )}

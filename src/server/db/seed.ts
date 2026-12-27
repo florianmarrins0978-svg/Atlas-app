@@ -361,6 +361,9 @@ async function main() {
         attestationDecennaleMime: "application/pdf",
         contratDecennale: "0000000",
         couvertureDecennale: "France métropolitaine",
+        // « Vous facturez » (migration 0262) : sans réponse, la première
+        // facture attend (son choix B du 27 décembre 2026).
+        ceQueVousFacturez: "prestations",
       })
       .returning();
 

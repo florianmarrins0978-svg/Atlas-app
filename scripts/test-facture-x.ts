@@ -23,7 +23,7 @@
    ======================================================================= */
 import assert from "node:assert/strict";
 import { exigerLesOutils } from "./_outil-requis";
-import { ENCORE_REFUSE, controler, joints, outilsDuJuge, regleDe, verifierPdfA } from "./_juger-facture-x";
+import { controler, joints, outilsDuJuge, regleDe, verifierPdfA } from "./_juger-facture-x";
 import {
   xmlFactureX,
   codeUnite,
@@ -50,18 +50,19 @@ async function ok(nom: string, fn: () => void | Promise<void>) {
   console.log(`  ✓ ${nom}`);
 }
 
-const MENTION = mentionDeLaFacture({ acheteur: "entreprise", autoliquidation: false, franchise: false, dateEmission: "2026-11-04" }).notes;
+const MENTION = mentionDeLaFacture({ acheteur: "entreprise", autoliquidation: false, franchise: false, dateEmission: "2026-11-04", tvaSurLesDebits: false }).notes;
 /**
  * Les notes qu'une entreprise reçoit pour CETTE facture : la sous-traitance et
  * la franchise y ajoutent leur mention de TVA, une note sans code que les
  * contrôleurs doivent voir aussi (revue du 26 décembre 2026).
  */
-const notesDe = (f: FacturePourFactureX) =>
+const notesDe = (f: FacturePourFactureX, tvaSurLesDebits = false) =>
   mentionDeLaFacture({
     acheteur: "entreprise",
     autoliquidation: Boolean(f.autoliquidation),
     franchise: !f.autoliquidation && sousFranchise(f.regimeTva ?? null, f.tauxTva),
     dateEmission: f.dateEmission,
+    tvaSurLesDebits,
   }).notes;
 
 /** Une facture dont les totaux sortent de la règle commune, comme `donneesFacture`. */
@@ -87,6 +88,8 @@ function facture(partiel: Partial<FacturePourFactureX> & Pick<FacturePourFacture
     // Ce que l'annuaire de sa plateforme rend pour ce SIRET, à l'émission.
     clientAdresseElectronique: "987654321_98765432100014",
     adresseChantier: "Résidence Les Tilleuls 2 rue Lafaurie 33000 Bordeaux",
+    // Son réglage « Vous facturez » (`categorieDeLaFacture`), d'où BT-23.
+    categorieOperations: "prestations",
     ...partiel,
   };
   const t = totauxAvecReduction(base.lignes, base.tauxTva, base.reductionPourcent ?? null);
@@ -136,6 +139,22 @@ const CAS: Record<string, FacturePourFactureX> = {
     numeroDevis: null,
     lignes: [{ libelle: "Débroussaillage", quantite: "1", prixUnitaire: "-50", montant: "-50.00" }, { libelle: "Élagage", quantite: "1", prixUnitaire: "400", montant: "400.00" }],
   }),
+  // Les deux autres réponses de « Vous facturez » : B1 et M1 passent les règles françaises comme S1.
+  // L'option pour les débits ajoute sa note, sans code : les règles françaises n'en refusent pas.
+  "sur-les-debits": facture({
+    lignes: [{ libelle: "Taille de haie de thuyas", quantite: "42", prixUnitaire: "8.50", montant: "357.00", unite: "ml" }],
+  }),
+  "vente-de-biens": facture({
+    categorieOperations: "biens",
+    lignes: [{ libelle: "Olivier en pot de 50 litres", quantite: "2", prixUnitaire: "189", montant: "378.00", unite: "u" }],
+  }),
+  "les-deux": facture({
+    categorieOperations: "les_deux",
+    lignes: [
+      { libelle: "Olivier en pot de 50 litres", quantite: "1", prixUnitaire: "189", montant: "189.00", unite: "u" },
+      { libelle: "Plantation", quantite: "1", prixUnitaire: "90", montant: "90.00", unite: "forfait" },
+    ],
+  }),
 };
 
 async function principal(): Promise<void> {
@@ -181,6 +200,7 @@ await ok("chaque donnée qui manque donne sa phrase, et aucun XML", () => {
   assert.match(refus(facture({ lignes: l, dateEcheance: null })), /échéance/);
   assert.match(refus(facture({ tauxTva: "0.00", lignes: [{ ...l[0], tauxTva: "0.00" }] })), /sans motif/);
   assert.match(refus(facture({ lignes: l, reglements: [{ montant: "5000.00" }] })), /dépassent/);
+  assert.match(refus(facture({ lignes: l, categorieOperations: null })), /Ce que vous facturez/);
   assert.match(
     refus(facture({ autoliquidation: true, tauxTva: "0.00", clientSiret: null, clientNumeroTva: null, lignes: l })),
     /sous-traitance/
@@ -206,7 +226,7 @@ await ok("la phrase imprimée reste celle d'avant, au caractère près", () => {
   // Une facture émise est archivée, mais son exemplaire acquitté se refait sur
   // ce texte : il doit dire ce que disait l'original (26 décembre 2026).
   const phrase = (acheteur: "entreprise" | "public" | "particulier", autoliquidation = false, franchise = false) =>
-    mentionDeLaFacture({ acheteur, autoliquidation, franchise, dateEmission: "2026-11-04" }).phrase;
+    mentionDeLaFacture({ acheteur, autoliquidation, franchise, dateEmission: "2026-11-04", tvaSurLesDebits: false }).phrase;
   assert.equal(
     phrase("entreprise"),
     "En cas de retard de paiement, une pénalité au taux de trois fois le taux d'intérêt légal est exigible, " +
@@ -226,6 +246,30 @@ await ok("la phrase imprimée reste celle d'avant, au caractère près", () => {
   assert.match(phrase("particulier", false, true), /anticipé\. TVA non applicable, art\. 293 B du CGI\.$/);
 });
 
+await ok("le cadre de facturation dit ce qu'il facture : S1, B1, M1 (BT-23)", () => {
+  const cadre = (c: "prestations" | "biens" | "les_deux") => {
+    const r = xmlFactureX({ ...CAS["un-taux"], categorieOperations: c }, MENTION);
+    assert.ok(r.ok, (r as { raison?: string }).raison);
+    const m = (r as { xml: string }).xml.match(/<ram:BusinessProcessSpecifiedDocumentContextParameter><ram:ID>([^<]+)<\/ram:ID>/);
+    return m?.[1] ?? null;
+  };
+  assert.equal(cadre("prestations"), "S1");
+  assert.equal(cadre("biens"), "B1");
+  assert.equal(cadre("les_deux"), "M1");
+});
+
+await ok("l'option pour les débits s'écrit au papier et en note, seulement quand la TVA est facturée", () => {
+  const m = (tvaSurLesDebits: boolean, autoliquidation = false, franchise = false) =>
+    mentionDeLaFacture({ acheteur: "entreprise", autoliquidation, franchise, dateEmission: "2026-11-04", tvaSurLesDebits });
+  const debits = "Option pour le paiement de la taxe d'après les débits.";
+  assert.ok(m(true).phrase.endsWith(` ${debits}`), m(true).phrase);
+  assert.ok(m(true).notes.some((n) => n.texte === debits && n.code === null));
+  assert.ok(!m(false).phrase.includes(debits));
+  // Sans TVA facturée, l'option n'a rien à dire.
+  assert.ok(!m(true, true).phrase.includes(debits));
+  assert.ok(!m(true, false, true).phrase.includes(debits));
+});
+
 await ok("pénalités, 40 € et escompte partent chacun dans sa note codée (BR-FR-05)", () => {
   const r = xmlFactureX(CAS["un-taux"], MENTION);
   assert.ok(r.ok);
@@ -238,14 +282,14 @@ await ok("pénalités, 40 € et escompte partent chacun dans sa note codée (BR
   }
   assert.match(xml, /<ram:Content>En cas de retard de paiement, une indemnité forfaitaire pour frais de recouvrement de 40 € est due\.<\/ram:Content><ram:SubjectCode>PMT<\/ram:SubjectCode>/);
   // Un particulier ne doit pas les 40 € : la note n'existe pas pour lui.
-  const particulier = mentionDeLaFacture({ acheteur: "particulier", autoliquidation: false, franchise: false, dateEmission: "2026-11-04" });
+  const particulier = mentionDeLaFacture({ acheteur: "particulier", autoliquidation: false, franchise: false, dateEmission: "2026-11-04", tvaSurLesDebits: false });
   assert.deepEqual(particulier.notes.map((n) => n.code), ["PMD", "AAB"]);
 });
 
 console.log("\nLes contrôleurs officiels");
 const fichiers: Record<string, string> = {};
 for (const [nom, f] of Object.entries(CAS)) {
-  const r = xmlFactureX(f, notesDe(f));
+  const r = xmlFactureX(f, notesDe(f, nom === "sur-les-debits"));
   assert.ok(r.ok, `${nom} : ${(r as { raison?: string }).raison}`);
   fichiers[`${nom}.xml`] = (r as { xml: string }).xml;
 }
@@ -279,14 +323,23 @@ francais["temoin-note-unique.xml"] = fichiers["un-taux.xml"].replace(
 const sansAdresse = xmlFactureX({ ...CAS["un-taux"], clientAdresseElectronique: null }, notesDe(CAS["un-taux"]));
 assert.ok(sansAdresse.ok);
 francais["temoin-sans-adresse.xml"] = sansAdresse.xml;
+// Le témoin : la même facture sans son cadre de facturation.
+francais["temoin-sans-cadre.xml"] = fichiers["un-taux.xml"].replace(
+  /<ram:BusinessProcessSpecifiedDocumentContextParameter>.*?<\/ram:BusinessProcessSpecifiedDocumentContextParameter>/,
+  ""
+);
+assert.notEqual(francais["temoin-sans-cadre.xml"], fichiers["un-taux.xml"], "le témoin sans cadre n'a rien retiré");
 const fautesFrancaises = controler(francais, outils.xsltFrancais);
 
 for (const nom of Object.keys(CAS)) {
-  await ok(`${nom} : les règles françaises ne refusent que ce qui attend sa décision`, () => {
+  await ok(`${nom} : les règles françaises ne refusent rien`, () => {
     const siennes = [...new Set((fautesFrancaises.get(`${nom}.xml`) ?? []).map(regleDe))].sort();
-    assert.deepEqual(siennes, ENCORE_REFUSE, (fautesFrancaises.get(`${nom}.xml`) ?? []).join(" | "));
+    assert.deepEqual(siennes, [], (fautesFrancaises.get(`${nom}.xml`) ?? []).join(" | "));
   });
 }
+await ok("la note des débits part dans le XML qui passe ces règles", () => {
+  assert.match(fichiers["sur-les-debits.xml"], /<ram:IncludedNote><ram:Content>Option pour le paiement de la taxe d'après les débits\.<\/ram:Content><\/ram:IncludedNote>/);
+});
 await ok("l'adresse de l'annuaire part dans BT-49, sous le schéma 0225", () => {
   assert.match(
     fichiers["un-taux.xml"],
@@ -296,6 +349,10 @@ await ok("l'adresse de l'annuaire part dans BT-49, sous le schéma 0225", () => 
 await ok("le témoin sans adresse de l'annuaire est refusé sur BR-FR-12", () => {
   const siennes = (fautesFrancaises.get("temoin-sans-adresse.xml") ?? []).map(regleDe);
   assert.ok(siennes.includes("BR-FR-12_BT-49"), `attendu BR-FR-12_BT-49, reçu : ${siennes.join(" | ") || "rien"}`);
+});
+await ok("le témoin sans cadre de facturation est refusé sur BR-FR-08", () => {
+  const siennes = (fautesFrancaises.get("temoin-sans-cadre.xml") ?? []).map(regleDe);
+  assert.ok(siennes.includes("BR-FR-08_BT-23"), `attendu BR-FR-08_BT-23, reçu : ${siennes.join(" | ") || "rien"}`);
 });
 await ok("le témoin à la note unique est refusé sur BR-FR-05, pour les trois codes", () => {
   const siennes = (fautesFrancaises.get("temoin-note-unique.xml") ?? []).map(regleDe);

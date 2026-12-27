@@ -157,6 +157,8 @@ async function main() {
     );
     const ctx: Ctx = { utilisateurId, entrepriseId: entreprise.id };
     await entreprisesRepo.mettreAJourEntreprise(ctx, { conditions: { acomptePourcent: "30" } });
+    // Une facture d'acompte porte ce qu'il facture (migration 0262) : sans réponse, elle se refuse.
+    await entreprisesRepo.reglerCeQueVousFacturez(ctx, "prestations");
     return ctx;
   };
 

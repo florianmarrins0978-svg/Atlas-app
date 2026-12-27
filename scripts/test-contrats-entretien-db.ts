@@ -20,6 +20,7 @@ import { terminerChantier, listerChantiersTermines, getFacturePourChantier } fro
 import { ouvrirPassage, nommerClient, cocherLigne, figerPassage } from "../src/server/repositories/passages-entretien";
 import type { ContratSaisi } from "../src/lib/contrats-entretien";
 import { SIGNATURE_ESSAI } from "./_signature-essai";
+import { mettreEnRegle } from "./_entreprise-en-regle";
 import { texteDuPdf } from "./_lecteur-pdf-protege";
 
 // Les contrats d'entretien, sous `atlas_app` : c'est ce rôle qui prouve la RLS.
@@ -260,7 +261,7 @@ async function main() {
   await cas("l'automatisme : le compte rendu du jour fait partir la facture du passage, une fois", async () => {
     // Une fiche d'entretien s'ouvre sur son modèle : l'entreprise neuve le porte
     // d'office depuis le 29 septembre 2026 (`creerEntreprise`).
-    const client = await creerClient(a.ctx, { nom: "Durand", civilite: "mr", telephone: "06 00 00 00 01" });
+    const client = await creerClient(a.ctx, { nom: "Durand", civilite: "mr", telephone: "06 00 00 00 01", adresse: "3 rue des Saules, 44000 Nantes" });
     const r = await enregistrerContrat(a.ctx, {
       id: null,
       clientId: client.id,
@@ -286,6 +287,13 @@ async function main() {
     const fige = await figerPassage(a.ctx, fiche.id);
     assert.ok(fige.ok, fige.ok ? "" : fige.phrase);
 
+    // Une mention obligatoire absente arrête la pièce, comme à l'écran : le
+    // compte rendu part, la facture attend dans Terminés.
+    const incomplete = await factureDuPassageAvecSonCompteRendu(a.ctx, fiche.id, "sms");
+    assert.equal(incomplete?.ok, false, "la facture est partie sans ses mentions obligatoires");
+    assert.equal((await getFacturePourChantier(a.ctx, passage.id))?.facture.statut, "brouillon");
+
+    await mettreEnRegle(a.ctx);
     const auto1 = await factureDuPassageAvecSonCompteRendu(a.ctx, fiche.id, "sms");
     assert.ok(auto1?.ok, auto1 && !auto1.ok ? auto1.phrase : "rien n'est parti");
     const auto2 = await factureDuPassageAvecSonCompteRendu(a.ctx, fiche.id, "sms");

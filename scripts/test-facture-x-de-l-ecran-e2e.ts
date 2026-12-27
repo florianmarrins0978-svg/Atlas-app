@@ -7,7 +7,7 @@ import { pool } from "../src/server/db/client";
 import { factureNeuve } from "./_facture-neuve-e2e";
 import { ADRESSE } from "./_adresse";
 import { exigerLesOutils } from "./_outil-requis";
-import { ENCORE_REFUSE, SANS_PLATEFORME, controler, joints, outilsDuJuge, regleDe, verifierPdfA } from "./_juger-facture-x";
+import { SANS_PLATEFORME, controler, joints, outilsDuJuge, regleDe, verifierPdfA } from "./_juger-facture-x";
 import { serre, texteDuPdf } from "./_simulation-du-dossier";
 
 /**
@@ -30,8 +30,8 @@ import { serre, texteDuPdf } from "./_simulation-du-dossier";
  *   4. « Envoyer en PDF » : la facture s'arrête et son PDF descend, celui-là
  *      même que Cause archive (son empreinte en base) ;
  *   5. ce PDF est jugé : il porte une Factur-X ; veraPDF le dit PDF/A-3b ; les
- *      règles EN 16931 ne refusent rien ; les règles françaises ne refusent que
- *      `ENCORE_REFUSE` et, la pièce partant sans plateforme, `SANS_PLATEFORME` ; le pied imprime la mention d'une entreprise, mot pour
+ *      règles EN 16931 ne refusent rien ; les règles françaises ne refusent que,
+ *      la pièce partant sans plateforme, `SANS_PLATEFORME` ; le pied imprime la mention d'une entreprise, mot pour
  *      mot ; le XML porte pénalités, 40 € et escompte, chacun sous son code.
  *
  * L'adresse du siège est rendue à la fin, même sur un échec : d'autres suites
@@ -167,11 +167,16 @@ async function main() {
       assert.deepEqual(fautes.get("piece.xml") ?? [], []);
     });
 
-    const attendues = [...ENCORE_REFUSE, ...SANS_PLATEFORME].sort();
+    const attendues = [...SANS_PLATEFORME].sort();
     await cas(`les règles françaises ne refusent que ${attendues.join(" et ")}, sans plateforme reliée`, async () => {
       assert.ok(xml, "pas de XML à juger");
       const fautes = controler({ "piece.xml": xml }, outilsDuJuge().xsltFrancais).get("piece.xml") ?? [];
       assert.deepEqual([...new Set(fautes.map(regleDe))].sort(), attendues, fautes.join(" | "));
+    });
+
+    await cas("le cadre de facturation dit « Des prestations », la réponse du compte de démonstration (BT-23)", async () => {
+      assert.ok(xml, "pas de XML à juger");
+      assert.match(xml, /<ram:BusinessProcessSpecifiedDocumentContextParameter><ram:ID>S1<\/ram:ID><\/ram:BusinessProcessSpecifiedDocumentContextParameter>/);
     });
 
     await cas("pénalités, 40 € et escompte partent chacun sous son code", async () => {

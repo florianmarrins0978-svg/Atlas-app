@@ -197,7 +197,7 @@ async function main() {
     const nue = await contexte("nue", false);
     const { facture } = await factureDuChantier(nue);
     const cles = (await manquesDeLaFactureAEmettre(nue, facture.id)).map((m) => m.cle);
-    assert.deepEqual(cles, ["adresse", "siret", "forme", "tva"]);
+    assert.deepEqual(cles, ["adresse", "siret", "forme", "tva", "ce-que-vous-facturez"]);
   });
 
   await test("l'adresse complétée sur la fiche du client lève le refus du brouillon", async () => {

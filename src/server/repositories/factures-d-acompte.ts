@@ -13,6 +13,7 @@ import type { Ctx } from "./context";
 import type { CanalClient } from "@/lib/canal-client";
 import type { CiviliteClient } from "@/lib/civilite";
 import { jourIso } from "@/lib/jour";
+import { categorieDeLaFacture } from "@/lib/cadre-de-facturation";
 import { enCentimes, type FactureDAcompteDuDossier } from "@/lib/dossier-du-comptable";
 import { estUnIdentifiant } from "@/lib/identifiant";
 import { nomAvecForme } from "@/lib/formes-juridiques";
@@ -81,11 +82,13 @@ export async function faireLaFactureDAcompte(ctx: Ctx, paiementId: string, maint
     const [travaux] = p.factureId
       ? await tx.select({ statut: factures.statut, numero: factures.numeroCommercial }).from(factures).where(eq(factures.id, p.factureId)).limit(1)
       : [];
+    const emetteur = await emetteurDuJour(tx, ctx.entrepriseId);
     const refus = refusDeLaFactureDAcompte({
       client: { nom: client?.nom ?? null, civilite: client?.civilite ?? null, adresse: client?.adresse ?? null },
       tva: p.tvaDeLAcompte,
       deja: deja?.numero ?? null,
       travauxPartis: travaux?.statut === "emise" ? travaux.numero : null,
+      ceQueVousFacturez: emetteur.entrepriseCeQueVousFacturez,
     });
     if (refus || !p.tvaDeLAcompte || !client) return { ok: false as const, raison: refus ?? "Cet acompte est introuvable." };
 
@@ -96,7 +99,6 @@ export async function faireLaFactureDAcompte(ctx: Ctx, paiementId: string, maint
     const totaux = totauxDeLaFactureDAcompte(tva.parts);
     const numero = await attribuerNumero(tx, ctx.entrepriseId, "facture", maintenant);
     const date = jourIso(maintenant);
-    const emetteur = await emetteurDuJour(tx, ctx.entrepriseId);
     // Une facture d'acompte est une facture : elle porte l'allure de la
     // facture (0253), pas celle du devis.
     const { allure, logo, places, autresLogos, imageDuFond } = await allureDesDocuments(tx, ctx.entrepriseId, "facture");
@@ -104,6 +106,11 @@ export async function faireLaFactureDAcompte(ctx: Ctx, paiementId: string, maint
       {
         ...emetteur,
         regimeTva: emetteur.entrepriseRegimeTva,
+        // Né une fois et jamais refait : le réglage du jour EST celui de la
+        // pièce. Chez qui fait les deux, rien ne se choisit sur un acompte : la
+        // catégorie d'office (`categorieDeLaFacture`).
+        categorieOperations: categorieDeLaFacture(emetteur.entrepriseCeQueVousFacturez, null),
+        tvaSurLesDebits: emetteur.entrepriseTvaSurLesDebits === true,
         numeroCommercial: numero,
         dateEmission: date,
         numeroDevis: tva.devis,

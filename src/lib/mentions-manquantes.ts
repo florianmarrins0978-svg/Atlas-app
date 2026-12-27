@@ -45,6 +45,7 @@ import { formeADuCapital } from "./formes-juridiques";
 import { enMinuscule } from "./capitale";
 import { CROCHET_DECENNALE, conditionsGeneralesRemplies } from "./conditions-generales";
 import { remarquesSurLAttestation, type AttestationLue } from "./attestation-lue";
+import type { CeQueLOnFacture } from "./cadre-de-facturation";
 
 /**
  * Où il complète : l'écran de son entreprise, la fiche du client, ou la pièce
@@ -206,12 +207,20 @@ export function rappelsDeLaFacture(e: EmetteurAVerifier, jour: string): Manque[]
 export function manquesDeLaFacture(
   e: EmetteurAVerifier,
   client: ClientAVerifier,
-  autoliquidation: { active: boolean; numeroTvaClient: string | null | undefined }
+  autoliquidation: { active: boolean; numeroTvaClient: string | null | undefined },
+  /**
+   * Son réglage « Vous facturez » (`cadre-de-facturation.ts`). Sans réponse, la
+   * facture attend, comme une adresse manquante : son choix B du 27 décembre
+   * 2026, rien de coché d'office.
+   */
+  ceQueVousFacturez: CeQueLOnFacture | null
 ): Manque[] {
   const m = manquesDeLEmetteur(e);
   if (e.regimeTva !== "franchise" && vide(e.numeroTva)) {
     m.push({ cle: "tva", libelle: "Votre numéro de TVA intracommunautaire", ou: "entreprise" });
   }
+  // Après le numéro de TVA, dans l'ordre de Mon entreprise.
+  if (ceQueVousFacturez === null) m.push({ cle: "ce-que-vous-facturez", libelle: "Ce que vous facturez", ou: "entreprise" });
   const duClient = manquesDuClient(client, true);
   if (autoliquidation.active && vide(autoliquidation.numeroTvaClient)) {
     duClient.push({

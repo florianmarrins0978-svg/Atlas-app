@@ -2,6 +2,23 @@
 
 Trié le 26 décembre 2026 (`docs/lot-tri-du-todo.md`) : 410 entrées en sont sorties, 363 réglées et 47 vieux essais sans trace retirés sur son « Oui » (ses phrases qui n'étaient écrites nulle part ailleurs sont recopiées dans ce document) ; 208 autres, que le tri croit réglées mais qui portent un reste possible, sont restées, marquées « [tri du 26 décembre 2026 : réglé, sauf un reste à relire] ». Elles se relisent telles qu'elles étaient par `git show 553f026:TODO.md`, et un renvoi « `TODO.md` §… » d'un document plus ancien y trouve sa cible.
 
+## ⏳ CE QUE VOUS FACTUREZ (27 décembre 2026) : CODÉ SUR LA BRANCHE, CE QUI RESTE
+
+`docs/lot-ce-que-vous-facturez.md`. Codé : le réglage « Vous facturez », la
+question « Cette facture », la ligne « Opérations », l'option pour les débits
+imprimée, BT-23 dans la Factur-X, le rappel des pénalités du devis aligné.
+Reste :
+
+| | |
+|---|---|
+| **le SIRET du client exigé** | sa planche est choisie (*« Le papier et client je choisis proposé »*) ; attendent ses deux réponses : une entreprise à l'étranger, A ou B (`appli/soignee/entreprise-a-l-etranger.html`), et la date, dès aujourd'hui ou le 1er septembre 2027. Une entreprise étrangère ne passe par aucune plateforme (e-reporting, BOFiP BOI-TVA-DECLA-20-30-50-10 § 50) : sans le repère, elle serait refusée faute de SIRET |
+| la règle des manques chez chaque appelant d'`emettreFacture` | pansement assumé (`src/server/repositories/contrats-entretien.ts`, la facture du passage) : l'écran, l'envoi à l'Urssaf et le passage d'entretien demandent chacun `manquesDeLaFactureAEmettre`. La racine : l'émission refuse elle-même, et les suites qui émettent sur une entreprise incomplète passent par `mettreEnRegle` (`grep -n "emettreFacture(" scripts/*.ts \| cut -d: -f1 \| sort -u \| wc -l` : 67 suites à relire) |
+| la facture d'acompte chez qui fait « les deux » | elle prend « Prestations » d'office, sans question : rien ne se choisit sur un acompte aujourd'hui. À lui, si un acompte de vente de biens se présente |
+| l'avoir | son papier ne porte pas la ligne « Opérations » : la pièce qu'il corrige la porte. Mention exigée sur l'avoir lui-même : pas lu, confiance moyenne. Un changement du papier de l'avoir : planche d'abord |
+| l'option pour les débits sur une vente de biens | elle s'imprime dès que l'option est prise et que la facture porte de la TVA ; l'option ne vaut que pour les services. À relire dans le texte avant le 1er septembre 2027 |
+| BT-8 (le moment où la TVA est due) | non écrit dans la Factur-X ; les règles de la FNFE ne le demandent pas (`scripts/test-facture-x.ts`, cas « sur les débits »). À relire avec une vraie plateforme |
+| les rangées à cocher | 5 copies du dessin de `ChoixEnRangees` restent (`docs/doublons-et-rustines.md`) |
+
 ## ⏳ VU PENDANT LE TRI DU 26 DÉCEMBRE 2026 : HORS DE TODO.md JUSQU'ICI, À CORRIGER DANS LEUR PROPRE LOT
 
 `docs/lot-tri-du-todo.md`, « Vu en passant ».
@@ -4470,14 +4487,14 @@ pour un particulier et une mairie. **Rien n'est codé.** Reste, dans l'ordre :
    - **la Factur-X échoue sur 5 règles françaises** (26 décembre 2026,
      `docs/facture-electronique-plateforme-comprise.md`, « La Factur-X de
      Cause devant les règles françaises ») : ~~trois notes codées à couper~~
-     **faites le 26 décembre** (`docs/lot-notes-codees-factur-x.md`) ; restent
-     le cadre de facturation BT-23 (sa décision : *« Le choix, c'est seulement
-     des prestations ou des ventes de biens. Ou les deux »*, un réglage de
-     Mon entreprise, planche d'abord ; chez qui répond « les deux », chaque
-     facture dit la sienne, travaux par défaut) ; ~~l'adresse de l'acheteur
+     **faites le 26 décembre** (`docs/lot-notes-codees-factur-x.md`) ;
+     ~~le cadre de facturation BT-23~~ **codé le 27 décembre**
+     (`docs/lot-ce-que-vous-facturez.md` : le réglage « Vous facturez », sans
+     réponse d'office, la facture l'attend ; « Cette facture » chez qui fait
+     les deux, « Prestations » par défaut) ; ~~l'adresse de l'acheteur
      BT-49~~ **codée le 26 décembre** (sa décision A : lue dans l'annuaire de
      la plateforme reliée depuis le SIRET, sans case ; éprouvée contre la
-     fausse plateforme). Sans BT-23, la plateforme refuse la facture. **Pas
+     fausse plateforme). **Pas
      éprouvée contre un vrai annuaire** : aucune plateforme n'est offerte
      tant que la liaison Super PDP par bouton OAuth n'est pas faite (planche
      d'abord, plus haut). Ce lot-là jouera, sur son bac à sable, ce que
@@ -4486,8 +4503,8 @@ pour un particulier et une mairie. **Rien n'est codé.** Reste, dans l'ordre :
      « ne répond pas »). Les règles françaises de la
      FNFE sont jouées par `scripts/test-facture-x.ts` et, sur la facture
      émise depuis l'écran, par `scripts/test-facture-x-de-l-ecran-e2e.ts`
-     depuis le 26 décembre : leur liste `ENCORE_REFUSE`
-     (`scripts/_juger-facture-x.ts`) se vide à mesure. **Sa question du
+     depuis le 26 décembre : elles ne refusent plus rien depuis le
+     27 décembre (la liste `ENCORE_REFUSE` est supprimée). **Sa question du
      26 décembre (« seulement ces trois choix ? ») a sa réponse lue** : la loi
      (242 nonies A, I, 8° bis de l'annexe II du CGI) et la norme (BR-FR-08)
      n'en connaissent que trois ; une facture sans fourniture porte S
@@ -4496,13 +4513,18 @@ pour un particulier et une mairie. **Rien n'est codé.** Reste, dans l'ordre :
    - **les autres mentions neuves du même article, absentes de Cause**
      (relues le 26 décembre 2026 ; à émettre au 1er septembre 2027,
      `docs/check-up-legal-documents.md`) : le SIREN du client sur une facture
-     d'entreprise (1°), qui ne l'arrête pas aujourd'hui ; *« Option pour le
-     paiement de la taxe d'après les débits »* (11° bis), jamais imprimée
-     alors que l'option est un réglage (`ExigibiliteTva.tsx`) ; l'adresse de
+     d'entreprise (1°), qui ne l'arrête pas aujourd'hui (sa planche est
+     choisie ; restent ses deux réponses, plus haut) ; ~~*« Option pour le
+     paiement de la taxe d'après les débits »* (11° bis), jamais imprimée~~
+     **imprimée depuis le 27 décembre** quand la facture porte de la TVA
+     (`MENTION_DEBITS`) ; l'adresse de
      livraison (7° bis), que le lieu des travaux couvre sans doute, à
      confirmer. Avec le lot du cadre de facturation : même article, même
      planche ;
-   - **le rappel des pénalités sur le devis n'a pas les mots de la facture**
+   - ~~**le rappel des pénalités sur le devis n'a pas les mots de la facture**~~
+     **aligné le 27 décembre** sur sa planche (*« La planche rappel des
+     pénalité me vas »*) : le devis dit la phrase de la facture
+     (`phraseDuRetard`), sans les 40 € pour un particulier. L'entrée d'origine :
      pour une entreprise et un particulier (« pénalités au taux de… » contre
      « une pénalité au taux de… est exigible », `lignesConditionsDevis`) :
      le commentaire disait « mot pour mot ». Seul le taux d'une mairie est

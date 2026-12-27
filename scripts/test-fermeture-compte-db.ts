@@ -379,6 +379,8 @@ async function main() {
   await devisRepo.envoyerDevis(efface, d6.id);
   const note6 = await noterAcompteDuChantier(efface, ch6.id, { date: jourIso(new Date()), montant: "300.00", moyen: "cheque" });
   assert.ok(note6.ok, "le montage n'a pas noté l'acompte du client professionnel");
+  // Une facture d'acompte porte ce qu'il facture (migration 0262) : sans réponse, elle se refuse.
+  await entreprisesRepo.reglerCeQueVousFacturez(efface, "prestations");
   const faite = await faireLaFactureDAcompte(efface, note6.acomptes.notes[0]!.id);
   assert.ok(faite.ok, `le montage n'a pas fait la facture d'acompte : ${faite.ok ? "" : faite.raison}`);
   assert.ok((await preparerLienFactureDAcompte(efface, faite.factureDAcompte.id, "sms")).ok);

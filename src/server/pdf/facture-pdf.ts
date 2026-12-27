@@ -1,6 +1,7 @@
 import { sousFranchise } from "@/lib/franchise-tva";
 import { mentionDeLaFacture, type MentionDeLaFacture } from "@/lib/mention-de-la-facture";
 import { categorieDuClient } from "@/lib/civilite";
+import { MOTS_DES_OPERATIONS, type CeQueLOnFacture } from "@/lib/cadre-de-facturation";
 import {
   composerDocument,
   type DonneesDocument,
@@ -73,6 +74,14 @@ export type FacturePdfData = DonneesDocument & {
   dateTravaux?: string | null;
   /** Sous-traitance du bâtiment, sans TVA (`src/lib/autoliquidation.ts`). */
   autoliquidation?: boolean;
+  /**
+   * Ce que la facture porte (`categorieDeLaFacture`), imprimé dans ses
+   * références (sa planche du 27 décembre 2026). Nul sur une facture d'avant
+   * la migration 0262 : rien ne s'imprime.
+   */
+  categorieOperations?: CeQueLOnFacture | null;
+  /** L'option pour les débits, figée à l'émission (migration 0262). */
+  tvaSurLesDebits?: boolean;
 };
 
 export function mentionLegaleFacture(data: FacturePdfData): MentionDeLaFacture {
@@ -81,7 +90,13 @@ export function mentionLegaleFacture(data: FacturePdfData): MentionDeLaFacture {
     autoliquidation: Boolean(data.autoliquidation),
     franchise: enFranchise(data),
     dateEmission: data.dateEmission,
+    tvaSurLesDebits: data.tvaSurLesDebits === true,
   });
+}
+
+/** « Opérations », la dernière des références de la facture : la catégorie, en toutes lettres. */
+function referenceDesOperations(data: FacturePdfData): [string, string][] {
+  return data.categorieOperations ? [["Opérations", MOTS_DES_OPERATIONS[data.categorieOperations]]] : [];
 }
 
 /**
@@ -180,6 +195,7 @@ export async function composerFacturePdf(
   if (data.dateEcheance) references.push(["Échéance", jourNumerique(data.dateEcheance)]);
   if (data.dateTravaux) references.push(["Travaux réalisés", jourNumerique(data.dateTravaux)]);
   if (data.numeroDevis) references.push(["Devis", data.numeroDevis]);
+  references.push(...referenceDesOperations(data));
 
   return composerDocument(data, {
     allure: options.allure ?? null,
@@ -229,6 +245,7 @@ export async function composerFactureDAcomptePdf(
 ): Promise<{ pdf: Uint8Array; trace: TraceDocument }> {
   const references: [string, string][] = [["Date", jourNumerique(data.dateEmission)]];
   if (data.numeroDevis) references.push(["Devis", data.numeroDevis]);
+  references.push(...referenceDesOperations(data));
   return composerDocument(data, {
     allure: options.allure ?? null,
     logo: options.logo ?? null,

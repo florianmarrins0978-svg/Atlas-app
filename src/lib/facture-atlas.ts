@@ -106,6 +106,10 @@ export function donneesFactureAtlas(p: {
       // Payée à l'émission : Stripe a encaissé avant que la facture naisse.
       dateEcheance: p.dateEmission,
       regimeTva: "assujettie",
+      // Un abonnement à un logiciel est une prestation de services : la
+      // mention de la catégorie (CGI, ann. II, art. 242 nonies A, I-8° bis)
+      // et le cadre de facturation (BT-23) le disent.
+      categorieOperations: "prestations",
       entrepriseNom: vendeur.nom!.trim(),
       entrepriseAdresse: vendeur.adresse,
       entrepriseSiret: vendeur.siret,

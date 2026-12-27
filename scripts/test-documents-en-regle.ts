@@ -82,7 +82,7 @@ cas("le médiateur se rappelle au devis sans le bloquer, jamais à la facture (7
   assert.deepEqual(manquesDuDevis(sansMediateur, CLIENT, ""), [], "le médiateur ne bloque plus le devis");
   assert.deepEqual(rappelsDuDevis(sansMediateur, "", JOUR).map((x) => x.cle), ["mediateur"]);
   assert.deepEqual(rappelsDuDevis(sansMediateur, "", JOUR, true), [], "la sous-traitance n'en a pas besoin");
-  assert.deepEqual(manquesDeLaFacture(sansMediateur, CLIENT, SANS), []);
+  assert.deepEqual(manquesDeLaFacture(sansMediateur, CLIENT, SANS, "prestations"), []);
   assert.deepEqual(rappelsDeLaFacture(sansMediateur, JOUR), []);
 });
 
@@ -101,24 +101,24 @@ cas("un devis dicté sans adresse de client part quand même", () => {
 console.log("— Ce qui manque à la facture —");
 
 cas("sans adresse de client NI de chantier, la facture ne part pas", () => {
-  const m = manquesDeLaFacture(EN_REGLE, { nom: "Bernard", adresse: "", adresseChantier: null }, SANS);
+  const m = manquesDeLaFacture(EN_REGLE, { nom: "Bernard", adresse: "", adresseChantier: null }, SANS, "prestations");
   assert.deepEqual(m.map((x) => [x.cle, x.ou]), [["client-adresse", "client"]]);
 });
 
 cas("l'adresse du chantier tient lieu de celle du client", () => {
-  assert.deepEqual(manquesDeLaFacture(EN_REGLE, { nom: "Bernard", adresse: null, adresseChantier: "Rezé" }, SANS), []);
+  assert.deepEqual(manquesDeLaFacture(EN_REGLE, { nom: "Bernard", adresse: null, adresseChantier: "Rezé" }, SANS, "prestations"), []);
 });
 
 cas("un assujetti sans numéro de TVA ne facture pas ; en franchise, il n'en a pas besoin", () => {
-  assert.deepEqual(manquesDeLaFacture({ ...EN_REGLE, numeroTva: null }, CLIENT, SANS).map((x) => x.cle), ["tva"]);
-  assert.deepEqual(manquesDeLaFacture({ ...EN_REGLE, numeroTva: null, regimeTva: "franchise" }, CLIENT, SANS), []);
+  assert.deepEqual(manquesDeLaFacture({ ...EN_REGLE, numeroTva: null }, CLIENT, SANS, "prestations").map((x) => x.cle), ["tva"]);
+  assert.deepEqual(manquesDeLaFacture({ ...EN_REGLE, numeroTva: null, regimeTva: "franchise" }, CLIENT, SANS, "prestations"), []);
 });
 
 cas("en sous-traitance, le numéro du donneur d'ordre se saisit sur la pièce", () => {
-  const m = manquesDeLaFacture(EN_REGLE, CLIENT, { active: true, numeroTvaClient: "" });
+  const m = manquesDeLaFacture(EN_REGLE, CLIENT, { active: true, numeroTvaClient: "" }, "prestations");
   assert.deepEqual(m.map((x) => [x.cle, x.ou]), [["tva-client", "piece"]]);
   assert.match(m[0]!.libelle, /Bernard/);
-  assert.deepEqual(manquesDeLaFacture(EN_REGLE, CLIENT, { active: true, numeroTvaClient: "FR00123456789" }), []);
+  assert.deepEqual(manquesDeLaFacture(EN_REGLE, CLIENT, { active: true, numeroTvaClient: "FR00123456789" }, "prestations"), []);
 });
 
 cas("la phrase du refus garde « SIRET » en capitales", () => {
@@ -287,7 +287,7 @@ cas("le devis d'un particulier exige le téléphone et le courriel ; en sous-tra
   const sans = { ...EN_REGLE, telephone: " ", email: null };
   assert.deepEqual(manquesDuDevis(sans, CLIENT, "").map((x) => x.cle), ["telephone", "email"]);
   assert.deepEqual(manquesDuDevis(sans, CLIENT, "", true), []);
-  assert.deepEqual(manquesDeLaFacture(sans, CLIENT, SANS), [], "R111-1 vise l'information avant le contrat, pas la facture");
+  assert.deepEqual(manquesDeLaFacture(sans, CLIENT, SANS, "prestations"), [], "R111-1 vise l'information avant le contrat, pas la facture");
 });
 
 cas("les 40 € ne se réclament qu'à un client professionnel", () => {
@@ -339,7 +339,7 @@ cas("un assureur nommé rappelle son adresse et l'attestation, sans bloquer le d
   assert.deepEqual(rappelsDuDevis(assure, "", JOUR, true).map((x) => x.cle), attendu.map((x) => x[0]), "la sous-traitance aussi : 22-2 vise tout devis");
   // Sa règle du 7 octobre 2026 : un rappel, jamais un refus.
   assert.deepEqual(manquesDuDevis(assure, CLIENT, ""), []);
-  assert.deepEqual(manquesDeLaFacture(assure, CLIENT, SANS), []);
+  assert.deepEqual(manquesDeLaFacture(assure, CLIENT, SANS, "prestations"), []);
   const complet = { ...assure, adresseAssureurDecennale: "1 rue de l'Exemple", attestationDecennale: true };
   assert.deepEqual(rappelsDuDevis(complet, "", JOUR), []);
   assert.deepEqual(rappelsDeLaFacture(complet, JOUR), []);

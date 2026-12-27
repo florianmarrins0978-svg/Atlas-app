@@ -116,7 +116,7 @@ sans identifiant ; les fichiers de règles qu'il cite sont ceux de la FNFE).
 | BR-FR-05, code PMD | la note des pénalités de retard | la phrase, fondue dans une seule mention (`mentionLegaleFacture`) | **corrigé le 26 décembre** : trois notes codées, la phrase imprimée inchangée (`src/lib/mention-de-la-facture.ts`, `docs/lot-notes-codees-factur-x.md`) |
 | BR-FR-05, code PMT | la note des 40 € de frais de recouvrement | la même phrase | **corrigé le 26 décembre** |
 | BR-FR-05, code AAB | la note de l'escompte | la même phrase | **corrigé le 26 décembre** |
-| BR-FR-08, BT-23 | le cadre de facturation : sa lettre dit la catégorie (B biens, S services, M les deux), son chiffre la situation de la facture (table lue le 26 décembre, section suivante) | rien : aucune trace de la catégorie de l'opération dans `src/` | **tranché le 26 décembre** : *« Le choix, c'est seulement des prestations ou des ventes de biens. Ou les deux »*, la loi dit les mêmes trois ; planche d'abord. Répondu le même jour : une facture sans fourniture porte S, des fournitures posées aussi ; chez qui répond « les deux », chaque facture le dit (section « Le cadre de facturation, lu dans la norme ») |
+| BR-FR-08, BT-23 | le cadre de facturation : sa lettre dit la catégorie (B biens, S services, M les deux), son chiffre la situation de la facture (table lue le 26 décembre, section suivante) | rien : aucune trace de la catégorie de l'opération dans `src/` | **codé le 27 décembre** (ses choix sur la planche : le réglage « Vous facturez » de Mon entreprise, sans réponse d'office, la facture l'attend ; « Cette facture » chez qui fait les deux ; `src/lib/cadre-de-facturation.ts`, `docs/lot-ce-que-vous-facturez.md`). **Tranché le 26 décembre** : *« Le choix, c'est seulement des prestations ou des ventes de biens. Ou les deux »*, la loi dit les mêmes trois ; planche d'abord. Répondu le même jour : une facture sans fourniture porte S, des fournitures posées aussi ; chez qui répond « les deux », chaque facture le dit (section « Le cadre de facturation, lu dans la norme ») |
 | BR-FR-12, BT-49 | l'adresse électronique de l'acheteur | le SIRET du client, d'où se tire le SIREN | **tranché le 26 décembre** (*« Décision 2 ok pour la A »*), **codé le même jour** : à l'émission, Cause lit l'annuaire de sa plateforme par le SIREN du client et prend l'adresse telle que l'annuaire la rend, celle de l'établissement facturé, sinon celle de l'entreprise (`src/lib/annuaire-facture.ts`, `adresseDuClientPourLaPlateforme`). Sans SIRET, ou sans ligne active, la facture reste en brouillon avec la phrase. **Pas éprouvé contre son vrai annuaire** : Super PDP n'entre au catalogue qu'avec sa liaison par bouton OAuth ; au bac à sable, l'adresse de Tricatel n'est pas un SIREN (`315143296_…`), ce que la règle prend tel quel |
 
 Conséquence : une plateforme qui applique ces règles refuserait toute facture
@@ -157,8 +157,11 @@ pour émettre (ordonnance 2021-1190, décret 2022-1299) : 1° le numéro SIREN *
 client**, à côté du sien ; 7° bis l'adresse de livraison des biens si elle
 diffère de celle du client ; 11° bis, s'il a opté pour la TVA sur les débits,
 la mention *« Option pour le paiement de la taxe d'après les débits »*. Cause
-connaît l'option (`src/app/reglages/ExigibiliteTva.tsx`) mais ne l'imprime pas,
-et n'arrête pas une facture d'entreprise sans SIREN du client. Elle imprime le
+connaît l'option (`src/app/reglages/ExigibiliteTva.tsx`) ; elle l'imprime depuis
+le 27 décembre, quand la facture porte de la TVA (`MENTION_DEBITS`). Elle
+n'arrête pas encore une facture d'entreprise sans SIREN du client : sa date
+(aujourd'hui ou le 1er septembre 2027) et le cas d'une entreprise à l'étranger
+attendent sa réponse. Elle imprime le
 lieu des travaux : pour des plantes livrées sur le chantier, c'est l'adresse de
 livraison, à confirmer quand le lot se fera.
 
