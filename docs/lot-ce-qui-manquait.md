@@ -11,8 +11,8 @@
 | ce qu'il a lu, dit même sans cadre | **fait** | une partie dont la lecture n'a pas rendu le cadre, ou toutes quand son téléphone n'a pas peint sa page, se nomment dans « Repris » (« votre tableau (2 totaux) ») : `partiesDites`, `src/lib/tableau-en-cases.ts` ; `scripts/test-allure-photo-db.ts` |
 | ses coordonnées au bas de chaque page du devis en cases | **fait** jusqu'à 545 caractères d'identité ; **ouvert** au delà | `poserLeBasDePage`, `porteSesCoordonnees`, `src/server/pdf/document-commun.ts` ; `scripts/test-tableau-en-cases-pdf.ts` ; en base, sur le vrai devis, un artisan et une société : `scripts/test-tableau-en-cases-db.ts` ; au delà de 545 caractères (une adresse de 370 lettres), une quatrième ligne à 5 points monte dans la place des textes posés : `TODO.md` |
 | la consigne `tableau` jouée sur un vrai modèle | **pas vérifiable ICI** : OpenAI répond 429 (crédit épuisé) | `scripts/eprouver-tableau-de-la-photo.mts` vérifie aussi les cadres ; à jouer sur son espace |
-| taper une référence à la main sur une ligne | **pas fait dans ce lot** : une planche d'abord (`CLAUDE.md` §3 bis), en lot à part | `TODO.md` |
-| la facture en cases | **pas fait dans ce lot** : une planche d'abord, en lot à part | `TODO.md` |
+| taper une référence à la main sur une ligne | **pas codé** : la planche d'abord (`CLAUDE.md` §3 bis), faite après ce lot, attend son choix | `appli/soignee/sa-reference-sur-la-ligne.html`, `docs/lot-planches-reference-et-facture.md` (sur `main`) |
+| la facture en cases | **pas codé** : la planche, faite après ce lot, attend son choix | `appli/soignee/la-facture-en-cases.html` (sur `main`) |
 
 ## Ce que la correction a supprimé
 
@@ -186,7 +186,7 @@ Ce que la session a trouvé en jouant ce lot, hors revue : `placer-mon-logo` se 
 
 - **La batterie et `main`** : niveau 3, `npm run verifier:avant-livraison` sur son « oui », avec les lots 1 et 2.
 - **Sur son espace** : `npx tsx scripts/eprouver-tableau-de-la-photo.mts`, la consigne `tableau` et ses cadres par un vrai modèle (ici, OpenAI répond 429).
-- **Les deux planches**, la référence tapée sur une ligne et la facture en cases : en lots à part, puis son choix.
+- **À lui, les deux planches** : la référence tapée sur une ligne (A, une case Réf. ; B, sous la ligne) et la facture en cases (A, le tableau du devis ; B, le sien). Avec la seconde, le mot « pareils » de « L'allure de mes devis » (`TODO.md`).
 - **À lui** : remonter le choix de la forme juste sous sa page lue, comme la planche, ou le laisser à sa place d'aujourd'hui (une place d'écran : son choix).
 - **Ses coordonnées au delà de 545 caractères** : une quatrième ligne monte dans la place des textes posés ; le remède touche « Placer » et le PDF (`TODO.md`).
 - **La réserve du numéro de page dans chacune des polices** : pas vérifié.
