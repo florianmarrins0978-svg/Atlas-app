@@ -212,7 +212,7 @@
 </tr>
 <tr>
 <td>« Total à payer » encore écrit en dur</td>
-<td><code>grep -rn '"Total à payer"' src --include=<em>.ts --include=</em>.tsx</code></td>
+<td><code>grep -rn '"Total à payer"' src --include=*.ts --include=*.tsx</code></td>
 <td>9 lignes : 7 sur 6 écrans, <code>lignes-du-papier.ts</code>, <code>fiches-mode-emploi/devis.ts</code></td>
 </tr>
 </tbody></table></div>
@@ -285,7 +285,7 @@
 <tr>
 <td>la mémoire du dépôt (<code>sed -n 33440,33448p ARCHITECTURE.md</code>, <code>sed -n 1729,1737p HANDOVER.md</code>, <code>git grep -n surligner -- ARCHITECTURE.md HANDOVER.md</code>)</td>
 <td><code>ARCHITECTURE.md</code> §416 et <code>HANDOVER.md</code> décrivent l'ancienne règle ; la visionneuse n'y dit pas <code>surligner</code></td>
-<td>vrai, lu dans <code>ARCHITECTURE.md:33442</code> (« la ligne du relevé se RÉPARTIT »), <code>ARCHITECTURE.md:28719</code> (<code>adresseDeLaVisionneuse(fichier, titre)</code>) et <code>HANDOVER.md:1734</code> (<code>releveTvaCollecteeParTaux</code>) : §416 et la ligne de la visionneuse repris, §771 neuf, la table de <code>HANDOVER.md</code> reprise</td>
+<td>vrai, lu dans <code>ARCHITECTURE.md:33442</code> (« la ligne du relevé se RÉPARTIT »), <code>ARCHITECTURE.md:28719</code> (<code>adresseDeLaVisionneuse(fichier, titre)</code>) et <code>HANDOVER.md:1734</code> (<code>releveTvaCollecteeParTaux</code>) : §416 et la ligne de la visionneuse repris, §772 neuf, la table de <code>HANDOVER.md</code> reprise</td>
 </tr>
 <tr>
 <td>la page du document (<code>ls docs | grep tva-collectee</code>)</td>
@@ -341,13 +341,14 @@
 <h2 id="les-contrôles-avec-leurs-chiffres">Les contrôles, avec leurs chiffres</h2>
 <ul>
 <li><code>npx tsc --noEmit</code> : 0 erreur.</li>
-<li>Suites pures et gardes : 24 sur 24 (<code>test-pas-de-doublon</code>, <code>test-pas-de-pansement</code>, <code>test-couches</code>, <code>test-chartes-lisibles</code>, <code>test-pas-de-code-mort</code>, <code>test-aucune-fleche</code>, <code>test-nom-cause</code>, <code>test-chiffre-dans-la-case</code>, <code>test-toujours-un-retour</code>, <code>test-visionneuse-pdf</code>, <code>test-facture-pdf</code>, <code>test-tous-les-pdf</code>, <code>test-bandes-d-une-capture</code>, <code>test-tva-par-taux</code>, <code>test-surligner-le-papier</code>, <code>test-une-seule-recherche</code>, trois suites du PDF du devis, <code>test-periode-tva</code>, <code>test-acces-roles</code>, <code>test-premier-du-mois</code>, <code>test-todo-sans-titre-menteur</code>, <code>garde-tirets</code>).</li>
+<li>Suites pures et gardes : 23 sur 23 (<code>test-pas-de-doublon</code>, <code>test-pas-de-pansement</code>, <code>test-couches</code>, <code>test-chartes-lisibles</code>, <code>test-pas-de-code-mort</code>, <code>test-aucune-fleche</code>, <code>test-nom-cause</code>, <code>test-chiffre-dans-la-case</code>, <code>test-toujours-un-retour</code>, <code>test-visionneuse-pdf</code>, <code>test-facture-pdf</code>, <code>test-tous-les-pdf</code>, <code>test-bandes-d-une-capture</code>, <code>test-tva-par-taux</code>, <code>test-surligner-le-papier</code>, <code>test-une-seule-recherche</code>, trois suites du PDF du devis, <code>test-periode-tva</code>, <code>test-acces-roles</code>, <code>test-premier-du-mois</code>, <code>test-todo-sans-titre-menteur</code>). Retiré du compte : <code>garde-tirets</code>, lancé seul, n'a rien lu (c'est un déclencheur qui attend un outil d'écriture sur son entrée standard) ; la règle des tirets est tenue par <code>test-aucun-tiret.ts</code>, vert dans la batterie, et les 2 118 lignes ajoutées par les deux lots repassées dans <code>decider</code> (<code>scripts/garde-tirets.mjs</code>) : 0 refus.</li>
 <li>En base, sous <code>atlas_app</code> : <code>test-tva-par-taux-db.ts</code> 7 sur 7, <code>test-tva-d-un-acompte-db.ts</code> 0 échec.</li>
 <li>Après la correction des <code>?? []</code> : <code>tsc</code> 0 erreur ; <code>test-pas-de-pansement</code>, <code>test-pas-de-doublon</code>, <code>test-pas-de-code-mort</code>, <code>test-couches</code> verts ; en base <code>test-tva-par-taux-db.ts</code> 7 sur 7, <code>test-tva-d-un-acompte-db.ts</code> 0 échec ; navigateur, les 4 suites des deux écrans, 4 sur 4.</li>
 <li>Navigateur : les 31 suites des écrans touchés, 31 sur 31, plus <code>test-devis-facture-a-l-encre-e2e</code> 1 sur 1 ; après la dernière retouche (« le » ou « du »), les 4 suites des deux écrans rejouées, 4 sur 4, dont <code>test-tva-collectee-par-facture-e2e</code> 6 sur 6.</li>
 <li>Vus rouges sur l'état dégradé : le cas des typographies (Cousine, avant la correction de <code>bandesDuPapier</code>) ; le cas de Ma TVA, l'ancienne date remise un instant (« 3 règlements, du samedi 26 décembre » : rouge, la bonne ligne accusée), puis rétablie. Le cas « introuvables » n'a pas été rejoué sur l'ancien code : l'ancien écran n'avait pas le message.</li>
 <li>Écrans regardés : la page collectée sur le cas de sa capture, la déductible, Ma TVA (avant et après « le »), la facture soldée et payée en partie, l'aperçu du dossier (novembre, peint, sans surligné ni message).</li>
 <li><code>npm run niveau</code> : niveau 3 (la TVA), qui exige <code>npm run verifier:avant-livraison</code>, sur son « oui ».</li>
+<li>La batterie commune avec le lot de la session 3 (<code>docs/lot-sauvegarde-sans-audio.md</code>), à sa demande (« fusionne avec la 3 et joue une seule batterie pour vous deux »), jouée sur <code>a1fc02c16</code> (les deux lots et <code>main</code> du 26 décembre) : Types, Lint, Atelier, Construction, Fournisseurs d'IA, Données de démonstration et Connexion derrière un proxy verts ; suites base 781 sur 781 ; suites navigateur 273 sur 273. Une étape rouge, « Mémoire du dépôt » : <code>TODO.md</code> renvoyait à <code>docs/lot-etiquette-du-fournisseur.md</code>, absent ; la ligne venait de <code>4c162a398</code> (la planche d'une autre session, sur <code>main</code>), aucun des deux lots ne la touche (<code>git log -S lot-etiquette-du-fournisseur -- TODO.md</code>), et <code>main</code> l'a corrigée depuis (<code>ce1ae243f</code>). Après refusion de <code>main</code> (des planches et des documents) : <code>npx tsx scripts/verifier-ce-qui-a-bouge.ts</code> au vert, <code>npm run verifier:memoire</code> vert (8 fichiers).</li>
 </ul>
 <h2 id="la-mesure">La mesure</h2>
 <ul>
@@ -362,10 +363,6 @@
 <tr>
 <td>l'acompte réparti sur les taux : le prorata reste, sauf si sa comptable dit qu'un acompte paie une partie précise des travaux (il faudrait alors un réglage par devis)</td>
 <td>lui, avec sa comptable</td>
-</tr>
-<tr>
-<td>la batterie <code>npm run verifier:avant-livraison</code>, puis <code>main</code></td>
-<td>son « oui »</td>
 </tr>
 <tr>
 <td>« Total à payer » et « TVA x % » écrits en dur sur 6 écrans : du texte d'écran, que rien ne cherche, hors de la demande</td>
