@@ -236,7 +236,7 @@ Une faute de la session pendant le lot : des suites base lancées pendant les su
 | | Qui tranche |
 |---|---|
 | ~~la batterie entière~~ : jouée au vert le 27 décembre, commune avec le lot de la fiche de sécurité (« La batterie commune ») | |
-| la poussée sur `main` des deux lots (ton espace ne suit que `main`, et ses migrations 0261, 0264 à 0267 s'y appliqueront au démarrage) | toi : ton go |
+| ~~la poussée sur `main` des deux lots~~ : faite le 27 décembre sur ton « Oui » (`2136873f4`, après `verifier-ce-qui-a-bouge` au vert sur la dernière refusion de `main`, une planche) ; ses migrations 0261, 0264 à 0267 s'appliquent au démarrage de ton espace | |
 | ~~un chantier « Choisir » venu d'un devis envoyé n'a pas le bloc~~ : tranché par ta règle du 26 décembre, fait au troisième morceau | |
 | ~~un travail écrit à la main AVANT qu'un devis parte quitte la fiche quand le devis part~~ : tranché le 27 décembre, « Laisse comme ça » (ton choix 1 du 7 octobre reste) | |
 | ~~« Poser » du tiroir et le morceau tenu au doigt posent d'un appui, sans bloc~~ : tranché le 27 décembre, « Laisse comme ça » (l'ajout se fait sur la fiche) | |

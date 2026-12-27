@@ -59,7 +59,7 @@ Pour la fiche arrêtée : une fiche signée sur un chantier de démonstration, p
 
 `npm run niveau` : niveau 3 (`npm run verifier:avant-livraison`), 88 écrans atteints (le schéma de la base est touché : `src/server/db/schema.ts`, rayon de 182 points d'entrée). **Pas jouée** : elle attend ton « oui » (ta règle du 21 décembre 2026), et la poussée sur `main` après elle.
 
-Puis, le 27 décembre, ta demande d'une seule batterie pour ce lot et celui des travaux à faire : la fusion, sa revue commune, ses suites et la batterie sont dans `docs/lot-travaux-dans-un-client.md`. Sur ce lot, la revue commune a renuméroté sa migration 0262 en 0266 (une autre branche tenait le 0262 ; `scripts/test-migration-0266-base-habitee.ts` vert). **Jouée au vert** sur `5a9848e5b` : suites base 786 sur 786, suites navigateur 273 sur 273, toutes les étapes vertes. Reste `main`, sur ton go.
+Puis, le 27 décembre, ta demande d'une seule batterie pour ce lot et celui des travaux à faire : la fusion, sa revue commune, ses suites et la batterie sont dans `docs/lot-travaux-dans-un-client.md`. Sur ce lot, la revue commune a renuméroté sa migration 0262 en 0266 (une autre branche tenait le 0262 ; `scripts/test-migration-0266-base-habitee.ts` vert). **Jouée au vert** sur `5a9848e5b` : suites base 786 sur 786, suites navigateur 273 sur 273, toutes les étapes vertes. Sur `main` le 27 décembre, sur ton « Oui » (`2136873f4`).
 
 ## La demande
 
