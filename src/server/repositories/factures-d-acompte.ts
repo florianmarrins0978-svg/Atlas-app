@@ -18,6 +18,7 @@ import { enCentimes, type FactureDAcompteDuDossier } from "@/lib/dossier-du-comp
 import { estUnIdentifiant } from "@/lib/identifiant";
 import { nomAvecForme } from "@/lib/formes-juridiques";
 import {
+  clientDeLaFactureDAcompte,
   lignesDeLaFactureDAcompte,
   noteDeLaFactureDAcompte,
   refusDeLaFactureDAcompte,
@@ -79,7 +80,8 @@ export async function faireLaFactureDAcompte(ctx: Ctx, paiementId: string, maint
     const [p] = await tx.select().from(paiementsFacture).where(eq(paiementsFacture.id, paiementId)).limit(1).for("update");
     if (!p) return { ok: false as const, raison: "Cet acompte est introuvable." };
     const [deja] = await tx.select({ numero: facturesDAcompte.numero }).from(facturesDAcompte).where(eq(facturesDAcompte.paiementId, p.id));
-    const client = await clientDuPaiement(tx, p);
+    const fiche = await clientDuPaiement(tx, p);
+    const client = fiche === null ? null : clientDeLaFactureDAcompte(p.tvaDeLAcompte, fiche);
     const [travaux] = p.factureId
       ? await tx.select({ statut: factures.statut, numero: factures.numeroCommercial }).from(factures).where(eq(factures.id, p.factureId)).limit(1)
       : [];
@@ -94,9 +96,6 @@ export async function faireLaFactureDAcompte(ctx: Ctx, paiementId: string, maint
     if (refus || !p.tvaDeLAcompte || !client) return { ok: false as const, raison: refus ?? "Cet acompte est introuvable." };
 
     const tva = p.tvaDeLAcompte;
-    // Le nom que l'acompte a figé avec sa TVA (0255), sur le papier ET sur la
-    // ligne : la pièce et son registre disent le même client.
-    const nomDuClient = tva.client ?? client.nom;
     const totaux = totauxDeLaFactureDAcompte(tva.parts);
     const numero = await attribuerNumero(tx, ctx.entrepriseId, "facture", maintenant);
     const date = jourIso(maintenant);
@@ -115,7 +114,7 @@ export async function faireLaFactureDAcompte(ctx: Ctx, paiementId: string, maint
         numeroCommercial: numero,
         dateEmission: date,
         numeroDevis: tva.devis,
-        clientNom: nomDuClient,
+        clientNom: client.nom,
         clientCivilite: (client.civilite as CiviliteClient | null) ?? null,
         clientAdresse: client.adresse,
         clientTelephone: client.telephone,
@@ -141,7 +140,8 @@ export async function faireLaFactureDAcompte(ctx: Ctx, paiementId: string, maint
         numero,
         dateEmission: date,
         devisNumero: tva.devis,
-        clientNom: nomDuClient,
+        // Le même nom que son papier (`clientDeLaFactureDAcompte`) : la pièce et son registre disent le même client.
+        clientNom: client.nom,
         parts: tva.parts,
         totalHt: totaux.ht,
         totalTva: totaux.tva,

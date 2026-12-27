@@ -54,6 +54,18 @@ export function refusDeLaFactureDAcompte(a: {
 }
 
 /**
+ * LE CLIENT QUE SA FACTURE D'ACOMPTE NOMME : le nom que l'acompte a figé avec
+ * sa TVA (0255), sur le papier et sur sa ligne, sinon celui de sa fiche ; sa
+ * civilité, de la fiche. La pièce se juge sur lui, son bouton et son refus
+ * aussi (un particulier n'en a pas, son SIRET). Jugée sur la fiche du jour,
+ * renommée depuis en société, elle imprimait « Mr. Jean Morel » sous un SIRET
+ * (la trouvaille 5 de la troisième revue, `scripts/test-siret-du-client-db.ts`).
+ */
+export function clientDeLaFactureDAcompte<C extends { nom: string | null }>(tva: Pick<TvaDeLAcompte, "client"> | null, fiche: C): C {
+  return { ...fiche, nom: tva?.client ?? fiche.nom };
+}
+
+/**
  * « La faire » s'offre sous l'acompte : son client en veut une, sa TVA est
  * figée, elle n'est pas faite, et la facture des travaux n'est pas partie. Le
  * planning et la facture des travaux lisent la même règle ; l'adresse manquante

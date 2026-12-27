@@ -127,7 +127,27 @@
 <tr>
 <td>Le SIRET caché d'une fiche (trouvailles 4 et 5 de la seconde revue)</td>
 <td><strong>corrigé</strong> : une case cachée ne refuse plus l'enregistrement et garde ce que la fiche portait ; un SIRET caché ne part plus sur un devis, une facture ou une facture d'acompte. Le même défaut valait pour une fiche repassée sur Mr ou Mme, et pour le n° TVA et le code service</td>
-<td><code>enregistrerSesCoordonneesAction</code> (<code>src/app/clients/[id]/coordonnees/actions.ts:91</code>), <code>siretDuClient</code> (<code>src/lib/civilite.ts:120</code>)</td>
+<td><code>enregistrerSesCoordonneesAction</code> (<code>src/app/clients/[id]/coordonnees/actions.ts:91</code>), <code>siretDuClient</code> (<code>src/lib/civilite.ts:128</code>)</td>
+</tr>
+<tr>
+<td>Un particulier n'a pas de SIRET (sa règle, troisième temps)</td>
+<td><strong>corrigé</strong> : une fiche dont la civilité a été retirée (la pastille touchée une seconde fois) laissait partir le SIRET resté en base sur le devis, la facture, leur papier et la Factur-X, sous « Mr. Jean Morel ». La règle lit ce qu'est le client : sa civilité, sinon son nom</td>
+<td><code>siretDuClient</code> (<code>src/lib/civilite.ts:128</code>), <code>clientDuBrouillon</code> (<code>src/lib/client-du-brouillon.ts:77</code>), <code>scripts/test-siret-du-client-db.ts</code> (11 situations en base)</td>
+</tr>
+<tr>
+<td>Un client public garde son SIRET</td>
+<td><strong>fait autrement que sa phrase</strong> (« seulement une entreprise ») : une mairie, un collège, un département ont un SIRET, et Chorus Pro le demande</td>
+<td><code>casesDuClient</code> (<code>src/lib/civilite.ts:101</code>), le cas « un client public » de <code>scripts/test-siret-du-client-db.ts</code></td>
+</tr>
+<tr>
+<td>La facture d'acompte et ses deux boutons (trouvaille 5 de la troisième revue)</td>
+<td><strong>corrigé</strong> : elle imprimait le nom figé du devis et se jugeait sur la fiche du jour ; renommée en société, elle partait en « Mr. Jean Morel » sous un SIRET. Elle, le bouton « La faire » du planning et celui de la facture se jugent sur le nom qu'elle imprime</td>
+<td><code>clientDeLaFactureDAcompte</code> (<code>src/lib/facture-d-acompte.ts:64</code>), <code>factures-d-acompte.ts:84</code>, <code>paiements-facture.ts:920</code> et <code>:1319</code></td>
+</tr>
+<tr>
+<td>« Mr. » devant une collectivité sans pastille (trouvaille 2 de la troisième revue)</td>
+<td><strong>pas corrigé, à lui</strong> : « Département de Loire-Atlantique » sans pastille s'imprime « Mr. Département… », avec le SIRET et les règles d'un client public. Antérieur au lot, et voulu dans le code : la liste qui pose le « Mr. » ne lit pas les mots d'une collectivité, pour ne pas changer le nom imprimé de clients existants</td>
+<td><code>avecCivilite</code>, <code>MARQUEURS_PUBLICS</code> (<code>src/lib/civilite.ts:366</code>)</td>
 </tr>
 <tr>
 <td>Une prestation partie avant « Des ventes de biens » (trouvaille 1 de la seconde revue)</td>
@@ -150,6 +170,8 @@
 <blockquote>Je vois pas la planche avec à l'étranger</blockquote>
 <blockquote>La À</blockquote>
 <blockquote>Sur la planche précédente la À aussi</blockquote>
+<p>Le troisième temps :</p>
+<blockquote>Un client particulier n'a pas de siret seulement une entreprise Vérifie qu'il n'y a pas de doublon pas de rustine tout soit corriger à la racine Je veux des teste en base réel pour vérifier avec plusieurs situation que tout fonctionne et rien n'ai passer ailleurs Corrige à chaque problème et revérifie que ça fonctionne</blockquote>
 <h2 id="ce-qui-se-passait">Ce qui se passait</h2>
 <p>La Factur-X de Cause tombait sur BR-FR-08 : aucune trace, dans <code>src/</code>, de ce que l'artisan facture (<code>docs/facture-electronique-plateforme-comprise.md</code>). Le papier ne disait pas non plus la catégorie des opérations (242 nonies A, I, 8° bis de l'annexe II du CGI), ni l'option pour les débits (11° bis) que Mon entreprise connaît déjà (<code>ExigibiliteTva.tsx</code>). Le rappel des pénalités du devis avait sa propre rédaction, et donnait les 40 € à un particulier.</p>
 <h2 id="la-correction">La correction</h2>
@@ -170,6 +192,12 @@
 <li><strong>La TVA d'une vente</strong> : <code>regimeDeCeQuiEstFacture(categorie, reglage)</code>, <code>dontLaTvaAttend</code>, <code>laLoiFixeLeRegime</code>, <code>regimesPresents</code> (<code>src/lib/exigibilite-tva.ts</code>). <code>exigibiliteDe</code> rend le réglage écrit et ce qu'il facture ; le relevé lit chaque facture sur le réglage, sa ligne porte son régime, et <code>ReleveTva</code> porte <code>reglage</code> (ce que Mon entreprise coche) et <code>regime</code> (ce que l'écran annonce sans ligne). <code>enAttenteDeReglement</code> prend le régime de chaque facture. Le FEC et le registre lisent la catégorie de chaque facture, de chaque correction et de chaque avoir. Mon entreprise : une seule ligne cochée chez qui ne vend que des biens, le titre des prestations chez qui fait les deux ; la fiche du mode d'emploi le dit.</li>
 <li><strong>Les corrections de la seconde revue</strong> : la règle appliquée une fois (trouvaille 1) ; les règlements retirés d'une vente hors de TVA collectée (<code>reglementsRetiresDeLaPeriode</code> rend leur catégorie) ; la carte « Factures en attente » montrée chez qui ne vend que des biens si une prestation attend encore ; la phrase du registre tirée de ses lignes ; une case cachée ni lue ni effacée ; <code>siretDuClient</code> aux cinq copies du SIRET.</li>
 </ul>
+<p><strong>Troisième temps, sa règle du SIRET.</strong></p>
+<ul>
+<li><strong>Ce qui se passait</strong> : chaque lecteur et chaque écrivain du SIRET d'un client relus (<code>git grep -n 'siretDuClient(\|clients.siret\|clientSiret' -- src</code>). Les écrivains ne l'écrivent que sous une case montrée (la fiche, la création du chantier, <code>completerLaFiche</code>), et une fiche repassée sur Mr ou Mme le garde sans le dire, voulu depuis octobre. Mais <code>siretDuClient</code> le laissait passer dès que la civilité était vide (<code>client.civilite == null ||</code>), alors que la pièce écrit « Mr. » devant le nom d'une personne : un SIRET sous « Mr. Jean Morel ».</li>
+<li><strong>La règle</strong> : <code>siretDuClient</code> lit la catégorie du client (<code>categorieDuClient</code> : sa civilité, sinon son nom), puis <code>casesDuClient</code>. Elle reçoit le nom : la fiche dans le devis, la facture sans devis, le passage d'entretien et la facture d'acompte ; dans le brouillon de facture, le nom qu'il porte (<code>ClientDeLaFacture.clientNom</code>, que le brouillon ne reprend jamais de la fiche), et la fiche lue par <code>brouillonALaFiche</code> porte son nom pour juger le sien.</li>
+<li><strong>La facture d'acompte</strong> (trouvaille 5 de la revue) : <code>clientDeLaFactureDAcompte</code>, le nom figé avec la TVA de l'acompte, sinon celui de la fiche, que la pièce, son refus, son registre et les deux boutons « La faire » lisent.</li>
+</ul>
 <h2 id="ce-que-la-correction-a-supprimé">Ce que la correction a supprimé</h2>
 <ul>
 <li><code>ENCORE_REFUSE</code> (<code>scripts/_juger-facture-x.ts</code>) et ses deux emplois : la liste de ce que les règles françaises refusaient encore est vide, elle part.</li>
@@ -180,6 +208,7 @@
 <li>Le choix « taux public ou commercial » écrit deux fois dans <code>mention-de-la-facture.ts</code> : <code>penaliteDe</code>.</li>
 <li>Le dessin des rangées à cocher d'<code>ExigibiliteTva.tsx</code>, passé dans <code>ChoixEnRangees</code>.</li>
 <li>Second temps : le régime unique d'<code>enAttenteDeReglement</code> (chaque facture porte le sien) ; l'export de <code>motDuMontant</code> (<code>piece-du-releve.ts</code>, privé) ; le calcul des régimes présents écrit dans l'écran du relevé, passé dans <code>regimesPresents</code>, que le registre lit aussi au lieu de son propre <code>periode.some(…)</code> ; le choix de la phrase du registre sur le seul réglage (<code>d.exigibilite === "encaissements"</code>) ; la variable <code>reglements</code> de TVA collectée, remplacée par le filtre de chaque catégorie ; la lecture des cases cachées dans <code>enregistrerSesCoordonneesAction</code> ; les quatre copies nues <code>client?.siret ?? null</code> et <code>client.siret</code>, remplacées par <code>siretDuClient</code>.</li>
+<li>Troisième temps : le passage d'une civilité vide dans <code>siretDuClient</code> (<code>client.civilite == null ||</code>) ; la variable <code>nomDuClient</code> de la facture d'acompte et son calcul (<code>tva.client ?? client.nom</code>), remplacés par <code>clientDeLaFactureDAcompte</code>, que ses deux boutons lisent aussi au lieu de la fiche ; le cas pur « un SIRET de la fiche sans civilité garde celle du brouillon », qui exigeait le défaut, remplacé par deux cas.</li>
 </ul>
 <h2 id="ce-qui-a-été-fait-autrement-et-pourquoi">Ce qui a été fait autrement, et pourquoi</h2>
 <ul>
@@ -193,6 +222,10 @@
 <li><strong>Les mots du relevé suivent ses lignes</strong> : « Encaissé ou facturé » dans la colonne quand il mêle les deux, « 2 règlements, 1 facture » au compte, « vos règlements et de vos factures émises » au pied ; sans ligne, le régime de ce qu'il facture.</li>
 <li><strong>Le registre vide annonce ce qu'il facture</strong> : le dossier porte <code>regime</code> à côté du réglage, sans quoi un vendeur de biens lirait le 44574 sur un registre où il n'y en a pas.</li>
 <li><strong>La case « À l'étranger » n'est que sur la fiche</strong> : la création du chantier garde la case SIRET, jamais exigée là. Pas dessinée : ouvert ci-dessous.</li>
+<li><strong>Troisième temps : un client public garde son SIRET.</strong> Sa phrase dit « seulement une entreprise » ; une mairie en a un, et Chorus Pro ne reçoit pas de facture sans lui. Confiance haute ; à lui de le confirmer.</li>
+<li><strong>Troisième temps : le « Mr. » d'une collectivité sans pastille n'est pas touché.</strong> La règle du SIRET lit la catégorie que lisent sa liste de clients, la sous-traitance et Chorus Pro ; le « Mr. » lit une autre liste, tenue mot pour mot contre la migration 0036 (<code>scripts/test-civilite.ts</code>). Retirer ce « Mr. » change le nom imprimé de clients existants, sur 46 appels : à lui.</li>
+<li><strong>Troisième temps : la fiche d'une société sans pastille ne montre pas sa case SIRET</strong>, que ses pièces portent. Antérieur (l'ancienne règle portait le SIRET de toute fiche sans civilité), réduit par la correction, pas fermé : l'allumer sans pastille est un écran à dessiner. Une pastille touchée la montre.</li>
+<li><strong>Troisième temps : le drapeau du planning qui montre les factures d'acompte d'un chantier</strong> (<code>facturesDAcompte</code>) reste lu sur la fiche : il dit si ce client en veut aujourd'hui ; chaque bouton, lui, se juge sur sa pièce.</li>
 <li><strong>La règle des manques dans le passage d'entretien est un pansement assumé</strong> : elle vit chez chaque appelant d'<code>emettreFacture</code>, pas dans l'émission. La racine (l'émission refuse elle-même) touche les 68 suites qui émettent, souvent sur des entreprises incomplètes : <code>TODO.md</code>, « Ce que vous facturez ».</li>
 </ul>
 <h2 id="les-inventaires">Les inventaires</h2>
@@ -350,6 +383,78 @@
 <td>31 (30 et <code>test-ce-que-vous-facturez-e2e</code>)</td>
 </tr>
 </tbody></table></div>
+<p>Le troisième temps, compté le 27 décembre 2026 avant son commit :</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Liste</th>
+<th>Commande qui l'a tirée du code</th>
+<th>Nombre</th>
+</tr></thead><tbody>
+<tr>
+<td>fichiers du troisième temps</td>
+<td><code>git diff --name-only HEAD | wc -l</code> et <code>git ls-files --others --exclude-standard</code></td>
+<td>7 de code, 1 suite neuve (<code>scripts/test-siret-du-client-db.ts</code>), plus ce document</td>
+</tr>
+<tr>
+<td>fichiers du lot entier</td>
+<td><code>git diff --name-only $(git merge-base origin/main HEAD) | wc -l</code> plus les neufs</td>
+<td>116 et 1 (sa trouvaille 7 : 114 ne se retrouvait plus depuis la fusion de <code>main</code>, qui a déplacé la base)</td>
+</tr>
+<tr>
+<td>appelants de <code>siretDuClient</code></td>
+<td><code>git grep -n 'siretDuClient(' -- src | grep -v 'export function'</code></td>
+<td>6 (le brouillon deux fois, le devis, la facture d'acompte, la facture sans devis, le passage d'entretien)</td>
+</tr>
+<tr>
+<td>appelants de <code>clientDeLaFactureDAcompte</code></td>
+<td><code>git grep -n 'clientDeLaFactureDAcompte(' -- src | grep -v 'export function'</code></td>
+<td>3 (la pièce, le bouton de la facture, le bouton du planning)</td>
+</tr>
+<tr>
+<td>appelants de <code>clientDuBrouillon</code> et de <code>brouillonALaFiche</code></td>
+<td><code>git grep -n 'clientDuBrouillon(|brouillonALaFiche(' -- src | grep -v 'function'</code></td>
+<td>1 et 4 (l'écran, ce qui manque, l'aperçu, l'émission)</td>
+</tr>
+<tr>
+<td>écrivains du SIRET d'une fiche</td>
+<td><code>git grep -nE "aEcrire\.siret|siret: siret ===" -- src</code></td>
+<td>2 (la fiche, <code>completerLaFiche</code> que la création du chantier appelle), chacun derrière <code>casesDuClient</code></td>
+</tr>
+<tr>
+<td>lecteurs de <code>clientSiret</code> dans <code>src/</code></td>
+<td><code>git grep -n 'clientSiret' -- src | wc -l</code></td>
+<td>27</td>
+</tr>
+<tr>
+<td>la forme retirée, ailleurs</td>
+<td><code>git grep -n 'civilite == null ||' -- src | wc -l</code></td>
+<td>0</td>
+</tr>
+<tr>
+<td>appels de la règle du « Mr. »</td>
+<td><code>git grep -n 'avecCivilite(|porteDejaSonAppellation(' -- src | grep -v 'export function' | wc -l</code></td>
+<td>46 (pas touchés)</td>
+</tr>
+<tr>
+<td>suites qui nomment un SIRET</td>
+<td><code>git grep -l -i siret -- 'scripts/test-*' | wc -l</code></td>
+<td>68 (63 base et pures, 5 navigateur)</td>
+</tr>
+<tr>
+<td>suites de la facture d'acompte et de ses boutons</td>
+<td><code>git grep -l -E "faireLaFactureDAcompte|offreLaFactureDAcompte|refusDeLaFactureDAcompte|lireAcomptesDuChantier|acomptesDuChantier|reglementsRecus|facture-d-acompte|_facture-d-acompte|noterAcompteDuChantier" -- 'scripts/test-*.ts' | grep -v e2e</code></td>
+<td>20</td>
+</tr>
+<tr>
+<td>situations de la suite neuve</td>
+<td><code>grep -c '^  await test(' scripts/test-siret-du-client-db.ts</code></td>
+<td>11</td>
+</tr>
+<tr>
+<td>cas de <code>test-client-du-brouillon</code></td>
+<td><code>grep -c '^ok(' scripts/test-client-du-brouillon.ts</code></td>
+<td>12</td>
+</tr>
+</tbody></table></div>
 <h2 id="ce-que-chaque-modification-peut-casser-ailleurs">Ce que chaque modification peut casser ailleurs</h2>
 <div class="tablewrap"><table><thead><tr>
 <th>Modification</th>
@@ -466,6 +571,32 @@
 <td><code>grep -n 'if (regime === \"debits\") return null;' src/lib/fiches-mode-emploi/*.ts</code> : 2 fiches citaient la ligne changée, <strong>corrigées</strong> (trouvées par <code>test-mode-emploi</code>, pas par la revue)</td>
 <td><code>git grep -n 'EnAttenteDePaiement' -- src/lib/fiches-mode-emploi</code> : 3 fiches</td>
 <td><code>npx tsx scripts/test-mode-emploi.ts</code> (39)</td>
+</tr>
+</tbody></table></div>
+<p>Le troisième temps :</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Modification</th>
+<th>Le même défaut ailleurs</th>
+<th>Qui emploie ce qui a été touché</th>
+<th>Ce qui y a été joué</th>
+</tr></thead><tbody>
+<tr>
+<td><code>siretDuClient</code> lit la catégorie du client</td>
+<td><code>git grep -n 'civilite == null ||' -- src</code> : 0 ; <code>git grep -n 'casesDuClient(' -- src</code> : les quatre écrans demandent la pastille seule, la fiche d'une société sans pastille ne montre pas sa case (antérieur, réduit, à lui)</td>
+<td><code>git grep -n 'siretDuClient(' -- src</code> : 6</td>
+<td><code>npx tsx scripts/test-siret-du-client-db.ts</code> (11) ; les 63 suites base et pures qui nomment un SIRET et 10 voisines (<code>test-fiche-client-db</code>, <code>test-facture-d-acompte-db</code>, <code>test-devis-signe-db</code>, <code>test-facture-sans-devis-db</code>, <code>test-cadre-de-facturation-db</code>, <code>test-factures</code>, <code>test-nouveau-chantier-action</code>, <code>test-rapprochement-client-db</code>, <code>test-civilite</code>, <code>test-siret-du-client-db</code>) : 73 vertes</td>
+</tr>
+<tr>
+<td><code>clientNom</code> dans <code>ClientDeLaFacture</code></td>
+<td><code>git grep -n 'clientChange(' -- src</code> : il ne compare pas le nom, que le brouillon ne reprend jamais ; <code>brouillonALaFiche</code> le réécrit tel quel</td>
+<td><code>git grep -n 'clientDuBrouillon(' -- src</code> : 1</td>
+<td><code>npx tsx scripts/test-client-du-brouillon.ts</code> (12), <code>test-facture-sans-devis-db</code>, <code>test-plateforme-facture-db</code>, <code>test-facture-x-emission-db</code></td>
+</tr>
+<tr>
+<td><code>clientDeLaFactureDAcompte</code></td>
+<td><code>git grep -n 'offreLaFactureDAcompte(' -- src</code> : les deux boutons jugeaient sur la fiche, <strong>corrigés</strong> ; <code>veutSaFactureDAcompte</code> du chantier (<code>paiements-facture.ts:1329</code>) reste sur la fiche, voulu</td>
+<td><code>git grep -n 'clientDeLaFactureDAcompte(' -- src</code> : 3</td>
+<td><code>npx tsx scripts/test-siret-du-client-db.ts</code> (le cas renommé, rouge sur chacun des trois sabotages) ; les 20 suites de la facture d'acompte : 22 vertes avec la suite neuve et <code>test-client-du-brouillon</code> ; <code>test-facture-d-acompte-e2e</code></td>
 </tr>
 </tbody></table></div>
 <h2 id="la-revue-indépendante">La revue indépendante</h2>
@@ -608,6 +739,58 @@
 <td><code>npx tsc --noEmit</code> 0 ; les suites et les écrans : « Les tests » ; les douze gardes vertes ; la mémoire : lue par la session</td>
 </tr>
 </tbody></table></div>
+<p>Le troisième temps : le skill <code>revue-des-oublis</code> sur <code>git diff HEAD</code> (la règle du SIRET et la suite neuve, avant la correction de la facture d'acompte), en lecture seule. Huit trouvailles :</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Ce qu'elle a cherché</th>
+<th>Ce qu'elle a trouvé</th>
+<th>Ce que la session en a fait, et ce qu'elle a lu pour le dire</th>
+</tr></thead><tbody>
+<tr>
+<td><code>grep -n -i "particulier n'a pas de siret" docs/lot-ce-que-vous-facturez.md CHANGELOG.md</code></td>
+<td>1. le document de retour, sa page et le journal n'avaient rien du troisième temps</td>
+<td><strong>corrigé</strong> : ce document, sa page, l'entrée du 27 décembre de <code>CHANGELOG.md</code> ; <code>manquesDuDocument</code> vide</td>
+</tr>
+<tr>
+<td><code>grep -n '"college"|"departement"' src/lib/civilite.ts</code></td>
+<td>2. le commentaire disait la règle « comme pour le « Mr. » », qui lit une autre liste : « Collège Jules Verne » sans pastille s'imprime « Mr. Collège… » avec un SIRET</td>
+<td><strong>corrigé</strong> pour le commentaire (<code>src/lib/civilite.ts:120</code>, qui dit les deux listes et l'écart) ; <strong>à lui</strong> pour le « Mr. » : antérieur, voulu dans le code (<code>MARQUEURS_PUBLICS</code>, <code>src/lib/civilite.ts:366</code>), il change le nom imprimé de clients existants. Vérifié par <code>npx tsx</code> sur cinq noms : « Mr. Département de Loire-Atlantique », catégorie publique</td>
+</tr>
+<tr>
+<td><code>git grep -n 'casesDuClient(' -- src</code></td>
+<td>3. la fiche demande la pastille seule, la pièce la catégorie : une société sans pastille porte un SIRET que sa fiche ne montre pas</td>
+<td><strong>écarté du lot, à lui</strong> : antérieur (l'ancienne règle le portait pour toute fiche sans civilité), réduit par la correction ; l'allumer sans pastille est un écran à dessiner (<code>CLAUDE.md</code> §3 bis) ; dans « Ce qui reste ouvert » et <code>TODO.md</code></td>
+</tr>
+<tr>
+<td><code>grep -n "client public" scripts/test-siret-du-client-db.ts</code></td>
+<td>4. le SIRET d'un client public reste, ce que sa phrase ne dit pas</td>
+<td><strong>à lui</strong> : écrit dans « Ce qui a été fait autrement » et dit dans la réponse ; la case d'un client public est voulue (<code>src/lib/civilite.ts:106</code>, <code>civilite === "public"</code>), Chorus Pro ne reçoit pas de facture sans SIRET</td>
+</tr>
+<tr>
+<td><code>sed -n 103,123p src/server/repositories/factures-d-acompte.ts</code></td>
+<td>5. la facture d'acompte imprimait le nom figé et jugeait le SIRET sur la fiche du jour</td>
+<td><strong>corrigé, et le même défaut ailleurs</strong> : <code>clientDeLaFactureDAcompte</code>, lu par la pièce et par les deux boutons « La faire », qui jugeaient eux aussi sur la fiche ; <code>npx tsx scripts/test-siret-du-client-db.ts</code>, le cas renommé rouge sur l'ancienne pièce (« elle est partie »), sur l'ancien bouton du planning et sur l'ancien bouton de la facture, vert avec</td>
+</tr>
+<tr>
+<td><code>grep -n -i 'passage|reprendreLeDevis|terminerChantier' scripts/test-siret-du-client-db.ts</code></td>
+<td>6. trois portes non jouées sans civilité : le passage d'entretien, la facture reprise d'un devis parti, la facture d'acompte</td>
+<td><strong>corrigé</strong> pour la reprise (un cas : <code>terminerChantier</code>, une entreprise et « Jean Morel », rouge sur l'ancienne règle) et la facture d'acompte (le cas renommé) ; <strong>pas joué</strong> pour le passage d'entretien : même appel (<code>factures.ts:640</code>) et même relecture à l'émission (<code>brouillonALaFiche</code>) que la facture sans devis, jouée</td>
+</tr>
+<tr>
+<td><code>git diff --name-only $(git merge-base origin/main HEAD) | wc -l</code></td>
+<td>7. 114 fichiers devenus 116, la suite pure à 12 cas, la suite neuve dans aucune liste</td>
+<td><strong>corrigé</strong> : l'inventaire du troisième temps, chaque nombre avec sa commande (<code>git diff --name-only $(git merge-base origin/main HEAD) | wc -l</code> : 116 ; <code>grep -c '^ok(' scripts/test-client-du-brouillon.ts</code> : 12)</td>
+</tr>
+<tr>
+<td><code>grep -n "npm run voir" docs/lot-ce-que-vous-facturez.md</code></td>
+<td>8. aucune pièce touchée regardée</td>
+<td><strong>corrigé</strong> : les deux devis rendus en image (<code>pdftoppm</code>) et regardés, « Mr. Jean Morel » sans SIRET, « SARL Les Tilleuls » avec ; aucun écran ne change (le SIRET d'une pièce ne s'affiche qu'à l'avis du n° TVA de la sous-traitance, <code>FactureClient.tsx:1204</code>)</td>
+</tr>
+<tr>
+<td>ce qu'elle n'a pas pu vérifier</td>
+<td>les suites, <code>tsc</code>, les écrans, d'où viennent les deux fichiers de plus</td>
+<td>« Les tests » ; <code>npx tsc --noEmit</code> 0 ; la fusion de <code>main</code> (<code>1bd360877</code>) a déplacé la base</td>
+</tr>
+</tbody></table></div>
 <h2 id="les-tests">Les tests</h2>
 <p>Contre une base montée (<code>source scripts/monter-base-locale.sh</code>), sans la batterie :</p>
 <ul>
@@ -627,12 +810,23 @@
 <li><strong>Regardés</strong> (<code>npm run voir</code>) : Mon entreprise d'un vendeur de biens (« Je reverse ma TVA aux impôts », une seule ligne cochée, « Le mois de la facture ») et de qui fait les deux (« Je reverse la TVA de mes prestations », deux lignes) ; la fiche d'une entreprise cochée « À l'étranger » (pas de SIRET, le n° TVA reste) ; TVA collectée et Ma TVA sur un relevé mêlé, une vente émise et une prestation payée (« Encaissé ou facturé », « 1 règlement, 1 facture »). Le signal « 1 Issue » du mode développement est le refus d'<code>eval()</code> par la politique de sécurité, le même sur <code>/planning</code>, que le lot ne touche pas. Le registre du dossier n'a pas été regardé à l'écran : sa phrase est lue dans le texte du PDF par <code>test-dossiers-comptables-db</code>.</li>
 <li><strong>Les gardes</strong> : <code>npx tsc --noEmit</code> 0 ; les douze gardes vertes ; <code>garde-tirets</code> sur les lignes ajoutées a refusé un tiret dans un commentaire d'<code>ExigibiliteTva.tsx</code>, corrigé ; <code>garde-doublons</code> : rien refusé.</li>
 </ul>
+<p><strong>Le troisième temps</strong>, contre une base montée :</p>
+<ul>
+<li><strong>La suite neuve, rouge d'abord</strong> : <code>scripts/test-siret-du-client-db.ts</code> part de la fiche (<code>enregistrerSesCoordonneesAction</code>) et de la création du chantier (<code>creerChantierAction</code>), sous <code>atlas_app</code>, et lit ce qui sort : le devis, la facture en brouillon et son aperçu, la pièce émise, son verrou et sa Factur-X, la facture d'acompte, l'avoir. Onze situations : une entreprise en France ; repassée sur Mr puis Mme, puis revenue sur Entreprise ; un particulier sans facture d'acompte ; la facture d'acompte figée « Jean Morel », la fiche renommée en société ; la civilité retirée sous un nom de personne, puis de société ; la facture reprise d'un devis envoyé ; « À l'étranger » coché puis décoché ; un client public ; un SIRET tapé sous Mr (la fiche et la création du chantier) ; une pièce partie qui garde le SIRET du jour. Sur le code d'avant : 8 sur 9, la civilité retirée rouge (« le devis de « Mr. Jean Morel » porte un SIRET ») ; avec la correction : 11 sur 11.</li>
+<li><strong>Un contrôle sait échouer</strong> : l'ancienne règle remise, la suite neuve 9 sur 11 (la civilité retirée, la reprise du devis) et <code>test-client-du-brouillon</code> rouge ; l'ancienne facture d'acompte remise, le cas renommé rouge (« elle est partie ») ; l'ancien bouton du planning, puis celui de la facture, rouges chacun (« le planning offre « La faire » pour « Mr. Jean Morel » », « la facture offre… »). Chaque fois, le bon cas accuse le bon coupable, et le code corrigé est remis.</li>
+<li><strong>Suites base et pures</strong> : 73 jouées l'une après l'autre après la règle du SIRET, 73 vertes (code 0) : les 63 qui nomment un SIRET et <code>test-siret-du-client-db</code>, <code>test-fiche-client-db</code>, <code>test-facture-d-acompte-db</code>, <code>test-devis-signe-db</code>, <code>test-facture-sans-devis-db</code>, <code>test-cadre-de-facturation-db</code>, <code>test-factures</code>, <code>test-nouveau-chantier-action</code>, <code>test-rapprochement-client-db</code>, <code>test-civilite</code>. Puis, après la facture d'acompte, ses 20 suites, la suite neuve et <code>test-client-du-brouillon</code> : 22 vertes.</li>
+<li><strong>Navigateur</strong> : <code>npm run test:e2e -- --seulement</code> sur 13 suites (les cinq qui nomment un SIRET, <code>test-modifier-client-e2e</code>, <code>test-ce-que-vous-facturez-e2e</code> 9, <code>test-facture-d-acompte-e2e</code>, <code>test-factures-d-acompte-chez-la-comptable-e2e</code>, <code>test-fiche-client-un-seul-visage-e2e</code>, <code>test-fiche-client-gardee-au-retour-e2e</code>, <code>test-nouveau-chantier-e2e</code>, <code>test-coordonnees-depuis-accueil-e2e</code>) : 13 sur 13.</li>
+<li><strong>Un faux rouge, écarté</strong> : une première passe navigateur a échoué à la construction, sur deux noms pas encore branchés dans <code>factures-d-acompte.ts</code> (« Cannot find name 'clientDeLaFactureDAcompte' ») : lancée pendant que la correction s'écrivait. Rejouée sur le code fini : 13 sur 13.</li>
+<li><strong>Le lecteur du papier</strong> : <code>_lecteur-pdf-protege</code> ne lit pas la Factur-X, dont les polices sont embarquées (il rend des numéros de glyphes) ; la suite neuve lit tous les papiers par pdf.js (<code>texteDuPdf</code> de <code>scripts/_simulation-du-dossier.ts</code>).</li>
+<li><strong>Regardés</strong> : les deux devis rendus en image, « Mr. Jean Morel » sans SIRET, « SARL Les Tilleuls » avec son SIRET sous l'adresse. Aucun écran de l'appli ne change : la fiche, la création du chantier et la facture lisent ce qu'elles lisaient.</li>
+<li><strong>Les gardes</strong> : <code>npx tsc --noEmit</code> 0 ; les douze gardes vertes ; <code>garde-tirets</code> et <code>garde-doublons</code> sur chaque ligne ajoutée et sur la suite neuve : rien refusé.</li>
+</ul>
 <h2 id="la-batterie">La batterie</h2>
 <p>Pas jouée. Niveau 3 (<code>npm run verifier:avant-livraison</code>) : elle attend son « oui », et <code>main</code> aussi.</p>
 <h2 id="la-mesure">La mesure</h2>
 <ul>
-<li>trouvé par la revue : 23 (12 au premier temps : 8 corrigées, 1 en partie, 3 écartées ou laissées à lui ; 11 au second, toutes corrigées)</li>
-<li>trouvé par le patron après livraison : 0</li>
+<li>trouvé par la revue : 31 (12 au premier temps : 8 corrigées, 1 en partie, 3 écartées ou laissées à lui ; 11 au second, toutes corrigées ; 8 au troisième : 5 corrigées, 1 en partie, 2 laissées à lui)</li>
+<li>trouvé par le patron après livraison : 0 (le lot n'est pas livré, il n'est pas sur <code>main</code> ; sa phrase du troisième temps redit la règle, et le défaut de la civilité retirée a été trouvé par la relecture qu'elle a demandée)</li>
 </ul>
 <h2 id="ce-qui-reste-ouvert">Ce qui reste ouvert</h2>
 <div class="tablewrap"><table><thead><tr>
@@ -670,6 +864,22 @@
 <tr>
 <td>Les 5 copies du dessin des rangées</td>
 <td>la session, dans leur propre lot : les fondre touche cinq écrans que ce lot n'ouvre pas</td>
+</tr>
+<tr>
+<td>Un client public garde son SIRET (sa phrase dit « seulement une entreprise »)</td>
+<td>lui, pour le confirmer</td>
+</tr>
+<tr>
+<td>« Mr. » devant une collectivité sans pastille (« Mr. Département de Loire-Atlantique »)</td>
+<td>lui : c'est le nom imprimé de clients existants</td>
+</tr>
+<tr>
+<td>La case SIRET d'une société sans pastille, que ses pièces portent et que sa fiche ne montre pas</td>
+<td>lui : un écran, une planche d'abord</td>
+</tr>
+<tr>
+<td>La facture d'un passage d'entretien sans civilité, pas jouée en base</td>
+<td>la session : même règle et même relecture que la facture sans devis, jouée</td>
 </tr>
 </tbody></table></div>
 </main>

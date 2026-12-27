@@ -25,6 +25,12 @@ import { siretDuClient, type CiviliteClient } from "./civilite";
 
 /** Ce qu'une facture porte de son client. */
 export type ClientDeLaFacture = {
+  /**
+   * Le brouillon ne le reprend pas : c'est celui du devis, ou de la fiche le
+   * jour de sa création. Sans civilité, il dit si son SIRET vaut
+   * (`siretDuClient`), comme il dit partout ailleurs ce qu'est ce client.
+   */
+  clientNom: string | null;
   clientAdresse: string | null;
   adresseChantier: string | null;
   clientCivilite: CiviliteClient | null;
@@ -34,6 +40,8 @@ export type ClientDeLaFacture = {
 
 /** Ce que sa fiche (et celle de son chantier) en dit aujourd'hui. */
 export type FicheDuClient = {
+  /** Lu seulement : sans civilité, c'est lui qui dit si le SIRET vaut (`siretDuClient`). */
+  nom: string | null;
   adresse: string | null;
   adresseChantier: string | null;
   civilite: CiviliteClient | null;
@@ -59,13 +67,19 @@ export function clientDuBrouillon(brouillon: ClientDeLaFacture, fiche: FicheDuCl
   const clientCivilite = sonSiret ? (fiche.civilite ?? brouillon.clientCivilite) : (brouillon.clientCivilite ?? fiche?.civilite ?? null);
   const clientALEtranger = fiche !== null ? fiche.aLEtranger : brouillon.clientALEtranger;
   return {
+    clientNom: brouillon.clientNom,
     clientAdresse: rempli(brouillon.clientAdresse) ? brouillon.clientAdresse : (fiche?.adresse ?? null),
     adresseChantier: rempli(brouillon.adresseChantier) ? brouillon.adresseChantier : (fiche?.adresseChantier ?? null),
     clientCivilite,
-    // La pièce ne porte jamais un SIRET que sa propre civilité cache : celui
-    // du devis part quand la fiche passe « À l'étranger », et revient de la
-    // fiche, décochée (`siretDuClient`).
-    clientSiret: siretDuClient({ civilite: clientCivilite, aLEtranger: clientALEtranger, siret: sonSiret ? siretDeLaFiche : brouillon.clientSiret }),
+    // La pièce ne porte jamais un SIRET que ce qu'elle dit du client cache (sa
+    // civilité, sinon son nom) : celui du devis part quand la fiche passe « À
+    // l'étranger », et revient de la fiche, décochée (`siretDuClient`).
+    clientSiret: siretDuClient({
+      nom: brouillon.clientNom,
+      civilite: clientCivilite,
+      aLEtranger: clientALEtranger,
+      siret: sonSiret ? siretDeLaFiche : brouillon.clientSiret,
+    }),
     clientALEtranger,
   };
 }

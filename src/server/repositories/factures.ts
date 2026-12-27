@@ -455,6 +455,7 @@ async function brouillonALaFiche(tx: DbOrTx, f: typeof factures.$inferSelect): P
   if (f.statut !== "brouillon") return f;
   const [fiche] = await tx
     .select({
+      nom: clients.nom,
       adresse: clients.adresse,
       adresseChantier: chantiers.adresseChantier,
       civilite: clients.civilite,

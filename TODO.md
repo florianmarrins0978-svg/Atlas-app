@@ -30,6 +30,9 @@ l'étranger » de la fiche, la TVA d'une vente due à sa facture. Reste :
 | la facture d'acompte chez qui fait « les deux » | elle prend « Prestations » d'office, sans question : rien ne se choisit sur un acompte aujourd'hui. À lui, si un acompte de vente de biens se présente |
 | la clause 3 des conditions générales d'origine | elle dit le taux d'un particulier ou d'une entreprise ; pour une mairie, le taux de la commande publique n'y est pas, quand le rappel du devis le dit (`src/lib/conditions-generales.ts`, `TEXTE_ORIGINE_CONDITIONS_GENERALES`). C'est son texte, qu'il a retenu tel quel et que chaque artisan réécrit : à lui |
 | les rangées à cocher | 5 copies du dessin de `ChoixEnRangees` restent (`docs/doublons-et-rustines.md`) |
+| le « Mr. » d'une collectivité sans pastille | « Département de Loire-Atlantique » sans pastille s'imprime « Mr. Département… », avec le SIRET et les règles d'un client public : la liste du « Mr. » ne lit pas les mots d'une collectivité (`MARQUEURS_PUBLICS`, `src/lib/civilite.ts`), voulu pour ne pas changer le nom imprimé de clients existants. À lui |
+| la case SIRET d'une société sans pastille | ses pièces portent son SIRET (`siretDuClient` lit le nom), sa fiche ne montre la case que sous une pastille (`casesDuClient`). Antérieur, réduit le 27 décembre 2026 : l'allumer sans pastille est un écran à dessiner. À lui |
+| la facture d'un passage d'entretien sans civilité | pas jouée en base : même appel (`siretDuClient`, `factures.ts`) et même relecture à l'émission que la facture sans devis, jouée par `scripts/test-siret-du-client-db.ts` |
 
 ## ⏳ LES PRIX D'UN FOURNISSEUR : SCANNER, IMPORTER, CHANGER, RETIRER PLUSIEURS, AUGMENTER (26 décembre 2026) : PLANCHE PUBLIÉE ; À LUI DE CHOISIR
 

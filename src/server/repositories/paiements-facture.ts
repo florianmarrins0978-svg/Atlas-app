@@ -32,7 +32,13 @@ import { echeancierDevis, type LigneAcompte } from "../../lib/acomptes-devis";
 import { montantDuProchainAcompte, rangDeLAcompteNote, surUneFacture } from "../../lib/acomptes-du-chantier";
 import { enCentimes, montantANoter } from "../../lib/rapprochement-bancaire";
 import { lireDevisQuiFaitFoi, lireLesDevisQuiFontFoi, lirePromesseDuDevis, lireTvaDuDevisQuiFaitFoi } from "./devis";
-import { offreLaFactureDAcompte, refusDeToucherUnAcompteFacture, seulSonNomChange, veutSaFactureDAcompte } from "../../lib/facture-d-acompte";
+import {
+  clientDeLaFactureDAcompte,
+  offreLaFactureDAcompte,
+  refusDeToucherUnAcompteFacture,
+  seulSonNomChange,
+  veutSaFactureDAcompte,
+} from "../../lib/facture-d-acompte";
 import { totauxAvecReduction } from "../../lib/reduction-devis";
 import { arretQuiRange, reglementSaisiLe } from "../../lib/pour-mon-comptable";
 import { acompteFige, clientDuDossier } from "../../lib/dossier-du-comptable";
@@ -911,7 +917,7 @@ export async function lireReglements(tx: DbOrTx, factureId: string): Promise<Reg
     factureDAcompteAFaire:
       laFacture
         ? offreLaFactureDAcompte({
-            client: { nom: laFacture.nom, civilite: laFacture.civilite },
+            client: clientDeLaFactureDAcompte(p.tvaDeLAcompte, { nom: laFacture.nom, civilite: laFacture.civilite }),
             tvaFigee: p.tvaDeLAcompte !== null,
             deja: factureDAcompte,
             travauxPartis,
@@ -1309,7 +1315,12 @@ async function lireAcomptesDuChantier(tx: DbOrTx, chantierId: string): Promise<A
         moyen: n.moyen,
         factureDAcompte: faite,
         aFaire: client
-          ? offreLaFactureDAcompte({ client, tvaFigee: n.tvaDeLAcompte !== null, deja: faite?.numero ?? null, travauxPartis: null })
+          ? offreLaFactureDAcompte({
+              client: clientDeLaFactureDAcompte(n.tvaDeLAcompte, client),
+              tvaFigee: n.tvaDeLAcompte !== null,
+              deja: faite?.numero ?? null,
+              travauxPartis: null,
+            })
           : false,
       };
     }),

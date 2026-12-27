@@ -111,14 +111,28 @@ export function casesDuClient(
 }
 
 /**
- * Le SIRET que ses pièces portent : celui de sa fiche, sauf quand un choix le
- * cache (`casesDuClient`). Repassé sur Mr ou Mme, ou coché « À l'étranger »,
- * il reste sur la fiche sans partir sur un devis ni une facture, qu'il
- * contredirait (la trouvaille 5 de la revue du 27 décembre 2026). Sans
- * civilité, rien n'a été choisi : aucun choix ne le cache.
+ * Le SIRET que ses pièces portent : celui de sa fiche, pour un client qui en a
+ * un (`casesDuClient`), une entreprise établie en France ou un client public.
+ * Sa règle du 27 décembre 2026 : *« Un client particulier n'a pas de siret
+ * seulement une entreprise »*. Repassé sur Mr ou Mme, ou coché « À
+ * l'étranger », il reste sur la fiche sans partir sur un devis ni une facture
+ * (la trouvaille 5 de la revue du 27 décembre 2026).
+ *
+ * **Sans civilité, c'est le nom qui dit ce qu'il est** (`categorieDuClient`),
+ * comme pour sa liste de clients, la sous-traitance et Chorus Pro. Une
+ * civilité retirée laissait partir le SIRET resté sur la fiche sous « Mr. Jean
+ * Morel » (`scripts/test-siret-du-client-db.ts`). Le « Mr. » ne lit pas les
+ * mots d'une collectivité (`MARQUEURS_PUBLICS`, et pourquoi) : « Collège Jules
+ * Verne » sans civilité s'imprime « Mr. », avec le SIRET d'un client public.
  */
-export function siretDuClient(client: { civilite: CiviliteChoisie; aLEtranger?: boolean | null; siret: string | null }): string | null {
-  return client.civilite == null || casesDuClient(client.civilite, client.aLEtranger).siret ? client.siret : null;
+export function siretDuClient(client: {
+  nom: string | null | undefined;
+  civilite: CiviliteChoisie;
+  aLEtranger?: boolean | null;
+  siret: string | null;
+}): string | null {
+  const categorie = categorieDuClient(client.nom, client.civilite);
+  return casesDuClient(categorie === "particulier" ? null : categorie, client.aLEtranger).siret ? client.siret : null;
 }
 
 /**

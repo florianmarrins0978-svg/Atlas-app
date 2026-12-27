@@ -7,7 +7,9 @@ import { clientChange, clientDuBrouillon, type ClientDeLaFacture, type FicheDuCl
  * Né le 26 décembre 2026 : un SIRET tapé sur la fiche après la facture créée
  * n'atteignait pas la pièce ; puis la revue du lot a trouvé le brouillon parti
  * en « Mr. » qui aurait reçu le SIRET d'une société. Le 27 décembre 2026, la
- * case « À l'étranger » de la fiche (sa réponse A), que le brouillon suit.
+ * case « À l'étranger » de la fiche (sa réponse A), que le brouillon suit ;
+ * puis sa règle : *« Un client particulier n'a pas de siret seulement une
+ * entreprise »*, et sans civilité, c'est le nom qui le dit.
  */
 
 let reussis = 0;
@@ -17,8 +19,9 @@ function ok(nom: string, verifier: () => void) {
   reussis++;
 }
 
-const vide: ClientDeLaFacture = { clientAdresse: null, adresseChantier: null, clientCivilite: null, clientSiret: null, clientALEtranger: null };
+const vide: ClientDeLaFacture = { clientNom: "Ribault", clientAdresse: null, adresseChantier: null, clientCivilite: null, clientSiret: null, clientALEtranger: null };
 const fiche: FicheDuClient = {
+  nom: "Ribault",
   adresse: "3 rue du Port, 44000 Nantes",
   adresseChantier: "18 avenue de la Gare, 44000 Nantes",
   civilite: "entreprise",
@@ -30,6 +33,7 @@ console.log("=== Le client d'un brouillon de facture ===\n");
 
 ok("un brouillon vide prend tout de la fiche", () => {
   assert.deepEqual(clientDuBrouillon(vide, fiche), {
+    clientNom: "Ribault",
     clientAdresse: fiche.adresse,
     adresseChantier: fiche.adresseChantier,
     clientCivilite: "entreprise",
@@ -40,6 +44,7 @@ ok("un brouillon vide prend tout de la fiche", () => {
 
 ok("ce que le brouillon porte ne bouge pas : c'est ce que le devis portait", () => {
   const porte: ClientDeLaFacture = {
+    clientNom: "Jardins Ribault",
     clientAdresse: "1 place du Marché, 44400 Rezé",
     adresseChantier: "2 allée des Pins, 44700 Orvault",
     clientCivilite: "entreprise",
@@ -73,10 +78,22 @@ ok("sans civilité, il prend celle de la fiche, même sans SIRET", () => {
   assert.equal(r.clientSiret, null);
 });
 
-ok("un SIRET de la fiche sans civilité garde celle du brouillon", () => {
-  const r = clientDuBrouillon({ ...vide, clientCivilite: "entreprise" }, { ...fiche, civilite: null });
-  assert.equal(r.clientCivilite, "entreprise");
-  assert.equal(r.clientSiret, "552 100 554 00025");
+// Sa règle du 27 décembre 2026 : une civilité retirée laissait partir le SIRET
+// resté sur la fiche, sous le nom d'une personne.
+ok("une fiche sans civilité : son nom dit si son SIRET vaut, et le brouillon garde sa civilité", () => {
+  const personne = clientDuBrouillon({ ...vide, clientCivilite: "entreprise" }, { ...fiche, civilite: null });
+  assert.equal(personne.clientCivilite, "entreprise");
+  assert.equal(personne.clientSiret, null, "le SIRET d'une fiche « Ribault » sans civilité part sur la pièce");
+  const societe = clientDuBrouillon({ ...vide, clientCivilite: "entreprise" }, { ...fiche, nom: "SARL Ribault", civilite: null });
+  assert.equal(societe.clientCivilite, "entreprise");
+  assert.equal(societe.clientSiret, "552 100 554 00025");
+});
+
+ok("un brouillon sans civilité ne garde son SIRET que sous un nom de société ou de collectivité", () => {
+  const avecSiret = { ...vide, clientSiret: "812 345 678 00021" };
+  assert.equal(clientDuBrouillon({ ...avecSiret, clientNom: "Jean Morel" }, null).clientSiret, null, "« Mr. Jean Morel » porte un SIRET");
+  assert.equal(clientDuBrouillon({ ...avecSiret, clientNom: "SARL Les Tilleuls" }, null).clientSiret, "812 345 678 00021");
+  assert.equal(clientDuBrouillon({ ...avecSiret, clientNom: "Mairie de Rezé" }, null).clientSiret, "812 345 678 00021");
 });
 
 ok("sans fiche (chantier sans client), rien ne change", () => {
