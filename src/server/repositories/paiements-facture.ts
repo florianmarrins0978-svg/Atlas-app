@@ -164,8 +164,7 @@ export async function reglerExigibilite(ctx: Ctx, regime: Exigibilite): Promise<
 
 /**
  * Son réglage « Un acompte ou un règlement paie » (migration 0268). La
- * colonne porte toujours une valeur ; une entreprise introuvable n'a rien
- * choisi, et c'est le partage de toujours.
+ * colonne porte toujours une valeur, `proportion` tant qu'il n'a rien choisi.
  */
 export async function methodeDesTauxDe(ctx: Ctx): Promise<MethodeDesTaux> {
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, (tx) => methodeDesTauxDans(tx, ctx.entrepriseId));
