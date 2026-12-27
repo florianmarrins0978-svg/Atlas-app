@@ -299,6 +299,12 @@ export const entreprises = pgTable("entreprises", {
    */
   docPlaces: jsonb("doc_places"),
   /**
+   * La forme de son devis validé (migration 0260) : `null`, la forme Cause ;
+   * sinon le tableau en cases, relu par `lireForme`
+   * (`src/lib/tableau-en-cases.ts`), jamais lu tel quel.
+   */
+  docForme: jsonb("doc_forme"),
+  /**
    * Les quatre couleurs du planning (migration 0113). `null` : celle de
    * l'apparence. Les règles vivent dans `src/lib/couleurs-planning.ts`.
    */
@@ -1601,6 +1607,12 @@ export const lignesPrix = pgTable(
      */
     achatRetenu: text("achat_retenu"),
     /**
+     * La référence de l'article (migration 0260), recopiée du prix fournisseur
+     * qui a chiffré la ligne : elle vit et tombe avec `achatRetenu`. Le devis
+     * en cases l'imprime dans sa colonne « Réf. ».
+     */
+    reference: text("reference"),
+    /**
      * Les deux bases de la main d'œuvre d'une ligne reprise (migration 0173),
      * comme `prixAncien` et `prixGrille` pour son travail : l'ancienne part,
      * et la même au prix du jour d'aujourd'hui quand il a bougé.
@@ -1930,6 +1942,8 @@ export const lignesDevis = pgTable(
     montant: numeric("montant", { precision: 10, scale: 2 }).notNull(),
     /** « 800 × 17,50 € » ne dit pas 800 de quoi sans elle (migration 0070). */
     unite: text("unite"),
+    /** La référence de l'article, descendue de la ligne de prix (migration 0260). */
+    reference: text("reference"),
     /**
      * Le document sait lui-même qu'il n'est pas complet (migration 0070).
      *

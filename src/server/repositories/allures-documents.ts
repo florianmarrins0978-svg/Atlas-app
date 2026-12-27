@@ -56,6 +56,7 @@ async function devisValide(tx: Tx, entrepriseId: string): Promise<ReglagesDuPapi
       fond: entreprises.docFond,
       accent: entreprises.docAccent,
       places: entreprises.docPlaces,
+      forme: entreprises.docForme,
       logoCle: entreprises.logoStorageKey,
       logoMime: entreprises.logoMime,
       fondCle: entreprises.fondStorageKey,
@@ -77,6 +78,7 @@ async function devisValide(tx: Tx, entrepriseId: string): Promise<ReglagesDuPapi
     logos: [...(e?.logoCle && e.logoMime ? [{ id: null, cle: e.logoCle, mime: e.logoMime }] : []), ...enPlus],
     places: e?.places,
     fond: { cle: e?.fondCle, mime: e?.fondMime },
+    forme: e?.forme,
   });
 }
 
@@ -196,6 +198,7 @@ async function ecrireLeDevis(tx: Ecriture, entrepriseId: string, r: ReglagesDuPa
       docFond: r.allure?.fond ?? null,
       docAccent: r.allure?.accent ?? null,
       docPlaces: r.places,
+      docForme: r.forme,
       logoStorageKey: sien?.cle ?? null,
       logoMime: sien?.mime ?? null,
       fondStorageKey: r.fond?.cle ?? null,

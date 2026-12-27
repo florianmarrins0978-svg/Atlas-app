@@ -428,6 +428,8 @@ export async function getOuCreerDevisBrouillon(ctx: Ctx, chantierId: string) {
             // de quoi ; sans l'état, le contrôle avant envoi devrait relire les
             // lignes de prix, qui ont pu bouger depuis.
             unite: l.unite,
+            // La référence de l'article, que le devis en cases imprime (migration 0260).
+            reference: l.reference,
             aChiffrer: l.aChiffrer,
             // **Le taux de sa catégorie descend au document** (migration 0073).
             // Recopié, jamais relu : un devis garde ce qu'il portait, et changer
@@ -500,6 +502,7 @@ export async function getOuCreerDevisBrouillon(ctx: Ctx, chantierId: string) {
           prixUnitaire: l.prixUnitaire,
           montant: l.montant,
           unite: l.unite,
+          reference: l.reference,
           aChiffrer: l.aChiffrer,
           tauxTva: l.tauxTva,
           mainDoeuvre: l.mainDoeuvre,

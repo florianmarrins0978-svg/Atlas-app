@@ -21,6 +21,7 @@ import {
 } from "../src/lib/reglages-du-papier";
 import { ALLURE_PAR_DEFAUT } from "../src/lib/allure-documents";
 import { placeDuJour, STYLE_DU_TEXTE_DU_JOUR } from "../src/lib/places-du-papier";
+import { formeLue, SITUATION_ORDINAIRE } from "../src/lib/tableau-en-cases";
 
 /**
  * CE QUE LE DEVIS ET LA FACTURE PORTENT, sans base ni écran (sa demande du
@@ -38,7 +39,7 @@ function cas(nom: string, f: () => void) {
   }
 }
 
-const RIEN: ReglagesDuPapier = { allure: null, logos: [], places: null, fond: null };
+const RIEN: ReglagesDuPapier = { allure: null, logos: [], places: null, fond: null, forme: null };
 const image = (n: string) => ({ cle: `essai/${n}.png`, mime: "image/png" });
 const VERT = { ...ALLURE_PAR_DEFAUT, fond: "#1c2b1c" };
 const neuf = (): EtatsDuPapier => ({ valide: { devis: RIEN, facture: RIEN }, brouillon: {} });
@@ -56,7 +57,7 @@ cas("régler le devis n'attend « Valider » que pour le devis", () => {
 
 cas("un réglage défait n'attend plus rien, même relu dans un autre ordre de clés", () => {
   const e = avecLeBrouillon(neuf(), "devis", { ...RIEN, allure: VERT });
-  assert.deepEqual(documentsAValider(avecLeBrouillon(e, "devis", { fond: null, places: null, logos: [], allure: ALLURE_PAR_DEFAUT })), []);
+  assert.deepEqual(documentsAValider(avecLeBrouillon(e, "devis", { forme: null, fond: null, places: null, logos: [], allure: ALLURE_PAR_DEFAUT })), []);
   assert.ok(reglagesPareils({ ...RIEN, fond: { cle: "a", mime: "b" } }, { ...RIEN, fond: { mime: "b", cle: "a" } }));
 });
 
@@ -134,6 +135,23 @@ cas("le fond allumé la première fois se pose ; éteint sans avoir servi, rien 
 cas("quelle image porte le fond vient des réglages, jamais de l'écran", () => {
   const { places } = fondBascule(RIEN, true, null);
   assert.equal(placesGardees({ ...places, fond: { ...places!.fond!, autre: true } }, RIEN)?.fond?.autre, false);
+});
+
+cas("la forme en cases du devis attend « Valider » ; « La même chose pour la facture » ne la lui donne pas", () => {
+  const forme = formeLue({ lignes: [{ titre: "Désignation", largeur: 300 }, { titre: "Montant", largeur: 100 }] }, SITUATION_ORDINAIRE);
+  assert.ok(forme);
+  const e = avecLeBrouillon(neuf(), "devis", { ...RIEN, forme });
+  assert.deepEqual(documentsAValider(e), ["devis"]);
+  assert.equal(e.valide.devis.forme, null, "la forme s'imprime avant « Valider »");
+  assert.deepEqual(reglagesCourants(e, "devis").forme, forme);
+  const f = commeLeDevis(avecLeBrouillon(e, "devis", { ...reglagesCourants(e, "devis"), allure: VERT }));
+  assert.equal(reglagesCourants(f, "facture").forme, null, "la facture en cases n'est pas dessinée");
+  assert.equal(reglagesCourants(f, "facture").allure?.fond, VERT.fond, "la facture n'a pas repris l'allure");
+  const v = valides(e);
+  assert.deepEqual(v.valide.devis.forme, forme);
+  assert.deepEqual(lireReglages(JSON.parse(JSON.stringify(v.valide.devis))).forme, forme, "relue, la forme n'est plus la même");
+  assert.equal(lireReglages({ ...RIEN, forme: { lignes: "abimee" } }).forme, null, "une forme illisible n'est pas un tableau");
+  assert.deepEqual(documentsAValider(avecLeBrouillon(v, "devis", { ...v.valide.devis, forme: null })), ["devis"], "revenir à la forme Cause attend « Valider »");
 });
 
 cas("l'adresse du devis reste celle de toujours", () => {

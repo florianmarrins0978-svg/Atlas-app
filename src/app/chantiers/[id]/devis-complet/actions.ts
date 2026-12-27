@@ -8,7 +8,7 @@ import { SiretMalFormeError, mettreAJourEntreprise, reconfirmerLeSiret } from "@
 import { PreuveRecenteExigeeError } from "@/server/preuve-recente";
 import { exigerProprietaire } from "@/server/autorisation";
 import { lireMarges, prixAchatCandidats } from "@/server/repositories/fournisseurs-partenaires";
-import { achatRetenuEnMots, prixDepuisAchat } from "@/lib/prix-achat";
+import { ceQueLAchatLaisse, prixDepuisAchat } from "@/lib/prix-achat";
 import { seulement } from "@/lib/champs-permis";
 // La ligne ajoutée à la dictée se compte par la règle de toutes les lignes : sa
 // copie d'ici multipliait en nombres à virgule, et ENREGISTRAIT 216,62 € pour
@@ -231,7 +231,7 @@ export async function choisirUnPrixDAchatAction(
     ctx,
     id,
     { prixUnitaire: calcul.venteHt, unite: prix.unite },
-    { achatRetenu: achatRetenuEnMots(prix) }
+    ceQueLAchatLaisse(prix)
   );
   if (!ligne) return { ok: false, raison: "Cette ligne n’est plus sur le devis. Rechargez l’écran." };
   // Le prix choisi est le sien, comme un prix tapé : l'agent l'apprend pareil.
@@ -625,9 +625,10 @@ export async function appliquerRetouchesAction(chantierId: string, changements: 
           // Ce qu'il a dicté de gras ou de taille, relu par le dépôt contre
           // son texte (`formeDuLibelle`) : l'écran ne fait que le transmettre.
           miseEnForme: c.miseEnForme ?? undefined,
-          // Le fournisseur sous la ligne, pour lui seul : relu par le serveur,
-          // jamais pris de l'écran (`achatQuiChiffreLAjout`).
-          achatRetenu: c.prixUnitaire === null ? null : await achatQuiChiffreLAjout(ctx, { libelle: c.libelle, quantite, unite: c.unite, prixUnitaire: prix }),
+          // Le fournisseur sous la ligne, pour lui seul, et la référence de
+          // l'article : relus par le serveur, jamais pris de l'écran
+          // (`achatQuiChiffreLAjout`).
+          ...(c.prixUnitaire === null ? {} : await achatQuiChiffreLAjout(ctx, { libelle: c.libelle, quantite, unite: c.unite, prixUnitaire: prix })),
         });
         // **Une ligne ajoutée au micro enseigne comme une ligne tapée** : il a
         // dit ce travail et vu son prix avant de cocher. « Rajoute la pose de

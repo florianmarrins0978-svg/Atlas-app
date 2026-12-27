@@ -176,6 +176,8 @@ type OptionsDeLigneNeuve = {
     hommesMainDoeuvre?: number | null;
     /** Le prix d'achat qui la chiffre, en mots (migration 0188), pour lui seul : le serveur seul le pose. */
     achatRetenu?: string | null;
+    /** La référence de l'article du même prix d'achat (migration 0260) : le serveur seul la pose. */
+    reference?: string | null;
     /** Sa mise en forme (migration 0220), relue contre son texte avant d'être posée. */
     miseEnForme?: unknown;
     /** Sur la ligne d'un forfait (migration 0225) : les lignes qu'il remplace, posées par le serveur seul. */
@@ -238,6 +240,7 @@ async function insererLigne(
       partGrille: options?.partGrille ?? null,
       hommesMainDoeuvre: options?.hommesMainDoeuvre ?? null,
       achatRetenu: options?.achatRetenu ?? null,
+      reference: options?.reference ?? null,
       miseEnForme: options?.miseEnForme === undefined ? null : formeDuLibelle(libelle, options.miseEnForme),
       lignesDuForfait: options?.lignesDuForfait ?? null,
       ordre: existantes.length,
@@ -282,6 +285,8 @@ type DuServeur = {
    * par le seul choix d'un prix d'achat (`choisirUnPrixDAchatAction`).
    */
   achatRetenu?: string | null;
+  /** La référence de l'article, posée avec `achatRetenu` (`ceQueLAchatLaisse`). */
+  reference?: string | null;
 };
 
 export async function modifierLignePrix(ctx: Ctx, id: string, data: DonneesDeLigne, duServeur?: DuServeur) {
@@ -334,6 +339,7 @@ async function reecrireLigne(
     partAncienne?: null;
     partGrille?: null;
     achatRetenu?: null;
+    reference?: null;
   } = seulement(data, [
     "libelle", "montant", "quantite", "prixUnitaire", "unite", "aChiffrer", "tauxTva",
   ]);
@@ -423,21 +429,24 @@ async function reecrireLigne(
   // LIGNE** (migration 0188) : « Matériaux Garnier, 8,90 € HT le sac » sous
   // un prix qu'il a changé dirait d'où vient un chiffre qui n'en vient plus.
   // En valeur, comme la reprise : la case du prix quittée sans retouche le
-  // renvoie écrit autrement, et ce n'est pas un prix changé.
+  // renvoie écrit autrement, et ce n'est pas un prix changé. **La référence
+  // de l'article tombe avec lui** (migration 0260) : elle venait du même
+  // choix, et rien ne dit plus que la ligne est cet article-là.
   if (
     duServeur?.achatRetenu === undefined &&
-    avant?.achatRetenu != null &&
+    (avant?.achatRetenu != null || avant?.reference != null) &&
     patch.prixUnitaire !== undefined &&
     !memeValeur(patch.prixUnitaire, avant.prixUnitaire)
   ) {
     patch.achatRetenu = null;
+    patch.reference = null;
   }
   const [row] = await tx
     .update(lignesPrix)
     .set({
       ...patch,
       ...(duServeur?.hommesMainDoeuvre !== undefined ? { hommesMainDoeuvre: duServeur.hommesMainDoeuvre } : {}),
-      ...(duServeur?.achatRetenu !== undefined ? { achatRetenu: duServeur.achatRetenu } : {}),
+      ...(duServeur?.achatRetenu !== undefined ? { achatRetenu: duServeur.achatRetenu, reference: duServeur.reference ?? null } : {}),
       updatedAt: new Date(),
     })
     .where(eq(lignesPrix.id, id))
@@ -1149,6 +1158,7 @@ export async function lierEnForfait(
       partGrille: l.partGrille,
       hommesMainDoeuvre: l.hommesMainDoeuvre,
       achatRetenu: l.achatRetenu,
+      reference: l.reference,
       lignesDuForfait: lireLesLignesDuForfait(l.lignesDuForfait),
       prestations: liens.filter((x) => x.lignePrixId === l.id).map((x) => x.prestationId),
     }));
@@ -1206,6 +1216,7 @@ export async function delierLeForfait(ctx: Ctx, chantierId: string, forfaitId: s
         partGrille: g.partGrille,
         hommesMainDoeuvre: g.hommesMainDoeuvre,
         achatRetenu: g.achatRetenu,
+        reference: g.reference,
         miseEnForme: g.miseEnForme ?? undefined,
         lignesDuForfait: g.lignesDuForfait,
       });

@@ -145,6 +145,7 @@ export async function appliquerPropositionPrix(
       joursMainDoeuvre: proposee.joursMainDoeuvre,
       hommesMainDoeuvre: proposee.hommesMainDoeuvre,
       achatRetenu: proposee.achatRetenu,
+      reference: proposee.reference,
       // La forme qu'il a dictée sur ses prestations habille la ligne qui les vend.
       miseEnForme: habillerLeLibelle(
         libelle,

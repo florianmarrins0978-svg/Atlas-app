@@ -15,6 +15,7 @@ import {
   sansLesSupprimes,
   type TailleImage,
 } from "./places-du-papier";
+import { lireForme, type FormeEnCases } from "./tableau-en-cases";
 
 /**
  * CE QUE LE DEVIS PORTE, ET CE QUE LA FACTURE PORTE, chacun entier : couleurs,
@@ -43,10 +44,16 @@ export type ReglagesDuPapier = {
   places: PlacesDuPapier | null;
   /** L'image propre du fond de page, ou `null` : il porte son logo. */
   fond: ImageRangee | null;
+  /**
+   * La forme de la page (migration 0260) : `null`, la forme Cause ; sinon le
+   * tableau en cases (`tableau-en-cases.ts`). Seul le devis en a une : la
+   * facture en cases n'est pas dessinée.
+   */
+  forme: FormeEnCases | null;
 };
 
 /** Ce que les écrans reçoivent : l'allure toujours entière, et les images par leur clé. */
-export type ReglagesMontres = { allure: Allure; logos: LogoPose[]; places: PlacesDuPapier | null; fond: string | null };
+export type ReglagesMontres = { allure: Allure; logos: LogoPose[]; places: PlacesDuPapier | null; fond: string | null; forme: FormeEnCases | null };
 
 /** Les deux documents, tels que réglés, et ceux qui attendent « Valider ». */
 export type AlluresMontrees = { reglages: Record<DocumentHabille, ReglagesMontres>; aValider: DocumentHabille[] };
@@ -84,6 +91,7 @@ export function lireReglages(brut: unknown): ReglagesDuPapier {
     logos: logos.slice(0, LOGOS_AU_PLUS),
     places: lirePlaces(r.places),
     fond: lireImage(r.fond),
+    forme: lireForme(r.forme),
   };
 }
 
@@ -116,8 +124,13 @@ export function avecLeBrouillon(e: EtatsDuPapier, d: DocumentHabille, r: Reglage
   return { ...e, brouillon };
 }
 
-/** « La même chose pour la facture » : elle reprend tout du devis tel qu'il est réglé. */
-export const commeLeDevis = (e: EtatsDuPapier): EtatsDuPapier => avecLeBrouillon(e, "facture", reglagesCourants(e, "devis"));
+/**
+ * « La même chose pour la facture » : elle reprend tout du devis tel qu'il est
+ * réglé, sauf sa forme : la facture en cases n'est pas dessinée, elle garde la
+ * sienne (la forme Cause).
+ */
+export const commeLeDevis = (e: EtatsDuPapier): EtatsDuPapier =>
+  avecLeBrouillon(e, "facture", { ...reglagesCourants(e, "devis"), forme: reglagesCourants(e, "facture").forme });
 
 export const documentsAValider = (e: EtatsDuPapier): DocumentHabille[] => DOCUMENTS_HABILLES.filter((d) => e.brouillon[d]);
 
@@ -134,6 +147,7 @@ const montrer = (r: ReglagesDuPapier): ReglagesMontres => ({
   logos: r.logos.map(({ id, cle }) => ({ id, cle })),
   places: r.places,
   fond: r.fond?.cle ?? null,
+  forme: r.forme,
 });
 
 export const alluresMontrees = (e: EtatsDuPapier): AlluresMontrees => ({

@@ -45,6 +45,7 @@ function cas(nom: string, fn: () => void) {
 const candidat = (c: Partial<PrixAchatCandidat>): PrixAchatCandidat => ({
   id: "p1",
   nom: "Pose de faïence",
+  reference: null,
   unite: "journée",
   prixHt: "380",
   releveLe: "12/10/2026",

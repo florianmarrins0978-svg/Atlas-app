@@ -160,6 +160,8 @@ export type LigneDuForfait = {
   partGrille: string | null;
   hommesMainDoeuvre: number | null;
   achatRetenu: string | null;
+  /** La référence de l'article (migration 0260). */
+  reference: string | null;
   lignesDuForfait: LigneDuForfait[] | null;
   /** Les prestations dictées rattachées à la ligne, dans leur ordre. */
   prestations: string[];
@@ -220,6 +222,9 @@ function lireUneLigne(x: unknown): LigneDuForfait | null {
     partGrille: o.partGrille as string | null,
     hommesMainDoeuvre: o.hommesMainDoeuvre as number | null,
     achatRetenu: o.achatRetenu as string | null,
+    // Un forfait lié avant la référence (migration 0260) n'en a pas : sa ligne
+    // se rend sans, elle ne se refuse pas.
+    reference: typeof o.reference === "string" ? o.reference : null,
     lignesDuForfait: dedans,
     prestations: o.prestations as string[],
   };

@@ -1,0 +1,239 @@
+import assert from "node:assert/strict";
+import { eq } from "drizzle-orm";
+import { pool } from "../src/server/db/client";
+import { entreprises, lignesDevis } from "../src/server/db/schema";
+import { withEntreprise } from "../src/server/db/with-entreprise";
+import { creerEntreprise } from "../src/server/repositories/entreprises";
+import { creerChantier } from "../src/server/repositories/chantiers";
+import { creerClient } from "../src/server/repositories/clients";
+import { ajouterMateriel } from "../src/server/repositories/materiel";
+import { ajouterPrixAchat, creerSociete, prixAchatCandidats, reglerMarge } from "../src/server/repositories/fournisseurs-partenaires";
+import { ajouterLignePrix, delierLeForfait, lierEnForfait, listerLignesPrix, modifierLignePrix } from "../src/server/repositories/lignes-prix";
+import { getOuCreerDevisBrouillon } from "../src/server/repositories/devis";
+import { appliquerPropositionPrix } from "../src/server/chiffrage/appliquer-proposition";
+import { achatQuiChiffreLAjout } from "../src/server/chiffrage/ajouts-dictes";
+import { reglerUnDocument, reprendreLeDevis, sesAllures, sesReglages, validerLesAllures } from "../src/server/repositories/allures-documents";
+import { ceQueLAchatLaisse } from "../src/lib/prix-achat";
+import { basculerLaTva, formeLue, SITUATION_ORDINAIRE, type FormeEnCases } from "../src/lib/tableau-en-cases";
+import { fermerLimiteur } from "../src/server/rate-limit";
+import { nettoyerBase, prouverIdentite } from "./_test-db";
+
+/**
+ * LE TABLEAU EN CASES, EN BASE, sous `atlas_app` (sa planche du 27 décembre
+ * 2026, `appli/soignee/reprendre-son-devis.html`). `test-tableau-en-cases.ts`
+ * tient les règles ; celle-ci, ce qu'aucune règle pure ne voit : la forme
+ * rangée dans le brouillon, imprimée à « Valider » (`entreprises.doc_forme`),
+ * gardée hors de la facture, relue telle quelle, et la référence d'un article
+ * suivie du prix fournisseur jusqu'à la ligne du devis, par les trois chemins
+ * qui chiffrent une ligne (le choix à la main, la proposition dictée, l'ajout
+ * dicté), puis à travers un forfait.
+ */
+let echecs = 0;
+async function essai(nom: string, fn: () => Promise<void>) {
+  try {
+    await nettoyerBase();
+    await fn();
+    console.log(`  ✓ ${nom}`);
+  } catch (e) {
+    echecs++;
+    console.log(`  ✗ ${nom}\n    ${(e as Error).message}`);
+  }
+}
+
+async function monter(nom: string) {
+  const { entreprise, utilisateurId } = await creerEntreprise(
+    { nom },
+    { email: `tc-${Math.random().toString(36).slice(2)}@essai.local`, nom: "Patron" }
+  );
+  return { utilisateurId, entrepriseId: entreprise.id, sessionId: await prouverIdentite(utilisateurId) };
+}
+type Ctx = Awaited<ReturnType<typeof monter>>;
+
+const FORME = (): FormeEnCases => {
+  const f = formeLue(
+    {
+      cases: [{ titre: "NUMERO", largeur: 58 }, { titre: "DATE", largeur: 58 }, { titre: "REFERENCE", largeur: 58 }],
+      lignes: [
+        { titre: "Ref", largeur: 52 },
+        { titre: "Désignation", largeur: 265 },
+        { titre: "Qté", largeur: 36 },
+        { titre: "Px unitaire", largeur: 64 },
+        { titre: "Montant H", largeur: 86 },
+      ],
+      totaux: [{ titre: "Total HT", largeur: 52 }, { titre: "TVA", largeur: 44 }, { titre: "NET A PAYER", largeur: 60 }],
+    },
+    SITUATION_ORDINAIRE
+  );
+  assert.ok(f);
+  return f;
+};
+
+/** Ce que « Valider » a imprimé : la colonne de son devis, telle que la base la garde. */
+const docForme = async (ctx: Ctx) =>
+  (
+    await withEntreprise(ctx.utilisateurId, ctx.entrepriseId, (tx) =>
+      tx.select({ forme: entreprises.docForme }).from(entreprises).where(eq(entreprises.id, ctx.entrepriseId))
+    )
+  )[0]?.forme ?? null;
+
+const regler = (ctx: Ctx, forme: FormeEnCases | null) => reglerUnDocument(ctx, "devis", (r) => ({ ...r, forme }));
+
+async function main() {
+  console.log("=== Le tableau en cases, en base ===\n");
+
+  await essai("la forme réglée attend « Valider » : ses devis gardent la forme Cause jusque-là", async () => {
+    const ctx = await monter("Brouillon");
+    const c = await regler(ctx, FORME());
+    assert.ok(c);
+    assert.deepEqual(c.allures.aValider, ["devis"]);
+    assert.equal(await docForme(ctx), null, "la forme s'imprime avant « Valider »");
+    assert.deepEqual((await sesReglages(ctx, "devis")).forme, FORME(), "le brouillon a perdu la forme");
+  });
+
+  await essai("« Valider » l'imprime ; relue de la base, c'est la même, gestes compris", async () => {
+    const ctx = await monter("Valide");
+    const forme = basculerLaTva(FORME());
+    await regler(ctx, forme);
+    const v = await validerLesAllures(ctx);
+    assert.deepEqual(v.allures.aValider, []);
+    assert.deepEqual(await docForme(ctx), forme);
+    assert.deepEqual((await sesAllures(ctx)).reglages.devis.forme, forme, "l'écran ne relit pas la forme validée");
+  });
+
+  await essai("« La même chose pour la facture » ne lui donne pas la forme ; valider les deux la laisse sans", async () => {
+    const ctx = await monter("Facture");
+    await regler(ctx, FORME());
+    const r = await reprendreLeDevis(ctx);
+    assert.equal(r.allures.reglages.facture.forme, null);
+    await validerLesAllures(ctx);
+    assert.equal((await sesReglages(ctx, "facture")).forme, null, "la facture en cases n'est pas dessinée");
+    assert.deepEqual((await sesReglages(ctx, "devis")).forme, FORME());
+  });
+
+  await essai("« Garder la forme Cause » après un tableau validé : la colonne revient à vide", async () => {
+    const ctx = await monter("Retour");
+    await regler(ctx, FORME());
+    await validerLesAllures(ctx);
+    await regler(ctx, null);
+    assert.deepEqual(await docForme(ctx), FORME(), "la forme Cause s'imprime avant « Valider »");
+    await validerLesAllures(ctx);
+    assert.equal(await docForme(ctx), null);
+  });
+
+  // `entreprises` n'a pas de RLS : chaque requête du dépôt y nomme
+  // l'entreprise en toutes lettres (`allures-documents.ts`, la fuite du logo du
+  // 29 août 2026). C'est ce chemin qui s'éprouve ici.
+  await essai("une autre entreprise ne voit ni ne change sa forme, par les chemins de ses écrans", async () => {
+    const a = await monter("A");
+    const b = await monter("B");
+    await regler(a, FORME());
+    await validerLesAllures(a);
+    assert.equal((await sesReglages(b, "devis")).forme, null);
+    assert.equal((await sesAllures(b)).reglages.devis.forme, null);
+    await regler(b, null);
+    await validerLesAllures(b);
+    assert.deepEqual(await docForme(a), FORME(), "valider chez B a touché la forme de A");
+  });
+
+  await essai("la base refuse une forme qui n'est pas un objet", async () => {
+    const ctx = await monter("Refus");
+    await assert.rejects(
+      withEntreprise(ctx.utilisateurId, ctx.entrepriseId, (tx) =>
+        tx.update(entreprises).set({ docForme: [1, 2] }).where(eq(entreprises.id, ctx.entrepriseId))
+      )
+    );
+  });
+
+  // ─── La référence de l'article ────────────────────────────────────────
+  async function fournisseur(ctx: Ctx) {
+    await reglerMarge(ctx, "materiel", "1.30");
+    const garnier = await creerSociete(ctx, "fournisseur", "Matériaux Garnier");
+    await ajouterPrixAchat(ctx, garnier.id, { nom: "Sac de terreau", reference: "TER50", unite: "sac", prixHt: "8.90", source: "Tapé" });
+    await ajouterPrixAchat(ctx, garnier.id, { nom: "Faïence murale", reference: " FAI2020 ", unite: "m²", prixHt: "32.00", source: "Tapé" });
+    await ajouterPrixAchat(ctx, garnier.id, { nom: "Gravier", reference: null, unite: "t", prixHt: "40.00", source: "Tapé" });
+    return prixAchatCandidats(ctx);
+  }
+
+  await essai("un prix fournisseur choisi pose sa référence ; un prix retapé la fait tomber avec la mention", async () => {
+    const ctx = await monter("Choix");
+    const candidats = await fournisseur(ctx);
+    const faience = candidats.find((c) => c.nom === "Faïence murale")!;
+    const chantier = await creerChantier(ctx, { nom: "Salle de bain" });
+    const ligne = await ajouterLignePrix(ctx, chantier.id, "Faïence", "0.00", { quantite: "8" });
+    // Le chemin de « choisirUnPrixDAchatAction », sans la session.
+    let l = await modifierLignePrix(ctx, ligne.id, { prixUnitaire: "41.60", unite: "m²" }, ceQueLAchatLaisse(faience));
+    assert.equal(l?.reference, "FAI2020", "la référence n'est pas posée, ou pas nettoyée");
+    l = await modifierLignePrix(ctx, ligne.id, { libelle: "Faïence murale blanche", prixUnitaire: "41.600" });
+    assert.equal(l?.reference, "FAI2020", "une description retouchée a fait tomber la référence");
+    l = await modifierLignePrix(ctx, ligne.id, { prixUnitaire: "45" });
+    assert.equal(l?.reference, null, "un prix retapé garde une référence qui n'en vient plus");
+    assert.equal(l?.achatRetenu, null);
+    const gravier = candidats.find((c) => c.nom === "Gravier")!;
+    l = await modifierLignePrix(ctx, ligne.id, { prixUnitaire: "52.00" }, ceQueLAchatLaisse(gravier));
+    assert.equal(l?.reference, null, "un article sans référence en a reçu une");
+    assert.ok(l?.achatRetenu, "la mention n'est pas posée : rien n'a été vérifié");
+  });
+
+  await essai("la référence descend au devis, à sa création comme à sa régénération", async () => {
+    const ctx = await monter("Devis");
+    const candidats = await fournisseur(ctx);
+    const client = await creerClient(ctx, { nom: "M. Faucher", telephone: "0600000000" });
+    const chantier = await creerChantier(ctx, { nom: "Salle de bain", clientId: client.id });
+    const ligne = await ajouterLignePrix(ctx, chantier.id, "Faïence", "0.00", { quantite: "8" });
+    await ajouterLignePrix(ctx, chantier.id, "Pose", "300.00");
+    await modifierLignePrix(ctx, ligne.id, { prixUnitaire: "41.60" }, ceQueLAchatLaisse(candidats.find((c) => c.nom === "Faïence murale")!));
+    const lignesDuDevis = async () => {
+      const d = await getOuCreerDevisBrouillon(ctx, chantier.id);
+      return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, (tx) =>
+        tx.select({ libelle: lignesDevis.libelle, reference: lignesDevis.reference }).from(lignesDevis).where(eq(lignesDevis.devisId, d.id))
+      );
+    };
+    let lues = await lignesDuDevis();
+    assert.deepEqual(lues.map((x) => x.reference).sort(), ["FAI2020", null].sort());
+    await modifierLignePrix(ctx, ligne.id, { prixUnitaire: "50" });
+    lues = await lignesDuDevis();
+    assert.deepEqual(lues.map((x) => x.reference), [null, null], "la régénération a gardé l'ancienne référence");
+  });
+
+  await essai("la proposition dictée et l'ajout dicté posent la référence du prix qui les chiffre", async () => {
+    const ctx = await monter("Dictée");
+    await fournisseur(ctx);
+    const c = await creerChantier(ctx, { nom: "Jardin" });
+    await ajouterMateriel(ctx, c.id, "3 sacs de terreau");
+    const r = await appliquerPropositionPrix(ctx, c.id);
+    assert.equal(r.succes, true, JSON.stringify(r));
+    const l = (await listerLignesPrix(ctx, c.id)).find((x) => x.libelle === "3 sacs de terreau");
+    assert.ok(l, "la ligne n'est pas écrite : rien n'a été vérifié");
+    assert.equal(l.reference, "TER50");
+    const juste = await achatQuiChiffreLAjout(ctx, { libelle: "2 sacs de terreau", quantite: "2", unite: "sac", prixUnitaire: "11.57" });
+    assert.equal(juste.reference, "TER50");
+    const autrePrix = await achatQuiChiffreLAjout(ctx, { libelle: "2 sacs de terreau", quantite: "2", unite: "sac", prixUnitaire: "12.00" });
+    assert.deepEqual(autrePrix, { achatRetenu: null, reference: null }, "un prix qui n'est pas celui du fournisseur garde sa référence");
+  });
+
+  await essai("liée en forfait puis déliée, la ligne garde sa référence", async () => {
+    const ctx = await monter("Forfait");
+    const candidats = await fournisseur(ctx);
+    const c = await creerChantier(ctx, { nom: "Terrasse" });
+    const terreau = await ajouterLignePrix(ctx, c.id, "Terreau", "0.00", { quantite: "4" });
+    const pose = await ajouterLignePrix(ctx, c.id, "Pose", "200.00");
+    await modifierLignePrix(ctx, terreau.id, { prixUnitaire: "11.57" }, ceQueLAchatLaisse(candidats.find((x) => x.nom === "Sac de terreau")!));
+    const lie = await lierEnForfait(ctx, c.id, [terreau.id, pose.id], "20.00");
+    assert.ok(lie.ok, JSON.stringify(lie));
+    const forfait = (await listerLignesPrix(ctx, c.id))[0];
+    const delie = await delierLeForfait(ctx, c.id, forfait.id);
+    assert.ok(delie.ok, JSON.stringify(delie));
+    const rendue = (await listerLignesPrix(ctx, c.id)).find((x) => x.libelle === "Terreau");
+    assert.equal(rendue?.reference, "TER50");
+  });
+
+  console.log(`\n${echecs === 0 ? "✅" : "❌"} ${echecs} échec(s).`);
+  await fermerLimiteur();
+  await pool.end();
+  process.exit(echecs === 0 ? 0 : 1);
+}
+
+main().catch((e) => {
+  console.error(e);
+  process.exit(1);
+});

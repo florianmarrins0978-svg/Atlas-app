@@ -238,9 +238,16 @@ const gardee: LigneDuForfait = {
   partGrille: null,
   hommesMainDoeuvre: null,
   achatRetenu: null,
+  reference: "HAI40",
   lignesDuForfait: null,
   prestations: ["p1"],
 };
+
+cas("une ligne liée avant la référence (migration 0260) se relit sans elle, elle ne se refuse pas", () => {
+  const dAvant = Object.fromEntries(Object.entries(gardee).filter(([cle]) => cle !== "reference"));
+  assert.deepEqual(lireLesLignesDuForfait([dAvant, dAvant]), [{ ...gardee, reference: null }, { ...gardee, reference: null }]);
+  assert.deepEqual(lireLesLignesDuForfait([gardee, { ...gardee, reference: 12 }])?.[1], { ...gardee, reference: null }, "une référence illisible part seule");
+});
 
 cas("les lignes gardées se relisent telles quelles", () => {
   const lues = lireLesLignesDuForfait(JSON.parse(JSON.stringify([gardee, { ...gardee, libelle: "Évacuation" }])));

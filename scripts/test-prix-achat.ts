@@ -9,6 +9,8 @@ import {
   lireTelephone,
   lireMorceauDeMessage,
   achatRetenuEnMots,
+  ceQueLAchatLaisse,
+  REFERENCE_AU_PLUS,
   margeEnPourcent,
   prixDAchatEnMots,
   phraseDeLaMargePropre,
@@ -44,6 +46,7 @@ function test(nom: string, fn: () => void) {
 const ciment: PrixAchatCandidat = {
   id: "1",
   nom: "Sac de ciment",
+  reference: null,
   unite: "sac",
   prixHt: "8.00",
   releveLe: "12/10/2026",
@@ -281,6 +284,26 @@ test("un prix tapé à la main se lit comme un prix lu sur un devis : zéro refu
   assert.equal(montantLu("8,90 € HT"), "8.90");
   assert.equal(montantLu("0,125"), "0.13");
   assert.equal(montantLu("sur devis"), null);
+});
+
+test("un prix d'achat laisse sur sa ligne le fournisseur en mots et la référence de l'article, nettoyée (migration 0260)", () => {
+  const c = { societeNom: "Matériaux Garnier", prixHt: "8.90", unite: "sac" };
+  assert.deepEqual(ceQueLAchatLaisse({ ...c, reference: " TER50 " }), { achatRetenu: achatRetenuEnMots(c), reference: "TER50" });
+  assert.equal(ceQueLAchatLaisse({ ...c, reference: null }).reference, null);
+  assert.equal(ceQueLAchatLaisse({ ...c, reference: "   " }).reference, null, "une référence vide ne s'imprime pas");
+  assert.equal(ceQueLAchatLaisse({ ...c, reference: "R".repeat(REFERENCE_AU_PLUS) }).reference, "R".repeat(REFERENCE_AU_PLUS));
+  assert.equal(ceQueLAchatLaisse({ ...c, reference: "R".repeat(REFERENCE_AU_PLUS + 1) }).reference, null, "plus longue que la case de la base, ce n'est pas une référence");
+});
+
+test("une ligne dictée chiffrée par un prix d'achat porte sa référence ; par un tarif, aucune", () => {
+  const achats = [{ ...ciment, reference: "CIM35" }];
+  const marges = { materiel: "1.30", mainOeuvre: null };
+  const p = prixDUneLigneDictee("3 sacs de ciment", 3, { tarifs: [], achats, marges });
+  assert.equal(p.origine, "achat");
+  assert.equal(p.reference, "CIM35");
+  const vente = prixDUneLigneDictee("3 sacs de ciment", 3, { tarifs: [{ tarifId: "t", intitule: "Sac de ciment", prix: "12.00", unite: "sac" }], achats, marges });
+  assert.equal(vente.origine, "vente");
+  assert.equal(vente.reference, undefined);
 });
 
 console.log(`\n${passed} test(s) réussi(s), ${failed} échoué(s).`);

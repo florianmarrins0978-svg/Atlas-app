@@ -130,6 +130,24 @@ export function achatRetenuEnMots(c: { societeNom: string; prixHt: string; unite
   return `${c.societeNom}, ${prixDAchatEnMots(c)}`;
 }
 
+/** Une référence d'article tient sur une case (migration 0260) ; plus longue, ce n'en est pas une. */
+export const REFERENCE_AU_PLUS = 80;
+
+/**
+ * CE QU'UN PRIX D'ACHAT LAISSE SUR LA LIGNE QU'IL CHIFFRE : le fournisseur en
+ * mots, pour lui seul (migration 0188), et la référence de l'article, que le
+ * devis en cases imprime (migration 0260). Les deux viennent du même choix et
+ * tombent ensemble quand le prix est retapé (`lignes-prix.ts`). Une référence
+ * vide ou trop longue ne se recopie pas : la case reste vide.
+ */
+export function ceQueLAchatLaisse(c: { societeNom: string; prixHt: string; unite: string; reference: string | null }): {
+  achatRetenu: string;
+  reference: string | null;
+} {
+  const reference = c.reference?.trim() ?? "";
+  return { achatRetenu: achatRetenuEnMots(c), reference: reference && reference.length <= REFERENCE_AU_PLUS ? reference : null };
+}
+
 /** La marge qui vaut chez une société : la sienne, sinon la générale de sa rubrique. */
 export function margeQuiVaut(propre: string | null, generale: string | null): string | null {
   return propre ?? generale;
@@ -259,6 +277,8 @@ export function quantiteDictee(texte: string): number {
 export type PrixAchatCandidat = {
   id: string;
   nom: string;
+  /** La référence de l'article chez son fournisseur, ou `null`. */
+  reference: string | null;
   unite: string;
   prixHt: string;
   /** « 12/10/2026 ». */
@@ -386,6 +406,8 @@ export type PrixDUneLigne = {
    * `appli/devis-fournisseur-pour-vous-seul.html`).
    */
   achatRetenu?: string;
+  /** La référence de l'article, du même prix d'achat (`ceQueLAchatLaisse`). */
+  reference?: string | null;
 };
 
 /**
@@ -482,6 +504,6 @@ export function prixDUneLigneDictee(
     unite: achat.unite,
     prixUnitaire: p.venteHt === null ? "0" : new Decimal(p.venteHt).div(q).toDecimalPlaces(2).toFixed(2),
     detail: `${achat.nom} : ${p.source}`,
-    ...(p.venteHt === null ? {} : { achatRetenu: achatRetenuEnMots(achat) }),
+    ...(p.venteHt === null ? {} : ceQueLAchatLaisse(achat)),
   };
 }
