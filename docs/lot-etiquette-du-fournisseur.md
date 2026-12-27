@@ -38,7 +38,7 @@ Ta capture montre l'étiquette couchée. Agrandie, elle porte « PV Public TTC �
 - La seconde formule des lignes écartées (« N lignes sans prix lisible, à taper. »), fausse pour un doublon et une ligne sans nom.
 - La décision « une facture ne se retire pas » prise par l'écran (`!facture &&`) : l'écran lit `seRetire`.
 - « le remise » dans le libellé du retrait de la remise.
-- La phrase « comme les prix déjà pris de ce devis » (ici et dans `ARCHITECTURE.md` §772) : ils ne restent plus.
+- La phrase « comme les prix déjà pris de ce devis » (ici et dans `ARCHITECTURE.md` §773) : ils ne restent plus.
 - Le calcul du prix barré écrit dans `remplacerPrixAchat` : il vit dans `prixBarre`, lu aussi au retrait.
 - « pas mesuré » au sujet du rafraîchissement dans `ARCHITECTURE.md` (§ du tiroir) : mesuré et corrigé.
 
@@ -116,7 +116,7 @@ Le skill `revue-des-oublis`, en lecture seule, sur le diff avant ce document : 1
 | `git grep -n 'lu-sans-prix' -- scripts` | 6. la phrase du devis déposé depuis la liste n'était jouée par aucune suite | corrigé : étape ajoutée à `test-fournisseurs-devis-e2e.ts`, un tableur sans prix, puis « Ne rien créer » n'écrit rien |
 | `grep -c 'retirer-le-devis' appli/soignee/prix-du-fournisseur.html` | 7. « Retirer » codé sans planche (§3 bis) | écarté : c'est le geste existant (`useRetraits`, `TiroirDesRetires`), à la place du « Retirer » d'une ligne de prix (`FournisseursPartenaires.tsx:1053`), sur ta demande directe. Dit plus haut, à contester si tu veux |
 | `git grep -n '!facture &&' -- src/app/reglages/fournisseurs` | 8. la règle « une facture ne se retire pas » décidée par l'écran | corrigé : `seRetire` et `GENRE_QUI_SE_RETIRE` dans `src/lib/achat-tva.ts`, lus par la page et le dépôt |
-| `git grep -n 'pas pu en lire\|LectureDuDevis' -- '*.md' docs` | 9. `HANDOVER.md`, `ARCHITECTURE.md` et un renvoi périmés | corrigé : `HANDOVER.md:1253`, `ARCHITECTURE.md` §772, `docs/lot-ticket-coupe.md:18` ; `node scripts/verifier-memoire.mjs` cohérente |
+| `git grep -n 'pas pu en lire\|LectureDuDevis' -- '*.md' docs` | 9. `HANDOVER.md`, `ARCHITECTURE.md` et un renvoi périmés | corrigé : `HANDOVER.md:1253`, `ARCHITECTURE.md` §773, `docs/lot-ticket-coupe.md:18` ; `node scripts/verifier-memoire.mjs` cohérente |
 | `sed -n 70,105p src/app/paysage/arrosage/actions-fournisseurs.ts` | 10. la raison brute du fournisseur d'IA arrive à l'écran | écarté : c'est la phrase prévue pour l'écran dans toute l'appli (`grep -rn "raison: r.erreur.message" src` : croquis, ticket, plan, calendrier d'école) ; le plan d'arrosage la rendait déjà ainsi |
 | `git grep -n 'Annuler le retrait de le' -- scripts` | 11. « Annuler le retrait de le devis », et déjà « de le chantier », « de le mot » | corrigé à la racine : `deLibelle` dans `TiroirDesRetires.tsx`, joué par `test-accord.ts` ; les suites visent `/^Annuler le retrait /` ; « la remise » au lieu de « le remise » |
 | `sed -n 159,170p scripts/test-fournisseurs-partenaires-rls.ts` | 12. le fichier du devis retiré n'était pas vérifié dans la sauvegarde | corrigé : la suite cherche `e.jpg` sous « Devis reçus » (19/19) |

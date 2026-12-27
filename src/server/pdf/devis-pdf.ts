@@ -26,6 +26,7 @@ import {
 } from "@/lib/conditions-documents";
 import type { Allure } from "@/lib/allure-documents";
 import type { PlacesDuPapier } from "@/lib/places-du-papier";
+import { LIBELLE_TOTAL_A_PAYER } from "@/lib/lignes-du-papier";
 import { LIBELLE_MAIN_DOEUVRE } from "@/lib/main-doeuvre-devis";
 import {
   TITRE_CONDITIONS_GENERALES,
@@ -354,7 +355,7 @@ export async function composerDevisPdf(
     // « TVA % » ni « TOTAL TTC » dans les colonnes (sa A du 6 décembre 2026).
     sansTva: !!data.autoliquidation || enFranchise(data),
     sansColonnesDeTva: enFranchise(data),
-    libelleTotalTtc: data.autoliquidation || enFranchise(data) ? "Total à payer" : undefined,
+    libelleTotalTtc: data.autoliquidation || enFranchise(data) ? LIBELLE_TOTAL_A_PAYER : undefined,
     // Ses conditions générales, après le bon pour accord.
     // Ses conditions générales, puis le formulaire de rétractation.
     annexes: [annexeConditionsGenerales(data, sansPrix), annexeFormulaire(data, sansPrix)].filter(

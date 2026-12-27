@@ -58,7 +58,7 @@
 <body>
 <main>
 <h1 id="létiquette-du-photinia--pourquoi-aucun-prix-retirer-un-devis-reçu-et-la-planche-des-prix-dun-fournisseur">L'étiquette du photinia : pourquoi aucun prix, retirer un devis reçu, et la planche des prix d'un fournisseur</h1>
-<p><em>Lot du 26 décembre 2026, branche <code>claude/blissful-galileo-6y17q0</code>. Niveau 3 (l'argent : devis) : la batterie <code>npm run verifier:avant-livraison</code> attend ton « oui », et <code>main</code> ton go.</em></p>
+<p><em>Lot du 26 décembre 2026, complété le 27, branche <code>claude/blissful-galileo-6y17q0</code>. Niveau 3 (l'argent : devis) : la batterie <code>npm run verifier:avant-livraison</code> attend ton « oui », et <code>main</code> ton go.</em></p>
 <h2 id="le-verdict">Le verdict</h2>
 <div class="tablewrap"><table><thead><tr>
 <th>Ta demande</th>
@@ -76,8 +76,13 @@
 <td><code>src/app/reglages/fournisseurs/FournisseursPartenaires.tsx</code>, <code>src/server/repositories/fournisseurs-partenaires.ts</code> (<code>retirerDevisRecu</code>), <code>src/lib/achat-tva.ts</code> (<code>seRetire</code>)</td>
 </tr>
 <tr>
+<td>Les devis supprimés n'enlèvent pas les lignes de prix ajoutées (27 décembre)</td>
+<td><strong>Corrigé.</strong> Un devis retiré emporte ses prix, et ceux qu'il avait remplacés reviennent ; « Annuler » rend tout. Un prix tapé après lui reste, sans son montant barré. Limite : un remplacement fait avant ce lot n'a pas de trace, son devis retiré part sans rien rendre</td>
+<td><code>src/server/repositories/fournisseurs-partenaires.ts</code> (<code>retirerDevisRecu</code>), <code>src/lib/prix-achat.ts</code> (<code>prixQuiRevient</code>, <code>prixAvantApresRetrait</code>), <code>drizzle/0262_un_devis_retire_emporte_ses_prix.sql</code></td>
+</tr>
+<tr>
 <td>Scanner les étiquettes en pépinière</td>
-<td><strong>Dessiné, rien de codé.</strong> Deux façons de compter le prix d'une étiquette : A, tu tapes le tien, le prix public reste en note ; B, le prix public sans la TVA des végétaux, moins ta remise chez ce fournisseur</td>
+<td><strong>Dessiné, rien de codé.</strong> Le prix d'une étiquette : <strong>A</strong>, ton choix du 27 décembre (« Je choisis la A ») : tu tapes le tien, le prix public reste en note</td>
 <td><code>appli/soignee/prix-du-fournisseur.html</code></td>
 </tr>
 <tr>
@@ -99,7 +104,10 @@
 <li><code>lireLeFichier</code> rend la <code>LectureDuDevis</code> entière : la raison d'un refus arrive à l'écran, et se journalise. Le type est descendu dans <code>src/lib/devis-fournisseur-lu.ts</code>.</li>
 <li><code>prixAProposer</code> dit ce qui est proposé, et sinon pourquoi rien : la raison de la lecture, « Cause n'y a trouvé aucun article. », ou les lignes laissées de côté.</li>
 <li><code>ecarteesEnMots</code> dit les lignes laissées de côté d'une seule façon, sur la fiche et sur le plan d'arrosage, qui les taisait. Le compte réunit les lignes sans nom, sans prix hors taxes et, sur un tableur, les doublons : la phrase les nomme toutes.</li>
-<li>« Retirer » sous chaque devis reçu (<code>retirerDevisRecuAction</code>, <code>retirerDevisRecu</code>, <code>useRetraits</code>). Le fichier reste au stockage et part dans ta sauvegarde, comme les prix déjà pris de ce devis.</li>
+<li>« Retirer » sous chaque devis reçu (<code>retirerDevisRecuAction</code>, <code>retirerDevisRecu</code>, <code>useRetraits</code>). Le fichier reste au stockage et part dans ta sauvegarde.</li>
+<li>Ses prix partent avec lui, dans la même transaction. Un prix remplacé garde désormais la trace de la ligne qu'il remplace (<code>prix_achat.remplace_id</code>, migration 0262, clé double dans l'entreprise) ; au retrait, celle-ci revient (<code>prixQuiRevient</code>), en passant les prix des devis retirés. Un prix plus récent reste, et son prix barré prend celui d'avant le devis retiré (<code>prixAvantApresRetrait</code>, <code>prixBarre</code>).</li>
+<li>À l'écran, pendant « Annuler », les prix du devis se masquent avec lui (<code>prixEncoreLa</code>), et un document déposé dans ces six secondes ne les rapproche plus.</li>
+<li>Le tiroir des retraits garde une ligne écrite masquée jusqu'à ce que la page redemandée soit peinte (<code>useRetraits</code>, <code>ecrits</code>). Avant, elle reparaissait entre la réponse de l'écriture et ce retour : 48 ms en local pour les deux prix du devis retiré, davantage sur ton téléphone. Le défaut valait pour les dix-sept écrans qui retirent.</li>
 <li>Le tiroir des retraits contracte « de » : « Annuler le retrait du devis », plus « de le devis » ; et la remise du devis est féminine (<code>deLibelle</code>).</li>
 </ul>
 <h2 id="ce-que-la-correction-a-supprimé">Ce que la correction a supprimé</h2>
@@ -110,6 +118,9 @@
 <li>La seconde formule des lignes écartées (« N lignes sans prix lisible, à taper. »), fausse pour un doublon et une ligne sans nom.</li>
 <li>La décision « une facture ne se retire pas » prise par l'écran (<code>!facture &amp;&amp;</code>) : l'écran lit <code>seRetire</code>.</li>
 <li>« le remise » dans le libellé du retrait de la remise.</li>
+<li>La phrase « comme les prix déjà pris de ce devis » (ici et dans <code>ARCHITECTURE.md</code> §773) : ils ne restent plus.</li>
+<li>Le calcul du prix barré écrit dans <code>remplacerPrixAchat</code> : il vit dans <code>prixBarre</code>, lu aussi au retrait.</li>
+<li>« pas mesuré » au sujet du rafraîchissement dans <code>ARCHITECTURE.md</code> (§ du tiroir) : mesuré et corrigé.</li>
 </ul>
 <h2 id="ce-qui-a-été-fait-autrement-ou-refusé-et-pourquoi">Ce qui a été fait autrement, ou refusé, et pourquoi</h2>
 <div class="tablewrap"><table><thead><tr>
@@ -133,6 +144,14 @@
 <td>C'est le geste de tous les retraits de l'appli, à la même place que le « Retirer » d'une ligne de prix, avec le même tiroir. Rien de neuf à dessiner. Si tu le veux ailleurs, dis-le</td>
 </tr>
 <tr>
+<td>Un remplacement d'avant ce lot ne rend rien au retrait de son devis</td>
+<td>Il n'a laissé aucune trace de la ligne remplacée. La retrouver par le nom ou la date pourrait rendre le mauvais prix : <code>.claude/rules/migrations.md</code>, « jamais une valeur plausible ». Le geste « Annuler » protège pendant six secondes ; après, le prix se retape</td>
+</tr>
+<tr>
+<td>La planche ne change pas pour les prix d'un devis retiré</td>
+<td>Rien ne change à l'écran sauf ce qui disparaît : les prix partent avec la ligne du devis. La planche ne montre aucun prix lu sur ces deux photos, elle n'a donc rien à montrer qui part</td>
+</tr>
+<tr>
 <td>La raison du fournisseur d'IA affichée telle quelle</td>
 <td>C'est la phrase prévue pour l'écran dans toute l'appli : 17 lignes de 9 services la rendent ainsi (<code>grep -rn "raison: r.erreur.message" src</code>)</td>
 </tr>
@@ -141,6 +160,9 @@
 <blockquote>J'ai mis cette photo-là chez mon fournisseur. Ces deux photos, donc la photo d'une étiquette d'un Fotinia. Et je comprends pas pourquoi il n'a pas réussi à me l'intégrer dans l'application en me proposant du coup le prix. Comme on fait avec un devis. Et ce que j'aimerais aussi, c'est peut-être d'intégrer un scan chez les fournisseurs pour qu'ils puissent passer en pépinière, scanner les produits et que ça les intègre directement dans la catégorie fournisseur. Et je veux également pouvoir supprimer les photos qui est en bas. Parce que là, les deux, elles restent et si je veux les virer, je peux pas.</blockquote>
 <blockquote>D'ailleurs, quand je vais chez mon fournisseur et que je veux ajouter un prix à cet endroit-là, c'est là où il faudrait mettre le scan et la possibilité d'importer un fichier. Tu mets importer un fichier et en cliquant dessus, tu mets prendre une photo, la photothèque ou le PDF.</blockquote>
 <blockquote>Une fois que les prix seront établis, il faut sur chaque ligne de prix pouvoir cliquer et modifier le prix si admettons le prix change. Il faut pouvoir supprimer une ligne, ou plusieurs lignes d'ailleurs. Et en haut, j'aimerais la possibilité de rajouter un pourcentage comme on a fait sur le devis. Admettons si tous les ans, au lieu de changer à chaque fois les prix 1 à 1, on rajoute 5, 10, 15% en plus sur l'ensemble des prix. Donc tu fais comme pour le devis, la possibilité de choisir 5, 10, 15 ou de taper un pourcentage soi-même.</blockquote>
+<p>Le 27 décembre 2026 :</p>
+<blockquote>les devis supprimés n'enlèvent pas les lignes de prix ajoutées. ?</blockquote>
+<blockquote>Je choisis la A</blockquote>
 <h2 id="les-inventaires">Les inventaires</h2>
 <div class="tablewrap"><table><thead><tr>
 <th>Liste</th>
@@ -149,8 +171,8 @@
 </tr></thead><tbody>
 <tr>
 <td>fichiers du lot</td>
-<td><code>git diff --name-only origin/main...HEAD</code></td>
-<td>31</td>
+<td><code>git diff --name-only origin/main...HEAD</code> (après le commit du 27)</td>
+<td>34</td>
 </tr>
 <tr>
 <td>écrans atteints</td>
@@ -186,6 +208,26 @@
 <td>suites navigateur qui ouvrent la fiche d'un fournisseur</td>
 <td><code>grep -ln "reglages/fournisseurs" scripts/*e2e*.ts</code></td>
 <td>5</td>
+</tr>
+<tr>
+<td>écritures de <code>prix_achat</code></td>
+<td><code>git grep -nE 'insert\(prixAchat\)|update\(prixAchat\)' -- src</code></td>
+<td>7, toutes dans <code>fournisseurs-partenaires.ts</code></td>
+</tr>
+<tr>
+<td>appelants de <code>remplacerPrixAchat</code> et <code>retirerDevisRecu</code></td>
+<td><code>grep -rl remplacerPrixAchat src scripts</code>, <code>grep -rl retirerDevisRecu src scripts</code></td>
+<td>4 et 6</td>
+</tr>
+<tr>
+<td>fichiers qui montent le tiroir des retraits</td>
+<td><code>git grep -l 'useRetraits(' -- src</code></td>
+<td>18 (le crochet compris), 18 appels</td>
+</tr>
+<tr>
+<td>suites navigateur qui jouent le tiroir</td>
+<td><code>grep -lE "Annuler le retrait|aria-label\^=\"Annuler" scripts/*e2e*.ts</code>, plus celles dont le nom dit retrait, supprimer, retirer, glisser</td>
+<td>13</td>
 </tr>
 <tr>
 <td>gestes de la planche joués</td>
@@ -235,6 +277,30 @@
 <td><code>grep -rn "retirer(CLE_REDUCTION" src</code> : 1</td>
 <td><code>npm run niveau</code> : le devis</td>
 <td><code>npm run test:e2e -- --seulement "reduction-devis"</code> (verte)</td>
+</tr>
+<tr>
+<td>Migration 0262 (<code>remplace_id</code>, unicité et clé double)</td>
+<td><code>test-liens-dans-l-entreprise-db.ts</code> exige une clé double entre deux tables de l'entreprise : la première version (clé simple) y était dénoncée</td>
+<td><code>npm run db:migrate</code> au démarrage de ton espace</td>
+<td><code>npx tsx scripts/test-migration-0262-base-habitee.ts</code> (5/5, sous <code>atlas_owner</code>, deux entreprises, FORCE RLS) ; <code>test-liens-dans-l-entreprise-db.ts</code> (vert ; la clé simple remise, la requête la dénonce)</td>
+</tr>
+<tr>
+<td><code>retirerDevisRecu</code> emporte ses prix</td>
+<td><code>git grep -nE 'insert\(prixAchat\)|update\(prixAchat\)' -- src</code> : 7, un seul fichier ; aucune autre table ne vise <code>prix_achat</code></td>
+<td>6 fichiers</td>
+<td><code>test-fournisseurs-partenaires-rls.ts</code> sous <code>atlas_app</code> (19/19 ; rouge « n'est pas revenu » sans le retour, rouge « garde son montant barré » sans le recalcul) ; <code>test-prix-achat.ts</code> (26/26)</td>
+</tr>
+<tr>
+<td><code>useRetraits</code> garde l'écrit masqué jusqu'à la page redemandée</td>
+<td>les 18 fichiers qui le montent</td>
+<td>17 écrans</td>
+<td><code>test-fournisseurs-devis-e2e.ts</code> étape 7 ter : aucune ligne ne reparaît, rouge à <code>[0,2,0]</code> sur l'ancien crochet ; 26 suites navigateur des retraits (corriger-la-facture, glisser-ligne-facture, glisser-supprimer, glisser-une-ligne, ia-03, informations, le-client-s-est-trompe, prix, retirer-sans-casser-le-lien, retrait-differe, retrait-ne-revient-pas, supprimer-du-planning, catalogue-mes-mots, fiche-entretien, photos, marche-arriere, et celles que ces motifs prennent) : 26/26, 136 contrôles</td>
+</tr>
+<tr>
+<td><code>prixEncoreLa</code> et la lecture pendant « Annuler » (<code>connus</code>)</td>
+<td><code>grep -n "societe\.prix\b" FournisseursPartenaires.tsx</code> : 1, la source de <code>restants</code></td>
+<td><code>/reglages/fournisseurs</code></td>
+<td>les 5 suites navigateur qui ouvrent la fiche d’un fournisseur (assistant-joint-le-devis, fournisseurs-devis, marche-arriere, prix-negatif-partout, sans-banque-la-suite) : 5/5</td>
 </tr>
 <tr>
 <td>La planche</td>
@@ -293,7 +359,7 @@
 <tr>
 <td><code>git grep -n 'pas pu en lire|LectureDuDevis' -- '*.md' docs</code></td>
 <td>9. <code>HANDOVER.md</code>, <code>ARCHITECTURE.md</code> et un renvoi périmés</td>
-<td>corrigé : <code>HANDOVER.md:1253</code>, <code>ARCHITECTURE.md</code> §772, <code>docs/lot-ticket-coupe.md:18</code> ; <code>node scripts/verifier-memoire.mjs</code> cohérente</td>
+<td>corrigé : <code>HANDOVER.md:1253</code>, <code>ARCHITECTURE.md</code> §773, <code>docs/lot-ticket-coupe.md:18</code> ; <code>node scripts/verifier-memoire.mjs</code> cohérente</td>
 </tr>
 <tr>
 <td><code>sed -n 70,105p src/app/paysage/arrosage/actions-fournisseurs.ts</code></td>
@@ -321,6 +387,74 @@
 <td>joués ici : <code>npx tsc --noEmit</code> vert ; les suites ci-dessous ; l'écran par <code>test-fournisseurs-devis-e2e.ts</code> ; la planche par <code>parcourir.mjs</code> et ses captures regardées. Pas vérifiable ICI : tes raisons d'IA (<code>npm run verifier:ia</code> sur ton espace). Le retrait pendant une lecture ouverte : <code>accepterLignesDuDevisAction</code> relit le devis par <code>getDevisRecu</code> (<code>actions.ts:528</code>), qui filtre <code>deleted_at</code> ; pas joué</td>
 </tr>
 </tbody></table></div>
+<h3 id="seconde-revue-le-27-décembre-sur-ce-qui-a-été-ajouté">Seconde revue, le 27 décembre, sur ce qui a été ajouté</h3>
+<p>Le skill <code>revue-des-oublis</code> sur le diff des prix d'un devis retiré : 12 trouvailles.</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Ce qu'elle a cherché</th>
+<th>Ce qu'elle a trouvé</th>
+<th>Ce que la session en a fait</th>
+</tr></thead><tbody>
+<tr>
+<td><code>scripts/test-liens-dans-l-entreprise-db.ts:37-50</code></td>
+<td>1. la clé de <code>remplace_id</code> sur l'id seul : la batterie l'aurait dénoncée</td>
+<td>corrigé : unicité <code>(id, entreprise_id)</code> et clé double, <code>ON DELETE SET NULL ("remplace_id")</code> ; suite de base habitée neuve ; la clé simple remise, la requête la dénonce</td>
+</tr>
+<tr>
+<td><code>git grep -n 'comme les prix déjà pris' -- docs</code></td>
+<td>2. ce document disait encore que les prix restent</td>
+<td>corrigé</td>
+</tr>
+<tr>
+<td><code>git status --porcelain docs/</code></td>
+<td>3. ce document ne parlait pas du 27</td>
+<td>corrigé : la demande, le verdict, les inventaires, ce que ça casse</td>
+</tr>
+<tr>
+<td><code>git grep -l 'useRetraits(' -- src</code></td>
+<td>4. les suites des écrans du tiroir jouées avant le changement du crochet</td>
+<td>corrigé : rejouées après, 26/26</td>
+</tr>
+<tr>
+<td><code>grep -n '^## 2026-12-27' CHANGELOG.md</code></td>
+<td>5. pas d'entrée du jour</td>
+<td>corrigé : sous le 27 décembre</td>
+</tr>
+<tr>
+<td><code>grep -n 'pas au-delà|pas mesuré' ARCHITECTURE.md</code></td>
+<td>6. <code>ARCHITECTURE.md</code> et <code>HANDOVER.md</code> disaient encore « pas mesuré »</td>
+<td>corrigé</td>
+</tr>
+<tr>
+<td><code>origin/main:src/app/reglages/fournisseurs/actions.ts:483</code></td>
+<td>7. les remplacements faits sur ta base avant ce lot n'ont pas de trace : leur devis retiré ne rend rien</td>
+<td>écarté, dit plus haut : deviner l'ancien prix est interdit ; « Annuler » protège</td>
+</tr>
+<tr>
+<td><code>fournisseurs-partenaires.ts:293</code></td>
+<td>8. le prix barré d'un prix plus récent gardait le montant du devis retiré</td>
+<td>corrigé : <code>prixAvantApresRetrait</code>, joué en base</td>
+</tr>
+<tr>
+<td><code>FournisseursPartenaires.tsx:1195</code></td>
+<td>9. un document déposé pendant « Annuler » rapprochait encore les prix masqués</td>
+<td>corrigé : la lecture reçoit <code>restants</code></td>
+</tr>
+<tr>
+<td><code>grep -o 'Lu sur [^&lt;"]*' appli/soignee/prix-du-fournisseur.html</code></td>
+<td>10. la planche disait ce qu'elle ne montre pas</td>
+<td>corrigé : la planche reste telle que publiée</td>
+</tr>
+<tr>
+<td><code>FournisseursPartenaires.tsx:874</code></td>
+<td>11. la règle « un prix part avec son devis » écrite dans l'écran</td>
+<td>corrigé : <code>prixEncoreLa</code>, <code>src/lib/prix-achat.ts</code>, jouée par <code>test-prix-achat.ts</code></td>
+</tr>
+<tr>
+<td><code>git diff --name-only origin/main...HEAD | wc -l</code></td>
+<td>12. le nombre de fichiers du lot ne se retrouvait pas</td>
+<td>corrigé</td>
+</tr>
+</tbody></table></div>
 <h2 id="les-tests">Les tests</h2>
 <div class="tablewrap"><table><thead><tr>
 <th>Suite</th>
@@ -336,7 +470,15 @@
 </tr>
 <tr>
 <td><code>npx tsx scripts/test-fournisseurs-partenaires-rls.ts</code> (sous <code>atlas_app</code>)</td>
-<td>19/19 ; rouge à 18/19 sans la borne du genre</td>
+<td>19/19 ; rouge à 18/19 sans la borne du genre, sans le retour des prix remplacés, sans le recalcul du prix barré</td>
+</tr>
+<tr>
+<td><code>npx tsx scripts/test-prix-achat.ts</code></td>
+<td>26/26</td>
+</tr>
+<tr>
+<td><code>npx tsx scripts/test-migration-0262-base-habitee.ts</code>, <code>test-liens-dans-l-entreprise-db.ts</code></td>
+<td>5/5, vert</td>
 </tr>
 <tr>
 <td><code>test-grand-ticket-db</code>, <code>test-sans-banque-la-suite-db</code> (49/49), <code>test-ecritures-declarees</code>, <code>test-appel-fournisseurs-ia</code>, <code>test-regles-du-patron</code> (47)</td>
@@ -359,7 +501,8 @@
 <p>Pas jouée : niveau 3, <code>npm run verifier:avant-livraison</code> attend ton « oui ».</p>
 <h2 id="la-mesure">La mesure</h2>
 <ul>
-<li>trouvé par la revue : 13 (11 corrigées, 2 écartées avec leur raison)</li>
+<li>trouvé par la revue : 25 (13 le 26, dont 11 corrigées ; 12 le 27, dont 11 corrigées)</li>
+<li>trouvé par le patron avant livraison : 1 (les prix d'un devis retiré restaient)</li>
 <li>trouvé par le patron après livraison : 0</li>
 </ul>
 <h2 id="ce-qui-reste-ouvert">Ce qui reste ouvert</h2>
@@ -368,8 +511,8 @@
 <th>Qui le tranche</th>
 </tr></thead><tbody>
 <tr>
-<td>Le prix d'une étiquette : A (tu tapes le tien) ou B (prix public sans TVA, moins ta remise)</td>
-<td>toi, sur la planche</td>
+<td>Le prix d'une étiquette</td>
+<td><strong>tranché : A</strong>, le 27 décembre</td>
 </tr>
 <tr>
 <td>L'étiquette scannée ne garde ni photo ni devis ; « PDF » couvre aussi Excel</td>

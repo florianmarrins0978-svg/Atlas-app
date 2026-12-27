@@ -188,7 +188,7 @@ Les lots de la comptable (recherche, zip, « Nouveau depuis votre passage », va
 - **toute écriture qui change le total rend « dont main d'œuvre »** (`mainDoeuvreTenueSousLeTotal`), et l'écran l'affiche (`tenirLaMainDoeuvre`). Un geste neuf qui change le total fait de même ;
 - **une rangée de l'écran se dessine par `rangee()`**, pour les deux blocs, et la croix par `CroixDeLaLigne` (partagée avec le devis) ;
 - **un chiffre refusé sur une ligne revient de la base** : le refus de `majLigneDeFacture` porte `enBase`, et `persisterLigne` remet la case envoyée sur ces chiffres. Un geste neuf qui écrit un chiffre de ligne rend de même ce que la base garde ; sans cela, le total de l'écran compte ce qu'elle a refusé. Le prix et la quantité se lisent par `lireLeNombreTape`, la règle du devis qui dit pourquoi elle refuse, avec sa phrase : un appelant neuf la reprend, il ne la réécrit pas ;
-- **le tiroir « Annuler » garde masqué ce qu'il écrit**, jusqu'à la réponse de chaque écriture (`useRetraits`, `enEcriture`), puis jusqu'à ce que la page redemandée soit peinte (`ecrits`, `ARCHITECTURE.md` §772) : un écran qui garde sa liste en état la retire lui-même dans `valider`, avant de rendre la main, sans quoi la ligne reparaît ;
+- **le tiroir « Annuler » garde masqué ce qu'il écrit**, jusqu'à la réponse de chaque écriture (`useRetraits`, `enEcriture`), puis jusqu'à ce que la page redemandée soit peinte (`ecrits`, `ARCHITECTURE.md` §773) : un écran qui garde sa liste en état la retire lui-même dans `valider`, avant de rendre la main, sans quoi la ligne reparaît ;
 - **le bouton s'appelle « Modifier la facture »** et l'écran « Facture » (sa réponse du 17 décembre). Pour faire quitter une case, une planche clique le titre de l'écran (`h1`), jamais son mot ;
 - **les règlements reçus se comparent au total à l'envoi**, par une seule règle (`refusDesReglementsAuDelaDuTotal`, `src/lib/acomptes-facture.ts`) que l'envoi (`emettreDansLaBase`) et la facture électronique appellent. Un refus neuf de l'envoi se rend par sa classe d'erreur, ajoutée aux deux `catch` de `src/app/chantiers/[id]/facture/actions.ts` : sans elle, l'écran dit « La facture n'a pas pu être envoyée. » (vu rouge au navigateur).
 ## UN TEXTE LU NE S'ÉCRIT DANS SES RÉGLAGES QUE PAR LA RÈGLE DE SA CASE (17 décembre 2026)
@@ -1251,7 +1251,7 @@ enregistré**. `ARCHITECTURE.md` §473 dit les décisions.
 **Ce qui n'est pas éprouvé ici** : la lecture IA d'un devis reçu (aucune clé
 sur ce poste). Le dépôt, lui, a été joué au navigateur : la photo est rangée,
 nommée, listée, et l'écran dit « Devis gardé. », la raison de la lecture
-(`prixAProposer`, `ARCHITECTURE.md` §772), puis « Tapez les prix dans « Prix » ».
+(`prixAProposer`, `ARCHITECTURE.md` §773), puis « Tapez les prix dans « Prix » ».
 
 **Le 20 octobre** : `0133` ajoute `email`, `debut_mail`, `fin_mail` à
 `societes_achat`. L'adresse se règle sur la fiche (Réglages) ; le début et la
@@ -1731,10 +1731,12 @@ avant `main`, **uniquement sur son accord**. Détail : `ARCHITECTURE.md` §421.
 |---|---|
 | **les écrans** | `src/app/termines/tva/collectee/`, `deductible/`, le tableau commun `TableauCalculette.tsx` |
 | **la porte** | `LigneMontant` avec `lien` : le mot ouvre, le chiffre copie ; sans `lien`, la rangée entière copie |
-| **la règle** | `src/lib/tva-par-taux.ts` : répartit une ligne du relevé entre les taux de sa pièce, sans jamais changer un total |
-| **le dépôt** | `releveTvaCollecteeParTaux` (`factures.ts`), qui relit `releveTvaCollectee` et le découpe |
-| **les suites** | `test-tva-par-taux`, `test-tva-par-taux-db`, `test-tva-calculette-e2e` |
+| **la règle** | `src/lib/tva-par-taux.ts` : `regrouperParPiece` range les lignes du relevé par pièce (une facture, un avoir, un acompte sur devis) et répartit la pièce UNE fois entre ses taux, sans jamais changer un total (planche A du 26 décembre 2026) |
+| **le dépôt** | `piecesDuReleve` (`factures.ts`), qui prend le relevé que `tvaDeLaPeriode` a lu : « TVA collectée » et la liste de Ma TVA en font les mêmes pièces, sans seconde lecture |
+| **le surligné** | toucher une pièce ouvre sa facture surlignée (`lienDeLaPiece`, `src/app/termines/tva/piece-du-releve.ts`) ; la place se lit dans le PDF servi (`bandesDeLaPage`, `src/lib/surligner-le-papier.ts`), par les libellés que le papier imprime (`src/lib/lignes-du-papier.ts`) |
+| **les suites** | `test-tva-par-taux`, `test-tva-par-taux-db`, `test-surligner-le-papier` (toutes les typographies), `test-tva-calculette-e2e`, `test-tva-collectee-par-facture-e2e` |
 | **le piège** | `LigneReleveTva.tauxTva` est une MOYENNE sur une facture mixte : ne jamais l'afficher comme un taux |
+| **le second piège** | sous une police à chasse fixe (Cousine), pdf.js rend « TVA 20 % » en trois morceaux : un libellé se lit sur la rangée, jamais dans un seul morceau |
 
 ## LE RETOUR ENVOYÉ SE MODIFIE — 25 septembre 2026
 
