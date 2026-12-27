@@ -44,6 +44,10 @@ import { lireUnMontantTape } from "@/lib/import-tarifs";
 import { detailDeLaLigneLue, ecarteesEnMots, prixAProposer, rapprocherDuPrix, type EmetteurLu, type LectureDuDevis, type LigneDevisLue, type PrixConnu } from "@/lib/devis-fournisseur-lu";
 import {
   accepterLignesDuDevisAction,
+  ajouterLEtiquetteAction,
+  augmenterLesPrixAction,
+  changerPrixAction,
+  lireUneEtiquetteAction,
   lireUnDevisSansSocieteAction,
   rangerLeDevisLuAction,
   ajouterPrixAction,
@@ -61,6 +65,12 @@ import { retoucherLAdresse } from "@/components/atlas/journal-navigateur";
 import { visionneuseDuDocumentRecu } from "@/lib/visionneuse-pdf";
 import { natureDeLaRubrique } from "@/lib/achat-tva";
 import FeuilleAchat from "@/app/termines/tva/FeuilleAchat";
+import FeuilleDuTaux from "@/components/atlas/FeuilleDuTaux";
+import AnnulerLaFeuille from "@/components/atlas/AnnulerLaFeuille";
+import { apercuDeLaHausse, apresLaHausse, lireUneHausse, lireUnPrix } from "@/lib/feuilles-du-taux";
+import { tauxLisible } from "@/lib/reduction-devis";
+import { detailDeLEtiquette, nomDeLEtiquette, type EtiquetteLue } from "@/lib/etiquette-lue";
+import { jourIso } from "@/lib/jour";
 
 export type SocieteVue = {
   id: string;
@@ -274,6 +284,18 @@ function Chevron() {
       className="h-2 w-2 flex-none rotate-45"
       style={{ borderRight: `1.5px solid ${colors.or}`, borderTop: `1.5px solid ${colors.or}` }}
     />
+  );
+}
+
+/** « Cause lit le devis » : ce qui se lit pendant qu'un document ou une étiquette part au lecteur. */
+function CauseLit({ repere, children }: { repere: string; children: React.ReactNode }) {
+  return (
+    <p className="mx-[2px] mt-3.5 flex items-center gap-2.5 text-[15px]" style={{ color: colors.inkSoft }} data-atlas={repere}>
+      <span style={{ color: colors.or }}>
+        <PointsQuiSoufflent />
+      </span>
+      {children}
+    </p>
   );
 }
 
@@ -602,12 +624,7 @@ export default function FournisseursPartenaires({
       {champDuDevis(appareil, "image/jpeg,image/png", "environment")}
       {champDuDevis(fichiers, "application/pdf,image/jpeg,image/png,.csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")}
       {lectureEnCours ? (
-        <p className="mx-[2px] mt-3.5 flex items-center gap-2.5 text-[15px]" style={{ color: colors.inkSoft }} data-atlas="lecture-devis-liste">
-          <span style={{ color: colors.or }}>
-            <PointsQuiSoufflent />
-          </span>
-          Cause lit le devis
-        </p>
+        <CauseLit repere="lecture-devis-liste">Cause lit le devis</CauseLit>
       ) : (
         <div className="mt-3.5 flex flex-col gap-2.5">
           <button
@@ -782,6 +799,39 @@ function Fiche({
     },
   });
 
+  // **Augmenter tous ses prix se rattrape aussi** (sa règle du 24 décembre
+  // 2026, *« Il faut pouvoir faire marche arrière à chaque fois »*) : la
+  // planche n'avait pas d'« Annuler », et une hausse de 15 % au lieu de 5 % se
+  // retaperait prix par prix. Rien n'est écrit tant que le tiroir est ouvert ;
+  // les prix se montrent déjà augmentés (`apresLaHausse`), par la règle que le
+  // serveur écrira.
+  const [haussesPosees, setHaussesPosees] = useState<Record<string, { taux: string; ids: readonly string[] }>>({});
+  const augmentations = useRetraits({
+    valider: async (cle) => {
+      const h = haussesPosees[cle];
+      if (!h) return { succes: false, erreur: "Cette hausse n’est plus à l’écran. Rechargez la fiche." };
+      const r = await augmenterLesPrixAction(societe.id, h.ids, h.taux);
+      return r.ok ? { succes: true } : { succes: false, erreur: r.raison };
+    },
+  });
+  // **Un geste qui écrit des prix attend d'abord les tiroirs** : l'écran a
+  // compté sans les prix masqués, le serveur compte avec la base. Un prix en
+  // cours de retrait se voyait « nouveau » et le serveur le remplaçait (la
+  // revue des oublis du 27 décembre 2026) ; l'attente de « Remettre le
+  // modèle » (`ComposerMaFiche.tsx`).
+  const viderLesTiroirs = () => Promise.all([retraits.fermer(), retraitsDevis.fermer(), augmentations.fermer()]);
+
+  // Les feuilles de la partie « Prix », sa planche du 27 décembre 2026.
+  const [aChanger, setAChanger] = useState<SocieteVue["prix"][number] | null>(null);
+  const [choisis, setChoisis] = useState<string[] | null>(null);
+  const [hausseOuverte, setHausseOuverte] = useState(false);
+  const [importOuvert, setImportOuvert] = useState(false);
+  const [etiquette, setEtiquette] = useState<EtiquetteLue | null>(null);
+  const [lectureEtiquette, demarrerLectureEtiquette] = useTransition();
+  const appareilEtiquette = useRef<HTMLInputElement>(null);
+  const photos = useRef<HTMLInputElement>(null);
+  const documents = useRef<HTMLInputElement>(null);
+
   const apres = (r: { ok: true } | { ok: false; raison: string }) => setRefus(r.ok ? null : r.raison);
 
   const enregistrerMarge = (valeur: string) => {
@@ -870,7 +920,12 @@ function Fiche({
   const enLettres = (p: string) =>
     porteeDeLaPeriode(p) === "jour" ? `le ${titreDeLaPeriode(p).toLowerCase()}` : `en ${titreDeLaPeriode(p).toLowerCase()}`;
 
-  const restants = societe.prix.filter((p) => prixEncoreLa(p, retraits.estRetire, retraitsDevis.estRetire));
+  // La hausse posée, tant qu'elle n'a pas rejoint la page redemandée.
+  const hausseVue = Object.entries(haussesPosees).find(([cle]) => augmentations.estRetire(cle))?.[1] ?? null;
+  const aujourdHui = jourIso(new Date());
+  const restants = societe.prix
+    .filter((p) => prixEncoreLa(p, retraits.estRetire, retraitsDevis.estRetire))
+    .map((p) => (hausseVue && hausseVue.ids.includes(p.id) ? apresLaHausse(p, hausseVue.taux, aujourdHui) : p));
   const prix = lignesAMontrer(restants, saisie);
   const facture = partie === "factures";
   const tousRecus = facture ? societe.factures : societe.devis.filter((d) => !retraitsDevis.estRetire(d.id));
@@ -882,12 +937,112 @@ function Fiche({
   // sous sa liste, et en bas de la fiche sur les autres onglets.
   const tiroirDesPrix = <TiroirDesRetires dernier={retraits.dernier} nombre={retraits.nombre} onAnnuler={retraits.annuler} className="mt-3" />;
   const tiroirDesDevis = <TiroirDesRetires dernier={retraitsDevis.dernier} nombre={retraitsDevis.nombre} onAnnuler={retraitsDevis.annuler} className="mt-3" />;
+  const tiroirDeLaHausse = (
+    <TiroirDesRetires
+      dernier={augmentations.dernier}
+      nombre={augmentations.nombre}
+      onAnnuler={augmentations.annuler}
+      compteARebours={augmentations.compteARebours}
+      situation={(hausseVue?.ids.length ?? 0) > 1 ? "Augmentés à l'instant" : "Augmenté à l'instant"}
+      annule={augmentations.dernier?.libelle}
+      className="mt-3"
+    />
+  );
+  // Une hausse à la fois, chacune sous sa clé : le refus montré est celui de
+  // la dernière, sans quoi une hausse refusée restait dite après une réussie.
+  const derniereHausse = Object.keys(haussesPosees).at(-1);
+  const refusDeLaHausse = derniereHausse ? (augmentations.refuses[derniereHausse] ?? null) : null;
+  // Pendant qu'une hausse attend, aucun prix ne se touche : il viserait la
+  // ligne que la hausse va remplacer, et la toucherait pour rien.
+  const hausseEnCours = hausseVue !== null;
+
+  const lireLEtiquette = (f: File | undefined) => {
+    if (!f) return;
+    const donnees = new FormData();
+    donnees.set("fichier", f);
+    demarrerLectureEtiquette(async () => {
+      const r = await lireUneEtiquetteAction(donnees);
+      if (!r.ok) {
+        setRefus(r.raison);
+        return;
+      }
+      setRefus(null);
+      setEtiquette(r.etiquette);
+    });
+  };
+
+  // L'étiquette lue entre au prix qu'il a tapé (son choix A). « Suivante »
+  // rouvre l'appareil dans le même toucher, sans quoi le téléphone refuse de
+  // l'ouvrir ; l'ajout part pendant qu'il vise.
+  const ajouterLEtiquette = (lue: EtiquetteLue, prixTape: string, suivante: boolean) => {
+    setEtiquette(null);
+    if (suivante) appareilEtiquette.current?.click();
+    demarrer(async () => {
+      await viderLesTiroirs();
+      apres(await ajouterLEtiquetteAction(societe.id, { nom: nomDeLEtiquette(lue), reference: lue.reference }, prixTape));
+    });
+  };
+
+  // Ce qu'un document déposé a donné, montré là où il a été déposé : sous
+  // « Devis », ou sous « Prix » par « Importer un fichier ».
+  const ceQuiEstLu = (
+    <>
+      {lectureEnCours && (
+        <CauseLit repere="lecture-devis">{facture ? "Cause lit la facture" : "Cause lit le devis"}</CauseLit>
+      )}
+      {luRien && (
+        <p className="mx-[2px] mt-3 text-[14.5px] leading-[1.45]" style={{ color: colors.inkSoft }} data-atlas="garde-sans-prix">
+          {facture ? "Facture gardée." : "Devis gardé."} {luRien} {partie === "prix" ? "Tapez les prix ci-dessus." : "Tapez les prix dans « Prix »."}
+        </p>
+      )}
+      {lu && (
+        <LuSurLeDevis
+          lu={lu}
+          connus={{ prix: restants, rubrique }}
+          facture={facture}
+          enCours={enCours}
+          cocher={(i) => setLu({ ...lu, gardees: lu.gardees.map((g, k) => (k === i ? !g : g)) })}
+          prendre={() =>
+            demarrer(async () => {
+              await viderLesTiroirs();
+              const r = await accepterLignesDuDevisAction(
+                lu.devisId,
+                lu.lignes.filter((_, i) => lu.gardees[i])
+              );
+              if (r.ok) setLu(null);
+              apres(r.ok ? { ok: true } : r);
+            })
+          }
+          laisser={() => setLu(null)}
+        />
+      )}
+    </>
+  );
   const listeDesDevis = partie === "devis" || facture;
 
   return (
     <>
     <BottomSheet open onBackdropClick={onFermer}>
       <div data-atlas="fiche-societe" className="min-h-[70svh]">
+        {champ(appareil, "image/jpeg,image/png", "environment")}
+        {champ(photos, "image/jpeg,image/png")}
+        {champ(fichiers, "application/pdf,image/jpeg,image/png,.csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")}
+        {/* « PDF » sous « Importer un fichier » ouvre aussi un tableau Excel
+            (« ça me va », 27 décembre 2026), comme « PDF, photo ou Excel ». */}
+        {champ(documents, "application/pdf,.csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")}
+        <input
+          ref={appareilEtiquette}
+          type="file"
+          accept="image/jpeg,image/png"
+          capture="environment"
+          className="hidden"
+          data-atlas="appareil-etiquette"
+          onChange={(e) => {
+            const f = e.target.files?.[0];
+            e.target.value = "";
+            lireLEtiquette(f);
+          }}
+        />
         <div className="mt-1 flex items-center gap-3">
           <h2 className="min-w-0 flex-1 text-[26px] leading-[1.15]" style={{ fontFamily: font.display, color: colors.ink }}>
             {societe.nom}
@@ -1008,6 +1163,33 @@ function Fiche({
 
         {partie === "prix" && (
           <>
+            {/* En haut, sa planche du 27 décembre 2026 : la hausse de tous les
+                prix, « comme pour le devis », et le choix de plusieurs. */}
+            {prix.length > 0 && (
+              <div className="mt-3 flex items-center justify-between gap-3">
+                <button
+                  type="button"
+                  disabled={hausseEnCours || enCours}
+                  onClick={() => setHausseOuverte(true)}
+                  data-atlas="augmenter-les-prix"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full pl-3 pr-4 text-[14.5px] font-semibold disabled:opacity-50"
+                  style={{ color: colors.orTexte, boxShadow: `inset 0 0 0 1.5px ${voile(colors.or, 0.6)}` }}
+                >
+                  <Picto nom="etiquette" taille={20} />
+                  Augmenter les prix
+                </button>
+                <button
+                  type="button"
+                  disabled={hausseEnCours || enCours}
+                  onClick={() => setChoisis([])}
+                  data-atlas="choisir-des-prix"
+                  className="min-h-[44px] pl-3 text-[15.5px] font-semibold disabled:opacity-50"
+                  style={{ color: colors.orTexte }}
+                >
+                  Choisir
+                </button>
+              </div>
+            )}
             {restants.length === 0 ? (
               <Rien>
                 {rubrique === "fournisseur"
@@ -1027,12 +1209,21 @@ function Fiche({
                     return (
                       <div className="flex items-start gap-3 py-3" data-atlas="prix-achat">
                         <span className="min-w-0 flex-1">
-                          <span
-                            className="block text-[17.5px] leading-[1.3] [overflow-wrap:anywhere]"
+                          {/* Toucher la ligne ouvre son prix (sa planche du
+                              27 décembre 2026) : le nom porte le geste, et son
+                              aire s'étend à toute la ligne ; « Retirer » reste
+                              au-dessus, son propre geste. */}
+                          <button
+                            type="button"
+                            disabled={hausseEnCours}
+                            onClick={() => setAChanger(p)}
+                            aria-label={`Changer le prix « ${p.nom} »`}
+                            data-atlas="changer-le-prix"
+                            className="block w-full text-left text-[17.5px] leading-[1.3] [overflow-wrap:anywhere] after:absolute after:inset-0 after:content-['']"
                             style={{ fontFamily: font.display, color: colors.ink }}
                           >
                             <Surligne texte={p.nom} saisie={saisie} />
-                          </span>
+                          </button>
                           <small className="mt-[3px] block text-[13.5px] leading-[1.35]" style={{ color: colors.inkSoft }}>
                             {p.source}
                           </small>
@@ -1060,9 +1251,10 @@ function Fiche({
                           </small>
                           <button
                             type="button"
+                            disabled={hausseEnCours}
                             onClick={() => retraits.retirer(p.id, libelle)}
                             aria-label={`Retirer ${libelle}`}
-                            className="mt-0.5 min-h-[40px] pl-2.5 text-[15px] font-semibold"
+                            className="relative z-[1] mt-0.5 min-h-[40px] pl-2.5 text-[15px] font-semibold disabled:opacity-50"
                             style={{ color: colors.alert }}
                           >
                             Retirer
@@ -1075,6 +1267,12 @@ function Fiche({
               </div>
             )}
             {tiroirDesPrix}
+            {tiroirDeLaHausse}
+            {refusDeLaHausse && (
+              <p role="alert" className="mx-[2px] mt-3 text-[14px] font-semibold leading-[1.4]" style={{ color: colors.alert }} data-atlas="refus-hausse">
+                {refusDeLaHausse}
+              </p>
+            )}
             <div className="mt-3.5 grid grid-cols-[minmax(0,1fr)_96px_92px] gap-2">
               <input
                 value={article.nom}
@@ -1114,6 +1312,7 @@ function Fiche({
               data-atlas="ajouter-prix"
               onClick={() =>
                 demarrer(async () => {
+                  await viderLesTiroirs();
                   const r = await ajouterPrixAction(societe.id, article);
                   apres(r);
                   if (r.ok) setArticle({ nom: "", unite: article.unite, prix: "" });
@@ -1124,13 +1323,46 @@ function Fiche({
             >
               Ajouter ce prix
             </button>
+            {/* Là où il ajoute un prix, le scan et l'import (sa demande du
+                26 décembre 2026). Tant qu'une lecture court ou attend sa
+                réponse, ils s'effacent : un seul geste à la fois. */}
+            {!lectureEnCours && !lectureEtiquette && !lu && (
+              <div className="mt-2.5 flex flex-col gap-2.5">
+                {rubrique === "fournisseur" && (
+                  <button
+                    type="button"
+                    disabled={enCours}
+                    onClick={() => appareilEtiquette.current?.click()}
+                    data-atlas="scanner-une-etiquette"
+                    className={boutonPlein}
+                    style={stylePlein}
+                  >
+                    <Picto nom="photo" />
+                    Scanner une étiquette
+                  </button>
+                )}
+                <button
+                  type="button"
+                  disabled={enCours}
+                  onClick={() => setImportOuvert(true)}
+                  data-atlas="importer-un-fichier"
+                  className={`w-full ${boutonCreux}`}
+                  style={styleCreux}
+                >
+                  <Picto nom="document" />
+                  Importer un fichier
+                </button>
+              </div>
+            )}
+            {lectureEtiquette && (
+              <CauseLit repere="lecture-etiquette">Cause lit l’étiquette</CauseLit>
+            )}
+            {ceQuiEstLu}
           </>
         )}
 
         {listeDesDevis && (
           <>
-            {champ(appareil, "image/jpeg,image/png", "environment")}
-            {champ(fichiers, "application/pdf,image/jpeg,image/png,.csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")}
             {/* **Un seul bouton plein à la fois** (planche soignée du 26 octobre
                 2026) : tant qu'Atlas lit, puis tant que sa lecture attend une
                 réponse, les gestes de photo s'effacent devant « Ajouter ces
@@ -1175,46 +1407,7 @@ function Fiche({
               </>
             )}
 
-            {lectureEnCours && (
-              <p className="mx-[2px] mt-3.5 flex items-center gap-2.5 text-[15px]" style={{ color: colors.inkSoft }} data-atlas="lecture-devis">
-                <span style={{ color: colors.or }}>
-                  <PointsQuiSoufflent />
-                </span>
-                {facture ? "Cause lit la facture" : "Cause lit le devis"}
-              </p>
-            )}
-            {luRien && (
-              <p className="mx-[2px] mt-3 text-[14.5px] leading-[1.45]" style={{ color: colors.inkSoft }} data-atlas="garde-sans-prix">
-                {facture ? "Facture gardée." : "Devis gardé."} {luRien} Tapez les prix dans « Prix ».
-              </p>
-            )}
-            {lu && (
-              <LuSurLeDevis
-                lu={lu}
-                connus={{ prix: restants, rubrique }}
-                facture={facture}
-                enCours={enCours}
-                cocher={(i) => setLu({ ...lu, gardees: lu.gardees.map((g, k) => (k === i ? !g : g)) })}
-                prendre={() =>
-                  demarrer(async () => {
-                    // **Les retraits en attente s'écrivent d'abord** (la revue
-                    // des oublis du 27 décembre 2026) : l'écran a rapproché
-                    // sans les prix masqués (`restants`), le serveur rapproche
-                    // avec la base. Un prix en cours de retrait se voyait
-                    // « nouveau » et le serveur le remplaçait. L'attente de
-                    // « Remettre le modèle » (`ComposerMaFiche.tsx`).
-                    await Promise.all([retraits.fermer(), retraitsDevis.fermer()]);
-                    const r = await accepterLignesDuDevisAction(
-                      lu.devisId,
-                      lu.lignes.filter((_, i) => lu.gardees[i])
-                    );
-                    if (r.ok) setLu(null);
-                    apres(r.ok ? { ok: true } : r);
-                  })
-                }
-                laisser={() => setLu(null)}
-              />
-            )}
+            {ceQuiEstLu}
 
             {tousRecus.length === 0 ? (
               <Rien>
@@ -1361,6 +1554,7 @@ function Fiche({
           ))}
 
         {partie !== "prix" && tiroirDesPrix}
+        {partie !== "prix" && tiroirDeLaHausse}
         {!listeDesDevis && tiroirDesDevis}
 
         {refus && (
@@ -1370,6 +1564,159 @@ function Fiche({
         )}
       </div>
     </BottomSheet>
+    {/* Les feuilles de la partie « Prix » (sa planche du 27 décembre 2026),
+        par-dessus la fiche comme la feuille d'un achat. */}
+    <BottomSheet open={importOuvert} onBackdropClick={() => setImportOuvert(false)}>
+      <div data-atlas="feuille-importer">
+        <p className="mb-4 text-[26px] leading-tight" style={{ fontFamily: font.display, color: colors.ink }}>
+          Importer un fichier
+        </p>
+        <div className="flex flex-col gap-2.5">
+          {(
+            [
+              { mot: "Prendre une photo", picto: "photo", champ: appareil, repere: "importer-photo" },
+              { mot: "Photothèque", picto: "images", champ: photos, repere: "importer-phototheque" },
+              { mot: "PDF", picto: "document", champ: documents, repere: "importer-pdf" },
+            ] as const
+          ).map((porte) => (
+            <button
+              key={porte.repere}
+              type="button"
+              onClick={() => {
+                setImportOuvert(false);
+                porte.champ.current?.click();
+              }}
+              data-atlas={porte.repere}
+              className={`w-full ${boutonCreux}`}
+              style={styleCreux}
+            >
+              <Picto nom={porte.picto} />
+              {porte.mot}
+            </button>
+          ))}
+        </div>
+        <AnnulerLaFeuille onClick={() => setImportOuvert(false)} />
+      </div>
+    </BottomSheet>
+    {aChanger && (
+      <FeuilleDuTaux
+        key={aChanger.id}
+        ouverte
+        titre={aChanger.nom}
+        sousTitre={`Son prix hors taxes, par ${aChanger.unite}`}
+        signe="€"
+        nomDeLaCase="Son prix hors taxes"
+        valeurInitiale={aChanger.prixHt}
+        raccourcis={[]}
+        lire={lireUnPrix}
+        bouton={() => "Enregistrer"}
+        repere="feuille-du-prix"
+        onValider={(nouveau) => {
+          const p = aChanger;
+          setAChanger(null);
+          demarrer(async () => {
+            await viderLesTiroirs();
+            apres(await changerPrixAction(p.id, nouveau));
+          });
+        }}
+        onFermer={() => setAChanger(null)}
+      />
+    )}
+    <BottomSheet open={choisis !== null} onBackdropClick={() => setChoisis(null)}>
+      {choisis && (
+        <div data-atlas="feuille-choisir">
+          <div className="flex items-baseline justify-between gap-3">
+            <p className="text-[26px] leading-tight" style={{ fontFamily: font.display, color: colors.ink }}>
+              Choisir
+            </p>
+            <p className="text-[14.5px]" style={{ color: colors.inkSoft }} data-atlas="compte-choisis">
+              {choisis.length === 0 ? "Aucun prix choisi" : choisis.length === 1 ? "1 prix choisi" : `${choisis.length} prix choisis`}
+            </p>
+          </div>
+          <div className="mt-3">
+            {prix.map((p, i) => {
+              const pris = choisis.includes(p.id);
+              return (
+                <button
+                  key={p.id}
+                  type="button"
+                  aria-pressed={pris}
+                  onClick={() => setChoisis(pris ? choisis.filter((id) => id !== p.id) : [...choisis, p.id])}
+                  data-atlas="prix-a-choisir"
+                  className="relative flex min-h-[56px] w-full items-center gap-3 py-2.5 text-left"
+                >
+                  {i > 0 && <Filet depuis={34} />}
+                  <CocheRonde pris={pris} />
+                  <span className="min-w-0 flex-1 text-[17px] leading-[1.3]" style={{ fontFamily: font.display, color: colors.ink }}>
+                    {p.nom}
+                  </span>
+                  <span className="flex-none whitespace-nowrap text-[16px] font-bold" style={{ color: colors.ink, fontVariantNumeric: "tabular-nums lining-nums" }}>
+                    {enEuros(p.prixHt)}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+          <button
+            type="button"
+            disabled={choisis.length === 0}
+            onClick={() => {
+              const pris = prix.filter((p) => choisis.includes(p.id));
+              if (pris.length === 1) retraits.retirer(pris[0].id, `le prix « ${pris[0].nom} »`);
+              else retraits.retirerEnsemble(pris.map((p) => p.id), `les ${pris.length} prix`);
+              setChoisis(null);
+            }}
+            data-atlas="retirer-les-choisis"
+            className="mt-4 flex min-h-[52px] w-full items-center justify-center rounded-full px-5 text-[17px] font-semibold disabled:opacity-50"
+            style={{ color: colors.alert, boxShadow: `inset 0 0 0 1.5px ${voile(colors.alert, 0.55)}` }}
+          >
+            {choisis.length === 0 ? "Choisissez des prix" : choisis.length === 1 ? "Retirer ce prix" : `Retirer les ${choisis.length} prix`}
+          </button>
+          <AnnulerLaFeuille onClick={() => setChoisis(null)} />
+        </div>
+      )}
+    </BottomSheet>
+    <FeuilleDuTaux
+      ouverte={hausseOuverte}
+      titre="Augmenter les prix"
+      nomDeLaCase="Hausse à poser, en pourcentage de chaque prix"
+      valeurInitiale="5"
+      raccourcis={["5", "10", "15"]}
+      lire={lireUneHausse}
+      apercu={(taux) => apercuDeLaHausse(prix, taux)}
+      bouton={(taux) => (prix.length === 1 ? `Augmenter ce prix de ${tauxLisible(taux)} %` : `Augmenter les ${prix.length} prix de ${tauxLisible(taux)} %`)}
+      repere="feuille-hausse"
+      onValider={(taux) => {
+        const ids = prix.map((p) => p.id);
+        setHausseOuverte(false);
+        demarrer(async () => {
+          await viderLesTiroirs();
+          const cle = `hausse ${Date.now()}`;
+          setHaussesPosees((cur) => ({ ...cur, [cle]: { taux, ids } }));
+          augmentations.retirer(cle, `la hausse de ${tauxLisible(taux)} %`);
+        });
+      }}
+      onFermer={() => setHausseOuverte(false)}
+    />
+    {etiquette && (
+      <FeuilleDuTaux
+        key={nomDeLEtiquette(etiquette)}
+        ouverte
+        titre={etiquette.designation}
+        sousTitre={detailDeLEtiquette(etiquette)}
+        signe="€"
+        nomDeLaCase="Votre prix hors taxes, par pièce"
+        valeurInitiale=""
+        raccourcis={[]}
+        lire={lireUnPrix}
+        precision={etiquette.prixPublicTtc ? `Sur l’étiquette : ${enEuros(etiquette.prixPublicTtc)} TTC, prix public.` : undefined}
+        bouton={() => "Ajouter, étiquette suivante"}
+        autre={{ bouton: "Ajouter et terminer", repere: "etiquette-terminer", onValider: (p) => ajouterLEtiquette(etiquette, p, false) }}
+        repere="feuille-etiquette"
+        onValider={(p) => ajouterLEtiquette(etiquette, p, true)}
+        onFermer={() => setEtiquette(null)}
+      />
+    )}
     {/* Hors de la fiche, par-dessus elle : la feuille d'un achat, réduite aux
         totaux de la facture (son choix du 22 décembre 2026). */}
     {aTaper && (

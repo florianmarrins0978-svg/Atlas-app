@@ -6,6 +6,8 @@ import { tarifsCorrespondants, tarifsLesPlusPrecis } from "./tarifs-correspondan
 import { tarifAvecSonHomme } from "./main-oeuvre-dictee";
 import { enEuros, memeValeur } from "./euros";
 import { nombreDicte } from "./prestation-structuree";
+import { jourNumerique } from "./jour";
+import { tauxLisible } from "./reduction-devis";
 
 /**
  * CE QU'IL PAIE, ET LA MARGE QU'IL Y MET — sa planche du 18 et du 19 octobre
@@ -96,6 +98,15 @@ export function lireTelephone(brut: string): { ok: true; telephone: string | nul
   const chiffres = t.replace(/\D/g, "").length;
   if (t.length > 30 || !/^\+?[\d\s.()-]+$/.test(t) || chiffres < 6) return { ok: false, raison: "Tapez un numéro comme 04 75 12 34 56." };
   return { ok: true, telephone: t };
+}
+
+/**
+ * Le nom d'une fourniture tel qu'il s'enregistre : espaces resserrés, 160
+ * signes au plus. Vide : pas de nom, et le prix se refuse. Tapé, lu sur un
+ * devis ou sur une étiquette, il passe par cette seule règle.
+ */
+export function nomDuPrix(brut: unknown): string {
+  return typeof brut === "string" ? brut.replace(/\s+/g, " ").trim().slice(0, 160) : "";
 }
 
 /** Le plus long début ou fin de message gardé (0133). */
@@ -493,6 +504,20 @@ export function prixDUneLigneDictee(
  */
 export function prixBarre(avant: string, maintenant: string): string | null {
   return memeValeur(avant, maintenant) ? null : avant;
+}
+
+/**
+ * « Tapé le 27/12/2026 » : un prix qu'il a écrit lui-même, ajouté à la main ou
+ * changé en touchant sa ligne (sa planche du 27 décembre 2026). Les deux
+ * gestes disent la même chose : ce prix-là vient de lui.
+ */
+export function sourceDuPrixTape(jour: string): string {
+  return `Tapé le ${jourNumerique(jour)}`;
+}
+
+/** « Augmenté de 5 % le 27/12/2026 » : la hausse de tous ses prix chez un fournisseur. */
+export function sourceDeLaHausse(taux: string, jour: string): string {
+  return `Augmenté de ${tauxLisible(taux)} % le ${jourNumerique(jour)}`;
 }
 
 /** Un prix d'achat vu dans la chaîne des remplacements : retiré ou non, ce qu'il a remplacé, et si son devis est retiré. */

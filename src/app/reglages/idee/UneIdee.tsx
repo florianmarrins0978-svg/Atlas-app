@@ -292,6 +292,7 @@ export default function UneIdee({ idees }: { idees: IdeeAffichee[] }) {
         nombre={envois.nombre}
         onAnnuler={annuler}
         situation={envois.nombre > 1 ? "Envoyées à l'instant" : "Envoyée à l'instant"}
+        annule={envois.nombre > 1 ? "le dernier envoi" : "l'envoi"}
         compteARebours={envois.compteARebours}
       />
 

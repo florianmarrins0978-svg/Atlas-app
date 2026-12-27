@@ -10,10 +10,13 @@ import { preparerPhotoEntrante } from "@/server/photo-entrante";
 import { morceauxALire } from "@/server/morceaux-a-lire";
 import { logger } from "@/server/logger";
 import { lireDevisFournisseur } from "@/server/ai/services/lire-devis-fournisseur";
+import { lireEtiquette } from "@/server/ai/services/lire-etiquette";
 import { lireFichierTarifs } from "@/server/import/lire-fichier-tarifs";
 import {
   ajouterDevisRecu,
   ajouterPrixAchat,
+  augmenterLesPrix,
+  changerPrixAchat,
   creerSociete,
   getDevisRecu,
   getSociete,
@@ -27,10 +30,12 @@ import {
   retirerDevisRecu,
   retirerPrixAchat,
 } from "@/server/repositories/fournisseurs-partenaires";
-import { lireAdresseMail, lireMarge, lireMorceauDeMessage, lireTelephone, UNITES_ACHAT, type RubriqueAchat } from "@/lib/prix-achat";
+import { lireAdresseMail, lireMarge, lireMorceauDeMessage, lireTelephone, nomDuPrix, sourceDeLaHausse, sourceDuPrixTape, UNITES_ACHAT, type RubriqueAchat } from "@/lib/prix-achat";
+import { lireUneHausse, lireUnPrix } from "@/lib/feuilles-du-taux";
+import { sourceDeLEtiquette, type EtiquetteLue } from "@/lib/etiquette-lue";
 import { getEntreprise } from "@/server/repositories/entreprises";
 import { normaliserPourRecherche } from "@/lib/recherche-client";
-import { lireUnMontantTape, montantLu } from "@/lib/import-tarifs";
+import { montantLu } from "@/lib/import-tarifs";
 import {
   LIGNES_DU_DEVIS_MAX,
   lignesDuTableau,
@@ -189,22 +194,21 @@ export async function ajouterPrixAction(
 ): Promise<{ ok: true } | Refus> {
   const garde = await patron("ajouter un prix d'achat");
   if (!garde.ok) return garde;
-  const nom = ligne.nom.replace(/\s+/g, " ").trim().slice(0, 160);
-  // **La règle du prix lu sur un devis** (`lireUnMontantTape`), et aucune
+  const nom = nomDuPrix(ligne.nom);
+  // **La règle du prix lu sur un devis** (`lireUnMontantTape`, par `lireUnPrix`, que la feuille d’un prix lit aussi), et aucune
   // autre : une seconde règle prenait 0,00 €, que le chiffrage aurait proposé
   // comme le moins cher, et refusait « 8 € » (16 décembre 2026). Et le refus
   // dit pourquoi (17 décembre 2026) : « -50 » s'entendait répondre « Tapez son
   // prix hors taxes » par qui venait de le taper.
-  const lu = lireUnMontantTape(ligne.prix, "un prix");
   if (!nom) return { ok: false, raison: "Donnez son nom." };
-  if (!lu.ok) return { ok: false, raison: lu.raison };
-  const prixHt = lu.montant;
-  if (prixHt === null) return { ok: false, raison: "Tapez son prix hors taxes." };
+  const lu = lireUnPrix(ligne.prix);
+  if ("refus" in lu) return { ok: false, raison: lu.refus };
+  const prixHt = lu.taux;
   try {
     const s = await getSociete(garde.ctx, societeId);
     if (!s) return { ok: false, raison: "Cette société n’existe plus." };
     if (!UNITES_ACHAT[s.rubrique].includes(ligne.unite)) return { ok: false, raison: "Choisissez son unité." };
-    await ajouterPrixAchat(garde.ctx, s.id, { nom, unite: ligne.unite, prixHt, source: `Tapé le ${aujourdhui()}` });
+    await ajouterPrixAchat(garde.ctx, s.id, { nom, unite: ligne.unite, prixHt, source: sourceDuPrixTape(jourIso(new Date())) });
     declarerLEcriture();
     return { ok: true };
   } catch (err) {
@@ -223,6 +227,123 @@ export async function retirerPrixAction(id: string): Promise<{ ok: true } | Refu
   } catch (err) {
     journaliser("Retrait d'un prix d'achat impossible", err);
     return { ok: false, raison: "Le prix n’a pas pu être retiré. Réessayez." };
+  }
+}
+
+/**
+ * Changer un prix en touchant sa ligne (sa planche du 27 décembre 2026). Le
+ * montant se relit par la règle d'un prix tapé (`lireUnMontantTape`), et le
+ * même refus se dit qu'à l'ajout.
+ */
+export async function changerPrixAction(id: string, prix: string): Promise<{ ok: true; change: boolean } | Refus> {
+  const garde = await patron("changer un prix d'achat");
+  if (!garde.ok) return garde;
+  const lu = lireUnPrix(prix);
+  if ("refus" in lu) return { ok: false, raison: lu.refus };
+  if (!estUnIdentifiant(id)) return { ok: false, raison: "Ce prix n’existe plus." };
+  try {
+    const r = await changerPrixAchat(garde.ctx, id, lu.taux, sourceDuPrixTape(jourIso(new Date())));
+    if (!r) return { ok: false, raison: "Ce prix n’existe plus." };
+    if (r.change) declarerLEcriture();
+    return { ok: true, change: r.change };
+  } catch (err) {
+    journaliser("Changement d'un prix d'achat impossible", err);
+    return { ok: false, raison: "Le prix n’a pas pu être changé. Réessayez." };
+  }
+}
+
+/**
+ * Augmenter tous ses prix chez une société, ceux qu'il a vus à l'écran
+ * (`augmenterLesPrix`). Le taux se relit par la lecture de la feuille
+ * (`lireUneHausse`) : une requête forgée entend le même refus.
+ */
+export async function augmenterLesPrixAction(
+  societeId: string,
+  ids: readonly string[],
+  taux: string
+): Promise<{ ok: true; augmentes: number } | Refus> {
+  const garde = await patron("augmenter ses prix d'achat");
+  if (!garde.ok) return garde;
+  const lu = lireUneHausse(taux);
+  if ("refus" in lu) return { ok: false, raison: lu.refus };
+  if (!Array.isArray(ids) || ids.length > LIGNES_DU_DEVIS_MAX || !ids.every((id) => estUnIdentifiant(id))) {
+    return { ok: false, raison: "Ces prix ne se lisent pas. Rechargez l’écran." };
+  }
+  try {
+    const n = await augmenterLesPrix(garde.ctx, societeId, ids, Number(lu.taux), sourceDeLaHausse(lu.taux, jourIso(new Date())));
+    if (n === undefined) return { ok: false, raison: "Cette société n’existe plus." };
+    if (n > 0) declarerLEcriture();
+    return { ok: true, augmentes: n };
+  } catch (err) {
+    journaliser("Hausse des prix d'achat impossible", err);
+    return { ok: false, raison: "Les prix n’ont pas pu être augmentés. Réessayez." };
+  }
+}
+
+/**
+ * LIRE L'ÉTIQUETTE D'UNE PLANTE, en pépinière (sa planche du 27 décembre 2026,
+ * choix A). **Rien ne se garde** : ni la photo, ni un devis (« ça me va »).
+ * La photo passe par la porte de toutes les photos (`preparerPhotoEntrante`)
+ * et la borne des téléversements, puis se lit ; elle n'est rangée nulle part.
+ */
+export async function lireUneEtiquetteAction(formData: FormData): Promise<{ ok: true; etiquette: EtiquetteLue } | Refus> {
+  const garde = await patron("lire l'étiquette d'une plante");
+  if (!garde.ok) return garde;
+  const { ctx } = garde;
+  try {
+    const fichier = formData.get("fichier");
+    if (!(fichier instanceof File)) return { ok: false, raison: "Aucune photo reçue." };
+    const limite = await verifierLimite(`televersement:${ctx.entrepriseId}`, LIMITES.televersementFichier);
+    if (!limite.autorise) return { ok: false, raison: limite.message };
+    const prete = await preparerPhotoEntrante(fichier, "étiquette en pépinière");
+    if (!prete.ok) return { ok: false, raison: prete.raison };
+    const [photo] = await morceauxALire({ octets: Buffer.from(prete.photo.octets), mimeType: prete.photo.mimeType, redressee: false });
+    const lu = await lireEtiquette(photo);
+    if (!lu.ok) logger.warn("Lecture d'une étiquette refusée", { raison: lu.raison });
+    return lu.ok ? lu : { ok: false, raison: lu.raison };
+  } catch (err) {
+    journaliser("Lecture d'une étiquette impossible", err);
+    return { ok: false, raison: "L’étiquette n’a pas pu être lue. Réessayez." };
+  }
+}
+
+/**
+ * L'article d'une étiquette lue entre dans ses prix, **au prix qu'il a tapé**
+ * (choix A). Il passe par la règle des lignes d'un devis (`prendreLesLignes`) :
+ * la même référence ou le même nom remplace le prix d'avant, barré ; sinon il
+ * s'ajoute. Une plante se compte à la pièce.
+ */
+export async function ajouterLEtiquetteAction(
+  societeId: string,
+  etiquette: { nom: string; reference: string | null },
+  prix: string
+): Promise<{ ok: true } | Refus> {
+  const garde = await patron("ajouter le prix d'une étiquette");
+  if (!garde.ok) return garde;
+  const nom = nomDuPrix(etiquette.nom);
+  if (!nom) return { ok: false, raison: "Donnez son nom." };
+  const lu = lireUnPrix(prix);
+  if ("refus" in lu) return { ok: false, raison: lu.refus };
+  try {
+    const societe = await getSociete(garde.ctx, societeId);
+    if (!societe) return { ok: false, raison: "Cette société n’existe plus." };
+    if (societe.rubrique !== "fournisseur") return { ok: false, raison: "Une étiquette se scanne chez un fournisseur." };
+    const reference = typeof etiquette.reference === "string" && etiquette.reference.trim() ? etiquette.reference.trim().slice(0, 60) : null;
+    const r = await prendreLesLignes(
+      garde.ctx,
+      { source: sourceDeLEtiquette(reference, jourIso(new Date())), devisRecuId: null },
+      societe,
+      [{ designation: nom, reference, unite: "pièce", prixHt: lu.taux }]
+    );
+    // Le nom et le prix sont lus plus haut : rien d'ajouté veut dire que le
+    // prix qu'elle remplaçait a été retiré entre-temps, ailleurs. Rejouée, elle
+    // ne le trouve plus et s'ajoute.
+    if (r.ajoutes === 0) return { ok: false, raison: "Le prix n’a pas pu être enregistré. Réessayez." };
+    declarerLEcriture();
+    return { ok: true };
+  } catch (err) {
+    journaliser("Ajout du prix d'une étiquette impossible", err);
+    return { ok: false, raison: "Le prix n’a pas pu être enregistré. Réessayez." };
   }
 }
 
@@ -455,6 +576,12 @@ export async function taperLesTotauxAction(factureId: string, formData: FormData
 
 type LigneAPrendre = { designation: string; reference?: string | null; unite: string; prixHt: string };
 
+/** D'où viennent les prix d'un devis ou d'une facture : « Lu sur le devis … », et le document qui les emporte s'il se retire. */
+function origineDuDocument(devis: { id: string; nom: string; recuLe: string; genre: "devis" | "facture" }) {
+  const lu = devis.genre === "facture" ? sourceDeLaFactureLue : sourceDuDevisLu;
+  return { source: lu(devis.nom, devis.recuLe), releveLe: devis.recuLe, devisRecuId: devis.id };
+}
+
 const TROP_DE_PRIX: Refus = { ok: false, raison: `Pas plus de ${LIGNES_DU_DEVIS_MAX} prix à la fois. Déposez ce document en plusieurs fois.` };
 
 /**
@@ -476,16 +603,15 @@ const TROP_DE_PRIX: Refus = { ok: false, raison: `Pas plus de ${LIGNES_DU_DEVIS_
  */
 async function prendreLesLignes(
   ctx: Awaited<ReturnType<typeof getCurrentCtx>>,
-  devis: { id: string; nom: string; recuLe: string; genre: "devis" | "facture" },
+  origine: { source: string; releveLe?: string; devisRecuId: string | null },
   societe: { id: string; rubrique: RubriqueAchat },
   lignes: readonly LigneAPrendre[]
 ): Promise<{ ajoutes: number; refuses: number }> {
-  const facture = devis.genre === "facture";
   let connus: PrixConnu[] = await prixDeLaSociete(ctx, societe.id);
   let ajoutes = 0;
   let refuses = 0;
   for (const l of lignes) {
-    const nom = l.designation?.replace(/\s+/g, " ").trim().slice(0, 160);
+    const nom = nomDuPrix(l.designation);
     // La règle qui a lu la ligne la relit ici (`montantLu`) : un prix à zéro
     // venu du navigateur est refusé comme il l'aurait été sur le devis.
     const prixHt = montantLu(String(l.prixHt ?? ""));
@@ -498,9 +624,7 @@ async function prendreLesLignes(
       reference: typeof l.reference === "string" && l.reference.trim() ? l.reference.trim().slice(0, 60) : null,
       unite: l.unite,
       prixHt,
-      releveLe: devis.recuLe,
-      source: facture ? sourceDeLaFactureLue(devis.nom, devis.recuLe) : sourceDuDevisLu(devis.nom, devis.recuLe),
-      devisRecuId: devis.id,
+      ...origine,
     };
     const r = rapprocherDuPrix({ designation: nom, reference: ligne.reference, unite: l.unite, prixHt }, connus);
     const ancienId = r.etat !== "nouveau" ? r.ancien.id : null;
@@ -529,7 +653,7 @@ export async function accepterLignesDuDevisAction(
     if (!devis) return { ok: false, raison: "Ce document n’existe plus." };
     const societe = await getSociete(garde.ctx, devis.societeId);
     if (!societe) return { ok: false, raison: "Cette société n’existe plus." };
-    const r = await prendreLesLignes(garde.ctx, devis, societe, lignes);
+    const r = await prendreLesLignes(garde.ctx, origineDuDocument(devis), societe, lignes);
     declarerLEcriture();
     return { ok: true, ...r };
   } catch (err) {
@@ -634,7 +758,7 @@ export async function rangerLeDevisLuAction(
       societeId = creee.id;
     }
     const devis = await garderLeFichier(ctx, societeId, prep.pret, formData.get("nomDevis"), "devis");
-    const r = await prendreLesLignes(ctx, devis, { id: societeId, rubrique }, lignes);
+    const r = await prendreLesLignes(ctx, origineDuDocument(devis), { id: societeId, rubrique }, lignes);
     declarerLEcriture();
     return { ok: true, societeId, ...r };
   } catch (err) {

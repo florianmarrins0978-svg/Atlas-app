@@ -168,6 +168,7 @@ export default function IdeesRecues({ idees }: { idees: IdeeRecueAffichee[] }) {
         nombre={rangements.nombre}
         onAnnuler={annuler}
         situation={rangements.dernier?.libelle}
+        annule={rangements.nombre > 1 ? "le dernier tri" : "le tri"}
         compteARebours={rangements.compteARebours}
       />
 

@@ -1,10 +1,11 @@
 import Decimal from "decimal.js";
-import { auMetreLineaire, lireAdresseMail, lireTelephone, UNITES_ACHAT, type RubriqueAchat } from "./prix-achat";
+import { auMetreLineaire, lireAdresseMail, lireTelephone, nomDuPrix, UNITES_ACHAT, type RubriqueAchat } from "./prix-achat";
 import { normaliserPourRecherche } from "./recherche-client";
 import { typeDuDocument } from "./vehicules";
 import { lignesLaisseesDeCote, montantLu, type LectureTableau } from "./import-tarifs";
 import { jourNumerique } from "./jour";
 import { enCapitale } from "./capitale";
+import { champDuModele } from "./json-du-modele";
 
 /**
  * CE QUE L'IA A LU SUR UN DEVIS REÇU d'un fournisseur ou d'un partenaire, en
@@ -133,11 +134,7 @@ export function lireReponseDevisFournisseur(texte: string, rubrique: RubriqueAch
     return null;
   }
   if (!Array.isArray(brut.lignes)) return null;
-  const chaine = (v: unknown): string | null => {
-    if (typeof v !== "string" && typeof v !== "number") return null;
-    const p = String(v).replace(/\s+/g, " ").trim();
-    return p === "" || p.toLowerCase() === "null" ? null : p.slice(0, 160);
-  };
+  const chaine = (v: unknown) => champDuModele(v, 160);
   const lignes: LigneDevisLue[] = [];
   let ecartees = 0;
   for (const l of brut.lignes as Record<string, unknown>[]) {
@@ -252,7 +249,7 @@ export function lignesDuTableau(lecture: LectureTableau, rubrique: RubriqueAchat
   const lignes: LigneDevisLue[] = [];
   let ecartees = lecture.ecartees.length;
   for (const l of lecture.retenues) {
-    const designation = l.intitule.replace(/\s+/g, " ").trim().slice(0, 160);
+    const designation = nomDuPrix(l.intitule);
     // Le prix est déjà lu par la règle des tarifs (`montantLu`) : le relire
     // ici ne ferait qu'ajouter une seconde règle sur la même cellule.
     if (!designation) {

@@ -82,31 +82,31 @@
 </tr>
 <tr>
 <td>scanner les étiquettes en pépinière</td>
-<td><strong>dessiné, deux façons de compter le prix</strong> (A ou B)</td>
+<td><strong>dessiné, deux façons de compter le prix</strong> (A ou B) ; il a choisi A le 27 décembre 2026, <strong>codé sur la branche</strong> (<code>docs/lot-gestes-des-prix-du-fournisseur.md</code>)</td>
 <td>sujet « Le prix d'une étiquette »</td>
 </tr>
 <tr>
 <td>« Importer un fichier » (photo, photothèque, PDF) là où l'on ajoute un prix</td>
-<td><strong>dessiné</strong>, sous « Ajouter ce prix », avec « Scanner une étiquette »</td>
+<td><strong>dessiné, puis codé sur la branche</strong>, sous « Ajouter ce prix », avec « Scanner une étiquette »</td>
 <td>sujet « La partie Prix », Proposé</td>
 </tr>
 <tr>
 <td>toucher une ligne pour changer son prix ; en retirer une ou plusieurs</td>
-<td><strong>dessiné</strong> : la ligne ouvre sa feuille, l'ancien prix se lit barré ; « Choisir », puis « Retirer », « Annuler » les rend</td>
+<td><strong>dessiné, puis codé sur la branche</strong> : la ligne ouvre sa feuille, l'ancien prix se lit barré ; « Choisir », puis « Retirer », « Annuler » les rend</td>
 <td>même sujet</td>
 </tr>
 <tr>
 <td>une hausse de tous les prix, 5, 10, 15 % ou tapée, « comme pour le devis »</td>
-<td><strong>dessiné</strong> avec la feuille du pourcentage du devis (<code>FeuilleDuTaux.tsx</code>), reposée avec ses classes</td>
+<td><strong>dessiné, puis codé sur la branche</strong>, avec un « Annuler » que la planche n'avait pas, avec la feuille du pourcentage du devis (<code>FeuilleDuTaux.tsx</code>), reposée avec ses classes</td>
 <td>même sujet</td>
 </tr>
 <tr>
 <td>une demande d'apparence se dessine d'abord</td>
-<td><strong>planche faite, rien dans <code>src/</code></strong></td>
+<td><strong>planche faite, rien dans <code>src/</code> à sa publication</strong> ; le code a suivi son choix du 27 décembre 2026</td>
 <td><code>CLAUDE.md</code> §3 bis ; <code>git diff --stat origin/main -- src</code> : vide</td>
 </tr>
 </tbody></table></div>
-<p>Ce que la planche a supprimé : rien. Elle ne touche que <code>appli/</code> ; le scan, l'import, la hausse et le retrait de plusieurs prix se coderont sur son choix.</p>
+<p>Ce que la planche a supprimé : rien. Elle ne touche que <code>appli/</code> ; le scan, l'import, la hausse et le retrait de plusieurs prix se sont codés sur son choix, dans leur propre lot (<code>docs/lot-gestes-des-prix-du-fournisseur.md</code>).</p>
 <h2 id="ce-que-la-planche-montre">Ce que la planche montre</h2>
 <p>Figée sur la vraie fiche d'un fournisseur d'essai (« Pépinière du Val », base de démonstration, effacé après) par <code>appli/scripts/prix-du-fournisseur/figer.mjs</code> : la partie « Prix » avec cinq prix inventés, puis l'onglet « Devis » après deux vrais dépôts de photos. Composée par <code>composer.mjs</code>.</p>
 <div class="tablewrap"><table><thead><tr>

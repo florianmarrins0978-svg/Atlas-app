@@ -59,7 +59,7 @@ import { achatQuiChiffreLAjout, chiffrerLesAjouts } from "@/server/chiffrage/ajo
 import type { Changement } from "@/lib/retouches-devis";
 import type { CiviliteClient } from "@/lib/civilite";
 import { tauxTvaValide } from "@/lib/reduction-devis";
-import { lireTauxDeHausse, type ReponseGrille } from "@/lib/hausse-du-devis";
+import { HAUSSE_REFUSEE, lireTauxDeHausse, type ReponseGrille } from "@/lib/hausse-du-devis";
 import { appliquerLaReprise } from "@/server/repositories/reprise-du-devis";
 import { declarerLEcriture } from "@/server/declarer-l-ecriture";
 
@@ -767,7 +767,7 @@ export async function repriseDuDevisAction(
   let hausse: number | undefined;
   if (choix.hausse !== undefined) {
     const lu = lireTauxDeHausse(choix.hausse);
-    if (lu === null) return { ok: false, raison: "Entre 0,1 et 100 %." };
+    if (lu === null) return { ok: false, raison: HAUSSE_REFUSEE };
     hausse = lu;
   }
   if (choix.reponse !== undefined && choix.reponse !== null && choix.reponse !== "oui" && choix.reponse !== "non") {

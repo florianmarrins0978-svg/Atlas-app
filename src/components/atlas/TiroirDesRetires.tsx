@@ -31,6 +31,7 @@ export default function TiroirDesRetires({
   onAnnuler,
   className,
   situation,
+  annule,
   compteARebours,
 }: {
   /** Le dernier retrait en attente, ou `null` : le tiroir se referme. */
@@ -41,6 +42,12 @@ export default function TiroirDesRetires({
   className?: string;
   /** Ce qui vient d'arriver, quand ce n'est pas un retrait (« Noté refusé à l'instant »). */
   situation?: string;
+  /**
+   * Ce qu'« Annuler » défait, quand ce n'est pas un retrait (« la hausse de
+   * 10 % », « l'envoi »), pour qui l'écoute : « Annuler le retrait » disait le
+   * contraire d'un envoi ou d'une hausse (27 décembre 2026).
+   */
+  annule?: string;
   /** Le minuteur du tiroir : présent, une barre d'or diminue jusqu'à l'écriture. */
   compteARebours?: CompteARebours | null;
 }) {
@@ -79,7 +86,7 @@ export default function TiroirDesRetires({
         onClick={onAnnuler}
         // Le libellé visible reste « Annuler » ; celui que lit un lecteur
         // d'écran nomme la ligne, sans quoi « Annuler » ne dit pas quoi.
-        aria-label={dernier ? `Annuler le retrait ${deLibelle(dernier.libelle)}` : "Annuler le retrait"}
+        aria-label={annule ? `Annuler ${annule}` : dernier ? `Annuler le retrait ${deLibelle(dernier.libelle)}` : "Annuler le retrait"}
         // Hors du tiroir fermé, il ne doit pas être atteignable au clavier :
         // un bouton invisible dans l'ordre de tabulation est un piège.
         tabIndex={ouvert ? 0 : -1}

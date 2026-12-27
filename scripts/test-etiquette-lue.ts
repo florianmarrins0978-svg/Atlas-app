@@ -1,0 +1,113 @@
+/**
+ * L'étiquette d'une plante lue en pépinière : ce que Cause garde de la réponse
+ * du modèle, et ce qu'il en montre. Sa demande du 26 décembre 2026, son choix A
+ * du 27 (il tape son prix ; le prix public reste une indication).
+ *
+ * Sans base ni modèle : la réponse se donne telle qu'un modèle la rend.
+ * L'action et la base : `test-gestes-des-prix-db.ts`.
+ */
+import assert from "node:assert/strict";
+import {
+  contenantEnMots,
+  detailDeLEtiquette,
+  lireReponseEtiquette,
+  nomDeLEtiquette,
+  sourceDeLEtiquette,
+  tailleEnMots,
+} from "../src/lib/etiquette-lue";
+import { champDuModele } from "../src/lib/json-du-modele";
+
+let echecs = 0;
+function cas(nom: string, fn: () => void) {
+  try {
+    fn();
+    console.log(`  ✓ ${nom}`);
+  } catch (e) {
+    echecs++;
+    console.error(`  ✗ ${nom}\n    ${(e as Error).message}`);
+  }
+}
+
+console.log("L'étiquette d'une plante");
+
+const photinia = {
+  designation: "Photinia x fraseri 'Red Robin'",
+  contenant: "C10L",
+  taille: "080/100",
+  reference: "3760187452319",
+  prixPublicTtc: "29.90",
+};
+
+cas("une réponse entière se lit, entourée de son bloc de code comme un modèle la rend", () => {
+  const r = lireReponseEtiquette(
+    '```json\n{"designation":"Photinia x fraseri \'Red Robin\'","contenant":"C10L","taille":"080/100","reference":"3760187452319","prix_public_ttc":"29,90"}\n```'
+  );
+  assert.deepEqual(r, photinia);
+});
+
+cas("sans nom, rien n'est lu : un pot et un prix ne font pas un article", () => {
+  assert.equal(lireReponseEtiquette('{"designation":null,"contenant":"C3L","prix_public_ttc":"9,90"}'), null);
+  assert.equal(lireReponseEtiquette('{"designation":"  ","contenant":"C3L"}'), null);
+  assert.equal(lireReponseEtiquette('{"designation":"null"}'), null);
+  assert.equal(lireReponseEtiquette("Je ne vois pas d'étiquette."), null);
+  assert.equal(lireReponseEtiquette("[1, 2]"), null);
+});
+
+cas("un prix public qui n'est pas un prix ne se montre pas ; un nombre rendu tel quel se lit", () => {
+  const sans = (prix: unknown) => lireReponseEtiquette(JSON.stringify({ designation: "Lavande", prix_public_ttc: prix }))?.prixPublicTtc;
+  assert.equal(sans("0,00"), null);
+  assert.equal(sans("sur demande"), null);
+  assert.equal(sans(null), null);
+  assert.equal(sans(14.9), "14.90");
+  assert.equal(sans("14,90 €"), "14.90");
+});
+
+cas("chaque champ se resserre et se borne : un modèle bavard ne déborde pas", () => {
+  const r = lireReponseEtiquette(JSON.stringify({ designation: `  Buis\n  sempervirens ${"x".repeat(300)}`, reference: "R".repeat(100) }));
+  assert.ok(r);
+  assert.equal(r.designation.length, 120);
+  assert.match(r.designation, /^Buis sempervirens x/);
+  assert.equal(r.reference?.length, 60);
+  assert.equal(champDuModele(42, 10), "42");
+  assert.equal(champDuModele({ a: 1 }, 10), null);
+});
+
+cas("le nom du prix est l'étiquette telle qu'imprimée : deux tailles font deux prix", () => {
+  assert.equal(nomDeLEtiquette(photinia), "Photinia x fraseri 'Red Robin' C10L 080/100");
+  assert.notEqual(nomDeLEtiquette(photinia), nomDeLEtiquette({ ...photinia, taille: "100/125" }));
+  assert.equal(nomDeLEtiquette({ ...photinia, contenant: null, taille: null }), "Photinia x fraseri 'Red Robin'");
+  assert.equal(nomDeLEtiquette({ ...photinia, designation: "P".repeat(200) }).length, 160);
+});
+
+cas("le pot se dit en litres, seulement quand l'écriture est celle d'un contenant", () => {
+  assert.equal(contenantEnMots("C10L"), "Pot de 10 L");
+  assert.equal(contenantEnMots("c 2,5L"), "Pot de 2,5 L");
+  assert.equal(contenantEnMots("C3"), "Pot de 3 L");
+  assert.equal(contenantEnMots("15L"), "Pot de 15 L");
+  assert.equal(contenantEnMots("10"), "10", "un nombre nu n'est pas forcément un pot");
+  assert.equal(contenantEnMots("Motte"), "Motte");
+});
+
+cas("la taille se dit en centimètres ; une circonférence ou un ordre douteux reste imprimée", () => {
+  assert.equal(tailleEnMots("080/100"), "80 à 100 cm");
+  assert.equal(tailleEnMots("40-60 cm"), "40 à 60 cm");
+  assert.equal(tailleEnMots("8/10"), "8/10");
+  assert.equal(tailleEnMots("14/16"), "14/16");
+  assert.equal(tailleEnMots("100/80"), "100/80");
+  assert.equal(tailleEnMots("Tige"), "Tige");
+});
+
+cas("le détail sous son nom : mesures, puis référence ; rien quand l'étiquette n'a que son nom", () => {
+  assert.equal(detailDeLEtiquette(photinia), "Pot de 10 L, 80 à 100 cm. Réf. 3760187452319");
+  assert.equal(detailDeLEtiquette({ ...photinia, contenant: null, taille: null }), "Réf. 3760187452319");
+  assert.equal(detailDeLEtiquette({ ...photinia, reference: null, taille: null }), "Pot de 10 L");
+  assert.equal(detailDeLEtiquette({ designation: "Lavande", contenant: null, taille: null, reference: null, prixPublicTtc: null }), null);
+});
+
+cas("la source dit le jour du scan et sa référence", () => {
+  assert.equal(sourceDeLEtiquette("3760187452319", "2026-12-27"), "Étiquette scannée le 27/12/2026, réf. 3760187452319");
+  assert.equal(sourceDeLEtiquette(null, "2026-12-27"), "Étiquette scannée le 27/12/2026");
+});
+
+console.log(`\n${echecs === 0 ? "✅" : "❌"} L'étiquette d'une plante — ${echecs} échec(s).`);
+process.exit(echecs === 0 ? 0 : 1);

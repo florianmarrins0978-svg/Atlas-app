@@ -31,6 +31,12 @@ export type ReponseGrille = "oui" | "non" | null;
 export const HAUSSE_MAXIMALE = 100;
 
 /**
+ * Le refus d'un taux que `lireTauxDeHausse` ne lit pas, dit d'une seule façon :
+ * sur le devis repris, par son serveur, et sur les prix d'un fournisseur.
+ */
+export const HAUSSE_REFUSEE = `Entre 0,1 et ${HAUSSE_MAXIMALE} %.`;
+
+/**
  * Le taux qu'il a tapé, ou `null` s'il ne se lit pas.
  *
  * Une décimale au plus, virgule ou point, de 0,1 à 100 %. Une case vide vaut

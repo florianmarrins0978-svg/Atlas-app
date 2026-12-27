@@ -2,6 +2,7 @@
 
 import { useLayoutEffect, useRef, useState } from "react";
 import BottomSheet from "./BottomSheet";
+import AnnulerLaFeuille from "./AnnulerLaFeuille";
 import IconeTrait from "./IconeTrait";
 import PrimaryButton from "./PrimaryButton";
 import RepartirLaMainOeuvre from "./RepartirLaMainOeuvre";
@@ -440,14 +441,7 @@ function Contenu({ donnees, saLigne, repartition, onValider, onFermer }: Props) 
             >
               {reparti ? "Répartir la main d’œuvre" : "Ajouter la main d’œuvre"}
             </PrimaryButton>
-            <button
-              type="button"
-              onClick={onFermer}
-              className="mt-2 block min-h-[44px] w-full text-center text-[15px] font-semibold"
-              style={{ color: colors.inkSoft }}
-            >
-              Annuler
-            </button>
+            <AnnulerLaFeuille onClick={onFermer} />
           </div>
         </div>
       )}

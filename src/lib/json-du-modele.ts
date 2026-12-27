@@ -103,3 +103,15 @@ export function estJsonTronque(texte: string | null | undefined): boolean {
   // coupure. Ce serait un JSON malformé si la réponse se poursuivait après.
   return true;
 }
+
+/**
+ * Un champ d'un objet rendu par le modèle, tel qu'un écran peut le montrer :
+ * du texte (ou un nombre, qu'un modèle rend parfois pour un prix), les blancs
+ * resserrés, borné à `longueur` ; `null` pour un champ absent, vide ou écrit
+ * « null » en toutes lettres. Ne devine rien : il nettoie.
+ */
+export function champDuModele(v: unknown, longueur: number): string | null {
+  if (typeof v !== "string" && typeof v !== "number") return null;
+  const p = String(v).replace(/\s+/g, " ").trim();
+  return p === "" || p.toLowerCase() === "null" ? null : p.slice(0, longueur);
+}

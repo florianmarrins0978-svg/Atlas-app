@@ -6,6 +6,9 @@ import {
   totauxAvecReduction,
   type LigneRemisable,
 } from "./reduction-devis";
+import { HAUSSE_REFUSEE, lireTauxDeHausse, prixAugmente } from "./hausse-du-devis";
+import { prixBarre, sourceDeLaHausse } from "./prix-achat";
+import { lireUnMontantTape } from "./import-tarifs";
 
 /**
  * ─── CE QUE LES FEUILLES DE LA TVA ET DE LA REMISE ACCEPTENT, ET MONTRENT ───
@@ -70,4 +73,53 @@ export function apercuDeLaRemise(
     montant: `− ${enEuros(retire)}`,
     dessous: `Total HT après remise : ${enEuros(avec.totalHt)}`,
   };
+}
+
+/**
+ * La hausse de tous ses prix chez un fournisseur, sa demande du 26 décembre
+ * 2026 : *« si tous les ans, au lieu de changer à chaque fois les prix 1 à 1,
+ * on rajoute 5, 10, 15 % en plus sur l'ensemble des prix »*. Le taux se lit
+ * comme celui d'un devis repris (`lireTauxDeHausse`), refusé par sa phrase, et une case vide n'est
+ * pas une hausse : le bouton se tait jusqu'à un chiffre.
+ */
+export function lireUneHausse(saisie: string): LectureDuTaux {
+  const taux = lireTauxDeHausse(saisie);
+  return taux === null || taux === 0 ? { refus: HAUSSE_REFUSEE } : { taux: String(taux) };
+}
+
+/**
+ * Ce que la hausse fera, montré avant : le premier de ses prix, augmenté par
+ * la règle que le serveur appliquera (`prixAugmente`, au centime le plus
+ * proche), et combien en tout. `null` sans aucun prix à augmenter.
+ */
+export function apercuDeLaHausse(prix: readonly { nom: string; prixHt: string }[], taux: string): ApercuDuTaux | null {
+  const exemple = prix[0];
+  if (!exemple) return null;
+  return {
+    calcul: `${exemple.nom}, ${enEuros(exemple.prixHt)} devient`,
+    montant: enEuros(prixAugmente(exemple.prixHt, Number(taux))),
+    dessous: prix.length > 1 ? `Et ainsi de ses ${prix.length} prix, au centime le plus proche.` : "Au centime le plus proche.",
+  };
+}
+
+/**
+ * Un prix tel que la hausse le laissera, montré pendant que « Annuler » est là
+ * (rien n'est écrit avant, `useRetraits`) : les règles que le serveur écrira
+ * ensuite (`augmenterLesPrix`), le montant au centime, l'ancien barré, la
+ * source. Ce qu'il voit pendant six secondes est ce qui restera.
+ */
+export function apresLaHausse<T extends { prixHt: string; prixAvant: string | null; source: string }>(p: T, taux: string, jour: string): T {
+  const prixHt = prixAugmente(p.prixHt, Number(taux));
+  return { ...p, prixHt, prixAvant: prixBarre(p.prixHt, prixHt), source: sourceDeLaHausse(taux, jour) };
+}
+
+/**
+ * Un prix tapé dans la grande case (changer un prix, le prix d'une étiquette) :
+ * la règle de tous les prix tapés (`lireUnMontantTape`), que l'action rejoue.
+ * Une case vide n'est pas un prix : le bouton se tait jusqu'à un chiffre.
+ */
+export function lireUnPrix(saisie: string): LectureDuTaux {
+  const lu = lireUnMontantTape(saisie, "un prix");
+  if (!lu.ok) return { refus: lu.raison };
+  return lu.montant === null ? { refus: "Tapez son prix hors taxes." } : { taux: lu.montant };
 }
