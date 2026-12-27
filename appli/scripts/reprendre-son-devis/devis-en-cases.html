@@ -1,0 +1,97 @@
+<!doctype html>
+<!-- Le devis d'un AUTRE logiciel, INVENTÉ pour la planche « Reprendre son
+     devis » (sa demande du 26 décembre 2026). Il a la forme de celui d'Aqua
+     Plus qu'il a donné à l'appli : le logo en haut à droite, des cases pour
+     le numéro et la date, un tableau en colonnes encadré, la TVA et les totaux
+     en cases, une phrase en couleur sous le tableau, les coordonnées en bas.
+     Le vrai ne se publie pas : la planche est publique, et il porte le logo
+     d'une autre entreprise et le nom de son client. Ici, tout est à Atelier
+     Démo, l'entreprise de démonstration, et chaque chiffre est inventé. -->
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<style>
+  @font-face { font-family: "Archivo Narrow"; src: url("../../polices/archivo-narrow-400.woff2") format("woff2"); }
+  html, body { margin: 0; background: #fff; }
+  .page { width: 595px; height: 842px; position: relative; font-family: Arial, Helvetica, sans-serif; color: #111; }
+  .logo { position: absolute; left: 352px; top: 30px; width: 200px; }
+  .titre { position: absolute; left: 38px; top: 150px; font-size: 25px; font-weight: 700; }
+  .euros { position: absolute; left: 38px; top: 190px; font: 700 8px "Courier New", monospace; }
+  .client { position: absolute; left: 330px; top: 160px; font-size: 8.5px; line-height: 1.7; }
+  .client b { display: block; margin-left: 42px; }
+  table { border-collapse: collapse; font-size: 7.6px; }
+  .cases { position: absolute; left: 38px; top: 262px; width: 300px; }
+  .cases td { border: 1px solid #111; text-align: center; height: 20px; }
+  .cases tr:first-child td { font-weight: 700; font-size: 7.4px; }
+  .cases tr:last-child td:first-child { font-size: 10px; font-weight: 700; }
+  .lignes { position: absolute; left: 26px; top: 318px; width: 542px; }
+  .lignes th { border: 1px solid #111; height: 22px; font-size: 7.4px; }
+  .lignes td { border-left: 1px solid #111; border-right: 1px solid #111; padding: 0 4px; height: 11px; white-space: nowrap; }
+  .lignes tr.fin td { border-bottom: 1px solid #111; height: 26px; }
+  .n { text-align: right; }
+  .c { text-align: center; }
+  .tva { position: absolute; left: 26px; top: 652px; width: 196px; }
+  .tva th { text-align: left; font-size: 7.4px; padding: 6px 4px; border-top: 1px solid #111; }
+  .tva td { padding: 2px 4px; font-size: 7px; }
+  .tva .cadre { border-left: 1px solid #111; border-right: 1px solid #111; }
+  .tva tr.total td { border-top: 1px solid #111; border-bottom: 1px solid #111; padding: 6px 4px; font-weight: 700; }
+  .totaux { position: absolute; left: 232px; top: 652px; width: 336px; outline: 1px solid #111; outline-offset: 2px; }
+  .totaux th, .totaux td { border: 1px solid #111; font-size: 7.4px; padding: 6px 4px; }
+  .totaux td { height: 28px; vertical-align: top; text-align: center; font-weight: 700; font-size: 9px; }
+  .phrase { position: absolute; left: 0; right: 0; top: 738px; text-align: center; font: 14px "Archivo Narrow", Arial, sans-serif; color: #1f7a3a; letter-spacing: .2px; }
+  .pied { position: absolute; left: 0; right: 0; top: 766px; text-align: center; color: #1f7a3a; font-weight: 700; line-height: 1.35; }
+  .pied .grand { font-size: 9.5px; }
+  .pied .petit { font-size: 7px; }
+</style>
+</head>
+<body>
+<div class="page">
+  <img class="logo" src="../logo-a-sa-place/logo-demo.svg" alt="">
+  <div class="titre">DEVIS</div>
+  <div class="euros">DEVIS ETABLI EN EUROS</div>
+  <div class="client"><b>MME DURAND</b>12 ALLÉE DES TILLEULS<br>44000 NANTES</div>
+
+  <table class="cases">
+    <tr><td style="width:33%">NUMERO</td><td style="width:33%">DATE</td><td>REFERENCE</td></tr>
+    <tr><td>2047</td><td>08/10/26</td><td></td></tr>
+  </table>
+
+  <table class="lignes">
+    <tr><th style="width:70px">Ref</th><th>Désignation</th><th style="width:48px">Qté</th><th style="width:56px">Px unitaire</th><th style="width:44px">Remise</th><th style="width:70px">Montant HT</th></tr>
+    <tr><td style="height:16px"></td><td>ARROSAGE DU POTAGER : 6 ZONES</td><td></td><td></td><td></td><td></td></tr>
+    <tr><td>VAN101</td><td>VANNE 1/4 TOUR + PURGE 1"</td><td class="n">1,00</td><td class="n">30,00</td><td class="c">10%</td><td class="n">27,00</td></tr>
+    <tr><td>COL300</td><td>COLLECTEUR 3 SORTIES 1"</td><td class="n">2,00</td><td class="n">28,00</td><td class="c">10%</td><td class="n">50,40</td></tr>
+    <tr><td>ELV900</td><td>ÉLECTROVANNE 1" 9V</td><td class="n">6,00</td><td class="n">60,00</td><td class="c">10%</td><td class="n">324,00</td></tr>
+    <tr><td>REG340</td><td>RÉGULATEUR DE PRESSION 3/4"</td><td class="n">2,00</td><td class="n">45,00</td><td class="c">10%</td><td class="n">81,00</td></tr>
+    <tr><td>TUY032</td><td>TUBE PEHD 10 BARS Ø 32</td><td class="n">120,00</td><td class="n">4,00</td><td class="c">15%</td><td class="n">408,00</td></tr>
+    <tr><td>TUY016</td><td>TUBE PEBD 6 BARS Ø 16</td><td class="n">80,00</td><td class="n">1,40</td><td class="c">15%</td><td class="n">95,20</td></tr>
+    <tr><td>TUY180</td><td>TUYÈRE 10 CM</td><td class="n">24,00</td><td class="n">5,50</td><td class="c">10%</td><td class="n">118,80</td></tr>
+    <tr><td>BUS090</td><td>BUSE 90°</td><td class="n">12,00</td><td class="n">5,00</td><td class="c">10%</td><td class="n">54,00</td></tr>
+    <tr><td>BUS180</td><td>BUSE 180°</td><td class="n">12,00</td><td class="n">5,00</td><td class="c">10%</td><td class="n">54,00</td></tr>
+    <tr><td>PRG006</td><td>PROGRAMMATEUR 6 STATIONS 9V</td><td class="n">1,00</td><td class="n">250,00</td><td class="c">10%</td><td class="n">225,00</td></tr>
+    <tr><td>PLU100</td><td>SONDE DE PLUIE</td><td class="n">1,00</td><td class="n">80,00</td><td class="c">10%</td><td class="n">72,00</td></tr>
+    <tr><td>GAG016</td><td>GOUTTE À GOUTTE Ø 16, 2 L/H</td><td class="n">150,00</td><td class="n">1,80</td><td class="c">15%</td><td class="n">229,50</td></tr>
+    <tr><td>MO0001</td><td>POSE ET MISE EN SERVICE</td><td class="n">14,00</td><td class="n">45,00</td><td class="c"></td><td class="n">630,00</td></tr>
+    <tr class="fin"><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+  </table>
+
+  <table class="tva">
+    <tr><th class="cadre" style="border-left:1px solid #111">Code</th><th>Base</th><th>Taux</th><th class="cadre">TVA</th></tr>
+    <tr><td class="cadre" style="border-left:1px solid #111">C20</td><td>2 368,90 €</td><td>20%</td><td class="cadre">473,78 €</td></tr>
+    <tr><td class="cadre" style="border-left:1px solid #111;height:18px"></td><td></td><td></td><td class="cadre"></td></tr>
+    <tr class="total"><td style="border-left:1px solid #111">Total</td><td>2 368,90 €</td><td></td><td style="border-right:1px solid #111">473,78 €</td></tr>
+  </table>
+
+  <table class="totaux">
+    <tr><th>Total HT</th><th>TVA</th><th>Total TTC</th><th>Acompte</th><th>NET A PAYER</th></tr>
+    <tr><td>2 368,90 €</td><td>473,78 €</td><td>2 842,68 €</td><td style="font-weight:400;font-size:7px">0,00</td><td>2 842,68 €</td></tr>
+  </table>
+
+  <div class="phrase">Le jardin qui pousse, l’eau qui suit</div>
+  <div class="pied">
+    <div class="grand">10 rue des Artisans, 44000 NANTES, TÉL. 02 00 00 00 00</div>
+    <div class="petit">contact@atelier-demo.fr, SIRET 123 456 789 00012, Code APE 8130 Z</div>
+  </div>
+</div>
+</body>
+</html>

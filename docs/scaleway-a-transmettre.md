@@ -10,6 +10,7 @@ Réécrite le 5 décembre 2026. **Paris est fermé aux bases gérées** (stock b
 - **Rien ne se joue à la main sur la base Scaleway** : pas de seed, pas de `db:push`, pas de migration lancée depuis un poste. Les migrations passent uniquement par le conteneur `cause-migrateur`, à chaque poussée sur `main`.
 - **Tout dans la même région, `nl-ams`** : base, réseau privé, registre, compartiments, conteneurs, Secret Manager. Un conteneur ne rejoint qu'un réseau privé de sa région.
 - **L'ordre compte.** Certaines cases ne se rattrapent pas après coup (marquées « une seule fois »).
+- **Une session lit Scaleway elle-même depuis le 26 décembre 2026** : l'application IAM `LECTURE CLAUDE`, policy limitée au projet `Cause-beta`, droits `RelationalDatabasesReadOnly` et `ContainersReadOnly`, clé d'un an. Elle n'est dans aucune variable : le mandataire de l'environnement l'ajoute (en-tête `X-Auth-Token`) à chaque requête vers `api.scaleway.com`. Essai : `curl -s https://api.scaleway.com/rdb/v1/regions/nl-ams/instances`. Elle ne lit ni le stockage objet (fichiers des clients) ni Cockpit (journaux) : un 403 hors de ces deux droits est attendu.
 - Les intitulés des menus viennent de la documentation Scaleway au 4 décembre 2026. Confiance moyenne sur les mots exacts, bonne sur ce qu'ils font.
 
 ## Le volume de la base : Block Storage, finalement (5 décembre 2026)
@@ -25,8 +26,8 @@ Restent pour Block Storage, et Scaleway le marque « recommandé » : le disque 
 | | Ce qu'on fait | Valeur | Une seule fois ? |
 |---|---|---|---|
 | SCW-01 | l'instance PostgreSQL gérée | **faite** : `Cause-beta-db`, PostgreSQL 17, DB-DEV-S, **Block Storage 5K 10 Go**, chiffrée, Amsterdam | |
-| SCW-02 | sauvegardes automatiques | activées | |
-| SCW-03 | leur rétention | **30 jours** (le défaut est 7) | |
+| SCW-02 | sauvegardes automatiques | activées. **Vérifié le 26 décembre 2026** sur sa photo : onglet snapshot, **21** instantanés pour une base créée 21 jours plus tôt, un par jour, aucun encore effacé ; le dernier du jour même à 16 h 57 (sa réponse). **Relu par l'API le même soir** : `backup_schedule` 24 h, 30 jours, actif ; 21 instantanés `ready`, chacun expire 30 jours après sa création Onglet Sauvegardes : 0, aucune exportation logique | |
+| SCW-03 | leur rétention | **30 jours** (le défaut est 7). **Fait** : sa réponse du 26 décembre 2026, « 30 jours ». Selon la documentation de Scaleway (lue par recherche, pages fermées à la lecture automatique), un instantané survit à la suppression de la base mais reste dans sa région : il ne protège ni d'un compte perdu ni d'un compte piraté (SCW-24) | |
 | SCW-04 | leur fréquence | la plus haute proposée | |
 | 1 | réseau privé : **Network**, **Private Networks**, **Create** | **fait le 5 décembre 2026** : `Cause-prive` dans le VPC `Cause-VPC`, Amsterdam, 172.16.12.0/22 | |
 | 2 | attacher la base à `cause-prive`, puis **retirer le point d'accès public** | attachée le 5 décembre 2026 : adresse privée **172.16.12.2:5432**, base logique **`rdb`**. point d'accès public **retiré** le même jour | |
@@ -52,11 +53,11 @@ SCW-07 (la lecture de la sauvegarde sur chaque table) : **rien à faire**, le mi
 | SCW-11 | cycle de vie | **fait** : règle `purge-anciennes-versions`, versions non courantes supprimées après 31 jours, envois multiparties incomplets après 7 jours. **Jamais** d'expiration de la version actuelle |
 | SCW-12 | compartiment des copies de la base, **dans un autre projet** | **fait le 5 décembre 2026** : `cause-sauvegardes`, **`nl-ams`**, projet `Cause-sauvegardes`, privé, SSE-ONE |
 | SCW-13 | Object Lock dessus | **fait** : Conformité (Compliance), 30 jours |
-| SCW-14 | une clé d'accès **écriture seule** sur `cause-sauvegardes` | sans droit de suppression. **Reportée** : elle se crée avec la copie horaire (SCW-16), qui n'est pas encore codée ; ses droits exacts en dépendent |
-| SCW-15 | une clé d'accès **lecture seule** sur `cause-sauvegardes` | pour restaurer. **Reportée**, même raison |
-| SCW-16 bis | cycle de vie sur `cause-sauvegardes` | **fait le 5 décembre 2026** : règle `purge-anciennes-versions`, 31 jours et 7 jours, comme `cause-fichiers` |
+| SCW-14 | une clé d'accès **écriture seule** sur `cause-sauvegardes` | sans droit de suppression. La copie horaire est codée (26 décembre 2026) : application `cause-sauvegarde-ecriture`, partie D bis |
+| SCW-15 | une clé d'accès **lecture seule** sur `cause-sauvegardes` | pour le guetteur et pour restaurer : application `cause-sauvegarde-lecture`, partie D bis |
+| SCW-16 bis | cycle de vie sur `cause-sauvegardes` | **fait le 5 décembre 2026** : règle `purge-anciennes-versions`, 31 jours et 7 jours, comme `cause-fichiers`. **À compléter avec la copie horaire** (partie D bis) : chaque copie a un nom neuf, et sans règle d'expiration elle serait gardée pour toujours |
 
-SCW-16 (la copie horaire elle-même) : voir la partie D.
+SCW-16 (la copie horaire elle-même) : voir la partie D, et ses gestes de branchement en D bis.
 
 ## C. La mise en ligne
 
@@ -135,17 +136,37 @@ SCW-16 (la copie horaire elle-même) : voir la partie D.
 
 À partir de l'étape 9, chaque poussée sur `main` déploie : migrer, basculer seulement si c'est vert, vérifier l'adresse publique, revenir en arrière tout seul sinon.
 
-## D. Ce qui reste avant le premier client, et n'est pas encore codé
+## D. Ce qui reste avant le premier client
 
 | | Quoi | État |
 |---|---|---|
-| SCW-16 | la **copie horaire** de la base vers `cause-sauvegardes`, sous `atlas_sauvegarde`, avec `ATLAS_SAUVEGARDE_RLS=1`, nom daté `atlas-AAAAMMJJ-HHmm.sql.gz` | **à coder** : elle doit tourner dans le réseau privé, la base n'ayant plus d'adresse publique |
-| SCW-21 | une alerte quand une sauvegarde échoue, vers une adresse lue | à coder avec SCW-16 |
+| SCW-16 | la **copie horaire** de la base vers `cause-sauvegardes`, sous `atlas_sauvegarde`, nom daté `horaire/atlas-AAAA-MM-JJ-HHmmssZ.sql.gz` (UTC) | **codée le 26 décembre 2026** (`scripts/serveur-sauvegarde.mjs`, `ARCHITECTURE.md` §771) ; **à brancher** : partie D bis |
+| SCW-21 | une alerte quand une sauvegarde échoue, vers une adresse lue | **codée le 26 décembre 2026** : le guetteur (`guetter-sauvegarde.yml`) ouvre une fiche GitHub, donc un e-mail au propriétaire du dépôt, quand la dernière copie a plus de trois heures ; **à brancher** : partie D bis |
 | SCW-22 | une restauration d'essai complète | avant le premier client, puis tous les 3 mois |
 | SCW-24 | une copie par jour **hors de Scaleway**, gardée 30 jours, verrouillée | second fournisseur européen (candidat OVHcloud), **à choisir et à coder** |
 | SCW-25 | une copie quotidienne du compartiment des fichiers chez ce même fournisseur | à coder |
 | SCW-26 | une copie par mois gardée 12 mois, chez ce fournisseur | à coder |
 | SCW-19, SCW-20 | Redis | **rien à faire** : facultatif depuis la migration 0214, et jamais sauvegardé |
+
+## D bis. Brancher la copie horaire (ses gestes, dans cet ordre)
+
+Codée et éprouvée le 26 décembre 2026 ; rien ne copie tant que ces gestes ne sont pas faits. La place prise : une base de 17,8 Mo donne une copie compressée de 96 Ko (mesuré par `scripts/test-copie-horaire-db.ts`) ; la base de production pesait 20 Mo le 26 décembre, soit environ 744 copies de l'ordre de 100 Ko gardées 30 jours. **La garde est de 30 jours, pas de 48 heures** : le verrou Conformité de `cause-sauvegardes` (SCW-13) interdit à quiconque d'effacer une copie avant 30 jours.
+
+Les noms des droits Object Storage ci-dessous ne sont pas relevés sur la console (ses pages d'aide refusent la lecture automatique) : les confirmer sur la liste à l'écran, comme pour la clé « Lecture Claude ».
+
+| | Où | Quoi |
+|---|---|---|
+| 1 | IAM, Applications | `cause-sauvegarde-ecriture` : policy sur le projet **Cause-sauvegardes**, droit `ObjectStorageObjectsWrite` **seul** (ni lecture, ni suppression). Clé API « Object Storage », projet préféré Cause-sauvegardes, **expiration le 4 décembre 2027**, comme celle du déploiement : le même rappel la couvre |
+| 2 | IAM, Applications | `cause-sauvegarde-lecture` : policy sur le projet **Cause-sauvegardes**, droits `ObjectStorageObjectsRead` et `ObjectStorageBucketsRead`. Clé API « Object Storage », projet préféré Cause-sauvegardes, **expiration le 4 décembre 2027**, même raison |
+| 3 | base `Cause-beta-db`, onglet Utilisateurs | le mot de passe de `atlas_sauvegarde` : le reprendre, ou le changer s'il n'est noté nulle part (aucun conteneur ne s'en sert encore) |
+| 4 | Object Storage, `cause-sauvegardes`, cycle de vie | règle `purge-anciennes-versions` : versions non courantes supprimées après **1 jour** ; règle neuve `expirer-copies-horaires`, préfixe `horaire/`, versions actuelles expirées après **30 jours** |
+| 5 | Serverless Containers, namespace `cause` | conteneur `cause-sauvegarde` depuis l'image `cause-sauvegarde:<commit>` du registre (poussée à chaque `main` après ce lot), port **8080**, **privé**, réseau privé `cause-prive`, min 0, max 1, 512 Mo, 250 mCPU, délai 900 s. Variables : `SAUVEGARDE_S3_ENDPOINT` = `https://s3.nl-ams.scw.cloud`, `SAUVEGARDE_S3_REGION` = `nl-ams`, `SAUVEGARDE_S3_BUCKET` = `cause-sauvegardes`. Secrets : `DATABASE_URL` = `postgresql://atlas_sauvegarde:<mot de passe>@172.16.12.2:5432/rdb`, `SAUVEGARDE_S3_ACCESS_KEY_ID` et `SAUVEGARDE_S3_SECRET_ACCESS_KEY` (la clé de l'étape 1) |
+| 6 | le conteneur, onglet Triggers | déclencheur CRON `copie-horaire` : horaire `20 * * * *`, fuseau Europe/Paris, méthode `POST`, chemin `/sauvegarder` |
+| 7 | GitHub, Variables | `SCW_CONTENEUR_SAUVEGARDE` = l'identifiant du conteneur : chaque `main` lui donne alors l'image du commit |
+| 8 | GitHub, Secrets | `SAUVEGARDE_LECTURE_CLE_ACCES` et `SAUVEGARDE_LECTURE_CLE_SECRETE` (la clé de l'étape 2) |
+| 9 | GitHub, Variables, **en dernier** | `SAUVEGARDE_S3_BUCKET` = `cause-sauvegardes` : le guetteur s'allume, une fois la première copie arrivée |
+
+**C'est bon quand** les journaux du conteneur disent « Copie déposée … base lue en N ms » à 20 de chaque heure (au banc, une base de 17,8 Mo se lit en moins d'une demi-seconde), et que le guetteur, lancé à la main (Actions, « Guetter la copie horaire de la base », Run workflow), est vert. Le déclencheur d'un conteneur privé passe sans jeton selon la documentation de Scaleway (confiance moyenne) ; s'il ne passe pas, le guetteur le dira en trois heures.
 
 ## E. Comment savoir que c'est bon
 
@@ -184,7 +205,7 @@ Si l'étape « Migrer » échoue sur un refus qui nomme une case de la console (
 | Les noms `atlas_*` | **ils restent tels quels.** 85 migrations et l'amorçage du migrateur nomment `atlas_app` ; les renommer casserait sans rien montrer (`ARCHITECTURE.md` §581). Ce sont des noms internes, aucun client ne les voit |
 | PostgreSQL 17 | gardé avec la base. Les 222 migrations sont éprouvées en 16 ; en 17 ce n'est **pas vérifiable ICI** : le premier déploiement le dira, et un échec de migration ne bascule rien |
 | L'utilisateur `cause_admin` | il reste, pour la console seulement. **Son mot de passe ne va dans aucun conteneur** : l'appli prend `atlas_app`, le migrateur `atlas_owner` |
-| « Snapshots automatisés » | sous Block Storage il y a aussi des **sauvegardes logiques** (onglet Sauvegardes). Le réglage automatique est dans l'onglet **Paramètres**, « Configuration des snapshots » : trouvé à 7 jours, tous les jours ; passer la rétention à **30 jours** (SCW-03) |
+| « Snapshots automatisés » | sous Block Storage il y a aussi des **sauvegardes logiques** (onglet Sauvegardes). Le réglage automatique est dans l'onglet **Paramètres**, « Configuration des snapshots » : trouvé à 7 jours, tous les jours ; rétention passée à **30 jours** (SCW-03, vérifié le 26 décembre 2026) |
 | Textes légaux | « dans l'Union européenne », jamais « en France », tant que la pile est à Amsterdam. Les textes actuels ne disent pas « en France » (vérifié) |
 
 ## H. Le site, sur cause.fr (5 décembre 2026)

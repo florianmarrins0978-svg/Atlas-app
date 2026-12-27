@@ -301,7 +301,7 @@
 <tr>
 <td>six commandes du document rejouées, dont <code>grep -n "curl" .github/workflows/pages.yml | wc -l</code></td>
 <td>5. trois nombres du document ne sont pas ceux de leur commande</td>
-<td>vrai, rejoué : <code>grep -n "curl" .github/workflows/pages.yml | wc -l</code> rend 6, <code>grep -rn "\.github/workflows/pages.yml" scripts/test-<em>.ts | wc -l</code> rend 4, <code>grep -rln "pages.yml" scripts/test-</em>.ts | wc -l</code> rend 5 ; corrigés</td>
+<td>vrai, rejoué : <code>grep -n "curl" .github/workflows/pages.yml | wc -l</code> rend 6, <code>grep -rn "\.github/workflows/pages.yml" scripts/test-*.ts | wc -l</code> rend 4, <code>grep -rln "pages.yml" scripts/test-*.ts | wc -l</code> rend 5 ; corrigés</td>
 </tr>
 <tr>
 <td><code>sed -n '233,236p;295,297p' .github/workflows/pages.yml</code></td>
@@ -371,7 +371,7 @@
 <td>vrai, la commande rendait 0 : la règle dite à la fin de l'entrée (<code>CHANGELOG.md:11</code>), la commande rend 1</td>
 </tr>
 <tr>
-<td><code>git grep -lE "method: *<a href="POST|PUT|DELETE|PATCH" target="_blank" rel="noopener">'\"</a>" -- appli</code></td>
+<td><code>git grep -lE "method: *['\"](POST|PUT|DELETE|PATCH)" -- appli</code></td>
 <td>10. la branche des demandes avec un corps n'a aucun appelant</td>
 <td>vrai, la commande ne rend rien : <code>lireLeCorps</code> et la branche retirés ; le site est statique, le relais transmet la méthode seule (<code>relais-qui-reprend.js</code>, en-tête d'<code>ouvrirLeRelais</code>)</td>
 </tr>

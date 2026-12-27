@@ -527,7 +527,7 @@
 </tr>
 <tr>
 <td>Les gardes de 0246 et 0250 bornées à leur table</td>
-<td><code>grep -ln "FROM pg_constraint WHERE conname = '[a-z_]<em>')" drizzle/</em>.sql</code> : 13 migrations d'avant non bornées, déjà passées chez toi (une migration passée ne se réécrit pas)</td>
+<td><code>grep -ln "FROM pg_constraint WHERE conname = '[a-z_]*')" drizzle/*.sql</code> : 13 migrations d'avant non bornées, déjà passées chez toi (une migration passée ne se réécrit pas)</td>
 <td>le migrateur suit chaque fichier par son nom seul (<code>scripts/run-migrations.ts:24</code>) : rien ne se rejoue</td>
 <td><code>test-migration-0245-0246-0250-base-habitee</code> 11 sur 11</td>
 </tr>

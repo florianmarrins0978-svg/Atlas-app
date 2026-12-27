@@ -4,20 +4,32 @@ Trié le 26 décembre 2026 (`docs/lot-tri-du-todo.md`) : 410 entrées en sont so
 
 ## ⏳ CE QUE VOUS FACTUREZ (27 décembre 2026) : CODÉ SUR LA BRANCHE, CE QUI RESTE
 
-`docs/lot-ce-que-vous-facturez.md`. Codé : le réglage « Vous facturez », la
-question « Cette facture », la ligne « Opérations », l'option pour les débits
-imprimée, BT-23 dans la Factur-X, le rappel des pénalités du devis aligné.
-Reste :
+`docs/lot-ce-que-vous-facturez.md`, sur ses planches
+`appli/soignee/ce-que-vous-facturez.html` et `appli/soignee/les-mots-du-devis.html`
+(`docs/lot-planche-ce-que-vous-facturez.md`) et ses choix du 27 décembre 2026
+(« Vous facturez » B ; « Les deux » A ; le papier et le SIRET du client
+proposés ; les mots du devis comme la facture). Codé : le réglage « Vous
+facturez », la question « Cette facture », la ligne « Opérations », l'option
+pour les débits imprimée, BT-23 dans la Factur-X, le rappel des pénalités du
+devis aligné. Reste :
 
 | | |
 |---|---|
 | **le SIRET du client exigé** | sa planche est choisie (*« Le papier et client je choisis proposé »*) ; attendent ses deux réponses : une entreprise à l'étranger, A ou B (`appli/soignee/entreprise-a-l-etranger.html`), et la date, dès aujourd'hui ou le 1er septembre 2027. Une entreprise étrangère ne passe par aucune plateforme (e-reporting, BOFiP BOI-TVA-DECLA-20-30-50-10 § 50) : sans le repère, elle serait refusée faute de SIRET |
+| **la TVA d'une vente de biens** | elle est due à la livraison, pas à l'encaissement : chez qui répond « Des ventes de biens », « Le mois où mon client me paie » ne devrait plus se proposer, et chez qui fait les deux, le relevé de TVA devrait lire la catégorie de chaque facture. Cela change son relevé : à lui, avec son comptable si besoin, puis une planche |
 | la règle des manques chez chaque appelant d'`emettreFacture` | pansement assumé (`src/server/repositories/contrats-entretien.ts`, la facture du passage) : l'écran, l'envoi à l'Urssaf et le passage d'entretien demandent chacun `manquesDeLaFactureAEmettre`. La racine : l'émission refuse elle-même, et les suites qui émettent sur une entreprise incomplète passent par `mettreEnRegle` (`grep -n "emettreFacture(" scripts/*.ts \| cut -d: -f1 \| sort -u \| wc -l` : 67 suites à relire) |
 | la facture d'acompte chez qui fait « les deux » | elle prend « Prestations » d'office, sans question : rien ne se choisit sur un acompte aujourd'hui. À lui, si un acompte de vente de biens se présente |
 | l'avoir | son papier ne porte pas la ligne « Opérations » : la pièce qu'il corrige la porte. Mention exigée sur l'avoir lui-même : pas lu, confiance moyenne. Un changement du papier de l'avoir : planche d'abord |
 | l'option pour les débits sur une vente de biens | elle s'imprime dès que l'option est prise et que la facture porte de la TVA ; l'option ne vaut que pour les services. À relire dans le texte avant le 1er septembre 2027 |
 | BT-8 (le moment où la TVA est due) | non écrit dans la Factur-X ; les règles de la FNFE ne le demandent pas (`scripts/test-facture-x.ts`, cas « sur les débits »). À relire avec une vraie plateforme |
 | les rangées à cocher | 5 copies du dessin de `ChoixEnRangees` restent (`docs/doublons-et-rustines.md`) |
+
+## ⏳ LES PRIX D'UN FOURNISSEUR : SCANNER, IMPORTER, CHANGER, RETIRER PLUSIEURS, AUGMENTER (26 décembre 2026) : PLANCHE PUBLIÉE ; À LUI DE CHOISIR
+
+- Sa planche : `appli/soignee/prix-du-fournisseur.html`. Le détail : `docs/lot-planche-prix-du-fournisseur.md`.
+- À lui : le prix d'une étiquette, A (il tape le sien, le prix public reste en note) ou B (le prix public sans la TVA des végétaux, moins sa remise réglée sur la fiche) ; l'étiquette scannée ne garde ni photo ni devis ; « PDF » de la feuille d'import couvre aussi Excel.
+- Puis le lot de code : une ligne de prix touchée ouvre sa feuille et garde l'ancien prix barré ; « Choisir » et le retrait de plusieurs prix par `useRetraits` ; la hausse en pourcentage par la feuille du taux du devis (`FeuilleDuTaux`), au centime le plus proche ; « Scanner une étiquette » et « Importer un fichier » sous « Ajouter ce prix ». Une lecture d'étiquette par l'IA, qui ne devine aucun prix hors taxes.
+- Le lot qui l'accompagne (« Retirer » un devis reçu, la phrase qui dit pourquoi aucun prix) est codé sur la branche `claude/blissful-galileo-6y17q0`, avec son document de retour, et attend la batterie.
 
 ## ⏳ VU PENDANT LE TRI DU 26 DÉCEMBRE 2026 : HORS DE TODO.md JUSQU'ICI, À CORRIGER DANS LEUR PROPRE LOT
 
@@ -29,11 +41,33 @@ Reste :
 | `CHANGELOG.md` | deux en-têtes pour le 30 novembre 2026 (lignes 423 et 433) et deux pour le 5 novembre (751 et 770), contre la règle d'un seul par date (`CLAUDE.md` §2) |
 | renvois sans cible | six commentaires de `src/` citent une section que le tri a retirée : `src/app/api/mes-donnees/route.ts:13` (§0, le sujet est `ARCHITECTURE.md` §25), `src/server/import/lire-fichier-tarifs.ts:60` (§0 sexies, §31), `src/app/api/factures/[id]/pdf/route.ts:18` et `src/app/chantiers/[id]/facture/TransmettreLaFacture.tsx:17` et `:32` (§8, §73), `src/app/chantiers/[id]/informations/InformationsClient.tsx:154` (§7, `docs/maquettes/13-le-fil-quatre-couleurs.html`). Leur texte reste lisible (la ligne de tête) ; les repointer au prochain lot qui ouvre ces fichiers : seuls, ces six commentaires font un lot de niveau 3 (`npm run niveau`, mesuré le 26 décembre : « une route d'API » pour `mes-donnees`, « l'argent » pour la facture) |
 
-## ⏳ TVA COLLECTÉE : UNE LIGNE PAR FACTURE, LA FACTURE OUVERTE SURLIGNÉE (26 décembre 2026) : PLANCHE PUBLIÉE ; À LUI DE CHOISIR
+## ⏳ UNE ENTREPRISE À L'ÉTRANGER (27 décembre 2026) : PLANCHE PUBLIÉE ; À LUI DE CHOISIR
 
-- Sa planche : `appli/soignee/tva-collectee-par-facture.html`. Le détail, le verdict et ce que le code devra trancher : `docs/lot-planche-tva-collectee-par-facture.md`.
-- À lui : A (recommandée) ou B ; le surlignage tel que dessiné ; la liste par règlement de Ma TVA (`src/app/termines/tva/page.tsx:382`) passée par facture ou retirée.
-- Puis le lot de code : le regroupement par pièce dans `src/lib/tva-par-taux.ts`, une rangée par pièce dans `TableauCalculette`, le surlignage dans la visionneuse, les suites base et navigateur.
+- Sa réponse : *« Je peux avoir des clients d'entreprise à l'étranger, oui. C'est hyper rare, mais ça peut arriver. »* Sa planche : `appli/soignee/entreprise-a-l-etranger.html`. Le détail : `docs/lot-planche-entreprise-a-l-etranger.md`.
+- À lui : A (une case « À l'étranger » sous les numéros) ou B (deux pastilles sous la civilité).
+- Puis, dans le lot du cadre de facturation : la fiche le retient ; une entreprise à l'étranger n'a ni case SIRET, ni SIRET exigé, ni passage par la plateforme (sans quoi l'annuaire la refuserait faute de SIRET, sur la branche `claude/relaxed-noether-61oz7k`). Son e-reporting, au 1er septembre 2027 : avec la liaison de la plateforme.
+
+## ⏳ UNE PORTE POUR SON HIVERNAGE (26 décembre 2026) : PLANCHE PUBLIÉE ; À LUI DE CHOISIR
+
+- Sa planche : `appli/soignee/porte-de-l-hivernage.html`. Le détail : `docs/lot-planche-porte-de-l-hivernage.md`.
+- À lui : A (un quatrième geste « Hivernage » sur la fiche, recommandée), B (une ligne « Ajouter son hivernage » sous son téléphone), ou rien.
+- Puis le lot de code : la porte ouvre la carte `question-hivernage` de `ArrosageDuClient.tsx` sur un client dont rien ne dit l'arrosage, et son « Oui » écrit les deux réponses (`repondreSurLArrosage` puis l'hivernage, `src/server/repositories/hivernage.ts`).
+- Le lot qui l'accompagne (le devis accepté qui dit « arrosage automatique ») attend sa batterie sur la branche `claude/laughing-gauss-tl77wv`, avec son document de retour.
+
+## ⏳ REPRENDRE SON DEVIS : TOUTES SES PHRASES EN COULEUR, ET SA FORME EN TABLEAU (26 décembre 2026) : PLANCHE FINIE ; À LUI DE LA VALIDER
+
+- Sa planche : `appli/soignee/reprendre-son-devis.html`. Le détail, le verdict et ce que le code devra trancher : `docs/lot-planche-reprendre-son-devis.md`.
+- La racine : la lecture ne rend qu'une phrase, le `pied`, qui tombe dans « Notes / conditions » (`src/lib/conditions-documents.ts:271`) ; un seul texte posé, tenu dans l'en-tête (`bornerTexte`, `src/lib/places-du-papier.ts:957`).
+- Ses décisions : un tableau prêt dans l'appli (26 décembre) ; puis ses colonnes lues sur son devis, tout intitulé réécrivable, chaque phrase gardée ou retirée (27 décembre). « Virement, chèque, espèces » était son réglage.
+- À lui : valider la planche finie (le code attend, sa consigne du 27 décembre) ; la case TVA par taux de son devis, reprise ou non ; les colonnes que l'appli n'a pas (Ref, Remise) gardées vides ou retirées d'office.
+- Puis deux lots de code : la forme Cause (la lecture rend toutes les phrases, plusieurs textes posés, la phrase posée n'est plus recopiée dans les notes, pas de fond quand la photo n'en a pas), puis le tableau en cases (la lecture rend les colonnes, une règle pure les range, le réglage de la forme et des mesures, une seconde mise en page dans `src/server/pdf/document-commun.ts`).
+
+## ⏳ TVA COLLECTÉE : UNE LIGNE PAR FACTURE, LA FACTURE OUVERTE SURLIGNÉE (26 décembre 2026) : SUR `main`, BATTERIE COMMUNE ; L'ACOMPTE À LUI, AVEC SA COMPTABLE
+
+- Sa planche : `appli/soignee/tva-collectee-par-facture.html`, la A (« Ok pour la A »). Le détail du code : `docs/lot-tva-collectee-par-facture.md` ; celui de la planche : `docs/lot-planche-tva-collectee-par-facture.md`.
+- ~~À lui : A ou B ; le surlignage ; la liste par règlement de Ma TVA.~~ Fait : la A, le surlignage tel que dessiné, et la liste « Vos factures » de Ma TVA passée par facture, comme la planche l'annonçait.
+- ~~Niveau 3 : `npm run verifier:avant-livraison` sur son « oui », puis `main`.~~ Fait : batterie commune avec la sauvegarde sans audio (27 décembre 2026), `docs/lot-tva-collectee-par-facture.md`, « Les contrôles ».
+- À lui, avec sa comptable : un acompte sur une facture à plusieurs taux reste réparti au prorata (`partsDesReglements`, `src/lib/exigibilite-tva.ts`) ; s'il paie une partie précise des travaux, il faudrait un réglage par devis.
 
 ## ⏳ DU, AU : UN SEUL CALENDRIER, PLUSIEURS PÉRIODES D'UN COUP (25 décembre 2026) : SUR `main`, BATTERIE COMMUNE ; À LUI DE DIRE POUR LA SUITE
 
@@ -379,7 +413,7 @@ Sa demande : *« fais un check-up complet de l'application »*, après le ticket
 | 3 | **Le crédit des comptes Anthropic et OpenAI** que la production emploie | lui | la clé OpenAI de l'agent répond « no credits remaining » ; celle de la production n'est pas lisible ici. Après déploiement, l'écran le dit en clair |
 | 4 | **`ATLAS_EDITEUR_EMAIL`** absent du conteneur : Idées reçues et Vocabulaire fermés en production | lui, sur Scaleway | l'adresse de SON compte `app.cause.fr` |
 | 5 | **Aucun appel des tâches planifiées** sur Scaleway : `/api/cron/notifications` et `/api/cron/purge-fichiers` ne partent jamais | lui, console Scaleway : rien à coder | sur le banc, `banc.mjs` les appelait toutes les heures. **Vérifié le 16 décembre 2026 : le déclencheur CRON d'un conteneur prend un chemin et des en-têtes** (doc Scaleway validée le 27 octobre 2025), il n'appelle pas que la racine. **Les rappels : posé par lui le 16 décembre 2026 à 21 h 58** (`docs/scaleway-a-transmettre.md`, étape 10, `CRON_SECRET` remplacé le même soir) ; reste à constater un rappel qui sonne après 8 h. La purge : même geste, sa décision (elle efface) |
-| 6 | **Les journaux du conteneur** restent illisibles d'ici (`api.scaleway.com` refusé par le mandataire) | lui, puis Claude | `docs/A-FAIRE.md` §20, jamais fait |
+| 6 | **Les journaux du conteneur** restent illisibles d'ici : `api.scaleway.com` répond depuis le 26 décembre 2026 (clé de lecture, `docs/A-FAIRE.md` §20), mais ses droits ne couvrent pas Cockpit, où vivent les journaux ; pas vérifié qu'on les lise par l'API des conteneurs | Claude essaie, puis lui si un droit manque | `docs/scaleway-a-transmettre.md`, « À lire d'abord » |
 | 7 | **Combien de mandataires Scaleway pose devant le conteneur** (`ATLAS_PROXY_SAUTS=1`, jamais mesuré) : `/api/health/diagnostic` le dit une fois, sur `app.cause.fr` | Claude, avec une capture de lui | faux, tous les visiteurs partagent le même seau du limiteur (un blocage, pas une porte). Une fois mesuré : l'adresse écrite sur les preuves (`adresse-client.ts`, la première valeur de `x-forwarded-for`, que le client choisit) se lit par la même règle que le limiteur (`source-visiteur.ts`). Laissée telle quelle le 16 décembre : elle accompagne une preuve sans la fonder, et la corriger sans la mesure pourrait écrire l'adresse de Scaleway pour tout le monde |
 | 8 | **`AUTH_URL` absent en production** : Auth.js prend son adresse dans l'en-tête de l'hôte transmis (`AUTH_TRUST_HOST=true`), l'appli dans `ATLAS_URL_PUBLIQUE` | lui, sur Scaleway, après vérification | à poser égale à `ATLAS_URL_PUBLIQUE` ; pas posé d'ici : une connexion cassée en production se répare mal depuis un téléphone. Vérifier d'abord qu'il n'ouvre Cause que par `app.cause.fr` |
 | 9 | **Les gardes d'écran laissent passer sur une panne de base** (`garderLaPage`, `garde-etapes-du-compte.ts`) | à trancher | choix écrit (« une base muette ne ferme pas l'application à ceux qui sont déjà entrés ») ; l'écran relit la base derrière et tombe s'il ne l'a pas. Aucune porte trouvée par l'audit |
@@ -493,7 +527,7 @@ Batterie le 16 décembre (niveau 3) : 717 sur 717 suites base, 245 sur 246 navig
 5. **Le calcul du niveau ne voit pas un fichier de `public/` nommé à l'exécution** : les photos de l'arrosage (`arrosage-photos/…`, nommées par `${…}`). Un changement d'une de ces photos vaut le niveau 1. Les noms écrits en toutes lettres sont vus depuis le 20 décembre (§738). À lever si une de ces photos doit changer sans qu'une suite la regarde ; outillage.
 6. **Hors de ces lots, trouvé en les vérifiant : `instrumentation.ts` est à la racine, et `next build` ne le cherche que sous `src/`** (`node_modules/next/dist/build/index.js:699`, le dossier parent de `src/app`) ; en développement, Next le surveille à la racine (`setup-dev-bundler.js:305`). L'initialisation de Sentry côté serveur ne tournerait donc pas en production. Confiance moyenne : à confirmer sur une construction (`.next-batie/server/instrumentation.js` présent ou non), puis le déplacer sous `src/` en lot à part.
 7. **Le geste « Tourner »**, pour la photo couchée sans étiquette : la section « TOURNER UNE PIÈCE IMPORTÉE » en tête de ce fichier.
-8. **Trouvé le 21 décembre, hors de ces lots : la CI de `main` rougit sur `test-toucher-une-notification.ts`**, deux cas de « Un vrai Chromium » (le message poussé rend `null`), depuis que le rouge de la mémoire ne l'arrête plus avant (`e773ed0`). Vert trois fois ici sur le même commit : la CI seule, sa version de Chromium à regarder d'abord. Pas de ces lots (`git log -1 --format=%h -- scripts/test-toucher-une-notification.ts` : `b795700df`, une autre session).
+8. **Trouvé le 21 décembre, hors de ces lots : la CI de `main` rougit sur `test-toucher-une-notification.ts`**, deux cas de « Un vrai Chromium » (le message poussé rend `null`), depuis que le rouge de la mémoire ne l'arrête plus avant (`e773ed0`). Vert trois fois ici sur le même commit : la CI seule, sa version de Chromium à regarder d'abord. Pas de ces lots (`git log -1 --format=%h -- scripts/test-toucher-une-notification.ts` : `b795700df`, une autre session). **Le 26 décembre, une seconde suite rougit de même sur la CI seule : `test-scene-3d-au-repos.ts`**, le cas 1 (« le cadrage du défaut, posé : 1 image(s) en trois secondes, il en faut zéro »). Elle est apparue entre deux commits qui ne touchent que `docs/` (`git log --oneline 47ef521a0..db0851c5b`), et elle est verte ici dans la vérification du 26 décembre (780 suites sur 780) : une image de trop sur la machine de GitHub, pas un défaut du code changé ; à lire avec la même piste (le Chromium de la CI).
 9. **Supprimer une pièce importée** : codé le 21 décembre sur sa demande (*« met le même bouton supprimer qui existe déjà dans les clients »*), même branche, même batterie (`ARCHITECTURE.md` §740, `docs/lot-supprimer-une-piece-importee.md`). Reste ouvert, à lui :
    - ~~**retirer une pièce à l'import, avant de ranger**~~ : codé le 21 décembre, la croix de l'écran « Par client » (`ARCHITECTURE.md` §741) ;
    - ~~**changer à l'import un nom lu par l'IA**~~ : codé le 21 décembre, le crayon, avec l'adresse et le numéro (§741) ;
@@ -1055,7 +1089,7 @@ Ensuite, l'inscrit appuie sur « Renvoyer » : son compte attend toujours son co
 - **Sur `main`** depuis le 4 décembre (niveau 2, 649/649). Sans variable Scaleway, le workflow ne fait rien.
 - **Attend son « oui »** : l'amorçage de la base (`scripts/_amorcer-base.mjs`, `scripts/test-amorcer-base-scaleway.ts`, 14/14, sait rougir), niveau 2, sur `claude/trusting-archimedes-r5nhwz`. `ARCHITECTURE.md` §638.
 - **Sa part** : les étapes 1 à 9 de `docs/lot-deploiement-scaleway.md` §4, 2 bis compris (les trois utilisateurs de la base et leurs cases). Tout réuni avec SCW-01 à 26, à transmettre tel quel : `docs/scaleway-a-transmettre.md`. **Provisoirement à Amsterdam (`nl-ams`) depuis le 5 décembre 2026** : Paris fermé aux bases gérées (ticket Scaleway #1643695). Variable GitHub `SCW_REGION` obligatoire.
-- **Avant le premier client, à coder** : SCW-16 (copie horaire dans le réseau privé), SCW-21 (alerte), SCW-24 à 26 (copies hors de Scaleway). Le retour à Paris après des clients en dépend.
+- ~~**Avant le premier client, à coder** : SCW-16 (copie horaire dans le réseau privé), SCW-21 (alerte)~~ **codées le 26 décembre 2026** (`docs/lot-copie-horaire.md`, `ARCHITECTURE.md` §771). **Restent** : ses neuf gestes de branchement (`docs/scaleway-a-transmettre.md`, partie D bis, guidés pas à pas par Claude), puis la restauration d'essai (SCW-22) et les copies hors de Scaleway (SCW-24 à 26, fournisseur à choisir). Le retour à Paris après des clients en dépend.
 - **Retour à Paris** : si Paris rouvre avant le premier client, tout recréer à Paris. Après, déménagement : `docs/scaleway-a-transmettre.md` partie F.
 - **À mesurer au premier déploiement** : que la case « Read/Write » de Scaleway donne bien à `atlas_app` la connexion et l'usage du schéma (sinon le migrateur refuse, en le disant).
 - **La clé de déploiement expire le 4 décembre 2027** : le rappel (`rappel-cle-scaleway.yml`) ouvre une fiche trente jours avant ; il exige la variable `SCW_CLE_EXPIRE_LE`, à reposer à chaque clé neuve.

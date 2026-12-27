@@ -874,12 +874,12 @@ une dispense périmée couvre la prochaine omission.
 disque et la donne à `unzip`. Un décalage d'un octet, un CRC faux, un catalogue
 mal placé s'y voient — et ne se verraient nulle part ailleurs.
 
-**3. Un fichier absent n'interrompt pas la sauvegarde.** L'audio est purgé après
-transcription (`docs/RGPD.md` §4) : l'absence est le cas *normal*. Faire échouer
-l'export dessus reviendrait à interdire toute sauvegarde à qui a laissé tourner
-la purge une fois. `fichiers-absents.txt` liste ce qui manque **et dit lequel
-des deux cas s'applique** — une photo absente, elle, signale un espace de
-travail supprimé puis recréé.
+**3. Un fichier absent n'interrompt pas la sauvegarde.** Faire échouer l'export
+dessus interdirait toute sauvegarde à qui a chargé le jeu de démonstration, dont
+les photos n'ont pas de fichier. `fichiers-absents.txt` liste ce qui manque : sur
+ses propres chantiers, un espace de travail supprimé puis recréé. Aucun audio de
+dictée ne part, transcrite ou non (sa décision du 26 décembre 2026) : ses mots,
+quand il y en a, sont dans `notes_vocales`.
 
 ### Un lien, pas une action serveur
 
@@ -28716,7 +28716,7 @@ fichier à **la même route qu'avant** et le peint page par page avec pdf.js
 
 | | |
 |---|---|
-| `src/lib/visionneuse-pdf.ts` | l'adresse dans les deux sens : `adresseDeLaVisionneuse(fichier, titre)` pour un écran, `fichierAccepteParLaVisionneuse` pour la page |
+| `src/lib/visionneuse-pdf.ts` | l'adresse dans les deux sens : `adresseDeLaVisionneuse(fichier, titre, options)` pour un écran (`surligner`, des libellés du papier à surligner et une note, §772), `fichierAccepteParLaVisionneuse` pour la page |
 | ce qu'elle accepte | une adresse de CE site, qui se termine par `/pdf` — ni `https://…`, ni `//…`, ni `..` : le paramètre arrive de l'adresse, donc de n'importe qui, et une adresse étrangère ferait charger un document d'ailleurs sous l'en-tête d'Atlas |
 | le fil de travail de pdf.js | l'entrée `webpack.mjs` de `pdfjs-dist`, qui le branche par `new URL(…, import.meta.url)` — pas une copie dans `public/`, que pdf.js refuserait dès que sa version ne serait plus la sienne |
 | la bibliothèque | chargée **à l'appui** (`import()` dans l'effet), jamais avec l'écran qui porte le lien |
@@ -33439,7 +33439,7 @@ faudrait savoir c'est une TVA à combien »*.
 | Décision | Pourquoi |
 |---|---|
 | une part par TAUX, lue sur les lignes de la facture (`categoriesDeLaFacture`, le calcul de l'émission) | `LigneReleveTva.tauxTva` vaut TVA ÷ HT de la facture entière : 18 % sur 400 € à 20 % et 100 € à 10 %. Un taux qui n'existe pas ne se vérifie pas |
-| la ligne du relevé se RÉPARTIT, elle ne se recalcule pas (`ventilerParTaux`) | le montant au prorata du TTC de chaque taux, la TVA au prorata de la TVA de chaque taux, le centime restant au plus gros : la somme retombe sur `entreesDuReleve`, donc sur Ma TVA |
+| la pièce se RÉPARTIT, elle ne se recalcule pas (`ventilerParTaux`) ; depuis le 26 décembre 2026, une pièce par facture (§772) | le montant au prorata du TTC de chaque taux, la TVA au prorata de la TVA de chaque taux, le centime restant au plus gros : la somme retombe sur `entreesDuReleve`, donc sur Ma TVA |
 | un règlement se répartit sur la facture APRÈS ses avoirs (`retirerLesAvoirs`) ; une ligne d'avoir aux débits, sur les lignes de L'AVOIR | un avoir sur la ligne à 10 % ne laisse plus croire que le client paie du 10 % |
 | le total de TVA vient de Ma TVA (`tvaDeLaPeriode`, §766), pas d'une addition de la page | un seul chiffre pour une seule question (`CLAUDE.md` §3) |
 | achat sans total ni taux : « non noté », et le total payé ne compte que ce qui est noté | un zéro silencieux rendrait un total juste à la calculette et faux sur les tickets |
@@ -45057,3 +45057,35 @@ Contrôles : `test-feuille-main-oeuvre.ts` (la règle, ses cinq cas), `test-main
 - **Le lot est du brouillon.** Rien ne le jette : fermer le mois le pose dans les lignes (`ajouterDesPeriodes`, que l'import emploie aussi), « Valider » l'enregistre avec elles.
 - **Sans plafond de nombre.** `relirePeriodesDEcole` n'en a plus ; `remplacerJoursDEcole` écrit toutes les périodes en une instruction, depuis deux tableaux de dates (`unnest`) : ligne à ligne, cinq paramètres par période, Postgres refusait au-delà de 65 535. Reste la borne du corps de requête (15 Mo, `next.config.ts`).
 - Éprouvé par `scripts/test-jours-d-ecole.ts`, `scripts/test-absences-equipe-repo.ts` (14 000 périodes, sous `atlas_app`) et `scripts/test-apprentie-ecole-e2e.ts` (son geste, depuis Équipe).
+
+## §771 : La copie horaire de la base, et son guetteur
+
+*Sa demande du 26 décembre 2026 (« vas-y, go »), après avoir demandé si des copies toutes les heures rempliraient la place chez Scaleway ou ralentiraient l'appli. SCW-16 et SCW-21 de `docs/lot-sauvegarde-cloture.md`.*
+
+- **Un troisième conteneur, sur le modèle du migrateur.** `scripts/serveur-sauvegarde.mjs` (cible `sauvegarde` du `Dockerfile`, Node sur Debian 13 pour `pg_dump` 17) tourne dans le réseau privé, privé chez Scaleway, sous `atlas_sauvegarde`. Le déclencheur horaire de Scaleway l'appelle (`POST /sauvegarder`) ; il ne lit rien de la requête et ne rend que des comptes ou le nom de l'étape qui a échoué. La copie part compressée dans `cause-sauvegardes` (projet à part, verrou Conformité 30 jours), sous `horaire/atlas-AAAA-MM-JJ-HHmmssZ.sql.gz`, en heure UTC.
+- **Un seul contrôle de copie pour le banc et la production.** `scripts/_copier-base.sh` porte la copie et ses refus (`grep -c "❌" scripts/_copier-base.sh scripts/_compter-lignes-sauvegarde.sh` : dix, dont le fichier vide, le fichier sans données et le fichier amputé par la RLS) ; `sauvegarder-banc.sh` et le serveur l'appellent, et le serveur rend pour chacun le nom de son étape. La copie et le compte lisent le même instantané (`pg_export_snapshot`, `pg_dump --snapshot`) : une ligne écrite pendant la copie ne fait plus jeter une copie saine.
+- **Ne pas savoir n'est jamais concorder.** Dans `_compter-lignes-sauvegarde.sh`, une question à la base qui échoue (le contrôle des droits, le compte) refuse la copie et dit pourquoi ; un bloc du fichier que le motif ne lit pas aussi ; le tri est fixé (`LC_ALL=C`), sans quoi `join` peut sauter des tables. Les comptes se font en une seule session : 149 connexions par copie avant, cinq secondes sur six de la copie au banc. Chaque réponse du serveur porte sa durée de lecture de la base (`duree_ms`).
+- **La garde se tient dans le compartiment, pas dans le code.** Le verrou empêche quiconque d'effacer une copie avant 30 jours ; la règle de cycle de vie efface ensuite. La clé du conteneur écrit et n'efface pas.
+- **Le guetteur regarde le résultat.** `.github/workflows/guetter-sauvegarde.yml` lit chaque heure la liste du compartiment (clé en lecture seule) ; `scripts/guetter-sauvegarde.mjs` ouvre la fiche « La copie horaire de la base ne se fait plus » si la dernière copie manque, a plus de trois heures ou est illisible, ou si la plus vieille a plus de 32 jours (la règle d'effacement manque : la place grandirait chaque heure) ; il la ferme quand tout revient dans l'ordre. Une copie qui ne tourne plus ne dit rien : seul le résultat le montre. Fiches partagées avec le rappel de clé : `scripts/_fiche-github.mjs`.
+- **Le déploiement pousse l'image de la copie à côté de celle de l'appli** (travail `sauvegarde` de `deployer-scaleway.yml`, qui n'attend que la construction), et ne bascule son conteneur que si `SCW_CONTENEUR_SAUVEGARDE` est posée. Une image de copie qui ne se construit pas ne retient pas la mise en ligne, et un déploiement de l'appli refusé ne prive pas la copie de son image.
+- Éprouvé par `scripts/test-copie-horaire-db.ts` (base à la Scaleway migrée par le vrai migrateur, jeu de démonstration, vrai serveur, faux compartiment), `scripts/test-guetter-sauvegarde.ts` et `scripts/test-image-complete.ts`. Ses gestes de branchement : `docs/scaleway-a-transmettre.md`, partie D bis.
+
+## §772 : TVA collectée, une ligne par facture, et la facture qui s'ouvre surlignée
+
+**Sa capture du 26 décembre 2026** : *« c'est hyper brouillon »*, une facture
+payée en trois fois revenait trois fois sur « TVA collectée », chaque règlement
+coupé en une rangée par taux. Puis : *« ça ouvre du coup la facture avec la
+ligne surlignée de ce qui correspond à l'encaissé et à la TVA »*. Planche
+`appli/soignee/tva-collectee-par-facture.html`, la A.
+
+| Décision | Pourquoi |
+|---|---|
+| une pièce par facture (`regrouperParPiece`, `src/lib/tva-par-taux.ts`) ; un avoir sous son numéro, un acompte sur devis sous son devis | la pièce qu'un contrôle demanderait ; le relevé, ses lignes et son total ne bougent pas |
+| chaque ligne apporte sa part de chaque taux au prorata de SES catégories, sans arrondi ; la pièce s'arrondit une fois | additionner des parts arrondies laissait un centime d'écart avec le papier ; additionner les catégories pesait un petit règlement comme la facture entière |
+| `piecesDuReleve` prend le relevé de `tvaDeLaPeriode` | « TVA collectée » et la liste de Ma TVA montrent les mêmes pièces, et le relevé ne se lit qu'une fois |
+| la place des rangées se lit dans le PDF servi (`bandesDeLaPage`), jamais dans un calcul refait | une facture archivée garde sa mise en page ; les libellés sont écrits une fois (`libelleDeLaTva`, `LIBELLE_TOTAL_TTC`, `LIBELLE_TOTAL_A_PAYER`), pour le papier et pour la recherche |
+| un libellé se lit sur la rangée, morceau après morceau, sans les blancs | sous Cousine, pdf.js rend « TVA 20 % » en trois morceaux ; un écart plus large qu'une lettre arrête la lecture |
+| le total se cherche sous ses deux noms | le papier prend le régime de l'entreprise au jour où il se compose : une facture archivée a pu sortir sous l'autre |
+| payée en partie, seule la TVA se surligne, et une note dit l'encaissé (« Encaissé en décembre : 529,35 € sur 1 074,00 € ») | le Total TTC n'est pas ce qui est entré ; « Encaissé », le mot de la colonne |
+| rien de trouvé sur le papier se dit à l'écran (`rien-a-surligner`) | une facture sous d'autres libellés s'ouvrirait blanche, sans un mot |
+

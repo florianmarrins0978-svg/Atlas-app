@@ -38,7 +38,7 @@ import {
 import type { PositionMentionsLegales } from "@/lib/mentions-legales";
 import { enTeteDuDocument } from "@/lib/en-tete-document";
 import { lignesMentionsObligatoires } from "@/lib/mentions-obligatoires";
-import { lignesDuPapier, quantiteLisible, tauxCourt } from "@/lib/lignes-du-papier";
+import { LIBELLE_TOTAL_TTC, libelleDeLaTva, lignesDuPapier, quantiteLisible, tauxCourt } from "@/lib/lignes-du-papier";
 import { uniteDeLaLigne } from "@/lib/unite-de-ligne";
 import { protegerContreModification } from "./proteger-pdf";
 import { sansAnnotations } from "./attestation-deposee";
@@ -2095,7 +2095,7 @@ async function composerUneFois(
 
   // « TVA 20 % », sans parenthèses — sa planche.
   for (const categorie of parTaux) {
-    ecrire(ctx, `TVA ${tauxCourt(categorie.taux)} %`, gaucheTotaux, y, { taille: 9.5 });
+    ecrire(ctx, libelleDeLaTva(categorie.taux), gaucheTotaux, y, { taille: 9.5 });
     ecrireADroite(ctx, formatMontant(categorie.tva, data.devise), DROITE, y, { taille: 9.5 });
     y -= 16;
   }
@@ -2104,7 +2104,7 @@ async function composerUneFois(
   trait(ctx, y, 1.6, ctx.teintes.encre, gaucheTotaux, DROITE);
   y -= 22;
 
-  ecrire(ctx, options.libelleTotalTtc ?? "Total TTC", gaucheTotaux, y, { taille: 14, police: ctx.serifGras });
+  ecrire(ctx, options.libelleTotalTtc ?? LIBELLE_TOTAL_TTC, gaucheTotaux, y, { taille: 14, police: ctx.serifGras });
   ecrireADroite(ctx, formatMontant(data.totalTtc, data.devise), DROITE, y, {
     taille: 14,
     police: ctx.serifGras,

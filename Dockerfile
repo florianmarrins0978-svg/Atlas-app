@@ -67,10 +67,35 @@ COPY --from=dependances --chown=node:node /app/node_modules ./node_modules
 COPY --chown=node:node package.json ./
 COPY --chown=node:node drizzle ./drizzle
 COPY --chown=node:node src/server/documents-legaux ./src/server/documents-legaux
-COPY --chown=node:node scripts/run-migrations.ts scripts/serveur-migrations.mjs scripts/_amorcer-base.mjs ./scripts/
+COPY --chown=node:node scripts/run-migrations.ts scripts/serveur-migrations.mjs scripts/_amorcer-base.mjs scripts/_attendre-base.mjs ./scripts/
 USER node
 EXPOSE 8080
 CMD ["node", "scripts/serveur-migrations.mjs"]
+
+# ── 3 ter. La copie horaire (`--target sauvegarde`) ─────────────────────────
+# Le serveur de la copie horaire de la base (`scripts/serveur-sauvegarde.mjs`),
+# dans le réseau privé, sous `atlas_sauvegarde`. Il lui faut `pg_dump` et
+# `psql` de la MÊME version majeure que la base, ou plus : un `pg_dump` plus
+# ancien refuse de copier une base plus récente. La base de production est en
+# PostgreSQL 17, et Debian 13 (trixie) livre le client 17 : l'image part donc
+# de la variante trixie de Node, sans dépôt tiers. La construction s'arrête si
+# la version descend sous 17, ou si manque un outil que les contrôles de la
+# copie appellent : sans lui, chaque copie serait refusée, et on ne le verrait
+# qu'au guetteur, trois heures plus tard.
+FROM node:22-trixie-slim AS sauvegarde
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends postgresql-client ca-certificates \
+ && rm -rf /var/lib/apt/lists/* \
+ && test "$(pg_dump --version | sed -E 's/[^0-9]*([0-9]+).*/\1/')" -ge 17 \
+ && for outil in psql awk join sort cut fold mktemp grep sed tr wc head; do command -v "$outil" > /dev/null || { echo "outil absent de l'image : $outil" >&2; exit 1; }; done
+WORKDIR /app
+ENV NODE_ENV=production PORT=8080
+COPY --from=dependances --chown=node:node /app/node_modules ./node_modules
+COPY --chown=node:node package.json ./
+COPY --chown=node:node scripts/serveur-sauvegarde.mjs scripts/_attendre-base.mjs scripts/_copier-base.sh scripts/_compter-lignes-sauvegarde.sh ./scripts/
+USER node
+EXPOSE 8080
+CMD ["node", "scripts/serveur-sauvegarde.mjs"]
 
 # ── 3. L'image servie (la cible par défaut) ─────────────────────────────────
 FROM ${NODE_IMAGE} AS execution

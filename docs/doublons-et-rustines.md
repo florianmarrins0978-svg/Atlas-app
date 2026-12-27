@@ -123,7 +123,7 @@ Une vague, un domaine, trois à cinq corrections, chacune avec son test rouge.
 | la TVA d'un HT écrite neuf fois, la TVA tirée d'un TTC deux fois | inventaire B, A12 | aucun écart mesuré sur des données réelles | relevé |
 | euros vers centimes écrit neuf fois (`enCentimes` ×2, `centimes` ×4, `centimesDe`…) | inventaire B, A15 ; inventaire A | écart seulement sous le centime ; `dossier-du-comptable.ts:22` compte 0 pour un montant vide | relevé |
 | moyenne des prix, ~~prix unitaire appris~~ | inventaire B (A8) | un centime dans 24 % et 4 % des cas essayés. Le prix au mètre et à la tonne appris d'un devis se divise en décimal depuis le 17 décembre (`apprendre-grille.ts`, revue des oublis de la vague 2 : 1,13 € pour 2 m s'apprenait 0,56 €) | relevé ; le prix appris corrigé |
-| un taux écrit deux fois (`tauxLisible`), et une troisième fois par `chiffreLisible` | `reduction-devis.ts:324`, `tva-par-taux.ts:154`, `chiffre-saisi.ts` | une seule arrondit ; aucun écart sur des taux de la base | vérifié |
+| un taux écrit deux fois (`tauxLisible`), et une troisième fois par `chiffreLisible` | `reduction-devis.ts:324`, `tva-par-taux.ts:284`, `chiffre-saisi.ts` | une seule arrondit ; aucun écart sur des taux de la base | vérifié |
 | un montant écrit en euros par neuf formateurs locaux (`euros`) | `devis/[jeton]/page.tsx` (la page du client), `RepartirLaMainOeuvre.tsx` (« 12,5 € »), `pour-mon-comptable.ts` et `dossier-comptable-pdf.ts` (la même enveloppe deux fois)… | une même somme s'écrit de trois façons | vérifié |
 | le PDF d'une facture absent du stockage, sans trace | `envois-factures.ts:360`, `envois-devis.ts:916`, quatre routes `api/…/pdf` | `catch` muets ; l'avoir, lui, journalise | relevé |
 | le lien de facture rend le message brut d'une exception | `facture/actions.ts:304` | aucun journal, et un message interne peut atteindre l'écran | relevé |
@@ -131,7 +131,7 @@ Une vague, un domaine, trois à cinq corrections, chacune avec son test rouge.
 | ~~une ligne de facture corrigée accepte un nombre négatif ou démesuré~~ | `src/server/repositories/factures.ts`, `lire` de la correction d'une ligne | **corrigé le 17 décembre** sur sa réponse (le refuser) : lu par `lireLeNombreTape`, la règle du devis, le négatif et le démesuré se refusent avec leur phrase (`ARCHITECTURE.md` §726 et §729). Le même prix négatif hors des lignes (achats, grille, tarifs, main d'œuvre) : `TODO.md` | corrigé |
 | l'autoliquidation d'un chantier introuvable vaut « non » | `preparation-envoi.ts:402, 410` | facture sans la mention, au lieu d'un refus | relevé |
 | des défauts de paramètres qui ne servent qu'aux suites | `sansTva = false`, `sousTraitance = false`, `alsaceMoselle = false`… | un appelant neuf qui les oublie facture avec TVA, sans erreur de type | relevé |
-| la période de TVA écrite deux fois | `pour-mon-comptable.ts:467`, `periode-tva.ts:105` | « 1ᵉʳ trimestre » contre « 1er trimestre » | corrigé le 20 décembre 2026 : `rangDuTrimestre` (`src/lib/periode.ts`), que les deux emploient, écrit « 1ᵉʳ trimestre » (sa décision) |
+| la période de TVA écrite deux fois | `pour-mon-comptable.ts:467`, `periode-tva.ts:95` | « 1ᵉʳ trimestre » contre « 1er trimestre » | corrigé le 20 décembre 2026 : `rangDuTrimestre` (`src/lib/periode.ts`), que les deux emploient, écrit « 1ᵉʳ trimestre » (sa décision) |
 
 ### Sécurité
 

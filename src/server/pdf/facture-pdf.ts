@@ -16,6 +16,7 @@ import { jourNumerique } from "../../lib/jour";
 import type { Allure } from "@/lib/allure-documents";
 import type { PlacesDuPapier } from "@/lib/places-du-papier";
 import { LIBELLE_MAIN_DOEUVRE } from "@/lib/main-doeuvre-devis";
+import { LIBELLE_TOTAL_A_PAYER } from "@/lib/lignes-du-papier";
 import { echeancierDevis, modeDeReglement, type AcompteDevis } from "@/lib/acomptes-devis";
 import {
   netAPayer,
@@ -221,7 +222,7 @@ export async function composerFacturePdf(
     // « TVA % » ni « TOTAL TTC » dans les colonnes (sa A du 6 décembre 2026).
     sansTva: !!data.autoliquidation || enFranchise(data),
     sansColonnesDeTva: enFranchise(data),
-    libelleTotalTtc: data.autoliquidation || enFranchise(data) ? "Total à payer" : undefined,
+    libelleTotalTtc: data.autoliquidation || enFranchise(data) ? LIBELLE_TOTAL_A_PAYER : undefined,
     tampon: tamponAcquittee(data.totalTtc, data.reglements ?? []),
     informations: informations(data),
     mentionLegale: () => mentionLegaleFacture(data).phrase,
@@ -261,7 +262,7 @@ export async function composerFactureDAcomptePdf(
     apresTotal: [],
     sansTva: enFranchise(data),
     sansColonnesDeTva: enFranchise(data),
-    libelleTotalTtc: enFranchise(data) ? "Total à payer" : undefined,
+    libelleTotalTtc: enFranchise(data) ? LIBELLE_TOTAL_A_PAYER : undefined,
     tampon: tamponAcquittee(data.totalTtc, data.reglements ?? []),
     mentionLegale: () => mentionLegaleFacture(data).phrase,
     cadreSignature: false,

@@ -178,7 +178,7 @@
 </tr>
 <tr>
 <td>soustractions TTC moins HT d'une facture écrites ailleurs</td>
-<td><code>git grep -n -E 'totalTtc\)? ?- ?(Number\()?[a-zA-Z.]<em>totalHt|ttc - [a-zA-Z.]</em>ht\b|total_ttc - total_ht' -- src</code></td>
+<td><code>git grep -n -E 'totalTtc\)? ?- ?(Number\()?[a-zA-Z.]*totalHt|ttc - [a-zA-Z.]*ht\b|total_ttc - total_ht' -- src</code></td>
 <td>1, la règle elle-même</td>
 </tr>
 <tr>
@@ -223,7 +223,7 @@
 </tr>
 <tr>
 <td>suites qui importent un de ces 24 fichiers</td>
-<td><code>for f in $(git diff --name-only 5b9a85925..HEAD -- src | grep -v identifiant.ts); do m=${f#src/}; m=${m%.ts}; m=${m%.tsx}; grep -lE "<a href="@/|\.\./src/|\./src/" target="_blank" rel="noopener">\"'</a>?${m//[/\\[}[\"']" scripts/<em>.ts scripts/</em>.mts; done | sort -u | wc -l</code></td>
+<td><code>for f in $(git diff --name-only 5b9a85925..HEAD -- src | grep -v identifiant.ts); do m=${f#src/}; m=${m%.ts}; m=${m%.tsx}; grep -lE "[\"'](@/|\.\./src/|\./src/)?${m//[/\\[}[\"']" scripts/*.ts scripts/*.mts; done | sort -u | wc -l</code></td>
 <td>203 (<code>chantiers.ts</code> est lu partout) : 27 jouées à la main, le reste dans la batterie</td>
 </tr>
 <tr>
@@ -453,7 +453,7 @@
 </tr>
 <tr>
 <td>Une facture sans TVA, « à lire sur la pièce »</td>
-<td><code>git grep -n -E 'totalTtc\)? ?- ?(Number\()?[a-zA-Z.]<em>totalHt|ttc - [a-zA-Z.]</em>ht\b|total_ttc - total_ht' -- src</code> : 1, la règle</td>
+<td><code>git grep -n -E 'totalTtc\)? ?- ?(Number\()?[a-zA-Z.]*totalHt|ttc - [a-zA-Z.]*ht\b|total_ttc - total_ht' -- src</code> : 1, la règle</td>
 <td><code>tvaDeLaFacture</code> : 2</td>
 <td><code>test-dossier-trois-fichiers</code> 31, <code>test-fec-au-hasard</code>, <code>test-sans-banque-la-suite-db</code></td>
 </tr>
@@ -577,12 +577,12 @@
 <th>qui</th>
 </tr></thead><tbody>
 <tr>
-<td>chez ta comptable, la colonne « Ligne de banque » d'un ticket sans banque, et son paiement qui n'y paraît pas (<code>Verification.tsx:292</code>)</td>
-<td>toi : je te propose « Paiement » en tête, et « Payé par carte » sous le nom du ticket, comme au PDF ; ~~une planche d'abord~~ dessinée le 22 décembre, à choisir (<code>appli/soignee/sans-banque-quatre-choix.html</code>)</td>
+<td>~~chez ta comptable, la colonne « Ligne de banque » d'un ticket sans banque, et son paiement qui n'y paraît pas~~</td>
+<td>choisi et codé le 22 décembre (<code>docs/lot-quatre-choix-sans-banque.md</code>) : B, « Ticket Point P, payé par carte »</td>
 </tr>
 <tr>
-<td>une facture aux totaux non lus, ou sans TVA : aucun geste pour les taper (revue point 4)</td>
-<td>toi : ~~une planche d'abord~~ dessinée le 22 décembre, à choisir (même planche)</td>
+<td>~~une facture aux totaux non lus : aucun geste pour les taper~~ (revue point 4)</td>
+<td>choisi et codé le 22 décembre (<code>docs/lot-quatre-choix-sans-banque.md</code>) : « Totaux non lus », « Taper les totaux » ; une facture lue sans TVA se note dans Ma TVA</td>
 </tr>
 <tr>
 <td>une facture de partenaire, comme tout ticket « Autre », déduite dans Ma TVA et écrite TTC au 471 sans TVA (revue point 3)</td>
@@ -593,12 +593,12 @@
 <td>ta comptable : laquelle fait foi ; la question 10, rédigée le 22 décembre (même document)</td>
 </tr>
 <tr>
-<td>au relevé, « Sans ticket » sous un virement qui attend une facture (<code>[periode]/page.tsx:135</code>, d'avant le lot)</td>
-<td>toi : « Sans facture » sous un virement, si tu veux ; dessiné le 22 décembre, à choisir (même planche)</td>
+<td>~~au relevé, « Sans ticket » sous un virement qui attend une facture~~</td>
+<td>choisi et codé le 22 décembre (<code>docs/lot-quatre-choix-sans-banque.md</code>) : « Sans facture »</td>
 </tr>
 <tr>
-<td>la même facture déposée sur la fiche ET photographiée dans Ma TVA compte deux fois : rien ne repère un achat en double, ni avant ni après ce lot</td>
-<td>toi : un avertissement au dépôt (« déjà dans Ma TVA ? ») se dessine d'abord ; dessiné le 22 décembre, à choisir (même planche)</td>
+<td>~~la même facture déposée sur la fiche ET photographiée dans Ma TVA compte deux fois~~</td>
+<td>choisi et codé le 22 décembre (<code>docs/lot-quatre-choix-sans-banque.md</code>) : B, « En double ? » dans Ma TVA, une fois « Payé par » dit</td>
 </tr>
 <tr>
 <td>la date imprimée de la facture, plutôt que celle du dépôt</td>

@@ -37,6 +37,12 @@ const PREMIERS: Record<string, { fichiers: string[]; pourquoi: string }> = {
     fichiers: ["scripts/serveur-migrations.mjs", "scripts/run-migrations.ts"],
     pourquoi: "son CMD, et les migrations qu'il lance par tsx",
   },
+  sauvegarde: {
+    // Les deux scripts bash ne sont pas importés mais lancés : sans les nommer
+    // ici, la fermeture ne les verrait pas.
+    fichiers: ["scripts/serveur-sauvegarde.mjs", "scripts/_copier-base.sh", "scripts/_compter-lignes-sauvegarde.sh"],
+    pourquoi: "son CMD, et la copie qu'il lance par bash",
+  },
 };
 
 const EXTENSIONS = [".ts", ".tsx", ".mts", ".js", ".mjs", ".cjs", ".json"];
