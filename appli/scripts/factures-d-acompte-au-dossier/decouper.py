@@ -7,20 +7,14 @@
 #   python3 appli/scripts/factures-d-acompte-au-dossier/decouper.py <dossier>
 import os
 import sys
-from PIL import Image, ImageChops
+from functools import partial
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from _coupe_du_papier import coupe as coupe_du_papier  # noqa: E402
 
 D = sys.argv[1]
-K = 200 / 72
 
-
-def coupe(source, sortie, haut, bas, gauche=32, droite=563):
-    image = Image.open(f"{D}/{source}").convert("RGB")
-    morceau = image.crop((int(gauche * K), int(haut * K), int(droite * K), int(bas * K)))
-    # Sous la dernière ligne écrite, le blanc ne dit rien : il part.
-    boite = ImageChops.difference(morceau, Image.new("RGB", morceau.size, (255, 255, 255))).getbbox()
-    if boite:
-        morceau = morceau.crop((0, 0, morceau.width, min(morceau.height, boite[3] + int(12 * K))))
-    morceau.quantize(256).save(f"{D}/{sortie}", optimize=True)
+coupe = partial(coupe_du_papier, D, gauche=32, droite=563, rogner=True)
 
 
 for nom in sorted(os.listdir(D)):

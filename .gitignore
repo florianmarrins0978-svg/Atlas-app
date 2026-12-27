@@ -115,3 +115,8 @@ sauvegarde-atlas-*.json
 
 # La clé de session propre à son espace (audit du 25 octobre 2026, E1)
 .atlas-secrets/
+
+# Le cache de Python : `appli/scripts/_coupe_du_papier.py`, importé par les
+# `decouper.py` des planches, le dépose à côté de lui ; un cache s'est retrouvé
+# dans l'index le 27 décembre 2026, publié avec `appli/`.
+__pycache__/
