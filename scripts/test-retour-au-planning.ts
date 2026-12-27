@@ -7,7 +7,13 @@ import {
   retourDepuisLePlanning,
 } from "../src/lib/retour-au-planning";
 import { lienVersLeChantierAuPlanning } from "../src/lib/lien-planning";
-import { lienDeRelecture, jourDeRelecture, lienRetourDeRelecture, relanceDemandee } from "../src/lib/retour-au-planning";
+import {
+  lienDeRelecture,
+  jourDeRelecture,
+  lienRetourDeRelecture,
+  relanceDemandee,
+  travauxDeRelecture,
+} from "../src/lib/retour-au-planning";
 import { portesDuPlanning } from "../src/lib/portes-du-planning";
 import {
   libelleRetourDesCoordonnees,
@@ -203,21 +209,39 @@ cas("venue du planning, la flèche de la fiche client y repart", () => {
 // ── La relecture d'un devis expiré, aller et retour (7 octobre 2026) ───────
 
 cas("relire un devis expiré ramène au MÊME jour, à la question de la signature", () => {
-  const aller = lienDeRelecture(ID, "2026-10-14");
+  const aller = lienDeRelecture(ID, "2026-10-14", []);
   const jour = jourDeRelecture(new URL(aller, "http://x").searchParams.get("relance"));
   assert.equal(jour, "2026-10-14");
-  const retour = new URL(lienRetourDeRelecture(ID, jour!), "http://x");
+  const retour = new URL(lienRetourDeRelecture(ID, jour!, []), "http://x");
   assert.equal(retour.pathname, "/planning");
-  assert.deepEqual(relanceDemandee(retour.searchParams.get("relance"), retour.searchParams.get("jour")), {
-    chantierId: ID,
-    jour: "2026-10-14",
-  });
+  assert.deepEqual(
+    relanceDemandee(retour.searchParams.get("relance"), retour.searchParams.get("jour"), retour.searchParams.getAll("travail")),
+    { chantierId: ID, jour: "2026-10-14", travaux: [] }
+  );
+});
+
+// Sa règle du 26 décembre 2026 : un travail ajouté finit sur sa fiche. Écrit
+// sur la feuille puis « Relire le devis », il revient dans la saisie, à l'identique.
+cas("les travaux écrits avant de relire font l'aller et le retour, dans l'ordre et à la lettre", () => {
+  const ecrits = ["Élagage & broyage", "Taille 1/2 haie", "  Ramassage ?=# "];
+  const aller = new URL(lienDeRelecture(ID, "2026-10-14", ecrits), "http://x");
+  const lusALAller = travauxDeRelecture(aller.searchParams.getAll("travail"));
+  assert.deepEqual(lusALAller, ecrits);
+  const retour = new URL(lienRetourDeRelecture(ID, "2026-10-14", lusALAller), "http://x");
+  assert.deepEqual(
+    relanceDemandee(retour.searchParams.get("relance"), retour.searchParams.get("jour"), retour.searchParams.getAll("travail")),
+    { chantierId: ID, jour: "2026-10-14", travaux: ecrits }
+  );
+  // Une page lit `string | string[]` : un seul travail arrive en chaîne.
+  assert.deepEqual(travauxDeRelecture("Tonte"), ["Tonte"]);
+  assert.deepEqual(travauxDeRelecture(undefined), []);
+  assert.deepEqual(travauxDeRelecture(["", "Tonte"]), ["Tonte"]);
 });
 
 cas("une adresse de relance incomplète ou fausse ne rouvre rien", () => {
-  assert.equal(relanceDemandee(ID, null), null);
-  assert.equal(relanceDemandee(null, "2026-10-14"), null);
-  assert.equal(relanceDemandee(ID, "demain"), null);
+  assert.equal(relanceDemandee(ID, null, null), null);
+  assert.equal(relanceDemandee(null, "2026-10-14", null), null);
+  assert.equal(relanceDemandee(ID, "demain", ["Tonte"]), null);
   assert.equal(jourDeRelecture(undefined), null);
 });
 

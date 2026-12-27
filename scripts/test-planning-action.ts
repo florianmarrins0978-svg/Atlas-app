@@ -6,7 +6,11 @@ import * as clientsRepo from "../src/server/repositories/clients";
 import * as devisRepo from "../src/server/repositories/devis";
 import * as prixRepo from "../src/server/repositories/lignes-prix";
 import { TRAVAIL_MAX, TRAVAUX_MAX } from "../src/lib/taches-du-devis";
-import { poserLesMoitiesAction, deplanifierChantierAction } from "../src/app/planning/actions";
+import { poserLesMoitiesAction, deplanifierChantierAction, relancerLeDevisExpireAction } from "../src/app/planning/actions";
+import { creerEnvoi, dernierEnvoi } from "../src/server/repositories/envois-devis";
+import { withEntreprise } from "../src/server/db/with-entreprise";
+import { chantiers as tableChantiers } from "../src/server/db/schema";
+import { eq } from "drizzle-orm";
 import { fermerLimiteur } from "../src/server/rate-limit";
 import { nettoyerBase } from "./_test-db";
 
@@ -74,7 +78,7 @@ async function main() {
     const feuille = await devisRepo.tachesDuChantier(ctx, chantierId);
     const relu = await chantiersRepo.getChantier(ctx, chantierId);
     const creneaux = await chantiersRepo.creneauxDunChantier(ctx, chantierId);
-    return { taches: feuille.taches, aLaMain: feuille.aLaMain, jour: relu ? relu.datePlanifiee : null, poses: creneaux.length };
+    return { taches: feuille.taches, duDevis: feuille.duDevis, jour: relu ? relu.datePlanifiee : null, poses: creneaux.length };
   }
 
   async function chezMmeLefevre(travaux: string[]) {
@@ -93,7 +97,7 @@ async function main() {
     assert.ok(r.succes, r.succes ? "" : r.erreur);
     assert.deepEqual(await etat(c.id), {
       taches: ["Tonte", "Taille de la haie", "Ramassage"],
-      aLaMain: true,
+      duDevis: 0,
       jour: "2027-01-12",
       poses: 1,
     });
@@ -106,18 +110,27 @@ async function main() {
     assert.deepEqual((await etat(c.id)).taches, ["Tonte"]);
   });
 
-  await test("sa liste venue d'un devis parti : il se pose comme avant, et refuse d'y écrire sans rien poser", async () => {
-    const c = await chezMmeLefevre([]);
+  // **Sa règle du 26 décembre 2026** : *« dans tous les cas, que l'on puisse
+  // ajouter un travail […] mais en aucun cas que ça ne rajoute un travail sur
+  // le devis »*. « Tonte », écrit avant le devis, reste remplacé par lui (son
+  // choix 1 du 7 octobre) : il ne revient pas.
+  await test("sa liste venue d'un devis parti : ses travaux partent à côté du devis, et le devis ne bouge pas", async () => {
+    const c = await chezMmeLefevre(["Tonte"]);
     await prixRepo.ajouterLignePrix(ctx, c.id, "Élagage de deux tilleuls", "400.00");
     const brouillon = await devisRepo.getOuCreerDevisBrouillon(ctx, c.id);
     await devisRepo.envoyerDevis(ctx, brouillon.id);
-    const refuse = await poserLesMoitiesAction(c.id, "2027-01-14", ["matin"], ["Ramassage"]);
-    assert.equal(refuse.succes, false);
-    assert.equal(!refuse.succes && refuse.erreur, "Ces travaux viennent du devis : ils se changent sur le devis.");
-    assert.deepEqual(await etat(c.id), { taches: ["Élagage de deux tilleuls"], aLaMain: false, jour: null, poses: 0 });
-    const pose = await poserLesMoitiesAction(c.id, "2027-01-14", ["matin"], []);
-    assert.ok(pose.succes, pose.succes ? "" : pose.erreur);
-    assert.equal((await etat(c.id)).poses, 1);
+    const lignesAvant = await devisRepo.getLignesDevis(ctx, brouillon.id);
+    const r = await poserLesMoitiesAction(c.id, "2027-01-14", ["matin"], ["Ramassage"]);
+    assert.ok(r.succes, r.succes ? "" : r.erreur);
+    assert.deepEqual(r.succes && r.travaux, { taches: ["Élagage de deux tilleuls", "Ramassage"], duDevis: 1 });
+    assert.deepEqual(await etat(c.id), {
+      taches: ["Élagage de deux tilleuls", "Ramassage"],
+      duDevis: 1,
+      jour: "2027-01-14",
+      poses: 1,
+    });
+    assert.deepEqual(await devisRepo.getLignesDevis(ctx, brouillon.id), lignesAvant, "les lignes du devis envoyé ont bougé");
+    assert.equal((await devisRepo.getDevisPourChantier(ctx, c.id))?.statut, "envoye");
   });
 
   await test("un travail refusé ne pose rien, et n'écrit rien", async () => {
@@ -125,7 +138,7 @@ async function main() {
     const r = await poserLesMoitiesAction(c.id, "2027-01-15", ["matin"], ["Désherbage", "x".repeat(TRAVAIL_MAX + 1)]);
     assert.equal(r.succes, false);
     assert.equal(!r.succes && r.erreur, `Un travail tient en ${TRAVAIL_MAX} caractères.`);
-    assert.deepEqual(await etat(c.id), { taches: ["Tonte"], aLaMain: true, jour: null, poses: 0 });
+    assert.deepEqual(await etat(c.id), { taches: ["Tonte"], duDevis: 0, jour: null, poses: 0 });
   });
 
   await test("le plafond compte ceux que sa fiche porte déjà", async () => {
@@ -134,7 +147,49 @@ async function main() {
     const r = await poserLesMoitiesAction(c.id, "2027-01-18", ["matin"], ["Le centième", "Le cent unième"]);
     assert.equal(r.succes, false);
     assert.equal(!r.succes && r.erreur, `Cette fiche porte déjà ${TRAVAUX_MAX} travaux.`);
-    assert.deepEqual(await etat(c.id), { taches: dejaLa, aLaMain: true, jour: null, poses: 0 });
+    assert.deepEqual(await etat(c.id), { taches: dejaLa, duDevis: 0, jour: null, poses: 0 });
+  });
+
+  // ─── LA RELANCE D'UN DEVIS EXPIRÉ — sa règle du 26 décembre 2026 ─────────
+  // Un travail écrit sur la feuille finit sur sa fiche, jamais sur le devis. La
+  // relance ENVOIE un lien neuf avant de poser, hors de la transaction de la
+  // pose : un travail que la pose refusera ne doit pas faire partir le devis.
+  async function devisExpire(enPlus: string[]) {
+    const client = await clientsRepo.creerClient(ctx, { nom: "M. Garnier", email: "garnier@test.local" });
+    await clientsRepo.mettreAJourClient(ctx, client.id, { canalCommunication: "email" });
+    const c = await chantiersRepo.creerChantier(ctx, { nom: "Élagage chez M. Garnier", clientId: client.id, dureeDemiJournees: 2 });
+    await prixRepo.ajouterLignePrix(ctx, c.id, "Élagage du tilleul", "450.00");
+    const devis = await devisRepo.getOuCreerDevisBrouillon(ctx, c.id);
+    // Envoyé en mars : son lien est mort depuis longtemps.
+    const envoi = await creerEnvoi(
+      ctx,
+      { chantierId: c.id, devisId: devis.id, canal: "email", datesProposees: ["2026-03-24"], contenuDevis: "Élagage" },
+      new Date("2026-03-03T09:00:00Z")
+    );
+    await withEntreprise(ctx.utilisateurId, ctx.entrepriseId, (tx) =>
+      tx.update(tableChantiers).set({ travauxEnPlus: enPlus }).where(eq(tableChantiers.id, c.id))
+    );
+    return { chantierId: c.id, envoiId: envoi.id };
+  }
+
+  await test("relance : la fiche pleine refuse le travail AVANT d'envoyer, et rien ne part", async () => {
+    // Une ligne de devis et 98 travaux en plus : 99 sur la fiche.
+    const enPlus = Array.from({ length: TRAVAUX_MAX - 2 }, (_, i) => `En plus ${i + 1}`);
+    const g = await devisExpire(enPlus);
+    const r = await relancerLeDevisExpireAction(g.chantierId, "2027-01-19", { maniere: "lien" }, ["Le centième", "Le cent unième"]);
+    assert.equal(r.succes, false);
+    assert.equal(!r.succes && r.erreur, `Cette fiche porte déjà ${TRAVAUX_MAX} travaux.`);
+    assert.equal((await dernierEnvoi(ctx, g.chantierId))?.id, g.envoiId, "un lien neuf est parti pour un jour qui ne se pose pas");
+    assert.deepEqual(await etat(g.chantierId), { taches: ["Élagage du tilleul", ...enPlus], duDevis: 1, jour: null, poses: 0 });
+  });
+
+  await test("relance : un travail trop long ne renvoie pas le devis", async () => {
+    const g = await devisExpire([]);
+    const r = await relancerLeDevisExpireAction(g.chantierId, "2027-01-19", { maniere: "lien" }, ["x".repeat(TRAVAIL_MAX + 1)]);
+    assert.equal(r.succes, false);
+    assert.equal(!r.succes && r.erreur, `Un travail tient en ${TRAVAIL_MAX} caractères.`);
+    assert.equal((await dernierEnvoi(ctx, g.chantierId))?.id, g.envoiId, "le devis est reparti malgré le refus");
+    assert.deepEqual(await etat(g.chantierId), { taches: ["Élagage du tilleul"], duDevis: 1, jour: null, poses: 0 });
   });
 
   await test("deplanifierChantierAction retire la date", async () => {

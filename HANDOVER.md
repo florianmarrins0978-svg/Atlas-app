@@ -1519,17 +1519,19 @@ planning :
   devis** (adresse locale) : les suites du devis rougissent alors sans défaut.
   `run-e2e-tests.ts` la pose ; à la main, la poser aussi.
 
-## LES TRAVAUX D'UN CLIENT POSÉ SANS DEVIS : 7 octobre 2026, SUR LA BRANCHE
+## LES TRAVAUX D'UN CLIENT : 7 octobre 2026, puis 26 décembre 2026
 
-Branche `claude/travaux-sans-devis`, migration 0126. Avant de toucher
-« Travaux à faire » :
+Migrations 0126 (`travaux_a_la_main`) et 0261 (`travaux_en_plus`). Avant de
+toucher « Travaux à faire » :
 
-- **`travauxAffiches`** décide seule d'où vient la liste (devis envoyé, sinon
-  travaux à la main, sinon brouillon). Ne pas relire le devis ailleurs.
+- **`travauxAffiches`** décide seule de la liste : la base (devis envoyé, sinon
+  travaux à la main, sinon brouillon), puis les travaux en plus. Ne pas relire
+  le devis ailleurs.
+- **`listeOuAjouter`** dit où va un ajout, **`travailAuRang`** ce qui
+  s'enlève : jamais une ligne du devis (sa règle du 26 décembre 2026 : un
+  travail ajouté va sur la fiche, jamais sur le devis ; ARCHITECTURE §771).
 - **`casesDuJour`** construit les cases depuis la liste DU JOUR, cochées comme
   le dernier retour. Ne pas revenir aux cases du dernier retour.
-- **Pas encore sur `main`** : la batterie n'a pas été jouée (sa demande). Elle
-  est exigée (niveau 3).
 
 ---
 

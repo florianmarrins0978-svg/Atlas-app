@@ -5,7 +5,7 @@ import { bandeauAgendaDuPlanning } from "@/lib/agenda-externe";
 import { contextePlanning } from "@/server/contexte-planning";
 import { getRole } from "@/server/autorisation";
 import { chantierDemandeAuPlanning } from "@/lib/lien-planning";
-import { PARAM_JOUR_RELANCE, PARAM_RELANCE, relanceDemandee } from "@/lib/retour-au-planning";
+import { PARAM_JOUR_RELANCE, PARAM_RELANCE, PARAM_TRAVAIL_RELANCE, relanceDemandee } from "@/lib/retour-au-planning";
 import { reglesDuRetour } from "@/server/regles-du-retour";
 import { chantiersAvecRetourDuJour } from "@/server/repositories/retours-intervention";
 import { peutPoserUnRetour } from "@/lib/acces-roles";
@@ -37,8 +37,9 @@ export default async function PlanningPage({
   const ctx = await getCurrentCtx();
   const lus = await searchParams;
   const chantierDemande = chantierDemandeAuPlanning(lus.chantier);
-  // Le retour de la relecture d'un devis expiré : ce jour, à sa signature.
-  const relance = relanceDemandee(lus[PARAM_RELANCE], lus[PARAM_JOUR_RELANCE]);
+  // Le retour de la relecture d'un devis expiré : ce jour, à sa signature, avec
+  // les travaux écrits avant de relire.
+  const relance = relanceDemandee(lus[PARAM_RELANCE], lus[PARAM_JOUR_RELANCE], lus[PARAM_TRAVAIL_RELANCE]);
 
   const maintenant = new Date();
   // **Le rôle d'abord, et il ne coûte rien** : la garde vient de le lire, une

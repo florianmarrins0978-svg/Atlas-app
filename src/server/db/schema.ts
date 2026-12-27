@@ -1258,6 +1258,13 @@ export const chantiers = pgTable(
      */
     travauxALaMain: text("travaux_a_la_main").array().notNull().default(sql`'{}'::text[]`),
     /**
+     * Les travaux ajoutés à côté du devis, sur la fiche seulement — sa règle
+     * du 26 décembre 2026 : *« en aucun cas que ça ne rajoute un travail sur le
+     * devis »*. Lus après les lignes du devis, et gardés quand un devis part
+     * (`travauxAffiches`). Migration 0261.
+     */
+    travauxEnPlus: text("travaux_en_plus").array().notNull().default(sql`'{}'::text[]`),
+    /**
      * Le téléphone d'un chantier SANS fiche client : « Autre chose », pour un
      * client facturé ailleurs (sa demande du 8 novembre 2026, migration 0176).
      * Avec une fiche, c'est le numéro de la fiche qui compte

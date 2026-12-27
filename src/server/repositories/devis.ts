@@ -3,7 +3,7 @@ import { TAUX_SANS_TVA, tauxRendus, tauxSousAutoliquidation } from "@/lib/autoli
 import { lignesDeLaPiece, sansTva } from "@/lib/franchise-tva";
 import { avecCivilite, estUneEntreprise } from "@/lib/civilite";
 import { caseParDefaut, laCaseExiste } from "@/lib/services-a-la-personne";
-import { and, asc, desc, eq, isNull, sql } from "drizzle-orm";
+import { and, asc, desc, eq, isNull, sql, type SQL } from "drizzle-orm";
 import { jourIso, moisDuPatron } from "@/lib/jour";
 import { withEntreprise } from "../db/with-entreprise";
 import { allureDesDocuments, attestationLue, formatNumeroDe, reconfirmerLeSiret } from "./entreprises";
@@ -36,7 +36,16 @@ import { categoriesDeLaFacture, type CategoriePiece } from "@/lib/tva-par-taux";
 import { lignesDuDocument, lignesEnAttenteDePrix } from "@/lib/preparation-devis";
 import { ORDRE_DES_LIGNES_PRIX } from "./lignes-prix";
 import { papierServicesALaPersonne, type CaseDuDocument } from "./services-a-la-personne";
-import { tachesDuDevis, travauxAffiches, travauxDeLaSaisie } from "@/lib/taches-du-devis";
+import {
+  listeOuAjouter,
+  tachesDuDevis,
+  travailAuRang,
+  travauxAffiches,
+  travauxDeLaSaisie,
+  type ListeEcrite,
+  type SourceDesTravaux,
+  type TravauxAffiches,
+} from "@/lib/taches-du-devis";
 
 const TAUX_TVA_DEFAUT = "20.00";
 
@@ -1349,10 +1358,12 @@ export async function genererDevisSansPrix(
 /**
  * Ce qu'il y a à faire sur ce chantier, en toutes lettres et sans un prix.
  *
- * C'est ce que porte la feuille du planning, sous le nom du client. Les mêmes
- * lignes que le PDF ci-dessus, lues au même endroit : deux listes construites
- * séparément finiraient par ne plus dire la même chose, et l'équipe croirait
- * l'écran plutôt que le papier.
+ * C'est ce que porte la feuille du planning, sous le nom du client. Le devis
+ * se lit au même endroit que pour le PDF ci-dessus (`devisÀImprimer`) : deux
+ * lectures séparées finiraient par ne plus dire la même chose, et l'équipe
+ * croirait l'écran plutôt que le papier. Les travaux écrits sur la fiche, eux,
+ * ne sont pas sur le PDF : le devis n'en porte aucun (sa règle du 26 décembre
+ * 2026 ; `travauxAffiches` décide de la liste).
  *
  * **Une action et non un chargement de page** : la plupart des journées ne
  * s'ouvrent sur aucune feuille, et charger les lignes de tous les chantiers
@@ -1373,12 +1384,11 @@ export type FeuilleDuChantier = {
    */
   avecDevis: boolean;
   /**
-   * La liste vient-elle de la main du patron ? C'est alors elle, et elle seule,
-   * qui se complète sur la fiche (`travauxAffiches`, sa réponse du 7 octobre
-   * 2026). Une liste lue sur un devis ne s'y modifie pas : elle se modifie sur
-   * le devis.
+   * Combien des premières lignes viennent du devis (`travauxAffiches`) : elles
+   * ne s'enlèvent pas sur la fiche. Les autres sont écrites à la main, et la
+   * liste se complète toujours (sa règle du 26 décembre 2026).
    */
-  aLaMain: boolean;
+  duDevis: number;
 };
 
 export async function tachesDuChantier(
@@ -1390,10 +1400,15 @@ export async function tachesDuChantier(
   );
 }
 
-async function lireLesTravaux(tx: DbOrTx, ctx: Ctx, chantierId: string): Promise<FeuilleDuChantier> {
+/** Ce dont la règle d'affichage a besoin : le devis qui fait la liste, et les deux listes écrites. */
+async function lireLaSource(
+  tx: DbOrTx,
+  ctx: Ctx,
+  chantierId: string
+): Promise<{ source: SourceDesTravaux; avecDevis: boolean }> {
   const d = await devisÀImprimer(tx, chantierId);
   const [chantier] = await tx
-    .select({ travauxALaMain: chantiers.travauxALaMain })
+    .select({ aLaMain: chantiers.travauxALaMain, enPlus: chantiers.travauxEnPlus })
     .from(chantiers)
     .where(and(eq(chantiers.id, chantierId), eq(chantiers.entrepriseId, ctx.entrepriseId)))
     .limit(1);
@@ -1411,26 +1426,41 @@ async function lireLesTravaux(tx: DbOrTx, ctx: Ctx, chantierId: string): Promise
           .orderBy(lignesDevis.ordre)
       )
     : null;
-  const affiches = travauxAffiches({
-    envoye: d?.statut === "envoye" ? lignes : null,
-    brouillon: d?.statut === "brouillon" ? lignes : null,
-    aLaMain: chantier?.travauxALaMain ?? [],
-  });
-  return { ...affiches, avecDevis: d !== null };
+  return {
+    source: {
+      envoye: d?.statut === "envoye" ? lignes : null,
+      brouillon: d?.statut === "brouillon" ? lignes : null,
+      aLaMain: chantier?.aLaMain ?? [],
+      enPlus: chantier?.enPlus ?? [],
+    },
+    avecDevis: d !== null,
+  };
+}
+
+async function lireLesTravaux(tx: DbOrTx, ctx: Ctx, chantierId: string): Promise<FeuilleDuChantier> {
+  const { source, avecDevis } = await lireLaSource(tx, ctx, chantierId);
+  return { ...travauxAffiches(source), avecDevis };
 }
 
 /**
  * Les deux gestes sur les travaux écrits à la main — sa réponse du 7 octobre
- * 2026. **Ils rendent un refus, ils ne lèvent pas** : le message d'une
+ * 2026, et sa règle du 26 décembre : on ajoute toujours, sur la fiche, jamais
+ * sur le devis. **Ils rendent un refus, ils ne lèvent pas** : le message d'une
  * exception d'action serveur n'arrive pas jusqu'à lui (`AGENTS.md`).
  *
- * **La règle d'affichage les garde aussi** : on n'écrit pas dans une liste que
- * l'écran ne montre pas. Une fois le devis parti, ajouter ici ferait un
- * travail que personne ne verra jamais.
+ * **Ils rendent la liste affichée entière**, lignes du devis comprises : la
+ * fiche la prend telle quelle. Rendre la seule liste écrite effaçait les
+ * lignes du devis de l'écran, et un brouillon que la dernière croix révèle
+ * restait caché jusqu'au rechargement.
  */
-export type ResultatTravaux = { ok: true; taches: string[] } | { ok: false; raison: string };
+export type ResultatTravaux = ({ ok: true } & TravauxAffiches) | { ok: false; raison: string };
 
-const REFUS_LISTE_DU_DEVIS = "Ces travaux viennent du devis : ils se changent sur le devis.";
+const COLONNE_ECRITE = { aLaMain: chantiers.travauxALaMain, enPlus: chantiers.travauxEnPlus } as const;
+
+/** La liste écrite, sous le nom de son champ : une clé calculée perdrait la vérification des types. */
+function laListe(liste: ListeEcrite, valeur: string[] | SQL) {
+  return liste === "aLaMain" ? { travauxALaMain: valeur } : { travauxEnPlus: valeur };
+}
 
 export async function ajouterTravailALaMain(
   ctx: Ctx,
@@ -1443,10 +1473,10 @@ export async function ajouterTravailALaMain(
 }
 
 /**
- * Des travaux ajoutés d'un coup à la liste écrite à la main, dans la
- * transaction de l'appelant : « Ajouter un travail » sur la fiche (un seul), et
- * « Poser » un chantier qui attend (`poserDesMoities`), où ils partent avec ses
- * demi-journées ou pas du tout. Une seule écriture : la règle d'affichage et
+ * Des travaux ajoutés d'un coup, dans la transaction de l'appelant : « Ajouter
+ * un travail » sur la fiche (un seul), et « Poser » un chantier qui attend
+ * (`poserDesMoities`), où ils partent avec ses demi-journées ou pas du tout.
+ * Une seule écriture : la règle d'affichage, celle du choix de la liste et
  * celle d'un travail ne se relisent qu'ici.
  */
 export async function ajouterDesTravauxALaMain(
@@ -1455,28 +1485,32 @@ export async function ajouterDesTravauxALaMain(
   chantierId: string,
   libelles: readonly string[]
 ): Promise<ResultatTravaux> {
-  const avant = await lireLesTravaux(tx, ctx, chantierId);
-  if (!avant.aLaMain) return { ok: false, raison: REFUS_LISTE_DU_DEVIS };
-  const lus = travauxDeLaSaisie(libelles, avant.taches.length);
+  const { source } = await lireLaSource(tx, ctx, chantierId);
+  const lus = travauxDeLaSaisie(libelles, travauxAffiches(source).taches.length);
   if ("refus" in lus) return { ok: false, raison: lus.refus };
+  const liste = listeOuAjouter(source);
+  const colonne = COLONNE_ECRITE[liste];
   // **Ajoutés en base, pas recopiés depuis l'écran** : deux téléphones qui
   // ajoutent en même temps gardent chacun les siens.
   const [row] = await tx
     .update(chantiers)
     .set({
-      travauxALaMain: sql`array_cat(${chantiers.travauxALaMain}, ARRAY[${sql.join(
-        lus.travaux.map((t) => sql`${t}::text`),
-        sql`, `
-      )}]::text[])`,
+      ...laListe(
+        liste,
+        sql`array_cat(${colonne}, ARRAY[${sql.join(
+          lus.travaux.map((t) => sql`${t}::text`),
+          sql`, `
+        )}]::text[])`
+      ),
       updatedBy: ctx.utilisateurId,
       updatedAt: new Date(),
     })
     .where(
       and(eq(chantiers.id, chantierId), eq(chantiers.entrepriseId, ctx.entrepriseId), isNull(chantiers.deletedAt))
     )
-    .returning({ travauxALaMain: chantiers.travauxALaMain });
+    .returning({ ecrite: colonne });
   if (!row) return { ok: false, raison: "Ce chantier n'existe plus." };
-  return { ok: true, taches: row.travauxALaMain };
+  return { ok: true, ...travauxAffiches({ ...source, [liste]: row.ecrite }) };
 }
 
 export async function enleverTravailALaMain(
@@ -1486,23 +1520,28 @@ export async function enleverTravailALaMain(
   libelle: string
 ): Promise<ResultatTravaux> {
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
-    const avant = await lireLesTravaux(tx, ctx, chantierId);
-    if (!avant.aLaMain) return { ok: false, raison: REFUS_LISTE_DU_DEVIS };
+    const { source } = await lireLaSource(tx, ctx, chantierId);
     // **Le rang ET le libellé** : un rang seul enlèverait le mauvais travail si
     // un autre téléphone en a enlevé un plus haut entre-temps.
-    if (avant.taches[rang] !== libelle) {
+    if (travauxAffiches(source).taches[rang] !== libelle) {
       return { ok: false, raison: "La liste a changé entre-temps : rouvrez la fiche." };
     }
-    const apres = avant.taches.filter((_, i) => i !== rang);
+    const ou = travailAuRang(source, rang);
+    if (!ou) return { ok: false, raison: "Ce travail vient du devis : il ne s'enlève pas ici." };
+    const apres = source[ou.liste].filter((_, i) => i !== ou.rang);
     const [row] = await tx
       .update(chantiers)
-      .set({ travauxALaMain: apres, updatedBy: ctx.utilisateurId, updatedAt: new Date() })
+      .set({
+        ...laListe(ou.liste, apres),
+        updatedBy: ctx.utilisateurId,
+        updatedAt: new Date(),
+      })
       .where(
         and(eq(chantiers.id, chantierId), eq(chantiers.entrepriseId, ctx.entrepriseId), isNull(chantiers.deletedAt))
       )
-      .returning({ travauxALaMain: chantiers.travauxALaMain });
+      .returning({ ecrite: COLONNE_ECRITE[ou.liste] });
     if (!row) return { ok: false, raison: "Ce chantier n'existe plus." };
-    return { ok: true, taches: row.travauxALaMain };
+    return { ok: true, ...travauxAffiches({ ...source, [ou.liste]: row.ecrite }) };
   });
 }
 

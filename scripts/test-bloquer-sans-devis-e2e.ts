@@ -7,6 +7,7 @@ import { pool } from "../src/server/db/client";
 import { jourDuPatron } from "./_jour-e2e";
 import { daterLeChantier } from "./_dater-chantier-e2e";
 import { ADRESSE } from "./_adresse";
+import { tachesDuDevis } from "../src/lib/taches-du-devis";
 
 // ═══════════════════════════════════════════════════════════════════════════
 // POSER UN CLIENT SUR UN JOUR, SANS DEVIS — sa planche du 10 septembre 2026
@@ -519,12 +520,15 @@ async function main() {
     );
   });
 
-  await cas("un chantier qui attend, dont la liste vient d'un devis parti, n'offre pas d'y écrire", async () => {
+  await cas("un chantier qui attend, venu d'un devis parti, reçoit un travail à côté du devis, et le devis ne bouge pas", async () => {
     /*
-     * **La règle de sa fiche d'intervention** (sa réponse du 7 octobre 2026) :
-     * les lignes du devis parti SONT la liste, et elle se change sur le devis.
-     * Le bloc n'apparaît donc pas, et ce constat n'a de sens qu'une fois sa
-     * liste lue : on attend la réponse de la lecture avant de conclure.
+     * **Sa règle du 26 décembre 2026** : *« quand on ajoute un client, dans
+     * tous les cas, que l'on puisse ajouter un travail et que ce travail-là
+     * apparaisse dans les travaux à faire sur la fiche du client. Mais en
+     * aucun cas que ça ne rajoute un travail sur le devis. Un devis envoyé, on
+     * ne doit pas pouvoir le modifier. »* Les lignes du devis se lisent sans
+     * croix, le travail ajouté part sur la fiche (`travaux_en_plus`), et les
+     * lignes du devis restent ce qu'elles étaient, en base.
      */
     await page.goto(`${BASE}/planning`, { waitUntil: "networkidle" });
     await page.waitForTimeout(700);
@@ -533,25 +537,100 @@ async function main() {
     await carte.locator('[data-atlas="ajouter"]').click();
     await page.waitForTimeout(400);
     const proposes = await carte.locator("[data-qui]").evaluateAll((l) => l.map((e) => e.getAttribute("data-qui")));
+    // Le devis que la fiche lit : l'envoyé le plus récent (`devisÀImprimer`).
     const { rows } = await pool.query(
-      `SELECT c.id FROM chantiers c JOIN devis d ON d.chantier_id = c.id
-        WHERE c.id = ANY($1::uuid[]) AND d.statut = 'envoye' LIMIT 1`,
+      `SELECT DISTINCT ON (c.id) c.id, d.id AS devis_id, c.travaux_a_la_main AS main, c.travaux_en_plus AS en_plus
+         FROM chantiers c JOIN devis d ON d.chantier_id = c.id
+        WHERE c.id = ANY($1::uuid[]) AND d.statut = 'envoye'
+        ORDER BY c.id, d.numero_version DESC LIMIT 1`,
       [proposes]
     );
     assert.ok(rows[0], "aucun chantier sans date venu d'un devis envoyé dans la liste d'attente : rien n'est mesuré");
-    const lecture = page.waitForResponse(
-      (r) => r.request().method() === "POST" && "next-action" in r.request().headers()
+    const { id: lui, devis_id: devisId, main, en_plus: enPlusAvant } = rows[0];
+    // **On le rend comme on l'a trouvé**, même en rouge : c'est souvent le seul
+    // chantier qui attend, et le cas suivant le cherche (`CLAUDE.md` §5).
+    const { rows: avantPose } = await pool.query(
+      `SELECT date_planifiee::text AS jour, creneau_debut, duree_demi_journees FROM chantiers WHERE id = $1`,
+      [lui]
     );
-    await carte.locator(`[data-qui="${rows[0].id}"]`).click();
-    await lecture;
-    await page.waitForTimeout(400);
-    assert.equal(await carte.locator('[data-atlas="client-retenu"]').count(), 1, "le chantier touché n'est pas retenu");
-    assert.equal(
-      await carte.locator('[data-atlas="client-travail"]').count(),
-      0,
-      "le bloc offre d'écrire dans une liste qui vient du devis"
-    );
-    await carte.locator('[data-atlas="annuler-ajout"]').click();
+    try {
+      const lignesDuDevis = async () =>
+        (
+          await pool.query(
+            `SELECT id, libelle, quantite, unite, main_doeuvre AS "mainDoeuvre", prix_unitaire
+               FROM lignes_devis WHERE devis_id = $1 ORDER BY ordre`,
+            [devisId]
+          )
+        ).rows;
+      const avant = await lignesDuDevis();
+      const attendus = [...tachesDuDevis(avant), ...enPlusAvant];
+      assert.ok(attendus.length > 0, "le devis choisi n'a aucune ligne à faire : rien n'est mesuré");
+
+      await carte.locator(`[data-qui="${lui}"]`).click();
+      await carte.locator('[data-atlas="client-travail"]').waitFor({ timeout: 15_000 });
+      assert.deepEqual(
+        (await carte.locator('[data-atlas="client-travail-deja"]').allInnerTexts()).map((t) => t.trim()),
+        attendus,
+        "les lignes du devis ne se lisent pas sous le chantier qui attend"
+      );
+      await carte.locator('[data-atlas="client-travail"]').fill("Arrosage du massif");
+      await carte.locator('[data-atlas="client-ajouter-travail"]').click();
+      // Sans durée connue, rien n'est coché d'office : le patron dit le moment.
+      const matin = carte.locator('[data-atlas="quand-poser"][data-quand="matin"]');
+      if ((await matin.getAttribute("aria-pressed")) !== "true") await matin.click();
+      const poser = carte.locator('[data-atlas="poser-le-client"]');
+      await poser.evaluate((e) => e.scrollIntoView({ block: "center" }));
+      await poser.click();
+      // Un devis signé il y a moins de quatorze jours ouvre la question du délai :
+      // « Ajouter sans son accord » laisse partir le jour et le travail.
+      const sansAccord = page.locator('[data-atlas="sans-accord"]');
+      const question = await sansAccord.waitFor({ timeout: 4_000 }).then(
+        () => true,
+        () => false
+      );
+      if (question) await sansAccord.click();
+      console.log(`  · délai de son client : ${question ? "« Ajouter sans son accord »" : "pas de question"}`);
+      const ajoutes = async () =>
+        (await pool.query(`SELECT travaux_en_plus AS t FROM chantiers WHERE id = $1`, [lui])).rows[0].t as string[];
+      for (let i = 0; i < 40 && (await ajoutes()).length === enPlusAvant.length; i++) await page.waitForTimeout(250);
+      assert.deepEqual(await ajoutes(), [...enPlusAvant, "Arrosage du massif"], "le travail ajouté n'est pas sur sa fiche");
+      assert.deepEqual(await lignesDuDevis(), avant, "le devis envoyé a bougé");
+      const relu = await pool.query(
+        `SELECT d.statut, c.travaux_a_la_main AS main FROM devis d JOIN chantiers c ON c.id = d.chantier_id WHERE d.id = $1`,
+        [devisId]
+      );
+      assert.equal(relu.rows[0].statut, "envoye");
+      assert.deepEqual(relu.rows[0].main, main, "la liste d'avant le devis a été touchée");
+
+      // **Sa fiche** : le travail ajouté a sa croix, les lignes du devis n'en ont pas.
+      await page.goto(`${BASE}/planning`, { waitUntil: "networkidle" });
+      await page.waitForTimeout(700);
+      const jourPose = (
+        await pool.query(`SELECT min(jour)::text AS j FROM creneaux_chantier WHERE chantier_id = $1`, [lui])
+      ).rows[0].j as string;
+      const carteDuPose = await ouvrirLeJour(jourPose);
+      // Seul sur son jour, sa fiche s'ouvre avec lui ; sinon, son nom l'ouvre.
+      const ouvrir = carteDuPose.locator('[data-atlas="ouvrir-travaux"]');
+      const nom = carteDuPose.locator(`[data-chantier="${lui}"] [data-atlas="nom-du-jour"]`);
+      await ouvrir.or(nom).first().waitFor({ timeout: 15_000 });
+      if ((await ouvrir.count()) === 0) await nom.click();
+      await ouvrir.waitFor({ timeout: 15_000 });
+      await ouvrir.click();
+      const lignes = carteDuPose.locator('[data-atlas="tache-du-retour"]');
+      await lignes.first().waitFor({ timeout: 15_000 });
+      assert.equal(await lignes.count(), attendus.length + 1, "la fiche ne montre pas le devis ET le travail ajouté");
+      assert.deepEqual(
+        await carteDuPose.locator('[data-atlas="enlever-travail"]').evaluateAll((l) => l.map((e) => e.getAttribute("aria-label"))),
+        [...enPlusAvant, "Arrosage du massif"].map((t) => `Enlever ${t}`),
+        "une ligne du devis porte une croix, ou le travail ajouté n'en a pas"
+      );
+    } finally {
+      await daterLeChantier(pool, lui, null);
+      await pool.query(
+        `UPDATE chantiers SET date_planifiee = $2, creneau_debut = $3, duree_demi_journees = $4, travaux_en_plus = $5 WHERE id = $1`,
+        [lui, avantPose[0].jour, avantPose[0].creneau_debut, avantPose[0].duree_demi_journees, enPlusAvant]
+      );
+    }
   });
 
   await cas("une lecture des travaux qui tombe se dit", async () => {

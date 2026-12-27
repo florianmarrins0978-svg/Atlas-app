@@ -145,9 +145,22 @@ async function main() {
     assert.match(await nom.innerText(), /devis envoyé/);
   });
 
-  await cas("« Signe sur son lien » le pose, et le planning écrit « Pas encore signé »", async () => {
+  await cas("« Signe sur son lien » le pose avec son travail ajouté, et le planning écrit « Pas encore signé »", async () => {
     const carte = page.locator(`[data-atlas="carte-jour"][data-jour="${jour}"]`);
     await carte.locator(`[data-qui-lien="${roux.chantierId}"]`).click();
+    // **Ses travaux à faire, sur cette feuille aussi** (sa règle du 26 décembre
+    // 2026 : « dans tous les cas ») : sur sa fiche, jamais sur le devis.
+    const lignesDuDevis = async () =>
+      (
+        await pool.query(
+          `SELECT l.id, l.libelle, l.quantite, l.prix_unitaire FROM lignes_devis l JOIN devis d ON d.id = l.devis_id
+            WHERE d.chantier_id = $1 ORDER BY d.numero_version, l.ordre`,
+          [roux.chantierId]
+        )
+      ).rows;
+    const avant = await lignesDuDevis();
+    await carte.locator('[data-atlas="client-travail"]').waitFor({ timeout: 15_000 });
+    await carte.locator('[data-atlas="client-travail"]').fill("Ramassage des feuilles");
     await carte.locator('[data-atlas="signe-sur-son-lien"]').click();
     await page.waitForTimeout(800);
     const pose = (
@@ -159,6 +172,11 @@ async function main() {
     ).rows[0];
     assert.equal(envoi.reponse, null, "poser a valu accord");
     assert.equal(envoi.dates_fixees_par_artisan, true);
+    // **Ce que sa fiche montre**, pas une colonne : laquelle des deux listes
+    // l'écrit est la règle de `travauxAffiches`, éprouvée en base.
+    const fiche = await devisRepo.tachesDuChantier(ctx, roux.chantierId);
+    assert.deepEqual(fiche.taches.slice(fiche.duDevis), ["Ramassage des feuilles"], "le travail écrit sur la feuille n'est pas sur sa fiche");
+    assert.deepEqual(await lignesDuDevis(), avant, "le devis envoyé a bougé");
     const relue = await ouvrirLeJour(jour);
     assert.ok((await relue.locator('[data-atlas="pas-encore-signe"]').count()) >= 1, "« Pas encore signé » n'est pas écrit");
   });

@@ -52,6 +52,7 @@ import type { AccordAuPlanning, DecisionDAccord } from "@/lib/accord-avant-le-de
 import { originePublique } from "@/server/origine-publique";
 import { headers } from "next/headers";
 import { declarerLEcriture } from "@/server/declarer-l-ecriture";
+import { travauxDeLaSaisie, type TravauxAffiches } from "@/lib/taches-du-devis";
 
 /**
  * LES ACTIONS DU PLANNING.
@@ -139,8 +140,8 @@ export type ResultatPose =
       etat: EtatPose;
       demande?: DemandeAOuvrir | null;
       accord: AccordAuPlanning | null;
-      /** Les travaux de sa fiche une fois ceux de « Ajouter » ajoutés ; `null` quand la pose n'en portait pas. */
-      taches: string[] | null;
+      /** La liste de sa fiche une fois ceux de « Ajouter » ajoutés ; `null` quand la pose n'en portait pas. */
+      travaux: TravauxAffiches | null;
     }
   | RefusDAccord;
 
@@ -198,9 +199,10 @@ async function demandeAOuvrir(
 export async function poserALaPlaceAction(
   chantierId: string,
   jour: string,
-  signature: { maniere: "lien" } | { maniere: "papier"; demarrageAnticipe: boolean }
+  signature: { maniere: "lien" } | { maniere: "papier"; demarrageAnticipe: boolean },
+  travaux: Parameters<typeof poserALaPlaceDuClient>[4]
 ): Promise<
-  | { succes: true; etat: EtatPose; envoiReponse: "acceptee" | null }
+  | { succes: true; etat: EtatPose; envoiReponse: "acceptee" | null; travaux: TravauxAffiches | null }
   | { succes: false; erreur: string }
 > {
   const ctx = await getCurrentCtx();
@@ -212,14 +214,16 @@ export async function poserALaPlaceAction(
     signature?.maniere === "papier"
       ? { maniere: "papier" as const, demarrageAnticipe: signature.demarrageAnticipe === true }
       : { maniere: "lien" as const };
-  const r = await poserALaPlaceDuClient(ctx, chantierId, jour, lue);
+  const r = await poserALaPlaceDuClient(ctx, chantierId, jour, lue, travaux);
   if (!r.succes) {
     return {
       succes: false,
       erreur:
-        r.motif === "demarrage_non_demande"
-          ? "Ce jour tombe dans ses 14 jours de rétractation : cochez sa demande écrite de commencer plus tôt."
-          : "Ce client a déjà répondu. Rechargez la page.",
+        r.motif === "travail"
+          ? r.raison
+          : r.motif === "demarrage_non_demande"
+            ? "Ce jour tombe dans ses 14 jours de rétractation : cochez sa demande écrite de commencer plus tôt."
+            : "Ce client a déjà répondu. Rechargez la page.",
     };
   }
   await porterChantierDansAgenda(ctx, chantierId);
@@ -228,6 +232,7 @@ export async function poserALaPlaceAction(
     succes: true,
     etat: { ...r.pose, creneaux: await creneauxApres(ctx, chantierId) },
     envoiReponse: lue.maniere === "papier" ? "acceptee" : null,
+    travaux: r.travaux,
   };
 }
 
@@ -277,15 +282,21 @@ export async function relireLeDevisExpireAction(
 export async function relancerLeDevisExpireAction(
   chantierId: string,
   jour: string,
-  signature: { maniere: "lien" } | { maniere: "papier"; demarrageAnticipe: boolean }
+  signature: { maniere: "lien" } | { maniere: "papier"; demarrageAnticipe: boolean },
+  travaux: Parameters<typeof poserALaPlaceDuClient>[4]
 ): Promise<
-  | { succes: true; etat: EtatPose; envoiReponse: "acceptee" | null }
+  | { succes: true; etat: EtatPose; envoiReponse: "acceptee" | null; travaux: TravauxAffiches | null }
   | { succes: false; erreur: string }
 > {
   const ctx = await getCurrentCtx();
   await exigerEcritureSurLePlanning(ctx, "renvoyer ce devis");
   await exigerChantierDansSaPortee(ctx, chantierId, "renvoyer ce devis");
   if (!estUnJourValide(jour)) return { succes: false, erreur: "Ce jour n'existe pas." };
+  // **Un travail refusé ne renvoie pas le devis** : l'envoi part avant la pose,
+  // hors de sa transaction. La règle se relit donc avant, derrière ce que sa
+  // fiche porte déjà ; la pose la relit dans sa transaction.
+  const lus = travauxDeLaSaisie(travaux, (await tachesDuChantier(ctx, chantierId)).taches.length);
+  if ("refus" in lus) return { succes: false, erreur: lus.refus };
   const expire = await envoiExpire(ctx, chantierId);
   if (!expire) return { succes: false, erreur: PLUS_EXPIRE };
 
@@ -309,7 +320,7 @@ export async function relancerLeDevisExpireAction(
 
   // Le lien est neuf et attend sa réponse : la pose est celle de « Poser à sa
   // place », qui le referme sur ce jour, ou l'accepte sur papier.
-  return poserALaPlaceAction(chantierId, jour, signature);
+  return poserALaPlaceAction(chantierId, jour, signature, travaux);
 }
 
 /**
@@ -410,7 +421,7 @@ export async function poserLesMoitiesAction(
     },
     demande: await demandeAOuvrir(ctx, chantierId, decision),
     accord: await accordApres(ctx, chantierId, creneaux),
-    taches: r.taches,
+    travaux: r.travaux,
   };
 }
 
@@ -520,9 +531,11 @@ export async function ecrireNoteChantierAction(
 }
 
 /**
- * Ajouter un travail, écrit à la main, à un client posé sans devis — sa
- * réponse du 7 octobre 2026 (`appli/travaux-sans-devis.html`). Mêmes gardes que
- * le pense-bête : c'est écrire sur le planning, sur un chantier de sa portée.
+ * Ajouter un travail sur sa fiche : à un client posé sans devis (sa réponse du
+ * 7 octobre 2026, `appli/travaux-sans-devis.html`), et à côté d'un devis parti,
+ * qui ne bouge pas (sa règle du 26 décembre 2026, `listeOuAjouter`). Mêmes
+ * gardes que le pense-bête : c'est écrire sur le planning, sur un chantier de
+ * sa portée.
  */
 export async function ajouterTravailAction(chantierId: string, libelle: string): Promise<ResultatTravaux> {
   const ctx = await getCurrentCtx();

@@ -48,6 +48,7 @@ import {
 } from "../../lib/creneaux-chantier";
 import type { Ctx } from "./context";
 import { ajouterDesTravauxALaMain } from "./devis";
+import type { TravauxAffiches } from "@/lib/taches-du-devis";
 
 /**
  * L'identifiant de l'équipe de ce rang, créée au besoin.
@@ -747,7 +748,7 @@ export async function poserDesMoities(
   moities: readonly Moment[],
   travaux: readonly string[],
   decision?: DecisionDAccord
-): Promise<{ refus: string } | { creneaux: Creneau[]; duree: number; taches: string[] | null }> {
+): Promise<{ refus: string } | { creneaux: Creneau[]; duree: number; travaux: TravauxAffiches | null }> {
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
     const [c] = await tx
       .select({
@@ -773,14 +774,13 @@ export async function poserDesMoities(
       moities
     );
     if ("refus" in pose) return pose;
-    // **Sans travaux, la liste ne se relit pas** : un chantier dont les travaux
-    // viennent du devis se pose comme avant, et n'apprend le refus de la
-    // liste du devis que s'il tente d'y écrire.
-    let taches: string[] | null = null;
+    // **Sans travaux, la liste ne se relit pas** : la pose coûte ce qu'elle
+    // coûtait, et la fiche garde ce qu'elle a déjà lu.
+    let liste: TravauxAffiches | null = null;
     if (travaux.length > 0) {
       const ajout = await ajouterDesTravauxALaMain(tx, ctx, chantierId, travaux);
       if (!ajout.ok) return { refus: ajout.raison };
-      taches = ajout.taches;
+      liste = { taches: ajout.taches, duDevis: ajout.duDevis };
     }
     await ecrireLesCreneaux(tx, ctx, chantierId, pose.creneaux, decision);
     if (c.duree !== pose.duree) {
@@ -789,7 +789,7 @@ export async function poserDesMoities(
         .set({ dureeDemiJournees: pose.duree, updatedBy: ctx.utilisateurId, updatedAt: new Date() })
         .where(and(eq(chantiers.id, chantierId), eq(chantiers.entrepriseId, ctx.entrepriseId)));
     }
-    return { ...pose, taches };
+    return { ...pose, travaux: liste };
   });
 }
 

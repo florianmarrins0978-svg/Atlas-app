@@ -227,7 +227,7 @@ async function main() {
     });
     const fiche = await tachesDuChantier(ctx, chantier.id);
     assert.deepEqual(fiche.taches, ["Taille de la haie", "Tonte"], "les travaux écrits ne sont pas sur la fiche, ou pas rognés");
-    assert.equal(fiche.aLaMain, true, "la liste ne se complète pas à la main sur la fiche");
+    assert.equal(fiche.duDevis, 0, "une ligne de la fiche se dit venue d'un devis");
     assert.equal(fiche.avecDevis, false, "un devis est apparu au passage");
   });
 
@@ -236,7 +236,7 @@ async function main() {
     const { chantier } = await poserUnClient(ctx, JOUR, "matin", { nom: "M. Lenoir", travaux: ["Tonte"] });
     const r = await ajouterTravailALaMain(ctx, chantier.id, "Ramassage des feuilles");
     assert.ok(r.ok, `la fiche refuse le second travail : ${"raison" in r ? r.raison : ""}`);
-    assert.deepEqual(r.taches, ["Tonte", "Ramassage des feuilles"]);
+    assert.deepEqual(r.ok && r.taches, ["Tonte", "Ramassage des feuilles"]);
   });
 
   await test("sans travaux écrits, la fiche part d'une liste vide qu'on remplit à la main", async () => {
@@ -244,7 +244,7 @@ async function main() {
     const { chantier } = await poserUnClient(ctx, JOUR, "matin", { nom: "Mme Fauvel" });
     const fiche = await tachesDuChantier(ctx, chantier.id);
     assert.deepEqual(fiche.taches, []);
-    assert.equal(fiche.aLaMain, true);
+    assert.equal(fiche.duDevis, 0);
   });
 
   await test("un travail refusé ne pose rien et ne crée AUCUNE fiche client", async () => {
@@ -358,7 +358,7 @@ async function main() {
     assert.deepEqual(await ouEstPose(ctx, r.chantier.id), [`${JOUR} apres_midi`, `${JOUR} matin`]);
     const fiche = await tachesDuChantier(ctx, r.chantier.id);
     assert.deepEqual(fiche.taches, ["Taille de la haie", "Évacuation des déchets verts"]);
-    assert.equal(fiche.aLaMain, true);
+    assert.equal(fiche.duDevis, 0);
   });
 
   await test("« Autre chose » sans travaux : une demi-journée, une liste vide", async () => {

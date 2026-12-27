@@ -529,9 +529,10 @@ export const FICHES_PLANNING: FicheModeEmploi[] = [
       "et faire défiler les autres : « Joindre » ou « Ne pas joindre » s'y choisit.",
     reserve:
       "Le patron peut exiger qu'une ligne soit cochée et une photo posée : Cause dit alors ce qui manque. " +
+      "Un travail oublié s'ajoute sous la liste, même avec un devis envoyé : il reste sur la fiche, le devis ne change pas. " +
       "Les retours se lisent dans Terminés, Retours d'intervention.",
     source: TRAVAUX,
-    preuves: ["Travaux à faire", 'aria-label="Ajouter une photo"', 'placeholder="À signaler, facultatif"', "Envoyer le retour du jour", "À retrouver dans Terminés"],
+    preuves: ["Travaux à faire", 'placeholder="Ajouter un travail"', "rang >= duDevis", 'aria-label="Ajouter une photo"', 'placeholder="À signaler, facultatif"', "Envoyer le retour du jour", "À retrouver dans Terminés"],
     ailleurs: [{ source: "src/lib/retour-intervention.ts", preuves: ["cochez ce que vous avez fait", "ajoutez une photo"] }],
   },
   // --- La fiche de sécurité -------------------------------------------------
@@ -716,11 +717,11 @@ export const FICHES_PLANNING: FicheModeEmploi[] = [
       "Ses cases se cochent selon sa durée ; une moitié décochée reste à poser. Puis « Poser ».",
     reserve:
       "Un chantier de plusieurs jours se pose jour par jour : ce qui reste attend dans la même liste. " +
-      "Sans devis, ajoutez si besoin ses travaux sous « Travaux à faire » : ils rejoignent sa fiche d'intervention.",
+      "Ajoutez si besoin un travail sous « Travaux à faire » : il rejoint sa fiche d'intervention, jamais le devis.",
     source: AJOUT,
     preuves: ['data-atlas="ajouter"'],
     ailleurs: [
-      { source: AJOUT_CLIENT, preuves: ["En attente d’un jour", '"Choisir"', "moitiesDOffice", "listeDeLAttente.aLaMain"] },
+      { source: AJOUT_CLIENT, preuves: ["En attente d’un jour", '"Choisir"', "moitiesDOffice", "listeDeLAttente !== null"] },
       { source: MOMENT, preuves: ['data-atlas="reste-a-poser"'] },
     ],
   },
@@ -737,12 +738,13 @@ export const FICHES_PLANNING: FicheModeEmploi[] = [
       "Choisissez « Signe sur son lien » ou « Signé sur papier ».",
     reserve:
       "Sur son lien, il ne choisit plus rien : il lit le jour posé et appuie sur « J'accepte ce devis ». " +
-      "Tant qu'il ne l'a pas fait, le planning écrit « Pas encore signé ». « Signé sur papier » ferme son lien : gardez le papier signé.",
+      "Tant qu'il ne l'a pas fait, le planning écrit « Pas encore signé ». « Signé sur papier » ferme son lien : gardez le papier signé. " +
+      "Un travail de plus s'écrit avant, sous « Travaux à faire » : il va sur sa fiche, le devis ne change pas.",
     source: AJOUT,
     preuves: ["devis envoyé"],
     ailleurs: [
       { source: AJOUT_CLIENT, preuves: ["En attente d’un jour"] },
-      { source: RELANCES, preuves: ["Signe sur son lien", "Signé sur papier"] },
+      { source: RELANCES, preuves: ["Signe sur son lien", "Signé sur papier", "<BlocDesTravaux"] },
       { source: ELEMENTS, preuves: ["Pas encore signé"] },
       { source: "src/app/devis/[jeton]/formulaire.tsx", preuves: ["Votre intervention", 'data-atlas="jours-fixes"'] },
     ],

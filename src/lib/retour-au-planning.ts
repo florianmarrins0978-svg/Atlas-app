@@ -93,9 +93,15 @@ export function retourDepuisLePlanning(
  * bouton du bas devient « Continuer » et ramène à CE jour, à la question
  * « comment il signe ». Le jour voyage dans l'adresse : c'est lui qui a été
  * choisi au téléphone, et le perdre en route ferait poser le chantier ailleurs.
+ *
+ * **Les travaux écrits sur la feuille font le même voyage** (sa règle du
+ * 26 décembre 2026 : un travail ajouté finit sur sa fiche) : la feuille meurt
+ * en quittant le planning, et la relecture les aurait perdus sans un mot. Ce ne
+ * sont que des mots qui reviennent dans la saisie ; la pose les relit.
  */
 export const PARAM_RELANCE = "relance";
 export const PARAM_JOUR_RELANCE = "jour";
+export const PARAM_TRAVAIL_RELANCE = "travail";
 
 const JOUR = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -104,9 +110,22 @@ function premier(v: string | string[] | undefined | null): string | null {
   return lu && lu.length > 0 ? lu : null;
 }
 
+function avecLesTravaux(adresse: string, travaux: readonly string[]): string {
+  return travaux.reduce((a, t) => `${a}&${PARAM_TRAVAIL_RELANCE}=${encodeURIComponent(t)}`, adresse);
+}
+
 /** La page du devis, ouverte pour relecture avant de le poser sur `jour`. */
-export function lienDeRelecture(chantierId: string, jour: string): string {
-  return `/chantiers/${encodeURIComponent(chantierId)}/devis-complet?${PARAM_RELANCE}=${encodeURIComponent(jour)}`;
+export function lienDeRelecture(chantierId: string, jour: string, travaux: readonly string[]): string {
+  return avecLesTravaux(
+    `/chantiers/${encodeURIComponent(chantierId)}/devis-complet?${PARAM_RELANCE}=${encodeURIComponent(jour)}`,
+    travaux
+  );
+}
+
+/** Les travaux écrits avant la relecture, dans l'ordre ; aucun paramètre veut dire aucun travail. */
+export function travauxDeRelecture(v: string | string[] | undefined | null): string[] {
+  const lus = Array.isArray(v) ? v : typeof v === "string" ? [v] : [];
+  return lus.filter((t) => t.length > 0);
 }
 
 /** Le jour de relance lu sur la page du devis, ou `null` s'il n'est pas un jour. */
@@ -115,17 +134,23 @@ export function jourDeRelecture(v: string | string[] | undefined | null): string
   return jour && JOUR.test(jour) ? jour : null;
 }
 
-/** Le planning, rouvert sur ce jour, à la question de la signature. */
-export function lienRetourDeRelecture(chantierId: string, jour: string): string {
-  return `/planning?${PARAM_RELANCE}=${encodeURIComponent(chantierId)}&${PARAM_JOUR_RELANCE}=${encodeURIComponent(jour)}`;
+/** Le planning, rouvert sur ce jour, à la question de la signature, avec ses travaux. */
+export function lienRetourDeRelecture(chantierId: string, jour: string, travaux: readonly string[]): string {
+  return avecLesTravaux(
+    `/planning?${PARAM_RELANCE}=${encodeURIComponent(chantierId)}&${PARAM_JOUR_RELANCE}=${encodeURIComponent(jour)}`,
+    travaux
+  );
 }
+
+export type RelanceDemandee = { chantierId: string; jour: string; travaux: string[] };
 
 /** Ce que le planning doit rouvrir, ou `null` : une adresse incomplète ne rouvre rien. */
 export function relanceDemandee(
   chantier: string | string[] | undefined | null,
-  jour: string | string[] | undefined | null
-): { chantierId: string; jour: string } | null {
+  jour: string | string[] | undefined | null,
+  travaux: string | string[] | undefined | null
+): RelanceDemandee | null {
   const id = premier(chantier);
   const j = jourDeRelecture(jour);
-  return id && j ? { chantierId: id, jour: j } : null;
+  return id && j ? { chantierId: id, jour: j, travaux: travauxDeRelecture(travaux) } : null;
 }

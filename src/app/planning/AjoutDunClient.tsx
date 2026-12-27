@@ -153,10 +153,11 @@ export function AjoutDeTemps({
 /**
  * LES TRAVAUX À FAIRE, écrits avant de poser : la liste, et ce qui part avec
  * « Poser » (sur le chantier qui naît, ou à la suite de ceux d'un chantier qui
- * attend).
+ * attend). `dOffice` : ceux qu'une feuille de devis expiré a déjà écrits quand
+ * la pose d'un geste lui rend la main ici.
  */
-function useTravauxAvantLaPose() {
-  const [liste, setListe] = useState<string[]>([]);
+export function useTravauxAvantLaPose(dOffice: readonly string[] = []) {
+  const [liste, setListe] = useState<string[]>(() => [...dOffice]);
   const [saisie, setSaisie] = useState("");
   return {
     liste,
@@ -170,8 +171,39 @@ function useTravauxAvantLaPose() {
 }
 
 /**
- * « TRAVAUX À FAIRE », dessiné une fois pour les deux onglets, et pour le
- * chantier qui attend (sa réponse du 26 décembre 2026).
+ * CE QUE LA FICHE D'UN CHANTIER QUI ATTEND PORTE DÉJÀ, lignes du devis
+ * comprises, lu quand il est touché et gardé avec le chantier qu'il concerne,
+ * comme la recherche avec son mot : une réponse arrivée pour un autre ne
+ * s'affiche pas. `null` tant qu'elle n'est pas arrivée : on n'offre pas
+ * d'écrire derrière une liste qu'on n'a pas vue.
+ *
+ * **Une lecture tombée se dit, comme une pose partie dans le vide** : sans ce
+ * mot il croirait que le chantier n'en a pas.
+ */
+export function useTravauxDejaLa(chantierId: string | null, direLeRefus: (raison: string) => void): string[] | null {
+  const [lus, setLus] = useState<{ chantierId: string; taches: string[] } | null>(null);
+  useEffect(() => {
+    if (!chantierId) return;
+    let vivant = true;
+    tachesDuChantierAction(chantierId)
+      .then((f) => {
+        if (vivant) setLus({ chantierId, taches: f.taches });
+      })
+      .catch((e) => {
+        console.error("Travaux du chantier qui attend partis dans le vide", e);
+        if (vivant) direLeRefus("Ses travaux à faire ne sont pas arrivés. Rechargez la page.");
+      });
+    return () => {
+      vivant = false;
+    };
+  }, [chantierId, direLeRefus]);
+  return chantierId !== null && lus?.chantierId === chantierId ? lus.taches : null;
+}
+
+/**
+ * « TRAVAUX À FAIRE », dessiné une fois pour les deux onglets, pour le
+ * chantier qui attend, et pour les feuilles d'un devis envoyé ou expiré (sa
+ * règle du 26 décembre 2026 : « dans tous les cas »).
  *
  * **Sa demande du 26 décembre 2026**, sur une capture de « Un client » :
  * *« il faut pouvoir rajouter travaux à faire comme il y a dans autre
@@ -184,7 +216,7 @@ function useTravauxAvantLaPose() {
  * mots qu'il lirait sur la fiche, et le serveur relit la même règle
  * (`travauxDeLaSaisie`).
  */
-function TravauxAvantLaPose({
+export function TravauxAvantLaPose({
   repere,
   dejaLa,
   travaux,
@@ -192,9 +224,10 @@ function TravauxAvantLaPose({
 }: {
   repere: "temps" | "client";
   /**
-   * Ceux que la fiche d'un chantier qui attend porte déjà : lus, pas écrits
-   * ici, donc sans croix (ils se retirent sur sa fiche). Vide quand le
-   * chantier naît de ce geste.
+   * Ceux que la fiche d'un chantier qui attend porte déjà, lignes du devis
+   * comprises : lus, pas écrits ici, donc sans croix (ceux du devis ne
+   * s'enlèvent nulle part, les autres sur sa fiche). Vide quand le chantier
+   * naît de ce geste.
    */
   dejaLa: readonly string[];
   travaux: ReturnType<typeof useTravauxAvantLaPose>;
@@ -327,6 +360,7 @@ export function AjoutDunClient({
   pleines,
   poserLesMoities: poserSurLeJour,
   retenu: retenuDOffice = null,
+  travauxDOffice,
 }: {
   jour: JourIso;
   onAnnuler: () => void;
@@ -345,6 +379,8 @@ export function AjoutDunClient({
   poserLesMoities: GestesCarte["poserLesMoities"];
   /** Un chantier déjà retenu à l'ouverture : celui que le tiroir n'a pas su poser seul. */
   retenu?: ChantierPlanning | null;
+  /** Les travaux qu'une feuille de devis expiré avait écrits avant de lui rendre la main. */
+  travauxDOffice: readonly string[];
 }) {
   const [saisie, setSaisie] = useState("");
   /**
@@ -364,13 +400,7 @@ export function AjoutDunClient({
   /** Le chantier qui attend, touché dans la liste : il tient la place du client. */
   const [attente, setAttente] = useState<ChantierPlanning | null>(retenuDOffice);
   const [fiche, setFiche] = useState({ telephone: "", email: "", adresse: "" });
-  const travaux = useTravauxAvantLaPose();
-  /**
-   * CE QUE LA FICHE DU CHANTIER QUI ATTEND PORTE DÉJÀ, lu quand il est touché,
-   * et gardé avec le chantier qu'il concerne, comme la recherche avec son mot :
-   * une réponse arrivée pour un autre ne s'affiche pas.
-   */
-  const [lus, setLus] = useState<{ chantierId: string; taches: string[]; aLaMain: boolean } | null>(null);
+  const travaux = useTravauxAvantLaPose(travauxDOffice);
   const [quand, setQuand] = useState<QuandPoser | null>(() =>
     retenuDOffice ? enQuand(moitiesDOfficeDe(retenuDOffice, jour, pleines)) : null
   );
@@ -414,25 +444,7 @@ export function AjoutDunClient({
     };
   }, [mot, retenu, attente]);
 
-  useEffect(() => {
-    if (!attente) return;
-    let vivant = true;
-    tachesDuChantierAction(attente.id)
-      .then((f) => {
-        if (vivant) setLus({ chantierId: attente.id, taches: f.taches, aLaMain: f.aLaMain });
-      })
-      // **Une lecture tombée se dit, comme une pose partie dans le vide** : le
-      // bloc reste caché (on n'offre pas d'écrire dans une liste qu'on n'a pas
-      // lue), et sans ce mot il croirait que le chantier n'en a pas.
-      .catch((e) => {
-        console.error("Travaux du chantier qui attend partis dans le vide", e);
-        if (vivant) setRefus("Ses travaux à faire ne sont pas arrivés. Rechargez la page.");
-      });
-    return () => {
-      vivant = false;
-    };
-  }, [attente]);
-  const listeDeLAttente = attente && lus?.chantierId === attente.id ? lus : null;
+  const listeDeLAttente = useTravauxDejaLa(attente ? attente.id : null, setRefus);
 
   /** Ce que le serveur a répondu POUR CE MOT — rien d'autre ne s'affiche. */
   const trouves = reponse.mot === mot ? reponse.clients : [];
@@ -443,15 +455,16 @@ export function AjoutDunClient({
   // verrait annoncer comme inconnu le temps d'un aller-retour.
   const inconnu = retenu === null && attente === null && !cherche && trouves.length === 0 && mot.length >= 2;
   /**
-   * **Les travaux à faire suivent le chantier que CE geste pose** : un client
-   * reconnu, un nouveau dont la fiche s'ouvre, ou un chantier qui attend (sa
-   * réponse du 26 décembre 2026 : *« je veux qu'il l'ait aussi, au cas où il a
-   * besoin de rajouter un travail »*). Pour celui-là, la règle de sa fiche
-   * d'intervention : sa liste se complète tant qu'elle s'écrit à la main ;
-   * venue d'un devis (parti, ou brouillon quand rien n'est écrit à la main),
-   * elle se change sur le devis (`travauxAffiches`).
+   * **Les travaux à faire suivent le chantier que CE geste pose, dans tous les
+   * cas** : un client reconnu, un nouveau dont la fiche s'ouvre, ou un chantier
+   * qui attend, devis ou pas (sa règle du 26 décembre 2026 : *« quand on
+   * ajoute un client, dans tous les cas, que l'on puisse ajouter un travail
+   * […] mais en aucun cas que ça ne rajoute un travail sur le devis »*). Ce
+   * qui s'ajoute ici va sur sa fiche, à côté des lignes du devis
+   * (`listeOuAjouter`). Le chantier qui attend n'a le bloc qu'une fois sa
+   * liste lue : on n'écrit pas derrière une liste qu'on n'a pas vue.
    */
-  const avecTravaux = attente ? listeDeLAttente !== null && listeDeLAttente.aLaMain : retenu !== null || inconnu;
+  const avecTravaux = attente ? listeDeLAttente !== null : retenu !== null || inconnu;
 
   /** Les moitiés cochées, dans l'ordre du jour. */
   const cochees = DEMIS.filter((d) => moitiesDe(quand)[d]);
@@ -649,7 +662,7 @@ export function AjoutDunClient({
       ) : null}
 
       {avecTravaux && (
-        <TravauxAvantLaPose repere="client" dejaLa={listeDeLAttente ? listeDeLAttente.taches : []} travaux={travaux} onRefus={setRefus} />
+        <TravauxAvantLaPose repere="client" dejaLa={listeDeLAttente !== null ? listeDeLAttente : []} travaux={travaux} onRefus={setRefus} />
       )}
 
       <CasesDuMoment
