@@ -15,12 +15,21 @@ import { outilsFactureX } from "./_outils-facture-x";
 
 /**
  * Ce que les règles françaises refusent encore, et pourquoi : le cadre de
- * facturation (BT-23) attend la planche de son réglage, l'adresse électronique
- * de l'acheteur (BT-49) l'annuaire (`docs/facture-electronique-plateforme-comprise.md`).
- * **Une liste qui doit se vider** : le jour où l'un est codé, les suites qui la
+ * facturation (BT-23) attend ses choix sur la planche
+ * (`appli/soignee/ce-que-vous-facturez.html`).
+ * **Une liste qui doit se vider** : le jour où il est codé, les suites qui la
  * lisent rougissent jusqu'à ce qu'on l'en retire.
  */
-export const ENCORE_REFUSE = ["BR-FR-08_BT-23", "BR-FR-12_BT-49"];
+export const ENCORE_REFUSE = ["BR-FR-08_BT-23"];
+
+/**
+ * Ce qu'une pièce partie SANS plateforme ne porte pas, et c'est juste :
+ * l'adresse électronique du client (BT-49) se lit dans l'annuaire de la
+ * plateforme reliée, à l'émission (`adresseDuClientPourLaPlateforme`). Sans
+ * plateforme, pas d'annuaire, et la pièce ne passe par aucune plateforme, la
+ * seule qui applique BR-FR-12.
+ */
+export const SANS_PLATEFORME = ["BR-FR-12_BT-49"];
 
 let outils: ReturnType<typeof outilsFactureX> | null = null;
 /**

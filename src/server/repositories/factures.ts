@@ -29,7 +29,7 @@ import { porterLesAcomptesNotes } from "./paiements-facture";
 import { composerFacturePdf, genererPdfFacture, type FacturePdfData } from "../pdf/facture-pdf";
 import { composerLePapierAPlacer, type PapierAPlacer } from "./papier-a-placer";
 import { fabriquerFactureX, pieceDeLaFacture } from "../pdf/facture-x-pdf";
-import { deposerDansLaTransaction, marquerLaPlateformeCoupee, plateformePourDeposer } from "./plateforme-facture";
+import { adresseDuClientPourLaPlateforme, deposerDansLaTransaction, marquerLaPlateformeCoupee, plateformePourDeposer } from "./plateforme-facture";
 import { transmettreALUrssafDansLaTransaction } from "./avance-immediate";
 import type { Refus as RefusDeLaPlateforme } from "../plateformes/api-commune";
 import { enregistrerObjet } from "../storage";
@@ -2778,7 +2778,9 @@ async function emettreDansLaBase(
     if (plateforme && !plateforme.ok) throw new FacturePasPriseParLaPlateformeError(plateforme);
     let pdfBytes: Uint8Array;
     if (plateforme) {
-      const fx = await fabriquerFactureX(donnees, habillage2, maintenant);
+      const adresse = await adresseDuClientPourLaPlateforme(plateforme, { nom: donnees.clientNom ?? null, siret: donnees.clientSiret ?? null });
+      if (!adresse.ok) throw new FacturePasPriseParLaPlateformeError(adresse);
+      const fx = await fabriquerFactureX({ ...donnees, clientAdresseElectronique: adresse.adresse }, habillage2, maintenant);
       if (!fx.ok) {
         throw new FacturePasPriseParLaPlateformeError({
           ok: false,

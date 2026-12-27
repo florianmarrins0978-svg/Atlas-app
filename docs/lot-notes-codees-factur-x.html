@@ -91,8 +91,13 @@
 </tr>
 <tr>
 <td>L'adresse électronique du client (BT-49)</td>
-<td><strong>pas fait</strong> : sa décision A (l'annuaire, sans case) demande l'annuaire du bac à sable</td>
-<td>même document</td>
+<td><strong>fait au troisième temps</strong>, pour une facture qui passe par une plateforme : lue dans son annuaire d'après le SIRET, sans case. <strong>Pas éprouvée contre un vrai annuaire</strong> : aucune plateforme n'est offerte aujourd'hui</td>
+<td><code>src/lib/annuaire-facture.ts</code>, <code>lignesDeLAnnuaire</code> (<code>src/server/plateformes/api-commune.ts</code>), <code>adresseDuClientPourLaPlateforme</code> (<code>src/server/repositories/plateforme-facture.ts</code>) ; <code>scripts/test-annuaire-facture.ts</code>, <code>scripts/test-plateforme-facture-db.ts</code></td>
+</tr>
+<tr>
+<td>Super PDP au catalogue</td>
+<td><strong>retiré après la revue</strong> : le dépôt prévoit sa liaison par bouton OAuth, planche d'abord, pas par deux cases</td>
+<td><code>TODO.md</code> (réponse de Super PDP du 26 novembre), <code>ARCHITECTURE.md</code> §610</td>
 </tr>
 <tr>
 <td><strong>Second temps.</strong> Des tests réels : une facture émise depuis l'écran, son vrai fichier jugé</td>
@@ -120,7 +125,7 @@
 <td>même section : l'opération principale fixe la catégorie (257 ter, II du CGI) ; confiance moyenne à haute (une fiche de cas d'usage, pas le BOFiP)</td>
 </tr>
 </tbody></table></div>
-<p>Une plateforme refuse encore toute facture de Cause, pour BT-23 et BT-49 seulement.</p>
+<p>Une plateforme refuse encore toute facture de Cause, pour BT-23 seulement : BT-49 part désormais, lue dans son annuaire.</p>
 <h2 id="le-second-temps--des-tests-réels">Le second temps : des tests réels</h2>
 <p>Aucune suite ne jugeait le fichier qu'une facture émise depuis l'écran laisse dans Cause, et aucune ne le pouvait : l'adresse du compte de démonstration n'a pas de code postal, donc toute facture d'entreprise y partait en PDF ordinaire. La suite neuve fait le chemin du patron, de Réglages à « Envoyer en PDF », et juge ce qui descend avec les juges des autres suites, réunis dans <code>scripts/_juger-facture-x.ts</code>.</p>
 <p><strong>Ce qu'elle a trouvé</strong> : le patron touche « Entreprise » et tape le SIRET sur la fiche du client après avoir créé la facture (la case n'apparaît qu'une fois « Entreprise » touché). La pièce partait sans, figée sur la fiche du jour de sa création. La reprise de la fiche existait pour l'adresse seule, recomposée au vol à trois endroits.</p>
@@ -130,6 +135,11 @@
 <li><code>adressesDuJour</code>, puis <code>leClientDuJour</code> : la reprise recomposée au vol, et ses trois fusions dans l'aperçu, le refus et l'émission (<code>...adresses</code>, <code>...leClient</code>), remplacées par la ligne écrite.</li>
 <li>dans <code>scripts/test-facture-x.ts</code>, ses copies locales du contrôleur, du lecteur des fichiers joints, de <code>fluxBrut</code> et de l'appel à veraPDF ; dans <code>scripts/test-facture-x-emission-db.ts</code>, son propre lecteur des fichiers joints et son <code>fluxBrut</code> : un seul lecteur reste (<code>grep -rn 'function fluxBrut' scripts/</code> : 1).</li>
 </ul>
+<h2 id="le-troisième-temps--ladresse-du-client-lue-dans-lannuaire">Le troisième temps : l'adresse du client lue dans l'annuaire</h2>
+<p>Sa décision A : l'adresse électronique de l'acheteur (BT-49) se lit dans l'annuaire, à partir du SIRET, sans case à l'écran. La Factur-X n'est fabriquée qu'avec une plateforme reliée (<code>factures.ts</code>, l'émission) : c'est donc là que l'annuaire se lit, par l'API commune de la norme (« Directory Service », <code>POST /v1/directory-line/search</code>), avec le jeton de la liaison.</p>
+<p><strong>La règle</strong> (<code>src/lib/annuaire-facture.ts</code>, pure) : parmi les lignes actives du SIREN, celle de l'établissement facturé, sinon celle de l'entreprise ; jamais une ligne à suffixe ou à code de routage, que seul le client peut donner. L'adresse part telle que l'annuaire la rend : au bac à sable, celle de Tricatel n'est pas un SIREN (<code>315143296_…</code>).</p>
+<p><strong>Les refus</strong>, en phrase : sans SIRET, « <em>Syndic Les Tilleuls n'a pas de SIRET : sans lui, l'annuaire ne dit pas où la facture doit arriver. Ajoutez-le sur sa fiche.</em> » ; sans ligne active, « <em>… n'est pas dans l'annuaire de la facture électronique (SIREN 987 654 321). Vérifiez son SIRET sur sa fiche.</em> ». La facture reste en brouillon, rien ne part (son choix 3 B).</p>
+<p><strong>Une plateforme n'est offerte que si son annuaire est connu</strong> (<code>catalogue.ts</code>) : sans lui, la facture n'aurait pas où arriver. Pennylane demande donc une troisième variable, <code>ATLAS_PENNYLANE_ANNUAIRE_URL</code>. Aucune n'est posée chez lui : la rubrique reste cachée, comme sur <code>main</code>.</p>
 <h2 id="ce-qui-se-passait">Ce qui se passait</h2>
 <p>Le validateur public de Super PDP (<code>POST https://api.superpdp.tech/v1.beta/validation_reports</code>) a jugé une facture fictive fabriquée par <code>xmlFactureX</code> : 64 règles européennes vertes, 5 règles françaises rouges. Trois venaient d'une seule cause. La mention du bas de la facture partait en une note sans code, alors que la règle BR-FR-05 veut les pénalités (PMD), l'indemnité de 40 € (PMT) et l'escompte (AAB) chacun dans sa note, avec son code.</p>
 <h2 id="la-correction">La correction</h2>
@@ -254,6 +264,51 @@
 <td><code>grep -lE "/facture\b|/facture/|factureNeuve|telecharger-facture|facture-x" scripts/test-<em>e2e</em>.ts</code></td>
 <td>35</td>
 </tr>
+<tr>
+<td><strong>Troisième temps.</strong> fichiers touchés</td>
+<td><code>git status --short</code> (avant ce document)</td>
+<td>22</td>
+</tr>
+<tr>
+<td>appelants de la règle <code>adresseDuClientDansLAnnuaire</code></td>
+<td><code>grep -rlF 'adresseDuClientDansLAnnuaire(' src scripts</code></td>
+<td>1 dans <code>src/</code> (<code>plateforme-facture.ts</code>), sa suite</td>
+</tr>
+<tr>
+<td>appelants de <code>lignesDeLAnnuaire</code></td>
+<td><code>grep -rlF 'lignesDeLAnnuaire(' src scripts</code></td>
+<td>1 (<code>plateforme-facture.ts</code>)</td>
+</tr>
+<tr>
+<td>appelants de <code>adresseDuClientPourLaPlateforme</code></td>
+<td><code>grep -rlF 'adresseDuClientPourLaPlateforme(' src scripts</code></td>
+<td>1 (l'émission, <code>factures.ts</code>)</td>
+</tr>
+<tr>
+<td>appelants de <code>fabriquerFactureX</code></td>
+<td><code>grep -rnF 'fabriquerFactureX(' src scripts</code></td>
+<td>3 appels (l'émission, <code>pieceDeLaFacture</code>, <code>test-facture-x.ts</code>)</td>
+</tr>
+<tr>
+<td>fabriques de la partie acheteur d'un XML</td>
+<td><code>grep -rn 'BuyerTradeParty&gt;' src</code></td>
+<td>1 fabrique (<code>facture-x.ts</code>, ouverture et fermeture)</td>
+</tr>
+<tr>
+<td>lecteurs de <code>AdressesPlateforme</code> par <code>adressesDe</code> du catalogue</td>
+<td><code>grep -rnF 'adressesDe(' src</code></td>
+<td>2 dans <code>plateforme-facture.ts</code> ; l'homonyme de <code>src/lib/import-pieces.ts</code> (les adresses d'un texte) est sans rapport</td>
+</tr>
+<tr>
+<td>suites qui jouent la fausse plateforme</td>
+<td><code>grep -rln '_fausse-plateforme' scripts/*.ts</code></td>
+<td>1 (<code>test-plateforme-facture-db.ts</code>)</td>
+</tr>
+<tr>
+<td>suites qui déclarent Java</td>
+<td><code>grep -rln 'exigerLesOutils("java")' scripts/test-*.ts</code></td>
+<td>2 (inchangé : la suite des plateformes n'en dépend pas)</td>
+</tr>
 </tbody></table></div>
 <h2 id="ce-que-chaque-modification-peut-casser-ailleurs">Ce que chaque modification peut casser ailleurs</h2>
 <div class="tablewrap"><table><thead><tr>
@@ -295,6 +350,7 @@
 </tbody></table></div>
 <p>| <strong>Second temps.</strong> La reprise de la fiche écrite dans le brouillon (<code>brouillonALaFiche</code>, règle <code>clientDuBrouillon</code>) | le devis : son brouillon se réécrit déjà depuis la fiche (<code>devis.ts:405</code>) ; la facture d'acompte lit la fiche à l'émission (<code>factures-d-acompte.ts:114</code>) : pas touchés | l'écran de la facture et ses travaux supplémentaires, l'aperçu (et la route <code>api/factures/[id]/pdf</code>), le papier à placer, le refus, l'émission (écran, passage d'entretien <code>contrats-entretien.ts</code>) | les 63 suites base, 63 sur 63 vertes ; les 35 suites navigateur, 35 sur 35 vertes (<code>npm run test:e2e -- --seulement "&lt;les 35&gt;"</code>) | | Les juges réunis (<code>_juger-facture-x.ts</code>) ; Java déclaré dans chaque suite | <code>grep -rn 'function fluxBrut' scripts/</code> : 1 | <code>test-facture-x</code>, <code>test-facture-x-emission-db</code>, la suite de l'écran | dans les 63 ; <code>test-outil-requis</code> vert | | <code>factureNeuve</code> prend une adresse (par défaut, la même qu'avant) | | <code>test-envoyer-en-pdf-e2e</code>, <code>test-facture-retour-apres-pdf-e2e</code>, <code>test-telecharger-document-e2e</code> | dans les 35 |</p>
 <p><code>scripts/garde-tirets.mjs</code> et <code>scripts/garde-doublons.mjs</code> ont rendu <code>{}</code> sur chacun des cinq fichiers de code touchés, donnés comme une écriture. La garde des tirets ne couvre pas <code>src/lib/</code> : elle n'a pas refusé un point médian écrit exprès dans un faux fichier de <code>src/lib/</code>. Les phrases neuves ont été relues à la main : ni point médian, ni tiret entre deux mots.</p>
+<p>| <strong>Troisième temps.</strong> L'émission lit l'annuaire avant la Factur-X (<code>factures.ts</code>) | <code>grep -rn 'BuyerTradeParty&gt;' src</code> : 1 fabrique ; les avoirs et les factures d'acompte ne passent par aucune plateforme | l'émission seule, avec une plateforme reliée | <code>npx tsx scripts/test-plateforme-facture-db.ts</code> : 17 verts (dont l'annuaire au-delà de la première page, un client sans SIRET, un client absent, une panne au dépôt après l'annuaire) ; le cas BT-49 vu rouge, l'adresse débranchée | | <code>xmlFactureX</code> écrit BT-49 (schéma 0225) | 1 fabrique | <code>fabriquerFactureX</code>, ses 3 appels | <code>npx tsx scripts/test-facture-x.ts</code> : 28 verts, dont BT-49 dans la partie acheteur et un témoin sans adresse refusé sur BR-FR-12 | | <code>ENCORE_REFUSE</code> ne garde que BT-23 ; <code>SANS_PLATEFORME</code> dit BT-49 | <code>grep -rlF 'ENCORE_REFUSE' scripts</code> : 3 fichiers | <code>test-facture-x.ts</code>, <code>test-facture-x-de-l-ecran-e2e.ts</code> | <code>npm run test:e2e -- --seulement "facture-x-de-l-ecran"</code> : 9 sur 9 | | Le catalogue exige l'annuaire (<code>catalogue.ts</code>, <code>env.ts</code>) | <code>grep -rn 'ATLAS_PENNYLANE' -- *.md docs</code> : <code>HANDOVER.md</code>, <code>ARCHITECTURE.md</code>, <code>docs/scaleway-a-transmettre.md</code>, corrigés | la rubrique (<code>reglages/page.tsx</code>), l'écran de la liaison | <code>npx tsx scripts/test-rubriques-reglages.ts</code>, <code>test-acces-roles</code> : verts ; <strong>regardé</strong> : <code>npm run voir -- /reglages --large</code> (aucune rubrique, comme <code>main</code>) et <code>/reglages/facture-electronique</code> (« Aucune plateforme ne se relie encore à Cause. ») | | La fausse plateforme tient un annuaire paginé et un dépôt muet | | <code>test-plateforme-facture-db.ts</code> seul | dans les 17 |</p>
 <h2 id="la-revue-indépendante">La revue indépendante</h2>
 <p>Le skill <code>revue-des-oublis</code>, sur le diff avant ce document : onze trouvailles.</p>
 <div class="tablewrap"><table><thead><tr>
@@ -420,6 +476,93 @@
 <td><strong>corrigé</strong> : <code>ARCHITECTURE.md</code> §555, et la ligne de §443 dit la reprise écrite</td>
 </tr>
 </tbody></table></div>
+<p><strong>Troisième temps</strong> : le skill <code>revue-des-oublis</code>, sur le diff du troisième temps : seize trouvailles.</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Ce qu'elle a cherché</th>
+<th>Ce qu'elle a trouvé</th>
+<th>Ce que la session en a fait, et ce qu'elle a lu pour le dire</th>
+</tr></thead><tbody>
+<tr>
+<td><code>sed -n 4415,4456p TODO.md</code>, <code>sed -n 38426,38450p ARCHITECTURE.md</code></td>
+<td>Super PDP ajouté au catalogue avec deux cases et offert à tous, contre le plan écrit (liaison par bouton OAuth, l'application de Cause, planche d'abord)</td>
+<td><strong>retiré</strong> : <code>PLATEFORMES</code> ne porte que Pennylane, la migration 0260 et l'aide « Où les trouver ? » par plateforme supprimées ; la base locale rendue (contraintes et <code>_migrations</code>)</td>
+</tr>
+<tr>
+<td><code>git diff HEAD -- src/server/plateformes/catalogue.ts</code></td>
+<td>le défaut sûr <code>return null</code> disparu</td>
+<td><strong>rendu</strong> : <code>catalogue.ts</code>, <code>adressesDe</code> finit par <code>return null</code></td>
+</tr>
+<tr>
+<td><code>git status --porcelain docs/</code></td>
+<td>pas de document de retour</td>
+<td><strong>corrigé</strong> : cette troisième partie, contrôlée par <code>manquesDuDocument</code> (<code>scripts/_document-de-retour.mjs:156</code>)</td>
+</tr>
+<tr>
+<td><code>ls scripts | grep test-migration-0260</code></td>
+<td>une contrainte élargie sans épreuve sur base habitée, des noms de contrainte supposés</td>
+<td><strong>sans objet</strong> : la migration est retirée. Avant, éprouvée à la main : une liaison <code>pennylane</code> survivait (1 avant, 1 après), une clé inconnue restait refusée, et les noms lus dans <code>pg_constraint</code></td>
+</tr>
+<tr>
+<td><code>git show origin/main:docs/lot-planche-ce-que-vous-facturez.md | grep -n -i siret</code></td>
+<td>le SIRET exigé par un refus à part, quand la planche le dessine par la liste de ce qui manque</td>
+<td><strong>écarté, avec sa raison</strong> : avec une plateforme, sans SIREN l'annuaire ne peut pas être lu ; le refus est la conséquence de la lecture, pas une seconde règle (<code>src/server/repositories/plateforme-facture.ts:140</code>). Sa réponse au sujet « Client sans SIRET » de la planche décidera de la liste des manques pour toutes les factures d'entreprise ; elle absorbera ce refus si elle exige le SIRET dès aujourd'hui</td>
+</tr>
+<tr>
+<td><code>sed -n 92,118p scripts/_fausse-plateforme.ts</code></td>
+<td>les pannes « muette » et « révoquée » tombent désormais à l'annuaire : plus rien n'éprouve une panne au dépôt, après la facture écrite</td>
+<td><strong>corrigé</strong> : mode <code>depot-muet</code> (l'annuaire répond, le dépôt 503) et son cas, qui vérifie que l'annuaire a été lu et que la facture reste en brouillon</td>
+</tr>
+<tr>
+<td><code>sed -n 163,170p scripts/_outil-requis.ts</code></td>
+<td>Java exigé par toute la suite des plateformes pour une seule assertion</td>
+<td><strong>corrigé</strong> : la suite vérifie ce qui part ; BR-FR-12 se juge dans <code>test-facture-x.ts</code>, avec un témoin sans adresse</td>
+</tr>
+<tr>
+<td><code>sed -n 194,231p src/server/plateformes/api-commune.ts</code></td>
+<td>une seule page de 100 lignes lue</td>
+<td><strong>corrigé</strong> : lecture page par page (<code>limit</code>, <code>ignore</code>) jusqu'à une page incomplète, sans se fier au total (la norme permet -1) ; cas de 152 lignes, la bonne à la 122e</td>
+</tr>
+<tr>
+<td><code>src/app/reglages/facture-electronique/page.tsx:93-102</code></td>
+<td>branche « Aucune plateforme » morte</td>
+<td><strong>sans objet</strong> : Super PDP retiré, la branche se montre (<code>npm run voir -- /reglages/facture-electronique</code> : « Aucune plateforme ne se relie encore à Cause. »)</td>
+</tr>
+<tr>
+<td><code>git grep -n "ATLAS_PENNYLANE_JETON_URL|rien n'étant"</code></td>
+<td><code>HANDOVER.md</code>, <code>ARCHITECTURE.md</code>, <code>TODO.md</code>, <code>PROJECT_STATE.md</code>, <code>docs/QUESTIONS.md</code> périmés</td>
+<td><strong>corrigé</strong> là où c'était faux : <code>HANDOVER.md</code> (trois variables), <code>ARCHITECTURE.md</code> (le catalogue, les règles françaises, l'annuaire, dix-sept cas), <code>TODO.md</code>. <strong>Laissé</strong> : <code>docs/QUESTIONS.md</code> (« aucun raccordement… ni à l'annuaire ») reste vrai pour lui, aucune plateforme n'étant offerte ; « rien n'étant codé : le catalogue » de §610 parle du catalogue de Super PDP, toujours vrai</td>
+</tr>
+<tr>
+<td><code>git grep -n "21 décembre" … | grep -i pdp</code></td>
+<td>« son choix C du 21 décembre » : faux, c'est le 23 novembre</td>
+<td><strong>corrigé</strong> : la ligne est partie avec le retrait ; <code>catalogue.ts</code> dit « retenue le 23 novembre 2026 »</td>
+</tr>
+<tr>
+<td><code>grep -c ATLAS_PENNYLANE_ANNUAIRE_URL docs/scaleway-a-transmettre.html</code></td>
+<td>page non régénérée</td>
+<td><strong>corrigé</strong> : régénérée. <code>main</code> touche aussi ce fichier : à régénérer après la fusion</td>
+</tr>
+<tr>
+<td><code>sed -n 1,13p src/lib/siren.ts</code></td>
+<td>le SIREN brut dans la phrase</td>
+<td><strong>corrigé</strong> : <code>sirenDepuisSiret</code>, « 987 654 321 » comme sur la fiche</td>
+</tr>
+<tr>
+<td><code>sed -n 183,206p src/lib/fiches-mode-emploi/fonctionnement.ts</code></td>
+<td>la fiche ne connaît pas Super PDP</td>
+<td><strong>sans objet</strong> : Super PDP retiré (<code>grep -n superpdp src/server/plateformes/catalogue.ts</code> : rien)</td>
+</tr>
+<tr>
+<td><code>api-commune.ts</code> (<code>?? ""</code>)</td>
+<td>une absence masquée en chaîne vide</td>
+<td><strong>corrigé</strong> : <code>LigneDeLAnnuaire.adresse</code> est <code>string | null</code>, la règle l'écarte</td>
+</tr>
+<tr>
+<td><code>sed -n 4365,4372p TODO.md</code></td>
+<td>le rappel du code postal du siège, dans la même entrée</td>
+<td><strong>écarté, avec sa raison</strong> : <code>TODO.md:4369</code> demande un rappel au patron, un texte à l'écran, donc une planche d'abord (<code>CLAUDE.md</code> §3 bis), hors de ce que la décision A demandait ; reste ouvert ci-dessous</td>
+</tr>
+</tbody></table></div>
 <h2 id="les-tests">Les tests</h2>
 <ul>
 <li><code>scripts/test-facture-x.ts</code> : 26 verts. Neufs : la phrase imprimée au caractère près ; les trois notes codées (avec la note de la franchise) ; les règles françaises de la FNFE sur les cinq factures types, qui ne refusent que BT-23 et BT-49 (<code>ENCORE_REFUSE</code>, une liste qui doit se vider) ; un témoin à la note unique, refusé sur BR-FR-05 pour PMD, PMT et AAB.</li>
@@ -431,11 +574,14 @@
 <li><strong>Second temps.</strong> <code>scripts/test-facture-x-de-l-ecran-e2e.ts</code> : 9 sur 9, deux fois de suite, après avoir été rouge sur le SIRET absent du XML. <code>scripts/test-client-du-brouillon.ts</code> : 9 verts. <code>scripts/test-documents-en-regle-db.ts</code> : 28 verts, dont quatre neufs, vus rouges avant la correction. Les 63 suites base : 63 sur 63 vertes. Les 35 suites navigateur : 35 sur 35 vertes (<code>npm run test:e2e -- --seulement "&lt;les 35&gt;"</code>). <code>npx tsc --noEmit</code> : 0 erreur. Gardes : <code>test-pas-de-doublon</code>, <code>test-pas-de-code-mort</code>, <code>test-couches</code>, <code>test-pas-de-pansement</code>, <code>test-nom-cause</code>, <code>test-aucune-fleche</code>, <code>test-todo-sans-titre-menteur</code>, <code>test-outil-requis</code> verts ; <code>garde-tirets</code> et <code>garde-doublons</code> : <code>{}</code> sur les douze fichiers.</li>
 <li><strong>L'écran de la facture après « Entreprise » posé sur la fiche</strong> : <strong>regardé</strong> (<code>npm run voir -- /chantiers/&lt;id&gt;/facture --large</code>) sur un brouillon créé sans civilité, la fiche passée ensuite à « Entreprise » avec un SIRET : la ligne en base, vide avant l'ouverture, porte <code>entreprise</code> et le SIRET après ; l'écran offre « Sous-traitance, sans TVA », carte réservée aux entreprises, pour un client nommé « Jardins Tardifs ».</li>
 </ul>
+<ul>
+<li><strong>Troisième temps.</strong> <code>scripts/test-annuaire-facture.ts</code> : 8 verts. <code>scripts/test-plateforme-facture-db.ts</code> : 17 verts (8 rouges avant l'adaptation, Pennylane n'étant plus offert sans annuaire ; le cas BT-49 rouge, l'adresse débranchée). <code>scripts/test-facture-x.ts</code> : 28 verts. <code>npm run test:e2e -- --seulement "facture-x-de-l-ecran"</code> : 9 sur 9. Base montée : <code>test-facture-x-emission-db</code>, <code>test-documents-en-regle-db</code>, <code>test-rubriques-reglages</code>, <code>test-acces-roles</code> verts ; gardes <code>test-pas-de-pansement</code>, <code>test-pas-de-doublon</code>, <code>test-pas-de-code-mort</code>, <code>test-couches</code>, <code>test-nom-cause</code>, <code>test-garde-tirets</code>, <code>test-outil-requis</code> verts ; <code>npx tsc --noEmit</code> : 0 erreur. <strong>Pas vérifié</strong> : un vrai annuaire (aucune plateforme offerte ; le lot de la liaison Super PDP le jouera sur son bac à sable).</li>
+</ul>
 <h2 id="la-batterie">La batterie</h2>
 <p>Pas jouée. Niveau 3 (<code>npm run verifier:avant-livraison</code>) : elle attend son « oui », et <code>main</code> aussi.</p>
 <h2 id="la-mesure">La mesure</h2>
 <ul>
-<li>trouvé par la revue : 21 (11 au premier temps, 10 au second)</li>
+<li>trouvé par la revue : 37 (11 au premier temps, 10 au second, 16 au troisième)</li>
 <li>trouvé par le patron après livraison : 0</li>
 </ul>
 <h2 id="ce-qui-reste-ouvert">Ce qui reste ouvert</h2>
@@ -456,8 +602,12 @@
 <td>son comptable (<code>docs/check-up-legal-documents.md</code>)</td>
 </tr>
 <tr>
-<td>L'adresse du client (BT-49) depuis l'annuaire : la route de l'annuaire au bac à sable de Super PDP</td>
-<td>la session, avec ses identifiants du bac à sable</td>
+<td>L'adresse du client (BT-49) devant un vrai annuaire : ce que rend celui de Super PDP pour Tricatel, et pour un SIREN inconnu (liste vide, ou 404)</td>
+<td>le lot de la liaison Super PDP par bouton OAuth, planche d'abord, sur son bac à sable</td>
+</tr>
+<tr>
+<td>Le rappel du code postal du siège (sans lui, la facture repart en PDF ordinaire, sans le dire)</td>
+<td>lui, sur une planche</td>
 </tr>
 <tr>
 <td>Les mots du rappel des pénalités sur le devis, pour une entreprise et un particulier</td>

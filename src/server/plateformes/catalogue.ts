@@ -10,8 +10,14 @@ import type { AdressesPlateforme } from "./api-commune";
  * « Facture électronique » ne s'affiche pas, comme Ma banque sans banque
  * reliable (`rubriques-reglages.ts`).
  *
+ * **Trois adresses, ou rien** : le flux (déposer), le jeton (s'identifier) et
+ * l'annuaire, d'où se lit l'adresse électronique du client (BT-49, sa décision
+ * A du 26 décembre 2026). Sans l'annuaire, la facture n'aurait pas où arriver.
+ *
  * Pennylane d'abord, sa décision du 26 septembre ; une suivante s'ajoute ici,
- * avec sa clé dans la contrainte de la migration 0169.
+ * avec sa clé dans la contrainte de la migration 0169. Super PDP, retenue le
+ * 23 novembre 2026, viendra avec sa liaison par bouton OAuth, planche d'abord
+ * (`ARCHITECTURE.md` §610) : pas par ces deux cases.
  */
 export const PLATEFORMES = {
   pennylane: { nom: "Pennylane" },
@@ -22,7 +28,9 @@ export type ClePlateforme = keyof typeof PLATEFORMES;
 export function adressesDe(cle: ClePlateforme): AdressesPlateforme | null {
   const env = getEnv();
   if (cle === "pennylane") {
-    return env.pennylaneFluxUrl ? { flux: env.pennylaneFluxUrl, jeton: env.pennylaneJetonUrl ?? null } : null;
+    return env.pennylaneFluxUrl && env.pennylaneAnnuaireUrl
+      ? { flux: env.pennylaneFluxUrl, jeton: env.pennylaneJetonUrl ?? null, annuaire: env.pennylaneAnnuaireUrl }
+      : null;
   }
   return null;
 }

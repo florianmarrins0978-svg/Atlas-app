@@ -4365,7 +4365,7 @@ pour un particulier et une mairie. **Rien n'est codé.** Reste, dans l'ordre :
 1. ~~**le lot Factur-X**~~ **CODÉ LE 5 NOVEMBRE** (branche `lot/facture-x`,
    `ARCHITECTURE.md` §555) : une entreprise reçoit une Factur-X, jugée par les
    règles EN 16931 officielles et veraPDF. Reste dans ce lot : les règles
-   françaises de XP Z12-012 (BT-23 et BT-49, voir « la Factur-X échoue sur 5
+   françaises de XP Z12-012 (BT-23 ; BT-49 codée le 26 décembre 2026 ; voir « la Factur-X échoue sur 5
    règles françaises », plus bas ; BR-FR-05 tenue le 26 décembre 2026) ; et le rappel au patron que
    **son adresse dans Mon entreprise doit porter le code postal**, sinon la
    facture repart en PDF ordinaire (journalisé, pas affiché) ;
@@ -4474,9 +4474,16 @@ pour un particulier et une mairie. **Rien n'est codé.** Reste, dans l'ordre :
      le cadre de facturation BT-23 (sa décision : *« Le choix, c'est seulement
      des prestations ou des ventes de biens. Ou les deux »*, un réglage de
      Mon entreprise, planche d'abord ; chez qui répond « les deux », chaque
-     facture dit la sienne, travaux par défaut) et l'adresse de l'acheteur BT-49 (sa
-     décision A : demandée à l'annuaire depuis le SIRET, sans case). Sans
-     elles, la plateforme refuse la facture. Les règles françaises de la
+     facture dit la sienne, travaux par défaut) ; ~~l'adresse de l'acheteur
+     BT-49~~ **codée le 26 décembre** (sa décision A : lue dans l'annuaire de
+     la plateforme reliée depuis le SIRET, sans case ; éprouvée contre la
+     fausse plateforme). Sans BT-23, la plateforme refuse la facture. **Pas
+     éprouvée contre un vrai annuaire** : aucune plateforme n'est offerte
+     tant que la liaison Super PDP par bouton OAuth n'est pas faite (planche
+     d'abord, plus haut). Ce lot-là jouera, sur son bac à sable, ce que
+     l'annuaire rend pour Tricatel (une adresse `315143296_…`) et pour un
+     SIREN qu'il ne connaît pas (une liste vide, ou un 404 que Cause dirait
+     « ne répond pas »). Les règles françaises de la
      FNFE sont jouées par `scripts/test-facture-x.ts` et, sur la facture
      émise depuis l'écran, par `scripts/test-facture-x-de-l-ecran-e2e.ts`
      depuis le 26 décembre : leur liste `ENCORE_REFUSE`

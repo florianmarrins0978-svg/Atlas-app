@@ -29,9 +29,10 @@ import type { NoteDeFacture } from "./mention-de-la-facture";
  *
  * **Les règles propres à la France**, que la norme XP Z12-012 ajoute à
  * l'EN 16931 : jouées le 26 décembre 2026 par le validateur public de Super
- * PDP. Les notes codées de BR-FR-05 sont tenues (`mentionDeLaFacture`) ; le
- * cadre de facturation (BT-23) et l'adresse électronique de l'acheteur (BT-49)
- * manquent encore, et une plateforme refuserait la facture
+ * PDP. Les notes codées de BR-FR-05 sont tenues (`mentionDeLaFacture`) ;
+ * l'adresse électronique de l'acheteur (BT-49) vient de l'annuaire de sa
+ * plateforme, lu à l'émission (`adresseDuClientDansLAnnuaire`) ; le cadre de
+ * facturation (BT-23) manque encore, et une plateforme refuserait la facture
  * (`docs/facture-electronique-plateforme-comprise.md`). Les règles
  * européennes sont jouées par `scripts/test-facture-x.ts` avec les fichiers
  * officiels, et les françaises avec le paquet de la FNFE.
@@ -78,6 +79,8 @@ export type FacturePourFactureX = {
   clientNumeroTva?: string | null;
   clientCodeService?: string | null;
   clientNumeroEngagement?: string | null;
+  /** BT-49 : lue dans l'annuaire à l'émission, quand une plateforme transmet. Jamais saisie. */
+  clientAdresseElectronique?: string | null;
   adresseChantier?: string | null;
   conditionsPaiement?: string | null;
 };
@@ -243,6 +246,7 @@ export function xmlFactureX(f: FacturePourFactureX, notes: readonly NoteDeFactur
   if (!(f.clientNom ?? "").trim()) return refus("La facture n'a pas le nom du client.");
   const sirenClient = sirenDe(f.clientSiret);
   const tvaClient = (f.clientNumeroTva ?? "").replace(/\s+/g, "").toUpperCase();
+  const adresseClient = (f.clientAdresseElectronique ?? "").trim();
   const vendeurXml =
     "<ram:SellerTradeParty>" +
     `<ram:Name>${x(f.entrepriseNom)}</ram:Name>` +
@@ -256,6 +260,7 @@ export function xmlFactureX(f: FacturePourFactureX, notes: readonly NoteDeFactur
     `<ram:Name>${x(f.clientNom!.trim())}</ram:Name>` +
     (sirenClient ? `<ram:SpecifiedLegalOrganization><ram:ID schemeID="0002">${sirenClient}</ram:ID></ram:SpecifiedLegalOrganization>` : "") +
     adresseXml(acheteur) +
+    (adresseClient ? `<ram:URIUniversalCommunication><ram:URIID schemeID="0225">${x(adresseClient)}</ram:URIID></ram:URIUniversalCommunication>` : "") +
     (tvaClient ? `<ram:SpecifiedTaxRegistration><ram:ID schemeID="VA">${x(tvaClient)}</ram:ID></ram:SpecifiedTaxRegistration>` : "") +
     "</ram:BuyerTradeParty>";
   const chantier = adresseEnParties(f.adresseChantier);

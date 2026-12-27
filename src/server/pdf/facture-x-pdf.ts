@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { PDFArray, PDFDocument, PDFHexString, PDFName, PDFString, type PDFRef } from "pdf-lib";
-import { xmlFactureX } from "@/lib/facture-x";
+import { xmlFactureX, type FacturePourFactureX } from "@/lib/facture-x";
 import { estUneEntreprise } from "@/lib/civilite";
 import { logger } from "@/server/logger";
 import {
@@ -48,7 +48,8 @@ import type { AttestationDocument } from "./document-commun";
 export type ResultatPdfFactureX = { ok: true; pdf: Uint8Array; xml: string } | { ok: false; raison: string };
 
 export async function fabriquerFactureX(
-  data: FacturePdfData,
+  // L'adresse électronique du client ne s'imprime pas : seul le XML la porte.
+  data: FacturePdfData & Pick<FacturePourFactureX, "clientAdresseElectronique">,
   options: OptionsFacturePdf = {},
   maintenant: Date = new Date()
 ): Promise<ResultatPdfFactureX> {

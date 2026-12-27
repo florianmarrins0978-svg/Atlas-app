@@ -84,6 +84,8 @@ function facture(partiel: Partial<FacturePourFactureX> & Pick<FacturePourFacture
     clientNom: "Syndic Les Tilleuls",
     clientAdresse: "18 avenue de la Gare, 33000 Bordeaux",
     clientSiret: "98765432100014",
+    // Ce que l'annuaire de sa plateforme rend pour ce SIRET, à l'émission.
+    clientAdresseElectronique: "987654321_98765432100014",
     adresseChantier: "Résidence Les Tilleuls 2 rue Lafaurie 33000 Bordeaux",
     ...partiel,
   };
@@ -273,6 +275,10 @@ francais["temoin-note-unique.xml"] = fichiers["un-taux.xml"].replace(
   /(<ram:IncludedNote>.*<\/ram:IncludedNote>)/,
   "<ram:IncludedNote><ram:Content>En cas de retard de paiement, pénalités et 40 €. Pas d'escompte.</ram:Content></ram:IncludedNote>"
 );
+// Le témoin : la même facture sans l'adresse que l'annuaire donne.
+const sansAdresse = xmlFactureX({ ...CAS["un-taux"], clientAdresseElectronique: null }, notesDe(CAS["un-taux"]));
+assert.ok(sansAdresse.ok);
+francais["temoin-sans-adresse.xml"] = sansAdresse.xml;
 const fautesFrancaises = controler(francais, outils.xsltFrancais);
 
 for (const nom of Object.keys(CAS)) {
@@ -281,6 +287,16 @@ for (const nom of Object.keys(CAS)) {
     assert.deepEqual(siennes, ENCORE_REFUSE, (fautesFrancaises.get(`${nom}.xml`) ?? []).join(" | "));
   });
 }
+await ok("l'adresse de l'annuaire part dans BT-49, sous le schéma 0225", () => {
+  assert.match(
+    fichiers["un-taux.xml"],
+    /<ram:BuyerTradeParty>.*<ram:URIUniversalCommunication><ram:URIID schemeID="0225">987654321_98765432100014<\/ram:URIID><\/ram:URIUniversalCommunication>.*<\/ram:BuyerTradeParty>/
+  );
+});
+await ok("le témoin sans adresse de l'annuaire est refusé sur BR-FR-12", () => {
+  const siennes = (fautesFrancaises.get("temoin-sans-adresse.xml") ?? []).map(regleDe);
+  assert.ok(siennes.includes("BR-FR-12_BT-49"), `attendu BR-FR-12_BT-49, reçu : ${siennes.join(" | ") || "rien"}`);
+});
 await ok("le témoin à la note unique est refusé sur BR-FR-05, pour les trois codes", () => {
   const siennes = (fautesFrancaises.get("temoin-note-unique.xml") ?? []).map(regleDe);
   for (const code of ["PMD", "PMT", "AAB"]) assert.ok(siennes.includes(`BR-FR-05_BT-22_${code}`), `attendu ${code}, reçu : ${siennes.join(" | ") || "rien"}`);
