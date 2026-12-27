@@ -169,6 +169,6 @@ corrigée. Ce qu'elle a cherché porte la commande de son propre rapport.
 
 | Point | Qui le tranche |
 |---|---|
-| l'acompte réparti sur les taux : le prorata reste, sauf si sa comptable dit qu'un acompte paie une partie précise des travaux (il faudrait alors un réglage par devis) | lui, avec sa comptable |
+| l'acompte réparti sur les taux (question 15 du document pour sa comptable, `appli/soignee/questions-au-comptable.html#q15`, ajoutée à sa demande du 27 décembre 2026) : le prorata reste, sauf si sa comptable dit qu'un acompte paie une partie précise des travaux (il faudrait alors un réglage par devis) | lui, avec sa comptable |
 | « Total à payer » et « TVA x % » écrits en dur sur 6 écrans : du texte d'écran, que rien ne cherche, hors de la demande | lui, s'il veut un lot |
 | `npm run niveau` annonce « 40 fichier(s) » pour 28 : il compte deux fois un fichier commité puis retouché (`scripts/_niveau-de-risque.mjs:65`, le diff et l'état mis bout à bout). Le niveau et les écrans n'en dépendent pas ; hors du lot | une session qui ouvre ce script |
