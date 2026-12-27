@@ -25,7 +25,7 @@ async function connecter(page: Page) {
   await page.waitForURL(`${BASE}/`, { timeout: 30_000 });
 }
 
-// Sous le verrou de `entreprises` (`ARCHITECTURE.md` §776), sa liste se lit
+// Sous le verrou de `entreprises` (`ARCHITECTURE.md` §779), sa liste se lit
 // par sa fonction, et chaque ligne se lit et s'écrit sous son propre contexte.
 // Sans cela, le propriétaire viderait zéro ligne, sans erreur, et la capture
 // « vierge » montrerait l'écran rempli.

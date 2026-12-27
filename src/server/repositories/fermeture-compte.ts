@@ -368,7 +368,7 @@ export type RapportFermetures = { comptesEffaces: number; clientsEffaces: number
  */
 export async function effacerLeResteDesComptesFermes(maintenant: Date = new Date()): Promise<RapportFermetures> {
   // Chaque compte se lit sous son contexte (`lireChaqueEntreprise`) : sous le
-  // verrou de `entreprises` (`ARCHITECTURE.md` §776), la table ne rend rien
+  // verrou de `entreprises` (`ARCHITECTURE.md` §779), la table ne rend rien
   // sans lui. Le filtre SQL n'est qu'un premier tri ;
   // c'est `resteAEffacer`, la règle pure, qui décide pour chaque ligne.
   const seuil = new Date(maintenant.getTime() - JOURS_AVANT_EFFACEMENT * 24 * 60 * 60 * 1000);
@@ -449,7 +449,7 @@ export type RapportArchives = { archivesEffacees: number; archivesSansDate: numb
  * émise, un devis accepté sans date de réponse).
  */
 export async function effacerLesArchivesEchues(maintenant: Date = new Date()): Promise<RapportArchives> {
-  // Chaque compte sous son contexte (`lireChaqueEntreprise`, §776). Une
+  // Chaque compte sous son contexte (`lireChaqueEntreprise`, §779). Une
   // marque plus ancienne que la fermeture vient d'un compte rouvert puis
   // refermé : ses pièces neuves ont leurs dix ans à elles.
   const candidats = await lireChaqueEntreprise(async (tx, id) => {
@@ -560,7 +560,7 @@ export async function prevenirAvantLEffacement(maintenant: Date = new Date()): P
     }
     if (!parti) continue;
     // Sous son contexte, comme toute écriture d'une entreprise : sous le
-    // verrou de `entreprises` (`ARCHITECTURE.md` §776), une écriture sans lui
+    // verrou de `entreprises` (`ARCHITECTURE.md` §779), une écriture sans lui
     // ne touche rien, la date ne se poserait pas, et l'e-mail repartirait
     // chaque jour.
     await sousLEntreprise(c.id, async (tx) => {

@@ -45,7 +45,7 @@ export type ResultatIdentite =
 export async function majIdentiteAction(data: {
   nom?: string;
   formeJuridique?: string;
-  /** Migration 0266 : son métier, un nom du bandeau ; vide, rien de choisi. */
+  /** Migration 0270 : son métier, un nom du bandeau ; vide, rien de choisi. */
   metier?: string;
   adresse?: string;
   siret?: string;

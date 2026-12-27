@@ -1,5 +1,6 @@
-import { and, asc, desc, eq, inArray, isNotNull, isNull, or, sql } from "drizzle-orm";
+import { and, asc, desc, eq, getTableColumns, inArray, isNotNull, isNull, or, sql } from "drizzle-orm";
 import { withEntreprise } from "../db/with-entreprise";
+import type { DbOrTx } from "../db/client";
 import {
   chantiers,
   clients,
@@ -21,12 +22,17 @@ import { RANG_DE_LA_COCHE } from "./occupation-chantiers";
 import { patronDans } from "./membres-entreprise";
 import {
   appliquerLaMemoire,
+  ceQueDitLaFiche,
+  ceQueLaFicheDitDuChantier,
   contenuVide,
+  type ChantierSigne,
   memoireDepuis,
   memoireVide,
   type ContenuFiche,
   type MemoireDesFiches,
 } from "../../lib/fiche-securite";
+import { croquisDansLaFeuille } from "../../lib/croquis-securite";
+import type { CarteSignee } from "../../lib/carte-du-point";
 
 // LE DÉPÔT DE LA FICHE DE SÉCURITÉ — une par chantier, gardée deux ans.
 //
@@ -44,32 +50,50 @@ export type FicheEnregistree = {
   signataire: string | null;
   signeeLe: Date | null;
   transmiseLe: Date | null;
+  /** Ce qu'elle dit du chantier, arrêté à sa signature ; se lit par `ceQueDitLaFiche`, jamais seul. */
+  chantierSigne: ChantierSigne | null;
 };
 
+/**
+ * Le contenu tel qu'il est gardé : ce que les écritures reprennent. Un contenu
+ * enregistré par une version plus ancienne du formulaire n'a pas forcément tous
+ * les champs : les manquants prennent leur valeur vide, jamais une valeur
+ * devinée — c'est une fiche de sécurité.
+ */
 function lireContenu(brut: unknown): ContenuFiche {
-  // Un contenu enregistré par une version plus ancienne du formulaire n'a pas
-  // forcément tous les champs : les manquants prennent leur valeur vide, jamais
-  // une valeur devinée — c'est une fiche de sécurité.
   return { ...contenuVide(), ...(brut as Partial<ContenuFiche>) };
 }
 
-function versFiche(ligne: typeof fichesSecurite.$inferSelect): FicheEnregistree {
+// Ce qu'une fiche lit et rend, moins sa carte gardée : celle-ci ne se lit qu'à
+// l'impression (`carteGardeeDeLaFiche`), sinon chaque ouverture et chaque
+// enregistrement relirait une image d'une centaine de kilo-octets.
+const { carteSignee: LA_CARTE_GARDEE, ...COLONNES_DE_LA_FICHE } = getTableColumns(fichesSecurite);
+
+function versFiche(ligne: Omit<typeof fichesSecurite.$inferSelect, "carteSignee">): FicheEnregistree {
+  const contenu = lireContenu(ligne.contenu);
   return {
     id: ligne.id,
     chantierId: ligne.chantierId,
-    contenu: lireContenu(ligne.contenu),
+    // Le croquis montré et imprimé tient dans la feuille : un repère d'avant le
+    // 26 décembre 2026 resté hors d'elle se montre au bord au lieu d'être rogné
+    // (`croquisDansLaFeuille`). Montré seulement : une fiche signée garde en base
+    // le croquis signé, et les gestes qui la complètent reprennent celui-là
+    // (`lireContenu`) ; une fiche en cours le reçoit ramené à son prochain
+    // enregistrement (`croquisRecu`).
+    contenu: { ...contenu, croquis: croquisDansLaFeuille(contenu.croquis) },
     etapeVue: ligne.etapeVue,
     loiLue: ligne.loiLue,
     signaturePng: ligne.signaturePng,
     signataire: ligne.signataire,
     signeeLe: ligne.signeeLe,
     transmiseLe: ligne.transmiseLe,
+    chantierSigne: ligne.chantierSigne as ChantierSigne | null,
   };
 }
 
 export async function ficheDuChantier(ctx: Ctx, chantierId: string): Promise<FicheEnregistree | null> {
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
-    const [ligne] = await tx.select().from(fichesSecurite).where(eq(fichesSecurite.chantierId, chantierId)).limit(1);
+    const [ligne] = await tx.select(COLONNES_DE_LA_FICHE).from(fichesSecurite).where(eq(fichesSecurite.chantierId, chantierId)).limit(1);
     return ligne ? versFiche(ligne) : null;
   });
 }
@@ -93,87 +117,109 @@ export type ContexteDuChantier = {
   patron: { nom: string | null; prenom: string | null };
 };
 
-export async function contexteDuChantier(ctx: Ctx, chantierId: string): Promise<ContexteDuChantier | null> {
-  return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
-    const [c] = await tx
-      .select({
-        nom: chantiers.nom,
-        adresse: chantiers.adresseChantier,
-        latitude: chantiers.latitude,
-        longitude: chantiers.longitude,
-        adresseSituee: chantiers.adresseSituee,
-        datePlanifiee: chantiers.datePlanifiee,
-        clientNom: clients.nom,
-        clientTelephone: clients.telephone,
-      })
-      .from(chantiers)
-      .leftJoin(clients, eq(chantiers.clientId, clients.id))
-      .where(and(eq(chantiers.id, chantierId), isNull(chantiers.deletedAt)))
-      .limit(1);
-    if (!c) return null;
-    const [dernierDevis] = await tx
-      .select({ numero: devis.numeroCommercial, id: devis.id })
-      .from(devis)
-      .where(eq(devis.chantierId, chantierId))
-      .orderBy(desc(devis.numeroVersion))
-      .limit(1);
-    const lignes = dernierDevis
-      ? await tx
-          .select({ libelle: lignesDevis.libelle })
-          .from(lignesDevis)
-          .where(eq(lignesDevis.devisId, dernierDevis.id))
-          .orderBy(asc(lignesDevis.ordre))
-      : [];
-    // **Le patron coché y est aussi** (sa réponse du 7 décembre 2026, *« oui
-    // je veux y figurer »*) : sa coche n'a pas de salarié (`equipe_id` NULL,
-    // migration 0216), donc une jointure externe et le rang 0 en tête. Le
-    // nombre de travailleurs proposé sur une fiche neuve se compte sur cette
-    // liste : sans lui, trois hommes sur le chantier en annonçaient deux.
-    const siennes = await tx
-      .select({ nom: equipes.nom, rang: RANG_DE_LA_COCHE })
-      .from(equipesDuChantier)
-      .leftJoin(equipes, eq(equipesDuChantier.equipeId, equipes.id))
-      .where(eq(equipesDuChantier.chantierId, chantierId));
-    const [entreprise] = await tx
-      .select({
-        nom: entreprises.nom,
-        telephone: entreprises.telephone,
-        nombreSalaries: entreprises.nombreSalaries,
-        patronSurLesChantiers: entreprises.patronSurLesChantiers,
-        nomDuPatronAuPlanning: entreprises.nomDuPatronAuPlanning,
-      })
-      .from(entreprises)
-      .where(eq(entreprises.id, ctx.entrepriseId))
-      .limit(1);
-    const [patron] = await tx
-      .select({ nom: users.nom, prenom: users.prenom })
-      .from(users)
-      .where(eq(users.id, ctx.utilisateurId))
-      .limit(1);
-    const patronCoche = entreprise !== undefined && patronSeCoche(entreprise) && siennes.some((e) => e.rang === RANG_DU_PATRON);
-    const nomsDEquipes = [
-      ...(patronCoche
-        ? [nomDuPatronSurUnPapier(entreprise.nomDuPatronAuPlanning, (await patronDans(tx, ctx.entrepriseId))?.nom ?? null)]
-        : []),
-      ...new Set(siennes.filter((e) => e.rang !== RANG_DU_PATRON).map((e) => e.nom?.trim() || `Équipe ${e.rang}`)),
-    ];
-    return {
-      chantierNom: c.nom,
-      adresse: c.adresse,
-      // Des coordonnées posées sur une adresse corrigée depuis seraient pires que rien (schéma, `adresseSituee`).
-      position:
-        c.latitude !== null && c.longitude !== null && c.adresseSituee !== null && c.adresseSituee === c.adresse
-          ? { lat: Number(c.latitude), lon: Number(c.longitude) }
-          : null,
-      datePlanifiee: c.datePlanifiee,
-      numeroDevis: dernierDevis?.numero ?? null,
-      lignesDuDevis: lignes.map((l) => l.libelle).filter((l) => !ligneSansTexte(l)),
-      client: c.clientNom ? { nom: c.clientNom, telephone: c.clientTelephone } : null,
-      equipes: nomsDEquipes,
-      entreprise: { nom: entreprise?.nom ?? "", telephone: entreprise?.telephone ?? null },
-      patron: { nom: patron?.nom ?? null, prenom: patron?.prenom ?? null },
-    };
-  });
+/**
+ * `memeSupprime` : pour LIRE une fiche, jamais pour en remplir une. Sa règle,
+ * écrite sous chaque fiche de Paysage et au mode d'emploi : *« gardée deux ans
+ * après la signature, même si le chantier est supprimé »*. Le chantier supprimé
+ * n'est qu'une ligne marquée (`supprimerChantier`) : son nom, son adresse et son
+ * client restent, et le PDF les imprime. Sans ce choix, la fiche restait dans la
+ * liste et son PDF répondait 404 (26 décembre 2026). Signée, ce que la fiche
+ * imprime du chantier est arrêté (`ceQueDitLaFiche`) ; le PDF lit pourtant le
+ * chantier ici, pour une fiche pas encore signée et pour ce que l'arrêt
+ * n'imprime pas. L'ouvrir, la signer et la finaliser, eux, ne voient pas un
+ * chantier supprimé (`ouvrirLaFicheAction`,
+ * `signerLaFicheAction`, `finaliserLaFicheAction`) ; l'enregistrement au fil de
+ * la saisie et « Modifier » ne lisent pas le chantier : ils écrivent une fiche
+ * déjà ouverte.
+ */
+export async function contexteDuChantier(
+  ctx: Ctx,
+  chantierId: string,
+  { memeSupprime }: { memeSupprime: boolean } = { memeSupprime: false }
+): Promise<ContexteDuChantier | null> {
+  return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, (tx) => lireLeContexte(tx, ctx, chantierId, memeSupprime));
+}
+
+/** Le contexte lu dans une transaction déjà ouverte : la signature arrête ce qu'elle lit, dans la sienne. */
+async function lireLeContexte(tx: DbOrTx, ctx: Ctx, chantierId: string, memeSupprime: boolean): Promise<ContexteDuChantier | null> {
+  const [c] = await tx
+    .select({
+      nom: chantiers.nom,
+      adresse: chantiers.adresseChantier,
+      latitude: chantiers.latitude,
+      longitude: chantiers.longitude,
+      adresseSituee: chantiers.adresseSituee,
+      datePlanifiee: chantiers.datePlanifiee,
+      clientNom: clients.nom,
+      clientTelephone: clients.telephone,
+    })
+    .from(chantiers)
+    .leftJoin(clients, eq(chantiers.clientId, clients.id))
+    .where(memeSupprime ? eq(chantiers.id, chantierId) : and(eq(chantiers.id, chantierId), isNull(chantiers.deletedAt)))
+    .limit(1);
+  if (!c) return null;
+  const [dernierDevis] = await tx
+    .select({ numero: devis.numeroCommercial, id: devis.id })
+    .from(devis)
+    .where(eq(devis.chantierId, chantierId))
+    .orderBy(desc(devis.numeroVersion))
+    .limit(1);
+  const lignes = dernierDevis
+    ? await tx
+        .select({ libelle: lignesDevis.libelle })
+        .from(lignesDevis)
+        .where(eq(lignesDevis.devisId, dernierDevis.id))
+        .orderBy(asc(lignesDevis.ordre))
+    : [];
+  // **Le patron coché y est aussi** (sa réponse du 7 décembre 2026, *« oui
+  // je veux y figurer »*) : sa coche n'a pas de salarié (`equipe_id` NULL,
+  // migration 0216), donc une jointure externe et le rang 0 en tête. Le
+  // nombre de travailleurs proposé sur une fiche neuve se compte sur cette
+  // liste : sans lui, trois hommes sur le chantier en annonçaient deux.
+  const siennes = await tx
+    .select({ nom: equipes.nom, rang: RANG_DE_LA_COCHE })
+    .from(equipesDuChantier)
+    .leftJoin(equipes, eq(equipesDuChantier.equipeId, equipes.id))
+    .where(eq(equipesDuChantier.chantierId, chantierId));
+  const [entreprise] = await tx
+    .select({
+      nom: entreprises.nom,
+      telephone: entreprises.telephone,
+      nombreSalaries: entreprises.nombreSalaries,
+      patronSurLesChantiers: entreprises.patronSurLesChantiers,
+      nomDuPatronAuPlanning: entreprises.nomDuPatronAuPlanning,
+    })
+    .from(entreprises)
+    .where(eq(entreprises.id, ctx.entrepriseId))
+    .limit(1);
+  const [patron] = await tx
+    .select({ nom: users.nom, prenom: users.prenom })
+    .from(users)
+    .where(eq(users.id, ctx.utilisateurId))
+    .limit(1);
+  const patronCoche = entreprise !== undefined && patronSeCoche(entreprise) && siennes.some((e) => e.rang === RANG_DU_PATRON);
+  const nomsDEquipes = [
+    ...(patronCoche
+      ? [nomDuPatronSurUnPapier(entreprise.nomDuPatronAuPlanning, (await patronDans(tx, ctx.entrepriseId))?.nom ?? null)]
+      : []),
+    ...new Set(siennes.filter((e) => e.rang !== RANG_DU_PATRON).map((e) => e.nom?.trim() || `Équipe ${e.rang}`)),
+  ];
+  return {
+    chantierNom: c.nom,
+    adresse: c.adresse,
+    // Des coordonnées posées sur une adresse corrigée depuis seraient pires que rien (schéma, `adresseSituee`).
+    position:
+      c.latitude !== null && c.longitude !== null && c.adresseSituee !== null && c.adresseSituee === c.adresse
+        ? { lat: Number(c.latitude), lon: Number(c.longitude) }
+        : null,
+    datePlanifiee: c.datePlanifiee,
+    numeroDevis: dernierDevis?.numero ?? null,
+    lignesDuDevis: lignes.map((l) => l.libelle).filter((l) => !ligneSansTexte(l)),
+    client: c.clientNom ? { nom: c.clientNom, telephone: c.clientTelephone } : null,
+    equipes: nomsDEquipes,
+    entreprise: { nom: entreprise?.nom ?? "", telephone: entreprise?.telephone ?? null },
+    patron: { nom: patron?.nom ?? null, prenom: patron?.prenom ?? null },
+  };
 }
 
 export async function memoireDeLEntreprise(ctx: Ctx): Promise<MemoireDesFiches> {
@@ -204,10 +250,10 @@ export async function ouvrirLaFiche(ctx: Ctx, chantierId: string): Promise<Fiche
         contenu: appliquerLaMemoire(contenuVide(), memoire),
       })
       .onConflictDoNothing({ target: fichesSecurite.chantierId })
-      .returning();
+      .returning(COLONNES_DE_LA_FICHE);
     if (ligne) return versFiche(ligne);
     // Deux ouvertures au même instant : la seconde relit celle de la première.
-    const [deja] = await tx.select().from(fichesSecurite).where(eq(fichesSecurite.chantierId, chantierId)).limit(1);
+    const [deja] = await tx.select(COLONNES_DE_LA_FICHE).from(fichesSecurite).where(eq(fichesSecurite.chantierId, chantierId)).limit(1);
     return versFiche(deja);
   });
 }
@@ -249,7 +295,7 @@ export async function enregistrerLaFiche(
       // liste des photos, changeait sous une signature sans passer par
       // « Modifier ». C'est la porte que la campagne QA du 13 octobre a ouverte.
       .where(and(eq(fichesSecurite.chantierId, chantierId), isNull(fichesSecurite.signeeLe)))
-      .returning();
+      .returning(COLONNES_DE_LA_FICHE);
     if (!ligne) return null;
     await tx
       .insert(fichesSecuriteMemoire)
@@ -275,26 +321,79 @@ export async function signerLaFiche(
   quoi: { signaturePng: string; signataire: string }
 ): Promise<FicheEnregistree | null> {
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
+    // Arrêté avec elle, lu dans sa transaction : son PDF ne relira plus le
+    // chantier (sa règle du 26 décembre 2026). Un chantier supprimé ne se signe pas.
+    const chantier = await lireLeContexte(tx, ctx, chantierId, false);
+    if (!chantier) return null;
+    const maintenant = new Date();
     const [ligne] = await tx
       .update(fichesSecurite)
       .set({
         signaturePng: quoi.signaturePng,
         signataire: quoi.signataire.trim(),
         signeePar: ctx.utilisateurId,
-        signeeLe: new Date(),
+        signeeLe: maintenant,
         transmiseLe: null,
-        updatedAt: new Date(),
+        chantierSigne: { ...ceQueLaFicheDitDuChantier(chantier), arreteLe: maintenant.toISOString() } satisfies ChantierSigne,
+        updatedAt: maintenant,
       })
       // Une signature ne se pose pas par-dessus une autre : elle effacerait la
       // date d'envoi d'une fiche transmise. On la refait après « Modifier ».
       .where(and(eq(fichesSecurite.chantierId, chantierId), isNull(fichesSecurite.signeeLe)))
-      .returning();
+      .returning(COLONNES_DE_LA_FICHE);
     return ligne ? versFiche(ligne) : null;
   });
 }
 
 /**
+ * La carte gardée de la fiche, et la signature qu'elle accompagne. À part de
+ * `FicheEnregistree` : une image d'une centaine de kilo-octets qui partirait
+ * vers le téléphone à chaque ouverture, alors que seul le PDF l'imprime.
+ * Se lit par `arretDeLaSignature`, jamais seule.
+ */
+export async function carteGardeeDeLaFiche(ctx: Ctx, chantierId: string): Promise<{ signeeLe: Date | null; carte: CarteSignee | null } | null> {
+  return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
+    const [ligne] = await tx
+      .select({ signeeLe: fichesSecurite.signeeLe, carte: LA_CARTE_GARDEE })
+      .from(fichesSecurite)
+      .where(eq(fichesSecurite.chantierId, chantierId))
+      .limit(1);
+    return ligne ? { signeeLe: ligne.signeeLe, carte: ligne.carte as CarteSignee | null } : null;
+  });
+}
+
+/**
+ * Garder la carte d'une fiche signée, si rien n'a bougé depuis sa lecture : la
+ * même signature, la même carte gardée (aucune, ou une qui n'était pas la
+ * sienne). Deux impressions en même temps n'en gardent qu'une, la première ;
+ * `false` dit à la seconde de relire celle-là.
+ */
+export async function garderLaCarteDeLaFiche(
+  ctx: Ctx,
+  chantierId: string,
+  quoi: { signeeLe: Date; lue: CarteSignee | null; carte: CarteSignee }
+): Promise<boolean> {
+  return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
+    const gardees = await tx
+      .update(fichesSecurite)
+      .set({ carteSignee: quoi.carte })
+      .where(
+        and(
+          eq(fichesSecurite.chantierId, chantierId),
+          // À la milliseconde : la date lue a perdu les microsecondes que la base peut garder.
+          sql`date_trunc('milliseconds', ${fichesSecurite.signeeLe}) = ${quoi.signeeLe.toISOString()}::timestamptz`,
+          sql`${fichesSecurite.carteSignee} IS NOT DISTINCT FROM ${quoi.lue === null ? null : JSON.stringify(quoi.lue)}::jsonb`
+        )
+      )
+      .returning({ id: fichesSecurite.id });
+    return gardees.length === 1;
+  });
+}
+
+/**
  * Rouvrir une fiche signée pour la modifier : la signature part, on re-signe.
+ * Ce qu'elle disait du chantier part avec elle, sa carte aussi : rouverte, elle
+ * suit de nouveau le chantier du jour, et la signature suivante l'arrête de nouveau.
  *
  * `memeTransmise` vient de `peutRouvrirUneFicheTransmise`. Faux, la condition
  * est dans le `WHERE` et non dans un test fait avant : une fiche transmise entre
@@ -307,15 +406,15 @@ export async function rouvrirLaFiche(
 ): Promise<FicheEnregistree | null> {
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
     const cible = eq(fichesSecurite.chantierId, chantierId);
-    const [actuelle] = await tx.select().from(fichesSecurite).where(cible).limit(1);
+    const [actuelle] = await tx.select(COLONNES_DE_LA_FICHE).from(fichesSecurite).where(cible).limit(1);
     if (!actuelle) return null;
     // Les lectures de l'équipe portaient sur la fiche d'avant : une fiche modifiée se relit et se re-signe.
     const contenu = { ...lireContenu(actuelle.contenu), lectures: [], envois: [], prevention: null, finaliseeLe: null };
     const [ligne] = await tx
       .update(fichesSecurite)
-      .set({ contenu, signaturePng: null, signataire: null, signeePar: null, signeeLe: null, transmiseLe: null, updatedAt: new Date() })
+      .set({ contenu, signaturePng: null, signataire: null, signeePar: null, signeeLe: null, transmiseLe: null, chantierSigne: null, carteSignee: null, updatedAt: new Date() })
       .where(memeTransmise ? cible : and(cible, isNull(fichesSecurite.transmiseLe)))
-      .returning();
+      .returning(COLONNES_DE_LA_FICHE);
     return ligne ? versFiche(ligne) : null;
   });
 }
@@ -330,7 +429,7 @@ export async function marquerTransmise(ctx: Ctx, chantierId: string): Promise<Fi
       .update(fichesSecurite)
       .set({ transmiseLe: new Date(), updatedAt: new Date() })
       .where(and(eq(fichesSecurite.chantierId, chantierId), isNull(fichesSecurite.transmiseLe)))
-      .returning();
+      .returning(COLONNES_DE_LA_FICHE);
     return ligne ? versFiche(ligne) : null;
   });
 }
@@ -352,7 +451,7 @@ export async function completerLaFicheSignee(
 ): Promise<FicheEnregistree | null> {
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
     const [ligne] = await tx
-      .select()
+      .select(COLONNES_DE_LA_FICHE)
       .from(fichesSecurite)
       .where(and(eq(fichesSecurite.chantierId, chantierId), isNotNull(fichesSecurite.signeeLe)))
       .limit(1)
@@ -366,15 +465,22 @@ export async function completerLaFicheSignee(
       .update(fichesSecurite)
       .set({ contenu: apres, updatedAt: new Date() })
       .where(and(eq(fichesSecurite.id, ligne.id), isNotNull(fichesSecurite.signeeLe)))
-      .returning();
+      .returning(COLONNES_DE_LA_FICHE);
     return ecrite ? versFiche(ecrite) : null;
   });
 }
 
 export type FicheEnListe = {
   chantierId: string;
+  /** Le nom et le client qu'elle dit (`ceQueDitLaFiche`) : ceux de sa signature. */
   chantierNom: string;
   client: string;
+  /**
+   * Ceux du jour, quand ils ont changé depuis : sa recherche par nom (sa demande
+   * du 22 septembre 2026, *« il te sort toutes les fiches de ce client »*) la
+   * trouve aussi sous le nom que le client porte aujourd'hui.
+   */
+  nomsDuJour: string | null;
   signataire: string | null;
   signeeLe: Date;
   transmiseLe: Date | null;
@@ -396,6 +502,7 @@ export async function listerLesFichesSignees(ctx: Ctx): Promise<FicheEnListe[]> 
     const lignes = await tx
       .select({
         chantierId: fichesSecurite.chantierId,
+        chantierSigne: fichesSecurite.chantierSigne,
         chantierNom: chantiers.nom,
         client: clients.nom,
         signataire: fichesSecurite.signataire,
@@ -419,7 +526,17 @@ export async function listerLesFichesSignees(ctx: Ctx): Promise<FicheEnListe[]> 
       .orderBy(desc(fichesSecurite.signeeLe));
     return lignes
       .filter((l): l is typeof l & { signeeLe: Date } => l.signeeLe !== null)
-      .map((l) => ({ ...l, client: l.client?.trim() || "Sans client" }));
+      .map(({ chantierSigne, ...l }) => {
+        const duJour = { chantierNom: l.chantierNom, clientNom: l.client };
+        const dit = ceQueDitLaFiche({ signeeLe: l.signeeLe, chantierSigne: chantierSigne as ChantierSigne | null }, duJour);
+        const change = dit.chantierNom !== duJour.chantierNom || dit.clientNom !== duJour.clientNom;
+        return {
+          ...l,
+          chantierNom: dit.chantierNom,
+          client: dit.clientNom?.trim() || "Sans client",
+          nomsDuJour: change ? `${duJour.clientNom ?? ""} ${duJour.chantierNom}`.trim() : null,
+        };
+      });
   });
 }
 
@@ -444,7 +561,7 @@ export async function listerLesFichesSignees(ctx: Ctx): Promise<FicheEnListe[]> 
  */
 export async function attacherPhotoALaFiche(ctx: Ctx, chantierId: string, photoId: string): Promise<boolean> {
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
-    const [ligne] = await tx.select().from(fichesSecurite).where(eq(fichesSecurite.chantierId, chantierId)).limit(1);
+    const [ligne] = await tx.select(COLONNES_DE_LA_FICHE).from(fichesSecurite).where(eq(fichesSecurite.chantierId, chantierId)).limit(1);
     // Signée, la fiche ne gagne pas plus de photos qu'elle n'en perd.
     if (!ligne || ligne.signeeLe !== null) return false;
     const contenu = lireContenu(ligne.contenu);
@@ -475,7 +592,7 @@ export async function detacherPhotoDeLaFiche(
   photoId: string
 ): Promise<{ ok: true } | { ok: false; raison: string }> {
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
-    const [ligne] = await tx.select().from(fichesSecurite).where(eq(fichesSecurite.chantierId, chantierId)).limit(1);
+    const [ligne] = await tx.select(COLONNES_DE_LA_FICHE).from(fichesSecurite).where(eq(fichesSecurite.chantierId, chantierId)).limit(1);
     if (!ligne) return { ok: false, raison: "La fiche n’existe pas encore." };
     if (ligne.signeeLe !== null) return { ok: false, raison: "La fiche est signée : ses photos ne se retirent plus." };
     const contenu = lireContenu(ligne.contenu);

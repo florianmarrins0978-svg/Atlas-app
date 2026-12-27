@@ -58,7 +58,7 @@
 <body>
 <main>
 <h1 id="le-devis-accepté-qui-dit--arrosage-automatique--et-la-porte-de-lhivernage">Le devis accepté qui dit « arrosage automatique », et la porte de l'hivernage</h1>
-<p><em>26 décembre 2026. Lot de code sur <code>claude/laughing-gauss-tl77wv</code>, niveau 3 (migration 0260) : sa batterie et <code>main</code> attendent son « oui ». La porte plus visible est une planche, publiée à part (<code>docs/lot-planche-porte-de-l-hivernage.md</code>).</em></p>
+<p><em>26 décembre 2026. Lot de code sur <code>claude/laughing-gauss-tl77wv</code>, niveau 3 (migration 0269) : sa batterie et <code>main</code> attendent son « oui ». La porte plus visible est une planche, publiée à part (<code>docs/lot-planche-porte-de-l-hivernage.md</code>).</em></p>
 <h2 id="le-verdict">Le verdict</h2>
 <div class="tablewrap"><table><thead><tr>
 <th>Ce qu'il a demandé</th>
@@ -83,7 +83,7 @@
 <tr>
 <td>des tests qui le vérifient</td>
 <td><strong>faits</strong>, de sa porte d'entrée : le client signe sur son lien, puis sa fiche, ses coordonnées et Vos clients sont lus à l'écran</td>
-<td><code>scripts/test-hivernage-devis-accepte-e2e.ts</code> (9 cas), <code>scripts/test-hivernage-db.ts</code> (16), <code>scripts/test-hivernage.ts</code>, <code>scripts/test-migration-0260-base-habitee.ts</code> (6)</td>
+<td><code>scripts/test-hivernage-devis-accepte-e2e.ts</code> (9 cas), <code>scripts/test-hivernage-db.ts</code> (16), <code>scripts/test-hivernage.ts</code>, <code>scripts/test-migration-0269-base-habitee.ts</code> (6)</td>
 </tr>
 <tr>
 <td>pas de rustine, pas de doublon, la racine</td>
@@ -122,7 +122,7 @@
 <ul>
 <li><strong>Rien ne se recopie sur le client à l'acceptation.</strong> L'acceptation s'écrit par quatre chemins (le lien et ses branches, le papier) et se défait (<code>defaireLAcceptation</code>) ; une copie aurait demandé un crochet par chemin, un retrait à la défaite, et n'aurait rien dit des devis déjà acceptés. Le devis accepté EST la mémoire.</li>
 <li><strong>« Turbines », « électrovannes » ne sont pas lus.</strong> Ce serait deviner : un devis qui pose un réseau sans écrire « arrosage automatique » garde la question, comme avant.</li>
-<li><strong>Ses réponses d'avant reçoivent un plafond</strong> (le jour où 0260 passe), jamais un jour supposé : vrai comme borne, puisque son espace l'applique avant de servir le code qui date.</li>
+<li><strong>Ses réponses d'avant reçoivent un plafond</strong> (le jour où 0269 passe), jamais un jour supposé : vrai comme borne, puisque son espace l'applique avant de servir le code qui date.</li>
 <li><strong>Vos clients ne lit que les devis acceptés</strong> (<code>PIECES_QUI_REPONDENT</code>) : la première version lisait pour elle toutes les lignes de factures, ses contrats et ses hivernages posés, sept allers vers la base sur l'écran dont il a dit la lenteur le 24 décembre. Un aller de plus, à la place.</li>
 <li><strong>La porte n'est pas codée</strong> : elle se dessine d'abord (<code>CLAUDE.md</code> §3 bis).</li>
 </ul>
@@ -206,10 +206,10 @@
 <td><code>npx tsx scripts/test-hivernage-db.ts</code> : 16 sur 16, sous <code>atlas_app</code> ; la mutation du <code>"acceptee"</code> faisait rougir 5 cas sur 7 de la suite navigateur</td>
 </tr>
 <tr>
-<td>la migration 0260 (la colonne, et le plafond de ses réponses d'avant)</td>
+<td>la migration 0269 (la colonne, et le plafond de ses réponses d'avant)</td>
 <td><code>grep -rn "FORCE ROW LEVEL SECURITY" drizzle/</code> : <code>clients</code> l'a, d'où la boucle par entreprise</td>
 <td><code>git grep -n "arrosageReponduLe" -- src</code> : 5 lignes, le schéma, la règle (<code>src/lib/hivernage.ts</code>), sa lecture et son écriture (<code>hivernage.ts</code>)</td>
-<td><code>npx tsx scripts/test-migration-0260-base-habitee.ts</code> : 6 sur 6, rouge sur le fichier d'avant (« M. Faucher : null »)</td>
+<td><code>npx tsx scripts/test-migration-0269-base-habitee.ts</code> : 6 sur 6, rouge sur le fichier d'avant (« M. Faucher : null »)</td>
 </tr>
 <tr>
 <td>les coordonnées n'envoient qu'une case touchée</td>
@@ -253,8 +253,8 @@
 </tr>
 <tr>
 <td><code>sed -n 142,145p scripts/test-hivernage.ts</code></td>
-<td>2. un « Non » d'avant 0260, sans jour, cache à jamais un devis accepté plus tard</td>
-<td><strong>vraie</strong> : 0260 donne aux réponses d'avant le jour où elle passe, un plafond vrai (<code>drizzle/0260_arrosage_repondu_le.sql</code>) ; <code>test-migration-0260-base-habitee.ts</code>, rouge sur l'ancien fichier</td>
+<td>2. un « Non » d'avant 0269, sans jour, cache à jamais un devis accepté plus tard</td>
+<td><strong>vraie</strong> : 0269 donne aux réponses d'avant le jour où elle passe, un plafond vrai (<code>drizzle/0269_arrosage_repondu_le.sql</code>) ; <code>test-migration-0269-base-habitee.ts</code>, rouge sur l'ancien fichier</td>
 </tr>
 <tr>
 <td><code>grep -n 'titre: text("titre")' src/server/db/schema.ts</code></td>
@@ -279,7 +279,7 @@
 <tr>
 <td><code>git grep -n 'parleDArrosage' -- '*.md'</code></td>
 <td>7. <code>ARCHITECTURE.md</code> §561 cite une fonction retirée et deux règles changées ; pas de paragraphe neuf</td>
-<td><strong>vraie</strong> : §561 annoté, §771 écrit (§773 après deux fusions de <code>main</code>, qui a pris le §771 puis le §772) ; <code>git grep -n 'parleDArrosage' -- ARCHITECTURE.md</code> ne rend plus rien</td>
+<td><strong>vraie</strong> : §561 annoté, §771 écrit (§776 après trois fusions de <code>main</code>, qui a pris le §771, le §772, puis les §773 à §775) ; <code>git grep -n 'parleDArrosage' -- ARCHITECTURE.md</code> ne rend plus rien</td>
 </tr>
 <tr>
 <td><code>git status --porcelain</code></td>

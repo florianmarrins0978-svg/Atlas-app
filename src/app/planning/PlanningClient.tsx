@@ -6,7 +6,7 @@ import Link from "next/link";
 import { enCapitale } from "@/lib/capitale";
 import { getPlanificationEtat, trierParDatePlanifiee } from "@/lib/chantier-etat";
 import { useRouter } from "next/navigation";
-import { lienDeRelecture } from "@/lib/retour-au-planning";
+import { lienDeRelecture, type RelanceDemandee } from "@/lib/retour-au-planning";
 import { estAuCalendrier } from "@/lib/onglet-chantier";
 import { duJourAuJour, jourIso } from "@/lib/jour";
 import { retourDuJourAttendu } from "@/lib/retour-intervention";
@@ -95,6 +95,7 @@ import PastilleEcole from "@/components/atlas/PastilleEcole";
 import { rangsALEcole, type Apprenti } from "@/lib/jours-d-ecole";
 import { feriesNouveaux, nomDuFerie, phraseDesFeries } from "@/lib/jours-feries";
 import type { NatureAbsence } from "@/lib/nature-absence";
+import type { TravauxAffiches } from "@/lib/taches-du-devis";
 
 /**
  * LE PLANNING — le mois, la journée qui s'ouvre dessous, la semaine en bas.
@@ -238,9 +239,10 @@ export default function PlanningClient({
   chantierDemande?: string | null;
   /**
    * Le retour de la relecture d'un devis expiré (`lienRetourDeRelecture`) : ce
-   * jour s'ouvre, à la question de la signature de ce chantier.
+   * jour s'ouvre, à la question de la signature de ce chantier, avec les
+   * travaux écrits avant de relire.
    */
-  relanceDemandee?: { chantierId: string; jour: string } | null;
+  relanceDemandee?: RelanceDemandee | null;
   /**
    * « Retour à envoyer » sous le chantier du jour, sa planche du 26 septembre
    * 2026 (réponse A). `demande` est déjà tranché au serveur : le réglage
@@ -796,7 +798,13 @@ export default function PlanningClient({
   type Ouvert = OuvertDansLaCarte;
   const [ouvert, setOuvert] = useState<Ouvert | null>(() =>
     relanceDemandee
-      ? { quoi: "ajout-relance", cle: "jour", chantierId: relanceDemandee.chantierId, etape: "signe" }
+      ? {
+          quoi: "ajout-relance",
+          cle: "jour",
+          chantierId: relanceDemandee.chantierId,
+          etape: "signe",
+          travaux: relanceDemandee.travaux,
+        }
       : null
   );
   const router = useRouter();
@@ -921,6 +929,15 @@ export default function PlanningClient({
 
   /** Ce que porte la feuille de chaque chantier — chargé une fois, jamais deux. */
   const [taches, setTaches] = useState<Record<string, FeuilleEtRetour>>({});
+  /**
+   * **Les travaux écrits à la main remontent dans le cache de la feuille**, où
+   * qu'ils s'écrivent (sur la fiche, ou dans « Ajouter » en posant) : sans cela,
+   * la refermer puis la rouvrir montrerait la liste d'avant l'ajout, chargée
+   * « une fois, jamais deux ».
+   */
+  function remonterLesTravaux(chantierId: string, liste: TravauxAffiches) {
+    setTaches((t) => (t[chantierId] ? { ...t, [chantierId]: { ...t[chantierId], ...liste } } : t));
+  }
 
   useEffect(() => {
     if (!feuille) return;
@@ -1349,10 +1366,11 @@ export default function PlanningClient({
     chantierId: string,
     jour: JourIso,
     moities: Demi[],
+    travaux: readonly string[],
     rejouer: (decision: DecisionDAccord) => void,
     decision?: DecisionDAccord
   ): Promise<string | null | typeof ARRETE_PAR_LE_DELAI> {
-    const r = await poserLesMoitiesAction(chantierId, jour, moities, decision).catch((e) => {
+    const r = await poserLesMoitiesAction(chantierId, jour, moities, travaux, decision).catch((e) => {
       console.error("Pose partie dans le vide", e);
       return null;
     });
@@ -1365,6 +1383,7 @@ export default function PlanningClient({
     }
     prevenirDuFerie(chantierId, r.etat);
     setChantiers((liste) => liste.map((c) => (c.id === chantierId ? { ...c, ...r.etat, accord: r.accord } : c)));
+    if (r.travaux) remonterLesTravaux(chantierId, r.travaux);
     const refusDeLAdresse = ouvrirLaDemande(r.demande);
     if (refusDeLAdresse) setRefus(refusDeLAdresse);
     return null;
@@ -1379,14 +1398,15 @@ export default function PlanningClient({
     chantierId: string,
     jour: JourIso,
     moities: Demi[],
+    travaux: readonly string[],
     decision?: DecisionDAccord
   ): Promise<string | null> {
     const rejouer = (d: DecisionDAccord) =>
       enTransition(async () => {
-        const refusApres = await poserLesMoities(chantierId, jour, moities, d);
+        const refusApres = await poserLesMoities(chantierId, jour, moities, travaux, d);
         if (refusApres) setRefus(refusApres);
       });
-    const issue = await poserDesMoities(chantierId, jour, moities, rejouer, decision);
+    const issue = await poserDesMoities(chantierId, jour, moities, travaux, rejouer, decision);
     if (issue === ARRETE_PAR_LE_DELAI) {
       setOuvert(null);
       return null;
@@ -1409,7 +1429,7 @@ export default function PlanningClient({
     setMorceauEnMain(null);
     setRefus(null);
     enTransition(async () => {
-      const issue = await poserDesMoities(chantierId, jour, [demi], (d) => reposer(chantierId, jour, demi, d), decision);
+      const issue = await poserDesMoities(chantierId, jour, [demi], [], (d) => reposer(chantierId, jour, demi, d), decision);
       if (typeof issue === "string") setRefus(issue);
     });
   }
@@ -1486,20 +1506,33 @@ export default function PlanningClient({
    * On repeint avec ce que la base rend (`poserDesMoities`), et un refus se
    * dit au lieu de se taire.
    */
-  function poser(chantier: ChantierPlanning, jour: JourIso, cle: string, decision?: DecisionDAccord): IssueDeLaPose {
+  function poser(
+    chantier: ChantierPlanning,
+    jour: JourIso,
+    cle: string,
+    travaux: readonly string[],
+    decision?: DecisionDAccord
+  ): IssueDeLaPose {
     const moities = moitiesDOfficeDe(
       chantier,
       jour,
       moitiesSansPlace((d) => occupationDe(jour, d))
     );
     if (moities.length === 0) {
-      setOuvert({ quoi: "ajout-client", cle, retenu: chantier.id });
+      setOuvert({ quoi: "ajout-client", cle, retenu: chantier.id, travaux });
       return "a-choisir";
     }
     setOuvert(null);
     setRefus(null);
     enTransition(async () => {
-      const issue = await poserDesMoities(chantier.id, jour, moities, (d) => poser(chantier, jour, cle, d), decision);
+      const issue = await poserDesMoities(
+        chantier.id,
+        jour,
+        moities,
+        travaux,
+        (d) => poser(chantier, jour, cle, travaux, d),
+        decision
+      );
       if (issue === ARRETE_PAR_LE_DELAI) return;
       if (issue) {
         setRefus(issue);
@@ -1521,14 +1554,16 @@ export default function PlanningClient({
   async function poserALaPlace(
     chantierId: string,
     jour: JourIso,
-    signature: { maniere: "lien" } | { maniere: "papier"; demarrageAnticipe: boolean }
+    signature: { maniere: "lien" } | { maniere: "papier"; demarrageAnticipe: boolean },
+    travaux: readonly string[]
   ): Promise<string | null> {
     try {
-      const r = await poserALaPlaceAction(chantierId, jour, signature);
+      const r = await poserALaPlaceAction(chantierId, jour, signature, travaux);
       if (!r.succes) {
         console.error("Pose à sa place refusée", { chantierId, jour, erreur: r.erreur });
         return r.erreur;
       }
+      if (r.travaux) remonterLesTravaux(chantierId, r.travaux);
       prevenirDuFerie(chantierId, r.etat);
       setChantiers((liste) =>
         liste.map((c) =>
@@ -1557,14 +1592,16 @@ export default function PlanningClient({
   async function relancerLeDevisExpire(
     chantierId: string,
     jour: JourIso,
-    signature: { maniere: "lien" } | { maniere: "papier"; demarrageAnticipe: boolean }
+    signature: { maniere: "lien" } | { maniere: "papier"; demarrageAnticipe: boolean },
+    travaux: readonly string[]
   ): Promise<string | null> {
     try {
-      const r = await relancerLeDevisExpireAction(chantierId, jour, signature);
+      const r = await relancerLeDevisExpireAction(chantierId, jour, signature, travaux);
       if (!r.succes) {
         console.error("Relance du devis expiré refusée", { chantierId, jour, erreur: r.erreur });
         return r.erreur;
       }
+      if (r.travaux) remonterLesTravaux(chantierId, r.travaux);
       if (signature.maniere === "lien") {
         router.push(`/chantiers/${chantierId}/export`);
         return null;
@@ -1593,12 +1630,16 @@ export default function PlanningClient({
     }
   }
 
-  /** Rouvre son devis aux prix du jour, puis la page du devis ; « Continuer » ramène ici. */
-  async function relireLeDevisExpire(chantierId: string, jour: JourIso): Promise<string | null> {
+  /** Rouvre son devis aux prix du jour, puis la page du devis ; « Continuer » ramène ici, ses travaux avec. */
+  async function relireLeDevisExpire(
+    chantierId: string,
+    jour: JourIso,
+    travaux: readonly string[]
+  ): Promise<string | null> {
     try {
       const r = await relireLeDevisExpireAction(chantierId);
       if (!r.succes) return r.erreur;
-      router.push(lienDeRelecture(chantierId, jour));
+      router.push(lienDeRelecture(chantierId, jour, travaux));
       return null;
     } catch (e) {
       console.error("Relecture du devis expiré partie dans le vide", e);
@@ -1726,11 +1767,7 @@ export default function PlanningClient({
     poserLesMoities,
     refus,
     taches,
-    // **Les travaux écrits à la main remontent dans le cache de la feuille** :
-    // sans cela, la refermer puis la rouvrir montrerait la liste d'avant
-    // l'ajout, chargée « une fois, jamais deux ».
-    travauxChanges: (chantierId: string, liste: string[]) =>
-      setTaches((t) => (t[chantierId] ? { ...t, [chantierId]: { ...t[chantierId], taches: liste } } : t)),
+    travauxChanges: remonterLesTravaux,
     retourAEnvoyer,
     ouvrirLAttente: (c: ChantierPlanning) => {
       setRefusAttente(null);
@@ -2295,7 +2332,7 @@ export default function PlanningClient({
           attenteClient={attenteClient}
           devisExpires={devisExpires}
           jourTouche={jourTouche}
-          poser={(c, jour) => poser(c, jour, "jour")}
+          poser={(c, jour) => poser(c, jour, "jour", [])}
           poseADefaire={poseADefaire}
           defairePose={(id) => {
             setDernierPose(null);

@@ -79,7 +79,7 @@ async function main() {
   process.env.AUTH_TEST_SESSION_ID = SESSION;
 
   const ibanDeDepart = "FR7630001007941234567890185";
-  // Sa ligne d'`entreprises` s'écrit et se relit sous son contexte (son verrou, §776).
+  // Sa ligne d'`entreprises` s'écrit et se relit sous son contexte (son verrou, §779).
   const ibanPose = await sousSonContexte(pool, entreprise.id, (c) =>
     c.query(`UPDATE entreprises SET iban = $1 WHERE id = $2`, [ibanDeDepart, entreprise.id])
   );

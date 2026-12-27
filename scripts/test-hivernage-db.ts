@@ -99,7 +99,7 @@ async function devisAccepte(ctx: Ctx, clientId: string, libelle: string, maniere
     const r = await enregistrerReponse(envoi.jeton, { decision: "accepte", signature: SIGNATURE_ESSAI, dateRetenue: PROPOSEE }, MARDI);
     assert.equal(r.succes, true, `l'accord du client a été refusé : ${JSON.stringify(r)}`);
   } else if (maniere === "papier") {
-    const r = await poserALaPlaceDuClient(ctx, c.id, PROPOSEE, { maniere: "papier", demarrageAnticipe: false }, MARDI);
+    const r = await poserALaPlaceDuClient(ctx, c.id, PROPOSEE, { maniere: "papier", demarrageAnticipe: false }, [], MARDI);
     assert.equal(r.succes, true, `l'accord papier a été refusé : ${JSON.stringify(r)}`);
   }
   return c;

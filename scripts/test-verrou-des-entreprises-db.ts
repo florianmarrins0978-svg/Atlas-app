@@ -5,7 +5,7 @@
  *
  * `entreprises` est la seule table d'artisan sans RLS
  * (`docs/audit-2026-10-etape-2.md`). Le verrou se pose en deux temps
- * (`drizzle/0267_verrou_des_entreprises.sql`, `ARCHITECTURE.md` §776) : ici, le
+ * (`drizzle/0271_verrou_des_entreprises.sql`, `ARCHITECTURE.md` §779) : ici, le
  * code qui marche que la RLS soit allumée ou non ; plus tard, ses politiques et
  * la RLS allumée.
  * Ce que cette suite exige dans LES DEUX états, par les portes de l'appli :

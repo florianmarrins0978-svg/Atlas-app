@@ -2,6 +2,7 @@ import type { JourIso } from "@/lib/disponibilites";
 import type { AbsenceEquipe } from "@/lib/absences-equipe";
 import type { Demi } from "@/lib/planning-jour";
 import type { FeuilleDuChantier } from "@/server/repositories/devis";
+import type { TravauxAffiches } from "@/lib/taches-du-devis";
 import type { MomentDArrivee } from "@/lib/creneaux-chantier";
 import type { EquipesDuChantier } from "@/lib/equipes-par-jour";
 import type { AccordAuPlanning } from "@/lib/accord-avant-le-delai";
@@ -135,13 +136,16 @@ export type OuvertDansLaCarte =
   // **`retenu` : un chantier que le tiroir n'a pas su poser seul** — sa durée
   // n'est pas connue, donc aucune moitié ne se coche d'office (8 décembre
   // 2026). « Un client » s'ouvre sur lui, et ce sont les cases qui la disent.
-  | { quoi: "ajout-client"; cle: string; retenu?: string }
+  // **`travaux` : ceux écrits avant d'arriver sur cette feuille** (sa règle du
+  // 26 décembre 2026, un travail ajouté finit sur sa fiche) : la feuille d'un
+  // chantier sans durée, ou le retour de « Relire le devis », les reprend.
+  | { quoi: "ajout-client"; cle: string; retenu?: string; travaux: readonly string[] }
   // **Le client qui n'arrive pas à choisir ses dates** — son choix B du
   // 7 octobre 2026 : on le pose, puis l'on dit comment il signe.
-  | { quoi: "ajout-signature"; cle: string; chantierId: string }
+  | { quoi: "ajout-signature"; cle: string; chantierId: string; travaux: readonly string[] }
   // **Un devis expiré qui revient** — sa demande du 7 octobre 2026 : le choix
   // (relire, renvoyer, poser), puis comment il signe.
-  | { quoi: "ajout-relance"; cle: string; chantierId: string; etape: "choix" | "signe" }
+  | { quoi: "ajout-relance"; cle: string; chantierId: string; etape: "choix" | "signe"; travaux: readonly string[] }
   // **La banque, une livraison, une formation** — sa réponse du 10 septembre
   // 2026 à la question que sa propre correction avait ouverte.
   | { quoi: "ajout-temps"; cle: string };
@@ -201,29 +205,38 @@ export type GestesCarte = {
    * choisir ses dates.
    */
   attenteClient: ChantierPlanning[];
+  /** Avec les travaux écrits sur sa feuille (26 décembre 2026) : sur sa fiche, jamais sur le devis. */
   poserALaPlace: (
     chantierId: string,
     jour: JourIso,
-    signature: { maniere: "lien" } | { maniere: "papier"; demarrageAnticipe: boolean }
+    signature: { maniere: "lien" } | { maniere: "papier"; demarrageAnticipe: boolean },
+    travaux: readonly string[]
   ) => Promise<string | null>;
   /** Les devis expirés sans réponse — leur porte « Devis expiré » (7 octobre 2026). */
   devisExpires: ChantierPlanning[];
   relancerLeDevisExpire: (
     chantierId: string,
     jour: JourIso,
-    signature: { maniere: "lien" } | { maniere: "papier"; demarrageAnticipe: boolean }
+    signature: { maniere: "lien" } | { maniere: "papier"; demarrageAnticipe: boolean },
+    travaux: readonly string[]
   ) => Promise<string | null>;
-  relireLeDevisExpire: (chantierId: string, jour: JourIso) => Promise<string | null>;
+  relireLeDevisExpire: (chantierId: string, jour: JourIso, travaux: readonly string[]) => Promise<string | null>;
   /** Les demi-journées rendues qui attendent une place — voir le tiroir du bas. */
   morceaux: { chantier: ChantierPlanning; combien: number }[];
   /** Le chantier dont une demi-journée attend une place, s'il en tient une. */
   morceauEnMain: string | null;
   /**
    * POSER LES MOITIÉS COCHÉES d'un chantier qui attend, sur ce jour — sa
-   * version du 8 décembre 2026. Rend le refus en mots, ou `null` : le geste
-   * reste ouvert tant qu'il n'est pas parti.
+   * version du 8 décembre 2026 —, avec les travaux écrits dans « Ajouter »
+   * (26 décembre 2026). Rend le refus en mots, ou `null` : le geste reste
+   * ouvert tant qu'il n'est pas parti.
    */
-  poserLesMoities: (chantierId: string, jour: JourIso, moities: Demi[]) => Promise<string | null>;
+  poserLesMoities: (
+    chantierId: string,
+    jour: JourIso,
+    moities: Demi[],
+    travaux: readonly string[]
+  ) => Promise<string | null>;
   /**
    * CE QUI N'A PAS PU PARTIR — écrit en tête de la journée, ou rien.
    *
@@ -261,12 +274,13 @@ export type GestesCarte = {
   /**
    * Poser d'un seul geste un chantier qui attend : ses moitiés de CE jour,
    * cochées d'office par sa durée (`moitiesDOffice`). Sans durée connue, rien
-   * ne se pose : la carte `cle` s'ouvre sur lui, et l'issue le dit à qui a
-   * appuyé.
+   * ne se pose : la carte `cle` s'ouvre sur lui, ses `travaux` déjà écrits, et
+   * l'issue le dit à qui a appuyé. Le tiroir n'en écrit aucun ; la feuille
+   * d'un devis expiré, ceux de son bloc (26 décembre 2026).
    */
-  poser: (chantier: ChantierPlanning, jour: JourIso, cle: string) => IssueDeLaPose;
+  poser: (chantier: ChantierPlanning, jour: JourIso, cle: string, travaux: readonly string[]) => IssueDeLaPose;
   taches: Record<string, FeuilleEtRetour>;
-  travauxChanges: (chantierId: string, liste: string[]) => void;
+  travauxChanges: (chantierId: string, liste: TravauxAffiches) => void;
 };
 
 /**

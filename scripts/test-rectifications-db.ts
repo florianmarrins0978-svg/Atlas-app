@@ -49,7 +49,7 @@ async function test(nom: string, fn: () => Promise<void>) {
 }
 
 /** Sous le rôle propriétaire : ce qu'un code d'avant a laissé en base, et que l'application ne sait pas écrire. */
-// `entreprises` aussi, sous son verrou (`ARCHITECTURE.md` §776) : un de ses états d'avant s'y écrit.
+// `entreprises` aussi, sous son verrou (`ARCHITECTURE.md` §779) : un de ses états d'avant s'y écrit.
 const TABLES_COMME_AVANT = ["dossiers_comptables", "achats_tva", "entreprises"];
 
 async function commeAvant(requete: string, valeurs: unknown[]) {

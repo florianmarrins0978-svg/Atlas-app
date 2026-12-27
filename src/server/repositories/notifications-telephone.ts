@@ -306,7 +306,7 @@ export async function tourneeDesNotifications(maintenant: Date = new Date()): Pr
   // Les seules entreprises qui ont choisi au moins un type que la tournée
   // pousse : par défaut, aucune (seules les réponses sonnent, et elles partent
   // à l'instant). Chacune se lit sous son contexte : sous le verrou de
-  // `entreprises` (`ARCHITECTURE.md` §776), la table ne rend rien sans lui.
+  // `entreprises` (`ARCHITECTURE.md` §779), la table ne rend rien sans lui.
   const sonnentEnTournee = TYPES_TELEPHONE.filter((t) => t !== "reponse-devis");
   const comptes = await lireChaqueEntreprise(async (tx, id) => {
     const [c] = await tx

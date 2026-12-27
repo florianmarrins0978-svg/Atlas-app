@@ -98,8 +98,8 @@ export async function autoriseLectureDuFichier(ctx: Ctx, storageKey: string): Pr
     // La route rendait alors `true` et servait les octets.
     //
     // **Le filtre explicite reste, en second rempart.** Le verrou de
-    // `entreprises` (`ARCHITECTURE.md` §776, en deux temps depuis la migration
-    // 0267) la met sous FORCE RLS comme `photos` et `notes_vocales` : la ligne
+    // `entreprises` (`ARCHITECTURE.md` §779, en deux temps depuis la migration
+    // 0271) la met sous FORCE RLS comme `photos` et `notes_vocales` : la ligne
     // de B ne se lira plus sous le contexte de A. Le filtre garde la règle des
     // deux autres natures, que la route ne dépende pas de la seule RLS.
     // ═══════════════════════════════════════════════════════════════════════

@@ -33,7 +33,7 @@
  * l'alphabet. Les noms sont au masculin, comme il a écrit les siens.
  *
  * **Le nom part en base tel qu'il s'écrit ici** (`entreprises.metier`,
- * migration 0266), comme le sigle de la forme juridique : un nom changé ici
+ * migration 0270), comme le sigle de la forme juridique : un nom changé ici
  * laisserait les comptes qui l'ont choisi sur l'ancien, qui ne serait plus
  * celui d'un métier du jardin. On n'en renomme donc aucun sans migrer.
  */

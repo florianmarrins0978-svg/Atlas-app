@@ -60,7 +60,7 @@ export type FaitsDArrosage = {
   arrosageAutomatique: boolean | null;
   /**
    * Le jour de sa réponse sur l'arrosage, pour la peser contre une pièce ; pour
-   * une réponse donnée avant la migration 0260, le jour où elle est passée, un
+   * une réponse donnée avant la migration 0269, le jour où elle est passée, un
    * plafond vrai. `null` : jour inconnu, et sa réponse garde alors le dernier
    * mot sur toute pièce.
    */

@@ -211,7 +211,7 @@
 <th>Ce qui y a été joué (la suite, ou « pas vérifié »)</th>
 </tr></thead><tbody>
 <tr>
-<td><code>entreprises.metier</code>, migration 0266 (texte, nullable, sans défaut)</td>
+<td><code>entreprises.metier</code>, migration 0270 (texte, nullable, sans défaut)</td>
 <td><code>grep -rn "FORCE ROW LEVEL SECURITY" drizzle/ | grep entreprises</code> : aucune ; la migration n'écrit aucune ligne (<code>ADD COLUMN IF NOT EXISTS</code>)</td>
 <td><code>grep -rn "entreprises\.metier|metier:" src/server</code> : le schéma, les deux dépôts ; l'export lit la ligne entière (<code>exporterEntreprise</code>)</td>
 <td><code>DATABASE_URL="$DATABASE_ADMIN_URL" npm run db:migrate</code> puis <code>information_schema.columns</code> : nullable, sans défaut ; <code>npx tsx scripts/test-metier-db.ts</code> (l'export porte « Maçon »)</td>
@@ -388,7 +388,7 @@
 <td>verte (8 sur 8), puis rouge (6 cas) : intermittente. Sur le commit de <code>main</code> d'où part la branche (<code>67822c5b2</code>), trois essais verts ; ni le test ni l'écran ne diffèrent entre les deux (<code>git diff 67822c5b2 -- scripts/test-dossiers-arrosage-e2e.ts src/app/paysage/dossiers-arrosage src/app/loading.tsx</code> : 0 ligne). La sonde a trouvé la cause dans le test (plus haut) ; corrigée, verte 5 fois sur 5</td>
 </tr>
 </tbody></table></div>
-<p>La batterie (<code>npm run verifier:avant-livraison</code>, niveau 3 : les migrations 0260 et 0266) n'est pas jouée : elle attend son « oui », une seule fois pour les trois lots de la branche.</p>
+<p>La batterie (<code>npm run verifier:avant-livraison</code>, niveau 3 : les migrations 0269 et 0270) n'est pas jouée : elle attend son « oui », une seule fois pour les trois lots de la branche.</p>
 <h2 id="la-mesure">La mesure</h2>
 <ul>
 <li>trouvé par la revue : 11</li>

@@ -247,7 +247,7 @@
 <tr>
 <td>numéros de migration</td>
 <td><code>git ls-tree --name-only origin/main drizzle/</code> et les 30 branches les plus récentes</td>
-<td>0259 en tête de <code>main</code> ; 0261 sur <code>claude/sweet-lovelace-9xujbo</code> ; 0260 n'est qu'ici</td>
+<td>0259 en tête de <code>main</code> ; 0261 sur <code>claude/sweet-lovelace-9xujbo</code> ; 0269 n'est qu'ici</td>
 </tr>
 </tbody></table></div>
 <h2 id="ce-que-chaque-modification-peut-casser-ailleurs">Ce que chaque modification peut casser ailleurs</h2>
@@ -303,7 +303,7 @@
 <td>la fusion de <code>main</code></td>
 <td><code>git diff --name-only 6e03a5236 541c5c743 -- &lt;les 14 fichiers du lot&gt;</code> : la fusion n'en a changé qu'un, <code>ARCHITECTURE.md</code> (la renumérotation)</td>
 <td><code>npx tsc --noEmit</code></td>
-<td><code>npx tsc --noEmit</code> à 0, les gardes et les 28 suites rejouées après la fusion ; <code>npm run niveau</code> : niveau 3 (la migration 0260 du lot du devis accepté), 32 fichiers depuis <code>main</code> pour les deux lots</td>
+<td><code>npx tsc --noEmit</code> à 0, les gardes et les 28 suites rejouées après la fusion ; <code>npm run niveau</code> : niveau 3 (la migration 0269 du lot du devis accepté), 32 fichiers depuis <code>main</code> pour les deux lots</td>
 </tr>
 </tbody></table></div>
 <p>Et partout, sur le code fusionné : <code>npx tsc --noEmit</code> à 0, ESLint à 0 sur les fichiers touchés, <code>test-pas-de-doublon</code>, <code>test-pas-de-pansement</code>, <code>test-pas-de-code-mort</code>, <code>test-couches</code>, <code>test-ecritures-declarees</code>, <code>test-chartes-lisibles</code> (17), <code>test-nom-cause</code>, <code>test-aucune-fleche</code>, <code>test-toujours-un-retour</code> (555 écrans), <code>test-une-seule-recherche</code>, <code>test-chiffre-dans-la-case</code>, <code>test-todo-sans-titre-menteur</code>, <code>garde-doublons</code>, <code>verifier-memoire.mjs</code> : verts.</p>
@@ -389,7 +389,7 @@
 <tr>
 <td><code>git show origin/main:ARCHITECTURE.md | grep -n "^## §77"</code></td>
 <td>15. <code>main</code> avait pris le §771</td>
-<td><strong>vraie</strong> : <code>main</code> garde sa place, les deux paragraphes de l'hivernage deviennent §773 et §774 (<code>main</code> a pris aussi le §772, fusionné le 27 décembre), chaque renvoi relu</td>
+<td><strong>vraie</strong> : <code>main</code> garde sa place, les deux paragraphes de l'hivernage deviennent §776 et §777 (<code>main</code> a pris aussi le §772, puis les §773 à §775, fusionnés le 27 décembre), chaque renvoi relu</td>
 </tr>
 <tr>
 <td>ce qu'elle n'a pas pu vérifier</td>

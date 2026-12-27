@@ -1,7 +1,7 @@
 # Le verrou de la table des entreprises : le second temps
 
 Sa réponse du 27 décembre 2026 : *« Et pour la 4, non, tu vas le faire toi. »*
-Le premier temps est la migration 0267 et le lot
+Le premier temps est la migration 0271 et le lot
 `docs/lot-verrou-des-entreprises.md`. Ce document dit comment finir.
 
 ## Pourquoi deux temps
@@ -25,7 +25,7 @@ Quand le code du premier temps est servi partout :
 
 1. sur son espace : la ligne « commit servi » de sa fiche (`CLAUDE.md` §1 bis)
    ou l'écran Réglages contient le commit du premier temps, et
-   `_migrations` y porte `0267_verrou_des_entreprises.sql`
+   `_migrations` y porte `0271_verrou_des_entreprises.sql`
    (`scripts/etat-de-la-base.ts`) ;
 2. sur Scaleway (branché : 225 exécutions de `deployer-scaleway.yml` au
    27 décembre 2026, migrations puis bascule à chaque poussée sur `main`) : le
@@ -50,7 +50,7 @@ Le second temps est un lot de niveau 3 : une batterie, sur son « oui ».
    `test-corriger-chez-la-comptable-e2e`,
    `test-factures-d-acompte-chez-la-comptable-e2e`).
 5. Supprimer ce document et le patch, avec leur ligne dans `TODO.md`, et
-   écrire dans `ARCHITECTURE.md` §776 que la RLS est allumée.
+   écrire dans `ARCHITECTURE.md` §779 que la RLS est allumée.
 
 ## Ce que le patch contient
 

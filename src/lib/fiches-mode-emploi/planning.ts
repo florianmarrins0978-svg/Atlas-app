@@ -220,12 +220,19 @@ export const FICHES_PLANNING: FicheModeEmploi[] = [
     motsCles: ["ajouter", "client", "nouveau", "poser", "rendez", "sans", "devis", "direct", "creer", "noter"],
     geste:
       "Ouvrez le jour et appuyez sur « Ajouter » : « Un client » est ouvert. Tapez son nom et touchez « Choisir » s'il est proposé, " +
-      "cochez « Matin », « Après-midi », ou les deux pour la journée, puis « Poser ».",
+      "ajoutez si besoin ses travaux sous « Travaux à faire », cochez « Matin », « Après-midi », ou les deux pour la journée, puis « Poser ».",
     reserve:
       "Un nom inconnu crée sa fiche : Cause demande alors téléphone, e-mail et adresse du chantier. " +
-      "« Annuler » referme sans rien poser.",
+      "Les travaux écrits ici sont ceux de la fiche d'intervention. « Annuler » referme sans rien poser.",
     source: AJOUT_CLIENT,
-    preuves: ['placeholder="Nom du client"', "Nouveau client, sa fiche sera créée.", 'repere="poser-le-client"', '"Poser"', '"Choisir"'],
+    preuves: [
+      'placeholder="Nom du client"',
+      "Nouveau client, sa fiche sera créée.",
+      '<TravauxAvantLaPose repere="client"',
+      'repere="poser-le-client"',
+      '"Poser"',
+      '"Choisir"',
+    ],
     ailleurs: [
       { source: AJOUT, preuves: ['data-atlas="voie-client"', "Un client"] },
       { source: MOMENT, preuves: ["quandDesMoities({ ...moities, [d]: !coche })"] },
@@ -272,7 +279,7 @@ export const FICHES_PLANNING: FicheModeEmploi[] = [
       'placeholder="Téléphone"',
       "Travaux à faire",
       'placeholder="Ajouter un travail"',
-      'data-atlas="temps-ajouter-travail"',
+      '<TravauxAvantLaPose repere="temps"',
       "Sans fiche client : pas de devis ni de facture dans Cause.",
     ],
     ailleurs: [{ source: AJOUT, preuves: ['data-atlas="voie-temps"', "Autre chose"] }],
@@ -522,9 +529,10 @@ export const FICHES_PLANNING: FicheModeEmploi[] = [
       "et faire défiler les autres : « Joindre » ou « Ne pas joindre » s'y choisit.",
     reserve:
       "Le patron peut exiger qu'une ligne soit cochée et une photo posée : Cause dit alors ce qui manque. " +
+      "Un travail oublié s'ajoute sous la liste, même avec un devis envoyé : il reste sur la fiche, le devis ne change pas. " +
       "Les retours se lisent dans Terminés, Retours d'intervention.",
     source: TRAVAUX,
-    preuves: ["Travaux à faire", 'aria-label="Ajouter une photo"', 'placeholder="À signaler, facultatif"', "Envoyer le retour du jour", "À retrouver dans Terminés"],
+    preuves: ["Travaux à faire", 'placeholder="Ajouter un travail"', "rang >= duDevis", 'aria-label="Ajouter une photo"', 'placeholder="À signaler, facultatif"', "Envoyer le retour du jour", "À retrouver dans Terminés"],
     ailleurs: [{ source: "src/lib/retour-intervention.ts", preuves: ["cochez ce que vous avez fait", "ajoutez une photo"] }],
   },
   // --- La fiche de sécurité -------------------------------------------------
@@ -646,7 +654,8 @@ export const FICHES_PLANNING: FicheModeEmploi[] = [
     intitule: "Corriger une fiche de sécurité déjà signée",
     motsCles: ["modifier", "corriger", "changer", "erreur", "signee", "securite", "fiche", "resigner"],
     geste: "Ouvrez le bandeau « Fiche de sécurité », puis « Modifier ».",
-    reserve: "La signature part : il faut signer à nouveau, puis la retransmettre.",
+    reserve:
+      "La signature part : il faut signer à nouveau, puis la retransmettre. Signée, la fiche garde le chantier et sa carte tels qu'ils étaient ce jour-là : un chantier déplacé ou renommé depuis ne la change pas ; signée à nouveau, elle reprend le chantier du jour.",
     source: FS,
     preuves: ['data-atlas="modifier-la-fiche"', "Modifier", "rouvrirLaFicheAction"],
   },
@@ -707,11 +716,13 @@ export const FICHES_PLANNING: FicheModeEmploi[] = [
     geste:
       "Touchez le jour, puis « Ajouter » : sous « En attente d’un jour », touchez « Choisir ». " +
       "Ses cases se cochent selon sa durée ; une moitié décochée reste à poser. Puis « Poser ».",
-    reserve: "Un chantier de plusieurs jours se pose jour par jour : ce qui reste attend dans la même liste.",
+    reserve:
+      "Un chantier de plusieurs jours se pose jour par jour : ce qui reste attend dans la même liste. " +
+      "Ajoutez si besoin un travail sous « Travaux à faire » : il rejoint sa fiche d'intervention, jamais le devis.",
     source: AJOUT,
     preuves: ['data-atlas="ajouter"'],
     ailleurs: [
-      { source: AJOUT_CLIENT, preuves: ["En attente d’un jour", '"Choisir"', "moitiesDOffice"] },
+      { source: AJOUT_CLIENT, preuves: ["En attente d’un jour", '"Choisir"', "moitiesDOffice", "listeDeLAttente !== null"] },
       { source: MOMENT, preuves: ['data-atlas="reste-a-poser"'] },
     ],
   },
@@ -728,12 +739,13 @@ export const FICHES_PLANNING: FicheModeEmploi[] = [
       "Choisissez « Signe sur son lien » ou « Signé sur papier ».",
     reserve:
       "Sur son lien, il ne choisit plus rien : il lit le jour posé et appuie sur « J'accepte ce devis ». " +
-      "Tant qu'il ne l'a pas fait, le planning écrit « Pas encore signé ». « Signé sur papier » ferme son lien : gardez le papier signé.",
+      "Tant qu'il ne l'a pas fait, le planning écrit « Pas encore signé ». « Signé sur papier » ferme son lien : gardez le papier signé. " +
+      "Un travail de plus s'écrit avant, sous « Travaux à faire » : il va sur sa fiche, le devis ne change pas.",
     source: AJOUT,
     preuves: ["devis envoyé"],
     ailleurs: [
       { source: AJOUT_CLIENT, preuves: ["En attente d’un jour"] },
-      { source: RELANCES, preuves: ["Signe sur son lien", "Signé sur papier"] },
+      { source: RELANCES, preuves: ["Signe sur son lien", "Signé sur papier", "<BlocDesTravaux"] },
       { source: ELEMENTS, preuves: ["Pas encore signé"] },
       { source: "src/app/devis/[jeton]/formulaire.tsx", preuves: ["Votre intervention", 'data-atlas="jours-fixes"'] },
     ],

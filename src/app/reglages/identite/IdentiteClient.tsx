@@ -64,7 +64,7 @@ import { ceQuiManqueALaDeclaration, type CompteDeLActiviteACote } from "@/lib/se
  */
 type Identite = {
   nom: string;
-  /** Migration 0266 : son métier, un nom du bandeau ; vide, rien de choisi. */
+  /** Migration 0270 : son métier, un nom du bandeau ; vide, rien de choisi. */
   metier: string;
   formeJuridique: string;
   /** Migration 0205 : le mois où finit l'année comptable (`src/lib/exercice.ts`). */

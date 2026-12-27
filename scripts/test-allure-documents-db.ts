@@ -45,7 +45,7 @@ async function monter(nom: string) {
 /**
  * L'allure que ses papiers imprimeront, lue comme l'appli la lit : sous le
  * contexte de l'entreprise qui regarde (le verrou de `entreprises`,
- * `ARCHITECTURE.md` §776). `qui` lit la ligne de `de`.
+ * `ARCHITECTURE.md` §779). `qui` lit la ligne de `de`.
  */
 const lue = (qui: Ctx, de: string = qui.entrepriseId) =>
   withEntreprise(qui.utilisateurId, qui.entrepriseId, (tx) => allureDesDocuments(tx, de, "devis"));

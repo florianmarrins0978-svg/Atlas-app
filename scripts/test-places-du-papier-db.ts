@@ -51,7 +51,7 @@ async function monter(nom: string): Promise<Ctx> {
 
 const PLACEE: PlacesDuPapier = { tete: { ...placeDuJour(400, 100), x: 300, t: 60, w: 180, a: 12, intensite: 0.5 } };
 
-/** La place que le papier recevra, lue comme l'appli la lit : sous son contexte (§776). */
+/** La place que le papier recevra, lue comme l'appli la lit : sous son contexte (§779). */
 const placesImprimees = (ctx: Ctx) =>
   withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => (await entreprisesRepo.allureDesDocuments(tx, ctx.entrepriseId, "devis")).places);
 

@@ -6,7 +6,7 @@ import { db, type DbOrTx } from "./client";
  * préavis, notifications : le seul chemin par lequel le code parcourt toutes
  * les entreprises.
  *
- * **Le verrou de `entreprises`** (migration 0267, `ARCHITECTURE.md` §776)
+ * **Le verrou de `entreprises`** (migration 0271, `ARCHITECTURE.md` §779)
  * ferme la table sans contexte : sous lui, une tâche qui la lirait directement
  * ne verrait aucun compte, sans une erreur. La liste vient donc, dès le premier
  * temps du verrou, de `identifiants_des_entreprises()`, qui ne rend que les

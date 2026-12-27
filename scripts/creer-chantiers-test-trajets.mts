@@ -134,7 +134,7 @@ function prochainJourOuvrable(depuis: Date): string {
 
 async function main() {
   // La plus ancienne entreprise, par la seule liste qui traverse le verrou de
-  // `entreprises` (`ARCHITECTURE.md` §776) ; sa ligne se lit ensuite sous son contexte.
+  // `entreprises` (`ARCHITECTURE.md` §779) ; sa ligne se lit ensuite sous son contexte.
   const [premiere] = await identifiantsDesEntreprises();
   if (!premiere) {
     throw new Error(

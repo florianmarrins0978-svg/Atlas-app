@@ -60,7 +60,7 @@ async function compte(siret: string | undefined, siretConfirme?: boolean) {
   return { utilisateurId: r.utilisateurId, entrepriseId: r.entrepriseId };
 }
 async function drapeau(entrepriseId: string) {
-  // Lu sous son contexte, que le verrou de `entreprises` (§776) exige.
+  // Lu sous son contexte, que le verrou de `entreprises` (§779) exige.
   const { rows } = await sousSonContexte(pool, entrepriseId, (c) =>
     c.query<{ a: boolean }>("SELECT siret_a_confirmer AS a FROM entreprises WHERE id = $1", [entrepriseId])
   );
@@ -122,7 +122,7 @@ async function main() {
   } finally {
     serveur.close();
     for (const c of crees) {
-      // Le propriétaire n'efface sa ligne que sous son contexte (§776).
+      // Le propriétaire n'efface sa ligne que sous son contexte (§779).
       await sousSonContexte(admin, c.entrepriseId, (cl) => cl.query("DELETE FROM entreprises WHERE id = $1", [c.entrepriseId]));
       if (c.email) await admin.query("DELETE FROM users WHERE email = $1", [c.email]);
       if (c.siren) await admin.query("DELETE FROM essais_par_siren WHERE siren = $1", [c.siren]);

@@ -4,7 +4,7 @@ import type { Pool, PoolClient } from "pg";
 /**
  * LE MONTAGE D'UNE SUITE, SOUS LE CONTEXTE DE SON ENTREPRISE.
  *
- * Sous le verrou de `entreprises` (`ARCHITECTURE.md` §776), la table est sous
+ * Sous le verrou de `entreprises` (`ARCHITECTURE.md` §779), la table est sous
  * FORCE RLS comme le reste : sous `atlas_app`, un `SELECT` ou un `UPDATE` sur
  * elle sans contexte touche zéro ligne, sans erreur, et une création sans
  * contexte est refusée. Une suite

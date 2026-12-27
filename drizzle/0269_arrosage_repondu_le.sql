@@ -33,7 +33,7 @@
 -- les lignes qui portent une réponse (oui ou non) reçoivent un jour ; « jamais
 -- demandé » reste sans jour, et `updated_at` ne bouge pas : ce n'est pas lui
 -- qui a touché le client. Éprouvée sur une base habitée :
--- `scripts/test-migration-0260-base-habitee.ts`.
+-- `scripts/test-migration-0269-base-habitee.ts`.
 --
 -- La colonne est nullable (étendre seul, `.claude/rules/deployment-safety.md`) :
 -- un code d'avant servi sur ce schéma l'ignore.

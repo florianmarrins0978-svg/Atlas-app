@@ -90,8 +90,14 @@ async function main() {
     minutes: 95,
     observations: "Haie basse à reprendre au printemps.",
     clientNom: "M. Bernard",
-  clientCivilite: null,
+    clientCivilite: null,
     entrepriseNom: "Eden Nature",
+    entrepriseAdresse: "3 rue des Saules, Rezé",
+    entrepriseSiret: "123 456 789 00012",
+    entrepriseTelephone: "02 40 00 00 01",
+    entrepriseEmail: "contact@example.com",
+    clientAdresse: "8 impasse du Moulin, Vertou",
+    clientTelephone: "06 00 00 00 02",
     faites: [
       { famille: "Tonte", libelle: "Tonte de la pelouse" },
       { famille: "Taille", libelle: "Taille de la haie" },
@@ -101,7 +107,7 @@ async function main() {
   };
 
   await cas("il porte ce qui a été fait, le temps, les observations, et aucun montant", async () => {
-    const { trace } = await composerRapportEntretienPdf({ rapport, entrepriseIban: "FR76 0000 0000 0000" });
+    const { trace } = await composerRapportEntretienPdf({ rapport });
     const texte = trace.textes.map((t) => t.contenu).join(" ");
     for (const attendu of [
       "RETOUR D'INTERVENTION",
@@ -112,12 +118,16 @@ async function main() {
       "04/07/2026",
       "Eden Nature",
       "M. Bernard",
+      // L'en-tête figé à l'envoi (migration 0267) : il vient du rapport, et de lui seul.
+      "3 rue des Saules",
+      "123 456 789 00012",
+      "contact@example.com",
+      "8 impasse du Moulin",
     ]) {
       assert.ok(texte.includes(attendu), `absent du PDF : « ${attendu} »`);
     }
     assert.ok(/1\s*h\s*35/.test(texte), `le temps passé manque : ${texte.slice(0, 200)}`);
     assert.ok(!texte.includes("€"), "un montant est imprimé sur un compte rendu");
-    assert.ok(!texte.includes("FR76"), "un IBAN est imprimé sur un compte rendu");
   });
 
   await cas("un temps masqué ne s'imprime pas", async () => {

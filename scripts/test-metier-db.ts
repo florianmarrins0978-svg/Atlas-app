@@ -159,7 +159,7 @@ async function main() {
   console.log("C. Deux entreprises");
   // Le métier est borné par le filtre que chaque fonction du dépôt pose sur
   // son entreprise, et, sa RLS allumée, par le verrou de `entreprises`
-  // (`ARCHITECTURE.md` §776). On éprouve ici le filtre, par les deux portes
+  // (`ARCHITECTURE.md` §779). On éprouve ici le filtre, par les deux portes
   // qui lisent et écrivent la colonne.
   const a = await contexte("a");
   const b = await contexte("b");

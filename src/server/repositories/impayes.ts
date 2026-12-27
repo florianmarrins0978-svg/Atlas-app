@@ -103,7 +103,7 @@ export async function mettreEnDemeure(entrepriseId: string, maintenant: Date = n
  * LE RATTRAPAGE PLANIFIÉ — chaque compte repasse par `mettreEnDemeure`.
  *
  * **Toutes les entreprises, une par une** : `abonnements` est sous FORCE RLS,
- * `entreprises` le sera (son verrou, `ARCHITECTURE.md` §776), et la liste des
+ * `entreprises` le sera (son verrou, `ARCHITECTURE.md` §779), et la liste des
  * impayés ne se lit pas sans contexte. Les identifiants viennent de la seule porte qui les
  * rend tous (`identifiantsDesEntreprises`). À l'échelle d'aujourd'hui (quelques
  * comptes), une transaction courte par compte et par jour ne coûte rien ; une

@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import VisionneusePhoto from "@/components/atlas/VisionneusePhoto";
 import { colors, font, surPlein, voile } from "@/lib/design-tokens";
 import { ACCEPT_PHOTOS } from "@/lib/exif";
-import { TRAVAIL_MAX, enDeuxParts } from "@/lib/taches-du-devis";
+import { TRAVAIL_MAX, enDeuxParts, type TravauxAffiches } from "@/lib/taches-du-devis";
 import {
   PHOTOS_MAX_PAR_CHANTIER,
   PHOTOS_MAX_PAR_RETOUR,
@@ -136,7 +136,8 @@ export default function TravauxAFaire({
   lignes,
   retoursEnvoyes,
   dernierRetourLe,
-  aLaMain,
+  duDevis: duDevisLu,
+  ecriture,
   travauxChanges,
 }: {
   chantierId: string;
@@ -150,13 +151,16 @@ export default function TravauxAFaire({
   /** Quand le dernier est parti, lu avec la feuille — `null` s'il n'y en a aucun. */
   dernierRetourLe: string | null;
   /**
-   * La liste s'écrit-elle ici ? Vrai pour un client posé sans devis, tant
-   * qu'aucun devis n'est parti, et pour qui écrit sur le planning — sa réponse
-   * du 7 octobre 2026 (`appli/travaux-sans-devis.html`).
+   * Combien des premières lignes viennent du devis : elles ne s'enlèvent pas
+   * ici. La liste, elle, se complète toujours, devis ou pas — sa règle du
+   * 26 décembre 2026 : *« en aucun cas que ça ne rajoute un travail sur le
+   * devis »* ; ce qui s'ajoute ici reste sur la fiche.
    */
-  aLaMain: boolean;
-  /** La liste écrite à la main a changé : la feuille la garde pour la prochaine ouverture. */
-  travauxChanges: (liste: string[]) => void;
+  duDevis: number;
+  /** Faux pour qui ne fait que lire le planning : ni champ, ni croix. */
+  ecriture: boolean;
+  /** La liste a changé : la feuille la garde pour la prochaine ouverture. */
+  travauxChanges: (liste: TravauxAffiches) => void;
 }) {
   const [ouvert, setOuvert] = useState(false);
   const [charge, setCharge] = useState(false);
@@ -174,6 +178,9 @@ export default function TravauxAFaire({
   const [vientDePartir, setVientDePartir] = useState(false);
   const [envoi, setEnvoi] = useState(false);
   const [aFaire, setAFaire] = useState<readonly string[]>(lignes);
+  // Relu avec la liste, à chaque lecture : la dernière croix sur la main peut
+  // rendre la place au brouillon du devis, dont les lignes ne s'enlèvent pas.
+  const [duDevis, setDuDevis] = useState(duDevisLu);
   const [dernier, setDernier] = useState<RetourParti | null>(null);
   const [enModification, setEnModification] = useState(false);
   const [dernierLe, setDernierLe] = useState(dernierRetourLe);
@@ -243,6 +250,7 @@ export default function TravauxAFaire({
         setPhotos(etat.photos);
         setEnvoyes(etat.envoyes);
         setAFaire(etat.aFaire);
+        setDuDevis(etat.duDevis);
         setDernier(parti);
         setDernierLe(parti?.poseLe ?? null);
         remplir(enModification, parti, etat.aFaire);
@@ -296,8 +304,9 @@ export default function TravauxAFaire({
       return false;
     }
     setAFaire(r.taches);
+    setDuDevis(r.duDevis);
     setTaches((avant) => casesDuJour(r.taches, avant));
-    travauxChanges(r.taches);
+    travauxChanges({ taches: r.taches, duDevis: r.duDevis });
     return true;
   }
 
@@ -309,7 +318,7 @@ export default function TravauxAFaire({
 
   // Les travaux ne se changent que sur le retour du jour : modifier celui
   // d'hier ne réécrit pas la liste du chantier.
-  const ecrireIci = aLaMain && !enModification;
+  const ecrireIci = ecriture && !enModification;
   const faites = taches.filter((t) => t.faite).length;
   const manque = phraseDeCeQuiManque({ taches, photos: reprises.size }, regles);
 
@@ -569,7 +578,7 @@ export default function TravauxAFaire({
                         </span>
                       )}
                     </button>
-                    {ecrireIci && (
+                    {ecrireIci && rang >= duDevis && (
                       <button
                         type="button"
                         data-atlas="enlever-travail"

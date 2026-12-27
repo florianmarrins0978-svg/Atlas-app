@@ -158,7 +158,7 @@ async function main() {
 
   await test("LA TOURNÉE DU JOUR met en demeure chaque impayé, chacun sous son contexte", async () => {
     // La seule porte que le planificateur appelle. Elle parcourait la table
-    // des entreprises sans contexte : sous son verrou (§776), elle n'aurait vu
+    // des entreprises sans contexte : sous son verrou (§779), elle n'aurait vu
     // aucun compte, et aucune mise en demeure ne serait partie, sans un mot.
     const f = await compte("f");
     const g = await compte("g");

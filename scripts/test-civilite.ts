@@ -425,7 +425,7 @@ async function main() {
       .map((f) => readFileSync(path.join(__dirname, "..", "drizzle", f), "utf-8"))
       .join("\n");
     // **Rejouée sous le rôle qui la joue vraiment**, le propriétaire : sous le
-    // verrou de `entreprises` (`ARCHITECTURE.md` §776), `atlas_app` n'en voit
+    // verrou de `entreprises` (`ARCHITECTURE.md` §779), `atlas_app` n'en voit
     // aucune sans contexte et la boucle de la migration tournerait à vide, alors que le
     // propriétaire en lit la liste (sa politique de lecture) et n'écrit,
     // comme ici, que sous le contexte que la boucle pose.

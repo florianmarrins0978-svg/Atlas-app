@@ -11,7 +11,7 @@ import { fichesAMontrer } from "../src/lib/fiche-securite";
 
 // Des instants, en UTC : le filtre les lit à l'heure de Paris, quel que soit le
 // fuseau de la machine qui joue la suite.
-const fiche = (client: string, chantierNom: string, iso: string) => ({ client, chantierNom, signeeLe: new Date(iso) });
+const fiche = (client: string, chantierNom: string, iso: string, nomsDuJour: string | null = null) => ({ client, chantierNom, nomsDuJour, signeeLe: new Date(iso) });
 const FICHES = [
   fiche("Pagnol", "Mr. Pagnol", "2026-09-22T09:00:00Z"),
   fiche("Julien", "Mr. Julien", "2026-09-21T08:00:00Z"),
@@ -19,6 +19,9 @@ const FICHES = [
   fiche("Moréau", "Mme Moréau", "2025-11-14T09:00:00Z"),
   // 0 h 30 le 1er octobre à Paris, 22 h 30 le 30 septembre à Greenwich.
   fiche("Lebrun", "Mr. Lebrun", "2026-09-30T22:30:00Z"),
+  // Signée sous un nom que le client a changé depuis (sa règle du 26 décembre
+  // 2026 : signée, elle garde les noms de sa signature).
+  fiche("Mme Garnier", "Mme Garnier, le verger", "2026-05-12T09:00:00Z", "Mme Garnier-Leroy Mme Garnier, le verger"),
 ];
 const noms = (l: { chantierNom: string }[]) => l.map((f) => f.chantierNom);
 
@@ -46,7 +49,7 @@ cas("une année choisie : ses douze mois, et elle seule", () => {
   assert.deepEqual(
     noms(fichesAMontrer(FICHES, { periode: "2026", saisie: "" })),
     // L'ordre est celui que le dépôt rend : le filtre garde, il ne range pas.
-    ["Mr. Pagnol", "Mr. Julien", "Mr. Pagnol, la haie", "Mr. Lebrun"]
+    ["Mr. Pagnol", "Mr. Julien", "Mr. Pagnol, la haie", "Mr. Lebrun", "Mme Garnier, le verger"]
   );
   assert.deepEqual(noms(fichesAMontrer(FICHES, { periode: "2025", saisie: "" })), ["Mme Moréau"]);
   assert.deepEqual(fichesAMontrer(FICHES, { periode: "2024", saisie: "" }), []);
@@ -81,6 +84,12 @@ cas("le nom du chantier se cherche aussi", () => {
 
 cas("un nom inconnu ne rend rien", () => {
   assert.deepEqual(fichesAMontrer(FICHES, { periode: "2026-09", saisie: "dupont" }), []);
+});
+
+cas("signée sous un nom changé depuis, elle se trouve sous les deux noms, et nulle autre ne sort", () => {
+  assert.deepEqual(noms(fichesAMontrer(FICHES, { periode: "2026-09", saisie: "garnier" })), ["Mme Garnier, le verger"]);
+  assert.deepEqual(noms(fichesAMontrer(FICHES, { periode: "2026-09", saisie: "leroy" })), ["Mme Garnier, le verger"]);
+  assert.deepEqual(noms(fichesAMontrer(FICHES, { periode: "2026-09", saisie: "garnier leroy verger" })), ["Mme Garnier, le verger"]);
 });
 
 if (echecs) {

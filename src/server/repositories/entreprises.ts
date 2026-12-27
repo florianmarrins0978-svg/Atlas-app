@@ -93,7 +93,7 @@ export async function creerEntreprise(
  * oubliait, personne ne le voyait, puisque les suites passaient par l'autre.
  *
  * **L'entreprise naît sous son propre contexte** (le verrou de
- * `entreprises`, migration 0267, `ARCHITECTURE.md` §776) : son identifiant est
+ * `entreprises`, migration 0271, `ARCHITECTURE.md` §779) : son identifiant est
  * tiré ici, le contexte posé, PUIS la ligne écrite. La RLS de `entreprises`
  * allumée, sa politique refuse une ligne dont l'identifiant n'est pas celui du
  * contexte ; `membres_entreprise` et `entreprise_compteurs` sont déjà sous
@@ -184,7 +184,7 @@ export async function mettreAJourEntreprise(
     email?: string | null;
     iban?: string | null;
     formeJuridique?: string | null;
-    /** Son métier (migration 0266) : un nom de la liste ; vide, rien de choisi. */
+    /** Son métier (migration 0270) : un nom de la liste ; vide, rien de choisi. */
     metier?: string | null;
     regimeTva?: "assujettie" | "franchise";
     numeroTva?: string | null;

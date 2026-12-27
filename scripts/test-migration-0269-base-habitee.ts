@@ -5,7 +5,7 @@ import { Pool } from "pg";
 import { jourIso } from "../src/lib/jour";
 
 /**
- * **LA MIGRATION 0260 SUR UNE BASE QUI A DÉJÀ VÉCU** (`.claude/rules/migrations.md`,
+ * **LA MIGRATION 0269 SUR UNE BASE QUI A DÉJÀ VÉCU** (`.claude/rules/migrations.md`,
  * invariants 6 et 7).
  *
  * Elle date les réponses sur l'arrosage données avant elle, d'un plafond : le
@@ -16,8 +16,8 @@ import { jourIso } from "../src/lib/jour";
  * deux entreprises, un « oui », un « non » et un « jamais demandé ».
  */
 
-const FICHIER = path.join(__dirname, "..", "drizzle", "0260_arrosage_repondu_le.sql");
-const SCHEMA = `epreuve_0260_${process.pid}`;
+const FICHIER = path.join(__dirname, "..", "drizzle", "0269_arrosage_repondu_le.sql");
+const SCHEMA = `epreuve_0269_${process.pid}`;
 const E1 = "11111111-1111-1111-1111-111111111111";
 const E2 = "22222222-2222-2222-2222-222222222222";
 
@@ -80,7 +80,7 @@ async function main() {
     await poser(E1, "M. Bernard", null);
     await poser(E2, "Mme Aubry", false);
 
-    console.log("=== 0260 sur une base qui a déjà vécu ===");
+    console.log("=== 0269 sur une base qui a déjà vécu ===");
 
     await cas("E. sans la boucle par entreprise, la même écriture ne toucherait rien", async () => {
       const r = await client.query(`UPDATE "clients" SET "nom" = "nom" WHERE "arrosage_automatique" IS NOT NULL`);
@@ -137,7 +137,7 @@ async function main() {
     console.error(`\n❌ ${echecs} échec(s).`);
     process.exit(1);
   }
-  console.log("\n✅ 0260 date les réponses d'avant d'un plafond vrai, dans chaque entreprise.");
+  console.log("\n✅ 0269 date les réponses d'avant d'un plafond vrai, dans chaque entreprise.");
 }
 
 main().catch((e) => {

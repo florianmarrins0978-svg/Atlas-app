@@ -2,7 +2,7 @@ import { Decimal } from "decimal.js";
 import { chiffreCanonique } from "./chiffre-saisi";
 import { lireUnMontantAuCentime } from "./montant-ecrivable";
 import { enEuros } from "./euros";
-import { duJourAuJourEnEntier, jourDeLettre, jourLisible, MOIS_LONGS } from "./jour";
+import { duJourAuJourEnEntier, jourDeLettre, jourIso, jourLisible, MOIS_LONGS } from "./jour";
 import { nombreAccorde } from "./accord";
 import { enCapitale } from "./capitale";
 import { libelleNettoye } from "./prestations-entretien";
@@ -67,6 +67,15 @@ export type PeriodeContrat = {
 /** Le mois de début d'une période, lu sur sa date. */
 function moisDeDebut(debut: string): MoisCalendrier {
   return { annee: Number(debut.slice(0, 4)), mois: Number(debut.slice(5, 7)) };
+}
+
+/**
+ * Le jour du contrat : celui de son envoi, et le jour même pour un brouillon.
+ * C'est à ce jour que se lit la loi qu'il cite (la phrase de la franchise
+ * change au 1er janvier 2027) : sur le papier ET sur la page du client.
+ */
+export function jourDuContrat(envoyeLe: Date | null, maintenant: Date): string {
+  return jourIso(envoyeLe ?? maintenant);
 }
 
 /**

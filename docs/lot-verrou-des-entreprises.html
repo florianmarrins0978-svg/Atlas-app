@@ -66,8 +66,8 @@
 </tr></thead><tbody>
 <tr>
 <td>Le verrou de <code>entreprises</code></td>
-<td><strong>en deux temps</strong>. Premier temps fait : la migration 0267 pose la fonction <code>identifiants_des_entreprises()</code>, avec tout le code qui marche dans les deux états. Second temps préparé : les deux politiques et la RLS allumée, d'un seul geste, dans un patch du dépôt, à jouer une fois le premier servi sur son espace et sur Scaleway</td>
-<td><code>drizzle/0267_verrou_des_entreprises.sql</code> ; <code>docs/verrou-des-entreprises-second-temps.md</code> et <code>.patch</code> (<code>git apply --check</code> : il s'applique) ; joué sous la RLS allumée : 324/324, le patch appliqué le temps du passage (sa migration numérotée 0268), puis retiré ; et les contrôles du second temps vus rouges sur l'état dégradé : la RLS éteinte, <code>test-verrou-des-entreprises-db.ts</code> compte 8 échecs et <code>test-toute-table-est-cloisonnee.ts</code> nomme <code>entreprises</code> ; une migration postérieure qui écrit la table sans contexte, <code>test-migrations-sous-rls.ts</code> la nomme</td>
+<td><strong>en deux temps</strong>. Premier temps fait : la migration 0271 pose la fonction <code>identifiants_des_entreprises()</code>, avec tout le code qui marche dans les deux états. Second temps préparé : les deux politiques et la RLS allumée, d'un seul geste, dans un patch du dépôt, à jouer une fois le premier servi sur son espace et sur Scaleway</td>
+<td><code>drizzle/0271_verrou_des_entreprises.sql</code> ; <code>docs/verrou-des-entreprises-second-temps.md</code> et <code>.patch</code> (<code>git apply --check</code> : il s'applique) ; joué sous la RLS allumée : 324/324, le patch appliqué le temps du passage (sa migration numérotée 0268), puis retiré ; et les contrôles du second temps vus rouges sur l'état dégradé : la RLS éteinte, <code>test-verrou-des-entreprises-db.ts</code> compte 8 échecs et <code>test-toute-table-est-cloisonnee.ts</code> nomme <code>entreprises</code> ; une migration postérieure qui écrit la table sans contexte, <code>test-migrations-sous-rls.ts</code> la nomme</td>
 </tr>
 <tr>
 <td>Une entreprise ne lit ni n'écrit plus la ligne d'une autre</td>
@@ -111,8 +111,8 @@
 </tr>
 <tr>
 <td>Des politiques posées avant la RLS</td>
-<td><strong>trouvé en jouant les suites, et corrigé</strong> : le premier découpage posait les deux politiques dès 0267, la RLS éteinte ; <code>test-isolation-contexte-vide-db.ts</code> a rougi (« entreprises laisse voir 11 ligne(s) sans contexte ») : une politique sans RLS ne protège rien et laisse croire le contraire</td>
-<td>0267 ne pose plus que la fonction ; les politiques partent avec la RLS, dans la migration du second temps</td>
+<td><strong>trouvé en jouant les suites, et corrigé</strong> : le premier découpage posait les deux politiques dès 0271, la RLS éteinte ; <code>test-isolation-contexte-vide-db.ts</code> a rougi (« entreprises laisse voir 11 ligne(s) sans contexte ») : une politique sans RLS ne protège rien et laisse croire le contraire</td>
+<td>0271 ne pose plus que la fonction ; les politiques partent avec la RLS, dans la migration du second temps</td>
 </tr>
 <tr>
 <td>Les migrations qui bouclent sur les entreprises</td>
@@ -129,7 +129,7 @@
 <li>dans <code>scripts/_devis-et-facture.ts</code>, trois copies du bloc « BEGIN, contexte, COMMIT, ROLLBACK » : elles passent par <code>sousSonContexte</code> ;</li>
 <li>dans <code>test-allure-de-la-facture-db.ts</code>, la lecture <code>imprime</code> par <code>db</code> nu, doublon de <code>porte</code> qui lit sous le contexte ;</li>
 <li>dans <code>test-gestes-sensibles-db.ts</code>, un <code>DELETE FROM entreprises</code> avalé par son <code>catch</code> : il n'a jamais rien effacé (<code>atlas_app</code> n'a pas le droit d'effacer une entreprise : <code>has_table_privilege</code> rend <code>f</code>), et deux imports morts ;</li>
-<li>la phrase « <code>entreprises</code> n'a pas de RLS », au présent, dans la route des fichiers, <code>test-fichiers-autorisation-db</code>, <code>test-metier-db</code>, <code>test-fermeture-compte-db</code>, <code>creer-chantiers-test-trajets.mts</code> : au passé, ou rapportée au verrou (§776).</li>
+<li>la phrase « <code>entreprises</code> n'a pas de RLS », au présent, dans la route des fichiers, <code>test-fichiers-autorisation-db</code>, <code>test-metier-db</code>, <code>test-fermeture-compte-db</code>, <code>creer-chantiers-test-trajets.mts</code> : au passé, ou rapportée au verrou (§779).</li>
 </ul>
 <h2 id="ce-qui-a-été-fait-autrement-et-pourquoi">Ce qui a été fait autrement, et pourquoi</h2>
 <ul>
@@ -203,7 +203,7 @@
 <tr>
 <td>écrans atteints par la branche</td>
 <td><code>npm run niveau</code></td>
-<td>88 (niveau 3 : migrations 0260, 0266, 0267)</td>
+<td>88 (niveau 3 : migrations 0269, 0270, 0271)</td>
 </tr>
 </tbody></table></div>
 <h2 id="ce-que-chaque-modification-peut-casser-ailleurs">Ce que chaque modification peut casser ailleurs</h2>
@@ -214,10 +214,10 @@
 <th>Ce qui y a été joué (la suite, ou « pas vérifié »)</th>
 </tr></thead><tbody>
 <tr>
-<td>0267, premier temps : la fonction seule</td>
+<td>0271, premier temps : la fonction seule</td>
 <td>aucune ligne touchée, aucune lecture changée : <code>psql … -c "SELECT relrowsecurity, relforcerowsecurity FROM pg_class WHERE oid = 'public.entreprises'::regclass"</code> rend <code>f</code>, <code>f</code></td>
 <td>toute l'appli : les 111 sites du <code>grep</code> des inventaires</td>
-<td>les 324 suites base contre la base du premier temps, reconstruite depuis les migrations (<code>npx tsx scratchpad/jouer-suites.ts</code>, une suite après l'autre) : 323/324 au premier passage ; la seule rouge, <code>test-isolation-contexte-vide-db.ts</code>, dénonçait les politiques posées avant la RLS (corrigé : 0267 ne pose plus que la fonction) ; la base reconstruite, les 28 suites qui lisent le catalogue des politiques ou touchent le lot, rejouées : 28/28. Les 296 autres ne peuvent pas changer d'un passage à l'autre : PostgreSQL ignore une politique tant que la RLS de sa table est éteinte</td>
+<td>les 324 suites base contre la base du premier temps, reconstruite depuis les migrations (<code>npx tsx scratchpad/jouer-suites.ts</code>, une suite après l'autre) : 323/324 au premier passage ; la seule rouge, <code>test-isolation-contexte-vide-db.ts</code>, dénonçait les politiques posées avant la RLS (corrigé : 0271 ne pose plus que la fonction) ; la base reconstruite, les 28 suites qui lisent le catalogue des politiques ou touchent le lot, rejouées : 28/28. Les 296 autres ne peuvent pas changer d'un passage à l'autre : PostgreSQL ignore une politique tant que la RLS de sa table est éteinte</td>
 </tr>
 <tr>
 <td>le second temps (le patch) : la RLS allumée</td>
@@ -269,7 +269,7 @@
 </tr>
 <tr>
 <td>les commentaires corrigés</td>
-<td><code>grep -rn "0267" src scripts</code> : chaque phrase dit vrai dans les deux temps</td>
+<td><code>grep -rn "0271" src scripts</code> : chaque phrase dit vrai dans les deux temps</td>
 <td>aucun code : <code>npx tsc --noEmit</code></td>
 <td>pas vérifié à l'exécution (des commentaires) ; <code>npx tsc --noEmit</code> : 0</td>
 </tr>
@@ -283,7 +283,7 @@
 </tr></thead><tbody>
 <tr>
 <td>le déploiement face au schéma : <code>.github/workflows/deployer-scaleway.yml</code></td>
-<td>0267 est incompatible avec l'ancien code, et le retour arrière de Scaleway garde les migrations (invariant 9)</td>
+<td>0271 est incompatible avec l'ancien code, et le retour arrière de Scaleway garde les migrations (invariant 9)</td>
 <td><strong>corrigée</strong> : le verrou en deux temps, le second dans <code>docs/verrou-des-entreprises-second-temps.md</code> et son patch ; lu : <code>sed -n 110,155p .github/workflows/deployer-scaleway.yml</code>, les migrations avant la bascule</td>
 </tr>
 <tr>
@@ -327,7 +327,7 @@
 <td><strong>corrigée</strong> : au passé, et le verrou nommé ; lu : <code>sed -n 85,106p "src/app/api/fichiers/[...key]/route.ts"</code></td>
 </tr>
 <tr>
-<td>l'en-tête de la migration : <code>drizzle/0267_verrou_des_entreprises.sql:17</code></td>
+<td>l'en-tête de la migration : <code>drizzle/0271_verrou_des_entreprises.sql:17</code></td>
 <td>il nomme <code>insererLEntreprise</code>, qui n'existe pas</td>
 <td><strong>corrigée</strong> : <code>poserLEntrepriseNeuve</code> ; lu : <code>grep -rn "insererLEntreprise" src</code> (aucun)</td>
 </tr>
@@ -342,7 +342,7 @@
 <td><strong>corrigée</strong> : <code>node scripts/md-en-page.mjs docs/audit-2026-10-etape-2.md</code></td>
 </tr>
 <tr>
-<td>les journaux du lot : <code>CHANGELOG.md</code>, <code>ARCHITECTURE.md</code> §776</td>
+<td>les journaux du lot : <code>CHANGELOG.md</code>, <code>ARCHITECTURE.md</code> §779</td>
 <td>ils disent au passé un défaut que le verrou aurait créé</td>
 <td><strong>corrigée</strong> : dit comme vu contre la base verrouillée, ou au conditionnel ; lu : <code>git diff HEAD -- CHANGELOG.md ARCHITECTURE.md</code></td>
 </tr>
@@ -366,7 +366,7 @@
 <ul>
 <li>trouvé par la revue : 15</li>
 <li>trouvé par le patron après livraison : 0</li>
-<li>contrôles : <code>npx tsc --noEmit</code> : 0 erreur ; ESLint sur les fichiers du lot : 0 ; les gardes statiques : 12 sur 12 à 0 (<code>test-pas-de-doublon</code>, <code>test-couches</code>, <code>test-pas-de-code-mort</code>, <code>test-pas-de-pansement</code>, <code>test-nom-cause</code>, <code>test-aucune-fleche</code>, <code>test-chartes-lisibles</code>, <code>test-une-seule-recherche</code>, <code>test-toujours-un-retour</code>, <code>test-chiffre-dans-la-case</code>, <code>test-todo-sans-titre-menteur</code>, <code>garde-doublons</code>) ; les 324 suites base, premier temps : 323/324 au premier passage ; la seule rouge, <code>test-isolation-contexte-vide-db.ts</code>, dénonçait les politiques posées avant la RLS (corrigé : 0267 ne pose plus que la fonction) ; la base reconstruite, les 28 suites qui lisent le catalogue des politiques ou touchent le lot, rejouées : 28/28. Les 296 autres ne peuvent pas changer d'un passage à l'autre : PostgreSQL ignore une politique tant que la RLS de sa table est éteinte ; sous la RLS allumée : 324/324, le patch appliqué le temps du passage (sa migration numérotée 0268), puis retiré ; et les contrôles du second temps vus rouges sur l'état dégradé : la RLS éteinte, <code>test-verrou-des-entreprises-db.ts</code> compte 8 échecs et <code>test-toute-table-est-cloisonnee.ts</code> nomme <code>entreprises</code> ; une migration postérieure qui écrit la table sans contexte, <code>test-migrations-sous-rls.ts</code> la nomme ; suites navigateur : dix suites navigateur rejouées sous la RLS allumée avec le code final (<code>npm run test:e2e -- --seulement …</code>), 10/10, dont les trois servies sous <code>atlas_app</code>.</li>
+<li>contrôles : <code>npx tsc --noEmit</code> : 0 erreur ; ESLint sur les fichiers du lot : 0 ; les gardes statiques : 12 sur 12 à 0 (<code>test-pas-de-doublon</code>, <code>test-couches</code>, <code>test-pas-de-code-mort</code>, <code>test-pas-de-pansement</code>, <code>test-nom-cause</code>, <code>test-aucune-fleche</code>, <code>test-chartes-lisibles</code>, <code>test-une-seule-recherche</code>, <code>test-toujours-un-retour</code>, <code>test-chiffre-dans-la-case</code>, <code>test-todo-sans-titre-menteur</code>, <code>garde-doublons</code>) ; les 324 suites base, premier temps : 323/324 au premier passage ; la seule rouge, <code>test-isolation-contexte-vide-db.ts</code>, dénonçait les politiques posées avant la RLS (corrigé : 0271 ne pose plus que la fonction) ; la base reconstruite, les 28 suites qui lisent le catalogue des politiques ou touchent le lot, rejouées : 28/28. Les 296 autres ne peuvent pas changer d'un passage à l'autre : PostgreSQL ignore une politique tant que la RLS de sa table est éteinte ; sous la RLS allumée : 324/324, le patch appliqué le temps du passage (sa migration numérotée 0268), puis retiré ; et les contrôles du second temps vus rouges sur l'état dégradé : la RLS éteinte, <code>test-verrou-des-entreprises-db.ts</code> compte 8 échecs et <code>test-toute-table-est-cloisonnee.ts</code> nomme <code>entreprises</code> ; une migration postérieure qui écrit la table sans contexte, <code>test-migrations-sous-rls.ts</code> la nomme ; suites navigateur : dix suites navigateur rejouées sous la RLS allumée avec le code final (<code>npm run test:e2e -- --seulement …</code>), 10/10, dont les trois servies sous <code>atlas_app</code>.</li>
 <li>ce qui reste ouvert, et qui le tranche : le second temps, par une session, une fois le premier servi (<code>TODO.md</code>) ; la batterie de la branche, sur son « oui ».</li>
 </ul>
 </main>

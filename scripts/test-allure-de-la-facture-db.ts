@@ -50,7 +50,7 @@ const VERT = { ...ALLURE_PAR_DEFAUT, fond: "#1c2b1c" };
 const ROUGE = { ...ALLURE_PAR_DEFAUT, accent: "#6e2433" };
 const image = (n: string) => ({ cle: `entreprises/essai/${n}.png`, mime: "image/png" });
 const relireLeBrouillon = async (ctx: Ctx) => (await sesReglages(ctx, "devis")).logos.map((l) => l.id);
-/** Ce que le document porte, lu sous la RLS : `db` nu ne voit pas `allures_documents`, ni `entreprises` sous son verrou (§776). */
+/** Ce que le document porte, lu sous la RLS : `db` nu ne voit pas `allures_documents`, ni `entreprises` sous son verrou (§779). */
 const porte = (ctx: Ctx, d: "devis" | "facture") =>
   withEntreprise(ctx.utilisateurId, ctx.entrepriseId, (tx) => allureDesDocuments(tx, ctx.entrepriseId, d));
 

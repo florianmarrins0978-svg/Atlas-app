@@ -171,7 +171,7 @@ async function fermerIlYA(ctx: Ctx, jours: number) {
 
 /**
  * Une requête sur SA ligne d'`entreprises`, sous son contexte : sous le verrou
- * de la table (`ARCHITECTURE.md` §776), sans lui une lecture ne rend rien, une
+ * de la table (`ARCHITECTURE.md` §779), sans lui une lecture ne rend rien, une
  * écriture ne touche rien, sans erreur.
  */
 async function surLeCompte<L extends QueryResultRow = QueryResultRow>(entrepriseId: string, requete: string, valeurs: unknown[]) {
@@ -658,7 +658,7 @@ async function main() {
 
   await test("PRÉVENU sept jours avant : la date se pose, et la tournée suivante ne le prévient pas de nouveau", async () => {
     // `prevenirAvantLEffacement`, la tournée qu'aucune autre suite n'appelait.
-    // Sous le verrou de `entreprises` (§776), une écriture de la date sans le
+    // Sous le verrou de `entreprises` (§779), une écriture de la date sans le
     // contexte du compte ne touchait rien, et l'e-mail repartait chaque nuit.
     const ctx = await contexte("prevenu");
     await fermerIlYA(ctx, JOURS_AVANT_EFFACEMENT - JOURS_AVANT_PREVENIR + 1);

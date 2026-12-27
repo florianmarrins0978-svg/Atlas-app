@@ -65,7 +65,7 @@ export type SaisieCompte = {
   iban?: string;
   titulaire?: string;
   moyens?: string;
-  /** Son métier (migration 0266) : un nom de `METIERS` ; absent ou vide, rien de choisi. */
+  /** Son métier (migration 0270) : un nom de `METIERS` ; absent ou vide, rien de choisi. */
   metier?: string;
   /**
    * Les réglages nés après septembre, demandés à la porte depuis le
