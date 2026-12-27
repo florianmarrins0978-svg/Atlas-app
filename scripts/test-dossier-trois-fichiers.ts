@@ -59,12 +59,12 @@ const COMPTES = { clients: "411", acomptesRecus: "4191", fournisseurs: "401", ba
 const OCTOBRE: FenetreDuDossier = { du: "2026-10-01", au: "2026-10-31", debut: null, apres: null, jusqua: null };
 
 const factures: FactureDuDossier[] = [
-  { numero: "F-2026-038", date: "2026-09-17", emiseLe: null, client: "M. Lefèvre", chantier: "Création de massif", parTaux: [{ taux: "10.00", ht: 234000, tva: 23400 }], ht: 234000, tva: 23400, ttc: 257400, avoirs: [], paiements: [{ id: "p38", date: "2026-10-08", saisiLe: null, montant: 257400, moyen: "virement", numero: null, figees: null }] },
-  { numero: "F-2026-041", date: "2026-10-05", emiseLe: null, client: "Mairie de Cholet", chantier: "Élagage des platanes", parTaux: [{ taux: "20.00", ht: 315000, tva: 63000 }], ht: 315000, tva: 63000, ttc: 378000, avoirs: [], paiements: [{ id: "p41", date: "2026-10-20", saisiLe: null, montant: 378000, moyen: "virement", numero: null, figees: null }] },
+  { numero: "F-2026-038", date: "2026-09-17", methode: "proportion", emiseLe: null, client: "M. Lefèvre", chantier: "Création de massif", parTaux: [{ taux: "10.00", ht: 234000, tva: 23400 }], ht: 234000, tva: 23400, ttc: 257400, avoirs: [], paiements: [{ id: "p38", date: "2026-10-08", saisiLe: null, montant: 257400, moyen: "virement", numero: null, figees: null }] },
+  { numero: "F-2026-041", date: "2026-10-05", methode: "proportion", emiseLe: null, client: "Mairie de Cholet", chantier: "Élagage des platanes", parTaux: [{ taux: "20.00", ht: 315000, tva: 63000 }], ht: 315000, tva: 63000, ttc: 378000, avoirs: [], paiements: [{ id: "p41", date: "2026-10-20", saisiLe: null, montant: 378000, moyen: "virement", numero: null, figees: null }] },
   {
     numero: "F-2026-042",
     date: "2026-10-12",
-    emiseLe: null,
+    methode: "proportion", emiseLe: null,
     client: "M. Roux",
     chantier: "Arrosage automatique",
     parTaux: [
@@ -421,7 +421,7 @@ async function main() {
   const garnier: FactureDuDossier = {
     numero: "F-2026-050",
     date: "2026-10-09",
-    emiseLe: null,
+    methode: "proportion", emiseLe: null,
     client: "Mme Garnier",
     chantier: "Taille de haie",
     parTaux: [{ taux: "10.00", ht: 60000, tva: 6000 }],
@@ -519,6 +519,7 @@ async function main() {
   // comptable la MÊME que l'écran TVA donne au patron (`entreesDuReleve`), au
   // centime près. Deux calculs finiraient par donner deux déclarations.
   const centimesEnTexte = (c: number) => (c / 100).toFixed(2);
+  const enEurosParTaux = (parts: FactureDuDossier["parTaux"]) => parts.map((t) => ({ taux: t.taux, ht: centimesEnTexte(t.ht), tva: centimesEnTexte(t.tva) }));
   const tvaDuReleve = (f: FactureDuDossier) =>
     entreesDuReleve(
       {
@@ -526,10 +527,11 @@ async function main() {
         totalHt: centimesEnTexte(f.ht),
         totalTva: centimesEnTexte(f.tva),
         totalTtc: centimesEnTexte(f.ttc),
-        avoirs: f.avoirs.map((a) => ({ numero: a.numero, date: a.date, ht: centimesEnTexte(a.ht), tva: centimesEnTexte(a.tva), ttc: centimesEnTexte(a.ttc) })),
+        avoirs: f.avoirs.map((a) => ({ numero: a.numero, date: a.date, ht: centimesEnTexte(a.ht), tva: centimesEnTexte(a.tva), ttc: centimesEnTexte(a.ttc), parTaux: enEurosParTaux(a.parTaux) })),
       },
       f.paiements.map((p) => ({ date: p.date, montant: centimesEnTexte(p.montant) })),
-      "encaissements"
+      "encaissements",
+      { methode: f.methode, categories: enEurosParTaux(f.parTaux) }
     ).reduce((s, e) => s + Math.round(Number(e.tva) * 100), 0);
   const tvaRendueDue = (ecritures: readonly { compte: string; credit: number; journal: string }[]) =>
     ecritures.filter((x) => x.compte === "44571" && x.journal !== "VT").reduce((s, x) => s + x.credit, 0);
@@ -538,7 +540,7 @@ async function main() {
     const enTrois: FactureDuDossier = {
       numero: "F-2026-060",
       date: "2026-10-02",
-      emiseLe: null,
+      methode: "proportion", emiseLe: null,
       client: "Mme Perrin",
       chantier: null,
       parTaux: [{ taux: "20.00", ht: 83333, tva: 16667 }],
@@ -566,7 +568,7 @@ async function main() {
     const surpaye: FactureDuDossier = {
       numero: "F-2026-061",
       date: "2026-10-02",
-      emiseLe: null,
+      methode: "proportion", emiseLe: null,
       client: "M. Caron",
       chantier: null,
       parTaux: [{ taux: "20.00", ht: 75000, tva: 15000 }],
@@ -585,7 +587,7 @@ async function main() {
   });
 
   await test("un virement dont le règlement a été retiré de la facture ne rend aucune TVA due", () => {
-    const retire: FactureDuDossier = { numero: "F-2026-062", date: "2026-10-02", emiseLe: null, client: "M. Gilles", chantier: null, parTaux: [{ taux: "20.00", ht: 50000, tva: 10000 }], ht: 50000, tva: 10000, ttc: 60000, avoirs: [], paiements: [] };
+    const retire: FactureDuDossier = { numero: "F-2026-062", date: "2026-10-02", methode: "proportion", emiseLe: null, client: "M. Gilles", chantier: null, parTaux: [{ taux: "20.00", ht: 50000, tva: 10000 }], ht: 50000, tva: 10000, ttc: 60000, avoirs: [], paiements: [] };
     const vir = ligne({ ref: "F-2026-062", jour: "2026-10-09", libelle: "VIR GILLES", sens: "entree", ttc: 60000, cle: "clients", compte: "411", facture: reglementDe(retire, null), justificatif: "facture-emise" });
     const ecr = ecrituresDuDossier(entree({ ventes: registreDesVentes([retire], OCTOBRE).periode, lignes: [vir], reglements: reglementsDuDossier([retire], OCTOBRE) }));
     assert.equal(tvaRendueDue(ecr), tvaDuReleve(retire));
@@ -600,7 +602,7 @@ async function main() {
   const durand = (moyen: FactureDuDossier["paiements"][number]["moyen"], numero: string | null = null): FactureDuDossier => ({
     numero: "F-2026-070",
     date: "2026-10-05",
-    emiseLe: null,
+    methode: "proportion", emiseLe: null,
     client: "M. Durand",
     chantier: null,
     parTaux: [{ taux: "10.00", ht: 100000, tva: 10000 }],

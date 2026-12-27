@@ -16,7 +16,6 @@ import {
   lignesFacture,
   parametresChiffrage,
   acomptesDevis,
-  avoirs,
   contratsEntretien,
   creneauxChantier,
 } from "../db/schema";
@@ -42,7 +41,7 @@ import { lirePlaces } from "../../lib/places-du-papier";
 import { repriseDuDevis } from "../../lib/facture-face-au-devis";
 import { factureNeeSansDevis } from "../../lib/bloc-de-la-ligne";
 import { ecrituresDuGlisse, poserLaLigneSurLaFacture, type PlaceDansLeDevis } from "../../lib/glisser-une-ligne";
-import { pourcentValide, tauxTvaValide, totauxAvecReduction, type LigneRemisable } from "../../lib/reduction-devis";
+import { pourcentValide, tauxTvaValide, totauxAvecReduction } from "../../lib/reduction-devis";
 import { montantDeLaLigne } from "../../lib/montant-de-ligne";
 import {
   forfaitDesLignes,
@@ -61,12 +60,12 @@ import {
   enAttenteDeReglement,
   entreeDeLAcompte,
   entreesDuReleve,
+  pourquoiDeLAcompte,
   type Exigibilite,
   type EntreeReleve,
-  type PartFigee,
   type TvaDeLAcompte,
 } from "../../lib/exigibilite-tva";
-import { exigibiliteDe, facturesEnAttente, lireFacturesEtAcomptes, lireReglements } from "./paiements-facture";
+import { exigibiliteDe, facturesEnAttente, lireFacturesEtAcomptes, lireReglements, methodeDesTauxDans } from "./paiements-facture";
 import {
   consigneDuLibelle,
   ibanSansEspace,
@@ -94,14 +93,7 @@ import {
   rendreLesTaux,
 } from "./pieces-sans-tva";
 import { avecCivilite, type CiviliteChoisie, type CiviliteClient } from "../../lib/civilite";
-import {
-  categoriesDeLAvoir,
-  categoriesDeLaFacture,
-  regrouperParPiece,
-  retirerLesAvoirs,
-  type CategoriePiece,
-  type PieceRegroupee,
-} from "../../lib/tva-par-taux";
+import { regrouperParPiece, type PieceRegroupee, type Repartition } from "../../lib/tva-par-taux";
 
 // Fin de chantier, facture et TVA — docs/AGENT.md §2.3.
 //
@@ -2815,6 +2807,9 @@ async function emettreDansLaBase(
         totalHt: totalHt.toFixed(2),
         totalTva: totalTva.toFixed(2),
         totalTtc: totalTtc.toFixed(2),
+        // **La méthode du jour, figée avec elle** (migration 0268) : ses
+        // règlements se partageront sous elle, même si le réglage change.
+        methodeDesTaux: await methodeDesTauxDans(tx, ctx.entrepriseId),
         reductionMontant: t.reductionMontant,
         pdfStorageKey: objet.storageKey,
         pdfChecksum: objet.checksum,
@@ -3010,8 +3005,16 @@ export type LigneReleveTva = {
    * ligne reste la même après l'émission de la facture (migration 0255).
    */
   motif?: "emission" | "paiement" | "avoir" | "acompte";
-  /** Ce qu'un acompte a figé, taux par taux : la page par taux le répartit ainsi. */
-  figees?: PartFigee[];
+  /**
+   * Comment la ligne se répartit entre les taux de sa pièce, telle que la
+   * règle l'a comptée (`entreesDuReleve`) : la page par taux la lit ici, sans
+   * relire les lignes de la facture.
+   */
+  repartition: Repartition;
+  /** Pourquoi ce règlement a ces taux, ouvert au toucher (`pourquoiCesTaux`) ; `null` : un seul taux. */
+  pourquoi: string | null;
+  /** Le total que la facture imprime ; `null` pour un acompte ou un avoir, qui ne s'ouvrent pas sur elle. */
+  ttcDeLaFacture: string | null;
 };
 
 export type ReleveTva = {
@@ -3098,83 +3101,13 @@ export type PieceDuReleve = PieceRegroupee<LigneReleveTva> & { ttcDeLaFacture: s
  * ligne par facture).
  *
  * **Le relevé est celui que `tvaDeLaPeriode` a lu**, pris tel quel : les
- * pièces ne font que regrouper ses lignes et les répartir entre les taux de la
- * pièce (`src/lib/tva-par-taux.ts`), au centime. Leur total est donc, par
- * construction, celui de Ma TVA, et le relevé ne se lit pas deux fois.
- *
- * Les taux se lisent sur les LIGNES de la facture et de ses avoirs : le
- * `tauxTva` de la ligne du relevé est la moyenne de la facture entière, et sur
- * une facture qui mêle 10 % et 20 % ce n'est pas un taux.
+ * pièces ne font que regrouper ses lignes et les répartir entre les taux que
+ * chaque ligne porte (`src/lib/tva-par-taux.ts`), au centime. Leur total est
+ * donc, par construction, celui de Ma TVA, et rien ne se relit : la base ne
+ * peut pas dire un autre partage que celui que la règle a compté.
  */
-export async function piecesDuReleve(ctx: Ctx, releve: ReleveTva): Promise<PieceDuReleve[]> {
-  const ids = [...new Set(releve.lignes.flatMap((l) => (l.factureId === null ? [] : [l.factureId])))];
-
-  const { pieces, ttc, avoirsLus } = await withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
-    const [pieces, lignes, avoirsLus] = await Promise.all([
-      tx
-        .select({ id: factures.id, tauxTva: factures.tauxTva, reductionPourcent: factures.reductionPourcent, totalTtc: factures.totalTtc })
-        .from(factures)
-        .where(inArray(factures.id, ids)),
-      tx
-        .select({
-          factureId: lignesFacture.factureId,
-          montant: lignesFacture.montant,
-          tauxTva: lignesFacture.tauxTva,
-          supplement: lignesFacture.supplement,
-        })
-        .from(lignesFacture)
-        .where(inArray(lignesFacture.factureId, ids)),
-      tx
-        .select({ factureId: avoirs.factureId, numero: avoirs.numero, totalTva: avoirs.totalTva, lignes: avoirs.lignes })
-        .from(avoirs)
-        .where(inArray(avoirs.factureId, ids)),
-    ]);
-    const lignesPar = new Map<string, LigneRemisable[]>();
-    for (const l of lignes) lignesPar.set(l.factureId, [...(lignesPar.get(l.factureId) ?? []), l]);
-    return {
-      pieces: new Map(
-        pieces.map((f) => [f.id, categoriesDeLaFacture(lignesPar.get(f.id) ?? [], f.tauxTva, f.reductionPourcent)])
-      ),
-      ttc: new Map(pieces.map((f) => [f.id, f.totalTtc])),
-      avoirsLus,
-    };
-  });
-
-  const avoirsPar = new Map<string, { numero: string; categories: CategoriePiece[] }[]>();
-  for (const a of avoirsLus) {
-    const liste = avoirsPar.get(a.factureId) ?? [];
-    liste.push({ numero: a.numero, categories: categoriesDeLAvoir(a) });
-    avoirsPar.set(a.factureId, liste);
-  }
-
-  // Une pièce que le relevé annonce et que la lecture ne rend pas : le relevé
-  // et la base se contredisent. Elle se dit, au lieu de passer pour « non
-  // noté » ou de surligner au hasard.
-  const lue = <T>(valeur: T | undefined, quoi: string): T => {
-    if (valeur === undefined) throw new Error(`${quoi} manque à la lecture de ses taux.`);
-    return valeur;
-  };
-
-  const categoriesDe = (l: LigneReleveTva): readonly CategoriePiece[] => {
-    // Un acompte se répartit sur ce qu'il a figé le jour reçu, taux par taux.
-    if (l.figees) return l.figees;
-    if (l.factureId === null) throw new Error(`La ligne ${l.numeroCommercial} n'a ni facture ni parts figées.`);
-    // Une facture sans avoir n'en a aucun : la liste vide est sa réponse.
-    const desAvoirs = avoirsPar.get(l.factureId) ?? [];
-    // Aux débits, une ligne d'avoir se répartit sur les taux de L'AVOIR ; aux
-    // encaissements, un règlement sur ce que la facture vaut après ses avoirs,
-    // comme `entreesDuReleve` le compte.
-    if (l.motif === "avoir") return lue(desAvoirs.find((a) => a.numero === l.numeroCommercial), `L'avoir ${l.numeroCommercial}`).categories;
-    const facture = lue(pieces.get(l.factureId), `La facture ${l.numeroCommercial}`);
-    if (l.motif === "paiement") return retirerLesAvoirs(facture, desAvoirs.map((a) => a.categories));
-    return facture;
-  };
-
-  return regrouperParPiece(releve.lignes, categoriesDe).map((p) => {
-    const [premiere] = p.lignes;
-    if (premiere.factureId === null || premiere.motif === "avoir") return { ...p, ttcDeLaFacture: null };
-    return { ...p, ttcDeLaFacture: lue(ttc.get(premiere.factureId), `La facture ${premiere.numeroCommercial}`) };
-  });
+export function piecesDuReleve(releve: ReleveTva): PieceDuReleve[] {
+  return regrouperParPiece(releve.lignes).map((p) => ({ ...p, ttcDeLaFacture: p.lignes[0].ttcDeLaFacture }));
 }
 
 /** Ce que les factures déjà lues donnent, sous un régime donné. */
@@ -3200,13 +3133,15 @@ function assemblerReleve(
     totalTva: e.tva,
     totalTtc: e.ttc,
     motif: "acompte",
-    figees: tva.parts,
+    repartition: e.repartition,
+    pourquoi: pourquoiDeLAcompte(tva),
+    ttcDeLaFacture: null,
   });
   for (const a of lus.acomptes) {
-    if (dansLaPeriode(a, debut, fin)) lignes.push(ligneDeLAcompte(entreeDeLAcompte(a), { devis: a.devis, client: a.client, parts: a.figees }));
+    if (dansLaPeriode(a, debut, fin)) lignes.push(ligneDeLAcompte(entreeDeLAcompte(a), a.tvaDeLAcompte));
   }
   for (const f of avecPaiements) {
-    for (const e of entreesDuReleve(f, f.paiements, regime)) {
+    for (const e of entreesDuReleve(f, f.paiements, regime, f.taux)) {
       if (!dansLaPeriode(e, debut, fin)) continue;
       if (e.motif === "acompte") {
         const tva = e.acompte?.tvaDeLAcompte;
@@ -3228,6 +3163,9 @@ function assemblerReleve(
         totalTva: e.tva,
         totalTtc: e.ttc,
         motif: e.motif,
+        repartition: e.repartition,
+        pourquoi: e.pourquoi ?? null,
+        ttcDeLaFacture: e.motif === "avoir" ? null : f.totalTtc,
       });
     }
   }
@@ -3272,7 +3210,7 @@ function assemblerReleve(
     totalTtc: somme("totalTtc"),
     regime,
     enAttente: enAttenteDeReglement(
-      avecPaiements.map((f) => ({ facture: f, paiements: f.paiements })),
+      avecPaiements.map((f) => ({ facture: f, paiements: f.paiements, taux: f.taux })),
       regime
     ),
   };

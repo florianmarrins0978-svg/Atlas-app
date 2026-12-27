@@ -30,6 +30,17 @@ export type CategoriePiece = { taux: string; ht: string; tva: string };
 export type PartDuTaux = { taux: string | null; tva: string; ttc: string };
 
 /**
+ * Comment une ligne du relevé se répartit entre les taux de sa pièce.
+ *
+ * `parts` : ce qu'elle compte à chaque taux, exactement (un acompte, ce qu'il
+ * a figé ; un règlement payé d'abord au taux le plus haut ; l'émission, ce
+ * qui reste une fois les acomptes déclarés). `poids` : ce qui la répartit au
+ * prorata, à la pièce (un règlement à proportion, un avoir). Elle sort
+ * d'`entreesDuReleve`, qui seule sait ce que la ligne compte.
+ */
+export type Repartition = { parts: readonly CategoriePiece[] } | { poids: readonly CategoriePiece[] };
+
+/**
  * Les catégories d'une facture, telles que son papier les imprime.
  *
  * **Le même calcul que l'émission** (`totauxAvecReduction`), remise comprise :
@@ -102,6 +113,7 @@ export type LigneDUnePiece = {
   dateEmission: string;
   totalTva: string;
   totalTtc: string;
+  repartition: Repartition;
 };
 
 /** Une pièce de la page « TVA collectée » : ses lignes du relevé, additionnées, et leurs parts par taux. */
@@ -130,18 +142,13 @@ export type PieceRegroupee<L> = {
  * demanderait. L'ordre est celui du relevé : la pièce du dernier règlement en
  * tête (sa règle du 22 septembre 2026).
  *
- * **La pièce se répartit UNE fois entre ses taux.** Chaque ligne y apporte
- * ce qu'elle compte à chaque taux, au prorata de SES catégories et sans
- * arrondi ; la somme s'arrondit ensuite d'un seul coup. Additionner des parts
- * déjà arrondies laisserait un centime d'écart avec les taux que la facture
- * imprime, ceux que la visionneuse surligne ; additionner les catégories
- * pèserait un petit règlement comme la facture entière. Le relevé, lui, ne
- * bouge pas : ses lignes et son total sont ceux de Ma TVA.
+ * **Chaque ligne dit elle-même comment elle se répartit** (`repartition`,
+ * sortie d'`entreesDuReleve`) : la page ne relit pas les lignes de la facture
+ * pour le deviner, et ne peut donc pas dire un autre partage que celui que la
+ * règle a compté (`partsDesLignes`). Le relevé, lui, ne bouge pas : ses lignes
+ * et son total sont ceux de Ma TVA.
  */
-export function regrouperParPiece<L extends LigneDUnePiece>(
-  lignes: readonly L[],
-  categoriesDe: (l: L) => readonly CategoriePiece[]
-): PieceRegroupee<L>[] {
+export function regrouperParPiece<L extends LigneDUnePiece>(lignes: readonly L[]): PieceRegroupee<L>[] {
   // Une pièce naît de sa première ligne : elle n'est jamais vide.
   const pieces = new Map<string, [L, ...L[]]>();
   for (const l of lignes) {
@@ -151,47 +158,107 @@ export function regrouperParPiece<L extends LigneDUnePiece>(
     else pieces.set(cle, [l]);
   }
   return [...pieces.entries()].map(([cle, siennes]) => {
-    const somme = (ls: readonly L[], k: "totalTva" | "totalTtc") => ls.reduce((a, l) => a.plus(new Decimal(l[k])), new Decimal(0));
-    const comptees = new Map<string, { ht: Decimal; tva: Decimal }>();
-    // Une ligne sans taux lisible reste à part : elle se dit « non noté »,
-    // elle ne se fond pas dans les taux des autres.
-    const sansTaux: L[] = [];
-    for (const l of siennes) {
-      const utiles = categoriesDe(l).filter((c) => new Decimal(c.ht).plus(new Decimal(c.tva)).greaterThan(0));
-      if (utiles.length === 0) {
-        sansTaux.push(l);
-        continue;
-      }
-      const poidsTtc = utiles.reduce((a, c) => a.plus(new Decimal(c.ht)).plus(new Decimal(c.tva)), new Decimal(0));
-      const poidsTva = utiles.reduce((a, c) => a.plus(new Decimal(c.tva)), new Decimal(0));
-      for (const c of utiles) {
-        const ttc = new Decimal(l.totalTtc).times(new Decimal(c.ht).plus(new Decimal(c.tva))).dividedBy(poidsTtc);
-        const tva = poidsTva.isZero() ? new Decimal(0) : new Decimal(l.totalTva).times(new Decimal(c.tva)).dividedBy(poidsTva);
-        const n = comptees.get(c.taux) ?? { ht: new Decimal(0), tva: new Decimal(0) };
-        comptees.set(c.taux, { ht: n.ht.plus(ttc.minus(tva)), tva: n.tva.plus(tva) });
-      }
-    }
-    const avecTaux = siennes.filter((l) => !sansTaux.includes(l));
-    // Ce que la pièce a compté à chaque taux, au plein de sa précision : c'est
-    // le poids de la répartition, qui seule arrondit. Un poids se lit en
-    // positif : un avoir compte en moins, et ses taux restent les siens.
-    const signe = somme(avecTaux, "totalTtc").isNegative() ? -1 : 1;
-    const categories = [...comptees.entries()].map(([taux, n]) => ({ taux, ht: n.ht.times(signe).toString(), tva: n.tva.times(signe).toString() }));
-    const parts = [
-      ...(avecTaux.length ? ventilerParTaux({ tva: somme(avecTaux, "totalTva").toFixed(2), ttc: somme(avecTaux, "totalTtc").toFixed(2) }, categories) : []),
-      ...(sansTaux.length ? ventilerParTaux({ tva: somme(sansTaux, "totalTva").toFixed(2), ttc: somme(sansTaux, "totalTtc").toFixed(2) }, []) : []),
-    ];
     const jours = siennes.map((l) => l.dateEmission).sort();
     return {
       cle,
       lignes: siennes,
       premierJour: jours[0]!,
       dernierJour: jours[jours.length - 1]!,
-      totalTva: somme(siennes, "totalTva").toFixed(2),
-      totalTtc: somme(siennes, "totalTtc").toFixed(2),
-      parts,
+      totalTva: totalDesLignes(siennes, "totalTva").toFixed(2),
+      totalTtc: totalDesLignes(siennes, "totalTtc").toFixed(2),
+      parts: partsDesLignes(siennes),
     };
   });
+}
+
+const totalDesLignes = (ls: readonly { totalTva: string; totalTtc: string }[], k: "totalTva" | "totalTtc") =>
+  ls.reduce((a, l) => a.plus(new Decimal(l[k])), new Decimal(0));
+
+/** Le même taux écrit « 20 » ou « 20.00 » reste un seul taux. */
+const cleDuTaux = (taux: string) => new Decimal(taux).toFixed(2);
+
+const utile = (c: CategoriePiece) => !new Decimal(c.ht).isZero() || !new Decimal(c.tva).isZero();
+
+/**
+ * Ce que des lignes du relevé comptent à chaque taux, ensemble.
+ *
+ * Une ligne à `parts` y apporte les siennes, telles quelles : elles sont
+ * exactes, et une régularisation négative à un taux reste négative. Le
+ * montant qu'elle a reçu en plus de ses parts (un règlement venu avant un
+ * avoir) va au taux le plus haut, sans TVA : l'argent reçu en trop n'en porte
+ * pas, comme au relevé.
+ *
+ * Les lignes à `poids` se répartissent ENSEMBLE, d'un seul arrondi : chacune
+ * apporte ce qu'elle compte à chaque taux, au prorata de ses poids et sans
+ * arrondi, puis la somme se répartit d'un coup (`ventilerParTaux`).
+ * Additionner des parts déjà arrondies laisserait un centime d'écart avec les
+ * taux que la facture imprime, ceux que la visionneuse surligne ; additionner
+ * les poids pèserait un petit règlement comme la facture entière.
+ *
+ * Une ligne sans taux lisible reste à part : elle se dit « non noté », elle
+ * ne se fond pas dans les taux des autres.
+ */
+export function partsDesLignes(lignes: readonly LigneDUnePiece[]): PartDuTaux[] {
+  const exactes = new Map<string, { taux: string; ttc: Decimal; tva: Decimal }>();
+  const ajouter = (taux: string, ttc: Decimal, tva: Decimal) => {
+    const e = exactes.get(cleDuTaux(taux)) ?? { taux, ttc: new Decimal(0), tva: new Decimal(0) };
+    exactes.set(cleDuTaux(taux), { taux: e.taux, ttc: e.ttc.plus(ttc), tva: e.tva.plus(tva) });
+  };
+  const comptees = new Map<string, { taux: string; ht: Decimal; tva: Decimal }>();
+  const nonNotees: PartDuTaux[] = [];
+  const pesees: LigneDUnePiece[] = [];
+  const sansTaux: LigneDUnePiece[] = [];
+  for (const l of lignes) {
+    if ("parts" in l.repartition) {
+      const parts = l.repartition.parts.filter(utile);
+      if (parts.length === 0) {
+        if (!new Decimal(l.totalTtc).isZero() || !new Decimal(l.totalTva).isZero()) sansTaux.push(l);
+        continue;
+      }
+      for (const x of parts) ajouter(x.taux, new Decimal(x.ht).plus(new Decimal(x.tva)), new Decimal(x.tva));
+      const enTrop = new Decimal(l.totalTtc).minus(parts.reduce((a, x) => a.plus(new Decimal(x.ht)).plus(new Decimal(x.tva)), new Decimal(0)));
+      if (!enTrop.isZero()) {
+        const haut = [...parts].sort((a, b) => new Decimal(b.taux).comparedTo(new Decimal(a.taux)))[0]!;
+        ajouter(haut.taux, enTrop, new Decimal(0));
+      }
+      continue;
+    }
+    const poids = l.repartition.poids.filter((c) => new Decimal(c.ht).plus(new Decimal(c.tva)).greaterThan(0));
+    if (poids.length === 0) {
+      sansTaux.push(l);
+      continue;
+    }
+    pesees.push(l);
+    const poidsTtc = poids.reduce((a, c) => a.plus(new Decimal(c.ht)).plus(new Decimal(c.tva)), new Decimal(0));
+    const poidsTva = poids.reduce((a, c) => a.plus(new Decimal(c.tva)), new Decimal(0));
+    for (const c of poids) {
+      const ttc = new Decimal(l.totalTtc).times(new Decimal(c.ht).plus(new Decimal(c.tva))).dividedBy(poidsTtc);
+      const tva = poidsTva.isZero() ? new Decimal(0) : new Decimal(l.totalTva).times(new Decimal(c.tva)).dividedBy(poidsTva);
+      const n = comptees.get(cleDuTaux(c.taux)) ?? { taux: c.taux, ht: new Decimal(0), tva: new Decimal(0) };
+      comptees.set(cleDuTaux(c.taux), { taux: n.taux, ht: n.ht.plus(ttc.minus(tva)), tva: n.tva.plus(tva) });
+    }
+  }
+  if (pesees.length > 0) {
+    // Ce que les lignes ont compté à chaque taux, au plein de sa précision :
+    // c'est le poids de la répartition, qui seule arrondit. Un poids se lit en
+    // positif : un avoir compte en moins, et ses taux restent les siens.
+    const signe = totalDesLignes(pesees, "totalTtc").isNegative() ? -1 : 1;
+    const categories = [...comptees.values()].map((n) => ({ taux: n.taux, ht: n.ht.times(signe).toString(), tva: n.tva.times(signe).toString() }));
+    for (const p of ventilerParTaux({ tva: totalDesLignes(pesees, "totalTva").toFixed(2), ttc: totalDesLignes(pesees, "totalTtc").toFixed(2) }, categories)) {
+      if (p.taux === null) nonNotees.push(p);
+      else ajouter(p.taux, new Decimal(p.ttc), new Decimal(p.tva));
+    }
+  }
+  const avecTaux = [...exactes.values()]
+    .sort((a, b) => new Decimal(b.taux).comparedTo(new Decimal(a.taux)))
+    .map((e) => ({ taux: e.taux, tva: e.tva.toFixed(2), ttc: e.ttc.toFixed(2) }));
+  // Un taux qu'une régularisation a ramené à zéro ne fait pas une rangée de
+  // zéros, tant qu'un autre en reste.
+  const nonNuls = avecTaux.filter((p) => !new Decimal(p.ttc).isZero() || !new Decimal(p.tva).isZero());
+  const parts: PartDuTaux[] = [...(nonNuls.length > 0 ? nonNuls : avecTaux.slice(0, 1)), ...nonNotees];
+  if (sansTaux.length > 0) parts.push(...ventilerParTaux({ tva: totalDesLignes(sansTaux, "totalTva").toFixed(2), ttc: totalDesLignes(sansTaux, "totalTtc").toFixed(2) }, []));
+  if (parts.length === 0) parts.push(...ventilerParTaux({ tva: totalDesLignes(lignes, "totalTva").toFixed(2), ttc: totalDesLignes(lignes, "totalTtc").toFixed(2) }, []));
+  return parts;
 }
 
 /**

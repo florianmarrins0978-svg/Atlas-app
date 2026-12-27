@@ -9,8 +9,10 @@ import { estProprietaire } from "@/server/autorisation";
 import IdentiteClient from "./IdentiteClient";
 import PeriodiciteTvaReglage from "../PeriodiciteTva";
 import ExigibiliteTva from "../ExigibiliteTva";
+import MethodeDesTaux from "../MethodeDesTaux";
 import { libellePeriode, periodeCourante, PERIODICITE_TVA_PAR_DEFAUT } from "@/server/periode-tva";
 import { relevesSousLesDeuxRegimes } from "@/server/repositories/factures";
+import { methodeDesTauxDe } from "@/server/repositories/paiements-facture";
 import { enEuros } from "@/lib/euros";
 import { remarquesSurLAttestation } from "@/lib/attestation-lue";
 import { jourIso } from "@/lib/jour";
@@ -63,6 +65,7 @@ export default async function IdentitePage() {
   const periodicite = e?.periodiciteTva ?? PERIODICITE_TVA_PAR_DEFAUT;
   const courante = periodeCourante(periodicite);
   const releves = await relevesSousLesDeuxRegimes(ctx, courante.debut, courante.fin);
+  const methodeDesTaux = await methodeDesTauxDe(ctx);
   // Le compte de l'année, sous Franchise en base (sa planche du 5 novembre
   // 2026, B) : lu même en Assujettie, l'écran le montre dès la carte choisie.
   const franchise = await compteDeLaFranchise(ctx);
@@ -130,6 +133,7 @@ export default async function IdentitePage() {
               tvaRetenue={enEuros(Number(releves.retenu.totalTva))}
               tvaAutre={enEuros(Number(releves.autre.totalTva))}
             />
+            <MethodeDesTaux actuelle={methodeDesTaux} />
           </>
         }
       />

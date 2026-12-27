@@ -118,7 +118,7 @@ export async function faireLaFactureDAcompte(ctx: Ctx, paiementId: string, maint
         totalHt: totaux.ht,
         totalTva: totaux.tva,
         totalTtc: totaux.ttc,
-        lignes: lignesDeLaFactureDAcompte(tva.devis, tva.parts),
+        lignes: lignesDeLaFactureDAcompte(tva),
         reglements: [{ date: p.datePaiement, montant: p.montant, moyen: p.moyen, numero: p.numero, solde: false, libelle: null, acompteRang: null, factureDAcompte: null }],
         noteDeLAcompte: noteDeLaFactureDAcompte({ moyen: p.moyen, date: p.datePaiement }),
       },

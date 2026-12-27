@@ -184,12 +184,12 @@ const pageDe = (pages: PageLue[], titre: string) => pages.find((p) => p.texte.st
 const OCTOBRE: FenetreDuDossier = { du: "2026-10-01", au: "2026-10-31", debut: null, apres: null, jusqua: null };
 
 const FACTURES: FactureDuDossier[] = [
-  { numero: "F-2026-038", date: "2026-09-17", emiseLe: null, client: "M. Lefèvre", chantier: "Création de massif", parTaux: [{ taux: "10.00", ht: 234000, tva: 23400 }], ht: 234000, tva: 23400, ttc: 257400, avoirs: [], paiements: [{ id: "p38", date: "2026-10-08", saisiLe: null, montant: 257400, moyen: "virement", numero: null, figees: null }] },
-  { numero: "F-2026-041", date: "2026-10-05", emiseLe: null, client: "Mairie de Cholet", chantier: "Élagage des platanes", parTaux: [{ taux: "20.00", ht: 315000, tva: 63000 }], ht: 315000, tva: 63000, ttc: 378000, avoirs: [], paiements: [{ id: "p41", date: "2026-10-20", saisiLe: null, montant: 378000, moyen: "virement", numero: null, figees: null }] },
+  { numero: "F-2026-038", date: "2026-09-17", methode: "proportion", emiseLe: null, client: "M. Lefèvre", chantier: "Création de massif", parTaux: [{ taux: "10.00", ht: 234000, tva: 23400 }], ht: 234000, tva: 23400, ttc: 257400, avoirs: [], paiements: [{ id: "p38", date: "2026-10-08", saisiLe: null, montant: 257400, moyen: "virement", numero: null, figees: null }] },
+  { numero: "F-2026-041", date: "2026-10-05", methode: "proportion", emiseLe: null, client: "Mairie de Cholet", chantier: "Élagage des platanes", parTaux: [{ taux: "20.00", ht: 315000, tva: 63000 }], ht: 315000, tva: 63000, ttc: 378000, avoirs: [], paiements: [{ id: "p41", date: "2026-10-20", saisiLe: null, montant: 378000, moyen: "virement", numero: null, figees: null }] },
   {
     numero: "F-2026-042",
     date: "2026-10-12",
-    emiseLe: null,
+    methode: "proportion", emiseLe: null,
     client: "M. Roux",
     chantier: "Arrosage automatique",
     parTaux: [

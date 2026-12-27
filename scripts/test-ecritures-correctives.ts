@@ -289,7 +289,7 @@ async function main() {
   });
 
   // Son choix C du 22 décembre 2026 : ce que le registre du PDF en montre.
-  const facture = (f: Partial<FactureDuDossier> = {}): FactureDuDossier => ({ numero: "F-2026-040", date: "2026-11-10", client: "Mme Rendu", chantier: null, parTaux: [], ht: 150000, tva: 30000, ttc: 180000, emiseLe: instant("2026-11-10"), avoirs: [], paiements: [], ...f });
+  const facture = (f: Partial<FactureDuDossier> = {}): FactureDuDossier => ({ numero: "F-2026-040", date: "2026-11-10", client: "Mme Rendu", chantier: null, parTaux: [], ht: 150000, tva: 30000, ttc: 180000, methode: "proportion", emiseLe: instant("2026-11-10"), avoirs: [], paiements: [], ...f });
   const auRegistre = (c: Partial<Correction> & { apport?: number }, autour: { f?: FactureDuDossier; noms?: [string, string][]; arrets?: Arret[] } = {}) =>
     annulationsAuRegistre({
       annulations: [{ ...correction(c), apport: c.apport ?? 0 }],

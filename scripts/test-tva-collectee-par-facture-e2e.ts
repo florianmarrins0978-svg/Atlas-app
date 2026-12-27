@@ -117,15 +117,31 @@ async function main() {
   await page.goto(collectee, { waitUntil: "networkidle" });
   const ligneDe = (client: string) => page.locator('[data-atlas="ligne-calculette"]', { hasText: client });
 
-  await test("la facture payée en trois fois tient une seule ligne, à ses taux imprimés", async () => {
+  await test("la facture payée en trois fois tient une seule ligne, à son total, et ses trois règlements dessous", async () => {
     await ligneDe(SOLDEE).first().waitFor({ timeout: 30_000 });
     assert.equal(await ligneDe(SOLDEE).count(), 1, "la facture revient sur plusieurs lignes");
     const texte = sansEspaces(await ligneDe(SOLDEE).textContent());
-    // Payée trois fois le même jour (la suite paie aujourd'hui) : « le », pas « du ».
-    assert.ok(/3règlements.*le\d{2}\/\d{2}/.test(texte), `le nombre de règlements ou leur jour manque : « ${texte} »`);
-    // 480 € et 80 € à 20 %, 594 € et 30,97 € à 5,5 % : ce que la facture imprime.
-    for (const attendu of ["480,00€", "80,00€", "594,00€", "30,97€", "20%", "5,5%"]) {
+    // Sa planche du 27 décembre 2026 (`tva-acomptes-a-part.html`, D) : la pièce
+    // garde son total, chaque règlement dessous porte son jour et ses taux.
+    for (const attendu of ["3règlements", "1074,00€", "110,97€"]) {
       assert.ok(texte.includes(attendu), `« ${attendu} » manque à la ligne : « ${texte} »`);
+    }
+    const siennes = await page.locator('[data-atlas="reglement-calculette"]').evaluateAll(
+      (els, client) =>
+        els
+          .filter((el) => {
+            let x = el.previousElementSibling;
+            while (x && x.getAttribute("data-atlas") !== "ligne-calculette") x = x.previousElementSibling;
+            return (x?.textContent ?? "").includes(client);
+          })
+          .map((el) => (el.textContent ?? "").replace(/[\s\u00a0\u202f]/g, "")),
+      SOLDEE
+    );
+    assert.equal(siennes.length, 3, `${siennes.length} règlement(s) sous la facture`);
+    // Payée trois fois le même jour (la suite paie aujourd'hui), à proportion
+    // de ses deux taux : 529,35 €, 500 € et 44,65 €, chacun à 20 % et 5,5 %.
+    for (const montant of ["529,35€", "500,00€", "44,65€"]) {
+      assert.ok(siennes.some((r) => new RegExp(`^le\\d{2}/\\d{2}${montant}20%et5,5%`).test(r)), `le règlement de ${montant} manque : ${siennes.join(" | ")}`);
     }
   });
 

@@ -73,10 +73,22 @@ export function totauxDeLaFactureDAcompte(parts: readonly PartFigee[]): { ht: st
  * Ses lignes : une par taux, chacune nommant le devis. Un seul taux, une seule
  * ligne (le papier de la planche) ; plusieurs, le taux dit laquelle est
  * laquelle, et le papier en tire sa TVA par taux.
+ *
+ * **Payé d'abord au taux le plus haut, l'acompte paie une part désignée du
+ * devis** (`methode-des-taux.ts`, sa décision du 27 décembre 2026) : son
+ * papier la nomme, « Acompte sur la part à 20 % du devis n° … ». C'est ce qui
+ * rend la méthode opposable : un acompte paie les travaux qu'il désigne
+ * (rescrit BOI-RES-TVA-000213).
  */
-export function lignesDeLaFactureDAcompte(devis: string, parts: readonly PartFigee[]) {
+export function lignesDeLaFactureDAcompte(tva: Pick<TvaDeLAcompte, "devis" | "parts" | "methode">) {
+  const { devis, parts } = tva;
   return parts.map((p) => ({
-    libelle: parts.length > 1 ? `Acompte sur le devis n° ${devis}, TVA ${tauxLisible(p.taux)} %` : `Acompte sur le devis n° ${devis}`,
+    libelle:
+      tva.methode === "taux_haut"
+        ? `Acompte sur la part à ${tauxLisible(p.taux)} % du devis n° ${devis}`
+        : parts.length > 1
+          ? `Acompte sur le devis n° ${devis}, TVA ${tauxLisible(p.taux)} %`
+          : `Acompte sur le devis n° ${devis}`,
     quantite: "1",
     prixUnitaire: p.ht,
     montant: p.ht,

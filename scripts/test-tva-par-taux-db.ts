@@ -24,7 +24,7 @@ import { surlignageDeLaPiece } from "../src/lib/tva-par-taux";
 // ses pièces, sans seconde lecture.
 async function lesPieces(c: Parameters<typeof tvaDeLaPeriode>[0], debut: string, fin: string) {
   const { releve } = await tvaDeLaPeriode(c, { debut, fin });
-  return { releve, pieces: await piecesDuReleve(c, releve) };
+  return { releve, pieces: piecesDuReleve(releve) };
 }
 
 // **LA PAGE « TVA COLLECTÉE » À LA CALCULETTE, EN BASE** — sa planche du

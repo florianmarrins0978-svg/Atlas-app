@@ -6,6 +6,7 @@ import { nombreAccorde } from "./accord";
 import { enEuros } from "./euros";
 import type { Correction } from "./ecritures-correctives";
 import { ecartDesAcomptes, partsDesReglements, type PartFigee } from "./exigibilite-tva";
+import type { MethodeDesTaux } from "./methode-des-taux";
 import { jourNumerique } from "./jour";
 import { connuALaFin, dansLeDossier, type FenetreDuDossier, type LigneDuDossier } from "./pour-mon-comptable";
 
@@ -164,6 +165,8 @@ export type FactureDuDossier = {
   client: string;
   chantier: string | null;
   parTaux: PartDeTaux[];
+  /** Comment ses règlements se partagent entre ses taux, figé à son émission (migration 0268). */
+  methode: MethodeDesTaux;
   ht: number;
   tva: number;
   ttc: number;
@@ -219,21 +222,23 @@ export function clientDuDossier(nom: string | null): string {
  * dépend le reliquat du dernier, comme à l'écran TVA.
  */
 function tvaDueParReglement(f: FactureDuDossier): Map<string, number> {
-  const { facture, reglements } = commeALEcranTva(f);
-  return new Map(partsDesReglements(facture, reglements).map((r) => [r.reglement.id, enCentimes(r.tva)]));
+  const { facture, reglements, taux } = commeALEcranTva(f);
+  return new Map(partsDesReglements(facture, reglements, taux).map((r) => [r.reglement.id, enCentimes(r.tva)]));
 }
 
 /** La facture et ses règlements dans les mots de l'écran TVA, en euros : ses règles s'y appliquent telles quelles. */
 function commeALEcranTva(f: FactureDuDossier) {
+  const enEurosParTaux = (parts: readonly PartDeTaux[]) => parts.map((t) => ({ taux: t.taux, ht: centimesEnTexte(t.ht), tva: centimesEnTexte(t.tva) }));
   return {
     facture: {
       dateEmission: f.date,
       totalHt: centimesEnTexte(f.ht),
       totalTva: centimesEnTexte(f.tva),
       totalTtc: centimesEnTexte(f.ttc),
-      avoirs: f.avoirs.map((a) => ({ numero: a.numero, date: a.date, ht: centimesEnTexte(a.ht), tva: centimesEnTexte(a.tva), ttc: centimesEnTexte(a.ttc) })),
+      avoirs: f.avoirs.map((a) => ({ numero: a.numero, date: a.date, ht: centimesEnTexte(a.ht), tva: centimesEnTexte(a.tva), ttc: centimesEnTexte(a.ttc), parTaux: enEurosParTaux(a.parTaux) })),
     },
     reglements: f.paiements.map((p) => ({ id: p.id, date: p.date, montant: centimesEnTexte(p.montant), figees: p.figees })),
+    taux: { methode: f.methode, categories: enEurosParTaux(f.parTaux) },
   };
 }
 

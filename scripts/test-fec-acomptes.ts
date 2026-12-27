@@ -56,7 +56,7 @@ const FENETRE: FenetreDuDossier = { du: "2026-10-01", au: "2026-12-31", debut: n
 const facture: FactureDuDossier = {
   numero: "F-2026-044",
   date: "2026-12-02",
-  emiseLe: null,
+  methode: "proportion", emiseLe: null,
   client: "SARL Bâtir Ouest",
   chantier: "Extension de l'atelier",
   parTaux: [{ taux: "20.00", ht: 3000000, tva: 600000 }],
@@ -178,7 +178,8 @@ test("soldée par ses seuls acomptes, la facture rend due l'écart avec le devis
   const ecran = entreesDuReleve(
     { dateEmission: aDix.date, totalHt: "1090.91", totalTva: "109.09", totalTtc: "1200.00", avoirs: [] },
     [{ date: "2026-10-14", montant: "1200.00", figees: aDix.paiements[0]!.figees }],
-    "encaissements"
+    "encaissements",
+    { methode: "proportion", categories: [{ taux: "10.00", ht: "1090.91", tva: "109.09" }] }
   ).reduce((s, x) => s + Math.round(Number(x.tva) * 100), 0);
   assert.equal(ecran, 10909, "l'écran TVA déclare la TVA de la facture");
   assert.equal(solde(e, "44571"), -ecran, "le FEC rend due la même TVA que l'écran");
