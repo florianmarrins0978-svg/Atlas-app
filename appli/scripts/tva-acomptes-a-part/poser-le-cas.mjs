@@ -1,7 +1,7 @@
 // Pose le cas de la planche `appli/soignee/tva-acomptes-a-part.html` : le cas
 // de sa capture du 26 décembre 2026 (`../tva-collectee-par-facture/poser-le-cas.mjs`,
 // trois factures réglées en sept fois), plus un acompte reçu en décembre sur un
-// devis parti, avant sa facture. Les noms et les montants sont inventés.
+// devis parti à deux taux, avant sa facture. Les noms et les montants sont inventés.
 // Usage, sur une base de démonstration fraîche (`npm run db:seed`) :
 //   npx tsx appli/scripts/tva-acomptes-a-part/poser-le-cas.mjs
 import { execFileSync } from "node:child_process";
@@ -25,13 +25,16 @@ async function main() {
   if (!demo) throw new Error("Le compte de démonstration manque : npm run db:seed d'abord.");
   const ctx = { utilisateurId: demo.utilisateur, entrepriseId: demo.entreprise };
   const client = await clientsRepo.creerClient(ctx, { nom: "Garnier" });
-  const chantier = await chantiersRepo.creerChantier(ctx, { nom: "Clôture", clientId: client.id });
-  await prixRepo.ajouterLignePrix(ctx, chantier.id, "Clôture bois", "1500.00", { tauxTva: "20.00" });
+  // Un devis à deux taux (sa demande du 27 décembre : « pour les accompte je
+  // veux que tu fasse aussi la D ») : 720 € TTC à 20 %, 990 € TTC à 10 %.
+  const chantier = await chantiersRepo.creerChantier(ctx, { nom: "Salle de bains", clientId: client.id });
+  await prixRepo.ajouterLignePrix(ctx, chantier.id, "Meuble vasque", "600.00", { tauxTva: "20.00" });
+  await prixRepo.ajouterLignePrix(ctx, chantier.id, "Pose et plomberie", "900.00", { tauxTva: "10.00" });
   const d = await devisRepo.getOuCreerDevisBrouillon(ctx, chantier.id);
   await devisRepo.envoyerDevis(ctx, d.id);
-  const r = await noterAcompteDuChantier(ctx, chantier.id, { date: "2026-12-10", montant: "540", moyen: "virement" });
+  const r = await noterAcompteDuChantier(ctx, chantier.id, { date: "2026-12-10", montant: "513", moyen: "virement" });
   if (!r.ok) throw new Error(r.raison);
-  console.log("Posé : l'acompte de 540 € du 10 décembre, sur le devis de la clôture.");
+  console.log("Posé : l'acompte de 513 € du 10 décembre, sur le devis de la salle de bains.");
 }
 
 main()
