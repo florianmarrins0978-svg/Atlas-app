@@ -93,6 +93,14 @@ Joué sur sept noms neufs (`articleDuPrix`, `prixAchatsProposes`) : « BIG BAG t
 
 Ce que la règle A ne sait pas : « Haie de laurier : taille » reçoit encore le prix du plant de laurier, et « Évacuation de la terre » celui de la terre végétale. Le mot de l'article y est ; seul le sens (planter ou tailler, apporter ou évacuer) les sépare. Ouvert, à lui de dire si ça le gêne.
 
+## Une mesure dite au détour d'une phrase (sa demande du 28 décembre, « oui rejoue »)
+
+`scripts/eprouver-quantite-noyee.mts`, huit phrases (« il y en a sur 20 mètres », « dans les 35 mètres de long »…) contre le vrai modèle : 3 mesures perdues sur 24 avant, 0 sur 40 après. La cause, lue dans la consigne (`extraction-service.ts`) : la longueur d'une haie allait « dans description, jamais dans quantite », et l'exemple du photinia la mettait dans quantite. Corrigé à la racine : la longueur et la surface sont la quantité ; hauteur, diamètre et fût restent dans la description (vérifié : « 2 mètres de haut », « 40 cm au pied, 12 mètres de haut », « souches de 60 »). Ce que la correction supprime : la longueur dans la liste des dimensions qui ne vont jamais dans quantite. Suites relues de la consigne, 18, vertes (`test-metier-atlas.ts`, `test-lecture-dictee.ts`, `test-haie-par-essence-db.ts`…).
+
+Son prix dicté ressert au chantier suivant, joué de la phrase au devis (`scripts/eprouver-prix-dicte-retenu.mts`) : haie de laurier 18 € le ml puis 20 m : 360 € ; pose de pavés 5 € le m² puis 30 m² : 150 €, deux fois chacun.
+
+**Le prix dit sans quantité (son « oui » du 28 décembre) : pas encore fait.** Le prix unitaire se perd à la lecture (`structureDeLaPrestation`, `src/lib/prestation-structuree.ts:192` : sans quantité, pas de prix). Le garder change l'écran : une ligne à 18 € dont la quantité est vide. Or l'écran calcule le montant (quantité × prix) et ne bloque l'envoi que sur un montant nul (`ligneAttendSonPrix`, `src/lib/preparation-devis.ts:163`) : poser 18 € sur une quantité 1 laisserait partir un devis à 18 €. Il faut une quantité « à dire », donc une maquette d'abord (`CLAUDE.md` §3 bis).
+
 ## La revue indépendante
 
 Le skill `revue-des-oublis`, sur l'arbre non commité. Douze trouvailles, chacune relue dans le code.
