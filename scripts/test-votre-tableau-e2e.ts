@@ -95,7 +95,7 @@ type PartieSurLaPage = NonNullable<TraceDocument["parties"]>[number];
 
 /** Les parties de la page que « Votre tableau » montre, telles que le PDF les a posées. */
 async function partiesDeLaPage(page: Page): Promise<PartieSurLaPage[]> {
-  const r = await page.request.get(`${BASE}/api/reglages/tableau-du-devis`);
+  const r = await page.request.get(`${BASE}/api/reglages/tableau-du-papier?document=devis`);
   return ((await r.json()) as { parties: PartieSurLaPage[] }).parties;
 }
 
@@ -116,7 +116,7 @@ async function toucherLaPage(page: Page, partie: Partie, donnee: string) {
 
 /** La page que « Votre tableau » montre, lue comme son client la lira. */
 async function texteDeLaPage(page: Page): Promise<string> {
-  const r = await page.request.get(`${BASE}/api/reglages/tableau-du-devis`);
+  const r = await page.request.get(`${BASE}/api/reglages/tableau-du-papier?document=devis`);
   assert.equal(r.status(), 200);
   const lu = (await r.json()) as { pdf: string };
   return serre(await texteDuPdf(new Uint8Array(Buffer.from(lu.pdf, "base64"))));
@@ -147,7 +147,7 @@ async function main() {
     await page.waitForURL(`${BASE}/reglages/documents/allure/tableau`, {
       timeout: 30_000,
     });
-    assert.deepEqual(await attendre(formeARegler, (f) => f !== null, "le tableau de l'appli"), formeDeLAppli(situationOrdinaire("assujettie")));
+    assert.deepEqual(await attendre(formeARegler, (f) => f !== null, "le tableau de l'appli"), formeDeLAppli(situationOrdinaire("assujettie", "devis")));
     assert.equal(await formeValidee(), null, "le tableau s'imprime avant « Valider »");
     await page.locator('[data-atlas="tableau-partie-entouree"]').waitFor({ timeout: 30_000 });
     assert.match(await texteDeLaPage(page), /P\.U\.HT/, "la page montrée n'est pas en cases");
@@ -326,24 +326,31 @@ async function main() {
     }
   );
 
-  await cas("« La même chose pour la facture » : avec un tableau au devis, l'écran dit ensuite qu'ils sont pareils", async () => {
+  // Sa B du 28 décembre 2026 (« Pour la facture faut mettre à la fois la A et
+  // la B ») : la facture suit le tableau du devis, sans un second à régler.
+  await cas("« La même chose pour la facture » : la facture suit le tableau du devis, et l'écran dit qu'ils sont pareils", async () => {
     await page.goto(`${BASE}/reglages/documents/allure`, { waitUntil: "networkidle" });
     await page.click('[data-atlas="typo-merriweather"]');
     await page.locator('[data-atlas="allure-meme-chose"]').click();
     await page.locator('[data-atlas="allure-pareils"]').waitFor({ timeout: 20_000 });
-    const { rows } = await pool.query<{ forme: unknown }>(
-      `SELECT reglages->'forme' AS forme FROM allures_documents WHERE document = 'facture' AND etat = 'brouillon'
-        AND entreprise_id = (SELECT id FROM entreprises ORDER BY created_at LIMIT 1)`
+    const { rows } = await pool.query<{ forme: unknown; suit: boolean | null }>(
+      `SELECT reglages->'forme' AS forme, (reglages->>'formeDuDevis')::boolean AS suit FROM allures_documents
+        WHERE document = 'facture' AND etat = 'brouillon' AND entreprise_id = (SELECT id FROM entreprises ORDER BY created_at LIMIT 1)`
     );
-    assert.equal(rows[0]?.forme ?? null, null, "la facture a pris le tableau du devis");
+    assert.equal(rows[0]?.forme ?? null, null, "la facture a pris une copie du tableau du devis, qui ne le suivrait plus");
+    assert.equal(rows[0]?.suit, true, "la facture ne suit pas le tableau du devis");
   });
 
-  await cas("la facture n'a pas de tableau en cases à régler", async () => {
+  await cas("sur la facture, « Comme le devis » est prise, à côté de « Forme Cause » et d'« Un tableau en cases »", async () => {
     await page.goto(`${BASE}/reglages/documents/allure?document=facture`, {
       waitUntil: "networkidle",
     });
     await page.locator('[data-atlas="logo-placer"]').waitFor({ timeout: 30_000 });
-    assert.equal(await page.locator('[data-atlas="forme-tableau"]').count(), 0);
+    assert.equal(await page.locator('[data-atlas="forme-comme-le-devis"]').getAttribute("aria-pressed"), "true");
+    assert.equal(await page.locator('[data-atlas="forme-cause"]').getAttribute("aria-pressed"), "false");
+    assert.equal(await page.locator('[data-atlas="forme-tableau"]').getAttribute("aria-pressed"), "false");
+    // L'aperçu de la facture montre le tableau qu'elle imprimera : celui du devis.
+    assert.match(await page.locator('[data-atlas="allure-feuille-lignes"]').innerText(), /Montant H/);
   });
 
   await cas("en franchise de TVA, le tableau de l'appli n'a ni colonne de TVA ni case TVA, et l'aperçu non plus", async () => {
@@ -355,7 +362,7 @@ async function main() {
       await page.locator('[data-atlas="forme-tableau"]').click();
       await page.waitForURL(`${BASE}/reglages/documents/allure/tableau`, { timeout: 30_000 });
       const f = await attendre(formeARegler, (v) => v !== null, "le tableau de l'appli en franchise");
-      assert.deepEqual(f, formeDeLAppli(situationOrdinaire("franchise")));
+      assert.deepEqual(f, formeDeLAppli(situationOrdinaire("franchise", "devis")));
       assert.ok(!f!.lignes.colonnes.some((c) => c.donnee === "tva" || c.donnee === "ttc"), JSON.stringify(titres(f)));
       assert.equal(f!.tva.retiree, true);
       await page.goto(`${BASE}/reglages/documents/allure`, { waitUntil: "networkidle" });

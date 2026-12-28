@@ -1,4 +1,3 @@
-import Decimal from "decimal.js";
 import { mentionFranchise, sousFranchise } from "@/lib/franchise-tva";
 import { MENTION_AUTOLIQUIDATION } from "@/lib/autoliquidation";
 import { estUneEntreprise, estUnClientPublic } from "@/lib/civilite";
@@ -26,6 +25,7 @@ import {
   nomSurLaFacture,
   phraseMontantsVerses,
   tamponAcquittee,
+  totalRecu,
   type ReglementRecu,
 } from "@/lib/acomptes-facture";
 import { lireConditions, lignesConditionsFacture, type ConditionsLues } from "@/lib/conditions-documents";
@@ -188,7 +188,6 @@ function pageEnCases(
   tva: { franchise: boolean; sansTva: boolean }
 ): PageEnCases {
   const reglements = data.reglements ?? [];
-  const recus = reglements.reduce((somme, g) => somme.plus(g.montant), new Decimal(0));
   return {
     tableau: tableauImprime(
       forme,
@@ -201,7 +200,7 @@ function pageEnCases(
     },
     totaux: {
       ...(data.mainDoeuvreHt ? { mo: data.mainDoeuvreHt } : {}),
-      ...(reglements.length ? { acompte: recus.toFixed(2) } : {}),
+      ...(reglements.length ? { acompte: totalRecu(reglements) } : {}),
       net: netAPayer(data.totalTtc, reglements),
     },
   };

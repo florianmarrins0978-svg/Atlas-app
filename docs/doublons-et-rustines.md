@@ -132,6 +132,7 @@ Une vague, un domaine, trois à cinq corrections, chacune avec son test rouge.
 | l'autoliquidation d'un chantier introuvable vaut « non » | `preparation-envoi.ts:402, 410` | facture sans la mention, au lieu d'un refus | relevé |
 | des défauts de paramètres qui ne servent qu'aux suites | `sansTva = false`, `sousTraitance = false`, `alsaceMoselle = false`… | un appelant neuf qui les oublie facture avec TVA, sans erreur de type | relevé |
 | la période de TVA écrite deux fois | `pour-mon-comptable.ts:467`, `periode-tva.ts:95` | « 1ᵉʳ trimestre » contre « 1er trimestre » | corrigé le 20 décembre 2026 : `rangDuTrimestre` (`src/lib/periode.ts`), que les deux emploient, écrit « 1ᵉʳ trimestre » (sa décision) |
+| une somme décimale écrite en ligne (`reduce((s, x) => s.plus(…), new Decimal(0))`), que `sommeDesMontants` (`src/lib/euros.ts`) fait | `git grep -n -E 'reduce\(\(\w+, \w+\) => \w+\.plus\(' -- src` : 34 hors de `euros.ts` (`proposition-prix.ts`, `reduction-devis.ts`, `tva-par-taux.ts`, `factures.ts:3307`…), relevé le 28 décembre 2026 par la revue du lot de la facture en cases | aucun écart mesuré ; beaucoup gardent un `Decimal` pour la suite du calcul, ou arrondissent autrement (`toFixed()` sans centimes) : chacune demande ses suites. Les trois du lot (`devis-pdf.ts`, `facture-pdf.ts`, `totalRecu`) passent par `sommeDesMontants` | relevé |
 
 ### Sécurité
 

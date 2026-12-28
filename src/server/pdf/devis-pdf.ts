@@ -1,4 +1,4 @@
-import Decimal from "decimal.js";
+import { sommeDesMontants } from "@/lib/euros";
 import { numeroDuDevisSurLePapier } from "@/lib/numero-documents";
 import { mentionFranchise, sousFranchise } from "@/lib/franchise-tva";
 import { MENTION_AUTOLIQUIDATION } from "@/lib/autoliquidation";
@@ -372,7 +372,6 @@ function pageEnCases(
   mainDoeuvre: string | null,
   tva: { franchise: boolean; sansTva: boolean }
 ): PageEnCases {
-  const acompte = echeancier.lignes.reduce((somme, l) => somme.plus(l.montant), new Decimal(0));
   return {
     tableau: tableauImprime(
       forme,
@@ -385,7 +384,7 @@ function pageEnCases(
     },
     totaux: {
       ...(mainDoeuvre ? { mo: mainDoeuvre } : {}),
-      ...(echeancier.lignes.length ? { acompte: acompte.toFixed(2) } : {}),
+      ...(echeancier.lignes.length ? { acompte: sommeDesMontants(echeancier.lignes.map((l) => l.montant)) } : {}),
     },
   };
 }

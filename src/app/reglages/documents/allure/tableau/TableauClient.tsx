@@ -508,7 +508,7 @@ export default function TableauClient({
       <div className="mt-8 flex flex-col gap-3">
         <Link
           // Sa flèche le ramène ici : « Toujours un retour » (sa règle du 24 décembre 2026).
-          href={`${adresseDe("/reglages/documents/allure/placer", document)}?depuis=tableau`}
+          href={adresseDe("/reglages/documents/allure/placer", document, { depuis: "tableau" })}
           data-atlas="tableau-placer"
           className="flex h-[52px] items-center justify-center rounded-full text-[16px] font-semibold"
           style={{ border: `1.5px solid ${colors.or}`, color: colors.or }}

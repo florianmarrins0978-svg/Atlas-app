@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
+import { eq } from "drizzle-orm";
 import { pool } from "../src/server/db/client";
+import { entreprises } from "../src/server/db/schema";
 import { withEntreprise } from "../src/server/db/with-entreprise";
 import { creerEntreprise } from "../src/server/repositories/entreprises";
 import { creerChantier } from "../src/server/repositories/chantiers";
@@ -123,8 +125,12 @@ async function main() {
     await placer(ctx, "devis", supprimerUnTexte({ textes: [EN_TETE, VERTE, ETEINT], supprimes: [] }, 1));
     await validerLesAllures(ctx);
     assert.deepEqual(await ses(ctx), { textes: [EN_TETE, ETEINT] }, "un papier validé garde un supprimé");
-    const [{ doc_places }] = (await pool.query("SELECT doc_places FROM entreprises WHERE id = $1", [ctx.entrepriseId])).rows;
-    assert.equal(doc_places.supprimes, undefined, "la colonne du devis garde un supprimé");
+    // Lue sous son entreprise : `entreprises` est sous RLS (migration 0272).
+    const [{ docPlaces }] = await withEntreprise(ctx.utilisateurId, ctx.entrepriseId, (tx) =>
+      tx.select({ docPlaces: entreprises.docPlaces }).from(entreprises).where(eq(entreprises.id, ctx.entrepriseId))
+    );
+    assert.ok(docPlaces, "la colonne du devis ne se lit pas");
+    assert.equal((docPlaces as { supprimes?: unknown }).supprimes, undefined, "la colonne du devis garde un supprimé");
     const page = await pageDuDevis(ctx, devis.id);
     assert.doesNotMatch(page, /Lejardinquipousse/, "le texte supprimé est encore sur la page");
     assert.match(page, /Jardinsetterrasses/, "un texte gardé a disparu de la page");

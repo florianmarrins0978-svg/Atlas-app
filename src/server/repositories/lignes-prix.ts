@@ -12,7 +12,7 @@ import { listerTarifs } from "./tarifs";
 import { montantDeLaLigne } from "../../lib/montant-de-ligne";
 import { memeValeur } from "../../lib/hausse-du-devis";
 import { uniteAdmise } from "../../lib/unite-de-ligne";
-import { referenceAdmise, referenceSansLeFournisseur } from "../../lib/prix-achat";
+import { referenceAdmise } from "../../lib/prix-achat";
 import { lireLeNombreTape, nombreDeLigneLu, type CaseDeLigne } from "../../lib/montant-ecrivable";
 import { mainDoeuvreAdditionnee, morceauDeSaLigne, partsAppliquees, type LigneDeMainOeuvre, type TravailRepris } from "../../lib/feuille-main-oeuvre";
 import type { LienDeLaLigne } from "../../lib/reponses-sous-le-travail";
@@ -55,8 +55,6 @@ export class NombreDeLigneRefuseError extends Error {
       prixAncien: string | null;
       prixGrille: string | null;
       achatRetenu: string | null;
-      /** Tombée avec le fournisseur que l'écran a effacé d'avance, elle revient avec lui. */
-      reference: string | null;
     } | null
   ) {
     super(raison);
@@ -321,7 +319,6 @@ async function reecrireLigne(
         prixAncien: avant.prixAncien,
         prixGrille: avant.prixGrille,
         achatRetenu: avant.achatRetenu,
-        reference: avant.reference,
       }
     : null;
   data = {
@@ -440,10 +437,10 @@ async function reecrireLigne(
   // un prix qu'il a changé dirait d'où vient un chiffre qui n'en vient plus.
   // En valeur, comme la reprise : la case du prix quittée sans retouche le
   // renvoie écrit autrement, et ce n'est pas un prix changé. **La référence
-  // de l'article tombe avec lui** (migration 0260) : elle venait du même
-  // choix, et rien ne dit plus que la ligne est cet article-là. **Sans
-  // fournisseur, la référence est la sienne** (sa A du 28 décembre 2026) :
-  // tapée dans sa case, elle reste.
+  // reste** : elle nomme l'article, la mention dit d'où vient le prix, et un
+  // prix retapé ne change pas d'article. Sa case « Réf. » la lui montre, il la
+  // change s'il veut (sa A du 28 décembre 2026 ; tombée avec le prix, elle
+  // effaçait aussi celle qu'il avait retouchée, la revue du même jour).
   if (
     duServeur?.achatRetenu === undefined &&
     avant?.achatRetenu != null &&
@@ -451,7 +448,6 @@ async function reecrireLigne(
     !memeValeur(patch.prixUnitaire, avant.prixUnitaire)
   ) {
     patch.achatRetenu = null;
-    patch.reference = referenceSansLeFournisseur(avant);
   }
   const [row] = await tx
     .update(lignesPrix)
@@ -836,7 +832,7 @@ export async function reprendreLesLignesPrix(
       mainDoeuvre: l.mainDoeuvre,
       partMainDoeuvre: l.partMainDoeuvre,
       joursMainDoeuvre: l.joursMainDoeuvre,
-      reference: referenceSansLeFournisseur(l),
+      reference: l.reference,
     })),
     grille.map((t) => ({ intitule: t.intitule, prix: t.prix, unite: t.unite }))
   );

@@ -1,5 +1,6 @@
 "use client";
 
+import { nombreAccorde } from "@/lib/accord";
 import { useLayoutEffect, useRef, useState } from "react";
 import BottomSheet from "./BottomSheet";
 import IconeTrait from "./IconeTrait";
@@ -183,7 +184,7 @@ function Contenu({ donnees, saLigne, repartition, onValider, onFermer }: Props) 
         calcul:
           tarifLu === null
             ? "Sans prix du jour par homme, la ligne arrivera à chiffrer."
-            : `${hommes} ${hommes > 1 ? "hommes" : "homme"} × ${DUREES_MAIN_OEUVRE[rang].libelle} × ${virgule(Number(tarifLu))} €`,
+            : `${nombreAccorde(hommes, "homme", "hommes")} × ${DUREES_MAIN_OEUVRE[rang].libelle} × ${virgule(Number(tarifLu))} €`,
       }
     : null;
   const deSesPartenaires = partenaires.map((r) => {

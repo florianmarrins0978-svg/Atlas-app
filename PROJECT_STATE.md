@@ -1,5 +1,9 @@
 # État du projet
 
+## REPRENDRE SON DEVIS, LOT 4 : LA CASE RÉF. ET LA FACTURE EN CASES (28 décembre 2026) : CODÉ, PAS SUR `main`
+
+Sur la branche `claude/pensive-noether-enq6ik`, avec les lots 1 à 3. La case Réf. sur la ligne, seulement en cases avec une colonne Réf. ; la facture en « Forme Cause », « Comme le devis » ou son tableau à elle (migration 0273). Détail : `docs/lot-la-facture-en-cases.md`. Niveau 3 : batterie sur son « oui », puis `main`.
+
 ## REPRENDRE SON DEVIS, LOT 3 : CE QUE LE LOT 2 LAISSAIT OUVERT (27 décembre 2026) : CODÉ, PAS SUR `main`
 
 Sur la branche `claude/pensive-noether-enq6ik`, avec les lots 1 et 2. Sa page lue, chaque partie encadrée et nommée (`SaPageLue`) ; ses coordonnées au bas de chaque page du devis en cases. Détail : `docs/lot-ce-qui-manquait.md`. Niveau 3 : batterie sur son « oui », puis `main`. Les planches de la référence tapée et de la facture en cases suivent, en lots à part.

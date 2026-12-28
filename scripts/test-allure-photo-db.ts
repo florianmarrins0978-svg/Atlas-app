@@ -405,16 +405,27 @@ async function main() {
       assert.deepEqual(donnees((await sesReglagesDe(assujetti, "devis")).forme!.totaux), ["ht", "ttc", "tva"]);
     });
 
-    await essai("un devis sans tableau ne touche pas à la forme qu'il a ; la photo de sa facture n'en prend pas, et le dit", async () => {
+    // Sa réponse du 28 décembre 2026 (*« Pour la facture faut mettre à la fois
+    // la A et la B »*) : la photo de sa facture lui donne son tableau à elle.
+    await essai("un devis sans tableau ne touche pas à la forme qu'il a ; la photo de sa facture lui donne son tableau, à ses cases, encadré", async () => {
       const ctx = await monter();
       await photographier(ctx, {}, {}, "devis", [], SON_TABLEAU);
       const avant = (await sesReglagesDe(ctx, "devis")).forme;
       await photographier(ctx, {}, {}, "devis");
       assert.deepEqual((await sesReglagesDe(ctx, "devis")).forme, avant, "une photo sans tableau a retiré son tableau");
       const f = await photographier(ctx, {}, {}, "facture", [], SON_TABLEAU);
-      assert.equal((await sesReglagesDe(ctx, "facture")).forme, null, "la facture a pris une forme en cases");
-      assert.match(f.repris.reserve ?? "", /tableau ne se reprend que sur le devis/);
-      assert.deepEqual(cadresDe(f), [], "la photo de sa facture encadre un tableau qu'elle ne reprend pas");
+      const sienne = (await sesReglagesDe(ctx, "facture")).forme;
+      assert.ok(sienne, "la photo de sa facture ne lui a pas donné son tableau");
+      assert.equal((await sesReglagesDe(ctx, "facture")).formeDuDevis, false, "son tableau lu suit encore celui du devis");
+      assert.deepEqual(sienne.lignes.colonnes.map((c) => c.titre).slice(0, 4), ["Réf", "Désignation", "Qté", "Montant H"], "ses intitulés ne sont pas ceux de sa photo");
+      // Ce qu'une facture doit porter s'ajoute, à ses cases : son numéro et sa date.
+      for (const d of ["numero", "date"]) assert.ok(sienne.cases.colonnes.some((c) => c.donnee === d), `la case ${d} manque à la facture`);
+      assert.ok(sienne.totaux.colonnes.some((c) => c.donnee === "net"), "le net à payer manque à la facture");
+      assert.deepEqual((await sesReglagesDe(ctx, "devis")).forme, avant, "la photo de la facture a changé le tableau du devis");
+      assert.doesNotMatch(f.repris.reserve ?? "", /tableau/, "la photo de sa facture dit encore qu'elle ne reprend pas le tableau");
+      assert.ok(f.repris.repris.includes("votre tableau"), f.repris.repris.join(", "));
+      assert.deepEqual(cadresDe(f), CADRES_DU_TABLEAU, "la photo de sa facture n'encadre pas son tableau repris");
+      assert.deepEqual(f.repris.changement.allures.aValider.slice().sort(), ["devis", "facture"]);
     });
 
     await essai("sa photo encadre ce qui a été lu et repris, rien d'autre : un cadre illisible ou sans sa partie ne se pose pas", async () => {

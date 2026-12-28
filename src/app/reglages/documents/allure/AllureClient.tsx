@@ -135,11 +135,13 @@ export default function AllureClient({
   const [quoi, setQuoi] = useState<DocumentHabille>(documentInitial);
   const { allure, logos, places, fond: fondCle } = etat.reglages[quoi];
   const situation = situationOrdinaire(regimeTva, quoi);
-  // Son tableau : la forme Cause, celui du devis (la facture seule, quand le
-  // devis en a un), ou le sien.
-  const avecCommeLeDevis = quoi === "facture" && etat.reglages.devis.forme !== null;
+  // Son tableau : la forme Cause, celui du devis (la facture seule), ou le
+  // sien. « Comme le devis » se montre même quand le devis est à la forme
+  // Cause : c'est ce que la facture fait tant qu'il n'a rien choisi, et
+  // « Forme Cause » doit pouvoir l'en détacher (la revue du 28 décembre 2026).
+  const avecCommeLeDevis = quoi === "facture";
   const choixDuTableau: "cause" | "devis" | "sienne" =
-    etat.reglages[quoi].forme !== null ? "sienne" : avecCommeLeDevis && etat.reglages.facture.formeDuDevis ? "devis" : "cause";
+    etat.reglages[quoi].forme !== null ? "sienne" : etat.reglages[quoi].formeDuDevis ? "devis" : "cause";
   // Un seul champ de fichier pour tous les gestes : celui qui l'ouvre dit ce
   // que l'image deviendra. Par défaut, un logo de plus.
   const cible = useRef<{ geste: "ajouter" } | { geste: "changer"; id: string | null } | { geste: "fond" }>({
@@ -562,7 +564,7 @@ export default function AllureClient({
               dataAtlas="forme-comme-le-devis"
               pris={choixDuTableau === "devis"}
               titre="Comme le devis"
-              detail="Son tableau, ses mesures."
+              detail="Elle suit le devis."
               onChoix={() => {
                 if (choixDuTableau === "devis") return;
                 demarrer(async () => void (await suivre(formeDuDevisPourLaFactureAction)));

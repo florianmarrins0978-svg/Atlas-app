@@ -1,3 +1,4 @@
+import { nombreAccorde } from "./accord";
 import { sansTva } from "./franchise-tva";
 import { cadreEnMilliemes, objet, type CadreDeLaPage } from "./logo-de-la-photo";
 import { LIBELLE_TOTAL_A_PAYER } from "./lignes-du-papier";
@@ -869,8 +870,6 @@ export function exempleDeLaColonne(colonne: { donnee: string | null }, imprimees
   return imprimee ? imprimee.exemple : "";
 }
 
-const compte = (n: number, un: string, plusieurs: string) => `${n} ${n > 1 ? plusieurs : un}`;
-
 /**
  * Le nom d'une partie lue, tel que l'étape « Lu » de sa planche l'écrit sur son
  * cadre : « 3 cases », « 6 colonnes », « TVA par taux », « 5 totaux ». Compté
@@ -878,10 +877,10 @@ const compte = (n: number, un: string, plusieurs: string) => `${n} ${n > 1 ? plu
  * sous format tableau ») : ce que l'appli y ajoute ensuite n'a pas été lu.
  */
 export function nomDeLaPartieLue(partie: Partie, lues: number): string {
-  if (partie === "cases") return compte(lues, "case", "cases");
-  if (partie === "lignes") return compte(lues, "colonne", "colonnes");
+  if (partie === "cases") return nombreAccorde(lues, "case", "cases");
+  if (partie === "lignes") return nombreAccorde(lues, "colonne", "colonnes");
   if (partie === "tva") return "TVA par taux";
-  return compte(lues, "total", "totaux");
+  return nombreAccorde(lues, "total", "totaux");
 }
 
 /**

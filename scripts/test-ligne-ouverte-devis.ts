@@ -81,6 +81,14 @@ cas("le premier mot écrit fait naître la ligne", () => {
   assert.equal(ligneOuverteAEcrire({ libelle: "Abattage d'un chêne", quantite: "1", prixUnitaire: "", unite: null }), true);
 });
 
+cas("la référence tapée la première fait naître la ligne ; des espaces, non", () => {
+  // La case « Réf. » quittée sur la ligne ouverte (la revue du 28 décembre 2026) :
+  // sans elle, la référence restait à l'écran et n'allait nulle part.
+  assert.equal(ligneOuverteAEcrire({ libelle: "", quantite: "1", prixUnitaire: "", unite: null, reference: "PG-150" }), true);
+  assert.equal(ligneOuverteAEcrire({ libelle: "", quantite: "1", prixUnitaire: "", unite: null, reference: "   " }), false);
+  assert.equal(ligneOuverteAEcrire({ libelle: "", quantite: "1", prixUnitaire: "", unite: null, reference: null }), false);
+});
+
 cas("un prix seul suffit, et une quantité seule aussi", () => {
   // Il pose parfois le montant avant le libellé — une ligne qui n'aurait que
   // son prix doit survivre au rechargement comme les autres.

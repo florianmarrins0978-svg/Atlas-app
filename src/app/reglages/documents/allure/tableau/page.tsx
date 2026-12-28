@@ -4,7 +4,7 @@ import { getCurrentCtx } from "@/server/session-ctx";
 import { estProprietaire } from "@/server/autorisation";
 import { sesAllures } from "@/server/repositories/allures-documents";
 import { getEntreprise } from "@/server/repositories/entreprises";
-import { adresseDe, tableauDeDepart, type DocumentHabille } from "@/lib/reglages-du-papier";
+import { adresseDe, documentDemande, tableauDeDepart } from "@/lib/reglages-du-papier";
 import RubriqueReservee from "../../../RubriqueReservee";
 import TableauClient from "./TableauClient";
 import { situationOrdinaire } from "@/lib/tableau-en-cases";
@@ -32,7 +32,7 @@ export default async function TableauPage({ searchParams }: { searchParams: Prom
     getEntreprise(ctx),
     searchParams,
   ]);
-  const document: DocumentHabille = demande === "facture" ? "facture" : "devis";
+  const document = documentDemande(demande);
   // En franchise, la TVA n'est pas une donnée que la pièce doit porter : ses gestes le savent.
   const situation = situationOrdinaire(entreprise?.regimeTva, document);
 

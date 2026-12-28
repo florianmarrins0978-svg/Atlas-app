@@ -467,25 +467,26 @@ export type LignesDuDevisApresLeForfait =
  * lignes rendues : elles se relisent comme la page les lit
  * (`reponsesSousLesLignes`), jamais devinées par l'écran.
  */
+async function lignesALEcran(ctx: Awaited<ReturnType<typeof getCurrentCtx>>, chantierId: string, lignes: Extract<LignesApresLeForfait, { ok: true }>["lignes"]) {
+  const [liens, prestationsDuDevis] = await Promise.all([
+    liensDesLignesDuChantier(ctx, chantierId),
+    listerPrestationsDuDevis(ctx, chantierId),
+  ]);
+  const reponses = reponsesSousLesLignes(liens, prestationsDuDevis);
+  return lignes.map(({ lignesDuForfait, ...l }) => ({
+    ...l,
+    forfait: seDelie(lignesDuForfait),
+    reponses: reponses[l.id] ?? [],
+  }));
+}
+
 async function versLEcran(
   ctx: Awaited<ReturnType<typeof getCurrentCtx>>,
   chantierId: string,
   fait: LignesApresLeForfait
 ): Promise<LignesDuDevisApresLeForfait> {
   if (!fait.ok) return fait;
-  const [liens, prestationsDuDevis] = await Promise.all([
-    liensDesLignesDuChantier(ctx, chantierId),
-    listerPrestationsDuDevis(ctx, chantierId),
-  ]);
-  const reponses = reponsesSousLesLignes(liens, prestationsDuDevis);
-  return {
-    ok: true,
-    lignes: fait.lignes.map(({ lignesDuForfait, ...l }) => ({
-      ...l,
-      forfait: seDelie(lignesDuForfait),
-      reponses: reponses[l.id] ?? [],
-    })),
-  };
+  return { ok: true, lignes: await lignesALEcran(ctx, chantierId, fait.lignes) };
 }
 
 export async function lierEnForfaitAction(
@@ -660,29 +661,15 @@ export async function appliquerRetouchesAction(chantierId: string, changements: 
   const devis = await getDevisPourChantier(ctx, chantierId);
   declarerLEcriture();
   return {
-    lignes: lignes.map((l) => ({
-      id: l.id,
-      libelle: l.libelle,
-      quantite: l.quantite,
-      prixUnitaire: l.prixUnitaire,
-      montant: l.montant,
-      // L'écran se recale sur ce que rend cette action : sans la mention, le
-      // fournisseur choisi disparaîtrait de sous sa ligne. L'action est gardée
-      // par `exigerGestionDevis` : qui la joue rédige le devis.
-      achatRetenu: l.achatRetenu,
-      // **« À CHIFFRER » REPARTAIT AVEC LES LIGNES, ET IL NE PARTAIT PAS.**
-      // Trouvé le 11 septembre 2026 en branchant le champ du prix sur ce
-      // drapeau : l'écran se recale ENTIÈREMENT sur ce que rend cette action,
-      // et comme elle ne rendait pas le drapeau, toutes les lignes le
-      // perdaient après la moindre dictée. « À chiffrer » devenait alors
-      // « 0,00 € » sous ses yeux — une ligne non chiffrée présentée comme
-      // GRATUITE, sur le document qui part chez son client. Le garde-fou de
-      // l'envoi tenait encore, lui : il relit la base, pas l'écran.
-      aChiffrer: l.aChiffrer,
-      // Et sa mise en forme : sans elle, l'écran recalé montrerait la ligne
-      // nue, et le premier passage dans la case l'effacerait en base.
-      miseEnForme: l.miseEnForme,
-    })),
+    // **L'écran se recale ENTIÈREMENT sur ces lignes : elles repartent
+    // entières**, comme après un forfait (`lignesALEcran`). Rendues champ par
+    // champ, chaque colonne neuve s'oubliait : « à chiffrer » le 11 septembre
+    // 2026 (une ligne non chiffrée devenue « 0,00 € » sous ses yeux), puis la
+    // mise en forme, puis la référence le 28 décembre (la case Réf. vidée à
+    // l'écran, que le premier passage effaçait en base). La mention du
+    // fournisseur en fait partie : l'action est gardée par
+    // `exigerGestionDevis`, qui la joue rédige le devis.
+    lignes: await lignesALEcran(ctx, chantierId, lignes),
     reductionPourcent: devis?.reductionPourcent ?? null,
   };
 }

@@ -3,7 +3,7 @@ import { colors, font } from "@/lib/design-tokens";
 import { getCurrentCtx } from "@/server/session-ctx";
 import { estProprietaire } from "@/server/autorisation";
 import { sesAllures } from "@/server/repositories/allures-documents";
-import { adresseDe } from "@/lib/reglages-du-papier";
+import { adresseDe, documentDemande } from "@/lib/reglages-du-papier";
 import { typographieDe } from "@/lib/allure-documents";
 import RubriqueReservee from "../../../RubriqueReservee";
 import PlacerClient from "./PlacerClient";
@@ -32,7 +32,7 @@ export default async function PlacerPage({ searchParams }: { searchParams: Promi
   }
 
   const [{ reglages, aValider }, demande] = await Promise.all([sesAllures(ctx), searchParams]);
-  const document = demande.document === "facture" ? "facture" : "devis";
+  const document = documentDemande(demande.document);
   const { allure, logos, places, fond } = reglages[document];
 
   return (
@@ -42,8 +42,8 @@ export default async function PlacerPage({ searchParams }: { searchParams: Promi
         titre="Placer mon logo"
         // Venu de « Votre tableau », sa flèche l'y ramène (sa règle du 24 décembre 2026 : toujours un retour).
         retour={
-          demande.depuis === "tableau" && document === "devis"
-            ? { href: "/reglages/documents/allure/tableau", libelle: "Retour à Votre tableau" }
+          demande.depuis === "tableau"
+            ? { href: adresseDe("/reglages/documents/allure/tableau", document), libelle: "Retour à Votre tableau" }
             : { href: adresseDe("/reglages/documents/allure", document), libelle: "Retour à L'allure de mes devis" }
         }
       />

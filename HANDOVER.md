@@ -1,12 +1,21 @@
 # Reprendre le travail
 
+## LA CASE RÉF. ET LA FACTURE EN CASES (28 décembre 2026), CODÉ, PAS SUR `main`
+
+`ARCHITECTURE.md` §782, migration 0273 (étendre seul), document de retour `docs/lot-la-facture-en-cases.md`. Avant d'y toucher :
+
+- **ce qu'une facture imprime se décide par `formeImprimee`** (« Comme le devis » : le tableau du devis, suivi) ; une facture émise par sa forme figée (`factures.doc_forme`) ;
+- **la case Réf. se montre par `montreLaReference` sur la forme qui s'imprime** (`formeQuiSImprime`), jamais sur le réglage en cours ;
+- **une action dont l'écran se recale sur ses lignes les rend entières** (`lignesALEcran`, `devis-complet/actions.ts`) : rendre un champ à la main oubliait le suivant, la référence après « à chiffrer » et la mise en forme ;
+- **la photo d'une facture sur un vrai modèle n'a pas été jouée** (OpenAI répondait 429) : `npx tsx scripts/eprouver-tableau-de-la-photo.mts`, sur son espace.
+
 ## LE TABLEAU EN CASES (27 décembre 2026), CODÉ, PAS SUR `main`
 
 `ARCHITECTURE.md` §781, migration 0260 (étendre seul), document de retour `docs/lot-tableau-en-cases.md`. Avant d'y toucher :
 
 - **une colonne ne s'imprime que par `tableauImprime(forme, situation)`** : le PDF, la miniature de « L'allure » et la bande de « Votre tableau » ; une règle ajoutée ailleurs ferait régler autre chose que ce que son client reçoit ;
-- **un régime de TVA se passe, il ne se suppose pas** : `situationOrdinaire(regimeTva)` pour les écrans de réglage et la photo, la situation du devis pour son papier ; `formeDeLAppli` n'a pas de défaut ;
-- **la forme se pose par `avecLaForme`, et nulle part ailleurs** : « Garder la forme Cause » range le tableau dans `formeQuittee`, une forme posée l'oublie, « Valider » aussi (`aImprimer`) ;
+- **un régime de TVA se passe, il ne se suppose pas** : `situationOrdinaire(regimeTva, document)` pour les écrans de réglage et la photo, la situation du devis pour son papier ; `formeDeLAppli` n'a pas de défaut ;
+- **la forme se pose par `avecLaForme`, et nulle part ailleurs** : « Garder la forme Cause » range le tableau dans `formeQuittee`, une forme posée l'oublie, « Valider » aussi (`aImprimer`) ; « Comme le devis » passe par elle (`avecLaFormeDuDevis`) ;
 - **l'exemple sous un intitulé vient de la trace du PDF** (`exemple`, `cadreEnCases`) : ne pas recomposer un montant à l'écran ;
 - **seul un fichier que pdf.js refuse lève `PdfQuiNeSOuvrePas`** (`premiere-page.ts`) : un `catch` plus large redirait « Ce PDF ne s'ouvre pas » pour une peinture ratée (`test-logo-pdf-au-navigateur`) ;
 - **la normalisation des intitulés garde « ° »** : « N° TVA » se lit « n° tva » (`D_UN_AUTRE`) ;

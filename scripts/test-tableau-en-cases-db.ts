@@ -23,7 +23,7 @@ import { achatQuiChiffreLAjout } from "../src/server/chiffrage/ajouts-dictes";
 import { reglerUnDocument, reprendreLeDevis, sesAllures, sesReglages, validerLesAllures } from "../src/server/repositories/allures-documents";
 import { ceQueLAchatLaisse } from "../src/lib/prix-achat";
 import { avecLaForme } from "../src/lib/reglages-du-papier";
-import { basculerLaTva, formeLue, situationOrdinaire, type FormeEnCases } from "../src/lib/tableau-en-cases";
+import { basculerLaTva, formeDeLaFacture, formeLue, situationOrdinaire, type FormeEnCases } from "../src/lib/tableau-en-cases";
 import { fermerLimiteur } from "../src/server/rate-limit";
 import { nettoyerBase, prouverIdentite } from "./_test-db";
 import { pagesDuPdf, serre, texteDuPdf } from "./_simulation-du-dossier";
@@ -72,7 +72,7 @@ const FORME = (): FormeEnCases => {
       ],
       totaux: [{ titre: "Total HT", largeur: 52 }, { titre: "TVA", largeur: 44 }, { titre: "NET A PAYER", largeur: 60 }],
     },
-    situationOrdinaire("assujettie")
+    situationOrdinaire("assujettie", "devis")
   );
   assert.ok(f);
   return f;
@@ -111,29 +111,35 @@ async function main() {
     assert.deepEqual((await sesAllures(ctx)).reglages.devis.forme, forme, "l'écran ne relit pas la forme validée");
   });
 
-  await essai("« La même chose pour la facture » ne lui donne pas la forme ; valider les deux la laisse sans", async () => {
+  // Sa réponse du 28 décembre 2026 (*« Pour la facture faut mettre à la fois
+  // la A et la B »*) : sans tableau à elle, la facture suit celui du devis,
+  // relu à ses cases (`formeDeLaFacture`). Le tableau ne se recopie pas sur
+  // elle : il se résout à l'impression, et le devis qui change l'emmène.
+  await essai("« La même chose pour la facture » lui fait suivre le tableau du devis, lu à ses cases ; validée, il s'imprime sur elle", async () => {
     const ctx = await monter("Facture");
     await regler(ctx, FORME());
     const r = await reprendreLeDevis(ctx);
-    assert.equal(r.allures.reglages.facture.forme, null);
+    assert.equal(r.allures.reglages.facture.forme, null, "le tableau du devis s'est recopié sur la facture");
+    assert.equal(r.allures.reglages.facture.formeDuDevis, true, "« La même chose » ne la fait pas suivre le devis");
+    assert.deepEqual((await sesReglages(ctx, "facture")).forme, formeDeLaFacture(FORME()), "l'aperçu de la facture n'a pas le tableau du devis");
     await validerLesAllures(ctx);
-    assert.equal((await sesReglages(ctx, "facture")).forme, null, "la facture en cases n'est pas dessinée");
-    assert.deepEqual((await sesReglages(ctx, "devis")).forme, FORME());
+    assert.deepEqual((await sesReglages(ctx, "facture")).forme, formeDeLaFacture(FORME()));
+    assert.deepEqual((await sesReglages(ctx, "devis")).forme, FORME(), "le devis a perdu son tableau");
   });
 
-  await essai("une facture sans réglage à elle ne prend pas la forme validée du devis : ni l'écran, ni le papier, ni « la même chose »", async () => {
+  await essai("une facture sans réglage à elle suit le tableau validé du devis : l'écran, le papier ; un tableau du devis non validé ne la touche pas", async () => {
     const ctx = await monter("Facture sans ligne");
     await regler(ctx, FORME());
+    const papier = async () => (await withEntreprise(ctx.utilisateurId, ctx.entrepriseId, (tx) => allureDesDocuments(tx, ctx.entrepriseId, "facture"))).forme;
+    assert.equal(await papier(), null, "le tableau du devis non validé s'imprime sur la facture");
     await validerLesAllures(ctx);
-    assert.equal((await sesReglages(ctx, "facture")).forme, null, "l'écran de la facture montre la forme du devis");
-    assert.equal((await sesAllures(ctx)).reglages.facture.forme, null, "« Mon papier » montre la forme du devis à la facture");
-    const papier = await withEntreprise(ctx.utilisateurId, ctx.entrepriseId, (tx) => allureDesDocuments(tx, ctx.entrepriseId, "facture"));
-    assert.equal(papier.forme, null, "le papier de la facture reçoit la forme du devis");
-    const r = await reprendreLeDevis(ctx);
-    assert.equal(r.allures.reglages.facture.forme, null, "« la même chose pour la facture » lui donne la forme");
+    assert.equal((await sesAllures(ctx)).reglages.facture.formeDuDevis, true, "« Mon papier » ne dit pas que la facture suit le devis");
+    assert.deepEqual(await papier(), formeDeLaFacture(FORME()), "le papier de la facture n'a pas le tableau du devis");
+    // Le devis change de tableau : la facture qui le suit change avec lui.
+    await regler(ctx, basculerLaTva(FORME()));
     await validerLesAllures(ctx);
-    assert.equal((await sesReglages(ctx, "facture")).forme, null, "validée, la facture garde la forme du devis");
-    assert.deepEqual(await docForme(ctx), FORME(), "la forme du devis s'est perdue");
+    assert.deepEqual(await papier(), formeDeLaFacture(basculerLaTva(FORME())), "la facture garde l'ancien tableau du devis");
+    assert.deepEqual(await docForme(ctx), basculerLaTva(FORME()), "la forme du devis s'est perdue");
   });
 
   await essai("« Garder la forme Cause » après un tableau validé : la colonne revient à vide", async () => {
@@ -149,7 +155,7 @@ async function main() {
   // `entreprises` n'a pas de RLS : chaque requête du dépôt y nomme
   // l'entreprise en toutes lettres (`allures-documents.ts`, la fuite du logo du
   // 29 août 2026). C'est ce chemin qui s'éprouve ici.
-  await essai("validée, la forme part sur ses devis, référence comprise ; ni avant « Valider », ni sur la feuille de chantier, la facture ou une autre entreprise", async () => {
+  await essai("validée, la forme part sur ses devis, référence comprise ; sur sa facture qui le suit ; ni avant « Valider », ni sur la feuille de chantier ou une autre entreprise", async () => {
     const ctx = await monter("Papier en cases");
     const client = await creerClient(ctx, { nom: "Valois", civilite: "mme", email: "v@exemple.fr" });
     const chantier = await creerChantier(ctx, { nom: "Haie", adresseChantier: "5 rue des Lilas", clientId: client.id });
@@ -183,7 +189,10 @@ async function main() {
     const MAINTENANT = new Date("2026-12-27T09:00:00Z");
     const facture = await terminerChantier(ctx, chantier.id, MAINTENANT);
     await emettreFacture(ctx, facture.id, MAINTENANT);
-    assert.doesNotMatch(serre(await texteDuPdf(await genererPdfFacturePourApercu(ctx, facture.id))), /NETAPAYER|Pxunitaire/, "la facture prend la forme du devis");
+    // La facture suit le tableau du devis (sa réponse du 28 décembre 2026).
+    const surLaFacture = serre(await texteDuPdf(await genererPdfFacturePourApercu(ctx, facture.id)));
+    assert.match(surLaFacture, /Pxunitaire/, "la facture n'imprime pas le tableau du devis");
+    assert.match(surLaFacture, /HAI40/, "la référence ne s'imprime pas sur la facture");
   });
 
   await essai("son vrai devis en cases porte ses coordonnées au bas de chaque page, l'artisan comme la société, et son numéro de page à droite", async () => {
@@ -327,7 +336,7 @@ async function main() {
     return prixAchatCandidats(ctx);
   }
 
-  await essai("un prix fournisseur choisi pose sa référence ; un prix retapé la fait tomber avec la mention", async () => {
+  await essai("un prix fournisseur choisi pose sa référence ; un prix retapé fait tomber la mention, pas la référence", async () => {
     const ctx = await monter("Choix");
     const candidats = await fournisseur(ctx);
     const faience = candidats.find((c) => c.nom === "Faïence murale")!;
@@ -338,9 +347,10 @@ async function main() {
     assert.equal(l?.reference, "FAI2020", "la référence n'est pas posée, ou pas nettoyée");
     l = await modifierLignePrix(ctx, ligne.id, { libelle: "Faïence murale blanche", prixUnitaire: "41.600" });
     assert.equal(l?.reference, "FAI2020", "une description retouchée a fait tomber la référence");
+    // La référence nomme l'article, la mention dit d'où vient le prix (la revue du 28 décembre 2026).
     l = await modifierLignePrix(ctx, ligne.id, { prixUnitaire: "45" });
-    assert.equal(l?.reference, null, "un prix retapé garde une référence qui n'en vient plus");
-    assert.equal(l?.achatRetenu, null);
+    assert.equal(l?.reference, "FAI2020", "un prix retapé a effacé la référence de l'article");
+    assert.equal(l?.achatRetenu, null, "un prix retapé garde la mention d'un prix qui n'en vient plus");
     const gravier = candidats.find((c) => c.nom === "Gravier")!;
     l = await modifierLignePrix(ctx, ligne.id, { prixUnitaire: "52.00" }, ceQueLAchatLaisse(gravier));
     assert.equal(l?.reference, null, "un article sans référence en a reçu une");
@@ -363,9 +373,9 @@ async function main() {
     };
     let lues = await lignesDuDevis();
     assert.deepEqual(lues.map((x) => x.reference).sort(), ["FAI2020", null].sort());
-    await modifierLignePrix(ctx, ligne.id, { prixUnitaire: "50" });
+    await modifierLignePrix(ctx, ligne.id, { reference: "FAI2021" });
     lues = await lignesDuDevis();
-    assert.deepEqual(lues.map((x) => x.reference), [null, null], "la régénération a gardé l'ancienne référence");
+    assert.deepEqual(lues.map((x) => x.reference).sort(), ["FAI2021", null].sort(), "la régénération a gardé l'ancienne référence");
   });
 
   await essai("la proposition dictée et l'ajout dicté posent la référence du prix qui les chiffre", async () => {

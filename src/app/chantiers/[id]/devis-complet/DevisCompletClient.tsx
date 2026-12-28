@@ -79,7 +79,6 @@ import { arrivee, useArrivee } from "@/components/atlas/useArrivee";
 import LigneMainDoeuvre from "./LigneMainDoeuvre";
 import { mainDoeuvreDeLaLigne, mainDoeuvreDesLignes } from "@/lib/main-doeuvre-devis";
 import ChampUnite from "./ChampUnite";
-import ChampReference from "./ChampReference";
 import {
   MOMENT_ECRIT_MAX,
   REFUS_DU_MOMENT,
@@ -131,7 +130,7 @@ import {
   type LignesDuDevisApresLeForfait,
 } from "./actions";
 import PrixDAchatDeLaLigne from "./PrixDAchatDeLaLigne";
-import { ceQueLAchatLaisse, prixDepuisAchat, type PrixAchatCandidat } from "@/lib/prix-achat";
+import { ceQueLAchatLaisse, prixDepuisAchat, REFERENCE_AU_PLUS, type PrixAchatCandidat } from "@/lib/prix-achat";
 import { uniteAdmise } from "@/lib/unite-de-ligne";
 import OuLeClientLiraLaNote, { IMAGE_NOTE_CHEZ_LE_CLIENT } from "./OuLeClientLiraLaNote";
 import CaseServicesALaPersonne from "@/components/atlas/CaseServicesALaPersonne";
@@ -462,7 +461,7 @@ export default function DevisCompletClient(props: Props) {
    */
   const sansLeFournisseur = (id: string) => {
     prixDesAchats.current.delete(id);
-    setLignes((cur) => cur.map((x) => (x.id === id ? { ...x, achatRetenu: null, reference: null } : x)));
+    setLignes((cur) => cur.map((x) => (x.id === id ? { ...x, achatRetenu: null } : x)));
   };
   /**
    * La ligne soulevée puis relâchée sans avoir bougé : c'est elle qui ouvre la
@@ -988,7 +987,7 @@ export default function DevisCompletClient(props: Props) {
       // la case reprend ce avec quoi la ligne est née.
       const raison = refusDeLaLigneOuverte(frais ?? {});
       if (raison) {
-        direLeRefusDuChiffre(l.id, raison, frais, { ...CASES_DE_LA_LIGNE_OUVERTE, prixAncien: null, prixGrille: null, achatRetenu: null, reference: null });
+        direLeRefusDuChiffre(l.id, raison, frais, { ...CASES_DE_LA_LIGNE_OUVERTE, prixAncien: null, prixGrille: null, achatRetenu: null });
         return;
       }
       // **Elle ne naît qu'une fois qu'elle porte quelque chose.** Sans quoi le
@@ -1066,7 +1065,6 @@ export default function DevisCompletClient(props: Props) {
               prixAncien: enBase.prixAncien,
               prixGrille: enBase.prixGrille,
               achatRetenu: enBase.achatRetenu,
-              reference: enBase.reference,
             }
           : x
       )
@@ -2022,9 +2020,11 @@ export default function DevisCompletClient(props: Props) {
             <>
             {props.avecReference && (
               <Cellule libelle="Réf.">
-                <ChampReference
+                <ChampNu
+                  dansLaLigne={{ repere: "reference-ligne", auPlus: REFERENCE_AU_PLUS }}
                   valeur={l.reference ?? ""}
                   fige={fige}
+                  placeholder={fige ? "" : "Aucune"}
                   aria={`Référence ${i + 1}`}
                   onChange={(v) => setLignes((cur) => cur.map((x) => (x.id === l.id ? { ...x, reference: v } : x)))}
                   onFini={(fraiche) => {

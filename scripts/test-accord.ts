@@ -135,7 +135,9 @@ cas("aucune copie de la règle dans src/ : elle vit dans accord.ts", () => {
     .split("\n")
     .filter((f) => f && f !== "src/lib/accord.ts" && !f.startsWith("src/app/design/"));
   const trouves = fichiers.filter((f) =>
-    /\(\s*\w+:\s*number,\s*un:\s*string,\s*plusieurs:\s*string\s*\)|\bcompteDuContrat\b/.test(readFileSync(path.join(RACINE, f), "utf8"))
+    // Et sa forme en ligne, « ${n} ${n > 1 ? "lignes" : "ligne"} » : six copies
+    // retirées le 28 décembre 2026 (la revue du lot de la facture en cases).
+    /\(\s*\w+:\s*number,\s*un:\s*string,\s*plusieurs:\s*string\s*\)|\bcompteDuContrat\b|\$\{\w+\} \$\{\w+ > 1 \?/.test(readFileSync(path.join(RACINE, f), "utf8"))
   );
   assert.deepEqual(trouves, []);
 });

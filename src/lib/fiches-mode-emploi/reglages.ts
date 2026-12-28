@@ -526,7 +526,7 @@ export const FICHES_REGLAGES: FicheModeEmploi[] = [
     intitule: "Donner à la facture la même allure que le devis, ou la sienne",
     motsCles: ["meme", "chose", "pareil", "identique", "copier", "allure", "valider"],
     geste:
-      "Touchez « La même chose pour la facture » : elle reprend les logos, les places, les couleurs, la police et le fond du devis. " +
+      "Touchez « La même chose pour la facture » : elle reprend les logos, les places, les couleurs, la police, le fond et le tableau du devis. " +
       "Pour la régler à part, touchez « Facture » au-dessus de l'aperçu. « Valider les deux » met le tout sur vos documents.",
     reserve: "Réservé au patron. Les factures déjà envoyées ne changent pas.",
     source: "src/app/reglages/documents/allure/AllureClient.tsx",
@@ -537,15 +537,19 @@ export const FICHES_REGLAGES: FicheModeEmploi[] = [
     id: "reglages-allure-tableau",
     ecran: "Votre tableau",
     ou: `${R}, puis Devis & factures, puis L'allure de mes devis, puis « Un tableau en cases »`,
-    intitule: "Mettre son devis en tableau, régler ses colonnes, leurs intitulés et la case TVA",
+    intitule: "Mettre son devis ou sa facture en tableau, régler ses colonnes, leurs intitulés, la case TVA et la référence des lignes",
     motsCles: ["tableau", "cases", "colonne", "colonnes", "intitule", "largeur", "hauteur", "tva", "reference", "forme", "case"],
     geste:
       "Dans « L’allure de mes devis », touchez « Un tableau en cases » : votre devis s'ouvre en tableau. Choisissez la partie, " +
       "touchez un intitulé, sur la page ou dans la bande, pour le réécrire, changer ce qu'il montre ou le retirer. Tirez un trait pour " +
       "élargir, la barre pour la hauteur. « Ajouter une colonne » aux lignes, « Ajouter une case » en haut et aux totaux, « Retirer la case TVA », " +
       "puis « Valider ». « Garder la forme Cause » revient au devis de Cause, " +
-      "et « Remettre le tableau » vous rend le vôtre jusqu'à « Valider ».",
-    reserve: "Réservé au patron. Il faut un devis déjà fait : le tableau se règle sur le vôtre. Le tableau en cases est celui du devis seulement.",
+      "et « Remettre le tableau » vous rend le vôtre jusqu'à « Valider ». Pour la facture, touchez « Facture » au-dessus de l'aperçu : " +
+      "« Comme le devis » suit le tableau du devis, « Un tableau en cases » lui en donne un à elle. Une colonne « Réf. » montre une case " +
+      "« Réf. » sur les lignes du devis et de la facture : vous y tapez la référence de l'article.",
+    reserve:
+      "Réservé au patron. Il faut un devis déjà fait, une facture pour celui de la facture : le tableau se règle sur le vôtre. " +
+      "Les factures déjà envoyées gardent le tableau qu'elles avaient.",
     source: "src/app/reglages/documents/allure/tableau/TableauClient.tsx",
     preuves: [
       "Touchez un intitulé pour le réécrire. Tirez un trait pour élargir, la barre pour la hauteur.",
@@ -557,9 +561,11 @@ export const FICHES_REGLAGES: FicheModeEmploi[] = [
       "Retirer la {MOT_DE_LA_PARTIE[partie]}",
       "onClick={toucherLaPage}",
       "Faites d'abord un devis : le tableau se règle sur le vôtre.",
+      "Faites d'abord une facture : le tableau se règle sur la vôtre.",
     ],
     ailleurs: [
-      { source: "src/app/reglages/documents/allure/AllureClient.tsx", preuves: ['titre="Un tableau en cases"', 'titre="Forme Cause"'] },
+      { source: "src/app/reglages/documents/allure/AllureClient.tsx", preuves: ['titre="Un tableau en cases"', 'titre="Forme Cause"', 'titre="Comme le devis"'] },
+      { source: "src/lib/tableau-en-cases.ts", preuves: ["export const montreLaReference"] },
       { source: "src/app/reglages/documents/allure/tableau/page.tsx", preuves: ['titre="Votre tableau"'] },
     ],
   },
@@ -1061,9 +1067,10 @@ export const FICHES_REGLAGES: FicheModeEmploi[] = [
     // disait « ni le logo », et l'assistant l'aurait répété (`ARCHITECTURE.md` §746).
     // **Ses phrases depuis le 27 décembre 2026** (`ARCHITECTURE.md` §780) :
     // l'assistant aurait dit que la photo ne les reprend pas. **Son tableau
-    // aussi, du devis seulement** (`ARCHITECTURE.md` §781).
+    // aussi** (`ARCHITECTURE.md` §781), **celui de sa facture depuis le
+    // 28 décembre 2026** (§782).
     reserve:
-      "Le logo, les couleurs, la police et vos phrases sont repris ; le tableau et les mentions, du devis seulement ; ni les lignes, ni les prix. " +
+      "Le logo, les couleurs, la police, vos phrases et votre tableau sont repris ; les mentions, du devis seulement ; ni les lignes, ni les prix. " +
       "Chaque phrase se pose à sa place sur « Placer mon logo », où vous la gardez, la retirez ou la supprimez. " +
       "Le logo de la photo ne remplace le vôtre que si vous touchez « Prendre ce logo ».",
     source: "src/app/reglages/documents/allure/AllureClient.tsx",

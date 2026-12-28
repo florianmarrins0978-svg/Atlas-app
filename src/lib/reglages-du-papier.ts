@@ -119,7 +119,11 @@ export function lireReglages(brut: unknown, document: DocumentHabille): Reglages
     places: lirePlaces(r.places),
     fond: lireImage(r.fond),
     forme: lireForme(r.forme, document),
-    formeDuDevis: document === "facture" && r.formeDuDevis === true,
+    // **Absent, elle suit le devis** : une facture rangée avant la migration
+    // 0273 n'avait pas de tableau à choisir, il n'a rien choisi ; elle se lit
+    // comme une facture sans réglage à elle (`factureDuDevis`). Seul « Forme
+    // Cause » ou son tableau à elle écrivent `false`.
+    formeDuDevis: document === "facture" && r.formeDuDevis !== false,
     formeQuittee: lireForme(r.formeQuittee, document),
   };
 }
@@ -165,7 +169,9 @@ export function avecLeBrouillon(e: EtatsDuPapier, d: DocumentHabille, r: Reglage
  * (`aImprimer`) ; une forme posée, au doigt ou par une photo, l'oublie :
  * c'est elle qu'il a désormais sous la main.
  */
-export const avecLaForme = <R extends ReglagesDuPapier>(r: R, forme: FormeEnCases | null): R => ({
+type SaForme = Pick<ReglagesDuPapier, "forme" | "formeDuDevis" | "formeQuittee">;
+
+export const avecLaForme = <R extends SaForme>(r: R, forme: FormeEnCases | null): R => ({
   ...r,
   forme,
   formeDuDevis: false,
@@ -174,15 +180,10 @@ export const avecLaForme = <R extends ReglagesDuPapier>(r: R, forme: FormeEnCase
 
 /**
  * « Comme le devis » : la facture imprime le tableau du devis. Le sien, s'il
- * en avait un, reste sous la main jusqu'à « Valider », comme quand il revient
- * à la forme Cause.
+ * en avait un, reste sous la main jusqu'à « Valider », par la règle de la
+ * forme Cause (`avecLaForme`).
  */
-export const avecLaFormeDuDevis = <R extends Pick<ReglagesDuPapier, "forme" | "formeDuDevis" | "formeQuittee">>(r: R): R => ({
-  ...r,
-  forme: null,
-  formeDuDevis: true,
-  formeQuittee: r.forme ?? r.formeQuittee,
-});
+export const avecLaFormeDuDevis = <R extends SaForme>(r: R): R => ({ ...avecLaForme(r, null), formeDuDevis: true });
 
 /**
  * La forme que ce document imprime : la facture « comme le devis » porte celle
@@ -385,5 +386,15 @@ export function sansCeLogo(r: ReglagesDuPapier, id: string | null): ReglagesDuPa
   };
 }
 
-/** L'adresse d'un écran d'allure pour ce document. Le devis n'écrit rien : c'est l'adresse de toujours. */
-export const adresseDe = (chemin: string, d: DocumentHabille): string => (d === "facture" ? `${chemin}?document=facture` : chemin);
+/**
+ * L'adresse d'un écran d'allure pour ce document. Le devis n'écrit rien : c'est
+ * l'adresse de toujours. `autres` s'ajoute après lui, dans la même question
+ * (« Placer » venu de « Votre tableau » : `depuis=tableau`).
+ */
+export const adresseDe = (chemin: string, d: DocumentHabille, autres: Readonly<Record<string, string>> = {}): string => {
+  const question = new URLSearchParams({ ...(d === "facture" ? { document: "facture" } : {}), ...autres }).toString();
+  return question ? `${chemin}?${question}` : chemin;
+};
+
+/** Le document qu'une adresse demande (`?document=`) : la facture, ou le devis par défaut. */
+export const documentDemande = (v: unknown): DocumentHabille => (v === "facture" ? "facture" : "devis");

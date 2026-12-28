@@ -39,12 +39,13 @@ import {
 import { lignesDeLaPiece } from "@/lib/franchise-tva";
 import {
   Cellule,
+  ChampNu,
   ChiffreSaisi,
   Colonne,
 } from "../../devis-complet/ChampsDuDevis";
+import { REFERENCE_AU_PLUS } from "@/lib/prix-achat";
 import { DescriptionMiseEnForme } from "../../devis-complet/DescriptionMiseEnForme";
 import ChampUnite from "../../devis-complet/ChampUnite";
-import ChampReference from "../../devis-complet/ChampReference";
 import {
   ajouterLigneDeFactureAction,
   majLigneDeFactureAction,
@@ -1021,9 +1022,11 @@ export default function TravauxSupplementairesClient({
         </div>
         {avecReference && (
           <Cellule libelle="Réf.">
-            <ChampReference
+            <ChampNu
+              dansLaLigne={{ repere: "reference-ligne", auPlus: REFERENCE_AU_PLUS }}
               valeur={l.reference ?? ""}
               fige={false}
+              placeholder="Aucune"
               aria={`Référence ${nature} ${i + 1}`}
               onChange={(v) => majLocale(l.id, "reference", v)}
               onFini={(fraiche) => persisterLigne(l, { reference: fraiche })}

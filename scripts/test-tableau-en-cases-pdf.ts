@@ -45,7 +45,7 @@ const DROITE = LARGEUR - MARGE;
 const LIMITE_DES_TEXTES_POSES = HAUTEUR_PAGE - HAUT_DU_PIED_DE_PAGE;
 const PLANCHER_DE_TOUJOURS = PIED_DOCUMENT.plancher;
 
-const FORME_DE_L_APPLI = formeDeLAppli(situationOrdinaire("assujettie"));
+const FORME_DE_L_APPLI = formeDeLAppli(situationOrdinaire("assujettie", "devis"));
 
 /** Sa forme lue sur un devis de fournisseur inventé : « Réf » en tête, ses intitulés à lui. */
 const FORME_LUE = formeLue(
@@ -60,7 +60,7 @@ const FORME_LUE = formeLue(
     ],
     totaux: [{ titre: "Total HT", largeur: 70 }, { titre: "TVA", largeur: 60 }, { titre: "NET A PAYER", largeur: 80 }],
   },
-  situationOrdinaire("assujettie")
+  situationOrdinaire("assujettie", "devis")
 )!;
 
 const BASE: DevisPdfData = {
@@ -450,10 +450,10 @@ async function main() {
   });
 
   await essai("acomptes : la case « Acompte » porte leur somme, l'échéancier s'écrit sous la bande", async () => {
-    const ajoutee = ajouterUneColonne(FORME_DE_L_APPLI, "totaux");
+    const ajoutee = ajouterUneColonne(FORME_DE_L_APPLI, "totaux", "devis");
     assert.ok("forme" in ajoutee);
     const n = ajoutee.forme.totaux.colonnes.length - 1;
-    const montree = montrerLaDonnee(ajoutee.forme, "totaux", n, "acompte", situationOrdinaire("assujettie"));
+    const montree = montrerLaDonnee(ajoutee.forme, "totaux", n, "acompte", situationOrdinaire("assujettie", "devis"));
     assert.ok("forme" in montree);
     const trace = await devis(
       { acomptes: [{ rang: 1, tauxCumule: "30", moment: "à la signature" }, { rang: 2, tauxCumule: "60", moment: "au démarrage" }] },
@@ -540,10 +540,10 @@ async function main() {
   await essai("son titre s'écrit sous « DEVIS », ou dans sa case quand il la montre, jamais deux fois", async () => {
     const sousDevis = await devis({ titre: "Jardin de derrière" });
     assert.equal(sousDevis.textes.filter((t) => t.contenu === "Jardin de derrière").length, 1);
-    const ajoutee = ajouterUneColonne(FORME_DE_L_APPLI, "cases");
+    const ajoutee = ajouterUneColonne(FORME_DE_L_APPLI, "cases", "devis");
     assert.ok("forme" in ajoutee);
     const n = ajoutee.forme.cases.colonnes.length - 1;
-    const montree = montrerLaDonnee(ajoutee.forme, "cases", n, "titre", situationOrdinaire("assujettie"));
+    const montree = montrerLaDonnee(ajoutee.forme, "cases", n, "titre", situationOrdinaire("assujettie", "devis"));
     assert.ok("forme" in montree);
     const dansLaCase = await devis({ titre: "Jardin de derrière" }, montree.forme);
     assert.equal(dansLaCase.textes.filter((t) => serre(t.contenu).includes("Jardin")).length >= 1, true);

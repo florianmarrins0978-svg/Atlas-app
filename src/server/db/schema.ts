@@ -1649,9 +1649,9 @@ export const lignesPrix = pgTable(
     achatRetenu: text("achat_retenu"),
     /**
      * La référence de l'article (migration 0260) : recopiée du prix fournisseur
-     * qui a chiffré la ligne, elle tombe avec `achatRetenu` ; tapée dans sa
-     * case « Réf. », sans fournisseur, elle reste (`referenceSansLeFournisseur`).
-     * Le devis en cases l'imprime dans sa colonne « Réf. ».
+     * choisi, ou tapée dans sa case « Réf. ». Elle nomme l'article : un prix
+     * retapé fait tomber `achatRetenu`, pas elle. Le devis en cases l'imprime
+     * dans sa colonne « Réf. ».
      */
     reference: text("reference"),
     /**

@@ -22,7 +22,10 @@ import { formeLue, situationOrdinaire, type ColonneLue, type Partie } from "../s
  * Depuis le même jour, chaque partie lue rend son cadre (« cadres »), que
  * l'étape « Lu » pose sur sa photo : il doit couvrir la partie dessinée.
  *
- * Il paie trois lectures d'image. Les pages restent dans le dossier temporaire
+ * Depuis le 28 décembre 2026, une facture inventée aussi : sa photo donne à la
+ * facture son tableau à elle (`ARCHITECTURE.md` §782), rangé à ses cases.
+ *
+ * Il paie quatre lectures d'image. Les pages restent dans le dossier temporaire
  * (`cause-tableau-de-la-photo-*.png`) pour qu'on les regarde.
  */
 
@@ -47,7 +50,7 @@ const CAS: Cas[] = [
 <div style="display:flex;justify-content:space-between;margin-top:14px">${cases(["Base HT", "Taux", "Montant TVA"], [90, 60, 100], "tva")}${cases(["Total HT", "TVA", "Net à payer"], [90, 80, 110], "totaux")}</div>`
     ),
     attendu: (lu) => {
-      const forme = lu ? formeLue(lu, situationOrdinaire("assujettie")) : null;
+      const forme = lu ? formeLue(lu, situationOrdinaire("assujettie", "devis")) : null;
       return [
         [lu !== null, "le devis en cases est lu comme un tableau"],
         [titres(lu, "lignes").length === 5, `cinq colonnes de lignes (${titres(lu, "lignes").join(" | ")})`],
@@ -68,6 +71,24 @@ const CAS: Cas[] = [
       [titres(lu, "tva").length === 0, "pas de case TVA par taux inventée"],
       [titres(lu, "lignes").length === 4, `quatre colonnes (${titres(lu, "lignes").join(" | ")})`],
     ],
+  },
+  {
+    nom: "facture-en-cases",
+    html: page(
+      `<div style="font:bold 16px Arial;margin-top:16px">FACTURE</div>${cases(["N° facture", "Date", "Échéance"], [120, 100, 120])}${lignes(["Réf.", "Désignation", "Qté", "P.U. HT", "Montant HT"], [70, 330, 60, 110, 124])}
+<div style="margin-top:14px;margin-left:auto;width:300px">${cases(["Total HT", "TVA", "Net à payer"], [90, 80, 110], "totaux")}</div>`
+    ),
+    attendu: (lu) => {
+      const forme = lu ? formeLue(lu, situationOrdinaire("assujettie", "facture")) : null;
+      const donnees = (partie: Partie) => (forme ? forme[partie].colonnes.map((c) => c.donnee) : []);
+      return [
+        [lu !== null, "la facture en cases est lue comme un tableau"],
+        [titres(lu, "lignes").length === 5, `cinq colonnes de lignes (${titres(lu, "lignes").join(" | ")})`],
+        [donnees("cases").includes("echeance"), `« Échéance » se range sous l'échéance (${donnees("cases").join(" | ")})`],
+        [donnees("totaux").includes("net"), `« Net à payer » se range sous le net (${donnees("totaux").join(" | ")})`],
+        [donnees("lignes")[0] === "reference", "« Réf. » se range sous la référence"],
+      ];
+    },
   },
   {
     nom: "sans-cases",

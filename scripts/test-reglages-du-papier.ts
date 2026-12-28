@@ -2,7 +2,9 @@ import assert from "node:assert/strict";
 import {
   adresseDe,
   alluresMontrees,
+  aLImpression,
   avecLaForme,
+  avecLaFormeDuDevis,
   avecLeBrouillon,
   avecSonLogo,
   avecUnAutreLogo,
@@ -10,7 +12,10 @@ import {
   clesDesEtats,
   documentsAValider,
   factureCommeLeDevis,
+  factureDuDevis,
   fondBascule,
+  formeImprimee,
+  lesDeuxCourants,
   fondSurSonLogo,
   lireReglages,
   motDeValider,
@@ -18,13 +23,14 @@ import {
   reglagesCourants,
   reglagesPareils,
   sansCeLogo,
+  tableauDeDepart,
   valides,
   type EtatsDuPapier,
   type ReglagesDuPapier,
 } from "../src/lib/reglages-du-papier";
 import { ALLURE_PAR_DEFAUT } from "../src/lib/allure-documents";
 import { placeDuJour, STYLE_DU_TEXTE_DU_JOUR } from "../src/lib/places-du-papier";
-import { formeLue, situationOrdinaire } from "../src/lib/tableau-en-cases";
+import { formeDeLAppli, formeDeLaFacture, formeLue, situationOrdinaire } from "../src/lib/tableau-en-cases";
 
 /**
  * CE QUE LE DEVIS ET LA FACTURE PORTENT, sans base ni écran (sa demande du
@@ -42,7 +48,7 @@ function cas(nom: string, f: () => void) {
   }
 }
 
-const RIEN: ReglagesDuPapier = { allure: null, logos: [], places: null, fond: null, forme: null, formeQuittee: null };
+const RIEN: ReglagesDuPapier = { allure: null, logos: [], places: null, fond: null, forme: null, formeDuDevis: false, formeQuittee: null };
 const image = (n: string) => ({ cle: `essai/${n}.png`, mime: "image/png" });
 const VERT = { ...ALLURE_PAR_DEFAUT, fond: "#1c2b1c" };
 const neuf = (): EtatsDuPapier => ({ valide: { devis: RIEN, facture: RIEN }, brouillon: {} });
@@ -60,13 +66,16 @@ cas("régler le devis n'attend « Valider » que pour le devis", () => {
 
 cas("un réglage défait n'attend plus rien, même relu dans un autre ordre de clés", () => {
   const e = avecLeBrouillon(neuf(), "devis", { ...RIEN, allure: VERT });
-  assert.deepEqual(documentsAValider(avecLeBrouillon(e, "devis", { forme: null, formeQuittee: null, fond: null, places: null, logos: [], allure: ALLURE_PAR_DEFAUT })), []);
+  assert.deepEqual(documentsAValider(avecLeBrouillon(e, "devis", { forme: null, formeDuDevis: false, formeQuittee: null, fond: null, places: null, logos: [], allure: ALLURE_PAR_DEFAUT })), []);
   assert.ok(reglagesPareils({ ...RIEN, fond: { cle: "a", mime: "b" } }, { ...RIEN, fond: { mime: "b", cle: "a" } }));
 });
 
 cas("« La même chose » prend le devis tel qu'il est RÉGLÉ, brouillon compris", () => {
   const e = commeLeDevis(avecLeBrouillon(neuf(), "devis", { ...RIEN, allure: VERT, logos: [{ id: null, ...image("a") }] }));
-  assert.ok(reglagesPareils(reglagesCourants(e, "devis"), reglagesCourants(e, "facture")));
+  // Tout pareil, sauf que la facture SUIT le tableau du devis au lieu d'en garder une copie.
+  assert.ok(reglagesPareils({ ...reglagesCourants(e, "devis"), formeDuDevis: true }, reglagesCourants(e, "facture")));
+  const m = alluresMontrees(e).reglages;
+  assert.ok(factureCommeLeDevis(m.devis, m.facture));
   assert.deepEqual(documentsAValider(e), ["devis", "facture"]);
 });
 
@@ -104,8 +113,16 @@ cas("l'image d'un brouillon et celle d'un document validé comptent toutes", () 
 });
 
 cas("un réglage abîmé en base ne casse pas le document : il n'est pas posé", () => {
-  assert.deepEqual(lireReglages(null), RIEN);
-  assert.deepEqual(lireReglages({ allure: "vert", logos: [{ id: "x", cle: "a", mime: "b" }, 3], places: [], fond: { cle: 1 } }), RIEN);
+  assert.deepEqual(lireReglages(null, "devis"), RIEN);
+  assert.deepEqual(lireReglages({ allure: "vert", logos: [{ id: "x", cle: "a", mime: "b" }, 3], places: [], fond: { cle: 1 } }, "devis"), RIEN);
+  // « Comme le devis » n'a de sens que sur la facture. Seul un « non » écrit
+  // l'en détache : absente (une facture rangée avant la 0273) ou illisible,
+  // rien n'a été choisi, et elle suit le devis comme une facture sans réglage.
+  assert.equal(lireReglages({ formeDuDevis: true }, "devis").formeDuDevis, false, "un devis « comme le devis »");
+  assert.equal(lireReglages({ formeDuDevis: "oui" }, "facture").formeDuDevis, true);
+  assert.equal(lireReglages({}, "facture").formeDuDevis, true, "une facture d'avant la 0273 ne suit pas le devis");
+  assert.equal(lireReglages({ formeDuDevis: false }, "facture").formeDuDevis, false, "« Forme Cause » choisie suit encore le devis");
+  assert.equal(lireReglages({ formeDuDevis: true }, "facture").formeDuDevis, true);
 });
 
 cas("un deuxième « premier logo » arrivé entre-temps est refusé, un cinquième logo aussi", () => {
@@ -140,25 +157,28 @@ cas("quelle image porte le fond vient des réglages, jamais de l'écran", () => 
   assert.equal(placesGardees({ ...places, fond: { ...places!.fond!, autre: true } }, RIEN)?.fond?.autre, false);
 });
 
-cas("la forme en cases du devis attend « Valider » ; « La même chose pour la facture » ne la lui donne pas", () => {
-  const forme = formeLue({ lignes: [{ titre: "Désignation", largeur: 300 }, { titre: "Montant", largeur: 100 }] }, situationOrdinaire("assujettie"));
+cas("la forme en cases du devis attend « Valider » ; « La même chose pour la facture » la lui fait suivre", () => {
+  const forme = formeLue({ lignes: [{ titre: "Désignation", largeur: 300 }, { titre: "Montant", largeur: 100 }] }, situationOrdinaire("assujettie", "devis"));
   assert.ok(forme);
   const e = avecLeBrouillon(neuf(), "devis", { ...RIEN, forme });
   assert.deepEqual(documentsAValider(e), ["devis"]);
   assert.equal(e.valide.devis.forme, null, "la forme s'imprime avant « Valider »");
   assert.deepEqual(reglagesCourants(e, "devis").forme, forme);
   const f = commeLeDevis(avecLeBrouillon(e, "devis", { ...reglagesCourants(e, "devis"), allure: VERT }));
-  assert.equal(reglagesCourants(f, "facture").forme, null, "la facture en cases n'est pas dessinée");
+  // Sa A : la facture suit le tableau du devis, un seul à régler ; elle n'en garde pas de copie.
+  assert.equal(reglagesCourants(f, "facture").forme, null, "la facture a pris une copie du tableau du devis");
+  assert.equal(reglagesCourants(f, "facture").formeDuDevis, true, "la facture ne suit pas le tableau du devis");
+  assert.deepEqual(formeImprimee(lesDeuxCourants(f), "facture"), formeDeLaFacture(forme), "la facture n'imprime pas le tableau du devis");
   assert.equal(reglagesCourants(f, "facture").allure?.fond, VERT.fond, "la facture n'a pas repris l'allure");
   const v = valides(e);
   assert.deepEqual(v.valide.devis.forme, forme);
-  assert.deepEqual(lireReglages(JSON.parse(JSON.stringify(v.valide.devis))).forme, forme, "relue, la forme n'est plus la même");
-  assert.equal(lireReglages({ ...RIEN, forme: { lignes: "abimee" } }).forme, null, "une forme illisible n'est pas un tableau");
+  assert.deepEqual(lireReglages(JSON.parse(JSON.stringify(v.valide.devis)), "devis").forme, forme, "relue, la forme n'est plus la même");
+  assert.equal(lireReglages({ ...RIEN, forme: { lignes: "abimee" } }, "devis").forme, null, "une forme illisible n'est pas un tableau");
   assert.deepEqual(documentsAValider(avecLeBrouillon(v, "devis", { ...v.valide.devis, forme: null })), ["devis"], "revenir à la forme Cause attend « Valider »");
 });
 
 cas("la forme quittée se garde jusqu'à « Valider », qui l'oublie ; la facture est pareille après « La même chose », tableau du devis ou non", () => {
-  const forme = formeLue({ lignes: [{ titre: "Désignation", largeur: 300 }, { titre: "Montant", largeur: 100 }] }, situationOrdinaire("assujettie"));
+  const forme = formeLue({ lignes: [{ titre: "Désignation", largeur: 300 }, { titre: "Montant", largeur: 100 }] }, situationOrdinaire("assujettie", "devis"));
   assert.ok(forme);
   const pose = avecLeBrouillon(neuf(), "devis", avecLaForme(RIEN, forme));
   assert.equal(reglagesCourants(pose, "devis").formeQuittee, null);
@@ -172,7 +192,7 @@ cas("la forme quittée se garde jusqu'à « Valider », qui l'oublie ; la factur
   // Rien d'imprimé ne change, mais le brouillon garde de quoi revenir : « Valider » reste le seul geste qui l'oublie, comme un texte supprimé.
   assert.deepEqual(documentsAValider(quitte), ["devis"]);
   assert.equal(reglagesCourants(avecLeBrouillon(quitte, "devis", avecLaForme(reglagesCourants(quitte, "devis"), forme)), "devis").formeQuittee, null, "un tableau remis garde l'ancien sous la main");
-  assert.deepEqual(lireReglages(JSON.parse(JSON.stringify(reglagesCourants(quitte, "devis")))).formeQuittee, forme, "relue, la forme quittée est perdue");
+  assert.deepEqual(lireReglages(JSON.parse(JSON.stringify(reglagesCourants(quitte, "devis"))), "devis").formeQuittee, forme, "relue, la forme quittée est perdue");
   assert.deepEqual(alluresMontrees(quitte).reglages.devis.formeQuittee, forme, "l'écran ne la voit pas");
   assert.equal(valides(quitte).valide.devis.formeQuittee, null, "« Valider » garde la forme quittée");
 
@@ -181,6 +201,82 @@ cas("la forme quittée se garde jusqu'à « Valider », qui l'oublie ; la factur
   assert.equal(factureCommeLeDevis(montres(avecTableau).devis, montres(avecTableau).facture), false, "l'allure verte n'est pas sur la facture");
   const copie = commeLeDevis(avecTableau);
   assert.equal(factureCommeLeDevis(montres(copie).devis, montres(copie).facture), true, "après « La même chose », la facture n'est jamais pareille");
+});
+
+// ─── LA FACTURE : COMME LE DEVIS, OU LA SIENNE (sa A et sa B du 28 décembre 2026) ───
+const TABLEAU_DU_DEVIS = formeLue(
+  {
+    cases: [{ titre: "Numéro", largeur: 80 }, { titre: "Date", largeur: 70 }, { titre: "Validité", largeur: 80 }, { titre: "Début", largeur: 80 }],
+    lignes: [{ titre: "Réf.", largeur: 60 }, { titre: "Désignation", largeur: 260 }, { titre: "Qté", largeur: 50 }, { titre: "P.U. HT", largeur: 70 }, { titre: "Montant", largeur: 75 }],
+  },
+  situationOrdinaire("assujettie", "devis")
+)!;
+const FAC = situationOrdinaire("assujettie", "facture");
+
+cas("sans réglage à elle, la facture suit le devis, son tableau compris ; la première validation la fige, son tableau mis à part", () => {
+  const devis = { ...RIEN, forme: TABLEAU_DU_DEVIS, allure: VERT };
+  const suit = factureDuDevis(devis);
+  assert.equal(suit.forme, null);
+  assert.equal(suit.formeDuDevis, true, "la facture sans réglage ne suit pas le tableau du devis");
+  assert.equal(suit.allure, VERT);
+  assert.deepEqual(aLImpression({ devis, facture: suit }, "facture").forme, formeDeLaFacture(TABLEAU_DU_DEVIS));
+  // Le devis change de tableau : la facture qui le suit change avec lui.
+  const autre = avecLaForme(devis, formeDeLAppli(situationOrdinaire("assujettie", "devis")));
+  assert.deepEqual(formeImprimee({ devis: autre, facture: suit }, "facture"), formeDeLaFacture(autre.forme));
+  // Le devis revient à la forme Cause : la facture aussi.
+  assert.equal(formeImprimee({ devis: avecLaForme(devis, null), facture: suit }, "facture"), null);
+  // Le devis n'imprime jamais que le sien.
+  assert.deepEqual(formeImprimee({ devis, facture: { ...RIEN, forme: formeDeLAppli(FAC) } }, "devis"), TABLEAU_DU_DEVIS);
+});
+
+cas("comme le devis, puis la sienne, puis la forme Cause : chaque geste garde l'autre sous la main jusqu'à « Valider »", () => {
+  const sienne = formeDeLAppli(FAC);
+  const a = avecLaForme(RIEN, sienne);
+  const commeLui = avecLaFormeDuDevis(a);
+  assert.equal(commeLui.forme, null);
+  assert.equal(commeLui.formeDuDevis, true);
+  assert.deepEqual(commeLui.formeQuittee, sienne, "« Comme le devis » a perdu son tableau à elle");
+  const remise = avecLaForme(commeLui, commeLui.formeQuittee);
+  assert.equal(remise.formeDuDevis, false, "son tableau remis suit encore le devis");
+  assert.deepEqual(remise.forme, sienne);
+  const cause = avecLaForme(commeLui, null);
+  assert.equal(cause.formeDuDevis, false, "la forme Cause suit encore le devis");
+  assert.equal(formeImprimee({ devis: { ...RIEN, forme: TABLEAU_DU_DEVIS }, facture: cause }, "facture"), null);
+  assert.deepEqual(cause.formeQuittee, sienne);
+  // « Valider » oublie ce qui était sous la main, et garde le choix.
+  const e = valides(avecLeBrouillon(neuf(), "facture", commeLui));
+  assert.equal(e.valide.facture.formeQuittee, null);
+  assert.equal(e.valide.facture.formeDuDevis, true);
+  assert.deepEqual(lireReglages(JSON.parse(JSON.stringify(e.valide.facture)), "facture"), e.valide.facture, "relue, la facture « comme le devis » a changé");
+});
+
+cas("le tableau que « Un tableau en cases » ouvre : le sien, sinon celui du devis pour la facture, sinon celui de l'appli", () => {
+  const DEV = situationOrdinaire("assujettie", "devis");
+  const devis = { ...RIEN, forme: TABLEAU_DU_DEVIS };
+  assert.deepEqual(tableauDeDepart({ devis: RIEN, facture: RIEN }, DEV), formeDeLAppli(DEV));
+  assert.deepEqual(tableauDeDepart({ devis: RIEN, facture: RIEN }, FAC), formeDeLAppli(FAC), "sans tableau au devis, la facture ne part pas du sien");
+  const duDevis = tableauDeDepart({ devis, facture: RIEN }, FAC);
+  assert.deepEqual(
+    duDevis.lignes.colonnes.map((c) => c.titre),
+    TABLEAU_DU_DEVIS.lignes.colonnes.map((c) => c.titre),
+    "la facture ne part pas des colonnes du devis"
+  );
+  assert.ok(duDevis.totaux.colonnes.some((c) => c.donnee === "net"), "le net à payer manque au tableau de départ de la facture");
+  assert.ok(duDevis.cases.colonnes.some((c) => c.donnee === "echeance"), "la validité du devis n'est pas devenue l'échéance");
+  const quittee = formeDeLAppli(FAC);
+  assert.equal(tableauDeDepart({ devis, facture: { ...RIEN, formeQuittee: quittee } }, FAC), quittee, "son tableau quitté ne revient pas");
+  assert.equal(tableauDeDepart({ devis, facture: { ...RIEN, forme: quittee } }, FAC), quittee);
+});
+
+cas("« pareils » : la facture qui suit le tableau du devis l'est ; celle qui a le sien ne l'est pas", () => {
+  const devis = { ...RIEN, forme: TABLEAU_DU_DEVIS, allure: VERT };
+  const e: EtatsDuPapier = { valide: { devis, facture: factureDuDevis(devis) }, brouillon: {} };
+  const m = alluresMontrees(e).reglages;
+  assert.equal(factureCommeLeDevis(m.devis, m.facture), true, "la facture qui suit le devis n'est pas pareille");
+  const sienne = avecLeBrouillon(e, "facture", avecLaForme(reglagesCourants(e, "facture"), formeDeLAppli(FAC)));
+  const n = alluresMontrees(sienne).reglages;
+  assert.equal(factureCommeLeDevis(n.devis, n.facture), false, "la facture qui a son tableau se dit pareille");
+  assert.equal(n.facture.formeDuDevis, false);
 });
 
 cas("l'adresse du devis reste celle de toujours", () => {

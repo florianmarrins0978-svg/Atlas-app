@@ -17,8 +17,11 @@ const BASE = ADRESSE;
  *
  * Le client a un numéro et le chantier une adresse : c'est une mention de la
  * facture, sans laquelle l'arrêt refuse (242 nonies A, I-2°).
+ *
+ * `surLeDevis` joue sur le devis écrit, avant qu'il parte, et y laisse la page
+ * rechargée : la case Réf. d'une ligne s'y tape (`test-facture-en-cases-e2e`).
  */
-export async function factureNeuve(page: Page, nomClient: string): Promise<string> {
+export async function factureNeuve(page: Page, nomClient: string, surLeDevis?: (chantierId: string) => Promise<void>): Promise<string> {
   await page.goto(`${BASE}/chantiers/nouveau`, { waitUntil: "networkidle" });
   await page.getByLabel(/Nom du client/i).fill(nomClient);
   await page.fill('input[placeholder="06 12 34 56 78"]', "06 55 44 33 22");
@@ -32,6 +35,7 @@ export async function factureNeuve(page: Page, nomClient: string): Promise<strin
   await page.getByLabel("Description 1").click();
   await page.waitForTimeout(1200);
   await page.goto(`${BASE}/chantiers/${chantierId}/devis-complet`, { waitUntil: "networkidle" });
+  if (surLeDevis) await surLeDevis(chantierId);
   await page.getByRole("button", { name: "Choisir la date" }).click();
   await page.waitForSelector('[data-atlas="invite-dates"]', { timeout: 30_000 });
   await page.getByRole("button", { name: "Envoyer le devis" }).click();

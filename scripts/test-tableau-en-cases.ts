@@ -31,6 +31,10 @@ import {
   REFUS_DERNIERE_TVA,
   REFUS_OBLIGATOIRE,
   REFUS_PLUS_DE_PLACE,
+  avecCeQuIlDoitPorter,
+  formeDeLAppli,
+  formeDeLaFacture,
+  situationDeLaPiece,
   remettreLeTitre,
   retirerLaColonne,
   situationOrdinaire,
@@ -41,6 +45,7 @@ import {
   type Geste,
   type PartieReglee,
 } from "../src/lib/tableau-en-cases";
+import { DOCUMENTS_HABILLES } from "../src/lib/reglages-du-papier";
 
 /**
  * Le tableau en cases (sa planche du 27 décembre 2026,
@@ -62,7 +67,7 @@ function cas(nom: string, verifier: () => void) {
   }
 }
 
-const ORD = situationOrdinaire("assujettie");
+const ORD = situationOrdinaire("assujettie", "devis");
 const largeur = (p: PartieReglee) => Math.round(p.colonnes.reduce((s, c) => s + c.largeur, 0) * 100) / 100;
 const donnees = (p: { colonnes: { donnee: string | null }[] }) => p.colonnes.map((c) => c.donnee);
 const titres = (p: { colonnes: { titre: string }[] }) => p.colonnes.map((c) => c.titre);
@@ -150,7 +155,7 @@ cas("l'ordre des règles : « Prix unitaire » n'est pas l'unité, « Montant TT
     ["tva", "Montant TVA", "montant"],
     ["lignes", "   ", null],
   ];
-  for (const [partie, titre, attendu] of attendus) assert.equal(rangerLIntitule(partie, titre), attendu, `« ${titre} » (${partie})`);
+  for (const [partie, titre, attendu] of attendus) assert.equal(rangerLIntitule(partie, titre, "devis"), attendu, `« ${titre} » (${partie})`);
 });
 
 cas("la lecture ajoute ce qu'un devis doit porter et que sa page n'avait pas, à l'intitulé de l'appli", () => {
@@ -187,7 +192,7 @@ cas("sans lignes lues, la page n'est pas un tableau : rien que la forme Cause à
 cas("une case TVA que la page n'a pas est celle de l'appli, retirée ; « Remettre la case TVA » la rend", () => {
   const f = formeLue({ lignes: LU.lignes }, ORD)!;
   assert.equal(f.tva.retiree, true);
-  assert.deepEqual(donnees(f.tva), donnees(partieDeLAppli("tva")));
+  assert.deepEqual(donnees(f.tva), donnees(partieDeLAppli("tva", "devis")));
   assert.equal(tableauImprime(f, ORD).tva, null);
   const remise = basculerLaTva(f);
   assert.equal(remise.tva.retiree, false);
@@ -249,10 +254,10 @@ cas("réécrire un intitulé ; vidé, celui d'avant revient à la fermeture ; «
   f = fermerLIntitule(f, "lignes", 5, "Montant HT");
   assert.equal(f.lignes.colonnes[5].titre, "Montant HT");
   assert.equal(fermerLIntitule(reecrire(f, "lignes", 5, "  Total  "), "lignes", 5, "x").lignes.colonnes[5].titre, "Total");
-  f = remettreLeTitre(f, "lignes", 5);
-  assert.equal(f.lignes.colonnes[5].titre, titreDeLAppli("lignes", "montant"));
+  f = remettreLeTitre(f, "lignes", 5, "devis");
+  assert.equal(f.lignes.colonnes[5].titre, titreDeLAppli("lignes", "montant", "devis"));
   const vide = lue();
-  assert.equal(remettreLeTitre(vide, "tva", 0), vide, "une case vide n'a pas d'intitulé de l'appli");
+  assert.equal(remettreLeTitre(vide, "tva", 0, "devis"), vide, "une case vide n'a pas d'intitulé de l'appli");
   assert.equal(reecrire(vide, "lignes", 99, "x"), vide);
 });
 
@@ -261,8 +266,8 @@ cas("ce qu'une colonne montre se change ; la dernière d'une donnée obligatoire
   assert.equal(f.lignes.colonnes[0].donnee, "unite");
   f = forme(montrerLaDonnee(f, "lignes", 0, null, ORD));
   assert.equal(f.lignes.colonnes[0].donnee, null);
-  assert.equal(refus(montrerLaDonnee(f, "lignes", 1, null, ORD)), REFUS_OBLIGATOIRE, "la désignation vidée");
-  assert.equal(refus(montrerLaDonnee(f, "lignes", 1, "reference", ORD)), REFUS_OBLIGATOIRE);
+  assert.equal(refus(montrerLaDonnee(f, "lignes", 1, null, ORD)), REFUS_OBLIGATOIRE.devis, "la désignation vidée");
+  assert.equal(refus(montrerLaDonnee(f, "lignes", 1, "reference", ORD)), REFUS_OBLIGATOIRE.devis);
   assert.equal(forme(montrerLaDonnee(f, "lignes", 1, "designation", ORD)), f, "la même donnée ne change rien");
   // Deux colonnes du total TTC : l'une peut partir.
   const g = forme(montrerLaDonnee(lue(), "totaux", 4, "acompte", ORD));
@@ -278,7 +283,7 @@ cas("retirer une colonne : sa largeur va à la plus large ; l'obligatoire, la de
   assert.deepEqual(donnees(g.lignes), ["reference", "designation", "quantite", "pu", "montant"]);
   assert.equal(largeur(g.lignes), avant, "la largeur de la partie a changé");
   assert.equal(g.lignes.colonnes[1].largeur, Math.round((f.lignes.colonnes[1].largeur + f.lignes.colonnes[4].largeur) * 100) / 100);
-  assert.equal(refus(retirerLaColonne(f, "lignes", 1, ORD)), REFUS_OBLIGATOIRE);
+  assert.equal(refus(retirerLaColonne(f, "lignes", 1, ORD)), REFUS_OBLIGATOIRE.devis);
   const uneSeule: FormeEnCases = { ...f, tva: { ...f.tva, colonnes: [f.tva.colonnes[1]] }, cases: { ...f.cases, colonnes: [{ titre: "Ref", donnee: null, largeur: 80 }] } };
   assert.equal(refus(retirerLaColonne(uneSeule, "tva", 0, ORD)), REFUS_DERNIERE_TVA);
   assert.equal(refus(retirerLaColonne(uneSeule, "cases", 0, ORD)), REFUS_DERNIERE);
@@ -286,16 +291,16 @@ cas("retirer une colonne : sa largeur va à la plus large ; l'obligatoire, la de
 
 cas("ajouter une colonne : la première donnée libre ; les lignes la prennent à la plus large, une partie qui a de la place s'élargit ; bande pleine, refusé", () => {
   const f = lue();
-  const g = forme(ajouterUneColonne(f, "lignes"));
+  const g = forme(ajouterUneColonne(f, "lignes", "devis"));
   const neuve = g.lignes.colonnes[g.lignes.colonnes.length - 1];
   assert.equal(neuve.donnee, "unite");
   assert.equal(neuve.titre, "Unité");
   assert.equal(largeur(g.lignes), largeur(f.lignes));
   assert.equal(f.tva.colonnes.length, COLONNES_AU_PLUS.tva);
-  assert.equal(refus(ajouterUneColonne(f, "tva")), REFUS_PLUS_DE_PLACE, "au-delà du plafond");
+  assert.equal(refus(ajouterUneColonne(f, "tva", "devis")), REFUS_PLUS_DE_PLACE, "au-delà du plafond");
   // Les cases ont la page : elles s'élargissent, aucune voisine ne rétrécit.
   const etroites: FormeEnCases = { ...f, cases: { ...f.cases, colonnes: [{ titre: "A", donnee: "numero", largeur: 30 }, { titre: "B", donnee: "date", largeur: 30 }] } };
-  const elargie = forme(ajouterUneColonne(etroites, "cases"));
+  const elargie = forme(ajouterUneColonne(etroites, "cases", "devis"));
   assert.deepEqual(elargie.cases.colonnes.map((c) => c.largeur), [30, 30, LARGEUR_AJOUTEE], "une voisine a rétréci alors que la page avait de la place");
   // La bande des totaux pleine, ses colonnes au minimum : plus rien à prendre.
   const totaux = [0, 1, 2].map((i) => ({ titre: `T${i}`, donnee: (["ht", "tva", "ttc"] as const)[i], largeur: LARGEUR_MIN }));
@@ -304,8 +309,8 @@ cas("ajouter une colonne : la première donnée libre ; les lignes la prennent �
     tva: { ...f.tva, colonnes: [{ titre: "Base", donnee: "base", largeur: LARGEUR_UTILE - ECART_DES_PARTIES - 3 * LARGEUR_MIN }] },
     totaux: { ...f.totaux, colonnes: totaux },
   };
-  assert.equal(refus(ajouterUneColonne(pleine2, "totaux")), REFUS_PLUS_DE_PLACE, "la bande pleine accepte une colonne");
-  const pleine = forme(ajouterUneColonne(forme(retirerLaColonne(f, "tva", 0, ORD)), "tva"));
+  assert.equal(refus(ajouterUneColonne(pleine2, "totaux", "devis")), REFUS_PLUS_DE_PLACE, "la bande pleine accepte une colonne");
+  const pleine = forme(ajouterUneColonne(forme(retirerLaColonne(f, "tva", 0, ORD)), "tva", "devis"));
   assert.equal(pleine.tva.colonnes[pleine.tva.colonnes.length - 1].donnee, null);
   assert.equal(pleine.tva.colonnes[pleine.tva.colonnes.length - 1].titre, "Nouvelle");
 });
@@ -335,21 +340,21 @@ cas("la hauteur reste dans ses bornes", () => {
 
 cas("relue de la base : rien n'est cru sur parole, une colonne abîmée part seule", () => {
   const f = lue();
-  assert.deepEqual(lireForme(JSON.parse(JSON.stringify(f))), f, "la forme écrite ne se relit pas à l'identique");
-  assert.equal(lireForme(null), null);
-  assert.equal(lireForme({ cases: f.cases }), null, "sans lignes, la forme Cause");
+  assert.deepEqual(lireForme(JSON.parse(JSON.stringify(f)), "devis"), f, "la forme écrite ne se relit pas à l'identique");
+  assert.equal(lireForme(null, "devis"), null);
+  assert.equal(lireForme({ cases: f.cases }, "devis"), null, "sans lignes, la forme Cause");
   const abimee = lireForme({
     ...f,
     lignes: { hauteur: 999, colonnes: [...f.lignes.colonnes, { titre: "X", donnee: "inventee", largeur: 40 }, { titre: 3, donnee: null, largeur: 40 }, { titre: "Y", donnee: null, largeur: -1 }] },
     tva: "abimee",
     totaux: { colonnes: [] },
-  })!;
+  }, "devis")!;
   assert.deepEqual(donnees(abimee.lignes), donnees(f.lignes));
   assert.equal(abimee.lignes.hauteur, HAUTEURS.lignes.max);
   assert.equal(abimee.tva.retiree, true, "une case TVA illisible est retirée");
-  assert.deepEqual(donnees(abimee.totaux), donnees(partieDeLAppli("totaux")));
+  assert.deepEqual(donnees(abimee.totaux), donnees(partieDeLAppli("totaux", "devis")));
   assert.equal(largeur(abimee.lignes), Math.round(LARGEUR_UTILE * 100) / 100, "les largeurs ne sont pas ramenées à la page");
-  const trop = lireForme({ lignes: { colonnes: Array.from({ length: 30 }, (_, i) => ({ titre: `C${i}`, donnee: null, largeur: 50 })) } })!;
+  const trop = lireForme({ lignes: { colonnes: Array.from({ length: 30 }, (_, i) => ({ titre: `C${i}`, donnee: null, largeur: 50 })) } }, "devis")!;
   assert.equal(trop.lignes.colonnes.length, COLONNES_AU_PLUS.lignes);
 });
 
@@ -422,17 +427,20 @@ cas("imprimée, l'obligatoire qui manquerait s'ajoute, ses colonnes à lui gard�
   assert.deepEqual(donnees(tableauImprime(auPlafond, ORD).cases), ["numero", "date", "validite", "duree", "titre", "debut"]);
 });
 
-cas("chaque donnée a un nom pour la feuille et un intitulé ; chaque partie de l'appli tient ses bornes", () => {
-  for (const p of PARTIES) {
-    const cles = DONNEES[p].map((d) => d.cle);
-    assert.equal(new Set(cles).size, cles.length, `${p} : une donnée en double`);
-    for (const d of DONNEES[p]) assert.ok(d.nom && d.titre, `${p}.${d.cle}`);
-    for (const o of obligatoires(p, ORD)) assert.ok(cles.includes(o), `${p} : l'obligatoire ${o} n'est pas une donnée`);
-    const a = partieDeLAppli(p);
-    assert.ok(a.colonnes.every((c) => c.largeur >= LARGEUR_MIN && c.donnee));
-    assert.ok(a.colonnes.length <= COLONNES_AU_PLUS[p]);
+cas("chaque donnée a un nom pour la feuille et un intitulé ; chaque partie de l'appli tient ses bornes, sur le devis comme sur la facture", () => {
+  for (const document of DOCUMENTS_HABILLES) {
+    const s = situationOrdinaire("assujettie", document);
+    for (const p of PARTIES) {
+      const cles = DONNEES[document][p].map((d) => d.cle);
+      assert.equal(new Set(cles).size, cles.length, `${document}, ${p} : une donnée en double`);
+      for (const d of DONNEES[document][p]) assert.ok(d.nom && d.titre, `${document}, ${p}.${d.cle}`);
+      for (const o of obligatoires(p, s)) assert.ok(cles.includes(o), `${document}, ${p} : l'obligatoire ${o} n'est pas une donnée`);
+      const a = partieDeLAppli(p, document);
+      assert.ok(a.colonnes.every((c) => c.largeur >= LARGEUR_MIN && c.donnee), `${document}, ${p}`);
+      assert.ok(a.colonnes.length <= COLONNES_AU_PLUS[p], `${document}, ${p}`);
+    }
+    assert.equal(largeur(partieDeLAppli("lignes", document)), Math.round(LARGEUR_UTILE * 100) / 100);
   }
-  assert.equal(largeur(partieDeLAppli("lignes")), Math.round(LARGEUR_UTILE * 100) / 100);
 });
 
 cas("chaque donnée s'aligne comme sur la planche : montants à droite, taux et unités au centre, cases et totaux au centre", () => {
@@ -447,6 +455,107 @@ cas("chaque donnée s'aligne comme sur la planche : montants à droite, taux et 
   assert.equal(alignementDeLaDonnee("tva", "taux"), "centre");
   assert.equal(alignementDeLaDonnee("totaux", "ttc"), "centre");
   assert.equal(alignementDeLaDonnee("cases", "numero"), "centre");
+});
+
+// ─── LA FACTURE EN CASES (sa A et sa B du 28 décembre 2026) ───────────────
+const FAC = situationOrdinaire("assujettie", "facture");
+// Ce que la lecture rend d'une facture en cases : les mêmes lignes, ses cases et ses totaux à elle.
+const LU_FACTURE = {
+  ...LU,
+  cases: [
+    { titre: "N° facture", largeur: 70 },
+    { titre: "Date", largeur: 58 },
+    { titre: "Date d'échéance", largeur: 70 },
+    { titre: "Date d'intervention", largeur: 80 },
+    { titre: "Devis n°", largeur: 70 },
+  ],
+  totaux: [
+    { titre: "Total HT", largeur: 52 },
+    { titre: "TVA", largeur: 44 },
+    { titre: "Total TTC", largeur: 52 },
+    { titre: "Déjà réglé", largeur: 44 },
+    { titre: "NET A PAYER", largeur: 60 },
+  ],
+};
+
+cas("la photo d'une facture se range à SES cases et à SES totaux : échéance, travaux, devis, l'acompte reçu et le net", () => {
+  const f = formeLue(LU_FACTURE, FAC);
+  assert.ok(f);
+  assert.deepEqual(donnees(f.cases), ["numero", "date", "echeance", "travaux", "devis"]);
+  assert.deepEqual(donnees(f.totaux), ["ht", "tva", "ttc", "acompte", "net"]);
+  assert.deepEqual(donnees(f.lignes), ["reference", "designation", "quantite", "pu", "remise", "montant"], "les lignes se lisent comme sur le devis");
+  // Le même intitulé dit autre chose selon la pièce : sur le devis, le net est son total TTC.
+  assert.equal(rangerLIntitule("totaux", "NET A PAYER", "devis"), "ttc");
+  assert.equal(rangerLIntitule("totaux", "NET A PAYER", "facture"), "net");
+  assert.equal(rangerLIntitule("cases", "Date d'échéance", "devis"), "date", "le devis n'a pas d'échéance");
+  assert.equal(rangerLIntitule("cases", "Validité", "facture"), null, "une facture n'a pas de validité");
+});
+
+cas("ce qu'une facture doit porter s'ajoute : son numéro, sa date, le net à payer ; le début des travaux, lui, reste au devis", () => {
+  const f = formeLue({ lignes: LU.lignes, totaux: [{ titre: "Total HT", largeur: 60 }, { titre: "Total TTC", largeur: 60 }] }, FAC);
+  assert.ok(f);
+  assert.deepEqual(obligatoires("cases", FAC), ["numero", "date"]);
+  assert.ok(donnees(f.totaux).includes("net"), JSON.stringify(donnees(f.totaux)));
+  assert.ok(donnees(f.totaux).includes("tva"), "assujetti, le total de TVA s'ajoute");
+  const franchise = situationOrdinaire("franchise", "facture");
+  assert.deepEqual(obligatoires("totaux", franchise), ["ht", "ttc", "net"]);
+  assert.equal(refus(retirerLaColonne(f, "totaux", donnees(f.totaux).indexOf("net"), FAC)), REFUS_OBLIGATOIRE.facture);
+});
+
+cas("une donnée de la facture ne se relit pas sur un devis, et l'inverse : la colonne part seule", () => {
+  const f = formeLue(LU_FACTURE, FAC)!;
+  const surLeDevis = lireForme(JSON.parse(JSON.stringify(f)), "devis")!;
+  assert.deepEqual(donnees(surLeDevis.cases), ["numero", "date"], "l'échéance, les travaux et le devis se sont relus sur un devis");
+  // L'acompte se relit : le devis a le sien, l'acompte qu'il demande.
+  assert.deepEqual(donnees(surLeDevis.totaux), ["ht", "tva", "ttc", "acompte"], "le net s'est relu sur un devis");
+  assert.deepEqual(lireForme(JSON.parse(JSON.stringify(f)), "facture"), f, "la forme de la facture ne se relit pas à l'identique");
+  const duDevis = lue();
+  assert.ok(!donnees(lireForme(JSON.parse(JSON.stringify(duDevis)), "facture")!.cases).includes("validite"));
+});
+
+cas("comme le devis : son tableau, ses mesures, aux cases d'une facture ; la durée laisse une case vide, sans intitulé", () => {
+  const devis: FormeEnCases = {
+    ...formeDeLAppli(ORD),
+    cases: {
+      hauteur: 30,
+      colonnes: [
+        { titre: "N°", donnee: "numero", largeur: 70 },
+        { titre: "Le", donnee: "date", largeur: 60 },
+        { titre: "Valable jusqu'au", donnee: "validite", largeur: 90 },
+        { titre: "Durée", donnee: "duree", largeur: 60 },
+        { titre: "Début", donnee: "debut", largeur: 80 },
+      ],
+    },
+  };
+  const f = formeDeLaFacture(devis);
+  assert.ok(f);
+  assert.deepEqual(donnees(f.cases), ["numero", "date", "echeance", null, "travaux"]);
+  assert.deepEqual(titres(f.cases), ["N°", "Le", "Échéance", "", "Date des travaux"], "ses intitulés gardés, ceux du devis seul traduits");
+  assert.deepEqual(f.cases.colonnes.map((c) => c.largeur), devis.cases.colonnes.map((c) => c.largeur), "les mesures du devis ont bougé");
+  assert.equal(f.lignes, devis.lignes, "les lignes du devis ont changé");
+  assert.equal(formeDeLaFacture(null), null, "sans tableau au devis, la facture n'en a pas");
+  // Ce qu'elle doit porter en plus, la page l'ajoute : le net à payer.
+  assert.ok(donnees(tableauImprime(f, FAC).totaux).includes("net"));
+  assert.ok(!donnees(tableauImprime(devis, ORD).totaux).includes("net"), "le devis imprime un net à payer");
+  // Son tableau à elle, quand il part de celui-ci, le porte déjà.
+  assert.ok(donnees(avecCeQuIlDoitPorter(f, FAC).totaux).includes("net"));
+});
+
+cas("le tableau de l'appli pour une facture : ses cases et ses totaux, et la TVA tient à côté des totaux", () => {
+  const f = formeDeLAppli(FAC);
+  assert.deepEqual(donnees(f.cases), ["numero", "date", "echeance", "travaux", "devis"]);
+  assert.deepEqual(donnees(f.totaux), ["ht", "tva", "ttc", "acompte", "net"]);
+  assert.ok(largeur(f.tva) + ECART_DES_PARTIES + largeur(f.totaux) <= LARGEUR_UTILE + 0.01, "la TVA et les totaux débordent la page");
+  assert.equal(titreDeLAppli("totaux", "net", "facture"), "Net à payer");
+  assert.equal(titreDeLAppli("totaux", "net", "devis"), null, "le devis n'a pas de net à payer");
+  assert.equal(titreDeLAppli("totaux", "acompte", "devis"), "Acompte");
+});
+
+cas("la situation d'une pièce qui part : sa remise se lit sur son pourcentage, devis ou facture", () => {
+  const base = { franchise: false, sansTva: false, mainDoeuvre: false };
+  assert.equal(situationDeLaPiece("facture", { ...base, reductionPourcent: "10" }).remise, true);
+  assert.equal(situationDeLaPiece("devis", { ...base, reductionPourcent: null }).remise, false);
+  assert.equal(situationDeLaPiece("facture", { ...base, reductionPourcent: null }).document, "facture");
 });
 
 console.log(`\n${reussis} cas vérifiés${echecs.length ? `, ${echecs.length} en échec` : ""}.`);
