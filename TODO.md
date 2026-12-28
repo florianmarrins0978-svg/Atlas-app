@@ -15,7 +15,6 @@ Sa réponse : *« 1 Oui et regarde si il y a d'autre chose à corriger / 2 ok »
 Ce qui reste, mesuré et non corrigé (`docs/lot-visite-sur-main.md`, « Ce qui reste ouvert ») :
 - **un retrait écrit au moment même où l'appli se ferme** : sa trace s'efface quand l'écriture part, pour que rien ne s'écrive deux fois (`useRetraits`, `reprendreLesTraces`). Coupée dans la seconde de l'écriture, elle est perdue. La garder jusqu'à la réponse demande que chacun des 19 tiroirs supporte une écriture rejouée : à mesurer tiroir par tiroir.
 - **une trace ne se rejoue qu'au retour sur le même écran** : son écriture est celle de l'écran qui l'a posée.
-- **sous un serveur lent, un geste attend les pages demandées d'avance** : à l'heure décalée de la visite, la page du planning est partie 5,4 s après le geste, derrière douze pages que l'accueil demandait pour ses liens. Pas vérifié sur son téléphone ni sur un mauvais réseau.
 
 ## ⏳ LA FACTURE D'ACOMPTE, POUR TOUS SES CLIENTS (27 et 28 décembre 2026) : SA A, CODÉE SUR SA BRANCHE ; À LUI DE CONFIRMER LA 2 SUR SA PLANCHE, PUIS SON GO POUR LA BATTERIE ET `main`
 
