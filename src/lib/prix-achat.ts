@@ -9,6 +9,7 @@ import { nombreDicte } from "./prestation-structuree";
 import { jourNumerique } from "./jour";
 import { tauxLisible } from "./reduction-devis";
 import { champDuModele } from "./json-du-modele";
+import { enCapitale } from "./capitale";
 
 /**
  * CE QU'IL PAIE, ET LA MARGE QU'IL Y MET — sa planche du 18 et du 19 octobre
@@ -362,7 +363,7 @@ export function articleDuPrix(nom: string): string | null {
   for (const brut of nom.split(/\s+/)) {
     const mot = brut.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, "");
     if (motsDe(mot).length === 0) continue;
-    return mot.charAt(0).toLocaleUpperCase("fr") + mot.slice(1).toLocaleLowerCase("fr");
+    return enCapitale(mot.toLocaleLowerCase("fr"));
   }
   return null;
 }

@@ -14,9 +14,9 @@ import { tauxRegle } from "./pieces-sans-tva";
 import type { Ctx } from "./context";
 import {
   emettreFacture,
-  emetteurDuJour,
   FacturePasseLePlafondError,
   type identiteDeLEmetteur,
+  identiteDuJour,
   manquesDeLaFactureAEmettre,
   terminerChantier,
 } from "./factures";
@@ -87,7 +87,7 @@ async function enTeteDuJour(
   tx: Parameters<Parameters<typeof withEntreprise>[2]>[0],
   l: Pick<Ligne, "entrepriseId" | "clientId">
 ): Promise<EnTeteDuContrat> {
-  const emetteur = await emetteurDuJour(tx, l.entrepriseId);
+  const emetteur = await identiteDuJour(tx, l.entrepriseId);
   const [client] = await tx
     .select({ nom: clients.nom, civilite: clients.civilite, adresse: clients.adresse, telephone: clients.telephone })
     .from(clients)

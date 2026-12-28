@@ -375,6 +375,13 @@ export const COLONNES_EMETTEUR = {
   tvaExigibilite: entreprises.tvaExigibilite,
 } as const;
 
+/**
+ * **L'identité que chaque pièce fige de son émetteur** : la facture, et le
+ * contrat d'entretien, qui la fige telle quelle dans son en-tête (migration
+ * 0264, écrite en SQL). Ce que seule la facture y ajoute vit dans
+ * `emetteurDeLaFacture` : ajouté ici, il entrerait dans chaque contrat envoyé,
+ * et les contrats figés par la 0264 ne l'auraient pas.
+ */
 export function identiteDeLEmetteur(e: EntreprisePourFacture | undefined) {
   return {
     // **Le nom ne peut pas être vide en base**, et une facture sans émetteur
@@ -410,6 +417,13 @@ export function identiteDeLEmetteur(e: EntreprisePourFacture | undefined) {
     // Saisi dans Réglages depuis la création du compte, et oublié ici jusqu'au
     // 3 octobre 2026 : aucune facture ne le portait (migration 0117).
     entrepriseNumeroTva: e?.numeroTva ?? null,
+  };
+}
+
+/** L'émetteur tel que la facture le fige : son identité, et ce que seule la facture porte. */
+export function emetteurDeLaFacture(e: EntreprisePourFacture | undefined) {
+  return {
+    ...identiteDeLEmetteur(e),
     // Deux des mentions de la loi du 1er septembre 2027 (migration 0262),
     // celles de l'émetteur : ce qu'il facture, et son option pour les débits.
     entrepriseCeQueVousFacturez: e?.ceQueVousFacturez ?? null,
@@ -425,12 +439,21 @@ export function identiteDeLEmetteur(e: EntreprisePourFacture | undefined) {
  * diverger (`CLAUDE.md` §3).
  */
 export async function emetteurDuJour(tx: DbOrTx, entrepriseId: string) {
+  return emetteurDeLaFacture(await entrepriseDuJour(tx, entrepriseId));
+}
+
+/** L'identité du jour, sans ce que seule la facture porte : ce que le contrat d'entretien fige. */
+export async function identiteDuJour(tx: DbOrTx, entrepriseId: string) {
+  return identiteDeLEmetteur(await entrepriseDuJour(tx, entrepriseId));
+}
+
+async function entrepriseDuJour(tx: DbOrTx, entrepriseId: string) {
   const [e] = await tx
     .select(COLONNES_EMETTEUR)
     .from(entreprises)
     .where(eq(entreprises.id, entrepriseId))
     .limit(1);
-  return identiteDeLEmetteur(e);
+  return e;
 }
 
 /**
@@ -799,7 +822,7 @@ async function poserLaFactureBrouillon(
       // De l'entreprise, à cet instant : l'émetteur et ses modalités de
       // paiement. L'ordre compte peu ici (les deux ne partagent aucune clé),
       // mais il se lit dans le sens de la règle.
-      ...identiteDeLEmetteur(entrepriseCourante),
+      ...emetteurDeLaFacture(entrepriseCourante),
       dateEmission: jourIso(maintenant),
       dateEcheance: jourIso(echeance),
       dateTravaux,
@@ -1106,7 +1129,7 @@ export async function reprendreLeDevisSurLaFacture(
         // La sous-traitance vient du devis repris, avec ses taux : la facture
         // suit le devis, elle ne la décide pas (4 octobre 2026).
         ...instantane,
-        ...identiteDeLEmetteur(entrepriseCourante),
+        ...emetteurDeLaFacture(entrepriseCourante),
         tauxAvantAutoliquidation: null,
         // Le délai du devis repris, compté depuis la date de la facture.
         dateEcheance: jourIso(echeanceDuDelai(new Date(`${f.dateEmission}T00:00:00Z`), d.delaiPaiementJours, estUnClientPublic(d.clientNom, d.clientCivilite))),
@@ -2641,7 +2664,7 @@ async function exempleAImprimer(tx: DbOrTx, entrepriseId: string, maintenant: Da
     .from(entreprises)
     .where(eq(entreprises.id, entrepriseId))
     .limit(1);
-  const identite = identiteDeLEmetteur(e);
+  const identite = emetteurDeLaFacture(e);
   const exemple = factureDExemple(identite.entrepriseRegimeTva);
   const jour = jourIso(maintenant);
   const f: FactureAImprimer = {
