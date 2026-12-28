@@ -3,8 +3,11 @@ import { seulement } from "@/lib/champs-permis";
 import { withEntreprise } from "../db/with-entreprise";
 import { chantiers, clients } from "../db/schema";
 import type { Ctx } from "./context";
-import type { CiviliteClient } from "@/lib/civilite";
+import { casesDuClient, type CiviliteClient } from "@/lib/civilite";
 import type { CanalClient } from "@/lib/canal-client";
+import { siretLu } from "@/lib/siren";
+import { numeroTvaLu } from "@/lib/autoliquidation";
+import { referenceChorusLue } from "@/lib/facture-publique";
 import { sesReponsesPesees } from "./hivernage";
 import {
   rapprocherClient,
@@ -52,6 +55,9 @@ export function clientsQuOnPeutReconnaitre(ctx: Ctx) {
         adresse: clients.adresse,
         civilite: clients.civilite,
         canalCommunication: clients.canalCommunication,
+        siret: clients.siret,
+        numeroTva: clients.numeroTva,
+        codeService: clients.codeService,
         creeLe: clients.createdAt,
       })
       .from(clients)
@@ -68,6 +74,10 @@ export type ClientReconnu = {
   email: string | null;
   adresse: string | null;
   canalCommunication: CanalClient | null;
+  /** Ses numéros d'entreprise ou de service public, que l'écran repose (28 décembre 2026). */
+  siret: string | null;
+  numeroTva: string | null;
+  codeService: string | null;
   /** Combien de chantiers portent déjà sa fiche — « 3 chantiers » à l'écran. */
   chantiers: number;
 };
@@ -132,6 +142,9 @@ export async function reconnaitreLeClient(
       email: retrouve.email,
       adresse: retrouve.adresse,
       canalCommunication: retrouve.canalCommunication as CanalClient | null,
+      siret: retrouve.siret,
+      numeroTva: retrouve.numeroTva,
+      codeService: retrouve.codeService,
       chantiers: comptes.get(retrouve.id) ?? 0,
     };
   });
@@ -288,6 +301,55 @@ export async function completerLaFiche(
   // porterait une date de modification qu'aucune modification n'explique.
   if (Object.keys(aEcrire).length === 0) return (await getClient(ctx, existante.id))!;
   return (await mettreAJourClient(ctx, existante.id, aEcrire)) ?? (await getClient(ctx, existante.id))!;
+}
+
+/**
+ * CE QUI EST TAPÉ SUR LA FICHE CLIENT VA SUR SA FICHE, PAR TOUTES LES PORTES.
+ *
+ * Sa remarque du 28 décembre 2026 : *« quand je reprends mon client sarl et
+ * que j'ai déjà écrit son siret il me le réécrit pas il faut le garder en
+ * mémoire »*. La règle vivait dans `creerChantierAction` seule : un SIRET tapé
+ * après la photo ou la note qui avait déjà créé le chantier passait par
+ * `reprendreChantierAction`, qui l'ignorait, et « Facturer » sur le devis qui
+ * attendait partait sans rien garder. Une seule écriture pour les trois.
+ *
+ * **Les numéros sont ceux des cases que sa civilité ouvre** (`casesDuClient`),
+ * et « À l'étranger » sur sa fiche : une entreprise établie ailleurs n'a pas de
+ * SIRET à garder (la session 7, « Ce que vous facturez »). Ils sont
+ * lus comme l'écran les a signalés (`siretLu`, `numeroTvaLu`,
+ * `referenceChorusLue`) : une valeur qui n'en est pas une ne s'écrit pas. Les
+ * coordonnées arrivent déjà lues (`ceQuiVaSurSaFiche`). Le vide seul se
+ * complète (`completerLaFiche`).
+ */
+export async function completerSaFicheDeLaSaisie(
+  ctx: Ctx,
+  clientId: string,
+  saisie: {
+    civilite?: CiviliteClient;
+    telephone?: string;
+    email?: string;
+    adresse?: string;
+    canalCommunication?: CanalClient;
+    siret?: string;
+    numeroTva?: string;
+    codeService?: string;
+  }
+): Promise<void> {
+  const fiche = await getClient(ctx, clientId);
+  if (!fiche) return;
+  const cases = casesDuClient(saisie.civilite, fiche.aLEtranger);
+  const lue = {
+    civilite: saisie.civilite,
+    telephone: saisie.telephone,
+    email: saisie.email,
+    adresse: saisie.adresse,
+    canalCommunication: saisie.canalCommunication,
+    siret: (cases.siret && siretLu(saisie.siret)) || undefined,
+    numeroTva: (cases.numeroTva && numeroTvaLu(saisie.numeroTva)) || undefined,
+    codeService: (cases.codeService && referenceChorusLue(saisie.codeService ?? "")) || undefined,
+  };
+  if (!Object.values(lue).some(Boolean)) return;
+  await completerLaFiche(ctx, { ...fiche, creeLe: fiche.createdAt }, lue);
 }
 
 export async function creerClient(

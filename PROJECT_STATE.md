@@ -2,7 +2,7 @@
 
 ## LA BATTERIE COMMUNE DES SESSIONS 5, 7 ET 8 (28 décembre 2026) : BATTERIE JOUÉE, TROIS DÉFAUTS CORRIGÉS
 
-Sur la branche `claude/pensive-noether-enq6ik` : « Reprendre son devis » (lots 1 à 4), « Ce que vous facturez » (session 7) et la dictée coupée (session 8), réunis avec `main`. La batterie a trouvé trois défauts, corrigés à leur racine : l'en-tête du contrat d'entretien, la capitale de l'article d'un prix, et un chantier terminé sans date qui attendait encore un jour. Détail : `docs/lot-batterie-commune-28-decembre.md`.
+Sur la branche `claude/pensive-noether-enq6ik` : « Reprendre son devis » (lots 1 à 4), « Ce que vous facturez » (session 7) et la dictée coupée (session 8), réunis avec `main`. La batterie a trouvé trois défauts, corrigés à leur racine : l'en-tête du contrat d'entretien, la capitale de l'article d'un prix, et un chantier terminé sans date qui attendait encore un jour ; la seconde revue a trouvé ce dernier défaut dans l'assistant, les demi-journées à poser et la reprise, corrigés par la même règle (`estFini`). Détail : `docs/lot-batterie-commune-28-decembre.md`.
 
 ## REPRENDRE SON DEVIS, LOT 4 : LA CASE RÉF. ET LA FACTURE EN CASES (28 décembre 2026) : CODÉ, PAS SUR `main`
 
@@ -18,7 +18,7 @@ Sur la branche `claude/pensive-noether-enq6ik`, avec le lot 1. « Un tableau en 
 
 ## REPRENDRE SON DEVIS, LOT 1 : TOUTES SES PHRASES, CHACUNE À SA PLACE (27 décembre 2026) : CODÉ, PAS SUR `main`
 
-Sur la branche `claude/pensive-noether-enq6ik`. La photo d'un devis rend chaque phrase que le sien écrit en plus, posée à sa place ; « Placer mon logo » tient six textes, chacun gardé, retiré ou supprimé (« Remettre » jusqu'à « Valider ») ; ceux du bas s'impriment sous le total, sur sa page ; une photo sans fond éteint le sien, à sa place. Niveau 3 : batterie non jouée (sa réponse : « Pas de batterie »). Le tableau en cases suit (lot 2). `ARCHITECTURE.md` §785, `docs/lot-forme-cause-toutes-les-phrases.md`, `docs/lot-supprimer-un-texte.md`.
+Sur la branche `claude/pensive-noether-enq6ik`. La photo d'un devis rend chaque phrase que le sien écrit en plus, posée à sa place ; « Placer mon logo » tient six textes, chacun gardé, retiré ou supprimé (« Remettre » jusqu'à « Valider ») ; ceux du bas s'impriment sous le total, sur sa page ; une photo sans fond éteint le sien, à sa place. Niveau 3 : batterie non jouée (sa réponse : « Pas de batterie »). Le tableau en cases suit (lot 2). `ARCHITECTURE.md` §787, `docs/lot-forme-cause-toutes-les-phrases.md`, `docs/lot-supprimer-un-texte.md`.
 
 ## TOUTE SA MAIN D'ŒUVRE S'ADDITIONNE, SUR UNE SEULE LIGNE (25 décembre 2026) : CODÉ, PAS SUR `main`
 

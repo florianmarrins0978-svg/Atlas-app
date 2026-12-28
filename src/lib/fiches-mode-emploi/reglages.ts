@@ -1042,7 +1042,10 @@ export const FICHES_REGLAGES: FicheModeEmploi[] = [
       "dessous : « Reprendre ces informations » remplit le nom, la forme et l'adresse.",
     reserve: "Ces informations figurent en tête de chaque devis et de chaque facture. Le SIREN se lit dans le SIRET.",
     source: "src/app/reglages/identite/IdentiteClient.tsx",
-    preuves: ["Nom de l'entreprise", "Adresse du siège", "Enregistrer", 'etiquette="SIRET"', "Reprendre ces informations", "Nom, forme et adresse repris du registre."],
+    preuves: ["Nom de l'entreprise", "Adresse du siège", "Enregistrer", 'etiquette="SIRET"', "onReprendre={reprendreLaFiche}", "Nom, forme et adresse repris du registre."],
+    // Le bouton est celui de la carte du registre, commune à quatre écrans
+    // depuis le 28 décembre 2026 (`ARCHITECTURE.md` §783).
+    ailleurs: [{ source: "src/components/atlas/AuRegistre.tsx", preuves: ["Reprendre ces informations"] }],
   },
   {
     id: "reglages-grilles",
@@ -1067,10 +1070,10 @@ export const FICHES_REGLAGES: FicheModeEmploi[] = [
     geste: "Ouvrez « L’allure de mes devis », appuyez sur « Photographier mon devis » ou « Photographier ma facture », choisissez l'appareil photo ou la photothèque, puis « Valider ».",
     // **Le logo se reprend depuis sa planche du 16 décembre 2026** : la fiche
     // disait « ni le logo », et l'assistant l'aurait répété (`ARCHITECTURE.md` §746).
-    // **Ses phrases depuis le 27 décembre 2026** (`ARCHITECTURE.md` §785) :
+    // **Ses phrases depuis le 27 décembre 2026** (`ARCHITECTURE.md` §787) :
     // l'assistant aurait dit que la photo ne les reprend pas. **Son tableau
-    // aussi** (`ARCHITECTURE.md` §786), **celui de sa facture depuis le
-    // 28 décembre 2026** (§787).
+    // aussi** (`ARCHITECTURE.md` §788), **celui de sa facture depuis le
+    // 28 décembre 2026** (§789).
     reserve:
       "Le logo, les couleurs, la police, vos phrases et votre tableau sont repris ; les mentions, du devis seulement ; ni les lignes, ni les prix. " +
       "Chaque phrase se pose à sa place sur « Placer mon logo », où vous la gardez, la retirez ou la supprimez. " +

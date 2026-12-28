@@ -257,7 +257,7 @@
 <td><code>test-mode-emploi</code> (39), le document régénéré (<code>scripts/engendrer-questions-reponses.ts</code>)</td>
 </tr>
 <tr>
-<td>la mémoire (<code>ARCHITECTURE.md</code> §786 et §787, <code>TODO.md</code>, <code>PROJECT_STATE.md</code>, <code>appli/essais.html</code>, <code>docs/doublons-et-rustines.md</code>)</td>
+<td>la mémoire (<code>ARCHITECTURE.md</code> §788 et §789, <code>TODO.md</code>, <code>PROJECT_STATE.md</code>, <code>appli/essais.html</code>, <code>docs/doublons-et-rustines.md</code>)</td>
 <td><code>git grep -n "la facture n'en a pas|que seul le devis en cases" -- src</code> : 0</td>
 <td><code>node scripts/verifier-memoire.mjs</code></td>
 <td><code>node scripts/verifier-memoire.mjs</code></td>
@@ -481,7 +481,7 @@
 <tr>
 <td>les textes qui décrivent la facture, <code>git grep -n "la facture n'en a pas"</code> dans <code>ARCHITECTURE.md</code>, <code>TODO.md</code>, <code>appli/essais.html</code>, <code>PROJECT_STATE.md</code></td>
 <td>des textes périmés, deux commentaires, et pas d'entrée au <code>CHANGELOG.md</code></td>
-<td>corrigée : <code>CHANGELOG.md:11</code>, <code>ARCHITECTURE.md</code> §786 et §787 ; la même commande rend 0</td>
+<td>corrigée : <code>CHANGELOG.md:11</code>, <code>ARCHITECTURE.md</code> §788 et §789 ; la même commande rend 0</td>
 </tr>
 <tr>
 <td>les sommes décimales du lot, <code>git grep -n -E 'reduce\(\(\w+, \w+\) =&gt; \w+\.plus\(' -- src</code></td>
@@ -537,9 +537,9 @@
 <td>corrigée : <code>{ ...avecLaForme(r, null), formeDuDevis: true }</code> (<code>reglages-du-papier.ts:186</code>) ; <code>test-reglages-du-papier</code>, vu rouge sur un <code>formeQuittee</code> oublié</td>
 </tr>
 <tr>
-<td>la mémoire du dépôt, la tête de <code>HANDOVER.md</code> et <code>ARCHITECTURE.md</code> §786</td>
-<td><code>situationOrdinaire(regimeTva)</code> sans son document, « <code>avecLaForme</code>, et nulle part ailleurs » sans « Comme le devis », §786 non marqué</td>
-<td>corrigée : la signature, « Comme le devis » par <code>avecLaForme</code>, une entrée de ce lot en tête de <code>HANDOVER.md</code>, §786 marqué « Complété » ; <code>node scripts/verifier-memoire.mjs</code> cohérent</td>
+<td>la mémoire du dépôt, la tête de <code>HANDOVER.md</code> et <code>ARCHITECTURE.md</code> §788</td>
+<td><code>situationOrdinaire(regimeTva)</code> sans son document, « <code>avecLaForme</code>, et nulle part ailleurs » sans « Comme le devis », §788 non marqué</td>
+<td>corrigée : la signature, « Comme le devis » par <code>avecLaForme</code>, une entrée de ce lot en tête de <code>HANDOVER.md</code>, §788 marqué « Complété » ; <code>node scripts/verifier-memoire.mjs</code> cohérent</td>
 </tr>
 <tr>
 <td>les nombres de ce document, rejoués par leurs commandes (<code>git diff --name-only</code>, <code>npm run niveau</code>, <code>grep -l "termines/comptable" scripts/*e2e*.ts</code>)</td>

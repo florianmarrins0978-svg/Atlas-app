@@ -407,6 +407,25 @@ async function main() {
     assert.equal((await clientsRepo.getClient(ctx, clientDuChantier))?.siret, null, "la création du chantier a écrit un SIRET sous Mr");
   });
 
+  await test("une entreprise à l'étranger, venue de sa fiche : le SIRET tapé en créant son chantier ne s'écrit pas", async () => {
+    // La seconde fusion du 28 décembre 2026 : `main` a fait une seule porte pour
+    // les trois chemins qui complètent sa fiche (`completerSaFicheDeLaSaisie`),
+    // qui lisait les cases de sa civilité sans « À l'étranger ».
+    const ctx = await contexte("etranger-creation");
+    const fiche = await clientsRepo.creerClient(ctx, { nom: "Gartenbau Weber", civilite: "entreprise" });
+    await parLaFiche(ctx, fiche.id, { aLEtranger: true });
+    await creerChantierAction({
+      clientId: fiche.id,
+      nomClient: "Gartenbau Weber",
+      civilite: "entreprise",
+      siret: SIRET,
+      adresseChantier: "Hauptstrasse 4, 8001 Zürich, Suisse",
+    });
+    const relue = await clientsRepo.getClient(ctx, fiche.id);
+    assert.equal(relue?.aLEtranger, true, "la fiche n'est plus à l'étranger : rien n'est mesuré");
+    assert.equal(relue?.siret, null, "la création du chantier a écrit un SIRET à une entreprise à l'étranger");
+  });
+
   await test("une pièce partie garde le SIRET du jour, son avoir aussi, même la fiche repassée sur Mr", async () => {
     const ctx = await contexte("partie");
     const id = await client(ctx, "Paysages Ribault", "entreprise");

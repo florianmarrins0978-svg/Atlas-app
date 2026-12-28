@@ -17,7 +17,7 @@
  * inventé son numéro.
  */
 export type ReponseDuRegistre =
-  | { etat: "trouve"; nom: string | null; adresse: string | null; forme: string | null }
+  | { etat: "trouve"; nom: string | null; adresse: string | null; forme: string | null; administration: boolean }
   | { etat: "inconnu" }
   | { etat: "ferme" }
   | { etat: "illisible" };
@@ -41,6 +41,20 @@ const FORME_DU_CODE: Record<string, string> = {
 };
 
 type Etablissement = { siret?: unknown; adresse?: unknown; etat_administratif?: unknown };
+
+/**
+ * UNE MAIRIE, UNE ADMINISTRATION : le client « Public », celui de Chorus Pro
+ * (sa réponse du 28 décembre 2026, « oui » : une mairie tapée sous Entreprise
+ * passe sur Public). **Le registre le dit lui-même** (`complements
+ * .est_administration`, relevé le 28 décembre 2026 sur une commune, catégorie
+ * juridique 7210) : on prend son verdict plutôt qu'une table des catégories
+ * juridiques à nous, qui se tromperait sur les cas limites. Ce champ absent,
+ * ce n'est pas une administration : on ne bascule personne sur un doute.
+ */
+function estUneAdministration(entreprise: Record<string, unknown>): boolean {
+  const complements = entreprise.complements;
+  return typeof complements === "object" && complements !== null && (complements as { est_administration?: unknown }).est_administration === true;
+}
 
 const texte = (v: unknown): string | null => {
   if (typeof v !== "string") return null;
@@ -79,6 +93,7 @@ export function lireLeRegistre(reponse: unknown, siret: string): ReponseDuRegist
     nom: diffusible ? texte(entreprise.nom_complet) : null,
     adresse: diffusible ? texte(etablissement.adresse) : null,
     forme: diffusible && typeof entreprise.nature_juridique === "string" ? (FORME_DU_CODE[entreprise.nature_juridique] ?? null) : null,
+    administration: estUneAdministration(entreprise),
   };
 }
 

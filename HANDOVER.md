@@ -8,12 +8,12 @@ Document de retour `docs/lot-batterie-commune-28-decembre.md`. Avant d'y toucher
 - **« Opérations » est une case de la facture**, obligatoire dès qu'elle dit ce qu'elle facture (`obligatoires`, `src/lib/tableau-en-cases.ts`) : une référence de la forme Cause sans donnée de case disparaît de la facture en cases ;
 - **une référence d'article se borne par `referenceDuPrix`** (60 signes, `REFERENCE_AU_PLUS`), la règle de `main` : celle du lot 4, à 80, est fondue dedans ;
 - **`identiteDeLEmetteur` est ce que chaque pièce fige de son émetteur, le contrat d'entretien compris** (la 0264 l'a figé en SQL, `test-migration-0264` le compare) : ce que seule la facture porte s'ajoute dans `emetteurDeLaFacture`, et le contrat lit `identiteDuJour` ;
-- **un chantier fini n'attend aucun jour** (`estFini`, `getPlanificationEtat`) : « En attente d'un jour » proposait un chantier terminé sans date, que le calendrier ne peignait plus une fois posé ;
+- **un chantier fini n'attend aucun jour** (`estFini`, `getPlanificationEtat`) : « En attente d'un jour » proposait un chantier terminé sans date, que le calendrier ne peignait plus une fois posé. La même règle tient l'assistant (`lire-planning.ts`), les demi-journées à poser (`demiJourneesAPoser`) et la reprise (`lienDeReprise` : fini, sa facture) ; qui demande « est-il fini ? » lit `estFini`, et ses jalons s'écrivent `JalonsDeFin` ;
 - **un rouge qui ne vient qu'en batterie se rejoue derrière les suites qui le précèdent**, dans l'ordre du journal : `awk` sur les lignes `=== test-… ===` du journal de la batterie jusqu'à la suite rouge, puis `npm run test:e2e -- --seulement "<ces noms>"`. Pour le creuser sans tout rejouer, `--sans-seed` reprend la base telle qu'elles l'ont laissée, à condition de n'y jouer AUCUNE suite en base entre-temps (une suite en base vide la base, même une qui semble pure comme `test-etat-envoi`).
 
 ## LA CASE RÉF. ET LA FACTURE EN CASES (28 décembre 2026), CODÉ, PAS SUR `main`
 
-`ARCHITECTURE.md` §787, migration 0278 (étendre seul), document de retour `docs/lot-la-facture-en-cases.md`. Avant d'y toucher :
+`ARCHITECTURE.md` §789, migration 0278 (étendre seul), document de retour `docs/lot-la-facture-en-cases.md`. Avant d'y toucher :
 
 - **ce qu'une facture imprime se décide par `formeImprimee`** (« Comme le devis » : le tableau du devis, suivi) ; une facture émise par sa forme figée (`factures.doc_forme`) ;
 - **la case Réf. se montre par `montreLaReference` sur la forme qui s'imprime** (`formeQuiSImprime`), jamais sur le réglage en cours ;
@@ -22,7 +22,7 @@ Document de retour `docs/lot-batterie-commune-28-decembre.md`. Avant d'y toucher
 
 ## LE TABLEAU EN CASES (27 décembre 2026), CODÉ, PAS SUR `main`
 
-`ARCHITECTURE.md` §786, migration 0277 (étendre seul), document de retour `docs/lot-tableau-en-cases.md`. Avant d'y toucher :
+`ARCHITECTURE.md` §788, migration 0277 (étendre seul), document de retour `docs/lot-tableau-en-cases.md`. Avant d'y toucher :
 
 - **une colonne ne s'imprime que par `tableauImprime(forme, situation)`** : le PDF, la miniature de « L'allure » et la bande de « Votre tableau » ; une règle ajoutée ailleurs ferait régler autre chose que ce que son client reçoit ;
 - **un régime de TVA se passe, il ne se suppose pas** : `situationOrdinaire(regimeTva, document)` pour les écrans de réglage et la photo, la situation du devis pour son papier ; `formeDeLAppli` n'a pas de défaut ;
@@ -38,7 +38,7 @@ Document de retour `docs/lot-batterie-commune-28-decembre.md`. Avant d'y toucher
 
 ## SES PHRASES, CHACUNE À SA PLACE (27 décembre 2026), CODÉ, PAS SUR `main`
 
-`ARCHITECTURE.md` §785, aucune migration, document de retour `docs/lot-forme-cause-toutes-les-phrases.md`. Avant d'y toucher :
+`ARCHITECTURE.md` §787, aucune migration, document de retour `docs/lot-forme-cause-toutes-les-phrases.md`. Avant d'y toucher :
 
 - **la photo pose ses phrases sur la page (`PlacesDuPapier.textes`), jamais dans son bas de page** : `conditions.textePied` ne s'écrit plus depuis une photo ;
 - **une phrase lue se compare à ses textes et à son bas de page par `normaliserEnMots`** (`avecLesTextesDeLaPhoto`) : une comparaison à soi laissait revenir une phrase qu'il avait retirée, dès que la lecture rendait un point de plus ;
@@ -809,7 +809,7 @@ Sa demande : elle ne s'allume que dans Réglages, Double vérification ; plus au
 
 `ARCHITECTURE.md` §640. Avant d'y toucher :
 
-- **la carte est `AuRegistre`, commune à l'inscription et à Réglages** : ne pas la redessiner dans un écran ;
+- **la carte est `AuRegistre`, commune à l'inscription, à Réglages et à la fiche d'un client** (depuis le 28 décembre 2026, `ARCHITECTURE.md` §783) : ne pas la redessiner dans un écran ; Réglages et la fiche d'un client demandent par la même mécanique (`useFicheDuRegistre`) ;
 - **rien ne s'écrit sans « Reprendre ces informations »**, sauf le numéro de TVA calculé quand la case est vide et l'entreprise assujettie ;
 - **non joués ici** : l'écran lui-même (aucun serveur lancé, sur sa consigne) et la batterie. Aucune suite navigateur ne l'ouvre : le serveur de la batterie interrogerait le vrai registre. Joués : `test-registre-entreprises.ts` et les contrôles de forme.
 

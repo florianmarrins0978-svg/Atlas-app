@@ -43,7 +43,7 @@
 - **L'étape « Lu » tient en une ligne**, pas en un devis encadré : encadrer chaque partie demande que la photo rende sa place, une consigne de plus, qu'on ne retouche pas sans la rejouer sur un vrai modèle (§757), et `phrases` comme `tableau` attendent encore la leur. À faire après cette relecture, sur son espace. Encadrée au lot suivant (`docs/lot-ce-qui-manquait.md`).
 - **Le devis signé suit la forme du jour**, comme son logo et ses couleurs l'ont toujours fait (`composerLeDevisSigne`) : figer la forme seule ferait deux règles.
 - **La référence ne se tape pas à la main** : le document de la planche l'annonçait (`docs/lot-planche-reprendre-son-devis.md`), mais la planche validée ne l'a pas dessinée, et l'écran des lignes ne change pas sans planche (`CLAUDE.md` §3 bis).
-- **« Garder la forme Cause » sur un tableau jamais validé laisse « Valider le devis »** : le brouillon garde de quoi revenir, et « Valider » reste le seul geste qui l'oublie, comme un texte supprimé (§785).
+- **« Garder la forme Cause » sur un tableau jamais validé laisse « Valider le devis »** : le brouillon garde de quoi revenir, et « Valider » reste le seul geste qui l'oublie, comme un texte supprimé (§787).
 - **Le rang de « Prix total HT »** : un total de ligne, pas un prix unitaire ; et ce qui parle d'un autre que le devis (« N° client », « N° TVA », « Réf. commande ») ne se range dans aucune case.
 
 ## La demande
@@ -106,13 +106,13 @@ Première revue (skill `revue-des-oublis`, après le premier jet), 17 trouvaille
 | le texte « Repris », `lire-allure-devis.ts` | le compte écrit à la main | `ceQuiAEteLu`, `src/lib/tableau-en-cases.ts` (devenue `nomDeLaPartieLue` au lot suivant) |
 | la franchise, `formeLue` et `formeDeLAppli` | une colonne de TVA dans un tableau de franchise | `situationOrdinaire` dans la lecture et les écrans ; `test-allure-photo-db.ts`, cas « en franchise » |
 | les règles des intitulés, `REGLES` dans `tableau-en-cases.ts` | « Prix total HT » pris pour un prix unitaire, « N° client » pour le numéro | l'ordre des règles, `D_UN_AUTRE` ; `scripts/test-tableau-en-cases.ts`, cas des intitulés |
-| le devis signé, `composerLeDevisSigne` (`src/server/repositories/devis.ts`) | il suit la forme posée après l'envoi | gardé, comme le logo et les couleurs : commentaire de `composerLeDevisSigne` ; §786 « Écarté » |
+| le devis signé, `composerLeDevisSigne` (`src/server/repositories/devis.ts`) | il suit la forme posée après l'envoi | gardé, comme le logo et les couleurs : commentaire de `composerLeDevisSigne` ; §788 « Écarté » |
 | le toucher, `TableauClient.tsx` | la page ne répondait pas au doigt | `partieSousLeDoigt`, `colonneSousLeDoigt` ; cas navigateur « un intitulé touché SUR LA PAGE » |
 | la référence, `appli/soignee/reprendre-son-devis.html` | aucune saisie à la main | écartée : `appli/scripts/reprendre-son-devis/planche.js:348-351` (« le travail n'en a pas, sa case reste vide ») |
 | le brouillon de la photo, `lire-allure-devis.ts` | `forme ?? r.forme` implicite | écrit, puis remplacé par `avecLaForme`, `src/lib/reglages-du-papier.ts` |
 | le tableau quitté, `AllureClient.tsx` (`tableauQuitte`) | perdu au rechargement | `formeQuittee` dans le brouillon ; cas navigateur après `page.reload` |
 | le mode d'emploi, `src/lib/fiches-mode-emploi/reglages.ts` | « Votre tableau » sans fiche | `reglages-allure-tableau` ; `npx tsx scripts/test-mode-emploi.ts` |
-| la mémoire, `git diff -- CHANGELOG.md TODO.md` | rien d'écrit pour le lot | `CHANGELOG.md`, `TODO.md`, `PROJECT_STATE.md`, `ARCHITECTURE.md` §786 |
+| la mémoire, `git diff -- CHANGELOG.md TODO.md` | rien d'écrit pour le lot | `CHANGELOG.md`, `TODO.md`, `PROJECT_STATE.md`, `ARCHITECTURE.md` §788 |
 | la migration, `drizzle/0277_le_tableau_en_cases.sql` (0260 à sa livraison, renumérotée à la batterie commune du 28 décembre) | pas éprouvée sur une base habitée | `scripts/test-migration-0277-base-habitee.ts`, 5 cas, rouge quand la contrainte passe à 61 (81 à sa livraison, la borne d'alors) |
 | les doublons, `git grep -n "reduce((s, c) => s + c.largeur" -- src` | largeurs, bords, franchise, trois peintres de PDF | `largeurDesColonnes`, `bordsDesColonnes`, `enFranchise` une fois, `peindreLaPremierePage` ; `npx tsx scripts/test-pas-de-doublon.ts` |
 | le retour de Placer, `src/app/reglages/documents/allure/placer/page.tsx` | sa flèche ramenait à « L'allure » | `?depuis=tableau`, `placer/page.tsx` ; cas navigateur « Placer le logo et les phrases » |
@@ -125,14 +125,14 @@ Seconde revue (même skill, sur les corrections), 15 trouvailles et une de « ce
 |---|---|---|
 | le document de retour, `ls docs/lot-tableau-en-cases.md`, `node scripts/verifier-memoire.mjs` | absent, quatre renvois morts | ce fichier ; sa forme relue par `manquesDuDocument` (`scripts/_document-de-retour.mjs`) |
 | ce que la photo compte, `sed -n 105,131p appli/scripts/reprendre-son-devis/composer.mjs` | la forme de l'appli, pas son devis | `ceQuiAEteLu(lu)`, `src/lib/tableau-en-cases.ts` (devenue `nomDeLaPartieLue` au lot suivant) ; cas pur rouge quand il compte `formeLue` (« 4 cases » au lieu de 3) |
-| pdf.js ailleurs, `git grep -n 'getDocument(' -- src` | la visionneuse évaluait ; « quatre copies » sans commande | `isEvalSupported: false`, `src/app/documents/pdf/VisionneusePdf.tsx` ; §786 corrigé : `git grep -n "getDocument(" 903e260 -- src` (3) |
+| pdf.js ailleurs, `git grep -n 'getDocument(' -- src` | la visionneuse évaluait ; « quatre copies » sans commande | `isEvalSupported: false`, `src/app/documents/pdf/VisionneusePdf.tsx` ; §788 corrigé : `git grep -n "getDocument(" 903e260 -- src` (3) |
 | les mots de la planche, `appli/scripts/reprendre-son-devis/planche.js:388` et `composer.mjs:182` | « La colonne » partout ; rien après « Valider » | `MOT_DE_LA_PARTIE` et `tableau-valide`, `TableauClient.tsx` ; cas navigateur, rouges sous mutation |
 | ce qui lui était renvoyé, `sed -n 106,115p docs/lot-planche-reprendre-son-devis.md`, `planche.js:476` | la rangée d'exemple et la référence tapée | la rangée codée (`exemple` de la trace, `exempleDeLaColonne`) ; la référence écartée : `planche.js:348-351`, sa raison corrigée dans `TODO.md` |
-| la mémoire, `sed -n 45167,45171p ARCHITECTURE.md` | §786 et `TODO.md` se contredisaient sur le devis signé | une seule réponse : il suit la forme du jour, `composerLeDevisSigne` ; la ligne de `TODO.md` retirée |
+| la mémoire, `sed -n 45167,45171p ARCHITECTURE.md` | §788 et `TODO.md` se contredisaient sur le devis signé | une seule réponse : il suit la forme du jour, `composerLeDevisSigne` ; la ligne de `TODO.md` retirée |
 | la forme quittée, `git grep -n 'formeQuittee' -- src` | écrite deux fois, hors de `src/lib` | `avecLaForme`, `src/lib/reglages-du-papier.ts` ; `scripts/test-tableau-en-cases-db.ts` l'emploie |
 | le régime de TVA, `git grep -n 'situationOrdinaire(sansTva' -- src` | trois copies | `situationOrdinaire(regimeTva)`, `src/lib/tableau-en-cases.ts` |
 | le `catch` du logo, `git show HEAD:src/components/atlas/logo-pret.ts` | toute erreur dite « ne s'ouvre pas » | `PdfQuiNeSOuvrePas`, `src/components/atlas/premiere-page.ts` ; cas navigateur de la peinture ratée, rouge quand le `catch` reprend tout |
-| « Valider » sans changement, `sed -n 458,471p scripts/test-reglages-du-papier.ts` | un brouillon qui ne garde que le tableau quitté | gardé, comme un texte supprimé (§785) ; épinglé : `documentsAValider(quitte)` dans `scripts/test-reglages-du-papier.ts` |
+| « Valider » sans changement, `sed -n 458,471p scripts/test-reglages-du-papier.ts` | un brouillon qui ne garde que le tableau quitté | gardé, comme un texte supprimé (§787) ; épinglé : `documentsAValider(quitte)` dans `scripts/test-reglages-du-papier.ts` |
 | le code mort, `git grep -n 'SITUATION_ORDINAIRE' -- src` | la constante, sans lecteur | supprimée ; `npx tsx scripts/test-pas-de-code-mort.ts` |
 | les appelants, `git grep -n 'logoPret(' -- src` | pas écrits joués | « Ce que chaque modification peut casser ailleurs » ; les 152 suites de « Les inventaires », `npx tsx scripts/<suite>.ts` une à une |
 | la somme des largeurs, `git grep -n 'reduce((s, c) => s + c.largeur' -- src` | écrite à la main | `largeurDesColonnes({ colonnes: ramenees })`, `src/lib/tableau-en-cases.ts` |

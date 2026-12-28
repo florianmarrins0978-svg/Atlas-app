@@ -7,7 +7,7 @@ import { lireAllureDevis } from "../src/server/ai/services/lire-allure-devis";
 import { formeLue, situationOrdinaire, type ColonneLue, type Partie } from "../src/lib/tableau-en-cases";
 
 /**
- * LA CONSIGNE `tableau`, RELUE PAR UN VRAI MODÈLE (`ARCHITECTURE.md` §786).
+ * LA CONSIGNE `tableau`, RELUE PAR UN VRAI MODÈLE (`ARCHITECTURE.md` §788).
  *
  * Une consigne de lecture ne se retouche pas sans la rejouer (§757) : celle de
  * la photo a gagné `tableau` le 27 décembre 2026, et la session qui l'a écrite
@@ -23,7 +23,7 @@ import { formeLue, situationOrdinaire, type ColonneLue, type Partie } from "../s
  * l'étape « Lu » pose sur sa photo : il doit couvrir la partie dessinée.
  *
  * Depuis le 28 décembre 2026, une facture inventée aussi : sa photo donne à la
- * facture son tableau à elle (`ARCHITECTURE.md` §787), rangé à ses cases.
+ * facture son tableau à elle (`ARCHITECTURE.md` §789), rangé à ses cases.
  *
  * Il paie quatre lectures d'image. Les pages restent dans le dossier temporaire
  * (`cause-tableau-de-la-photo-*.png`) pour qu'on les regarde.

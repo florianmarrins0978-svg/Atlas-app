@@ -84,10 +84,16 @@ export async function enregistrerSesCoordonneesAction(
   // quel sous le nom du client, sur le devis et la facture.
   const telephone = telephoneLu(data.telephone);
   if (telephone === null) return { ok: false, raison: "Le téléphone a 10 chiffres." };
-  // **Une case cachée ne se lit pas, et ne s'efface pas** (`casesDuClient`) :
-  // repassé sur Mr ou Mme, ou coché « À l'étranger », il ne voit plus ce qu'il
-  // y avait tapé, et un refus sur elle ne lui dirait rien. Elle garde ce que
-  // la fiche portait.
+  //
+  // **Les numéros des cases que sa civilité ouvre, et eux seuls**
+  // (`casesDuClient`), comme aux deux autres portes
+  // (`completerSaFicheDeLaSaisie`). L'écran garde ce qu'une pastille changée a
+  // caché : un n° TVA tapé sous Entreprise restait dans l'état sous Public, et
+  // s'écrivait sur la fiche d'un client public, ou refusait l'enregistrement
+  // pour une case qu'il ne voyait plus. « Reprendre » le registre d'une mairie
+  // y menait tout droit (28 décembre 2026). Coché « À l'étranger », il n'a plus
+  // de SIRET (la session 7). Une case fermée ne s'écrit pas : ce que la fiche
+  // portait reste.
   const cases = casesDuClient(data.civilite ?? null, data.aLEtranger);
   const siret = cases.siret ? siretLu(data.siret) : undefined;
   if (siret === null) return { ok: false, raison: "Le SIRET a 14 chiffres." };

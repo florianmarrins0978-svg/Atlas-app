@@ -4,6 +4,7 @@ import { photosDesAutresChantiers } from "@/server/repositories/photos";
 import { abonnementDeLEntreprise } from "@/server/repositories/abonnements";
 import { etatDeLAcces, phraseLectureSeule } from "@/lib/abonnements";
 import { ficheAOuvrir } from "@/lib/civilite";
+import { DEBUT_NUMERO_TVA } from "@/lib/autoliquidation";
 import { fermetureDeLEntreprise } from "@/server/repositories/fermeture-compte";
 import EcranLectureSeule from "@/components/atlas/EcranLectureSeule";
 import FormulaireNouveauChantier, { type ClientDeDepart } from "./FormulaireNouveauChantier";
@@ -76,7 +77,7 @@ export default async function NouveauChantierPage({
         canal: client.canalCommunication ?? null,
         adresseClient: client.adresse ?? "",
         siret: client.siret ?? "",
-        numeroTva: client.numeroTva ?? "",
+        numeroTva: client.numeroTva ?? DEBUT_NUMERO_TVA,
         codeService: client.codeService ?? "",
         aLEtranger: client.aLEtranger,
         anciennesPhotos: anciennes.map((p) => ({

@@ -23,7 +23,7 @@ import { adressePostaleDeLaBan } from "@/lib/urssaf/branchement";
  * à nommer dans les documents du patron — c'est précisément le contrat qui le
  * bloque aujourd'hui (`docs/A-FAIRE.md` point 2). La Base Adresse Nationale est
  * un service public français, sans compte ni clé, et ce qu'on lui envoie se
- * limite à une rue : jamais le nom du client, jamais le chantier.
+ * limite à une adresse : jamais un nom.
  */
 export type ResultatRechercheAdresse =
   | { ok: true; suggestions: SuggestionAdresse[] }

@@ -7,7 +7,7 @@ import { lireAllureDevis } from "../src/server/ai/services/lire-allure-devis";
 import { normaliserEnMots } from "../src/lib/recherche-client";
 
 /**
- * LA CONSIGNE `phrases`, RELUE PAR UN VRAI MODÈLE (`ARCHITECTURE.md` §785).
+ * LA CONSIGNE `phrases`, RELUE PAR UN VRAI MODÈLE (`ARCHITECTURE.md` §787).
  *
  * Une consigne de lecture ne se retouche pas sans la rejouer (§757) : celle de
  * la photo a perdu `pied` et gagné `phrases` le 27 décembre 2026, et la session
