@@ -18,12 +18,15 @@ import type { Page, Request } from "playwright";
  */
 export function ecrituresDeLEcran(page: Page, chemin: string) {
   const estUneEcriture = (r: Request) => r.method() === "POST" && new URL(r.url()).pathname === chemin;
-  let enVol = 0;
+  // Les écritures elles-mêmes, pas leur nombre : une réponse arrivée sans que son
+  // départ ait été vu ne fait pas passer le compte sous zéro, et celles qui
+  // n'arrivent pas se nomment.
+  const enVol = new Map<Request, number>();
   page.on("request", (r) => {
-    if (estUneEcriture(r)) enVol++;
+    if (estUneEcriture(r)) enVol.set(r, Date.now());
   });
   const arrivee = (r: Request) => {
-    if (estUneEcriture(r)) enVol--;
+    enVol.delete(r);
   };
   page.on("requestfinished", arrivee);
   page.on("requestfailed", arrivee);
@@ -53,9 +56,12 @@ export function ecrituresDeLEcran(page: Page, chemin: string) {
       let calme = 0;
       for (let i = 0; i < 150 && calme < 5; i++) {
         await page.waitForTimeout(200);
-        calme = enVol === 0 ? calme + 1 : 0;
+        calme = enVol.size === 0 ? calme + 1 : 0;
       }
-      if (calme < 5) throw new Error("des écritures sont encore en route après trente secondes");
+      if (calme < 5) {
+        const lesquelles = [...enVol].map(([r, depuis]) => `${r.headers()["next-action"] ?? r.url()} depuis ${Math.round((Date.now() - depuis) / 1000)} s`);
+        throw new Error(`des écritures sont encore en route après trente secondes : ${lesquelles.join(", ")}`);
+      }
     },
   };
 }

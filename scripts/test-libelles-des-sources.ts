@@ -3,8 +3,8 @@
 
    **Vu le 28 décembre 2026, en refigeant la visite guidée** : la réponse
    de l'assistant finissait par « Sources : • RechercherChantier • Devis ».
-   L'écran tenait sa propre table de libellés, qui nommait 14 outils sur
-   34 ; les vingt autres s'affichaient sous leur nom de code. Le libellé
+   L'écran tenait sa propre table de libellés, qui nommait 13 outils sur
+   34 ; les vingt et un autres s'affichaient sous leur nom de code. Le libellé
    vit maintenant sur l'outil (`Outil.libelle`), et l'action le donne à
    l'écran (`libellesDesSources`).
 
