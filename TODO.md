@@ -2,6 +2,12 @@
 
 Trié le 26 décembre 2026 (`docs/lot-tri-du-todo.md`) : 410 entrées en sont sorties, 363 réglées et 47 vieux essais sans trace retirés sur son « Oui » (ses phrases qui n'étaient écrites nulle part ailleurs sont recopiées dans ce document) ; 208 autres, que le tri croit réglées mais qui portent un reste possible, sont restées, marquées « [tri du 26 décembre 2026 : réglé, sauf un reste à relire] ». Elles se relisent telles qu'elles étaient par `git show 553f026:TODO.md`, et un renvoi « `TODO.md` §… » d'un document plus ancien y trouve sa cible.
 
+## ⏳ LA SARL REPRISE GARDE SON SIRET (28 décembre 2026) : CORRIGÉ SUR LA BRANCHE `claude/friendly-wright-xn3y45` ; SON GO POUR LA BATTERIE ET `main`
+
+- Sa remarque : *« quand je Repprend mon client sarl et que j'ai déjà écrit son siret il me le réécrit pas il faut le garder en mémoire »*. Le détail : `docs/lot-sarl-garde-son-siret.md`.
+- Niveau 3 : `npm run verifier:avant-livraison` sur son oui, puis `main`.
+- À lui, sur son espace : si le SIRET de sa SARL n'est pas sur sa fiche (tapé après une photo, avant le correctif), le retaper une fois.
+
 ## ⏳ LE SIRET REMPLIT LA FICHE CLIENT (28 décembre 2026) : PLANCHE PUBLIÉE ; À LUI DE CHOISIR
 
 - Sa question : *« Quand je tape le siret de l'entreprise ça serait bien qu'il remplisse automatiquement les infos qu'il connaît c'est possible ? Et pour public aussi non ? »*. Sa planche : `appli/soignee/siret-remplit-la-fiche-client.html`. Le détail : `docs/lot-planche-siret-remplit-la-fiche-client.md`.
@@ -38,7 +44,7 @@ Trié le 26 décembre 2026 (`docs/lot-tri-du-todo.md`) : 410 entrées en sont so
 | à lui, s'il le veut | une facture qui écrit « arrosage automatique » compte-t-elle comme le devis accepté ? Aujourd'hui elle ne fait que poser la question (sa « B » du 6 novembre) |
 | à lui, s'il le veut | un rappel sur l'accueil au 1er novembre (« N arrosages à hiverner ») : aujourd'hui, la proposition vit dans Vos clients et sur la fiche ; il se dessine d'abord |
 | limites connues | un devis qui pose un réseau sans écrire « arrosage automatique » (« 9 turbines ») garde la question ; la porte plus visible, « la B » de sa planche (`appli/soignee/porte-de-l-hivernage.html`), est codée |
-| vu en passant, rouge préexistant | `test-fiche-client-e2e`, « un nom de la liste ouvre sa fiche », rougit une fois sur deux à trois, **sur `main` propre aussi** (`04efa5e`, 1 sur 3, même message). Diagnostic posé le 26 décembre : à l'instant où l'écran d'attente part (`attendreLEcranAvecLAdresse`, `scripts/e2e-browser.ts`), le `<main>` du cadre (`CadreApplication.tsx`) est VIDE, ni attente ni fiche, et la fiche est là deux secondes plus tard. Pas reproduit en 20 essais hors de la suite (serveur de production, même geste). À trancher dans son lot : un écran blanc réel entre deux écrans, ou une attente du banc incomplète |
+| vu en passant, rouge préexistant | `test-fiche-client-e2e`, « un nom de la liste ouvre sa fiche », rougit une fois sur deux à trois, **sur `main` propre aussi** (`04efa5e`, 1 sur 3, même message). Diagnostic posé le 26 décembre : à l'instant où l'écran d'attente part (`attendreLEcranAvecLAdresse`, `scripts/e2e-browser.ts`), le `<main>` du cadre (`CadreApplication.tsx`) est VIDE, ni attente ni fiche, et la fiche est là deux secondes plus tard. Pas reproduit en 20 essais hors de la suite (serveur de production, même geste). Revu le 28 décembre (`docs/lot-sarl-garde-son-siret.md`) : rouge 1 sur 2 sur la base propre `b17e45b`, même message. À trancher dans son lot : un écran blanc réel entre deux écrans, ou une attente du banc incomplète |
 | vu en passant, hors lot | enregistrer ses coordonnées range à part la civilité d'un nom qui la portait (« M. Faucher » du jeu de démo) : le titre de la fiche dit ensuite « Faucher » (`src/app/clients/[id]/page.tsx:231` affiche `nom` seul). Voulu ou non : pas vérifié |
 
 ## ⏳ LE MÉTIER DE L'ENTREPRISE, EN BANDEAU DÉROULANT (27 décembre 2026) : LIVRÉ SUR `main` (`34c26ea5a`) ; RESTENT SES CHOIX

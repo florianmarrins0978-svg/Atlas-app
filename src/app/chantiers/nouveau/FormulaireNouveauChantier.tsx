@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useImperativeHandle, useRef, useState, type Ref } from "react";
+import { useCallback, useEffect, useEffectEvent, useImperativeHandle, useRef, useState, type Ref } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { colors, font, libelleCaps, smallCaps, surPlein } from "@/lib/design-tokens";
@@ -13,6 +13,7 @@ import { champsARemplir, type CoordonneesDictees } from "@/lib/coordonnees-dicte
 import {
   reprendreLesPhotosAction,
   chantierDuClientAFacturerAction,
+  garderSurSaFicheAction,
   creerFactureSansDevisAction,
   creerChantierAction,
   reconnaitreLeClientAction,
@@ -156,6 +157,10 @@ export type ClientDeDepart = {
   email: string;
   canal: CanalClient | null;
   adresseClient: string;
+  /** Ses numéros, repris de sa fiche comme le reste (28 décembre 2026). */
+  siret: string;
+  numeroTva: string;
+  codeService: string;
   /** Ce qu'on avait photographié chez lui, sur ses AUTRES chantiers. */
   anciennesPhotos: { id: string; storageKey: string; chantierNom: string }[];
 };
@@ -223,11 +228,13 @@ export default function FormulaireNouveauChantier({
   const [telephone, setTelephone] = useState(depart?.telephone ?? "");
   const [email, setEmail] = useState(depart?.email ?? "");
   // Une entreprise cliente : son SIRET et son n° TVA, comme sur sa fiche
-  // (sa demande du 4 octobre 2026, « faut ajouter le siret aussi »).
-  const [siret, setSiret] = useState("");
-  const [numeroTva, setNumeroTva] = useState(DEBUT_NUMERO_TVA);
+  // (sa demande du 4 octobre 2026, « faut ajouter le siret aussi »). Venu de
+  // sa fiche, ils y sont déjà : sa remarque du 28 décembre 2026, « il faut le
+  // garder en mémoire ». Une reprise ne les montre pas (`cases`).
+  const [siret, setSiret] = useState(depuisClient?.siret ?? "");
+  const [numeroTva, setNumeroTva] = useState(depuisClient?.numeroTva ?? DEBUT_NUMERO_TVA);
   // Un service public : son code service, pour Chorus Pro (22 octobre 2026).
-  const [codeService, setCodeService] = useState("");
+  const [codeService, setCodeService] = useState(depuisClient?.codeService ?? "");
   const [canalChoisi, setCanalChoisi] = useState<CanalClient | null>(depart?.canal ?? null);
   const [adresseChantier, setAdresseChantier] = useState(reprise?.adresseChantier ?? "");
   // **L'adresse du CLIENT sert d'adresse de chantier par défaut quand on vient
@@ -308,6 +315,17 @@ export default function FormulaireNouveauChantier({
    * relancée juste après s'être servie.
    */
   const posesParAtlas = useRef<Set<string>>(new Set());
+  /**
+   * Une case qu'Atlas a posée et qu'il RETOUCHE devient la sienne : « Ce n'est
+   * pas lui » ne la vide plus. Sans quoi il corrigerait le SIRET repris, puis
+   * écarterait la fiche, et perdrait sa correction (revue du 28 décembre 2026).
+   */
+  function parLui<T>(champ: string, ecrire: (v: T) => void) {
+    return (v: T) => {
+      posesParAtlas.current.delete(champ);
+      ecrire(v);
+    };
+  }
 
   // **Quel bouton travaille**, et pas seulement « ça travaille ». Les deux
   // capsules sont identiques ; sans cela, « Création… » s'afficherait sur celle
@@ -367,13 +385,16 @@ export default function FormulaireNouveauChantier({
       // est vide. Une seconde façon de « compléter sans écraser » finirait par
       // diverger (`CLAUDE.md` §3).
       const aRemplir = champsARemplir(
-        { nom: nomClient, civilite, telephone, email, adresse: adresseChantier },
+        { nom: nomClient, civilite, telephone, email, adresse: adresseChantier, siret, numeroTva, codeService },
         {
           nom: null,
           civilite: lui.civilite,
           telephone: lui.telephone,
           email: lui.email,
           adresse: lui.adresse,
+          siret: lui.siret,
+          numeroTva: lui.numeroTva,
+          codeService: lui.codeService,
         }
       );
       const poses = posesParAtlas.current;
@@ -385,8 +406,11 @@ export default function FormulaireNouveauChantier({
       if (aRemplir.telephone !== undefined) { setTelephone(espacerNumero(aRemplir.telephone).valeur); poses.add("telephone"); }
       if (aRemplir.email !== undefined) { setEmail(aRemplir.email); poses.add("email"); }
       if (aRemplir.adresse !== undefined) { setAdresseChantier(aRemplir.adresse); poses.add("adresse"); }
+      if (aRemplir.siret !== undefined) { setSiret(aRemplir.siret); poses.add("siret"); }
+      if (aRemplir.numeroTva !== undefined) { setNumeroTva(aRemplir.numeroTva); poses.add("numeroTva"); }
+      if (aRemplir.codeService !== undefined) { setCodeService(aRemplir.codeService); poses.add("codeService"); }
     },
-    [nomClient, civilite, telephone, email, adresseChantier]
+    [nomClient, civilite, telephone, email, adresseChantier, siret, numeroTva, codeService]
   );
 
   /**
@@ -403,6 +427,12 @@ export default function FormulaireNouveauChantier({
    * **Rien ne part quand on vient déjà de sa fiche** (`depart`) : le client est
    * tenu par son identifiant, il n'y a rien à reconnaître.
    */
+  // **La question part sur le nom, le téléphone et l'e-mail, et sur eux seuls**
+  // (revue du 28 décembre 2026) : la pose lit les cases du moment sans en
+  // dépendre. Dépendre d'elles relançait la question à chaque pause dans le
+  // SIRET ou l'adresse, et reposait aussitôt une case qu'il venait de vider.
+  const poserDepuisLaReconnaissance = useEffectEvent((lui: ClientReconnu) => poserCeQuAtlasSait(lui));
+
   useEffect(() => {
     if (depart || refuse) return;
     // **Ce qu'il vient de CHOISIR n'est pas une frappe.** Voir `choisiPour`.
@@ -415,7 +445,7 @@ export default function FormulaireNouveauChantier({
           if (abandonne) return;
           setReconnu(lui);
           setPropositions(proposes);
-          if (lui) poserCeQuAtlasSait(lui);
+          if (lui) poserDepuisLaReconnaissance(lui);
         })
         // **Une reconnaissance qui échoue ne fait rien**, et surtout pas une
         // alerte : elle n'est qu'un confort, et l'écran marche entièrement sans
@@ -426,7 +456,7 @@ export default function FormulaireNouveauChantier({
       abandonne = true;
       clearTimeout(minuteur);
     };
-  }, [nomClient, telephone, email, depart, refuse, poserCeQuAtlasSait]);
+  }, [nomClient, telephone, email, depart, refuse]);
 
   /**
    * IL A TOUCHÉ UNE PROPOSITION — *« il doit me le proposer et remplir le
@@ -458,12 +488,15 @@ export default function FormulaireNouveauChantier({
     if (poses.has("telephone")) setTelephone("");
     if (poses.has("email")) setEmail("");
     if (poses.has("adresse")) setAdresseChantier("");
+    if (poses.has("siret")) setSiret("");
+    if (poses.has("numeroTva")) setNumeroTva(DEBUT_NUMERO_TVA);
+    if (poses.has("codeService")) setCodeService("");
     posesParAtlas.current = new Set();
   }
 
   function appliquerDictee(c: CoordonneesDictees) {
     const aRemplir = champsARemplir(
-      { nom: nomClient, civilite, telephone, email, adresse: adresseChantier },
+      { nom: nomClient, civilite, telephone, email, adresse: adresseChantier, siret, numeroTva, codeService },
       c
     );
     if (aRemplir.nom !== undefined) setNomClient(aRemplir.nom);
@@ -561,6 +594,26 @@ export default function FormulaireNouveauChantier({
    *
    * **En reprise, il n'y a rien à créer** : le chantier est déjà là.
    */
+  /**
+   * Ce que la fiche porte, tel que chaque porte l'enregistre : la création, la
+   * reprise du chantier né d'une photo ou d'une note, et « Facturer » sur le
+   * devis qui attend. Trois listes recopiées avaient oublié les numéros sur
+   * deux d'entre elles (sa remarque du 28 décembre 2026).
+   */
+  const saisieDeLaFiche = {
+    nomClient,
+    civilite: civilite ?? undefined,
+    // Espacé à l'écran, en chiffres en base : voir `numeroEnregistre`.
+    telephone: numeroEnregistre(telephone),
+    email,
+    siret,
+    numeroTva,
+    codeService,
+    canal: canal ?? undefined,
+    adresseChantier,
+    adresseClient,
+  };
+
   async function assurerChantier(): Promise<string> {
     if (reprise) return reprise.id;
     if (chantierDeCetEcran.current) return chantierDeCetEcran.current;
@@ -574,16 +627,7 @@ export default function FormulaireNouveauChantier({
       // l'enregistrement serait quand même reparti chercher un homonyme — deux
       // vérités pour une seule question (`CLAUDE.md` §3).
       clientId: clientConnu,
-      nomClient,
-      civilite: civilite ?? undefined,
-      telephone: numeroEnregistre(telephone),
-      email,
-      siret,
-      numeroTva,
-      codeService,
-      canal: canal ?? undefined,
-      adresseChantier,
-      adresseClient,
+      ...saisieDeLaFiche,
       refuseLeRapprochement: refuse,
     }).then(
       ({ id }) => {
@@ -628,16 +672,7 @@ export default function FormulaireNouveauChantier({
     try {
       const existant = reprise?.id ?? (chantierDeCetEcran.current ? await chantierDeCetEcran.current : null);
       if (existant) {
-        const r = await reprendreChantierAction(existant, {
-          nomClient,
-          civilite: civilite ?? undefined,
-          // Espacé à l'écran, en chiffres en base — voir `numeroEnregistre`.
-          telephone: numeroEnregistre(telephone),
-          email,
-          canal: canal ?? undefined,
-          adresseChantier,
-          adresseClient,
-        });
+        const r = await reprendreChantierAction(existant, saisieDeLaFiche);
         if (!r.ok) return r;
       }
       const id = existant ?? (await assurerChantier());
@@ -684,6 +719,9 @@ export default function FormulaireNouveauChantier({
       canal: depart?.canal ?? null,
       adresseChantier: reprise?.adresseChantier ?? "",
       adresseClient: depart?.adresseClient ?? "",
+      siret: depuisClient?.siret ?? "",
+      numeroTva: depuisClient?.numeroTva ?? DEBUT_NUMERO_TVA,
+      codeService: depuisClient?.codeService ?? "",
       photosCochees: 0,
     },
     {
@@ -694,6 +732,9 @@ export default function FormulaireNouveauChantier({
       canal: canalChoisi,
       adresseChantier,
       adresseClient,
+      siret,
+      numeroTva,
+      codeService,
       photosCochees: photosReprises.size,
     }
   );
@@ -750,6 +791,8 @@ export default function FormulaireNouveauChantier({
         return;
       }
       if (aFacturer.type === "un") {
+        // Sur sa fiche AVANT la facture : elle recopie son SIRET en naissant.
+        await garderSurSaFicheAction(clientConnu, saisieDeLaFiche);
         const r = await terminerChantierAction(aFacturer.chantierId);
         if (!r.succes) {
           setErreur(r.erreur);
@@ -1078,7 +1121,7 @@ export default function FormulaireNouveauChantier({
               par-dessus sans la lire. */}
           {reconnu && <FicheReprise lui={reconnu} onRefuser={ceNestPasLui} />}
 
-          <ChoixCivilite valeur={civilite} onChange={setCivilite} sansLegende />
+          <ChoixCivilite valeur={civilite} onChange={parLui("civilite", setCivilite)} sansLegende />
 
           {/* **Le nom et le numéro sur la MÊME ligne** — sa demande du 21 août
               2026, qu'il avait déjà essayée lui-même en tapant le numéro dans
@@ -1141,7 +1184,7 @@ export default function FormulaireNouveauChantier({
                 placeholder="06 12 34 56 78"
                 type="tel"
                 value={telephone}
-                onChange={(v) => setTelephone(v)}
+                onChange={parLui("telephone", setTelephone)}
                 aLaFrappe={espacerNumero}
                 aDroite
                 sansLibelle
@@ -1175,7 +1218,7 @@ export default function FormulaireNouveauChantier({
                   <div className={`mb-[5px] ${libelleCaps}`} style={{ color: colors.muted }}>
                     SIRET
                   </div>
-                  <Field label="SIRET" placeholder="812 345 678 00021" value={siret} onChange={setSiret} sansLibelle />
+                  <Field label="SIRET" placeholder="812 345 678 00021" value={siret} onChange={parLui("siret", setSiret)} sansLibelle />
                 </div>
                 {cases.numeroTva && (
                   <div className="min-w-0 flex-1">
@@ -1186,7 +1229,7 @@ export default function FormulaireNouveauChantier({
                       label="N° TVA intracommunautaire"
                       placeholder="FR00812345678"
                       value={numeroTva}
-                      onChange={setNumeroTva}
+                      onChange={parLui("numeroTva", setNumeroTva)}
                       sansLibelle
                     />
                   </div>
@@ -1200,13 +1243,13 @@ export default function FormulaireNouveauChantier({
                       label="Code service"
                       placeholder="Sur la commande"
                       value={codeService}
-                      onChange={setCodeService}
+                      onChange={parLui("codeService", setCodeService)}
                       sansLibelle
                     />
                   </div>
                 )}
               </div>
-              {cases.numeroTva && <AvisNumeroTva siret={siret} numeroTva={numeroTva} onMettre={setNumeroTva} />}
+              {cases.numeroTva && <AvisNumeroTva siret={siret} numeroTva={numeroTva} onMettre={parLui("numeroTva", setNumeroTva)} />}
             </div>
           )}
           {saisieFausse && (
@@ -1244,7 +1287,7 @@ export default function FormulaireNouveauChantier({
               placeholder="bernard@exemple.fr"
               type="email"
               value={email}
-              onChange={setEmail}
+              onChange={parLui("email", setEmail)}
               sansLibelle
             />
           </div>
@@ -1283,7 +1326,7 @@ export default function FormulaireNouveauChantier({
               label="Adresse du chantier"
               placeholder="12 rue des Lilas, Nantes"
               value={adresseChantier}
-              onChange={setAdresseChantier}
+              onChange={parLui("adresse", setAdresseChantier)}
               sansLibelle
               surPlusieursLignes
             />
