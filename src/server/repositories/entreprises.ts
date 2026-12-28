@@ -38,7 +38,7 @@ import { logger } from "../logger";
 import { exigerPreuveRecente } from "../preuve-recente";
 import { GESTES_SENSIBLES } from "@/lib/preuve-recente";
 import { CLES_COMPTA, intitulesApres, lireIntitules, lireNumerosChoisis, numeroDuCompte, numerosApres, situationDe, type CleCompta, type ComptesDeLEntreprise } from "@/lib/categories-comptables";
-import { emettreLesFacturesEnAttente } from "./factures-atlas";
+import { direQueLeRegistreLaBloque, emettreLesFacturesEnAttente } from "./factures-atlas";
 import { patronsDans } from "./membres-entreprise";
 
 /**
@@ -543,7 +543,7 @@ export async function mettreAJourEntreprise(
   // devis) : après la transaction, qui doit être écrite pour qu'elle les lise.
   // Un SIRET neuf la fait encore attendre le registre : elle part alors à sa
   // confirmation (`reconfirmerLeSiret`).
-  if (data.siret !== undefined || data.adresse !== undefined) await emettreLesFacturesEnAttente(ctx);
+  if (data.siret !== undefined || data.adresse !== undefined) await emettreLesFacturesEnAttente(ctx.entrepriseId);
   return ligne;
 }
 
@@ -703,7 +703,7 @@ export async function reconfirmerLeSiret(ctx: Ctx): Promise<VerdictDuRegistre | 
     // jour où il pourra, et l'écran qui l'a demandée ne doit pas tomber pour ça.
     if (!(erreur instanceof LectureSeuleError)) throw erreur;
   }
-  if (confirme.length > 0) await emettreLesFacturesEnAttente(ctx);
+  if (confirme.length > 0) await emettreLesFacturesEnAttente(ctx.entrepriseId);
   return verdict;
 }
 
@@ -719,11 +719,15 @@ export async function reconfirmerLeSiret(ctx: Ctx): Promise<VerdictDuRegistre | 
  * les entreprises dont une facture attend le registre. Rend le nombre de SIRET
  * confirmés. Une entreprise en panne n'arrête pas les autres et se reprend à
  * l'heure suivante.
+ *
+ * **Le registre qui ne connaît pas ce SIRET, ou le dit fermé, ne le
+ * confirmera jamais** : un e-mail le dit à l'artisan, une fois par numéro
+ * (`direQueLeRegistreLaBloque`, sa réponse « A » du 28 décembre 2026).
  */
 export async function redemanderLeRegistrePourLaFile(): Promise<number> {
-  const enAttente = await lireChaqueEntreprise(async (tx, id): Promise<Ctx | undefined> => {
+  const enAttente = await lireChaqueEntreprise(async (tx, id): Promise<{ ctx: Ctx; siret: string } | undefined> => {
     const [attend] = await tx
-      .select({ id: entreprises.id })
+      .select({ id: entreprises.id, siret: entreprises.siret })
       .from(entreprises)
       .where(
         and(
@@ -733,14 +737,16 @@ export async function redemanderLeRegistrePourLaFile(): Promise<number> {
           exists(tx.select({ id: facturesAtlasEnAttente.id }).from(facturesAtlasEnAttente).where(eq(facturesAtlasEnAttente.entrepriseId, id)))
         )
       );
-    if (!attend) return undefined;
+    if (!attend?.siret) return undefined;
     const [patron] = await patronsDans(tx, id);
-    return patron ? { utilisateurId: patron.utilisateurId, entrepriseId: id } : undefined;
+    return patron ? { ctx: { utilisateurId: patron.utilisateurId, entrepriseId: id }, siret: attend.siret } : undefined;
   });
   let confirmes = 0;
-  for (const ctx of enAttente) {
+  for (const { ctx, siret } of enAttente) {
     try {
-      if ((await reconfirmerLeSiret(ctx))?.etat === "trouve") confirmes += 1;
+      const verdict = await reconfirmerLeSiret(ctx);
+      if (verdict?.etat === "trouve") confirmes += 1;
+      else if (verdict?.etat === "inconnu" || verdict?.etat === "ferme") await direQueLeRegistreLaBloque(ctx, verdict.etat, siret);
     } catch (erreur) {
       logger.error("Registre redemandé pour une facture Cause : une entreprise a échoué", {
         entrepriseId: ctx.entrepriseId,

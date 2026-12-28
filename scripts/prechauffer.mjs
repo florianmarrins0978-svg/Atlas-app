@@ -139,6 +139,8 @@ export const ECRANS_A_PRECHAUFFER = [
   // réclamées par ce contrôle à la batterie commune du 6 novembre.
   "/reglages/idee",
   "/reglages/idees-recues",
+  // Les factures Cause de l'éditeur (28 décembre 2026).
+  "/reglages/factures-cause",
   // Mon année (8 novembre 2026), réclamée par ce contrôle à la batterie
   // commune du même jour.
   "/reglages/mon-annee",

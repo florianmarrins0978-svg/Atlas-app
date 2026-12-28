@@ -37073,7 +37073,7 @@ Contrôle : `test-retention-effacement` (sous `atlas_app` : le brouillon d'un cl
 
 *5 novembre 2026, sa planche `appli/soignee/une-idee-pour-l-appli.html`, ses choix 1 A, 2 B, 3 B, puis « code ça ».* Chaque utilisateur, salarié compris, dit à Atlas ce qui lui manque ; l'éditeur le lit et le range.
 
-**La seule table où un compte lit au-delà de son entreprise.** `idees` (migration 0170) porte deux lecteurs : l'entreprise, sous l'isolation ordinaire (`app.entreprise_id`), et l'éditeur, par une politique qui ne s'ouvre que si `app.lecteur_des_idees` vaut « editeur ». Ce réglage n'est posé que par `withEditeur` (`src/server/editeur.ts`), après `estEditeur`, qui relit l'adresse du compte en base et la compare à `ATLAS_EDITEUR_EMAIL`. Même confiance que `app.abonnement_prestataire` (0084). `app.entreprise_id` n'y est pas posé : une requête sur les clients ou les chantiers écrite par erreur dans `withEditeur` rend zéro ligne (`test-idees-db.ts` le mesure, une ligne de client à l'appui).
+**La seule table qu'une politique ouvre au-delà de son entreprise** (les factures Cause de l'éditeur, §783, se lisent sans politique, par `lireChaqueEntreprise`). `idees` (migration 0170) porte deux lecteurs : l'entreprise, sous l'isolation ordinaire (`app.entreprise_id`), et l'éditeur, par une politique qui ne s'ouvre que si `app.lecteur_des_idees` vaut « editeur ». Ce réglage n'est posé que par `withEditeur` (`src/server/editeur.ts`), après `estEditeur`, qui relit l'adresse du compte en base et la compare à `ATLAS_EDITEUR_EMAIL`. Même confiance que `app.abonnement_prestataire` (0084). `app.entreprise_id` n'y est pas posé : une requête sur les clients ou les chantiers écrite par erreur dans `withEditeur` rend zéro ligne (`test-idees-db.ts` le mesure, une ligne de client à l'appui).
 
 **Écarté, et pourquoi.** Lever la RLS pour l'éditeur (interdit, `CLAUDE.md` §4) ; une copie dans une table sans isolation (le texte peut nommer un client, et la moindre requête mal écrite la lirait) ; une seconde application (sa question : « faudrait-il une petite application connectée ? ») : la même base, et une porte de plus sur internet.
 
@@ -45302,4 +45302,22 @@ absence comme « pas encore choisi ».
 | la file reste à « Les effacer » (`TABLES_QUI_RESTENT`) et part dans Mes données | un paiement reçu doit encore sa facture, et c'est ce qu'il a payé |
 | la facture d'acompte lit Mon entreprise comme la facture des travaux (`manquesDeMonEntreprisePourUneFacture`, sur `emetteurAVerifierDuJour`), et redemande au registre avant | elle se numérotait sur un SIRET effacé ou retapé sans confirmation (revue du huitième temps, trouvaille 4) ; une facture d'acompte est une facture |
 
-**Ouvert, à sa comptable** : un délai au bout duquel elle partirait sans, et l'artisan qui ne les donne jamais (un compte résilié ne s'écrit plus).
+### Les factures Cause de l'éditeur, et leurs relances
+
+*28 décembre 2026, sa réponse : « Je choisis à et à » (`appli/soignee/factures-cause.html`).*
+
+| Décision | Pourquoi |
+|---|---|
+| l'éditeur lit les factures Cause de tous les abonnés par `exigerEditeur`, puis `lireChaqueEntreprise` (`lesFacturesCause`, `nombreDeFacturesCauseEnAttente`, `pdfDeLaFactureCause`) ; aucune politique de plus | la migration 0271 refuse une politique d'éditeur sur `entreprises` ; chaque entreprise se lit sous son propre contexte, la RLS reste la seule porte |
+| l'écran (`/reglages/factures-cause`) et ses deux routes (`/api/factures-cause/[id]/pdf`, `/api/factures-cause/comptable`) n'existent pas pour un autre compte : `notFound`, 404 | une adresse se tape ; un refus dirait qu'elle existe |
+| une facture partie s'ouvre dans la visionneuse ; « Pour votre comptable » se range par `BoutonTelechargerDocument` : la liste de l'année et ses PDF, l'année en cours et la précédente (`fichiersPourLeComptable`) | sa règle du 24 décembre 2026, toujours un retour ; une comptable clôt une année, et janvier regarde encore la précédente |
+| les relances partent du réveil de l'heure (`faireAvancerLesFacturesCause`), aux paliers de `joursDesRelances` : trois jours après le paiement, dix, puis chaque mois ; un réveil manqué n'en envoie qu'une, celle du dernier palier passé | sa réponse A ; un réveil en panne ne rattrape pas trois e-mails d'un coup |
+| chaque relance pose d'abord sa ligne (`relances_factures_atlas`, migration 0276, clé unique par entreprise), puis part ; partie chez aucun patron, la ligne se retire | la clé unique est le verrou d'un e-mail par palier ; l'écran ne dit pas « Relancé » pour un e-mail que personne n'a reçu |
+| aucune relance à un compte qui ne peut plus écrire (`peutCompleterMonEntreprise`, `SHOW transaction_read_only` sous `withEntreprise`) | la relance demande un geste qu'il ne peut plus faire ; la question se pose à la porte même qu'il passerait, pas à une copie de sa règle |
+| le registre qui dit « inconnu » ou « fermé » l'écrit une fois par SIRET et par verdict (`direQueLeRegistreLaBloque`, `cleDuRegistre`) | sa planche dessine l'e-mail de l'inconnu ; un SIRET fermé attendrait pour toujours sans un mot |
+| au réveil, une file dont plus rien ne manque part (`emettreLesFacturesEnAttente`), sous l'entreprise (`sousLEntreprise`), pas sous le compte d'un patron, même fermé ou en lecture seule | l'identité de Cause complétée après coup ne passe par aucune porte de l'artisan ; la facture est l'acte de Cause, comme au paiement (`emettreLaFactureDAbonnement`), et sous son compte celle d'un compte fermé échouait chaque heure |
+| la carte d'une facture dont le registre a refusé le SIRET dit le numéro qu'elle attend (`ceQueDitLeRegistre`, lu dans la clé de l'e-mail du registre, la dernière pour ce numéro) | « Attend le registre » confondait un registre qui tarde et un numéro qui ne partira pas ; sans e-mail parti, rien n'est dit de plus que ce que l'artisan a reçu |
+| l'onglet et le mois ouverts vivent dans l'adresse (`?onglet=emises&mois=…`, `retoucherLAdresse`) | la flèche de la visionneuse recule par l'historique ; gardés à côté, ils revenaient sur « En attente » |
+| le journal des relances reste à « Les effacer » et ne part pas dans Mes données | il dit ce que Cause a envoyé, comme `notifications_poussees`, pas ce qu'il a écrit |
+
+**Ouvert, à sa comptable** : un délai au bout duquel elle partirait sans, et l'artisan qui ne les donne jamais (un compte résilié ne s'écrit plus, et n'est donc pas relancé ; sa facture part dès que rien ne lui manque).

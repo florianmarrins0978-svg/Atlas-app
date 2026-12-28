@@ -255,7 +255,7 @@ async function main() {
         tauxPourcent: "10",
       })
     );
-    assert.equal(await emettreLesFacturesEnAttente(i), 1, "la ligne au taux d'alors est restée dans la file");
+    assert.equal(await emettreLesFacturesEnAttente(i.entrepriseId), 1, "la ligne au taux d'alors est restée dans la file");
     assert.equal((await lesSiennes(i))[0]?.ttc, "42.90");
   });
 
@@ -358,7 +358,7 @@ async function main() {
     // La contrainte d'unicité empêche déjà la double facture ; sans le verrou,
     // la seconde tombait sur elle et journalisait une panne qui n'en est pas une.
     ecouter();
-    const parties = await Promise.all([emettreLesFacturesEnAttente(f), emettreLesFacturesEnAttente(f)]).finally(taire);
+    const parties = await Promise.all([emettreLesFacturesEnAttente(f.entrepriseId), emettreLesFacturesEnAttente(f.entrepriseId)]).finally(taire);
     assert.deepEqual(journal, [], "une émission simultanée s'est dite en panne");
     assert.equal(parties[0] + parties[1], 1, `parties : ${parties.join(" et ")}`);
     assert.equal((await lesSiennes(f)).length, 1);

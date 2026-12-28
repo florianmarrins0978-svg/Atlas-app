@@ -236,7 +236,7 @@
 </tr>
 <tr>
 <td>La facture Cause sans SIRET ou sans adresse (sa réponse : <em>« 3 elle attend le siret et l'adresse »</em>)</td>
-<td><strong>codé</strong> : chaque paiement entre dans la file (<code>factures_atlas_en_attente</code>, migration 0273), qui part dans l'ordre des paiements ; ce qui attend le SIRET ou l'adresse de l'artisan, ou l'identité de Cause, reste sans numéro et part quand Mon entreprise les porte, ou au paiement suivant ; datée du jour où elle s'écrit, le jour du prélèvement écrit (« Payée par carte le 6 novembre 2026. », regardé sur le PDF)</td>
+<td><strong>codé</strong> : chaque paiement entre dans la file (<code>factures_atlas_en_attente</code>, migration 0275), qui part dans l'ordre des paiements ; ce qui attend le SIRET ou l'adresse de l'artisan, ou l'identité de Cause, reste sans numéro et part quand Mon entreprise les porte, ou au paiement suivant ; datée du jour où elle s'écrit, le jour du prélèvement écrit (« Payée par carte le 6 novembre 2026. », regardé sur le PDF)</td>
 <td><code>src/server/repositories/factures-atlas.ts:227</code> et <code>:294</code>, <code>src/lib/mentions-manquantes.ts:179</code></td>
 </tr>
 <tr>
@@ -279,6 +279,31 @@
 <td><strong>corrigé</strong> : elle se numérotait sans regarder Mon entreprise ; elle lit maintenant ce que la facture des travaux exige de Mon entreprise, et redemande au registre avant</td>
 <td><code>manquesDeMonEntreprisePourUneFacture</code> (<code>src/lib/mentions-manquantes.ts:343</code>), <code>refusDeLaFactureDAcompte</code> (<code>src/lib/facture-d-acompte.ts:59</code>), <code>faireLaFactureDAcompte</code> (<code>src/server/repositories/factures-d-acompte.ts:81</code> et <code>:91</code>)</td>
 </tr>
+<tr>
+<td>Où il voit les factures Cause (sa réponse, neuvième temps : <em>« Je choisis à et à »</em>, la A)</td>
+<td><strong>codé</strong> : une porte « Les factures Cause » dans Réglages, au-dessus des idées reçues, pour l'éditeur seul, avec le nombre qui attend ; deux onglets, « En attente » (ce qui attend, et pourquoi) et « Émises » (le mois en cours, puis les autres mois) ; chaque facture dans la visionneuse ; « Pour votre comptable », la liste et les PDF dans un seul fichier rangé. Pour tout autre compte, l'écran et ses deux routes n'existent pas</td>
+<td><code>src/app/reglages/PorteDesIdees.tsx:35</code>, <code>src/app/reglages/factures-cause/page.tsx</code>, <code>src/app/reglages/factures-cause/FacturesCause.tsx</code>, <code>lesFacturesCause</code> (<code>src/server/repositories/factures-atlas.ts:396</code>)</td>
+</tr>
+<tr>
+<td>Les relances (même réponse, la A)</td>
+<td><strong>codé</strong> : trois jours après le paiement, une semaine plus tard, puis chaque mois, au réveil de chaque heure, à chaque patron, une seule fois par palier ; un registre qui ne connaît pas le SIRET, ou le dit fermé, l'écrit une fois par numéro</td>
+<td><code>joursDesRelances</code> (<code>src/lib/relances-facture-cause.ts:31</code>), <code>faireAvancerLesFacturesCause</code> (<code>src/server/repositories/factures-atlas.ts:556</code>), <code>drizzle/0276_relances_factures_atlas.sql</code></td>
+</tr>
+<tr>
+<td>La facture d'un compte fermé dont plus rien ne manque (trouvaille 1 de la neuvième revue)</td>
+<td><strong>corrigé</strong> : elle part, sous l'entreprise, comme au paiement ; elle échouait chaque heure sous le compte de son patron</td>
+<td><code>emettreLesFacturesEnAttente</code> (<code>src/server/repositories/factures-atlas.ts:351</code>)</td>
+</tr>
+<tr>
+<td>Un SIRET que le registre a refusé, sur l'écran de l'éditeur (trouvaille 6)</td>
+<td><strong>corrigé</strong> : la carte dit « Attend un SIRET connu du registre », ou « le SIRET d'un établissement ouvert », plutôt qu'« Attend le registre »</td>
+<td><code>ceQueDitLeRegistre</code> (<code>src/lib/relances-facture-cause.ts:72</code>), <code>etatDeLAttente</code> (<code>src/lib/factures-cause.ts:63</code>)</td>
+</tr>
+<tr>
+<td>La flèche de la visionneuse (trouvaille 7, sa règle du 24 décembre 2026)</td>
+<td><strong>corrigé</strong> : elle ramène sur l'onglet et le mois qu'il avait ouverts</td>
+<td><code>vueDeLAdresse</code> (<code>src/app/reglages/factures-cause/FacturesCause.tsx</code>)</td>
+</tr>
 </tbody></table></div>
 <p>Livré sur la branche <code>claude/relaxed-noether-61oz7k</code> seulement. Niveau 3 (« l'argent ») : la batterie et <code>main</code> attendent son go.</p>
 <h2 id="la-demande">La demande</h2>
@@ -302,6 +327,8 @@
 <blockquote>1 oui  2 non pas besoin de planche je te fais confiance  3 elle attend le siret et l'adresse ajoute au question pour la comptable</blockquote>
 <p>Le huitième temps, après mes deux questions (la facture Cause sur un SIRET que le registre n'a pas encore confirmé ; « Lieu des travaux » et « Net à payer » sur la facture Cause) :</p>
 <blockquote>1 on attend 2 tu parle de la facture que je vais envoyer pour les utilisateur qui prenne l'abonnement ? Dans ce cas ok retire, et il faudrais un endroit où je range les facture de mes client du coup elle iront ou ? Et les facture en attente pas partie il faut que je puisse les voir, et qu'on crée des relance J'aimerais que tout soit automatisé</blockquote>
+<p>Le neuvième temps, sur la planche <code>appli/soignee/factures-cause.html</code> (« Où vous les voyez » : A ou B ; « Les relances » : A ou B) :</p>
+<blockquote>Je choisis à et à</blockquote>
 <h2 id="ce-qui-se-passait">Ce qui se passait</h2>
 <p>La Factur-X de Cause tombait sur BR-FR-08 : aucune trace, dans <code>src/</code>, de ce que l'artisan facture (<code>docs/facture-electronique-plateforme-comprise.md</code>). Le papier ne disait pas non plus la catégorie des opérations (242 nonies A, I, 8° bis de l'annexe II du CGI), ni l'option pour les débits (11° bis) que Mon entreprise connaît déjà (<code>ExigibiliteTva.tsx</code>). Le rappel des pénalités du devis avait sa propre rédaction, et donnait les 40 € à un particulier.</p>
 <h2 id="la-correction">La correction</h2>
@@ -313,7 +340,7 @@
 <li><strong>Ce qui manque</strong> : <code>manquesDeLaFacture</code> prend le réglage ; <code>refusDeLaFactureDAcompte</code> aussi, avec sa phrase.</li>
 <li><strong>Le papier</strong> : <code>referenceDesOperations</code>, dans la facture et la facture d'acompte ; les mentions de TVA d'une pièce dans une seule règle, <code>mentionsDeTva</code> (l'autoliquidation, sinon la franchise, sinon l'option pour les débits sur des prestations), que <code>mentionDeLaFacture</code> pose en notes sans code.</li>
 <li><strong>L'avoir</strong> : il redit la catégorie de sa facture et prend <code>mentionsDeTva</code>, la règle de la facture.</li>
-<li><strong>L'écran</strong> : <code>CeQueVousFacturez</code> dans Mon entreprise, sur <code>ChoixEnRangees</code>, le dessin des rangées d'<code>ExigibiliteTva</code> mis en commun ; la carte « Cette facture ».</li>
+<li><strong>L'écran</strong> : <code>CeQueVousFacturez</code> dans Mon entreprise, sur <code>ChoixEnRangees</code> (devenu <code>ChoixEnPhrases</code>, celui de <code>main</code>, à la fusion du 28 décembre 2026), le dessin des rangées d'<code>ExigibiliteTva</code> mis en commun ; la carte « Cette facture ».</li>
 <li><strong>Le passage d'entretien</strong> : sa facture demande <code>manquesDeLaFactureAEmettre</code> avant d'émettre, comme l'écran et l'envoi à l'Urssaf.</li>
 </ul>
 <p><strong>Second temps, ses deux A.</strong></p>
@@ -350,7 +377,7 @@
 <li><strong>Les coordonnées d'un chantier aussi</strong> (revue, trouvaille 1) : la troisième porte du même formulaire (<code>src/app/chantiers/[id]/coordonnees/page.tsx:80</code>) ouvrait le client sur sa seule pastille enregistrée ; elle passe par <code>ficheAOuvrir</code>. L'ouvrir n'écrit rien ; « Enregistrer » y écrit ce qui est montré, comme sur la fiche.</li>
 <li><strong>« Nouveau devis » lit la fiche comme « Ses coordonnées »</strong> : <code>depuisClient</code> prend le nom et la pastille de <code>ficheAOuvrir(client)</code> (<code>src/app/chantiers/nouveau/page.tsx:69</code>) : son choix, le titre resté dans le nom (« M. Lefort » donne « Mr » et « Lefort »), ou ce que le nom dit d'une société. Le formulaire en part (ses cases, <code>casesDuClient</code>) ; créer le chantier écrit la pastille sur la fiche par <code>completerLaFiche</code> (le vide seul, <code>src/app/chantiers/nouveau/actions.ts:109</code>). Quitter par la flèche sans rien toucher n'écrit rien : l'écart se compte depuis ce que l'écran montrait en s'ouvrant (<code>saisieAEnregistrer</code>), comme sur la fiche.</li>
 <li><strong>Ce que la facture Cause attend</strong> : <code>ceQueLaFactureCauseAttend</code> (<code>src/lib/mentions-manquantes.ts:179</code>), le SIRET et l'adresse de l'artisan, que l'accueil dit par la même lecture (<code>phraseDeLaFactureCause</code>, <code>src/lib/mentions-manquantes.ts:199</code>). <code>donneesFactureAtlas</code> contrôle d'abord les montants (<code>:111</code>), puis rend <code>attend</code> : ce que l'artisan doit donner, et <code>identite-de-cause</code> quand l'identité de Cause est incomplète (<code>:131</code>, revue, trouvailles 2 et 3).</li>
-<li><strong>La file</strong> : <code>factures_atlas_en_attente</code> (<code>drizzle/0273_factures_atlas_en_attente.sql</code>, <code>src/server/db/schema.ts:4946</code>), un paiement par ligne, figé au jour du prélèvement (montants, taux de TVA, période, formule payée), sous RLS, sans UPDATE pour <code>atlas_app</code>, <code>facture_prestataire</code> unique.</li>
+<li><strong>La file</strong> : <code>factures_atlas_en_attente</code> (<code>drizzle/0275_factures_atlas_en_attente.sql</code>, <code>src/server/db/schema.ts:4946</code>), un paiement par ligne, figé au jour du prélèvement (montants, taux de TVA, période, formule payée), sous RLS, sans UPDATE pour <code>atlas_app</code>, <code>facture_prestataire</code> unique.</li>
 <li><strong>Une seule porte, la file</strong> : le crochet (<code>emettreLaFactureDAbonnement</code>, <code>src/server/repositories/factures-atlas.ts:227</code>) fait entrer le paiement dans la file (<code>:264</code>) quand sa pièce se recoupe, puis fait partir la file dans l'ordre (<code>ecrireCellesQuiAttendent</code>, <code>:142</code>), qui seule ouvre <code>ecrireLaFacture</code> (<code>:84</code>). L'ordre des paiements tient par construction : un paiement récent ne part jamais avant un ancien (trouvaille 3). Des montants qui ne se recoupent pas n'entrent pas, et se journalisent.</li>
 <li><strong>Le jour, sous le verrou du compteur</strong> : <code>ecrireLaFacture</code> lit le jour après avoir tiré son rang (<code>:99</code>) : la suite des numéros suit l'ordre des dates, d'un artisan à l'autre, minuit et un crochet rejoué compris (trouvaille 10). « Payée par carte le 6 novembre 2026. » (<code>src/lib/facture-atlas.ts:169</code>).</li>
 <li><strong>Le départ</strong> : <code>emettreLesFacturesEnAttente</code> (<code>:294</code>), appelée par <code>mettreAJourEntreprise</code> après sa transaction quand le SIRET ou l'adresse s'écrivent (<code>src/server/repositories/entreprises.ts:546</code>) : Mon entreprise et l'en-tête du devis, les deux seules portes qui les écrivent. Ou le paiement suivant, qui fait partir la file avant lui.</li>
@@ -368,6 +395,25 @@
 <li><strong>Le réveil de chaque heure redemande</strong> (après la revue, trouvaille 3) : <code>redemanderLeRegistrePourLaFile</code> (<code>src/server/repositories/entreprises.ts:723</code>) lit, entreprise par entreprise sous son contexte (<code>lireChaqueEntreprise</code>), celles dont le drapeau est levé et dont une ligne attend dans la file, et appelle pour chacune <code>reconfirmerLeSiret</code> sous le compte d'un patron (<code>patronsDans</code>), comme la tournée des rappels ; une entreprise en panne se journalise sans arrêter les autres. La route du réveil, la seule que l'hébergeur appelle (<code>src/app/api/cron/notifications/route.ts:34</code>), l'appelle après la tournée des rappels.</li>
 <li><strong>La facture d'acompte lit Mon entreprise</strong> (après la revue, trouvaille 4) : <code>manquesDeMonEntreprisePourUneFacture</code> (<code>src/lib/mentions-manquantes.ts:343</code>), ce que la facture des travaux exigeait déjà de Mon entreprise (l'émetteur, son numéro de TVA, ce qu'il facture), sort de <code>manquesDeLaFacture</code>, qui l'appelle, et <code>refusDeLaFactureDAcompte</code> l'appelle aussi (<code>src/lib/facture-d-acompte.ts:59</code>) ; son refus est la phrase du serveur pour les mêmes manques (<code>phraseDesManques</code>). L'émetteur du jour à vérifier, avec le drapeau du registre, se lit par <code>emetteurAVerifierDuJour</code> (<code>src/server/repositories/factures.ts:2112</code>), que la facture des travaux et la facture d'acompte lisent toutes deux ; <code>faireLaFactureDAcompte</code> redemande au registre avant, hors de sa transaction (<code>src/server/repositories/factures-d-acompte.ts:81</code>).</li>
 </ul>
+<p>Le neuvième temps, ses deux A :</p>
+<ul>
+<li><strong>La porte</strong> : <code>Porte</code> « Les factures Cause » (<code>src/app/reglages/PorteDesIdees.tsx:35</code>, <code>data-atlas="porte-factures-cause"</code>), au-dessus des idées reçues, pour l'éditeur seul ; « 4 en attente » quand une facture attend (<code>etatDeLaPorte</code>, <code>src/lib/factures-cause.ts:125</code>, lu par <code>src/app/reglages/page.tsx:77</code>).</li>
+<li><strong>La lecture de l'éditeur</strong> : <code>lesFacturesCause</code>, <code>nombreDeFacturesCauseEnAttente</code>, <code>pdfDeLaFactureCause</code> (<code>src/server/repositories/factures-atlas.ts:396</code>, <code>:446</code>, <code>:460</code>) commencent par <code>exigerEditeur</code>, puis lisent chaque entreprise sous son propre contexte (<code>lireChaqueEntreprise</code>). Aucune politique de plus : la migration 0271 en refuse une sur <code>entreprises</code>.</li>
+<li><strong>L'écran</strong> : <code>src/app/reglages/factures-cause/page.tsx</code> (<code>notFound()</code> pour tout autre compte), ses mots par <code>src/lib/factures-cause.ts</code> (<code>etatDeLAttente</code>, <code>ligneDeLAttente</code>, <code>moisDesFactures</code>, <code>ligneDeLaFactureEmise</code>) ; <code>FacturesCause.tsx</code>, les deux onglets sur <code>ChoixEnMots</code>, l'onglet et le mois ouverts dans l'adresse (trouvaille 7).</li>
+<li><strong>Les deux routes</strong> : le PDF d'une facture (<code>src/app/api/factures-cause/[id]/pdf/route.ts</code>) et le fichier de la comptable (<code>src/app/api/factures-cause/comptable/route.ts</code>, <code>fichiersPourLeComptable</code>), 404 pour tout autre compte ; un PDF absent du stockage se journalise et se dit dans le fichier (<code>entreeDesAbsents</code>).</li>
+<li><strong>Les relances</strong> : <code>joursDesRelances</code> et <code>relanceDuJour</code> (<code>src/lib/relances-facture-cause.ts:31</code>, <code>:42</code>), les paliers comptés depuis le jour du paiement (<code>plusDesMois</code>, <code>src/lib/changement-de-formule.ts</code>, sorti de <code>plusUnePeriode</code>) ; <code>courrielDeLaRelance</code> et <code>courrielDuRegistre</code>, les e-mails de la planche, salués par le prénom du patron (<code>patronsDans</code> le rend) et signés « Florian, pour Cause » (<code>EDITEUR.prenom</code>).</li>
+<li><strong>Le journal des relances</strong> : <code>relances_factures_atlas</code> (<code>drizzle/0276_relances_factures_atlas.sql</code>), une ligne par palier et par entreprise (clé unique), posée avant l'envoi (<code>envoyerUneRelance</code>, <code>src/server/repositories/factures-atlas.ts:485</code>) et retirée si l'e-mail n'est parti chez aucun patron. FORCE RLS ; <code>atlas_app</code> y a SELECT, INSERT, DELETE.</li>
+<li><strong>Le réveil</strong> : <code>faireAvancerLesFacturesCause</code> (<code>src/server/repositories/factures-atlas.ts:556</code>), appelé par la route de chaque heure après le registre (<code>src/app/api/cron/notifications/route.ts:41</code>) : une file dont plus rien ne manque part, une autre reçoit la relance du jour. Le registre qui dit « inconnu » ou « fermé » l'écrit une fois par numéro (<code>direQueLeRegistreLaBloque</code>, <code>:599</code>, appelé par <code>redemanderLeRegistrePourLaFile</code>).</li>
+<li><strong>Ce qui la range ailleurs</strong> : <code>relances_factures_atlas</code> reste à « Les effacer » (<code>TABLES_QUI_RESTENT</code>, <code>src/server/repositories/fermeture-compte.ts</code>) et ne part pas dans Mes données (<code>scripts/test-export-entreprise.ts</code>, <code>EXCLUSIONS_MOTIVEES</code>).</li>
+</ul>
+<p>Après la neuvième revue :</p>
+<ul>
+<li><strong>La file part sous l'entreprise</strong> (trouvaille 1) : <code>emettreLesFacturesEnAttente(entrepriseId)</code> (<code>src/server/repositories/factures-atlas.ts:351</code>) écrit sous <code>sousLEntreprise</code>, comme le paiement (<code>emettreLaFactureDAbonnement</code>), et plus sous le compte d'un patron : <code>withEntreprise</code> passait la transaction d'un compte fermé en lecture seule, et sa facture complète échouait chaque heure (« Factures d'abonnement en attente non émises »). Ses trois appelants passent l'identifiant (<code>src/server/repositories/entreprises.ts:546</code>, <code>:706</code>, et le réveil, qui ne cherche plus de patron pour une file qui part).</li>
+<li><strong>Une seule adresse de Mon entreprise</strong> (trouvaille 2) : le lien des relances lit <code>PORTE_DE_MON_ENTREPRISE</code> (<code>src/lib/mentions-manquantes.ts:62</code>).</li>
+<li><strong>Ce que le registre a dit</strong> (trouvaille 6) : <code>ceQueDitLeRegistre</code> (<code>src/lib/relances-facture-cause.ts:72</code>) lit, dans les clés des e-mails partis, dans leur ordre, la dernière réponse du registre sur le SIRET qu'elle porte ; <code>etatDeLAttente</code> (<code>src/lib/factures-cause.ts:63</code>) dit alors le numéro qu'elle attend.</li>
+<li><strong>L'onglet dans l'adresse</strong> (trouvaille 7) : <code>?onglet=emises&amp;mois=…</code>, écrit par <code>retoucherLAdresse</code>, relu au premier rendu et sur <code>popstate</code>, comme <code>FournisseursPartenaires.tsx</code>.</li>
+<li><strong>Deux phrases fausses</strong> (trouvaille 4) : <code>src/server/editeur.ts</code> et <code>ARCHITECTURE.md</code> §558 disaient les idées « la seule » lecture au-delà d'une entreprise ; elles disent maintenant « la seule politique », et nomment l'autre lecture.</li>
+</ul>
 <h2 id="ce-que-la-correction-a-supprimé">Ce que la correction a supprimé</h2>
 <ul>
 <li><code>ENCORE_REFUSE</code> (<code>scripts/_juger-facture-x.ts</code>) et ses deux emplois : la liste de ce que les règles françaises refusaient encore est vide, elle part.</li>
@@ -376,7 +422,7 @@
 <li>« prestation de services » écrit en dur dans l'avoir (<code>src/server/pdf/avoir-pdf.ts</code>), et son propre choix de mention (la franchise seule) : il prend la règle de la facture.</li>
 <li>Le choix des mentions de TVA écrit dans <code>mentionDeLaFacture</code> : il vit dans <code>mentionsDeTva</code>, que l'avoir lit aussi.</li>
 <li>Le choix « taux public ou commercial » écrit deux fois dans <code>mention-de-la-facture.ts</code> : <code>penaliteDe</code>.</li>
-<li>Le dessin des rangées à cocher d'<code>ExigibiliteTva.tsx</code>, passé dans <code>ChoixEnRangees</code>.</li>
+<li>Le dessin des rangées à cocher d'<code>ExigibiliteTva.tsx</code>, passé dans <code>ChoixEnRangees</code>, puis <code>ChoixEnRangees</code> lui-même à la fusion du 28 décembre 2026 : <code>main</code> apportait le même composant, <code>ChoixEnPhrases</code>.</li>
 <li>Second temps : le régime unique d'<code>enAttenteDeReglement</code> (chaque facture porte le sien) ; l'export de <code>motDuMontant</code> (<code>piece-du-releve.ts</code>, privé) ; le calcul des régimes présents écrit dans l'écran du relevé, passé dans <code>regimesPresents</code>, que le registre lit aussi au lieu de son propre <code>periode.some(…)</code> ; le choix de la phrase du registre sur le seul réglage (<code>d.exigibilite === "encaissements"</code>) ; la variable <code>reglements</code> de TVA collectée, remplacée par le filtre de chaque catégorie ; la lecture des cases cachées dans <code>enregistrerSesCoordonneesAction</code> ; les quatre copies nues <code>client?.siret ?? null</code> et <code>client.siret</code>, remplacées par <code>siretDuClient</code>.</li>
 <li>Troisième temps : le passage d'une civilité vide dans <code>siretDuClient</code> (<code>client.civilite == null ||</code>) ; la variable <code>nomDuClient</code> de la facture d'acompte et son calcul (<code>tva.client ?? client.nom</code>), remplacés par <code>clientDeLaFactureDAcompte</code>, que ses deux boutons lisent aussi au lieu de la fiche ; le cas pur « un SIRET de la fiche sans civilité garde celle du brouillon », qui exigeait le défaut, remplacé par deux cas.</li>
 <li>Quatrième temps : le calcul de <code>siretDuClient</code>, passé dans <code>attendUnSiret</code>, que la facture et la facture d'acompte lisent au lieu d'en écrire un second ; le « Mr. » posé devant une collectivité nommée sans pastille ; la phrase « attend sa réponse » de <code>docs/facture-electronique-plateforme-comprise.md</code> ; la ligne du « Mr. » dans <code>TODO.md</code>.</li>
@@ -388,6 +434,9 @@
 </ul>
 <ul>
 <li>Huitième temps : sur la facture Cause, la colonne « LIEU DES TRAVAUX » et l'adresse de l'artisan qu'elle recopiait ; « Net à payer 46,80 € » sous le total ; <code>DuePayableAmount</code> 46,80 dans sa Factur-X. Rien d'autre ne compensait : l'attente du registre est une règle neuve (sa réponse), et le choix à deux branches de <code>phraseDeLaFactureCause</code> (<code>c === "siret" ? … : "votre adresse"</code>, qui aurait dit « votre adresse » pour le registre) devient un choix à trois, sans rien retirer d'autre. Après la huitième revue : le calcul du SIRET écrit une seconde fois dans <code>ceQueLaFactureCauseAttend</code> (vide, sinon le drapeau), qui lit maintenant <code>manqueDuSiret</code>, et sa place dans <code>src/lib/facture-atlas.ts</code> ; le contrôle « ce que vous facturez » propre à la facture d'acompte, et sa phrase « Dites ce que vous facturez dans Mon entreprise : cela doit figurer sur la facture. », remplacés par la règle de la facture des travaux ; la recopie de l'émetteur du jour en <code>EmetteurAVerifier</code> dans <code>manquesDeLaFactureAEmettre</code>, passée dans <code>emetteurAVerifierDuJour</code> ; le cas de la suite qui appelait <code>reconfirmerLeSiret</code> à la main, qui passe par le réveil de chaque heure.</li>
+</ul>
+<ul>
+<li>Neuvième temps : le calcul du mois écrit dans <code>plusUnePeriode</code>, passé dans <code>plusDesMois</code>, que la relance lit aussi ; le choix « même mois » écrit dans <code>duJourAuJour</code>, passé dans <code>premierDesDeux</code>, que la ligne des relances lit aussi ; <code>ChoixEnRangees</code> (fusion de <code>main</code>, doublon de <code>ChoixEnPhrases</code>). Après la revue : le compte du patron que <code>emettreLesFacturesEnAttente</code> demandait (et la recherche d'un patron par le réveil pour une file qui part) ; l'adresse <code>"/reglages/identite"</code> écrite à la main dans <code>lienDeMonEntreprise</code> ; les deux états React de l'onglet et du mois, remplacés par l'adresse ; dans ma suite, deux jours coupés en temps universel, remplacés par <code>versJourIso</code>, et un cas de deux réveils simultanés qui ne pouvait pas échouer (le second lisait après l'écriture du premier).</li>
 </ul>
 <h2 id="ce-qui-a-été-fait-autrement-et-pourquoi">Ce qui a été fait autrement, et pourquoi</h2>
 <ul>
@@ -429,6 +478,14 @@
 <li><strong>Huitième temps : le refus de la facture d'acompte dit la phrase du serveur.</strong> « Il manque une mention obligatoire : ce que vous facturez. » remplace « Dites ce que vous facturez dans Mon entreprise : cela doit figurer sur la facture. » : une règle, une phrase, celle que la facture des travaux dit pour les mêmes manques ; garder la phrase propre à l'acompte aurait gardé un second contrôle.</li>
 <li><strong>Huitième temps : les suites qui faisaient une facture d'acompte sur une entreprise vide passent par <code>mettreEnRegle</code></strong> (<code>test-facture-d-acompte-db</code>, <code>test-acompte-par-la-banque-db</code>, <code>test-fermeture-compte-db</code>, <code>test-rectifications-db</code>, <code>test-factures-d-acompte-chez-la-comptable-e2e</code>) : leur montage fabriquait exactement le défaut, une pièce sans SIRET ni adresse. Le nom que la pièce dit porte alors la forme juridique : la suite le compare à <code>nomAvecForme</code>, la règle, pas au libellé.</li>
 <li><strong>Septième temps : deux défauts vus sur le PDF de la facture Cause, laissés à lui.</strong> Ils datent de la naissance de la facture Cause (<code>ARCHITECTURE.md</code> §567) et touchent l'apparence d'une pièce : « Lieu des travaux » y porte l'adresse de l'artisan (la règle de toute facture, <code>src/server/pdf/document-commun.ts:1722</code>), et « Net à payer 46,80 € » s'y lit sous une facture déjà payée (<code>netAPayer</code>, <code>src/server/pdf/facture-pdf.ts:164</code>). Ouverts ci-dessous.</li>
+<li><strong>Neuvième temps : le registre se redemande chaque heure</strong>, et non « chaque jour » comme la planche : le réveil existant sonne chaque heure (<code>src/app/api/cron/notifications/route.ts</code>), et une seconde cadence aurait été un second réveil.</li>
+<li><strong>Neuvième temps : un SIRET que le registre dit fermé reçoit aussi son e-mail</strong>, que la planche ne dessine pas (elle dessine l'inconnu) : sans lui, la facture attendrait pour toujours sans un mot. À lui de le refuser.</li>
+<li><strong>Neuvième temps : « Pour votre comptable » porte deux années</strong>, la courante et la précédente (la planche dit « la liste de l'année ») : en janvier, sa comptable clôt encore l'année d'avant, et l'année neuve est presque vide.</li>
+<li><strong>Neuvième temps : aucune relance à un compte qui ne peut plus écrire Mon entreprise</strong> (<code>peutCompleterMonEntreprise</code>, <code>SHOW transaction_read_only</code> sous <code>withEntreprise</code>) : la relance demande un geste qu'il ne peut plus faire. Sa facture part quand rien ne lui manque (trouvaille 1).</li>
+<li><strong>Neuvième temps : la carte d'un SIRET refusé par le registre a ses propres mots</strong>, que la planche ne dessine pas (trouvaille 6). Ils viennent de l'e-mail que l'artisan a reçu : sans e-mail parti (pas d'adresse publique, compte en lecture seule), la carte dit « Attend le registre », ce qui reste vrai.</li>
+<li><strong>Neuvième temps : les cartes ont les coins des cartes de Réglages</strong> (<code>radius.card</code>, 4 px), pas les 6 px de la planche : <code>scripts/test-boutons-arrondis.ts</code> refuse un coin écrit à la main.</li>
+<li><strong>Neuvième temps : le côté de l'éditeur s'éprouve par un parcours lancé à la main</strong> (<code>scripts/eprouver-factures-cause-editeur.mts</code>) : le banc n'a pas d'éditeur (<code>ATLAS_EDITEUR_EMAIL</code> vide, <code>scripts/run-e2e-tests.ts:484</code>). Le côté fermé, lui, est dans le banc (<code>scripts/test-factures-cause-e2e.ts</code>).</li>
+<li><strong>Neuvième temps : la route du PDF prend la forme de celle de l'avoir</strong> (<code>src/app/api/avoirs/[id]/pdf/route.ts</code>) : un PDF illisible se journalise, puis 404.</li>
 </ul>
 <h2 id="les-inventaires">Les inventaires</h2>
 <p>Recomptées le 27 décembre 2026, après la fusion de <code>main</code> et les corrections de la revue (sa trouvaille 10 : quatre chiffres ne se retrouvaient pas).</p>
@@ -494,7 +551,7 @@
 </tr>
 <tr>
 <td>copies restantes du dessin des rangées</td>
-<td>`<code>git grep -ln 'absolute left-\[34px\]' -- src ':!src/components/atlas/reglages/ChoixEnRangees.tsx'</code>`</td>
+<td>`<code>git grep -ln 'absolute left-\[34px\]' -- src ':!src/components/atlas/reglages/ChoixEnPhrases.tsx'</code>` (depuis la fusion du 28 décembre 2026)</td>
 <td>5 (<code>docs/doublons-et-rustines.md</code>)</td>
 </tr>
 <tr>
@@ -1088,6 +1145,73 @@
 <td>51</td>
 </tr>
 </tbody></table></div>
+<p>Le neuvième temps, compté le 28 décembre 2026 avant son commit, sur le code final, revue comprise (la base : <code>b9ca86f05</code>, la fusion de <code>main</code>) :</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Liste</th>
+<th>Commande qui l'a tirée du code</th>
+<th>Nombre</th>
+</tr></thead><tbody>
+<tr>
+<td>fichiers du neuvième temps</td>
+<td><code>git diff --cached --name-only b9ca86f05 | wc -l</code></td>
+<td>33 : 12 neufs, 21 modifiés ; 20 du code et de la migration (<code>git diff --cached --name-only b9ca86f05 -- src drizzle</code>), 9 suites et scripts, <code>appli/essais.html</code>, <code>ARCHITECTURE.md</code>, <code>CHANGELOG.md</code>, <code>TODO.md</code></td>
+</tr>
+<tr>
+<td>appelants de <code>emettreLesFacturesEnAttente</code></td>
+<td><code>git grep -n 'emettreLesFacturesEnAttente(' -- src scripts | grep -v 'export async'</code></td>
+<td>5 : Mon entreprise (<code>src/server/repositories/entreprises.ts:546</code>), la confirmation du registre (<code>:706</code>), le réveil (<code>src/server/repositories/factures-atlas.ts:576</code>), 2 dans <code>scripts/test-factures-atlas-db.ts</code></td>
+</tr>
+<tr>
+<td>lecteurs de l'éditeur</td>
+<td><code>git grep -n -E 'lesFacturesCause\(|nombreDeFacturesCauseEnAttente\(|pdfDeLaFactureCause\(' -- src | grep -v 'export async'</code></td>
+<td>4 : la page, ses deux routes, Réglages (<code>src/app/reglages/page.tsx:77</code>)</td>
+</tr>
+<tr>
+<td>appelants du réveil</td>
+<td><code>git grep -n 'faireAvancerLesFacturesCause(' -- src | grep -v 'export async'</code></td>
+<td>1, la route de chaque heure (<code>src/app/api/cron/notifications/route.ts:41</code>)</td>
+</tr>
+<tr>
+<td>lecteurs de <code>patronsDans</code> (qui rend le prénom)</td>
+<td><code>git grep -n 'patronsDans' -- src | grep -v 'export async'</code></td>
+<td>5 appels : <code>redemanderLeRegistrePourLaFile</code>, le réveil, <code>direQueLeRegistreLaBloque</code>, <code>adressesDesPatronsDans</code>, <code>preavis-documents.ts:54</code></td>
+</tr>
+<tr>
+<td>appelants de <code>duJourAuJour</code> (passé par <code>premierDesDeux</code>)</td>
+<td><code>git grep -n 'duJourAuJour(' -- src | grep -v 'export function' | wc -l</code></td>
+<td>15</td>
+</tr>
+<tr>
+<td>appelants de <code>plusUnePeriode</code> et <code>plusDesMois</code></td>
+<td><code>git grep -n -E 'plusUnePeriode\(|plusDesMois\(' -- src | grep -v 'export function'</code></td>
+<td>4 : <code>src/lib/changement-de-formule.ts:119</code> et <code>:157</code>, la relance (<code>src/lib/relances-facture-cause.ts:28</code>), Stripe (<code>src/server/paiement/stripe.ts:809</code>)</td>
+</tr>
+<tr>
+<td>écrans qui retouchent leur adresse</td>
+<td><code>git grep -n 'retoucherLAdresse(' -- src | grep -v 'export function'</code></td>
+<td>3 : l'allure des documents, les fournisseurs, les factures Cause</td>
+</tr>
+<tr>
+<td>suites en base qui atteignent le code touché</td>
+<td><code>git grep -l -E "emettreLesFacturesEnAttente|mettreAJourEntreprise|reconfirmerLeSiret|faireAvancerLesFacturesCause|cron/notifications|patronsDans|lesFacturesCause|preavisDesDocuments|lireChaqueEntreprise" -- 'scripts/*-db.ts' 'scripts/*-db.mts' | wc -l</code></td>
+<td>45</td>
+</tr>
+<tr>
+<td>suites navigateur qui ouvrent Réglages ou la porte de l'éditeur</td>
+<td><code>git grep -l -E "/reglages[\"'\</code>]" -- 'scripts/test-<em>e2e</em>.ts' | wc -l<code> : 21 ; </code>git grep -l -E 'porte-idees|porte-factures-cause|idees-recues|factures-cause|ATLAS_EDITEUR_EMAIL' -- 'scripts/test-<em>e2e</em>.ts'` : 3</td>
+<td>6 rejouées : les 3 de la porte, et <code>test-reglages-e2e</code>, <code>test-retours-reglages-e2e</code>, <code>test-roles-facturation-e2e</code> (Réglages par rôle) ; les 15 autres ouvrent Réglages pour autre chose, et la porte n'y paraît pas sans éditeur</td>
+</tr>
+<tr>
+<td>écrans atteints</td>
+<td><code>git grep -n -E '&lt;PorteDesIdees|&lt;FacturesCause|adresseDeLaVisionneuse\(' -- src/app/reglages</code></td>
+<td>3 : Réglages (<code>src/app/reglages/page.tsx:119</code>), <code>/reglages/factures-cause</code> (<code>src/app/reglages/factures-cause/page.tsx:50</code>), la visionneuse <code>/documents/pdf</code> (son adresse, <code>page.tsx:65</code>), regardés par le parcours de l'éditeur (« Les tests »)</td>
+</tr>
+<tr>
+<td>gardes qui lisent le dépôt</td>
+<td><code>grep -l -E "readdirSync|git (ls-files|grep)|execSync\\(.git" scripts/test-*.ts | grep -v -E "e2e|-db\.ts"</code></td>
+<td>51</td>
+</tr>
+</tbody></table></div>
 <h2 id="ce-que-chaque-modification-peut-casser-ailleurs">Ce que chaque modification peut casser ailleurs</h2>
 <div class="tablewrap"><table><thead><tr>
 <th>Modification</th>
@@ -1138,8 +1262,8 @@
 <td><code>test-conditions-documents</code>, <code>test-documents-en-regle</code>, <code>test-conditions-sur-le-devis</code> (adaptée : elle attendait l'ancienne phrase), verts ; regardés : l'aperçu de <code>/reglages/documents/conditions</code> et le devis complet d'une entreprise</td>
 </tr>
 <tr>
-<td><code>ChoixEnRangees</code></td>
-<td>`<code>git grep -ln 'absolute left-\[34px\]' -- src ':!src/components/atlas/reglages/ChoixEnRangees.tsx'</code><code> : 5 copies restantes, relevées dans </code>docs/doublons-et-rustines.md`</td>
+<td><code>ChoixEnRangees</code> (devenu <code>ChoixEnPhrases</code> à la fusion du 28 décembre 2026)</td>
+<td>`<code>git grep -ln 'absolute left-\[34px\]' -- src ':!src/components/atlas/reglages/ChoixEnPhrases.tsx'</code><code> : 5 copies restantes, relevées dans </code>docs/doublons-et-rustines.md`</td>
 <td><code>grep -rln "ChoixEnRangees" src</code> : 3</td>
 <td><code>npm run voir -- /reglages/identite</code> ; <code>test-ce-que-vous-facturez-e2e</code>, <code>test-reglages-e2e</code></td>
 </tr>
@@ -1414,7 +1538,7 @@
 <td><code>test-facture-atlas.ts</code> ; le PDF fabriqué par <code>pieceDeLaFacture</code> et regardé (page 1)</td>
 </tr>
 <tr>
-<td>La file <code>factures_atlas_en_attente</code> (migration 0273)</td>
+<td>La file <code>factures_atlas_en_attente</code> (migration 0275)</td>
 <td><code>grep -rn "FORCE ROW LEVEL SECURITY" drizzle/ | grep factures_atlas_en_attente</code> : posée ; une table neuve, aucune ligne existante écrite</td>
 <td><code>git grep -l 'facturesAtlasEnAttente|factures_atlas_en_attente' -- src scripts</code> : 6, le schéma, l'émission, la règle (son commentaire), la fermeture, l'export, la suite en base</td>
 <td>les 73 suites hors navigateur : <code>test-toute-table-est-cloisonnee</code>, <code>test-liens-dans-l-entreprise-db</code>, <code>test-export-entreprise</code>, <code>test-fermeture-compte-db</code>, <code>test-migrations-sous-rls</code>, toutes vertes</td>
@@ -1486,6 +1610,50 @@
 <td><code>git grep -n 'siretAConfirmer ?' -- src/lib</code> : plus de second calcul</td>
 <td><code>manquesDeLEmetteur</code> (devis, factures, acompte) et <code>ceQueLaFactureCauseAttend</code> (la facture Cause, l'accueil)</td>
 <td><code>test-facture-atlas.ts</code>, <code>test-cadre-de-facturation.ts</code>, <code>test-documents-en-regle</code>, et les suites des manques parmi les 156</td>
+</tr>
+</tbody></table></div>
+<p>Le neuvième temps :</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Modification</th>
+<th>Le même défaut ailleurs</th>
+<th>Qui emploie ce qui a été touché</th>
+<th>Ce qui y a été joué</th>
+</tr></thead><tbody>
+<tr>
+<td><code>emettreLesFacturesEnAttente</code> sous l'entreprise (revue)</td>
+<td><code>git grep -n 'sousLEntreprise(' -- src/server/repositories/factures-atlas.ts</code> : le paiement écrivait déjà ainsi ; aucune autre écriture de la facture Cause sous le compte d'un patron</td>
+<td>ses 3 appelants (« Les inventaires ») ; le verrou de l'acheteur (<code>lireLAcheteur</code>, <code>FOR NO KEY UPDATE</code>) est dans la transaction, inchangé</td>
+<td><code>test-relances-facture-cause-db</code> (le compte fermé : rouge, 13 sur 15, puis vert), <code>test-factures-atlas-db</code> (dont deux départs en même temps), les 45 suites en base</td>
+</tr>
+<tr>
+<td><code>patronsDans</code> rend le prénom</td>
+<td><code>preavis-documents.ts:54</code> lit la liste entière par <code>lireChaqueEntreprise(patronsDans)</code> : un champ de plus, rien ne le refuse (<code>npx tsc --noEmit</code> 0)</td>
+<td><code>git grep -n 'patronsDans' -- src | grep -v 'export async'</code> : 5 appels (« Les inventaires »)</td>
+<td><code>test-verrou-des-entreprises-db</code>, parmi les 45</td>
+</tr>
+<tr>
+<td><code>plusDesMois</code> sorti de <code>plusUnePeriode</code>, <code>premierDesDeux</code> sorti de <code>duJourAuJour</code></td>
+<td><code>git grep -n 'getUTCMonth() +' -- src/lib</code> : 2, <code>plusDesMois</code> et <code>moisEntiersEntre</code> (<code>src/lib/resiliation.ts:86</code>), qui compte les mois entre deux jours, un autre calcul ; <code>git grep -n 'slice(0, 7) ===' -- src/lib</code> : <code>premierDesDeux</code> pour deux jours, les deux autres de <code>src/lib/jour.ts</code> pour une liste, et <code>fec-import.ts:615</code>, pour un mois entier</td>
+<td><code>git grep -n -E 'plusUnePeriode\(|plusDesMois\(' -- src | grep -v 'export function'</code> : 4 ; <code>git grep -n 'duJourAuJour(' -- src | grep -v 'export function' | wc -l</code> : 15</td>
+<td><code>test-changement-de-formule</code>, <code>test-absences-equipe</code>, <code>test-jours-travailles</code>, <code>test-premier-du-mois</code></td>
+</tr>
+<tr>
+<td>la porte dans Réglages</td>
+<td><code>nombreDeFacturesCauseEnAttente</code> n'est appelé que pour l'éditeur (<code>editeur ? … : null</code>) ; les autres rôles ne lisent rien de plus</td>
+<td><code>git grep -n '&lt;PorteDesIdees' -- src</code> : 1, Réglages (<code>src/app/reglages/page.tsx:119</code>), pour chaque rôle</td>
+<td><code>test-reglages-e2e</code>, <code>test-retours-reglages-e2e</code>, <code>test-roles-facturation-e2e</code>, <code>test-idees-e2e</code>, <code>test-vocabulaire-editeur-e2e</code>, <code>test-factures-cause-e2e</code></td>
+</tr>
+<tr>
+<td>l'onglet dans l'adresse (revue)</td>
+<td>les deux autres écrans qui retouchent leur adresse le font déjà par <code>retoucherLAdresse</code></td>
+<td><code>git grep -n '&lt;FacturesCause' -- src</code> : 1, sa page (<code>src/app/reglages/factures-cause/page.tsx:50</code>)</td>
+<td><code>npx tsx scripts/eprouver-factures-cause-editeur.mts</code> : la flèche, puis un rechargement (<code>scripts/eprouver-factures-cause-editeur.mts:206</code>)</td>
+</tr>
+<tr>
+<td><code>relances_factures_atlas</code></td>
+<td><code>grep -rn "FORCE ROW LEVEL SECURITY" drizzle/ | grep relances_factures_atlas</code> : 1 ; la table n'a aucune ligne à convertir (neuve)</td>
+<td>la fermeture (<code>TABLES_QUI_RESTENT</code>), l'export (exclusion motivée)</td>
+<td><code>test-fermeture-compte-db</code>, <code>test-export-entreprise</code>, <code>test-migrations-sous-rls</code> parmi les gardes</td>
 </tr>
 </tbody></table></div>
 <h2 id="la-revue-indépendante">La revue indépendante</h2>
@@ -1875,7 +2043,7 @@
 <tr>
 <td><code>donneesFactureAtlas</code> et la boucle de la file</td>
 <td>3. l'attente sortait avant le contrôle des montants : une ligne qui ne partira jamais entrait dans la file et la bloquait, et le paiement neuf partait avant l'ancien</td>
-<td><strong>corrigé</strong> : les montants d'abord (<code>src/lib/facture-atlas.ts:105</code>) ; la ligne fige son taux de TVA (colonne <code>taux_pourcent</code>, dans la migration 0273, jamais passée ailleurs) ; chaque paiement entre dans la file, qui seule écrit (<code>src/server/repositories/factures-atlas.ts:273</code>) ; trois cas en base (montants faux sans SIRET, ligne bloquante qui retient le paiement neuf, taux changé), chacun rouge sur l'ancien comportement</td>
+<td><strong>corrigé</strong> : les montants d'abord (<code>src/lib/facture-atlas.ts:105</code>) ; la ligne fige son taux de TVA (colonne <code>taux_pourcent</code>, dans la migration 0275, jamais passée ailleurs) ; chaque paiement entre dans la file, qui seule écrit (<code>src/server/repositories/factures-atlas.ts:273</code>) ; trois cas en base (montants faux sans SIRET, ligne bloquante qui retient le paiement neuf, taux changé), chacun rouge sur l'ancien comportement</td>
 </tr>
 <tr>
 <td><code>git grep -n "siretAConfirmer" -- src/lib src/server/repositories/factures-atlas.ts</code></td>
@@ -1986,7 +2154,54 @@
 <td><strong>corrigé</strong> : <code>npm run voir -- /</code> et <code>npm run voir -- /reglages/identite</code> (« Les tests »)</td>
 </tr>
 </tbody></table></div>
-<p>Ce qu'elle n'a pas pu vérifier, et ce qui en a été fait : les suites et <code>npx tsc --noEmit</code>, interdits à la revue, joués (« Les tests ») ; la planche, hors du diff, publiée et parcourue au huitième temps ; le sens de « un endroit où je range les facture de mes client » : ses clients sont les artisans abonnés, et ses factures, celles de Cause (sa phrase : « la facture que je vais envoyer pour les utilisateur qui prenne l'abonnement ») ; le PDF de la facture Cause, rendu et regardé (« Les tests »).</p>
+<p>Ce qu'elle n'a pas pu vérifier, et ce qui en a été fait : les suites et <code>npx tsc --noEmit</code>, interdits à la revue, joués (« Les tests ») ; la planche, hors du diff, publiée et parcourue au huitième temps ; le sens de « un endroit où je range les facture de mes client » : ses clients sont les artisans abonnés, et ses factures, celles de Cause (sa phrase : « la facture que je vais envoyer pour les utilisateur qui prenne l'abonnement ») ; le PDF de la facture Cause, rendu et regardé (« Les tests »). La neuvième : le skill <code>revue-des-oublis</code> sur <code>git diff --cached b9ca86f05</code> (le neuvième temps, non commité), en lecture seule. Huit trouvailles, chacune relue dans le code avant d'en décider :</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Ce qu'elle a cherché</th>
+<th>Ce qu'elle a trouvé</th>
+<th>Ce que la session en a fait, et ce qu'elle a lu pour le dire</th>
+</tr></thead><tbody>
+<tr>
+<td><code>sed -n 540,575p src/server/repositories/factures-atlas.ts</code> ; <code>sed -n 445,468p src/server/db/with-entreprise.ts</code></td>
+<td>1. la file d'un compte fermé, complète, ne part jamais : <code>withEntreprise</code> passe sa transaction en lecture seule, et l'écran dit « Part dans l'heure »</td>
+<td><strong>corrigé</strong> : relu, <code>withEntreprise</code> pose <code>SET TRANSACTION READ ONLY</code> pour un compte fermé (<code>src/server/db/with-entreprise.ts:460</code>) ; un cas neuf, rouge d'abord (« Factures d'abonnement en attente non émises »), puis la file sous <code>sousLEntreprise</code></td>
+</tr>
+<tr>
+<td><code>git grep -n '"/reglages/identite"' -- src</code></td>
+<td>2. l'adresse de Mon entreprise écrite une fois de plus</td>
+<td><strong>corrigé</strong> : <code>PORTE_DE_MON_ENTREPRISE</code></td>
+</tr>
+<tr>
+<td><code>grep -n "neuvième" docs/lot-ce-que-vous-facturez.md</code></td>
+<td>3. le neuvième temps n'est écrit nulle part, quand le <code>CHANGELOG.md</code> y renvoie</td>
+<td><strong>corrigé</strong> : relu, <code>CHANGELOG.md:11</code> y renvoie ; ce document, contrôlé par <code>manquesDuDocument</code> (<code>scripts/_document-de-retour.mjs</code>)</td>
+</tr>
+<tr>
+<td><code>git grep -n "SEULE TRANSACTION OÙ UN COMPTE LIT|seule table où un compte lit" -- .</code></td>
+<td>4. deux phrases disent les idées la seule lecture au-delà d'une entreprise</td>
+<td><strong>corrigé</strong> : relu, <code>lesFacturesCause</code> lit chaque entreprise (<code>src/server/repositories/factures-atlas.ts:401</code>) ; elles disent « la seule politique » et nomment les factures Cause (<code>src/server/editeur.ts:59</code>, <code>ARCHITECTURE.md:37076</code>) ; la commande ne rend plus rien</td>
+</tr>
+<tr>
+<td><code>grep -n "Deux écarts" appli/essais.html</code></td>
+<td>5. la liste des écarts à la planche est fausse : « Pour votre comptable » sur deux années n'y est pas, ni le compte fermé</td>
+<td><strong>corrigé</strong> : relu, la planche dit « la liste de l'année et ses PDF » (<code>appli/scripts/factures-cause/composer.mjs:286</code>) quand le code en prend deux (<code>src/lib/factures-cause.ts</code>, <code>fichiersPourLeComptable</code>) ; la page dit les quatre écarts, et la carte du registre (<code>appli/essais.html:82</code>)</td>
+</tr>
+<tr>
+<td><code>sed -n 36,80p src/lib/factures-cause.ts</code> ; <code>sed -n 405,420p src/server/repositories/factures-atlas.ts</code></td>
+<td>6. un SIRET refusé par le registre s'affiche « Attend le registre »</td>
+<td><strong>corrigé</strong> : <code>ceQueDitLeRegistre</code>, rouge d'abord en pur et en base (« 'inconnu' == 'ferme' » : la lecture ne suivait pas l'ordre des envois), puis vert</td>
+</tr>
+<tr>
+<td><code>sed -n 198,207p scripts/eprouver-factures-cause-editeur.mts</code></td>
+<td>7. la flèche de la visionneuse revient sur « En attente », le mois refermé</td>
+<td><strong>corrigé</strong> : relu, avant la correction le parcours retouchait l'onglet après la flèche, en tête de son point 5 (<code>await page.click('[data-atlas="onglet-emises"]')</code>) ; l'onglet et le mois dans l'adresse ; le parcours vérifie qu'il est resté, puis recharge (<code>scripts/eprouver-factures-cause-editeur.mts:206</code>)</td>
+</tr>
+<tr>
+<td><code>git grep -ln "cron/notifications" -- scripts</code> ; <code>duJourAuJour(</code></td>
+<td>8. rien n'écrit que les appelants ont été joués</td>
+<td><strong>corrigé</strong> : les appelants tirés par commande (« Les inventaires ») et joués : <code>npx tsx</code> sur les 45 suites en base, <code>npm run test:e2e -- --seulement</code> sur 6 suites navigateur (« Les tests »)</td>
+</tr>
+</tbody></table></div>
+<p>Ce qu'elle n'a pas pu vérifier, et ce qui en a été fait : les suites et <code>npx tsc --noEmit</code>, joués (« Les tests ») ; le coût de <code>lireChaqueEntreprise</code> à chaque ouverture de Réglages par l'éditeur (deux requêtes par entreprise, dans une transaction), pas mesuré : il n'y a pas d'abonnés en production pour le mesurer ; <code>ATLAS_VENDEUR_TVA</code> chez son hébergeur : relu, l'identité de Cause l'exige (<code>src/lib/facture-atlas.ts:117</code>), et il reste vide chez lui tant que Cause n'a pas de numéro de TVA actif (sa réponse du 21 décembre 2026, <code>docs/scaleway-a-transmettre.md:103</code>). Chaque facture Cause attend donc chez lui « l'identité de Cause » : l'écran de l'éditeur le dit, et aucune relance ne part pour elle seule (<code>relanceDuJour</code> ne relance que le SIRET et l'adresse, <code>src/lib/relances-facture-cause.ts:50</code>) ; elles partiront au premier réveil après qu'il l'aura posé ; la visionneuse sur son téléphone : pas vérifiable ICI, regardée à 390 px par le parcours.</p>
 <h2 id="les-tests">Les tests</h2>
 <p>Contre une base montée (<code>source scripts/monter-base-locale.sh</code>), sans la batterie :</p>
 <ul>
@@ -2082,12 +2297,24 @@
 <li><strong>Les 10 suites navigateur</strong> (« Les inventaires ») : 9 sur 10. Rouge, <code>test-factures-d-acompte-chez-la-comptable-e2e</code> : « la facture d'acompte ne se fait pas : Il manque une mention obligatoire : l'adresse de votre entreprise, votre SIRET… » ; le même montage que les quatre suites en base, une entreprise d'essai vide, que la revue n'avait pas compté. Mise en règle par <code>mettreEnRegle</code>, rejouée deux fois : 4 sur 4, deux fois.</li>
 <li><strong>Regardé</strong>, à 390 px, sur le serveur de développement et le jeu de démonstration : l'accueil, puis Mon entreprise ; puis la démonstration abonnée, son SIRET en attente du registre et une facture Cause dans la file : l'accueil ne dit rien de la facture Cause (la règle : rien à taper) ; puis son SIRET retiré : « Votre facture Cause attend votre SIRET ». La démonstration remise comme avant, le serveur arrêté. La pastille « 1 Issue » de Next : la même qu'au septième temps.</li>
 </ul>
+<p><strong>La fusion de <code>main</code> du 28 décembre 2026</strong> (<code>b9ca86f05</code>, <code>main</code> à <code>5337e5062</code> : la méthode des taux, la calculette de TVA par facture, <code>ChoixEnPhrases</code>) : 27 conflits résolus en une règle chacun, pas juxtaposés. <code>phraseDeLaMethode</code> lit le régime de chaque facture (chez qui fait les deux, le règlement d'une vente ne fait plus dire au registre qu'il partage ses taux ; rouge d'abord dans <code>test-methode-des-taux</code>) ; <code>ChoixEnRangees</code> retiré au profit de <code>ChoixEnPhrases</code> ; la migration de la file passe de 0273 à 0275 (<code>main</code> a pris 0273, une autre branche 0274) et la section d'<code>ARCHITECTURE.md</code> de §780 à §783 ; <code>test-methode-des-taux-db</code> pose Mon entreprise en règle (une facture d'acompte porte ce qu'il facture depuis la migration 0262) ; <code>test-methode-des-taux-e2e</code> lit la phrase de la méthode sous celle de la TVA sans l'y coller (une vente de biens de la période y glisse la sienne). L'état indexé vérifié seul, dans une copie, avant le commit : <code>npx tsc --noEmit</code> 0. Suites navigateur : <code>test-ce-que-vous-facturez-e2e</code> 9 sur 9, <code>test-methode-des-taux-e2e</code> 7 sur 7, rejouées deux fois vertes après leur rouge.</p>
+<p><strong>Le neuvième temps et sa revue</strong>, contre la base montée, le 28 décembre 2026, sur le code final :</p>
+<ul>
+<li><strong>Rouges d'abord</strong> : la relance (le SIRET de l'e-mail du registre, imprimé « 73282932000074 » au lieu de « 732 829 320 00074 » : le cas pur ne donnait qu'un numéro déjà groupé) ; la file d'un compte fermé (13 sur 15, « Factures d'abonnement en attente non émises ») ; ce que le registre a dit, en pur (1 échec dans chacune des deux suites pures) et en base (« 'inconnu' == 'ferme' », la lecture ne suivait pas l'ordre des envois) ; chacun vert après sa correction.</li>
+<li><strong>Les contrôles savent échouer</strong> : dans une copie, la lecture seule de <code>peutCompleterMonEntreprise</code> cassée, le retrait de la ligne d'une relance non partie cassé, chacune des trois gardes de l'éditeur retirée : rouge à chaque fois. <code>onConflictDoNothing</code> retiré restait vert : la clé unique ne sert qu'au registre, qui redit « inconnu » chaque heure ; le second réveil vérifie maintenant que le journal reste muet, et rougit sans elle. Un cas de deux réveils en même temps, qui ne pouvait pas échouer, retiré. Le code rendu (<code>cmp</code> avec la copie).</li>
+<li><strong>Les suites pures</strong> : <code>test-relances-facture-cause</code> et <code>test-factures-cause</code>, 0 échec ; <code>test-changement-de-formule</code>, <code>test-absences-equipe</code>, <code>test-jours-travailles</code>, <code>test-premier-du-mois</code>, <code>test-export-entreprise</code> 13 sur 13, <code>test-mode-emploi</code> 39 sur 39, <code>test-acces-routes-gardees</code>, <code>test-attestation-caisse</code>, <code>test-documents-legaux</code> 12 sur 12, <code>test-acceptation-documents</code>, <code>test-fermeture-compte</code> : vertes.</li>
+<li><strong>Les 45 suites en base</strong> (« Les inventaires »), une à une, sans rien à côté : 45 sur 45, aucun « N échec » caché (<code>grep -E "[1-9][0-9]* (échec|échoué)"</code> sur leurs dernières lignes, rien) ; dont <code>test-relances-facture-cause-db</code> 15 sur 15, <code>test-factures-atlas-db</code> 22 sur 22, <code>test-siret-au-registre-db</code>, <code>test-verrou-des-entreprises-db</code> 0 échec.</li>
+<li><strong>Les 51 gardes</strong> : 51 sur 51 avec la base, après deux rouges corrigés (<code>test-boutons-arrondis</code> : les coins des cartes écrits à la main ; <code>test-jour-du-patron</code> : deux jours coupés en temps universel dans la relance, un dans sa suite). Hors de la liste : <code>test-pas-de-doublon</code> (« Aucun doublon neuf ») et <code>test-pas-de-pansement</code> (« Aucun des 7 marqueurs »). <code>npx tsc --noEmit</code> : 0.</li>
+<li><strong>Une erreur de ma part, en jouant</strong> : la première passe navigateur, 0 sur 3, n'avait pas la base montée dans le même shell ; le journal du serveur disait <code>AUTH_SECRET</code> absent (<code>/tmp/atlas-serveur-e2e.log</code>). Rejouée avec <code>source scripts/monter-base-locale.sh</code> : verte.</li>
+<li><strong>Suites navigateur</strong> (<code>npm run test:e2e -- --seulement</code>, la base montée) : 6 sur 6, <code>test-factures-cause-e2e</code> (le côté fermé : ni porte, ni écran, ni PDF, ni fichier, et la réponse exacte de la garde, <code>{ error: "Introuvable" }</code> ; aucune facture Cause dans la base du banc, un identifiant au hasard, et la suite le dit), <code>test-idees-e2e</code>, <code>test-vocabulaire-editeur-e2e</code>, <code>test-reglages-e2e</code>, <code>test-retours-reglages-e2e</code>, <code>test-roles-facturation-e2e</code>. Avant la revue : <code>test-ce-que-vous-facturez-e2e</code> 9 sur 9, <code>test-methode-des-taux-e2e</code> 7 sur 7.</li>
+<li><strong>Le parcours de l'éditeur</strong> (<code>scripts/eprouver-factures-cause-editeur.mts</code>, son propre serveur, l'éditeur nommé, à 390 px) : 17 sur 17, aucune erreur dans la page ni sa console. Sur l'écran dégradé (l'onglet plus lu dans l'adresse), rouge à « la flèche ramène aux factures émises », puis l'écran rendu (<code>cmp</code>). Regardé sur ses captures : la porte « Les factures Cause », « 2 en attente », juste au-dessus des idées reçues ; « En attente 2 », chaque carte « 46,80 € payés le 18 décembre. Relancé le 21, puis le 28 décembre. » et « Attend son SIRET » ; « Émises 2 », « Décembre 2026 : 2 factures, 93,60 €. », chaque facture par son numéro, puis « Pour votre comptable » ; la visionneuse, titrée du numéro, avec sa flèche. Le fichier rangé : « Factures Cause 2025 et 2026.zip », la liste de l'année et le PDF. Une erreur de ma part, au premier essai : le serveur hérité de <code>NODE_ENV=test</code> (le script qui monte la base) servait la politique de sécurité de production, et la page du développement refusait son <code>eval</code> ; le parcours pose <code>NODE_ENV=development</code>, et le dit.</li>
+</ul>
 <h2 id="la-batterie">La batterie</h2>
 <p>Pas jouée. Niveau 3 (<code>npm run verifier:avant-livraison</code>) : elle attend son « oui », et <code>main</code> aussi.</p>
 <h2 id="la-mesure">La mesure</h2>
 <ul>
-<li>trouvé par la revue : 84 (13 au huitième temps : 11 corrigées, 1 écartée, 1 laissée à lui ; 10 au septième temps : 9 corrigées, 1 laissée à lui ; 11 au sixième temps : 8 corrigées, 1 vérifiée sans rien à corriger, 1 laissée à lui, 1 écartée ; 9 au cinquième temps : 8 corrigées, 1 laissée à lui ; 12 au premier temps : 8 corrigées, 1 en partie, 3 écartées ou laissées à lui ; 11 au second, toutes corrigées ; 8 au troisième : 5 corrigées, 1 en partie, 2 laissées à lui ; 10 au quatrième : 8 corrigées, 1 en partie, 1 laissée à lui)</li>
-<li>trouvé par la vérification, hors revue : 4, corrigés (à la fusion de <code>main</code>, sa suite qui attendait la fiche et ma suite datée en temps universel ; au septième temps, <code>test-nouveau-chantier-e2e</code>, qui visait la forme du nom ; au huitième, <code>test-factures-d-acompte-chez-la-comptable-e2e</code>, son montage sans SIRET)</li>
+<li>trouvé par la revue : 92 (8 au neuvième temps, toutes corrigées ; 13 au huitième temps : 11 corrigées, 1 écartée, 1 laissée à lui ; 10 au septième temps : 9 corrigées, 1 laissée à lui ; 11 au sixième temps : 8 corrigées, 1 vérifiée sans rien à corriger, 1 laissée à lui, 1 écartée ; 9 au cinquième temps : 8 corrigées, 1 laissée à lui ; 12 au premier temps : 8 corrigées, 1 en partie, 3 écartées ou laissées à lui ; 11 au second, toutes corrigées ; 8 au troisième : 5 corrigées, 1 en partie, 2 laissées à lui ; 10 au quatrième : 8 corrigées, 1 en partie, 1 laissée à lui)</li>
+<li>trouvé par la vérification, hors revue : 7, corrigés (à la fusion de <code>main</code>, sa suite qui attendait la fiche et ma suite datée en temps universel ; au septième temps, <code>test-nouveau-chantier-e2e</code>, qui visait la forme du nom ; au huitième, <code>test-factures-d-acompte-chez-la-comptable-e2e</code>, son montage sans SIRET ; au neuvième, le SIRET non groupé de l'e-mail du registre, et deux gardes : les coins des cartes, deux jours coupés en temps universel)</li>
 <li>trouvé par le patron après livraison : 0 (le lot n'est pas livré, il n'est pas sur <code>main</code> ; sa question du sixième temps sur « Nouveau devis » a mené la revue au défaut de la reprise, que ma réponse avait mal expliqué ; sa phrase du troisième temps redit la règle, et le défaut de la civilité retirée a été trouvé par la relecture qu'elle a demandée)</li>
 </ul>
 <h2 id="ce-qui-reste-ouvert">Ce qui reste ouvert</h2>
@@ -2172,12 +2399,28 @@
 <td>tranché (<em>« ok retire »</em>), codé au huitième temps</td>
 </tr>
 <tr>
-<td>Où il voit les factures Cause, émises et en attente : A (une porte dans Réglages) ou B (une copie de chaque e-mail, un récapitulatif le lundi)</td>
-<td>lui (<code>appli/soignee/factures-cause.html</code>) ; recommandation, A</td>
+<td>~~Où il voit les factures Cause, émises et en attente~~</td>
+<td>tranché (<em>« Je choisis à et à »</em>, la A), codé au neuvième temps</td>
 </tr>
 <tr>
-<td>Les relances à l'artisan qui n'a pas donné son SIRET ou son adresse : A (trois jours, une semaine, puis chaque mois) ou B (chaque lundi)</td>
-<td>lui (même planche) ; recommandation, A</td>
+<td>~~Les relances à l'artisan qui n'a pas donné son SIRET ou son adresse~~</td>
+<td>tranché (la A), codé au neuvième temps</td>
+</tr>
+<tr>
+<td>Ce qui diffère de la planche choisie : le registre chaque heure, l'e-mail d'un SIRET fermé, deux années pour la comptable, aucune relance à un compte fermé (« Ce qui a été fait autrement »)</td>
+<td>lui, s'il en refuse un</td>
+</tr>
+<tr>
+<td>Les factures Cause chez lui attendent l'identité de Cause tant que <code>ATLAS_VENDEUR_TVA</code> est vide (sa réponse du 21 décembre 2026) : elles partiront au premier réveil qui suit</td>
+<td>lui, quand Cause aura son numéro de TVA actif</td>
+</tr>
+<tr>
+<td>La facture Cause d'un compte fermé ou en lecture seule, à qui il manque son SIRET ou son adresse : rien ne le relance (<code>TODO.md</code>)</td>
+<td>lui, avec sa comptable (question 17)</td>
+</tr>
+<tr>
+<td><code>siretLisible</code> (<code>src/lib/recapitulatif-compte.ts:67</code>) refait <code>siretLu</code> (<code>src/lib/siren.ts:22</code>), vu en passant, hors du lot</td>
+<td>la session, dans un lot à elle (<code>docs/doublons-et-rustines.md</code>)</td>
 </tr>
 <tr>
 <td>Une facture Cause qui attend le registre chez un compte passé en lecture seule (résilié, fermé) : la confirmation ne s'y écrit plus</td>

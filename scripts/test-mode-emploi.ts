@@ -133,6 +133,7 @@ function codeDeSrc(): [string, string][] {
 const ECRANS_SANS_FICHE: { prefixe: string; raison: string }[] = [
   { prefixe: "src/app/design", raison: "les maquettes du dépôt, qu'aucun artisan n'ouvre" },
   { prefixe: "src/app/reglages/idees-recues", raison: "la page de l'éditeur de Cause, introuvable pour tout autre compte" },
+  { prefixe: "src/app/reglages/factures-cause", raison: "les factures Cause de l'éditeur, introuvables pour tout autre compte" },
   { prefixe: "src/app/chantiers/[id]/note-vocale", raison: "une ancienne adresse qui renvoie à la fiche du client, où l'on dicte" },
 ];
 

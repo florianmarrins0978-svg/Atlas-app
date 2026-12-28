@@ -4985,6 +4985,26 @@ export const facturesAtlasEnAttente = pgTable(
   ]
 );
 
+/**
+ * Les relances parties pour une facture Cause qui attend (migration 0276, sa
+ * réponse du 28 décembre 2026, `src/lib/relances-facture-cause.ts`) : une
+ * ligne par e-mail, que sa clé empêche de repartir. Ni UPDATE : une ligne se
+ * retire quand son e-mail n'est pas parti, et l'heure suivante la refait.
+ */
+export const relancesFacturesAtlas = pgTable(
+  "relances_factures_atlas",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    entrepriseId: uuid("entreprise_id")
+      .notNull()
+      .references(() => entreprises.id, { onDelete: "cascade" }),
+    cle: text("cle").notNull(),
+    envoyeeLe: date("envoyee_le").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [unique("relances_factures_atlas_cle_uk").on(t.entrepriseId, t.cle)]
+);
+
 export const evenementsPaiement = pgTable(
   "evenements_paiement",
   {

@@ -14,22 +14,31 @@ import Picto from "@/components/atlas/reglages/Picto";
  * « Une idée pour l'appli » est pour TOUT LE MONDE, le salarié compris.
  * « Les idées reçues » n'est que pour l'éditeur ; la page elle-même refuse tout
  * autre compte (`notFound`), parce qu'une adresse se tape.
+ *
+ * « Les factures Cause », juste au-dessus, pour l'éditeur seul aussi (sa
+ * réponse « A » du 28 décembre 2026, `appli/soignee/factures-cause.html`) :
+ * ce qui attend s'y lit à l'or, comme les idées nouvelles.
  */
 export default function PorteDesIdees({
   editeur,
   ideeFaite,
 }: {
-  /** `null` pour qui n'est pas l'éditeur : sa ligne n'existe pas. */
-  editeur: { nouvelles: string | null } | null;
+  /** `null` pour qui n'est pas l'éditeur : ses lignes n'existent pas. */
+  editeur: { nouvelles: string | null; facturesEnAttente: string | null } | null;
   /** « Votre idée est dans l'appli », quelques jours après qu'elle est faite. */
   ideeFaite: boolean;
 }) {
   return (
     <div className="mt-[28px] flex flex-col gap-3 px-[26px]">
       {editeur && (
-        <Porte href="/reglages/idees-recues" picto="email" nom="Les idées reçues" dataAtlas="porte-idees-recues">
-          {editeur.nouvelles && <EtatEcrit ton="or">{editeur.nouvelles}</EtatEcrit>}
-        </Porte>
+        <>
+          <Porte href="/reglages/factures-cause" picto="document" nom="Les factures Cause" dataAtlas="porte-factures-cause">
+            {editeur.facturesEnAttente && <EtatEcrit ton="or">{editeur.facturesEnAttente}</EtatEcrit>}
+          </Porte>
+          <Porte href="/reglages/idees-recues" picto="email" nom="Les idées reçues" dataAtlas="porte-idees-recues">
+            {editeur.nouvelles && <EtatEcrit ton="or">{editeur.nouvelles}</EtatEcrit>}
+          </Porte>
+        </>
       )}
       <Porte href="/reglages/idee" picto="ampoule" nom={NOM_DES_IDEES} dataAtlas="porte-idee">
         {ideeFaite && <EtatEcrit ton="vert">Votre idée est dans l&apos;appli</EtatEcrit>}
@@ -46,7 +55,7 @@ function Porte({
   children,
 }: {
   href: string;
-  picto: "ampoule" | "email";
+  picto: "ampoule" | "email" | "document";
   nom: string;
   dataAtlas: string;
   children?: React.ReactNode;
