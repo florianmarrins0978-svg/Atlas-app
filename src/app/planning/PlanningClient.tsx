@@ -468,6 +468,8 @@ export default function PlanningClient({
               jour: c.datePlanifiee,
               moment: c.creneauDebut,
               dureeDemiJournees: c.dureeDemiJournees,
+              termineAt: c.termineAt,
+              factureEnvoyeeAt: c.factureEnvoyeeAt,
             },
             (c.creneaux ?? []) as Creneau[]
           ),

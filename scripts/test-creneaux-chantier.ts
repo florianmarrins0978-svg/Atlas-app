@@ -84,6 +84,15 @@ essai("ce qui manque est la différence entre le demandé et le posé", () => {
   assert.equal(demiJourneesAPoser(pose, []), 0, "un bloc entier n'attend rien");
 });
 
+essai("fini, il n'attend plus aucune demi-journée", () => {
+  // La batterie commune du 28 décembre 2026 : déclaré terminé avant ses
+  // dernières demi-journées, il les réclamait encore dans « Sans date ».
+  const pose = { jour: "2026-09-11", moment: "matin", dureeDemiJournees: 4 };
+  assert.equal(demiJourneesAPoser({ ...pose, termineAt: "2026-09-11T18:00:00Z" }, [c("2026-09-11", "matin")]), 0);
+  assert.equal(demiJourneesAPoser({ ...pose, factureEnvoyeeAt: "2026-09-12T08:00:00Z" }, [c("2026-09-11", "matin")]), 0);
+  assert.equal(demiJourneesAPoser({ ...pose, termineAt: null, factureEnvoyeeAt: null }, [c("2026-09-11", "matin")]), 3);
+});
+
 essai("posé plus longtemps que demandé n'attend pas « moins un »", () => {
   const pose = { jour: "2026-09-11", moment: "matin", dureeDemiJournees: 2 };
   const lignes = [c("2026-09-11", "matin"), c("2026-09-11", "apres_midi"), c("2026-09-14", "matin")];

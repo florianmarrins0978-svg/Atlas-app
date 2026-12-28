@@ -1,4 +1,4 @@
-import type { ChantierStatut, EtatPourPlanification } from "./chantier-etat";
+import type { ChantierStatut, EtatPourPlanification, JalonsDeFin } from "./chantier-etat";
 import { estFini, getPlanificationEtat } from "./chantier-etat";
 import { jourIso } from "./jour";
 
@@ -90,10 +90,8 @@ export function ongletDuChantier(
  * Les deux portes rendent forcément le même onglet — `test-onglet-chantier.ts`
  * l'exige sur toutes les combinaisons.
  */
-export type JalonsDeRangement = {
+export type JalonsDeRangement = JalonsDeFin & {
   datePlanifiee?: string | null;
-  termineAt?: Date | string | null;
-  factureEnvoyeeAt?: Date | string | null;
 };
 
 export function ongletDepuisJalons(

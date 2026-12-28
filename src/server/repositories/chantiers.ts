@@ -205,6 +205,9 @@ export async function getChantierPourHub(ctx: Ctx, id: string) {
         devisGenereAt: chantiers.devisGenereAt,
         devisEnvoyeAt: chantiers.devisEnvoyeAt,
         datePlanifiee: chantiers.datePlanifiee,
+        // Fini, il se reprend sur sa facture (`lienDeReprise`).
+        termineAt: chantiers.termineAt,
+        factureEnvoyeeAt: chantiers.factureEnvoyeeAt,
         photosCount: sql<number>`(
           SELECT COUNT(*)::int FROM photos p
           WHERE p.chantier_id = ${chantiers.id} AND p.deleted_at IS NULL

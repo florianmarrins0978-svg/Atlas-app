@@ -2659,12 +2659,7 @@ export async function genererPdfFactureExemple(ctx: Ctx, maintenant: Date = new 
  * rien écrire, ni numéro pris (`numeroSansLePrendre`).
  */
 async function exempleAImprimer(tx: DbOrTx, entrepriseId: string, maintenant: Date) {
-  const [e] = await tx
-    .select(COLONNES_EMETTEUR)
-    .from(entreprises)
-    .where(eq(entreprises.id, entrepriseId))
-    .limit(1);
-  const identite = emetteurDeLaFacture(e);
+  const identite = await emetteurDuJour(tx, entrepriseId);
   const exemple = factureDExemple(identite.entrepriseRegimeTva);
   const jour = jourIso(maintenant);
   const f: FactureAImprimer = {
