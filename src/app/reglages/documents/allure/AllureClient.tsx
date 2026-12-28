@@ -22,8 +22,16 @@ import { logoEnPng, preparerLeDocument } from "@/components/atlas/photo-du-devis
 import SaPageLue from "@/components/atlas/reglages/SaPageLue";
 import { decouperLeLogo, joindreLaPage, type CadreDeLaPage } from "@/lib/logo-de-la-photo";
 import { LOGOS_AU_PLUS } from "@/lib/places-du-papier";
-import { formeDeLAppli, type Situation } from "@/lib/tableau-en-cases";
-import { adresseDe, factureCommeLeDevis, motDeValider, type AlluresMontrees, type DocumentHabille } from "@/lib/reglages-du-papier";
+import { situationOrdinaire } from "@/lib/tableau-en-cases";
+import {
+  adresseDe,
+  factureCommeLeDevis,
+  formeImprimee,
+  motDeValider,
+  tableauDeDepart,
+  type AlluresMontrees,
+  type DocumentHabille,
+} from "@/lib/reglages-du-papier";
 import { retoucherLAdresse } from "@/components/atlas/journal-navigateur";
 import BarreEnregistrer from "@/components/atlas/BarreEnregistrer";
 import RailDeChoix from "@/components/atlas/RailDeChoix";
@@ -35,6 +43,7 @@ import {
   changerLogoAction,
   fondSurMonLogoAction,
   majAllureAction,
+  formeDuDevisPourLaFactureAction,
   memeChosePourLaFactureAction,
   prendreLeLogoDeLaPhotoAction,
   reglerLaFormeAction,
@@ -110,7 +119,7 @@ export default function AllureClient({
   documentInitial,
   entrepriseNom,
   formatNumero,
-  situation,
+  regimeTva,
 }: {
   /** Ses deux documents, tels qu'il les règle, et ceux qui attendent « Valider ». */
   alluresInitiales: AlluresMontrees;
@@ -118,13 +127,19 @@ export default function AllureClient({
   entrepriseNom: string;
   /** Le format de ses numéros : l'aperçu le montre à droite du titre. */
   formatNumero: string | null;
-  /** Un devis ordinaire sous son régime de TVA : ce que le tableau de l'appli et l'aperçu en cases montrent. */
-  situation: Situation;
+  /** Son régime de TVA : ce que le tableau de l'appli et l'aperçu en cases montrent d'une pièce ordinaire. */
+  regimeTva: "assujettie" | "franchise" | null | undefined;
 }) {
   // Les deux documents, tels que chaque geste les rend RELUS en base.
   const [etat, setEtat] = useState<AlluresMontrees>(alluresInitiales);
   const [quoi, setQuoi] = useState<DocumentHabille>(documentInitial);
   const { allure, logos, places, fond: fondCle } = etat.reglages[quoi];
+  const situation = situationOrdinaire(regimeTva, quoi);
+  // Son tableau : la forme Cause, celui du devis (la facture seule, quand le
+  // devis en a un), ou le sien.
+  const avecCommeLeDevis = quoi === "facture" && etat.reglages.devis.forme !== null;
+  const choixDuTableau: "cause" | "devis" | "sienne" =
+    etat.reglages[quoi].forme !== null ? "sienne" : avecCommeLeDevis && etat.reglages.facture.formeDuDevis ? "devis" : "cause";
   // Un seul champ de fichier pour tous les gestes : celui qui l'ouvre dit ce
   // que l'image deviendra. Par défaut, un logo de plus.
   const cible = useRef<{ geste: "ajouter" } | { geste: "changer"; id: string | null } | { geste: "fond" }>({
@@ -358,7 +373,7 @@ export default function AllureClient({
         ))}
       </div>
       <p className="mx-6 mt-2.5 text-[14px] leading-[1.45]" style={{ color: colors.inkSoft }}>
-        Le logo, les couleurs et la police. Le tableau et les mentions, du devis seulement. Ni les lignes, ni les prix.
+        Le logo, les couleurs, la police et le tableau. Les mentions, du devis seulement. Ni les lignes, ni les prix.
       </p>
 
       {reprise && (
@@ -488,7 +503,7 @@ export default function AllureClient({
             fond={fondCle}
             nom={entrepriseNom}
             numero={ecrireNumero(formatNumero, quoi, EXEMPLE_NUMERO)}
-            forme={etat.reglages[quoi].forme}
+            forme={formeImprimee(etat.reglages, quoi)}
             situation={situation}
           />
         </div>
@@ -527,38 +542,50 @@ export default function AllureClient({
       )}
 
       {/* Sa planche du 27 décembre 2026 : la forme Cause, ou un tableau en
-          cases qu'il règle sur « Votre tableau ». Le devis seul : la facture
-          garde la forme Cause. */}
-      {quoi === "devis" && (
-        <Paquet titre="Le tableau" sansPlage>
-          <div className="grid grid-cols-2 gap-2.5">
+          cases qu'il règle sur « Votre tableau ». La facture, sa A et sa B du
+          28 décembre (« Pour la facture faut mettre à la fois la A et la B ») :
+          comme le devis, un seul tableau à régler, ou le sien. */}
+      <Paquet titre="Le tableau" sansPlage>
+        <div className={`grid gap-2.5 ${avecCommeLeDevis ? "grid-cols-3" : "grid-cols-2"}`}>
+          <CarteChoix
+            dataAtlas="forme-cause"
+            pris={choixDuTableau === "cause"}
+            titre="Forme Cause"
+            detail="Votre logo et vos phrases dessus."
+            onChoix={() => {
+              if (choixDuTableau === "cause") return;
+              demarrer(async () => void (await suivre(() => reglerLaFormeAction(null, quoi))));
+            }}
+          />
+          {avecCommeLeDevis && (
             <CarteChoix
-              dataAtlas="forme-cause"
-              pris={etat.reglages.devis.forme === null}
-              titre="Forme Cause"
-              detail="Votre logo et vos phrases dessus."
+              dataAtlas="forme-comme-le-devis"
+              pris={choixDuTableau === "devis"}
+              titre="Comme le devis"
+              detail="Son tableau, ses mesures."
               onChoix={() => {
-                if (etat.reglages.devis.forme === null) return;
-                demarrer(async () => void (await suivre(() => reglerLaFormeAction(null))));
+                if (choixDuTableau === "devis") return;
+                demarrer(async () => void (await suivre(formeDuDevisPourLaFactureAction)));
               }}
             />
-            <CarteChoix
-              dataAtlas="forme-tableau"
-              pris={etat.reglages.devis.forme !== null}
-              titre="Un tableau en cases"
-              detail="Vos colonnes, à vos mesures."
-              onChoix={() =>
-                demarrer(async () => {
-                  // Le sien s'il l'a quitté (`formeQuittee`), sinon celui de l'appli, tout prêt.
-                  const { forme, formeQuittee } = etat.reglages.devis;
-                  if (forme === null && !(await suivre(() => reglerLaFormeAction(formeQuittee ?? formeDeLAppli(situation))))) return;
-                  router.push("/reglages/documents/allure/tableau");
-                })
-              }
-            />
-          </div>
-        </Paquet>
-      )}
+          )}
+          <CarteChoix
+            dataAtlas="forme-tableau"
+            pris={choixDuTableau === "sienne"}
+            titre="Un tableau en cases"
+            detail="Vos colonnes, à vos mesures."
+            onChoix={() =>
+              demarrer(async () => {
+                // Le sien s'il l'a quitté, sinon celui de son devis pour la
+                // facture, sinon celui de l'appli, tout prêt (`tableauDeDepart`).
+                if (choixDuTableau !== "sienne" && !(await suivre(() => reglerLaFormeAction(tableauDeDepart(etat.reglages, situation), quoi))))
+                  return;
+                router.push(adresseDe("/reglages/documents/allure/tableau", quoi));
+              })
+            }
+          />
+        </div>
+      </Paquet>
 
       <Paquet titre="Mon logo">
         <div className="py-[18px]">

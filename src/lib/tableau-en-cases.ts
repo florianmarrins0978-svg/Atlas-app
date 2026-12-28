@@ -3,6 +3,8 @@ import { cadreEnMilliemes, objet, type CadreDeLaPage } from "./logo-de-la-photo"
 import { LIBELLE_TOTAL_A_PAYER } from "./lignes-du-papier";
 import { LARGEUR_PAGE, MARGE_PAGE, type Alignement } from "./places-du-papier";
 import { normaliserPourRecherche } from "./recherche-client";
+import { libelleReduction } from "./reduction-devis";
+import type { DocumentHabille } from "./reglages-du-papier";
 
 /**
  * LE TABLEAU EN CASES : la seconde forme du devis, à côté de la forme Cause.
@@ -29,6 +31,13 @@ import { normaliserPourRecherche } from "./recherche-client";
  * réglages (franchise, remise) décident de ce qui s'imprime, comme sur la
  * forme Cause.
  *
+ * **La facture a le sien** (sa réponse du 28 décembre 2026 devant
+ * `appli/soignee/la-facture-en-cases.html` : *« Pour la facture faut mettre à
+ * la fois la A et la B »*) : le tableau du devis repris (`formeDeLaFacture`),
+ * ou le sien, réglé à part ou lu sur sa photo. Les lignes et la case TVA sont
+ * les mêmes ; ses cases et ses totaux disent ce qu'une facture porte
+ * (l'échéance, la date des travaux, le net à payer).
+ *
  * Les mesures sont en points de la page, comme `places-du-papier.ts`.
  */
 
@@ -38,20 +47,8 @@ export type Partie = (typeof PARTIES)[number];
 /** Une donnée de l'appli : sa clé, ce que la feuille en dit, l'intitulé de l'appli. */
 type Donnee = { cle: string; nom: string; titre: string };
 
-/**
- * Ce que chaque partie peut montrer, dans l'ordre de la feuille. Le titre est
- * celui que « Remettre » rend, et celui d'une colonne ajoutée.
- */
-export const DONNEES: Readonly<Record<Partie, readonly Donnee[]>> = {
-  cases: [
-    { cle: "numero", nom: "Le numéro", titre: "Numéro" },
-    { cle: "date", nom: "La date", titre: "Date" },
-    { cle: "validite", nom: "La validité", titre: "Validité" },
-    { cle: "debut", nom: "Le début des travaux", titre: "Début des travaux" },
-    { cle: "duree", nom: "La durée estimée", titre: "Durée estimée" },
-    { cle: "titre", nom: "Le titre du devis", titre: "Objet" },
-  ],
-  lignes: [
+/** Les lignes, les mêmes sur le devis et sur la facture. */
+const DONNEES_DES_LIGNES: readonly Donnee[] = [
     { cle: "reference", nom: "La référence", titre: "Réf." },
     { cle: "designation", nom: "La désignation", titre: "Désignation" },
     { cle: "quantite", nom: "La quantité", titre: "Qté" },
@@ -61,20 +58,59 @@ export const DONNEES: Readonly<Record<Partie, readonly Donnee[]>> = {
     { cle: "montant", nom: "Le total HT", titre: "Total HT" },
     { cle: "tva", nom: "Le taux de TVA", titre: "TVA %" },
     { cle: "ttc", nom: "Le total TTC", titre: "Total TTC" },
-  ],
-  tva: [
-    { cle: "base", nom: "La base HT", titre: "Base HT" },
-    { cle: "taux", nom: "Le taux", titre: "Taux" },
-    { cle: "montant", nom: "La TVA", titre: "TVA" },
-  ],
-  totaux: [
-    { cle: "ht", nom: "Le total HT", titre: "Total HT" },
-    { cle: "remise", nom: "La remise", titre: "Remise" },
-    { cle: "mo", nom: "Dont main d’œuvre HT", titre: "Dont main d’œuvre" },
-    { cle: "tva", nom: "La TVA", titre: "TVA" },
-    { cle: "ttc", nom: "Le total TTC", titre: "Total TTC" },
-    { cle: "acompte", nom: "L’acompte", titre: "Acompte" },
-  ],
+];
+
+const DONNEES_DE_LA_TVA: readonly Donnee[] = [
+  { cle: "base", nom: "La base HT", titre: "Base HT" },
+  { cle: "taux", nom: "Le taux", titre: "Taux" },
+  { cle: "montant", nom: "La TVA", titre: "TVA" },
+];
+
+/** Les totaux que les deux portent, avant ce qui n'est qu'à l'un. */
+const TOTAUX_DES_DEUX: readonly Donnee[] = [
+  { cle: "ht", nom: "Le total HT", titre: "Total HT" },
+  { cle: "remise", nom: "La remise", titre: "Remise" },
+  { cle: "mo", nom: "Dont main d’œuvre HT", titre: "Dont main d’œuvre" },
+  { cle: "tva", nom: "La TVA", titre: "TVA" },
+  { cle: "ttc", nom: "Le total TTC", titre: "Total TTC" },
+];
+
+/**
+ * Ce que chaque partie peut montrer, dans l'ordre de la feuille, sur le devis
+ * et sur la facture. Le titre est celui que « Remettre » rend, et celui d'une
+ * colonne ajoutée. Une clé dit la même chose partout où elle est.
+ */
+export const DONNEES: Readonly<Record<DocumentHabille, Readonly<Record<Partie, readonly Donnee[]>>>> = {
+  devis: {
+    cases: [
+      { cle: "numero", nom: "Le numéro", titre: "Numéro" },
+      { cle: "date", nom: "La date", titre: "Date" },
+      { cle: "validite", nom: "La validité", titre: "Validité" },
+      { cle: "debut", nom: "Le début des travaux", titre: "Début des travaux" },
+      { cle: "duree", nom: "La durée estimée", titre: "Durée estimée" },
+      { cle: "titre", nom: "Le titre du devis", titre: "Objet" },
+    ],
+    lignes: DONNEES_DES_LIGNES,
+    tva: DONNEES_DE_LA_TVA,
+    totaux: [...TOTAUX_DES_DEUX, { cle: "acompte", nom: "L’acompte demandé", titre: "Acompte" }],
+  },
+  facture: {
+    cases: [
+      { cle: "numero", nom: "Le numéro", titre: "Numéro" },
+      { cle: "date", nom: "La date", titre: "Date" },
+      { cle: "echeance", nom: "L’échéance", titre: "Échéance" },
+      { cle: "travaux", nom: "La date des travaux", titre: "Date des travaux" },
+      { cle: "devis", nom: "Le numéro du devis", titre: "Devis" },
+      { cle: "titre", nom: "Le titre de la facture", titre: "Objet" },
+    ],
+    lignes: DONNEES_DES_LIGNES,
+    tva: DONNEES_DE_LA_TVA,
+    totaux: [
+      ...TOTAUX_DES_DEUX,
+      { cle: "acompte", nom: "Les acomptes reçus", titre: "Acompte" },
+      { cle: "net", nom: "Le net à payer", titre: "Net à payer" },
+    ],
+  },
 };
 
 export type Colonne = {
@@ -96,8 +132,10 @@ export type FormeEnCases = {
   totaux: PartieReglee;
 };
 
-/** Ce qui, chez lui, décide de ce qu'un devis doit porter et de ce qui s'imprime. */
+/** Ce qui, chez lui, décide de ce qu'un devis ou une facture doit porter et de ce qui s'imprime. */
 export type Situation = {
+  /** Le devis, ou la facture : leurs cases et leurs totaux ne sont pas les mêmes. */
+  document: DocumentHabille;
   /** Franchise en base : ni TVA ni TTC nulle part (BOI-TVA-DECLA-40-10-20). */
   franchise: boolean;
   /** Aucune TVA due par lui : la franchise, ou l'autoliquidation. */
@@ -109,15 +147,29 @@ export type Situation = {
 };
 
 /**
- * Un devis ordinaire de l'entreprise : sans remise, ni main d'œuvre, ni
- * autoliquidation, sous son régime de TVA. Ce que ses écrans de réglage
- * montrent et ce que la photo range ; le devis, lui, imprime sa situation à
- * lui (`devis-pdf.ts`).
+ * Un devis, ou une facture, ordinaire de l'entreprise : sans remise, ni main
+ * d'œuvre, ni autoliquidation, sous son régime de TVA. Ce que ses écrans de
+ * réglage montrent et ce que la photo range ; la pièce, elle, imprime sa
+ * situation à elle (`devis-pdf.ts`, `facture-pdf.ts`).
  */
-export function situationOrdinaire(regimeTva: "assujettie" | "franchise" | null | undefined): Situation {
+export function situationOrdinaire(regimeTva: "assujettie" | "franchise" | null | undefined, document: DocumentHabille): Situation {
   const franchise = sansTva({ autoliquidation: false, regimeTva });
-  return { franchise, sansTva: franchise, remise: false, mainDoeuvre: false };
+  return { document, franchise, sansTva: franchise, remise: false, mainDoeuvre: false };
 }
+
+/**
+ * La situation d'une pièce qui part, devis ou facture, par une seule règle :
+ * sa TVA, la remise qu'elle accorde et la main d'œuvre qu'elle nomme.
+ */
+export function situationDeLaPiece(
+  document: DocumentHabille,
+  p: { franchise: boolean; sansTva: boolean; reductionPourcent: string | null; mainDoeuvre: boolean }
+): Situation {
+  return { document, franchise: p.franchise, sansTva: p.sansTva, remise: libelleReduction(p.reductionPourcent) !== null, mainDoeuvre: p.mainDoeuvre };
+}
+
+/** Ce que les règles de la forme lisent de sa situation : ce qu'elle doit porter. */
+type CeQuIlPorte = Pick<Situation, "sansTva" | "document">;
 
 /** Une colonne plus étroite ne tient plus un chiffre : celle de la planche. */
 export const LARGEUR_MIN = 22;
@@ -139,23 +191,28 @@ export const HAUTEURS: Readonly<Record<Partie, { defaut: number; min: number; ma
 export const COLONNES_AU_PLUS: Readonly<Record<Partie, number>> = { cases: 6, lignes: 10, tva: 4, totaux: 6 };
 
 /**
- * Ce qu'un devis doit porter : la dernière colonne qui le montre ne se retire
- * pas, ne change pas de donnée, et la page imprimée l'ajoute s'il manque.
- * Le numéro, la date et le début des travaux (L111-1, ce que la forme Cause
- * imprime toujours), le décompte de chaque ligne en quantité et en prix, les
- * totaux ; en franchise, ni TVA ni TTC (sa A du 6 décembre 2026). La case TVA
- * par taux n'a rien d'obligatoire : la TVA est dans les totaux.
+ * Ce qu'un devis ou une facture doit porter : la dernière colonne qui le
+ * montre ne se retire pas, ne change pas de donnée, et la page imprimée
+ * l'ajoute s'il manque. Le numéro et la date ; sur le devis, le début des
+ * travaux (L111-1, ce que la forme Cause imprime toujours) ; le décompte de
+ * chaque ligne en quantité et en prix, les totaux ; en franchise, ni TVA ni
+ * TTC (sa A du 6 décembre 2026) ; sur la facture, le net à payer, que sa forme
+ * Cause imprime toujours. L'échéance et la date des travaux, la forme Cause ne
+ * les imprime que quand la facture les connaît : leur colonne se retire. La
+ * case TVA par taux n'a rien d'obligatoire : la TVA est dans les totaux.
  */
-export function obligatoires(partie: Partie, s: Pick<Situation, "sansTva">): readonly string[] {
+export function obligatoires(partie: Partie, s: CeQuIlPorte): readonly string[] {
   switch (partie) {
     case "cases":
-      return ["numero", "date", "debut"];
+      return s.document === "devis" ? ["numero", "date", "debut"] : ["numero", "date"];
     case "lignes":
       return ["designation", "quantite", "pu", "montant"];
     case "tva":
       return [];
-    case "totaux":
-      return s.sansTva ? ["ht", "ttc"] : ["ht", "tva", "ttc"];
+    case "totaux": {
+      const totaux = s.sansTva ? ["ht", "ttc"] : ["ht", "tva", "ttc"];
+      return s.document === "facture" ? [...totaux, "net"] : totaux;
+    }
   }
 }
 
@@ -166,16 +223,11 @@ export function obligatoires(partie: Partie, s: Pick<Situation, "sansTva">): rea
  * unitaire, « Dont main d'œuvre HT » avant « HT »). Rien ne le reconnaît :
  * `null`, une case vide.
  */
-const REGLES: Readonly<Record<Partie, readonly [RegExp, string][]>> = {
-  cases: [
-    [/\bvalid|\bexpir/, "validite"],
-    [/\bdebut\b/, "debut"],
-    [/\bduree\b|\bdelai\b/, "duree"],
-    [/\bnum|^n[°o]?\b|\bn°/, "numero"],
-    [/\bdate\b/, "date"],
-    [/\bobjet\b|\btitre\b|\bchantier\b/, "titre"],
-  ],
-  lignes: [
+const NUMERO: [RegExp, string] = [/\bnum|^n[°o]?\b|\bn°/, "numero"];
+const DATE: [RegExp, string] = [/\bdate\b/, "date"];
+const TITRE: [RegExp, string] = [/\bobjet\b|\btitre\b|\bchantier\b/, "titre"];
+
+const REGLES_DES_LIGNES: readonly [RegExp, string][] = [
     [/^ref\b|\breference\b|\bcode article\b/, "reference"],
     [/\bdesign|\blibelle|\bdescription\b|\bprestation/, "designation"],
     [/^qt|\bquantit/, "quantite"],
@@ -185,42 +237,82 @@ const REGLES: Readonly<Record<Partie, readonly [RegExp, string][]>> = {
     [/^px\b|\bprix\b|^p u\b|\bunitaire\b/, "pu"],
     [/^unit|^u$/, "unite"],
     [/\btva\b|\btaux\b/, "tva"],
-  ],
-  tva: [
-    [/\bbase\b|\bht\b/, "base"],
-    [/\btaux\b|%/, "taux"],
-    [/\btva\b|\bmontant\b/, "montant"],
-  ],
-  totaux: [
-    [/\bacompte/, "acompte"],
-    [/\bremise\b/, "remise"],
-    [/\bmain\b/, "mo"],
-    [/\bttc\b|\bnet\b|\ba payer\b/, "ttc"],
-    [/\btva\b/, "tva"],
-    [/\bht\b|\btotal\b/, "ht"],
-  ],
+];
+
+const REGLES_DE_LA_TVA: readonly [RegExp, string][] = [
+  [/\bbase\b|\bht\b/, "base"],
+  [/\btaux\b|%/, "taux"],
+  [/\btva\b|\bmontant\b/, "montant"],
+];
+
+const REGLES: Readonly<Record<DocumentHabille, Readonly<Record<Partie, readonly [RegExp, string][]>>>> = {
+  devis: {
+    cases: [
+      [/\bvalid|\bexpir/, "validite"],
+      [/\bdebut\b/, "debut"],
+      [/\bduree\b|\bdelai\b/, "duree"],
+      NUMERO,
+      DATE,
+      TITRE,
+    ],
+    lignes: REGLES_DES_LIGNES,
+    tva: REGLES_DE_LA_TVA,
+    totaux: [
+      [/\bacompte/, "acompte"],
+      [/\bremise\b/, "remise"],
+      [/\bmain\b/, "mo"],
+      [/\bttc\b|\bnet\b|\ba payer\b/, "ttc"],
+      [/\btva\b/, "tva"],
+      [/\bht\b|\btotal\b/, "ht"],
+    ],
+  },
+  // « Date d'échéance » et « Date des travaux » avant « Date », « Devis n° »
+  // avant « N° » ; « Net à payer » et « Reste dû » au net, que la facture
+  // seule porte.
+  facture: {
+    cases: [
+      [/\becheance\b|\bpayable\b|\bexigib/, "echeance"],
+      [/\btravaux\b|\bintervention\b|\bexecution\b|\brealis/, "travaux"],
+      [/\bdevis\b/, "devis"],
+      NUMERO,
+      DATE,
+      TITRE,
+    ],
+    lignes: REGLES_DES_LIGNES,
+    tva: REGLES_DE_LA_TVA,
+    totaux: [
+      [/\bacompte|\bdeja (regle|verse|paye)|\bverse/, "acompte"],
+      [/\bnet\b|\ba payer\b|\breste\b|\bsolde\b/, "net"],
+      [/\bremise\b/, "remise"],
+      [/\bmain\b/, "mo"],
+      [/\bttc\b/, "ttc"],
+      [/\btva\b/, "tva"],
+      [/\bht\b|\btotal\b/, "ht"],
+    ],
+  },
 };
 
 /**
- * Ce qui parle d'un autre que le devis : « N° client », « Numéro de TVA »,
- * « Réf. commande » ne sont ni son numéro ni sa référence. Jamais une donnée
- * devinée (en tête) : la case reste vide, et il la règle.
+ * Ce qui parle d'un autre que le devis ou la facture : « N° client », « Numéro
+ * de TVA », « Réf. commande » ne sont ni son numéro ni sa référence. Jamais une
+ * donnée devinée (en tête) : la case reste vide, et il la règle.
  */
 // La normalisation garde « ° » : « N° TVA » se lit « n° tva ».
 const D_UN_AUTRE = /\bclient|\bsiret\b|\bsiren\b|\btva intra|\bnumero (de )?tva\b|\bn[°o]?\s*tva\b|\bcommande\b/;
 
-export function rangerLIntitule(partie: Partie, titre: string): string | null {
+export function rangerLIntitule(partie: Partie, titre: string, document: DocumentHabille): string | null {
   const mots = normaliserPourRecherche(titre);
   if (!mots) return null;
   if (partie === "cases" && D_UN_AUTRE.test(mots)) return null;
-  return REGLES[partie].find(([regle]) => regle.test(mots))?.[1] ?? null;
+  return REGLES[document][partie].find(([regle]) => regle.test(mots))?.[1] ?? null;
 }
 
-const estUneDonnee = (partie: Partie, cle: unknown): cle is string => DONNEES[partie].some((d) => d.cle === cle);
+const estUneDonnee = (partie: Partie, cle: unknown, document: DocumentHabille): cle is string =>
+  DONNEES[document][partie].some((d) => d.cle === cle);
 
 /** L'intitulé de l'appli pour une donnée, ou `null` : une case vide n'en a pas. */
-export const titreDeLAppli = (partie: Partie, donnee: string | null): string | null =>
-  DONNEES[partie].find((d) => d.cle === donnee)?.titre ?? null;
+export const titreDeLAppli = (partie: Partie, donnee: string | null, document: DocumentHabille): string | null =>
+  DONNEES[document][partie].find((d) => d.cle === donnee)?.titre ?? null;
 
 export const largeurDesColonnes = (p: Pick<PartieReglee, "colonnes">) => p.colonnes.reduce((s, c) => s + c.largeur, 0);
 const indexDeLaPlusLarge = (colonnes: readonly Colonne[]) =>
@@ -276,18 +368,34 @@ function tenirSurLaPage(f: FormeEnCases): FormeEnCases {
   };
 }
 
-/** Les colonnes de l'appli, pour une partie que la lecture n'a pas trouvée. */
-const COLONNES_DE_L_APPLI: Readonly<Record<Partie, readonly [string, number][]>> = {
-  cases: [["numero", 80], ["date", 64], ["validite", 64], ["debut", 132]],
-  lignes: [["designation", 220.88], ["quantite", 40], ["unite", 40], ["pu", 62], ["montant", 62], ["tva", 44], ["ttc", 64]],
-  tva: [["base", 70], ["taux", 46], ["montant", 64]],
-  totaux: [["ht", 80], ["tva", 70], ["ttc", 90]],
+const LIGNES_DE_L_APPLI: readonly [string, number][] = [["designation", 220.88], ["quantite", 40], ["unite", 40], ["pu", 62], ["montant", 62], ["tva", 44], ["ttc", 64]];
+const TVA_DE_L_APPLI: readonly [string, number][] = [["base", 70], ["taux", 46], ["montant", 64]];
+
+/**
+ * Les colonnes de l'appli, pour une partie que la lecture n'a pas trouvée. Sur
+ * la facture, ce que sa forme Cause écrit en haut (l'échéance, la date des
+ * travaux, le devis) et le net à payer aux totaux ; la page les ramène à ce
+ * qu'elle tient (`formeDeLAppli`).
+ */
+const COLONNES_DE_L_APPLI: Readonly<Record<DocumentHabille, Readonly<Record<Partie, readonly [string, number][]>>>> = {
+  devis: {
+    cases: [["numero", 80], ["date", 64], ["validite", 64], ["debut", 132]],
+    lignes: LIGNES_DE_L_APPLI,
+    tva: TVA_DE_L_APPLI,
+    totaux: [["ht", 80], ["tva", 70], ["ttc", 90]],
+  },
+  facture: {
+    cases: [["numero", 80], ["date", 64], ["echeance", 64], ["travaux", 90], ["devis", 80]],
+    lignes: LIGNES_DE_L_APPLI,
+    tva: TVA_DE_L_APPLI,
+    totaux: [["ht", 72], ["tva", 62], ["ttc", 80], ["acompte", 64], ["net", 80]],
+  },
 };
 
-export function partieDeLAppli(partie: Partie): PartieReglee {
+export function partieDeLAppli(partie: Partie, document: DocumentHabille): PartieReglee {
   return {
     hauteur: HAUTEURS[partie].defaut,
-    colonnes: COLONNES_DE_L_APPLI[partie].map(([donnee, largeur]) => ({ titre: titreDeLAppli(partie, donnee)!, donnee, largeur })),
+    colonnes: COLONNES_DE_L_APPLI[document][partie].map(([donnee, largeur]) => ({ titre: titreDeLAppli(partie, donnee, document)!, donnee, largeur })),
   };
 }
 
@@ -297,12 +405,43 @@ export function partieDeLAppli(partie: Partie): PartieReglee {
  * devis en cases à reprendre. Sans TVA à lui, ni ses colonnes ni sa case : il
  * ne règle pas ce que son devis n'imprimera pas.
  */
-export const formeDeLAppli = (s: Situation): FormeEnCases => ({
-  cases: partieDeLAppli("cases"),
-  lignes: sansLesDonnees(partieDeLAppli("lignes"), donneesInterdites(s).lignes),
-  tva: { ...partieDeLAppli("tva"), retiree: s.sansTva },
-  totaux: sansLesDonnees(partieDeLAppli("totaux"), donneesInterdites(s).totaux),
-});
+export const formeDeLAppli = (s: Situation): FormeEnCases =>
+  tenirSurLaPage({
+    cases: partieDeLAppli("cases", s.document),
+    lignes: sansLesDonnees(partieDeLAppli("lignes", s.document), donneesInterdites(s).lignes),
+    tva: { ...partieDeLAppli("tva", s.document), retiree: s.sansTva },
+    totaux: sansLesDonnees(partieDeLAppli("totaux", s.document), donneesInterdites(s).totaux),
+  });
+
+/**
+ * LA FACTURE « COMME LE DEVIS » (sa A du 28 décembre 2026) : le tableau du
+ * devis, colonnes, intitulés et mesures, aux cases d'une facture. Ce que le
+ * devis seul porte prend ce que la facture porte à sa place : la validité
+ * devient l'échéance, le début des travaux leur date, chacun à l'intitulé de
+ * l'appli (son intitulé du devis dirait autre chose sur une facture) ; la durée
+ * estimée, qu'une facture n'a pas, laisse une case vide, sans intitulé : sous
+ * « Durée », une case vide se lirait comme un oubli. Le reste ne bouge pas :
+ * ce qu'une facture doit porter en plus (le net à payer), sa page l'ajoute
+ * selon sa situation (`tableauImprime`), et son tableau à elle aussi, quand il
+ * part de celui-ci (`avecCeQuIlDoitPorter`). Sans tableau au devis : la forme
+ * Cause.
+ */
+const DU_DEVIS_A_LA_FACTURE: Readonly<Record<string, string | null>> = { validite: "echeance", debut: "travaux", duree: null };
+
+export function formeDeLaFacture(devis: FormeEnCases | null): FormeEnCases | null {
+  if (!devis) return null;
+  return {
+    ...devis,
+    cases: {
+      ...devis.cases,
+      colonnes: devis.cases.colonnes.map((c) => {
+        if (c.donnee === null || !(c.donnee in DU_DEVIS_A_LA_FACTURE)) return c;
+        const donnee = DU_DEVIS_A_LA_FACTURE[c.donnee];
+        return { ...c, donnee, titre: donnee ? titreDeLAppli("cases", donnee, "facture")! : "" };
+      }),
+    },
+  };
+}
 
 /**
  * La largeur qu'une partie peut prendre sur la page : les lignes et les cases,
@@ -346,11 +485,11 @@ function sansLaColonne(p: PartieReglee, i: number): PartieReglee {
  * pour l'ajouter, c'est la colonne vide la plus large qui le prend, puis la
  * plus large de toutes : ce qu'un devis doit porter passe avant une case vide.
  */
-function avecLesObligatoires(p: PartieReglee, partie: Partie, s: Pick<Situation, "sansTva">, permise: number): PartieReglee {
+function avecLesObligatoires(p: PartieReglee, partie: Partie, s: CeQuIlPorte, permise: number): PartieReglee {
   let r = p;
   for (const donnee of obligatoires(partie, s)) {
     if (r.colonnes.some((c) => c.donnee === donnee)) continue;
-    const colonne = { titre: titreDeLAppli(partie, donnee)!, donnee };
+    const colonne = { titre: titreDeLAppli(partie, donnee, s.document)!, donnee };
     const ajoutee = avecUneColonne(r, colonne, partie, permise);
     if (ajoutee) {
       r = ajoutee;
@@ -364,12 +503,12 @@ function avecLesObligatoires(p: PartieReglee, partie: Partie, s: Pick<Situation,
   return r;
 }
 
-function lirePartie(partie: Partie, brut: unknown): PartieReglee | null {
+function lirePartie(partie: Partie, brut: unknown, document: DocumentHabille): PartieReglee | null {
   const { hauteur, colonnes } = objet(brut);
   const lues = (Array.isArray(colonnes) ? colonnes : []).flatMap((c): Colonne[] => {
     const { titre, donnee, largeur } = objet(c);
     if (typeof titre !== "string" || typeof largeur !== "number" || !Number.isFinite(largeur) || largeur <= 0) return [];
-    if (donnee !== null && !estUneDonnee(partie, donnee)) return [];
+    if (donnee !== null && !estUneDonnee(partie, donnee, document)) return [];
     return [{ titre: titre.slice(0, 40), donnee, largeur }];
   });
   if (lues.length === 0) return null;
@@ -384,18 +523,19 @@ function lirePartie(partie: Partie, brut: unknown): PartieReglee | null {
  * La forme relue de la base : rien n'est cru sur parole. Sans lignes lisibles,
  * ce n'est plus un tableau : `null`, la forme Cause. Une autre partie abîmée
  * reprend celle de l'appli ; une colonne abîmée part seule. Les largeurs sont
- * ramenées à ce que la page tient.
+ * ramenées à ce que la page tient. Relue pour le document qui la porte : une
+ * donnée que lui ne connaît pas n'est pas venue de son écran.
  */
-export function lireForme(brut: unknown): FormeEnCases | null {
+export function lireForme(brut: unknown, document: DocumentHabille): FormeEnCases | null {
   const r = objet(brut);
-  const lignes = lirePartie("lignes", r.lignes);
+  const lignes = lirePartie("lignes", r.lignes, document);
   if (!lignes) return null;
-  const tva = lirePartie("tva", r.tva);
+  const tva = lirePartie("tva", r.tva, document);
   return tenirSurLaPage({
-    cases: lirePartie("cases", r.cases) ?? partieDeLAppli("cases"),
+    cases: lirePartie("cases", r.cases, document) ?? partieDeLAppli("cases", document),
     lignes,
-    tva: { ...(tva ?? partieDeLAppli("tva")), retiree: tva ? objet(r.tva).retiree === true : true },
-    totaux: lirePartie("totaux", r.totaux) ?? partieDeLAppli("totaux"),
+    tva: { ...(tva ?? partieDeLAppli("tva", document)), retiree: tva ? objet(r.tva).retiree === true : true },
+    totaux: lirePartie("totaux", r.totaux, document) ?? partieDeLAppli("totaux", document),
   });
 }
 
@@ -408,31 +548,40 @@ export type ColonneLue = { titre: string; largeur: number };
  * un tableau : `null`, et seul « Garder la forme Cause » se propose. Une case
  * TVA que la page n'a pas est celle de l'appli, retirée.
  */
-export function formeLue(lue: Partial<Record<Partie, readonly ColonneLue[]>>, s: Pick<Situation, "sansTva">): FormeEnCases | null {
+export function formeLue(lue: Partial<Record<Partie, readonly ColonneLue[]>>, s: CeQuIlPorte): FormeEnCases | null {
   const partieLue = (partie: Partie): PartieReglee | null => {
     const colonnes = (lue[partie] ?? [])
       .map((c) => ({ titre: c.titre.trim().slice(0, 40), largeur: c.largeur }))
       .filter((c) => c.titre && Number.isFinite(c.largeur) && c.largeur > 0)
       .slice(0, COLONNES_AU_PLUS[partie])
-      .map((c) => ({ ...c, donnee: rangerLIntitule(partie, c.titre) }));
+      .map((c) => ({ ...c, donnee: rangerLIntitule(partie, c.titre, s.document) }));
     return colonnes.length ? { hauteur: HAUTEURS[partie].defaut, colonnes } : null;
   };
   const lignes = partieLue("lignes");
   if (!lignes || lignes.colonnes.length < 2) return null;
   const tva = partieLue("tva");
-  const bornee = tenirSurLaPage({
-    cases: partieLue("cases") ?? partieDeLAppli("cases"),
-    lignes,
-    tva: { ...(tva ?? partieDeLAppli("tva")), retiree: !tva },
-    totaux: partieLue("totaux") ?? partieDeLAppli("totaux"),
-  });
-  return {
-    cases: avecLesObligatoires(bornee.cases, "cases", s, placeDeLaPartie(bornee, "cases")),
-    lignes: avecLesObligatoires(bornee.lignes, "lignes", s, placeDeLaPartie(bornee, "lignes")),
-    tva: bornee.tva,
-    totaux: avecLesObligatoires(bornee.totaux, "totaux", s, placeDeLaPartie(bornee, "totaux")),
-  };
+  return avecCeQuIlDoitPorter(
+    tenirSurLaPage({
+      cases: partieLue("cases") ?? partieDeLAppli("cases", s.document),
+      lignes,
+      tva: { ...(tva ?? partieDeLAppli("tva", s.document)), retiree: !tva },
+      totaux: partieLue("totaux") ?? partieDeLAppli("totaux", s.document),
+    }),
+    s
+  );
 }
+
+/**
+ * Une forme qui devient la sienne, lue sur sa photo ou reprise d'un autre
+ * document : ce que la pièce doit porter et qui lui manque s'ajoute, à
+ * l'intitulé de l'appli, là où la page a de la place.
+ */
+export const avecCeQuIlDoitPorter = (f: FormeEnCases, s: CeQuIlPorte): FormeEnCases => ({
+  cases: avecLesObligatoires(f.cases, "cases", s, placeDeLaPartie(f, "cases")),
+  lignes: avecLesObligatoires(f.lignes, "lignes", s, placeDeLaPartie(f, "lignes")),
+  tva: f.tva,
+  totaux: avecLesObligatoires(f.totaux, "totaux", s, placeDeLaPartie(f, "totaux")),
+});
 
 /** Un intitulé n'est jamais un montant : une case lue à la place de son titre se jette. */
 const UN_MONTANT = /€|\d[\d\s.]*[,.]\d{2}\b/;
@@ -478,7 +627,10 @@ export function cadresDeLaLecture(brut: unknown, lu: Partial<Record<Partie, read
 /** Un geste rend la forme changée, ou la phrase qui dit pourquoi non. */
 export type Geste = { forme: FormeEnCases } | { refus: string };
 
-export const REFUS_OBLIGATOIRE = "Obligatoire sur un devis : elle reste.";
+export const REFUS_OBLIGATOIRE: Readonly<Record<DocumentHabille, string>> = {
+  devis: "Obligatoire sur un devis : elle reste.",
+  facture: "Obligatoire sur une facture : elle reste.",
+};
 export const REFUS_DERNIERE = "La dernière reste.";
 export const REFUS_DERNIERE_TVA = "Pour l’enlever, retirez la case TVA.";
 export const REFUS_PLUS_DE_PLACE = "Plus de place : rétrécissez une colonne.";
@@ -486,7 +638,7 @@ export const REFUS_PLUS_DE_PLACE = "Plus de place : rétrécissez une colonne.";
 const avecLaPartie = (f: FormeEnCases, partie: Partie, p: PartieReglee): FormeEnCases =>
   partie === "tva" ? { ...f, tva: { ...f.tva, ...p } } : { ...f, [partie]: p };
 
-const derniereObligatoire = (f: FormeEnCases, partie: Partie, i: number, s: Pick<Situation, "sansTva">) => {
+const derniereObligatoire = (f: FormeEnCases, partie: Partie, i: number, s: CeQuIlPorte) => {
   const d = f[partie].colonnes[i]?.donnee;
   return !!d && obligatoires(partie, s).includes(d) && f[partie].colonnes.filter((c) => c.donnee === d).length === 1;
 };
@@ -508,24 +660,24 @@ export function fermerLIntitule(f: FormeEnCases, partie: Partie, i: number, titr
 }
 
 /** « Remettre » : l'intitulé de l'appli pour ce qu'elle montre. */
-export function remettreLeTitre(f: FormeEnCases, partie: Partie, i: number): FormeEnCases {
-  const titre = titreDeLAppli(partie, f[partie].colonnes[i]?.donnee ?? null);
+export function remettreLeTitre(f: FormeEnCases, partie: Partie, i: number, document: DocumentHabille): FormeEnCases {
+  const titre = titreDeLAppli(partie, f[partie].colonnes[i]?.donnee ?? null, document);
   return titre ? reecrire(f, partie, i, titre) : f;
 }
 
 /** « Ce qu'elle montre » : une donnée de sa partie, ou `null`, une case vide. */
-export function montrerLaDonnee(f: FormeEnCases, partie: Partie, i: number, donnee: string | null, s: Pick<Situation, "sansTva">): Geste {
-  if (!colonneValide(f, partie, i) || (donnee !== null && !estUneDonnee(partie, donnee))) return { forme: f };
+export function montrerLaDonnee(f: FormeEnCases, partie: Partie, i: number, donnee: string | null, s: CeQuIlPorte): Geste {
+  if (!colonneValide(f, partie, i) || (donnee !== null && !estUneDonnee(partie, donnee, s.document))) return { forme: f };
   if (f[partie].colonnes[i].donnee === donnee) return { forme: f };
-  if (derniereObligatoire(f, partie, i, s)) return { refus: REFUS_OBLIGATOIRE };
+  if (derniereObligatoire(f, partie, i, s)) return { refus: REFUS_OBLIGATOIRE[s.document] };
   const p = f[partie];
   return { forme: avecLaPartie(f, partie, { ...p, colonnes: p.colonnes.map((c, j) => (j === i ? { ...c, donnee } : c)) }) };
 }
 
 /** « Retirer la colonne » : sa largeur va à la plus large. */
-export function retirerLaColonne(f: FormeEnCases, partie: Partie, i: number, s: Pick<Situation, "sansTva">): Geste {
+export function retirerLaColonne(f: FormeEnCases, partie: Partie, i: number, s: CeQuIlPorte): Geste {
   if (!colonneValide(f, partie, i)) return { forme: f };
-  if (derniereObligatoire(f, partie, i, s)) return { refus: REFUS_OBLIGATOIRE };
+  if (derniereObligatoire(f, partie, i, s)) return { refus: REFUS_OBLIGATOIRE[s.document] };
   if (f[partie].colonnes.length < 2) return { refus: partie === "tva" ? REFUS_DERNIERE_TVA : REFUS_DERNIERE };
   return { forme: avecLaPartie(f, partie, sansLaColonne(f[partie], i)) };
 }
@@ -535,9 +687,9 @@ export function retirerLaColonne(f: FormeEnCases, partie: Partie, i: number, s: 
  * à son intitulé ; toutes montrées, une case vide. Elle prend sa largeur à la
  * plus large.
  */
-export function ajouterUneColonne(f: FormeEnCases, partie: Partie): Geste {
+export function ajouterUneColonne(f: FormeEnCases, partie: Partie, document: DocumentHabille): Geste {
   const p = f[partie];
-  const libre = DONNEES[partie].find((d) => !p.colonnes.some((c) => c.donnee === d.cle));
+  const libre = DONNEES[document][partie].find((d) => !p.colonnes.some((c) => c.donnee === d.cle));
   const ajoutee = avecUneColonne(
     p,
     libre ? { titre: libre.titre, donnee: libre.cle } : { titre: "Nouvelle", donnee: null },
@@ -565,6 +717,16 @@ export function changerLaHauteur(f: FormeEnCases, partie: Partie, hauteur: numbe
   return avecLaPartie(f, partie, { ...f[partie], hauteur: Math.round(Math.min(max, Math.max(min, hauteur))) });
 }
 
+/**
+ * LA CASE « RÉF. » DE SES LIGNES (sa A du 28 décembre 2026 : *« seulement si
+ * dans son devis il garde la forme tableau et que son tableau comporte une
+ * ligne réf »*) : sa page est en cases et une colonne y montre la référence.
+ * Sur la forme Cause, rien : elle n'imprime pas la référence, et la case ne
+ * se montre pas pour rien.
+ */
+export const montreLaReference = (forme: FormeEnCases | null): boolean =>
+  forme !== null && forme.lignes.colonnes.some((c) => c.donnee === "reference");
+
 /** « Retirer la case TVA » / « Remettre la case TVA ». */
 export const basculerLaTva = (f: FormeEnCases): FormeEnCases => ({ ...f, tva: { ...f.tva, retiree: !f.tva.retiree } });
 
@@ -585,9 +747,9 @@ function sansLesDonnees(p: PartieReglee, interdites: readonly string[]): PartieR
 }
 
 /** Une donnée que la page doit montrer, posée devant `avant` s'il est là, sinon à droite. */
-function avecLaDonnee(p: PartieReglee, partie: Partie, donnee: string, avant: string, permise: number): PartieReglee {
+function avecLaDonnee(p: PartieReglee, partie: Partie, donnee: string, avant: string, permise: number, document: DocumentHabille): PartieReglee {
   if (p.colonnes.some((c) => c.donnee === donnee)) return p;
-  const ajoutee = avecUneColonne(p, { titre: titreDeLAppli(partie, donnee)!, donnee }, partie, permise);
+  const ajoutee = avecUneColonne(p, { titre: titreDeLAppli(partie, donnee, document)!, donnee }, partie, permise);
   if (!ajoutee) return p;
   const neuve = ajoutee.colonnes[ajoutee.colonnes.length - 1];
   const autres = ajoutee.colonnes.slice(0, -1);
@@ -608,7 +770,7 @@ function avecLaDonnee(p: PartieReglee, partie: Partie, donnee: string, avant: st
  *   15 septembre 2026) ; sans remise, sa colonne lue reste, vide (sa décision
  *   du 27 décembre : les colonnes lues sont gardées comme lues) ;
  * - sa main d'œuvre nommée se lit aux totaux de même ;
- * - ce qu'un devis doit porter et qui manquerait s'ajoute.
+ * - ce qu'un devis ou une facture doit porter et qui manquerait s'ajoute.
  *
  * Les places : les cases et la case TVA à gauche, les totaux à droite, les
  * lignes d'un bord à l'autre.
@@ -620,13 +782,13 @@ export function tableauImprime(f: FormeEnCases, s: Situation): TableauImprime {
   const { lignes: lignesInterdites, totaux: totauxInterdits } = donneesInterdites(s);
   const toute = placeDeLaPartie(f, "lignes");
   let lignes = sansLesDonnees(f.lignes, lignesInterdites);
-  if (s.remise) lignes = avecLaDonnee(lignes, "lignes", "remise", "montant", toute);
+  if (s.remise) lignes = avecLaDonnee(lignes, "lignes", "remise", "montant", toute, s.document);
   lignes = avecLesObligatoires(lignes, "lignes", s, toute);
 
   const bande = placeDeLaPartie(f, "totaux");
   let totaux = sansLesDonnees(f.totaux, totauxInterdits);
-  if (s.remise) totaux = avecLaDonnee(totaux, "totaux", "remise", "ht", bande);
-  if (s.mainDoeuvre) totaux = avecLaDonnee(totaux, "totaux", "mo", "tva", bande);
+  if (s.remise) totaux = avecLaDonnee(totaux, "totaux", "remise", "ht", bande, s.document);
+  if (s.mainDoeuvre) totaux = avecLaDonnee(totaux, "totaux", "mo", "tva", bande, s.document);
   totaux = avecLesObligatoires(totaux, "totaux", s, bande);
   if (s.sansTva) {
     totaux = {

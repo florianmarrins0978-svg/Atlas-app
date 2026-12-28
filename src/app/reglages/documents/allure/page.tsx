@@ -6,7 +6,6 @@ import { getEntreprise } from "@/server/repositories/entreprises";
 import { sesAllures } from "@/server/repositories/allures-documents";
 import RubriqueReservee from "../../RubriqueReservee";
 import AllureClient from "./AllureClient";
-import { situationOrdinaire } from "@/lib/tableau-en-cases";
 import { garderLaPage } from "@/server/garde-page";
 
 export const dynamic = "force-dynamic";
@@ -41,8 +40,8 @@ export default async function AllurePage({ searchParams }: { searchParams: Promi
         // format qu'il a choisi.
         formatNumero={entreprise?.formatNumero ?? null}
         // Son régime de TVA : le tableau de l'appli et l'aperçu en cases ne
-        // montrent que ce que ses devis imprimeront.
-        situation={situationOrdinaire(entreprise?.regimeTva)}
+        // montrent que ce que ses pièces imprimeront.
+        regimeTva={entreprise?.regimeTva}
       />
     </div>
   );

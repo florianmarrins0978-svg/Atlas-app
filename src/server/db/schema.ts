@@ -1648,9 +1648,10 @@ export const lignesPrix = pgTable(
      */
     achatRetenu: text("achat_retenu"),
     /**
-     * La référence de l'article (migration 0260), recopiée du prix fournisseur
-     * qui a chiffré la ligne : elle vit et tombe avec `achatRetenu`. Le devis
-     * en cases l'imprime dans sa colonne « Réf. ».
+     * La référence de l'article (migration 0260) : recopiée du prix fournisseur
+     * qui a chiffré la ligne, elle tombe avec `achatRetenu` ; tapée dans sa
+     * case « Réf. », sans fournisseur, elle reste (`referenceSansLeFournisseur`).
+     * Le devis en cases l'imprime dans sa colonne « Réf. ».
      */
     reference: text("reference"),
     /**
@@ -3018,6 +3019,12 @@ export const factures = pgTable(
      * d'aujourd'hui, que toute facture émise avant ce lot portait.
      */
     docPlaces: jsonb("doc_places"),
+    /**
+     * Sa forme le jour de l'émission (migration 0273) : `null`, la forme Cause,
+     * que toute facture émise avant ce lot portait ; sinon son tableau en
+     * cases, relu par `lireForme(…, "facture")`.
+     */
+    docForme: jsonb("doc_forme"),
 
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     createdBy: uuid("created_by").references(() => users.id),
@@ -3477,6 +3484,8 @@ export const lignesFacture = pgTable(
      */
     lignesDuForfait: jsonb("lignes_du_forfait"),
     unite: text("unite"),
+    /** La référence de l'article (migration 0273), descendue du devis ou tapée dans sa case. */
+    reference: text("reference"),
     ordre: integer("ordre").notNull().default(0),
     /**
      * D'où vient cette ligne — du devis accepté, ou du travail ajouté après

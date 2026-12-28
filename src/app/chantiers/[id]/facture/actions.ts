@@ -479,6 +479,7 @@ export async function majLigneDeFactureAction(
     quantite?: string;
     prixUnitaire?: string;
     unite?: string | null;
+    reference?: string | null;
     tauxTva?: string | null;
     miseEnForme?: unknown;
   }

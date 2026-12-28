@@ -570,13 +570,13 @@ export async function reprendreAllureLue(
   // phrase : la poser aussi sur la page l'imprimerait deux fois.
   const entreprise = posees.length || lue.tableau ? await getEntreprise(ctx) : null;
   const sonBasDePage = posees.length ? entreprise?.textePiedDocuments : null;
-  // **Son tableau devient la forme de son devis, en brouillon** : « Garder la
-  // forme Cause » la retire, « Valider » l'imprime. La facture en cases n'est
-  // pas dessinée : sa photo ne touche pas à la forme, et la réserve le dit.
-  // Lue sous son régime de TVA : en franchise, aucune colonne de TVA ne s'y ajoute.
-  const situation = situationOrdinaire(entreprise?.regimeTva);
-  const tableauDuDevis = document === "devis" ? lue.tableau : null;
-  const forme = tableauDuDevis ? formeLue(tableauDuDevis, situation) : null;
+  // **Son tableau devient la forme de CE document, en brouillon** : « Garder
+  // la forme Cause » la retire, « Valider » l'imprime. La photo d'une facture
+  // donne à la facture son tableau à elle (sa B du 28 décembre 2026), rangé à
+  // ses cases et à ses totaux. Lue sous son régime de TVA : en franchise,
+  // aucune colonne de TVA ne s'y ajoute.
+  const situation = situationOrdinaire(entreprise?.regimeTva, document);
+  const forme = lue.tableau ? formeLue(lue.tableau, situation) : null;
   let phrasesPosees = 0;
   let phrasesDeTrop: PlaceDuTexte[] = [];
   let fondEteint = false;
@@ -612,13 +612,13 @@ export async function reprendreAllureLue(
   if (phrasesPosees > 0) repris.push(phrasesPosees > 1 ? "vos phrases" : "votre phrase");
   if (fondEteint) repris.push("la page sans fond");
   // Chaque partie de son tableau se nomme une fois : sur son cadre, ou ici.
-  const tableauDit = forme && tableauDuDevis ? partiesDites(tableauDuDevis, lue.cadresDuTableau, page !== null) : null;
+  const tableauDit = forme && lue.tableau ? partiesDites(lue.tableau, lue.cadresDuTableau, page !== null) : null;
   if (tableauDit) repris.push(tableauDit.repris);
 
   // Ce que la lecture a trouvé et que son papier garde, encadré sur la page
   // que son téléphone montre, comme l'étape « Lu » de sa planche : son logo,
   // ses phrases (pas celles que la page pleine refuse), et les parties du
-  // tableau que son devis prend (la photo d'une facture n'en prend pas).
+  // tableau que son document prend.
   const cadres = page
     ? cadresLus(
         [
@@ -637,7 +637,6 @@ export async function reprendreAllureLue(
     ...(phrasesDeTrop.length > 0 ? [reserveDesPhrases("pagePleine", phrasesDeTrop.length)] : []),
     ...(posees.some((p) => p.deplacee) ? [deplacees(posees.filter((p) => p.deplacee).length)] : []),
     ...(document === "devis" ? lue.reservesDesMentions : []),
-    ...(document === "facture" && lue.tableau ? ["le tableau ne se reprend que sur le devis"] : []),
   ];
   // Une phrase, qui commence comme une phrase (la planche du 16 décembre) :
   // l'écran la met à la suite d'une autre.

@@ -134,6 +134,8 @@ export async function majLigneAction(
     tauxTva?: string | null;
     /** La mise en forme de la description, relue par le dépôt (migration 0220). */
     miseEnForme?: unknown;
+    /** La référence tapée dans la case « Réf. », relue par le dépôt (`referenceAdmise`). */
+    reference?: string | null;
   }
 ) {
   const ctx = await getCurrentCtx();
@@ -216,7 +218,14 @@ export async function choisirUnPrixDAchatAction(
 ): Promise<
   | {
       ok: true;
-      ligne: { prixUnitaire: string; unite: string | null; montant: string; aChiffrer: boolean | null; achatRetenu: string | null };
+      ligne: {
+        prixUnitaire: string;
+        unite: string | null;
+        montant: string;
+        aChiffrer: boolean | null;
+        achatRetenu: string | null;
+        reference: string | null;
+      };
     }
   | { ok: false; raison: string }
 > {
@@ -245,6 +254,7 @@ export async function choisirUnPrixDAchatAction(
       montant: ligne.montant,
       aChiffrer: ligne.aChiffrer,
       achatRetenu: ligne.achatRetenu,
+      reference: ligne.reference,
     },
   };
 }

@@ -8,7 +8,7 @@ import RailDeChoix from "@/components/atlas/RailDeChoix";
 import { peindreLaPremierePage } from "@/components/atlas/premiere-page";
 import { colors, font, surPlein, voile } from "@/lib/design-tokens";
 import { ALIGNEMENT_CSS, HAUTEUR_PAGE, LARGEUR_PAGE } from "@/lib/places-du-papier";
-import { adresseDe, motDeValider, type AlluresMontrees } from "@/lib/reglages-du-papier";
+import { adresseDe, motDeValider, type AlluresMontrees, type DocumentHabille } from "@/lib/reglages-du-papier";
 import {
   ajouterUneColonne,
   alignementDeLaDonnee,
@@ -20,7 +20,6 @@ import {
   DONNEES,
   exempleDeLaColonne,
   fermerLIntitule,
-  formeDeLAppli,
   montrerLaDonnee,
   partieSousLeDoigt,
   reecrire,
@@ -58,18 +57,20 @@ type PartieSurLaPage = NonNullable<TraceDocument["parties"]>[number];
 const MOT_DE_LA_PARTIE: Record<Partie, "case" | "colonne"> = { cases: "case", lignes: "colonne", tva: "colonne", totaux: "case" };
 type Page = { toile: HTMLCanvasElement; parties: PartieSurLaPage[] } | { refus: string };
 
-async function chargerLaPage(): Promise<Page> {
-  const reponse = await fetch("/api/reglages/tableau-du-devis", {
+/** Sans pièce, pas de page : un exemple serait un client inventé. */
+const SANS_PIECE: Record<DocumentHabille, string> = {
+  devis: "Faites d'abord un devis : le tableau se règle sur le vôtre.",
+  facture: "Faites d'abord une facture : le tableau se règle sur la vôtre.",
+};
+
+async function chargerLaPage(document: DocumentHabille): Promise<Page> {
+  const reponse = await fetch(`/api/reglages/tableau-du-papier?document=${document}`, {
     credentials: "same-origin",
     cache: "no-store",
   });
   if (!reponse.ok) return { refus: `La page ne s'ouvre pas (réponse ${reponse.status}).` };
   const lu = (await reponse.json()) as { aucun: true } | { pdf: string; parties: PartieSurLaPage[] };
-  // Sans devis, pas de page : un exemple serait un client inventé.
-  if ("aucun" in lu)
-    return {
-      refus: "Faites d'abord un devis : le tableau se règle sur le vôtre.",
-    };
+  if ("aucun" in lu) return { refus: SANS_PIECE[document] };
   const peinte = await peindreLaPremierePage(
     Uint8Array.from(atob(lu.pdf), (c) => c.charCodeAt(0)),
     () => DEFINITION,
@@ -84,24 +85,28 @@ async function chargerLaPage(): Promise<Page> {
 type Tirage = { sorte: "trait"; i: number; x: number; depart: FormeEnCases } | { sorte: "hauteur"; y: number; depart: FormeEnCases };
 
 export default function TableauClient({
-  formeInitiale,
-  formeQuittee,
+  depart,
+  enCause,
+  dejaQuitte,
   aValiderInitial,
   situation,
 }: {
-  /** `null` : la forme Cause ; l'écran garde alors sous la main le tableau quitté, ou celui de l'appli. */
-  formeInitiale: FormeEnCases | null;
+  /** Le tableau sous la main (`tableauDeDepart`) : le sien, celui du devis pour la facture, ou celui de l'appli. */
+  depart: FormeEnCases;
+  /** La pièce garde la forme Cause, ou suit le devis : le tableau attend « Un tableau en cases ». */
+  enCause: boolean;
   /** Son tableau, s'il est revenu à la forme Cause depuis « Valider » (`formeQuittee`). */
-  formeQuittee: FormeEnCases | null;
+  dejaQuitte: boolean;
   aValiderInitial: AlluresMontrees["aValider"];
-  /** Un devis ordinaire sous son régime de TVA : ce que ses gestes permettent. */
+  /** Une pièce ordinaire sous son régime de TVA, devis ou facture : ce que ses gestes permettent. */
   situation: Situation;
 }) {
-  const [forme, setForme] = useState<FormeEnCases>(formeInitiale ?? formeQuittee ?? formeDeLAppli(situation));
+  const { document } = situation;
+  const [forme, setForme] = useState<FormeEnCases>(depart);
   // La forme Cause en brouillon : « Remettre le tableau » lui rend le sien tel
   // qu'il l'avait réglé, rangé jusqu'à « Valider » (`formeQuittee`).
-  const [cause, setCause] = useState(formeInitiale === null);
-  const [quitte, setQuitte] = useState(formeQuittee !== null);
+  const [cause, setCause] = useState(enCause);
+  const [quitte, setQuitte] = useState(dejaQuitte);
   const [aValider, setAValider] = useState(aValiderInitial);
   // Validé sur cet écran : ses prochains devis prennent cette forme (sa planche le dit).
   const [valide, setValide] = useState(false);
@@ -123,13 +128,13 @@ export default function TableauClient({
   // La page se repeint après chaque geste rangé : c'est elle que son client recevra.
   useEffect(() => {
     let abandonne = false;
-    chargerLaPage()
+    chargerLaPage(document)
       .then((p) => !abandonne && setPage(p))
       .catch(() => !abandonne && setPage({ refus: "La page ne s'ouvre pas. Rechargez l'écran." }));
     return () => {
       abandonne = true;
     };
-  }, [version]);
+  }, [version, document]);
 
   useEffect(() => {
     const el = cadre.current;
@@ -150,7 +155,7 @@ export default function TableauClient({
     // celui-ci, pas celui d'avant « Remettre ».
     setOuverte((o) => (o ? { ...o, titreAvant: f[partie].colonnes[o.i].titre } : o));
     demarrer(async () => {
-      const r = await reglerLaFormeAction(f);
+      const r = await reglerLaFormeAction(f, document);
       if (!r.ok) {
         setRefus(r.raison);
         return;
@@ -188,7 +193,7 @@ export default function TableauClient({
     setRefus(null);
     setValide(false);
     demarrer(async () => {
-      const r = await reglerLaFormeAction(null);
+      const r = await reglerLaFormeAction(null, document);
       if (!r.ok) {
         setRefus(r.raison);
         return;
@@ -260,7 +265,7 @@ export default function TableauClient({
   }
 
   const colonne = ouverte ? p.colonnes[ouverte.i] : null;
-  const titreDeLAppliDeLaColonne = colonne ? titreDeLAppli(partie, colonne.donnee) : null;
+  const titreDeLAppliDeLaColonne = colonne ? titreDeLAppli(partie, colonne.donnee, document) : null;
   const surLaPage = page && "toile" in page ? page.parties.find((x) => x.partie === partie) : undefined;
   const puce = (choisie: boolean) => ({
     border: `1px solid ${choisie ? colors.plein : voile(colors.ink, 0.12)}`,
@@ -286,7 +291,7 @@ export default function TableauClient({
           </p>
         ) : (
           <>
-            <canvas ref={montrerLaToile} role="img" aria-label="Votre devis" className="block h-full w-full" />
+            <canvas ref={montrerLaToile} role="img" aria-label={document === "facture" ? "Votre facture" : "Votre devis"} className="block h-full w-full" />
             {surLaPage ? (
               <div
                 data-atlas="tableau-partie-entouree"
@@ -306,7 +311,7 @@ export default function TableauClient({
 
       {valide && !cause ? (
         <p data-atlas="tableau-valide" className="mt-3 text-center text-[14.5px]" style={{ color: colors.inkSoft }}>
-          Tous vos prochains devis auront cette forme.
+          {document === "facture" ? "Toutes vos prochaines factures auront cette forme." : "Tous vos prochains devis auront cette forme."}
         </p>
       ) : null}
 
@@ -480,7 +485,7 @@ export default function TableauClient({
                 data-atlas="tableau-ajouter"
                 className="text-[15px] font-semibold"
                 style={{ color: colors.or }}
-                onClick={() => suivre(ajouterUneColonne(forme, partie))}
+                onClick={() => suivre(ajouterUneColonne(forme, partie, document))}
               >
                 Ajouter une {MOT_DE_LA_PARTIE[partie]}
               </button>
@@ -503,7 +508,7 @@ export default function TableauClient({
       <div className="mt-8 flex flex-col gap-3">
         <Link
           // Sa flèche le ramène ici : « Toujours un retour » (sa règle du 24 décembre 2026).
-          href={`${adresseDe("/reglages/documents/allure/placer", "devis")}?depuis=tableau`}
+          href={`${adresseDe("/reglages/documents/allure/placer", document)}?depuis=tableau`}
           data-atlas="tableau-placer"
           className="flex h-[52px] items-center justify-center rounded-full text-[16px] font-semibold"
           style={{ border: `1.5px solid ${colors.or}`, color: colors.or }}
@@ -559,7 +564,7 @@ export default function TableauClient({
                 data-atlas="tableau-feuille-remettre"
                 className="mt-3 text-[15px] font-semibold"
                 style={{ color: colors.or }}
-                onClick={() => ranger(remettreLeTitre(forme, partie, ouverte.i))}
+                onClick={() => ranger(remettreLeTitre(forme, partie, ouverte.i, document))}
               >
                 Remettre « {titreDeLAppliDeLaColonne} »
               </button>
@@ -569,7 +574,7 @@ export default function TableauClient({
             </p>
             <div className="mt-2 flex flex-wrap gap-2">
               {[
-                ...DONNEES[partie].map((d) => ({
+                ...DONNEES[document][partie].map((d) => ({
                   cle: d.cle as string | null,
                   nom: d.nom,
                 })),

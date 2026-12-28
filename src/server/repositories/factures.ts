@@ -1,10 +1,13 @@
 import { and, asc, desc, eq, gt, inArray, isNotNull, isNull, or, sql } from "drizzle-orm";
 import Decimal from "decimal.js";
 import { withEntreprise } from "../db/with-entreprise";
-import { allureDesDocuments, attestationLue, formatNumeroDe, reconfirmerLeSiret } from "./entreprises";
+import { allureDesDocuments, attestationLue, formatNumeroDe, habillageDesReglages, reconfirmerLeSiret } from "./entreprises";
+import { reglagesARegler } from "./allures-documents";
+import type { TraceDocument } from "../pdf/document-commun";
 import { ecrireNumero, numeroDuDevisSurLePapier, repartChaqueAnnee } from "@/lib/numero-documents";
 import { lignesDuDocument } from "@/lib/preparation-devis";
 import { formeDuLibelle } from "@/lib/mise-en-forme";
+import { lireForme } from "@/lib/tableau-en-cases";
 import type { DbOrTx } from "../db/client";
 import {
   chantiers,
@@ -76,6 +79,7 @@ import {
   porteUnAutreIban,
 } from "../../lib/modalites-paiement";
 import { uniteAdmise } from "../../lib/unite-de-ligne";
+import { referenceAdmise } from "../../lib/prix-achat";
 import { arretDeLaFacture, compterLaFranchise, type ArretDuPlafond } from "../../lib/franchise-plafond";
 import { chiffresDeLAnnee } from "./franchise-plafond";
 import { dateDesTravauxProposee } from "../../lib/creneaux-chantier";
@@ -496,6 +500,8 @@ function lignesDuDevis(lignes: (typeof lignesDevis.$inferSelect)[]): LigneDeLaFa
     tauxTva: l.tauxTva,
     // « 3 ml », pas « 3 » : l'unité suivait le devis et s'arrêtait ici (0092).
     unite: l.unite,
+    // Sa référence aussi : la facture en cases l'imprime dans sa colonne « Réf. » (0273).
+    reference: l.reference,
     ordre: l.ordre,
   }));
 }
@@ -1380,6 +1386,8 @@ export async function majLigneDeFacture(
     prixUnitaire?: string;
     /** « ml », « m³ »… — vide : aucune. Même colonne que le devis (0092). */
     unite?: string | null;
+    /** La référence de l'article (migration 0273), relue comme sur le devis : vide, aucune. */
+    reference?: string | null;
     tauxTva?: string | null;
     /** La forme de la description, posée au bandeau comme sur le devis (migration 0220). */
     miseEnForme?: unknown;
@@ -1439,6 +1447,7 @@ export async function majLigneDeFacture(
         prixUnitaire: prixUnitaire.valeur,
         montant,
         ...(champs.unite !== undefined ? { unite: uniteAdmise(champs.unite) } : {}),
+        ...(champs.reference !== undefined ? { reference: referenceAdmise(champs.reference) } : {}),
         // **La forme se relit ici, jamais telle qu'elle arrive** : l'action
         // s'appelle avec l'objet qu'on veut. Seuls les morceaux de la liste
         // fermée passent, et seulement si leur texte redonne le libellé
@@ -1548,6 +1557,7 @@ export async function lierEnForfaitSurLaFacture(
       prixUnitaire: l.prixUnitaire,
       unite: l.unite,
       tauxTva: l.tauxTva,
+      reference: l.reference,
       lignesDuForfait: lireLesLignesDeFactureDuForfait(l.lignesDuForfait),
     }));
     const forfait = regle.forfait;
@@ -1608,6 +1618,7 @@ export async function delierLeForfaitDeLaFacture(
           prixUnitaire: g.prixUnitaire,
           montant: montantDeLaLigne(g.quantite, g.prixUnitaire),
           unite: g.unite,
+          reference: g.reference,
           tauxTva: garde.sansTva ? TAUX_SANS_TVA : g.tauxTva,
           ordre: forfait.ordre + rang,
           supplement: forfait.supplement,
@@ -2305,7 +2316,7 @@ export type FactureAImprimer = Pick<
 
 export type LigneAImprimer = Pick<
   typeof lignesFacture.$inferSelect,
-  "libelle" | "quantite" | "prixUnitaire" | "montant" | "tauxTva" | "unite" | "supplement" | "ordre"
+  "libelle" | "quantite" | "prixUnitaire" | "montant" | "tauxTva" | "unite" | "reference" | "supplement" | "ordre"
 > & {
   /** La forme de la description (migration 0220) ; absente, elle s'écrit en texte simple. */
   miseEnForme?: unknown;
@@ -2394,6 +2405,8 @@ export function donneesFacture(
         // ventilerait tout sur le taux du document (migration 0073).
         tauxTva: l.tauxTva,
         unite: l.unite,
+        // Sa référence, que la facture en cases imprime dans sa colonne (migration 0273).
+        reference: l.reference,
         // **Et son bloc avec lui (migration 0082).** Sans cette ligne, le titre
         // « TRAVAUX SUPPLÉMENTAIRES » du PDF ne s'affichait JAMAIS : les lignes
         // arrivaient sans la colonne, et tout retombait dans le bloc du devis.
@@ -2451,20 +2464,45 @@ async function cetteFactureAImprimer(tx: DbOrTx, entrepriseId: string, f: typeof
 }
 
 /**
- * La page de « Placer mon logo », pour la facture : la règle du devis
- * (`papierPourPlacerLeLogo`). Sa dernière facture envoyée, sinon son dernier
- * brouillon ; sans aucune, `null` : jamais une facture d'exemple.
+ * La facture sur laquelle il règle son papier, la règle du devis
+ * (`sonDevisDeReglage`) : sa dernière envoyée, sinon son dernier brouillon ;
+ * sans aucune, `null` : jamais une facture d'exemple.
  */
+async function saFactureDeReglage(tx: DbOrTx) {
+  const [f] = await tx
+    .select()
+    .from(factures)
+    .orderBy(desc(sql`${factures.statut} <> 'brouillon'`), sql`${factures.emiseLe} desc nulls last`, desc(factures.createdAt))
+    .limit(1);
+  return f ?? null;
+}
+
+/** La page de « Placer mon logo », pour la facture (`papierPourPlacerLeLogo`). */
 export async function papierDeLaFacturePourPlacerLeLogo(ctx: Ctx): Promise<PapierAPlacer | null> {
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
-    const [f] = await tx
-      .select()
-      .from(factures)
-      .orderBy(desc(sql`${factures.statut} <> 'brouillon'`), sql`${factures.emiseLe} desc nulls last`, desc(factures.createdAt))
-      .limit(1);
+    const f = await saFactureDeReglage(tx);
     if (!f) return null;
     const { donnees, habillage } = await cetteFactureAImprimer(tx, ctx.entrepriseId, f);
     return composerLePapierAPlacer(tx, ctx.entrepriseId, "facture", habillage, (h) => composerFacturePdf(donnees, h));
+  });
+}
+
+/**
+ * La page de « Votre tableau », pour la facture (sa B du 28 décembre 2026) :
+ * la règle du devis (`papierDuTableau`), sur sa facture de réglage.
+ */
+export async function papierDuTableauDeLaFacture(
+  ctx: Ctx
+): Promise<{ pdf: Uint8Array; parties: NonNullable<TraceDocument["parties"]> } | null> {
+  return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
+    const f = await saFactureDeReglage(tx);
+    if (!f) return null;
+    const { donnees, habillage } = await cetteFactureAImprimer(tx, ctx.entrepriseId, f);
+    const { pdf, trace } = await composerFacturePdf(donnees, {
+      ...habillage,
+      ...(await habillageDesReglages(await reglagesARegler(tx, ctx.entrepriseId, "facture"))),
+    });
+    return { pdf, parties: (trace.parties ?? []).filter((p) => p.page === 1) };
   });
 }
 
@@ -2486,7 +2524,8 @@ export async function papierDeLaFacturePourPlacerLeLogo(ctx: Ctx): Promise<Papie
  * gardé ; elle prend l'allure du jour, faute de mieux. Le logo, lui, n'a
  * jamais été figé ; **sa place, si** (migration 0222) : celle du jour de
  * l'émission, `null` voulant dire la place d'avant, que toute facture plus
- * ancienne portait.
+ * ancienne portait. **Sa forme de même** (migration 0273) : en cases ou
+ * Cause, celle de l'émission.
  */
 export async function pdfExemplaireAcquitte(
   tx: DbOrTx,
@@ -2501,6 +2540,7 @@ export async function pdfExemplaireAcquitte(
     ...habillage,
     allure: allure ?? habillage.allure,
     places: lirePlaces(f.docPlaces),
+    forme: lireForme(f.docForme, "facture"),
   });
 }
 
@@ -2812,6 +2852,9 @@ async function emettreDansLaBase(
         // 0222). `null` : comme aujourd'hui, et c'est aussi ce que toute
         // facture émise avant ce lot portait. Rien à écrire en clair ici.
         docPlaces: habillage2.places,
+        // **Sa forme aussi** (migration 0273) : `null`, la forme Cause, que
+        // toute facture émise avant portait.
+        docForme: habillage2.forme,
         totalHt: totalHt.toFixed(2),
         totalTva: totalTva.toFixed(2),
         totalTtc: totalTtc.toFixed(2),

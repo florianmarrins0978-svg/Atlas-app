@@ -80,6 +80,12 @@ export type LigneAReprendre = {
    */
   partMainDoeuvre: string | null;
   joursMainDoeuvre: string | null;
+  /**
+   * La référence de l'article (migration 0260), quand elle reste sans le
+   * fournisseur (`referenceSansLeFournisseur`) : elle traverse, comme la main
+   * d'œuvre. Absente : aucune.
+   */
+  reference?: string | null;
 };
 
 /** Un tarif de sa grille, tel qu'il est AUJOURD'HUI. */

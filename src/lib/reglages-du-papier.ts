@@ -15,7 +15,14 @@ import {
   sansLesSupprimes,
   type TailleImage,
 } from "./places-du-papier";
-import { lireForme, type FormeEnCases } from "./tableau-en-cases";
+import {
+  avecCeQuIlDoitPorter,
+  formeDeLAppli,
+  formeDeLaFacture,
+  lireForme,
+  type FormeEnCases,
+  type Situation,
+} from "./tableau-en-cases";
 
 /**
  * CE QUE LE DEVIS PORTE, ET CE QUE LA FACTURE PORTE, chacun entier : couleurs,
@@ -46,10 +53,17 @@ export type ReglagesDuPapier = {
   fond: ImageRangee | null;
   /**
    * La forme de la page (migration 0260) : `null`, la forme Cause ; sinon le
-   * tableau en cases (`tableau-en-cases.ts`). Seul le devis en a une : la
-   * facture en cases n'est pas dessinée.
+   * tableau en cases (`tableau-en-cases.ts`), relu pour CE document : la
+   * facture a ses cases et ses totaux.
    */
   forme: FormeEnCases | null;
+  /**
+   * La facture « comme le devis » (sa A du 28 décembre 2026, « Pour la facture
+   * faut mettre à la fois la A et la B ») : elle imprime le tableau du devis,
+   * un seul à régler (`formeImprimee`), et `forme` reste nulle. Faux : sa forme
+   * à elle (la B), ou la forme Cause. Toujours faux sur le devis.
+   */
+  formeDuDevis: boolean;
   /**
    * Son tableau, quand il est revenu à la forme Cause (« Garder la forme
    * Cause ») : « Un tableau en cases » le lui rend tel qu'il l'avait réglé,
@@ -66,6 +80,7 @@ export type ReglagesMontres = {
   places: PlacesDuPapier | null;
   fond: string | null;
   forme: FormeEnCases | null;
+  formeDuDevis: boolean;
   formeQuittee: FormeEnCases | null;
 };
 
@@ -90,8 +105,8 @@ export function allureAEcrire(saisie: Partial<Allure> | null): Allure | null {
   return estLAllureParDefaut(a) ? null : a;
 }
 
-/** Les réglages relus de la base : rien n'est cru sur parole. */
-export function lireReglages(brut: unknown): ReglagesDuPapier {
+/** Les réglages d'un document relus de la base : rien n'est cru sur parole. */
+export function lireReglages(brut: unknown, document: DocumentHabille): ReglagesDuPapier {
   const r = objet(brut);
   const logos = (Array.isArray(r.logos) ? r.logos : []).flatMap((l): LogoRange[] => {
     const image = lireImage(l);
@@ -103,8 +118,9 @@ export function lireReglages(brut: unknown): ReglagesDuPapier {
     logos: logos.slice(0, LOGOS_AU_PLUS),
     places: lirePlaces(r.places),
     fond: lireImage(r.fond),
-    forme: lireForme(r.forme),
-    formeQuittee: lireForme(r.formeQuittee),
+    forme: lireForme(r.forme, document),
+    formeDuDevis: document === "facture" && r.formeDuDevis === true,
+    formeQuittee: lireForme(r.formeQuittee, document),
   };
 }
 
@@ -128,9 +144,15 @@ export const clesDesEtats = (e: EtatsDuPapier): string[] =>
 /** Ce qu'il voit et règle : son brouillon, sinon ce que ses documents portent. */
 export const reglagesCourants = (e: EtatsDuPapier, d: DocumentHabille): ReglagesDuPapier => e.brouillon[d] ?? e.valide[d];
 
+/** Les deux documents tels qu'il les règle, brouillons compris. */
+export const lesDeuxCourants = (e: EtatsDuPapier): Record<DocumentHabille, ReglagesDuPapier> => ({
+  devis: reglagesCourants(e, "devis"),
+  facture: reglagesCourants(e, "facture"),
+});
+
 /** Un brouillon redevenu pareil à ce qui s'imprime n'est plus un brouillon : rien à valider. */
 export function avecLeBrouillon(e: EtatsDuPapier, d: DocumentHabille, r: ReglagesDuPapier): EtatsDuPapier {
-  const propre = lireReglages(r);
+  const propre = lireReglages(r, d);
   const brouillon = { ...e.brouillon };
   if (reglagesPareils(propre, e.valide[d])) delete brouillon[d];
   else brouillon[d] = propre;
@@ -143,25 +165,80 @@ export function avecLeBrouillon(e: EtatsDuPapier, d: DocumentHabille, r: Reglage
  * (`aImprimer`) ; une forme posée, au doigt ou par une photo, l'oublie :
  * c'est elle qu'il a désormais sous la main.
  */
-export const avecLaForme = (r: ReglagesDuPapier, forme: FormeEnCases | null): ReglagesDuPapier => ({
+export const avecLaForme = <R extends ReglagesDuPapier>(r: R, forme: FormeEnCases | null): R => ({
   ...r,
   forme,
+  formeDuDevis: false,
   formeQuittee: forme === null ? (r.forme ?? r.formeQuittee) : null,
 });
 
 /**
- * Ce que « La même chose pour la facture » prend au devis : tout, sauf sa
- * forme. La facture en cases n'est pas dessinée : elle garde la sienne (la
- * forme Cause).
+ * « Comme le devis » : la facture imprime le tableau du devis. Le sien, s'il
+ * en avait un, reste sous la main jusqu'à « Valider », comme quand il revient
+ * à la forme Cause.
  */
-const repriseParLaFacture = <R extends ReglagesDuPapier | ReglagesMontres>(devis: R, facture: R): R => ({
-  ...devis,
-  forme: facture.forme,
-  formeQuittee: facture.formeQuittee,
+export const avecLaFormeDuDevis = <R extends Pick<ReglagesDuPapier, "forme" | "formeDuDevis" | "formeQuittee">>(r: R): R => ({
+  ...r,
+  forme: null,
+  formeDuDevis: true,
+  formeQuittee: r.forme ?? r.formeQuittee,
 });
 
-export const commeLeDevis = (e: EtatsDuPapier): EtatsDuPapier =>
-  avecLeBrouillon(e, "facture", repriseParLaFacture(reglagesCourants(e, "devis"), reglagesCourants(e, "facture")));
+/**
+ * La forme que ce document imprime : la facture « comme le devis » porte celle
+ * du devis, à ses cases (`formeDeLaFacture`). Une seule réponse pour l'aperçu,
+ * « Placer mon logo » et la facture qui part.
+ */
+export const formeImprimee = (
+  reglages: Readonly<Record<DocumentHabille, Pick<ReglagesDuPapier, "forme" | "formeDuDevis">>>,
+  d: DocumentHabille
+): FormeEnCases | null => (d === "facture" && reglages.facture.formeDuDevis ? formeDeLaFacture(reglages.devis.forme) : reglages[d].forme);
+
+/**
+ * Le tableau que « Un tableau en cases » ouvre : le sien, posé ou quitté ;
+ * sinon, sur la facture, celui de son devis à ses cases (sa A, d'où part la
+ * B) ; sinon celui de l'appli, tout prêt. Il porte ce que la pièce doit porter.
+ */
+export function tableauDeDepart(
+  reglages: Readonly<Record<DocumentHabille, Pick<ReglagesDuPapier, "forme" | "formeQuittee">>>,
+  s: Situation
+): FormeEnCases {
+  const { forme, formeQuittee } = reglages[s.document];
+  const duDevis = s.document === "facture" ? formeDeLaFacture(reglages.devis.forme) : null;
+  return forme ?? formeQuittee ?? (duDevis ? avecCeQuIlDoitPorter(duDevis, s) : formeDeLAppli(s));
+}
+
+/**
+ * Un document tel qu'il partira : ses réglages, et la forme qu'il imprime
+ * (`formeImprimee`). Ce que « Placer mon logo » et le PDF lisent ; ce qu'il
+ * règle, lui, garde son choix (`formeDuDevis`).
+ */
+export const aLImpression = (reglages: Readonly<Record<DocumentHabille, ReglagesDuPapier>>, d: DocumentHabille): ReglagesDuPapier => ({
+  ...reglages[d],
+  forme: formeImprimee(reglages, d),
+});
+
+/**
+ * Ce que « La même chose pour la facture » prend au devis : tout, son tableau
+ * compris, qu'elle suit désormais (« comme le devis »).
+ */
+const repriseParLaFacture = <R extends ReglagesDuPapier | ReglagesMontres>(devis: R, facture: R): R => {
+  const { forme, formeDuDevis, formeQuittee } = avecLaFormeDuDevis(facture);
+  return { ...devis, forme, formeDuDevis, formeQuittee };
+};
+
+/**
+ * La facture sans réglage à elle : le devis, qu'elle suit en tout, son tableau
+ * compris. La première validation la fige, son tableau mis à part : elle le
+ * suit jusqu'à ce qu'il en choisisse un autre.
+ */
+export const factureDuDevis = (devis: ReglagesDuPapier): ReglagesDuPapier =>
+  repriseParLaFacture(devis, { ...devis, forme: null, formeDuDevis: true, formeQuittee: null });
+
+export const commeLeDevis = (e: EtatsDuPapier): EtatsDuPapier => {
+  const { devis, facture } = lesDeuxCourants(e);
+  return avecLeBrouillon(e, "facture", repriseParLaFacture(devis, facture));
+};
 
 /** La facture a-t-elle déjà tout ce que « La même chose pour la facture » lui donnerait ? */
 export const factureCommeLeDevis = (devis: ReglagesMontres, facture: ReglagesMontres): boolean =>
@@ -171,10 +248,10 @@ export const documentsAValider = (e: EtatsDuPapier): DocumentHabille[] => DOCUME
 
 /** « Valider » : ce qui était réglé s'imprime, et ce qu'il a supprimé ou quitté part pour de bon (`sansLesSupprimes`). */
 const aImprimer = (r: ReglagesDuPapier): ReglagesDuPapier => ({ ...r, places: sansLesSupprimes(r.places), formeQuittee: null });
-export const valides = (e: EtatsDuPapier): EtatsDuPapier => ({
-  valide: { devis: aImprimer(reglagesCourants(e, "devis")), facture: aImprimer(reglagesCourants(e, "facture")) },
-  brouillon: {},
-});
+export const valides = (e: EtatsDuPapier): EtatsDuPapier => {
+  const { devis, facture } = lesDeuxCourants(e);
+  return { valide: { devis: aImprimer(devis), facture: aImprimer(facture) }, brouillon: {} };
+};
 
 const montrer = (r: ReglagesDuPapier): ReglagesMontres => ({
   // Rien de réglé rend le défaut : l'écran s'ouvre sur ce que ses documents portent.
@@ -183,13 +260,14 @@ const montrer = (r: ReglagesDuPapier): ReglagesMontres => ({
   places: r.places,
   fond: r.fond?.cle ?? null,
   forme: r.forme,
+  formeDuDevis: r.formeDuDevis,
   formeQuittee: r.formeQuittee,
 });
 
-export const alluresMontrees = (e: EtatsDuPapier): AlluresMontrees => ({
-  reglages: { devis: montrer(reglagesCourants(e, "devis")), facture: montrer(reglagesCourants(e, "facture")) },
-  aValider: documentsAValider(e),
-});
+export const alluresMontrees = (e: EtatsDuPapier): AlluresMontrees => {
+  const { devis, facture } = lesDeuxCourants(e);
+  return { reglages: { devis: montrer(devis), facture: montrer(facture) }, aValider: documentsAValider(e) };
+};
 
 /** Le mot du bouton : ce qu'il valide, et rien d'autre. */
 export function motDeValider(aValider: readonly DocumentHabille[]): string {

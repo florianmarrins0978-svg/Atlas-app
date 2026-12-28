@@ -134,19 +134,38 @@ export function achatRetenuEnMots(c: { societeNom: string; prixHt: string; unite
 export const REFERENCE_AU_PLUS = 80;
 
 /**
+ * Une référence telle que la ligne la garde, qu'elle vienne d'un prix
+ * fournisseur ou qu'il l'ait tapée (sa A du 28 décembre 2026) : sans ses
+ * blancs ; vide ou trop longue, aucune. La case de l'écran ne laisse pas taper
+ * plus long (`maxLength`).
+ */
+export function referenceAdmise(brut: string | null | undefined): string | null {
+  const reference = brut?.trim() ?? "";
+  return reference && reference.length <= REFERENCE_AU_PLUS ? reference : null;
+}
+
+/**
  * CE QU'UN PRIX D'ACHAT LAISSE SUR LA LIGNE QU'IL CHIFFRE : le fournisseur en
  * mots, pour lui seul (migration 0188), et la référence de l'article, que le
  * devis en cases imprime (migration 0260). Les deux viennent du même choix et
- * tombent ensemble quand le prix est retapé (`lignes-prix.ts`). Une référence
- * vide ou trop longue ne se recopie pas : la case reste vide.
+ * tombent ensemble quand le prix est retapé (`lignes-prix.ts`) ; une référence
+ * qu'il a tapée, sans fournisseur, reste. Une référence vide ou trop longue ne
+ * se recopie pas : la case reste vide.
  */
 export function ceQueLAchatLaisse(c: { societeNom: string; prixHt: string; unite: string; reference: string | null }): {
   achatRetenu: string;
   reference: string | null;
 } {
-  const reference = c.reference?.trim() ?? "";
-  return { achatRetenu: achatRetenuEnMots(c), reference: reference && reference.length <= REFERENCE_AU_PLUS ? reference : null };
+  return { achatRetenu: achatRetenuEnMots(c), reference: referenceAdmise(c.reference) };
 }
+
+/**
+ * La référence qu'une ligne garde quand le fournisseur écrit sous elle la
+ * quitte (un prix retapé, une reprise du dernier devis) : venue de lui, elle
+ * part avec lui ; tapée par lui, sans fournisseur, elle reste.
+ */
+export const referenceSansLeFournisseur = (l: { achatRetenu: string | null; reference: string | null }): string | null =>
+  l.achatRetenu === null ? l.reference : null;
 
 /** La marge qui vaut chez une société : la sienne, sinon la générale de sa rubrique. */
 export function margeQuiVaut(propre: string | null, generale: string | null): string | null {

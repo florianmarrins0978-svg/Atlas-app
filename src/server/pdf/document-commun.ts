@@ -761,7 +761,7 @@ export type LigneDocument = {
    * (`formeDuLibelle`) : sinon la description s'écrit en texte simple.
    */
   miseEnForme?: unknown;
-  /** La référence de l'article (migration 0260) : seul le devis en cases l'imprime, dans sa colonne. */
+  /** La référence de l'article (migrations 0260 et 0273) : seule la pièce en cases l'imprime, dans sa colonne. */
   reference?: string | null;
 };
 
@@ -1276,19 +1276,23 @@ export type AttestationDocument = { octets: Uint8Array; mime: string };
 export type ServicesALaPersonneDocument = { logo: LogoDocument | null; mention: string };
 
 /**
- * LE DEVIS EN CASES (sa planche validée du 27 décembre 2026,
- * `appli/soignee/reprendre-son-devis.html`) : la page que la règle imprime
- * (`tableauImprime`, sa situation comprise), et ce que montrent les cases que
- * la règle des lignes ne connaît pas. Ce module ne décide de rien : il dessine.
+ * LE DEVIS ET LA FACTURE EN CASES (sa planche validée du 27 décembre 2026,
+ * `appli/soignee/reprendre-son-devis.html`, et sa A et B du 28 pour la
+ * facture) : la page que la règle imprime (`tableauImprime`, sa situation
+ * comprise), et ce que montrent les cases que la règle des lignes ne connaît
+ * pas. Ce module ne décide de rien : il dessine.
  */
 export type PageEnCases = {
   tableau: TableauImprime;
   /** La valeur des cases du haut, par donnée (`numero`, `date`…) ; sans valeur, la case reste vide. */
   cases: Readonly<Partial<Record<string, string>>>;
-  /** La main d'œuvre nommée, en montant : absente, sa case reste vide. */
-  mainDoeuvre: string | null;
-  /** L'acompte demandé, en montant : absent, sa case reste vide. */
-  acompte: string | null;
+  /**
+   * Les totaux que les lignes ne donnent pas, en montant, par donnée : la main
+   * d'œuvre nommée (`mo`), l'acompte demandé ou les acomptes reçus
+   * (`acompte`), le net à payer de la facture (`net`). Sans valeur, la case
+   * reste vide.
+   */
+  totaux: Readonly<Partial<Record<string, string>>>;
 };
 
 // ─── Le devis en cases : une case, ses intitulés, ses valeurs ───────────────
@@ -2509,6 +2513,24 @@ async function composerUneFois(
     }
   };
   const hauteurApresTotal = apresTotal.reduce((acc, l) => acc + (l.style === "grand" ? 22 : 16 + (l.plie.length - 1) * 11), 0);
+  // Le tampon : « Acquittée le … », encadré d'or, comme un tampon posé, sous
+  // les totaux de l'une ou l'autre forme.
+  const poserLeTampon = () => {
+    if (!options.tampon) return;
+    const texte = options.tampon.toUpperCase();
+    const largeur = largeurEspacee(texte, ctx.sansGras, 7.5, 0.16) + 20;
+    ctx.page.drawRectangle({
+      x: DROITE - largeur,
+      y: y - 6,
+      width: largeur,
+      height: 18,
+      borderColor: ctx.teintes.titrePartie,
+      borderWidth: 1,
+    });
+    ctx.trace.cadres.push({ x: DROITE - largeur, y: y - 6, largeur, hauteur: 18, page: ctx.numeroPage });
+    ecrireEspace(ctx, texte, DROITE - largeur + 10, y, 0.16, { taille: 7.5, police: ctx.sansGras, couleur: ctx.teintes.titrePartie });
+    y -= 26;
+  };
   if (enCases) {
     // ─── Le devis en cases : la case TVA par taux à gauche, les totaux à
     //     droite, sur une bande (sa planche) ─────────────────────────────
@@ -2520,16 +2542,14 @@ async function composerUneFois(
           return formatMontant(data.totalHt, data.devise);
         case "remise":
           return avecRemise ? `- ${formatMontant(data.reductionMontant!, data.devise)}` : "";
-        case "mo":
-          return enCases.mainDoeuvre ? formatMontant(enCases.mainDoeuvre, data.devise) : "";
         case "tva":
           return formatMontant(data.totalTva, data.devise);
         case "ttc":
           return formatMontant(data.totalTtc, data.devise);
-        case "acompte":
-          return enCases.acompte ? formatMontant(enCases.acompte, data.devise) : "";
-        default:
-          return "";
+        default: {
+          const montant = donnee === null ? undefined : enCases.totaux[donnee];
+          return montant ? formatMontant(montant, data.devise) : "";
+        }
       }
     };
     const valeurDeLaTva = (donnee: string | null, c: (typeof parTaux)[number]): string =>
@@ -2556,7 +2576,8 @@ async function composerUneFois(
             )
           )
         : null;
-    const hauteurDesTotaux = 2 + Math.max(totaux.hauteur, tva?.hauteur ?? 0) + (apresTotal.length ? 16 + hauteurApresTotal : 22);
+    const hauteurDesTotaux =
+      2 + Math.max(totaux.hauteur, tva?.hauteur ?? 0) + (apresTotal.length ? 16 + hauteurApresTotal : 22) + (options.tampon ? 26 : 0);
     sauterSiDemande("totaux");
     espacerSiDemande("totaux", hauteurDesTotaux);
     place(hauteurDesTotaux);
@@ -2569,6 +2590,7 @@ async function composerUneFois(
     } else {
       y = bas - 22;
     }
+    poserLeTampon();
     consigner("totaux", yDebutTotaux);
   } else {
     const hauteurBloc =
@@ -2648,22 +2670,7 @@ async function composerUneFois(
       y -= 22;
     }
 
-    // Le tampon : « Acquittée le … », encadré d'or, comme un tampon posé.
-    if (options.tampon) {
-      const texte = options.tampon.toUpperCase();
-      const largeur = largeurEspacee(texte, ctx.sansGras, 7.5, 0.16) + 20;
-      ctx.page.drawRectangle({
-        x: DROITE - largeur,
-        y: y - 6,
-        width: largeur,
-        height: 18,
-        borderColor: ctx.teintes.titrePartie,
-        borderWidth: 1,
-      });
-      ctx.trace.cadres.push({ x: DROITE - largeur, y: y - 6, largeur, hauteur: 18, page: ctx.numeroPage });
-      ecrireEspace(ctx, texte, DROITE - largeur + 10, y, 0.16, { taille: 7.5, police: ctx.sansGras, couleur: ctx.teintes.titrePartie });
-      y -= 26;
-    }
+    poserLeTampon();
     const yBasTotaux = y;
 
     // ─── Les bases par taux, à gauche du bloc — BASE HT · TAUX · TVA ────────

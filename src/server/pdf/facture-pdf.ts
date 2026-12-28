@@ -1,3 +1,4 @@
+import Decimal from "decimal.js";
 import { mentionFranchise, sousFranchise } from "@/lib/franchise-tva";
 import { MENTION_AUTOLIQUIDATION } from "@/lib/autoliquidation";
 import { estUneEntreprise, estUnClientPublic } from "@/lib/civilite";
@@ -6,12 +7,14 @@ import {
   composerDocument,
   type DonneesDocument,
   type LigneDocument,
+  type PageEnCases,
   type TraceDocument,
   type AttestationDocument,
   type LogoDocument,
   type OptionsDocument,
   type ServicesALaPersonneDocument,
 } from "./document-commun";
+import { situationDeLaPiece, tableauImprime, type FormeEnCases } from "@/lib/tableau-en-cases";
 import { jourNumerique } from "../../lib/jour";
 import type { Allure } from "@/lib/allure-documents";
 import type { PlacesDuPapier } from "@/lib/places-du-papier";
@@ -46,6 +49,8 @@ import { totauxAvecReduction } from "@/lib/reduction-devis";
 // - **la main d'œuvre TTC, pour information** — ce qu'un client demande pour
 //   son crédit d'impôt.
 // - **Aucun cadre de signature.** Une facture ne se signe pas, elle se règle.
+// - **En cases** (sa A et B du 28 décembre 2026) : son tableau, ses cases du
+//   haut et ses totaux, le net à payer dans sa case.
 //
 // **La mention légale du pied reste scellée** : pénalités de retard, indemnité
 // de 40 €, absence d'escompte — la loi, pas un réglage. Elle ne se répète donc
@@ -127,17 +132,24 @@ export type OptionsFacturePdf = {
   exemple?: boolean;
   /** Pour une Factur-X (`facture-x-pdf.ts`) : polices embarquées, sans verrou. */
   archivable?: boolean;
+  /**
+   * LA FACTURE EN CASES (migration 0273) : la forme qu'elle imprime, figée à
+   * l'émission, ou `null` pour la forme Cause.
+   */
+  forme?: FormeEnCases | null;
 };
 
 /**
  * Sous le Total TTC : chaque acompte reçu en gris — « Acompte 30 % », « Acompte
- * 50 % », « Acompte » —, puis « Net à payer » dans la fonte du total.
+ * 50 % », « Acompte » —, puis « Net à payer » dans la fonte du total. En cases,
+ * le net à payer a sa case aux totaux (`obligatoires`) : il ne s'écrit pas une
+ * seconde fois dessous.
  *
  * **Le trait d'union, jamais le « moins » typographique** : WinAnsi ne le
  * connaît pas, et l'acompte sortirait « ? » (avant la reprise de pdf-lib,
  * `ARCHITECTURE.md` §725, c'était toute la facture qui ne se générait plus).
  */
-function lignesApresTotal(data: FacturePdfData): { libelle: string; montant: string; style?: "doux" | "grand" }[] {
+function lignesApresTotal(data: FacturePdfData, enCases: boolean): { libelle: string; montant: string; style?: "doux" | "grand" }[] {
   const reglements = data.reglements ?? [];
   const acomptes = data.acomptesDuDevis ?? [];
   return [
@@ -146,8 +158,53 @@ function lignesApresTotal(data: FacturePdfData): { libelle: string; montant: str
       montant: `-${g.montant}`,
       style: "doux" as const,
     })),
-    { libelle: "Net à payer", montant: netAPayer(data.totalTtc, reglements), style: "grand" as const },
+    ...(enCases ? [] : [{ libelle: "Net à payer", montant: netAPayer(data.totalTtc, reglements), style: "grand" as const }]),
   ];
+}
+
+/**
+ * Les références de la facture, chacune sous sa donnée : la forme Cause les
+ * écrit en haut à droite, la facture en cases dans ses cases. Une seule liste,
+ * pour que les deux formes disent la même chose.
+ */
+function referencesDeLaFacture(data: FacturePdfData): { donnee: string; libelle: string; valeur: string }[] {
+  return [
+    { donnee: "date", libelle: "Date", valeur: jourNumerique(data.dateEmission) },
+    ...(data.dateEcheance ? [{ donnee: "echeance", libelle: "Échéance", valeur: jourNumerique(data.dateEcheance) }] : []),
+    ...(data.dateTravaux ? [{ donnee: "travaux", libelle: "Travaux réalisés", valeur: jourNumerique(data.dateTravaux) }] : []),
+    ...(data.numeroDevis ? [{ donnee: "devis", libelle: "Devis", valeur: data.numeroDevis }] : []),
+  ];
+}
+
+/**
+ * La page de la facture en cases : sa forme, imprimée selon sa situation
+ * (`tableauImprime`), ses cases et ses totaux. Les acomptes reçus se lisent
+ * dans leur case, chacun nommé dessous ; le net à payer dans la sienne.
+ */
+function pageEnCases(
+  data: FacturePdfData,
+  forme: FormeEnCases,
+  references: ReturnType<typeof referencesDeLaFacture>,
+  tva: { franchise: boolean; sansTva: boolean }
+): PageEnCases {
+  const reglements = data.reglements ?? [];
+  const recus = reglements.reduce((somme, g) => somme.plus(g.montant), new Decimal(0));
+  return {
+    tableau: tableauImprime(
+      forme,
+      situationDeLaPiece("facture", { ...tva, reductionPourcent: data.reductionPourcent ?? null, mainDoeuvre: !!data.mainDoeuvreHt })
+    ),
+    cases: {
+      numero: data.numeroCommercial,
+      ...(data.titre?.trim() ? { titre: data.titre.trim() } : {}),
+      ...Object.fromEntries(references.map((r) => [r.donnee, r.valeur])),
+    },
+    totaux: {
+      ...(data.mainDoeuvreHt ? { mo: data.mainDoeuvreHt } : {}),
+      ...(reglements.length ? { acompte: recus.toFixed(2) } : {}),
+      net: netAPayer(data.totalTtc, reglements),
+    },
+  };
 }
 
 function notesEnGras(data: FacturePdfData): string[] {
@@ -191,15 +248,15 @@ export async function composerFacturePdf(
 ): Promise<{ pdf: Uint8Array; trace: TraceDocument }> {
   // La date, l'échéance, le devis d'origine — le numéro, lui, est à droite du
   // titre (sa planche).
-  const references: [string, string][] = [["Date", jourNumerique(data.dateEmission)]];
-  if (data.dateEcheance) references.push(["Échéance", jourNumerique(data.dateEcheance)]);
-  if (data.dateTravaux) references.push(["Travaux réalisés", jourNumerique(data.dateTravaux)]);
-  if (data.numeroDevis) references.push(["Devis", data.numeroDevis]);
-  // Une seule réponse pour les colonnes, la TVA et le mot du total, comme le devis (`devis-pdf.ts`).
+  const references = referencesDeLaFacture(data);
+  // Une seule réponse pour les colonnes, la TVA et le mot du total, comme le
+  // devis (`devis-pdf.ts`), pour la page en cases comme pour la forme Cause.
   const franchise = enFranchise(data);
   const sansTvaDue = !!data.autoliquidation || franchise;
+  const forme = options.forme ?? null;
 
   return composerDocument(data, {
+    enCases: forme ? pageEnCases(data, forme, references, { franchise, sansTva: sansTvaDue }) : null,
     allure: options.allure ?? null,
     logo: options.logo ?? null,
     places: options.places ?? null,
@@ -213,11 +270,11 @@ export async function composerFacturePdf(
     titre: "FACTURE",
     numero: data.numeroCommercial,
     titreLibre: data.titre,
-    references,
+    references: references.map((r) => [r.libelle, r.valeur]),
     titreNotes: "NOTES / CONDITIONS",
     notesEnGras: notesEnGras(data),
     sousLeTotalHt: data.mainDoeuvreHt ? [{ libelle: LIBELLE_MAIN_DOEUVRE, montant: data.mainDoeuvreHt }] : [],
-    apresTotal: lignesApresTotal(data),
+    apresTotal: lignesApresTotal(data, forme !== null),
     // Sous-traitance : la maquette du 3 octobre 2026, ni ligne de TVA ni
     // « TTC » là où il n'y a pas de taxe. En franchise, pas davantage, et ni
     // « TVA % » ni « TOTAL TTC » dans les colonnes (sa A du 6 décembre 2026).

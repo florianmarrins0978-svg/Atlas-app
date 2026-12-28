@@ -12,6 +12,7 @@ import { listerTarifs } from "./tarifs";
 import { montantDeLaLigne } from "../../lib/montant-de-ligne";
 import { memeValeur } from "../../lib/hausse-du-devis";
 import { uniteAdmise } from "../../lib/unite-de-ligne";
+import { referenceAdmise, referenceSansLeFournisseur } from "../../lib/prix-achat";
 import { lireLeNombreTape, nombreDeLigneLu, type CaseDeLigne } from "../../lib/montant-ecrivable";
 import { mainDoeuvreAdditionnee, morceauDeSaLigne, partsAppliquees, type LigneDeMainOeuvre, type TravailRepris } from "../../lib/feuille-main-oeuvre";
 import type { LienDeLaLigne } from "../../lib/reponses-sous-le-travail";
@@ -54,6 +55,8 @@ export class NombreDeLigneRefuseError extends Error {
       prixAncien: string | null;
       prixGrille: string | null;
       achatRetenu: string | null;
+      /** Tombée avec le fournisseur que l'écran a effacé d'avance, elle revient avec lui. */
+      reference: string | null;
     } | null
   ) {
     super(raison);
@@ -270,6 +273,11 @@ type DonneesDeLigne = {
      * texte est celui du libellé. `null` la retire.
      */
     miseEnForme?: unknown;
+    /**
+     * La référence qu'il tape dans la case « Réf. » (sa A du 28 décembre
+     * 2026), relue par `referenceAdmise` ; vide, `null` : aucune.
+     */
+    reference?: string | null;
 };
 
 /**
@@ -313,6 +321,7 @@ async function reecrireLigne(
         prixAncien: avant.prixAncien,
         prixGrille: avant.prixGrille,
         achatRetenu: avant.achatRetenu,
+        reference: avant.reference,
       }
     : null;
   data = {
@@ -339,11 +348,12 @@ async function reecrireLigne(
     partAncienne?: null;
     partGrille?: null;
     achatRetenu?: null;
-    reference?: null;
+    reference?: string | null;
   } = seulement(data, [
     "libelle", "montant", "quantite", "prixUnitaire", "unite", "aChiffrer", "tauxTva",
   ]);
   if (data.unite !== undefined) patch.unite = uniteAdmise(data.unite);
+  if (data.reference !== undefined) patch.reference = referenceAdmise(data.reference);
   // **La forme ne s'écrit qu'avec son texte, et relue ici** : l'action est
   // appelable avec l'objet qu'on veut, et ce qui part en base n'est jamais
   // que des morceaux de la liste fermée (`lireMiseEnForme`), jamais du HTML.
@@ -431,15 +441,17 @@ async function reecrireLigne(
   // En valeur, comme la reprise : la case du prix quittée sans retouche le
   // renvoie écrit autrement, et ce n'est pas un prix changé. **La référence
   // de l'article tombe avec lui** (migration 0260) : elle venait du même
-  // choix, et rien ne dit plus que la ligne est cet article-là.
+  // choix, et rien ne dit plus que la ligne est cet article-là. **Sans
+  // fournisseur, la référence est la sienne** (sa A du 28 décembre 2026) :
+  // tapée dans sa case, elle reste.
   if (
     duServeur?.achatRetenu === undefined &&
-    (avant?.achatRetenu != null || avant?.reference != null) &&
+    avant?.achatRetenu != null &&
     patch.prixUnitaire !== undefined &&
     !memeValeur(patch.prixUnitaire, avant.prixUnitaire)
   ) {
     patch.achatRetenu = null;
-    patch.reference = null;
+    patch.reference = referenceSansLeFournisseur(avant);
   }
   const [row] = await tx
     .update(lignesPrix)
@@ -824,6 +836,7 @@ export async function reprendreLesLignesPrix(
       mainDoeuvre: l.mainDoeuvre,
       partMainDoeuvre: l.partMainDoeuvre,
       joursMainDoeuvre: l.joursMainDoeuvre,
+      reference: referenceSansLeFournisseur(l),
     })),
     grille.map((t) => ({ intitule: t.intitule, prix: t.prix, unite: t.unite }))
   );
@@ -852,6 +865,7 @@ export async function reprendreLesLignesPrix(
       joursMainDoeuvre: l.joursMainDoeuvre,
       partAncienne: l.sort === "attend-son-prix" ? null : l.partMainDoeuvre,
       partGrille: l.sort === "attend-son-prix" ? null : l.partGrille,
+      reference: l.reference,
     });
   }
 

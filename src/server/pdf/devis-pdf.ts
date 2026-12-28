@@ -30,8 +30,7 @@ import type { Allure } from "@/lib/allure-documents";
 import type { PlacesDuPapier } from "@/lib/places-du-papier";
 import { LIBELLE_TOTAL_A_PAYER } from "@/lib/lignes-du-papier";
 import { LIBELLE_MAIN_DOEUVRE } from "@/lib/main-doeuvre-devis";
-import { libelleReduction } from "@/lib/reduction-devis";
-import { tableauImprime, type FormeEnCases } from "@/lib/tableau-en-cases";
+import { situationDeLaPiece, tableauImprime, type FormeEnCases } from "@/lib/tableau-en-cases";
 import {
   TITRE_CONDITIONS_GENERALES,
   conditionsGeneralesRemplies,
@@ -375,18 +374,19 @@ function pageEnCases(
 ): PageEnCases {
   const acompte = echeancier.lignes.reduce((somme, l) => somme.plus(l.montant), new Decimal(0));
   return {
-    tableau: tableauImprime(forme, {
-      ...tva,
-      remise: libelleReduction(data.reductionPourcent ?? null) !== null,
-      mainDoeuvre: mainDoeuvre !== null,
-    }),
+    tableau: tableauImprime(
+      forme,
+      situationDeLaPiece("devis", { ...tva, reductionPourcent: data.reductionPourcent ?? null, mainDoeuvre: mainDoeuvre !== null })
+    ),
     cases: {
       numero: numeroDuDevisSurLePapier(data.numeroCommercial, data.numeroVersion),
       ...(data.titre?.trim() ? { titre: data.titre.trim() } : {}),
       ...Object.fromEntries(references.map((r) => [r.donnee, r.valeur])),
     },
-    mainDoeuvre,
-    acompte: echeancier.lignes.length ? acompte.toFixed(2) : null,
+    totaux: {
+      ...(mainDoeuvre ? { mo: mainDoeuvre } : {}),
+      ...(echeancier.lignes.length ? { acompte: acompte.toFixed(2) } : {}),
+    },
   };
 }
 

@@ -18,6 +18,7 @@ import {
   avecSonLogo,
   avecUnAutreLogo,
   avecLaForme,
+  avecLaFormeDuDevis,
   avecUneAutreImage,
   avecUneImageDeFond,
   estUnDocumentHabille,
@@ -542,22 +543,43 @@ export async function basculerFondAction(document: DocumentHabille, visible: boo
 }
 
 /**
- * LE DEVIS EN CASES : la forme qu'il règle sur « Votre tableau », ou `null`
- * pour « Garder la forme Cause » (sa planche du 27 décembre 2026). Elle attend
- * « Valider », comme le reste. L'écran calcule chaque geste avec les règles de
+ * LE DEVIS ET LA FACTURE EN CASES : la forme qu'il règle sur « Votre
+ * tableau », ou `null` pour « Garder la forme Cause » (sa planche du
+ * 27 décembre 2026, et sa B du 28 pour la facture). Elle attend « Valider »,
+ * comme le reste. L'écran calcule chaque geste avec les règles de
  * `tableau-en-cases.ts` ; ici rien n'est cru sur parole : `lireForme` relit ce
- * qui arrive, et ce qu'elle ne relit pas n'est pas venu de l'écran. Ce qu'un
- * devis doit porter, la page l'ajoute toujours (`tableauImprime`).
+ * qui arrive pour CE document, et ce qu'elle ne relit pas n'est pas venu de
+ * l'écran. Ce qu'une pièce doit porter, la page l'ajoute toujours
+ * (`tableauImprime`).
  */
-export async function reglerLaFormeAction(forme: unknown): Promise<EtatDesAllures> {
+export async function reglerLaFormeAction(forme: unknown, document: DocumentHabille): Promise<EtatDesAllures> {
   const ctx = await getCurrentCtx();
   try {
-    await exigerProprietaire(ctx, "régler le tableau des devis");
-    const lue = forme === null ? null : lireForme(forme);
+    await exigerProprietaire(ctx, "régler le tableau des documents");
+    const quoi = exigerUnDocument(document);
+    const lue = forme === null ? null : lireForme(forme, quoi);
     if (forme !== null && !lue) return { ok: false, raison: NON_ENREGISTREE };
-    return repondre(await reglerUnDocument(ctx, "devis", (r) => avecLaForme(r, lue)));
+    return repondre(await reglerUnDocument(ctx, quoi, (r) => avecLaForme(r, lue)));
   } catch (err) {
     logger.error("Réglage du tableau des devis impossible", {
+      erreur: err instanceof Error ? err.message : String(err),
+    });
+    return { ok: false, raison: "Le tableau n'a pas pu changer. Réessayez dans un instant." };
+  }
+}
+
+/**
+ * « Comme le devis » (sa A du 28 décembre 2026) : la facture imprime le
+ * tableau du devis, un seul à régler. Le sien, s'il en avait un, reste sous la
+ * main jusqu'à « Valider » (`avecLaFormeDuDevis`).
+ */
+export async function formeDuDevisPourLaFactureAction(): Promise<EtatDesAllures> {
+  const ctx = await getCurrentCtx();
+  try {
+    await exigerProprietaire(ctx, "régler le tableau des factures");
+    return repondre(await reglerUnDocument(ctx, "facture", avecLaFormeDuDevis));
+  } catch (err) {
+    logger.error("Tableau de la facture comme le devis impossible", {
       erreur: err instanceof Error ? err.message : String(err),
     });
     return { ok: false, raison: "Le tableau n'a pas pu changer. Réessayez dans un instant." };

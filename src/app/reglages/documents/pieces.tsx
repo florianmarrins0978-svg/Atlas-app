@@ -307,9 +307,9 @@ export function Feuille({
   nom: string;
   /** Le numéro d'exemple, au format qu'il a choisi. */
   numero: string;
-  /** Son devis en cases (sa planche du 27 décembre 2026), ou `null` : la forme Cause. */
+  /** Sa pièce en cases (sa planche du 27 décembre 2026), ou `null` : la forme Cause. */
   forme: FormeEnCases | null;
-  /** Ce que ses devis ordinaires imprimeront de ce tableau : sous son régime de TVA. */
+  /** Ce que ses pièces ordinaires imprimeront de ce tableau : sous son régime de TVA. */
   situation: Situation;
 }) {
   const { encre, encreDouce } = encreSurFond(allure.fond);
@@ -461,7 +461,7 @@ export function Feuille({
           </p>
           <div className="mb-[9px] mt-2.5 h-[1.5px]" style={{ backgroundColor: encre }} />
           <p className="flex items-baseline justify-between gap-3">
-            <span className="text-[15px] tracking-[0.2em]">{document === "facture" ? "FACTURE" : "DEVIS"}</span>
+            <span className="text-[15px] tracking-[0.2em]">{TITRE_DE_LA_PIECE[document]}</span>
             <span className="text-[13px]" style={{ color: encre, fontVariantNumeric: "tabular-nums" }}>
               n° {numero}
             </span>
@@ -572,9 +572,12 @@ function apercuDUnAutre(
   };
 }
 
+/** Le titre que la pièce porte, en haut de sa page, comme le PDF. */
+const TITRE_DE_LA_PIECE: Record<DocumentHabille, string> = { devis: "DEVIS", facture: "FACTURE" };
+
 /**
- * Son devis en cases, en petit (sa planche du 27 décembre 2026) : la bande
- * « DEVIS » et le client, ses cases, ses lignes, la case TVA et les totaux,
+ * Son devis ou sa facture en cases, en petit (sa planche du 27 décembre 2026) : la bande
+ * « DEVIS » ou « FACTURE » et le client, ses cases, ses lignes, la case TVA et les totaux,
  * chaque intitulé à la largeur qu'il lui a donnée, et ses coordonnées qui
  * ferment la page, comme au bas de chaque page du PDF (`poserLeBasDePage`,
  * `document-commun.ts`). Aucun chiffre, comme le reste de la
@@ -618,7 +621,7 @@ function TableauEnMiniature({ forme, situation, encre, nom }: { forme: FormeEnCa
   return (
     <div data-atlas="allure-feuille-tableau">
       <p className="flex items-start justify-between gap-3">
-        <span className="text-[17px] font-bold">DEVIS</span>
+        <span className="text-[17px] font-bold">{TITRE_DE_LA_PIECE[situation.document]}</span>
         <span className="text-right text-[11px] leading-[1.25]" style={{ color: encre }}>
           <b>Le client</b>
           <br />

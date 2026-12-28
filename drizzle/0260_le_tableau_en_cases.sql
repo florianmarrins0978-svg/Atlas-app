@@ -12,10 +12,11 @@
 -- **La forme du brouillon et celle de la facture** vivent dans
 -- `allures_documents.reglages`, un jsonb déjà là : rien à y ajouter.
 --
--- **La référence vit et tombe avec le fournisseur écrit sous la ligne**
--- (`achat_retenu`, 0188) : posée au choix d'un prix fournisseur, partie quand
--- le prix est retapé à la main. Rien ne la devine : sans prix fournisseur, la
--- case reste vide.
+-- **La référence du fournisseur vit et tombe avec lui** (`achat_retenu`,
+-- 0188) : posée au choix d'un prix fournisseur, partie quand le prix est
+-- retapé à la main. Celle qu'il tape dans la case « Réf. » de sa ligne, sans
+-- fournisseur, reste (sa A du 28 décembre 2026). Rien ne la devine : sans l'un
+-- ni l'autre, la case reste vide.
 --
 -- **EXPAND SEUL** : trois colonnes NULL, sans défaut. Aucune ligne n'est lue ni
 -- réécrite, donc rien à voir sous FORCE RLS (`.claude/rules/migrations.md`).
