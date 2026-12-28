@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas — La dictée coupée par la veille part, le prix du sapin va sous la plantation, et le détail ne redit plus la liste</title>
+<style>
+  :root{
+    --ground:#f5f3ee; --surface:#faf9f5; --raised:#ece9e1;
+    --ink:#1c1c1a; --ink-soft:#4a4a44; --muted:#8a8578;
+    --accent:#2f3b2f; --alert:#b5562a; --line:rgba(28,28,26,0.13);
+    --serif:Georgia,'Times New Roman',serif;
+    --sans:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --ground:#161815; --surface:#1d201c; --raised:#252924;
+      --ink:#eae7df; --ink-soft:#c2bdb1; --muted:#948f83;
+      --accent:#9fbd82; --alert:#e0885a; --line:rgba(234,231,223,0.17);
+    }
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);
+    line-height:1.65;}
+  main{max-width:44rem;margin:0 auto;padding:2.5rem 1.2rem 5rem;}
+  h1,h2,h3,h4{font-family:var(--serif);font-weight:600;line-height:1.2;
+    text-wrap:balance;margin:2rem 0 0.6rem;scroll-margin-top:1rem;}
+  h1{font-size:2rem;margin-top:0;}
+  h2{font-size:1.5rem;padding-top:1.2rem;border-top:1px solid var(--line);}
+  h3{font-size:1.12rem;}
+  h4{font-size:1rem;}
+  p{margin:0 0 0.9rem;}
+  a{color:var(--accent);text-underline-offset:3px;}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px;}
+  ul,ol{margin:0 0 1rem;padding-left:1.3rem;}
+  li{margin-bottom:0.4rem;}
+  li::marker{color:var(--muted);}
+  /* Le sommaire : des cibles larges, confortables au doigt sur téléphone. */
+  ol li a{display:inline-block;padding:0.15rem 0;}
+  blockquote{margin:1rem 0;padding:0.85rem 1.05rem;background:var(--raised);
+    border-left:3px solid var(--accent);border-radius:0 10px 10px 0;color:var(--ink-soft);}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:0.87em;
+    background:var(--raised);padding:0.1rem 0.35rem;border-radius:5px;}
+  hr{border:0;border-top:1px solid var(--line);margin:2rem 0;}
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;
+    background:var(--surface);margin:0 0 1.2rem;}
+  table{border-collapse:collapse;width:100%;font-size:0.92rem;min-width:22rem;}
+  th,td{text-align:left;padding:0.55rem 0.8rem;border-bottom:1px solid var(--line);
+    vertical-align:top;}
+  th{font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;
+    color:var(--muted);white-space:nowrap;}
+  tr:last-child td{border-bottom:none;}
+  .retour{display:inline-block;font-size:0.76rem;color:var(--muted);
+    text-decoration:none;margin:-0.3rem 0 1rem;}
+  .retour:hover{color:var(--accent);text-decoration:underline;}
+</style>
+</head>
+<body>
+<main>
+<h1 id="la-dictée-coupée-par-la-veille-part-le-prix-du-sapin-va-sous-la-plantation-et-le-détail-ne-redit-plus-la-liste">La dictée coupée par la veille part, le prix du sapin va sous la plantation, et le détail ne redit plus la liste</h1>
+<p>28 décembre 2026. Trois défauts vus sur son téléphone le même jour, un seul lot.</p>
+<h2 id="le-verdict">Le verdict</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Point</th>
+<th>Verdict</th>
+<th>Ce qui le fonde</th>
+</tr></thead><tbody>
+<tr>
+<td>« Envoyer » tourne sans fin après la mise en veille</td>
+<td><strong>défaut corrigé à la racine</strong> : l'arrêt subi de l'enregistrement est entendu dès le départ, <code>arreter</code> ne l'attend plus une seconde fois</td>
+<td><code>src/app/chantiers/[id]/magnetophone.ts</code> ; reproduit avant correction (<code>test-dictee-coupee-e2e.ts</code> sur l'ancien code : « Jeter Envoyer 1:07 », 60 s sans partir)</td>
+</tr>
+<tr>
+<td>le téléphone se met en veille pendant qu'il dicte</td>
+<td><strong>corrigé</strong> : l'écran reste allumé tant qu'un micro écoute, sur les quatre micros de l'appli</td>
+<td><code>src/components/atlas/useEcranAllume.ts</code> (neuf), appelé par <code>magnetophone.ts</code>, <code>DicterDansLeDevis.tsx</code>, <code>DicterCoordonnees.tsx</code>, <code>AssistantSidebar.tsx</code></td>
+</tr>
+<tr>
+<td>les sapins du GAEC sous la ligne du chêne</td>
+<td><strong>défaut corrigé</strong> (son choix A) : un prix d'achat ne se propose que si la ligne dit le premier mot qui compte du nom de l'article</td>
+<td><code>src/lib/prix-achat.ts</code> (<code>articleDuPrix</code>, <code>prixAchatsProposes</code>) ; la ligne du chêne disait « bois <strong>coupé</strong> », l'article « NORDMAN <strong>COUPE</strong> »</td>
+</tr>
+<tr>
+<td>rien sous « Plantation de Norman »</td>
+<td><strong>corrigé en amont</strong> : la dictée écoute désormais le mot de chacun de ses articles fournisseurs (« Nordman »)</td>
+<td><code>src/server/ai/indice-dictee.ts</code></td>
+</tr>
+<tr>
+<td>le détail en double sous « Chêne face à la maison »</td>
+<td><strong>consigne corrigée, pas vérifiable ICI</strong> contre un vrai modèle : la clé OpenAI de cette session est à son plafond de dépense</td>
+<td><code>src/server/ai/services/extraction-service.ts</code> (la règle « "detail" ne redit jamais ce que "libelle" dit déjà »)</td>
+</tr>
+<tr>
+<td>un lien avec le crédit vide ou le nouvel essai</td>
+<td><strong>aucun</strong> : les trois défauts tiennent au code, pas à la panne de crédit</td>
+<td>lecture de <code>devis-depuis-dictee.ts</code> : un essai repris ne double aucune ligne (<code>devisAPreparer</code>, <code>marquerDevisPrepare</code>)</td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-qui-se-passait">Ce qui se passait</h2>
+<ol>
+<li><strong>La veille.</strong> Sur un téléphone, la mise en veille coupe le micro : sa piste se termine et le navigateur arrête l'enregistrement de lui-même. Son seul événement de fin passait sans personne pour l'entendre. À l'appui sur l'avion, <code>arreter</code> posait alors un <code>onstop</code> et appelait <code>stop()</code> sur un enregistrement déjà arrêté, qui ne rend plus jamais d'événement : la promesse attendait pour toujours, le chrono continuait, et ce qu'il disait après la réouverture n'était capté par rien.</li>
+<li><strong>Le prix d'achat.</strong> <code>lesMieuxNommees</code> retenait tout article qui partage UN mot avec la ligne. « Bois coupé en 50 cm » partageait « coupe » avec « NORDMAN COUPE 150/175 ». Sous la plantation, la transcription avait écrit « Norman » : aucun mot commun avec « Nordman », donc rien.</li>
+<li><strong>Le détail.</strong> Sa liste dictée « deux points » donne un seul libellé à plusieurs lignes. Le modèle a mis dans <code>detail</code> une phrase qui redit ces mêmes travaux en d'autres mots, et <code>libelleAvecDetail</code> la recolle sous la liste : sa garde ne reconnaît qu'un détail qui reprend un nom mot pour mot.</li>
+</ol>
+<h2 id="la-correction">La correction</h2>
+<ul>
+<li><code>magnetophone.ts</code> : la fin de l'enregistrement s'écoute dès <code>demarrer</code> (une promesse, <code>finRef</code>). Un arrêt qui ne vient ni d'<code>arreter</code> ni de <code>jeter</code> est subi : le chrono s'arrête sur le son gardé, et l'écran le dit (« Le micro s'est coupé. Envoyez ce qui a été dit, ou jetez. »). L'avion envoie alors ce qui a été capté avant la coupure.</li>
+<li><code>useEcranAllume</code> : le verrou de l'écran (Screen Wake Lock), pris pendant la dictée, repris au retour de la page, rendu à l'arrêt. Refusé ou inconnu du navigateur, rien d'autre ne change.</li>
+<li><code>articleDuPrix</code> : le premier mot qui compte du nom d'un prix (« Nordman », « Terreau », « Gravier »). <code>prixAchatsProposes</code> ne garde que les articles dont la ligne dit ce mot ; le reste du nom et celui du fournisseur ne font plus que départager. La même fonction donne à la dictée les mots de ses articles : une seule règle pour les deux.</li>
+<li>La consigne d'extraction : « "detail" ne redit jamais ce que "libelle" dit déjà », avec l'exemple de sa liste du chêne.</li>
+</ul>
+<h2 id="ce-que-la-correction-a-supprimé">Ce que la correction a supprimé</h2>
+<ul>
+<li>dans <code>magnetophone.ts</code>, l'attente sur un <code>onstop</code> posé au moment d'arrêter : c'était elle qui tournait sans fin ;</li>
+<li>dans <code>prixAchatsProposes</code>, la porte d'entrée « un mot commun suffit » pour les prix d'achat.</li>
+</ul>
+<p>Rien n'a été supprimé pour le détail : la consigne manquait d'une règle, aucune couche ne compensait. <code>libelleAvecDetail</code> garde sa garde mot pour mot, qui sert aux autres cas (« Évacuation »).</p>
+<h2 id="ce-qui-a-été-fait-autrement-et-pourquoi">Ce qui a été fait autrement, et pourquoi</h2>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th></th>
+</tr></thead><tbody>
+<tr>
+<td>l'enregistrement coupé n'est pas repris tout seul au retour de la page</td>
+<td>deux enregistrements ne se recollent pas en un fichier valable (le second écraserait le premier : le piège écrit dans <code>magnetophone.ts</code>). La coupure se dit, et le son gardé part.</td>
+</tr>
+<tr>
+<td>les trois autres micros ne passent pas sur <code>magnetophone.ts</code></td>
+<td>ils ne tournent pas sans fin : leur <code>onstop</code> est posé au départ et envoie ce qui a été capté. Leur doublon avec le magnétophone est une dette ancienne, inscrite dans <code>TODO.md</code> ; seul le verrou de l'écran leur est donné ici.</td>
+</tr>
+<tr>
+<td>la règle A ne touche pas aux tarifs de vente</td>
+<td>sa question portait sur les prix d'achat ; ses tarifs gardent leur rapprochement (<code>prixDUneLigneDictee</code>).</td>
+</tr>
+</tbody></table></div>
+<h2 id="la-demande">La demande</h2>
+<p><em>« Est ce un bug ? J'ai envoyer la dictée mais j'avais plus de crédit j'ai recharger plus j'ai réessayer et une partie il me la écrit en double. Ensuite le normand aurais du être sur la même ligne que la plantation »</em></p>
+<p>Puis, devant les deux règles proposées pour les prix d'achat (A ou B) : <em>« Oui et un autre problème j'ai dictée mon téléphone c'est mis en veille Pask j'ai pas toucher lexran pendant la dictée je l'ai réouvert j'ai continué à dictée mais impossible d'envoyer la dictée elle continuais à tourner sans pouvoir l'envoyer »</em></p>
+<p>Le « Oui » a été lu comme la recommandation, la règle A ; c'est ce qui lui a été répondu.</p>
+<h2 id="les-inventaires">Les inventaires</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Liste</th>
+<th>Commande</th>
+<th>Nombre</th>
+</tr></thead><tbody>
+<tr>
+<td>fichiers du lot</td>
+<td><code>git status --short</code></td>
+<td>14 (11 modifiés, dont <code>TODO.md</code> et <code>CHANGELOG.md</code> ; 3 neufs : <code>useEcranAllume.ts</code>, <code>test-dictee-coupee-e2e.ts</code>, ce document)</td>
+</tr>
+<tr>
+<td>ce qui appelle la règle des prix d'achat</td>
+<td><code>git grep -l "prixAchatsProposes|prixAchatCorrespondant" -- src</code></td>
+<td>2 : <code>PrixDAchatDeLaLigne.tsx</code>, <code>prix-achat.ts</code> (<code>prixDUneLigneDictee</code>)</td>
+</tr>
+<tr>
+<td>ce qui appelle <code>prixDUneLigneDictee</code>, donc la règle A (trouvé par la revue)</td>
+<td><code>git grep -l "prixDUneLigneDictee(" -- src</code></td>
+<td>4 : l'outil de l'assistant <code>rechercher-tarifs-compatibles.ts</code>, <code>ajouts-dictes.ts</code>, <code>proposition-prix.ts</code>, et <code>prix-achat.ts</code> lui-même</td>
+</tr>
+<tr>
+<td>les suites de ces appelants</td>
+<td><code>grep -rlE "rechercher-tarifs-compatibles|ajouts-dictes|proposition-prix|prixDUneLigneDictee" scripts --include=*.ts | grep -v -- -e2e.ts</code></td>
+<td>15</td>
+</tr>
+<tr>
+<td>les micros de l'appli</td>
+<td><code>git grep -l "new MediaRecorder" -- src</code></td>
+<td>4 : <code>magnetophone.ts</code>, <code>DicterDansLeDevis.tsx</code>, <code>DicterCoordonnees.tsx</code>, <code>AssistantSidebar.tsx</code></td>
+</tr>
+<tr>
+<td>ce qui emploie le magnétophone</td>
+<td><code>git grep -l "useMagnetophone" -- src</code></td>
+<td>2 écrans : <code>AnneauNoteVocale.tsx</code>, <code>UneIdee.tsx</code></td>
+</tr>
+<tr>
+<td>ce qui souffle l'indice de dictée</td>
+<td><code>git grep -l "indicePourDictee" -- src</code></td>
+<td>7 fichiers : sa définition (<code>indice-dictee.ts</code>), un commentaire (<code>prix-achat.ts</code>), et 5 appelants : <code>transcription-service.ts</code>, <code>retouches-devis-service.ts</code>, les actions du devis, de l'assistant, de l'idée</td>
+</tr>
+<tr>
+<td>les suites qui jouent les fonctions touchées</td>
+<td><code>grep -rlE "prixAchatCorrespondant|prixAchatsProposes|ajouterPrixAchat|indicePourDictee" scripts</code></td>
+<td>10</td>
+</tr>
+<tr>
+<td>l'écran touché, regardé</td>
+<td><code>scripts/test-dictee-coupee-e2e.ts</code>, sa capture <code>/tmp/atlas-vu/dictee-coupee.png</code></td>
+<td>1 : l'anneau de la fiche client, coupé (le chrono figé à 0:02, la phrase sous l'avion). Le devis tapé, l'idée, les coordonnées, l'assistant : leur geste n'a pas changé d'apparence, joués par leurs suites navigateur, pas regardés</td>
+</tr>
+<tr>
+<td>le niveau du lot</td>
+<td><code>npm run niveau</code></td>
+<td>3 (l'argent : <code>src/lib/prix-achat.ts</code>, 182 points d'entrée)</td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-que-chaque-modification-peut-casser-ailleurs">Ce que chaque modification peut casser ailleurs</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Modification</th>
+<th>Le même défaut ailleurs</th>
+<th>Qui l'emploie</th>
+<th>Ce qui y a été joué</th>
+</tr></thead><tbody>
+<tr>
+<td>l'arrêt subi du magnétophone</td>
+<td><code>git grep -n "\.onstop\s*=" -- src</code> : les trois autres micros posent <code>onstop</code> au départ, ils envoient ce qui a été capté au lieu de tourner</td>
+<td><code>git grep -l "useMagnetophone" -- src</code> : l'anneau, la dictée d'une idée</td>
+<td><code>test-dictee-coupee-e2e.ts</code> (neuf) : rouge sur l'ancien code, vert ; <code>test-anneau-dictee-e2e.ts</code>, <code>test-idees-e2e.ts</code> : verts</td>
+</tr>
+<tr>
+<td>le verrou de l'écran</td>
+<td><code>git grep -l "new MediaRecorder" -- src</code> : les quatre micros le prennent</td>
+<td><code>git grep -l "useEcranAllume" -- src</code> : les quatre</td>
+<td><code>test-dictee-coupee-e2e.ts</code> : rouge sans l'appel, vert avec ; <code>test-dicter-dans-le-devis-e2e.ts</code>, <code>test-coordonnees-depuis-accueil-e2e.ts</code>, <code>test-assistant-en-tete-e2e.ts</code>, <code>test-assistant-joint-le-devis-e2e.ts</code>, <code>test-fil-assistant-e2e.ts</code> : verts</td>
+</tr>
+<tr>
+<td>la règle A des prix d'achat</td>
+<td><code>git grep -n "lesMieuxNommees(" -- src</code> : l'autre appel sert les tarifs de vente, laissés tels quels</td>
+<td><code>git grep -l "prixDUneLigneDictee(" -- src</code> : la liste sous la ligne, le devis dicté, les ajouts dictés au devis, l'outil de l'assistant</td>
+<td><code>test-prix-achat.ts</code> : un cas neuf, rouge sur l'ancienne règle, vert ; <code>test-devis-prix-achat-db.ts</code>, <code>test-gestes-des-prix-db.ts</code>, <code>test-devis-retire-emporte-ses-prix-db.ts</code>, <code>test-fournisseurs-partenaires-rls.ts</code>, <code>test-jour-d-une-piece-recue-db.ts</code>, <code>test-main-oeuvre-dictee-db.ts</code>, <code>test-main-oeuvre-partenaire-db.ts</code>, <code>test-main-oeuvre-s-additionne-db.ts</code>, <code>test-tarif-depuis-devis.ts</code> : verts ; <code>test-gestes-des-prix-e2e.ts</code>, <code>test-devis-depuis-dictee-e2e.ts</code> : verts ; et les 15 suites des appelants (<code>test-ajouts-dictes-db.ts</code>, <code>test-tarif-vide-assistant-db.ts</code>, <code>test-proposition-prix.ts</code>, <code>test-prix-dicte-db.ts</code>…) : vertes</td>
+</tr>
+<tr>
+<td>les articles dans l'indice de dictée</td>
+<td><code>git grep -n "construireIndiceDictee(" -- src</code> : l'indice ne se compose qu'ici</td>
+<td><code>git grep -l "indicePourDictee" -- src</code> : cinq appelants</td>
+<td><code>test-vocabulaire-dictee.ts</code> : un cas neuf sous <code>atlas_app</code>, rouge sur l'ancien code, vert ; <code>test-retouches-indice.ts</code> : vert</td>
+</tr>
+<tr>
+<td>la consigne du détail</td>
+<td><code>git grep -n '"detail"' -- src/server/ai/services</code> : la règle ne vit que dans l'extraction</td>
+<td><code>git grep -l "extraction-service" -- src</code> : le brouillon de la dictée</td>
+<td><code>test-metier-atlas.ts</code>, <code>test-forme-dictee.ts</code>, <code>test-rediger-un-libelle.ts</code>, <code>test-observation-diagnostic.ts</code>, <code>test-detail-de-la-ligne.ts</code> : verts. Contre un vrai modèle : pas vérifiable ICI (la clé de cette session : « reached its configured spend limit »)</td>
+</tr>
+</tbody></table></div>
+<p>Et partout : <code>npx tsc --noEmit</code> à 0, ESLint à 0 sur les fichiers touchés, <code>test-pas-de-pansement.ts</code>, <code>test-pas-de-doublon.ts</code>, <code>test-pas-de-code-mort.ts</code>, <code>test-couches.ts</code>, <code>test-chartes-lisibles.ts</code>, <code>garde-tirets.mjs</code> : verts.</p>
+<h2 id="la-revue-indépendante">La revue indépendante</h2>
+<p>Le skill <code>revue-des-oublis</code>, sur l'arbre non commité. Douze trouvailles, chacune relue dans le code.</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Ce qu'elle a cherché</th>
+<th>Ce qu'elle a trouvé</th>
+<th>Ce que la session en a fait</th>
+</tr></thead><tbody>
+<tr>
+<td><code>git grep -n "secondes &lt; 1" -- src</code></td>
+<td>coupée avant la première seconde, l'écran disait « Envoyez » et l'avion ne faisait rien (<code>AnneauNoteVocale.tsx:363</code>)</td>
+<td>corrigé : avant la première seconde, « Le micro s'est coupé. Jetez, puis redictez. » (<code>magnetophone.ts</code>, <code>secondesRef</code>) ; cas neuf dans <code>test-dictee-coupee-e2e.ts</code>, vert</td>
+</tr>
+<tr>
+<td><code>git grep -n "magnetophone\.coupe" -- src/app</code></td>
+<td><code>coupe</code> rendu par le magnétophone, lu par personne</td>
+<td>corrigé : il n'est plus rendu, il ne sert qu'au chrono et au verrou (<code>magnetophone.ts</code>, le <code>return</code>)</td>
+</tr>
+<tr>
+<td><code>grep -n "quatre sources" HANDOVER.md</code></td>
+<td>l'indice a cinq sources</td>
+<td>corrigé : <code>HANDOVER.md:87</code></td>
+</tr>
+<tr>
+<td><code>sed -n 43868,43880p ARCHITECTURE.md</code></td>
+<td>les articles fournisseurs absents de l'indice décrit</td>
+<td>corrigé : <code>grep -n "articleDuPrix" ARCHITECTURE.md</code> le trouve dans le passage, et §783 neuf</td>
+</tr>
+<tr>
+<td><code>sed -n 35330,35342p ARCHITECTURE.md</code> ; <code>grep -n prixAchatsProposes ARCHITECTURE.md</code></td>
+<td>la règle A absente, « la même règle de mots » devenue fausse</td>
+<td>corrigé : <code>grep -n "§783" ARCHITECTURE.md</code> le trouve dans les deux passages</td>
+</tr>
+<tr>
+<td><code>sed -n 293,322p src/lib/prix-achat.ts</code></td>
+<td>deux commentaires décrivaient l'ancienne règle</td>
+<td>corrigé : <code>lesMieuxNommees</code> et <code>prixAchatCorrespondant</code> disent la porte de l'article</td>
+</tr>
+<tr>
+<td><code>git grep -n "prixDUneLigneDictee(" -- src</code></td>
+<td>les appelants de <code>prixDUneLigneDictee</code> ni comptés ni joués</td>
+<td>corrigé : inventaire ajouté, 15 suites jouées, vertes (<code>test-ajouts-dictes-db.ts</code>, <code>test-tarif-vide-assistant-db.ts</code>…)</td>
+</tr>
+<tr>
+<td><code>grep -rlE "…" scripts | wc -l</code></td>
+<td>10 suites, pas 11</td>
+<td>corrigé dans l'inventaire, la commande rejouée : <code>grep -rlE "prixAchatCorrespondant|prixAchatsProposes|ajouterPrixAchat|indicePourDictee" scripts | wc -l</code> rend 10</td>
+</tr>
+<tr>
+<td><code>git grep -l "indicePourDictee" -- src</code></td>
+<td>7 fichiers, pas 5</td>
+<td>corrigé dans l'inventaire, la commande rejouée : <code>git grep -l "indicePourDictee" -- src</code> rend 7 fichiers</td>
+</tr>
+<tr>
+<td><code>npm run niveau</code> ; <code>grep -n goto scripts/test-dictee-coupee-e2e.ts</code></td>
+<td>aucun écran regardé ; la coupure de l'idée et le verrou des trois autres micros pas éprouvés</td>
+<td>corrigé en partie : l'anneau coupé regardé (<code>/tmp/atlas-vu/dictee-coupee.png</code>). L'idée passe par le même <code>magnetophone.ts</code> que l'anneau ; le verrou des trois autres : pas vérifié, leurs suites (<code>test-dicter-dans-le-devis-e2e.ts</code>…) vertes sans le mesurer</td>
+</tr>
+<tr>
+<td>lecture de <code>magnetophone.ts</code>, <code>demarrer</code> et <code>arreter</code></td>
+<td>ce qu'il dit après la réouverture est perdu</td>
+<td>écarté avec sa raison : deux enregistrements ne se recollent pas en un fichier (le piège écrit dans <code>magnetophone.ts</code>) ; le verrou empêche la coupure, et la coupure se dit. Écrit dans « Ce qui reste ouvert »</td>
+</tr>
+<tr>
+<td><code>prix-achat.ts:355</code></td>
+<td>« Norman » mal entendu ne reçoit toujours rien</td>
+<td>écarté avec sa raison : la règle A exige le mot de l'article ; l'indice (<code>indice-dictee.ts</code>) fait entendre « Nordman ». Écrit dans « Ce qui reste ouvert »</td>
+</tr>
+<tr>
+<td>ce qu'elle n'a pas pu vérifier</td>
+<td>la cause du double (l'essai sans crédit aurait-il écrit un premier brouillon ?), le sens de « sur la même ligne », son devis actuel, le comportement réel d'iOS en veille</td>
+<td>la cause du double relue : sans crédit la transcription échoue avant tout brouillon (<code>devis-depuis-dictee.ts</code>, <code>transcrite?.transcriptionStatut === "echouee"</code>), et la lecture mot à mot n'écrit aucun détail (<code>git grep -n "detail" -- src/server/ai/lecture-litterale.ts</code> : rien) : le double vient du modèle. Le reste : pas vérifié, sur son téléphone</td>
+</tr>
+</tbody></table></div>
+<h2 id="les-tests">Les tests</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Suite</th>
+<th>Résultat</th>
+</tr></thead><tbody>
+<tr>
+<td><code>test-dictee-coupee-e2e.ts</code> (neuf)</td>
+<td>4 cas verts, dont la coupure avant la première seconde ; sur l’ancien magnétophone, 2 rouges (la coupure jamais dite, l’avion 60 s sans partir) ; sans le verrou, 1 rouge</td>
+</tr>
+<tr>
+<td><code>test-prix-achat.ts</code></td>
+<td>27 sur 27 ; le cas neuf rouge sur l'ancienne règle</td>
+</tr>
+<tr>
+<td><code>test-vocabulaire-dictee.ts</code></td>
+<td>6 sur 6 sous <code>atlas_app</code> ; le cas en base rouge sur l'ancien indice</td>
+</tr>
+<tr>
+<td>suites base liées (13)</td>
+<td>toutes vertes, chiffres plus haut</td>
+</tr>
+<tr>
+<td>suites navigateur liées (12)</td>
+<td>toutes vertes</td>
+</tr>
+</tbody></table></div>
+<p><strong>Un piège trouvé en écrivant la suite</strong> : une fonction passée à <code>addInitScript</code> depuis un fichier joué par <code>tsx</code> y arrive enrobée de <code>__name(…)</code>, qui n'existe pas dans la page ; le faux verrou levait sans bruit. Il est écrit en texte, et la suite dit pourquoi.</p>
+<h2 id="la-batterie">La batterie</h2>
+<p>Pas jouée : niveau 3, elle attend son « oui » (<code>CLAUDE.md</code> §5).</p>
+<h2 id="la-mesure">La mesure</h2>
+<ul>
+<li>trouvé par la revue : 12</li>
+<li>trouvé par le patron après livraison : 0</li>
+</ul>
+<p>Les trois défauts de ce lot ont été trouvés par lui, sur des lots livrés avant que la mesure existe (le magnétophone du 11 août, le prix d'une pièce du 20 novembre, le détail sous la ligne du 4 novembre) : aucun document de ces lots ne porte la ligne à faire monter.</p>
+<h2 id="ce-qui-reste-ouvert">Ce qui reste ouvert</h2>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th>Qui</th>
+</tr></thead><tbody>
+<tr>
+<td>la consigne du détail, à éprouver contre le vrai modèle : redicter sa liste du chêne et regarder le devis</td>
+<td>lui, sur son espace ; ou une session dont la clé OpenAI n'est pas plafonnée</td>
+</tr>
+<tr>
+<td>la règle A perd un article nommé d'abord par sa marque (« Fertiligène gazon » ne répond plus à « engrais gazon »)</td>
+<td>son choix, accepté ; à revoir s'il le signale</td>
+</tr>
+<tr>
+<td>les trois micros qui ne passent pas par <code>magnetophone.ts</code></td>
+<td><code>TODO.md</code></td>
+</tr>
+<tr>
+<td>sur iPhone, que la veille respecte le verrou de l'écran dans l'appli installée</td>
+<td>pas vérifiable ICI ; à jouer sur son téléphone : dicter une minute sans toucher l'écran</td>
+</tr>
+<tr>
+<td>ce qu'il dit après une coupure est perdu : la dictée ne se reprend pas, elle s'envoie ou se jette</td>
+<td>limite assumée ; le verrou de l'écran rend la coupure rare</td>
+</tr>
+<tr>
+<td>« Norman » mal entendu ne reçoit aucun prix : la règle A veut le mot de l'article</td>
+<td>l'indice de dictée doit le faire entendre ; à regarder sur sa prochaine dictée</td>
+</tr>
+<tr>
+<td>le prix du sapin déjà posé sous son chêne (s'il l'a touché) reste sur ce devis</td>
+<td>lui : le retirer de la ligne</td>
+</tr>
+</tbody></table></div>
+</main>
+</body>
+</html>

@@ -84,7 +84,7 @@ Une seule règle : `mainDoeuvreAdditionnee` (`src/lib/feuille-main-oeuvre.ts`), 
 `ARCHITECTURE.md` §745. Avant d'y toucher :
 
 - **Whisper ne garde que les 223 DERNIERS jetons de l'indice** (`whisper/decoding.py`, ligne 609). `construireIndiceDictee` écrit donc le plus important en dernier ; un mot ajouté en tête est le premier à tomber ;
-- **ses mots viennent de quatre sources** (`indicePourDictee`) : les essences de sa grille, ses cartes du catalogue et leurs « mes mots », les termes du métier, puis le fond de langue (`MOTS_DU_METIER`) ;
+- **ses mots viennent de cinq sources** (`indicePourDictee`) : les essences de sa grille, ses cartes du catalogue et leurs « mes mots », le mot de chacun de ses articles fournisseurs (`articleDuPrix`), les termes du métier, puis le fond de langue (`MOTS_DU_METIER`) ;
 - **tout chemin qui transcrit passe `indicePourDictee(ctx)`** ; sans indice, le fournisseur souffle le seul fond de langue ;
 - **le nom du fichier envoyé sort des octets** (`reconnaitreAudio`) : aucun fournisseur de transcription ne reçoit le type annoncé par le téléphone, et `transcrire` n'a plus que `(octets, indice?)` ;
 - **un outil de mesure prend ses clés par `import "./_cles-de-l-espace-posees";`, en PREMIÈRE ligne d'import** : posé plus bas, il arrive après que les réglages ont été lus et gardés (`test-cles-de-l-espace.ts`) ;

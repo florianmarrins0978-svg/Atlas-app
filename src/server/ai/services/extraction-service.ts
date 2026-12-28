@@ -108,6 +108,13 @@ Règles absolues :
       grosses charpentières qui partent vers le voisin on les retient »
       -> "libelle": "Élagage d'un frêne",
          "detail": "Suppression du bois mort, allègement, rétention des grosses charpentières qui partent vers le voisin."
+  **"detail" ne redit jamais ce que "libelle" dit déjà**, même en d'autres mots : le client lirait
+  deux fois le même travail. Quand "libelle" porte une liste (« deux points »), chaque élément de la
+  liste est déjà écrit : "detail" ne garde que ce qu'aucun élément ne dit, sinon il vaut null.
+    « chêne face à la maison deux points taille de mise en sécurité du gros bois mort, réduction de la
+      hauteur, broyage sur place, et on protège bien la toiture »
+      -> "libelle": "Chêne face à la maison :\\nTaille de mise en sécurité du gros bois mort\\nRéduction de la hauteur\\nBroyage sur place",
+         "detail": "Protection de la toiture."
 
 ${REDIGER_UN_LIBELLE}
   "libelle" nomme le travail ; ses mesures restent dans "description", sa façon de faire dans "detail".

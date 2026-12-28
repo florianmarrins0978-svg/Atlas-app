@@ -2,6 +2,12 @@
 
 Trié le 26 décembre 2026 (`docs/lot-tri-du-todo.md`) : 410 entrées en sont sorties, 363 réglées et 47 vieux essais sans trace retirés sur son « Oui » (ses phrases qui n'étaient écrites nulle part ailleurs sont recopiées dans ce document) ; 208 autres, que le tri croit réglées mais qui portent un reste possible, sont restées, marquées « [tri du 26 décembre 2026 : réglé, sauf un reste à relire] ». Elles se relisent telles qu'elles étaient par `git show 553f026:TODO.md`, et un renvoi « `TODO.md` §… » d'un document plus ancien y trouve sa cible.
 
+## ⏳ LA DICTÉE COUPÉE PAR LA VEILLE, LE SAPIN SOUS LA BONNE LIGNE, LE DÉTAIL SANS DOUBLE (28 décembre 2026) : CODÉ SUR `claude/tender-gauss-3kcubx` ; SON GO POUR LA BATTERIE ET `main`
+
+- Document : `docs/lot-dictee-coupee-et-prix-sous-la-bonne-ligne.md`.
+- À jouer chez lui : redicter sa liste du chêne (le détail ne doit plus redire la liste) ; dicter une minute sans toucher l'écran (l'écran reste allumé).
+- Dette vue en chemin : trois micros (`DicterDansLeDevis.tsx`, `DicterCoordonnees.tsx`, `AssistantSidebar.tsx`) écrivent leur propre `MediaRecorder` au lieu de `magnetophone.ts` ; coupés par la veille, ils envoient ce qui a été capté sans le dire. Les ramener sur le magnétophone, dans leur propre lot.
+
 ## ⏳ LA FACTURE D'ACOMPTE, POUR TOUS SES CLIENTS (27 et 28 décembre 2026) : SA A, CODÉE SUR SA BRANCHE ; À LUI DE CONFIRMER LA 2 SUR SA PLANCHE, PUIS SON GO POUR LA BATTERIE ET `main`
 
 | Qui | Quoi |

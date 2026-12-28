@@ -146,6 +146,18 @@ test("sur un devis tapé à la main, tous les prix qui répondent, le moins cher
   assert.deepEqual(prixAchatsProposes("", tous), []);
 });
 
+test("la ligne doit dire ce qu'on achète : un mot du nom qui n'est pas l'article ne suffit pas", () => {
+  // Sa capture du 28 décembre 2026 : sous l'élagage de son chêne, « Bois coupé
+  // en 50 cm » recevait ses sapins « NORDMAN COUPE » par le seul « coupé ».
+  const sapin = { ...ciment, id: "n1", nom: "NORDMAN COUPE 150/175", prixHt: "21.00", societeNom: "GAEC de la FONTAINE" };
+  const grand = { ...sapin, id: "n2", nom: "NORDMAN COUPE 200/250", prixHt: "27.30" };
+  const chene = "Chêne face à la maison :\nRéduction de la hauteur\nBois coupé en 50 cm, broyage des branches sur place.";
+  assert.deepEqual(prixAchatsProposes(chene, [sapin, grand]), []);
+  assert.deepEqual(prixAchatsProposes("Plantation de Nordman\nPlants en conteneur 250.", [sapin, grand]).map((c) => c.id), ["n1", "n2"]);
+  // Le fournisseur seul ne dit pas l'article non plus.
+  assert.deepEqual(prixAchatsProposes("Nettoyage de la fontaine", [sapin]), []);
+});
+
 test("un prix d'achat se dit comme il le paie, et le fournisseur reste écrit sous la ligne", () => {
   const sp = (t: string) => t.replace(/[\u00a0\u202f]/g, " ");
   assert.equal(sp(prixDAchatEnMots({ prixHt: "8.90", unite: "sac" })), "8,90 € HT le sac");

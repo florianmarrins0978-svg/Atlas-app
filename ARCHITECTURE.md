@@ -35335,7 +35335,8 @@ codée le 19 (migration 0132).
    générale de sa rubrique), puis rend « à chiffrer ». **Les deux recherches
    suivent la même règle de mots** (`lesMieuxNommees`) : la vente cherchée à
    la lettre et l'achat par les mots faisaient passer l'achat devant (trouvé
-   par la suite rouge le jour même).
+   par la suite rouge le jour même). L'achat y ajoute une porte depuis le
+   28 décembre 2026 : la ligne doit dire l'article (§783).
 5. **Le matériel dicté part toujours au devis**, « à chiffrer » sans prix
    (sa réponse du 19 octobre) ; sans matériel ni prix d'achat, le complément
    (`completerParSesAchats`) ne touche à rien. Quand aucun prix ne sort, ses
@@ -37783,7 +37784,7 @@ recherche.
 **Le devis tapé à la main.** Sous une ligne sans prix, ses prix d'achat chez
 ses fournisseurs (`PrixDAchatDeLaLigne`), le moins cher d'abord, par la règle
 du devis dicté (`prixAchatsProposes`, dont `prixAchatCorrespondant` garde le
-premier : une seule règle). Un appui pose le prix × sa marge
+premier : une seule règle ; la ligne doit dire l'article, §783). Un appui pose le prix × sa marge
 (`choisirUnPrixDAchatAction`, qui relit prix et marge en base à partir du seul
 identifiant), et le fournisseur reste écrit sous la ligne
 (`lignes_prix.achat_retenu`, migration 0188, expand seul).
@@ -43873,7 +43874,8 @@ le sont.
 - `indicePourDictee` (`src/server/ai/indice-dictee.ts`) ajoute à ses mots les
   **essences de sa grille** (`essenceDeCase`, `src/lib/grille-prix.ts`) :
   « ml|Photinia » souffle « Photinia ». Une essence mal entendue créait une
-  case de haie de plus (« Fautigna ») ;
+  case de haie de plus (« Fautigna »). Et, depuis le 28 décembre 2026, le
+  mot de chacun de ses articles fournisseurs (`articleDuPrix`, §783) ;
 - le micro du devis (`lireRetouchesDictees`) écoute avec ses mots, comme la
   dictée du chantier ; `indice` y est obligatoire, pour qu'un chemin neuf ne
   l'oublie pas ;
@@ -45270,3 +45272,14 @@ absence comme « pas encore choisi ».
 - **Une ligne dont l'ancien prix part pendant qu'elle le remplace s'ajoute** (`prendreLesLignes`) : elle était comptée refusée, et l'étiquette répondait « Réessayez ».
 - **Pendant qu'une hausse attend, un devis ne se retire pas non plus** (`BoutonRetirer`, `hausseEnCours`) : écrite d'abord, la hausse rend ses prix les siens, et le devis retiré ensuite ne les emportait plus.
 - Éprouvé par `scripts/test-gestes-des-prix-db.ts` (sous `atlas_app`, par les actions : changer, même montant, refus, prix retiré ; hausse au centime, prix vus seuls, taux refusés, une seule société, prix augmenté puis devis retiré ; l'étiquette à la pièce, reprise par sa référence, refusée sans prix, sans nom ou chez un partenaire ; la lecture d'une étiquette par un lecteur de suite ; trois courses à deux gestes ; un autre patron ; rien d'autre qui bouge), `scripts/test-gestes-des-prix-e2e.ts` (les cinq gestes par l'écran, chacun avec son « Annuler »), `scripts/test-feuilles-du-taux.ts` et `scripts/test-etiquette-lue.ts`. Le vrai lecteur d'étiquettes demande une clé créditée : il se joue sur son espace.
+
+## §783 : La dictée coupée par la veille part, et le prix d'achat va sous la ligne qui dit l'article
+
+Le 28 décembre 2026 (`docs/lot-dictee-coupee-et-prix-sous-la-bonne-ligne.md`).
+
+- **Le magnétophone entend l'arrêt qu'il subit** (`magnetophone.ts`) : la fin de l'enregistrement s'écoute dès `demarrer`, une fois. La veille coupe le micro et le navigateur arrête l'enregistrement de lui-même ; `arreter` attendait ensuite un second événement que `stop()` ne rend jamais sur un enregistrement arrêté, et l'avion tournait sans fin. La coupure se dit, le chrono s'arrête, et l'avion envoie le son gardé (« Jetez, puis redictez » avant la première seconde, que l'avion refuse).
+- **L'écran reste allumé pendant les quatre dictées** (`useEcranAllume`, Screen Wake Lock) : pris pendant l'enregistrement, repris au retour de la page, rendu à l'arrêt ; refusé, rien ne change.
+- **Un prix d'achat ne se propose que si la ligne dit l'article** (son choix A) : `articleDuPrix` rend le premier mot qui compte de son nom (« Nordman » pour « NORDMAN COUPE 150/175 »), et `prixAchatsProposes` ne garde que les articles dont la ligne le dit ; le reste du nom et le fournisseur départagent. « Bois coupé en 50 cm » recevait ses sapins par le seul « coupé ». Les tarifs de vente gardent leur rapprochement.
+- **La dictée écoute ses articles** : `indicePourDictee` souffle `articleDuPrix` de chaque prix d'un fournisseur (pas d'un partenaire), pour que « Nordman » ne s'écrive plus « Norman ».
+- **Le détail ne redit pas le libellé** : la consigne d'extraction le dit, avec sa liste du chêne. Pas éprouvé contre un vrai modèle (clé de la session plafonnée).
+- Éprouvé par `test-dictee-coupee-e2e.ts` (neuf : la piste coupée sous la page, rouge sur l'ancien magnétophone et sans le verrou), `test-prix-achat.ts`, `test-vocabulaire-dictee.ts` (sous `atlas_app`).
