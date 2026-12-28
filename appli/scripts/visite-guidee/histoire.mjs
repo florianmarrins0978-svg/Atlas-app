@@ -184,9 +184,16 @@ async function vivreLe(jour) {
 }
 
 class Fin extends Error {}
+/**
+ * Ce qu'on attend d'un écran (une page, un bouton) : deux minutes. À l'heure de
+ * l'histoire, chaque page demandée au serveur met une seconde, et une page touchée
+ * part après celles que l'écran demande d'avance pour ses liens (mesuré le
+ * 28 décembre 2026 : le planning parti 5,4 s après le geste, derrière douze autres).
+ */
+const ATTENTE = 120000;
 async function figer(nom, { attendre, p = page } = {}) {
   await p.waitForLoadState("networkidle");
-  if (attendre) await p.waitForSelector(attendre, { timeout: 30000 });
+  if (attendre) await p.waitForSelector(attendre, { timeout: ATTENTE });
   await p.waitForTimeout(700);
   // Pour le relire : son image et son texte, à la taille du téléphone.
   if (IMAGES) {
@@ -202,14 +209,14 @@ const toucher = async (sel, p = page) => { await p.locator(sel).first().click();
 /**
  * Un lien qui change de page : le réseau est calme avant que la page neuve soit là,
  * et l'on figeait encore l'ancienne (le planning figé sur l'accueil). On attend son
- * adresse. Pas `toucher` : « Nouveau chantier », un lien lui aussi, ouvre sa fiche
- * sur l'accueil sans changer d'adresse.
+ * adresse (`ATTENTE`). Pas `toucher` : « Nouveau chantier », un lien lui aussi,
+ * ouvre sa fiche sur l'accueil sans changer d'adresse.
  */
 const suivre = async (sel, p = page) => {
   const cible = p.locator(sel).first();
   const vers = new URL(await cible.getAttribute("href"), BASE).pathname;
   await cible.click();
-  await p.waitForURL((u) => u.pathname === vers, { timeout: 30000 });
+  await p.waitForURL((u) => u.pathname === vers, { timeout: ATTENTE });
   await p.waitForLoadState("networkidle");
   await p.waitForTimeout(500);
 };
@@ -344,7 +351,7 @@ async function histoire() {
   await vivreLe("2026-11-10T18:00:00+01:00");
   await aller(`/chantiers/${costa}/facture`);
   await toucher('button:has-text("Créer la facture")');
-  await page.waitForSelector('[data-atlas="envoyer-la-facture"]', { timeout: 30000 });
+  await page.waitForSelector('[data-atlas="envoyer-la-facture"]', { timeout: ATTENTE });
   await toucher('[data-atlas="envoyer-la-facture"]');
   const facturee = await chezLeClient(await lienDeLaFacture(costa));
   await facturee.context().close();
@@ -359,7 +366,7 @@ async function histoire() {
   await page.fill('input[placeholder="Votre question…"]', "Il me semble que dans le devis chez Costa il y avait une ligne de claustra. Retrouve-la avec son prix.");
   await figer("01c-assistant-question");
   await toucher('button[aria-label="Envoyer"]');
-  await page.waitForFunction(() => /Sources/.test(document.body.innerText), null, { timeout: 120000 });
+  await page.waitForFunction(() => /Sources/.test(document.body.innerText), null, { timeout: ATTENTE });
   await figer("01d-assistant-reponse");
   await aller("/");
   await suivre('a[href="/clients"]');
@@ -515,7 +522,7 @@ async function histoire() {
   for (const tache of await page.locator('[data-atlas="tache-du-retour"]').all()) await tache.click();
   await page.fill('[data-atlas="a-signaler"]', "Le client garde le bois du tilleul, pour sa cheminée.");
   await toucher('[data-atlas="envoyer-le-retour"]');
-  await page.waitForSelector('[data-atlas="retour-envoye"]', { timeout: 30000 });
+  await page.waitForSelector('[data-atlas="retour-envoye"]', { timeout: ATTENTE });
 
   // ── Le jeudi 26 novembre : le chantier est passé, sa facture part ──
   await vivreLe("2026-11-26T08:30:00+01:00");
@@ -531,7 +538,7 @@ async function histoire() {
   const facture = `/chantiers/${lefevre}/facture`;
   if (new URL(page.url()).pathname !== facture) throw new Error(`Le chantier de Terminés ouvre ${page.url()}, pas sa facture.`);
   await toucher('button:has-text("Créer la facture")');
-  await page.waitForSelector('[data-atlas="envoyer-la-facture"]', { timeout: 30000 });
+  await page.waitForSelector('[data-atlas="envoyer-la-facture"]', { timeout: ATTENTE });
   await figer("27-facture");
 
   // Ses essais, chacun défait avant le suivant : le PDF, « Facture acquittée »,
@@ -544,7 +551,7 @@ async function histoire() {
   // Un bouton qui pousse son adresse : rien d'autre ne dit que la page neuve est là.
   const modifier = `${facture}/travaux-supplementaires`;
   await toucher('[data-atlas="ajouter-travaux-supplementaires"]');
-  await page.waitForURL((u) => u.pathname === modifier, { timeout: 30000 });
+  await page.waitForURL((u) => u.pathname === modifier, { timeout: ATTENTE });
   await page.waitForLoadState("networkidle");
   await figer("27-travaux-en-plus");
   // Chaque champ s'écrit au serveur : la page rouverte montre ce qui est gardé.
@@ -623,7 +630,7 @@ async function histoire() {
   execFileSync("python3", ["-I", path.join(ici, "ticket.py"), ticket]);
   const [choix] = await Promise.all([page.waitForEvent("filechooser"), page.locator('button:has-text("Scanner un ticket")').first().click()]);
   await choix.setFiles(ticket);
-  await page.getByPlaceholder("Station, magasin…").waitFor({ timeout: 120000 });
+  await page.getByPlaceholder("Station, magasin…").waitFor({ timeout: ATTENTE });
   await page.waitForLoadState("networkidle");
   await unAchat({ ou: "Station du Rond-Point", date: "2026-11-17", nature: "Carburant", total: "72,40" });
   await figer("37-tva-ticket-lu");
