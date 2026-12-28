@@ -131,6 +131,24 @@ async function main() {
     assert.ok(resultat.lignes[0].ligneId, "Sans identifiant, la copie devrait recopier un montant — ce qui est refusé");
   });
 
+  // **Vu le 28 décembre 2026, en refigeant la visite guidée** : à côté de
+  // `totalHt` et `totalTtc`, le `montant` nu d'une ligne se lisait TTC, et
+  // l'assistant annonçait « 495,00 € TTC » une ligne de 495 € HT.
+  await test("Les lignes que lit l'assistant disent hors taxes : « montantHt », jamais un « montant » nu", async () => {
+    const trouvees = (await getOutil("RechercherLignesDevis")!.executer({ ctx: A, chantierId: chantierDurand.id }, { motCle: "élagage" })) as {
+      lignes: Record<string, unknown>[];
+    };
+    assert.equal(trouvees.lignes[0].montantHt, "450.00");
+    assert.ok(!("montant" in trouvees.lignes[0]), `un montant nu : ${Object.keys(trouvees.lignes[0]).join(", ")}`);
+    const lu = (await getOutil("LireDevis")!.executer({ ctx: A, chantierId: chantierBernard.id }, { chantierId: chantierBernard.id })) as {
+      existe: boolean;
+      lignes?: Record<string, unknown>[];
+    };
+    assert.equal(lu.existe, true);
+    assert.deepEqual(lu.lignes?.map((l) => l.montantHt), ["450.00", "120.00"]);
+    assert.ok(lu.lignes!.every((l) => !("montant" in l)), "un montant nu sur une ligne lue");
+  });
+
   // --- Le parcours entier, tel qu'il le vivra ------------------------------
 
   await test("« Reprends la ligne d'élagage du devis de Bernard » prépare une proposition", async () => {

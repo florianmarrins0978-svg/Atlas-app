@@ -43,13 +43,16 @@ export const rechercherLignesDevis: Outil = {
     if (lignes.length === 0) return { trouve: false, raison: "Aucune ligne de devis ne correspond." };
     // **La ligne est la pièce** (planche B du 27 octobre 2026) : c'est elle
     // qu'il touche, et elle ouvre le devis où elle est écrite.
+    // Le hors taxes se nomme, comme dans `LireDevis` : un `montant` nu se lisait TTC.
     return {
       trouve: true,
-      lignes: lignes.map(({ devisId, ...l }) => ({
+      lignes: lignes.map(({ devisId, montant, prixUnitaire, ...l }) => ({
         ...l,
+        montantHt: montant,
+        prixUnitaireHt: prixUnitaire,
         piece: pieceDuDevis(
           { devisId, numero: l.numeroDevis, date: l.dateEmission },
-          { titre: l.libelle, montant: l.montant }
+          { titre: l.libelle, montant }
         ),
       })),
     };

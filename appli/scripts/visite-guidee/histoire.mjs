@@ -409,8 +409,9 @@ async function histoire() {
   await figer("01c-assistant-question");
   await toucher('button[aria-label="Envoyer"]');
   await page.waitForFunction(() => /Sources/.test(document.body.innerText), null, { timeout: 120000 });
-  const reponse = await page.locator("body").innerText();
-  if (!/claustra/i.test(reponse) || !/495|165/.test(reponse)) throw new Error(`L'assistant n'a pas retrouvé la ligne de claustra et son prix : ${reponse.slice(-400)}`);
+  const reponse = await page.locator('[data-atlas="bulle-assistant"]').last().innerText();
+  // La ligne vaut 495 € hors taxes : une réponse qui dit TTC est fausse.
+  if (!/claustra/i.test(reponse) || !/495|165/.test(reponse) || /TTC/i.test(reponse)) throw new Error(`L'assistant n'a pas retrouvé la ligne de claustra et son prix hors taxes : « ${reponse} »`);
   await figer("01d-assistant-reponse");
   await aller("/");
   await suivre('a[href="/clients"]');
