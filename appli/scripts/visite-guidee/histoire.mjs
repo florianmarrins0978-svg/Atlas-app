@@ -504,7 +504,8 @@ async function histoire() {
   for (const demi of [0, 1]) {
     if (demi) await toucher('[data-atlas="equipe"][data-vide="1"]');
     for (const qui of ["Paul", "Kévin"]) await toucher(`[data-atlas="choisir"] button:has-text("${qui}")`);
-    await toucher('[data-atlas="choisir"] button:has-text("Fermer")');
+    // « Valider » depuis sa planche A du 7 décembre 2026 : son repère, pas son mot.
+    await toucher('[data-atlas="choisir"] button[data-fini]');
   }
   await figer("23-planning-salaries");
   await page.locator('[data-atlas="feuille"]').first().scrollIntoViewIfNeeded();
