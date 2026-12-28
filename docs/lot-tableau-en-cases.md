@@ -113,7 +113,7 @@ Première revue (skill `revue-des-oublis`, après le premier jet), 17 trouvaille
 | le tableau quitté, `AllureClient.tsx` (`tableauQuitte`) | perdu au rechargement | `formeQuittee` dans le brouillon ; cas navigateur après `page.reload` |
 | le mode d'emploi, `src/lib/fiches-mode-emploi/reglages.ts` | « Votre tableau » sans fiche | `reglages-allure-tableau` ; `npx tsx scripts/test-mode-emploi.ts` |
 | la mémoire, `git diff -- CHANGELOG.md TODO.md` | rien d'écrit pour le lot | `CHANGELOG.md`, `TODO.md`, `PROJECT_STATE.md`, `ARCHITECTURE.md` §786 |
-| la migration, `drizzle/0260_le_tableau_en_cases.sql` | pas éprouvée sur une base habitée | `scripts/test-migration-0277-base-habitee.ts`, 5 cas, rouge quand la contrainte passe à 81 |
+| la migration, `drizzle/0277_le_tableau_en_cases.sql` (0260 à sa livraison, renumérotée à la batterie commune du 28 décembre) | pas éprouvée sur une base habitée | `scripts/test-migration-0277-base-habitee.ts`, 5 cas, rouge quand la contrainte passe à 61 (81 à sa livraison, la borne d'alors) |
 | les doublons, `git grep -n "reduce((s, c) => s + c.largeur" -- src` | largeurs, bords, franchise, trois peintres de PDF | `largeurDesColonnes`, `bordsDesColonnes`, `enFranchise` une fois, `peindreLaPremierePage` ; `npx tsx scripts/test-pas-de-doublon.ts` |
 | le retour de Placer, `src/app/reglages/documents/allure/placer/page.tsx` | sa flèche ramenait à « L'allure » | `?depuis=tableau`, `placer/page.tsx` ; cas navigateur « Placer le logo et les phrases » |
 | les écrans, `npm run voir` | pas regardés | regardés : `npm run voir -- /reglages/documents/allure/tableau`, `/placer?depuis=tableau`, `/reglages/documents/allure` |

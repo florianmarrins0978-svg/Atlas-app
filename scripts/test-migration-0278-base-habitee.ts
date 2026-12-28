@@ -15,8 +15,8 @@ import { Pool } from "pg";
  * s'écrit après. Modèle : `test-migration-0277-base-habitee.ts`.
  */
 
-const FICHIER = path.join(__dirname, "..", "drizzle", "0273_la_facture_en_cases.sql");
-const SCHEMA = `epreuve_0273_${process.pid}`;
+const FICHIER = path.join(__dirname, "..", "drizzle", "0278_la_facture_en_cases.sql");
+const SCHEMA = `epreuve_0278_${process.pid}`;
 const ENTREPRISES = ["11111111-1111-1111-1111-111111111111", "44444444-4444-4444-4444-444444444444"];
 
 let echecs = 0;

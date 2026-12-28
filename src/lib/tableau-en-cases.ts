@@ -286,11 +286,12 @@ const REGLES: Readonly<Record<DocumentHabille, Readonly<Record<Partie, readonly 
   },
   // « Date d'échéance » et « Date des travaux » avant « Date », « Devis n° »
   // avant « N° » ; « Net à payer » et « Reste dû » au net, que la facture
-  // seule porte.
+  // seule porte. « Date de l'opération » dit le jour où elle a été faite, la
+  // date des travaux : avant « Opérations », qui dit ce qu'elle facture.
   facture: {
     cases: [
       [/\becheance\b|\bpayable\b|\bexigib/, "echeance"],
-      [/\btravaux\b|\bintervention\b|\bexecution\b|\brealis/, "travaux"],
+      [/\btravaux\b|\bintervention\b|\bexecution\b|\brealis|\bdate (de l |des )operations?\b/, "travaux"],
       [/\bdevis\b/, "devis"],
       [/\boperations?\b/, "operations"],
       NUMERO,
@@ -393,8 +394,8 @@ const TVA_DE_L_APPLI: readonly [string, number][] = [["base", 70], ["taux", 46],
 /**
  * Les colonnes de l'appli, pour une partie que la lecture n'a pas trouvée. Sur
  * la facture, ce que sa forme Cause écrit en haut (l'échéance, la date des
- * travaux, le devis) et le net à payer aux totaux ; la page les ramène à ce
- * qu'elle tient (`formeDeLAppli`).
+ * travaux, le devis, ce qu'elle facture) et le net à payer aux totaux ; la
+ * page les ramène à ce qu'elle tient (`formeDeLAppli`).
  */
 const COLONNES_DE_L_APPLI: Readonly<Record<DocumentHabille, Readonly<Record<Partie, readonly [string, number][]>>>> = {
   devis: {
@@ -404,7 +405,7 @@ const COLONNES_DE_L_APPLI: Readonly<Record<DocumentHabille, Readonly<Record<Part
     totaux: [["ht", 80], ["tva", 70], ["ttc", 90]],
   },
   facture: {
-    cases: [["numero", 80], ["date", 64], ["echeance", 64], ["travaux", 90], ["devis", 80]],
+    cases: [["numero", 80], ["date", 64], ["echeance", 64], ["travaux", 90], ["devis", 80], ["operations", 110]],
     lignes: LIGNES_DE_L_APPLI,
     tva: TVA_DE_L_APPLI,
     totaux: [["ht", 72], ["tva", 62], ["ttc", 80], ["acompte", 64], ["net", 80]],
@@ -514,9 +515,11 @@ function avecLesObligatoires(p: PartieReglee, partie: Partie, s: CeQuIlPorte, pe
       r = ajoutee;
       continue;
     }
-    const vides = r.colonnes.map((c, i) => [c, i] as const).filter(([c]) => !c.donnee || !obligatoires(partie, s).includes(c.donnee));
-    if (vides.length === 0) continue;
-    const [, i] = vides.reduce((a, b) => (b[0].largeur > a[0].largeur ? b : a));
+    const libres = r.colonnes.map((c, i) => [c, i] as const).filter(([c]) => !c.donnee || !obligatoires(partie, s).includes(c.donnee));
+    const vides = libres.filter(([c]) => !c.donnee);
+    const prises = vides.length > 0 ? vides : libres;
+    if (prises.length === 0) continue;
+    const [, i] = prises.reduce((a, b) => (b[0].largeur > a[0].largeur ? b : a));
     r = { ...r, colonnes: r.colonnes.map((c, j) => (j === i ? { ...c, ...colonne } : c)) };
   }
   return r;

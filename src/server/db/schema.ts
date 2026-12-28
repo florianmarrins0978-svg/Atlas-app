@@ -4979,7 +4979,7 @@ export const facturesAtlas = pgTable(
 
 /**
  * Les paiements dont la facture Cause attend le SIRET ou l'adresse de
- * l'artisan, ou l'identité de Cause (migration 0275, sa réponse du
+ * l'artisan, ou l'identité de Cause (migration 0279, sa réponse du
  * 28 décembre 2026). Une ligne part dans la transaction qui écrit sa facture
  * (`emettreLesFacturesEnAttente`, `emettreLaFactureDAbonnement`).
  */
@@ -5009,7 +5009,7 @@ export const facturesAtlasEnAttente = pgTable(
 );
 
 /**
- * Les relances parties pour une facture Cause qui attend (migration 0276, sa
+ * Les relances parties pour une facture Cause qui attend (migration 0280, sa
  * réponse du 28 décembre 2026, `src/lib/relances-facture-cause.ts`) : une
  * ligne par e-mail, que sa clé empêche de repartir. Ni UPDATE : une ligne se
  * retire quand son e-mail n'est pas parti, et l'heure suivante la refait.

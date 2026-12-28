@@ -219,8 +219,8 @@ async function effacerCeQuiNAppartientAAucunClient(
  * |---|---|
  * | `entreprises` (la ligne) | sa réponse, et le cocontractant de Cause : ses factures d'abonnement le nomment |
  * | `abonnements`, `factures_atlas`, `evenements_paiement` | la relation de Cause avec lui ; ses factures d'abonnement, Cause les garde dix ans pour son propre compte |
- * | `factures_atlas_en_attente` | un paiement reçu dont la facture attend son SIRET, son adresse, ou que le registre confirme son SIRET : Cause la lui doit encore (migration 0275) |
- * | `relances_factures_atlas` | les relances parties pour cette facture : effacées sans elle, elles repartiraient du début (migration 0276) |
+ * | `factures_atlas_en_attente` | un paiement reçu dont la facture attend son SIRET, son adresse, ou que le registre confirme son SIRET : Cause la lui doit encore (migration 0279) |
+ * | `relances_factures_atlas` | les relances parties pour cette facture : effacées sans elle, elles repartiraient du début (migration 0280) |
  * | `essais_par_siren`, `offres_prises` | un essai et une offre par entreprise : effacés, il en reprendrait un |
  * | `consommation_ia` | ce que Cause a payé pour lui chez les fournisseurs d'IA |
  * | `membres_entreprise` | se connecter encore, lire ses factures Cause, se réabonner |

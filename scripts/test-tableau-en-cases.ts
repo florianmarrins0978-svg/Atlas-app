@@ -501,6 +501,9 @@ cas("ce qu'une facture doit porter s'ajoute : son numéro, sa date, le net à pa
   assert.deepEqual(obligatoires("cases", situationDeLaPiece("facture", { ...piece, operations: false })), ["numero", "date"], "une facture d'avant demande ce qu'elle facture");
   assert.ok(!obligatoires("cases", situationDeLaPiece("devis", { ...piece, operations: true })).includes("operations"), "le devis dit ce qu'il facture");
   assert.equal(rangerLIntitule("cases", "Nature des opérations", "facture"), "operations");
+  // Le jour où elle a été faite est la date des travaux, pas ce qu'elle facture ni la date de la facture.
+  assert.equal(rangerLIntitule("cases", "Date de l'opération", "facture"), "travaux");
+  assert.equal(rangerLIntitule("cases", "Date des opérations", "facture"), "travaux");
   assert.ok(donnees(f.totaux).includes("net"), JSON.stringify(donnees(f.totaux)));
   assert.ok(donnees(f.totaux).includes("tva"), "assujetti, le total de TVA s'ajoute");
   const franchise = situationOrdinaire("franchise", "facture");
@@ -545,11 +548,36 @@ cas("comme le devis : son tableau, ses mesures, aux cases d'une facture ; la dur
   assert.ok(!donnees(tableauImprime(devis, ORD).totaux).includes("net"), "le devis imprime un net à payer");
   // Son tableau à elle, quand il part de celui-ci, le porte déjà.
   assert.ok(donnees(avecCeQuIlDoitPorter(f, FAC).totaux).includes("net"));
+  // Ce qu'elle facture s'ajoute à sa place, sans rien prendre aux cinq cases du devis.
+  assert.deepEqual(donnees(tableauImprime(f, FAC).cases), ["numero", "date", "echeance", null, "travaux", "operations"]);
+});
+
+cas("un devis à six cases : « Opérations » prend sur sa facture la case vide, jamais l'échéance ni la date des travaux ; sans case vide, la plus large de celles qui ne s'imposent pas", () => {
+  const colonne = (titre: string, donnee: string | null, largeur: number) => ({ titre, donnee, largeur });
+  const devis = (cases: ReturnType<typeof colonne>[]): FormeEnCases => ({ ...formeDeLAppli(ORD), cases: { hauteur: 30, colonnes: cases } });
+  const six = devis([
+    colonne("N°", "numero", 60), colonne("Le", "date", 50), colonne("Valable jusqu'au", "validite", 110),
+    colonne("Début", "debut", 120), colonne("Durée", "duree", 70), colonne("Objet", "titre", 100),
+  ]);
+  const f = formeDeLaFacture(six);
+  assert.ok(f);
+  const imprimees = tableauImprime(f, FAC).cases.colonnes;
+  assert.deepEqual(imprimees.map((c) => c.donnee), ["numero", "date", "echeance", "travaux", "operations", "titre"], "« Opérations » a pris une case remplie");
+  assert.equal(imprimees[4].titre, "Opérations");
+  // Sans case vide, ce qui ne s'impose pas cède sa place, le plus large d'abord : les trois qu'elle doit porter restent.
+  const pleine = devis([
+    colonne("N°", "numero", 60), colonne("Le", "date", 50), colonne("Valable jusqu'au", "validite", 110),
+    colonne("Début", "debut", 120), colonne("Objet", "titre", 70), colonne("Objet bis", "titre", 100),
+  ]);
+  const sansVide = tableauImprime(formeDeLaFacture(pleine)!, FAC).cases.colonnes.map((c) => c.donnee);
+  assert.deepEqual(sansVide, ["numero", "date", "echeance", "operations", "titre", "titre"]);
 });
 
 cas("le tableau de l'appli pour une facture : ses cases et ses totaux, et la TVA tient à côté des totaux", () => {
   const f = formeDeLAppli(FAC);
-  assert.deepEqual(donnees(f.cases), ["numero", "date", "echeance", "travaux", "devis"]);
+  // Ce qu'elle facture y est, comme ce qu'elle doit porter d'autre : il le règle (son intitulé, sa largeur).
+  assert.deepEqual(donnees(f.cases), ["numero", "date", "echeance", "travaux", "devis", "operations"]);
+  assert.ok(largeur(f.cases) <= LARGEUR_UTILE + 0.01, "ses six cases débordent la page");
   assert.deepEqual(donnees(f.totaux), ["ht", "tva", "ttc", "acompte", "net"]);
   assert.ok(largeur(f.tva) + ECART_DES_PARTIES + largeur(f.totaux) <= LARGEUR_UTILE + 0.01, "la TVA et les totaux débordent la page");
   assert.equal(titreDeLAppli("totaux", "net", "facture"), "Net à payer");

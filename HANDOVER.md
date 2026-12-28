@@ -1,5 +1,13 @@
 # Reprendre le travail
 
+## LA BATTERIE COMMUNE DES SESSIONS 5, 7 ET 8 (28 décembre 2026)
+
+Document de retour `docs/lot-batterie-commune-28-decembre.md`. Avant d'y toucher :
+
+- **les migrations de la session 7 sont 0279 et 0280** (0275 et 0276 sur sa branche, prises après la `0275_une_date_dite_une_fois` d'une branche active) ; ses 0262 et 0263 gardent leur numéro, sous les 0264 à 0273 de `main` : de simples `ADD COLUMN IF NOT EXISTS`, l'ordre n'y change rien ;
+- **« Opérations » est une case de la facture**, obligatoire dès qu'elle dit ce qu'elle facture (`obligatoires`, `src/lib/tableau-en-cases.ts`) : une référence de la forme Cause sans donnée de case disparaît de la facture en cases ;
+- **une référence d'article se borne par `referenceDuPrix`** (60 signes, `REFERENCE_AU_PLUS`), la règle de `main` : celle du lot 4, à 80, est fondue dedans.
+
 ## LA CASE RÉF. ET LA FACTURE EN CASES (28 décembre 2026), CODÉ, PAS SUR `main`
 
 `ARCHITECTURE.md` §787, migration 0278 (étendre seul), document de retour `docs/lot-la-facture-en-cases.md`. Avant d'y toucher :

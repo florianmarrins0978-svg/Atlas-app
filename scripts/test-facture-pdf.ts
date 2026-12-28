@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { composerFacturePdf, type FacturePdfData } from "../src/server/pdf/facture-pdf";
+import { composerFactureDAcomptePdf, composerFacturePdf, type FacturePdfData } from "../src/server/pdf/facture-pdf";
 import { composerDevisPdf } from "../src/server/pdf/devis-pdf";
 import { couleursDocument } from "../src/lib/design-tokens";
 import { PIED_DOCUMENT, type TraceDocument } from "../src/server/pdf/document-commun";
@@ -101,6 +101,18 @@ async function main() {
     assert.ok(textes.includes("Devis") && textes.includes("2026-0006"), "Sans ce rappel, le client doit rapprocher deux pièces lui-même.");
     const { trace: sansDevis } = await composerFacturePdf({ ...FACTURE, numeroDevis: null });
     assert.ok(!contenus(sansDevis).includes("Devis"), "Un numéro de devis inconnu ne doit pas ouvrir sa ligne.");
+  });
+
+  await cas("la facture d'acompte dit ses références par la liste de la facture : sa date, son devis, ce qu'elle facture ; ni échéance ni date des travaux", async () => {
+    const donnees = { ...FACTURE, dateTravaux: "2026-07-20", categorieOperations: "prestations" as const, noteDeLAcompte: "Acompte de 30 %" };
+    const facture = contenus((await composerFacturePdf(donnees)).trace);
+    for (const attendu of ["Échéance", "Travaux réalisés", "Opérations", "Prestations de services"]) assert.ok(facture.includes(attendu), `« ${attendu} » manque à la facture`);
+    const acompte = contenus((await composerFactureDAcomptePdf(donnees)).trace);
+    for (const attendu of ["Date", "03/08/2026", "Devis", "2026-0006", "Opérations", "Prestations de services"]) {
+      assert.ok(acompte.includes(attendu), `« ${attendu} » manque à la facture d'acompte`);
+    }
+    assert.ok(!acompte.includes("Échéance"), "la facture d'acompte, née payée, imprime une échéance");
+    assert.ok(!acompte.includes("Travaux réalisés"), "la facture d'acompte imprime une date des travaux");
   });
 
   await cas("elle porte les mentions légales de retard de paiement", async () => {

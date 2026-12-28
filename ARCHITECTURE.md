@@ -29226,7 +29226,7 @@ d'action serveur n'arrive jamais tel quel (piège 0 ter). C'est assumé : la
 fermeture est TENUE partout, elle est DITE là où il crée. Sous le ruban, depuis
 le 27 décembre 2026, une seconde ligne du même dessin (`RubanFactureCause`,
 `LigneDuRuban`) demande le SIRET et l'adresse que la facture Cause attend
-(§780), tant qu'une facture peut venir (`phraseDeLaFactureCause`) : elle
+(§783), tant qu'une facture peut venir (`phraseDeLaFactureCause`) : elle
 se tait en lecture seule (`accesOuvert`, la même règle que la fermeture), où
 Mon entreprise ne s'écrit plus, et devant qui ne l'ouvre pas.
 
@@ -35343,7 +35343,7 @@ codée le 19 (migration 0132).
    suivent la même règle de mots** (`lesMieuxNommees`) : la vente cherchée à
    la lettre et l'achat par les mots faisaient passer l'achat devant (trouvé
    par la suite rouge le jour même). L'achat y ajoute une porte depuis le
-   28 décembre 2026 : la ligne doit dire l'article (§783).
+   28 décembre 2026 : la ligne doit dire l'article (§784).
 5. **Le matériel dicté part toujours au devis**, « à chiffrer » sans prix
    (sa réponse du 19 octobre) ; sans matériel ni prix d'achat, le complément
    (`completerParSesAchats`) ne touche à rien. Quand aucun prix ne sort, ses
@@ -37229,7 +37229,7 @@ Contrôles : `test-reprise-des-prix`, `test-hausse-du-devis` (purs, verts), `tes
 
 Le dépôt lit les adresses des patrons par `adressesDesPatronsDans` (`membres-entreprise.ts`), écrite pour être la seule lecture de « qui est le patron » des envois d'Atlas ; l'e-mail d'avant l'effacement (`lot/fermeture-compte`) la reprendra à la fusion des deux lots.
 
-Depuis le 28 décembre 2026, elle attend le SIRET et l'adresse de l'artisan : §780.
+Depuis le 28 décembre 2026, elle attend le SIRET et l'adresse de l'artisan : §783.
 
 
 ## §568 : Un espace resté sur une branche de session finie rejoint `main` tout seul
@@ -37796,7 +37796,7 @@ recherche.
 **Le devis tapé à la main.** Sous une ligne sans prix, ses prix d'achat chez
 ses fournisseurs (`PrixDAchatDeLaLigne`), le moins cher d'abord, par la règle
 du devis dicté (`prixAchatsProposes`, dont `prixAchatCorrespondant` garde le
-premier : une seule règle ; la ligne doit dire l'article, §783). Un appui pose le prix × sa marge
+premier : une seule règle ; la ligne doit dire l'article, §784). Un appui pose le prix × sa marge
 (`choisirUnPrixDAchatAction`, qui relit prix et marge en base à partir du seul
 identifiant), et le fournisseur reste écrit sous la ligne
 (`lignes_prix.achat_retenu`, migration 0188, expand seul).
@@ -43897,7 +43897,7 @@ le sont.
   **essences de sa grille** (`essenceDeCase`, `src/lib/grille-prix.ts`) :
   « ml|Photinia » souffle « Photinia ». Une essence mal entendue créait une
   case de haie de plus (« Fautigna »). Et, depuis le 28 décembre 2026, le
-  mot de chacun de ses articles fournisseurs (`articleDuPrix`, §783) ;
+  mot de chacun de ses articles fournisseurs (`articleDuPrix`, §784) ;
 - le micro du devis (`lireRetouchesDictees`) écoute avec ses mots, comme la
   dictée du chantier ; `indice` y est obligatoire, pour qu'un chemin neuf ne
   l'oublie pas ;
@@ -45301,7 +45301,7 @@ absence comme « pas encore choisi ».
 
 | Décision | Pourquoi |
 |---|---|
-| chaque paiement entre dans `factures_atlas_en_attente` (migration 0275), puis la file part dans l'ordre des paiements ; ce qui attend le SIRET ou l'adresse de l'artisan, ou l'identité de Cause, y reste sans numéro | Stripe ne répète pas un crochet qui a reçu son 200 : sans file, le paiement était perdu pour la facture ; une seule porte tient l'ordre par construction (revue du septième temps, trouvailles 2 et 3) |
+| chaque paiement entre dans `factures_atlas_en_attente` (migration 0279), puis la file part dans l'ordre des paiements ; ce qui attend le SIRET ou l'adresse de l'artisan, ou l'identité de Cause, y reste sans numéro | Stripe ne répète pas un crochet qui a reçu son 200 : sans file, le paiement était perdu pour la facture ; une seule porte tient l'ordre par construction (revue du septième temps, trouvailles 2 et 3) |
 | `donneesFactureAtlas` contrôle les montants AVANT ce qui attend ; la ligne fige le taux de TVA du paiement | une pièce qui ne partira jamais n'entre pas dans la file, où elle bloquerait celles d'après ; un taux changé depuis ne la retient pas |
 | ce qui manque se lit par `ceQueLaFactureCauseAttend` (`src/lib/mentions-manquantes.ts`), que `donneesFactureAtlas` refuse avec `attend` et que l'accueil dit (`phraseDeLaFactureCause`) | une seule lecture de l'attente ; la ligne de l'accueil et la facture ne peuvent pas diverger |
 | elle attend aussi que le registre confirme le SIRET (sa réponse : « on attend »), lu par `manqueDuSiret`, la règle de ses propres devis et factures ; l'accueil ne le dit pas | un numéro inventé ne reçoit pas de facture ; une seule lecture du SIRET de l'émetteur (revue du huitième temps, trouvaille 7) ; il n'y a rien à taper |
@@ -45324,7 +45324,7 @@ absence comme « pas encore choisi ».
 | l'écran (`/reglages/factures-cause`) et ses deux routes (`/api/factures-cause/[id]/pdf`, `/api/factures-cause/comptable`) n'existent pas pour un autre compte : `notFound`, 404 | une adresse se tape ; un refus dirait qu'elle existe |
 | une facture partie s'ouvre dans la visionneuse ; « Pour votre comptable » se range par `BoutonTelechargerDocument` : la liste de l'année et ses PDF, l'année en cours et la précédente (`fichiersPourLeComptable`) | sa règle du 24 décembre 2026, toujours un retour ; une comptable clôt une année, et janvier regarde encore la précédente |
 | les relances partent du réveil de l'heure (`faireAvancerLesFacturesCause`), aux paliers de `joursDesRelances` : trois jours après le paiement, dix, puis chaque mois ; un réveil manqué n'en envoie qu'une, celle du dernier palier passé | sa réponse A ; un réveil en panne ne rattrape pas trois e-mails d'un coup |
-| chaque relance pose d'abord sa ligne (`relances_factures_atlas`, migration 0276, clé unique par entreprise), puis part ; partie chez aucun patron, la ligne se retire | la clé unique est le verrou d'un e-mail par palier ; l'écran ne dit pas « Relancé » pour un e-mail que personne n'a reçu |
+| chaque relance pose d'abord sa ligne (`relances_factures_atlas`, migration 0280, clé unique par entreprise), puis part ; partie chez aucun patron, la ligne se retire | la clé unique est le verrou d'un e-mail par palier ; l'écran ne dit pas « Relancé » pour un e-mail que personne n'a reçu |
 | aucune relance à un compte qui ne peut plus écrire (`peutCompleterMonEntreprise`, `SHOW transaction_read_only` sous `withEntreprise`) | la relance demande un geste qu'il ne peut plus faire ; la question se pose à la porte même qu'il passerait, pas à une copie de sa règle |
 | le registre qui dit « inconnu » ou « fermé » l'écrit une fois par SIRET et par verdict (`direQueLeRegistreLaBloque`, `cleDuRegistre`) | sa planche dessine l'e-mail de l'inconnu ; un SIRET fermé attendrait pour toujours sans un mot |
 | au réveil, une file dont plus rien ne manque part (`emettreLesFacturesEnAttente`), sous l'entreprise (`sousLEntreprise`), pas sous le compte d'un patron, même fermé ou en lecture seule | l'identité de Cause complétée après coup ne passe par aucune porte de l'artisan ; la facture est l'acte de Cause, comme au paiement (`emettreLaFactureDAbonnement`), et sous son compte celle d'un compte fermé échouait chaque heure |
@@ -45451,6 +45451,9 @@ faut mettre à la fois la A et la B »*.
 | `formeDuDevis` absent ou illisible veut dire « suit le devis » (`lireReglages`) ; sans ligne pour la facture, `factureDuDevis` | les lignes rangées avant 0278 n'ont pas la clé : les lire « Forme Cause » aurait changé ses factures sans un geste |
 | la forme d'une facture se fige à l'émission (`factures.doc_forme`, migration 0278) ; l'exemplaire acquitté la relit | une facture envoyée ne change pas quand il règle son tableau, comme l'allure (0074) et les places (0222) |
 | la facture en cases a ses cases (« Échéance », « Date des travaux », « Devis ») et ses totaux (« Acompte », « Net à payer ») ; le tampon ACQUITTÉE se pose aussi sur la page en cases (`poserLeTampon`) | ses mots de facture, pas ceux du devis |
+| « Opérations » (ce qu'elle facture, `categorieOperations` du §783) est une case de la facture, obligatoire dès qu'elle le dit (`Situation.operations`, `obligatoires`), et dans le tableau de l'appli ; une facture d'avant, un devis, n'en ont pas | ajoutée à la batterie commune du 28 décembre 2026 : la forme Cause l'écrit dans ses références, la page en cases ne lit que ses cases et la perdait |
+| une case qui s'impose sans place prend d'abord la case vide la plus large (une donnée du devis que la facture n'a pas, un intitulé sans donnée), puis la plus large de celles qui ne s'imposent pas (`avecLesObligatoires`) | « Comme le devis » à six cases : « Opérations » prenait l'échéance ou la date des travaux ; le commentaire promettait déjà la case vide |
+| « Date de l'opération » se lit comme la date des travaux (`REGLES`, avant « Opérations ») | le jour où elle a été faite ; lue « Opérations », la case aurait imprimé « Prestations de services » sous une date |
 | « Votre tableau », « Placer » et leur retour lisent le document de l'adresse (`documentDemande`, `adresseDe`) ; la photo d'une facture range son tableau sur la facture | un réglage de facture ouvert par erreur sur le devis aurait réglé le devis |
 | « La même chose pour la facture » la fait suivre le tableau du devis (`repriseParLaFacture`) | le bouton donne ce que son nom dit |
 

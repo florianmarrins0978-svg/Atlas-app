@@ -324,9 +324,11 @@ export async function composerFactureDAcomptePdf(
   data: FacturePdfData & { noteDeLAcompte: string },
   options: OptionsFacturePdf = {}
 ): Promise<{ pdf: Uint8Array; trace: TraceDocument }> {
-  const references: [string, string][] = [["Date", jourNumerique(data.dateEmission)]];
-  if (data.numeroDevis) references.push(["Devis", data.numeroDevis]);
-  references.push(...referenceDesOperations(data).map((r): [string, string] => [r.libelle, r.valeur]));
+  // La liste de la facture, moins ce qu'elle ne peut pas dire : née payée, elle
+  // n'a pas d'échéance ; versée avant les travaux, pas de date des travaux.
+  const references = referencesDeLaFacture(data)
+    .filter((r) => r.donnee !== "echeance" && r.donnee !== "travaux")
+    .map((r): [string, string] => [r.libelle, r.valeur]);
   return composerDocument(data, {
     allure: options.allure ?? null,
     logo: options.logo ?? null,

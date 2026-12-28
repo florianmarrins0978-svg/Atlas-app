@@ -13,8 +13,8 @@ import { Pool } from "pg";
  * devis envoyé immuable, et ses contraintes tiennent sur les lignes d'après.
  */
 
-const FICHIER = path.join(__dirname, "..", "drizzle", "0260_le_tableau_en_cases.sql");
-const SCHEMA = `epreuve_0260_${process.pid}`;
+const FICHIER = path.join(__dirname, "..", "drizzle", "0277_le_tableau_en_cases.sql");
+const SCHEMA = `epreuve_0277_${process.pid}`;
 const ENTREPRISES = ["11111111-1111-1111-1111-111111111111", "44444444-4444-4444-4444-444444444444"];
 
 let echecs = 0;

@@ -133,6 +133,7 @@
 <p>Ses réponses devant <code>appli/soignee/sa-reference-sur-la-ligne.html</code> et <code>appli/soignee/la-facture-en-cases.html</code>. Et sa consigne toujours valable :</p>
 <blockquote>Vérifie qu'il n'y a pas de doublon pas de rustine tout soit corriger à la racine / Je veux des teste en base réel pour vérifier avec plusieurs situation que tout fonctionne et rien n'ai passer ailleurs / Corrige à chaque problème et revérifie que ça fonctionne</blockquote>
 <h2 id="les-inventaires">Les inventaires</h2>
+<p>Tirés à sa livraison (<code>74d3e03</code>), sur le diff du lot contre le <code>main</code> d'alors : depuis la batterie commune du 28 décembre (<code>docs/lot-batterie-commune-28-decembre.md</code>), qui y a fondu <code>main</code> et les lots des sessions 7 et 8, les mêmes commandes rendent d'autres nombres.</p>
 <div class="tablewrap"><table><thead><tr>
 <th>Liste</th>
 <th>Commande qui l'a tirée du code</th>
@@ -209,7 +210,7 @@
 </tr>
 <tr>
 <td>la référence gardée au prix retapé (<code>lignes-prix.ts</code>)</td>
-<td><code>git grep -n "reference: null" -- src/server/repositories/lignes-prix.ts src/app/chantiers</code> : 0 ; une référence ne devient vide que par <code>referenceAdmise</code> (<code>git grep -n "referenceAdmise(" -- src</code> : 4), la case vidée ou trop longue</td>
+<td><code>git grep -n "reference: null" -- src/server/repositories/lignes-prix.ts src/app/chantiers</code> : 0 ; une référence ne devient vide que par <code>referenceAdmise</code> (<code>git grep -n "referenceAdmise(" -- src</code> : 4), fondue depuis dans <code>referenceDuPrix</code>, la règle de <code>main</code> (<code>git grep -n "referenceDuPrix(" -- src</code> : 8), la case vidée ou trop longue</td>
 <td><code>git grep -n -F "modifierLignePrix(" -- src</code> : 4 ; le devis, la reprise des prix, les forfaits</td>
 <td><code>test-facture-en-cases-db</code>, <code>test-tableau-en-cases-db</code>, <code>test-nombres-de-ligne-db</code>, <code>test-achat-retenu-db</code>, <code>test-reprise-des-prix*</code></td>
 </tr>
@@ -387,7 +388,7 @@
 <td><code>test-ligne-ouverte-devis</code></td>
 </tr>
 <tr>
-<td>la borne de 80 caractères de 0278 relâchée</td>
+<td>la borne de longueur de 0278 relâchée</td>
 <td><code>test-migration-0278-base-habitee</code></td>
 </tr>
 <tr>
@@ -536,7 +537,7 @@
 <td>corrigée : <code>{ ...avecLaForme(r, null), formeDuDevis: true }</code> (<code>reglages-du-papier.ts:186</code>) ; <code>test-reglages-du-papier</code>, vu rouge sur un <code>formeQuittee</code> oublié</td>
 </tr>
 <tr>
-<td>la mémoire du dépôt, <code>HANDOVER.md:8</code> et <code>ARCHITECTURE.md:45285</code></td>
+<td>la mémoire du dépôt, la tête de <code>HANDOVER.md</code> et <code>ARCHITECTURE.md</code> §786</td>
 <td><code>situationOrdinaire(regimeTva)</code> sans son document, « <code>avecLaForme</code>, et nulle part ailleurs » sans « Comme le devis », §786 non marqué</td>
 <td>corrigée : la signature, « Comme le devis » par <code>avecLaForme</code>, une entrée de ce lot en tête de <code>HANDOVER.md</code>, §786 marqué « Complété » ; <code>node scripts/verifier-memoire.mjs</code> cohérent</td>
 </tr>
