@@ -286,7 +286,11 @@ const MOTS_VIDES = new Set([
   "sac", "sacs", "big", "bag", "bags", "palette", "palettes", "seau", "seaux",
   "bidon", "bidons", "carton", "cartons", "paquet", "paquets",
 ]);
-const racine = (mot: string) => mot.replace(/s$/, "");
+// Le pluriel en x compte autant que celui en s (sa question du 28 décembre
+// 2026, un article neuf) : « copeau » dicté doit trouver « Copeaux de bois »,
+// « tuyau » ses « Tuyaux ». Depuis la règle A, le mot de l'article est exigé :
+// un pluriel manqué n'y affaiblit plus un rang, il retire le prix.
+const racine = (mot: string) => mot.replace(/(au|eu)x$/, "$1").replace(/s$/, "");
 const motsDe = (texte: string) =>
   normaliserPourRecherche(texte)
     .split(" ")
@@ -315,11 +319,12 @@ export type PrixAchatCandidat = {
 
 /**
  * Les lignes qui partagent le plus de mots avec ce qui est dicté. Aucun mot en
- * commun : aucune. **La même règle pour ses tarifs de vente et ses prix
+ * commun : aucune. **La même mesure pour ses tarifs de vente et ses prix
  * d'achat** : si l'achat se trouvait par les mots et la vente seulement à la
  * lettre, « 3 sacs de ciment » prendrait le prix d'achat devant son tarif
  * « Sac de ciment », à l'envers de son ordre (trouvé le 19 octobre 2026 par
- * `test-devis-prix-achat-db.ts`).
+ * `test-devis-prix-achat-db.ts`). L'achat passe d'abord une porte de plus :
+ * la ligne doit dire l'article (`prixAchatsProposes`).
  */
 function lesMieuxNommees<T>(texte: string, candidats: readonly T[], nom: (c: T) => string): T[] {
   const dictes = motsDe(texte);
@@ -338,12 +343,28 @@ function lesMieuxNommees<T>(texte: string, candidats: readonly T[], nom: (c: T) 
 }
 
 /**
- * Le prix d'achat qui répond à une ligne dictée : celui qui partage le plus de
- * mots avec elle, et à égalité le moins cher (la planche validée). Aucun mot en
- * commun : aucun prix, la ligne reste à chiffrer.
+ * Le prix d'achat qui répond à une ligne dictée : le premier de
+ * `prixAchatsProposes` (la ligne dit l'article ; le plus de mots en commun, et
+ * à égalité le moins cher, la planche validée). Sinon aucun prix : la ligne
+ * reste à chiffrer.
  */
 export function prixAchatCorrespondant(texte: string, candidats: readonly PrixAchatCandidat[]): PrixAchatCandidat | null {
   return prixAchatsProposes(texte, candidats)[0] ?? null;
+}
+
+/**
+ * **Ce qu'on achète, dans le nom d'un prix** : son premier mot qui compte, tel
+ * qu'il s'écrit (« Nordman » pour « NORDMAN COUPE 150/175 », « terreau » pour
+ * « Sac de terreau »), `null` s'il n'en a aucun. La ligne qui le dit reçoit ce
+ * prix (`prixAchatsProposes`), et la dictée l'écoute (`indicePourDictee`).
+ */
+export function articleDuPrix(nom: string): string | null {
+  for (const brut of nom.split(/\s+/)) {
+    const mot = brut.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, "");
+    if (motsDe(mot).length === 0) continue;
+    return mot.charAt(0).toLocaleUpperCase("fr") + mot.slice(1).toLocaleLowerCase("fr");
+  }
+  return null;
 }
 
 /**
@@ -351,9 +372,20 @@ export function prixAchatCorrespondant(texte: string, candidats: readonly PrixAc
  * ce que le devis tapé à la main lui propose sous la ligne (sa planche du
  * 20 novembre 2026, `appli/le-prix-d-une-piece.html`), et dont le devis dicté
  * garde le premier. Une seule règle pour les deux (`CLAUDE.md` §3).
+ *
+ * **La ligne doit dire ce qu'on achète : le premier mot qui compte du nom de
+ * l'article** (son choix A du 28 décembre 2026). Un mot commun ne suffisait
+ * plus : « bois coupé en 50 cm », sous l'élagage d'un chêne, recevait ses
+ * sapins « NORDMAN COUPE », par le seul « coupé ». Le reste du nom (et celui
+ * du fournisseur) ne fait plus que départager les articles qui le portent.
  */
 export function prixAchatsProposes<T extends PrixAchatCandidat>(texte: string, candidats: readonly T[]): T[] {
-  return lesMieuxNommees(texte, candidats, (c) => `${c.nom} ${c.societeNom}`)
+  const dictes = new Set(motsDe(texte));
+  const nommes = candidats.filter((c) => {
+    const article = articleDuPrix(c.nom);
+    return article !== null && dictes.has(motsDe(article)[0]);
+  });
+  return lesMieuxNommees(texte, nommes, (c) => `${c.nom} ${c.societeNom}`)
     .map((c, rang) => ({ c, rang }))
     .sort((a, b) => new Decimal(a.c.prixHt).comparedTo(b.c.prixHt) || a.rang - b.rang)
     .map((x) => x.c);

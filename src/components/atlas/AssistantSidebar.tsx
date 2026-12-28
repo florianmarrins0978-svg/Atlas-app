@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useEcranAllume } from "./useEcranAllume";
 import { usePathname, useRouter } from "next/navigation";
 import { colors, font, surPlein } from "@/lib/design-tokens";
 import { useAssistant } from "./assistant-contexte";
@@ -53,6 +54,8 @@ export default function AssistantSidebar() {
   /** Ce qu'une photo montrée a donné à lire — parti avec la prochaine question. */
   const [observation, setObservation] = useState<string | null>(null);
   const [dictee, setDictee] = useState<"repos" | "enregistre" | "traite">("repos");
+  // Il dicte sans toucher le téléphone : la veille ne doit pas couper le micro.
+  useEcranAllume(dictee === "enregistre");
   const [photoEnCours, setPhotoEnCours] = useState(false);
   const [souci, setSouci] = useState<string | null>(null);
   const recorder = useRef<MediaRecorder | null>(null);
