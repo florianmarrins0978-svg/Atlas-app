@@ -25,8 +25,10 @@ import { Pool } from "pg";
 import { lancerNavigateur } from "./e2e-browser";
 import { creerPuisFiche } from "./_creer-chantier-e2e";
 import { ADRESSE } from "./_adresse";
+import { fileURLToPath } from "node:url";
 
 const BASE = ADRESSE;
+const PHOTO = path.join(path.dirname(fileURLToPath(import.meta.url)), "fixtures", "test-photo.jpg");
 const pool = new Pool({ connectionString: process.env.DATABASE_URL });
 const DOSSIER_CAPTURES = process.env.ATLAS_CAPTURES ?? null;
 
@@ -249,6 +251,149 @@ async function main() {
     assert.equal(fiches.length, 1, `${fiches.length} fiches pour un seul homme`);
     const { rows: ou } = await pool.query(`SELECT client_id FROM chantiers WHERE id = $1`, [troisieme]);
     assert.equal(ou[0].client_id, sonClient, "le chantier n'est pas allé sur sa fiche");
+  });
+
+  // ═══════════════════════════════════════════════════════════════════════
+  // LA SARL REPRISE GARDE SON SIRET — sa remarque du 28 décembre 2026 :
+  // *« quand je reprends mon client sarl et que j'ai déjà écrit son siret il
+  // me le réécrit pas, il faut le garder en mémoire »*. Deux défauts : l'écran
+  // reprenait le téléphone, l'e-mail et l'adresse, jamais le SIRET, le n° TVA
+  // ni le code service ; et un SIRET tapé APRÈS la photo qui avait créé le
+  // chantier ne partait jamais sur sa fiche (`reprendreChantierAction`).
+  //
+  // **On entre par ses portes** : la première fois, il photographie puis tape
+  // tout sous « Entreprise » ; la seconde, il retape le nom dans la feuille
+  // de l'accueil.
+  // ═══════════════════════════════════════════════════════════════════════
+  const SARL = `SARL Leroy ${Date.now()}`;
+  const CASE_SIRET = 'input[aria-label="SIRET"]';
+  const CASE_TVA = 'input[aria-label="N° TVA intracommunautaire"]';
+  const CASE_CODE = 'input[aria-label="Code service"]';
+  const pastille = (cle: string) => page.locator(`[data-atlas="civilite-${cle}"]`);
+  const ficheDe = async (nom: string) =>
+    (await pool.query(`SELECT id, siret, numero_tva, code_service FROM clients WHERE nom = $1 AND deleted_at IS NULL`, [nom])).rows;
+  const ouvrirLaFeuille = async () => {
+    await page.goto(`${BASE}/`, { waitUntil: "networkidle" });
+    await page.locator('[data-atlas="nouveau-chantier"]').click();
+    await page.locator(NOM_CASE).waitFor({ state: "visible", timeout: 15_000 });
+  };
+
+  await page.goto(`${BASE}/chantiers/nouveau`, { waitUntil: "networkidle" });
+  await pastille("entreprise").click();
+  await page.fill(NOM_CASE, SARL);
+  const pellicule = page.locator('[aria-label="Photos du chantier"]');
+  const [choix] = await Promise.all([
+    page.waitForEvent("filechooser"),
+    pellicule.locator('button[aria-label="Ajouter des photos"]').click(),
+  ]);
+  await choix.setFiles(PHOTO);
+  await pellicule.locator('img[src^="/api/fichiers/"]').first().waitFor({ state: "visible", timeout: 60_000 });
+  await page.fill(CASE_SIRET, "812 345 678 00021");
+  await page.fill(CASE_TVA, "FR25812345678");
+  await page.click('[data-atlas="action-ecrire"]');
+  await page.waitForURL(/\/chantiers\/[0-9a-f-]{36}\/devis-complet$/, { timeout: 30_000 });
+
+  await cas("le SIRET tapé APRÈS la photo va sur sa fiche, avec son n° TVA", async () => {
+    const fiches = await ficheDe(SARL);
+    assert.equal(fiches.length, 1, `${fiches.length} fiches pour une seule SARL`);
+    assert.equal(fiches[0].siret, "812 345 678 00021", "le SIRET tapé après la photo n'est pas sur sa fiche");
+    assert.equal(fiches[0].numero_tva, "FR25812345678", "le n° TVA tapé après la photo n'est pas sur sa fiche");
+  });
+  const sarlId = (await ficheDe(SARL))[0]?.id as string;
+
+  await cas("il retape son nom dans la feuille : le SIRET et le n° TVA reviennent dans leurs cases", async () => {
+    await ouvrirLaFeuille();
+    await page.fill(NOM_CASE, SARL);
+    await page.locator(BANDEAU).waitFor({ state: "visible", timeout: 15_000 });
+    await page.locator(CASE_SIRET).waitFor({ state: "visible", timeout: 5_000 });
+    assert.equal(await page.inputValue(CASE_SIRET), "812 345 678 00021", "le SIRET n'a pas été repris");
+    assert.equal(await page.inputValue(CASE_TVA), "FR25812345678", "le n° TVA n'a pas été repris");
+    await capturer(page, "client-reconnu-04-sarl-reprise");
+  });
+
+  await cas("une case qu'il vide reste vide : la reconnaissance ne la repose pas", async () => {
+    await page.fill(CASE_TVA, "");
+    await page.waitForTimeout(1200);
+    assert.equal(await page.inputValue(CASE_TVA), "", "le n° TVA vidé est revenu tout seul");
+  });
+
+  await cas("« Ce n'est pas lui » garde le SIRET qu'il a retouché, et retire le reste", async () => {
+    await page.fill(CASE_SIRET, "813 345 678 00027");
+    await page.locator('[data-atlas="ce-n-est-pas-lui"]').click();
+    await page.waitForTimeout(600);
+    // La pastille reprise part avec ce qu'Atlas a posé : on la remet pour lire.
+    await pastille("entreprise").click();
+    assert.equal(await page.inputValue(CASE_SIRET), "813 345 678 00027", "sa correction du SIRET a été effacée");
+  });
+
+  await cas("« Ce n'est pas lui » retire le SIRET et le n° TVA qu'Atlas avait posés", async () => {
+    await ouvrirLaFeuille();
+    await page.fill(NOM_CASE, SARL);
+    await page.locator(BANDEAU).waitFor({ state: "visible", timeout: 15_000 });
+    await page.locator('[data-atlas="ce-n-est-pas-lui"]').click();
+    await page.waitForTimeout(600);
+    await pastille("entreprise").click();
+    assert.equal(await page.inputValue(CASE_SIRET), "", "le SIRET repris est resté");
+    assert.equal(await page.inputValue(CASE_TVA), "FR", "le n° TVA repris est resté");
+  });
+
+  await cas("depuis sa fiche, « Nouveau chantier » montre aussi son SIRET et son n° TVA", async () => {
+    await page.goto(`${BASE}/chantiers/nouveau?client=${sarlId}`, { waitUntil: "networkidle" });
+    await page.locator(CASE_SIRET).waitFor({ state: "visible", timeout: 15_000 });
+    assert.equal(await page.inputValue(CASE_SIRET), "812 345 678 00021", "le SIRET de sa fiche n'est pas là");
+    assert.equal(await page.inputValue(CASE_TVA), "FR25812345678", "le n° TVA de sa fiche n'est pas là");
+  });
+
+  await cas("son nom commencé la propose : la toucher reprend son SIRET et son n° TVA", async () => {
+    await ouvrirLaFeuille();
+    // Le nom sans son dernier chiffre : un début, que la pose refuse et que la
+    // liste propose (`clientsProposes`).
+    await page.fill(NOM_CASE, SARL.slice(0, -1));
+    await page.locator(PROPOSE).first().waitFor({ state: "visible", timeout: 15_000 });
+    await page.locator(PROPOSE).first().click();
+    await page.locator(BANDEAU).waitFor({ state: "visible", timeout: 15_000 });
+    await page.locator(CASE_SIRET).waitFor({ state: "visible", timeout: 5_000 });
+    assert.equal(await page.inputValue(CASE_SIRET), "812 345 678 00021", "le SIRET n'a pas été repris depuis la liste");
+    assert.equal(await page.inputValue(CASE_TVA), "FR25812345678", "le n° TVA n'a pas été repris depuis la liste");
+  });
+
+  // ── Public : le code service de la mairie revient lui aussi ──────────────
+  const MAIRIE = `Mairie de Valcourt ${Date.now()}`;
+  await page.goto(`${BASE}/chantiers/nouveau`, { waitUntil: "networkidle" });
+  await pastille("public").click();
+  await page.fill(NOM_CASE, MAIRIE);
+  await page.fill(CASE_SIRET, "214 409 876 00012");
+  await page.fill(CASE_CODE, "SERV-12");
+  await creerPuisFiche(page);
+  await page.waitForURL(/\/chantiers\/[0-9a-f-]{36}/, { timeout: 20_000 });
+
+  await cas("la mairie retapée reprend son SIRET et son code service", async () => {
+    const fiches = await ficheDe(MAIRIE);
+    assert.equal(fiches[0]?.code_service, "SERV-12", "le code service n'est pas sur sa fiche");
+    await ouvrirLaFeuille();
+    await page.fill(NOM_CASE, MAIRIE);
+    await page.locator(BANDEAU).waitFor({ state: "visible", timeout: 15_000 });
+    await page.locator(CASE_CODE).waitFor({ state: "visible", timeout: 5_000 });
+    assert.equal(await page.inputValue(CASE_SIRET), "214 409 876 00012", "le SIRET de la mairie n'a pas été repris");
+    assert.equal(await page.inputValue(CASE_CODE), "SERV-12", "le code service n'a pas été repris");
+  });
+
+  // ── La flèche : un SIRET tapé seul, puis retour ──────────────────────────
+  const SANS_NUMERO = `SARL Martel ${Date.now()}`;
+  await page.goto(`${BASE}/chantiers/nouveau`, { waitUntil: "networkidle" });
+  await pastille("entreprise").click();
+  await page.fill(NOM_CASE, SANS_NUMERO);
+  await creerPuisFiche(page);
+  await page.waitForURL(/\/chantiers\/[0-9a-f-]{36}/, { timeout: 20_000 });
+
+  await cas("depuis sa fiche, un SIRET tapé seul puis la flèche va sur sa fiche", async () => {
+    const id = (await ficheDe(SANS_NUMERO))[0].id as string;
+    await page.goto(`${BASE}/`, { waitUntil: "networkidle" });
+    await page.goto(`${BASE}/chantiers/nouveau?client=${id}`, { waitUntil: "networkidle" });
+    await page.fill(CASE_SIRET, "812 345 678 00021");
+    await page.locator("[data-geste-retour]").first().click();
+    await page.waitForURL((u) => !u.pathname.startsWith("/chantiers/nouveau"), { timeout: 20_000 });
+    assert.equal((await ficheDe(SANS_NUMERO))[0].siret, "812 345 678 00021", "la flèche a jeté le SIRET tapé");
   });
 
   await pool.end();

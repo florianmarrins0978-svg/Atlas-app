@@ -30,6 +30,14 @@ export type SaisieFicheClient = {
   canal: CanalClient | null;
   adresseChantier: string;
   adresseClient: string;
+  /**
+   * Ses numéros : un SIRET tapé seul, puis la flèche, partait sans rien
+   * enregistrer (revue du 28 décembre 2026, sur sa remarque « il faut le
+   * garder en mémoire »). La case TVA porte « FR » d'office, des deux côtés.
+   */
+  siret: string;
+  numeroTva: string;
+  codeService: string;
   /** Photos de la dernière fois qu'il a cochées : elles aussi partent à l'enregistrement. */
   photosCochees: number;
 };
@@ -44,6 +52,9 @@ export function saisieAEnregistrer(depart: SaisieFicheClient, actuelle: SaisieFi
     actuelle.canal !== depart.canal ||
     texte(actuelle.adresseChantier) !== texte(depart.adresseChantier) ||
     texte(actuelle.adresseClient) !== texte(depart.adresseClient) ||
+    texte(actuelle.siret) !== texte(depart.siret) ||
+    texte(actuelle.numeroTva) !== texte(depart.numeroTva) ||
+    texte(actuelle.codeService) !== texte(depart.codeService) ||
     actuelle.photosCochees !== depart.photosCochees
   );
 }

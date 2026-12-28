@@ -479,7 +479,7 @@ cas("une dictée sans civilité n'en invente aucune", () => {
 
 console.log("\n=== Ce que la dictée a le droit de changer sur une fiche commencée ===");
 
-const VIDE = { nom: "", civilite: null, telephone: "", email: "", adresse: "" } as const;
+const VIDE = { nom: "", civilite: null, telephone: "", email: "", adresse: "", siret: "", numeroTva: "FR", codeService: "" } as const;
 const RIEN_DIT = { nom: null, civilite: null, telephone: null, email: null, adresse: null } as const;
 
 cas("sur une fiche vierge, tout ce qui a été compris entre", () => {
@@ -496,7 +496,7 @@ cas("rien de ce qu'il a SAISI n'est écrasé par une dictée", () => {
   // Il aurait tapé le numéro, dicté l'adresse, et perdu le numéro sans
   // comprendre pourquoi. C'est la règle qui coûte cher si elle se trompe.
   const aRemplir = champsARemplir(
-    { nom: "Bernard", civilite: null, telephone: "0611223344", email: "", adresse: "" },
+    { ...VIDE, nom: "Bernard", telephone: "0611223344" },
     { ...RIEN_DIT, nom: "Ludovic", telephone: "0679984514", adresse: "10 rue de Nantes" }
   );
   assert.deepEqual(aRemplir, { adresse: "10 rue de Nantes" });
@@ -520,6 +520,56 @@ cas("le contrôle sait échouer : une dictée muette ne change rien", () => {
   // Un contrôle qui n'a jamais échoué ne prouve rien (`AGENTS.md`). Si un champ
   // sortait d'ici sans que rien ne l'ait dit, c'est que la fonction fabrique.
   assert.deepEqual(champsARemplir({ ...VIDE }, { ...RIEN_DIT }), {});
+});
+
+// ── SA REMARQUE DU 28 DÉCEMBRE 2026 ─────────────────────────────────────────
+// *« quand je reprends mon client sarl et que j'ai déjà écrit son siret il me
+// le réécrit pas »*. La fiche retrouvée passe par la même règle que la dictée
+// (`poserCeQuAtlasSait`), et ses numéros y entrent comme le reste.
+console.log("\n=== Ce qu'une fiche retrouvée repose : ses numéros aussi ===");
+
+const SA_FICHE = {
+  ...RIEN_DIT,
+  civilite: "entreprise",
+  telephone: "0611223344",
+  siret: "812 345 678 00021",
+  numeroTva: "FR25812345678",
+  codeService: null,
+} as const;
+
+cas("la SARL retrouvée repose son SIRET et son n° TVA dans les cases vides", () => {
+  const aRemplir = champsARemplir({ ...VIDE, nom: "SARL Leroy" }, SA_FICHE);
+  assert.deepEqual(aRemplir, {
+    civilite: "entreprise",
+    telephone: "0611223344",
+    siret: "812 345 678 00021",
+    numeroTva: "FR25812345678",
+  });
+});
+
+cas("le « FR » d'office de la case TVA compte pour vide", () => {
+  const aRemplir = champsARemplir({ ...VIDE, numeroTva: "fr " }, SA_FICHE);
+  assert.equal(aRemplir.numeroTva, "FR25812345678", "le préfixe seul a bloqué le numéro de sa fiche");
+});
+
+cas("un SIRET, un n° TVA ou un code service TAPÉS ne sont jamais remplacés", () => {
+  const aRemplir = champsARemplir(
+    { ...VIDE, siret: "123 456 789 00012", numeroTva: "FR11123456789", codeService: "SERV-12" },
+    { ...SA_FICHE, codeService: "AUTRE" }
+  );
+  assert.equal(aRemplir.siret, undefined, "le SIRET tapé a été écrasé");
+  assert.equal(aRemplir.numeroTva, undefined, "le n° TVA tapé a été écrasé");
+  assert.equal(aRemplir.codeService, undefined, "le code service tapé a été écrasé");
+});
+
+cas("la mairie retrouvée repose son code service", () => {
+  const aRemplir = champsARemplir({ ...VIDE }, { ...RIEN_DIT, civilite: "public", siret: "214 409 876 00012", numeroTva: null, codeService: "SERV-12" });
+  assert.deepEqual(aRemplir, { civilite: "public", siret: "214 409 876 00012", codeService: "SERV-12" });
+});
+
+cas("une dictée, qui ne connaît aucun numéro, n'en pose aucun", () => {
+  const aRemplir = champsARemplir({ ...VIDE }, { ...RIEN_DIT, nom: "Ludovic" });
+  assert.deepEqual(aRemplir, { nom: "Ludovic" });
 });
 
 console.log(`\n${echecs === 0 ? "✅" : "❌"} Coordonnées dictées — ${echecs} échec(s).`);

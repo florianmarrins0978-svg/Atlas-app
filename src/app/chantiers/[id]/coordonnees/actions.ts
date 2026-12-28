@@ -3,7 +3,7 @@
 import { exigerEcran } from "@/server/garde-action";
 import { getCurrentCtx } from "@/server/session-ctx";
 import { getChantier, reprendreChantier } from "@/server/repositories/chantiers";
-import { trouverOuCreerClient, mettreAJourClient } from "@/server/repositories/clients";
+import { trouverOuCreerClient, mettreAJourClient, completerSaFicheDeLaSaisie } from "@/server/repositories/clients";
 import { canalRetenu, type CanalClient } from "@/lib/canal-client";
 import { nomDuChantier } from "@/lib/nom-chantier";
 import type { CiviliteClient } from "@/lib/civilite";
@@ -41,6 +41,15 @@ export type ReprendreChantierInput = {
   canal?: CanalClient;
   adresseChantier?: string;
   adresseClient?: string;
+  /**
+   * Ses numéros : un chantier né d'une photo ou d'une note de la fiche neuve
+   * s'enregistre ensuite par ici, et le SIRET tapé après ce geste se perdait
+   * (sa remarque du 28 décembre 2026). Rouvert, l'écran ne les montre pas et
+   * n'envoie rien.
+   */
+  siret?: string;
+  numeroTva?: string;
+  codeService?: string;
 };
 
 export type ResultatReprise =
@@ -110,6 +119,18 @@ export async function reprendreChantierAction(
         });
         clientId = client.id;
       }
+    }
+
+    // Ses numéros vont sur SA fiche par la porte de la création : le vide seul
+    // se complète (`completerSaFicheDeLaSaisie`).
+    const sonClient = chantier.clientId ?? clientId;
+    if (sonClient) {
+      await completerSaFicheDeLaSaisie(ctx, sonClient, {
+        civilite: data.civilite,
+        siret: data.siret,
+        numeroTva: data.numeroTva,
+        codeService: data.codeService,
+      });
     }
 
     // **LE NOM SE RECALCULE, SINON LA LIGNE NE CHANGE PAS.** C'est le défaut

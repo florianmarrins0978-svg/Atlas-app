@@ -144,6 +144,9 @@ cas("LA GARANTIE TIENT : la dictée ne remplit que les champs vides", () => {
     telephone: "0611223344",
     email: "bernard@exemple.fr",
     adresse: "3 rue du Port",
+    siret: "",
+    numeroTva: "FR",
+    codeService: "",
   };
   const dicteeEnRetard = {
     nom: "Ludovic",

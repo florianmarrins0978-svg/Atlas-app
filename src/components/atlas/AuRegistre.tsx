@@ -10,20 +10,28 @@ import { colors } from "@/lib/design-tokens";
  * Une entreprise en diffusion partielle n'a ni nom ni adresse publiés : la
  * fiche n'en montre pas, et `enDessous` dit quoi faire. `surCarte` la pose sur
  * le fond de la page quand elle vit DANS une carte (Réglages), sans quoi elle
- * s'y fondrait.
+ * s'y fondrait. Depuis le 28 décembre 2026, la même fiche vit sous le SIRET
+ * d'un client (`RegistreSousLeSiret`), avec le même bouton : `onReprendre`.
  */
 export default function AuRegistre({
   nom,
   adresse,
-  forme = null,
+  detail = null,
   surCarte = false,
+  onReprendre,
   enDessous = null,
 }: {
   nom: string | null;
   adresse: string | null;
-  /** Le nom complet de la forme (« Entreprise individuelle »), quand le registre la donne. */
-  forme?: string | null;
+  /**
+   * La ligne sous l'adresse : la forme en toutes lettres dans Réglages
+   * (« Entreprise individuelle ») ; pour un client, sa forme et son n° TVA
+   * confirmé, ou « Client public » (`ligneDeLaFiche`).
+   */
+  detail?: string | null;
   surCarte?: boolean;
+  /** « Reprendre ces informations » : rien ne s'écrit sans ce geste. */
+  onReprendre?: () => void;
   enDessous?: ReactNode;
 }) {
   return (
@@ -46,12 +54,32 @@ export default function AuRegistre({
           {adresse}
         </p>
       )}
-      {forme && (
+      {detail && (
         <p className="mt-[2px] text-[15px] leading-[1.45]" style={{ color: colors.inkSoft }}>
-          {forme}
+          {detail}
         </p>
+      )}
+      {onReprendre && (
+        <button
+          type="button"
+          data-atlas="reprendre-le-registre"
+          onClick={onReprendre}
+          className="mt-3 inline-flex min-h-[48px] w-full items-center justify-center rounded-full px-5 text-[16px] font-medium"
+          style={{ backgroundColor: colors.card, color: colors.ink, boxShadow: `inset 0 0 0 1.5px ${colors.line}` }}
+        >
+          Reprendre ces informations
+        </button>
       )}
       {enDessous}
     </div>
+  );
+}
+
+/** La ligne verte qui remplace la fiche une fois reprise (« … repris du registre. »). */
+export function ReprisDuRegistre({ children, className = "" }: { children: ReactNode; className?: string }) {
+  return (
+    <p className={`text-[14px] font-semibold ${className}`} data-atlas="repris-du-registre" style={{ color: colors.carteVertTexte }}>
+      {children}
+    </p>
   );
 }
