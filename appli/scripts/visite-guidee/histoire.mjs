@@ -237,7 +237,14 @@ const suivre = async (sel, p = page) => {
     await p.waitForURL((u) => u.pathname === vers, { timeout: 30000 });
   } catch (e) {
     // Un lien qui ne mène nulle part se raconte : le clic reçu, ce qu'il a demandé.
-    const etat = await p.evaluate(([x, y]) => ({ gestes: window.__gestes, sous_le_doigt: document.elementFromPoint(x, y)?.outerHTML.slice(0, 200) }), [boite.x + boite.width / 2, boite.y + boite.height / 2]);
+    const [x, y] = [boite.x + boite.width / 2, boite.y + boite.height / 2];
+    const lire = () => p.evaluate(([x, y]) => ({ gestes: [...window.__gestes], sous_le_doigt: document.elementFromPoint(x, y)?.outerHTML.slice(0, 120), focus: document.hasFocus(), visible: document.visibilityState, adresse: location.href, cadres: frames.length }), [x, y]);
+    const etat = await lire();
+    // Le même doigt, autrement : le dire sans l'employer pour passer.
+    await p.mouse.click(x, y);
+    await p.waitForTimeout(3000);
+    const apresSouris = await lire();
+    console.log(`  après un appui de la souris en ${Math.round(x)},${Math.round(y)} : ${JSON.stringify(apresSouris)} ; pages ouvertes ${nav.contexts().map((c) => c.pages().length)}`);
     if (IMAGES) await p.screenshot({ path: path.join(IMAGES, "echec-du-lien.png"), scale: "css" });
     throw new Error(`${vers} ne s'est pas ouvert : ${JSON.stringify({ boite, ...etat })}, demandes ${JSON.stringify(demandes)}`, { cause: e });
   } finally {
