@@ -2,6 +2,7 @@ import { z } from "zod";
 import type { Outil } from "./types";
 import { listerChantiersPourAffichage } from "../../repositories/chantiers";
 import { filtrerClientsParNom, normaliserPourRecherche } from "@/lib/recherche-client";
+import { detacherCivilite } from "@/lib/civilite";
 import { jourIso } from "@/lib/jour";
 
 /**
@@ -25,15 +26,19 @@ import { jourIso } from "@/lib/jour";
  * autre ici, c'est promettre à l'assistant de trouver ce que l'écran ne trouve
  * pas, ou l'inverse (`CLAUDE.md` §3).
  *
- * **Et il cherche AUSSI dans le nom du chantier.** Il dit « le chantier de la
- * mairie » aussi souvent qu'il dit un nom de client, et l'assistant doit suivre
- * sa façon de parler plutôt que la colonne où c'est rangé.
+ * **Et il cherche AUSSI dans tout ce qui désigne le dossier** : le nom du
+ * chantier (« le chantier de la mairie ») et son adresse (« Mme Costa à
+ * Vertou », la visite du 28 décembre 2026 : le modèle a cherché « Costa
+ * Vertou », et l'outil rendait l'adresse sans la chercher). L'assistant suit sa
+ * façon de parler plutôt que la colonne où c'est rangé. La civilité dite
+ * (« Mme ») se détache d'abord, par la règle de la fiche (`detacherCivilite`) :
+ * la fiche range le nom sans elle.
  */
 export const rechercherChantier: Outil = {
   nom: "RechercherChantier",
   libelle: "Chantiers",
   description:
-    "Trouve un ou plusieurs chantiers par le nom du client ou le nom du chantier, dans toute " +
+    "Trouve un ou plusieurs chantiers par le nom du client, le nom du chantier ou son adresse, dans toute " +
     "l'entreprise. À employer dès qu'une question nomme quelqu'un ou quelque chose sans qu'un " +
     "chantier soit ouvert : les autres outils ont alors besoin de l'identifiant qu'il rend.",
   /**
@@ -52,7 +57,10 @@ export const rechercherChantier: Outil = {
    */
   schema: z
     .object({
-      nom: z.string().optional().describe("Le nom cherché, tel que le patron l'a écrit : « Bernard », « mairie »…"),
+      nom: z
+        .string()
+        .optional()
+        .describe("Le nom cherché, tel que le patron l'a écrit : « Bernard », « mairie », « Costa Vertou »…"),
       motCle: z.string().optional(),
       client: z.string().optional(),
     })
@@ -62,23 +70,26 @@ export const rechercherChantier: Outil = {
   async executer({ ctx }, parametres) {
     const p = parametres as { nom?: string; motCle?: string; client?: string };
     const nom = (p.nom ?? p.motCle ?? p.client ?? "").trim();
-    const tous = await listerChantiersPourAffichage(ctx);
+    const cherche = detacherCivilite(nom).nom;
+    const mots = normaliserPourRecherche(cherche).split(" ").filter(Boolean);
+    // Une civilité seule ne désigne personne : sans mot, tout passerait le filtre.
+    const tous = mots.length > 0 ? await listerChantiersPourAffichage(ctx) : [];
 
     // Deux passes plutôt qu'une condition à rallonge : le nom du CLIENT
     // d'abord, parce que c'est ainsi qu'il désigne un dossier neuf fois sur
-    // dix ; le nom du chantier ensuite, sans jamais rendre deux fois le même.
+    // dix ; tout le dossier ensuite (client, chantier, adresse), sans jamais
+    // rendre deux fois le même.
     const parClient = filtrerClientsParNom(
       tous.filter((c) => c.clientNom).map((c) => ({ ...c, nom: c.clientNom! })),
-      nom
+      cherche
     );
-    const mots = normaliserPourRecherche(nom).split(" ").filter(Boolean);
-    const parChantier = tous.filter(
-      (c) =>
-        !parClient.some((d) => d.id === c.id) &&
-        mots.every((mot) => normaliserPourRecherche(c.nom ?? "").includes(mot))
-    );
+    const parDossier = tous.filter((c) => {
+      if (parClient.some((d) => d.id === c.id)) return false;
+      const dossier = normaliserPourRecherche([c.clientNom, c.nom, c.adresseChantier].filter(Boolean).join(" "));
+      return mots.every((mot) => dossier.includes(mot));
+    });
 
-    const trouves = [...parClient, ...parChantier];
+    const trouves = [...parClient, ...parDossier];
     if (trouves.length === 0) {
       // **On rend le vide en le DISANT, jamais une erreur.** Un outil qui lève
       // laisse le modèle inventer une explication ; une réponse qui dit « rien
