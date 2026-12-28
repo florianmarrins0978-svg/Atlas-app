@@ -11,3 +11,7 @@ Importé par `CLAUDE.md` (invariants 8 et 9).
   qui l'emploie, transiter les données, puis contracter (`DROP COLUMN`,
   `NOT NULL`) dans un déploiement ultérieur, jamais dans le lot qui introduit le
   code.
+- Une migration qui contracte écrit son plancher, la ligne `-- Plancher du
+  code : <migration>.sql` (la première dont le code a besoin) : le retour
+  arrière manuel de Scaleway refuse un commit qui ne l'a pas
+  (`scripts/plancher-du-retour.mjs`).

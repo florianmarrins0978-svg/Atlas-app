@@ -13,6 +13,9 @@ Importé par `CLAUDE.md` (invariants 6 et 7).
   `FORCE` rendu à la fin (modèle : `drizzle/0087_diagnostic_refus_par_cle.sql`) ;
   et compter ce qui a été touché (`GET DIAGNOSTICS`). Jamais
   `DISABLE ROW LEVEL SECURITY`.
+- `entreprises` aussi, depuis son verrou (`ARCHITECTURE.md` §779) : `atlas_owner` en lit la liste sans
+  contexte (pour boucler), mais n'y écrit qu'avec. Le code parcourt les
+  entreprises par `lireChaqueEntreprise` (`src/server/db/chaque-entreprise.ts`).
 - Une migration qui n'est jamais passée se corrige dans son propre fichier.
 - Une migration ne suppose jamais le contenu d'une base ; une ligne qu'on ne
   sait pas convertir reçoit « non enregistré », jamais une valeur plausible.

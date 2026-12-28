@@ -1,29 +1,23 @@
 /**
- * LE VERROU DE LA TABLE DES ENTREPRISES, PREMIER TEMPS, EN BASE et sous
- * `atlas_app` — sa réponse du 27 décembre 2026 : *« Et pour la 4, non, tu vas
- * le faire toi. »*
+ * LE VERROU DE LA TABLE DES ENTREPRISES, EN BASE et sous `atlas_app` — sa
+ * réponse du 27 décembre 2026 : *« Et pour la 4, non, tu vas le faire toi. »*
  *
- * `entreprises` est la seule table d'artisan sans RLS
- * (`docs/audit-2026-10-etape-2.md`). Le verrou se pose en deux temps
- * (`drizzle/0271_verrou_des_entreprises.sql`, `ARCHITECTURE.md` §779) : ici, le
- * code qui marche que la RLS soit allumée ou non ; plus tard, ses politiques et
- * la RLS allumée.
- * Ce que cette suite exige dans LES DEUX états, par les portes de l'appli :
+ * `entreprises` a été la seule table d'artisan sans RLS
+ * (`docs/audit-2026-10-etape-2.md`) : sous le contexte de A, la ligne de B se
+ * lisait et s'écrivait, et seul le `where id = …` de chaque requête du dépôt
+ * l'empêchait. Le verrou s'est posé en deux temps (`ARCHITECTURE.md` §779) :
+ * la fonction et le code (0271), puis les politiques et la RLS allumée. Ce que cette suite
+ * exige, par les portes qu'emprunte l'appli :
  *
+ *   A. sans contexte, aucune entreprise ne se lit ni ne s'écrit ;
+ *   B. sous le contexte de A, seule A se lit ; B ne s'écrit pas, ne se crée pas ;
  *   C. les deux portes qui créent une entreprise (la création du compte, et
- *      `creerEntreprise` des suites) marchent, et leur entreprise se relit sous
- *      son contexte (qu'elles la posent sous lui, seule la RLS allumée le
- *      prouve : second temps) ;
- *   D. les tâches planifiées reçoivent tous les identifiants
- *      (`identifiants_des_entreprises()`, que `atlas_app` peut appeler) et lisent
- *      chaque entreprise sous son contexte (`lireChaqueEntreprise`) ;
- *   E. le propriétaire (les migrations) lit la liste sans contexte, et écrit
- *      sous le contexte posé.
- *
- * Les cas qui exigent la RLS allumée (A : sans contexte, rien ne se lit ni ne
- * s'écrit ; B : sous le contexte de A, B ne se lit, ne s'écrit ni ne se crée)
- * arrivent avec le second temps : `docs/verrou-des-entreprises-second-temps.md`.
- * Ils ont été joués verts contre une base verrouillée le 27 décembre 2026.
+ *      `creerEntreprise` des suites) marchent toujours, et leur entreprise se
+ *      relit sous son contexte ;
+ *   D. les tâches planifiées voient toujours toutes les entreprises, et chacune
+ *      sous son propre contexte (`lireChaqueEntreprise`) ;
+ *   E. le propriétaire (les migrations) lit la liste sans contexte, mais n'y
+ *      écrit qu'avec, comme sur toute autre table sous FORCE RLS.
  *
  * **N'efface rien** : des comptes de plus, à des adresses neuves, sans
  * `nettoyerBase`. Une écriture d'essai se joue dans une transaction défaite.
@@ -78,7 +72,38 @@ async function main() {
   const a = await nouvelle("a");
   const b = await nouvelle("b");
 
-  console.log("Sous le contexte de A");
+  console.log("A. Sans contexte");
+  await cas("aucune entreprise ne se lit", async () => {
+    const { rows } = await sous(null, (c) => c.query("SELECT id FROM entreprises"));
+    assert.equal(rows.length, 0, `${rows.length} entreprise(s) lue(s) sans contexte`);
+  });
+  await cas("aucune entreprise ne s'écrit", async () => {
+    const r = await sous(null, (c) => c.query("UPDATE entreprises SET telephone = '0600000000' WHERE id = $1", [a.entrepriseId]));
+    assert.equal(r.rowCount, 0, "une écriture sans contexte a touché une entreprise");
+  });
+
+  console.log("B. Sous le contexte de A");
+  await cas("la table entière ne rend que A", async () => {
+    const { rows } = await sous(a.entrepriseId, (c) => c.query<{ id: string }>("SELECT id FROM entreprises"));
+    assert.deepEqual(rows.map((r) => r.id), [a.entrepriseId]);
+  });
+  await cas("chercher B par son identifiant, ou par son nom, ne rend rien", async () => {
+    const parId = await sous(a.entrepriseId, (c) => c.query("SELECT nom FROM entreprises WHERE id = $1", [b.entrepriseId]));
+    const parNom = await sous(a.entrepriseId, (c) => c.query("SELECT id FROM entreprises WHERE nom = $1", [b.nom]));
+    assert.equal(parId.rows.length + parNom.rows.length, 0, "la ligne de B se lit sous le contexte de A");
+  });
+  await cas("écrire B ne touche rien, et B reste telle quelle", async () => {
+    const r = await sous(a.entrepriseId, (c) => c.query("UPDATE entreprises SET nom = 'Piratée' WHERE id = $1", [b.entrepriseId]));
+    assert.equal(r.rowCount, 0, "une écriture de A a touché B");
+    const relue = await getEntreprise(b);
+    assert.equal(relue?.nom, b.nom);
+  });
+  await cas("créer une entreprise d'un autre identifiant est refusé", async () => {
+    await assert.rejects(
+      () => sous(a.entrepriseId, (c) => c.query("INSERT INTO entreprises (id, nom) VALUES (gen_random_uuid(), 'Intruse')")),
+      /row-level security/
+    );
+  });
   await cas("sa propre ligne se lit et s'écrit, par la porte de l'appli", async () => {
     const r = await sous(a.entrepriseId, (c) => c.query("UPDATE entreprises SET telephone = '0611111111' WHERE id = $1", [a.entrepriseId]));
     assert.equal(r.rowCount, 1);
@@ -111,13 +136,14 @@ async function main() {
     const ids = await identifiantsDesEntreprises();
     assert.ok(ids.includes(a.entrepriseId) && ids.includes(b.entrepriseId), `${ids.length} identifiant(s), sans A ou sans B`);
   });
-  await cas("chacune se lit sous son propre contexte", async () => {
+  await cas("chacune se lit sous son propre contexte, et lui seul", async () => {
     const { lireChaqueEntreprise } = await import("../src/server/db/chaque-entreprise");
     const lues = await lireChaqueEntreprise(async (tx, id) => {
       const contexte = await tx.execute<{ id: string }>(sql`SELECT current_setting('app.entreprise_id', true) AS id`);
       assert.equal(contexte.rows[0].id, id, "la lecture d'une entreprise ne se fait pas sous son contexte");
-      const [l] = await tx.select({ id: entreprises.id, nom: entreprises.nom }).from(entreprises).where(eq(entreprises.id, id));
-      return l;
+      const lignes = await tx.select({ id: entreprises.id, nom: entreprises.nom }).from(entreprises);
+      assert.deepEqual(lignes.map((l) => l.id), [id], "sous le contexte d'une entreprise, la table en rend d'autres");
+      return lignes[0];
     });
     const nomDe = (id: string) => lues.find((l) => l.id === id)?.nom;
     assert.equal(nomDe(a.entrepriseId), a.nom);
@@ -149,6 +175,15 @@ async function main() {
       const { rows } = await proprio.query<{ id: string }>("SELECT id FROM entreprises WHERE id = ANY($1)", [[a.entrepriseId, b.entrepriseId]]);
       assert.equal(rows.length, 2);
     });
+    await cas("n'écrit pas sans contexte, comme sur toute table sous FORCE RLS", async () => {
+      await proprio.query("BEGIN");
+      try {
+        const r = await proprio.query("UPDATE entreprises SET telephone = '0622222222' WHERE id = $1", [a.entrepriseId]);
+        assert.equal(r.rowCount, 0, "le propriétaire écrit une entreprise sans contexte");
+      } finally {
+        await proprio.query("ROLLBACK");
+      }
+    });
     await cas("écrit sous le contexte posé, entreprise par entreprise", async () => {
       await proprio.query("BEGIN");
       try {
@@ -164,7 +199,7 @@ async function main() {
   }
 
   await pool.end();
-  console.log(`\n${echecs === 0 ? "✅" : "❌"} Le verrou de la table des entreprises, premier temps — ${echecs} échec(s).`);
+  console.log(`\n${echecs === 0 ? "✅" : "❌"} Le verrou de la table des entreprises — ${echecs} échec(s).`);
   process.exit(echecs === 0 ? 0 : 1);
 }
 

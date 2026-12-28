@@ -128,7 +128,11 @@ async function migrer(id, image) {
     const reponse = await fetch(process.env.MIGRATEUR_URL ?? url, { method: "POST", headers: { "X-Auth-Token": cle() } });
     const corps = await reponse.json().catch(() => ({ illisible: true }));
     if (reponse.status === 200 && corps.ok === true) {
-      console.log(`Migrations vertes : ${corps.appliquees} appliquée(s), ${corps.dejaAJour} déjà à jour.`);
+      // La lecture de la sauvegarde se pose sur chaque table neuve sous RLS
+      // (`amorcerApres`) : la compter ici la rend lisible dans le journal, où
+      // une table que la copie horaire ne lirait pas passerait sinon en silence.
+      const politiques = corps.amorcage?.sauvegarde ? ` ; lecture de la sauvegarde posée sur ${corps.amorcage.politiquesDeSauvegarde} table(s)` : "";
+      console.log(`Migrations vertes : ${corps.appliquees} appliquée(s), ${corps.dejaAJour} déjà à jour${politiques}.`);
       return;
     }
     if ([502, 503, 504].includes(reponse.status) && essai < 5) {

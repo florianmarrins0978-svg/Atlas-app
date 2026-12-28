@@ -4939,7 +4939,7 @@ export const facturesAtlas = pgTable(
 
 /**
  * Les paiements dont la facture Cause attend le SIRET ou l'adresse de
- * l'artisan, ou l'identité de Cause (migration 0272, sa réponse du
+ * l'artisan, ou l'identité de Cause (migration 0273, sa réponse du
  * 28 décembre 2026). Une ligne part dans la transaction qui écrit sa facture
  * (`emettreLesFacturesEnAttente`, `emettreLaFactureDAbonnement`).
  */
