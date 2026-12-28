@@ -1004,7 +1004,10 @@ export const FICHES_REGLAGES: FicheModeEmploi[] = [
       "dessous : « Reprendre ces informations » remplit le nom, la forme et l'adresse.",
     reserve: "Ces informations figurent en tête de chaque devis et de chaque facture. Le SIREN se lit dans le SIRET.",
     source: "src/app/reglages/identite/IdentiteClient.tsx",
-    preuves: ["Nom de l'entreprise", "Adresse du siège", "Enregistrer", 'etiquette="SIRET"', "Reprendre ces informations", "Nom, forme et adresse repris du registre."],
+    preuves: ["Nom de l'entreprise", "Adresse du siège", "Enregistrer", 'etiquette="SIRET"', "onReprendre={reprendreLaFiche}", "Nom, forme et adresse repris du registre."],
+    // Le bouton est celui de la carte du registre, commune à quatre écrans
+    // depuis le 28 décembre 2026 (`ARCHITECTURE.md` §783).
+    ailleurs: [{ source: "src/components/atlas/AuRegistre.tsx", preuves: ["Reprendre ces informations"] }],
   },
   {
     id: "reglages-grilles",

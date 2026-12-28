@@ -8,11 +8,13 @@ Trié le 26 décembre 2026 (`docs/lot-tri-du-todo.md`) : 410 entrées en sont so
 - Niveau 3 : `npm run verifier:avant-livraison` sur son oui, puis `main`.
 - À lui, sur son espace : si le SIRET de sa SARL n'est pas sur sa fiche (tapé après une photo, avant le correctif), le retaper une fois.
 
-## ⏳ LE SIRET REMPLIT LA FICHE CLIENT (28 décembre 2026) : PLANCHE PUBLIÉE ; À LUI DE CHOISIR
+## ⏳ LE SIRET REMPLIT LA FICHE CLIENT (28 décembre 2026) : SA A, CODÉE SUR LA BRANCHE `claude/friendly-wright-xn3y45` ; SON GO POUR LA BATTERIE ET `main`
 
-- Sa question : *« Quand je tape le siret de l'entreprise ça serait bien qu'il remplisse automatiquement les infos qu'il connaît c'est possible ? Et pour public aussi non ? »*. Sa planche : `appli/soignee/siret-remplit-la-fiche-client.html`. Le détail : `docs/lot-planche-siret-remplit-la-fiche-client.md`.
-- À lui : A (la fiche du registre et « Reprendre ») ou B (les cases se remplissent, « Annuler ») ; la mairie tapée sous Entreprise qui passe sur Public, oui ou non.
-- Puis à coder : la fiche de création (`FormulaireNouveauChantier.tsx`) et « Ses coordonnées » (`SesCoordonnees.tsx`) ; le n° TVA posé seulement si le registre européen (VIES) le confirme, à joindre depuis son serveur ; la case SIRET qui coupe son dernier chiffre tapé avec ses espaces.
+- Sa question : *« Quand je tape le siret de l'entreprise ça serait bien qu'il remplisse automatiquement les infos qu'il connaît c'est possible ? Et pour public aussi non ? »* ; son choix : *« La A. Et oui »*. Le détail : `docs/lot-registre-sous-le-siret.md`, `ARCHITECTURE.md` §783.
+- Niveau 3, avec le lot de la SARL ci-dessus : `npm run verifier:avant-livraison` sur son oui, puis `main`.
+- À vérifier sur son espace : que VIES répond depuis son serveur, et dans la forme écrite (`lireLaReponseDeVies`) ; ici, le réseau refuse `ec.europa.eu`. Sans réponse, la fiche ne montre aucun n° TVA, le reste marche.
+- À lui : la page de confidentialité (`appli/` et `public/confidentialite.html`, acceptée à l'entrée) ne nomme ni le registre des entreprises ni VIES ; le registre interne (`docs/RGPD.md` §3) les nomme. La changer est une nouvelle version.
+- Réglages n'a pas de suite navigateur pour sa fiche du registre (le serveur de la batterie interrogerait le vrai registre) : un faux registre servi par la batterie (`REGISTRE_ENTREPRISES_BASE`) le permettrait, déjà noté plus bas, sous « LE SIRET QUI REPREND L'ENTREPRISE DU REGISTRE ».
 
 ## ⏳ LA FACTURE D'ACOMPTE, POUR TOUS SES CLIENTS (27 et 28 décembre 2026) : SA A, CODÉE SUR SA BRANCHE ; À LUI DE CONFIRMER LA 2 SUR SA PLANCHE, PUIS SON GO POUR LA BATTERIE ET `main`
 

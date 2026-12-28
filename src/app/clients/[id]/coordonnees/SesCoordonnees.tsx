@@ -6,12 +6,14 @@ import EnTeteEcran from "@/components/atlas/EnTeteEcran";
 import ChoixCivilite from "@/components/atlas/ChoixCivilite";
 import ChampAdresse from "@/components/atlas/ChampAdresse";
 import AvisNumeroTva from "@/components/atlas/AvisNumeroTva";
+import RegistreSousLeSiret, { lireLaFicheDuClient, useFicheDuRegistre } from "@/components/atlas/RegistreSousLeSiret";
 import PrimaryButton from "@/components/atlas/PrimaryButton";
 import CocheRonde from "@/components/atlas/reglages/CocheRonde";
 import type React from "react";
-import { colors, libelleCaps } from "@/lib/design-tokens";
+import { colors, libelleCaps, partDuSiret } from "@/lib/design-tokens";
 import { casesDuClient, type CiviliteClient } from "@/lib/civilite";
 import { DEBUT_NUMERO_TVA } from "@/lib/autoliquidation";
+import { repriseDuRegistre, type FicheDuClientProposee, type RepriseDuRegistre } from "@/lib/reprise-du-registre";
 import { enregistrerSesCoordonneesAction } from "./actions";
 
 /**
@@ -74,6 +76,26 @@ export default function SesCoordonnees({
   const [hivernage, setHivernage] = useState<boolean | null>(depart.hivernageParNous);
   const cases = casesDuClient(civilite);
   const [refus, setRefus] = useState<string | null>(null);
+
+  /**
+   * LA FICHE DU REGISTRE SOUS LE SIRET QU'IL TAPE — sa planche du 28 décembre
+   * 2026, *« La A. Et oui »* (`RegistreSousLeSiret`). Le SIRET déjà sur sa
+   * fiche ne la redemande pas : elle se reproposerait à chaque correction d'un
+   * téléphone. Ici l'adresse est la sienne : « Reprendre » la remplace.
+   */
+  const registre = useFicheDuRegistre<FicheDuClientProposee, RepriseDuRegistre>(lireLaFicheDuClient);
+  function taperLeSiret(v: string) {
+    setSiret(v);
+    registre.demander(v);
+  }
+  function reprendreDuRegistre(fiche: FicheDuClientProposee) {
+    const reprise = repriseDuRegistre(fiche, { numeroTva, civilite });
+    if (reprise.nom) setNom(reprise.nom);
+    if (reprise.adresse) setAdresse(reprise.adresse);
+    if (reprise.numeroTva) setNumeroTva(reprise.numeroTva);
+    if (reprise.civilite) setCivilite(reprise.civilite);
+    registre.reprise(reprise);
+  }
   const [enCours, demarrer] = useTransition();
 
   function enregistrer() {
@@ -144,14 +166,14 @@ export default function SesCoordonnees({
             service, sur UNE rangée** — comme sa fiche (`casesDuClient`). Ils
             s'impriment sous le nom du client, sur le devis et la facture.
             Repassé sur Mr ou Mme, ils se cachent sans rien effacer. Le SIRET a
-            un peu plus de place : il a quatorze chiffres. Pas de n° de TVA pour
+            un peu plus de place (`partDuSiret`). Pas de n° de TVA pour
             une mairie : la sous-traitance ne vaut pas pour elle. */}
         {cases.siret && (
           <div>
             <div className="flex gap-3">
-              <div className="min-w-0 flex-[1.12]">
+              <div className={partDuSiret}>
                 <Intitule>SIRET</Intitule>
-                <Case libelle="SIRET" valeur={siret} onChange={setSiret} placeholder="812 345 678 00021" repere="siret-client" />
+                <Case libelle="SIRET" valeur={siret} onChange={taperLeSiret} placeholder="812 345 678 00021" repere="siret-client" />
               </div>
               {cases.numeroTva && (
                 <div className="min-w-0 flex-1">
@@ -175,6 +197,7 @@ export default function SesCoordonnees({
             {/* Le numéro tiré du SIRET se PROPOSE, il ne s'écrit jamais seul :
                 « Le mettre » est son geste (`AvisNumeroTva`). */}
             {cases.numeroTva && <AvisNumeroTva siret={siret} numeroTva={numeroTva} onMettre={setNumeroTva} />}
+            <RegistreSousLeSiret etat={registre.pour(siret)} civilite={civilite} onReprendre={reprendreDuRegistre} />
           </div>
         )}
 

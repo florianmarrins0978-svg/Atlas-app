@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useEffectEvent, useImperativeHandle, useRef, useState, type Ref } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { colors, font, libelleCaps, smallCaps, surPlein } from "@/lib/design-tokens";
+import { colors, font, libelleCaps, partDuSiret, smallCaps, surPlein } from "@/lib/design-tokens";
 import ChoixCanal from "@/components/atlas/ChoixCanal";
 import { CANAUX, NOM_DU_CANAL, parTelephone, type CanalClient } from "@/lib/canal-client";
 import PrimaryButton from "@/components/atlas/PrimaryButton";
@@ -37,6 +37,8 @@ import { siretLu } from "@/lib/siren";
 import { DEBUT_NUMERO_TVA, numeroTvaLu, numeroTvaVide } from "@/lib/autoliquidation";
 import { saisieAEnregistrer } from "@/lib/saisie-fiche-client";
 import AvisNumeroTva from "@/components/atlas/AvisNumeroTva";
+import RegistreSousLeSiret, { lireLaFicheDuClient, useFicheDuRegistre } from "@/components/atlas/RegistreSousLeSiret";
+import { ouVaLAdresseDuRegistre, repriseDuRegistre, type FicheDuClientProposee, type RepriseDuRegistre } from "@/lib/reprise-du-registre";
 
 // Intégration réelle : la création passe désormais par une Server Action
 // (creerChantierAction), qui persiste le chantier (et le client s'il est
@@ -325,6 +327,49 @@ export default function FormulaireNouveauChantier({
       posesParAtlas.current.delete(champ);
       ecrire(v);
     };
+  }
+
+  /**
+   * LA FICHE DU REGISTRE SOUS SON SIRET — sa planche du 28 décembre 2026,
+   * *« La A. Et oui »* (`RegistreSousLeSiret`). Elle ne part que pour un SIRET
+   * qu'il TAPE : un numéro repris de sa fiche ou posé par la reconnaissance
+   * est déjà le sien.
+   */
+  const registre = useFicheDuRegistre<FicheDuClientProposee, RepriseDuRegistre>(lireLaFicheDuClient);
+  function taperLeSiret(v: string) {
+    setSiret(v);
+    registre.demander(v);
+  }
+
+  /**
+   * « Reprendre ces informations » : SON geste, donc ce qu'il écrit est à lui —
+   * « Ce n'est pas lui » ne le videra pas (`posesParAtlas`). Ce que le geste
+   * prend se décide dans `repriseDuRegistre`, la case de l'adresse dans
+   * `ouVaLAdresseDuRegistre`.
+   */
+  function reprendreDuRegistre(fiche: FicheDuClientProposee) {
+    const reprise = repriseDuRegistre(fiche, { numeroTva, civilite });
+    const poses = posesParAtlas.current;
+    if (reprise.nom) setNomClient(reprise.nom);
+    if (reprise.adresse) {
+      const ou = ouVaLAdresseDuRegistre(adresseChantier, reprise.adresse);
+      if (ou === "chantier") {
+        setAdresseChantier(reprise.adresse);
+        poses.delete("adresse");
+      } else if (ou === "client") {
+        setAdresseClient(reprise.adresse);
+        setAdresseClientVisible(true);
+      }
+    }
+    if (reprise.numeroTva) {
+      setNumeroTva(reprise.numeroTva);
+      poses.delete("numeroTva");
+    }
+    if (reprise.civilite) {
+      setCivilite(reprise.civilite);
+      poses.delete("civilite");
+    }
+    registre.reprise(reprise);
   }
 
   // **Quel bouton travaille**, et pas seulement « ça travaille ». Les deux
@@ -1208,17 +1253,19 @@ export default function FormulaireNouveauChantier({
               et non deux : l'écran doit tenir dans une page (sa règle du
               30 août), et il ne grandit que pour eux. Un numéro mal tapé se
               signale sous sa case, par la même lecture que le serveur, qui ne
-              l'écrit pas. **À la création seulement** : en reprise, cet écran
-              enregistre par une autre porte, qui ne les connaît pas ; ils se
-              corrigent alors sur sa fiche (« Ses coordonnées »). */}
+              l'écrit pas. **À la création seulement** : une reprise ne charge
+              pas les numéros de sa fiche (`ChantierRepris`), et des cases vides
+              y mentiraient ; ils se corrigent sur sa fiche (« Ses
+              coordonnées »). Sous le SIRET tapé, la fiche du registre
+              (`RegistreSousLeSiret`, sa planche du 28 décembre 2026). */}
           {cases.siret && (
             <div>
               <div className="flex gap-3">
-                <div className="min-w-0 flex-1">
+                <div className={partDuSiret}>
                   <div className={`mb-[5px] ${libelleCaps}`} style={{ color: colors.muted }}>
                     SIRET
                   </div>
-                  <Field label="SIRET" placeholder="812 345 678 00021" value={siret} onChange={parLui("siret", setSiret)} sansLibelle />
+                  <Field label="SIRET" placeholder="812 345 678 00021" value={siret} onChange={parLui("siret", taperLeSiret)} sansLibelle />
                 </div>
                 {cases.numeroTva && (
                   <div className="min-w-0 flex-1">
@@ -1250,6 +1297,7 @@ export default function FormulaireNouveauChantier({
                 )}
               </div>
               {cases.numeroTva && <AvisNumeroTva siret={siret} numeroTva={numeroTva} onMettre={parLui("numeroTva", setNumeroTva)} />}
+              <RegistreSousLeSiret etat={registre.pour(siret)} civilite={civilite} onReprendre={reprendreDuRegistre} />
             </div>
           )}
           {saisieFausse && (

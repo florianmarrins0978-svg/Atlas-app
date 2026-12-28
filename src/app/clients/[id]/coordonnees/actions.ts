@@ -7,7 +7,7 @@ import { getClient, mettreAJourClient } from "@/server/repositories/clients";
 import { siretLu } from "@/lib/siren";
 import { numeroTvaLu, numeroTvaVide } from "@/lib/autoliquidation";
 import { telephoneLu } from "@/lib/numero-telephone";
-import type { CiviliteClient } from "@/lib/civilite";
+import { casesDuClient, type CiviliteClient } from "@/lib/civilite";
 import { referenceChorusLue } from "@/lib/facture-publique";
 
 /**
@@ -78,9 +78,19 @@ export async function enregistrerSesCoordonneesAction(
   // quel sous le nom du client, sur le devis et la facture.
   const telephone = telephoneLu(data.telephone);
   if (telephone === null) return { ok: false, raison: "Le téléphone a 10 chiffres." };
-  const siret = siretLu(data.siret);
+  //
+  // **Les numéros des cases que sa civilité ouvre, et eux seuls**
+  // (`casesDuClient`), comme aux deux autres portes
+  // (`completerSaFicheDeLaSaisie`). L'écran garde ce qu'une pastille changée a
+  // caché : un n° TVA tapé sous Entreprise restait dans l'état sous Public, et
+  // s'écrivait sur la fiche d'un client public, ou refusait l'enregistrement
+  // pour une case qu'il ne voyait plus. « Reprendre » le registre d'une mairie
+  // y menait tout droit (28 décembre 2026). Une case fermée ne s'écrit pas : ce
+  // que la fiche portait reste.
+  const cases = casesDuClient(data.civilite);
+  const siret = cases.siret ? siretLu(data.siret) : undefined;
   if (siret === null) return { ok: false, raison: "Le SIRET a 14 chiffres." };
-  const numeroTva = numeroTvaVide(data.numeroTva) ? "" : numeroTvaLu(data.numeroTva);
+  const numeroTva = !cases.numeroTva ? undefined : numeroTvaVide(data.numeroTva) ? "" : numeroTvaLu(data.numeroTva);
   if (numeroTva === null) {
     return { ok: false, raison: "Ce numéro de TVA n'a pas la bonne forme : FR suivi de 11 chiffres en France." };
   }
@@ -103,9 +113,9 @@ export async function enregistrerSesCoordonneesAction(
     telephone: telephone || null,
     email: data.email.trim() || null,
     adresse: data.adresse.trim() || null,
-    siret: siret || null,
-    numeroTva: numeroTva || null,
-    codeService: referenceChorusLue(data.codeService) || null,
+    siret: siret === undefined ? undefined : siret || null,
+    numeroTva: numeroTva === undefined ? undefined : numeroTva || null,
+    codeService: cases.codeService ? referenceChorusLue(data.codeService) || null : undefined,
     arrosageAutomatique: data.arrosageAutomatique,
     hivernageParNous: data.hivernageParNous,
   });

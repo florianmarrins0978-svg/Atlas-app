@@ -5,12 +5,10 @@ import { exigerProprietaire } from "@/server/autorisation";
 import { PreuveRecenteExigeeError } from "@/server/preuve-recente";
 import { moisFinValide } from "@/lib/exercice";
 import { MetierInconnuError, SiretMalFormeError, mettreAJourEntreprise, reconfirmerLeSiret } from "@/server/repositories/entreprises";
-import { demanderAuRegistre } from "@/server/registre-entreprises";
+import { ficheDuRegistre, type FicheLueAuRegistre } from "@/server/registre-entreprises";
 import { verifierLimite, LIMITES } from "@/server/rate-limit";
 import { logger } from "@/server/logger";
 import { siretBienForme } from "@/lib/siren";
-import { adresseEcriteCommeLaBan } from "@/lib/registre-entreprises";
-import { chercherAdresses } from "@/server/adresses/base-adresse-nationale";
 import { declarerLEcriture } from "@/server/declarer-l-ecriture";
 
 /**
@@ -113,7 +111,7 @@ export async function majIdentiteAction(data: {
 }
 
 /** Ce que Réglages montre du registre : la fiche à reprendre, ou rien à proposer. */
-export type FicheDuRegistre = { etat: "trouve"; nom: string | null; adresse: string | null; forme: string | null } | { etat: "rien" };
+export type FicheDuRegistre = FicheLueAuRegistre | { etat: "rien" };
 
 /**
  * LA FICHE DU REGISTRE, sous le SIRET de Réglages — son idée du 4 décembre
@@ -140,13 +138,7 @@ export async function ficheDuRegistreAction(siret: string): Promise<FicheDuRegis
   try {
     const limite = await verifierLimite(`registre-reglages:${ctx.utilisateurId}`, LIMITES.questionSiren);
     if (!limite.autorise) return { etat: "rien" };
-    const verdict = await demanderAuRegistre(siret);
-    if (verdict.etat !== "trouve") return { etat: "rien" };
-    if (!verdict.adresse) return verdict;
-    // Le registre écrit en capitales : la BAN donne l'écriture d'une adresse,
-    // seulement si c'est la même (`adresseEcriteCommeLaBan`). Muette, rien ne change.
-    const ban = await chercherAdresses(verdict.adresse);
-    return { ...verdict, adresse: ban.ok ? adresseEcriteCommeLaBan(verdict.adresse, ban.suggestions) : verdict.adresse };
+    return (await ficheDuRegistre(siret)) ?? { etat: "rien" };
   } catch (erreur) {
     logger.error("La fiche du registre n'a pas pu être lue pour Réglages", {
       erreur: erreur instanceof Error ? erreur.message : String(erreur),
