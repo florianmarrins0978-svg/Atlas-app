@@ -10,7 +10,8 @@ import type { Page, Request } from "playwright";
  * vite pour le montrer ; une suite qui veut le voir ralentit les réponses, puis
  * attend qu'aucune écriture ne soit plus en route avant de lire l'écran et la
  * base. Deux suites en ont besoin (les heures des rappels, les compteurs de
- * l'équipe) : écrit une fois, ici.
+ * l'équipe), et l'histoire de la visite guidée, qui rouvre la facture modifiée
+ * une fois ses écritures arrivées : écrit une fois, ici.
  *
  * Une écriture, c'est une action serveur : un `POST` envoyé à l'adresse même de
  * l'écran (`chemin`, sans ce qui suit le `?`).

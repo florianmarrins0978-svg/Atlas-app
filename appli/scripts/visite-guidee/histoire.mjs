@@ -23,6 +23,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { BASE, ouvrir } from "../../../scripts/planche-figee/figer.mjs";
 import { lireVerrou } from "../../../scripts/verrou-batterie.mjs";
+import { ecrituresDeLEcran } from "../../../scripts/_reseau-du-telephone-e2e.ts";
 import { figerLaPage, lireLesEtapes, poserLesEcrans, poserLesStyles } from "./_poser.mjs";
 
 const ici = path.dirname(fileURLToPath(import.meta.url));
@@ -587,16 +588,27 @@ async function histoire() {
   await page.waitForURL((u) => u.pathname === modifier, { timeout: 30000 });
   await page.waitForLoadState("networkidle");
   await figer("27-travaux-en-plus");
-  // Chaque champ s'écrit au serveur : la page rouverte montre ce qui est gardé.
-  const enregistrer = async (geste) => { await Promise.all([page.waitForResponse((r) => r.request().method() === "POST"), geste()]); await aller(modifier); };
+  // Chaque champ s'écrit au serveur, à la suite des autres (`aLaSuite`) : la page se
+  // rouvre une fois TOUTES arrivées, et montre ce qui est gardé. Rouverte à la première
+  // réponse, celle de la ligne née, elle coupait le prix en route (vu le 28 décembre
+  // 2026 : le dessouchage à 0 €, et le guide qui annonçait le total d'avant).
+  const ecritures = ecrituresDeLEcran(page, modifier);
+  const enregistrer = async (geste) => { await geste(); await ecritures.auCalme(); await aller(modifier); };
+  /** Ce que l'écran montre après le geste a changé : sinon, le geste ne s'est pas gardé. */
+  const change = async (marque, geste, quoi) => {
+    const avant = await page.locator(marque).innerText();
+    await geste();
+    const apres = await page.locator(marque).innerText();
+    if (apres === avant) throw new Error(`${quoi} ne s'est pas gardé : ${marque} reste à ${avant.trim()}.`);
+    return euros(apres);
+  };
   let totalAvecLeDessouchage = null;
   await essayer(modifier, {
     ouvre: '[data-atlas="ajouter-ligne-supplement"]', pose: "27-travail-ajoute", attendre: '[data-atlas="retirer-supplement"]', retirer: '[data-atlas="retirer-supplement"]', lire: leTexte,
     remplir: async () => {
       // La case du devis, mise en forme comprise, depuis le 9 décembre 2026 : plus une zone de texte.
       await page.getByLabel("Description du travail supplémentaire 1", { exact: true }).fill("Dessouchage d'une souche de thuya");
-      await enregistrer(async () => { await page.fill('input[aria-label="Prix unitaire du travail supplémentaire 1"]', "85"); await page.keyboard.press("Tab"); });
-      totalAvecLeDessouchage = euros(await page.locator('[data-atlas="total-ttc"]').innerText());
+      totalAvecLeDessouchage = await change('[data-atlas="total-ttc"]', () => enregistrer(async () => { await page.fill('input[aria-label="Prix unitaire du travail supplémentaire 1"]', "85"); await page.keyboard.press("Tab"); }), "Le prix du dessouchage");
     },
   });
   await essayer(modifier, { ouvre: '[data-atlas="poser-main-doeuvre"]', feuille: "27-main-doeuvre-feuille", applique: 'button:has-text("Ajouter la main")', pose: "27-main-doeuvre-pose", attendre: '[data-atlas="retirer-main-doeuvre"]', retirer: '[data-atlas="retirer-main-doeuvre"], [data-atlas="retirer-supplement"]', lire: leTexte });
@@ -610,8 +622,7 @@ async function histoire() {
       await page.locator('[data-atlas="retirer-reglement"]').waitFor({ timeout: 30000 });
       await aller(modifier);
       await enregistrer(() => page.fill('[data-atlas="date-reglement"]', "2026-11-23"));
-      await enregistrer(async () => { await page.fill('[data-atlas="montant-reglement"]', "300"); await page.keyboard.press("Tab"); });
-      resteApresLAcompte = euros(await page.locator('[data-atlas="net-a-payer"]').innerText());
+      resteApresLAcompte = await change('[data-atlas="net-a-payer"]', () => enregistrer(async () => { await page.fill('[data-atlas="montant-reglement"]', "300"); await page.keyboard.press("Tab"); }), "Le montant de l'acompte");
     },
   });
 

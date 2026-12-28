@@ -2,6 +2,8 @@
 
 28 décembre 2026. Ta demande, après le lot des gestes des prix : retirer la date redite des prix déjà écrits, et refaire la visite guidée.
 
+> **Le même jour, plus tard** : sur ton « 1 Oui », toute la visite a été refaite par un seul script, `histoire.mjs`, la facture comprise. `figer-neufs.mjs`, `composer-neufs.mjs` et `fournisseurs.mjs`, que ce document nomme, sont retirés. La suite : `docs/lot-visite-sur-main.md`.
+
 ## Le verdict
 
 | | Verdict | Ce que la correction a supprimé | Fichier |
@@ -113,6 +115,6 @@ Pas jouée. `npm run niveau` : niveau 3 (« une migration : son impact vit dans 
 | | Qui le tranche |
 |---|---|
 | La batterie (niveau 3), puis `main` | ton « oui », puis ton go |
-| La facture de la visite guidée, encore celle d'avant (« Travaux en plus ») | toi, si tu veux qu'elle soit refaite |
-| Un prix changé ou augmenté reste quand son devis part (ta question 1) | toi, si tu veux l'inverse |
+| ~~La facture de la visite guidée, encore celle d'avant (« Travaux en plus »)~~ | tranché le 28 décembre 2026 (« 1 Oui ») : refaite (`docs/lot-visite-sur-main.md`) |
+| ~~Un prix changé ou augmenté reste quand son devis part (ta question 1)~~ | tranché le 28 décembre 2026 (« ok ») : il reste |
 | L'adresse de la visite publiée, une fois sur `main` | la session, quand elle répondra 200 |
