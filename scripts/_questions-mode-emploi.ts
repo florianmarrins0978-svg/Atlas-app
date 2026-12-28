@@ -309,6 +309,8 @@ export const QUESTIONS_PAR_ZONE: Record<string, [string, string][]> = {
     ["je peux me connecter avec google ?", "arrivee-google-apple"],
     ["entrer avec face id", "arrivee-face-id"],
     ["comment accepter les conditions pour entrer", "arrivee-documents-legaux"],
+    ["où relire la politique de confidentialité", "reglages-pages-legales"],
+    ["relire les conditions d'utilisation", "reglages-pages-legales"],
     ["comment je me déconnecte", "reglages-se-deconnecter"],
     ["quelle version j'ai", "reglages-version"],
     ["comment récupérer les dernières corrections", "reglages-chercher-corrections"],

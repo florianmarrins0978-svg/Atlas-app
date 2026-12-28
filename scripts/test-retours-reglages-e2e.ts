@@ -60,6 +60,19 @@ async function main() {
   const contexte = await navigateur.newContext({ viewport: { width: 390, height: 900 } });
   const page = await contexte.newPage();
 
+  // **Avant la connexion, la porte** : elle mène aux deux mêmes pages
+  // (`src/app/bienvenue/page.tsx`). Leur « Retour » y revenait déjà, par `./`
+  // que le middleware renvoie à la porte (`src/middleware.ts`) ; il y revient
+  // désormais par `public/retour.js`. Ce cas garde le chemin, il ne prouve pas
+  // le script : sans lui, il resterait vert.
+  await cas("la porte : « Retour » des conditions d'utilisation ramène à la porte", async () => {
+    await page.goto(`${BASE}/bienvenue`, { waitUntil: "networkidle" });
+    await page.locator('a[href="/conditions-utilisation.html"]').click();
+    await page.waitForURL(`${BASE}/conditions-utilisation.html`, { timeout: 15_000 });
+    await page.locator("header a.retour").click();
+    await page.waitForURL(`${BASE}/bienvenue`, { timeout: 15_000 });
+  });
+
   await page.goto(`${BASE}/login`, { waitUntil: "networkidle" });
   await page.fill('input[name="email"]', "demo@atlas.local");
   await page.fill('input[name="password"]', "demo1234");
@@ -107,6 +120,90 @@ async function main() {
       await page.waitForURL(`${BASE}${depuis}`, { timeout: 15_000 });
     });
   }
+
+  // **Les deux pages légales, depuis Réglages** — sa demande du 28 décembre
+  // 2026 : *« Connecte les deux pages […] vérifie la fin pour être sûr que ça
+  // marche »*. Ce ne sont pas des écrans de l'appli : pas de flèche, mais leur
+  // « Retour » en tête et au pied, que `public/retour.js` renvoie à l'écran
+  // quitté. Sans lui, ce lien menait à l'accueil. Les deux liens de chaque
+  // page sont joués, puis l'aller et retour d'une page légale à l'autre.
+  for (const { adresse, nom } of [
+    { adresse: "/conditions-utilisation.html", nom: "les conditions d'utilisation" },
+    { adresse: "/confidentialite.html", nom: "la politique de confidentialité" },
+  ]) {
+    for (const ou of ["header a.retour", "footer a.retour"]) {
+      await cas(`${nom} : Réglages y mène, et « Retour » (${ou.startsWith("header") ? "en tête" : "au pied"}) ramène à Réglages`, async () => {
+        await page.goto(`${BASE}/reglages`, { waitUntil: "networkidle" });
+        const porte = page.locator(`a[href="${adresse}"]`);
+        assert.equal(await porte.count(), 1, `aucune porte vers ${adresse} sur Réglages, ou plusieurs`);
+        await porte.click();
+        await page.waitForURL(`${BASE}${adresse}`, { timeout: 15_000 });
+        await page.locator(ou).click();
+        await page.waitForURL(`${BASE}/reglages`, { timeout: 15_000 });
+      });
+    }
+  }
+  // **Par où il entre, lui : l'onglet « Réglages » de la barre du bas**
+  // (`AtlasBottomNav.tsx`), un lien qui ne recharge pas la page (trouvé par la
+  // seconde revue du 28 décembre). « Retour » recule alors vers une entrée que
+  // l'appli a posée elle-même, et non vers une page chargée.
+  await cas("de l'accueil, l'onglet Réglages, une page légale : « Retour » rend Réglages, liens compris", async () => {
+    await page.goto(`${BASE}/`, { waitUntil: "networkidle" });
+    await page.locator('nav[aria-label="Navigation principale"] a[href="/reglages"]').click();
+    await page.waitForURL(`${BASE}/reglages`, { timeout: 15_000 });
+    await page.locator('a[href="/confidentialite.html"]').click();
+    await page.waitForURL(`${BASE}/confidentialite.html`, { timeout: 15_000 });
+    await page.locator("header a.retour").click();
+    await page.waitForURL(`${BASE}/reglages`, { timeout: 15_000 });
+    await page.locator('nav[aria-label="Documents légaux"]').waitFor({ state: "visible", timeout: 15_000 });
+  });
+  await cas("d'une page légale à l'autre, « Retour » revient pas à pas jusqu'à Réglages", async () => {
+    await page.goto(`${BASE}/reglages`, { waitUntil: "networkidle" });
+    await page.locator('a[href="/conditions-utilisation.html"]').click();
+    await page.waitForURL(`${BASE}/conditions-utilisation.html`, { timeout: 15_000 });
+    await page.locator('footer a[href="confidentialite.html"]').click();
+    await page.waitForURL(`${BASE}/confidentialite.html`, { timeout: 15_000 });
+    await page.locator("header a.retour").click();
+    await page.waitForURL(`${BASE}/conditions-utilisation.html`, { timeout: 15_000 });
+    await page.locator("header a.retour").click();
+    await page.waitForURL(`${BASE}/reglages`, { timeout: 15_000 });
+  });
+  // **Le sommaire n'empile rien** (trouvé par la revue du 28 décembre) : une
+  // ancre touchée ajoutait une entrée d'historique, et « Retour » remontait en
+  // haut de la même page au lieu de revenir à Réglages.
+  await cas("après deux articles du sommaire, « Retour » ramène encore à Réglages", async () => {
+    await page.goto(`${BASE}/reglages`, { waitUntil: "networkidle" });
+    await page.locator('a[href="/confidentialite.html"]').click();
+    await page.waitForURL(`${BASE}/confidentialite.html`, { timeout: 15_000 });
+    await page.locator('a[href="#a5"]').first().click();
+    await page.waitForURL(`${BASE}/confidentialite.html#a5`, { timeout: 15_000 });
+    await page.locator('a[href="#a3"]').first().click();
+    await page.waitForURL(`${BASE}/confidentialite.html#a3`, { timeout: 15_000 });
+    await page.locator("footer a.retour").click();
+    await page.waitForURL(`${BASE}/reglages`, { timeout: 15_000 });
+  });
+  // Un clic avec une touche suit le vrai lien : il ouvre la cible écrite dans
+  // un onglet, et la page reste où elle est.
+  await cas("« Retour » touché avec Ctrl ouvre sa cible dans un onglet, sans reculer", async () => {
+    await page.goto(`${BASE}/reglages`, { waitUntil: "networkidle" });
+    await page.locator('a[href="/conditions-utilisation.html"]').click();
+    await page.waitForURL(`${BASE}/conditions-utilisation.html`, { timeout: 15_000 });
+    const onglet = contexte.waitForEvent("page", { timeout: 15_000 });
+    await page.locator("header a.retour").click({ modifiers: ["ControlOrMeta"] });
+    const neuf = await onglet;
+    await neuf.close();
+    assert.equal(new URL(page.url()).pathname, "/conditions-utilisation.html", `la page a reculé vers ${page.url()}`);
+  });
+  // Le témoin : ouverte seule, sans page du site derrière elle, « Retour »
+  // garde sa cible et mène à l'appli. Sans lui, un `history.back()` sans
+  // condition passerait les cas ci-dessus et sortirait de l'appli ici.
+  await cas("ouverte seule, « Retour » mène à l'appli", async () => {
+    const seule = await contexte.newPage();
+    await seule.goto(`${BASE}/confidentialite.html`, { waitUntil: "networkidle" });
+    await seule.locator("header a.retour").click();
+    await seule.waitForURL((u) => !u.pathname.endsWith(".html"), { timeout: 15_000 });
+    await seule.close();
+  });
 
   await contexte.close();
   await navigateur.close();

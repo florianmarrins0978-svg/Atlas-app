@@ -11,8 +11,8 @@ import { COURRIEL_DE_CAUSE } from "../src/lib/contact-cause";
  * LES PAGES LÉGALES NE PEUVENT PAS DIVERGER : NI ENTRE ELLES, NI DE CE QU'ELLES RECOPIENT.
  *
  * ─────────────────────────────────────────────────────────────────────────────
- * **Elles existent en deux exemplaires, et c'est imposé par le chemin, pas
- * choisi** : `.github/workflows/pages.yml` ne publie QUE le dossier `appli/` —
+ * **Elles existent en deux exemplaires, comme le script de leur « Retour »
+ * (`retour.js`), et c'est imposé par le chemin, pas choisi** : `.github/workflows/pages.yml` ne publie QUE le dossier `appli/` —
  * c'est là qu'il les lit depuis son téléphone —, et Next.js ne sert QUE le
  * dossier `public/` — c'est là que la porte les fait accepter.
  *
@@ -47,6 +47,9 @@ import { COURRIEL_DE_CAUSE } from "../src/lib/contact-cause";
 
 const RACINE = path.join(__dirname, "..");
 const PAGES = ["conditions-utilisation.html", "confidentialite.html"];
+// Ce qui existe en deux exemplaires : les pages, et le script de leur « Retour »
+// (`retour.js`), qu'elles chargent toutes deux.
+const EXEMPLAIRES = [...PAGES, "retour.js"];
 // Les pages qui nomment l'éditeur. Celle des mentions légales n'est publiée
 // que par `appli/` (le site de vente).
 const PAGES_DE_L_EDITEUR = ["conditions-utilisation.html", "confidentialite.html", "vente/mentions-legales-cause.html"];
@@ -61,9 +64,30 @@ function ecartsALEditeur(html: string): string[] {
   return ecarts;
 }
 
-/** Les liens d'une page qui ne mènent nulle part. `existe` dit si un fichier voisin est servi. */
+/**
+ * Les pages fixes dont « Retour » ramène à l'écran quitté, et le chemin de
+ * `retour.js` vu d'elles. Un « Retour » sans la classe `retour` garderait sa
+ * cible écrite ; une page sans le script, aussi. Les mentions du site de vente
+ * n'y sont pas : leur « Retour au site » nomme sa destination, et y mène.
+ */
+const RETOURS: [string, string][] = [
+  ["conditions-utilisation.html", "retour.js"],
+  ["confidentialite.html", "retour.js"],
+];
+
+function manquesDuRetour(html: string, script: string): string[] {
+  const manques: string[] = [];
+  if (!html.includes(`<script src="${script}"></script>`)) manques.push(`ne charge pas ${script} : son « Retour » mène à sa cible écrite, pas à l'écran quitté`);
+  for (const m of html.matchAll(/<a\b[^>]*>\s*Retour[^<]*<\/a>/g)) {
+    if (!/\bclass="[^"]*\bretour\b/.test(m[0])) manques.push(`« ${m[0]} » n'a pas la classe retour : retour.js ne le voit pas`);
+  }
+  if (!/class="[^"]*\bretour\b/.test(html)) manques.push("aucun lien « Retour »");
+  return manques;
+}
+
+/** Les liens et les scripts d'une page qui ne mènent nulle part. `existe` dit si un fichier voisin est servi. */
 function liensMorts(html: string, existe: (fichier: string) => boolean): string[] {
-  return [...html.matchAll(/href="([^"]*)"/g)]
+  return [...html.matchAll(/(?:href|src)="([^"]*)"/g)]
     .map((m) => m[1])
     .filter((cible) => {
       if (cible === "./" || /^(https?:|mailto:)/.test(cible)) return false;
@@ -111,6 +135,11 @@ assert.ok(
   "une page qui dit l'éditeur inexistant passe"
 );
 assert.deepEqual(liensMorts(`<a href="essais.html">`, () => false), ["essais.html"], "un lien vers une page absente passe");
+assert.deepEqual(liensMorts(`<script src="retour.js"></script>`, () => false), ["retour.js"], "un script absent passe");
+assert.deepEqual(manquesDuRetour(`<a class="retour" href="./">Retour</a><script src="retour.js"></script>`, "retour.js"), [], "une page tenue est refusée");
+assert.equal(manquesDuRetour(`<a class="retour" href="./">Retour</a>`, "retour.js").length, 1, "une page sans retour.js passe");
+assert.equal(manquesDuRetour(`<a class="retour" href="./">Retour</a> <a href="./">Retour</a><script src="retour.js"></script>`, "retour.js").length, 1, "un « Retour » sans sa classe passe");
+assert.equal(manquesDuRetour(`<script src="retour.js"></script>`, "retour.js").length, 1, "une page sans « Retour » passe");
 assert.deepEqual(liensMorts(`<a href="#a9">`, () => true), ["#a9"], "une ancre sans sa cible passe");
 assert.deepEqual(liensMorts(`<a href="#a9"><h2 id="a9"><a href="./"><a href="https://www.cnil.fr">`, () => false), [], "un lien juste est pris en faute");
 assert.ok(
@@ -131,7 +160,7 @@ console.log("✅ Le contrôle sait échouer : un éditeur tu ou dit inexistant, 
 let fautes = 0;
 let caracteres = 0;
 
-for (const page of PAGES) {
+for (const page of EXEMPLAIRES) {
   const publiee = lire("appli", page);
   const servie = lire("public", page);
   caracteres += publiee.length;
@@ -158,6 +187,7 @@ assert.ok(caracteres > 20_000, `seulement ${caracteres} caractères lus : les pa
 const ecarts: string[] = [];
 for (const page of PAGES_DE_L_EDITEUR) for (const e of ecartsALEditeur(lire("appli", page))) ecarts.push(`${page} : ${e}`);
 for (const page of PAGES) for (const l of liensMorts(lire("appli", page), servi)) ecarts.push(`${page} : le lien « ${l} » ne mène nulle part`);
+for (const [page, script] of RETOURS) for (const e of manquesDuRetour(lire("appli", page), script)) ecarts.push(`${page} : ${e}`);
 for (const [page, type] of FIGEES) for (const e of ecartsALaVersion(lire("appli", page), type)) ecarts.push(`${page} : ${e}`);
 
 for (const e of ecarts) console.error(`❌ ${e}`);
@@ -173,4 +203,4 @@ if (fautes > 0 || ecarts.length > 0) {
   process.exit(1);
 }
 
-console.log(`\n${PAGES.length} pages légales, ${caracteres} caractères, aucun écart.`);
+console.log(`\n${PAGES.length} pages légales et leur script de retour, ${caracteres} caractères, aucun écart.`);

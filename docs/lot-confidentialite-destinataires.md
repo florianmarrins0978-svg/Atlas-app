@@ -230,5 +230,5 @@ Jouée sur la seconde partie, le lot entier comparé à `96293dc`. Elle a rendu 
 | la page entière, toujours un brouillon « non publiable en l'état » | un juriste (`TODO.md`) |
 | le contrat de sous-traitance accepté laisse son annexe « à compléter » (`versions.ts:2358`) ; la liste existe maintenant (article 5, `docs/RGPD.md` §3), l'y écrire est une version nouvelle du contrat | un juriste (`TODO.md:1295`) |
 | l'article 12 promet trente jours de préavis ; rien ne l'envoie pour ce document | toi et le juriste (`TODO.md`) |
-| une fois connecté, aucun écran ne mène aux deux pages légales | toi, sur une planche (`TODO.md`) |
+| ~~une fois connecté, aucun écran ne mène aux deux pages légales~~ fait le 28 décembre 2026, sans planche à sa demande : deux liens sous « Se déconnecter » (`docs/lot-pages-legales-dans-reglages.md`) | fait |
 | la batterie, puis `main` | ton oui |

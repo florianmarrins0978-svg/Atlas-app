@@ -1294,7 +1294,6 @@ attend son « oui ». **Ce qu'elle ne règle pas, et qui bloque le lancement** :
 |---|---|
 | le contrat de sous-traitance (article 28 du RGPD), annexe des sous-traitants tirée du CODE (le relevé est dans le contre-audit, point B ; `docs/RGPD.md` §3 remis au code le 28 décembre 2026 et tenu par `scripts/test-confidentialite-suit-le-registre.ts`) | un juriste |
 | la politique de confidentialité réelle (page publique « Cause », version 0.2 du 28 décembre 2026, figée dans `versions.ts`) | un juriste |
-| une fois connecté, aucun écran ne mène aux conditions générales ni à la politique de confidentialité : seule la porte (`src/app/bienvenue/page.tsx:100` et `:104`) ; leur place se dessine d'abord (une planche) | lui |
 | l'article 12 de la politique de confidentialité promet trente jours de préavis « par un moyen durable » ; le préavis (`prevenirDesNouvellesVersions`) ne lit que les documents à accepter, et la version 0.2 est en vigueur le jour même (`versions.ts`, sa raison). Tenir la promesse ou la réécrire | lui, avec un juriste |
 | le téléphone de Scaleway, sur une source officielle | lui |
 | l'option TVA envoyée et FR37133027037 valide dans VIES avant la première facture | lui |
@@ -8477,7 +8476,7 @@ choix d'apparence, pas des travaux. Le détail est dans
 | les couleurs | la charte **Nuit** est nommée, et ce sont SES jetons qui servent — personne n'est connu à cette adresse, donc aucune charte choisie à lire |
 | Google et Apple | **refusés** : aucun des deux fournisseurs n'est branché, et deux boutons qui ne font rien valent moins que pas de boutons |
 
-**LES DEUX PAGES LÉGALES EXISTENT EN DOUBLE, et c'est le chemin qui l'impose :**
+**LES DEUX PAGES LÉGALES EXISTENT EN DOUBLE, avec le script de leur « Retour » (`retour.js`, depuis le 28 décembre 2026), et c'est le chemin qui l'impose :**
 `pages.yml` ne publie que `appli/` — c'est là qu'il les lit depuis son téléphone
 — et Next.js ne sert que `public/` — c'est là que la porte les fait accepter.
 `scripts/test-pages-legales-uniques.ts` refuse tout écart entre les deux, au

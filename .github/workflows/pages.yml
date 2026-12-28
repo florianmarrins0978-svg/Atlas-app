@@ -285,7 +285,10 @@ jobs:
           # de toutes les fiches de maladie, liée d'aucun `href` ; absente en
           # ligne, elle rendrait les planches blanches sans qu'aucune étape le
           # dise (`TODO.md`, « RESTE À FAIRE, ET C'EST UNE LIGNE »).
-          for f in index.html essais.html nav.js arrosage-catalogue.js \
+          # `retour.js` (28 décembre 2026) : chargé par les deux pages légales, lié
+          # d'aucun `href` ; absent en ligne, leur « Retour » retomberait sur sa
+          # cible écrite sans qu'aucune étape le dise.
+          for f in index.html essais.html nav.js arrosage-catalogue.js retour.js \
                    fiche-maladie.css fiche-maladie.js \
                    arrosage-simple.html arrosage-plan.html \
                    arrosage-discuter.html anthracnose-du-platane.pdf \

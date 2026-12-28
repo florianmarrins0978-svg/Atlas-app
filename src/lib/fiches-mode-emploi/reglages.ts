@@ -103,6 +103,20 @@ export const FICHES_REGLAGES: FicheModeEmploi[] = [
     ailleurs: [{ source: "src/app/reglages/page.tsx", preuves: ["<SeDeconnecter"] }],
   },
   {
+    // Sa demande du 28 décembre 2026 : « Connecte les deux pages ». Une fois
+    // entré, seule la porte y menait.
+    id: "reglages-pages-legales",
+    ecran: "Réglages",
+    ou: `${R}, tout en bas`,
+    intitule: "Relire les conditions d'utilisation ou la politique de confidentialité",
+    motsCles: ["relire", "conditions", "utilisation", "cgu", "confidentialite", "politique", "donnees", "legal", "legales", "rgpd"],
+    geste: "En bas de Réglages, sous « Se déconnecter », touchez « Conditions d’utilisation » ou « Politique de confidentialité ». « Retour » y ramène.",
+    source: "src/app/reglages/page.tsx",
+    preuves: ['href="/conditions-utilisation.html"', 'href="/confidentialite.html"', "Conditions d’utilisation", "Politique de confidentialité"],
+    ailleurs: [{ source: "public/retour.js", preuves: ["history.back()"] }],
+    lieu: true,
+  },
+  {
     id: "reglages-version",
     ecran: "Réglages",
     ou: `${R}, tout en bas`,

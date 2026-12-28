@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas — Les deux pages légales se relisent depuis Réglages</title>
+<style>
+  :root{
+    --ground:#f5f3ee; --surface:#faf9f5; --raised:#ece9e1;
+    --ink:#1c1c1a; --ink-soft:#4a4a44; --muted:#8a8578;
+    --accent:#2f3b2f; --alert:#b5562a; --line:rgba(28,28,26,0.13);
+    --serif:Georgia,'Times New Roman',serif;
+    --sans:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --ground:#161815; --surface:#1d201c; --raised:#252924;
+      --ink:#eae7df; --ink-soft:#c2bdb1; --muted:#948f83;
+      --accent:#9fbd82; --alert:#e0885a; --line:rgba(234,231,223,0.17);
+    }
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);
+    line-height:1.65;}
+  main{max-width:44rem;margin:0 auto;padding:2.5rem 1.2rem 5rem;}
+  h1,h2,h3,h4{font-family:var(--serif);font-weight:600;line-height:1.2;
+    text-wrap:balance;margin:2rem 0 0.6rem;scroll-margin-top:1rem;}
+  h1{font-size:2rem;margin-top:0;}
+  h2{font-size:1.5rem;padding-top:1.2rem;border-top:1px solid var(--line);}
+  h3{font-size:1.12rem;}
+  h4{font-size:1rem;}
+  p{margin:0 0 0.9rem;}
+  a{color:var(--accent);text-underline-offset:3px;}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px;}
+  ul,ol{margin:0 0 1rem;padding-left:1.3rem;}
+  li{margin-bottom:0.4rem;}
+  li::marker{color:var(--muted);}
+  /* Le sommaire : des cibles larges, confortables au doigt sur téléphone. */
+  ol li a{display:inline-block;padding:0.15rem 0;}
+  blockquote{margin:1rem 0;padding:0.85rem 1.05rem;background:var(--raised);
+    border-left:3px solid var(--accent);border-radius:0 10px 10px 0;color:var(--ink-soft);}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:0.87em;
+    background:var(--raised);padding:0.1rem 0.35rem;border-radius:5px;}
+  hr{border:0;border-top:1px solid var(--line);margin:2rem 0;}
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;
+    background:var(--surface);margin:0 0 1.2rem;}
+  table{border-collapse:collapse;width:100%;font-size:0.92rem;min-width:22rem;}
+  th,td{text-align:left;padding:0.55rem 0.8rem;border-bottom:1px solid var(--line);
+    vertical-align:top;}
+  th{font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;
+    color:var(--muted);white-space:nowrap;}
+  tr:last-child td{border-bottom:none;}
+  .retour{display:inline-block;font-size:0.76rem;color:var(--muted);
+    text-decoration:none;margin:-0.3rem 0 1rem;}
+  .retour:hover{color:var(--accent);text-decoration:underline;}
+</style>
+</head>
+<body>
+<main>
+<h1 id="les-deux-pages-légales-se-relisent-depuis-réglages">Les deux pages légales se relisent depuis Réglages</h1>
+<p>28 décembre 2026. Branche <code>claude/friendly-wright-xn3y45</code>, lot posé sur <code>1be19d2</code>.</p>
+<h2 id="le-verdict">Le verdict</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Point</th>
+<th>Verdict</th>
+<th>Ce qui le fonde</th>
+</tr></thead><tbody>
+<tr>
+<td>Les deux pages s'ouvrent depuis l'appli, une fois connecté</td>
+<td>fait</td>
+<td><code>src/app/reglages/page.tsx:162</code>, sous « Se déconnecter », pour tous les rôles (le bloc n'est sous aucune condition de rôle)</td>
+</tr>
+<tr>
+<td>« Retour » ramène à Réglages, pas à l'accueil</td>
+<td>fait</td>
+<td><code>public/retour.js:42</code> ; joué : <code>test-retours-reglages-e2e.ts:135</code></td>
+</tr>
+<tr>
+<td>Entré par l'onglet « Réglages » de la barre du bas, comme lui</td>
+<td>fait</td>
+<td>joué : <code>test-retours-reglages-e2e.ts:150</code></td>
+</tr>
+<tr>
+<td>Même après un tour par le sommaire</td>
+<td>fait</td>
+<td><code>public/retour.js:36</code> ; joué : <code>test-retours-reglages-e2e.ts:174</code></td>
+</tr>
+<tr>
+<td>Depuis la porte, avant la connexion, « Retour » ramène à la porte</td>
+<td>gardé</td>
+<td>il y revenait déjà, <code>./</code> étant renvoyé à la porte sans session (<code>src/middleware.ts:137</code>) ; joué : <code>test-retours-reglages-e2e.ts:68</code></td>
+</tr>
+<tr>
+<td>Ouverte seule (un signet, un lien reçu), « Retour » mène à l'appli</td>
+<td>gardé</td>
+<td>joué : <code>test-retours-reglages-e2e.ts:200</code></td>
+</tr>
+<tr>
+<td>Le haut des pages sous l'horloge de l'iPhone, dans l'appli installée</td>
+<td>corrigé, pas vérifiable ICI</td>
+<td>la règle de l'appli (<code>--atlas-haut</code>, <code>src/app/globals.css:155-170</code>) recopiée telle quelle, comparée à sa source par <code>scripts/test-haut-sous-le-flou.ts:104</code> ; hors iPhone, la tête reste à 30 px (mesurée)</td>
+</tr>
+<tr>
+<td>Sans maquette</td>
+<td>tenu</td>
+<td>aucune planche dans le lot, à sa demande</td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-qui-a-été-fait">Ce qui a été fait</h2>
+<p>Deux liens, « Conditions d’utilisation » et « Politique de confidentialité », les mêmes mots que la porte (<code>src/app/bienvenue/page.tsx:100</code> et <code>:104</code>), en bas de Réglages, sous « Se déconnecter ». Regardés à l'écran en 390 px, charte claire « origine » et charte sombre « nuit » : 338 × 44 px chacun, aucun défilement en largeur.</p>
+<p>Leur « Retour » menait à <code>./</code>, l'accueil : venu de Réglages, il fallait rouvrir l'onglet. Un script commun, <code>retour.js</code>, le fait revenir à l'écran quitté quand une page du site est derrière, et laisse le lien à sa cible sinon. Une ancre du sommaire remplace l'entrée d'historique au lieu d'en ajouter une : sans cela, « Retour » remontait en haut de la même page (trouvé par la revue). Un clic avec Ctrl ou Cmd suit le vrai lien.</p>
+<p>Dans l'appli installée sur iPhone, ces pages ne chargent pas la feuille de l'appli : leur tête prend désormais la même marge que les écrans (la marge de l'heure, plus 32 points sous le flou d'iOS 26), recopiée et tenue par le contrôle de cette règle.</p>
+<p>Une fiche du mode d'emploi (<code>reglages-pages-legales</code>) dit où les retrouver, et deux questions de l'assistant la visent (<code>scripts/_questions-mode-emploi.ts:312</code>) ; la liste des réponses (<code>docs/assistant-questions-reponses.md</code>) est régénérée.</p>
+<h2 id="ta-question--pourquoi-les-sessions-font-encore-des-rustines-et-des-doublons">Ta question : pourquoi les sessions font encore des rustines et des doublons</h2>
+<p>Ce que ce lot et le précédent montrent, sur pièces :</p>
+<ol>
+<li><strong>Les gardes qui voient un doublon ne tournent que dans la batterie.</strong> La capitale recopiée de mon lot A (<code>src/lib/reprise-du-registre.ts</code>, au lieu de <code>src/lib/capitale.ts</code>) et l'erreur de lint du lot 1 (<code>FormulaireNouveauChantier.tsx</code>) ont été trouvées par la batterie de l'autre session, pas par moi. Dans ce lot encore, ma sélection de 214 suites « qui lisent les fichiers touchés » a manqué <code>test-une-seule-capitale</code>, et elle aurait manqué <code>test-assembler-site</code> (seconde revue). Chaque session choisit ses contrôles à la main, et ce choix laisse passer.</li>
+<li><strong>Les gardes voient des noms de fonctions, pas des copies de contenu.</strong> Le texte de l'éditeur recopié dans une page, une durée recopiée, une marge recopiée avec un autre chiffre (30 au lieu de 32, dans ce lot, trouvé par la seconde revue) : aucune garde ne les voyait avant qu'on en écrive une.</li>
+<li><strong>La revue indépendante trouve, mais à la fin.</strong> 38 trouvailles au lot précédent, 17 à celui-ci, dont deux pannes vraies (le sommaire, et le site cause.fr qui ne s'assemblait plus). Ce qu'elle trouve est déjà écrit.</li>
+<li><strong>« Rien hors périmètre » tire contre « la racine ».</strong> Devant un défaut voisin, une session penche vers moins de travail, et l'écarte avec une raison qui sonne juste. Je l'ai fait au lot précédent (la tête des conditions générales). Dans ce lot, j'ai fait l'inverse : j'ai étendu la correction au site de vente sans appliquer mon propre critère, et cassé l'assemblage du site ; c'est retiré.</li>
+</ol>
+<p>Ce qui changerait les choses, à ta décision (je ne touche pas <code>CLAUDE.md</code> sans toi) : une commande unique, permise sans ton oui, qui joue toutes les suites de base (sans navigateur) et le lint, base montée ; et la règle qu'aucune session ne dise « fini » sans elle. Ici, elle aurait vu les deux défauts de mon lot A le jour même, et l'assemblage cassé avant la revue.</p>
+<h2 id="ce-que-la-correction-a-supprimé">Ce que la correction a supprimé</h2>
+<ul>
+<li>Les quatre « Retour » à cible fixe des pages légales (<code>./</code>) : ils gardent leur adresse, mais ne servent plus qu'en repli.</li>
+<li>La marge propre aux deux pages (30 px plus la marge de l'heure, écrite par moi plus tôt dans ce lot), remplacée par la règle de l'appli.</li>
+<li>Le script ajouté puis retiré sur les deux pages de mentions du site de vente.</li>
+<li>La ligne de <code>TODO.md</code> « une fois connecté, aucun écran ne mène aux conditions générales… » et le point ouvert correspondant de <code>docs/lot-confidentialite-destinataires.md</code>, barré.</li>
+</ul>
+<h2 id="ce-qui-a-été-fait-autrement-et-pourquoi">Ce qui a été fait autrement, et pourquoi</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Ce qu'on aurait pu faire</th>
+<th>Ce qui a été fait</th>
+<th>Pourquoi</th>
+</tr></thead><tbody>
+<tr>
+<td>Une planche d'abord (<code>CLAUDE.md</code> §3 bis)</td>
+<td>pas de planche</td>
+<td>sa demande : « sans me faire de maquette »</td>
+</tr>
+<tr>
+<td>Le journal de navigation de l'appli (<code>src/lib/journal-de-navigation.ts</code>)</td>
+<td>l'historique de l'onglet</td>
+<td>une page fixe ne charge ni React ni <code>FlecheRetour</code> ; recopier la lecture du journal en ferait un doublon. Les trois objections du dépôt à <code>history.back()</code> ne portent pas ici (<code>public/retour.js</code>, en tête)</td>
+</tr>
+<tr>
+<td>Le <code>?de=</code> de <code>src/lib/retour-au-planning.ts</code></td>
+<td>écarté</td>
+<td>le journal l'a remplacé dans l'appli (<code>journal-de-navigation.ts</code>) ; le remettre ici ferait revivre une couche retirée</td>
+</tr>
+<tr>
+<td>La lecture des documents de <code>src/app/documents-legaux/formulaire.tsx</code></td>
+<td>écartée</td>
+<td>elle lit la version acceptée en Markdown, sans le sommaire ni le bandeau de la page publiée, que la porte montre déjà ; deux lectures du même document se contrediraient</td>
+</tr>
+<tr>
+<td>Charger la feuille de l'appli dans les pages</td>
+<td>la règle du haut recopiée et comparée</td>
+<td><code>globals.css</code> est bâtie par Next, sans adresse fixe ; c'est la forme que le dépôt prend déjà pour ce qu'une page HTML ne peut pas importer (l'éditeur, <code>test-pages-legales-uniques.ts</code>)</td>
+</tr>
+<tr>
+<td><code>retour.js</code> sur les mentions du site de vente</td>
+<td>retiré</td>
+<td>leur « Retour au site » nomme sa destination, et y mène, comme « Retour au plan d'arrosage » (<code>appli/arrosage-tarifs.html</code>) et « Vos clients » (<code>appli/fiche-client.html:319</code>) ; sur cause.fr, l'assembleur ne copiait pas le script (<code>scripts/assembler-site.mjs:27</code>)</td>
+</tr>
+</tbody></table></div>
+<h2 id="la-demande">La demande</h2>
+<blockquote>Connecte les deux page sans me faire de maquette vérifie la fin pour être sûr que ça marche</blockquote>
+<p>Et sa question, juste avant, dans le même message :</p>
+<blockquote>Pourquoi toute les session font encore des rustine et des doublons alor qu on la écrit dans les règles qu'elle lise avant chaque début</blockquote>
+<h2 id="les-inventaires">Les inventaires</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Liste</th>
+<th>Commande qui l'a tirée du code</th>
+<th>Nombre</th>
+</tr></thead><tbody>
+<tr>
+<td>fichiers du lot</td>
+<td><code>git add -A -N . &amp;&amp; git diff --name-only 1be19d2</code></td>
+<td>21</td>
+</tr>
+<tr>
+<td>liens vers les deux pages, hors elles-mêmes</td>
+<td><code>git grep -n 'conditions-utilisation\.html|confidentialite\.html' -- src appli public</code></td>
+<td>14 lignes, dont 6 liens vivants : la porte ×2, Réglages ×2, <code>essais.html</code> ×2</td>
+</tr>
+<tr>
+<td>« Retour » à lien vers une autre page</td>
+<td><code>git grep -nE '&lt;a class="retour" href="[^#"][^"]*"' -- appli public</code></td>
+<td>12 : les 4 des pages légales et leurs 4 copies, 2 du site de vente, <code>arrosage-tarifs.html</code>, <code>fiche-client.html:319</code></td>
+</tr>
+<tr>
+<td>les autres <code>class="retour"</code></td>
+<td><code>git grep -n 'class="retour"' -- appli public</code></td>
+<td>156 au total, donc 144 hors ceux-là : des boutons et des chevrons de planches</td>
+</tr>
+<tr>
+<td>appels à <code>history.back()</code></td>
+<td><code>git grep -nE '^\s*history\.back\(\);' -- src public appli</code></td>
+<td>3 : <code>retour.js</code> (deux copies) et <code>appli/glisser-pour-revenir.html:276</code> (une planche) ; 14 lignes en comptant les commentaires</td>
+</tr>
+<tr>
+<td>pages qui chargent <code>retour.js</code></td>
+<td><code>git grep -n 'src="retour.js"' -- appli public</code></td>
+<td>4 : les deux pages, deux copies</td>
+</tr>
+<tr>
+<td>suites de base</td>
+<td><code>npx tsx scripts/run-all-tests.ts --list</code></td>
+<td>800</td>
+</tr>
+<tr>
+<td>suites de base jouées, une par une, base montée</td>
+<td>les 800, filtrées par <code>grep -lE 'reglages/page|public/|appli/|"src"|mode-emploi|retour\.js'</code> puis celles sans <code>DATABASE_URL|withEntreprise|server/db|lancerNavigateur</code></td>
+<td>525, dont <code>test-assembler-site</code> et <code>test-haut-sous-le-flou</code> (chiffres sous « La mesure des suites »)</td>
+</tr>
+<tr>
+<td>cas joués de la suite des retours</td>
+<td><code>grep -n 'await cas(' scripts/test-retours-reglages-e2e.ts</code></td>
+<td>8 appels, 14 cas</td>
+</tr>
+<tr>
+<td>écrans regardés</td>
+<td><code>npm run voir -- /reglages --large</code>, <code>npm run voir -- /conditions-utilisation.html</code>, <code>npm run voir -- /confidentialite.html</code></td>
+<td>3, code de sortie 0 chacun, images dans <code>/tmp/atlas-vu</code></td>
+</tr>
+<tr>
+<td>écrans atteints par la branche</td>
+<td><code>npm run niveau</code></td>
+<td>95, niveau 3</td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-que-chaque-modification-peut-casser-ailleurs">Ce que chaque modification peut casser ailleurs</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Modification</th>
+<th>Le même défaut ailleurs</th>
+<th>Qui emploie ce qui a été touché</th>
+<th>Ce qui y a été joué (la suite, ou « pas vérifié »)</th>
+</tr></thead><tbody>
+<tr>
+<td>deux liens dans <code>src/app/reglages/page.tsx</code></td>
+<td><code>git grep -nE 'href="/[^"]*\.html"' -- src</code> : 4, la porte et Réglages</td>
+<td><code>npm run niveau</code> : <code>/reglages</code></td>
+<td><code>npm run test:e2e -- --seulement "retours-reglages,test-reglages-e2e"</code> : 14 cas sur 14 et la suite des réglages verte ; <code>npm run voir -- /reglages --large</code> : les deux liens sous « Se déconnecter »</td>
+</tr>
+<tr>
+<td><code>retour.js</code>, chargé par les deux pages</td>
+<td><code>git grep -nE '&lt;a class="retour" href="[^#"][^"]*"' -- appli public</code> : les 4 autres nomment leur destination</td>
+<td><code>git grep -n 'retour.js' -- appli public .github</code> : les deux pages et la publication</td>
+<td>e2e : 7 cas rouges sans le script, 1 rouge sans le correctif des ancres ; <code>essais.html</code> servi par <code>python3 -m http.server</code> : 2 chemins sur 2 ; <code>node tests/essai-porte-plein-air.mjs</code> vert</td>
+</tr>
+<tr>
+<td>le pied des pages : <code>class="retour"</code></td>
+<td><code>grep -n "\.retour" public/conditions-utilisation.html public/confidentialite.html</code> : seulement <code>header .retour</code></td>
+<td><code>grep -n 'class="retour"' public/*.html</code> : 4 liens</td>
+<td><code>npx tsx scripts/test-pages-legales-uniques.ts</code> vert ; <code>npm run voir -- /confidentialite.html</code></td>
+</tr>
+<tr>
+<td>la règle du haut recopiée dans les pages</td>
+<td><code>grep -n "safe-area-inset-top" src/app/globals.css</code> : la source, <code>--atlas-haut</code></td>
+<td><code>grep -n "atlas-haut" public/*.html</code> : la tête des deux pages</td>
+<td><code>npx tsx scripts/test-haut-sous-le-flou.ts</code> vert, rouge sur une page à marge propre ; hors iPhone, tête mesurée à 30 px par <code>getComputedStyle</code> ; sur son iPhone : pas vérifié</td>
+</tr>
+<tr>
+<td>le texte accepté</td>
+<td><code>texteDeLaPage</code> s'arrête à <code>&lt;/main&gt;</code>, sinon à <code>&lt;footer</code> (<code>scripts/generer-version-legale.ts:56</code>)</td>
+<td><code>grep -rn "texteDeLaPage" scripts src</code> : le générateur et le contrôle</td>
+<td><code>npx tsx scripts/test-pages-legales-uniques.ts</code> vert : le corps reste celui des versions 7 et 0.2</td>
+</tr>
+<tr>
+<td>le site cause.fr</td>
+<td><code>git grep -n 'mentions-legales-cause' -- scripts .github</code> : l'assembleur et son déploiement</td>
+<td><code>scripts/assembler-site.mjs:27</code></td>
+<td><code>npx tsx scripts/test-assembler-site.ts</code> : rouge quand la page chargeait <code>../retour.js</code>, vert une fois retiré</td>
+</tr>
+<tr>
+<td>la publication (<code>.github/workflows/pages.yml</code>)</td>
+<td>la liste des fichiers liés d'aucun <code>href</code> (<code>pages.yml:292</code>)</td>
+<td><code>grep -n "retour.js" .github/workflows/pages.yml</code> : la vérification en ligne</td>
+<td>YAML relu par <code>yaml.safe_load</code> ; la publication elle-même : pas vérifié, elle tourne sur <code>main</code></td>
+</tr>
+<tr>
+<td>fiche du mode d'emploi</td>
+<td><code>grep -n "lieu: true" src/lib/fiches-mode-emploi/reglages.ts</code> : les autres fiches de lieu</td>
+<td><code>grep -rln "FICHES_MODE_EMPLOI" src scripts</code> : l'assistant et <code>engendrer-questions-reponses.ts</code></td>
+<td><code>npx tsx scripts/test-mode-emploi.ts</code> : 39 sur 39 ; <code>npx tsx scripts/engendrer-questions-reponses.ts</code> : 591 questions</td>
+</tr>
+<tr>
+<td>tout le reste</td>
+<td><code>npx tsx scripts/run-all-tests.ts --list</code> : 800 suites de base</td>
+<td><code>npx tsx scripts/run-all-tests.ts --list</code> : les 525 retenues, jouées une par une, base montée</td>
+<td>voir « La mesure des suites », plus bas ; <code>npx eslint</code> sur les fichiers touchés : 0 erreur ; <code>npx tsc --noEmit</code> : 0</td>
+</tr>
+</tbody></table></div>
+<h3 id="la-mesure-des-suites">La mesure des suites</h3>
+<p>Sur l'état final, base montée par <code>source scripts/monter-base-locale.sh</code>, les 525 suites jouées une par une par <code>node node_modules/tsx/dist/cli.mjs scripts/&lt;suite&gt;</code> : <strong>524 vertes, 1 rouge</strong>, <code>test-une-seule-capitale</code> (« aucune copie : la capitale recollée à la suite du mot ne s'écrit qu'une fois »). Ce rouge vient de mon lot A (<code>src/lib/reprise-du-registre.ts</code>, commit <code>84e4547</code>), pas de ce lot ; l'autre session le corrige. Joués sans la base, 24 suites rougissaient faute de variables d'environnement, et sont vertes avec. Les 275 autres suites de base (qui écrivent en base) et la batterie navigateur entière ne sont pas jouées : elles attendent ton oui.</p>
+<h2 id="la-revue-indépendante">La revue indépendante</h2>
+<p>Deux revues (<code>revue-des-oublis</code>) : la première sur le diff avant le document, la seconde sur l'état final. Chaque trouvaille a été relue dans le code.</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Ce qu'elle a cherché</th>
+<th>Ce qu'elle a trouvé</th>
+<th>Ce que la session en a fait, et ce qu'elle a lu pour le dire</th>
+</tr></thead><tbody>
+<tr>
+<td>le sommaire : <code>public/confidentialite.html:141-152</code> lu, ancres <code>#a1</code> à <code>#a12</code></td>
+<td>une ancre ajoute une entrée d'historique : « Retour » remonte en haut de la même page</td>
+<td>vrai. Corrigé à la racine, une ancre remplace l'entrée (<code>public/retour.js:36</code>) ; cas ajouté (<code>test-retours-reglages-e2e.ts:174</code>), rouge sans le correctif, vert avec</td>
+</tr>
+<tr>
+<td>un doublon : <code>git grep -n "history.back|PARAM_PROVENANCE|onPeutReculerVers" -- src public</code></td>
+<td><code>history.back()</code>, que <code>retour-au-planning.ts</code> et <code>journal-de-navigation.ts</code> écartent ; Ctrl-clic non respecté</td>
+<td>en partie : le journal ne peut pas servir une page fixe sans le recopier (écrit en tête de <code>public/retour.js</code>) ; les trois objections de <code>src/lib/journal-de-navigation.ts:35-45</code> relues une à une, aucune ne porte ici. Ctrl-clic corrigé (<code>retour.js:30</code>) et joué (<code>test-retours-reglages-e2e.ts:187</code>)</td>
+</tr>
+<tr>
+<td>la publication : <code>grep -n 'retour.js' .github/workflows/pages.yml</code></td>
+<td><code>retour.js</code> absent de la liste des fichiers vérifiés en ligne</td>
+<td>vrai. Ajouté (<code>pages.yml:292</code>)</td>
+</tr>
+<tr>
+<td>le même défaut ailleurs : <code>git grep -n 'mentions-legales-cause' -- appli</code></td>
+<td><code>vente/mentions-legales-cause.html</code> a un « Retour » à cible fixe</td>
+<td>accepté d'abord, avec <code>vente/mentions-legales.html</code> ; retiré après la seconde revue (sa trouvaille 1) : leur libellé nomme sa destination (<code>appli/vente/mentions-legales.html:98</code>), le même critère qui laisse <code>arrosage-tarifs.html</code></td>
+</tr>
+<tr>
+<td>les appelants : <code>git grep -n 'conditions-utilisation\.html|confidentialite\.html' -- src appli</code></td>
+<td>la porte, <code>essais.html</code> et la porte publiée changent aussi, aucun n'est joué</td>
+<td>vrai. Joués : la porte (<code>test-retours-reglages-e2e.ts:68</code>), <code>essais.html</code> (2 chemins en statique), <code>appli/tests/essai-porte-plein-air.mjs</code> vert. Les autres rôles : le jeu de démo n'a qu'un compte (<code>src/server/db/seed.ts:342</code>) ; le bloc n'est sous aucune condition de rôle (<code>src/app/reglages/page.tsx:162</code>)</td>
+</tr>
+<tr>
+<td>l'écran : <code>ls /tmp/atlas-vu</code></td>
+<td>aucune capture de <code>/reglages</code></td>
+<td>vrai pour la commande du dépôt : regardé d'abord par Playwright, puis par <code>npm run voir</code> (trois écrans, sortie 0, trouvaille 6 de la seconde revue)</td>
+</tr>
+<tr>
+<td>le document : <code>node scripts/verifier-memoire.mjs</code></td>
+<td>le document de retour est absent</td>
+<td>c'est celui-ci ; <code>manquesDuDocument</code> le relit (<code>scripts/_document-de-retour.mjs</code>)</td>
+</tr>
+<tr>
+<td>la mémoire : <code>git grep -n 'aucun écran ne mène' -- docs</code></td>
+<td>le point ouvert du lot précédent est devenu faux</td>
+<td>vrai. Barré dans <code>docs/lot-confidentialite-destinataires.md:233</code>, page régénérée par <code>node scripts/md-en-page.mjs</code></td>
+</tr>
+<tr>
+<td>le contrôle neuf : <code>grep -n "sait échouer" scripts/test-pages-legales-uniques.ts</code></td>
+<td>la présence de <code>retour.js</code> n'a pas d'épreuve « sait échouer »</td>
+<td>vrai. <code>manquesDuRetour</code> a quatre épreuves (<code>scripts/test-pages-legales-uniques.ts:139</code>)</td>
+</tr>
+<tr>
+<td>ce qu'elle n'a pas pu vérifier : <code>src/app/layout.tsx:37</code>, <code>scripts/_questions-mode-emploi.ts:453</code></td>
+<td>la barre d'état de l'iPhone ; une fiche qui volerait des questions ; les chiffres annoncés</td>
+<td>barre d'état : voir la seconde revue, trouvaille 3. Fiche : <code>npx tsx scripts/test-mode-emploi.ts</code> 39 sur 39, chaque question de zone retrouve sa fiche. Chiffres : rejoués, ci-dessus</td>
+</tr>
+</tbody></table></div>
+<h3 id="la-seconde-revue">La seconde revue</h3>
+<div class="tablewrap"><table><thead><tr>
+<th>Ce qu'elle a cherché</th>
+<th>Ce qu'elle a trouvé</th>
+<th>Ce que la session en a fait, et ce qu'elle a lu pour le dire</th>
+</tr></thead><tbody>
+<tr>
+<td>le site de vente : <code>scripts/assembler-site.mjs:27-99</code> lu</td>
+<td>la page de cause.fr charge <code>../retour.js</code>, que l'assembleur ne copie pas : le site ne s'assemble plus</td>
+<td>vrai, joué : <code>npx tsx scripts/test-assembler-site.ts</code> rendait « mentions-legales-cause.html renvoie vers ../retour.js, absent du site ». Script retiré des deux pages de vente (voir « fait autrement ») ; le test est vert</td>
+</tr>
+<tr>
+<td>la porte d'entrée : <code>grep -n 'page.goto' scripts/test-retours-reglages-e2e.ts</code></td>
+<td>chaque cas entre dans Réglages par l'adresse, jamais par l'onglet de la barre du bas</td>
+<td>vrai. Cas ajouté (<code>test-retours-reglages-e2e.ts:150</code>), qui part de l'accueil et touche l'onglet de <code>AtlasBottomNav.tsx</code> ; vert, et rouge sans le script</td>
+</tr>
+<tr>
+<td>un doublon : <code>sed -n 150,175p src/app/globals.css</code></td>
+<td>les pages écrivaient leur propre marge du haut (30 px plus l'heure), l'appli a la sienne, mesurée, à 32 points</td>
+<td>vrai. La règle de l'appli recopiée telle quelle, et <code>scripts/test-haut-sous-le-flou.ts:104</code> compare les pages à <code>globals.css</code>, avec son épreuve « sait échouer »</td>
+</tr>
+<tr>
+<td>la liste engendrée : <code>grep -in "relire" docs/assistant-questions-reponses.md</code></td>
+<td>deux questions ajoutées, la liste non refaite</td>
+<td>vrai. Refaite par <code>npx tsx scripts/engendrer-questions-reponses.ts</code> ; la réponse ne disait pas où (le geste nommait Réglages, l'endroit était donc omis) : le geste dit maintenant « En bas de Réglages » (<code>src/lib/fiches-mode-emploi/reglages.ts:108</code>)</td>
+</tr>
+<tr>
+<td>les inventaires : chaque commande de « Les inventaires » rejouée, dont <code>git diff --name-only 1be19d2</code></td>
+<td>18 fichiers pour 20, « 156 restants » pour 144, « 2 appels » ambigu, deux commandes de suites incomplètes</td>
+<td>vrai. Recomptés sur l'état final : <code>git diff --name-only 1be19d2</code> rend 21, <code>git grep -nE '^\s*history\.back\(\);'</code> rend 3 appels ; chiffres corrigés dans la table</td>
+</tr>
+<tr>
+<td>les écrans : <code>grep -n 'npm run voir'</code> dans ce document</td>
+<td>aucun écran dit regardé avec sa commande</td>
+<td>vrai. Joué : <code>npm run voir -- /reglages --large</code> et les deux pages, sortie 0</td>
+</tr>
+<tr>
+<td>les copies : <code>sed -n 8479,8486p TODO.md</code></td>
+<td><code>retour.js</code> existe en deux exemplaires, que ni <code>TODO.md</code> ni l'en-tête du contrôle ne nomment ; son commentaire disait « un seul fichier »</td>
+<td>vrai. Les trois corrigés (<code>TODO.md:8479</code>, <code>scripts/test-pages-legales-uniques.ts:14</code>, <code>public/retour.js</code>, en tête)</td>
+</tr>
+<tr>
+<td>l'ordre des fiches : <code>src/lib/mode-emploi.ts:375-377</code></td>
+<td>la fiche était rangée avec l'arrivée, la visite de Réglages la récitait avant « Se déconnecter »</td>
+<td>vrai. Déplacée entre « Se déconnecter » et « Version », l'ordre de l'écran : <code>grep -n 'id: "reglages-' src/lib/fiches-mode-emploi/reglages.ts</code> rend <code>reglages-se-deconnecter</code> (95), <code>reglages-pages-legales</code> (108), <code>reglages-version</code> (120)</td>
+</tr>
+<tr>
+<td>ce qu'elle n'a pas pu vérifier : <code>layout.tsx:37</code>, <code>test-assembler-site.ts</code>, la publication</td>
+<td>l'iPhone installé ; l'assembleur ; le retour par l'onglet ; la publication</td>
+<td>assembleur et onglet : joués, ci-dessus. iPhone : pas vérifiable ICI. Publication : pas vérifié, elle tourne sur <code>main</code></td>
+</tr>
+</tbody></table></div>
+<h2 id="la-mesure">La mesure</h2>
+<ul>
+<li>trouvé par la revue : 17 (9 à la première, 8 à la seconde)</li>
+<li>trouvé par le patron après livraison : 0</li>
+</ul>
+<h2 id="ce-qui-reste-ouvert">Ce qui reste ouvert</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Point</th>
+<th>Qui</th>
+</tr></thead><tbody>
+<tr>
+<td>le haut des deux pages dans l'appli installée sur ton iPhone : « Retour » doit être net, sous l'horloge</td>
+<td>toi, en ouvrant Réglages puis une des deux pages</td>
+</tr>
+<tr>
+<td><code>test-une-seule-capitale</code> rouge sur la branche (mon lot A) et le lint du lot 1</td>
+<td>l'autre session, qui les corrige</td>
+</tr>
+<tr>
+<td>la commande unique des suites de base et du lint, et la règle de la jouer avant « fini »</td>
+<td>toi : c'est un changement de <code>CLAUDE.md</code></td>
+</tr>
+<tr>
+<td>la batterie, puis <code>main</code></td>
+<td>ton oui</td>
+</tr>
+</tbody></table></div>
+</main>
+</body>
+</html>

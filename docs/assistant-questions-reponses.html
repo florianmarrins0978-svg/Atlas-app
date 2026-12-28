@@ -58,8 +58,8 @@
 <body>
 <main>
 <h1 id="ce-que-lassistant-sait-répondre">Ce que l'assistant sait répondre</h1>
-<p><em>Engendré le 2026-12-23 par <code>npx tsx scripts/engendrer-questions-reponses.ts</code>. Ne pas corriger à la main : corriger la fiche, puis relancer.</em></p>
-<p><strong>589 questions</strong>, posées comme un artisan les pose. Pour chacune, la réponse est la fiche que l'assistant trouve et récite. Chaque fiche est confrontée au code de l'application : le jour où un bouton change de nom, le contrôle rougit au lieu de laisser l'assistant enseigner un geste mort.</p>
+<p><em>Engendré le 2026-12-28 par <code>npx tsx scripts/engendrer-questions-reponses.ts</code>. Ne pas corriger à la main : corriger la fiche, puis relancer.</em></p>
+<p><strong>591 questions</strong>, posées comme un artisan les pose. Pour chacune, la réponse est la fiche que l'assistant trouve et récite. Chaque fiche est confrontée au code de l'application : le jour où un bouton change de nom, le contrôle rougit au lieu de laisser l'assistant enseigner un geste mort.</p>
 <p>Ce qui n'est pas dans cette liste, il le cherche dans le sommaire de ses fiches. S'il ne trouve rien, il le dit, et donne l'adresse à qui écrire. Il répond aussi sur vos données (qui vous doit, ce que vous avez encaissé, votre planning), qu'il lit dans l'application : ces réponses-là changent chaque jour, elles ne sont donc pas ici.</p>
 <h2 id="comment-fonctionne-un-écran">Comment fonctionne un écran</h2>
 <h3 id="-comment-fonctionne-le-planning--">« Comment fonctionne le planning ? »</h3>
@@ -439,7 +439,7 @@
 </tr></thead><tbody>
 <tr>
 <td>Comment on ajoute un client au planning</td>
-<td><em>« Planning » dans la barre du bas, puis le jour.</em> Ouvrez le jour et appuyez sur « Ajouter » : « Un client » est ouvert. Tapez son nom et touchez « Choisir » s'il est proposé, cochez « Matin », « Après-midi », ou les deux pour la journée, puis « Poser ». Un nom inconnu crée sa fiche : Cause demande alors téléphone, e-mail et adresse du chantier. « Annuler » referme sans rien poser.</td>
+<td><em>« Planning » dans la barre du bas, puis le jour.</em> Ouvrez le jour et appuyez sur « Ajouter » : « Un client » est ouvert. Tapez son nom et touchez « Choisir » s'il est proposé, ajoutez si besoin ses travaux sous « Travaux à faire », cochez « Matin », « Après-midi », ou les deux pour la journée, puis « Poser ». Un nom inconnu crée sa fiche : Cause demande alors téléphone, e-mail et adresse du chantier. Les travaux écrits ici sont ceux de la fiche d'intervention. « Annuler » referme sans rien poser.</td>
 </tr>
 <tr>
 <td>Comment ajouter un client en attente</td>
@@ -925,7 +925,7 @@
 </tr>
 <tr>
 <td>Ou je mets la main d'oeuvre pour le credit d'impot</td>
-<td>Appuyez sur « Main d’œuvre », à côté de « + Ajouter une ligne » dans la TVA voulue : le calcul se montre, avec les hommes, la durée et votre prix du jour par homme. « Mes partenaires », à droite du titre, prend le prix d’un partenaire avec votre marge. « Ajouter la main d’œuvre » pose la ligne. Rouverte, la feuille repart de votre ligne, et « Ajouter la main d’œuvre » la change ; repartie de vos travaux quand elle y est répartie, « Changer la main d’œuvre » la change ; un partenaire a sa propre ligne. « Répartis sur les travaux » la partage sur vos travaux, chacun la reçoit dans son prix, et votre ligne part. « dont main d’œuvre HT » la reprend toute seule. Sans prix du jour par homme ni marge sur la main d’œuvre, la ligne arrive à chiffrer.</td>
+<td>Appuyez sur « Main d’œuvre », à côté de « + Ajouter une ligne » dans la TVA voulue : le calcul se montre, avec les hommes, la durée et votre prix du jour par homme. « Mes partenaires », à droite du titre, prend le prix d’un partenaire avec votre marge. Votre équipe et vos partenaires se règlent dans la même feuille, chacun avec sa croix, et le total les additionne. « Ajouter la main d’œuvre » les pose sur une seule ligne Main d’œuvre ; rouverte, la feuille ajoute à cette ligne. « Répartis sur les travaux » la partage sur vos travaux, chacun la reçoit dans son prix, en plus de ce qu’il porte. « dont main d’œuvre HT » la reprend toute seule. Sans prix du jour par homme ni marge sur la main d’œuvre, la ligne arrive à chiffrer.</td>
 </tr>
 <tr>
 <td>Comment demander un acompte</td>
@@ -1297,7 +1297,7 @@
 </tr>
 <tr>
 <td>Comment ajouter un nouveau client directement au planning sans devis</td>
-<td><em>« Planning » dans la barre du bas, puis le jour.</em> Ouvrez le jour et appuyez sur « Ajouter » : « Un client » est ouvert. Tapez son nom et touchez « Choisir » s'il est proposé, cochez « Matin », « Après-midi », ou les deux pour la journée, puis « Poser ». Un nom inconnu crée sa fiche : Cause demande alors téléphone, e-mail et adresse du chantier. « Annuler » referme sans rien poser.</td>
+<td><em>« Planning » dans la barre du bas, puis le jour.</em> Ouvrez le jour et appuyez sur « Ajouter » : « Un client » est ouvert. Tapez son nom et touchez « Choisir » s'il est proposé, ajoutez si besoin ses travaux sous « Travaux à faire », cochez « Matin », « Après-midi », ou les deux pour la journée, puis « Poser ». Un nom inconnu crée sa fiche : Cause demande alors téléphone, e-mail et adresse du chantier. Les travaux écrits ici sont ceux de la fiche d'intervention. « Annuler » referme sans rien poser.</td>
 </tr>
 <tr>
 <td>Comment bloquer du temps pour la banque</td>
@@ -1369,7 +1369,7 @@
 </tr>
 <tr>
 <td>Comment envoyer le retour d'intervention du soir</td>
-<td><em>la fiche d'intervention, dans « Planning ».</em> Touchez le nom du chantier dans sa journée, puis « Travaux à faire ». Cochez ce qui est fait, ajoutez des photos avec « + », écrivez sous « À signaler », puis « Envoyer le retour du jour ». Touchez une photo pour la voir en grand et faire défiler les autres : « Joindre » ou « Ne pas joindre » s'y choisit. Le patron peut exiger qu'une ligne soit cochée et une photo posée : Cause dit alors ce qui manque. Les retours se lisent dans Terminés, Retours d'intervention.</td>
+<td><em>la fiche d'intervention, dans « Planning ».</em> Touchez le nom du chantier dans sa journée, puis « Travaux à faire ». Cochez ce qui est fait, ajoutez des photos avec « + », écrivez sous « À signaler », puis « Envoyer le retour du jour ». Touchez une photo pour la voir en grand et faire défiler les autres : « Joindre » ou « Ne pas joindre » s'y choisit. Le patron peut exiger qu'une ligne soit cochée et une photo posée : Cause dit alors ce qui manque. Un travail oublié s'ajoute sous la liste, même avec un devis envoyé : il reste sur la fiche, le devis ne change pas. Les retours se lisent dans Terminés, Retours d'intervention.</td>
 </tr>
 <tr>
 <td>Comment reprendre la fiche de sécurité et passer à l'étape suivante</td>
@@ -1409,7 +1409,7 @@
 </tr>
 <tr>
 <td>Comment corriger une fiche de sécurité déjà signée</td>
-<td><em>le bandeau « Fiche de sécurité » de la fiche d'intervention, une fois signée.</em> Ouvrez le bandeau « Fiche de sécurité », puis « Modifier ». La signature part : il faut signer à nouveau, puis la retransmettre.</td>
+<td><em>le bandeau « Fiche de sécurité » de la fiche d'intervention, une fois signée.</em> Ouvrez le bandeau « Fiche de sécurité », puis « Modifier ». La signature part : il faut signer à nouveau, puis la retransmettre. Signée, la fiche garde le chantier et sa carte tels qu'ils étaient ce jour-là : un chantier déplacé ou renommé depuis ne la change pas ; signée à nouveau, elle reprend le chantier du jour.</td>
 </tr>
 </tbody></table></div>
 <h2 id="outils-clients-diagnostic-arrosage">Outils, clients, diagnostic, arrosage</h2>
@@ -1686,6 +1686,14 @@
 <tr>
 <td>Comment accepter les conditions pour entrer</td>
 <td>Touchez un document pour le lire en entier, « Fermer » pour revenir, puis « Accepter ». Pour partir sans accepter, « Se déconnecter ». Déjà client, « Refuser » mène à vos données, puis à la résiliation remboursée. Cause ne s'ouvre pas tant que les documents ne sont pas acceptés.</td>
+</tr>
+<tr>
+<td>Où relire la politique de confidentialité</td>
+<td>En bas de Réglages, sous « Se déconnecter », touchez « Conditions d’utilisation » ou « Politique de confidentialité ». « Retour » y ramène.</td>
+</tr>
+<tr>
+<td>Relire les conditions d'utilisation</td>
+<td>En bas de Réglages, sous « Se déconnecter », touchez « Conditions d’utilisation » ou « Politique de confidentialité ». « Retour » y ramène.</td>
 </tr>
 <tr>
 <td>Comment je me déconnecte</td>
@@ -2257,7 +2265,7 @@
 </tr>
 <tr>
 <td>Noter le prix d'achat d'une pièce chez mon fournisseur</td>
-<td><em>« Réglages » dans la barre du bas, puis « Fournisseurs et partenaires », puis la société.</em> Touchez la société, puis « Prix » : tapez la fourniture, choisissez l'unité et le « Prix HT », puis « Ajouter ce prix ». Plus vite : dans « Devis » ou « Factures », « Prendre un devis en photo » ou « Prendre une facture en photo », puis cochez les prix lus et ajoutez-les. Réservé au patron. Sur une facture lue, un prix qui a monté se voit, l'ancien barré dessous. Le devis dicté prend ces prix après vos tarifs, avec votre marge.</td>
+<td><em>« Réglages » dans la barre du bas, puis « Fournisseurs et partenaires », puis la société.</em> Touchez la société, puis « Prix » : tapez la fourniture, choisissez l'unité et le « Prix HT », puis « Ajouter ce prix ». Plus vite : « Importer un fichier » (une photo, la photothèque ou un PDF, qui ouvre aussi un tableau Excel), ou dans « Devis » et « Factures », « Prendre un devis en photo », puis cochez les prix lus et ajoutez-les. En pépinière, « Scanner une étiquette » : Cause lit le nom, le pot, la taille et la référence, vous tapez votre prix. Touchez une ligne pour changer son prix ; « Choisir » pour en retirer plusieurs ; « Augmenter les prix » de 5, 10, 15 % ou du taux que vous tapez. Réservé au patron. Un prix qui a monté se voit, l'ancien barré dessous. Le devis dicté prend ces prix après vos tarifs, avec votre marge. Une hausse ne touche que les prix montrés : une recherche posée la limite. Un retrait et une hausse ont leur « Annuler » quelques secondes. Un prix que vous changez ou augmentez devient le vôtre : retirer plus tard le devis d'où il venait ne l'emporte pas. Un devis gardé par erreur se retire, « Retirer » : ses prix partent avec lui, ceux qu'il remplaçait reviennent, et « Annuler » le rend. Une facture ne se retire pas. Une étiquette scannée ne garde ni photo ni document.</td>
 </tr>
 <tr>
 <td>Comment régler ma marge sur le matériel</td>
@@ -2277,11 +2285,11 @@
 </tr>
 <tr>
 <td>J'ai une apprentie, comment noter ses jours d'école</td>
-<td><em>« Réglages » dans la barre du bas, puis « Équipe ».</em> Sur la ligne du salarié, allumez « En apprentissage », puis touchez « Ajouter ses jours d’école ». « Par périodes » : « Ajouter une période » et ses deux dates ; « Sur le calendrier » : touchez les jours. Ou « Importer le calendrier de l'école » en photo ou en fichier : Cause y lit les jours, vérifiez-les. Puis « Valider ». Ses jours d'école paraissent au planning dans sa couleur, comme les fériés, et comptent comme travaillés. Demande la formule Entreprise, comme les absences.</td>
+<td><em>« Réglages » dans la barre du bas, puis « Équipe ».</em> Sur la ligne du salarié, allumez « En apprentissage », puis touchez « Ajouter ses jours d’école ». « Par périodes » : « Ajouter une période » ouvre le mois ; touchez le premier jour puis le dernier, autant de périodes que vous voulez, puis « Ajouter les périodes ». « Du » ou « Au » d'une ligne la corrige sur le même mois. « Sur le calendrier » : touchez les jours un à un. Ou « Importer le calendrier de l'école » en photo ou en fichier : Cause y lit les jours, vérifiez-les. Puis « Valider ». Ses jours d'école paraissent au planning dans sa couleur, comme les fériés, et comptent comme travaillés. Demande la formule Entreprise, comme les absences.</td>
 </tr>
 <tr>
 <td>Importer le calendrier du cfa de mon apprenti</td>
-<td><em>« Réglages » dans la barre du bas, puis « Équipe ».</em> Sur la ligne du salarié, allumez « En apprentissage », puis touchez « Ajouter ses jours d’école ». « Par périodes » : « Ajouter une période » et ses deux dates ; « Sur le calendrier » : touchez les jours. Ou « Importer le calendrier de l'école » en photo ou en fichier : Cause y lit les jours, vérifiez-les. Puis « Valider ». Ses jours d'école paraissent au planning dans sa couleur, comme les fériés, et comptent comme travaillés. Demande la formule Entreprise, comme les absences.</td>
+<td><em>« Réglages » dans la barre du bas, puis « Équipe ».</em> Sur la ligne du salarié, allumez « En apprentissage », puis touchez « Ajouter ses jours d’école ». « Par périodes » : « Ajouter une période » ouvre le mois ; touchez le premier jour puis le dernier, autant de périodes que vous voulez, puis « Ajouter les périodes ». « Du » ou « Au » d'une ligne la corrige sur le même mois. « Sur le calendrier » : touchez les jours un à un. Ou « Importer le calendrier de l'école » en photo ou en fichier : Cause y lit les jours, vérifiez-les. Puis « Valider ». Ses jours d'école paraissent au planning dans sa couleur, comme les fériés, et comptent comme travaillés. Demande la formule Entreprise, comme les absences.</td>
 </tr>
 <tr>
 <td>Régler les zones de déplacement de mes salariés</td>
@@ -2537,11 +2545,11 @@
 </tr>
 <tr>
 <td>Comment ne pas oublier l'hivernage d'un client</td>
-<td><em>« Chantiers », « Vos clients », puis son nom.</em> Sur sa fiche, répondez « Oui » à « Ce client a un arrosage automatique ? » puis à « Vous faites son hivernage ? ». De novembre à février, la carte « Arrosage à hiverner » s'affiche : « Le prévoir » le pose au planning, « C’est fait » le marque hiverné. La question vient seule quand une facture parle d'arrosage ou qu'il a un contrat d'entretien. Sinon, cochez « Arrosage automatique » et « Vous faites son hivernage » dans « Modifier ses coordonnées ».</td>
+<td><em>« Chantiers », « Vos clients », puis son nom.</em> Sur sa fiche, touchez « Ajouter son hivernage », sous son téléphone, puis « Oui » : son arrosage et son hivernage sont notés. De novembre à février, la carte « Arrosage à hiverner » s'affiche : « Le prévoir » le pose au planning, « C’est fait » le marque hiverné. Un devis accepté où vous avez écrit « arrosage automatique » répond pour l'arrosage : sa fiche vous demande alors « Vous faites son hivernage ? », et de novembre à février la goutte paraît à côté de son nom. Une facture ou un devis accepté qui parle d'arrosage, ou un contrat d'entretien, lui fait demander « Ce client a un arrosage automatique ? ». La même ligne reprend un « Non » ; les deux cases restent aussi dans « Modifier ses coordonnées ». Cette ligne paraît seulement pour un paysagiste, un élagueur ou un jardinier (« Votre métier », dans Mon entreprise), ou sans métier choisi ; la question d'un devis accepté se pose à tous.</td>
 </tr>
 <tr>
 <td>Où je vois tous les arrosages à hiverner</td>
-<td>De novembre à février, touchez la ligne « … arrosages à hiverner », sous la recherche : seuls ces clients restent, une goutte à côté du nom. La croix à côté de « À hiverner » rend tous les clients. Un client sort de la liste dès que son hivernage est marqué « C’est fait ».</td>
+<td>De novembre à février, touchez la ligne « … arrosages à hiverner », sous la recherche : seuls ces clients restent, une goutte à côté du nom. La croix à côté de « À hiverner » rend tous les clients. Un client sort de la liste dès que son hivernage est marqué « C’est fait », ou quand vous répondez « Non » à « Vous faites son hivernage ? ».</td>
 </tr>
 <tr>
 <td>Je n'ai pas de réseau, ma note dictée est perdue ?</td>
@@ -2643,7 +2651,7 @@
 </tr>
 <tr>
 <td>Comment poser un chantier sur un jour du planning</td>
-<td><em>« Planning », dans la barre du bas.</em> Touchez le jour, puis « Ajouter » : sous « En attente d’un jour », touchez « Choisir ». Ses cases se cochent selon sa durée ; une moitié décochée reste à poser. Puis « Poser ». Un chantier de plusieurs jours se pose jour par jour : ce qui reste attend dans la même liste.</td>
+<td><em>« Planning », dans la barre du bas.</em> Touchez le jour, puis « Ajouter » : sous « En attente d’un jour », touchez « Choisir ». Ses cases se cochent selon sa durée ; une moitié décochée reste à poser. Puis « Poser ». Un chantier de plusieurs jours se pose jour par jour : ce qui reste attend dans la même liste. Ajoutez si besoin un travail sous « Travaux à faire » : il rejoint sa fiche d'intervention, jamais le devis.</td>
 </tr>
 <tr>
 <td>Comment laisser une note sur une journée</td>

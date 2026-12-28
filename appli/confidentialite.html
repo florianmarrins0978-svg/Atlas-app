@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Cause : Politique de confidentialité</title>
 <style>
   /*
@@ -63,7 +63,13 @@
        -webkit-text-size-adjust:100%;padding:0 0 72px}
   .page{max-width:660px;margin:0 auto;padding:0 22px}
 
-  header{background:var(--pin);color:#faf9f5;padding:30px 0 26px}
+  /* Le haut sous l'heure de l'appli installée : la règle de l'appli
+     (src/app/globals.css, --atlas-haut), recopiée telle quelle et comparée à
+     sa source par scripts/test-haut-sous-le-flou.ts. */
+  :root{--atlas-haut:env(safe-area-inset-top)}
+  @media (display-mode: standalone){@supports (-webkit-touch-callout: none){:root{--atlas-haut:calc(env(safe-area-inset-top) + 32px)}}}
+  body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+  header{background:var(--pin);color:#faf9f5;padding:calc(var(--atlas-haut) + 30px) 0 26px}
   @media (prefers-color-scheme: dark){ header{background:#20261f;color:#e9e5dc} }
   header .marque{display:flex;align-items:center;gap:9px;margin-bottom:16px;opacity:.9}
   header .nom{font:400 14px/1 ui-serif,Georgia,serif;letter-spacing:.3em}
@@ -416,9 +422,10 @@
 
   <footer>
     <p>Version 0.2, en vigueur le 28 décembre 2026. <b>Non publiable en l’état</b> : voir le bandeau du haut.</p>
-    <p><a href="conditions-utilisation.html">Conditions générales d’utilisation</a>, <a href="./">Retour</a></p>
+    <p><a href="conditions-utilisation.html">Conditions générales d’utilisation</a>, <a class="retour" href="./">Retour</a></p>
   </footer>
 </div>
 
+<script src="retour.js"></script>
 </body>
 </html>
