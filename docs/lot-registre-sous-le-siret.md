@@ -34,7 +34,7 @@
 - **Une route plutôt qu'une action serveur**, pour la fiche d'un client : elle part pendant la frappe, et une suite navigateur peut la simuler (`page.route`), comme `/api/adresses`. Réglages garde son action, réservée au propriétaire.
 - **Pas d'« Annuler » après « Reprendre »** : ta planche A n'en a pas (B en avait). Les cases restent modifiables, et rien n'est enregistré avant que tu valides.
 - **Une entreprise tapée sous Public ne passe pas sur Entreprise** : un office HLM ou une société publique peut être « Public » pour Chorus Pro sans être une administration au registre. Elle reçoit le nom et l'adresse, pas de n° TVA.
-- **La page de confidentialité n'est pas touchée** : acceptée à l'entrée de l'appli et datée par version, la changer est ton choix (ci-dessous). Le registre interne (`docs/RGPD.md` §3) nomme maintenant le registre des entreprises et VIES.
+- **La page de confidentialité** : laissée par ce lot, puis corrigée sur ta demande du 28 décembre (*« Corrige la page de Confidentialité »*), version 0.2 : `docs/lot-confidentialite-destinataires.md`. Elle n'est pas acceptée à l'entrée, comme je l'avais écrit : la porte fait accepter les conditions et renvoie à elle (`src/app/bienvenue/page.tsx:92`). Le registre interne (`docs/RGPD.md` §3) nomme le registre des entreprises et VIES.
 
 ## La demande
 
@@ -85,7 +85,7 @@ Jouée une fois (skill `revue-des-oublis`), sur le lot avant ses corrections. Ch
 | le même calcul ailleurs (`sed -n '280,293p' src/app/reglages/identite/IdentiteClient.tsx`) | Réglages avait sa copie de la mécanique, sans garde contre une réponse en retard | vrai, lu dans `IdentiteClient.tsx` : Réglages passe par `useFicheDuRegistre`, sa copie supprimée |
 | les écrans touchés et leurs suites (`git grep -n 'reprendre-le-registre' -- scripts`) | Réglages et `ficheDuRegistreAction` touchés, joués par rien | vrai : joué à la main sur un serveur et un faux registre (la carte, « Reprendre », la ligne verte), pas de suite navigateur possible tant que la batterie n'a pas de faux registre (`TODO.md`, déjà noté le 4 décembre) |
 | les montages de l'écran (`git grep -n 'FormulaireNouveauChantier' -- src/app/EcranChantiers.tsx`) | la feuille de l'accueil n'était pas jouée | vrai, `grep -n "goto" scripts/test-registre-sous-le-siret-e2e.ts` n'ouvrait que `/chantiers/nouveau` et « Ses coordonnées » : un cas neuf, la feuille, sa fiche, sa case SIRET mesurée |
-| les destinataires des données (`grep -n -i 'registre\|VIES' docs/RGPD.md`) | ni le registre des entreprises ni VIES n'y figurent | vrai, la commande ne rendait rien : deux lignes dans `docs/RGPD.md` §3. La page de confidentialité acceptée à l'entrée (`appli/confidentialite.html`, versionnée, ligne 377) : laissée, ton choix |
+| les destinataires des données (`grep -n -i 'registre\|VIES' docs/RGPD.md`) | ni le registre des entreprises ni VIES n'y figurent | vrai, la commande ne rendait rien : deux lignes dans `docs/RGPD.md` §3. La page de confidentialité (`appli/confidentialite.html`, datée par version, ligne 377) : laissée, puis corrigée sur ta demande (`docs/lot-confidentialite-destinataires.md`) |
 | les petits doublons (`sed -n '74,77p' src/lib/siren.ts`) | le SIREN recalculé à la main ; deux types recopiés ; la route qui recopie la fiche | vrai : `sirenDeLEssai` (qui refuse aussi un SIRET impossible avant de demander), `FicheLueAuRegistre` nommé par Réglages, la fiche rendue telle quelle |
 | les rustines (`git grep -n '\.catch(() => undefined)' -- src/components/atlas/RegistreSousLeSiret.tsx`) | un `catch` qui avalait | vrai, lu dans `RegistreSousLeSiret.tsx` (`.catch(() => undefined)`) : l'échec oublie la demande, pour que le même numéro retapé la refasse ; le registre et VIES en panne se journalisent au serveur |
 | la ligne verte après le geste (`sed -n '53,60p;72,76p' src/components/atlas/RegistreSousLeSiret.tsx`) | « Client public » restait si tu repassais la pastille sur Entreprise | vrai : la phrase suit la pastille du moment (`phraseDeLaReprise`), un cas neuf |
@@ -115,6 +115,6 @@ Jouée une fois (skill `revue-des-oublis`), sur le lot avant ses corrections. Ch
 | Quoi | Qui le tranche |
 |---|---|
 | VIES depuis ton serveur : pas vérifié ici. Il passe par le même `fetch` que le registre ; sans réponse, la fiche ne montre aucun n° TVA, le reste marche | rien à faire de ton côté |
-| la page de confidentialité ne nomme ni le registre des entreprises ni VIES | toi : la changer est une nouvelle version |
+| ~~la page de confidentialité ne nomme ni le registre des entreprises ni VIES~~ | corrigée le 28 décembre 2026, sur ta demande : `docs/lot-confidentialite-destinataires.md` |
 | une suite navigateur pour la fiche du registre de Réglages | à faire quand la batterie servira un faux registre (`TODO.md`, 4 décembre) |
 | la batterie et `main` | ton oui |

@@ -129,7 +129,7 @@
 <li><strong>Une route plutôt qu'une action serveur</strong>, pour la fiche d'un client : elle part pendant la frappe, et une suite navigateur peut la simuler (<code>page.route</code>), comme <code>/api/adresses</code>. Réglages garde son action, réservée au propriétaire.</li>
 <li><strong>Pas d'« Annuler » après « Reprendre »</strong> : ta planche A n'en a pas (B en avait). Les cases restent modifiables, et rien n'est enregistré avant que tu valides.</li>
 <li><strong>Une entreprise tapée sous Public ne passe pas sur Entreprise</strong> : un office HLM ou une société publique peut être « Public » pour Chorus Pro sans être une administration au registre. Elle reçoit le nom et l'adresse, pas de n° TVA.</li>
-<li><strong>La page de confidentialité n'est pas touchée</strong> : acceptée à l'entrée de l'appli et datée par version, la changer est ton choix (ci-dessous). Le registre interne (<code>docs/RGPD.md</code> §3) nomme maintenant le registre des entreprises et VIES.</li>
+<li><strong>La page de confidentialité</strong> : laissée par ce lot, puis corrigée sur ta demande du 28 décembre (<em>« Corrige la page de Confidentialité »</em>), version 0.2 : <code>docs/lot-confidentialite-destinataires.md</code>. Elle n'est pas acceptée à l'entrée, comme je l'avais écrit : la porte fait accepter les conditions et renvoie à elle (<code>src/app/bienvenue/page.tsx:92</code>). Le registre interne (<code>docs/RGPD.md</code> §3) nomme le registre des entreprises et VIES.</li>
 </ul>
 <h2 id="la-demande">La demande</h2>
 <p><em>« Quand je tape le siret de l'entreprise ça serait bien qu'il remplisse automatiquement les infos qu'il connaît c'est possible ? Et pour public aussi non ? »</em></p>
@@ -294,7 +294,7 @@
 <tr>
 <td>les destinataires des données (<code>grep -n -i 'registre|VIES' docs/RGPD.md</code>)</td>
 <td>ni le registre des entreprises ni VIES n'y figurent</td>
-<td>vrai, la commande ne rendait rien : deux lignes dans <code>docs/RGPD.md</code> §3. La page de confidentialité acceptée à l'entrée (<code>appli/confidentialite.html</code>, versionnée, ligne 377) : laissée, ton choix</td>
+<td>vrai, la commande ne rendait rien : deux lignes dans <code>docs/RGPD.md</code> §3. La page de confidentialité (<code>appli/confidentialite.html</code>, datée par version, ligne 377) : laissée, puis corrigée sur ta demande (<code>docs/lot-confidentialite-destinataires.md</code>)</td>
 </tr>
 <tr>
 <td>les petits doublons (<code>sed -n '74,77p' src/lib/siren.ts</code>)</td>
@@ -381,8 +381,8 @@
 <td>rien à faire de ton côté</td>
 </tr>
 <tr>
-<td>la page de confidentialité ne nomme ni le registre des entreprises ni VIES</td>
-<td>toi : la changer est une nouvelle version</td>
+<td>~~la page de confidentialité ne nomme ni le registre des entreprises ni VIES~~</td>
+<td>corrigée le 28 décembre 2026, sur ta demande : <code>docs/lot-confidentialite-destinataires.md</code></td>
 </tr>
 <tr>
 <td>une suite navigateur pour la fiche du registre de Réglages</td>
