@@ -2,6 +2,7 @@ import { montantSaisi, TVA_SOUS_LE_TOTAL, type RegleDeLaTva } from "./achat-tva"
 import { categoriesDuSens, estCleCompta, lireIntitule, lireNumeroDeCompte, tvaDe, type CleCompta } from "./categories-comptables";
 import type { Justification } from "./pour-mon-comptable";
 import type { EtatEcrit } from "./rectifications";
+import { nomDeLaSociete } from "./prix-achat";
 
 /**
  * CE QUE SA COMPTABLE CORRIGE D'UN APPUI, ligne par ligne (sa demande du
@@ -87,9 +88,9 @@ export function lireLeMontant(cases: { total: string; tva: string }, m: MontantA
   return { ok: true, valeur: { total, tva } };
 }
 
-/** Le nom d'un fournisseur, tel qu'il se range : une ligne, cent vingt caractères au plus. */
+/** Le nom d'un fournisseur, tel qu'il se range : la règle de ses fournisseurs (`nomDeLaSociete`). */
 export function lireLeFournisseur(brut: string): Lue<string> {
-  const nom = brut.replace(/\s+/g, " ").trim().slice(0, 120).trim();
+  const nom = nomDeLaSociete(brut);
   return nom ? { ok: true, valeur: nom } : { ok: false, raison: "Un ticket garde un fournisseur." };
 }
 

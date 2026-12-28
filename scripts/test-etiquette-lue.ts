@@ -10,6 +10,7 @@ import assert from "node:assert/strict";
 import {
   contenantEnMots,
   detailDeLEtiquette,
+  etiquetteLueEnMots,
   lireReponseEtiquette,
   nomDeLEtiquette,
   seLitCommeUneEtiquette,
@@ -104,6 +105,12 @@ cas("le détail sous son nom : mesures, puis référence ; rien quand l'étiquet
   assert.equal(detailDeLEtiquette({ ...photinia, contenant: null, taille: null }), "Réf. 3760187452319");
   assert.equal(detailDeLEtiquette({ ...photinia, reference: null, taille: null }), "Pot de 10 L");
   assert.equal(detailDeLEtiquette({ designation: "Lavande", contenant: null, taille: null, reference: null, prixPublicTtc: null }), null);
+});
+
+cas("déposée depuis la liste, l'étiquette lue se dit avant « chez qui » : son nom, ses mesures, sans sa référence", () => {
+  assert.equal(etiquetteLueEnMots(photinia), `Étiquette lue : ${photinia.designation}, pot de 10 L, 80 à 100 cm.`);
+  assert.equal(etiquetteLueEnMots({ ...photinia, contenant: "Motte" }), `Étiquette lue : ${photinia.designation}, Motte, 80 à 100 cm.`);
+  assert.equal(etiquetteLueEnMots({ designation: "Lavande", contenant: null, taille: null, reference: "LAV", prixPublicTtc: null }), "Étiquette lue : Lavande.");
 });
 
 cas("la source dit le jour du scan et sa référence", () => {

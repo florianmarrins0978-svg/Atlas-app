@@ -252,6 +252,7 @@ export const FICHES_ENTREPRISE: FicheModeEmploi[] = [
       "Plus vite : « Importer un fichier » (une photo, la photothèque ou un PDF, qui ouvre aussi un tableau Excel), " +
       "ou dans « Devis » et « Factures », « Prendre un devis en photo », puis cochez les prix lus et ajoutez-les. " +
       "En pépinière, « Scanner une étiquette » : Cause lit le nom, le pot, la taille et la référence, vous tapez votre prix ; un devis photographié par là se lit comme un devis. " +
+      "Une étiquette déposée depuis la liste demande « Chez quel fournisseur ? » : l'un des vôtres, ou « Un nouveau fournisseur ». " +
       "Touchez une ligne pour changer son prix ; « Choisir » pour en retirer plusieurs ; « Augmenter les prix » de 5, 10, 15 % ou du taux que vous tapez.",
     reserve:
       "Réservé au patron. Un prix qui a monté se voit, l'ancien barré dessous. " +
@@ -277,7 +278,32 @@ export const FICHES_ENTREPRISE: FicheModeEmploi[] = [
       "raccourcis={HAUSSES_PROPOSEES}",
       "Choisir",
     ],
-    ailleurs: [{ source: "src/lib/feuilles-du-taux.ts", preuves: ['HAUSSES_PROPOSEES = ["5", "10", "15"]'] }],
+    ailleurs: [
+      { source: "src/lib/feuilles-du-taux.ts", preuves: ['HAUSSES_PROPOSEES = ["5", "10", "15"]'] },
+      { source: FOURNISSEURS, preuves: ["Chez quel fournisseur ?", "Un nouveau fournisseur"] },
+    ],
+  },
+  {
+    id: "fournisseur-tva-du-prix",
+    ecran: "Ce que je paie",
+    ou: `${R}, puis « Fournisseurs et partenaires », puis la société, « Prix »`,
+    intitule: "Noter la TVA que je paie sur un prix d'achat",
+    motsCles: ["tva", "ttc", "taxe", "taxes", "franchise", "achat", "prix", "fournisseur", "etiquette", "taux"],
+    geste:
+      "Sous chaque prix hors taxes, Cause écrit ce que vous payez : son prix TTC, « sans TVA », ou « TVA à donner ». " +
+      "Touchez la ligne, puis sa TVA : 5,5 %, 10 %, 20 % ou « Sans TVA », et « Enregistrer ». " +
+      "Un devis photographié donne la TVA qu'il imprime ; sur une étiquette, touchez-la avec votre prix : elle reste choisie pour la suivante.",
+    reserve:
+      "En franchise de TVA, le devis prend le prix TTC, ce que vous payez vraiment, puis votre marge ; un prix dont la TVA est à donner laisse la ligne à chiffrer. " +
+      "Assujetti, il prend le prix hors taxes : la TVA, vous la récupérez. Changer seulement la TVA ne barre pas le prix.",
+    source: FOURNISSEURS,
+    preuves: ['data-atlas="tva-du-prix"', "tva={{ initiale: aChanger.tauxTva", "tva={{ initiale: tvaInitiale"],
+    ailleurs: [
+      { source: "src/components/atlas/FeuilleDuTaux.tsx", preuves: ["Sa TVA"] },
+      { source: "src/lib/prix-achat.ts", preuves: ['export const TVA_A_DONNER = "TVA à donner"', 'if (regimeTva !== "franchise") return', 'isZero() ? "Sans TVA"'] },
+      { source: "src/server/ai/services/lire-devis-fournisseur.ts", preuves: ['"taux_tva": string|null'] },
+      { source: "src/server/repositories/fournisseurs-partenaires.ts", preuves: ["tauxTva: tvaQuiDemeure(ligne.tauxTva, ancien.tauxTva)"] },
+    ],
   },
   {
     id: "fournisseur-marge",

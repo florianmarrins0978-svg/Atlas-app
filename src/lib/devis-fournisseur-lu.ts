@@ -1,5 +1,5 @@
 import Decimal from "decimal.js";
-import { auMetreLineaire, lireAdresseMail, lireTelephone, nomDuPrix, referenceDuPrix, UNITES_ACHAT, type RubriqueAchat } from "./prix-achat";
+import { auMetreLineaire, lireAdresseMail, lireTelephone, nomDuPrix, referenceDuPrix, tauxDAchat, UNITES_ACHAT, type RubriqueAchat } from "./prix-achat";
 import { normaliserPourRecherche } from "./recherche-client";
 import { typeDuDocument } from "./vehicules";
 import { lignesLaisseesDeCote, montantLu, type LectureTableau } from "./import-tarifs";
@@ -31,6 +31,12 @@ export type LigneDevisLue = {
   unite: string;
   /** Le prix unitaire hors taxes, remise déduite quand le devis la porte sur la ligne. */
   prixHt: string;
+  /**
+   * Le taux de TVA imprimé pour la ligne (sa question du 28 décembre 2026),
+   * l'un des siens (`tauxDAchat`) ; `null` quand il ne se lit pas : la ligne
+   * dira « TVA à donner ».
+   */
+  tauxTva: string | null;
 };
 
 /**
@@ -166,6 +172,7 @@ export function lireReponseDevisFournisseur(texte: string, rubrique: RubriqueAch
       quantite: chaine(l?.quantite),
       unite: uniteDeLaRubrique(chaine(l?.unite), rubrique),
       prixHt: apresRemise(prixHt, chaine(l?.remise_pourcent)),
+      tauxTva: tauxDAchat(chaine(l?.taux_tva)),
     });
   }
   const total = (v: unknown) => {
@@ -278,14 +285,14 @@ export function lignesDuTableau(lecture: LectureTableau, rubrique: RubriqueAchat
       ecartees++;
       continue;
     }
-    lignes.push({ designation, reference: null, quantite: null, unite: uniteDeLaRubrique(l.unite, rubrique), prixHt: l.prix });
+    lignes.push({ designation, reference: null, quantite: null, unite: uniteDeLaRubrique(l.unite, rubrique), prixHt: l.prix, tauxTva: null });
   }
   return { emetteur: null, lignes, ecartees, totalHt: null, totalTtc: null, estUneEtiquette: false };
 }
 
 // ── Un devis ou une facture confrontés à ses prix ──────────────────────────
 
-export type PrixConnu = { id: string; nom: string; reference: string | null; unite: string; prixHt: string };
+export type PrixConnu = { id: string; nom: string; reference: string | null; unite: string; prixHt: string; tauxTva: string | null };
 
 export type Rapprochement =
   | { etat: "nouveau" }

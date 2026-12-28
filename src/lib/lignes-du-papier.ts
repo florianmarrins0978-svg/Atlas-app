@@ -1,5 +1,5 @@
 import Decimal from "decimal.js";
-import { recoitLaRemise, tauxDeLaLigne, totauxAvecReduction, type CategorieTva, type LigneRemisable } from "./reduction-devis";
+import { recoitLaRemise, tauxDeLaLigne, totauxAvecReduction, ttcAuTaux, type CategorieTva, type LigneRemisable } from "./reduction-devis";
 
 /**
  * ─── LES LIGNES DU PAPIER — sa planche du 14 septembre 2026 ─────────────────
@@ -55,7 +55,7 @@ export function lignesDuPapier<T extends LigneRemisable>(
       !recoitLaRemise(l) || remisable.isZero() || part.isZero()
         ? new Decimal(l.montant)
         : new Decimal(l.montant).minus(new Decimal(l.montant).times(part).dividedBy(remisable)).toDecimalPlaces(2);
-    const ttc = net.times(new Decimal(taux).dividedBy(100).plus(1)).toDecimalPlaces(2);
+    const ttc = ttcAuTaux(net, taux);
     return { ligne: l, taux, net, ttc };
   });
 

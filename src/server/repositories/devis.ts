@@ -6,7 +6,7 @@ import { caseParDefaut, laCaseExiste } from "@/lib/services-a-la-personne";
 import { and, asc, desc, eq, isNull, sql, type SQL } from "drizzle-orm";
 import { jourIso, moisDuPatron } from "@/lib/jour";
 import { withEntreprise } from "../db/with-entreprise";
-import { allureDesDocuments, attestationLue, formatNumeroDe, reconfirmerLeSiret } from "./entreprises";
+import { allureDesDocuments, attestationLue, formatNumeroDe, reconfirmerLeSiret, regimeDuCompte } from "./entreprises";
 import { conditionsDepuisEntreprise } from "@/lib/conditions-documents";
 import { totauxAvecReduction, pourcentValide, tauxTvaValide } from "@/lib/reduction-devis";
 import { mainDoeuvreDesLignes } from "@/lib/main-doeuvre-devis";
@@ -1709,12 +1709,7 @@ export async function majAutoliquidationDevis(
     }
 
     if (active) {
-      const [e] = await tx
-        .select({ regimeTva: entreprises.regimeTva })
-        .from(entreprises)
-        .where(eq(entreprises.id, ctx.entrepriseId))
-        .limit(1);
-      if (e?.regimeTva === "franchise") {
+      if ((await regimeDuCompte(tx, ctx.entrepriseId)) === "franchise") {
         return { ok: false, raison: "En franchise de TVA, vos devis sont déjà sans TVA." };
       }
       const [client] = c.clientId

@@ -24,7 +24,7 @@ import type { RubriqueAchat } from "@/lib/prix-achat";
 
 const SYSTEME = `Tu lis un devis ou une facture qu'un fournisseur ou un sous-traitant a envoyé à un artisan paysagiste.
 Tu réponds UNIQUEMENT par un objet JSON, sans phrase avant ni après, sans balises de code :
-{"etiquette": boolean, "fournisseur": {"nom": string|null, "email": string|null, "telephone": string|null}, "lignes": [{"designation": string, "reference": string|null, "quantite": string|null, "unite": string|null, "prix_unitaire_ht": string, "remise_pourcent": string|null}], "total_ht": string|null, "total_ttc": string|null}
+{"etiquette": boolean, "fournisseur": {"nom": string|null, "email": string|null, "telephone": string|null}, "lignes": [{"designation": string, "reference": string|null, "quantite": string|null, "unite": string|null, "prix_unitaire_ht": string, "remise_pourcent": string|null, "taux_tva": string|null}], "total_ht": string|null, "total_ttc": string|null}
 Règles :
 - etiquette : true quand la photo montre l'étiquette d'une plante ou d'un article (celle qui pend à la plante, se colle sur le pot ou sur le produit : un nom, un contenant, une taille, un code-barres, un prix public), et non un devis, une facture ou un tarif ; sinon false. Tu remplis le reste de la même façon.
 - fournisseur : la société qui a ÉMIS le document (son en-tête, son logo, son cachet, son pied de page), jamais le client à qui il est adressé. Son nom, son adresse mail et son numéro de téléphone recopiés tels qu'ils sont imprimés ; null pour ce qui n'y est pas.
@@ -33,6 +33,7 @@ Règles :
 - reference : le code article du fournisseur s'il est imprimé, sinon null.
 - prix_unitaire_ht : le prix unitaire HORS TAXES imprimé, avec la virgule ou le point tel quel. Jamais un total de ligne, jamais un prix TTC.
 - remise_pourcent : la remise imprimée sur la ligne, en pourcentage, sinon null.
+- taux_tva : le taux de TVA de la ligne, en pourcentage, tel qu'il est imprimé (sa colonne « TVA », son code renvoyé au tableau des taux en bas du document, ou le seul taux du document quand il n'en porte qu'un) ; "0" quand le document dit que la TVA ne s'applique pas (« TVA non applicable », autoliquidation) ; sinon null.
 - Tu ne DEVINES jamais : une valeur illisible ou absente vaut null. Tu ne CALCULES rien.
 - Les lignes de total, de TVA, de frais de port et d'acompte ne sont pas des articles : tu ne les rends pas.
 - total_ht et total_ttc : les totaux du document, recopiés tels qu'ils sont imprimés, sinon null.`;

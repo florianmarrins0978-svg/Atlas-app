@@ -4,6 +4,7 @@ import { pool } from "../src/server/db/client";
 import { sousSonContexte } from "./_sous-son-contexte";
 import * as entreprisesRepo from "../src/server/repositories/entreprises";
 import { ajouterDevisRecu, creerSociete, prixAchatCandidats } from "../src/server/repositories/fournisseurs-partenaires";
+import { TVA_A_CHOISIR } from "../src/lib/prix-achat";
 import {
   accepterLignesDuDevisAction,
   ajouterLEtiquetteAction,
@@ -55,6 +56,7 @@ type PrixEnBase = {
   unite: string;
   prix: string;
   avant: string | null;
+  tva: string | null;
   source: string;
   remplace: string | null;
   devis: string | null;
@@ -106,7 +108,7 @@ async function taper(societeId: string, nom: string, unite: string, prix: string
 async function prixEnBase(ctx: Ctx, societeId: string): Promise<PrixEnBase[]> {
   return sousLEntreprise<PrixEnBase>(
     ctx,
-    `SELECT id, nom, reference, unite, prix_ht::text AS prix, prix_avant::text AS avant, source, remplace_id AS remplace,
+    `SELECT id, nom, reference, unite, prix_ht::text AS prix, prix_avant::text AS avant, taux_tva::text AS tva, source, remplace_id AS remplace,
             devis_recu_id AS devis, deleted_at IS NOT NULL AS retire
        FROM prix_achat WHERE societe_id = $1 ORDER BY created_at, nom`,
     [societeId]
@@ -149,7 +151,7 @@ async function main() {
     await taper(s.id, "Arrosoir", "pièce", "8,90");
     const avant = await vivant(A, s.id, "Arrosoir");
     await sousLEntreprise(A, `UPDATE prix_achat SET reference = 'AR-10' WHERE id = $1`, [avant.id]);
-    assert.deepEqual(await changerPrixAction(avant.id, "9,50"), { ok: true, change: true });
+    assert.deepEqual(await changerPrixAction(avant.id, "9,50", null), { ok: true, change: true });
     const apres = await vivant(A, s.id, "Arrosoir");
     assert.deepEqual(
       { prix: apres.prix, avant: apres.avant, unite: apres.unite, reference: apres.reference, remplace: apres.remplace, devis: apres.devis, source: apres.source },
@@ -162,7 +164,7 @@ async function main() {
     const s = await creerSociete(A, "fournisseur", "Jardinerie Lenoir");
     await taper(s.id, "Sac de terreau", "sac", "12.5");
     const p = await vivant(A, s.id, "Sac de terreau");
-    assert.deepEqual(await changerPrixAction(p.id, "12,50 €"), { ok: true, change: false });
+    assert.deepEqual(await changerPrixAction(p.id, "12,50 €", null), { ok: true, change: false });
     assert.equal((await prixEnBase(A, s.id)).length, 1, "une ligne neuve est née d'un prix inchangé");
   });
 
@@ -171,12 +173,12 @@ async function main() {
     await taper(s.id, "Bêche", "pièce", "30");
     const p = await vivant(A, s.id, "Bêche");
     const ajout = await ajouterPrixAction(s.id, { nom: "Bêche", unite: "pièce", prix: "-5" });
-    const change = await changerPrixAction(p.id, "-5");
+    const change = await changerPrixAction(p.id, "-5", null);
     assert.equal(change.ok, false);
     assert.equal(!change.ok && change.raison, !ajout.ok && ajout.raison, "le changement refuse « -5 » autrement que l'ajout");
-    assert.deepEqual(await changerPrixAction(p.id, ""), { ok: false, raison: "Tapez son prix hors taxes." });
-    assert.deepEqual(await changerPrixAction("00000000-0000-4000-8000-000000000000", "10"), { ok: false, raison: "Ce prix n’existe plus." });
-    assert.deepEqual(await changerPrixAction("pas-un-id", "10"), { ok: false, raison: "Ce prix n’existe plus." });
+    assert.deepEqual(await changerPrixAction(p.id, "", null), { ok: false, raison: "Tapez son prix hors taxes." });
+    assert.deepEqual(await changerPrixAction("00000000-0000-4000-8000-000000000000", "10", null), { ok: false, raison: "Ce prix n’existe plus." });
+    assert.deepEqual(await changerPrixAction("pas-un-id", "10", null), { ok: false, raison: "Ce prix n’existe plus." });
     assert.deepEqual(await enVigueur(A, s.id), ["Bêche|30.00|"]);
   });
 
@@ -185,7 +187,7 @@ async function main() {
     await taper(s.id, "Râteau", "pièce", "15");
     const p = await vivant(A, s.id, "Râteau");
     assert.deepEqual(await retirerPrixAction(p.id), { ok: true });
-    assert.deepEqual(await changerPrixAction(p.id, "16"), { ok: false, raison: "Ce prix n’existe plus." });
+    assert.deepEqual(await changerPrixAction(p.id, "16", null), { ok: false, raison: "Ce prix n’existe plus." });
     assert.deepEqual(await enVigueur(A, s.id), []);
   });
 
@@ -196,7 +198,7 @@ async function main() {
     await prendre(d, [{ designation: "Laurier palme", unite: "pièce", prixHt: "25.00" }]);
     const duDevis = await vivant(A, s.id, "Laurier palme");
     assert.equal(duDevis.devis, d);
-    assert.deepEqual(await changerPrixAction(duDevis.id, "23"), { ok: true, change: true });
+    assert.deepEqual(await changerPrixAction(duDevis.id, "23", null), { ok: true, change: true });
     assert.deepEqual(await enVigueur(A, s.id), ["Laurier palme|23.00|25.00"]);
     assert.deepEqual(await retirerDevisRecuAction(d), { ok: true });
     assert.deepEqual(await enVigueur(A, s.id), ["Laurier palme|23.00|20.00"], "le prix changé est parti avec le devis, ou le prix tapé est revenu à côté");
@@ -283,7 +285,7 @@ async function main() {
 
   await test("une étiquette entre au prix qu'il a tapé, à la pièce, avec sa référence ; ni devis ni photo", async () => {
     const s = await creerSociete(A, "fournisseur", "Pépinière des Landes");
-    assert.deepEqual(await ajouterLEtiquetteAction(s.id, photinia, "24"), { ok: true });
+    assert.deepEqual(await ajouterLEtiquetteAction(s.id, photinia, "24", null), { ok: true, societeId: s.id });
     const p = await vivant(A, s.id, photinia.nom);
     assert.deepEqual(
       { prix: p.prix, avant: p.avant, unite: p.unite, reference: p.reference, devis: p.devis, source: p.source },
@@ -295,18 +297,155 @@ async function main() {
 
   await test("la même étiquette reprise l'an d'après remplace le prix, barré, par sa référence même si le nom a bougé", async () => {
     const [s] = await sousLEntreprise<{ id: string }>(A, `SELECT id FROM societes_achat WHERE nom = 'Pépinière des Landes'`);
-    assert.deepEqual(await ajouterLEtiquetteAction(s.id, { ...photinia, nom: "Photinia Red Robin C10L 080/100" }, "26,50"), { ok: true });
+    assert.deepEqual(await ajouterLEtiquetteAction(s.id, { ...photinia, nom: "Photinia Red Robin C10L 080/100" }, "26,50", null), { ok: true, societeId: s.id });
     assert.deepEqual(await enVigueur(A, s.id), ["Photinia Red Robin C10L 080/100|26.50|24.00"]);
   });
 
   await test("une étiquette sans prix tapé, sans nom ou chez un partenaire est refusée, et le dit", async () => {
     const s = await creerSociete(A, "fournisseur", "Pépinière Morel");
     const p = await creerSociete(A, "partenaire", "Élagage Dupont");
-    assert.deepEqual(await ajouterLEtiquetteAction(s.id, photinia, ""), { ok: false, raison: "Tapez son prix hors taxes." });
-    assert.deepEqual(await ajouterLEtiquetteAction(s.id, { nom: "  ", reference: null }, "10"), { ok: false, raison: "Donnez son nom." });
-    assert.deepEqual(await ajouterLEtiquetteAction(p.id, photinia, "10"), { ok: false, raison: "Une étiquette se scanne chez un fournisseur." });
+    assert.deepEqual(await ajouterLEtiquetteAction(s.id, photinia, "", null), { ok: false, raison: "Tapez son prix hors taxes." });
+    assert.deepEqual(await ajouterLEtiquetteAction(s.id, { nom: "  ", reference: null }, "10", null), { ok: false, raison: "Donnez son nom." });
+    assert.deepEqual(await ajouterLEtiquetteAction(p.id, photinia, "10", null), { ok: false, raison: "Une étiquette se scanne chez un fournisseur." });
     assert.deepEqual(await enVigueur(A, s.id), []);
     assert.deepEqual(await enVigueur(A, p.id), []);
+  });
+
+  // ── La TVA d'un prix d'achat ────────────────────────────────────────────
+  // Ses mots du 28 décembre 2026 : *« on peut marquer le prix HT puis le prix
+  // avec la TVA que je vais payer »*, et sa planche
+  // (`appli/soignee/tva-du-prix-d-achat.html`) : la TVA se donne sur la
+  // feuille du prix, sur celle d'une étiquette, ou se lit sur un devis.
+  await test("la TVA donnée sur la feuille du prix : seul son taux s'écrit, sur place ; le prix garde sa source et son devis", async () => {
+    const s = await creerSociete(A, "fournisseur", "Pépinière Garance");
+    const d = await devisRecu(A, s.id, "Devis Garance");
+    await prendre(d, [{ designation: "Cornouiller", unite: "pièce", prixHt: "18.00" }]);
+    const avant = await vivant(A, s.id, "Cornouiller");
+    assert.equal(avant.tva, null, "une TVA est née d'un devis qui n'en disait rien");
+    assert.deepEqual(await changerPrixAction(avant.id, "18", "10.00"), { ok: true, change: true });
+    const apres = await vivant(A, s.id, "Cornouiller");
+    assert.deepEqual(
+      { id: apres.id, prix: apres.prix, avant: apres.avant, tva: apres.tva, source: apres.source, devis: apres.devis },
+      { id: avant.id, prix: "18.00", avant: null, tva: "10.00", source: avant.source, devis: d }
+    );
+    assert.equal((await prixEnBase(A, s.id)).length, 1, "une ligne neuve est née d'un seul taux donné");
+  });
+
+  await test("la TVA donnée sur place, le montant reste celui du devis : le retirer emporte le prix, sa TVA avec lui", async () => {
+    const s = await creerSociete(A, "fournisseur", "Pépinière Iris");
+    const d = await devisRecu(A, s.id, "Devis Iris");
+    await prendre(d, [{ designation: "Viorne", unite: "pièce", prixHt: "14.00" }]);
+    const p = await vivant(A, s.id, "Viorne");
+    assert.deepEqual(await changerPrixAction(p.id, "14", "10.00"), { ok: true, change: true });
+    assert.deepEqual(await retirerDevisRecuAction(d), { ok: true });
+    assert.deepEqual(await enVigueur(A, s.id), [], "le prix d'un devis retiré est resté, parce que sa TVA avait été donnée");
+  });
+
+  await test("la même TVA ne change rien ; un nouveau montant à une autre TVA remplace, barré, à la nouvelle ; sans pastille, il garde la sienne", async () => {
+    const [s] = await sousLEntreprise<{ id: string }>(A, `SELECT id FROM societes_achat WHERE nom = 'Pépinière Garance'`);
+    const p = await vivant(A, s.id, "Cornouiller");
+    assert.deepEqual(await changerPrixAction(p.id, "18,00", "10"), { ok: true, change: false });
+    assert.deepEqual(await changerPrixAction(p.id, "18", null), { ok: true, change: false });
+    assert.deepEqual(await changerPrixAction(p.id, "19", "20.00"), { ok: true, change: true });
+    const neuf = await vivant(A, s.id, "Cornouiller");
+    assert.deepEqual([neuf.prix, neuf.avant, neuf.tva, neuf.remplace], ["19.00", "18.00", "20.00", p.id]);
+    assert.deepEqual(await changerPrixAction(neuf.id, "21", null), { ok: true, change: true });
+    assert.deepEqual([(await vivant(A, s.id, "Cornouiller")).prix, (await vivant(A, s.id, "Cornouiller")).tva], ["21.00", "20.00"], "changer le montant a défait sa TVA");
+  });
+
+  await test("« Sans TVA » s'écrit 0, et se distingue d'une TVA à donner", async () => {
+    const s = await creerSociete(A, "fournisseur", "Producteur Lucas");
+    await taper(s.id, "Paillage", "sac", "6");
+    const p = await vivant(A, s.id, "Paillage");
+    assert.equal(p.tva, null);
+    assert.deepEqual(await changerPrixAction(p.id, "6", "0.00"), { ok: true, change: true });
+    assert.equal((await vivant(A, s.id, "Paillage")).tva, "0.00");
+  });
+
+  await test("une TVA qui n'est pas l'une de ses pastilles se refuse, et ne touche à rien", async () => {
+    const s = await creerSociete(A, "fournisseur", "Jardinerie Faure");
+    await taper(s.id, "Sécateur", "pièce", "35");
+    const p = await vivant(A, s.id, "Sécateur");
+    for (const taux of ["7", "abc", "-5", "200", "", "19,6"]) {
+      assert.deepEqual(await changerPrixAction(p.id, "35", taux), { ok: false, raison: TVA_A_CHOISIR }, `feuille du prix, « ${taux} »`);
+      assert.deepEqual(await ajouterLEtiquetteAction(s.id, photinia, "24", taux), { ok: false, raison: TVA_A_CHOISIR }, `étiquette, « ${taux} »`);
+    }
+    assert.deepEqual(await enVigueur(A, s.id), ["Sécateur|35.00|"]);
+    assert.equal((await vivant(A, s.id, "Sécateur")).tva, null);
+  });
+
+  await test("la hausse garde la TVA de chaque prix", async () => {
+    const s = await creerSociete(A, "fournisseur", "Pépinière Hamon");
+    await taper(s.id, "Charme", "pièce", "10");
+    await taper(s.id, "Hêtre", "pièce", "12");
+    const charme = await vivant(A, s.id, "Charme");
+    assert.deepEqual(await changerPrixAction(charme.id, "10", "10.00"), { ok: true, change: true });
+    const ids = (await prixEnBase(A, s.id)).filter((p) => !p.retire).map((p) => p.id);
+    assert.deepEqual(await augmenterLesPrixAction(s.id, ids, "5"), { ok: true, augmentes: 2 });
+    assert.deepEqual(
+      (await prixEnBase(A, s.id)).filter((p) => !p.retire).map((p) => `${p.nom}|${p.prix}|${p.tva ?? "à donner"}`).sort(),
+      ["Charme|10.50|10.00", "Hêtre|12.60|à donner"]
+    );
+  });
+
+  await test("une étiquette entre à la TVA touchée ; reprise sans pastille, elle garde celle d'avant", async () => {
+    const s = await creerSociete(A, "fournisseur", "Pépinière Lemaire");
+    assert.deepEqual(await ajouterLEtiquetteAction(s.id, photinia, "24", "10.00"), { ok: true, societeId: s.id });
+    assert.equal((await vivant(A, s.id, photinia.nom)).tva, "10.00");
+    assert.deepEqual(await ajouterLEtiquetteAction(s.id, photinia, "26", null), { ok: true, societeId: s.id });
+    const repris = await vivant(A, s.id, photinia.nom);
+    assert.deepEqual([repris.prix, repris.avant, repris.tva], ["26.00", "24.00", "10.00"]);
+    assert.deepEqual(await ajouterLEtiquetteAction(s.id, photinia, "26", "20.00"), { ok: true, societeId: s.id });
+    assert.equal((await vivant(A, s.id, photinia.nom)).tva, "20.00", "la TVA touchée sur l'étiquette reprise ne s'est pas écrite");
+  });
+
+  await test("un devis lu donne la TVA qu'il imprime ; un taux forgé ne s'écrit pas ; un devis qui n'en dit rien garde celle du prix qu'il remplace", async () => {
+    const s = await creerSociete(A, "fournisseur", "Pépinière Texier");
+    const d1 = await devisRecu(A, s.id, "Devis printemps");
+    const r1 = await accepterLignesDuDevisAction(d1, [
+      { designation: "Lavande", unite: "pièce", prixHt: "4.00", tauxTva: "10.00" },
+      { designation: "Romarin", unite: "pièce", prixHt: "4.50", tauxTva: "7" },
+      { designation: "Thym", unite: "pièce", prixHt: "3.00", tauxTva: "0.00" },
+    ]);
+    assert.ok(r1.ok && r1.ajoutes === 3, JSON.stringify(r1));
+    const lu = async () => (await prixEnBase(A, s.id)).filter((p) => !p.retire).map((p) => `${p.nom}|${p.prix}|${p.tva ?? "à donner"}`).sort();
+    assert.deepEqual(await lu(), ["Lavande|4.00|10.00", "Romarin|4.50|à donner", "Thym|3.00|0.00"]);
+    const d2 = await devisRecu(A, s.id, "Devis automne");
+    const r2 = await accepterLignesDuDevisAction(d2, [
+      { designation: "Lavande", unite: "pièce", prixHt: "4.20", tauxTva: null },
+      { designation: "Thym", unite: "pièce", prixHt: "3.00", tauxTva: "10.00" },
+    ]);
+    assert.ok(r2.ok, JSON.stringify(r2));
+    assert.deepEqual(await lu(), ["Lavande|4.20|10.00", "Romarin|4.50|à donner", "Thym|3.00|10.00"]);
+  });
+
+  await test("le chiffrage lit le coût de chaque prix : en franchise son TTC, une TVA à donner sans coût ; assujetti son HT", async () => {
+    const F = await entreprise("franchise");
+    jouerEn(F);
+    try {
+      await entreprisesRepo.mettreAJourEntreprise(F, { regimeTva: "franchise" });
+      const s = await creerSociete(F, "fournisseur", "Ferme des Coteaux");
+      await taper(s.id, "Sapin Nordmann", "pièce", "18");
+      await taper(s.id, "Photinia", "pièce", "24");
+      await taper(s.id, "Bûches", "m³", "70");
+      assert.deepEqual(await changerPrixAction((await vivant(F, s.id, "Sapin Nordmann")).id, "18", "5.50"), { ok: true, change: true });
+      assert.deepEqual(await changerPrixAction((await vivant(F, s.id, "Bûches")).id, "70", "0.00"), { ok: true, change: true });
+      const couts = async (ctx: Ctx) =>
+        Object.fromEntries((await prixAchatCandidats(ctx)).filter((c) => c.societeNom === "Ferme des Coteaux").map((c) => [c.nom, c.cout]));
+      assert.deepEqual(await couts(F), {
+        "Sapin Nordmann": { montant: "18.99", taxe: "TTC" },
+        Photinia: null,
+        Bûches: { montant: "70.00", taxe: "sans TVA" },
+      });
+      await entreprisesRepo.mettreAJourEntreprise(F, { regimeTva: "assujettie" });
+      assert.deepEqual(await couts(F), {
+        "Sapin Nordmann": { montant: "18.00", taxe: "HT" },
+        Photinia: { montant: "24.00", taxe: "HT" },
+        Bûches: { montant: "70.00", taxe: "HT" },
+      });
+    } finally {
+      jouerEn(A);
+    }
   });
 
   // ── Ce qui arrive par une porte : un devis ou une étiquette ─────────────
@@ -377,7 +516,7 @@ async function main() {
     const apres = await sousLEntreprise<{ n: number }>(A, `SELECT (SELECT count(*) FROM devis_recus) + (SELECT count(*) FROM prix_achat) AS n`);
     assert.equal(apres[0].n, avant[0].n, "lire une étiquette a écrit en base");
     // Puis son prix tapé, par le geste de la feuille.
-    assert.deepEqual(await ajouterLEtiquetteAction(s.id, photinia, "24"), { ok: true });
+    assert.deepEqual(await ajouterLEtiquetteAction(s.id, photinia, "24", null), { ok: true, societeId: s.id });
     assert.deepEqual(await enVigueur(A, s.id), [`${photinia.nom}|24.00|`]);
   });
 
@@ -456,23 +595,57 @@ async function main() {
     _reinitialiserFabriqueLLM(null);
   });
 
-  await test("déposée depuis la liste, sans fournisseur, une étiquette se refuse en disant où elle se lit ; un devis se lit", async () => {
+  await test("déposée depuis la liste, une étiquette se lit et rend ses fournisseurs ; un devis se lit ; rien ne se range", async () => {
+    // Sa planche du 28 décembre 2026 : « Chez quel fournisseur ? », puis son prix.
     const depuisLaListe = async (rubrique: "fournisseur" | "partenaire") => {
       const d = await photo();
       d.set("rubrique", rubrique);
       return lireUnDevisSansSocieteAction(d);
     };
-    const avant = await sousLEntreprise<{ n: number }>(A, `SELECT (SELECT count(*) FROM devis_recus) + (SELECT count(*) FROM societes_achat) AS n`);
-    _reinitialiserFabriqueLLM(lecteur({ devis: LU_COMME_UN_DEVIS(true) }));
-    assert.deepEqual(await depuisLaListe("fournisseur"), { ok: false, raison: "C’est une étiquette : elle se lit sur la fiche de son fournisseur." });
+    const avant = await sousLEntreprise<{ n: number }>(A, `SELECT (SELECT count(*) FROM devis_recus) + (SELECT count(*) FROM societes_achat) + (SELECT count(*) FROM prix_achat) AS n`);
+    consignes.length = 0;
+    _reinitialiserFabriqueLLM(lecteur({ devis: LU_COMME_UN_DEVIS(true), etiquette: LU_COMME_UNE_ETIQUETTE }));
+    const lue = await depuisLaListe("fournisseur");
+    assert.ok(lue.ok && "etiquette" in lue, `l'étiquette déposée depuis la liste n'est pas lue : ${JSON.stringify(lue)}`);
+    assert.deepEqual(lue.etiquette, LE_PHOTINIA);
+    assert.deepEqual(consignes, ["devis", "etiquette"], "depuis la liste, la lecture du devis ne précède pas celle de l'étiquette");
+    const [fournisseurs] = await sousLEntreprise<{ n: number }>(A, `SELECT count(*)::int AS n FROM societes_achat WHERE rubrique = 'fournisseur'`);
+    assert.equal(lue.siennes.length, fournisseurs.n, "ses fournisseurs ne reviennent pas tous avec l'étiquette");
+    _reinitialiserFabriqueLLM(lecteur({ devis: LU_COMME_UN_DEVIS(true), etiquette: "Je ne vois pas d'étiquette." }));
+    assert.deepEqual(await depuisLaListe("fournisseur"), { ok: false, raison: "Cause n’a pas lu de nom sur cette étiquette. Reprenez-la de plus près, bien droite." });
     _reinitialiserFabriqueLLM(lecteur({ devis: LU_COMME_UN_DEVIS(false) }));
     const devis = await depuisLaListe("fournisseur");
-    assert.ok(devis.ok && devis.lecture.ok && !devis.lecture.devis.estUneEtiquette, `un devis lu depuis la liste est refusé : ${JSON.stringify(devis)}`);
-    _reinitialiserFabriqueLLM(lecteur({ devis: LU_COMME_UN_DEVIS(true) }));
-    assert.ok((await depuisLaListe("partenaire")).ok, "chez les partenaires, rien ne change");
+    assert.ok(devis.ok && "lecture" in devis && devis.lecture.ok && !devis.lecture.devis.estUneEtiquette, `un devis lu depuis la liste est refusé : ${JSON.stringify(devis)}`);
+    consignes.length = 0;
+    _reinitialiserFabriqueLLM(lecteur({ devis: LU_COMME_UN_DEVIS(true), etiquette: LU_COMME_UNE_ETIQUETTE }));
+    const chezLePartenaire = await depuisLaListe("partenaire");
+    assert.ok(chezLePartenaire.ok && "lecture" in chezLePartenaire, "chez les partenaires, une photo reste un document");
+    assert.deepEqual(consignes, ["devis"], "chez les partenaires, une étiquette a été lue");
     _reinitialiserFabriqueLLM(null);
-    const apres = await sousLEntreprise<{ n: number }>(A, `SELECT (SELECT count(*) FROM devis_recus) + (SELECT count(*) FROM societes_achat) AS n`);
+    const apres = await sousLEntreprise<{ n: number }>(A, `SELECT (SELECT count(*) FROM devis_recus) + (SELECT count(*) FROM societes_achat) + (SELECT count(*) FROM prix_achat) AS n`);
     assert.equal(apres[0].n, avant[0].n, "lire depuis la liste a rangé quelque chose");
+  });
+
+  await test("depuis la liste, l'étiquette entre chez le fournisseur choisi, ou chez un nouveau, né avec son premier prix", async () => {
+    const choisi = await creerSociete(A, "fournisseur", "Pépinière choisie");
+    assert.deepEqual(await ajouterLEtiquetteAction(choisi.id, photinia, "24", "10.00"), { ok: true, societeId: choisi.id });
+    assert.deepEqual(await enVigueur(A, choisi.id), [`${photinia.nom}|24.00|`]);
+    const r = await ajouterLEtiquetteAction({ nouveau: "  Ferme   des Coteaux  " }, photinia, "18", "5.50");
+    assert.ok(r.ok, JSON.stringify(r));
+    const [ferme] = await sousLEntreprise<{ id: string; nom: string; rubrique: string }>(A, `SELECT id, nom, rubrique FROM societes_achat WHERE id = $1`, [r.societeId]);
+    assert.deepEqual([ferme.nom, ferme.rubrique], ["Ferme des Coteaux", "fournisseur"]);
+    const p = await vivant(A, ferme.id, photinia.nom);
+    assert.deepEqual([p.prix, p.tva, p.devis], ["18.00", "5.50", null]);
+  });
+
+  await test("un nouveau fournisseur ne naît pas d'une étiquette refusée", async () => {
+    const compte = async () => (await sousLEntreprise<{ n: number }>(A, `SELECT count(*)::int AS n FROM societes_achat`))[0].n;
+    const avant = await compte();
+    assert.deepEqual(await ajouterLEtiquetteAction({ nouveau: "   " }, photinia, "18", null), { ok: false, raison: "Donnez le nom du fournisseur." });
+    assert.deepEqual(await ajouterLEtiquetteAction({ nouveau: "Ferme Refusée" }, photinia, "", null), { ok: false, raison: "Tapez son prix hors taxes." });
+    assert.deepEqual(await ajouterLEtiquetteAction({ nouveau: "Ferme Refusée" }, { nom: " ", reference: null }, "18", null), { ok: false, raison: "Donnez son nom." });
+    assert.deepEqual(await ajouterLEtiquetteAction({ nouveau: "Ferme Refusée" }, photinia, "18", "7"), { ok: false, raison: TVA_A_CHOISIR });
+    assert.equal(await compte(), avant, "une société est née d'une étiquette refusée");
   });
 
   // ── Le devis passe toujours par la même règle ───────────────────────────
@@ -516,7 +689,7 @@ async function main() {
       const s = await creerSociete(A, "fournisseur", `Jardinerie course ${i}`);
       await taper(s.id, "Sécateur", "pièce", "20");
       const p = await vivant(A, s.id, "Sécateur");
-      const [c, h] = await Promise.all([changerPrixAction(p.id, "25"), augmenterLesPrixAction(s.id, [p.id], "10")]);
+      const [c, h] = await Promise.all([changerPrixAction(p.id, "25", null), augmenterLesPrixAction(s.id, [p.id], "10")]);
       const vigueur = await enVigueur(A, s.id);
       assert.equal(vigueur.length, 1, `essai ${i} : ${JSON.stringify(vigueur)}`);
       const gagnant = vigueur[0];
@@ -535,7 +708,7 @@ async function main() {
       const d = await devisRecu(A, s.id, `Devis retrait ${i}`);
       await prendre(d, [{ designation: "Noisetier", unite: "pièce", prixHt: "9.00" }]);
       const p = await vivant(A, s.id, "Noisetier");
-      const [c, r] = await Promise.all([changerPrixAction(p.id, "11"), retirerDevisRecuAction(d)]);
+      const [c, r] = await Promise.all([changerPrixAction(p.id, "11", null), retirerDevisRecuAction(d)]);
       assert.deepEqual(r, { ok: true }, `essai ${i} : le retrait a échoué`);
       const vigueur = await enVigueur(A, s.id);
       // Le changement d'abord : le prix devient le sien, et reste, barré sur le prix tapé.
@@ -553,9 +726,9 @@ async function main() {
     for (let i = 0; i < 10; i++) {
       const s = await creerSociete(A, "fournisseur", `Pépinière étiquette ${i}`);
       const laurier = { nom: "Laurier C5L", reference: `LAU-${i}` };
-      assert.deepEqual(await ajouterLEtiquetteAction(s.id, laurier, "12"), { ok: true });
+      assert.deepEqual(await ajouterLEtiquetteAction(s.id, laurier, "12", null), { ok: true, societeId: s.id });
       const p = await vivant(A, s.id, "Laurier C5L");
-      const [e, r] = await Promise.all([ajouterLEtiquetteAction(s.id, laurier, "14"), retirerPrixAction(p.id)]);
+      const [e, r] = await Promise.all([ajouterLEtiquetteAction(s.id, laurier, "14", null), retirerPrixAction(p.id)]);
       const vigueur = await enVigueur(A, s.id);
       if (e.ok && r.ok) {
         // Les deux ont passé : le retrait d'abord, puis l'étiquette, qui ne trouvait plus l'ancien.
@@ -580,14 +753,14 @@ async function main() {
   await test("une étiquette dont l'ancien prix part pendant qu'elle le remplace s'ajoute, sans « Réessayez »", async () => {
     const s = await creerSociete(A, "fournisseur", "Pépinière tenue");
     const laurier = { nom: "Laurier C5L", reference: "LAU-TENU" };
-    assert.deepEqual(await ajouterLEtiquetteAction(s.id, laurier, "12"), { ok: true });
+    assert.deepEqual(await ajouterLEtiquetteAction(s.id, laurier, "12", null), { ok: true, societeId: s.id });
     const ancien = await vivant(A, s.id, "Laurier C5L");
     const tenue = await proprietaire.connect();
     try {
       await tenue.query("BEGIN");
       await tenue.query("SELECT set_config('app.entreprise_id', $1, true)", [A.entrepriseId]);
       await tenue.query("SELECT id FROM prix_achat WHERE id = $1 FOR UPDATE", [ancien.id]);
-      const etiquette = ajouterLEtiquetteAction(s.id, laurier, "14");
+      const etiquette = ajouterLEtiquetteAction(s.id, laurier, "14", null);
       // L'étiquette a lu ses prix, et attend l'ancien pour le remplacer.
       const attend = async () => (await pool.query<{ n: number }>("SELECT count(*)::int AS n FROM pg_stat_activity WHERE wait_event_type = 'Lock' AND datname = current_database()")).rows[0]!.n > 0;
       for (let t = 0; !(await attend()); t++) {
@@ -596,11 +769,45 @@ async function main() {
       }
       await tenue.query("UPDATE prix_achat SET deleted_at = now() WHERE id = $1", [ancien.id]);
       await tenue.query("COMMIT");
-      assert.deepEqual(await etiquette, { ok: true });
+      assert.deepEqual(await etiquette, { ok: true, societeId: s.id });
     } finally {
       tenue.release();
     }
     assert.deepEqual(await enVigueur(A, s.id), ["Laurier C5L|14.00|"]);
+  });
+
+  await test("un devis dont l'ancien prix est remplacé pendant qu'il le remplace remplace celui qui a pris sa place : jamais deux prix", async () => {
+    // Trouvé le 28 décembre 2026 par la suite d'à côté (« un devis pris pendant
+    // une hausse »), rouge une fois sur trois : la ligne lisait l'ancien,
+    // le trouvait remplacé par la hausse, et s'ajoutait à côté.
+    const s = await creerSociete(A, "fournisseur", "Pépinière relayée");
+    await taper(s.id, "Fusain", "pièce", "6");
+    const ancien = await vivant(A, s.id, "Fusain");
+    const d = await devisRecu(A, s.id, "Devis relayé");
+    const tenue = await proprietaire.connect();
+    try {
+      await tenue.query("BEGIN");
+      await tenue.query("SELECT set_config('app.entreprise_id', $1, true)", [A.entrepriseId]);
+      await tenue.query("SELECT id FROM prix_achat WHERE id = $1 FOR UPDATE", [ancien.id]);
+      const pris = accepterLignesDuDevisAction(d, [{ designation: "Fusain", unite: "pièce", prixHt: "7.00" }]);
+      const attend = async () => (await pool.query<{ n: number }>("SELECT count(*)::int AS n FROM pg_stat_activity WHERE wait_event_type = 'Lock' AND datname = current_database()")).rows[0]!.n > 0;
+      for (let t = 0; !(await attend()); t++) {
+        assert.ok(t < 200, "le devis n'attend jamais l'ancien : le cas ne mesure rien");
+        await new Promise((r) => setTimeout(r, 25));
+      }
+      // Ce que fait une hausse : l'ancien retiré, son remplaçant posé.
+      await tenue.query("UPDATE prix_achat SET deleted_at = now() WHERE id = $1", [ancien.id]);
+      await tenue.query(
+        `INSERT INTO prix_achat (entreprise_id, societe_id, created_by, nom, unite, prix_ht, prix_avant, source, remplace_id)
+         VALUES ($1, $2, $3, 'Fusain', 'pièce', 6.60, 6.00, 'Augmenté de 10 %', $4)`,
+        [A.entrepriseId, s.id, A.utilisateurId, ancien.id]
+      );
+      await tenue.query("COMMIT");
+      assert.deepEqual(await pris, { ok: true, ajoutes: 1, refuses: 0 });
+    } finally {
+      tenue.release();
+    }
+    assert.deepEqual(await enVigueur(A, s.id), ["Fusain|7.00|6.60"]);
   });
 
   await test("un devis pris pendant une hausse, dix fois : chaque ligne prise ou dite refusée, jamais deux prix pour un article", async () => {
@@ -628,9 +835,9 @@ async function main() {
     const ids = avant.filter((p) => !p.retire).map((p) => p.id);
     jouerEn(B);
     try {
-      assert.deepEqual(await changerPrixAction(ids[0], "1"), { ok: false, raison: "Ce prix n’existe plus." });
+      assert.deepEqual(await changerPrixAction(ids[0], "1", null), { ok: false, raison: "Ce prix n’existe plus." });
       assert.deepEqual(await augmenterLesPrixAction(s.id, ids, "50"), { ok: false, raison: "Cette société n’existe plus." });
-      assert.deepEqual(await ajouterLEtiquetteAction(s.id, photinia, "1"), { ok: false, raison: "Cette société n’existe plus." });
+      assert.deepEqual(await ajouterLEtiquetteAction(s.id, photinia, "1", null), { ok: false, raison: "Cette société n’existe plus." });
     } finally {
       jouerEn(A);
     }

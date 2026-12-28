@@ -14,7 +14,7 @@
 | La même photo déposée depuis la liste des fournisseurs (trouvé par la revue) | **corrigé** : elle devenait un devis vide chez un fournisseur créé de son passeport ; elle dit maintenant « C’est une étiquette : elle se lit sur la fiche de son fournisseur. » | `lireUnDevisSansSocieteAction`, `seLitCommeUneEtiquette` |
 | « Peux importe par quelle porte je passe » : le scan | **corrigé** : « Scanner une étiquette » dépose comme les autres portes ; un devis photographié par là se garde, ses lignes lues, au lieu de devenir le nom d'une plante | `deposerDevisRecuAction` (sa porte, `porte=scan`), `lireCeQuiArrive` (`src/app/reglages/fournisseurs/actions.ts:466`) |
 | Le scan sans lecture du devis | **la porte décide** : le scan ne garde rien (vingt étiquettes à la file feraient vingt devis vides), une autre porte garde le document comme avant | `seLitCommeUneEtiquette`, son quatrième argument (`src/lib/etiquette-lue.ts`) |
-| Le même geste depuis la liste des fournisseurs | **dessiné, pas codé** : l'enregistrer demande de choisir chez qui, un geste neuf ; la planche le propose, l'étiquette se refuse encore en disant où elle se lit | `appli/soignee/tva-du-prix-d-achat.html`, « Une étiquette depuis la liste » ; `lireUnDevisSansSocieteAction` (`actions.ts:732`) |
+| Le même geste depuis la liste des fournisseurs | **dessiné, pas codé dans ce lot** : l'enregistrer demande de choisir chez qui, un geste neuf ; la planche le propose. Codé le même jour, sur sa réponse « Parfait code ça » (`docs/lot-tva-du-prix-d-achat.md`) | `appli/soignee/tva-du-prix-d-achat.html`, « Une étiquette depuis la liste » ; `lireUnDevisSansSocieteAction` (`actions.ts:732`) |
 | Le vrai modèle reconnaît-il son étiquette ? | **pas vérifiable ICI** : le crédit OpenAI de cette session est épuisé (429 `insufficient_quota`, relevé à 13 h 36 UTC), et ta production lit par Anthropic, que cette session n'atteint pas. **À jouer sur ton téléphone** | — |
 
 ## La demande
@@ -118,7 +118,7 @@ Le skill `revue-des-oublis`, deux fois : sur le premier passage (au-dessus de `5
 | # | Ce qu'elle a trouvé | Ce que la session en a fait, et ce qu'elle a lu pour le dire |
 |---|---|---|
 | 1 | par le scan, l'étiquette lue en même temps était jetée dès que la lecture du devis réussissait sans dire « étiquette » : son photinia redevenait un devis vide par la porte qui marchait, sur le seul drapeau du modèle | vrai (`seLitCommeUneEtiquette` rendait `lecture.devis.estUneEtiquette`). Corrigé à la racine : une lecture qui n'y trouve ni étiquette, ni ligne, ni total ne dit pas ce qu'est la photo, la porte décide (`src/lib/etiquette-lue.ts:86`). Rouge avant dans `test-etiquette-lue` et `test-gestes-des-prix-db` (« l'étiquette lue a été jetée »), vert après. Pour l'import et la liste, rien ne change : le document se garde comme avant |
-| 2 | depuis la liste, l'étiquette est reconnue puis refusée : sa phrase n'est tenue qu'à moitié | vrai, et connu : l'enregistrer demande le fournisseur, un geste neuf ; dessiné, à son choix (`appli/soignee/tva-du-prix-d-achat.html`) |
+| 2 | depuis la liste, l'étiquette est reconnue puis refusée : sa phrase n'est tenue qu'à moitié | vrai, et connu : l'enregistrer demande le fournisseur, un geste neuf ; dessiné, à son choix (`appli/soignee/tva-du-prix-d-achat.html`), puis codé le même jour (`docs/lot-tva-du-prix-d-achat.md`) |
 | 3 | `TODO.md:60` : ce qu'il doit jouer sur son téléphone ne citait pas le scan | vrai ; ajouté : scanner le photinia, et un vrai devis par le scan |
 | 4 | la page `.html` du document pas refaite | vrai ; refaite par `node scripts/md-en-page.mjs` à la fin |
 | 5 | le résultat des suites navigateur pas écrit, et `test-grand-ticket-db`, `test-sans-banque-la-suite-db` pas dits rejoués | vrai ; rejouées après l'extension (0 échec, 49 sur 49), les chiffres écrits |
@@ -158,6 +158,6 @@ Le skill `revue-des-oublis`, deux fois : sur le premier passage (au-dessus de `5
 |---|---|
 | le vrai modèle (Anthropic chez toi) reconnaît-il ton étiquette, et lit-il toujours un vrai devis en entier ? | toi, sur ton téléphone, une fois sur `main` : réimporter la photo du photinia par « Importer un fichier », puis « Photothèque » ; et un vrai devis en photo |
 | le scan, par le vrai modèle : ton photinia scanné ouvre la feuille de l'étiquette ; un vrai devis par « Scanner une étiquette » se garde sous « Devis », ses lignes lues | toi, sur ton téléphone, une fois sur `main` |
-| l'étiquette déposée depuis la liste : chez quel fournisseur, puis son prix | toi, sur la planche `appli/soignee/tva-du-prix-d-achat.html` ; puis la session la code |
+| l'étiquette déposée depuis la liste : chez quel fournisseur, puis son prix | ~~toi, sur la planche `appli/soignee/tva-du-prix-d-achat.html` ; puis la session la code~~ choisie (« Parfait code ça ») et codée le même jour (`docs/lot-tva-du-prix-d-achat.md`) |
 | le devis vide gardé ce matin sous « Devis » | toi : « Retirer » sous ce devis |
 | la batterie `verifier:avant-livraison` (niveau 3) et la poussée sur `main` | ton « oui » |

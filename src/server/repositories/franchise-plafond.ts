@@ -21,7 +21,8 @@ import { compterLaFranchise, type ChiffresDeLAnnee, type CompteDeLaFranchise } f
 import { moisDuPatron } from "@/lib/jour";
 import { withEntreprise } from "../db/with-entreprise";
 import type { DbOrTx } from "../db/client";
-import { avoirs, entreprises, factures, piecesImportees } from "../db/schema";
+import { avoirs, factures, piecesImportees } from "../db/schema";
+import { regimeDuCompte } from "./entreprises";
 import type { Ctx } from "./context";
 
 type Somme = { nombre: number; total: string };
@@ -88,15 +89,11 @@ export async function compteDeLaFranchise(
   maintenant: Date = new Date()
 ): Promise<{ regime: "assujettie" | "franchise"; compte: CompteDeLaFranchise }> {
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
-    const [e] = await tx
-      .select({ regimeTva: entreprises.regimeTva })
-      .from(entreprises)
-      .where(eq(entreprises.id, ctx.entrepriseId))
-      .limit(1);
+    const regime = await regimeDuCompte(tx, ctx.entrepriseId);
     // L'année se lit à Paris (`moisDuPatron`) : le 31 décembre à 23 h 30, l'UTC dit
     // encore la veille, et le 1er janvier à 0 h 30 il dit déjà l'année d'après.
     const { annee } = moisDuPatron(maintenant);
     const compte = compterLaFranchise(await chiffresDeLAnnee(tx, ctx.entrepriseId, annee));
-    return { regime: e?.regimeTva ?? "assujettie", compte };
+    return { regime, compte };
   });
 }

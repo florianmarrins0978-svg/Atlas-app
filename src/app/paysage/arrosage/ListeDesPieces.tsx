@@ -3,7 +3,7 @@
 import { colors, font } from "@/lib/design-tokens";
 import { quantiteDeLigne, type Groupe, type Ligne } from "@/lib/arrosage/postes";
 import { euros, prixDeLigne, totalDeLaListe, type TableDePrix } from "@/lib/arrosage/prix-de-la-liste";
-import { datesDesPrix, sousLePrix, type FournisseurDuPlan } from "@/lib/arrosage/prix-du-plan";
+import { baseDuTotal, datesDesPrix, sansPrixEnMots, sousLePrix, type FournisseurDuPlan } from "@/lib/arrosage/prix-du-plan";
 
 /**
  * LA LISTE : la nourrice, puis chaque réseau — *« en premier la nourrice avec la
@@ -107,7 +107,7 @@ export default function ListeDesPieces({
         );
       })}
 
-      {/* LE TOTAL, même à zéro : indicatif, hors taxes, sur ses prix d'achat.
+      {/* LE TOTAL, même à zéro : indicatif, sur ce que ses achats lui coûtent (`baseDuTotal`).
           « La C », son choix du 19 octobre 2026 (planche arrosage-total-de-la-liste.html) :
           le montant en or sur la carte, un liseré d'or clair. La pastille verte du nombre de pièces est
           devenue un chiffre à l'encre sur la planche soignée du 26 octobre 2026, qu'il a fait coder. */}
@@ -118,7 +118,7 @@ export default function ListeDesPieces({
         aria-live="polite"
       >
         <div className="min-w-0 flex-1">
-          <span className="block text-[14px] font-semibold" style={{ color: colors.inkSoft }}>Total indicatif, hors taxes</span>
+          <span className="block text-[14px] font-semibold" style={{ color: colors.inkSoft }}>{baseDuTotal(chez)}</span>
           <span className="mt-1 block tabular-nums" style={{ fontFamily: font.display, fontWeight: 400, fontSize: 32, lineHeight: 1.05, color: aucunPrix ? colors.muted : colors.orTexte }}>
             {aucunPrix ? "Aucun prix" : euros(t.total)}
           </span>
@@ -157,7 +157,7 @@ function LigneDeListe({
   prix: number | null;
   chez?: FournisseurDuPlan;
   /** Le prix unitaire chez lui, d'où vient le montant. */
-  unitaire?: { prixHt: string; releveLe: string };
+  unitaire?: FournisseurDuPlan["prix"][string];
   premiere: boolean;
   /** `otee` : retirée de la liste ; `barree` : supprimée sur le plan. */
   etat: "" | "otee" | "barree";
@@ -186,10 +186,10 @@ function LigneDeListe({
           data-atlas="prix-de-ligne"
         >
           {/* Une longueur à mesurer n'a pas de prix, quel que soit le fournisseur. */}
-          {prix !== null ? euros(prix) : chez && e.q ? `pas de prix chez ${chez.nom}` : "sans prix"}
-          {prix !== null && chez && unitaire && (
+          {prix !== null ? euros(prix) : chez && e.q ? sansPrixEnMots(chez.nom, unitaire) : "sans prix"}
+          {prix !== null && chez && unitaire?.cout && (
             <small className="block text-[11.5px]" style={{ color: colors.muted }} data-atlas="source-du-prix">
-              {sousLePrix(chez.nom, unitaire.prixHt, e.u, unitaire.releveLe)}
+              {sousLePrix(chez.nom, unitaire.cout.montant, e.u, unitaire.releveLe)}
             </small>
           )}
         </span>

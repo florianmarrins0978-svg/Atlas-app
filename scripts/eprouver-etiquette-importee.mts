@@ -218,15 +218,76 @@ try {
   await feuille.waitFor({ state: "detached" });
   verifier((await enBase()).devis === 2, "sous « Devis » non plus, l'étiquette ne se garde pas");
 
-  // ── 6. Depuis la liste, sans fournisseur : où elle se lit ────────────────
-  await page.goto(`${BASE}/reglages/fournisseurs`, { waitUntil: "networkidle" });
-  const [liste] = await Promise.all([page.waitForEvent("filechooser"), page.locator('[data-atlas="fichier-devis-liste"]').click()]);
-  await liste.setFiles({ name: "etiquette-liste.jpg", mimeType: "image/jpeg", buffer: photo });
-  const refusListe = page.locator('[data-atlas="refus-fournisseurs"]');
-  await refusListe.waitFor({ timeout: 120_000 });
-  const dit = (await refusListe.innerText()).replace(/\s+/g, " ").trim();
-  verifier(dit === "C’est une étiquette : elle se lit sur la fiche de son fournisseur.", "depuis la liste, l'étiquette dit où elle se lit", dit);
+  // ── 6. Depuis la liste : chez quel fournisseur, puis son prix et sa TVA ──
+  // Sa planche du 28 décembre 2026 (`appli/soignee/tva-du-prix-d-achat.html`).
+  const depuisLaListe = async (nom: string) => {
+    await page.goto(`${BASE}/reglages/fournisseurs`, { waitUntil: "networkidle" });
+    const [liste] = await Promise.all([page.waitForEvent("filechooser"), page.locator('[data-atlas="fichier-devis-liste"]').click()]);
+    await liste.setFiles({ name: nom, mimeType: "image/jpeg", buffer: photo });
+    const chez = page.locator('[data-atlas="chez-quel-fournisseur"]');
+    await chez.waitFor({ timeout: 120_000 });
+    return chez;
+  };
+  const chez = await depuisLaListe("etiquette-liste.jpg");
+  const ditLaListe = (await chez.innerText()).replace(/\s+/g, " ");
+  verifier(ditLaListe.includes("Chez quel fournisseur ?") && ditLaListe.includes(`Étiquette lue : ${PHOTINIA}, pot de 10 L, 80 à 100 cm.`), "depuis la liste, l'étiquette lue demande chez quel fournisseur", ditLaListe);
   await page.screenshot({ path: `${sortie}-liste.png` });
+  await chez.locator('[data-atlas="chez-ce-fournisseur"]', { hasText: SOCIETE }).click();
+  await feuille.waitFor();
+  const surtitre = (await page.locator('[data-atlas="feuille-etiquette-chez"]').innerText()).replace(/\s+/g, " ").trim().toLowerCase();
+  verifier(surtitre === `chez ${SOCIETE}`.toLowerCase(), "la feuille de l'étiquette dit chez qui elle entre", surtitre);
+  await page.locator('[data-atlas="feuille-etiquette-case"]').fill("27");
+  await feuille.locator('[data-atlas="pastille-tva"]', { hasText: "10 %" }).click();
+  const paiera = (await page.locator('[data-atlas="feuille-etiquette-ttc"]').innerText()).replace(/\s+/g, " ");
+  verifier(paiera === "Vous payez 29,70 € TTC, TVA 10 % comprise.", "la feuille dit ce qu'il paiera", paiera);
+  await page.screenshot({ path: `${sortie}-liste-prix.png` });
+  await page.locator('[data-atlas="etiquette-terminer"]').click();
+  await page.locator('[data-atlas="fiche-societe"]').waitFor();
+  const tvaEnBase = async (societe: string) =>
+    (
+      await pool.query(
+        `SELECT p.id, p.prix_ht::text AS prix, p.taux_tva::text AS tva FROM prix_achat p JOIN societes_achat s ON s.id = p.societe_id
+          WHERE s.nom = $1 AND p.deleted_at IS NULL`,
+        [societe]
+      )
+    ).rows as { id: string; prix: string; tva: string | null }[];
+  let posee = await tvaEnBase(SOCIETE);
+  for (const finListe = Date.now() + 15_000; posee[0]?.prix !== "27.00" && Date.now() < finListe; posee = await tvaEnBase(SOCIETE)) await attendre(250);
+  verifier(JSON.stringify(posee.map((p) => [p.prix, p.tva])) === JSON.stringify([["27.00", "10.00"]]), "le photinia entre chez lui à 27 € HT, TVA 10 %", JSON.stringify(posee));
+  const ligneTva = page.locator('[data-atlas="tva-du-prix"]').first();
+  const ttcVu = (await ligneTva.innerText()).replace(/\s+/g, " ");
+  verifier(ttcVu === "29,70 € TTC", "sur sa fiche, la ligne dit son TTC sous le hors taxes", ttcVu);
+
+  // ── 7. Sa TVA se change en touchant la ligne : sur place, rien de barré ──
+  await page.locator('[data-atlas="changer-le-prix"]').first().click();
+  const feuilleDuPrix = page.locator('[data-atlas="feuille-du-prix"]');
+  await feuilleDuPrix.waitFor();
+  verifier((await feuilleDuPrix.locator('[data-atlas="pastille-tva"][aria-pressed="true"]').innerText()).trim() === "10 %", "la feuille du prix s'ouvre sur sa TVA");
+  await feuilleDuPrix.locator('[data-atlas="pastille-tva"]', { hasText: "20 %" }).click();
+  await page.screenshot({ path: `${sortie}-feuille-du-prix.png` });
+  await page.locator('[data-atlas="feuille-du-prix-valider"]').click();
+  let changee = await tvaEnBase(SOCIETE);
+  for (const finTva = Date.now() + 15_000; changee[0]?.tva !== "20.00" && Date.now() < finTva; changee = await tvaEnBase(SOCIETE)) await attendre(250);
+  verifier(changee.length === 1 && changee[0].id === posee[0].id && changee[0].tva === "20.00", "seule sa TVA a changé, sur le même prix", JSON.stringify(changee));
+
+  // ── 8. Depuis la liste, chez un nouveau fournisseur ──────────────────────
+  const NOUVEAU = `${SOCIETE} bis`;
+  const chezNouveau = await depuisLaListe("etiquette-nouveau.jpg");
+  await chezNouveau.locator('[data-atlas="un-nouveau-fournisseur"]').click();
+  await page.locator('[data-atlas="nom-du-nouveau-fournisseur"]').fill(NOUVEAU);
+  await page.locator('[data-atlas="chez-le-nouveau"]').click();
+  await feuille.waitFor();
+  verifier((await tvaEnBase(NOUVEAU)).length === 0 && (await pool.query(`SELECT 1 FROM societes_achat WHERE nom = $1`, [NOUVEAU])).rowCount === 0, "le nouveau fournisseur ne naît pas avant son prix");
+  await page.locator('[data-atlas="feuille-etiquette-case"]').fill("22");
+  await page.locator('[data-atlas="etiquette-terminer"]').click();
+  await page.locator('[data-atlas="fiche-societe"]', { hasText: NOUVEAU }).waitFor();
+  let chezLui = await tvaEnBase(NOUVEAU);
+  for (const finNouveau = Date.now() + 15_000; chezLui.length === 0 && Date.now() < finNouveau; chezLui = await tvaEnBase(NOUVEAU)) await attendre(250);
+  // L'écran rechargé, aucune pastille ne reste touchée : sa TVA est à donner.
+  verifier(JSON.stringify(chezLui.map((p) => [p.prix, p.tva])) === JSON.stringify([["22.00", null]]), "chez le nouveau, 22 € HT, sa TVA à donner", JSON.stringify(chezLui));
+  const aDonner = (await page.locator('[data-atlas="tva-du-prix"]').first().innerText()).replace(/\s+/g, " ");
+  verifier(aDonner === "TVA à donner", "sa ligne dit que sa TVA est à donner", aDonner);
+  await page.screenshot({ path: `${sortie}-nouveau.png` });
 
   console.log("  ce que la page a dit en rouge :", erreurs.length === 0 ? "rien" : `\n    ${erreurs.join("\n    ")}`);
   await navigateur.close();
@@ -238,7 +299,7 @@ try {
   serveur.kill("SIGTERM");
   faux.close();
   // Le fournisseur d'essai part avec ce qu'il porte : la base reste telle qu'elle était.
-  const essai = (await pool.query(`SELECT id FROM societes_achat WHERE nom = $1`, [SOCIETE])).rows.map((r) => r.id);
+  const essai = (await pool.query(`SELECT id FROM societes_achat WHERE nom = $1 OR nom = $2`, [SOCIETE, `${SOCIETE} bis`])).rows.map((r) => r.id);
   await pool.query(`DELETE FROM prix_achat WHERE societe_id = ANY($1::uuid[])`, [essai]);
   await pool.query(`DELETE FROM devis_recus WHERE societe_id = ANY($1::uuid[])`, [essai]);
   await pool.query(`DELETE FROM societes_achat WHERE id = ANY($1::uuid[])`, [essai]);

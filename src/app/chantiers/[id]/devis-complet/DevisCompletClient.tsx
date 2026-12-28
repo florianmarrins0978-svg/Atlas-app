@@ -130,7 +130,7 @@ import {
   type LignesDuDevisApresLeForfait,
 } from "./actions";
 import PrixDAchatDeLaLigne from "./PrixDAchatDeLaLigne";
-import { achatRetenuEnMots, prixDepuisAchat, type PrixAchatCandidat } from "@/lib/prix-achat";
+import { ceQuiManqueEnMots, prixDepuisAchat, type PrixAchatCandidat } from "@/lib/prix-achat";
 import { uniteAdmise } from "@/lib/unite-de-ligne";
 import OuLeClientLiraLaNote, { IMAGE_NOTE_CHEZ_LE_CLIENT } from "./OuLeClientLiraLaNote";
 import CaseServicesALaPersonne from "@/components/atlas/CaseServicesALaPersonne";
@@ -1085,18 +1085,19 @@ export default function DevisCompletClient(props: Props) {
    */
   async function choisirUnPrixDAchat(l: Ligne, c: PrixAchatCandidat) {
     if (!props.prixDAchat) return;
-    const vente = prixDepuisAchat(c, 1, props.prixDAchat.marges).venteHt;
-    if (vente === null) {
-      setRefusAchat({ id: l.id, raison: "Votre marge sur le matériel est à donner, dans Ce que je paie." });
+    const calcul = prixDepuisAchat(c, 1, props.prixDAchat.marges);
+    if (calcul.venteHt === null) {
+      setRefusAchat({ id: l.id, raison: ceQuiManqueEnMots(calcul.manque, c.rubrique) });
       return;
     }
+    const vente = calcul.venteHt;
     setRefusAchat(null);
     setAchatOuvert(null);
     const avant = l;
     setLignes((cur) =>
       cur.map((x) =>
         x.id === l.id
-          ? { ...x, prixUnitaire: prixEnCase(vente), unite: uniteAdmise(c.unite), aChiffrer: false, achatRetenu: achatRetenuEnMots(c) }
+          ? { ...x, prixUnitaire: prixEnCase(vente), unite: uniteAdmise(c.unite), aChiffrer: false, achatRetenu: calcul.achatRetenu }
           : x
       )
     );
@@ -1831,7 +1832,10 @@ export default function DevisCompletClient(props: Props) {
         )}
 
         {categorie.lignes.map((l) => {
-          const i = lignes.indexOf(l);
+          // Par son identifiant : sans TVA (franchise, sous-traitance), les
+          // catégories portent des copies sans taux (`lignesDeLaPiece`), et
+          // chaque ligne s'appelait « Description 0 » (trouvé le 28 décembre 2026).
+          const i = lignes.findIndex((x) => x.id === l.id);
           const nomDeLaLigne = l.libelle ? `« ${l.libelle.split("\n")[0]} »` : `la ligne ${i + 1}`;
           const enMain = glisse?.id === l.id;
           const tenue = enMain || ligneSaisie === l.id;

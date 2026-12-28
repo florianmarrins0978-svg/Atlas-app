@@ -104,12 +104,6 @@ export function peutEtreUneEtiquette(nature: "photo" | "pdf" | "tableur", rubriq
   return nature === "photo" && seScanneUneEtiquette(rubrique);
 }
 
-/**
- * Déposée depuis la liste, une étiquette n'a pas encore son fournisseur :
- * elle se lit sur sa fiche, où « Importer un fichier » la reçoit.
- */
-export const ETIQUETTE_HORS_DE_SA_FICHE = "C’est une étiquette : elle se lit sur la fiche de son fournisseur.";
-
 /** Une plante se compte à la pièce : l'unité du prix d'une étiquette, à l'écran comme en base. */
 export const UNITE_D_UNE_ETIQUETTE = "pièce";
 
@@ -146,9 +140,23 @@ export function tailleEnMots(taille: string): string {
 
 /** « Pot de 10 L, 80 à 100 cm. Réf. 3760187452319 » ; `null` quand l'étiquette ne porte rien de plus que son nom. */
 export function detailDeLEtiquette(e: EtiquetteLue): string | null {
-  const mesures = [e.contenant && contenantEnMots(e.contenant), e.taille && tailleEnMots(e.taille)].filter(Boolean).join(", ");
-  const morceaux = [mesures, e.reference && `Réf. ${e.reference}`].filter(Boolean);
+  const morceaux = [mesuresDeLEtiquette(e), e.reference && `Réf. ${e.reference}`].filter(Boolean);
   return morceaux.length === 0 ? null : morceaux.join(". ");
+}
+
+/** « Pot de 10 L, 100 à 125 cm » ; rien de lu, `""`. */
+function mesuresDeLEtiquette(e: EtiquetteLue): string {
+  return [e.contenant && contenantEnMots(e.contenant), e.taille && tailleEnMots(e.taille)].filter(Boolean).join(", ");
+}
+
+/**
+ * Ce qu'il a déposé depuis la liste, dit avant de demander chez qui elle entre
+ * (sa planche du 28 décembre 2026) : « Étiquette lue : Photinia x fraseri
+ * 'Red Robin', pot de 10 L, 100 à 125 cm. »
+ */
+export function etiquetteLueEnMots(e: EtiquetteLue): string {
+  // « Pot de » ouvre la phrase sous le titre ; au milieu de celle-ci, il suit une virgule.
+  return `Étiquette lue : ${[e.designation, mesuresDeLEtiquette(e).replace(/^Pot de /, "pot de ")].filter(Boolean).join(", ")}.`;
 }
 
 /** « Étiquette scannée le 27/12/2026, réf. 3760187452319 ». */

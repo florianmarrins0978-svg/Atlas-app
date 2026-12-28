@@ -24,8 +24,20 @@ import {
   prixBarre,
   prixEncoreLa,
   prixQuiRevient,
+  prixQuiTientSaPlace,
   type MaillonDePrix,
+  tvaDeLaSource,
+  ceQuIlPaieraEnMots,
+  pastilleDeTva,
+  coutDAchat,
+  coutEnMots,
+  tauxDAchat,
+  TAUX_D_ACHAT,
+  tvaDuPrixEnMots,
+  ceQuiManqueEnMots,
+  nomDeLaSociete,
 } from "../src/lib/prix-achat";
+import { ttcAuTaux } from "../src/lib/reduction-devis";
 import { montantLu } from "../src/lib/import-tarifs";
 
 // Ses règles du 18 et du 19 octobre 2026 (`src/lib/prix-achat.ts`), avec ses
@@ -46,16 +58,27 @@ function test(nom: string, fn: () => void) {
   }
 }
 
-const ciment: PrixAchatCandidat = {
+/**
+ * Un prix d'achat tel que le chiffrage le reçoit : son coût se calcule par la
+ * règle (`coutDAchat`), selon son réglage de TVA ; jamais écrit à la main, sans
+ * quoi un prix changé dans un cas garderait le coût d'un autre.
+ */
+const enAchat = (c: Omit<PrixAchatCandidat, "cout">, regime: "assujettie" | "franchise" = "assujettie"): PrixAchatCandidat => ({
+  ...c,
+  cout: coutDAchat(c, regime),
+});
+
+const ciment = enAchat({
   id: "1",
   nom: "Sac de ciment",
   unite: "sac",
   prixHt: "8.00",
+  tauxTva: "20.00",
   releveLe: "12/10/2026",
   societeNom: "Point P",
   rubrique: "fournisseur",
   margePropre: null,
-};
+});
 
 test("la marge se tape en pour cent : 30 fait 30 %, 0 fait sans marge, vide reste à donner", () => {
   assert.deepEqual(lireMarge("30"), { ok: true, marge: "1.30" });
@@ -116,7 +139,7 @@ test("sans marge, aucun prix : la ligne reste à chiffrer, jamais zéro", () => 
 });
 
 test("la main d'œuvre d'un partenaire prend la marge main d'œuvre, ou la sienne", () => {
-  const pose = { ...ciment, id: "2", nom: "Pose de clôture", unite: "m", prixHt: "10.00", societeNom: "Pilou", rubrique: "partenaire" as const };
+  const pose = enAchat({ ...ciment, id: "2", nom: "Pose de clôture", unite: "m", prixHt: "10.00", societeNom: "Pilou", rubrique: "partenaire" as const });
   assert.equal(prixDepuisAchat(pose, 2, { materiel: "2.00", mainOeuvre: "1.20" }).venteHt, "24.00");
   const sienne = prixDepuisAchat({ ...pose, margePropre: "1.50" }, 2, { materiel: null, mainOeuvre: "1.20" });
   assert.equal(sienne.venteHt, "30.00");
@@ -125,7 +148,7 @@ test("la main d'œuvre d'un partenaire prend la marge main d'œuvre, ou la sienn
 
 test("aucun mot en commun : aucun prix ; à égalité, le moins cher", () => {
   assert.equal(prixAchatCorrespondant("Tonte de pelouse", [ciment]), null);
-  const autre = { ...ciment, id: "3", prixHt: "7.50", societeNom: "Gedimat" };
+  const autre = enAchat({ ...ciment, id: "3", prixHt: "7.50", societeNom: "Gedimat" });
   assert.equal(prixAchatCorrespondant("2 sacs de ciment", [ciment, autre])?.id, "3");
 });
 
@@ -133,8 +156,8 @@ test("sur un devis tapé à la main, tous les prix qui répondent, le moins cher
   // Sa demande du 20 novembre 2026 (`appli/le-prix-d-une-piece.html`) : sous
   // « Sac de terreau », ses prix chez chaque fournisseur, et il choisit. La
   // même règle que le devis dicté, qui ne garde que le premier.
-  const val = { ...ciment, id: "t1", nom: "Terreau horticole 50 L", prixHt: "9.80", societeNom: "Pépinières du Val" };
-  const garnier = { ...ciment, id: "t2", nom: "Terreau universel 40 L", prixHt: "8.90", societeNom: "Matériaux Garnier" };
+  const val = enAchat({ ...ciment, id: "t1", nom: "Terreau horticole 50 L", prixHt: "9.80", societeNom: "Pépinières du Val" });
+  const garnier = enAchat({ ...ciment, id: "t2", nom: "Terreau universel 40 L", prixHt: "8.90", societeNom: "Matériaux Garnier" });
   const tous = [ciment, val, garnier];
   assert.deepEqual(prixAchatsProposes("Sac de terreau", tous).map((c) => c.id), ["t2", "t1"]);
   assert.equal(prixAchatCorrespondant("Sac de terreau", tous)?.id, "t2");
@@ -153,7 +176,7 @@ test("un prix d'achat se dit comme il le paie, et le fournisseur reste écrit so
   assert.equal(sp(prixDAchatEnMots({ prixHt: "52", unite: "palette" })), "52,00 € HT la palette");
   assert.equal(sp(prixDAchatEnMots({ prixHt: "1250", unite: "m³" })), "1 250,00 € HT le m³");
   assert.equal(
-    sp(achatRetenuEnMots({ societeNom: "Matériaux Garnier", prixHt: "8.90", unite: "sac" })),
+    sp(achatRetenuEnMots({ societeNom: "Matériaux Garnier", cout: { montant: "8.90", taxe: "HT" }, unite: "sac" })),
     "Matériaux Garnier, 8,90 € HT le sac"
   );
 });
@@ -288,6 +311,41 @@ test("un prix tapé à la main se lit comme un prix lu sur un devis : zéro refu
   assert.equal(montantLu("sur devis"), null);
 });
 
+test("le prix qui tient la place d'un autre : lui-même, celui qui l'a remplacé, ou celui qu'un devis retiré a rendu", () => {
+  const m = (id: string, retire: boolean, remplaceId: string | null): [string, MaillonDePrix] => [id, { id, prixHt: "1.00", retire, remplaceId, devisRetire: false }];
+  // tapé → augmenté → touché ; un devis retiré a rendu « rendu » après « parti ».
+  const maillons = new Map([
+    m("tape", true, null),
+    m("augmente", true, "tape"),
+    m("touche", false, "augmente"),
+    m("rendu", false, null),
+    m("parti", true, "rendu"),
+    m("a-la-main", true, null),
+    m("seul", false, null),
+  ]);
+  assert.equal(prixQuiTientSaPlace("seul", maillons), "seul");
+  assert.equal(prixQuiTientSaPlace("tape", maillons), "touche", "le remplaçant du remplaçant n'est pas trouvé");
+  assert.equal(prixQuiTientSaPlace("augmente", maillons), "touche");
+  assert.equal(prixQuiTientSaPlace("parti", maillons), "rendu", "le prix rendu par le devis retiré n'est pas trouvé");
+  assert.equal(prixQuiTientSaPlace("a-la-main", maillons), null, "un prix retiré à la main a trouvé un remplaçant");
+  assert.equal(prixQuiTientSaPlace("inconnu", maillons), null);
+  // Une trace vers un prix d'une autre société (absent de la chaîne) ne mène nulle part.
+  assert.equal(prixQuiTientSaPlace("orphelin", new Map([m("orphelin", true, "ailleurs")])), null);
+});
+
+test("la TVA se dit sur la source, la pastille et ce qu'il paiera", () => {
+  const norm = (t: string) => t.replace(/[\u00a0\u202f]/g, " ");
+  assert.equal(tvaDeLaSource("5.50"), ", TVA 5,5 %");
+  assert.equal(tvaDeLaSource("20.00"), ", TVA 20 %");
+  assert.equal(tvaDeLaSource("0.00"), "", "« sans TVA » se dit déjà sous le prix");
+  assert.equal(tvaDeLaSource(null), "");
+  assert.deepEqual(TAUX_D_ACHAT.map(pastilleDeTva), ["5,5 %", "10 %", "20 %", "Sans TVA"]);
+  assert.equal(norm(ceQuIlPaieraEnMots("18.00", "5.50")), "Vous payez 18,99 € TTC, TVA 5,5 % comprise.");
+  assert.equal(norm(ceQuIlPaieraEnMots("24.00", "0.00")), "Sans TVA : vous payez 24,00 €.");
+  assert.equal(ceQuIlPaieraEnMots("24.00", null), "Sa TVA, imprimée sur la facture : un toucher.");
+  assert.equal(ceQuIlPaieraEnMots(null, "10.00"), "", "une case vide a annoncé un montant");
+});
+
 test("un devis retiré rend le prix qu'il avait remplacé, en passant ceux des devis retirés", () => {
   const m = (id: string, retire: boolean, remplaceId: string | null, devisRetire: boolean, prixHt = "1.00"): [string, MaillonDePrix] => [
     id,
@@ -330,6 +388,118 @@ test("un prix lu sur un devis qu'on retire quitte l'écran avec lui", () => {
   assert.equal(prixEncoreLa({ id: "prix-retire", devisRecuId: null }, estRetire, estRetire), false);
   assert.equal(prixEncoreLa({ id: "lu", devisRecuId: "devis-retire" }, () => false, estRetire), false, "le prix d'un devis qu'on retire reste à l'écran");
   assert.equal(prixEncoreLa({ id: "lu", devisRecuId: "devis-garde" }, () => false, estRetire), true);
+});
+
+
+// ── La TVA d'un prix d'achat : sa question du 28 décembre 2026 ──────────────
+// *« il faut noter prendre le prix ttc lappli prend le prix ht »*. Ses chiffres :
+// son devis de sapins (5,5 %), ses bûches (20 %), le photinia d'une étiquette
+// (aucun taux imprimé). Sa réponse « La À » : en franchise, un prix dont la TVA
+// n'est pas connue laisse la ligne de son devis à chiffrer.
+
+const sp = (t: string) => t.replace(/[\u00a0\u202f]/g, " ");
+
+test("le TTC d'un hors taxes, au centime : les chiffres de sa planche", () => {
+  assert.equal(ttcAuTaux("18.00", "5.50").toFixed(2), "18.99");
+  assert.equal(ttcAuTaux("26.00", "5.50").toFixed(2), "27.43");
+  assert.equal(ttcAuTaux("2.50", "20.00").toFixed(2), "3.00");
+  assert.equal(ttcAuTaux("24.00", "10.00").toFixed(2), "26.40");
+  assert.equal(ttcAuTaux("24.00", "0.00").toFixed(2), "24.00");
+});
+
+test("ses taux d'achat : 5,5, 10 et 20 %, puis sans TVA ; tout autre ne se garde pas", () => {
+  assert.deepEqual([...TAUX_D_ACHAT], ["5.50", "10.00", "20.00", "0.00"]);
+  assert.equal(tauxDAchat("5,5"), "5.50");
+  assert.equal(tauxDAchat("5.5 %"), "5.50");
+  assert.equal(tauxDAchat("20%"), "20.00");
+  assert.equal(tauxDAchat(10), "10.00");
+  assert.equal(tauxDAchat("0"), "0.00");
+  // Un « 55 » lu pour « 5,5 », un ancien 19,6 : rien ne se garde, il le donne.
+  assert.equal(tauxDAchat("55"), null);
+  assert.equal(tauxDAchat("19,6"), null);
+  assert.equal(tauxDAchat("200"), null);
+  assert.equal(tauxDAchat(""), null);
+  assert.equal(tauxDAchat(null), null);
+  assert.equal(tauxDAchat("vingt"), null);
+});
+
+test("ce que l'achat coûte : le hors taxes s'il récupère la TVA, le TTC en franchise", () => {
+  const sapin = { prixHt: "18.00", tauxTva: "5.50" };
+  assert.deepEqual(coutDAchat(sapin, "assujettie"), { montant: "18.00", taxe: "HT" });
+  assert.deepEqual(coutDAchat(sapin, "franchise"), { montant: "18.99", taxe: "TTC" });
+  assert.deepEqual(coutDAchat({ prixHt: "24.00", tauxTva: "0.00" }, "franchise"), { montant: "24.00", taxe: "sans TVA" });
+});
+
+test("en franchise, un prix sans TVA connue ne coûte rien de connu (« La À ») ; soumis, son hors taxes suffit", () => {
+  const photinia = { prixHt: "24.00", tauxTva: null };
+  assert.equal(coutDAchat(photinia, "franchise"), null);
+  assert.deepEqual(coutDAchat(photinia, "assujettie"), { montant: "24.00", taxe: "HT" });
+});
+
+test("sous un prix de sa fiche : son TTC, sans TVA, ou la TVA à donner", () => {
+  assert.equal(sp(tvaDuPrixEnMots({ prixHt: "18.00", tauxTva: "5.50" })), "18,99 € TTC");
+  assert.equal(sp(tvaDuPrixEnMots({ prixHt: "24.00", tauxTva: "0.00" })), "sans TVA");
+  assert.equal(tvaDuPrixEnMots({ prixHt: "24.00", tauxTva: null }), "TVA à donner");
+});
+
+test("le coût d'un prix en mots, et ce qui manque pour chiffrer", () => {
+  assert.equal(sp(coutEnMots({ montant: "18.99", taxe: "TTC" })), "18,99 € TTC");
+  assert.equal(sp(coutEnMots({ montant: "8.00", taxe: "HT" })), "8,00 € HT");
+  assert.equal(sp(coutEnMots({ montant: "24.00", taxe: "sans TVA" })), "24,00 € sans TVA");
+  assert.equal(coutEnMots(null), "TVA à donner");
+  assert.equal(ceQuiManqueEnMots("marge", "fournisseur"), "Votre marge sur le matériel est à donner, dans Ce que je paie.");
+  assert.equal(ceQuiManqueEnMots("marge", "partenaire"), "Votre marge sur la main d’œuvre est à donner, dans Ce que je paie.");
+  assert.equal(ceQuiManqueEnMots("tva", "fournisseur"), "La TVA de ce prix est à donner, dans Ce que je paie.");
+});
+
+test("en franchise, le sapin se chiffre sur ce qu'il paie : 18,99 € × 30 %, et la phrase dit TTC", () => {
+  const sapin = enAchat({ ...ciment, id: "s", nom: "Nordmann coupé 150/175", unite: "pièce", prixHt: "18.00", tauxTva: "5.50", societeNom: "Ferme des Coteaux" }, "franchise");
+  const p = prixDepuisAchat(sapin, 2, { materiel: "1.30", mainOeuvre: null });
+  assert.equal(p.venteHt, "49.37");
+  assert.equal(p.manque, null);
+  assert.equal(sp(p.source), "Acheté 37,98 € TTC chez Ferme des Coteaux le 12/10/2026, plus 30 %, votre marge sur le matériel.");
+  assert.equal(sp(p.achatRetenu ?? ""), "Ferme des Coteaux, 18,99 € TTC la pièce");
+  // Le même prix chez une entreprise qui récupère la TVA : rien ne change.
+  const soumis = prixDepuisAchat(enAchat({ ...sapin }, "assujettie"), 2, { materiel: "1.30", mainOeuvre: null });
+  assert.equal(soumis.venteHt, "46.80");
+  assert.equal(sp(soumis.source), "Acheté 36,00 € chez Ferme des Coteaux le 12/10/2026, plus 30 %, votre marge sur le matériel.");
+  assert.equal(sp(soumis.achatRetenu ?? ""), "Ferme des Coteaux, 18,00 € HT la pièce");
+});
+
+test("en franchise, un prix sans TVA connue laisse la ligne à chiffrer et dit pourquoi (« La À »)", () => {
+  const photinia = enAchat({ ...ciment, id: "p", nom: "Photinia Red Robin", unite: "pièce", prixHt: "24.00", tauxTva: null, societeNom: "Pépinière du Val" }, "franchise");
+  const p = prixDepuisAchat(photinia, 1, { materiel: "1.30", mainOeuvre: null });
+  assert.equal(p.venteHt, null);
+  assert.equal(p.manque, "tva");
+  assert.equal(p.achatRetenu, null);
+  assert.equal(sp(p.source), "Acheté 24,00 € HT chez Pépinière du Val le 12/10/2026. Donnez la TVA de ce prix, dans Ce que je paie.");
+  const ligne = prixDUneLigneDictee("un photinia", 1, { tarifs: [], achats: [photinia], marges: { materiel: "1.30", mainOeuvre: null } });
+  assert.equal(ligne.origine, "a_chiffrer");
+  assert.equal(ligne.montant, null);
+  assert.equal(ligne.achatRetenu, undefined);
+  assert.match(ligne.detail, /Donnez la TVA de ce prix/);
+  // Sans marge non plus : la marge se demande d'abord, comme avant.
+  assert.equal(prixDepuisAchat(photinia, 1, { materiel: null, mainOeuvre: null }).manque, "marge");
+});
+
+test("en franchise, le moins cher se compte TTC ; un prix sans TVA connue passe après", () => {
+  // 9,80 € à 5,5 % (10,34 TTC) coûte moins que 8,90 € à 20 % (10,68 TTC).
+  const val = enAchat({ ...ciment, id: "t1", nom: "Terreau horticole 50 L", prixHt: "9.80", tauxTva: "5.50", societeNom: "Pépinières du Val" }, "franchise");
+  const garnier = enAchat({ ...ciment, id: "t2", nom: "Terreau universel 40 L", prixHt: "8.90", tauxTva: "20.00", societeNom: "Matériaux Garnier" }, "franchise");
+  const inconnu = enAchat({ ...ciment, id: "t3", nom: "Terreau 40 L", prixHt: "5.00", tauxTva: null, societeNom: "Gedimat" }, "franchise");
+  assert.deepEqual(prixAchatsProposes("Sac de terreau", [inconnu, garnier, val]).map((c) => c.id), ["t1", "t2", "t3"]);
+  assert.equal(prixAchatCorrespondant("Sac de terreau", [inconnu, garnier, val])?.id, "t1");
+});
+
+// Le nom d'un fournisseur tapé sur la fiche, d'un nouveau venu d'une étiquette,
+// d'un document reçu ou d'un ticket corrigé : une seule règle (28 décembre 2026).
+test("le nom d'une société se range sur une ligne, 120 signes au plus, sans blanc au bout ; rien d'écrit, rien", () => {
+  assert.equal(nomDeLaSociete("  Pépinière\n  Morel  "), "Pépinière Morel");
+  const coupe = nomDeLaSociete(`${"a".repeat(119)} b`);
+  assert.equal(coupe, "a".repeat(119), "la coupe a laissé une espace au bout du nom");
+  assert.equal(nomDeLaSociete("x".repeat(200))?.length, 120);
+  assert.equal(nomDeLaSociete("   "), null);
+  assert.equal(nomDeLaSociete(undefined), null);
 });
 
 console.log(`\n${passed} test(s) réussi(s), ${failed} échoué(s).`);
