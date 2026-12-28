@@ -12,9 +12,11 @@ import {
   detailDeLEtiquette,
   lireReponseEtiquette,
   nomDeLEtiquette,
+  seLitCommeUneEtiquette,
   sourceDeLEtiquette,
   tailleEnMots,
 } from "../src/lib/etiquette-lue";
+import type { DevisLu } from "../src/lib/devis-fournisseur-lu";
 import { champDuModele } from "../src/lib/json-du-modele";
 
 let echecs = 0;
@@ -107,6 +109,22 @@ cas("le détail sous son nom : mesures, puis référence ; rien quand l'étiquet
 cas("la source dit le jour du scan et sa référence", () => {
   assert.equal(sourceDeLEtiquette("3760187452319", "2026-12-27"), "Étiquette scannée le 27/12/2026, réf. 3760187452319");
   assert.equal(sourceDeLEtiquette(null, "2026-12-27"), "Étiquette scannée le 27/12/2026");
+});
+
+// Sa photo du 28 décembre 2026 : « A - PHOTINIA fraseri Red robin C 10 L 100/125 ».
+cas("son étiquette du photinia se dit « Pot de 10 L, 100 à 125 cm »", () => {
+  assert.equal(contenantEnMots("C 10 L"), "Pot de 10 L");
+  assert.equal(tailleEnMots("100/125"), "100 à 125 cm");
+});
+
+cas("un document déposé se lit comme une étiquette : une photo reconnue, chez un fournisseur, et rien d'autre", () => {
+  const lu = (estUneEtiquette: boolean): DevisLu => ({ emetteur: null, lignes: [], ecartees: 1, totalHt: null, totalTtc: null, estUneEtiquette });
+  assert.equal(seLitCommeUneEtiquette({ ok: true, devis: lu(true) }, "photo", "fournisseur"), true);
+  assert.equal(seLitCommeUneEtiquette({ ok: true, devis: lu(false) }, "photo", "fournisseur"), false, "un devis passe pour une étiquette");
+  assert.equal(seLitCommeUneEtiquette({ ok: true, devis: lu(true) }, "pdf", "fournisseur"), false, "le lecteur d'étiquette ne lit qu'une photo");
+  assert.equal(seLitCommeUneEtiquette({ ok: true, devis: lu(true) }, "tableur", "fournisseur"), false);
+  assert.equal(seLitCommeUneEtiquette({ ok: true, devis: lu(true) }, "photo", "partenaire"), false, "un partenaire ne vend pas de plantes");
+  assert.equal(seLitCommeUneEtiquette({ ok: false, raison: "Cause IA est en pause." }, "photo", "fournisseur"), false, "une lecture manquée garde le document");
 });
 
 console.log(`\n${echecs === 0 ? "✅" : "❌"} L'étiquette d'une plante — ${echecs} échec(s).`);

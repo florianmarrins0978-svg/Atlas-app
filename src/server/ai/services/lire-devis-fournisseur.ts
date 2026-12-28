@@ -10,6 +10,10 @@ import type { RubriqueAchat } from "@/lib/prix-achat";
  * qui l'a émis : son nom, son mail et son téléphone, pour créer sa fiche ou le
  * reconnaître. Même patron que `lire-document-vehicule.ts`.
  *
+ * Elle dit aussi quand la photo est l'étiquette d'une plante (sa capture du
+ * 28 décembre 2026) : sur la fiche d'un fournisseur, le dépôt la passe alors au
+ * lecteur d'étiquette, qui seul en lit le pot et la taille (`lire-etiquette.ts`).
+ *
  * Sans lecture, elle dit pourquoi : un compte sans crédit, un fournisseur trop
  * lent ou une réponse coupée ne se réparent pas en reprenant la photo. Sur la
  * fiche d'un fournisseur, le devis reste gardé et les prix se tapent à la main.
@@ -20,8 +24,9 @@ import type { RubriqueAchat } from "@/lib/prix-achat";
 
 const SYSTEME = `Tu lis un devis ou une facture qu'un fournisseur ou un sous-traitant a envoyé à un artisan paysagiste.
 Tu réponds UNIQUEMENT par un objet JSON, sans phrase avant ni après, sans balises de code :
-{"fournisseur": {"nom": string|null, "email": string|null, "telephone": string|null}, "lignes": [{"designation": string, "reference": string|null, "quantite": string|null, "unite": string|null, "prix_unitaire_ht": string, "remise_pourcent": string|null}], "total_ht": string|null, "total_ttc": string|null}
+{"etiquette": boolean, "fournisseur": {"nom": string|null, "email": string|null, "telephone": string|null}, "lignes": [{"designation": string, "reference": string|null, "quantite": string|null, "unite": string|null, "prix_unitaire_ht": string, "remise_pourcent": string|null}], "total_ht": string|null, "total_ttc": string|null}
 Règles :
+- etiquette : true quand la photo montre l'étiquette d'une plante ou d'un article (celle qui pend à la plante, se colle sur le pot ou sur le produit : un nom, un contenant, une taille, un code-barres, un prix public), et non un devis, une facture ou un tarif ; sinon false. Tu remplis le reste de la même façon.
 - fournisseur : la société qui a ÉMIS le document (son en-tête, son logo, son cachet, son pied de page), jamais le client à qui il est adressé. Son nom, son adresse mail et son numéro de téléphone recopiés tels qu'ils sont imprimés ; null pour ce qui n'y est pas.
 - Une entrée par ligne d'article ou de prestation du document, dans l'ordre.
 - designation : le libellé tel qu'il est écrit, sans la référence.

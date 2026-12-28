@@ -851,7 +851,9 @@ function Fiche({
   const [choisis, setChoisis] = useState<string[] | null>(null);
   const [hausseOuverte, setHausseOuverte] = useState(false);
   const [importOuvert, setImportOuvert] = useState(false);
-  const [etiquette, setEtiquette] = useState<EtiquetteLue | null>(null);
+  // L'étiquette lue, et la porte par où elle est venue : « étiquette suivante »
+  // rouvre la même, l'appareil après un scan, ses photos après la photothèque.
+  const [etiquette, setEtiquette] = useState<{ lue: EtiquetteLue; porte: React.RefObject<HTMLInputElement | null> } | null>(null);
   const [lectureEtiquette, demarrerLectureEtiquette] = useTransition();
   const appareilEtiquette = useRef<HTMLInputElement>(null);
   const photos = useRef<HTMLInputElement>(null);
@@ -900,7 +902,7 @@ function Fiche({
     });
   };
 
-  const deposer = (f: File | undefined) => {
+  const deposer = (f: File | undefined, porte: React.RefObject<HTMLInputElement | null>) => {
     if (!f) return;
     const donnees = new FormData();
     donnees.set("fichier", f);
@@ -915,6 +917,12 @@ function Fiche({
         return;
       }
       setRefus(null);
+      // Une étiquette reconnue n'a rien gardé : elle se lit comme scannée (sa
+      // capture du 28 décembre 2026), et le nom tapé attend le prochain devis.
+      if ("etiquette" in r) {
+        setEtiquette({ lue: r.etiquette, porte });
+        return;
+      }
       setNomDevis("");
       const propose = prixAProposer(r.lecture);
       if (propose.propose) setLu({ devisId: r.devisId, ...propose.devis, gardees: propose.devis.lignes.map(() => true) });
@@ -932,7 +940,7 @@ function Fiche({
       onChange={(e) => {
         const f = e.target.files?.[0];
         e.target.value = "";
-        deposer(f);
+        deposer(f, ref);
       }}
     />
   );
@@ -992,16 +1000,16 @@ function Fiche({
         return;
       }
       setRefus(null);
-      setEtiquette(r.etiquette);
+      setEtiquette({ lue: r.etiquette, porte: appareilEtiquette });
     });
   };
 
   // L'étiquette lue entre au prix qu'il a tapé (son choix A). « Suivante »
-  // rouvre l'appareil dans le même toucher, sans quoi le téléphone refuse de
-  // l'ouvrir ; l'ajout part pendant qu'il vise.
-  const ajouterLEtiquette = (lue: EtiquetteLue, prixTape: string, suivante: boolean) => {
+  // rouvre sa porte (l'appareil, ou ses photos) dans le même toucher, sans quoi
+  // le téléphone refuse de l'ouvrir ; l'ajout part pendant qu'il vise.
+  const ajouterLEtiquette = ({ lue, porte }: NonNullable<typeof etiquette>, prixTape: string, suivante: boolean) => {
     setEtiquette(null);
-    if (suivante) appareilEtiquette.current?.click();
+    if (suivante) porte.current?.click();
     demarrer(async () => {
       await viderLesTiroirs();
       apres(await ajouterLEtiquetteAction(societe.id, { nom: nomDeLEtiquette(lue), reference: lue.reference }, prixTape));
@@ -1706,16 +1714,16 @@ function Fiche({
     />
     {etiquette && (
       <FeuilleDuTaux
-        key={nomDeLEtiquette(etiquette)}
+        key={nomDeLEtiquette(etiquette.lue)}
         ouverte
-        titre={etiquette.designation}
-        sousTitre={detailDeLEtiquette(etiquette)}
+        titre={etiquette.lue.designation}
+        sousTitre={detailDeLEtiquette(etiquette.lue)}
         signe="€"
         nomDeLaCase={`Votre prix hors taxes, par ${UNITE_D_UNE_ETIQUETTE}`}
         valeurInitiale=""
         raccourcis={[]}
         lire={lireUnPrix}
-        precision={etiquette.prixPublicTtc ? `Sur l’étiquette : ${enEuros(etiquette.prixPublicTtc)} TTC, prix public.` : undefined}
+        precision={etiquette.lue.prixPublicTtc ? `Sur l’étiquette : ${enEuros(etiquette.lue.prixPublicTtc)} TTC, prix public.` : undefined}
         bouton={() => "Ajouter, étiquette suivante"}
         autre={{ bouton: "Ajouter et terminer", repere: "etiquette-terminer", onValider: (p) => ajouterLEtiquette(etiquette, p, false) }}
         repere="feuille-etiquette"

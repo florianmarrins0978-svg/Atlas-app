@@ -2,6 +2,7 @@ import { champDuModele, lireObjetJson } from "./json-du-modele";
 import { montantLu } from "./import-tarifs";
 import { jourNumerique } from "./jour";
 import { nomDuPrix, referenceDuPrix, type RubriqueAchat } from "./prix-achat";
+import type { LectureDuDevis } from "./devis-fournisseur-lu";
 
 /**
  * L'ÉTIQUETTE D'UNE PLANTE, LUE EN PÉPINIÈRE — sa demande du 26 décembre 2026 :
@@ -61,6 +62,24 @@ export function lireReponseEtiquette(texte: string): EtiquetteLue | null {
 export function seScanneUneEtiquette(rubrique: RubriqueAchat): boolean {
   return rubrique === "fournisseur";
 }
+
+/**
+ * **Un document déposé qui est en fait une étiquette** (sa capture du
+ * 28 décembre 2026 : la photo du photinia, prise dans sa photothèque, lue
+ * comme un devis et gardée). La lecture du devis l'a reconnue, sur une photo,
+ * chez un fournisseur : elle se lit comme scannée, et rien ne se garde. Un PDF
+ * reste un document : le lecteur d'étiquette lit une photo. Les deux dépôts la
+ * lisent ici, celui de la fiche et celui de la liste.
+ */
+export function seLitCommeUneEtiquette(lecture: LectureDuDevis, nature: "photo" | "pdf" | "tableur", rubrique: RubriqueAchat): boolean {
+  return lecture.ok && lecture.devis.estUneEtiquette && nature === "photo" && seScanneUneEtiquette(rubrique);
+}
+
+/**
+ * Déposée depuis la liste, une étiquette n'a pas encore son fournisseur :
+ * elle se lit sur sa fiche, où « Importer un fichier » la reçoit.
+ */
+export const ETIQUETTE_HORS_DE_SA_FICHE = "C’est une étiquette : elle se lit sur la fiche de son fournisseur.";
 
 /** Une plante se compte à la pièce : l'unité du prix d'une étiquette, à l'écran comme en base. */
 export const UNITE_D_UNE_ETIQUETTE = "pièce";

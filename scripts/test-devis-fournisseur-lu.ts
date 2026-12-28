@@ -48,6 +48,7 @@ test("les lignes lues, leur unité, et la remise de la ligne déduite", () => {
     ecartees: 0,
     totalHt: null,
     totalTtc: null,
+    estUneEtiquette: false,
   });
 });
 
@@ -56,7 +57,7 @@ test("une ligne sans prix ou sans désignation est écartée, jamais complétée
     '{"lignes":[{"designation":"Coude","prix_unitaire_ht":null},{"designation":null,"prix_unitaire_ht":"3"},{"designation":"Té","prix_unitaire_ht":"abc"}]}',
     "fournisseur"
   );
-  assert.deepEqual(lu, { emetteur: null, lignes: [], ecartees: 3, totalHt: null, totalTtc: null });
+  assert.deepEqual(lu, { emetteur: null, lignes: [], ecartees: 3, totalHt: null, totalTtc: null, estUneEtiquette: false });
 });
 
 test("un devis lu « ml » garde ml, « m » garde m (sa demande du 20 novembre 2026)", () => {
@@ -277,7 +278,7 @@ test("un devis en photo et le même en Excel donnent les mêmes prix", () => {
 });
 
 test("un devis de plusieurs pages se réunit : l'en-tête de la première, les totaux de la dernière", () => {
-  const page = (o: Partial<DevisLu>): DevisLu => ({ emetteur: null, lignes: [], ecartees: 0, totalHt: null, totalTtc: null, ...o });
+  const page = (o: Partial<DevisLu>): DevisLu => ({ emetteur: null, lignes: [], ecartees: 0, totalHt: null, totalTtc: null, estUneEtiquette: false, ...o });
   const ligne = (designation: string) => ({ designation, reference: null, quantite: null, unite: "pièce", prixHt: "1.00" });
   const garnier = { nom: "Garnier", email: null, telephone: null };
   const r = reunirLesPages([
@@ -285,7 +286,28 @@ test("un devis de plusieurs pages se réunit : l'en-tête de la première, les t
     page({ emetteur: { nom: "Garnier SAS", email: null, telephone: null }, lignes: [ligne("b")], ecartees: 2, totalHt: "300.00", totalTtc: "360.00" }),
     page({ ecartees: 1 }), // les conditions générales
   ]);
-  assert.deepEqual(r, { emetteur: garnier, lignes: [ligne("a"), ligne("b")], ecartees: 3, totalHt: "300.00", totalTtc: "360.00" });
+  assert.deepEqual(r, { emetteur: garnier, lignes: [ligne("a"), ligne("b")], ecartees: 3, totalHt: "300.00", totalTtc: "360.00", estUneEtiquette: false });
+});
+
+// Sa capture du 28 décembre 2026 : l'étiquette du photinia, importée depuis
+// sa photothèque, lue comme un devis et gardée sous « Devis » avec « 1 ligne
+// laissée de côté ». La lecture dit désormais qu'elle a vu une étiquette ; le
+// dépôt la passe au lecteur d'étiquette (`test-gestes-des-prix-db.ts`).
+test("une étiquette se dit étiquette, et seul un vrai « oui » du modèle le dit", () => {
+  const photinia = { designation: "Photinia x fraseri 'Red Robin' C10L 080/100", reference: "3760187452319", prix_unitaire_ht: null };
+  const lue = (o: Record<string, unknown>) => lireReponseDevisFournisseur(JSON.stringify({ lignes: [photinia], ...o }), "fournisseur");
+  assert.equal(lue({ etiquette: true })?.estUneEtiquette, true, "l'étiquette n'est pas reconnue");
+  // Une ligne de l'étiquette reste comptée comme avant : le plan d'arrosage,
+  // qui lit par la même règle, dit toujours ce qu'il a laissé.
+  assert.equal(lue({ etiquette: true })?.ecartees, 1);
+  for (const autre of [{}, { etiquette: false }, { etiquette: "true" }, { etiquette: 1 }, { etiquette: null }]) {
+    assert.equal(lue(autre)?.estUneEtiquette, false, `${JSON.stringify(autre)} fait d'un devis une étiquette`);
+  }
+  const page = (estUneEtiquette: boolean): DevisLu => ({ emetteur: null, lignes: [], ecartees: 1, totalHt: null, totalTtc: null, estUneEtiquette });
+  assert.equal(reunirLesPages([page(true)]).estUneEtiquette, true);
+  assert.equal(reunirLesPages([page(true), page(false)]).estUneEtiquette, false, "un devis dont une page ressemble à une étiquette ne se garderait pas");
+  assert.equal(reunirLesPages([]).estUneEtiquette, false, "aucune page lue passe pour une étiquette");
+  assert.equal(lignesDuTableau(lireTableau([["Désignation", "Prix"], ["Photinia", "24"]]), "fournisseur").estUneEtiquette, false);
 });
 
 // Sa capture du 26 décembre 2026 : l'étiquette d'un photinia, « PV Public

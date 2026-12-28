@@ -10,6 +10,8 @@ import {
   ajouterPrixAction,
   augmenterLesPrixAction,
   changerPrixAction,
+  deposerDevisRecuAction,
+  lireUnDevisSansSocieteAction,
   lireUneEtiquetteAction,
   retirerDevisRecuAction,
   retirerPrixAction,
@@ -352,6 +354,106 @@ async function main() {
     assert.deepEqual(await lireUneEtiquetteAction(await photo()), refus);
     _reinitialiserFabriqueLLM(null);
     assert.deepEqual(await lireUneEtiquetteAction(new FormData()), { ok: false, raison: "Aucune photo reçue." });
+  });
+
+  // ── Une étiquette importée comme un fichier ─────────────────────────────
+  // Sa capture du 28 décembre 2026 : la photo du photinia, prise depuis sa
+  // photothèque par « Importer un fichier », lue comme un devis, gardée sous
+  // « Devis » avec « 1 ligne laissée de côté ». Reconnue par la lecture du
+  // devis, elle passe au lecteur d'étiquette et rien ne se garde, comme par
+  // « Scanner une étiquette ».
+  const consignes: string[] = [];
+  /** Un lecteur qui rend ses réponses dans l'ordre des lectures : celle du devis, puis celle de l'étiquette. */
+  const lecteurEnSuite = (...reponses: string[]): FournisseurLLM => ({
+    nom: "suite",
+    async genererTexte() {
+      return { succes: true, texte: "" };
+    },
+    async lireImages(systeme) {
+      consignes.push(systeme);
+      // Une lecture de trop ne rend rien : le compte des consignes la dit.
+      return { succes: true, texte: reponses.shift() ?? "" };
+    },
+  });
+  const LU_COMME_UN_DEVIS = (etiquette: boolean) =>
+    JSON.stringify({ etiquette, lignes: [{ designation: "Photinia x fraseri 'Red Robin' C10L 080/100", reference: "3760187452319", prix_unitaire_ht: null }] });
+  const LU_COMME_UNE_ETIQUETTE =
+    '{"designation":"Photinia x fraseri \'Red Robin\'","contenant":"C10L","taille":"080/100","reference":"3760187452319","prix_public_ttc":"29,90"}';
+  const importer = async (societeId: string, genre: "devis" | "facture" = "devis") => {
+    const d = await photo();
+    d.set("societeId", societeId);
+    d.set("genre", genre);
+    d.set("nom", "");
+    return deposerDevisRecuAction(d);
+  };
+  const documentsDe = async (societeId: string) =>
+    (await sousLEntreprise<{ n: number }>(A, `SELECT count(*)::int AS n FROM devis_recus WHERE societe_id = $1`, [societeId]))[0].n;
+
+  await test("une étiquette importée en photo chez un fournisseur se lit comme scannée ; ni devis ni prix ne se gardent", async () => {
+    const s = await creerSociete(A, "fournisseur", "Pépinière de la Photothèque");
+    for (const genre of ["devis", "facture"] as const) {
+      consignes.length = 0;
+      _reinitialiserFabriqueLLM(lecteurEnSuite(LU_COMME_UN_DEVIS(true), LU_COMME_UNE_ETIQUETTE));
+      const r = await importer(s.id, genre);
+      assert.deepEqual(r, {
+        ok: true,
+        etiquette: { designation: "Photinia x fraseri 'Red Robin'", contenant: "C10L", taille: "080/100", reference: "3760187452319", prixPublicTtc: "29.90" },
+      }, `déposée sous « ${genre} »`);
+      assert.equal(consignes.length, 2, "la photo n'a pas été relue comme une étiquette");
+      // Les deux consignes parlent d'étiquette : chacune se reconnaît à sa première phrase.
+      assert.match(consignes[0], /^Tu lis un devis/, "la première lecture n'est pas celle du devis");
+      assert.match(consignes[1], /^Tu lis l'étiquette/, "la seconde lecture n'est pas celle de l'étiquette");
+    }
+    assert.equal(await documentsDe(s.id), 0, "l'étiquette a été gardée comme un document");
+    assert.deepEqual(await prixEnBase(A, s.id), [], "une étiquette lue a écrit un prix avant qu'il le tape");
+    // Puis son prix tapé, par le geste de la feuille : le même que le scan.
+    assert.deepEqual(await ajouterLEtiquetteAction(s.id, photinia, "24"), { ok: true });
+    assert.deepEqual(await enVigueur(A, s.id), [`${photinia.nom}|24.00|`]);
+  });
+
+  await test("une étiquette importée que le lecteur d'étiquette ne lit pas se refuse en le disant, sans rien garder", async () => {
+    const s = await creerSociete(A, "fournisseur", "Pépinière du Flou");
+    _reinitialiserFabriqueLLM(lecteurEnSuite(LU_COMME_UN_DEVIS(true), '{"designation":null}'));
+    assert.deepEqual(await importer(s.id), { ok: false, raison: "Cause n’a pas lu de nom sur cette étiquette. Reprenez-la de plus près, bien droite." });
+    assert.equal(await documentsDe(s.id), 0, "une étiquette illisible a été gardée comme un document");
+  });
+
+  await test("un devis en photo se garde toujours ; chez un partenaire, même une étiquette reste un document", async () => {
+    const s = await creerSociete(A, "fournisseur", "Pépinière des Devis");
+    consignes.length = 0;
+    _reinitialiserFabriqueLLM(lecteurEnSuite(LU_COMME_UN_DEVIS(false)));
+    const r = await importer(s.id);
+    assert.ok(r.ok && "lecture" in r, `un devis n'a pas été gardé : ${JSON.stringify(r)}`);
+    assert.equal(consignes.length, 1, "un devis a été relu comme une étiquette");
+    assert.equal(await documentsDe(s.id), 1);
+    // Un partenaire ne vend pas de plantes (`seScanneUneEtiquette`) : rien ne change pour lui.
+    const p = await creerSociete(A, "partenaire", "Élagage des Devis");
+    consignes.length = 0;
+    _reinitialiserFabriqueLLM(lecteurEnSuite(LU_COMME_UN_DEVIS(true)));
+    const chezLui = await importer(p.id);
+    assert.ok(chezLui.ok && "lecture" in chezLui, `le document du partenaire n'a pas été gardé : ${JSON.stringify(chezLui)}`);
+    assert.equal(consignes.length, 1);
+    assert.equal(await documentsDe(p.id), 1);
+    _reinitialiserFabriqueLLM(null);
+  });
+
+  await test("déposée depuis la liste, sans fournisseur, une étiquette se refuse en disant où elle se lit ; un devis se lit", async () => {
+    const depuisLaListe = async (rubrique: "fournisseur" | "partenaire") => {
+      const d = await photo();
+      d.set("rubrique", rubrique);
+      return lireUnDevisSansSocieteAction(d);
+    };
+    const avant = await sousLEntreprise<{ n: number }>(A, `SELECT (SELECT count(*) FROM devis_recus) + (SELECT count(*) FROM societes_achat) AS n`);
+    _reinitialiserFabriqueLLM(lecteurEnSuite(LU_COMME_UN_DEVIS(true)));
+    assert.deepEqual(await depuisLaListe("fournisseur"), { ok: false, raison: "C’est une étiquette : elle se lit sur la fiche de son fournisseur." });
+    _reinitialiserFabriqueLLM(lecteurEnSuite(LU_COMME_UN_DEVIS(false)));
+    const devis = await depuisLaListe("fournisseur");
+    assert.ok(devis.ok && devis.lecture.ok && !devis.lecture.devis.estUneEtiquette, `un devis lu depuis la liste est refusé : ${JSON.stringify(devis)}`);
+    _reinitialiserFabriqueLLM(lecteurEnSuite(LU_COMME_UN_DEVIS(true)));
+    assert.ok((await depuisLaListe("partenaire")).ok, "chez les partenaires, rien ne change");
+    _reinitialiserFabriqueLLM(null);
+    const apres = await sousLEntreprise<{ n: number }>(A, `SELECT (SELECT count(*) FROM devis_recus) + (SELECT count(*) FROM societes_achat) AS n`);
+    assert.equal(apres[0].n, avant[0].n, "lire depuis la liste a rangé quelque chose");
   });
 
   // ── Le devis passe toujours par la même règle ───────────────────────────

@@ -259,7 +259,7 @@ export const FICHES_ENTREPRISE: FicheModeEmploi[] = [
       "Une hausse ne touche que les prix montrés : une recherche posée la limite. Un retrait et une hausse ont leur « Annuler » quelques secondes. " +
       "Un prix que vous changez ou augmentez devient le vôtre : retirer plus tard le devis d'où il venait ne l'emporte pas. " +
       "Un devis gardé par erreur se retire, « Retirer » : ses prix partent avec lui, ceux qu'il remplaçait reviennent, et « Annuler » le rend. Une facture ne se retire pas. " +
-      "Une étiquette scannée ne garde ni photo ni document.",
+      "Une étiquette, scannée ou importée en photo, ne garde ni photo ni document.",
     source: FOURNISSEURS,
     preuves: [
       'libelle: "Prix"',

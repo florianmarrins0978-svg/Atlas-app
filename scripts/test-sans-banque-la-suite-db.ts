@@ -381,6 +381,7 @@ async function main() {
     fd.set("fichier", new File([pdf], `${nom}.pdf`, { type: "application/pdf" }));
     const r = await deposerDevisRecuAction(fd);
     assert.ok(r.ok, `la facture « ${nom} » n'est pas gardée : ${!r.ok ? r.raison : ""}`);
+    assert.ok("devisId" in r, `la facture « ${nom} » a été prise pour une étiquette`);
     return r.devisId;
   };
   const pepiniere = await creerSociete(ctxF, "fournisseur", "Pépinière des Coteaux");

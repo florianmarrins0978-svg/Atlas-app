@@ -183,7 +183,7 @@ Pas jouée : tu as dit « Pas de batterie ». Niveau 3 (`npm run niveau` : la mi
 
 - trouvé par la revue : 13
 - trouvé par la session en l'éprouvant : 6 (un prix changé pendant une hausse faisait échouer la hausse ; « Annuler le retrait » sur une hausse, un envoi d'idée et un tri ; la case vide d'une étiquette aurait levé une erreur ; l'effet du masque refusé par le lint, venu du lot d'avant ; et, à l'écran après la revue, la date redite sous un prix importé et sous son devis, venue de `main`, et l'« Annuler » de la hausse hors de l'écran)
-- trouvé par le patron après livraison : 0
+- trouvé par le patron après livraison : 1 (le 28 décembre 2026 : la photo de l'étiquette du photinia, prise dans sa photothèque par « Importer un fichier », se lisait comme un devis, se gardait sous « Devis » et disait « 1 ligne laissée de côté » ; « Scanner une étiquette » n'ouvre que l'appareil. Corrigé par `docs/lot-etiquette-importee.md`)
 
 ## Ce qui reste ouvert
 
