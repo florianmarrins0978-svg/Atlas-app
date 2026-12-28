@@ -210,6 +210,8 @@ async function figer(nom, { attendre, p = page } = {}) {
   console.log(`figé : ${nom}`);
   if (nom === jusqua) throw new Fin();
 }
+/** « Voir le dossier », une fois ses dates ouvertes (`ArretDuDossier`) : le lien vers son aperçu. */
+const VOIR_LE_DOSSIER = '[data-atlas="dossier-en-cours"] a[href*="/apercu"]';
 /** La tuile d'un moyen de paiement, par son moyen (`TuilesDuMoyen`), pas par son mot. */
 const TUILE = (moyen) => `[data-atlas="tuile-moyen"][data-moyen="${moyen}"]`;
 const aller = async (url, p = page) => { await p.goto(new URL(url, BASE).toString()); await p.waitForLoadState("networkidle"); };
@@ -710,9 +712,13 @@ async function histoire() {
   await suivre('[data-atlas="periode"]');
   await figer("44-releve-du-mois");
   await aller("/termines/comptable");
+  // « Arrêter mon dossier » ouvre ses dates, puis « Voir le dossier » ses trois fichiers
+  // (sa planche du 1er décembre 2026) : c'est là qu'il l'arrête et le range.
   await toucher('[data-atlas="arreter-mon-dossier"]');
+  await figer("46-arreter", { attendre: VOIR_LE_DOSSIER });
+  await suivre(VOIR_LE_DOSSIER);
   await page.locator('[data-atlas="arreter-et-ranger"]').scrollIntoViewIfNeeded();
-  await figer("46-arreter");
+  await figer("46b-apercu");
   await toucher('[data-atlas="arreter-et-ranger"]');
   await figer("47-dossier-range", { attendre: '[data-atlas="ouvrir-dossier"]' });
   await toucher('[data-atlas="ouvrir-dossier"]');
@@ -823,6 +829,12 @@ if (!sansPoser && !jusqua) {
   Object.assign(essai("27-travaux-en-plus"), { titre: "Modifier la facture", fait: "Un travail en plus, une ligne retirée, ce qu'il a déjà réglé. Touchez un bouton." });
   essai("27-travail-ajoute").fait = `Le dessouchage, ajouté sur place : le total passe à ${montants.totalAvecLeDessouchage}.`;
   Object.assign(essai("27-reglement-recu"), { feuille: "27-reglement-feuille", applique: TUILE("virement"), geste: "Touchez Virement.", fait: `300 € d'acompte par virement : il reste ${montants.resteApresLAcompte} à payer.` });
+  // Le dossier s'arrête depuis son aperçu : une étape de plus, entre ses dates et son rangement.
+  const arret = C.etapes.findIndex((e) => e.etat === "46-arreter");
+  Object.assign(C.etapes[arret], { cible: VOIR_LE_DOSSIER, geste: "Touchez Voir le dossier." });
+  if (C.etapes[arret + 1].etat !== "46b-apercu") {
+    C.etapes.splice(arret + 1, 0, { etat: "46b-apercu", titre: "Avant de le ranger", dit: "Le PDF, l'Excel et le FEC, tels qu'ils partiront.", cible: '[data-atlas="arreter-et-ranger"]', geste: "Touchez Arrêter et ranger." });
+  }
   // M. Lefèvre est un particulier : la fiche ne lui part pas, Cause la garde (l'écran le dit).
   Object.assign(C.etapes.find((e) => e.etat === "24g-fiche-signee"), { dit: "Par vous et par l'équipe. Un particulier n'a pas à la recevoir : Cause la garde deux ans.", voir: '[data-atlas="fiche-signee"]' });
   const manquants = [...new Set([
