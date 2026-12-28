@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Atlas — La facture d'acompte pour tous, sur la facture : ta A, codée</title>
+<title>Atlas — La facture d'acompte pour tous, sur la facture : ta A et ta 2, codées</title>
 <style>
   :root{
     --ground:#f5f3ee; --surface:#faf9f5; --raised:#ece9e1;
@@ -57,8 +57,8 @@
 </head>
 <body>
 <main>
-<h1 id="la-facture-dacompte-pour-tous-sur-la-facture--ta-a-codée">La facture d'acompte pour tous, sur la facture : ta A, codée</h1>
-<p>28 décembre 2026. Ta réponse devant la planche <code>appli/soignee/facture-d-acompte-pour-tous.html</code>, et les deux défauts qu'elle avait trouvés.</p>
+<h1 id="la-facture-dacompte-pour-tous-sur-la-facture--ta-a-et-ta-2-codées">La facture d'acompte pour tous, sur la facture : ta A et ta 2, codées</h1>
+<p>28 décembre 2026. Ta réponse devant la planche <code>appli/soignee/facture-d-acompte-pour-tous.html</code>, les deux défauts qu'elle avait trouvés, puis ta 2 devant <code>appli/soignee/facture-avant-le-dernier-jour.html</code>.</p>
 <h2 id="le-verdict">Le verdict</h2>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
@@ -109,10 +109,52 @@
 <td><code>src/server/repositories/factures.ts</code></td>
 </tr>
 <tr>
-<td>La facture née au jour 1 clôt le chantier</td>
-<td><strong>Ouvert, à toi</strong> : voir « Ce qui reste ouvert »</td>
-<td></td>
-<td><code>src/server/repositories/factures.ts</code> (<code>poserLaFactureBrouillon</code>)</td>
+<td>Ta 2 : la facture ouverte avant le dernier jour</td>
+<td><strong>Fait</strong> : ouverte au jour 1 pour la facture d'acompte (« Créer une facture » et son nom), elle ne termine plus le chantier ; il reste au planning jusqu'à son dernier jour et passe dans Terminés le lendemain. Ouverte le dernier jour, après, ou sur un chantier sans jour posé, elle le termine comme avant. « Le chantier est réalisé ? » puis « Créer la facture », le « Fin de chantier » de ma question, le termine quel que soit le jour</td>
+<td>la fin écrite à la naissance de la facture d'un chantier qui n'a pas fini ses jours</td>
+<td><code>src/lib/creneaux-chantier.ts</code> (<code>laFactureOuverteLeTermine</code>), <code>src/server/repositories/factures.ts</code> (<code>poserLaFactureBrouillon</code>, <code>terminerChantier</code>), <code>src/app/chantiers/[id]/facture/actions.ts</code> (<code>terminerChantierAction</code>, <code>realise</code>)</td>
+</tr>
+<tr>
+<td>L'envoi termine le chantier</td>
+<td><strong>Fait</strong> : fini plus tôt, tu envoies sa facture, il passe dans Terminés ce jour-là</td>
+<td>les trois copies de la ligne qui écrit la fin (la naissance, la question, l'envoi) : une seule fonction, <code>direLeChantierFini</code></td>
+<td><code>src/server/repositories/factures.ts:833</code> (<code>direLeChantierFini</code>), appelée par <code>emettreFacture</code></td>
+</tr>
+<tr>
+<td>La date des travaux</td>
+<td><strong>Fait</strong> : sa facture propose le dernier jour posé (« Travaux réalisés le jeudi 31 décembre ») ; envoyée avant, ou dite réalisée avant (« Le chantier est réalisé ? »), une date encore à venir prend ce jour-là</td>
+<td>le jour de la facture pour un chantier posé plus tard (« fini en avance ») ; quand le jour de l'envoi ne se lit pas, la ligne entière recopiée dans ce que l'envoi écrit (<code>{ ...avant }</code>), qui aurait pu y remettre l'ancien statut ; et la comparaison écrite à la main dans l'envoi, devenue la règle <code>lePlusTot</code></td>
+<td><code>src/lib/creneaux-chantier.ts</code> (<code>dateDesTravauxProposee</code>), <code>src/lib/echeance-facture.ts:108</code> (<code>datesDeLaFactureQuiPart</code>), <code>src/lib/jour.ts:102</code> (<code>lePlusTot</code>)</td>
+</tr>
+<tr>
+<td>Ses jours déplacés, sa facture ouverte</td>
+<td><strong>Trouvé par la revue, corrigé</strong> : la date des travaux du brouillon suit son nouveau dernier jour ; une date que tu as choisie reste la tienne</td>
+<td>rien : la règle s'ajoute au seul écrivain des jours posés, à côté de ses équipes qui le suivent déjà</td>
+<td><code>src/lib/creneaux-chantier.ts:100</code> (<code>dateDesTravauxQuiSuit</code>), <code>src/server/repositories/creneaux-poses.ts:112</code></td>
+</tr>
+<tr>
+<td>La fiche chantier, sa facture envoyée plus tard</td>
+<td><strong>Trouvé par la revue, corrigé</strong> : elle imprime son dernier jour, et non le jour de l'envoi qui l'a terminé</td>
+<td>le jour de la fin écrite pris tel quel</td>
+<td><code>src/server/repositories/fiche-chantier-pdf.ts:145</code></td>
+</tr>
+<tr>
+<td>La méthode des taux de <code>main</code></td>
+<td><strong>Fusionnée</strong> : sans devis, l'acompte suit ton réglage comme avec un devis ; « d'abord le plus haut », sa pièce dit « Acompte sur la part à 20 % des travaux : Terrasse … » ; Ma TVA collectée le nomme par son numéro, comme une facture, et, touché, dit « Un acompte paie toute la facture… » ; le relevé de Ma TVA dit « Acompte, facture n° F… »</td>
+<td>le calcul de l'acompte reçu en double (<code>partsAuJourRecu</code>, partagé par l'acompte reçu et la facture d'acompte) ; la phrase « Un règlement paie toute la facture » donnée à un acompte</td>
+<td><code>src/server/repositories/paiements-facture.ts:1092</code>, <code>src/lib/facture-d-acompte.ts</code> (<code>lignesDeLaFactureDAcompte</code>), <code>src/lib/methode-des-taux.ts</code> (<code>pourquoiCesTaux</code>, <code>qui</code>), <code>src/app/termines/tva/collectee/page.tsx:94</code>, <code>src/app/termines/tva/page.tsx:398</code></td>
+</tr>
+<tr>
+<td>Le rappel « Chantier fini, pas facturé »</td>
+<td><strong>Fait</strong> : il compte depuis la fin du dernier jour d'un chantier dont la facture attend ; il ne sonne plus pendant le chantier</td>
+<td>le compte depuis la naissance de la facture (ouverte lundi, il sonnait jeudi, chantier en cours)</td>
+<td><code>src/server/repositories/rappels.ts</code>, <code>src/lib/creneaux-chantier.ts</code> (<code>finiDepuis</code>)</td>
+</tr>
+<tr>
+<td>La dernière prestation, sur la fiche du client</td>
+<td><strong>Trouvé en codant, corrigé</strong> : son chantier le devient le lendemain de son dernier jour, sa facture partie ou non ; sans quoi il ne l'aurait été qu'à l'envoi</td>
+<td>le seul « déclaré fini » (<code>termineAt !== null</code>) comme règle</td>
+<td><code>src/server/repositories/fiche-client.ts</code> (la même fin, <code>finiDepuis</code>)</td>
 </tr>
 </tbody></table></div>
 <h2 id="comment-ça-marche-pour-toi">Comment ça marche, pour toi</h2>
@@ -122,15 +164,28 @@
 <li>La ligne « Acompte, facture F2026-… » se pose, le net à payer baisse de 700 €. Touche le numéro : la pièce s'ouvre, « Envoyer la facture d'acompte au client ».</li>
 </ol>
 <p>Faite, elle ne se reprend pas, et l'acompte ne se corrige plus (son nom et le numéro du chèque, si).</p>
+<p>Pendant ce temps, le chantier reste au planning jusqu'à son dernier jour ; le lendemain, il passe dans Terminés, sa facture t'y attend. Tu déplaces ses jours : la date des travaux de sa facture suit. Fini plus tôt : envoie sa facture, il passe dans Terminés ce jour-là.</p>
 <h2 id="la-demande">La demande</h2>
 <blockquote>La À</blockquote>
 <p>Ta demande d'avant la planche, à laquelle elle répondait :</p>
 <blockquote>Ok, donc tu vas prendre le relais. Dis-moi si c'est une bonne idée à partir de là. Donc une fois que tu as terminé, que je clique sur le client à facturer, il faudrait que du coup, quand j'arrive sur cette page-là, je puisse cliquer sur faire une facture d'acompte. […] Maintenant, j'ai une question. Si j'ai un chantier qui dure 4 jours, est-ce qu'à partir du premier jour, il passe dans terminé ou pas? Sinon, est-ce qu'en cliquant sur créer une facture, en rentrant le nom du coup de mon client dont le chantier n'est pas fini, il faudrait que je puisse retomber sur la facture et pouvoir sélectionner facture d'acompte.</blockquote>
+<p>Puis ma question, à laquelle ta 2 répond (<code>docs/lot-planche-facture-avant-le-dernier-jour.md</code> sur <code>main</code>) :</p>
+<blockquote>2. Ouvrir la facture avant le dernier jour ne termine plus le chantier : c'est l'envoi de la facture ou « Fin de chantier » qui le termine.</blockquote>
+<blockquote>Fait une planche pour le 2 mais je pense que c la bonne idée</blockquote>
+<p>Et devant la planche <code>appli/soignee/facture-avant-le-dernier-jour.html</code> :</p>
+<blockquote>Je confirme la 2</blockquote>
 <h2 id="fait-autrement-ou-refusé">Fait autrement, ou refusé</h2>
 <ul>
 <li><strong>Supprimer les lignes pas encore faites, comme tu le proposais</strong> : écarté dès la planche. La facture d'acompte ne touche pas les lignes de la facture ; elle porte un montant, et se déduit à la fin. Les lignes restent ce qui reste à faire.</li>
 <li><strong>La réécriture du script qui a figé la planche</strong> (<code>appli/scripts/facture-d-acompte-pour-tous/figer.mts</code>, son contournement <code>SANS_DEVIS</code>) : écartée. La planche est choisie et codée ; la refiger montrerait le code d'aujourd'hui. Son commentaire est daté (« avant la migration 0274 »).</li>
-<li><strong>« Acompte F2026-… » sur l'écran de la TVA collectée</strong> : gardé. Il nomme l'acompte et sa pièce, comme « Acompte D-2026-012 » le fait avec un devis ; seul le commentaire disait « son devis », il est corrigé.</li>
+<li><strong>Le nom de la pièce d'un acompte sans devis, sur Ma TVA</strong> : changé deux fois. Avant la fusion, « Acompte F2026-… », gardé par la première revue. La fusion de <code>main</code> a monté « Acompte » dans l'intertitre et nommé l'acompte d'un devis « Devis … » ; j'avais écrit « Facture d'acompte F… » à côté, qui sortait de sa colonne et passait sur le montant (vu sur la capture de la trouvaille 30). La page a sa règle, écrite par <code>main</code> : « Le numéro seul, comme sur la planche : « Facture » devant le coupait en deux lignes » (<code>collectee/page.tsx:86</code>) ; une facture d'acompte est une facture, son numéro seul la nomme. Sur le relevé de Ma TVA, « Facture d'acompte n° F…, reçu le … » accordait « reçu » à la facture : c'est « Acompte, facture n° … », comme « Acompte, devis n° … » à côté, et les mots de sa ligne sur la facture.</li>
+<li><strong>« Fin de chantier », de ma question</strong> : c'est « Le chantier est réalisé ? » puis « Créer la facture », sur la page de sa facture ; il le termine, quel que soit le jour (ta règle du 3 août : clôturer plus tôt que prévu). Mon premier code ne le faisait plus : les deux portes, celle-là et « Créer une facture » par son nom, appellent la même action, et la naissance de la facture ne savait pas laquelle parlait. <code>test-planning-vers-facture-e2e</code> l'a vu rouge (« clôturé AVANT sa date »). Chaque porte le dit désormais (<code>terminerChantierAction(chantierId, realise)</code>). Au planning, la question n'est offerte qu'à un chantier passé (<code>portesDuPlanning</code>) ; une fois sa facture ouverte par son nom, la page ne la pose plus (<code>FactureClient.tsx:661</code>, <code>if (!initialFacture)</code>) : fini plus tôt, l'envoi de sa facture le termine, comme la planche le disait (« un chantier fini plus tôt se termine donc par l'envoi »). La question déclarée sur une facture déjà née (<code>terminerChantier</code>, <code>realise</code>) ne sert qu'à une page restée ouverte pendant que sa facture naissait par son nom.</li>
+<li><strong>Une porte « Fin de chantier » une fois la facture ouverte par son nom</strong> (trouvaille 27) : pas ajoutée. La planche que tu as confirmée termine ce chantier par l'envoi ; un bouton de plus serait un écran neuf, à toi de le demander (« Ce qui reste ouvert »).</li>
+<li><strong>Écrire d'avance la fin prévue dans <code>termine_at</code></strong> : écarté. Ses jours se déplacent encore après la naissance de la facture ; une fin écrite d'avance mentirait. La fin se lit à chaque fois sur ses jours posés (<code>dernierJourDuChantier</code>), comme le rangement le fait déjà.</li>
+<li><strong>Une porte « La facture » sur sa feuille au planning, pendant ses jours</strong> : écartée dès la planche ; ton chemin reste « Créer une facture » et son nom.</li>
+<li><strong>Le statut affiché « terminé »</strong> (<code>getStatutAffiche</code>) : rien à suivre. Il ne s'affiche que dans la liste de l'accueil, qui ne garde que les chantiers ni au planning ni dans Terminés (<code>src/app/page.tsx:162</code>) ; un chantier posé n'y est jamais.</li>
+<li><strong>La fiche chantier</strong> (<code>fiche-chantier-pdf.ts</code>) : la seconde revue l'avait dite sans rien à suivre. C'était faux : l'envoi écrit désormais la fin, et une facture partie une semaine après le chantier la datait de l'envoi (trouvaille 26, corrigée, plus haut).</li>
+<li><strong>Le partage de la TVA à l'émission d'une facture sans devis qui porte une facture d'acompte figée « d'abord le plus haut »</strong> (ce que la troisième revue n'a pas lu jusqu'au bout) : rien à suivre. Le règlement que le partage reçoit ne porte que ses parts figées (<code>Paiement</code>, <code>src/lib/exigibilite-tva.ts:82-94</code>) ; seule la phrase lit le devis (<code>:455-458</code>). Avec ou sans devis, le même calcul.</li>
 <li><strong>Le numéro de migration</strong> : 0272 était pris par <code>main</code> (le verrou des entreprises) pendant le lot, et par une autre branche ; la mienne devient 0274.</li>
 </ul>
 <h2 id="les-inventaires">Les inventaires</h2>
@@ -142,7 +197,7 @@
 <tr>
 <td>fichiers du lot</td>
 <td><code>git diff --name-only origin/main...HEAD</code></td>
-<td>56</td>
+<td>69 (56 avant la fusion de <code>main</code> et la troisième revue)</td>
 </tr>
 <tr>
 <td>écrans atteints</td>
@@ -162,7 +217,7 @@
 <tr>
 <td>les lignes qui écrivent le devis d'une facture d'acompte, toutes converties</td>
 <td><code>git grep -n 'f\.devis\b|r\.devis\b|{ devis: f\.devis|numeroDevis: tva\.devis|tva\.devis|devisNumero' -- src</code></td>
-<td>18</td>
+<td>21, toutes relues après la fusion (comparées au commit d'avant, <code>29f70b3c0</code>) : elle ajoute la phrase (<code>exigibilite-tva.ts:455</code>), les deux tris des acomptes de la même pièce (<code>paiements-facture.ts:1082</code> et <code>:1218</code>) et <code>:457</code>, que la commande attrape par <code>devisParTaux</code> sans qu'elle lise le devis ; la ligne du relevé (<code>factures.ts</code>, <code>ligneDeLAcompte</code>) dit <code>sansDevis</code> à part, l'acompte reçu sa <code>piece</code></td>
 </tr>
 <tr>
 <td>appelants du rangement</td>
@@ -172,7 +227,7 @@
 <tr>
 <td>lecteurs du dernier jour</td>
 <td><code>git grep -n 'dernierJourDuChantier(' -- src | grep -v 'export function'</code></td>
-<td>2 (le rangement, la date des travaux)</td>
+<td>7 (le rangement, la date des travaux, la naissance de la facture, le rappel, la fiche du client ; et, de la troisième revue, l'écrivain des jours posés et la fiche chantier)</td>
 </tr>
 <tr>
 <td>où se monte la feuille des règlements</td>
@@ -187,7 +242,57 @@
 <tr>
 <td>où la pièce sans devis se dit</td>
 <td><code>git grep -n 'sansDevis' -- src</code></td>
-<td>34</td>
+<td>30 (34 avant la fusion : <code>AcompteAvantLaFacture</code> porte désormais sa <code>piece</code>)</td>
+</tr>
+<tr>
+<td><strong>ta 2</strong> : qui écrit la fin du chantier</td>
+<td><code>git grep -n 'termineAt: sql' -- src</code>, puis <code>git grep -n 'direLeChantierFini(' -- src | grep -v 'async function'</code></td>
+<td>1 écrivain (<code>direLeChantierFini</code>, <code>factures.ts:833</code>), 3 appels : la naissance, sous condition (<code>:822</code>) ; la question restée ouverte (<code>:536</code>) ; l'envoi (<code>:2873</code>)</td>
+</tr>
+<tr>
+<td>ta 2 : qui lit la fin du chantier, chacun relu</td>
+<td><code>git grep -l 'termineAt\b|termine_at' -- src ':!src/server/db/schema*'</code></td>
+<td>9 fichiers</td>
+</tr>
+<tr>
+<td>ta 2 : qui fait naître une facture</td>
+<td><code>git grep -n "poserLaFactureBrouillon(" -- src | grep -v "async function"</code></td>
+<td>3 (<code>terminerChantier</code>, <code>poserLaFactureDuPassage</code>, <code>creerFactureSansDevis</code>)</td>
+</tr>
+<tr>
+<td>ta 2 : qui lit la fin prévue (<code>finiDepuis</code>, <code>A_SA_FACTURE</code>)</td>
+<td><code>git grep -n "finiDepuis(|A_SA_FACTURE" -- src | grep -v "export"</code></td>
+<td>7 lignes, dans 2 lecteurs (le rappel, la fiche du client)</td>
+</tr>
+<tr>
+<td><strong>la troisième revue</strong> : suites rejouées, celles qui importent un module touché par ses corrections ou par la fusion, et celles qui posent des jours (l'écrivain des créneaux et ses six appelants)</td>
+<td><code>for m in creneaux-poses fiche-chantier-pdf 'repositories/factures"' lib/methode-des-taux lib/exigibilite-tva lib/echeance-facture lib/creneaux-chantier; do grep -lE "from \"[./]*(src/)?(server/)?$m" scripts/*.ts; done</code>, et <code>grep -lE "planifierChantier|deplacerChantier|poserDesMoities|deplacerCeQueLeJour|enregistrerReponse|validerDatesDuMois|devisParti" scripts/*.ts</code> ; réunies, sans les deux scripts de capture</td>
+<td>104 base ; 25 navigateur, jouées avec les 31 d'avant la fusion et celles de Ma TVA collectée (<code>git grep -l "tva/collectee" -- 'scripts/*-e2e.ts'</code>) : 38</td>
+</tr>
+<tr>
+<td>la troisième revue : appelants de l'écrivain des jours posés, que la date du brouillon suit désormais</td>
+<td><code>git grep -n "ecrireLesCreneaux(" -- src | grep -v "export async function"</code></td>
+<td>6 (<code>chantiers.ts</code> : 4 ; le client qui accepte une date, <code>envois-devis.ts:1440</code> ; les dates du mois, <code>dates-du-mois.ts:340</code> : ces deux transactions publiques posent <code>app.entreprise_id</code>, que lit la politique de <code>factures</code>, <code>drizzle/0018_factures.sql:152</code>)</td>
+</tr>
+<tr>
+<td>la troisième revue : qui lit « le plus tôt »</td>
+<td><code>git grep -n "lePlusTot(" -- src | grep -v "export function"</code></td>
+<td>4 (la date proposée dite réalisée, la date à l'envoi, la question restée ouverte, la fiche chantier)</td>
+</tr>
+<tr>
+<td>la troisième revue : qui dit pourquoi ces taux</td>
+<td><code>git grep -n "pourquoiCesTaux(" -- src | grep -v "export function"</code></td>
+<td>3, chacun dit qui paie (<code>exigibilite-tva.ts:357</code>, un règlement ; <code>:457</code> et <code>:458</code>, un acompte)</td>
+</tr>
+<tr>
+<td>ta 2 : appelants de la fiche du client</td>
+<td><code>git grep -n "chargerFicheClient(" -- src | grep -v "export async function"</code></td>
+<td>3 (sa page, son dossier, l'outil de l'assistant)</td>
+</tr>
+<tr>
+<td>ta 2 : suites qui touchent ce qu'elle change</td>
+<td><code>git grep -lE "terminerChantier|emettreFacture|creerFactureSansDevis|rappelsEnCours|dateDesTravauxProposee|datesDeLaFactureQuiPart|finiDepuis|laFactureOuverteLeTermine|chargerFicheClient|creneauxParChantier|A_SA_FACTURE|devisParti" -- 'scripts/test-*.ts'</code>, plus les quatre règles pures du rangement et des dates</td>
+<td>71 base, 20 navigateur (19 avant la fusion : <code>test-methode-des-taux-e2e</code> est venue de <code>main</code>). Les 31 jouées avant la fusion : ces 19, et 12 des écrans de Terminés, du planning, de la fiche du client, du dossier du comptable et de « Créer une facture », choisies à la main (<code>test-acces-comptable</code>, <code>test-annulations-chez-la-comptable</code>, <code>test-contrat-quitte</code>, <code>test-corriger-chez-la-comptable</code>, <code>test-deplacer-sur-le-calendrier</code>, <code>test-enregistrer-piece</code>, <code>test-fiche-securite</code>, <code>test-onglets-termines</code>, <code>test-planning-memoire</code>, <code>test-planning-vers-facture</code>, <code>test-travaux-a-faire</code>, <code>test-travaux-a-la-main</code>)</td>
 </tr>
 </tbody></table></div>
 <h2 id="ce-que-chaque-modification-peut-casser-ailleurs">Ce que chaque modification peut casser ailleurs</h2>
@@ -199,8 +304,8 @@
 </tr></thead><tbody>
 <tr>
 <td>la pièce sans devis (<code>TvaDeLAcompte</code> union, <code>pieceDeLAcompte</code>, <code>factureQuiLeNomme</code>)</td>
-<td><code>git grep -n 'f\.devis\b|tva\.devis|devisNumero' -- src</code> : 18 lignes, toutes converties</td>
-<td><code>git grep -ln 'TvaDeLAcompte|pieceDeLAcompte' -- src</code> : 8 fichiers ; <code>git grep -n 'factureQuiLeNomme(' -- src</code> : 5</td>
+<td><code>git grep -n 'f\.devis\b|tva\.devis|devisNumero' -- src</code> : 18 lignes avant la fusion, toutes converties (21 après, voir « Les inventaires »)</td>
+<td><code>git grep -ln 'TvaDeLAcompte|pieceDeLAcompte' -- src</code> : 10 fichiers (8 avant la fusion) ; <code>git grep -n 'factureQuiLeNomme(' -- src</code> : 6 lignes, sa définition comprise</td>
 <td><code>npx tsx scripts/test-facture-d-acompte-db.ts</code>, <code>test-fec-acomptes.ts</code>, <code>test-acces-comptable.ts</code>, <code>test-dossier-comptable-pdf.ts</code>, <code>test-dossier-trois-fichiers.ts</code>, et les 86 suites base ; <code>test-factures-d-acompte-chez-la-comptable-e2e</code>, <code>test-tva-collectee-par-facture-e2e</code></td>
 </tr>
 <tr>
@@ -211,7 +316,7 @@
 </tr>
 <tr>
 <td>la pastille et la feuille du montant tapé</td>
-<td><code>git grep -n 'tape: true' -- src</code> : 1</td>
+<td><code>git grep -n 'tape: true' -- src</code> : 2 lignes, le geste et son type (<code>ReglementsRecus.tsx:565</code> et <code>:697</code>)</td>
 <td><code>git grep -n '&lt;ReglementsRecus' -- src</code> : 2 écrans</td>
 <td><code>npm run test:e2e -- --seulement "test-facture-d-acompte-e2e"</code> (le cas neuf : la pastille, 700 tapés, Virement, la base, la pièce) ; <code>test-acompte-coche-e2e</code>, <code>test-corriger-la-facture-e2e</code></td>
 </tr>
@@ -240,10 +345,76 @@
 <td><code>npx tsx scripts/test-facture-d-acompte-db.ts</code> (le cas neuf, vu rouge), <code>test-acomptes-notes-db.ts</code></td>
 </tr>
 <tr>
+<td>ta 2 : la naissance de la facture ne termine plus un chantier en cours (<code>laFactureOuverteLeTermine</code>)</td>
+<td><code>git grep -n 'termineAt: sql' -- src</code> : 1 écrivain depuis la troisième revue (<code>direLeChantierFini</code>), l'envoi le termine aussi</td>
+<td><code>git grep -n "poserLaFactureBrouillon(" -- src</code> : 3 ; le rangement (<code>ongletDepuisJalons</code>), les portes du planning (<code>portesDuPlanning</code>), la liste de Terminés</td>
+<td><code>npx tsx scripts/test-facture-avant-le-dernier-jour-db.ts</code> (13 cas, rouge sur l'ancien code : 7 échecs), <code>test-facture-sans-devis-db.ts</code>, <code>test-facture-d-acompte-db.ts</code>, <code>test-onglet-chantier.ts</code>, <code>test-portes-du-planning.ts</code> ; <code>test-onglets-termines-e2e</code>, <code>test-planning-memoire-e2e</code>, <code>test-planning-vers-facture-e2e</code>, <code>test-facture-sans-devis-e2e</code>, <code>test-facture-d-acompte-e2e</code></td>
+</tr>
+<tr>
+<td>ta 2 : « Le chantier est réalisé ? » le termine (<code>realise</code>, <code>terminerChantierAction(chantierId, realise)</code>)</td>
+<td><code>git grep -n "terminerChantierAction(" -- src</code> : les deux portes, chacune dit si elle déclare (<code>FactureClient.tsx</code>, la question : oui ; <code>FormulaireNouveauChantier.tsx</code>, son nom : non)</td>
+<td><code>git grep -n "terminerChantier(" -- src | grep -v "export async function"</code> : l'action, l'assistant (<code>informations/actions.ts:1049</code>, il prépare sans déclarer) et le compte rendu d'un passage (<code>contrats-entretien.ts:599</code>, que l'envoi termine)</td>
+<td><code>npx tsx scripts/test-facture-avant-le-dernier-jour-db.ts</code> (dit réalisé au jour 1 ; dit réalisé, sa facture déjà ouverte) ; <code>test-planning-vers-facture-e2e</code> (« clôturé AVANT sa date », par la page de sa facture : rouge sur mon premier code, puis vert), et les six autres suites navigateur qui touchent « Créer la facture » (<code>git grep -ln '"Créer la facture"|text=Créer la facture' -- 'scripts/*-e2e.ts'</code>)</td>
+</tr>
+<tr>
+<td>ta 2 : la date des travaux (<code>dateDesTravauxProposee</code>, <code>datesDeLaFactureQuiPart</code>)</td>
+<td><code>git grep -n "dernierJourDuChantier(" -- src</code> : le seul calcul du dernier jour</td>
+<td><code>git grep -n "datesDeLaFactureQuiPart(" -- src</code> : 1, l'envoi, qui écrit <code>...dates</code> (<code>factures.ts:2744</code>)</td>
+<td><code>npx tsx scripts/test-echeance-facture.ts</code> (le cas neuf : une date à venir prend le jour de l'envoi), <code>test-documents-en-regle.ts</code> (le cas scindé : jamais posé, posé plus tard), <code>test-facture-avant-le-dernier-jour-db.ts</code></td>
+</tr>
+<tr>
+<td>ta 2 : le rappel et la fiche du client (<code>finiDepuis</code>, <code>A_SA_FACTURE</code>)</td>
+<td><code>git grep -n 'isNotNull(chantiers.termineAt)|termineAt !== null' -- src</code> : 2 lignes, la règle elle-même (<code>creneaux-chantier.ts:546</code>) et le sur-ensemble de Terminés (<code>factures.ts:3006</code>), qui élargit seulement ; le rappel lit son seuil en SQL (<code>lt(chantiers.termineAt, seuil)</code>, <code>rappels.ts:228</code>) ; la fiche du client, qui lisait <code>termineAt !== null</code>, convertie</td>
+<td><code>git grep -n "rappelsEnCours(|chargerFicheClient(" -- src</code></td>
+<td><code>npx tsx scripts/test-rappels-db.ts</code>, <code>test-facture-avant-le-dernier-jour-db.ts</code> (le rappel au dernier jour, à + 2, à + 4 ; la dernière prestation : vue rouge, <code>A_SA_FACTURE</code> rendait <code>"id"</code> sans sa table et lisait l'identifiant de la facture), <code>test-fiche-client-db.ts</code>, <code>test-dossier-client-db.ts</code>, <code>test-liste-clients.ts</code> ; <code>test-fiche-client-e2e</code></td>
+</tr>
+<tr>
+<td>ta 2 : les appelants hors des écrans (<code>rappelsEnCours</code>, <code>chargerFicheClient</code>, <code>terminerChantier</code>)</td>
+<td><code>git grep -n "rappelsEnCours(|chargerFicheClient(|terminerChantier(" -- src</code> : la notification du téléphone, deux outils de l'assistant, son geste « préparer la facture », le compte rendu d'un passage</td>
+<td><code>notifications-telephone.ts:364</code>, <code>ai/tools/lire-rappels.ts:25</code> et <code>ai/tools/lire-dossier-client.ts:25</code> rendent ce que la fonction rend, sans rien recalculer ; <code>informations/actions.ts:1049</code> et <code>contrats-entretien.ts:599</code> appellent <code>terminerChantier</code></td>
+<td><code>npx tsx scripts/test-notifications-telephone-db.ts</code> (9 cas, aucun sur ce rappel : la tournée suit <code>rappelsEnCours</code>, joué par <code>test-rappels-db.ts</code> et <code>test-facture-avant-le-dernier-jour-db.ts</code>) ; <code>test-contrats-entretien-db.ts</code> ; le geste dicté « préparer la facture » : pas vérifié (il demande l'IA), sa fonction est jouée par <code>test-facture-avant-le-dernier-jour-db.ts</code></td>
+</tr>
+<tr>
+<td>ta 2 : le mode d'emploi (où se fait la facture d'acompte d'un chantier en cours ; quand un chantier arrive dans Terminés)</td>
+<td><code>git grep -n "OU_FACTURE|date d'intervention passée" -- src/lib/fiches-mode-emploi</code></td>
+<td><code>npx tsx scripts/test-mode-emploi.ts</code></td>
+<td><code>test-mode-emploi.ts</code> : 39 cas</td>
+</tr>
+<tr>
 <td>le mode d'emploi</td>
 <td><code>grep -n "se lisent seulement" src/lib/fiches-mode-emploi/facture.ts</code> : corrigé</td>
 <td><code>git grep -n "facture-d-acompte-sur-la-facture" -- src scripts</code></td>
 <td><code>npx tsx scripts/test-mode-emploi.ts</code> (39 cas ; deux rouges avec mes premiers mots-clés, qui volaient la question « comment faire une facture sans devis » ; retirés)</td>
+</tr>
+<tr>
+<td>la troisième revue : la fin écrite d'un seul endroit (<code>direLeChantierFini</code>)</td>
+<td><code>git grep -n 'termineAt: sql' -- src</code> : 1 ligne, <code>factures.ts:834</code></td>
+<td><code>git grep -n 'direLeChantierFini(' -- src</code> : la naissance, la question restée ouverte, l'envoi (qui écrit « facturé » à part)</td>
+<td><code>npx tsx scripts/test-facture-avant-le-dernier-jour-db.ts</code>, <code>test-facture-sans-devis-db.ts</code>, <code>test-facture-d-acompte-db.ts</code>, <code>test-contrats-entretien-db.ts</code>, et les 104 suites base de la troisième revue ; <code>test-planning-vers-facture-e2e</code>, <code>test-onglets-termines-e2e</code></td>
+</tr>
+<tr>
+<td>la troisième revue : « le plus tôt » (<code>lePlusTot</code>) : la date dite réalisée, la date à l'envoi, la fiche chantier</td>
+<td><code>git grep -n "&gt; jourDeLEnvoi|&lt; aujourdHui" -- src/lib src/server</code> : la comparaison écrite à la main dans l'envoi, retirée ; les trois lignes qui restent comparent sans choisir un jour (<code>onglet-chantier.ts:82</code>, <code>accord-avant-le-delai.ts:110</code>, <code>retour-intervention.ts:98</code>)</td>
+<td><code>git grep -n "dateDesTravauxProposee(" -- src scripts</code> : la naissance et <code>test-documents-en-regle.ts</code> ; <code>chargerFicheChantierPourPdf</code> : sa route PDF</td>
+<td><code>npx tsx scripts/test-documents-en-regle.ts</code> (le cas neuf : posé plus tard, dit réalisé), <code>test-echeance-facture.ts</code>, <code>test-facture-avant-le-dernier-jour-db.ts</code> (dit réalisé au jour 1 et sa date ; la question restée ouverte et sa date ; la fiche chantier, envoyée six jours après) ; <code>test-fiche-securite-e2e</code></td>
+</tr>
+<tr>
+<td>la troisième revue : la date du brouillon suit ses jours (<code>dateDesTravauxQuiSuit</code>, dans <code>ecrireLesCreneaux</code>)</td>
+<td><code>git grep -n "reporterLesEquipes|reporterLaDateDesTravaux" -- src</code> : ses équipes le suivaient déjà, au même endroit</td>
+<td><code>git grep -n "ecrireLesCreneaux(" -- src</code> : 6 appelants, dont deux transactions publiques qui posent <code>app.entreprise_id</code> (<code>envois-devis.ts:1405</code>, <code>dates-du-mois.ts:314</code>) ; « Déplacer » au planning n'attend que le droit d'écrire (<code>CarteDuJour.tsx:983</code>)</td>
+<td><code>npx tsx scripts/test-facture-avant-le-dernier-jour-db.ts</code> (déplacé une semaine plus tard : la date suit ; sa date choisie à la main, déplacé à nouveau : elle reste), et les 58 suites qui posent des jours ; <code>test-deplacer-sur-le-calendrier-e2e</code>, <code>test-planning-memoire-e2e</code>, <code>test-poser-une-date-e2e</code>, <code>test-equipes-par-jour-e2e</code></td>
+</tr>
+<tr>
+<td>la fusion : l'acompte sans devis suit la méthode des taux (<code>partsAuJourRecu</code>, <code>lignesDeLaFactureDAcompte</code>, <code>pourquoiDeLAcompte</code>, la ligne du relevé, l'Excel)</td>
+<td><code>git grep -n "partsDeLAcompte(" -- src</code> : 1 appelant, <code>partsAuJourRecu</code>, partagé par l'acompte reçu et la facture d'acompte</td>
+<td><code>git show --cc 491e4b1d7</code> (les fichiers où la fusion diffère de ses deux parents) ; <code>git grep -n "lignesDeLaFactureDAcompte(|pourquoiDeLAcompte(|reglementDeLAcompte(|objetDeLaFactureDAcompte(" -- src scripts appli</code></td>
+<td><code>npx tsx scripts/test-facture-d-acompte-db.ts</code> (le cas neuf : sans devis, sous « d'abord le plus haut » : 250 € HT et 50 € de TVA sur 300 €, la pièce le dit, Ma TVA dit pourquoi), <code>test-methode-des-taux.ts</code>, <code>test-fec-acomptes.ts</code>, <code>test-dossier-comptable-pdf.ts</code>, <code>test-dossier-trois-fichiers.ts</code>, <code>test-acces-comptable.ts</code> ; <code>test-methode-des-taux-e2e</code>, <code>test-tva-collectee-par-facture-e2e</code>, <code>test-tva-au-paiement-e2e</code>, <code>test-factures-d-acompte-chez-la-comptable-e2e</code></td>
+</tr>
+<tr>
+<td>la troisième revue : un acompte « à proportion » se dit acompte (<code>pourquoiCesTaux</code>, <code>qui</code>)</td>
+<td><code>git grep -n "Un règlement paie toute la facture|Un acompte paie tout" -- src scripts</code> : la phrase seule, dans <code>methode-des-taux.ts</code>, et ses essais</td>
+<td><code>git grep -n "pourquoiCesTaux(" -- src</code> : 3, chacun dit qui paie</td>
+<td><code>npx tsx scripts/test-methode-des-taux.ts</code> (sans devis, sous les deux réglages) ; <code>test-facture-d-acompte-e2e</code> (le relevé : « Acompte, facture n° F… » ; Ma TVA collectée : son numéro seul, rien ne sort de la colonne, touchée : « Un acompte paie toute la facture… ») ; et les 25 suites qui ouvrent un écran de TVA (<code>git grep -l 'termines/tva' -- 'scripts/*-e2e.ts'</code>)</td>
 </tr>
 </tbody></table></div>
 <h2 id="la-revue-indépendante">La revue indépendante</h2>
@@ -311,12 +482,138 @@
 <tr>
 <td><code>sed -n 3558,3563p ARCHITECTURE.md</code></td>
 <td>12. trois passages faux, et pas de paragraphe neuf</td>
-<td><strong>corrigé</strong> : §33, la note du 20, le tableau du 3 octobre ; et §780 ajouté (<code>grep -n "^## §780" ARCHITECTURE.md</code>)</td>
+<td><strong>corrigé</strong> : §33, la note du 20, le tableau du 3 octobre ; et §783 ajouté (§780 avant la fusion de <code>main</code>, <code>grep -n "^## §783" ARCHITECTURE.md</code>)</td>
 </tr>
 <tr>
 <td>ce qu'elle n'a pas pu vérifier</td>
 <td>un chantier sans devis ni facture au planning ; le calendrier d'un chantier de six mois ; deux appuis en même temps ; un nom de chantier vide ; les gardes de code mort et de doublons ; le numéro de migration sans <code>git fetch</code></td>
 <td><strong>lu ou joué</strong> : <code>git fetch</code> a montré 0272 pris par <code>main</code> et par une autre branche, d'où 0274 ; <code>test-pas-de-code-mort.ts</code> et <code>garde-doublons.mjs</code> verts ; deux appuis : les tuiles s'éteignent pendant l'écriture (<code>enCours</code>, <code>ReglementsRecus.tsx</code>), et <code>attribuerNumero</code> prend son compteur par <code>UPDATE … RETURNING</code>, sous verrou de ligne (<code>src/server/repositories/factures.ts:188</code>) ; la facture n'est pas verrouillée, comme pour « Règlement reçu » ; le nom vide : <code>nomDuChantier</code> ne rend jamais un nom vide (<code>src/lib/nom-chantier.ts</code>, son dernier recours « Chantier du … ») ; pas vérifié pour un nom effacé à la main ; le calendrier de six mois et le chantier sans devis au planning : pas vérifié, laissés dans <code>TODO.md</code></td>
+</tr>
+</tbody></table></div>
+<h3 id="la-seconde-revue-sur-ta-2">La seconde revue, sur ta 2</h3>
+<p>Le skill <code>revue-des-oublis</code>, une seconde fois, sur le diff du lot avec ta 2 (64 fichiers à ce moment), avant les suites navigateur.</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Ce qu'elle a cherché</th>
+<th>Ce qu'elle a trouvé</th>
+<th>Ce que la session en a fait, et ce qu'elle a lu pour le dire</th>
+</tr></thead><tbody>
+<tr>
+<td>sa phrase « ou « Fin de chantier » », <code>sed -n 522,532p src/server/repositories/factures.ts</code></td>
+<td>13. une fois sa facture ouverte avant le dernier jour, seul l'envoi termine le chantier : rappuyer redonne la facture sans le terminer</td>
+<td><strong>corrigé, plus loin que la revue ne le disait</strong> : « Le chantier est réalisé ? » (le « Fin de chantier » que la planche nomme, <code>docs/lot-planche-facture-avant-le-dernier-jour.md</code>) ne terminait plus rien, avant même que la facture existe ; <code>test-planning-vers-facture-e2e</code> l'a vu rouge. La déclaration passe désormais de la porte à la naissance (<code>realise</code>), et termine aussi une facture déjà ouverte (<code>terminerChantier</code>). Une fois la facture ouverte par son nom, la page ne pose plus la question (<code>FactureClient.tsx</code>, <code>if (!initialFacture)</code>) : l'envoi le termine, comme la planche le disait</td>
+</tr>
+<tr>
+<td>le mode d'emploi, <code>sed -n 24p src/lib/fiches-mode-emploi/facture.ts</code></td>
+<td>14. la fiche « Facture d'acompte » envoyait par Terminés, où un chantier en cours n'est pas</td>
+<td><strong>corrigé</strong> : elle nomme « Créer une facture » et son nom pour un chantier en cours (<code>src/lib/fiches-mode-emploi/facture.ts</code>) ; <code>test-mode-emploi.ts</code> 39 cas verts</td>
+</tr>
+<tr>
+<td><code>git diff … -- src/lib/fiches-mode-emploi/facture.ts | grep -c quand-apparait</code></td>
+<td>15. « Savoir quand un chantier arrive dans Terminés » disait « une fois sa date d'intervention passée » ; l'écran vide de Terminés aussi</td>
+<td><strong>corrigé pour la fiche</strong> (« le lendemain de son dernier jour ; sa facture envoyée, ou ouverte son dernier jour, l'y met tout de suite ») ; <strong>écarté pour l'écran</strong> : la phrase ne s'affiche que Terminés vide, et « leur date d'intervention passée » reste vraie de toute l'intervention ; un texte d'écran change à ta demande (<code>CLAUDE.md</code> §3)</td>
+</tr>
+<tr>
+<td><code>sed -n 134,162p src/server/repositories/occupation-chantiers.ts</code></td>
+<td>16. <code>A_SA_FACTURE</code> posé entre <code>creneauxParChantier</code> et sa documentation</td>
+<td><strong>corrigé</strong> : posé au-dessus, sa documentation en un bloc ; <code>grep -n "A_SA_FACTURE|OÙ CHAQUE CHANTIER|export async function creneauxParChantier" src/server/repositories/occupation-chantiers.ts</code> les rend dans cet ordre</td>
+</tr>
+<tr>
+<td><code>grep -n 'Déclare le chantier terminé|chantier passé en terminé' src/server/repositories/factures.ts</code></td>
+<td>17. deux commentaires disaient encore que la facture née termine le chantier ; un troisième (<code>fiche-client.ts:221</code>) que facturer pose la fin</td>
+<td><strong>corrigé pour les deux</strong> (« s'il a fini ses jours ») ; <strong>gardé pour le troisième</strong> : il raconte au passé ce que la colonne listait, et l'envoi pose bien la fin (<code>factures.ts:2848</code>)</td>
+</tr>
+<tr>
+<td><code>sed -n 100,111p scripts/test-facture-avant-le-dernier-jour-db.ts</code></td>
+<td>18. la suite neuve recalculait l'onglet sur les colonnes brutes ; aucune suite navigateur ne jouait ta 2 par sa porte</td>
+<td><strong>corrigé</strong> : la suite lit la liste du planning passée à <code>estAuCalendrier</code> (comme <code>PlanningClient.tsx:436</code>) et la liste de Terminés (<code>listerChantiersTermines</code>) ; rejouée sur le code d'avant ta 2 (dernier commit de la branche, dans un dossier à part) : 8 échecs sur 12 ; sur le nouveau : 12 sur 12. Et un cas neuf dans <code>test-facture-d-acompte-e2e.ts</code> : jour 1, « Créer une facture », son nom, la facture d'acompte de 700 €, puis le planning et Terminés, à l'écran et en base</td>
+</tr>
+<tr>
+<td><code>sed -n 510,518p src/lib/creneaux-chantier.ts</code> contre <code>onglet-chantier.ts:82</code></td>
+<td>19. la même fin, deux bornes : minuit UTC pour la fiche du client, le jour de Paris pour Terminés</td>
+<td><strong>corrigé pour la fiche</strong> : elle compare le jour (<code>jourIso(depuis) &lt;= jourIso(maintenant)</code>), la borne de Terminés ; <strong>gardé pour le rappel</strong> : il lit un jour civil à minuit UTC comme l'échéance d'une facture (<code>rappels.ts</code>, <code>new Date(\</code>${dateEcheance}T00:00:00Z\<code>)</code>), une heure d'écart sur un seuil de trois jours</td>
+</tr>
+<tr>
+<td>les inventaires rejoués, chacun par sa commande (<code>git grep -n 'dernierJourDuChantier(' -- src</code>)</td>
+<td>20. trois nombres faux : les fichiers du lot (la commande ne voyait pas le non commité), les lecteurs du dernier jour (5, pas 2), les suites base</td>
+<td><strong>corrigé</strong> : chaque nombre recompté après le commit, avec sa commande ; <code>git grep -n 'dernierJourDuChantier(' -- src | grep -v 'export function'</code> rend 5 lignes</td>
+</tr>
+<tr>
+<td><code>grep -n 'npm run voir|pas vérifiable' docs/lot-facture-d-acompte-pour-tous.md</code></td>
+<td>21. aucun écran de ta 2 noté regardé</td>
+<td><strong>corrigé</strong> : regardés sur les captures du cas navigateur neuf (<code>npm run test:e2e -- --seulement "test-facture-d-acompte-e2e"</code>) (le planning, Terminés, la facture), voir « Les chiffres » ; la carte de l'accueil et la dernière prestation de la fiche, trois jours plus tard : <strong>pas vérifiable ICI</strong>, l'heure du serveur ne se règle pas ; jouées en base</td>
+</tr>
+<tr>
+<td><code>git grep -n 'rappelsEnCours(|chargerFicheClient(|terminerChantier(' -- src</code></td>
+<td>22. la notification du téléphone, deux outils de l'assistant, son geste « préparer la facture » absents du tableau</td>
+<td><strong>corrigé</strong> : la ligne « les appelants hors des écrans » ; ils rendent ce que la fonction rend (<code>notifications-telephone.ts:364</code>, <code>lire-rappels.ts:25</code>) ; le geste dicté : pas vérifié (il demande l'IA)</td>
+</tr>
+<tr>
+<td><code>git status --porcelain docs/</code></td>
+<td>23. la page du document pas refaite</td>
+<td><strong>corrigé</strong> : <code>node scripts/md-en-page.mjs docs/lot-facture-d-acompte-pour-tous.md</code></td>
+</tr>
+<tr>
+<td>ce qu'elle n'a pas pu vérifier</td>
+<td>les suites et le compilateur ; les écrans ; la liste des 86 suites du premier passage ; le coût du rappel ; un passage de contrat dont l'assistant prépare la facture avant son jour</td>
+<td><strong>lu ou joué</strong> : les suites et <code>tsc</code>, voir « Les chiffres » ; les écrans, voir la trouvaille 21 ; les 86 suites : leur liste vivait dans un fichier de la session, et la commande est écrite ; <strong>le coût, corrigé</strong> : la fin écrite garde son seuil en SQL, et les demi-journées ne se lisent que si une facture attend sans elle (<code>rappels.ts</code>), <code>test-rappels-db.ts</code> 38 cas verts ; le passage : sa facture préparée avant son jour le laisse sans fin écrite, l'état qu'il avait avant sa facture, et un passage arrive le jour où il est dû (<code>poserLesPassagesArrives</code>, <code>contrats-entretien.ts:455</code>) : rien de neuf</td>
+</tr>
+</tbody></table></div>
+<h3 id="la-troisième-revue-sur-la-fusion-de-main-et-sur-ta-2-codée">La troisième revue, sur la fusion de <code>main</code> et sur ta 2 codée</h3>
+<p>Le skill <code>revue-des-oublis</code>, une troisième fois, sur le diff du lot fusionné avec <code>main</code> (la méthode des taux, §780 à §782 ; 65 fichiers à ce moment).</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Ce qu'elle a cherché</th>
+<th>Ce qu'elle a trouvé</th>
+<th>Ce que la session en a fait, et ce qu'elle a lu pour le dire</th>
+</tr></thead><tbody>
+<tr>
+<td>sa phrase « ou « Fin de chantier » », <code>sed -n 184,189p scripts/test-facture-avant-le-dernier-jour-db.ts</code>, <code>git grep -n 'dateDesTravauxProposee(' -- src</code></td>
+<td>24. dit réalisé avant son dernier jour, le brouillon proposait encore des travaux « réalisés » à une date à venir ; aucune suite ne regardait la date</td>
+<td><strong>corrigé</strong> : dit réalisé, une date à venir prend ce jour-là (<code>dateDesTravauxProposee(…, declareRealise)</code>, <code>creneaux-chantier.ts:495</code>), et la question restée ouverte la ramène sur sa facture déjà née (<code>factures.ts:539</code>), par la même règle qu'à l'envoi (<code>lePlusTot</code>, <code>jour.ts:102</code>) ; les deux cas de la déclaration regardent la date (<code>test-facture-avant-le-dernier-jour-db.ts</code>), un cas pur neuf dans <code>test-documents-en-regle.ts</code></td>
+</tr>
+<tr>
+<td><code>git grep -n 'factures' -- src/server/repositories/creneaux-poses.ts</code> (rien) ; les écrivains de <code>dateTravaux</code></td>
+<td>25. ta 2 laisse au planning un chantier dont la facture est née ; ses jours déplacés, le brouillon gardait l'ancien dernier jour, et serait parti avec</td>
+<td><strong>corrigé</strong> : le seul écrivain des jours posés fait suivre la date du brouillon quand elle était l'ancien dernier jour (<code>dateDesTravauxQuiSuit</code>, <code>creneaux-chantier.ts:100</code> ; <code>creneaux-poses.ts:112</code>) ; une date choisie à la main reste. « Déplacer » est bien offert sur ce chantier : la carte du jour n'attend que le droit d'écrire (<code>CarteDuJour.tsx:983</code>) ; le cas neuf « ses jours déplacés… »</td>
+</tr>
+<tr>
+<td><code>sed -n 128,136p src/server/repositories/fiche-chantier-pdf.ts</code></td>
+<td>26. la fiche chantier imprimait la fin écrite comme jour d'intervention : envoyée au jour 10 d'un chantier fini au jour 4, elle disait le jour 10</td>
+<td><strong>corrigé chez le lecteur</strong> : la fin déclarée, jamais après le dernier jour posé (<code>fiche-chantier-pdf.ts:145</code>) ; les autres lecteurs de <code>termine_at</code> (<code>git grep -n 'termineAt\b|termine_at' -- src ':!src/server/db/schema*'</code>, chacun relu) n'en lisent qu'un oui ou un non : l'état (<code>chantier-etat.ts:463</code>), le rangement (<code>onglet-chantier.ts:128</code>), Terminés (<code>factures.ts:3006</code>), le planning (<code>chantiers.ts:1579</code>), les chantiers à poser (<code>rappels.ts:144</code>) ; seul <code>finiDepuis</code> (<code>creneaux-chantier.ts:546</code>) le lit comme une date, pour le rappel et la fiche du client, qui ne lisent plus un chantier facturé ; une facture ouverte après le dernier jour y compte depuis son ouverture, comme avant ta 2 ; le cas neuf « déclaré fini après son dernier jour, la fiche chantier… »</td>
+</tr>
+<tr>
+<td><code>git grep -n 'chantier est réalisé' -- src</code></td>
+<td>27. sa facture ouverte par son nom avant le dernier jour, aucun écran ne propose plus « Fin de chantier » ; le cas de la suite et le document présentaient la question sur une facture née comme un geste</td>
+<td><strong>écarté pour le bouton, corrigé pour les mots</strong> : la planche que tu as confirmée termine ce chantier par l'envoi (« un chantier fini plus tôt se termine donc par l'envoi », <code>docs/lot-planche-facture-avant-le-dernier-jour.md</code>) ; un bouton de plus est un écran neuf, à toi (« Ce qui reste ouvert »). Le cas s'appelle désormais « sa facture née par son nom pendant que la question restait ouverte… », et « Fait autrement » dit à quoi sert ce chemin</td>
+</tr>
+<tr>
+<td><code>git grep -n 'partsAuJourRecu' -- '*.md'</code> (vide) ; <code>sed -n 45283p ARCHITECTURE.md</code></td>
+<td>28. la fusion n'avait de ligne ni dans les inventaires, ni dans les effets, ni dans §783, ni au journal</td>
+<td><strong>corrigé</strong> : la ligne « la fusion » des effets, le verdict « La méthode des taux de <code>main</code> », §783 (<code>grep -n "la fusion avec la méthode des taux" ARCHITECTURE.md</code>), l'entrée du 28 décembre au journal</td>
+</tr>
+<tr>
+<td><code>git grep -n 'Un règlement paie toute la facture|Un acompte paie tout' -- scripts src</code></td>
+<td>29. un acompte sans devis « à proportion » recevait la phrase d'un règlement de la facture</td>
+<td><strong>corrigé à la racine</strong> : la phrase dit qui paie (<code>pourquoiCesTaux</code>, <code>qui</code>), ses trois appelants le disent ; <code>test-methode-des-taux.ts</code> joue l'acompte sans devis sous les deux réglages</td>
+</tr>
+<tr>
+<td><code>git grep -ln 'creerFactureSansDevis|noterLAcompteEtFaireSaFacture|Facture d’acompte' -- scripts/test-methode-des-taux-e2e.ts scripts/test-tva-collectee-par-facture-e2e.ts scripts/test-tva-au-paiement-e2e.ts</code> (rien)</td>
+<td>30. aucune suite navigateur n'ouvrait Ma TVA collectée avec un acompte sans devis</td>
+<td><strong>corrigé, et un défaut de plus trouvé à l'écran</strong> : le cas sans devis de <code>test-facture-d-acompte-e2e.ts</code> ouvre le relevé de Ma TVA (« Acompte, facture n° F… »), puis <code>/termines/tva/collectee</code>, lit le numéro seul sous le nom, mesure qu'aucune ligne ne sort de sa colonne (et que l'ancien libellé en sortait), touche la pièce et lit « Un acompte paie toute la facture, à proportion de ses taux : 21 % à 20 %, 79 % à 10 % ». La première capture montrait « Facture d'acompte F2026-000017 » passé sur « 550,00 € » : corrigé (« Fait autrement »)</td>
+</tr>
+<tr>
+<td><code>git grep -n 'termineAt: sql' -- src</code></td>
+<td>31. trois écrivains de la fin du chantier, l'inventaire en annonçait deux ; le troisième écrivait à côté de la règle</td>
+<td><strong>corrigé</strong> : une fonction (<code>direLeChantierFini</code>, <code>factures.ts:833</code>), appelée trois fois ; la commande rend 1 ligne</td>
+</tr>
+<tr>
+<td>chaque commande du document rejouée, par exemple <code>git grep -n 'sansDevis' -- src</code> et <code>git diff --name-only origin/main...HEAD</code></td>
+<td>32. après la fusion, des nombres et des lignes ne tombaient plus juste (fichiers, <code>sansDevis</code>, lignes du devis, la fin lue, « 31 navigateur », des numéros de ligne)</td>
+<td><strong>corrigé</strong> : chaque nombre de « Les inventaires » et des effets recompté par sa commande, sur le code final (<code>git grep -n 'sansDevis' -- src</code> : 30 ; <code>git grep -n 'termineAt: sql' -- src</code> : 1 ; <code>git grep -n 'dernierJourDuChantier(' -- src | grep -v 'export function'</code> : 7) ; les « 31 navigateur » expliqués (19 par la commande avant la fusion, et 12 nommées)</td>
+</tr>
+<tr>
+<td>ce qu'elle n'a pas pu vérifier</td>
+<td>« Déplacer » sur un chantier dont la facture est née ; la compilation de la fusion (<code>lignes-comptables.ts:179</code>) ; le partage de la TVA à l'émission d'une facture sans devis qui porte une facture d'acompte figée « d'abord le plus haut » ; si tu as lu la phrase de la planche sur l'envoi</td>
+<td><strong>lu ou joué</strong> : « Déplacer » est offert (<code>CarteDuJour.tsx:983</code>), d'où la trouvaille 25 ; <code>npx tsc --noEmit</code> : 0 erreur ; le partage ne voit que les parts figées (<code>Paiement</code>, <code>exigibilite-tva.ts:82-94</code>), avec ou sans devis le même calcul ; la phrase de la planche : à toi seul, et le bouton reste ouvert</td>
 </tr>
 </tbody></table></div>
 <h2 id="ce-qui-reste-ouvert-et-qui-le-tranche">Ce qui reste ouvert, et qui le tranche</h2>
@@ -325,8 +622,16 @@
 <th>Qui</th>
 </tr></thead><tbody>
 <tr>
-<td><strong>Ta question.</strong> Un chantier de 4 jours avec devis, ta cliente particulière, au jour 1 : pour sa facture d'acompte, tu ouvres sa facture par « Créer une facture ». Or la naissance de la facture déclare le chantier terminé (ta règle du 3 octobre) : il passe dans Terminés, et ses 4 jours sortent du planning (calculé, pas regardé à l'écran). 1. « La faire » sous chaque acompte noté, particuliers compris : au planning, « Les acomptes », tu notes 700 € et tu touches « La faire » ; le chantier reste au planning. 2. Ouvrir la facture avant le dernier jour ne clôt plus le chantier : l'envoi de la facture ou « Fin de chantier » le clôt. 3. Laisser ainsi. Ma recommandation : la 2, c'est ton chemin mot pour mot, et elle ne change aucun écran</td>
-<td>toi</td>
+<td>~~<strong>Ta question.</strong> Un chantier de 4 jours, ta cliente particulière, au jour 1 : ouvrir sa facture le déclarait terminé~~ : ta 2, confirmée le 28 décembre 2026, codée dans ce lot</td>
+<td>tranché</td>
+</tr>
+<tr>
+<td>Sa facture ouverte par son nom avant le dernier jour, la page ne demande plus « Le chantier est réalisé ? » : fini plus tôt, l'envoi le termine, comme ta planche le disait. Une porte pour le dire fini sans envoyer serait un bouton neuf (trouvaille 27)</td>
+<td>toi, si tu le veux</td>
+</tr>
+<tr>
+<td>Un chantier passé dont la facture n'a jamais été ouverte n'est pas rappelé par « Chantier fini, pas facturé » : il est dans Terminés, « À facturer », mais le rappel ne lit que la fin écrite ou une facture qui attend. C'était déjà ainsi avant ta 2 (la fin ne s'écrivait qu'à la naissance de la facture). L'étendre ferait sonner d'un coup tous tes chantiers passés jamais facturés dans Cause, anciens compris</td>
+<td>toi, si tu le veux</td>
 </tr>
 <tr>
 <td>Ton go pour la batterie (<code>npm run verifier:avant-livraison</code>, niveau 3 : la migration 0274) et pour <code>main</code></td>
@@ -387,13 +692,61 @@
 <td>la pastille sous « Règlements reçus », la feuille avec 700 tapés et « sur 2 800,00 € », la ligne « Acompte, facture F2026-000013 » et le net à payer à 2 100 €, la pièce « 700,00 €, Terrasse … »</td>
 </tr>
 <tr>
+<td><strong>ta 2</strong> : les suites base du lot sur le code final (les 71 tirées par la commande des inventaires, plus <code>test-notifications-telephone-db</code> et <code>test-mode-emploi</code>)</td>
+<td>73 sur 73 vertes. Avant les corrections de la seconde revue : 71 sur 71. Une passe lancée pendant que je changeais le code, écartée (sa rouge, <code>test-rappels-db</code>, tombait sur un nom à demi renommé)</td>
+</tr>
+<tr>
+<td>ta 2 : <code>npx tsx scripts/test-facture-avant-le-dernier-jour-db.ts</code></td>
+<td>14 cas verts ; rejouée sur le code d'avant ta 2 (le dernier commit de la branche, dans un dossier à part) : 8 échecs sur 12, ses deux cas de la déclaration n'y existant pas encore</td>
+</tr>
+<tr>
+<td>ta 2 : suites navigateur (<code>npm run test:e2e -- --seulement "&lt;les 31&gt;"</code>)</td>
+<td>30 sur 31 ; la rouge, <code>test-planning-vers-facture-e2e</code> (« clôturé AVANT sa date »), était le défaut de la déclaration ; corrigé, les 10 suites qui touchent l'une des deux portes : 10 sur 10, et la rouge redevenue verte rejouée seule : 7 cas sur 7. Une première passe avait échoué partout : ma commande ne passait pas <code>AUTH_SECRET</code>, le journal du serveur le disait ; relancée</td>
+</tr>
+<tr>
+<td>ta 2 : regardé à l'écran (captures du cas neuf de <code>test-facture-d-acompte-e2e</code>, au téléphone)</td>
+<td>la facture ouverte au jour 1 : « Travaux réalisés le jeudi 31 décembre » ; le planning « Du 28 décembre au 3 janvier » : « Terrasse au jour 1 … », « 4 jours », aujourd'hui lundi et mardi ; Terminés : la ligne absente, comptée par son repère <code>chantier-&lt;id&gt;</code> ; la carte de l'accueil et la dernière prestation de la fiche, trois jours après : pas vérifiable ICI, jouées en base</td>
+</tr>
+<tr>
+<td>ta 2 : <code>npx tsc --noEmit</code> et les gardes de fichiers</td>
+<td>0 erreur ; les gardes de la ligne plus haut, vertes</td>
+</tr>
+<tr>
+<td><strong>la fusion et la troisième revue</strong> : <code>npx tsc --noEmit</code></td>
+<td>0 erreur</td>
+</tr>
+<tr>
+<td>les 104 suites base de la troisième revue (la commande de « Les inventaires »), sur le code de ses corrections</td>
+<td>104 sur 104 vertes. Après la dernière retouche (<code>terminerChantier</code>, la ligne écrite rendue sans <code>??</code>) : <code>test-facture-avant-le-dernier-jour-db</code> 16 sur 16, <code>test-facture-sans-devis-db</code> 23 sur 23 ; seule la première joue cette branche (<code>git grep -ln "realise: true" -- scripts</code>)</td>
+</tr>
+<tr>
+<td><code>npx tsx scripts/test-facture-avant-le-dernier-jour-db.ts</code>, rejouée sur le code d'avant la troisième revue (<code>491e4b1d7</code>, dans un dossier à part)</td>
+<td>4 échecs sur 16 : les quatre cas neufs ou élargis (dit réalisé et sa date ; la question restée ouverte et sa date ; ses jours déplacés ; la fiche chantier)</td>
+</tr>
+<tr>
+<td>suites navigateur après la fusion et les corrections (les 38 de « Les inventaires »)</td>
+<td>37 sur 38 ; la rouge, <code>test-fiche-client-e2e</code> (« un nom de la liste ouvre sa fiche » : la page lue juste après le changement d'adresse ne portait que la barre du bas), rejouée seule deux fois : verte deux fois ; rien de ce lot ne sert cette fiche depuis la seconde revue</td>
+</tr>
+<tr>
+<td>après le libellé de Ma TVA corrigé : les 25 suites qui ouvrent un écran de TVA, et la fiche du client</td>
+<td>25 sur 26 ; la rouge était ma mesure (<code>__name is not defined</code> : une fonction nommée envoyée dans la page), réécrite ; puis la mesure a nommé la ligne qui sortait, le nom fabriqué par l'essai (113 px pour 109), écarté de la mesure ; rejouées : <code>test-facture-d-acompte-e2e</code> et <code>test-fiche-client-e2e</code>, 2 sur 2</td>
+</tr>
+<tr>
+<td>regardé à l'écran (captures de <code>test-facture-d-acompte-e2e</code>, au téléphone)</td>
+<td>Ma TVA collectée, touchée : d'abord « Facture d'acompte F2026-000017 » passé sur « 550,00 € », d'où la correction ; ensuite « F2026-000006 », « le 28/12 », « 150,00 € 20 % 25,00 € », « 550,00 € 10 % 50,00 € », et « Un acompte paie toute la facture, à proportion de ses taux : 21 % à 20 %, 79 % à 10 % » ; le relevé de Ma TVA : « Acompte, facture n° F2026-000006, reçu le lundi 28 décembre », à côté de « Acompte, devis n° 2026-000004, reçu le lundi 28 décembre »</td>
+</tr>
+<tr>
+<td>les gardes de fichiers, rejouées</td>
+<td><code>test-pas-de-pansement</code>, <code>test-pas-de-doublon</code>, <code>garde-doublons</code>, <code>garde-tirets</code>, <code>test-couches</code>, <code>test-pas-de-code-mort</code>, <code>test-aucune-fleche</code>, <code>test-chartes-lisibles</code>, <code>test-toujours-un-retour</code>, <code>test-nom-cause</code>, <code>test-une-seule-recherche</code>, <code>test-chiffre-dans-la-case</code>, <code>test-aucun-tiret</code>, <code>test-mode-emploi</code>, <code>test-todo-sans-titre-menteur</code>, <code>verifier-memoire</code> : verts</td>
+</tr>
+<tr>
 <td>la batterie entière</td>
 <td>pas jouée : elle attend ton go</td>
 </tr>
 </tbody></table></div>
 <h2 id="la-mesure">La mesure</h2>
 <ul>
-<li>trouvé par la revue : 12</li>
+<li>trouvé par la revue : 32</li>
 <li>trouvé par le patron après livraison : 0</li>
 </ul>
 </main>

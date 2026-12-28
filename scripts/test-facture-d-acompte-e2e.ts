@@ -251,6 +251,43 @@ async function main() {
       await page.locator('[data-atlas="facture-d-acompte-faite"]').waitFor({ timeout: 15_000 });
       assert.ok(((await page.locator("main").textContent()) ?? "").includes(nom), "l'écran de la pièce ne nomme pas les travaux");
       await page.screenshot({ path: `${CAPTURES}/facture-d-acompte-ecran-sans-devis.png` });
+
+      // Ma TVA : l'acompte se déclare sous sa facture d'acompte, qu'elle nomme ; touché, il dit
+      // qu'un acompte paie toute la facture (la fusion de la méthode des taux).
+      const serre = (t: string | null) => (t ?? "").replace(/\s+/g, "");
+      await page.goto(`${BASE}/termines/tva`, { waitUntil: "networkidle" });
+      const auReleve = page.locator("main").getByText(`Acompte, facture n°`).filter({ hasText: rows[0]!.numero });
+      await auReleve.first().waitFor({ timeout: 20_000 });
+      await auReleve.first().scrollIntoViewIfNeeded();
+      await page.screenshot({ path: `${CAPTURES}/facture-d-acompte-releve-sans-devis.png` });
+      await page.goto(`${BASE}/termines/tva/collectee`, { waitUntil: "networkidle" });
+      const piece = page.locator('[data-atlas="ligne-calculette"]', { hasText: rows[0]!.numero });
+      await piece.waitFor({ timeout: 20_000 });
+      // Son numéro seul, comme une facture : « Facture d'acompte » devant sortait de la colonne.
+      const sous = (await piece.locator("td").first().locator("p").allTextContents()).map((t) => t.trim());
+      assert.equal(sous[1], rows[0]!.numero, `la pièce ne se nomme pas par son numéro : « ${sous.join(" | ")} »`);
+      // Le contrôle sait échouer : l'ancien libellé, posé dans la même colonne, en sort.
+      // Sans fonction nommée dans la page : tsx la réécrit avec `__name`, que le navigateur n'a pas.
+      const debords = await piece.locator("td").first().evaluate((td, ancien) => {
+        const lignes = [...td.querySelectorAll("p")];
+        const temoin = lignes[1]!.cloneNode() as HTMLElement;
+        temoin.textContent = ancien;
+        lignes[1]!.after(temoin);
+        const lui = temoin.scrollWidth > temoin.clientWidth;
+        temoin.remove();
+        // Le nom passe à la ligne entre ses mots ; celui de l'essai finit par treize chiffres d'un seul tenant.
+        const sortent = lignes.slice(1).filter((p) => p.scrollWidth > p.clientWidth).map((p) => `« ${p.textContent} » ${p.scrollWidth} px pour ${p.clientWidth}`);
+        return { sortent, ancien: lui };
+      }, `Facture d’acompte ${rows[0]!.numero}`);
+      assert.equal(debords.ancien, true, "le témoin ne sort pas de sa colonne : la mesure ne mesure rien");
+      assert.deepEqual(debords.sortent, [], "une ligne sous le nom sort de sa colonne");
+      await piece.scrollIntoViewIfNeeded();
+      await page.screenshot({ path: `${CAPTURES}/facture-d-acompte-ma-tva-sans-devis.png` });
+      await piece.locator('[role="button"]').first().click();
+      const detail = piece.locator('xpath=following-sibling::tr[@data-atlas="detail-calculette"]').first();
+      await detail.waitFor({ timeout: 10_000 });
+      assert.equal(serre(await detail.textContent()), serre("Un acompte paie toute la facture, à proportion de ses taux : 21 % à 20 %, 79 % à 10 %."));
+      await page.screenshot({ path: `${CAPTURES}/facture-d-acompte-ma-tva-sans-devis-touchee.png` });
     });
 
     await cas("sa 2 : au jour 1 de quatre, « Créer une facture » et son nom ; sa facture d'acompte faite, le planning le garde et Terminés ne l'a pas", async () => {

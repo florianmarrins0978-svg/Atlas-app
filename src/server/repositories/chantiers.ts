@@ -672,7 +672,7 @@ async function absencesDeLEquipe(
  * chantier. La durée vient du devis (§308) ; ici, on ne choisit qu'un départ.
  */
 /** Ce qu'un chantier occupe en base — vide s'il n'a jamais été morcelé. */
-async function lireLesCreneaux(
+export async function lireLesCreneaux(
   tx: Parameters<Parameters<typeof withEntreprise>[2]>[0],
   chantierId: string
 ): Promise<Creneau[]> {

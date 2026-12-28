@@ -1,6 +1,6 @@
 import { and, eq, isNotNull } from "drizzle-orm";
-import { chantiers, creneauxChantier, equipesDuChantier } from "../db/schema";
-import { creneauxOccupes, resumeDesCreneaux } from "../../lib/creneaux-chantier";
+import { chantiers, creneauxChantier, equipesDuChantier, factures } from "../db/schema";
+import { creneauxOccupes, dateDesTravauxQuiSuit, dernierJourDuChantier, resumeDesCreneaux } from "../../lib/creneaux-chantier";
 import { reporterEquipes, type LigneEquipe } from "../../lib/equipes-par-jour";
 import type { Creneau, Moment } from "../../lib/disponibilites";
 import type { withEntreprise } from "../db/with-entreprise";
@@ -100,6 +100,25 @@ export async function ecrireLesCreneaux(
     .where(eq(chantiers.id, chantierId));
 
   await reporterLesEquipes(tx, qui.entrepriseId, chantierId, avant, poses);
+  await reporterLaDateDesTravaux(tx, chantierId, avant, poses);
+}
+
+/**
+ * QUAND LE CHANTIER BOUGE, LA DATE DES TRAVAUX DE SA FACTURE EN BROUILLON LE
+ * SUIT (`dateDesTravauxQuiSuit`) : une facture ouverte avant son dernier jour
+ * laisse le chantier au planning (sa 2 du 28 décembre 2026). Une facture
+ * partie ne bouge plus (`trg_facture_immuable`) : seul le brouillon suit.
+ */
+async function reporterLaDateDesTravaux(tx: Tx, chantierId: string, avant: readonly Creneau[], apres: readonly Creneau[]) {
+  const [brouillon] = await tx
+    .select({ id: factures.id, dateTravaux: factures.dateTravaux })
+    .from(factures)
+    .where(and(eq(factures.chantierId, chantierId), eq(factures.statut, "brouillon")))
+    .limit(1);
+  if (!brouillon) return;
+  const sansBloc = { jour: null, moment: null, dureeDemiJournees: null };
+  const suit = dateDesTravauxQuiSuit(brouillon.dateTravaux, dernierJourDuChantier(sansBloc, avant), dernierJourDuChantier(sansBloc, apres));
+  if (suit !== null) await tx.update(factures).set({ dateTravaux: suit }).where(eq(factures.id, brouillon.id));
 }
 
 /**

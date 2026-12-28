@@ -12,6 +12,8 @@
 // sans elle, là où sont les pièges — une date écrite à l'envers, un an de
 // travers, une échéance qui précède la facture.
 
+import { lePlusTot } from "./jour";
+
 /** Au-delà d'un an, c'est une faute de frappe (2027 tapé 2072), pas une échéance. */
 export const ECHEANCE_MAX_JOURS = 365;
 
@@ -103,7 +105,7 @@ export function datesDeLaFactureQuiPart(
   if (Number.isNaN(brouillon) || Number.isNaN(envoi)) {
     return { dateEmission: avant.dateEmission, dateEcheance: avant.dateEcheance, dateTravaux: avant.dateTravaux };
   }
-  const dateTravaux = avant.dateTravaux !== null && avant.dateTravaux > jourDeLEnvoi ? jourDeLEnvoi : avant.dateTravaux;
+  const dateTravaux = avant.dateTravaux === null ? null : lePlusTot(avant.dateTravaux, jourDeLEnvoi);
   if (avant.dateEcheance === null) return { dateEmission: jourDeLEnvoi, dateEcheance: null, dateTravaux };
   const echeance = Date.parse(`${avant.dateEcheance}T00:00:00Z`);
   if (Number.isNaN(echeance)) {

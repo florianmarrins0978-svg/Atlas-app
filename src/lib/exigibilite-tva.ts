@@ -354,6 +354,7 @@ export function entreesDuReleve<P extends Paiement>(
           pourquoi: pourquoiCesTaux({
             methode: parts ? "taux_haut" : "proportion",
             piece: "facture",
+            qui: "reglement",
             categories: parts ? net : poids,
             parts: parts ? parts.map((x) => ({ taux: x.taux, ttc: d(x.ht).plus(d(x.tva)).toFixed(2) })) : [],
             solde,
@@ -453,8 +454,8 @@ export function pourquoiDeLAcompte(tva: TvaDeLAcompte): string | null {
   const parts = tva.parts.map((x) => ({ taux: x.taux, ttc: d(x.ht).plus(d(x.tva)).toFixed(2) }));
   const piece = tva.devis === null ? ("facture" as const) : ("devis" as const);
   // Un acompte ne solde pas sa pièce : la facture le fera.
-  if (tva.methode === "taux_haut" && tva.devisParTaux) return pourquoiCesTaux({ methode: "taux_haut", piece, categories: tva.devisParTaux, parts, solde: false });
-  return pourquoiCesTaux({ methode: "proportion", piece, categories: tva.parts, parts, solde: false });
+  if (tva.methode === "taux_haut" && tva.devisParTaux) return pourquoiCesTaux({ methode: "taux_haut", piece, qui: "acompte", categories: tva.devisParTaux, parts, solde: false });
+  return pourquoiCesTaux({ methode: "proportion", piece, qui: "acompte", categories: tva.parts, parts, solde: false });
 }
 
 /**

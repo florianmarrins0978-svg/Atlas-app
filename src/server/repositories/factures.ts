@@ -32,7 +32,7 @@ import { deposerDansLaTransaction, marquerLaPlateformeCoupee, plateformePourDepo
 import { transmettreALUrssafDansLaTransaction } from "./avance-immediate";
 import type { Refus as RefusDeLaPlateforme } from "../plateformes/api-commune";
 import { enregistrerObjet } from "../storage";
-import { jourIso, moisDuPatron } from "../../lib/jour";
+import { jourIso, lePlusTot, moisDuPatron } from "../../lib/jour";
 import { factureDExemple } from "../../lib/facture-d-exemple";
 import { echeanceFacture } from "../../lib/rappels";
 import { datesDeLaFactureQuiPart, validerEcheance } from "../../lib/echeance-facture";
@@ -528,14 +528,18 @@ export async function terminerChantier(
       .limit(1);
     if (existante) {
       if (existante.statut === "emise") throw new FinChantierImpossibleError("deja_facture");
-      // Sa facture déjà ouverte : le dire réalisé le termine quand même.
-      if (realise) {
-        await tx
-          .update(chantiers)
-          .set({ termineAt: sql`COALESCE(termine_at, now())`, updatedBy: ctx.utilisateurId, updatedAt: maintenant })
-          .where(eq(chantiers.id, chantierId));
-      }
-      return existante;
+      if (!realise) return existante;
+      // Sa facture née ailleurs pendant que la question restait ouverte (« Créer
+      // une facture » et son nom, un autre écran) : le dire réalisé le termine
+      // quand même, et ses travaux ne restent pas dans l'avenir
+      // (`dateDesTravauxProposee`, la même règle qu'à la naissance).
+      await direLeChantierFini(tx, chantierId);
+      await tx.update(chantiers).set({ updatedBy: ctx.utilisateurId, updatedAt: maintenant }).where(eq(chantiers.id, chantierId));
+      if (existante.dateTravaux === null) return existante;
+      const dateTravaux = lePlusTot(existante.dateTravaux, jourIso(maintenant));
+      if (dateTravaux === existante.dateTravaux) return existante;
+      await tx.update(factures).set({ dateTravaux }).where(eq(factures.id, existante.id));
+      return { ...existante, dateTravaux };
     }
 
     const [chantier] = await tx
@@ -762,7 +766,7 @@ async function poserLaFactureBrouillon(
     .where(eq(creneauxChantier.chantierId, chantierId));
   const ouPose = pose ?? { jour: null, moment: null, dureeDemiJournees: null };
   const sesDemis = poses.map((l) => ({ jour: l.jour, moment: l.demi }) as Creneau);
-  const dateTravaux = dateDesTravauxProposee(ouPose, sesDemis, jourIso(maintenant));
+  const dateTravaux = dateDesTravauxProposee(ouPose, sesDemis, jourIso(maintenant), realise);
 
   const clientPublic = estUnClientPublic(instantane.clientNom, instantane.clientCivilite);
   const echeance = echeanceDuDelai(
@@ -815,18 +819,20 @@ async function poserLaFactureBrouillon(
   // 28 décembre 2026) : le chantier reste au planning jusqu'au bout, et l'envoi
   // de la facture, ou « Le chantier est réalisé ? », le termine s'il a fini
   // plus tôt.
-  await tx
-    .update(chantiers)
-    .set({
-      ...(laFactureOuverteLeTermine(ouPose, sesDemis, jourIso(maintenant), realise)
-        ? { termineAt: sql`COALESCE(termine_at, now())` }
-        : {}),
-      updatedBy: ctx.utilisateurId,
-      updatedAt: maintenant,
-    })
-    .where(eq(chantiers.id, chantierId));
+  await tx.update(chantiers).set({ updatedBy: ctx.utilisateurId, updatedAt: maintenant }).where(eq(chantiers.id, chantierId));
+  if (laFactureOuverteLeTermine(ouPose, sesDemis, jourIso(maintenant), realise)) await direLeChantierFini(tx, chantierId);
 
   return facture;
+}
+
+/**
+ * LA FIN DU CHANTIER, écrite d'un seul endroit : sa facture née une fois ses
+ * jours finis, ou le jour où il le dit réalisé (`laFactureOuverteLeTermine`),
+ * sa question restée ouverte (`terminerChantier`), et l'envoi de sa facture
+ * (`emettreFacture`). La première fin dite reste.
+ */
+async function direLeChantierFini(tx: DbOrTx, chantierId: string) {
+  await tx.update(chantiers).set({ termineAt: sql`COALESCE(termine_at, now())` }).where(eq(chantiers.id, chantierId));
 }
 
 /**
@@ -2863,11 +2869,9 @@ async function emettreDansLaBase(
     // « pas terminé » pour la fiche du client et pour ses rappels.
     await tx
       .update(chantiers)
-      .set({
-        factureEnvoyeeAt: sql`COALESCE(facture_envoyee_at, now())`,
-        termineAt: sql`COALESCE(termine_at, now())`,
-      })
+      .set({ factureEnvoyeeAt: sql`COALESCE(facture_envoyee_at, now())` })
       .where(eq(chantiers.id, facture.chantierId));
+    await direLeChantierFini(tx, facture.chantierId);
 
     // **Le dépôt en dernier, dans la même transaction** : s'il échoue, tout ce
     // qui précède se défait, et la plateforme n'a rien reçu. S'il réussit, la

@@ -5,7 +5,8 @@ import { devisParti } from "./_facture-d-acompte";
 import * as entreprisesRepo from "../src/server/repositories/entreprises";
 import * as chantiersRepo from "../src/server/repositories/chantiers";
 import * as clientsRepo from "../src/server/repositories/clients";
-import { creerFactureSansDevis, emettreFacture, listerChantiersTermines, terminerChantier } from "../src/server/repositories/factures";
+import { creerFactureSansDevis, emettreFacture, listerChantiersTermines, majDateTravauxFacture, terminerChantier } from "../src/server/repositories/factures";
+import { chargerFicheChantierPourPdf } from "../src/server/repositories/fiche-chantier-pdf";
 import { ecrireReglagesRappels, rappelsEnCours } from "../src/server/repositories/rappels";
 import { chargerFicheClient } from "../src/server/repositories/fiche-client";
 import { estAuCalendrier } from "../src/lib/onglet-chantier";
@@ -183,17 +184,49 @@ async function main() {
   console.log("\n=== « Le chantier est réalisé ? », avant son dernier jour ===\n");
   await essai("le dire réalisé le termine, quel que soit le jour : il passe dans Terminés", async () => {
     const c = await quatreJours("Mme Hervé");
-    await terminerChantier(ctx, c.chantierId, aMidi(LUNDI), { realise: true });
+    const f = await terminerChantier(ctx, c.chantierId, aMidi(LUNDI), { realise: true });
     assert.ok((await jalons(c.chantierId))?.termine, "dit réalisé au jour 1, il n'est pas terminé");
     assert.equal(await dansTermines(c.chantierId, LUNDI), true, "dit réalisé au jour 1, il n'est pas dans Terminés");
+    assert.equal(await dateDesTravaux(f.id), LUNDI, "dit réalisé au jour 1, sa facture dit des travaux à venir");
   });
-  await essai("sa facture déjà ouverte par son nom, le dire réalisé le termine aussi", async () => {
+  // La page de sa facture ne pose la question que sans facture (`FactureClient.tsx`, `if (!initialFacture)`) :
+  // ce cas est celui d'une page restée ouverte pendant que sa facture naissait par son nom.
+  await essai("sa facture née par son nom pendant que la question restait ouverte, le dire réalisé le termine aussi", async () => {
     const c = await quatreJours("M. Pujol");
     const ouverte = await terminerChantier(ctx, c.chantierId, aMidi(LUNDI));
     assert.equal((await jalons(c.chantierId))?.termine, null);
     const encore = await terminerChantier(ctx, c.chantierId, aMidi(plus(LUNDI, 1)), { realise: true });
     assert.equal(encore.id, ouverte.id, "une seconde facture est née");
     assert.ok((await jalons(c.chantierId))?.termine, "dit réalisé, sa facture déjà ouverte, il n'est pas terminé");
+    assert.equal(await dateDesTravaux(ouverte.id), plus(LUNDI, 1), "dit réalisé mardi, sa facture garde des travaux à venir");
+  });
+
+  console.log("\n=== Ses jours bougent, sa facture ouverte ===\n");
+  await essai("ses jours déplacés, la date des travaux de son brouillon les suit ; une date qu'il a choisie reste", async () => {
+    const c = await quatreJours("Mme Lemoine");
+    const f = await terminerChantier(ctx, c.chantierId, aMidi(LUNDI));
+    assert.equal(await dateDesTravaux(f.id), c.dernier);
+    await chantiersRepo.planifierChantier(ctx, c.chantierId, plus(LUNDI, 7), { demi: "matin" });
+    const [l] = await lire<{ dernier: string }>(ctx, "SELECT max(jour)::text AS dernier FROM creneaux_chantier WHERE chantier_id = $1", [c.chantierId]);
+    assert.ok(l && l.dernier > c.dernier, `le chantier n'a pas bougé (${l?.dernier}) : le montage ne mesure rien`);
+    assert.equal(await dateDesTravaux(f.id), l.dernier, "ses jours ont bougé, sa facture garde l'ancien dernier jour");
+    const choisie = plus(LUNDI, 2);
+    const m = await majDateTravauxFacture(ctx, f.id, choisie);
+    assert.equal(m.ok, true);
+    await chantiersRepo.planifierChantier(ctx, c.chantierId, LUNDI, { demi: "matin" });
+    assert.equal(await dateDesTravaux(f.id), choisie, "la date qu'il a choisie a suivi ses jours");
+  });
+
+  console.log("\n=== Sa fiche chantier, envoyée plus tard ===\n");
+  await essai("déclaré fini après son dernier jour, la fiche chantier dit son dernier jour, pas celui de l'envoi", async () => {
+    const c = await quatreJours("M. Caradec");
+    await terminerChantier(ctx, c.chantierId, aMidi(LUNDI));
+    // Sa facture partie six jours après son dernier jour : l'envoi pose la fin ce jour-là.
+    await lire(ctx, "UPDATE chantiers SET termine_at = $2::timestamptz WHERE id = $1", [c.chantierId, `${plus(c.dernier, 6)}T10:00:00Z`]);
+    assert.equal((await chargerFicheChantierPourPdf(ctx, c.chantierId))?.jour, c.dernier);
+    // Dit fini avant, c'est ce jour-là.
+    await lire(ctx, "UPDATE chantiers SET termine_at = $2::timestamptz WHERE id = $1", [c.chantierId, `${plus(LUNDI, 1)}T10:00:00Z`]);
+    assert.equal((await chargerFicheChantierPourPdf(ctx, c.chantierId))?.jour, plus(LUNDI, 1));
   });
 
   console.log("\n=== Ouverte le dernier jour, ou après ===\n");

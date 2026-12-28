@@ -10,6 +10,7 @@ import {
 } from "./disponibilites";
 import { enCapitale } from "./capitale";
 import { lendemain } from "./dates-du-mois";
+import { lePlusTot } from "./jour";
 
 /**
  * ═══════════════════════════════════════════════════════════════════════════
@@ -86,6 +87,23 @@ export function creneauxOccupes(chantier: ChantierPose, poses: readonly Creneau[
  */
 export function dernierJourDuChantier(chantier: ChantierPose, poses: readonly Creneau[]): JourIso | null {
   return creneauxOccupes(chantier, poses).reduce<JourIso | null>((max, c) => (max === null || c.jour > max ? c.jour : max), null);
+}
+
+/**
+ * LA DATE DES TRAVAUX D'UNE FACTURE EN BROUILLON SUIT SES JOURS (sa 2 du
+ * 28 décembre 2026). Ouverte avant son dernier jour, la facture laisse le
+ * chantier au planning, où ses jours peuvent bouger : elle a proposé son
+ * dernier jour (`dateDesTravauxProposee`), et sans quoi elle partirait avec un
+ * jour où il n'a pas travaillé. **Une date qu'il a choisie reste la sienne** :
+ * seule la date qui était le dernier jour d'avant suit. `null` : rien à écrire.
+ */
+export function dateDesTravauxQuiSuit(
+  dateDuBrouillon: string | null,
+  dernierAvant: JourIso | null,
+  dernierApres: JourIso | null
+): JourIso | null {
+  if (dateDuBrouillon === null || dernierAvant === null || dernierApres === null) return null;
+  return dateDuBrouillon === dernierAvant && dernierApres !== dernierAvant ? dernierApres : null;
 }
 
 /**
@@ -463,13 +481,18 @@ export function deplacerCeQueLeJourPorte(
  * Envoyée plus tôt, la date à venir devient celle de l'envoi
  * (`datesDeLaFactureQuiPart`). Sans pose, le jour où il le facture : c'est le
  * seul fait connu, et il le corrige d'un geste s'il le faut.
+ *
+ * **Dit réalisé** (« Le chantier est réalisé ? »), il a fini aujourd'hui au
+ * plus tard : une date à venir prend ce jour, comme à l'envoi.
  */
 export function dateDesTravauxProposee(
   chantier: ChantierPose,
   poses: readonly Creneau[],
-  aujourdHui: JourIso
+  aujourdHui: JourIso,
+  declareRealise: boolean
 ): JourIso {
-  return dernierJourDuChantier(chantier, poses) ?? aujourdHui;
+  const proposee = dernierJourDuChantier(chantier, poses) ?? aujourdHui;
+  return declareRealise ? (lePlusTot(proposee, aujourdHui) as JourIso) : proposee;
 }
 
 /**

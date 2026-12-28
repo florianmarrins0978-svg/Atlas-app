@@ -238,7 +238,7 @@ console.log("— La date des travaux, d'après le planning —");
 cas("le dernier jour posé, quand il est passé", () => {
   const chantier = { jour: "2026-09-24", moment: "matin", dureeDemiJournees: 4 };
   // Deux journées, sautant le week-end s'il le faut : jeudi et vendredi.
-  assert.equal(dateDesTravauxProposee(chantier, [], "2026-10-03"), "2026-09-25");
+  assert.equal(dateDesTravauxProposee(chantier, [], "2026-10-03", false), "2026-09-25");
 });
 
 cas("les créneaux morcelés l'emportent sur le bloc", () => {
@@ -247,15 +247,21 @@ cas("les créneaux morcelés l'emportent sur le bloc", () => {
     { jour: "2026-09-24", moment: "matin" as const },
     { jour: "2026-09-29", moment: "apres_midi" as const },
   ];
-  assert.equal(dateDesTravauxProposee(chantier, poses, "2026-10-03"), "2026-09-29");
+  assert.equal(dateDesTravauxProposee(chantier, poses, "2026-10-03", false), "2026-09-29");
 });
 
 cas("jamais posé : le jour où il facture", () => {
-  assert.equal(dateDesTravauxProposee({ jour: null, moment: null, dureeDemiJournees: null }, [], "2026-10-03"), "2026-10-03");
+  assert.equal(dateDesTravauxProposee({ jour: null, moment: null, dureeDemiJournees: null }, [], "2026-10-03", false), "2026-10-03");
 });
 
 cas("posé plus tard qu'aujourd'hui : son dernier jour, que l'envoi ramène s'il finit plus tôt (sa 2 du 28 décembre 2026)", () => {
-  assert.equal(dateDesTravauxProposee({ jour: "2026-12-28", moment: "matin", dureeDemiJournees: 8 }, [], "2026-12-28"), "2026-12-31");
+  assert.equal(dateDesTravauxProposee({ jour: "2026-12-28", moment: "matin", dureeDemiJournees: 8 }, [], "2026-12-28", false), "2026-12-31");
+});
+
+cas("posé plus tard, mais dit réalisé : aujourd'hui, il a fini (« Le chantier est réalisé ? »)", () => {
+  assert.equal(dateDesTravauxProposee({ jour: "2026-12-28", moment: "matin", dureeDemiJournees: 8 }, [], "2026-12-28", true), "2026-12-28");
+  // Passé, dit réalisé ou non, son dernier jour reste.
+  assert.equal(dateDesTravauxProposee({ jour: "2026-09-24", moment: "matin", dureeDemiJournees: 4 }, [], "2026-10-03", true), "2026-09-25");
 });
 
 console.log("— Mr, Mme ou Entreprise (4 octobre 2026) —");
