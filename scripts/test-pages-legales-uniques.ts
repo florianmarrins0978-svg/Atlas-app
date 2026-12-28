@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
-import { texteDeLaPage } from "./generer-version-legale";
+import { texteDeLaPage } from "./_texte-page-legale";
 import { VERSIONS_DOCUMENTS, type TypeDocumentLegal } from "../src/server/documents-legaux/versions";
 import { jourDeLettre } from "../src/lib/jour";
 import { EDITEUR } from "../src/lib/attestation-caisse";
@@ -41,6 +41,8 @@ import { COURRIEL_DE_CAUSE } from "../src/lib/contact-cause";
  *     l'appli ne sert pas, sans retour (sa règle du 24 décembre 2026).
  * La comparaison du corps passe par `texteDeLaPage`, la lecture même qui a
  * fabriqué la version : deux lectures auraient divergé.
+ * Une retouche de la tête, du bandeau ou du pied, qui ne sont pas acceptés,
+ * ne compte pas pour un changement du texte (le lot des conditions, même jour).
  *
  * **Elle sait échouer** : chaque écart est d'abord fabriqué, et doit être vu.
  */
@@ -154,7 +156,19 @@ assert.ok(
   ecartsALaVersion(cguReelle.replace(/(\bVersion [0-9][\w.-]*, en vigueur le )[^.<]*/, "$11er janvier 2020"), "cgu").some((e) => e.includes("1er janvier 2020")),
   "une tête qui dit une autre date passe"
 );
-console.log("✅ Le contrôle sait échouer : un éditeur tu ou dit inexistant, un lien mort, une ancre sans cible, un mot changé dans le corps accepté, une tête à une autre version ou une autre date sont vus");
+// La lecture du corps : un mot changé dans un article est vu, une retouche de
+// la tête ou du pied, qu'on n'accepte pas, ne l'est pas.
+{
+  const page =
+    `<header><p class="date">Version 7, en vigueur le 15 janvier 2027</p></header>` +
+    `<h2 id="art1"><span class="num">ARTICLE 1</span>Langue</h2><p>La version française fait seule foi.</p>` +
+    `<footer><p>Version 7, en vigueur le 15 janvier 2027.</p></footer>`;
+  const texte = texteDeLaPage(page);
+  assert.notEqual(texteDeLaPage(page.replace("fait seule foi", "fait foi")), texte, "un mot changé dans un article n'est pas vu");
+  assert.equal(texteDeLaPage(page.replace("<header>", "<header>Retouche ")), texte, "une retouche de l'en-tête est prise pour un changement du texte accepté");
+  assert.equal(texteDeLaPage(page.replace("<footer>", "<footer>Retouche ")), texte, "une retouche du pied est prise pour un changement du texte accepté");
+}
+console.log("✅ Le contrôle sait échouer : un éditeur tu ou dit inexistant, un lien mort, une ancre sans cible, un mot changé dans le corps accepté, une tête à une autre version ou une autre date sont vus, et une retouche de la tête ou du pied n'est pas prise pour le texte");
 
 /* ── Les deux exemplaires ─────────────────────────────────────────────────── */
 let fautes = 0;
@@ -179,6 +193,7 @@ for (const page of EXEMPLAIRES) {
   console.error(`   public/ : ${(b[ligne] ?? "(fin du fichier)").trim().slice(0, 120)}`);
 }
 
+
 // Un contrôle qui mesure zéro ne mesure rien (`CLAUDE.md` §5) : deux fichiers
 // vides seraient « identiques », et l'on ferait accepter une page blanche.
 assert.ok(caracteres > 20_000, `seulement ${caracteres} caractères lus : les pages légales sont vides ou introuvables`);
@@ -198,7 +213,9 @@ if (ecarts.length === 0) {
 if (fautes > 0 || ecarts.length > 0) {
   console.error(
     "\nUne page légale dit autre chose que ce qu'elle recopie, ou que son double. " +
-      "Corriger la source qui fait foi, puis la page : jamais laisser deux textes vivre."
+      "Corriger la source qui fait foi, puis la page : jamais laisser deux textes vivre. " +
+      "Un corps qui n'est plus celui de la version : en poser une nouvelle (scripts/generer-version-legale.ts). " +
+      "Un numéro, une date ou un lien faux : corriger la tête ou le pied, qu'on n'accepte pas."
   );
   process.exit(1);
 }

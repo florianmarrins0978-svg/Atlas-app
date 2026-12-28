@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas — Planche : le prix d'achat et sa TVA</title>
+<style>
+  :root{
+    --ground:#f5f3ee; --surface:#faf9f5; --raised:#ece9e1;
+    --ink:#1c1c1a; --ink-soft:#4a4a44; --muted:#8a8578;
+    --accent:#2f3b2f; --alert:#b5562a; --line:rgba(28,28,26,0.13);
+    --serif:Georgia,'Times New Roman',serif;
+    --sans:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --ground:#161815; --surface:#1d201c; --raised:#252924;
+      --ink:#eae7df; --ink-soft:#c2bdb1; --muted:#948f83;
+      --accent:#9fbd82; --alert:#e0885a; --line:rgba(234,231,223,0.17);
+    }
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);
+    line-height:1.65;}
+  main{max-width:44rem;margin:0 auto;padding:2.5rem 1.2rem 5rem;}
+  h1,h2,h3,h4{font-family:var(--serif);font-weight:600;line-height:1.2;
+    text-wrap:balance;margin:2rem 0 0.6rem;scroll-margin-top:1rem;}
+  h1{font-size:2rem;margin-top:0;}
+  h2{font-size:1.5rem;padding-top:1.2rem;border-top:1px solid var(--line);}
+  h3{font-size:1.12rem;}
+  h4{font-size:1rem;}
+  p{margin:0 0 0.9rem;}
+  a{color:var(--accent);text-underline-offset:3px;}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px;}
+  ul,ol{margin:0 0 1rem;padding-left:1.3rem;}
+  li{margin-bottom:0.4rem;}
+  li::marker{color:var(--muted);}
+  /* Le sommaire : des cibles larges, confortables au doigt sur téléphone. */
+  ol li a{display:inline-block;padding:0.15rem 0;}
+  blockquote{margin:1rem 0;padding:0.85rem 1.05rem;background:var(--raised);
+    border-left:3px solid var(--accent);border-radius:0 10px 10px 0;color:var(--ink-soft);}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:0.87em;
+    background:var(--raised);padding:0.1rem 0.35rem;border-radius:5px;}
+  hr{border:0;border-top:1px solid var(--line);margin:2rem 0;}
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;
+    background:var(--surface);margin:0 0 1.2rem;}
+  table{border-collapse:collapse;width:100%;font-size:0.92rem;min-width:22rem;}
+  th,td{text-align:left;padding:0.55rem 0.8rem;border-bottom:1px solid var(--line);
+    vertical-align:top;}
+  th{font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;
+    color:var(--muted);white-space:nowrap;}
+  tr:last-child td{border-bottom:none;}
+  .retour{display:inline-block;font-size:0.76rem;color:var(--muted);
+    text-decoration:none;margin:-0.3rem 0 1rem;}
+  .retour:hover{color:var(--accent);text-decoration:underline;}
+</style>
+</head>
+<body>
+<main>
+<h1 id="planche--le-prix-dachat-et-sa-tva">Planche : le prix d'achat et sa TVA</h1>
+<h2 id="le-verdict">Le verdict</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Point</th>
+<th>Verdict</th>
+<th>Ce qui le fonde</th>
+</tr></thead><tbody>
+<tr>
+<td>« Noter aussi la TVA que je vais payer quelque part » : c'est possible ?</td>
+<td><strong>oui, mais rien ne la garde aujourd'hui</strong> : un prix d'achat n'a qu'un prix hors taxes en base, et la lecture d'un devis ne demande que lui</td>
+<td><code>src/server/db/schema.ts:5108</code> (<code>prix_ht</code>, seule colonne de prix de <code>prix_achat</code>) ; <code>src/server/ai/services/lire-devis-fournisseur.ts:34</code> (« prix_unitaire_ht : le prix unitaire HORS TAXES imprimé »)</td>
+</tr>
+<tr>
+<td>« L'appli prend le prix HT »</td>
+<td><strong>vrai</strong> : le devis dicté, le devis complet et la main d'œuvre d'un partenaire partent du hors taxes, multiplié par la marge</td>
+<td><code>prixDepuisAchat</code>, <code>src/lib/prix-achat.ts:369</code> (<code>new Decimal(c.prixHt).times(quantite)</code>) ; eux deux tiennent tout le chiffrage depuis un achat : <code>grep -rln "prixDepuisAchat|prixDUneLigneDictee" src</code>, 9 fichiers</td>
+</tr>
+<tr>
+<td>« Il faut prendre le prix TTC »</td>
+<td><strong>vrai en franchise de TVA, faux pour une entreprise qui la récupère.</strong> En franchise, la TVA payée au fournisseur ne se déduit pas : elle fait partie de ce que l'achat coûte. Une entreprise soumise à la TVA la récupère : son coût est le hors taxes. L'appli connaît ce réglage (« Votre TVA », Mon entreprise) et ne s'en sert pas ici</td>
+<td><code>regimeTva</code>, <code>src/server/db/schema.ts:222</code> ; non renseigné, il vaut « soumise » (<code>src/app/reglages/identite/page.tsx:97</code>)</td>
+</tr>
+<tr>
+<td>Le taux de chaque ligne</td>
+<td><strong>imprimé sur son devis</strong> (20 % sur les bûches, 5,5 % sur les sapins) : il se lit avec la ligne, comme le prix. Une étiquette n'en imprime aucun, un prix tapé non plus : ils le demandent</td>
+<td>sa photo du devis du 28 décembre 2026 (gardée hors du dépôt, qui est public)</td>
+</tr>
+<tr>
+<td>La planche</td>
+<td><strong>faite</strong> sur la vraie fiche d'un fournisseur et la vraie liste : « Ses prix » (aujourd'hui, et le hors taxes puis le TTC), « Donner sa TVA » (la feuille d'un prix touché, et l'étiquette lue), « Une étiquette depuis la liste » (aujourd'hui, et le choix du fournisseur puis le prix)</td>
+<td><code>appli/soignee/tva-du-prix-d-achat.html</code></td>
+</tr>
+</tbody></table></div>
+<h2 id="la-demande">La demande</h2>
+<blockquote>D'ailleurs j'ai envoyer ça ça a marcher mais je me demande si on peux pas noter aussi la tva que je vais payer qlq part ? On peut marquer le prix ht puis le prix avec la tva que je vais payer Et quand on la note dans le devis on note le prix ttc direct Et d'ailleurs il faut noter prendre le prix ttc lappli prend le prix ht</blockquote>
+<p>Et, le même jour, sur la photo de l'étiquette du photinia : <em>« Peux importe par quelle porte je passe il doit pouvoir reconnaître et enregistrer un devis une étiquette »</em>.</p>
+<h2 id="ce-qui-a-été-fait-autrement-que-prévu-et-pourquoi">Ce qui a été fait autrement que prévu, et pourquoi</h2>
+<ul>
+<li><strong>Une planche, pas de code</strong> pour l'affichage et le geste : c'est une demande d'apparence sur un écran existant, elle se dessine d'abord (<code>CLAUDE.md</code> §3 bis).</li>
+<li><strong>Le prix du devis client en franchise n'est pas dessiné</strong> : il ne change pas l'écran du devis, seulement le montant et la phrase sous la ligne (« Acheté 18,99 € TTC chez… »). La question qu'il pose (un prix sans TVA connue) se tranche ci-dessous.</li>
+<li><strong>« Sans TVA » à côté de 5,5, 10 et 20 %</strong> : un fournisseur en franchise, ou une sous-traitance autoliquidée, facture sans TVA. Le TTC est alors le hors taxes.</li>
+<li><strong>Le taux n'est jamais deviné</strong> : une plante n'est pas toujours à 10 %, et le dépôt n'invente pas une donnée (<code>CLAUDE.md</code> §4). Sans taux, la ligne dit « TVA à donner ».</li>
+</ul>
+<h2 id="ce-qui-est-vrai-ce-qui-est-inventé">Ce qui est vrai, ce qui est inventé</h2>
+<p>La fiche, ses feuilles et la liste sont les vraies, figées par <code>appli/scripts/tva-du-prix-d-achat/figer.mjs</code> sur le compte de démonstration, lecture par un faux modèle (<code>scripts/eprouver-etiquette-importee.mts</code> dit pourquoi). Les fournisseurs (Ferme des Coteaux, Pépinière du Val), le devis « Sapins de Noël » et les prix sont inventés ; les taux sont ceux de son devis. Refaire la planche : <code>DATABASE_URL=… npx tsx appli/scripts/tva-du-prix-d-achat/figer.mjs &lt;dossier&gt;</code>, puis <code>node appli/scripts/tva-du-prix-d-achat/composer.mjs &lt;dossier&gt; appli/soignee/tva-du-prix-d-achat.html</code>.</p>
+<h2 id="les-contrôles">Les contrôles</h2>
+<ul>
+<li><code>node scripts/planche-figee/parcourir.mjs</code> sur la planche : 15 gestes (chaque sujet, chaque variante, une ligne touchée, un taux choisi, « Enregistrer », « Annuler », les deux boutons de l'étiquette, « Un nouveau fournisseur », un fournisseur choisi), chaque état attendu atteint, « gestes sans mot ni réponse : 0 », aucune erreur. Chaque état regardé à 390 px.</li>
+<li>Tout touché, bouton par bouton, dans chacun des 7 états (<code>toucherTout</code>, <code>appli/scripts/_toucher-tout.mjs</code>) : 68 boutons touchés, et les 4 taux de chacune des 3 feuilles (12), qui changent la ligne sous la case (24 € : 25,32, 26,40, 28,80 € TTC, puis 24,00 € sans TVA). Trois passages : 0 muet, 0 erreur. Les boutons couverts (la liste sous la fiche, la fiche sous une feuille) ne se touchent pas chez lui non plus.</li>
+<li>Trouvé en touchant, corrigé avant publication : « Fermer » passait sous la phrase de l'étiquette ; « Retirer » plantait, la ligne portant la même marque que les boutons de taux (<code>data-taux</code>) ; la planche avait sa propre bulle en double de celle du cadre commun, et ses deux minuteries rendaient muet un bouton au hasard. Elle passe désormais par celle du cadre ; une ligne « sans TVA » le disait deux fois, le mot en trop est parti.</li>
+<li><code>npm run niveau</code> : niveau 1, « rien qui s'exécute », aucun contrôle exigé.</li>
+</ul>
+<h2 id="ce-que-le-lot-a-supprimé">Ce que le lot a supprimé</h2>
+<p>Rien : une planche ajoute une page à regarder, elle ne compense rien dans le code.</p>
+<h2 id="ce-qui-reste-ouvert-et-qui-le-tranche">Ce qui reste ouvert, et qui le tranche</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Point</th>
+<th>Qui</th>
+</tr></thead><tbody>
+<tr>
+<td>Le hors taxes puis le TTC sur chaque prix, et la feuille qui donne sa TVA : oui, ou autrement</td>
+<td>lui</td>
+</tr>
+<tr>
+<td>L'étiquette déposée depuis la liste : chez qui, puis son prix</td>
+<td>lui</td>
+</tr>
+<tr>
+<td>En franchise, un prix dont la TVA n'est pas connue (ses prix d'avant, une étiquette, un prix tapé) : A, la ligne de son devis reste « à chiffrer » jusqu'à ce qu'il la donne ; B, elle se chiffre au hors taxes et le dit</td>
+<td>lui</td>
+</tr>
+<tr>
+<td>Son réglage « Votre TVA » : franchise ou non. Le TTC ne devient son coût que s'il est en franchise</td>
+<td>lui (Mon entreprise)</td>
+</tr>
+<tr>
+<td>Puis le code : la colonne du taux (migration, nullable), la lecture du taux sur chaque ligne d'un devis, la règle du coût selon le réglage (<code>prixDepuisAchat</code>, le plan d'arrosage), les écrans</td>
+<td>la session, une fois ses choix faits</td>
+</tr>
+</tbody></table></div>
+<h2 id="la-mesure">La mesure</h2>
+<ul>
+<li>trouvé par la revue : 0 (une planche ne passe pas la revue de code ; ses gestes sont joués par <code>parcourir.mjs</code>)</li>
+<li>trouvé par le patron après livraison : 0</li>
+</ul>
+</main>
+</body>
+</html>

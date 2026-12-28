@@ -2,18 +2,24 @@
 
 Trié le 26 décembre 2026 (`docs/lot-tri-du-todo.md`) : 410 entrées en sont sorties, 363 réglées et 47 vieux essais sans trace retirés sur son « Oui » (ses phrases qui n'étaient écrites nulle part ailleurs sont recopiées dans ce document) ; 208 autres, que le tri croit réglées mais qui portent un reste possible, sont restées, marquées « [tri du 26 décembre 2026 : réglé, sauf un reste à relire] ». Elles se relisent telles qu'elles étaient par `git show 553f026:TODO.md`, et un renvoi « `TODO.md` §… » d'un document plus ancien y trouve sa cible.
 
-## ⏳ LA SARL REPRISE GARDE SON SIRET (28 décembre 2026) : CORRIGÉ SUR LA BRANCHE `claude/friendly-wright-xn3y45` ; SON GO POUR LA BATTERIE ET `main`
+## ⏳ LE PRIX D'ACHAT ET SA TVA (28 décembre 2026) : PLANCHE PUBLIÉE ; À LUI DE CHOISIR
+
+- Ses demandes : *« je me demande si on peux pas noter aussi la tva que je vais payer qlq part ? »*, *« On peut marquer le prix ht puis le prix avec la tva que je vais payer »*, *« Et quand on la note dans le devis on note le prix ttc direct »*, *« il faut noter prendre le prix ttc lappli prend le prix ht »*. Sa planche : `appli/soignee/tva-du-prix-d-achat.html`. Le détail : `docs/lot-planche-tva-du-prix-d-achat.md`.
+- À lui : le hors taxes puis le TTC sur chaque prix, et la feuille qui donne sa TVA ; l'étiquette déposée depuis la liste (chez qui, puis son prix) ; en franchise, un prix sans TVA connue : A, sa ligne reste « à chiffrer » ; B, chiffrée au hors taxes et dite ; son réglage « Votre TVA ».
+- Puis à coder : le taux d'un prix d'achat (migration, nullable), sa lecture sur chaque ligne d'un devis (`lire-devis-fournisseur.ts`), le coût TTC en franchise et HT sinon, une seule règle sous `prixDepuisAchat` (`src/lib/prix-achat.ts`) et le plan d'arrosage (`src/lib/arrosage/prix-du-plan.ts`).
+
+## ⏳ LA SARL REPRISE GARDE SON SIRET (28 décembre 2026) : LIVRÉ SUR `main` LE 28 DÉCEMBRE 2026 ; RESTE UN GESTE À LUI
 
 - Sa remarque : *« quand je Repprend mon client sarl et que j'ai déjà écrit son siret il me le réécrit pas il faut le garder en mémoire »*. Le détail : `docs/lot-sarl-garde-son-siret.md`.
-- Niveau 3 : `npm run verifier:avant-livraison` sur son oui, puis `main`.
+- ~~Niveau 3 : `npm run verifier:avant-livraison` sur son oui, puis `main`~~ : livré le 28 décembre 2026, avec les deux lots ci-dessous (`docs/lot-sarl-garde-son-siret.md`, « La mesure »).
 - À lui, sur son espace : si le SIRET de sa SARL n'est pas sur sa fiche (tapé après une photo, avant le correctif), le retaper une fois.
 
-## ⏳ LE SIRET REMPLIT LA FICHE CLIENT (28 décembre 2026) : SA A, CODÉE SUR LA BRANCHE `claude/friendly-wright-xn3y45` ; SON GO POUR LA BATTERIE ET `main`
+## ⏳ LE SIRET REMPLIT LA FICHE CLIENT (28 décembre 2026) : SA A, LIVRÉE SUR `main` LE 28 DÉCEMBRE 2026 ; RESTE CE QUI SUIT
 
 - Sa question : *« Quand je tape le siret de l'entreprise ça serait bien qu'il remplisse automatiquement les infos qu'il connaît c'est possible ? Et pour public aussi non ? »* ; son choix : *« La A. Et oui »*. Le détail : `docs/lot-registre-sous-le-siret.md`, `ARCHITECTURE.md` §783.
-- Niveau 3, avec le lot de la SARL ci-dessus : `npm run verifier:avant-livraison` sur son oui, puis `main`.
+- ~~Niveau 3, avec le lot de la SARL ci-dessus : `npm run verifier:avant-livraison` sur son oui, puis `main`~~ : livré le 28 décembre 2026. Seconde batterie : base 800 sur 800, navigateur 279 sur 280 ; le rouge, `test-bloquer-sans-devis-e2e` « un chantier qui attend, venu d'un devis parti… », rouge dans les deux batteries au même endroit (la carte du jour libre ne s'ouvre pas en 15 secondes), vert joué seul sur `main` e810d18 et sur le lot (`verifier-rouge-prealable.ts`). Il ne touche aucun écran de ces lots ; pourquoi il rougit seulement dans la batterie n'est pas cherché (une suite d'avant qui occupe le jour choisi, hypothèse non vérifiée).
 - VIES : sa forme vérifiée le 28 décembre 2026 contre le vrai service, par le code (`ARCHITECTURE.md` §783). Depuis son serveur : pas vérifié ici, et rien à lui demander (sa consigne du 29 novembre, plus bas) ; sans réponse, la fiche ne montre aucun n° TVA, le reste marche.
-- ~~La page de confidentialité ne nomme ni le registre des entreprises ni VIES~~ : corrigée le 28 décembre 2026 sur sa demande, version 0.2, avec les dix-sept autres destinataires qu'elle taisait (`docs/lot-confidentialite-destinataires.md`), et figée en version 0.2 dans `versions.ts` à la place de canevas-2, qui disait encore « Atlas ». L'éditeur, l'hébergeur et le contact y sont ceux des conditions générales. La tête, le bandeau et le pied des conditions générales (« ATLAS », « Version 0.1 » sur le texte de la version 7, l'éditeur dit inexistant, le lien vers `essais.html`) corrigés le même jour : ils ne font pas partie du texte accepté (`texteDeLaPage`, `scripts/generer-version-legale.ts`). Les copies sont tenues : `test-pages-legales-uniques.ts` (l'éditeur, le corps égal à la dernière version, les liens), `test-confidentialite-suit-le-registre.ts` (les destinataires, les durées), `test-nom-cause.ts` (qui lit aussi `public/`).
+- ~~La page de confidentialité ne nomme ni le registre des entreprises ni VIES~~ : corrigée le 28 décembre 2026 sur sa demande, version 0.2, avec les dix-sept autres destinataires qu'elle taisait (`docs/lot-confidentialite-destinataires.md`), et figée en version 0.2 dans `versions.ts` à la place de canevas-2, qui disait encore « Atlas ». L'éditeur, l'hébergeur et le contact y sont ceux des conditions générales. La tête, le bandeau et le pied des conditions générales (« ATLAS », « Version 0.1 » sur le texte de la version 7, l'éditeur dit inexistant, le lien vers `essais.html`) corrigés le même jour : ils ne font pas partie du texte accepté (`texteDeLaPage`, `scripts/_texte-page-legale.ts` ; même correction dans `docs/lot-conditions-version-7.md`, réunie à la fusion). Les copies sont tenues : `test-pages-legales-uniques.ts` (l'éditeur, le corps égal à la dernière version, les liens), `test-confidentialite-suit-le-registre.ts` (les destinataires, les durées), `test-nom-cause.ts` (qui lit aussi `public/`).
 - Réglages n'a pas de suite navigateur pour sa fiche du registre (le serveur de la batterie interrogerait le vrai registre) : un faux registre servi par la batterie (`REGISTRE_ENTREPRISES_BASE`) le permettrait, déjà noté plus bas, sous « LE SIRET QUI REPREND L'ENTREPRISE DU REGISTRE ».
 
 ## ⏳ LA FACTURE D'ACOMPTE, POUR TOUS SES CLIENTS (27 et 28 décembre 2026) : SA A, CODÉE SUR SA BRANCHE ; À LUI DE CONFIRMER LA 2 SUR SA PLANCHE, PUIS SON GO POUR LA BATTERIE ET `main`
@@ -1302,6 +1308,7 @@ attend son « oui ». **Ce qu'elle ne règle pas, et qui bloque le lancement** :
 | l'e-mail de préavis à trente jours d'une nouvelle version et d'une hausse de prix (14.7, 15) | moi, avec le nom de domaine |
 | le trou du SIREN saisi après la carte (14.2), et la fiche de chantier fermée dans l'essai sans carte | moi |
 | l'attestation de caisse (`docs/A-FAIRE.md` §19), dont l'article 3 ne dit encore rien | moi, puis lui |
+| ~~le bandeau « brouillon » de la page publique, qui dit encore « Atlas » et « la société reste à constituer »~~ : corrigé le 28 décembre 2026, sans version nouvelle : l'en-tête, le bandeau et le pied ne sont pas dans le texte accepté (`docs/lot-conditions-version-7.md`) | fait |
 
 ## ⏳ GARDER SES FACTURES AU DÉPART (1er décembre 2026) : SUR `main` (0209 ET 0210) ; RESTE L'APPEL PLANIFIÉ DE LA PURGE, À LUI
 

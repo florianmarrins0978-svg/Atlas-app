@@ -98,7 +98,7 @@
 <tr>
 <td>« Ce n'est pas lui » retire les numéros qu'Atlas a posés, garde ceux que tu as retouchés</td>
 <td>corrigé</td>
-<td><code>FormulaireNouveauChantier.tsx:323-328</code> (<code>parLui</code>) et <code>ceNestPasLui</code></td>
+<td><code>FormulaireNouveauChantier.tsx:329</code> (<code>retouche</code>, appelée par chaque case ; <code>parLui</code> jusqu'à la batterie) et <code>ceNestPasLui</code></td>
 </tr>
 <tr>
 <td>un SIRET différent de celui de sa fiche ne le remplace pas</td>
@@ -347,8 +347,8 @@
 <td><code>npx tsc --noEmit</code> : code 0, après les dernières retouches</td>
 </tr>
 <tr>
-<td>batterie (<code>npm run verifier:avant-livraison</code>)</td>
-<td>pas jouée : niveau 3, elle attend ton oui</td>
+<td>batterie (<code>npm run verifier:avant-livraison</code>), sur ton oui du 28 décembre 2026, les trois lots ensemble</td>
+<td>première : lint rouge, 8 erreurs <code>react-hooks/refs</code> sur <code>FormulaireNouveauChantier.tsx:327</code>. <code>parLui</code> fabriquait au rendu le gestionnaire qui touche <code>posesParAtlas</code> ; il est remplacé par <code>retouche(champ)</code>, appelée dans chaque gestionnaire (8 cases). <code>npm run lint</code> : 0 erreur ; <code>test-client-reconnu-e2e</code>, <code>test-registre-sous-le-siret-e2e</code>, <code>test-choix-civilite-e2e</code>, <code>test-forme-juridique-e2e</code>, <code>test-modifier-client-e2e</code> : 5 sur 5</td>
 </tr>
 </tbody></table></div>
 <h2 id="ce-qui-reste-ouvert">Ce qui reste ouvert</h2>

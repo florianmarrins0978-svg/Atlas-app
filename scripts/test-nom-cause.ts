@@ -33,6 +33,10 @@ import { sansCommentaires } from "./_sans-commentaires";
 import { nomFichierSauvegarde } from "../src/lib/nom-sauvegarde";
 
 const RACINE = path.join(__dirname, "..", "src");
+// Les pages que l'appli sert telles quelles, hors de `src/` : la porte y
+// renvoie, et il les lit. « ATLAS » est resté dans l'en-tête des conditions
+// générales jusqu'au 28 décembre 2026, parce que ce contrôle ne les lisait pas.
+const PUBLIC = path.join(__dirname, "..", "public");
 // Avec une majuscule ou tout en capitales, jamais en minuscules : `atlas-`,
 // `data-atlas` et les noms internes gardent atlas (`ARCHITECTURE.md` §581).
 const VIEUX_NOM = /\b(?:Atlas|ATLAS)\b/;
@@ -63,16 +67,16 @@ function lignesAuVieuxNom(source: string): number[] {
   );
 }
 
-// Le code de l'appli, et les pages qu'elle sert telles quelles : la porte
-// renvoie à `public/conditions-utilisation.html`, qui disait « ATLAS » en tête
-// sans que ce contrôle la lise (sa question du 28 décembre 2026).
+// Le code de l'appli, et ses pages servies (`PUBLIC`).
+const PAGES_SERVIES = readdirSync(PUBLIC)
+  .filter((f) => f.endsWith(".html"))
+  .map((f) => path.join(PUBLIC, f));
+assert.ok(PAGES_SERVIES.length >= 2, `seulement ${PAGES_SERVIES.length} page(s) lue(s) dans public/ : les pages légales manquent`);
 const LUS = [
   ...readdirSync(RACINE, { recursive: true, encoding: "utf8" })
     .filter((f) => /\.(tsx?|js)$/.test(f))
     .map((f) => path.join(RACINE, f)),
-  ...readdirSync(path.join(RACINE, "..", "public"))
-    .filter((f) => f.endsWith(".html"))
-    .map((f) => path.join(RACINE, "..", "public", f)),
+  ...PAGES_SERVIES,
 ];
 
 console.log("=== L'application s'appelle Cause ===\n");
@@ -84,6 +88,7 @@ assert.deepEqual(lignesAuVieuxNom(`<p>\n  Atlas prépare le devis…\n</p>`), [2
 // Le nom tout en capitales : la porte (`/bienvenue`) le portait en grand, et
 // le contrôle ne le voyait pas (23 novembre 2026).
 assert.deepEqual(lignesAuVieuxNom(`<span>\n  ATLAS\n</span>`), [2], "le vieux nom en capitales n'est pas vu");
+assert.deepEqual(lignesAuVieuxNom(`<span class="nom">ATLAS</span>\n<!-- Atlas, hier -->`), [1], "le vieux nom d'une page servie n'est pas vu, ou son commentaire l'est");
 assert.deepEqual(lignesAuVieuxNom(`// Atlas range ici\nconst x = 2;`), [], "un commentaire est pris pour un libellé");
 assert.deepEqual(lignesAuVieuxNom(`const r = "atlas-" + id; estEvenementAtlas(r);`), [], "un nom interne est pris pour un libellé");
 assert.deepEqual(lignesAuVieuxNom("return `atlas-${nom}-${jour}.zip`;"), [1], "le nom de sa sauvegarde n'est pas vu");

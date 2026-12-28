@@ -108,7 +108,7 @@ Jouée une fois (skill `revue-des-oublis`), sur le lot avant ses corrections. Ch
 | contrôles du dépôt | `test-acces-routes-gardees.ts`, `test-corps-borne.ts`, `test-diagnostic-sans-secret.ts`, `test-types-perimes.ts`, `test-couches.ts`, `test-pas-de-doublon.ts`, `test-pas-de-pansement.ts`, `test-pas-de-code-mort.ts`, `test-aucun-tiret.ts`, `test-chartes-lisibles.ts`, `test-chiffre-dans-la-case.ts`, `test-nom-cause.ts`, `test-aucune-fleche.ts`, `test-toujours-un-retour.ts`, `test-une-seule-recherche.ts`, `test-ecritures-declarees.ts`, `test-coordonnees-dictees.ts`, `test-saisie-fiche-client.ts`, `test-todo-sans-titre-menteur.ts` , `test-mode-emploi.ts` : 22 sur 22, après les dernières retouches |
 | types | `npx tsc --noEmit` : code 0, après les dernières retouches |
 | l'écran | regardé : la fiche, « Reprendre », la mairie sous Entreprise puis Public, « Ses coordonnées », Réglages |
-| batterie (`npm run verifier:avant-livraison`) | pas jouée : niveau 3, elle attend ton oui |
+| batterie (`npm run verifier:avant-livraison`), sur ton oui du 28 décembre 2026, les trois lots ensemble et `main` fusionnée | première : suites base 799 sur 800, navigateur 279 sur 280, lint rouge. Le rouge base est de ce lot : `test-une-seule-capitale.ts`, `src/lib/reprise-du-registre.ts:98` recopiait la capitale en ligne ; il prend `enCapitale` (`src/lib/capitale.ts:14`), la copie est partie. Le lint est du lot de la SARL (`docs/lot-sarl-garde-son-siret.md`). Le rouge navigateur, `test-bloquer-sans-devis-e2e` (un délai d'attente sur le planning), n'ouvre aucun écran de ce lot : vert deux fois rejoué seul |
 
 ## Ce qui reste ouvert
 

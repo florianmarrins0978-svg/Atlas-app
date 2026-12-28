@@ -225,6 +225,7 @@ Jouée sur la seconde partie, le lot entier comparé à `96293dc`. Elle a rendu 
 
 | Point | Qui le tranche |
 |---|---|
+| ~~la page des conditions générales (« ATLAS », l'éditeur, le lien du pied) : une version nouvelle, acceptée de nouveau~~ : corrigée le 28 décembre 2026 sans version nouvelle, ici (point 1) et dans `docs/lot-conditions-version-7.md`, réunis à la fusion | fait |
 | la localisation de Google, Apple et Sentry ; le refus d'entraînement chez Anthropic ; le chiffrement au repos chez Scaleway | toi, puis un juriste ; pas vérifiable ici |
 | le planificateur des purges et de l'effacement des comptes fermés (`/api/cron/purge-fichiers`) | déjà dans `TODO.md` ; la page le dit « pas encore » |
 | la page entière, toujours un brouillon « non publiable en l'état » | un juriste (`TODO.md`) |
