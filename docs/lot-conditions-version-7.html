@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas — Les conditions générales disent Cause, leur version 7, et un retour qui mène quelque part</title>
+<style>
+  :root{
+    --ground:#f5f3ee; --surface:#faf9f5; --raised:#ece9e1;
+    --ink:#1c1c1a; --ink-soft:#4a4a44; --muted:#8a8578;
+    --accent:#2f3b2f; --alert:#b5562a; --line:rgba(28,28,26,0.13);
+    --serif:Georgia,'Times New Roman',serif;
+    --sans:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --ground:#161815; --surface:#1d201c; --raised:#252924;
+      --ink:#eae7df; --ink-soft:#c2bdb1; --muted:#948f83;
+      --accent:#9fbd82; --alert:#e0885a; --line:rgba(234,231,223,0.17);
+    }
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);
+    line-height:1.65;}
+  main{max-width:44rem;margin:0 auto;padding:2.5rem 1.2rem 5rem;}
+  h1,h2,h3,h4{font-family:var(--serif);font-weight:600;line-height:1.2;
+    text-wrap:balance;margin:2rem 0 0.6rem;scroll-margin-top:1rem;}
+  h1{font-size:2rem;margin-top:0;}
+  h2{font-size:1.5rem;padding-top:1.2rem;border-top:1px solid var(--line);}
+  h3{font-size:1.12rem;}
+  h4{font-size:1rem;}
+  p{margin:0 0 0.9rem;}
+  a{color:var(--accent);text-underline-offset:3px;}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px;}
+  ul,ol{margin:0 0 1rem;padding-left:1.3rem;}
+  li{margin-bottom:0.4rem;}
+  li::marker{color:var(--muted);}
+  /* Le sommaire : des cibles larges, confortables au doigt sur téléphone. */
+  ol li a{display:inline-block;padding:0.15rem 0;}
+  blockquote{margin:1rem 0;padding:0.85rem 1.05rem;background:var(--raised);
+    border-left:3px solid var(--accent);border-radius:0 10px 10px 0;color:var(--ink-soft);}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:0.87em;
+    background:var(--raised);padding:0.1rem 0.35rem;border-radius:5px;}
+  hr{border:0;border-top:1px solid var(--line);margin:2rem 0;}
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;
+    background:var(--surface);margin:0 0 1.2rem;}
+  table{border-collapse:collapse;width:100%;font-size:0.92rem;min-width:22rem;}
+  th,td{text-align:left;padding:0.55rem 0.8rem;border-bottom:1px solid var(--line);
+    vertical-align:top;}
+  th{font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;
+    color:var(--muted);white-space:nowrap;}
+  tr:last-child td{border-bottom:none;}
+  .retour{display:inline-block;font-size:0.76rem;color:var(--muted);
+    text-decoration:none;margin:-0.3rem 0 1rem;}
+  .retour:hover{color:var(--accent);text-decoration:underline;}
+</style>
+</head>
+<body>
+<main>
+<h1 id="les-conditions-générales-disent-cause-leur-version-7-et-un-retour-qui-mène-quelque-part">Les conditions générales disent Cause, leur version 7, et un retour qui mène quelque part</h1>
+<p>28 décembre 2026. Ta demande de corriger la page des conditions générales par une version nouvelle.</p>
+<h2 id="le-verdict">Le verdict</h2>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th>Verdict</th>
+<th>Ce que la correction a supprimé</th>
+<th>Fichier</th>
+</tr></thead><tbody>
+<tr>
+<td>« ATLAS » en tête</td>
+<td><strong>corrigé</strong> : « CAUSE », comme la page de confidentialité</td>
+<td>le vieux nom</td>
+<td><code>appli/conditions-utilisation.html:127</code>, son double dans <code>public/</code></td>
+</tr>
+<tr>
+<td>« l'éditeur n'existe pas encore » dans le bandeau</td>
+<td><strong>corrigé</strong> : la raison est partie, « Trois raisons » devient « Deux raisons » ; les deux autres restent, elles sont vraies (le contrat de sous-traitance est en [À COMPLÉTER], la purge ne tourne pas)</td>
+<td>la ligne de l'éditeur</td>
+<td><code>appli/conditions-utilisation.html:138</code> (la ligne retirée suivait)</td>
+</tr>
+<tr>
+<td>le pied vers <code>essais.html</code></td>
+<td><strong>corrigé</strong> : « Retour » vers <code>./</code>, en tête et au pied, comme la page de confidentialité</td>
+<td>le lien vers les maquettes</td>
+<td><code>appli/conditions-utilisation.html:125</code>, <code>:478</code></td>
+</tr>
+<tr>
+<td>le numéro et la date</td>
+<td><strong>corrigé</strong> : « Version 7, brouillon du 15 décembre 2026 », en tête et au pied ; la page disait « Version 0.1, brouillon du 8 septembre 2026 » pendant que la porte faisait accepter la version 7</td>
+<td>la date de septembre</td>
+<td><code>versions.ts:1938</code> (le 15 décembre, la ligne de l’hébergeur)</td>
+</tr>
+<tr>
+<td>une version nouvelle</td>
+<td><strong>refusée, et c'est le point à retenir</strong> : les trois défauts sont dans l'en-tête, le bandeau et le pied, que <code>texteDeLaPage</code> retire avant de fabriquer une version (« des aides de lecture »). Le texte accepté ne change pas d'un caractère : la page dit mot pour mot la version 7. Une version 8 identique ferait réaccepter à chacun le même texte, et partir un e-mail de préavis pour un changement qui n'existe pas</td>
+<td>rien : aucune version n'est posée</td>
+<td><code>scripts/_texte-page-legale.ts:19</code></td>
+</tr>
+<tr>
+<td>ce qui laissait passer l'écart</td>
+<td><strong>corrigé à la racine</strong> : <code>generer-version-cgu.ts</code> disait que <code>test-pages-legales-uniques</code> refuse tout écart avec la version ; il ne comparait que <code>appli/</code> et <code>public/</code>. Il compare maintenant le texte de la page à la dernière version, le numéro annoncé à celui qu'on fait accepter, et chaque lien à une page servie</td>
+<td>la phrase fausse de <code>generer-version-cgu.ts</code></td>
+<td><code>scripts/test-pages-legales-uniques.ts</code></td>
+</tr>
+<tr>
+<td>le vieux nom, que rien ne voyait</td>
+<td><strong>corrigé à la racine</strong> : <code>test-nom-cause</code> ne lisait que <code>src/</code> ; il lit aussi les pages de <code>public/</code>, que la porte sert</td>
+<td></td>
+<td><code>scripts/test-nom-cause.ts</code></td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-qui-a-été-fait-autrement-et-pourquoi">Ce qui a été fait autrement, et pourquoi</h2>
+<ul>
+<li><strong>Pas de version 8.</strong> Tu as écrit : <em>« C'est un texte accepté : une version publiée ne change jamais »</em>. C'est vrai du texte qu'on accepte, et il ne change pas : <code>texteDeLaPage(page)</code> rend exactement <code>VERSIONS_DOCUMENTS</code> cgu 7 (comparé avant et après, <code>===</code> vrai). La session précédente l'avait cru dans le texte accepté (<code>docs/lot-confidentialite-destinataires.md</code>) ; c'était faux, et ce document le corrige. Si tu veux tout de même une version 8, c'est une commande, mais elle ne changerait que son numéro.</li>
+<li><strong>La lecture de la page part dans un module</strong> (<code>scripts/_texte-page-legale.ts</code>) : <code>generer-version-cgu.ts</code> est un script d'entrée, qui ne s'importe pas (<code>test-scripts-entree-non-importes.ts</code>), et le contrôle doit lire la page par la même règle que celle qui fabrique une version.</li>
+<li><strong>La batterie entière n'est pas jouée</strong> : le lot est de niveau 2 (<code>npm run niveau</code>), son contrôle est <code>npm run verifier:avant-fusion</code> et six suites navigateur.</li>
+</ul>
+<h2 id="la-demande">La demande</h2>
+<blockquote>2. Après, dans un lot à part : corrige mes conditions générales par une version nouvelle.    - La page appli/conditions-utilisation.html (et son double dans public/) a trois défauts. Elle dit « ATLAS » en tête (ligne 125). Elle dit « l'éditeur n'existe pas encore » dans son bandeau (ligne 138), alors que son article 1 le nomme. Et son pied renvoie à essais.html (ligne 477), que l'appli ne sert pas.    - C'est un texte accepté : une version publiée ne change jamais.    - Lis d'abord scripts/generer-version-cgu.ts, la dernière version cgu de src/server/documents-legaux/versions.ts (ligne 1950) et src/server/repositories/preavis-documents.ts.    - Corrige la page sur le modèle de appli/confidentialite.html : le nom Cause, un retour ./ en tête et au pied, le numéro et la date de version. Puis pose la version neuve par le script.    - Vérifie qu'elle est présentée à la connexion et acceptée par un geste : test-acceptation-documents, test-documents-legaux sur une base montée, test-porte-bienvenue, test-pages-legales-uniques.    - Comme tout lot : son document de retour, sa revue indépendante, puis la batterie et main.</blockquote>
+<h2 id="les-inventaires">Les inventaires</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Liste</th>
+<th>Commande qui l'a tirée du code</th>
+<th>Nombre</th>
+</tr></thead><tbody>
+<tr>
+<td>fichiers du lot (code)</td>
+<td><code>git diff --name-only origin/main...HEAD</code></td>
+<td>6</td>
+</tr>
+<tr>
+<td>écrans atteints</td>
+<td><code>npm run niveau</code></td>
+<td>1 (<code>/bienvenue</code>)</td>
+</tr>
+<tr>
+<td>pages que l'appli sert hors de <code>src/</code></td>
+<td><code>ls public/*.html</code></td>
+<td>2</td>
+</tr>
+<tr>
+<td>liens de la page des conditions, hors ancres</td>
+<td><code>grep -o 'href="[^"]*"' public/conditions-utilisation.html | grep -v 'href="#'</code></td>
+<td>7 (<code>./</code> deux fois, <code>confidentialite.html</code> cinq fois)</td>
+</tr>
+<tr>
+<td>versions cgu déclarées</td>
+<td><code>grep -c 'type: "cgu"' src/server/documents-legaux/versions.ts</code></td>
+<td>7, la dernière est la 7</td>
+</tr>
+<tr>
+<td>pages de <code>public/</code> qui disent encore Atlas</td>
+<td><code>grep -lw "ATLAS|Atlas" public/*.html</code></td>
+<td>0 (1 avant)</td>
+</tr>
+<tr>
+<td>ce qui lit la page par <code>texteDeLaPage</code></td>
+<td><code>git grep -ln texteDeLaPage</code></td>
+<td>3 : le module, le script, le contrôle</td>
+</tr>
+<tr>
+<td>ce qui emploie la page</td>
+<td><code>git grep -n "conditions-utilisation" -- 'src/*' 'scripts/*'</code></td>
+<td>4 hors du lot : <code>bienvenue/page.tsx:100</code>, <code>test-porte-bienvenue.ts</code>, <code>test-essai-avec-carte.ts</code>, <code>capture-documents-legaux.mts</code></td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-que-chaque-modification-peut-casser-ailleurs">Ce que chaque modification peut casser ailleurs</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Modification</th>
+<th>Le même défaut ailleurs</th>
+<th>Qui emploie ce qui a été touché</th>
+<th>Ce qui y a été joué (la suite, ou « pas vérifié »)</th>
+</tr></thead><tbody>
+<tr>
+<td>l'en-tête, le bandeau et le pied de la page</td>
+<td><code>grep -lw "ATLAS|Atlas" public/*.html</code> : 0 ; <code>grep -rn "essais.html" public/</code> : 0 ; <code>grep -rln "Version 0\.1" public/ appli/*.html</code> : 0</td>
+<td><code>npm run niveau</code> : 1 écran (<code>/bienvenue</code>, qui y renvoie)</td>
+<td><code>test-pages-legales-uniques.ts</code>, <code>test-porte-bienvenue.ts</code> 8 sur 8, <code>test-essai-avec-carte.ts</code>, <code>test-garde-tirets.ts</code>, <code>test-toujours-un-retour.ts</code>, <code>test-aucune-fleche.ts</code> : verts ; la page regardée à 390 px, claire et sombre, sans débord ; ses deux « Retour » et son lien de confidentialité touchés : 200</td>
+</tr>
+<tr>
+<td>le texte accepté</td>
+<td><code>npx tsx scripts/generer-version-cgu.ts --ecrire &lt;f&gt;</code> puis comparé à la version 7 : identique</td>
+<td><code>git grep -n "documentsEnVigueur|VERSIONS_DOCUMENTS" -- src</code> : la porte, le préavis, l'acceptation</td>
+<td><code>test-acceptation-documents.ts</code> 17 cas, <code>test-documents-legaux.ts</code> 12 sur 12 sur une base montée ; <code>npm run test:e2e -- --seulement "creer-son-compte,marche-arriere,garde-des-pages,accueil-vide-porte,session-perimee"</code> : 5 sur 5</td>
+</tr>
+<tr>
+<td><code>texteDeLaPage</code> déplacée</td>
+<td><code>git grep -n "export function texteDeLaPage"</code> : 1</td>
+<td><code>git grep -ln texteDeLaPage</code> : 3</td>
+<td><code>npx tsx scripts/generer-version-cgu.ts</code> : 19 articles, 1 case à compléter, comme avant ; <code>test-scripts-entree-non-importes.ts</code>, <code>test-pas-de-code-mort.ts</code>, <code>test-pas-de-doublon.ts</code> : verts</td>
+</tr>
+<tr>
+<td><code>test-pages-legales-uniques</code> compare à la version</td>
+<td><code>git grep -ln "pages-legales-uniques" -- scripts</code> : le contrôle, et <code>generer-version-cgu.ts</code> qui le cite</td>
+<td><code>ls scripts/test-*.ts</code>, lu par la batterie</td>
+<td><code>npx tsx scripts/test-pages-legales-uniques.ts</code> <strong>sait échouer</strong> : sur l’ancienne page, rouge deux fois (« annonce 0.1, 0.1 », « renvoie à essais.html ») ; un mot changé dans l'article 19, rouge avec sa ligne ; la page neuve, vert</td>
+</tr>
+<tr>
+<td><code>test-nom-cause</code> lit <code>public/</code></td>
+<td><code>ls public/*.html</code> : 2</td>
+<td><code>ls scripts/test-*.ts</code>, lu par la batterie</td>
+<td><code>npx tsx scripts/test-nom-cause.ts</code> <strong>sait échouer</strong> : sur l’ancienne page, rouge sur <code>public/conditions-utilisation.html:125</code> ; la page neuve, vert (330 893 lignes lues)</td>
+</tr>
+</tbody></table></div>
+<h2 id="la-revue-indépendante">La revue indépendante</h2>
+<p>Jouée une fois (skill <code>revue-des-oublis</code>), sur le diff et les trois premières sections. Sept trouvailles, chacune relue dans le code.</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Ce qu'elle a cherché</th>
+<th>Ce qu'elle a trouvé</th>
+<th>Ce que la session en a fait, et ce qu'elle a lu pour le dire</th>
+</tr></thead><tbody>
+<tr>
+<td>ta demande phrase par phrase, et <code>git diff f3abf58 -- src/server/documents-legaux/versions.ts</code></td>
+<td>1. « pose la version neuve par le script » n'est pas tenu : <code>versions.ts</code> n'a pas bougé</td>
+<td>écarté, c'est le choix exposé plus haut : <code>texteDeLaPage(page) === cgu 7</code> (<code>test-pages-legales-uniques.ts</code>, « dit mot pour mot la version 7 ») ; une version 8 ne changerait que son numéro. Il te revient de la vouloir malgré tout</td>
+</tr>
+<tr>
+<td>la mémoire du dépôt, <code>git diff f3abf58 --stat</code></td>
+<td>2. <code>TODO.md:1310</code> gardait ouverte la tâche que ce lot règle</td>
+<td>vrai, <code>sed -n 1310p TODO.md</code> : barrée ; la ligne 22 aussi, et <code>docs/lot-confidentialite-destinataires.md</code> (lignes 49 et 145), qui portait la fausse prémisse</td>
+</tr>
+<tr>
+<td>la mémoire du dépôt, <code>git diff f3abf58 --stat -- CHANGELOG.md</code></td>
+<td>3. aucune entrée dans <code>CHANGELOG.md</code></td>
+<td>vrai, la commande ne rendait rien : ajoutée sous <code>## 2026-12-28</code> (<code>sed -n 11p CHANGELOG.md</code>)</td>
+</tr>
+<tr>
+<td>la mémoire du dépôt, <code>git status --porcelain</code> et <code>ls docs/lot-conditions-version-7.*</code></td>
+<td>4. le document n'était ni commité ni mis en page</td>
+<td>vrai, la revue passe avant le commit : commité avec sa page (<code>ls docs/lot-conditions-version-7.*</code> : <code>.md</code> et <code>.html</code>)</td>
+</tr>
+<tr>
+<td>les écrans atteints (<code>npm run niveau</code>)</td>
+<td>5. les six suites navigateur exigées par le niveau n'étaient pas jouées</td>
+<td>vrai : <code>npm run test:e2e -- --seulement "mot-de-passe-au-relancement,pages-publiques-sans-navigation,porte-plein-ecran,se-deconnecter,sur-ordinateur,voir-un-ecran"</code> : 6 sur 6</td>
+</tr>
+<tr>
+<td>les règles de <code>CLAUDE.md</code> (commentaires qui disent pourquoi), <code>sed -n 52,60p scripts/test-pages-legales-uniques.ts</code></td>
+<td>6. le commentaire de l'assertion « mesure de zéro » séparé d'elle par le bloc neuf</td>
+<td>vrai, <code>sed -n 52,60p scripts/test-pages-legales-uniques.ts</code> : remis au-dessus de son assertion</td>
+</tr>
+<tr>
+<td>les règles de <code>CLAUDE.md</code>, <code>sed -n 20,27p;140,148p scripts/test-pages-legales-uniques.ts</code></td>
+<td>7. l'en-tête du contrôle et son message final ne disaient que la copie entre <code>appli/</code> et <code>public/</code></td>
+<td>vrai, lu à <code>scripts/test-pages-legales-uniques.ts:28</code> et <code>:151</code> : l’en-tête nomme les trois contrôles neufs, le message donne le remède de chacun</td>
+</tr>
+<tr>
+<td>ce qu'elle n'a pas pu vérifier</td>
+<td>que <code>sansCommentaires</code> ignore un commentaire HTML ; que le texte de la page neuve soit celui de la version 7 ; que les suites du niveau aient tourné</td>
+<td>lu et joué : l'assertion <code>&lt;!-- Atlas, hier --&gt;</code> de <code>test-nom-cause.ts</code> passe (vert) ; <code>test-pages-legales-uniques.ts</code> dit « mot pour mot la version 7 » ; les six suites, 6 sur 6</td>
+</tr>
+</tbody></table></div>
+<h2 id="la-mesure">La mesure</h2>
+<ul>
+<li>trouvé par la revue : 7</li>
+<li>trouvé par le patron après livraison : 0</li>
+</ul>
+<div class="tablewrap"><table><thead><tr>
+<th>Contrôle</th>
+<th>Résultat</th>
+</tr></thead><tbody>
+<tr>
+<td>le texte accepté</td>
+<td>identique à la version 7, avant et après</td>
+</tr>
+<tr>
+<td>suites que tu as nommées</td>
+<td><code>test-acceptation-documents.ts</code> 17 cas, <code>test-documents-legaux.ts</code> 12 sur 12 (base montée), <code>test-porte-bienvenue.ts</code> 8 sur 8, <code>test-pages-legales-uniques.ts</code> vert</td>
+</tr>
+<tr>
+<td>suites navigateur</td>
+<td>5 sur 5 (la porte, la création de compte et son acceptation) ; les six du niveau, 6 sur 6</td>
+</tr>
+<tr>
+<td>types</td>
+<td><code>npx tsc --noEmit</code> : code 0</td>
+</tr>
+<tr>
+<td>contrôle du niveau 2</td>
+<td><code>npm run verifier:avant-fusion</code> : types, lint, mémoire du dépôt verts ; suites du dépôt 800 sur 800 ; écrans atteints 6 sur 6 : « Niveau 2 au vert »</td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-qui-reste-ouvert">Ce qui reste ouvert</h2>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th>Qui</th>
+</tr></thead><tbody>
+<tr>
+<td>une version 8, si tu la veux malgré tout : elle ne changerait que le numéro</td>
+<td>toi</td>
+</tr>
+<tr>
+<td>le bandeau garde « Brouillon, à faire relire par un juriste » : le contrat de sous-traitance et la purge planifiée manquent toujours (<code>docs/A-FAIRE.md</code> point 2)</td>
+<td>un juriste, puis toi</td>
+</tr>
+</tbody></table></div>
+</main>
+</body>
+</html>

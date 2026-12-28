@@ -46,7 +46,7 @@ Le 28 décembre 2026, branche `claude/friendly-wright-xn3y45`, après le lot de 
 ## Ce qui a été fait autrement, et pourquoi
 
 - **Pas de préavis de trente jours pour la version 0.2** (l'article 12 en promet un pour une modification substantielle) : elle ne change aucun traitement, elle dit ceux qui avaient déjà lieu. Retarder une information due serait la faute.
-- **La page sœur des conditions générales n'est pas touchée** : elle dit encore « ATLAS » en tête, que l'éditeur n'existe pas, et renvoie à `essais.html`. C'est le texte qu'on accepte à la porte : il ne change que par une version nouvelle, acceptée de nouveau par chacun (`TODO.md`). À toi.
+- **La page sœur des conditions générales n'est pas touchée** : elle dit encore « ATLAS » en tête, que l'éditeur n'existe pas, et renvoie à `essais.html`. C'est le texte qu'on accepte à la porte : il ne change que par une version nouvelle, acceptée de nouveau par chacun (`TODO.md`). À toi. **Corrigé le 28 décembre 2026 (`docs/lot-conditions-version-7.md`) : je me trompais encore, ces trois lignes sont dans l'en-tête, le bandeau et le pied, que `texteDeLaPage` retire du texte accepté ; elles se corrigent sans version nouvelle.**
 - **Les durées de conservation** sont reprises du registre interne (`docs/RGPD.md` §4), qui cite son code. Deux sont relues ici dans le code : la fermeture du compte et l'absence de planificateur des purges. Les autres : pas revérifiées.
 - **La région de Scaleway** : écrite « dans l'Union européenne ». Paris ou Amsterdam selon `SCW_REGION` (`docs/lot-deploiement-scaleway.md:86`), les deux dans l'Union. Ce qui est posé chez Scaleway ne se lit pas d'ici.
 - **Les transferts de Google, Apple et Sentry** : marqués à vérifier, car leur localisation ne se lit pas dans le code. Pour Stripe, l'entité est celle des conditions générales.
@@ -142,7 +142,7 @@ Jouée une fois (skill `revue-des-oublis`) sur la première version du lot, qui 
 
 | Point | Qui le tranche |
 |---|---|
-| la page des conditions générales (« ATLAS », l'éditeur, le lien du pied) : une version nouvelle, acceptée de nouveau | toi |
+| ~~la page des conditions générales (« ATLAS », l'éditeur, le lien du pied) : une version nouvelle, acceptée de nouveau~~ : corrigée le 28 décembre 2026 sans version nouvelle (`docs/lot-conditions-version-7.md`) | fait |
 | la localisation de Google, Apple et Sentry ; le refus d'entraînement chez Anthropic ; le chiffrement au repos chez Scaleway | toi, puis un juriste ; pas vérifiable ici |
 | le planificateur des purges et de l'effacement des comptes fermés (`/api/cron/purge-fichiers`) | déjà dans `TODO.md` ; la page le dit « pas encore » |
 | la page entière, toujours un brouillon « non publiable en l'état » | un juriste (`TODO.md`) |
