@@ -177,7 +177,7 @@ Pas regardé : la feuille d'une étiquette lue, faute de lecteur ici (OpenAI à 
 
 ## La batterie
 
-Pas jouée : tu as dit « Pas de batterie ». Niveau 3 (`npm run niveau` : la migration 0262 du lot de l'étiquette, sur la même branche), `npm run verifier:avant-livraison` attend ton « oui ».
+Pas jouée : tu as dit « Pas de batterie ». Niveau 3 (`npm run niveau` : la migration 0272 du lot de l'étiquette, sur la même branche), `npm run verifier:avant-livraison` attend ton « oui ».
 
 ## La mesure
 

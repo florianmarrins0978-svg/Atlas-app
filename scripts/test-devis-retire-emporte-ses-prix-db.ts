@@ -228,7 +228,7 @@ async function main() {
     await taper(A, s.id, "Gravier 6/10", "m³", "30.00");
     const ancien = await devisRecu(A, s.id, "Devis d'avant");
     await prendre(ancien, [{ designation: "Gravier 6/10", unite: "m³", prixHt: "32.00" }]);
-    // Ce qu'une ligne d'avant la migration 0262 porte : aucun lien vers le prix
+    // Ce qu'une ligne d'avant la migration 0272 porte : aucun lien vers le prix
     // qu'elle a remplacé. Le deviner serait inventer un prix (CLAUDE.md §4).
     await sousLEntreprise(A, `UPDATE prix_achat SET remplace_id = NULL WHERE devis_recu_id = $1`, [ancien]);
     assert.deepEqual(await retirer(ancien), { ok: true });

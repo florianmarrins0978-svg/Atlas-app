@@ -52,7 +52,7 @@ Trié le 26 décembre 2026 (`docs/lot-tri-du-todo.md`) : 410 entrées en sont so
 
 - Sa planche (`appli/soignee/prix-du-fournisseur.html`) est codée sur la branche `claude/blissful-galileo-6y17q0`, avec le lot de l'étiquette qui la précède : `docs/lot-gestes-des-prix-du-fournisseur.md`, `ARCHITECTURE.md` §782. Ses choix : A pour le prix d'une étiquette ; ni photo ni devis gardés ; « PDF » ouvre aussi Excel.
 - **À jouer sur son espace** : le vrai lecteur d'étiquettes (`lireEtiquette`) sur ses deux photos du photinia, puis « Ajouter, étiquette suivante » qui rouvre l'appareil. Ici, le compte OpenAI de la session est à sec (429 `insufficient_quota`) et le serveur des suites n'a pas de lecteur.
-- À lui : la batterie (niveau 3, la migration 0262 du lot de l'étiquette), puis `main`.
+- À lui : la batterie (niveau 3, la migration 0272 du lot de l'étiquette), puis `main`.
 - À lui : la visite guidée (`appli/visite-guidee.html`) fige encore l'ancienne partie « Prix » d'un fournisseur ; la refaire demande une base de démonstration amorcée.
 
 ## ⏳ VU PENDANT LE TRI DU 26 DÉCEMBRE 2026 : HORS DE TODO.md JUSQU'ICI, À CORRIGER DANS LEUR PROPRE LOT

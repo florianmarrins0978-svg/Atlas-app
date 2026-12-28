@@ -528,7 +528,7 @@ export type MaillonDePrix = { id: string; prixHt: string; retire: boolean; rempl
  * 27 décembre 2026 (*« les devis supprimés n'enlèvent pas les lignes de prix
  * ajoutées »*) : les prix dont le devis est retiré se passent, le même devis
  * compris (deux lignes d'un document pour la même pièce : la seconde remplace
- * la première). Sans trace du remplacement (fait avant la migration 0262), il
+ * la première). Sans trace du remplacement (fait avant la migration 0272), il
  * n'y en a pas : deviner l'ancien par son nom ou sa date pourrait rendre le
  * mauvais.
  */

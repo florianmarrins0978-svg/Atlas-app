@@ -18,7 +18,7 @@
 -- (`test-liens-dans-l-entreprise-db.ts`). Elle demande l'unicité de
 -- (id, entreprise_id), vraie pour toute ligne qui existe puisque `id` est la
 -- clé : PostgreSQL la vérifie sans regarder la RLS, et n'y trouve rien à
--- refuser (`scripts/test-migration-0262-base-habitee.ts`). À l'effacement du
+-- refuser (`scripts/test-migration-0272-base-habitee.ts`). À l'effacement du
 -- prix remplacé, seule `remplace_id` se vide : `entreprise_id` reste.
 -- Les droits de `atlas_app` sont posés sur la table entière (0132) : la colonne
 -- en hérite.
