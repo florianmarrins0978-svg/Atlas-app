@@ -231,8 +231,9 @@ par SMS**, à saisir avant de valider. Le client démontre qu'il détient le
 téléphone enregistré au dossier. Le canal SMS existant (§2.1) suffit.
 
 À conserver pour chaque acceptation : identifiant du devis, empreinte du PDF
-exact, horodatage, adresse IP, canal utilisé, et le code SMS validé le cas
-échéant.
+exact, horodatage, adresse IP et canal utilisé. Le code par SMS recommandé
+ci-dessus n'a pas été retenu : sa décision du 26 décembre 2026
+(`docs/QUESTIONS.md` §38, et la ligne « Acceptation tracée » plus bas).
 
 > **Délai de rétractation — à confirmer par le juriste.** Un particulier qui
 > accepte un devis **à distance** dispose d'un délai de rétractation de

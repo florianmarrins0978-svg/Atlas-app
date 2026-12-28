@@ -13,7 +13,7 @@ Trié le 26 décembre 2026 (`docs/lot-tri-du-todo.md`) : 410 entrées en sont so
 - Sa question : *« Quand je tape le siret de l'entreprise ça serait bien qu'il remplisse automatiquement les infos qu'il connaît c'est possible ? Et pour public aussi non ? »* ; son choix : *« La A. Et oui »*. Le détail : `docs/lot-registre-sous-le-siret.md`, `ARCHITECTURE.md` §783.
 - Niveau 3, avec le lot de la SARL ci-dessus : `npm run verifier:avant-livraison` sur son oui, puis `main`.
 - VIES : sa forme vérifiée le 28 décembre 2026 contre le vrai service, par le code (`ARCHITECTURE.md` §783). Depuis son serveur : pas vérifié ici, et rien à lui demander (sa consigne du 29 novembre, plus bas) ; sans réponse, la fiche ne montre aucun n° TVA, le reste marche.
-- ~~La page de confidentialité ne nomme ni le registre des entreprises ni VIES~~ : corrigée le 28 décembre 2026 sur sa demande, version 0.2, avec les douze autres destinataires qu'elle taisait (`docs/lot-confidentialite-destinataires.md`). L'éditeur, l'hébergeur et le contact y sont ceux des conditions générales. Reste ouvert : la page sœur des conditions générales (`conditions-utilisation.html`) dit encore « ATLAS » en tête, que l'éditeur n'existe pas, et renvoie à `essais.html` qui n'est pas servi ; c'est un texte accepté, il ne change que par une version nouvelle (à lui).
+- ~~La page de confidentialité ne nomme ni le registre des entreprises ni VIES~~ : corrigée le 28 décembre 2026 sur sa demande, version 0.2, avec les dix-sept autres destinataires qu'elle taisait (`docs/lot-confidentialite-destinataires.md`), et figée en version 0.2 dans `versions.ts` à la place de canevas-2, qui disait encore « Atlas ». L'éditeur, l'hébergeur et le contact y sont ceux des conditions générales. La tête, le bandeau et le pied des conditions générales (« ATLAS », « Version 0.1 » sur le texte de la version 7, l'éditeur dit inexistant, le lien vers `essais.html`) corrigés le même jour : ils ne font pas partie du texte accepté (`texteDeLaPage`, `scripts/generer-version-legale.ts`). Les copies sont tenues : `test-pages-legales-uniques.ts` (l'éditeur, le corps égal à la dernière version, les liens), `test-confidentialite-suit-le-registre.ts` (les destinataires, les durées), `test-nom-cause.ts` (qui lit aussi `public/`).
 - Réglages n'a pas de suite navigateur pour sa fiche du registre (le serveur de la batterie interrogerait le vrai registre) : un faux registre servi par la batterie (`REGISTRE_ENTREPRISES_BASE`) le permettrait, déjà noté plus bas, sous « LE SIRET QUI REPREND L'ENTREPRISE DU REGISTRE ».
 
 ## ⏳ LA FACTURE D'ACOMPTE, POUR TOUS SES CLIENTS (27 et 28 décembre 2026) : SA A, CODÉE SUR SA BRANCHE ; À LUI DE CONFIRMER LA 2 SUR SA PLANCHE, PUIS SON GO POUR LA BATTERIE ET `main`
@@ -1292,8 +1292,10 @@ attend son « oui ». **Ce qu'elle ne règle pas, et qui bloque le lancement** :
 
 | | qui |
 |---|---|
-| le contrat de sous-traitance (article 28 du RGPD), annexe des sous-traitants tirée du CODE (le relevé est dans le contre-audit, point B ; `docs/RGPD.md` §3 remis au code le 28 décembre 2026 et tenu par `scripts/test-destinataires-declares.ts`) | un juriste |
-| la politique de confidentialité réelle (`confidentialite` canevas, page publique « Cause », version 0.2 du 28 décembre 2026) | un juriste |
+| le contrat de sous-traitance (article 28 du RGPD), annexe des sous-traitants tirée du CODE (le relevé est dans le contre-audit, point B ; `docs/RGPD.md` §3 remis au code le 28 décembre 2026 et tenu par `scripts/test-confidentialite-suit-le-registre.ts`) | un juriste |
+| la politique de confidentialité réelle (page publique « Cause », version 0.2 du 28 décembre 2026, figée dans `versions.ts`) | un juriste |
+| une fois connecté, aucun écran ne mène aux conditions générales ni à la politique de confidentialité : seule la porte (`src/app/bienvenue/page.tsx:100` et `:104`) ; leur place se dessine d'abord (une planche) | lui |
+| l'article 12 de la politique de confidentialité promet trente jours de préavis « par un moyen durable » ; le préavis (`prevenirDesNouvellesVersions`) ne lit que les documents à accepter, et la version 0.2 est en vigueur le jour même (`versions.ts`, sa raison). Tenir la promesse ou la réécrire | lui, avec un juriste |
 | le téléphone de Scaleway, sur une source officielle | lui |
 | l'option TVA envoyée et FR37133027037 valide dans VIES avant la première facture | lui |
 | les sauvegardes de production, et une restauration réelle | moi, une fois l'hébergement posé |
@@ -1301,7 +1303,6 @@ attend son « oui ». **Ce qu'elle ne règle pas, et qui bloque le lancement** :
 | l'e-mail de préavis à trente jours d'une nouvelle version et d'une hausse de prix (14.7, 15) | moi, avec le nom de domaine |
 | le trou du SIREN saisi après la carte (14.2), et la fiche de chantier fermée dans l'essai sans carte | moi |
 | l'attestation de caisse (`docs/A-FAIRE.md` §19), dont l'article 3 ne dit encore rien | moi, puis lui |
-| le bandeau « brouillon » de la page publique, qui dit encore « Atlas » et « la société reste à constituer » | moi, hors du texte du contrat |
 
 ## ⏳ GARDER SES FACTURES AU DÉPART (1er décembre 2026) : SUR `main` (0209 ET 0210) ; RESTE L'APPEL PLANIFIÉ DE LA PURGE, À LUI
 

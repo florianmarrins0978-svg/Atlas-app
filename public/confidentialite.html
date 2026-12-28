@@ -120,7 +120,7 @@
       <span class="nom">CAUSE</span>
     </div>
     <h1>Politique de confidentialité</h1>
-    <p class="date">Version 0.2, brouillon du 28 décembre 2026</p>
+    <p class="date">Version 0.2, en vigueur le 28 décembre 2026</p>
   </div>
 </header>
 
@@ -231,7 +231,7 @@
   <ul>
     <li>l’<b>audio brut</b> de la note vocale, puis le <b>texte transcrit</b> ;</li>
     <li>les informations du chantier ;</li>
-    <li>ce que l’assistant lit pour vous répondre : <b>vos clients et leurs coordonnées</b>, leurs devis et factures, votre planning, votre équipe ;</li>
+    <li>ce que l’assistant lit pour vous répondre : <b>vos clients et leurs coordonnées</b>, leurs devis et factures, vos chantiers et leurs documents, votre planning, votre équipe et ses absences, ce qui attend un geste de vous, vos tickets et les pièces de vos fournisseurs, votre relevé bancaire, vos bilans, les papiers de vos véhicules, votre catalogue et vos prix ;</li>
     <li>les <b>photographies</b> prises chez le client, <b>après retrait des métadonnées EXIF</b>, et les PDF qu’on lui donne à lire.</li>
   </ul>
 
@@ -268,7 +268,7 @@
     <table>
       <tr><th>Rôle</th><th>Ce qui est transmis</th><th>Fournisseur</th></tr>
       <tr><td>Transcription de la dictée</td><td><b>Audio brut</b> de la note vocale</td><td>OpenAI</td></tr>
-      <tr><td>Rédaction des lignes de devis, et l’assistant</td><td>Texte dicté, informations du chantier ; et ce que l’assistant lit pour vous répondre : <b>vos clients et leurs coordonnées</b> (nom, téléphone, e-mail, adresse), leurs devis et factures, votre planning, votre équipe</td><td>Anthropic ou OpenAI, selon le réglage</td></tr>
+      <tr><td>Rédaction des lignes de devis, et l’assistant</td><td>Texte dicté, informations du chantier ; et ce que l’assistant lit pour vous répondre : <b>vos clients et leurs coordonnées</b> (nom, téléphone, e-mail, adresse), leurs devis et factures, vos chantiers et leurs documents, votre planning, votre équipe et ses absences, ce qui attend un geste de vous, vos tickets et les pièces de vos fournisseurs, votre relevé bancaire, vos bilans, les papiers de vos véhicules, votre catalogue et vos prix</td><td>Anthropic ou OpenAI, selon le réglage</td></tr>
       <tr><td>Lecture d’image</td><td>Photographies (EXIF retirés), tickets, croquis, et les PDF qu’on lui donne à lire</td><td>Anthropic ou OpenAI, selon le réglage</td></tr>
       <tr><td>Hébergement de la base</td><td>L’ensemble des données</td><td>Scaleway, dans l’Union européenne</td></tr>
       <tr><td>Stockage des fichiers</td><td>Photos, audio, documents</td><td>Scaleway, dans l’Union européenne</td></tr>
@@ -277,6 +277,7 @@
       <tr><td>Les e-mails de Cause</td><td>À vous, à votre comptable et à nous : l’adresse, l’objet, le texte, et l’attestation signée par votre comptable. <b>Jamais une donnée de vos clients</b></td><td>Brevo</td></tr>
       <tr><td>Le lien envoyé à votre client</td><td>Il part de <b>votre téléphone</b>, par votre messagerie : SMS, e-mail ou WhatsApp. C’est votre service qui le porte, pas le nôtre</td><td>Le vôtre</td></tr>
       <tr><td>L’itinéraire vers un chantier, si vous le demandez</td><td>L’adresse du chantier part de <b>votre téléphone</b>, vers l’application de cartes que vous touchez</td><td>Plans d’Apple, Google Maps ou Waze</td></tr>
+      <tr><td>Le plan d’un client, si vous touchez son adresse</td><td>L’adresse du client part de <b>votre téléphone</b>, vers Google Maps</td><td>Google Maps</td></tr>
       <tr><td>Les notifications sur votre téléphone</td><td><b>Chiffrées</b> : le service ne voit que l’adresse de votre appareil et l’heure</td><td>Le service de notification de votre navigateur : Apple, Google, Mozilla ou Microsoft</td></tr>
       <tr><td>La connexion avec Google ou Apple, si vous la choisissez</td><td><b>Rien de vos clients</b> : le service vous reconnaît, et rend à Cause votre adresse e-mail</td><td>Connexion avec Google, connexion avec Apple</td></tr>
       <tr><td>Votre comptable, si vous lui ouvrez un accès</td><td>Votre dossier comptable : vos factures et vos pièces, avec les noms de vos clients</td><td>Celui que vous choisissez</td></tr>
@@ -327,7 +328,7 @@
     <tr><td>Dossiers d’arrosage</td><td>jusqu’à leur suppression, ou l’effacement du client</td><td class="etat ok">✅ appliquée</td></tr>
     <tr><td>Fichiers orphelins</td><td>24 heures</td><td class="etat attente">⏳ pas encore</td></tr>
     <tr><td><b>Audio des notes vocales</b></td><td>7 jours après transcription</td><td class="etat attente">⏳ pas encore</td></tr>
-    <tr><td>Photos de diagnostic sans chantier</td><td>90 jours</td><td class="etat attente">⏳ pas encore</td></tr>
+    <tr><td>Photos de diagnostic végétal sans chantier</td><td>90 jours</td><td class="etat attente">⏳ pas encore</td></tr>
     <tr><td>Calcul d’un plan d’arrosage oublié</td><td>5 ans, sans rien qui désigne le client</td><td class="etat attente">⏳ pas encore</td></tr>
     <tr><td>Compte fermé</td><td>30 jours ; la fermeture existe (Réglages, Mes données), l’effacement qui la suit attend son planificateur</td><td class="etat attente">⏳ pas encore</td></tr>
     <tr><td>Lien d’un compte rendu d’entretien</td><td>aucune expiration</td><td class="etat rien">❌ écart connu</td></tr>
@@ -414,7 +415,7 @@
   <p><b>Délégué à la protection des données</b> : <span class="acompleter">[À COMPLÉTER, sa désignation n’est pas obligatoire ici, mais la question doit être tranchée et la réponse écrite.]</span></p>
 
   <footer>
-    <p>Version 0.2, brouillon du 28 décembre 2026. <b>Non publiable en l’état</b> : voir le bandeau du haut.</p>
+    <p>Version 0.2, en vigueur le 28 décembre 2026. <b>Non publiable en l’état</b> : voir le bandeau du haut.</p>
     <p><a href="conditions-utilisation.html">Conditions générales d’utilisation</a>, <a href="./">Retour</a></p>
   </footer>
 </div>

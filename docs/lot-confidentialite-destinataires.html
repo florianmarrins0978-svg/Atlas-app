@@ -58,7 +58,7 @@
 <body>
 <main>
 <h1 id="la-politique-de-confidentialité-dit-vrai">La politique de confidentialité dit vrai</h1>
-<p>Le 28 décembre 2026, branche <code>claude/friendly-wright-xn3y45</code>, après le lot de la fiche du registre sous le SIRET (<code>docs/lot-registre-sous-le-siret.md</code>). Pas sur <code>main</code> : niveau 3 avec les deux lots d'avant, la batterie attend ton oui.</p>
+<p>Le 28 décembre 2026, branche <code>claude/friendly-wright-xn3y45</code>, après le lot de la fiche du registre sous le SIRET (<code>docs/lot-registre-sous-le-siret.md</code>). Pas sur <code>main</code> : niveau 3 avec les deux lots d'avant, la batterie attend ton oui. Repris le même jour sur ta question <em>« Pas de doublon pa de rustine ? Tout corriger à la racine ? »</em> : la seconde partie (« Puis ta question ») dit ce qu'elle a trouvé, et ce qu'une seconde revue indépendante a trouvé ensuite.</p>
 <h2 id="le-verdict">Le verdict</h2>
 <div class="tablewrap"><table><thead><tr>
 <th>Point</th>
@@ -73,7 +73,7 @@
 <tr>
 <td>les autres destinataires</td>
 <td>fait : l'ancienne page en nommait 1 sur 18</td>
-<td><code>scripts/test-destinataires-declares.ts</code>, joué sur l'ancienne page : 17 manques</td>
+<td><code>scripts/test-confidentialite-suit-le-registre.ts</code>, joué sur l'ancienne page : 17 manques</td>
 </tr>
 <tr>
 <td>ce que chacun reçoit, lu dans le code</td>
@@ -97,8 +97,8 @@
 </tr>
 <tr>
 <td>ce que l'assistant envoie au modèle</td>
-<td>ajouté : les clients et leurs coordonnées, leurs devis et factures, le planning, l'équipe</td>
-<td><code>src/server/ai/tools/registre.ts</code>, <code>lire-clients.ts:19</code>, <code>lire-factures.ts</code></td>
+<td>tout ce que ses outils de lecture rendent : les clients et leurs coordonnées, leurs devis et factures, les chantiers et leurs documents, le planning, l'équipe et ses absences, les rappels, les tickets et les pièces des fournisseurs, le relevé bancaire, les bilans, les papiers des véhicules, le catalogue et les prix (les sept derniers manquaient jusqu'à la seconde revue)</td>
+<td><code>outilsDisponibles</code>, <code>src/server/ai/tools/registre.ts:37</code> ; <code>lire-releve.ts</code>, <code>lire-bilans.ts</code>, <code>lire-papiers-vehicules.ts</code></td>
 </tr>
 <tr>
 <td>les durées de conservation</td>
@@ -118,7 +118,7 @@
 <tr>
 <td>« validation d'un code SMS »</td>
 <td>retirée : il n'y en a pas</td>
-<td><code>src/server/db/schema.ts:356</code> (« Aucun SMS »)</td>
+<td><code>git grep -i -E "code.{0,20}sms" -- src</code> ne rend rien ; ta décision du 26 décembre 2026 (<code>docs/AGENT.md:380</code>, <code>docs/QUESTIONS.md</code> §38). J'avais d'abord cité <code>schema.ts:356</code>, qui parle des notifications du téléphone : corrigé</td>
 </tr>
 <tr>
 <td>un retour vers l'appli</td>
@@ -127,8 +127,8 @@
 </tr>
 <tr>
 <td>la page datée par version</td>
-<td>0.2, du 28 décembre 2026 ; la 0.1 reste dans git</td>
-<td>l'article 12</td>
+<td>0.2, en vigueur le 28 décembre 2026, figée dans <code>versions.ts</code> à la place de canevas-2 ; la 0.1 reste dans git</td>
+<td><code>src/server/documents-legaux/versions.ts</code>, la dernière entrée ; <code>test-pages-legales-uniques.ts</code></td>
 </tr>
 <tr>
 <td>le nom Cause</td>
@@ -142,8 +142,33 @@
 </tr>
 <tr>
 <td>que ça ne se reproduise pas</td>
-<td><code>scripts/test-destinataires-declares.ts</code></td>
+<td><code>scripts/test-confidentialite-suit-le-registre.ts</code> (les destinataires et les durées)</td>
 <td>rouge sur les deux anciens fichiers, et sur chaque manque fabriqué</td>
+</tr>
+<tr>
+<td>les copies, tenues à leur source (ta question)</td>
+<td>fait : l'éditeur comme <code>EDITEUR</code>, le corps des conditions générales égal à leur dernière version, les liens des deux pages, les durées comme le §4, le vieux nom dans les pages servies</td>
+<td><code>scripts/test-pages-legales-uniques.ts</code>, <code>scripts/test-confidentialite-suit-le-registre.ts</code>, <code>scripts/test-nom-cause.ts</code> : chacun rouge sur l'ancienne page, avec le bon coupable</td>
+</tr>
+<tr>
+<td>la tête, le bandeau et le pied des conditions générales</td>
+<td>corrigés sans version nouvelle : ce n'est pas le texte accepté. Le corps reste la version 7 au caractère près</td>
+<td><code>scripts/generer-version-legale.ts:53</code> : le texte accepté commence au premier article et s'arrête au pied</td>
+</tr>
+<tr>
+<td>la seconde « Politique de confidentialité », en vigueur en base</td>
+<td>remplacée : canevas-2 disait « Atlas », sans hébergeur ni contact ; la page y est figée en version 0.2</td>
+<td><code>versions.ts</code>, la dernière entrée ; <code>test-documents-legaux.ts</code> : la 0.2 est en vigueur, base montée</td>
+</tr>
+<tr>
+<td>le plan de la fiche d'un client, chez Google Maps</td>
+<td>déclaré (article 5, §3), et le contrôle lit désormais ce que le téléphone ouvre</td>
+<td><code>src/app/clients/[id]/page.tsx:210</code> ; <code>PAR_LE_TELEPHONE</code></td>
+</tr>
+<tr>
+<td>l'hébergeur dans le contrôle</td>
+<td>Scaleway tenu comme les autres services posés par réglage</td>
+<td><code>PAR_REGLAGE</code> : <code>DATABASE_URL</code>, <code>STORAGE_S3_ENDPOINT</code></td>
 </tr>
 </tbody></table></div>
 <h2 id="ce-qui-a-été-fait">Ce qui a été fait</h2>
@@ -154,6 +179,26 @@
 <li><strong>Le contrôle</strong> : chaque adresse <code>https://</code> écrite dans <code>src/server</code> et <code>src/app/api</code> (hors commentaires) a son nom (<code>DESTINATAIRES</code>), et chaque service posé par réglage le sien (<code>PAR_REGLAGE</code>) ; chaque nom doit se lire aux deux endroits.</li>
 <li><strong>Un commentaire faux</strong> : <code>src/server/adresses/base-adresse-nationale.ts:26</code> disait « jamais le chantier » ; le module envoie aussi l'adresse d'un chantier.</li>
 </ul>
+<h3 id="puis-ta-question---pas-de-doublon-pa-de-rustine--tout-corriger-à-la-racine--">Puis ta question : « Pas de doublon pa de rustine ? Tout corriger à la racine ? »</h3>
+<p>Relu en te prenant au mot, le lot avait laissé six choses, que ta question a fait trouver :</p>
+<ol>
+<li><strong>Les défauts des conditions générales, laissés avec une raison fausse.</strong> J'avais écrit que la page était le texte accepté et ne changeait que par une version nouvelle, et je l'avais mise dans le prompt. Or le texte accepté n'en est que le corps (<code>texteDeLaPage</code>, <code>scripts/generer-version-legale.ts:53</code>). La tête disait « ATLAS » et « Version 0.1 » sur le texte de la version 7 ; le bandeau, que l'éditeur n'existait pas ; le pied menait à <code>essais.html</code>. Corrigés, avec le même retour que la page de confidentialité ; le corps lu reste égal à la version 7 (vérifié par la conversion même).</li>
+<li><strong>L'éditeur recopié à la main</strong> dans chaque page légale, sans lien à <code>EDITEUR</code> (<code>src/lib/attestation-caisse.ts:23</code>) ni à <code>COURRIEL_DE_CAUSE</code>. Tenu : <code>test-pages-legales-uniques.ts</code> lit les deux pages et les mentions légales du site de vente.</li>
+<li><strong>Les durées recopiées à la main</strong> du §4 du registre : c'est ainsi que la page disait cinq ans pour dix. Tenues : <code>test-confidentialite-suit-le-registre.ts</code> (le contrôle renommé : il ne tient plus seulement les destinataires) compare chaque ligne, ses chiffres et son état. La ligne « Photos de diagnostic sans chantier » prend le nom du registre (« végétal »).</li>
+<li><strong>Le corps des conditions générales, jamais comparé à la version figée</strong> : le commentaire de <code>generer-version-cgu.ts</code> (aujourd'hui <code>generer-version-legale.ts</code>) disait que <code>test-pages-legales-uniques</code> refusait toute divergence ; il ne comparait que <code>appli/</code> et <code>public/</code>. Tenu : la page lue par <code>texteDeLaPage</code> doit égaler la dernière version de <code>versions.ts</code>, et sa tête et son pied porter son numéro. Pour l'importer sans la recopier, le script ne tourne plus que lancé seul (la garde de <code>scripts/ia-sans-plafond.ts:58</code>).</li>
+<li><strong>Les liens des pages légales, que rien ne suivait</strong> : chaque ancre doit avoir sa cible, chaque fichier être servi des deux côtés.</li>
+<li><strong><code>test-nom-cause.ts</code> ne lisait que <code>src/</code></strong> : il lit aussi <code>public/*.html</code>, les pages que l'appli sert telles quelles. Sa propre fonction de parcours des dossiers part au passage, comme celle du contrôle neuf.</li>
+</ol>
+<h3 id="puis-la-seconde-revue-indépendante">Puis la seconde revue indépendante</h3>
+<p>Jouée sur cette seconde partie, elle a rendu 15 trouvailles (le tableau plus bas). Les plus lourdes :</p>
+<ol>
+<li><strong>Une seconde politique de confidentialité, en vigueur en base</strong> : canevas-2 (<code>versions.ts</code>), qui disait « Atlas », renvoyait l'hébergeur à plus tard et n'avait ni contact ni destinataire. Aucun écran ne l'affiche, mais c'est elle que la base dit en vigueur, et que les conditions acceptées désignent par « la politique de confidentialité ». La page y est figée en version 0.2, comme les conditions générales : le texte se déduit de la page par la même lecture (<code>scripts/generer-version-legale.ts confidentialite</code>, l'ancien <code>generer-version-cgu.ts</code>, qui lit maintenant les deux pages et compte les articles de la page plutôt que dix-neuf), et <code>test-pages-legales-uniques.ts</code> refuse tout écart entre la page et sa dernière version, numéro <strong>et date</strong> compris (la date des conditions générales était recopiée à la main, sans contrôle).</li>
+<li><strong>Ce que le téléphone ouvre lui-même</strong> : le plan de la fiche d'un client part chez Google Maps, et rien ne le disait. Le contrôle lit désormais toute adresse <code>https://</code> des écrans, de <code>src/components</code> et de <code>src/lib</code> : une carte qui reçoit une adresse (<code>PAR_LE_TELEPHONE</code>, à nommer aux deux endroits) ou un lien qui n'emporte rien (<code>SANS_DONNEE</code>, ceux de la fiche de sécurité).</li>
+<li><strong>L'hébergeur</strong>, posé par réglage, manquait à <code>PAR_REGLAGE</code> : retirer Scaleway de la page laissait le contrôle vert.</li>
+<li><strong>Ce que l'assistant lit</strong> : la page n'en nommait que quatre sortes ; ses 32 outils de lecture lisent aussi le relevé bancaire, les bilans, les papiers des véhicules, les tickets, les rappels, les absences, le catalogue et les prix.</li>
+<li><strong>Le registre interne contredisait la page</strong> : son §5 disait l'effacement d'un client « à construire », ses §2.4 et §4 « SMS ou e-mail » sans WhatsApp ; <code>docs/AGENT.md:234</code> gardait le code SMS que ta décision du 26 décembre écarte.</li>
+<li><strong>Le contrôle coupait les tableaux du registre à sa façon</strong> quand <code>scripts/_tableau-markdown.mjs</code> est « une seule façon de les couper » : il s'en sert, et l'en-tête ne se reconnaît plus à son mot « Donnée ».</li>
+</ol>
 <h2 id="ce-que-la-correction-a-supprimé">Ce que la correction a supprimé</h2>
 <ul>
 <li>la ligne « Envoi des SMS et des e-mails, [à choisir] » de la page, et ses deux sœurs du registre : aucun prestataire de Cause n'envoie au client ;</li>
@@ -164,22 +209,35 @@
 <li>deux puces du bandeau (l'éditeur qui n'existe pas, l'hébergement pas choisi) ;</li>
 <li>« Devis accepté : 5 ans », « aucun chemin de fermeture n'existe », « l'effacement d'un client n'existe pas », « validation d'un code SMS » ;</li>
 <li>le lien « Retour aux maquettes » vers une page que l'appli ne sert pas ;</li>
-<li>dans le contrôle, sa propre fonction de parcours des dossiers : <code>readdirSync(…, { recursive: true })</code> de Node la remplace (la revue y voyait une douzième copie).</li>
+<li>dans le contrôle, sa propre fonction de parcours des dossiers : <code>readdirSync(…, { recursive: true })</code> de Node la remplace (la revue y voyait une douzième copie) ; et celle de <code>test-nom-cause.ts</code>, pour la même raison ;</li>
+<li>dans les conditions générales, hors du texte accepté : « ATLAS », « Version 0.1, brouillon du 8 septembre 2026 » (deux fois), la puce « l'éditeur n'existe pas encore », le lien « Retour aux maquettes » ;</li>
+<li>la raison fausse « texte accepté, version nouvelle » : dans ce document, <code>TODO.md</code> et le prompt donné pour la suite ;</li>
+<li>le seuil du contrôle qui prenait une page plus courte que le registre pour une lecture cassée : il accusait le mauvais coupable ;</li>
+<li>sa découpe des tableaux Markdown, et le cas particulier « | Donnée » (<code>casesDuTableau</code>, <code>debutDeTableau</code> la remplacent) ;</li>
+<li>dans la conversion, le repère propre aux conditions (<code>&lt;h2 id="art1"</code>) et le compte fixe de dix-neuf articles ;</li>
+<li>trois <code>export</code> que rien n'importait (<code>test-pages-legales-uniques.ts</code>) ;</li>
+<li>« à construire : l'effacement d'un client » (<code>docs/RGPD.md</code> §5 et §9), « SMS ou e-mail » sans WhatsApp (§2.4, §4), le code SMS de <code>docs/AGENT.md:234</code>, la citation fausse de <code>schema.ts:356</code> ;</li>
+<li>la ligne de <code>TODO.md</code> sur le bandeau qui disait encore « Atlas » ;</li>
+<li>canevas-2 comme texte en vigueur : il reste dans <code>versions.ts</code> (une version publiée ne se modifie jamais), remplacé par la 0.2.</li>
 </ul>
 <h2 id="ce-qui-a-été-fait-autrement-et-pourquoi">Ce qui a été fait autrement, et pourquoi</h2>
 <ul>
-<li><strong>Pas de préavis de trente jours pour la version 0.2</strong> (l'article 12 en promet un pour une modification substantielle) : elle ne change aucun traitement, elle dit ceux qui avaient déjà lieu. Retarder une information due serait la faute.</li>
-<li><strong>La page sœur des conditions générales n'est pas touchée</strong> : elle dit encore « ATLAS » en tête, que l'éditeur n'existe pas, et renvoie à <code>essais.html</code>. C'est le texte qu'on accepte à la porte : il ne change que par une version nouvelle, acceptée de nouveau par chacun (<code>TODO.md</code>). À toi.</li>
-<li><strong>Les durées de conservation</strong> sont reprises du registre interne (<code>docs/RGPD.md</code> §4), qui cite son code. Deux sont relues ici dans le code : la fermeture du compte et l'absence de planificateur des purges. Les autres : pas revérifiées.</li>
+<li><strong>Pas de préavis de trente jours pour la version 0.2</strong> (l'article 12 en promet un pour une modification substantielle) : elle ne change aucun traitement, elle dit ceux qui avaient déjà lieu. Retarder une information due serait la faute. Mais la promesse elle-même n'est tenue par rien : le préavis (<code>prevenirDesNouvellesVersions</code>, <code>src/server/repositories/preavis-documents.ts:35</code>) ne lit que les documents à accepter. C'est à toi et au juriste (<code>TODO.md</code>).</li>
+<li><strong>Je m'étais trompé sur les conditions générales</strong> : je les avais laissées comme « texte accepté ». Corrigé (ci-dessus, point 1).</li>
+<li><strong>Les douze autres <code>function fichiers(</code> des scripts restent</strong> (<code>git grep -n "^function fichiers(" -- scripts</code>) : ils sont d'avant ce lot, dans des fichiers qu'il ne touche pas.</li>
+<li><strong>Les durées de conservation</strong> sont reprises du registre interne (<code>docs/RGPD.md</code> §4), qui cite son code, et tenues à lui par le contrôle. Deux sont relues ici dans le code : la fermeture du compte et l'absence de planificateur des purges. Les autres : pas revérifiées dans le code.</li>
 <li><strong>La région de Scaleway</strong> : écrite « dans l'Union européenne ». Paris ou Amsterdam selon <code>SCW_REGION</code> (<code>docs/lot-deploiement-scaleway.md:86</code>), les deux dans l'Union. Ce qui est posé chez Scaleway ne se lit pas d'ici.</li>
 <li><strong>Les transferts de Google, Apple et Sentry</strong> : marqués à vérifier, car leur localisation ne se lit pas dans le code. Pour Stripe, l'entité est celle des conditions générales.</li>
-<li><strong>Le canevas <code>confidentialite</code> de <code>versions.ts</code> n'est pas touché</strong> : il ne parle que des données de l'abonné et n'a pas de liste de destinataires.</li>
+<li><strong>Je m'étais trompé une troisième fois</strong> : j'avais laissé canevas-2 « parce qu'il ne parle que des données de l'abonné ». Il était en vigueur, et faux. Remplacé par la 0.2 (ci-dessus).</li>
+<li><strong>Les liens et l'usage de chaque adresse ne sont pas tous tenus</strong> : <code>sms:</code>, <code>mailto:</code> et <code>whatsapp:</code> n'ont pas d'hôte, et le contrôle ne sait pas quel écran fait quel usage d'une même carte (le plan d'un client et l'itinéraire vont tous deux chez Google Maps). La liste de ce que lit l'assistant n'est tenue par aucun contrôle non plus : la ligne du §3 cite <code>outilsDisponibles</code>.</li>
 <li><strong><code>ARCHITECTURE.md:1064</code></strong> (« Uniquement la rue en cours de frappe ») reste : ce paragraphe décrit la saisie d'adresse, et pour elle c'est vrai.</li>
 <li><strong>Je m'étais trompé</strong> : j'avais écrit que la page « s'accepte à l'entrée ». La porte fait accepter les conditions et renvoie à elle (<code>src/app/bienvenue/page.tsx:92</code>). Corrigé dans <code>docs/lot-registre-sous-le-siret.md</code> et <code>TODO.md</code>.</li>
 </ul>
 <h2 id="la-demande">La demande</h2>
 <blockquote>Corrige la page de Confidentialité</blockquote>
 <p>Après ma ligne : « la page de confidentialité ne cite ni le registre des entreprises ni VIES. La changer, c'est en publier une nouvelle version. »</p>
+<p>Puis, après le « fini » et le prompt pour la suite :</p>
+<blockquote>Pas de doublon pa de rustine ? Tout corriger à la racine ?</blockquote>
 <h2 id="les-inventaires">Les inventaires</h2>
 <div class="tablewrap"><table><thead><tr>
 <th>Liste</th>
@@ -193,13 +251,18 @@
 </tr>
 <tr>
 <td>les variables que le serveur lit</td>
-<td><code>grep -o -E '(optionnel|requis)\("[A-Z0-9_]+"' src/server/env.ts | sed -E 's/.*\("//; s/"//' | sort -u</code>, et <code>process.env.SENTRY_DSN</code> (<code>src/server/logger.ts:117</code>)</td>
-<td>41 et 1 ; 12 branchent un service, chacun a sa ligne ; les clés de Gemini, Deepgram et Google ne branchent rien</td>
+<td><code>grep -o -E '(optionnel|requis)\("[A-Z0-9_]+"' src/server/env.ts</code>, et <code>git grep -ohE 'process\.env\.[A-Z0-9_]+' -- src/server</code> (la seconde revue : j'avais écrit « 41 et 1 », la première commande rend 42 et j'oubliais les lectures directes)</td>
+<td>77 en tout, dont <code>X</code> d'un commentaire. Branchent un service : celles des adresses déjà tenues (<code>*_BASE_URL</code>, <code>*_BASE</code>, les clés d'IA, de Brevo, de paiement, de Google Agenda), et sans adresse écrite Pennylane, Sentry, la connexion Google ou Apple, les notifications, la base et le stockage (Scaleway), Redis hors production (§3, « Limitation de débit ») ; les clés de Gemini, Deepgram et Google ne branchent rien</td>
 </tr>
 <tr>
 <td>les destinataires que le contrôle tient</td>
-<td><code>npx tsx scripts/test-destinataires-declares.ts</code></td>
-<td>18 (13 par adresse, 5 par réglage)</td>
+<td><code>npx tsx scripts/test-confidentialite-suit-le-registre.ts</code></td>
+<td>22 : 13 par adresse, 6 par réglage (7 variables), 3 cartes ; 18 avant la seconde revue</td>
+</tr>
+<tr>
+<td>les adresses que le téléphone ouvre</td>
+<td>le contrôle : toute adresse <code>https://</code> de <code>src/lib</code>, <code>src/components</code> et <code>src/app</code> hors <code>api</code>, sans commentaires</td>
+<td>8 hôtes : 3 cartes (Plans d'Apple, Google Maps deux fois, Waze), 5 liens de la fiche de sécurité qui n'emportent rien. La première commande, ci-dessous, ne lisait que <code>src/lib</code> et manquait le plan de <code>src/app/clients/[id]/page.tsx:210</code></td>
 </tr>
 <tr>
 <td>ce que le téléphone ouvre lui-même</td>
@@ -213,8 +276,8 @@
 </tr>
 <tr>
 <td>les outils de l'assistant qui lisent</td>
-<td><code>sed -n 15,40p src/server/ai/tools/registre.ts</code></td>
-<td>14 <code>lire…</code></td>
+<td><code>grep -o 'from "\./\(lire|rechercher\)[a-z-]*"' src/server/ai/tools/registre.ts</code></td>
+<td>32 : 21 <code>lire…</code>, 11 <code>rechercher…</code> (j'avais compté 14 sur une partie du fichier) ; la page en nomme désormais chaque sorte</td>
 </tr>
 <tr>
 <td>les e-mails que Brevo porte</td>
@@ -249,7 +312,7 @@
 <tr>
 <td>ceux qui lisent la page</td>
 <td><code>grep -rln "confidentialite.html" scripts src</code></td>
-<td>3 : <code>test-pages-legales-uniques.ts</code>, <code>test-porte-bienvenue.ts</code>, <code>src/app/bienvenue/page.tsx</code> ; et le contrôle neuf</td>
+<td>4 : <code>test-confidentialite-suit-le-registre.ts</code>, <code>test-pages-legales-uniques.ts</code>, <code>test-porte-bienvenue.ts</code>, <code>src/app/bienvenue/page.tsx</code> ; et la conversion, par son argument</td>
 </tr>
 <tr>
 <td>ceux qui lisent les lignes changées du registre</td>
@@ -258,8 +321,43 @@
 </tr>
 <tr>
 <td>les fichiers du lot</td>
-<td><code>git diff --name-only HEAD</code> (après <code>git add -N .</code>)</td>
-<td>12 : la page et son double, le registre interne, le contrôle neuf, le commentaire du module d'adresses, <code>TODO.md</code>, <code>CHANGELOG.md</code>, <code>ARCHITECTURE.md</code>, ce document et celui du lot d'avant, avec leurs deux pages</td>
+<td><code>git diff --cached --name-only 96293dc</code> (après <code>git add -A</code>)</td>
+<td>19 : les deux pages légales et leurs doubles, <code>versions.ts</code>, le registre interne, <code>docs/AGENT.md</code>, quatre scripts (le contrôle renommé, <code>test-pages-legales-uniques.ts</code>, <code>test-nom-cause.ts</code>, la conversion renommée), le commentaire du module d'adresses, <code>TODO.md</code>, <code>CHANGELOG.md</code>, <code>ARCHITECTURE.md</code>, ce document et celui du lot d'avant, avec leurs deux pages</td>
+</tr>
+<tr>
+<td>les pages qui nomment l'éditeur</td>
+<td><code>git grep -ln "133 027 037" -- appli public</code></td>
+<td>6 : les deux pages légales et leurs doubles, les mentions légales du site de vente, une planche (<code>soignee/siret-repris-du-registre.html</code>, où le numéro est un exemple) ; 3 tenues (une par texte)</td>
+</tr>
+<tr>
+<td>les liens des pages servies</td>
+<td><code>grep -o 'href="[^"]*"' public/*.html | grep -v '#' | sort | uniq -c</code></td>
+<td>31 ancres, 11 liens vers 3 cibles : <code>./</code> (4), l'autre page légale (6), la CNIL (1) ; plus aucun vers <code>essais.html</code> (j'avais écrit 10)</td>
+</tr>
+<tr>
+<td>ceux qui lisent les conditions générales</td>
+<td><code>grep -rln "conditions-utilisation.html" scripts src</code></td>
+<td>6 : <code>test-essai-avec-carte.ts</code>, <code>capture-documents-legaux.mts</code>, <code>test-pages-legales-uniques.ts</code>, <code>test-porte-bienvenue.ts</code>, <code>test-nom-cause.ts</code>, <code>src/app/bienvenue/page.tsx</code> ; et la conversion, par son argument (j'avais écrit 5)</td>
+</tr>
+<tr>
+<td>ceux qui importent la conversion</td>
+<td><code>git grep -n 'generer-version-legale"' -- scripts src</code></td>
+<td>1 : <code>test-pages-legales-uniques.ts</code></td>
+</tr>
+<tr>
+<td>les documents figés de chaque page</td>
+<td><code>grep -n 'type: "confidentialite"|type: "cgu"' src/server/documents-legaux/versions.ts</code></td>
+<td>7 conditions, 3 confidentialité (canevas-1, canevas-2, 0.2) ; les deux pages tenues à leur dernière</td>
+</tr>
+<tr>
+<td>les écrans qui mènent aux pages légales</td>
+<td><code>git grep -n "conditions-utilisation|confidentialite.html" -- src/app src/components src/lib</code></td>
+<td>2 liens, tous deux sur la porte (<code>bienvenue/page.tsx:100</code> et <code>:104</code>) ; aucun une fois connecté</td>
+</tr>
+<tr>
+<td>les durées que le contrôle tient</td>
+<td><code>npx tsx scripts/test-confidentialite-suit-le-registre.ts</code></td>
+<td>20 au §4, 17 lignes à l'article 6 (une ligne y en groupe cinq)</td>
 </tr>
 </tbody></table></div>
 <h2 id="ce-que-chaque-modification-peut-casser-ailleurs">Ce que chaque modification peut casser ailleurs</h2>
@@ -271,13 +369,13 @@
 </tr></thead><tbody>
 <tr>
 <td><code>appli/confidentialite.html</code>, l'article 5 et le reste</td>
-<td><code>grep -o -w "ATLAS|Atlas" public/*.html | sort | uniq -c</code> : un seul, <code>conditions-utilisation.html</code>, texte accepté, laissé (<code>TODO.md</code>)</td>
+<td><code>grep -o -w "ATLAS|Atlas" public/*.html | sort | uniq -c</code> : un seul, <code>conditions-utilisation.html</code>, corrigé après ta question</td>
 <td><code>grep -rln "confidentialite.html" scripts src</code> : 3, et le contrôle neuf</td>
-<td><code>test-pages-legales-uniques.ts</code> : aucun écart entre les deux pages ; <code>test-destinataires-declares.ts</code> : vert</td>
+<td><code>test-pages-legales-uniques.ts</code> : aucun écart entre les deux pages ; <code>test-confidentialite-suit-le-registre.ts</code> : vert</td>
 </tr>
 <tr>
 <td>la page, à la porte</td>
-<td><code>grep -ln 'essais.html' public/*.html</code> : <code>conditions-utilisation.html</code> seule, laissée pour la même raison</td>
+<td><code>grep -ln 'essais.html' public/*.html</code> : <code>conditions-utilisation.html</code>, corrigée après ta question ; plus rien</td>
 <td><code>src/app/bienvenue/page.tsx:92</code>, le lien vers elle</td>
 <td><code>test-porte-bienvenue.ts</code> : 8 sur 8</td>
 </tr>
@@ -303,7 +401,7 @@
 <td><code>docs/RGPD.md</code></td>
 <td><code>git grep -n -E "ne reçoit que la rue|Uniquement la rue|jamais le chantier"</code> : restent <code>ARCHITECTURE.md:1065</code> et <code>CHANGELOG.md:31105</code>, qui décrivent la saisie d'adresse, et pour elle c'est vrai</td>
 <td><code>git grep -ln "Envoi de SMS|Envoi d'e-mails|Les deux lignes sur les envois|code SMS" -- scripts src</code> : 0 ; le contrat de sous-traitance renvoie à son §3 par une note « À compléter par l'annexe réelle » (<code>versions.ts:2358</code>) : son texte ne change pas</td>
-<td><code>test-destinataires-declares.ts</code> ; <code>test-documents-legaux.ts</code>, base montée : 12 sur 12</td>
+<td><code>test-confidentialite-suit-le-registre.ts</code> ; <code>test-documents-legaux.ts</code>, base montée : 12 sur 12</td>
 </tr>
 <tr>
 <td>le commentaire de <code>base-adresse-nationale.ts</code></td>
@@ -318,13 +416,61 @@
 <td>lui-même : vert, et rouge sur chaque état dégradé (la mesure) ; <code>test-pas-de-doublon.ts</code>, <code>test-pas-de-pansement.ts</code>, <code>test-pas-de-code-mort.ts</code>, <code>test-couches.ts</code>, <code>test-types-perimes.ts</code> : verts ; <code>npx tsc --noEmit</code> : 0 erreur</td>
 </tr>
 <tr>
+<td>la tête, le bandeau et le pied des conditions générales</td>
+<td><code>grep -n 'Version 0.1|&gt;ATLAS&lt;|éditeur n’existe' public/*.html</code> : plus rien</td>
+<td><code>grep -rln "conditions-utilisation.html" scripts src</code> : 5</td>
+<td><code>test-pages-legales-uniques.ts</code> (le corps égal à la version 7, l'éditeur, les liens) ; <code>test-essai-avec-carte.ts</code> : 0 échec ; <code>test-porte-bienvenue.ts</code> : 8 sur 8 ; regardée à 390 px par Playwright</td>
+</tr>
+<tr>
+<td>la conversion ne tourne plus que lancée seule, lit les deux pages, renommée</td>
+<td><code>git grep -n "process.argv\[1\] &amp;&amp; path.resolve" -- scripts</code> : la même garde dans deux scripts ; <code>git grep -n generer-version-cgu -- ':!docs/*.html'</code> : plus rien</td>
+<td><code>git grep -n 'generer-version-legale"' -- scripts src</code> : 1</td>
+<td><code>npx tsx scripts/generer-version-legale.ts conditions-utilisation</code> : 19 articles, 24 847 caractères, comme avant ; <code>confidentialite</code> : 12 articles sur 12</td>
+</tr>
+<tr>
+<td>la version 0.2 de la politique de confidentialité</td>
+<td><code>grep -n 'type: "confidentialite"' src/server/documents-legaux/versions.ts</code> : 3</td>
+<td><code>documentsEnVigueur</code>, <code>documentsAAccepter</code> (qui l'écarte : non requise), <code>prevenirDesNouvellesVersions</code> (qui l'écarte aussi) ; <code>scripts/run-migrations.ts:74</code> la publie</td>
+<td><code>test-documents-legaux.ts</code>, base montée : 12 sur 12, « 1 document légal publié » ; <code>test-acceptation-documents.ts</code> : vert (elle dit sa date). La base de cet atelier garde le premier jet de la 0.2 (publiée avant l'ajout du catalogue, <code>ON CONFLICT DO NOTHING</code>) : elle n'a jamais quitté ce conteneur, la tienne recevra le texte final</td>
+</tr>
+<tr>
+<td>le contrôle lit le téléphone et l'hébergeur ; il coupe les tableaux par <code>_tableau-markdown.mjs</code></td>
+<td><code>git grep -ln "_tableau-markdown" -- scripts</code> : les deux autres lecteurs en usaient déjà</td>
+<td><code>scripts/run-all-tests.ts:13</code></td>
+<td>vert ; rouge sur une carte neuve, une carte disparue, Scaleway retiré, un en-tête ou une barre échappée lus pour des lignes ; <code>test-tableau-markdown.ts</code> : vert</td>
+</tr>
+<tr>
+<td><code>capture-documents-legaux.mts</code></td>
+<td>il compte les <code>&lt;h2&gt;</code> de la page, que le lot ne change pas</td>
+<td><code>grep -rln "capture-documents-legaux" scripts package.json</code> : lancé à la main seulement</td>
+<td>pas vérifié : il efface les acceptations du compte de démonstration</td>
+</tr>
+<tr>
+<td><code>test-pages-legales-uniques.ts</code> étendu</td>
+<td><code>git grep -ln "EDITEUR\b" -- scripts</code> : aucun autre contrôle ne lisait l'éditeur des pages</td>
+<td><code>scripts/run-all-tests.ts:13</code> le ramasse</td>
+<td><code>npx tsx scripts/test-pages-legales-uniques.ts</code> : vert ; sur l'ancienne page des conditions : rouge, « dit que l'éditeur n'existe pas », « le lien essais.html ne mène nulle part », « dit Version 0.1 sur le texte de la version 7 »</td>
+</tr>
+<tr>
+<td><code>test-nom-cause.ts</code> lit <code>public/</code></td>
+<td><code>git grep -n "^function fichiers(" -- scripts</code> : 12 copies restent, hors du lot</td>
+<td><code>scripts/run-all-tests.ts:13</code></td>
+<td>vert ; sur l'ancienne page : rouge, <code>public/conditions-utilisation.html:125</code></td>
+</tr>
+<tr>
+<td>le contrôle renommé, les durées</td>
+<td><code>git grep -n "test-destinataires-declares" -- ':!docs/*.html'</code> : plus rien</td>
+<td><code>scripts/run-all-tests.ts:13</code></td>
+<td><code>npx tsx scripts/test-confidentialite-suit-le-registre.ts</code> : vert ; sur la page d'origine : rouge, « devis accepté : le registre dit 10 an », « compte fermé : ⏳ contre ❌ », cinq lignes manquantes, une sans source</td>
+</tr>
+<tr>
 <td><code>TODO.md</code>, <code>CHANGELOG.md</code>, <code>ARCHITECTURE.md</code> §784</td>
 <td><code>grep -n "page publique « Atlas »" TODO.md</code> : plus aucune</td>
 <td><code>test-todo-sans-titre-menteur.ts</code> lit <code>TODO.md</code></td>
 <td><code>test-todo-sans-titre-menteur.ts</code>, <code>test-toujours-un-retour.ts</code> : verts</td>
 </tr>
 </tbody></table></div>
-<p>Et partout, sur l'état final : 14 gardes vertes (<code>test-destinataires-declares</code>, <code>test-pages-legales-uniques</code>, <code>test-porte-bienvenue</code>, <code>test-aucun-tiret</code>, <code>test-aucune-fleche</code>, <code>test-nom-cause</code>, <code>test-pas-de-doublon</code>, <code>test-pas-de-pansement</code>, <code>test-pas-de-code-mort</code>, <code>test-couches</code>, <code>test-todo-sans-titre-menteur</code>, <code>test-recherche-adresse</code>, <code>test-toujours-un-retour</code>, <code>test-types-perimes</code>), <code>test-documents-legaux.ts</code> 12 sur 12, <code>npx tsc --noEmit</code> sans erreur. La batterie : pas jouée, elle attend ton oui.</p>
+<p>Et partout, sur l'état final : 18 gardes vertes (<code>test-confidentialite-suit-le-registre</code>, <code>test-pages-legales-uniques</code>, <code>test-porte-bienvenue</code>, <code>test-essai-avec-carte</code>, <code>test-aucun-tiret</code>, <code>test-aucune-fleche</code>, <code>test-nom-cause</code>, <code>test-pas-de-doublon</code>, <code>test-pas-de-pansement</code>, <code>test-pas-de-code-mort</code>, <code>test-couches</code>, <code>test-todo-sans-titre-menteur</code>, <code>test-recherche-adresse</code>, <code>test-toujours-un-retour</code>, <code>test-types-perimes</code>, <code>test-acceptation-documents</code>, <code>test-tableau-markdown</code>, <code>test-premier-du-mois</code>), <code>test-documents-legaux.ts</code> 12 sur 12 sur la base montée, <code>npx tsc --noEmit</code> sans erreur ; avant la seconde revue : 16 gardes ; avant ta question : 14 gardes vertes (<code>test-confidentialite-suit-le-registre</code>, <code>test-pages-legales-uniques</code>, <code>test-porte-bienvenue</code>, <code>test-aucun-tiret</code>, <code>test-aucune-fleche</code>, <code>test-nom-cause</code>, <code>test-pas-de-doublon</code>, <code>test-pas-de-pansement</code>, <code>test-pas-de-code-mort</code>, <code>test-couches</code>, <code>test-todo-sans-titre-menteur</code>, <code>test-recherche-adresse</code>, <code>test-toujours-un-retour</code>, <code>test-types-perimes</code>), <code>test-documents-legaux.ts</code> 12 sur 12, <code>npx tsc --noEmit</code> sans erreur. La batterie : pas jouée, elle attend ton oui.</p>
 <h2 id="la-revue-indépendante">La revue indépendante</h2>
 <p>Jouée une fois (skill <code>revue-des-oublis</code>) sur la première version du lot, qui ne refaisait que l'article 5. Elle a rendu 23 trouvailles ; chacune a été relue dans le code avant d'être corrigée ou écartée.</p>
 <div class="tablewrap"><table><thead><tr>
@@ -390,7 +536,7 @@
 <tr>
 <td>le vieux nom hors de <code>src/</code> (<code>grep -o -w "ATLAS|Atlas" public/*.html</code>)</td>
 <td>12. la page des conditions générales a les mêmes défauts</td>
-<td>vrai, <code>grep -n 'ATLAS|essais.html' appli/conditions-utilisation.html</code> : lignes 125 et 477 ; écarté, c'est un texte accepté (<code>CLAUDE.md</code> §3), noté dans <code>TODO.md</code></td>
+<td>vrai, <code>grep -n 'ATLAS|essais.html' appli/conditions-utilisation.html</code> : lignes 125 et 477. D'abord écarté à tort comme texte accepté ; corrigé après ta question, car le texte accepté n'est que le corps (<code>scripts/generer-version-legale.ts:48</code>)</td>
 </tr>
 <tr>
 <td>les nombres du document, rejoués (<code>git grep -n "envoyerCourriel(" -- src | grep -v "export async" | wc -l</code>)</td>
@@ -420,7 +566,7 @@
 <tr>
 <td>le préavis (<code>sed -n 385,388p appli/confidentialite.html</code>)</td>
 <td>18. pas de préavis de trente jours</td>
-<td>écarté, lu dans l'article 12 et dans <code>preavis-documents.ts</code>, qui ne couvre que <code>versions.ts</code> : la version 0.2 ne change aucun traitement, elle dit ceux qui avaient lieu</td>
+<td>écarté pour la 0.2, lue dans l'article 12 : elle ne change aucun traitement, elle dit ceux qui avaient lieu. Mais <code>preavis-documents.ts:35</code> ne lit que les documents à accepter : la promesse n'est tenue par rien, laissée à toi et au juriste (<code>TODO.md</code>)</td>
 </tr>
 <tr>
 <td>la politique de sécurité (<code>sed -n 36p next.config.ts</code>)</td>
@@ -440,7 +586,7 @@
 <tr>
 <td>les doublons (<code>git grep -n "^function fichiers(" -- scripts</code>)</td>
 <td>22. le parcours des dossiers recopié une fois de plus</td>
-<td>vrai, <code>scripts/test-destinataires-declares.ts:63</code> : retiré, Node le fait (<code>readdirSync</code>, <code>recursive</code>)</td>
+<td>vrai, le contrôle (alors <code>scripts/test-destinataires-declares.ts:63</code>) : retiré, Node le fait (<code>readdirSync</code>, <code>recursive</code>)</td>
 </tr>
 <tr>
 <td>les titres de l'article 2 (<code>grep -n "&lt;h3&gt;2\." appli/confidentialite.html</code>)</td>
@@ -450,13 +596,101 @@
 <tr>
 <td>ce qu'elle n'a pas pu vérifier</td>
 <td>les suites elles-mêmes ; le code par SMS de l'article 4 ; ce que voit le comptable ; la page en sombre ; ce qui est hors du dépôt</td>
-<td>les suites : jouées (ci-dessus). Le code par SMS : <code>git grep -i -E "code.{0,20}sms" -- src</code> ne rend rien et <code>schema.ts:356</code> dit « Aucun SMS » : la phrase est retirée. Le comptable : <code>lignes-a-verifier.ts:142</code> lui montre le nom du client : une ligne ajoutée. La page en sombre : regardée. Hors du dépôt (la région de Sentry, où sont Stripe, Google et Apple) : pas vérifiable ici, marqué à vérifier sur la page</td>
+<td>les suites : jouées (ci-dessus). Le code par SMS : <code>git grep -i -E "code.{0,20}sms" -- src</code> ne rend rien et ta décision du 26 décembre 2026 l'écarte (<code>docs/QUESTIONS.md</code> §38) : la phrase est retirée. Le comptable : <code>lignes-a-verifier.ts:142</code> lui montre le nom du client : une ligne ajoutée. La page en sombre : regardée. Hors du dépôt (la région de Sentry, où sont Stripe, Google et Apple) : pas vérifiable ici, marqué à vérifier sur la page</td>
+</tr>
+</tbody></table></div>
+<h3 id="la-seconde-revue">La seconde revue</h3>
+<p>Jouée sur la seconde partie, le lot entier comparé à <code>96293dc</code>. Elle a rendu 15 trouvailles ; chacune relue dans le code avant d'être corrigée ou écartée.</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Ce qu'elle a cherché</th>
+<th>Ce qu'elle a trouvé</th>
+<th>Ce que la session en a fait, et ce qu'elle a lu pour le dire</th>
+</tr></thead><tbody>
+<tr>
+<td>la règle « la page égale sa version figée », appliquée au type <code>confidentialite</code> (<code>sed -n 2405,2452p src/server/documents-legaux/versions.ts</code>)</td>
+<td>1. canevas-2 en vigueur, qui dit « Atlas », sans hébergeur ni contact ; la page jamais comparée à lui ; aucun écran connecté ne mène aux pages</td>
+<td>vrai, <code>documentsEnVigueur</code> (<code>src/server/repositories/documents-legaux.ts:46</code>) prend la plus récente : la page figée en 0.2, tenue par <code>test-pages-legales-uniques.ts</code>. L'accès une fois connecté (<code>git grep -n "confidentialite.html" -- src/app</code> : la porte seule) : une planche, à toi (<code>TODO.md</code>)</td>
+</tr>
+<tr>
+<td>le §5 du registre (<code>sed -n 357,361p docs/RGPD.md</code>)</td>
+<td>2. l'effacement d'un client dit « à construire »</td>
+<td>vrai, <code>effacerClient</code> (<code>src/server/repositories/donnees-client.ts:546</code>) : §5 et §9 corrigés ; l'export d'un client donné reste à construire</td>
+</tr>
+<tr>
+<td>les cartes hors de <code>src/lib</code> (<code>git grep -n "google.com/maps" -- src</code>)</td>
+<td>3. le plan de la fiche d'un client part chez Google Maps</td>
+<td>vrai, <code>src/app/clients/[id]/page.tsx:210</code> : une ligne à l'article 5 et au §3, et <code>PAR_LE_TELEPHONE</code></td>
+</tr>
+<tr>
+<td>les outils de l'assistant (<code>sed -n 15,35p src/server/ai/tools/registre.ts</code>)</td>
+<td>4. le relevé, les bilans, les papiers des véhicules partent au modèle sans être dits</td>
+<td>vrai, 32 outils de lecture dans <code>registre.ts</code> : chaque sorte nommée aux articles 3 et 5 et au §3 (dont le catalogue et les prix, que la revue ne citait pas)</td>
+</tr>
+<tr>
+<td><code>PAR_REGLAGE</code> face à <code>env.ts</code> (<code>sed -n 625,627p src/server/env.ts</code>)</td>
+<td>5. le contrôle coupe les tableaux à sa façon, et reconnaît l'en-tête à « Donnée »</td>
+<td>vrai, <code>scripts/_tableau-markdown.mjs</code> : <code>casesDuTableau</code>, <code>debutDeTableau</code>, <code>estUneRangee</code> employés ; un essai avec une barre échappée et un paragraphe</td>
+</tr>
+<tr>
+<td>l'hébergeur (<code>grep -n Scaleway appli/confidentialite.html docs/RGPD.md</code>)</td>
+<td>6. Scaleway absent de <code>PAR_REGLAGE</code> : le retirer de la page laissait le contrôle vert</td>
+<td>vrai : <code>DATABASE_URL</code> et <code>STORAGE_S3_ENDPOINT</code> ajoutés, et l'essai qui retire Scaleway rougit</td>
+</tr>
+<tr>
+<td>les nombres rejoués (<code>grep -o -E '(optionnel|requis)' src/server/env.ts</code>)</td>
+<td>7. « 41 et 1 » : la commande rend 42, et les lectures directes manquent</td>
+<td>vrai, <code>git grep -ohE 'process\.env\.[A-Z0-9_]+' -- src/server</code> : 77 en tout, la ligne réécrite</td>
+</tr>
+<tr>
+<td>la mémoire du dépôt (<code>sed -n 1304p TODO.md</code>)</td>
+<td>8. la ligne du bandeau qui dit « Atlas »</td>
+<td>vrai, <code>grep -n -i -w 'atlas|constituer' public/*.html</code> : rien ; la ligne retirée</td>
+</tr>
+<tr>
+<td>la page du document (<code>grep -c 'test-destinataires-declares' docs/lot-confidentialite-destinataires.html</code>)</td>
+<td>9. la page de lecture pas refaite</td>
+<td>vrai : refaite par <code>node scripts/md-en-page.mjs</code> après ce tableau</td>
+</tr>
+<tr>
+<td>le registre face à la page (<code>sed -n 204p docs/RGPD.md</code>)</td>
+<td>10. « SMS ou e-mail » sans WhatsApp</td>
+<td>vrai, <code>src/lib/message-client.ts:720</code> : §2.4 et §4 corrigés</td>
+</tr>
+<tr>
+<td>la phrase retirée ailleurs (<code>git grep -n -i 'code SMS' -- docs</code>)</td>
+<td>11. <code>docs/AGENT.md:234</code> garde le code SMS</td>
+<td>vrai, ta décision (<code>docs/QUESTIONS.md</code> §38) : la phrase dit qu'il n'a pas été retenu. Et je citais à tort <code>schema.ts:356</code> pour ta décision : corrigé partout</td>
+</tr>
+<tr>
+<td>la date des conditions (<code>grep -n 'enVigueurLe' src/server/documents-legaux/versions.ts</code>)</td>
+<td>12. la date recopiée à la main, sans contrôle</td>
+<td>vrai : <code>ecartsALaVersion</code> exige « Version N, en vigueur le » suivi de <code>jourDeLettre(enVigueurLe)</code> ; une date changée rougit</td>
+</tr>
+<tr>
+<td>les nombres rejoués (<code>grep -rln "conditions-utilisation.html" scripts src</code>)</td>
+<td>13. 11 liens et 7 lecteurs, pas 10 et 5</td>
+<td>vrai, <code>grep -o 'href="[^"]*"' public/*.html | grep -v '#'</code> : 11 liens ; <code>grep -rln "conditions-utilisation.html" scripts src</code> : 6 lecteurs écrits en clair, plus la conversion par son argument</td>
+</tr>
+<tr>
+<td>la mémoire du dépôt (<code>grep -n 'dix-huit|douze autres|sur quinze' CHANGELOG.md TODO.md ARCHITECTURE.md</code>)</td>
+<td>14. trois nombres pour un même fait</td>
+<td>vrai : « un sur dix-huit » partout (<code>TODO.md:16</code>, <code>ARCHITECTURE.md</code> §784), celui que le contrôle mesurait ce jour-là</td>
+</tr>
+<tr>
+<td>le code mort (<code>git grep -n 'ecartsALEditeur|liensMorts|ecartsALaVersion' -- scripts</code>)</td>
+<td>15. trois <code>export</code> que rien n'importe</td>
+<td>vrai, la commande ne rendait que <code>scripts/test-pages-legales-uniques.ts</code> : retirés</td>
+</tr>
+<tr>
+<td>ce qu'elle n'a pas pu vérifier</td>
+<td>les nombres que rend le contrôle ; le regard à 390 px ; la région de Scaleway ; ce que <code>lireBilans</code> et <code>lirePapiersVehicules</code> envoient</td>
+<td>les nombres : rejoués ici (<code>npx tsx scripts/test-confidentialite-suit-le-registre.ts</code>, ci-dessus). Le regard : la page des conditions regardée à 390 px, claire et sombre, <code>.defile</code> à 346 et 352 pour 346. La région : pas vérifiable ici. <code>lireBilans</code> : sa description dit la période des dossiers déposés (<code>src/server/ai/tools/lire-bilans.ts</code>), le contenu des bilans n'est pas relu</td>
 </tr>
 </tbody></table></div>
 <h2 id="la-mesure">La mesure</h2>
 <ul>
-<li>trouvé par la revue : 23</li>
-<li>trouvé par le patron après livraison : 0</li>
+<li>trouvé par la revue : 38 (23 à la première, 15 à la seconde)</li>
+<li>trouvé par le patron après livraison : 6 (sur ta question, sans défaut désigné : les six points de « Puis ta question »)</li>
 </ul>
 <div class="tablewrap"><table><thead><tr>
 <th>Contrôle</th>
@@ -468,7 +702,15 @@
 </tr>
 <tr>
 <td>le contrôle sur l'état corrigé</td>
-<td><code>test-destinataires-declares.ts</code> : 15 hôtes et 5 services posés par réglage, 18 destinataires, nommés aux deux endroits</td>
+<td><code>test-confidentialite-suit-le-registre.ts</code> : 15 hôtes, 7 services posés par réglage et 3 cartes, 22 destinataires nommés aux deux endroits, 5 liens qui n'emportent rien ; 20 durées, chacune à l'article 6</td>
+</tr>
+<tr>
+<td>la page et sa version figée</td>
+<td><code>test-pages-legales-uniques.ts</code> sur la page poussée en e7294aa : rouge, « le corps n'est pas la version 0.2 de versions.ts, ligne 77 », « dit Version 0.2, brouillon du 28 décembre 2026 pour Version 0.2, en vigueur le 28 décembre 2026 » ; une date changée dans la tête des conditions : rouge</td>
+</tr>
+<tr>
+<td>les copies tenues, sur les anciennes pages</td>
+<td><code>test-pages-legales-uniques.ts</code> : trois défauts nommés sur l'ancienne page des conditions ; <code>test-nom-cause.ts</code> : sa ligne 125 ; les durées : huit écarts nommés sur la page d'origine. Chaque fois, la page remise en place et <code>cmp</code> d'accord</td>
 </tr>
 </tbody></table></div>
 <h2 id="ce-qui-reste-ouvert">Ce qui reste ouvert</h2>
@@ -476,10 +718,6 @@
 <th>Point</th>
 <th>Qui le tranche</th>
 </tr></thead><tbody>
-<tr>
-<td>la page des conditions générales (« ATLAS », l'éditeur, le lien du pied) : une version nouvelle, acceptée de nouveau</td>
-<td>toi</td>
-</tr>
 <tr>
 <td>la localisation de Google, Apple et Sentry ; le refus d'entraînement chez Anthropic ; le chiffrement au repos chez Scaleway</td>
 <td>toi, puis un juriste ; pas vérifiable ici</td>
@@ -495,6 +733,14 @@
 <tr>
 <td>le contrat de sous-traitance accepté laisse son annexe « à compléter » (<code>versions.ts:2358</code>) ; la liste existe maintenant (article 5, <code>docs/RGPD.md</code> §3), l'y écrire est une version nouvelle du contrat</td>
 <td>un juriste (<code>TODO.md:1295</code>)</td>
+</tr>
+<tr>
+<td>l'article 12 promet trente jours de préavis ; rien ne l'envoie pour ce document</td>
+<td>toi et le juriste (<code>TODO.md</code>)</td>
+</tr>
+<tr>
+<td>une fois connecté, aucun écran ne mène aux deux pages légales</td>
+<td>toi, sur une planche (<code>TODO.md</code>)</td>
 </tr>
 <tr>
 <td>la batterie, puis <code>main</code></td>

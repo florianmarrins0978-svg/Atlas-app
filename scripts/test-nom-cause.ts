@@ -25,7 +25,7 @@
    interne : il commence par un chemin.
    ======================================================================= */
 import assert from "node:assert/strict";
-import { readdirSync, readFileSync, statSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 // La même lecture sans commentaires que les contrôles des flèches et des
 // tirets : deux copies auraient divergé (`CLAUDE.md` §3).
@@ -63,13 +63,17 @@ function lignesAuVieuxNom(source: string): number[] {
   );
 }
 
-function fichiers(dossier: string): string[] {
-  return readdirSync(dossier).flatMap((nom) => {
-    const chemin = path.join(dossier, nom);
-    if (statSync(chemin).isDirectory()) return fichiers(chemin);
-    return /\.(tsx?|js)$/.test(nom) ? [chemin] : [];
-  });
-}
+// Le code de l'appli, et les pages qu'elle sert telles quelles : la porte
+// renvoie à `public/conditions-utilisation.html`, qui disait « ATLAS » en tête
+// sans que ce contrôle la lise (sa question du 28 décembre 2026).
+const LUS = [
+  ...readdirSync(RACINE, { recursive: true, encoding: "utf8" })
+    .filter((f) => /\.(tsx?|js)$/.test(f))
+    .map((f) => path.join(RACINE, f)),
+  ...readdirSync(path.join(RACINE, "..", "public"))
+    .filter((f) => f.endsWith(".html"))
+    .map((f) => path.join(RACINE, "..", "public", f)),
+];
 
 console.log("=== L'application s'appelle Cause ===\n");
 
@@ -90,7 +94,7 @@ console.log("✅ Le contrôle sait échouer : un libellé ou un fichier téléch
 const coupables: string[] = [];
 let lignesLues = 0;
 
-for (const chemin of fichiers(RACINE)) {
+for (const chemin of LUS) {
   const relatif = path.relative(path.join(__dirname, ".."), chemin).replace(/\\/g, "/");
   const source = readFileSync(chemin, "utf8");
   const lignes = source.split("\n");
@@ -102,7 +106,7 @@ for (const chemin of fichiers(RACINE)) {
 }
 
 // Une lecture ratée rendrait une liste vide, donc un vert qui ne prouve rien.
-assert.ok(lignesLues > 10_000, `seulement ${lignesLues} lignes lues : la lecture de src/ a échoué`);
+assert.ok(lignesLues > 10_000, `seulement ${lignesLues} lignes lues : la lecture de src/ et de public/ a échoué`);
 
 assert.equal(
   coupables.length,

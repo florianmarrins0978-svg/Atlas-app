@@ -102,7 +102,7 @@ données par l'utilisateur à son départ.
      * document disparu. On ajoute, on ne remplace pas.
      *
      * **Le texte n’a pas été retapé** : il est déduit une fois de la page
-     * publiée (`scripts/generer-version-cgu.ts`), et
+     * publiée (`scripts/generer-version-legale.ts`), et
      * `test-pages-legales-uniques` refuse ensuite tout écart entre les trois
      * endroits où il vit — `appli/`, `public/` et ici. Le retaper en aurait
      * fait une troisième version divergente (`CLAUDE.md` §3).
@@ -457,7 +457,7 @@ ARTICLE 19 — Dispositions diverses
      * seule** (`enLectureSeule`) ; la version 2 disait « l'accès est
      * suspendu », ce qui n'est pas ce qu'il vit.
      *
-     * Texte déduit de la page publiée (`scripts/generer-version-cgu.ts`), sans
+     * Texte déduit de la page publiée (`scripts/generer-version-legale.ts`), sans
      * tiret ni point médian. Quinze [À COMPLÉTER] restent visibles.
      */
     type: "cgu",
@@ -823,7 +823,7 @@ ARTICLE 19 : Dispositions diverses
      *
      * **Seuls les articles 14.1, 14.2 et 14.6 changent** : le reste est celui
      * de la version 3, mot pour mot, déduit de la page publiée
-     * (`scripts/generer-version-cgu.ts`).
+     * (`scripts/generer-version-legale.ts`).
      *
      * **Le nom Cause et la case « Qui édite » y sont, sur sa décision du
      * 24 novembre 2026** (une seule acceptation pour tout) : son extrait Kbis
@@ -1204,7 +1204,7 @@ ARTICLE 19 : Dispositions diverses
      * ferait accepter ce qui n'existe pas. **Cette version ne doit donc pas
      * s'imposer à de vrais artisans avant ce contrat** (`TODO.md`).
      *
-     * Texte déduit de la page publiée (`scripts/generer-version-cgu.ts`).
+     * Texte déduit de la page publiée (`scripts/generer-version-legale.ts`).
      * `enVigueurLe` : le jour de la version 4, plus de trente jours après sa
      * publication ; la version 4 n'a engagé personne en production.
      */
@@ -2447,6 +2447,332 @@ d'exercice et adresse de contact.
 
 À compléter une fois l'hébergement choisi : hébergeur, pays, et mesures de
 sécurité appliquées.
+`,
+  },
+  {
+    /**
+     * **La page publiée, figée (28 décembre 2026).** Sa demande, *« Corrige la
+     * page de Confidentialité »*, a corrigé la page ; sa question du même jour,
+     * *« Pas de doublon pa de rustine ? »*, a montré que canevas-2 restait en
+     * vigueur à côté d'elle : un second texte du même nom, qui disait « Atlas »
+     * et n'avait ni hébergeur, ni contact, ni destinataire. Comme pour les
+     * conditions générales, le texte se déduit de la page
+     * (`scripts/generer-version-legale.ts confidentialite`), et
+     * `test-pages-legales-uniques` refuse ensuite tout écart entre les deux.
+     *
+     * `enVigueurLe` le jour même, sans les trente jours de l'article 12 : les
+     * traitements qu'elle décrit existent déjà, et canevas-2 les taisait. La
+     * garder fausse trente jours de plus aurait été pire. La réserve de ce
+     * fichier vaut pour elle (en tête : rien avant de vrais artisans sans un
+     * juriste), et l'écart avec l'article 12 lui est laissé (`TODO.md`).
+     */
+    type: "confidentialite",
+    version: "0.2",
+    titre: "Politique de confidentialité",
+    resume: "Ce que Cause fait de vos données et de celles de vos clients, à qui elles partent, et combien de temps.",
+    acceptationRequise: false,
+    enVigueurLe: "2026-12-28",
+    contenu: `ARTICLE 1 : Qui est responsable de quoi
+
+Cause est édité par Florian Martins, entrepreneur individuel, sous le nom commercial Cause, 10 rue Denfert Rochereau, 78200 Mantes-la-Jolie, RCS Versailles 133 027 037, ci-après « nous ». Pour nous écrire : contact@cause.fr.
+
+Il y a deux relations, et il ne faut jamais les confondre.
+
+Données, Notre rôle, Le rôle de l’artisan
+
+Celles de l’artisan : son compte, son entreprise, son abonnement, Responsable de traitement, Personne concernée
+
+Celles de ses clients : nom, adresse, téléphone, chantiers, devis, Sous-traitant : nous agissons sur ses instructions, Responsable de traitement
+
+Ce que cela veut dire pour un client d’artisan. Si vous êtes le client d’un paysagiste qui utilise Cause, c’est auprès de lui que vous exercez vos droits, pas auprès de nous. Nous lui fournissons les moyens d’y répondre.
+
+Pour cette seconde relation, l’article 28 du RGPD impose un contrat écrit entre l’artisan et nous. Il liste nommément les sous-traitants ultérieurs de l’article 5, que l’artisan autorise en l’acceptant.
+
+ARTICLE 2 : Ce que nous traitons, et pourquoi
+
+2.1 : Le compte et l’entreprise
+
+• Pourquoi : authentifier l’artisan, rattacher ses données à son entreprise.
+
+• Base légale : exécution du contrat d’abonnement.
+
+• Quoi : adresse e-mail, empreinte du mot de passe (jamais le mot de passe lui-même), raison sociale et paramètres de l’entreprise, appartenance à l’entreprise, charte de couleurs choisie.
+
+• Qui : les artisans abonnés et leurs collaborateurs.
+
+2.2 : Les chantiers et les clients de l’artisan
+
+• Pourquoi : permettre à l’artisan de préparer ses devis, son planning et ses factures.
+
+• Base légale : intérêt légitime de l’artisan dans le cadre de sa relation commerciale. Nous agissons sur ses instructions.
+
+• Quoi : identité et coordonnées du client, adresse et description du chantier, devis et leurs lignes, historique des prix, photos, notes vocales et leurs transcriptions, propositions de l’assistant, documents versés.
+
+• Qui : les clients des artisans : des particuliers, le plus souvent.
+
+Un point de vigilance qu’il faut dire. Une note vocale est dictée librement, sur un chantier. Elle peut capter, sans que personne l’ait voulu, des propos relevant de l’article 9 du RGPD : santé, situation familiale, difficultés d’un client. Le champ est libre : nous ne pouvons pas garantir qu’il ne contiendra jamais de donnée sensible. C’est ce qui justifie à soi seul une conservation courte de l’audio, et l’interdiction d’exploiter ces contenus à d’autres fins.
+
+2.3 : Sécurité et exploitation
+
+• Pourquoi : limitation de débit, journalisation, détection d’anomalies.
+
+• Base légale : intérêt légitime : la sécurité du service.
+
+• Quoi : identifiants de session, adresses IP, identifiants de requête, contextes d’erreur.
+
+2.4 : Une idée pour l’appli
+
+• Pourquoi : recevoir ce qui vous manque, améliorer Cause, et vous répondre.
+
+• Base légale : intérêt légitime : faire un meilleur service.
+
+• Quoi : le texte de l’idée, le prénom de son auteur, son rôle, le nom de l’entreprise et le jour de l’envoi. Une idée dictée est transcrite, puis l’enregistrement est oublié.
+
+• Combien de temps : tant que l’entreprise a un compte.
+
+2.5 : L’avance immédiate du crédit d’impôt
+
+• Pourquoi : inscrire un client particulier à l’Urssaf, pour qu’il ne paie que la moitié de ses factures de services à la personne.
+
+• Base légale : le contrat entre l’artisan et son client, qui accepte lui-même son inscription. Nous agissons sur les instructions de l’artisan.
+
+• Quoi : la civilité du client, son nom de naissance, ses prénoms, sa date et son lieu de naissance, son portable, son e-mail, son adresse, son IBAN, son BIC et le titulaire du compte. Cause n’en garde que l’identifiant rendu par l’Urssaf, la date de naissance et l’état des demandes : jamais l’IBAN ni le BIC.
+
+ARTICLE 3 : L’intelligence artificielle : le point le plus exposé
+
+Cause transcrit les dictées, en extrait des informations et propose des lignes de devis. Il lit aussi des images : ticket de caisse, croquis d’arrosage, photo de végétal.
+
+Ce qui sort de chez nous :
+
+• l’audio brut de la note vocale, puis le texte transcrit ;
+
+• les informations du chantier ;
+
+• ce que l’assistant lit pour vous répondre : vos clients et leurs coordonnées, leurs devis et factures, vos chantiers et leurs documents, votre planning, votre équipe et ses absences, ce qui attend un geste de vous, vos tickets et les pièces de vos fournisseurs, votre relevé bancaire, vos bilans, les papiers de vos véhicules, votre catalogue et vos prix ;
+
+• les photographies prises chez le client, après retrait des métadonnées EXIF, et les PDF qu’on lui donne à lire.
+
+Ces contenus comportent, par construction, l’identité et l’adresse du client : l’application est faite pour qu’on les dicte.
+
+Le nettoyage des photos, et sa limite.
+
+Une photo de jardin prise au téléphone porte, sans que personne l’ait voulu, les coordonnées GPS du domicile du client, l’horodatage exact, le modèle d’appareil, parfois une vignette ayant survécu à un recadrage. Rien de cela n’aide à reconnaître un champignon : ces métadonnées sont retirées avant tout envoi et tout rangement. Un fichier qu’on n’a pas su nettoyer est refusé plutôt que rangé.
+
+Ce que cela ne fait pas, et qu’il faut savoir : l’image reste l’image. Une maison, une plaque d’immatriculation ou un visage au second plan y sont toujours. C’est la conservation limitée qui répond à cela, pas le nettoyage.
+
+Le texte dicté est explicitement présenté au modèle comme une donnée à analyser, jamais comme une instruction : c’est ce qui empêche qu’une phrase dictée détourne le comportement de l’assistant.
+
+ARTICLE 4 : Ce que voit le client de l’artisan
+
+Le client de l’artisan ne crée aucun compte. Il reçoit un lien, par SMS, par e-mail ou par WhatsApp, depuis le téléphone de l’artisan, qui ouvre une page publique : son devis, le choix d’une date, puis sa facture.
+
+Trois garanties sur cette page, qui est la seule surface publique du produit :
+
+• un identifiant impossible à deviner ;
+
+• une expiration, 45 jours pour un devis, 60 pour une facture ;
+
+• un contenu strictement limité au document concerné : jamais la fiche client complète, jamais l’historique des prix, jamais les autres chantiers. Un lien qui fuite n’expose qu’un seul devis, et pas indéfiniment.
+
+Ce qui est conservé de sa réponse : le devis et son montant, les dates proposées, sa réponse et son horodatage, ainsi que la preuve d’acceptation : empreinte du document accepté, adresse IP et canal utilisé. Cette trace vaut signature : elle est conservée aussi longtemps que le contrat peut être contesté, et c’est voulu : une preuve effacée trop tôt ne prouve plus rien.
+
+Les jours occupés de l’artisan lui sont transmis, pour qu’il ne retienne pas une date impossible. Cette transmission est bornée à une liste de dates, et rien d’autre : aucun intitulé de chantier, aucun nom, aucune adresse, aucune durée, aucun motif.
+
+ARTICLE 5 : À qui vos données sont transmises
+
+Seule la configuration réellement déployée fait foi : les fournisseurs d’intelligence artificielle se choisissent par réglage. Ce tableau doit être réduit aux fournisseurs effectivement activés avant publication, et le contrat de sous-traitance doit refléter ce choix.
+
+Rôle, Ce qui est transmis, Fournisseur
+
+Transcription de la dictée, Audio brut de la note vocale, OpenAI
+
+Rédaction des lignes de devis, et l’assistant, Texte dicté, informations du chantier ; et ce que l’assistant lit pour vous répondre : vos clients et leurs coordonnées (nom, téléphone, e-mail, adresse), leurs devis et factures, vos chantiers et leurs documents, votre planning, votre équipe et ses absences, ce qui attend un geste de vous, vos tickets et les pièces de vos fournisseurs, votre relevé bancaire, vos bilans, les papiers de vos véhicules, votre catalogue et vos prix, Anthropic ou OpenAI, selon le réglage
+
+Lecture d’image, Photographies (EXIF retirés), tickets, croquis, et les PDF qu’on lui donne à lire, Anthropic ou OpenAI, selon le réglage
+
+Hébergement de la base, L’ensemble des données, Scaleway, dans l’Union européenne
+
+Stockage des fichiers, Photos, audio, documents, Scaleway, dans l’Union européenne
+
+Limitation de débit, Identifiants de session, adresses IP, La base elle-même, chez Scaleway
+
+Supervision des erreurs, Contextes d’erreur, Sentry, seulement si l’installation le branche [à filtrer ou à retirer]
+
+Les e-mails de Cause, À vous, à votre comptable et à nous : l’adresse, l’objet, le texte, et l’attestation signée par votre comptable. Jamais une donnée de vos clients, Brevo
+
+Le lien envoyé à votre client, Il part de votre téléphone, par votre messagerie : SMS, e-mail ou WhatsApp. C’est votre service qui le porte, pas le nôtre, Le vôtre
+
+L’itinéraire vers un chantier, si vous le demandez, L’adresse du chantier part de votre téléphone, vers l’application de cartes que vous touchez, Plans d’Apple, Google Maps ou Waze
+
+Le plan d’un client, si vous touchez son adresse, L’adresse du client part de votre téléphone, vers Google Maps, Google Maps
+
+Les notifications sur votre téléphone, Chiffrées : le service ne voit que l’adresse de votre appareil et l’heure, Le service de notification de votre navigateur : Apple, Google, Mozilla ou Microsoft
+
+La connexion avec Google ou Apple, si vous la choisissez, Rien de vos clients : le service vous reconnaît, et rend à Cause votre adresse e-mail, Connexion avec Google, connexion avec Apple
+
+Votre comptable, si vous lui ouvrez un accès, Votre dossier comptable : vos factures et vos pièces, avec les noms de vos clients, Celui que vous choisissez
+
+La facture électronique, si vous l’activez, La facture : votre client, ses lignes, ses montants, Pennylane, plateforme agréée
+
+Paiement de votre abonnement, Votre adresse e-mail et la formule choisie. Votre carte se tape chez lui, jamais chez nous, Stripe
+
+Votre agenda Google, si vous le raccordez, Rien de vos clients : Cause y lit vos rendez-vous, intitulés compris, et n’y écrit rien, Google Agenda
+
+Votre agenda iCloud, si vous le raccordez, Cause y lit vos rendez-vous, et y pose vos chantiers planifiés : leur nom, celui du client et leur adresse, Apple, iCloud
+
+Vos virements reçus, si vous reliez votre banque, Les opérations de votre compte passent par lui, de votre banque à Cause. Rien n’en sort pour payer, Enable Banking, prestataire agréé
+
+Aide à la saisie d’adresse, La rue en cours de frappe ; l’adresse d’un chantier, pour compter la route ; la vôtre, pour vos zones de déplacement ; le point GPS d’une fiche de sécurité, pour lire son adresse ; l’adresse d’une entreprise lue au registre ; celle d’un client inscrit à l’avance immédiate. Jamais un nom, Base Adresse Nationale
+service public français, hébergé en France
+
+La fiche d’une entreprise, Le SIRET tapé, jamais un nom : le vôtre à l’inscription, dans Réglages et à l’envoi d’un devis ou d’une facture ; celui d’un client sur sa fiche, Recherche d’entreprises, service de l’État
+
+La vérification d’un n° TVA, Le n° TVA d’une entreprise cliente, tiré de son SIREN. Jamais pour une administration, VIES, Commission européenne
+
+Le temps de route entre deux chantiers, Deux paires de coordonnées, jamais une adresse ni un nom, Géoplateforme de l’IGN, service public
+
+La carte du point GPS d’un chantier, Les numéros des tuiles de carte autour du point : sa position à quelques centaines de mètres près, jamais une adresse ni un nom, Géoplateforme de l’IGN
+
+La commune de naissance d’un client, pour l’avance immédiate, Un nom de commune et un numéro de département, jamais le nom du client, Découpage administratif de l’État
+
+L’avance immédiate du crédit d’impôt, si vous l’activez pour un client, Son identité, sa date et son lieu de naissance, son portable, son e-mail, son adresse et son IBAN ; puis les montants et les dates de chaque facture, Urssaf, organisme public
+
+L’aide à la saisie d’adresse mérite une note, parce qu’elle a été choisie contre la solution évidente.
+
+Retenir Google aurait envoyé les adresses des clients chez un acteur hors Union européenne, et ajouté un sous-traitant de plus à faire autoriser. La Base Adresse Nationale est un service public français, sans compte ni clé, et ne reçoit qu’une adresse, jamais un nom. La requête part de notre serveur et jamais du navigateur : un seul endroit à limiter et à couper, plutôt qu’autant de téléphones qu’il y a d’utilisateurs.
+
+Les services publics de ce tableau (la Base Adresse Nationale, la recherche d’entreprises, VIES, la Géoplateforme, le découpage administratif et l’Urssaf) ne sont pas nos sous-traitants : ce sont des services de l’État ou de la Commission européenne, interrogés depuis notre serveur, jamais depuis votre téléphone.
+
+Transferts hors Union européenne. Anthropic et OpenAI sont situés hors de l’Union, aux États-Unis. Un tel transfert exige un encadrement contractuel (clauses contractuelles types de la Commission européenne) et il doit être en place avant toute utilisation avec des données de clients réels. [À COMPLÉTER une fois les clauses signées. Google, Apple et Sentry : leur localisation et leur encadrement restent à vérifier.] Le paiement passe par Stripe Payments Europe, Limited, comme le disent nos conditions générales.
+
+Changement de sous-traitant. Tout ajout ou remplacement est notifié à l’artisan, avec un délai raisonnable pour s’y opposer.
+
+ARTICLE 6 : Combien de temps nous les gardons
+
+Le principe est simple : ce qui n’est pas conservé ne peut pas fuir.
+
+Ce tableau dit son état réel, et c’est délibéré.
+Une version antérieure du registre interne portait le mot « implémenté » sur des purges que rien ne déclenchait. Le code existait ; aucun fichier n’était effacé. C’est le pire écart possible dans un document de conformité : il rassure exactement là où il faudrait alerter. Trois états sont donc distingués, jamais deux : et les lignes « pas encore » et « rien » doivent être réglées ou retirées avant publication.
+
+Donnée, Durée, État réel
+
+Tentatives de connexion, 1 heure, ✅ appliquée
+
+Preuves de ré-authentification, 10 minutes, ✅ appliquée
+
+Lien public d’un devis, 45 jours, ✅ appliquée
+
+Lien public d’une facture, 60 jours, ✅ appliquée
+
+Photo de diagnostic rattachée à un chantier, suit le dossier, ✅ appliquée
+
+Fiche de sécurité, au moins deux ans après sa signature, imposée par le décret 2021-1833, ✅ appliquée
+
+Dossiers d’arrosage, jusqu’à leur suppression, ou l’effacement du client, ✅ appliquée
+
+Fichiers orphelins, 24 heures, ⏳ pas encore
+
+Audio des notes vocales, 7 jours après transcription, ⏳ pas encore
+
+Photos de diagnostic végétal sans chantier, 90 jours, ⏳ pas encore
+
+Calcul d’un plan d’arrosage oublié, 5 ans, sans rien qui désigne le client, ⏳ pas encore
+
+Compte fermé, 30 jours ; la fermeture existe (Réglages, Mes données), l’effacement qui la suit attend son planificateur, ⏳ pas encore
+
+Lien d’un compte rendu d’entretien, aucune expiration, ❌ écart connu
+
+Transcriptions, chantiers, devis, clients, photos de chantier, historique des prix, durée de la relation, à définir, ❌ rien
+
+Journaux techniques, 180 jours visés, ❌ à poser chez l’hébergeur
+
+Ce que nous refusons d’effacer
+
+Ces durées-là ne sont pas des échéances de suppression : ce sont des refus d’effacer. Elles bornent ce que le droit à l’effacement ne peut pas emporter.
+
+Donnée, Durée, Fondement
+
+Factures et pièces comptables, 10 ans, article L.123-22 du Code de commerce
+
+Devis accepté, 10 ans, engagement contractuel et garantie décennale (article 1792 du Code civil) ; un devis non accepté, lui, s’efface
+
+ARTICLE 7 : Ce que nous ne faisons pas
+
+• Nous ne vendons ni ne louons vos données, ni celles de vos clients.
+
+• Nous n’entraînons aucun modèle d’intelligence artificielle sur vos contenus, et nous le refusons chez nos fournisseurs : c’est réglé chez OpenAI ; [À VÉRIFIER chez Anthropic, dont le réglage n’est pas encore noté]. Une offre gratuite conditionnée à l’autorisation d’entraîner sur le trafic a été refusée pour cette raison.
+
+• Aucune publicité, aucun profilage publicitaire, aucun traceur commercial.
+
+• Aucune décision automatisée produisant un effet juridique. L’assistant propose ; l’artisan décide, et le parcours s’arrête devant lui avant l’envoi d’un devis et avant celui d’une facture.
+
+ARTICLE 8 : Comment nous les protégeons
+
+Ces mesures existent aujourd’hui et sont vérifiables dans le code :
+
+• Cloisonnement des entreprises appliqué dans la base de données elle-même, et pas seulement dans le code. Les rôles applicatifs ne peuvent pas le contourner, et la mise en production échoue si l’un d’eux devient trop privilégié.
+
+• Mots de passe stockés sous forme d’empreinte, jamais en clair.
+
+• En-têtes de sécurité stricts, dont une politique limitant l’accès à la caméra et au micro.
+
+• Limitation de débit sur les points d’entrée sensibles.
+
+• Purges protégées par un secret, comparé en temps constant.
+
+• Le texte dicté est traité comme une donnée, jamais comme une instruction.
+
+• Procédures de sauvegarde et de restauration documentées et éprouvées.
+
+Ce qui manque, et que nous ne cachons pas
+
+• le chiffrement au repos de la base : il dépend de l’hébergeur, et reste à vérifier chez Scaleway ;
+
+• un journal des accès aux données clients : qui a consulté quoi, et quand ;
+
+• le filtrage des données personnelles avant envoi à l’outil de supervision des erreurs ;
+
+• l’export d’un client donné (voir l’article 9).
+
+ARTICLE 9 : Vos droits
+
+Vous disposez des droits d’accès, de rectification, d’effacement, de limitation, d’opposition et de portabilité prévus par le RGPD.
+
+Droit, Où il s’exerce aujourd’hui
+
+Accès et portabilité, l’artisan, Réglages, puis Mes données : un fichier qui contient tout et s’ouvre sans Cause
+
+Rectification, Tous les champs sont modifiables dans l’application
+
+Effacement, un client de l’artisan, Sa fiche, puis « Supprimer ce client » : tout ce qui le désigne s’efface, sauf ce que la loi retient (ses factures et ses devis acceptés, dix ans)
+
+Accès, un client de l’artisan, à construire : l’export d’un client donné n’existe pas encore
+
+Opposition à l’assistance par IA, à construire pour un client donné ; l’assistance se coupe déjà entièrement
+
+Si vous êtes le client d’un artisan, adressez-vous à lui : c’est lui le responsable de traitement. Nous lui fournissons les moyens de vous répondre.
+
+Vous pouvez introduire une réclamation auprès de la CNIL, 3 place de Fontenoy, TSA 80715, 75334 Paris Cedex 07, cnil.fr.
+
+ARTICLE 10 : En cas de fuite de données
+
+En tant que sous-traitant, nous alertons l’artisan concerné sans délai, sans attendre d’avoir tout compris : une alerte partielle vaut mieux qu’une alerte tardive. C’est lui qui dispose ensuite de 72 heures pour notifier la CNIL, et nous lui fournissons les éléments techniques.
+
+Si le risque est élevé pour les personnes, l’artisan les informe. Tout incident est consigné à notre registre interne, y compris ceux qui n’ont pas été notifiés.
+
+ARTICLE 11 : Cookies
+
+Cause n’utilise aucun cookie publicitaire ni de mesure d’audience tierce.
+
+Les seuls témoins déposés sont ceux strictement nécessaires au fonctionnement : maintenir votre session ouverte et protéger les formulaires. Ils sont dispensés de consentement au titre de l’article 82 de la loi Informatique et Libertés. Les refuser rendrait la connexion impossible.
+
+ARTICLE 12 : Modification et contact
+
+Cette politique peut évoluer. Toute modification substantielle est notifiée par un moyen durable, au moins trente jours avant son entrée en vigueur. Chaque version est datée ; les versions antérieures sont conservées et communiquées sur demande.
+
+Nous écrire : contact@cause.fr.
+
+Délégué à la protection des données : [À COMPLÉTER, sa désignation n’est pas obligatoire ici, mais la question doit être tranchée et la réponse écrite.]
 `,
   },
 ];

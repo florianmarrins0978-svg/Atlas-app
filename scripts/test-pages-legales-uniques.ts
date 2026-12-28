@@ -1,9 +1,14 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
+import { texteDeLaPage } from "./generer-version-legale";
+import { VERSIONS_DOCUMENTS, type TypeDocumentLegal } from "../src/server/documents-legaux/versions";
+import { jourDeLettre } from "../src/lib/jour";
+import { EDITEUR } from "../src/lib/attestation-caisse";
+import { COURRIEL_DE_CAUSE } from "../src/lib/contact-cause";
 
 /**
- * LES DEUX PAGES LÉGALES NE PEUVENT PAS DIVERGER.
+ * LES PAGES LÉGALES NE PEUVENT PAS DIVERGER : NI ENTRE ELLES, NI DE CE QU'ELLES RECOPIENT.
  *
  * ─────────────────────────────────────────────────────────────────────────────
  * **Elles existent en deux exemplaires, et c'est imposé par le chemin, pas
@@ -20,19 +25,115 @@ import path from "node:path";
  * possible ; elle est notée dans `TODO.md`. Ce qui se tient ici, c'est qu'elles
  * restent identiques **au caractère près**.
  *
- * **Elle sait échouer** : changer un mot dans l'une des quatre la fait rougir en
- * nommant le fichier et la ligne.
+ * **Et ce qu'une page HTML ne peut pas importer, elle le recopie : cela aussi se
+ * tient ici** (sa question du 28 décembre 2026, *« Pas de doublon pas de
+ * rustine ? »*). Trois copies vivaient sans lien :
+ *   · **l'éditeur**, écrit à la main dans chaque page, quand `EDITEUR`
+ *     (`src/lib/attestation-caisse.ts`) et `COURRIEL_DE_CAUSE` le portent : la
+ *     tête des conditions générales disait encore qu'il n'existait pas ;
+ *   · **le corps de chaque page**, que `versions.ts` fige : rien ne comparait
+ *     la page à la dernière version. La tête des conditions générales disait
+ *     « Version 0.1 » sur le texte de la version 7, et la politique de
+ *     confidentialité en vigueur en base (canevas-2) disait encore « Atlas »
+ *     quand la page était corrigée. Le numéro ET la date d'entrée en vigueur
+ *     se lisent dans la tête et le pied, comme `versions.ts` les écrit ;
+ *   · **les liens**, que rien ne suivait : le pied menait à `essais.html`, que
+ *     l'appli ne sert pas, sans retour (sa règle du 24 décembre 2026).
+ * La comparaison du corps passe par `texteDeLaPage`, la lecture même qui a
+ * fabriqué la version : deux lectures auraient divergé.
+ *
+ * **Elle sait échouer** : chaque écart est d'abord fabriqué, et doit être vu.
  */
 
 const RACINE = path.join(__dirname, "..");
 const PAGES = ["conditions-utilisation.html", "confidentialite.html"];
+// Les pages qui nomment l'éditeur. Celle des mentions légales n'est publiée
+// que par `appli/` (le site de vente).
+const PAGES_DE_L_EDITEUR = ["conditions-utilisation.html", "confidentialite.html", "vente/mentions-legales-cause.html"];
 
+/** Ce qui manque à une page pour nommer l'éditeur comme le code le nomme. */
+function ecartsALEditeur(html: string): string[] {
+  const texte = html.replace(/’/g, "'");
+  const ecarts = [EDITEUR.nom, EDITEUR.immatriculation, EDITEUR.adresse, COURRIEL_DE_CAUSE]
+    .filter((morceau) => !texte.includes(morceau))
+    .map((morceau) => `ne dit pas « ${morceau} »`);
+  if (/éditeur n'existe pas/i.test(texte)) ecarts.push("dit que l'éditeur n'existe pas");
+  return ecarts;
+}
+
+/** Les liens d'une page qui ne mènent nulle part. `existe` dit si un fichier voisin est servi. */
+function liensMorts(html: string, existe: (fichier: string) => boolean): string[] {
+  return [...html.matchAll(/href="([^"]*)"/g)]
+    .map((m) => m[1])
+    .filter((cible) => {
+      if (cible === "./" || /^(https?:|mailto:)/.test(cible)) return false;
+      if (cible.startsWith("#")) return !html.includes(`id="${cible.slice(1)}"`);
+      return !existe(cible);
+    });
+}
+
+/** Ce qui sépare une page légale de la dernière version de son document dans `versions.ts`. */
+function ecartsALaVersion(html: string, type: TypeDocumentLegal): string[] {
+  const versions = VERSIONS_DOCUMENTS.filter((v) => v.type === type);
+  const derniere = versions[versions.length - 1];
+  const ecarts: string[] = [];
+  const lue = texteDeLaPage(html).trim().split("\n");
+  const figee = derniere.contenu.trim().split("\n");
+  const ligne = lue.findIndex((l, i) => l !== figee[i]);
+  if (ligne >= 0 || lue.length !== figee.length) {
+    const i = ligne >= 0 ? ligne : Math.min(lue.length, figee.length);
+    ecarts.push(
+      `le corps n'est pas la version ${derniere.version} de versions.ts, ligne ${i + 1} :\n` +
+        `     la page      : ${(lue[i] ?? "(fin)").slice(0, 110)}\n` +
+        `     la version   : ${(figee[i] ?? "(fin)").slice(0, 110)}`
+    );
+  }
+  const attendue = `Version ${derniere.version}, en vigueur le ${derniere.enVigueurLe ? jourDeLettre(derniere.enVigueurLe) : "?"}`;
+  const dites = [...html.matchAll(/\bVersion [0-9][\w.-]*,[^.<]*/g)].map((m) => m[0].trim());
+  if (dites.length < 2) ecarts.push(`sa tête et son pied ne disent pas « ${attendue} »`);
+  for (const d of dites.filter((d) => d !== attendue)) ecarts.push(`dit « ${d} » pour « ${attendue} »`);
+  return ecarts;
+}
+
+const lire = (dossier: string, page: string) => readFileSync(path.join(RACINE, dossier, page), "utf8");
+const servi = (fichier: string) => existsSync(path.join(RACINE, "appli", fichier)) && existsSync(path.join(RACINE, "public", fichier));
+
+/* ── Le contrôle sait échouer (`CLAUDE.md` §5) ─────────────────────────────── */
+const cguReelle = lire("appli", "conditions-utilisation.html");
+// Chaque page et le document que `versions.ts` fige pour elle.
+const FIGEES: [string, TypeDocumentLegal][] = [
+  ["conditions-utilisation.html", "cgu"],
+  ["confidentialite.html", "confidentialite"],
+];
+assert.ok(ecartsALEditeur("<p>Florian Martins</p>").length >= 3, "une page qui tait l'adresse, le RCS et le contact passe");
+assert.ok(
+  ecartsALEditeur(cguReelle + "<li>l’éditeur n’existe pas encore</li>").includes("dit que l'éditeur n'existe pas"),
+  "une page qui dit l'éditeur inexistant passe"
+);
+assert.deepEqual(liensMorts(`<a href="essais.html">`, () => false), ["essais.html"], "un lien vers une page absente passe");
+assert.deepEqual(liensMorts(`<a href="#a9">`, () => true), ["#a9"], "une ancre sans sa cible passe");
+assert.deepEqual(liensMorts(`<a href="#a9"><h2 id="a9"><a href="./"><a href="https://www.cnil.fr">`, () => false), [], "un lien juste est pris en faute");
+assert.ok(
+  ecartsALaVersion(cguReelle.replace("Qui édite Cause</h2>", "Qui publie Cause</h2>"), "cgu").some((e) => e.includes("Qui publie Cause")),
+  "un mot changé dans le corps accepté passe"
+);
+assert.ok(
+  ecartsALaVersion(cguReelle.replace(/\bVersion [0-9][\w.-]*,/, "Version 0.0.1,"), "cgu").some((e) => e.includes("Version 0.0.1")),
+  "une tête qui dit une autre version passe"
+);
+assert.ok(
+  ecartsALaVersion(cguReelle.replace(/(\bVersion [0-9][\w.-]*, en vigueur le )[^.<]*/, "$11er janvier 2020"), "cgu").some((e) => e.includes("1er janvier 2020")),
+  "une tête qui dit une autre date passe"
+);
+console.log("✅ Le contrôle sait échouer : un éditeur tu ou dit inexistant, un lien mort, une ancre sans cible, un mot changé dans le corps accepté, une tête à une autre version ou une autre date sont vus");
+
+/* ── Les deux exemplaires ─────────────────────────────────────────────────── */
 let fautes = 0;
 let caracteres = 0;
 
 for (const page of PAGES) {
-  const publiee = readFileSync(path.join(RACINE, "appli", page), "utf8");
-  const servie = readFileSync(path.join(RACINE, "public", page), "utf8");
+  const publiee = lire("appli", page);
+  const servie = lire("public", page);
   caracteres += publiee.length;
 
   if (publiee === servie) {
@@ -53,10 +154,21 @@ for (const page of PAGES) {
 // vides seraient « identiques », et l'on ferait accepter une page blanche.
 assert.ok(caracteres > 20_000, `seulement ${caracteres} caractères lus : les pages légales sont vides ou introuvables`);
 
-if (fautes > 0) {
+/* ── Ce qu'elles recopient ─────────────────────────────────────────────────── */
+const ecarts: string[] = [];
+for (const page of PAGES_DE_L_EDITEUR) for (const e of ecartsALEditeur(lire("appli", page))) ecarts.push(`${page} : ${e}`);
+for (const page of PAGES) for (const l of liensMorts(lire("appli", page), servi)) ecarts.push(`${page} : le lien « ${l} » ne mène nulle part`);
+for (const [page, type] of FIGEES) for (const e of ecartsALaVersion(lire("appli", page), type)) ecarts.push(`${page} : ${e}`);
+
+for (const e of ecarts) console.error(`❌ ${e}`);
+if (ecarts.length === 0) {
+  console.log(`✅ ${PAGES_DE_L_EDITEUR.length} pages nomment l'éditeur comme EDITEUR, leurs liens mènent quelque part, et ${FIGEES.length} sont la dernière version de leur document, numéro et date compris`);
+}
+
+if (fautes > 0 || ecarts.length > 0) {
   console.error(
-    "\nOn fait accepter un texte qui n'est pas celui qu'on publie. " +
-      "Recopier celui qui fait foi vers l'autre — jamais laisser les deux vivre."
+    "\nUne page légale dit autre chose que ce qu'elle recopie, ou que son double. " +
+      "Corriger la source qui fait foi, puis la page : jamais laisser deux textes vivre."
   );
   process.exit(1);
 }
