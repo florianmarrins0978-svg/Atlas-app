@@ -61,10 +61,24 @@ function relancerLaBase() {
   execFileSync("su", ["postgres", "-c", `${enLigne(horloge())} ${PG.bin}/pg_ctl -D ${PG.donnees} -o '-p 5432 -c listen_addresses=localhost' -l ${PG.donnees}/log -w start`], { stdio: "ignore" });
 }
 
+// Une histoire arrêtée en route (Ctrl+C, une tâche stoppée) ne passe pas par son
+// `finally` : la base restait à l'heure de novembre, et la suite jouée ensuite sur
+// cette base datait tout ce qu'elle écrit de ce jour-là.
+for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"]) {
+  process.once(signal, () => {
+    if (serveur) serveur.kill("SIGTERM");
+    fixerLeJour(null);
+    relancerLaBase();
+    if (clePosee) rmSync(CLES, { recursive: true, force: true });
+    process.exit(130);
+  });
+}
+
 // La banque de démonstration se lit sans réseau : une clé posée (la page ne montre
 // rien sans elle, `cleDeposee`), et une lecture récente (`lireLaBanque` ne relit
 // pas dans la demi-heure). Une vraie clé ne s'écrase jamais.
 const CLES = path.join(racine, "cles-banque");
+let clePosee = false;
 if (existsSync(CLES)) throw new Error(`${CLES} existe : l'histoire ne pose pas sa clé de démonstration à côté d'une vraie.`);
 
 // ── L'IA, jointe à l'heure vraie ──
@@ -246,7 +260,7 @@ async function leClientAccepte(p, date, ecrans = {}) {
  */
 async function essayer(adresse, { ouvre, feuille, applique, remplir, pose, attendre, retirer, lire = lesTotaux }) {
   await aller(adresse);
-  const avant = await lire();
+  const avant = await stable(lire);
   await page.locator(ouvre).first().scrollIntoViewIfNeeded();
   await toucher(ouvre);
   if (feuille) {
@@ -269,8 +283,28 @@ async function essayer(adresse, { ouvre, feuille, applique, remplir, pose, atten
   }
   if (apres !== avant) throw new Error(`L'essai « ${pose} » n'est pas défait : ${avant} devenu ${apres}.`);
 }
-/** Les lignes et les totaux du devis : un essai défait les rend tous deux, pas seulement la somme. */
-const lesTotaux = () => page.evaluate(() => { const t = document.body.innerText; return t.slice(t.indexOf("DEVIS"), t.indexOf("NOTES")).replace(/\s+/g, " "); });
+/**
+ * Les lignes et les totaux du devis : un essai défait les rend tous deux, pas
+ * seulement la somme. Les libellés se lisent dans leurs cases : le texte de la page
+ * ne les porte qu'une fois leur hauteur mesurée, et la même page se lisait
+ * autrement à une seconde d'écart.
+ */
+const lesTotaux = () => page.evaluate(() => {
+  const t = document.body.innerText;
+  const lignes = [...document.querySelectorAll("textarea")].map((c) => c.value.replace(/\s+/g, " "));
+  return JSON.stringify({ lignes, totaux: t.slice(t.indexOf("Total HT"), t.indexOf("NOTES")).replace(/\s+/g, " ") });
+});
+/** Ce que l'écran montre une fois posé : deux lectures pareilles, à une demi-seconde d'écart. */
+async function stable(lire) {
+  let avant = await lire();
+  for (let k = 0; k < 20; k++) {
+    await page.waitForTimeout(500);
+    const apres = await lire();
+    if (apres === avant) return apres;
+    avant = apres;
+  }
+  throw new Error("L'écran ne se pose pas : sa lecture change encore après dix secondes.");
+}
 /** Tout le texte de l'écran : la facture et sa modification n'ont pas de bornes plus sûres. */
 const leTexte = () => page.evaluate(() => document.body.innerText.replace(/\s+/g, " "));
 /** « 1 026,00 € » se dit « 1 026 € » dans la bulle, comme les autres montants ronds. */
@@ -660,7 +694,6 @@ async function histoire() {
 const AUTRES_PORTES = { "/catalogue": "r-catalogue", "/documents/pdf?fichier=%2Fapi%2Ffactures%2Fexemple%2Fpdf&de=Exemple&titre=La+facture": "r-exemple-facture" };
 const nomDeLaPorte = (h) => AUTRES_PORTES[h] ?? (/^\/reglages\/[a-z0-9/-]+$/.test(h) ? "r-" + h.replace(/^\/reglages\//, "").replace(/\//g, "-") : null);
 let camion = null;
-let clePosee = false;
 
 let montants = null;
 try {

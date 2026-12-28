@@ -85,6 +85,16 @@ async function main() {
        WHERE entreprise_id = $1 AND nom ~ '^(Mme|M\\.) '`, [e]);
     const autres = await admin.query(`SELECT nom, telephone FROM clients WHERE entreprise_id = $1 AND telephone IS NOT NULL AND telephone NOT LIKE '06 39 98%'`, [e]);
     if (autres.rowCount) throw new Error(`Des clients du jeu gardent un numéro qui peut exister : ${autres.rows.map((r) => r.nom).join(", ")}.`);
+    // Le jeu date ses chantiers de juillet, et l'accueil du 2 novembre les montrait
+    // ainsi, trois mois avant l'histoire : ils glissent ensemble jusqu'à la fin
+    // d'octobre, leur ordre et leurs écarts gardés.
+    await admin.query(
+      `WITH glisse AS (SELECT date_trunc('day', now()) - interval '5 days' - date_trunc('day', max(created_at)) AS d FROM chantiers WHERE entreprise_id = $1)
+       UPDATE chantiers SET created_at = created_at + glisse.d, updated_at = updated_at + glisse.d,
+         informations_verifiees_at = informations_verifiees_at + glisse.d, prix_valide_at = prix_valide_at + glisse.d,
+         devis_genere_at = devis_genere_at + glisse.d, devis_envoye_at = devis_envoye_at + glisse.d,
+         termine_at = termine_at + glisse.d, facture_envoyee_at = facture_envoyee_at + glisse.d
+       FROM glisse WHERE entreprise_id = $1`, [e]);
     for (const [rang, nom] of [[1, "Paul"], [2, "Kévin"], [3, "Hugo"]] as const) {
       await admin.query(`INSERT INTO equipes (entreprise_id, rang, nom) VALUES ($1, $2, $3) ON CONFLICT (entreprise_id, rang) DO UPDATE SET nom = EXCLUDED.nom`, [e, rang, nom]);
     }

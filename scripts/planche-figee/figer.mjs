@@ -98,5 +98,9 @@ export async function corps(page, contexte) {
     if (d) html = html.split(`src="${u}"`).join(`src="${d}"`);
   }
   html = html.replace(/\ssrcset="[^"]*"/g, "");
+  // Une image annoncée d'avance (`<link rel="preload">`, que React pose pour une
+  // image prioritaire) visait l'adresse de l'appli : la planche publiée la
+  // demandait à la racine du site, qui répond 404. Ses images sont déjà en ligne.
+  html = html.replace(/<link rel="preload"[^>]*\shref="\/[^"]*"[^>]*>/g, "");
   return { ...brut, html };
 }
