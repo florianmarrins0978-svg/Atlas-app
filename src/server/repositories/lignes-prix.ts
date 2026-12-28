@@ -18,6 +18,7 @@ import type { LienDeLaLigne } from "../../lib/reponses-sous-le-travail";
 import { sousFranchise } from "../../lib/franchise-tva";
 import { ecrituresDuGlisse, poserLaLigneGlissee, type PlaceDansLeDevis } from "../../lib/glisser-une-ligne";
 import { tauxEnBase } from "../../lib/reduction-devis";
+import { ligneOuverteAEcrire } from "../../lib/ligne-ouverte-devis";
 import { formeDuLibelle } from "../../lib/mise-en-forme";
 import {
   forfaitDesLignes,
@@ -695,30 +696,45 @@ export async function changerTauxCategorie(
 }
 
 /**
- * Retirer une catégorie — SES LIGNES NE SONT PAS SUPPRIMÉES.
+ * Retirer une catégorie — SES LIGNES ÉCRITES NE SONT PAS SUPPRIMÉES.
  *
  * Elles reviennent à la catégorie d'accueil, celle du taux du devis. Supprimer
  * les lignes serait la faute : il retirerait une TVA posée par erreur et
  * perdrait du même geste le travail qu'il venait de chiffrer, sans qu'aucun
  * écran ne le prévienne.
+ *
+ * **Une ligne où rien n'est écrit part avec sa TVA** (trouvé le 28 décembre
+ * 2026 en rejouant la visite guidée) : « Ajouter une TVA » en crée une, vide
+ * (`ajouterCategorieTvaAction`), et la ramener au taux du devis laissait une
+ * ligne vide de plus sous le devis à chaque essai. Rien d'écrit se lit par la
+ * question qui fait naître une ligne (`ligneOuverteAEcrire`) : une seule
+ * règle dit ce qu'une ligne porte. Rend les lignes parties, que l'écran les
+ * quitte à son tour.
  */
 export async function retirerCategorieTva(
   ctx: Ctx,
   chantierId: string,
   taux: string,
   tauxDuDevis: string
-) {
+): Promise<string[]> {
   const vise = new Decimal(taux).toFixed(2);
   // Retirer la catégorie d'accueil n'a pas de sens : c'est celle où tout
   // retombe. L'écran ne propose d'ailleurs pas le geste sur elle.
-  if (new Decimal(tauxDuDevis).toFixed(2) === vise) return;
+  if (new Decimal(tauxDuDevis).toFixed(2) === vise) return [];
 
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
     const lignes = await tx.select().from(lignesPrix).where(eq(lignesPrix.chantierId, chantierId));
+    const parties: string[] = [];
     for (const ligne of lignes) {
       if (ligne.tauxTva === null || new Decimal(ligne.tauxTva).toFixed(2) !== vise) continue;
+      if (!ligneOuverteAEcrire(ligne)) {
+        await tx.delete(lignesPrix).where(eq(lignesPrix.id, ligne.id));
+        parties.push(ligne.id);
+        continue;
+      }
       await tx.update(lignesPrix).set({ tauxTva: null, updatedAt: new Date() }).where(eq(lignesPrix.id, ligne.id));
     }
+    return parties;
   });
 }
 

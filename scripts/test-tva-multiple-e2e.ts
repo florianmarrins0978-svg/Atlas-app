@@ -349,6 +349,30 @@ async function main() {
     assert.equal(rows[0].n, 4, "des lignes ont été supprimées avec la catégorie");
   });
 
+  await cas("une TVA ajoutée puis retirée sans rien y écrire laisse le devis comme avant", async () => {
+    // Trouvé le 28 décembre 2026 en rejouant la visite guidée : la ligne vide
+    // que « Ajouter une TVA » crée restait sous le devis, une de plus par essai.
+    const compter = async () =>
+      (await pool.query(`SELECT count(*)::int AS n FROM lignes_prix WHERE chantier_id = $1`, [chantierId])).rows[0].n as number;
+    const avant = await libellesAffiches();
+    await page.getByRole("button", { name: "+ Ajouter une TVA" }).click();
+    await page.locator('[data-atlas="feuille-tva-valider"]').click();
+    const croix = page.getByRole("button", { name: /Retirer la TVA à 10 %/ });
+    await croix.waitFor({ timeout: 10_000 });
+    assert.equal(await compter(), 5, "la TVA ajoutée n'a pas créé sa ligne");
+    await croix.click();
+    await croix.waitFor({ state: "detached", timeout: 10_000 });
+    await page.waitForFunction(
+      (n) => document.querySelectorAll('[role="textbox"][aria-label*="escription"]').length === n,
+      avant.length,
+      { timeout: 10_000 }
+    );
+    assert.deepEqual(await libellesAffiches(), avant, "l'écran garde une ligne vide après la croix");
+    assert.equal(await compter(), 4, "la ligne vide de la TVA est restée en base");
+    await page.goto(`${url}/devis-complet`, { waitUntil: "networkidle" });
+    assert.deepEqual(await libellesAffiches(), avant, "la page rouverte montre une ligne vide de plus");
+  });
+
   console.log(`\n${echecs === 0 ? "✅" : "❌"} ${echecs} échec(s).`);
   await contexte.close();
   await navigateur.close();

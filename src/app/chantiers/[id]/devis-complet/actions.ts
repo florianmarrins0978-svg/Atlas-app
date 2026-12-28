@@ -415,7 +415,7 @@ export async function glisserLigneAction(
   return posee;
 }
 
-/** La catégorie disparaît, ses lignes reviennent au taux du devis. */
+/** La catégorie disparaît, ses lignes écrites reviennent au taux du devis ; rend celles qui sont parties. */
 export async function retirerCategorieTvaAction(
   chantierId: string,
   taux: string,
@@ -423,8 +423,9 @@ export async function retirerCategorieTvaAction(
 ) {
   const ctx = await getCurrentCtx();
   await exigerGestionDevis(ctx, "retirer une TVA du devis");
-  await retirerCategorieTva(ctx, chantierId, taux, tauxDuDevis);
+  const parties = await retirerCategorieTva(ctx, chantierId, taux, tauxDuDevis);
   declarerLEcriture();
+  return parties;
 }
 
 /**

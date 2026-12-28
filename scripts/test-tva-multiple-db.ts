@@ -174,6 +174,24 @@ async function main() {
     assert.equal(devis.totalTva, "663.36");
   });
 
+  await essai("une TVA ajoutée puis retirée sans rien y écrire défait son geste : sa ligne vide part", async () => {
+    // **Trouvé le 28 décembre 2026 en rejouant la visite guidée** : « Ajouter
+    // une TVA » crée une ligne vide dans la catégorie (`ajouterCategorieTvaAction`),
+    // et la croix la ramenait au taux du devis. Chaque essai laissait une ligne
+    // vide de plus sous le devis. Les lignes écrites restent, comme avant.
+    const { ctx, chantierId } = await monterDevisMixte();
+    await ajouterLignePrix(ctx, chantierId, "", "0.00", { tauxTva: "5.50" });
+    await ajouterLignePrix(ctx, chantierId, "", "0.00", { tauxTva: "10.00" });
+    const retirees = await retirerCategorieTva(ctx, chantierId, "5.50", "20.00");
+    await retirerCategorieTva(ctx, chantierId, "10.00", "20.00");
+
+    const lignes = await listerLignesPrix(ctx, chantierId);
+    assert.equal(lignes.length, 5, `lignes restées : ${JSON.stringify(lignes.map((l) => l.libelle))}`);
+    assert.ok(lignes.every((l) => l.libelle !== ""), "une ligne vide est restée sous le devis");
+    assert.equal(lignes.filter((l) => l.tauxTva === null).length, 5);
+    assert.equal(retirees.length, 1, "l'écran n'apprend pas quelle ligne est partie");
+  });
+
   await essai("la catégorie d'accueil ne se retire pas — tout y retombe", async () => {
     const { ctx, chantierId } = await monterDevisMixte();
     await retirerCategorieTva(ctx, chantierId, "20.00", "20.00");

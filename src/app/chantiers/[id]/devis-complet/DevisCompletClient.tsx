@@ -1334,10 +1334,15 @@ export default function DevisCompletClient(props: Props) {
   }
 
   /**
-   * Retirer une catégorie — SES LIGNES RESTENT, elles reviennent au taux du devis.
+   * Retirer une catégorie — SES LIGNES ÉCRITES RESTENT, elles reviennent au
+   * taux du devis.
    *
    * Les supprimer serait la faute : il retirerait une TVA posée par erreur et
-   * perdrait du même geste le travail qu'il venait de chiffrer.
+   * perdrait du même geste le travail qu'il venait de chiffrer. Celles où rien
+   * n'est écrit partent, comme la base le décide (`retirerCategorieTva`).
+   *
+   * **À la suite des écritures en cours** : la description qu'il vient de
+   * quitter doit être en base avant que la base juge la ligne vide.
    */
   async function retirerLaTva(taux: string) {
     setLignes((cur) =>
@@ -1345,7 +1350,8 @@ export default function DevisCompletClient(props: Props) {
         tauxDeLaLigne({ tauxTva: l.tauxTva }, tauxDuDevis) === taux ? { ...l, tauxTva: null } : l
       )
     );
-    await retirerCategorieTvaAction(props.chantierId, taux, tauxDuDevis);
+    const parties = await aLaSuite(() => retirerCategorieTvaAction(props.chantierId, taux, tauxDuDevis));
+    if (parties.length) setLignes((cur) => cur.filter((l) => !parties.includes(l.id)));
   }
 
 
