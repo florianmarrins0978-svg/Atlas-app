@@ -77,7 +77,7 @@
 </tr>
 <tr>
 <td>prendre <code>main</code></td>
-<td>fait : <code>e810d1848</code> pour la batterie, puis <code>main</code> refusionné avant la poussée</td>
+<td>fait : <code>e810d1848</code> pour la batterie, puis <code>main</code> refusionné deux fois après elle (le registre sous le SIRET, puis les conditions générales), et une dernière juste avant la poussée</td>
 <td><code>git log HEAD..origin/main --oneline</code> : 0 commit</td>
 </tr>
 <tr>
@@ -121,14 +121,39 @@
 <td><code>estFini</code>, <code>src/lib/chantier-etat.ts</code> ; <code>test-etat-envoi</code>, <code>test-planning-repo</code>, <code>test-creneaux-chantier</code>, <code>test-reprendre-ou-il-en-etait</code></td>
 </tr>
 <tr>
+<td>la poussée sur <code>main</code></td>
+<td>refusée par le garde-fou : le diff depuis la batterie atteint le niveau 3 (188 points d'entrée). Une nouvelle batterie attend ton « oui »</td>
+<td><code>npx tsx scripts/verifier-ce-qui-a-bouge.ts</code> : « Le rattrapage ne suffit pas »</td>
+</tr>
+<tr>
 <td>les suites navigateur des écrans que les corrections touchent</td>
-<td>NAVIGATEUR_A_REMPLIR</td>
-<td><code>npm run test:e2e -- --seulement "&lt;les 86&gt;"</code></td>
+<td>86 vertes sur 86, le planning et chaque écran du chantier, de la facture et de l'assistant ; le rouge intermittent de la fiche client, joué parmi elles, n'est pas revenu</td>
+<td><code>npm run test:e2e -- --seulement "&lt;les 86&gt;"</code> : « 86/86 suites réussies »</td>
+</tr>
+<tr>
+<td>la seconde fusion de <code>main</code>, le registre sous le SIRET</td>
+<td>les deux corrections des coordonnées d'un client réunies en une porte, <code>completerSaFicheDeLaSaisie</code>, qui lit « À l'étranger » sur la fiche ; nos paragraphes deviennent §785 à §789</td>
+<td><code>src/server/repositories/clients.ts</code> ; <code>test-siret-du-client-db</code></td>
+</tr>
+<tr>
+<td>la troisième revue, sur la fusion : 11 trouvailles</td>
+<td>11 vraies : 10 corrigées ; la onzième (le n° TVA seul à la création) reste ton choix, comme la session 7 l'avait laissé, et son commentaire ne ment plus</td>
+<td>la section « La revue indépendante »</td>
+</tr>
+<tr>
+<td>un client reconnu à l'étranger</td>
+<td>l'écran de création referme sa case SIRET, comme pour un client venu de sa fiche, et la porte ne l'écrit par aucun des cinq chemins</td>
+<td><code>ClientReconnu.aLEtranger</code> ; <code>test-siret-du-client-db</code>, <code>test-repartir-du-client-e2e</code></td>
+</tr>
+<tr>
+<td>ce que la saisie porte pour la fiche, lu deux fois</td>
+<td>une seule lecture, <code>ceQuiVaSurSaFiche</code> (<code>src/lib/saisie-fiche-client.ts</code>), pour la création, « Facturer » et la reprise</td>
+<td><code>git grep -n -F 'ceQuiVaSurSaFiche(' -- src</code> : 3 appels</td>
 </tr>
 <tr>
 <td>le rouge intermittent de la fiche client</td>
 <td>préexistant, rouge sur <code>main</code> propre aussi ; mesuré ici image par image : un vrai écran blanc entre deux écrans quand il touche un nom pendant le préchargement. Laissé à son propre lot : il touche toute la navigation</td>
-<td><code>TODO.md:53</code></td>
+<td><code>TODO.md:61</code></td>
 </tr>
 </tbody></table></div>
 <h2 id="ce-que-la-correction-a-supprimé">Ce que la correction a supprimé</h2>
@@ -144,15 +169,17 @@
 <li><strong>Les migrations 0262 et 0263 de la session 7 gardent leur numéro</strong>, sous les 0264 à 0273 de <code>main</code>. Sur ta base, elles passeront après 0273 ; sur une base neuve, avant. Elles ne font qu'ajouter des colonnes vides (<code>ADD COLUMN IF NOT EXISTS</code>, <code>grep -vE '^\s*--' drizzle/0262_*.sql drizzle/0263_*.sql</code>) et qu'aucune migration de <code>main</code> ne lit : l'ordre n'y change rien. Les renuméroter aurait touché 34 fichiers pour rien.</li>
 <li><strong><code>festive-fermi</code>, une branche active, tient aussi §783</strong> (« La facture d'acompte pour tous »), qui n'a pas de migration en conflit. La règle des paragraphes renumérote à la fusion : c'est elle qui prendra le suivant, et <code>verifier-memoire</code> le lui dira.</li>
 <li><strong>Une case qui s'impose sans place</strong> prend la case vide la plus large, puis la plus large de celles qui ne s'imposent pas. Le second cas ne se voit que sur une photo de facture à six cases toutes remplies : la plus large cède, ce qu'il peut changer dans « Votre tableau ».</li>
-<li><strong>Les numéros de la première revue sont ceux d'avant la seconde fusion</strong> : pendant la batterie, un autre lot a pris §783 et §784 sur <code>main</code>. Ils y restent ; nos paragraphes §783, §784 et §785 à §787 deviennent §785, §786 et §787 à §789, et leurs 63 renvois avec eux, classés un à un selon le côté qui les avait écrits (aucun douteux). Les lignes de la première revue gardent les numéros qu'elles lisaient.</li>
+<li><strong>Les numéros de la première revue sont ceux d'avant la seconde fusion</strong> : pendant la batterie, un autre lot a pris §783 et §784 sur <code>main</code>. Ils y restent ; nos paragraphes §783, §784 et §785 à §787 deviennent §785, §786 et §787 à §789, et leurs renvois avec eux, classés un à un selon le côté qui les avait écrits (aucun douteux). Les lignes de la première revue, et les récits d'une renumérotation passée, gardent les numéros qu'ils lisaient, avec le nouveau entre parenthèses.</li>
+<li><strong>Le n° TVA d'une entreprise à l'étranger ne s'ouvre pas seul à la création.</strong> La fiche le montre seul ; la création n'ouvre sa rangée que par le SIRET, et la session 7 a laissé la rangée au n° TVA seul à ton choix (<code>scripts/test-repartir-du-client-e2e.ts</code> : « un écran à dessiner, s'il le veut »). Le n° reste sur sa fiche, rien ne bloque la création ; le commentaire de l'écran, qui promettait « les mêmes cases que sa fiche », le dit maintenant.</li>
+<li><strong>La reprise d'un chantier passe toute la saisie à la porte de la fiche</strong>, comme la création, au lieu de ses seuls numéros : un client retrouvé par son nom y reçoit l'e-mail ou le téléphone qui lui manquaient, le vide seul, comme à la création.</li>
 <li><strong>Le premier remède du contrat d'entretien est refusé et retiré</strong> : il retirait les deux mentions de la facture au moment de l'envoi, avec une exception de lint pour la variable écartée. <code>test-pas-de-pansement</code> le refuse, et c'était une correction dans l'appelant. La racine : la liste commune ne les porte plus, la facture les ajoute.</li>
 <li><strong>Fini, un chantier se reprend sur sa facture</strong> (<code>/chantiers/&lt;id&gt;/facture</code>), là où « Terminés » l'ouvre déjà (<code>src/app/termines/ListeTermines.tsx</code>) : aucune destination nouvelle.</li>
-<li><strong>Le rouge intermittent de la fiche client n'est pas corrigé ici.</strong> Il est sur <code>main</code> propre (<code>TODO.md:53</code>), et sa cause, mesurée ici, est la navigation de toute l'appli : au toucher pendant le préchargement, Next change l'adresse sur un cadre vide au lieu de l'écran d'attente. Le corriger touche chaque lien ; c'est un lot à lui.</li>
+<li><strong>Le rouge intermittent de la fiche client n'est pas corrigé ici.</strong> Il est sur <code>main</code> propre (<code>TODO.md:61</code>), et sa cause, mesurée ici, est la navigation de toute l'appli : au toucher pendant le préchargement, Next change l'adresse sur un cadre vide au lieu de l'écran d'attente. Le corriger touche chaque lien ; c'est un lot à lui.</li>
 </ul>
 <h2 id="la-demande">La demande</h2>
 <blockquote>Prend la 7 et la 8 avec toi et joue une batterie pour vous 3 Vérifie qu'il n'y a pas de doublon pas de rustine tout soit corriger à la racine Je veux des teste en base réel pour vérifier avec plusieurs situation que tout fonctionne et rien n'ai passer ailleurs Corrige à chaque problème et revérifie que ça fonctionne</blockquote>
 <h2 id="les-inventaires">Les inventaires</h2>
-<p>Tirés au commit <code>INVENTAIRE_COMMIT</code>, une fois <code>main</code> refusionné.</p>
+<p>Tirés au commit <code>477ff6f02</code>, une fois <code>main</code> refusionné.</p>
 <div class="tablewrap"><table><thead><tr>
 <th>Liste</th>
 <th>Commande qui l'a tirée du code</th>
@@ -161,12 +188,12 @@
 <tr>
 <td>fichiers des trois lots contre <code>main</code></td>
 <td><code>git diff --name-only origin/main...HEAD | wc -l</code></td>
-<td>NB_FICHIERS</td>
+<td>335</td>
 </tr>
 <tr>
 <td>commits des trois lots et de la rencontre</td>
 <td><code>git rev-list origin/main..HEAD | wc -l</code></td>
-<td>NB_COMMITS</td>
+<td>84</td>
 </tr>
 <tr>
 <td>migrations des trois lots</td>
@@ -216,7 +243,7 @@
 <tr>
 <td>qui lit le tableau de l'appli</td>
 <td><code>git grep -n 'formeDeLAppli|partieDeLAppli' -- src</code></td>
-<td>NB_FORME lignes, dans <code>tableau-en-cases.ts</code> et <code>reglages-du-papier.ts</code></td>
+<td>15 lignes, dans <code>tableau-en-cases.ts</code> et <code>reglages-du-papier.ts</code></td>
 </tr>
 <tr>
 <td>qui lit la liste des références de la facture</td>
@@ -245,8 +272,8 @@
 </tr>
 <tr>
 <td>fichiers relus par les deux gardes d'écriture</td>
-<td><code>git diff --name-only e810d1848 HEAD -- src scripts</code> : chacun passé à <code>garde-tirets.mjs</code> et <code>garde-doublons.mjs</code></td>
-<td>NB_GARDES, 0 refus</td>
+<td><code>git diff --name-only origin/main...HEAD -- src scripts</code>, ceux qui existent : chacun passé à <code>garde-tirets.mjs</code> et <code>garde-doublons.mjs</code></td>
+<td>251, 0 refus</td>
 </tr>
 <tr>
 <td>appelants de la règle du planning</td>
@@ -297,6 +324,46 @@
 <td>suites navigateur des écrans touchés par les corrections</td>
 <td><code>git grep -lE "/planning" -- 'scripts/test-*-e2e.ts'</code>, plus celles qui ouvrent l'adresse d'un chantier, l'exemple de facture, l'assistant au planning</td>
 <td>86</td>
+</tr>
+<tr>
+<td>les portes qui complètent la fiche d'un client</td>
+<td><code>git grep -n -F 'completerSaFicheDeLaSaisie(' -- src | grep -v 'export async function'</code></td>
+<td>3 : la création, « Facturer », la reprise</td>
+</tr>
+<tr>
+<td>qui lit les cases d'un client</td>
+<td><code>git grep -n -F 'casesDuClient(' -- src | grep -v 'export function'</code></td>
+<td>7 : la fiche et son enregistrement, la création, la porte de la fiche, la pastille lue du nom, la reprise du registre (deux, le n° TVA seul, que « À l'étranger » ne change pas)</td>
+</tr>
+<tr>
+<td>qui lit ce que la saisie porte pour la fiche</td>
+<td><code>git grep -n -F 'ceQuiVaSurSaFiche(' -- src | grep -v 'export function'</code></td>
+<td>3 : la création, « Facturer », la reprise</td>
+</tr>
+<tr>
+<td>qui lit la liste des clients reconnaissables</td>
+<td><code>git grep -n -F 'clientsQuOnPeutReconnaitre(' -- src | grep -v 'export function'</code></td>
+<td>5 : la reconnaissance, l'enregistrement, l'import d'un tableau, l'import des pièces (deux)</td>
+</tr>
+<tr>
+<td>renvois à nos paragraphes, §785 à §789</td>
+<td><code>git grep -o -E '§ ?78[5-9]\b' -- ':!*.html' | wc -l</code></td>
+<td>76</td>
+</tr>
+<tr>
+<td>renvois à §783 et §784, ceux de <code>main</code>, fichier par fichier</td>
+<td><code>diff &lt;(git grep -c -E '§ ?78[34]\b' origin/main -- ':!*.html') &lt;(git grep -c -E '§ ?78[34]\b' HEAD -- ':!*.html')</code>, préfixes ôtés</td>
+<td>4 fichiers diffèrent, chacun voulu : ce document (les numéros de la première revue), <code>HANDOVER.md</code> (la ligne qui dit §783 et §784 à <code>main</code>), les récits de renumérotation de <code>docs/lot-ce-que-vous-facturez.md</code> et de <code>docs/lot-dictee-coupee-et-prix-sous-la-bonne-ligne.md</code></td>
+</tr>
+<tr>
+<td>suites en base de la fusion et de ses corrections</td>
+<td><code>git grep -lE "reprendreChantierAction|garderSurSaFicheAction|saisie-fiche-client|clientsQuOnPeutReconnaitre|reconnaitreLeClient|completerSaFicheDeLaSaisie|casesDuClient|creerChantierAction|enregistrerSesCoordonneesAction|aLEtranger|lib/civilite\"" -- 'scripts/test-*.ts' | grep -v -- '-e2e.ts$'</code></td>
+<td>21</td>
+</tr>
+<tr>
+<td>suites navigateur des écrans de la fusion</td>
+<td><code>git grep -lE "case-etranger|siret-client|tva-client|code-service-client|registre-sous|au-registre|fiche-du-registre|À l'étranger" -- 'scripts/test-*-e2e.ts'</code>, plus celles de la reconnaissance, de la création et de la fiche d'un client</td>
+<td>12</td>
 </tr>
 </tbody></table></div>
 <h2 id="ce-que-chaque-modification-peut-casser-ailleurs">Ce que chaque modification peut casser ailleurs</h2>
@@ -390,9 +457,39 @@
 <td><code>git grep -n 'genererPdfFactureExemple(' -- src</code> : l'aperçu des Réglages</td>
 <td><code>test-facture-d-exemple-db</code></td>
 </tr>
+<tr>
+<td>la porte de la fiche lit « À l'étranger » (<code>completerSaFicheDeLaSaisie</code>)</td>
+<td><code>git grep -n -F 'casesDuClient(' -- src</code> : l'écran de création ne le lisait que pour un client venu de sa fiche, corrigé ; la reprise du registre ne lit que le n° TVA, que la case ne change pas</td>
+<td><code>git grep -n -F 'completerSaFicheDeLaSaisie(' -- src</code> : 3 portes, cinq chemins</td>
+<td><code>test-siret-du-client-db</code> (les cinq chemins, à l'étranger et en France ; rouge sans la règle), les 21 suites en base de la fusion</td>
+</tr>
+<tr>
+<td>la reconnaissance porte « À l'étranger » (<code>ClientReconnu</code>, <code>clientsQuOnPeutReconnaitre</code>)</td>
+<td><code>git grep -n 'ClientReconnu' -- src</code> : l'écran de création seul le reçoit</td>
+<td><code>git grep -n -F 'clientsQuOnPeutReconnaitre(' -- src</code> : 5, dont les deux imports, qui ignorent la colonne de plus</td>
+<td><code>test-repartir-du-client-e2e</code> (rouge sans la correction), <code>test-client-reconnu-e2e</code>, <code>test-import-tableau-db</code>, <code>test-pieces-importees-db</code></td>
+</tr>
+<tr>
+<td>une seule lecture de la saisie (<code>ceQuiVaSurSaFiche</code>, descendue dans <code>src/lib</code>)</td>
+<td><code>git grep -n -F 'canalRetenu(' -- src</code> : 1, la règle ; <code>test-pas-de-doublon</code> : « Aucun doublon neuf »</td>
+<td><code>git grep -n -F 'ceQuiVaSurSaFiche(' -- src</code> : la création, « Facturer », la reprise</td>
+<td><code>test-siret-du-client-db</code>, <code>test-nouveau-chantier-action</code>, <code>test-saisie-fiche-client</code>, <code>test-devis-sans-client-e2e</code></td>
+</tr>
+<tr>
+<td>les écrans fusionnés (<code>SesCoordonnees.tsx</code>, <code>FormulaireNouveauChantier.tsx</code>, <code>nouveau/page.tsx</code>)</td>
+<td><code>git grep -n 'cases.siret &amp;&amp;' -- src/app</code> : la fiche et la création, chacune sa rangée</td>
+<td><code>npm run niveau</code> : <code>/chantiers/nouveau</code>, <code>/clients</code></td>
+<td>les 12 suites navigateur de la fusion (<code>npm run test:e2e -- --seulement</code>), puis <code>npx tsx scripts/verifier-ce-qui-a-bouge.ts</code></td>
+</tr>
+<tr>
+<td>la renumérotation des paragraphes</td>
+<td><code>git grep -c -E '§ ?78[34]\b'</code> contre <code>main</code>, fichier par fichier</td>
+<td><code>git grep -l -E '§ ?78[3-9]\b'</code> : la mémoire du dépôt et les documents de lot</td>
+<td><code>node scripts/verifier-memoire.mjs</code> : « cohérente » ; les récits de renumérotation relus à la main</td>
+</tr>
 </tbody></table></div>
 <h2 id="la-revue-indépendante">La revue indépendante</h2>
-<p>Jouée deux fois par le skill <code>revue-des-oublis</code>, en lecture seule. Chaque trouvaille a été relue dans le code avant d'être corrigée ou écartée.</p>
+<p>Jouée trois fois par le skill <code>revue-des-oublis</code>, en lecture seule. Chaque trouvaille a été relue dans le code avant d'être corrigée ou écartée.</p>
 <p><strong>La première revue</strong>, sur les cinq commits de la rencontre (<code>fdd93ec52</code>, <code>0277963e8</code>, <code>404d27e21</code>, <code>951c4ece7</code>, <code>83408e0bb</code>), avant la batterie. La première passe de 140 suites en base a trouvé la trouvaille 1 par elle-même (138 vertes, les deux suites des migrations rouges).</p>
 <div class="tablewrap"><table><thead><tr>
 <th>Ce qu'elle a cherché</th>
@@ -537,6 +634,73 @@
 <td>dit tel quel ; joués ici : les 24 suites en base, les 86 suites navigateur (<code>npm run test:e2e -- --seulement</code>)</td>
 </tr>
 </tbody></table></div>
+<p><strong>La troisième revue</strong>, sur la seconde fusion de <code>main</code> (<code>a77d7403b</code>), avant de la dire finie.</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Ce qu'elle a cherché</th>
+<th>Ce qu'elle a trouvé</th>
+<th>Ce que la session en a fait, et ce qu'elle a lu pour le dire</th>
+</tr></thead><tbody>
+<tr>
+<td>qui lit « À l'étranger » (<code>git grep -n aLEtranger -- src/app/chantiers/nouveau src/server/repositories/clients.ts</code>)</td>
+<td>la porte le lit sur la fiche, l'écran de création seulement pour un client venu de sa fiche : reconnu en tapant son nom, sa case SIRET restait ouverte, et le serveur jetait ce qu'on y tapait</td>
+<td>vrai, lu à <code>FormulaireNouveauChantier.tsx:397</code> : <code>ClientReconnu</code> porte la case (<code>src/server/repositories/clients.ts</code>), l'écran lit celle du client d'où il part ou qu'il reconnaît ; <code>test-repartir-du-client-e2e</code> rouge sans la correction</td>
+</tr>
+<tr>
+<td>les chemins de la porte (<code>git grep -ln 'garderSurSaFicheAction|reprendreChantierAction' -- scripts</code>)</td>
+<td>un seul cas en base, la création venue de sa fiche, sur cinq chemins</td>
+<td>vrai : <code>test-siret-du-client-db</code> joue les cinq (la création venue de sa fiche, la création retrouvée par son nom, « Facturer », la reprise avec et sans client), chacun à l'étranger et en France ; rouge sans la règle</td>
+</tr>
+<tr>
+<td>la rangée des numéros des deux écrans (<code>grep -n 'cases.siret &amp;&amp;' src/app/chantiers/nouveau/FormulaireNouveauChantier.tsx</code>)</td>
+<td>la création cache aussi le n° TVA d'une entreprise à l'étranger, contre « les mêmes cases que sa fiche »</td>
+<td>vrai pour le commentaire, corrigé ; la rangée reste : la session 7 l'a laissée à ton choix (<code>scripts/test-repartir-du-client-e2e.ts</code>, « un écran à dessiner, s'il le veut »)</td>
+</tr>
+<tr>
+<td>les nombres du document (<code>grep -n -E 'NB_|A_REMPLIR' docs/lot-batterie-commune-28-decembre.md</code>)</td>
+<td>six inventaires sans leur nombre</td>
+<td>vrai : remplis au commit <code>477ff6f02</code> par leurs commandes</td>
+</tr>
+<tr>
+<td>la fusion dans le document (<code>grep -n completerSaFiche docs/lot-batterie-commune-28-decembre.md</code>)</td>
+<td>ni inventaire, ni cassure, ni suite jouée pour la résolution</td>
+<td>vrai : les inventaires, le tableau des cassures et ce que la batterie dit de la fusion ; <code>grep -n completerSaFiche docs/lot-batterie-commune-28-decembre.md</code> les trouve</td>
+</tr>
+<tr>
+<td>les renvois à <code>TODO.md</code> (<code>grep -n 'test-fiche-client-e2e' TODO.md</code>)</td>
+<td>« <code>TODO.md:53</code> », devenu la ligne 61 par la fusion</td>
+<td>vrai, lu à <code>TODO.md:61</code> : corrigé trois fois dans ce document</td>
+</tr>
+<tr>
+<td>la mémoire de la règle (<code>grep -n étranger ARCHITECTURE.md CHANGELOG.md HANDOVER.md</code>)</td>
+<td><code>TODO.md</code>, le commentaire de <code>src/lib/civilite.ts</code> et §783 disaient la création sans « À l'étranger »</td>
+<td>vrai, corrigé : les trois, l'entrée du jour et la tête de <code>HANDOVER.md</code></td>
+</tr>
+<tr>
+<td>le nombre des renvois renumérotés (<code>git diff a77d7403b^1 a77d7403b</code>)</td>
+<td>« 63 » sans sa commande</td>
+<td>vrai : remplacé par deux inventaires qui se rejouent, nos renvois (76) et ceux de <code>main</code>, fichier par fichier</td>
+</tr>
+<tr>
+<td>les récits de renumérotation (<code>git diff --word-diff=plain d7ebb6d36 a77d7403b -- docs/lot-dictee-coupee-et-prix-sous-la-bonne-ligne.md</code>)</td>
+<td>des numéros d'histoire décalés de deux, contre ce que ce document promet</td>
+<td>vrai : <code>docs/lot-dictee-coupee-et-prix-sous-la-bonne-ligne.md</code> et <code>docs/lot-ce-que-vous-facturez.md</code> reprennent leurs numéros, le nouveau entre parenthèses</td>
+</tr>
+<tr>
+<td>le calcul de la fiche dans la reprise (<code>src/app/chantiers/[id]/coordonnees/actions.ts</code>)</td>
+<td>une copie de <code>ceQuiVaSurSaFiche</code> : l'e-mail, le canal, l'adresse</td>
+<td>vrai, venu de <code>main</code> : la règle descend dans <code>src/lib/saisie-fiche-client.ts</code>, lue par les trois portes ; <code>docs/doublons-et-rustines.md</code> le range</td>
+</tr>
+<tr>
+<td>les commentaires des fichiers résolus (<code>sed -n 320,345p src/app/chantiers/nouveau/actions.ts</code>)</td>
+<td>deux commentaires posés au-dessus de la mauvaise fonction</td>
+<td>vrai, venu de <code>main</code> : chacun au-dessus de la sienne (<code>chantierDuClientAFacturerAction</code>, <code>assurerChantier</code>)</td>
+</tr>
+<tr>
+<td>ce qu'elle n'a pas pu vérifier</td>
+<td>les suites, les écrans à 390 px, <code>tsc</code> et les gardes sur les fichiers résolus</td>
+<td>dit tel quel ; joués ici : 21 suites en base, les suites navigateur de la fusion et de la correction, <code>npx tsc --noEmit</code>, les gardes d'écriture (<code>garde-tirets.mjs</code>, <code>garde-doublons.mjs</code>)</td>
+</tr>
+</tbody></table></div>
 <h2 id="la-batterie">La batterie</h2>
 <p><code>npm run verifier:avant-livraison</code>, jouée sur ton « oui » au commit <code>94961dcd3</code> (les trois lots, <code>main</code> à <code>e810d1848</code>), en 1 h 47.</p>
 <div class="tablewrap"><table><thead><tr>
@@ -574,17 +738,19 @@
 <li><code>test-une-seule-capitale</code> : la session 8 écrivait la capitale de l'article à la main (<code>src/lib/prix-achat.ts:365</code>) ; <code>enCapitale</code> la fait. Vert, avec <code>test-prix-achat</code> (30) et <code>test-vocabulaire-dictee</code>.</li>
 <li><code>test-bloquer-sans-devis-e2e</code> : vert seul, rouge seulement derrière les 35 suites qui le précèdent. L'une d'elles (<code>test-acompte-coche-e2e</code>) laisse un chantier terminé, sans date, dont le devis est parti. La règle du planning l'offrait à « En attente d'un jour » ; posé sur un jour à venir, le calendrier ne le peignait plus, rangé parmi les terminés. Un chantier fini n'attend plus de jour (<code>estFini</code>). Rejoué derrière les 35, vert ; puis 103 suites navigateur (les 36 dans leur ordre, et chaque suite du planning) : 102 vertes, le rouge restant est celui, préexistant, de la fiche client.</li>
 </ol>
-<p>Les corrections de la seconde revue se sont jouées ensuite : 24 suites en base sur 24, et NAVIGATEUR_A_REMPLIR. Le diff depuis la batterie est mesuré par <code>npx tsx scripts/verifier-ce-qui-a-bouge.ts</code> avant la poussée.</p>
+<p>Les corrections de la seconde revue se sont jouées ensuite : 24 suites en base sur 24, et 86 suites navigateur sur 86.</p>
+<p>La seconde fusion de <code>main</code>, puis les corrections de la troisième revue : 20 suites en base sur 20 sur la fusion, puis 21 sur 21 avec les corrections ; 12 suites navigateur sur 12 sur la fusion ; <code>test-repartir-du-client-e2e</code> et <code>test-client-reconnu-e2e</code> verts avec la correction, rouges sans elle (le cas du client reconnu). Le planning regardé à l'écran (<code>npm run voir -- /planning</code>) : il s'ouvre, « 1 client sans date, 1 en attente du client » ; la seule alerte du serveur de développement est celle de React sur <code>eval</code>, qu'il ne fait qu'en développement. Le diff depuis la batterie est mesuré par <code>npx tsx scripts/verifier-ce-qui-a-bouge.ts</code> avant la poussée : <strong>refusé</strong>, « ce que le lot a changé atteint le niveau 3 » (un rayon de 188 points d'entrée depuis le commit de la batterie, <code>94961dcd3</code>). Après les corrections de la troisième revue, 10 suites navigateur sur 10 : la création, la reprise d'un chantier sans client, la fiche d'un client, le registre, l'étranger. <strong>Rien n'est poussé sur <code>main</code></strong> : le garde-fou demande une nouvelle batterie, qui attend ton « oui ».</p>
 <h2 id="ce-qui-reste-ouvert">Ce qui reste ouvert</h2>
 <ul>
+<li><strong>La nouvelle batterie, puis <code>main</code></strong> : le garde-fou la demande (<code>npm run verifier:avant-livraison</code>, deux heures environ) ; elle attend ton « oui ». Verte, la branche part sur <code>main</code>.</li>
 <li><strong>Sur un vrai modèle, pas vérifiable ICI</strong> : la photo d'une facture ou d'un devis en cases (<code>npx tsx scripts/eprouver-tableau-de-la-photo.mts</code>), et les deux épreuves de la session 8 contre OpenAI (<code>scripts/eprouver-*.mts</code>). À jouer sur ton espace.</li>
-<li><strong>L'écran blanc au toucher pendant le préchargement</strong> (<code>TODO.md:53</code>) : un lot à lui, qui touche toute la navigation.</li>
+<li><strong>L'écran blanc au toucher pendant le préchargement</strong> (<code>TODO.md:61</code>) : un lot à lui, qui touche toute la navigation.</li>
 <li><strong>Les deux branches actives</strong> qui tiennent un numéro voisin : <code>festive-fermi</code> (0274, §783) renumérote son paragraphe à sa fusion ; <code>blissful-galileo</code> garde 0275, qui est maintenant libre sur <code>main</code>.</li>
 <li><strong>Ce que les trois lots laissent ouvert</strong>, inchangé : les questions de la session 7 à sa comptable (<code>docs/lot-ce-que-vous-facturez.md</code>), les planches qui attendent ton choix (<code>TODO.md</code>).</li>
 </ul>
 <h2 id="la-mesure">La mesure</h2>
 <ul>
-<li>trouvé par la revue : 24 (11 par la première, 13 par la seconde, dont 12 vraies)</li>
+<li>trouvé par la revue : 35 (11 par la première, 13 par la seconde, dont 12 vraies, 11 par la troisième, toutes vraies)</li>
 <li>trouvé par le patron après livraison : 0</li>
 </ul>
 </main>

@@ -27,6 +27,7 @@ fusionnant, et la batterie.
 | la batterie | jouée sur ton « oui », en 1 h 47 : code 1. Huit étapes vertes sur dix ; 811 suites en base sur 813, 286 suites navigateur sur 287. Les trois rouges venaient de la rencontre des lots : corrigés à leur source, rejoués verts | `npm run verifier:avant-livraison` ; la section « La batterie » |
 | la seconde revue, sur les corrections de la batterie : 13 trouvailles | 12 vraies et corrigées ; 1 écartée avec sa raison | la section « La revue indépendante » |
 | un chantier fini attendait encore un jour | il n'attend plus rien, où qu'on le lise : le planning, ses demi-journées, l'assistant, sa reprise | `estFini`, `src/lib/chantier-etat.ts` ; `test-etat-envoi`, `test-planning-repo`, `test-creneaux-chantier`, `test-reprendre-ou-il-en-etait` |
+| la poussée sur `main` | refusée par le garde-fou : le diff depuis la batterie atteint le niveau 3 (188 points d'entrée). Une nouvelle batterie attend ton « oui » | `npx tsx scripts/verifier-ce-qui-a-bouge.ts` : « Le rattrapage ne suffit pas » |
 | les suites navigateur des écrans que les corrections touchent | 86 vertes sur 86, le planning et chaque écran du chantier, de la facture et de l'assistant ; le rouge intermittent de la fiche client, joué parmi elles, n'est pas revenu | `npm run test:e2e -- --seulement "<les 86>"` : « 86/86 suites réussies » |
 | la seconde fusion de `main`, le registre sous le SIRET | les deux corrections des coordonnées d'un client réunies en une porte, `completerSaFicheDeLaSaisie`, qui lit « À l'étranger » sur la fiche ; nos paragraphes deviennent §785 à §789 | `src/server/repositories/clients.ts` ; `test-siret-du-client-db` |
 | la troisième revue, sur la fusion : 11 trouvailles | 11 vraies : 10 corrigées ; la onzième (le n° TVA seul à la création) reste ton choix, comme la session 7 l'avait laissé, et son commentaire ne ment plus | la section « La revue indépendante » |
@@ -288,10 +289,11 @@ du client reconnu). Le planning regardé à l'écran (`npm run voir -- /planning
 il s'ouvre, « 1 client sans date, 1 en attente du client » ; la seule alerte
 du serveur de développement est celle de React sur `eval`, qu'il ne fait
 qu'en développement. Le diff depuis la batterie est mesuré par
-`npx tsx scripts/verifier-ce-qui-a-bouge.ts` avant la poussée : VERIFIER_A_REMPLIR.
+`npx tsx scripts/verifier-ce-qui-a-bouge.ts` avant la poussée : **refusé**, « ce que le lot a changé atteint le niveau 3 » (un rayon de 188 points d'entrée depuis le commit de la batterie, `94961dcd3`). Après les corrections de la troisième revue, 10 suites navigateur sur 10 : la création, la reprise d'un chantier sans client, la fiche d'un client, le registre, l'étranger. **Rien n'est poussé sur `main`** : le garde-fou demande une nouvelle batterie, qui attend ton « oui ».
 
 ## Ce qui reste ouvert
 
+- **La nouvelle batterie, puis `main`** : le garde-fou la demande (`npm run verifier:avant-livraison`, deux heures environ) ; elle attend ton « oui ». Verte, la branche part sur `main`.
 - **Sur un vrai modèle, pas vérifiable ICI** : la photo d'une facture ou d'un
   devis en cases (`npx tsx scripts/eprouver-tableau-de-la-photo.mts`), et les
   deux épreuves de la session 8 contre OpenAI (`scripts/eprouver-*.mts`). À
