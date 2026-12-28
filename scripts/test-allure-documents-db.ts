@@ -136,6 +136,9 @@ async function main() {
     await habiller(a.ctx, {
       allure: { typographie: "merriweather", fond: "#1c2b1c", accent: "#d8c48a" },
     });
+    // Lue depuis le contexte de B, la ligne de A ne rend rien : le verrou de
+    // `entreprises` (§779) le borne, en plus du filtre de chaque lecture.
+    assert.equal((await lue(b.ctx, a.entrepriseId)).allure, null, "B lit l'allure de A");
     const sienne = await getEntreprise(b.ctx);
     assert.equal(sienne?.docTypographie, null, "B porte le réglage de A");
     assert.equal(sienne?.docFond, null);

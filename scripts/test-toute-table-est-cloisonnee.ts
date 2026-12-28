@@ -38,6 +38,14 @@
 // Aucune liste à tenir à la main, aucune table neuve à penser à inscrire — c'est
 // le schéma qui répond, et c'est ce qui fait tenir le contrôle dans six mois.
 //
+// **Et la table que désignent les `entreprise_id`**, celle des entreprises, que
+// ce critère laissait passer : sa clé s'appelle `id`. Le schéma la donne aussi,
+// par les clés étrangères des colonnes `entreprise_id` (`pg_constraint`), sans
+// la nommer. Elle
+// est restée sans RLS d'août à décembre 2026 (`docs/audit-2026-10-etape-2.md`)
+// sans qu'aucun contrôle ne rougisse ; sa réponse du 27 décembre 2026, *« tu vas
+// le faire toi »*, a posé son verrou (`ARCHITECTURE.md` §779) et ce critère avec.
+//
 // ═══════════════════════════════════════════════════════════════════════════
 // **CE QU'ELLE A TROUVÉ EN NAISSANT** (29 août 2026, audit final) :
 //
@@ -100,7 +108,7 @@ type Etat = {
   rls: boolean;
   force: boolean;
   politiques: number;
-  porte_entreprise_id: boolean;
+  d_entreprise: boolean;
   ecriture_app: boolean;
 };
 
@@ -130,7 +138,10 @@ async function main() {
            (SELECT count(*) FROM pg_policy p WHERE p.polrelid = c.oid)::int   AS politiques,
            EXISTS (SELECT 1 FROM pg_attribute a
                     WHERE a.attrelid = c.oid AND a.attname = 'entreprise_id'
-                      AND a.attnum > 0 AND NOT a.attisdropped)                AS porte_entreprise_id,
+                      AND a.attnum > 0 AND NOT a.attisdropped)
+             OR c.oid IN (SELECT con.confrelid FROM pg_constraint con
+                           JOIN pg_attribute a ON a.attrelid = con.conrelid AND a.attnum = ANY (con.conkey)
+                          WHERE con.contype = 'f' AND a.attname = 'entreprise_id')  AS d_entreprise,
            EXISTS (SELECT 1 FROM information_schema.table_privileges tp
                     WHERE tp.table_schema = 'public' AND tp.table_name = c.relname
                       AND tp.grantee = 'atlas_app'
@@ -153,22 +164,26 @@ async function main() {
         "celle d'Atlas. Rien n'a été vérifié."
     );
     assert.ok(
-      tables.some((t) => t.porte_entreprise_id),
+      tables.some((t) => t.d_entreprise),
       "aucune table ne porte entreprise_id : la détection est cassée, et tout passerait."
+    );
+    assert.ok(
+      tables.some((t) => t.table === "entreprises" && t.d_entreprise),
+      "la table des entreprises n'est pas lue comme une table d'entreprise : son oubli repasserait."
     );
   });
 
   // ─── 1. LE CONTRÔLE PRINCIPAL ─────────────────────────────────────────────
-  await essai("toute table portant entreprise_id est en ROW LEVEL SECURITY", async () => {
+  await essai("toute table portant entreprise_id, et celle des entreprises, est en ROW LEVEL SECURITY", async () => {
     const nues = tables
-      .filter((t) => t.porte_entreprise_id && !t.rls)
+      .filter((t) => t.d_entreprise && !t.rls)
       .filter((t) => !(t.table in FILES_DE_PURGE_SANS_RLS))
       .map((t) => t.table);
 
     assert.deepEqual(
       nues,
       [],
-      `Ces tables portent entreprise_id et n'ont AUCUN cloisonnement :\n      ${nues.join("\n      ")}\n` +
+      `Ces tables d'entreprise n'ont AUCUN cloisonnement :\n      ${nues.join("\n      ")}\n` +
         "    Les privilèges par défaut donnent déjà à atlas_app le droit d'y écrire : chaque\n" +
         "    artisan lit et modifie donc les lignes de tous les autres, sans la moindre erreur.\n" +
         "    Ajouter dans la migration :\n" +
@@ -283,23 +298,23 @@ async function main() {
   // ─── 6. Le cas le plus dangereux, nommé pour lui-même ─────────────────────
   await essai("aucune table n'est à la fois inscriptible par atlas_app et non cloisonnée", async () => {
     const beantes = tables
-      .filter((t) => t.porte_entreprise_id && t.ecriture_app && !t.rls)
+      .filter((t) => t.d_entreprise && t.ecriture_app && !t.rls)
       .filter((t) => !(t.table in FILES_DE_PURGE_SANS_RLS))
       .map((t) => t.table);
     assert.deepEqual(
       beantes,
       [],
-      `Cumul le plus grave — porte entreprise_id, atlas_app peut y ÉCRIRE, aucune RLS :\n` +
+      `Cumul le plus grave — table d'entreprise, atlas_app peut y ÉCRIRE, aucune RLS :\n` +
         `      ${beantes.join("\n      ")}\n` +
         "    Un artisan peut modifier et supprimer les lignes d'un autre."
     );
   });
 
   const cloisonnees = tables.filter((t) => t.rls).length;
-  const dEntreprise = tables.filter((t) => t.porte_entreprise_id).length;
+  const dEntreprise = tables.filter((t) => t.d_entreprise).length;
   console.log("");
   console.log(
-    `  ${tables.length} tables lues · ${dEntreprise} portent entreprise_id · ${cloisonnees} cloisonnées · ` +
+    `  ${tables.length} tables lues · ${dEntreprise} d'entreprise · ${cloisonnees} cloisonnées · ` +
       `${Object.keys(FILES_DE_PURGE_SANS_RLS).length} exemption(s) motivée(s).`
   );
 

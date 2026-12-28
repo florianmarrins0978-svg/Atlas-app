@@ -43,7 +43,9 @@ import {
  * sache pourquoi.
  *
  * **L'entreprise est écrite en toutes lettres dans chaque requête**, en plus
- * de la RLS : `entreprises` n'en a pas (la fuite du logo du 29 août 2026).
+ * de la RLS : `entreprises` n'en a eu qu'au 27 décembre 2026 (migration 0272),
+ * et la fuite du logo du 29 août 2026 est venue de ce manque ; le filtre reste
+ * en second rempart.
  */
 
 type Tx = Pick<DbOrTx, "select">;

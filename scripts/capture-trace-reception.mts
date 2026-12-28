@@ -12,7 +12,6 @@
 // ligne sans la casser, et qu'elles ne se confondent pas avec la marque de
 // l'ancien IBAN, qui occupe exactement la même place.
 import { mkdirSync } from "node:fs";
-import { Client } from "pg";
 import { lancerNavigateur } from "./e2e-browser";
 import type { Page } from "playwright";
 import { creerClient } from "../src/server/repositories/clients";
@@ -29,33 +28,11 @@ import { noterPaiement } from "../src/server/repositories/paiements-facture";
 import { jourIso } from "../src/lib/jour";
 import { pool } from "../src/server/db/client";
 import { fermerLimiteur } from "../src/server/rate-limit";
+import { leCompteDeDemo } from "./_compte-de-demo";
 
 const BASE = process.env.ATLAS_BASE ?? "http://localhost:3000";
 const dossier = process.argv[2] ?? "./captures-trace";
 mkdirSync(dossier, { recursive: true });
-
-async function contexteDeDemo() {
-  // **Un rôle qui TRAVERSE la RLS, et il en faut un.** `membres_entreprise`
-  // porte `FORCE ROW LEVEL SECURITY` : même le propriétaire de la table n'y
-  // voit rien sans contexte d'entreprise — et c'est justement ce contexte qu'on
-  // vient chercher. `ATLAS_BASE_SUPER` d'abord, comme la batterie.
-  const admin = new Client({
-    connectionString: process.env.ATLAS_BASE_SUPER ?? process.env.DATABASE_ADMIN_URL,
-  });
-  await admin.connect();
-  const { rows } = await admin.query(
-    `select u.id as "utilisateurId", m.entreprise_id as "entrepriseId"
-       from users u
-       join membres_entreprise m on m.utilisateur_id = u.id
-      where u.email = 'demo@atlas.local'
-      limit 1`
-  );
-  await admin.end();
-  if (rows.length === 0) {
-    throw new Error("Le compte de démonstration est absent : la base n'est pas amorcée.");
-  }
-  return rows[0] as { utilisateurId: string; entrepriseId: string };
-}
 
 async function seConnecter(page: Page) {
   await page.goto(`${BASE}/login`, { waitUntil: "domcontentloaded" });
@@ -91,7 +68,7 @@ async function facturePartie(
   return facture;
 }
 
-const ctx = await contexteDeDemo();
+const ctx = await leCompteDeDemo();
 // Les trois états côte à côte : c'est la seule façon de voir que la ligne dit
 // quelque chose d'utile dans chacun, et pas seulement dans le plus favorable.
 await facturePartie(ctx, "Mme Durand", "confirmee");

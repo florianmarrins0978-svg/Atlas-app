@@ -67,7 +67,7 @@
 <tr>
 <td>Le verrou de <code>entreprises</code></td>
 <td><strong>en deux temps</strong>. Premier temps fait : la migration 0271 pose la fonction <code>identifiants_des_entreprises()</code>, avec tout le code qui marche dans les deux états. Second temps préparé : les deux politiques et la RLS allumée, d'un seul geste, dans un patch du dépôt, à jouer une fois le premier servi sur son espace et sur Scaleway</td>
-<td><code>drizzle/0271_verrou_des_entreprises.sql</code> ; <code>docs/verrou-des-entreprises-second-temps.md</code> et <code>.patch</code> (<code>git apply --check</code> : il s'applique) ; joué sous la RLS allumée : 324/324, le patch appliqué le temps du passage (sa migration numérotée 0268), puis retiré ; et les contrôles du second temps vus rouges sur l'état dégradé : la RLS éteinte, <code>test-verrou-des-entreprises-db.ts</code> compte 8 échecs et <code>test-toute-table-est-cloisonnee.ts</code> nomme <code>entreprises</code> ; une migration postérieure qui écrit la table sans contexte, <code>test-migrations-sous-rls.ts</code> la nomme</td>
+<td><code>drizzle/0271_verrou_des_entreprises.sql</code> ; le patch, appliqué au second temps le même soir (<code>docs/lot-verrou-des-entreprises-second-temps.md</code>) ; joué sous la RLS allumée : 324/324, le patch appliqué le temps du passage (sa migration numérotée 0268), puis retiré ; et les contrôles du second temps vus rouges sur l'état dégradé : la RLS éteinte, <code>test-verrou-des-entreprises-db.ts</code> compte 8 échecs et <code>test-toute-table-est-cloisonnee.ts</code> nomme <code>entreprises</code> ; une migration postérieure qui écrit la table sans contexte, <code>test-migrations-sous-rls.ts</code> la nomme</td>
 </tr>
 <tr>
 <td>Une entreprise ne lit ni n'écrit plus la ligne d'une autre</td>
@@ -188,7 +188,7 @@
 <tr>
 <td>scripts qui touchent <code>entreprises</code></td>
 <td><code>grep -rlE '(FROM|JOIN|UPDATE|INTO)\s+"?entreprises"?\b|\bentreprises\.(id|nom)\b|from\(entreprises\)' scripts --include=*.ts --include=*.mts --include=*.mjs</code></td>
-<td>113 ; 71 hors des 324 suites : 53 suites navigateur et 18 scripts, chacun classé par sa connexion dans <code>docs/verrou-des-entreprises-second-temps.md</code></td>
+<td>113 ; 71 hors des 324 suites : 53 suites navigateur et 18 scripts, chacun classé par sa connexion dans <code>docs/lot-verrou-des-entreprises-second-temps.md</code></td>
 </tr>
 <tr>
 <td>outils de planche qui lisent la table par <code>DATABASE_URL</code></td>
@@ -232,7 +232,7 @@
 </tr>
 <tr>
 <td>le second temps (le patch) : la RLS allumée</td>
-<td>tout lecteur sans contexte : les 111 sites, les 7 fonctions, les 71 scripts hors suites (<code>docs/verrou-des-entreprises-second-temps.md</code>, « Hors des suites »)</td>
+<td>tout lecteur sans contexte : les 111 sites, les 7 fonctions, les 71 scripts hors suites (<code>docs/lot-verrou-des-entreprises-second-temps.md</code>, « Hors des suites »)</td>
 <td>toute l'appli : les mêmes 111 sites (<code>grep -rnE "…entreprises…" src/</code>, la commande des inventaires)</td>
 <td>contre une base verrouillée, les 324 suites : 324/324, le patch appliqué le temps du passage (sa migration numérotée 0268), puis retiré ; et les contrôles du second temps vus rouges sur l'état dégradé : la RLS éteinte, <code>test-verrou-des-entreprises-db.ts</code> compte 8 échecs et <code>test-toute-table-est-cloisonnee.ts</code> nomme <code>entreprises</code> ; une migration postérieure qui écrit la table sans contexte, <code>test-migrations-sous-rls.ts</code> la nomme ; dix suites navigateur rejouées sous la RLS allumée avec le code final (<code>npm run test:e2e -- --seulement …</code>), 10/10, dont les trois servies sous <code>atlas_app</code> ; le rapport d'entretien regardé (<code>npm run voir</code>)</td>
 </tr>
@@ -274,7 +274,7 @@
 </tr>
 <tr>
 <td><code>creer-chantiers-test-trajets.mts</code> lit la première entreprise par la liste</td>
-<td>les autres outils : les 18 scripts hors suites (<code>docs/verrou-des-entreprises-second-temps.md</code>)</td>
+<td>les autres outils : les 18 scripts hors suites (<code>docs/lot-verrou-des-entreprises-second-temps.md</code>)</td>
 <td><code>grep -n "chantiers-trajets" package.json</code></td>
 <td>pas vérifié ; <code>tsc</code> et ESLint propres</td>
 </tr>
@@ -295,7 +295,7 @@
 <tr>
 <td>le déploiement face au schéma : <code>.github/workflows/deployer-scaleway.yml</code></td>
 <td>0271 est incompatible avec l'ancien code, et le retour arrière de Scaleway garde les migrations (invariant 9)</td>
-<td><strong>corrigée</strong> : le verrou en deux temps, le second dans <code>docs/verrou-des-entreprises-second-temps.md</code> et son patch ; lu : <code>sed -n 110,155p .github/workflows/deployer-scaleway.yml</code>, les migrations avant la bascule</td>
+<td><strong>corrigée</strong> : le verrou en deux temps, le second, fait le même soir une fois le premier servi (<code>docs/lot-verrou-des-entreprises-second-temps.md</code>) ; lu : <code>sed -n 110,155p .github/workflows/deployer-scaleway.yml</code>, les migrations avant la bascule</td>
 </tr>
 <tr>
 <td>les contrôles qui disent la table sans RLS : <code>scripts/test-migrations-sous-rls.ts</code></td>
@@ -379,7 +379,7 @@
 <li>trouvé par le patron après livraison : 0</li>
 <li>contrôles : <code>npx tsc --noEmit</code> : 0 erreur ; ESLint sur les fichiers du lot : 0 ; les gardes statiques : 12 sur 12 à 0 (<code>test-pas-de-doublon</code>, <code>test-couches</code>, <code>test-pas-de-code-mort</code>, <code>test-pas-de-pansement</code>, <code>test-nom-cause</code>, <code>test-aucune-fleche</code>, <code>test-chartes-lisibles</code>, <code>test-une-seule-recherche</code>, <code>test-toujours-un-retour</code>, <code>test-chiffre-dans-la-case</code>, <code>test-todo-sans-titre-menteur</code>, <code>garde-doublons</code>) ; les 324 suites base, premier temps : 323/324 au premier passage ; la seule rouge, <code>test-isolation-contexte-vide-db.ts</code>, dénonçait les politiques posées avant la RLS (corrigé : 0271 ne pose plus que la fonction) ; la base reconstruite, les 28 suites qui lisent le catalogue des politiques ou touchent le lot, rejouées : 28/28. Les 296 autres ne peuvent pas changer d'un passage à l'autre : PostgreSQL ignore une politique tant que la RLS de sa table est éteinte ; sous la RLS allumée : 324/324, le patch appliqué le temps du passage (sa migration numérotée 0268), puis retiré ; et les contrôles du second temps vus rouges sur l'état dégradé : la RLS éteinte, <code>test-verrou-des-entreprises-db.ts</code> compte 8 échecs et <code>test-toute-table-est-cloisonnee.ts</code> nomme <code>entreprises</code> ; une migration postérieure qui écrit la table sans contexte, <code>test-migrations-sous-rls.ts</code> la nomme ; suites navigateur : dix suites navigateur rejouées sous la RLS allumée avec le code final (<code>npm run test:e2e -- --seulement …</code>), 10/10, dont les trois servies sous <code>atlas_app</code>.</li>
 <li>la batterie de la branche, sur son « oui » du 27 décembre 2026 au soir (<code>npm run verifier:avant-livraison</code>, sur <code>cd35cba73</code>) : suites base 790 sur 790, suites navigateur 277 sur 277, toutes les étapes vertes.</li>
-<li>ce qui reste ouvert, et qui le tranche : le second temps, par cette session, une fois le premier servi par Scaleway (<code>docs/verrou-des-entreprises-second-temps.md</code>).</li>
+<li>ce qui reste ouvert, et qui le tranche : le second temps, par cette session, une fois le premier servi par Scaleway (<code>docs/lot-verrou-des-entreprises-second-temps.md</code>).</li>
 </ul>
 </main>
 </body>

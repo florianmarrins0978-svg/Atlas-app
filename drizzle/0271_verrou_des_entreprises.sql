@@ -19,7 +19,7 @@
 --      lecture ne change ;
 --   2. une migration ultérieure, une fois ce code servi partout, pose les deux
 --      politiques ET allume la RLS, d'un seul geste
---      (`docs/verrou-des-entreprises-second-temps.md`). Une politique posée sur
+--      (`docs/lot-verrou-des-entreprises-second-temps.md`). Une politique posée sur
 --      une table dont la RLS est éteinte ne protège rien et laisse croire le
 --      contraire : `test-isolation-contexte-vide-db.ts` la dénonce.
 --
