@@ -133,15 +133,35 @@ Et sa question, juste avant, dans le même message :
 
 ### La mesure des suites
 
-Sur l'état final, base montée par `source scripts/monter-base-locale.sh`, les
-525 suites jouées une par une par `node node_modules/tsx/dist/cli.mjs scripts/<suite>` :
-**524 vertes, 1 rouge**, `test-une-seule-capitale` (« aucune copie : la capitale
-recollée à la suite du mot ne s'écrit qu'une fois »). Ce rouge vient de mon lot A
-(`src/lib/reprise-du-registre.ts`, commit `84e4547`), pas de ce lot ; l'autre
-session le corrige. Joués sans la base, 24 suites rougissaient faute de
-variables d'environnement, et sont vertes avec. Les 275 autres suites de base
-(qui écrivent en base) et la batterie navigateur entière ne sont pas jouées :
-elles attendent ton oui.
+Avant la fusion avec `main`, base montée par `source scripts/monter-base-locale.sh`,
+les 525 suites jouées une par une par `node node_modules/tsx/dist/cli.mjs scripts/<suite>` :
+524 vertes, 1 rouge, `test-une-seule-capitale`, un défaut de mon lot A
+(`src/lib/reprise-du-registre.ts`, commit `84e4547`), que l'autre session a
+corrigé sur `main`.
+
+Après la fusion (`032f3fc`), les mêmes 525 : **525 vertes**. La suite
+navigateur `npm run test:e2e -- --seulement "retours-reglages,test-reglages-e2e"` :
+14 cas sur 14, et la suite des réglages verte. Joués sans la base, 24 suites
+rougissaient faute de variables d'environnement, et sont vertes avec. Les 275
+autres suites de base (qui écrivent en base) et la batterie navigateur entière
+ne sont pas jouées : elles attendent ton oui.
+
+### La fusion avec `main`
+
+Pendant ce lot, l'autre session a livré sur `main` le lot des conditions
+(`93c2a1b`, `docs/lot-conditions-version-7.md`). Il corrigeait les mêmes
+défauts que mon commit `1be19d2`, sous une autre forme. Elle me l'a signalé,
+et c'est elle qui l'a vu, pas ma revue. Garder les deux formes aurait été un
+doublon : une seule reste de chaque.
+
+| Modification | Le même défaut ailleurs | Qui emploie ce qui a été touché | Ce qui y a été joué (la suite, ou « pas vérifié ») |
+|---|---|---|---|
+| `texteDeLaPage`, qui vivait dans mon générateur et dans `scripts/_texte-page-legale.ts` (`main`) : reste le fichier de `main`, avec ma lecture, qui commence au premier article des deux pages (`a1` ou `art1`) | `git grep -n "export function texteDeLaPage" -- scripts src` : 1 | `git grep -ln texteDeLaPage -- scripts src` : le générateur, le contrôle, le fichier lui-même | `npx tsx scripts/generer-version-legale.ts conditions-utilisation` : 19 articles, et 12 pour `confidentialite` ; `npx tsx scripts/test-scripts-entree-non-importes.ts` vert |
+| la comparaison de la page à sa dernière version, deux fois : reste la mienne, pour les deux pages, numéro et date | `git grep -n "function versionsAnnoncees" -- scripts` : 0 | `grep -n "ecartsALaVersion" scripts/test-pages-legales-uniques.ts` : le contrôle seul | `npx tsx scripts/test-pages-legales-uniques.ts` vert ; ses épreuves « une autre version », « une autre date » rougissent |
+| deux `function liensMorts` dans le même contrôle : reste la mienne, qui suit aussi les scripts et les ancres | `git grep -c "function liensMorts" -- scripts/test-pages-legales-uniques.ts` : 1 | `grep -n "liensMorts(" scripts/test-pages-legales-uniques.ts` : ses épreuves et les deux pages | `npx tsx scripts/test-pages-legales-uniques.ts` vert |
+| l'épreuve qu'une retouche de la tête ou du pied ne change pas le texte, reprise de `main` | `grep -n "Retouche" scripts/test-pages-legales-uniques.ts` : la seule | `grep -n "texteDeLaPage(page" scripts/test-pages-legales-uniques.ts` : ses trois assertions | `npx tsx scripts/test-pages-legales-uniques.ts` vert |
+| la lecture de `public/` par `test-nom-cause`, deux fois : reste ma liste, avec la garde de `main` contre une lecture vide | `grep -n "readdirSync(PUBLIC)" scripts/test-nom-cause.ts` : 1 | `grep -n "LUS" scripts/test-nom-cause.ts` : la boucle du contrôle | `npx tsx scripts/test-nom-cause.ts` : 331 263 lignes lues, vert |
+| la date de la version 7 : reste « en vigueur le 15 janvier 2027 », la date que porte `versions.ts`, au lieu de « brouillon du 15 décembre 2026 » | `grep -n "brouillon du" appli/*.html public/*.html` : 0 | `grep -n 'enVigueurLe: "2027-01-15"' src/server/documents-legaux/versions.ts` : ligne 1956 | `npx tsx scripts/test-pages-legales-uniques.ts` vert ; `npm run test:e2e -- --seulement "retours-reglages,test-reglages-e2e"` : 14 cas sur 14 |
 
 ## La revue indépendante
 
@@ -179,12 +199,12 @@ seconde sur l'état final. Chaque trouvaille a été relue dans le code.
 
 - trouvé par la revue : 17 (9 à la première, 8 à la seconde)
 - trouvé par le patron après livraison : 0
+- trouvé par l'autre session : 1 (le doublon avec le lot des conditions, réuni à la fusion)
 
 ## Ce qui reste ouvert
 
 | Point | Qui |
 |---|---|
 | le haut des deux pages dans l'appli installée sur ton iPhone : « Retour » doit être net, sous l'horloge | toi, en ouvrant Réglages puis une des deux pages |
-| `test-une-seule-capitale` rouge sur la branche (mon lot A) et le lint du lot 1 | l'autre session, qui les corrige |
 | la commande unique des suites de base et du lint, et la règle de la jouer avant « fini » | toi : c'est un changement de `CLAUDE.md` |
 | la batterie, puis `main` | ton oui |

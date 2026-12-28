@@ -293,7 +293,53 @@
 </tr>
 </tbody></table></div>
 <h3 id="la-mesure-des-suites">La mesure des suites</h3>
-<p>Sur l'état final, base montée par <code>source scripts/monter-base-locale.sh</code>, les 525 suites jouées une par une par <code>node node_modules/tsx/dist/cli.mjs scripts/&lt;suite&gt;</code> : <strong>524 vertes, 1 rouge</strong>, <code>test-une-seule-capitale</code> (« aucune copie : la capitale recollée à la suite du mot ne s'écrit qu'une fois »). Ce rouge vient de mon lot A (<code>src/lib/reprise-du-registre.ts</code>, commit <code>84e4547</code>), pas de ce lot ; l'autre session le corrige. Joués sans la base, 24 suites rougissaient faute de variables d'environnement, et sont vertes avec. Les 275 autres suites de base (qui écrivent en base) et la batterie navigateur entière ne sont pas jouées : elles attendent ton oui.</p>
+<p>Avant la fusion avec <code>main</code>, base montée par <code>source scripts/monter-base-locale.sh</code>, les 525 suites jouées une par une par <code>node node_modules/tsx/dist/cli.mjs scripts/&lt;suite&gt;</code> : 524 vertes, 1 rouge, <code>test-une-seule-capitale</code>, un défaut de mon lot A (<code>src/lib/reprise-du-registre.ts</code>, commit <code>84e4547</code>), que l'autre session a corrigé sur <code>main</code>.</p>
+<p>Après la fusion (<code>032f3fc</code>), les mêmes 525 : <strong>525 vertes</strong>. La suite navigateur <code>npm run test:e2e -- --seulement "retours-reglages,test-reglages-e2e"</code> : 14 cas sur 14, et la suite des réglages verte. Joués sans la base, 24 suites rougissaient faute de variables d'environnement, et sont vertes avec. Les 275 autres suites de base (qui écrivent en base) et la batterie navigateur entière ne sont pas jouées : elles attendent ton oui.</p>
+<h3 id="la-fusion-avec-main">La fusion avec <code>main</code></h3>
+<p>Pendant ce lot, l'autre session a livré sur <code>main</code> le lot des conditions (<code>93c2a1b</code>, <code>docs/lot-conditions-version-7.md</code>). Il corrigeait les mêmes défauts que mon commit <code>1be19d2</code>, sous une autre forme. Elle me l'a signalé, et c'est elle qui l'a vu, pas ma revue. Garder les deux formes aurait été un doublon : une seule reste de chaque.</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Modification</th>
+<th>Le même défaut ailleurs</th>
+<th>Qui emploie ce qui a été touché</th>
+<th>Ce qui y a été joué (la suite, ou « pas vérifié »)</th>
+</tr></thead><tbody>
+<tr>
+<td><code>texteDeLaPage</code>, qui vivait dans mon générateur et dans <code>scripts/_texte-page-legale.ts</code> (<code>main</code>) : reste le fichier de <code>main</code>, avec ma lecture, qui commence au premier article des deux pages (<code>a1</code> ou <code>art1</code>)</td>
+<td><code>git grep -n "export function texteDeLaPage" -- scripts src</code> : 1</td>
+<td><code>git grep -ln texteDeLaPage -- scripts src</code> : le générateur, le contrôle, le fichier lui-même</td>
+<td><code>npx tsx scripts/generer-version-legale.ts conditions-utilisation</code> : 19 articles, et 12 pour <code>confidentialite</code> ; <code>npx tsx scripts/test-scripts-entree-non-importes.ts</code> vert</td>
+</tr>
+<tr>
+<td>la comparaison de la page à sa dernière version, deux fois : reste la mienne, pour les deux pages, numéro et date</td>
+<td><code>git grep -n "function versionsAnnoncees" -- scripts</code> : 0</td>
+<td><code>grep -n "ecartsALaVersion" scripts/test-pages-legales-uniques.ts</code> : le contrôle seul</td>
+<td><code>npx tsx scripts/test-pages-legales-uniques.ts</code> vert ; ses épreuves « une autre version », « une autre date » rougissent</td>
+</tr>
+<tr>
+<td>deux <code>function liensMorts</code> dans le même contrôle : reste la mienne, qui suit aussi les scripts et les ancres</td>
+<td><code>git grep -c "function liensMorts" -- scripts/test-pages-legales-uniques.ts</code> : 1</td>
+<td><code>grep -n "liensMorts(" scripts/test-pages-legales-uniques.ts</code> : ses épreuves et les deux pages</td>
+<td><code>npx tsx scripts/test-pages-legales-uniques.ts</code> vert</td>
+</tr>
+<tr>
+<td>l'épreuve qu'une retouche de la tête ou du pied ne change pas le texte, reprise de <code>main</code></td>
+<td><code>grep -n "Retouche" scripts/test-pages-legales-uniques.ts</code> : la seule</td>
+<td><code>grep -n "texteDeLaPage(page" scripts/test-pages-legales-uniques.ts</code> : ses trois assertions</td>
+<td><code>npx tsx scripts/test-pages-legales-uniques.ts</code> vert</td>
+</tr>
+<tr>
+<td>la lecture de <code>public/</code> par <code>test-nom-cause</code>, deux fois : reste ma liste, avec la garde de <code>main</code> contre une lecture vide</td>
+<td><code>grep -n "readdirSync(PUBLIC)" scripts/test-nom-cause.ts</code> : 1</td>
+<td><code>grep -n "LUS" scripts/test-nom-cause.ts</code> : la boucle du contrôle</td>
+<td><code>npx tsx scripts/test-nom-cause.ts</code> : 331 263 lignes lues, vert</td>
+</tr>
+<tr>
+<td>la date de la version 7 : reste « en vigueur le 15 janvier 2027 », la date que porte <code>versions.ts</code>, au lieu de « brouillon du 15 décembre 2026 »</td>
+<td><code>grep -n "brouillon du" appli/*.html public/*.html</code> : 0</td>
+<td><code>grep -n 'enVigueurLe: "2027-01-15"' src/server/documents-legaux/versions.ts</code> : ligne 1956</td>
+<td><code>npx tsx scripts/test-pages-legales-uniques.ts</code> vert ; <code>npm run test:e2e -- --seulement "retours-reglages,test-reglages-e2e"</code> : 14 cas sur 14</td>
+</tr>
+</tbody></table></div>
 <h2 id="la-revue-indépendante">La revue indépendante</h2>
 <p>Deux revues (<code>revue-des-oublis</code>) : la première sur le diff avant le document, la seconde sur l'état final. Chaque trouvaille a été relue dans le code.</p>
 <div class="tablewrap"><table><thead><tr>
@@ -408,6 +454,7 @@
 <ul>
 <li>trouvé par la revue : 17 (9 à la première, 8 à la seconde)</li>
 <li>trouvé par le patron après livraison : 0</li>
+<li>trouvé par l'autre session : 1 (le doublon avec le lot des conditions, réuni à la fusion)</li>
 </ul>
 <h2 id="ce-qui-reste-ouvert">Ce qui reste ouvert</h2>
 <div class="tablewrap"><table><thead><tr>
@@ -417,10 +464,6 @@
 <tr>
 <td>le haut des deux pages dans l'appli installée sur ton iPhone : « Retour » doit être net, sous l'horloge</td>
 <td>toi, en ouvrant Réglages puis une des deux pages</td>
-</tr>
-<tr>
-<td><code>test-une-seule-capitale</code> rouge sur la branche (mon lot A) et le lint du lot 1</td>
-<td>l'autre session, qui les corrige</td>
 </tr>
 <tr>
 <td>la commande unique des suites de base et du lint, et la règle de la jouer avant « fini »</td>
