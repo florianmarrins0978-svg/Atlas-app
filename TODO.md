@@ -2,6 +2,12 @@
 
 Trié le 26 décembre 2026 (`docs/lot-tri-du-todo.md`) : 410 entrées en sont sorties, 363 réglées et 47 vieux essais sans trace retirés sur son « Oui » (ses phrases qui n'étaient écrites nulle part ailleurs sont recopiées dans ce document) ; 208 autres, que le tri croit réglées mais qui portent un reste possible, sont restées, marquées « [tri du 26 décembre 2026 : réglé, sauf un reste à relire] ». Elles se relisent telles qu'elles étaient par `git show 553f026:TODO.md`, et un renvoi « `TODO.md` §… » d'un document plus ancien y trouve sa cible.
 
+## ⏳ LE SIRET REMPLIT LA FICHE CLIENT (28 décembre 2026) : PLANCHE PUBLIÉE ; À LUI DE CHOISIR
+
+- Sa question : *« Quand je tape le siret de l'entreprise ça serait bien qu'il remplisse automatiquement les infos qu'il connaît c'est possible ? Et pour public aussi non ? »*. Sa planche : `appli/soignee/siret-remplit-la-fiche-client.html`. Le détail : `docs/lot-planche-siret-remplit-la-fiche-client.md`.
+- À lui : A (la fiche du registre et « Reprendre ») ou B (les cases se remplissent, « Annuler ») ; la mairie tapée sous Entreprise qui passe sur Public, oui ou non.
+- Puis à coder : la fiche de création (`FormulaireNouveauChantier.tsx`) et « Ses coordonnées » (`SesCoordonnees.tsx`) ; le n° TVA posé seulement si le registre européen (VIES) le confirme, à joindre depuis son serveur ; la case SIRET qui coupe son dernier chiffre tapé avec ses espaces.
+
 ## ⏳ LA FACTURE D'ACOMPTE, POUR TOUS SES CLIENTS (27 et 28 décembre 2026) : SA A, CODÉE SUR SA BRANCHE ; À LUI DE CONFIRMER LA 2 SUR SA PLANCHE, PUIS SON GO POUR LA BATTERIE ET `main`
 
 | Qui | Quoi |
