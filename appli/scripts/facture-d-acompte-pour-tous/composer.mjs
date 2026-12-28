@@ -112,21 +112,8 @@ const etats = [
   { nom: "fin", etape: "fin", corps: papier("papier-travaux", `La facture des travaux ${donnees.numeroFacture}`) },
 ];
 
-// Le script commun remonte en haut à chaque état ; celui-ci descend ensuite
-// jusqu'à ce que l'état montre de neuf (`data-defiler`).
-const DEFILER = `
-(() => {
-  new MutationObserver(() => {
-    const vu = document.querySelector("[data-planche]:not([hidden])");
-    const cible = vu && vu.querySelector("[data-defiler]");
-    if (cible) setTimeout(() => cible.scrollIntoView({ block: "center" }), 60);
-  }).observe(document.body, { attributes: true, subtree: true, attributeFilter: ["hidden"] });
-})();
-`;
-
 await composer({
   sortie: SORTIE,
-  scriptEnPlus: DEFILER,
   css: readFileSync(`${S}/css.txt`, "utf8"),
   titre: "La facture d’acompte, pour tous vos clients",
   surtitre: "Sur la facture",
