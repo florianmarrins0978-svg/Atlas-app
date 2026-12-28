@@ -11,13 +11,11 @@ import * as chantiersRepo from "../../../src/server/repositories/chantiers";
 import * as clientsRepo from "../../../src/server/repositories/clients";
 import * as prixRepo from "../../../src/server/repositories/lignes-prix";
 import { getOuCreerDevisBrouillon } from "../../../src/server/repositories/devis";
+import { mettreAJourEntreprise } from "../../../src/server/repositories/entreprises";
 import { creerFactureSansDevis, ajouterLigneDeFacture, majLigneDeFacture } from "../../../src/server/repositories/factures";
+import { leCompteDeDemo } from "../../../scripts/_compte-de-demo";
 
-const { rows } = await pool.query(
-  `SELECT e.id AS entreprise, u.id AS utilisateur FROM entreprises e JOIN users u ON u.email = 'demo@atlas.local' WHERE e.nom = 'Atelier Démo'`
-);
-if (!rows[0]) throw new Error("Le compte de démonstration manque : npm run db:seed d'abord.");
-const ctx = { utilisateurId: rows[0].utilisateur, entrepriseId: rows[0].entreprise };
+const ctx = await leCompteDeDemo();
 
 async function factureDe(clientId, chantier, libelle, prix) {
   const ch = await chantiersRepo.creerChantier(ctx, { nom: chantier, clientId });
@@ -34,9 +32,10 @@ const lemoine = await clientsRepo.creerClient(ctx, { nom: "Paysages Lemoine", ci
 const chantierLemoine = await factureDe(lemoine.id, "Massifs Lemoine", "Plantation de vivaces", "480");
 
 await prixRepo.ajouterLignePrix(ctx, chantierTardifs, "Taille de haies", "300");
-const d = await getOuCreerDevisBrouillon(ctx, chantierTardifs);
-await pool.query(`UPDATE entreprises SET rappeler_penalites_devis = true WHERE id = $1`, [rows[0].entreprise]);
-await pool.query(`UPDATE devis SET rappeler_penalites = true WHERE id = $1`, [d.id]);
+// Le rappel des pénalités se règle sur l'entreprise, par l'appli, et le devis
+// le fige à sa création : réglé après les deux factures, il ne les change pas.
+await mettreAJourEntreprise(ctx, { conditions: { rappelerPenalites: true } });
+await getOuCreerDevisBrouillon(ctx, chantierTardifs);
 
 console.log(JSON.stringify({ chantierTardifs, chantierLemoine }));
 await pool.end();

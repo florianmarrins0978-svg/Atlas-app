@@ -1,15 +1,14 @@
 import assert from "node:assert/strict";
-import { eq } from "drizzle-orm";
 import type { Page } from "playwright";
 import { lancerNavigateur } from "./e2e-browser";
 import { pool, db } from "../src/server/db/client";
-import { users, membresEntreprise } from "../src/server/db/schema";
 import * as clientsRepo from "../src/server/repositories/clients";
 import * as chantiersRepo from "../src/server/repositories/chantiers";
 import * as devisRepo from "../src/server/repositories/devis";
 import * as prixRepo from "../src/server/repositories/lignes-prix";
 import { emettreFacture, terminerChantier } from "../src/server/repositories/factures";
 import { ADRESSE } from "./_adresse";
+import { leCompteDeDemo } from "./_compte-de-demo";
 
 // UN MONTANT TAPÉ, PAR LE DOIGT DU PATRON, SUR LES TROIS ÉCRANS QUI L'ÉCRIVENT
 // (vague 2 des doublons, 17 décembre 2026, `docs/lot-vague-2-argent.md`).
@@ -38,13 +37,6 @@ async function cas(nom: string, verifier: () => Promise<void>) {
   }
 }
 
-async function contexteDemo() {
-  const [demo] = await db.select().from(users).where(eq(users.email, "demo@atlas.local")).limit(1);
-  if (!demo) throw new Error("le compte de démonstration est absent : la base n'est pas amorcée");
-  const [m] = await db.select({ e: membresEntreprise.entrepriseId }).from(membresEntreprise).where(eq(membresEntreprise.utilisateurId, demo.id)).limit(1);
-  return { utilisateurId: demo.id, entrepriseId: m!.e };
-}
-
 async function seConnecter(page: Page) {
   await page.goto(`${BASE}/login`, { waitUntil: "networkidle" });
   await page.fill('input[name="email"]', "demo@atlas.local");
@@ -65,7 +57,7 @@ async function relire<T>(lire: () => Promise<T | undefined>, attendu: (v: T | un
 
 async function main() {
   const marque = `Montants ${Date.now()}`;
-  const ctx = await contexteDemo();
+  const ctx = await leCompteDeDemo();
   const navigateur = await lancerNavigateur();
   const page = await (await navigateur.newContext({ viewport: { width: 390, height: 844 } })).newPage();
   await seConnecter(page);

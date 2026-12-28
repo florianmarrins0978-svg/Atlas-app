@@ -61,6 +61,46 @@ const DOSSIER = join(__dirname, "..", "drizzle");
  */
 const TABLES_D_ENTREPRISE = ["chantiers", "clients", "devis", "factures", "prestations"];
 
+/** Une migration sans ses lignes de commentaire : une table citée dans une explication n'est pas une lecture. */
+const sansCommentaires = (sql: string) =>
+  sql
+    .split("\n")
+    .map((l) => (/^\s*--/.test(l) ? "" : l))
+    .join("\n");
+
+/**
+ * **`entreprises`, depuis la migration qui allume sa RLS** (le second temps de
+ * son verrou, `ARCHITECTURE.md` §779). Le propriétaire en LIT la liste sans
+ * contexte (sa politique de lecture) : seules ses ÉCRITURES comptent. Et
+ * seulement après cette migration : les huit d'avant qui l'écrivent sans
+ * contexte (0040, 0043, 0046, 0050, 0075, 0115, 0120, 0178, mesuré le
+ * 27 décembre 2026) l'écrivaient quand elle n'avait pas de RLS, à bon droit.
+ */
+const VERROU_DES_ENTREPRISES = readdirSync(DOSSIER)
+  .filter((f) => f.endsWith(".sql"))
+  .sort()
+  .find((f) =>
+    /ALTER\s+TABLE\s+(public\.)?"?entreprises"?\s+FORCE\s+ROW\s+LEVEL\s+SECURITY/i.test(
+      sansCommentaires(readFileSync(join(DOSSIER, f), "utf-8"))
+    )
+  );
+/**
+ * Une écriture sur la table `t`, sous ses trois formes : `UPDATE t SET`,
+ * `UPDATE t alias SET` (celle du modèle 0037, `UPDATE chantiers c`, et de neuf
+ * autres migrations), `DELETE FROM t`. Sans l'alias, une migration qui
+ * écrivait `UPDATE entreprises e SET …` sans contexte passait (revue du second
+ * temps, 27 décembre 2026).
+ */
+const ecritLaTable = (t: string, sql: string) =>
+  new RegExp(`UPDATE\\s+(ONLY\\s+)?(public\\.)?"?${t}"?(\\s+(AS\\s+)?(?!SET\\b)[a-z_]\\w*)?\\s+SET\\b`, "i").test(sql) ||
+  new RegExp(`DELETE\\s+FROM\\s+(ONLY\\s+)?(public\\.)?"?${t}"?\\b`, "i").test(sql);
+/** Une écriture issue d'une table filtrée, recopie par `INSERT … SELECT` comprise. */
+const ecritDepuisUneTable = (sql: string) =>
+  TABLES_D_ENTREPRISE.some(
+    (t) => ecritLaTable(t, sql) || (/\bINSERT\s+INTO\b/i.test(sql) && new RegExp(`(FROM|JOIN)\\s+"?${t}"?\\b`, "i").test(sql))
+  );
+const ecritLesEntreprises = (sql: string) => ecritLaTable("entreprises", sql);
+
 /**
  * Les migrations DÉJÀ APPLIQUÉES qui portent le défaut, et qu'on ne peut plus
  * rejouer — chacune avec ce qu'elle a réellement coûté.
@@ -141,26 +181,17 @@ async function main() {
       const sql = readFileSync(join(DOSSIER, nom), "utf-8");
       // Sans commentaires : une table citée dans une explication n'est pas une
       // lecture. Une erreur qui accuse à tort coûte plus cher que pas d'erreur.
-      const code = sql
-        .split("\n")
-        .map((l) => (/^\s*--/.test(l) ? "" : l))
-        .join("\n");
+      const code = sansCommentaires(sql);
 
       // **On vise l'ÉCRITURE issue d'une table filtrée**, pas la simple mention
       // d'un nom de table. Sans cette précision, une définition de déclencheur
       // — `BEFORE UPDATE ON devis` — était dénoncée comme une écriture : deux
       // migrations parfaitement saines rougissaient, et une erreur qui accuse à
       // tort coûte plus cher que pas d'erreur du tout (`AGENTS.md`).
-      const ecritDepuisUneTable = TABLES_D_ENTREPRISE.some(
-        (t) =>
-          new RegExp(`UPDATE\\s+"?${t}"?\\s+SET\\b`, "i").test(code) ||
-          new RegExp(`DELETE\\s+FROM\\s+"?${t}"?\\b`, "i").test(code) ||
-          (/\bINSERT\s+INTO\b/i.test(code) &&
-            new RegExp(`(FROM|JOIN)\\s+"?${t}"?\\b`, "i").test(code))
-      );
       const poseLeContexte = /set_config\(\s*'app\.entreprise_id'/i.test(code);
+      const apresLeVerrou = VERROU_DES_ENTREPRISES !== undefined && nom > VERROU_DES_ENTREPRISES;
 
-      if (ecritDepuisUneTable && !poseLeContexte && !(nom in DEJA_APPLIQUEES)) {
+      if ((ecritDepuisUneTable(code) || (apresLeVerrou && ecritLesEntreprises(code))) && !poseLeContexte && !(nom in DEJA_APPLIQUEES)) {
         fautives.push(nom);
       }
     }
@@ -179,14 +210,9 @@ async function main() {
   // **Et le contrôle doit savoir échouer** — sur le cas même qui a coûté ce
   // lot, et pas seulement sur un cas d'école.
   await essai("le motif reconnaît encore les trois écritures dangereuses", async () => {
-    const dangereux = (sql: string) =>
-      TABLES_D_ENTREPRISE.some(
-        (t) =>
-          new RegExp(`UPDATE\\s+"?${t}"?\\s+SET\\b`, "i").test(sql) ||
-          new RegExp(`DELETE\\s+FROM\\s+"?${t}"?\\b`, "i").test(sql) ||
-          (/\bINSERT\s+INTO\b/i.test(sql) &&
-            new RegExp(`(FROM|JOIN)\\s+"?${t}"?\\b`, "i").test(sql))
-      );
+    // Le motif même que le contrôle applique, et non une copie : une copie
+    // éprouvée laisse l'original dériver sans que rien ne rougisse.
+    const dangereux = ecritDepuisUneTable;
 
     // Le cas exact de la migration 0058, avant correction.
     assert.ok(
@@ -195,6 +221,8 @@ async function main() {
     );
     assert.ok(dangereux(`UPDATE factures SET regime = 'x' WHERE regime IS NULL;`));
     assert.ok(dangereux(`DELETE FROM "devis" WHERE statut = 'brouillon';`));
+    assert.ok(dangereux(`UPDATE chantiers c\n   SET civilite = 'M.' FROM clients cl WHERE cl.id = c.client_id;`), "la forme avec alias (le modèle 0037) échappe au motif");
+    assert.ok(!dangereux(`UPDATE devis_recus SET x = 1;`), "une table dont le nom commence par celui d'une table filtrée est prise pour elle");
 
     // **Et l'inverse, sans quoi le contrôle rougirait en permanence :** une
     // définition de déclencheur n'écrit rien, et une table sans RLS non plus.
@@ -202,9 +230,16 @@ async function main() {
       !dangereux(`CREATE TRIGGER t BEFORE UPDATE OR DELETE ON devis FOR EACH ROW ...;`),
       "une définition de déclencheur est prise pour une écriture : deux migrations saines rougiraient"
     );
+    // `entreprises` : ses écritures, depuis que sa RLS est allumée ; sa lecture,
+    // jamais (le propriétaire la lit sans contexte, pour boucler).
+    assert.ok(VERROU_DES_ENTREPRISES, "aucune migration n'allume la RLS de `entreprises` : ses écritures ne sont plus surveillées");
+    assert.ok(ecritLesEntreprises(`UPDATE entreprises SET validite_devis_jours = 30;`));
+    assert.ok(ecritLesEntreprises(`DELETE FROM "entreprises" WHERE nom = 'x';`));
+    assert.ok(ecritLesEntreprises(`UPDATE entreprises e SET nom = e.nom;`), "la forme avec alias échappe au motif des entreprises");
+    assert.ok(ecritLesEntreprises(`UPDATE public.entreprises AS e\n   SET nom = e.nom;`));
     assert.ok(
-      !dangereux(`UPDATE entreprises SET validite_devis_jours = 30;`),
-      "`entreprises` ne porte pas de RLS : la dénoncer accuserait à tort"
+      !ecritLesEntreprises(`INSERT INTO equipes (entreprise_id, rang) SELECT id, 1 FROM entreprises;`),
+      "une lecture de la liste est prise pour une écriture : le propriétaire la lit à bon droit"
     );
   });
 

@@ -12,6 +12,8 @@ import { periodeCourante } from "../src/server/periode-tva";
 import { fermerLimiteur } from "../src/server/rate-limit";
 import { ADRESSE } from "./_adresse";
 import { jourDuPatron } from "./_jour-e2e";
+import { leCompteDeDemo } from "./_compte-de-demo";
+import { getEntreprise, mettreAJourEntreprise } from "../src/server/repositories/entreprises";
 
 /**
  * « TVA collectée », une ligne par facture, et la facture qui s'ouvre surlignée.
@@ -70,19 +72,13 @@ async function seConnecter(context: BrowserContext): Promise<Page> {
 const sansEspaces = (t: string | null) => (t ?? "").replace(/[\s\u00a0\u202f]/g, "");
 
 async function main() {
-  const { rows } = await pool.query(
-    `SELECT e.id AS entreprise, u.id AS utilisateur, e.tva_exigibilite AS regime
-       FROM entreprises e JOIN users u ON u.email = 'demo@atlas.local' WHERE e.nom = 'Atelier Démo'`
-  );
-  const [demo] = rows;
-  assert.ok(demo, "le compte de démonstration manque : la base n'a pas sa graine");
+  const ctx = await leCompteDeDemo();
   // Aux encaissements, une ligne du relevé est un règlement : c'est là que la
   // facture payée en trois fois revenait trois fois. Le défaut légal, constaté
   // et non posé (une autre suite pourrait l'avoir déplacé).
-  assert.equal(demo.regime, "encaissements", "l'atelier de démonstration n'est plus aux encaissements");
-  const ctx = { utilisateurId: demo.utilisateur as string, entrepriseId: demo.entreprise as string };
+  assert.equal((await getEntreprise(ctx)).tvaExigibilite, "encaissements", "l'atelier de démonstration n'est plus aux encaissements");
   // Le mois, posé et non supposé : une autre suite déplace ce réglage.
-  await pool.query(`UPDATE entreprises SET periodicite_tva = 'mensuelle' WHERE id = $1`, [ctx.entrepriseId]);
+  await mettreAJourEntreprise(ctx, { periodiciteTva: "mensuelle" });
   const courante = periodeCourante("mensuelle");
   const aujourdhui = jourDuPatron();
 

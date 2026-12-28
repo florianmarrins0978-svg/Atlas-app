@@ -12,14 +12,11 @@ import { pool } from "../../../src/server/db/client";
 import { withEntreprise } from "../../../src/server/db/with-entreprise";
 import { abonnements } from "../../../src/server/db/schema";
 import * as entreprisesRepo from "../../../src/server/repositories/entreprises";
+import { leCompteDeDemo } from "../../../scripts/_compte-de-demo";
 
 const moment = process.argv[2];
 if (moment !== "carte" && moment !== "essai") throw new Error("Usage : poser-le-cas.mjs <carte|essai>");
-const { rows } = await pool.query(
-  `SELECT e.id AS entreprise, u.id AS utilisateur FROM entreprises e JOIN users u ON u.email = 'demo@atlas.local' WHERE e.nom = 'Atelier Démo'`
-);
-if (!rows[0]) throw new Error("Le compte de démonstration manque : npm run db:seed d'abord.");
-const ctx = { utilisateurId: rows[0].utilisateur, entrepriseId: rows[0].entreprise };
+const ctx = await leCompteDeDemo();
 
 await entreprisesRepo.mettreAJourEntreprise(ctx, { siret: null });
 const jour = 24 * 3600 * 1000;

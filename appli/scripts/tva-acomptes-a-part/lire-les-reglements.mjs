@@ -18,6 +18,7 @@
 // Usage, après `poser-le-cas.mjs` :
 //   npx tsx appli/scripts/tva-acomptes-a-part/lire-les-reglements.mjs <dossier de figer.mjs>
 import { writeFileSync } from "node:fs";
+import { leCompteDeDemo } from "../../../scripts/_compte-de-demo";
 import { pool } from "../../../src/server/db/client";
 import Decimal from "decimal.js";
 import { piecesDuReleve, releveTvaCollectee } from "../../../src/server/repositories/factures";
@@ -55,12 +56,7 @@ function dAbord(liste, parts) {
 if (!S) throw new Error("Usage : lire-les-reglements.mjs <dossier>");
 
 async function main() {
-  const { rows } = await pool.query(
-    `SELECT e.id AS entreprise, u.id AS utilisateur FROM entreprises e JOIN users u ON u.email = 'demo@atlas.local' WHERE e.nom = 'Atelier Démo'`
-  );
-  const [demo] = rows;
-  if (!demo) throw new Error("Le compte de démonstration manque : npm run db:seed d'abord.");
-  const ctx = { utilisateurId: demo.utilisateur, entrepriseId: demo.entreprise };
+  const ctx = await leCompteDeDemo();
   const releve = await releveTvaCollectee(ctx, "2026-12-01", "2026-12-31");
   const pieces = await piecesDuReleve(ctx, releve);
   const reglements = {};

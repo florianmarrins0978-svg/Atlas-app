@@ -1,13 +1,12 @@
 import assert from "node:assert/strict";
-import { eq } from "drizzle-orm";
 import type { Page } from "playwright";
 import { lancerNavigateur } from "./e2e-browser";
-import { pool, db } from "../src/server/db/client";
-import { users, membresEntreprise } from "../src/server/db/schema";
+import { pool } from "../src/server/db/client";
 import * as clientsRepo from "../src/server/repositories/clients";
 import * as chantiersRepo from "../src/server/repositories/chantiers";
 import * as prixRepo from "../src/server/repositories/lignes-prix";
 import { ADRESSE } from "./_adresse";
+import { leCompteDeDemo } from "./_compte-de-demo";
 
 // LES PETITS DÉFAUTS RELEVÉS, JOUÉS PAR LE DOIGT DU PATRON.
 //
@@ -37,13 +36,6 @@ async function cas(nom: string, verifier: () => Promise<void>) {
     echecs++;
     console.error(`  ✗ ${nom}\n    ${(e as Error).message}`);
   }
-}
-
-async function contexteDemo() {
-  const [demo] = await db.select().from(users).where(eq(users.email, "demo@atlas.local")).limit(1);
-  if (!demo) throw new Error("le compte de démonstration est absent : la base n'est pas amorcée");
-  const [m] = await db.select({ e: membresEntreprise.entrepriseId }).from(membresEntreprise).where(eq(membresEntreprise.utilisateurId, demo.id)).limit(1);
-  return { utilisateurId: demo.id, entrepriseId: m!.e };
 }
 
 async function seConnecter(page: Page) {
@@ -82,7 +74,7 @@ const TRAIT_DU_CRAYON = "M4.5 19.5l1-4.3L15.6 5.1a2.1 2.1 0 0 1 3 3L8.5 18.5z";
 
 async function main() {
   const marque = `Défauts ${Date.now()}`;
-  const ctx = await contexteDemo();
+  const ctx = await leCompteDeDemo();
   const navigateur = await lancerNavigateur();
   const page = await (await navigateur.newContext({ viewport: { width: 390, height: 844 } })).newPage();
   await seConnecter(page);
