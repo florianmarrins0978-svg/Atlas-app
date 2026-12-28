@@ -2120,8 +2120,8 @@ suivant : le risque vit surtout **sur un chantier mal couvert**, où un moyen de
 paiement ou une date peut revenir en arrière sans qu'il le voie. Pas vérifié
 sur son téléphone. Racine à corriger : n'envoyer que le champ changé (ou
 enchaîner les enregistrements), avec un test rouge d'abord. Argent : niveau 3,
-donc une batterie, sur son « oui ». La visite (`figer-neufs.mjs`) le contourne
-en laissant chaque champ s'enregistrer avant le suivant.
+donc une batterie, sur son « oui ». La visite (`histoire.mjs`, `enregistrer`)
+le contourne en laissant chaque champ s'enregistrer avant le suivant.
 
 **Corrigé le 22 novembre, sur son « oui »** : l'écran n'envoie que le champ
 changé, et le dépôt le pose sur la ligne lue en base, verrouillée. Vu rouge en
@@ -2252,14 +2252,13 @@ de l'écran.
 
 ## ⚠️ VISITE GUIDÉE : CE QUI RESTE À RÉPARER DANS SES ÉCRANS FIGÉS (vu le 21 novembre 2026)
 
-- **Ce qui REFAIT les écrans ajoutés le 21 au soir existe** (fiche de
-  sécurité jusqu'au PDF, véhicules, portes des Réglages) :
-  `appli/scripts/visite-guidee/donnees.ts`, `figer-neufs.mjs`,
-  `composer-neufs.mjs`, mode d'emploi dans son `LISEZ-MOI.md`. Il demande une
-  base de démonstration neuve, donc son « oui ». Depuis le 28 décembre 2026,
-  `fournisseurs.mjs` refait aussi la liste des fournisseurs, leur fiche et la
-  hausse. Les 93 autres écrans d'origine, eux, n'ont toujours pas leur script
-  (ligne suivante). **Piège :** `donnees.ts`
+- **Ce qui REFAIT toute la visite existe depuis le 28 décembre 2026** :
+  `appli/scripts/visite-guidee/histoire.mjs` rejoue l'histoire jour par jour,
+  base et appli à l'heure de l'histoire, sur la base locale `atlas_test`
+  (`donnees.ts` pour ce qui ne se tape pas), puis pose chaque écran ; mode
+  d'emploi dans son `LISEZ-MOI.md`. `figer-neufs.mjs`, `composer-neufs.mjs` et
+  `fournisseurs.mjs`, qui n'en refaisaient qu'une part, sont retirés.
+  **Piège :** `donnees.ts`
   est sous `appli/`, que `npm run niveau` classe au niveau 1, mais
   `tsconfig.json` le vérifie avec tout le projet. Deux erreurs de types y ont
   été vues le 21 avant de partir : toute retouche se vérifie par
@@ -2268,12 +2267,10 @@ de l'écran.
   `appli/scripts/visite-guidee/parcourir.mjs` (la visite au doigt à quatre
   largeurs, les essais enchaînés, les boutons muets, le guide chronométré à
   chaque étape). À jouer après toute retouche de la visite.
-- **Le script qui la refait manque** (`scripts/planche-figee/visite-guidee/`,
-  jamais enregistré : l'entrée ci-dessous le dit). **Le plus court** : si la
-  session qui a fait la visite (`claude/sleepy-sagan-gq6c0x`) est encore
-  ouverte, lui faire enregistrer ce dossier. Sinon le réécrire, sur une base de
-  démonstration neuve, donc sur son « oui ». `verifier:memoire` ne pouvait pas
-  le voir : il ne lit ni les `.sh` ni un nom de fichier cité sans son dossier.
+- ~~**Le script qui la refait manque**~~ **réécrit le 28 décembre 2026**
+  (`histoire.mjs`, ligne précédente). Celui d'origine
+  (`scripts/planche-figee/visite-guidee/`) est resté sur la branche
+  `claude/focused-gates-9m90x9`, jamais sur `main`.
 - ~~**Le trait d'or sous l'onglet ouvert** de la fiche d'un client n'est juste
   qu'à 390 points de large~~ **réglé le 21 au soir dans la visite entière**
   (`recalerLesOnglets`, repris de la seconde proposition). La première
@@ -2284,12 +2281,12 @@ de l'écran.
   crans sur ce qu'elle montre. **Pas vérifié dans l'appli elle-même** : si la
   même liste s'ouvre déjà défilée chez lui, sur ordinateur, avec une carte en
   tête, c'est un défaut de `src/`, à regarder sur son espace.
-- **Les chantiers de l'accueil sont datés de juillet** quand l'histoire de
-  Mme Costa est en novembre. Cela demande de rejouer la base.
-- **La visite entière demande une image qui n'existe pas en ligne** : ses
-  écrans du devis préchargent `/images/devis-note-chez-le-client.jpg` à la
-  racine du site, qui répond 404 (mesuré en ligne le 21 novembre). Rien ne
-  s'affiche de travers pour l'instant ; à corriger quand la visite se refait.
+- ~~**Les chantiers de l'accueil sont datés de juillet**~~ **réglé le
+  28 décembre 2026** : `donnees.ts` les glisse à la fin d'octobre, avant
+  l'histoire de Mme Costa.
+- ~~**La visite entière demande une image qui n'existe pas en ligne**~~
+  **réglé le 28 décembre 2026** : un écran figé ne garde plus aucun lien de
+  préchargement (`corps()`, `scripts/planche-figee/figer.mjs`).
 
 ## ⏳ UNE PLANCHE À REGARDER : LA VISITE GUIDÉE DU SITE (20 novembre 2026)
 
@@ -2337,10 +2334,10 @@ tranche de fiction de l'ARCEP (06 39 98, 02 61 91), domaine réservé
 dix-neuf rubriques des Réglages libres). Chaque écran est le vrai écran de
 l'appli bâtie, joué pour de vrai sur la base de démonstration
 (`scripts/planche-figee/visite-guidee/tout.sh` refait tout, de la dictée au
-dossier du comptable). Retour : `docs/visite-guidee.md`. **Corrigé le
-21 novembre : ce dossier n'a jamais été commité** (ni `tout.sh`, ni
-`histoire.mjs`, ni `parcourir-visite.mjs`) ; refaire la visite demande de
-réécrire son parcours.
+dossier du comptable). Retour : `docs/visite-guidee.md`. **Ce dossier est
+resté sur la branche `claude/focused-gates-9m90x9`**, jamais sur `main` ; le
+parcours est réécrit le 28 décembre 2026
+(`appli/scripts/visite-guidee/histoire.mjs`).
 
 **Le début revu, retenu le 21 au soir et porté sur toute la visite** :
 `appli/visite-guidee-le-debut.html` reste comme planche ; la visite compte
@@ -2365,8 +2362,8 @@ disponible ici » est retiré du ticket lu. Et partout, l'exemple
 « 06 12 34 56 78 » des champs devient « 06 39 98 00 00 ».
 
 **Sa demande du soir, faite** : entrer dans la fiche d'un client. Mme Costa a
-une histoire jouée avant la visite (`histoire.mjs`, non enregistré lui non
-plus) : devis signé, retour
+une histoire jouée avant la visite (`histoire.mjs`, réécrit le 28 décembre
+2026) : devis signé, retour
 d'intervention, facture envoyée et due ; sa fiche montre Devis, Factures, et
 « Dernier devis » avec « + 10 % ». **Les retours d'intervention ne sont pas sur
 la fiche du client** dans l'appli : la visite les montre dans Terminés. Les y
