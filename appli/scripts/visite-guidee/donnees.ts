@@ -69,7 +69,13 @@ async function main() {
   const { rows: [demo] } = await admin.query(`SELECT u.id AS "utilisateurId", m.entreprise_id AS "entrepriseId" FROM users u JOIN membres_entreprise m ON m.utilisateur_id = u.id WHERE u.email = 'demo@atlas.local' LIMIT 1`);
   const ctx = { utilisateurId: demo.utilisateurId as string, entrepriseId: demo.entrepriseId as string };
   const e = ctx.entrepriseId;
-  const chantierLefevre = async () => (await admin.query(`SELECT id FROM chantiers WHERE entreprise_id = $1 AND nom = 'Lefèvre' AND deleted_at IS NULL LIMIT 1`, [e])).rows[0].id as string;
+  // Par son client : le chantier porte le nom que l'appli compose, sa civilité
+  // comprise (« Mr. Lefèvre »), et la recherche par « Lefèvre » ne trouvait rien.
+  const chantierLefevre = async () => {
+    const { rows } = await admin.query(`SELECT c.id FROM chantiers c JOIN clients cl ON cl.id = c.client_id WHERE c.entreprise_id = $1 AND cl.nom = 'Lefèvre' AND c.deleted_at IS NULL`, [e]);
+    if (rows.length !== 1) throw new Error(`Le chantier de M. Lefèvre : ${rows.length} trouvés, un attendu.`);
+    return rows[0].id as string;
+  };
 
   // Le 2 novembre, avant tout : l'équipe, et Mme Costa, dont la haie sera plantée le 10.
   // Ses prix sont posés ici ; son devis, son accord et sa facture passent par l'appli.
