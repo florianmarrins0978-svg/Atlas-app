@@ -36,7 +36,7 @@ méthode des taux : `docs/lot-tva-methode-d.md` et
 | la phrase A dans l'Excel | **faite sur la ligne de la facture d'acompte** | `src/lib/excel-du-dossier.ts` : « Facture d'acompte, devis DEV-12. D'abord la part au taux le plus haut », seulement quand elle a payé ainsi ; les mots sont ceux de la phrase du PDF, écrits une fois (`D_ABORD_LE_PLUS_HAUT`, `src/lib/dossier-du-comptable.ts`) |
 | pas de doublon, pas de rustine, la racine | **fait** : 29 trouvailles des deux revues, 26 corrigées, 3 écartées avec leur raison | « La revue indépendante » ; les gardes du dépôt, « Les contrôles » |
 | des tests en base réelle, plusieurs situations | **fait** : six situations de la ligne de l'Excel, l'étiquette dont l'ancien prix part sans hasard, sous `atlas_app` | `scripts/test-methode-des-taux-db.ts`, `scripts/test-gestes-des-prix-db.ts` ; chaque cas neuf vu rouge sur l'état d'avant |
-| une seule batterie pour les deux | **jouée** : un rouge, venu du lot, corrigé et rejoué seul | « La batterie » |
+| une seule batterie pour les deux | **jouée** : un rouge, venu du lot, corrigé et rejoué seul ; `main` attend une seconde batterie, sur son « oui » | « La batterie » |
 
 ## Ce que la correction a supprimé
 
@@ -234,8 +234,16 @@ où vivent désormais les « 5, 10, 15 % » que la fiche enseigne.
 sans les importer. Le même défaut ailleurs : la suite lit toutes les fiches,
 toutes vertes.
 
-Ce qui a bougé depuis la batterie (la fiche, ce document, sa page) se rejoue
-par `npx tsx scripts/verifier-ce-qui-a-bouge.ts`, avant la poussée sur `main`.
+**Le rattrapage est refusé, et c'est la règle du dépôt** :
+`npx tsx scripts/verifier-ce-qui-a-bouge.ts` rend « Le rattrapage ne suffit
+pas : ce que le lot a changé atteint le niveau 3 ». Le chemin de la fiche
+(`src/lib/fiches-mode-emploi/entreprise.ts`) tombe sous la règle de la
+sécurité (`scripts/_niveau-de-risque.mjs:349`, « authentification, sessions,
+isolation ou rôles »), et une correction de niveau 3 ne se rattrape pas
+(`scripts/verifier-ce-qui-a-bouge.ts:136`). Le témoin de la batterie reste
+rouge d'un rouge neuf : `scripts/garde-fusion-main.mjs` refuserait `main`.
+Rien n'est poussé sur `main`. **Une seconde batterie entière attend son
+« oui »** (`CLAUDE.md` §5 : il n'en a donné qu'une).
 
 ## La mesure
 
@@ -246,6 +254,7 @@ par `npx tsx scripts/verifier-ce-qui-a-bouge.ts`, avant la poussée sur `main`.
 
 | Point | Qui le tranche |
 |---|---|
+| une seconde batterie entière, puis `main` : la correction de la fiche est de niveau 3 | lui, par un « oui » |
 | ses questions 1, 2 et 4 du lot des prix du fournisseur | lui |
 | le vrai lecteur d'étiquettes, sur ses photos du photinia (`npm run verifier:ia`) | lui, sur son espace : pas vérifiable ici |
 | les trois feuilles « photo, photothèque, fichier » (véhicules, apprenti, fournisseur), trois dessins et des pictos qui ne s'accordent pas : les unir | lui, sur une planche d'abord |

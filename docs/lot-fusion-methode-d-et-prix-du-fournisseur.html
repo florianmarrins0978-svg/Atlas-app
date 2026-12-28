@@ -108,7 +108,7 @@
 </tr>
 <tr>
 <td>une seule batterie pour les deux</td>
-<td><strong>jouée</strong> : un rouge, venu du lot, corrigé et rejoué seul</td>
+<td><strong>jouée</strong> : un rouge, venu du lot, corrigé et rejoué seul ; <code>main</code> attend une seconde batterie, sur son « oui »</td>
 <td>« La batterie »</td>
 </tr>
 </tbody></table></div>
@@ -551,7 +551,7 @@
 </tbody></table></div>
 <p><strong>Le rouge venait de ce lot.</strong> Le mode d'emploi de l'assistant prouve chaque geste par un morceau de son écran (<code>src/lib/fiches-mode-emploi/entreprise.ts</code>, la fiche <code>fournisseur-prix</code>) ; la seconde revue avait déplacé deux de ces morceaux : le libellé « Retirer le devis » vit dans <code>BoutonRetirer</code>, et les hausses proposées dans <code>HAUSSES_PROPOSEES</code>. La suite l'a dit : « Le code a bougé sous le mode d'emploi ». Corrigé dans la fiche : ses preuves citent <code>quoi={…le devis…}</code> et <code>raccourcis={HAUSSES_PROPOSEES}</code>, et, par <code>ailleurs</code>, <code>HAUSSES_PROPOSEES = ["5", "10", "15"]</code> dans <code>src/lib/feuilles-du-taux.ts</code>, là où vivent désormais les « 5, 10, 15 % » que la fiche enseigne. <code>npx tsx scripts/test-mode-emploi.ts</code> : 39 sur 39, trois fois.</p>
 <p><strong>Pourquoi les listes du lot ne l'avaient pas prise</strong> : elles suivent les <code>import</code> des modules touchés, et cette suite lit les écrans comme du texte, sans les importer. Le même défaut ailleurs : la suite lit toutes les fiches, toutes vertes.</p>
-<p>Ce qui a bougé depuis la batterie (la fiche, ce document, sa page) se rejoue par <code>npx tsx scripts/verifier-ce-qui-a-bouge.ts</code>, avant la poussée sur <code>main</code>.</p>
+<p><strong>Le rattrapage est refusé, et c'est la règle du dépôt</strong> : <code>npx tsx scripts/verifier-ce-qui-a-bouge.ts</code> rend « Le rattrapage ne suffit pas : ce que le lot a changé atteint le niveau 3 ». Le chemin de la fiche (<code>src/lib/fiches-mode-emploi/entreprise.ts</code>) tombe sous la règle de la sécurité (<code>scripts/_niveau-de-risque.mjs:349</code>, « authentification, sessions, isolation ou rôles »), et une correction de niveau 3 ne se rattrape pas (<code>scripts/verifier-ce-qui-a-bouge.ts:136</code>). Le témoin de la batterie reste rouge d'un rouge neuf : <code>scripts/garde-fusion-main.mjs</code> refuserait <code>main</code>. Rien n'est poussé sur <code>main</code>. <strong>Une seconde batterie entière attend son « oui »</strong> (<code>CLAUDE.md</code> §5 : il n'en a donné qu'une).</p>
 <h2 id="la-mesure">La mesure</h2>
 <ul>
 <li>trouvé par la revue : 29 (9 par la première, 20 par la seconde, ses trois remarques comptées pour une) : 26 corrigées, dont 3 en partie avec la part écartée dite, et 3 écartées avec leur raison</li>
@@ -562,6 +562,10 @@
 <th>Point</th>
 <th>Qui le tranche</th>
 </tr></thead><tbody>
+<tr>
+<td>une seconde batterie entière, puis <code>main</code> : la correction de la fiche est de niveau 3</td>
+<td>lui, par un « oui »</td>
+</tr>
 <tr>
 <td>ses questions 1, 2 et 4 du lot des prix du fournisseur</td>
 <td>lui</td>
