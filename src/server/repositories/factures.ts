@@ -79,7 +79,7 @@ import {
 import { uniteAdmise } from "../../lib/unite-de-ligne";
 import { arretDeLaFacture, compterLaFranchise, type ArretDuPlafond } from "../../lib/franchise-plafond";
 import { chiffresDeLAnnee } from "./franchise-plafond";
-import { dateDesTravauxProposee } from "../../lib/creneaux-chantier";
+import { dateDesTravauxProposee, laFactureOuverteLeTermine } from "../../lib/creneaux-chantier";
 import { manquesDeLaFacture, type Manque } from "../../lib/mentions-manquantes";
 import { estUneEntreprise, estUnClientPublic } from "../../lib/civilite";
 import { caseParDefaut, laCaseExiste } from "../../lib/services-a-la-personne";
@@ -509,7 +509,9 @@ export class FinChantierImpossibleError extends Error {
 }
 
 /**
- * Déclare le chantier terminé et bâtit sa facture, en brouillon.
+ * Bâtit la facture du chantier, en brouillon, et le déclare terminé s'il a
+ * fini ses jours, ou si le patron le dit réalisé (`realise`, « Le chantier est
+ * réalisé ? » ; `laFactureOuverteLeTermine`, sa 2 du 28 décembre 2026).
  *
  * Rien ne part ici : c'est précisément l'objet de l'arrêt 3 (docs/AGENT.md
  * §2.3). Le patron voit la facture avant qu'elle n'existe pour son client.
@@ -519,7 +521,12 @@ export class FinChantierImpossibleError extends Error {
  * qui soit sur un téléphone, et deux factures pour un chantier doubleraient la
  * TVA collectée.
  */
-export async function terminerChantier(ctx: Ctx, chantierId: string, maintenant: Date = new Date()) {
+export async function terminerChantier(
+  ctx: Ctx,
+  chantierId: string,
+  maintenant: Date = new Date(),
+  { realise = false }: { realise?: boolean } = {}
+) {
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
     const [existante] = await tx
       .select()
@@ -528,6 +535,13 @@ export async function terminerChantier(ctx: Ctx, chantierId: string, maintenant:
       .limit(1);
     if (existante) {
       if (existante.statut === "emise") throw new FinChantierImpossibleError("deja_facture");
+      // Sa facture déjà ouverte : le dire réalisé le termine quand même.
+      if (realise) {
+        await tx
+          .update(chantiers)
+          .set({ termineAt: sql`COALESCE(termine_at, now())`, updatedBy: ctx.utilisateurId, updatedAt: maintenant })
+          .where(eq(chantiers.id, chantierId));
+      }
       return existante;
     }
 
@@ -550,7 +564,7 @@ export async function terminerChantier(ctx: Ctx, chantierId: string, maintenant:
     // accepté. Sans elle, « Fin de chantier » refusait le passage au motif
     // « pas de devis, rien à facturer ».
     if (!devisSource && chantier.contratEntretienId) {
-      return poserLaFactureDuPassage(tx, ctx, chantier, maintenant);
+      return poserLaFactureDuPassage(tx, ctx, chantier, maintenant, realise);
     }
     if (!devisSource) {
       // **Les deux refus n'appellent pas le même geste**, et le patron doit
@@ -575,6 +589,7 @@ export async function terminerChantier(ctx: Ctx, chantierId: string, maintenant:
       instantane: instantaneDuDevis(devisSource),
       lignes: lignesDuDevis(lignes),
       maintenant,
+      realise,
       delaiDuDevis: devisSource,
     });
   });
@@ -592,7 +607,8 @@ async function poserLaFactureDuPassage(
   tx: DbOrTx,
   ctx: Ctx,
   chantier: typeof chantiers.$inferSelect,
-  maintenant: Date
+  maintenant: Date,
+  realise: boolean
 ) {
   const [contrat] = await tx
     .select({ prestations: contratsEntretien.prestations, tauxTva: contratsEntretien.tauxTva })
@@ -646,6 +662,7 @@ async function poserLaFactureDuPassage(
           ]
         : [],
     maintenant,
+    realise,
   });
 }
 
@@ -657,7 +674,7 @@ async function poserLaFactureDuPassage(
  * du client. Ce sont les deux seules portes, et ce qu'elles ont en commun est
  * exactement ce qui ne doit pas diverger : le numéro consommé, l'identité de
  * l'émetteur figée à cet instant, l'échéance déduite de son délai réglé, et le
- * chantier passé en terminé.
+ * chantier passé en terminé s'il a fini ses jours.
  *
  * **Deux listes de champs auraient divergé au premier ajout**, et le champ
  * oublié aurait été un IBAN ou un SIRET absent des seules factures directes —
@@ -678,6 +695,7 @@ async function poserLaFactureBrouillon(
     instantane: origine,
     lignes = [],
     maintenant,
+    realise,
     delaiDuDevis,
   }: {
     chantierId: string;
@@ -686,6 +704,8 @@ async function poserLaFactureBrouillon(
     /** Ses lignes : du devis, du contrat, ou aucune (une facture directe naît vide). */
     lignes?: LigneDeLaFactureNeuve[];
     maintenant: Date;
+    /** Le patron le dit réalisé (« Le chantier est réalisé ? ») : la facture le termine, quel que soit le jour. */
+    realise: boolean;
     /**
      * Le délai de paiement du devis d'origine, celui que le client a accepté.
      * Absent quand la facture naît sans devis : le délai des Réglages le
@@ -747,11 +767,9 @@ async function poserLaFactureBrouillon(
     .select({ jour: creneauxChantier.jour, demi: creneauxChantier.demi })
     .from(creneauxChantier)
     .where(eq(creneauxChantier.chantierId, chantierId));
-  const dateTravaux = dateDesTravauxProposee(
-    pose ?? { jour: null, moment: null, dureeDemiJournees: null },
-    poses.map((l) => ({ jour: l.jour, moment: l.demi }) as Creneau),
-    jourIso(maintenant)
-  );
+  const ouPose = pose ?? { jour: null, moment: null, dureeDemiJournees: null };
+  const sesDemis = poses.map((l) => ({ jour: l.jour, moment: l.demi }) as Creneau);
+  const dateTravaux = dateDesTravauxProposee(ouPose, sesDemis, jourIso(maintenant));
 
   const clientPublic = estUnClientPublic(instantane.clientNom, instantane.clientCivilite);
   const echeance = echeanceDuDelai(
@@ -800,10 +818,16 @@ async function poserLaFactureBrouillon(
   // facture directe, chaque facture d'un chantier naît ici.
   await porterLesAcomptesNotes(tx, facture, chantierId);
 
+  // **Ouverte avant son dernier jour, elle ne le termine pas** (sa 2 du
+  // 28 décembre 2026) : le chantier reste au planning jusqu'au bout, et l'envoi
+  // de la facture, ou « Le chantier est réalisé ? », le termine s'il a fini
+  // plus tôt.
   await tx
     .update(chantiers)
     .set({
-      termineAt: sql`COALESCE(termine_at, now())`,
+      ...(laFactureOuverteLeTermine(ouPose, sesDemis, jourIso(maintenant), realise)
+        ? { termineAt: sql`COALESCE(termine_at, now())` }
+        : {}),
       updatedBy: ctx.utilisateurId,
       updatedAt: maintenant,
     })
@@ -965,6 +989,9 @@ export async function creerFactureSansDevis(
         totalTtc: "0.00",
       },
       maintenant,
+      // Il ouvre une facture : il ne dit rien du chantier. Sans jour posé, elle le
+      // termine (`laFactureOuverteLeTermine`).
+      realise: false,
     });
   });
 }
@@ -2834,9 +2861,16 @@ async function emettreDansLaBase(
       .where(eq(factures.id, factureId))
       .returning();
 
+    // **L'envoi termine le chantier** (sa 2 du 28 décembre 2026) : sa facture
+    // ouverte avant son dernier jour l'avait laissé en cours, et c'est ici qu'il
+    // dit l'avoir fini plus tôt. Sans quoi un chantier facturé resterait
+    // « pas terminé » pour la fiche du client et pour ses rappels.
     await tx
       .update(chantiers)
-      .set({ factureEnvoyeeAt: sql`COALESCE(facture_envoyee_at, now())` })
+      .set({
+        factureEnvoyeeAt: sql`COALESCE(facture_envoyee_at, now())`,
+        termineAt: sql`COALESCE(termine_at, now())`,
+      })
       .where(eq(chantiers.id, facture.chantierId));
 
     // **Le dépôt en dernier, dans la même transaction** : s'il échoue, tout ce

@@ -280,7 +280,9 @@ export const FICHES_FACTURE: FicheModeEmploi[] = [
   {
     id: "facture-d-acompte-sur-la-facture",
     ecran: "Facture",
-    ou: OU_FACTURE,
+    // Un chantier en cours n'est pas encore dans Terminés (sa 2 du 28 décembre
+    // 2026) : sa facture s'ouvre par « Créer une facture » et son nom.
+    ou: "« Terminés », la ligne du chantier, écran Facture ; chantier en cours : « Créer une facture », en or à droite, et son nom",
     intitule: "Faire la facture d'acompte d'un acompte reçu, pour tout client, avec ou sans devis",
     // « facture » n'y est pas : compté ici, il perdrait de sa rareté et
     // déplacerait les réponses des autres fiches (`rarete`). Le titre le porte.
@@ -520,7 +522,9 @@ export const FICHES_FACTURE: FicheModeEmploi[] = [
     ou: "« Terminés », dans la barre du bas",
     intitule: "Savoir quand un chantier arrive dans Terminés",
     motsCles: ["apparait", "pas", "manque", "absent", "quand", "arrive", "termine", "date", "intervention"],
-    geste: "Un chantier apparaît dans « Terminés » une fois sa date d'intervention passée.",
+    geste:
+      "Un chantier apparaît dans « Terminés » le lendemain de son dernier jour. " +
+      "Il y entre plus tôt si vous le dites réalisé, si vous ouvrez sa facture son dernier jour, ou quand sa facture part.",
     source: LT,
     preuves: ["Vos chantiers apparaîtront ici une fois leur date d&apos;intervention passée."],
     lieu: true,

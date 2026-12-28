@@ -760,7 +760,8 @@ export default function FormulaireNouveauChantier({
           setEnCoursVers(null);
           return;
         }
-        const r = await terminerChantierAction(aFacturer.chantierId);
+        // Il ouvre sa facture, il ne dit rien du chantier : ses jours le terminent.
+        const r = await terminerChantierAction(aFacturer.chantierId, false);
         if (!r.succes) {
           setErreur(r.erreur);
           setEnCoursVers(null);

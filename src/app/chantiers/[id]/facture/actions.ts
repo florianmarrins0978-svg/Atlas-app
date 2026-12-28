@@ -83,11 +83,18 @@ export type ResultatFinChantier =
   | { succes: true; factureId: string }
   | { succes: false; erreur: string };
 
-export async function terminerChantierAction(chantierId: string): Promise<ResultatFinChantier> {
+/**
+ * `realise` : vient-il de répondre « Le chantier est réalisé ? » ? Alors la
+ * facture le termine, quel que soit le jour ; ouverte par « Créer une facture »
+ * et son nom, elle ne le termine qu'une fois ses jours passés (sa 2 du
+ * 28 décembre 2026, `laFactureOuverteLeTermine`). Chaque porte le dit : le
+ * compilateur ne laisse pas l'une hériter du choix de l'autre.
+ */
+export async function terminerChantierAction(chantierId: string, realise: boolean): Promise<ResultatFinChantier> {
   const ctx = await getCurrentCtx();
   await exigerFacturation(ctx, "terminer le chantier et préparer la facture");
   try {
-    const facture = await terminerChantier(ctx, chantierId);
+    const facture = await terminerChantier(ctx, chantierId, new Date(), { realise });
     declarerLEcriture();
     return { succes: true, factureId: facture.id };
   } catch (err) {

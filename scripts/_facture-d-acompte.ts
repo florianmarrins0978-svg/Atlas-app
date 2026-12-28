@@ -11,10 +11,17 @@ import { jourIso } from "../src/lib/jour";
 
 export const AUJOURDHUI = jourIso(new Date());
 
-/** Un devis de 1 200 € TTC (1 000 HT à 20 %) parti, 30 % à la signature. */
-export async function devisParti(ctx: Ctx, qui: { nom: string; civilite: "entreprise" | "mr"; adresse?: string }) {
+/**
+ * Un devis de 1 200 € TTC (1 000 HT à 20 %) parti, 30 % à la signature.
+ * `dureeDemiJournees` : le chantier de plusieurs jours (sa 2 du 28 décembre 2026).
+ */
+export async function devisParti(
+  ctx: Ctx,
+  qui: { nom: string; civilite: "entreprise" | "mr"; adresse?: string },
+  { dureeDemiJournees }: { dureeDemiJournees?: number } = {}
+) {
   const client = await clientsRepo.creerClient(ctx, { ...qui, telephone: "0698765432" });
-  const chantier = await chantiersRepo.creerChantier(ctx, { nom: "Toiture", adresseChantier: "8 rue des Lilas, 84000 Avignon", clientId: client.id });
+  const chantier = await chantiersRepo.creerChantier(ctx, { nom: "Toiture", adresseChantier: "8 rue des Lilas, 84000 Avignon", clientId: client.id, dureeDemiJournees });
   await prixRepo.ajouterLignePrix(ctx, chantier.id, "Reprise de la toiture", "1000.00", { quantite: "1", prixUnitaire: "1000.00", unite: "forfait", tauxTva: "20.00" });
   const d = await devisRepo.getOuCreerDevisBrouillon(ctx, chantier.id);
   await devisRepo.poserAcompteSuivant(ctx, d.id);

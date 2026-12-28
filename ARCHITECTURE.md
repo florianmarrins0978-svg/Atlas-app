@@ -8691,7 +8691,7 @@ nouveau geste (migration 0043) :
 | Rappel | Ce qu'il lit | Défaut |
 |---|---|---|
 | **Devis sans réponse** | `envois_devis.envoye_at`, `reponse IS NULL`, lien encore valable | 7 jours |
-| **Chantier fini, pas facturé** | `chantiers.termine_at`, `facture_envoyee_at IS NULL` | 3 jours |
+| **Chantier fini, pas facturé** | `chantiers.termine_at`, `facture_envoyee_at IS NULL` (depuis le 28 décembre 2026, aussi sa facture ouverte avant son dernier jour, comptée depuis la fin de celui-ci : §780) | 3 jours |
 
 **Ils apparaissent sur l'ACCUEIL, à côté des réponses de clients.** Un réglage
 qui ne produirait rien à l'écran est exactement ce que le patron a interdit sur
@@ -32580,7 +32580,7 @@ Deux portes menaient là :
 
 | | |
 |---|---|
-| « Créer une facture » (10 septembre 2026) | `creerFactureSansDevis` pose `termine_at` et ne touche jamais `date_planifiee` |
+| « Créer une facture » (10 septembre 2026) | `creerFactureSansDevis` pose `termine_at` (depuis le 28 décembre 2026, plus avant le dernier jour posé : §780) et ne touche jamais `date_planifiee` |
 | « retirer du planning » | `deplanifierChantier` remettait la date à NULL **sans regarder si une facture existait déjà** — le chantier restait terminé, et perdait sa date pour toujours |
 
 ### La règle retenue
@@ -32622,7 +32622,8 @@ des chantiers : un lot de niveau 3 n'attend pas un lot de niveau 2
 `deplanifierChantier` remet `date_planifiee` à NULL, efface les créneaux et
 replie les équipes. C'est juste pour un chantier qu'on repose ailleurs. Mais il
 ne regardait **pas** si une facture existait déjà : un chantier terminé —
-`termine_at` ne s'écrit qu'en posant la facture brouillon (§400) — restait dans
+`termine_at` s'écrivait alors en posant la facture brouillon (§400 ; depuis le
+28 décembre 2026, à partir de son dernier jour, ou à son envoi : §780) — restait dans
 « Terminés » et **perdait la date du jour où il a été fait**, sans un mot.
 
 Rien ne l'empêchait par ses boutons à lui : le planning, le geste dicté à
@@ -45220,7 +45221,8 @@ Contrôles du premier temps : `test-verrou-des-entreprises-db.ts` (sous `atlas_a
 | **le numéro du chèque d'un acompte facturé se tape encore** (`rienDeSaPieceNeChange`) | le papier de la facture d'acompte n'imprime que le moyen et la date ; la facture des travaux liste le numéro sous « Montants versés » |
 | **« Créer une facture » retombe sur la facture qui attend en brouillon**, hors passage de contrat, et range ce qu'il a tapé dans la fiche du client reconnu (`completerLaFicheDuClientAction`, la règle de `completerLaFiche`) | sans devis, il ouvrait un second chantier et une seconde facture vide ; le brouillon d'un passage se facture par son contrat ; le chemin qui retombe sautait l'enregistrement de la fiche |
 | **un chantier se range par son dernier jour posé** (`dernierJourDuChantier`, seul calcul, que lit aussi `dateDesTravauxProposee`) | sa question : un chantier de quatre jours passait dans Terminés le lendemain de son premier |
+| **sa 2 : la facture ouverte avant le dernier jour ne termine plus le chantier** (`laFactureOuverteLeTermine`, dans `poserLaFactureBrouillon`) ; le dernier jour même, ou après, ou sans pose, elle le termine comme avant ; **l'envoi le termine** (`emettreFacture` pose `termine_at` avec `facture_envoyee_at`) ; **« Le chantier est réalisé ? » puis « Créer la facture » le termine quel que soit le jour** (`realise`, que chaque porte de `terminerChantierAction` doit dire) | sa question du 27 : au jour 1, ouvrir la facture pour la facture d'acompte envoyait le chantier dans Terminés et le retirait du planning ; sa réponse devant `appli/soignee/facture-avant-le-dernier-jour.html` : *« Je confirme la 2 »*, dont « l'envoi de la facture ou « Fin de chantier » le termine ». « Fin de chantier », c'est la question de la page de sa facture (sa règle du 3 août : il peut clôturer plus tôt que prévu) ; « Créer une facture » par son nom et l'assistant ouvrent la facture sans la poser. Les deux portes partageaient la même action : sans `realise`, la naissance ne savait pas laquelle parlait |
+| **la date des travaux propose le dernier jour même à venir** (`dateDesTravauxProposee`), et **ne part pas dans l'avenir** : à l'envoi, une date à venir prend le jour de l'envoi (`datesDeLaFactureQuiPart`, avec l'émission et l'échéance) | ouvrir la facture ne dit plus que le chantier est fini ; une facture partie ne dit pas des travaux réalisés demain |
+| **« Chantier fini, pas facturé » et la dernière prestation de la fiche du client comptent depuis la fin du dernier jour** d'un chantier dont la facture attend sans `termine_at` (`finiDepuis`, à côté de `laFactureOuverteLeTermine` ; `A_SA_FACTURE` et `creneauxParChantier`, `occupation-chantiers.ts`) | sans elle, une facture ouverte tôt puis oubliée ne serait jamais rappelée, et son chantier ne serait la dernière prestation qu'à l'envoi ; avant la 2, le rappel sonnait trois jours après sa naissance, chantier en cours. `A_SA_FACTURE` nomme sa table en toutes lettres : `${chantiers.id}` se rend `"id"` dans une requête sur la seule table des chantiers, et la sous-requête aurait lu l'identifiant de la facture |
 
-Ouvert, et à lui : la facture née avant le dernier jour déclare le chantier terminé (`poserLaFactureBrouillon`, `termineAt`), comme « Fin de chantier » ; un chantier daté d'aujourd'hui quitte alors le planning (§33). Le lot ne change pas cette règle (`docs/lot-facture-d-acompte-pour-tous.md`).
-
-Contrôles : `test-facture-d-acompte-db.ts`, `test-facture-sans-devis-db.ts`, `test-migration-0274-base-habitee.ts` (la migration sur une base qui a des pièces, sous `FORCE RLS`), `test-onglet-chantier.ts`, `test-facture-d-acompte-e2e.ts` (par la porte : la pastille, 700 tapés, Virement, sa pièce), `test-facture-sans-devis-e2e.ts`.
+Contrôles : `test-facture-d-acompte-db.ts`, `test-facture-sans-devis-db.ts`, `test-migration-0274-base-habitee.ts` (la migration sur une base qui a des pièces, sous `FORCE RLS`), `test-onglet-chantier.ts`, `test-facture-d-acompte-e2e.ts` (par la porte : la pastille, 700 tapés, Virement, sa pièce), `test-facture-sans-devis-e2e.ts`, `test-facture-avant-le-dernier-jour-db.ts` (la 2 : la naissance au jour 1, le dernier jour, après, sans pose ; l'envoi plus tôt et sa date ; le rappel), `test-echeance-facture.ts`, `test-documents-en-regle.ts`.

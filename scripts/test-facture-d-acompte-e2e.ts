@@ -16,6 +16,11 @@
  * sur la facture d'une cliente particulière née sans devis, « Facture
  * d'acompte », le montant tapé, le moyen touché ; l'acompte et sa pièce d'un
  * seul geste.
+ *
+ * Puis sa 2 du 28 décembre 2026 (`appli/soignee/facture-avant-le-dernier-jour.html`,
+ * *« Je confirme la 2 »*) : au jour 1 d'un chantier de quatre jours, « Créer
+ * une facture », son nom, sa facture et sa facture d'acompte ; le chantier
+ * reste au planning, Terminés ne l'a pas, sa facture propose son dernier jour.
  */
 import assert from "node:assert/strict";
 import { mkdirSync } from "node:fs";
@@ -29,7 +34,7 @@ import * as devisRepo from "../src/server/repositories/devis";
 import * as prixRepo from "../src/server/repositories/lignes-prix";
 import { noterAcompteDuChantier } from "../src/server/repositories/paiements-facture";
 import { ajouterLigneDeFacture, creerFactureSansDevis, majLigneDeFacture, terminerChantier } from "../src/server/repositories/factures";
-import { jourIso } from "../src/lib/jour";
+import { jourIso, jourLisible } from "../src/lib/jour";
 import { ADRESSE } from "./_adresse";
 
 const BASE = ADRESSE;
@@ -246,6 +251,61 @@ async function main() {
       await page.locator('[data-atlas="facture-d-acompte-faite"]').waitFor({ timeout: 15_000 });
       assert.ok(((await page.locator("main").textContent()) ?? "").includes(nom), "l'écran de la pièce ne nomme pas les travaux");
       await page.screenshot({ path: `${CAPTURES}/facture-d-acompte-ecran-sans-devis.png` });
+    });
+
+    await cas("sa 2 : au jour 1 de quatre, « Créer une facture » et son nom ; sa facture d'acompte faite, le planning le garde et Terminés ne l'a pas", async () => {
+      const nom = `Terrasse au jour 1 ${Date.now()}`;
+      const nomCliente = `Garnier ${Date.now()}`;
+      const cliente = await clientsRepo.creerClient(pro.ctx, { nom: nomCliente, civilite: "mme", adresse: "4 rue des Tilleuls, 44000 Nantes", telephone: "06 79 98 45 16" });
+      const chantier = await chantiersRepo.creerChantier(pro.ctx, { nom, clientId: cliente.id, adresseChantier: "4 rue des Tilleuls, 44000 Nantes", dureeDemiJournees: 8 });
+      await prixRepo.ajouterLignePrix(pro.ctx, chantier.id, "Pose de la terrasse", "2000.00", { quantite: "1", prixUnitaire: "2000.00", tauxTva: "10.00" });
+      await devisRepo.envoyerDevis(pro.ctx, (await devisRepo.getOuCreerDevisBrouillon(pro.ctx, chantier.id)).id);
+      const aujourdHui = jourIso(new Date());
+      await chantiersRepo.planifierChantier(pro.ctx, chantier.id, aujourdHui, { demi: "matin" });
+      const { rows: poses } = await pool.query<{ dernier: string; n: number }>(
+        "SELECT max(jour)::text AS dernier, count(*)::int AS n FROM creneaux_chantier WHERE chantier_id = $1",
+        [chantier.id]
+      );
+      assert.equal(poses[0]?.n, 8, "le chantier n'est pas posé sur huit demi-journées : le montage ne mesure rien");
+      const dernier = poses[0]!.dernier;
+      assert.ok(dernier > aujourdHui, "son dernier jour n'est pas après aujourd'hui");
+
+      // Son chemin : Terminés, « Créer une facture », son nom, « Faire la facture ».
+      await page.goto(`${BASE}/termines`, { waitUntil: "networkidle" });
+      await page.click('[data-atlas="creer-une-facture"]');
+      await page.waitForURL(/\/chantiers\/nouveau/, { timeout: 15_000 });
+      await page.waitForLoadState("networkidle");
+      await page.fill('input[placeholder="Bernard"]', nomCliente);
+      await page.waitForSelector('[data-atlas="client-reconnu"]', { timeout: 15_000 });
+      await page.click('[data-atlas="action-facture-directe"]');
+      await page.waitForURL(new RegExp(`/chantiers/${chantier.id}/facture$`), { timeout: 20_000 });
+      await page.locator('[data-atlas="envoyer-la-facture"]').waitFor({ timeout: 20_000 });
+      const texte = (await page.locator("main").textContent()) ?? "";
+      assert.ok(texte.includes(`Travaux réalisés le ${jourLisible(dernier)}`), `sa facture ne propose pas son dernier jour (${jourLisible(dernier)})`);
+      await page.screenshot({ path: `${CAPTURES}/la-2-sa-facture-au-jour-1.png` });
+
+      const pastille = page.locator('[data-atlas="faire-une-facture-d-acompte"]');
+      await pastille.scrollIntoViewIfNeeded();
+      await pastille.tap();
+      const montant = page.locator('[data-atlas="montant-de-la-facture-d-acompte"]');
+      await montant.waitFor({ timeout: 10_000 });
+      await montant.fill("700");
+      await page.locator('[data-atlas="tuile-moyen"][data-moyen="virement"]').tap();
+      await page.locator('[data-atlas="facture-d-acompte-du-reglement"]').waitFor({ timeout: 20_000 });
+
+      const { rows } = await pool.query<{ termine: string | null }>("SELECT termine_at::text AS termine FROM chantiers WHERE id = $1", [chantier.id]);
+      assert.equal(rows[0]?.termine, null, "sa facture ouverte au jour 1 l'a déclaré terminé");
+
+      await page.goto(`${BASE}/planning`, { waitUntil: "networkidle" });
+      const auPlanning = page.getByRole("button", { name: `Ouvrir le chantier ${nom}` }).first();
+      await auPlanning.waitFor({ timeout: 15_000 });
+      await auPlanning.scrollIntoViewIfNeeded();
+      await page.screenshot({ path: `${CAPTURES}/la-2-le-planning-le-garde.png` });
+
+      await page.goto(`${BASE}/termines`, { waitUntil: "networkidle" });
+      await page.locator('[data-atlas="creer-une-facture"]').waitFor({ timeout: 15_000 });
+      assert.equal(await page.locator(`[id="chantier-${chantier.id}"]`).count(), 0, "il est déjà dans Terminés");
+      await page.screenshot({ path: `${CAPTURES}/la-2-terminés-ne-l-a-pas.png` });
     });
   } finally {
     await navigateur.close();

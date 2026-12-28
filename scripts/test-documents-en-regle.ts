@@ -250,9 +250,12 @@ cas("les créneaux morcelés l'emportent sur le bloc", () => {
   assert.equal(dateDesTravauxProposee(chantier, poses, "2026-10-03"), "2026-09-29");
 });
 
-cas("jamais posé, ou posé plus tard qu'aujourd'hui : le jour où il facture", () => {
+cas("jamais posé : le jour où il facture", () => {
   assert.equal(dateDesTravauxProposee({ jour: null, moment: null, dureeDemiJournees: null }, [], "2026-10-03"), "2026-10-03");
-  assert.equal(dateDesTravauxProposee({ jour: "2026-10-20", moment: "matin", dureeDemiJournees: 2 }, [], "2026-10-03"), "2026-10-03");
+});
+
+cas("posé plus tard qu'aujourd'hui : son dernier jour, que l'envoi ramène s'il finit plus tôt (sa 2 du 28 décembre 2026)", () => {
+  assert.equal(dateDesTravauxProposee({ jour: "2026-12-28", moment: "matin", dureeDemiJournees: 8 }, [], "2026-12-28"), "2026-12-31");
 });
 
 console.log("— Mr, Mme ou Entreprise (4 octobre 2026) —");
