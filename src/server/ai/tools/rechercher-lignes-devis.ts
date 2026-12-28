@@ -26,7 +26,10 @@ export const rechercherLignesDevis: Outil = {
   // pour une même idée dans le registre, c'est une invitation à se tromper.
   schema: z.object({
     motCle: z.string().nullish().describe("Un mot du libellé cherché : « élagage », « haie », « broyage »."),
-    client: z.string().nullish().describe("Tout ou partie du nom du client sur le devis d'origine."),
+    client: z
+      .string()
+      .nullish()
+      .describe("Le client du devis d'origine, tel que le patron le désigne : « Bernard », « Costa Vertou »…"),
     nom: z.string().nullish(),
   }),
   async executer({ ctx }, parametres) {
