@@ -39,8 +39,8 @@ const lisible = (t: string) => t.replace(/[  ]/g, " ");
 console.log("Les feuilles de la TVA et de la remise");
 
 cas("un taux tapé à la française se lit, à deux décimales", () => {
-  assert.deepEqual(lireUneTva("8,5", ["20.00"], "ce devis"), { taux: "8.50" });
-  assert.deepEqual(lireUneTva("0", ["20.00"], "cette facture"), { taux: "0.00" });
+  assert.deepEqual(lireUneTva("8,5", ["20.00"], "ce devis"), { valeur: "8.50" });
+  assert.deepEqual(lireUneTva("0", ["20.00"], "cette facture"), { valeur: "0.00" });
 });
 
 cas("ce qui n'est pas un taux se refuse avec ses mots", () => {
@@ -58,8 +58,8 @@ cas("une TVA déjà ouverte se refuse, et la phrase nomme la pièce", () => {
 cas("zéro n'est pas une remise ; un pourcentage tapé se lit", () => {
   assert.ok("refus" in lireUneRemise("0"));
   assert.ok("refus" in lireUneRemise(""));
-  assert.deepEqual(lireUneRemise("12"), { taux: "12" });
-  assert.deepEqual(lireUneRemise("7,5"), { taux: "7.5" });
+  assert.deepEqual(lireUneRemise("12"), { valeur: "12" });
+  assert.deepEqual(lireUneRemise("7,5"), { valeur: "7.5" });
 });
 
 cas("la remise montre ce qu'elle retire, avec les totaux de la pièce", () => {
@@ -96,9 +96,9 @@ cas("ce qui ne reçoit pas la remise ne se compte pas dans ce qu'elle retire", (
 console.log("\nLes feuilles des prix d'un fournisseur");
 
 cas("la hausse se lit comme celle du devis : une décimale, de 0,1 à 100 ; zéro ou vide ne font rien", () => {
-  assert.deepEqual(lireUneHausse("5"), { taux: "5" });
-  assert.deepEqual(lireUneHausse("7,5"), { taux: "7.5" });
-  assert.deepEqual(lireUneHausse(" 10 "), { taux: "10" });
+  assert.deepEqual(lireUneHausse("5"), { valeur: "5" });
+  assert.deepEqual(lireUneHausse("7,5"), { valeur: "7.5" });
+  assert.deepEqual(lireUneHausse(" 10 "), { valeur: "10" });
   // La règle du devis (`lireTauxDeHausse`) et sa phrase : la case porte déjà son « % ».
   const refus = { refus: "Entre 0,1 et 100 %." };
   for (const t of ["", "0", "0,0", "101", "-5", "5,55", "abc", "10 %"]) assert.deepEqual(lireUneHausse(t), refus, `« ${t} »`);
@@ -132,8 +132,8 @@ cas("le prix montré pendant « Annuler » est celui que le serveur écrira : au
 });
 
 cas("le prix d'une ligne ou d'une étiquette se lit par la règle de l'ajout, et refuse de même", () => {
-  assert.deepEqual(lireUnPrix("8,90 €"), { taux: "8.90" });
-  assert.deepEqual(lireUnPrix("1 234,5"), { taux: "1234.50" });
+  assert.deepEqual(lireUnPrix("8,90 €"), { valeur: "8.90" });
+  assert.deepEqual(lireUnPrix("1 234,5"), { valeur: "1234.50" });
   assert.deepEqual(lireUnPrix(""), { refus: "Tapez son prix hors taxes." });
   for (const t of ["-5", "0", "abc"]) {
     const regle = lireUnMontantTape(t, "un prix");

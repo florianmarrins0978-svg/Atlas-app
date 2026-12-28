@@ -30,9 +30,9 @@ import {
   retirerDevisRecu,
   retirerPrixAchat,
 } from "@/server/repositories/fournisseurs-partenaires";
-import { lireAdresseMail, lireMarge, lireMorceauDeMessage, lireTelephone, nomDuPrix, sourceDeLaHausse, sourceDuPrixTape, UNITES_ACHAT, type RubriqueAchat } from "@/lib/prix-achat";
+import { lireAdresseMail, lireMarge, lireMorceauDeMessage, lireTelephone, nomDuPrix, referenceDuPrix, sourceDuPrixTape, UNITES_ACHAT, type RubriqueAchat } from "@/lib/prix-achat";
 import { lireUneHausse, lireUnPrix } from "@/lib/feuilles-du-taux";
-import { sourceDeLEtiquette, type EtiquetteLue } from "@/lib/etiquette-lue";
+import { seScanneUneEtiquette, sourceDeLEtiquette, UNITE_D_UNE_ETIQUETTE, type EtiquetteLue } from "@/lib/etiquette-lue";
 import { getEntreprise } from "@/server/repositories/entreprises";
 import { normaliserPourRecherche } from "@/lib/recherche-client";
 import { montantLu } from "@/lib/import-tarifs";
@@ -203,7 +203,7 @@ export async function ajouterPrixAction(
   if (!nom) return { ok: false, raison: "Donnez son nom." };
   const lu = lireUnPrix(ligne.prix);
   if ("refus" in lu) return { ok: false, raison: lu.refus };
-  const prixHt = lu.taux;
+  const prixHt = lu.valeur;
   try {
     const s = await getSociete(garde.ctx, societeId);
     if (!s) return { ok: false, raison: "Cette société n’existe plus." };
@@ -242,7 +242,7 @@ export async function changerPrixAction(id: string, prix: string): Promise<{ ok:
   if ("refus" in lu) return { ok: false, raison: lu.refus };
   if (!estUnIdentifiant(id)) return { ok: false, raison: "Ce prix n’existe plus." };
   try {
-    const r = await changerPrixAchat(garde.ctx, id, lu.taux, sourceDuPrixTape(jourIso(new Date())));
+    const r = await changerPrixAchat(garde.ctx, id, lu.valeur, sourceDuPrixTape(jourIso(new Date())));
     if (!r) return { ok: false, raison: "Ce prix n’existe plus." };
     if (r.change) declarerLEcriture();
     return { ok: true, change: r.change };
@@ -266,11 +266,12 @@ export async function augmenterLesPrixAction(
   if (!garde.ok) return garde;
   const lu = lireUneHausse(taux);
   if ("refus" in lu) return { ok: false, raison: lu.refus };
+  if (!estUnIdentifiant(societeId)) return { ok: false, raison: "Cette société n’existe plus." };
   if (!Array.isArray(ids) || ids.length > LIGNES_DU_DEVIS_MAX || !ids.every((id) => estUnIdentifiant(id))) {
     return { ok: false, raison: "Ces prix ne se lisent pas. Rechargez l’écran." };
   }
   try {
-    const n = await augmenterLesPrix(garde.ctx, societeId, ids, Number(lu.taux), sourceDeLaHausse(lu.taux, jourIso(new Date())));
+    const n = await augmenterLesPrix(garde.ctx, societeId, ids, lu.valeur, jourIso(new Date()));
     if (n === undefined) return { ok: false, raison: "Cette société n’existe plus." };
     if (n > 0) declarerLEcriture();
     return { ok: true, augmentes: n };
@@ -300,7 +301,7 @@ export async function lireUneEtiquetteAction(formData: FormData): Promise<{ ok: 
     const [photo] = await morceauxALire({ octets: Buffer.from(prete.photo.octets), mimeType: prete.photo.mimeType, redressee: false });
     const lu = await lireEtiquette(photo);
     if (!lu.ok) logger.warn("Lecture d'une étiquette refusée", { raison: lu.raison });
-    return lu.ok ? lu : { ok: false, raison: lu.raison };
+    return lu;
   } catch (err) {
     journaliser("Lecture d'une étiquette impossible", err);
     return { ok: false, raison: "L’étiquette n’a pas pu être lue. Réessayez." };
@@ -315,7 +316,7 @@ export async function lireUneEtiquetteAction(formData: FormData): Promise<{ ok: 
  */
 export async function ajouterLEtiquetteAction(
   societeId: string,
-  etiquette: { nom: string; reference: string | null },
+  etiquette: { nom: string | null; reference: string | null },
   prix: string
 ): Promise<{ ok: true } | Refus> {
   const garde = await patron("ajouter le prix d'une étiquette");
@@ -327,18 +328,14 @@ export async function ajouterLEtiquetteAction(
   try {
     const societe = await getSociete(garde.ctx, societeId);
     if (!societe) return { ok: false, raison: "Cette société n’existe plus." };
-    if (societe.rubrique !== "fournisseur") return { ok: false, raison: "Une étiquette se scanne chez un fournisseur." };
-    const reference = typeof etiquette.reference === "string" && etiquette.reference.trim() ? etiquette.reference.trim().slice(0, 60) : null;
-    const r = await prendreLesLignes(
+    if (!seScanneUneEtiquette(societe.rubrique)) return { ok: false, raison: "Une étiquette se scanne chez un fournisseur." };
+    const reference = referenceDuPrix(etiquette.reference);
+    await prendreLesLignes(
       garde.ctx,
       { source: sourceDeLEtiquette(reference, jourIso(new Date())), devisRecuId: null },
       societe,
-      [{ designation: nom, reference, unite: "pièce", prixHt: lu.taux }]
+      [{ designation: nom, reference, unite: UNITE_D_UNE_ETIQUETTE, prixHt: lu.valeur }]
     );
-    // Le nom et le prix sont lus plus haut : rien d'ajouté veut dire que le
-    // prix qu'elle remplaçait a été retiré entre-temps, ailleurs. Rejouée, elle
-    // ne le trouve plus et s'ajoute.
-    if (r.ajoutes === 0) return { ok: false, raison: "Le prix n’a pas pu être enregistré. Réessayez." };
     declarerLEcriture();
     return { ok: true };
   } catch (err) {
@@ -621,18 +618,16 @@ async function prendreLesLignes(
     }
     const ligne = {
       nom,
-      reference: typeof l.reference === "string" && l.reference.trim() ? l.reference.trim().slice(0, 60) : null,
+      reference: referenceDuPrix(l.reference),
       unite: l.unite,
       prixHt,
       ...origine,
     };
     const r = rapprocherDuPrix({ designation: nom, reference: ligne.reference, unite: l.unite, prixHt }, connus);
     const ancienId = r.etat !== "nouveau" ? r.ancien.id : null;
-    const pose = ancienId ? await remplacerPrixAchat(ctx, ancienId, ligne) : await ajouterPrixAchat(ctx, societe.id, ligne);
-    if (!pose) {
-      refuses++;
-      continue;
-    }
+    // L'ancien retiré entre-temps, ailleurs (un autre appareil, un devis
+    // retiré) : il n'y a plus rien à remplacer, et la ligne s'ajoute.
+    const pose = (ancienId && (await remplacerPrixAchat(ctx, ancienId, ligne))) || (await ajouterPrixAchat(ctx, societe.id, ligne));
     // Deux lignes du même document pour la même pièce : la seconde remplace
     // la première, jamais un prix déjà retiré.
     connus = [pose, ...connus.filter((p) => p.id !== ancienId)];

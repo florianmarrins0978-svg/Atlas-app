@@ -1,5 +1,5 @@
 import Decimal from "decimal.js";
-import { auMetreLineaire, lireAdresseMail, lireTelephone, nomDuPrix, UNITES_ACHAT, type RubriqueAchat } from "./prix-achat";
+import { auMetreLineaire, lireAdresseMail, lireTelephone, nomDuPrix, referenceDuPrix, UNITES_ACHAT, type RubriqueAchat } from "./prix-achat";
 import { normaliserPourRecherche } from "./recherche-client";
 import { typeDuDocument } from "./vehicules";
 import { lignesLaisseesDeCote, montantLu, type LectureTableau } from "./import-tarifs";
@@ -139,7 +139,9 @@ export function lireReponseDevisFournisseur(texte: string, rubrique: RubriqueAch
   const lignes: LigneDevisLue[] = [];
   let ecartees = 0;
   for (const l of brut.lignes as Record<string, unknown>[]) {
-    const designation = chaine(l?.designation);
+    // Le nom et la référence d'une ligne s'enregistrent par leurs règles
+    // (`nomDuPrix`, `referenceDuPrix`) : les mêmes qu'un prix tapé ou lu sur une étiquette.
+    const designation = nomDuPrix(l?.designation);
     const prix = chaine(l?.prix_unitaire_ht);
     // **Le prix d'une ligne se lit comme sur un tableur** (`montantLu`) : une
     // seule règle pour la même ligne de devis, qu'elle vienne d'une photo ou
@@ -152,7 +154,7 @@ export function lireReponseDevisFournisseur(texte: string, rubrique: RubriqueAch
     }
     lignes.push({
       designation,
-      reference: chaine(l?.reference),
+      reference: referenceDuPrix(l?.reference),
       quantite: chaine(l?.quantite),
       unite: uniteDeLaRubrique(chaine(l?.unite), rubrique),
       prixHt: apresRemise(prixHt, chaine(l?.remise_pourcent)),
@@ -345,6 +347,17 @@ export function recuEnMots(d: {
   }
   return [jour && `Reçu le ${jour}`, d.nature === "photo" ? "Photo" : (d.fichierNom ?? "PDF")].filter(Boolean).join(", ");
 }
+
+/**
+ * Ce que le champ d'un devis ou d'une facture reçus accepte, écrit une fois :
+ * un PDF, une photo, un tableau Excel ou CSV (les mêmes que sert
+ * `typeDuFichierRecu`). Sous « Importer un fichier », « PDF » ouvre aussi un
+ * tableau Excel (« ça me va », 27 décembre 2026), sans les photos, qui ont
+ * leurs deux portes.
+ */
+const TABLEUR_RECU = ".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+export const DOCUMENT_RECU = `application/pdf,${TABLEUR_RECU}`;
+export const DEVIS_RECU = `application/pdf,image/jpeg,image/png,${TABLEUR_RECU}`;
 
 /**
  * Le type servi d'un devis ou d'une facture reçus, d'après l'extension que le

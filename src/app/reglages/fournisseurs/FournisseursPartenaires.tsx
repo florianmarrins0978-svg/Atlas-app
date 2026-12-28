@@ -41,7 +41,7 @@ import {
   type RubriqueAchat,
 } from "@/lib/prix-achat";
 import { lireUnMontantTape } from "@/lib/import-tarifs";
-import { detailDeLaLigneLue, ecarteesEnMots, prixAProposer, rapprocherDuPrix, recuEnMots, type EmetteurLu, type LectureDuDevis, type LigneDevisLue, type PrixConnu } from "@/lib/devis-fournisseur-lu";
+import { detailDeLaLigneLue, DEVIS_RECU, DOCUMENT_RECU, ecarteesEnMots, prixAProposer, rapprocherDuPrix, recuEnMots, type EmetteurLu, type LectureDuDevis, type LigneDevisLue, type PrixConnu } from "@/lib/devis-fournisseur-lu";
 import {
   accepterLignesDuDevisAction,
   ajouterLEtiquetteAction,
@@ -67,9 +67,10 @@ import { natureDeLaRubrique } from "@/lib/achat-tva";
 import FeuilleAchat from "@/app/termines/tva/FeuilleAchat";
 import FeuilleDuTaux from "@/components/atlas/FeuilleDuTaux";
 import AnnulerLaFeuille from "@/components/atlas/AnnulerLaFeuille";
-import { apercuDeLaHausse, apresLaHausse, lireUneHausse, lireUnPrix } from "@/lib/feuilles-du-taux";
+import { apercuDeLaHausse, apresLaHausse, HAUSSES_PROPOSEES, lireUneHausse, lireUnPrix } from "@/lib/feuilles-du-taux";
+import { motAccorde, nombreAccorde } from "@/lib/accord";
 import { tauxLisible } from "@/lib/reduction-devis";
-import { detailDeLEtiquette, nomDeLEtiquette, type EtiquetteLue } from "@/lib/etiquette-lue";
+import { detailDeLEtiquette, nomDeLEtiquette, seScanneUneEtiquette, UNITE_D_UNE_ETIQUETTE, type EtiquetteLue } from "@/lib/etiquette-lue";
 import { jourIso } from "@/lib/jour";
 
 export type SocieteVue = {
@@ -300,6 +301,28 @@ function CauseLit({ repere, children }: { repere: string; children: React.ReactN
 }
 
 /** Une phrase seule au milieu de la liste : rien à montrer, et pourquoi. */
+/** « le prix « Sable 0/4 » », « les 3 prix » : ce que le tiroir dit avoir retiré. */
+function lesPrixEnMots(pris: readonly { nom: string }[]): string {
+  return pris.length === 1 ? `le prix « ${pris[0].nom} »` : `les ${pris.length} prix`;
+}
+
+/** « Retirer », sous un prix ou un devis reçu : un geste qui se rattrape (`useRetraits`), éteint pendant une hausse. */
+function BoutonRetirer({ quoi, disabled, onClick, repere, className = "" }: { quoi: string; disabled: boolean; onClick: () => void; repere?: string; className?: string }) {
+  return (
+    <button
+      type="button"
+      disabled={disabled}
+      onClick={onClick}
+      aria-label={`Retirer ${quoi}`}
+      data-atlas={repere}
+      className={`mt-0.5 min-h-[40px] pl-2.5 text-[15px] font-semibold disabled:opacity-50 ${className}`}
+      style={{ color: colors.alert }}
+    >
+      Retirer
+    </button>
+  );
+}
+
 function Rien({ children }: { children: React.ReactNode }) {
   return (
     <p className="px-1 py-[22px] text-center text-[15px] leading-[1.45]" style={{ color: colors.inkSoft }}>
@@ -622,7 +645,7 @@ export default function FournisseursPartenaires({
           lit qui l'a émis, et propose sa fiche, ou reconnaît la sienne. Sous
           « Ajouter », rien d'autre ne bouge. */}
       {champDuDevis(appareil, "image/jpeg,image/png", "environment")}
-      {champDuDevis(fichiers, "application/pdf,image/jpeg,image/png,.csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")}
+      {champDuDevis(fichiers, DEVIS_RECU)}
       {lectureEnCours ? (
         <CauseLit repere="lecture-devis-liste">Cause lit le devis</CauseLit>
       ) : (
@@ -820,6 +843,8 @@ function Fiche({
   // revue des oublis du 27 décembre 2026) ; l'attente de « Remettre le
   // modèle » (`ComposerMaFiche.tsx`).
   const viderLesTiroirs = () => Promise.all([retraits.fermer(), retraitsDevis.fermer(), augmentations.fermer()]);
+  // Un prix ou plusieurs, du même geste : un seul « Annuler » les rend (`retirerEnsemble`).
+  const retirerLesPrix = (pris: readonly { id: string; nom: string }[]) => retraits.retirerEnsemble(pris.map((p) => p.id), lesPrixEnMots(pris));
 
   // Les feuilles de la partie « Prix », sa planche du 27 décembre 2026.
   const [aChanger, setAChanger] = useState<SocieteVue["prix"][number] | null>(null);
@@ -943,7 +968,7 @@ function Fiche({
       nombre={augmentations.nombre}
       onAnnuler={augmentations.annuler}
       compteARebours={augmentations.compteARebours}
-      situation={(hausseVue?.ids.length ?? 0) > 1 ? "Augmentés à l'instant" : "Augmenté à l'instant"}
+      situation={hausseVue ? motAccorde(hausseVue.ids.length, "Augmenté à l'instant", "Augmentés à l'instant") : undefined}
       annule={augmentations.dernier?.libelle}
       className="mt-3"
     />
@@ -1026,10 +1051,8 @@ function Fiche({
       <div data-atlas="fiche-societe" className="min-h-[70svh]">
         {champ(appareil, "image/jpeg,image/png", "environment")}
         {champ(photos, "image/jpeg,image/png")}
-        {champ(fichiers, "application/pdf,image/jpeg,image/png,.csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")}
-        {/* « PDF » sous « Importer un fichier » ouvre aussi un tableau Excel
-            (« ça me va », 27 décembre 2026), comme « PDF, photo ou Excel ». */}
-        {champ(documents, "application/pdf,.csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")}
+        {champ(fichiers, DEVIS_RECU)}
+        {champ(documents, DOCUMENT_RECU)}
         <input
           ref={appareilEtiquette}
           type="file"
@@ -1213,7 +1236,6 @@ function Fiche({
                   lignes={prix}
                   saisie={saisie}
                   ligne={(p) => {
-                    const libelle = `le prix « ${p.nom} »`;
                     const refusRetrait = retraits.refuses[p.id];
                     return (
                       <div className="flex items-start gap-3 py-3" data-atlas="prix-achat">
@@ -1258,16 +1280,7 @@ function Fiche({
                           <small className="mt-0.5 whitespace-nowrap text-[14px]" style={{ color: colors.inkSoft }}>
                             par {p.unite}
                           </small>
-                          <button
-                            type="button"
-                            disabled={hausseEnCours}
-                            onClick={() => retraits.retirer(p.id, libelle)}
-                            aria-label={`Retirer ${libelle}`}
-                            className="relative z-[1] mt-0.5 min-h-[40px] pl-2.5 text-[15px] font-semibold disabled:opacity-50"
-                            style={{ color: colors.alert }}
-                          >
-                            Retirer
-                          </button>
+                          <BoutonRetirer quoi={lesPrixEnMots([p])} disabled={hausseEnCours} onClick={() => retirerLesPrix([p])} className="relative z-[1]" />
                         </span>
                       </div>
                     );
@@ -1331,7 +1344,7 @@ function Fiche({
                 réponse, ils s'effacent : un seul geste à la fois. */}
             {!lectureEnCours && !lectureEtiquette && !lu && (
               <div className="mt-2.5 flex flex-col gap-2.5">
-                {rubrique === "fournisseur" && (
+                {seScanneUneEtiquette(rubrique) && (
                   <button
                     type="button"
                     disabled={enCours}
@@ -1490,16 +1503,12 @@ function Fiche({
                         </BoutonTelechargerDocument>
                       )}
                       {d.seRetire && (
-                        <button
-                          type="button"
+                        <BoutonRetirer
+                          quoi={`le devis « ${d.nom} »`}
+                          disabled={hausseEnCours}
                           onClick={() => retraitsDevis.retirer(d.id, `le devis « ${d.nom} »`)}
-                          aria-label={`Retirer le devis « ${d.nom} »`}
-                          data-atlas="retirer-le-devis"
-                          className="mt-0.5 min-h-[40px] pl-2.5 text-[15px] font-semibold"
-                          style={{ color: colors.alert }}
-                        >
-                          Retirer
-                        </button>
+                          repere="retirer-le-devis"
+                        />
                       )}
                       </span>
                     </div>
@@ -1629,7 +1638,7 @@ function Fiche({
               Choisir
             </p>
             <p className="text-[14.5px]" style={{ color: colors.inkSoft }} data-atlas="compte-choisis">
-              {choisis.length === 0 ? "Aucun prix choisi" : choisis.length === 1 ? "1 prix choisi" : `${choisis.length} prix choisis`}
+              {choisis.length === 0 ? "Aucun prix choisi" : nombreAccorde(choisis.length, "prix choisi", "prix choisis")}
             </p>
           </div>
           <div className="mt-3">
@@ -1660,9 +1669,7 @@ function Fiche({
             type="button"
             disabled={choisis.length === 0}
             onClick={() => {
-              const pris = prix.filter((p) => choisis.includes(p.id));
-              if (pris.length === 1) retraits.retirer(pris[0].id, `le prix « ${pris[0].nom} »`);
-              else retraits.retirerEnsemble(pris.map((p) => p.id), `les ${pris.length} prix`);
+              retirerLesPrix(prix.filter((p) => choisis.includes(p.id)));
               setChoisis(null);
             }}
             data-atlas="retirer-les-choisis"
@@ -1679,8 +1686,8 @@ function Fiche({
       ouverte={hausseOuverte}
       titre="Augmenter les prix"
       nomDeLaCase="Hausse à poser, en pourcentage de chaque prix"
-      valeurInitiale="5"
-      raccourcis={["5", "10", "15"]}
+      valeurInitiale={HAUSSES_PROPOSEES[0]}
+      raccourcis={HAUSSES_PROPOSEES}
       lire={lireUneHausse}
       apercu={(taux) => apercuDeLaHausse(prix, taux)}
       bouton={(taux) => (prix.length === 1 ? `Augmenter ce prix de ${tauxLisible(taux)} %` : `Augmenter les ${prix.length} prix de ${tauxLisible(taux)} %`)}
@@ -1704,7 +1711,7 @@ function Fiche({
         titre={etiquette.designation}
         sousTitre={detailDeLEtiquette(etiquette)}
         signe="€"
-        nomDeLaCase="Votre prix hors taxes, par pièce"
+        nomDeLaCase={`Votre prix hors taxes, par ${UNITE_D_UNE_ETIQUETTE}`}
         valeurInitiale=""
         raccourcis={[]}
         lire={lireUnPrix}

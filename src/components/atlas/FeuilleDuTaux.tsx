@@ -6,8 +6,7 @@ import AnnulerLaFeuille from "./AnnulerLaFeuille";
 import PrimaryButton from "./PrimaryButton";
 import { colors, font, voile } from "@/lib/design-tokens";
 // « 5.50 » se lit « 5,5 » : la case et les raccourcis parlent comme lui.
-import { tauxLisible as tauxEnMots } from "@/lib/reduction-devis";
-import type { ApercuDuTaux, LectureDuTaux } from "@/lib/feuilles-du-taux";
+import type { ApercuDuTaux, LectureDeLaCase } from "@/lib/feuilles-du-taux";
 // La case s'ouvre sur le chiffre posé, relu par la règle de tout chiffre dans
 // une case : « 30.00 » se lit « 30 », et une case vide (le prix d'une
 // étiquette, à taper) reste vide, là où `tauxLisible` levait une erreur.
@@ -50,7 +49,7 @@ type Props = {
   nomDeLaCase: string;
   valeurInitiale: string;
   raccourcis: readonly string[];
-  lire: (saisie: string) => LectureDuTaux;
+  lire: (saisie: string) => LectureDeLaCase;
   apercu?: (taux: string) => ApercuDuTaux | null;
   /** Une ligne au-dessus du résultat, quand le geste en a besoin (le moment d'un acompte). */
   precision?: string;
@@ -103,7 +102,7 @@ function ContenuDeLaFeuille(props: Props) {
   const motLu = props.mot ? props.mot.lire(motSaisi) : null;
 
   const lecture = props.lire(saisie);
-  const taux = "taux" in lecture ? lecture.taux : null;
+  const taux = "valeur" in lecture ? lecture.valeur : null;
   const refus = tapee && "refus" in lecture ? lecture.refus : null;
   const apercu = taux !== null && props.apercu ? props.apercu(taux) : null;
 
@@ -177,7 +176,7 @@ function ContenuDeLaFeuille(props: Props) {
                 type="button"
                 aria-pressed={choisi}
                 onClick={() => {
-                  setSaisie(tauxEnMots(r));
+                  setSaisie(chiffreLisible(r));
                   caseRef.current?.blur();
                 }}
                 className="min-h-[44px] rounded-full px-4 text-[15px] font-semibold"
@@ -186,7 +185,7 @@ function ContenuDeLaFeuille(props: Props) {
                   boxShadow: `inset 0 0 0 ${choisi ? 2 : 1.5}px ${choisi ? colors.ink : colors.line}`,
                 }}
               >
-                {tauxEnMots(r)} %
+                {chiffreLisible(r)} %
               </button>
             );
           })}

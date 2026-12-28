@@ -1,9 +1,9 @@
-import { and, asc, desc, eq, inArray, isNull } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNull, type SQL } from "drizzle-orm";
 import { withEntreprise } from "../db/with-entreprise";
 import { demandesEnvoyees, devisRecus, margesAchat, prixAchat, societesAchat, type LigneDemandeEnvoyee } from "../db/schema";
 import type { Ctx } from "./context";
 import { prixAvantApresRetrait, prixBarre, prixQuiRevient, type MaillonDePrix, type PrixAchatCandidat, type RubriqueAchat } from "@/lib/prix-achat";
-import { prixAugmente } from "@/lib/hausse-du-devis";
+import { apresLaHausse } from "@/lib/feuilles-du-taux";
 import { memeValeur } from "@/lib/euros";
 import type { DbOrTx } from "../db/client";
 import { jourNumerique } from "@/lib/jour";
@@ -131,11 +131,10 @@ export async function reglerMarge(ctx: Ctx, laquelle: keyof MargesGenerales, mar
   });
 }
 
-export async function ajouterPrixAchat(
-  ctx: Ctx,
-  societeId: string,
-  ligne: { nom: string; reference?: string | null; unite: string; prixHt: string; source: string; releveLe?: string; devisRecuId?: string | null }
-): Promise<PrixAchatEnBase> {
+/** Ce qu'un prix porte quand il s'écrit : ce que le geste dit de lui. */
+type LigneDePrix = { nom: string; reference?: string | null; unite: string; prixHt: string; source: string; releveLe?: string; devisRecuId?: string | null };
+
+export async function ajouterPrixAchat(ctx: Ctx, societeId: string, ligne: LigneDePrix): Promise<PrixAchatEnBase> {
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
     const [p] = await tx
       .insert(prixAchat)
@@ -294,9 +293,6 @@ export async function prixDeLaSociete(ctx: Ctx, societeId: string): Promise<Prix
   );
 }
 
-/** Ce qu'un prix porte quand il s'écrit : ce que le geste dit de lui. */
-type LigneDePrix = { nom: string; reference?: string | null; unite: string; prixHt: string; source: string; releveLe?: string; devisRecuId?: string | null };
-
 /**
  * **Un geste qui touche la chaîne des prix d'une société la verrouille
  * d'abord** : retirer un devis (`retirerDevisRecu`) et augmenter tous ses prix
@@ -321,8 +317,10 @@ async function verrouillerLaSociete(tx: DbOrTx, societeId: string): Promise<bool
 /**
  * Le prix qui en remplace un autre, déjà retiré dans la même transaction : il
  * garde la trace de l'ancien (`remplaceId`, rendu si son devis part) et son
- * montant barré (`prixBarre`). **Un prix ne se change jamais sur place** : un
- * devis, une facture, un prix touché ou une hausse passent tous par ici.
+ * montant barré (`prixBarre`). **Un montant ne se change jamais sur place** :
+ * un devis, une facture, un prix touché ou une hausse passent tous par ici.
+ * Seul le montant barré d'un prix se récrit, quand le devis dont il venait est
+ * retiré (`retirerDevisRecu`, `prixAvantApresRetrait`).
  */
 function quiRemplace(ctx: Ctx, ancien: PrixAchatEnBase, ligne: LigneDePrix): typeof prixAchat.$inferInsert {
   return {
@@ -336,20 +334,22 @@ function quiRemplace(ctx: Ctx, ancien: PrixAchatEnBase, ligne: LigneDePrix): typ
 }
 
 /**
- * Un prix qu'un devis ou une facture remplace : l'ancien se retire et le
- * nouveau garde sa trace (`prixAvant`), **dans la même transaction**. Les deux
- * à part laisseraient, sur une coupure, deux prix pour la même pièce, ou plus
- * aucun.
+ * Retirer des prix et poser à la place de chacun celui qui le remplace
+ * (`quiRemplace`), **dans la même transaction** : les deux à part laisseraient,
+ * sur une coupure, deux prix pour la même pièce, ou plus aucun. Un prix déjà
+ * retiré ne se remplace pas. Le devis, le prix touché et la hausse passent
+ * tous par ici.
  */
+async function remplacerDans(tx: DbOrTx, ctx: Ctx, lesquels: SQL | undefined, ligneDe: (ancien: PrixAchatEnBase) => LigneDePrix): Promise<PrixAchatEnBase[]> {
+  const anciens = await tx.update(prixAchat).set({ deletedAt: new Date() }).where(and(lesquels, isNull(prixAchat.deletedAt))).returning();
+  if (anciens.length === 0) return [];
+  return tx.insert(prixAchat).values(anciens.map((a) => quiRemplace(ctx, a, ligneDe(a)))).returning();
+}
+
+/** Un prix qu'un devis ou une facture remplace : l'ancien se retire et le nouveau garde sa trace (`prixAvant`). */
 export async function remplacerPrixAchat(ctx: Ctx, ancienId: string, ligne: LigneDePrix): Promise<PrixAchatEnBase | undefined> {
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
-    const [ancien] = await tx
-      .update(prixAchat)
-      .set({ deletedAt: new Date() })
-      .where(and(eq(prixAchat.id, ancienId), isNull(prixAchat.deletedAt)))
-      .returning();
-    if (!ancien) return undefined;
-    const [p] = await tx.insert(prixAchat).values(quiRemplace(ctx, ancien, ligne)).returning();
+    const [p] = await remplacerDans(tx, ctx, eq(prixAchat.id, ancienId), () => ligne);
     return p;
   });
 }
@@ -378,10 +378,7 @@ export async function changerPrixAchat(
       .for("update");
     if (!ancien) return undefined;
     if (memeValeur(ancien.prixHt, prixHt)) return { change: false };
-    await tx.update(prixAchat).set({ deletedAt: new Date() }).where(eq(prixAchat.id, ancien.id));
-    await tx
-      .insert(prixAchat)
-      .values(quiRemplace(ctx, ancien, { nom: ancien.nom, reference: ancien.reference, unite: ancien.unite, prixHt, source, devisRecuId: null }));
+    await remplacerDans(tx, ctx, eq(prixAchat.id, ancien.id), (a) => ({ nom: a.nom, reference: a.reference, unite: a.unite, prixHt, source, devisRecuId: null }));
     return { change: true };
   });
 }
@@ -392,8 +389,9 @@ export async function changerPrixAchat(
  * en plus sur l'ensemble des prix »*). **Ceux qu'il a vus, et eux seuls**
  * (`ids`) : un prix arrivé entre-temps n'a pas été compté dans « Augmenter les
  * 12 prix ». Tout ou rien, sous le verrou de la société. Chaque prix est
- * remplacé (`quiRemplace`) au centime le plus proche (`prixAugmente`), et
- * devient le sien, comme un prix touché (`changerPrixAchat`).
+ * remplacé par ce que l'écran a montré pendant « Annuler » (`apresLaHausse` :
+ * le montant au centime le plus proche, la source de la hausse), et devient
+ * le sien, comme un prix touché (`changerPrixAchat`).
  *
  * Rend le nombre de prix augmentés ; `undefined` si la société n'existe plus.
  */
@@ -401,24 +399,17 @@ export async function augmenterLesPrix(
   ctx: Ctx,
   societeId: string,
   ids: readonly string[],
-  taux: number,
-  source: string
+  taux: string,
+  jour: string
 ): Promise<number | undefined> {
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
     if (!(await verrouillerLaSociete(tx, societeId))) return undefined;
     if (ids.length === 0) return 0;
-    const anciens = await tx
-      .update(prixAchat)
-      .set({ deletedAt: new Date() })
-      .where(and(eq(prixAchat.societeId, societeId), inArray(prixAchat.id, [...ids]), isNull(prixAchat.deletedAt)))
-      .returning();
-    if (anciens.length === 0) return 0;
-    await tx.insert(prixAchat).values(
-      anciens.map((a) =>
-        quiRemplace(ctx, a, { nom: a.nom, reference: a.reference, unite: a.unite, prixHt: prixAugmente(a.prixHt, taux), source, devisRecuId: null })
-      )
-    );
-    return anciens.length;
+    const poses = await remplacerDans(tx, ctx, and(eq(prixAchat.societeId, societeId), inArray(prixAchat.id, [...ids])), (a) => {
+      const { prixHt, source } = apresLaHausse(a, taux, jour);
+      return { nom: a.nom, reference: a.reference, unite: a.unite, prixHt, source, devisRecuId: null };
+    });
+    return poses.length;
   });
 }
 

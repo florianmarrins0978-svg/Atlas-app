@@ -25,8 +25,11 @@ import { lireUnMontantTape } from "./import-tarifs";
  * totaux : le chiffre montré avant d'appliquer est celui qui sera posé.
  */
 
-/** Ce qu'une feuille lit dans sa case : un taux propre, ou ce qui ne va pas, en mots. */
-export type LectureDuTaux = { taux: string } | { refus: string };
+/**
+ * Ce qu'une feuille lit dans sa grande case : un chiffre propre (un taux, ou
+ * un prix depuis la feuille d'un prix), ou ce qui ne va pas, en mots.
+ */
+export type LectureDeLaCase = { valeur: string } | { refus: string };
 
 /** Ce que l'ajout produira, montré avant d'ajouter. */
 export type ApercuDuTaux = {
@@ -43,17 +46,17 @@ export type PieceDeLaTva = "ce devis" | "cette facture";
  * catégories au même taux couperaient une seule TVA en deux tableaux.
  * `dejaOuverts` porte les taux des catégories (`tauxDeLaLigne`, deux décimales).
  */
-export function lireUneTva(saisie: string, dejaOuverts: readonly string[], piece: PieceDeLaTva): LectureDuTaux {
+export function lireUneTva(saisie: string, dejaOuverts: readonly string[], piece: PieceDeLaTva): LectureDeLaCase {
   const taux = tauxTvaValide(saisie);
   if (taux === null) return { refus: "Écrivez un taux, par exemple 10." };
   if (dejaOuverts.includes(taux)) return { refus: `Une TVA à ${tauxLisible(taux)} % est déjà sur ${piece}.` };
-  return { taux };
+  return { valeur: taux };
 }
 
 /** Le pourcentage d'une remise. Zéro n'en est pas une (`pourcentValide`). */
-export function lireUneRemise(saisie: string): LectureDuTaux {
+export function lireUneRemise(saisie: string): LectureDeLaCase {
   const taux = pourcentValide(saisie);
-  return taux === null ? { refus: "Écrivez un pourcentage au-dessus de zéro, par exemple 5." } : { taux };
+  return taux === null ? { refus: "Écrivez un pourcentage au-dessus de zéro, par exemple 5." } : { valeur: taux };
 }
 
 /**
@@ -75,6 +78,9 @@ export function apercuDeLaRemise(
   };
 }
 
+/** Ses trois hausses, dans ses mots (« on rajoute 5, 10, 15 % ») : les raccourcis de la feuille, la première posée d'office. */
+export const HAUSSES_PROPOSEES = ["5", "10", "15"] as const;
+
 /**
  * La hausse de tous ses prix chez un fournisseur, sa demande du 26 décembre
  * 2026 : *« si tous les ans, au lieu de changer à chaque fois les prix 1 à 1,
@@ -82,9 +88,9 @@ export function apercuDeLaRemise(
  * comme celui d'un devis repris (`lireTauxDeHausse`), refusé par sa phrase, et une case vide n'est
  * pas une hausse : le bouton se tait jusqu'à un chiffre.
  */
-export function lireUneHausse(saisie: string): LectureDuTaux {
+export function lireUneHausse(saisie: string): LectureDeLaCase {
   const taux = lireTauxDeHausse(saisie);
-  return taux === null || taux === 0 ? { refus: HAUSSE_REFUSEE } : { taux: String(taux) };
+  return taux === null || taux === 0 ? { refus: HAUSSE_REFUSEE } : { valeur: String(taux) };
 }
 
 /**
@@ -118,8 +124,8 @@ export function apresLaHausse<T extends { prixHt: string; prixAvant: string | nu
  * la règle de tous les prix tapés (`lireUnMontantTape`), que l'action rejoue.
  * Une case vide n'est pas un prix : le bouton se tait jusqu'à un chiffre.
  */
-export function lireUnPrix(saisie: string): LectureDuTaux {
+export function lireUnPrix(saisie: string): LectureDeLaCase {
   const lu = lireUnMontantTape(saisie, "un prix");
   if (!lu.ok) return { refus: lu.raison };
-  return lu.montant === null ? { refus: "Tapez son prix hors taxes." } : { taux: lu.montant };
+  return lu.montant === null ? { refus: "Tapez son prix hors taxes." } : { valeur: lu.montant };
 }

@@ -1,7 +1,7 @@
 import { champDuModele, lireObjetJson } from "./json-du-modele";
 import { montantLu } from "./import-tarifs";
 import { jourNumerique } from "./jour";
-import { nomDuPrix } from "./prix-achat";
+import { nomDuPrix, referenceDuPrix, type RubriqueAchat } from "./prix-achat";
 
 /**
  * L'ÉTIQUETTE D'UNE PLANTE, LUE EN PÉPINIÈRE — sa demande du 26 décembre 2026 :
@@ -46,7 +46,7 @@ export function lireReponseEtiquette(texte: string): EtiquetteLue | null {
     designation,
     contenant: champDuModele(o.contenant, 20),
     taille: champDuModele(o.taille, 20),
-    reference: champDuModele(o.reference, 60),
+    reference: referenceDuPrix(o.reference),
     // Le prix se lit par la règle de tous les montants lus (`montantLu`) : zéro
     // ou un texte qui n'est pas un prix ne se montre pas.
     prixPublicTtc: prix === null ? null : montantLu(prix),
@@ -54,11 +54,23 @@ export function lireReponseEtiquette(texte: string): EtiquetteLue | null {
 }
 
 /**
+ * **Une étiquette de pépinière se scanne chez un fournisseur**, jamais chez un
+ * partenaire : elle donne le prix d'une plante, qu'un sous-traitant ne vend
+ * pas. Le bouton de la fiche et l'action la lisent ici, une fois.
+ */
+export function seScanneUneEtiquette(rubrique: RubriqueAchat): boolean {
+  return rubrique === "fournisseur";
+}
+
+/** Une plante se compte à la pièce : l'unité du prix d'une étiquette, à l'écran comme en base. */
+export const UNITE_D_UNE_ETIQUETTE = "pièce";
+
+/**
  * Le nom du prix dans sa fiche : l'étiquette telle qu'elle est imprimée, le
  * contenant et la taille compris. Deux tailles du même photinia sont deux prix,
  * comme un sac et une palette du même sable (`rapprocherDuPrix`).
  */
-export function nomDeLEtiquette(e: EtiquetteLue): string {
+export function nomDeLEtiquette(e: EtiquetteLue): string | null {
   return nomDuPrix([e.designation, e.contenant, e.taille].filter(Boolean).join(" "));
 }
 

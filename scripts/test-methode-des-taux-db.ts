@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import Decimal from "decimal.js";
 import { pool } from "../src/server/db/client";
+import { sousSonContexte } from "./_sous-son-contexte";
 import { nettoyerBase } from "./_test-db";
 import * as entreprisesRepo from "../src/server/repositories/entreprises";
 import * as chantiersRepo from "../src/server/repositories/chantiers";
@@ -20,6 +21,7 @@ import {
 } from "../src/server/repositories/paiements-facture";
 import { faireLaFactureDAcompte, pdfDeLaFactureDAcompte } from "../src/server/repositories/factures-d-acompte";
 import { composerLeDossier } from "../src/server/dossier-comptable";
+import { lireClasseur } from "../src/server/import/lire-classeur";
 import { fautesDeFormat, le, lireFec, quatreChiffres, serre, solde, texteDuPdf } from "./_simulation-du-dossier";
 import { jourIso } from "../src/lib/jour";
 import { enEuros } from "../src/lib/euros";
@@ -53,18 +55,8 @@ async function essai(nom: string, fn: () => Promise<void> | void) {
 }
 
 /** Une lecture nue dans le contexte de l'entreprise : sans lui, la RLS rendrait zéro ligne. */
-async function lire<T extends Record<string, unknown>>(ctx: Ctx, requete: string, valeurs: unknown[] = []): Promise<T[]> {
-  const c = await pool.connect();
-  try {
-    await c.query("BEGIN");
-    await c.query("SELECT set_config('app.entreprise_id', $1, true)", [ctx.entrepriseId]);
-    const { rows } = await c.query<T>(requete, valeurs);
-    await c.query("COMMIT");
-    return rows;
-  } finally {
-    c.release();
-  }
-}
+const lire = <T extends Record<string, unknown>>(ctx: Ctx, requete: string, valeurs: unknown[] = []): Promise<T[]> =>
+  sousSonContexte(pool, ctx.entrepriseId, async (c) => (await c.query<T>(requete, valeurs)).rows);
 
 type Fige = { devis: string; methode?: string; devisParTaux?: unknown[]; parts: { taux: string; ht: string; tva: string }[] } | null;
 
@@ -78,18 +70,22 @@ async function nouvelle(nom: string): Promise<Ctx> {
   return ctx;
 }
 
-/** Le devis de la salle de bains, parti. */
-async function devisParti(ctx: Ctx, nom: string) {
+const DEUX_TAUX = [
+  { designation: "Meuble vasque", prix: "600.00", taux: "20.00" },
+  { designation: "Pose", prix: "900.00", taux: "10.00" },
+];
+
+/** Le devis de la salle de bains, parti : à deux taux, sauf quand le cas en demande un seul. */
+async function devisParti(ctx: Ctx, nom: string, lignes = DEUX_TAUX, totalTtc = "1710.00") {
   const client = await clientsRepo.creerClient(ctx, { nom, civilite: "entreprise", telephone: "0698765432", adresse: "3 quai des Docks, 44000 Nantes" });
   const chantier = await chantiersRepo.creerChantier(ctx, { nom: "Salle de bains", adresseChantier: "8 rue des Lilas, 49000 Angers", clientId: client.id });
-  await prixRepo.ajouterLignePrix(ctx, chantier.id, "Meuble vasque", "600.00", { quantite: "1", prixUnitaire: "600.00", unite: "forfait", tauxTva: "20.00" });
-  await prixRepo.ajouterLignePrix(ctx, chantier.id, "Pose", "900.00", { quantite: "1", prixUnitaire: "900.00", unite: "forfait", tauxTva: "10.00" });
+  for (const l of lignes) await prixRepo.ajouterLignePrix(ctx, chantier.id, l.designation, l.prix, { quantite: "1", prixUnitaire: l.prix, unite: "forfait", tauxTva: l.taux });
   const d = await devisRepo.getOuCreerDevisBrouillon(ctx, chantier.id);
   await devisRepo.poserAcompteSuivant(ctx, d.id);
   await devisRepo.envoyerDevis(ctx, d.id);
   const foi = await devisRepo.devisQuiFaitFoi(ctx, chantier.id);
   assert.ok(foi, "le devis n'est pas parti : le montage ne mesure rien");
-  assert.equal(foi.totalTtc, "1710.00", "le devis n'a pas le total attendu");
+  assert.equal(foi.totalTtc, totalTtc, "le devis n'a pas le total attendu");
   return { chantierId: chantier.id, numero: foi.numeroCommercial };
 }
 
@@ -326,6 +322,11 @@ async function main() {
     assert.ok(texte.includes(serre("Registre des ventes")), "pas de registre : la phrase n'a pas de place, le cas ne mesure rien");
     return texte;
   };
+  const lignesDeLExcel = async (qui: Ctx, du: string, au: string, maintenant: string) => {
+    const r = await composerLeDossier(qui, { du, au, maintenant: le(maintenant) });
+    assert.ok(r.ok, JSON.stringify(r));
+    return lireClasseur(r.dossier.excel);
+  };
   await essai("aux encaissements, le solde d'une facture partagée d'abord au taux le plus haut : la phrase suit celle de la TVA", async () => {
     // L'Atelier Démo : la facture émise le 2 décembre sous ce réglage, soldée le 10.
     assert.ok((await registreDe(ctx, "2026-12-01", "2026-12-31", "2027-01-02")).includes(serre(AUX_ENCAISSEMENTS)));
@@ -389,6 +390,79 @@ async function main() {
     const encaisse = quatreChiffres(texte)?.[1];
     assert.ok(encaisse !== undefined && !encaisse.includes("513"), `l'acompte de novembre est au dossier de décembre (encaissé : ${encaisse}) : le cas ne mesure rien`);
     assert.ok(texte.includes(serre(AUX_ENCAISSEMENTS)));
+    // Sa réponse « Ok » du 28 décembre 2026 : l'Excel le dit sur la ligne de la facture d'acompte.
+    const ventes = await lignesDeLExcel(authion, "2026-12-01", "2026-12-31", "2027-01-02");
+    assert.equal(ventes.find((l) => l[0] === r.factureDAcompte.numero)?.[3], `Facture d'acompte, devis ${t.numero}. D'abord la part au taux le plus haut`);
+  });
+  await essai("à proportion, sa facture d'acompte a ses deux taux : l'Excel ne dit rien de plus sur sa ligne", async () => {
+    const evre = await nouvelle("Atelier de l'Èvre");
+    const t = await devisParti(evre, "M. Lambert");
+    const n = await noterAcompteDuChantier(evre, t.chantierId, { date: "2026-12-01", montant: "513,00", moyen: "cheque" });
+    assert.ok(n.ok, JSON.stringify(n));
+    const r = await faireLaFactureDAcompte(evre, n.acomptes.notes.at(-1)!.id, le("2026-12-02"));
+    if (!r.ok) throw new Error(`refusée : ${r.raison}`);
+    const ventes = await lignesDeLExcel(evre, "2026-12-01", "2026-12-31", "2027-01-02");
+    const ligne = ventes.find((l) => l[0] === r.factureDAcompte.numero);
+    assert.ok(ligne, "la facture d'acompte n'est pas dans l'Excel : le cas ne mesure rien");
+    assert.equal(ligne[3], `Facture d'acompte, devis ${t.numero}`);
+    const tva = ventes[0]!.map((titre, k) => (titre.startsWith("TVA") ? Number(ligne[k]) : 0)).filter((x) => x > 0);
+    assert.equal(tva.length, 2, `à proportion, la facture d'acompte n'a pas ses deux taux (${ligne.join(" | ")}) : le cas ne mesure rien`);
+  });
+
+  // Les situations que la revue du 28 décembre 2026 demandait : aux débits, à
+  // cheval sur deux taux, un devis à un seul taux, le réglage changé après coup.
+  const factureDAcompteDe = async (qui: Ctx, chantierId: string, recuLe: string, faiteLe: string, montant = "513,00") => {
+    const n = await noterAcompteDuChantier(qui, chantierId, { date: recuLe, montant, moyen: "cheque" });
+    assert.ok(n.ok, JSON.stringify(n));
+    const r = await faireLaFactureDAcompte(qui, n.acomptes.notes.at(-1)!.id, le(faiteLe));
+    if (!r.ok) throw new Error(`refusée : ${r.raison}`);
+    return r.factureDAcompte.numero;
+  };
+  const ligneDe = async (qui: Ctx, numero: string) => {
+    const ventes = await lignesDeLExcel(qui, "2026-12-01", "2026-12-31", "2027-01-02");
+    const ligne = ventes.find((l) => l[0] === numero);
+    assert.ok(ligne, `la facture d'acompte ${numero} n'est pas dans l'Excel : le cas ne mesure rien`);
+    const tva = ventes[0]!.map((titre, k) => (titre.startsWith("TVA") && Number(ligne[k]) > 0 ? titre : null)).filter(Boolean);
+    return { chantier: ligne[3], tva };
+  };
+  await essai("aux débits, sa facture d'acompte payée d'abord au taux le plus haut : l'Excel le dit sur sa ligne", async () => {
+    const t = await devisParti(thouet, "Mme Roux");
+    const numero = await factureDAcompteDe(thouet, t.chantierId, "2026-12-03", "2026-12-04");
+    const l = await ligneDe(thouet, numero);
+    assert.equal(l.chantier, `Facture d'acompte, devis ${t.numero}. D'abord la part au taux le plus haut`);
+    assert.deepEqual(l.tva, ["TVA 20 %"], `l'acompte de 513 € n'est pas tout dans la part à 20 % (${l.tva.join(", ")}) : le cas ne mesure rien`);
+  });
+  await essai("un acompte qui finit la part à 20 % et entame celle à 10 % : sa facture d'acompte a deux taux, et sa ligne le dit", async () => {
+    const divatte = await nouvelle("Atelier de la Divatte");
+    await reglerMethodeDesTaux(divatte, "taux_haut");
+    const t = await devisParti(divatte, "M. Petit");
+    const numero = await factureDAcompteDe(divatte, t.chantierId, "2026-12-03", "2026-12-04", "1000,00");
+    const l = await ligneDe(divatte, numero);
+    assert.deepEqual(l.tva, ["TVA 10 %", "TVA 20 %"], `l'acompte de 1 000 € n'a pas ses deux parts (${l.tva.join(", ")}) : le cas ne mesure rien`);
+    assert.equal(l.chantier, `Facture d'acompte, devis ${t.numero}. D'abord la part au taux le plus haut`);
+  });
+  await essai("un devis à un seul taux, sous « d'abord le taux le plus haut » : rien à partager, ni la ligne ni le registre n'en disent rien", async () => {
+    const oudon = await nouvelle("Atelier de l'Oudon");
+    await reglerMethodeDesTaux(oudon, "taux_haut");
+    const t = await devisParti(oudon, "Mme Garnier", [{ designation: "Haie de photinias", prix: "1000.00", taux: "20.00" }], "1200.00");
+    const numero = await factureDAcompteDe(oudon, t.chantierId, "2026-12-03", "2026-12-04", "300,00");
+    assert.equal((await ligneDe(oudon, numero)).chantier, `Facture d'acompte, devis ${t.numero}`);
+    const texte = await registreDe(oudon, "2026-12-01", "2026-12-31", "2027-01-02");
+    assert.ok(texte.includes(serre(numero)), "la facture d'acompte n'est pas au registre : le cas ne mesure rien");
+    assert.ok(!texte.includes(serre("paie d'abord la part au taux le plus haut")), "la phrase est écrite pour un devis à un seul taux");
+  });
+  await essai("le réglage remis à proportion après l'acompte : sa facture d'acompte garde ce que l'acompte a figé, et sa ligne le dit", async () => {
+    const layon = await nouvelle("Atelier du Layon");
+    await reglerMethodeDesTaux(layon, "taux_haut");
+    const t = await devisParti(layon, "M. Lambert");
+    const n = await noterAcompteDuChantier(layon, t.chantierId, { date: "2026-12-01", montant: "513,00", moyen: "cheque" });
+    assert.ok(n.ok, JSON.stringify(n));
+    await reglerMethodeDesTaux(layon, "proportion");
+    const r = await faireLaFactureDAcompte(layon, n.acomptes.notes.at(-1)!.id, le("2026-12-02"));
+    if (!r.ok) throw new Error(`refusée : ${r.raison}`);
+    const l = await ligneDe(layon, r.factureDAcompte.numero);
+    assert.deepEqual(l.tva, ["TVA 20 %"], `la facture d'acompte a suivi le réglage du jour (${l.tva.join(", ")})`);
+    assert.equal(l.chantier, `Facture d'acompte, devis ${t.numero}. D'abord la part au taux le plus haut`);
   });
 
   await pool.end();

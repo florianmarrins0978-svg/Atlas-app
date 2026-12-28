@@ -8,6 +8,7 @@ import * as devisRepo from "../src/server/repositories/devis";
 import * as prixRepo from "../src/server/repositories/lignes-prix";
 import { emettreFacture, terminerChantier } from "../src/server/repositories/factures";
 import { noterAcompteDuChantier, noterPaiement } from "../src/server/repositories/paiements-facture";
+import { faireLaFactureDAcompte } from "../src/server/repositories/factures-d-acompte";
 import { periodeCourante } from "../src/server/periode-tva";
 import { fermerLimiteur } from "../src/server/rate-limit";
 import { ADRESSE } from "./_adresse";
@@ -85,8 +86,10 @@ async function main() {
   const aujourdhui = jourDuPatron();
 
   /** La salle de bains de la planche : 600 € HT à 20 % et 900 € HT à 10 %, 1 710 € TTC. */
-  async function devisParti(client: string) {
-    const c = await clientsRepo.creerClient(ctx, { nom: client });
+  // Une facture d'acompte ne se fait que pour une entreprise (« Un particulier
+  // n'en a pas besoin ») : le client de l'acompte en est une.
+  async function devisParti(client: string, entreprise = false) {
+    const c = await clientsRepo.creerClient(ctx, entreprise ? { nom: client, civilite: "entreprise", adresse: "3 quai des Docks, 44000 Nantes" } : { nom: client });
     const ch = await chantiersRepo.creerChantier(ctx, { nom: "Salle de bains", clientId: c.id });
     await prixRepo.ajouterLignePrix(ctx, ch.id, "Meuble vasque", "600.00", { tauxTva: "20.00" });
     await prixRepo.ajouterLignePrix(ctx, ch.id, "Pose", "900.00", { tauxTva: "10.00" });
@@ -125,8 +128,11 @@ async function main() {
       const r = await noterPaiement(ctx, f.id as string, { date: aujourdhui, montant, moyen: "virement" });
       assert.ok(r.ok, r.ok ? "" : r.raison);
     }
-    const a = await noterAcompteDuChantier(ctx, await devisParti(ACOMPTE), { date: aujourdhui, montant: "513", moyen: "cheque" });
+    const a = await noterAcompteDuChantier(ctx, await devisParti(ACOMPTE, true), { date: aujourdhui, montant: "513", moyen: "cheque" });
     assert.ok(a.ok, a.ok ? "" : a.raison);
+    // Sa facture d'acompte, pour l'onglet Excel de l'aperçu (sa réponse « Ok » du 28 décembre 2026).
+    const fa = await faireLaFactureDAcompte(ctx, a.acomptes.notes.at(-1)!.id);
+    assert.ok(fa.ok, fa.ok ? "" : fa.raison);
 
     await test("revenir à la proportion s'enregistre, et ne réécrit pas la facture déjà émise", async () => {
       await page.goto(`${BASE}/reglages/identite`, { waitUntil: "networkidle" });
@@ -216,6 +222,15 @@ async function main() {
         texte.includes(sansEspaces("quand le client paie. Un acompte ou un règlement paie d'abord la part au taux le plus haut, puis la suivante.")),
         `le registre ne dit pas la méthode : ${texte.slice(0, 600)}`
       );
+    });
+
+    await test("l'aperçu du dossier, onglet Excel : la ligne de sa facture d'acompte dit qu'elle a payé d'abord la part au taux le plus haut", async () => {
+      await page.locator('[data-atlas="apercu-excel"]').click();
+      const ligne = page.locator('[data-atlas="apercu-classeur"] tr', { hasText: ACOMPTE });
+      await ligne.waitFor({ timeout: 30_000 });
+      const cases = (await ligne.locator("td").allTextContents()).map((t) => t.trim());
+      assert.ok(cases.some((c) => /^Facture d'acompte, devis \S+\. D'abord la part au taux le plus haut$/.test(c)), `la ligne dit : ${cases.join(" | ")}`);
+      assert.ok(!cases.some((c) => c.includes("puis la suivante")), "la phrase du registre est entrée dans l'Excel");
     });
   } finally {
     // L'atelier de démonstration sert les autres suites : il repart à proportion.

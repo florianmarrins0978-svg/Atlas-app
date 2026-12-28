@@ -415,6 +415,14 @@ export function reglementsEtAcomptesDuDossier(
 }
 
 /**
+ * Ce qu'un acompte ou un règlement de la méthode « d'abord le taux le plus
+ * haut » paie en premier, dit une fois : la phrase du registre (le PDF) et la
+ * ligne de la facture d'acompte (l'Excel, `feuillesDuDossier`) le disent avec
+ * les mêmes mots.
+ */
+export const D_ABORD_LE_PLUS_HAUT = "d'abord la part au taux le plus haut";
+
+/**
  * Ce que le registre des ventes dit de la méthode des taux, sous la phrase qui
  * dit quand la TVA est due ; `null` : il n'en dit rien. **Sa réponse « A » du
  * 27 décembre 2026**, sur la planche `appli/soignee/dossier-dit-la-methode.html` :
@@ -436,8 +444,8 @@ export function phraseDeLaMethode(o: {
   if (o.franchise) return null;
   const unAcompte = o.reglements.some((r) => r.acompte !== null && r.facture.dAbordLePlusHaut) || o.facturesDAcompte.some((f) => f.dAbordLePlusHaut);
   const unReglement = o.reglements.some((r) => r.acompte === null && r.facture.dAbordLePlusHaut);
-  if (o.exigibilite === "encaissements" && (unAcompte || unReglement)) return "Un acompte ou un règlement paie d'abord la part au taux le plus haut, puis la suivante.";
-  if (o.exigibilite === "debits" && unAcompte) return "Un acompte paie d'abord la part au taux le plus haut, puis la suivante.";
+  if (o.exigibilite === "encaissements" && (unAcompte || unReglement)) return `Un acompte ou un règlement paie ${D_ABORD_LE_PLUS_HAUT}, puis la suivante.`;
+  if (o.exigibilite === "debits" && unAcompte) return `Un acompte paie ${D_ABORD_LE_PLUS_HAUT}, puis la suivante.`;
   return null;
 }
 

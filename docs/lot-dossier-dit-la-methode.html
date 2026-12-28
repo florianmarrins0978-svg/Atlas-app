@@ -135,7 +135,7 @@
 <tr>
 <td>la même phrase dans l'Excel du dossier (trouvaille 4)</td>
 <td>rien</td>
-<td>l'Excel n'écrit aucune phrase, pas même celle qui dit quand la TVA est due : <code>grep -n 'T(\</code>|T("' src/lib/excel-du-dossier.ts` ne rend que « Total » et « Facture d'acompte, devis … ». Sa réponse « A » vise le registre du PDF</td>
+<td>l'Excel n'écrit aucune phrase, pas même celle qui dit quand la TVA est due : <code>grep -n 'T(\</code>|T("' src/lib/excel-du-dossier.ts<code> ne rend que « Total » et « Facture d'acompte, devis … ». Sa réponse « A » vise le registre du PDF. **Repris le 28 décembre 2026 sur sa réponse « Ok »** : la ligne de la facture d'acompte payée d'abord au taux le plus haut le dit (« Facture d'acompte, devis … D'abord la part au taux le plus haut », </code>src/lib/excel-du-dossier.ts<code>), avec les mots du registre écrits une fois (</code>D_ABORD_LE_PLUS_HAUT<code>) ; la phrase entière reste hors de l'Excel, au-dessus de ses titres elle casserait la ligne 1 figée et filtrée (</code>docs/lot-fusion-methode-d-et-prix-du-fournisseur.md`)</td>
 </tr>
 </tbody></table></div>
 <h2 id="les-inventaires">Les inventaires</h2>
@@ -328,9 +328,9 @@
 <td>vrai ; corrigé : tranché ; de même la ligne « A ou B » de <code>docs/lot-planche-dossier-dit-la-methode.md</code></td>
 </tr>
 <tr>
-<td>la mémoire (<code>grep -n "^## §776" ARCHITECTURE.md</code>)</td>
-<td>13. §776 ne disait pas que le registre l'écrit</td>
-<td>vrai ; corrigé : une ligne à son tableau, avec sa raison (<code>ARCHITECTURE.md:45152</code>)</td>
+<td>la mémoire (<code>grep -n "^## §780" ARCHITECTURE.md</code>)</td>
+<td>13. §780 (§776 avant la fusion de <code>main</code>) ne disait pas que le registre l'écrit</td>
+<td>vrai ; corrigé : une ligne à son tableau, avec sa raison (<code>ARCHITECTURE.md:45223</code>)</td>
 </tr>
 <tr>
 <td>ce qu'elle n'a pas pu vérifier</td>

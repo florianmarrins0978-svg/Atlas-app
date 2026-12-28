@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { Pool } from "pg";
 import { pool } from "../src/server/db/client";
+import { sousSonContexte } from "./_sous-son-contexte";
 import * as entreprisesRepo from "../src/server/repositories/entreprises";
 import { ajouterDevisRecu, creerSociete, prixAchatCandidats } from "../src/server/repositories/fournisseurs-partenaires";
 import {
@@ -62,21 +63,9 @@ type PrixEnBase = {
 const proprietaire = new Pool({ connectionString: process.env.DATABASE_ADMIN_URL });
 const jour = jourNumerique(jourIso(new Date()));
 
-async function sousLEntreprise<T>(ctx: Ctx, requete: string, valeurs: unknown[] = []): Promise<T[]> {
-  const c = await proprietaire.connect();
-  try {
-    await c.query("BEGIN");
-    await c.query(`SELECT set_config('app.entreprise_id', $1, true)`, [ctx.entrepriseId]);
-    const r = await c.query(requete, valeurs);
-    await c.query("COMMIT");
-    return r.rows as T[];
-  } catch (e) {
-    await c.query("ROLLBACK");
-    throw e;
-  } finally {
-    c.release();
-  }
-}
+/** Une requête nue, sous le contexte de l'entreprise, par la porte commune des suites. */
+const sousLEntreprise = <T>(ctx: Ctx, requete: string, valeurs: unknown[] = []): Promise<T[]> =>
+  sousSonContexte(proprietaire, ctx.entrepriseId, async (c) => (await c.query(requete, valeurs)).rows as T[]);
 
 async function entreprise(n: string): Promise<Ctx> {
   const { entreprise: e, utilisateurId } = await entreprisesRepo.creerEntreprise(
@@ -438,7 +427,7 @@ async function main() {
     }
   });
 
-  await test("une étiquette reprise pendant que son ancien prix se retire, dix fois : elle le remplace, s'ajoute, ou dit de réessayer ; jamais deux prix", async () => {
+  await test("une étiquette reprise pendant que son ancien prix se retire, dix fois : elle le remplace ou s'ajoute ; jamais deux prix, jamais « Réessayez »", async () => {
     const issues = new Set<string>();
     for (let i = 0; i < 10; i++) {
       const s = await creerSociete(A, "fournisseur", `Pépinière étiquette ${i}`);
@@ -457,16 +446,40 @@ async function main() {
         assert.deepEqual(vigueur, ["Laurier C5L|14.00|12.00"], `essai ${i}`);
         issues.add("remplacé");
       } else {
-        // Elle lisait l'ancien quand il est parti : elle le dit, et rejouée elle s'ajoute.
-        assert.deepEqual(e, { ok: false, raison: "Le prix n’a pas pu être enregistré. Réessayez." }, `essai ${i}`);
-        assert.deepEqual(r, { ok: true }, `essai ${i}`);
-        assert.deepEqual(vigueur, [], `essai ${i}`);
-        assert.deepEqual(await ajouterLEtiquetteAction(s.id, laurier, "14"), { ok: true }, `essai ${i} : rejouée`);
-        assert.deepEqual(await enVigueur(A, s.id), ["Laurier C5L|14.00|"], `essai ${i} : rejouée`);
-        issues.add("dit, puis rejouée");
+        assert.fail(`essai ${i} : l'étiquette est refusée (${JSON.stringify(e)}), le prix est perdu`);
       }
     }
     console.log(`     (issues vues : ${[...issues].join(", ")})`);
+  });
+
+  // La revue du 28 décembre 2026 : une ligne dont l'ancien prix part pendant
+  // qu'elle le remplace était comptée refusée, et l'étiquette répondait
+  // « Réessayez ». Ici sans hasard : l'ancien est tenu, l'étiquette l'attend,
+  // puis il part.
+  await test("une étiquette dont l'ancien prix part pendant qu'elle le remplace s'ajoute, sans « Réessayez »", async () => {
+    const s = await creerSociete(A, "fournisseur", "Pépinière tenue");
+    const laurier = { nom: "Laurier C5L", reference: "LAU-TENU" };
+    assert.deepEqual(await ajouterLEtiquetteAction(s.id, laurier, "12"), { ok: true });
+    const ancien = await vivant(A, s.id, "Laurier C5L");
+    const tenue = await proprietaire.connect();
+    try {
+      await tenue.query("BEGIN");
+      await tenue.query("SELECT set_config('app.entreprise_id', $1, true)", [A.entrepriseId]);
+      await tenue.query("SELECT id FROM prix_achat WHERE id = $1 FOR UPDATE", [ancien.id]);
+      const etiquette = ajouterLEtiquetteAction(s.id, laurier, "14");
+      // L'étiquette a lu ses prix, et attend l'ancien pour le remplacer.
+      const attend = async () => (await pool.query<{ n: number }>("SELECT count(*)::int AS n FROM pg_stat_activity WHERE wait_event_type = 'Lock' AND datname = current_database()")).rows[0]!.n > 0;
+      for (let t = 0; !(await attend()); t++) {
+        assert.ok(t < 200, "l'étiquette n'attend jamais l'ancien : le cas ne mesure rien");
+        await new Promise((r) => setTimeout(r, 25));
+      }
+      await tenue.query("UPDATE prix_achat SET deleted_at = now() WHERE id = $1", [ancien.id]);
+      await tenue.query("COMMIT");
+      assert.deepEqual(await etiquette, { ok: true });
+    } finally {
+      tenue.release();
+    }
+    assert.deepEqual(await enVigueur(A, s.id), ["Laurier C5L|14.00|"]);
   });
 
   await test("un devis pris pendant une hausse, dix fois : chaque ligne prise ou dite refusée, jamais deux prix pour un article", async () => {

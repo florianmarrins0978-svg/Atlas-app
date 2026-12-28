@@ -8,6 +8,7 @@ import { enEuros, memeValeur } from "./euros";
 import { nombreDicte } from "./prestation-structuree";
 import { jourNumerique } from "./jour";
 import { tauxLisible } from "./reduction-devis";
+import { champDuModele } from "./json-du-modele";
 
 /**
  * CE QU'IL PAIE, ET LA MARGE QU'IL Y MET — sa planche du 18 et du 19 octobre
@@ -101,12 +102,22 @@ export function lireTelephone(brut: string): { ok: true; telephone: string | nul
 }
 
 /**
- * Le nom d'une fourniture tel qu'il s'enregistre : espaces resserrés, 160
- * signes au plus. Vide : pas de nom, et le prix se refuse. Tapé, lu sur un
- * devis ou sur une étiquette, il passe par cette seule règle.
+ * Le nom d'une fourniture tel qu'il s'enregistre : la règle de tout champ lu
+ * (`champDuModele`, les espaces resserrés), 160 signes au plus. `null` : pas
+ * de nom, et le prix se refuse. Tapé, lu sur un devis ou sur une étiquette, il
+ * passe par cette seule règle.
  */
-export function nomDuPrix(brut: unknown): string {
-  return typeof brut === "string" ? brut.replace(/\s+/g, " ").trim().slice(0, 160) : "";
+export function nomDuPrix(brut: unknown): string | null {
+  return champDuModele(brut, 160);
+}
+
+/**
+ * Sa référence (le code de l'article, ou le code-barres), par la même règle :
+ * 60 signes au plus, `null` si rien n'est écrit. Lue sur un devis, sur une
+ * étiquette, ou renvoyée par l'écran, elle ne se borne qu'ici.
+ */
+export function referenceDuPrix(brut: unknown): string | null {
+  return champDuModele(brut, 60);
 }
 
 /** Le plus long début ou fin de message gardé (0133). */

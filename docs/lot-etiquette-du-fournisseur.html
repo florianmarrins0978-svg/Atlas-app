@@ -78,7 +78,7 @@
 <tr>
 <td>Les devis supprimés n'enlèvent pas les lignes de prix ajoutées (27 décembre)</td>
 <td><strong>Corrigé.</strong> Un devis retiré emporte ses prix, et ceux qu'il avait remplacés reviennent ; « Annuler » rend tout. Un prix tapé après lui reste, sans son montant barré. Limite : un remplacement fait avant ce lot n'a pas de trace, son devis retiré part sans rien rendre</td>
-<td><code>src/server/repositories/fournisseurs-partenaires.ts</code> (<code>retirerDevisRecu</code>), <code>src/lib/prix-achat.ts</code> (<code>prixQuiRevient</code>, <code>prixAvantApresRetrait</code>), <code>drizzle/0262_un_devis_retire_emporte_ses_prix.sql</code></td>
+<td><code>src/server/repositories/fournisseurs-partenaires.ts</code> (<code>retirerDevisRecu</code>), <code>src/lib/prix-achat.ts</code> (<code>prixQuiRevient</code>, <code>prixAvantApresRetrait</code>), <code>drizzle/0272_un_devis_retire_emporte_ses_prix.sql</code></td>
 </tr>
 <tr>
 <td>Scanner les étiquettes en pépinière</td>
@@ -110,7 +110,7 @@
 <li><code>prixAProposer</code> dit ce qui est proposé, et sinon pourquoi rien : la raison de la lecture, « Cause n'y a trouvé aucun article. », ou les lignes laissées de côté.</li>
 <li><code>ecarteesEnMots</code> dit les lignes laissées de côté d'une seule façon, sur la fiche et sur le plan d'arrosage, qui les taisait. Le compte réunit les lignes sans nom, sans prix hors taxes et, sur un tableur, les doublons : la phrase les nomme toutes.</li>
 <li>« Retirer » sous chaque devis reçu (<code>retirerDevisRecuAction</code>, <code>retirerDevisRecu</code>, <code>useRetraits</code>). Le fichier reste au stockage et part dans ta sauvegarde.</li>
-<li>Ses prix partent avec lui, dans la même transaction. Un prix remplacé garde désormais la trace de la ligne qu'il remplace (<code>prix_achat.remplace_id</code>, migration 0262, clé double dans l'entreprise) ; au retrait, celle-ci revient (<code>prixQuiRevient</code>), en passant les prix des devis retirés. Un prix plus récent reste, et son prix barré prend celui d'avant le devis retiré (<code>prixAvantApresRetrait</code>, <code>prixBarre</code>).</li>
+<li>Ses prix partent avec lui, dans la même transaction. Un prix remplacé garde désormais la trace de la ligne qu'il remplace (<code>prix_achat.remplace_id</code>, migration 0272, clé double dans l'entreprise) ; au retrait, celle-ci revient (<code>prixQuiRevient</code>), en passant les prix des devis retirés. Un prix plus récent reste, et son prix barré prend celui d'avant le devis retiré (<code>prixAvantApresRetrait</code>, <code>prixBarre</code>).</li>
 <li>À l'écran, pendant « Annuler », les prix du devis se masquent avec lui (<code>prixEncoreLa</code>), et un document déposé dans ces six secondes ne les rapproche plus.</li>
 <li>Le tiroir des retraits garde une ligne écrite masquée jusqu'à ce que la page redemandée soit peinte (<code>useRetraits</code>, <code>ecrits</code>). Avant, elle reparaissait entre la réponse de l'écriture et ce retour : 48 ms en local pour les deux prix du devis retiré, davantage sur ton téléphone. Le défaut valait pour les dix-sept écrans qui retirent.</li>
 <li>Le tiroir des retraits contracte « de » : « Annuler le retrait du devis », plus « de le devis » ; et la remise du devis est féminine (<code>deLibelle</code>).</li>
@@ -363,10 +363,10 @@
 <td><code>npm run test:e2e -- --seulement "reduction-devis"</code> (verte)</td>
 </tr>
 <tr>
-<td>Migration 0262 (<code>remplace_id</code>, unicité et clé double)</td>
+<td>Migration 0272 (<code>remplace_id</code>, unicité et clé double)</td>
 <td><code>test-liens-dans-l-entreprise-db.ts</code> exige une clé double entre deux tables de l'entreprise : la première version (clé simple) y était dénoncée</td>
 <td><code>npm run db:migrate</code> au démarrage de ton espace</td>
-<td><code>npx tsx scripts/test-migration-0262-base-habitee.ts</code> (5/5, sous <code>atlas_owner</code>, deux entreprises, FORCE RLS) ; <code>test-liens-dans-l-entreprise-db.ts</code> (vert ; la clé simple remise, la requête la dénonce)</td>
+<td><code>npx tsx scripts/test-migration-0272-base-habitee.ts</code> (5/5, sous <code>atlas_owner</code>, deux entreprises, FORCE RLS) ; <code>test-liens-dans-l-entreprise-db.ts</code> (vert ; la clé simple remise, la requête la dénonce)</td>
 </tr>
 <tr>
 <td><code>retirerDevisRecu</code> emporte ses prix</td>
@@ -698,7 +698,7 @@
 <td>26/26</td>
 </tr>
 <tr>
-<td><code>npx tsx scripts/test-migration-0262-base-habitee.ts</code>, <code>test-liens-dans-l-entreprise-db.ts</code></td>
+<td><code>npx tsx scripts/test-migration-0272-base-habitee.ts</code>, <code>test-liens-dans-l-entreprise-db.ts</code></td>
 <td>5/5, vert</td>
 </tr>
 <tr>
@@ -719,7 +719,7 @@
 </tr>
 <tr>
 <td>Le 27 décembre au soir, <code>npx tsx scripts/test-devis-retire-emporte-ses-prix-db.ts</code> (neuve, sous <code>atlas_app</code>, par les actions)</td>
-<td>12/12. Les situations : une chaîne de trois prix retirée par le milieu puis par la fin, et dans l'autre ordre ; deux lignes du même devis pour la même pièce ; une facture qui a remplacé un prix du devis (elle ne se retire pas, son prix reste, son prix barré se refait ou disparaît) ; un remplacement d'avant 0262 ; un prix retiré à la main avant son devis ; le même devis retiré deux fois ; seize chaînes retirées au même instant ; une autre entreprise ; la sauvegarde ; une société effacée pour de bon ; et, à la fin, la société témoin et les prix de B relus à l'identique</td>
+<td>12/12. Les situations : une chaîne de trois prix retirée par le milieu puis par la fin, et dans l'autre ordre ; deux lignes du même devis pour la même pièce ; une facture qui a remplacé un prix du devis (elle ne se retire pas, son prix reste, son prix barré se refait ou disparaît) ; un remplacement d'avant 0272 ; un prix retiré à la main avant son devis ; le même devis retiré deux fois ; seize chaînes retirées au même instant ; une autre entreprise ; la sauvegarde ; une société effacée pour de bon ; et, à la fin, la société témoin et les prix de B relus à l'identique</td>
 </tr>
 <tr>
 <td>Les 47 suites hors navigateur du lot (la liste : sa commande dans les inventaires), contre la base montée</td>
@@ -740,6 +740,7 @@
 </tbody></table></div>
 <h2 id="la-batterie">La batterie</h2>
 <p>Pas jouée : niveau 3, <code>npm run verifier:avant-livraison</code> attend ton « oui ».</p>
+<p>Le 28 décembre, à sa demande (« Prend la session 6 avec toi et joue une seul batterie pour vous deux »), la session de la méthode des taux a fusionné cette branche avec la sienne et <code>main</code>. La migration du devis retiré passe de 0262 à 0272 : la branche <code>claude/relaxed-noether-61oz7k</code> porte une autre 0262 (<code>git ls-tree --name-only origin/claude/relaxed-noether-61oz7k drizzle/</code>), et 0272 est au-dessus de tout numéro pris (<code>CLAUDE.md</code> §6). Elle n'est passée sur aucune base suivie : son nom peut changer. Ses paragraphes d'<code>ARCHITECTURE.md</code> deviennent §781 et §782, <code>main</code> gardant sa place.</p>
 <h2 id="la-mesure">La mesure</h2>
 <ul>
 <li>trouvé par la revue : 38 (13 le 26, dont 11 corrigées ; 12 le 27, dont 11 corrigées ; 13 le 27 au soir, dont 11 corrigées, et 2 points vérifiés, dont 1 corrigé)</li>

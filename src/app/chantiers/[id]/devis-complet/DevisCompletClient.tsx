@@ -2478,7 +2478,7 @@ export default function DevisCompletClient(props: Props) {
             if (Number(taux) <= avant) {
               return { refus: `Au-dessus de ${tauxLisible(String(avant))} %, ce que les acomptes d'avant règlent déjà.` };
             }
-            return { taux };
+            return { valeur: taux };
           }}
           apercu={(taux) => {
             const ttc = (totalHt + totalTva).toFixed(2);

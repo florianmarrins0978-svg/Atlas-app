@@ -209,7 +209,16 @@ async function main() {
     await tiroirFerme();
     assert.deepEqual(await resume(societeId), [`Albizia ${M}|250.00|235.00`, `Buis ${M}|9.90|`], "Annuler n'a pas empêché la hausse.");
     await augmenter({ tape: "7,5" }, "Augmenter les 2 prix de 7,5 %");
+    // Ni un devis : écrite d'abord, la hausse rend ses prix les siens, et le
+    // devis retiré ensuite ne les emportait plus (la revue du 28 décembre 2026).
+    await page.locator('[data-atlas="partie-devis"]').click();
+    const retirerLeDevis = page.locator('[data-atlas="retirer-le-devis"]');
+    await retirerLeDevis.first().waitFor();
+    assert.ok(await retirerLeDevis.first().isDisabled(), "Un devis se retire pendant qu'une hausse attend.");
     await tiroirFerme();
+    // La hausse écrite et la fiche redemandée, le devis se retire de nouveau.
+    await page.waitForFunction(() => document.querySelector('[data-atlas="retirer-le-devis"]')?.hasAttribute("disabled") === false, undefined, { timeout: 15_000 });
+    await page.locator('[data-atlas="partie-prix"]').click();
     await ligne(`Albizia ${M}`).filter({ hasText: "268,75" }).waitFor();
     await enBaseApres(societeId, [`Albizia ${M}|268.75|250.00`, `Buis ${M}|10.64|9.90`]);
     for (const p of await prixActifs(societeId)) assert.match(p.source, /^Augmenté de 7,5 % le \d{2}\/\d{2}\/\d{4}$/);

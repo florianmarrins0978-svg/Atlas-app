@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { Pool } from "pg";
 import { pool } from "../src/server/db/client";
+import { sousSonContexte } from "./_sous-son-contexte";
 import * as entreprisesRepo from "../src/server/repositories/entreprises";
 import {
   ajouterDevisRecu,
@@ -47,21 +48,9 @@ type PrixEnBase = { id: string; nom: string; prix: string; avant: string | null;
 
 const proprietaire = new Pool({ connectionString: process.env.DATABASE_ADMIN_URL });
 
-async function sousLEntreprise<T>(ctx: Ctx, requete: string, valeurs: unknown[] = []): Promise<T[]> {
-  const c = await proprietaire.connect();
-  try {
-    await c.query("BEGIN");
-    await c.query(`SELECT set_config('app.entreprise_id', $1, true)`, [ctx.entrepriseId]);
-    const r = await c.query(requete, valeurs);
-    await c.query("COMMIT");
-    return r.rows as T[];
-  } catch (e) {
-    await c.query("ROLLBACK");
-    throw e;
-  } finally {
-    c.release();
-  }
-}
+/** Une requête nue, sous le contexte de l'entreprise, par la porte commune des suites. */
+const sousLEntreprise = <T>(ctx: Ctx, requete: string, valeurs: unknown[] = []): Promise<T[]> =>
+  sousSonContexte(proprietaire, ctx.entrepriseId, async (c) => (await c.query(requete, valeurs)).rows as T[]);
 
 async function entreprise(n: string): Promise<Ctx> {
   const { entreprise: e, utilisateurId } = await entreprisesRepo.creerEntreprise(

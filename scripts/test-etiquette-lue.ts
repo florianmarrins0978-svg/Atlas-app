@@ -76,7 +76,7 @@ cas("le nom du prix est l'étiquette telle qu'imprimée : deux tailles font deux
   assert.equal(nomDeLEtiquette(photinia), "Photinia x fraseri 'Red Robin' C10L 080/100");
   assert.notEqual(nomDeLEtiquette(photinia), nomDeLEtiquette({ ...photinia, taille: "100/125" }));
   assert.equal(nomDeLEtiquette({ ...photinia, contenant: null, taille: null }), "Photinia x fraseri 'Red Robin'");
-  assert.equal(nomDeLEtiquette({ ...photinia, designation: "P".repeat(200) }).length, 160);
+  assert.equal(nomDeLEtiquette({ ...photinia, designation: "P".repeat(200) })?.length, 160);
 });
 
 cas("le pot se dit en litres, seulement quand l'écriture est celle d'un contenant", () => {

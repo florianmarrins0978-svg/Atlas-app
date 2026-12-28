@@ -48,11 +48,11 @@ Trié le 26 décembre 2026 (`docs/lot-tri-du-todo.md`) : 410 entrées en sont so
 - À lui : A (une seule ligne, cochée, recommandée) ou B (plus de question) chez qui répond « Des ventes de biens » ; chez qui fait « Les deux », le titre « Je reverse la TVA de mes prestations ». Avec sa comptable : une facture « Les deux » comptée comme des prestations.
 - Puis le code, après le lot « Ce que vous facturez » (branche `claude/relaxed-noether-61oz7k`) : une règle pure du mois où la TVA d'une facture est due, selon sa catégorie, lue par le relevé, la plage dorée et le dossier comptable.
 
-## ⏳ LES PRIX D'UN FOURNISSEUR : SCANNER, IMPORTER, CHANGER, RETIRER PLUSIEURS, AUGMENTER (27 décembre 2026) : CODÉ SUR LA BRANCHE, ATTEND LA BATTERIE
+## ⏳ LES PRIX D'UN FOURNISSEUR : SCANNER, IMPORTER, CHANGER, RETIRER PLUSIEURS, AUGMENTER (27 décembre 2026) : FUSIONNÉ AVEC LA MÉTHODE DES TAUX, UNE SEULE BATTERIE
 
 - Sa planche (`appli/soignee/prix-du-fournisseur.html`) est codée sur la branche `claude/blissful-galileo-6y17q0`, avec le lot de l'étiquette qui la précède : `docs/lot-gestes-des-prix-du-fournisseur.md`, `ARCHITECTURE.md` §782. Ses choix : A pour le prix d'une étiquette ; ni photo ni devis gardés ; « PDF » ouvre aussi Excel.
 - **À jouer sur son espace** : le vrai lecteur d'étiquettes (`lireEtiquette`) sur ses deux photos du photinia, puis « Ajouter, étiquette suivante » qui rouvre l'appareil. Ici, le compte OpenAI de la session est à sec (429 `insufficient_quota`) et le serveur des suites n'a pas de lecteur.
-- À lui : la batterie (niveau 3, la migration 0272 du lot de l'étiquette), puis `main`.
+- Fusionné le 28 décembre 2026 sur `claude/eager-thompson-3pcx0j`, avec la méthode des taux : une seule batterie pour les deux (niveau 3, migrations 0268 et 0272), sur son go (« Ok »), puis `main` (`docs/lot-fusion-methode-d-et-prix-du-fournisseur.md`).
 - À lui : la visite guidée (`appli/visite-guidee.html`) fige encore l'ancienne partie « Prix » d'un fournisseur ; la refaire demande une base de démonstration amorcée.
 
 ## ⏳ VU PENDANT LE TRI DU 26 DÉCEMBRE 2026 : HORS DE TODO.md JUSQU'ICI, À CORRIGER DANS LEUR PROPRE LOT
@@ -119,7 +119,8 @@ Trié le 26 décembre 2026 (`docs/lot-tri-du-todo.md`) : 410 entrées en sont so
 
 - Sa demande : *« Pour la 2, tu peux me faire la planche »* ; la planche : `appli/soignee/dossier-dit-la-methode.html` (`docs/lot-planche-dossier-dit-la-methode.md`). Sa réponse : *« À »*, une phrase en tête du registre des ventes.
 - Codée sur la branche de la méthode des taux (`claude/eager-thompson-3pcx0j`) : `phraseDeLaMethode`, `src/lib/dossier-du-comptable.ts`. Le détail : `docs/lot-dossier-dit-la-methode.md`.
-- Niveau 3 avec la méthode : `npm run verifier:avant-livraison` sur son « oui », puis `main`.
+- Niveau 3 avec la méthode et les prix du fournisseur : une seule batterie, sur son go du 28 décembre 2026 (`docs/lot-fusion-methode-d-et-prix-du-fournisseur.md`).
+- Son « Ok » du 28 décembre 2026 : l'Excel du dossier le dit aussi, sur la ligne de la facture d'acompte (« D'abord la part au taux le plus haut »).
 
 ## ✅ TVA COLLECTÉE : UNE LIGNE PAR FACTURE, LA FACTURE OUVERTE SURLIGNÉE (26 décembre 2026) : SUR `main`, BATTERIE COMMUNE ; L'ACOMPTE ET LES ACOMPTES À PART SONT PASSÉS DANS LA MÉTHODE DES TAUX
 
@@ -132,7 +133,7 @@ Trié le 26 décembre 2026 (`docs/lot-tri-du-todo.md`) : 410 entrées en sont so
 ## ⏳ TVA : D'ABORD LE TAUX LE PLUS HAUT, EN RÉGLAGE (27 décembre 2026) : SUR LA BRANCHE ; BATTERIE ET `main` SUR SON GO
 
 - Le détail : `docs/lot-tva-methode-d.md`. La règle : `src/lib/methode-des-taux.ts` ; le réglage : `src/app/reglages/MethodeDesTaux.tsx` ; la migration : `drizzle/0268_methode_des_taux.sql`.
-- Niveau 3 : `npm run verifier:avant-livraison` sur son « oui », puis `main`.
+- Niveau 3 : une seule batterie avec les prix du fournisseur, sur son go du 28 décembre 2026 (`docs/lot-fusion-methode-d-et-prix-du-fournisseur.md`), puis `main`.
 - ~~À lui : la facture de solde reprend un acompte en TTC, sans son taux.~~ Pas besoin, sa réponse du 27 décembre 2026 : « ce que les impôts vont voir, c'est que l'acompte de 30% de la somme totale du devis a été payé à 513 €, et que à la fin, dans la TVA, s'il fait le calcul, il va voir que les 513 € plus la facture acquittée sur l'ensemble, toute la TVA a été payée ». Le taux de l'acompte est écrit sur sa facture d'acompte.
 - ~~À lui : le dossier du comptable dit le régime de TVA, pas la méthode des taux (`src/server/pdf/dossier-comptable-pdf.ts`). Sa demande du 27 décembre 2026 : *« Pour la 2, tu peux me faire la planche »* ; la planche : `appli/soignee/dossier-dit-la-methode.html`.~~ Fait : sa réponse « A », codée sur la branche (`docs/lot-dossier-dit-la-methode.md`).
 

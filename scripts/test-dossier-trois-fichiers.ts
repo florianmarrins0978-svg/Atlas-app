@@ -21,7 +21,7 @@ import {
 import { entreesDuReleve } from "../src/lib/exigibilite-tva";
 import { COLONNES_FEC, ecrituresDuDossier, ecrituresEquilibrees, enIso885915, montantFec, nomDuFec, texteDuFec, type EcritureFec, type EntreeDuFec } from "../src/lib/fec-import";
 import { feuillesDuDossier, nomDeLExcel, sortiesDansLOrdre } from "../src/lib/excel-du-dossier";
-import { ecrireClasseur } from "../src/lib/xlsx";
+import { ecrireClasseur, largeurDeLaColonne } from "../src/lib/xlsx";
 import { lireClasseur } from "../src/server/import/lire-classeur";
 
 // LE DOSSIER DU COMPTABLE EN TROIS FICHIERS — ce que le PDF, l'Excel et le FEC
@@ -357,6 +357,48 @@ async function main() {
     assert.equal(lues[2]![3], "Élagage des platanes. Moins l'acompte F-2026-040", "la facture des travaux ne nomme pas sa facture d'acompte");
     const formule = feuilles[0]!.lignes.at(-1)![8] as { t: string; f: string };
     assert.equal(formule.f, 'SUMIF(E2:E5,"706",I2:I5)', "le total de l'Excel recalculé compterait la facture d'acompte");
+  });
+
+  // Sa réponse « Ok » du 28 décembre 2026 : l'Excel n'a pas la phrase du
+  // registre (sa première ligne porte les titres, figés et filtrés) ; la ligne
+  // de la facture d'acompte payée d'abord au taux le plus haut le dit.
+  await test("l'Excel dit sur sa ligne qu'une facture d'acompte a payé d'abord la part au taux le plus haut, et seulement elle", async () => {
+    const base = { date: "2026-10-01", creeeLe: new Date("2026-10-01T09:00:00Z"), client: "SARL Bâtir Ouest", payeLe: "2026-10-01", parTaux: [{ taux: "20.00", ht: 42750, tva: 8550 }], ht: 42750, tva: 8550, ttc: 51300 };
+    const dAbord = { ...base, numero: "F-2026-040", devis: "D-2026-004", paiementId: "pa", dAbordLePlusHaut: true };
+    const aProportion = { ...base, numero: "F-2026-039", devis: "D-2026-003", paiementId: "pb", dAbordLePlusHaut: false };
+    const feuilles = feuillesDuDossier({
+      ventes: registre.periode,
+      facturesDAcompte: [aProportion, dAbord],
+      piecesDesAcomptes: piecesDesAcomptes([aProportion, dAbord]),
+      lignes,
+      ecritures,
+      comptes: { ...COMPTES, tvaDeductible: "44566", tvaImmobilisations: "44562" },
+      corrections: [],
+      compteDesVentes: "706",
+      pageDe: {},
+    });
+    const lues = lireClasseur(await ecrireClasseur(feuilles, new Date("2026-11-02T10:00:00Z")));
+    const ligne = (numero: string) => lues.find((r) => r[0] === numero);
+    assert.equal(ligne("F-2026-040")?.[3], "Facture d'acompte, devis D-2026-004. D'abord la part au taux le plus haut");
+    assert.equal(ligne("F-2026-039")?.[3], "Facture d'acompte, devis D-2026-003", "une facture d'acompte à proportion dit une méthode");
+    assert.equal(lues[0]![0], "N° de facture", "la première ligne n'est plus celle des titres : le filtre et le tri tombent");
+    assert.ok(!lues.flat().some((c) => c.includes("puis la suivante")), "la phrase du registre est entrée dans l'Excel");
+    // Trouvé par la revue : écrits dans une colonne de 26 caractères, à côté du
+    // 4191, ces mots étaient coupés à l'écran. La colonne prend le plus long de
+    // ses textes, et chaque autre garde sa largeur quand rien n'y déborde.
+    const feuille = entreesDuZip(await ecrireClasseur(feuilles, new Date("2026-11-02T10:00:00Z"))).get("xl/worksheets/sheet1.xml") ?? "";
+    const largeurs = [...feuille.matchAll(/<col min="(\d+)" max="\d+" width="(\d+)"/g)].map((m) => [Number(m[1]), Number(m[2])]);
+    const texte = "Facture d'acompte, devis D-2026-004. D'abord la part au taux le plus haut";
+    assert.deepEqual(largeurs.find(([k]) => k === 4), [4, texte.length + 1], "la colonne du chantier coupe la ligne de la facture d'acompte");
+    assert.deepEqual(largeurs.find(([k]) => k === 5), [5, 9], "la colonne du compte s'est élargie sans texte qui déborde");
+  });
+
+  await test("une colonne de l'Excel s'élargit jusqu'au plus long de ses textes, entre sa largeur et 100 caractères", async () => {
+    const T = (v: string) => ({ t: "texte" as const, v });
+    assert.equal(largeurDeLaColonne({ lignes: [[T("Client")], [T("Mme Petit")]] }, 0, 22), 22);
+    assert.equal(largeurDeLaColonne({ lignes: [[T("Client")], [T("SARL Les Jardins du Val de Loire et de la Sèvre")]] }, 0, 22), 48);
+    assert.equal(largeurDeLaColonne({ lignes: [[T("x".repeat(300))]] }, 0, 22), 100);
+    assert.equal(largeurDeLaColonne({ lignes: [[{ t: "nombre", v: 1234567890123 }]] }, 0, 12), 12, "un nombre a son format, sa largeur reste");
   });
 
   await test("sans banque, l'Excel nomme la colonne « Paiement » et dit l'apport, comme le PDF", async () => {
