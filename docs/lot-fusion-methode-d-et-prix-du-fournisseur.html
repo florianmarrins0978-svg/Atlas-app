@@ -108,7 +108,7 @@
 </tr>
 <tr>
 <td>une seule batterie pour les deux</td>
-<td><strong>jouée</strong> : un rouge, venu du lot, corrigé et rejoué seul ; <code>main</code> attend une seconde batterie, sur son « oui »</td>
+<td><strong>jouée</strong> : un rouge, venu du lot, corrigé ; la correction étant de niveau 3, une seconde batterie sur son « oui », verte au rattrapage ; <strong>sur <code>main</code></strong></td>
 <td>« La batterie »</td>
 </tr>
 </tbody></table></div>
@@ -551,7 +551,43 @@
 </tbody></table></div>
 <p><strong>Le rouge venait de ce lot.</strong> Le mode d'emploi de l'assistant prouve chaque geste par un morceau de son écran (<code>src/lib/fiches-mode-emploi/entreprise.ts</code>, la fiche <code>fournisseur-prix</code>) ; la seconde revue avait déplacé deux de ces morceaux : le libellé « Retirer le devis » vit dans <code>BoutonRetirer</code>, et les hausses proposées dans <code>HAUSSES_PROPOSEES</code>. La suite l'a dit : « Le code a bougé sous le mode d'emploi ». Corrigé dans la fiche : ses preuves citent <code>quoi={…le devis…}</code> et <code>raccourcis={HAUSSES_PROPOSEES}</code>, et, par <code>ailleurs</code>, <code>HAUSSES_PROPOSEES = ["5", "10", "15"]</code> dans <code>src/lib/feuilles-du-taux.ts</code>, là où vivent désormais les « 5, 10, 15 % » que la fiche enseigne. <code>npx tsx scripts/test-mode-emploi.ts</code> : 39 sur 39, trois fois.</p>
 <p><strong>Pourquoi les listes du lot ne l'avaient pas prise</strong> : elles suivent les <code>import</code> des modules touchés, et cette suite lit les écrans comme du texte, sans les importer. Le même défaut ailleurs : la suite lit toutes les fiches, toutes vertes.</p>
-<p><strong>Le rattrapage est refusé, et c'est la règle du dépôt</strong> : <code>npx tsx scripts/verifier-ce-qui-a-bouge.ts</code> rend « Le rattrapage ne suffit pas : ce que le lot a changé atteint le niveau 3 ». Le chemin de la fiche (<code>src/lib/fiches-mode-emploi/entreprise.ts</code>) tombe sous la règle de la sécurité (<code>scripts/_niveau-de-risque.mjs:349</code>, « authentification, sessions, isolation ou rôles »), et une correction de niveau 3 ne se rattrape pas (<code>scripts/verifier-ce-qui-a-bouge.ts:136</code>). Le témoin de la batterie reste rouge d'un rouge neuf : <code>scripts/garde-fusion-main.mjs</code> refuserait <code>main</code>. Rien n'est poussé sur <code>main</code>. <strong>Une seconde batterie entière attend son « oui »</strong> (<code>CLAUDE.md</code> §5 : il n'en a donné qu'une).</p>
+<p><strong>Le rattrapage est refusé, et c'est la règle du dépôt</strong> : <code>npx tsx scripts/verifier-ce-qui-a-bouge.ts</code> rend « Le rattrapage ne suffit pas : ce que le lot a changé atteint le niveau 3 ». Le chemin de la fiche (<code>src/lib/fiches-mode-emploi/entreprise.ts</code>) tombe sous la règle de la sécurité (<code>scripts/_niveau-de-risque.mjs:349</code>, « authentification, sessions, isolation ou rôles »), et une correction de niveau 3 ne se rattrape pas (<code>scripts/verifier-ce-qui-a-bouge.ts:136</code>). Le témoin de la batterie reste rouge d'un rouge neuf : <code>scripts/garde-fusion-main.mjs</code> refuserait <code>main</code>. Rien n'était donc poussé sur <code>main</code> : une seconde batterie entière attendait son « oui » (<code>CLAUDE.md</code> §5 : il n'en avait donné qu'une).</p>
+<h3 id="la-seconde-batterie-sur-son--oui-">La seconde batterie, sur son « oui »</h3>
+<p>Sa réponse du 28 décembre 2026 : <em>« Oui lance la batterie et pousse sur main »</em>. <code>npm run verifier:avant-livraison</code>, sur <code>5ce02f813</code>.</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Passage</th>
+<th>Ce qui s'est passé</th>
+</tr></thead><tbody>
+<tr>
+<td>le premier</td>
+<td><strong>invalide</strong> : le conteneur avait redémarré, PostgreSQL était arrêté ; l'étape « Atelier » l'a dit (« La base d'essai est INJOIGNABLE », <code>ECONNREFUSED 127.0.0.1:5432</code>), et 304 suites sont tombées faute de base. Rien de l'application. Base remontée (<code>source scripts/monter-base-locale.sh</code> : « PostgreSQL et Redis sont prêts, base migrée »)</td>
+</tr>
+<tr>
+<td>le second</td>
+<td>refusé par l'outil, code 2 : « LE VERDICT PRÉCÉDENT ÉTAIT ROUGE, on rejoue ses rouges » ; le code n'ayant pas bougé, c'est le chemin du dépôt : <code>npx tsx scripts/verifier-ce-qui-a-bouge.ts</code></td>
+</tr>
+<tr>
+<td>le rattrapage des 304</td>
+<td>Types, Lint, Atelier et Données de démonstration verts ; <strong>suites base 798 sur 798</strong> ; <strong>suites navigateur 278 sur 279</strong></td>
+</tr>
+<tr>
+<td>le rouge</td>
+<td><code>test-bloquer-sans-devis-e2e.ts</code>, « un chantier qui attend, venu d'un devis parti, reçoit un travail à côté du devis » : la carte du 4 janvier 2027 n'a montré ni la fiche ni le nom du chantier en 15 secondes</td>
+</tr>
+<tr>
+<td>rejoué seul</td>
+<td>vert trois fois, 13 cas sur 13, sur trois décors : la base amorcée (jour visé le 29 décembre, second le 30) ; fin décembre occupée, pour que la suite travaille en janvier 2027 (jours visés le 1er et le 4 janvier) ; le 30 décembre seul occupé, le décor exact de la batterie (29 et 31)</td>
+</tr>
+<tr>
+<td>le rattrapage de ce rouge</td>
+<td>vert, 13 sur 13 : « ✅ Au vert, la fusion est ouverte au niveau 3 »</td>
+</tr>
+<tr>
+<td><code>main</code> refusionné (<code>scripts/planche-figee/composer.mjs</code>, une planche, que le lot ne touche pas)</td>
+<td><code>verifier-ce-qui-a-bouge.ts</code> : « Rattrapage au vert … (niveau 3) », « ✅ Au vert, la fusion est ouverte au niveau 3 »</td>
+</tr>
+</tbody></table></div>
+<p><strong>Pourquoi ce rouge ne vient pas du lot.</strong> Le lot ne touche le planning que par une marge (<code>src/app/planning/TiroirDuBas.tsx:790</code>, <code>mx-[26px]</code> sur le bandeau d'annulation des retraits) : <code>git diff 6c679d4e1 HEAD -- src/app/planning</code>. La première batterie, sur le même code de l'application, le même jour, dans le même ordre de suites (35 suites navigateur avant elle) et avec les mêmes jours visés (29 et 31 décembre), l'avait verte (sa batterie, achevée à 3 h 38). Même code, même décor, un vert et un rouge : un aléa de temps dans la suite, pas une règle de l'écran. Deux pistes écartées par la mesure : le passage d'année (vert en janvier 2027) et un jour hors du mois touché dans la grille (impossible : une case hors du mois n'a pas de <code>data-jour</code>, <code>src/components/atlas/MoisCharge.tsx</code>, <code>caseDuJour</code>). La cause exacte n'est pas trouvée : elle reste ouverte, avec la suite rejouée dans l'ordre de la batterie comme seule façon de la reprendre.</p>
 <h2 id="la-mesure">La mesure</h2>
 <ul>
 <li>trouvé par la revue : 29 (9 par la première, 20 par la seconde, ses trois remarques comptées pour une) : 26 corrigées, dont 3 en partie avec la part écartée dite, et 3 écartées avec leur raison</li>
@@ -563,12 +599,20 @@
 <th>Qui le tranche</th>
 </tr></thead><tbody>
 <tr>
-<td>une seconde batterie entière, puis <code>main</code> : la correction de la fiche est de niveau 3</td>
-<td>lui, par un « oui »</td>
+<td>~~une seconde batterie entière, puis <code>main</code>~~</td>
+<td>fait le 28 décembre 2026, sur son « oui »</td>
 </tr>
 <tr>
-<td>ses questions 1, 2 et 4 du lot des prix du fournisseur</td>
+<td>~~ses questions 2 et 4~~ : sa réponse, rapportée par la session 6, « Supprime les vielles phrases et refait la visite guidée »</td>
+<td>la session 6, dans son propre lot parti de <code>main</code>, avec sa batterie sur son « oui »</td>
+</tr>
+<tr>
+<td>sa question 1 : un prix changé ou augmenté reste quand son devis est retiré (la session conseille de le garder)</td>
 <td>lui</td>
+</tr>
+<tr>
+<td>le rouge aléatoire de <code>test-bloquer-sans-devis-e2e.ts</code> (« un chantier qui attend, venu d'un devis parti »), vert seul trois fois, cause non trouvée</td>
+<td>une session du planning, dans son propre lot : rejouer la suite derrière les 35 qui la précèdent dans la batterie</td>
 </tr>
 <tr>
 <td>le vrai lecteur d'étiquettes, sur ses photos du photinia (<code>npm run verifier:ia</code>)</td>

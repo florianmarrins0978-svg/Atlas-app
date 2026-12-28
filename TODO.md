@@ -53,12 +53,13 @@ Trié le 26 décembre 2026 (`docs/lot-tri-du-todo.md`) : 410 entrées en sont so
 - À lui : A (une seule ligne, cochée, recommandée) ou B (plus de question) chez qui répond « Des ventes de biens » ; chez qui fait « Les deux », le titre « Je reverse la TVA de mes prestations ». Avec sa comptable : une facture « Les deux » comptée comme des prestations.
 - Puis le code, après le lot « Ce que vous facturez » (branche `claude/relaxed-noether-61oz7k`) : une règle pure du mois où la TVA d'une facture est due, selon sa catégorie, lue par le relevé, la plage dorée et le dossier comptable.
 
-## ⏳ LES PRIX D'UN FOURNISSEUR : SCANNER, IMPORTER, CHANGER, RETIRER PLUSIEURS, AUGMENTER (27 décembre 2026) : FUSIONNÉ AVEC LA MÉTHODE DES TAUX ; UNE SECONDE BATTERIE SUR SON « OUI », PUIS `main`
+## ⏳ LES PRIX D'UN FOURNISSEUR : SCANNER, IMPORTER, CHANGER, RETIRER PLUSIEURS, AUGMENTER (27 décembre 2026) : SUR `main` LE 28 DÉCEMBRE 2026, AVEC LA MÉTHODE DES TAUX ; RESTENT SON ESSAI DU LECTEUR ET SA QUESTION 1
 
 - Sa planche (`appli/soignee/prix-du-fournisseur.html`) est codée sur la branche `claude/blissful-galileo-6y17q0`, avec le lot de l'étiquette qui la précède : `docs/lot-gestes-des-prix-du-fournisseur.md`, `ARCHITECTURE.md` §782. Ses choix : A pour le prix d'une étiquette ; ni photo ni devis gardés ; « PDF » ouvre aussi Excel.
 - **À jouer sur son espace** : le vrai lecteur d'étiquettes (`lireEtiquette`) sur ses deux photos du photinia, puis « Ajouter, étiquette suivante » qui rouvre l'appareil. Ici, le compte OpenAI de la session est à sec (429 `insufficient_quota`) et le serveur des suites n'a pas de lecteur.
-- Fusionné le 28 décembre 2026 sur `claude/eager-thompson-3pcx0j`, avec la méthode des taux (niveau 3, migrations 0268 et 0273). La batterie commune, sur son go (« Ok ») : suites base 797 sur 798, navigateur 279 sur 279 ; le rouge, une preuve du mode d'emploi déplacée par la revue, est corrigé et rejoué seul. Sa correction touche `src/lib/fiches-mode-emploi/entreprise.ts`, de niveau 3 : le rattrapage est refusé, **une seconde batterie entière attend son « oui »**, puis `main` (`docs/lot-fusion-methode-d-et-prix-du-fournisseur.md`).
-- À lui : la visite guidée (`appli/visite-guidee.html`) fige encore l'ancienne partie « Prix » d'un fournisseur ; la refaire demande une base de démonstration amorcée.
+- Fusionné le 28 décembre 2026 sur `claude/eager-thompson-3pcx0j`, avec la méthode des taux (niveau 3, migrations 0268 et 0273). La batterie commune, sur son go (« Ok ») : suites base 797 sur 798, navigateur 279 sur 279 ; le rouge, une preuve du mode d'emploi déplacée par la revue, corrigé. Sa correction étant de niveau 3, une seconde batterie sur son « oui » (« Oui lance la batterie et pousse sur main ») : suites base 798 sur 798, navigateur 279 sur 279 au rattrapage, puis `main` (`docs/lot-fusion-methode-d-et-prix-du-fournisseur.md`, « La batterie »).
+- La visite guidée (`appli/visite-guidee.html`) fige encore l'ancienne partie « Prix » d'un fournisseur. Sa réponse aux questions 2 et 4, rapportée par la session 6 le 28 décembre 2026 : « Supprime les vielles phrases et refait la visite guidée » ; la session 6 la fait dans son propre lot, parti de `main`.
+- À lui : sa question 1 (un prix changé ou augmenté reste quand son devis est retiré ; la session conseille de le garder).
 
 ## ⏳ VU PENDANT LE TRI DU 26 DÉCEMBRE 2026 : HORS DE TODO.md JUSQU'ICI, À CORRIGER DANS LEUR PROPRE LOT
 
@@ -81,6 +82,7 @@ Trié le 26 décembre 2026 (`docs/lot-tri-du-todo.md`) : 410 entrées en sont so
 | ~~à lui de trancher : un chantier venu d'un devis envoyé reçoit-il le bloc ?~~ | tranché le 26 décembre 2026 : *« dans tous les cas […] mais en aucun cas que ça ne rajoute un travail sur le devis »*. Codé : les ajouts vont à côté du devis (`travaux_en_plus`, migration 0261), sur la fiche et sous chaque feuille d'« Ajouter » (`ARCHITECTURE.md` §773) |
 | ~~à lui de trancher : un travail écrit à la main AVANT qu'un devis parte quitte la fiche quand le devis part~~ | tranché le 27 décembre 2026 : *« Laisse comme ça »*. Son choix 1 du 7 octobre reste (`travauxAffiches`) |
 | ~~à lui de trancher : « Poser » du tiroir et le morceau tenu au doigt posent d'un appui, sans bloc~~ | tranché le 27 décembre 2026 : *« Laisse comme ça »*. L'ajout se fait sur la fiche (`PlanningClient.tsx:2335`, `:1432`) |
+| une session du planning, dans son propre lot | `scripts/test-bloquer-sans-devis-e2e.ts`, « un chantier qui attend, venu d'un devis parti », rouge une fois dans la seconde batterie du 28 décembre 2026 (la carte du 4 janvier 2027 sans la fiche ni le nom du chantier, en 15 s), vert seul trois fois et vert dans la première batterie, même code et même décor : cause non trouvée ; la reprendre en rejouant la suite derrière les 35 suites navigateur qui la précèdent dans la batterie (`docs/lot-fusion-methode-d-et-prix-du-fournisseur.md`, « La seconde batterie ») |
 | à lui, à essayer | une fois sur `main` : « Un client », un client choisi, deux travaux, « Poser », puis sa fiche d'intervention ; un chantier venu d'un devis, choisi sous « En attente d'un jour », avec un travail de plus : sur sa fiche, les lignes du devis sans croix, le travail avec la sienne ; « Poser » d'un devis envoyé (« Signe sur son lien ») avec un travail ; un devis expiré, un travail écrit, « Relire le devis » puis « Continuer » : le travail est toujours là |
 
 ## ⏳ FICHE DE SÉCURITÉ, RETOUR ET CONTRAT FIGÉS : CE QUE LES LOTS DES 26 ET 27 DÉCEMBRE 2026 LAISSENT À TRANCHER
@@ -120,11 +122,11 @@ Trié le 26 décembre 2026 (`docs/lot-tri-du-todo.md`) : 410 entrées en sont so
 - À lui : valider la planche finie (le code attend, sa consigne du 27 décembre) ; les colonnes que l'appli n'a pas (Remise, Référence, Code) gardées vides ou retirées d'office.
 - Puis deux lots de code : la forme Cause (la lecture rend toutes les phrases, plusieurs textes posés, la phrase posée n'est plus recopiée dans les notes, pas de fond quand la photo n'en a pas), puis le tableau en cases (la lecture rend les colonnes, une règle pure les range, la référence sur la ligne, la case TVA par taux, le réglage de la forme et des mesures, une seconde mise en page dans `src/server/pdf/document-commun.ts`).
 
-## ⏳ LE DOSSIER DIT LA MÉTHODE DES TAUX (27 décembre 2026) : SA RÉPONSE « A », ET LA LIGNE DE L'EXCEL ; UNE SECONDE BATTERIE SUR SON « OUI », PUIS `main`
+## ✅ LE DOSSIER DIT LA MÉTHODE DES TAUX (27 décembre 2026) : SA RÉPONSE « A », ET LA LIGNE DE L'EXCEL ; SUR `main` LE 28 DÉCEMBRE 2026
 
 - Sa demande : *« Pour la 2, tu peux me faire la planche »* ; la planche : `appli/soignee/dossier-dit-la-methode.html` (`docs/lot-planche-dossier-dit-la-methode.md`). Sa réponse : *« À »*, une phrase en tête du registre des ventes.
 - Codée sur la branche de la méthode des taux (`claude/eager-thompson-3pcx0j`) : `phraseDeLaMethode`, `src/lib/dossier-du-comptable.ts`. Le détail : `docs/lot-dossier-dit-la-methode.md`.
-- Niveau 3 avec la méthode et les prix du fournisseur : la batterie commune jouée le 28 décembre 2026, un rouge corrigé ; une seconde batterie attend son « oui », puis `main` (`docs/lot-fusion-methode-d-et-prix-du-fournisseur.md`).
+- Niveau 3 avec la méthode et les prix du fournisseur : la batterie commune jouée le 28 décembre 2026, un rouge corrigé, puis une seconde batterie sur son « oui », verte, et `main` (`docs/lot-fusion-methode-d-et-prix-du-fournisseur.md`).
 - Son « Ok » du 28 décembre 2026 : l'Excel du dossier le dit aussi, sur la ligne de la facture d'acompte (« D'abord la part au taux le plus haut »).
 
 ## ✅ TVA COLLECTÉE : UNE LIGNE PAR FACTURE, LA FACTURE OUVERTE SURLIGNÉE (26 décembre 2026) : SUR `main`, BATTERIE COMMUNE ; L'ACOMPTE ET LES ACOMPTES À PART SONT PASSÉS DANS LA MÉTHODE DES TAUX
@@ -135,10 +137,11 @@ Trié le 26 décembre 2026 (`docs/lot-tri-du-todo.md`) : 410 entrées en sont so
 - ~~À lui, avec sa comptable : un acompte sur une facture à plusieurs taux reste réparti au prorata ; il faudrait un réglage.~~ Le réglage est codé (27 décembre 2026) : « Un acompte ou un règlement paie », dans Mon entreprise, à proportion par défaut ou d'abord le taux le plus haut. La question 15 (`appli/soignee/questions-au-comptable.html#q15`) demande désormais à sa comptable de valider la seconde.
 - ~~À lui : la planche `appli/soignee/tva-acomptes-a-part.html`, puis le code.~~ Il a choisi la D, pour les factures à deux taux et pour les acomptes, montants en gras, avec le réglage (« Oui code la D avec le réglage ») : codée sur la branche `claude/eager-thompson-3pcx0j`, `docs/lot-tva-methode-d.md`.
 
-## ⏳ TVA : D'ABORD LE TAUX LE PLUS HAUT, EN RÉGLAGE (27 décembre 2026) : UNE SECONDE BATTERIE SUR SON « OUI », PUIS `main`
+## ⏳ TVA : D'ABORD LE TAUX LE PLUS HAUT, EN RÉGLAGE (27 décembre 2026) : SUR `main` LE 28 DÉCEMBRE 2026 ; À ESSAYER PAR LUI
 
 - Le détail : `docs/lot-tva-methode-d.md`. La règle : `src/lib/methode-des-taux.ts` ; le réglage : `src/app/reglages/MethodeDesTaux.tsx` ; la migration : `drizzle/0268_methode_des_taux.sql`.
-- Niveau 3 : la batterie commune avec les prix du fournisseur, jouée le 28 décembre 2026, un rouge corrigé ; une seconde batterie attend son « oui », puis `main` (`docs/lot-fusion-methode-d-et-prix-du-fournisseur.md`).
+- Niveau 3 : la batterie commune avec les prix du fournisseur, jouée le 28 décembre 2026, un rouge corrigé, puis une seconde batterie sur son « oui », verte, et `main` (`docs/lot-fusion-methode-d-et-prix-du-fournisseur.md`).
+- À lui : choisir « d'abord le taux le plus haut » dans Mon entreprise, sur son espace, une fois que sa comptable a validé la question 15.
 - ~~À lui : la facture de solde reprend un acompte en TTC, sans son taux.~~ Pas besoin, sa réponse du 27 décembre 2026 : « ce que les impôts vont voir, c'est que l'acompte de 30% de la somme totale du devis a été payé à 513 €, et que à la fin, dans la TVA, s'il fait le calcul, il va voir que les 513 € plus la facture acquittée sur l'ensemble, toute la TVA a été payée ». Le taux de l'acompte est écrit sur sa facture d'acompte.
 - ~~À lui : le dossier du comptable dit le régime de TVA, pas la méthode des taux (`src/server/pdf/dossier-comptable-pdf.ts`). Sa demande du 27 décembre 2026 : *« Pour la 2, tu peux me faire la planche »* ; la planche : `appli/soignee/dossier-dit-la-methode.html`.~~ Fait : sa réponse « A », codée sur la branche (`docs/lot-dossier-dit-la-methode.md`).
 

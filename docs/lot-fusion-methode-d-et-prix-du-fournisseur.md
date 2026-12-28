@@ -36,7 +36,7 @@ méthode des taux : `docs/lot-tva-methode-d.md` et
 | la phrase A dans l'Excel | **faite sur la ligne de la facture d'acompte** | `src/lib/excel-du-dossier.ts` : « Facture d'acompte, devis DEV-12. D'abord la part au taux le plus haut », seulement quand elle a payé ainsi ; les mots sont ceux de la phrase du PDF, écrits une fois (`D_ABORD_LE_PLUS_HAUT`, `src/lib/dossier-du-comptable.ts`) |
 | pas de doublon, pas de rustine, la racine | **fait** : 29 trouvailles des deux revues, 26 corrigées, 3 écartées avec leur raison | « La revue indépendante » ; les gardes du dépôt, « Les contrôles » |
 | des tests en base réelle, plusieurs situations | **fait** : six situations de la ligne de l'Excel, l'étiquette dont l'ancien prix part sans hasard, sous `atlas_app` | `scripts/test-methode-des-taux-db.ts`, `scripts/test-gestes-des-prix-db.ts` ; chaque cas neuf vu rouge sur l'état d'avant |
-| une seule batterie pour les deux | **jouée** : un rouge, venu du lot, corrigé et rejoué seul ; `main` attend une seconde batterie, sur son « oui » | « La batterie » |
+| une seule batterie pour les deux | **jouée** : un rouge, venu du lot, corrigé ; la correction étant de niveau 3, une seconde batterie sur son « oui », verte au rattrapage ; **sur `main`** | « La batterie » |
 
 ## Ce que la correction a supprimé
 
@@ -242,8 +242,36 @@ sécurité (`scripts/_niveau-de-risque.mjs:349`, « authentification, sessions,
 isolation ou rôles »), et une correction de niveau 3 ne se rattrape pas
 (`scripts/verifier-ce-qui-a-bouge.ts:136`). Le témoin de la batterie reste
 rouge d'un rouge neuf : `scripts/garde-fusion-main.mjs` refuserait `main`.
-Rien n'est poussé sur `main`. **Une seconde batterie entière attend son
-« oui »** (`CLAUDE.md` §5 : il n'en a donné qu'une).
+Rien n'était donc poussé sur `main` : une seconde batterie entière attendait
+son « oui » (`CLAUDE.md` §5 : il n'en avait donné qu'une).
+
+### La seconde batterie, sur son « oui »
+
+Sa réponse du 28 décembre 2026 : *« Oui lance la batterie et pousse sur
+main »*. `npm run verifier:avant-livraison`, sur `5ce02f813`.
+
+| Passage | Ce qui s'est passé |
+|---|---|
+| le premier | **invalide** : le conteneur avait redémarré, PostgreSQL était arrêté ; l'étape « Atelier » l'a dit (« La base d'essai est INJOIGNABLE », `ECONNREFUSED 127.0.0.1:5432`), et 304 suites sont tombées faute de base. Rien de l'application. Base remontée (`source scripts/monter-base-locale.sh` : « PostgreSQL et Redis sont prêts, base migrée ») |
+| le second | refusé par l'outil, code 2 : « LE VERDICT PRÉCÉDENT ÉTAIT ROUGE, on rejoue ses rouges » ; le code n'ayant pas bougé, c'est le chemin du dépôt : `npx tsx scripts/verifier-ce-qui-a-bouge.ts` |
+| le rattrapage des 304 | Types, Lint, Atelier et Données de démonstration verts ; **suites base 798 sur 798** ; **suites navigateur 278 sur 279** |
+| le rouge | `test-bloquer-sans-devis-e2e.ts`, « un chantier qui attend, venu d'un devis parti, reçoit un travail à côté du devis » : la carte du 4 janvier 2027 n'a montré ni la fiche ni le nom du chantier en 15 secondes |
+| rejoué seul | vert trois fois, 13 cas sur 13, sur trois décors : la base amorcée (jour visé le 29 décembre, second le 30) ; fin décembre occupée, pour que la suite travaille en janvier 2027 (jours visés le 1er et le 4 janvier) ; le 30 décembre seul occupé, le décor exact de la batterie (29 et 31) |
+| le rattrapage de ce rouge | vert, 13 sur 13 : « ✅ Au vert, la fusion est ouverte au niveau 3 » |
+| `main` refusionné (`scripts/planche-figee/composer.mjs`, une planche, que le lot ne touche pas) | `verifier-ce-qui-a-bouge.ts` : « Rattrapage au vert … (niveau 3) », « ✅ Au vert, la fusion est ouverte au niveau 3 » |
+
+**Pourquoi ce rouge ne vient pas du lot.** Le lot ne touche le planning que par
+une marge (`src/app/planning/TiroirDuBas.tsx:790`, `mx-[26px]` sur le bandeau
+d'annulation des retraits) : `git diff 6c679d4e1 HEAD -- src/app/planning`. La
+première batterie, sur le même code de l'application, le même jour, dans le même
+ordre de suites (35 suites navigateur avant elle) et avec les mêmes jours visés
+(29 et 31 décembre), l'avait verte (sa batterie, achevée à 3 h 38). Même code, même
+décor, un vert et un rouge : un aléa de temps dans la suite, pas une règle de
+l'écran. Deux pistes écartées par la mesure : le passage d'année (vert en
+janvier 2027) et un jour hors du mois touché dans la grille (impossible : une
+case hors du mois n'a pas de `data-jour`, `src/components/atlas/MoisCharge.tsx`,
+`caseDuJour`). La cause exacte n'est pas trouvée : elle reste ouverte, avec la
+suite rejouée dans l'ordre de la batterie comme seule façon de la reprendre.
 
 ## La mesure
 
@@ -254,8 +282,10 @@ Rien n'est poussé sur `main`. **Une seconde batterie entière attend son
 
 | Point | Qui le tranche |
 |---|---|
-| une seconde batterie entière, puis `main` : la correction de la fiche est de niveau 3 | lui, par un « oui » |
-| ses questions 1, 2 et 4 du lot des prix du fournisseur | lui |
+| ~~une seconde batterie entière, puis `main`~~ | fait le 28 décembre 2026, sur son « oui » |
+| ~~ses questions 2 et 4~~ : sa réponse, rapportée par la session 6, « Supprime les vielles phrases et refait la visite guidée » | la session 6, dans son propre lot parti de `main`, avec sa batterie sur son « oui » |
+| sa question 1 : un prix changé ou augmenté reste quand son devis est retiré (la session conseille de le garder) | lui |
+| le rouge aléatoire de `test-bloquer-sans-devis-e2e.ts` (« un chantier qui attend, venu d'un devis parti »), vert seul trois fois, cause non trouvée | une session du planning, dans son propre lot : rejouer la suite derrière les 35 qui la précèdent dans la batterie |
 | le vrai lecteur d'étiquettes, sur ses photos du photinia (`npm run verifier:ia`) | lui, sur son espace : pas vérifiable ici |
 | les trois feuilles « photo, photothèque, fichier » (véhicules, apprenti, fournisseur), trois dessins et des pictos qui ne s'accordent pas : les unir | lui, sur une planche d'abord |
 | les mêmes mots dans le FEC (aujourd'hui : le registre du PDF et la ligne de l'Excel) | lui ; la session le déconseille : le FEC est lu par un logiciel, et chaque taux y a déjà sa ligne |
