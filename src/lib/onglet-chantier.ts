@@ -1,5 +1,5 @@
 import type { ChantierStatut, EtatPourPlanification } from "./chantier-etat";
-import { getPlanificationEtat } from "./chantier-etat";
+import { estFini, getPlanificationEtat } from "./chantier-etat";
 import { jourIso } from "./jour";
 
 /**
@@ -100,7 +100,7 @@ export function ongletDepuisJalons(
   c: JalonsDeRangement,
   aujourdHui: string = jourIso(new Date())
 ): OngletChantier {
-  return rangement(Boolean(c.factureEnvoyeeAt || c.termineAt), c.datePlanifiee, aujourdHui);
+  return rangement(estFini(c), c.datePlanifiee, aujourdHui);
 }
 
 /**

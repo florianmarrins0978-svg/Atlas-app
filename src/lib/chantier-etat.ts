@@ -373,13 +373,30 @@ export type EtatPourPlanification = {
   envoiEnvoyeAt?: Date | string | null;
   envoiExpireAt?: Date | string | null;
   envoiReponse?: "acceptee" | "refusee" | "correction" | null;
+  // Ses jalons de fin : fini, il n'attend plus de jour. Absents des appels qui
+  // ne rangent rien au planning, comme ceux de l'envoi.
+  termineAt?: Date | string | null;
+  factureEnvoyeeAt?: Date | string | null;
 };
+
+/** Le chantier est-il clos, facturé ou déclaré terminé ? */
+export function estFini(c: { termineAt?: Date | string | null; factureEnvoyeeAt?: Date | string | null }): boolean {
+  return Boolean(c.factureEnvoyeeAt || c.termineAt);
+}
 
 export function getPlanificationEtat(
   c: EtatPourPlanification,
   maintenant: Date = new Date()
 ): PlanificationEtat {
   if (c.datePlanifiee) return "planifie";
+
+  // **Fini, il n'attend plus de jour** (la batterie commune du 28 décembre
+  // 2026). Déclaré terminé sans avoir été daté, il restait « à planifier » :
+  // « En attente d'un jour » le proposait, et posé sur un jour à venir il
+  // s'effaçait du calendrier, qui range un chantier fini dans « Terminés »
+  // (`ongletDepuisJalons`). Le serveur l'écartait déjà
+  // (`chantiersDemiJourneeAPlanifier`).
+  if (estFini(c)) return "non_concerne";
 
   // Un chantier dont le client est en train de choisir sa date n'est PAS « à
   // planifier » : le patron qui le planifierait lui-même poserait une date que
