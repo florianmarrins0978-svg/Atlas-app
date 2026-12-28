@@ -247,8 +247,8 @@
 <td>il récupère la TVA de ses achats : ce qu'une pièce lui coûte est son hors taxes. La planche le disait, il l'a validée</td>
 </tr>
 <tr>
-<td>Supposer qu'Eden Nature est en franchise</td>
-<td>l'appli suit le réglage « Votre TVA », jamais son cas (<code>CLAUDE.md</code> §3)</td>
+<td>Décider du régime à la place du réglage</td>
+<td>l'appli suit le réglage « Votre TVA » de chaque compte, jamais un cas particulier (<code>CLAUDE.md</code> §3)</td>
 </tr>
 </tbody></table></div>
 <h2 id="les-inventaires">Les inventaires</h2>
@@ -474,7 +474,7 @@
 <tr>
 <td>ce qu'elle n'a pas pu vérifier</td>
 <td>les suites navigateur ; le vrai modèle ; si « Ajouter, étiquette suivante » depuis la liste devrait garder le fournisseur choisi ; la concurrence de la boucle de <code>remplacerPrixAchat</code></td>
-<td>les suites navigateur : jouées ensuite (ci-dessous, 33) ; le vrai modèle : pas vérifiable ICI, à jouer sur ton téléphone ; l'étiquette suivante : le code redemande « Chez quel fournisseur ? » (<code>FournisseursPartenaires.tsx:443-445</code>), à toi de dire si tu veux qu'il le garde ; la concurrence : tenue par le cas déterministe de <code>test-gestes-des-prix-db</code> (« un devis pris pendant une hausse »)</td>
+<td>les suites navigateur : jouées ensuite (ci-dessous, 33) ; le vrai modèle : pas vérifiable ICI, à jouer sur ton téléphone ; l'étiquette suivante : le code redemande « Chez quel fournisseur ? » (<code>FournisseursPartenaires.tsx:443-445</code>) ; tranché par toi le 28 décembre (« non, c'est bien qu'elle demande ») : elle redemande, c'est voulu ; la concurrence : tenue par le cas déterministe de <code>test-gestes-des-prix-db</code> (« un devis pris pendant une hausse »)</td>
 </tr>
 </tbody></table></div>
 <h2 id="les-tests">Les tests</h2>
@@ -602,16 +602,12 @@
 <th>Qui</th>
 </tr></thead><tbody>
 <tr>
-<td>ton réglage « Votre TVA » (Réglages) : assujetti ou en franchise ; l'appli le suit</td>
-<td>toi</td>
+<td>ton réglage « Votre TVA » (Réglages, Mon entreprise) : c'est lui que l'appli suit ; en franchise, tes devis partent du TTC</td>
+<td>toi, d'un coup d'œil</td>
 </tr>
 <tr>
 <td>le vrai modèle lit-il le taux de chaque ligne sur un vrai devis photographié ?</td>
 <td>toi, sur ton téléphone, une fois sur <code>main</code></td>
-</tr>
-<tr>
-<td>« Ajouter, étiquette suivante » depuis la liste redemande « Chez quel fournisseur ? » : le garder pour la suivante ?</td>
-<td>toi, si tu le veux</td>
 </tr>
 <tr>
 <td>une société créée et son premier prix en une seule transaction (<code>prendreLesLignes</code>)</td>

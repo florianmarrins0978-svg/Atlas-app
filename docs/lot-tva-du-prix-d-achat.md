@@ -85,7 +85,7 @@ Un prix d'achat n'avait qu'un hors taxes (`prix_achat.prix_ht`). Tout chiffrage 
 | Garder un taux autre que 5,5, 10, 20 % ou 0 | les pastilles n'en offrent pas d'autre ; un taux lu à 2,1 % ou 8,5 % (DOM) laisse « TVA à donner », jamais un taux voisin |
 | Remplir d'office les taux des prix déjà en base | aucune source : ils restent « TVA à donner » (`CLAUDE.md` §4) |
 | Assujetti, partir du TTC | il récupère la TVA de ses achats : ce qu'une pièce lui coûte est son hors taxes. La planche le disait, il l'a validée |
-| Supposer qu'Eden Nature est en franchise | l'appli suit le réglage « Votre TVA », jamais son cas (`CLAUDE.md` §3) |
+| Décider du régime à la place du réglage | l'appli suit le réglage « Votre TVA » de chaque compte, jamais un cas particulier (`CLAUDE.md` §3) |
 
 ## Les inventaires
 
@@ -139,7 +139,7 @@ Le skill `revue-des-oublis`, un second agent en lecture seule, sans la conversat
 | la page du document (`ls docs/lot-tva-du-prix-d-achat.*`) | 9. la page du document manque | vrai : **corrigé**, `node scripts/md-en-page.mjs docs/lot-tva-du-prix-d-achat.md` |
 | les `??` qui masquent une absence (`grep -rn '?? "assujettie"' src`) | 10. `e?.regimeTva ?? "assujettie"` (`fournisseurs-partenaires.ts:502`) masque une entreprise introuvable | vrai, lu à la ligne. **Corrigé à la racine** : `regimeDuCompte` journalise puis lève ; d'abord écrite dans le dépôt des fournisseurs, elle refaisait `achats-tva.ts:224` mot pour mot (`grep -rc "select({ regimeTva: entreprises.regimeTva })" src/server` : 6 sur `main`, 7 avec la mienne ; 1 après). Elle vit dans `entreprises.ts`, et les six lectures à la main la prennent ; rouge d'abord (`test-franchise-plafond-db`, « le régime d'une entreprise hors de la transaction lève »), mutation « `?? "assujettie"` » rouge. `mon-annee.ts:89` et `reglages/identite/page.tsx:97` lisent toute la ligne par `lireLEntreprise` : écartés, sa raison ci-dessus, `TODO.md` |
 | l'atomicité des écritures d'un geste (`actions.ts:313-358`, `prendreLesLignes`) | 11. la société créée, puis son prix dans une autre transaction : une panne laisse un fournisseur vide ; `rangerLeDevisLuAction` aussi | vrai, lu : `prendreLesLignes` écrit chaque prix dans sa transaction depuis le 16 décembre. **Écarté**, avec sa raison ci-dessus ; `TODO.md` |
-| ce qu'elle n'a pas pu vérifier | les suites navigateur ; le vrai modèle ; si « Ajouter, étiquette suivante » depuis la liste devrait garder le fournisseur choisi ; la concurrence de la boucle de `remplacerPrixAchat` | les suites navigateur : jouées ensuite (ci-dessous, 33) ; le vrai modèle : pas vérifiable ICI, à jouer sur ton téléphone ; l'étiquette suivante : le code redemande « Chez quel fournisseur ? » (`FournisseursPartenaires.tsx:443-445`), à toi de dire si tu veux qu'il le garde ; la concurrence : tenue par le cas déterministe de `test-gestes-des-prix-db` (« un devis pris pendant une hausse ») |
+| ce qu'elle n'a pas pu vérifier | les suites navigateur ; le vrai modèle ; si « Ajouter, étiquette suivante » depuis la liste devrait garder le fournisseur choisi ; la concurrence de la boucle de `remplacerPrixAchat` | les suites navigateur : jouées ensuite (ci-dessous, 33) ; le vrai modèle : pas vérifiable ICI, à jouer sur ton téléphone ; l'étiquette suivante : le code redemande « Chez quel fournisseur ? » (`FournisseursPartenaires.tsx:443-445`) ; tranché par toi le 28 décembre (« non, c'est bien qu'elle demande ») : elle redemande, c'est voulu ; la concurrence : tenue par le cas déterministe de `test-gestes-des-prix-db` (« un devis pris pendant une hausse ») |
 
 ## Les tests
 
@@ -187,9 +187,8 @@ Ils suivent la planche. Sur le serveur de développement, la pastille « 1 Issue
 
 | | Qui |
 |---|---|
-| ton réglage « Votre TVA » (Réglages) : assujetti ou en franchise ; l'appli le suit | toi |
+| ton réglage « Votre TVA » (Réglages, Mon entreprise) : c'est lui que l'appli suit ; en franchise, tes devis partent du TTC | toi, d'un coup d'œil |
 | le vrai modèle lit-il le taux de chaque ligne sur un vrai devis photographié ? | toi, sur ton téléphone, une fois sur `main` |
-| « Ajouter, étiquette suivante » depuis la liste redemande « Chez quel fournisseur ? » : le garder pour la suivante ? | toi, si tu le veux |
 | une société créée et son premier prix en une seule transaction (`prendreLesLignes`) | une session, `TODO.md` |
 | `lireLEntreprise` rend `null` à ses 46 appelants ; `mon-annee.ts` et Mon entreprise lisent alors « assujettie » | une session, `TODO.md` |
 | les prix déjà enregistrés : leur TVA est « à donner » ; un toucher sur une pastille la donne | toi, au fil des prix |
