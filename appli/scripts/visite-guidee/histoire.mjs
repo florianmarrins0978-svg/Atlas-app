@@ -210,6 +210,8 @@ async function figer(nom, { attendre, p = page } = {}) {
   console.log(`figé : ${nom}`);
   if (nom === jusqua) throw new Fin();
 }
+/** La tuile d'un moyen de paiement, par son moyen (`TuilesDuMoyen`), pas par son mot. */
+const TUILE = (moyen) => `[data-atlas="tuile-moyen"][data-moyen="${moyen}"]`;
 const aller = async (url, p = page) => { await p.goto(new URL(url, BASE).toString()); await p.waitForLoadState("networkidle"); };
 const toucher = async (sel, p = page) => { await p.locator(sel).first().click(); await p.waitForLoadState("networkidle"); await p.waitForTimeout(500); };
 /**
@@ -575,7 +577,7 @@ async function histoire() {
   await toucher('[data-atlas="voir-facture"]');
   await figer("27-facture-pdf", { attendre: '[data-atlas="page-pdf"]' });
   // Acquittée : son moyen se touche, il ne se suppose pas (sa réponse du 20 décembre 2026).
-  await essayer(facture, { ouvre: '[data-atlas="facture-acquittee"]', feuille: "27-facture-acquittee-moyen", applique: '[data-atlas="tuile-moyen"]:has-text("Chèque")', pose: "27-facture-acquittee", attendre: '[data-atlas="facture-acquittee"][aria-checked="true"]', remplir: () => page.locator('[data-atlas="reglements-recus"]').scrollIntoViewIfNeeded(), retirer: '[data-atlas="facture-acquittee"][aria-checked="true"]', lire: leTexte });
+  await essayer(facture, { ouvre: '[data-atlas="facture-acquittee"]', feuille: "27-facture-acquittee-moyen", applique: TUILE("cheque"), pose: "27-facture-acquittee", attendre: '[data-atlas="facture-acquittee"][aria-checked="true"]', remplir: () => page.locator('[data-atlas="reglements-recus"]').scrollIntoViewIfNeeded(), retirer: '[data-atlas="facture-acquittee"][aria-checked="true"]', lire: leTexte });
   await aller(facture);
   // Un bouton qui pousse son adresse : rien d'autre ne dit que la page neuve est là.
   const modifier = `${facture}/travaux-supplementaires`;
@@ -599,10 +601,12 @@ async function histoire() {
   await essayer(modifier, { ouvre: '[data-atlas="ajouter-tva-supplement"]', feuille: "27-tva-feuille", applique: 'button:has-text("Ajouter la TVA")', pose: "27-tva-pose", retirer: '[data-atlas="retirer-supplement"]', lire: leTexte });
   let resteApresLAcompte = null;
   await essayer(modifier, {
-    ouvre: '[data-atlas="poser-reglement"]', pose: "27-reglement-recu", attendre: '[data-atlas="retirer-reglement"]', retirer: '[data-atlas="retirer-reglement"]', lire: leTexte,
+    // Son moyen se touche dans sa feuille (sa règle du 22 décembre 2026) : il naît par virement.
+    ouvre: '[data-atlas="poser-reglement"]', feuille: "27-reglement-feuille", applique: TUILE("virement"),
+    pose: "27-reglement-recu", attendre: '[data-atlas="retirer-reglement"]', retirer: '[data-atlas="retirer-reglement"]', lire: leTexte,
     remplir: async () => {
+      await page.locator('[data-atlas="retirer-reglement"]').waitFor({ timeout: 30000 });
       await aller(modifier);
-      await enregistrer(() => page.selectOption('[data-atlas="moyen-reglement"]', "virement"));
       await enregistrer(() => page.fill('[data-atlas="date-reglement"]', "2026-11-23"));
       await enregistrer(async () => { await page.fill('[data-atlas="montant-reglement"]', "300"); await page.keyboard.press("Tab"); });
       resteApresLAcompte = euros(await page.locator('[data-atlas="net-a-payer"]').innerText());
@@ -801,10 +805,10 @@ if (!sansPoser && !jusqua) {
   const laFacture = C.etapes.find((e) => e.etat === "27-facture");
   laFacture.dit = laFacture.dit.replace("Travaux en plus", "Modifier la facture");
   const essai = (pose) => C.essais.facture.find((x) => x.pose === pose);
-  Object.assign(essai("27-facture-acquittee"), { feuille: "27-facture-acquittee-moyen", applique: '[data-atlas="tuile-moyen"]:has-text("Chèque")', geste: "Touchez Chèque.", fait: "Payée sur place ? Son moyen, et elle part acquittée." });
+  Object.assign(essai("27-facture-acquittee"), { feuille: "27-facture-acquittee-moyen", applique: TUILE("cheque"), geste: "Touchez Chèque.", fait: "Payée sur place ? Son moyen, et elle part acquittée." });
   Object.assign(essai("27-travaux-en-plus"), { titre: "Modifier la facture", fait: "Un travail en plus, une ligne retirée, ce qu'il a déjà réglé. Touchez un bouton." });
   essai("27-travail-ajoute").fait = `Le dessouchage, ajouté sur place : le total passe à ${montants.totalAvecLeDessouchage}.`;
-  essai("27-reglement-recu").fait = `300 € d'acompte par virement : il reste ${montants.resteApresLAcompte} à payer.`;
+  Object.assign(essai("27-reglement-recu"), { feuille: "27-reglement-feuille", applique: TUILE("virement"), geste: "Touchez Virement.", fait: `300 € d'acompte par virement : il reste ${montants.resteApresLAcompte} à payer.` });
   // M. Lefèvre est un particulier : la fiche ne lui part pas, Cause la garde (l'écran le dit).
   Object.assign(C.etapes.find((e) => e.etat === "24g-fiche-signee"), { dit: "Par vous et par l'équipe. Un particulier n'a pas à la recevoir : Cause la garde deux ans.", voir: '[data-atlas="fiche-signee"]' });
   const manquants = [...new Set([
