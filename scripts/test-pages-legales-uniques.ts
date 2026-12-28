@@ -24,6 +24,10 @@ import { VERSIONS_DOCUMENTS } from "../src/server/documents-legaux/versions";
  *
  * **Elle sait échouer** : changer un mot dans l'une des quatre la fait rougir en
  * nommant le fichier et la ligne.
+ *
+ * **Et la page des conditions dit leur dernière version** (28 décembre 2026,
+ * plus bas) : son texte, le numéro de son en-tête et de son pied, et des liens
+ * qui mènent à une page servie.
  */
 
 const RACINE = path.join(__dirname, "..");
@@ -51,8 +55,6 @@ for (const page of PAGES) {
   console.error(`   public/ : ${(b[ligne] ?? "(fin du fichier)").trim().slice(0, 120)}`);
 }
 
-// Un contrôle qui mesure zéro ne mesure rien (`CLAUDE.md` §5) : deux fichiers
-// vides seraient « identiques », et l'on ferait accepter une page blanche.
 /*
  * ─── LA PAGE QU'ON LIT EST LE TEXTE QU'ON ACCEPTE ───────────────────────────
  *
@@ -138,12 +140,15 @@ for (const page of PAGES) {
   }
 }
 
+// Un contrôle qui mesure zéro ne mesure rien (`CLAUDE.md` §5) : deux fichiers
+// vides seraient « identiques », et l'on ferait accepter une page blanche.
 assert.ok(caracteres > 20_000, `seulement ${caracteres} caractères lus : les pages légales sont vides ou introuvables`);
 
 if (fautes > 0) {
   console.error(
-    "\nOn fait accepter un texte qui n'est pas celui qu'on publie. " +
-      "Recopier celui qui fait foi vers l'autre — jamais laisser les deux vivre."
+    "\nOn fait accepter un texte qui n'est pas celui qu'on publie. Deux exemplaires qui diffèrent : " +
+      "recopier celui qui fait foi vers l'autre. Un texte qui n'est plus celui de la version : en poser une " +
+      "nouvelle. Un numéro ou un lien faux : corriger l'en-tête ou le pied, qu'on n'accepte pas."
   );
   process.exit(1);
 }
