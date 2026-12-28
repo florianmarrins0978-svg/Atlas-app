@@ -275,11 +275,12 @@ async function leClientAccepte(p, date, ecrans = {}) {
 }
 
 /**
- * Un essai du devis : sa feuille, ce qu'elle pose, puis sa croix, et le devis
- * rouvert aussitôt. La page rouverte écrit le retrait laissé en partant
- * (`useRetraits`, ses traces : la page rechargée le perdait jusqu'au 28 décembre
- * 2026). Le devis revient tel qu'avant l'essai, et le script le vérifie plutôt
- * que de le supposer, le temps que l'écriture se fasse.
+ * Un essai du devis : sa feuille, ce qu'elle pose, puis sa croix, comme lui : le
+ * tiroir « Annuler » se ferme seul et le retrait s'écrit, puis le devis rouvert le
+ * relit en base. Rouvert aussitôt, la page neuve écrivait le retrait laissé
+ * (`useRetraits`, ses traces) pendant que le script cherchait déjà la croix
+ * suivante, que l'écriture faisait partir. Le devis revient tel qu'avant l'essai,
+ * et le script le vérifie plutôt que de le supposer.
  */
 async function essayer(adresse, { ouvre, feuille, applique, remplir, pose, attendre, retirer, lire = lesTotaux }) {
   await aller(adresse);
@@ -292,18 +293,16 @@ async function essayer(adresse, { ouvre, feuille, applique, remplir, pose, atten
   }
   if (remplir) await remplir();
   await figer(pose, { attendre });
-  // Chaque croix que l'essai a fait paraître, la page rouverte après chacune.
+  // Chaque croix que l'essai a fait paraître. Un retrait qui attend porte sa trace
+  // dans le téléphone, du geste à son écriture : sa fin dit que le tiroir s'est fermé.
   for (let k = 0; k < 4 && (await page.locator(retirer).count()); k++) {
     await page.locator(retirer).last().click();
+    await page.waitForFunction(() => !Object.keys(localStorage).some((c) => c.startsWith("atlas-retraits|")), null, { timeout: ATTENTE });
     await page.waitForLoadState("networkidle");
     await aller(adresse);
+    await stable(lire);
   }
-  const fin = Date.now() + 10_000;
-  let apres = await lire();
-  while (apres !== avant && Date.now() < fin) {
-    await page.waitForTimeout(250);
-    apres = await lire();
-  }
+  const apres = await stable(lire);
   if (apres !== avant) throw new Error(`L'essai « ${pose} » n'est pas défait : ${avant} devenu ${apres}.`);
 }
 /**

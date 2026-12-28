@@ -2,6 +2,21 @@
 
 Trié le 26 décembre 2026 (`docs/lot-tri-du-todo.md`) : 410 entrées en sont sorties, 363 réglées et 47 vieux essais sans trace retirés sur son « Oui » (ses phrases qui n'étaient écrites nulle part ailleurs sont recopiées dans ce document) ; 208 autres, que le tri croit réglées mais qui portent un reste possible, sont restées, marquées « [tri du 26 décembre 2026 : réglé, sauf un reste à relire] ». Elles se relisent telles qu'elles étaient par `git show 553f026:TODO.md`, et un renvoi « `TODO.md` §… » d'un document plus ancien y trouve sa cible.
 
+## ⏳ LA VISITE GUIDÉE REJOUÉE SUR L'APPLI D'AUJOURD'HUI, ET CE QU'ELLE A FAIT TROUVER (28 décembre 2026) : SUR LA BRANCHE `claude/blissful-galileo-6y17q0` ; SON « OUI » POUR LA BATTERIE, PUIS SON GO POUR `main`
+
+Sa réponse : *« 1 Oui et regarde si il y a d'autre chose à corriger / 2 ok »*. Le détail : `docs/lot-visite-sur-main.md`.
+
+| Qui | Quoi |
+|---|---|
+| lui | son « oui » pour la batterie (niveau 3 : la migration 0275), puis son go pour `main` |
+| lui | une ligne qui groupe la taille de haie et son ramassage prend la mesure de la haie (25 ml × 12 € = 300 €), sans le forfait du ramassage (90 €) : comme une grille au ml. Le forfait doit-il s'y ajouter ? |
+| la session qui livre | l'adresse de la visite, une fois sur `main` et publiée (`https://florianmarrins0978-svg.github.io/Atlas-app/visite-guidee.html`) |
+
+Ce qui reste, mesuré et non corrigé (`docs/lot-visite-sur-main.md`, « Ce qui reste ouvert ») :
+- **un retrait écrit au moment même où l'appli se ferme** : sa trace s'efface quand l'écriture part, pour que rien ne s'écrive deux fois (`useRetraits`, `reprendreLesTraces`). Coupée dans la seconde de l'écriture, elle est perdue. La garder jusqu'à la réponse demande que chacun des 19 tiroirs supporte une écriture rejouée : à mesurer tiroir par tiroir.
+- **une trace ne se rejoue qu'au retour sur le même écran** : son écriture est celle de l'écran qui l'a posée.
+- **sous un serveur lent, un geste attend les pages demandées d'avance** : à l'heure décalée de la visite, la page du planning est partie 5,4 s après le geste, derrière douze pages que l'accueil demandait pour ses liens. Pas vérifié sur son téléphone ni sur un mauvais réseau.
+
 ## ⏳ LA FACTURE D'ACOMPTE, POUR TOUS SES CLIENTS (27 et 28 décembre 2026) : SA A, CODÉE SUR SA BRANCHE ; À LUI DE CONFIRMER LA 2 SUR SA PLANCHE, PUIS SON GO POUR LA BATTERIE ET `main`
 
 | Qui | Quoi |
@@ -58,8 +73,8 @@ Trié le 26 décembre 2026 (`docs/lot-tri-du-todo.md`) : 410 entrées en sont so
 - Sa planche (`appli/soignee/prix-du-fournisseur.html`) est codée sur la branche `claude/blissful-galileo-6y17q0`, avec le lot de l'étiquette qui la précède : `docs/lot-gestes-des-prix-du-fournisseur.md`, `ARCHITECTURE.md` §782. Ses choix : A pour le prix d'une étiquette ; ni photo ni devis gardés ; « PDF » ouvre aussi Excel.
 - **À jouer sur son espace** : le vrai lecteur d'étiquettes (`lireEtiquette`) sur ses deux photos du photinia, puis « Ajouter, étiquette suivante » qui rouvre l'appareil. Ici, le compte OpenAI de la session est à sec (429 `insufficient_quota`) et le serveur des suites n'a pas de lecteur.
 - Fusionné le 28 décembre 2026 sur `claude/eager-thompson-3pcx0j`, avec la méthode des taux (niveau 3, migrations 0268 et 0273). La batterie commune, sur son go (« Ok ») : suites base 797 sur 798, navigateur 279 sur 279 ; le rouge, une preuve du mode d'emploi déplacée par la revue, corrigé. Sa correction étant de niveau 3, une seconde batterie sur son « oui » (« Oui lance la batterie et pousse sur main ») : suites base 798 sur 798, navigateur 279 sur 279 au rattrapage, puis `main` (`docs/lot-fusion-methode-d-et-prix-du-fournisseur.md`, « La batterie »).
-- La visite guidée et les sources déjà écrites (« Lu sur le devis « Devis du 26/12/2026 » du 26/12/2026 ») : sa demande du 28 décembre 2026, « Retire moi les ancien date et corrige la visite guidée », faite dans le lot `docs/lot-dates-et-visite-des-prix.md` (migration 0275, la visite refigée sur l'écran de `main`). **Attendent son « oui »** pour la batterie (niveau 3, une migration de données) et son go pour `main`.
-- À lui : sa question 1 (un prix changé ou augmenté reste quand son devis est retiré ; la session conseille de le garder).
+- La visite guidée et les sources déjà écrites (« Lu sur le devis « Devis du 26/12/2026 » du 26/12/2026 ») : sa demande du 28 décembre 2026, « Retire moi les ancien date et corrige la visite guidée », faite dans le lot `docs/lot-dates-et-visite-des-prix.md` (migration 0275, la visite refigée sur l'écran de `main`), puis la visite rejouée en entier sur sa réponse « 1 Oui et regarde si il y a d'autre chose à corriger » (`docs/lot-visite-sur-main.md`, la section ci-dessus). **Attendent son « oui »** pour la batterie (niveau 3, une migration de données) et son go pour `main`.
+- ~~À lui : sa question 1 (un prix changé ou augmenté reste quand son devis est retiré ; la session conseille de le garder).~~ Sa réponse le 28 décembre 2026 : « 2 ok », le prix reste.
 
 ## ⏳ VU PENDANT LE TRI DU 26 DÉCEMBRE 2026 : HORS DE TODO.md JUSQU'ICI, À CORRIGER DANS LEUR PROPRE LOT
 
