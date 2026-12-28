@@ -616,6 +616,60 @@
 <td><strong>lu ou joué</strong> : « Déplacer » est offert (<code>CarteDuJour.tsx:983</code>), d'où la trouvaille 25 ; <code>npx tsc --noEmit</code> : 0 erreur ; le partage ne voit que les parts figées (<code>Paiement</code>, <code>exigibilite-tva.ts:82-94</code>), avec ou sans devis le même calcul ; la phrase de la planche : à toi seul, et le bouton reste ouvert</td>
 </tr>
 </tbody></table></div>
+<h2 id="relu-sur-ta-question-du-28-décembre--pas-de-rustine-pas-de-doublon-">Relu sur ta question du 28 décembre : pas de rustine, pas de doublon ?</h2>
+<p>Ta question : <em>« Pas de rustine pas de doublon tout est corriger à la racine ? »</em> Relu dans le code, après la troisième revue. Deux contournements étaient de moi, et sont corrigés.</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Commande</th>
+<th>Ce qu'elle rend</th>
+<th>Verdict</th>
+</tr></thead><tbody>
+<tr>
+<td><code>git diff origin/main...HEAD -U0 -- src | grep -E "^\+[^+].*(\?\?|catch|setTimeout| as [A-Z]||| (null|\"\"|0|\[\]))"</code>, sans les commentaires</td>
+<td>20 lignes ajoutées qui pourraient cacher un manque ; 6 sont de <code>main</code> mot pour mot, d'autres y étaient sous une autre forme (<code>pose ?? { jour: null… }</code> et <code>as Creneau</code>, <code>main</code>:741-744 de <code>factures.ts</code>)</td>
+<td>lues une à une, ci-dessous</td>
+</tr>
+<tr>
+<td><code>dernierJourDuChantier(sansBloc, avant)</code> dans <code>reporterLaDateDesTravaux</code></td>
+<td>un faux chantier, sans jour, passé à la règle pour qu'elle ne se rabatte pas sur son bloc</td>
+<td><strong>rustine, corrigée à la racine</strong> : <code>dateDesTravauxQuiSuit</code> prend les demi-journées d'avant et d'après, que l'écrivain tient déjà ; une seule fonction lit le dernier jour de demi-journées (<code>dernierJourDe</code>, <code>creneaux-chantier.ts:92</code>), pour elle et pour <code>dernierJourDuChantier</code> (<code>:88</code>). <strong>Supprimé</strong> : le faux chantier et un import (<code>creneaux-poses.ts:119</code>)</td>
+</tr>
+<tr>
+<td><code>lePlusTot(proposee, aujourdHui) as JourIso</code></td>
+<td>un transtypage : la règle rendait un texte quelconque</td>
+<td><strong>corrigé dans la règle</strong> : <code>lePlusTot</code> rend le type qu'on lui donne (<code>jour.ts:102</code>). <strong>Supprimé</strong> : le transtypage</td>
+</tr>
+<tr>
+<td><code>pose.creneaux ?? []</code>, <code>creneauxPoses.get(…) ?? null</code>, <code>poses.get(…) ?? []</code> (5 lignes)</td>
+<td>un chantier sans ligne de demi-journée</td>
+<td>gardées : une entrée absente veut dire « jamais morcelé, il vaut son bloc », la règle écrite (<code>occupation-chantiers.ts:157</code>) et la forme <code>null</code> de <code>creneauxPoses</code> (<code>disponibilites.ts:422</code>)</td>
+</tr>
+<tr>
+<td><code>dernierJourDuChantier(…) ?? aujourdHui</code></td>
+<td>un chantier posé nulle part</td>
+<td>gardée : sans pose, le jour où il facture, la règle de <code>main</code> (<code>: aujourdHui</code>), écrite dans le commentaire de <code>dateDesTravauxProposee</code></td>
+</tr>
+<tr>
+<td><code>client?.adresse ?? null</code> (2), <code>refus ?? "Cette facture est introuvable."</code></td>
+<td>un client sans adresse, ou introuvable</td>
+<td>gardées : le manque va à la règle qui refuse (<code>refusDeLaFactureDAcompte</code>), et un refus se rend en valeur, comme <code>main</code> le fait trois lignes plus haut (<code>factures-d-acompte.ts:95</code>)</td>
+</tr>
+<tr>
+<td><code>factureQuiLeNomme(p) ?? p.piece</code></td>
+<td>un acompte sans facture d'acompte</td>
+<td>gardée : il se nomme par sa pièce, le devis ; les deux branches sont de vraies valeurs</td>
+</tr>
+<tr>
+<td>les lectures des jours posés d'un seul chantier : <code>git grep -n "from(creneauxChantier)" -- src</code></td>
+<td>9 lectures ; celles de ce lot passent par <code>lireLesCreneaux</code> ou <code>creneauxParChantier</code></td>
+<td><strong>doublon d'avant ce lot, relevé, pas corrigé</strong> : la règle est une (<code>creneauxOccupes</code>), mais la requête « sa pose et ses lignes » est recopiée dans <code>factures.ts:754</code>, <code>creneaux-poses.ts:57</code>, <code>envois-devis.ts:953</code>, <code>heures-d-intervention.ts:119</code> à côté de <code>lirePose</code> et <code>lireLesCreneaux</code> (<code>chantiers.ts:675</code>, <code>:687</code>). Les fondre toucherait quatre fichiers que ta demande ne vise pas (<code>CLAUDE.md</code> §0.5). Inscrit dans <code>docs/doublons-et-rustines.md</code></td>
+</tr>
+<tr>
+<td>le concept « le plus tôt de deux jours » : <code>git grep -nE "export (function|const) [a-zA-Z]*([Pp]lusTot|[Pp]lusTard|[Aa]uPlus|[Pp]remierDes|[Ll]eMoindre)" -- src/lib</code></td>
+<td>1 ligne, <code>lePlusTot</code> (<code>jour.ts:102</code>)</td>
+<td>pas de doublon</td>
+</tr>
+</tbody></table></div>
+<p>Rejoué après ces deux corrections : <code>npx tsc --noEmit</code> 0 erreur ; <code>test-facture-avant-le-dernier-jour-db</code> 16 sur 16 ; <code>test-facture-sans-devis-db</code> 23 sur 23 ; <code>test-creneaux-chantier</code>, <code>test-documents-en-regle</code>, <code>test-echeance-facture</code> verts ; les 25 suites base qui déplacent des jours (celles de la liste de la troisième revue qui appellent <code>ecrireLesCreneaux</code> ou un geste du planning) 25 sur 25 ; <code>test-pas-de-pansement</code>, <code>test-pas-de-doublon</code>, <code>test-pas-de-code-mort</code>, <code>test-couches</code> verts ; les 7 suites navigateur de la même liste, 6 sur 7 : la rouge est <code>test-fiche-client-e2e</code>, « un nom de la liste ouvre sa fiche », le rouge intermittent connu (<code>TODO.md:47</code>, plus bas dans « Les chiffres »).</p>
 <h2 id="ce-qui-reste-ouvert-et-qui-le-tranche">Ce qui reste ouvert, et qui le tranche</h2>
 <div class="tablewrap"><table><thead><tr>
 <th>Point</th>
@@ -725,7 +779,7 @@
 </tr>
 <tr>
 <td>suites navigateur après la fusion et les corrections (les 38 de « Les inventaires »)</td>
-<td>37 sur 38 ; la rouge, <code>test-fiche-client-e2e</code> (« un nom de la liste ouvre sa fiche » : la page lue juste après le changement d'adresse ne portait que la barre du bas), rejouée seule deux fois : verte deux fois ; rien de ce lot ne sert cette fiche depuis la seconde revue</td>
+<td>37 sur 38 ; la rouge, <code>test-fiche-client-e2e</code> (« un nom de la liste ouvre sa fiche » : la page lue juste après le changement d'adresse ne portait que la barre du bas), rejouée seule deux fois : verte deux fois. C'est le rouge intermittent connu (<code>TODO.md:47</code>), qui tombe aussi sur <code>main</code> propre (<code>04efa5e</code>, une fois sur trois, le même message, d'après deux lots d'avant) : à l'instant où l'écran d'attente part, le cadre est vide, la fiche arrive ensuite. Ce lot touche bien le chargement de cette fiche (<code>chargerFicheClient</code>, <code>fiche-client.ts</code> : les chantiers finis lus par <code>finiDepuis</code>) ; il ne change ni l'attente ni l'écran</td>
 </tr>
 <tr>
 <td>après le libellé de Ma TVA corrigé : les 25 suites qui ouvrent un écran de TVA, et la fiche du client</td>
@@ -748,6 +802,7 @@
 <ul>
 <li>trouvé par la revue : 32</li>
 <li>trouvé par le patron après livraison : 0</li>
+<li>trouvé en relisant sur ta question, avant livraison : 2 (le faux chantier, le transtypage)</li>
 </ul>
 </main>
 </body>

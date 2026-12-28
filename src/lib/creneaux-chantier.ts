@@ -86,7 +86,11 @@ export function creneauxOccupes(chantier: ChantierPose, poses: readonly Creneau[
  * date des travaux d'une facture le lit aussi (`dateDesTravauxProposee`).
  */
 export function dernierJourDuChantier(chantier: ChantierPose, poses: readonly Creneau[]): JourIso | null {
-  return creneauxOccupes(chantier, poses).reduce<JourIso | null>((max, c) => (max === null || c.jour > max ? c.jour : max), null);
+  return dernierJourDe(creneauxOccupes(chantier, poses));
+}
+
+function dernierJourDe(creneaux: readonly Creneau[]): JourIso | null {
+  return creneaux.reduce<JourIso | null>((max, c) => (max === null || c.jour > max ? c.jour : max), null);
 }
 
 /**
@@ -96,12 +100,16 @@ export function dernierJourDuChantier(chantier: ChantierPose, poses: readonly Cr
  * dernier jour (`dateDesTravauxProposee`), et sans quoi elle partirait avec un
  * jour où il n'a pas travaillé. **Une date qu'il a choisie reste la sienne** :
  * seule la date qui était le dernier jour d'avant suit. `null` : rien à écrire.
+ * `avant` et `apres` sont les demi-journées qu'il occupait et qu'il occupe,
+ * celles que l'écrivain des jours posés tient déjà (`ecrireLesCreneaux`).
  */
 export function dateDesTravauxQuiSuit(
   dateDuBrouillon: string | null,
-  dernierAvant: JourIso | null,
-  dernierApres: JourIso | null
+  avant: readonly Creneau[],
+  apres: readonly Creneau[]
 ): JourIso | null {
+  const dernierAvant = dernierJourDe(avant);
+  const dernierApres = dernierJourDe(apres);
   if (dateDuBrouillon === null || dernierAvant === null || dernierApres === null) return null;
   return dateDuBrouillon === dernierAvant && dernierApres !== dernierAvant ? dernierApres : null;
 }
@@ -492,7 +500,7 @@ export function dateDesTravauxProposee(
   declareRealise: boolean
 ): JourIso {
   const proposee = dernierJourDuChantier(chantier, poses) ?? aujourdHui;
-  return declareRealise ? (lePlusTot(proposee, aujourdHui) as JourIso) : proposee;
+  return declareRealise ? lePlusTot(proposee, aujourdHui) : proposee;
 }
 
 /**

@@ -1,6 +1,6 @@
 import { and, eq, isNotNull } from "drizzle-orm";
 import { chantiers, creneauxChantier, equipesDuChantier, factures } from "../db/schema";
-import { creneauxOccupes, dateDesTravauxQuiSuit, dernierJourDuChantier, resumeDesCreneaux } from "../../lib/creneaux-chantier";
+import { creneauxOccupes, dateDesTravauxQuiSuit, resumeDesCreneaux } from "../../lib/creneaux-chantier";
 import { reporterEquipes, type LigneEquipe } from "../../lib/equipes-par-jour";
 import type { Creneau, Moment } from "../../lib/disponibilites";
 import type { withEntreprise } from "../db/with-entreprise";
@@ -116,8 +116,7 @@ async function reporterLaDateDesTravaux(tx: Tx, chantierId: string, avant: reado
     .where(and(eq(factures.chantierId, chantierId), eq(factures.statut, "brouillon")))
     .limit(1);
   if (!brouillon) return;
-  const sansBloc = { jour: null, moment: null, dureeDemiJournees: null };
-  const suit = dateDesTravauxQuiSuit(brouillon.dateTravaux, dernierJourDuChantier(sansBloc, avant), dernierJourDuChantier(sansBloc, apres));
+  const suit = dateDesTravauxQuiSuit(brouillon.dateTravaux, avant, apres);
   if (suit !== null) await tx.update(factures).set({ dateTravaux: suit }).where(eq(factures.id, brouillon.id));
 }
 

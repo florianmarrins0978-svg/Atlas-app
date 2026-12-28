@@ -176,6 +176,27 @@
 <td>vague 2, 17 décembre</td>
 </tr>
 <tr>
+<td>~~deux prix écrits comparés par une lecture à part~~</td>
+<td><code>memeValeur</code> lisait le nombre à sa façon : « 1.234,56 » n'égalait pas 1 234,56, « 12 50 » valait 1 250 ; le prix barré d'un fournisseur la prenait</td>
+<td><code>memeValeur</code>, descendue dans <code>src/lib/euros.ts</code>, qui lit par <code>chiffreCanonique</code> ; le prix barré (<code>prixBarre</code>) la lit</td>
+<td>sa lecture propre (<code>replace(/\s/g, "")</code>, son motif) et la comparaison en chaîne du prix barré</td>
+<td>revue des oublis du lot de l'étiquette, 27 décembre</td>
+</tr>
+<tr>
+<td>~~le compte des lignes laissées de côté écrit deux fois~~</td>
+<td>l'import des tarifs écrivait « 1 ligne », la fiche d'un fournisseur « Une ligne »</td>
+<td><code>lignesLaisseesDeCote</code>, <code>src/lib/import-tarifs.ts</code></td>
+<td>la phrase de <code>devis-fournisseur-lu.ts</code> et le pluriel écrit à la main dans <code>ImportTarifs.tsx</code></td>
+<td>lot de l'étiquette, 27 décembre</td>
+</tr>
+<tr>
+<td>~~la marge du tiroir des retraits écrasée d'un <code>!</code>~~</td>
+<td><code>TiroirDesRetires</code> imposait 26 px de marge ; neuf écrans l'écrasaient d'un <code>!important</code> Tailwind, et un commentaire disait à tort que le préfixe <code>!mx-0</code> ne fait rien</td>
+<td>la marge est celle de l'écran qui pose le tiroir (<code>className</code>) ; <code>scripts/test-pas-de-pansement.ts</code> dénonce le <code>!</code> dans un <code>className</code> ajouté</td>
+<td>la marge du tiroir, les dix <code>!</code> et leurs commentaires</td>
+<td>lot de l'étiquette, 27 décembre</td>
+</tr>
+<tr>
 <td>~~le bouton « en attente de paiement » qui refusait ce que le serveur accepte~~</td>
 <td>« 1 234,56 » grisait le bouton de Ma TVA, accepté par le serveur ; « 1e3 » l'allumait, refusé par le serveur (« 12/03 », écrit ici d'abord, était déjà grisé : corrigé le 17 décembre par la relecture)</td>
 <td><code>montantLu</code>, lu une fois par écran pour le bouton, « Tout le reste » et le plafond des espèces</td>
@@ -271,7 +292,7 @@
 <td>5</td>
 <td>Des lectures d'un montant tapé encore à part : neuf qui portent un nom exporté (<code>git grep -nE "export function (montantEcrivable|lireMontant|lireEurosSaisis|montantDuTableau|enCentimes|capitalEnBase|montantDicte|montantMainDoeuvreValide|memeValeur)\(" -- src</code> : 9 le 17 décembre, 8 le 18), et des copies locales nommées ci-contre ; six d'un taux ; quatorze d'une quantité</td>
 <td><code>docs/doublons-et-rustines/inventaire-B.md</code>, A20, A24, A25 et A26</td>
-<td>la vague 2 a ramené <code>montantLu</code>, <code>montantSaisi</code>, les deux écrans de paiement, le contrôle d'une ligne de devis (<code>nombreDeLigneLu</code>, ex-<code>nombreDeLigneAdmis</code>) et la ligne ouverte d'un devis vide (<code>ligneOuverteAEcrire</code>) sur <code>chiffreCanonique</code> ; et, après la revue des oublis du 17 décembre, sur <code>montantLu</code> : le prix dicté (<code>prixLu</code>), la grille de prix (A18, serveur et écran) et le prix du jour de la feuille de main d'œuvre (« 12/03 » y valait 1 203 € le jour). Restent <code>montantEcrivable</code>, <code>lireEurosSaisis</code>, <code>montantDuTableau</code>, <code>enCentimes</code> (rapprochement), <code>capitalEnBase</code>, <code>montantDicte</code> et les trois <code>nombre</code> de l'IA (A24) ; les quatorze lecteurs d'une quantité (A26 ; ~~<code>quantiteTapee</code> de la feuille de main d'œuvre : « 1/2 » vaut 12~~, ramenée le 19 décembre) ; et les six lecteurs de taux, dont « 20 % » refusé par quatre. <strong>Trouvés par la relecture du 17 décembre, absents de cette liste jusque-là</strong> : ~~<code>montantMainDoeuvreValide</code> (<code>src/lib/main-doeuvre-devis.ts</code>, « 1.234,56 » vide la case sans un mot, « 12 50 » vaut 1 250), la saisie de <code>src/components/atlas/RepartirLaMainOeuvre.tsx</code> (tout ce qui n'est pas chiffre retiré : « 12,50 » vaut 1 250 €)~~ <strong>ramenées le 17 décembre au soir</strong> (le lot du prix négatif hors des lignes, <code>docs/lot-prix-negatif-autres-ecrans.md</code>) : la première lit par <code>montantLu</code> et ne garde que son plafond au brut HT, la seconde par <code>lireLeNombreTape</code> ; et <code>PLAFOND_D_UN_MONTANT</code>, recopie du plafond d'une ligne dans <code>montantLu</code>, est retiré. Le 18 décembre, <code>lireMontant</code> de l'avoir est retiré : l'avoir lit par <code>lireUnMontantTape</code>, comme le paiement de la facture (sa réponse « Oui un nombre négatif ne doit pas passer », même document). Restent <code>quantiteLue</code> du devis d'arrosage (<code>src/lib/arrosage/devis-du-plan.ts</code>, « 12/03 » vaut 1 203), <code>memeValeur</code> (<code>src/lib/hausse-du-devis.ts</code>) et <code>d()</code> (<code>src/lib/exigibilite-tva.ts</code>). Le 19 décembre (<code>docs/lot-petits-defauts.md</code>, <code>ARCHITECTURE.md</code> §731), trois de plus lisent par la lecture commune, avec leur borne : <code>montantEcrivable</code> (l'écran Prix et l'assistant ; sa lecture d'un <code>number</code>, que plus personne n'appelait, est retirée, et ses décimales se comptent telles que tapées, <code>decimalesTapees</code>), <code>quantiteTapee</code> de la feuille de main d'œuvre (« -5 » valait 5) et le taux d'un ticket (<code>tauxSaisi</code>, borné à <code>TAUX_TVA_MAXIMAL</code>, quand « 1000 » faisait tomber l'écriture). Trop large pour une vague de cinq : la suivante</td>
+<td>la vague 2 a ramené <code>montantLu</code>, <code>montantSaisi</code>, les deux écrans de paiement, le contrôle d'une ligne de devis (<code>nombreDeLigneLu</code>, ex-<code>nombreDeLigneAdmis</code>) et la ligne ouverte d'un devis vide (<code>ligneOuverteAEcrire</code>) sur <code>chiffreCanonique</code> ; et, après la revue des oublis du 17 décembre, sur <code>montantLu</code> : le prix dicté (<code>prixLu</code>), la grille de prix (A18, serveur et écran) et le prix du jour de la feuille de main d'œuvre (« 12/03 » y valait 1 203 € le jour). Restent <code>montantEcrivable</code>, <code>lireEurosSaisis</code>, <code>montantDuTableau</code>, <code>enCentimes</code> (rapprochement), <code>capitalEnBase</code>, <code>montantDicte</code> et les trois <code>nombre</code> de l'IA (A24) ; les quatorze lecteurs d'une quantité (A26 ; ~~<code>quantiteTapee</code> de la feuille de main d'œuvre : « 1/2 » vaut 12~~, ramenée le 19 décembre) ; et les six lecteurs de taux, dont « 20 % » refusé par quatre. <strong>Trouvés par la relecture du 17 décembre, absents de cette liste jusque-là</strong> : ~~<code>montantMainDoeuvreValide</code> (<code>src/lib/main-doeuvre-devis.ts</code>, « 1.234,56 » vide la case sans un mot, « 12 50 » vaut 1 250), la saisie de <code>src/components/atlas/RepartirLaMainOeuvre.tsx</code> (tout ce qui n'est pas chiffre retiré : « 12,50 » vaut 1 250 €)~~ <strong>ramenées le 17 décembre au soir</strong> (le lot du prix négatif hors des lignes, <code>docs/lot-prix-negatif-autres-ecrans.md</code>) : la première lit par <code>montantLu</code> et ne garde que son plafond au brut HT, la seconde par <code>lireLeNombreTape</code> ; et <code>PLAFOND_D_UN_MONTANT</code>, recopie du plafond d'une ligne dans <code>montantLu</code>, est retiré. Le 18 décembre, <code>lireMontant</code> de l'avoir est retiré : l'avoir lit par <code>lireUnMontantTape</code>, comme le paiement de la facture (sa réponse « Oui un nombre négatif ne doit pas passer », même document). Restent <code>quantiteLue</code> du devis d'arrosage (<code>src/lib/arrosage/devis-du-plan.ts</code>, « 12/03 » vaut 1 203), ~~<code>memeValeur</code> (<code>src/lib/hausse-du-devis.ts</code>)~~ (ramenée le 27 décembre, <code>src/lib/euros.ts</code>) et <code>d()</code> (<code>src/lib/exigibilite-tva.ts</code>). Le 19 décembre (<code>docs/lot-petits-defauts.md</code>, <code>ARCHITECTURE.md</code> §731), trois de plus lisent par la lecture commune, avec leur borne : <code>montantEcrivable</code> (l'écran Prix et l'assistant ; sa lecture d'un <code>number</code>, que plus personne n'appelait, est retirée, et ses décimales se comptent telles que tapées, <code>decimalesTapees</code>), <code>quantiteTapee</code> de la feuille de main d'œuvre (« -5 » valait 5) et le taux d'un ticket (<code>tauxSaisi</code>, borné à <code>TAUX_TVA_MAXIMAL</code>, quand « 1000 » faisait tomber l'écriture). Trop large pour une vague de cinq : la suivante</td>
 <td>relevé, en partie fait</td>
 </tr>
 <tr>
@@ -357,7 +378,7 @@
 </tr>
 <tr>
 <td>un taux écrit deux fois (<code>tauxLisible</code>), et une troisième fois par <code>chiffreLisible</code></td>
-<td><code>reduction-devis.ts:324</code>, <code>tva-par-taux.ts:154</code>, <code>chiffre-saisi.ts</code></td>
+<td><code>reduction-devis.ts:324</code>, <code>tva-par-taux.ts:356</code>, <code>chiffre-saisi.ts</code></td>
 <td>une seule arrondit ; aucun écart sur des taux de la base</td>
 <td>vérifié</td>
 </tr>
@@ -405,7 +426,7 @@
 </tr>
 <tr>
 <td>la période de TVA écrite deux fois</td>
-<td><code>pour-mon-comptable.ts:467</code>, <code>periode-tva.ts:105</code></td>
+<td><code>pour-mon-comptable.ts:467</code>, <code>periode-tva.ts:95</code></td>
 <td>« 1ᵉʳ trimestre » contre « 1er trimestre »</td>
 <td>corrigé le 20 décembre 2026 : <code>rangDuTrimestre</code> (<code>src/lib/periode.ts</code>), que les deux emploient, écrit « 1ᵉʳ trimestre » (sa décision)</td>
 </tr>
@@ -436,6 +457,11 @@
 <td><code>src/server/storage/s3-storage.ts</code></td>
 <td>relevé</td>
 </tr>
+<tr>
+<td>la forme d'un identifiant recopiée, sous deux formes (stricte, et « trente six signes » qui laisse passer <code>------…</code>)</td>
+<td><code>git grep -nE '\[0-9a-f\]\{8\}-\[0-9a-f\]\{4\}|\[0-9a-f-\]\{36\}' -- src ':!src/lib/identifiant.ts'</code> : 29 lignes, 28 fichiers avant le 21 décembre 2026 ; 4 lignes, 4 fichiers après</td>
+<td>fondu le 21 décembre 2026 (lot « sans banque, la suite ») : 24 fichiers appellent <code>estUnIdentifiant</code> (<code>src/lib/identifiant.ts</code>). Les 4 lignes restantes extraient un identifiant d'un texte plus long (adresse, nom de clé, repère de ligne) : un autre calcul, laissé</td>
+</tr>
 </tbody></table></div>
 <h3 id="dates">Dates</h3>
 <div class="tablewrap"><table><thead><tr>
@@ -462,6 +488,11 @@
 <td>~~le PDF du contrat d'entretien daté en UTC~~</td>
 <td><code>repositories/contrats-entretien.ts</code> : son <code>jourIso</code> à lui retiré pour celui de <code>jour.ts</code> ; vingt autres instants coupés en UTC dans <code>src</code>, et dix-sept suites et scripts, passent par le jour du patron (<code>scripts/test-jour-du-patron.ts</code> les compte)</td>
 <td>corrigé le 20 décembre</td>
+</tr>
+<tr>
+<td>la pose et les demi-journées d'un seul chantier relues à la main : la règle est une (<code>creneauxOccupes</code>), la requête est recopiée</td>
+<td><code>factures.ts:754</code>, <code>creneaux-poses.ts:57</code>, <code>envois-devis.ts:953</code> (<code>joursOuLeChantierEstPose</code>), <code>heures-d-intervention.ts:119</code>, à côté de <code>lirePose</code> et <code>lireLesCreneaux</code> (<code>chantiers.ts:675</code>, <code>:687</code>) ; <code>git grep -n "from(creneauxChantier)" -- src</code></td>
+<td>relevé le 28 décembre 2026 (<code>docs/lot-facture-d-acompte-pour-tous.md</code>)</td>
 </tr>
 <tr>
 <td><code>grilleDuMois(2026, 12)</code> : décembre dans un fichier, janvier 2027 dans l'autre</td>
@@ -525,6 +556,36 @@
 <td>les nombres dits en lettres, lus par six tables</td>
 <td>Le 19 décembre, avant la batterie : une seule lecture, <code>enChiffres</code> et <code>SUITE_DE_MOTS_NOMBRES</code> (<code>src/lib/nombres-dictes.ts</code>), où deux nombres voisins restent deux nombres. Les tables de <code>parse.ts</code> (retiré), de <code>dureeDictee</code>, de <code>quantiteDictee</code>, de <code>mesures-arbre.ts</code> et du motif de l'analyse d'une demande sont retirées (<code>git grep -lP 'deux: ?2\b|\\\\?bdeux\\\\?b|[|]deux[|]' -- src ':!src/app/design'</code>: 1 fichier, 6 le matin). Elles s'arrêtaient à trois ou à dix (« quatre sacs » comptait un sac, « douze jours » une journée), et celle des mesures additionnait (« quinze-vingt mètres » faisait 35 m)</td>
 <td>corrigé</td>
+</tr>
+<tr>
+<td>deux listes des mots d'une voie, qui ne portent pas les mêmes mots</td>
+<td><code>import-pieces.ts</code> (<code>VOIES</code>, reprise par la photo d'un devis le 17 décembre), <code>commune-adresse.ts</code> (<code>EST_UNE_VOIE</code> : « ruelle », « villa », « zac »… que l'autre n'a pas). <code>import-tableau.ts</code> tient une table des abréviations, autre contrat</td>
+<td>relevé le 17 décembre (<code>docs/lot-photo-d-un-devis.md</code>)</td>
+</tr>
+<tr>
+<td>« a, b et c » écrit en ligne une douzaine de fois</td>
+<td>Le 27 décembre 2026 (méthode des taux), une écriture partagée, <code>enListe</code> (<code>src/lib/en-liste.ts</code>), que <code>attestation-fiscale.ts</code> et <code>methode-des-taux.ts</code> prennent. Restent les copies de <code>git grep -n 'slice(0, -1).join(", ")' -- src</code> (11 lignes ce jour hors <code>en-liste.ts</code>, dont <code>jour.ts</code>, <code>jours-feries.ts</code>, <code>contrats-entretien.ts</code>, <code>FeuilleAchat.tsx</code> ; une dit « ou » : pas la même phrase)</td>
+<td>règle unique ; les copies relevées</td>
+</tr>
+<tr>
+<td>deux règles du téléphone français</td>
+<td><code>coordonnees-dictees.ts</code> (<code>TELEPHONE</code>, reprise par la photo d'un devis), <code>import-pieces.ts</code> (la sienne, plus stricte, avec des groupes pour le réécrire). Les unir change ce que l'import de ses anciennes pièces accepte</td>
+<td>relevé le 17 décembre (même lot)</td>
+</tr>
+<tr>
+<td>sept copies du nettoyage d'un champ rendu par un modèle (« null » ou vide vaut rien)</td>
+<td><code>git grep -n '=== "null"' -- src</code> : <code>attestation-lue.ts:47</code>, <code>document-vehicule-lu.ts:45</code>, <code>ticket-imprime.ts:32</code>, <code>lire-allure-devis.ts:243</code>, <code>lire-croquis.ts:226</code>, <code>lire-ticket.ts:204</code>, <code>observation.ts:222</code>. Le 27 décembre 2026, la règle commune est née (<code>champDuModele</code>, <code>src/lib/json-du-modele.ts</code>), lue par le devis d'un fournisseur et l'étiquette ; les sept autres diffèrent (borne de longueur, espaces resserrés ou non, nombre accepté ou non) : les fondre change ce que lisent l'attestation, le ticket, le croquis et le diagnostic</td>
+<td>relevé</td>
+</tr>
+<tr>
+<td>~~trois « Cause lit le devis » et quatre « Annuler » sous une feuille, recopiés~~</td>
+<td>la fiche d'un fournisseur (3 lignes), <code>FeuilleDuTaux.tsx</code>, <code>FeuilleMainDoeuvre.tsx</code> et la fiche (2)</td>
+<td><strong>corrigé le 27 décembre 2026</strong> : <code>CauseLit</code> (dans la fiche), <code>AnnulerLaFeuille</code> (<code>src/components/atlas/AnnulerLaFeuille.tsx</code>)</td>
+</tr>
+<tr>
+<td>~~trois phrases pour refuser la même hausse, et trois nettoyages du nom d'un prix~~</td>
+<td><code>RepriseDuDevis.tsx</code> et <code>devis-complet/actions.ts</code> (« Entre 0,1 et 100 %. »), <code>lireUneHausse</code> (une autre) ; <code>ajouterPrixAction</code>, <code>prendreLesLignes</code>, <code>lignesDuTableau</code></td>
+<td><strong>corrigé le 27 décembre 2026</strong> : <code>HAUSSE_REFUSEE</code> (<code>src/lib/hausse-du-devis.ts</code>), <code>nomDuPrix</code> (<code>src/lib/prix-achat.ts</code>)</td>
 </tr>
 </tbody></table></div>
 <h3 id="les-homonymes-qui-ne-sont-pas-la-même-règle-32-noms">Les homonymes qui ne sont pas la même règle (32 noms)</h3>

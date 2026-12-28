@@ -99,7 +99,7 @@ export function joursEntre(de: string, a: string): number {
  * `dateDesTravauxProposee`), le jour d'intervention d'un chantier déclaré fini
  * après son dernier jour (`fiche-chantier-pdf.ts`).
  */
-export function lePlusTot(jour: string, autre: string | null): string {
+export function lePlusTot<J extends string>(jour: J, autre: J | null): J {
   return autre !== null && autre < jour ? autre : jour;
 }
 
