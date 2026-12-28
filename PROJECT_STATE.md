@@ -1,5 +1,9 @@
 # État du projet
 
+## LA BATTERIE COMMUNE DES SESSIONS 5, 7 ET 8 (28 décembre 2026) : BATTERIE JOUÉE, TROIS DÉFAUTS CORRIGÉS
+
+Sur la branche `claude/pensive-noether-enq6ik` : « Reprendre son devis » (lots 1 à 4), « Ce que vous facturez » (session 7) et la dictée coupée (session 8), réunis avec `main`. La batterie a trouvé trois défauts, corrigés à leur racine : l'en-tête du contrat d'entretien, la capitale de l'article d'un prix, et un chantier terminé sans date qui attendait encore un jour. Détail : `docs/lot-batterie-commune-28-decembre.md`.
+
 ## REPRENDRE SON DEVIS, LOT 4 : LA CASE RÉF. ET LA FACTURE EN CASES (28 décembre 2026) : CODÉ, PAS SUR `main`
 
 Sur la branche `claude/pensive-noether-enq6ik`, avec les lots 1 à 3. La case Réf. sur la ligne, seulement en cases avec une colonne Réf. ; la facture en « Forme Cause », « Comme le devis » ou son tableau à elle (migration 0278). Détail : `docs/lot-la-facture-en-cases.md`. Niveau 3 : batterie sur son « oui », puis `main`.

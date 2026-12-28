@@ -17,7 +17,7 @@ import {
   retirerContratDeLaListe,
 } from "../src/server/repositories/contrats-entretien";
 import { planifierChantier } from "../src/server/repositories/chantiers";
-import { terminerChantier, listerChantiersTermines, getFacturePourChantier } from "../src/server/repositories/factures";
+import { identiteDeLEmetteur, terminerChantier, listerChantiersTermines, getFacturePourChantier } from "../src/server/repositories/factures";
 import { ouvrirPassage, nommerClient, cocherLigne, figerPassage } from "../src/server/repositories/passages-entretien";
 import type { ContratSaisi } from "../src/lib/contrats-entretien";
 import { SIGNATURE_ESSAI } from "./_signature-essai";
@@ -144,6 +144,23 @@ async function main() {
     jeton = e1.jeton;
     const r = await enregistrerContrat(a.ctx, { id: contratId, clientId: a.clientId, saisi: SAISI });
     assert.deepEqual(r, { ok: false, refus: "Ce contrat est parti chez le client : il ne se modifie plus.", fige: true });
+  });
+
+  await cas("l'envoi fige l'identité de l'émetteur et le client, sans ce que seule la facture porte", async () => {
+    // La 0264 a figé les contrats partis sur ces clés-là, en SQL : un envoi qui
+    // en écrirait d'autres ferait deux formes d'en-tête (batterie commune du
+    // 28 décembre 2026, `identiteDuJour`).
+    const connexion = await pool.connect();
+    try {
+      await connexion.query("begin");
+      await connexion.query("select set_config('app.entreprise_id', $1, true)", [a.ctx.entrepriseId]);
+      const { rows } = await connexion.query(`select jsonb_object_keys(en_tete_fige) as cle from contrats_entretien where id = $1`, [contratId]);
+      await connexion.query("commit");
+      const attendues = [...Object.keys(identiteDeLEmetteur(undefined)), "clientNom", "clientCivilite", "clientAdresse", "clientTelephone"];
+      assert.deepEqual(rows.map((r) => r.cle as string).sort(), attendues.sort());
+    } finally {
+      connexion.release();
+    }
   });
 
   await cas("le client lit son contrat et son PDF par le lien", async () => {

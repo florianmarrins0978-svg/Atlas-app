@@ -6,7 +6,10 @@ Document de retour `docs/lot-batterie-commune-28-decembre.md`. Avant d'y toucher
 
 - **les migrations de la session 7 sont 0279 et 0280** (0275 et 0276 sur sa branche, prises après la `0275_une_date_dite_une_fois` d'une branche active) ; ses 0262 et 0263 gardent leur numéro, sous les 0264 à 0273 de `main` : de simples `ADD COLUMN IF NOT EXISTS`, l'ordre n'y change rien ;
 - **« Opérations » est une case de la facture**, obligatoire dès qu'elle dit ce qu'elle facture (`obligatoires`, `src/lib/tableau-en-cases.ts`) : une référence de la forme Cause sans donnée de case disparaît de la facture en cases ;
-- **une référence d'article se borne par `referenceDuPrix`** (60 signes, `REFERENCE_AU_PLUS`), la règle de `main` : celle du lot 4, à 80, est fondue dedans.
+- **une référence d'article se borne par `referenceDuPrix`** (60 signes, `REFERENCE_AU_PLUS`), la règle de `main` : celle du lot 4, à 80, est fondue dedans ;
+- **`identiteDeLEmetteur` est ce que chaque pièce fige de son émetteur, le contrat d'entretien compris** (la 0264 l'a figé en SQL, `test-migration-0264` le compare) : ce que seule la facture porte s'ajoute dans `emetteurDeLaFacture`, et le contrat lit `identiteDuJour` ;
+- **un chantier fini n'attend aucun jour** (`estFini`, `getPlanificationEtat`) : « En attente d'un jour » proposait un chantier terminé sans date, que le calendrier ne peignait plus une fois posé ;
+- **un rouge qui ne vient qu'en batterie se rejoue derrière les suites qui le précèdent**, dans l'ordre du journal : `awk` sur les lignes `=== test-… ===` du journal de la batterie jusqu'à la suite rouge, puis `npm run test:e2e -- --seulement "<ces noms>"`. Pour le creuser sans tout rejouer, `--sans-seed` reprend la base telle qu'elles l'ont laissée, à condition de n'y jouer AUCUNE suite en base entre-temps (une suite en base vide la base, même une qui semble pure comme `test-etat-envoi`).
 
 ## LA CASE RÉF. ET LA FACTURE EN CASES (28 décembre 2026), CODÉ, PAS SUR `main`
 
