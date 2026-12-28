@@ -10,12 +10,16 @@
 //   DATABASE_URL=… (rôle atlas_app) DATABASE_ADMIN_URL=… npx tsx appli/scripts/visite-guidee/donnees.ts avant
 //   … puis `figer.mjs` fige la fiche en cours (son croquis), et :
 //   npx tsx appli/scripts/visite-guidee/donnees.ts signer
+// Les fournisseurs, pour `fournisseurs.mjs` :
+//   npx tsx appli/scripts/visite-guidee/donnees.ts fournisseurs
 // Demande son « oui » : il faut l'appli et une base (CLAUDE.md §5).
 import { Client } from "pg";
 import { cocher, contenuVide, LIBELLES, RIEN_A_SIGNALER, type ContenuFiche } from "../../../src/lib/fiche-securite";
 import type { Marque } from "../../../src/lib/croquis-securite";
 import { completerLaFicheSignee, enregistrerLaFiche, ouvrirLaFiche, signerLaFiche } from "../../../src/server/repositories/fiches-securite";
 import { creerVehicule, mettreAJourVehicule } from "../../../src/server/repositories/vehicules";
+import { ajouterPrixAchat, creerSociete, reglerMarge } from "../../../src/server/repositories/fournisseurs-partenaires";
+import { sourceDuPrixTape } from "../../../src/lib/prix-achat";
 import { pool } from "../../../src/server/db/client";
 import { lancer } from "../../../scripts/planche-figee/figer.mjs";
 
@@ -162,6 +166,37 @@ async function main() {
   }
   if (quoi === "dater-facture") {
     await admin.query(`UPDATE factures SET date_emission = '2026-11-21', date_echeance = '2026-12-21' WHERE chantier_id = $1`, [await chantierLefevre()]);
+  }
+
+  // Les fournisseurs de la fin de la visite, tels que la planche d'origine les montrait
+  // (21 novembre) : la Pépinière des Saules et ses quatre prix, la Quincaillerie du
+  // Port et ses deux, la marge de 20 % sur le matériel. Tout est inventé ; les prix
+  // sont relevés le 21 novembre, comme le reste de la visite. Rejouée, elle ne double rien.
+  if (quoi === "fournisseurs") {
+    const deja = await admin.query(`SELECT 1 FROM societes_achat WHERE entreprise_id = $1 AND nom = 'Pépinière des Saules' AND deleted_at IS NULL`, [e]);
+    if (deja.rowCount === 0) {
+      await reglerMarge(ctx, "materiel", "1.20");
+      const RELEVE = "2026-11-21";
+      const societes: [string, [string, string, string][]][] = [
+        ["Pépinière des Saules", [
+          ["Paillage écorce de pin, sac de 50 L", "sac", "7.80"],
+          ["Photinia Red Robin, pot de 10 L", "pièce", "12.50"],
+          ["Terreau universel, sac de 40 L", "sac", "8.90"],
+          ["Thuya plicata 100/125 cm", "pièce", "18.90"],
+        ]],
+        ["Quincaillerie du Port", [
+          ["Piquet de châtaignier, 1,50 m", "pièce", "3.20"],
+          ["Fil de fer galvanisé, 100 m", "pièce", "14.50"],
+        ]],
+      ];
+      for (const [nom, prix] of societes) {
+        const societe = await creerSociete(ctx, "fournisseur", nom);
+        for (const [article, unite, prixHt] of prix) {
+          await ajouterPrixAchat(ctx, societe.id, { nom: article, unite, prixHt, source: sourceDuPrixTape(RELEVE), releveLe: RELEVE });
+        }
+      }
+    }
+    console.log(JSON.stringify({ fournisseurs: deja.rowCount === 0 ? "posés" : "déjà là" }));
   }
 
   if (quoi === "signer") {

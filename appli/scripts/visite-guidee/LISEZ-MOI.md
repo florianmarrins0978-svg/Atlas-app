@@ -57,6 +57,7 @@ node appli/scripts/visite-guidee/parcourir.mjs                       # puis on v
 | `donnees.ts` | `avant` : Paul, Kévin, Hugo ; le chantier de M. Lefèvre le 25 novembre et ses trois prix (le devis, c'est l'appli qui le fait en ouvrant sa page) ; les compteurs à 2026-000004 et F2026-000002 ; sa fiche remplie, croquis compris ; trois véhicules « DE-…-MO ». `apercu` : le devis daté du 21 et titré « Entretien du jardin », le chantier sans durée (elle se choisit avec la date) ; `apres-apercu` la rend. `signer` : la signature du chef, les lectures de l'équipe, « plan de prévention : oui » (qui fait paraître « Envoyer au client »), signée le 25 à 7 h 45. `facturer` : le devis envoyé, le chantier au 18 ; `dater-facture` : émise le 21, à régler avant le 21 décembre |
 | `figer-neufs.mjs` | fige les écrans, les pages d'un PDF en images, et suit les portes des Réglages sur trois profondeurs. Chaque essai de la facture repart de l'écran nu : ce qu'il a posé se retire |
 | `composer-neufs.mjs` | ajoute les règles de style qui manquent, pose chaque écran **sur une seule ligne**, les étapes (`neuf`) et les essais des travaux en plus (`neuf`, `depuis`, et `voir` : ce que l'écran posé montre en arrivant). Une page de PDF répétée d'un écran à l'autre ne s'écrit qu'une fois (`data-visite-image`) ; le guide la recopie au chargement (`data-visite-meme`) |
+| `_poser.mjs` | ce que les trois scripts partagent : figer une page, trouver les règles de style que les écrans posés emploient et que la visite n'a pas, poser les écrans à leur place. Une règle ajoutée ne vaut que dans les écrans de son passage (`data-visite-feuille`) |
 
 **Les pièges payés en les faisant :**
 
@@ -82,6 +83,36 @@ n'existait plus. Le plan prend la hauteur de l'écran montré (`borner`), et cou
 par `overflow: hidden` : avec `overflow: clip`, Safari laissait le halo d'un
 anneau collé au bord élargir toute la page, ce que Chromium ne montre pas.
 
-**Ce qui manque toujours : le script qui FIGE les 95 écrans d'origine** de la
+## Refaire les fournisseurs (28 décembre 2026)
+
+La liste, la fiche de la Pépinière des Saules et la hausse à 10 % (fermée par
+« Annuler » : rien ne s'écrit). Le bas de la fiche (scanner une étiquette,
+importer un fichier) est la même fiche : elle défile dans sa feuille, et le
+guide y descend. Même base neuve, même appli, puis :
+
+```bash
+npx tsx appli/scripts/visite-guidee/donnees.ts fournisseurs          # la Pépinière des Saules et ses 4 prix, la Quincaillerie du Port et ses 2, la marge à 20 % : tout inventé
+ATLAS_ADRESSE=http://localhost:3001 node appli/scripts/visite-guidee/fournisseurs.mjs   # fige, pose écrans, styles et étapes (`fournisseurs`) ; se rejoue sans rien doubler
+node appli/scripts/visite-guidee/parcourir.mjs
+```
+
+**Les pièges payés en les faisant :**
+
+- depuis que Chromium donne à toute règle de style une liste `cssRules`, vide
+  le plus souvent, la comparaison des styles ne rendait plus aucune règle
+  (« 0 règles de style ajoutées ») : la fiche du fournisseur perdait le calque
+  qui rend une ligne de prix touchable. Une règle de style se compare entière ;
+- la feuille d'une page de l'appli porte toutes ses règles, pas seulement
+  celles de l'écran : recopiées telles quelles, celles de décembre (`body`,
+  `.atlas-ligne`, `.atlas-ecran`) s'appliquaient aux écrans figés en novembre,
+  et aucun écran posé ne s'en servait. Seules restent les règles qu'un élément
+  des écrans posés emploie, et dans ces écrans seulement. La feuille `neufs`
+  déjà posée (471 Ko) date d'avant : elle se refait au prochain passage de
+  `composer-neufs.mjs` ;
+- les étapes écrivent leurs guillemets avec une espace simple : « Choisir » se
+  coupait de son guillemet en bout de ligne. Le guide lie ces espaces en les
+  affichant (`lie`), et `parcourir.mjs` lit ses questions sans elles.
+
+**Ce qui manque toujours : le script qui FIGE les 93 autres écrans d'origine** de la
 visite (`scripts/planche-figee/visite-guidee/`, jamais enregistré, voir
 `docs/visite-guidee.md`).

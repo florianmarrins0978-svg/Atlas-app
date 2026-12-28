@@ -191,6 +191,6 @@ Pas jouée : tu as dit « Pas de batterie ». Niveau 3 (`npm run niveau` : la mi
 |---|---|
 | Le vrai lecteur d'étiquettes, sur tes deux photos du photinia, puis « Ajouter, étiquette suivante » | toi, sur ton espace, une fois le lot sur `main` |
 | Un prix changé ou augmenté reste quand son devis part | toi, si tu veux l'inverse |
-| Les prix déjà importés chez toi gardent l'ancienne phrase (« … « Devis du 12/11/2026 » du 12/11/2026 ») : elle est écrite dans chaque prix, la correction ne vaut que pour les prochains. La réécrire touche tes données | toi, si tu veux une migration qui la réécrit |
+| ~~Les prix déjà importés chez toi gardent l'ancienne phrase (« … « Devis du 12/11/2026 » du 12/11/2026 ») : elle est écrite dans chaque prix, la correction ne vaut que pour les prochains. La réécrire touche tes données~~ | tranché le 28 décembre 2026 (« Retire moi les ancien date ») : migration 0275, `docs/lot-dates-et-visite-des-prix.md` |
 | La batterie, puis `main` | ton « oui », puis ton go |
-| La visite guidée montre encore l'ancienne partie « Prix » | ton « oui » pour la refaire |
+| ~~La visite guidée montre encore l'ancienne partie « Prix »~~ | refaite le 28 décembre 2026 (« corrige la visite guidée ») : `docs/lot-dates-et-visite-des-prix.md` |

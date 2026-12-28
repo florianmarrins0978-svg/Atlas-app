@@ -58,7 +58,7 @@ Trié le 26 décembre 2026 (`docs/lot-tri-du-todo.md`) : 410 entrées en sont so
 - Sa planche (`appli/soignee/prix-du-fournisseur.html`) est codée sur la branche `claude/blissful-galileo-6y17q0`, avec le lot de l'étiquette qui la précède : `docs/lot-gestes-des-prix-du-fournisseur.md`, `ARCHITECTURE.md` §782. Ses choix : A pour le prix d'une étiquette ; ni photo ni devis gardés ; « PDF » ouvre aussi Excel.
 - **À jouer sur son espace** : le vrai lecteur d'étiquettes (`lireEtiquette`) sur ses deux photos du photinia, puis « Ajouter, étiquette suivante » qui rouvre l'appareil. Ici, le compte OpenAI de la session est à sec (429 `insufficient_quota`) et le serveur des suites n'a pas de lecteur.
 - Fusionné le 28 décembre 2026 sur `claude/eager-thompson-3pcx0j`, avec la méthode des taux (niveau 3, migrations 0268 et 0273). La batterie commune, sur son go (« Ok ») : suites base 797 sur 798, navigateur 279 sur 279 ; le rouge, une preuve du mode d'emploi déplacée par la revue, corrigé. Sa correction étant de niveau 3, une seconde batterie sur son « oui » (« Oui lance la batterie et pousse sur main ») : suites base 798 sur 798, navigateur 279 sur 279 au rattrapage, puis `main` (`docs/lot-fusion-methode-d-et-prix-du-fournisseur.md`, « La batterie »).
-- La visite guidée (`appli/visite-guidee.html`) fige encore l'ancienne partie « Prix » d'un fournisseur. Sa réponse aux questions 2 et 4, rapportée par la session 6 le 28 décembre 2026 : « Supprime les vielles phrases et refait la visite guidée » ; la session 6 la fait dans son propre lot, parti de `main`.
+- La visite guidée et les sources déjà écrites (« Lu sur le devis « Devis du 26/12/2026 » du 26/12/2026 ») : sa demande du 28 décembre 2026, « Retire moi les ancien date et corrige la visite guidée », faite dans le lot `docs/lot-dates-et-visite-des-prix.md` (migration 0275, la visite refigée sur l'écran de `main`). **Attendent son « oui »** pour la batterie (niveau 3, une migration de données) et son go pour `main`.
 - À lui : sa question 1 (un prix changé ou augmenté reste quand son devis est retiré ; la session conseille de le garder).
 
 ## ⏳ VU PENDANT LE TRI DU 26 DÉCEMBRE 2026 : HORS DE TODO.md JUSQU'ICI, À CORRIGER DANS LEUR PROPRE LOT
@@ -2241,8 +2241,10 @@ de l'écran.
   sécurité jusqu'au PDF, véhicules, portes des Réglages) :
   `appli/scripts/visite-guidee/donnees.ts`, `figer-neufs.mjs`,
   `composer-neufs.mjs`, mode d'emploi dans son `LISEZ-MOI.md`. Il demande une
-  base de démonstration neuve, donc son « oui ». Les 95 écrans d'origine, eux,
-  n'ont toujours pas leur script (ligne suivante). **Piège :** `donnees.ts`
+  base de démonstration neuve, donc son « oui ». Depuis le 28 décembre 2026,
+  `fournisseurs.mjs` refait aussi la liste des fournisseurs, leur fiche et la
+  hausse. Les 93 autres écrans d'origine, eux, n'ont toujours pas leur script
+  (ligne suivante). **Piège :** `donnees.ts`
   est sous `appli/`, que `npm run niveau` classe au niveau 1, mais
   `tsconfig.json` le vérifie avec tout le projet. Deux erreurs de types y ont
   été vues le 21 avant de partir : toute retouche se vérifie par

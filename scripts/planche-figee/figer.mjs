@@ -18,9 +18,10 @@ export const lancer = (args = []) => chromium.launch({ executablePath: cheminDuN
 
 export const BASE = process.env.ATLAS_ADRESSE ?? "http://localhost:3001";
 
-export async function ouvrir({ largeur = 390, hauteur = 844 } = {}) {
+/** Connecté au compte de démonstration. `densite` : celle de l'écran figé (3 pour la visite guidée). */
+export async function ouvrir({ largeur = 390, hauteur = 844, densite = 1 } = {}) {
   const nav = await lancer();
-  const contexte = await nav.newContext({ viewport: { width: largeur, height: hauteur }, deviceScaleFactor: 1 });
+  const contexte = await nav.newContext({ viewport: { width: largeur, height: hauteur }, deviceScaleFactor: densite });
   const page = await contexte.newPage();
   await page.goto(`${BASE}/login`);
   await page.fill('input[name="email"]', "demo@atlas.local");

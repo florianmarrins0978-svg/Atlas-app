@@ -146,7 +146,8 @@ async function parcourirLaVisite(largeur, hauteur) {
     const croix = await q.evaluate(() => { const b = [...document.querySelectorAll(".g-quitter")].find((x) => x.getBoundingClientRect().width > 0); if (b) b.click(); return !!b; });
     dire(cas, croix, `étape ${rang + 1}, rien ne permet de quitter la visite`);
     if (!croix) continue;
-    dire(cas, (await q.evaluate(() => document.querySelector(".g h2").textContent)) === "Quitter la visite ?", `étape ${rang + 1}, quitter ne demande pas`);
+    // Le guide lie le « ? » à son mot par une espace qui ne coupe pas (`lie`) : on lit la question, pas l'espace.
+    dire(cas, (await q.evaluate(() => document.querySelector(".g h2").textContent.replace(/\u00a0/g, " "))) === "Quitter la visite ?", `étape ${rang + 1}, quitter ne demande pas`);
     await q.click(".g-gauche");
     dire(cas, (await q.evaluate(() => [visite.etape(), document.querySelector(".g h2").textContent])).join() === [rang, avant].join(), `étape ${rang + 1}, « Rester » ne ramène pas à l'étape`);
   }

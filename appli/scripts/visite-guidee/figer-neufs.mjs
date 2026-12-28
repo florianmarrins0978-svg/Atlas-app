@@ -20,23 +20,17 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { BASE, corps, feuilles, lancer } from "../../../scripts/planche-figee/figer.mjs";
+import { BASE, ouvrir } from "../../../scripts/planche-figee/figer.mjs";
+import { figerLaPage } from "./_poser.mjs";
 
 const ici = path.dirname(fileURLToPath(import.meta.url));
 const dossier = process.argv[2];
 if (!dossier) throw new Error("Donnez le dossier où écrire ecrans.json.");
 mkdirSync(dossier, { recursive: true });
 
-const nav = await lancer();
 // À la densité d'un téléphone récent : le PDF figé à celle d'un vieil écran se lisait flou
 // (sa remarque du 20 novembre sur l'aperçu du devis).
-const contexte = await nav.newContext({ viewport: { width: 390, height: 664 }, deviceScaleFactor: 3 });
-const page = await contexte.newPage();
-await page.goto(`${BASE}/login`);
-await page.fill('input[name="email"]', "demo@atlas.local");
-await page.fill('input[name="password"]', "demo1234");
-await page.click('button[type="submit"]');
-await page.waitForURL(`${BASE}/`, { timeout: 90000 });
+const { nav, contexte, page } = await ouvrir({ largeur: 390, hauteur: 664, densite: 3 });
 
 const ecrans = [];
 const vus = new Set();
@@ -44,19 +38,7 @@ async function figer(nom, { attendre } = {}) {
   await page.waitForLoadState("networkidle");
   if (attendre) await page.waitForSelector(attendre, { timeout: 30000 });
   await page.waitForTimeout(700);
-  // Les pages d'un PDF sont des toiles : figées, elles deviennent des images.
-  await page.evaluate(() => {
-    for (const t of document.querySelectorAll("canvas")) {
-      const img = document.createElement("img");
-      img.src = t.toDataURL("image/jpeg", 0.82);
-      for (const a of t.attributes) if (a.name !== "width" && a.name !== "height") img.setAttribute(a.name, a.value);
-      img.style.cssText = t.style.cssText;
-      t.replaceWith(img);
-    }
-  });
-  const c = await corps(page, contexte);
-  const defile = await page.evaluate(() => Math.round(scrollY));
-  ecrans.push({ nom, defile, html: c.html, css: await feuilles(page, contexte) });
+  ecrans.push({ nom, ...(await figerLaPage(page, contexte)) });
   vus.add(nom);
   console.log(`figé : ${nom}`);
 }
