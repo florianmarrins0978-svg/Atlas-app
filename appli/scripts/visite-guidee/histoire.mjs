@@ -198,7 +198,21 @@ async function figer(nom, { attendre, p = page } = {}) {
   if (nom === jusqua) throw new Fin();
 }
 const aller = async (url, p = page) => { await p.goto(new URL(url, BASE).toString()); await p.waitForLoadState("networkidle"); };
-const toucher = async (sel, p = page) => { await p.locator(sel).first().click(); await p.waitForLoadState("networkidle"); await p.waitForTimeout(500); };
+/**
+ * Un lien touché change de page sans recharger : le réseau est calme avant que la
+ * page neuve soit là, et l'on figeait encore l'ancienne (le planning figé sur
+ * l'accueil). On attend son adresse.
+ */
+const toucher = async (sel, p = page) => {
+  const cible = p.locator(sel).first();
+  const vers = await cible.evaluate((e) => (e.tagName === "A" ? e.getAttribute("href") : null));
+  await cible.click();
+  if (vers?.startsWith("/")) await p.waitForURL((u) => u.pathname === vers.split("?")[0], { timeout: 30000 });
+  await p.waitForLoadState("networkidle");
+  await p.waitForTimeout(500);
+};
+/** Le 25 sur le planning : le mois voisin, glissé hors de l'écran, porte aussi ses jours. */
+const LE_25 = 'button[aria-label^="25 novembre"]:visible';
 const idDe = (nom) => sql(`SELECT id FROM chantiers WHERE nom = '${nom}' AND deleted_at IS NULL LIMIT 1`);
 
 /** Le client, sur son téléphone, sans compte : la page que son lien ouvre. */
@@ -426,7 +440,7 @@ async function histoire() {
   // Deux dates, le lundi 23 et le mercredi 25, et le devis part.
   await envoyerLeDevis(lefevre, "06 39 98 12 34", ["23 novembre"]);
   await figer("13-choisir-date");
-  await toucher('button[aria-label^="25 novembre"]');
+  await toucher(LE_25);
   await figer("14-date-choisie");
   await toucher('button:has-text("Envoyer le devis")');
   await aller("/");
@@ -443,24 +457,35 @@ async function histoire() {
   await figer("19b-accueil-accepte");
   await toucher('nav a[href="/planning"]');
   await figer("20-planning");
-  await toucher('button[aria-label^="25 novembre"]');
+  // Les gestes et les cadrages des scripts d'origine (`claude/focused-gates-9m90x9`,
+  // `s6.mjs`) : la visite pointe ces endroits-là de l'écran.
+  await toucher(LE_25);
+  await page.locator('[data-atlas="carte-jour"]').scrollIntoViewIfNeeded();
+  await page.evaluate(() => window.scrollBy(0, -60));
   await figer("21-planning-jour");
   await toucher('[data-atlas="equipe"]');
   await figer("22-planning-choisir");
   for (const demi of [0, 1]) {
-    if (demi) await toucher('[data-atlas="equipe"]:has-text("+ Salarié")');
+    if (demi) await toucher('[data-atlas="equipe"][data-vide="1"]');
     for (const qui of ["Paul", "Kévin"]) await toucher(`[data-atlas="choisir"] button:has-text("${qui}")`);
     await toucher('[data-atlas="choisir"] button:has-text("Fermer")');
   }
   await figer("23-planning-salaries");
-  await page.locator('[data-atlas="ouvrir-fiche-de-securite"]').first().scrollIntoViewIfNeeded();
+  await page.locator('[data-atlas="feuille"]').first().scrollIntoViewIfNeeded();
+  await page.evaluate(() => window.scrollBy(0, 180));
   await figer("24-planning-fiche");
   await toucher('[data-atlas="ouvrir-fiche-de-securite"]');
+  await page.locator('[data-atlas="remplir-la-fiche"]').scrollIntoViewIfNeeded();
+  await page.evaluate(() => window.scrollBy(0, 160));
   await figer("24b-fiche-securite");
-  await toucher('[data-atlas="ouvrir-travaux"]');
-  await figer("24d-travaux");
-  await toucher('[data-atlas="remplir-la-fiche"]');
+  await aller(await page.locator('[data-atlas="remplir-la-fiche"]').getAttribute("href"));
   await figer("24c-fiche-decret");
+  await aller("/planning");
+  await toucher(LE_25);
+  await toucher('[data-atlas="ouvrir-travaux"]');
+  await page.locator('[data-atlas="travaux-a-faire"]').scrollIntoViewIfNeeded();
+  await page.evaluate(() => window.scrollBy(0, 120));
+  await figer("24d-travaux");
   // Il la remplit dans la journée, par la fonction d'enregistrement de son écran ;
   // quittée d'abord, la page ouverte ne réécrit pas par-dessus.
   await aller("/");
@@ -483,7 +508,7 @@ async function histoire() {
   // ── Le 25 au soir : l'équipe coche ce qui est fait, et le retour du jour part ──
   await vivreLe("2026-11-25T17:30:00+01:00");
   await aller("/planning");
-  await toucher('button[aria-label^="25 novembre"]');
+  await toucher(LE_25);
   await toucher('[data-atlas="ouvrir-travaux"]');
   for (const tache of await page.locator('[data-atlas="tache-du-retour"]').all()) await tache.click();
   await page.fill('[data-atlas="a-signaler"]', "Le client garde le bois du tilleul, pour sa cheminée.");
@@ -546,9 +571,12 @@ async function histoire() {
   // Elle part, et M. Lefèvre la reçoit.
   await aller(facture);
   await page.locator('[data-atlas="envoyer-la-facture"]').scrollIntoViewIfNeeded();
+  await page.evaluate(() => window.scrollBy(0, 120));
   await figer("28-facture-envoi");
   await toucher('[data-atlas="envoyer-la-facture"]');
-  if (sql(`SELECT count(*) FROM envois_factures e JOIN factures f ON f.id = e.facture_id WHERE f.chantier_id = '${lefevre}'`) === "0") throw new Error("La facture de M. Lefèvre n'est pas partie.");
+  const partie = () => sql(`SELECT count(*) FROM envois_factures e JOIN factures f ON f.id = e.facture_id WHERE f.chantier_id = '${lefevre}'`) !== "0";
+  for (let k = 0; k < 30 && !partie(); k++) await page.waitForTimeout(1000);
+  if (!partie()) throw new Error("La facture de M. Lefèvre n'est pas partie.");
   await figer("29-facture-envoyee");
   const clientFacture = await chezLeClient(await lienDeLaFacture(lefevre));
   await figer("30-client-facture", { p: clientFacture });
