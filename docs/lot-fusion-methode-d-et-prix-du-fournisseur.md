@@ -34,8 +34,9 @@ méthode des taux : `docs/lot-tva-methode-d.md` et
 | les paragraphes d'`ARCHITECTURE.md` | **renumérotés** | `main` garde sa place (§776 à §779) ; la méthode des taux devient §780, la session 6 §781 et §782 ; chaque renvoi écrit par l'un des deux lots suit (`CLAUDE.md` §6) |
 | un script de planche de `main` qui appelait l'ancien calcul de l'acompte | **corrigé** | `appli/scripts/facture-d-acompte-pour-tous/figer.mts` : `npx tsc --noEmit` y trouvait 5 erreurs après la fusion ; il lit désormais la méthode de son entreprise (`methodeDesTauxDe`) et passe l'acompte figé, comme l'appli (`src/server/repositories/paiements-facture.ts:1074`, `src/server/repositories/factures-d-acompte.ts:122`) |
 | la phrase A dans l'Excel | **faite sur la ligne de la facture d'acompte** | `src/lib/excel-du-dossier.ts` : « Facture d'acompte, devis DEV-12. D'abord la part au taux le plus haut », seulement quand elle a payé ainsi ; les mots sont ceux de la phrase du PDF, écrits une fois (`D_ABORD_LE_PLUS_HAUT`, `src/lib/dossier-du-comptable.ts`) |
-| pas de doublon, pas de rustine, la racine | voir « La revue indépendante » et « Les contrôles » | |
-| des tests en base réelle, plusieurs situations | voir « Les contrôles » | |
+| pas de doublon, pas de rustine, la racine | **fait** : 29 trouvailles des deux revues, 26 corrigées, 3 écartées avec leur raison | « La revue indépendante » ; les gardes du dépôt, « Les contrôles » |
+| des tests en base réelle, plusieurs situations | **fait** : six situations de la ligne de l'Excel, l'étiquette dont l'ancien prix part sans hasard, sous `atlas_app` | `scripts/test-methode-des-taux-db.ts`, `scripts/test-gestes-des-prix-db.ts` ; chaque cas neuf vu rouge sur l'état d'avant |
+| une seule batterie pour les deux | **jouée** : un rouge, venu du lot, corrigé et rejoué seul | « La batterie » |
 
 ## Ce que la correction a supprimé
 
@@ -47,6 +48,26 @@ méthode des taux : `docs/lot-tva-methode-d.md` et
 - Dans `phraseDeLaMethode`, les mots « d'abord la part au taux le plus haut »
   écrits deux fois en dur : ils viennent de `D_ABORD_LE_PLUS_HAUT`, que
   l'Excel lit aussi.
+- Les largeurs fixes des colonnes de l'Excel (`src/lib/xlsx.ts`) : remplacées
+  par `largeurDeLaColonne`.
+- Dans les trois suites en base des deux lots, leurs portes sous la RLS
+  écrites à la main (BEGIN, `set_config`, COMMIT) : elles passent par
+  `sousSonContexte`.
+- Par la seconde revue, dans le lot de la session 6 : le refus « Réessayez »
+  de `ajouterLEtiquetteAction` quand rien ne s'ajoutait (il compensait
+  `prendreLesLignes`, corrigé) ; trois écritures de « retirer l'ancien, poser
+  le nouveau » (une seule, `remplacerDans`) ; le second bouton « Retirer »
+  (`BoutonRetirer`) ; la branche à un prix du retrait (`retirerEnsemble`
+  seul) ; les trois listes de fichiers acceptés (`DEVIS_RECU`,
+  `DOCUMENT_RECU`) ; les bornes à 60 et 160 caractères recopiées
+  (`referenceDuPrix`, `nomDuPrix`) ; « fournisseur » et « pièce » décidés dans
+  l'écran ; 5, 10 et 15 en dur ; le pluriel écrit à la main ; le calcul de la
+  hausse propre au serveur (`prixAugmente` et `sourceDeLaHausse` n'y sont plus
+  appelés : il écrit `apresLaHausse`) ; l'import de `tauxLisible` dans la
+  feuille ; le nettoyage recopié dans `document-vehicule-lu.ts` et
+  `ticket-imprime.ts` (`champDuModele`).
+- Dans la fiche `fournisseur-prix` du mode d'emploi, deux preuves qui ne
+  vivaient plus dans l'écran (« La batterie »).
 
 ## Ce qui a été fait autrement, ou refusé, et pourquoi
 
@@ -57,13 +78,14 @@ méthode des taux : `docs/lot-tva-methode-d.md` et
   ligne de la facture d'acompte, la seule de l'Excel dont la TVA montre la
   méthode : l'onglet Banque ne porte que le TTC (`src/lib/excel-du-dossier.ts`,
   `banque`). Il l'a acceptée ainsi (« Ok »).
-- **La migration de la méthode des taux garde 0268**, sous les 0269 à 0271 de
+- **La migration de la méthode des taux garde 0268**, sous les 0269 à 0272 de
   `main` : aucun autre fichier ne porte ce numéro
   (`git ls-tree --name-only <branche> drizzle/` sur chaque branche distante),
   et `scripts/run-migrations.ts` suit chaque migration par son nom ; aucune
   des trois ne touche ce qu'elle ajoute (`grep -c "methode_des_taux"
-  drizzle/0269_*.sql drizzle/0270_*.sql drizzle/0271_*.sql` : 0, 0, 0 ; 0270
-  ajoute une autre colonne à `entreprises`, `metier`).
+  drizzle/0269_*.sql drizzle/0270_*.sql drizzle/0271_*.sql
+  drizzle/0272_verrou_*.sql` : 0, 0, 0, 0 ; 0270 ajoute une autre colonne à
+  `entreprises`, `metier`).
 - **Ses questions 1, 2 et 4 de la session 6** (un prix changé qui reste au
   retrait de son devis ; les vieilles phrases à date doublée ; la visite
   guidée) restent à lui : rien n'y a été touché.
@@ -160,7 +182,13 @@ trouvaille a été relue dans l'arbre fusionné avant d'être corrigée ou écar
 ## Les contrôles, avec leurs chiffres
 
 Sur la base d'essai montée (`source scripts/monter-base-locale.sh` : 4
-migrations appliquées, 0268 et 0272 comprises).
+migrations appliquées, 0268 et la nôtre, alors 0272, comprises). Après la
+fusion de `main` d'avant la batterie (sa 0272, le verrou allumé, et la nôtre
+devenue 0273), rejouées sur la base remontée : `test-migration-0273-base-habitee`,
+`test-devis-retire-emporte-ses-prix-db` (12), `test-gestes-des-prix-db` (26),
+`test-methode-des-taux-db` (0 échec), `test-devis-prix-achat-db` (8),
+`test-liens-dans-l-entreprise-db`, `test-import-tarifs-db`,
+`test-reprise-du-devis-db` : 8 sur 8 à zéro.
 
 | Contrôle | Commande | Résultat |
 |---|---|---|
@@ -177,8 +205,37 @@ migrations appliquées, 0268 et 0272 comprises).
 
 ## La batterie
 
-À jouer, sur son « oui » du 28 décembre 2026 (« joue une seul batterie pour
-vous deux »).
+Une seule, pour les deux lots, sur son « oui » du 28 décembre 2026 (« joue une
+seul batterie pour vous deux ») : `npm run verifier:avant-livraison`, niveau 3
+(`npm run niveau` : 155 fichiers, la migration 0273 et l'argent), sur le commit
+`744a28d74` (la fusion de `main` faite juste avant).
+
+| Étape | Résultat |
+|---|---|
+| Types, Lint, Atelier, Construction, Mémoire du dépôt, Fournisseurs d'IA | verts |
+| Suites base de données | **797 sur 798** : `test-mode-emploi.ts` rouge, 38 sur 39 |
+| Données de démonstration | vert |
+| Suites navigateur | 279 sur 279 |
+| Connexion derrière un proxy | vert |
+
+**Le rouge venait de ce lot.** Le mode d'emploi de l'assistant prouve chaque
+geste par un morceau de son écran (`src/lib/fiches-mode-emploi/entreprise.ts`,
+la fiche `fournisseur-prix`) ; la seconde revue avait déplacé deux de ces
+morceaux : le libellé « Retirer le devis » vit dans `BoutonRetirer`, et les
+hausses proposées dans `HAUSSES_PROPOSEES`. La suite l'a dit : « Le code a
+bougé sous le mode d'emploi ». Corrigé dans la fiche : ses preuves citent
+`quoi={…le devis…}` et `raccourcis={HAUSSES_PROPOSEES}`, et, par `ailleurs`,
+`HAUSSES_PROPOSEES = ["5", "10", "15"]` dans `src/lib/feuilles-du-taux.ts`, là
+où vivent désormais les « 5, 10, 15 % » que la fiche enseigne.
+`npx tsx scripts/test-mode-emploi.ts` : 39 sur 39, trois fois.
+
+**Pourquoi les listes du lot ne l'avaient pas prise** : elles suivent les
+`import` des modules touchés, et cette suite lit les écrans comme du texte,
+sans les importer. Le même défaut ailleurs : la suite lit toutes les fiches,
+toutes vertes.
+
+Ce qui a bougé depuis la batterie (la fiche, ce document, sa page) se rejoue
+par `npx tsx scripts/verifier-ce-qui-a-bouge.ts`, avant la poussée sur `main`.
 
 ## La mesure
 
