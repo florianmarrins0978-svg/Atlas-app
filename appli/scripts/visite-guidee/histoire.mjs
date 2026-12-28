@@ -189,6 +189,10 @@ async function vivreLe(jour) {
   // Le navigateur aussi : il juge un cookie à son horloge, et jetait la session que
   // le serveur datait de novembre, expirée pour lui depuis trente jours.
   ({ nav, contexte, page } = await ouvrir({ largeur: 390, hauteur: 664, densite: 3, env: { ...process.env, ...horloge({ navigateur: true }) }, args: ["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream"] }));
+  // Ce que la page dit d'elle-même : sans cela, un geste resté sans effet ne laissait
+  // dans le journal qu'une attente dépassée.
+  page.on("pageerror", (e) => console.log(`erreur de la page : ${e.message}`));
+  page.on("console", (m) => { if (m.type() === "error") console.log(`console : ${m.text().slice(0, 300)}`); });
   console.log(`— le ${jour}`);
 }
 
@@ -217,8 +221,20 @@ const toucher = async (sel, p = page) => { await p.locator(sel).first().click();
 const suivre = async (sel, p = page) => {
   const cible = p.locator(sel).first();
   const vers = new URL(await cible.getAttribute("href"), BASE).pathname;
+  const demandes = [];
+  const noter = (r) => { if (r.url().includes("_rsc")) demandes.push(`${r.headers()["next-router-prefetch"] ? "d'avance " : ""}${new URL(r.url()).pathname}`); };
+  p.on("request", noter);
+  await p.evaluate(() => { window.__clic = null; addEventListener("click", (e) => setTimeout(() => { window.__clic = { empeche: e.defaultPrevented, cible: e.target.closest("a")?.getAttribute("href") ?? e.target.tagName }; }), { capture: true, once: true }); });
   await cible.click();
-  await p.waitForURL((u) => u.pathname === vers, { timeout: 30000 });
+  try {
+    await p.waitForURL((u) => u.pathname === vers, { timeout: 30000 });
+  } catch (e) {
+    // Un lien qui ne mène nulle part se raconte : le clic reçu, ce qu'il a demandé.
+    const clic = await p.evaluate(() => window.__clic);
+    throw new Error(`${vers} ne s'est pas ouvert : clic ${JSON.stringify(clic)}, demandes ${JSON.stringify(demandes)}`, { cause: e });
+  } finally {
+    p.off("request", noter);
+  }
   await p.waitForLoadState("networkidle");
   await p.waitForTimeout(500);
 };
