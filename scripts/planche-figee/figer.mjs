@@ -10,11 +10,23 @@
 // parcourt comme lui, chaque geste compris. Modèles :
 // `appli/soignee/planning-sans-fiche.html`, `client-nouvelle-facture.html`.
 import { createRequire } from "node:module";
-import { cheminDuNavigateur } from "../_navigateur.mjs";
+import { cheminDuNavigateur, RETENIR_LE_SAUT_VERS_LA_MESSAGERIE } from "../_navigateur.mjs";
 const exiger = createRequire(import.meta.url);
 export const { chromium } = exiger("playwright");
-/** `args` : les options de Chromium d'une planche qui en a besoin (une caméra simulée). */
-export const lancer = (args = [], env) => chromium.launch({ executablePath: cheminDuNavigateur(), args, env });
+/**
+ * `args` : les options de Chromium d'une planche qui en a besoin (une caméra simulée).
+ * Chaque contexte retient le saut vers Messages, comme ceux des suites.
+ */
+export async function lancer(args = [], env) {
+  const nav = await chromium.launch({ executablePath: cheminDuNavigateur(), args, env });
+  const creerContexte = nav.newContext.bind(nav);
+  nav.newContext = async (...options) => {
+    const contexte = await creerContexte(...options);
+    await contexte.addInitScript(RETENIR_LE_SAUT_VERS_LA_MESSAGERIE);
+    return contexte;
+  };
+  return nav;
+}
 
 export const BASE = process.env.ATLAS_ADRESSE ?? "http://localhost:3001";
 

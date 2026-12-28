@@ -15,6 +15,7 @@ Sa réponse : *« 1 Oui et regarde si il y a d'autre chose à corriger / 2 ok »
 Ce qui reste, mesuré et non corrigé (`docs/lot-visite-sur-main.md`, « Ce qui reste ouvert ») :
 - **un retrait écrit au moment même où l'appli se ferme** : sa trace s'efface quand l'écriture part, pour que rien ne s'écrive deux fois (`useRetraits`, `reprendreLesTraces`). Coupée dans la seconde de l'écriture, elle est perdue. La garder jusqu'à la réponse demande que chacun des 19 tiroirs supporte une écriture rejouée : à mesurer tiroir par tiroir.
 - **une trace ne se rejoue qu'au retour sur le même écran** : son écriture est celle de l'écran qui l'a posée.
+- **deux façons d'ouvrir Messages** : `ouvrirAdresse` touche un lien (`src/lib/ouvrir-messagerie.ts`, qui dit pourquoi un seul mécanisme), mais trois gestes passent par `location.assign` (`TransmettreAuClient.tsx:196`, `TransmettreLaFacture.tsx:248` et `:296` : une coordonnée qu'il vient de taper, la facture acquittée). Les navigateurs des suites et de la visite retiennent le lien, pas `location.assign` (`RETENIR_LE_SAUT_VERS_LA_MESSAGERIE`, `scripts/_navigateur.mjs`) : après ces trois gestes, Chromium sans tête ne reçoit plus aucun appui. Les ramener au lien change l'ouverture de Messages sur son téléphone : un lot à part, essayé chez lui.
 
 ## ⏳ LA FACTURE D'ACOMPTE, POUR TOUS SES CLIENTS (27 et 28 décembre 2026) : SA A, CODÉE SUR SA BRANCHE ; À LUI DE CONFIRMER LA 2 SUR SA PLANCHE, PUIS SON GO POUR LA BATTERIE ET `main`
 

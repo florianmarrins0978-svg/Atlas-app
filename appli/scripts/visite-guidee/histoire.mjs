@@ -208,11 +208,6 @@ async function figer(nom, { attendre, p = page } = {}) {
   }
   ecrans.push({ nom, ...(await figerLaPage(p, p.context())) });
   console.log(`figé : ${nom}`);
-  if (process.env.SONDE) {
-    await p.evaluate(() => { window.__sonde = 0; addEventListener("pointermove", () => window.__sonde++, { capture: true }); });
-    await p.mouse.move(3, 3); await p.mouse.move(7, 9); await p.waitForTimeout(300);
-    console.log(`  sonde ${nom} : ${await p.evaluate(() => window.__sonde)} mouvements reçus`);
-  }
   if (nom === jusqua) throw new Fin();
 }
 const aller = async (url, p = page) => { await p.goto(new URL(url, BASE).toString()); await p.waitForLoadState("networkidle"); };
@@ -242,14 +237,9 @@ const suivre = async (sel, p = page) => {
     await p.waitForURL((u) => u.pathname === vers, { timeout: 30000 });
   } catch (e) {
     // Un lien qui ne mène nulle part se raconte : le clic reçu, ce qu'il a demandé.
-    const [x, y] = [boite.x + boite.width / 2, boite.y + boite.height / 2];
-    const lire = () => p.evaluate(([x, y]) => ({ gestes: [...window.__gestes], sous_le_doigt: document.elementFromPoint(x, y)?.outerHTML.slice(0, 120), focus: document.hasFocus(), visible: document.visibilityState, adresse: location.href, cadres: frames.length }), [x, y]);
-    const etat = await lire();
-    // Le même doigt, autrement : le dire sans l'employer pour passer.
-    await p.mouse.click(x, y);
-    await p.waitForTimeout(3000);
-    const apresSouris = await lire();
-    console.log(`  après un appui de la souris en ${Math.round(x)},${Math.round(y)} : ${JSON.stringify(apresSouris)} ; pages ouvertes ${nav.contexts().map((c) => c.pages().length)}`);
+    // Le 28 décembre 2026, aucun appui n'arrivait plus à la page, le lien sous le
+    // doigt : un `sms:` resté en suspens (`RETENIR_LE_SAUT_VERS_LA_MESSAGERIE`).
+    const etat = await p.evaluate(([x, y]) => ({ gestes: window.__gestes, sous_le_doigt: document.elementFromPoint(x, y)?.outerHTML.slice(0, 120), focus: document.hasFocus() }), [boite.x + boite.width / 2, boite.y + boite.height / 2]);
     if (IMAGES) await p.screenshot({ path: path.join(IMAGES, "echec-du-lien.png"), scale: "css" });
     throw new Error(`${vers} ne s'est pas ouvert : ${JSON.stringify({ boite, ...etat })}, demandes ${JSON.stringify(demandes)}`, { cause: e });
   } finally {
