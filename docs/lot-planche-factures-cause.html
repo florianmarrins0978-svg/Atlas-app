@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas — Planche : les factures Cause, et leurs relances</title>
+<style>
+  :root{
+    --ground:#f5f3ee; --surface:#faf9f5; --raised:#ece9e1;
+    --ink:#1c1c1a; --ink-soft:#4a4a44; --muted:#8a8578;
+    --accent:#2f3b2f; --alert:#b5562a; --line:rgba(28,28,26,0.13);
+    --serif:Georgia,'Times New Roman',serif;
+    --sans:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --ground:#161815; --surface:#1d201c; --raised:#252924;
+      --ink:#eae7df; --ink-soft:#c2bdb1; --muted:#948f83;
+      --accent:#9fbd82; --alert:#e0885a; --line:rgba(234,231,223,0.17);
+    }
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);
+    line-height:1.65;}
+  main{max-width:44rem;margin:0 auto;padding:2.5rem 1.2rem 5rem;}
+  h1,h2,h3,h4{font-family:var(--serif);font-weight:600;line-height:1.2;
+    text-wrap:balance;margin:2rem 0 0.6rem;scroll-margin-top:1rem;}
+  h1{font-size:2rem;margin-top:0;}
+  h2{font-size:1.5rem;padding-top:1.2rem;border-top:1px solid var(--line);}
+  h3{font-size:1.12rem;}
+  h4{font-size:1rem;}
+  p{margin:0 0 0.9rem;}
+  a{color:var(--accent);text-underline-offset:3px;}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px;}
+  ul,ol{margin:0 0 1rem;padding-left:1.3rem;}
+  li{margin-bottom:0.4rem;}
+  li::marker{color:var(--muted);}
+  /* Le sommaire : des cibles larges, confortables au doigt sur téléphone. */
+  ol li a{display:inline-block;padding:0.15rem 0;}
+  blockquote{margin:1rem 0;padding:0.85rem 1.05rem;background:var(--raised);
+    border-left:3px solid var(--accent);border-radius:0 10px 10px 0;color:var(--ink-soft);}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:0.87em;
+    background:var(--raised);padding:0.1rem 0.35rem;border-radius:5px;}
+  hr{border:0;border-top:1px solid var(--line);margin:2rem 0;}
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;
+    background:var(--surface);margin:0 0 1.2rem;}
+  table{border-collapse:collapse;width:100%;font-size:0.92rem;min-width:22rem;}
+  th,td{text-align:left;padding:0.55rem 0.8rem;border-bottom:1px solid var(--line);
+    vertical-align:top;}
+  th{font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;
+    color:var(--muted);white-space:nowrap;}
+  tr:last-child td{border-bottom:none;}
+  .retour{display:inline-block;font-size:0.76rem;color:var(--muted);
+    text-decoration:none;margin:-0.3rem 0 1rem;}
+  .retour:hover{color:var(--accent);text-decoration:underline;}
+</style>
+</head>
+<body>
+<main>
+<h1 id="planche--les-factures-cause-et-leurs-relances">Planche : les factures Cause, et leurs relances</h1>
+<h2 id="le-verdict">Le verdict</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Point</th>
+<th>Verdict</th>
+<th>Ce qui le fonde</th>
+</tr></thead><tbody>
+<tr>
+<td>« La facture que je vais envoyer pour les utilisateurs qui prennent l'abonnement »</td>
+<td><strong>oui</strong>, c'est elle : la facture d'abonnement que Cause adresse à chaque abonné, à chaque prélèvement</td>
+<td><code>emettreLaFactureDAbonnement</code> (<code>src/server/repositories/factures-atlas.ts</code>), appelée par le crochet du paiement (<code>src/app/api/paiement/route.ts</code>)</td>
+</tr>
+<tr>
+<td>« Elles iront où ? » aujourd'hui</td>
+<td><strong>à l'abonné seul</strong> : un e-mail à chaque patron de l'abonné, le PDF joint ; elle reste dans la base, sous la RLS de l'abonné. Aucun écran ne lit <code>factures_atlas</code>, seul l'export de Mes données de l'abonné ; rien ne vous en revient. Stripe ne montre que les paiements</td>
+<td><code>envoyerAuxPatrons</code> (<code>src/server/repositories/factures-atlas.ts</code>) ; <code>git grep -l "facturesAtlas\b" -- src/app</code> : aucun écran</td>
+</tr>
+<tr>
+<td>Voir celles qui attendent</td>
+<td><strong>aujourd'hui, nulle part</strong> : la file (<code>factures_atlas_en_attente</code>) n'est lue que par son départ ; l'abonné seul voit la ligne de l'accueil</td>
+<td>lot « Ce que vous facturez », branche <code>claude/relaxed-noether-61oz7k</code></td>
+</tr>
+<tr>
+<td>Les relances</td>
+<td><strong>aucune aujourd'hui</strong> ; le registre n'est redemandé qu'aux gestes de l'abonné (Mon entreprise, l'envoi d'un devis ou d'une facture)</td>
+<td><code>reconfirmerLeSiret</code>, ses cinq appelants</td>
+</tr>
+<tr>
+<td>La planche</td>
+<td><strong>faite</strong> : « Où vous les voyez » (A, une porte pour vous seul dans Réglages, à côté des idées reçues ; B, par e-mail dans votre boîte) et « Les relances » (A, trois jours, une semaine, puis chaque mois ; B, chaque lundi), avec l'e-mail du registre qui ne connaît pas le SIRET</td>
+<td><code>appli/soignee/factures-cause.html</code></td>
+</tr>
+</tbody></table></div>
+<h2 id="la-demande">La demande</h2>
+<blockquote>2 tu parle de la facture que je vais envoyer pour les utilisateur qui prenne l'abonnement ? Dans ce cas ok retire, et il faudrais un endroit où je range les facture de mes client du coup elle iront ou ? Et les facture en attente pas partie il faut que je puisse les voir, et qu'on crée des relance J'aimerais que tout soit automatisé</blockquote>
+<h2 id="ce-qui-a-été-fait-autrement-que-prévu-et-pourquoi">Ce qui a été fait autrement que prévu, et pourquoi</h2>
+<ul>
+<li><strong>La porte de A est à côté des idées reçues</strong>, parce que c'est la seule porte de l'appli réservée à l'éditeur (<code>src/server/editeur.ts</code>, <code>ATLAS_EDITEUR_EMAIL</code>) ; son écran reprend celui des idées reçues (ses onglets, ses cartes, <code>IdeesRecues.tsx</code>) au lieu d'un dessin neuf. Lire les factures de tous les abonnés demandera une politique de plus sur les deux tables, ouverte par l'éditeur seul, comme celle des idées (<code>withEditeur</code>, migration 0170) : jamais une RLS affaiblie.</li>
+<li><strong>Le registre est redemandé chaque jour sans e-mail</strong>, dans les deux variantes : l'abonné n'a rien à faire quand le registre tarde. Un e-mail ne part que si le registre répond qu'il ne connaît pas le SIRET : là, il y a une faute de frappe à corriger.</li>
+<li><strong>« Pour votre comptable »</strong> sous les factures émises : la liste de l'année et ses PDF. En micro-entreprise, vous tenez un livre des recettes (confiance haute, 85 % : l'obligation est connue, le texte n'a pas été relu ici, Légifrance refusant ce poste) ; la liste des factures Cause en est la part qui vient des abonnements.</li>
+<li><strong>Pas de bouton « Relancer maintenant »</strong> : il demande tout automatique ; un bouton est un geste de plus.</li>
+</ul>
+<h2 id="ce-qui-est-vrai-ce-qui-est-inventé">Ce qui est vrai, ce qui est inventé</h2>
+<p>Les Réglages et l'écran des idées reçues sont les vrais, figés par <code>appli/scripts/factures-cause/figer.mjs</code> sur le compte de démonstration, déclaré éditeur pour l'occasion. A ajoute au-dessus des idées reçues une porte du même dessin ; son écran est celui des idées, ses deux onglets « En attente » et « Émises », ses cartes du même dessin. Les e-mails se dessinent comme sur la planche de l'essai avec la carte : un e-mail part aujourd'hui en texte brut, et son lien s'y lit en entier (<code>htmlDuCourriel</code>) ; la planche le montre en mots. Les abonnés, les numéros, les dates et les montants sont inventés. Refaire la planche : <code>bash appli/scripts/factures-cause/fabriquer.sh &lt;dossier&gt;</code>.</p>
+<h2 id="les-contrôles">Les contrôles</h2>
+<ul>
+<li><code>node scripts/planche-figee/parcourir.mjs</code> sur la planche : 20 gestes (la porte, chaque carte, les deux onglets, le mois de novembre, « Pour votre comptable », la flèche, chaque variante, chaque lien d'e-mail, l'aller et le retour de l'e-mail du registre), chaque état attendu atteint, « gestes sans mot ni réponse : 0 », aucune erreur. Chaque état regardé à 390 px.</li>
+<li>Un état partagé par A et B (l'e-mail du registre) allumait les deux variantes à la fois : il est devenu deux états, un par variante.</li>
+<li>Les gardes qui lisent <code>appli</code> (<code>grep -l "appli" scripts/test-*.ts | grep -v -E "e2e|-db\.ts"</code>, 303) : 301 vertes. Les deux rouges, <code>test-amorcer-base-scaleway</code> et <code>test-export-entreprise</code>, tombent sur la table <code>factures_atlas_en_attente</code> : le code de <code>main</code> y était joué contre la base locale du lot « Ce que vous facturez », qui la porte (migration 0273, pas encore sur <code>main</code>). Rejouées sur la branche du lot, contre la même base : 14 sur 14 et vertes.</li>
+</ul>
+<h2 id="ce-que-le-lot-a-supprimé">Ce que le lot a supprimé</h2>
+<p>Rien : une planche ajoute une page à regarder, elle ne compense rien dans le code.</p>
+<h2 id="ce-qui-reste-ouvert-et-qui-le-tranche">Ce qui reste ouvert, et qui le tranche</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Point</th>
+<th>Qui</th>
+</tr></thead><tbody>
+<tr>
+<td>Où vous les voyez : A ou B</td>
+<td>lui</td>
+</tr>
+<tr>
+<td>Les relances : A ou B</td>
+<td>lui</td>
+</tr>
+<tr>
+<td>La facture Cause qui a attendu : un délai au bout duquel elle partirait sans, l'abonné résilié qui ne les donne jamais (et donc la fin des relances)</td>
+<td>sa comptable (question 17), puis lui</td>
+</tr>
+<tr>
+<td>Puis le code des variantes choisies, après le lot « Ce que vous facturez » (la file vit dans sa migration 0273)</td>
+<td>la session, une fois son choix fait</td>
+</tr>
+</tbody></table></div>
+<h2 id="la-mesure">La mesure</h2>
+<ul>
+<li>trouvé par la revue : 0 (une planche ne passe pas la revue de code ; ses gestes sont joués par <code>parcourir.mjs</code>)</li>
+<li>trouvé par le patron après livraison : 0</li>
+</ul>
+</main>
+</body>
+</html>
