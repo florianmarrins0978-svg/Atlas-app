@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { donneesFactureAtlas, numeroFactureAtlas, type VendeurAtlas } from "../src/lib/facture-atlas";
+import { ceQueLaFactureCauseAttend, donneesFactureAtlas, numeroFactureAtlas, type VendeurAtlas } from "../src/lib/facture-atlas";
 import { xmlFactureX } from "../src/lib/facture-x";
 import { mentionLegaleFacture } from "../src/server/pdf/facture-pdf";
 
@@ -39,6 +39,7 @@ const ENCAISSEMENT = {
   formuleNom: "Artisan",
   periodeDebut: "2026-11-06",
   periodeFin: "2026-12-05",
+  payeeLe: "2026-11-06",
 };
 const fabriquer = (surcharge: Partial<Parameters<typeof donneesFactureAtlas>[0]> = {}) =>
   donneesFactureAtlas({ vendeur: VENDEUR, acheteur: ACHETEUR, numero: "AT2026-000001", dateEmission: "2026-11-06", encaissement: ENCAISSEMENT, ...surcharge });
@@ -99,6 +100,60 @@ cas("un total qui n'est pas HT plus TVA : refusé", () => {
 cas("un prorata (changement de formule) qui se recoupe : accepté", () => {
   const r = fabriquer({ encaissement: { ...ENCAISSEMENT, htCentimes: 1333, tvaCentimes: 267, ttcCentimes: 1600 } });
   assert.ok(r.ok, r.ok ? "" : r.raison);
+});
+
+console.log("\n=== Elle attend le SIRET et l'adresse de l'artisan ===\n");
+
+// Sa réponse du 28 décembre 2026 : « elle attend le siret et l'adresse ».
+cas("sans SIRET ni adresse : elle attend les deux, et rien ne se compose", () => {
+  assert.deepEqual(ceQueLaFactureCauseAttend({ siret: null, adresse: "  " }), ["siret", "adresse"]);
+  const r = fabriquer({ acheteur: { ...ACHETEUR, siret: " ", adresse: null } });
+  assert.equal(r.ok, false);
+  if (r.ok) return;
+  assert.deepEqual(r.attend, ["siret", "adresse"]);
+});
+
+cas("son SIRET seul manque : elle n'attend que lui", () => {
+  assert.deepEqual(ceQueLaFactureCauseAttend({ siret: "", adresse: "12 rue des Lilas" }), ["siret"]);
+  const r = fabriquer({ acheteur: { ...ACHETEUR, siret: null } });
+  assert.equal(r.ok, false);
+  if (!r.ok) assert.deepEqual(r.attend, ["siret"]);
+});
+
+cas("l'adresse de l'artisan et l'identité de Cause manquent : elle attend les deux", () => {
+  const r = fabriquer({ vendeur: { ...VENDEUR, siret: null }, acheteur: { ...ACHETEUR, adresse: null } });
+  assert.equal(r.ok, false);
+  if (!r.ok) assert.deepEqual(r.attend, ["adresse", "identite-de-cause"]);
+});
+
+// Revue du septième temps, trouvaille 2 : refusée sans attente, son paiement
+// était perdu pour la facture une fois l'identité complétée.
+cas("l'identité de Cause incomplète, l'artisan complet : elle attend l'identité de Cause", () => {
+  const r = fabriquer({ vendeur: { ...VENDEUR, siret: null } });
+  assert.equal(r.ok, false);
+  if (!r.ok) assert.deepEqual(r.attend, ["identite-de-cause"]);
+});
+
+// Trouvaille 3 : rangée sans contrôle de ses montants, elle aurait bloqué la
+// file le jour où le SIRET arrive.
+cas("des montants qui ne se recoupent pas, sans SIRET : refusée sans attente", () => {
+  const r = fabriquer({ acheteur: { ...ACHETEUR, siret: null }, encaissement: { ...ENCAISSEMENT, tvaCentimes: 100, ttcCentimes: 4000 } });
+  assert.equal(r.ok, false);
+  if (!r.ok) assert.equal(r.attend, undefined, "une pièce qui ne partira jamais entrerait dans la file");
+});
+
+cas("partie le jour du paiement : « Payée par carte le 6 novembre 2026. »", () => {
+  const r = fabriquer();
+  assert.ok(r.ok);
+  if (r.ok) assert.equal(r.donnees.conditionsPaiement, "Payée par carte le 6 novembre 2026.");
+});
+
+cas("partie après avoir attendu : datée du jour où elle part, payée le jour du paiement", () => {
+  const r = fabriquer({ dateEmission: "2026-12-02" });
+  assert.ok(r.ok);
+  if (!r.ok) return;
+  assert.equal(r.donnees.dateEmission, "2026-12-02");
+  assert.equal(r.donnees.conditionsPaiement, "Payée par carte le 6 novembre 2026.");
 });
 
 console.log(`\n${echecs === 0 ? "✅ 0 échec" : `❌ ${echecs} échec(s)`}`);

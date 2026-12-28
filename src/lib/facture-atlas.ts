@@ -1,6 +1,6 @@
 import Decimal from "decimal.js";
 import type { FacturePdfData } from "@/server/pdf/facture-pdf";
-import { duJourAuJourEnEntier, jourNumerique } from "./jour";
+import { duJourAuJourEnEntier, jourDeLettre, jourNumerique } from "./jour";
 
 /**
  * LA FACTURE QU'ATLAS ADRESSE À L'ARTISAN POUR SON ABONNEMENT — ses réponses
@@ -45,7 +45,34 @@ export type EncaissementAtlas = {
   /** `AAAA-MM-JJ`, la période payée. */
   periodeDebut: string;
   periodeFin: string;
+  /** `AAAA-MM-JJ`, le jour du paiement : celui de l'émission, ou avant si elle a attendu. */
+  payeeLe: string;
 };
+
+/**
+ * Ce qu'une facture Cause attend avant de partir : le SIRET ou l'adresse de
+ * l'artisan, ou l'identité de Cause elle-même. Le paiement attend dans la file
+ * (`factures_atlas_en_attente`) plutôt que d'être perdu.
+ */
+export type AttenteDeLaFactureCause = "siret" | "adresse" | "identite-de-cause";
+
+/**
+ * **La facture Cause attend le SIRET et l'adresse de l'artisan** (sa réponse
+ * du 28 décembre 2026 : *« elle attend le siret et l'adresse »*). Le paiement
+ * se range sans numéro, et sa facture part quand Mon entreprise les porte
+ * (`emettreLesFacturesEnAttente`). L'accueil dit la même attente par la même
+ * lecture (`phraseDeLaFactureCause`).
+ */
+export function ceQueLaFactureCauseAttend(acheteur: { siret: string | null; adresse: string | null }): ("siret" | "adresse")[] {
+  return (
+    [
+      ["siret", acheteur.siret],
+      ["adresse", acheteur.adresse],
+    ] as const
+  )
+    .filter(([, v]) => !v?.trim())
+    .map(([cle]) => cle);
+}
 
 /**
  * Le numéro : `AT`, l'année, et le rang sur six chiffres. **Le rang est
@@ -57,35 +84,26 @@ export function numeroFactureAtlas(rang: number, annee: number): string {
   return `AT${annee}-${String(rang).padStart(6, "0")}`;
 }
 
-export type ResultatFactureAtlas = { ok: true; donnees: FacturePdfData } | { ok: false; raison: string };
+export type ResultatFactureAtlas =
+  | { ok: true; donnees: FacturePdfData }
+  | { ok: false; raison: string; attend?: AttenteDeLaFactureCause[] };
 
 export function donneesFactureAtlas(p: {
   vendeur: VendeurAtlas;
   acheteur: AcheteurAtlas;
   numero: string;
-  /** `AAAA-MM-JJ`, le jour du paiement. */
+  /** `AAAA-MM-JJ`, le jour où elle s'écrit : celui du paiement d'ordinaire, plus tard si elle a attendu. */
   dateEmission: string;
   encaissement: EncaissementAtlas;
 }): ResultatFactureAtlas {
   const { vendeur, acheteur, encaissement: e } = p;
-  const manque = (
-    [
-      ["la raison sociale", vendeur.nom],
-      ["l'adresse", vendeur.adresse],
-      ["le SIRET", vendeur.siret],
-      ["le numéro de TVA", vendeur.numeroTva],
-    ] as const
-  )
-    .filter(([, v]) => !v?.trim())
-    .map(([nom]) => nom);
-  if (manque.length > 0) {
-    return { ok: false, raison: `L'identité de Cause est incomplète (${manque.join(", ")}) : aucune facture ne part.` };
-  }
 
   // **Les montants se recoupent, ou rien ne part.** Le XML recalcule le total
   // depuis la ligne et le taux ; un écart d'un centime ferait refuser la pièce
   // par la plateforme, et une facture dont la TVA ne vient pas du taux dirait
-  // autre chose que ce qui a été prélevé.
+  // autre chose que ce qui a été prélevé. **Avant ce qui attend** : figés au
+  // paiement, ils ne changeront plus, et une pièce qui ne se recoupe pas
+  // n'entre pas dans la file, où elle bloquerait celles d'après.
   const ht = new Decimal(e.htCentimes).div(100);
   const tvaAttendue = ht.mul(e.tauxPourcent).div(100).toDecimalPlaces(2);
   const tva = new Decimal(e.tvaCentimes).div(100);
@@ -97,13 +115,36 @@ export function donneesFactureAtlas(p: {
     };
   }
 
+  const manque = (
+    [
+      ["la raison sociale", vendeur.nom],
+      ["l'adresse", vendeur.adresse],
+      ["le SIRET", vendeur.siret],
+      ["le numéro de TVA", vendeur.numeroTva],
+    ] as const
+  )
+    .filter(([, v]) => !v?.trim())
+    .map(([nom]) => nom);
+  // **Ce qui manque attend, sans rien perdre** : le SIRET ou l'adresse de
+  // l'artisan, et l'identité de Cause. Une facture sans l'identité de Cause ne
+  // part jamais ; son paiement attend qu'elle soit complète.
+  const artisan = ceQueLaFactureCauseAttend(acheteur);
+  const attend: AttenteDeLaFactureCause[] = manque.length > 0 ? [...artisan, "identite-de-cause"] : artisan;
+  if (attend.length > 0) {
+    const raisons = [
+      ...(artisan.length > 0 ? [`L'artisan n'a pas encore donné ${artisan.map((c) => (c === "siret" ? "son SIRET" : "son adresse")).join(" ni ")}.`] : []),
+      ...(manque.length > 0 ? [`L'identité de Cause est incomplète (${manque.join(", ")}).`] : []),
+    ];
+    return { ok: false, raison: raisons.join(" "), attend };
+  }
+
   const montant = ht.toFixed(2);
   return {
     ok: true,
     donnees: {
       numeroCommercial: p.numero,
       dateEmission: p.dateEmission,
-      // Payée à l'émission : Stripe a encaissé avant que la facture naisse.
+      // Déjà payée quand elle naît : Stripe a encaissé avant.
       dateEcheance: p.dateEmission,
       regimeTva: "assujettie",
       // Un abonnement à un logiciel est une prestation de services : la
@@ -123,7 +164,9 @@ export function donneesFactureAtlas(p: {
       clientAdresse: acheteur.adresse,
       clientSiret: acheteur.siret,
       clientNumeroTva: acheteur.numeroTva,
-      conditionsPaiement: "Payée par carte à l'émission.",
+      // Le jour du paiement, écrit : celui de l'émission, ou plus tôt quand la
+      // facture a attendu le SIRET ou l'adresse (« à l'émission » y mentirait).
+      conditionsPaiement: `Payée par carte le ${jourDeLettre(e.payeeLe)}.`,
       devise: "EUR",
       tauxTva: new Decimal(e.tauxPourcent).toFixed(2),
       totalHt: montant,

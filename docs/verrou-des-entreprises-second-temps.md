@@ -62,6 +62,7 @@ Le second temps est un lot de niveau 3 : une batterie, sur son « oui ».
 | `scripts/test-migrations-sous-rls.ts` | une migration postérieure à celle qui allume la RLS et qui écrit `entreprises` sans contexte est dénoncée ; les huit d'avant (0040, 0043, 0046, 0050, 0075, 0115, 0120, 0178) l'écrivaient à bon droit |
 | `scripts/test-allure-documents-db.ts` | B ne lit pas l'allure de A, même par son identifiant |
 | `.claude/rules/migrations.md` | la règle : `atlas_owner` lit la liste de `entreprises` sans contexte, n'y écrit qu'avec |
+| `src/server/repositories/factures-atlas.ts` (à relire, rien à changer d'avance) | `lireLAcheteur` verrouille la ligne de l'entreprise (`FOR NO KEY UPDATE`, lot « Ce que vous facturez », septième temps) : sous RLS, ce verrou passe par la politique de mise à jour, que `tenant_isolation` sur `id` ouvre sous le contexte posé par le crochet et par Mon entreprise. `scripts/test-factures-atlas-db.ts` le dit, dont le cas des deux émissions simultanées |
 
 ## Hors des suites
 

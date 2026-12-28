@@ -1072,8 +1072,10 @@ export default function FormulaireNouveauChantier({
               (`src/lib/nom-chantier.ts`). Rien n'est fabriqué : c'est une
               étiquette, pas une donnée sur le chantier. */}
           {/* **La civilité se choisit AU-DESSUS du nom**, comme il l'a demandé
-              le 13 août 2026. Rien n'est présélectionné : son silence ne doit
-              pas devenir un choix (`src/components/atlas/ChoixCivilite.tsx`).
+              le 13 août 2026. Seul ce que le nom dit s'allume d'office, à la
+              fiche, à « Nouveau devis » et aux coordonnées d'un chantier
+              (`ficheAOuvrir`) : son silence ne devient jamais « Mr »
+              (`src/components/atlas/ChoixCivilite.tsx`).
 
               **Son intitulé part le 21 août 2026** : *« enlève civilité »*,
               puis *« non, remets le Mr et Mme, je voulais juste que tu enlèves

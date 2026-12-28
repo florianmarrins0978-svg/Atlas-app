@@ -63,6 +63,8 @@ async function main() {
   const sarl = await clientSansPastille(`SARL Les Tilleuls ${marque}`);
   const college = await clientSansPastille(`Collège Jules Verne ${marque}`);
   const particulier = await clientSansPastille(`Jean Morel ${marque}`);
+  const platanes = await clientSansPastille(`SARL Les Platanes ${marque}`);
+  const lefort = await clientSansPastille(`M. Lefort ${marque}`);
   const lire = async (id: string) =>
     (await pool.query<{ civilite: string | null; siret: string | null }>(`SELECT civilite, siret FROM clients WHERE id = $1`, [id])).rows[0];
 
@@ -125,6 +127,23 @@ async function main() {
       assert.equal(await pastille(cle).getAttribute("aria-pressed"), "false", `« ${cle} » s'allume pour Jean Morel`);
     }
     assert.equal(await siret.count(), 0, "la case SIRET s'ouvre pour un particulier");
+  });
+
+  // La troisième porte du même formulaire : les coordonnées d'un chantier
+  // (revue du septième temps, trouvaille 1). Elle ouvre le client comme sa
+  // fiche et « Nouveau devis », et l'ouvrir n'écrit rien.
+  await cas("les coordonnées de son chantier ouvrent « SARL Les Platanes » sur Entreprise, sans rien écrire", async () => {
+    await page.goto(`${BASE}/chantiers/${platanes.chantierId}/coordonnees`, { waitUntil: "networkidle" });
+    await pastille("entreprise").waitFor({ timeout: 20_000 });
+    assert.equal(await pastille("entreprise").getAttribute("aria-pressed"), "true", "« Entreprise » n'est pas allumée");
+    assert.equal((await lire(platanes.clientId))?.civilite, null, "l'ouvrir a écrit la pastille");
+  });
+
+  await cas("les coordonnées de son chantier ouvrent « M. Lefort » sur Mr, et la case garde le nom seul", async () => {
+    await page.goto(`${BASE}/chantiers/${lefort.chantierId}/coordonnees`, { waitUntil: "networkidle" });
+    await pastille("mr").waitFor({ timeout: 20_000 });
+    assert.equal(await pastille("mr").getAttribute("aria-pressed"), "true", "« Mr » n'est pas allumée");
+    assert.equal(await page.inputValue('input[placeholder="Bernard"]'), `Lefort ${marque}`, "la case du nom garde la civilité");
   });
 
   await cas("venu de la facture, « Enregistrer » l'y repose", async () => {

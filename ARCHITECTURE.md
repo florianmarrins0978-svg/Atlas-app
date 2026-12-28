@@ -29225,8 +29225,8 @@ serveur et sur le message de repli de l'écran — le message d'une exception
 d'action serveur n'arrive jamais tel quel (piège 0 ter). C'est assumé : la
 fermeture est TENUE partout, elle est DITE là où il crée. Sous le ruban, depuis
 le 27 décembre 2026, une seconde ligne du même dessin (`RubanFactureCause`,
-`LigneDuRuban`) demande le SIRET et l'adresse que la facture Cause lira au
-prélèvement, tant qu'une facture peut venir (`phraseDeLaFactureCause`) : elle
+`LigneDuRuban`) demande le SIRET et l'adresse que la facture Cause attend
+(§780), tant qu'une facture peut venir (`phraseDeLaFactureCause`) : elle
 se tait en lecture seule (`accesOuvert`, la même règle que la fermeture), où
 Mon entreprise ne s'écrit plus, et devant qui ne l'ouvre pas.
 
@@ -37228,6 +37228,8 @@ Contrôles : `test-reprise-des-prix`, `test-hausse-du-devis` (purs, verts), `tes
 
 Le dépôt lit les adresses des patrons par `adressesDesPatronsDans` (`membres-entreprise.ts`), écrite pour être la seule lecture de « qui est le patron » des envois d'Atlas ; l'e-mail d'avant l'effacement (`lot/fermeture-compte`) la reprendra à la fusion des deux lots.
 
+Depuis le 28 décembre 2026, elle attend le SIRET et l'adresse de l'artisan : §780.
+
 
 ## §568 : Un espace resté sur une branche de session finie rejoint `main` tout seul
 
@@ -45211,3 +45213,21 @@ Contrôles : `test-metiers.ts` (la liste contre la NAFA, ses comptes, `metierEnB
 **Le filet** : `test-toute-table-est-cloisonnee.ts` ne regarde que les tables qui portent une colonne `entreprise_id` ; `entreprises` (clé `id`) lui échappe. Le second temps la lui fait compter (le patch), comme il fait dénoncer par `test-migrations-sous-rls.ts` toute migration postérieure qui écrirait la table sans contexte.
 
 Contrôles du premier temps : `test-verrou-des-entreprises-db.ts` (sous `atlas_app` : la création du compte et `creerEntreprise`, la liste des identifiants, chaque entreprise lue sous son contexte, le propriétaire qui lit la liste et écrit sous contexte) ; la tournée des impayés (`test-impaye-db.ts`) et celle du préavis d'effacement (`test-fermeture-compte-db.ts`), chacune vue rouge contre son code d'avant sous la RLS allumée ; `test-civilite.ts` (vu rouge contre une migration sans contexte) ; et toutes les suites base jouées contre une base verrouillée, puis contre la base du premier temps (`docs/lot-verrou-des-entreprises.md`).
+
+## §780 : La facture Cause attend le SIRET et l'adresse de l'artisan
+
+*28 décembre 2026, sa réponse : « elle attend le siret et l'adresse ».*
+
+| Décision | Pourquoi |
+|---|---|
+| chaque paiement entre dans `factures_atlas_en_attente` (migration 0272), puis la file part dans l'ordre des paiements ; ce qui attend le SIRET ou l'adresse de l'artisan, ou l'identité de Cause, y reste sans numéro | Stripe ne répète pas un crochet qui a reçu son 200 : sans file, le paiement était perdu pour la facture ; une seule porte tient l'ordre par construction (revue du septième temps, trouvailles 2 et 3) |
+| `donneesFactureAtlas` contrôle les montants AVANT ce qui attend ; la ligne fige le taux de TVA du paiement | une pièce qui ne partira jamais n'entre pas dans la file, où elle bloquerait celles d'après ; un taux changé depuis ne la retient pas |
+| ce qui manque se lit par `ceQueLaFactureCauseAttend` (`src/lib/facture-atlas.ts`), que `donneesFactureAtlas` refuse avec `attend` et que l'accueil dit (`phraseDeLaFactureCause`) | une seule lecture de l'attente ; la ligne de l'accueil et la facture ne peuvent pas diverger |
+| elle part quand `mettreAJourEntreprise` écrit le SIRET ou l'adresse, après sa transaction (`emettreLesFacturesEnAttente`), ou au paiement suivant, avant la sienne | toutes les portes qui les écrivent (Mon entreprise, l'en-tête du devis) passent par cette fonction ; le paiement suivant reprend une émission tombée en panne, dans l'ordre |
+| datée du jour où elle s'écrit, lu sous le verrou du compteur (`ecrireLaFacture`), le jour du prélèvement écrit (« Payée par carte le 6 novembre 2026. ») | la suite des numéros suit l'ordre des dates, d'un artisan à l'autre, minuit et un crochet rejoué compris (trouvaille 10) ; « à l'émission » y mentirait. Posé à sa comptable (question 17) |
+| une seule porte d'écriture, `ecrireLaFacture`, sous la ligne de l'entreprise verrouillée (`lireLAcheteur`, `FOR NO KEY UPDATE`) | la file ne s'accorde pas UPDATE (elle ne se modifie pas), donc pas `FOR UPDATE` ; deux émissions simultanées se suivent, la seconde trouve la file vide, sans erreur au journal |
+| une panne de l'émission depuis Mon entreprise se journalise et ne remonte pas | Mon entreprise est déjà écrite : « l'enregistrement n'a pas abouti » serait faux ; la file garde ses lignes |
+| la file reste à « Les effacer » (`TABLES_QUI_RESTENT`) et part dans Mes données | un paiement reçu doit encore sa facture, et c'est ce qu'il a payé |
+
+**Ouvert, à sa comptable** : un délai au bout duquel elle partirait sans, et l'artisan qui ne les donne jamais (un compte résilié ne s'écrit plus).
+

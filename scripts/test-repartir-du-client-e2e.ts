@@ -299,8 +299,8 @@ async function main() {
   // vide). Deux fiches posées en base : ce que l'on éprouve est la reprise.
   const ficheEnBase = async (
     nom: string,
-    civilite: string,
-    numeros: { siret: string; numeroTva?: string; codeService?: string; aLEtranger?: boolean }
+    civilite: string | null,
+    numeros: { siret: string | null; numeroTva?: string; codeService?: string; aLEtranger?: boolean }
   ) => {
     const { rows } = await pool.query<{ id: string }>(
       `INSERT INTO clients (entreprise_id, nom, civilite, siret, numero_tva, code_service, a_l_etranger)
@@ -344,6 +344,35 @@ async function main() {
     await page.goto(`${BASE}/chantiers/nouveau?client=${id}`, { waitUntil: "networkidle" });
     assert.equal(await page.getByLabel("SIRET", { exact: true }).count(), 0, "la case SIRET d'une entreprise à l'étranger est ouverte");
     assert.equal(await page.locator('[role="alert"]').filter({ hasText: /SIRET|TVA/ }).count(), 0, "un numéro de sa fiche bloque la création");
+  });
+
+  // **La pastille que le nom dit, comme sur sa fiche** (sa réponse du
+  // 28 décembre 2026 : *« non pas besoin de planche je te fais confiance »*).
+  // « SARL Les Tilleuls » sans pastille ouvrait « Nouveau devis » sans
+  // « Entreprise », donc sans la case de son SIRET, quand « Ses coordonnées »
+  // l'allume (`ficheAOuvrir`). Créer le chantier l'écrit sur sa fiche, par la
+  // porte du vide (`completerLaFiche`), comme « Enregistrer » sur la fiche.
+  await cas("« Nouveau devis » d'une société sans pastille allume « Entreprise », et créer l'écrit sur sa fiche", async () => {
+    const id = await ficheEnBase(`SARL Les Tilleuls ${Date.now()}`, null, { siret: "73282932000074", numeroTva: "FR44732829320" });
+    await page.goto(`${BASE}/chantiers/nouveau?client=${id}`, { waitUntil: "networkidle" });
+    assert.equal(await page.locator('[data-atlas="civilite-entreprise"]').getAttribute("aria-pressed"), "true", "« Entreprise » n'est pas allumée");
+    assert.equal(await page.getByLabel("SIRET", { exact: true }).inputValue(), "73282932000074");
+    await page.locator('[data-atlas="action-ecrire"]').click();
+    await page.waitForURL((u) => !u.pathname.startsWith("/chantiers/nouveau"), { timeout: 30_000 });
+    let lue: string | null = null;
+    for (let i = 0; i < 40 && lue !== "entreprise"; i++) {
+      lue = (await pool.query<{ civilite: string | null }>("SELECT civilite FROM clients WHERE id = $1", [id])).rows[0]?.civilite ?? null;
+      if (lue !== "entreprise") await page.waitForTimeout(250);
+    }
+    assert.equal(lue, "entreprise", "la création n'a pas écrit la pastille sur sa fiche");
+  });
+
+  await cas("« Nouveau devis » d'un « M. » écrit dans le nom allume « Mr », et la case garde le nom seul", async () => {
+    const suffixe = String(Date.now()).slice(-6);
+    const id = await ficheEnBase(`M. Lefort ${suffixe}`, null, { siret: null });
+    await page.goto(`${BASE}/chantiers/nouveau?client=${id}`, { waitUntil: "networkidle" });
+    assert.equal(await page.locator('[data-atlas="civilite-mr"]').getAttribute("aria-pressed"), "true", "« Mr » n'est pas allumée");
+    assert.equal(await page.inputValue('input[placeholder="Bernard"]'), `Lefort ${suffixe}`, "la case du nom garde la civilité");
   });
 
   await contexte.close();

@@ -4937,6 +4937,37 @@ export const facturesAtlas = pgTable(
   ]
 );
 
+/**
+ * Les paiements dont la facture Cause attend le SIRET ou l'adresse de
+ * l'artisan, ou l'identité de Cause (migration 0272, sa réponse du
+ * 28 décembre 2026). Une ligne part dans la transaction qui écrit sa facture
+ * (`emettreLesFacturesEnAttente`, `emettreLaFactureDAbonnement`).
+ */
+export const facturesAtlasEnAttente = pgTable(
+  "factures_atlas_en_attente",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    entrepriseId: uuid("entreprise_id")
+      .notNull()
+      .references(() => entreprises.id, { onDelete: "restrict" }),
+    facturePrestataire: text("facture_prestataire").notNull(),
+    payeeLe: date("payee_le").notNull(),
+    periodeDebut: date("periode_debut").notNull(),
+    periodeFin: date("periode_fin").notNull(),
+    formule: text("formule").notNull(),
+    formuleNom: text("formule_nom").notNull(),
+    htCentimes: integer("ht_centimes").notNull(),
+    tvaCentimes: integer("tva_centimes").notNull(),
+    ttcCentimes: integer("ttc_centimes").notNull(),
+    tauxPourcent: numeric("taux_pourcent", { precision: 5, scale: 2 }).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    unique("factures_atlas_en_attente_prestataire_uk").on(t.facturePrestataire),
+    index("factures_atlas_en_attente_entreprise_idx").on(t.entrepriseId, t.payeeLe),
+  ]
+);
+
 export const evenementsPaiement = pgTable(
   "evenements_paiement",
   {

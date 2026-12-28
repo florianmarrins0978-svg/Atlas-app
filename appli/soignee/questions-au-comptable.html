@@ -89,7 +89,7 @@ th { font-size: 12.5px; letter-spacing: 0.1em; text-transform: uppercase; color:
 <body>
 <main>
   <h1 class="titre-doc">Questions pour le comptable</h1>
-  <p class="qui">Florian Martins, pour Cause, logiciel de gestion des artisans. 30 novembre 2026 ; questions 10 à 14 ajoutées le 22 décembre 2026, questions 15 et 16 le 27 décembre 2026.</p>
+  <p class="qui">Florian Martins, pour Cause, logiciel de gestion des artisans. 30 novembre 2026 ; questions 10 à 14 ajoutées le 22 décembre 2026, questions 15 et 16 le 27 décembre 2026, question 17 le 28 décembre 2026.</p>
   <p class="chapeau">Cause prépare chaque mois, pour votre logiciel, un PDF, un Excel et un FEC d'import. Avant de figer certaines règles, nous voulons votre avis. Quand un écran le montre, la question le donne tel que l'artisan le verra, avec la source sur laquelle nous nous appuyons.</p>
 
   <ol class="sommaire">
@@ -109,6 +109,7 @@ th { font-size: 12.5px; letter-spacing: 0.1em; text-transform: uppercase; color:
     <li><a href="#q14"><b>14</b>La facture d'acompte : son numéro au FEC et dans la suite des factures</a></li>
     <li><a href="#q15"><b>15</b>Un acompte sur un devis à plusieurs taux : réparti, ou à un seul taux ?</a></li>
     <li><a href="#q16"><b>16</b>Le SIRET du client : exigé au 1er septembre 2027, ou plus tôt ?</a></li>
+    <li><a href="#q17"><b>17</b>La facture d'abonnement de Cause qui attend le SIRET et l'adresse de l'artisan</a></li>
   </ol>
 
   <section class="question" id="q1">
@@ -310,6 +311,21 @@ th { font-size: 12.5px; letter-spacing: 0.1em; text-transform: uppercase; color:
     <p>Ce que Cause fera : à partir du 1er septembre 2027, une facture à une entreprise établie en France ou à un client public attendra son SIRET, comme elle attend aujourd'hui l'adresse du client (« Il manque une mention obligatoire. Le SIRET du client »). La facture d'acompte aussi. Avant cette date, elle part sans. Un particulier n'en a jamais, une entreprise établie à l'étranger non plus. Quand la fiche du client porte déjà son SIRET, la facture l'imprime dès aujourd'hui.</p>
     <p class="source">Sources : CGI, annexe II, art. 242 nonies A, I, 1° (rédaction du décret n° 2024-1195 du 21 décembre 2024) ; loi n° 2023-1322 du 29 décembre 2023, art. 91 (le calendrier) ; Service-Public Entreprendre, « Mentions obligatoires sur une facture », vérifiée le 11 août 2026. La note d'application de l'article n'a pas pu être lue sur Légifrance : la date vient de la loi et de Service-Public.</p>
     <div class="demande"><strong>Notre question</strong>Le 1er septembre 2027 est-il la bonne date pour lui ? Préférez-vous que Cause exige le SIRET de ses clients entreprises dès aujourd'hui ? Et celui d'un client public (mairie, collège), que Chorus Pro demande déjà ?</div>
+  </section>
+
+  <section class="question" id="q17">
+    <h2><span>Question 17</span>La facture d'abonnement de Cause qui attend le SIRET et l'adresse de l'artisan</h2>
+    <p>Cause prélève l'abonnement de l'artisan par carte, chaque mois, et lui adresse sa facture. À l'ouverture du compte, le SIRET et l'adresse peuvent rester vides : l'artisan peut passer ces deux questions.</p>
+    <p>Ce que Cause fera : tant que l'un des deux manque, la facture d'abonnement ne part pas. Le paiement est gardé, sans numéro, et l'accueil de l'artisan lui dit « Votre facture Cause attend votre SIRET ». La facture part le jour où il les donne, ou au paiement suivant, avant celle de ce paiement. Elle est datée du jour où elle part et prend le numéro suivant de la suite, sans trou ni retour en arrière. Elle porte la période payée (« du 06/11/2026 au 05/12/2026 ») et le jour du prélèvement (« Payée par carte le 6 novembre 2026. »).</p>
+    <table>
+      <thead><tr><th>Exemple</th><th>Jour</th></tr></thead>
+      <tbody>
+        <tr><td>Prélèvement de novembre, SIRET encore vide</td><td>6 novembre 2026</td></tr>
+        <tr><td>L'artisan donne son SIRET et son adresse : la facture part, datée de ce jour</td><td>2 décembre 2026</td></tr>
+      </tbody>
+    </table>
+    <p class="source">Sources : CGI, art. 289, I (la facture est émise dès la réalisation de la prestation, et un acompte versé en appelle une aussi) ; CGI, annexe II, art. 242 nonies A (la date de la prestation, ou du versement, quand elle diffère de la date de la facture). Ces textes n'ont pas pu être relus sur Légifrance d'ici : nous les citons comme nous les lisons, à vérifier.</p>
+    <div class="demande"><strong>Notre question</strong>La facture datée du jour où elle part, avec le jour du prélèvement écrit dessus, est-elle juste ? Ou faut-il la dater du jour du prélèvement, quitte à ce que la suite des numéros ne suive plus l'ordre des dates ? Combien de temps peut-elle attendre : faut-il un délai au bout duquel elle part sans le SIRET ou sans l'adresse ? Et si l'artisan ne les donne jamais, par exemple parce qu'il a résilié avant, que doit faire Cause du paiement reçu ?</div>
   </section>
 
   <p class="fin">Merci. Vos réponses peuvent s'écrire sous chaque question, ou nous être envoyées comme il vous convient.</p>

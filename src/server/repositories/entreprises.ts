@@ -37,6 +37,7 @@ import { logger } from "../logger";
 import { exigerPreuveRecente } from "../preuve-recente";
 import { GESTES_SENSIBLES } from "@/lib/preuve-recente";
 import { CLES_COMPTA, intitulesApres, lireIntitules, lireNumerosChoisis, numeroDuCompte, numerosApres, situationDe, type CleCompta, type ComptesDeLEntreprise } from "@/lib/categories-comptables";
+import { emettreLesFacturesEnAttente } from "./factures-atlas";
 
 /**
  * Où chaque message s'écrit en base — une seule table de correspondance.
@@ -535,6 +536,10 @@ export async function mettreAJourEntreprise(
       });
     }
   }
+  // **La facture Cause qui attendait son SIRET ou son adresse part ici**, et
+  // par toutes les portes qui les écrivent (Mon entreprise, l'en-tête du
+  // devis) : après la transaction, qui doit être écrite pour qu'elle les lise.
+  if (data.siret !== undefined || data.adresse !== undefined) await emettreLesFacturesEnAttente(ctx);
   return ligne;
 }
 
