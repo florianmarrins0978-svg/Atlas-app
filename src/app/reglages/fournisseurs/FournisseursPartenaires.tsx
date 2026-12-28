@@ -47,7 +47,6 @@ import {
   ajouterLEtiquetteAction,
   augmenterLesPrixAction,
   changerPrixAction,
-  lireUneEtiquetteAction,
   lireUnDevisSansSocieteAction,
   rangerLeDevisLuAction,
   ajouterPrixAction,
@@ -854,7 +853,9 @@ function Fiche({
   // L'étiquette lue, et la porte par où elle est venue : « étiquette suivante »
   // rouvre la même, l'appareil après un scan, ses photos après la photothèque.
   const [etiquette, setEtiquette] = useState<{ lue: EtiquetteLue; porte: React.RefObject<HTMLInputElement | null> } | null>(null);
-  const [lectureEtiquette, demarrerLectureEtiquette] = useTransition();
+  // La porte d'où vient le fichier qui se lit : « Scanner une étiquette » dit
+  // qu'il lit l'étiquette, les autres le devis ou la facture.
+  const [porteLue, setPorteLue] = useState<React.RefObject<HTMLInputElement | null> | null>(null);
   const appareilEtiquette = useRef<HTMLInputElement>(null);
   const photos = useRef<HTMLInputElement>(null);
   const documents = useRef<HTMLInputElement>(null);
@@ -909,7 +910,9 @@ function Fiche({
     donnees.set("societeId", societe.id);
     donnees.set("nom", nomDevis);
     donnees.set("genre", partie === "factures" ? "facture" : "devis");
+    if (porte === appareilEtiquette) donnees.set("porte", "scan");
     setLuRien(null);
+    setPorteLue(porte);
     demarrerLecture(async () => {
       const r = await deposerDevisRecuAction(donnees);
       if (!r.ok) {
@@ -989,21 +992,6 @@ function Fiche({
   // ligne que la hausse va remplacer, et la toucherait pour rien.
   const hausseEnCours = hausseVue !== null;
 
-  const lireLEtiquette = (f: File | undefined) => {
-    if (!f) return;
-    const donnees = new FormData();
-    donnees.set("fichier", f);
-    demarrerLectureEtiquette(async () => {
-      const r = await lireUneEtiquetteAction(donnees);
-      if (!r.ok) {
-        setRefus(r.raison);
-        return;
-      }
-      setRefus(null);
-      setEtiquette({ lue: r.etiquette, porte: appareilEtiquette });
-    });
-  };
-
   // L'étiquette lue entre au prix qu'il a tapé (son choix A). « Suivante »
   // rouvre sa porte (l'appareil, ou ses photos) dans le même toucher, sans quoi
   // le téléphone refuse de l'ouvrir ; l'ajout part pendant qu'il vise.
@@ -1017,12 +1005,15 @@ function Fiche({
   };
 
   // Ce qu'un document déposé a donné, montré là où il a été déposé : sous
-  // « Devis », ou sous « Prix » par « Importer un fichier ».
+  // « Devis », ou sous « Prix » par « Importer un fichier » ou le scan.
   const ceQuiEstLu = (
     <>
-      {lectureEnCours && (
-        <CauseLit repere="lecture-devis">{facture ? "Cause lit la facture" : "Cause lit le devis"}</CauseLit>
-      )}
+      {lectureEnCours &&
+        (porteLue === appareilEtiquette ? (
+          <CauseLit repere="lecture-etiquette">Cause lit l’étiquette</CauseLit>
+        ) : (
+          <CauseLit repere="lecture-devis">{facture ? "Cause lit la facture" : "Cause lit le devis"}</CauseLit>
+        ))}
       {luRien && (
         <p className="mx-[2px] mt-3 text-[14.5px] leading-[1.45]" style={{ color: colors.inkSoft }} data-atlas="garde-sans-prix">
           {facture ? "Facture gardée." : "Devis gardé."} {luRien} {partie === "prix" ? "Tapez les prix ci-dessus." : "Tapez les prix dans « Prix »."}
@@ -1061,19 +1052,7 @@ function Fiche({
         {champ(photos, "image/jpeg,image/png")}
         {champ(fichiers, DEVIS_RECU)}
         {champ(documents, DOCUMENT_RECU)}
-        <input
-          ref={appareilEtiquette}
-          type="file"
-          accept="image/jpeg,image/png"
-          capture="environment"
-          className="hidden"
-          data-atlas="appareil-etiquette"
-          onChange={(e) => {
-            const f = e.target.files?.[0];
-            e.target.value = "";
-            lireLEtiquette(f);
-          }}
-        />
+        {champ(appareilEtiquette, "image/jpeg,image/png", "environment")}
         <div className="mt-1 flex items-center gap-3">
           <h2 className="min-w-0 flex-1 text-[26px] leading-[1.15]" style={{ fontFamily: font.display, color: colors.ink }}>
             {societe.nom}
@@ -1350,7 +1329,7 @@ function Fiche({
             {/* Là où il ajoute un prix, le scan et l'import (sa demande du
                 26 décembre 2026). Tant qu'une lecture court ou attend sa
                 réponse, ils s'effacent : un seul geste à la fois. */}
-            {!lectureEnCours && !lectureEtiquette && !lu && (
+            {!lectureEnCours && !lu && (
               <div className="mt-2.5 flex flex-col gap-2.5">
                 {seScanneUneEtiquette(rubrique) && (
                   <button
@@ -1377,9 +1356,6 @@ function Fiche({
                   Importer un fichier
                 </button>
               </div>
-            )}
-            {lectureEtiquette && (
-              <CauseLit repere="lecture-etiquette">Cause lit l’étiquette</CauseLit>
             )}
             {ceQuiEstLu}
           </>

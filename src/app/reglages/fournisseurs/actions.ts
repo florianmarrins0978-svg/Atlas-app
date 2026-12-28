@@ -32,7 +32,7 @@ import {
 } from "@/server/repositories/fournisseurs-partenaires";
 import { lireAdresseMail, lireMarge, lireMorceauDeMessage, lireTelephone, nomDuPrix, referenceDuPrix, sourceDuPrixTape, UNITES_ACHAT, type RubriqueAchat } from "@/lib/prix-achat";
 import { lireUneHausse, lireUnPrix } from "@/lib/feuilles-du-taux";
-import { ETIQUETTE_HORS_DE_SA_FICHE, seLitCommeUneEtiquette, seScanneUneEtiquette, sourceDeLEtiquette, UNITE_D_UNE_ETIQUETTE, type EtiquetteLue } from "@/lib/etiquette-lue";
+import { ETIQUETTE_HORS_DE_SA_FICHE, peutEtreUneEtiquette, seLitCommeUneEtiquette, seScanneUneEtiquette, sourceDeLEtiquette, UNITE_D_UNE_ETIQUETTE, type EtiquetteLue } from "@/lib/etiquette-lue";
 import { getEntreprise } from "@/server/repositories/entreprises";
 import { normaliserPourRecherche } from "@/lib/recherche-client";
 import { montantLu } from "@/lib/import-tarifs";
@@ -282,40 +282,22 @@ export async function augmenterLesPrixAction(
 }
 
 /**
- * LIRE L'ÉTIQUETTE D'UNE PLANTE, en pépinière (sa planche du 27 décembre 2026,
- * choix A). **Rien ne se garde** : ni la photo, ni un devis (« ça me va »).
- * La photo passe par la porte de toutes les photos (`preparerPhotoEntrante`)
- * et la borne des téléversements, puis se lit ; elle n'est rangée nulle part.
+ * Une photo prête, lue comme une étiquette, celle d'une plante en pépinière
+ * (sa planche du 27 décembre 2026, choix A). **Rien ne se garde** : ni la
+ * photo, ni un devis (« ça me va »). Sans lecture, sa raison, que l'écran dit,
+ * comme `lireLeFichier` : rien n'est levé, sans quoi un devis lu en même temps
+ * (`lireCeQuiArrive`) tomberait avec elle.
  */
-export async function lireUneEtiquetteAction(formData: FormData): Promise<{ ok: true; etiquette: EtiquetteLue } | Refus> {
-  const garde = await patron("lire l'étiquette d'une plante");
-  if (!garde.ok) return garde;
-  const { ctx } = garde;
+async function lireLaPhotoDeLEtiquette(octets: Buffer, mimeType: string): Promise<{ ok: true; etiquette: EtiquetteLue } | Refus> {
   try {
-    const fichier = formData.get("fichier");
-    if (!(fichier instanceof File)) return { ok: false, raison: "Aucune photo reçue." };
-    const limite = await verifierLimite(`televersement:${ctx.entrepriseId}`, LIMITES.televersementFichier);
-    if (!limite.autorise) return { ok: false, raison: limite.message };
-    const prete = await preparerPhotoEntrante(fichier, "étiquette en pépinière");
-    if (!prete.ok) return { ok: false, raison: prete.raison };
-    return await lireLaPhotoDeLEtiquette(Buffer.from(prete.photo.octets), prete.photo.mimeType);
+    const [photo] = await morceauxALire({ octets, mimeType, redressee: false });
+    const lu = await lireEtiquette(photo);
+    if (!lu.ok) logger.warn("Lecture d'une étiquette refusée", { raison: lu.raison });
+    return lu;
   } catch (err) {
     journaliser("Lecture d'une étiquette impossible", err);
     return { ok: false, raison: "L’étiquette n’a pas pu être lue. Réessayez." };
   }
-}
-
-/**
- * Une photo prête, lue comme une étiquette : par « Scanner une étiquette », et
- * par le dépôt d'une photo que la lecture du devis a reconnue pour une étiquette
- * (`deposerDevisRecuAction`). Une seule lecture d'étiquette, quelle que soit la
- * porte.
- */
-async function lireLaPhotoDeLEtiquette(octets: Buffer, mimeType: string): Promise<{ ok: true; etiquette: EtiquetteLue } | Refus> {
-  const [photo] = await morceauxALire({ octets, mimeType, redressee: false });
-  const lu = await lireEtiquette(photo);
-  if (!lu.ok) logger.warn("Lecture d'une étiquette refusée", { raison: lu.raison });
-  return lu;
 }
 
 /**
@@ -465,6 +447,36 @@ async function lireLeFichier(pret: FichierPret, rubrique: RubriqueAchat): Promis
   }
 }
 
+/**
+ * CE QUI ARRIVE PAR UNE PORTE, LU : un devis, une facture, ou l'étiquette
+ * d'une plante. Sa règle du 28 décembre 2026 : *« Peu importe par quelle porte
+ * je passe, il doit pouvoir reconnaître et enregistrer un devis [ou] une
+ * étiquette »*. « Scanner une étiquette » ne lisait qu'une étiquette, et un
+ * devis photographié par là devenait le nom d'une plante ; « Importer un
+ * fichier » lisait tout comme un devis.
+ *
+ * La lecture du devis dit ce qu'est la photo, et sans elle la porte
+ * (`seLitCommeUneEtiquette`). Par le scan, l'étiquette est l'attendue : sa
+ * lecture part en même temps, sans quoi chaque étiquette attendrait deux
+ * lectures l'une après l'autre, et il les scanne à la file. Par une autre
+ * porte, le devis est l'attendu : l'étiquette ne se lit que reconnue, et un
+ * devis ne coûte qu'une lecture. Ailleurs (un PDF, un tableur, un
+ * partenaire), aucune étiquette ne se lit.
+ */
+async function lireCeQuiArrive(
+  pret: FichierPret,
+  rubrique: RubriqueAchat,
+  parLeScan: boolean
+): Promise<{ lecture: LectureDuDevis } | { etiquette: { ok: true; etiquette: EtiquetteLue } | Refus }> {
+  const etiquette = () => lireLaPhotoDeLEtiquette(pret.octets, pret.mimeRange);
+  if (parLeScan && peutEtreUneEtiquette(pret.nature, rubrique)) {
+    const [lecture, lue] = await Promise.all([lireLeFichier(pret, rubrique), etiquette()]);
+    return seLitCommeUneEtiquette(lecture, pret.nature, rubrique, true) ? { etiquette: lue } : { lecture };
+  }
+  const lecture = await lireLeFichier(pret, rubrique);
+  return seLitCommeUneEtiquette(lecture, pret.nature, rubrique, parLeScan) ? { etiquette: await etiquette() } : { lecture };
+}
+
 async function garderLeFichier(
   ctx: Awaited<ReturnType<typeof getCurrentCtx>>,
   societeId: string,
@@ -499,9 +511,11 @@ async function garderLeFichier(
  * du photinia importée depuis sa photothèque était gardée sous « Devis », et
  * l'écran disait « 1 ligne laissée de côté », faute du prix hors taxes qu'une
  * étiquette n'imprime pas. Reconnue par la lecture, chez un fournisseur, elle
- * passe au lecteur d'étiquette et rien ne se garde, comme par « Scanner une
- * étiquette » (son choix A du 27 décembre 2026, `etiquette-lue.ts`). C'est
- * pourquoi le fichier se range après sa lecture, et non avant.
+ * rend ce que porte l'étiquette et rien ne se garde (son choix A du
+ * 27 décembre 2026, `etiquette-lue.ts`). C'est pourquoi le fichier se range
+ * après sa lecture, et non avant. « Scanner une étiquette » est l'une de ces
+ * portes : un devis photographié par là se garde comme un devis
+ * (`lireCeQuiArrive`).
  */
 export async function deposerDevisRecuAction(
   formData: FormData
@@ -517,10 +531,10 @@ export async function deposerDevisRecuAction(
     if (!societe) return { ok: false, raison: "Cette société n’existe plus." };
     const prep = await preparerLeFichier(formData.get("fichier"), genre, societe.rubrique, ctx.entrepriseId);
     if (!prep.ok) return prep;
-    const lecture = await lireLeFichier(prep.pret, societe.rubrique);
-    if (seLitCommeUneEtiquette(lecture, prep.pret.nature, societe.rubrique)) {
-      return await lireLaPhotoDeLEtiquette(prep.pret.octets, prep.pret.mimeRange);
-    }
+    // La porte ne décide que si la lecture ne dit pas ce qu'est la photo (`seLitCommeUneEtiquette`).
+    const arrive = await lireCeQuiArrive(prep.pret, societe.rubrique, formData.get("porte") === "scan");
+    if ("etiquette" in arrive) return arrive.etiquette;
+    const { lecture } = arrive;
     const devis = await garderLeFichier(ctx, societe.id, prep.pret, formData.get("nom"), genre);
     const lu = lecture.ok ? lecture.devis : null;
     // Les totaux se gardent sur la facture même s'il ne prend aucun prix : ils
@@ -715,7 +729,7 @@ export async function lireUnDevisSansSocieteAction(formData: FormData): Promise<
     const [lecture, entreprise, societes] = await Promise.all([lireLeFichier(prep.pret, rubrique), getEntreprise(ctx), listerSocietes(ctx, rubrique)]);
     // Rangée d'ici, elle deviendrait un devis vide chez un fournisseur créé de
     // son passeport de plante : la même étiquette que sa capture du 28 décembre.
-    if (seLitCommeUneEtiquette(lecture, prep.pret.nature, rubrique)) return { ok: false, raison: ETIQUETTE_HORS_DE_SA_FICHE };
+    if (seLitCommeUneEtiquette(lecture, prep.pret.nature, rubrique, false)) return { ok: false, raison: ETIQUETTE_HORS_DE_SA_FICHE };
     const emetteur = pasLuiMeme(lecture.ok ? lecture.devis.emetteur : null, entreprise?.nom ?? null);
     const siennes = societes.map((x) => ({ id: x.id, nom: x.nom, email: x.email, telephone: x.telephone }));
     return { ok: true, lecture, emetteur, reconnue: societeReconnue(emetteur, siennes), siennes };

@@ -251,7 +251,7 @@ export const FICHES_ENTREPRISE: FicheModeEmploi[] = [
       "Touchez la société, puis « Prix » : tapez la fourniture, choisissez l'unité et le « Prix HT », puis « Ajouter ce prix ». " +
       "Plus vite : « Importer un fichier » (une photo, la photothèque ou un PDF, qui ouvre aussi un tableau Excel), " +
       "ou dans « Devis » et « Factures », « Prendre un devis en photo », puis cochez les prix lus et ajoutez-les. " +
-      "En pépinière, « Scanner une étiquette » : Cause lit le nom, le pot, la taille et la référence, vous tapez votre prix. " +
+      "En pépinière, « Scanner une étiquette » : Cause lit le nom, le pot, la taille et la référence, vous tapez votre prix ; un devis photographié par là se lit comme un devis. " +
       "Touchez une ligne pour changer son prix ; « Choisir » pour en retirer plusieurs ; « Augmenter les prix » de 5, 10, 15 % ou du taux que vous tapez.",
     reserve:
       "Réservé au patron. Un prix qui a monté se voit, l'ancien barré dessous. " +

@@ -64,15 +64,44 @@ export function seScanneUneEtiquette(rubrique: RubriqueAchat): boolean {
 }
 
 /**
- * **Un document déposé qui est en fait une étiquette** (sa capture du
- * 28 décembre 2026 : la photo du photinia, prise dans sa photothèque, lue
- * comme un devis et gardée). La lecture du devis l'a reconnue, sur une photo,
- * chez un fournisseur : elle se lit comme scannée, et rien ne se garde. Un PDF
- * reste un document : le lecteur d'étiquette lit une photo. Les deux dépôts la
- * lisent ici, celui de la fiche et celui de la liste.
+ * **Une photo qui est une étiquette** (sa capture du 28 décembre 2026 : la
+ * photo du photinia, prise dans sa photothèque, lue comme un devis et gardée ;
+ * puis sa règle du même jour : *« Peu importe par quelle porte je passe »*).
+ * La lecture du devis dit ce qu'elle est, quelle que soit la porte : chez un
+ * fournisseur, une photo reconnue pour une étiquette se lit comme telle, et
+ * rien ne se garde ; un devis photographié par « Scanner une étiquette » se
+ * garde comme un devis. Un PDF reste un document : le lecteur d'étiquette lit
+ * une photo.
+ *
+ * **Sans lecture qui dise ce qu'elle est, la porte le dit.** Une lecture le
+ * dit quand elle y trouve une étiquette, une ligne à prendre ou des totaux ;
+ * une lecture manquée, ou qui n'y trouve rien, ne dit rien : sans quoi, par le
+ * scan, l'étiquette dépendrait du seul drapeau du modèle, et sans lui
+ * redeviendrait un devis vide (la revue du 28 décembre 2026). Par le scan, il
+ * visait une étiquette, et ce qui ne se lit pas se dit sans rien garder ; il en
+ * scanne vingt à la file, et vingt devis vides se retireraient un à un. Par les
+ * autres portes, le document se garde, comme tout fichier qu'il donne
+ * (`deposerDevisRecuAction`).
  */
-export function seLitCommeUneEtiquette(lecture: LectureDuDevis, nature: "photo" | "pdf" | "tableur", rubrique: RubriqueAchat): boolean {
-  return lecture.ok && lecture.devis.estUneEtiquette && nature === "photo" && seScanneUneEtiquette(rubrique);
+export function seLitCommeUneEtiquette(
+  lecture: LectureDuDevis,
+  nature: "photo" | "pdf" | "tableur",
+  rubrique: RubriqueAchat,
+  parLeScan: boolean
+): boolean {
+  if (!peutEtreUneEtiquette(nature, rubrique)) return false;
+  if (!lecture.ok) return parLeScan;
+  const { estUneEtiquette, lignes, totalHt, totalTtc } = lecture.devis;
+  const ditCeQuElleEst = estUneEtiquette || lignes.length > 0 || totalHt !== null || totalTtc !== null;
+  return ditCeQuElleEst ? estUneEtiquette : parLeScan;
+}
+
+/**
+ * Seule une photo, chez un fournisseur, peut être une étiquette : le lecteur
+ * d'étiquette lit une photo, et un partenaire ne vend pas de plantes.
+ */
+export function peutEtreUneEtiquette(nature: "photo" | "pdf" | "tableur", rubrique: RubriqueAchat): boolean {
+  return nature === "photo" && seScanneUneEtiquette(rubrique);
 }
 
 /**

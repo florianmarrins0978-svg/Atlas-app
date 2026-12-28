@@ -26,7 +26,7 @@ import { baseDeLAtelier, prendreUnAtelier } from "./_atelier";
  *
  * **Ce qu'il suppose** : `DATABASE_URL` sur un rôle qui traverse la RLS, et la
  * base de l'atelier amorcée (le compte de démonstration). Il y crée un
- * fournisseur d'essai : une base d'essai, jamais la sienne.
+ * fournisseur d'essai, effacé à la fin : une base d'essai, jamais la sienne.
  *
  *     npx tsx scripts/eprouver-etiquette-importee.mts [dossier des captures]
  * ───────────────────────────────────────────────────────────────────────────
@@ -186,6 +186,26 @@ try {
   const [encore] = await Promise.all([page.waitForEvent("filechooser"), page.locator('[data-atlas="feuille-etiquette-valider"]').click()]);
   verifier((await encore.element().getAttribute("capture")) === "environment", "après un scan, « étiquette suivante » rouvre l'appareil");
 
+  // ── 4 bis. Un devis photographié par le scan se garde comme un devis ─────
+  // Sa règle du 28 décembre 2026 : « Peu importe par quelle porte je passe ».
+  devisLu = { etiquette: false, lignes: [{ designation: "Charme commun 125/150", reference: "CHA125", unite: "U", prix_unitaire_ht: "6,50" }] };
+  consignes.length = 0;
+  await encore.setFiles({ name: "devis-scanne.jpg", mimeType: "image/jpeg", buffer: photo });
+  const luParLeScan = page.locator('[data-atlas="lu-sur-le-devis"]');
+  await luParLeScan.waitFor({ timeout: 120_000 });
+  verifier((await luParLeScan.innerText()).includes("Charme commun"), "un devis passé par « Scanner une étiquette » montre ses lignes");
+  verifier((await enBase()).devis === 2, "un devis passé par le scan se garde sous « Devis »");
+  // Par le scan, les deux lectures partent ensemble (`lireCeQuiArrive`) : leur ordre n'est pas sûr.
+  const luesParLeScan = JSON.stringify([...consignes].sort());
+  verifier(luesParLeScan === JSON.stringify(["devis", "étiquette"]), "par le scan, lue comme un devis et comme une étiquette, une fois chacune", luesParLeScan);
+  const lit = page.locator('[data-atlas="lecture-etiquette"], [data-atlas="lecture-devis"]');
+  const finLecture = Date.now() + 15_000;
+  while ((await lit.count()) > 0 && Date.now() < finLecture) await attendre(250);
+  verifier((await lit.count()) === 0, "la lecture finie, « Cause lit l’étiquette » s'efface");
+  await page.screenshot({ path: `${sortie}-devis-scanne.png` });
+  await page.locator('[data-atlas="laisser-le-devis"]').click();
+  devisLu = { etiquette: true, lignes: [ligneDuPhotinia] };
+
   // ── 5. Sous « Devis », la photo d'une étiquette s'ouvre aussi comme scannée ─
   await page.locator('[data-atlas="partie-devis"]').click();
   const [sousDevis] = await Promise.all([page.waitForEvent("filechooser"), page.locator('[data-atlas="photo-devis"]').click()]);
@@ -196,7 +216,7 @@ try {
   await page.locator('[data-atlas="feuille-etiquette-case"]').fill("26");
   await page.locator('[data-atlas="etiquette-terminer"]').click();
   await feuille.waitFor({ state: "detached" });
-  verifier((await enBase()).devis === 1, "sous « Devis » non plus, l'étiquette ne se garde pas");
+  verifier((await enBase()).devis === 2, "sous « Devis » non plus, l'étiquette ne se garde pas");
 
   // ── 6. Depuis la liste, sans fournisseur : où elle se lit ────────────────
   await page.goto(`${BASE}/reglages/fournisseurs`, { waitUntil: "networkidle" });
@@ -217,6 +237,11 @@ try {
 } finally {
   serveur.kill("SIGTERM");
   faux.close();
+  // Le fournisseur d'essai part avec ce qu'il porte : la base reste telle qu'elle était.
+  const essai = (await pool.query(`SELECT id FROM societes_achat WHERE nom = $1`, [SOCIETE])).rows.map((r) => r.id);
+  await pool.query(`DELETE FROM prix_achat WHERE societe_id = ANY($1::uuid[])`, [essai]);
+  await pool.query(`DELETE FROM devis_recus WHERE societe_id = ANY($1::uuid[])`, [essai]);
+  await pool.query(`DELETE FROM societes_achat WHERE id = ANY($1::uuid[])`, [essai]);
   await pool.end();
 }
 console.log(echecs === 0 ? "\n✅ 0 échec" : `\n❌ ${echecs} échec(s)`);

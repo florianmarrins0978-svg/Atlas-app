@@ -96,6 +96,21 @@
 <td><code>lireUnDevisSansSocieteAction</code>, <code>seLitCommeUneEtiquette</code></td>
 </tr>
 <tr>
+<td>« Peux importe par quelle porte je passe » : le scan</td>
+<td><strong>corrigé</strong> : « Scanner une étiquette » dépose comme les autres portes ; un devis photographié par là se garde, ses lignes lues, au lieu de devenir le nom d'une plante</td>
+<td><code>deposerDevisRecuAction</code> (sa porte, <code>porte=scan</code>), <code>lireCeQuiArrive</code> (<code>src/app/reglages/fournisseurs/actions.ts:466</code>)</td>
+</tr>
+<tr>
+<td>Le scan sans lecture du devis</td>
+<td><strong>la porte décide</strong> : le scan ne garde rien (vingt étiquettes à la file feraient vingt devis vides), une autre porte garde le document comme avant</td>
+<td><code>seLitCommeUneEtiquette</code>, son quatrième argument (<code>src/lib/etiquette-lue.ts</code>)</td>
+</tr>
+<tr>
+<td>Le même geste depuis la liste des fournisseurs</td>
+<td><strong>dessiné, pas codé</strong> : l'enregistrer demande de choisir chez qui, un geste neuf ; la planche le propose, l'étiquette se refuse encore en disant où elle se lit</td>
+<td><code>appli/soignee/tva-du-prix-d-achat.html</code>, « Une étiquette depuis la liste » ; <code>lireUnDevisSansSocieteAction</code> (<code>actions.ts:732</code>)</td>
+</tr>
+<tr>
 <td>Le vrai modèle reconnaît-il son étiquette ?</td>
 <td><strong>pas vérifiable ICI</strong> : le crédit OpenAI de cette session est épuisé (429 <code>insufficient_quota</code>, relevé à 13 h 36 UTC), et ta production lit par Anthropic, que cette session n'atteint pas. <strong>À jouer sur ton téléphone</strong></td>
 <td>—</td>
@@ -106,18 +121,21 @@
 <p>Sa capture : la fiche d'un fournisseur, partie « Prix », « Devis gardé. 1 ligne laissée de côté : sans nom ou sans prix hors taxes. Tapez les prix ci-dessus. » Puis, pendant le lot :</p>
 <blockquote>C ça la photo que je lui ais donner</blockquote>
 <p>Sa photo : le passeport d'un photinia tenu à la main, « A - PHOTINIA fraseri Red robin C 10 L 100/125 », un code-barres, « Prix Public TTC : 35.90 ». « Fautigna » est photinia, tel que sa dictée l'entend (<code>TODO.md</code>, essai du 16 décembre). La photo reste hors du dépôt, qui est public.</p>
+<p>Puis, le même jour :</p>
+<blockquote>Peux importe par quelle porte je passe il doit pouvoir reconnaître et enregistrer un devis une étiquette</blockquote>
 <h2 id="ce-qui-se-passait">Ce qui se passait</h2>
 <p>Le 26 décembre, la même étiquette déposée sous « Devis » avait donné « Cause n'a pas pu en lire les prix » (<code>docs/lot-etiquette-du-fournisseur.md</code>). Le 27, « Scanner une étiquette » et « Importer un fichier » ont été codés (<code>docs/lot-gestes-des-prix-du-fournisseur.md</code>). Mais le scan n'ouvre que l'appareil : une photo déjà prise, dans sa photothèque, n'a qu'une porte, « Importer un fichier », qui dépose tout comme un devis (<code>deposerDevisRecuAction</code>). La lecture du devis ne connaît pas les étiquettes : elle range le document, puis cherche un prix hors taxes ligne à ligne.</p>
 <h2 id="la-correction">La correction</h2>
 <ul>
 <li><strong>La lecture qui reçoit la photo dit ce qu'elle a vu.</strong> La consigne du devis porte un champ <code>etiquette</code> (<code>lire-devis-fournisseur.ts</code>), relu <code>estUneEtiquette</code> par <code>lireReponseDevisFournisseur</code> : seul un <code>true</code> du modèle compte. <code>reunirLesPages</code> ne le dit que si toutes les pages le disent ; un tableur n'en est jamais une (<code>lignesDuTableau</code>).</li>
 <li><strong>Le dépôt lit avant de ranger</strong> (<code>deposerDevisRecuAction</code>). Une photo reconnue, chez un fournisseur, passe au lecteur d'étiquette et rien ne se garde ; sinon le document se range comme avant, lu ou non. Sous « Factures » aussi : une étiquette n'est pas une facture, et une facture ne se retire pas.</li>
-<li><strong>La règle s'écrit une fois</strong> (<code>seLitCommeUneEtiquette</code>, <code>src/lib/etiquette-lue.ts</code>) : une photo, une lecture qui dit « étiquette », un fournisseur (<code>seScanneUneEtiquette</code>). Le dépôt de la fiche et celui de la liste la lisent ; depuis la liste, sans fournisseur, l'étiquette se refuse en disant où elle se lit (<code>ETIQUETTE_HORS_DE_SA_FICHE</code>).</li>
-<li><strong>Une seule lecture d'étiquette</strong> : <code>lireLaPhotoDeLEtiquette</code> sert le scan et le dépôt.</li>
+<li><strong>La règle s'écrit une fois</strong> (<code>seLitCommeUneEtiquette</code>, <code>src/lib/etiquette-lue.ts</code>) : une photo chez un fournisseur (<code>peutEtreUneEtiquette</code>), et une lecture qui dit « étiquette ». Une lecture qui ne dit pas ce qu'est la photo (une panne, ou ni étiquette, ni ligne, ni total) laisse décider la porte. Le dépôt de la fiche et celui de la liste la lisent ; depuis la liste, sans fournisseur, l'étiquette se refuse en disant où elle se lit (<code>ETIQUETTE_HORS_DE_SA_FICHE</code>).</li>
+<li><strong>Une seule lecture d'étiquette</strong> : <code>lireLaPhotoDeLEtiquette</code>, appelée par <code>lireCeQuiArrive</code> seulement (<code>grep -rn "lireLaPhotoDeLEtiquette(" src \| grep -v "async function"</code> : 1).</li>
+<li><strong>Le scan est une porte comme les autres</strong> (sa règle du même jour) : son champ dépose par <code>deposer</code>, qui ajoute <code>porte=scan</code> (<code>FournisseursPartenaires.tsx:913</code>). <code>lireCeQuiArrive</code> lit ce qui arrive : par le scan, l'étiquette est l'attendue et ses deux lectures partent ensemble, pour qu'une étiquette n'attende pas deux lectures à la file ; par une autre porte, le devis est l'attendu et l'étiquette ne se lit que reconnue, un devis ne coûte qu'une lecture. Pendant la lecture, l'écran dit « Cause lit l’étiquette » après le scan, « Cause lit le devis » ailleurs.</li>
 <li><strong>L'écran ne décide de rien</strong> : <code>deposer</code> reçoit <code>{ etiquette }</code> et ouvre la feuille du scan, qui garde la porte d'où l'étiquette vient.</li>
-<li>La fiche du mode d'emploi dit « Une étiquette, scannée ou importée en photo, ne garde ni photo ni document. »</li>
+<li>La fiche du mode d'emploi dit « Une étiquette, scannée ou importée en photo, ne garde ni photo ni document. », et, pour le scan, « un devis photographié par là se lit comme un devis ».</li>
 </ul>
-<p><strong>Ce que la correction a supprimé</strong> : le rangement du document <strong>avant</strong> sa lecture (<code>garderLeFichier</code> venait avant <code>lireLeFichier</code>) : c'est lui qui gardait l'étiquette. Et, dans <code>lireUneEtiquetteAction</code>, ses trois lignes de lecture, passées dans <code>lireLaPhotoDeLEtiquette</code> pour servir aussi le dépôt. Rien d'autre ne compensait le défaut : aucun message ni contrôle n'existait pour une étiquette déposée.</p>
+<p><strong>Ce que la correction a supprimé</strong> : le rangement du document <strong>avant</strong> sa lecture (<code>garderLeFichier</code> venait avant <code>lireLeFichier</code>) : c'est lui qui gardait l'étiquette. Puis, pour la règle des portes, <strong>l'action propre au scan, <code>lireUneEtiquetteAction</code>, entière</strong> (<code>grep -rn "lireUneEtiquetteAction" src scripts</code> : 0), avec ce qui la tenait en vie : à l'écran sa transition (<code>lectureEtiquette</code>), sa fonction <code>lireLEtiquette</code> et le repère <code>appareil-etiquette</code> qu'aucune suite ne lisait ; ses deux cas dans <code>test-gestes-des-prix-db</code> et sa ligne dans <code>test-ecritures-declarees</code>. C'est elle qui faisait d'un devis scanné le nom d'une plante. Rien d'autre ne compensait le défaut : aucun message ni contrôle n'existait pour une étiquette déposée.</p>
 <h2 id="ce-qui-a-été-fait-autrement-et-pourquoi">Ce qui a été fait autrement, et pourquoi</h2>
 <div class="tablewrap"><table><thead><tr>
 <th>Écarté</th>
@@ -132,8 +150,16 @@
 <td>un cas particulier à côté de la règle (<code>CLAUDE.md</code> §4 quater) : un devis illisible lui ressemble</td>
 </tr>
 <tr>
-<td>Lire chaque photo deux fois (devis et étiquette ensemble)</td>
-<td>double le coût de chaque devis ; la seconde lecture ne part que pour une étiquette</td>
+<td>Reconnaître l'étiquette dans l'import du plan d'arrosage (seconde revue, trouvaille 11)</td>
+<td>le plan n'enregistre ni devis ni étiquette chez un fournisseur ; il dit déjà la ligne laissée de côté. À lui de le demander s'il le veut</td>
+</tr>
+<tr>
+<td>Lire chaque photo deux fois (devis et étiquette ensemble), par toutes les portes</td>
+<td>double le coût de chaque devis. Gardé pour le scan seul, où l'étiquette est l'attendue : sinon chaque étiquette scannée attendrait deux lectures l'une après l'autre. Par les autres portes, la seconde lecture ne part que pour une étiquette (<code>test-gestes-des-prix-db</code> : un devis importé n'est lu qu'une fois). Une première version les lançait ensemble partout : la session l'a vu en relisant ce tableau, l'a fait échouer par un test, puis corrigé</td>
+</tr>
+<tr>
+<td>Enregistrer tout de suite une étiquette déposée depuis la liste</td>
+<td>il faut savoir chez quel fournisseur la poser : un geste neuf, qui se dessine d'abord (<code>CLAUDE.md</code> §3 bis) ; la planche le propose</td>
 </tr>
 <tr>
 <td>Garder puis effacer le devis d'une étiquette</td>
@@ -162,7 +188,7 @@
 <tr>
 <td>les appels du dépôt</td>
 <td><code>grep -rn "deposerDevisRecuAction(" src scripts | grep -v "export async function"</code></td>
-<td>4 : l'écran, <code>test-gestes-des-prix-db</code>, <code>test-grand-ticket-db</code>, <code>test-sans-banque-la-suite-db</code></td>
+<td>5 dans 4 fichiers : l'écran (<code>deposer</code>, qui sert aussi le scan), <code>test-gestes-des-prix-db</code> (2), <code>test-grand-ticket-db</code>, <code>test-sans-banque-la-suite-db</code></td>
 </tr>
 <tr>
 <td>les appels de la lecture du devis</td>
@@ -171,18 +197,28 @@
 </tr>
 <tr>
 <td>les dépôts qui passent par <code>lireLeFichier</code></td>
-<td><code>grep -rn "lireLeFichier(" src</code></td>
-<td>2 (et sa définition) : <code>deposerDevisRecuAction</code> (la fiche) et <code>lireUnDevisSansSocieteAction</code> (la liste) ; les deux lisent <code>seLitCommeUneEtiquette</code> (<code>grep -rn "seLitCommeUneEtiquette(" src</code>, 2)</td>
+<td><code>grep -rn "lireLeFichier(" src | grep -v "async function"</code></td>
+<td>3 : deux dans <code>lireCeQuiArrive</code> (le scan, les autres portes), qui sert <code>deposerDevisRecuAction</code> (la fiche), et <code>lireUnDevisSansSocieteAction</code> (la liste) ; chacun lit <code>seLitCommeUneEtiquette</code> (<code>grep -rn "seLitCommeUneEtiquette(" src | grep -v "export function"</code>, 3)</td>
 </tr>
 <tr>
 <td>les champs de fichier qui déposent sur la fiche</td>
 <td><code>grep -n "champ(appareil|champ(photos|champ(fichiers|champ(documents" src/app/reglages/fournisseurs/FournisseursPartenaires.tsx</code></td>
-<td>4 : chacun passe sa porte à <code>deposer</code> (<code>deposer(f, ref)</code>)</td>
+<td>5, le scan compris (<code>champ(appareilEtiquette, …)</code>) : chacun passe sa porte à <code>deposer</code> (<code>deposer(f, ref)</code>)</td>
 </tr>
 <tr>
 <td>les appels du lecteur d'étiquette</td>
 <td><code>grep -rn "lireEtiquette(" src | grep -v "export async"</code></td>
-<td>1 : <code>lireLaPhotoDeLEtiquette</code></td>
+<td>1 : <code>lireLaPhotoDeLEtiquette</code>, elle-même appelée par <code>lireCeQuiArrive</code> seulement (1)</td>
+</tr>
+<tr>
+<td>ce qui envoie la porte du scan</td>
+<td><code>grep -rn '"porte"' src</code></td>
+<td>2 dans le lot : l'écran la pose (<code>FournisseursPartenaires.tsx:913</code>), l'action la lit (<code>actions.ts:535</code>) ; les deux autres lignes sont <code>lancement-sans-cookie.ts</code>, sans rapport</td>
+</tr>
+<tr>
+<td>ce qui restait de l'action du scan</td>
+<td><code>grep -rn "lireUneEtiquetteAction" src scripts</code></td>
+<td>0</td>
 </tr>
 <tr>
 <td>ce qui rouvre une porte après une étiquette</td>
@@ -223,31 +259,61 @@
 <td>le dépôt qui lit avant de ranger, et son retour <code>{ etiquette }</code></td>
 <td><code>grep -rn "lireLeFichier(" src</code> : 2 dépôts, la fiche et la liste ; la liste avait le même défaut (trouvé par la revue), corrigé</td>
 <td><code>grep -rn "deposerDevisRecuAction(" src scripts</code> : 4</td>
-<td><code>npx tsx scripts/test-gestes-des-prix-db.ts</code> 30 sur 30 ; <code>test-grand-ticket-db</code> 0 échec ; <code>test-sans-banque-la-suite-db</code> 49 sur 49 ; ces deux suites resserrent le retour (<code>"lecture" in r</code>, <code>"devisId" in r</code>)</td>
+<td><code>npx tsx scripts/test-gestes-des-prix-db.ts</code> 30 sur 30 ; <code>test-grand-ticket-db</code> 0 échec ; <code>test-sans-banque-la-suite-db</code> 49 sur 49 ; ces deux suites resserrent le retour (<code>"lecture" in r</code>, <code>"devisId" in r</code>) ; rejouées après l'extension (le dépôt passe par <code>lireCeQuiArrive</code>) : 0 échec, 49 sur 49</td>
 </tr>
 <tr>
 <td><code>seLitCommeUneEtiquette</code> et le refus depuis la liste</td>
-<td><code>grep -rn "seLitCommeUneEtiquette(" src</code> : 2, les deux dépôts</td>
+<td><code>grep -rn "seLitCommeUneEtiquette(" src | grep -v "export function"</code> : 3, deux dans <code>lireCeQuiArrive</code> (la fiche) et un pour la liste</td>
 <td><code>grep -n "lireUnDevisSansSocieteAction" src/app/reglages/fournisseurs/FournisseursPartenaires.tsx</code> : l'écran de la liste, son refus par <code>setRefus</code></td>
 <td><code>npx tsx scripts/test-etiquette-lue.ts</code> 0 échec ; <code>test-gestes-des-prix-db.ts</code> (le refus, un devis lu, un partenaire inchangé, rien de rangé) ; <code>npx tsx scripts/eprouver-etiquette-importee.mts</code> (le refus à l'écran)</td>
 </tr>
 <tr>
 <td><code>lireLaPhotoDeLEtiquette</code>, sortie de <code>lireUneEtiquetteAction</code></td>
 <td><code>grep -rn "lireEtiquette(" src</code> : 1, elle</td>
-<td><code>grep -rn "lireLaPhotoDeLEtiquette(" src</code> : le scan et le dépôt</td>
-<td><code>test-gestes-des-prix-db.ts</code> : le scan (deux cas d'avant, inchangés) et l'import (trois cas neufs)</td>
+<td><code>grep -rn "lireLaPhotoDeLEtiquette(" src | grep -v "async function"</code> : 1, <code>lireCeQuiArrive</code>, qui sert le scan et les autres portes</td>
+<td><code>test-gestes-des-prix-db.ts</code> : le scan et l'import, par la même action (les deux cas de l'action du scan, supprimée avec elle, réécrits)</td>
 </tr>
 <tr>
 <td>la porte de l'étiquette à l'écran (<code>etiquette.porte</code>)</td>
 <td><code>grep -n "appareilEtiquette.current|porte.current" src/app/reglages/fournisseurs/FournisseursPartenaires.tsx</code> : 2</td>
 <td><code>grep -n "champ(appareil|champ(photos|champ(fichiers|champ(documents" src/app/reglages/fournisseurs/FournisseursPartenaires.tsx</code> : 4 champs, chacun <code>deposer(f, ref)</code></td>
-<td><code>npx tsx scripts/eprouver-etiquette-importee.mts</code> 12 contrôles, 0 échec : la photothèque de l'import, le scan, « Prendre un devis en photo » sous « Devis », la liste. <strong>Pas joués</strong> : « Prendre une photo » de l'import et « PDF, photo ou Excel » sous « Devis », les mêmes <code>champ(ref, …)</code> (lignes 1060 à 1063). <code>npm run test:e2e -- --seulement "gestes-des-prix,fournisseurs-devis,sans-banque-la-suite,marche-arriere,prix-negatif-partout,assistant-joint-le-devis"</code> : 6 sur 6</td>
+<td><code>npx tsx scripts/eprouver-etiquette-importee.mts</code> 12 contrôles, 0 échec : la photothèque de l'import, le scan, « Prendre un devis en photo » sous « Devis », la liste. <strong>Pas joués</strong> : « Prendre une photo » de l'import et « PDF, photo ou Excel » sous « Devis », les mêmes <code>champ(ref, …)</code> (au premier passage ; depuis, 5 champs, lignes 1051 à 1055, le scan compris, joué par l'étape 4 bis). <code>npm run test:e2e -- --seulement "gestes-des-prix,fournisseurs-devis,sans-banque-la-suite,marche-arriere,prix-negatif-partout,assistant-joint-le-devis"</code> : 6 sur 6</td>
 </tr>
 <tr>
-<td>la fiche du mode d'emploi (<code>entreprise.ts:262</code>)</td>
-<td><code>grep -rn "Une étiquette scannée ne garde" src scripts</code> : 0</td>
+<td>la fiche du mode d'emploi (<code>entreprise.ts:254</code> et <code>:262</code>)</td>
+<td><code>grep -rn "Une étiquette scannée ne garde" src scripts</code> : 0 ; le scan qui lit un devis : <code>grep -rn "un devis photographié par là" src</code> : 1 (et un commentaire d'<code>actions.ts</code>)</td>
 <td><code>npx tsx scripts/test-mode-emploi.ts</code> lit chaque fiche</td>
-<td><code>test-mode-emploi</code> 39 sur 39</td>
+<td><code>test-mode-emploi</code> 39 sur 39, après la phrase du scan</td>
+</tr>
+<tr>
+<td>le scan qui dépose (<code>deposer</code> avec <code>porte=scan</code>, l'indicateur de lecture), et la suppression de <code>lireUneEtiquetteAction</code></td>
+<td><code>grep -rn "lireUneEtiquetteAction" src scripts</code> : 0 ; <code>grep -rln "appareil-etiquette|lecture-etiquette|scanner-une-etiquette" scripts src</code> : l'écran, <code>eprouver-etiquette-importee</code>, <code>test-gestes-des-prix-e2e</code> (qui touche <code>scanner-une-etiquette</code>, inchangé)</td>
+<td><code>grep -n "champ(appareilEtiquette" src/app/reglages/fournisseurs/FournisseursPartenaires.tsx</code> : son champ, le seul qui pose la porte</td>
+<td><code>npx tsx scripts/eprouver-etiquette-importee.mts</code> : un devis par le scan, ses lignes à l'écran, gardé, lu deux fois, « Cause lit l’étiquette » qui s'efface ; suites navigateur de la fiche (6, <code>--seulement</code>) : 6 sur 6, deux fois après l'extension (avant et après la correction de la seconde revue)</td>
+</tr>
+<tr>
+<td><code>lireCeQuiArrive</code> : deux lectures par le scan, une seule ailleurs</td>
+<td><code>grep -rn "lireLeFichier(" src</code> : la liste ne passe pas par elle et ne lit pas l'étiquette (son refus)</td>
+<td><code>grep -rn "lireCeQuiArrive(" src</code> : 1, <code>deposerDevisRecuAction</code></td>
+<td><code>test-gestes-des-prix-db.ts</code> 31 sur 31 : ce que chaque porte lit (<code>consignes</code>), rouge (2) sur la première version qui lisait deux fois partout</td>
+</tr>
+<tr>
+<td><code>peutEtreUneEtiquette</code>, sortie de <code>seLitCommeUneEtiquette</code> (trouvé par la revue : un doublon dans <code>lireCeQuiArrive</code>)</td>
+<td><code>grep -rn '=== "photo" &amp;&amp; seScanneUneEtiquette' src</code> : 1, elle</td>
+<td><code>grep -rn "peutEtreUneEtiquette(" src</code> : 2 appels, la règle et <code>lireCeQuiArrive</code></td>
+<td><code>test-etiquette-lue.ts</code>, <code>test-gestes-des-prix-db.ts</code> ; <code>test-pas-de-doublon</code>, <code>garde-doublons</code> verts</td>
+</tr>
+<tr>
+<td><code>seLitCommeUneEtiquette</code>, son quatrième argument, et la lecture qui ne dit rien (trouvé par la revue)</td>
+<td><code>grep -rn "seLitCommeUneEtiquette(" src</code> : 3 appels, la liste passe <code>false</code> : pour elle et pour l'import, une lecture qui ne dit rien garde le document, comme avant</td>
+<td><code>npx tsc --noEmit</code> : 0 erreur</td>
+<td><code>test-etiquette-lue.ts</code> 0 échec : chaque porte, lecture faite, manquée ou vide, rouge avant la correction ; <code>test-gestes-des-prix-db.ts</code> : l'étiquette sans drapeau, par le scan et par l'import, rouge avant</td>
+</tr>
+<tr>
+<td>§782 et le commentaire de <code>ceQuiEstLu</code> (trouvé par la revue)</td>
+<td><code>grep -n "Rien n'est gardé" ARCHITECTURE.md</code> : le §782 dit maintenant qu'un devis scanné se garde</td>
+<td><code>sed -n 1007,1008p src/app/reglages/fournisseurs/FournisseursPartenaires.tsx</code> : « ou le scan »</td>
+<td>relu</td>
 </tr>
 <tr>
 <td><code>ARCHITECTURE.md</code> §782 et §783</td>
@@ -257,7 +323,8 @@
 </tr>
 </tbody></table></div>
 <h2 id="la-revue-indépendante">La revue indépendante</h2>
-<p>Le skill <code>revue-des-oublis</code>, une fois, sur l'arbre non commité au-dessus de <code>5337e50</code>. Neuf trouvailles, chacune relue dans le code :</p>
+<p>Le skill <code>revue-des-oublis</code>, deux fois : sur le premier passage (au-dessus de <code>5337e50</code>), puis sur l'extension aux portes (au-dessus de <code>1314178</code>). Chaque trouvaille relue dans le code.</p>
+<p><strong>La première revue</strong>, neuf trouvailles :</p>
 <div class="tablewrap"><table><thead><tr>
 <th>Ce qu'elle a cherché</th>
 <th>Ce qu'elle a trouvé</th>
@@ -314,6 +381,68 @@
 <td>le vrai modèle : <strong>pas vérifiable ICI</strong> (<code>lire-pour-de-vrai</code>, 429 <code>insufficient_quota</code> à 13 h 36 UTC), ouvert, à jouer par lui. Un faux positif : seul un <code>true</code> compte (<code>devis-fournisseur-lu.ts:183</code>), la consigne dit « et non un devis, une facture ou un tarif » (<code>lire-devis-fournisseur.ts:29</code>) ; s'il arrivait, la feuille d'une étiquette s'ouvre à la place, rien ne se garde ni ne passe en silence. §1 bis : la fiche numéro 47 lue (<code>gh api repos/florianmarrins0978-svg/Atlas-app/issues/47</code>), écrite le 26 décembre à 20 h 21 ; sa production, Scaleway, sert <code>5337e50</code> depuis 11 h 24 UTC (<code>gh api …/deployer-scaleway.yml/runs</code>). Le « A - » : consigne de l'étiquette non retouchée sans pouvoir la rejouer (<code>HANDOVER.md:28</code>), ouvert</td>
 </tr>
 </tbody></table></div>
+<p><strong>La seconde revue</strong>, sur l'extension aux portes, onze trouvailles. Elle dit n'avoir pas été tout à fait à l'aveugle : le diff du document lui a montré des lignes qu'elle ne devait pas lire.</p>
+<div class="tablewrap"><table><thead><tr>
+<th>#</th>
+<th>Ce qu'elle a trouvé</th>
+<th>Ce que la session en a fait, et ce qu'elle a lu pour le dire</th>
+</tr></thead><tbody>
+<tr>
+<td>1</td>
+<td>par le scan, l'étiquette lue en même temps était jetée dès que la lecture du devis réussissait sans dire « étiquette » : son photinia redevenait un devis vide par la porte qui marchait, sur le seul drapeau du modèle</td>
+<td>vrai (<code>seLitCommeUneEtiquette</code> rendait <code>lecture.devis.estUneEtiquette</code>). Corrigé à la racine : une lecture qui n'y trouve ni étiquette, ni ligne, ni total ne dit pas ce qu'est la photo, la porte décide (<code>src/lib/etiquette-lue.ts:86</code>). Rouge avant dans <code>test-etiquette-lue</code> et <code>test-gestes-des-prix-db</code> (« l'étiquette lue a été jetée »), vert après. Pour l'import et la liste, rien ne change : le document se garde comme avant</td>
+</tr>
+<tr>
+<td>2</td>
+<td>depuis la liste, l'étiquette est reconnue puis refusée : sa phrase n'est tenue qu'à moitié</td>
+<td>vrai, et connu : l'enregistrer demande le fournisseur, un geste neuf ; dessiné, à son choix (<code>appli/soignee/tva-du-prix-d-achat.html</code>)</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>TODO.md:60</code> : ce qu'il doit jouer sur son téléphone ne citait pas le scan</td>
+<td>vrai ; ajouté : scanner le photinia, et un vrai devis par le scan</td>
+</tr>
+<tr>
+<td>4</td>
+<td>la page <code>.html</code> du document pas refaite</td>
+<td>vrai ; refaite par <code>node scripts/md-en-page.mjs</code> à la fin</td>
+</tr>
+<tr>
+<td>5</td>
+<td>le résultat des suites navigateur pas écrit, et <code>test-grand-ticket-db</code>, <code>test-sans-banque-la-suite-db</code> pas dits rejoués</td>
+<td>vrai ; rejouées après l'extension (0 échec, 49 sur 49), les chiffres écrits</td>
+</tr>
+<tr>
+<td>6</td>
+<td>des lignes laissées fausses : les cas du scan « inchangés », 2 appels de la règle, 4 champs, une commande qui rend 2 lignes pour 1 appel</td>
+<td>vrai ; corrigées, chaque commande rejouée</td>
+</tr>
+<tr>
+<td>7</td>
+<td>la fiche du mode d'emploi (<code>entreprise.ts:254</code>) enseignait un scan qui ne lit que l'étiquette</td>
+<td>vrai ; elle dit maintenant qu'un devis photographié par là se lit comme un devis ; <code>test-mode-emploi</code> 39 sur 39</td>
+</tr>
+<tr>
+<td>8</td>
+<td>§782 (« Rien n'est gardé ») et le commentaire de <code>ceQuiEstLu</code> devenus faux</td>
+<td>vrai ; corrigés</td>
+</tr>
+<tr>
+<td>9</td>
+<td>un doublon : « une photo chez un fournisseur » recalculé dans <code>lireCeQuiArrive</code></td>
+<td>vrai ; la règle sort une fois, <code>peutEtreUneEtiquette</code> (<code>etiquette-lue.ts:103</code>), lue par <code>seLitCommeUneEtiquette</code> et <code>lireCeQuiArrive</code></td>
+</tr>
+<tr>
+<td>10</td>
+<td>l'état neuf (un devis passé par le scan) dit regardé nulle part</td>
+<td>vrai ; sa capture regardée (« Les écrans regardés »)</td>
+</tr>
+<tr>
+<td>11</td>
+<td>l'import d'un devis du plan d'arrosage ne regarde pas le drapeau : sa phrase couvre-t-elle cette porte ?</td>
+<td>écarté du code : le plan lit les pièces d'arrosage d'un devis pour chiffrer son plan, il n'enregistre ni devis ni étiquette chez un fournisseur ; une étiquette de plante y est une ligne laissée de côté, et le dit. S'il veut qu'elle s'y reconnaisse aussi, c'est à lui de le dire</td>
+</tr>
+</tbody></table></div>
 <h2 id="les-tests">Les tests</h2>
 <div class="tablewrap"><table><thead><tr>
 <th>Suite</th>
@@ -327,18 +456,23 @@
 </tr>
 <tr>
 <td><code>test-etiquette-lue</code></td>
-<td>(le cas de <code>seLitCommeUneEtiquette</code> naît avec la règle)</td>
+<td>(le cas de <code>seLitCommeUneEtiquette</code> naît avec la règle) ; pour l'extension, rouge sur la lecture qui ne dit rien (« un scan garderait un devis vide »)</td>
 <td>0 échec</td>
 </tr>
 <tr>
 <td><code>test-gestes-des-prix-db</code>, sous <code>atlas_app</code></td>
-<td>3 rouges : l'étiquette importée, l'étiquette illisible, l'étiquette depuis la liste</td>
-<td>30 sur 30</td>
+<td>3 rouges : l'étiquette importée, l'étiquette illisible, l'étiquette depuis la liste. Pour l'extension : rouge sur l'ancienne action (« sans lecture »), puis 2 rouges sur la première version de <code>lireCeQuiArrive</code> (un devis importé lu deux fois), puis 1 sur l'étiquette sans drapeau par le scan</td>
+<td>31 sur 31</td>
 </tr>
 <tr>
 <td><code>test-grand-ticket-db</code>, <code>test-sans-banque-la-suite-db</code>, <code>test-appel-fournisseurs-ia</code>, <code>test-ecritures-declarees</code></td>
 <td>—</td>
 <td>0 échec, 49 sur 49, 0 échec, vert</td>
+</tr>
+<tr>
+<td><code>test-grand-ticket-db</code>, <code>test-sans-banque-la-suite-db</code>, <code>test-mode-emploi</code>, rejoués après l'extension</td>
+<td>—</td>
+<td>0 échec, 49 sur 49, 39 sur 39</td>
 </tr>
 <tr>
 <td><code>test-mode-emploi</code>, <code>test-couches</code>, <code>test-pas-de-code-mort</code>, <code>test-pas-de-doublon</code>, <code>test-pas-de-pansement</code>, <code>test-toujours-un-retour</code>, <code>garde-tirets</code>, <code>garde-doublons</code></td>
@@ -348,12 +482,12 @@
 <tr>
 <td>suites navigateur de la fiche (6, <code>--seulement</code>)</td>
 <td>—</td>
-<td>6 sur 6, deux fois : avant et après la seconde correction (celle de la liste)</td>
+<td>6 sur 6, deux fois : avant et après la seconde correction (celle de la liste) ; puis 6 sur 6 deux fois après l'extension aux portes</td>
 </tr>
 <tr>
 <td><code>scripts/eprouver-etiquette-importee.mts</code> (serveur de développement, faux modèle)</td>
 <td>—</td>
-<td>12 contrôles, 0 échec. Ce que la page a dit en rouge : l'avertissement de React sur <code>eval()</code> en mode développement, trois fois, étranger au lot</td>
+<td>12 contrôles, 0 échec ; après l'extension, 16 contrôles, 0 échec (un devis par le scan, ses lignes, gardé, lu deux fois ; un devis importé lu une fois ; « Cause lit l’étiquette » qui s'efface). Ce que la page a dit en rouge : l'avertissement de React sur <code>eval()</code> en mode développement, trois fois, étranger au lot</td>
 </tr>
 <tr>
 <td><code>npx tsc --noEmit</code></td>
@@ -361,11 +495,11 @@
 <td>0 erreur</td>
 </tr>
 </tbody></table></div>
-<p><strong>Les écrans regardés</strong> : la feuille de l'étiquette ouverte depuis la photothèque, puis depuis « Devis », et le refus sous la liste (captures du geste au doigt). <strong>Pas regardés</strong> : <code>/paysage/arrosage</code>, <code>/paysage/dossiers-arrosage</code> et les trois écrans de <code>/termines</code> : le lot n'y change rien d'affiché (le plan ne lit que <code>lignes</code> et <code>ecartees</code> ; une facture déposée suit le même chemin qu'avant), et leurs suites sont vertes.</p>
+<p><strong>Les écrans regardés</strong> : la feuille de l'étiquette ouverte depuis la photothèque, puis depuis « Devis », et le refus sous la liste (captures du geste au doigt) ; après l'extension, la fiche après un devis passé par le scan : « Charme commun 125/150, 6,50 € par pièce » sous « Ajouter ce prix », plus de « Cause lit l’étiquette » (capture <code>-devis-scanne.png</code> du même geste). La pastille « 1 Issue » du coin est celle du serveur de développement (l'avertissement <code>eval()</code>), étrangère au lot. <strong>Pas regardés</strong> : <code>/paysage/arrosage</code>, <code>/paysage/dossiers-arrosage</code> et les trois écrans de <code>/termines</code> : le lot n'y change rien d'affiché (le plan ne lit que <code>lignes</code> et <code>ecartees</code> ; une facture déposée suit le même chemin qu'avant), et leurs suites sont vertes.</p>
 <p><strong>Le niveau</strong> : 3 (l'argent : devis). <code>npm run verifier:avant-livraison</code> attend son « oui ».</p>
 <h2 id="la-mesure">La mesure</h2>
 <ul>
-<li>trouvé par la revue : 9 (8 corrigées, 1 écartée du code avec sa raison)</li>
+<li>trouvé par la revue : 20 (la première, 9 : 8 corrigées, 1 écartée du code avec sa raison ; la seconde, 11 : 9 corrigées, 2 écartées avec leur raison). Et 1 par la session en relisant ce document : la double lecture de chaque photo, par toutes les portes, que le lot précédent avait écartée pour son coût</li>
 <li>trouvé par le patron après livraison : 0</li>
 </ul>
 <h2 id="ce-qui-reste-ouvert">Ce qui reste ouvert</h2>
@@ -376,6 +510,14 @@
 <tr>
 <td>le vrai modèle (Anthropic chez toi) reconnaît-il ton étiquette, et lit-il toujours un vrai devis en entier ?</td>
 <td>toi, sur ton téléphone, une fois sur <code>main</code> : réimporter la photo du photinia par « Importer un fichier », puis « Photothèque » ; et un vrai devis en photo</td>
+</tr>
+<tr>
+<td>le scan, par le vrai modèle : ton photinia scanné ouvre la feuille de l'étiquette ; un vrai devis par « Scanner une étiquette » se garde sous « Devis », ses lignes lues</td>
+<td>toi, sur ton téléphone, une fois sur <code>main</code></td>
+</tr>
+<tr>
+<td>l'étiquette déposée depuis la liste : chez quel fournisseur, puis son prix</td>
+<td>toi, sur la planche <code>appli/soignee/tva-du-prix-d-achat.html</code> ; puis la session la code</td>
 </tr>
 <tr>
 <td>le devis vide gardé ce matin sous « Devis »</td>

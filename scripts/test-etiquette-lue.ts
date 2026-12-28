@@ -117,14 +117,27 @@ cas("son étiquette du photinia se dit « Pot de 10 L, 100 à 125 cm »", () => 
   assert.equal(tailleEnMots("100/125"), "100 à 125 cm");
 });
 
-cas("un document déposé se lit comme une étiquette : une photo reconnue, chez un fournisseur, et rien d'autre", () => {
-  const lu = (estUneEtiquette: boolean): DevisLu => ({ emetteur: null, lignes: [], ecartees: 1, totalHt: null, totalTtc: null, estUneEtiquette });
-  assert.equal(seLitCommeUneEtiquette({ ok: true, devis: lu(true) }, "photo", "fournisseur"), true);
-  assert.equal(seLitCommeUneEtiquette({ ok: true, devis: lu(false) }, "photo", "fournisseur"), false, "un devis passe pour une étiquette");
-  assert.equal(seLitCommeUneEtiquette({ ok: true, devis: lu(true) }, "pdf", "fournisseur"), false, "le lecteur d'étiquette ne lit qu'une photo");
-  assert.equal(seLitCommeUneEtiquette({ ok: true, devis: lu(true) }, "tableur", "fournisseur"), false);
-  assert.equal(seLitCommeUneEtiquette({ ok: true, devis: lu(true) }, "photo", "partenaire"), false, "un partenaire ne vend pas de plantes");
-  assert.equal(seLitCommeUneEtiquette({ ok: false, raison: "Cause IA est en pause." }, "photo", "fournisseur"), false, "une lecture manquée garde le document");
+cas("une photo se lit comme une étiquette quelle que soit la porte : reconnue, chez un fournisseur, et rien d'autre", () => {
+  const lu = (estUneEtiquette: boolean, d: Partial<DevisLu> = {}): DevisLu => ({ emetteur: null, lignes: [], ecartees: 1, totalHt: null, totalTtc: null, estUneEtiquette, ...d });
+  const uneLigne = { lignes: [{ designation: "Charme commun 125/150", reference: null, quantite: "20", unite: "pièce", prixHt: "6.50" }] } as Partial<DevisLu>;
+  for (const parLeScan of [true, false]) {
+    const porte = parLeScan ? "par le scan" : "par une autre porte";
+    assert.equal(seLitCommeUneEtiquette({ ok: true, devis: lu(true) }, "photo", "fournisseur", parLeScan), true, porte);
+    assert.equal(seLitCommeUneEtiquette({ ok: true, devis: lu(false, uneLigne) }, "photo", "fournisseur", parLeScan), false, `${porte}, un devis lu passe pour une étiquette`);
+    assert.equal(seLitCommeUneEtiquette({ ok: true, devis: lu(false, { totalTtc: "120.00" }) }, "photo", "fournisseur", parLeScan), false, `${porte}, une facture lue par ses totaux passe pour une étiquette`);
+    assert.equal(seLitCommeUneEtiquette({ ok: true, devis: lu(true) }, "pdf", "fournisseur", parLeScan), false, "le lecteur d'étiquette ne lit qu'une photo");
+    assert.equal(seLitCommeUneEtiquette({ ok: true, devis: lu(true) }, "tableur", "fournisseur", parLeScan), false);
+    assert.equal(seLitCommeUneEtiquette({ ok: true, devis: lu(true) }, "photo", "partenaire", parLeScan), false, "un partenaire ne vend pas de plantes");
+  }
+  // Sans lecture qui dise ce qu'est la photo, la porte dit ce qu'il visait : une
+  // lecture manquée, ou une lecture qui n'y trouve ni étiquette, ni ligne, ni total.
+  const manquee = { ok: false as const, raison: "Cause IA est en pause." };
+  for (const [rien, nom] of [[manquee, "sans lecture"], [{ ok: true as const, devis: lu(false) }, "sans rien de lu"]] as const) {
+    assert.equal(seLitCommeUneEtiquette(rien, "photo", "fournisseur", true), true, `${nom}, un scan garderait un devis vide`);
+    assert.equal(seLitCommeUneEtiquette(rien, "photo", "fournisseur", false), false, `${nom}, une autre porte ne garde plus le document`);
+    assert.equal(seLitCommeUneEtiquette(rien, "photo", "partenaire", true), false);
+    assert.equal(seLitCommeUneEtiquette(rien, "pdf", "fournisseur", true), false);
+  }
 });
 
 console.log(`\n${echecs === 0 ? "✅" : "❌"} L'étiquette d'une plante — ${echecs} échec(s).`);
