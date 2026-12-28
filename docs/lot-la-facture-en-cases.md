@@ -81,7 +81,9 @@ Ses réponses devant `appli/soignee/sa-reference-sur-la-ligne.html` et `appli/so
 
 | Contrôle | Résultat |
 |---|---|
-| les 131 suites Node et base, une à une, base montée | 130 vertes et 1 rouge (`test-chiffre-dans-la-case`, F), corrigée puis verte deux fois |
+| les 131 suites Node et base du premier jet, une à une, base montée | 130 vertes et 1 rouge (`test-chiffre-dans-la-case`, F), corrigée puis verte deux fois |
+| les 106 suites de la seconde passe (les 97 qui manquaient, et les 9 qui lisent l'action ou la règle retouchées par la seconde revue, rejouées) | 105 vertes et 1 rouge : l'essai neuf de `test-facture-en-cases-db` attendait l'unité « m », que la base range « ml » ; il compare désormais à la ligne relue en base, vert deux fois |
+| en tout | 228 suites Node et base distinctes, vertes sur le code livré |
 | les 119 suites navigateur | CHIFFRE_E2E |
 | `npx tsc --noEmit -p .` | 0 erreur (hors la ligne périmée de `.next/types/validator.ts`, que la construction réécrit) |
 | `scripts/garde-tirets.mjs`, `scripts/garde-doublons.mjs`, sur les 65 fichiers | rien de relevé |
@@ -118,6 +120,9 @@ Chaque contrôle neuf, vu rouge sur son défaut remis, puis le fichier rendu (`c
 | la case Réf. montrée sur tout devis en cases, colonne Réf. ou non | `test-facture-en-cases-e2e` (« un tableau sans colonne Réf. montre une case Réf. ») |
 | la carte « Comme le devis » jamais prise sur la facture | `test-facture-en-cases-e2e` (le seul cas rouge) |
 | la case partagée rétrécie (`CASE_DE_LIGNE` en `w-12`) | `test-chiffre-dans-la-case` (F) |
+| la retouche dictée qui rend ses lignes sans la référence | `test-facture-en-cases-db` (« une retouche dictée rend ses lignes entières ») |
+| la retouche dictée rendue champ par champ, comme avant (sans l'unité ni la catégorie) | `test-facture-en-cases-db`, le même essai |
+| « Comme le devis » qui oublie le tableau de la facture au lieu de le garder sous la main | `test-reglages-du-papier` |
 
 Une mutation a survécu au premier jet, posée sur un détour sans effet : le détour est parti, et la mutation refaite sur le code simplifié a rougi.
 
