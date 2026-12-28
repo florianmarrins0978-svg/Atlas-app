@@ -224,14 +224,22 @@ const suivre = async (sel, p = page) => {
   const demandes = [];
   const noter = (r) => { if (r.url().includes("_rsc")) demandes.push(`${r.headers()["next-router-prefetch"] ? "d'avance " : ""}${new URL(r.url()).pathname}`); };
   p.on("request", noter);
-  await p.evaluate(() => { window.__clic = null; addEventListener("click", (e) => setTimeout(() => { window.__clic = { empeche: e.defaultPrevented, cible: e.target.closest("a")?.getAttribute("href") ?? e.target.tagName }; }), { capture: true, once: true }); });
+  await p.evaluate(() => {
+    window.__gestes = [];
+    const dire = (n) => n?.closest?.("a")?.getAttribute("href") ?? n?.tagName ?? String(n);
+    for (const t of ["pointerdown", "mousedown", "mouseup", "click"])
+      addEventListener(t, (e) => window.__gestes.push(`${t} ${dire(e.target)}${e.target.isConnected ? "" : " (détaché)"}`), { capture: true });
+    addEventListener("click", (e) => setTimeout(() => window.__gestes.push(`click empêché : ${e.defaultPrevented}`)), { capture: true });
+  });
+  const boite = await cible.boundingBox();
   await cible.click();
   try {
     await p.waitForURL((u) => u.pathname === vers, { timeout: 30000 });
   } catch (e) {
     // Un lien qui ne mène nulle part se raconte : le clic reçu, ce qu'il a demandé.
-    const clic = await p.evaluate(() => window.__clic);
-    throw new Error(`${vers} ne s'est pas ouvert : clic ${JSON.stringify(clic)}, demandes ${JSON.stringify(demandes)}`, { cause: e });
+    const etat = await p.evaluate(([x, y]) => ({ gestes: window.__gestes, sous_le_doigt: document.elementFromPoint(x, y)?.outerHTML.slice(0, 200) }), [boite.x + boite.width / 2, boite.y + boite.height / 2]);
+    if (IMAGES) await p.screenshot({ path: path.join(IMAGES, "echec-du-lien.png"), scale: "css" });
+    throw new Error(`${vers} ne s'est pas ouvert : ${JSON.stringify({ boite, ...etat })}, demandes ${JSON.stringify(demandes)}`, { cause: e });
   } finally {
     p.off("request", noter);
   }
