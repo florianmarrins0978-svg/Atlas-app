@@ -665,9 +665,20 @@ async function histoire() {
   await figer("36-tva-achat-ajoute");
   const ticket = path.join(mkdtempSync(path.join(os.tmpdir(), "atlas-histoire-ticket-")), "ticket-carburant.jpg");
   execFileSync("python3", ["-I", path.join(ici, "ticket.py"), ticket]);
-  const [choix] = await Promise.all([page.waitForEvent("filechooser"), page.locator('button:has-text("Scanner un ticket")').first().click()]);
+  // « Scanner un ticket » propose le scan automatique ou « Photo ou fichier » (ses choix
+  // du 21 décembre 2026) ; le téléphone regarde ensuite la photo : gardée, ses coins à
+  // poser, ou floue. Chaque feuille se passe par son geste, jusqu'à la lecture.
+  await toucher('[data-atlas="gestes-deductible"] button:has-text("Scanner un ticket")');
+  const [choix] = await Promise.all([page.waitForEvent("filechooser"), page.locator('[data-atlas="photo-ou-fichier"]').click()]);
   await choix.setFiles(ticket);
-  await page.getByPlaceholder("Station, magasin…").waitFor({ timeout: 120000 });
+  const lu = page.getByPlaceholder("Station, magasin…");
+  const suite = page.locator('[data-atlas="continuer-le-ticket"], [data-atlas="garder-ce-ticket"], [data-atlas="garder-quand-meme"]');
+  for (let k = 0; k < 3; k++) {
+    await lu.or(suite).first().waitFor({ timeout: 30000 });
+    if (await lu.isVisible()) break;
+    await suite.first().click();
+  }
+  await lu.waitFor({ timeout: 120000 });
   await page.waitForLoadState("networkidle");
   await unAchat({ ou: "Station du Rond-Point", date: "2026-11-17", nature: "Carburant", total: "72,40" });
   await figer("37-tva-ticket-lu");
@@ -688,7 +699,7 @@ async function histoire() {
   await toucher('[data-atlas="check-up"]');
   await figer("42-checkup");
   const aRegarder = (qui) => `[data-atlas="ligne-a-regarder"]:has-text("${qui}")`;
-  await toucher(`${aRegarder("Quincaillerie")} button:has-text("Ticket perdu")`);
+  await toucher(`${aRegarder("Quincaillerie")} [data-atlas="ticket-perdu"]`);
   await toucher('[data-atlas="valider-ticket-perdu"]');
   await toucher(`${aRegarder("Mutuelle")} [data-atlas="autre-chose"]`);
   await toucher('[data-atlas="choix-motif"]:has-text("Un fournisseur")');
