@@ -2,6 +2,12 @@
 
 Trié le 26 décembre 2026 (`docs/lot-tri-du-todo.md`) : 410 entrées en sont sorties, 363 réglées et 47 vieux essais sans trace retirés sur son « Oui » (ses phrases qui n'étaient écrites nulle part ailleurs sont recopiées dans ce document) ; 208 autres, que le tri croit réglées mais qui portent un reste possible, sont restées, marquées « [tri du 26 décembre 2026 : réglé, sauf un reste à relire] ». Elles se relisent telles qu'elles étaient par `git show 553f026:TODO.md`, et un renvoi « `TODO.md` §… » d'un document plus ancien y trouve sa cible.
 
+## ⏳ LE PRIX D'ACHAT ET SA TVA (28 décembre 2026) : PLANCHE PUBLIÉE ; À LUI DE CHOISIR
+
+- Ses demandes : *« je me demande si on peux pas noter aussi la tva que je vais payer qlq part ? »*, *« On peut marquer le prix ht puis le prix avec la tva que je vais payer »*, *« Et quand on la note dans le devis on note le prix ttc direct »*, *« il faut noter prendre le prix ttc lappli prend le prix ht »*. Sa planche : `appli/soignee/tva-du-prix-d-achat.html`. Le détail : `docs/lot-planche-tva-du-prix-d-achat.md`.
+- À lui : le hors taxes puis le TTC sur chaque prix, et la feuille qui donne sa TVA ; l'étiquette déposée depuis la liste (chez qui, puis son prix) ; en franchise, un prix sans TVA connue : A, sa ligne reste « à chiffrer » ; B, chiffrée au hors taxes et dite ; son réglage « Votre TVA ».
+- Puis à coder : le taux d'un prix d'achat (migration, nullable), sa lecture sur chaque ligne d'un devis (`lire-devis-fournisseur.ts`), le coût TTC en franchise et HT sinon, une seule règle sous `prixDepuisAchat` (`src/lib/prix-achat.ts`) et le plan d'arrosage (`src/lib/arrosage/prix-du-plan.ts`).
+
 ## ⏳ LE SIRET REMPLIT LA FICHE CLIENT (28 décembre 2026) : PLANCHE PUBLIÉE ; À LUI DE CHOISIR
 
 - Sa question : *« Quand je tape le siret de l'entreprise ça serait bien qu'il remplisse automatiquement les infos qu'il connaît c'est possible ? Et pour public aussi non ? »*. Sa planche : `appli/soignee/siret-remplit-la-fiche-client.html`. Le détail : `docs/lot-planche-siret-remplit-la-fiche-client.md`.
