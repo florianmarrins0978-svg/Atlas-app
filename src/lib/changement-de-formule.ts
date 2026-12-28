@@ -116,7 +116,17 @@ export function ttcEnCentimes(htEuros: number): number {
  * plus un mois tombe le dernier jour de février, jamais le 3 mars.
  */
 export function plusUnePeriode(jour: Date, periodicite: Periodicite): Date {
-  const mois = jour.getUTCMonth() + (periodicite === "annuelle" ? 12 : 1);
+  return plusDesMois(jour, periodicite === "annuelle" ? 12 : 1);
+}
+
+/**
+ * Un jour plus `n` mois, compté depuis CE jour : le 31 janvier plus deux mois
+ * tombe le 31 mars, pas le 28 qu'un mois ajouté deux fois donnerait. La
+ * relance de chaque mois de la facture Cause en dépend
+ * (`src/lib/relances-facture-cause.ts`).
+ */
+export function plusDesMois(jour: Date, n: number): Date {
+  const mois = jour.getUTCMonth() + n;
   const annee = jour.getUTCFullYear() + Math.floor(mois / 12);
   const moisDansLAnnee = mois % 12;
   const dernier = new Date(Date.UTC(annee, moisDansLAnnee + 1, 0)).getUTCDate();

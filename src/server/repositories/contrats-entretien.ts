@@ -12,7 +12,14 @@ import { TAUX_SANS_TVA } from "../../lib/autoliquidation";
 import { sansTva } from "../../lib/franchise-tva";
 import { tauxRegle } from "./pieces-sans-tva";
 import type { Ctx } from "./context";
-import { emettreFacture, emetteurDuJour, FacturePasseLePlafondError, type identiteDeLEmetteur, terminerChantier } from "./factures";
+import {
+  emettreFacture,
+  emetteurDuJour,
+  FacturePasseLePlafondError,
+  type identiteDeLEmetteur,
+  manquesDeLaFactureAEmettre,
+  terminerChantier,
+} from "./factures";
 import { creerEnvoiFacture, dernierEnvoiFacture } from "./envois-factures";
 import { lirePassage } from "./passages-entretien";
 import { allureDesDocuments } from "./entreprises";
@@ -600,6 +607,13 @@ export async function factureDuPassageAvecSonCompteRendu(
       // Une facture sans ligne (prix illisible) ne part pas toute seule : il
       // la complète, puis l'envoie à la main.
       if (Number(facture.totalTtc) <= 0) return refus;
+      // Une mention obligatoire absente arrête la pièce, ici comme à l'écran
+      // (son choix 1A) : elle attend dans Terminés, où l'envoi nomme ce qui
+      // manque. pansement assumé : la règle vit chez chaque appelant
+      // d'`emettreFacture` et non dans l'émission, que des dizaines de suites
+      // appellent sur des entreprises incomplètes (`TODO.md`, « Ce que vous
+      // facturez »).
+      if ((await manquesDeLaFactureAEmettre(ctx, facture.id, maintenant)).length > 0) return refus;
       await emettreFacture(ctx, facture.id, maintenant);
     }
     const [facture] = await withEntreprise(ctx.utilisateurId, ctx.entrepriseId, (tx) =>

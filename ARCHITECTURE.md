@@ -6221,7 +6221,8 @@ indifférent :
    détection de société. « Mme Boulangerie du Bourg » est une cliente, pas une
    raison sociale, et la détection n'existe que pour combler son silence.
 3. **Sinon**, la règle d'avant : défaut sur un patronyme nu, rien sur une
-   société.
+   société, ni, depuis le 27 décembre 2026, sur une collectivité
+   (`MARQUEURS_PUBLICS`).
 
 Les deux questions — « a-t-il sa civilité ? » et « est-ce une société ? » —
 étaient mêlées dans une seule fonction ; c'est en donnant la priorité au choix
@@ -6703,7 +6704,7 @@ juridique ou moral ou de dysfonctionnement à l'appli »*.
 
 | Porte un interrupteur | N'en portera jamais |
 |---|---|
-| Ce qui s'imprime **en plus** : acompte, durée de validité, conditions particulières, texte de bas de page, logo | Les mentions légales de la **facture** — pénalités au taux de trois fois le taux légal, indemnité forfaitaire de 40 €, franchise de l'art. 293 B quand le taux est nul (`src/server/pdf/facture-pdf.ts`) |
+| Ce qui s'imprime **en plus** : acompte, durée de validité, conditions particulières, texte de bas de page, logo | Les mentions légales de la **facture** — pénalités au taux de trois fois le taux légal, indemnité forfaitaire de 40 €, franchise de l'art. 293 B quand le taux est nul (`src/lib/mention-de-la-facture.ts`) |
 | Une notification, canal par canal | Le nom, l'adresse et le SIRET de l'émetteur |
 | Une intégration extérieure | La numérotation continue des factures (`entreprise_compteurs`) |
 | Une suggestion de l'agent | La conservation légale et les traces du RGPD |
@@ -7298,7 +7299,7 @@ d'un geste déjà fait ne devrait pas être un champ de formulaire.
 
 - La validité « 30 jours » est **écrite en dur** (`devis-pdf.ts`, constante
   `VALIDITE`).
-- Les mentions de la facture sont **en dur** (`facture-pdf.ts`), et c'est bien.
+- Les mentions de la facture sont **en dur** (`src/lib/mention-de-la-facture.ts` depuis le 26 décembre 2026), et c'est bien.
 - Il n'existe qu'**un seul champ libre**, `conditionsPaiement` — tout ce qu'il
   demande y tiendrait en vrac, ce qu'il refuse explicitement.
 - **Aucune image n'est posée dans le PDF** : `document-commun.ts` n'écrit que du
@@ -8975,7 +8976,7 @@ le jour où l'accès bancaire dort (il se coupe tous les 90 jours).
 | Ce qui est tenu | Où |
 |---|---|
 | une facture impayée n'entre pas au relevé | les trois suites |
-| elle y entre à la date du RÈGLEMENT, pas de l'émission | `test-exigibilite-tva.ts`, `test-paiements-facture-db.ts` |
+| elle y entre à la date du RÈGLEMENT, pas de l'émission ; une vente de biens, à sa facture (`regimeDeCeQuiEstFacture`, sur le réglage écrit, facture par facture) | `test-exigibilite-tva.ts`, `test-paiements-facture-db.ts`, `test-cadre-de-facturation-db.ts` |
 | un acompte n'apporte que sa part, au centime | `test-exigibilite-tva.ts` |
 | un montant trop grand est refusé, avec sa phrase | les trois suites |
 | le passé ne bouge pas (reprise de la migration) | `test-paiements-facture-db.ts` |
@@ -26647,13 +26648,14 @@ laisse exactement la même trace** — ouvrir un devis, passer à l'accueil, rou
 ce devis depuis l'accueil. Le journal dépilait alors l'accueil, et la flèche
 sautait deux écrans : la panne qu'on corrigeait, par l'autre bout.
 
-Reculer n'est pas une forme, c'est un **geste** : les trois seuls qui reculent le
+Reculer n'est pas une forme, c'est un **geste** : les quatre seuls qui reculent le
 disent eux-mêmes (`journalSansCetEcran`).
 
 | le geste | où il le dit |
 |---|---|
 | la flèche est appuyée | `FlecheRetour.tsx`, à l'appui |
 | une fiche client enregistrée ramène au devis | `FormulaireNouveauChantier.tsx` |
+| « Ses coordonnées » enregistrées ramènent là où leur flèche ramène, sa fiche ou la facture dont « Compléter » réclamait le SIRET (27 décembre 2026) | `SesCoordonnees.tsx`, qui lit la même page que la flèche (`usePagePrecedente`, `FlecheRetour.tsx`) |
 | le bouton du navigateur, ou le balayage sur un téléphone | `JournalDeNavigation.tsx`, sur `popstate` |
 
 **2. « La lecture est insensible à l'ordre » — FAUX au premier essai.** La flèche
@@ -29221,7 +29223,12 @@ le bouton « Créer un devis » **éteint avec la phrase dessous**
 case (`EcranLectureSeule`). Ailleurs, un geste d'écriture tombe sur le refus du
 serveur et sur le message de repli de l'écran — le message d'une exception
 d'action serveur n'arrive jamais tel quel (piège 0 ter). C'est assumé : la
-fermeture est TENUE partout, elle est DITE là où il crée.
+fermeture est TENUE partout, elle est DITE là où il crée. Sous le ruban, depuis
+le 27 décembre 2026, une seconde ligne du même dessin (`RubanFactureCause`,
+`LigneDuRuban`) demande le SIRET et l'adresse que la facture Cause attend
+(§780), tant qu'une facture peut venir (`phraseDeLaFactureCause`) : elle
+se tait en lecture seule (`accesOuvert`, la même règle que la fermeture), où
+Mon entreprise ne s'écrit plus, et devant qui ne l'ouvre pas.
 
 **« Artisan » : l'écran reste, le dedans change.** Une rubrique qui disparaît
 se cherche — il l'a vue hier, il ne la trouve plus, il appelle. La section des
@@ -34096,7 +34103,7 @@ changent ce qui s'imprime ou ce qui bloque, donc ils passent par une maquette.
 |---|---|
 | ce qui manque se calcule dans une règle pure (`mentions-manquantes.ts`), lue par l'écran ET par le refus | une seule réponse à « peut-elle partir ? » (`CLAUDE.md` §3) |
 | le refus vit aux portes du patron (envoyer le devis, émettre la facture), pas dans le dépôt | 43 suites base et 39 navigateur créent des entreprises minimales ; bloquer le dépôt les aurait fait rougir sur un refus juste, sans rien protéger de plus : seul le patron envoie |
-| à l'émission, une adresse de client ou de chantier VIDE se complète depuis la fiche (`adressesDuJour`) | sinon le refus ne se lèverait jamais : la facture figeait le vide à sa création |
+| une adresse de client ou de chantier VIDE se complète depuis la fiche ; depuis le 26 décembre 2026 aussi « Entreprise » et le SIRET, ensemble, écrits dans le brouillon dès que l'écran, l'aperçu, le refus ou l'émission le lisent (`clientDuBrouillon`, `brouillonALaFiche`) | sinon le refus ne se lèverait jamais : la facture figeait le vide à sa création ; recomposée au vol, la reprise n'atteignait que le PDF, et l'écran disait « Mr. » sous une pièce « Entreprise » |
 | la sous-traitance met les taux de la pièce à 0 EN BASE, et garde ceux d'avant (`taux_avant_autoliquidation`) | écran, PDF, page du client, paiements, avoirs et relevé lisent tous les taux des lignes ; un drapeau relu à chaque endroit en aurait oublié un, et c'est celui-là qui aurait réclamé la TVA |
 | tant qu'elle est active, une ligne ajoutée naît à 0 % et un taux posé ne prend pas ; une reprise du devis repasse sans TVA | une seule source de vérité : le drapeau ne survit jamais à côté d'un taux qui le contredit |
 | refusée en franchise | la pièce porterait 293 B et l'autoliquidation, deux mentions qui se contredisent |
@@ -35728,15 +35735,18 @@ recevoir.
 |---|---|
 | sa liste, ses cases, son bouton | `categorieDuClient`, `casesDuClient`, `estUnClientPublic` |
 | la sous-traitance | `estUneEntreprise`, qui dit **non** à un client public |
-| les 40 € de frais de recouvrement | `estUnClientProfessionnel` : entreprise OU public |
+| les 40 € de frais de recouvrement | `categorieDuClient` : entreprise OU public (`lignesConditionsDevis`, `mentionDeLaFacture`) |
 
 **La troisième ligne est celle qu'on aurait oubliée.** Les 40 € se décidaient
 par « entreprise ou non » : sortir les mairies des entreprises les aurait
 retirés de leurs devis, sans qu'aucun écran ne le montre.
 
 **`MARQUEURS_PUBLICS` est une liste à part de `MARQUEURS_SOCIETE`.** Celle-ci
-décide aussi du « Mr. » et se confronte mot pour mot à la migration 0036 :
-y ajouter « département » changerait le nom imprimé de clients déjà facturés.
+se confronte mot pour mot à la migration 0036 : y ajouter « département »
+ferait diverger le code des noms de chantiers que la migration a écrits.
+Depuis le 27 décembre 2026, les deux décident du « Mr. » : une collectivité
+nommée sans pastille n'en reçoit plus (`avecCivilite`), un chantier déjà créé
+garde le sien.
 
 **Le code service vient de la fiche, quelle que soit la porte de la facture**
 (`poserLaFactureBrouillon`) : le devis ne le porte pas, le bon de commande
@@ -35750,7 +35760,7 @@ grisé sans téléphone ni e-mail, et laissait la facture d'une mairie impossibl
 à arrêter.
 
 **Ce qui n'est pas tenu par un texte lu** : la phrase des retards
-(`MENTION_RETARD_PUBLIC`, BCE + 8 points et 40 €) vient de sources
+(`PENALITE_PUBLIQUE` de `src/lib/mention-de-la-facture.ts`, BCE + 8 points et 40 €) vient de sources
 concordantes, pas de l'article R2192-31 lui-même. À faire confirmer.
 
 ## §487 : Le Filtre des clients cherche un MOIS, et montre la pièce de ce mois
@@ -36991,11 +37001,11 @@ Contrôles : `test-feuille-main-oeuvre` (pur : la quantité à la journée, l'he
 | ses refus | la même | une phrase par donnée qui manque (numéro de TVA, code postal, échéance, TVA à 0 % sans motif) ; rien ne s'invente, pas même le pays d'une adresse sans code postal |
 | le PDF/A-3 | `src/server/pdf/facture-x-pdf.ts`, `fabriquerFactureX`, `enPdfA3` | XMP Factur-X, profil sRGB (`srgb.icc`, écrit par LittleCMS), identifiant de fichier, le XML joint en `Alternative`, l'attestation décennale jointe en `Supplement` au lieu de pages recopiées |
 | les polices | `composerDocument`, option `archivable` ; `POLICES_ARCHIVABLES` | Times et Helvetica ne sont pas embarquées et PDF/A l'exige : leurs jumelles Liberation (mêmes chasses, la page se compose au point près), réduites au latin et **renommées « Atlas Archive »**, parce que « Liberation » est un nom réservé de la licence OFL |
-| l'émission | `emettreFacture`, `pieceDeLaFacture` | une entreprise (`estUneEntreprise`, qui laisse la mairie dehors) reçoit la Factur-X archivée ; un particulier et une mairie, le PDF verrouillé. **Un refus de la règle garde le PDF ordinaire** et se journalise : tant que rien ne transmet à une plateforme, ce PDF reste une facture valable. Le branchement fera de ce refus un blocage, son choix 3 B |
+| l'émission | `emettreFacture`, `pieceDeLaFacture` | une entreprise établie en France (`recoitLaFactureElectronique` : `estUneEntreprise`, qui laisse la mairie dehors, sans « À l'étranger » sur sa fiche) reçoit la Factur-X archivée ; un particulier et une mairie, le PDF verrouillé. **Un refus de la règle garde le PDF ordinaire** et se journalise : tant que rien ne transmet à une plateforme, ce PDF reste une facture valable. Le branchement fera de ce refus un blocage, son choix 3 B |
 
-**Qui juge.** `scripts/test-facture-x.ts` : le schéma CII D16B et les règles EN 16931 de la Commission européenne (ConnectingEurope/eInvoicing-EN16931, commit fixé, Saxon HE), puis veraPDF 3b ; un XML aux totaux faussés doit rendre BR-CO-15, la facture verrouillée d'aujourd'hui doit échouer à veraPDF. Les outils vivent hors du dépôt, dans `~/.cache/atlas-facture-x` (`scripts/_outils-facture-x.ts`) ; sans Java, la suite ne mesure rien et le dit, et Maven et git ne sont exigés qu'au premier remplissage du cache. La sauvegarde téléchargeable emporte la liaison et les transmissions, jamais le secret (`test-export-entreprise.ts`). `scripts/test-facture-x-emission-db.ts` joue l'émission en base, sous `atlas_app`.
+**Qui juge.** Les juges vivent dans `scripts/_juger-facture-x.ts`, les mêmes pour toutes les suites : le schéma CII D16B et les règles EN 16931 de la Commission européenne (ConnectingEurope/eInvoicing-EN16931, commit fixé, Saxon HE), puis veraPDF 3b ; un XML aux totaux faussés doit rendre BR-CO-15, la facture verrouillée d'aujourd'hui doit échouer à veraPDF. Les outils vivent hors du dépôt, dans `~/.cache/atlas-facture-x` (`scripts/_outils-facture-x.ts`) ; sans Java, la suite ne mesure rien et le dit, et Maven et git ne sont exigés qu'au premier remplissage du cache. La sauvegarde téléchargeable emporte la liaison et les transmissions, jamais le secret (`test-export-entreprise.ts`). `scripts/test-facture-x.ts` juge les factures que la règle écrit ; `scripts/test-facture-x-emission-db.ts` joue l'émission en base, sous `atlas_app` ; `scripts/test-facture-x-de-l-ecran-e2e.ts` (26 décembre 2026) juge la facture émise depuis l'écran, par « Envoyer en PDF », telle que Cause l'archive (son empreinte en base), avec les règles françaises en plus.
 
-**Ce qui n'est pas vérifié** : les règles françaises que XP Z12-012 ajoute à l'EN 16931 (adresse électronique, catégorie de l'opération, SIREN du client exigé). Elles ne sont pas publiques ici ; la plateforme les contrôlera.
+**Les règles françaises** que XP Z12-012 ajoute à l'EN 16931 (fichiers de la FNFE) : jouées le 26 décembre 2026 par le validateur public de Super PDP (`docs/facture-electronique-plateforme-comprise.md`). BR-FR-05 est tenue depuis : pénalités, 40 € et escompte partent chacun dans sa note codée, PMD, PMT et AAB (`src/lib/mention-de-la-facture.ts`). BR-FR-12, l'adresse électronique de l'acheteur (BT-49), est tenue depuis le même jour pour une facture qui passe par une plateforme : l'adresse se lit dans l'annuaire de la plateforme reliée, à l'émission (`src/lib/annuaire-facture.ts` choisit la ligne, `lignesDeLAnnuaire` la lit, `adresseDuClientPourLaPlateforme` refuse sans SIRET ou sans ligne active). BR-FR-08, le cadre de facturation (BT-23), est tenue depuis le 27 décembre : sa lettre vient du réglage « Vous facturez » de Mon entreprise, figé sur la facture à l'émission, et de la question « Cette facture » chez qui répond « les deux » ; son chiffre est toujours 1 (`src/lib/cadre-de-facturation.ts`, `docs/lot-ce-que-vous-facturez.md`). `scripts/test-facture-x.ts` joue ces règles sur ses factures types, avec le paquet de la FNFE à empreinte fixée (`scripts/_outils-facture-x.ts`) : elles ne refusent plus rien ; un témoin à note unique doit tomber sur BR-FR-05, un témoin sans adresse sur BR-FR-12, un témoin sans cadre sur BR-FR-08. Une pièce partie sans plateforme n'a pas d'annuaire, donc pas de BT-49 (`SANS_PLATEFORME`).
 
 **Le branchement, codé le 5 novembre (« code tout »).**
 
@@ -37004,11 +37014,11 @@ Contrôles : `test-feuille-main-oeuvre` (pur : la quantité à la journée, l'he
 | la liaison et les transmissions | migration 0169 (0165 sur sa branche) : `liaisons_plateformes` (une par entreprise, secret chiffré, domaine `plateforme-facture`), `transmissions_factures` (une par facture, clé double vers la facture), FORCE RLS | le secret ouvre le compte de facturation de l'artisan : jamais en clair, et `scripts/secret-de-l-espace.ts` le relit au changement de clé |
 | le connecteur | `src/server/plateformes/api-commune.ts` | écrit d'après les contrats OpenAPI 1.3.0 de XP Z12-013 (annexe A) : jeton OAuth2 « client credentials », ou le secret présenté tel quel quand l'identifiant est vide ; `POST /v1/flows` en multipart (`flowInfo` JSON, `file` PDF, `processingRule` B2B, `sha256`) ; `GET /v1/flows/{id}` pour l'état. **`flowProfile` n'est pas envoyé** : son énumération (Basic, CIUS, Extended-CTC-FR) ne dit pas lequel nomme l'EN 16931, et il est facultatif |
 | trois familles de refus | la même | `coupee` (401, 403 : remplacer les identifiants), `injoignable` (réseau, 429, 5xx : réessayer), `refusee` (400, 422 : corriger la facture). Une phrase par famille, et la raison de la plateforme quand elle en donne une |
-| le catalogue | `src/server/plateformes/catalogue.ts` | une plateforme n'est offerte que si son adresse est connue (`ATLAS_PENNYLANE_FLUX_URL`, `ATLAS_PENNYLANE_JETON_URL`) ; sans elle, ni rubrique ni porte |
+| le catalogue | `src/server/plateformes/catalogue.ts` | une plateforme n'est offerte que si ses adresses sont connues (`ATLAS_PENNYLANE_FLUX_URL`, `ATLAS_PENNYLANE_JETON_URL`, `ATLAS_PENNYLANE_ANNUAIRE_URL` depuis le 26 décembre 2026) ; sans elles, ni rubrique ni porte |
 | son choix 3 B | `emettreFacture` | pour une entreprise, avec une plateforme reliée : Factur-X obligatoire (un refus de la règle bloque), dépôt EN DERNIER dans la transaction d'émission. Un échec défait tout, numéro compris ; une liaison révoquée est marquée coupée APRÈS le retour en arrière, et le reste jusqu'au remplacement. Un particulier ne passe pas par la plateforme |
 | l'écran | `/reglages/facture-electronique`, ligne du sommaire sous Ma banque | patron seul, fermé au commercial ; vérifie les identifiants AVANT de les garder ; relit au plus dix états en cours par ouverture, hors transaction |
 
-**Ce qui n'est pas codé, et qui viendra** : le cycle de vie (« reçue par son client », statuts CDAR), l'e-reporting des ventes aux particuliers, l'annuaire. **Ce qui n'est pas éprouvé** : une vraie plateforme. Éprouvé contre `scripts/_fausse-plateforme.ts`, qui suit les contrats et sait accepter, refuser, rejeter, se taire et révoquer (`test-plateforme-facture-db.ts`, douze cas, trois rougissent sans le refus).
+**Ce qui n'est pas codé, et qui viendra** : le cycle de vie (« reçue par son client », statuts CDAR), l'e-reporting des ventes aux particuliers. De l'annuaire, seule la lecture de l'adresse du client est codée (26 décembre 2026). **Ce qui n'est pas éprouvé** : une vraie plateforme. Éprouvé contre `scripts/_fausse-plateforme.ts`, qui suit les contrats, tient un annuaire et sait accepter, refuser, rejeter, se taire et révoquer (`test-plateforme-facture-db.ts`, dix-sept cas, dont une panne au dépôt après la lecture de l'annuaire, et un qui rougit sans l'adresse de l'annuaire).
 
 ## §556 : Un client supprimé : sa facture en brouillon perd son téléphone et son e-mail
 
@@ -37063,7 +37073,7 @@ Contrôle : `test-retention-effacement` (sous `atlas_app` : le brouillon d'un cl
 
 *5 novembre 2026, sa planche `appli/soignee/une-idee-pour-l-appli.html`, ses choix 1 A, 2 B, 3 B, puis « code ça ».* Chaque utilisateur, salarié compris, dit à Atlas ce qui lui manque ; l'éditeur le lit et le range.
 
-**La seule table où un compte lit au-delà de son entreprise.** `idees` (migration 0170) porte deux lecteurs : l'entreprise, sous l'isolation ordinaire (`app.entreprise_id`), et l'éditeur, par une politique qui ne s'ouvre que si `app.lecteur_des_idees` vaut « editeur ». Ce réglage n'est posé que par `withEditeur` (`src/server/editeur.ts`), après `estEditeur`, qui relit l'adresse du compte en base et la compare à `ATLAS_EDITEUR_EMAIL`. Même confiance que `app.abonnement_prestataire` (0084). `app.entreprise_id` n'y est pas posé : une requête sur les clients ou les chantiers écrite par erreur dans `withEditeur` rend zéro ligne (`test-idees-db.ts` le mesure, une ligne de client à l'appui).
+**La seule table qu'une politique ouvre au-delà de son entreprise** (les factures Cause de l'éditeur, §783, se lisent sans politique, par `lireChaqueEntreprise`). `idees` (migration 0170) porte deux lecteurs : l'entreprise, sous l'isolation ordinaire (`app.entreprise_id`), et l'éditeur, par une politique qui ne s'ouvre que si `app.lecteur_des_idees` vaut « editeur ». Ce réglage n'est posé que par `withEditeur` (`src/server/editeur.ts`), après `estEditeur`, qui relit l'adresse du compte en base et la compare à `ATLAS_EDITEUR_EMAIL`. Même confiance que `app.abonnement_prestataire` (0084). `app.entreprise_id` n'y est pas posé : une requête sur les clients ou les chantiers écrite par erreur dans `withEditeur` rend zéro ligne (`test-idees-db.ts` le mesure, une ligne de client à l'appui).
 
 **Écarté, et pourquoi.** Lever la RLS pour l'éditeur (interdit, `CLAUDE.md` §4) ; une copie dans une table sans isolation (le texte peut nommer un client, et la moindre requête mal écrite la lirait) ; une seconde application (sa question : « faudrait-il une petite application connectée ? ») : la même base, et une porte de plus sur internet.
 
@@ -37217,6 +37227,8 @@ Contrôles : `test-reprise-des-prix`, `test-hausse-du-devis` (purs, verts), `tes
 | l'e-mail au patron hors de la transaction | un service d'e-mail coupé ne défait pas une facture émise |
 
 Le dépôt lit les adresses des patrons par `adressesDesPatronsDans` (`membres-entreprise.ts`), écrite pour être la seule lecture de « qui est le patron » des envois d'Atlas ; l'e-mail d'avant l'effacement (`lot/fermeture-compte`) la reprendra à la fusion des deux lots.
+
+Depuis le 28 décembre 2026, elle attend le SIRET et l'adresse de l'artisan : §780.
 
 
 ## §568 : Un espace resté sur une branche de session finie rejoint `main` tout seul
@@ -38469,7 +38481,7 @@ certification ISO 27001 (ou SecNumCloud).
 
 **Le numéro de pièce** repart à A 001 chaque 1er janvier et compte les lignes de l'année rangées depuis le tout premier dossier (`premierJourDesDossiers`) : compter les lignes d'avant ferait commencer le premier dossier à A 061 sans qu'A 001 existe. Une ligne payée par une facture de Cause porte le numéro de la facture. Limite connue : un dossier à cheval sur deux années peut porter deux A 001, que leur date distingue.
 
-**Le FEC d'import n'est pas le FEC de l'exercice.** Son nom n'imite jamais `SirenFECAAAAMMJJ` (`nomDuFec`), sa colonne ValidDate reste vide : seul le logiciel qui tient la comptabilité produit le FEC légal et valide une écriture. Trois journaux : VT les ventes (TVA au 44574 aux encaissements, passée au 44571 au prorata de chaque paiement ; au 44571 dès la facture aux débits ; rien en franchise), HA les factures de fournisseur (puis leur paiement en BQ, lettrés), BQ le reste, droit de la banque au compte. Une vente ne se lettre que si ce fichier la solde, avoirs compris : une facture payée en espèces reste ouverte, la lettrer mentirait.
+**Le FEC d'import n'est pas le FEC de l'exercice.** Son nom n'imite jamais `SirenFECAAAAMMJJ` (`nomDuFec`), sa colonne ValidDate reste vide : seul le logiciel qui tient la comptabilité produit le FEC légal et valide une écriture. Trois journaux : VT les ventes (TVA au 44574 aux encaissements, passée au 44571 au prorata de chaque paiement ; au 44571 dès la facture aux débits, et pour une vente de biens sous les deux régimes, `regimeDeCeQuiEstFacture` ; rien en franchise), HA les factures de fournisseur (puis leur paiement en BQ, lettrés), BQ le reste, droit de la banque au compte. Une vente ne se lettre que si ce fichier la solde, avoirs compris : une facture payée en espèces reste ouverte, la lettrer mentirait.
 
 **L'Excel s'écrit à la main** (`src/lib/xlsx.ts`, sur `archive-zip.ts`), pour la raison de `lire-classeur.ts` : une dépendance qui sait tout Office pour quatre onglets de chiffres serait une surface d'attaque. Son onglet Comptes est la balance tirée des écritures du FEC : elle doit retomber à zéro, et `test-dossier-trois-fichiers.ts` le vérifie.
 
@@ -45280,6 +45292,45 @@ absence comme « pas encore choisi ».
 - **Une ligne dont l'ancien prix part pendant qu'elle le remplace s'ajoute** (`prendreLesLignes`) : elle était comptée refusée, et l'étiquette répondait « Réessayez ».
 - **Pendant qu'une hausse attend, un devis ne se retire pas non plus** (`BoutonRetirer`, `hausseEnCours`) : écrite d'abord, la hausse rend ses prix les siens, et le devis retiré ensuite ne les emportait plus.
 - Éprouvé par `scripts/test-gestes-des-prix-db.ts` (sous `atlas_app`, par les actions : changer, même montant, refus, prix retiré ; hausse au centime, prix vus seuls, taux refusés, une seule société, prix augmenté puis devis retiré ; l'étiquette à la pièce, reprise par sa référence, refusée sans prix, sans nom ou chez un partenaire ; la lecture d'une étiquette par un lecteur de suite ; trois courses à deux gestes ; un autre patron ; rien d'autre qui bouge), `scripts/test-gestes-des-prix-e2e.ts` (les cinq gestes par l'écran, chacun avec son « Annuler »), `scripts/test-feuilles-du-taux.ts` et `scripts/test-etiquette-lue.ts`. Le vrai lecteur d'étiquettes demande une clé créditée : il se joue sur son espace.
+
+## §783 : La facture Cause attend le SIRET et l'adresse de l'artisan
+
+*28 décembre 2026, sa réponse : « elle attend le siret et l'adresse ».*
+
+| Décision | Pourquoi |
+|---|---|
+| chaque paiement entre dans `factures_atlas_en_attente` (migration 0275), puis la file part dans l'ordre des paiements ; ce qui attend le SIRET ou l'adresse de l'artisan, ou l'identité de Cause, y reste sans numéro | Stripe ne répète pas un crochet qui a reçu son 200 : sans file, le paiement était perdu pour la facture ; une seule porte tient l'ordre par construction (revue du septième temps, trouvailles 2 et 3) |
+| `donneesFactureAtlas` contrôle les montants AVANT ce qui attend ; la ligne fige le taux de TVA du paiement | une pièce qui ne partira jamais n'entre pas dans la file, où elle bloquerait celles d'après ; un taux changé depuis ne la retient pas |
+| ce qui manque se lit par `ceQueLaFactureCauseAttend` (`src/lib/mentions-manquantes.ts`), que `donneesFactureAtlas` refuse avec `attend` et que l'accueil dit (`phraseDeLaFactureCause`) | une seule lecture de l'attente ; la ligne de l'accueil et la facture ne peuvent pas diverger |
+| elle attend aussi que le registre confirme le SIRET (sa réponse : « on attend »), lu par `manqueDuSiret`, la règle de ses propres devis et factures ; l'accueil ne le dit pas | un numéro inventé ne reçoit pas de facture ; une seule lecture du SIRET de l'émetteur (revue du huitième temps, trouvaille 7) ; il n'y a rien à taper |
+| elle part quand `mettreAJourEntreprise` écrit le SIRET ou l'adresse, après sa transaction, ou quand `reconfirmerLeSiret` lève le drapeau du registre (`emettreLesFacturesEnAttente`), ou au paiement suivant, avant la sienne | toutes les portes qui les écrivent (Mon entreprise, l'en-tête du devis) et les cinq qui redemandent au registre passent par ces fonctions ; le paiement suivant reprend une émission tombée en panne, dans l'ordre |
+| le réveil de chaque heure (`/api/cron/notifications`) redemande au registre le SIRET des seules entreprises dont une facture l'attend (`redemanderLeRegistrePourLaFile`), sous le compte d'un patron | sa demande : « tout automatisé » ; sans lui, un artisan qui n'envoie rien ne recevait jamais sa facture ; un second déclencheur chez l'hébergeur serait un geste de plus pour lui |
+| son papier ne porte ni « Lieu des travaux » (`sansLieuDesTravaux`) ni « Net à payer » ; elle naît payée (`naitPayee`), et sa Factur-X dit le payé égal au total, rien de dû | sa réponse : « ok retire » ; un abonnement n'a pas de chantier ; passer un règlement imprimerait aussi « Montants versés » et le tampon, que « Payée par carte le … » dit déjà |
+| datée du jour où elle s'écrit, lu sous le verrou du compteur (`ecrireLaFacture`), le jour du prélèvement écrit (« Payée par carte le 6 novembre 2026. ») | la suite des numéros suit l'ordre des dates, d'un artisan à l'autre, minuit et un crochet rejoué compris (trouvaille 10) ; « à l'émission » y mentirait. Posé à sa comptable (question 17) |
+| une seule porte d'écriture, `ecrireLaFacture`, sous la ligne de l'entreprise verrouillée (`lireLAcheteur`, `FOR NO KEY UPDATE`) | la file ne s'accorde pas UPDATE (elle ne se modifie pas), donc pas `FOR UPDATE` ; deux émissions simultanées se suivent, la seconde trouve la file vide, sans erreur au journal |
+| une panne de l'émission depuis Mon entreprise se journalise et ne remonte pas | Mon entreprise est déjà écrite : « l'enregistrement n'a pas abouti » serait faux ; la file garde ses lignes |
+| la file reste à « Les effacer » (`TABLES_QUI_RESTENT`) et part dans Mes données | un paiement reçu doit encore sa facture, et c'est ce qu'il a payé |
+| la facture d'acompte lit Mon entreprise comme la facture des travaux (`manquesDeMonEntreprisePourUneFacture`, sur `emetteurAVerifierDuJour`), et redemande au registre avant | elle se numérotait sur un SIRET effacé ou retapé sans confirmation (revue du huitième temps, trouvaille 4) ; une facture d'acompte est une facture |
+
+### Les factures Cause de l'éditeur, et leurs relances
+
+*28 décembre 2026, sa réponse : « Je choisis à et à » (`appli/soignee/factures-cause.html`).*
+
+| Décision | Pourquoi |
+|---|---|
+| l'éditeur lit les factures Cause de tous les abonnés par `exigerEditeur`, puis `lireChaqueEntreprise` (`lesFacturesCause`, `nombreDeFacturesCauseEnAttente`, `pdfDeLaFactureCause`) ; aucune politique de plus | la migration 0271 refuse une politique d'éditeur sur `entreprises` ; chaque entreprise se lit sous son propre contexte, la RLS reste la seule porte |
+| l'écran (`/reglages/factures-cause`) et ses deux routes (`/api/factures-cause/[id]/pdf`, `/api/factures-cause/comptable`) n'existent pas pour un autre compte : `notFound`, 404 | une adresse se tape ; un refus dirait qu'elle existe |
+| une facture partie s'ouvre dans la visionneuse ; « Pour votre comptable » se range par `BoutonTelechargerDocument` : la liste de l'année et ses PDF, l'année en cours et la précédente (`fichiersPourLeComptable`) | sa règle du 24 décembre 2026, toujours un retour ; une comptable clôt une année, et janvier regarde encore la précédente |
+| les relances partent du réveil de l'heure (`faireAvancerLesFacturesCause`), aux paliers de `joursDesRelances` : trois jours après le paiement, dix, puis chaque mois ; un réveil manqué n'en envoie qu'une, celle du dernier palier passé | sa réponse A ; un réveil en panne ne rattrape pas trois e-mails d'un coup |
+| chaque relance pose d'abord sa ligne (`relances_factures_atlas`, migration 0276, clé unique par entreprise), puis part ; partie chez aucun patron, la ligne se retire | la clé unique est le verrou d'un e-mail par palier ; l'écran ne dit pas « Relancé » pour un e-mail que personne n'a reçu |
+| aucune relance à un compte qui ne peut plus écrire (`peutCompleterMonEntreprise`, `SHOW transaction_read_only` sous `withEntreprise`) | la relance demande un geste qu'il ne peut plus faire ; la question se pose à la porte même qu'il passerait, pas à une copie de sa règle |
+| le registre qui dit « inconnu » ou « fermé » l'écrit une fois par SIRET et par verdict (`direQueLeRegistreLaBloque`, `cleDuRegistre`) | sa planche dessine l'e-mail de l'inconnu ; un SIRET fermé attendrait pour toujours sans un mot |
+| au réveil, une file dont plus rien ne manque part (`emettreLesFacturesEnAttente`), sous l'entreprise (`sousLEntreprise`), pas sous le compte d'un patron, même fermé ou en lecture seule | l'identité de Cause complétée après coup ne passe par aucune porte de l'artisan ; la facture est l'acte de Cause, comme au paiement (`emettreLaFactureDAbonnement`), et sous son compte celle d'un compte fermé échouait chaque heure |
+| la carte d'une facture dont le registre a refusé le SIRET dit le numéro qu'elle attend (`ceQueDitLeRegistre`, lu dans la clé de l'e-mail du registre, la dernière pour ce numéro) | « Attend le registre » confondait un registre qui tarde et un numéro qui ne partira pas ; sans e-mail parti, rien n'est dit de plus que ce que l'artisan a reçu |
+| l'onglet et le mois ouverts vivent dans l'adresse (`?onglet=emises&mois=…`, `retoucherLAdresse`) | la flèche de la visionneuse recule par l'historique ; gardés à côté, ils revenaient sur « En attente » |
+| le journal des relances reste à « Les effacer » et ne part pas dans Mes données | il dit ce que Cause a envoyé, comme `notifications_poussees`, pas ce qu'il a écrit |
+
+**Ouvert, à sa comptable** : un délai au bout duquel elle partirait sans, et l'artisan qui ne les donne jamais (un compte résilié ne s'écrit plus, et n'est donc pas relancé ; sa facture part dès que rien ne lui manque).
 
 ## §785 : Ses textes posés, une liste, en haut ou sous les lignes
 

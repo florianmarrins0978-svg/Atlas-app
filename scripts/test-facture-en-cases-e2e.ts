@@ -115,7 +115,7 @@ async function main() {
   };
   try {
     await cas("sur son devis, la case Réf. n'est là qu'en cases avec une colonne Réf. ; tapée, elle se range sur la ligne", async () => {
-      chantierId = await factureNeuve(page, "Client Réf Cases", async (id) => {
+      chantierId = await factureNeuve(page, "Client Réf Cases", { surLeDevis: async (id) => {
         assert.equal(await casesRef(page).count(), 0, "la forme Cause montre une case Réf.");
         await sonDevisEnCases(deLAppli);
         await page.reload({ waitUntil: "networkidle" });
@@ -130,7 +130,7 @@ async function main() {
         await attendre(() => referencesDuDevis(id), (r) => r[0] === "HAI40", "la référence tapée sur le devis");
         await page.reload({ waitUntil: "networkidle" });
         assert.equal(await page.getByLabel("Référence 1").inputValue(), "HAI40", "la référence ne revient pas après rechargement");
-      });
+      } });
     });
 
     await cas("la facture née du devis porte sa référence", async () => {

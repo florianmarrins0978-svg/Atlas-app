@@ -77,12 +77,12 @@
 <tr>
 <td>Leur fiche, elle, ne montre pas la case SIRET</td>
 <td><strong>vrai</strong></td>
-<td><code>SesCoordonnees.tsx:76</code> : <code>casesDuClient(civilite, aLEtranger)</code>, la civilité seule ; sans pastille, ni SIRET, ni n° TVA, ni code service</td>
+<td><code>SesCoordonnees.tsx:79</code> : <code>casesDuClient(civilite, aLEtranger)</code>, la civilité seule ; sans pastille, ni SIRET, ni n° TVA, ni code service</td>
 </tr>
 <tr>
 <td>Au 1er septembre 2027, leur facture demandera ce SIRET</td>
 <td><strong>vrai</strong> (codé sur la branche <code>claude/relaxed-noether-61oz7k</code>)</td>
-<td><code>siretDuClientManque</code> (<code>src/lib/mentions-manquantes.ts:112</code>) ; « Compléter » mène à la fiche, où la case n'apparaît qu'en touchant « Entreprise » ou « Public »</td>
+<td><code>siretDuClientManque</code> (<code>src/lib/mentions-manquantes.ts:137</code>) ; « Compléter » menait au formulaire du chantier, qui n'enregistre pas le SIRET et n'en montre pas la case (<code>FormulaireNouveauChantier.tsx:341</code>). Corrigé avec la A : il ouvre leur fiche (<code>porteDuManque</code>)</td>
 </tr>
 <tr>
 <td>La planche : deux façons d'ouvrir la case, sur le vrai écran figé, pour la société et pour le collège</td>
@@ -146,12 +146,12 @@
 <th>Qui</th>
 </tr></thead><tbody>
 <tr>
-<td>A ou B, pour la société et pour le collège</td>
-<td>lui</td>
+<td>~~A ou B, pour la société et pour le collège~~</td>
+<td>tranché le 27 décembre 2026 : <em>« Ok pour la A »</em></td>
 </tr>
 <tr>
-<td>Puis le code : la fiche d'une société ou d'une collectivité sans pastille montre sa case SIRET, et « Enregistrer » écrit la pastille (A) ou rien (B)</td>
-<td>la session, une fois son choix fait</td>
+<td>~~Puis le code~~</td>
+<td>codé sur la branche <code>claude/relaxed-noether-61oz7k</code> (<code>ficheAOuvrir</code>, <code>src/lib/civilite.ts</code>), avec le lot « Ce que vous facturez » : <code>docs/lot-ce-que-vous-facturez.md</code>, cinquième temps</td>
 </tr>
 </tbody></table></div>
 <h2 id="la-mesure">La mesure</h2>

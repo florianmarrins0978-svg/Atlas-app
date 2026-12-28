@@ -156,7 +156,7 @@ export async function creerChantierAction(data: CreerChantierInput): Promise<{ i
   // seule, et une mairie créée ici perdait ce que sa facture Chorus attend. Une
   // valeur qui n'en est pas une ne s'écrit pas ; l'écran l'a déjà signalée
   // sous sa case, par la même lecture (`siretLu`, `numeroTvaLu`).
-  const cases = casesDuClient(data.civilite);
+  const cases = casesDuClient(data.civilite, clientConnu?.aLEtranger);
   const siret = (cases.siret && siretLu(data.siret)) || undefined;
   const numeroTva = (cases.numeroTva && numeroTvaLu(data.numeroTva)) || undefined;
   const codeService = (cases.codeService && referenceChorusLue(data.codeService ?? "")) || undefined;

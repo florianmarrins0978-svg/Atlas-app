@@ -2,7 +2,7 @@ import { sommeDesMontants } from "@/lib/euros";
 import { numeroDuDevisSurLePapier } from "@/lib/numero-documents";
 import { mentionFranchise, sousFranchise } from "@/lib/franchise-tva";
 import { MENTION_AUTOLIQUIDATION } from "@/lib/autoliquidation";
-import { estUnClientProfessionnel } from "@/lib/civilite";
+import { categorieDuClient } from "@/lib/civilite";
 import { DEBUT_DES_TRAVAUX, TITRE_FORMULAIRE, paragraphesFormulaire } from "@/lib/retractation";
 import { nomAvecForme } from "@/lib/formes-juridiques";
 import {
@@ -243,7 +243,7 @@ function blocNotes(data: DevisPdfData, sansPrix: boolean): { sien: string | null
     lireConditions(data.conditionsReglees),
     data.totalTtc,
     phrasesAcomptesDuDevis(data.statut, data.acomptes ?? [], data.totalTtc),
-    estUnClientProfessionnel(data.clientNom, data.clientCivilite)
+    categorieDuClient(data.clientNom, data.clientCivilite)
   );
   return { sien, reglees };
 }

@@ -22,6 +22,8 @@ export const VERSION_ATTESTEE = { code: "2026.12", mots: "décembre 2026" } as c
 /** L'éditeur de Cause, tel que son extrait Kbis du 19 novembre 2026 le dit (`CLAUDE.md` §0 bis). */
 export const EDITEUR = {
   nom: "Florian Martins",
+  /** Ce qui signe les e-mails de Cause à ses abonnés (`src/lib/relances-facture-cause.ts`). */
+  prenom: "Florian",
   forme: "entrepreneur individuel, nom commercial Cause",
   immatriculation: "RCS Versailles 133 027 037",
   adresse: "10 rue Denfert Rochereau, 78200 Mantes-la-Jolie",

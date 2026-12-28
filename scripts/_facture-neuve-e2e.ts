@@ -16,16 +16,22 @@ const BASE = ADRESSE;
  * tomber, dans l'ordre de la batterie et jamais jouées seules.
  *
  * Le client a un numéro et le chantier une adresse : c'est une mention de la
- * facture, sans laquelle l'arrêt refuse (242 nonies A, I-2°).
+ * facture, sans laquelle l'arrêt refuse (242 nonies A, I-2°). **Sans code
+ * postal par défaut** : une Factur-X exige le sien, et la suite qui la juge
+ * (`test-facture-x-de-l-ecran-e2e.ts`) le donne.
  *
  * `surLeDevis` joue sur le devis écrit, avant qu'il parte, et y laisse la page
  * rechargée : la case Réf. d'une ligne s'y tape (`test-facture-en-cases-e2e`).
  */
-export async function factureNeuve(page: Page, nomClient: string, surLeDevis?: (chantierId: string) => Promise<void>): Promise<string> {
+export async function factureNeuve(
+  page: Page,
+  nomClient: string,
+  { adresse = "10 rue des Lilas, Nantes", surLeDevis }: { adresse?: string; surLeDevis?: (chantierId: string) => Promise<void> } = {}
+): Promise<string> {
   await page.goto(`${BASE}/chantiers/nouveau`, { waitUntil: "networkidle" });
   await page.getByLabel(/Nom du client/i).fill(nomClient);
   await page.fill('input[placeholder="06 12 34 56 78"]', "06 55 44 33 22");
-  await page.fill('[placeholder="12 rue des Lilas, Nantes"]', "10 rue des Lilas, Nantes");
+  await page.fill('[placeholder="12 rue des Lilas, Nantes"]', adresse);
   const chantierId = await creerPuisFiche(page, BASE);
 
   await page.goto(`${BASE}/chantiers/${chantierId}/devis-complet`, { waitUntil: "networkidle" });

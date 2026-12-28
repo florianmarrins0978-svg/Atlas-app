@@ -167,6 +167,8 @@ export type Env = {
   pennylaneFluxUrl?: string;
   /** `ATLAS_PENNYLANE_JETON_URL` : où un identifiant et son secret s'échangent contre un jeton. */
   pennylaneJetonUrl?: string;
+  /** `ATLAS_PENNYLANE_ANNUAIRE_URL` : son annuaire (« Directory Service »), d'où se lit l'adresse du client. */
+  pennylaneAnnuaireUrl?: string;
   sentryDsn?: string;
   sentryEnvironment: string;
   releaseVersion?: string;
@@ -738,6 +740,7 @@ function construireEnv(): Env {
     urlPublique: optionnel("ATLAS_URL_PUBLIQUE")?.replace(/\/+$/, ""),
     pennylaneFluxUrl: optionnel("ATLAS_PENNYLANE_FLUX_URL")?.replace(/\/+$/, ""),
     pennylaneJetonUrl: optionnel("ATLAS_PENNYLANE_JETON_URL"),
+    pennylaneAnnuaireUrl: optionnel("ATLAS_PENNYLANE_ANNUAIRE_URL")?.replace(/\/+$/, ""),
     sentryDsn: process.env.SENTRY_DSN,
     sentryEnvironment: process.env.SENTRY_ENVIRONMENT ?? nodeEnv,
     releaseVersion: process.env.RELEASE_VERSION,

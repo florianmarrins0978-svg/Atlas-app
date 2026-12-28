@@ -10,6 +10,7 @@ import {
   resteDu,
   type EtatPaiement,
   type Exigibilite,
+  type RegimeDeLEntreprise,
   type FacturePourTva,
   type Paiement,
   partsDeLAcompte,
@@ -35,7 +36,13 @@ import { echeancierDevis, type LigneAcompte } from "../../lib/acomptes-devis";
 import { montantDuProchainAcompte, rangDeLAcompteNote, surUneFacture } from "../../lib/acomptes-du-chantier";
 import { enCentimes, montantANoter } from "../../lib/rapprochement-bancaire";
 import { lireDevisQuiFaitFoi, lireLesDevisQuiFontFoi, lirePromesseDuDevis, lireTvaDuDevisQuiFaitFoi } from "./devis";
-import { offreLaFactureDAcompte, refusDeToucherUnAcompteFacture, seulSonNomChange, veutSaFactureDAcompte } from "../../lib/facture-d-acompte";
+import {
+  clientDeLaFactureDAcompte,
+  offreLaFactureDAcompte,
+  refusDeToucherUnAcompteFacture,
+  seulSonNomChange,
+  veutSaFactureDAcompte,
+} from "../../lib/facture-d-acompte";
 import { totauxAvecReduction } from "../../lib/reduction-devis";
 import { arretQuiRange, reglementSaisiLe } from "../../lib/pour-mon-comptable";
 import { acompteFige, clientDuDossier } from "../../lib/dossier-du-comptable";
@@ -45,6 +52,7 @@ import { lireLesCorrections, noterUneAnnulation } from "./ecritures-correctives"
 import { lePatronRectifieLeVirement, relierLeVirement } from "./rectifications";
 import type { DbOrTx } from "../db/client";
 import type { CiviliteClient } from "../../lib/civilite";
+import { categorieDeLaFacture, type CeQueLOnFacture } from "../../lib/cadre-de-facturation";
 import { avoirsDesFactures, type AvoirEnregistre } from "./avoirs";
 
 /**
@@ -127,6 +135,12 @@ export type FactureEnAttente = {
   // `avecCivilite` sous le titre de quatre écrans, et une chaîne quelconque
   // aurait demandé un transtypage à chacun d'eux.
   clientCivilite: CiviliteClient | null;
+  /**
+   * Ce que la facture porte, figé à son émission (`categorieDeLaFacture`,
+   * migration 0262) : une vente compte sa TVA le mois de sa facture, quel que
+   * soit le réglage (`regimeDeCeQuiEstFacture`). `null` : une facture d'avant.
+   */
+  categorie: CeQueLOnFacture | null;
   /** Ce qui reste à recevoir. */
   reste: string;
   etat: EtatPaiement;
@@ -139,17 +153,19 @@ export type FactureEnAttente = {
 export type ReglementRetire = { id: string; date: string; montant: string; retireLe: Date };
 
 /**
- * Le régime de l'entreprise. Aucun défaut deviné : la colonne le porte, et une
+ * Son réglage, tel qu'il l'a écrit, et ce qu'il facture : les deux entrées de
+ * `regimeDeCeQuiEstFacture`, qui les lit facture par facture (sa réponse A du
+ * 27 décembre 2026). Aucun défaut deviné : la colonne porte le réglage, et une
  * entreprise que son propre contexte ne lit pas est une panne, pas un régime.
  */
-export async function exigibiliteDe(ctx: Ctx): Promise<Exigibilite> {
+export async function exigibiliteDe(ctx: Ctx): Promise<RegimeDeLEntreprise> {
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
     const [ligne] = await tx
-      .select({ regime: entreprises.tvaExigibilite })
+      .select({ regime: entreprises.tvaExigibilite, ceQueVousFacturez: entreprises.ceQueVousFacturez })
       .from(entreprises)
       .where(eq(entreprises.id, ctx.entrepriseId));
     if (!ligne) throw new Error(`L'entreprise ${ctx.entrepriseId} est introuvable : son régime de TVA ne se lit pas.`);
-    return ligne.regime;
+    return { reglage: ligne.regime, vousFacturez: ligne.ceQueVousFacturez ?? null };
   });
 }
 
@@ -270,6 +286,8 @@ export async function lireFacturesAvecPaiements(tx: DbOrTx): Promise<FactureEnAt
         clientTelephone: factures.clientTelephone,
         clientEmail: factures.clientEmail,
         clientCivilite: factures.clientCivilite,
+        entrepriseCeQueVousFacturez: factures.entrepriseCeQueVousFacturez,
+        categorieOperations: factures.categorieOperations,
       })
       .from(factures)
       .where(eq(factures.statut, "emise"))
@@ -318,7 +336,7 @@ export async function lireFacturesAvecPaiements(tx: DbOrTx): Promise<FactureEnAt
 
   const [avoirsParFacture, tauxPar] = await Promise.all([avoirsDesFactures(tx, lignes.map((f) => f.id)), tauxDesFactures(tx, lignes.map((f) => f.id))]);
 
-  return lignes.map((f) => {
+  return lignes.map(({ entrepriseCeQueVousFacturez, categorieOperations, ...f }) => {
     const paiements = parFacture.get(f.id) ?? [];
     const avoirs = avoirsParFacture.get(f.id) ?? [];
     const pourTva: FacturePourTva = { ...f, avoirs };
@@ -327,6 +345,7 @@ export async function lireFacturesAvecPaiements(tx: DbOrTx): Promise<FactureEnAt
     if (!taux) throw new Error(`La facture ${f.numeroCommercial} manque à la lecture de ses taux.`);
     return {
       ...f,
+      categorie: categorieDeLaFacture(entrepriseCeQueVousFacturez, categorieOperations),
       avoirs,
       taux,
       paiements,
@@ -843,9 +862,9 @@ export async function reglementsRetiresDeLaPeriode(
   ctx: Ctx,
   debut: string,
   fin: string
-): Promise<(ReglementRetire & { factureId: string; numeroCommercial: string; clientNom: string | null })[]> {
-  return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, (tx) =>
-    tx
+): Promise<(ReglementRetire & { factureId: string; numeroCommercial: string; clientNom: string | null; categorie: CeQueLOnFacture | null })[]> {
+  return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
+    const lus = await tx
       .select({
         id: reglementsRetires.id,
         factureId: reglementsRetires.factureId,
@@ -854,12 +873,16 @@ export async function reglementsRetiresDeLaPeriode(
         date: reglementsRetires.datePaiement,
         montant: reglementsRetires.montant,
         retireLe: reglementsRetires.retireLe,
+        ceQueVousFacturez: factures.entrepriseCeQueVousFacturez,
+        categorieOperations: factures.categorieOperations,
       })
       .from(reglementsRetires)
       .innerJoin(factures, eq(factures.id, reglementsRetires.factureId))
       .where(and(gte(reglementsRetires.datePaiement, debut), lte(reglementsRetires.datePaiement, fin)))
-      .orderBy(desc(reglementsRetires.datePaiement))
-  );
+      .orderBy(desc(reglementsRetires.datePaiement));
+    // Sa catégorie : le règlement retiré d'une vente n'a jamais fait le relevé (`dontLaTvaAttend`).
+    return lus.map(({ ceQueVousFacturez, categorieOperations, ...r }) => ({ ...r, categorie: categorieDeLaFacture(ceQueVousFacturez, categorieOperations) }));
+  });
 }
 
 /** Combien de factures attendent, et depuis combien de temps la plus ancienne. */
@@ -984,7 +1007,7 @@ export async function lireReglements(tx: DbOrTx, factureId: string): Promise<Reg
     factureDAcompteAFaire:
       laFacture
         ? offreLaFactureDAcompte({
-            client: { nom: laFacture.nom, civilite: laFacture.civilite },
+            client: clientDeLaFactureDAcompte(p.tvaDeLAcompte, { nom: laFacture.nom, civilite: laFacture.civilite }),
             tvaFigee: p.tvaDeLAcompte !== null,
             deja: factureDAcompte,
             travauxPartis,
@@ -1410,7 +1433,12 @@ async function lireAcomptesDuChantier(tx: DbOrTx, chantierId: string): Promise<A
         moyen: n.moyen,
         factureDAcompte: faite,
         aFaire: client
-          ? offreLaFactureDAcompte({ client, tvaFigee: n.tvaDeLAcompte !== null, deja: faite?.numero ?? null, travauxPartis: null })
+          ? offreLaFactureDAcompte({
+              client: clientDeLaFactureDAcompte(n.tvaDeLAcompte, client),
+              tvaFigee: n.tvaDeLAcompte !== null,
+              deja: faite?.numero ?? null,
+              travauxPartis: null,
+            })
           : false,
       };
     }),

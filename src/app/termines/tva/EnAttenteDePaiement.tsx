@@ -103,6 +103,7 @@ export default function EnAttenteDePaiement({
   aPrevenir: FactureAPrevenir[];
   /** Le jour, calculé sur le serveur : le téléphone peut être à l'heure d'ailleurs. */
   aujourdHui: string;
+  /** Le régime de ce qu'il facture (`ReleveTva.regime`). */
   regime: "encaissements" | "debits";
 }) {
   const [erreur, setErreur] = useState<string | null>(null);
@@ -133,7 +134,9 @@ export default function EnAttenteDePaiement({
 
   // **Aux débits, cet écran n'a pas lieu d'être** — tout est déjà déclaré à
   // l'émission. Le montrer quand même ferait croire qu'un geste reste à faire.
-  if (regime === "debits") return null;
+  // Sauf une prestation partie avant qu'il ne réponde « Des ventes de biens » :
+  // elle attend encore son paiement (`regimeDeCeQuiEstFacture`).
+  if (regime === "debits" && factures.length === 0) return null;
 
   async function solder(id: string) {
     setEnCours(id);

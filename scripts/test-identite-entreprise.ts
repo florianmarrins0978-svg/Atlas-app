@@ -21,7 +21,7 @@ import assert from "node:assert";
 import type { TraceDocument } from "../src/server/pdf/document-commun";
 import { pool } from "../src/server/db/client";
 import * as entreprisesRepo from "../src/server/repositories/entreprises";
-import { composerFacturePdf } from "../src/server/pdf/facture-pdf";
+import { composerFactureDAcomptePdf, composerFacturePdf } from "../src/server/pdf/facture-pdf";
 import { nettoyerBase, prouverIdentite } from "./_test-db";
 
 let passed = 0;
@@ -170,6 +170,20 @@ async function main() {
       const { trace: duParticulier } = await composerFacturePdf(facture({ regimeTva: regime, clientCivilite: "mme" }) as never);
       assert.ok(!/40 €/.test(mots(duParticulier)), `les 40 € réclamés à un particulier (régime : ${regime})`);
       assert.ok(/trois fois le taux/.test(mots(duParticulier)), `les pénalités manquent au particulier (régime : ${regime})`);
+    }
+  });
+
+  // Les phrases se composent depuis le 26 décembre 2026 (`mentionDeLaFacture`) :
+  // la mairie, la facture d'acompte et le tri des clients passent ici par la
+  // porte d'entrée, le PDF lui-même.
+  await test("une mairie lit le taux de la commande publique, sur la facture comme sur l'acompte", async () => {
+    const donnees = facture({ regimeTva: "assujettie", clientCivilite: "public" });
+    const acompte = { ...donnees, noteDeLAcompte: "Acompte de 30 % sur le devis." };
+    for (const { trace } of [await composerFacturePdf(donnees as never), await composerFactureDAcomptePdf(acompte as never)]) {
+      const pied = mots(trace);
+      assert.ok(/BCE majoré de 8 points/.test(pied), "le taux public manque");
+      assert.ok(/40 €/.test(pied), "l'indemnité manque");
+      assert.ok(!/trois fois le taux/.test(pied), "le taux des entreprises imprimé à une mairie");
     }
   });
 

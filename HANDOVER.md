@@ -1063,7 +1063,7 @@ claude/app-sur-ordinateur »), pas le téléphone. `TODO.md` le porte.
 ---
 ## LA FACTUR-X (5 novembre 2026), sur `main` le 6 novembre
 
-**Les pièges :** une Factur-X est un PDF/A-3, donc **jamais chiffrée** : l'option `archivable` de `composerDocument` saute `protegerContreModification`, embarque toutes les polices (jamais `StandardFonts`) et ne recopie pas l'attestation en pages (elle part en fichier joint). Ajouter à `composerDocument` un dessin qui emploie une police du format ou une transparence sans y penser fait échouer veraPDF, pas l'écran. Le XML et le PDF calculent leurs totaux par la même fonction ; si un jour ils divergent, `xmlFactureX` refuse et la facture part en PDF ordinaire, avec un `logger.warn`. Les contrôleurs (Saxon, veraPDF, règles EN 16931) se récupèrent dans `~/.cache/atlas-facture-x` au premier passage de `test-facture-x.ts` : il faut Java, Maven et git. **Le branchement** : avec une plateforme reliée, le dépôt se fait DANS la transaction d'émission, en dernier ; ne jamais le sortir de la transaction (une facture émise ici et absente là-bas, ou l'inverse, est exactement ce que son choix 3 B interdit). La rubrique n'apparaît que si `ATLAS_PENNYLANE_FLUX_URL` est posée. Pour regarder l'écran ici : `scripts/_fausse-plateforme.ts`, puis `npm run dev` avec ces deux variables pointées dessus. `ARCHITECTURE.md` §555.
+**Les pièges :** une Factur-X est un PDF/A-3, donc **jamais chiffrée** : l'option `archivable` de `composerDocument` saute `protegerContreModification`, embarque toutes les polices (jamais `StandardFonts`) et ne recopie pas l'attestation en pages (elle part en fichier joint). Ajouter à `composerDocument` un dessin qui emploie une police du format ou une transparence sans y penser fait échouer veraPDF, pas l'écran. Le XML et le PDF calculent leurs totaux par la même fonction ; si un jour ils divergent, `xmlFactureX` refuse et la facture part en PDF ordinaire, avec un `logger.warn`. Les contrôleurs (Saxon, veraPDF, règles EN 16931) se récupèrent dans `~/.cache/atlas-facture-x` au premier passage de `test-facture-x.ts` : il faut Java, Maven et git. **Le branchement** : avec une plateforme reliée, le dépôt se fait DANS la transaction d'émission, en dernier ; ne jamais le sortir de la transaction (une facture émise ici et absente là-bas, ou l'inverse, est exactement ce que son choix 3 B interdit). La rubrique n'apparaît que si `ATLAS_PENNYLANE_FLUX_URL` et `ATLAS_PENNYLANE_ANNUAIRE_URL` sont posées : sans annuaire, la facture n'aurait pas d'adresse où arriver (BT-49, lue à l'émission). Pour regarder l'écran ici : `scripts/_fausse-plateforme.ts`, puis `npm run dev` avec les trois variables (flux, jeton, annuaire) pointées dessus. `ARCHITECTURE.md` §555.
 
 ---
 ## UNE IDÉE POUR L'APPLI (5 novembre 2026), sur `main` le 6 novembre
@@ -8063,7 +8063,7 @@ numérotation continue, conservation légale).
    L'acompte, le délai, les moyens de paiement, le rappel des pénalités et le
    texte de pied sont enregistrés et montrés en aperçu, mais ne s'impriment pas
    encore (`TODO.md` §0 quinvicies bis). Les mentions légales de la FACTURE
-   restent scellées en dur dans `facture-pdf.ts`, et c'est délibéré.
+   restent scellées en dur dans `src/lib/mention-de-la-facture.ts`, et c'est délibéré.
 
 **⚠ LE PREMIER JOUR D'UN ARTISAN N'A JAMAIS ÉTÉ VU.** Sa remarque du 13 août :
 *« quand l'application sera commercialisée, le devis sera vierge, et c'est avec
@@ -9641,7 +9641,7 @@ faute d'écran de fiche client.
    tous ses clients existants changent d'apparence du jour au lendemain**.
 2. **L'ordre des questions dans `avecCivilite` n'est pas indifférent** : une
    civilité déjà écrite prime sur tout, puis son choix, puis la détection de
-   société. Inverser les deux premiers redonne « Mme Mme Roux ».
+   société et de collectivité. Inverser les deux premiers redonne « Mme Mme Roux ».
 3. **Le document garde une COPIE.** Corriger une fiche client ne doit pas
    réécrire un devis déjà parti.
 4. **Le placeholder du nom vaut « Bernard », plus « M. Bernard »** — 54 fichiers

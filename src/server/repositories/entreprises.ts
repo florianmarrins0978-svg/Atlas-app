@@ -1,10 +1,12 @@
 import { randomUUID } from "node:crypto";
-import { and, eq, gt, sql } from "drizzle-orm";
+import { and, eq, exists, gt, isNotNull, sql } from "drizzle-orm";
 import type { AttestationLue } from "@/lib/attestation-lue";
+import type { CeQueLOnFacture } from "@/lib/cadre-de-facturation";
 import { db, type DbOrTx } from "../db/client";
 import { LectureSeuleError, withEntreprise } from "../db/with-entreprise";
 import { demanderAuRegistre, type VerdictDuRegistre } from "../registre-entreprises";
-import { abonnements, entreprises, entrepriseCompteurs, users, membresEntreprise } from "../db/schema";
+import { abonnements, entreprises, entrepriseCompteurs, facturesAtlasEnAttente, users, membresEntreprise } from "../db/schema";
+import { lireChaqueEntreprise } from "../db/chaque-entreprise";
 import { siretBienForme, sirenDeLEssai } from "@/lib/siren";
 import { prendreLEssaiDuSiren } from "./essais-par-siren";
 import { essaiDuPrestataireEnCours } from "@/lib/essai-avec-carte";
@@ -37,6 +39,8 @@ import { logger } from "../logger";
 import { exigerPreuveRecente } from "../preuve-recente";
 import { GESTES_SENSIBLES } from "@/lib/preuve-recente";
 import { CLES_COMPTA, intitulesApres, lireIntitules, lireNumerosChoisis, numeroDuCompte, numerosApres, situationDe, type CleCompta, type ComptesDeLEntreprise } from "@/lib/categories-comptables";
+import { direQueLeRegistreLaBloque, emettreLesFacturesEnAttente } from "./factures-atlas";
+import { patronsDans } from "./membres-entreprise";
 
 /**
  * Où chaque message s'écrit en base — une seule table de correspondance.
@@ -535,6 +539,12 @@ export async function mettreAJourEntreprise(
       });
     }
   }
+  // **La facture Cause qui attendait son SIRET ou son adresse part ici**, et
+  // par toutes les portes qui les écrivent (Mon entreprise, l'en-tête du
+  // devis) : après la transaction, qui doit être écrite pour qu'elle les lise.
+  // Un SIRET neuf la fait encore attendre le registre : elle part alors à sa
+  // confirmation (`reconfirmerLeSiret`).
+  if (data.siret !== undefined || data.adresse !== undefined) await emettreLesFacturesEnAttente(ctx.entrepriseId);
   return ligne;
 }
 
@@ -678,6 +688,9 @@ export async function logoLu(
  * secondes, et une transaction ouverte pendant ce temps tiendrait une
  * connexion pour rien. La confirmation ne s'écrit que si le SIRET n'a pas
  * bougé entre-temps.
+ *
+ * **Confirmé, la facture Cause qui l'attendait part** (sa réponse du
+ * 28 décembre 2026 : *« on attend »*) : la seule écriture qui lève le drapeau.
  */
 export async function reconfirmerLeSiret(ctx: Ctx): Promise<VerdictDuRegistre | null> {
   const [e] = await withEntreprise(ctx.utilisateurId, ctx.entrepriseId, (tx) =>
@@ -690,19 +703,72 @@ export async function reconfirmerLeSiret(ctx: Ctx): Promise<VerdictDuRegistre | 
   if (!e?.siretAConfirmer || !e.siret) return null;
   const verdict = await demanderAuRegistre(e.siret);
   if (verdict.etat !== "trouve") return verdict;
+  let confirme: { id: string }[] = [];
   try {
-    await withEntreprise(ctx.utilisateurId, ctx.entrepriseId, (tx) =>
+    confirme = await withEntreprise(ctx.utilisateurId, ctx.entrepriseId, (tx) =>
       tx
         .update(entreprises)
         .set({ siretAConfirmer: false })
         .where(and(eq(entreprises.id, ctx.entrepriseId), eq(entreprises.siret, e.siret as string)))
+        .returning({ id: entreprises.id })
     );
   } catch (erreur) {
     // Un compte en lecture seule n'envoie rien : la confirmation attendra le
     // jour où il pourra, et l'écran qui l'a demandée ne doit pas tomber pour ça.
     if (!(erreur instanceof LectureSeuleError)) throw erreur;
   }
+  if (confirme.length > 0) await emettreLesFacturesEnAttente(ctx.entrepriseId);
   return verdict;
+}
+
+/**
+ * LE REGISTRE REDEMANDÉ À CHAQUE HEURE pour une facture Cause qui l'attend
+ * (sa demande du 28 décembre 2026 : *« J'aimerais que tout soit
+ * automatisé »*). Sans lui, elle ne partait qu'au prochain geste de l'artisan
+ * qui passe par le registre : un artisan qui n'envoie rien ne la recevait
+ * jamais. Le réveil de chaque heure l'appelle (`/api/cron/notifications`).
+ *
+ * La même confirmation que ses gestes (`reconfirmerLeSiret`), qui fait partir
+ * la file, sous le compte d'un patron, comme la tournée des rappels : seules
+ * les entreprises dont une facture attend le registre. Rend le nombre de SIRET
+ * confirmés. Une entreprise en panne n'arrête pas les autres et se reprend à
+ * l'heure suivante.
+ *
+ * **Le registre qui ne connaît pas ce SIRET, ou le dit fermé, ne le
+ * confirmera jamais** : un e-mail le dit à l'artisan, une fois par numéro
+ * (`direQueLeRegistreLaBloque`, sa réponse « A » du 28 décembre 2026).
+ */
+export async function redemanderLeRegistrePourLaFile(): Promise<number> {
+  const enAttente = await lireChaqueEntreprise(async (tx, id): Promise<{ ctx: Ctx; siret: string } | undefined> => {
+    const [attend] = await tx
+      .select({ id: entreprises.id, siret: entreprises.siret })
+      .from(entreprises)
+      .where(
+        and(
+          eq(entreprises.id, id),
+          eq(entreprises.siretAConfirmer, true),
+          isNotNull(entreprises.siret),
+          exists(tx.select({ id: facturesAtlasEnAttente.id }).from(facturesAtlasEnAttente).where(eq(facturesAtlasEnAttente.entrepriseId, id)))
+        )
+      );
+    if (!attend?.siret) return undefined;
+    const [patron] = await patronsDans(tx, id);
+    return patron ? { ctx: { utilisateurId: patron.utilisateurId, entrepriseId: id }, siret: attend.siret } : undefined;
+  });
+  let confirmes = 0;
+  for (const { ctx, siret } of enAttente) {
+    try {
+      const verdict = await reconfirmerLeSiret(ctx);
+      if (verdict?.etat === "trouve") confirmes += 1;
+      else if (verdict?.etat === "inconnu" || verdict?.etat === "ferme") await direQueLeRegistreLaBloque(ctx, verdict.etat, siret);
+    } catch (erreur) {
+      logger.error("Registre redemandé pour une facture Cause : une entreprise a échoué", {
+        entrepriseId: ctx.entrepriseId,
+        erreur: erreur instanceof Error ? erreur.message : String(erreur),
+      });
+    }
+  }
+  return confirmes;
 }
 
 /**
@@ -773,5 +839,19 @@ export const poserLeCompteDuPatron = (ctx: Ctx, cle: CleCompta, compte: Paramete
 export async function rendreLesNumerosProposes(ctx: Ctx): Promise<void> {
   await withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
     await tx.update(entreprises).set({ numerosComptes: {}, intitulesComptes: {} }).where(eq(entreprises.id, ctx.entrepriseId));
+  });
+}
+
+/**
+ * « Vous facturez » (migration 0262, `src/lib/cadre-de-facturation.ts`) : sa
+ * réponse, écrite telle quelle. L'action a déjà lu la valeur : une réponse
+ * hors des trois n'arrive pas ici.
+ */
+export async function reglerCeQueVousFacturez(ctx: Ctx, valeur: CeQueLOnFacture): Promise<void> {
+  await withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
+    await tx
+      .update(entreprises)
+      .set({ ceQueVousFacturez: valeur, updatedAt: new Date() })
+      .where(eq(entreprises.id, ctx.entrepriseId));
   });
 }

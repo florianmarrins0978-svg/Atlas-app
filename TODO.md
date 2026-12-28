@@ -59,11 +59,38 @@ Trié le 26 décembre 2026 (`docs/lot-tri-du-todo.md`) : 410 entrées en sont so
 - À faire, par une session, avant la prochaine migration qui contracte la base : le bouton « Chercher les dernières corrections » de Réglages tire `main` puis migre pendant que le serveur tourne (`src/app/reglages/actions.ts`). Avec le veilleur, le serveur est coupé et reconstruit aussitôt ; sans lui, l'ancienne version tourne sur le schéma neuf jusqu'à ce qu'il rouvre l'espace (`src/lib/issue-mise-a-jour.ts`). Pour 0272, un code d'avant 0271 y crée les comptes sans contexte et ses tournées ne voient aucun compte. La racine : ne migrer que pour le code qui sera servi.
 - À faire, par une session, au fil des lots : 78 suites recopient le montage « BEGIN, contexte, COMMIT » (`grep -lE 'BEGIN.{0,3}"\);?\s*$' scripts/*.ts | xargs grep -l "set_config('app.entreprise_id'"` : 79 fichiers, la version commune comprise) ; la version commune est `sousSonContexte` (`scripts/_sous-son-contexte.ts`). Une suite touchée pour autre chose la reprend.
 
-## ⏳ LA TVA D'UNE VENTE DE BIENS (27 décembre 2026) : PLANCHE PUBLIÉE ; À LUI DE CHOISIR
+## ⏳ CE QUE VOUS FACTUREZ (27 décembre 2026) : CODÉ SUR LA BRANCHE, CE QUI RESTE
 
-- La trouvaille 8 de la revue du lot « Ce que vous facturez » : la TVA d'une vente de biens est due le mois de la facture, ou de l'acompte payé avant (CGI, art. 269, 2-a), jamais au paiement. Sa planche : `appli/soignee/tva-d-une-vente.html`. Le détail : `docs/lot-planche-tva-d-une-vente.md`.
-- À lui : A (une seule ligne, cochée, recommandée) ou B (plus de question) chez qui répond « Des ventes de biens » ; chez qui fait « Les deux », le titre « Je reverse la TVA de mes prestations ». Avec sa comptable : une facture « Les deux » comptée comme des prestations.
-- Puis le code, après le lot « Ce que vous facturez » (branche `claude/relaxed-noether-61oz7k`) : une règle pure du mois où la TVA d'une facture est due, selon sa catégorie, lue par le relevé, la plage dorée et le dossier comptable.
+`docs/lot-ce-que-vous-facturez.md`, sur ses planches
+`appli/soignee/ce-que-vous-facturez.html` et `appli/soignee/les-mots-du-devis.html`
+(`docs/lot-planche-ce-que-vous-facturez.md`) et ses choix du 27 décembre 2026
+(« Vous facturez » B ; « Les deux » A ; le papier et le SIRET du client
+proposés ; les mots du devis comme la facture ; « À l'étranger » A ; la TVA
+d'une vente A ; le « Mr. » d'une collectivité retiré). Codé : le réglage « Vous facturez », la question « Cette
+facture », la ligne « Opérations », l'option pour les débits imprimée, BT-23
+dans la Factur-X, le rappel des pénalités du devis aligné, la case « À
+l'étranger » de la fiche, la TVA d'une vente due à sa facture, le SIRET du
+client exigé au 1er septembre 2027, plus de « Mr. » devant une collectivité
+nommée sans pastille, la fiche d'une société ou d'une collectivité sans pastille
+ouverte sur la sienne (sa A). Reste :
+
+| | |
+|---|---|
+| le SIRET du client, la date | codé au 1er septembre 2027 (`JOUR_DU_SIRET_DU_CLIENT`, `src/lib/mentions-manquantes.ts`), date d'une PME, sur sa demande de se renseigner. Posé à sa comptable (question 16 de `appli/soignee/questions-au-comptable.html`) : si elle dit « dès aujourd'hui », la date change, rien d'autre |
+| une entreprise à l'étranger, à la création du chantier | la case n'est que sur la fiche (`src/lib/civilite.ts`, `casesDuClient`) : la création du chantier garde la case SIRET, que l'on peut laisser vide. À lui, s'il veut la case là aussi (pas dessinée) |
+| l'e-reporting d'une entreprise à l'étranger | au 1er septembre 2027, avec la liaison de la plateforme : sa facture part en PDF (`pieceDeLaFacture`), rien ne se transmet encore |
+| la TVA d'une facture « Les deux » | comptée comme des prestations (`regimeDeCeQuiEstFacture`, sa planche) : à confirmer avec sa comptable |
+| la règle des manques chez chaque appelant d'`emettreFacture` | pansement assumé (`src/server/repositories/contrats-entretien.ts`, la facture du passage) : l'écran, l'envoi à l'Urssaf et le passage d'entretien demandent chacun `manquesDeLaFactureAEmettre`. La racine : l'émission refuse elle-même, et les suites qui émettent sur une entreprise incomplète passent par `mettreEnRegle` (`grep -n "emettreFacture(" scripts/*.ts \| cut -d: -f1 \| sort -u \| wc -l` : 68 suites à relire) |
+| la facture d'acompte chez qui fait « les deux » | elle prend « Prestations » d'office, sans question : rien ne se choisit sur un acompte aujourd'hui. À lui, si un acompte de vente de biens se présente |
+| la clause 3 des conditions générales d'origine | elle dit le taux d'un particulier ou d'une entreprise ; pour une mairie, le taux de la commande publique n'y est pas, quand le rappel du devis le dit (`src/lib/conditions-generales.ts`, `TEXTE_ORIGINE_CONDITIONS_GENERALES`). C'est son texte, qu'il a retenu tel quel et que chaque artisan réécrit : à lui |
+| les rangées à cocher | 5 copies du dessin de `ChoixEnPhrases` restent (`docs/doublons-et-rustines.md`) |
+| la facture de Cause qui attend le SIRET et l'adresse | codé (sa réponse du 28 décembre 2026 : « elle attend le siret et l'adresse ») : le paiement se range dans `factures_atlas_en_attente` (migration 0275), sa facture part quand Mon entreprise les porte ou au paiement suivant, datée du jour où elle part, le jour du prélèvement écrit dessus (`src/server/repositories/factures-atlas.ts`). Posé à sa comptable (question 17 de `appli/soignee/questions-au-comptable.html`) : la date, un délai au bout duquel elle part sans, et l'artisan qui ne les donne jamais (compte résilié, Mon entreprise ne s'écrit plus) |
+| ~~la facture de Cause sur un SIRET que le registre n'a pas encore confirmé~~ | codé le 28 décembre 2026 (sa réponse : « on attend ») : elle attend le registre comme ses pièces (`manqueDuSiret`, `src/lib/mentions-manquantes.ts`), part à la confirmation (`reconfirmerLeSiret`), et le réveil de chaque heure redemande au registre (`redemanderLeRegistrePourLaFile`, `src/server/repositories/entreprises.ts`) |
+| ~~le PDF de la facture de Cause~~ | codé le 28 décembre 2026 (sa réponse : « ok retire ») : ni « Lieu des travaux » (`sansLieuDesTravaux`) ni « Net à payer » (`naitPayee`), et sa Factur-X ne dit rien de dû |
+| ~~les factures Cause : où il les voit, et leurs relances~~ | codé le 28 décembre 2026 (sa réponse : « Je choisis à et à ») : « Les factures Cause » en bas des Réglages, pour l'éditeur seul (`src/app/reglages/factures-cause/`), et les relances du réveil de l'heure, trois jours, une semaine, puis chaque mois (`src/lib/relances-facture-cause.ts`, migration 0276) |
+| la facture Cause d'un compte fermé ou en lecture seule, à qui il manque son SIRET ou son adresse | elle attend, et rien ne le relance : il ne peut plus écrire Mon entreprise (`peutCompleterMonEntreprise`). Quand rien ne lui manque, elle part (`emettreLesFacturesEnAttente`, sous l'entreprise). L'éditeur la voit dans « En attente ». À lui, avec sa comptable : une facture sans SIRET, ou rien |
+| la date du SIRET du client, lue dans le texte | l'article est lu (CGI, annexe II, art. 242 nonies A, copie de Légifrance sur codes.droit.org, rédaction du décret 2024-1195) ; la disposition qui fixe sa date, non : Légifrance refuse la lecture automatique. La date vient de la loi 2023-1322, art. 91, et de Service-Public. À vérifier par sa comptable (question 16) ou par lui sur Légifrance |
+| la facture d'un passage d'entretien sans civilité | pas jouée en base : même appel (`siretDuClient`, `factures.ts`) et même relecture à l'émission que la facture sans devis, jouée par `scripts/test-siret-du-client-db.ts` |
 
 ## ⏳ LES PRIX D'UN FOURNISSEUR : SCANNER, IMPORTER, CHANGER, RETIRER PLUSIEURS, AUGMENTER (27 décembre 2026) : SUR `main` LE 28 DÉCEMBRE 2026, AVEC LA MÉTHODE DES TAUX ; RESTENT SON ESSAI DU LECTEUR ET SA QUESTION 1
 
@@ -112,18 +139,6 @@ Trié le 26 décembre 2026 (`docs/lot-tri-du-todo.md`) : 410 entrées en sont so
 | « Tout effacer » vide le croquis sans retour : contre sa règle du 24 décembre 2026 (« marche arrière à chaque fois ») ; la flèche « Fermer sans valider », relue, garde ce qui a été dessiné et ne retire que la vérification de « Terminé » | lui, planche d'abord | un « Annuler » après « Tout effacer », ou une flèche qui rend le croquis de l'ouverture |
 | le nombre de travailleurs d'une fiche neuve part du nombre d'équipes du planning, puis devient le nombre de présents dès que l'équipe change ; le PDF l'imprime « de l'entreprise » ; et une personne posée au planning mais absente de l'équipe de la fiche n'est jamais appelée à signer la lecture | lui | ce que ce nombre compte, et si l'équipe du planning doit entrer dans la fiche |
 | la maison est désormais barrée sur le PDF comme à l'écran : la session a pris l'écran pour modèle en écrivant les mesures une fois (`FORME_DES_MARQUES`, `src/lib/croquis-securite.ts`) | lui | la garder ; le rectangle seul, s'il le préfère, change aux deux endroits d'un coup |
-
-## ⏳ UNE ENTREPRISE À L'ÉTRANGER (27 décembre 2026) : PLANCHE PUBLIÉE ; À LUI DE CHOISIR
-
-- Sa réponse : *« Je peux avoir des clients d'entreprise à l'étranger, oui. C'est hyper rare, mais ça peut arriver. »* Sa planche : `appli/soignee/entreprise-a-l-etranger.html`. Le détail : `docs/lot-planche-entreprise-a-l-etranger.md`.
-- À lui : A (une case « À l'étranger » sous les numéros) ou B (deux pastilles sous la civilité).
-- Puis, dans le lot du cadre de facturation : la fiche le retient ; une entreprise à l'étranger n'a ni case SIRET, ni SIRET exigé, ni passage par la plateforme (sans quoi l'annuaire la refuserait faute de SIRET, sur la branche `claude/relaxed-noether-61oz7k`). Son e-reporting, au 1er septembre 2027 : avec la liaison de la plateforme.
-
-## ⏳ CE QUE VOUS FACTUREZ, ET LES MOTS DU DEVIS (26 décembre 2026) : SES CHOIX DU 27 DÉCEMBRE ; À CODER
-
-- Ses planches : `appli/soignee/ce-que-vous-facturez.html` et `appli/soignee/les-mots-du-devis.html`. Le détail : `docs/lot-planche-ce-que-vous-facturez.md`.
-- Ses choix du 27 décembre 2026 : « Vous facturez » B ; « Les deux » A ; le papier proposé ; le SIRET d'une entreprise exigé (reste à lui : dès aujourd'hui ou au 1er septembre 2027) ; les mots du devis comme la facture.
-- Puis le lot de code : le réglage, la question sur la facture, le code du cadre de facturation (BT-23) dans la Factur-X, les mentions du papier, et la TVA d'une vente de biens exigible à la livraison.
 
 ## ⏳ REPRENDRE SON DEVIS : TOUTES SES PHRASES EN COULEUR, ET SA FORME EN TABLEAU (26 décembre 2026) : LOTS 1 ET 2 SUR LA BRANCHE, BATTERIE ET `main` SUR SON GO
 
@@ -4514,8 +4529,9 @@ pour un particulier et une mairie. **Rien n'est codé.** Reste, dans l'ordre :
 
 1. ~~**le lot Factur-X**~~ **CODÉ LE 5 NOVEMBRE** (branche `lot/facture-x`,
    `ARCHITECTURE.md` §555) : une entreprise reçoit une Factur-X, jugée par les
-   règles EN 16931 officielles et veraPDF. Reste dans ce lot : les règles
-   françaises de XP Z12-012, non vérifiables ici ; et le rappel au patron que
+   règles EN 16931 officielles et veraPDF. ~~Les règles françaises de XP Z12-012~~
+   tenues (BR-FR-05 et BT-49 le 26 décembre 2026, BT-23 le 27 décembre ; voir « la Factur-X
+   échoue sur 5 règles françaises », plus bas). Reste dans ce lot : le rappel au patron que
    **son adresse dans Mon entreprise doit porter le code postal**, sinon la
    facture repart en PDF ordinaire (journalisé, pas affiché) ;
 2. ~~**le branchement**~~ **CODÉ LE 5 NOVEMBRE** (`ARCHITECTURE.md` §555,
@@ -4609,6 +4625,60 @@ pour un particulier et une mairie. **Rien n'est codé.** Reste, dans l'ordre :
      manquement, faillite) ; réversibilité gratuite des données sous 3 mois ;
      responsabilité plafonnée à ce que Cause a payé sur 12 mois ; prélèvement
      SEPA ou carte ; Cause garantit Super PDP contre un usage non conforme ;
+   - **revérifié le 26 décembre 2026** (`docs/facture-electronique-plateforme-comprise.md`,
+     « Revérifié le 26 décembre 2026 ») : l'entreprise au registre officiel
+     (SIREN 853 322 915, active, dirigeants Ottenwaelter et Pontet), son site
+     confirmé par France Num ; **à lui** : relire la liste officielle des
+     plateformes (impots.gouv.fr en maintenance d'ici) et les annonces légales
+     (refusées aux robots), puis créer le compte d'essai, sans sa vraie
+     entreprise ni la réception (la portabilité la retirerait de Pennylane) ;
+   - **la Factur-X échoue sur 5 règles françaises** (26 décembre 2026,
+     `docs/facture-electronique-plateforme-comprise.md`, « La Factur-X de
+     Cause devant les règles françaises ») : ~~trois notes codées à couper~~
+     **faites le 26 décembre** (`docs/lot-notes-codees-factur-x.md`) ;
+     ~~le cadre de facturation BT-23~~ **codé le 27 décembre**
+     (`docs/lot-ce-que-vous-facturez.md` : le réglage « Vous facturez », sans
+     réponse d'office, la facture l'attend ; « Cette facture » chez qui fait
+     les deux, « Prestations » par défaut) ; ~~l'adresse de l'acheteur
+     BT-49~~ **codée le 26 décembre** (sa décision A : lue dans l'annuaire de
+     la plateforme reliée depuis le SIRET, sans case ; éprouvée contre la
+     fausse plateforme). **Pas
+     éprouvée contre un vrai annuaire** : aucune plateforme n'est offerte
+     tant que la liaison Super PDP par bouton OAuth n'est pas faite (planche
+     d'abord, plus haut). Ce lot-là jouera, sur son bac à sable, ce que
+     l'annuaire rend pour Tricatel (une adresse `315143296_…`) et pour un
+     SIREN qu'il ne connaît pas (une liste vide, ou un 404 que Cause dirait
+     « ne répond pas »). Les règles françaises de la
+     FNFE sont jouées par `scripts/test-facture-x.ts` et, sur la facture
+     émise depuis l'écran, par `scripts/test-facture-x-de-l-ecran-e2e.ts`
+     depuis le 26 décembre : elles ne refusent plus rien depuis le
+     27 décembre (la liste `ENCORE_REFUSE` est supprimée). **Sa question du
+     26 décembre (« seulement ces trois choix ? ») a sa réponse lue** : la loi
+     (242 nonies A, I, 8° bis de l'annexe II du CGI) et la norme (BR-FR-08)
+     n'en connaissent que trois ; une facture sans fourniture porte S
+     (`docs/facture-electronique-plateforme-comprise.md`, « Le cadre de
+     facturation, lu dans la norme ») ;
+   - **les autres mentions neuves du même article, absentes de Cause**
+     (relues le 26 décembre 2026 ; à émettre au 1er septembre 2027,
+     `docs/check-up-legal-documents.md`) : le SIREN du client sur une facture
+     d'entreprise (1°), exigé au 1er septembre 2027 (codé le 27 décembre 2026 sur
+     la branche `claude/relaxed-noether-61oz7k`, `siretDuClientManque` ; la date
+     posée à sa comptable, question 16) ; ~~*« Option pour le
+     paiement de la taxe d'après les débits »* (11° bis), jamais imprimée~~
+     **imprimée depuis le 27 décembre** quand la facture porte de la TVA et
+     des prestations (`mentionsDeTva`) ; l'adresse de
+     livraison (7° bis), que le lieu des travaux couvre sans doute, à
+     confirmer. Avec le lot du cadre de facturation : même article, même
+     planche ;
+   - ~~**le rappel des pénalités sur le devis n'a pas les mots de la facture**~~
+     **aligné le 27 décembre** sur sa planche (*« La planche rappel des
+     pénalité me vas »*) : le devis dit la phrase de la facture
+     (`phraseDuRetard`), sans les 40 € pour un particulier. L'entrée d'origine :
+     pour une entreprise et un particulier (« pénalités au taux de… » contre
+     « une pénalité au taux de… est exigible », `lignesConditionsDevis`) :
+     le commentaire disait « mot pour mot ». Seul le taux d'une mairie est
+     aligné (26 décembre 2026). Aligner les mots change le devis de tous :
+     à lui ;
    - **assurance RC pro et cyber** (projet Dattak par Assur'Up, reçu le
      26 novembre, valable jusqu'au 23 février 2027) : 833,81 € TTC par an,
      plafond 250 000 € toutes garanties confondues, franchise 1 000 €. Ses

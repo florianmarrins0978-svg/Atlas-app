@@ -836,6 +836,12 @@ export type DonneesDocument = {
   clientNumeroEngagement?: string | null;
   clientCodeService?: string | null;
   adresseChantier?: string | null;
+  /**
+   * **Aucun chantier** : la facture d'abonnement de Cause (sa réponse du
+   * 28 décembre 2026). Sans lui, la colonne recopiait l'adresse du client sous
+   * « Lieu des travaux », la règle d'un artisan qui travaille chez son client.
+   */
+  sansLieuDesTravaux?: boolean;
   conditionsPaiement?: string | null;
   devise: string;
   tauxTva: string;
@@ -2079,13 +2085,13 @@ async function composerUneFois(
     const etiquettePartie: Style = { taille: 7.5, police: ctx.sansGras, couleur: ctx.teintes.titrePartie };
     const xLieu = MARGE + largeurColonne + 20;
     ecrireEspace(ctx, "CLIENT", MARGE, y, APPROCHE_ETIQUETTE, etiquettePartie);
-    ecrireEspace(ctx, "LIEU DES TRAVAUX", xLieu, y, APPROCHE_ETIQUETTE, etiquettePartie);
+    if (!data.sansLieuDesTravaux) ecrireEspace(ctx, "LIEU DES TRAVAUX", xLieu, y, APPROCHE_ETIQUETTE, etiquettePartie);
     y -= 15;
 
     const client = [leClient.nom, ...leClient.suite]
       .filter((l): l is string => !!l)
       .flatMap((l) => enLignes(l, ctx.sans, 9, largeurColonne));
-    const lieu = [data.adresseChantier?.trim() || adresses.adresseClient]
+    const lieu = (data.sansLieuDesTravaux ? [] : [data.adresseChantier?.trim() || adresses.adresseClient])
       .filter((l): l is string => !!l)
       .flatMap((l) => enLignes(l, ctx.sans, 9, largeurColonne));
 

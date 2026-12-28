@@ -21,6 +21,7 @@ import { terminerChantier, listerChantiersTermines, getFacturePourChantier } fro
 import { ouvrirPassage, nommerClient, cocherLigne, figerPassage } from "../src/server/repositories/passages-entretien";
 import type { ContratSaisi } from "../src/lib/contrats-entretien";
 import { SIGNATURE_ESSAI } from "./_signature-essai";
+import { mettreEnRegle } from "./_entreprise-en-regle";
 import { texteDuPdf } from "./_lecteur-pdf-protege";
 
 // Les contrats d'entretien, sous `atlas_app` : c'est ce rôle qui prouve la RLS.
@@ -261,7 +262,7 @@ async function main() {
   await cas("l'automatisme : le compte rendu du jour fait partir la facture du passage, une fois", async () => {
     // Une fiche d'entretien s'ouvre sur son modèle : l'entreprise neuve le porte
     // d'office depuis le 29 septembre 2026 (`creerEntreprise`).
-    const client = await creerClient(a.ctx, { nom: "Durand", civilite: "mr", telephone: "06 00 00 00 01" });
+    const client = await creerClient(a.ctx, { nom: "Durand", civilite: "mr", telephone: "06 00 00 00 01", adresse: "3 rue des Saules, 44000 Nantes" });
     const r = await enregistrerContrat(a.ctx, {
       id: null,
       clientId: client.id,
@@ -287,6 +288,13 @@ async function main() {
     const fige = await figerPassage(a.ctx, fiche.id);
     assert.ok(fige.ok, fige.ok ? "" : fige.phrase);
 
+    // Une mention obligatoire absente arrête la pièce, comme à l'écran : le
+    // compte rendu part, la facture attend dans Terminés.
+    const incomplete = await factureDuPassageAvecSonCompteRendu(a.ctx, fiche.id, "sms");
+    assert.equal(incomplete?.ok, false, "la facture est partie sans ses mentions obligatoires");
+    assert.equal((await getFacturePourChantier(a.ctx, passage.id))?.facture.statut, "brouillon");
+
+    await mettreEnRegle(a.ctx);
     const auto1 = await factureDuPassageAvecSonCompteRendu(a.ctx, fiche.id, "sms");
     assert.ok(auto1?.ok, auto1 && !auto1.ok ? auto1.phrase : "rien n'est parti");
     const auto2 = await factureDuPassageAvecSonCompteRendu(a.ctx, fiche.id, "sms");
@@ -297,6 +305,39 @@ async function main() {
     // Sans le droit de facturer, rien ne part, et la phrase le dit.
     const refus = await factureDuPassageAvecSonCompteRendu(a.ctx, fiche.id, "sms", new Date(), false);
     assert.equal(refus?.ok, false);
+  });
+
+  await cas("la facture du passage juge le SIRET du client à la date du passage, pas à l'horloge", async () => {
+    // Au 1er septembre 2027, une entreprise sans SIRET arrête sa facture
+    // (`siretDuClientManque`) : le passage la juge au jour qu'il porte, comme
+    // il l'émet (trouvaille 1 de la quatrième revue).
+    const client = await creerClient(a.ctx, { nom: "Paysages Ribault", civilite: "entreprise", telephone: "06 00 00 00 07", adresse: "9 rue des Ormes, 44000 Nantes" });
+    const r = await enregistrerContrat(a.ctx, { id: null, clientId: client.id, saisi: { ...SAISI, avecCompteRendu: true } });
+    assert.ok(r.ok);
+    if (!r.ok) return;
+    const e = await envoyerContrat(a.ctx, r.contrat.id);
+    assert.ok(e.ok);
+    if (!e.ok) return;
+    await repondreAuContrat(e.jeton, { decision: "accepte", signature: SIGNATURE_ESSAI }, new Date("2027-02-10T10:00:00Z"));
+    await poserLesPassagesArrives(a.ctx, "2027-03-20");
+    const [passage] = await passagesDuContrat(a.ctx, r.contrat.id);
+    await planifierChantier(a.ctx, passage.id, "2027-04-09");
+    const fiche = await ouvrirPassage(a.ctx, "2027-04-09");
+    assert.ok(fiche.ok, "la fiche d'entretien s'ouvre");
+    if (!fiche.ok) return;
+    const nomme = await nommerClient(a.ctx, fiche.id, client.id);
+    assert.ok(nomme.ok);
+    if (!nomme.ok) return;
+    await cocherLigne(a.ctx, fiche.id, nomme.lignes[0].id, true);
+    const fige = await figerPassage(a.ctx, fiche.id);
+    assert.ok(fige.ok, fige.ok ? "" : fige.phrase);
+
+    const leJour = await factureDuPassageAvecSonCompteRendu(a.ctx, fiche.id, "sms", new Date("2027-09-01T08:00:00Z"));
+    assert.equal(leJour?.ok, false, "le 1er septembre 2027, la facture d'une entreprise sans SIRET est partie");
+    assert.equal((await getFacturePourChantier(a.ctx, passage.id))?.facture.statut, "brouillon");
+    const laVeille = await factureDuPassageAvecSonCompteRendu(a.ctx, fiche.id, "sms", new Date("2027-08-31T08:00:00Z"));
+    assert.ok(laVeille?.ok, laVeille && !laVeille.ok ? laVeille.phrase : "la veille, rien n'est parti");
+    assert.equal((await getFacturePourChantier(a.ctx, passage.id))?.facture.statut, "emise");
   });
 
   await cas("un compte rendu sans contrat sous automatisme ne facture rien", async () => {

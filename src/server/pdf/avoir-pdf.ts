@@ -1,11 +1,14 @@
 import Decimal from "decimal.js";
 import { composerDocument, type DonneesDocument, type LogoDocument, type OptionsDocument } from "./document-commun";
 import { jourNumerique } from "../../lib/jour";
-import { mentionFranchise, sousFranchise } from "@/lib/franchise-tva";
+import { sousFranchise } from "@/lib/franchise-tva";
+import { mentionsDeTva } from "@/lib/mention-de-la-facture";
+import { MOTS_DES_OPERATIONS } from "@/lib/cadre-de-facturation";
 import type { Allure } from "@/lib/allure-documents";
 import type { PlacesDuPapier } from "@/lib/places-du-papier";
 import { enEuros } from "@/lib/euros";
 import type { LigneAvoirStockee } from "@/lib/avoir";
+import type { FacturePdfData } from "./facture-pdf";
 
 /**
  * L'avoir, sur le papier de ses factures.
@@ -28,7 +31,10 @@ import type { LigneAvoirStockee } from "@/lib/avoir";
  */
 export type AvoirPdfData = {
   /** L'en-tête, le client et le lieu, recopiés de la facture qu'il corrige. */
-  facture: DonneesDocument & { numeroCommercial: string; dateEmission: string; regimeTva?: "assujettie" | "franchise" | null };
+  facture: DonneesDocument & { numeroCommercial: string; dateEmission: string; regimeTva?: "assujettie" | "franchise" | null } & Pick<
+      FacturePdfData,
+      "autoliquidation" | "categorieOperations" | "tvaSurLesDebits"
+    >;
   numero: string;
   dateEmission: string;
   motif: string;
@@ -63,6 +69,10 @@ export async function genererPdfAvoir(
   // devis : l'avoir les recopiait, et aurait gardé l'ancienne phrase le
   // 1er janvier 2027 (`scripts/test-mention-franchise.ts`).
   const enFranchise = sousFranchise(f.regimeTva, f.tauxTva);
+  // Ce que la facture porte, figé à son émission (migration 0262) : l'avoir le
+  // redit (CGI, art. 289, I-5). Une facture d'avant n'en disait rien, son avoir
+  // non plus.
+  const operations = f.categorieOperations ? `, ${MOTS_DES_OPERATIONS[f.categorieOperations].toLowerCase()}` : "";
 
   const document: DonneesDocument = {
     ...f,
@@ -111,7 +121,7 @@ export async function genererPdfAvoir(
     sansColonnesDeTva: enFranchise,
     titreNotes: "RECTIFICATION",
     notesEnGras: [
-      `Rectifie la facture n° ${f.numeroCommercial} du ${jourNumerique(f.dateEmission)}, prestation de services.`,
+      `Rectifie la facture n° ${f.numeroCommercial} du ${jourNumerique(f.dateEmission)}${operations}.`,
       `Motif : ${data.motif}.`,
       enFranchise
         ? `Nouveau montant de la facture : ${enEuros(data.resteTtc)}.`
@@ -124,7 +134,16 @@ export async function genererPdfAvoir(
     ],
     tampon: null,
     informations: [],
-    mentionLegale: () => (enFranchise ? mentionFranchise(data.dateEmission) : ""),
+    // Les mentions de TVA de sa facture, la règle de la facture : sans les
+    // pénalités ni l'escompte, qui parlent d'un paiement que l'avoir ne demande pas.
+    mentionLegale: () =>
+      mentionsDeTva({
+        autoliquidation: Boolean(f.autoliquidation),
+        franchise: enFranchise,
+        dateEmission: data.dateEmission,
+        tvaSurLesDebits: f.tvaSurLesDebits === true,
+        categorie: f.categorieOperations ?? null,
+      }).join(" "),
     cadreSignature: false,
   });
   return pdf;

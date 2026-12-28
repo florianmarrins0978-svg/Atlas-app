@@ -119,7 +119,12 @@ async function main() {
   });
 
   await cas("ses coordonnées cochent « Arrosage automatique », comme sa fiche le dit", async () => {
-    await page.goto(`${BASE}/clients/${client.id}/coordonnees`, { waitUntil: "networkidle" });
+    // Par sa porte, la fiche puis son lien : « Enregistrer » ramène d'où il
+    // vient (`usePagePrecedente`), et une adresse tapée après la liste y
+    // ramènerait.
+    await fiche();
+    await page.locator(`a[href="/clients/${client.id}/coordonnees"]`).click();
+    await page.waitForURL(`${BASE}/clients/${client.id}/coordonnees`, { timeout: 15_000 });
     const caseArrosage = page.locator('[data-atlas="case-arrosage"]');
     await caseArrosage.waitFor({ timeout: 15_000 });
     assert.equal(await caseArrosage.getAttribute("aria-checked"), "true", "la case dément sa fiche");
@@ -177,7 +182,12 @@ async function main() {
   });
 
   await cas("décoché dans ses coordonnées, son hivernage ne se propose plus", async () => {
-    await page.goto(`${BASE}/clients/${client.id}/coordonnees`, { waitUntil: "networkidle" });
+    // Par sa porte, la fiche puis son lien : « Enregistrer » ramène d'où il
+    // vient (`usePagePrecedente`), et une adresse tapée après la liste y
+    // ramènerait.
+    await fiche();
+    await page.locator(`a[href="/clients/${client.id}/coordonnees"]`).click();
+    await page.waitForURL(`${BASE}/clients/${client.id}/coordonnees`, { timeout: 15_000 });
     const caseHivernage = page.locator('[data-atlas="case-hivernage"]');
     await caseHivernage.waitFor({ timeout: 15_000 });
     assert.equal(await caseHivernage.getAttribute("aria-checked"), "true");
@@ -207,7 +217,12 @@ async function main() {
       [client.id]
     );
     assert.equal(remis.rowCount, 1, "le montage n'a pas remis le client sans réponse : il n'y a rien à mesurer");
-    await page.goto(`${BASE}/clients/${client.id}/coordonnees`, { waitUntil: "networkidle" });
+    // Par sa porte, la fiche puis son lien : « Enregistrer » ramène d'où il
+    // vient (`usePagePrecedente`), et une adresse tapée après la liste y
+    // ramènerait.
+    await fiche();
+    await page.locator(`a[href="/clients/${client.id}/coordonnees"]`).click();
+    await page.waitForURL(`${BASE}/clients/${client.id}/coordonnees`, { timeout: 15_000 });
     const caseArrosage = page.locator('[data-atlas="case-arrosage"]');
     const caseHivernage = page.locator('[data-atlas="case-hivernage"]');
     await caseHivernage.waitFor({ timeout: 15_000 });

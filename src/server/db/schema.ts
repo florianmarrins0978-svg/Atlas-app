@@ -20,6 +20,7 @@ import type { PartFigee, TvaDeLAcompte } from "../../lib/exigibilite-tva";
 import type { EtatEcrit, PiecesDuDossier, ReglagesDuDossier } from "../../lib/rectifications";
 import { NATURES_ABSENCE } from "../../lib/nature-absence";
 import { CANAUX } from "../../lib/canal-client";
+import { CE_QUE_L_ON_FACTURE } from "../../lib/cadre-de-facturation";
 
 import {
   pgTable,
@@ -448,6 +449,13 @@ export const entreprises = pgTable("entreprises", {
   tvaExigibilite: text("tva_exigibilite", { enum: ["encaissements", "debits"] })
     .notNull()
     .default("encaissements"),
+  /**
+   * CE QUE L'ARTISAN FACTURE (migration 0262) : des prestations, des ventes de
+   * biens, ou les deux (`src/lib/cadre-de-facturation.ts`). NUL : pas encore
+   * dit, et sa première facture le lui demande (son choix B du 27 décembre
+   * 2026 : rien de coché d'office).
+   */
+  ceQueVousFacturez: text("ce_que_vous_facturez", { enum: CE_QUE_L_ON_FACTURE }),
   /**
    * Comment un règlement se partage entre les taux de sa pièce (migration
    * 0268, `src/lib/methode-des-taux.ts`) : à proportion, ou d'abord au taux le
@@ -1077,6 +1085,13 @@ export const clients = pgTable(
      * pour elle seule.
      */
     codeService: text("code_service"),
+    /**
+     * Une entreprise établie hors de France (migration 0263, sa réponse A du 27
+     * décembre 2026). Elle n'a pas de SIRET, et sa facture ne passe pas par la
+     * facture électronique (`recoitLaFactureElectronique`). NUL : jamais dit,
+     * donc en France, comme la case décochée.
+     */
+    aLEtranger: boolean("a_l_etranger"),
     // Canal convenu avec le client pour l'envoi du devis (docs/AGENT.md §2.1).
     // Sans lui, l'envoi est impossible : mieux vaut bloquer qu'envoyer dans le vide.
     // WhatsApp depuis la migration 0234 ; la liste vit dans `canal-client.ts`.
@@ -2870,6 +2885,15 @@ export const factures = pgTable(
      * ne s'imprime de plus sur elles.
      */
     entrepriseNumeroTva: text("entreprise_numero_tva"),
+    /**
+     * Ce que l'artisan facture et son option pour les débits, **au jour de
+     * l'émission** (migration 0262), figés comme le régime de TVA : la mention
+     * de la catégorie (CGI, ann. II, art. 242 nonies A, I-8° bis) et celle des
+     * débits (11° bis) disent ce qui était vrai le jour où la pièce est partie.
+     * NULS sur les factures d'avant : rien ne s'imprime de plus sur elles.
+     */
+    entrepriseCeQueVousFacturez: text("entreprise_ce_que_vous_facturez", { enum: CE_QUE_L_ON_FACTURE }),
+    entrepriseTvaSurLesDebits: boolean("entreprise_tva_sur_les_debits"),
     entrepriseEmail: text("entreprise_email"),
     entrepriseTelephone: text("entreprise_telephone"),
     entrepriseIban: text("entreprise_iban"),
@@ -2930,6 +2954,13 @@ export const factures = pgTable(
     /** Le SIRET d'une entreprise cliente, figé comme son nom (migration 0119). */
     clientSiret: text("client_siret"),
     /**
+     * L'entreprise cliente établie hors de France (migration 0263), reprise de
+     * sa fiche tant que la facture est un brouillon (`clientDuBrouillon`), figée
+     * à l'émission : c'est ce jour-là qu'elle part en PDF plutôt qu'en facture
+     * électronique. NUL : jamais dit, et toute facture d'avant.
+     */
+    clientALEtranger: boolean("client_a_l_etranger"),
+    /**
      * Pour Chorus Pro (migration 0137) : le code service, repris de la fiche et
      * modifiable pour cette facture, et le numéro d'engagement de SON bon de
      * commande. Figés comme le SIRET ; nuls hors client public.
@@ -2965,6 +2996,13 @@ export const factures = pgTable(
      * `trg_facture_immuable` la fige avec le reste.
      */
     servicesALaPersonne: boolean("services_a_la_personne").notNull().default(false),
+    /**
+     * Chez qui fait les deux, ce que CETTE facture porte (migration 0262, son
+     * choix A du 27 décembre 2026 : « Prestations » d'office). Elle se change
+     * tant que la facture est un brouillon ; `categorieDeLaFacture` la lit avec
+     * le réglage figé. NUL : rien touché.
+     */
+    categorieOperations: text("categorie_operations", { enum: CE_QUE_L_ON_FACTURE }),
     /** Le numéro de TVA du donneur d'ordre, imprimé sous son nom (242 nonies A, I-4°). */
     clientNumeroTva: text("client_numero_tva"),
     tauxAvantAutoliquidation: jsonb("taux_avant_autoliquidation").$type<{
@@ -4937,6 +4975,57 @@ export const facturesAtlas = pgTable(
     unique("factures_atlas_prestataire_uk").on(t.facturePrestataire),
     index("factures_atlas_entreprise_idx").on(t.entrepriseId, t.emiseLe),
   ]
+);
+
+/**
+ * Les paiements dont la facture Cause attend le SIRET ou l'adresse de
+ * l'artisan, ou l'identité de Cause (migration 0275, sa réponse du
+ * 28 décembre 2026). Une ligne part dans la transaction qui écrit sa facture
+ * (`emettreLesFacturesEnAttente`, `emettreLaFactureDAbonnement`).
+ */
+export const facturesAtlasEnAttente = pgTable(
+  "factures_atlas_en_attente",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    entrepriseId: uuid("entreprise_id")
+      .notNull()
+      .references(() => entreprises.id, { onDelete: "restrict" }),
+    facturePrestataire: text("facture_prestataire").notNull(),
+    payeeLe: date("payee_le").notNull(),
+    periodeDebut: date("periode_debut").notNull(),
+    periodeFin: date("periode_fin").notNull(),
+    formule: text("formule").notNull(),
+    formuleNom: text("formule_nom").notNull(),
+    htCentimes: integer("ht_centimes").notNull(),
+    tvaCentimes: integer("tva_centimes").notNull(),
+    ttcCentimes: integer("ttc_centimes").notNull(),
+    tauxPourcent: numeric("taux_pourcent", { precision: 5, scale: 2 }).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    unique("factures_atlas_en_attente_prestataire_uk").on(t.facturePrestataire),
+    index("factures_atlas_en_attente_entreprise_idx").on(t.entrepriseId, t.payeeLe),
+  ]
+);
+
+/**
+ * Les relances parties pour une facture Cause qui attend (migration 0276, sa
+ * réponse du 28 décembre 2026, `src/lib/relances-facture-cause.ts`) : une
+ * ligne par e-mail, que sa clé empêche de repartir. Ni UPDATE : une ligne se
+ * retire quand son e-mail n'est pas parti, et l'heure suivante la refait.
+ */
+export const relancesFacturesAtlas = pgTable(
+  "relances_factures_atlas",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    entrepriseId: uuid("entreprise_id")
+      .notNull()
+      .references(() => entreprises.id, { onDelete: "cascade" }),
+    cle: text("cle").notNull(),
+    envoyeeLe: date("envoyee_le").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [unique("relances_factures_atlas_cle_uk").on(t.entrepriseId, t.cle)]
 );
 
 export const evenementsPaiement = pgTable(

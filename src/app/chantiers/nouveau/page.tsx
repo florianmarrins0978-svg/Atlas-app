@@ -3,6 +3,7 @@ import { getClient } from "@/server/repositories/clients";
 import { photosDesAutresChantiers } from "@/server/repositories/photos";
 import { abonnementDeLEntreprise } from "@/server/repositories/abonnements";
 import { etatDeLAcces, phraseLectureSeule } from "@/lib/abonnements";
+import { ficheAOuvrir } from "@/lib/civilite";
 import { fermetureDeLEntreprise } from "@/server/repositories/fermeture-compte";
 import EcranLectureSeule from "@/components/atlas/EcranLectureSeule";
 import FormulaireNouveauChantier, { type ClientDeDepart } from "./FormulaireNouveauChantier";
@@ -61,14 +62,23 @@ export default async function NouveauChantierPage({
     // créer un chantier, il en crée un.
     if (client) {
       const anciennes = await photosDesAutresChantiers(ctx, client.id, null);
+      // La pastille qu'elle montre, comme sa fiche : son choix, le titre resté
+      // dans le nom, ou ce que le nom dit d'une société (sa réponse du
+      // 28 décembre 2026 : *« non pas besoin de planche je te fais
+      // confiance »*). Créer le chantier l'écrit sur sa fiche, le vide seul.
+      const fiche = ficheAOuvrir(client);
       depuisClient = {
         clientId: client.id,
-        nomClient: client.nom,
-        civilite: client.civilite ?? null,
+        nomClient: fiche.nom,
+        civilite: fiche.civilite,
         telephone: client.telephone ?? "",
         email: client.email ?? "",
         canal: client.canalCommunication ?? null,
         adresseClient: client.adresse ?? "",
+        siret: client.siret ?? "",
+        numeroTva: client.numeroTva ?? "",
+        codeService: client.codeService ?? "",
+        aLEtranger: client.aLEtranger,
         anciennesPhotos: anciennes.map((p) => ({
           id: p.id,
           storageKey: p.storageKey,

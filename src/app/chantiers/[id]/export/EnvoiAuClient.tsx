@@ -520,8 +520,8 @@ function Contenu({
       {preparation?.blocage === "mentions_manquantes" && (
         <ListeDesManques
           manques={preparation.manques}
-          lienEntreprise="/reglages/identite"
-          lienClient={`/chantiers/${chantierId}/coordonnees`}
+          chantierId={chantierId}
+          clientId={preparation.clientId}
         />
       )}
 
@@ -1135,8 +1135,8 @@ function Contenu({
           </p>
           <ListeDesManques
             manques={preparation.rappels}
-            lienEntreprise="/reglages/identite"
-            lienClient={`/chantiers/${chantierId}/coordonnees`}
+            chantierId={chantierId}
+            clientId={preparation.clientId}
           />
         </div>
       )}

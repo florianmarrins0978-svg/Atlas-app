@@ -4,9 +4,13 @@ import type { DbOrTx } from "../db/client";
 import { factures, liaisonsPlateformes, transmissionsFactures } from "../db/schema";
 import { chiffrer, dechiffrer } from "../agenda/secret-au-repos";
 import { adressesDe, estUnePlateforme, PLATEFORMES, plateformesOffertes, type ClePlateforme } from "../plateformes/catalogue";
+import { adresseDuClientDansLAnnuaire } from "../../lib/annuaire-facture";
+import { sirenDe } from "../../lib/facture-x";
+import { sirenDepuisSiret } from "../../lib/siren";
 import {
   deposerLaFactureX,
   etatDuFlux,
+  lignesDeLAnnuaire,
   verifierLaLiaison,
   type AdressesPlateforme,
   type EtatDuFlux,
@@ -113,6 +117,40 @@ export async function plateformePourDeposer(
     return { ok: false, famille: "coupee", raison: `La liaison à ${nom} est à refaire dans Réglages, Facture électronique.` };
   }
   return { ok: true, cle: l.plateforme, nom, adresses, ids: { identifiant: l.identifiant, secret } };
+}
+
+/**
+ * L'adresse où la facture arrive chez le client (BT-49), lue dans l'annuaire de
+ * sa plateforme d'après son SIRET : sa décision A du 26 décembre 2026, sans
+ * case à l'écran. Sans SIRET, ou sans ligne active dans l'annuaire, la
+ * facture n'aurait pas où arriver : c'est un refus qui dit quoi corriger,
+ * avant que la plateforme ne le dise moins clairement.
+ */
+export async function adresseDuClientPourLaPlateforme(
+  plateforme: { nom: string; adresses: AdressesPlateforme; ids: Identifiants },
+  client: { nom: string | null; siret: string | null },
+  recuperer: typeof fetch = fetch
+): Promise<{ ok: true; adresse: string } | Refus> {
+  const qui = client.nom?.trim() || "Ce client";
+  const siren = sirenDe(client.siret);
+  if (!siren) {
+    return {
+      ok: false,
+      famille: "refusee",
+      raison: `${qui} n'a pas de SIRET : sans lui, l'annuaire ne dit pas où la facture doit arriver. Ajoutez-le sur sa fiche.`,
+    };
+  }
+  const lues = await lignesDeLAnnuaire(plateforme.nom, plateforme.adresses, plateforme.ids, siren, recuperer);
+  if (!lues.ok) return lues;
+  const adresse = adresseDuClientDansLAnnuaire(lues.lignes, client.siret);
+  if (!adresse) {
+    return {
+      ok: false,
+      famille: "refusee",
+      raison: `${qui} n'est pas dans l'annuaire de la facture électronique (SIREN ${sirenDepuisSiret(client.siret)}). Vérifiez son SIRET sur sa fiche.`,
+    };
+  }
+  return { ok: true, adresse };
 }
 
 export async function deposerDansLaTransaction(

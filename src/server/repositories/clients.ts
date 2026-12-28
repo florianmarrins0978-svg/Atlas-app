@@ -335,6 +335,8 @@ export async function mettreAJourClient(
     numeroTva?: string | null;
     /** Un client public (migration 0137) ; déjà lu par `referenceChorusLue`. */
     codeService?: string | null;
+    /** Une entreprise établie hors de France (migration 0263) : `null` remet « jamais dit ». */
+    aLEtranger?: boolean | null;
     /** Son arrosage et son hivernage (migration 0171) : `null` remet « jamais demandé ». */
     arrosageAutomatique?: boolean | null;
     hivernageParNous?: boolean | null;
@@ -358,6 +360,7 @@ export async function mettreAJourClient(
       .set({
         ...seulement(data, [
           "nom", "civilite", "telephone", "adresse", "email", "canalCommunication", "siret", "numeroTva", "codeService",
+          "aLEtranger",
         ]),
         ...sesReponses,
         updatedAt: new Date(),

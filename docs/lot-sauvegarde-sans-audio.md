@@ -44,7 +44,7 @@ Jouée deux fois (`revue-des-oublis`), une par poussée. Chaque trouvaille a ét
 
 | Ce qu'elle a cherché | Ce qu'elle a trouvé | Ce que la session en a fait, et ce qu'elle a lu pour le dire |
 |---|---|---|
-| sa demande, phrase par phrase (`sed -n 808,817p src/server/repositories/export-entreprise.ts`) | l'exception des dictées sans mots n'était pas dans sa demande | soumise, puis retirée sur sa réponse « sans exception » : `export-entreprise.ts:808` n'ajoute plus aucune note |
+| sa demande, phrase par phrase (`sed -n 808,817p src/server/repositories/export-entreprise.ts`) | l'exception des dictées sans mots n'était pas dans sa demande | soumise, puis retirée sur sa réponse « sans exception » : `export-entreprise.ts:814` n'ajoute plus aucune note |
 | la mémoire du dépôt (`sed -n 877,882p ARCHITECTURE.md`, `sed -n 4257p PROJECT_STATE.md`) | les deux disaient encore l'ancien contenu | vrai, lu à `ARCHITECTURE.md:877` et `PROJECT_STATE.md:4257` : réécrits |
 | la mémoire du dépôt (`git diff --stat`) | ni `CHANGELOG.md` ni ce document | vrai, `git diff --stat` ne montrait aucun document : l'entrée du 26 décembre et ce document écrits |
 | ce document, à la seconde poussée (`sed -n 1,16p docs/lot-sauvegarde-sans-audio.md`) | sa seconde phrase absente, l'exception encore décrite, deux nombres faux | vrai, lu par `git show HEAD:docs/lot-sauvegarde-sans-audio.md` : réécrit, commandes rejouées |
