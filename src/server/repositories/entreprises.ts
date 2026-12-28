@@ -559,7 +559,7 @@ export async function allureDesDocuments(
   places: PlacesDuPapier | null;
   autresLogos: { id: string; logo: LogoDocument | null }[];
   imageDuFond: LogoDocument | null;
-  /** Le tableau en cases qu'il a validé (migration 0260), celui du devis pour la facture qui le suit (`formeImprimee`). */
+  /** Le tableau en cases qu'il a validé (migration 0277), celui du devis pour la facture qui le suit (`formeImprimee`). */
   forme: FormeEnCases | null;
 }> {
   return habillageDesReglages(await reglagesValides(tx, entrepriseId, document));

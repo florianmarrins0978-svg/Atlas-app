@@ -539,7 +539,7 @@ await composer({
     auj.querySelectorAll('[data-atlas="retirer-le-devis"]').forEach((b) => b.remove());
     auj.querySelector(".atlas-tiroir").remove();
     const code = etat("devis-code");
-    code.querySelector('[data-atlas="garde-sans-prix"]').textContent = "Devis gardé. Une ligne laissée de côté : sans nom ou sans prix hors taxes. Tapez les prix dans « Prix ».";
+    code.querySelector('[data-atlas="garde-sans-prix"]').textContent = "Devis gardé. 1 ligne laissée de côté : sans nom ou sans prix hors taxes. Tapez les prix dans « Prix ».";
     code.querySelectorAll('[data-atlas="retirer-le-devis"]').forEach((b) => { b.dataset.geste = "retirer-devis"; });
     const tiroirDevis = code.querySelector(".atlas-tiroir");
     tiroirDevis.dataset.tiroirDevis = "";

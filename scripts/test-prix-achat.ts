@@ -11,6 +11,7 @@ import {
   achatRetenuEnMots,
   ceQueLAchatLaisse,
   REFERENCE_AU_PLUS,
+  referenceDuPrix,
   margeEnPourcent,
   prixDAchatEnMots,
   phraseDeLaMargePropre,
@@ -22,6 +23,11 @@ import {
   societesAMontrer,
   prixDUneLigneDictee,
   type PrixAchatCandidat,
+  prixAvantApresRetrait,
+  prixBarre,
+  prixEncoreLa,
+  prixQuiRevient,
+  type MaillonDePrix,
 } from "../src/lib/prix-achat";
 import { montantLu } from "../src/lib/import-tarifs";
 
@@ -286,13 +292,15 @@ test("un prix tapé à la main se lit comme un prix lu sur un devis : zéro refu
   assert.equal(montantLu("sur devis"), null);
 });
 
-test("un prix d'achat laisse sur sa ligne le fournisseur en mots et la référence de l'article, nettoyée (migration 0260)", () => {
+test("un prix d'achat laisse sur sa ligne le fournisseur en mots et la référence de l'article, nettoyée (migration 0277)", () => {
   const c = { societeNom: "Matériaux Garnier", prixHt: "8.90", unite: "sac" };
   assert.deepEqual(ceQueLAchatLaisse({ ...c, reference: " TER50 " }), { achatRetenu: achatRetenuEnMots(c), reference: "TER50" });
   assert.equal(ceQueLAchatLaisse({ ...c, reference: null }).reference, null);
   assert.equal(ceQueLAchatLaisse({ ...c, reference: "   " }).reference, null, "une référence vide ne s'imprime pas");
   assert.equal(ceQueLAchatLaisse({ ...c, reference: "R".repeat(REFERENCE_AU_PLUS) }).reference, "R".repeat(REFERENCE_AU_PLUS));
-  assert.equal(ceQueLAchatLaisse({ ...c, reference: "R".repeat(REFERENCE_AU_PLUS + 1) }).reference, null, "plus longue que la case de la base, ce n'est pas une référence");
+  assert.equal(ceQueLAchatLaisse({ ...c, reference: "R".repeat(REFERENCE_AU_PLUS + 1) }).reference, "R".repeat(REFERENCE_AU_PLUS), "plus longue que la case de la base, elle ne tiendrait pas en base");
+  // La même règle que la référence d'un prix fournisseur, lu ou tapé : une seule borne.
+  assert.equal(ceQueLAchatLaisse({ ...c, reference: "  CL  25R " }).reference, referenceDuPrix("  CL  25R "));
 });
 
 test("une ligne dictée chiffrée par un prix d'achat porte sa référence ; par un tarif, aucune", () => {
@@ -304,6 +312,50 @@ test("une ligne dictée chiffrée par un prix d'achat porte sa référence ; par
   const vente = prixDUneLigneDictee("3 sacs de ciment", 3, { tarifs: [{ tarifId: "t", intitule: "Sac de ciment", prix: "12.00", unite: "sac" }], achats, marges });
   assert.equal(vente.origine, "vente");
   assert.equal(vente.reference, undefined);
+});
+
+test("un devis retiré rend le prix qu'il avait remplacé, en passant ceux des devis retirés", () => {
+  const m = (id: string, retire: boolean, remplaceId: string | null, devisRetire: boolean, prixHt = "1.00"): [string, MaillonDePrix] => [
+    id,
+    { id, prixHt, retire, remplaceId, devisRetire },
+  ];
+  const maillons = new Map([
+    m("tape", true, null, false), // tapé, puis remplacé par l'étiquette
+    m("moreau", true, null, false), // lu sur un devis en place, puis remplacé
+    m("ancien-retire", true, "moreau", true), // d'un devis retiré plus tôt
+    m("meme-devis", true, null, true), // première ligne du devis qu'on retire
+    m("en-place", false, null, false), // jamais remplacé : il n'a rien à rendre
+  ]);
+  assert.equal(prixQuiRevient("tape", maillons), "tape");
+  assert.equal(prixQuiRevient("ancien-retire", maillons), "moreau", "le prix d'un devis déjà retiré est revenu");
+  assert.equal(prixQuiRevient("meme-devis", maillons), null, "la première lecture du même devis est revenue");
+  assert.equal(prixQuiRevient("en-place", maillons), null, "un prix en place revient une seconde fois");
+  assert.equal(prixQuiRevient(null, maillons), null, "un remplacement sans trace a rendu un prix deviné");
+  assert.equal(prixQuiRevient("inconnu", maillons), null);
+  const boucle = new Map([m("a", true, "b", true), m("b", true, "a", true)]);
+  assert.equal(prixQuiRevient("a", boucle), null, "une boucle ne s'arrête pas");
+});
+
+test("le prix barré d'un prix plus récent perd le montant du devis retiré", () => {
+  const m = (id: string, prixHt: string, remplaceId: string | null, devisRetire: boolean): [string, MaillonDePrix] => [
+    id,
+    { id, prixHt, retire: true, remplaceId, devisRetire },
+  ];
+  const maillons = new Map([m("moreau", "5.00", null, false), m("etiquette", "5.50", "moreau", true), m("seul", "7.00", null, true)]);
+  assert.equal(prixAvantApresRetrait({ prixHt: "6.00", remplaceId: "etiquette" }, maillons), "5.00", "le montant du devis retiré reste barré");
+  assert.equal(prixAvantApresRetrait({ prixHt: "5.00", remplaceId: "etiquette" }, maillons), null, "un prix barré égal au prix se montre");
+  assert.equal(prixAvantApresRetrait({ prixHt: "6.00", remplaceId: "seul" }, maillons), null, "un prix barré sans prix d'avant reste");
+  assert.equal(prixBarre("12.00", "14.00"), "12.00");
+  assert.equal(prixBarre("14.00", "14.00"), null);
+});
+
+test("un prix lu sur un devis qu'on retire quitte l'écran avec lui", () => {
+  const retires = new Set(["prix-retire", "devis-retire"]);
+  const estRetire = (id: string) => retires.has(id);
+  assert.equal(prixEncoreLa({ id: "tape", devisRecuId: null }, estRetire, estRetire), true);
+  assert.equal(prixEncoreLa({ id: "prix-retire", devisRecuId: null }, estRetire, estRetire), false);
+  assert.equal(prixEncoreLa({ id: "lu", devisRecuId: "devis-retire" }, () => false, estRetire), false, "le prix d'un devis qu'on retire reste à l'écran");
+  assert.equal(prixEncoreLa({ id: "lu", devisRecuId: "devis-garde" }, () => false, estRetire), true);
 });
 
 console.log(`\n${passed} test(s) réussi(s), ${failed} échoué(s).`);

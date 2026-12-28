@@ -112,7 +112,7 @@ export type LigneProposee = {
    * ligne du devis, pour lui seul, jamais sur le papier.
    */
   achatRetenu?: string;
-  /** La référence de l'article, du même prix d'achat (migration 0260). */
+  /** La référence de l'article, du même prix d'achat (migration 0277). */
   reference?: string | null;
   /**
    * La ligne EST la main d'œuvre dictée (« sur une ligne Main d'œuvre ») :

@@ -36,7 +36,11 @@ const SCRIPT = `
     cible.querySelectorAll("[data-part-seul]").forEach((b) => { b.hidden = false; });
     clearTimeout(depart);
     depart = setTimeout(() => cible.querySelectorAll("[data-part-seul]").forEach((b) => { b.hidden = true; }), 6000);
-    window.scrollTo(0, 0);
+    // Un état s'ouvre sur ce qu'il montre de neuf (\`data-defiler\`, posé par
+    // les retouches), sinon en haut : une seule main décide du défilement.
+    const neuf = cible.querySelector("[data-defiler]");
+    if (neuf) neuf.scrollIntoView({ block: "center" });
+    else window.scrollTo(0, 0);
   };
   const onglet = (tab) => {
     const liste = tab.closest("[role=tablist]");

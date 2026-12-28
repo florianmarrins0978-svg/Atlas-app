@@ -10,9 +10,9 @@ import { membresDuLibelle } from "../../lib/lignes-vendables";
 import { reprendreLaLigne, reprendreLesLignes, type LigneReprise } from "../../lib/reprise-des-prix";
 import { listerTarifs } from "./tarifs";
 import { montantDeLaLigne } from "../../lib/montant-de-ligne";
-import { memeValeur } from "../../lib/hausse-du-devis";
+import { memeValeur } from "../../lib/euros";
 import { uniteAdmise } from "../../lib/unite-de-ligne";
-import { referenceAdmise } from "../../lib/prix-achat";
+import { referenceDuPrix } from "../../lib/prix-achat";
 import { lireLeNombreTape, nombreDeLigneLu, type CaseDeLigne } from "../../lib/montant-ecrivable";
 import { mainDoeuvreAdditionnee, morceauDeSaLigne, partsAppliquees, type LigneDeMainOeuvre, type TravailRepris } from "../../lib/feuille-main-oeuvre";
 import type { LienDeLaLigne } from "../../lib/reponses-sous-le-travail";
@@ -177,7 +177,7 @@ type OptionsDeLigneNeuve = {
     hommesMainDoeuvre?: number | null;
     /** Le prix d'achat qui la chiffre, en mots (migration 0188), pour lui seul : le serveur seul le pose. */
     achatRetenu?: string | null;
-    /** La référence de l'article du même prix d'achat (migration 0260) : le serveur seul la pose. */
+    /** La référence de l'article du même prix d'achat (migration 0277) : le serveur seul la pose. */
     reference?: string | null;
     /** Sa mise en forme (migration 0220), relue contre son texte avant d'être posée. */
     miseEnForme?: unknown;
@@ -273,7 +273,7 @@ type DonneesDeLigne = {
     miseEnForme?: unknown;
     /**
      * La référence qu'il tape dans la case « Réf. » (sa A du 28 décembre
-     * 2026), relue par `referenceAdmise` ; vide, `null` : aucune.
+     * 2026), relue par `referenceDuPrix` ; vide, `null` : aucune.
      */
     reference?: string | null;
 };
@@ -350,7 +350,7 @@ async function reecrireLigne(
     "libelle", "montant", "quantite", "prixUnitaire", "unite", "aChiffrer", "tauxTva",
   ]);
   if (data.unite !== undefined) patch.unite = uniteAdmise(data.unite);
-  if (data.reference !== undefined) patch.reference = referenceAdmise(data.reference);
+  if (data.reference !== undefined) patch.reference = referenceDuPrix(data.reference);
   // **La forme ne s'écrit qu'avec son texte, et relue ici** : l'action est
   // appelable avec l'objet qu'on veut, et ce qui part en base n'est jamais
   // que des morceaux de la liste fermée (`lireMiseEnForme`), jamais du HTML.

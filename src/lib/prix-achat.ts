@@ -4,8 +4,11 @@ import { filtrerClientsParNom, normaliserPourRecherche } from "./recherche-clien
 import { rangerParNom } from "./bandes-clients";
 import { tarifsCorrespondants, tarifsLesPlusPrecis } from "./tarifs-correspondants";
 import { tarifAvecSonHomme } from "./main-oeuvre-dictee";
-import { enEuros } from "./euros";
+import { enEuros, memeValeur } from "./euros";
 import { nombreDicte } from "./prestation-structuree";
+import { jourNumerique } from "./jour";
+import { tauxLisible } from "./reduction-devis";
+import { champDuModele } from "./json-du-modele";
 
 /**
  * CE QU'IL PAIE, ET LA MARGE QU'IL Y MET — sa planche du 18 et du 19 octobre
@@ -98,6 +101,29 @@ export function lireTelephone(brut: string): { ok: true; telephone: string | nul
   return { ok: true, telephone: t };
 }
 
+/**
+ * Le nom d'une fourniture tel qu'il s'enregistre : la règle de tout champ lu
+ * (`champDuModele`, les espaces resserrés), 160 signes au plus. `null` : pas
+ * de nom, et le prix se refuse. Tapé, lu sur un devis ou sur une étiquette, il
+ * passe par cette seule règle.
+ */
+export function nomDuPrix(brut: unknown): string | null {
+  return champDuModele(brut, 160);
+}
+
+/** La plus longue référence d'article : la case « Réf. » de l'écran, et la base (migrations 0277, 0278). */
+export const REFERENCE_AU_PLUS = 60;
+
+/**
+ * Sa référence (le code de l'article, ou le code-barres), par la même règle :
+ * 60 signes au plus, `null` si rien n'est écrit. Lue sur un devis, sur une
+ * étiquette, renvoyée par l'écran, ou tapée dans la case « Réf. » d'une ligne
+ * de devis ou de facture (sa A du 28 décembre 2026), elle ne se borne qu'ici.
+ */
+export function referenceDuPrix(brut: unknown): string | null {
+  return champDuModele(brut, REFERENCE_AU_PLUS);
+}
+
 /** Le plus long début ou fin de message gardé (0133). */
 export const MORCEAU_DE_MESSAGE_MAX = 2000;
 
@@ -130,34 +156,20 @@ export function achatRetenuEnMots(c: { societeNom: string; prixHt: string; unite
   return `${c.societeNom}, ${prixDAchatEnMots(c)}`;
 }
 
-/** Une référence d'article tient sur une case (migration 0260) ; plus longue, ce n'en est pas une. */
-export const REFERENCE_AU_PLUS = 80;
-
-/**
- * Une référence telle que la ligne la garde, qu'elle vienne d'un prix
- * fournisseur ou qu'il l'ait tapée (sa A du 28 décembre 2026) : sans ses
- * blancs ; vide ou trop longue, aucune. La case de l'écran ne laisse pas taper
- * plus long (`maxLength`).
- */
-export function referenceAdmise(brut: string | null | undefined): string | null {
-  const reference = brut?.trim() ?? "";
-  return reference && reference.length <= REFERENCE_AU_PLUS ? reference : null;
-}
-
 /**
  * CE QU'UN PRIX D'ACHAT LAISSE SUR LA LIGNE QU'IL CHIFFRE : le fournisseur en
  * mots, pour lui seul (migration 0188), et la référence de l'article, que le
- * devis en cases imprime (migration 0260). Les deux viennent du même choix ;
+ * devis en cases imprime (migration 0277). Les deux viennent du même choix ;
  * un prix retapé ôte la mention du fournisseur et garde la référence, qui nomme
  * l'article et non d'où vient son prix (`lignes-prix.ts`, depuis le
- * 28 décembre 2026). Une référence vide ou trop longue ne se recopie pas : la
- * case reste vide.
+ * 28 décembre 2026). Une référence vide ne se recopie pas : la case reste
+ * vide.
  */
 export function ceQueLAchatLaisse(c: { societeNom: string; prixHt: string; unite: string; reference: string | null }): {
   achatRetenu: string;
   reference: string | null;
 } {
-  return { achatRetenu: achatRetenuEnMots(c), reference: referenceAdmise(c.reference) };
+  return { achatRetenu: achatRetenuEnMots(c), reference: referenceDuPrix(c.reference) };
 }
 
 /** La marge qui vaut chez une société : la sienne, sinon la générale de sa rubrique. */
@@ -518,4 +530,83 @@ export function prixDUneLigneDictee(
     detail: `${achat.nom} : ${p.source}`,
     ...(p.venteHt === null ? {} : ceQueLAchatLaisse(achat)),
   };
+}
+
+/**
+ * Le prix barré d'une ligne qui en remplace une autre : l'ancien montant, sauf
+ * s'il n'a pas changé (`memeValeur` : « 18.9 » et « 18.90 » sont le même prix). Posé au remplacement (`remplacerPrixAchat`), recalculé
+ * quand l'ancien part avec son devis (`prixAvantApresRetrait`).
+ */
+export function prixBarre(avant: string, maintenant: string): string | null {
+  return memeValeur(avant, maintenant) ? null : avant;
+}
+
+/**
+ * « Tapé le 27/12/2026 » : un prix qu'il a écrit lui-même, ajouté à la main ou
+ * changé en touchant sa ligne (sa planche du 27 décembre 2026). Les deux
+ * gestes disent la même chose : ce prix-là vient de lui.
+ */
+export function sourceDuPrixTape(jour: string): string {
+  return `Tapé le ${jourNumerique(jour)}`;
+}
+
+/** « Augmenté de 5 % le 27/12/2026 » : la hausse de tous ses prix chez un fournisseur. */
+export function sourceDeLaHausse(taux: string, jour: string): string {
+  return `Augmenté de ${tauxLisible(taux)} % le ${jourNumerique(jour)}`;
+}
+
+/** Un prix d'achat vu dans la chaîne des remplacements : retiré ou non, ce qu'il a remplacé, et si son devis est retiré. */
+export type MaillonDePrix = { id: string; prixHt: string; retire: boolean; remplaceId: string | null; devisRetire: boolean };
+
+/**
+ * Le premier prix gardé en remontant ce qu'un prix a remplacé, sa remarque du
+ * 27 décembre 2026 (*« les devis supprimés n'enlèvent pas les lignes de prix
+ * ajoutées »*) : les prix dont le devis est retiré se passent, le même devis
+ * compris (deux lignes d'un document pour la même pièce : la seconde remplace
+ * la première). Sans trace du remplacement (fait avant la migration 0273), il
+ * n'y en a pas : deviner l'ancien par son nom ou sa date pourrait rendre le
+ * mauvais.
+ */
+function premierPrixGarde(remplaceId: string | null, maillons: ReadonlyMap<string, MaillonDePrix>): MaillonDePrix | null {
+  const vus = new Set<string>();
+  for (let cible = remplaceId; cible && !vus.has(cible); ) {
+    vus.add(cible);
+    const m = maillons.get(cible);
+    if (!m) return null;
+    if (!m.devisRetire) return m;
+    cible = m.remplaceId;
+  }
+  return null;
+}
+
+/** Le prix qui revient quand un devis part avec ses prix : le premier gardé qu'ils remplaçaient, s'il est retiré. */
+export function prixQuiRevient(remplaceId: string | null, maillons: ReadonlyMap<string, MaillonDePrix>): string | null {
+  const m = premierPrixGarde(remplaceId, maillons);
+  return m && m.retire ? m.id : null;
+}
+
+/**
+ * Le prix barré d'une ligne plus récente quand celle qu'elle remplaçait part
+ * avec son devis : le montant de ce devis ne s'y lit plus, celui d'avant lui
+ * le prend, ou rien.
+ */
+export function prixAvantApresRetrait(
+  p: { prixHt: string; remplaceId: string | null },
+  maillons: ReadonlyMap<string, MaillonDePrix>
+): string | null {
+  const m = premierPrixGarde(p.remplaceId, maillons);
+  return m ? prixBarre(m.prixHt, p.prixHt) : null;
+}
+
+/**
+ * Un prix encore à l'écran : ni retiré lui-même, ni lu sur un devis qu'on
+ * retire. Le devis emporte ses prix (`retirerDevisRecu`) : tant que « Annuler »
+ * est là, ils ne se voient plus, comme lui.
+ */
+export function prixEncoreLa(
+  p: { id: string; devisRecuId: string | null },
+  estRetire: (id: string) => boolean,
+  devisEstRetire: (id: string) => boolean
+): boolean {
+  return !estRetire(p.id) && !(p.devisRecuId !== null && devisEstRetire(p.devisRecuId));
 }

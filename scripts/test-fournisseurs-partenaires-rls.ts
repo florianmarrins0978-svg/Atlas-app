@@ -18,6 +18,7 @@ import {
   reglerContactSociete,
   reglerMarge,
   reglerMargeSociete,
+  retirerDevisRecu,
   retirerPrixAchat,
 } from "../src/server/repositories/fournisseurs-partenaires";
 import { exporterEntreprise } from "../src/server/repositories/export-entreprise";
@@ -201,15 +202,82 @@ async function main() {
     await assert.rejects(ajouterDevisRecu(A, aqua.id, { nom: "x", fichierCle: "k.pdf", fichierNom: null, nature: "pdf", genre: "avoir" as "devis" }));
   });
 
+  // Sa demande du 26 décembre 2026 : deux photos d'essai restaient sous sa
+  // fiche, sans geste pour les enlever.
+  const etiquette = await ajouterDevisRecu(A, aqua.id, {
+    nom: "Devis du 26/12/2026",
+    fichierCle: `entreprises/${A.entrepriseId}/devis-recus/e.jpg`,
+    fichierNom: null,
+    nature: "photo",
+    genre: "devis",
+  });
+  // Sa remarque du 27 décembre 2026 : « les devis supprimés n'enlèvent pas les
+  // lignes de prix ajoutées ». L'étiquette remplace un prix lu sur un devis
+  // plus ancien et un prix tapé, et pose un prix neuf qu'une seconde ligne du
+  // même document corrige. Un prix tapé après elle remplace le sien : il reste,
+  // et son prix barré n'est plus celui de l'étiquette.
+  const moreau = await ajouterDevisRecu(A, aqua.id, {
+    nom: "Plantations Moreau",
+    fichierCle: `entreprises/${A.entrepriseId}/devis-recus/m.pdf`,
+    fichierNom: "moreau.pdf",
+    nature: "pdf",
+    genre: "devis",
+  });
+  const photiniaMoreau = await ajouterPrixAchat(A, aqua.id, { nom: "Photinia C10L", unite: "pièce", prixHt: "12.00", source: "Lu sur le devis « Plantations Moreau »", devisRecuId: moreau.id });
+  const terreauTape = await ajouterPrixAchat(A, aqua.id, { nom: "Terreau 70 L", unite: "sac", prixHt: "9.40", source: "Tapé le 14/11/2026" });
+  const photiniaLu = await remplacerPrixAchat(A, photiniaMoreau.id, { nom: "Photinia C10L", unite: "pièce", prixHt: "14.00", source: "Lu sur le devis", devisRecuId: etiquette.id });
+  const terreauLu = await remplacerPrixAchat(A, terreauTape.id, { nom: "Terreau 70 L", unite: "sac", prixHt: "9.90", source: "Lu sur le devis", devisRecuId: etiquette.id });
+  const elaeagnus = await ajouterPrixAchat(A, aqua.id, { nom: "Elaeagnus C5L", unite: "pièce", prixHt: "8.90", source: "Lu sur le devis", devisRecuId: etiquette.id });
+  const elaeagnusCorrige = await remplacerPrixAchat(A, elaeagnus.id, { nom: "Elaeagnus C5L", unite: "pièce", prixHt: "9.10", source: "Lu sur le devis", devisRecuId: etiquette.id });
+  const lavandeMoreau = await ajouterPrixAchat(A, aqua.id, { nom: "Lavande C2L", unite: "pièce", prixHt: "5.00", source: "Lu sur le devis « Plantations Moreau »", devisRecuId: moreau.id });
+  const lavandeLue = await remplacerPrixAchat(A, lavandeMoreau.id, { nom: "Lavande C2L", unite: "pièce", prixHt: "5.50", source: "Lu sur le devis", devisRecuId: etiquette.id });
+  const lavandeTapee = await remplacerPrixAchat(A, lavandeLue!.id, { nom: "Lavande C2L", unite: "pièce", prixHt: "6.00", source: "Tapé le 20/12/2026" });
+  assert.equal(lavandeTapee!.prixAvant, "5.50");
+
+  await test("une autre entreprise ne peut pas retirer son devis", async () => {
+    assert.equal(await retirerDevisRecu(B, etiquette.id), false);
+    assert.ok(await getDevisRecu(A, etiquette.id), "le devis a été retiré depuis l'autre entreprise");
+  });
+
+  await test("un devis retiré quitte sa fiche, une seule fois, avec ses prix ; ceux qu'il avait remplacés reviennent", async () => {
+    assert.equal(await retirerDevisRecu(A, etiquette.id), true);
+    assert.equal(await getDevisRecu(A, etiquette.id), undefined);
+    const [s] = await listerSocietes(A, "fournisseur");
+    assert.ok(!s.devis.some((d) => d.id === etiquette.id), "le devis retiré est encore sur sa fiche");
+    assert.equal(await retirerDevisRecu(A, etiquette.id), false, "un devis déjà retiré se retire deux fois");
+    const restent = new Set((await prixDeLaSociete(A, aqua.id)).map((p) => p.id));
+    for (const [nom, p] of [["photinia lu", photiniaLu], ["terreau lu", terreauLu], ["elaeagnus corrigé", elaeagnusCorrige]] as const) {
+      assert.ok(!restent.has(p!.id), `le prix « ${nom} » du devis retiré reste en place`);
+    }
+    assert.ok(restent.has(photiniaMoreau.id), "le prix du devis Moreau, que l'étiquette avait remplacé, n'est pas revenu");
+    assert.ok(restent.has(terreauTape.id), "le prix tapé, que l'étiquette avait remplacé, n'est pas revenu");
+    assert.ok(!restent.has(elaeagnus.id), "la première lecture du même devis est revenue");
+    const prix = await prixDeLaSociete(A, aqua.id);
+    const lavandes = prix.filter((p) => p.nom === "Lavande C2L").map((p) => [p.id, p.prixHt, p.prixAvant]);
+    assert.deepEqual(lavandes, [[lavandeTapee!.id, "6.00", "5.00"]], "le prix tapé après le devis retiré a bougé, ou garde son montant barré");
+    await retirerPrixAchat(A, photiniaMoreau.id);
+    await retirerPrixAchat(A, terreauTape.id);
+    await retirerPrixAchat(A, lavandeTapee!.id);
+  });
+
+  await test("une facture ne se retire pas par ce geste : ses totaux ont pu entrer dans Ma TVA", async () => {
+    assert.equal(await retirerDevisRecu(A, facture.id), false);
+    assert.ok(await getDevisRecu(A, facture.id), "la facture a été retirée");
+  });
+
   await test("tout part dans la sauvegarde, le devis sous « Devis reçus », la facture sous « Factures reçues »", async () => {
     const e = await exporterEntreprise(A);
     assert.equal(e.tables.societes_achat?.length, 1);
-    assert.equal(e.tables.devis_recus?.length, 2);
-    assert.equal(e.tables.prix_achat?.length, 5, "un prix retiré reste dans la sauvegarde");
+    assert.equal(e.tables.devis_recus?.length, 4, "un devis retiré reste dans la sauvegarde, avec son fichier");
+    assert.equal(e.tables.prix_achat?.length, 14, "un prix retiré reste dans la sauvegarde");
     assert.equal(e.tables.demandes_envoyees?.length, 1);
     assert.equal(e.tables.marges_achat?.length, 1);
     assert.ok(e.fichiers.some((f) => f.storageKey.endsWith("/devis-recus/d.pdf") && f.chemin.startsWith("fichiers/Devis reçus/")));
     assert.ok(e.fichiers.some((f) => f.storageKey.endsWith("/devis-recus/f.xlsx") && f.chemin.startsWith("fichiers/Factures reçues/")));
+    assert.ok(
+      e.fichiers.some((f) => f.storageKey.endsWith("/devis-recus/e.jpg") && f.chemin.startsWith("fichiers/Devis reçus/")),
+      "la photo du devis retiré manque à la sauvegarde"
+    );
     const eB = await exporterEntreprise(B);
     assert.equal(eB.tables.societes_achat?.length, 0, "la société de A est dans l'export de B");
   });

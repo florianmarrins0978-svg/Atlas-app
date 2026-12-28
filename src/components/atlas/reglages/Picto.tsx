@@ -33,6 +33,7 @@ export type NomPicto =
   | "cadenas"
   | "crayon"
   | "photo"
+  | "images"
   | "envoyer"
   | "telecharger"
   | "importer"
@@ -122,6 +123,15 @@ const TRACES: Record<NomPicto, React.ReactNode> = {
       <rect x="3.5" y="6.5" width="17" height="13" rx="2" />
       <path d="M8.5 6.5L10 4h4l1.5 2.5" />
       <circle cx="12" cy="13" r="3.5" />
+    </>
+  ),
+  // La photothèque, dessinée sur sa planche « Les prix d'un fournisseur »
+  // (27 décembre 2026), au même trait : un cadre, une montagne, un soleil.
+  images: (
+    <>
+      <rect x="3.5" y="5.5" width="17" height="14" rx="2" />
+      <path d="M3.5 16l4.5-4.5 4 4 3-3 5.5 5.5" />
+      <circle cx="15.5" cy="9.5" r="1.5" />
     </>
   ),
   envoyer: (

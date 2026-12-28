@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { colors, surPlein } from "@/lib/design-tokens";
 import { enEuros } from "@/lib/euros";
-import { lignesAMettreAJour, lireTauxDeHausse, partsAMettreAJour, type ReponseGrille } from "@/lib/hausse-du-devis";
+import { HAUSSE_REFUSEE, lignesAMettreAJour, lireTauxDeHausse, partsAMettreAJour, type ReponseGrille } from "@/lib/hausse-du-devis";
 import { repriseDuDevisAction } from "./actions";
 
 /**
@@ -102,7 +102,7 @@ export default function RepriseDuDevis({
     if (attente.current) clearTimeout(attente.current);
     const lu = lireTauxDeHausse(texte);
     if (lu === null) {
-      setRefus("Entre 0,1 et 100 %.");
+      setRefus(HAUSSE_REFUSEE);
       return;
     }
     setRefus(null);

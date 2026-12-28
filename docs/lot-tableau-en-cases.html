@@ -58,7 +58,7 @@
 <body>
 <main>
 <h1 id="reprendre-son-devis-lot-2--le-tableau-en-cases">Reprendre son devis, lot 2 : le tableau en cases</h1>
-<p><em>27 décembre 2026, branche <code>claude/pensive-noether-enq6ik</code>, avec le lot 1. Niveau 3 (la migration 0260) : la batterie (<code>npm run verifier:avant-livraison</code>) et <code>main</code> attendent son go ; sa réponse du jour : « Pas de batterie ».</em></p>
+<p><em>27 décembre 2026, branche <code>claude/pensive-noether-enq6ik</code>, avec le lot 1. Niveau 3 (la migration 0277) : la batterie (<code>npm run verifier:avant-livraison</code>) et <code>main</code> attendent son go ; sa réponse du jour : « Pas de batterie ».</em></p>
 <h2 id="le-verdict">Le verdict</h2>
 <div class="tablewrap"><table><thead><tr>
 <th>Point</th>
@@ -103,7 +103,7 @@
 <tr>
 <td>la référence d'un article sur sa ligne</td>
 <td><strong>fait</strong> depuis le prix fournisseur ; <strong>pas fait</strong> à la main, dit plus bas</td>
-<td><code>lignes_devis.reference</code> (migration 0260), <code>ceQueLAchatLaisse</code>, <code>src/lib/prix-achat.ts</code> ; <code>test-tableau-en-cases-db.ts</code></td>
+<td><code>lignes_devis.reference</code> (migration 0277), <code>ceQueLAchatLaisse</code>, <code>src/lib/prix-achat.ts</code> ; <code>test-tableau-en-cases-db.ts</code></td>
 </tr>
 <tr>
 <td>le papier du devis en cases, signé compris, sans rien couper dans une case</td>
@@ -230,10 +230,10 @@
 <th>Ce qui y a été joué (la suite, ou « pas vérifié »)</th>
 </tr></thead><tbody>
 <tr>
-<td>la forme en cases (<code>tableau-en-cases.ts</code>, migration 0260)</td>
+<td>la forme en cases (<code>tableau-en-cases.ts</code>, migration 0277)</td>
 <td><code>git grep -n "export type Alignement" -- src</code> : 1 après correction</td>
 <td><code>git grep -ln "tableau-en-cases" -- src</code> : la lecture, le PDF, trois écrans, la miniature</td>
-<td><code>test-tableau-en-cases</code> 20 cas ; <code>test-tableau-en-cases-db</code> ; <code>test-migration-0260-base-habitee</code> 5 cas ; les suites de « Les contrôles »</td>
+<td><code>test-tableau-en-cases</code> 20 cas ; <code>test-tableau-en-cases-db</code> ; <code>test-migration-0277-base-habitee</code> 5 cas ; les suites de « Les contrôles »</td>
 </tr>
 <tr>
 <td>la page du devis en cases (<code>document-commun.ts</code>, <code>devis-pdf.ts</code>)</td>
@@ -361,7 +361,7 @@
 <tr>
 <td>la migration, <code>drizzle/0260_le_tableau_en_cases.sql</code></td>
 <td>pas éprouvée sur une base habitée</td>
-<td><code>scripts/test-migration-0260-base-habitee.ts</code>, 5 cas, rouge quand la contrainte passe à 81</td>
+<td><code>scripts/test-migration-0277-base-habitee.ts</code>, 5 cas, rouge quand la contrainte passe à 81</td>
 </tr>
 <tr>
 <td>les doublons, <code>git grep -n "reduce((s, c) =&gt; s + c.largeur" -- src</code></td>

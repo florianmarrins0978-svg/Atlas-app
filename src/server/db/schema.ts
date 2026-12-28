@@ -305,7 +305,7 @@ export const entreprises = pgTable("entreprises", {
    */
   docPlaces: jsonb("doc_places"),
   /**
-   * La forme de son devis validé (migration 0260) : `null`, la forme Cause ;
+   * La forme de son devis validé (migration 0277) : `null`, la forme Cause ;
    * sinon le tableau en cases, relu par `lireForme`
    * (`src/lib/tableau-en-cases.ts`), jamais lu tel quel.
    */
@@ -448,6 +448,15 @@ export const entreprises = pgTable("entreprises", {
   tvaExigibilite: text("tva_exigibilite", { enum: ["encaissements", "debits"] })
     .notNull()
     .default("encaissements"),
+  /**
+   * Comment un règlement se partage entre les taux de sa pièce (migration
+   * 0268, `src/lib/methode-des-taux.ts`) : à proportion, ou d'abord au taux le
+   * plus haut, sa décision du 27 décembre 2026. Une facture la fige à son
+   * émission (`factures.methodeDesTaux`).
+   */
+  methodeDesTaux: text("methode_des_taux", { enum: ["proportion", "taux_haut"] })
+    .notNull()
+    .default("proportion"),
   /**
    * FERMER SON COMPTE (migration 0174, question 33 de `docs/QUESTIONS.md`).
    * Demandée le jour où il appuie ; effective à la fin de ce qui est payé ;
@@ -1648,7 +1657,7 @@ export const lignesPrix = pgTable(
      */
     achatRetenu: text("achat_retenu"),
     /**
-     * La référence de l'article (migration 0260) : recopiée du prix fournisseur
+     * La référence de l'article (migration 0277) : recopiée du prix fournisseur
      * choisi, ou tapée dans sa case « Réf. ». Elle nomme l'article : un prix
      * retapé fait tomber `achatRetenu`, pas elle. Le devis en cases l'imprime
      * dans sa colonne « Réf. ».
@@ -1984,7 +1993,7 @@ export const lignesDevis = pgTable(
     montant: numeric("montant", { precision: 10, scale: 2 }).notNull(),
     /** « 800 × 17,50 € » ne dit pas 800 de quoi sans elle (migration 0070). */
     unite: text("unite"),
-    /** La référence de l'article, descendue de la ligne de prix (migration 0260). */
+    /** La référence de l'article, descendue de la ligne de prix (migration 0277). */
     reference: text("reference"),
     /**
      * Le document sait lui-même qu'il n'est pas complet (migration 0070).
@@ -2970,6 +2979,14 @@ export const factures = pgTable(
     totalHt: numeric("total_ht", { precision: 10, scale: 2 }).notNull(),
     totalTva: numeric("total_tva", { precision: 10, scale: 2 }).notNull(),
     totalTtc: numeric("total_ttc", { precision: 10, scale: 2 }).notNull(),
+    /**
+     * La méthode du réglage de l'entreprise le jour de l'émission (migration
+     * 0268) : ses règlements se partagent sous elle, même si le réglage change
+     * ensuite. Celle d'un brouillon n'a pas de sens : l'émission l'écrit.
+     */
+    methodeDesTaux: text("methode_des_taux", { enum: ["proportion", "taux_haut"] })
+      .notNull()
+      .default("proportion"),
 
     /**
      * Recopié du devis à la création de la facture (migration 0048).
@@ -3020,7 +3037,7 @@ export const factures = pgTable(
      */
     docPlaces: jsonb("doc_places"),
     /**
-     * Sa forme le jour de l'émission (migration 0277) : `null`, la forme Cause,
+     * Sa forme le jour de l'émission (migration 0278) : `null`, la forme Cause,
      * que toute facture émise avant ce lot portait ; sinon son tableau en
      * cases, relu par `lireForme(…, "facture")`.
      */
@@ -3484,7 +3501,7 @@ export const lignesFacture = pgTable(
      */
     lignesDuForfait: jsonb("lignes_du_forfait"),
     unite: text("unite"),
-    /** La référence de l'article (migration 0277), descendue du devis ou tapée dans sa case. */
+    /** La référence de l'article (migration 0278), descendue du devis ou tapée dans sa case. */
     reference: text("reference"),
     ordre: integer("ordre").notNull().default(0),
     /**
@@ -5118,6 +5135,8 @@ export const prixAchat = pgTable("prix_achat", {
   devisRecuId: uuid("devis_recu_id"),
   /** Migration 0139 : le prix qu'une facture a remplacé, montré barré. */
   prixAvant: numeric("prix_avant", { precision: 12, scale: 2 }),
+  /** Migration 0273 : la ligne que ce prix a remplacée, rendue si son devis se retire. */
+  remplaceId: uuid("remplace_id"),
   createdBy: uuid("created_by").references(() => users.id),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   deletedAt: timestamp("deleted_at", { withTimezone: true }),

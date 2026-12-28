@@ -1,6 +1,6 @@
 # Reprendre son devis, lot 3 : ce que le lot 2 laissait ouvert
 
-*27 décembre 2026, branche `claude/pensive-noether-enq6ik`, avec les lots 1 et 2. Niveau 3 (la migration 0260 du lot 2) : la batterie (`npm run verifier:avant-livraison`) et `main` attendent son « oui ».*
+*27 décembre 2026, branche `claude/pensive-noether-enq6ik`, avec les lots 1 et 2. Niveau 3 (la migration 0277 du lot 2) : la batterie (`npm run verifier:avant-livraison`) et `main` attendent son « oui ».*
 
 ## Le verdict
 

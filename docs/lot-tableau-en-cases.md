@@ -1,6 +1,6 @@
 # Reprendre son devis, lot 2 : le tableau en cases
 
-*27 décembre 2026, branche `claude/pensive-noether-enq6ik`, avec le lot 1. Niveau 3 (la migration 0260) : la batterie (`npm run verifier:avant-livraison`) et `main` attendent son go ; sa réponse du jour : « Pas de batterie ».*
+*27 décembre 2026, branche `claude/pensive-noether-enq6ik`, avec le lot 1. Niveau 3 (la migration 0277) : la batterie (`npm run verifier:avant-livraison`) et `main` attendent son go ; sa réponse du jour : « Pas de batterie ».*
 
 ## Le verdict
 
@@ -13,7 +13,7 @@
 | les colonnes se retirent, s'ajoutent, changent de donnée ; ce qu'un devis doit porter ne se retire pas | **fait** | `retirerLaColonne`, `ajouterUneColonne`, `montrerLaDonnee` ; cas navigateur « ce qu'un devis doit porter ne se retire pas » |
 | les lignes et les colonnes s'agrandissent ou rapetissent au doigt | **fait** | `tirerLeTrait`, `changerLaHauteur` ; cas navigateur « un trait tiré au doigt » |
 | la case TVA par taux, gardée et supprimable | **fait** | `basculerLaTva` ; cas navigateur « la case TVA se retire et se remet » |
-| la référence d'un article sur sa ligne | **fait** depuis le prix fournisseur ; **pas fait** à la main, dit plus bas | `lignes_devis.reference` (migration 0260), `ceQueLAchatLaisse`, `src/lib/prix-achat.ts` ; `test-tableau-en-cases-db.ts` |
+| la référence d'un article sur sa ligne | **fait** depuis le prix fournisseur ; **pas fait** à la main, dit plus bas | `lignes_devis.reference` (migration 0277), `ceQueLAchatLaisse`, `src/lib/prix-achat.ts` ; `test-tableau-en-cases-db.ts` |
 | le papier du devis en cases, signé compris, sans rien couper dans une case | **fait** | `pageEnCases`, `src/server/pdf/devis-pdf.ts` ; la page, `src/server/pdf/document-commun.ts` ; `test-tableau-en-cases-pdf.ts` (19 cas) |
 | ce qui est réglé attend « Valider », et tout se défait jusque-là (sa règle du 24 décembre) | **fait** | brouillon dans `allures_documents`, `formeQuittee` et `avecLaForme`, `src/lib/reglages-du-papier.ts` ; cas navigateur « Garder la forme Cause se défait, même après avoir rechargé » |
 | en franchise de TVA, ni colonne ni case de TVA | **fait** | `situationOrdinaire`, `tableauImprime` ; `test-allure-photo-db.ts` et cas navigateur « en franchise de TVA » |
@@ -82,7 +82,7 @@ Les 23 motifs navigateur : `acompte-coche, acomptes-notes, anneau-vers-devis, av
 
 | Modification | Le même défaut ailleurs | Qui emploie ce qui a été touché | Ce qui y a été joué (la suite, ou « pas vérifié ») |
 |---|---|---|---|
-| la forme en cases (`tableau-en-cases.ts`, migration 0260) | `git grep -n "export type Alignement" -- src` : 1 après correction | `git grep -ln "tableau-en-cases" -- src` : la lecture, le PDF, trois écrans, la miniature | `test-tableau-en-cases` 20 cas ; `test-tableau-en-cases-db` ; `test-migration-0260-base-habitee` 5 cas ; les suites de « Les contrôles » |
+| la forme en cases (`tableau-en-cases.ts`, migration 0277) | `git grep -n "export type Alignement" -- src` : 1 après correction | `git grep -ln "tableau-en-cases" -- src` : la lecture, le PDF, trois écrans, la miniature | `test-tableau-en-cases` 20 cas ; `test-tableau-en-cases-db` ; `test-migration-0277-base-habitee` 5 cas ; les suites de « Les contrôles » |
 | la page du devis en cases (`document-commun.ts`, `devis-pdf.ts`) | `grep -c "cadreEnCases(ctx" src/server/pdf/document-commun.ts` : 2 appels, tous deux avec leur première rangée | `git grep -ln "composerDevisPdf" -- scripts` : 30 suites | les 152 suites ; la forme Cause reste au point près (`test-colonnes-du-devis-pdf`, `test-fiche-chantier-pdf`, `test-mise-en-forme-pdf`, `test-tous-les-pdf`) |
 | la réponse « sans TVA » de la facture (`facture-pdf.ts`) | `git grep -n "autoliquidation \|\| enFranchise" -- src` : 0 après correction | `git grep -ln "composerFacturePdf" -- scripts` : 17 suites | les suites de la facture dans les 152 (`test-facture-pdf`, `test-facture-x`, `test-papier-franchise`) |
 | le brouillon de la forme (`reglages-du-papier.ts`, `actions.ts`) | `git grep -n "formeQuittee" -- src` : écrite par `avecLaForme` et `aImprimer` seuls | `git grep -ln "reglages-du-papier" -- src` : les écrans de l'allure, Placer, les actions, la photo | `test-reglages-du-papier`, `test-allure-de-la-facture-db`, `test-allure-photo-db` ; suite navigateur `votre-tableau` 17 sur 17 |
@@ -113,7 +113,7 @@ Première revue (skill `revue-des-oublis`, après le premier jet), 17 trouvaille
 | le tableau quitté, `AllureClient.tsx` (`tableauQuitte`) | perdu au rechargement | `formeQuittee` dans le brouillon ; cas navigateur après `page.reload` |
 | le mode d'emploi, `src/lib/fiches-mode-emploi/reglages.ts` | « Votre tableau » sans fiche | `reglages-allure-tableau` ; `npx tsx scripts/test-mode-emploi.ts` |
 | la mémoire, `git diff -- CHANGELOG.md TODO.md` | rien d'écrit pour le lot | `CHANGELOG.md`, `TODO.md`, `PROJECT_STATE.md`, `ARCHITECTURE.md` §786 |
-| la migration, `drizzle/0260_le_tableau_en_cases.sql` | pas éprouvée sur une base habitée | `scripts/test-migration-0260-base-habitee.ts`, 5 cas, rouge quand la contrainte passe à 81 |
+| la migration, `drizzle/0260_le_tableau_en_cases.sql` | pas éprouvée sur une base habitée | `scripts/test-migration-0277-base-habitee.ts`, 5 cas, rouge quand la contrainte passe à 81 |
 | les doublons, `git grep -n "reduce((s, c) => s + c.largeur" -- src` | largeurs, bords, franchise, trois peintres de PDF | `largeurDesColonnes`, `bordsDesColonnes`, `enFranchise` une fois, `peindreLaPremierePage` ; `npx tsx scripts/test-pas-de-doublon.ts` |
 | le retour de Placer, `src/app/reglages/documents/allure/placer/page.tsx` | sa flèche ramenait à « L'allure » | `?depuis=tableau`, `placer/page.tsx` ; cas navigateur « Placer le logo et les phrases » |
 | les écrans, `npm run voir` | pas regardés | regardés : `npm run voir -- /reglages/documents/allure/tableau`, `/placer?depuis=tableau`, `/reglages/documents/allure` |

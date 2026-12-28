@@ -1,0 +1,33 @@
+button[aria-label^="Ouvrir le chantier"]=>lundi-portes
+[data-atlas="porte-devis"]=>lundi-portes
+button[aria-label="Refermer"]=>lundi
+nav[aria-label="Navigation principale"] a[href="/termines"]=>geste
+nav[aria-label="Navigation principale"] a[href="/planning"]=>lundi
+[data-va="geste"]=>geste
+[data-atlas="creer-une-facture"]=>geste-creer
+a[aria-label="Retour aux chantiers terminés"]=>geste
+[data-atlas="creer-une-facture"]=>geste-creer
+[data-atlas="action-facture-directe"]=>geste-facture
+[data-atlas="faire-une-facture-d-acompte"]=>geste-feuille
+button[aria-label="Refermer"]=>geste-facture
+[data-atlas="faire-une-facture-d-acompte"]=>geste-feuille
+[data-atlas="tuile-moyen"][data-moyen="virement"]=>geste-faite
+[data-atlas="facture-d-acompte-du-reglement"]=>geste-faite
+[data-atlas="faire-une-facture-d-acompte"]=>geste-faite
+nav[aria-label="Navigation principale"] a[href="/planning"]=>auj
+nav[aria-label="Navigation principale"] a[href="/termines"]=>auj-termines
+[data-atlas="ligne-terminee"]=>auj-facture
+a[aria-label="Retour"]=>auj-termines
+[data-va="deux"]=>deux
+button[aria-label^="Ouvrir le chantier"]=>deux-portes
+button[aria-label="Refermer"]=>deux
+nav[aria-label="Navigation principale"] a[href="/termines"]=>deux-termines
+[data-atlas="creer-une-facture"]=>deux-facture
+a[aria-label="Retour"]=>deux-termines
+nav[aria-label="Navigation principale"] a[href="/planning"]=>deux
+[data-va="auj"]=>auj
+[data-va="apres"]=>apres
+[data-atlas="ligne-terminee"]=>apres-facture
+nav[aria-label="Navigation principale"] a[href="/planning"]=>apres-facture
+a[aria-label="Retour"]=>apres
+[data-va="lundi"]=>lundi

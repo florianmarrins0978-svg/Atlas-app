@@ -1,7 +1,7 @@
 import { LIBELLES_MOYEN, type MoyenDePaiement, type MoyenPropose, type ReglementDejaNote } from "./acomptes-facture";
 import { avecCivilite } from "./civilite";
 import { enMinuscule } from "./capitale";
-import { deOuD } from "./contrats-entretien";
+import { deOuD } from "./accord";
 import { enEuros } from "./euros";
 import { jourEtMois } from "./jour";
 import {

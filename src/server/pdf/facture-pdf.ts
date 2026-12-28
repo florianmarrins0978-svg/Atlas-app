@@ -133,7 +133,7 @@ export type OptionsFacturePdf = {
   /** Pour une Factur-X (`facture-x-pdf.ts`) : polices embarquées, sans verrou. */
   archivable?: boolean;
   /**
-   * LA FACTURE EN CASES (migration 0277) : la forme qu'elle imprime, figée à
+   * LA FACTURE EN CASES (migration 0278) : la forme qu'elle imprime, figée à
    * l'émission, ou `null` pour la forme Cause.
    */
   forme?: FormeEnCases | null;

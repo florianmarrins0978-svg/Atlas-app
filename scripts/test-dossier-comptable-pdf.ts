@@ -118,6 +118,7 @@ const composer = (lignes: LignePourLeDossier[], autour: Partial<DonneesDossier> 
     corrections: [],
     comptes: COMPTES,
     exigibilite: "encaissements",
+    phraseDesTaux: null,
     franchise: false,
     enAttente: 0,
     // Sans règlement noté : ce que les lignes des clients apportent.
@@ -184,12 +185,12 @@ const pageDe = (pages: PageLue[], titre: string) => pages.find((p) => p.texte.st
 const OCTOBRE: FenetreDuDossier = { du: "2026-10-01", au: "2026-10-31", debut: null, apres: null, jusqua: null };
 
 const FACTURES: FactureDuDossier[] = [
-  { numero: "F-2026-038", date: "2026-09-17", emiseLe: null, client: "M. Lefèvre", chantier: "Création de massif", parTaux: [{ taux: "10.00", ht: 234000, tva: 23400 }], ht: 234000, tva: 23400, ttc: 257400, avoirs: [], paiements: [{ id: "p38", date: "2026-10-08", saisiLe: null, montant: 257400, moyen: "virement", numero: null, figees: null }] },
-  { numero: "F-2026-041", date: "2026-10-05", emiseLe: null, client: "Mairie de Cholet", chantier: "Élagage des platanes", parTaux: [{ taux: "20.00", ht: 315000, tva: 63000 }], ht: 315000, tva: 63000, ttc: 378000, avoirs: [], paiements: [{ id: "p41", date: "2026-10-20", saisiLe: null, montant: 378000, moyen: "virement", numero: null, figees: null }] },
+  { numero: "F-2026-038", date: "2026-09-17", methode: "proportion", emiseLe: null, client: "M. Lefèvre", chantier: "Création de massif", parTaux: [{ taux: "10.00", ht: 234000, tva: 23400 }], ht: 234000, tva: 23400, ttc: 257400, avoirs: [], paiements: [{ id: "p38", date: "2026-10-08", saisiLe: null, montant: 257400, moyen: "virement", numero: null, figees: null, methodeFigee: null }] },
+  { numero: "F-2026-041", date: "2026-10-05", methode: "proportion", emiseLe: null, client: "Mairie de Cholet", chantier: "Élagage des platanes", parTaux: [{ taux: "20.00", ht: 315000, tva: 63000 }], ht: 315000, tva: 63000, ttc: 378000, avoirs: [], paiements: [{ id: "p41", date: "2026-10-20", saisiLe: null, montant: 378000, moyen: "virement", numero: null, figees: null, methodeFigee: null }] },
   {
     numero: "F-2026-042",
     date: "2026-10-12",
-    emiseLe: null,
+    methode: "proportion", emiseLe: null,
     client: "M. Roux",
     chantier: "Arrosage automatique",
     parTaux: [
@@ -200,7 +201,7 @@ const FACTURES: FactureDuDossier[] = [
     tva: 37000,
     ttc: 367000,
     avoirs: [{ numero: "AV-2026-001", date: "2026-10-28", saisiLe: null, parTaux: [{ taux: "20.00", ht: 10000, tva: 2000 }], ht: 10000, tva: 2000, ttc: 12000 }],
-    paiements: [{ id: "p42", date: "2026-10-25", saisiLe: null, montant: 100000, moyen: "virement", numero: null, figees: null }],
+    paiements: [{ id: "p42", date: "2026-10-25", saisiLe: null, montant: 100000, moyen: "virement", numero: null, figees: null, methodeFigee: null }],
   },
 ];
 
@@ -388,11 +389,19 @@ async function main() {
     const franchise = (await lirePages(await dossier([], { ventes, franchise: true }))).find((p) => p.texte.startsWith("Registre des ventes"));
     assert.match(franchise?.texte ?? "", /TVA non applicable, art\. 293 B du CGI\./);
     assert.doesNotMatch(franchise?.texte ?? "", /TVA 10 %/, "une franchise n'a pas de colonne de TVA");
+    assert.doesNotMatch(r.texte, /paie d'abord/, "sans phrase de la méthode, le registre en écrit une");
+  });
+
+  // Sa réponse « A » du 27 décembre 2026 (`appli/soignee/dossier-dit-la-methode.html`).
+  await test("la phrase de la méthode suit celle de la TVA, en tête du registre", async () => {
+    const phrase = "Un acompte ou un règlement paie d'abord la part au taux le plus haut, puis la suivante.";
+    const r = (await lirePages(await dossier([], { ventes, phraseDesTaux: phrase }))).find((p) => p.texte.startsWith("Registre des ventes"));
+    assert.match(r?.texte ?? "", /due au 44571 quand le client paie\. Un acompte ou un règlement paie d'abord la part au taux le plus haut, puis la suivante\./);
   });
 
   // Son choix A du 23 décembre 2026 (`appli/soignee/factures-d-acompte-au-dossier.html`).
   await test("la facture d'acompte se lit à son numéro dans le registre, hors du total, et la facture des travaux la nomme", async () => {
-    const acompte = { numero: "F-2026-040", date: "2026-10-01", creeeLe: new Date("2026-10-01T09:00:00Z"), client: "SARL Bâtir Ouest", devis: "D-2026-004", paiementId: "pa", payeLe: "2026-10-01", parTaux: [{ taux: "20.00", ht: 90000, tva: 18000 }], ht: 90000, tva: 18000, ttc: 108000 };
+    const acompte = { numero: "F-2026-040", date: "2026-10-01", creeeLe: new Date("2026-10-01T09:00:00Z"), client: "SARL Bâtir Ouest", devis: "D-2026-004", paiementId: "pa", payeLe: "2026-10-01", parTaux: [{ taux: "20.00", ht: 90000, tva: 18000 }], ht: 90000, tva: 18000, ttc: 108000, dAbordLePlusHaut: false };
     const [premiere, ...autres] = ventes.periode;
     const reprend = { ...premiere!, acomptes: [{ ht: 90000, tva: 18000, ttc: 108000, paiementId: "pa" }] };
     const lus = await lirePages(

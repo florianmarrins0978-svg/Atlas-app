@@ -438,7 +438,7 @@ export async function getOuCreerDevisBrouillon(ctx: Ctx, chantierId: string) {
             // de quoi ; sans l'état, le contrôle avant envoi devrait relire les
             // lignes de prix, qui ont pu bouger depuis.
             unite: l.unite,
-            // La référence de l'article, que le devis en cases imprime (migration 0260).
+            // La référence de l'article, que le devis en cases imprime (migration 0277).
             reference: l.reference,
             aChiffrer: l.aChiffrer,
             // **Le taux de sa catégorie descend au document** (migration 0073).
@@ -842,7 +842,7 @@ function donneesPdfDuDevis(
       prixUnitaire: l.prixUnitaire,
       montant: l.montant,
       unite: l.unite,
-      // La référence de l'article, que le devis et la facture en cases impriment (migrations 0260 et 0277).
+      // La référence de l'article, que le devis et la facture en cases impriment (migrations 0277 et 0278).
       reference: l.reference,
       aChiffrer: l.aChiffrer,
       // Le taux de sa catégorie voyage jusqu'au papier : sans lui, le PDF

@@ -22,7 +22,7 @@ import {
 import { poserReglementRecu } from "../src/server/repositories/paiements-facture";
 import { formeQuiSImprime, reglerUnDocument, reprendreLeDevis, sesAllures, validerLesAllures } from "../src/server/repositories/allures-documents";
 import { lireObjet } from "../src/server/storage";
-import { ceQueLAchatLaisse } from "../src/lib/prix-achat";
+import { ceQueLAchatLaisse, REFERENCE_AU_PLUS } from "../src/lib/prix-achat";
 import { avecLaForme, avecLaFormeDuDevis } from "../src/lib/reglages-du-papier";
 import { formeDeLAppli, formeDeLaFacture, formeLue, lireForme, situationOrdinaire, type FormeEnCases } from "../src/lib/tableau-en-cases";
 import { fermerLimiteur } from "../src/server/rate-limit";
@@ -147,8 +147,8 @@ async function main() {
     assert.equal(l?.reference, "PG-150", "un prix retapé a fait tomber la référence qu'il a tapée");
     l = await modifierLignePrix(ctx, ligne.id, { reference: "" });
     assert.equal(l?.reference, null, "une case vidée garde la référence");
-    l = await modifierLignePrix(ctx, ligne.id, { reference: "X".repeat(81) });
-    assert.equal(l?.reference, null, "une référence au-delà de 80 caractères s'est posée");
+    l = await modifierLignePrix(ctx, ligne.id, { reference: "X".repeat(REFERENCE_AU_PLUS + 1) });
+    assert.equal(l?.reference, "X".repeat(REFERENCE_AU_PLUS), "une référence plus longue que la case ne s'est pas bornée");
     // Celle d'un fournisseur vient avec son prix, et tombe avec lui.
     const societe = await creerSociete(ctx, "fournisseur", "Négoce du Valois");
     await ajouterPrixAchat(ctx, societe.id, { nom: "Goutteur", reference: "CL-25R", unite: "u", prixHt: "1.10", source: "Tapé" });
@@ -260,11 +260,11 @@ async function main() {
     await reglerLaForme(ctx, "facture", null);
     await validerLesAllures(ctx);
     assert.equal(await formeQuiSImprime(ctx, "facture"), null, "la forme Cause de la facture suit encore le devis");
-    // Sa ligne rangée avant la 0277, sans le mot : il n'a rien choisi, elle suit le devis.
+    // Sa ligne rangée avant la 0278, sans le mot : il n'a rien choisi, elle suit le devis.
     await withEntreprise(ctx.utilisateurId, ctx.entrepriseId, (tx) =>
       tx.update(alluresDocuments).set({ reglages: sql`${alluresDocuments.reglages} - 'formeDuDevis'` }).where(eq(alluresDocuments.document, "facture"))
     );
-    assert.deepEqual(await formeQuiSImprime(ctx, "facture"), formeDeLaFacture(TABLEAU_DU_DEVIS()), "une facture rangée avant la 0277 ne suit pas le devis");
+    assert.deepEqual(await formeQuiSImprime(ctx, "facture"), formeDeLaFacture(TABLEAU_DU_DEVIS()), "une facture rangée avant la 0278 ne suit pas le devis");
     await reglerLaForme(ctx, "facture", null);
     await validerLesAllures(ctx);
     assert.deepEqual(await formeQuiSImprime(ctx, "devis"), TABLEAU_DU_DEVIS(), "le devis a perdu son tableau");
@@ -301,8 +301,8 @@ async function main() {
       "la base a pris une forme qui n'est pas un objet"
     );
     await assert.rejects(
-      withEntreprise(ctx.utilisateurId, ctx.entrepriseId, (tx) => tx.update(lignesFacture).set({ reference: "R".repeat(81) }).where(eq(lignesFacture.factureId, f.id))),
-      "la base a pris une référence de plus de 80 caractères"
+      withEntreprise(ctx.utilisateurId, ctx.entrepriseId, (tx) => tx.update(lignesFacture).set({ reference: "R".repeat(REFERENCE_AU_PLUS + 1) }).where(eq(lignesFacture.factureId, f.id))),
+      "la base a pris une référence plus longue que la case"
     );
     const devisSurLaFacture = lireForme(JSON.parse(JSON.stringify(TABLEAU_DU_DEVIS())), "facture");
     assert.ok(!devisSurLaFacture?.cases.colonnes.some((c) => c.donnee === "validite" || c.donnee === "debut"), "la validité du devis se relit sur une facture");

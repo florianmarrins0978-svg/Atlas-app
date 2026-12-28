@@ -71,7 +71,7 @@ import PastilleAjout from "@/components/atlas/PastilleAjout";
 import { useEcrituresALaSuite } from "@/components/atlas/useEcrituresALaSuite";
 import DicterDansLeDevis from "./DicterDansLeDevis";
 import RepriseDuDevis from "./RepriseDuDevis";
-import { memeValeur } from "@/lib/hausse-du-devis";
+import { memeValeur } from "@/lib/euros";
 import LigneAcompte from "./LigneAcompte";
 import ChampChiffre from "@/components/atlas/ChampChiffre";
 import CroixRetirer from "@/components/atlas/CroixRetirer";
@@ -194,7 +194,7 @@ type Ligne = {
   reponses?: string[];
   /** Le prix d'achat qui l'a chiffrée, en mots, pour lui seul (migration 0188). */
   achatRetenu?: string | null;
-  /** La référence de l'article (migration 0260) : celle du prix fournisseur, ou tapée dans sa case. */
+  /** La référence de l'article (migration 0277) : celle du prix fournisseur, ou tapée dans sa case. */
   reference?: string | null;
   /** Un forfait qui se délie (migration 0225) : « Délier » s'écrit sous sa description. */
   forfait?: boolean;
@@ -1029,7 +1029,7 @@ export default function DevisCompletClient(props: Props) {
         // La forme part avec la description qu'on quitte ; le dépôt la garde
         // sinon (`reecrireLigne`).
         ...(frais && "miseEnForme" in frais ? { miseEnForme: frais.miseEnForme } : {}),
-        // Relue par le dépôt (`referenceAdmise`) : vide, aucune.
+        // Relue par le dépôt (`referenceDuPrix`) : vide, aucune.
         ...(frais && "reference" in frais ? { reference: frais.reference ?? null } : {}),
       })
     );
@@ -2223,7 +2223,7 @@ export default function DevisCompletClient(props: Props) {
           dernier={retraits.dernier}
           nombre={retraits.nombre}
           onAnnuler={retraits.annuler}
-          className="mt-4 !mx-0"
+          className="mt-4"
         />
       </section>
 
@@ -2313,7 +2313,7 @@ export default function DevisCompletClient(props: Props) {
                   onChange={setReduction}
                   onFini={(duChamp) => void enregistrerRemise(duChamp)}
                   onRetirer={() =>
-                    retraits.retirer(CLE_REDUCTION, `le ${LIBELLE_REDUCTION.toLowerCase()}`)
+                    retraits.retirer(CLE_REDUCTION, `la ${LIBELLE_REDUCTION.toLowerCase()}`)
                   }
                 />
               </div>
@@ -2518,7 +2518,7 @@ export default function DevisCompletClient(props: Props) {
             if (Number(taux) <= avant) {
               return { refus: `Au-dessus de ${tauxLisible(String(avant))} %, ce que les acomptes d'avant règlent déjà.` };
             }
-            return { taux };
+            return { valeur: taux };
           }}
           apercu={(taux) => {
             const ttc = (totalHt + totalTva).toFixed(2);

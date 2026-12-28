@@ -38,6 +38,6 @@ ALTER TABLE "entreprises"
 -- Une référence d'article tient sur une case : au-delà, ce n'est plus une
 -- référence, et la case la couperait.
 ALTER TABLE "lignes_prix" DROP CONSTRAINT IF EXISTS "lignes_prix_reference_longueur";
-ALTER TABLE "lignes_prix" ADD CONSTRAINT "lignes_prix_reference_longueur" CHECK (char_length("reference") <= 80);
+ALTER TABLE "lignes_prix" ADD CONSTRAINT "lignes_prix_reference_longueur" CHECK (char_length("reference") <= 60);
 ALTER TABLE "lignes_devis" DROP CONSTRAINT IF EXISTS "lignes_devis_reference_longueur";
-ALTER TABLE "lignes_devis" ADD CONSTRAINT "lignes_devis_reference_longueur" CHECK (char_length("reference") <= 80);
+ALTER TABLE "lignes_devis" ADD CONSTRAINT "lignes_devis_reference_longueur" CHECK (char_length("reference") <= 60);

@@ -178,6 +178,7 @@ const SANS_DECLARATION: Record<string, Record<string, string>> = {
   },
   "src/app/reglages/fournisseurs/actions.ts": {
     lireUnDevisSansSocieteAction: "Elle lit le devis reçu et propose sa société, sans rien enregistrer.",
+    lireUneEtiquetteAction: "Elle lit l'étiquette et rend ce qu'elle porte, sans rien garder : c'est ajouterLEtiquetteAction qui écrit.",
   },
   "src/app/reglages/idee/actions.ts": {
     transcrireIdeeAction: "Elle transcrit la dictée et rend le texte : c'est envoyerIdeeAction qui écrit.",

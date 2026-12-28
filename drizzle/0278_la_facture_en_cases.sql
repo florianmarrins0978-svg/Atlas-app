@@ -30,6 +30,6 @@ ALTER TABLE "factures"
   ADD CONSTRAINT "factures_doc_forme_ck"
   CHECK (doc_forme IS NULL OR jsonb_typeof(doc_forme) = 'object');
 
--- La même borne que la ligne du devis (0260) : la référence y descend telle quelle.
+-- La même borne que la ligne du devis (0277) : la référence y descend telle quelle.
 ALTER TABLE "lignes_facture" DROP CONSTRAINT IF EXISTS "lignes_facture_reference_longueur";
-ALTER TABLE "lignes_facture" ADD CONSTRAINT "lignes_facture_reference_longueur" CHECK (char_length("reference") <= 80);
+ALTER TABLE "lignes_facture" ADD CONSTRAINT "lignes_facture_reference_longueur" CHECK (char_length("reference") <= 60);

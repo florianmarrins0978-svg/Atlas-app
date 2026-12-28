@@ -787,7 +787,7 @@ export function TiroirDuBas({
             nombre={retraits.nombre}
             onAnnuler={retraits.annuler}
             compteARebours={retraits.compteARebours}
-            className="mt-6"
+            className="mx-[26px] mt-6"
           />
         )}
 

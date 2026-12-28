@@ -167,7 +167,7 @@ export default function VocabulaireClient({ initiaux }: { initiaux: Terme[] }) {
         onAnnuler={retraits.annuler}
         compteARebours={retraits.compteARebours}
         situation={retraits.nombre > 1 ? "Supprimés à l'instant" : "Supprimé à l'instant"}
-        className="mt-3 mx-[22px]!"
+        className="mt-3 mx-[22px]"
       />
     </div>
   );

@@ -162,7 +162,7 @@ function libelleValiditeDevis(jours: number | null | undefined): string | null {
 export type OptionsDevisPdf = {
   sansChiffrage?: boolean;
   /**
-   * LE DEVIS EN CASES (migration 0260) : la forme qu'il a validée, ou `null`
+   * LE DEVIS EN CASES (migration 0277) : la forme qu'il a validée, ou `null`
    * pour la forme Cause. Comme l'allure, elle ne sert pas la feuille de
    * chantier, qui reste la feuille de travail qu'elle est.
    */

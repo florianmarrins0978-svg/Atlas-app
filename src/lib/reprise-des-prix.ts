@@ -81,7 +81,7 @@ export type LigneAReprendre = {
   partMainDoeuvre: string | null;
   joursMainDoeuvre: string | null;
   /**
-   * La référence de l'article (migration 0260) : elle nomme l'article, pas
+   * La référence de l'article (migration 0277) : elle nomme l'article, pas
    * le prix d'alors, et traverse comme la main d'œuvre. Absente : aucune.
    */
   reference?: string | null;

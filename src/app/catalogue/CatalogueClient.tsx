@@ -106,7 +106,7 @@ export default function CatalogueClient({
                 nombre={retraits.nombre}
                 onAnnuler={retraits.annuler}
                 compteARebours={retraits.compteARebours}
-                className="mt-3 mx-0!"
+                className="mt-3"
               />
             </div>
           )}

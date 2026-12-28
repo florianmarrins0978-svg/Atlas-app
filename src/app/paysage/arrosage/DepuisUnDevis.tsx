@@ -9,6 +9,7 @@ import { photoDe } from "@/lib/arrosage/photos";
 import { quantiteDeLigne } from "@/lib/arrosage/postes";
 import { messageDuComplement, montageDuDevis, reconnaitreLeDevis, type PieceDuDevis } from "@/lib/arrosage/devis-du-plan";
 import { refusDuDocumentVehicule } from "@/lib/vehicules";
+import { ecarteesEnMots } from "@/lib/devis-fournisseur-lu";
 import { CATALOGUE } from "@/lib/arrosage/catalogue.js";
 import { Dessin } from "./NourriceEclatee";
 import { ChoisirUnePiece, FeuilleFournisseur } from "./FeuillePiece";
@@ -52,6 +53,9 @@ export default function DepuisUnDevis() {
   const [enCours, demarrer] = useTransition();
   const [refus, setRefus] = useState<string | null>(null);
   const [lu, setLu] = useState<Lu | null>(null);
+  // Les lignes que la lecture n'a pas prises se disent : sans quoi une pièce du
+  // devis manquerait au plan sans un mot (règle 3 de l'arrosage).
+  const [ecartees, setEcartees] = useState<string | null>(null);
   const [reglees, setReglees] = useState<Record<number, string>>({});
   const [completee, setCompletee] = useState(false);
   const [extras, setExtras] = useState<{ ref: string; nom: string; q: number }[]>([]);
@@ -71,6 +75,7 @@ export default function DepuisUnDevis() {
     setRefus(null);
     setFichier(f.type.startsWith("image/") ? "Photo du devis" : f.name);
     setLu(null);
+    setEcartees(null);
     setReglees({});
     setCompletee(false);
     setExtras([]);
@@ -85,6 +90,8 @@ export default function DepuisUnDevis() {
       }
       const r2 = reconnaitreLeDevis(res.lignes);
       setLu(r2);
+      // Compté sur les lignes lues : une pièce ajoutée ensuite n'en fait pas une.
+      setEcartees(ecarteesEnMots(res.ecartees, res.lignes.length));
     });
   };
 
@@ -174,6 +181,11 @@ export default function DepuisUnDevis() {
             </h2>
             <p className="mt-[10px] text-[14.5px]">
               {nombreAccorde(lu.connues.length + lu.inconnues.length, "ligne lue", "lignes lues")}, {nombreAccorde(lu.connues.length, "reconnue", "reconnues")}.
+              {ecartees !== null && (
+                <span className="block" style={{ color: colors.alert }} data-atlas="lignes-ecartees-plan">
+                  {ecartees}
+                </span>
+              )}
             </p>
             {lu.inconnues.length > 0 && (
               <>

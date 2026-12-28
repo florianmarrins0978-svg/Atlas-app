@@ -114,7 +114,7 @@ async function main() {
 
   // « Annuler » doit viser la ligne réellement retirée. Un libellé unique
   // pointant toujours la même rendrait la première quand on retire la deuxième.
-  const annuler = page.getByRole("button", { name: /^Annuler le retrait de / });
+  const annuler = page.getByRole("button", { name: /^Annuler le retrait / });
   assert.equal(await annuler.count(), 1, "Le tiroir ne nomme pas la ligne retirée : « Annuler » ne dit pas quoi.");
   await annuler.click();
   await page.waitForTimeout(700);

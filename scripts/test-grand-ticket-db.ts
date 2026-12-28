@@ -230,12 +230,13 @@ async function main() {
     fd.set("fichier", new File([new Uint8Array(await pdf.save())], "facture.pdf", { type: "application/pdf" }));
     const r = await deposerDevisRecuAction(fd);
     assert.ok(r.ok, r.ok ? "" : r.raison);
-    assert.ok(r.lu, "la facture n'a pas été lue");
-    assert.deepEqual([r.lu.lignes.length, r.lu.totalHt, r.lu.totalTtc], [300, "3000.00", "3600.00"]);
-    const pris = await accepterLignesDuDevisAction(r.devisId, r.lu.lignes);
+    assert.ok(r.lecture.ok, r.lecture.ok ? "" : `la facture n'a pas été lue : ${r.lecture.raison}`);
+    const lu = r.lecture.devis;
+    assert.deepEqual([lu.lignes.length, lu.totalHt, lu.totalTtc], [300, "3000.00", "3600.00"]);
+    const pris = await accepterLignesDuDevisAction(r.devisId, lu.lignes);
     assert.deepEqual(pris, { ok: true, ajoutes: 300, refuses: 0 });
     const prix = await prixDeLaSociete(ctx, societe.id);
-    assert.deepEqual(new Set(prix.map((p) => p.reference)), new Set(r.lu.lignes.map((l) => l.reference)), "des prix acceptés manquent en base");
+    assert.deepEqual(new Set(prix.map((p) => p.reference)), new Set(lu.lignes.map((l) => l.reference)), "des prix acceptés manquent en base");
     // Un tarif démesuré se refuse en le disant, au lieu de perdre sa fin.
     const trop = Array.from({ length: LIGNES_DU_DEVIS_MAX + 1 }, (_, i) => ({ designation: `Article ${i}`, unite: "pièce", prixHt: "1.00" }));
     const refus = await accepterLignesDuDevisAction(r.devisId, trop);

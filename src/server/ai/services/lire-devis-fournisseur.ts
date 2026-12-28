@@ -1,6 +1,6 @@
 import { getFournisseurLLM } from "../providers/llm/fabrique";
 import type { ImagePourLecture } from "../providers/llm/interface";
-import { lireReponseDevisFournisseur, reunirLesPages, type DevisLu } from "@/lib/devis-fournisseur-lu";
+import { lireReponseDevisFournisseur, reunirLesPages, type DevisLu, type LectureDuDevis } from "@/lib/devis-fournisseur-lu";
 import type { RubriqueAchat } from "@/lib/prix-achat";
 
 /**
@@ -41,8 +41,6 @@ const CONSIGNE = "Lis ce devis et rends l'objet JSON demandé. S'il n'y a aucun 
  * dépassait, et sa lecture entière était perdue.
  */
 const PLACE_DU_DEVIS = 8192;
-
-export type LectureDuDevis = { ok: true; devis: DevisLu } | { ok: false; raison: string };
 
 /**
  * Chaque page se lit en même temps que les autres (`morceaux-a-lire.ts`). Une

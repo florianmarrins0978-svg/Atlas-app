@@ -7,7 +7,7 @@
  * « Un tableau en cases » de « L'allure de mes devis », un intitulé touché, un
  * trait tiré au doigt. Et chacun se vérifie en BASE, là où le PDF le lira :
  * le brouillon (`allures_documents`), puis la forme validée
- * (`entreprises.doc_forme`, migration 0260).
+ * (`entreprises.doc_forme`, migration 0277).
  */
 import assert from "node:assert/strict";
 import { Pool } from "pg";

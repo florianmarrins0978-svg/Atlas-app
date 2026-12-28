@@ -52,7 +52,7 @@ export type ReglagesDuPapier = {
   /** L'image propre du fond de page, ou `null` : il porte son logo. */
   fond: ImageRangee | null;
   /**
-   * La forme de la page (migration 0260) : `null`, la forme Cause ; sinon le
+   * La forme de la page (migration 0277) : `null`, la forme Cause ; sinon le
    * tableau en cases (`tableau-en-cases.ts`), relu pour CE document : la
    * facture a ses cases et ses totaux.
    */
@@ -120,7 +120,7 @@ export function lireReglages(brut: unknown, document: DocumentHabille): Reglages
     fond: lireImage(r.fond),
     forme: lireForme(r.forme, document),
     // **Absent, elle suit le devis** : une facture rangée avant la migration
-    // 0277 n'avait pas de tableau à choisir, il n'a rien choisi ; elle se lit
+    // 0278 n'avait pas de tableau à choisir, il n'a rien choisi ; elle se lit
     // comme une facture sans réglage à elle (`factureDuDevis`). Seul « Forme
     // Cause » ou son tableau à elle écrivent `false`.
     formeDuDevis: document === "facture" && r.formeDuDevis !== false,

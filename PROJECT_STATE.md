@@ -2,7 +2,7 @@
 
 ## REPRENDRE SON DEVIS, LOT 4 : LA CASE RÉF. ET LA FACTURE EN CASES (28 décembre 2026) : CODÉ, PAS SUR `main`
 
-Sur la branche `claude/pensive-noether-enq6ik`, avec les lots 1 à 3. La case Réf. sur la ligne, seulement en cases avec une colonne Réf. ; la facture en « Forme Cause », « Comme le devis » ou son tableau à elle (migration 0277). Détail : `docs/lot-la-facture-en-cases.md`. Niveau 3 : batterie sur son « oui », puis `main`.
+Sur la branche `claude/pensive-noether-enq6ik`, avec les lots 1 à 3. La case Réf. sur la ligne, seulement en cases avec une colonne Réf. ; la facture en « Forme Cause », « Comme le devis » ou son tableau à elle (migration 0278). Détail : `docs/lot-la-facture-en-cases.md`. Niveau 3 : batterie sur son « oui », puis `main`.
 
 ## REPRENDRE SON DEVIS, LOT 3 : CE QUE LE LOT 2 LAISSAIT OUVERT (27 décembre 2026) : CODÉ, PAS SUR `main`
 
@@ -10,7 +10,7 @@ Sur la branche `claude/pensive-noether-enq6ik`, avec les lots 1 et 2. Sa page lu
 
 ## REPRENDRE SON DEVIS, LOT 2 : LE TABLEAU EN CASES (27 décembre 2026) : CODÉ, PAS SUR `main`
 
-Sur la branche `claude/pensive-noether-enq6ik`, avec le lot 1. « Un tableau en cases » dans « L'allure de mes devis » ; « Votre tableau » règle intitulés, colonnes, largeurs, hauteur et case TVA sur sa vraie page ; le papier du devis est dessiné en cases ; la photo lit son tableau. Migration 0260. Détail : `docs/lot-tableau-en-cases.md`. Niveau 3 : batterie sur son « oui », puis `main`.
+Sur la branche `claude/pensive-noether-enq6ik`, avec le lot 1. « Un tableau en cases » dans « L'allure de mes devis » ; « Votre tableau » règle intitulés, colonnes, largeurs, hauteur et case TVA sur sa vraie page ; le papier du devis est dessiné en cases ; la photo lit son tableau. Migration 0277. Détail : `docs/lot-tableau-en-cases.md`. Niveau 3 : batterie sur son « oui », puis `main`.
 
 ## REPRENDRE SON DEVIS, LOT 1 : TOUTES SES PHRASES, CHACUNE À SA PLACE (27 décembre 2026) : CODÉ, PAS SUR `main`
 
