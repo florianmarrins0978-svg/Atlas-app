@@ -44,7 +44,7 @@ import {
   type LigneVendable,
   type PrestationAGrouper,
 } from "../../lib/lignes-vendables";
-import { auTauxSiJuste, quantiteCommerciale, prevenirQuantiteNonMultipliee } from "../../lib/quantite-commerciale";
+import { auTauxSiJuste, mesureDuTravail, quantiteCommerciale, prevenirQuantiteNonMultipliee } from "../../lib/quantite-commerciale";
 import {
   CELLULE_GRUMES,
   celluleAbattage,
@@ -1317,9 +1317,9 @@ export async function prixDeLaLigne(
   // la seule ligne qu'il nomme, et les autres suivent leur propre chemin.
   const grille = await prixDeSaGrille(ctx, chantierId, textesChantier, ligne);
   if (grille.prix !== null) return grille;
-  // Sa quantité et son unité partent avec : « 800 ml » × un tarif au ml, mais
-  // jamais des tonnes × un forfait.
-  const saMesure = quantiteCommerciale(ligne.prestations);
+  // La quantité et l'unité de son travail partent avec : « 800 ml » × un tarif
+  // au ml, mais jamais des tonnes × un forfait (`mesureDuTravail`).
+  const saMesure = mesureDuTravail(ligne.prestations);
   const nomme = prixDUneLigneDictee(
     membresDuLibelle(ligne.libelle)[0] ?? ligne.libelle,
     // `quantiteCommerciale` rend un nombre positif écrit en chiffres, ou « 1 ».
@@ -1711,7 +1711,17 @@ async function completerParSesAchats(ctx: Ctx, chantierId: string, vente: Propos
     // seul le matériel, qui n'en a pas, se compte dans son libellé (plus bas).
     const q = Number(l.quantite);
     // Son unité part avec sa quantité : 10 tonnes ne multiplient pas un forfait.
-    const p = prixDUneLigneDictee(membresDuLibelle(l.libelle)[0] ?? l.libelle, q, { ...sources, tarifs: deVente }, l.unite, hommesDictes);
+    // Une ligne réunie se multiplie par la mesure de son travail
+    // (`mesureDuTravail`), comme dans la proposition de vente.
+    const siennes = prestations.filter((p) => l.prestationIds.includes(p.id));
+    const mesure = siennes.length > 0 ? mesureDuTravail(siennes) : { quantite: String(q), unite: l.unite };
+    const p = prixDUneLigneDictee(
+      membresDuLibelle(l.libelle)[0] ?? l.libelle,
+      Number(mesure.quantite),
+      { ...sources, tarifs: deVente },
+      mesure.unite,
+      hommesDictes
+    );
     if (p.montant === null) return l;
     calcul.push({ libelle: p.origine === "vente" ? "Tarif appliqué" : "Prix d'achat", detail: p.detail });
     return { ...l, montant: p.montant, quantite: p.quantite, unite: p.unite, prixUnitaire: p.prixUnitaire, achatRetenu: p.achatRetenu };

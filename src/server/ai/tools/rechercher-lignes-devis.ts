@@ -17,6 +17,7 @@ import { pieceDuDevis } from "@/lib/pieces-de-l-assistant";
  */
 export const rechercherLignesDevis: Outil = {
   nom: "RechercherLignesDevis",
+  libelle: "Devis des autres clients",
   description:
     "Cherche une ligne dans les devis de TOUS les clients de l'entreprise, pour pouvoir la reprendre sur " +
     "le devis en cours. Filtre par un mot du libellé et/ou par le nom du client. Rend l'identifiant de chaque " +

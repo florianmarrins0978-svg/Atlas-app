@@ -5,6 +5,7 @@ import { listerPrestations } from "../../repositories/prestations";
 
 export const lirePrestations: Outil = {
   nom: "LirePrestations",
+  libelle: "Prestations",
   description: "Lit la liste des prestations d'un chantier. Sans chantierId, celui qui est ouvert ; sinon, " +
     "celui que RechercherChantier a rendu.",
   schema: z.object({ ...CHAMP_CHANTIER_VISE }),

@@ -114,6 +114,14 @@ const PARTIES: readonly Partie[] = ["prix", "devis", "factures", "demandes"];
  * (`PlanningClient.tsx`, `montrerLesPortes`) : l'adresse se retouche sans
  * changer d'écran, et le journal la retient pour la flèche.
  */
+/** Une hausse telle que son geste l'a confiée au tiroir (`useRetraits`, `charge`), ou `null` si elle ne se relit pas. */
+function hausseGardee(charge: unknown): { taux: string; ids: string[] } | null {
+  if (typeof charge !== "object" || charge === null) return null;
+  const { taux, ids } = charge as { taux?: unknown; ids?: unknown };
+  if (typeof taux !== "string" || !Array.isArray(ids) || !ids.every((id) => typeof id === "string")) return null;
+  return { taux, ids };
+}
+
 function ficheDeLAdresse(question: string): { id: string | null; partie: Partie } {
   const q = new URLSearchParams(question);
   const partie = q.get("partie");
@@ -806,6 +814,7 @@ function Fiche({
   // La mécanique est celle de tous les écrans qui retirent (`useRetraits`) :
   // rien n'est écrit tant que le tiroir est ouvert.
   const retraits = useRetraits({
+    nom: "prix",
     valider: async (id) => {
       const r = await retirerPrixAction(id);
       return r.ok ? { succes: true } : { succes: false, erreur: r.raison };
@@ -816,6 +825,7 @@ function Fiche({
   // deux photos d'essai restaient sous sa fiche, sans moyen de les enlever).
   // Une facture n'en a pas : ses totaux ont pu entrer dans Ma TVA.
   const retraitsDevis = useRetraits({
+    nom: "devis-recus",
     valider: async (id) => {
       const r = await retirerDevisRecuAction(id);
       return r.ok ? { succes: true } : { succes: false, erreur: r.raison };
@@ -829,10 +839,13 @@ function Fiche({
   // les prix se montrent déjà augmentés (`apresLaHausse`), par la règle que le
   // serveur écrira.
   const [haussesPosees, setHaussesPosees] = useState<Record<string, { taux: string; ids: readonly string[] }>>({});
+  // Le taux et les prix partent avec le geste (`charge`) : la page suivante
+  // peut avoir à écrire la hausse, sans l'état de celle qui l'a posée.
   const augmentations = useRetraits({
-    valider: async (cle) => {
-      const h = haussesPosees[cle];
-      if (!h) return { succes: false, erreur: "Cette hausse n’est plus à l’écran. Rechargez la fiche." };
+    nom: "hausses",
+    valider: async (_, hausse) => {
+      const h = hausseGardee(hausse);
+      if (!h) return { succes: false, erreur: "Cette hausse ne s’est pas gardée. Refaites-la." };
       const r = await augmenterLesPrixAction(societe.id, h.ids, h.taux);
       return r.ok ? { succes: true } : { succes: false, erreur: r.raison };
     },
@@ -1699,7 +1712,7 @@ function Fiche({
           await viderLesTiroirs();
           const cle = `hausse ${Date.now()}`;
           setHaussesPosees((cur) => ({ ...cur, [cle]: { taux, ids } }));
-          augmentations.retirer(cle, `la hausse de ${tauxLisible(taux)} %`);
+          augmentations.retirer(cle, `la hausse de ${tauxLisible(taux)} %`, { taux, ids });
         });
       }}
       onFermer={() => setHausseOuverte(false)}

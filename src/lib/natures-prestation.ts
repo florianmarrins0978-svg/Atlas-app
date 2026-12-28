@@ -339,16 +339,24 @@ export function caracteristiqueDeLaQuantite(
   const valeur = Number(String(quantite).replace(",", "."));
   if (!Number.isFinite(valeur) || valeur <= 0) return null;
 
-  switch (n.uniteDeMesure) {
-    case "ml":
-      return { longueurMl: valeur };
-    case "tonne":
-      return { tonnageT: valeur };
-    default:
-      // « m² » n'a pas de caractéristique de chiffrage : aucune grille ne s'en
-      // sert. La quantité reste dans sa colonne, et la ligne sort « à chiffrer ».
-      return null;
-  }
+  const cle = caracteristiqueDeLUnite(n.uniteDeMesure);
+  // « m² » n'a pas de caractéristique de chiffrage : aucune grille ne s'en
+  // sert. La quantité reste dans sa colonne, et la ligne sort « à chiffrer ».
+  return cle ? { [cle]: valeur } : null;
+}
+
+/**
+ * La caractéristique qui porte la mesure d'une unité de nature, ou `null`.
+ *
+ * Une seule table pour les deux sens : la quantité dictée devient une mesure
+ * (`caracteristiqueDeLaQuantite`), la mesure répondue devient une quantité
+ * (`quantiteDeLaMesure`, `mesures-prestation.ts`). Deux tables finiraient par
+ * ne plus dire la même chose.
+ */
+export function caracteristiqueDeLUnite(unite: string): "longueurMl" | "tonnageT" | null {
+  if (unite === "ml") return "longueurMl";
+  if (unite === "tonne") return "tonnageT";
+  return null;
 }
 
 /**

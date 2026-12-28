@@ -1,9 +1,6 @@
-// Ce que les scripts de la visite guidée font tous trois : figer une page de
-// l'appli qui tourne, trouver les règles de style que ses écrans emploient et
+// Ce que `histoire.mjs` fait de chaque écran de la visite guidée : figer une page
+// de l'appli qui tourne, trouver les règles de style que ses écrans emploient et
 // que la visite n'a pas, et poser ces écrans dans `appli/visite-guidee.html`.
-// `figer-neufs.mjs`, `composer-neufs.mjs` et `fournisseurs.mjs` (sa demande du
-// 28 décembre 2026, « corrige la visite guidée ») les prennent ici : écrits
-// deux fois, les deux copies auraient fini par figer ou poser autrement.
 import { createHash } from "node:crypto";
 import { corps, feuilles, lancer } from "../../../scripts/planche-figee/figer.mjs";
 

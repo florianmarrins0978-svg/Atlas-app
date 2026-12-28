@@ -722,6 +722,11 @@ export default function DevisCompletClient(props: Props) {
   // est direct : ces lignes SONT le devis que le client recevra, et une croix
   // nue sans retour possible est le geste le plus coûteux de l'application.
   const retraits = useRetraits({
+    nom: "lignes",
+    // La ligne ouverte d'avance se rejoue sous son identifiant en base : la page
+    // suivante donne son nom d'écran à une autre ligne. Pas encore née, il n'y a
+    // rien à rejouer.
+    idDurable: (id) => (estLigneOuverte(id) ? idOuverteEnBase : id),
     valider: async (id) => {
       // **Le prix accordé passe par LE MÊME tiroir que les lignes**, et c'est
       // délibéré : une seconde mécanique de retrait sur le même écran est

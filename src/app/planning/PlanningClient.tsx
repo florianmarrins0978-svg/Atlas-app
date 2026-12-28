@@ -387,6 +387,7 @@ export default function PlanningClient({
    * d'un chantier plutôt que de le poser.
    */
   const retraits = useRetraits({
+    nom: "chantiers",
     valider: async (id) => {
       const resultat = await supprimerChantierAction(id);
       // **Sa plainte du 12 septembre 2026**, et c'est cette ligne qui manquait.

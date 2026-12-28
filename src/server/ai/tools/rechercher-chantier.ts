@@ -31,6 +31,7 @@ import { jourIso } from "@/lib/jour";
  */
 export const rechercherChantier: Outil = {
   nom: "RechercherChantier",
+  libelle: "Chantiers",
   description:
     "Trouve un ou plusieurs chantiers par le nom du client ou le nom du chantier, dans toute " +
     "l'entreprise. À employer dès qu'une question nomme quelqu'un ou quelque chose sans qu'un " +

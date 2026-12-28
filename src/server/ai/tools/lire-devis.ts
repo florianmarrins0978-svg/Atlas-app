@@ -28,6 +28,7 @@ import { pieceDuDevis } from "@/lib/pieces-de-l-assistant";
  */
 export const lireDevis: Outil = {
   nom: "LireDevis",
+  libelle: "Devis",
   description:
     "Lit un devis d'un chantier, avec ses lignes et ses totaux, et dit quelles versions existent. " +
     "Sans chantierId, lit celui du chantier courant ; sans version, la plus récente. " +

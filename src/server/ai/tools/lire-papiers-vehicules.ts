@@ -13,6 +13,7 @@ import { pieceDuVehicule } from "@/lib/pieces-de-l-assistant";
  */
 export const lirePapiersVehicules: Outil = {
   nom: "LirePapiersVehicules",
+  libelle: "Papiers des véhicules",
   description:
     "Rend les papiers déposés sur les véhicules (carte grise, assurance, contrôle technique), avec leur pièce " +
     "à ouvrir. À utiliser pour « la carte grise du camion », « l'assurance du Master ».",

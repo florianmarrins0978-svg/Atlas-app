@@ -1,9 +1,11 @@
 // Refige TOUTE l'histoire de la visite guidée depuis l'appli d'aujourd'hui, en
 // une commande : sa demande du 28 décembre 2026 (« corrige la visite guidée »,
-// puis « regarde si il y a d'autre chose à corriger »). Le script qui avait figé
-// les écrans d'origine, les 20 et 22 novembre, n'avait jamais été enregistré : la
+// puis « regarde si il y a d'autre chose à corriger »). Les scripts qui avaient
+// figé les écrans d'origine, du 20 au 22 novembre, sont restés sur la branche d'une
+// autre session, jamais sur `main` (`claude/focused-gates-9m90x9`, s0 à s12) : la
 // visite montrait encore « Travaux en plus », l'ancien devis, l'ancienne fiche du
-// client et une dizaine de rubriques des Réglages d'avant.
+// client et une dizaine de rubriques des Réglages d'avant. Leurs gestes sont repris
+// ici, scène par scène.
 //
 // L'histoire se joue en novembre 2026, et chaque date de chaque écran doit être
 // vraie : la base ET l'appli vivent au jour de chaque scène (`vivreLe`, sous
@@ -13,10 +15,14 @@
 // Ne touche que la base de démonstration locale (`atlas_test`, qu'il réensemence)
 // et `appli/visite-guidee.html`. Mode d'emploi : `LISEZ-MOI.md`.
 import { execFileSync, spawn } from "node:child_process";
-import { existsSync, mkdirSync, openSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, openSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import http from "node:http";
+import https from "node:https";
+import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { BASE, ouvrir } from "../../../scripts/planche-figee/figer.mjs";
+import { lireVerrou } from "../../../scripts/verrou-batterie.mjs";
 import { figerLaPage, lireLesEtapes, poserLesEcrans, poserLesStyles } from "./_poser.mjs";
 
 const ici = path.dirname(fileURLToPath(import.meta.url));
@@ -35,6 +41,9 @@ if (!process.env.AUTH_SECRET) throw new Error("Lancez d'abord : source scripts/m
 if (!existsSync(FAUSSE_HEURE)) throw new Error("faketime manque : apt-get install -y faketime.");
 if (!existsSync(path.join(racine, ".next/BUILD_ID"))) throw new Error("L'appli n'est pas construite (next build, LISEZ-MOI.md).");
 if (new URL(BASE).hostname !== "localhost") throw new Error(`L'histoire se joue sur l'appli locale, pas sur ${BASE}.`);
+// Elle arrête et relance la base locale à chaque scène, et la réensemence : une
+// batterie (ou une suite) qui s'y joue perdrait ses connexions et ses données.
+if (lireVerrou()) throw new Error("Une batterie tourne : l'histoire relance la base qu'elle mesure. Attendez qu'elle finisse.");
 
 // ── Le jour de l'histoire ──
 // Un décalage, et non un instant fixe : la base a plusieurs processus, et chacun
@@ -58,6 +67,49 @@ function relancerLaBase() {
 const CLES = path.join(racine, "cles-banque");
 if (existsSync(CLES)) throw new Error(`${CLES} existe : l'histoire ne pose pas sa clé de démonstration à côté d'une vraie.`);
 
+// ── L'IA, jointe à l'heure vraie ──
+// L'appli vit en novembre : le certificat d'api.openai.com, émis après, lui paraît
+// « pas encore valide », et elle a raison de refuser. Elle passe donc par un relais
+// local, son proxy (`HTTPS_PROXY`), qui lui présente un certificat daté de janvier
+// 2026 signé d'une autorité faite ici pour elle seule, puis rejoint le vrai
+// fournisseur depuis ce script, à l'heure vraie, avec la vérification de toujours.
+// Aucune autre adresse ne passe. L'adresse du fournisseur, elle, ne change pas :
+// l'appli refuse en production qu'on la détourne (`env.ts`), et c'est voulu.
+const HOTES_IA = ["api.openai.com", "api.anthropic.com"];
+async function relaisIA() {
+  const dossier = mkdtempSync(path.join(os.tmpdir(), "atlas-histoire-relais-"));
+  const f = (n) => path.join(dossier, n);
+  const enJanvier = (args) => execFileSync("faketime", ["-f", "@2026-01-01 00:00:00", "openssl", ...args], { stdio: "ignore" });
+  enJanvier(["req", "-x509", "-newkey", "rsa:2048", "-nodes", "-keyout", f("ac.key"), "-out", f("ac.pem"), "-days", "730", "-subj", "/CN=Relais de la visite guidee"]);
+  writeFileSync(f("hote.ext"), `subjectAltName=${HOTES_IA.map((h) => `DNS:${h}`).join(",")}\nextendedKeyUsage=serverAuth\n`);
+  enJanvier(["req", "-newkey", "rsa:2048", "-nodes", "-keyout", f("hote.key"), "-out", f("hote.csr"), "-subj", `/CN=${HOTES_IA[0]}`]);
+  enJanvier(["x509", "-req", "-in", f("hote.csr"), "-CA", f("ac.pem"), "-CAkey", f("ac.key"), "-CAcreateserial", "-out", f("hote.pem"), "-days", "730", "-extfile", f("hote.ext")]);
+  const tls = https.createServer({ key: readFileSync(f("hote.key")), cert: readFileSync(f("hote.pem")) }, async (req, res) => {
+    try {
+      const corps = await new Promise((ok) => { const m = []; req.on("data", (d) => m.push(d)); req.on("end", () => ok(Buffer.concat(m))); });
+      const entetes = Object.fromEntries(Object.entries(req.headers).filter(([k]) => !["host", "connection", "content-length", "accept-encoding"].includes(k)));
+      const r = await fetch(`https://${req.headers.host}${req.url}`, { method: req.method, headers: entetes, body: corps.length ? corps : undefined });
+      res.writeHead(r.status, Object.fromEntries([...r.headers].filter(([k]) => !["content-encoding", "content-length", "transfer-encoding", "connection"].includes(k))));
+      res.end(Buffer.from(await r.arrayBuffer()));
+    } catch (e) {
+      console.error("relais de l'IA :", e.cause?.code ?? e.message);
+      res.writeHead(502).end();
+    }
+  });
+  const proxy = http.createServer((_, res) => res.writeHead(403).end());
+  proxy.on("connect", (req, socket) => {
+    if (!HOTES_IA.includes(req.url.replace(/:443$/, ""))) return socket.end("HTTP/1.1 403 Forbidden\r\n\r\n");
+    socket.write("HTTP/1.1 200 Connection established\r\n\r\n");
+    tls.emit("connection", socket);
+  });
+  await new Promise((ok) => proxy.listen(0, "127.0.0.1", ok));
+  // En minuscules aussi : c'est elle que Node lit d'abord, et celle du poste l'emportait.
+  const adresse = `http://127.0.0.1:${proxy.address().port}`;
+  const env = { HTTPS_PROXY: adresse, https_proxy: adresse, HTTP_PROXY: "", http_proxy: "", NO_PROXY: "localhost,127.0.0.1", no_proxy: "localhost,127.0.0.1", NODE_USE_ENV_PROXY: "1", NODE_EXTRA_CA_CERTS: f("ac.pem") };
+  return { env, fermer: () => { proxy.close(); rmSync(dossier, { recursive: true, force: true }); } };
+}
+const relais = await relaisIA();
+
 let serveur = null;
 async function arreterLAppli() {
   if (serveur) { const fin = new Promise((r) => serveur.once("exit", r)); serveur.kill("SIGTERM"); await fin; serveur = null; }
@@ -71,6 +123,7 @@ async function lancerLAppli() {
     env: {
       ...process.env,
       ...horloge(),
+      ...relais.env,
       DATABASE_URL: BASE_DE_DEMO,
       ATLAS_DIST_DIR: ".next",
       ATLAS_PROFIL: "banc",
@@ -161,12 +214,16 @@ async function lienDuDevis(chantier) {
   return `/devis/${sql(`SELECT jeton FROM envois_devis WHERE chantier_id = '${chantier}' ORDER BY envoye_at DESC LIMIT 1`)}`;
 }
 
-/** Le client choisit sa date, accepte, et signe au doigt. */
-async function leClientAccepte(p, date) {
+/**
+ * Le client choisit sa date, accepte, et signe au doigt. `ecrans` : les noms des
+ * écrans à figer en chemin (la date choisie, la signature, l'accord), s'il en faut.
+ */
+async function leClientAccepte(p, date, ecrans = {}) {
   await p.locator(`label:has(input[name="choixDate"][value*="${date}"])`).first().click();
   // Une date dans ses quatorze jours de rétractation : il demande que les travaux commencent avant.
   const anticipe = p.locator('input[name="demarrageAnticipe"]:visible');
   if (await anticipe.count()) await anticipe.first().check();
+  if (ecrans.date) await figer(ecrans.date, { p });
   await toucher('button:has-text("J\'accepte ce devis")', p);
   const toile = p.locator('[data-atlas="signature-devis"] canvas').first();
   await toile.scrollIntoViewIfNeeded();
@@ -175,8 +232,49 @@ async function leClientAccepte(p, date) {
   await p.mouse.down();
   for (const [x, y] of [[0.2, 0.3], [0.35, 0.7], [0.5, 0.35], [0.65, 0.65], [0.85, 0.4]]) await p.mouse.move(b.x + b.width * x, b.y + b.height * y, { steps: 6 });
   await p.mouse.up();
+  if (ecrans.signe) await figer(ecrans.signe, { p });
   await toucher('[data-atlas="signature-devis"] button:has-text("J\'accepte")', p);
+  if (ecrans.fini) await figer(ecrans.fini, { p, attendre: "text=Votre artisan est prévenu" });
 }
+
+/**
+ * Un essai du devis : sa feuille, ce qu'elle pose, puis sa croix, et le devis
+ * rouvert aussitôt. La page rouverte écrit le retrait laissé en partant
+ * (`useRetraits`, ses traces : la page rechargée le perdait jusqu'au 28 décembre
+ * 2026). Le devis revient tel qu'avant l'essai, et le script le vérifie plutôt
+ * que de le supposer, le temps que l'écriture se fasse.
+ */
+async function essayer(adresse, { ouvre, feuille, applique, remplir, pose, attendre, retirer, lire = lesTotaux }) {
+  await aller(adresse);
+  const avant = await lire();
+  await page.locator(ouvre).first().scrollIntoViewIfNeeded();
+  await toucher(ouvre);
+  if (feuille) {
+    await figer(feuille, { attendre: applique });
+    await toucher(applique);
+  }
+  if (remplir) await remplir();
+  await figer(pose, { attendre });
+  // Chaque croix que l'essai a fait paraître, la page rouverte après chacune.
+  for (let k = 0; k < 4 && (await page.locator(retirer).count()); k++) {
+    await page.locator(retirer).last().click();
+    await page.waitForLoadState("networkidle");
+    await aller(adresse);
+  }
+  const fin = Date.now() + 10_000;
+  let apres = await lire();
+  while (apres !== avant && Date.now() < fin) {
+    await page.waitForTimeout(250);
+    apres = await lire();
+  }
+  if (apres !== avant) throw new Error(`L'essai « ${pose} » n'est pas défait : ${avant} devenu ${apres}.`);
+}
+/** Les lignes et les totaux du devis : un essai défait les rend tous deux, pas seulement la somme. */
+const lesTotaux = () => page.evaluate(() => { const t = document.body.innerText; return t.slice(t.indexOf("DEVIS"), t.indexOf("NOTES")).replace(/\s+/g, " "); });
+/** Tout le texte de l'écran : la facture et sa modification n'ont pas de bornes plus sûres. */
+const leTexte = () => page.evaluate(() => document.body.innerText.replace(/\s+/g, " "));
+/** « 1 026,00 € » se dit « 1 026 € » dans la bulle, comme les autres montants ronds. */
+const euros = (texte) => texte.replace(/\s+/g, " ").trim().replace(/,00 €$/, " €").replace(/ €$/, " €");
 
 async function histoire() {
   // ── Le 2 novembre : le devis de Mme Costa part, elle l'accepte ──
@@ -196,7 +294,7 @@ async function histoire() {
   await vivreLe("2026-11-10T18:00:00+01:00");
   await aller(`/chantiers/${costa}/facture`);
   await toucher('button:has-text("Créer la facture")');
-  await figer("x-costa-facture", { attendre: '[data-atlas="envoyer-la-facture"]' });
+  await page.waitForSelector('[data-atlas="envoyer-la-facture"]', { timeout: 30000 });
   await toucher('[data-atlas="envoyer-la-facture"]');
   const facturee = await chezLeClient(await lienDeLaFacture(costa));
   await facturee.context().close();
@@ -205,6 +303,15 @@ async function histoire() {
   await vivreLe("2026-11-21T09:00:00+01:00");
   await aller("/");
   await figer("01-accueil");
+  // L'assistant retrouve une ligne d'un devis ancien : avant le dernier devis repris,
+  // qui en ferait un deuxième.
+  await toucher('button[aria-label="Ouvrir l\'assistant"]');
+  await page.fill('input[placeholder="Votre question…"]', "Il me semble que dans le devis chez Costa il y avait une ligne de claustra. Retrouve-la avec son prix.");
+  await figer("01c-assistant-question");
+  await toucher('button[aria-label="Envoyer"]');
+  await page.waitForFunction(() => /Sources/.test(document.body.innerText), null, { timeout: 120000 });
+  await figer("01d-assistant-reponse");
+  await aller("/");
   await toucher('a[href="/clients"]');
   await figer("02-clients");
   await toucher('a:has-text("Costa"), button:has-text("Costa")');
@@ -215,10 +322,349 @@ async function histoire() {
   await figer("02d-dernier-devis");
   await toucher('button:has-text("+ 10 %")');
   await figer("02e-dernier-devis-hausse");
+
+  // M. Lefèvre, un nouveau client : sa fiche, puis son chantier dicté.
+  await aller("/");
+  await toucher('[data-atlas="nouveau-chantier"]');
+  await figer("03-nouveau-mr");
+  await toucher('[data-atlas="civilite-entreprise"]');
+  await figer("04-nouveau-entreprise");
+  await toucher('[data-atlas="civilite-public"]');
+  await figer("05-nouveau-public");
+  await toucher('[data-atlas="civilite-mr"]');
+  // La transcription d'essai rend le chantier, pas ses coordonnées : la fiche se tape
+  // comme la dictée l'aurait remplie.
+  for (const [champ, valeur] of [["Bernard", "Lefèvre"], ["06 12 34 56 78", "06 39 98 12 34"], ["bernard@exemple.fr", "lefevre@example.com"], ["12 rue des Lilas, Nantes", "7 chemin du Verger, 44300 Nantes"]]) {
+    await page.fill(`[placeholder="${champ}"]`, valeur);
+  }
+  await page.keyboard.press("Tab");
+  await figer("06-nouveau-rempli");
+  await toucher('[data-atlas="anneau-note-vocale"] button');
+  await page.waitForSelector('[data-atlas="dictee-envoyer"]');
+  await page.waitForTimeout(2500);
+  await figer("07-dictee-ecoute");
+  await toucher('[data-atlas="dictee-envoyer"]');
+  await page.waitForSelector('[data-atlas="question-chiffrage"]', { timeout: 180000 });
+  await figer("08-avant-de-chiffrer");
+  await page.fill('[data-atlas="question-chiffrage"] input', "25");
+  await figer("09-avant-de-chiffrer-rempli");
+  await toucher('button:has-text("Continuer")');
+  await page.waitForSelector('button[aria-label="Dicter dans le devis"]', { timeout: 180000 });
+  await figer("10-devis");
+  const lefevre = new URL(page.url()).pathname.split("/")[2];
+  const devis = `/chantiers/${lefevre}/devis-complet`;
+
+  // Corriger à la voix : l'écoute. Rien ne part tant qu'il ne l'arrête pas, et la page
+  // rouverte l'oublie.
+  await toucher('button[aria-label="Dicter dans le devis"]');
+  await page.waitForSelector('button[aria-label="Arrêter la dictée"]');
+  await page.waitForTimeout(1500);
+  await figer("10b-devis-micro");
+  await aller(devis);
+  await page.locator('[data-atlas="poser-main-doeuvre"]').first().scrollIntoViewIfNeeded();
+  await figer("11-devis-totaux");
+
+  // Ses essais, chacun défait avant le suivant.
+  await essayer(devis, { ouvre: '[data-atlas="poser-prix-accorde"]', feuille: "11-remise-feuille", applique: 'button:has-text("Appliquer la remise")', pose: "11-remise-pose", retirer: 'button[aria-label="Retirer la remise"]' });
+  await essayer(devis, { ouvre: '[data-atlas="poser-main-doeuvre"]', feuille: "11-main-doeuvre-feuille", applique: 'button:has-text("Ajouter la main")', pose: "11-main-doeuvre-pose", retirer: 'button[aria-label="Retirer « Main d’œuvre »"]' });
+  await essayer(devis, { ouvre: '[data-atlas="ajouter-acompte"]', feuille: "11-acompte-feuille", applique: 'button:has-text("Ajouter l’acompte")', pose: "11-acompte-pose", retirer: 'button[aria-label^="Retirer l\'acompte"]' });
+  await essayer(devis, { ouvre: 'button:has-text("+ Ajouter une TVA")', feuille: "11-tva-feuille", applique: 'button:has-text("Ajouter la TVA")', pose: "11-tva-pose", retirer: 'button[aria-label^="Retirer la TVA à"]' });
+  await essayer(devis, { ouvre: 'button:has-text("+ Ajouter une ligne")', pose: "11-ligne-pose", retirer: 'button[aria-label^="Retirer la ligne"]' });
+
+  // L'aperçu : une nouvelle page avant le tilleul, un espace avant le ramassage, puis
+  // tout remis : le devis part sans ses coupures.
+  await aller(devis);
+  await toucher('[data-atlas="apercu-pdf"]');
+  await figer("12-apercu-pdf", { attendre: '[data-atlas="page-pdf"]' });
+  // Les lignes sont les boutons posés sur la page 1, après sa toile.
+  const ligne = (rang) => `[data-atlas="ligne-a-couper"]:nth-child(${rang + 2})`;
+  await toucher(ligne(2));
+  await figer("12b-apercu-ligne", { attendre: '[data-atlas="nouvelle-page-ici"]' });
+  await toucher('[data-atlas="nouvelle-page-ici"]');
+  await figer("12c-apercu-nouvelle-page", { attendre: '[data-atlas="saut-de-page"]' });
+  await toucher(ligne(1));
+  await figer("12d-apercu-ligne-2", { attendre: '[data-atlas="un-espace-ici"]' });
+  await toucher('[data-atlas="un-espace-ici"]');
+  await figer("12e-apercu-espace", { attendre: '[data-atlas="espace-pose"]' });
+  await toucher('[data-atlas="tout-remettre"]');
+  await page.waitForFunction(() => !document.querySelector('[data-atlas="saut-de-page"], [data-atlas="espace-pose"]'));
+
+  // Deux dates, le lundi 23 et le mercredi 25, et le devis part.
+  await envoyerLeDevis(lefevre, "06 39 98 12 34", ["23 novembre"]);
+  await figer("13-choisir-date");
+  await toucher('button[aria-label^="25 novembre"]');
+  await figer("14-date-choisie");
+  await toucher('button:has-text("Envoyer le devis")');
+  await aller("/");
+  await figer("15-devis-envoye");
+
+  // Chez M. Lefèvre : il choisit le 25, accepte et signe.
+  const client = await chezLeClient(await lienDuDevis(lefevre));
+  await figer("16-client-devis", { p: client });
+  await leClientAccepte(client, "2026-11-25", { date: "17-client-date", signe: "18-client-signe", fini: "19-client-accepte" });
+  await client.context().close();
+
+  // Chez lui : prévenu, puis le planning du 25, son équipe, sa fiche.
+  await aller("/");
+  await figer("19b-accueil-accepte");
+  await toucher('nav a[href="/planning"]');
+  await figer("20-planning");
+  await toucher('button[aria-label^="25 novembre"]');
+  await figer("21-planning-jour");
+  await toucher('[data-atlas="equipe"]');
+  await figer("22-planning-choisir");
+  for (const demi of [0, 1]) {
+    if (demi) await toucher('[data-atlas="equipe"]:has-text("+ Salarié")');
+    for (const qui of ["Paul", "Kévin"]) await toucher(`[data-atlas="choisir"] button:has-text("${qui}")`);
+    await toucher('[data-atlas="choisir"] button:has-text("Fermer")');
+  }
+  await figer("23-planning-salaries");
+  await page.locator('[data-atlas="ouvrir-fiche-de-securite"]').first().scrollIntoViewIfNeeded();
+  await figer("24-planning-fiche");
+  await toucher('[data-atlas="ouvrir-fiche-de-securite"]');
+  await figer("24b-fiche-securite");
+  await toucher('[data-atlas="ouvrir-travaux"]');
+  await figer("24d-travaux");
+  await toucher('[data-atlas="remplir-la-fiche"]');
+  await figer("24c-fiche-decret");
+  // Il la remplit dans la journée, par la fonction d'enregistrement de son écran ;
+  // quittée d'abord, la page ouverte ne réécrit pas par-dessus.
+  await aller("/");
+  donnees("remplir-la-fiche");
+
+  // ── Le mercredi 25 novembre, 7 h 40, avant le départ : le croquis, puis les signatures ──
+  await vivreLe("2026-11-25T07:40:00+01:00");
+  const fiche = `/planning/fiche-de-securite/${lefevre}`;
+  await aller(fiche);
+  await figer("24e-fiche-croquis", { attendre: '[data-atlas="apercu-du-croquis"]' });
+  await toucher('[data-atlas="modifier-le-croquis"]');
+  await figer("24f-croquis-editeur", { attendre: '[data-atlas="editeur-du-croquis"]' });
+  await aller("/");
+  donnees("signer");
+  await aller(fiche);
+  await figer("24g-fiche-signee", { attendre: '[data-atlas="fiche-signee"]' });
+  await toucher('[data-atlas="ouvrir-le-pdf-de-la-fiche"]');
+  await figer("24h-fiche-pdf", { attendre: '[data-atlas="page-pdf"]' });
+
+  // ── Le 25 au soir : l'équipe coche ce qui est fait, et le retour du jour part ──
+  await vivreLe("2026-11-25T17:30:00+01:00");
+  await aller("/planning");
+  await toucher('button[aria-label^="25 novembre"]');
+  await toucher('[data-atlas="ouvrir-travaux"]');
+  for (const tache of await page.locator('[data-atlas="tache-du-retour"]').all()) await tache.click();
+  await page.fill('[data-atlas="a-signaler"]', "Le client garde le bois du tilleul, pour sa cheminée.");
+  await toucher('[data-atlas="envoyer-le-retour"]');
+  await page.waitForSelector('[data-atlas="retour-envoye"]', { timeout: 30000 });
+
+  // ── Le jeudi 26 novembre : le chantier est passé, sa facture part ──
+  await vivreLe("2026-11-26T08:30:00+01:00");
+  await aller("/");
+  await toucher('nav a[href="/termines"]');
+  await figer("25-termines");
+  await toucher('[data-atlas="onglet-retours"]');
+  await figer("25b-retours");
+  await toucher('[data-atlas="carte-de-retour"]');
+  await figer("25c-retour");
+  await aller("/termines");
+  await toucher('[data-atlas="ligne-terminee"]:has-text("Lef")');
+  const facture = `/chantiers/${lefevre}/facture`;
+  if (new URL(page.url()).pathname !== facture) throw new Error(`Le chantier de Terminés ouvre ${page.url()}, pas sa facture.`);
+  await toucher('button:has-text("Créer la facture")');
+  await page.waitForSelector('[data-atlas="envoyer-la-facture"]', { timeout: 30000 });
+  await figer("27-facture");
+
+  // Ses essais, chacun défait avant le suivant : le PDF, « Facture acquittée »,
+  // puis « Modifier la facture » et ce qui s'y pose.
+  await toucher('[data-atlas="voir-facture"]');
+  await figer("27-facture-pdf", { attendre: '[data-atlas="page-pdf"]' });
+  // Acquittée : son moyen se touche, il ne se suppose pas (sa réponse du 20 décembre 2026).
+  await essayer(facture, { ouvre: '[data-atlas="facture-acquittee"]', feuille: "27-facture-acquittee-moyen", applique: '[data-atlas="tuile-moyen"]:has-text("Chèque")', pose: "27-facture-acquittee", attendre: '[data-atlas="facture-acquittee"][aria-checked="true"]', remplir: () => page.locator('[data-atlas="reglements-recus"]').scrollIntoViewIfNeeded(), retirer: '[data-atlas="facture-acquittee"][aria-checked="true"]', lire: leTexte });
+  await aller(facture);
+  await toucher('[data-atlas="ajouter-travaux-supplementaires"]');
+  const modifier = `${facture}/travaux-supplementaires`;
+  if (new URL(page.url()).pathname !== modifier) throw new Error(`« Modifier la facture » ouvre ${page.url()}.`);
+  await figer("27-travaux-en-plus");
+  // Chaque champ s'écrit au serveur : la page rouverte montre ce qui est gardé.
+  const enregistrer = async (geste) => { await Promise.all([page.waitForResponse((r) => r.request().method() === "POST"), geste()]); await aller(modifier); };
+  let totalAvecLeDessouchage = null;
+  await essayer(modifier, {
+    ouvre: '[data-atlas="ajouter-ligne-supplement"]', pose: "27-travail-ajoute", attendre: '[data-atlas="retirer-supplement"]', retirer: '[data-atlas="retirer-supplement"]', lire: leTexte,
+    remplir: async () => {
+      await page.fill('textarea[aria-label="Description du travail supplémentaire 1"]', "Dessouchage d'une souche de thuya");
+      await enregistrer(async () => { await page.fill('input[aria-label="Prix unitaire du travail supplémentaire 1"]', "85"); await page.keyboard.press("Tab"); });
+      totalAvecLeDessouchage = euros(await page.locator('[data-atlas="total-ttc"]').innerText());
+    },
+  });
+  await essayer(modifier, { ouvre: '[data-atlas="poser-main-doeuvre"]', feuille: "27-main-doeuvre-feuille", applique: 'button:has-text("Ajouter la main")', pose: "27-main-doeuvre-pose", attendre: '[data-atlas="retirer-main-doeuvre"]', retirer: '[data-atlas="retirer-main-doeuvre"], [data-atlas="retirer-supplement"]', lire: leTexte });
+  await essayer(modifier, { ouvre: '[data-atlas="ajouter-tva-supplement"]', feuille: "27-tva-feuille", applique: 'button:has-text("Ajouter la TVA")', pose: "27-tva-pose", retirer: '[data-atlas="retirer-supplement"]', lire: leTexte });
+  let resteApresLAcompte = null;
+  await essayer(modifier, {
+    ouvre: '[data-atlas="poser-reglement"]', pose: "27-reglement-recu", attendre: '[data-atlas="retirer-reglement"]', retirer: '[data-atlas="retirer-reglement"]', lire: leTexte,
+    remplir: async () => {
+      await aller(modifier);
+      await enregistrer(() => page.selectOption('[data-atlas="moyen-reglement"]', "virement"));
+      await enregistrer(() => page.fill('[data-atlas="date-reglement"]', "2026-11-23"));
+      await enregistrer(async () => { await page.fill('[data-atlas="montant-reglement"]', "300"); await page.keyboard.press("Tab"); });
+      resteApresLAcompte = euros(await page.locator('[data-atlas="net-a-payer"]').innerText());
+    },
+  });
+
+  // Elle part, et M. Lefèvre la reçoit.
+  await aller(facture);
+  await page.locator('[data-atlas="envoyer-la-facture"]').scrollIntoViewIfNeeded();
+  await figer("28-facture-envoi");
+  await toucher('[data-atlas="envoyer-la-facture"]');
+  if (sql(`SELECT count(*) FROM envois_factures e JOIN factures f ON f.id = e.facture_id WHERE f.chantier_id = '${lefevre}'`) === "0") throw new Error("La facture de M. Lefèvre n'est pas partie.");
+  await figer("29-facture-envoyee");
+  const clientFacture = await chezLeClient(await lienDeLaFacture(lefevre));
+  await figer("30-client-facture", { p: clientFacture });
+  await toucher('button:has-text("J\'ai bien reçu")', clientFacture);
+  await figer("31-client-facture-recue", { p: clientFacture });
+  await clientFacture.context().close();
+
+  // ── Le vendredi 27 novembre : son virement, sa TVA, son comptable, ses réglages ──
+  // La clé de la banque de démonstration : sans elle, la page de la banque ne montre rien.
+  clePosee = true;
+  mkdirSync(CLES);
+  execFileSync("openssl", ["genrsa", "-out", path.join(CLES, "00000000-0000-4000-8000-000000000000.pem"), "2048"], { stdio: "ignore" });
+  await vivreLe("2026-11-27T09:00:00+01:00");
+  donnees("banque");
+  await aller("/");
+  // Les nouvelles d'avant se rangent, une à une, jusqu'au virement.
+  for (let k = 0; k < 8 && !(await page.locator('[data-atlas="carte-virement"]').first().isVisible()); k++) await toucher('[data-atlas="j-ai-vu"]');
+  await figer("32-accueil-virement", { attendre: '[data-atlas="carte-virement"]' });
+  await toucher('[data-atlas="carte-virement"] button:has-text("Oui")');
+  await figer("33-accueil-virement-oui");
+  await toucher('nav a[href="/termines"]');
+  await figer("33b-termines");
+  await toucher('[data-atlas="carte-tva"]');
+  await figer("34-tva");
+  const unAchat = async ({ ou, date, nature, total }) => {
+    await page.getByPlaceholder("Station, magasin…").fill(ou);
+    await page.locator('input[type="date"]').first().fill(date);
+    await toucher(`[data-atlas="nature-achat"] button:has-text("${nature}")`);
+    if (nature === "Carburant") await toucher('[data-atlas="vehicule-achat"] button:has-text("Utilitaire")');
+    await page.getByPlaceholder("0,00 €").fill(total);
+    await page.getByPlaceholder("0,00 €").blur();
+    await page.waitForLoadState("networkidle");
+  };
+  await toucher('button:has-text("Écrire à la main")');
+  await unAchat({ ou: "Pépinière des Saules", date: "2026-11-04", nature: "Matériel", total: "186" });
+  await figer("35-tva-a-la-main");
+  await toucher('[data-atlas="ajouter-aux-achats"]');
+  await figer("36-tva-achat-ajoute");
+  const ticket = path.join(mkdtempSync(path.join(os.tmpdir(), "atlas-histoire-ticket-")), "ticket-carburant.jpg");
+  execFileSync("python3", ["-I", path.join(ici, "ticket.py"), ticket]);
+  const [choix] = await Promise.all([page.waitForEvent("filechooser"), page.locator('button:has-text("Scanner un ticket")').first().click()]);
+  await choix.setFiles(ticket);
+  await page.getByPlaceholder("Station, magasin…").waitFor({ timeout: 120000 });
+  await page.waitForLoadState("networkidle");
+  await unAchat({ ou: "Station du Rond-Point", date: "2026-11-17", nature: "Carburant", total: "72,40" });
+  await figer("37-tva-ticket-lu");
+  await toucher('[data-atlas="ajouter-aux-achats"]');
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await figer("38-tva-ticket-ajoute");
+  await toucher('[data-atlas="montant-collectee-ouvrir"]');
+  await figer("39-tva-collectee");
+  await aller("/termines/tva");
+  await toucher('[data-atlas="montant-deductible-ouvrir"]');
+  await figer("40-tva-deductible");
+  await aller("/reglages/banque");
+  await figer("45-ma-banque");
+
+  // Pour son comptable : le check up, une ligne justifiée d'un geste, puis le dossier arrêté.
+  await aller("/termines/comptable");
+  await figer("41-comptable", { attendre: '[data-atlas="ligne-a-regarder"]' });
+  await toucher('[data-atlas="check-up"]');
+  await figer("42-checkup");
+  const aRegarder = (qui) => `[data-atlas="ligne-a-regarder"]:has-text("${qui}")`;
+  await toucher(`${aRegarder("Quincaillerie")} button:has-text("Ticket perdu")`);
+  await toucher('[data-atlas="valider-ticket-perdu"]');
+  await toucher(`${aRegarder("Mutuelle")} [data-atlas="autre-chose"]`);
+  await toucher('[data-atlas="choix-motif"]:has-text("Un fournisseur")');
+  await toucher(`${aRegarder("Remise")} [data-atlas="autre-chose"]`);
+  await toucher('[data-atlas="choix-motif"]');
+  await aller("/termines/comptable");
+  await figer("43-comptable-justifie");
+  await toucher('[data-atlas="periode"]');
+  await figer("44-releve-du-mois");
+  await aller("/termines/comptable");
+  await toucher('[data-atlas="arreter-mon-dossier"]');
+  await page.locator('[data-atlas="arreter-et-ranger"]').scrollIntoViewIfNeeded();
+  await figer("46-arreter");
+  await toucher('[data-atlas="arreter-et-ranger"]');
+  await figer("47-dossier-range", { attendre: '[data-atlas="ouvrir-dossier"]' });
+  await toucher('[data-atlas="ouvrir-dossier"]');
+  await figer("49-dossier-pdf", { attendre: '[data-atlas="page-pdf"]' });
+
+  // Ses réglages : ses fournisseurs et ses véhicules, entrés ce jour-là ; la banque,
+  // lue de nouveau (`lireLaBanque` relirait chez le prestataire après une demi-heure).
+  donnees("fournisseurs");
+  donnees("vehicules");
+  sql("UPDATE liaisons_bancaires SET lu_le = now()");
+  await aller("/");
+  await toucher('nav a[href="/reglages"]');
+  await figer("50-reglages");
+  await toucher('[data-atlas="porte-idee"]');
+  await figer("r-idee");
+  await toucher('button:has-text("J\'écris")');
+  await page.locator("textarea").first().fill("Pouvoir envoyer le devis par WhatsApp.");
+  await figer("r-idee-ecrite");
+  await aller("/reglages/fournisseurs");
+  const pepiniere = '[data-atlas="societe"]:has-text("Pépinière des Saules")';
+  await figer("r-fournisseurs", { attendre: pepiniere });
+  await toucher(pepiniere);
+  await figer("r-fournisseurs-fiche", { attendre: '[data-atlas="fiche-societe"]' });
+  await toucher('[data-atlas="augmenter-les-prix"]');
+  const hausse = page.locator('[data-atlas="feuille-hausse"]');
+  await hausse.getByRole("button", { name: "10 %", exact: true }).click();
+  await hausse.getByText("Augmenter les 4 prix de 10 %").waitFor();
+  await figer("r-fournisseurs-hausse");
+  await page.getByRole("button", { name: "Annuler", exact: true }).click();
+  await hausse.waitFor({ state: "detached" });
+  await aller("/reglages/vehicules");
+  await figer("r-vehicules");
+  for (const h of await page.evaluate(() => [...new Set([...document.querySelectorAll('a[href^="/reglages/vehicules/"]')].map((a) => a.getAttribute("href")))])) {
+    await aller(h);
+    await figer(nomDeLaPorte(h));
+    if (await page.getByText("Camion benne").count()) camion = nomDeLaPorte(h);
+  }
+  await aller("/");
+  for (let k = 0; k < 8 && (await page.locator('[data-atlas="j-ai-vu"]').count()); k++) await toucher('[data-atlas="j-ai-vu"]');
+  await aller("/");
+  await figer("v-accueil-rappels", { attendre: '[data-atlas="rappel-vehicule"]' });
+
+  // Les Réglages, libres : chaque porte de chaque rubrique ouvre son écran (le guide,
+  // `ecranDe`). Celles d'aujourd'hui, et non une liste écrite ici : une rubrique neuve
+  // (« Mes comptes ») y entre d'elle-même.
+  const aOuvrir = ["/reglages"];
+  for (let tour = 0; tour < 4 && aOuvrir.length; tour++) {
+    const suivants = [];
+    for (const depuis of aOuvrir.splice(0)) {
+      await aller(depuis);
+      const portes = await page.evaluate(() => [...new Set([...document.querySelectorAll("a[href]")].map((a) => a.getAttribute("href")))]);
+      for (const h of portes) {
+        const nom = nomDeLaPorte(h);
+        if (!nom || ecrans.some((e) => e.nom === nom)) continue;
+        await aller(h);
+        await figer(nom, { attendre: h.startsWith("/documents/pdf") ? '[data-atlas="page-pdf"]' : undefined });
+        if (h.startsWith("/reglages/")) suivants.push(h);
+      }
+    }
+    aOuvrir.push(...suivants);
+  }
+  return { totalAvecLeDessouchage, resteApresLAcompte };
 }
 
+/** L'écran qu'ouvre une porte des Réglages dans la visite : la règle de son guide (`ecranDe`). */
+const AUTRES_PORTES = { "/catalogue": "r-catalogue", "/documents/pdf?fichier=%2Fapi%2Ffactures%2Fexemple%2Fpdf&de=Exemple&titre=La+facture": "r-exemple-facture" };
+const nomDeLaPorte = (h) => AUTRES_PORTES[h] ?? (/^\/reglages\/[a-z0-9/-]+$/.test(h) ? "r-" + h.replace(/^\/reglages\//, "").replace(/\//g, "-") : null);
+let camion = null;
+let clePosee = false;
+
+let montants = null;
 try {
-  await histoire();
+  montants = await histoire();
 } catch (e) {
   if (!(e instanceof Fin)) throw e;
 } finally {
@@ -226,12 +672,48 @@ try {
   await arreterLAppli();
   fixerLeJour(null);
   relancerLaBase();
+  relais.fermer();
+  if (clePosee) rmSync(CLES, { recursive: true, force: true });
 }
 if (!sansPoser && !jusqua) {
   let s = readFileSync(VISITE, "utf8");
+  // Toute l'histoire est refigée : les écrans d'avant qu'elle n'a pas refigés ne sont
+  // plus dans l'appli, et les feuilles des passages d'avant ne valent plus pour rien.
+  const noms = new Set(ecrans.map((e) => e.nom));
+  const partis = [];
+  s = s
+    .split("\n")
+    .filter((l) => { const m = l.match(/^<div class="visite-ecran" data-ecran="([^"]+)"/); if (m && !noms.has(m[1])) partis.push(m[1]); return !m || noms.has(m[1]); })
+    .join("\n")
+    .replace(/<style data-visite="(?:neufs|fournisseurs)">[\s\S]*?<\/style>/g, "");
   s = await poserLesStyles(s, ecrans, "histoire");
   s = poserLesEcrans(s, ecrans, "histoire");
+
+  const etapes = lireLesEtapes(s);
+  const C = etapes.C;
+  for (const e of [...C.etapes, ...Object.values(C.essais).flat()]) { delete e.neuf; delete e.fournisseurs; }
+  delete C.ecransNeufs;
+  // Les véhicules naissent à chaque histoire, avec un nouvel identifiant.
+  C.etapes.find((e) => e.etat.startsWith("r-vehicules-")).etat = camion;
+  // « Travaux en plus » est devenu « Modifier la facture » (sa réponse du 17 décembre 2026).
+  const laFacture = C.etapes.find((e) => e.etat === "27-facture");
+  laFacture.dit = laFacture.dit.replace("Travaux en plus", "Modifier la facture");
+  const essai = (pose) => C.essais.facture.find((x) => x.pose === pose);
+  Object.assign(essai("27-facture-acquittee"), { feuille: "27-facture-acquittee-moyen", applique: '[data-atlas="tuile-moyen"]:has-text("Chèque")', geste: "Touchez Chèque.", fait: "Payée sur place ? Son moyen, et elle part acquittée." });
+  Object.assign(essai("27-travaux-en-plus"), { titre: "Modifier la facture", fait: "Un travail en plus, une ligne retirée, ce qu'il a déjà réglé. Touchez un bouton." });
+  essai("27-travail-ajoute").fait = `Le dessouchage, ajouté sur place : le total passe à ${montants.totalAvecLeDessouchage}.`;
+  essai("27-reglement-recu").fait = `300 € d'acompte par virement : il reste ${montants.resteApresLAcompte} à payer.`;
+  // M. Lefèvre est un particulier : la fiche ne lui part pas, Cause la garde (l'écran le dit).
+  Object.assign(C.etapes.find((e) => e.etat === "24g-fiche-signee"), { dit: "Par vous et par l'équipe. Un particulier n'a pas à la recevoir : Cause la garde deux ans.", voir: '[data-atlas="fiche-signee"]' });
+  const manquants = [...new Set([
+    ...C.etapes.map((e) => e.etat),
+    ...Object.values(C.essais).flat().flatMap((x) => [x.pose, x.feuille, x.depuis].filter(Boolean)),
+    ...Object.values(C.portes),
+  ])].filter((n) => !noms.has(n));
+  if (manquants.length) throw new Error(`La visite nomme des écrans que l'histoire n'a pas figés : ${manquants.join(", ")}.`);
+  s = etapes.ecrire(C);
   writeFileSync(VISITE, s);
+  console.log(`écrans partis : ${partis.join(", ") || "aucun"}`);
 }
 writeFileSync("/tmp/atlas-histoire-ecrans.json", JSON.stringify(ecrans.map((e) => ({ nom: e.nom, defile: e.defile }))));
 console.log(`${ecrans.length} écrans figés`);

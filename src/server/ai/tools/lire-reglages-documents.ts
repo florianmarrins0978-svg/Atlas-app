@@ -13,6 +13,7 @@ import { conditionsDepuisEntreprise } from "@/lib/conditions-documents";
  */
 export const lireReglagesDocuments: Outil = {
   nom: "LireReglagesDocuments",
+  libelle: "Réglages des documents",
   description:
     "Ce qui est réglé sur les devis et factures de l'entreprise : durée de validité, acompte, " +
     "délai de paiement, moyens de paiement, rappel des pénalités, texte de pied de page. " +

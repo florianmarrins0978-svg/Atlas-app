@@ -106,14 +106,16 @@ sous l'onglet de la fiche client est replacé par la règle de l'appli.
 
 ## Pour la refaire quand un écran change
 
-`scripts/planche-figee/visite-guidee/tout.sh` rejoue tout le parcours dans
-l'appli bâtie, puis assemble et vérifie la planche. Il demande une base de
-démonstration neuve, donc ton accord.
+`appli/scripts/visite-guidee/histoire.mjs` refige TOUTE la visite d'une
+commande (depuis le 28 décembre 2026) : il rejoue l'histoire de Mme Costa et de
+M. Lefèvre dans l'appli bâtie, du 2 au 27 novembre, la base et l'appli vivant au
+jour de chaque scène, puis pose les écrans et retire ceux que l'appli n'a plus.
+Il ne touche que la base de démonstration locale, qu'il réensemence. Son mode
+d'emploi : `appli/scripts/visite-guidee/LISEZ-MOI.md`.
 
-**Corrigé le 21 novembre : ce dossier n'est pas dans le dépôt.** Ni
-`tout.sh`, ni `histoire.mjs`, ni `parcourir-visite.mjs` n'ont été commités ;
-ils sont restés dans la session qui a fait la planche. Seuls `figer.mjs`,
-`composer.mjs` et `parcourir.mjs` existent sous `scripts/planche-figee/`.
-Refaire la visite demande donc de réécrire son parcours. **Depuis le 21 au soir, les écrans ajoutés** (fiche de sécurité jusqu'au PDF, véhicules, portes des Réglages, et depuis le 22 l'aperçu et ses coupures, les travaux en plus de la facture ; depuis le 28 décembre la liste des fournisseurs, la fiche de la Pépinière des Saules et sa hausse) se refont, eux, par `appli/scripts/visite-guidee/` (son `LISEZ-MOI.md`).
+Les scripts d'origine (20 au 22 novembre, `scripts/planche-figee/visite-guidee/`)
+sont restés sur la branche d'une autre session, jamais arrivés sur `main` : de
+là venait une visite qui montrait encore « Travaux en plus », l'ancien devis et
+des rubriques des Réglages d'avant.
 
 **Vérifié ici :** le parcours entier touché doigt par doigt, à 390 px (téléphone) et à 1280 px (ordinateur). Les 74 doigts mènent tous à l'étape suivante, les 19 rubriques s'ouvrent et reviennent, aucune page ne déborde, aucune erreur.

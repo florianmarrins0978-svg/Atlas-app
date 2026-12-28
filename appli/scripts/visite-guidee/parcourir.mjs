@@ -8,7 +8,7 @@
 //
 // Ce que chaque contrôle tient, et la remarque qui l'a fait naître :
 //   visite    chaque étape mène à la suivante ; la cible n'est jamais sous le
-//             guide ni hors de l'écran ; rien ne déborde ; les 19 rubriques des
+//             guide ni hors de l'écran ; rien ne déborde ; les rubriques des
 //             Réglages s'ouvrent et reviennent ; faire défiler replie le guide
 //             (« la petite barre noire cache les informations », 21 novembre) ;
 //             l'anneau vit dans le plan de son bouton (« la zone n'est pas vraiment
@@ -116,7 +116,9 @@ async function parcourirLaVisite(largeur, hauteur) {
     }
     dire(cas, await p.evaluate(() => visite.libre()), `la rubrique ${h} ne ramène pas au sommaire`);
   }
-  dire(cas, ouvertes === 19, `${ouvertes} rubriques ouvertes sur 19`);
+  // Chaque porte du sommaire, et non un nombre écrit ici : une rubrique neuve des
+  // Réglages (« Mes comptes », décembre 2026) s'y ajoute d'elle-même.
+  dire(cas, liens.length > 0 && ouvertes === liens.length, `${ouvertes} rubriques ouvertes sur ${liens.length}`);
   // Faire défiler replie le guide (sur ordinateur il se tient à côté, et ne se replie pas).
   await p.evaluate(() => document.querySelector(".g-gauche").click()); await p.waitForTimeout(400);
   await p.evaluate(() => document.querySelector(".g-droite").click()); await p.waitForTimeout(400);

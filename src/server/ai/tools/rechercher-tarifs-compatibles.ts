@@ -7,6 +7,7 @@ import { prixDUneLigneDictee } from "../../../lib/prix-achat";
 
 export const rechercherTarifsCompatibles: Outil = {
   nom: "RechercherTarifsCompatibles",
+  libelle: "Tarifs",
   description:
     "Recherche, parmi les tarifs déjà définis par l'entreprise, ceux dont l'intitulé correspond à un mot-clé " +
     "(ex. « élagage », « carrelage »). Sans tarif, cherche un prix d'achat chez ses fournisseurs ou ses " +
