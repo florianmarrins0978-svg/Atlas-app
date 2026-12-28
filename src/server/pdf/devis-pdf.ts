@@ -375,7 +375,7 @@ function pageEnCases(
   return {
     tableau: tableauImprime(
       forme,
-      situationDeLaPiece("devis", { ...tva, reductionPourcent: data.reductionPourcent ?? null, mainDoeuvre: mainDoeuvre !== null })
+      situationDeLaPiece("devis", { ...tva, reductionPourcent: data.reductionPourcent ?? null, mainDoeuvre: mainDoeuvre !== null, operations: false })
     ),
     cases: {
       numero: numeroDuDevisSurLePapier(data.numeroCommercial, data.numeroVersion),

@@ -102,6 +102,7 @@ export const DONNEES: Readonly<Record<DocumentHabille, Readonly<Record<Partie, r
       { cle: "echeance", nom: "L’échéance", titre: "Échéance" },
       { cle: "travaux", nom: "La date des travaux", titre: "Date des travaux" },
       { cle: "devis", nom: "Le numéro du devis", titre: "Devis" },
+      { cle: "operations", nom: "Ce que vous facturez", titre: "Opérations" },
       { cle: "titre", nom: "Le titre de la facture", titre: "Objet" },
     ],
     lignes: DONNEES_DES_LIGNES,
@@ -145,6 +146,12 @@ export type Situation = {
   remise: boolean;
   /** Le devis nomme sa main d'œuvre (migration 0090) : elle se lit aux totaux. */
   mainDoeuvre: boolean;
+  /**
+   * La facture dit ce qu'elle facture (`MOTS_DES_OPERATIONS`), qu'une facture
+   * Cause écrit dans ses références : sa case est obligatoire, comme le numéro.
+   * Une facture d'avant n'en a pas, et le devis jamais.
+   */
+  operations: boolean;
 };
 
 /**
@@ -155,7 +162,9 @@ export type Situation = {
  */
 export function situationOrdinaire(regimeTva: "assujettie" | "franchise" | null | undefined, document: DocumentHabille): Situation {
   const franchise = sansTva({ autoliquidation: false, regimeTva });
-  return { document, franchise, sansTva: franchise, remise: false, mainDoeuvre: false };
+  // Une facture neuve dit toujours ce qu'elle facture : elle attend sa réponse
+  // pour partir (`categorieDeLaFacture`).
+  return { document, franchise, sansTva: franchise, remise: false, mainDoeuvre: false, operations: document === "facture" };
 }
 
 /**
@@ -164,13 +173,20 @@ export function situationOrdinaire(regimeTva: "assujettie" | "franchise" | null 
  */
 export function situationDeLaPiece(
   document: DocumentHabille,
-  p: { franchise: boolean; sansTva: boolean; reductionPourcent: string | null; mainDoeuvre: boolean }
+  p: { franchise: boolean; sansTva: boolean; reductionPourcent: string | null; mainDoeuvre: boolean; operations: boolean }
 ): Situation {
-  return { document, franchise: p.franchise, sansTva: p.sansTva, remise: libelleReduction(p.reductionPourcent) !== null, mainDoeuvre: p.mainDoeuvre };
+  return {
+    document,
+    franchise: p.franchise,
+    sansTva: p.sansTva,
+    remise: libelleReduction(p.reductionPourcent) !== null,
+    mainDoeuvre: p.mainDoeuvre,
+    operations: document === "facture" && p.operations,
+  };
 }
 
 /** Ce que les règles de la forme lisent de sa situation : ce qu'elle doit porter. */
-type CeQuIlPorte = Pick<Situation, "sansTva" | "document">;
+type CeQuIlPorte = Pick<Situation, "sansTva" | "document" | "operations">;
 
 /** Une colonne plus étroite ne tient plus un chiffre : celle de la planche. */
 export const LARGEUR_MIN = 22;
@@ -198,14 +214,15 @@ export const COLONNES_AU_PLUS: Readonly<Record<Partie, number>> = { cases: 6, li
  * travaux (L111-1, ce que la forme Cause imprime toujours) ; le décompte de
  * chaque ligne en quantité et en prix, les totaux ; en franchise, ni TVA ni
  * TTC (sa A du 6 décembre 2026) ; sur la facture, le net à payer, que sa forme
- * Cause imprime toujours. L'échéance et la date des travaux, la forme Cause ne
+ * Cause imprime toujours, et ce qu'elle facture quand elle le dit, que la forme
+ * Cause écrit dans ses références (« Opérations »). L'échéance et la date des travaux, la forme Cause ne
  * les imprime que quand la facture les connaît : leur colonne se retire. La
  * case TVA par taux n'a rien d'obligatoire : la TVA est dans les totaux.
  */
 export function obligatoires(partie: Partie, s: CeQuIlPorte): readonly string[] {
   switch (partie) {
     case "cases":
-      return s.document === "devis" ? ["numero", "date", "debut"] : ["numero", "date"];
+      return s.document === "devis" ? ["numero", "date", "debut"] : s.operations ? ["numero", "date", "operations"] : ["numero", "date"];
     case "lignes":
       return ["designation", "quantite", "pu", "montant"];
     case "tva":
@@ -275,6 +292,7 @@ const REGLES: Readonly<Record<DocumentHabille, Readonly<Record<Partie, readonly 
       [/\becheance\b|\bpayable\b|\bexigib/, "echeance"],
       [/\btravaux\b|\bintervention\b|\bexecution\b|\brealis/, "travaux"],
       [/\bdevis\b/, "devis"],
+      [/\boperations?\b/, "operations"],
       NUMERO,
       DATE,
       TITRE,

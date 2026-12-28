@@ -481,7 +481,8 @@ const LU_FACTURE = {
 cas("la photo d'une facture se range à SES cases et à SES totaux : échéance, travaux, devis, l'acompte reçu et le net", () => {
   const f = formeLue(LU_FACTURE, FAC);
   assert.ok(f);
-  assert.deepEqual(donnees(f.cases), ["numero", "date", "echeance", "travaux", "devis"]);
+  // « Opérations » s'ajoute comme le net : sa facture le dit toujours (`situationOrdinaire`).
+  assert.deepEqual(donnees(f.cases), ["numero", "date", "echeance", "travaux", "devis", "operations"]);
   assert.deepEqual(donnees(f.totaux), ["ht", "tva", "ttc", "acompte", "net"]);
   assert.deepEqual(donnees(f.lignes), ["reference", "designation", "quantite", "pu", "remise", "montant"], "les lignes se lisent comme sur le devis");
   // Le même intitulé dit autre chose selon la pièce : sur le devis, le net est son total TTC.
@@ -494,7 +495,12 @@ cas("la photo d'une facture se range à SES cases et à SES totaux : échéance,
 cas("ce qu'une facture doit porter s'ajoute : son numéro, sa date, le net à payer ; le début des travaux, lui, reste au devis", () => {
   const f = formeLue({ lignes: LU.lignes, totaux: [{ titre: "Total HT", largeur: 60 }, { titre: "Total TTC", largeur: 60 }] }, FAC);
   assert.ok(f);
-  assert.deepEqual(obligatoires("cases", FAC), ["numero", "date"]);
+  assert.deepEqual(obligatoires("cases", FAC), ["numero", "date", "operations"]);
+  // Ce qu'elle facture : obligatoire quand elle le dit, comme sur la forme Cause, jamais sur une facture d'avant ni sur un devis.
+  const piece = { franchise: false, sansTva: false, reductionPourcent: null, mainDoeuvre: false };
+  assert.deepEqual(obligatoires("cases", situationDeLaPiece("facture", { ...piece, operations: false })), ["numero", "date"], "une facture d'avant demande ce qu'elle facture");
+  assert.ok(!obligatoires("cases", situationDeLaPiece("devis", { ...piece, operations: true })).includes("operations"), "le devis dit ce qu'il facture");
+  assert.equal(rangerLIntitule("cases", "Nature des opérations", "facture"), "operations");
   assert.ok(donnees(f.totaux).includes("net"), JSON.stringify(donnees(f.totaux)));
   assert.ok(donnees(f.totaux).includes("tva"), "assujetti, le total de TVA s'ajoute");
   const franchise = situationOrdinaire("franchise", "facture");
@@ -552,7 +558,7 @@ cas("le tableau de l'appli pour une facture : ses cases et ses totaux, et la TVA
 });
 
 cas("la situation d'une pièce qui part : sa remise se lit sur son pourcentage, devis ou facture", () => {
-  const base = { franchise: false, sansTva: false, mainDoeuvre: false };
+  const base = { franchise: false, sansTva: false, mainDoeuvre: false, operations: true };
   assert.equal(situationDeLaPiece("facture", { ...base, reductionPourcent: "10" }).remise, true);
   assert.equal(situationDeLaPiece("devis", { ...base, reductionPourcent: null }).remise, false);
   assert.equal(situationDeLaPiece("facture", { ...base, reductionPourcent: null }).document, "facture");

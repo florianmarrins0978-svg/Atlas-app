@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { eq, sql } from "drizzle-orm";
 import { pool } from "../src/server/db/client";
-import { alluresDocuments, factures, lignesDevis, lignesFacture } from "../src/server/db/schema";
+import { alluresDocuments, entreprises, factures, lignesDevis, lignesFacture } from "../src/server/db/schema";
 import { withEntreprise } from "../src/server/db/with-entreprise";
 import { creerEntreprise } from "../src/server/repositories/entreprises";
 import { creerChantier } from "../src/server/repositories/chantiers";
@@ -338,6 +338,30 @@ async function main() {
     enCases = await page(await genererPdfFacturePourApercu(ctx, f.id));
     assert.match(enCases, /ACQUITTÉE/, "le tampon manque à la facture en cases réglée");
     assert.match(enCases, /0,00€/);
+  });
+
+  await essai("ce qu'elle facture s'imprime dans sa case, une fois, comme dans les références de la forme Cause ; sans réponse, rien ne l'invente", async () => {
+    const sansReponse = await monter("Sans réponse");
+    const muette = await terminerChantier(sansReponse, (await unDevisEnvoye(sansReponse)).chantier.id, MAINTENANT);
+    await reglerLaForme(sansReponse, "facture", TABLEAU_DE_LA_FACTURE());
+    await validerLesAllures(sansReponse);
+    // Sa case est dans son tableau (ses factures le diront toutes), vide tant qu'il n'a pas répondu.
+    assert.doesNotMatch(await page(await genererPdfFacturePourApercu(sansReponse, muette.id)), /Prestationsdeservices|Livraisonsdebiens/, "une facture qui ne dit pas ce qu'elle facture l'invente");
+
+    const ctx = await monter("Ses prestations");
+    // Figée à la création de la facture (`entrepriseCeQueVousFacturez`) : dite avant.
+    await withEntreprise(ctx.utilisateurId, ctx.entrepriseId, (tx) =>
+      tx.update(entreprises).set({ ceQueVousFacturez: "prestations" }).where(eq(entreprises.id, ctx.entrepriseId))
+    );
+    const f = await terminerChantier(ctx, (await unDevisEnvoye(ctx)).chantier.id, MAINTENANT);
+    const cause = await page(await genererPdfFacturePourApercu(ctx, f.id));
+    assert.equal(fois(cause, /Prestationsdeservices/), 1, "la forme Cause n'écrit pas ce qu'elle facture");
+    await reglerLaForme(ctx, "facture", TABLEAU_DE_LA_FACTURE());
+    await validerLesAllures(ctx);
+    const enCases = await page(await genererPdfFacturePourApercu(ctx, f.id));
+    assert.match(enCases, /Opérations/, "la facture en cases n'a pas la case de ce qu'elle facture");
+    assert.equal(fois(enCases, /Prestationsdeservices/), 1, "ce qu'elle facture manque à sa case, ou s'y écrit deux fois");
+    assert.match(enCases, /Codearticle/, "son tableau ne s'imprime plus");
   });
 
   await essai("comme le devis, sa facture imprime le tableau du devis à ses cases : « Px unitaire », l'échéance, le net ajouté", async () => {

@@ -209,7 +209,12 @@ function pageEnCases(
   return {
     tableau: tableauImprime(
       forme,
-      situationDeLaPiece("facture", { ...tva, reductionPourcent: data.reductionPourcent ?? null, mainDoeuvre: !!data.mainDoeuvreHt })
+      situationDeLaPiece("facture", {
+        ...tva,
+        reductionPourcent: data.reductionPourcent ?? null,
+        mainDoeuvre: !!data.mainDoeuvreHt,
+        operations: referenceDesOperations(data).length > 0,
+      })
     ),
     cases: {
       numero: data.numeroCommercial,
