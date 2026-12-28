@@ -1,0 +1,607 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas — Reprendre son devis, lot 4 : la case Réf. sur la ligne, et la facture en cases</title>
+<style>
+  :root{
+    --ground:#f5f3ee; --surface:#faf9f5; --raised:#ece9e1;
+    --ink:#1c1c1a; --ink-soft:#4a4a44; --muted:#8a8578;
+    --accent:#2f3b2f; --alert:#b5562a; --line:rgba(28,28,26,0.13);
+    --serif:Georgia,'Times New Roman',serif;
+    --sans:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --ground:#161815; --surface:#1d201c; --raised:#252924;
+      --ink:#eae7df; --ink-soft:#c2bdb1; --muted:#948f83;
+      --accent:#9fbd82; --alert:#e0885a; --line:rgba(234,231,223,0.17);
+    }
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);
+    line-height:1.65;}
+  main{max-width:44rem;margin:0 auto;padding:2.5rem 1.2rem 5rem;}
+  h1,h2,h3,h4{font-family:var(--serif);font-weight:600;line-height:1.2;
+    text-wrap:balance;margin:2rem 0 0.6rem;scroll-margin-top:1rem;}
+  h1{font-size:2rem;margin-top:0;}
+  h2{font-size:1.5rem;padding-top:1.2rem;border-top:1px solid var(--line);}
+  h3{font-size:1.12rem;}
+  h4{font-size:1rem;}
+  p{margin:0 0 0.9rem;}
+  a{color:var(--accent);text-underline-offset:3px;}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px;}
+  ul,ol{margin:0 0 1rem;padding-left:1.3rem;}
+  li{margin-bottom:0.4rem;}
+  li::marker{color:var(--muted);}
+  /* Le sommaire : des cibles larges, confortables au doigt sur téléphone. */
+  ol li a{display:inline-block;padding:0.15rem 0;}
+  blockquote{margin:1rem 0;padding:0.85rem 1.05rem;background:var(--raised);
+    border-left:3px solid var(--accent);border-radius:0 10px 10px 0;color:var(--ink-soft);}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:0.87em;
+    background:var(--raised);padding:0.1rem 0.35rem;border-radius:5px;}
+  hr{border:0;border-top:1px solid var(--line);margin:2rem 0;}
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;
+    background:var(--surface);margin:0 0 1.2rem;}
+  table{border-collapse:collapse;width:100%;font-size:0.92rem;min-width:22rem;}
+  th,td{text-align:left;padding:0.55rem 0.8rem;border-bottom:1px solid var(--line);
+    vertical-align:top;}
+  th{font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;
+    color:var(--muted);white-space:nowrap;}
+  tr:last-child td{border-bottom:none;}
+  .retour{display:inline-block;font-size:0.76rem;color:var(--muted);
+    text-decoration:none;margin:-0.3rem 0 1rem;}
+  .retour:hover{color:var(--accent);text-decoration:underline;}
+</style>
+</head>
+<body>
+<main>
+<h1 id="reprendre-son-devis-lot-4--la-case-réf-sur-la-ligne-et-la-facture-en-cases">Reprendre son devis, lot 4 : la case Réf. sur la ligne, et la facture en cases</h1>
+<p><em>28 décembre 2026, branche <code>claude/pensive-noether-enq6ik</code>, avec les lots 1 à 3. Niveau 3 (les migrations 0260 et 0273) : la batterie (<code>npm run verifier:avant-livraison</code>) et <code>main</code> attendent son « oui ».</em></p>
+<h2 id="le-verdict">Le verdict</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Ce qu'il a demandé</th>
+<th>Verdict</th>
+<th>Ce qui le fonde</th>
+</tr></thead><tbody>
+<tr>
+<td>une case « Réf. » sur chaque ligne, seulement si le devis part en cases avec une colonne Réf.</td>
+<td><strong>fait</strong></td>
+<td><code>montreLaReference</code>, <code>src/lib/tableau-en-cases.ts</code> ; <code>avecReference</code>, <code>src/app/chantiers/[id]/devis-complet/page.tsx</code> ; la case : <code>ChampNu</code> (<code>dansLaLigne</code>), <code>ChampsDuDevis.tsx</code> ; en navigateur, forme Cause, puis cases sans Réf., puis cases avec Réf. : <code>scripts/test-facture-en-cases-e2e.ts</code></td>
+</tr>
+<tr>
+<td>la même case sur la facture</td>
+<td><strong>fait</strong></td>
+<td><code>avecReference</code>, <code>src/app/chantiers/[id]/facture/travaux-supplementaires/page.tsx</code> ; la référence descend du devis (<code>lignes_facture.reference</code>, migration 0273), se retape (<code>majLigneDeFacture</code>, <code>src/server/repositories/factures.ts</code>) ; <code>scripts/test-facture-en-cases-db.ts</code>, <code>scripts/test-facture-en-cases-e2e.ts</code></td>
+</tr>
+<tr>
+<td>la facture : la A (le tableau du devis)</td>
+<td><strong>fait</strong></td>
+<td>« Comme le devis » (<code>formeDuDevis</code>), suivi par <code>formeImprimee</code> et <code>formeDeLaFacture</code>, <code>src/lib/reglages-du-papier.ts</code> ; d'office quand la facture n'a pas de réglage (<code>factureDuDevis</code>)</td>
+</tr>
+<tr>
+<td>la facture : la B (son tableau à elle)</td>
+<td><strong>fait</strong></td>
+<td>« Un tableau en cases » sur la facture ouvre « Votre tableau » de la facture (<code>?document=facture</code>), parti du tableau du devis (<code>tableauDeDepart</code>) ; « Valider la facture » l'imprime, le devis garde le sien : <code>scripts/test-facture-en-cases-e2e.ts</code></td>
+</tr>
+<tr>
+<td>la photo de sa facture lit son tableau</td>
+<td><strong>fait en base</strong> ; <strong>pas vérifiable ICI</strong> sur un vrai modèle</td>
+<td><code>reprendreAllureLue</code>, <code>src/server/ai/services/lire-allure-devis.ts</code> ; <code>scripts/test-allure-photo-db.ts</code>. OpenAI répond 429 (<code>credit_balance_exhausted</code>) à cette session ; une facture inventée est ajoutée au banc : <code>npx tsx scripts/eprouver-tableau-de-la-photo.mts</code>, à jouer sur son espace</td>
+</tr>
+<tr>
+<td>une facture déjà envoyée ne change pas</td>
+<td><strong>fait</strong></td>
+<td><code>factures.doc_forme</code>, figée à l'émission ; l'exemplaire acquitté la relit : <code>scripts/test-facture-en-cases-db.ts</code></td>
+</tr>
+<tr>
+<td>« des tests en base réelle, plusieurs situations »</td>
+<td><strong>fait</strong></td>
+<td>228 suites Node et base, 142 suites navigateur, la migration sur une base habitée (<code>scripts/test-migration-0273-base-habitee.ts</code>) : les chiffres plus bas</td>
+</tr>
+<tr>
+<td>« pas de doublon, pas de rustine, la racine »</td>
+<td><strong>fait</strong> pour le lot ; une dette relevée hors du lot</td>
+<td>ce que la correction a supprimé, ci-dessous ; les 34 sommes décimales écrites en ligne hors du lot : <code>docs/doublons-et-rustines.md</code></td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-que-la-correction-a-supprimé">Ce que la correction a supprimé</h2>
+<ul>
+<li><code>ChampReference.tsx</code>, une seconde case de texte qui refaisait <code>ChampNu</code> : la case Réf. est <code>ChampNu</code> (<code>dansLaLigne</code>), la même sur le devis et la facture ;</li>
+<li>la référence ôtée à un prix retapé (<code>patch.reference = null</code>, <code>lignes-prix.ts</code>), sa remise dans <code>direLeRefusDuChiffre</code> et dans <code>sansLeFournisseur</code> (<code>DevisCompletClient.tsx</code>), et <code>referenceSansLeFournisseur</code> (<code>src/lib/prix-achat.ts</code>), qui ne servait plus ;</li>
+<li>le champ <code>reference</code> de <code>NombreDeLigneRefuseError.enBase</code>, qui n'avait plus rien à dire ;</li>
+<li>la règle « la facture n'a pas de tableau en cases » : <code>repriseParLaFacture</code> lui laissait le sien, la photo d'une facture jetait son tableau (« le tableau ne se reprend que sur le devis »), la fiche de l'assistant disait « du devis seulement » ;</li>
+<li>les trois lectures de <code>?document=</code> écrites en ligne (<code>allure/page.tsx</code>, <code>tableau/page.tsx</code>, <code>placer/page.tsx</code>) : <code>documentDemande</code> ; l'adresse bâtie à la main, qui écrivait deux <code>?</code> (<code>adresseDe</code>, par <code>URLSearchParams</code>) ;</li>
+<li>trois sommes décimales écrites en ligne, et leurs <code>import Decimal</code> : <code>pageEnCases</code> de <code>devis-pdf.ts</code>, <code>pageEnCases</code> de <code>facture-pdf.ts</code> (par <code>totalRecu</code>), et <code>totalRecu</code> lui-même : <code>sommeDesMontants</code> (<code>src/lib/euros.ts</code>) ;</li>
+<li>six accords en ligne : le <code>compte</code> local de <code>tableau-en-cases.ts</code>, et <code>${n} ${n &gt; 1 ? … : …}</code> dans <code>DossierEnCours.tsx</code>, <code>termines/comptable/page.tsx</code>, <code>FeuilleMainDoeuvre.tsx</code>, <code>pour-mon-comptable.ts</code>, <code>zones-deplacement.ts</code> : <code>nombreAccorde</code> (<code>src/lib/accord.ts</code>), et <code>scripts/test-accord.ts</code> refuse désormais cette forme ;</li>
+<li>les lignes de la retouche dictée rendues champ par champ (<code>appliquerRetouchesAction</code>, <code>src/app/chantiers/[id]/devis-complet/actions.ts</code>), et les trois commentaires qui recensaient chaque oubli : elles repartent entières, par <code>lignesALEcran</code>, comme après un forfait ;</li>
+<li>la seconde écriture de la règle de <code>formeQuittee</code> dans <code>avecLaFormeDuDevis</code> : elle passe par <code>avecLaForme</code> ;</li>
+<li>deux cas de <code>scripts/test-votre-tableau-e2e.ts</code> qui tenaient l'ancienne règle (la facture sans tableau, « La même chose » qui ne lui donnait pas celui du devis), réécrits sur la nouvelle.</li>
+</ul>
+<h2 id="ce-qui-a-été-fait-autrement-et-pourquoi">Ce qui a été fait autrement, et pourquoi</h2>
+<ul>
+<li><strong>Un prix retapé garde la référence.</strong> Au lot 2, la référence tombait avec la mention du fournisseur. Elle nomme l'article, pas d'où vient son prix : une référence qu'il a retouchée à la main se perdait au premier prix retapé (trouvaille 13). C'est un changement de règle ; s'il veut l'inverse, une ligne de <code>lignes-prix.ts</code> le rend.</li>
+<li><strong>La facture suit le devis tant qu'il n'a rien choisi.</strong> Une facture sans réglage, ou rangée avant 0273 sans la clé <code>formeDuDevis</code>, prend le tableau du devis (<code>lireReglages</code>) : la lire « Forme Cause » aurait changé ses factures sans un geste.</li>
+<li><strong>La carte « Comme le devis » est toujours là sur la facture</strong>, même quand le devis est en forme Cause : sans elle, une facture qui avait son tableau ne pouvait plus revenir à suivre le devis (trouvaille 7).</li>
+<li><strong>Suivre plutôt que copier.</strong> « Comme le devis » ne recopie pas le tableau du devis dans la facture : un tableau réglé une fois sert les deux, comme il le voulait avec la A.</li>
+<li><strong>La facture d'acompte et l'avoir restent en forme Cause</strong> : il ne les a pas demandés.</li>
+</ul>
+<h2 id="la-demande">La demande</h2>
+<blockquote>la À mais ça cets seulement si dans son devis il garde la forme tableau et que son tableau comporte une ligne réf on est d'accord tu ne met pas ça sur mon devis</blockquote>
+<blockquote>Pour la facture faut mettre à la fois la À et la B</blockquote>
+<p>Ses réponses devant <code>appli/soignee/sa-reference-sur-la-ligne.html</code> et <code>appli/soignee/la-facture-en-cases.html</code>. Et sa consigne toujours valable :</p>
+<blockquote>Vérifie qu'il n'y a pas de doublon pas de rustine tout soit corriger à la racine / Je veux des teste en base réel pour vérifier avec plusieurs situation que tout fonctionne et rien n'ai passer ailleurs / Corrige à chaque problème et revérifie que ça fonctionne</blockquote>
+<h2 id="les-inventaires">Les inventaires</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Liste</th>
+<th>Commande qui l'a tirée du code</th>
+<th>Nombre</th>
+</tr></thead><tbody>
+<tr>
+<td>fichiers de code du lot 4</td>
+<td>les fichiers des commits du lot, sans ceux que la fusion de <code>main</code> (<code>3138a67</code>) a apportés : <code>{ git show --format= --name-only 63296c7 -- src drizzle; git log --format= --name-only 3138a67..HEAD -- src drizzle; } | sort -u</code></td>
+<td>42 (dont <code>ChampReference.tsx</code>, supprimé)</td>
+</tr>
+<tr>
+<td>scripts du lot 4</td>
+<td>les mêmes commandes sur <code>scripts</code></td>
+<td>17, dont 3 neufs</td>
+</tr>
+<tr>
+<td>fichiers relus par les gardes d'écriture</td>
+<td>la même commande sans chemin (<code>{ git show --format= --name-only 63296c7; git log --format= --name-only 3138a67..HEAD; } | sort -u</code>), plus la page de ce document</td>
+<td>70, dont <code>ChampReference.tsx</code>, supprimé : 69 relus</td>
+</tr>
+<tr>
+<td>écrans atteints par les quatre lots</td>
+<td><code>npm run niveau</code> (154 fichiers contre <code>main</code>)</td>
+<td>96</td>
+</tr>
+<tr>
+<td>modules du lot dont le code a bougé</td>
+<td>pour chaque fichier <code>.ts</code> ou <code>.tsx</code> de <code>src/</code> du lot, les lignes <code>+</code> ou <code>-</code> du diff qui ne sont ni un commentaire ni vides ; <code>entreprises.ts</code> et <code>devis.ts</code> n'ont changé que dans leurs commentaires</td>
+<td>37 sur 39</td>
+</tr>
+<tr>
+<td>suites Node et base de ces modules</td>
+<td>pour chacun, <code>grep -lF -e "src/&lt;module&gt;\"" -e "@/&lt;module&gt;\"" scripts/test-*.ts | grep -v e2e</code>, réunis</td>
+<td>210 (sur 797)</td>
+</tr>
+<tr>
+<td>suites Node et base jouées</td>
+<td>ces 210, plus 18 jouées au premier jet par le nom des règles et des écrans (<code>test-somme-des-montants</code>, <code>test-migration-0273-base-habitee</code>, <code>test-mode-emploi</code>, <code>test-places-du-papier</code>, les suites du comptable…)</td>
+<td>228 : 131 au premier jet, 97 après la seconde revue, qui a relevé que la liste du premier jet n'avait pas sa commande</td>
+</tr>
+<tr>
+<td>suites navigateur des écrans touchés</td>
+<td><code>grep -lE 'devis-complet|travaux-supplementaires|reglages/documents|termines/comptable|equipe/zones|jours-travailles|tableau-du-papier|/facture' scripts/*e2e*.ts</code>, sans les deux aides (<code>_creer-chantier-e2e</code>, <code>_facture-neuve-e2e</code>)</td>
+<td>142 : 119 au premier jet, 23 après la seconde revue (la facture, ses acomptes, le dossier du comptable)</td>
+</tr>
+<tr>
+<td>sommes décimales écrites en ligne</td>
+<td><code>git grep -n -E 'reduce\(\(\w+, \w+\) =&gt; \w+\.plus\(' -- src</code></td>
+<td>35, dont <code>sommeDesMontants</code> elle-même : 34 hors du lot, relevées</td>
+</tr>
+<tr>
+<td>accords écrits en ligne</td>
+<td><code>git grep -n -E '\$\{\w+\} \$\{\w+ &gt; 1 \?' -- src</code></td>
+<td>0 (6 avant)</td>
+</tr>
+<tr>
+<td>appelants des règles touchées</td>
+<td><code>git grep -n -F "&lt;nom&gt;(" -- src</code></td>
+<td>48 : <code>formeImprimee</code> 2, <code>formeQuiSImprime</code> 3, <code>montreLaReference</code> 2, <code>sommeDesMontants</code> 5, <code>totalRecu</code> 7, <code>adresseDe</code> 8, <code>documentDemande</code> 3, <code>ligneOuverteAEcrire</code> 5, <code>lireReglages</code> 6, <code>majLigneDeFacture</code> 2, <code>papierDuTableauDeLaFacture</code> 2, <code>lignesALEcran</code> 3 ; <code>&lt;ChampNu</code> 13 dans 2 fichiers ; <code>docForme</code> 6 dans 3 fichiers</td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-que-chaque-modification-peut-casser-ailleurs">Ce que chaque modification peut casser ailleurs</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Modification</th>
+<th>Le même défaut ailleurs</th>
+<th>Qui emploie ce qui a été touché</th>
+<th>Ce qui y a été joué (la suite, ou « pas vérifié »)</th>
+</tr></thead><tbody>
+<tr>
+<td>la case Réf. (<code>ChampNu</code>, <code>dansLaLigne</code>, <code>CASE_DE_LIGNE</code>)</td>
+<td><code>git grep -n 'repere: "reference-ligne"' -- src</code> : 2, les deux écrans, par la même case</td>
+<td><code>&lt;ChampNu</code> : 13 emplois dans <code>DevisCompletClient.tsx</code> et <code>TravauxSupplementairesClient.tsx</code> ; <code>CASE_DE_LIGNE</code> aussi pour <code>ChiffreSaisi</code></td>
+<td><code>test-facture-en-cases-e2e</code>, <code>test-devis-complet-e2e</code>, <code>test-ligne-ouverte-devis-e2e</code>, <code>test-ligne-ouverte-facture-e2e</code> ; <code>test-chiffre-dans-la-case</code> (F), rougi par la constante puis rendu juste</td>
+</tr>
+<tr>
+<td>la référence gardée au prix retapé (<code>lignes-prix.ts</code>)</td>
+<td><code>git grep -n "reference: null" -- src/server/repositories/lignes-prix.ts src/app/chantiers</code> : 0 ; une référence ne devient vide que par <code>referenceAdmise</code> (<code>git grep -n "referenceAdmise(" -- src</code> : 4), la case vidée ou trop longue</td>
+<td><code>git grep -n -F "modifierLignePrix(" -- src</code> : 4 ; le devis, la reprise des prix, les forfaits</td>
+<td><code>test-facture-en-cases-db</code>, <code>test-tableau-en-cases-db</code>, <code>test-nombres-de-ligne-db</code>, <code>test-achat-retenu-db</code>, <code>test-reprise-des-prix*</code></td>
+</tr>
+<tr>
+<td>la référence de la ligne de facture (0273, <code>factures.ts</code>)</td>
+<td><code>git grep -n "unite: l.unite|reference: l.reference" -- src/server/repositories/factures.ts</code> : 3 recopies de l'unité, chacune suivie de la référence</td>
+<td>la facture née du devis, lier et délier un forfait, <code>majLigneDeFacture</code>, le PDF</td>
+<td><code>test-facture-en-cases-db</code> (11 essais), <code>test-lier-en-forfait*</code>, <code>test-facture-pdf</code>, <code>test-migration-0273-base-habitee</code></td>
+</tr>
+<tr>
+<td>la facture et son tableau (<code>formeImprimee</code>, <code>formeDuDevis</code>, <code>factureDuDevis</code>, <code>lireReglages</code>)</td>
+<td><code>git grep -c "formeDuDevis" -- src</code> : 4 fichiers, la règle, l'écran, l'action, et un nom local de <code>devis-complet/page.tsx</code></td>
+<td><code>git grep -n -E 'formeImprimee\(|lireReglages\(' -- src</code> : 8 ; « L'allure », « Votre tableau », « Placer », le PDF de la facture, la photo</td>
+<td><code>test-reglages-du-papier</code>, <code>test-allure-de-la-facture-db</code>, <code>test-allure-photo-db</code>, <code>test-tableau-en-cases-db</code>, <code>test-votre-tableau-e2e</code>, <code>test-allure-de-mes-devis-e2e</code>, <code>test-placer-mon-logo-e2e</code>, <code>test-papier-facture-e2e</code></td>
+</tr>
+<tr>
+<td>la forme figée à l'émission (<code>docForme</code>)</td>
+<td><code>git grep -n "docPlaces|docForme" -- src/server/repositories/factures.ts</code> : la forme se fige et se relit là où les places le font (2542 et 2543, 2854 et 2857)</td>
+<td><code>git grep -n docForme -- src</code> : 6 dans 3 fichiers ; l'émission, l'exemplaire acquitté</td>
+<td><code>test-facture-en-cases-db</code>, <code>test-envoyer-la-facture-e2e</code>, <code>test-facture-retour-apres-pdf-e2e</code></td>
+</tr>
+<tr>
+<td>l'adresse et le document de l'adresse (<code>adresseDe</code>, <code>documentDemande</code>)</td>
+<td><code>git grep -n '=== "facture" ? "facture" : "devis"' -- src</code> : <code>documentDemande</code>, et deux lectures d'une autre chose (le genre d'une pièce importée, <code>fournisseurs/actions.ts:355</code>, <code>import-pieces.ts:671</code>)</td>
+<td><code>git grep -n -E 'adresseDe\(|documentDemande\(' -- src</code> : 11</td>
+<td><code>test-facture-en-cases-e2e</code> (« Placer » et son retour), <code>test-votre-tableau-e2e</code></td>
+</tr>
+<tr>
+<td>les sommes (<code>sommeDesMontants</code>)</td>
+<td>34 hors du lot, relevées (<code>docs/doublons-et-rustines.md</code>)</td>
+<td><code>git grep -n -F "sommeDesMontants(" -- src</code> : 5 ; les acomptes, le PDF du devis et de la facture</td>
+<td><code>test-somme-des-montants</code>, <code>test-acomptes-*</code>, <code>test-facture-pdf</code>, <code>test-paiements-facture-db</code>, <code>test-dossier-*</code></td>
+</tr>
+<tr>
+<td>les accords (<code>nombreAccorde</code>)</td>
+<td>0 forme en ligne ; <code>test-accord</code> la refuse</td>
+<td><code>git grep -n -F "nombreAccorde(" -- src</code> : 61 ; le dossier du comptable, la feuille de main d'œuvre, les zones</td>
+<td><code>test-accord</code>, <code>test-pour-mon-comptable*</code>, <code>test-jours-travailles*</code>, <code>test-pour-mon-comptable-e2e</code>, <code>test-jours-dans-equipe-e2e</code>, <code>test-feuille-main-oeuvre-e2e</code></td>
+</tr>
+<tr>
+<td>la fiche de l'assistant (<code>fiches-mode-emploi/reglages.ts</code>)</td>
+<td><code>git grep -n "du devis seulement" -- src</code> : seules restent les mentions, vraies</td>
+<td>l'assistant, <code>docs/assistant-questions-reponses.md</code></td>
+<td><code>test-mode-emploi</code> (39), le document régénéré (<code>scripts/engendrer-questions-reponses.ts</code>)</td>
+</tr>
+<tr>
+<td>la mémoire (<code>ARCHITECTURE.md</code> §781 et §782, <code>TODO.md</code>, <code>PROJECT_STATE.md</code>, <code>appli/essais.html</code>, <code>docs/doublons-et-rustines.md</code>)</td>
+<td><code>git grep -n "la facture n'en a pas|que seul le devis en cases" -- src</code> : 0</td>
+<td><code>node scripts/verifier-memoire.mjs</code></td>
+<td><code>node scripts/verifier-memoire.mjs</code></td>
+</tr>
+</tbody></table></div>
+<h2 id="les-chiffres-des-contrôles-sur-le-code-livré">Les chiffres des contrôles, sur le code livré</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Contrôle</th>
+<th>Résultat</th>
+</tr></thead><tbody>
+<tr>
+<td>les 131 suites Node et base du premier jet, une à une, base montée</td>
+<td>130 vertes et 1 rouge (<code>test-chiffre-dans-la-case</code>, F), corrigée puis verte deux fois</td>
+</tr>
+<tr>
+<td>les 106 suites de la seconde passe (les 97 qui manquaient, et les 9 qui lisent l'action ou la règle retouchées par la seconde revue, rejouées)</td>
+<td>105 vertes et 1 rouge : l'essai neuf de <code>test-facture-en-cases-db</code> attendait l'unité « m », que la base range « ml » ; il compare désormais à la ligne relue en base, vert deux fois</td>
+</tr>
+<tr>
+<td>en tout</td>
+<td>228 suites Node et base distinctes, vertes sur le code livré</td>
+</tr>
+<tr>
+<td>les 119 suites navigateur du premier jet, sous le décor de la batterie (sans clés d'IA)</td>
+<td>118 vertes et 1 rouge : <code>test-facture-en-cases-e2e</code> cherchait la référence de son chantier sur la page de « Votre tableau », qui montre la dernière facture émise (<code>saFactureDeReglage</code>) ; il vise désormais la colonne Réf.</td>
+</tr>
+<tr>
+<td>les 26 suites de la seconde passe, construites sur le code corrigé : les 23 qui manquaient, et <code>test-facture-en-cases-e2e</code>, <code>test-votre-tableau-e2e</code>, <code>test-lier-en-forfait-e2e</code> (l'action du forfait partage désormais <code>lignesALEcran</code>)</td>
+<td>26 sur 26 ; <code>test-facture-en-cases-e2e</code> rejouée seule ensuite, verte : deux fois verte depuis sa correction</td>
+</tr>
+<tr>
+<td>en tout</td>
+<td>142 suites navigateur distinctes, vertes sur le code livré</td>
+</tr>
+<tr>
+<td><code>npx tsc --noEmit -p .</code></td>
+<td>0 erreur (hors la ligne périmée de <code>.next/types/validator.ts</code>, que la construction réécrit)</td>
+</tr>
+<tr>
+<td><code>scripts/garde-tirets.mjs</code>, <code>scripts/garde-doublons.mjs</code>, sur les 69 fichiers</td>
+<td>rien de relevé</td>
+</tr>
+<tr>
+<td><code>test-pas-de-doublon</code>, <code>test-pas-de-code-mort</code>, <code>test-pas-de-pansement</code>, <code>test-couches</code></td>
+<td>« aucun doublon neuf », « aucun fichier mort », « aucun des 6 marqueurs », « aucune remontée nouvelle »</td>
+</tr>
+<tr>
+<td><code>test-chartes-lisibles</code>, <code>test-aucune-couleur-en-clair</code>, <code>test-aucune-fleche</code>, <code>test-nom-cause</code>, <code>test-toujours-un-retour</code>, <code>test-une-seule-recherche</code>, <code>test-aucun-tiret</code>, <code>test-todo-sans-titre-menteur</code></td>
+<td>tous verts (17 chartes, 21 écrans sans couleur en clair, 561 écrans avec leur retour)</td>
+</tr>
+<tr>
+<td><code>node scripts/verifier-memoire.mjs</code></td>
+<td>« Mémoire du dépôt cohérente (8 fichiers vérifiés, 3 rappel(s) armé(s)) », après avoir écrit en entier deux chemins abrégés qu'il refusait</td>
+</tr>
+<tr>
+<td>la consigne de la photo sur un vrai modèle</td>
+<td><strong>pas vérifiable ICI</strong> : OpenAI répond 429</td>
+</tr>
+</tbody></table></div>
+<h2 id="chaque-contrôle-vu-rouge">Chaque contrôle vu rouge</h2>
+<p>Chaque contrôle neuf, vu rouge sur son défaut remis, puis le fichier rendu (<code>cmp</code>) :</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Le défaut remis</th>
+<th>La suite qui l'a vu</th>
+</tr></thead><tbody>
+<tr>
+<td>la référence non recopiée du devis à la facture</td>
+<td><code>test-facture-en-cases-db</code></td>
+</tr>
+<tr>
+<td>la forme non figée à l'émission</td>
+<td><code>test-facture-en-cases-db</code></td>
+</tr>
+<tr>
+<td>l'exemplaire acquitté sur la forme du jour</td>
+<td><code>test-facture-en-cases-db</code></td>
+</tr>
+<tr>
+<td>la référence perdue au délier</td>
+<td><code>test-facture-en-cases-db</code></td>
+</tr>
+<tr>
+<td><code>majLigneDeFacture</code> sans la référence</td>
+<td><code>test-facture-en-cases-db</code></td>
+</tr>
+<tr>
+<td>la référence absente des lignes du PDF de la facture</td>
+<td><code>test-facture-en-cases-db</code></td>
+</tr>
+<tr>
+<td>la facture sans réglage qui ne suit plus le devis (<code>factureDuDevis</code>), deux formes</td>
+<td><code>test-facture-en-cases-db</code></td>
+</tr>
+<tr>
+<td><code>formeImprimee</code> qui ignore « Comme le devis »</td>
+<td><code>test-facture-en-cases-db</code></td>
+</tr>
+<tr>
+<td>le net imprimé sous la bande des totaux</td>
+<td><code>test-facture-en-cases-db</code></td>
+</tr>
+<tr>
+<td>l'acompte absent de la bande</td>
+<td><code>test-facture-en-cases-db</code></td>
+</tr>
+<tr>
+<td>le tampon ACQUITTÉE absent de la page en cases</td>
+<td><code>test-facture-en-cases-db</code></td>
+</tr>
+<tr>
+<td>« Votre tableau » de la facture sur le brouillon du devis</td>
+<td><code>test-facture-en-cases-db</code></td>
+</tr>
+<tr>
+<td>la référence ôtée à tout prix retapé</td>
+<td><code>test-facture-en-cases-db</code>, <code>test-tableau-en-cases-db</code></td>
+</tr>
+<tr>
+<td>la photo d'une facture qui ne prend pas son tableau</td>
+<td><code>test-allure-photo-db</code></td>
+</tr>
+<tr>
+<td><code>formeDuDevis</code> absent lu « Forme Cause »</td>
+<td><code>test-facture-en-cases-db</code>, <code>test-reglages-du-papier</code></td>
+</tr>
+<tr>
+<td>une ligne ouverte dont la référence ne la fait pas naître</td>
+<td><code>test-ligne-ouverte-devis</code></td>
+</tr>
+<tr>
+<td>la borne de 80 caractères de 0273 relâchée</td>
+<td><code>test-migration-0273-base-habitee</code></td>
+</tr>
+<tr>
+<td>un défaut posé sur <code>doc_forme</code> par 0273 (les factures émises changeraient)</td>
+<td><code>test-migration-0273-base-habitee</code></td>
+</tr>
+<tr>
+<td>un accord écrit en ligne remis dans <code>zones-deplacement.ts</code></td>
+<td><code>test-accord</code></td>
+</tr>
+<tr>
+<td>la case Réf. montrée sur tout devis en cases, colonne Réf. ou non</td>
+<td><code>test-facture-en-cases-e2e</code> (« un tableau sans colonne Réf. montre une case Réf. »)</td>
+</tr>
+<tr>
+<td>la carte « Comme le devis » jamais prise sur la facture</td>
+<td><code>test-facture-en-cases-e2e</code> (le seul cas rouge)</td>
+</tr>
+<tr>
+<td>la case partagée rétrécie (<code>CASE_DE_LIGNE</code> en <code>w-12</code>)</td>
+<td><code>test-chiffre-dans-la-case</code> (F)</td>
+</tr>
+<tr>
+<td>la retouche dictée qui rend ses lignes sans la référence</td>
+<td><code>test-facture-en-cases-db</code> (« une retouche dictée rend ses lignes entières »)</td>
+</tr>
+<tr>
+<td>la retouche dictée rendue champ par champ, comme avant (sans l'unité ni la catégorie)</td>
+<td><code>test-facture-en-cases-db</code>, le même essai</td>
+</tr>
+<tr>
+<td>« Comme le devis » qui oublie le tableau de la facture au lieu de le garder sous la main</td>
+<td><code>test-reglages-du-papier</code></td>
+</tr>
+</tbody></table></div>
+<p>Une mutation a survécu au premier jet, posée sur un détour sans effet : le détour est parti, et la mutation refaite sur le code simplifié a rougi.</p>
+<h2 id="la-revue-indépendante">La revue indépendante</h2>
+<p>Jouée deux fois (<code>.claude/skills/revue-des-oublis/SKILL.md</code>), chaque fois sur la demande, les inventaires et « ce que chaque modification peut casser ailleurs » écrits. Chaque trouvaille a été relue dans le code avant d'être corrigée ou écartée.</p>
+<p><strong>La première revue</strong>, sur le premier jet : quinze trouvailles.</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Ce qu'elle a cherché</th>
+<th>Ce qu'elle a trouvé</th>
+<th>Ce que la session en a fait, et ce qu'elle a lu pour le dire</th>
+</tr></thead><tbody>
+<tr>
+<td>le lien « Placer » de « Votre tableau », lu dans <code>src/app/reglages/documents/allure/tableau/TableauClient.tsx</code></td>
+<td>il écrivait <code>?document=facture?depuis=tableau</code> : deux <code>?</code></td>
+<td>corrigée : l'adresse se bâtit par <code>URLSearchParams</code> (<code>src/lib/reglages-du-papier.ts:395</code>, <code>adresseDe</code>) ; <code>test-facture-en-cases-e2e</code></td>
+</tr>
+<tr>
+<td>le retour de « Placer », lu dans <code>src/app/reglages/documents/allure/placer/page.tsx</code></td>
+<td>venu du tableau de la facture, il ramenait au tableau du devis</td>
+<td>corrigée : <code>placer/page.tsx:45</code> garde le document de l'adresse ; <code>test-facture-en-cases-e2e</code></td>
+</tr>
+<tr>
+<td>la naissance de la ligne ouverte, lue dans <code>src/lib/ligne-ouverte-devis.ts</code></td>
+<td>une ligne neuve dont la référence est tapée la première ne naissait pas</td>
+<td>corrigée : <code>ligne-ouverte-devis.ts:136</code> ; <code>test-ligne-ouverte-devis</code></td>
+</tr>
+<tr>
+<td>les suites navigateur de « Votre tableau », <code>grep -n "facture" scripts/test-votre-tableau-e2e.ts</code></td>
+<td>deux cas tenaient encore « la facture n'a pas de tableau »</td>
+<td>corrigée : réécrits sur la nouvelle règle (<code>test-votre-tableau-e2e.ts:331</code>) ; 16 sur 16</td>
+</tr>
+<tr>
+<td>les chemins de la mémoire, <code>node scripts/verifier-memoire.mjs</code></td>
+<td>un chemin de <code>CHANGELOG.md</code> ramené par la fusion de <code>main</code></td>
+<td>corrigée : relu dans <code>CHANGELOG.md:9</code> et suivantes ; <code>verifier-memoire</code> cohérent</td>
+</tr>
+<tr>
+<td>la lecture d'un réglage rangé avant 0273, dans <code>src/lib/reglages-du-papier.ts</code> (<code>lireReglages</code>)</td>
+<td>sans la clé <code>formeDuDevis</code>, une facture se lisait « Forme Cause »</td>
+<td>corrigée : absent veut dire « suit le devis » (<code>reglages-du-papier.ts:126</code>) ; <code>test-reglages-du-papier</code>, <code>test-facture-en-cases-db</code></td>
+</tr>
+<tr>
+<td>les cartes du tableau, lues dans <code>src/app/reglages/documents/allure/AllureClient.tsx</code></td>
+<td>« Comme le devis » cachée quand le devis est en forme Cause : plus de retour possible</td>
+<td>corrigée : la carte est toujours là sur la facture (<code>AllureClient.tsx:144</code>, <code>:566</code>) ; <code>test-facture-en-cases-e2e</code></td>
+</tr>
+<tr>
+<td>les suites des migrations, <code>ls scripts/test-migration-*-base-habitee.ts</code></td>
+<td>la migration 0273 n'avait pas la sienne</td>
+<td>corrigée : <code>scripts/test-migration-0273-base-habitee.ts</code>, 5 cas, vue rouge sur deux défauts remis</td>
+</tr>
+<tr>
+<td>la fiche de l'assistant, <code>grep -n "du devis seulement" src/lib/fiches-mode-emploi/reglages.ts</code></td>
+<td>elle disait le tableau « du devis seulement »</td>
+<td>corrigée : <code>fiches-mode-emploi/reglages.ts:529</code> et <code>:548</code> ; <code>docs/assistant-questions-reponses.md</code> régénéré ; <code>test-mode-emploi</code> (39)</td>
+</tr>
+<tr>
+<td>les textes qui décrivent la facture, <code>git grep -n "la facture n'en a pas"</code> dans <code>ARCHITECTURE.md</code>, <code>TODO.md</code>, <code>appli/essais.html</code>, <code>PROJECT_STATE.md</code></td>
+<td>des textes périmés, deux commentaires, et pas d'entrée au <code>CHANGELOG.md</code></td>
+<td>corrigée : <code>CHANGELOG.md:11</code>, <code>ARCHITECTURE.md</code> §781 et §782 ; la même commande rend 0</td>
+</tr>
+<tr>
+<td>les sommes décimales du lot, <code>git grep -n -E 'reduce\(\(\w+, \w+\) =&gt; \w+\.plus\(' -- src</code></td>
+<td>une somme écrite en ligne dans <code>devis-pdf.ts</code></td>
+<td>corrigée avec ses deux sœurs du lot : <code>devis-pdf.ts:387</code>, <code>acomptes-facture.ts:337</code> ; les 34 hors du lot relevées dans <code>docs/doublons-et-rustines.md</code>, pas corrigées : beaucoup gardent un <code>Decimal</code> pour la suite du calcul ou arrondissent autrement</td>
+</tr>
+<tr>
+<td>les accords écrits en ligne, <code>git grep -n -E '\$\{\w+\} \$\{\w+ &gt; 1 \?' -- src</code></td>
+<td>cinq copies</td>
+<td>corrigée : <code>nombreAccorde</code> (par exemple <code>zones-deplacement.ts:102</code>) ; <code>test-accord</code> les refuse, vu rouge sur une copie remise</td>
+</tr>
+<tr>
+<td>ce qu'un prix retapé fait de la référence, lu dans <code>src/server/repositories/lignes-prix.ts</code></td>
+<td>une référence retouchée à la main se perdait au premier prix retapé</td>
+<td>corrigée : la référence reste (<code>lignes-prix.ts:440</code>) ; <code>test-facture-en-cases-db</code>, <code>test-tableau-en-cases-db</code></td>
+</tr>
+<tr>
+<td>les doublons de la case et de la lecture de l'adresse, <code>node scripts/garde-doublons.mjs</code> et <code>git grep -n 'document === "facture"' -- src/app</code></td>
+<td><code>ChampReference</code> refaisait <code>ChampNu</code> ; <code>?document=</code> lu en trois copies</td>
+<td>corrigée : <code>ChampNu</code> (<code>dansLaLigne</code>, <code>ChampsDuDevis.tsx:137</code>), <code>documentDemande</code> (<code>reglages-du-papier.ts:400</code>)</td>
+</tr>
+<tr>
+<td>les suites navigateur du lot, <code>ls scripts/*e2e*.ts</code> contre les écrans touchés</td>
+<td>aucune suite pour la case Réf., « Comme le devis », « Votre tableau » de la facture</td>
+<td>corrigée : <code>scripts/test-facture-en-cases-e2e.ts</code>, huit cas, vue rouge sur deux défauts remis</td>
+</tr>
+<tr>
+<td>ce qu'elle n'a pas pu vérifier</td>
+<td>la lecture de la photo d'une facture sur un vrai modèle</td>
+<td><strong>pas vérifiable ICI</strong> : OpenAI répond 429 (<code>credit_balance_exhausted</code>) à cette session ; la facture inventée est ajoutée à <code>scripts/eprouver-tableau-de-la-photo.mts</code>, à jouer sur son espace</td>
+</tr>
+</tbody></table></div>
+<p>Trouvé par les suites, pas par la revue : la case partagée (<code>CASE_DE_LIGNE</code>) cachait sa largeur au contrôle F ; la mesure suit désormais une classe nommée dans le fichier (<code>scripts/test-chiffre-dans-la-case.ts</code>, <code>avecSesClassesNommees</code>).</p>
+<p><strong>La seconde revue</strong>, sur le lot corrigé : six trouvailles.</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Ce qu'elle a cherché</th>
+<th>Ce qu'elle a trouvé</th>
+<th>Ce que la session en a fait, et ce qu'elle a lu pour le dire</th>
+</tr></thead><tbody>
+<tr>
+<td>les actions dont l'écran se recale sur ce qu'elles rendent, lues dans <code>src/app/chantiers/[id]/devis-complet/actions.ts</code> et <code>DevisCompletClient.tsx:1428</code></td>
+<td>la retouche dictée rendait ses lignes champ par champ, sans la référence : la case Réf. se vidait, et le premier passage l'effaçait en base</td>
+<td>corrigée à la racine : les lignes repartent entières, par <code>lignesALEcran</code> (<code>actions.ts:470</code>, <code>:672</code>), l'unité et la catégorie aussi, que la même action oubliait (<code>recalerSurLaBase</code> garde la valeur de l'écran quand la base n'a pas bougé : le rafraîchissement ne réparait rien) ; <code>test-facture-en-cases-db</code>, vu rouge sur la référence ôtée et sur l'ancien retour champ par champ. Le même défaut ailleurs : <code>git grep -n -E "setLignes\((pose|fait|apres|r)\.lignes" -- src/app</code> en donne 5 : les deux glissés partent des lignes de l'écran, le forfait des lignes entières, la fiche de chantier n'a pas de case Réf. ; la facture recale les siennes avec la référence (<code>TravauxSupplementairesClient.tsx:842</code>)</td>
+</tr>
+<tr>
+<td>le choix d'un prix fournisseur, <code>src/server/repositories/lignes-prix.ts:457</code> et <code>src/lib/prix-achat.ts:156</code></td>
+<td>un article sans référence vide la case Réf. tapée</td>
+<td><strong>écartée</strong> : la référence suit l'article choisi ; garder l'ancienne imprimerait sur son devis celle d'un autre article (CL-25R sous un bouchon, <code>test-facture-en-cases-db.ts:167</code>), et la case vide se voit aussitôt. À lui de dire s'il préfère garder celle qu'il a tapée</td>
+</tr>
+<tr>
+<td>les règles de la forme, lues dans <code>src/lib/reglages-du-papier.ts</code></td>
+<td><code>avecLaFormeDuDevis</code> réécrivait la règle de <code>formeQuittee</code> d'<code>avecLaForme</code></td>
+<td>corrigée : <code>{ ...avecLaForme(r, null), formeDuDevis: true }</code> (<code>reglages-du-papier.ts:186</code>) ; <code>test-reglages-du-papier</code>, vu rouge sur un <code>formeQuittee</code> oublié</td>
+</tr>
+<tr>
+<td>la mémoire du dépôt, <code>HANDOVER.md:8</code> et <code>ARCHITECTURE.md:45285</code></td>
+<td><code>situationOrdinaire(regimeTva)</code> sans son document, « <code>avecLaForme</code>, et nulle part ailleurs » sans « Comme le devis », §781 non marqué</td>
+<td>corrigée : la signature, « Comme le devis » par <code>avecLaForme</code>, une entrée de ce lot en tête de <code>HANDOVER.md</code>, §781 marqué « Complété » ; <code>node scripts/verifier-memoire.mjs</code> cohérent</td>
+</tr>
+<tr>
+<td>les nombres de ce document, rejoués par leurs commandes (<code>git diff --name-only</code>, <code>npm run niveau</code>, <code>grep -l "termines/comptable" scripts/*e2e*.ts</code>)</td>
+<td>16 scripts, 65 fichiers, 148, 10 suites du comptable : faux ; « 92 » et « 110 » sans commande</td>
+<td>corrigée : chaque liste a sa commande, rejouée (<code>git log --format= --name-only 3138a67..HEAD</code> : 17 scripts, 69 fichiers ; <code>npm run niveau</code> : 154 ; les listes de suites tirées des imports et des écrans). Elles ont montré 97 suites en base et 23 suites navigateur pas jouées : jouées depuis, toutes vertes (« Les chiffres des contrôles »)</td>
+</tr>
+<tr>
+<td>les écrans touchés, contre <code>.claude/rules/regarder-l-ecran.md</code></td>
+<td>aucun écran regardé</td>
+<td>corrigée : six regardés par <code>npm run voir</code> et une capture à attente longue, ci-dessous</td>
+</tr>
+<tr>
+<td>ce qu'elle n'a pas pu vérifier</td>
+<td>la retouche dictée de bout en bout, avec un vrai modèle de transcription</td>
+<td><strong>pas vérifiable ICI</strong> : la batterie coupe les clés (<code>SANS_CLES_IA</code>) et OpenAI répond 429 ; tenu par l'action, en base (<code>test-facture-en-cases-db</code>)</td>
+</tr>
+</tbody></table></div>
+<h2 id="les-écrans-regardés">Les écrans regardés</h2>
+<p>Sur l'entreprise de démo, après les suites :</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Écran</th>
+<th>Ce qui s'y voit</th>
+</tr></thead><tbody>
+<tr>
+<td>le devis, forme Cause</td>
+<td>pas de case Réf. : sa condition (« tu ne mets pas ça sur mon devis »)</td>
+</tr>
+<tr>
+<td>le devis brouillon, en cases avec une colonne Réf.</td>
+<td>une ligne « Réf. » sous chaque désignation : « HAI40 » sur la ligne référencée, « Aucune » en grisé sur l'autre</td>
+</tr>
+<tr>
+<td>la facture qui suit ce devis (<code>travaux-supplementaires</code>)</td>
+<td>« Réf. HAI41 » sur sa ligne</td>
+</tr>
+<tr>
+<td>« L'allure », onglet Facture</td>
+<td>« Comme le devis » prise d'office, « Le devis et la facture sont pareils », la miniature avec Échéance, Date des travaux, la colonne Réf. et « Net à payer », dont la case grandit sur deux lignes comme « Total TTC »</td>
+</tr>
+<tr>
+<td>« Votre tableau » de la facture</td>
+<td>la vraie page de la facture en cases : la colonne Réf. (« HAI41 »), l'échéance, « Net à payer » ; puis « Un tableau en cases » et « Placer le logo et les phrases »</td>
+</tr>
+<tr>
+<td>« Placer » de la facture, venu du tableau</td>
+<td>la même page de facture, à placer</td>
+</tr>
+</tbody></table></div>
+<p>Le badge « 1 Issue » du serveur de développement est l'avertissement de React sur <code>eval</code> sous la politique de sécurité, propre au mode développement.</p>
+<h2 id="la-mesure">La mesure</h2>
+<ul>
+<li>trouvé par la revue : 21 (15 à la première, 6 à la seconde, dont une écartée)</li>
+<li>trouvé par le patron après livraison : 0</li>
+</ul>
+<h2 id="ce-qui-reste-ouvert-et-qui-le-tranche">Ce qui reste ouvert, et qui le tranche</h2>
+<ul>
+<li><strong>La batterie, puis <code>main</code> pour les lots 1 à 4</strong> : son « oui » (<code>CLAUDE.md</code> §5 et §6).</li>
+<li><strong>La référence gardée au prix retapé</strong> : un changement de la règle du lot 2 ; à lui de dire s'il la veut autrement.</li>
+<li><strong>Un prix fournisseur sans référence vide la case Réf.</strong> (seconde revue, 2) : la référence suit l'article choisi ; à lui de dire s'il veut garder celle qu'il a tapée.</li>
+<li><strong>La photo d'une facture sur un vrai modèle</strong> : <code>npx tsx scripts/eprouver-tableau-de-la-photo.mts</code> sur son espace (quatre lectures d'image, dont la facture inventée).</li>
+<li><strong>Les 34 sommes décimales écrites en ligne</strong> hors du lot : <code>docs/doublons-et-rustines.md</code>, une vague à part.</li>
+<li><strong>La facture d'acompte et l'avoir en cases</strong> : pas demandés.</li>
+</ul>
+</main>
+</body>
+</html>

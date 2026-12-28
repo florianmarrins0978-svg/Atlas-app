@@ -6,7 +6,7 @@
 
 - **ce qu'une facture imprime se décide par `formeImprimee`** (« Comme le devis » : le tableau du devis, suivi) ; une facture émise par sa forme figée (`factures.doc_forme`) ;
 - **la case Réf. se montre par `montreLaReference` sur la forme qui s'imprime** (`formeQuiSImprime`), jamais sur le réglage en cours ;
-- **une action dont l'écran se recale sur ses lignes les rend entières** (`lignesALEcran`, `devis-complet/actions.ts`) : rendre un champ à la main oubliait le suivant, la référence après « à chiffrer » et la mise en forme ;
+- **une action dont l'écran se recale sur ses lignes les rend entières** (`lignesALEcran`, `src/app/chantiers/[id]/devis-complet/actions.ts`) : rendre un champ à la main oubliait le suivant, la référence après « à chiffrer » et la mise en forme ;
 - **la photo d'une facture sur un vrai modèle n'a pas été jouée** (OpenAI répondait 429) : `npx tsx scripts/eprouver-tableau-de-la-photo.mts`, sur son espace.
 
 ## LE TABLEAU EN CASES (27 décembre 2026), CODÉ, PAS SUR `main`

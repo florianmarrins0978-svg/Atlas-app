@@ -45332,4 +45332,4 @@ Document de retour `docs/lot-la-facture-en-cases.md`. Avant d'y toucher :
 
 - **ce qu'une facture imprime se décide par `formeImprimee`**, et une facture émise par sa forme figée ;
 - **la case Réf. se montre par `montreLaReference`** sur la forme qui s'imprime, jamais sur le réglage en cours ;
-- **une action dont l'écran se recale sur ses lignes les rend entières** (`lignesALEcran`, `devis-complet/actions.ts`) : la retouche dictée les rendait champ par champ et oubliait la référence, comme « à chiffrer » le 11 septembre 2026.
+- **une action dont l'écran se recale sur ses lignes les rend entières** (`lignesALEcran`, `src/app/chantiers/[id]/devis-complet/actions.ts`) : la retouche dictée les rendait champ par champ et oubliait la référence, comme « à chiffrer » le 11 septembre 2026.
