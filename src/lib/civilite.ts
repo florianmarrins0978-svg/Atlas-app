@@ -94,9 +94,10 @@ export function estUnePersonne(civilite: CiviliteChoisie): civilite is Civilite 
  * **« À l'étranger », sa réponse A du 27 décembre 2026**
  * (`appli/soignee/entreprise-a-l-etranger.html`) : une entreprise établie hors
  * de France n'a pas de SIRET ; cochée, sa case part, sans rien effacer, comme
- * repassé sur Mr ou Mme. La case n'est dessinée que sur sa fiche : la création
- * du chantier ne la demande pas (`aLEtranger` absent), et y garde la case
- * SIRET, qui n'y est jamais exigée.
+ * repassé sur Mr ou Mme. La case n'est dessinée que sur sa fiche ; la création
+ * du chantier lit celle de la fiche d'où elle part ou qu'elle reconnaît, et la
+ * porte qui complète la fiche la relit (`completerSaFicheDeLaSaisie`). Un client
+ * inconnu n'en a pas : la case SIRET reste, jamais exigée.
  */
 export function casesDuClient(
   civilite: CiviliteChoisie,

@@ -394,7 +394,10 @@ export default function FormulaireNouveauChantier({
   // fiche** (`casesDuClient`). Vu à l'écran le 27 octobre 2026 : cette ligne
   // lisait « entreprise » seule, et Public n'ouvrait ni le SIRET ni le code
   // service qu'attend la facture d'une mairie, alors que sa fiche les demande.
-  const cases = reprise ? { siret: false, numeroTva: false, codeService: false } : casesDuClient(civilite, depuisClient?.aLEtranger);
+  // **Et « À l'étranger » de sa fiche, venu d'elle ou reconnu ici** : une case
+  // que l'écran montrerait, le serveur la jetterait sans un mot
+  // (`completerSaFicheDeLaSaisie` lit la même règle, sur la fiche).
+  const cases = reprise ? { siret: false, numeroTva: false, codeService: false } : casesDuClient(civilite, (depuisClient ?? reconnu)?.aLEtranger);
   const saisieFausse =
     telephoneLu(telephone) === null
       ? "Le téléphone a 10 chiffres."
@@ -632,17 +635,6 @@ export default function FormulaireNouveauChantier({
   const clientConnu = depuisClient?.clientId ?? reconnu?.id;
 
   /**
-   * Fait exister le chantier, maintenant, avec ce qui est saisi.
-   *
-   * **Sa demande du 21 août 2026 :** il photographie et il dicte AVANT que le
-   * chantier existe — c'est le geste qui le crée, pas un bouton. *« Dès que je
-   * rappuie sur la note vocale pour stopper l'enregistrement, il faut
-   * impérativement que les infos aillent s'enregistrer »*, parce qu'il est en
-   * rendez-vous et qu'il va fermer l'application.
-   *
-   * **En reprise, il n'y a rien à créer** : le chantier est déjà là.
-   */
-  /**
    * Ce que la fiche porte, tel que chaque porte l'enregistre : la création, la
    * reprise du chantier né d'une photo ou d'une note, et « Facturer » sur le
    * devis qui attend. Trois listes recopiées avaient oublié les numéros sur
@@ -662,6 +654,17 @@ export default function FormulaireNouveauChantier({
     adresseClient,
   };
 
+  /**
+   * Fait exister le chantier, maintenant, avec ce qui est saisi.
+   *
+   * **Sa demande du 21 août 2026 :** il photographie et il dicte AVANT que le
+   * chantier existe — c'est le geste qui le crée, pas un bouton. *« Dès que je
+   * rappuie sur la note vocale pour stopper l'enregistrement, il faut
+   * impérativement que les infos aillent s'enregistrer »*, parce qu'il est en
+   * rendez-vous et qu'il va fermer l'application.
+   *
+   * **En reprise, il n'y a rien à créer** : le chantier est déjà là.
+   */
   async function assurerChantier(): Promise<string> {
     if (reprise) return reprise.id;
     if (chantierDeCetEcran.current) return chantierDeCetEcran.current;
@@ -1254,7 +1257,10 @@ export default function FormulaireNouveauChantier({
 
           {/* **Entreprise : le SIRET et le n° TVA ; Public : le SIRET et le
               code service, sur une seule rangée** — sa demande du 4 octobre
-              2026, les mêmes cases que sa fiche (`casesDuClient`). Une rangée
+              2026, les cases de sa fiche (`casesDuClient`), la rangée ouverte
+              par le SIRET. À l'étranger, elle ne s'ouvre pas : son n° TVA reste
+              sur sa fiche, et le montrer seul ici est un écran à dessiner,
+              s'il le veut (`test-repartir-du-client-e2e`). Une rangée
               et non deux : l'écran doit tenir dans une page (sa règle du
               30 août), et il ne grandit que pour eux. Un numéro mal tapé se
               signale sous sa case, par la même lecture que le serveur, qui ne

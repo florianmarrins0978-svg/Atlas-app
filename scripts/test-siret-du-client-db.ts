@@ -24,7 +24,8 @@ import { avoirsDeLaFacture, faireUnAvoir, pdfDeLAvoir } from "../src/server/repo
 import { acomptesDuChantier, reglementsRecus } from "../src/server/repositories/paiements-facture";
 import { lireObjet } from "../src/server/storage";
 import { enregistrerSesCoordonneesAction, type SesCoordonnees } from "../src/app/clients/[id]/coordonnees/actions";
-import { creerChantierAction } from "../src/app/chantiers/nouveau/actions";
+import { creerChantierAction, garderSurSaFicheAction } from "../src/app/chantiers/nouveau/actions";
+import { reprendreChantierAction } from "../src/app/chantiers/[id]/coordonnees/actions";
 import { CIVILITES, type CiviliteClient } from "../src/lib/civilite";
 import { nettoyerBase } from "./_test-db";
 // pdf.js : il lit aussi les polices embarquées de la Factur-X, où le lecteur
@@ -407,23 +408,42 @@ async function main() {
     assert.equal((await clientsRepo.getClient(ctx, clientDuChantier))?.siret, null, "la création du chantier a écrit un SIRET sous Mr");
   });
 
-  await test("une entreprise à l'étranger, venue de sa fiche : le SIRET tapé en créant son chantier ne s'écrit pas", async () => {
+  await test("une entreprise à l'étranger : le SIRET tapé ne s'écrit sur sa fiche par aucune des portes qui la complètent", async () => {
     // La seconde fusion du 28 décembre 2026 : `main` a fait une seule porte pour
-    // les trois chemins qui complètent sa fiche (`completerSaFicheDeLaSaisie`),
-    // qui lisait les cases de sa civilité sans « À l'étranger ».
-    const ctx = await contexte("etranger-creation");
-    const fiche = await clientsRepo.creerClient(ctx, { nom: "Gartenbau Weber", civilite: "entreprise" });
-    await parLaFiche(ctx, fiche.id, { aLEtranger: true });
-    await creerChantierAction({
-      clientId: fiche.id,
-      nomClient: "Gartenbau Weber",
-      civilite: "entreprise",
-      siret: SIRET,
-      adresseChantier: "Hauptstrasse 4, 8001 Zürich, Suisse",
-    });
-    const relue = await clientsRepo.getClient(ctx, fiche.id);
-    assert.equal(relue?.aLEtranger, true, "la fiche n'est plus à l'étranger : rien n'est mesuré");
-    assert.equal(relue?.siret, null, "la création du chantier a écrit un SIRET à une entreprise à l'étranger");
+    // les chemins qui complètent sa fiche (`completerSaFicheDeLaSaisie`), qui
+    // lisait les cases de sa civilité sans « À l'étranger ». Chaque porte est
+    // jouée sur sa propre fiche, et une fiche en France témoigne qu'elle écrit.
+    const ctx = await contexte("etranger-portes");
+    const ADRESSE = "Hauptstrasse 4, 8001 Zürich, Suisse";
+    const saisie = (nom: string) => ({ nomClient: nom, civilite: "entreprise" as const, siret: SIRET, adresseChantier: ADRESSE });
+    const portes: Array<[string, (fiche: string, nom: string) => Promise<unknown>]> = [
+      ["la création, venue de sa fiche ou reconnue à l'écran", (fiche, nom) => creerChantierAction({ clientId: fiche, ...saisie(nom) })],
+      ["la création, retrouvée par son nom", async (fiche, nom) => {
+        const { id } = await creerChantierAction(saisie(nom));
+        assert.equal((await chantiersRepo.getChantier(ctx, id))?.clientId, fiche, `« ${nom} » n'a pas été retrouvé : rien n'est mesuré`);
+      }],
+      ["« Facturer » sur le devis qui attend", (fiche, nom) => garderSurSaFicheAction(fiche, saisie(nom))],
+      ["la reprise d'un chantier qui porte sa fiche", async (fiche, nom) => {
+        const chantier = await chantierDe(ctx, fiche);
+        assert.deepEqual(await reprendreChantierAction(chantier, saisie(nom)), { ok: true });
+      }],
+      ["la reprise d'un chantier sans client, retrouvé par son nom", async (fiche, nom) => {
+        const chantier = await chantiersRepo.creerChantier(ctx, { nom: "Photo du jardin", adresseChantier: ADRESSE });
+        assert.deepEqual(await reprendreChantierAction(chantier.id, saisie(nom)), { ok: true });
+        assert.equal((await chantiersRepo.getChantier(ctx, chantier.id))?.clientId, fiche, `« ${nom} » n'a pas été retrouvé : rien n'est mesuré`);
+      }],
+    ];
+    for (const [i, [porte, passer]] of portes.entries()) {
+      for (const aLEtranger of [true, false]) {
+        const nom = `${aLEtranger ? "Gartenbau" : "Paysages"} Porte ${i + 1}`;
+        const fiche = await clientsRepo.creerClient(ctx, { nom, civilite: "entreprise" });
+        await parLaFiche(ctx, fiche.id, { aLEtranger });
+        await passer(fiche.id, nom);
+        const relue = await clientsRepo.getClient(ctx, fiche.id);
+        assert.equal(relue?.aLEtranger, aLEtranger, `${porte} : la case « À l'étranger » a bougé`);
+        assert.equal(relue?.siret ?? null, aLEtranger ? null : SIRET, `${porte}, ${aLEtranger ? "à l'étranger" : "en France"}`);
+      }
+    }
   });
 
   await test("une pièce partie garde le SIRET du jour, son avoir aussi, même la fiche repassée sur Mr", async () => {

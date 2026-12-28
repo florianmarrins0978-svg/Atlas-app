@@ -58,6 +58,7 @@ export function clientsQuOnPeutReconnaitre(ctx: Ctx) {
         siret: clients.siret,
         numeroTva: clients.numeroTva,
         codeService: clients.codeService,
+        aLEtranger: clients.aLEtranger,
         creeLe: clients.createdAt,
       })
       .from(clients)
@@ -78,6 +79,11 @@ export type ClientReconnu = {
   siret: string | null;
   numeroTva: string | null;
   codeService: string | null;
+  /**
+   * Sa case « À l'étranger » : reconnu, il reçoit les cases de sa fiche
+   * (`casesDuClient`), celles que le serveur garde (`completerSaFicheDeLaSaisie`).
+   */
+  aLEtranger: boolean | null;
   /** Combien de chantiers portent déjà sa fiche — « 3 chantiers » à l'écran. */
   chantiers: number;
 };
@@ -145,6 +151,7 @@ export async function reconnaitreLeClient(
       siret: retrouve.siret,
       numeroTva: retrouve.numeroTva,
       codeService: retrouve.codeService,
+      aLEtranger: retrouve.aLEtranger,
       chantiers: comptes.get(retrouve.id) ?? 0,
     };
   });

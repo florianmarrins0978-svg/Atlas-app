@@ -346,6 +346,25 @@ async function main() {
     assert.equal(await page.locator('[role="alert"]').filter({ hasText: /SIRET|TVA/ }).count(), 0, "un numéro de sa fiche bloque la création");
   });
 
+  // Reconnue en tapant son nom, la même : le serveur jette le SIRET d'une
+  // entreprise à l'étranger (`completerSaFicheDeLaSaisie`), une case ouverte
+  // ici le prendrait pour rien (revue de la batterie commune du 28 décembre
+  // 2026). « Entreprise » touchée d'abord ouvre la case : c'est sa fiche, et
+  // elle seule, qui la referme ; « Ce n'est pas lui » la rend.
+  await cas("tapée, une entreprise à l'étranger reconnue referme la case SIRET, « Ce n'est pas lui » la rend", async () => {
+    const nom = `Gartenbau Krause ${Date.now()}`;
+    await ficheEnBase(nom, "entreprise", { siret: "73282932000074", numeroTva: "DE123456789", aLEtranger: true });
+    await page.goto(`${BASE}/chantiers/nouveau`, { waitUntil: "networkidle" });
+    await page.locator('[data-atlas="civilite-entreprise"]').click();
+    const caseSiret = page.getByLabel("SIRET", { exact: true });
+    await caseSiret.waitFor({ state: "visible", timeout: 10_000 });
+    await page.fill('input[placeholder="Bernard"]', nom);
+    await page.locator('[data-atlas="client-reconnu"]').waitFor({ state: "visible", timeout: 15_000 });
+    await caseSiret.waitFor({ state: "detached", timeout: 10_000 });
+    await page.locator('[data-atlas="ce-n-est-pas-lui"]').click();
+    await caseSiret.waitFor({ state: "visible", timeout: 10_000 });
+  });
+
   // **La pastille que le nom dit, comme sur sa fiche** (sa réponse du
   // 28 décembre 2026 : *« non pas besoin de planche je te fais confiance »*).
   // « SARL Les Tilleuls » sans pastille ouvrait « Nouveau devis » sans

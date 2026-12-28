@@ -19,13 +19,13 @@ import {
   reconnaitreLeClient,
   type ReconnaissanceClient,
 } from "@/server/repositories/clients";
-import { canalRetenu, type CanalClient } from "@/lib/canal-client";
+import type { CanalClient } from "@/lib/canal-client";
+import { ceQuiVaSurSaFiche } from "@/lib/saisie-fiche-client";
 import { nomDuChantier } from "@/lib/nom-chantier";
 import type { CiviliteClient } from "@/lib/civilite";
 import { jourIso } from "@/lib/jour";
 import { verifierLimite, LIMITES } from "@/server/rate-limit";
 import { preparerAudioEntrant } from "@/server/audio-entrant";
-import { telephoneLu } from "@/lib/numero-telephone";
 import { lireCoordonneesDictees } from "@/server/ai/services/coordonnees-service";
 
 export type CreerChantierInput = {
@@ -65,32 +65,6 @@ export type CreerChantierInput = {
    */
   refuseLeRapprochement?: boolean;
 };
-
-/**
- * Ce que la saisie de la fiche client porte pour SA fiche, lu une seule fois
- * pour la création et pour « Facturer » sur le devis qui attend.
- *
- * Un numéro qui ne joint personne ne s'écrit pas : l'écran l'a déjà refusé
- * sous sa case, par la même lecture (`telephoneLu`). Un canal sans la
- * coordonnée correspondante est un cul-de-sac : l'envoi s'annoncerait possible
- * puis échouerait au dernier moment. « Si différente de l'adresse du
- * chantier » : alors identique par défaut, comme l'écran le promet sous ce
- * champ.
- */
-function ceQuiVaSurSaFiche(data: CreerChantierInput) {
-  const telephone = telephoneLu(data.telephone) || undefined;
-  const email = data.email?.trim() || undefined;
-  return {
-    civilite: data.civilite,
-    telephone,
-    email,
-    adresse: data.adresseClient?.trim() || data.adresseChantier?.trim() || undefined,
-    canalCommunication: canalRetenu(data.canal, { telephone, email }),
-    siret: data.siret,
-    numeroTva: data.numeroTva,
-    codeService: data.codeService,
-  };
-}
 
 // Ne redirige pas elle-même (garde le comportement de navigation côté client,
 // comme avant) — retourne l'id du chantier créé, ou lève une erreur explicite.
@@ -318,15 +292,6 @@ export async function reconnaitreLeClientAction(saisie: {
 }
 
 /**
- * AVANT LA FACTURE DIRECTE : CE CLIENT A-T-IL UN DEVIS QUI ATTEND ? — 3 octobre
- * 2026.
- *
- * *« Il ne reprend pas le devis du client »* : la fiche ouvrait un chantier
- * neuf et une facture vide pour un client dont le devis envoyé attendait
- * ailleurs. Cette lecture se fait AVANT toute création, pour qu'aucun chantier
- * en double ne naisse (`chantierAFacturer`).
- */
-/**
  * « FACTURER » SUR LE DEVIS QUI ATTEND GARDE CE QU'IL A TAPÉ — 28 décembre
  * 2026. Ce chemin ne crée aucun chantier (`chantierDuClientAFacturerAction`) :
  * il partait vers la facture sans rien écrire, et le SIRET, le n° TVA ou
@@ -341,6 +306,15 @@ export async function garderSurSaFicheAction(clientId: string, data: CreerChanti
   declarerLEcriture();
 }
 
+/**
+ * AVANT LA FACTURE DIRECTE : CE CLIENT A-T-IL UN DEVIS QUI ATTEND ? — 3 octobre
+ * 2026.
+ *
+ * *« Il ne reprend pas le devis du client »* : la fiche ouvrait un chantier
+ * neuf et une facture vide pour un client dont le devis envoyé attendait
+ * ailleurs. Cette lecture se fait AVANT toute création, pour qu'aucun chantier
+ * en double ne naisse (`chantierAFacturer`).
+ */
 export async function chantierDuClientAFacturerAction(
   clientId: string,
   adresseSaisie: string
