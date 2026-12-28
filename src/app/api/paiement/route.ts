@@ -101,7 +101,8 @@ export async function POST(request: Request) {
     // **Un paiement reçu fait naître la facture d'Atlas** (5 novembre 2026,
     // `src/lib/facture-atlas.ts`) : Stripe encaisse, Atlas facture, ou range
     // le paiement dans la file quand le SIRET ou l'adresse de l'artisan, ou
-    // l'identité de Cause, manquent (« en-attente », `emettreLaFactureDAbonnement`).
+    // l'identité de Cause, manquent, ou que le registre n'a pas encore
+    // confirmé ce SIRET (« en-attente », `emettreLaFactureDAbonnement`).
     // Un refus attendu (des montants qui ne se recoupent pas) répond 200 et se
     // journalise : Stripe rejouerait sans fin un événement qui ne peut pas
     // réussir. Une panne imprévue, elle, lève : le 500 fait rejouer, et le

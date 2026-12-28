@@ -50,7 +50,6 @@ import type { CeQueLOnFacture } from "./cadre-de-facturation";
 import { attendUnSiret, type CiviliteChoisie } from "./civilite";
 import { cheminAutorise, type Role } from "./acces-roles";
 import { accesOuvert, type EtatAcces } from "./abonnements";
-import { ceQueLaFactureCauseAttend } from "./facture-atlas";
 
 /**
  * Où il complète : l'écran de son entreprise, le client de son chantier (son
@@ -161,15 +160,45 @@ export function siretDuClientManque(
  * sert aussi ses propres factures (« Votre SIRET », « L'adresse de votre
  * entreprise »).
  */
+/** Ce que la facture Cause attend de l'artisan lui-même, ou du registre : les clés de ses manques. */
+export type AttenteDeLArtisan = "siret" | "siret-registre" | "adresse";
+
+/**
+ * **La facture Cause attend le SIRET et l'adresse de l'artisan** (sa réponse
+ * du 28 décembre 2026 : *« elle attend le siret et l'adresse »*). Le paiement
+ * se range sans numéro, et sa facture part quand Mon entreprise les porte
+ * (`emettreLesFacturesEnAttente`). L'accueil dit la même attente par la même
+ * lecture (`phraseDeLaFactureCause`).
+ *
+ * **Et que le registre confirme ce SIRET** (sa réponse du même jour :
+ * *« on attend »*), comme ses devis et ses factures l'attendent : la même
+ * lecture (`manqueDuSiret`). Elle part à la confirmation
+ * (`reconfirmerLeSiret`), que le réveil de chaque heure redemande
+ * (`redemanderLeRegistrePourLaFile`).
+ */
+export function ceQueLaFactureCauseAttend(acheteur: {
+  siret: string | null;
+  siretAConfirmer: boolean;
+  adresse: string | null;
+}): AttenteDeLArtisan[] {
+  const siret = manqueDuSiret(acheteur);
+  return [...(siret ? [siret.cle] : []), ...(vide(acheteur.adresse) ? (["adresse"] as const) : [])];
+}
+
 export function phraseDeLaFactureCause(a: {
   abonnement: { statut: string } | null | undefined;
   acces: EtatAcces | null;
-  entreprise: { siret: string | null; adresse: string | null } | null;
+  entreprise: { siret: string | null; siretAConfirmer: boolean; adresse: string | null } | null;
   role: Role;
 }): string | null {
   if (!a.abonnement || !a.entreprise || !accesOuvert(a.acces)) return null;
   if (!cheminAutorise(a.role, PORTE_DE_MON_ENTREPRISE)) return null;
-  const attendus = ceQueLaFactureCauseAttend(a.entreprise).map((c) => (c === "siret" ? "votre SIRET" : "votre adresse"));
+  // Le registre qui n'a pas encore confirmé son SIRET ne se dit pas ici : la
+  // facture l'attend aussi, mais il n'y a rien à taper dans Mon entreprise, et
+  // le réveil de chaque heure le redemande (`redemanderLeRegistrePourLaFile`).
+  const attendus = ceQueLaFactureCauseAttend(a.entreprise).flatMap((c) =>
+    c === "siret" ? ["votre SIRET"] : c === "adresse" ? ["votre adresse"] : []
+  );
   return attendus.length > 0 ? `Votre facture Cause attend ${attendus.join(" et ")}` : null;
 }
 
@@ -198,19 +227,34 @@ function manquesDeLAssurance(e: EmetteurAVerifier, jour: string): Manque[] {
   return m;
 }
 
+/**
+ * LE SIRET DE L'ÉMETTEUR, lu d'une seule façon : ses devis et ses factures
+ * (`manquesDeLEmetteur`) et la facture Cause qu'il reçoit
+ * (`ceQueLaFactureCauseAttend`) l'attendent pareil.
+ *
+ * **Sa règle du 23 novembre 2026** : *« il ne faut pas le bloquer ; il ne
+ * faut pas non plus qu'il puisse créer des comptes gratuits à
+ * tire-larigot »*. Le compte et l'essai vivent ; ce qui a de la valeur, le
+ * devis et la facture, attend le registre. Une entreprise toute neuve
+ * attend un jour ou deux ; un numéro inventé n'envoie jamais rien.
+ */
+function manqueDuSiret(e: {
+  siret: string | null | undefined;
+  siretAConfirmer?: boolean;
+}): (Manque & { cle: "siret" | "siret-registre" }) | null {
+  if (vide(e.siret)) return { cle: "siret", libelle: "Votre SIRET", ou: "entreprise" };
+  if (e.siretAConfirmer) {
+    return { cle: "siret-registre", libelle: "Votre SIRET, que le registre des entreprises n'a pas encore confirmé", ou: "entreprise" };
+  }
+  return null;
+}
+
 function manquesDeLEmetteur(e: EmetteurAVerifier): Manque[] {
   const m: Manque[] = [];
   if (vide(e.nom)) m.push({ cle: "nom", libelle: "Le nom de votre entreprise", ou: "entreprise" });
   if (vide(e.adresse)) m.push({ cle: "adresse", libelle: "L'adresse de votre entreprise", ou: "entreprise" });
-  if (vide(e.siret)) m.push({ cle: "siret", libelle: "Votre SIRET", ou: "entreprise" });
-  // **Sa règle du 23 novembre 2026** : *« il ne faut pas le bloquer ; il ne
-  // faut pas non plus qu'il puisse créer des comptes gratuits à
-  // tire-larigot »*. Le compte et l'essai vivent ; ce qui a de la valeur, le
-  // devis et la facture, attend le registre. Une entreprise toute neuve
-  // attend un jour ou deux ; un numéro inventé n'envoie jamais rien.
-  else if (e.siretAConfirmer) {
-    m.push({ cle: "siret-registre", libelle: "Votre SIRET, que le registre des entreprises n'a pas encore confirmé", ou: "entreprise" });
-  }
+  const siret = manqueDuSiret(e);
+  if (siret) m.push(siret);
   if (vide(e.formeJuridique)) {
     m.push({ cle: "forme", libelle: "Votre forme juridique (EI, SARL, SAS…)", ou: "entreprise" });
   } else if (formeADuCapital(e.formeJuridique)) {
@@ -289,6 +333,23 @@ export function rappelsDeLaFacture(e: EmetteurAVerifier, jour: string): Manque[]
 }
 
 /** Ce qui manque à une facture pour partir. Vide : elle part. */
+/**
+ * CE QUE MON ENTREPRISE DOIT PORTER POUR QU'UNE FACTURE PARTE : l'émetteur
+ * (`manquesDeLEmetteur`, le registre compris), son numéro de TVA hors
+ * franchise, ce qu'il facture. La facture des travaux (`manquesDeLaFacture`)
+ * et la facture d'acompte (`refusDeLaFactureDAcompte`) le lisent toutes deux :
+ * une facture d'acompte est une facture (CGI ann. II, art. 242 nonies A).
+ */
+export function manquesDeMonEntreprisePourUneFacture(e: EmetteurAVerifier, ceQueVousFacturez: CeQueLOnFacture | null): Manque[] {
+  const m = manquesDeLEmetteur(e);
+  if (e.regimeTva !== "franchise" && vide(e.numeroTva)) {
+    m.push({ cle: "tva", libelle: "Votre numéro de TVA intracommunautaire", ou: "entreprise" });
+  }
+  // Après le numéro de TVA, dans l'ordre de Mon entreprise.
+  if (ceQueVousFacturez === null) m.push({ cle: "ce-que-vous-facturez", libelle: "Ce que vous facturez", ou: "entreprise" });
+  return m;
+}
+
 export function manquesDeLaFacture(
   e: EmetteurAVerifier,
   client: ClientAVerifier & { civilite: CiviliteChoisie; aLEtranger: boolean | null; siret: string | null },
@@ -302,12 +363,7 @@ export function manquesDeLaFacture(
   /** Le jour de l'émission (AAAA-MM-JJ, heure de Paris) : le SIRET du client en dépend. */
   jour: string
 ): Manque[] {
-  const m = manquesDeLEmetteur(e);
-  if (e.regimeTva !== "franchise" && vide(e.numeroTva)) {
-    m.push({ cle: "tva", libelle: "Votre numéro de TVA intracommunautaire", ou: "entreprise" });
-  }
-  // Après le numéro de TVA, dans l'ordre de Mon entreprise.
-  if (ceQueVousFacturez === null) m.push({ cle: "ce-que-vous-facturez", libelle: "Ce que vous facturez", ou: "entreprise" });
+  const m = manquesDeMonEntreprisePourUneFacture(e, ceQueVousFacturez);
   const duClient = manquesDuClient(client, true);
   if (siretDuClientManque(client, jour)) duClient.push({ cle: "client-siret", libelle: "Le SIRET du client", ou: "fiche" });
   if (autoliquidation.active && vide(autoliquidation.numeroTvaClient)) {

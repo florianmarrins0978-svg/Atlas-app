@@ -1,4 +1,6 @@
 import assert from "node:assert";
+import { createServer } from "node:http";
+import type { AddressInfo } from "node:net";
 import { eq, sql } from "drizzle-orm";
 import { pool } from "../src/server/db/client";
 import { withEntreprise } from "../src/server/db/with-entreprise";
@@ -11,6 +13,7 @@ import type { FacturePayeeLue } from "../src/server/paiement/stripe";
 import { jourIso } from "../src/lib/jour";
 import { logger } from "../src/server/logger";
 import { nettoyerBase } from "./_test-db";
+import { POST as reveilDeLHeure } from "../src/app/api/cron/notifications/route";
 
 // ═══════════════════════════════════════════════════════════════════════════
 // LA FACTURE D'ABONNEMENT D'ATLAS, EN BASE — sous `atlas_app`, donc sous RLS
@@ -40,6 +43,7 @@ function vendeur(complet: boolean) {
   process.env.ATLAS_VENDEUR_ADRESSE = "1 rue de la Paix 33000 Bordeaux";
   process.env.ATLAS_VENDEUR_SIRET = complet ? "12345678900012" : "";
   process.env.ATLAS_VENDEUR_TVA = "FR32123456789";
+  process.env.CRON_SECRET = SECRET_DU_REVEIL;
   _reinitialiserEnvPourTests();
 }
 
@@ -66,6 +70,14 @@ async function abonne(
   });
   return ctx;
 }
+
+const SECRET_DU_REVEIL = "secret-du-reveil-de-la-suite-0123456789";
+
+/** Le réveil de chaque heure, tel que l'hébergeur l'appelle : la porte de ce qui part sans lui. */
+const reveiller = () =>
+  reveilDeLHeure(
+    new Request("http://atlas.local/api/cron/notifications", { method: "POST", headers: { "x-cron-secret": SECRET_DU_REVEIL } })
+  );
 
 const paiement = (facture: string, abonnement: string, payeeLe = "2026-11-06"): FacturePayeeLue => ({
   facturePrestataire: facture,
@@ -111,6 +123,25 @@ async function main() {
 
   const a = await abonne("a", "sub_a");
   const b = await abonne("b", "sub_b");
+
+  // **Un faux registre des entreprises** (`test-siret-au-registre-db.ts`) : la
+  // facture Cause attend qu'il confirme le SIRET (sa réponse du 28 décembre
+  // 2026, « on attend »).
+  const connus = new Set<string>();
+  let muet = false;
+  const registre = createServer((req, res) => {
+    if (muet) {
+      res.writeHead(503).end();
+      return;
+    }
+    const q = new URL(req.url ?? "/", "http://x").searchParams.get("q") ?? "";
+    const corps = connus.has(q)
+      ? { results: [{ siren: q.slice(0, 9), nom_complet: "JARDINS C", statut_diffusion: "O", siege: { siret: q, adresse: "4 ALLEE DES SAULES 44400 REZE", etat_administratif: "A" }, matching_etablissements: [] }] }
+      : { results: [], total_results: 0 };
+    res.writeHead(200, { "Content-Type": "application/json" }).end(JSON.stringify(corps));
+  });
+  await new Promise<void>((ok) => registre.listen(0, "127.0.0.1", ok));
+  process.env.REGISTRE_ENTREPRISES_BASE = `http://127.0.0.1:${(registre.address() as AddressInfo).port}`;
 
   // L'année du numéro est celle du jour où la facture s'écrit.
   const an = jourIso(new Date()).slice(0, 4);
@@ -259,9 +290,25 @@ async function main() {
     assert.equal((await sesAttentes(c)).length, 1);
   });
 
-  await test("son adresse posée : la facture part, datée du jour, au numéro suivant, et la file se vide", async () => {
-    const avant = await dernierRang();
+  await test("son adresse posée : elle attend encore que le registre confirme son SIRET tapé", async () => {
     await entreprisesRepo.mettreAJourEntreprise(c, { adresse: "4 allée des Saules 44400 Rezé" });
+    assert.equal((await lesSiennes(c)).length, 0, "une facture Cause est partie sur un SIRET que le registre ne connaît pas");
+    assert.equal((await sesAttentes(c)).length, 1);
+  });
+
+  await test("le registre muet, puis qui ne le connaît pas : elle attend encore", async () => {
+    muet = true;
+    assert.equal((await entreprisesRepo.reconfirmerLeSiret(c))?.etat, "injoignable");
+    muet = false;
+    assert.equal((await entreprisesRepo.reconfirmerLeSiret(c))?.etat, "inconnu");
+    assert.equal((await lesSiennes(c)).length, 0);
+    assert.equal((await sesAttentes(c)).length, 1);
+  });
+
+  await test("le registre confirme son SIRET : le réveil de l'heure le redemande, sans un geste de l'artisan, et la facture part, datée du jour, au numéro suivant", async () => {
+    const avant = await dernierRang();
+    connus.add("73282932000074");
+    assert.equal((await reveiller()).status, 200);
     const lues = await lesSiennes(c);
     assert.equal(lues.length, 1, "la facture qui attendait n'est pas partie");
     assert.equal(lues[0].prestataire, "in_c1");
@@ -329,6 +376,7 @@ async function main() {
     assert.equal((await lesSiennes(a)).length, 2);
   });
 
+  registre.close();
   console.log(`\n${passed} réussi(s), ${failed} échec(s)`);
   await pool.end();
   process.exit(failed === 0 ? 0 : 1);

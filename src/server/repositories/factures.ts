@@ -81,7 +81,7 @@ import { uniteAdmise } from "../../lib/unite-de-ligne";
 import { arretDeLaFacture, compterLaFranchise, type ArretDuPlafond } from "../../lib/franchise-plafond";
 import { chiffresDeLAnnee } from "./franchise-plafond";
 import { dateDesTravauxProposee } from "../../lib/creneaux-chantier";
-import { manquesDeLaFacture, type Manque } from "../../lib/mentions-manquantes";
+import { manquesDeLaFacture, type EmetteurAVerifier, type Manque } from "../../lib/mentions-manquantes";
 import { estUneEntreprise, estUnClientPublic, recoitLaFactureElectronique, siretDuClient } from "../../lib/civilite";
 import { caseParDefaut, laCaseExiste } from "../../lib/services-a-la-personne";
 import { papierServicesALaPersonne, type CaseDuDocument } from "./services-a-la-personne";
@@ -2104,6 +2104,44 @@ export async function majTvaClientFacture(
 }
 
 /**
+ * L'ÉMETTEUR DU JOUR TEL QUE LES MANQUES D'UNE FACTURE LE LISENT : celui que
+ * la pièce portera en partant (`emetteurDuJour`), et le drapeau du registre,
+ * qu'elle n'imprime pas. La facture des travaux et la facture d'acompte le
+ * lisent pareil.
+ */
+export async function emetteurAVerifierDuJour(
+  tx: DbOrTx,
+  entrepriseId: string
+): Promise<{ emetteur: Awaited<ReturnType<typeof emetteurDuJour>>; aVerifier: EmetteurAVerifier }> {
+  const e = await emetteurDuJour(tx, entrepriseId);
+  const [drapeau] = await tx
+    .select({ siretAConfirmer: entreprises.siretAConfirmer })
+    .from(entreprises)
+    .where(eq(entreprises.id, entrepriseId))
+    .limit(1);
+  return {
+    emetteur: e,
+    aVerifier: {
+      nom: e.entrepriseNom,
+      adresse: e.entrepriseAdresse,
+      siret: e.entrepriseSiret,
+      formeJuridique: e.entrepriseFormeJuridique,
+      capitalSocial: e.entrepriseCapitalSocial,
+      villeRcs: e.entrepriseVilleRcs,
+      mediateurNom: e.entrepriseMediateurNom,
+      assureurDecennale: e.entrepriseAssureurDecennale,
+      regimeTva: e.entrepriseRegimeTva,
+      numeroTva: e.entrepriseNumeroTva,
+      telephone: e.entrepriseTelephone,
+      email: e.entrepriseEmail,
+      adresseAssureurDecennale: e.entrepriseAdresseAssureurDecennale,
+      siretAConfirmer: drapeau?.siretAConfirmer ?? false,
+      attestationDecennale: !!e.entrepriseAttestationDecennaleCle,
+    },
+  };
+}
+
+/**
  * Ce qui manque à la facture pour partir en règle — son choix 1A du 3 octobre
  * 2026. Lu sur l'émetteur DU JOUR, celui que la pièce portera en partant
  * (`emetteurDuJour`), et sur le client figé sur la facture, au jour où elle
@@ -2115,30 +2153,9 @@ export async function manquesDeLaFactureAEmettre(ctx: Ctx, factureId: string, ma
     const [lue] = await tx.select().from(factures).where(eq(factures.id, factureId)).limit(1);
     if (!lue) return [];
     const f = await brouillonALaFiche(tx, lue);
-    const e = await emetteurDuJour(tx, ctx.entrepriseId);
-    const [drapeau] = await tx
-      .select({ siretAConfirmer: entreprises.siretAConfirmer })
-      .from(entreprises)
-      .where(eq(entreprises.id, ctx.entrepriseId))
-      .limit(1);
+    const { emetteur: e, aVerifier } = await emetteurAVerifierDuJour(tx, ctx.entrepriseId);
     return manquesDeLaFacture(
-      {
-        nom: e.entrepriseNom,
-        adresse: e.entrepriseAdresse,
-        siret: e.entrepriseSiret,
-        formeJuridique: e.entrepriseFormeJuridique,
-        capitalSocial: e.entrepriseCapitalSocial,
-        villeRcs: e.entrepriseVilleRcs,
-        mediateurNom: e.entrepriseMediateurNom,
-        assureurDecennale: e.entrepriseAssureurDecennale,
-        regimeTva: e.entrepriseRegimeTva,
-        numeroTva: e.entrepriseNumeroTva,
-        telephone: e.entrepriseTelephone,
-        email: e.entrepriseEmail,
-        adresseAssureurDecennale: e.entrepriseAdresseAssureurDecennale,
-        siretAConfirmer: drapeau?.siretAConfirmer ?? false,
-        attestationDecennale: !!e.entrepriseAttestationDecennaleCle,
-      },
+      aVerifier,
       {
         nom: f.clientNom,
         adresse: f.clientAdresse,

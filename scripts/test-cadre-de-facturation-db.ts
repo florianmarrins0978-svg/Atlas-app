@@ -256,7 +256,8 @@ async function main() {
     const paiementId = await acompteNote(ctx, pro.chantierId);
     const refus = await faireLaFactureDAcompte(ctx, paiementId);
     assert.equal(refus.ok, false);
-    assert.match(refus.ok ? "" : refus.raison, /Dites ce que vous facturez dans Mon entreprise/);
+    // La même mention que la facture des travaux attend (`manquesDeMonEntreprisePourUneFacture`).
+    assert.match(refus.ok ? "" : refus.raison, /ce que vous facturez/);
 
     await entreprisesRepo.reglerCeQueVousFacturez(ctx, "les_deux");
     const faite = await faireLaFactureDAcompte(ctx, paiementId);

@@ -7,7 +7,7 @@ import {
   categorieDeLaFacture,
   estCeQueLOnFacture,
 } from "../src/lib/cadre-de-facturation";
-import { JOUR_DU_SIRET_DU_CLIENT, PORTE_DE_MON_ENTREPRISE, manquesDeLaFacture, phraseDeLaFactureCause, porteDuManque, type EmetteurAVerifier } from "../src/lib/mentions-manquantes";
+import { JOUR_DU_SIRET_DU_CLIENT, PORTE_DE_MON_ENTREPRISE, manquesDeLaFacture, phraseDeLaFactureCause, phraseDesManques, porteDuManque, type EmetteurAVerifier } from "../src/lib/mentions-manquantes";
 import { accesOuvert, etatDeLAcces, phraseLectureSeule } from "../src/lib/abonnements";
 import { refusDeLaFactureDAcompte } from "../src/lib/facture-d-acompte";
 
@@ -102,15 +102,27 @@ const ACOMPTE_D_UNE_SARL = {
   tva: { devis: "D2026-000118", client: null, parts: [{ taux: "20.00", ht: "100.00", tva: "20.00" }] },
   deja: null,
   travauxPartis: null,
+  emetteur: EN_REGLE,
   jour: JOUR,
 };
 
 cas("la facture d'acompte attend la même réponse", () => {
   const base = ACOMPTE_D_UNE_SARL;
-  assert.match(refusDeLaFactureDAcompte({ ...base, ceQueVousFacturez: null }) ?? "", /Mon entreprise/);
+  assert.match(refusDeLaFactureDAcompte({ ...base, ceQueVousFacturez: null }) ?? "", /ce que vous facturez/);
   assert.equal(refusDeLaFactureDAcompte({ ...base, ceQueVousFacturez: "prestations" }), null);
   // L'adresse du client se dit d'abord : elle se règle sur sa fiche, l'autre dans Mon entreprise.
   assert.match(refusDeLaFactureDAcompte({ ...base, client: { ...base.client, adresse: null }, ceQueVousFacturez: null }) ?? "", /adresse du client/);
+});
+
+cas("la facture d'acompte attend Mon entreprise comme la facture des travaux : son SIRET, que le registre confirme", () => {
+  const base = { ...ACOMPTE_D_UNE_SARL, ceQueVousFacturez: "prestations" as const };
+  const lesManques = (e: typeof EN_REGLE) => manquesDeLaFacture(e, CLIENT, SANS, "prestations", JOUR);
+  for (const emetteur of [{ ...EN_REGLE, siret: null }, { ...EN_REGLE, siretAConfirmer: true }, { ...EN_REGLE, adresse: "" }]) {
+    const refus = refusDeLaFactureDAcompte({ ...base, emetteur });
+    assert.equal(refus, phraseDesManques(lesManques(emetteur)), "la facture d'acompte ne lit pas Mon entreprise comme la facture des travaux");
+    assert.notEqual(refus, null);
+  }
+  assert.match(refusDeLaFactureDAcompte({ ...base, emetteur: { ...EN_REGLE, siretAConfirmer: true } }) ?? "", /registre des entreprises n'a pas encore confirmé/);
 });
 
 console.log("\nLe SIRET du client, au 1er septembre 2027 (242 nonies A, I-1°)");
@@ -171,18 +183,23 @@ cas("la facture Cause attend le SIRET et l'adresse de l'artisan tant qu'une fact
   const maintenant = new Date("2026-12-27T10:00:00Z");
   const jours = (n: number) => new Date(maintenant.getTime() + n * 86_400_000);
   const essai = { statut: "essai" as const, periodeFin: jours(12) };
-  const complete = { siret: "732 829 320 00074", adresse: "12 rue des Lilas, 44000 Nantes" };
+  const complete = { siret: "732 829 320 00074", siretAConfirmer: false, adresse: "12 rue des Lilas, 44000 Nantes" };
   const sansSiret = { ...complete, siret: null };
   const phrase = (
     abonnement: Parameters<typeof etatDeLAcces>[0],
-    entreprise: { siret: string | null; adresse: string | null } | null,
+    entreprise: { siret: string | null; siretAConfirmer: boolean; adresse: string | null } | null,
     role: "proprietaire" | "facturation" | "commercial" | "salarie" = "proprietaire"
   ) => phraseDeLaFactureCause({ abonnement, acces: etatDeLAcces(abonnement, maintenant), entreprise, role });
   // Pendant l'essai, le premier prélèvement fait naître sa facture.
   assert.equal(phrase(essai, sansSiret), "Votre facture Cause attend votre SIRET");
   assert.equal(phrase(essai, { ...complete, siret: "   " }), "Votre facture Cause attend votre SIRET");
   assert.equal(phrase(essai, { ...complete, adresse: null }), "Votre facture Cause attend votre adresse");
-  assert.equal(phrase(essai, { siret: null, adresse: "" }), "Votre facture Cause attend votre SIRET et votre adresse");
+  assert.equal(phrase(essai, { siret: null, siretAConfirmer: false, adresse: "" }), "Votre facture Cause attend votre SIRET et votre adresse");
+  // Le registre qui n'a pas encore confirmé : la facture attend (sa réponse du
+  // 28 décembre 2026), mais il n'y a rien à taper. Une ligne qu'on ne peut pas
+  // suivre s'apprend à être ignorée.
+  assert.equal(phrase(essai, { ...complete, siretAConfirmer: true }), null);
+  assert.equal(phrase(essai, { ...complete, siretAConfirmer: true, adresse: null }), "Votre facture Cause attend votre adresse");
   assert.equal(phrase(essai, complete), null);
   // Rien de lu, rien à dire : un membre lit toujours la ligne de son entreprise.
   assert.equal(phrase(essai, null), null);

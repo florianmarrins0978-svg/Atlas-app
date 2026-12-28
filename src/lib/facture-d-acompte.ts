@@ -13,7 +13,7 @@ import { LIBELLES_MOYEN, type MoyenDePaiement } from "./acomptes-facture";
 import { jourNumerique } from "./jour";
 import { tauxLisible } from "./reduction-devis";
 import type { CeQueLOnFacture } from "./cadre-de-facturation";
-import { siretDuClientManque } from "./mentions-manquantes";
+import { manquesDeMonEntreprisePourUneFacture, phraseDesManques, siretDuClientManque, type EmetteurAVerifier } from "./mentions-manquantes";
 
 /**
  * La loi la veut pour un client qui n'est pas un particulier : une entreprise,
@@ -36,6 +36,8 @@ export function refusDeLaFactureDAcompte(a: {
   deja: string | null;
   /** Le numéro de la facture des travaux qui le reprend, quand elle est partie. */
   travauxPartis: string | null;
+  /** Mon entreprise du jour, celle que la pièce portera (`emetteurAVerifierDuJour`). */
+  emetteur: EmetteurAVerifier;
   /** Son réglage « Vous facturez » (`cadre-de-facturation.ts`) ; nul : pas encore dit. */
   ceQueVousFacturez: CeQueLOnFacture | null;
   /** Le jour où elle se fait (AAAA-MM-JJ, heure de Paris) : le SIRET du client en dépend. */
@@ -52,10 +54,10 @@ export function refusDeLaFactureDAcompte(a: {
   if (!a.client.adresse?.trim()) return "Ajoutez l'adresse du client sur sa fiche : elle doit figurer sur la facture.";
   // Son SIRET au 1er septembre 2027 (même article, I-1°), comme la facture des travaux.
   if (siretDuClientManque(a.client, a.jour)) return "Ajoutez le SIRET du client sur sa fiche : il doit figurer sur la facture.";
-  // Ce qu'il facture aussi (même article, I-8° bis), et la facture des travaux
-  // attend la même réponse (`manquesDeLaFacture`).
-  if (a.ceQueVousFacturez === null) return "Dites ce que vous facturez dans Mon entreprise : cela doit figurer sur la facture.";
-  return null;
+  // Mon entreprise, comme la facture des travaux : son SIRET que le registre
+  // confirme, son adresse, ce qu'il facture (même article, I-8° bis)…
+  const deMonEntreprise = manquesDeMonEntreprisePourUneFacture(a.emetteur, a.ceQueVousFacturez);
+  return deMonEntreprise.length > 0 ? phraseDesManques(deMonEntreprise) : null;
 }
 
 /**

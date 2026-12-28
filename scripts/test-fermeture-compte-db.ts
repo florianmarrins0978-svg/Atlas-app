@@ -1,4 +1,5 @@
 import assert from "node:assert";
+import { mettreEnRegle } from "./_entreprise-en-regle";
 import { eq } from "drizzle-orm";
 import { pool } from "../src/server/db/client";
 import { withEntreprise, AccesRefuseError, LectureSeuleError } from "../src/server/db/with-entreprise";
@@ -399,8 +400,9 @@ async function main() {
   await devisRepo.envoyerDevis(efface, d6.id);
   const note6 = await noterAcompteDuChantier(efface, ch6.id, { date: jourIso(new Date()), montant: "300.00", moyen: "cheque" });
   assert.ok(note6.ok, "le montage n'a pas noté l'acompte du client professionnel");
-  // Une facture d'acompte porte ce qu'il facture (migration 0262) : sans réponse, elle se refuse.
-  await entreprisesRepo.reglerCeQueVousFacturez(efface, "prestations");
+  // Une facture d'acompte est une facture : Mon entreprise en règle, ce qu'il
+  // facture compris (migration 0262), sans quoi elle se refuse.
+  await mettreEnRegle(efface);
   const faite = await faireLaFactureDAcompte(efface, note6.acomptes.notes[0]!.id);
   assert.ok(faite.ok, `le montage n'a pas fait la facture d'acompte : ${faite.ok ? "" : faite.raison}`);
   assert.ok((await preparerLienFactureDAcompte(efface, faite.factureDAcompte.id, "sms")).ok);

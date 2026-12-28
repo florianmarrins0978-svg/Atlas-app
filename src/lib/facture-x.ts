@@ -63,6 +63,8 @@ export type FacturePourFactureX = {
   regimeTva?: "assujettie" | "franchise" | null;
   autoliquidation?: boolean;
   reglements?: readonly { montant: string }[] | null;
+  /** Payée avant d'être écrite (la facture d'abonnement de Cause) : tout est versé d'avance, rien n'est dû. */
+  naitPayee?: boolean;
   /** Les totaux imprimés : le XML doit retomber exactement dessus. */
   totalHt: string;
   totalTva: string;
@@ -214,7 +216,7 @@ export function xmlFactureX(f: FacturePourFactureX, notes: readonly NoteDeFactur
   // refuse avant d'arriver ici, et le format la tient aussi pour lui seul.
   const tropRecu = refusDesReglementsAuDelaDuTotal(totaux.totalTtc, f.reglements ?? []);
   if (tropRecu) return refus(tropRecu);
-  const prepaye = new Decimal(totalRecu(f.reglements ?? []));
+  const prepaye = f.naitPayee ? new Decimal(totaux.totalTtc) : new Decimal(totalRecu(f.reglements ?? []));
   const du = new Decimal(totaux.totalTtc).minus(prepaye);
   const echeance = f.dateEcheance ? jour102(f.dateEcheance) : null;
   const conditions = (f.conditionsPaiement ?? "").trim();

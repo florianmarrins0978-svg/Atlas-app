@@ -69,6 +69,13 @@ export type FacturePdfData = DonneesDocument & {
   acomptesDuDevis?: readonly AcompteDevis[] | null;
   /** Ce qui a été reçu, dans l'ordre où c'est tombé. */
   reglements?: readonly ReglementRecu[] | null;
+  /**
+   * **Elle naît payée** : la facture d'abonnement de Cause, débitée par carte
+   * avant d'être écrite. Rien ne se déduit sous le total ni ne reste à payer ;
+   * ses conditions le disent (« Payée par carte le … »). La facture d'acompte,
+   * qui naît payée elle aussi, a son propre papier (`composerFactureDAcomptePdf`).
+   */
+  naitPayee?: boolean;
   /** Les conditions figées sur le devis d'origine — ou celles des Réglages, sans devis. */
   conditionsReglees?: ConditionsLues | null;
   /** La date des travaux (migration 0118). Nulle sur les factures d'avant : rien ne s'imprime. */
@@ -223,7 +230,7 @@ export async function composerFacturePdf(
     titreNotes: "NOTES / CONDITIONS",
     notesEnGras: notesEnGras(data),
     sousLeTotalHt: data.mainDoeuvreHt ? [{ libelle: LIBELLE_MAIN_DOEUVRE, montant: data.mainDoeuvreHt }] : [],
-    apresTotal: lignesApresTotal(data),
+    apresTotal: data.naitPayee ? [] : lignesApresTotal(data),
     // Sous-traitance : la maquette du 3 octobre 2026, ni ligne de TVA ni
     // « TTC » là où il n'y a pas de taxe. En franchise, pas davantage, et ni
     // « TVA % » ni « TOTAL TTC » dans les colonnes (sa A du 6 décembre 2026).

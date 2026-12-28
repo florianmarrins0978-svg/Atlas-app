@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { mettreEnRegle } from "./_entreprise-en-regle";
 import { pool } from "../src/server/db/client";
 import { nettoyerBase } from "./_test-db";
 import * as entreprisesRepo from "../src/server/repositories/entreprises";
@@ -162,8 +163,9 @@ async function main() {
     );
     const ctx: Ctx = { utilisateurId, entrepriseId: entreprise.id };
     await entreprisesRepo.mettreAJourEntreprise(ctx, { conditions: { acomptePourcent: "30" } });
-    // Une facture d'acompte porte ce qu'il facture (migration 0262) : sans réponse, elle se refuse.
-    await entreprisesRepo.reglerCeQueVousFacturez(ctx, "prestations");
+    // Une facture d'acompte est une facture : Mon entreprise en règle, ce qu'il
+    // facture compris (migration 0262), sans quoi elle se refuse.
+    await mettreEnRegle(ctx);
     return ctx;
   };
 

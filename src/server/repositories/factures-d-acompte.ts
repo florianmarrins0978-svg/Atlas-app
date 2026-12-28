@@ -24,8 +24,8 @@ import {
   refusDeLaFactureDAcompte,
   totauxDeLaFactureDAcompte,
 } from "@/lib/facture-d-acompte";
-import { attribuerNumero, emetteurDuJour } from "./factures";
-import { allureDesDocuments } from "./entreprises";
+import { attribuerNumero, emetteurAVerifierDuJour, emetteurDuJour } from "./factures";
+import { allureDesDocuments, reconfirmerLeSiret } from "./entreprises";
 import { VALIDITE_LIEN_JOURS } from "./envois-factures";
 import { genererJeton } from "./envois-devis";
 import { composerFactureDAcomptePdf } from "../pdf/facture-pdf";
@@ -76,6 +76,9 @@ export type ResultatFactureDAcompte = { ok: true; factureDAcompte: FactureDAcomp
 export async function faireLaFactureDAcompte(ctx: Ctx, paiementId: string, maintenant: Date = new Date()): Promise<ResultatFactureDAcompte> {
   // Une adresse tapée à la main n'est pas une erreur de base : un « introuvable ».
   if (!estUnIdentifiant(paiementId)) return { ok: false, raison: "Cet acompte est introuvable." };
+  // Hors de la transaction, comme avant d'émettre la facture des travaux : un
+  // SIRET retapé a sa chance d'être confirmé (`reconfirmerLeSiret`).
+  await reconfirmerLeSiret(ctx);
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
     const [p] = await tx.select().from(paiementsFacture).where(eq(paiementsFacture.id, paiementId)).limit(1).for("update");
     if (!p) return { ok: false as const, raison: "Cet acompte est introuvable." };
@@ -85,8 +88,9 @@ export async function faireLaFactureDAcompte(ctx: Ctx, paiementId: string, maint
     const [travaux] = p.factureId
       ? await tx.select({ statut: factures.statut, numero: factures.numeroCommercial }).from(factures).where(eq(factures.id, p.factureId)).limit(1)
       : [];
-    const emetteur = await emetteurDuJour(tx, ctx.entrepriseId);
+    const { emetteur, aVerifier } = await emetteurAVerifierDuJour(tx, ctx.entrepriseId);
     const refus = refusDeLaFactureDAcompte({
+      emetteur: aVerifier,
       client: {
         nom: client?.nom ?? null,
         civilite: client?.civilite ?? null,

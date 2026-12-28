@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
-import { ceQueLaFactureCauseAttend, donneesFactureAtlas, numeroFactureAtlas, type VendeurAtlas } from "../src/lib/facture-atlas";
+import { donneesFactureAtlas, numeroFactureAtlas, type VendeurAtlas } from "../src/lib/facture-atlas";
+import { ceQueLaFactureCauseAttend } from "../src/lib/mentions-manquantes";
 import { xmlFactureX } from "../src/lib/facture-x";
-import { mentionLegaleFacture } from "../src/server/pdf/facture-pdf";
+import { genererPdfFacture, mentionLegaleFacture } from "../src/server/pdf/facture-pdf";
+import { texteDuPdf } from "./_lecteur-pdf-protege";
 
 // ═══════════════════════════════════════════════════════════════════════════
 // LA FACTURE D'ABONNEMENT D'ATLAS : la règle, et ce que la Factur-X en dit
@@ -30,7 +32,7 @@ const VENDEUR: VendeurAtlas = {
   numeroTva: "FR32123456789",
   email: "factures@atlas.example",
 };
-const ACHETEUR = { nom: "Jardins Démo", adresse: "12 rue des Lilas 33700 Mérignac", siret: "98765432100015", numeroTva: "FR83987654321" };
+const ACHETEUR = { nom: "Jardins Démo", adresse: "12 rue des Lilas 33700 Mérignac", siret: "98765432100015", siretAConfirmer: false, numeroTva: "FR83987654321" };
 const ENCAISSEMENT = {
   htCentimes: 3900,
   tvaCentimes: 780,
@@ -106,7 +108,7 @@ console.log("\n=== Elle attend le SIRET et l'adresse de l'artisan ===\n");
 
 // Sa réponse du 28 décembre 2026 : « elle attend le siret et l'adresse ».
 cas("sans SIRET ni adresse : elle attend les deux, et rien ne se compose", () => {
-  assert.deepEqual(ceQueLaFactureCauseAttend({ siret: null, adresse: "  " }), ["siret", "adresse"]);
+  assert.deepEqual(ceQueLaFactureCauseAttend({ siret: null, siretAConfirmer: false, adresse: "  " }), ["siret", "adresse"]);
   const r = fabriquer({ acheteur: { ...ACHETEUR, siret: " ", adresse: null } });
   assert.equal(r.ok, false);
   if (r.ok) return;
@@ -114,7 +116,7 @@ cas("sans SIRET ni adresse : elle attend les deux, et rien ne se compose", () =>
 });
 
 cas("son SIRET seul manque : elle n'attend que lui", () => {
-  assert.deepEqual(ceQueLaFactureCauseAttend({ siret: "", adresse: "12 rue des Lilas" }), ["siret"]);
+  assert.deepEqual(ceQueLaFactureCauseAttend({ siret: "", siretAConfirmer: false, adresse: "12 rue des Lilas" }), ["siret"]);
   const r = fabriquer({ acheteur: { ...ACHETEUR, siret: null } });
   assert.equal(r.ok, false);
   if (!r.ok) assert.deepEqual(r.attend, ["siret"]);
@@ -156,5 +158,63 @@ cas("partie après avoir attendu : datée du jour où elle part, payée le jour 
   assert.equal(r.donnees.conditionsPaiement, "Payée par carte le 6 novembre 2026.");
 });
 
-console.log(`\n${echecs === 0 ? "✅ 0 échec" : `❌ ${echecs} échec(s)`}`);
-process.exit(echecs === 0 ? 0 : 1);
+// **« On attend »** : sa réponse du 28 décembre 2026, comme ses propres pièces
+// attendent le registre (sa règle du 23 novembre 2026).
+cas("le registre n'a pas encore confirmé son SIRET : elle attend, et la raison le dit", () => {
+  const r = fabriquer({ acheteur: { ...ACHETEUR, siretAConfirmer: true } });
+  assert.equal(r.ok, false, "une facture Cause partirait sur un SIRET que le registre ne connaît pas");
+  if (r.ok) return;
+  assert.deepEqual(r.attend, ["siret-registre"]);
+  assert.match(r.raison, /registre/);
+  assert.deepEqual(ceQueLaFactureCauseAttend({ ...ACHETEUR, siretAConfirmer: true }), ["siret-registre"]);
+});
+
+cas("sans SIRET, rien à confirmer : elle attend le SIRET", () => {
+  assert.deepEqual(ceQueLaFactureCauseAttend({ ...ACHETEUR, siret: null, siretAConfirmer: true }), ["siret"]);
+});
+
+console.log("\n=== Elle naît payée, et sans travaux ===\n");
+
+// Débitée par carte avant d'être écrite : la Factur-X qui disait 46,80 € dus
+// mentait au logiciel de comptabilité qui la lit (28 décembre 2026).
+cas("payée avant d'être écrite : la Factur-X ne dit rien dû", () => {
+  const r = fabriquer();
+  assert.ok(r.ok);
+  if (!r.ok) return;
+  const x = xmlFactureX(r.donnees, mentionLegaleFacture(r.donnees).notes);
+  assert.ok(x.ok, x.ok ? "" : `refusée : ${x.raison}`);
+  if (!x.ok) return;
+  assert.match(x.xml, /<ram:TotalPrepaidAmount>46\.80<\/ram:TotalPrepaidAmount>/);
+  assert.match(x.xml, /<ram:DuePayableAmount>0\.00<\/ram:DuePayableAmount>/);
+});
+
+// Sa réponse du 28 décembre 2026 : *« ok retire »*. Le texte se lit à plat :
+// les intitulés espacés sortent lettre à lettre.
+async function papier() {
+  const r = fabriquer();
+  if (!r.ok) throw new Error(r.raison);
+  return texteDuPdf(await genererPdfFacture(r.donnees)).replace(/\s+/g, "");
+}
+const surLePapier = papier();
+async function casDuPapier(nom: string, f: (texte: string) => void) {
+  try {
+    f(await surLePapier);
+    console.log(`  ✓ ${nom}`);
+  } catch (e) {
+    echecs++;
+    console.error(`  ✗ ${nom}\n    ${(e as Error).message}`);
+  }
+}
+
+(async () => {
+  await casDuPapier("le papier ne porte plus « Lieu des travaux » : un abonnement n'a pas de chantier", (t) => {
+    assert.ok(!t.includes("LIEUDESTRAVAUX"), "« Lieu des travaux » imprime encore l'adresse de l'artisan");
+    assert.ok(t.includes("CLIENT") && t.includes("JardinsDémo"), "le client a disparu avec la colonne");
+  });
+  await casDuPapier("le papier ne porte plus « Net à payer » sous une facture déjà payée, et dit qu'elle l'est", (t) => {
+    assert.ok(!t.includes("Netàpayer"), "« Net à payer 46,80 » sous une facture débitée");
+    assert.ok(t.includes("Payéeparcartele6novembre2026."), "la facture ne dit plus qu'elle est payée");
+  });
+  console.log(`\n${echecs === 0 ? "✅ 0 échec" : `❌ ${echecs} échec(s)`}`);
+  process.exit(echecs === 0 ? 0 : 1);
+})();

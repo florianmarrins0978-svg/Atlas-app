@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import * as entreprisesRepo from "../src/server/repositories/entreprises";
 import { faireLaFactureDAcompte } from "../src/server/repositories/factures-d-acompte";
 import { ADRESSE } from "./_adresse";
+import { mettreEnRegle } from "./_entreprise-en-regle";
 import { entrer, inviterLeCabinet } from "./_session-de-la-comptable";
 import { dansUneEntrepriseDEssai } from "./_entreprise-d-essai";
 import { AUJOURDHUI, acompteNote, devisParti } from "./_facture-d-acompte";
@@ -48,8 +49,9 @@ async function main() {
 
 async function derouler(ctx: Ctx, marque: number) {
   await entreprisesRepo.mettreAJourEntreprise(ctx, { conditions: { acomptePourcent: "30" } });
-  // Une facture d'acompte porte ce qu'il facture (migration 0262) : sans réponse, elle se refuse.
-  await entreprisesRepo.reglerCeQueVousFacturez(ctx, "prestations");
+  // Une facture d'acompte porte ce que Mon entreprise doit porter, ce qu'il facture
+  // compris (migration 0262) : une entreprise vide se refuse.
+  await mettreEnRegle(ctx);
   const client = `SARL Comptoir ${marque}`;
   const pro = await devisParti(ctx, { nom: client, civilite: "entreprise", adresse: "3 quai des Docks, 44000 Nantes", siret: "552 100 554 00025" });
   const faite = await faireLaFactureDAcompte(ctx, await acompteNote(ctx, pro.chantierId));

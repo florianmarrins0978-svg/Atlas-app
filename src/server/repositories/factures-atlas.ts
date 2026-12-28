@@ -134,8 +134,10 @@ async function ecrireLaFacture(
  *
  * **On s'arrête au premier refus**, pour ne pas faire partir un paiement
  * récent avant un ancien. Ce que l'artisan doit encore donner ne se dit pas au
- * journal (l'accueil le lui dit) ; l'identité de Cause incomplète, si : c'est
- * à Cause de la compléter. Un autre refus ne devrait pas arriver, les montants
+ * journal (l'accueil le lui dit), ni le registre qui n'a pas encore confirmé
+ * son SIRET (le réveil de chaque heure le redemande, et le journal le
+ * répéterait à chaque heure) ; l'identité de Cause incomplète, si : c'est à
+ * Cause de la compléter. Un autre refus ne devrait pas arriver, les montants
  * ayant été contrôlés avant d'entrer ; il se journalise, et la file garde la
  * ligne.
  */
@@ -186,7 +188,13 @@ async function envoyerAuxPatrons(patrons: string[], factures: FactureEcrite[]): 
  */
 async function lireLAcheteur(tx: DbOrTx, entrepriseId: string): Promise<AcheteurAtlas | undefined> {
   const [acheteur] = await tx
-    .select({ nom: entreprises.nom, adresse: entreprises.adresse, siret: entreprises.siret, numeroTva: entreprises.numeroTva })
+    .select({
+      nom: entreprises.nom,
+      adresse: entreprises.adresse,
+      siret: entreprises.siret,
+      siretAConfirmer: entreprises.siretAConfirmer,
+      numeroTva: entreprises.numeroTva,
+    })
     .from(entreprises)
     .where(eq(entreprises.id, entrepriseId))
     .for("no key update");
@@ -206,10 +214,11 @@ async function lireLAcheteur(tx: DbOrTx, entrepriseId: string): Promise<Acheteur
  * **Le paiement entre dans la file, puis la file part** : une seule porte, et
  * l'ordre des paiements tenu par construction. Ce qui peut partir part dans
  * cette transaction ; ce qui attend le SIRET ou l'adresse de l'artisan (sa
- * réponse du 28 décembre 2026 : *« elle attend le siret et l'adresse »*), ou
- * l'identité de Cause, reste sans numéro et part quand rien ne manque : à
- * l'enregistrement de Mon entreprise (`emettreLesFacturesEnAttente`), ou au
- * paiement suivant. Stripe ne répète pas un 200 : sans la file, le paiement
+ * réponse du 28 décembre 2026 : *« elle attend le siret et l'adresse »*), que
+ * le registre confirme ce SIRET (*« on attend »*), ou l'identité de Cause,
+ * reste sans numéro et part quand rien ne manque : à l'enregistrement de Mon
+ * entreprise ou à la confirmation du registre (`emettreLesFacturesEnAttente`),
+ * ou au paiement suivant. Stripe ne répète pas un 200 : sans la file, le paiement
  * serait perdu pour la facture.
  *
  * Des montants qui ne se recoupent pas n'entrent pas (ils ne partiraient
@@ -282,7 +291,8 @@ export async function emettreLaFactureDAbonnement(lue: FacturePayeeLue): Promise
 
 /**
  * LES FACTURES CAUSE QUI ATTENDAIENT PARTENT, maintenant que Mon entreprise
- * porte le SIRET et l'adresse (`mettreAJourEntreprise`, après sa transaction).
+ * porte le SIRET et l'adresse (`mettreAJourEntreprise`, après sa transaction),
+ * ou que le registre a confirmé ce SIRET (`reconfirmerLeSiret`).
  * Datées du jour où elles partent, chez lui (`ecrireLaFacture`) ; le jour du
  * paiement s'imprime dans leurs conditions (`donneesFactureAtlas`).
  *

@@ -1,6 +1,7 @@
 import Decimal from "decimal.js";
 import type { FacturePdfData } from "@/server/pdf/facture-pdf";
 import { duJourAuJourEnEntier, jourDeLettre, jourNumerique } from "./jour";
+import { ceQueLaFactureCauseAttend, type AttenteDeLArtisan } from "./mentions-manquantes";
 
 /**
  * LA FACTURE QU'ATLAS ADRESSE À L'ARTISAN POUR SON ABONNEMENT — ses réponses
@@ -30,6 +31,8 @@ export type AcheteurAtlas = {
   nom: string;
   adresse: string | null;
   siret: string | null;
+  /** Le registre des entreprises ne l'a pas encore confirmé (migration 0196). */
+  siretAConfirmer: boolean;
   numeroTva: string | null;
 };
 
@@ -51,28 +54,19 @@ export type EncaissementAtlas = {
 
 /**
  * Ce qu'une facture Cause attend avant de partir : le SIRET ou l'adresse de
- * l'artisan, ou l'identité de Cause elle-même. Le paiement attend dans la file
- * (`factures_atlas_en_attente`) plutôt que d'être perdu.
+ * l'artisan, que le registre confirme son SIRET, ou l'identité de Cause
+ * elle-même. Le paiement attend dans la file (`factures_atlas_en_attente`)
+ * plutôt que d'être perdu.
  */
-export type AttenteDeLaFactureCause = "siret" | "adresse" | "identite-de-cause";
+/** Ce que la facture Cause attend : de l'artisan ou du registre (`ceQueLaFactureCauseAttend`), ou de Cause. */
+export type AttenteDeLaFactureCause = AttenteDeLArtisan | "identite-de-cause";
 
-/**
- * **La facture Cause attend le SIRET et l'adresse de l'artisan** (sa réponse
- * du 28 décembre 2026 : *« elle attend le siret et l'adresse »*). Le paiement
- * se range sans numéro, et sa facture part quand Mon entreprise les porte
- * (`emettreLesFacturesEnAttente`). L'accueil dit la même attente par la même
- * lecture (`phraseDeLaFactureCause`).
- */
-export function ceQueLaFactureCauseAttend(acheteur: { siret: string | null; adresse: string | null }): ("siret" | "adresse")[] {
-  return (
-    [
-      ["siret", acheteur.siret],
-      ["adresse", acheteur.adresse],
-    ] as const
-  )
-    .filter(([, v]) => !v?.trim())
-    .map(([cle]) => cle);
-}
+/** La phrase de chaque attente de l'artisan, au long : la raison que le journal garde. */
+const RAISON_DE_L_ATTENTE: Record<AttenteDeLArtisan, string> = {
+  siret: "L'artisan n'a pas encore donné son SIRET.",
+  "siret-registre": "Le registre des entreprises n'a pas encore confirmé son SIRET.",
+  adresse: "L'artisan n'a pas encore donné son adresse.",
+};
 
 /**
  * Le numéro : `AT`, l'année, et le rang sur six chiffres. **Le rang est
@@ -132,7 +126,7 @@ export function donneesFactureAtlas(p: {
   const attend: AttenteDeLaFactureCause[] = manque.length > 0 ? [...artisan, "identite-de-cause"] : artisan;
   if (attend.length > 0) {
     const raisons = [
-      ...(artisan.length > 0 ? [`L'artisan n'a pas encore donné ${artisan.map((c) => (c === "siret" ? "son SIRET" : "son adresse")).join(" ni ")}.`] : []),
+      ...artisan.map((c) => RAISON_DE_L_ATTENTE[c]),
       ...(manque.length > 0 ? [`L'identité de Cause est incomplète (${manque.join(", ")}).`] : []),
     ];
     return { ok: false, raison: raisons.join(" "), attend };
@@ -146,6 +140,12 @@ export function donneesFactureAtlas(p: {
       dateEmission: p.dateEmission,
       // Déjà payée quand elle naît : Stripe a encaissé avant.
       dateEcheance: p.dateEmission,
+      // Le papier ne dit rien à payer, la Factur-X rien de dû (sa réponse du
+      // 28 décembre 2026, *« ok retire »*) ; « Payée par carte le … » le dit.
+      naitPayee: true,
+      // Un abonnement à un logiciel n'a pas de chantier : sans cela, le papier
+      // recopiait l'adresse de l'artisan sous « Lieu des travaux ».
+      sansLieuDesTravaux: true,
       regimeTva: "assujettie",
       // Un abonnement à un logiciel est une prestation de services : la
       // mention de la catégorie (CGI, ann. II, art. 242 nonies A, I-8° bis)
