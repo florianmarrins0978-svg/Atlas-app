@@ -12,7 +12,7 @@
 | un SIRET tapé APRÈS la photo ou la note va sur sa fiche | corrigé | `src/app/chantiers/[id]/coordonnees/actions.ts:124-134` |
 | « Facturer » sur un devis qui attend garde ce que tu as tapé, et la facture recopie le SIRET | corrigé | `src/app/chantiers/nouveau/FormulaireNouveauChantier.tsx:794-795`, avant `terminerChantierAction` (`src/server/repositories/factures.ts:613` recopie `client.siret` en naissant) |
 | un SIRET tapé seul puis la flèche retour : gardé | corrigé | `src/lib/saisie-fiche-client.ts:55-57` |
-| « Ce n'est pas lui » retire les numéros qu'Atlas a posés, garde ceux que tu as retouchés | corrigé | `FormulaireNouveauChantier.tsx:323-328` (`parLui`) et `ceNestPasLui` |
+| « Ce n'est pas lui » retire les numéros qu'Atlas a posés, garde ceux que tu as retouchés | corrigé | `FormulaireNouveauChantier.tsx:329` (`retouche`, appelée par chaque case ; `parLui` jusqu'à la batterie) et `ceNestPasLui` |
 | un SIRET différent de celui de sa fiche ne le remplace pas | inchangé, voulu : la fiche ne se complète que dans le vide (`completerLaFiche`, `clients.ts:296-298`) ; on corrige depuis « Ses coordonnées » | |
 
 ## Ce qui se passait
@@ -102,7 +102,7 @@ Jouée une fois (skill `revue-des-oublis`), sur le lot avant ses corrections. Ch
 | suites base (base montée) | `test-nouveau-chantier-action.ts`, `test-facture-sans-devis-db.ts`, `test-rapprochement-client-db.ts`, `test-rapprochement-client.ts`, `test-ecritures-declarees.ts`, `test-import-tableau-db.ts`, `test-pieces-importees-db.ts` : verts |
 | suites navigateur des écrans touchés | `npm run test:e2e -- --seulement "<21 suites>"` : 20 sur 21. Le rouge, `test-fiche-client-e2e` « un nom de la liste ouvre sa fiche », est préexistant (`TODO.md`, « vu en passant ») : rejoué seul, rouge ; rejoué deux fois sur la base sans le lot (`git stash push -- src scripts`), rouge puis vert, même message (la fiche pas encore là quand la suite lit l'écran). Il n'ouvre aucun écran de ce lot |
 | types | `npx tsc --noEmit` : code 0, après les dernières retouches |
-| batterie (`npm run verifier:avant-livraison`) | pas jouée : niveau 3, elle attend ton oui |
+| batterie (`npm run verifier:avant-livraison`), sur ton oui du 28 décembre 2026, les trois lots ensemble | première : lint rouge, 8 erreurs `react-hooks/refs` sur `FormulaireNouveauChantier.tsx:327`. `parLui` fabriquait au rendu le gestionnaire qui touche `posesParAtlas` ; il est remplacé par `retouche(champ)`, appelée dans chaque gestionnaire (8 cases). `npm run lint` : 0 erreur ; `test-client-reconnu-e2e`, `test-registre-sous-le-siret-e2e`, `test-choix-civilite-e2e`, `test-forme-juridique-e2e`, `test-modifier-client-e2e` : 5 sur 5 |
 
 ## Ce qui reste ouvert
 

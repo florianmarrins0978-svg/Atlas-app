@@ -321,12 +321,13 @@ export default function FormulaireNouveauChantier({
    * Une case qu'Atlas a posée et qu'il RETOUCHE devient la sienne : « Ce n'est
    * pas lui » ne la vide plus. Sans quoi il corrigerait le SIRET repris, puis
    * écarterait la fiche, et perdrait sa correction (revue du 28 décembre 2026).
+   *
+   * Appelée dans chaque gestionnaire, jamais fabriquée au rendu : une fonction
+   * qui rendait le gestionnaire tout fait touchait la référence pendant le
+   * rendu, et `react-hooks/refs` la refusait (batterie du 28 décembre 2026).
    */
-  function parLui<T>(champ: string, ecrire: (v: T) => void) {
-    return (v: T) => {
-      posesParAtlas.current.delete(champ);
-      ecrire(v);
-    };
+  function retouche(champ: string) {
+    posesParAtlas.current.delete(champ);
   }
 
   /**
@@ -1166,7 +1167,7 @@ export default function FormulaireNouveauChantier({
               par-dessus sans la lire. */}
           {reconnu && <FicheReprise lui={reconnu} onRefuser={ceNestPasLui} />}
 
-          <ChoixCivilite valeur={civilite} onChange={parLui("civilite", setCivilite)} sansLegende />
+          <ChoixCivilite valeur={civilite} onChange={(v) => { retouche("civilite"); setCivilite(v); }} sansLegende />
 
           {/* **Le nom et le numéro sur la MÊME ligne** — sa demande du 21 août
               2026, qu'il avait déjà essayée lui-même en tapant le numéro dans
@@ -1229,7 +1230,7 @@ export default function FormulaireNouveauChantier({
                 placeholder="06 12 34 56 78"
                 type="tel"
                 value={telephone}
-                onChange={parLui("telephone", setTelephone)}
+                onChange={(v) => { retouche("telephone"); setTelephone(v); }}
                 aLaFrappe={espacerNumero}
                 aDroite
                 sansLibelle
@@ -1265,7 +1266,7 @@ export default function FormulaireNouveauChantier({
                   <div className={`mb-[5px] ${libelleCaps}`} style={{ color: colors.muted }}>
                     SIRET
                   </div>
-                  <Field label="SIRET" placeholder="812 345 678 00021" value={siret} onChange={parLui("siret", taperLeSiret)} sansLibelle />
+                  <Field label="SIRET" placeholder="812 345 678 00021" value={siret} onChange={(v) => { retouche("siret"); taperLeSiret(v); }} sansLibelle />
                 </div>
                 {cases.numeroTva && (
                   <div className="min-w-0 flex-1">
@@ -1276,7 +1277,7 @@ export default function FormulaireNouveauChantier({
                       label="N° TVA intracommunautaire"
                       placeholder="FR00812345678"
                       value={numeroTva}
-                      onChange={parLui("numeroTva", setNumeroTva)}
+                      onChange={(v) => { retouche("numeroTva"); setNumeroTva(v); }}
                       sansLibelle
                     />
                   </div>
@@ -1290,13 +1291,13 @@ export default function FormulaireNouveauChantier({
                       label="Code service"
                       placeholder="Sur la commande"
                       value={codeService}
-                      onChange={parLui("codeService", setCodeService)}
+                      onChange={(v) => { retouche("codeService"); setCodeService(v); }}
                       sansLibelle
                     />
                   </div>
                 )}
               </div>
-              {cases.numeroTva && <AvisNumeroTva siret={siret} numeroTva={numeroTva} onMettre={parLui("numeroTva", setNumeroTva)} />}
+              {cases.numeroTva && <AvisNumeroTva siret={siret} numeroTva={numeroTva} onMettre={(v) => { retouche("numeroTva"); setNumeroTva(v); }} />}
               <RegistreSousLeSiret etat={registre.pour(siret)} civilite={civilite} onReprendre={reprendreDuRegistre} />
             </div>
           )}
@@ -1335,7 +1336,7 @@ export default function FormulaireNouveauChantier({
               placeholder="bernard@exemple.fr"
               type="email"
               value={email}
-              onChange={parLui("email", setEmail)}
+              onChange={(v) => { retouche("email"); setEmail(v); }}
               sansLibelle
             />
           </div>
@@ -1374,7 +1375,7 @@ export default function FormulaireNouveauChantier({
               label="Adresse du chantier"
               placeholder="12 rue des Lilas, Nantes"
               value={adresseChantier}
-              onChange={parLui("adresse", setAdresseChantier)}
+              onChange={(v) => { retouche("adresse"); setAdresseChantier(v); }}
               sansLibelle
               surPlusieursLignes
             />

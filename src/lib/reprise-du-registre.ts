@@ -1,4 +1,5 @@
 import { numeroTvaVide } from "./autoliquidation";
+import { enCapitale } from "./capitale";
 import { memeAdresse } from "./suggestions-adresse";
 import { casesDuClient, type CiviliteClient } from "./civilite";
 
@@ -95,5 +96,5 @@ export function phraseDeLaReprise(reprise: RepriseDuRegistre, civilite: Civilite
   const liste = pris.length === 1 ? pris[0] : `${pris.slice(0, -1).join(", ")} et ${pris[pris.length - 1]}`;
   // L'adresse seule s'accorde ; dès qu'un masculin la rejoint, le pluriel l'emporte.
   const accord = pris.length === 1 && pris[0] === "adresse" ? "reprise" : "repris";
-  return `${liste.charAt(0).toUpperCase()}${liste.slice(1)} ${accord} du registre.${public_}`;
+  return `${enCapitale(liste)} ${accord} du registre.${public_}`;
 }
