@@ -158,6 +158,17 @@ test("la ligne doit dire ce qu'on achète : un mot du nom qui n'est pas l'articl
   assert.deepEqual(prixAchatsProposes("Nettoyage de la fontaine", [sapin]), []);
 });
 
+test("un article au pluriel en x se trouve au singulier, et l'inverse", () => {
+  // Sa question du 28 décembre 2026 : un article neuf chez le fournisseur.
+  // « copeau » ne trouvait pas « Copeaux de bois » : seul le s tombait.
+  const copeaux = { ...ciment, id: "c1", nom: "Copeaux de bois", prixHt: "40.00" };
+  const tuyau = { ...ciment, id: "u1", nom: "Tuyau goutte à goutte", prixHt: "1.20" };
+  assert.deepEqual(prixAchatsProposes("Pose de copeau au pied", [copeaux]).map((c) => c.id), ["c1"]);
+  assert.deepEqual(prixAchatsProposes("Pose de tuyaux", [tuyau]).map((c) => c.id), ["u1"]);
+  // « cheveux », « bijoux » : la règle ne touche que -aux et -eux.
+  assert.deepEqual(prixAchatsProposes("Paillage", [copeaux]), []);
+});
+
 test("un prix d'achat se dit comme il le paie, et le fournisseur reste écrit sous la ligne", () => {
   const sp = (t: string) => t.replace(/[\u00a0\u202f]/g, " ");
   assert.equal(sp(prixDAchatEnMots({ prixHt: "8.90", unite: "sac" })), "8,90 € HT le sac");

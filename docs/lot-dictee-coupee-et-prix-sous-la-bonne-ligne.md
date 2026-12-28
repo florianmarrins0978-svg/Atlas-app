@@ -87,6 +87,12 @@ Et partout : `npx tsc --noEmit` à 0, ESLint à 0 sur les fichiers touchés, `te
 
 Trouvé en route : la nouvelle consigne jetait « le bois est coupé en 50 » (detail null sous le chêne). Corrigé dans l'exemple : une mesure dite va dans "description" ; vérifié : « bois coupé en 50 », « Branches coupées en un mètre » gardés. Le platane : nacelle et balisage vont parfois au matériel, parfois au détail, jamais perdus. Le script sait échouer : sans accès au modèle, il rend « ÉCHEC : le modèle n'a pas lu » et code 1.
 
+## Un article neuf chez le fournisseur (sa question du 28 décembre)
+
+Joué sur sept noms neufs (`articleDuPrix`, `prixAchatsProposes`) : « BIG BAG terre végétale » garde « Terre », « SAC de gravier 25kg » garde « Gravier » (l'emballage ne compte pas), « Laurier palme 125/150 » garde « Laurier ». Trouvé : « copeau » dicté ne trouvait pas « Copeaux de bois », seul le s du pluriel tombait. Corrigé à la racine (`racine`, `src/lib/prix-achat.ts`), test rouge sur l'ancienne règle puis vert (`scripts/test-prix-achat.ts`, 28/28) ; `racine` sert aussi les tarifs de vente : les 17 suites de leurs appelants rejouées, vertes. L'autre pluriel en s (`normaliserUnite`, `natures-prestation.ts:370`) laissé : aucune unité ne prend un x.
+
+Ce que la règle A ne sait pas : « Haie de laurier : taille » reçoit encore le prix du plant de laurier, et « Évacuation de la terre » celui de la terre végétale. Le mot de l'article y est ; seul le sens (planter ou tailler, apporter ou évacuer) les sépare. Ouvert, à lui de dire si ça le gêne.
+
 ## La revue indépendante
 
 Le skill `revue-des-oublis`, sur l'arbre non commité. Douze trouvailles, chacune relue dans le code.

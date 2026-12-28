@@ -266,7 +266,11 @@ const MOTS_VIDES = new Set([
   "sac", "sacs", "big", "bag", "bags", "palette", "palettes", "seau", "seaux",
   "bidon", "bidons", "carton", "cartons", "paquet", "paquets",
 ]);
-const racine = (mot: string) => mot.replace(/s$/, "");
+// Le pluriel en x compte autant que celui en s (sa question du 28 décembre
+// 2026, un article neuf) : « copeau » dicté doit trouver « Copeaux de bois »,
+// « tuyau » ses « Tuyaux ». Depuis la règle A, le mot de l'article est exigé :
+// un pluriel manqué n'y affaiblit plus un rang, il retire le prix.
+const racine = (mot: string) => mot.replace(/(au|eu)x$/, "$1").replace(/s$/, "");
 const motsDe = (texte: string) =>
   normaliserPourRecherche(texte)
     .split(" ")
