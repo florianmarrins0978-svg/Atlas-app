@@ -39,6 +39,7 @@ const COMPTE_DU_MOYEN = (m: MoyenDePaiement | null) => (m === "virement" || m ==
 const MOYENS: readonly (MoyenDePaiement | null)[] = ["virement", "virement", "cheque", "cheque", "carte", "especes", "avance_immediate", "autre", null];
 const OCTOBRE = { du: "2026-10-01", au: "2026-10-31", debut: null, apres: null, jusqua: null };
 const txt = (c: number) => (c / 100).toFixed(2);
+const enEuros = (parts: FactureDuDossier["parTaux"]) => parts.map((p) => ({ taux: p.taux, ht: txt(p.ht), tva: txt(p.tva) }));
 
 let ecarts = 0;
 let dossiers = 0;
@@ -59,7 +60,7 @@ for (let t = 0; t < tours; t++) {
     });
     const ht = parTaux.reduce((s, p) => s + p.ht, 0);
     const tva = parTaux.reduce((s, p) => s + p.tva, 0);
-    const f: FactureDuDossier = { numero: `F-${String(++n).padStart(3, "0")}`, date: jour(), emiseLe: null, client: un(["M. Roux", "Mme Perrin", "SCI Les Tilleuls"]), chantier: null, parTaux, ht, tva, ttc: ht + tva, categorie: null, avoirs: [], paiements: [] };
+    const f: FactureDuDossier = { numero: `F-${String(++n).padStart(3, "0")}`, date: jour(), emiseLe: null, client: un(["M. Roux", "Mme Perrin", "SCI Les Tilleuls"]), chantier: null, parTaux, methode: un(["proportion", "taux_haut"] as const), ht, tva, ttc: ht + tva, categorie: null, avoirs: [], paiements: [] };
     // Des avoirs : chacun sur un taux, jamais plus que ce que ce taux porte encore.
     const reste = new Map(parTaux.map((p) => [p.taux, { ...p }]));
     for (let a = 0; a < (hasard() < 0.3 ? entier(1, 2) : 0); a++) {
@@ -78,7 +79,7 @@ for (let t = 0; t < tours; t++) {
     while (aPayer > 0 && k < 4) {
       const m = k === 3 || hasard() < 0.4 ? aPayer : entier(1, aPayer);
       const moyen = un(MOYENS);
-      f.paiements.push({ id: `${f.numero}-p${k}`, date: jour(), saisiLe: null, montant: m, moyen, numero: moyen === "cheque" && hasard() < 0.7 ? String(entier(1000000, 9999999)) : null, figees: null });
+      f.paiements.push({ id: `${f.numero}-p${k}`, date: jour(), saisiLe: null, montant: m, moyen, numero: moyen === "cheque" && hasard() < 0.7 ? String(entier(1000000, 9999999)) : null, figees: null, methodeFigee: null });
       aPayer -= m;
       k++;
     }
@@ -131,9 +132,10 @@ for (let t = 0; t < tours; t++) {
   const releve = factures
     .flatMap((f) =>
       entreesDuReleve(
-        { dateEmission: f.date, totalHt: txt(f.ht), totalTva: txt(f.tva), totalTtc: txt(f.ttc), avoirs: f.avoirs.map((a) => ({ numero: a.numero, date: a.date, ht: txt(a.ht), tva: txt(a.tva), ttc: txt(a.ttc) })) },
+        { dateEmission: f.date, totalHt: txt(f.ht), totalTva: txt(f.tva), totalTtc: txt(f.ttc), avoirs: f.avoirs.map((a) => ({ numero: a.numero, date: a.date, ht: txt(a.ht), tva: txt(a.tva), ttc: txt(a.ttc), parTaux: enEuros(a.parTaux) })) },
         f.paiements.map((p) => ({ date: p.date, montant: txt(p.montant) })),
-        exigibilite
+        exigibilite,
+        { methode: f.methode, categories: enEuros(f.parTaux) }
       )
     )
     .reduce((s, e) => s + Math.round(Number(e.tva) * 100), 0);

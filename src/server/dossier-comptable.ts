@@ -2,8 +2,7 @@ import { arretQuiRange, factureQuiNommeLAcompte, gardeJusquAu, refusDArret, refu
 import { libelleDuCompte, type CleCompta } from "@/lib/categories-comptables";
 import type { FormeDuDossier } from "@/lib/acces-comptable";
 import { fichiersDuDossierArrete } from "@/lib/zip-du-dossier";
-import { MOIS_FIN_PAR_DEFAUT } from "@/lib/exercice";
-import { encaisseDuDossier, facturesDAcompteDuDossier, piecesDesAcomptes, refusDeLaCaisse, registreDesVentes, acompteFige, reglementDe, type LigneComptable, type ReglementDuDossier } from "@/lib/dossier-du-comptable";
+import { encaisseDuDossier, facturesDAcompteDuDossier, phraseDeLaMethode, piecesDesAcomptes, refusDeLaCaisse, registreDesVentes, acompteFige, reglementDe, type LigneComptable, type ReglementDuDossier } from "@/lib/dossier-du-comptable";
 import { correctionsDuDossier, entreParSaLigne, entreeDuReglement, ligneDuReglement, type LigneDuReglement } from "@/lib/ecritures-correctives";
 import { cleDeLEntree, corrigeesDans, corrigeesQuiLeRefont, marcheAvecLesRectifications, rectificationsDuDossier, rectificationsEcrites, type PiecesDuDossier, type ReglagesDuDossier } from "@/lib/rectifications";
 import { annulationsAuRegistre } from "@/lib/annulations-au-registre";
@@ -153,7 +152,20 @@ async function avecSaPiece({ l, ligne }: LigneLue): Promise<LignePourLeDossier> 
 type LigneLue = { l: LigneDuReleve; ligne: LigneComptable };
 
 /** `arrete` : un dossier arrêté qui se refait avec ses corrections ; `null` : le dossier en cours. */
-type ALire = { entreprise: Awaited<ReturnType<typeof lireLEntreprise>>; fenetre: FenetreDuDossier & { jusqua: Date }; arrete: DossierArrete | null };
+/**
+ * L'entreprise du dossier. **Sans elle, aucun dossier ne se compose** : son
+ * régime de TVA, son exercice, son nom et son SIRET y sont écrits. Une
+ * entreprise que son propre contexte ne lit pas est une panne, jamais un
+ * régime « aux encaissements » deviné (trouvé par la revue du lot de la
+ * méthode des taux, le même défaut que `exigibiliteDe`).
+ */
+async function lEntrepriseDuDossier(tx: DbOrTx, id: string) {
+  const e = await lireLEntreprise(tx, id);
+  if (!e) throw new Error(`L'entreprise ${id} est introuvable : son dossier ne se compose pas.`);
+  return e;
+}
+
+type ALire = { entreprise: Awaited<ReturnType<typeof lEntrepriseDuDossier>>; fenetre: FenetreDuDossier & { jusqua: Date }; arrete: DossierArrete | null };
 
 /**
  * TOUT CE QU'UN DOSSIER ÉCRIT, lu dans une seule transaction dont l'entreprise
@@ -280,7 +292,9 @@ async function lireLeContenu(tx: DbOrTx, { entreprise, fenetre, arrete }: ALire)
   // Les lignes d'un dossier arrêté corrigées depuis : la différence de chaque compte.
   const corrigees = rectificationsEcrites(caisse.rectifiees, arrets, { compte: comptes.apport, lib: libelleDuCompte(comptes.apport, "apport", intitules) });
   // Son réglage, tel qu'écrit : `regimeDeCeQuiEstFacture` le lit facture par facture.
-  const exigibilite = entreprise?.tvaExigibilite ?? ("encaissements" as const);
+  const exigibilite = entreprise.tvaExigibilite;
+  const facturesDAcompteDuRegistre = facturesDAcompteDuDossier(facturesDAcompte, fenetre);
+  const phraseDesTaux = phraseDeLaMethode({ exigibilite, vousFacturez: entreprise.ceQueVousFacturez, franchise: x.franchise, reglements, facturesDAcompte: facturesDAcompteDuRegistre });
   const ecritures = ecrituresDuDossier(
     {
       du,
@@ -301,19 +315,20 @@ async function lireLeContenu(tx: DbOrTx, { entreprise, fenetre, arrete }: ALire)
     du,
     au,
     arreteLe: fenetre.jusqua,
-    entreprise: { nom: entreprise?.nom ?? "", siret: entreprise?.siret ?? null, adresse: entreprise?.adresse ?? null },
+    entreprise: { nom: entreprise.nom, siret: entreprise.siret, adresse: entreprise.adresse },
     banque: liaison ? liaison.banque || "Banque reliée" : null,
     gardeJusquAu: arrete?.gardeJusquAu ?? gardeJusquAu(au),
     lignes: ecrites,
     ventes,
-    facturesDAcompte: facturesDAcompteDuDossier(facturesDAcompte, fenetre),
+    facturesDAcompte: facturesDAcompteDuRegistre,
     piecesDesAcomptes: acomptes,
     annulations: annulationsAuRegistre({ annulations, factures, fenetre, arrets, noms: await lireLesNomsDesReglements(tx, annulations.map((a) => a.reglementId)), compte }),
     corrections: corrigees,
     encaisse: encaisseDuDossier(reglements, ecrites.map((e) => e.ligne), annulations),
     comptes,
     exigibilite,
-    regime: regimeDeCeQuiEstFacture(entreprise?.ceQueVousFacturez ?? null, exigibilite),
+    regime: regimeDeCeQuiEstFacture(entreprise.ceQueVousFacturez, exigibilite),
+    phraseDesTaux,
     franchise: x.franchise,
     enAttente,
     ecritures,
@@ -347,13 +362,13 @@ async function lireLeDossierDuJour(ctx: Ctx, demande: { du: string | null; au: s
     // saisi pendant qu'il se compose va au suivant (`dansLeDossier`).
     const arreteLe = await instantDeLaBase(tx);
     const enCours = await lireDossierEnCours(tx, demande.maintenant);
-    const entreprise = await lireLEntreprise(tx, ctx.entrepriseId);
+    const entreprise = await lEntrepriseDuDossier(tx, ctx.entrepriseId);
     // Le début ne se choisit qu'au PREMIER dossier ; ensuite, c'est le lendemain
     // du précédent, et rien d'autre : deux dossiers ne couvrent jamais un même jour.
     const du = enCours.premier && demande.du ? demande.du : enCours.du;
     const refus =
       refusDArret({ du, au: demande.au, aujourdhui: jourIso(demande.maintenant) }) ??
-      refusDExercice({ du, au: demande.au, moisFin: entreprise?.moisFinExercice ?? MOIS_FIN_PAR_DEFAUT });
+      refusDExercice({ du, au: demande.au, moisFin: entreprise.moisFinExercice });
     if (refus) return { ok: false as const, raison: refus };
     return lireLeContenu(tx, { entreprise, fenetre: { du, au: demande.au, debut: enCours.debut, apres: enCours.apres, jusqua: arreteLe }, arrete: null });
   };
@@ -443,7 +458,7 @@ async function lireAvecSesCorrections(tx: DbOrTx, dossier: DossierArrete): Promi
   };
   if (!dossier.reglages || !dossier.pieces || !dossier.fecCle) return refuser("Il n'a pas gardé ses réglages.");
   const fenetre = { ...(await lireFenetreDuDossier(tx, dossier)), jusqua: dossier.arreteLe };
-  const lu = await lireLeContenu(tx, { entreprise: await lireLEntreprise(tx, dossier.entrepriseId), fenetre, arrete: dossier });
+  const lu = await lireLeContenu(tx, { entreprise: await lEntrepriseDuDossier(tx, dossier.entrepriseId), fenetre, arrete: dossier });
   if (!lu.ok) return refuser(lu.raison);
   if (lu.contenu.desequilibrees.length > 0) return refuser("Il ne tombe pas juste.");
   const { caisse, apport } = lu.contenu.comptes;
@@ -504,7 +519,7 @@ type FichierDuDossier = { contenu: Uint8Array; nom: string };
 /** Un fichier d'un dossier arrêté, que le patron emporte ; `null` : pas à lui, ou rangé avant que ce fichier existe. */
 export async function emporterLeDossier(ctx: Ctx, id: string, forme: FormeDuDossier): Promise<FichierDuDossier | null> {
   await sortirLeDossier(parLePatron(ctx, id));
-  const choix = await parLePatron(ctx, id)(async (tx, d) => fichiersDuDossierArrete(d, (await lireLEntreprise(tx, ctx.entrepriseId))?.siret ?? null)[forme]);
+  const choix = await parLePatron(ctx, id)(async (tx, d) => fichiersDuDossierArrete(d, (await lEntrepriseDuDossier(tx, ctx.entrepriseId)).siret)[forme]);
   return choix?.cle ? { contenu: new Uint8Array(await lireObjet(choix.cle)), nom: choix.nom } : null;
 }
 

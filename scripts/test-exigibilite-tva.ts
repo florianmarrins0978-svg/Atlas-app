@@ -17,6 +17,7 @@ import {
   ecartDesAcomptes,
   type FacturePourTva,
   type Paiement,
+  type TauxDeLaFacture,
 } from "../src/lib/exigibilite-tva";
 
 // **« Est-ce qu'il y a une possibilité pour que la facture rentre au relevé de
@@ -58,10 +59,13 @@ const FACTURE: FacturePourTva = {
   avoirs: [],
 };
 
+/** Ses taux : tout à 20 %, partagé à proportion comme avant le réglage de la migration 0268. */
+const A_20: TauxDeLaFacture = { methode: "proportion", categories: [{ taux: "20.00", ht: "1200.00", tva: "240.00" }] };
+
 console.log("\n=== Le régime décide de la date, et de rien d'autre ===");
 
 cas("aux débits, la facture entre entière le jour de son émission", () => {
-  const entrees = entreesDuReleve(FACTURE, [], "debits");
+  const entrees = entreesDuReleve(FACTURE, [], "debits", A_20);
   assert.equal(entrees.length, 1);
   assert.equal(entrees[0].date, "2026-08-05");
   assert.equal(entrees[0].tva, "240.00");
@@ -71,17 +75,17 @@ cas("aux débits, la facture entre entière le jour de son émission", () => {
 cas("aux débits, les règlements ne changent RIEN", () => {
   // C'est tout le sujet de sa question : sous ce régime, payer ou ne pas payer
   // ne déplace pas un centime de TVA.
-  const avec = entreesDuReleve(FACTURE, [{ date: "2026-09-20", montant: "1440.00" }], "debits");
-  assert.deepEqual(avec, entreesDuReleve(FACTURE, [], "debits"));
+  const avec = entreesDuReleve(FACTURE, [{ date: "2026-09-20", montant: "1440.00" }], "debits", A_20);
+  assert.deepEqual(avec, entreesDuReleve(FACTURE, [], "debits", A_20));
 });
 
 cas("AUX ENCAISSEMENTS, UNE FACTURE IMPAYÉE N'APPORTE RIEN", () => {
   // La demande, en une ligne.
-  assert.deepEqual(entreesDuReleve(FACTURE, [], "encaissements"), []);
+  assert.deepEqual(entreesDuReleve(FACTURE, [], "encaissements", A_20), []);
 });
 
 cas("payée en entier, elle entre à la date du RÈGLEMENT", () => {
-  const entrees = entreesDuReleve(FACTURE, [{ date: "2026-10-02", montant: "1440.00" }], "encaissements");
+  const entrees = entreesDuReleve(FACTURE, [{ date: "2026-10-02", montant: "1440.00" }], "encaissements", A_20);
   assert.equal(entrees.length, 1);
   assert.equal(entrees[0].date, "2026-10-02", "la date d'émission a été retenue au lieu de celle du paiement");
   assert.equal(entrees[0].tva, "240.00");
@@ -91,7 +95,7 @@ cas("payée en entier, elle entre à la date du RÈGLEMENT", () => {
 cas("un règlement d'octobre ne tombe pas dans le trimestre de l'émission", () => {
   // Le cas qui coûte de l'argent : facturé en août, payé en octobre. La TVA
   // appartient au 4e trimestre, pas au 3e.
-  const [entree] = entreesDuReleve(FACTURE, [{ date: "2026-10-02", montant: "1440.00" }], "encaissements");
+  const [entree] = entreesDuReleve(FACTURE, [{ date: "2026-10-02", montant: "1440.00" }], "encaissements", A_20);
   assert.equal(dansLaPeriode(entree, "2026-07-01", "2026-09-30"), false);
   assert.equal(dansLaPeriode(entree, "2026-10-01", "2026-12-31"), true);
 });
@@ -99,7 +103,7 @@ cas("un règlement d'octobre ne tombe pas dans le trimestre de l'émission", () 
 console.log("\n=== Un acompte n'apporte que SA part de TVA ===");
 
 cas("500 € sur 1 440 € apportent 83,33 € de TVA — ni 240, ni zéro", () => {
-  const [entree] = entreesDuReleve(FACTURE, [{ date: "2026-08-20", montant: "500.00" }], "encaissements");
+  const [entree] = entreesDuReleve(FACTURE, [{ date: "2026-08-20", montant: "500.00" }], "encaissements", A_20);
   assert.equal(entree.tva, "83.33", `l'acompte a apporté ${entree.tva} € de TVA`);
   assert.equal(entree.ht, "416.67");
   assert.equal(entree.ttc, "500.00");
@@ -114,7 +118,7 @@ cas("LES CENTIMES NE SE PERDENT PAS : trois acomptes retombent sur la facture", 
     { date: "2026-09-10", montant: "480.00" },
     { date: "2026-10-05", montant: "480.00" },
   ];
-  const entrees = entreesDuReleve(FACTURE, acomptes, "encaissements");
+  const entrees = entreesDuReleve(FACTURE, acomptes, "encaissements", A_20);
   assert.equal(entrees.length, 3);
   const somme = (champ: "ht" | "tva" | "ttc") =>
     entrees.reduce((a, e) => a.plus(new Decimal(e[champ])), new Decimal(0)).toFixed(2);
@@ -132,8 +136,7 @@ cas("des tiers qui ne tombent pas rond retombent quand même juste", () => {
       { date: "2026-01-20", montant: "40.00" },
       { date: "2026-01-30", montant: "40.00" },
     ],
-    "encaissements"
-  );
+    "encaissements", A_20);
   const tva = entrees.reduce((a, e) => a.plus(new Decimal(e.tva)), new Decimal(0)).toFixed(2);
   assert.equal(tva, "20.00", `la somme des TVA vaut ${tva}`);
 });
@@ -147,8 +150,7 @@ cas("les règlements se lisent dans l'ordre des dates, pas de la saisie", () => 
       { date: "2026-10-05", montant: "940.00" },
       { date: "2026-08-20", montant: "500.00" },
     ],
-    "encaissements"
-  );
+    "encaissements", A_20);
   assert.deepEqual(entrees.map((e) => e.date), ["2026-08-20", "2026-10-05"]);
 });
 
@@ -249,8 +251,8 @@ console.log("\n=== Ce qui attend, et qu'il faut ANNONCER ===");
 
 cas("l'attente compte les factures non soldées, et leur TVA", () => {
   const attente = enAttenteDeReglement([
-    { facture: FACTURE, paiements: [], regime: "encaissements" },
-    { facture: FACTURE, paiements: [{ date: "2026-08-20", montant: "1440.00" }], regime: "encaissements" },
+    { taux: A_20, facture: FACTURE, paiements: [], regime: "encaissements" },
+    { taux: A_20, facture: FACTURE, paiements: [{ date: "2026-08-20", montant: "1440.00" }], regime: "encaissements" },
   ]);
   assert.equal(attente.nombre, 1);
   assert.equal(attente.ttc, "1440.00");
@@ -258,20 +260,20 @@ cas("l'attente compte les factures non soldées, et leur TVA", () => {
 });
 
 cas("une facture à moitié réglée n'attend plus que sa moitié", () => {
-  const attente = enAttenteDeReglement([{ facture: FACTURE, paiements: [{ date: "2026-08-20", montant: "500.00" }], regime: "encaissements" }]);
+  const attente = enAttenteDeReglement([{ taux: A_20, facture: FACTURE, paiements: [{ date: "2026-08-20", montant: "500.00" }], regime: "encaissements" }]);
   assert.equal(attente.ttc, "940.00");
   assert.equal(attente.tva, "156.67");
 });
 
 cas("aux débits, rien n'attend — tout est déjà déclaré", () => {
-  const attente = enAttenteDeReglement([{ facture: FACTURE, paiements: [], regime: "debits" }]);
+  const attente = enAttenteDeReglement([{ taux: A_20, facture: FACTURE, paiements: [], regime: "debits" }]);
   assert.deepEqual(attente, { nombre: 0, ttc: "0.00", tva: "0.00" });
 });
 
 cas("une vente n'attend rien, même aux encaissements : sa TVA est déjà au relevé", () => {
   // Le régime de chaque facture, sa réponse A du 27 décembre 2026.
-  const prestation = { facture: FACTURE, paiements: [], regime: regimeDeCeQuiEstFacture("prestations", "encaissements") };
-  const vente = { facture: FACTURE, paiements: [], regime: regimeDeCeQuiEstFacture("biens", "encaissements") };
+  const prestation = { taux: A_20, facture: FACTURE, paiements: [], regime: regimeDeCeQuiEstFacture("prestations", "encaissements") };
+  const vente = { taux: A_20, facture: FACTURE, paiements: [], regime: regimeDeCeQuiEstFacture("biens", "encaissements") };
   const attente = enAttenteDeReglement([prestation, vente]);
   assert.equal(attente.nombre, 1);
   assert.equal(attente.tva, "240.00");
@@ -300,7 +302,7 @@ cas("le régime de ce qui est facturé : une vente comme aux débits, le reste s
 cas("une vente aux encaissements entre au relevé le mois de sa facture, l'acompte reçu avant le sien", () => {
   const vente = { ...FACTURE, dateEmission: "2026-09-10" };
   const acompte = { date: "2026-08-20", montant: "480.00", figees: [{ taux: "20.00", ht: "400.00", tva: "80.00" }] };
-  const entrees = entreesDuReleve(vente, [acompte, { date: "2026-10-05", montant: "960.00" }], regimeDeCeQuiEstFacture("biens", "encaissements"));
+  const entrees = entreesDuReleve(vente, [acompte, { date: "2026-10-05", montant: "960.00" }], regimeDeCeQuiEstFacture("biens", "encaissements"), A_20);
   assert.deepEqual(
     entrees.map((e) => [e.date, e.tva, e.motif]),
     [
@@ -315,8 +317,8 @@ console.log("\n=== Ce qui ne doit pas casser ===");
 
 cas("une facture à zéro n'apporte rien, et ne divise pas par zéro", () => {
   const gratuite: FacturePourTva = { dateEmission: "2026-08-05", totalHt: "0.00", totalTva: "0.00", totalTtc: "0.00", avoirs: [] };
-  assert.deepEqual(entreesDuReleve(gratuite, [{ date: "2026-08-20", montant: "10.00" }], "encaissements"), []);
-  assert.equal(enAttenteDeReglement([{ facture: gratuite, paiements: [], regime: "encaissements" }]).tva, "0.00");
+  assert.deepEqual(entreesDuReleve(gratuite, [{ date: "2026-08-20", montant: "10.00" }], "encaissements", A_20), []);
+  assert.equal(enAttenteDeReglement([{ taux: A_20, facture: gratuite, paiements: [], regime: "encaissements" }]).tva, "0.00");
 });
 
 cas("UNE FACTURE À ZÉRO N'ATTEND AUCUN RÈGLEMENT — vu sur son écran", () => {
@@ -328,7 +330,7 @@ cas("UNE FACTURE À ZÉRO N'ATTEND AUCUN RÈGLEMENT — vu sur son écran", () =
   const gratuite: FacturePourTva = { dateEmission: "2026-08-05", totalHt: "0.00", totalTva: "0.00", totalTtc: "0.00", avoirs: [] };
   assert.equal(etatPaiement(gratuite, []), "soldee");
   assert.equal(refusDuPaiement(gratuite, [], { date: "2026-09-09", montant: "0.00" }) === null, false);
-  assert.deepEqual(enAttenteDeReglement([{ facture: gratuite, paiements: [], regime: "encaissements" }]), {
+  assert.deepEqual(enAttenteDeReglement([{ taux: A_20, facture: gratuite, paiements: [], regime: "encaissements" }]), {
     nombre: 0,
     ttc: "0.00",
     tva: "0.00",
@@ -341,15 +343,15 @@ cas("UNE FACTURE ÉMISE N'ENTRE AU RELEVÉ QU'APRÈS UN RÈGLEMENT NOTÉ", () =>
   // relevé n'y change rien — c'est un découpage de périodes, pas une échéance
   // qui déclarerait à sa place. Tenu ici sur la règle pure ; le parcours entier
   // l'est par `test-tva-au-paiement-e2e.ts`.
-  assert.deepEqual(entreesDuReleve(FACTURE, [], "encaissements"), []);
-  const [entree] = entreesDuReleve(FACTURE, [{ date: "2026-09-30", montant: "1440.00" }], "encaissements");
+  assert.deepEqual(entreesDuReleve(FACTURE, [], "encaissements", A_20), []);
+  const [entree] = entreesDuReleve(FACTURE, [{ date: "2026-09-30", montant: "1440.00" }], "encaissements", A_20);
   assert.equal(entree.tva, "240.00");
   assert.equal(entree.motif, "paiement");
 });
 
 cas("une facture en franchise de TVA passe sans encombre", () => {
   const franchise: FacturePourTva = { dateEmission: "2026-08-05", totalHt: "500.00", totalTva: "0.00", totalTtc: "500.00", avoirs: [] };
-  const [entree] = entreesDuReleve(franchise, [{ date: "2026-09-01", montant: "500.00" }], "encaissements");
+  const [entree] = entreesDuReleve(franchise, [{ date: "2026-09-01", montant: "500.00" }], "encaissements", A_20);
   assert.equal(entree.tva, "0.00");
   assert.equal(entree.ht, "500.00");
 });
@@ -358,7 +360,7 @@ console.log("\n=== Les avoirs (migration 0101) ===");
 
 // L'avoir de sa planche du 24 septembre : 300 € TTC retirés de la facture de
 // 1 440 €, soit 250 € HT et 50 € de TVA.
-const AVOIR_300 = { numero: "A2026-000001", date: "2026-09-10", ht: "250.00", tva: "50.00", ttc: "300.00" };
+const AVOIR_300 = { numero: "A2026-000001", date: "2026-09-10", ht: "250.00", tva: "50.00", ttc: "300.00", parTaux: [{ taux: "20.00", ht: "250.00", tva: "50.00" }] };
 const AVEC_AVOIR: FacturePourTva = { ...FACTURE, avoirs: [AVOIR_300] };
 
 cas("après un avoir de 300 €, il ne doit plus que 1 140 €", () => {
@@ -373,13 +375,13 @@ cas("1 140 € reçus soldent la facture corrigée, et pas un centime de plus n'
 });
 
 cas("aux encaissements, le paiement qui solde n'apporte que la TVA de la facture corrigée", () => {
-  const [entree] = entreesDuReleve(AVEC_AVOIR, [{ date: "2026-09-20", montant: "1140.00" }], "encaissements");
+  const [entree] = entreesDuReleve(AVEC_AVOIR, [{ date: "2026-09-20", montant: "1140.00" }], "encaissements", A_20);
   assert.equal(entree.tva, "190.00");
   assert.equal(entree.ht, "950.00");
 });
 
 cas("aux débits, l'avoir se déclare en négatif le jour où il est émis, sous son numéro", () => {
-  const entrees = entreesDuReleve(AVEC_AVOIR, [], "debits");
+  const entrees = entreesDuReleve(AVEC_AVOIR, [], "debits", A_20);
   assert.equal(entrees.length, 2);
   assert.equal(entrees[0].tva, "240.00");
   assert.equal(entrees[1].motif, "avoir");
@@ -391,16 +393,16 @@ cas("aux débits, l'avoir se déclare en négatif le jour où il est émis, sous
 cas("un avoir total solde la facture sans aucun paiement, et rien n'attend plus", () => {
   const annulee: FacturePourTva = {
     ...FACTURE,
-    avoirs: [{ numero: "A2026-000002", date: "2026-09-10", ht: "1200.00", tva: "240.00", ttc: "1440.00" }],
+    avoirs: [{ numero: "A2026-000002", date: "2026-09-10", ht: "1200.00", tva: "240.00", ttc: "1440.00", parTaux: A_20.categories }],
   };
   assert.equal(resteDu(annulee, []), "0.00");
   assert.equal(etatPaiement(annulee, []), "soldee");
-  assert.deepEqual(entreesDuReleve(annulee, [], "encaissements"), []);
-  assert.equal(enAttenteDeReglement([{ facture: annulee, paiements: [], regime: "encaissements" }]).nombre, 0);
+  assert.deepEqual(entreesDuReleve(annulee, [], "encaissements", A_20), []);
+  assert.equal(enAttenteDeReglement([{ taux: A_20, facture: annulee, paiements: [], regime: "encaissements" }]).nombre, 0);
 });
 
 cas("ce qui attend se compte après l'avoir : 1 140 € et 190 € de TVA", () => {
-  const attente = enAttenteDeReglement([{ facture: AVEC_AVOIR, paiements: [], regime: "encaissements" }]);
+  const attente = enAttenteDeReglement([{ taux: A_20, facture: AVEC_AVOIR, paiements: [], regime: "encaissements" }]);
   assert.equal(attente.ttc, "1140.00");
   assert.equal(attente.tva, "190.00");
 });
@@ -413,7 +415,7 @@ console.log("\n=== L'acompte reçu avant la facture : sa TVA au jour reçu (migr
 const DEVIS = { totalTtc: "1700.00", parTaux: [{ taux: "10.00", ht: "1000.00", tva: "100.00" }, { taux: "20.00", ht: "500.00", tva: "100.00" }] };
 
 cas("un acompte prend sa part de chaque taux du devis, au prorata, et retombe au centime", () => {
-  const parts = partsDeLAcompte("510.00", DEVIS)!;
+  const { parts } = partsDeLAcompte("510.00", DEVIS, "proportion", [])!;
   // Le plus fort taux en tête, comme la page par taux (`ventilerParTaux`).
   assert.deepEqual(parts, [
     { taux: "20.00", ht: "150.00", tva: "30.00" },
@@ -422,12 +424,12 @@ cas("un acompte prend sa part de chaque taux du devis, au prorata, et retombe au
   const des = (x: { ht: string; tva: string }[]) => x.reduce((s, p) => s.plus(p.ht).plus(p.tva), new Decimal(0)).toFixed(2);
   assert.equal(des(parts), "510.00");
   // Un montant qui ne tombe pas rond : la somme reste le montant reçu.
-  assert.equal(des(partsDeLAcompte("333.33", DEVIS)!), "333.33");
+  assert.equal(des(partsDeLAcompte("333.33", DEVIS, "proportion", [])!.parts), "333.33");
 });
 
 cas("sans devis qui vaille, aucune part : rien ne se devine", () => {
-  assert.equal(partsDeLAcompte("100.00", { totalTtc: "0.00", parTaux: [] }), null);
-  assert.equal(partsDeLAcompte("0.00", DEVIS), null);
+  assert.equal(partsDeLAcompte("100.00", { totalTtc: "0.00", parTaux: [] }, "proportion", []), null);
+  assert.equal(partsDeLAcompte("0.00", DEVIS, "proportion", []), null);
 });
 
 // La facture des travaux : 1 200 € HT, 240 € de TVA, 1 440 € TTC. Un acompte de
@@ -435,9 +437,9 @@ cas("sans devis qui vaille, aucune part : rien ne se devine", () => {
 const ACOMPTE: Paiement = { date: "2026-07-10", montant: "300.00", figees: [{ taux: "20.00", ht: "250.00", tva: "50.00" }] };
 
 cas("AUX ENCAISSEMENTS, L'ACOMPTE ENTRE AU MOIS REÇU AVEC SA TVA FIGÉE", () => {
-  const e = entreesDuReleve(FACTURE, [ACOMPTE], "encaissements");
+  const e = entreesDuReleve(FACTURE, [ACOMPTE], "encaissements", A_20);
   assert.equal(e.length, 1);
-  assert.deepEqual(e[0], { date: "2026-07-10", ht: "250.00", tva: "50.00", ttc: "300.00", motif: "acompte", acompte: ACOMPTE });
+  assert.deepEqual(e[0], { date: "2026-07-10", ht: "250.00", tva: "50.00", ttc: "300.00", motif: "acompte", acompte: ACOMPTE, repartition: { parts: ACOMPTE.figees } });
 });
 
 // Trouvé le 22 décembre 2026 : un acompte retiré d'une facture émise ne se
@@ -451,15 +453,15 @@ cas("un règlement qu'on remet n'est borné que par ce qui reste dû, pas par sa
 
 cas("les règlements de la facture se partagent ce que l'acompte n'a pas déclaré", () => {
   const solde = { date: "2026-09-01", montant: "1140.00" };
-  const parts = partsDesReglements(FACTURE, [ACOMPTE, solde]);
+  const parts = partsDesReglements(FACTURE, [ACOMPTE, solde], A_20);
   assert.equal(parts[1].tva, "190.00");
   const total = parts.reduce((s, p) => s.plus(p.tva), new Decimal(0)).toFixed(2);
   assert.equal(total, "240.00");
 });
 
 cas("AUX DÉBITS, L'ACOMPTE ENTRE AU MOIS REÇU ET L'ÉMISSION NE DÉCLARE QUE LE RESTE", () => {
-  const e = entreesDuReleve(FACTURE, [ACOMPTE], "debits");
-  assert.deepEqual(e[0], { date: "2026-07-10", ht: "250.00", tva: "50.00", ttc: "300.00", motif: "acompte", acompte: ACOMPTE });
+  const e = entreesDuReleve(FACTURE, [ACOMPTE], "debits", A_20);
+  assert.deepEqual(e[0], { date: "2026-07-10", ht: "250.00", tva: "50.00", ttc: "300.00", motif: "acompte", acompte: ACOMPTE, repartition: { parts: ACOMPTE.figees } });
   assert.equal(e[1].motif, "emission");
   assert.equal(e[1].tva, "190.00");
   assert.equal(e[1].ttc, "1140.00");
@@ -470,7 +472,7 @@ cas("soldée par ses seuls acomptes, la facture déclare à l'émission l'écart
   const a = { date: "2026-07-10", montant: "720.00", figees: [{ taux: "20.00", ht: "600.01", tva: "119.99" }] };
   const b = { date: "2026-08-01", montant: "720.00", figees: [{ taux: "20.00", ht: "600.00", tva: "120.00" }] };
   assert.deepEqual(ecartDesAcomptes(FACTURE, [a, b]), { ht: "-0.01", tva: "0.01" });
-  const e = entreesDuReleve(FACTURE, [a, b], "encaissements");
+  const e = entreesDuReleve(FACTURE, [a, b], "encaissements", A_20);
   const tva = e.reduce((s, x) => s.plus(x.tva), new Decimal(0)).toFixed(2);
   assert.equal(tva, "240.00");
   assert.equal(e.at(-1)!.date, FACTURE.dateEmission);
@@ -486,7 +488,7 @@ cas("un avoir venu après l'émission ne réécrit pas l'écart déclaré à l'�
 });
 
 cas("ce qu'un acompte a déclaré n'attend plus le paiement", () => {
-  const attente = enAttenteDeReglement([{ facture: FACTURE, paiements: [ACOMPTE], regime: "encaissements" }]);
+  const attente = enAttenteDeReglement([{ taux: A_20, facture: FACTURE, paiements: [ACOMPTE], regime: "encaissements" }]);
   assert.equal(attente.ttc, "1140.00");
   assert.equal(attente.tva, "190.00");
 });

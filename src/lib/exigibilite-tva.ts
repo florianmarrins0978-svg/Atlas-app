@@ -1,7 +1,8 @@
 import Decimal from "decimal.js";
 import { montantRecuAEcrire } from "./acomptes-facture";
 import type { CeQueLOnFacture } from "./cadre-de-facturation";
-import { ventilerParTaux, type CategoriePiece } from "./tva-par-taux";
+import { porteUnMontant, retirerLesAvoirs, ventilerParTaux, type CategoriePiece, type Repartition } from "./tva-par-taux";
+import { partsDAbordLePlusHaut, pourquoiCesTaux, type MethodeDesTaux } from "./methode-des-taux";
 
 /**
  * Quand la TVA d'une facture devient exigible — et ce qu'un paiement partiel
@@ -98,7 +99,27 @@ export type PartFigee = { taux: string; ht: string; tva: string };
  * 0255) : ses parts, et la pièce que sa ligne du relevé nomme, le devis, avec
  * son client. La ligne reste la même après l'émission de la facture.
  */
-export type TvaDeLAcompte = { devis: string; client: string | null; parts: PartFigee[] };
+export type TvaDeLAcompte = {
+  devis: string;
+  client: string | null;
+  parts: PartFigee[];
+  /**
+   * Figée d'abord au taux le plus haut (migration 0268, `methode-des-taux.ts`),
+   * avec ce que le devis portait à chaque taux ce jour-là : sa facture
+   * d'acompte nomme la part qu'il paie, et la page TVA dit pourquoi. Absents :
+   * un acompte figé à proportion du devis, comme tous ceux d'avant ce réglage.
+   */
+  methode?: MethodeDesTaux;
+  devisParTaux?: CategoriePiece[];
+};
+
+/**
+ * Comment les règlements d'une facture se partagent entre ses taux : la
+ * méthode figée à son émission (migration 0268) et ce que la facture porte à
+ * chaque taux, telle qu'émise (`categoriesDeLaFacture`). Lue par
+ * `lireTauxDesFactures`, la même pour le relevé, le FEC et le dossier.
+ */
+export type TauxDeLaFacture = { methode: MethodeDesTaux; categories: readonly CategoriePiece[] };
 
 /** Un règlement reçu : une date, un montant. Rien d'autre n'entre au calcul. */
 export type Paiement = {
@@ -126,6 +147,8 @@ export type AvoirPourTva = {
   ht: string;
   tva: string;
   ttc: string;
+  /** Ce qu'il retire à chaque taux (`categoriesDeLAvoir`) : un règlement se partage sur ce qui reste. */
+  parTaux: readonly CategoriePiece[];
 };
 
 /**
@@ -166,6 +189,13 @@ export type EntreeReleve<P extends Paiement = Paiement> = {
   numeroAvoir?: string;
   /** L'acompte lui-même, sur une entrée d'acompte : le devis qui le justifie est sur lui. */
   acompte?: P;
+  repartition: Repartition;
+  /**
+   * Pourquoi un règlement de la facture a ces taux (`pourquoiCesTaux`) ;
+   * `null` sur une pièce à un seul taux. Un acompte a la sienne dans ce qu'il a
+   * figé (`pourquoiDeLAcompte`).
+   */
+  pourquoi?: string | null;
 };
 
 /**
@@ -191,7 +221,9 @@ function d(x: string): Decimal {
  * vraiment. C'est sur CE total que se comptent le reste dû, le solde, et la
  * part de TVA de chaque encaissement.
  */
-export function apresAvoirs(facture: FacturePourTva): { totalHt: string; totalTva: string; totalTtc: string } {
+export function apresAvoirs(
+  facture: Pick<FacturePourTva, "totalHt" | "totalTva" | "totalTtc"> & { avoirs: readonly Pick<AvoirPourTva, "ht" | "tva" | "ttc">[] }
+): { totalHt: string; totalTva: string; totalTtc: string } {
   let ht = d(facture.totalHt);
   let tva = d(facture.totalTva);
   let ttc = d(facture.totalTtc);
@@ -313,7 +345,8 @@ export function refusDuMontant(facture: FacturePourTva, dejaRegles: readonly Pai
 export function entreesDuReleve<P extends Paiement>(
   facture: FacturePourTva,
   paiements: readonly P[],
-  regime: Exigibilite
+  regime: Exigibilite,
+  taux: TauxDeLaFacture
 ): EntreeReleve<P>[] {
   if (regime === "debits") {
     // **Un acompte reçu avant la facture est déjà déclaré**, au jour où il est
@@ -329,6 +362,7 @@ export function entreesDuReleve<P extends Paiement>(
         tva: d(facture.totalTva).minus(deja.tva).toFixed(2),
         ttc: d(facture.totalTtc).minus(deja.ttc).toFixed(2),
         motif: "emission" as const,
+        repartition: ceQueLEmissionDeclare(facture, taux, acomptes),
       },
       // **Aux débits, l'avoir se déclare le jour où il est émis, en négatif.**
       // Réduire l'entrée de la facture réécrirait une période déjà déclarée ; la
@@ -340,18 +374,91 @@ export function entreesDuReleve<P extends Paiement>(
         ttc: d(a.ttc).negated().toFixed(2),
         motif: "avoir" as const,
         numeroAvoir: a.numero,
+        repartition: { poids: a.parTaux },
       })),
     ];
   }
 
-  const entrees: EntreeReleve<P>[] = partsDesReglements(facture, paiements).map(({ reglement, ht, tva }) =>
-    estFige(reglement) ? entreeDeLAcompte(reglement) : { date: reglement.date, ht, tva, ttc: d(reglement.montant).toFixed(2), motif: "paiement" as const }
+  const net = netParTaux(facture, taux);
+  // À proportion, un règlement se répartit sur ce que la facture vaut après
+  // ses avoirs, comme avant ce réglage : les montants déjà déclarés ne
+  // bougent pas d'un centime.
+  const poids = retirerLesAvoirs(taux.categories, facture.avoirs.map((a) => a.parTaux));
+  const entrees: EntreeReleve<P>[] = partsDesReglements(facture, paiements, taux).map(({ reglement, ht, tva, parts, solde }) =>
+    estFige(reglement)
+      ? entreeDeLAcompte(reglement)
+      : {
+          date: reglement.date,
+          ht,
+          tva,
+          ttc: d(reglement.montant).toFixed(2),
+          motif: "paiement" as const,
+          repartition: parts ? { parts } : { poids },
+          pourquoi: pourquoiCesTaux({
+            methode: parts ? "taux_haut" : "proportion",
+            piece: "facture",
+            categories: parts ? net : poids,
+            parts: parts ? parts.map((x) => ({ taux: x.taux, ttc: d(x.ht).plus(d(x.tva)).toFixed(2) })) : [],
+            solde,
+          }),
+        }
   );
   // Soldée par ses seuls acomptes, la facture déclare à son émission l'écart
   // entre le devis et elle : le centime d'arrondi, ou un avenant.
   const ecart = ecartDesAcomptes(facture, paiements);
-  if (ecart) entrees.push({ date: facture.dateEmission, ht: ecart.ht, tva: ecart.tva, ttc: d(ecart.ht).plus(d(ecart.tva)).toFixed(2), motif: "emission" });
+  if (ecart) {
+    entrees.push({
+      date: facture.dateEmission,
+      ht: ecart.ht,
+      tva: ecart.tva,
+      ttc: d(ecart.ht).plus(d(ecart.tva)).toFixed(2),
+      motif: "emission",
+      repartition: ceQueLEmissionDeclare(facture, taux, paiements),
+    });
+  }
   return entrees;
+}
+
+/**
+ * Ce que la facture porte à chaque taux, avoirs retirés, ses totaux répartis
+ * entre ses catégories (`ventilerParTaux`) : la somme retombe au centime sur
+ * ce qu'elle vaut, même quand ses lignes ne portent pas sa TVA (une facture en
+ * franchise, autoliquidée). Vide : la facture n'a pas de taux lisible.
+ */
+function netParTaux(facture: FacturePourTva, taux: TauxDeLaFacture): CategoriePiece[] {
+  const n = apresAvoirs(facture);
+  return enCategories(ventilerParTaux({ tva: n.totalTva, ttc: n.totalTtc }, retirerLesAvoirs(taux.categories, facture.avoirs.map((a) => a.parTaux))));
+}
+
+function enCategories(parts: readonly { taux: string | null; tva: string; ttc: string }[]): CategoriePiece[] {
+  return parts.flatMap((p) => (p.taux === null ? [] : [{ taux: p.taux, ht: d(p.ttc).minus(d(p.tva)).toFixed(2), tva: p.tva }]));
+}
+
+/**
+ * Ce qui reste à chaque taux, une fois retiré ce que les acomptes ont figé.
+ * Un taux peut y devenir négatif : un acompte en a pris plus que la pièce n'en
+ * porte. Rien n'est filtré ici ; c'est à qui lit de savoir le dire.
+ */
+function moinsLesParts(categories: readonly CategoriePiece[], acomptes: readonly Paiement[]): CategoriePiece[] {
+  const reste = new Map(categories.map((c) => [d(c.taux).toFixed(2), { taux: c.taux, ht: d(c.ht), tva: d(c.tva) }]));
+  for (const x of acomptes.flatMap((p) => p.figees ?? [])) {
+    const cle = d(x.taux).toFixed(2);
+    const r = reste.get(cle) ?? { taux: x.taux, ht: new Decimal(0), tva: new Decimal(0) };
+    reste.set(cle, { taux: r.taux, ht: r.ht.minus(d(x.ht)), tva: r.tva.minus(d(x.tva)) });
+  }
+  return [...reste.values()].map((r) => ({ taux: r.taux, ht: r.ht.toFixed(2), tva: r.tva.toFixed(2) }));
+}
+
+/**
+ * Ce que l'émission déclare à chaque taux : la facture telle qu'émise (sans
+ * ses avoirs, qui ont leur propre entrée), moins ce que ses acomptes ont
+ * déjà déclaré. Exact, régularisation négative comprise : un acompte payé
+ * d'abord au taux le plus haut a pris plus de ce taux qu'une proportion.
+ */
+function ceQueLEmissionDeclare(facture: FacturePourTva, taux: TauxDeLaFacture, paiements: readonly Paiement[]): Repartition {
+  const telleQuEmise = enCategories(ventilerParTaux({ tva: facture.totalTva, ttc: facture.totalTtc }, taux.categories));
+  if (telleQuEmise.length === 0) return { poids: [] };
+  return { parts: moinsLesParts(telleQuEmise, paiements.filter(estFige)).filter((c) => porteUnMontant(c.ht, c.tva)) };
 }
 
 /** Un acompte reçu avant sa facture, dont la TVA est figée. */
@@ -376,7 +483,19 @@ function sommeDesParts(acomptes: readonly Paiement[]): { ht: Decimal; tva: Decim
 /** L'entrée d'un acompte au relevé : ce qu'il a déclaré le jour où il est entré. */
 export function entreeDeLAcompte<P extends Paiement>(p: P): EntreeReleve<P> {
   const s = sommeDesParts([p]);
-  return { date: p.date, ht: s.ht.toFixed(2), tva: s.tva.toFixed(2), ttc: d(p.montant).toFixed(2), motif: "acompte", acompte: p };
+  return { date: p.date, ht: s.ht.toFixed(2), tva: s.tva.toFixed(2), ttc: d(p.montant).toFixed(2), motif: "acompte", acompte: p, repartition: { parts: p.figees ?? [] } };
+}
+
+/**
+ * Pourquoi un acompte a ces taux, lu sur ce qu'il a figé : d'abord au taux le
+ * plus haut, sur ce que le devis portait ce jour-là ; sinon à proportion de
+ * ses propres parts, qui sont celles du devis. `null` : un seul taux.
+ */
+export function pourquoiDeLAcompte(tva: TvaDeLAcompte): string | null {
+  const parts = tva.parts.map((x) => ({ taux: x.taux, ttc: d(x.ht).plus(d(x.tva)).toFixed(2) }));
+  // Un acompte ne solde pas son devis : la facture le fera.
+  if (tva.methode === "taux_haut" && tva.devisParTaux) return pourquoiCesTaux({ methode: "taux_haut", piece: "devis", categories: tva.devisParTaux, parts, solde: false });
+  return pourquoiCesTaux({ methode: "proportion", piece: "devis", categories: tva.parts, parts, solde: false });
 }
 
 /**
@@ -389,22 +508,40 @@ export function entreeDeLAcompte<P extends Paiement>(p: P): EntreeReleve<P> {
  * entre ses taux par la règle de la page par taux (`ventilerParTaux`), qui fait
  * retomber chacun au centime. Sa base, c'est le reste.
  *
+ * **D'abord au taux le plus haut**, sous ce réglage et sur un devis à
+ * plusieurs taux (sa décision du 27 décembre 2026) : sur ce que le devis porte
+ * encore à chaque taux, une fois retiré ce que les autres acomptes du même
+ * devis ont figé. Il garde alors sa méthode et ce que le devis portait ce
+ * jour-là : sa facture d'acompte nomme la part qu'il paie
+ * (`lignesDeLaFactureDAcompte`), et la page TVA dit pourquoi
+ * (`pourquoiDeLAcompte`). Un devis à un seul taux n'a rien à partager : il
+ * prend le chemin de toujours.
+ *
  * `null` : la pièce ne vaut rien, ou le montant ne se lit pas. Sans devis, il
  * n'y a pas de taux, et rien ne se devine (`docs/AGENT.md` §3) : l'appelant ne
  * l'appelle pas, l'acompte attend sa facture.
  */
 export function partsDeLAcompte(
   montantTtc: string,
-  piece: { totalTtc: string; parTaux: readonly CategoriePiece[] }
-): PartFigee[] | null {
+  piece: { totalTtc: string; parTaux: readonly CategoriePiece[] },
+  methode: MethodeDesTaux,
+  /** Ce que les autres acomptes du même devis ont déjà figé : d'abord au taux le plus haut, ils en ont pris leur part. */
+  autres: readonly (readonly PartFigee[])[]
+): Pick<TvaDeLAcompte, "parts" | "methode" | "devisParTaux"> | null {
   const ttc = d(piece.totalTtc);
   const montant = d(montantTtc);
   if (ttc.lessThanOrEqualTo(0) || montant.lessThanOrEqualTo(0)) return null;
+  const utiles = piece.parTaux.filter((c) => d(c.ht).plus(d(c.tva)).greaterThan(0));
+  if (methode === "taux_haut" && utiles.length >= 2) {
+    const restes = moinsLesParts(utiles, autres.map((figees) => ({ date: "", montant: "0", figees })));
+    const [parts] = partsDAbordLePlusHaut(restes, [montant.toFixed(2)], false);
+    return { parts: parts!.filter((p) => porteUnMontant(p.ht, p.tva)), methode, devisParTaux: utiles.map((c) => ({ taux: c.taux, ht: c.ht, tva: c.tva })) };
+  }
   const tvaDuDevis = piece.parTaux.reduce((s, c) => s.plus(d(c.tva)), new Decimal(0));
   const tva = montant.times(tvaDuDevis).dividedBy(ttc).toDecimalPlaces(2);
   const parts = ventilerParTaux({ tva: tva.toFixed(2), ttc: montant.toFixed(2) }, piece.parTaux);
   if (parts.some((p) => p.taux === null)) return null;
-  return parts.map((p) => ({ taux: p.taux!, ht: d(p.ttc).minus(d(p.tva)).toFixed(2), tva: p.tva }));
+  return { parts: parts.map((p) => ({ taux: p.taux!, ht: d(p.ttc).minus(d(p.tva)).toFixed(2), tva: p.tva })) };
 }
 
 /**
@@ -438,13 +575,44 @@ export function ecartDesAcomptes(facture: FacturePourTva, paiements: readonly Pa
  * ses avoirs. Réserve connue, écrite dans TODO.md : un avoir émis APRÈS un
  * acompte, sur une ligne d'un autre taux que le reste, déplace la part de TVA
  * de cet acompte déjà déclaré.
+ *
+ * **D'abord au taux le plus haut**, quand la facture a été émise sous cette
+ * méthode et porte plusieurs taux (`methode-des-taux.ts`) : `parts` dit alors
+ * ce que le règlement paie à chaque taux. `null` : à proportion, la page par
+ * taux le répartit à la pièce, d'un seul arrondi, comme avant ce réglage.
+ * `solde` : le dernier règlement d'une facture soldée, qui prend ce qui reste.
  */
 export function partsDesReglements<R extends Paiement>(
   facture: FacturePourTva,
-  paiements: readonly R[]
-): { reglement: R; ht: string; tva: string }[] {
+  paiements: readonly R[],
+  taux: TauxDeLaFacture
+): { reglement: R; ht: string; tva: string; parts: readonly PartFigee[] | null; solde: boolean }[] {
   const net = apresAvoirs(facture);
   if (d(net.totalTtc).lessThanOrEqualTo(0)) return [];
+
+  const ordonnesDAbord = [...paiements].sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+  if (taux.methode === "taux_haut") {
+    const parTaux = netParTaux(facture, taux);
+    const figes = paiements.filter(estFige);
+    // **Les taux en jeu sont ceux de la facture et de ses acomptes**, pas ceux
+    // qui restent à payer : quand les acomptes ont fini la part à 20 %, le
+    // solde va tout entier à 10 %. Compter les restes le renvoyait à la
+    // proportion de toute la facture (trouvé par `test-methode-des-taux-db.ts`).
+    const enJeu = new Set(
+      [...parTaux.filter((c) => porteUnMontant(c.ht, c.tva)), ...figes.flatMap((p) => p.figees!)].map((c) => d(c.taux).toFixed(2))
+    );
+    const restes = moinsLesParts(parTaux, figes);
+    if (enJeu.size >= 2) {
+      const libres = ordonnesDAbord.filter((p) => !estFige(p));
+      const soldee = etatPaiement(facture, paiements) === "soldee";
+      const partsLibres = partsDAbordLePlusHaut(restes, libres.map((p) => d(p.montant).toFixed(2)), soldee);
+      return ordonnesDAbord.map((p) => {
+        const parts = estFige(p) ? p.figees! : partsLibres[libres.indexOf(p)]!;
+        const s = sommeDesParts([{ ...p, figees: parts }]);
+        return { reglement: p, ht: s.ht.toFixed(2), tva: s.tva.toFixed(2), parts, solde: soldee && p === libres.at(-1) };
+      });
+    }
+  }
 
   // **Un acompte reçu avant la facture garde ce qu'il a déclaré** : sa TVA est
   // entrée au relevé de son mois, et la recalculer sur la facture réécrirait
@@ -457,7 +625,7 @@ export function partsDesReglements<R extends Paiement>(
   const resteTtc = d(net.totalTtc).minus(deja.ttc);
 
   // Dans l'ordre où l'argent est rentré : c'est l'ordre des périodes.
-  const ordonnes = [...paiements].sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+  const ordonnes = ordonnesDAbord;
   const solde = etatPaiement(facture, paiements) === "soldee";
   const dernierLibre = ordonnes.filter((p) => !estFige(p)).at(-1);
 
@@ -467,7 +635,7 @@ export function partsDesReglements<R extends Paiement>(
   return ordonnes.map((p) => {
     if (estFige(p)) {
       const s = sommeDesParts([p]);
-      return { reglement: p, ht: s.ht.toFixed(2), tva: s.tva.toFixed(2) };
+      return { reglement: p, ht: s.ht.toFixed(2), tva: s.tva.toFixed(2), parts: p.figees!, solde: false };
     }
     const montant = d(p.montant);
     const dernier = p === dernierLibre;
@@ -482,7 +650,7 @@ export function partsDesReglements<R extends Paiement>(
     htCumule = htCumule.plus(htArrondi);
     tvaCumulee = tvaCumulee.plus(tvaArrondie);
 
-    return { reglement: p, ht: htArrondi.toFixed(2), tva: tvaArrondie.toFixed(2) };
+    return { reglement: p, ht: htArrondi.toFixed(2), tva: tvaArrondie.toFixed(2), parts: null, solde: dernier && solde };
   });
 }
 
@@ -494,7 +662,7 @@ export function partsDesReglements<R extends Paiement>(
  * relance à faire. Aux débits, il vaut zéro : tout est déjà déclaré.
  */
 export function enAttenteDeReglement(
-  factures: readonly { facture: FacturePourTva; paiements: readonly Paiement[]; regime: Exigibilite }[]
+  factures: readonly { facture: FacturePourTva; paiements: readonly Paiement[]; regime: Exigibilite; taux: TauxDeLaFacture }[]
 ): { nombre: number; ttc: string; tva: string } {
   let nombre = 0;
   let ttc = new Decimal(0);
@@ -502,7 +670,7 @@ export function enAttenteDeReglement(
 
   // **Le régime de chaque facture** (`regimeDeCeQuiEstFacture`) : aux débits,
   // une vente comprise, sa TVA est déjà au relevé, rien n'attend.
-  for (const { facture, paiements, regime } of factures) {
+  for (const { facture, paiements, regime, taux } of factures) {
     if (regime === "debits") continue;
     if (etatPaiement(facture, paiements) === "soldee") continue;
     nombre++;
@@ -513,7 +681,13 @@ export function enAttenteDeReglement(
     const net = apresAvoirs(facture);
     const deja = sommeDesParts(paiements.filter(estFige));
     const total = d(net.totalTtc).minus(deja.ttc);
-    if (total.greaterThan(0)) tva = tva.plus(reste.times(d(net.totalTva).minus(deja.tva)).dividedBy(total));
+    if (total.lessThanOrEqualTo(0)) continue;
+    // **Payée d'abord au taux le plus haut, la facture a déjà déclaré plus
+    // qu'une proportion** : ce qui attend, c'est la TVA qu'elle porte moins ce
+    // que ses règlements ont déclaré, celle que le dernier ramènera.
+    const declares = partsDesReglements(facture, paiements, taux).filter((r) => r.parts !== null && !estFige(r.reglement));
+    if (declares.length > 0) tva = tva.plus(d(net.totalTva).minus(deja.tva).minus(declares.reduce((s, r) => s.plus(d(r.tva)), new Decimal(0))));
+    else tva = tva.plus(reste.times(d(net.totalTva).minus(deja.tva)).dividedBy(total));
   }
 
   return { nombre, ttc: ttc.toFixed(2), tva: tva.toDecimalPlaces(2).toFixed(2) };

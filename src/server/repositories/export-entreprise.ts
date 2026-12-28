@@ -583,7 +583,7 @@ export async function exporterEntreprise(
       // factures d'achat, que son comptable lui réclamera. Leur PDF part avec.
       tx.select().from(facturesAtlas).where(eq(facturesAtlas.entrepriseId, e)),
       // Ses paiements dont la facture attend son SIRET ou son adresse (migration
-      // 0273) : ce qu'il a payé et que Cause lui doit encore.
+      // 0275) : ce qu'il a payé et que Cause lui doit encore.
       tx.select().from(facturesAtlasEnAttente).where(eq(facturesAtlasEnAttente.entrepriseId, e)),
       // Ses objectifs de l'année (migration 0181) : SA saisie, que rien ne
       // reconstitue.

@@ -1,5 +1,6 @@
 import Decimal from "decimal.js";
 import { lireUnMontantAuCentime } from "./montant-ecrivable";
+import { nombreAccorde } from "./accord";
 
 // Reprendre une liste de prix que l'artisan a déjà, plutôt que la lui faire
 // retaper.
@@ -296,4 +297,14 @@ export function rapprocher(
   }
 
   return { aCreer, aMettreAJour, inchangees };
+}
+
+/**
+ * « 1 ligne laissée de côté », « 3 lignes laissées de côté » : le compte de ce
+ * qu'une lecture n'a pas pris, écrit d'une seule façon (l'import des tarifs,
+ * la fiche d'un fournisseur, le plan d'arrosage). La fiche l'écrivait « Une
+ * ligne », l'import « 1 ligne », chacun à sa main (27 décembre 2026).
+ */
+export function lignesLaisseesDeCote(n: number): string {
+  return nombreAccorde(n, "ligne laissée de côté", "lignes laissées de côté");
 }

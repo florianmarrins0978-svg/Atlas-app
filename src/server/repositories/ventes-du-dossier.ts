@@ -1,9 +1,9 @@
 import { and, eq, inArray } from "drizzle-orm";
-import { avoirs, chantiers, factures, facturesDAcompte, lignesFacture } from "../db/schema";
-import { categoriesDeLAvoir, categoriesDeLaFacture, type CategoriePiece } from "@/lib/tva-par-taux";
+import { avoirs, chantiers, factures, facturesDAcompte } from "../db/schema";
+import type { CategoriePiece } from "@/lib/tva-par-taux";
+import { methodeDeLAcompte } from "@/lib/methode-des-taux";
 import { clientDuDossier, enCentimes, reglementsEtAcomptesDuDossier, type FactureDuDossier, type MouvementDeCaisse, type PartDeTaux, type ReglementDuDossier } from "@/lib/dossier-du-comptable";
 import { avantLeDossier, dansLeDossier, type FenetreDuDossier } from "@/lib/pour-mon-comptable";
-import type { LigneRemisable } from "@/lib/reduction-devis";
 import { lireAcomptesAvantLaFacture, lireFacturesAvecPaiements, lireFacturesEtAcomptes } from "./paiements-facture";
 import type { DbOrTx } from "../db/client";
 import type { GenreDeVente } from "@/lib/acces-comptable";
@@ -15,9 +15,10 @@ import type { VenteDuZip } from "@/lib/zip-du-dossier";
  * corrige, et celles que paie une ligne de la banque du dossier. « Du
  * dossier » se lit dans `dansLeDossier`, saisies tardives comprises.
  *
- * **La TVA par taux est celle de l'émission** (`categoriesDeLaFacture`, remise
- * comprise), la même que le relevé de TVA : une seconde façon de ventiler
- * finirait par imprimer dans le dossier une autre TVA que sur la facture.
+ * **La TVA par taux est celle de l'émission**, lue par la lecture des factures
+ * elle-même (`tauxDesFactures`, `avoirsDesFactures`), la même que le relevé
+ * de TVA : une seconde façon de ventiler finirait par imprimer dans le dossier
+ * une autre TVA que sur la facture.
  *
  * Dans une transaction dont l'entreprise est DÉJÀ posée : le dossier qu'il arrête, et celui que son comptable regarde en cours
  * (`dossierEnCoursDuClient`). Les mêmes ventes des deux côtés.
@@ -35,40 +36,39 @@ export async function lireFacturesDuDossier(tx: DbOrTx, fenetre: FenetreDuDossie
   if (utiles.length === 0) return [];
   const ids = utiles.map((f) => f.id);
 
-  const [pieces, lignes, avoirsLus] = await Promise.all([
-    tx
-      .select({ id: factures.id, tauxTva: factures.tauxTva, reductionPourcent: factures.reductionPourcent, chantier: chantiers.nom })
-      .from(factures)
-      .leftJoin(chantiers, eq(chantiers.id, factures.chantierId))
-      .where(inArray(factures.id, ids)),
-    tx
-      .select({ factureId: lignesFacture.factureId, montant: lignesFacture.montant, tauxTva: lignesFacture.tauxTva, supplement: lignesFacture.supplement })
-      .from(lignesFacture)
-      .where(inArray(lignesFacture.factureId, ids)),
-    tx.select({ factureId: avoirs.factureId, numero: avoirs.numero, totalTva: avoirs.totalTva, lignes: avoirs.lignes }).from(avoirs).where(inArray(avoirs.factureId, ids)),
-  ]);
-  const lignesPar = new Map<string, LigneRemisable[]>();
-  for (const l of lignes) lignesPar.set(l.factureId, [...(lignesPar.get(l.factureId) ?? []), l]);
-  const piecePar = new Map(pieces.map((p) => [p.id, p]));
-  const partsDeLAvoir = new Map(avoirsLus.map((a) => [a.numero, categoriesDeLAvoir(a)]));
+  const chantiersLus = await tx
+    .select({ id: factures.id, chantier: chantiers.nom })
+    .from(factures)
+    .leftJoin(chantiers, eq(chantiers.id, factures.chantierId))
+    .where(inArray(factures.id, ids));
+  const chantierDe = new Map(chantiersLus.map((p) => [p.id, p.chantier]));
   const enParts = (c: readonly CategoriePiece[]): PartDeTaux[] => c.map((x) => ({ taux: x.taux, ht: enCentimes(x.ht), tva: enCentimes(x.tva) }));
 
   return utiles.map((f): FactureDuDossier => {
-    const piece = piecePar.get(f.id);
     return {
       numero: f.numeroCommercial,
       date: f.dateEmission,
       emiseLe: f.emiseLe,
       client: clientDuDossier(f.clientNom),
-      chantier: piece?.chantier ?? null,
-      parTaux: piece ? enParts(categoriesDeLaFacture(lignesPar.get(f.id) ?? [], piece.tauxTva, piece.reductionPourcent)) : [],
+      chantier: chantierDe.get(f.id) ?? null,
+      parTaux: enParts(f.taux.categories),
+      methode: f.taux.methode,
       ht: enCentimes(f.totalHt),
       tva: enCentimes(f.totalTva),
       ttc: enCentimes(f.totalTtc),
       categorie: f.categorie,
-      avoirs: f.avoirs.map((a) => ({ numero: a.numero, date: a.date, saisiLe: a.saisiLe, parTaux: enParts(partsDeLAvoir.get(a.numero) ?? []), ht: enCentimes(a.ht), tva: enCentimes(a.tva), ttc: enCentimes(a.ttc) })),
+      avoirs: f.avoirs.map((a) => ({ numero: a.numero, date: a.date, saisiLe: a.saisiLe, parTaux: enParts(a.parTaux), ht: enCentimes(a.ht), tva: enCentimes(a.tva), ttc: enCentimes(a.ttc) })),
       // Le moyen dit par quel compte le paiement entre (`cleDuMoyen`).
-      paiements: f.paiements.map((p) => ({ id: p.id, date: p.date, saisiLe: p.saisiLe, montant: enCentimes(p.montant), moyen: p.moyen, numero: p.numero, figees: p.figees })),
+      paiements: f.paiements.map((p) => ({
+        id: p.id,
+        date: p.date,
+        saisiLe: p.saisiLe,
+        montant: enCentimes(p.montant),
+        moyen: p.moyen,
+        numero: p.numero,
+        figees: p.figees,
+        methodeFigee: p.tvaDeLAcompte === null ? null : methodeDeLAcompte(p.tvaDeLAcompte),
+      })),
     };
   });
 }

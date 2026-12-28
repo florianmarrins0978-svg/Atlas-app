@@ -50,6 +50,7 @@ const { pdf, pageDe } = await composerDossierComptable({
   comptes,
   exigibilite: "encaissements",
   regime: "encaissements",
+  phraseDesTaux: null,
   franchise: false,
   enAttente: 0,
   encaisse: encaisseDuDossier([], lignes, []),

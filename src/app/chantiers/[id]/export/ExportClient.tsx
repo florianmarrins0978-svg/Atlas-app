@@ -246,6 +246,7 @@ export default function ExportClient({
           onErreurDuClient={etatEnvoi === "accepte" && !enSuspens ? () => setErreurOuverte(true) : null}
           tiroir={
             <TiroirDesRetires
+              className="mx-[26px]"
               dernier={defaite.dernier}
               nombre={defaite.nombre}
               onAnnuler={defaite.annuler}

@@ -126,6 +126,7 @@ export default function FichesEnCours({ brouillons }: { brouillons: PassageListe
           26 px de l'écran, et l'imbriquer la doublerait — « Annuler » ne
           s'alignerait plus sur rien. */}
       <TiroirDesRetires
+        className="mx-[26px]"
         dernier={retraits.dernier}
         nombre={retraits.nombre}
         onAnnuler={retraits.annuler}

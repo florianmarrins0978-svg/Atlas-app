@@ -3,7 +3,7 @@ import { chiffreCanonique } from "./chiffre-saisi";
 import { lireUnMontantAuCentime } from "./montant-ecrivable";
 import { enEuros } from "./euros";
 import { duJourAuJourEnEntier, jourDeLettre, jourIso, jourLisible, MOIS_LONGS } from "./jour";
-import { nombreAccorde } from "./accord";
+import { deOuD, nombreAccorde } from "./accord";
 import { enCapitale } from "./capitale";
 import { libelleNettoye } from "./prestations-entretien";
 
@@ -453,9 +453,3 @@ export function designationSurLePapier(p: PrestationContrat): string {
 function estSuite(mois: readonly number[]): boolean {
   return mois.length > 2 && mois.every((m, i) => i === 0 || m === mois[i - 1] + 1);
 }
-
-/** « d'octobre », « de mars » : l'élision devant une voyelle. */
-export function deOuD(mot: string): string {
-  return /^[aeiouyéèêàâî]/i.test(mot) ? `d'${mot}` : `de ${mot}`;
-}
-

@@ -205,7 +205,6 @@ export const DETTE_LOCALE = {
   quantiteLisible: 1,
   quantiteLue: 1,
   quiPaie: 1,
-  repartir: 1,
   seulement: 1,
   somme: 3,
   tourner: 1,

@@ -79,11 +79,13 @@ export default function Sommaire({
       {ensembles.map((ensemble, i) => (
         <section
           key={ensemble.titre}
-          // Pas de `!important` pour défaire les classes du premier bloc : en
-          // Tailwind 4 le modificateur s'écrit en suffixe, et un `!mt-[26px]`
-          // hérité de la version 3 ne fait tout simplement RIEN — le bloc
-          // aurait gardé son trait sous le cheveu de l'en-tête, exactement le
-          // défaut corrigé sur l'écran d'identité (`ARCHITECTURE.md` §94).
+          // Chaque bloc reçoit ses classes, aucune n'en défait une autre : un
+          // modificateur qui écrase un style est une rustine (`CLAUDE.md`
+          // §4 quater). Sans cela, le premier bloc aurait gardé son trait sous
+          // le cheveu de l'en-tête, le défaut corrigé sur l'écran d'identité
+          // (`ARCHITECTURE.md` §94). Ce modificateur agit pourtant en
+          // Tailwind 4, devant comme derrière la classe : lu dans la feuille
+          // compilée le 27 décembre 2026.
           className={`mx-[26px] ${i === 0 ? "mt-[26px]" : "mt-[30px] border-t pt-[18px]"}`}
           style={i === 0 ? undefined : { borderColor: colors.line }}
         >

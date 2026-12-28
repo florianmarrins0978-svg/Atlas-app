@@ -1,8 +1,7 @@
 "use client";
 
-import { useState } from "react";
 import { colors } from "@/lib/design-tokens";
-import ChoixEnRangees from "@/components/atlas/reglages/ChoixEnRangees";
+import ChoixEnPhrases, { useChoixEnregistre } from "@/components/atlas/reglages/ChoixEnPhrases";
 import PlageTon from "@/components/atlas/reglages/PlageTon";
 import { reglerExigibiliteAction } from "./actions";
 import { laLoiFixeLeRegime, type Exigibilite } from "@/lib/exigibilite-tva";
@@ -95,28 +94,7 @@ export default function ExigibiliteTva({
   /** La même, sous l'autre régime. */
   tvaAutre: string;
 }) {
-  const [choisie, setChoisie] = useState<Exigibilite>(actuelle);
-  // « Vous facturez » relit la page : le régime du serveur reprend la main
-  // quand il change (une vente le fixe, des prestations le rendent).
-  const [actuelleLue, setActuelleLue] = useState(actuelle);
-  if (actuelleLue !== actuelle) {
-    setActuelleLue(actuelle);
-    setChoisie(actuelle);
-  }
-  const [enCours, setEnCours] = useState(false);
-
-  async function choisir(regime: Exigibilite) {
-    if (regime === choisie) return;
-    setChoisie(regime);
-    setEnCours(true);
-    try {
-      await reglerExigibiliteAction(regime);
-    } catch {
-      setChoisie(actuelle);
-    } finally {
-      setEnCours(false);
-    }
-  }
+  const { valeur, enCours, choisir } = useChoixEnregistre(actuelle, reglerExigibiliteAction);
 
   const OPTIONS: { valeur: Exigibilite; titre: string; quoi: string }[] = [
     {
@@ -155,13 +133,12 @@ export default function ExigibiliteTva({
   if (laLoiFixeLeRegime(vousFacturez)) {
     return (
       <div className="mt-[18px]" data-atlas="tva-d-une-vente">
-        <p className="mb-0.5 text-[14px] font-semibold" style={{ color: colors.inkSoft }}>
-          Je reverse ma TVA aux impôts
-        </p>
-        <ChoixEnRangees
-          libelle="Quand ma TVA devient exigible"
+        <ChoixEnPhrases
+          libelle="Je reverse ma TVA aux impôts"
+          annonce="Quand ma TVA devient exigible"
           options={[{ valeur: "vente", titre: "Le mois de la facture", quoi: "Ou celui de l'acompte, s'il est payé avant." }]}
           valeur="vente"
+          enCours={false}
           // Rien à choisir : la rangée se lit, et le réglage enregistré n'est pas touché.
           onChoix={() => {}}
         />
@@ -171,18 +148,13 @@ export default function ExigibiliteTva({
 
   return (
     <div className="mt-[18px]">
-      {/* Le libellé en toutes lettres, et non plus en petites capitales
-          espacées (planche soignée du 26 octobre 2026) : les mots, eux, sont
-          ceux qu'il a validés. */}
-      <p className="mb-0.5 text-[14px] font-semibold" style={{ color: colors.inkSoft }}>
-        {vousFacturez === "les_deux" ? "Je reverse la TVA de mes prestations" : "Je reverse ma TVA aux impôts"}
-      </p>
-      <ChoixEnRangees
-        libelle="Quand ma TVA devient exigible"
+      <ChoixEnPhrases
+        libelle={vousFacturez === "les_deux" ? "Je reverse la TVA de mes prestations" : "Je reverse ma TVA aux impôts"}
+        annonce="Quand ma TVA devient exigible"
         options={OPTIONS}
-        valeur={choisie}
-        onChoix={choisir}
+        valeur={valeur}
         enCours={enCours}
+        onChoix={choisir}
       />
       {/* **La ligne qui répond à « rien ne se passe ».** Elle est là même quand
           les deux régimes donnent le même chiffre — c'est ce cas-là, le plus

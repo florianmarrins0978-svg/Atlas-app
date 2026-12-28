@@ -512,6 +512,7 @@ export default function FicheEntretienClient({
       )}
 
       <TiroirDesRetires
+        className="mx-[26px]"
         dernier={retraits.dernier}
         nombre={retraits.nombre}
         onAnnuler={retraits.annuler}

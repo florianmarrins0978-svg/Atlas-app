@@ -103,7 +103,7 @@ cas("le montant de l'année : les règlements DATÉS de l'année, pas la facture
 cas("jamais plus que la facture, avoirs retirés et ce qui était réglé avant déduit", () => {
   const avecAvoir = facture({
     id: "a",
-    avoirs: [{ numero: "A1", date: "2026-04-01", ht: "83.33", tva: "16.67", ttc: "100.00" }],
+    avoirs: [{ numero: "A1", date: "2026-04-01", ht: "83.33", tva: "16.67", ttc: "100.00", parTaux: [{ taux: "20.00", ht: "83.33", tva: "16.67" }] }],
     reglements: [{ date: "2026-03-20", montant: "504.00", moyen: "virement" }],
   });
   assert.equal(acquitteDansLAnnee(avecAvoir, 2026), "404.00");

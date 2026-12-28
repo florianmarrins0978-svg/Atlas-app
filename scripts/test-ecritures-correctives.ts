@@ -235,7 +235,7 @@ async function main() {
   });
 
   await test("un virement d'une ligne arrêtée attend au 471, et le règlement qui entre ensuite l'en sort", () => {
-    const facture = { numero: "F-2026-041", client: "M. Juste", categorie: null, tvaDue: 833, paiement: { moyen: "virement" as const, montant: 5000, cle: "aClasser" as const } };
+    const facture = { numero: "F-2026-041", client: "M. Juste", tvaDue: 833, dAbordLePlusHaut: false, categorie: null, paiement: { moyen: "virement" as const, montant: 5000, cle: "aClasser" as const } };
     const e = fec({
       corrections: [{ ...correction({ moyen: "virement", compte: "aClasser", client: "Mme Erreur", virementId: "v1" }), apport: 0 }],
       reglements: [{ id: "r2", jour: "2026-12-20", montant: 5000, moyen: "virement", numero: null, cle: "aClasser", facture, acompte: null }],
@@ -264,7 +264,7 @@ async function main() {
   });
 
   await test("une ligne qui apporte un chèque d'avant la règle l'écrit par la banque, sans rien remettre du 5112", () => {
-    const facture = { numero: "F-2026-030", client: "Mme Chèque", categorie: null, tvaDue: 2000, paiement: { moyen: "cheque" as const, montant: 12000, cle: "banque" as const } };
+    const facture = { numero: "F-2026-030", client: "Mme Chèque", tvaDue: 2000, dAbordLePlusHaut: false, categorie: null, paiement: { moyen: "cheque" as const, montant: 12000, cle: "banque" as const } };
     const ligne: LigneComptable = {
       ref: "F-2026-030", jour: "2026-12-18", libelle: "REMISE CHEQUE", sens: "entree", ttc: 12000, ht: 12000, tva: 0, tvaNonLue: false,
       cle: "clients", compte: "411", compteTva: null, tiers: "Mme Chèque", pieceDate: null, achat: false, facture, justificatif: "facture-emise", pieceEnMots: "Facture F-2026-030",
@@ -280,7 +280,7 @@ async function main() {
 
   // Sa réponse du 22 décembre 2026 : « 1 ok », « Encaissé » baisse des annulations.
   await test("l'encaissé du dossier est ce que le FEC porte au client, annulations comprises", () => {
-    const reglements: ReglementDuDossier[] = [{ id: "r2", jour: "2026-12-10", montant: 12000, moyen: "virement", numero: null, cle: "banque", facture: { numero: "F-2026-041", client: "M. Juste", categorie: null, tvaDue: 2000, paiement: { moyen: "virement", montant: 12000, cle: "banque" } }, acompte: null }];
+    const reglements: ReglementDuDossier[] = [{ id: "r2", jour: "2026-12-10", montant: 12000, moyen: "virement", numero: null, cle: "banque", facture: { numero: "F-2026-041", client: "M. Juste", tvaDue: 2000, dAbordLePlusHaut: false, categorie: null, paiement: { moyen: "virement", montant: 12000, cle: "banque" } }, acompte: null }];
     const corrections = [
       { ...correction(), apport: 3000 },
       { ...correction({ reglementId: "r3", moyen: "cheque", compte: "aClasser", reprise: "chequesAEncaisser", tva: 0, montant: 7000 }), apport: 0 },
@@ -290,7 +290,7 @@ async function main() {
   });
 
   // Son choix C du 22 décembre 2026 : ce que le registre du PDF en montre.
-  const facture = (f: Partial<FactureDuDossier> = {}): FactureDuDossier => ({ numero: "F-2026-040", date: "2026-11-10", client: "Mme Rendu", chantier: null, parTaux: [], ht: 150000, tva: 30000, ttc: 180000, emiseLe: instant("2026-11-10"), categorie: null, avoirs: [], paiements: [], ...f });
+  const facture = (f: Partial<FactureDuDossier> = {}): FactureDuDossier => ({ numero: "F-2026-040", date: "2026-11-10", client: "Mme Rendu", chantier: null, parTaux: [], ht: 150000, tva: 30000, ttc: 180000, methode: "proportion", emiseLe: instant("2026-11-10"), categorie: null, avoirs: [], paiements: [], ...f });
   const auRegistre = (c: Partial<Correction> & { apport?: number }, autour: { f?: FactureDuDossier; noms?: [string, string][]; arrets?: Arret[] } = {}) =>
     annulationsAuRegistre({
       annulations: [{ ...correction(c), apport: c.apport ?? 0 }],
@@ -305,7 +305,7 @@ async function main() {
     assert.deepEqual(auRegistre({ moyen: "cheque", compte: "chequesAEncaisser", montant: 60000 }), [
       { facture: "F-2026-040", jour: "2026-12-19", client: "Mme Rendu", quoi: "Acompte par chèque, dossier de novembre", compte: "5112", montant: 60000, reste: 180000 },
     ]);
-    const payee = facture({ paiements: [{ id: "r2", date: "2026-12-20", saisiLe: instant("2026-12-20"), montant: 100000, moyen: "virement", numero: null, figees: null }] });
+    const payee = facture({ paiements: [{ id: "r2", date: "2026-12-20", saisiLe: instant("2026-12-20"), montant: 100000, moyen: "virement", numero: null, figees: null, methodeFigee: null }] });
     assert.equal(auRegistre({}, { f: payee })[0]!.reste, 80000, "le reste dû ignore ce que le client a payé depuis");
   });
 
@@ -354,7 +354,7 @@ async function main() {
     const fenetre = { du: "2026-12-01", au: "2026-12-31", debut: "2026-11-01", apres: sousLaRegle.arreteLe, jusqua: instant("2026-12-31") };
     const noms = new Map([["r1", "Acompte"]]);
     const lu = (toutes: Correction[], f: FactureDuDossier) => annulationsDuDossier({ annulations: [annulee], toutes, factures: [f], fenetre, arrets: [sousLaRegle], noms });
-    const deux = { id: "r2", date: "2026-12-20", saisiLe: instant("2026-12-20"), montant: 100000, moyen: "virement" as const, numero: null, figees: null };
+    const deux = { id: "r2", date: "2026-12-20", saisiLe: instant("2026-12-20"), montant: 100000, moyen: "virement" as const, numero: null, figees: null, methodeFigee: null };
     assert.deepEqual(lu([annulee], facture({ paiements: [deux] })), [
       { cle: `r1-${annulee.saisieLe.getTime()}`, facture: "F-2026-040", jour: "2026-12-19", client: "Mme Rendu", nom: "Acompte par chèque", origine: "dossier de novembre", montant: 60000, reste: 80000 },
     ]);

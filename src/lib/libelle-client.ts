@@ -63,6 +63,7 @@ import { enChiffres } from "./nombres-dictes";
 import { nature, natureDuLibelle } from "./natures-prestation";
 import { lireCaracteristiques } from "./prestation-structuree";
 import { enCapitale } from "./capitale";
+import { deOuD } from "./accord";
 
 export type PrestationLisible = {
   libelle: string;
@@ -293,7 +294,7 @@ function complementDe(mot: string): string {
   if (genre === "m") return `d'un ${minuscule}`;
   if (genre === "f") return `d'une ${minuscule}`;
   // Genre inconnu : la tournure sans article, correcte dans les deux genres.
-  return /^[aeiouyâàäéèêëîïôöûü]/i.test(minuscule) ? `d'${minuscule}` : `de ${minuscule}`;
+  return deOuD(minuscule);
 }
 
 /** Le mot désigne-t-il un travail que le référentiel sait nommer ? */

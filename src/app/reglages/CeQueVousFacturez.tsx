@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { colors } from "@/lib/design-tokens";
-import ChoixEnRangees from "@/components/atlas/reglages/ChoixEnRangees";
+import ChoixEnPhrases from "@/components/atlas/reglages/ChoixEnPhrases";
 import type { CeQueLOnFacture } from "@/lib/cadre-de-facturation";
 import { reglerCeQueVousFacturezAction } from "./actions";
 
@@ -16,7 +16,7 @@ import { reglerCeQueVousFacturezAction } from "./actions";
  * facture attend la réponse, comme une adresse manquante
  * (`manquesDeLaFacture`), et « Compléter » mène ici.
  *
- * **La même pièce que « Je reverse ma TVA aux impôts »** (`ChoixEnRangees`),
+ * **La même pièce que « Je reverse ma TVA aux impôts »** (`ChoixEnPhrases`),
  * juste au-dessus. Il paraît aussi en franchise : la mention ne dépend pas de
  * la TVA.
  */
@@ -55,10 +55,7 @@ export default function CeQueVousFacturez({ initial }: { initial: CeQueLOnFactur
 
   return (
     <div className="mt-[18px]" data-atlas="ce-que-vous-facturez">
-      <p className="mb-0.5 text-[14px] font-semibold" style={{ color: colors.inkSoft }}>
-        Vous facturez
-      </p>
-      <ChoixEnRangees libelle="Ce que vous facturez" options={OPTIONS} valeur={choisi} onChoix={choisir} enCours={enCours} />
+      <ChoixEnPhrases libelle="Vous facturez" annonce="Ce que vous facturez" options={OPTIONS} valeur={choisi} enCours={enCours} onChoix={choisir} />
       {refus && (
         <p role="alert" className="mx-0.5 mt-2 text-[13.5px] font-semibold leading-[1.4]" style={{ color: colors.carteRougeTexte }}>
           {refus}

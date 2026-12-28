@@ -39,3 +39,30 @@ export function uniteAccordee(n: number, unite: string): string {
   if (!/^[a-zà-ÿœ]{3,}$/i.test(u) || /[sxz]$/i.test(u)) return u;
   return motAccorde(n, u, /(?:au|eu)$/i.test(u) ? `${u}x` : `${u}s`);
 }
+
+/**
+ * « d'octobre », « d'Élodie », « de mars » : « de » élidé devant une voyelle,
+ * accentuée ou non. **Une seule règle** : l'élision s'écrivait trois fois, avec
+ * trois listes de voyelles (« d'Ève » ici, « de Ève » ailleurs ; la revue des
+ * oublis du 27 décembre 2026). Jamais devant un « h » : qu'il soit muet ou
+ * aspiré dépend du mot, et ses mots en ont un aspiré (« de haie », « de houx »,
+ * « de hêtre »). L'apostrophe est celle du texte qui l'entoure : la droite par
+ * défaut, la courbe pour un écran qui l'écrit partout (le changement de
+ * formule).
+ */
+export function deOuD(mot: string, apostrophe: "'" | "’" = "'"): string {
+  return /^[aeiouyàâäéèêëîïôöûüù]/i.test(mot) ? `d${apostrophe}${mot}` : `de ${mot}`;
+}
+
+/**
+ * « du chantier », « des 3 prix », « de la ligne », « d'Antoine » : « de »
+ * devant un libellé qui porte déjà son article. Le tiroir des retraits
+ * écrivait « Annuler le retrait de le devis » (revue du 26 décembre 2026).
+ * Seul l'article écrit en minuscule se contracte : un texte libre qui commence
+ * par « Le » est une phrase, pas un article posé par l'écran.
+ */
+export function deLibelle(libelle: string): string {
+  if (libelle.startsWith("le ")) return `du ${libelle.slice(3)}`;
+  if (libelle.startsWith("les ")) return `des ${libelle.slice(4)}`;
+  return deOuD(libelle);
+}

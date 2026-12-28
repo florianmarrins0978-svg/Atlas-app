@@ -15,8 +15,12 @@ import {
   type Paiement,
   partsDeLAcompte,
   type PartFigee,
+  type TauxDeLaFacture,
   type TvaDeLAcompte,
 } from "../../lib/exigibilite-tva";
+import { methodeDeLAcompte, methodeDeLaFacture, type MethodeDesTaux } from "../../lib/methode-des-taux";
+import { categoriesDeLaFacture } from "../../lib/tva-par-taux";
+import type { LigneRemisable } from "../../lib/reduction-devis";
 import {
   lireLeMoyenTouche,
   refusDuMoyenTouche,
@@ -107,6 +111,12 @@ export type FactureEnAttente = {
   /** Les avoirs qui la corrigent : le reste dû et la TVA se comptent après eux. */
   avoirs: readonly AvoirEnregistre[];
   /**
+   * Comment ses règlements se partagent entre ses taux : sa méthode figée à
+   * l'émission, et ce qu'elle porte à chaque taux (`tauxDesFactures`). Le
+   * relevé, l'écran d'attente et le dossier du comptable les lisent ici.
+   */
+  taux: TauxDeLaFacture;
+  /**
    * **De quoi prévenir son client quand l'IBAN change** (8 septembre 2026).
    *
    * Ces six-là voyagent avec la facture plutôt que dans une seconde requête :
@@ -145,7 +155,8 @@ export type ReglementRetire = { id: string; date: string; montant: string; retir
 /**
  * Son réglage, tel qu'il l'a écrit, et ce qu'il facture : les deux entrées de
  * `regimeDeCeQuiEstFacture`, qui les lit facture par facture (sa réponse A du
- * 27 décembre 2026). Aucun défaut deviné : la colonne porte le réglage.
+ * 27 décembre 2026). Aucun défaut deviné : la colonne porte le réglage, et une
+ * entreprise que son propre contexte ne lit pas est une panne, pas un régime.
  */
 export async function exigibiliteDe(ctx: Ctx): Promise<RegimeDeLEntreprise> {
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
@@ -153,7 +164,8 @@ export async function exigibiliteDe(ctx: Ctx): Promise<RegimeDeLEntreprise> {
       .select({ regime: entreprises.tvaExigibilite, ceQueVousFacturez: entreprises.ceQueVousFacturez })
       .from(entreprises)
       .where(eq(entreprises.id, ctx.entrepriseId));
-    return { reglage: (ligne?.regime ?? "encaissements") as Exigibilite, vousFacturez: ligne?.ceQueVousFacturez ?? null };
+    if (!ligne) throw new Error(`L'entreprise ${ctx.entrepriseId} est introuvable : son régime de TVA ne se lit pas.`);
+    return { reglage: ligne.regime, vousFacturez: ligne.ceQueVousFacturez ?? null };
   });
 }
 
@@ -164,6 +176,75 @@ export async function reglerExigibilite(ctx: Ctx, regime: Exigibilite): Promise<
       .set({ tvaExigibilite: regime, updatedAt: new Date() })
       .where(eq(entreprises.id, ctx.entrepriseId));
   });
+}
+
+/**
+ * Son réglage « Un acompte ou un règlement paie » (migration 0268). La
+ * colonne porte toujours une valeur, `proportion` tant qu'il n'a rien choisi.
+ */
+export async function methodeDesTauxDe(ctx: Ctx): Promise<MethodeDesTaux> {
+  return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, (tx) => methodeDesTauxDans(tx, ctx.entrepriseId));
+}
+
+/**
+ * La même lecture, dans une transaction déjà ouverte : l'émission la fige,
+ * l'acompte la suit. Comme le régime, aucun défaut deviné.
+ */
+export async function methodeDesTauxDans(tx: DbOrTx, entrepriseId: string): Promise<MethodeDesTaux> {
+  const [ligne] = await tx.select({ methode: entreprises.methodeDesTaux }).from(entreprises).where(eq(entreprises.id, entrepriseId));
+  if (!ligne) throw new Error(`L'entreprise ${entrepriseId} est introuvable : sa façon de partager les taux ne se lit pas.`);
+  return ligne.methode;
+}
+
+/**
+ * Le change pour ce qui vient : les factures déjà émises gardent la leur
+ * (`factures.methodeDesTaux`), les acomptes déjà reçus ce qu'ils ont figé.
+ */
+export async function reglerMethodeDesTaux(ctx: Ctx, methode: MethodeDesTaux): Promise<void> {
+  await withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
+    await tx.update(entreprises).set({ methodeDesTaux: methode, updatedAt: new Date() }).where(eq(entreprises.id, ctx.entrepriseId));
+  });
+}
+
+/**
+ * Comment les règlements de ces factures se partagent entre leurs taux : la
+ * méthode figée à l'émission, ou celle de ses acomptes s'ils ont payé d'abord
+ * le taux le plus haut (`methodeDeLaFacture`), et ce que chacune porte à
+ * chaque taux, lu sur ses lignes comme son papier l'imprime
+ * (`categoriesDeLaFacture`, remise comprise). **Une seule lecture** pour le
+ * relevé, le FEC et le dossier : une seconde finirait par partager autrement.
+ */
+export async function tauxDesFactures(tx: DbOrTx, ids: readonly string[]): Promise<Map<string, TauxDeLaFacture>> {
+  if (ids.length === 0) return new Map();
+  const [pieces, lignes, acomptes] = await Promise.all([
+    tx
+      .select({ id: factures.id, methode: factures.methodeDesTaux, tauxTva: factures.tauxTva, reductionPourcent: factures.reductionPourcent })
+      .from(factures)
+      .where(inArray(factures.id, [...ids])),
+    tx
+      .select({ factureId: lignesFacture.factureId, montant: lignesFacture.montant, tauxTva: lignesFacture.tauxTva, supplement: lignesFacture.supplement })
+      .from(lignesFacture)
+      .where(inArray(lignesFacture.factureId, [...ids])),
+    tx
+      .select({ factureId: paiementsFacture.factureId, tva: paiementsFacture.tvaDeLAcompte })
+      .from(paiementsFacture)
+      .where(and(inArray(paiementsFacture.factureId, [...ids]), isNotNull(paiementsFacture.tvaDeLAcompte))),
+  ]);
+  const lignesPar = new Map<string, LigneRemisable[]>();
+  for (const l of lignes) lignesPar.set(l.factureId, [...(lignesPar.get(l.factureId) ?? []), l]);
+  const acomptesPar = new Map<string, MethodeDesTaux[]>();
+  // La requête ne rend que des acomptes posés sur une facture : la garde ne
+  // sert qu'au typage des deux colonnes, nullables en base.
+  for (const { factureId, tva } of acomptes) if (factureId && tva) acomptesPar.set(factureId, [...(acomptesPar.get(factureId) ?? []), methodeDeLAcompte(tva)]);
+  return new Map(
+    pieces.map((f) => [
+      f.id,
+      {
+        methode: methodeDeLaFacture(f.methode, acomptesPar.get(f.id) ?? []),
+        categories: categoriesDeLaFacture(lignesPar.get(f.id) ?? [], f.tauxTva, f.reductionPourcent),
+      },
+    ])
+  );
 }
 
 /**
@@ -253,16 +334,20 @@ export async function lireFacturesAvecPaiements(tx: DbOrTx): Promise<FactureEnAt
     parFacture.set(p.factureId, liste);
   }
 
-  const avoirsParFacture = await avoirsDesFactures(tx, lignes.map((f) => f.id));
+  const [avoirsParFacture, tauxPar] = await Promise.all([avoirsDesFactures(tx, lignes.map((f) => f.id)), tauxDesFactures(tx, lignes.map((f) => f.id))]);
 
   return lignes.map(({ entrepriseCeQueVousFacturez, categorieOperations, ...f }) => {
     const paiements = parFacture.get(f.id) ?? [];
     const avoirs = avoirsParFacture.get(f.id) ?? [];
     const pourTva: FacturePourTva = { ...f, avoirs };
+    // Lue dans la même transaction que la facture : elle ne peut pas manquer.
+    const taux = tauxPar.get(f.id);
+    if (!taux) throw new Error(`La facture ${f.numeroCommercial} manque à la lecture de ses taux.`);
     return {
       ...f,
       categorie: categorieDeLaFacture(entrepriseCeQueVousFacturez, categorieOperations),
       avoirs,
+      taux,
       paiements,
       retires: retiresParFacture.get(f.id) ?? [],
       reste: resteDu(pourTva, paiements),
@@ -281,6 +366,8 @@ export type AcompteAvantLaFacture = Paiement & {
   devis: string;
   client: string | null;
   figees: PartFigee[];
+  /** Ce qu'il a figé, entier : sa méthode et le devis de ce jour-là disent pourquoi il a ces taux (`pourquoiDeLAcompte`). */
+  tvaDeLAcompte: TvaDeLAcompte;
   moyen: MoyenDePaiement | null;
   numero: string | null;
   /** Il entre en comptabilité à sa saisie (`reglementSaisiLe`). */
@@ -310,7 +397,7 @@ export async function lireAcomptesAvantLaFacture(tx: DbOrTx): Promise<AcompteAva
   return lus.flatMap((a) =>
     a.tva === null
       ? []
-      : [{ id: a.id, date: a.date, montant: a.montant, moyen: a.moyen, numero: a.numero, saisiLe: reglementSaisiLe(a.createdAt, null, true), devis: a.tva.devis, client: a.tva.client, figees: a.tva.parts }]
+      : [{ id: a.id, date: a.date, montant: a.montant, moyen: a.moyen, numero: a.numero, saisiLe: reglementSaisiLe(a.createdAt, null, true), devis: a.tva.devis, client: a.tva.client, figees: a.tva.parts, tvaDeLAcompte: a.tva }]
   );
 }
 
@@ -639,10 +726,13 @@ async function annulerApresLArretDans(
  * facture, avoirs déduits.
  */
 async function tvaDueDuReglement(tx: DbOrTx, f: FactureLue, paiementId: string): Promise<string> {
-  const regles = await tx.select().from(paiementsFacture).where(eq(paiementsFacture.factureId, f.id));
+  const [regles, tauxPar] = await Promise.all([tx.select().from(paiementsFacture).where(eq(paiementsFacture.factureId, f.id)), tauxDesFactures(tx, [f.id])]);
+  const taux = tauxPar.get(f.id);
+  if (!taux) throw new Error(`La facture ${f.id} manque à la lecture de ses taux.`);
   const parts = partsDesReglements(
     await pourLaTva(tx, f),
-    regles.map((r) => ({ id: r.id, date: r.datePaiement, montant: r.montant, figees: r.tvaDeLAcompte === null ? null : r.tvaDeLAcompte.parts }))
+    regles.map((r) => ({ id: r.id, date: r.datePaiement, montant: r.montant, figees: r.tvaDeLAcompte === null ? null : r.tvaDeLAcompte.parts })),
+    taux
   );
   // Une facture qu'un avoir a ramenée à zéro ne rend aucune TVA due.
   if (parts.length === 0) return "0.00";
@@ -983,11 +1073,39 @@ type LienDuReglement = {
  * de la banque, et leurs corrections. `null` : aucun devis n'est parti, aucun
  * taux n'est connu ; l'acompte entre au relevé à l'émission.
  */
-async function tvaAuJourRecu(tx: DbOrTx, chantierId: string, montant: string): Promise<TvaDeLAcompte | null> {
+async function tvaAuJourRecu(
+  tx: DbOrTx,
+  entrepriseId: string,
+  chantierId: string,
+  montant: string,
+  /**
+   * L'acompte qu'on corrige : il ne se retire pas de lui-même, et **garde la
+   * méthode qu'il a figée** (`methodeDeLAcompte`) ; le réglage du jour ne sert
+   * qu'à celui qui n'en a figé aucune. `null` : un acompte neuf.
+   */
+  corrige: { id: string; tva: TvaDeLAcompte | null } | null
+): Promise<TvaDeLAcompte | null> {
   const piece = await lireTvaDuDevisQuiFaitFoi(tx, chantierId);
   if (!piece) return null;
-  const parts = partsDeLAcompte(montant, piece);
-  return parts ? { devis: piece.numero, client: piece.client, parts } : null;
+  const [methode, deja] = await Promise.all([
+    corrige?.tva ? methodeDeLAcompte(corrige.tva) : methodeDesTauxDans(tx, entrepriseId),
+    acomptesFigesDuChantier(tx, chantierId),
+  ]);
+  // Ce que les autres acomptes du même devis ont figé : payés d'abord au taux
+  // le plus haut, ils en ont déjà pris leur part.
+  const autres = deja.filter((a) => a.id !== corrige?.id && a.tva.devis === piece.numero).map((a) => a.tva.parts);
+  const fige = partsDeLAcompte(montant, piece, methode, autres);
+  return fige ? { devis: piece.numero, client: piece.client, ...fige } : null;
+}
+
+/** Les acomptes du chantier dont la TVA est figée : notés sur lui, ou posés sur sa facture en brouillon. */
+async function acomptesFigesDuChantier(tx: DbOrTx, chantierId: string): Promise<{ id: string; tva: TvaDeLAcompte }[]> {
+  const lus = await tx
+    .select({ id: paiementsFacture.id, tva: paiementsFacture.tvaDeLAcompte })
+    .from(paiementsFacture)
+    .leftJoin(factures, eq(factures.id, paiementsFacture.factureId))
+    .where(and(isNotNull(paiementsFacture.tvaDeLAcompte), or(eq(paiementsFacture.chantierId, chantierId), eq(factures.chantierId, chantierId))));
+  return lus.flatMap((a) => (a.tva === null ? [] : [{ id: a.id, tva: a.tva }]));
 }
 
 /**
@@ -1033,7 +1151,7 @@ async function poserSurLeBrouillon(
       origine: lien.origine,
       acompteRang: lien.acompteRang,
       note: lien.note ?? null,
-      tvaDeLAcompte: await tvaAuJourRecu(tx, facture.chantierId, montant),
+      tvaDeLAcompte: await tvaAuJourRecu(tx, ctx.entrepriseId, facture.chantierId, montant, null),
     })
     .returning({ id: paiementsFacture.id });
   return { ok: true as const, id: pose.id };
@@ -1153,7 +1271,7 @@ export async function majReglementRecu(
         libelle: libellePropre(saisie.libelle),
         // Le solde de « Facture acquittée » se paie à l'émission : sa part se
         // calcule sur la facture, comme celle d'un règlement de facture émise.
-        tvaDeLAcompte: p.solde ? null : factureDAcompte ? p.tvaDeLAcompte : await tvaAuJourRecu(tx, garde.facture.chantierId, montant),
+        tvaDeLAcompte: p.solde ? null : factureDAcompte ? p.tvaDeLAcompte : await tvaAuJourRecu(tx, ctx.entrepriseId, garde.facture.chantierId, montant, { id: reglementId, tva: p.tvaDeLAcompte }),
       })
       .where(eq(paiementsFacture.id, reglementId));
     return { ok: true as const, reglements: await lireReglements(tx, p.factureId) };
@@ -1380,7 +1498,7 @@ async function noterSurLeChantier(
       origine: lien.origine,
       note: lien.note ?? null,
       acompteRang: rangDeLAcompteNote(montant, regard.lignes, regard.pris),
-      tvaDeLAcompte: await tvaAuJourRecu(tx, chantierId, montant),
+      tvaDeLAcompte: await tvaAuJourRecu(tx, ctx.entrepriseId, chantierId, montant, null),
     })
     .returning({ id: paiementsFacture.id });
   return { ok: true as const, id: note.id };
@@ -1473,7 +1591,7 @@ export async function corrigerAcompteDuChantier(
         montant,
         moyen: saisie.moyen,
         acompteRang: rangDeLAcompteNote(montant, regard.lignes, regard.pris),
-        tvaDeLAcompte: await tvaAuJourRecu(tx, lu.chantierId, montant),
+        tvaDeLAcompte: await tvaAuJourRecu(tx, ctx.entrepriseId, lu.chantierId, montant, { id: paiementId, tva: lu.p.tvaDeLAcompte }),
       })
       .where(eq(paiementsFacture.id, paiementId));
     return { ok: true as const, acomptes: await lireAcomptesDuChantier(tx, lu.chantierId) };

@@ -10,7 +10,7 @@ import { membresDuLibelle } from "../../lib/lignes-vendables";
 import { reprendreLaLigne, reprendreLesLignes, type LigneReprise } from "../../lib/reprise-des-prix";
 import { listerTarifs } from "./tarifs";
 import { montantDeLaLigne } from "../../lib/montant-de-ligne";
-import { memeValeur } from "../../lib/hausse-du-devis";
+import { memeValeur } from "../../lib/euros";
 import { uniteAdmise } from "../../lib/unite-de-ligne";
 import { lireLeNombreTape, nombreDeLigneLu, type CaseDeLigne } from "../../lib/montant-ecrivable";
 import { mainDoeuvreAdditionnee, morceauDeSaLigne, partsAppliquees, type LigneDeMainOeuvre, type TravailRepris } from "../../lib/feuille-main-oeuvre";

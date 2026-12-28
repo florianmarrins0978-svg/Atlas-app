@@ -137,5 +137,5 @@ par sa ligne). Une découpe rejouée ensuite ne laisse rien à commiter
 
 | Point | Qui le tranche |
 |---|---|
-| A ou B | lui |
+| ~~A ou B~~ | tranché : sa réponse « À », le 27 décembre 2026, codée sur la branche de la méthode (`docs/lot-dossier-dit-la-methode.md`) |
 | le code, une fois choisi, sur la branche de la méthode des taux, puis sa batterie | lui : son « go » |

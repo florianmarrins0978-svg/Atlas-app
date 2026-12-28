@@ -56,7 +56,7 @@ const FENETRE: FenetreDuDossier = { du: "2026-10-01", au: "2026-12-31", debut: n
 const facture: FactureDuDossier = {
   numero: "F-2026-044",
   date: "2026-12-02",
-  emiseLe: null,
+  methode: "proportion", emiseLe: null,
   client: "SARL Bâtir Ouest",
   chantier: "Extension de l'atelier",
   parTaux: [{ taux: "20.00", ht: 3000000, tva: 600000 }],
@@ -66,8 +66,8 @@ const facture: FactureDuDossier = {
   categorie: null,
   avoirs: [],
   paiements: [
-    { id: "a1", date: "2026-10-14", saisiLe: null, montant: 1080000, moyen: "cheque", numero: "1234567", figees: [{ taux: "20.00", ht: "9000.00", tva: "1800.00" }] },
-    { id: "s1", date: "2026-12-10", saisiLe: null, montant: 2520000, moyen: "virement", numero: null, figees: null },
+    { id: "a1", date: "2026-10-14", saisiLe: null, montant: 1080000, moyen: "cheque", numero: "1234567", figees: [{ taux: "20.00", ht: "9000.00", tva: "1800.00" }], methodeFigee: "proportion" },
+    { id: "s1", date: "2026-12-10", saisiLe: null, montant: 2520000, moyen: "virement", numero: null, figees: null, methodeFigee: null },
   ],
 };
 
@@ -104,7 +104,7 @@ test("aux débits, la même chose : la TVA due une seule fois", () => {
 });
 
 test("un acompte que la facture n'a pas encore repris se lit sous le numéro de son devis", () => {
-  const avant = { id: "a2", date: "2026-11-05", saisiLe: new Date("2026-11-05T10:00:00Z"), montant: 600000, moyen: "virement" as const, numero: null, devis: "D-2026-018", client: "SARL Bâtir Ouest", figees: [{ taux: "20.00", ht: "5000.00", tva: "1000.00" }] };
+  const avant = { id: "a2", date: "2026-11-05", saisiLe: new Date("2026-11-05T10:00:00Z"), montant: 600000, moyen: "virement" as const, numero: null, devis: "D-2026-018", client: "SARL Bâtir Ouest", figees: [{ taux: "20.00", ht: "5000.00", tva: "1000.00" }], tvaDeLAcompte: {} };
   const r = reglementsEtAcomptesDuDossier([], [avant], FENETRE);
   assert.equal(r.length, 1);
   assert.equal(r[0].facture.numero, "D-2026-018");
@@ -117,7 +117,7 @@ test("un acompte que la facture n'a pas encore repris se lit sous le numéro de 
 });
 
 test("sa facture d'acompte faite, l'écriture de l'acompte porte son numéro et son jour ; sans elle, le devis", () => {
-  const avant = { id: "a3", date: "2026-11-05", saisiLe: new Date("2026-11-05T10:00:00Z"), montant: 600000, moyen: "virement" as const, numero: null, devis: "D-2026-018", client: "SARL Bâtir Ouest", figees: [{ taux: "20.00", ht: "5000.00", tva: "1000.00" }] };
+  const avant = { id: "a3", date: "2026-11-05", saisiLe: new Date("2026-11-05T10:00:00Z"), montant: 600000, moyen: "virement" as const, numero: null, devis: "D-2026-018", client: "SARL Bâtir Ouest", figees: [{ taux: "20.00", ht: "5000.00", tva: "1000.00" }], tvaDeLAcompte: {} };
   const reglements = reglementsEtAcomptesDuDossier([], [avant], FENETRE);
   const piecesDu4191 = (e: EcritureFec[]) => e.filter((x) => x.compte === "4191").map((x) => [x.date, x.piece, x.pieceDate]);
   const avec = fec({ reglements, facturesDAcompte: new Map([["a3", { numero: "F-2026-031", date: "2026-11-07" }]]) });
@@ -172,7 +172,7 @@ test("soldée par ses seuls acomptes, la facture rend due l'écart avec le devis
     ht: 109091,
     tva: 10909,
     ttc: 120000,
-    paiements: [{ id: "a2", date: "2026-10-14", saisiLe: null, montant: 120000, moyen: "cheque", numero: "1234568", figees: [{ taux: "20.00", ht: "1000.00", tva: "200.00" }] }],
+    paiements: [{ id: "a2", date: "2026-10-14", saisiLe: null, montant: 120000, moyen: "cheque", numero: "1234568", figees: [{ taux: "20.00", ht: "1000.00", tva: "200.00" }], methodeFigee: "proportion" }],
   };
   const { periode } = registreDesVentes([aDix], FENETRE);
   const e = fec({ ventes: periode, reglements: reglementsEtAcomptesDuDossier([aDix], [], FENETRE) });
@@ -180,7 +180,8 @@ test("soldée par ses seuls acomptes, la facture rend due l'écart avec le devis
   const ecran = entreesDuReleve(
     { dateEmission: aDix.date, totalHt: "1090.91", totalTva: "109.09", totalTtc: "1200.00", avoirs: [] },
     [{ date: "2026-10-14", montant: "1200.00", figees: aDix.paiements[0]!.figees }],
-    "encaissements"
+    "encaissements",
+    { methode: "proportion", categories: [{ taux: "10.00", ht: "1090.91", tva: "109.09" }] }
   ).reduce((s, x) => s + Math.round(Number(x.tva) * 100), 0);
   assert.equal(ecran, 10909, "l'écran TVA déclare la TVA de la facture");
   assert.equal(solde(e, "44571"), -ecran, "le FEC rend due la même TVA que l'écran");
@@ -192,7 +193,7 @@ test("soldée par ses seuls acomptes, la facture rend due l'écart avec le devis
 // Sa réponse A du 27 décembre 2026 : la TVA d'une vente de biens est due à sa
 // facture (CGI, art. 269, 2-a), même chez qui reverse aux encaissements.
 test("une vente de biens aux encaissements : sa TVA au 44571 dès la facture, rien au 44574, son règlement ne la redéclare pas", () => {
-  const vente: FactureDuDossier = { ...facture, numero: "F-2026-046", categorie: "biens", paiements: [{ id: "s2", date: "2026-12-10", saisiLe: null, montant: 3600000, moyen: "virement", numero: null, figees: null }] };
+  const vente: FactureDuDossier = { ...facture, numero: "F-2026-046", categorie: "biens", paiements: [{ id: "s2", date: "2026-12-10", saisiLe: null, montant: 3600000, moyen: "virement", numero: null, figees: null, methodeFigee: null }] };
   const { periode } = registreDesVentes([vente], FENETRE);
   const e = fec({ ventes: periode, reglements: reglementsEtAcomptesDuDossier([vente], [], FENETRE) });
   assert.deepEqual(ecrituresEquilibrees(e).desequilibrees, []);

@@ -59,25 +59,27 @@ async function lirePage(pdf: Uint8Array) {
   return doc.getPage(1);
 }
 
-const reglement = (ttc: string, tva: string) => ({
+const categories = [
+  { taux: "20.00", ht: "400.00", tva: "80.00" },
+  { taux: "5.50", ht: "563.03", tva: "30.97" },
+];
+// Un règlement à proportion : il se répartit sur les taux de la facture.
+const reglement = (ttc: string, tva: string, poids: readonly { taux: string; ht: string; tva: string }[] = categories) => ({
   factureId: "f",
   numeroCommercial: "F2026-000003",
   motif: "paiement" as const,
   dateEmission: "2026-12-21",
   totalTtc: ttc,
   totalTva: tva,
+  repartition: { poids },
 });
-const categories = [
-  { taux: "20.00", ht: "400.00", tva: "80.00" },
-  { taux: "5.50", ht: "563.03", tva: "30.97" },
-];
 
 async function main() {
   const { pdf } = await composerFacturePdf(TERRASSE);
   const page = await lirePage(pdf);
 
   await test("soldée : trois rangées surlignées, les deux TVA et le Total TTC, au bas de la page", async () => {
-    const [piece] = regrouperParPiece([reglement("1074.00", "110.97")], () => categories);
+    const [piece] = regrouperParPiece([reglement("1074.00", "110.97")]);
     const { libelles } = surlignageDeLaPiece(piece!, TERRASSE.totalTtc, "Encaissé en décembre");
     const bandes = await bandesDeLaPage(page, libelles);
     assert.deepEqual(
@@ -112,7 +114,7 @@ async function main() {
   });
 
   await test("payée en partie : les TVA seules, le Total TTC reste blanc", async () => {
-    const [piece] = regrouperParPiece([reglement("529.35", "54.70")], () => categories);
+    const [piece] = regrouperParPiece([reglement("529.35", "54.70")]);
     const { libelles } = surlignageDeLaPiece(piece!, TERRASSE.totalTtc, "Encaissé en décembre");
     assert.deepEqual((await bandesDeLaPage(page, libelles)).map((b) => b.libelle).sort(), ["TVA 20 %", "TVA 5,5 %"].sort());
   });
@@ -127,7 +129,7 @@ async function main() {
       tauxTva: "0.00",
     });
     const lu = await lirePage(autre);
-    const [piece] = regrouperParPiece([reglement("963.03", "0.00")], () => [{ taux: "0.00", ht: "963.03", tva: "0.00" }]);
+    const [piece] = regrouperParPiece([reglement("963.03", "0.00", [{ taux: "0.00", ht: "963.03", tva: "0.00" }])]);
     const { libelles } = surlignageDeLaPiece(piece!, "963.03", "Encaissé en décembre");
     assert.deepEqual((await bandesDeLaPage(lu, libelles)).map((b) => b.libelle), ["Total à payer"]);
   });

@@ -5,6 +5,7 @@ import ActionBas from "@/components/atlas/reglages/ActionBas";
 import PlageTon, { teintesDuTon, type Ton } from "@/components/atlas/reglages/PlageTon";
 import { colors, font, surPlein } from "@/lib/design-tokens";
 import { enEuros } from "@/lib/euros";
+import { lignesLaisseesDeCote } from "@/lib/import-tarifs";
 import { analyserFichierTarifsAction, appliquerImportTarifsAction, type ApercuImport } from "./actions";
 import Picto from "@/components/atlas/reglages/Picto";
 
@@ -195,8 +196,7 @@ export default function ImportTarifs({
                   className="flex min-h-[48px] cursor-pointer list-none items-center gap-2 text-[15.5px] font-semibold [&::-webkit-details-marker]:hidden"
                   style={{ color: colors.carteAmbreTexte }}
                 >
-                  {apercu.ecartees.length} ligne{apercu.ecartees.length > 1 ? "s" : ""} laissée
-                  {apercu.ecartees.length > 1 ? "s" : ""} de côté
+                  {lignesLaisseesDeCote(apercu.ecartees.length)}
                   <span className="transition-transform duration-200 group-open:rotate-180">
                     <Picto nom="bas" taille={20} />
                   </span>

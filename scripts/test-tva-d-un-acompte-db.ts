@@ -29,7 +29,7 @@ import type { Ctx } from "../src/server/repositories/context";
 // ses pièces, sans seconde lecture.
 async function lesPieces(c: Parameters<typeof tvaDeLaPeriode>[0], debut: string, fin: string) {
   const { releve } = await tvaDeLaPeriode(c, { debut, fin });
-  return { releve, pieces: await piecesDuReleve(c, releve) };
+  return { releve, pieces: piecesDuReleve(releve) };
 }
 
 /**

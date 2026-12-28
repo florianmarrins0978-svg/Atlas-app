@@ -15,6 +15,7 @@
 
 import { aLaFormeDUnePlaque, type LectureDocumentVehicule, type NatureDocumentVehicule } from "./vehicules";
 import { estUnJourValide } from "./jour";
+import { champDuModele } from "./json-du-modele";
 
 const NATURES: Record<string, NatureDocumentVehicule> = {
   carte_grise: "carte_grise",
@@ -39,11 +40,8 @@ export function lireReponseDocumentVehicule(texte: string): LectureDocumentVehic
     // l'écran demande ce que c'est plutôt que de le supposer.
     return null;
   }
-  const chaine = (v: unknown): string | null => {
-    if (typeof v !== "string") return null;
-    const p = v.replace(/\s+/g, " ").trim();
-    return p === "" || p.toLowerCase() === "null" ? null : p.slice(0, 120);
-  };
+  // La règle de tout champ rendu par le modèle (`champDuModele`), 120 signes au plus.
+  const chaine = (v: unknown): string | null => champDuModele(v, 120);
   const date = (v: unknown): string | null => {
     const d = chaine(v);
     return d !== null && estUnJourValide(d) ? d : null;

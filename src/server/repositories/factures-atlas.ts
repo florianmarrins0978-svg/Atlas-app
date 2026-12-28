@@ -183,7 +183,7 @@ async function envoyerAuxPatrons(patrons: string[], factures: FactureEcrite[]): 
  * jusqu'à la fin de la transaction** : le crochet et Mon entreprise qui
  * émettent en même temps se suivent, et le second relit ce que le premier a
  * écrit. Le verrou se prend sur l'entreprise, pas sur la file, qui ne
- * s'accorde pas UPDATE (migration 0273). `NO KEY` laisse passer les tables qui
+ * s'accorde pas UPDATE (migration 0275). `NO KEY` laisse passer les tables qui
  * désignent l'entreprise : y écrire une ligne n'attend pas.
  */
 async function lireLAcheteur(tx: DbOrTx, entrepriseId: string): Promise<AcheteurAtlas | undefined> {

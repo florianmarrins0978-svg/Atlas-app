@@ -44,7 +44,7 @@ Rien : une planche ajoute une page à regarder, elle ne compense rien dans le co
 | Où vous les voyez : A ou B | lui |
 | Les relances : A ou B | lui |
 | La facture Cause qui a attendu : un délai au bout duquel elle partirait sans, l'abonné résilié qui ne les donne jamais (et donc la fin des relances) | sa comptable (question 17), puis lui |
-| Puis le code des variantes choisies, après le lot « Ce que vous facturez » (la file vit dans sa migration 0273) | la session, une fois son choix fait |
+| Puis le code des variantes choisies, après le lot « Ce que vous facturez » (la file vit dans sa migration 0275) | la session, une fois son choix fait |
 
 ## La mesure
 

@@ -474,7 +474,7 @@ export default function PrixClient({
           dernier={retraits.dernier}
           nombre={retraits.nombre}
           onAnnuler={retraits.annuler}
-          className="mt-6 !mx-0"
+          className="mt-6"
         />
       </form>
     </>

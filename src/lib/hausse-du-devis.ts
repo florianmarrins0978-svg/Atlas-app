@@ -31,6 +31,12 @@ export type ReponseGrille = "oui" | "non" | null;
 export const HAUSSE_MAXIMALE = 100;
 
 /**
+ * Le refus d'un taux que `lireTauxDeHausse` ne lit pas, dit d'une seule façon :
+ * sur le devis repris, par son serveur, et sur les prix d'un fournisseur.
+ */
+export const HAUSSE_REFUSEE = `Entre 0,1 et ${HAUSSE_MAXIMALE} %.`;
+
+/**
  * Le taux qu'il a tapé, ou `null` s'il ne se lit pas.
  *
  * Une décimale au plus, virgule ou point, de 0,1 à 100 %. Une case vide vaut
@@ -153,18 +159,3 @@ export function lignesAMettreAJour<
   );
 }
 
-/**
- * Deux prix écrits sont-ils le même ? Lus à la française (« 17,5 », « 1 200 »)
- * ou comme la base les rend (« 17.50 »). Un texte illisible n'égale rien :
- * dans le doute, c'est une retouche, et la ligne sort de la reprise plutôt que
- * de voir son prix réécrit sous ses yeux.
- */
-export function memeValeur(a: string, b: string): boolean {
-  const lire = (v: string) => {
-    const t = v.replace(/\s/g, "").replace(",", ".");
-    return /^-?\d+(\.\d+)?$/.test(t) ? new Decimal(t) : null;
-  };
-  const x = lire(a);
-  const y = lire(b);
-  return x !== null && y !== null && x.equals(y);
-}

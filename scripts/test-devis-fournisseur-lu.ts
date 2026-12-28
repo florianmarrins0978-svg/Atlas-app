@@ -1,17 +1,21 @@
 import assert from "node:assert/strict";
 import {
   detailDeLaLigneLue,
+  ecarteesEnMots,
   lignesDuTableau,
   lireReponseDevisFournisseur,
+  prixAProposer,
   rapprocherDuPrix,
   societeReconnue,
   sourceDeLaFactureLue,
   reunirLesPages,
+  recuEnMots,
   sourceDuDevisLu,
   type DevisLu,
   typeDuFichierRecu,
 } from "../src/lib/devis-fournisseur-lu";
 import { lireTableau } from "../src/lib/import-tarifs";
+import { enEuros } from "../src/lib/euros";
 
 // La relecture d'un devis reçu (`src/lib/devis-fournisseur-lu.ts`) : rien ne se
 // devine, une ligne sans prix lisible n'est pas proposée.
@@ -135,6 +139,26 @@ test("un sac et une palette du même produit sont deux prix", () => {
 
 test("la source d'un prix lu sur une facture nomme la facture et sa date", () => {
   assert.equal(sourceDeLaFactureLue("Point P octobre", "2026-10-23"), "Lu sur la facture « Point P octobre » du 23/10/2026");
+});
+
+test("une date se dit une fois : un document qui porte sa date pour nom ne la redit pas", () => {
+  // Un document déposé sans nom s'appelle « Devis du 27/12/2026 » : la ligne de
+  // ses prix disait « Lu sur le devis « Devis du 27/12/2026 » du 27/12/2026 ».
+  assert.equal(sourceDuDevisLu("Devis du 27/12/2026", "2026-12-27"), "Lu sur le devis « Devis du 27/12/2026 »");
+  assert.equal(sourceDeLaFactureLue("Facture du 27/12/2026", "2026-12-27"), "Lu sur la facture « Facture du 27/12/2026 »");
+  // Un autre jour dans le nom ne vaut pas le sien : la date reçue se dit.
+  assert.equal(sourceDuDevisLu("Devis du 26/12/2026", "2026-12-27"), "Lu sur le devis « Devis du 26/12/2026 » du 27/12/2026");
+  const recu = { nom: "Devis du 27/12/2026", recuLe: "27/12/2026", nature: "tableur" as const, fichierNom: "tarif.csv", totalTtc: null, totauxATaper: false };
+  assert.equal(recuEnMots({ ...recu, genre: "devis" }), "tarif.csv");
+  assert.equal(recuEnMots({ ...recu, nom: "Haie Durand", genre: "devis" }), "Reçu le 27/12/2026, tarif.csv");
+  assert.equal(recuEnMots({ ...recu, nom: "Haie Durand", nature: "photo", genre: "devis" }), "Reçu le 27/12/2026, Photo");
+  assert.equal(recuEnMots({ ...recu, nom: "Haie Durand", nature: "pdf", fichierNom: null, genre: "devis" }), "Reçu le 27/12/2026, PDF");
+  const facture = { ...recu, nom: "Facture du 27/12/2026", genre: "facture" as const };
+  assert.equal(recuEnMots({ ...facture, totalTtc: "120.00" }), `${enEuros("120.00")} TTC`);
+  assert.equal(recuEnMots({ ...facture, totauxATaper: true }), "Totaux non lus.");
+  assert.equal(recuEnMots({ ...facture, nom: "Point P", totalTtc: "120.00" }), `Reçue le 27/12/2026, ${enEuros("120.00")} TTC`);
+  assert.equal(recuEnMots({ ...facture, nom: "Point P", totauxATaper: true }), "Reçue le 27/12/2026. Totaux non lus.");
+  assert.equal(recuEnMots({ ...facture, nom: "Point P" }), "Reçue le 27/12/2026");
 });
 
 test("un tableur reçu se télécharge, une photo ou un PDF s'ouvrent, le reste ne se sert pas", () => {
@@ -262,6 +286,48 @@ test("un devis de plusieurs pages se réunit : l'en-tête de la première, les t
     page({ ecartees: 1 }), // les conditions générales
   ]);
   assert.deepEqual(r, { emetteur: garnier, lignes: [ligne("a"), ligne("b")], ecartees: 3, totalHt: "300.00", totalTtc: "360.00" });
+});
+
+// Sa capture du 26 décembre 2026 : l'étiquette d'un photinia, « PV Public
+// TTC » pour seul prix, et une phrase qui ne disait pas pourquoi rien n'était
+// pris. La réponse du modèle est celle qu'impose sa consigne (un prix TTC
+// n'est jamais un prix hors taxes) ; la raison d'une lecture manquée passe
+// telle quelle, au lieu d'être jetée.
+test("rien à proposer se dit : la lecture manquée, la ligne sans prix hors taxes, le papier sans article", () => {
+  const etiquette = lireReponseDevisFournisseur(
+    JSON.stringify({ lignes: [{ designation: "Photinia x fraseri 'Red Robin' C10L 080/100", reference: "3760187452319", prix_unitaire_ht: null }] }),
+    "fournisseur"
+  );
+  assert.ok(etiquette, "l'étiquette n'a pas été relue");
+  assert.deepEqual(prixAProposer({ ok: true, devis: etiquette }), { propose: false, pourquoi: "1 ligne laissée de côté : sans nom ou sans prix hors taxes." });
+  assert.deepEqual(prixAProposer({ ok: true, devis: { ...etiquette, ecartees: 3 } }), { propose: false, pourquoi: "3 lignes laissées de côté : sans nom ou sans prix hors taxes." });
+  assert.deepEqual(prixAProposer({ ok: true, devis: { ...etiquette, ecartees: 0 } }), { propose: false, pourquoi: "Cause n’y a trouvé aucun article." });
+  const credit = "Cause IA est en pause : le crédit OpenAI de Cause est épuisé.";
+  assert.deepEqual(prixAProposer({ ok: false, raison: credit }), { propose: false, pourquoi: credit });
+  const devis = lireReponseDevisFournisseur(JSON.stringify({ lignes: [{ designation: "Sable 0/4", unite: "sac", prix_unitaire_ht: "8,00" }] }), "fournisseur");
+  assert.ok(devis);
+  assert.deepEqual(prixAProposer({ ok: true, devis }), { propose: true, devis });
+});
+
+// La revue du 26 décembre 2026 : le même compte réunit les lignes sans nom, sans
+// prix hors taxes, et sur un tableur les doublons. « Sans prix hors taxes »
+// seul accusait à tort un doublon ; une seule règle pour la fiche et le plan.
+test("les lignes laissées de côté se disent avec toutes leurs causes, le doublon seulement à côté d'une ligne prise", () => {
+  assert.equal(ecarteesEnMots(0, 4), null);
+  const tableur = lignesDuTableau(
+    lireTableau([
+      ["Désignation", "Prix HT"],
+      ["Sable 0/4", "8,00"],
+      ["Sable 0/4", "8,40"],
+      ["", "3,00"],
+      ["ABATTAGE", ""],
+    ]),
+    "fournisseur"
+  );
+  assert.equal(tableur.lignes.length, 1);
+  assert.equal(tableur.ecartees, 3);
+  assert.equal(ecarteesEnMots(tableur.ecartees, tableur.lignes.length), "3 lignes laissées de côté : sans nom, sans prix hors taxes ou en double.");
+  assert.equal(ecarteesEnMots(1, 0), "1 ligne laissée de côté : sans nom ou sans prix hors taxes.");
 });
 
 console.log(`\n${passed} test(s) réussi(s), ${failed} échoué(s).`);

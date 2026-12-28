@@ -15,6 +15,7 @@ import { siretDuClient, type CiviliteClient } from "@/lib/civilite";
 import { jourIso } from "@/lib/jour";
 import { categorieDeLaFacture } from "@/lib/cadre-de-facturation";
 import { enCentimes, type FactureDAcompteDuDossier } from "@/lib/dossier-du-comptable";
+import { methodeDeLAcompte } from "@/lib/methode-des-taux";
 import { estUnIdentifiant } from "@/lib/identifiant";
 import { nomAvecForme } from "@/lib/formes-juridiques";
 import {
@@ -136,7 +137,7 @@ export async function faireLaFactureDAcompte(ctx: Ctx, paiementId: string, maint
         totalHt: totaux.ht,
         totalTva: totaux.tva,
         totalTtc: totaux.ttc,
-        lignes: lignesDeLaFactureDAcompte(tva.devis, tva.parts),
+        lignes: lignesDeLaFactureDAcompte(tva),
         reglements: [{ date: p.datePaiement, montant: p.montant, moyen: p.moyen, numero: p.numero, solde: false, libelle: null, acompteRang: null, factureDAcompte: null }],
         noteDeLAcompte: noteDeLaFactureDAcompte({ moyen: p.moyen, date: p.datePaiement }),
       },
@@ -335,10 +336,10 @@ export async function facturesDAcompteDesChantiers(tx: DbOrTx, chantierIds: read
  */
 export async function lireLesFacturesDAcompte(tx: DbOrTx): Promise<FactureDAcompteDuDossier[]> {
   const lues = await tx
-    .select({ f: facturesDAcompte, payeLe: paiementsFacture.datePaiement })
+    .select({ f: facturesDAcompte, payeLe: paiementsFacture.datePaiement, tva: paiementsFacture.tvaDeLAcompte })
     .from(facturesDAcompte)
     .innerJoin(paiementsFacture, and(eq(paiementsFacture.id, facturesDAcompte.paiementId), eq(paiementsFacture.entrepriseId, facturesDAcompte.entrepriseId)));
-  return lues.map(({ f, payeLe }) => ({
+  return lues.map(({ f, payeLe, tva }) => ({
     numero: f.numero,
     date: f.dateEmission,
     creeeLe: f.createdAt,
@@ -350,5 +351,6 @@ export async function lireLesFacturesDAcompte(tx: DbOrTx): Promise<FactureDAcomp
     ht: enCentimes(f.totalHt),
     tva: enCentimes(f.totalTva),
     ttc: enCentimes(f.totalTtc),
+    dAbordLePlusHaut: tva !== null && methodeDeLAcompte(tva) === "taux_haut",
   }));
 }

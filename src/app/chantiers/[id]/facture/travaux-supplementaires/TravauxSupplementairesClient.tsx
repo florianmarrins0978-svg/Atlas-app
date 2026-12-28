@@ -1273,7 +1273,7 @@ export default function TravauxSupplementairesClient({
           dernier={retraits.dernier}
           nombre={retraits.nombre}
           onAnnuler={retraits.annuler}
-          className="mt-4 !mx-0"
+          className="mt-4"
         />
       </section>
 

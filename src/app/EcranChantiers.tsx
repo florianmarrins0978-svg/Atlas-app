@@ -635,6 +635,7 @@ export default function EcranChantiers({
             vers le haut au lieu de la recouvrir. Posé par-dessus, il masquerait
             la dernière ligne — celle qu'on vient justement de toucher. */}
         <TiroirDesRetires
+          className="mx-[26px]"
           dernier={retraits.dernier}
           nombre={retraits.nombre}
           onAnnuler={retraits.annuler}

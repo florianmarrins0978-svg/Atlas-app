@@ -8,7 +8,7 @@ import { lireMarges, listerSocietes, type SocieteComplete } from "@/server/repos
 import RubriqueReservee from "../RubriqueReservee";
 import FournisseursPartenaires, { type SocieteVue } from "./FournisseursPartenaires";
 import { garderLaPage } from "@/server/garde-page";
-import { totauxATaper } from "@/lib/achat-tva";
+import { seRetire, totauxATaper } from "@/lib/achat-tva";
 
 export const dynamic = "force-dynamic";
 
@@ -22,6 +22,7 @@ const recu = (d: SocieteComplete["devis"][number]): SocieteVue["devis"][number] 
   fichierNom: d.fichierNom,
   totalTtc: d.totalTtc,
   totauxATaper: totauxATaper(d),
+  seRetire: seRetire(d),
 });
 
 function vue(s: SocieteComplete): SocieteVue {
@@ -31,7 +32,7 @@ function vue(s: SocieteComplete): SocieteVue {
     marge: s.marge,
     email: s.email,
     telephone: s.telephone,
-    prix: s.prix.map((p) => ({ id: p.id, nom: p.nom, reference: p.reference, unite: p.unite, prixHt: p.prixHt, prixAvant: p.prixAvant, source: p.source })),
+    prix: s.prix.map((p) => ({ id: p.id, nom: p.nom, reference: p.reference, unite: p.unite, prixHt: p.prixHt, prixAvant: p.prixAvant, source: p.source, devisRecuId: p.devisRecuId })),
     devis: s.devis.filter((d) => d.genre === "devis").map(recu),
     factures: s.devis.filter((d) => d.genre === "facture").map(recu),
     demandes: s.demandes.map((d) => ({

@@ -12,7 +12,8 @@
 //   date tient jusqu'au jour prévu (*« au pire l'utilisateur la déplacera »*),
 //   donc rien ne bascule, et l'attente cesse quand le dernier jour est passé.
 
-import { deOuD, lirePassage } from "./contrats-entretien";
+import { lirePassage } from "./contrats-entretien";
+import { deOuD } from "./accord";
 import { moisDuJour } from "./jour";
 
 /** Ce que le tiroir sait d'un passage, et rien de plus. */

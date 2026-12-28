@@ -1,5 +1,11 @@
 # Reprendre le travail
 
+## UN GESTE QUI ÉCRIT DES PRIX D'ACHAT : LE VERROU DE LA SOCIÉTÉ, ET LES TIROIRS D'ABORD (27 décembre 2026), CODÉ, PAS SUR `main`
+
+- **Le verrou de la société se prend en `no key update`, jamais en `update`** (`verrouillerLaSociete`, `src/server/repositories/fournisseurs-partenaires.ts`). Chaque prix écrit relit sa société pour sa clé étrangère (`key share`), que `update` bloque : un prix touché pendant une hausse tenait sa ligne et attendait la société, la hausse tenait la société et attendait la ligne, et Postgres tuait la hausse (`40P01`), 9 fois sur 10. `scripts/test-gestes-des-prix-db.ts` est rouge (2 cas) sous `update`, vert sous `no key update`. Entre eux, les deux gestes de chaîne (retirer un devis, augmenter) s'attendent toujours.
+- **Sur la fiche d'un fournisseur, tout geste qui écrit un prix attend d'abord les trois tiroirs** (`viderLesTiroirs`, `FournisseursPartenaires.tsx`) : l'écran compte sans les prix masqués, le serveur avec la base.
+- **Un prix changé ou augmenté devient le sien** (`devis_recu_id` vide) : retirer plus tard le devis d'où il venait ne l'emporte pas, et son prix barré se refait sur le prix d'avant le devis.
+
 ## TOUTE SA MAIN D'ŒUVRE S'ADDITIONNE, SUR UNE SEULE LIGNE (25 décembre 2026), CODÉ, PAS SUR `main`
 
 Une seule règle : `mainDoeuvreAdditionnee` (`src/lib/feuille-main-oeuvre.ts`), lue par la feuille (son total) et par le serveur (`ajouterALaLigneDeMainDoeuvre`, `src/server/repositories/lignes-prix.ts`). La feuille envoie une liste de choix (son équipe et ses partenaires) ; rouverte, elle AJOUTE à la ligne de main d'œuvre de la TVA, jamais ne la remplace. Tout en jours d'homme et au centime près : « jour/homme » au prix moyen ; sinon un forfait au total exact. Une ligne à chiffrer ne s'additionne pas (refus dit). Répartir s'ajoute aux parts déjà posées (`poserLesPartsDeMainDoeuvre`). `ligneDejaAuDetail` prend toute ligne `main_doeuvre` comme la sienne, partenaire dicté compris. `ARCHITECTURE.md` §769, qui remplace §591 et §596.
@@ -188,7 +194,7 @@ Les lots de la comptable (recherche, zip, « Nouveau depuis votre passage », va
 - **toute écriture qui change le total rend « dont main d'œuvre »** (`mainDoeuvreTenueSousLeTotal`), et l'écran l'affiche (`tenirLaMainDoeuvre`). Un geste neuf qui change le total fait de même ;
 - **une rangée de l'écran se dessine par `rangee()`**, pour les deux blocs, et la croix par `CroixDeLaLigne` (partagée avec le devis) ;
 - **un chiffre refusé sur une ligne revient de la base** : le refus de `majLigneDeFacture` porte `enBase`, et `persisterLigne` remet la case envoyée sur ces chiffres. Un geste neuf qui écrit un chiffre de ligne rend de même ce que la base garde ; sans cela, le total de l'écran compte ce qu'elle a refusé. Le prix et la quantité se lisent par `lireLeNombreTape`, la règle du devis qui dit pourquoi elle refuse, avec sa phrase : un appelant neuf la reprend, il ne la réécrit pas ;
-- **le tiroir « Annuler » garde masqué ce qu'il écrit**, jusqu'à la réponse de chaque écriture (`useRetraits`, `enEcriture`) : un écran qui garde sa liste en état la retire lui-même dans `valider`, avant de rendre la main, sans quoi la ligne reparaît ;
+- **le tiroir « Annuler » garde masqué ce qu'il écrit**, jusqu'à la réponse de chaque écriture (`useRetraits`, `enEcriture`), puis jusqu'à ce que la page redemandée soit peinte (`ecrits`, `ARCHITECTURE.md` §781) : un écran qui garde sa liste en état la retire lui-même dans `valider`, avant de rendre la main, sans quoi la ligne reparaît ;
 - **le bouton s'appelle « Modifier la facture »** et l'écran « Facture » (sa réponse du 17 décembre). Pour faire quitter une case, une planche clique le titre de l'écran (`h1`), jamais son mot ;
 - **les règlements reçus se comparent au total à l'envoi**, par une seule règle (`refusDesReglementsAuDelaDuTotal`, `src/lib/acomptes-facture.ts`) que l'envoi (`emettreDansLaBase`) et la facture électronique appellent. Un refus neuf de l'envoi se rend par sa classe d'erreur, ajoutée aux deux `catch` de `src/app/chantiers/[id]/facture/actions.ts` : sans elle, l'écran dit « La facture n'a pas pu être envoyée. » (vu rouge au navigateur).
 ## UN TEXTE LU NE S'ÉCRIT DANS SES RÉGLAGES QUE PAR LA RÈGLE DE SA CASE (17 décembre 2026)
@@ -280,6 +286,8 @@ Les lots de la comptable (recherche, zip, « Nouveau depuis votre passage », va
 - **la découpe ne touche jamais le fichier gardé** : `bandesDeLaCapture` ne sert qu'à l'affichage. Ses seuils (uniforme, plus sombre que le papier, 2 % minimum, un quart maximum) sont tenus par `test-bandes-d-une-capture.ts` ;
 - **un prix passe par `montantLu`, et par rien d'autre** : lu par l'IA, lu sur un tableur, revalidé au serveur (`prendreLesLignes`), tapé sur la fiche (`ajouterPrixAction`), total d'une facture lue. `lirePrixHt`, la seconde règle qui prenait 0,00 €, est supprimée : n'en recréer aucune ;
 - **un devis ou une facture REMPLACE le prix qu'il change** (`prendreLesLignes`, `rapprocherDuPrix`), l'ancien barré à l'écran avant son appui : sur la fiche, et dans le dépôt depuis la liste chez un fournisseur qu'il a déjà (`prixDe`). Sa réponse du 16 décembre ;
+- **un prix ne se change jamais sur place** : le nouveau s'écrit par `quiRemplace` (un devis, une facture, une étiquette par `remplacerPrixAchat`, un prix touché par `changerPrixAchat`, une hausse par `augmenterLesPrix`), qui pose `remplace_id`. Retirer un devis retire ses prix et rend ceux qu'ils remplaçaient (`retirerDevisRecu`, un retrait à la fois par société) ; un prix changé sur place garderait le `devis_recu_id` de son devis et partirait avec lui (27 décembre 2026) ;
+- **un geste qui écrit des prix attend d'abord les retraits du tiroir** (`await retraits.fermer()`) : l'écran rapproche sans les prix masqués, le serveur avec la base (27 décembre 2026) ;
 - **`refusDuPdfDepose` n'a plus de plafond d'office** : un dépôt neuf dit le sien (`null` pour un document qui ne se mesure pas en pages). Le plafond de l'attestation, valeur d'office, faisait refuser un devis de cinq pages ;
 - **la fiche ouverte s'écrit dans l'adresse par `retoucherLAdresse`**, jamais par `replaceState(null)` : la marque de provenance doit survivre, sinon la flèche ne recule plus ;
 - **le journal ne garde qu'une trace par écran consécutif** (`journalApresVisite`) : deux traces de la même fiche faisaient revenir à la plus ancienne. Ce défaut ne se voyait QUE sur la version bâtie : une suite de retour se joue dans le lanceur (`npm run test:e2e -- --seulement …`), pas seulement contre `next dev` ;
@@ -1252,7 +1260,8 @@ enregistré**. `ARCHITECTURE.md` §473 dit les décisions.
 
 **Ce qui n'est pas éprouvé ici** : la lecture IA d'un devis reçu (aucune clé
 sur ce poste). Le dépôt, lui, a été joué au navigateur : la photo est rangée,
-nommée, listée, et l'écran dit « Devis gardé. Atlas n'a pas pu en lire les prix ».
+nommée, listée, et l'écran dit « Devis gardé. », la raison de la lecture
+(`prixAProposer`, `ARCHITECTURE.md` §781), puis « Tapez les prix dans « Prix » ».
 
 **Le 20 octobre** : `0133` ajoute `email`, `debut_mail`, `fin_mail` à
 `societes_achat`. L'adresse se règle sur la fiche (Réglages) ; le début et la
@@ -1734,7 +1743,7 @@ avant `main`, **uniquement sur son accord**. Détail : `ARCHITECTURE.md` §421.
 |---|---|
 | **les écrans** | `src/app/termines/tva/collectee/`, `deductible/`, le tableau commun `TableauCalculette.tsx` |
 | **la porte** | `LigneMontant` avec `lien` : le mot ouvre, le chiffre copie ; sans `lien`, la rangée entière copie |
-| **la règle** | `src/lib/tva-par-taux.ts` : `regrouperParPiece` range les lignes du relevé par pièce (une facture, un avoir, un acompte sur devis) et répartit la pièce UNE fois entre ses taux, sans jamais changer un total (planche A du 26 décembre 2026) |
+| **la règle** | `src/lib/tva-par-taux.ts` : `regrouperParPiece` range les lignes du relevé par pièce (une facture, un avoir, un acompte sur devis) ; chaque ligne porte sa répartition, ses parts exactes sous « d'abord le taux le plus haut » ou ses poids à proportion, que `partsDesLignes` arrondit une fois, sans jamais changer un total (planche A du 26 décembre 2026, méthode des taux du 27, `ARCHITECTURE.md` §780) |
 | **le dépôt** | `piecesDuReleve` (`factures.ts`), qui prend le relevé que `tvaDeLaPeriode` a lu : « TVA collectée » et la liste de Ma TVA en font les mêmes pièces, sans seconde lecture |
 | **le surligné** | toucher une pièce ouvre sa facture surlignée (`lienDeLaPiece`, `src/app/termines/tva/piece-du-releve.ts`) ; la place se lit dans le PDF servi (`bandesDeLaPage`, `src/lib/surligner-le-papier.ts`), par les libellés que le papier imprime (`src/lib/lignes-du-papier.ts`) |
 | **les suites** | `test-tva-par-taux`, `test-tva-par-taux-db`, `test-surligner-le-papier` (toutes les typographies), `test-tva-calculette-e2e`, `test-tva-collectee-par-facture-e2e` |
