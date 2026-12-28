@@ -12,7 +12,7 @@ def l(t, font=f, c=False):
     x = (W - d.textlength(t, font=font)) / 2 if c else 30
     d.text((x, y), t, fill=(30, 30, 30), font=font); y += 30
 l("STATION DU ROND-POINT", fb, True); l("Zone artisanale, 44300 Nantes", c=True); l("Tel 02 61 91 00 99", c=True); y += 10
-l("--------------------------------"); l("17/11/2026          08:12"); l("Pompe 4"); l("GAZOLE"); l("  38,20 L x 1,895 EUR/L"); y += 6
+l("--------------------------------"); l("17/11/2026          08:12"); l("Pompe 4"); l("GAZOLE"); l("  40,00 L x 1,810 EUR/L"); y += 6
 l("TOTAL TTC        72,40 EUR", fb); y += 6
 l("dont TVA 20%         12,07 EUR"); l("Montant HT           60,33 EUR"); l("--------------------------------"); l("CB  ****  ****  ****  0000"); y += 10
 l("MERCI DE VOTRE VISITE", c=True); l("Ticket de démonstration", c=True)

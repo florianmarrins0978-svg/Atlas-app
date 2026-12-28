@@ -13,7 +13,9 @@
 // date elle-même (`now()` : un envoi, une ouverture, une lecture).
 //
 // Ne touche que la base de démonstration locale (`atlas_test`, qu'il réensemence)
-// et `appli/visite-guidee.html`. Mode d'emploi : `LISEZ-MOI.md`.
+// et `appli/visite-guidee.html`, plus le journal du serveur (`JOURNAL`) et, si on
+// les demande, les images figées (`ATLAS_IMAGES_HISTOIRE`) ; ses dossiers
+// temporaires partent avec lui. Mode d'emploi : `LISEZ-MOI.md`.
 import { execFileSync, spawn } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, openSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import http from "node:http";
@@ -213,6 +215,11 @@ async function figer(nom, { attendre, p = page } = {}) {
 }
 /** « Voir le dossier », une fois ses dates ouvertes (`ArretDuDossier`) : le lien vers son aperçu. */
 const VOIR_LE_DOSSIER = '[data-atlas="dossier-en-cours"] a[href*="/apercu"]';
+const QUESTION_A_L_ASSISTANT = "Dans le devis de Mme Costa à Vertou, il y avait une ligne de claustra. Retrouve-la avec son prix.";
+// Dans l'aperçu, chaque morceau du PDF est un bouton, dans l'ordre de la page : le
+// tilleul, dernière ligne du devis, est celui qui précède les totaux.
+const LES_TOTAUX = '[data-atlas="ligne-a-couper"][data-cle="totaux"]';
+const LE_TILLEUL = '[data-atlas="ligne-a-couper"]:has(+ [data-atlas="ligne-a-couper"][data-cle="totaux"])';
 /** La tuile d'un moyen de paiement, par son moyen (`TuilesDuMoyen`), pas par son mot. */
 const TUILE = (moyen) => `[data-atlas="tuile-moyen"][data-moyen="${moyen}"]`;
 const aller = async (url, p = page) => { await p.goto(new URL(url, BASE).toString()); await p.waitForLoadState("networkidle"); };
@@ -396,10 +403,14 @@ async function histoire() {
   // L'assistant retrouve une ligne d'un devis ancien : avant le dernier devis repris,
   // qui en ferait un deuxième.
   await toucher('button[aria-label="Ouvrir l\'assistant"]');
-  await page.fill('input[placeholder="Votre question…"]', "Il me semble que dans le devis chez Costa il y avait une ligne de claustra. Retrouve-la avec son prix.");
+  // Mme Costa a deux chantiers (Vertou, et la terrasse de Nantes) : sans la ville,
+  // il demandait lequel, sous un guide qui disait « Il la retrouve ».
+  await page.fill('input[placeholder="Votre question…"]', QUESTION_A_L_ASSISTANT);
   await figer("01c-assistant-question");
   await toucher('button[aria-label="Envoyer"]');
   await page.waitForFunction(() => /Sources/.test(document.body.innerText), null, { timeout: 120000 });
+  const reponse = await page.locator("body").innerText();
+  if (!/claustra/i.test(reponse) || !/495|165/.test(reponse)) throw new Error(`L'assistant n'a pas retrouvé la ligne de claustra et son prix : ${reponse.slice(-400)}`);
   await figer("01d-assistant-reponse");
   await aller("/");
   await suivre('a[href="/clients"]');
@@ -461,18 +472,16 @@ async function histoire() {
   await essayer(devis, { ouvre: 'button:has-text("+ Ajouter une TVA")', feuille: "11-tva-feuille", applique: 'button:has-text("Ajouter la TVA")', pose: "11-tva-pose", retirer: 'button[aria-label^="Retirer la TVA à"]' });
   await essayer(devis, { ouvre: 'button:has-text("+ Ajouter une ligne")', pose: "11-ligne-pose", retirer: 'button[aria-label^="Retirer la ligne"]' });
 
-  // L'aperçu : une nouvelle page avant le tilleul, un espace avant le ramassage, puis
+  // L'aperçu : une nouvelle page avant le tilleul, un espace avant les totaux, puis
   // tout remis : le devis part sans ses coupures.
   await aller(devis);
   await toucher('[data-atlas="apercu-pdf"]');
   await figer("12-apercu-pdf", { attendre: '[data-atlas="page-pdf"]' });
-  // Les lignes sont les boutons posés sur la page 1, après sa toile.
-  const ligne = (rang) => `[data-atlas="ligne-a-couper"]:nth-child(${rang + 2})`;
-  await toucher(ligne(2));
+  await toucher(LE_TILLEUL);
   await figer("12b-apercu-ligne", { attendre: '[data-atlas="nouvelle-page-ici"]' });
   await toucher('[data-atlas="nouvelle-page-ici"]');
   await figer("12c-apercu-nouvelle-page", { attendre: '[data-atlas="saut-de-page"]' });
-  await toucher(ligne(1));
+  await toucher(LES_TOTAUX);
   await figer("12d-apercu-ligne-2", { attendre: '[data-atlas="un-espace-ici"]' });
   await toucher('[data-atlas="un-espace-ici"]');
   await figer("12e-apercu-espace", { attendre: '[data-atlas="espace-pose"]' });
@@ -592,8 +601,9 @@ async function histoire() {
   // rouvre une fois TOUTES arrivées, et montre ce qui est gardé. Rouverte à la première
   // réponse, celle de la ligne née, elle coupait le prix en route (vu le 28 décembre
   // 2026 : le dessouchage à 0 €, et le guide qui annonçait le total d'avant).
-  const ecritures = ecrituresDeLEcran(page, modifier);
-  const enregistrer = async (geste) => { await geste(); await ecritures.auCalme(); await aller(modifier); };
+  // Suivies dès le geste, sur la page rouverte (`aller` attend son calme) : celles
+  // d'une page quittée ne sont plus les siennes.
+  const enregistrer = async (geste) => { const ecritures = ecrituresDeLEcran(page, modifier); await geste(); await ecritures.auCalme(); await aller(modifier); };
   /** Ce que l'écran montre après le geste a changé : sinon, le geste ne s'est pas gardé. */
   const change = async (marque, geste, quoi) => {
     const avant = await page.locator(marque).innerText();
@@ -676,22 +686,27 @@ async function histoire() {
   await figer("35-tva-a-la-main");
   await toucher('[data-atlas="ajouter-aux-achats"]');
   await figer("36-tva-achat-ajoute");
-  const ticket = path.join(mkdtempSync(path.join(os.tmpdir(), "atlas-histoire-ticket-")), "ticket-carburant.jpg");
+  const dossierDuTicket = mkdtempSync(path.join(os.tmpdir(), "atlas-histoire-ticket-"));
+  const ticket = path.join(dossierDuTicket, "ticket-carburant.jpg");
   execFileSync("python3", ["-I", path.join(ici, "ticket.py"), ticket]);
   // « Scanner un ticket » propose le scan automatique ou « Photo ou fichier » (ses choix
   // du 21 décembre 2026) ; le téléphone regarde ensuite la photo : gardée, ses coins à
   // poser, ou floue. Chaque feuille se passe par son geste, jusqu'à la lecture.
   await toucher('[data-atlas="gestes-deductible"] button:has-text("Scanner un ticket")');
-  const [choix] = await Promise.all([page.waitForEvent("filechooser"), page.locator('[data-atlas="photo-ou-fichier"]').click()]);
-  await choix.setFiles(ticket);
   const lu = page.getByPlaceholder("Station, magasin…");
-  const suite = page.locator('[data-atlas="continuer-le-ticket"], [data-atlas="garder-ce-ticket"], [data-atlas="garder-quand-meme"]');
-  for (let k = 0; k < 3; k++) {
-    await lu.or(suite).first().waitFor({ timeout: 30000 });
-    if (await lu.isVisible()) break;
-    await suite.first().click();
+  try {
+    const [choix] = await Promise.all([page.waitForEvent("filechooser"), page.locator('[data-atlas="photo-ou-fichier"]').click()]);
+    await choix.setFiles(ticket);
+    const suite = page.locator('[data-atlas="continuer-le-ticket"], [data-atlas="garder-ce-ticket"], [data-atlas="garder-quand-meme"]');
+    for (let k = 0; k < 3; k++) {
+      await lu.or(suite).first().waitFor({ timeout: 30000 });
+      if (await lu.isVisible()) break;
+      await suite.first().click();
+    }
+    await lu.waitFor({ timeout: 120000 });
+  } finally {
+    rmSync(dossierDuTicket, { recursive: true, force: true });
   }
-  await lu.waitFor({ timeout: 120000 });
   await page.waitForLoadState("networkidle");
   await unAchat({ ou: "Station du Rond-Point", date: "2026-11-17", nature: "Carburant", total: "72,40" });
   await figer("37-tva-ticket-lu");
@@ -848,6 +863,14 @@ if (!sansPoser && !jusqua) {
   }
   // M. Lefèvre est un particulier : la fiche ne lui part pas, Cause la garde (l'écran le dit).
   Object.assign(C.etapes.find((e) => e.etat === "24g-fiche-signee"), { dit: "Par vous et par l'équipe. Un particulier n'a pas à la recevoir : Cause la garde deux ans.", voir: '[data-atlas="fiche-signee"]' });
+  Object.assign(C.etapes.find((e) => e.etat === "24h-fiche-pdf"), { titre: "La fiche, en PDF", dit: "Son croquis et les signatures, gardés avec le chantier." });
+  C.etapes.find((e) => e.etat === "01c-assistant-question").dit = `« ${QUESTION_A_L_ASSISTANT} »`;
+  // Le devis a deux lignes : la haie, ramassage compris (sa règle du 7 août), et le tilleul.
+  Object.assign(C.etapes.find((e) => e.etat === "12-apercu-pdf"), { cible: LE_TILLEUL });
+  Object.assign(C.etapes.find((e) => e.etat === "12c-apercu-nouvelle-page"), { cible: LES_TOTAUX, geste: "Touchez les totaux." });
+  C.etapes.find((e) => e.etat === "12d-apercu-ligne-2").dit = "Pour aérer avant les totaux.";
+  // La carte du haut est la réponse de Mme Costa, du 10 novembre : le devis parti est la ligne de M. Lefèvre.
+  C.etapes.find((e) => e.etat === "15-devis-envoye").regard = '[data-atlas="etat-chantier"]:has-text("Devis envoyé")';
   const manquants = [...new Set([
     ...C.etapes.map((e) => e.etat),
     ...Object.values(C.essais).flat().flatMap((x) => [x.pose, x.feuille, x.depuis].filter(Boolean)),
@@ -858,5 +881,4 @@ if (!sansPoser && !jusqua) {
   writeFileSync(VISITE, s);
   console.log(`écrans partis : ${partis.join(", ") || "aucun"}`);
 }
-writeFileSync("/tmp/atlas-histoire-ecrans.json", JSON.stringify(ecrans.map((e) => ({ nom: e.nom, defile: e.defile }))));
 console.log(`${ecrans.length} écrans figés`);

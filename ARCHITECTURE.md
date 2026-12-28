@@ -3078,10 +3078,15 @@ l'écran, et l'écriture attend la fermeture du tiroir. Annuler n'est alors qu'u
 oubli. L'ancienne mécanique — supprimer, puis RECRÉER à l'annulation — rendait
 une ligne neuve avec un identifiant neuf, ce qui n'est pas la même chose.
 
-**Trois sorties, et il en faut trois** : le minuteur (six secondes), le départ
-de la page (`pagehide`), et le démontage. Sans les deux dernières, quitter
-l'écran pendant le délai annulerait le retrait en silence, et le patron
-retrouverait la ligne qu'il croit supprimée.
+**Trois sorties, et il en faut trois** : le minuteur (six secondes), le
+démontage, et la page quittée. Sans les deux dernières, quitter l'écran pendant
+le délai annulerait le retrait en silence, et le patron retrouverait la ligne
+qu'il croit supprimée. La page quittée n'écrit plus rien elle-même (28 décembre
+2026) : le navigateur abandonne une requête partie d'une page qui se décharge.
+Le retrait s'inscrit dans le téléphone au geste (`localStorage`, sous l'adresse
+de l'écran et le nom du tiroir), avec ce que son écriture lit ailleurs que dans
+l'identifiant (la société d'une hausse, le texte d'une idée), et la page
+suivante du même écran l'écrit en s'ouvrant (`useRetraits.ts`).
 
 ### Le glissement est un défilement natif, pas un suivi du doigt
 

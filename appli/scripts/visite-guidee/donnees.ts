@@ -119,7 +119,7 @@ async function main() {
     console.log(JSON.stringify({ costa: chantier.id }));
   }
 
-  // Le 21 novembre : ses deux fournisseurs, leurs prix relevés ce jour-là, et sa marge
+  // Le 27 novembre : ses deux fournisseurs, leurs prix relevés ce jour-là, et sa marge
   // de 20 % sur le matériel.
   if (quoi === "fournisseurs") {
     await reglerMarge(ctx, "materiel", "1.20");
