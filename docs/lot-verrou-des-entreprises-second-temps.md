@@ -87,6 +87,7 @@ planche, ce soir.
 | `scripts/_poser-secret-temoin.ts`, `scripts/_setup-facture-jeton.mts`, `scripts/capture-facture-impayee.mts`, `scripts/capture-reste-equipes.mts`, `scripts/capture-salaries-et-equipes.mts`, `scripts/eprouver-photo-du-devis.mts` | `DATABASE_URL` ; ils écrivent nu d'autres tables cloisonnées, et exigeaient déjà un rôle qui traverse la RLS |
 | `scripts/ia-sans-plafond.ts` | aucune connexion trouvée |
 | `scripts/_allures-e2e.ts`, `scripts/_effectif-e2e.ts` | aides de suites navigateur, jouées sous `postgres` (`scripts/_etapes-batterie.ts:167`) : rien |
+| `appli/scripts/facture-en-cases/figer.mjs`, `appli/scripts/reference-sur-la-ligne/figer.mjs` (venus de `main` pendant la batterie, `670d1d556`) | écrivent par `psql` sous `ADMIN_URL`, que leur usage donne `postgres` (leur ligne 12 et 17, leur `psql` ligne 21 et 26) : rien |
 | `appli/scripts/visite-guidee/donnees.ts` | `postgres` en dur pour écrire (`:23`), l'appli pour lire : rien |
 | `appli/scripts/prix-du-fournisseur/figer.mjs` | `DATABASE_URL` ; écrit nu `prix_achat` et `societes_achat` : exigeait déjà un rôle qui traverse la RLS |
 | `appli/scripts/fond-sur-quelles-pages/pages.mjs`, `appli/scripts/photo-reprend-le-logo/figer.mjs`, `appli/scripts/photo-reprend-le-logo/banc/rendre-dans-le-devis.mjs`, `appli/scripts/reprendre-son-devis/figer.mjs`, `appli/scripts/supprimer-un-texte/figer.mjs` | `psql` sous `ADMIN_URL=postgresql://postgres@…` : rien |
