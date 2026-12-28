@@ -330,7 +330,8 @@ async function cequiDoitRester(
     .orderBy(paiementsFacture.datePaiement);
   // Le dernier acompte d'un devis fait courir ses dix ans.
   const dernierAcompte = new Map<string, string>();
-  for (const f of figes) if (f.tva) dernierAcompte.set(f.tva.devis, f.date);
+  // Sans devis, sa pièce est sa facture d'acompte (0274), retenue plus haut.
+  for (const f of figes) if (f.tva && f.tva.devis !== null) dernierAcompte.set(f.tva.devis, f.date);
   if (dernierAcompte.size > 0) {
     const versions = await tx
       .select({ id: devis.id, chantierId: devis.chantierId, numero: devis.numeroCommercial })

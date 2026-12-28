@@ -9,6 +9,7 @@ import { enEuros } from "@/lib/euros";
 import { exerciceDuJour, finDExerciceEnMots } from "@/lib/exercice";
 import { duJourAuJourEnEntier, jourDeLettre, jourEtMois } from "@/lib/jour";
 import { enCapitale, enMinuscule } from "@/lib/capitale";
+import { objetDeLaFactureDAcompte } from "@/lib/facture-d-acompte";
 
 /**
  * L'ACCÈS PERMANENT DU COMPTABLE — les règles, sans base ni écran.
@@ -250,7 +251,7 @@ export function rangsDuDossierEnCours(a: {
     cle: `acompte-${f.numero}`,
     jour: f.date,
     nom: `Facture d'acompte n\u00b0\u00a0${f.numero}`,
-    situation: `${leJour(f.date)}, ${f.client}. Devis ${f.devis}.`,
+    situation: `${leJour(f.date)}, ${f.client}. ${enCapitale(objetDeLaFactureDAcompte(f))}.`,
     montant: enEuros(f.ttc / 100),
     sansPiece: false,
     ouvre: `acompte-${f.numero}`,

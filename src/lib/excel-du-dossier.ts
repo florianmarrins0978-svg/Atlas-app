@@ -18,6 +18,7 @@ import {
 import { compteQueLaLigneCredite, type ComptesDuDossier, type EcritureFec } from "./fec-import";
 import type { RectificationImprimee } from "./rectifications";
 import { colonne, type Cellule, type Feuille } from "./xlsx";
+import { objetDeLaFactureDAcompte } from "./facture-d-acompte";
 
 /**
  * L'EXCEL DU DOSSIER : quatre onglets, les mêmes chiffres que le PDF et le FEC
@@ -92,7 +93,7 @@ export function feuillesDuDossier(e: EntreeDeLExcel): Feuille[] {
               T(r.numero),
               D(r.date),
               T(r.client),
-              T(`Facture d'acompte, devis ${r.devis}`),
+              T(`Facture d'acompte, ${objetDeLaFactureDAcompte(r)}`),
               T(e.comptes.acomptesRecus),
               N(r.ht),
               ...taux.map((t) => N(tvaAuTaux(r, t))),

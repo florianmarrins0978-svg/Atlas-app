@@ -15,6 +15,7 @@ import {
   chantierDuClientAFacturerAction,
   creerFactureSansDevisAction,
   creerChantierAction,
+  completerLaFicheDuClientAction,
   reconnaitreLeClientAction,
 } from "./actions";
 import type { ClientReconnu } from "@/server/repositories/clients";
@@ -561,31 +562,34 @@ export default function FormulaireNouveauChantier({
    *
    * **En reprise, il n'y a rien à créer** : le chantier est déjà là.
    */
+  /** Ce qu'il a tapé du client, tel que le serveur le range dans sa fiche. */
+  const saisieDuClient = () => ({
+    // **Connu, donc pas cherché.** Venant de sa fiche, on tient
+    // l'identifiant : aucun rapprochement n'est joué, et le chantier ne peut
+    // pas atterrir chez un homonyme parce qu'un nom aurait été retouché.
+    // **Reconnu à l'écran, donc tenu par son identifiant lui aussi.** Sans
+    // cette ligne, l'écran aurait montré « Repris de sa fiche » et
+    // l'enregistrement serait quand même reparti chercher un homonyme — deux
+    // vérités pour une seule question (`CLAUDE.md` §3).
+    clientId: clientConnu,
+    nomClient,
+    civilite: civilite ?? undefined,
+    telephone: numeroEnregistre(telephone),
+    email,
+    siret,
+    numeroTva,
+    codeService,
+    canal: canal ?? undefined,
+    adresseChantier,
+    adresseClient,
+    refuseLeRapprochement: refuse,
+  });
+
   async function assurerChantier(): Promise<string> {
     if (reprise) return reprise.id;
     if (chantierDeCetEcran.current) return chantierDeCetEcran.current;
 
-    chantierDeCetEcran.current = creerChantierAction({
-      // **Connu, donc pas cherché.** Venant de sa fiche, on tient
-      // l'identifiant : aucun rapprochement n'est joué, et le chantier ne peut
-      // pas atterrir chez un homonyme parce qu'un nom aurait été retouché.
-      // **Reconnu à l'écran, donc tenu par son identifiant lui aussi.** Sans
-      // cette ligne, l'écran aurait montré « Repris de sa fiche » et
-      // l'enregistrement serait quand même reparti chercher un homonyme — deux
-      // vérités pour une seule question (`CLAUDE.md` §3).
-      clientId: clientConnu,
-      nomClient,
-      civilite: civilite ?? undefined,
-      telephone: numeroEnregistre(telephone),
-      email,
-      siret,
-      numeroTva,
-      codeService,
-      canal: canal ?? undefined,
-      adresseChantier,
-      adresseClient,
-      refuseLeRapprochement: refuse,
-    }).then(
+    chantierDeCetEcran.current = creerChantierAction(saisieDuClient()).then(
       ({ id }) => {
         setChantierCree(id);
         return id;
@@ -745,11 +749,17 @@ export default function FormulaireNouveauChantier({
     if (vers === "facture" && !reprise && clientConnu) {
       const aFacturer = await chantierDuClientAFacturerAction(clientConnu, adresseChantier);
       if (aFacturer.type === "plusieurs") {
-        setErreur("Ce client a plusieurs devis à facturer : ouvrez le chantier concerné.");
+        setErreur("Ce client a plusieurs chantiers à facturer : ouvrez le chantier concerné.");
         setEnCoursVers(null);
         return;
       }
       if (aFacturer.type === "un") {
+        const fiche = await completerLaFicheDuClientAction({ ...saisieDuClient(), clientId: clientConnu });
+        if (!fiche.ok) {
+          setErreur(fiche.raison);
+          setEnCoursVers(null);
+          return;
+        }
         const r = await terminerChantierAction(aFacturer.chantierId);
         if (!r.succes) {
           setErreur(r.erreur);

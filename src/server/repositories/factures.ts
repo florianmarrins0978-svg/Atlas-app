@@ -54,6 +54,7 @@ import { lireUnMontantTape } from "../../lib/import-tarifs";
 import { mainDoeuvreApresUnAjout, montantMainDoeuvreValide } from "../../lib/main-doeuvre-devis";
 import { montantDeLaMainOeuvre, type LigneDeMainOeuvre } from "../../lib/feuille-main-oeuvre";
 import { ongletDepuisJalons } from "../../lib/onglet-chantier";
+import { creneauxParChantier } from "./occupation-chantiers";
 import { chantierAFacturer, type ChantierAFacturer } from "../../lib/chantier-a-facturer";
 import { ligneDuPassage, ttcDuPassage } from "../../lib/contrats-entretien";
 import {
@@ -64,7 +65,7 @@ import {
   type Exigibilite,
   type EntreeReleve,
   type PartFigee,
-  type TvaDeLAcompte,
+  pieceDeLAcompte,
 } from "../../lib/exigibilite-tva";
 import { exigibiliteDe, facturesEnAttente, lireFacturesEtAcomptes, lireReglements } from "./paiements-facture";
 import {
@@ -819,6 +820,12 @@ async function poserLaFactureBrouillon(
  * avant de créer quoi que ce soit. Aucune barrière de date, comme « Fin de
  * chantier » : c'est le patron qui sait quand un chantier est fait. Le choix
  * entre plusieurs vit dans `chantierAFacturer`.
+ *
+ * **Et ceux dont la facture attend en brouillon** (sa demande du 27 décembre
+ * 2026 : *« en rentrant le nom de mon client dont le chantier n'est pas fini,
+ * il faudrait que je puisse retomber sur la facture »*). Sans devis, « Créer
+ * une facture » ouvrait un second chantier et une seconde facture vide ;
+ * `terminerChantier` rend la facture qui existe déjà.
  */
 export async function chantierDuClientAFacturer(
   ctx: Ctx,
@@ -833,7 +840,12 @@ export async function chantierDuClientAFacturer(
         and(
           eq(chantiers.clientId, clientId),
           isNull(chantiers.deletedAt),
-          sql`EXISTS (SELECT 1 FROM ${devis} WHERE ${devis.chantierId} = ${chantiers.id} AND ${devis.statut} = 'envoye')`,
+          // Le brouillon d'un passage de contrat n'en est pas un : il naît de
+          // son contrat (`poserLaFactureDuPassage`) et se facture par lui. Le
+          // compter ouvrirait le passage d'avril à la place du dépannage du jour.
+          sql`(EXISTS (SELECT 1 FROM ${devis} WHERE ${devis.chantierId} = ${chantiers.id} AND ${devis.statut} = 'envoye')
+            OR (${chantiers.contratEntretienId} IS NULL
+              AND EXISTS (SELECT 1 FROM ${factures} WHERE ${factures.chantierId} = ${chantiers.id} AND ${factures.statut} = 'brouillon')))`,
           sql`NOT EXISTS (SELECT 1 FROM ${factures} WHERE ${factures.chantierId} = ${chantiers.id} AND ${factures.statut} = 'emise')`
         )
       )
@@ -2888,14 +2900,17 @@ export type ChantierTermine = {
  * la règle peut retenir. C'est la règle, et elle seule, qui tranche ensuite.
  */
 export async function listerChantiersTermines(ctx: Ctx, aujourdHui: string = jourIso(new Date())) {
-  const candidats = await withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) =>
-    tx
+  const { lus, creneauxPoses } = await withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => ({
+    lus: await tx
       .select({
         id: chantiers.id,
         nom: chantiers.nom,
         clientNom: clients.nom,
         clientCivilite: clients.civilite,
         datePlanifiee: chantiers.datePlanifiee,
+        // Son dernier jour range un chantier commencé (`ongletDepuisJalons`).
+        creneauDebut: chantiers.creneauDebut,
+        dureeDemiJournees: chantiers.dureeDemiJournees,
         termineAt: chantiers.termineAt,
         factureEnvoyeeAt: chantiers.factureEnvoyeeAt,
         factureId: factures.id,
@@ -2962,10 +2977,12 @@ export async function listerChantiersTermines(ctx: Ctx, aujourdHui: string = jou
       )
       // Le plus récemment réalisé en tête : c'est celui que le patron vient
       // clôturer en rentrant du chantier.
-      .orderBy(sql`${chantiers.datePlanifiee} DESC NULLS FIRST`)
-  );
+      .orderBy(sql`${chantiers.datePlanifiee} DESC NULLS FIRST`),
+    creneauxPoses: await creneauxParChantier(tx, ctx.entrepriseId),
+  }));
 
-  return candidats
+  return lus
+    .map((c) => ({ ...c, creneaux: creneauxPoses.get(c.id) ?? null }))
     .filter((c) => ongletDepuisJalons(c, aujourdHui) === "termines")
     .map(({ devisTotalTtc, contratPassage, contratPrestations, contratTauxTva, ...c }) => ({
       ...c,
@@ -3010,6 +3027,11 @@ export type LigneReleveTva = {
    * ligne reste la même après l'émission de la facture (migration 0255).
    */
   motif?: "emission" | "paiement" | "avoir" | "acompte";
+  /**
+   * Un acompte sans devis : `numeroCommercial` est celui de sa facture
+   * d'acompte, sa pièce (`TvaDeLAcompte`, migration 0274).
+   */
+  sansDevis?: true;
   /** Ce qu'un acompte a figé, taux par taux : la page par taux le répartit ainsi. */
   figees?: PartFigee[];
 };
@@ -3190,9 +3212,11 @@ function assemblerReleve(
   // art. 269-2-a et c), sur ce qu'il a figé, sous le numéro de son devis.
   // Avant sa facture, il n'a qu'elle ; repris par une facture émise, il sort
   // d'`entreesDuReleve` comme le reste : la même ligne, au même mois.
-  const ligneDeLAcompte = (e: EntreeReleve, tva: TvaDeLAcompte): LigneReleveTva => ({
+  // Sa pièce : son devis, ou sa facture d'acompte sans devis (`pieceDeLAcompte`).
+  const ligneDeLAcompte = (e: EntreeReleve, tva: { piece: string; sansDevis: boolean; client: string | null; parts: PartFigee[] }): LigneReleveTva => ({
     factureId: null,
-    numeroCommercial: tva.devis,
+    numeroCommercial: tva.piece,
+    ...(tva.sansDevis ? { sansDevis: true as const } : {}),
     dateEmission: e.date,
     clientNom: tva.client,
     totalHt: e.ht,
@@ -3203,7 +3227,7 @@ function assemblerReleve(
     figees: tva.parts,
   });
   for (const a of lus.acomptes) {
-    if (dansLaPeriode(a, debut, fin)) lignes.push(ligneDeLAcompte(entreeDeLAcompte(a), { devis: a.devis, client: a.client, parts: a.figees }));
+    if (dansLaPeriode(a, debut, fin)) lignes.push(ligneDeLAcompte(entreeDeLAcompte(a), { piece: a.piece, sansDevis: a.sansDevis, client: a.client, parts: a.figees }));
   }
   for (const f of avecPaiements) {
     for (const e of entreesDuReleve(f, f.paiements, regime)) {
@@ -3211,7 +3235,7 @@ function assemblerReleve(
       if (e.motif === "acompte") {
         const tva = e.acompte?.tvaDeLAcompte;
         if (!tva) throw new Error(`L'acompte du ${e.date} sur la facture ${f.numeroCommercial} a des parts figées sans leur devis.`);
-        lignes.push(ligneDeLAcompte(e, tva));
+        lignes.push(ligneDeLAcompte(e, { piece: pieceDeLAcompte(tva), sansDevis: tva.devis === null, client: tva.client, parts: tva.parts }));
         continue;
       }
       lignes.push({

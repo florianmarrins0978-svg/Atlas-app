@@ -39,6 +39,7 @@ import {
   poserReglementRecuAction,
   retirerReglementRecuAction,
   faireLaFactureDAcompteSurLaFactureAction,
+  noterLAcompteEtFaireSaFactureAction,
   type ResultatReglements,
 } from "./actions";
 
@@ -80,6 +81,7 @@ export default function ReglementsRecus({
   fige,
   carte = true,
   emise = false,
+  offreSaFactureDAcompte = false,
   auChangement,
   avoirs,
 }: {
@@ -116,6 +118,14 @@ export default function ReglementsRecus({
    * l'interrupteur s'offre désormais partout où la pièce se montre.
    */
   emise?: boolean;
+  /**
+   * « Facture d'acompte », sous les règlements : son « La A » du 28 décembre
+   * 2026 (`appli/soignee/facture-d-acompte-pour-tous.html`). Sur la page de la
+   * facture en brouillon, pour tout client : il tape ce qu'il reçoit, touche le
+   * moyen, et l'acompte se note avec sa facture d'acompte. Partie, la facture
+   * des travaux reprend déjà les acomptes : il n'y en a plus à faire.
+   */
+  offreSaFactureDAcompte?: boolean;
   /** Prévient l'écran quand les règlements changent : l'envoi en dépend. */
   auChangement?: (reglements: ReglementEnregistre[]) => void;
 }) {
@@ -132,6 +142,8 @@ export default function ReglementsRecus({
   /** Ce dont la feuille demande le moyen, et la tuile touchée. */
   const [enChoix, setEnChoix] = useState<ANoter | null>(null);
   const [moyenTouche, setMoyenTouche] = useState<MoyenDePaiement | null>(null);
+  /** Ce qu'il tape dans la feuille de la facture d'acompte : rien d'office, le papier né ne se reprend pas. */
+  const [montantTape, setMontantTape] = useState("");
   /** L'interrupteur se montre allumé dès l'appui, pendant qu'il choisit le moyen. */
   const allume = acquittee || enChoix?.solde === true;
   /** Le mot du papier, mot pour mot : « Acquittée le 21/09/2026 ». */
@@ -155,6 +167,7 @@ export default function ReglementsRecus({
   /** La feuille s'ouvre sans le refus d'un geste d'avant, et se ferme avec le sien. */
   function choisir(aNoter: ANoter | null) {
     setErreur(null);
+    setMontantTape("");
     setEnChoix(aNoter);
   }
 
@@ -174,7 +187,7 @@ export default function ReglementsRecus({
   // se referme sur la réponse, ou garde le refus sous les yeux.
   async function noter(aNoter: ANoter, moyen: MoyenDePaiement) {
     setMoyenTouche(moyen);
-    const fait = await appliquer(aNoter.noter(moyen));
+    const fait = await appliquer(aNoter.noter(moyen, montantTape));
     setMoyenTouche(null);
     if (fait) setEnChoix(null);
   }
@@ -185,7 +198,9 @@ export default function ReglementsRecus({
   /**
    * Figé, ou facturé : un acompte qui a sa facture d'acompte (migration 0256)
    * ne change plus ni de jour, ni de moyen, ni de montant, et ne se retire pas
-   * (`refusDeToucherUnAcompteFacture`) ; seul son nom se change encore.
+   * (`refusDeToucherUnAcompteFacture`) ; son nom se change encore, et le
+   * numéro de son chèque tant que la facture n'est pas partie
+   * (`rienDeSaPieceNeChange`).
    */
   const tenu = (g: ReglementEnregistre) => reglementTenu(g, fige);
   // La facture d'acompte s'ouvre depuis la facture des travaux aussi : le
@@ -360,7 +375,7 @@ export default function ReglementsRecus({
             </select>
           )}
           {g.moyen === "cheque" ? (
-            tenu(g) ? (
+            fige ? (
               <span>{g.numero ?? ""}</span>
             ) : (
               <input
@@ -445,9 +460,31 @@ export default function ReglementsRecus({
             <p className="text-[26px] leading-[1.15]" style={{ fontFamily: font.display, color: colors.ink }}>
               {enChoix.nom}
             </p>
-            <p className="mb-5 mt-1.5 text-[14.5px] tabular-nums" style={{ color: colors.inkSoft }}>
-              {enEuros(enChoix.montant)}, reçu aujourd’hui
-            </p>
+            {enChoix.tape ? (
+              // Le montant se tape ici, sur le total de la facture (sa planche).
+              <label className="mb-5 mt-2 flex items-center gap-2.5 text-[14.5px]" style={{ color: colors.inkSoft }}>
+                <ChampChiffre
+                  valeur={montantTape}
+                  onChange={setMontantTape}
+                  autoFocus
+                  aria-label="Montant reçu"
+                  data-atlas="montant-de-la-facture-d-acompte"
+                  largeurMinimum="132px"
+                  className="flex-none rounded-[12px] border-0 px-3.5 py-2.5 text-right text-[22px] tabular-nums outline-none"
+                  style={{ fontFamily: font.display, color: colors.ink, backgroundColor: colors.card, boxShadow: `inset 0 0 0 1.5px ${colors.line}` }}
+                />
+                <span className="leading-[1.3]">
+                  € reçus aujourd’hui
+                  <small className="block text-[12.5px]" style={{ color: colors.muted }}>
+                    sur {enEuros(totalTtc)}
+                  </small>
+                </span>
+              </label>
+            ) : (
+              <p className="mb-5 mt-1.5 text-[14.5px] tabular-nums" style={{ color: colors.inkSoft }}>
+                {enEuros(enChoix.montant)}, reçu aujourd’hui
+              </p>
+            )}
             <TuilesDuMoyen touche={moyenTouche} eteintes={enCours} onChoisir={(m) => void noter(enChoix, m)} />
             {erreur && (
               <p role="alert" className="mt-3 text-[13px]" style={{ color: colors.alert }}>
@@ -514,6 +551,20 @@ export default function ReglementsRecus({
         <p role="alert" data-atlas="refus-reglement" className="mt-2 text-[13px]" style={{ color: colors.alert }}>
           {erreur}
         </p>
+      )}
+
+      {/* « Facture d'acompte », juste au-dessus du net qu'elle fait descendre. */}
+      {offreSaFactureDAcompte && (
+        <div className="mt-3">
+          <PastilleAjout
+            or
+            icone="euro"
+            libelle="Facture d’acompte"
+            repere="faire-une-facture-d-acompte"
+            eteinte={enCours || Number(net) <= 0}
+            onClick={() => choisir({ nom: "Facture d’acompte", tape: true, solde: false, noter: (moyen, montant) => noterLAcompteEtFaireSaFactureAction(factureId, { montant, moyen }) })}
+          />
+        </div>
       )}
 
       <div className="mt-3 flex items-center justify-between pt-3" style={{ borderTop: `2px solid ${colors.ink}` }}>
@@ -638,10 +689,13 @@ const styleEntete = { fontSize: 9.5, letterSpacing: "0.2em", textTransform: "upp
  */
 type ANoter = {
   nom: string;
-  montant: string;
   solde: boolean;
-  noter: (moyen: MoyenDePaiement) => Promise<ResultatReglements>;
-};
+  noter: (moyen: MoyenDePaiement, montantTape: string) => Promise<ResultatReglements>;
+} & (
+  | { tape?: false; montant: string }
+  /** Le montant se tape dans la feuille (la facture d'acompte) : `noter` reçoit ce qu'il a tapé. */
+  | { tape: true }
+);
 
 /**
  * LE ROND D'UN ACOMPTE DU DEVIS : vide, il n'est pas reçu ; plein, il l'est.

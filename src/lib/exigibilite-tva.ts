@@ -37,10 +37,23 @@ export type PartFigee = { taux: string; ht: string; tva: string };
 
 /**
  * Ce qui se fige sur la ligne d'un acompte reçu avant sa facture (migration
- * 0255) : ses parts, et la pièce que sa ligne du relevé nomme, le devis, avec
- * son client. La ligne reste la même après l'émission de la facture.
+ * 0255) : ses parts, et la pièce que sa ligne du relevé nomme, avec son
+ * client. La ligne reste la même après l'émission de la facture.
+ *
+ * **La pièce est son devis parti.** Sans devis, c'est sa facture d'acompte
+ * (son « La A » du 28 décembre 2026, `appli/soignee/facture-d-acompte-pour-tous.html`) :
+ * ses parts se calculent alors sur la facture en brouillon du chantier, et
+ * seule la faire les fige. Un acompte sans devis qui a sa TVA a donc toujours
+ * le numéro de sa facture d'acompte.
  */
-export type TvaDeLAcompte = { devis: string; client: string | null; parts: PartFigee[] };
+export type TvaDeLAcompte =
+  | { devis: string; client: string | null; parts: PartFigee[] }
+  | { devis: null; factureDAcompte: string; client: string | null; parts: PartFigee[] };
+
+/** Le numéro sous lequel l'acompte se déclare : son devis, ou sa facture d'acompte. */
+export function pieceDeLAcompte(tva: TvaDeLAcompte): string {
+  return tva.devis !== null ? tva.devis : tva.factureDAcompte;
+}
 
 /** Un règlement reçu : une date, un montant. Rien d'autre n'entre au calcul. */
 export type Paiement = {
@@ -332,8 +345,9 @@ export function entreeDeLAcompte<P extends Paiement>(p: P): EntreeReleve<P> {
  * retomber chacun au centime. Sa base, c'est le reste.
  *
  * `null` : la pièce ne vaut rien, ou le montant ne se lit pas. Sans devis, il
- * n'y a pas de taux, et rien ne se devine (`docs/AGENT.md` §3) : l'appelant ne
- * l'appelle pas, l'acompte attend sa facture.
+ * n'y a pas de taux, et rien ne se devine (`docs/AGENT.md` §3) : l'acompte
+ * attend sa facture, sauf quand le patron fait sa facture d'acompte. La pièce
+ * est alors la facture en brouillon, dont les lignes portent leurs taux.
  */
 export function partsDeLAcompte(
   montantTtc: string,

@@ -11,6 +11,11 @@
  * du chantier, « Les acomptes », « La faire ». Puis le numéro, l'écran de la
  * pièce, « Envoyer la facture d'acompte au client », et le lien que son client
  * ouvre sans compte. Ce qui est vérifié l'est à l'écran ET en base.
+ *
+ * Puis sa A du 28 décembre 2026 (`appli/soignee/facture-d-acompte-pour-tous.html`) :
+ * sur la facture d'une cliente particulière née sans devis, « Facture
+ * d'acompte », le montant tapé, le moyen touché ; l'acompte et sa pièce d'un
+ * seul geste.
  */
 import assert from "node:assert/strict";
 import { mkdirSync } from "node:fs";
@@ -23,7 +28,7 @@ import * as chantiersRepo from "../src/server/repositories/chantiers";
 import * as devisRepo from "../src/server/repositories/devis";
 import * as prixRepo from "../src/server/repositories/lignes-prix";
 import { noterAcompteDuChantier } from "../src/server/repositories/paiements-facture";
-import { terminerChantier } from "../src/server/repositories/factures";
+import { ajouterLigneDeFacture, creerFactureSansDevis, majLigneDeFacture, terminerChantier } from "../src/server/repositories/factures";
 import { jourIso } from "../src/lib/jour";
 import { ADRESSE } from "./_adresse";
 
@@ -199,6 +204,48 @@ async function main() {
       assert.ok(((await lien.textContent()) ?? "").includes(rows[0]!.numero));
       assert.equal(await faire.count(), 0, "« La faire » reste après qu'elle est faite");
       await page.screenshot({ path: `${CAPTURES}/facture-d-acompte-faite-sur-la-facture.png` });
+    });
+
+    await cas("sans devis, chez une particulière : « Facture d'acompte », 700 tapés, Virement, et sa pièce nomme les travaux", async () => {
+      const nom = `Terrasse ${Date.now()}`;
+      const cliente = await clientsRepo.creerClient(pro.ctx, { nom: `Garnier ${Date.now()}`, civilite: "mme", adresse: "4 rue des Tilleuls, 44000 Nantes", telephone: "06 79 98 45 15" });
+      const chantier = await chantiersRepo.creerChantier(pro.ctx, { nom, clientId: cliente.id, adresseChantier: "4 rue des Tilleuls, 44000 Nantes" });
+      const facture = await creerFactureSansDevis(pro.ctx, chantier.id);
+      for (const [taux, libelle, prix] of [["10.00", "Pose de la terrasse", "2000.00"], ["20.00", "Fourniture des lames", "500.00"]] as const) {
+        const l = await ajouterLigneDeFacture(pro.ctx, facture.id, taux);
+        if (!l.ok) throw new Error(`Montage : ligne refusée (${l.raison}).`);
+        await majLigneDeFacture(pro.ctx, facture.id, l.ligne.id, { libelle, quantite: "1", prixUnitaire: prix });
+      }
+      await page.goto(`${BASE}/chantiers/${chantier.id}/facture`, { waitUntil: "networkidle" });
+      const pastille = page.locator('[data-atlas="faire-une-facture-d-acompte"]');
+      await pastille.waitFor({ timeout: 15_000 });
+      await pastille.scrollIntoViewIfNeeded();
+      await page.screenshot({ path: `${CAPTURES}/facture-d-acompte-pastille.png` });
+      await pastille.tap();
+      const montant = page.locator('[data-atlas="montant-de-la-facture-d-acompte"]');
+      await montant.waitFor({ timeout: 10_000 });
+      // Rien d'office : la pièce née ne se reprend pas.
+      assert.equal(await montant.inputValue(), "");
+      await montant.fill("700");
+      await page.screenshot({ path: `${CAPTURES}/facture-d-acompte-feuille.png` });
+      await page.locator('[data-atlas="tuile-moyen"][data-moyen="virement"]').tap();
+      const lien = page.locator('[data-atlas="facture-d-acompte-du-reglement"]');
+      await lien.waitFor({ timeout: 20_000 });
+      const { rows } = await pool.query<{ numero: string; devis: string | null; travaux: string | null; ttc: string; tva: string }>(
+        `SELECT f.numero, f.devis_numero AS devis, f.travaux, f.total_ttc::text AS ttc, f.total_tva::text AS tva
+           FROM factures_d_acompte f JOIN paiements_facture p ON p.id = f.paiement_id WHERE p.facture_id = $1`,
+        [facture.id]
+      );
+      assert.equal(rows.length, 1, "la base n'a pas la facture d'acompte");
+      assert.deepEqual([rows[0]!.devis, rows[0]!.travaux, rows[0]!.ttc, rows[0]!.tva], [null, nom, "700.00", "75.00"]);
+      assert.ok(((await lien.textContent()) ?? "").includes(rows[0]!.numero), "la ligne du règlement ne nomme pas sa pièce");
+      await lien.scrollIntoViewIfNeeded();
+      await page.screenshot({ path: `${CAPTURES}/facture-d-acompte-faite-sans-devis.png` });
+      await lien.tap();
+      await page.waitForURL(/\/facture\/acompte\//, { timeout: 15_000 });
+      await page.locator('[data-atlas="facture-d-acompte-faite"]').waitFor({ timeout: 15_000 });
+      assert.ok(((await page.locator("main").textContent()) ?? "").includes(nom), "l'écran de la pièce ne nomme pas les travaux");
+      await page.screenshot({ path: `${CAPTURES}/facture-d-acompte-ecran-sans-devis.png` });
     });
   } finally {
     await navigateur.close();

@@ -17,6 +17,7 @@ import { libelleMotif, motDeLAcompte, origineDeLAcompte, suiteDeLaPiece, type Ac
 import { duJourAuJour, duJourAuJourEnEntier, jourDeLettre, jourEtMoisEnChiffres, jourNumerique } from "@/lib/jour";
 import { periodeDuDossier } from "@/lib/acces-comptable";
 import { enCapitale, enMinuscule } from "@/lib/capitale";
+import { objetDeLaFactureDAcompte } from "@/lib/facture-d-acompte";
 
 /**
  * LE DOSSIER DU COMPTABLE, EN PDF : rangé par catégorie, avec son registre des
@@ -66,7 +67,7 @@ export type PieceDeLaLigne =
     }
   | { genre: "facture"; societe: string; nom: string; totalTtc: string | null; fichier: Fichier | null }
   | { genre: "facture-emise"; numero: string }
-  /** Un acompte reçu avant sa facture : son devis le justifie (vague 2 des acomptes). */
+  /** Un acompte reçu avant sa facture : son devis le justifie (vague 2 des acomptes), ou sans devis sa facture d'acompte (0274). */
   | ({ genre: "acompte" } & AcompteNomme)
   /** Une facture faite hors de Cause (migration 0150) : son total lu, ou tapé, et son fichier. */
   | { genre: "facture-hors-atlas"; sortie?: boolean; totalTtc: string | null; fichier: Fichier | null };
@@ -1035,13 +1036,13 @@ function registre(c: Composition, d: DonneesDossier): { premiere: PDFPage; annul
   const estUnAcompte = estUneFactureDAcompte;
   // Sous le client : le chantier d'une facture sur sa ligne, coupé à la
   // colonne comme toujours ; puis, en entier sur autant de lignes qu'il faut,
-  // ce qui nomme une facture d'acompte (elle-même et son devis, ou « Moins
+  // ce qui nomme une facture d'acompte (elle-même et son devis ou ses travaux, ou « Moins
   // l'acompte F… » sous la facture des travaux, pour suivre le 4191 d'un
   // dossier à l'autre) : son numéro ne se coupe pas. Une rangée garde au moins
   // sa ligne.
   const ligne = (t: string): Bout[] => [{ t, police: p.sans, teinte: ENCRE }];
   const sousLeClient = (r: Rangee): Bout[][] => {
-    if (estUnAcompte(r)) return [`Facture d'acompte au ${d.comptes.acomptesRecus}`, `Devis ${r.devis}`].flatMap((t) => enLignes(ligne(t), 8, lClient));
+    if (estUnAcompte(r)) return [`Facture d'acompte au ${d.comptes.acomptesRecus}`, enCapitale(objetDeLaFactureDAcompte(r))].flatMap((t) => enLignes(ligne(t), 8, lClient));
     const nomme = moinsLesAcomptes(r, d.piecesDesAcomptes);
     return [...(un(r) ? [ligne(ajuste(un(r), p.sans, 8, lClient))] : []), ...(nomme ? enLignes(ligne(nomme), 8, lClient) : [])];
   };

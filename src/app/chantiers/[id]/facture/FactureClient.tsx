@@ -1319,6 +1319,9 @@ export default function FactureClient({
         initiaux={initialFacture.reglements}
         fige
         emise={emise}
+        // Son « La A » du 28 décembre 2026 : la facture d'acompte se fait ici,
+        // tant que la facture des travaux n'est pas partie.
+        offreSaFactureDAcompte={!emise}
         auChangement={(r) => {
           setReglements(r);
           setJetonAcquitte(null);

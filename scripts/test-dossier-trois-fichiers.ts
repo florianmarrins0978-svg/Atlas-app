@@ -329,7 +329,7 @@ async function main() {
   // Son choix A du 23 décembre 2026 (`appli/soignee/factures-d-acompte-au-dossier.html`) :
   // à son rang parmi les factures, au 4191, hors du total.
   await test("l'Excel range la facture d'acompte à son numéro, au 4191, et ne la compte pas au total", async () => {
-    const acompte = { numero: "F-2026-040", date: "2026-10-01", creeeLe: new Date("2026-10-01T09:00:00Z"), client: "SARL Bâtir Ouest", devis: "D-2026-004", paiementId: "pa", payeLe: "2026-10-01", parTaux: [{ taux: "20.00", ht: 90000, tva: 18000 }], ht: 90000, tva: 18000, ttc: 108000 };
+    const acompte = { numero: "F-2026-040", date: "2026-10-01", creeeLe: new Date("2026-10-01T09:00:00Z"), client: "SARL Bâtir Ouest", devis: "D-2026-004", travaux: null, paiementId: "pa", payeLe: "2026-10-01", parTaux: [{ taux: "20.00", ht: 90000, tva: 18000 }], ht: 90000, tva: 18000, ttc: 108000 };
     // La facture des travaux F-2026-041 reprend l'acompte que la facture d'acompte a facturé.
     const ventes = registre.periode.map((r) => (r.numero === "F-2026-041" ? { ...r, acomptes: [{ ht: 90000, tva: 18000, ttc: 108000, paiementId: "pa" }] } : r));
     const feuilles = feuillesDuDossier({

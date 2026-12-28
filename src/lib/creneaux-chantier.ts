@@ -74,6 +74,20 @@ export function creneauxOccupes(chantier: ChantierPose, poses: readonly Creneau[
 }
 
 /**
+ * LE DERNIER JOUR OÙ LE CHANTIER EST POSÉ, ou rien s'il ne l'est pas.
+ *
+ * Sa question du 27 décembre 2026 : *« Si j'ai un chantier qui dure 4 jours,
+ * est-ce qu'à partir du premier jour, il passe dans terminé ou pas ? »* Le
+ * rangement lisait le premier jour (`datePlanifiee`) : un chantier de quatre
+ * jours passait dans Terminés le lendemain de son premier. Son dernier jour se
+ * lit sur ses demi-journées, posées ou, sans elles, son bloc d'origine ; la
+ * date des travaux d'une facture le lit aussi (`dateDesTravauxProposee`).
+ */
+export function dernierJourDuChantier(chantier: ChantierPose, poses: readonly Creneau[]): JourIso | null {
+  return creneauxOccupes(chantier, poses).reduce<JourIso | null>((max, c) => (max === null || c.jour > max ? c.jour : max), null);
+}
+
+/**
  * COMBIEN DE DEMI-JOURNÉES ATTENDENT ENCORE UNE PLACE.
  *
  * Jamais négatif : un chantier posé sur plus de demi-journées qu'il n'en
@@ -451,9 +465,6 @@ export function dateDesTravauxProposee(
   poses: readonly Creneau[],
   aujourdHui: JourIso
 ): JourIso {
-  const dernier = creneauxOccupes(chantier, poses).reduce<JourIso | null>(
-    (max, c) => (max === null || c.jour > max ? c.jour : max),
-    null
-  );
+  const dernier = dernierJourDuChantier(chantier, poses);
   return dernier !== null && dernier <= aujourdHui ? dernier : aujourdHui;
 }

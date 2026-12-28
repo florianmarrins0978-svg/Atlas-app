@@ -3203,7 +3203,10 @@ export const facturesDAcompte = pgTable(
     paiementId: uuid("paiement_id").notNull(),
     numero: text("numero").notNull(),
     dateEmission: date("date_emission").notNull(),
-    devisNumero: text("devis_numero").notNull(),
+    /** Le devis dont l'acompte est la part ; `null` sans devis, `travaux` le dit alors (migration 0274). */
+    devisNumero: text("devis_numero"),
+    /** Le nom du chantier à son émission, quand aucun devis n'est parti (0274) : sa ligne nomme les travaux. */
+    travaux: text("travaux"),
     clientNom: text("client_nom"),
     // L'émetteur tel que sa page le dit, figé à l'émission comme son PDF
     // (migration 0265) ; `null` : émise avant, elle lit le nom du jour.

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Fragment, useMemo, useOptimistic, useState, useTransition, type ReactNode } from "react";
 import { colors, couleursDocument, font, surPlein, voile } from "@/lib/design-tokens";
 import { COULEUR_CATEGORIE } from "@/lib/couleurs-comptable";
-import { avancementDeLaVerification, libellePeriode, origineDeLAcompte, type Categorie, type EtatDeVerification, type VerdictDuComptable } from "@/lib/pour-mon-comptable";
+import { avancementDeLaVerification, factureQuiLeNomme, libellePeriode, origineDeLAcompte, type AcompteNomme, type Categorie, type EtatDeVerification, type VerdictDuComptable } from "@/lib/pour-mon-comptable";
 import { moisDuJour } from "@/lib/jour";
 import { adresseDeLAttestation, adresseDeLaPiece, corrigerParLaPorte, direOuSEcritParLaPorte, poserParLaPorte, type PorteDeLaVerification } from "./porte";
 import { BasDeLaCorrection, BOUTON_CREUX, BOUTON_DU_BAS, CarteDeLaLigne, CeQuiAEteCorrige, FeuillesDeLaCorrection, OuCelaSEcrit, type CorrectionEnCours } from "./Corriger";
@@ -36,7 +36,7 @@ export type PieceAffichee =
   | { genre: "hors_atlas"; sortie: boolean; total: string | null; original: "photo" | "pdf" }
   | { genre: "emise"; numero: string; total: string }
   /** Un acompte reçu avant sa facture : son devis le justifie (vague 2 des acomptes). */
-  | { genre: "acompte"; devis: string; facture: string | null; total: string }
+  | ({ genre: "acompte"; total: string } & AcompteNomme)
   | { genre: "perdu" }
   | { genre: "motif"; libelle: string }
   | { genre: "aucune" };
@@ -981,11 +981,11 @@ function Reconstituee({ piece: p, entreprise }: { piece: PieceAffichee; entrepri
       return facture(
         <div className="flex justify-between gap-2">
           {nom(entreprise)}
-          <span>{p.facture ?? p.devis}</span>
+          <span>{factureQuiLeNomme(p) ?? p.piece}</span>
         </div>,
         null,
         p.total,
-        `${p.facture ? "Facture d’acompte" : "Acompte du devis,"} ${origineDeLAcompte(p)}`
+        `${factureQuiLeNomme(p) ? "Facture d’acompte" : "Acompte du devis,"} ${origineDeLAcompte(p)}`
       );
     case "perdu":
       return (

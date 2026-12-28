@@ -393,7 +393,9 @@ export default async function ReleveTvaPage({
                     <p className="mt-0.5 text-[14px]" style={{ color: colors.inkSoft }}>
                       {/* Aux débits, un avoir retire sa TVA sous SON numéro (§413) :
                           l'appeler « Facture » ferait chercher la mauvaise pièce. */}
-                      {l.motif === "avoir" ? "Avoir" : l.motif === "acompte" ? "Acompte, devis" : "Facture"} n° <NumeroDeDocument valeur={l.numeroCommercial} />,{" "}
+                      {/* Sans devis, l'acompte a pour pièce sa facture d'acompte (0274). */}
+                      {l.motif === "avoir" ? "Avoir" : l.motif === "acompte" ? (l.sansDevis ? "Facture d’acompte" : "Acompte, devis") : "Facture"} n°{" "}
+                      <NumeroDeDocument valeur={l.numeroCommercial} />,{" "}
                       {plusieurs
                         ? `${p.lignes.length} ${l.motif === "acompte" ? "acomptes" : "règlements"}, ${joursDeLaPiece(p, jourLisible)}`
                         : `${l.motif === "paiement" ? "règlement du" : l.motif === "acompte" ? "reçu le" : l.motif === "avoir" ? "émis le" : "émise le"} ${jourLisible(l.dateEmission)}`}

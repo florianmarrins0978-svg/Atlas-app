@@ -13,6 +13,7 @@ import {
   type FacturePourTva,
   type Paiement,
   partsDeLAcompte,
+  pieceDeLAcompte,
   type PartFigee,
   type TvaDeLAcompte,
 } from "../../lib/exigibilite-tva";
@@ -31,8 +32,9 @@ import { echeancierDevis, type LigneAcompte } from "../../lib/acomptes-devis";
 import { montantDuProchainAcompte, rangDeLAcompteNote, surUneFacture } from "../../lib/acomptes-du-chantier";
 import { enCentimes, montantANoter } from "../../lib/rapprochement-bancaire";
 import { lireDevisQuiFaitFoi, lireLesDevisQuiFontFoi, lirePromesseDuDevis, lireTvaDuDevisQuiFaitFoi } from "./devis";
-import { offreLaFactureDAcompte, refusDeToucherUnAcompteFacture, seulSonNomChange, veutSaFactureDAcompte } from "../../lib/facture-d-acompte";
+import { offreLaFactureDAcompte, refusDeToucherUnAcompteFacture, rienDeSaPieceNeChange, veutSaFactureDAcompte } from "../../lib/facture-d-acompte";
 import { totauxAvecReduction } from "../../lib/reduction-devis";
+import { categoriesDeLaFacture } from "../../lib/tva-par-taux";
 import { arretQuiRange, reglementSaisiLe } from "../../lib/pour-mon-comptable";
 import { acompteFige, clientDuDossier } from "../../lib/dossier-du-comptable";
 import { annulationDuReglement, ligneDuReglement, rentreAuDossierEnCours } from "../../lib/ecritures-correctives";
@@ -257,7 +259,9 @@ export async function lireFacturesAvecPaiements(tx: DbOrTx): Promise<FactureEnAt
  */
 export type AcompteAvantLaFacture = Paiement & {
   id: string;
-  devis: string;
+  /** Le numéro sous lequel il se déclare : son devis, ou sa facture d'acompte sans devis (`pieceDeLAcompte`). */
+  piece: string;
+  sansDevis: boolean;
   client: string | null;
   figees: PartFigee[];
   moyen: MoyenDePaiement | null;
@@ -289,7 +293,7 @@ export async function lireAcomptesAvantLaFacture(tx: DbOrTx): Promise<AcompteAva
   return lus.flatMap((a) =>
     a.tva === null
       ? []
-      : [{ id: a.id, date: a.date, montant: a.montant, moyen: a.moyen, numero: a.numero, saisiLe: reglementSaisiLe(a.createdAt, null, true), devis: a.tva.devis, client: a.tva.client, figees: a.tva.parts }]
+      : [{ id: a.id, date: a.date, montant: a.montant, moyen: a.moyen, numero: a.numero, saisiLe: reglementSaisiLe(a.createdAt, null, true), piece: pieceDeLAcompte(a.tva), sansDevis: a.tva.devis === null, client: a.tva.client, figees: a.tva.parts }]
   );
 }
 
@@ -592,7 +596,7 @@ async function annulerApresLArretDans(
       ...commun,
       // Un brouillon peut encore disparaître : seule une facture émise se nomme.
       factureId: f === null ? null : f.id,
-      factureNumero: p.tvaDeLAcompte.devis,
+      factureNumero: pieceDeLAcompte(p.tvaDeLAcompte),
       client: clientDuDossier(p.tvaDeLAcompte.client),
       // Une remise reprise n'avait rendu aucune TVA due : seul l'acompte le fait.
       tva: a.reprise === null && fige ? (fige.tva / 100).toFixed(2) : "0.00",
@@ -844,6 +848,7 @@ export async function factureEnBrouillon(tx: DbOrTx, factureId: string) {
       chantierId: factures.chantierId,
       tauxTva: factures.tauxTva,
       reductionPourcent: factures.reductionPourcent,
+      clientNom: factures.clientNom,
     })
     .from(factures)
     .where(eq(factures.id, factureId))
@@ -857,7 +862,19 @@ export async function factureEnBrouillon(tx: DbOrTx, factureId: string) {
     .from(lignesFacture)
     .where(eq(lignesFacture.factureId, factureId));
   const totaux = totauxAvecReduction(lignes, f.tauxTva, f.reductionPourcent);
-  return { ok: true as const, facture: { id: f.id, statut: f.statut, chantierId: f.chantierId, totalTtc: totaux.totalTtc } };
+  return {
+    ok: true as const,
+    facture: {
+      id: f.id,
+      statut: f.statut,
+      chantierId: f.chantierId,
+      totalTtc: totaux.totalTtc,
+      clientNom: f.clientNom,
+      // Ce qu'elle porte à chaque taux, comme son papier : la facture d'acompte
+      // faite sans devis s'y calcule (`acompteDeSaFactureDAcompte`).
+      parTaux: categoriesDeLaFacture(lignes, f.tauxTva, f.reductionPourcent),
+    },
+  };
 }
 
 /** Les règlements d'une facture, dans l'ordre où ils sont tombés : la seule lecture, pour l'écran, le papier et l'exemplaire acquitté. */
@@ -989,12 +1006,34 @@ async function poserSurLeBrouillon(
   saisie: SaisieReglement,
   lien: LienDuReglement
 ): Promise<{ ok: true; id: string } | { ok: false; raison: string }> {
-  const deja = await lireReglements(tx, facture.id);
+  const lu = await montantAPoserSurLeBrouillon(tx, facture, saisie);
+  if (!lu.ok) return lu;
+  const pose = await insererSurLeBrouillon(tx, ctx, facture, saisie, lu.montant, lien, await tvaAuJourRecu(tx, facture.chantierId, lu.montant));
+  return { ok: true as const, id: pose.id };
+}
+
+/** Le montant tapé, lu et borné par ce qui reste à recevoir (`refusDuReglementRecu`) : la règle ne s'écrit qu'ici. */
+async function montantAPoserSurLeBrouillon(
+  tx: DbOrTx,
+  facture: { id: string; totalTtc: string },
+  saisie: Pick<SaisieReglement, "date" | "montant">
+): Promise<{ ok: true; montant: string } | { ok: false; raison: string }> {
   const lu = montantRecuAEcrire(String(saisie.montant ?? ""));
   if (!lu.ok) return { ok: false as const, raison: lu.raison };
-  const montant = lu.montant;
-  const refus = refusDuReglementRecu(facture.totalTtc, deja, { date: saisie.date, montant });
-  if (refus) return { ok: false as const, raison: refus };
+  const refus = refusDuReglementRecu(facture.totalTtc, await lireReglements(tx, facture.id), { date: saisie.date, montant: lu.montant });
+  return refus ? { ok: false as const, raison: refus } : { ok: true as const, montant: lu.montant };
+}
+
+/** La ligne du règlement, son montant déjà lu et borné, sa TVA déjà calculée. */
+export async function insererSurLeBrouillon(
+  tx: DbOrTx,
+  ctx: Ctx,
+  facture: { id: string },
+  saisie: SaisieReglement,
+  montant: string,
+  lien: LienDuReglement,
+  tvaDeLAcompte: TvaDeLAcompte | null
+): Promise<typeof paiementsFacture.$inferSelect> {
   const [pose] = await tx
     .insert(paiementsFacture)
     .values({
@@ -1008,10 +1047,40 @@ async function poserSurLeBrouillon(
       origine: lien.origine,
       acompteRang: lien.acompteRang,
       note: lien.note ?? null,
-      tvaDeLAcompte: await tvaAuJourRecu(tx, facture.chantierId, montant),
+      tvaDeLAcompte,
     })
-    .returning({ id: paiementsFacture.id });
-  return { ok: true as const, id: pose.id };
+    .returning();
+  return pose!;
+}
+
+/**
+ * L'ACOMPTE DE « FACTURE D'ACOMPTE », SUR LA FACTURE — son « La A » du
+ * 28 décembre 2026 (`appli/soignee/facture-d-acompte-pour-tous.html`) : ce
+ * qu'il reçoit aujourd'hui, et sa TVA, avant que rien ne s'écrive.
+ *
+ * **La TVA se calcule sur le devis parti**, comme celle de tout acompte
+ * (`tvaAuJourRecu`). **Sans devis, sur la facture en brouillon** : ses lignes
+ * portent leurs taux, son papier les imprime, et la facture d'acompte les
+ * reprend (`partsDeLAcompte`). Il manque alors encore le numéro de la facture
+ * d'acompte, sous lequel l'acompte se déclare : l'appelant l'y pose une fois
+ * pris (`noterLAcompteEtFaireSaFacture`).
+ */
+type TvaAFiger = { devis: string; client: string | null; parts: PartFigee[] } | { devis: null; client: string | null; parts: PartFigee[] };
+
+export async function acompteDeSaFactureDAcompte(
+  tx: DbOrTx,
+  factureId: string,
+  saisie: Pick<SaisieReglement, "date" | "montant">
+): Promise<{ ok: true; facture: { id: string; chantierId: string; totalTtc: string }; montant: string; tva: TvaAFiger } | { ok: false; raison: string }> {
+  const garde = await factureEnBrouillon(tx, factureId);
+  if (!garde.ok) return garde;
+  const lu = await montantAPoserSurLeBrouillon(tx, garde.facture, saisie);
+  if (!lu.ok) return lu;
+  const surLeDevis = await tvaAuJourRecu(tx, garde.facture.chantierId, lu.montant);
+  if (surLeDevis) return { ok: true as const, facture: garde.facture, montant: lu.montant, tva: surLeDevis };
+  const parts = partsDeLAcompte(lu.montant, garde.facture);
+  if (!parts) return { ok: false as const, raison: "La facture ne vaut encore rien : ajoutez ses lignes." };
+  return { ok: true as const, facture: garde.facture, montant: lu.montant, tva: { devis: null, client: garde.facture.clientNom, parts } };
 }
 
 /**
@@ -1106,10 +1175,11 @@ export async function majReglementRecu(
     if (!garde.ok) return garde;
     const range = await refusDeCorrigerUnAcompteRange(tx, p);
     if (range) return { ok: false as const, raison: range };
-    // Facturé, l'acompte garde son montant, son jour et son moyen ; son nom
-    // seul se change, et sa TVA reste celle que sa facture d'acompte porte.
+    // Facturé, l'acompte garde son montant, son jour et son moyen ; son nom et
+    // le numéro de son chèque se changent, et sa TVA reste celle que sa
+    // facture d'acompte porte.
     const factureDAcompte = await factureDAcompteDe(tx, p.id);
-    const facturee = seulSonNomChange(correction) ? null : refusDeToucherUnAcompteFacture(factureDAcompte);
+    const facturee = rienDeSaPieceNeChange(correction) ? null : refusDeToucherUnAcompteFacture(factureDAcompte);
     if (facturee) return { ok: false as const, raison: facturee };
     const saisie = saisieCorrigee(p, correction);
     const autres = (await lireReglements(tx, p.factureId)).filter((g) => g.id !== reglementId);

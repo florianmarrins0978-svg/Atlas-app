@@ -7,7 +7,7 @@ import { AUJOURDHUI, acompteNote, devisParti } from "./_facture-d-acompte";
 import * as entreprisesRepo from "../src/server/repositories/entreprises";
 import * as chantiersRepo from "../src/server/repositories/chantiers";
 import * as clientsRepo from "../src/server/repositories/clients";
-import { emettreFacture, terminerChantier } from "../src/server/repositories/factures";
+import { ajouterLigneDeFacture, creerFactureSansDevis, emettreFacture, majLigneDeFacture, releveTvaCollectee, terminerChantier } from "../src/server/repositories/factures";
 import { chargerFicheClient } from "../src/server/repositories/fiche-client";
 import { sourcesDuDossier } from "../src/server/repositories/dossier-client";
 import {
@@ -24,6 +24,7 @@ import {
 import {
   factureDAcompteParJeton,
   faireLaFactureDAcompte,
+  noterLAcompteEtFaireSaFacture,
   pdfDeLaFactureDAcompte,
   lireLesFacturesDAcompte,
   pdfFactureDAcompteParJeton,
@@ -49,8 +50,10 @@ import type { Ctx } from "../src/server/repositories/context";
  * publique par jeton (`CLAUDE.md` §5 : un chemin public s'éprouve sous le rôle
  * de l'application, les suites navigateur traversent la RLS). « La faire » sous
  * l'acompte d'un client professionnel : numérotée dans la suite des factures,
- * son papier titré, sa TVA celle que l'acompte a figée ; refusée à un
- * particulier, sans adresse, ou deux fois ; l'acompte facturé ne se retire ni
+ * son papier titré, sa TVA celle que l'acompte a figée ; offerte d'office au
+ * seul professionnel, refusée sans adresse ou deux fois ; sur la facture, sans
+ * devis et pour tout client, d'un seul geste avec son acompte (sa A du
+ * 28 décembre 2026) ; l'acompte facturé ne se retire ni
  * ne se corrige plus, par aucune porte ; la facture des travaux la nomme ; son
  * lien ne sert qu'elle, et pas après son terme ; une autre entreprise n'en voit
  * rien ; l'effacement d'un client la dit gardée.
@@ -145,13 +148,15 @@ async function main() {
 
   console.log("\n=== Les refus ===\n");
 
-  await essai("un particulier n'en a pas besoin", async () => {
+  await essai("un particulier : « La faire » ne s'offre pas d'office, mais elle se fait s'il la demande", async () => {
+    // Sa A du 28 décembre 2026 : une cliente particulière veut sa facture
+    // d'acompte. La loi ne la lui doit pas (CGI art. 289, I-1-a), elle n'est
+    // donc pas proposée sous chaque acompte ; demandée, elle se fait.
     const p = await devisParti(ctx, { nom: "Aubert", civilite: "mr", adresse: "1 rue Basse, 84000 Avignon" });
     const id = await acompteNote(ctx, p.chantierId);
     assert.equal((await acomptesDuChantier(ctx, p.chantierId)).facturesDAcompte, false);
     const r = await faireLaFactureDAcompte(ctx, id);
-    assert.equal(r.ok, false);
-    assert.match(r.ok ? "" : r.raison, /particulier/);
+    assert.ok(r.ok, r.ok ? "" : `refusée : ${r.raison}`);
   });
 
   await essai("sans adresse du client, elle ne se fait pas, et aucun numéro n'est pris", async () => {
@@ -231,6 +236,20 @@ async function main() {
     assert.equal(recus.length, 1);
     assert.equal(recus[0]?.factureDAcompte, numero);
     assert.match(nomSurLaFacture(recus[0]!, []), new RegExp(`, facture ${numero}$`));
+  });
+
+  await essai("RÉGRESSION — sur la facture, le numéro de son chèque se tape encore : sa facture d'acompte ne l'imprime pas", async () => {
+    // Trouvé par la revue du 28 décembre 2026 : noté par « Facture d'acompte »,
+    // le chèque naissait sans numéro et la ligne gelée ne le prenait plus ;
+    // la facture des travaux le liste sous « Montants versés ».
+    const [avant] = await lire<{ moyen: string }>(ctx, "SELECT moyen FROM paiements_facture WHERE id = $1", [paiementId]);
+    assert.equal(avant?.moyen, "cheque", "l'acompte n'est pas un chèque : le cas ne prouverait rien");
+    const numero = await majReglementRecu(ctx, paiementId, { numero: "1234567" });
+    assert.equal(numero.ok, true, numero.ok ? "" : numero.raison);
+    const [l] = await lire<{ numero: string | null }>(ctx, "SELECT numero FROM paiements_facture WHERE id = $1", [paiementId]);
+    assert.equal(l?.numero, "1234567");
+    const moyen = await majReglementRecu(ctx, paiementId, { moyen: "virement" });
+    assert.equal(moyen.ok, false, "le moyen d'un acompte facturé change : sa facture d'acompte mentirait");
   });
 
   await essai("sur la facture, son nom se change, pas son montant, et il ne se retire pas", async () => {
@@ -492,6 +511,108 @@ async function main() {
     assert.equal(sien?.cle, cle.cle, `le .zip ne l'emporte pas : ${zip.fichiers.map((f) => f.chemin).join(", ")}`);
     assert.deepEqual(await pieceDuDossierAuCabinet(session, accesCtx, dossier, rang, new Date()), { cle: cle.cle });
     assert.equal(await zipPourLeComptable(session, accesAutre, dossier), null, "le .zip d'un autre client s'ouvre");
+  });
+
+  console.log("\n=== Sur la facture, sans devis : sa A du 28 décembre 2026 ===\n");
+
+  // Sa cliente lui verse 700 € sur une facture née sans devis (« Créer une
+  // facture ») : 2 000 HT à 10 % et 500 HT à 20 %, 2 800 TTC.
+  const ligneDe = async (factureId: string, taux: string, libelle: string, prix: string) => {
+    const r = await ajouterLigneDeFacture(ctx, factureId, taux);
+    if (!r.ok) throw new Error(`la ligne est refusée : ${r.raison}`);
+    const m = await majLigneDeFacture(ctx, factureId, r.ligne.id, { libelle, quantite: "1", prixUnitaire: prix });
+    if (!m.ok) throw new Error(`la ligne ne se remplit pas : ${m.raison}`);
+  };
+  const compter = async (table: "factures_d_acompte" | "paiements_facture") =>
+    (await lire<{ n: number }>(ctx, `SELECT count(*)::int AS n FROM ${table}`))[0]?.n ?? -1;
+  const garnier = await clientsRepo.creerClient(ctx, { nom: "Garnier", civilite: "mme", adresse: "4 rue des Tilleuls, 84000 Avignon", telephone: "0698765433" });
+  const chezElle = await chantiersRepo.creerChantier(ctx, { nom: "Terrasse Garnier", adresseChantier: "4 rue des Tilleuls, 84000 Avignon", clientId: garnier.id });
+  const saFacture = await creerFactureSansDevis(ctx, chezElle.id);
+  let numeroSansDevis = "";
+  let idSansDevis = "";
+
+  await essai("vide, la facture ne vaut rien : refusée, sans règlement ni numéro", async () => {
+    const [pieces, reglements] = [await compter("factures_d_acompte"), await compter("paiements_facture")];
+    const r = await noterLAcompteEtFaireSaFacture(ctx, saFacture.id, { montant: "700.00", moyen: "virement" });
+    assert.equal(r.ok, false);
+    assert.deepEqual([await compter("factures_d_acompte"), await compter("paiements_facture")], [pieces, reglements]);
+  });
+
+  await ligneDe(saFacture.id, "10.00", "Pose de la terrasse", "2000.00");
+  await ligneDe(saFacture.id, "20.00", "Fourniture des lames", "500.00");
+
+  await essai("sans devis, un particulier : l'acompte et sa facture d'acompte d'un geste, sa TVA lue sur les lignes", async () => {
+    const r = await noterLAcompteEtFaireSaFacture(ctx, saFacture.id, { montant: "700.00", moyen: "virement" });
+    if (!r.ok) throw new Error(`refusée : ${r.raison}`);
+    numeroSansDevis = r.factureDAcompte.numero;
+    idSansDevis = r.factureDAcompte.id;
+    const [l] = await lire<{ devis: string | null; travaux: string | null; client: string | null; ht: string; tva: string; ttc: string }>(
+      ctx,
+      `SELECT devis_numero AS devis, travaux, client_nom AS client, total_ht::text AS ht, total_tva::text AS tva, total_ttc::text AS ttc
+         FROM factures_d_acompte WHERE id = $1`,
+      [idSansDevis]
+    );
+    // 700 sur 2 800, le quart de chaque taux : 500 + 50 à 10 %, 125 + 25 à 20 %.
+    assert.deepEqual([l?.devis, l?.travaux, l?.ht, l?.tva, l?.ttc], [null, "Terrasse Garnier", "625.00", "75.00", "700.00"]);
+    assert.match(l?.client ?? "", /Garnier/);
+    const reglements = await reglementsRecus(ctx, saFacture.id);
+    assert.equal(reglements.length, 1);
+    assert.equal(reglements[0]?.montant, "700.00");
+    assert.equal(reglements[0]?.factureDAcompteId, idSansDevis, "le règlement ne nomme pas sa facture d'acompte");
+  });
+
+  await essai("son papier nomme les travaux, jamais un devis qui n'existe pas", async () => {
+    const piece = await pdfDeLaFactureDAcompte(ctx, idSansDevis);
+    assert.ok(piece, "le papier ne se lit pas");
+    const texte = serre(await texteDuPdf(new Uint8Array(piece.pdf)));
+    assert.ok(texte.includes(serre("Acompte sur les travaux : Terrasse Garnier")), `la ligne ne nomme pas les travaux : ${texte.slice(0, 400)}`);
+    assert.ok(!texte.includes(serre("sur le devis")), "le papier nomme un devis");
+    assert.ok(texte.includes(serre(numeroSansDevis)), "son numéro n'est pas sur le papier");
+  });
+
+  await essai("Ma TVA le déclare au jour reçu, sous le numéro de sa facture d'acompte", async () => {
+    const releve = await releveTvaCollectee(ctx, AUJOURDHUI, AUJOURDHUI);
+    const siennes = releve.lignes.filter((x) => x.numeroCommercial === numeroSansDevis);
+    assert.equal(siennes.length, 1, "l'acompte manque au relevé, ou y est deux fois");
+    assert.deepEqual([siennes[0]?.motif, siennes[0]?.sansDevis, siennes[0]?.totalTva], ["acompte", true, "75.00"]);
+  });
+
+  await essai("un refus ne prend aucun numéro : la suivante suit sans trou", async () => {
+    const sansAdresse = await clientsRepo.creerClient(ctx, { nom: "Lebrun", civilite: "mr", telephone: "0698765434" });
+    const chezLui = await chantiersRepo.creerChantier(ctx, { nom: "Clôture Lebrun", clientId: sansAdresse.id });
+    const saSienne = await creerFactureSansDevis(ctx, chezLui.id);
+    await ligneDe(saSienne.id, "20.00", "Clôture", "1000.00");
+    const reglements = await compter("paiements_facture");
+    const refus = await noterLAcompteEtFaireSaFacture(ctx, saSienne.id, { montant: "300.00", moyen: "especes" });
+    assert.equal(refus.ok, false);
+    assert.match(refus.ok ? "" : refus.raison, /adresse/);
+    assert.equal(await compter("paiements_facture"), reglements, "l'acompte refusé est noté quand même");
+    const suivante = await noterLAcompteEtFaireSaFacture(ctx, saFacture.id, { montant: "100.00", moyen: "cheque" });
+    if (!suivante.ok) throw new Error(`refusée : ${suivante.raison}`);
+    // Le dernier numéro pris avant le refus : celui du brouillon, qui le
+    // prend en naissant (`poserLaFactureBrouillon`).
+    const avant = saSienne.numeroCommercial;
+    assert.equal(Number(suivante.factureDAcompte.numero.slice(-6)), Number(avant.slice(-6)) + 1, `${avant} puis ${suivante.factureDAcompte.numero}`);
+  });
+
+  await essai("plus que ce qui reste à recevoir, ou rien : refusé", async () => {
+    for (const montant of ["2100.00", "0", ""]) {
+      const r = await noterLAcompteEtFaireSaFacture(ctx, saFacture.id, { montant, moyen: "virement" });
+      assert.equal(r.ok, false, `${montant} passe`);
+    }
+  });
+
+  await essai("une autre entreprise ne la fait pas sur cette facture", async () => {
+    const r = await noterLAcompteEtFaireSaFacture(autre, saFacture.id, { montant: "100.00", moyen: "virement" });
+    assert.equal(r.ok, false);
+  });
+
+  await essai("la facture des travaux partie, il n'y en a plus à faire, et Ma TVA ne compte l'acompte qu'une fois", async () => {
+    await emettreFacture(ctx, saFacture.id);
+    const r = await noterLAcompteEtFaireSaFacture(ctx, saFacture.id, { montant: "100.00", moyen: "virement" });
+    assert.equal(r.ok, false);
+    const releve = await releveTvaCollectee(ctx, AUJOURDHUI, AUJOURDHUI);
+    assert.equal(releve.lignes.filter((x) => x.numeroCommercial === numeroSansDevis).length, 1);
   });
 
   await pool.end();

@@ -12,7 +12,7 @@ import { portesDuPlanning } from "../src/lib/portes-du-planning";
 // la feuille mourrait au premier mot qu'il fait retirer (`CLAUDE.md` §5 bis).
 
 const AUJ = "2026-09-04";
-const BASE = { id: "c1", termineAt: null, factureEnvoyeeAt: null };
+const BASE = { id: "c1", termineAt: null, factureEnvoyeeAt: null, creneauDebut: null, dureeDemiJournees: null, creneaux: null };
 
 let echecs = 0;
 function cas(nom: string, verifier: () => void) {
@@ -44,6 +44,15 @@ cas("un chantier dont le jour est passé attend sa facture", () => {
   const c = { ...BASE, datePlanifiee: "2026-09-03" };
   assert.deepEqual(cles(c), ["facture", "devis", "client"]);
   assert.equal(geste(c), "Créer la facture");
+});
+
+cas("commencé et pas fini, un chantier de plusieurs jours n'attend pas encore sa facture", () => {
+  // Sa question du 27 décembre 2026 (`onglet-chantier.ts`) : du mercredi 2 au
+  // lundi 7 septembre, le vendredi 4 il est en cours. « Créer la facture »
+  // attend le lendemain de son dernier jour, comme pour un chantier d'un jour.
+  const enCours = { ...BASE, datePlanifiee: "2026-09-02", creneauDebut: "matin", dureeDemiJournees: 8 };
+  assert.deepEqual(cles(enCours), ["devis", "client"]);
+  assert.equal(portesDuPlanning(enCours, "2026-09-08").find((p) => p.geste)?.libelle, "Créer la facture");
 });
 
 cas("clôturé plus tôt que prévu, il attend sa facture aussi", () => {

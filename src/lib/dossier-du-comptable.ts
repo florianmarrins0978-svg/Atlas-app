@@ -345,12 +345,13 @@ export function reglementsDuDossier(factures: readonly FactureDuDossier[], fenet
 /**
  * Les règlements du dossier, et les acomptes que leur facture n'a pas encore
  * repris (migration 0255) : ils sont en comptabilité dès leur saisie, au 4191,
- * sous le numéro de leur devis. Chacun n'est lu qu'à un endroit : repris par
+ * sous le numéro de leur devis, ou de leur facture d'acompte sans devis (0274).
+ * Chacun n'est lu qu'à un endroit : repris par
  * une facture émise, il est parmi ses règlements.
  */
 export function reglementsEtAcomptesDuDossier(
   factures: readonly FactureDuDossier[],
-  acomptes: readonly { id: string; date: string; saisiLe: Date; montant: number; moyen: MoyenDePaiement | null; numero: string | null; devis: string; client: string | null; figees: readonly PartFigee[] }[],
+  acomptes: readonly { id: string; date: string; saisiLe: Date; montant: number; moyen: MoyenDePaiement | null; numero: string | null; piece: string; client: string | null; figees: readonly PartFigee[] }[],
   fenetre: FenetreDuDossier
 ): ReglementDuDossier[] {
   const avantLaFacture = acomptes
@@ -374,12 +375,13 @@ export function reglementsEtAcomptesDuDossier(
 }
 
 /**
- * Ce que paie un acompte reçu avant sa facture : son devis, tant que la
- * facture ne l'a pas repris. Le même pour le règlement noté et pour la ligne
- * de la banque qui l'apporte : la ligne n'en fait que la remise (`montantRemis`).
+ * Ce que paie un acompte reçu avant sa facture : son devis, ou sans devis sa
+ * facture d'acompte (`pieceDeLAcompte`), tant que la facture ne l'a pas
+ * repris. Le même pour le règlement noté et pour la ligne de la banque qui
+ * l'apporte : la ligne n'en fait que la remise (`montantRemis`).
  */
-export function reglementDeLAcompte(a: { devis: string; client: string | null; montant: number; moyen: MoyenDePaiement | null }, tvaDue: number): ReglementDeFacture {
-  return { numero: a.devis, client: clientDuDossier(a.client), tvaDue, paiement: { moyen: a.moyen, montant: a.montant, cle: cleDuMoyen(a.moyen) } };
+export function reglementDeLAcompte(a: { piece: string; client: string | null; montant: number; moyen: MoyenDePaiement | null }, tvaDue: number): ReglementDeFacture {
+  return { numero: a.piece, client: clientDuDossier(a.client), tvaDue, paiement: { moyen: a.moyen, montant: a.montant, cle: cleDuMoyen(a.moyen) } };
 }
 
 /** Un règlement compté parmi les entrées d'un relevé, comme une ligne : il est sa propre pièce. */
@@ -479,7 +481,7 @@ export function refusDeLaCaisse(m: { jour: string; manque: number } | null): str
  * montant attend au 4191 que la facture des travaux le reprenne. Montants en
  * centimes. `creeeLe` : ce qui la range dans un dossier (`dansLeDossier`).
  */
-export type FactureDAcompteDuDossier = { numero: string; date: string; creeeLe: Date; client: string; devis: string; paiementId: string; payeLe: string; parTaux: PartDeTaux[]; ht: number; tva: number; ttc: number };
+export type FactureDAcompteDuDossier = { numero: string; date: string; creeeLe: Date; client: string; devis: string | null; travaux: string | null; paiementId: string; payeLe: string; parTaux: PartDeTaux[]; ht: number; tva: number; ttc: number };
 
 /**
  * La pièce de chaque acompte qui a sa facture d'acompte, par son règlement :
@@ -531,7 +533,7 @@ export function moinsLesAcomptes(r: Pick<RangDuRegistre, "acomptes">, pieces: Re
   return `${numeros.length === 1 ? "Moins l'acompte" : "Moins les acomptes"} ${numeros.join(", ")}`;
 }
 
-/** Une rangée du registre, ou une facture d'acompte : celle-ci porte son devis. */
+/** Une rangée du registre, ou une facture d'acompte : celle-ci porte son devis (`null` sans devis, 0274). */
 export const estUneFactureDAcompte = (r: RangDuRegistre | FactureDAcompteDuDossier): r is FactureDAcompteDuDossier => "devis" in r;
 
 /** Une rangée du registre : une facture, ou un avoir qui la corrige (en négatif). */

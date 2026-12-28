@@ -4,6 +4,7 @@ import EnTeteEcran from "@/components/atlas/EnTeteEcran";
 import { colors, font } from "@/lib/design-tokens";
 import { enEuros } from "@/lib/euros";
 import { jourNumerique } from "@/lib/jour";
+import { objetDeLaFactureDAcompte } from "@/lib/facture-d-acompte";
 import { canalPourJoindre } from "@/lib/message-client";
 import { adresseDeLaVisionneuse } from "@/lib/visionneuse-pdf";
 import { getCurrentCtx } from "@/server/session-ctx";
@@ -50,7 +51,10 @@ export default async function PageFactureDAcompte({ params }: { params: Promise<
           {f.numero}
         </p>
         <p className="mt-2 text-center text-[15px] leading-[1.45]" style={{ color: colors.inkSoft }}>
-          {enEuros(f.totalTtc)}, devis <span className="whitespace-nowrap">{f.devis}</span>, le {jourNumerique(f.dateEmission)}
+          {/* Sans devis, les travaux (sa planche du 27 décembre 2026) : un nom
+              de chantier passe à la ligne, un numéro de devis ne se coupe pas. */}
+          {enEuros(f.totalTtc)}, <span className={f.devis !== null ? "whitespace-nowrap" : undefined}>{objetDeLaFactureDAcompte(f)}</span>, le{" "}
+          {jourNumerique(f.dateEmission)}
         </p>
         <div className="mt-4 flex justify-center">
           <VoirLAvoir
@@ -81,7 +85,7 @@ export default async function PageFactureDAcompte({ params }: { params: Promise<
             telephone={client?.telephone ?? ""}
             email={client?.email ?? ""}
             origine={origine}
-            factureDAcompte={{ devis: f.devis }}
+            factureDAcompte={{ devis: f.devis, travaux: f.travaux }}
           />
         </div>
       </div>

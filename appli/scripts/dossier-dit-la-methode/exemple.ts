@@ -30,6 +30,7 @@ const acompte: FactureDAcompteDuDossier = {
   creeeLe: new Date("2026-12-02T10:00:00Z"),
   client: "Mme Garnier",
   devis: "2026-000004",
+  travaux: null,
   paiementId: "p1",
   payeLe: "2026-12-02",
   parTaux: [{ taux: "20.00", ht: 42750, tva: 8550 }],

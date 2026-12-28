@@ -5,32 +5,43 @@
 // (CGI art. 289, I-1-c). Sa B du 22 décembre, sur la planche
 // `appli/soignee/facture-d-acompte.html` : « La faire » sous chaque acompte,
 // et elle part par « Envoyer à… », comme une facture.
+//
+// Son « La A » du 28 décembre 2026, sur `appli/soignee/facture-d-acompte-pour-tous.html` :
+// « Facture d'acompte » sur la facture en brouillon, pour TOUT client qui la
+// demande, devis parti ou non. La loi ne la veut que des professionnels :
+// c'est à eux seuls que « La faire » se propose d'office sous chaque acompte.
 
 import Decimal from "decimal.js";
 import { estUnClientPublic, estUneEntreprise, type CiviliteChoisie } from "./civilite";
-import type { PartFigee, TvaDeLAcompte } from "./exigibilite-tva";
+import type { PartFigee } from "./exigibilite-tva";
 import { LIBELLES_MOYEN, type MoyenDePaiement } from "./acomptes-facture";
 import { jourNumerique } from "./jour";
 import { tauxLisible } from "./reduction-devis";
 
 /**
  * La loi la veut pour un client qui n'est pas un particulier : une entreprise,
- * ou une personne publique (CGI art. 289, I-1-a : toute personne morale). Un
- * particulier n'en reçoit pas : la facture des travaux suffit.
+ * ou une personne publique (CGI art. 289, I-1-a : toute personne morale).
+ * C'est pour eux que « La faire » se propose d'office sous chaque acompte ; un
+ * particulier qui la demande l'a par « Facture d'acompte », sur la facture.
  */
 export function veutSaFactureDAcompte(client: { nom: string | null; civilite: CiviliteChoisie }): boolean {
   return estUneEntreprise(client.nom, client.civilite) || estUnClientPublic(client.nom, client.civilite);
 }
 
 /**
- * Pourquoi « La faire » ne fait rien, en mots, ou `null`.
+ * Pourquoi la facture d'acompte ne se fait pas, en mots, ou `null`.
  *
- * **La TVA figée de l'acompte est sa matière** (migration 0255) : sans devis
- * envoyé, aucun taux n'est connu, et rien ne se devine (`docs/AGENT.md` §3).
+ * **La TVA figée de l'acompte est sa matière** (migration 0255) : un acompte
+ * noté sans devis envoyé n'a figé aucun taux, et rien ne se devine
+ * (`docs/AGENT.md` §3). Pour lui, « Facture d'acompte » sur la facture lit
+ * les taux de ses lignes au moment où il est reçu.
+ *
+ * Un particulier n'est plus refusé (son « La A » du 28 décembre 2026) : la
+ * loi ne la lui doit pas, mais il peut la demander.
  */
 export function refusDeLaFactureDAcompte(a: {
-  client: { nom: string | null; civilite: CiviliteChoisie; adresse: string | null };
-  tva: TvaDeLAcompte | null;
+  client: { adresse: string | null };
+  tva: { parts: readonly PartFigee[] } | null;
   deja: string | null;
   /** Le numéro de la facture des travaux qui le reprend, quand elle est partie. */
   travauxPartis: string | null;
@@ -39,7 +50,6 @@ export function refusDeLaFactureDAcompte(a: {
   // La facture d'acompte précède la facture des travaux qui la déduit : faite
   // après, elle facturerait deux fois la même somme.
   if (a.travauxPartis) return `La facture des travaux n° ${a.travauxPartis} est partie : elle reprend déjà cet acompte.`;
-  if (!veutSaFactureDAcompte(a.client)) return "Un particulier n'en a pas besoin : la facture des travaux suffit.";
   if (!a.tva) return "Cet acompte n'a pas de devis envoyé : sa TVA n'est pas connue.";
   // L'adresse du client est une mention obligatoire (CGI ann. II, art. 242
   // nonies A, I-2°), comme sur la facture des travaux.
@@ -70,13 +80,31 @@ export function totauxDeLaFactureDAcompte(parts: readonly PartFigee[]): { ht: st
 }
 
 /**
- * Ses lignes : une par taux, chacune nommant le devis. Un seul taux, une seule
- * ligne (le papier de la planche) ; plusieurs, le taux dit laquelle est
- * laquelle, et le papier en tire sa TVA par taux.
+ * Ce que l'acompte paie : son devis, ou, sans devis, les travaux du chantier,
+ * son nom à l'émission (migration 0274). La base veut l'un des deux
+ * (`factures_d_acompte_devis_ou_travaux_ck`).
  */
-export function lignesDeLaFactureDAcompte(devis: string, parts: readonly PartFigee[]) {
+export type ObjetDeLAcompte = { devis: string | null; travaux: string | null };
+
+function travauxSansDevis(o: ObjetDeLAcompte): string {
+  if (o.travaux === null) throw new Error("Une facture d'acompte nomme son devis ou ses travaux (migration 0274).");
+  return o.travaux;
+}
+
+/** « devis 2026-000012 », ou le nom des travaux : la page, le dossier et l'Excel le disent ainsi. */
+export function objetDeLaFactureDAcompte(o: ObjetDeLAcompte): string {
+  return o.devis !== null ? `devis ${o.devis}` : travauxSansDevis(o);
+}
+
+/**
+ * Ses lignes : une par taux, chacune nommant le devis, ou les travaux sans
+ * devis. Un seul taux, une seule ligne (le papier de la planche) ; plusieurs,
+ * le taux dit laquelle est laquelle, et le papier en tire sa TVA par taux.
+ */
+export function lignesDeLaFactureDAcompte(objet: ObjetDeLAcompte, parts: readonly PartFigee[]) {
+  const nom = objet.devis !== null ? `Acompte sur le devis n° ${objet.devis}` : `Acompte sur les travaux : ${travauxSansDevis(objet)}`;
   return parts.map((p) => ({
-    libelle: parts.length > 1 ? `Acompte sur le devis n° ${devis}, TVA ${tauxLisible(p.taux)} %` : `Acompte sur le devis n° ${devis}`,
+    libelle: parts.length > 1 ? `${nom}, TVA ${tauxLisible(p.taux)} %` : nom,
     quantite: "1",
     prixUnitaire: p.ht,
     montant: p.ht,
@@ -92,7 +120,8 @@ export function noteDeLaFactureDAcompte(a: { moyen: MoyenDePaiement | null; date
 
 /**
  * Faite, la facture d'acompte tient son acompte : le retirer ou changer son
- * montant, son jour ou son moyen la ferait mentir. Seul son nom reste à lui.
+ * montant, son jour ou son moyen la ferait mentir. Son nom et le numéro de son
+ * chèque restent à lui : le papier ne les imprime pas (`noteDeLaFactureDAcompte`).
  * La base le tient aussi (la clé de `factures_d_acompte` n'a pas de cascade) ;
  * ce refus le dit avant, en mots.
  */
@@ -103,14 +132,19 @@ export function refusDeToucherUnAcompteFacture(factureDAcompte: string | null): 
 /**
  * Le règlement se tient : figé par l'émission de sa facture, ou facturé par sa
  * facture d'acompte. Il ne change plus ni de jour, ni de moyen, ni de montant,
- * et ne se retire pas ; son nom seul se change encore. L'écran de la facture
- * l'éteint par elle, le serveur refuse par `refusDeToucherUnAcompteFacture`.
+ * et ne se retire pas ; son nom se change encore, et, facturé seulement, le
+ * numéro de son chèque. L'écran de la facture l'éteint par elle, le serveur
+ * refuse par `refusDeToucherUnAcompteFacture`.
  */
 export function reglementTenu(g: { factureDAcompte: string | null }, fige: boolean): boolean {
   return fige || g.factureDAcompte !== null;
 }
 
-/** La correction ne change que le nom du règlement (migration 0098), seul geste permis sur un acompte facturé. */
-export function seulSonNomChange(correction: Partial<Record<"date" | "montant" | "moyen" | "numero" | "libelle", unknown>>): boolean {
-  return Object.entries(correction).every(([cle, valeur]) => cle === "libelle" || valeur === undefined);
+/**
+ * La correction ne touche rien de ce que sa facture d'acompte imprime : le nom
+ * du règlement (migration 0098) ou le numéro du chèque, qu'il tape souvent
+ * après coup. Ce sont les seuls gestes permis sur un acompte facturé.
+ */
+export function rienDeSaPieceNeChange(correction: Partial<Record<"date" | "montant" | "moyen" | "numero" | "libelle", unknown>>): boolean {
+  return Object.entries(correction).every(([cle, valeur]) => cle === "libelle" || cle === "numero" || valeur === undefined);
 }
