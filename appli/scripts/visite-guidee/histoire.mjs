@@ -198,16 +198,18 @@ async function figer(nom, { attendre, p = page } = {}) {
   if (nom === jusqua) throw new Fin();
 }
 const aller = async (url, p = page) => { await p.goto(new URL(url, BASE).toString()); await p.waitForLoadState("networkidle"); };
+const toucher = async (sel, p = page) => { await p.locator(sel).first().click(); await p.waitForLoadState("networkidle"); await p.waitForTimeout(500); };
 /**
- * Un lien touché change de page sans recharger : le réseau est calme avant que la
- * page neuve soit là, et l'on figeait encore l'ancienne (le planning figé sur
- * l'accueil). On attend son adresse.
+ * Un lien qui change de page : le réseau est calme avant que la page neuve soit là,
+ * et l'on figeait encore l'ancienne (le planning figé sur l'accueil). On attend son
+ * adresse. Pas `toucher` : « Nouveau chantier », un lien lui aussi, ouvre sa fiche
+ * sur l'accueil sans changer d'adresse.
  */
-const toucher = async (sel, p = page) => {
+const suivre = async (sel, p = page) => {
   const cible = p.locator(sel).first();
-  const vers = await cible.evaluate((e) => (e.tagName === "A" ? e.getAttribute("href") : null));
+  const vers = new URL(await cible.getAttribute("href"), BASE).pathname;
   await cible.click();
-  if (vers?.startsWith("/")) await p.waitForURL((u) => u.pathname === vers.split("?")[0], { timeout: 30000 });
+  await p.waitForURL((u) => u.pathname === vers, { timeout: 30000 });
   await p.waitForLoadState("networkidle");
   await p.waitForTimeout(500);
 };
@@ -360,7 +362,7 @@ async function histoire() {
   await page.waitForFunction(() => /Sources/.test(document.body.innerText), null, { timeout: 120000 });
   await figer("01d-assistant-reponse");
   await aller("/");
-  await toucher('a[href="/clients"]');
+  await suivre('a[href="/clients"]');
   await figer("02-clients");
   await toucher('a:has-text("Costa"), button:has-text("Costa")');
   await figer("02b-client-devis");
@@ -455,7 +457,7 @@ async function histoire() {
   // Chez lui : prévenu, puis le planning du 25, son équipe, sa fiche.
   await aller("/");
   await figer("19b-accueil-accepte");
-  await toucher('nav a[href="/planning"]');
+  await suivre('nav a[href="/planning"]');
   await figer("20-planning");
   // Les gestes et les cadrages des scripts d'origine (`claude/focused-gates-9m90x9`,
   // `s6.mjs`) : la visite pointe ces endroits-là de l'écran.
@@ -518,14 +520,14 @@ async function histoire() {
   // ── Le jeudi 26 novembre : le chantier est passé, sa facture part ──
   await vivreLe("2026-11-26T08:30:00+01:00");
   await aller("/");
-  await toucher('nav a[href="/termines"]');
+  await suivre('nav a[href="/termines"]');
   await figer("25-termines");
-  await toucher('[data-atlas="onglet-retours"]');
+  await suivre('[data-atlas="onglet-retours"]');
   await figer("25b-retours");
   await toucher('[data-atlas="carte-de-retour"]');
   await figer("25c-retour");
   await aller("/termines");
-  await toucher('[data-atlas="ligne-terminee"]:has-text("Lef")');
+  await suivre('[data-atlas="ligne-terminee"]:has-text("Lef")');
   const facture = `/chantiers/${lefevre}/facture`;
   if (new URL(page.url()).pathname !== facture) throw new Error(`Le chantier de Terminés ouvre ${page.url()}, pas sa facture.`);
   await toucher('button:has-text("Créer la facture")');
@@ -539,9 +541,11 @@ async function histoire() {
   // Acquittée : son moyen se touche, il ne se suppose pas (sa réponse du 20 décembre 2026).
   await essayer(facture, { ouvre: '[data-atlas="facture-acquittee"]', feuille: "27-facture-acquittee-moyen", applique: '[data-atlas="tuile-moyen"]:has-text("Chèque")', pose: "27-facture-acquittee", attendre: '[data-atlas="facture-acquittee"][aria-checked="true"]', remplir: () => page.locator('[data-atlas="reglements-recus"]').scrollIntoViewIfNeeded(), retirer: '[data-atlas="facture-acquittee"][aria-checked="true"]', lire: leTexte });
   await aller(facture);
-  await toucher('[data-atlas="ajouter-travaux-supplementaires"]');
+  // Un bouton qui pousse son adresse : rien d'autre ne dit que la page neuve est là.
   const modifier = `${facture}/travaux-supplementaires`;
-  if (new URL(page.url()).pathname !== modifier) throw new Error(`« Modifier la facture » ouvre ${page.url()}.`);
+  await toucher('[data-atlas="ajouter-travaux-supplementaires"]');
+  await page.waitForURL((u) => u.pathname === modifier, { timeout: 30000 });
+  await page.waitForLoadState("networkidle");
   await figer("27-travaux-en-plus");
   // Chaque champ s'écrit au serveur : la page rouverte montre ce qui est gardé.
   const enregistrer = async (geste) => { await Promise.all([page.waitForResponse((r) => r.request().method() === "POST"), geste()]); await aller(modifier); };
@@ -597,9 +601,9 @@ async function histoire() {
   await figer("32-accueil-virement", { attendre: '[data-atlas="carte-virement"]' });
   await toucher('[data-atlas="carte-virement"] button:has-text("Oui")');
   await figer("33-accueil-virement-oui");
-  await toucher('nav a[href="/termines"]');
+  await suivre('nav a[href="/termines"]');
   await figer("33b-termines");
-  await toucher('[data-atlas="carte-tva"]');
+  await suivre('[data-atlas="carte-tva"]');
   await figer("34-tva");
   const unAchat = async ({ ou, date, nature, total }) => {
     await page.getByPlaceholder("Station, magasin…").fill(ou);
@@ -626,10 +630,10 @@ async function histoire() {
   await toucher('[data-atlas="ajouter-aux-achats"]');
   await page.evaluate(() => window.scrollTo(0, 0));
   await figer("38-tva-ticket-ajoute");
-  await toucher('[data-atlas="montant-collectee-ouvrir"]');
+  await suivre('[data-atlas="montant-collectee-ouvrir"]');
   await figer("39-tva-collectee");
   await aller("/termines/tva");
-  await toucher('[data-atlas="montant-deductible-ouvrir"]');
+  await suivre('[data-atlas="montant-deductible-ouvrir"]');
   await figer("40-tva-deductible");
   await aller("/reglages/banque");
   await figer("45-ma-banque");
@@ -648,7 +652,7 @@ async function histoire() {
   await toucher('[data-atlas="choix-motif"]');
   await aller("/termines/comptable");
   await figer("43-comptable-justifie");
-  await toucher('[data-atlas="periode"]');
+  await suivre('[data-atlas="periode"]');
   await figer("44-releve-du-mois");
   await aller("/termines/comptable");
   await toucher('[data-atlas="arreter-mon-dossier"]');
@@ -665,9 +669,9 @@ async function histoire() {
   donnees("vehicules");
   sql("UPDATE liaisons_bancaires SET lu_le = now()");
   await aller("/");
-  await toucher('nav a[href="/reglages"]');
+  await suivre('nav a[href="/reglages"]');
   await figer("50-reglages");
-  await toucher('[data-atlas="porte-idee"]');
+  await suivre('[data-atlas="porte-idee"]');
   await figer("r-idee");
   await toucher('button:has-text("J\'écris")');
   await page.locator("textarea").first().fill("Pouvoir envoyer le devis par WhatsApp.");
