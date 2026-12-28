@@ -59,7 +59,9 @@
 <main>
 <h1 id="la-facture-ouverte-avant-le-dernier-jour--la-planche-de-la-2-28-décembre-2026">La facture ouverte avant le dernier jour : la planche de la 2 (28 décembre 2026)</h1>
 <h2 id="la-demande">La demande</h2>
-<p>Ma question, à la fin du lot de la facture d'acompte pour tous (<code>docs/lot-facture-d-acompte-pour-tous.md</code>, « Ce qui reste ouvert ») : un chantier de quatre jours, au jour 1, tu ouvres sa facture pour sa facture d'acompte ; la naissance de la facture déclare le chantier terminé. 1. « La faire » sous chaque acompte noté ; 2. ouvrir la facture avant le dernier jour ne termine plus le chantier ; 3. laisser ainsi. Ta réponse :</p>
+<p>Ma question, à la fin du lot de la facture d'acompte pour tous (son document de retour est sur la branche <code>claude/festive-fermi-ihaz9x</code>), mot pour mot :</p>
+<blockquote>Un chantier de 4 jours avec devis, au jour 1 : pour la facture d'acompte, tu ouvres sa facture. Or ouvrir la facture déclare le chantier terminé (ta règle du 3 octobre). Il passe dans Terminés et ses 4 jours quittent le planning (vérifié dans le code, pas encore à l'écran). 1. « La faire » sous chaque acompte noté, particuliers compris : tu la fais    depuis le planning, le chantier reste en place. 2. Ouvrir la facture avant le dernier jour ne termine plus le chantier :    c'est l'envoi de la facture ou « Fin de chantier » qui le termine. 3. On laisse comme ça.</blockquote>
+<p>Ta réponse :</p>
 <blockquote>Fait une planche pour le 2 mais je pense que c la bonne idée</blockquote>
 <h2 id="ce-qui-est-livré">Ce qui est livré</h2>
 <p>Rien dans <code>src/</code>.</p>
@@ -86,7 +88,7 @@
 <td>Ensuite</td>
 <td>Aujourd'hui</td>
 <td>le planning du 28 au 31 vide ; Terminés : « Terrasse Garnier, 3 000,00 € prévus, À facturer »</td>
-<td>la facture née pose <code>termine_at</code> (<code>poserLaFactureBrouillon</code>, <code>src/server/repositories/factures.ts:806</code>) ; un chantier fini daté d'aujourd'hui ou après quitte le calendrier (<code>estAuCalendrier</code>, <code>src/lib/onglet-chantier.ts:213</code>)</td>
+<td>la facture née pose <code>termine_at</code> (<code>poserLaFactureBrouillon</code>, <code>src/server/repositories/factures.ts:806</code> sur la branche) ; un chantier fini dont le premier jour est aujourd'hui ou après quitte le calendrier (<code>estAuCalendrier</code>, <code>src/lib/onglet-chantier.ts:219</code>) ; dès le lendemain, son premier jour passé, le calendrier le repeint (<code>:220</code>, la mémoire des chantiers commencés ; <code>planifies</code>, <code>src/app/planning/PlanningClient.tsx:436</code>) : lu dans le code, pas vu à l'écran, l'heure du serveur ne se règle pas</td>
 </tr>
 <tr>
 <td></td>
@@ -105,14 +107,18 @@
 <h2 id="ce-que-la-planche-a-trouvé">Ce que la planche a trouvé</h2>
 <ul>
 <li><strong>La date des travaux.</strong> Sa facture ouverte lundi porte « Travaux réalisés le lundi 28 décembre » (<code>dateDesTravauxProposee</code>, <code>src/lib/creneaux-chantier.ts</code> sur la branche du lot : un chantier posé plus tard qu'aujourd'hui y est lu comme « fini en avance », et prend le jour de la facture). Avec la 2, ouvrir la facture ne veut plus dire « fini » : elle propose le dernier jour posé, jeudi 31. Envoyée avant (fini plus tôt), une date encore à venir prendrait le jour de l'envoi : une facture partie ne dit pas des travaux réalisés demain.</li>
-<li><strong>« Fin de chantier » n'est pas un bouton.</strong> Ma question disait « l'envoi de la facture ou « Fin de chantier » le termine » : dans l'appli, terminer un chantier, c'est créer sa facture (« Créer la facture », <code>FactureClient.tsx:686</code>). Avec la 2, le chantier se termine par son dernier jour passé, ou par l'envoi de sa facture. <code>TODO.md</code> est corrigé.</li>
+<li><strong>« Fin de chantier », précisé.</strong> Ma question disait « l'envoi de la facture ou « Fin de chantier » le termine ». Dans l'appli, le geste qui déclare un chantier fini, c'est « Le chantier est réalisé ? » puis « Créer la facture », sur la page de sa facture (<code>FactureClient.tsx:673</code> et <code>:686</code>) ; le planning ne l'offre qu'une fois le chantier passé (<code>portesDuPlanning</code>, <code>src/lib/portes-du-planning.ts:80</code>). Avant son dernier jour, le seul chemin vers sa facture est « Créer une facture » par son nom, qui ne pose pas la question. Avec la 2, un chantier fini plus tôt se termine donc par l'envoi de sa facture ; sinon par son dernier jour passé. La planche le dit (étape « Vendredi »), <code>TODO.md</code> aussi.</li>
+<li><strong>Ce que la règle d'aujourd'hui fait au planning, précisé par la revue.</strong> Ouvrir la facture au jour 1 retire ses quatre jours du planning ce jour-là seulement : dès mardi, le calendrier les repeint. Ce qui dure, c'est Terminés (« À facturer » dès lundi) et la date des travaux. La planche et l'index le disent ainsi.</li>
+<li><strong>Le rappel « chantier fini, pas facturé », trouvé par la revue.</strong> Il compte depuis <code>termine_at</code> (<code>src/server/repositories/rappels.ts:203</code>, trois jours par défaut). Aujourd'hui, une facture ouverte lundi le fait sonner jeudi, chantier en cours. Avec la 2, <code>termine_at</code> n'est plus écrit à la naissance, et personne d'autre ne l'écrit (<code>factures.ts:806</code>, son seul écrivain) : une facture ouverte tôt puis oubliée ne serait jamais rappelée. Le lot de code le fait compter depuis le dernier jour d'un chantier dont la facture attend, comme les autres lecteurs de <code>termine_at</code> (le statut « terminé », la fiche du client) ; noté dans <code>TODO.md</code>.</li>
 </ul>
 <h2 id="fait-autrement-ou-écarté">Fait autrement, ou écarté</h2>
 <ul>
 <li><strong>Une porte « La facture » sur la feuille du chantier au planning</strong> : écartée. Pendant les jours 2 à 4, ton chemin vers la facture reste celui que tu as demandé le 27 : « Créer une facture », son nom, et tu retombes dessus (codé dans le lot). Elle ajouterait une ligne à un écran que tu as déclaré fini (<em>« garde le planning tel quel, il est fini »</em>, <code>PortesDuChantier.tsx</code>).</li>
-<li><strong>Le vendredi figé un vendredi</strong> : impossible ici, l'heure du serveur ne se règle pas ; l'écran de lundi le remplace, dit dans la planche.</li>
+<li><strong>Le vendredi figé un vendredi</strong> : impossible ici, l'heure du serveur ne se règle pas ; l'écran de lundi le remplace, dit dans ce document.</li>
+<li><strong>Le défilement de chaque état</strong> : il vivait dans un script recopié dans le composeur de la planche du 27, avec un <code>setTimeout</code> d'attente ; il passe dans le moteur commun (<code>scripts/planche-figee/composer.mjs</code>, <code>montrer</code>), et les deux copies partent.</li>
 </ul>
 <h2 id="les-inventaires">Les inventaires</h2>
+<p>Chaque commande rejouée dans le dossier du lot (parti de <code>origin/main</code>), sauf celles marquées « branche », jouées dans le dossier de la branche du lot de la facture d'acompte (<code>git -C &lt;dossier de la branche&gt;</code>).</p>
 <div class="tablewrap"><table><thead><tr>
 <th>Liste</th>
 <th>Commande</th>
@@ -121,7 +127,7 @@
 <tr>
 <td>fichiers du lot</td>
 <td><code>git diff --name-only origin/main...HEAD</code></td>
-<td>8 : la planche, ses trois scripts (<code>figer.mts</code>, <code>composer.mjs</code>, <code>gestes.txt</code>), <code>appli/essais.html</code>, <code>TODO.md</code>, <code>CHANGELOG.md</code>, ce document et sa page (9 avec la page)</td>
+<td>11 : la planche, ses trois scripts, <code>appli/essais.html</code>, <code>TODO.md</code>, <code>CHANGELOG.md</code>, ce document et sa page, le moteur commun des planches (<code>scripts/planche-figee/composer.mjs</code>) et le composeur de la planche du 27</td>
 </tr>
 <tr>
 <td>états de la planche</td>
@@ -135,28 +141,38 @@
 </tr>
 <tr>
 <td>boutons grisés dans la planche</td>
-<td><code>node -e 'const h=require("fs").readFileSync("appli/soignee/facture-avant-le-dernier-jour.html","utf8");console.log((h.match(/&lt;button(?:\s[^&gt;]*)?\s(?:disabled(?:=""|\s|&gt;)|aria-disabled="true")/g)||[]).length)'</code></td>
-<td>0</td>
+<td><code>grep -oE '&lt;button[^&gt;]* disabled=""[^&gt;]*&gt;' appli/soignee/facture-avant-le-dernier-jour.html</code>, lignes comptées ; <code>grep -c 'aria-disabled="true"' appli/soignee/facture-avant-le-dernier-jour.html</code> : 0</td>
+<td>2 : « Mois suivant » de Terminés, dans deux états ; grisé dans l'appli aussi, décembre étant le mois en cours</td>
 </tr>
 <tr>
-<td>ce que le lot de code touchera : qui fait naître une facture</td>
-<td><code>git grep -n "poserLaFactureBrouillon(" -- src | grep -v "async function"</code> (branche du lot)</td>
+<td>ce que le lot de code touchera : qui fait naître une facture (branche)</td>
+<td><code>git grep -n "poserLaFactureBrouillon(" -- src | grep -v "async function"</code></td>
 <td>3 : <code>terminerChantier</code> (<code>factures.ts:572</code>), <code>poserLaFactureDuPassage</code> (<code>:613</code>), <code>creerFactureSansDevis</code> (<code>:940</code>)</td>
 </tr>
 <tr>
-<td>ce que le lot de code touchera : où la naissance termine le chantier</td>
+<td>ce que le lot de code touchera : qui écrit la fin du chantier (branche)</td>
 <td><code>git grep -n "termineAt: sql" -- src</code></td>
 <td>1 : <code>src/server/repositories/factures.ts:806</code></td>
 </tr>
 <tr>
-<td>ce que le lot de code touchera : la date proposée et son envoi</td>
+<td>ce que le lot de code touchera : qui lit la fin du chantier (branche)</td>
+<td><code>git grep -ln "termineAt\b" -- src</code></td>
+<td>9 fichiers, dont le rappel (<code>rappels.ts</code>), le statut (<code>chantier-etat.ts</code>), la fiche du client (<code>fiche-client.ts</code>), la fiche de chantier en PDF (<code>fiche-chantier-pdf.ts</code>), le rangement (<code>onglet-chantier.ts</code>)</td>
+</tr>
+<tr>
+<td>ce que le lot de code touchera : la date proposée et l'envoi (branche)</td>
 <td><code>git grep -n "dateDesTravauxProposee(" -- src</code> ; <code>git grep -n "export async function emettreFacture" -- src</code></td>
-<td>2 : <code>factures.ts:750</code> ; <code>emettreFacture</code>, <code>factures.ts:2633</code> (branche du lot)</td>
+<td>2 + 2 : sa définition (<code>creneaux-chantier.ts:463</code>) et son appel (<code>factures.ts:750</code>) ; <code>emettreFacture</code> (<code>factures.ts:2633</code>) et son action (<code>actions.ts:123</code>)</td>
 </tr>
 <tr>
 <td>le moteur commun des planches touché</td>
 <td><code>git diff --name-only origin/main...HEAD | grep -c planche-figee</code></td>
-<td>0</td>
+<td>1 : <code>scripts/planche-figee/composer.mjs</code></td>
+</tr>
+<tr>
+<td>les planches composées sur ce moteur</td>
+<td><code>git grep -ln "planche-figee/composer.mjs" -- appli/scripts | wc -l</code></td>
+<td>83, dont 2 posent la marque de défilement (<code>git grep -ln "dataset.defiler" -- appli/scripts</code>) : celle-ci et celle du 27 ; les 81 autres ne la portent pas, leur défilement ne change pas</td>
 </tr>
 </tbody></table></div>
 <h2 id="ce-que-chaque-modification-peut-casser-ailleurs">Ce que chaque modification peut casser ailleurs</h2>
@@ -169,30 +185,92 @@
 <tr>
 <td>la planche neuve et ses scripts</td>
 <td><code>ls appli/scripts/facture-avant-le-dernier-jour/</code> : ses trois fichiers seulement</td>
-<td><code>grep -n "facture-avant-le-dernier-jour" appli/essais.html</code> : 1 lien</td>
+<td><code>grep -c "facture-avant-le-dernier-jour" appli/essais.html</code> : 1 lien</td>
 <td><code>xargs -d '\n' -a appli/scripts/facture-avant-le-dernier-jour/gestes.txt node scripts/planche-figee/parcourir.mjs …</code> : 33 gestes sur l'état attendu, 0 muet, 0 erreur</td>
 </tr>
 <tr>
-<td><code>figer.mts</code>, sous <code>**/*.mts</code> de <code>tsconfig.json</code> : il n'importe que ce que <code>main</code> porte (aucune fonction du lot de la facture d'acompte : ses gestes passent par l'écran)</td>
-<td><code>grep -n "from \"../../../src" appli/scripts/facture-avant-le-dernier-jour/figer.mts</code> : 8 modules, tous sur <code>main</code></td>
-<td><code>npx tsc --noEmit</code></td>
-<td><code>npx tsc --noEmit</code> dans le dossier du lot, parti de <code>origin/main</code></td>
+<td><code>figer.mts</code>, compilé (<code>**/*.mts</code> de <code>tsconfig.json</code>) : il n'importe que ce que <code>main</code> porte ; les gestes de ta A passent par l'écran, et son usage dit que le serveur sert la branche du lot</td>
+<td><code>grep -c 'from "../../../src' appli/scripts/facture-avant-le-dernier-jour/figer.mts</code> : 9 modules, tous sur <code>main</code> ; <code>git grep -l faire-une-facture-d-acompte -- src</code> : 0 sur <code>main</code>, d'où l'usage</td>
+<td><code>npm run niveau</code> : niveau 2</td>
+<td><code>npm run verifier:avant-fusion</code> dans le dossier du lot (Types compris) : RESULTAT_FUSION</td>
+</tr>
+<tr>
+<td>le défilement passé au moteur commun (<code>montrer</code>)</td>
+<td><code>git grep -ln "dataset.defiler" -- appli/scripts</code> : 2, les deux copies retirées</td>
+<td><code>git grep -ln "planche-figee/composer.mjs" -- appli/scripts | wc -l</code> : 83 planches</td>
+<td><code>npx tsx scripts/test-planche-figee-barre.ts</code> : vert ; le parcours de cette planche (33 gestes) ; la planche du 27 n'est pas recomposée, sa page publiée garde son propre script</td>
 </tr>
 <tr>
 <td>la ligne de la planche du 27 dans <code>appli/essais.html</code> : « Votre A est codée, pas encore livrée »</td>
-<td><code>grep -n "Rien n’est codé" appli/essais.html | grep -c acompte</code> : 0 après</td>
-<td>la page d'index</td>
+<td><code>grep -c "Votre A est codée, pas encore livrée" appli/essais.html</code> : 1</td>
+<td><code>grep -c 'soignee/facture-d-acompte-pour-tous.html' appli/essais.html</code> : 1, la page d'index</td>
 <td>pas vérifié à l'écran ; texte seul</td>
 </tr>
 <tr>
-<td><code>TODO.md</code>, la section de la facture d'acompte</td>
-<td><code>grep -n "Fin de chantier" TODO.md</code> : la phrase fausse retirée</td>
-<td><code>npx tsx scripts/test-todo-sans-titre-menteur.ts</code></td>
-<td><code>npx tsx scripts/test-todo-sans-titre-menteur.ts</code></td>
+<td><code>TODO.md</code>, la section de la facture d'acompte, sans renvoi vers un fichier de la branche</td>
+<td><code>grep -n "Fin de chantier" TODO.md</code> dans la section : 0</td>
+<td><code>node scripts/verifier-memoire.mjs</code> ; <code>npx tsx scripts/test-todo-sans-titre-menteur.ts</code></td>
+<td><code>node scripts/verifier-memoire.mjs</code> : « Mémoire du dépôt cohérente » ; <code>npx tsx scripts/test-todo-sans-titre-menteur.ts</code> : vert</td>
 </tr>
 </tbody></table></div>
 <h2 id="la-revue-indépendante">La revue indépendante</h2>
-<p>RESULTAT_REVUE</p>
+<p>Le skill <code>revue-des-oublis</code>, une fois, sur le diff du lot (un commit, 9 fichiers à ce moment).</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Ce qu'elle a cherché</th>
+<th>Ce qu'elle a trouvé</th>
+<th>Ce que la session en a fait, et ce qu'elle a lu pour le dire</th>
+</tr></thead><tbody>
+<tr>
+<td>le calendrier, <code>sed -n 213,221p src/lib/onglet-chantier.ts</code> (branche)</td>
+<td>1. « il quitte le planning dès lundi » est plus fort que le code : dès mardi, le calendrier repeint un chantier commencé</td>
+<td><strong>corrigé</strong> : la planche (« Ensuite », Aujourd'hui), l'index et le journal disent « ce lundi », et « dès mardi, le planning les repeint » ; lu à <code>src/lib/onglet-chantier.ts:219-220</code> et <code>PlanningClient.tsx:436</code></td>
+</tr>
+<tr>
+<td><code>git grep -n "terminerChantierAction(|terminerChantier(" -- src</code> (branche)</td>
+<td>2. la règle de la 2 toucherait aussi « Créer la facture » après « Le chantier est réalisé ? » ; ma question parlait de « Fin de chantier »</td>
+<td><strong>précisé</strong> : ce geste ne s'offre qu'une fois le chantier passé (<code>portesDuPlanning</code>, <code>src/lib/portes-du-planning.ts:80</code>), où la règle le laisse terminer ; avant, le seul chemin est « Créer une facture » par son nom, et l'envoi termine un chantier fini plus tôt ; « Ce que la planche a trouvé » le dit</td>
+</tr>
+<tr>
+<td><code>git grep -n "termineAt|termine_at" -- src</code> (branche)</td>
+<td>3. le rappel « chantier fini, pas facturé », le statut et la fiche du client lisent <code>termine_at</code> : avec la 2, une facture ouverte tôt puis oubliée ne serait plus rappelée</td>
+<td><strong>retenu pour le lot de code</strong> : <code>TODO.md</code> et ce document le portent ; la liste des lecteurs : <code>git grep -ln "termineAt\b" -- src</code>, 9 fichiers</td>
+</tr>
+<tr>
+<td><code>grep -o 'date-travaux-facture[^&gt;]*'</code> dans la planche</td>
+<td>4. la case de la date restait au 28 sous l'étiquette « jeudi 31 »</td>
+<td><strong>corrigé</strong> : la retouche pose aussi la valeur de la case (<code>composer.mjs</code>, « La case de la date ») ; recompté : 2 cases au 31, dans les deux états de la 2</td>
+</tr>
+<tr>
+<td><code>node scripts/verifier-memoire.mjs</code></td>
+<td>5. <code>TODO.md</code> renvoyait sur <code>main</code> vers des fichiers de la branche ; rouge</td>
+<td><strong>corrigé</strong> : la section de <code>main</code> nomme la branche sans chemin ; <code>node scripts/verifier-memoire.mjs</code> : « Mémoire du dépôt cohérente »</td>
+</tr>
+<tr>
+<td>la commande des boutons grisés, sans <code>|</code> échappé : <code>grep -oE '&lt;button[^&gt;]* disabled=""[^&gt;]*&gt;' appli/soignee/facture-avant-le-dernier-jour.html</code></td>
+<td>6. 2 boutons grisés, pas 0</td>
+<td><strong>corrigé</strong> : la même commande rejouée rend 2, « Mois suivant » (<code>data-atlas="mois-suivant"</code>), grisé dans l'appli aussi, décembre étant le mois en cours ; l'inventaire porte cette commande, sans barre verticale</td>
+</tr>
+<tr>
+<td>chaque commande des inventaires, rejouée : <code>git diff --name-only origin/main...HEAD</code>, <code>grep -c 'from "../../../src' appli/scripts/facture-avant-le-dernier-jour/figer.mts</code>, <code>git grep -n "dateDesTravauxProposee(" -- src</code></td>
+<td>7. plusieurs nombres faux (fichiers, imports, lignes de la branche citées sans le dire)</td>
+<td><strong>corrigé</strong> : chaque commande rejouée après les corrections, ses sorties recopiées (<code>git diff --name-only origin/main...HEAD</code> : 11 fichiers ; les imports : 9 modules ; <code>creneaux-chantier.ts:463</code> et <code>factures.ts:750</code>), et « (branche) » sur chaque ligne jouée dans le dossier de la branche</td>
+</tr>
+<tr>
+<td><code>git grep -l faire-une-facture-d-acompte -- src</code></td>
+<td>8. refigé depuis <code>main</code>, le script s'arrête : l'usage ne disait pas qu'il faut la branche</td>
+<td><strong>corrigé</strong> : l'usage le dit (<code>figer.mts</code>, en tête)</td>
+</tr>
+<tr>
+<td><code>git grep -n "data-defiler|const DEFILER" -- appli/scripts scripts</code></td>
+<td>9. le script de défilement recopié d'une planche à l'autre, avec un <code>setTimeout</code></td>
+<td><strong>corrigé à la racine</strong> : <code>montrer</code>, dans <code>scripts/planche-figee/composer.mjs</code>, défile vers la marque ; les deux copies retirées ; <code>npx tsx scripts/test-planche-figee-barre.ts</code> vert</td>
+</tr>
+<tr>
+<td>ce qu'elle n'a pas pu vérifier</td>
+<td>le mardi à l'écran ; la fusion de <code>TODO.md</code> et <code>CHANGELOG.md</code> avec la branche ; <code>verifier:avant-fusion</code> ; le parcours et la réponse 200</td>
+<td><strong>joué ou dit</strong> : le mardi reste lu dans le code, pas vu (dit dans le tableau de la planche) ; la fusion se fait sur la branche juste après la poussée, ses conflits résolus là ; <code>verifier:avant-fusion</code> : RESULTAT_FUSION ; le parcours : 33 gestes ; l'adresse : 200 une fois publiée</td>
+</tr>
+</tbody></table></div>
 <h2 id="ce-qui-reste-ouvert-et-qui-le-tranche">Ce qui reste ouvert, et qui le tranche</h2>
 <div class="tablewrap"><table><thead><tr>
 <th>Point</th>
@@ -213,7 +291,7 @@
 </tbody></table></div>
 <h2 id="la-mesure">La mesure</h2>
 <ul>
-<li>trouvé par la revue : RESULTAT_MESURE</li>
+<li>trouvé par la revue : 9</li>
 <li>trouvé par le patron après livraison : 0</li>
 </ul>
 </main>

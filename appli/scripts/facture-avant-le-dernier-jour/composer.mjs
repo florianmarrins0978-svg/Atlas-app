@@ -8,10 +8,12 @@
 //   1. lundi, jour 1 d'un chantier de quatre jours ;
 //   2. son geste, tel qu'il est codé : « Créer une facture », son nom, sa
 //      facture, « Facture d'acompte », 700, Virement ;
-//   3. en revenant : aujourd'hui, le chantier quitte le planning et attend dans
-//      Terminés ; la 2, il reste au planning jusqu'à son dernier jour, et sa
-//      facture propose ce dernier jour comme date des travaux (la seule
-//      retouche, sur le texte de la vraie page) ;
+//   3. en revenant : aujourd'hui, le chantier attend dans Terminés et ses jours
+//      quittent le planning ce jour-là (dès le lendemain, le calendrier les
+//      repeint : `estAuCalendrier` garde la mémoire d'un chantier commencé) ;
+//      la 2, il reste au planning jusqu'à son dernier jour, et sa facture
+//      propose ce dernier jour comme date des travaux (la seule retouche, sur
+//      l'étiquette et la case de la vraie page) ;
 //   4. le lendemain de son dernier jour, avec la 2 : Terminés, à facturer.
 // Usage :
 //   node appli/scripts/facture-avant-le-dernier-jour/composer.mjs <figé (figer.mts)> <sortie.html>
@@ -65,7 +67,7 @@ const SUJETS = [
       {
         va: "auj",
         mot: "Aujourd’hui",
-        dit: "Sa facture ouverte a terminé le chantier : ses quatre jours quittent le planning dès ce matin, il attend dans Terminés.",
+        dit: "Sa facture ouverte a terminé le chantier : il attend dans Terminés, à facturer, et ses quatre jours quittent le planning ce lundi. Dès mardi, le planning les repeint.",
         sous: ["auj-termines", "auj-facture"],
       },
       {
@@ -112,27 +114,14 @@ const etats = [
   { nom: "apres-facture", etape: "apres", corps: lire("facture-faite") },
 ];
 
-// Le script commun remonte en haut à chaque état ; celui-ci descend ensuite
-// jusqu'à ce que l'état montre de neuf (`data-defiler`).
-const DEFILER = `
-(() => {
-  new MutationObserver(() => {
-    const vu = document.querySelector("[data-planche]:not([hidden])");
-    const cible = vu && vu.querySelector("[data-defiler]");
-    if (cible) setTimeout(() => cible.scrollIntoView({ block: "center" }), 60);
-  }).observe(document.body, { attributes: true, subtree: true, attributeFilter: ["hidden"] });
-})();
-`;
-
 await composer({
   sortie: SORTIE,
-  scriptEnPlus: DEFILER,
   css: readFileSync(`${S}/css.txt`, "utf8"),
   titre: "La facture ouverte avant le dernier jour",
   surtitre: "La 2",
   sujets: SUJETS,
   etats,
-  donnees: { premier, dernier },
+  donnees: { premier, dernier, dernierIso: donnees.jours[3] },
   retouches: (etat, d) => {
     const un = (racine, sel) => {
       const e = racine.querySelector(sel);
@@ -223,6 +212,8 @@ await composer({
       for (const l of lignes)
         for (const n of l.childNodes)
           if (n.nodeType === 3) n.textContent = n.textContent.replace(`Travaux réalisés le ${d.premier}`, `Travaux réalisés le ${d.dernier}`);
+      // La case de la date, sous l'étiquette, s'ouvre sur le même jour.
+      un(etat(nom), 'input[data-atlas="date-travaux-facture"]').setAttribute("value", d.dernierIso);
     }
   },
 });
