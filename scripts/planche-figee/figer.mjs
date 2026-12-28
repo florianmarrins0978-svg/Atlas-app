@@ -14,13 +14,17 @@ import { cheminDuNavigateur } from "../_navigateur.mjs";
 const exiger = createRequire(import.meta.url);
 export const { chromium } = exiger("playwright");
 /** `args` : les options de Chromium d'une planche qui en a besoin (une caméra simulée). */
-export const lancer = (args = []) => chromium.launch({ executablePath: cheminDuNavigateur(), args });
+export const lancer = (args = [], env) => chromium.launch({ executablePath: cheminDuNavigateur(), args, env });
 
 export const BASE = process.env.ATLAS_ADRESSE ?? "http://localhost:3001";
 
-/** Connecté au compte de démonstration. `densite` : celle de l'écran figé (3 pour la visite guidée). */
-export async function ouvrir({ largeur = 390, hauteur = 844, densite = 1 } = {}) {
-  const nav = await lancer();
+/**
+ * Connecté au compte de démonstration. `densite` : celle de l'écran figé (3 pour la visite guidée).
+ * `args` : comme pour `lancer`. `env` : celui du navigateur, son horloge comprise
+ * (`appli/scripts/visite-guidee/histoire.mjs` le fait vivre au jour de l'histoire).
+ */
+export async function ouvrir({ largeur = 390, hauteur = 844, densite = 1, args, env } = {}) {
+  const nav = await lancer(args, env);
   const contexte = await nav.newContext({ viewport: { width: largeur, height: hauteur }, deviceScaleFactor: densite });
   const page = await contexte.newPage();
   await page.goto(`${BASE}/login`);

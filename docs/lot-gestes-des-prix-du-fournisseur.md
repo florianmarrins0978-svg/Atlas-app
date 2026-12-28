@@ -35,7 +35,7 @@
 | Quoi | Pourquoi |
 |---|---|
 | **La hausse a un « Annuler »**, que la planche n'avait pas | ta règle du 24 décembre, *« Il faut pouvoir faire marche arrière à chaque fois »* : une hausse de 15 % au lieu de 5 % se retaperait prix par prix. Les prix se montrent augmentés pendant six secondes, rien n'est écrit avant |
-| **Un prix changé ou augmenté devient le tien** : retirer plus tard le devis d'où il venait ne l'emporte pas | c'est la suite de ta décision du 27 (*« si je retire le prix à la main, il reste sans prix jusqu'à ce que je le modifie »*) : ce que tu as touché, le devis ne le reprend pas. À toi de dire si tu veux l'inverse |
+| **Un prix changé ou augmenté devient le tien** : retirer plus tard le devis d'où il venait ne l'emporte pas | c'est la suite de ta décision du 27 (*« si je retire le prix à la main, il reste sans prix jusqu'à ce que je le modifie »*) : ce que tu as touché, le devis ne le reprend pas. Confirmé par toi le 28 décembre 2026 (« ok ») |
 | **« Choisir » et « Augmenter » visent les prix montrés** : une recherche posée les limite | c'est ce que le bouton compte (« Augmenter les 2 prix ») ; un prix caché n'a pas été vu |
 | Une étiquette chez un partenaire | refusée : un partenaire vend des heures, pas des plantes ; le bouton n'y est pas |
 | Les sept autres copies du nettoyage d'un champ lu par un modèle | relevées, pas fondues : elles diffèrent (borne, espaces, nombre accepté), et les fondre change ce que lisent l'attestation, le ticket, le croquis et le diagnostic |
@@ -190,7 +190,7 @@ Pas jouée : tu as dit « Pas de batterie ». Niveau 3 (`npm run niveau` : la mi
 | Quoi | Qui le tranche |
 |---|---|
 | Le vrai lecteur d'étiquettes, sur tes deux photos du photinia, puis « Ajouter, étiquette suivante » | toi, sur ton espace, une fois le lot sur `main` |
-| Un prix changé ou augmenté reste quand son devis part | toi, si tu veux l'inverse |
+| ~~Un prix changé ou augmenté reste quand son devis part~~ | tranché le 28 décembre 2026 (« ok ») : il reste, comme aujourd'hui (`docs/lot-visite-sur-main.md`) |
 | ~~Les prix déjà importés chez toi gardent l'ancienne phrase (« … « Devis du 12/11/2026 » du 12/11/2026 ») : elle est écrite dans chaque prix, la correction ne vaut que pour les prochains. La réécrire touche tes données~~ | tranché le 28 décembre 2026 (« Retire moi les ancien date ») : migration 0275, `docs/lot-dates-et-visite-des-prix.md` |
 | La batterie, puis `main` | ton « oui », puis ton go |
 | ~~La visite guidée montre encore l'ancienne partie « Prix »~~ | refaite le 28 décembre 2026 (« corrige la visite guidée ») : `docs/lot-dates-et-visite-des-prix.md` |

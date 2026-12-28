@@ -172,6 +172,25 @@ async function main() {
   // (21 novembre) : la Pépinière des Saules et ses quatre prix, la Quincaillerie du
   // Port et ses deux, la marge de 20 % sur le matériel. Tout est inventé ; les prix
   // sont relevés le 21 novembre, comme le reste de la visite. Rejouée, elle ne double rien.
+  // Le début de l'histoire, tel que la visite d'origine le montrait le 21 novembre :
+  // l'équipe, et Mme Costa, dont la haie plantée le 10 novembre est déjà facturée.
+  // Ses prix sont posés ici ; son devis, son accord et sa facture passent par
+  // l'appli (`histoire.mjs`), puis `costa-au-passe` les date.
+  if (quoi === "debut") {
+    await admin.query(`UPDATE entreprises SET telephone = '02 61 91 00 00', email = 'contact@example.com', nombre_salaries = 3 WHERE id = $1`, [e]);
+    for (const [rang, nom] of [[1, "Paul"], [2, "Kévin"], [3, "Hugo"]] as const) {
+      await admin.query(`INSERT INTO equipes (entreprise_id, rang, nom) VALUES ($1, $2, $3) ON CONFLICT (entreprise_id, rang) DO UPDATE SET nom = EXCLUDED.nom`, [e, rang, nom]);
+    }
+    const { rows: [costa] } = await admin.query(`UPDATE clients SET nom = 'Costa', civilite = 'mme', telephone = '06 39 98 00 22', email = 'costa@example.com', adresse = '3 impasse des Lavandes, 44120 Vertou' WHERE entreprise_id = $1 AND nom = 'Mme Costa' RETURNING id`, [e]);
+    const { rows: [chantier] } = await admin.query(
+      `INSERT INTO chantiers (entreprise_id, nom, client_id, adresse_chantier, informations_verifiees_at, prix_valide_at)
+       VALUES ($1, 'Plantation de la haie', $2, '3 impasse des Lavandes, 44120 Vertou', '2026-11-21T08:00:00Z', '2026-11-21T08:05:00Z') RETURNING id`, [e, costa.id]);
+    const lignes = [["Plantation d'une haie de photinias", 18, "ml", 45, 810], ["Paillage du pied de haie", 1, "forfait", 120, 120], ["Pose de claustras en bois, 3 panneaux", 3, "u", 165, 495]] as const;
+    let ordre = 0;
+    for (const [libelle, q, u, pu, m] of lignes) await admin.query(`INSERT INTO lignes_prix (entreprise_id, chantier_id, libelle, quantite, unite, prix_unitaire, montant, ordre) VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`, [e, chantier.id, libelle, q, u, pu, m, ordre++]);
+    console.log(JSON.stringify({ costa: chantier.id }));
+  }
+
   if (quoi === "fournisseurs") {
     const deja = await admin.query(`SELECT 1 FROM societes_achat WHERE entreprise_id = $1 AND nom = 'Pépinière des Saules' AND deleted_at IS NULL`, [e]);
     if (deja.rowCount === 0) {
