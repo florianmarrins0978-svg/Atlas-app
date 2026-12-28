@@ -246,16 +246,37 @@ export const FICHES_ENTREPRISE: FicheModeEmploi[] = [
     ecran: "Ce que je paie",
     ou: `${R}, puis « Fournisseurs et partenaires », puis la société`,
     intitule: "Noter le prix d'achat d'une pièce chez un fournisseur",
-    motsCles: ["achat", "achete", "piece", "pieces", "fourniture", "fournitures", "fournisseur", "materiel", "hausse"],
+    motsCles: ["achat", "achete", "piece", "pieces", "fourniture", "fournitures", "fournisseur", "materiel", "hausse", "augmenter", "etiquette", "scanner", "pepiniere"],
     geste:
       "Touchez la société, puis « Prix » : tapez la fourniture, choisissez l'unité et le « Prix HT », puis « Ajouter ce prix ». " +
-      "Plus vite : dans « Devis » ou « Factures », « Prendre un devis en photo » ou « Prendre une facture en photo », " +
-      "puis cochez les prix lus et ajoutez-les.",
+      "Plus vite : « Importer un fichier » (une photo, la photothèque ou un PDF, qui ouvre aussi un tableau Excel), " +
+      "ou dans « Devis » et « Factures », « Prendre un devis en photo », puis cochez les prix lus et ajoutez-les. " +
+      "En pépinière, « Scanner une étiquette » : Cause lit le nom, le pot, la taille et la référence, vous tapez votre prix. " +
+      "Touchez une ligne pour changer son prix ; « Choisir » pour en retirer plusieurs ; « Augmenter les prix » de 5, 10, 15 % ou du taux que vous tapez.",
     reserve:
-      "Réservé au patron. Sur une facture lue, un prix qui a monté se voit, l'ancien barré dessous. " +
-      "Le devis dicté prend ces prix après vos tarifs, avec votre marge.",
+      "Réservé au patron. Un prix qui a monté se voit, l'ancien barré dessous. " +
+      "Le devis dicté prend ces prix après vos tarifs, avec votre marge. " +
+      "Une hausse ne touche que les prix montrés : une recherche posée la limite. Un retrait et une hausse ont leur « Annuler » quelques secondes. " +
+      "Un prix que vous changez ou augmentez devient le vôtre : retirer plus tard le devis d'où il venait ne l'emporte pas. " +
+      "Un devis gardé par erreur se retire, « Retirer » : ses prix partent avec lui, ceux qu'il remplaçait reviennent, et « Annuler » le rend. Une facture ne se retire pas. " +
+      "Une étiquette scannée ne garde ni photo ni document.",
     source: FOURNISSEURS,
-    preuves: ['libelle: "Prix"', 'aria-label="Unité"', 'placeholder="Prix HT"', "Ajouter ce prix", "Prendre une facture en photo", 'libelle: "Factures"'],
+    preuves: [
+      'libelle: "Prix"',
+      'aria-label="Unité"',
+      'placeholder="Prix HT"',
+      "Ajouter ce prix",
+      "Prendre une facture en photo",
+      'libelle: "Factures"',
+      "aria-label={`Retirer le devis « ${d.nom} »`}",
+      "Importer un fichier",
+      '{ mot: "Photothèque"',
+      "Scanner une étiquette",
+      "aria-label={`Changer le prix « ${p.nom} »`}",
+      "Augmenter les prix",
+      'raccourcis={["5", "10", "15"]}',
+      "Choisir",
+    ],
   },
   {
     id: "fournisseur-marge",

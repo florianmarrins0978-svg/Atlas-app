@@ -1,11 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { ANNULER_PENDANT_MS } from "@/lib/delai-annuler";
 
 /**
- * Le retrait réversible — la mécanique commune aux huit endroits qui suppriment.
+ * Le retrait réversible — la mécanique commune aux écrans qui suppriment, et à
+ * ceux dont un geste se rattrape de même (un envoi, une hausse de prix) : leur
+ * liste se tire par `git grep -l useRetraits -- src`, elle ne s'écrit pas ici.
  *
  * **Ce que ce crochet déplace.** La sécurité passait par une confirmation
  * AVANT (« Supprimer cette photo ? ») ; elle passe par une réversibilité
@@ -59,7 +61,16 @@ import { ANNULER_PENDANT_MS } from "@/lib/delai-annuler";
  * ───────────────────────────────────────────────────────────────────────────
  */
 
-export type Retrait = { id: string; libelle: string };
+/**
+ * Un retrait en attente : une ligne, ou plusieurs retirées d'un même geste
+ * (`membres`, « Choisir » puis « Retirer les 3 prix », sa planche du
+ * 27 décembre 2026). Plusieurs d'un coup reviennent d'un seul « Annuler » :
+ * les rendre une à une démentirait le geste qui les a ôtées ensemble.
+ */
+export type Retrait = { id: string; libelle: string; membres?: readonly string[] };
+
+/** Les lignes qu'un retrait emporte : la sienne, ou celles qu'il a ôtées ensemble. */
+const lignesDu = (r: Retrait): readonly string[] => r.membres ?? [r.id];
 
 export type ResultatValidation = { succes: boolean; erreur?: string } | void;
 
@@ -116,6 +127,26 @@ export function useRetraits({
    * plus dans le tiroir.
    */
   const [enEcriture, setEnEcriture] = useState<string[]>([]);
+  /**
+   * **Écrit, masqué jusqu'à la page redemandée — 27 décembre 2026.** Un écran
+   * dont la liste vient du serveur ne la retire qu'au retour de la page
+   * redemandée : entre la réponse de l'écriture et ce retour, la ligne
+   * reparaissait. Les deux prix d'un devis fournisseur retiré revenaient
+   * 48 ms sur un serveur local, plus longtemps au téléphone
+   * (`test-fournisseurs-devis-e2e`, étape 7 ter). Elle reste masquée jusqu'à ce
+   * que la page redemandée soit peinte, pas au-delà : la note réenregistrée
+   * (ci-dessus) reparaît avec elle.
+   */
+  const [ecrits, setEcrits] = useState<string[]>([]);
+  const [rafraichit, rafraichir] = useTransition();
+  // La page redemandée peinte, le masque tombe dans le même rendu : l'état se
+  // règle sur le changement de `rafraichit` pendant le rendu, comme React le
+  // prescrit, plutôt que par un effet qui repeignait une fois de plus.
+  const [rafraichissait, setRafraichissait] = useState(rafraichit);
+  if (rafraichit !== rafraichissait) {
+    setRafraichissait(rafraichit);
+    if (!rafraichit && ecrits.length > 0) setEcrits([]);
+  }
   const enEcritureRef = useRef<string[]>([]);
   const poserEnEcriture = useCallback((ids: string[]) => {
     enEcritureRef.current = ids;
@@ -132,26 +163,27 @@ export function useRetraits({
   }, []);
 
   const ecrire = useCallback(
-    async (aEcrire: Retrait[]) => {
+    async (aEcrire: readonly string[]) => {
       let auMoinsUn = false;
-      for (const r of aEcrire) {
+      for (const id of aEcrire) {
         try {
-          const resultat = await validerRef.current(r.id);
+          const resultat = await validerRef.current(id);
           if (resultat && resultat.succes === false) {
             // Le serveur a refusé : la ligne revient. Ne pas la laisser
             // disparaître de l'écran alors qu'elle existe toujours en base
             // serait le pire des deux mondes.
-            setRefuses((cur) => ({ ...cur, [r.id]: resultat.erreur ?? "Ce retrait a été refusé." }));
+            setRefuses((cur) => ({ ...cur, [id]: resultat.erreur ?? "Ce retrait a été refusé." }));
           } else {
             auMoinsUn = true;
+            setEcrits((cur) => [...cur, id]);
           }
         } catch {
           setRefuses((cur) => ({
             ...cur,
-            [r.id]: "Ce retrait n'a pas pu être enregistré. Il reste en place.",
+            [id]: "Ce retrait n'a pas pu être enregistré. Il reste en place.",
           }));
         } finally {
-          poserEnEcriture(enEcritureRef.current.filter((id) => id !== r.id));
+          poserEnEcriture(enEcritureRef.current.filter((e) => e !== id));
         }
       }
       // **Après l'écriture, jamais avant.** Redemander la page pendant que le
@@ -161,9 +193,9 @@ export function useRetraits({
       // `router` traverse le démontage : l'écriture part souvent au moment où
       // il touche un onglet, et c'est l'écran d'ARRIVÉE qu'il faut alors
       // redemander — celui où il regarde.
-      if (auMoinsUn) router.refresh();
+      if (auMoinsUn) rafraichir(() => router.refresh());
     },
-    [router, poserEnEcriture]
+    [router, poserEnEcriture, rafraichir]
   );
 
   /**
@@ -179,9 +211,9 @@ export function useRetraits({
       minuteur.current = null;
     }
     setCompteARebours(null);
-    const aEcrire = enAttenteRef.current;
+    const aEcrire = enAttenteRef.current.flatMap(lignesDu);
     if (aEcrire.length === 0) return;
-    poserEnEcriture([...enEcritureRef.current, ...aEcrire.map((r) => r.id)]);
+    poserEnEcriture([...enEcritureRef.current, ...aEcrire]);
     poserLaPile([]);
     await ecrire(aEcrire);
   }, [ecrire, poserLaPile, poserEnEcriture]);
@@ -192,19 +224,26 @@ export function useRetraits({
     setCompteARebours({ depuis: Date.now(), dureeMs: delaiMs });
   }, [fermer, delaiMs]);
 
-  const retirer = useCallback(
-    (id: string, libelle: string) => {
+  const poser = useCallback(
+    (retrait: Retrait) => {
+      const lignes = lignesDu(retrait);
       setErreur(null);
       setRefuses((cur) => {
-        if (!(id in cur)) return cur;
+        if (!lignes.some((id) => id in cur)) return cur;
         const suite = { ...cur };
-        delete suite[id];
+        for (const id of lignes) delete suite[id];
         return suite;
       });
-      poserLaPile([...enAttenteRef.current.filter((r) => r.id !== id), { id, libelle }]);
+      poserLaPile([...enAttenteRef.current.filter((r) => r.id !== retrait.id), retrait]);
       armer();
     },
     [armer, poserLaPile]
+  );
+  const retirer = useCallback((id: string, libelle: string) => poser({ id, libelle }), [poser]);
+  /** Plusieurs lignes d'un même geste : un seul « Annuler » les rend toutes. */
+  const retirerEnsemble = useCallback(
+    (ids: readonly string[], libelle: string) => poser({ id: ids.join(" "), libelle, membres: [...ids] }),
+    [poser]
   );
 
   /**
@@ -228,8 +267,8 @@ export function useRetraits({
   }, [poserLaPile]);
 
   const estRetire = useCallback(
-    (id: string) => enAttente.some((r) => r.id === id) || enEcriture.includes(id),
-    [enAttente, enEcriture]
+    (id: string) => enAttente.some((r) => lignesDu(r).includes(id)) || enEcriture.includes(id) || ecrits.includes(id),
+    [enAttente, enEcriture, ecrits]
   );
 
   // Quitter l'écran vaut fermeture du tiroir. Sans cela, un retrait suivi d'un
@@ -250,6 +289,7 @@ export function useRetraits({
   return {
     /** Marque une ligne comme retirée. Rien n'est encore écrit. */
     retirer,
+    retirerEnsemble,
     /** Défait le dernier retrait — celui que le tiroir désigne. */
     annuler,
     /** Rend les retraits définitifs sans attendre le minuteur. */
@@ -257,7 +297,8 @@ export function useRetraits({
     estRetire,
     /** Le retrait que le tiroir désigne, ou `null` quand il est fermé. */
     dernier,
-    nombre: enAttente.length,
+    /** Les lignes en attente, celles d'un retrait d'ensemble comprises : « Retiré » ou « Retirés ». */
+    nombre: enAttente.reduce((n, r) => n + lignesDu(r).length, 0),
     /** Pour la barre qui diminue : le minuteur armé, ou `null`. */
     compteARebours,
     /** Motif d'un refus du serveur, par identifiant. La ligne est revenue. */

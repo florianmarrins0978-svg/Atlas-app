@@ -2,9 +2,12 @@ import { and, asc, desc, eq, inArray, isNull } from "drizzle-orm";
 import { withEntreprise } from "../db/with-entreprise";
 import { demandesEnvoyees, devisRecus, margesAchat, prixAchat, societesAchat, type LigneDemandeEnvoyee } from "../db/schema";
 import type { Ctx } from "./context";
-import type { PrixAchatCandidat, RubriqueAchat } from "@/lib/prix-achat";
+import { prixAvantApresRetrait, prixBarre, prixQuiRevient, type MaillonDePrix, type PrixAchatCandidat, type RubriqueAchat } from "@/lib/prix-achat";
+import { prixAugmente } from "@/lib/hausse-du-devis";
+import { memeValeur } from "@/lib/euros";
+import type { DbOrTx } from "../db/client";
 import { jourNumerique } from "@/lib/jour";
-import { achatDeLaFacture } from "@/lib/achat-tva";
+import { achatDeLaFacture, GENRE_QUI_SE_RETIRE } from "@/lib/achat-tva";
 import { entrerLaFactureAuxAchats } from "./achats-tva";
 import { completerLaFactureRecue } from "./pour-mon-comptable";
 
@@ -167,6 +170,80 @@ export async function ajouterDevisRecu(
   });
 }
 
+/**
+ * Retirer un devis reçu, sa demande du 26 décembre 2026 : deux photos prises
+ * pour essai restaient sous sa fiche, sans geste pour les enlever. La ligne
+ * est marquée retirée, comme un prix (`retirerPrixAchat`) ; son fichier reste
+ * rangé, comme celui d'un véhicule retiré, parce que la sauvegarde de ses
+ * données emporte aussi les lignes retirées et leur fichier
+ * (`export-entreprise.ts`).
+ *
+ * **Ses prix partent avec lui**, sa remarque du 27 décembre 2026 (*« les devis
+ * supprimés n'enlèvent pas les lignes de prix ajoutées »*) : un devis déposé
+ * par erreur laissait des prix qui chiffrent ses devis. Ceux qu'il avait
+ * remplacés reviennent (`prixQuiRevient`), dans la même transaction : un
+ * article ne reste pas sans prix parce qu'un document faux est parti. Un prix
+ * qu'un document plus récent a déjà remplacé ne revient pas ; le prix barré de
+ * ce document perd le montant du devis retiré (`prixAvantApresRetrait`). Un
+ * prix du devis qu'il a déjà retiré à la main ne fait rien revenir : sa
+ * décision du 27 décembre 2026, *« si je retire le prix à la main, il reste
+ * sans prix jusqu'à ce que je le modifie »*.
+ *
+ * **Une facture ne se retire pas** (`seRetire`, `achat-tva.ts`).
+ */
+export async function retirerDevisRecu(ctx: Ctx, id: string): Promise<boolean> {
+  return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
+    // **Un retrait à la fois par société.** Deux devis de la même chaîne
+    // retirés ensemble (deux appareils, une écriture lente) lisaient chacun la
+    // chaîne d'avant l'autre, et le prix d'un devis retiré revenait : 2 chaînes
+    // sur 8, puis de 5 à 9 sur 16 en quatre essais, mesuré le 27 décembre 2026
+    // (`test-devis-retire-emporte-ses-prix-db.ts`).
+    // Le second attend ici le premier, puis relit la chaîne qu'il a écrite.
+    const [sienne] = await tx.select({ societeId: devisRecus.societeId }).from(devisRecus).where(eq(devisRecus.id, id));
+    if (!sienne) return false;
+    await verrouillerLaSociete(tx, sienne.societeId);
+    const maintenant = new Date();
+    const [devis] = await tx
+      .update(devisRecus)
+      .set({ deletedAt: maintenant })
+      .where(and(eq(devisRecus.id, id), eq(devisRecus.genre, GENRE_QUI_SE_RETIRE), isNull(devisRecus.deletedAt)))
+      .returning({ id: devisRecus.id, societeId: devisRecus.societeId });
+    if (!devis) return false;
+    const poses = await tx
+      .update(prixAchat)
+      .set({ deletedAt: maintenant })
+      .where(and(eq(prixAchat.devisRecuId, devis.id), isNull(prixAchat.deletedAt)))
+      .returning({ remplaceId: prixAchat.remplaceId });
+    // Tous les prix de cette société, retirés compris : la chaîne des
+    // remplacements passe par eux. Le devis qu'on retire s'y lit retiré.
+    const lignes = await tx
+      .select({
+        id: prixAchat.id,
+        prixHt: prixAchat.prixHt,
+        prixAvant: prixAchat.prixAvant,
+        retireLe: prixAchat.deletedAt,
+        remplaceId: prixAchat.remplaceId,
+        devisRecuId: prixAchat.devisRecuId,
+        devisRetireLe: devisRecus.deletedAt,
+      })
+      .from(prixAchat)
+      .leftJoin(devisRecus, eq(devisRecus.id, prixAchat.devisRecuId))
+      .where(eq(prixAchat.societeId, devis.societeId));
+    const maillons = new Map<string, MaillonDePrix>(
+      lignes.map((l) => [l.id, { id: l.id, prixHt: l.prixHt, retire: l.retireLe !== null, remplaceId: l.remplaceId, devisRetire: l.devisRetireLe !== null }])
+    );
+    const rendus = [...new Set(poses.map((p) => prixQuiRevient(p.remplaceId, maillons)).filter((r): r is string => r !== null))];
+    if (rendus.length > 0) await tx.update(prixAchat).set({ deletedAt: null }).where(inArray(prixAchat.id, rendus));
+    const duDevis = new Set(lignes.filter((l) => l.devisRecuId === devis.id).map((l) => l.id));
+    for (const l of lignes) {
+      if (l.retireLe !== null || !l.remplaceId || !duDevis.has(l.remplaceId)) continue;
+      const avant = prixAvantApresRetrait(l, maillons);
+      if (avant !== l.prixAvant) await tx.update(prixAchat).set({ prixAvant: avant }).where(eq(prixAchat.id, l.id));
+    }
+    return true;
+  });
+}
+
 export async function getDevisRecu(ctx: Ctx, id: string): Promise<DevisRecuEnBase | undefined> {
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
     const [d] = await tx
@@ -217,17 +294,54 @@ export async function prixDeLaSociete(ctx: Ctx, societeId: string): Promise<Prix
   );
 }
 
+/** Ce qu'un prix porte quand il s'écrit : ce que le geste dit de lui. */
+type LigneDePrix = { nom: string; reference?: string | null; unite: string; prixHt: string; source: string; releveLe?: string; devisRecuId?: string | null };
+
+/**
+ * **Un geste qui touche la chaîne des prix d'une société la verrouille
+ * d'abord** : retirer un devis (`retirerDevisRecu`) et augmenter tous ses prix
+ * (`augmenterLesPrix`). L'un relit la chaîne pendant que l'autre la réécrit ;
+ * sans verrou commun, chacun écrivait sur ce que l'autre venait de changer, et
+ * deux écritures de plusieurs lignes dans un ordre différent pouvaient
+ * s'attendre l'une l'autre jusqu'à l'échec.
+ *
+ * **Un verrou qui laisse naître les prix** (`no key update`) : chaque prix
+ * écrit relit sa société pour sa clé étrangère (`key share`), que `update`
+ * bloque. Un prix touché pendant une hausse tenait sa ligne et attendait la
+ * société ; la hausse tenait la société et attendait la ligne : Postgres
+ * tranchait par une erreur (`40P01`), et la hausse échouait, 9 fois sur 10
+ * (`test-gestes-des-prix-db.ts`, 27 décembre 2026). Entre eux, les deux gestes
+ * de chaîne s'attendent toujours.
+ */
+async function verrouillerLaSociete(tx: DbOrTx, societeId: string): Promise<boolean> {
+  const [s] = await tx.select({ id: societesAchat.id }).from(societesAchat).where(eq(societesAchat.id, societeId)).for("no key update");
+  return s !== undefined;
+}
+
+/**
+ * Le prix qui en remplace un autre, déjà retiré dans la même transaction : il
+ * garde la trace de l'ancien (`remplaceId`, rendu si son devis part) et son
+ * montant barré (`prixBarre`). **Un prix ne se change jamais sur place** : un
+ * devis, une facture, un prix touché ou une hausse passent tous par ici.
+ */
+function quiRemplace(ctx: Ctx, ancien: PrixAchatEnBase, ligne: LigneDePrix): typeof prixAchat.$inferInsert {
+  return {
+    entrepriseId: ctx.entrepriseId,
+    societeId: ancien.societeId,
+    createdBy: ctx.utilisateurId,
+    ...ligne,
+    prixAvant: prixBarre(ancien.prixHt, ligne.prixHt),
+    remplaceId: ancien.id,
+  };
+}
+
 /**
  * Un prix qu'un devis ou une facture remplace : l'ancien se retire et le
  * nouveau garde sa trace (`prixAvant`), **dans la même transaction**. Les deux
  * à part laisseraient, sur une coupure, deux prix pour la même pièce, ou plus
  * aucun.
  */
-export async function remplacerPrixAchat(
-  ctx: Ctx,
-  ancienId: string,
-  ligne: { nom: string; reference?: string | null; unite: string; prixHt: string; source: string; releveLe?: string; devisRecuId?: string | null }
-): Promise<PrixAchatEnBase | undefined> {
+export async function remplacerPrixAchat(ctx: Ctx, ancienId: string, ligne: LigneDePrix): Promise<PrixAchatEnBase | undefined> {
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
     const [ancien] = await tx
       .update(prixAchat)
@@ -235,17 +349,76 @@ export async function remplacerPrixAchat(
       .where(and(eq(prixAchat.id, ancienId), isNull(prixAchat.deletedAt)))
       .returning();
     if (!ancien) return undefined;
-    const [p] = await tx
-      .insert(prixAchat)
-      .values({
-        entrepriseId: ctx.entrepriseId,
-        societeId: ancien.societeId,
-        createdBy: ctx.utilisateurId,
-        ...ligne,
-        prixAvant: ancien.prixHt === ligne.prixHt ? null : ancien.prixHt,
-      })
-      .returning();
+    const [p] = await tx.insert(prixAchat).values(quiRemplace(ctx, ancien, ligne)).returning();
     return p;
+  });
+}
+
+/**
+ * Changer un prix en touchant sa ligne, sa planche du 27 décembre 2026 : *« sur
+ * chaque ligne de prix pouvoir cliquer et modifier le prix si admettons le prix
+ * change »*. Le nom, la référence et l'unité restent ; l'ancien se lit barré,
+ * comme après une facture. Le même montant ne remplace rien.
+ *
+ * Le prix devient le sien (`devisRecuId` vide) : retirer plus tard le devis
+ * d'où venait l'ancien ne l'emporte pas, comme un prix qu'il a retiré à la main
+ * ne fait rien revenir (sa décision du 27 décembre 2026).
+ */
+export async function changerPrixAchat(
+  ctx: Ctx,
+  id: string,
+  prixHt: string,
+  source: string
+): Promise<{ change: boolean } | undefined> {
+  return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
+    const [ancien] = await tx
+      .select()
+      .from(prixAchat)
+      .where(and(eq(prixAchat.id, id), isNull(prixAchat.deletedAt)))
+      .for("update");
+    if (!ancien) return undefined;
+    if (memeValeur(ancien.prixHt, prixHt)) return { change: false };
+    await tx.update(prixAchat).set({ deletedAt: new Date() }).where(eq(prixAchat.id, ancien.id));
+    await tx
+      .insert(prixAchat)
+      .values(quiRemplace(ctx, ancien, { nom: ancien.nom, reference: ancien.reference, unite: ancien.unite, prixHt, source, devisRecuId: null }));
+    return { change: true };
+  });
+}
+
+/**
+ * Augmenter tous ses prix chez une société, sa demande du 26 décembre 2026
+ * (*« au lieu de changer à chaque fois les prix 1 à 1, on rajoute 5, 10, 15 %
+ * en plus sur l'ensemble des prix »*). **Ceux qu'il a vus, et eux seuls**
+ * (`ids`) : un prix arrivé entre-temps n'a pas été compté dans « Augmenter les
+ * 12 prix ». Tout ou rien, sous le verrou de la société. Chaque prix est
+ * remplacé (`quiRemplace`) au centime le plus proche (`prixAugmente`), et
+ * devient le sien, comme un prix touché (`changerPrixAchat`).
+ *
+ * Rend le nombre de prix augmentés ; `undefined` si la société n'existe plus.
+ */
+export async function augmenterLesPrix(
+  ctx: Ctx,
+  societeId: string,
+  ids: readonly string[],
+  taux: number,
+  source: string
+): Promise<number | undefined> {
+  return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
+    if (!(await verrouillerLaSociete(tx, societeId))) return undefined;
+    if (ids.length === 0) return 0;
+    const anciens = await tx
+      .update(prixAchat)
+      .set({ deletedAt: new Date() })
+      .where(and(eq(prixAchat.societeId, societeId), inArray(prixAchat.id, [...ids]), isNull(prixAchat.deletedAt)))
+      .returning();
+    if (anciens.length === 0) return 0;
+    await tx.insert(prixAchat).values(
+      anciens.map((a) =>
+        quiRemplace(ctx, a, { nom: a.nom, reference: a.reference, unite: a.unite, prixHt: prixAugmente(a.prixHt, taux), source, devisRecuId: null })
+      )
+    );
+    return anciens.length;
   });
 }
 

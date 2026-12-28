@@ -151,7 +151,7 @@ async function main() {
       await page.waitForTimeout(400);
       assert.equal(await page.locator('[data-atlas="barre-qui-diminue"]').count(), 1, "Aucune barre de six secondes.");
       assert.ok(
-        await page.getByRole("button", { name: /^Annuler le retrait de / }).isVisible(),
+        await page.getByRole("button", { name: /^Annuler le retrait / }).isVisible(),
         "« Annuler » ne se voit pas pendant les six secondes."
       );
       assert.ok(
@@ -175,7 +175,7 @@ async function main() {
       await page.locator('[data-atlas="le-client-s-est-trompe"]').click();
       await page.locator('[data-atlas="vers-refus"]').click();
       await page.waitForTimeout(400);
-      await page.getByRole("button", { name: /^Annuler le retrait de / }).click();
+      await page.getByRole("button", { name: /^Annuler le retrait / }).click();
       await page.waitForTimeout(7_000);
       const apres = await etat();
       assert.equal(apres.reponse, "acceptee", "« Annuler » touché, le devis a quand même été noté refusé.");

@@ -241,7 +241,7 @@ export default function Pellicule({
         dernier={retraits.dernier}
         nombre={retraits.nombre}
         onAnnuler={retraits.annuler}
-        className="mb-3"
+        className="mx-[26px] mb-3"
       />
 
       {/* **La visionneuse est celle de toute l'application**

@@ -8,6 +8,7 @@ import { formule, jourEnLettres, jourEtMoisEnLettres, montantDu, nomDeLAbonnemen
 import { jourEnCarre } from "@/lib/jour";
 import { changementDeFormule, joursPerdus, memesModules, prochaineEcheance, ttcEnCentimes, type Choix } from "@/lib/changement-de-formule";
 import { enEuros, enEurosEntiers } from "@/lib/euros";
+import { deOuD } from "@/lib/accord";
 import { changerDeFormuleAction } from "./actions";
 import { CarreDeDate } from "./EtatDeLAbonnement";
 
@@ -95,7 +96,7 @@ export default function ConfirmerLeChangement({
           : `Jusque-là, vous gardez ${nomDeLAbonnement(a.code, actuel.modules)}.`
       : changement.genre === "tout-de-suite" && changement.facon === "monter-a-l-annee"
         ? `La différence avec ${a.nom}, pour l’année en cours.`
-        : [phraseDesJoursPerdus(perdus, memeFormule ? "du mois" : de(a.nom)), voulu.periodicite === "annuelle" ? `Votre année commence aujourd’hui, le ${jourEtMoisEnLettres(aujourdhui)}.` : ""]
+        : [phraseDesJoursPerdus(perdus, memeFormule ? "du mois" : deOuD(a.nom, "’")), voulu.periodicite === "annuelle" ? `Votre année commence aujourd’hui, le ${jourEtMoisEnLettres(aujourdhui)}.` : ""]
             .filter(Boolean)
             .join(" ");
   const comptes = changement.genre === "a-l-echeance" ? comptesQuiPartent : 0;
@@ -217,7 +218,6 @@ export default function ConfirmerLeChangement({
   );
 }
 
-/** « d’Artisan », « de Cause » : l'élision devant une voyelle, ou un h. */
 /**
  * Les jours perdus, dits par leur nombre : « Les 19 jours restants du mois
  * sont perdus. » Sa demande du 24 novembre 2026. Échéance inconnue, le nombre
@@ -228,8 +228,4 @@ function phraseDesJoursPerdus(perdus: number | null, quoi: string): string {
   if (perdus === 0) return "";
   if (perdus === 1) return `Le dernier jour ${quoi} est perdu.`;
   return `Les ${perdus} jours restants ${quoi} sont perdus.`;
-}
-
-function de(nom: string): string {
-  return /^[aeiouyhàâéèêëîïôûù]/i.test(nom) ? `d’${nom}` : `de ${nom}`;
 }

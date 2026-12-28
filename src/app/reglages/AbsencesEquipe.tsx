@@ -7,7 +7,7 @@ import BottomSheet from "@/components/atlas/BottomSheet";
 import { salariesAffiches, libelleSalarie } from "@/lib/equipes";
 import { phraseDuRefus, refusDeLAbsence } from "@/lib/absences-equipe";
 import { duJourAuJour } from "@/lib/jour";
-import { deOuD } from "@/lib/contrats-entretien";
+import { deOuD } from "@/lib/accord";
 import { noterAbsenceAction, retirerAbsenceAction } from "./actions";
 import TeteRonde from "@/components/atlas/TeteRonde";
 import Paquet from "@/components/atlas/reglages/Paquet";

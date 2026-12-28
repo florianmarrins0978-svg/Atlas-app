@@ -1,10 +1,12 @@
 import Decimal from "decimal.js";
-import { auMetreLineaire, lireAdresseMail, lireTelephone, UNITES_ACHAT, type RubriqueAchat } from "./prix-achat";
+import { auMetreLineaire, lireAdresseMail, lireTelephone, nomDuPrix, UNITES_ACHAT, type RubriqueAchat } from "./prix-achat";
 import { normaliserPourRecherche } from "./recherche-client";
 import { typeDuDocument } from "./vehicules";
-import { montantLu, type LectureTableau } from "./import-tarifs";
+import { lignesLaisseesDeCote, montantLu, type LectureTableau } from "./import-tarifs";
 import { jourNumerique } from "./jour";
 import { enCapitale } from "./capitale";
+import { champDuModele } from "./json-du-modele";
+import { enEuros } from "./euros";
 
 /**
  * CE QUE L'IA A LU SUR UN DEVIS REÇU d'un fournisseur ou d'un partenaire, en
@@ -47,6 +49,44 @@ export type DevisLu = {
   totalHt: string | null;
   totalTtc: string | null;
 };
+
+/**
+ * Ce que rend la lecture d'un devis : ses lignes, ou la raison pour laquelle
+ * rien n'a été lu (un compte sans crédit, un modèle trop lent, une réponse
+ * coupée). Le type vivait avec l'appel au modèle ; il est ici pour que la
+ * phrase montrée à l'écran naisse de la même règle (`prixAProposer`).
+ */
+export type LectureDuDevis = { ok: true; devis: DevisLu } | { ok: false; raison: string };
+
+/**
+ * CE QUE LA LECTURE PROPOSE, ET SINON POURQUOI RIEN. Sa capture du 26 décembre
+ * 2026 : l'étiquette d'un photinia prise en photo sur la fiche d'un
+ * fournisseur, et « Devis gardé. Cause n'a pas pu en lire les prix ». La
+ * raison de la lecture était jetée en route, et la même phrase disait un
+ * compte sans crédit comme un papier lu sans aucun prix hors taxes. Son
+ * étiquette n'imprime que « PV Public TTC », le prix de vente au public, que
+ * la lecture écarte à bon droit : ce n'est pas son prix d'achat.
+ */
+export function prixAProposer(lecture: LectureDuDevis): { propose: true; devis: DevisLu } | { propose: false; pourquoi: string } {
+  if (!lecture.ok) return { propose: false, pourquoi: lecture.raison };
+  if (lecture.devis.lignes.length > 0) return { propose: true, devis: lecture.devis };
+  const ecartees = ecarteesEnMots(lecture.devis.ecartees, 0);
+  return { propose: false, pourquoi: ecartees === null ? "Cause n’y a trouvé aucun article." : ecartees };
+}
+
+/**
+ * LES LIGNES QUE LA LECTURE N'A PAS PRISES, dites de la même façon sur la fiche
+ * du fournisseur et sur le plan d'arrosage. Le compte réunit plusieurs causes :
+ * une ligne sans nom ou sans prix hors taxes (`lireReponseDevisFournisseur`),
+ * et sur un tableur un intitulé déjà plus haut (`lireTableau`). La phrase les
+ * nomme toutes pour n'en accuser aucune à tort ; un doublon suppose une ligne
+ * prise avant lui, il ne se nomme donc que si une ligne l'a été.
+ */
+export function ecarteesEnMots(ecartees: number, prises: number): string | null {
+  if (ecartees === 0) return null;
+  const lignes = lignesLaisseesDeCote(ecartees);
+  return prises === 0 ? `${lignes} : sans nom ou sans prix hors taxes.` : `${lignes} : sans nom, sans prix hors taxes ou en double.`;
+}
 
 const UNITES_LUES: Record<string, string> = {
   u: "pièce", un: "pièce", unite: "pièce", unité: "pièce", pce: "pièce", pc: "pièce", piece: "pièce", pièce: "pièce",
@@ -95,11 +135,7 @@ export function lireReponseDevisFournisseur(texte: string, rubrique: RubriqueAch
     return null;
   }
   if (!Array.isArray(brut.lignes)) return null;
-  const chaine = (v: unknown): string | null => {
-    if (typeof v !== "string" && typeof v !== "number") return null;
-    const p = String(v).replace(/\s+/g, " ").trim();
-    return p === "" || p.toLowerCase() === "null" ? null : p.slice(0, 160);
-  };
+  const chaine = (v: unknown) => champDuModele(v, 160);
   const lignes: LigneDevisLue[] = [];
   let ecartees = 0;
   for (const l of brut.lignes as Record<string, unknown>[]) {
@@ -214,7 +250,7 @@ export function lignesDuTableau(lecture: LectureTableau, rubrique: RubriqueAchat
   const lignes: LigneDevisLue[] = [];
   let ecartees = lecture.ecartees.length;
   for (const l of lecture.retenues) {
-    const designation = l.intitule.replace(/\s+/g, " ").trim().slice(0, 160);
+    const designation = nomDuPrix(l.intitule);
     // Le prix est déjà lu par la règle des tarifs (`montantLu`) : le relire
     // ici ne ferait qu'ajouter une seconde règle sur la même cellule.
     if (!designation) {
@@ -267,14 +303,47 @@ export function detailDeLaLigneLue(reference: string | null, r: Rapprochement, r
   return enCapitale(etat);
 }
 
+/**
+ * **Une date se dit une fois** (27 décembre 2026). Un document déposé sans nom
+ * prend sa date pour nom (« Devis du 27/12/2026 ») : ce qui le cite ne la
+ * redit pas, ni sur ses prix ni sous son nom. Rend le jour à dire, ou `null`.
+ */
+export function jourHorsDuNom(nom: string, jour: string): string | null {
+  return nom.includes(jour) ? null : jour;
+}
+
 /** « Lu sur le devis « Haie Durand » du 12/10/2026 ». */
 export function sourceDuDevisLu(nomDuDevis: string, recuLe: string): string {
-  return `Lu sur le devis « ${nomDuDevis} » du ${jourNumerique(recuLe)}`;
+  const jour = jourHorsDuNom(nomDuDevis, jourNumerique(recuLe));
+  return `Lu sur le devis « ${nomDuDevis} »${jour ? ` du ${jour}` : ""}`;
 }
 
 /** « Lu sur la facture « Point P octobre » du 23/10/2026 ». */
 export function sourceDeLaFactureLue(nomDeLaFacture: string, recuLe: string): string {
-  return `Lu sur la facture « ${nomDeLaFacture} » du ${jourNumerique(recuLe)}`;
+  const jour = jourHorsDuNom(nomDeLaFacture, jourNumerique(recuLe));
+  return `Lu sur la facture « ${nomDeLaFacture} »${jour ? ` du ${jour}` : ""}`;
+}
+
+/**
+ * Ce qui se lit sous le nom d'un document reçu : sa date, sauf si son nom la
+ * porte déjà, puis ses totaux (une facture) ou son fichier (un devis).
+ * `recuLe` est le jour déjà écrit (« 27/12/2026 »).
+ */
+export function recuEnMots(d: {
+  nom: string;
+  recuLe: string;
+  genre: "devis" | "facture";
+  nature: "photo" | "pdf" | "tableur";
+  fichierNom: string | null;
+  totalTtc: string | null;
+  totauxATaper: boolean;
+}): string {
+  const jour = jourHorsDuNom(d.nom, d.recuLe);
+  if (d.genre === "facture") {
+    if (d.totauxATaper) return [jour && `Reçue le ${jour}.`, "Totaux non lus."].filter(Boolean).join(" ");
+    return [jour && `Reçue le ${jour}`, d.totalTtc && `${enEuros(d.totalTtc)} TTC`].filter(Boolean).join(", ");
+  }
+  return [jour && `Reçu le ${jour}`, d.nature === "photo" ? "Photo" : (d.fichierNom ?? "PDF")].filter(Boolean).join(", ");
 }
 
 /**

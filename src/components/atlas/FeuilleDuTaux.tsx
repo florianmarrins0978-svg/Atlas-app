@@ -2,11 +2,16 @@
 
 import { useRef, useState } from "react";
 import BottomSheet from "./BottomSheet";
+import AnnulerLaFeuille from "./AnnulerLaFeuille";
 import PrimaryButton from "./PrimaryButton";
 import { colors, font, voile } from "@/lib/design-tokens";
 // « 5.50 » se lit « 5,5 » : la case et les raccourcis parlent comme lui.
 import { tauxLisible as tauxEnMots } from "@/lib/reduction-devis";
 import type { ApercuDuTaux, LectureDuTaux } from "@/lib/feuilles-du-taux";
+// La case s'ouvre sur le chiffre posé, relu par la règle de tout chiffre dans
+// une case : « 30.00 » se lit « 30 », et une case vide (le prix d'une
+// étiquette, à taper) reste vide, là où `tauxLisible` levait une erreur.
+import { chiffreLisible } from "@/lib/chiffre-saisi";
 
 /**
  * ─── UNE TVA, UN ACOMPTE, UNE REMISE : LE CHIFFRE QU'IL TAPE ─────────────────
@@ -27,11 +32,20 @@ import type { ApercuDuTaux, LectureDuTaux } from "@/lib/feuilles-du-taux";
  * `appli/soignee/facture.html`, page « ts ») : elle a quitté `devis-complet/`
  * pour les pièces communes. La TVA et la remise y ont chacune leur montage,
  * une seule fois pour les deux pièces (`FeuilleDeLaTva`, `FeuilleDeLaRemise`).
+ *
+ * **Un prix s'y tape aussi** (sa planche du 27 décembre 2026, la fiche d'un
+ * fournisseur) : toucher une ligne ouvre la même grande case, en euros
+ * (`signe`), et augmenter tous ses prix, la même case en pour cent. Une
+ * seconde feuille pour le même geste aurait divergé au premier ajustement.
  */
 
 type Props = {
   ouverte: boolean;
   titre: string;
+  /** Une ligne sous le titre, quand le chiffre a besoin d'être situé (« Son prix hors taxes, par sac »). */
+  sousTitre?: string | null;
+  /** Ce que le chiffre compte : un pourcentage, ou un prix en euros. */
+  signe?: "%" | "€";
   /** Le nom de la case pour un lecteur d'écran : ce que le chiffre veut dire. */
   nomDeLaCase: string;
   valeurInitiale: string;
@@ -54,6 +68,11 @@ type Props = {
     longueur: number;
   };
   bouton: (taux: string) => string;
+  /**
+   * Un second geste avec le même chiffre, sous le premier : l'étiquette lue en
+   * pépinière s'ajoute pour viser la suivante, ou s'ajoute et la tournée finit.
+   */
+  autre?: { bouton: string; repere: string; onValider: (taux: string) => void };
   repere: string;
   onValider: (taux: string, mot: string | null) => void;
   onFermer: () => void;
@@ -72,7 +91,11 @@ export default function FeuilleDuTaux(props: Props) {
 }
 
 function ContenuDeLaFeuille(props: Props) {
-  const [saisie, setSaisie] = useState(tauxEnMots(props.valeurInitiale));
+  const [saisie, setSaisie] = useState(chiffreLisible(props.valeurInitiale));
+  // **Aucun refus avant qu'il ait tapé** (27 décembre 2026) : la feuille d'une
+  // étiquette s'ouvre sur une case vide, que la lecture refuse, et l'écran
+  // annonçait une faute à qui n'avait encore rien écrit. Le bouton se tait.
+  const [tapee, setTapee] = useState(false);
   const caseRef = useRef<HTMLInputElement>(null);
   const [motSaisi, setMotSaisi] = useState("");
   const [motManque, setMotManque] = useState(false);
@@ -81,22 +104,28 @@ function ContenuDeLaFeuille(props: Props) {
 
   const lecture = props.lire(saisie);
   const taux = "taux" in lecture ? lecture.taux : null;
+  const refus = tapee && "refus" in lecture ? lecture.refus : null;
   const apercu = taux !== null && props.apercu ? props.apercu(taux) : null;
 
   return (
     <div data-atlas={props.repere}>
       <p
-        className="mb-4 text-[26px] leading-tight"
+        className={`${props.sousTitre ? "" : "mb-4 "}text-[26px] leading-tight`}
         style={{ fontFamily: font.display, color: colors.ink }}
       >
         {props.titre}
       </p>
+      {props.sousTitre && (
+        <p className="mb-4 mt-1 text-[14.5px]" style={{ color: colors.inkSoft }}>
+          {props.sousTitre}
+        </p>
+      )}
 
       <label
         className="flex h-[68px] items-baseline justify-end gap-2 rounded-[14px] px-[18px]"
         style={{
           backgroundColor: colors.card,
-          boxShadow: `inset 0 0 0 ${"refus" in lecture ? 2 : 1.5}px ${"refus" in lecture ? colors.carteAmbreTexte : colors.line}`,
+          boxShadow: `inset 0 0 0 ${refus ? 2 : 1.5}px ${refus ? colors.carteAmbreTexte : colors.line}`,
         }}
       >
         <input
@@ -104,9 +133,12 @@ function ContenuDeLaFeuille(props: Props) {
           inputMode="decimal"
           autoComplete="off"
           value={saisie}
-          onChange={(e) => setSaisie(e.target.value)}
+          onChange={(e) => {
+            setSaisie(e.target.value);
+            setTapee(true);
+          }}
           aria-label={props.nomDeLaCase}
-          aria-invalid={"refus" in lecture || undefined}
+          aria-invalid={refus ? true : undefined}
           data-atlas={`${props.repere}-case`}
           className="h-full min-w-0 flex-1 border-0 bg-transparent p-0 text-right outline-none"
           style={{
@@ -120,18 +152,18 @@ function ContenuDeLaFeuille(props: Props) {
           className="text-[26px]"
           style={{ fontFamily: font.display, color: colors.inkSoft }}
         >
-          %
+          {props.signe ?? "%"}
         </span>
       </label>
 
-      {"refus" in lecture && (
+      {refus && (
         <p
           className="mt-2 text-[14.5px]"
           role="alert"
           style={{ color: colors.carteAmbreTexte }}
           data-atlas={`${props.repere}-refus`}
         >
-          {lecture.refus}
+          {refus}
         </p>
       )}
 
@@ -256,15 +288,23 @@ function ContenuDeLaFeuille(props: Props) {
         >
           {props.bouton(taux ?? props.valeurInitiale)}
         </PrimaryButton>
+        {props.autre && (
+          <div className="mt-2.5">
+            <PrimaryButton
+              secondaire
+              disabled={taux === null}
+              onClick={() => {
+                if (taux !== null) props.autre?.onValider(taux);
+              }}
+              repere={props.autre.repere}
+              pleineLargeur
+            >
+              {props.autre.bouton}
+            </PrimaryButton>
+          </div>
+        )}
       </div>
-      <button
-        type="button"
-        onClick={props.onFermer}
-        className="mt-2 block min-h-[44px] w-full text-center text-[15px] font-semibold"
-        style={{ color: colors.inkSoft }}
-      >
-        Annuler
-      </button>
+      <AnnulerLaFeuille onClick={props.onFermer} />
     </div>
   );
 }

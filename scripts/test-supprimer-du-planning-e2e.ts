@@ -47,7 +47,7 @@ async function cas(nom: string, fn: () => Promise<void>) {
 }
 
 const QUESTION = '[data-atlas="question-suppression"]';
-const ANNULER_LE_RETRAIT = /^Annuler le retrait de /;
+const ANNULER_LE_RETRAIT = /^Annuler le retrait /;
 
 /** Un chantier dont le devis est parti : c'est ce qui a sa place au planning. */
 async function chantierAuPlanning(page: Page, prefixe: string): Promise<{ id: string; nom: string }> {
