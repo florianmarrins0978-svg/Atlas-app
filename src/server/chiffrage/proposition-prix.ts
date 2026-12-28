@@ -44,7 +44,7 @@ import {
   type LigneVendable,
   type PrestationAGrouper,
 } from "../../lib/lignes-vendables";
-import { auTauxSiJuste, mesureDuTravail, quantiteCommerciale, prevenirQuantiteNonMultipliee } from "../../lib/quantite-commerciale";
+import { auTauxSiJuste, mesureDuTravail, prevenirQuantiteNonMultipliee } from "../../lib/quantite-commerciale";
 import {
   CELLULE_GRUMES,
   celluleAbattage,
@@ -870,11 +870,12 @@ async function propositionAvecMainOeuvre(
 
   const ids = (l: LigneVendable) => l.prestations.map((p) => p.id).filter((id): id is string => !!id);
   // **La quantité physique survit même sans prix** : la mesure que sa grille a
-  // su lire d'abord (« 800 ml » dans un libellé d'avant le lot B), la quantité
-  // commerciale ensuite, comme dans le découpage (`decouperEnLignes`).
+  // su lire d'abord (« 800 ml » dans un libellé d'avant le lot B), la mesure de
+  // son travail ensuite (`mesureDuTravail`), comme dans le découpage
+  // (`decouperEnLignes`).
   const auForfait = (l: LigneVendable, montant: string | null, mesure?: PrixLigne): LigneProposee => {
     if (montant === null) {
-      const q = quantiteCommerciale(l.prestations);
+      const q = mesureDuTravail(l.prestations);
       const lue = mesure?.quantite !== undefined;
       return {
         libelle: l.libelle,
@@ -889,7 +890,7 @@ async function propositionAvecMainOeuvre(
     // près** : « 800 ml × 1,05 € » se relit, « 1 × 840 € » efface ce qu'il a
     // dicté. Sinon, un forfait juste vaut mieux qu'un prix unitaire arrondi
     // dont le total ne tomberait plus sur sa main d'œuvre.
-    const q = mesure?.quantite !== undefined ? { quantite: mesure.quantite, unite: mesure.unite ?? null } : quantiteCommerciale(l.prestations);
+    const q = mesure?.quantite !== undefined ? { quantite: mesure.quantite, unite: mesure.unite ?? null } : mesureDuTravail(l.prestations);
     const auTaux = auTauxSiJuste(montant, q);
     return auTaux
       ? { libelle: l.libelle, montant, ...auTaux, prestationIds: ids(l) }
@@ -1159,8 +1160,8 @@ async function decouperEnLignes(
       //
       // La mesure que le chiffrage a su lire passe d'abord — elle vaut pour les
       // prestations d'avant le lot B, qui ne portent leur longueur que dans leur
-      // libellé. La quantité commerciale prend le relais ensuite.
-      const q = quantiteCommerciale(l.prestations);
+      // libellé. La mesure de son travail prend le relais ensuite.
+      const q = mesureDuTravail(l.prestations);
       const quantite = c.quantite ?? q.quantite;
       const unite = c.quantite !== undefined ? (c.unite ?? null) : q.unite;
       return { libelle: l.libelle, montant: null, quantite, unite, prixUnitaire: "0", prestationIds };
@@ -1301,7 +1302,7 @@ export async function prixDeLaLigne(
   // surface, et le tarif qu'on en tirait vendait 1 500 € n'importe quelle allée.
   const dicte = prixDicteDeLaLigne(ligne.prestations);
   if (dicte !== null) {
-    const auTaux = auTauxSiJuste(dicte, quantiteCommerciale(ligne.prestations));
+    const auTaux = auTauxSiJuste(dicte, mesureDuTravail(ligne.prestations));
     return {
       prix: dicte,
       ...(auTaux ?? {}),
@@ -1322,7 +1323,7 @@ export async function prixDeLaLigne(
   const saMesure = mesureDuTravail(ligne.prestations);
   const nomme = prixDUneLigneDictee(
     membresDuLibelle(ligne.libelle)[0] ?? ligne.libelle,
-    // `quantiteCommerciale` rend un nombre positif écrit en chiffres, ou « 1 ».
+    // `mesureDuTravail` rend un nombre positif écrit en chiffres, ou « 1 ».
     Number(saMesure.quantite),
     {
       tarifs: (await listerTarifs(ctx))
@@ -1694,7 +1695,7 @@ async function completerParSesAchats(ctx: Ctx, chantierId: string, vente: Propos
     vente.lignes.length > 0
       ? vente.lignes
       : lignesVendables(prestations).lignes.map((l) => {
-          const q = quantiteCommerciale(l.prestations);
+          const q = mesureDuTravail(l.prestations);
           return {
             libelle: l.libelle,
             montant: null,

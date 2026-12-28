@@ -57,7 +57,9 @@ export type PrestationVendue = {
 };
 
 /**
- * La quantité commerciale d'une ligne, d'après les prestations qu'elle vend.
+ * La quantité commerciale d'une ligne, d'après les prestations qu'elle vend,
+ * accessoires compris. Le chiffrage la lit par `mesureDuTravail`, qui écarte
+ * d'abord les accessoires : c'est la seule porte vers une ligne.
  *
  * **Une seule règle, et elle est volontairement stricte :** la quantité se
  * dérive quand la ligne vend **exactement une** prestation qui porte une mesure

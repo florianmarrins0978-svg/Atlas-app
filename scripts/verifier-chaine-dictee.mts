@@ -5,7 +5,7 @@ import { getConfigIA } from "../src/server/ai/config";
 import { extraire } from "../src/server/ai/services/extraction-service";
 import { structureDeLaPrestation } from "../src/lib/prestation-structuree";
 import { lignesVendables } from "../src/lib/lignes-vendables";
-import { quantiteCommerciale } from "../src/lib/quantite-commerciale";
+import { mesureDuTravail } from "../src/lib/quantite-commerciale";
 import { nature } from "../src/lib/natures-prestation";
 import { signatureV2 } from "../src/lib/comparabilite-prix";
 import { techniqueDeLAbattage } from "../src/lib/grille-prix";
@@ -351,7 +351,7 @@ async function jouer(dictee: string, attendu: typeof ATTENDU): Promise<number> {
   console.log("\n--- 4. Les lignes du devis -------------------------------------\n");
   const { lignes, absorbes } = lignesVendables(prestations);
   for (const l of lignes) {
-    const q = quantiteCommerciale(l.prestations);
+    const q = mesureDuTravail(l.prestations);
     console.log(
       `  [${l.cle}${l.principal ? " · principale" : ""}] ${l.libelle.replace(/\n/g, " / ")}\n` +
         `     quantité vendue : ${q.quantite} ${q.unite ?? "(forfait)"} · ` +

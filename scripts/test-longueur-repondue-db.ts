@@ -130,6 +130,17 @@ async function main() {
     assert.deepStrictEqual({ quantite: l.quantite, unite: l.unite, montant: l.montant }, { quantite: 25, unite: "ml", montant: 0 });
   });
 
+  // **La revue des oublis du 28 décembre 2026** : la ligne réunie gardait « 1 »
+  // quand aucun prix ne la chiffrait, alors que son tarif, posé ensuite, se
+  // multiplie par les 25 ml de la haie (`mesureDuTravail`).
+  await test("HAIE ET RAMASSAGE SANS AUCUN PRIX : la ligne réunie à chiffrer porte les 25 ml de la haie", async () => {
+    const A = await entreprise("Reunie sans prix");
+    const c = await haieDictee(A, null, null, true);
+    await repondreLaLongueur(A, c, "25");
+    const l = await laLigne(A, c);
+    assert.deepStrictEqual({ quantite: l.quantite, unite: l.unite, montant: l.montant }, { quantite: 25, unite: "ml", montant: 0 });
+  });
+
   await test("DICTÉE AVEC SA LONGUEUR : aucune question, et ses 20 ml dictés font la ligne", async () => {
     const A = await entreprise("Dictee");
     await creerTarif(A, { intitule: "Taille de haie de thuyas", prix: "12", unite: "ml" });
