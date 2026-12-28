@@ -4,7 +4,7 @@ import path from "node:path";
 import { Pool } from "pg";
 
 // ─────────────────────────────────────────────────────────────────────────────
-// 0272 SUR UNE BASE QUI A DÉJÀ VÉCU (`CLAUDE.md`, invariant 6).
+// 0273 SUR UNE BASE QUI A DÉJÀ VÉCU (`CLAUDE.md`, invariant 6).
 //
 // La migration pose une unicité (id, entreprise_id) sur des lignes qui
 // existent, puis une clé double de `prix_achat` vers lui-même. Une base vide
@@ -13,11 +13,11 @@ import { Pool } from "pg";
 // migre chez lui (`atlas_owner`, sans BYPASSRLS).
 //
 // Elle se joue dans un schéma à elle : la table de 0132 telle qu'elle est
-// avant 0272, sans toucher à celle des autres suites.
+// avant 0273, sans toucher à celle des autres suites.
 // ─────────────────────────────────────────────────────────────────────────────
 
-const FICHIER_0272 = path.join(__dirname, "..", "drizzle", "0272_un_devis_retire_emporte_ses_prix.sql");
-const SCHEMA = `epreuve_0272_${process.pid}`;
+const FICHIER_0273 = path.join(__dirname, "..", "drizzle", "0273_un_devis_retire_emporte_ses_prix.sql");
+const SCHEMA = `epreuve_0273_${process.pid}`;
 const A = "11111111-1111-1111-1111-111111111111";
 const B = "22222222-2222-2222-2222-222222222222";
 
@@ -60,7 +60,7 @@ async function main() {
   }
   const pool = new Pool({ connectionString: url });
   const client = await pool.connect();
-  const sql0272 = readFileSync(FICHIER_0272, "utf8");
+  const sql0273 = readFileSync(FICHIER_0273, "utf8");
   const dansSon = async <T>(entreprise: string, fn: () => Promise<T>): Promise<T> => {
     await client.query(`SELECT set_config('app.entreprise_id', $1, false)`, [entreprise]);
     try {
@@ -89,12 +89,12 @@ async function main() {
       );
     }
 
-    console.log("=== 0272 sur une base qui a déjà vécu ===");
+    console.log("=== 0273 sur une base qui a déjà vécu ===");
 
     await cas("elle s'applique sous le rôle qui migre, et ne touche à aucune ligne", async () => {
       await client.query("BEGIN");
       try {
-        await client.query(sql0272);
+        await client.query(sql0273);
         await client.query("COMMIT");
       } catch (e) {
         await client.query("ROLLBACK");
@@ -103,11 +103,11 @@ async function main() {
       assert.equal(await compter(A), "3");
       assert.equal(await compter(B), "3");
       const vides = await dansSon(A, async () => (await client.query(`SELECT count(*)::int AS n FROM "prix_achat" WHERE "remplace_id" IS NOT NULL`)).rows[0].n);
-      assert.equal(vides, 0, "un remplacement d'avant 0272 a reçu une trace devinée");
+      assert.equal(vides, 0, "un remplacement d'avant 0273 a reçu une trace devinée");
     });
 
     await cas("rejouée, elle ne change rien", async () => {
-      await client.query(sql0272);
+      await client.query(sql0273);
       const { rows } = await client.query<{ n: number }>(
         `SELECT count(*)::int AS n FROM pg_constraint WHERE conrelid = '"prix_achat"'::regclass AND conname IN ('prix_achat_id_entreprise_uk', 'prix_achat_remplace_fk')`
       );
@@ -148,7 +148,7 @@ async function main() {
     await pool.end();
   }
 
-  console.log(`\n${echecs === 0 ? "✅" : "❌"} 0272 sur une base habitée : ${echecs} échec(s).`);
+  console.log(`\n${echecs === 0 ? "✅" : "❌"} 0273 sur une base habitée : ${echecs} échec(s).`);
   if (echecs > 0) process.exit(1);
 }
 

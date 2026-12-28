@@ -8,8 +8,11 @@
 # défaite, aucune donnée n'est perdue. C'est sûr parce que le dépôt suit la
 # règle « étendre, puis contracter plus tard »
 # (`.claude/rules/deployment-safety.md`) : une version d'avant tourne sur le
-# schéma d'après. Revenir avant une migration qui CONTRACTE (une colonne
-# retirée) ferait tomber des écrans : la vérification finale le dirait.
+# schéma d'après. Une migration qui CONTRACTE (le verrou de `entreprises`, 0272)
+# laisse derrière elle des versions qui n'y tournent plus, et la vérification
+# finale ne le verrait pas : elle ne regarde que la réponse et la version. Elle
+# écrit donc son plancher, et le retour refuse un commit qui ne le franchit pas
+# (`scripts/plancher-du-retour.mjs`).
 
 name: Revenir en arrière sur Scaleway
 
@@ -37,7 +40,10 @@ jobs:
       REGISTRE: ${{ vars.SCW_REGISTRE }}
       COMMIT: ${{ inputs.commit }}
     steps:
+      # Toute l'histoire : le plancher se lit dans le `drizzle/` du commit visé.
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
 
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
@@ -51,6 +57,9 @@ jobs:
           [[ "$COMMIT" =~ ^[0-9a-f]{12}$ ]] || { echo "::error::« $COMMIT » n'est pas un commit de 12 caractères."; exit 1; }
           echo "$SCW_SECRET_KEY" | docker login "${REGISTRE%%/*}" -u nologin --password-stdin
           docker manifest inspect "$REGISTRE/cause:$COMMIT" > /dev/null || { echo "::error::Aucune image cause:$COMMIT dans le registre."; exit 1; }
+
+      - name: Vérifier que ce code tourne sur la base
+        run: node scripts/plancher-du-retour.mjs "$COMMIT"
 
       - name: Faire servir cette image
         run: node scripts/deployer-scaleway.mjs basculer --conteneur "${{ vars.SCW_CONTENEUR_APPLI }}" --image "$REGISTRE/cause:$COMMIT"

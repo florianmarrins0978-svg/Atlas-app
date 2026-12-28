@@ -5112,7 +5112,7 @@ export const prixAchat = pgTable("prix_achat", {
   devisRecuId: uuid("devis_recu_id"),
   /** Migration 0139 : le prix qu'une facture a remplacé, montré barré. */
   prixAvant: numeric("prix_avant", { precision: 12, scale: 2 }),
-  /** Migration 0272 : la ligne que ce prix a remplacée, rendue si son devis se retire. */
+  /** Migration 0273 : la ligne que ce prix a remplacée, rendue si son devis se retire. */
   remplaceId: uuid("remplace_id"),
   createdBy: uuid("created_by").references(() => users.id),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
