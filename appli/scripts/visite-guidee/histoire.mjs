@@ -208,6 +208,11 @@ async function figer(nom, { attendre, p = page } = {}) {
   }
   ecrans.push({ nom, ...(await figerLaPage(p, p.context())) });
   console.log(`figé : ${nom}`);
+  if (process.env.SONDE) {
+    await p.evaluate(() => { window.__sonde = 0; addEventListener("pointermove", () => window.__sonde++, { capture: true }); });
+    await p.mouse.move(3, 3); await p.mouse.move(7, 9); await p.waitForTimeout(300);
+    console.log(`  sonde ${nom} : ${await p.evaluate(() => window.__sonde)} mouvements reçus`);
+  }
   if (nom === jusqua) throw new Fin();
 }
 const aller = async (url, p = page) => { await p.goto(new URL(url, BASE).toString()); await p.waitForLoadState("networkidle"); };
