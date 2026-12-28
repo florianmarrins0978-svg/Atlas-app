@@ -146,6 +146,8 @@ export async function completerLaFicheDuClientAction(
   const client = await getClient(ctx, data.clientId);
   if (!client) return { ok: false, raison: "Ce client n'existe plus. Retapez son nom." };
   await completerLaFicheReconnue(ctx, client, data);
+  // Sa fiche a changé : la page du client gardée pour le retour se relit.
+  declarerLEcriture();
   return { ok: true };
 }
 

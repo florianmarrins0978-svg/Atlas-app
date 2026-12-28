@@ -1555,8 +1555,8 @@ délibérément autorisé depuis le 3 août, et il faisait disparaître la factu
 **Ce qui a changé structurellement.** Un seul cœur, `rangement()`, et deux portes
 selon la donnée dont on dispose :
 
-- `ongletDuChantier(statut, date)` — pour les écrans, qui ont le statut affiché ;
-- `ongletDepuisJalons(date, termineAt, factureEnvoyeeAt)` — pour les dépôts, qui
+- `ongletDuChantier(statut, pose)` — pour les écrans, qui ont le statut affiché ;
+- `ongletDepuisJalons(pose, termineAt, factureEnvoyeeAt)` — pour les dépôts, qui
   ont les jalons datés. Leur faire dériver le statut aurait été la troisième
   recopie.
 - `estAuPlanning(...)` — **le filtre du planning, sorti du composant.** C'est le
@@ -3558,8 +3558,9 @@ l'endroit d'où on l'atteint.
 ### Ce qui a été vérifié et n'était pas un défaut
 
 `listerChantiersTermines` compte un chantier du 20 comme terminé **le 21**, pas
-le 20 à minuit : `ongletDepuisJalons` range sur `datePlanifiee < aujourdHui`, et
-la journée entière reste au planning. C'est de là que le patron clôture en
+le 20 à minuit : `ongletDepuisJalons` range sur son dernier jour posé
+(`dernierJourDuChantier` < `aujourdHui`, §780), et la journée entière reste au
+planning. C'est de là que le patron clôture en
 rentrant.
 
 ---
@@ -34061,7 +34062,7 @@ pour tout client, même reconnu avec un devis envoyé sur un autre chantier.
 | | |
 |---|---|
 | la question | posée AVANT de créer le chantier, sinon le doublon est déjà né |
-| les candidats | chantiers du client, devis `envoye`, aucune facture `emise` (`chantierDuClientAFacturer`) |
+| les candidats | chantiers du client, devis `envoye` ou facture en brouillon (hors passage de contrat, §780), aucune facture `emise` (`chantierDuClientAFacturer`) |
 | le choix | pur, dans `src/lib/chantier-a-facturer.ts` : un seul, ou un seul à l'adresse saisie ; plusieurs, on refuse |
 | un devis en brouillon | n'en fait pas un candidat : le client n'a vu aucun prix |
 | la date de fin | n'entre pas en jeu, comme pour « Fin de chantier » (§33) |
@@ -45205,3 +45206,21 @@ Contrôles : `test-metiers.ts` (la liste contre la NAFA, ses comptes, `metierEnB
 **0272 est la première migration qui contracte la base**, et elle écrit son plancher (`-- Plancher du code : 0271_verrou_des_entreprises.sql`) : le retour arrière manuel de Scaleway refuse un commit qui n'a pas 0271 (`scripts/plancher-du-retour.mjs`). Sans lui, un code d'avant 0271 remis en un geste aurait créé les comptes sans contexte, refusés, et ses tournées de nuit n'auraient vu aucun compte, sans que la vérification finale, qui ne regarde que la réponse et la version, le voie. Le journal du déploiement dit aussi sur combien de tables la lecture de la sauvegarde a été posée.
 
 Contrôles du premier temps : `test-verrou-des-entreprises-db.ts` (sous `atlas_app` : la création du compte et `creerEntreprise`, la liste des identifiants, chaque entreprise lue sous son contexte, le propriétaire qui lit la liste et écrit sous contexte) ; la tournée des impayés (`test-impaye-db.ts`) et celle du préavis d'effacement (`test-fermeture-compte-db.ts`), chacune vue rouge contre son code d'avant sous la RLS allumée ; `test-civilite.ts` (vu rouge contre une migration sans contexte) ; et toutes les suites base jouées contre une base verrouillée, puis contre la base du premier temps (`docs/lot-verrou-des-entreprises.md`).
+
+## §780 : La facture d'acompte pour tous, sur la facture
+
+*Sa A du 28 décembre 2026, sur `appli/soignee/facture-d-acompte-pour-tous.html` : une cliente particulière lui verse 700 € sur 3 000 € et veut sa facture d'acompte.*
+
+| Décision | Pourquoi |
+|---|---|
+| **« Facture d'acompte » sur la facture en brouillon** (`ReglementsRecus`, `offreSaFactureDAcompte`), la feuille du montant tapé puis du moyen, et `noterLAcompteEtFaireSaFacture` : l'acompte et sa pièce d'un seul geste, pour tout client | la facture d'acompte d'un particulier est permise (CGI art. 289 ne l'exige que d'un assujetti) ; le refus du particulier est retiré de `refusDeLaFactureDAcompte`. « La faire » sous l'acompte déjà noté reste offert aux seuls professionnels (`veutSaFactureDAcompte`) |
+| **sans devis, la pièce nomme les travaux** (`travaux`, le nom du chantier à l'émission) et sa TVA suit les lignes de la facture ce jour-là (`acompteDeSaFactureDAcompte`, `categoriesDeLaFacture`) ; `TvaDeLAcompte` dit son devis ou sa pièce (`pieceDeLAcompte`) | il n'y a pas de devis dont lire les taux ; le relevé de TVA, le FEC et le dossier du comptable nomment la pièce par `factureQuiLeNomme` |
+| **0274 étend seulement** : `devis_numero` nullable, `travaux` nullable, une contrainte veut l'un des deux ; aucune ligne réécrite | la table est immuable (0256) et chaque pièce émise porte son devis ; l'ancien code écrit toujours un devis (`.claude/rules/deployment-safety.md`) |
+| **l'ordre des refus avant le numéro** : moyen, montant, client, adresse, puis `attribuerNumero` | un refus rendu en valeur commit la transaction : un numéro pris avant serait perdu, et la suite des factures aurait un trou |
+| **le numéro du chèque d'un acompte facturé se tape encore** (`rienDeSaPieceNeChange`) | le papier de la facture d'acompte n'imprime que le moyen et la date ; la facture des travaux liste le numéro sous « Montants versés » |
+| **« Créer une facture » retombe sur la facture qui attend en brouillon**, hors passage de contrat, et range ce qu'il a tapé dans la fiche du client reconnu (`completerLaFicheDuClientAction`, la règle de `completerLaFiche`) | sans devis, il ouvrait un second chantier et une seconde facture vide ; le brouillon d'un passage se facture par son contrat ; le chemin qui retombe sautait l'enregistrement de la fiche |
+| **un chantier se range par son dernier jour posé** (`dernierJourDuChantier`, seul calcul, que lit aussi `dateDesTravauxProposee`) | sa question : un chantier de quatre jours passait dans Terminés le lendemain de son premier |
+
+Ouvert, et à lui : la facture née avant le dernier jour déclare le chantier terminé (`poserLaFactureBrouillon`, `termineAt`), comme « Fin de chantier » ; un chantier daté d'aujourd'hui quitte alors le planning (§33). Le lot ne change pas cette règle (`docs/lot-facture-d-acompte-pour-tous.md`).
+
+Contrôles : `test-facture-d-acompte-db.ts`, `test-facture-sans-devis-db.ts`, `test-migration-0274-base-habitee.ts` (la migration sur une base qui a des pièces, sous `FORCE RLS`), `test-onglet-chantier.ts`, `test-facture-d-acompte-e2e.ts` (par la porte : la pastille, 700 tapés, Virement, sa pièce), `test-facture-sans-devis-e2e.ts`.
