@@ -10,7 +10,7 @@
 | le téléphone se met en veille pendant qu'il dicte | **corrigé** : l'écran reste allumé tant qu'un micro écoute, sur les quatre micros de l'appli | `src/components/atlas/useEcranAllume.ts` (neuf), appelé par `magnetophone.ts`, `DicterDansLeDevis.tsx`, `DicterCoordonnees.tsx`, `AssistantSidebar.tsx` |
 | les sapins du GAEC sous la ligne du chêne | **défaut corrigé** (son choix A) : un prix d'achat ne se propose que si la ligne dit le premier mot qui compte du nom de l'article | `src/lib/prix-achat.ts` (`articleDuPrix`, `prixAchatsProposes`) ; la ligne du chêne disait « bois **coupé** », l'article « NORDMAN **COUPE** » |
 | rien sous « Plantation de Norman » | **corrigé en amont** : la dictée écoute désormais le mot de chacun de ses articles fournisseurs (« Nordman ») | `src/server/ai/indice-dictee.ts` |
-| le détail en double sous « Chêne face à la maison » | **consigne corrigée, pas vérifiable ICI** contre un vrai modèle : la clé OpenAI de cette session est à son plafond de dépense | `src/server/ai/services/extraction-service.ts` (la règle « "detail" ne redit jamais ce que "libelle" dit déjà ») |
+| le détail en double sous « Chêne face à la maison » | **corrigé**, vérifié contre le vrai modèle : 0 redite sur 4 des 5 passages, voir « Contre le vrai modèle » | `src/server/ai/services/extraction-service.ts` (la règle « "detail" ne redit jamais ce que "libelle" dit déjà ») |
 | un lien avec le crédit vide ou le nouvel essai | **aucun** : les trois défauts tiennent au code, pas à la panne de crédit | lecture de `devis-depuis-dictee.ts` : un essai repris ne double aucune ligne (`devisAPreparer`, `marquerDevisPrepare`) |
 
 ## Ce qui se passait
@@ -72,9 +72,20 @@ Le « Oui » a été lu comme la recommandation, la règle A ; c'est ce qui lui 
 | le verrou de l'écran | `git grep -l "new MediaRecorder" -- src` : les quatre micros le prennent | `git grep -l "useEcranAllume" -- src` : les quatre | `test-dictee-coupee-e2e.ts` : rouge sans l'appel, vert avec ; `test-dicter-dans-le-devis-e2e.ts`, `test-coordonnees-depuis-accueil-e2e.ts`, `test-assistant-en-tete-e2e.ts`, `test-assistant-joint-le-devis-e2e.ts`, `test-fil-assistant-e2e.ts` : verts |
 | la règle A des prix d'achat | `git grep -n "lesMieuxNommees(" -- src` : l'autre appel sert les tarifs de vente, laissés tels quels | `git grep -l "prixDUneLigneDictee(" -- src` : la liste sous la ligne, le devis dicté, les ajouts dictés au devis, l'outil de l'assistant | `test-prix-achat.ts` : un cas neuf, rouge sur l'ancienne règle, vert ; `test-devis-prix-achat-db.ts`, `test-gestes-des-prix-db.ts`, `test-devis-retire-emporte-ses-prix-db.ts`, `test-fournisseurs-partenaires-rls.ts`, `test-jour-d-une-piece-recue-db.ts`, `test-main-oeuvre-dictee-db.ts`, `test-main-oeuvre-partenaire-db.ts`, `test-main-oeuvre-s-additionne-db.ts`, `test-tarif-depuis-devis.ts` : verts ; `test-gestes-des-prix-e2e.ts`, `test-devis-depuis-dictee-e2e.ts` : verts ; et les 15 suites des appelants (`test-ajouts-dictes-db.ts`, `test-tarif-vide-assistant-db.ts`, `test-proposition-prix.ts`, `test-prix-dicte-db.ts`…) : vertes |
 | les articles dans l'indice de dictée | `git grep -n "construireIndiceDictee(" -- src` : l'indice ne se compose qu'ici | `git grep -l "indicePourDictee" -- src` : cinq appelants | `test-vocabulaire-dictee.ts` : un cas neuf sous `atlas_app`, rouge sur l'ancien code, vert ; `test-retouches-indice.ts` : vert |
-| la consigne du détail | `git grep -n '"detail"' -- src/server/ai/services` : la règle ne vit que dans l'extraction | `git grep -l "extraction-service" -- src` : le brouillon de la dictée | `test-metier-atlas.ts`, `test-forme-dictee.ts`, `test-rediger-un-libelle.ts`, `test-observation-diagnostic.ts`, `test-detail-de-la-ligne.ts` : verts. Contre un vrai modèle : pas vérifiable ICI (la clé de cette session : « reached its configured spend limit ») |
+| la consigne du détail | `git grep -n '"detail"' -- src/server/ai/services` : la règle ne vit que dans l'extraction | `git grep -l "extraction-service" -- src` : le brouillon de la dictée | `test-metier-atlas.ts`, `test-forme-dictee.ts`, `test-rediger-un-libelle.ts`, `test-observation-diagnostic.ts`, `test-detail-de-la-ligne.ts` : verts. Contre le vrai modèle : `scripts/eprouver-detail-de-la-liste.mts`, 0 redite |
 
 Et partout : `npx tsc --noEmit` à 0, ESLint à 0 sur les fichiers touchés, `test-pas-de-pansement.ts`, `test-pas-de-doublon.ts`, `test-pas-de-code-mort.ts`, `test-couches.ts`, `test-chartes-lisibles.ts`, `garde-tirets.mjs` : verts.
+
+## Contre le vrai modèle (ajout du 28 décembre, la clé rouverte)
+
+`scripts/eprouver-detail-de-la-liste.mts` : sept dictées avec liste « deux points » et façon de faire (chêne, laurier, cerisier, massif, platane, tilleul) et une sans liste (frêne), qui ne sont pas celle de l'exemple.
+
+| Consigne | Passages | Éléments de liste redits dans le détail |
+|---|---|---|
+| l'ancienne (`git show 116a421^:src/server/ai/services/extraction-service.ts`) | 1 | 0, parce que le modèle cassait les listes en lignes séparées (« Taille de mise en sécurité du chêne » puis « Broyage sur place ») et redisait la liste dans le détail : « Suppression du gros bois mort, réduction de la hauteur… » |
+| la nouvelle | 5 | 1 au premier passage (« arrachage des ronces avec leurs racines » : une précision, pas une redite), 0 aux quatre suivants |
+
+Trouvé en route : la nouvelle consigne jetait « le bois est coupé en 50 » (detail null sous le chêne). Corrigé dans l'exemple : une mesure dite va dans "description" ; vérifié : « bois coupé en 50 », « Branches coupées en un mètre » gardés. Le platane : nacelle et balisage vont parfois au matériel, parfois au détail, jamais perdus. Le script sait échouer : sans accès au modèle, il rend « ÉCHEC : le modèle n'a pas lu » et code 1.
 
 ## La revue indépendante
 

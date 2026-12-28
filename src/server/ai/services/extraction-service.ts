@@ -112,9 +112,10 @@ Règles absolues :
   deux fois le même travail. Quand "libelle" porte une liste (« deux points »), chaque élément de la
   liste est déjà écrit : "detail" ne garde que ce qu'aucun élément ne dit, sinon il vaut null.
     « chêne face à la maison deux points taille de mise en sécurité du gros bois mort, réduction de la
-      hauteur, broyage sur place, et on protège bien la toiture »
+      hauteur, broyage sur place, le bois est coupé en 50, et on protège bien la toiture »
       -> "libelle": "Chêne face à la maison :\\nTaille de mise en sécurité du gros bois mort\\nRéduction de la hauteur\\nBroyage sur place",
-         "detail": "Protection de la toiture."
+         "description": "bois coupé en 50", "detail": "Protection de la toiture."
+  Une mesure dite dans cette façon de faire ne se perd pas : elle va dans "description".
 
 ${REDIGER_UN_LIBELLE}
   "libelle" nomme le travail ; ses mesures restent dans "description", sa façon de faire dans "detail".
