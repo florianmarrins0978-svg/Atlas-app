@@ -216,10 +216,11 @@ async function figer(nom, { attendre, p = page } = {}) {
 /** « Voir le dossier », une fois ses dates ouvertes (`ArretDuDossier`) : le lien vers son aperçu. */
 const VOIR_LE_DOSSIER = '[data-atlas="dossier-en-cours"] a[href*="/apercu"]';
 const QUESTION_A_L_ASSISTANT = "Dans le devis de Mme Costa à Vertou, il y avait une ligne de claustra. Retrouve-la avec son prix.";
-// Dans l'aperçu, chaque morceau du PDF est un bouton, dans l'ordre de la page : le
-// tilleul, dernière ligne du devis, est celui qui précède les totaux.
+// Dans l'aperçu, chaque morceau du PDF est un bouton qui porte sa clé : `totaux`, ou
+// `ligne:<identifiant>` (`document-commun.ts`). Le tilleul se vise par son identifiant :
+// sa place change avec la dictée lue (le ramassage réuni à la haie, ou sur sa ligne).
 const LES_TOTAUX = '[data-atlas="ligne-a-couper"][data-cle="totaux"]';
-const LE_TILLEUL = '[data-atlas="ligne-a-couper"]:has(+ [data-atlas="ligne-a-couper"][data-cle="totaux"])';
+const laLigne = (id) => `[data-atlas="ligne-a-couper"][data-cle="ligne:${id}"]`;
 /** La tuile d'un moyen de paiement, par son moyen (`TuilesDuMoyen`), pas par son mot. */
 const TUILE = (moyen) => `[data-atlas="tuile-moyen"][data-moyen="${moyen}"]`;
 const aller = async (url, p = page) => { await p.goto(new URL(url, BASE).toString()); await p.waitForLoadState("networkidle"); };
@@ -476,9 +477,11 @@ async function histoire() {
   // L'aperçu : une nouvelle page avant le tilleul, un espace avant les totaux, puis
   // tout remis : le devis part sans ses coupures.
   await aller(devis);
+  tilleul = sql(`SELECT id FROM lignes_prix WHERE chantier_id = '${lefevre}' AND libelle ILIKE '%tilleul%' ORDER BY ordre LIMIT 1`);
+  if (!tilleul) throw new Error("Le devis de M. Lefèvre n'a pas de ligne pour le tilleul.");
   await toucher('[data-atlas="apercu-pdf"]');
   await figer("12-apercu-pdf", { attendre: '[data-atlas="page-pdf"]' });
-  await toucher(LE_TILLEUL);
+  await toucher(laLigne(tilleul));
   await figer("12b-apercu-ligne", { attendre: '[data-atlas="nouvelle-page-ici"]' });
   await toucher('[data-atlas="nouvelle-page-ici"]');
   await figer("12c-apercu-nouvelle-page", { attendre: '[data-atlas="saut-de-page"]' });
@@ -814,6 +817,7 @@ async function histoire() {
 const AUTRES_PORTES = { "/catalogue": "r-catalogue", "/documents/pdf?fichier=%2Fapi%2Ffactures%2Fexemple%2Fpdf&de=Exemple&titre=La+facture": "r-exemple-facture" };
 const nomDeLaPorte = (h) => AUTRES_PORTES[h] ?? (/^\/reglages\/[a-z0-9/-]+$/.test(h) ? "r-" + h.replace(/^\/reglages\//, "").replace(/\//g, "-") : null);
 let camion = null;
+let tilleul = null;
 
 let montants = null;
 try {
@@ -866,8 +870,7 @@ if (!sansPoser && !jusqua) {
   Object.assign(C.etapes.find((e) => e.etat === "24g-fiche-signee"), { dit: "Par vous et par l'équipe. Un particulier n'a pas à la recevoir : Cause la garde deux ans.", voir: '[data-atlas="fiche-signee"]' });
   Object.assign(C.etapes.find((e) => e.etat === "24h-fiche-pdf"), { titre: "La fiche, en PDF", dit: "Son croquis et les signatures, gardés avec le chantier." });
   C.etapes.find((e) => e.etat === "01c-assistant-question").dit = `« ${QUESTION_A_L_ASSISTANT} »`;
-  // Le devis a deux lignes : la haie, ramassage compris (sa règle du 7 août), et le tilleul.
-  Object.assign(C.etapes.find((e) => e.etat === "12-apercu-pdf"), { cible: LE_TILLEUL });
+  Object.assign(C.etapes.find((e) => e.etat === "12-apercu-pdf"), { cible: laLigne(tilleul) });
   Object.assign(C.etapes.find((e) => e.etat === "12c-apercu-nouvelle-page"), { cible: LES_TOTAUX, geste: "Touchez les totaux." });
   C.etapes.find((e) => e.etat === "12d-apercu-ligne-2").dit = "Pour aérer avant les totaux.";
   // La carte du haut est la réponse de Mme Costa, du 10 novembre : le devis parti est la ligne de M. Lefèvre.
