@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import Paquet from "@/components/atlas/reglages/Paquet";
+import Paquet, { styleTitreDePaquet } from "@/components/atlas/reglages/Paquet";
 import PastilleIcone from "@/components/atlas/reglages/PastilleIcone";
 import Picto from "@/components/atlas/reglages/Picto";
 import CocheRonde from "@/components/atlas/reglages/CocheRonde";
@@ -285,7 +285,7 @@ function PaquetTravail({ titre, onRetirer, children }: { titre: string; onRetire
             serif des titres sur tous les `h2`, et un titre de paquet est un libellé. */}
         <h2
           className="text-[13px] font-semibold uppercase"
-          style={{ color: colors.or, letterSpacing: "0.12em", fontFamily: font.body, fontWeight: 600 }}
+          style={styleTitreDePaquet}
         >
           {titre}
         </h2>

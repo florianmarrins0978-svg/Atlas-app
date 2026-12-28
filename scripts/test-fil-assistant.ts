@@ -23,6 +23,7 @@ import {
   viderFilAssistant,
   MESSAGES_GARDES,
 } from "../src/server/repositories/fil-assistant";
+import { insererEntrepriseBrute } from "./_sous-son-contexte";
 
 let echecs = 0;
 async function essai(nom: string, fn: () => Promise<void>) {
@@ -61,8 +62,7 @@ async function ajouterMembre(entrepriseId: string, marque: string): Promise<stri
 
 async function monterEntreprise(nom: string) {
   const marque = `${nom}-${randomUUID().slice(0, 8)}`;
-  const { rows: e } = await pg.query(`INSERT INTO entreprises (nom) VALUES ($1) RETURNING id`, [marque]);
-  const entrepriseId = e[0].id as string;
+  const entrepriseId = await insererEntrepriseBrute(pg, { nom: marque });
   const client = await pg.connect();
   try {
     await client.query("BEGIN");

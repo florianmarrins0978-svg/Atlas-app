@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useTransition } from "react";
+import { createContext, useContext, useEffect, useState, useTransition } from "react";
 import Link from "next/link";
 import type React from "react";
 import { colors, font, surPlein, voile } from "@/lib/design-tokens";
@@ -16,6 +16,7 @@ import {
   phraseDuFait,
   phraseDuPrevu,
   type CeQueLaFicheDit,
+  type PorteDeLHivernage,
 } from "@/lib/hivernage";
 import { grilleDuMois, jourLisibleCourt } from "@/lib/mois";
 import { moisEnTitre } from "@/lib/jour";
@@ -28,6 +29,44 @@ import {
   repondreSurLArrosageAction,
 } from "./actions-hivernage";
 import { supprimerChantierAction } from "@/app/planning/actions";
+
+/**
+ * LA PORTE DE SON HIVERNAGE, OUVERTE OU FERMÉE — « la B », sa demande du
+ * 26 décembre 2026 (`appli/soignee/porte-de-l-hivernage.html`). Sa ligne vit
+ * dans la plage du client, sous son téléphone ; la question qu'elle ouvre, à
+ * la place des cartes, sous la plage : les deux lisent le même état. Ouvrir
+ * n'écrit rien et n'ajoute aucune page à remonter ; c'est sa réponse qui écrit.
+ */
+const LaPorte = createContext<{ ouverte: boolean; ouvrir: (ouverte: boolean) => void } | null>(null);
+
+function useLaPorte() {
+  const porte = useContext(LaPorte);
+  if (!porte) throw new Error("La porte de son hivernage se pose dans AvecLaPorteDeLHivernage.");
+  return porte;
+}
+
+/** Ce qui tient la porte : sa plage et la carte de son arrosage. */
+export function AvecLaPorteDeLHivernage({ children }: { children: React.ReactNode }) {
+  const [ouverte, ouvrir] = useState(false);
+  return <LaPorte.Provider value={{ ouverte, ouvrir }}>{children}</LaPorte.Provider>;
+}
+
+/** La ligne sous son téléphone : son dessin, puis ce que `porteDeLHivernage` lui fait dire. */
+export function LigneDeLHivernage({ mot, children }: { mot: PorteDeLHivernage["mot"]; children: React.ReactNode }) {
+  const { ouverte, ouvrir } = useLaPorte();
+  return (
+    <button
+      type="button"
+      data-atlas="porte-hivernage"
+      aria-expanded={ouverte}
+      onClick={() => ouvrir(!ouverte)}
+      className="flex min-h-[40px] w-full items-center gap-2.5 text-left"
+    >
+      {children}
+      <span>{mot}</span>
+    </button>
+  );
+}
 
 /**
  * L'ARROSAGE DU CLIENT, SUR SA FICHE — sa planche du 5 novembre 2026
@@ -46,17 +85,23 @@ import { supprimerChantierAction } from "@/app/planning/actions";
  * une date et qu'elle se pose sur le planning »*) : le mois, le jour, puis le
  * matin, l'après-midi ou la journée, chaque moment disant ce qui y est déjà.
  * Rien ne se choisit d'office.
+ *
+ * **La porte ouverte pose sa question à la place** : une seule carte à cette
+ * place, et la même pour la question que la fiche pose d'elle-même.
  */
 export default function ArrosageDuClient({
   clientId,
   nomClient,
-  dit,
+  dit: ceQueDitLaFiche,
+  question,
   aujourdHui,
   peutPoser,
 }: {
   clientId: string;
   nomClient: string;
-  dit: NonNullable<CeQueLaFicheDit>;
+  dit: CeQueLaFicheDit;
+  /** La question qu'ouvre sa ligne (`porteDeLHivernage`) ; `null` : pas de ligne, son métier n'en a pas. */
+  question: PorteDeLHivernage["question"] | null;
   /** Le jour tel que le SERVEUR le compte, à l'heure de son atelier. */
   aujourdHui: string;
   /** Poser au planning, c'est écrire le planning : le patron et le commercial. */
@@ -66,12 +111,15 @@ export default function ArrosageDuClient({
   const [refus, setRefus] = useState<string | null>(null);
   const [tiroir, setTiroir] = useState<{ message: string; annuler: () => Promise<unknown> } | null>(null);
   const [feuilleOuverte, setFeuilleOuverte] = useState(false);
+  const porte = useLaPorte();
+  const dit = porte.ouverte ? question : ceQueDitLaFiche;
 
-  function repondre(question: "arrosage" | "hivernage", oui: boolean) {
+  function repondre(sur: "arrosage" | "hivernage", oui: boolean) {
     setRefus(null);
     demarrer(async () => {
-      const r = await repondreSurLArrosageAction(clientId, question, oui);
+      const r = await repondreSurLArrosageAction(clientId, sur, oui);
       if (!r.ok) setRefus(r.raison);
+      else porte.ouvrir(false);
     });
   }
 
@@ -92,7 +140,7 @@ export default function ArrosageDuClient({
 
   return (
     <>
-      {(dit.genre === "question-arrosage" || dit.genre === "question-hivernage") && (
+      {(dit?.genre === "question-arrosage" || dit?.genre === "question-hivernage") && (
         <div
           className="mx-[22px] mt-3 rounded-[6px] px-4 pb-4 pt-[14px]"
           data-atlas={dit.genre === "question-arrosage" ? "question-arrosage" : "question-hivernage"}
@@ -100,7 +148,7 @@ export default function ArrosageDuClient({
         >
           <p className="text-[16px] leading-[1.45]" style={{ color: colors.ink }}>
             <strong className="block font-bold" style={{ color: colors.carteBleuTexte }}>
-              {dit.genre === "question-arrosage" ? dit.pourquoi : "Il a un arrosage automatique."}
+              {dit.genre === "question-arrosage" ? dit.pourquoi : dit.arrosageSu ? "Il a un arrosage automatique." : "Arrosage automatique"}
             </strong>
             {dit.genre === "question-arrosage" ? "Ce client a un arrosage automatique ?" : "Vous faites son hivernage ?"}
           </p>
@@ -115,7 +163,7 @@ export default function ArrosageDuClient({
         </div>
       )}
 
-      {dit.genre === "a-hiverner" && (
+      {dit?.genre === "a-hiverner" && (
         <div className="mx-[22px] mt-3 rounded-[6px] px-4 pb-4 pt-[14px]" data-atlas="arrosage-a-hiverner" style={{ backgroundColor: colors.card }}>
           <div className="flex items-center gap-3">
             <Goutte taille={36} />
@@ -159,7 +207,7 @@ export default function ArrosageDuClient({
         </div>
       )}
 
-      {dit.genre === "hiverne" && (
+      {dit?.genre === "hiverne" && (
         <p className="mx-[22px] mt-3" data-atlas="hiverne-le">
           <span
             className="inline-flex min-h-[28px] items-center rounded-full px-3 text-[14px] font-bold"

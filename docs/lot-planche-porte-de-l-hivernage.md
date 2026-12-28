@@ -46,5 +46,5 @@ Les deux ouvrent la carte que la fiche pose déjà (« Vous faites son hivernage
 
 | | Qui |
 |---|---|
-| A, B, ou rien | lui |
-| que le « Oui » de la porte note les deux faits à la fois | lui, en choisissant |
+| ~~A, B, ou rien~~ | **sa réponse du 26 décembre 2026 : « La B »**, codée le 27 : `docs/lot-porte-de-l-hivernage.md` |
+| ~~que le « Oui » de la porte note les deux faits à la fois~~ | **tranché avec la B** : son « Oui » note les deux, et son « Non » ne note rien tant que rien ne dit son arrosage, comme la planche l'écrit |

@@ -6,6 +6,8 @@
 
 Sa réponse à la planche « Le métier de votre entreprise » (`docs/lot-planche-metier-de-l-entreprise.md`), qui posait quatre cases. Elle reste : elle raconte le chemin.
 
+**Codée le 27 décembre 2026** (*« Très bien code ça »*, `docs/lot-metier-de-l-entreprise.md`) : la liste vit depuis dans `src/lib/metiers.ts`, la planche la lit, et son contrôle contre la NAFA est `scripts/test-metiers.ts`, sur `scripts/fixtures/nafa-rev2.csv`. Les deux fichiers nommés plus bas, `metiers.mjs` et `verifier-metiers.mjs`, sont retirés : ils auraient fait une seconde liste.
+
 ## Le verdict
 
 | Point | Verdict | Ce qui le fonde |
@@ -62,5 +64,5 @@ Figée par `appli/scripts/metier-de-l-entreprise/figer.mjs`, composée par `comp
 
 | | Qui |
 |---|---|
-| la planche telle quelle, ou ce qu'il faut changer : un nom de métier, un métier qui manque, la recherche dans la liste, le bandeau dans Mon entreprise | lui |
-| le code, sur son accord : une colonne neuve sur les entreprises, vide pour les comptes d'aujourd'hui ; la liste dans `src/lib/` ; le bandeau partagé par la création du compte et Mon entreprise ; la ligne réservée aux trois métiers du jardin, ou à qui n'a rien choisi. Puis une seule batterie pour les trois lots (le devis accepté, la porte, le métier) | la session, sur son « oui » |
+| ~~la planche telle quelle, ou ce qu'il faut changer~~ : **répondu le 27 décembre 2026**, « Très bien code ça ». Restent à lui, s'il le veut : une recherche dans la liste, un nom ou un métier à changer (`TODO.md`) | lui |
+| ~~le code~~ : **codé le 27 décembre 2026** (`docs/lot-metier-de-l-entreprise.md`). Reste la batterie unique des trois lots (le devis accepté, la porte, le métier), puis `main` | la session, sur son « oui » |

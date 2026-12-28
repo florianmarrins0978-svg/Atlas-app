@@ -1,12 +1,11 @@
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
-import { eq } from "drizzle-orm";
 import { Pool } from "pg";
-import { db, pool } from "../src/server/db/client";
-import { entreprises } from "../src/server/db/schema";
+import { pool } from "../src/server/db/client";
 import { creerSonCompte } from "../src/server/repositories/creation-compte";
 import { mettreAJourEntreprise, reconfirmerLeSiret } from "../src/server/repositories/entreprises";
+import { sousSonContexte } from "./_sous-son-contexte";
 
 // ═══════════════════════════════════════════════════════════════════════════
 // UN SIRET QUE LE REGISTRE N'A PAS CONFIRMÉ (migration 0196)
@@ -61,9 +60,12 @@ async function compte(siret: string | undefined, siretConfirme?: boolean) {
   return { utilisateurId: r.utilisateurId, entrepriseId: r.entrepriseId };
 }
 async function drapeau(entrepriseId: string) {
-  const [e] = await db.select({ a: entreprises.siretAConfirmer }).from(entreprises).where(eq(entreprises.id, entrepriseId));
-  assert.ok(e, "entreprise introuvable : rien n'a été éprouvé");
-  return e.a;
+  // Lu sous son contexte, que le verrou de `entreprises` (§779) exige.
+  const { rows } = await sousSonContexte(pool, entrepriseId, (c) =>
+    c.query<{ a: boolean }>("SELECT siret_a_confirmer AS a FROM entreprises WHERE id = $1", [entrepriseId])
+  );
+  assert.ok(rows[0], "entreprise introuvable : rien n'a été éprouvé");
+  return rows[0].a;
 }
 
 async function main() {
@@ -120,7 +122,8 @@ async function main() {
   } finally {
     serveur.close();
     for (const c of crees) {
-      await admin.query("DELETE FROM entreprises WHERE id = $1", [c.entrepriseId]);
+      // Le propriétaire n'efface sa ligne que sous son contexte (§779).
+      await sousSonContexte(admin, c.entrepriseId, (cl) => cl.query("DELETE FROM entreprises WHERE id = $1", [c.entrepriseId]));
       if (c.email) await admin.query("DELETE FROM users WHERE email = $1", [c.email]);
       if (c.siren) await admin.query("DELETE FROM essais_par_siren WHERE siren = $1", [c.siren]);
     }

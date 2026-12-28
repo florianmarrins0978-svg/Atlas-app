@@ -1,5 +1,4 @@
-import { sql } from "drizzle-orm";
-import { db } from "../db/client";
+import { sousLEntreprise } from "../db/chaque-entreprise";
 import { withEntreprise } from "../db/with-entreprise";
 import type { Ctx } from "./context";
 
@@ -35,11 +34,7 @@ export function executeurDeSession(ctx: Ctx): Executeur {
  * donnée envoyée par le client.
  */
 export function executeurParEntreprise(entrepriseId: string): Executeur {
-  return (fn) =>
-    db.transaction(async (tx) => {
-      await tx.execute(sql`SELECT set_config('app.entreprise_id', ${entrepriseId}, true)`);
-      return fn(tx);
-    });
+  return (fn) => sousLEntreprise(entrepriseId, fn);
 }
 
 /**

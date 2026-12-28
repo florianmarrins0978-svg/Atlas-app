@@ -83,6 +83,7 @@ export default async function IdentitePage() {
       <IdentiteClient
         initial={{
           nom: e?.nom ?? "",
+          metier: e?.metier ?? "",
           formeJuridique: e?.formeJuridique ?? "",
           moisFinExercice: e?.moisFinExercice ?? MOIS_FIN_PAR_DEFAUT,
           adresse: e?.adresse ?? "",

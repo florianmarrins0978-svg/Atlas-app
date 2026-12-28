@@ -19,7 +19,8 @@ import { composerFicheClient, type FicheClient } from "@/lib/fiche-client";
 import { resteDu } from "@/lib/exigibilite-tva";
 import { jourDeRangement, rangerParNom } from "@/lib/bandes-clients";
 import { dateAbregee, jourIso } from "@/lib/jour";
-import { aHiverner } from "@/lib/hivernage";
+import { aHiverner, PIECES_QUI_REPONDENT } from "@/lib/hivernage";
+import { lireLesPiecesQuiParlent, SES_REPONSES } from "./hivernage";
 import { avoirsDesFactures } from "./avoirs";
 import { facturesDAcompteDesChantiers } from "./factures-d-acompte";
 import { receptionEnMots, type ReceptionLisible } from "@/lib/reception-facture";
@@ -661,18 +662,16 @@ export type ClientEnListe = {
  * d'additionner ce qu'un client doit finiraient par se contredire, et c'est LUI
  * qui verrait la différence, d'un écran à l'autre.
  */
-export async function listerFichesClients(ctx: Ctx): Promise<ClientEnListe[]> {
+export async function listerFichesClients(ctx: Ctx, maintenant: Date = new Date()): Promise<ClientEnListe[]> {
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
-    const [sesClients, sesChantiers] = await Promise.all([
+    const [sesClients, sesChantiers, piecesQuiRepondent] = await Promise.all([
       tx
         .select({
           id: clients.id,
           nom: clients.nom,
           adresse: clients.adresse,
           civilite: clients.civilite,
-          arrosageAutomatique: clients.arrosageAutomatique,
-          hivernageParNous: clients.hivernageParNous,
-          hiverneLe: clients.hiverneLe,
+          faits: SES_REPONSES,
         })
         .from(clients)
         // **Un client supprimé quitte la liste, même retenu par une pièce** :
@@ -691,6 +690,10 @@ export async function listerFichesClients(ctx: Ctx): Promise<ClientEnListe[]> {
         })
         .from(chantiers)
         .where(and(eq(chantiers.entrepriseId, ctx.entrepriseId), isNull(chantiers.deletedAt))),
+      // **La goutte ne lit que les pièces qui répondent à sa place**, par la
+      // lecture de sa fiche (`lireLesPiecesQuiParlent`) : un aller de plus, et
+      // non les lignes de toutes ses factures (sa plainte du 24 décembre).
+      lireLesPiecesQuiParlent(tx, ctx.entrepriseId, PIECES_QUI_REPONDENT),
     ]);
 
     if (sesClients.length === 0) return [];
@@ -854,7 +857,7 @@ export async function listerFichesClients(ctx: Ctx): Promise<ClientEnListe[]> {
     for (const f of sesFactures) ranger(clientDuChantier.get(f.chantierId), pieceDeFacture(f));
     for (const p of sesImportees) ranger(p.clientId, pieceImportee(p));
 
-    const aujourdHui = jourIso(new Date());
+    const aujourdHui = jourIso(maintenant);
     const liste = sesClients.map((client) => {
       const aLui = sesChantiers.filter((c) => c.clientId === client.id);
       const composables = aLui.map((c) => {
@@ -899,7 +902,14 @@ export async function listerFichesClients(ctx: Ctx): Promise<ClientEnListe[]> {
         pieces: rangerDuPlusRecent(piecesParClient.get(client.id) ?? []),
         // La goutte de sa planche du 5 novembre 2026 : la règle vit dans
         // `src/lib/hivernage.ts`, la liste ne fait que la porter.
-        aHiverner: aHiverner(client, aujourdHui),
+        aHiverner: aHiverner(
+          {
+            faits: client.faits,
+            // Un client dont aucun devis accepté ne parle d'arrosage n'a pas d'entrée.
+            pieces: piecesQuiRepondent.get(client.id) ?? [],
+          },
+          aujourdHui
+        ),
       };
     });
 

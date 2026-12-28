@@ -149,6 +149,11 @@ export const entreprises = pgTable("entreprises", {
   /** « SASU », « EI », « EURL »… Figure sur les documents (migration 0039). */
   formeJuridique: text("forme_juridique"),
   /**
+   * Son métier, un nom de `METIERS` (`src/lib/metiers.ts`), migration 0270.
+   * Vide : il n'a pas répondu, et la ligne de l'hivernage reste sur ses fiches.
+   */
+  metier: text("metier"),
+  /**
    * Les numéros de compte changés dans Réglages, par catégorie (migration
    * 0200). Vide : ceux que Cause propose. Relus par `lireNumerosChoisis`.
    */
@@ -1075,8 +1080,17 @@ export const clients = pgTable(
      * 2026). Trois faits posés par LUI, sur la fiche du client ou dans ses
      * coordonnées, jamais devinés d'une ligne de facture. NULL : jamais
      * demandé, et c'est ce qui fait paraître la question (`src/lib/hivernage.ts`).
+     * Un devis accepté qui écrit « arrosage automatique » le dit sans qu'il
+     * réponde (`sonArrosage`) : la pièce le porte, rien ne se recopie ici.
      */
     arrosageAutomatique: boolean("arrosage_automatique"),
+    /**
+     * Le jour où il a répondu sur l'arrosage (migration 0269) : sa réponse
+     * passe devant une pièce plus ancienne, une pièce plus récente passe
+     * devant elle. Une réponse d'avant la migration porte le jour où elle est
+     * passée : au plus tard ce jour-là. NULL : jamais répondu.
+     */
+    arrosageReponduLe: date("arrosage_repondu_le"),
     hivernageParNous: boolean("hivernage_par_nous"),
     /** Le jour où l'hivernage a été fait. Il vaut pour la saison qui le contient. */
     hiverneLe: date("hiverne_le"),

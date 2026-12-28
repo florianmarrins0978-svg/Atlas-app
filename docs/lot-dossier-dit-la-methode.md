@@ -102,7 +102,7 @@ avec sa raison ; et le point qu'elle n'avait pas pu trancher, corrigé aussi.
 | la mémoire (`git diff --cached --stat -- TODO.md`) | 10. `TODO.md` disait encore « à lui de choisir » | vrai ; corrigé : la section porte sa réponse (`TODO.md:99`), et le point de la méthode est barré ; `npx tsx scripts/test-todo-sans-titre-menteur.ts` vert |
 | la mémoire (`grep -n "lot-dossier-dit-la-methode" CHANGELOG.md`) | 11. pas d'entrée au `CHANGELOG.md` | vrai ; corrigé : `CHANGELOG.md:11`, sous `## 2026-12-27` |
 | la mémoire (`sed -n '184p' docs/lot-tva-methode-d.md`) | 12. le document de la méthode disait le point ouvert | vrai ; corrigé : tranché ; de même la ligne « A ou B » de `docs/lot-planche-dossier-dit-la-methode.md` |
-| la mémoire (`grep -n "^## §776" ARCHITECTURE.md`) | 13. §776 ne disait pas que le registre l'écrit | vrai ; corrigé : une ligne à son tableau, avec sa raison (`ARCHITECTURE.md:45152`) |
+| la mémoire (`grep -n "^## §780" ARCHITECTURE.md`) | 13. §780 (§776 avant la fusion de `main`) ne disait pas que le registre l'écrit | vrai ; corrigé : une ligne à son tableau, avec sa raison (`ARCHITECTURE.md:45223`) |
 | ce qu'elle n'a pas pu vérifier | les suites, `tsc`, la planche recomposée, les écrans, le niveau du seul lot ; et un règlement qui paie seul toute une facture à deux taux, qui faisait écrire la phrase | joué : « Les contrôles » ; le niveau se mesure sur la branche entière (la méthode et ce lot partent ensemble) ; le règlement qui paie tout : corrigé, il ne compte plus (`partageParReglement`), cas pur et cas de base « payée seule d'un coup », vus rouges sans la règle |
 
 ## Les contrôles, avec leurs chiffres

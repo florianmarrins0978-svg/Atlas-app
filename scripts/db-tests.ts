@@ -1,6 +1,7 @@
 import assert from "node:assert";
 import { Pool, type QueryResult } from "pg";
 import { nettoyerBase } from "./_test-db";
+import { insererEntrepriseBrute } from "./_sous-son-contexte";
 
 // Suite de tests de la couche de données, exécutée directement contre
 // PostgreSQL (atlas_test) — indépendante de Drizzle, pour tester les mécanismes
@@ -44,8 +45,7 @@ async function nettoyer() {
 
 // Crée une entreprise + utilisateur + adhésion, retourne leurs id.
 async function creerEntrepriseComplete(nom: string) {
-  const { rows: eRows } = await pool.query(`INSERT INTO entreprises (nom) VALUES ($1) RETURNING id`, [nom]);
-  const entrepriseId = eRows[0].id as string;
+  const entrepriseId = await insererEntrepriseBrute(pool, { nom: nom });
   const { rows: uRows } = await pool.query(
     `INSERT INTO users (email, nom) VALUES ($1, $2) RETURNING id`,
     [`${nom.toLowerCase().replace(/\s/g, "-")}@test.local`, nom]

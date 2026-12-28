@@ -4,6 +4,7 @@ import { pool } from "../src/server/db/client";
 import { AccesRefuseError } from "../src/server/db/with-entreprise";
 import { exporterEntreprise } from "../src/server/repositories/export-entreprise";
 import { nettoyerBase } from "./_test-db";
+import { insererEntrepriseBrute } from "./_sous-son-contexte";
 
 // Ce que doit prouver cette suite, et rien d'autre :
 //
@@ -32,8 +33,7 @@ async function test(nom: string, fn: () => Promise<void>) {
 }
 
 async function creerEntrepriseComplete(nom: string) {
-  const { rows: e } = await pool.query(`INSERT INTO entreprises (nom) VALUES ($1) RETURNING id`, [nom]);
-  const entrepriseId = e[0].id as string;
+  const entrepriseId = await insererEntrepriseBrute(pool, { nom: nom });
   const { rows: u } = await pool.query(`INSERT INTO users (email, nom) VALUES ($1,$2) RETURNING id`, [
     `${nom.toLowerCase().replace(/\s/g, "-")}@test.local`,
     nom,

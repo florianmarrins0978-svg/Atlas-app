@@ -7,6 +7,7 @@ import ChampAdresse from "@/components/atlas/ChampAdresse";
 import ChampTelephone from "./ChampTelephone";
 import ChampFormeJuridique from "./ChampFormeJuridique";
 import ChampFinDExercice from "./ChampFinDExercice";
+import BandeauDesMetiers from "@/components/atlas/reglages/BandeauDesMetiers";
 import { ficheDuRegistreAction, majIdentiteAction, type FicheDuRegistre } from "./actions";
 import AuRegistre from "@/components/atlas/AuRegistre";
 import { numeroTvaFrancais } from "@/lib/autoliquidation";
@@ -63,6 +64,8 @@ import { ceQuiManqueALaDeclaration, type CompteDeLActiviteACote } from "@/lib/se
  */
 type Identite = {
   nom: string;
+  /** Migration 0270 : son métier, un nom du bandeau ; vide, rien de choisi. */
+  metier: string;
   formeJuridique: string;
   /** Migration 0205 : le mois où finit l'année comptable (`src/lib/exercice.ts`). */
   moisFinExercice: number;
@@ -358,6 +361,17 @@ export default function IdentiteClient({
           manquant={manquent.has("nom")}
           empeche="Sans nom, vos documents n'ont pas d'émetteur."
         />
+        {/* Sa planche du 27 décembre 2026 (`appli/soignee/metier-en-bandeau.html`) :
+            sous le nom, et enregistré dès qu'il est choisi, comme la forme. */}
+        <LigneReglage libelle="Votre métier">
+          <BandeauDesMetiers
+            metier={valeurs.metier}
+            onChoix={(m) => {
+              ecrire("metier", m);
+              enregistrer({ metier: m });
+            }}
+          />
+        </LigneReglage>
         {/* Elle se CHOISIT depuis le 14 août : « Sas » tapé en minuscules
             partait tel quel sur chaque devis. */}
         <ChampFormeJuridique

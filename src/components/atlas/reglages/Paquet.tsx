@@ -1,6 +1,12 @@
 import { colors, font } from "@/lib/design-tokens";
 
 /**
+ * Le dessin d'un titre de paquet : le doré de l'appli, en petites capitales.
+ * Le bandeau déroulant nomme ses familles de la même voix (`BandeauDeroulant`).
+ */
+export const styleTitreDePaquet = { color: colors.or, letterSpacing: "0.12em", fontFamily: font.body, fontWeight: 600 } as const;
+
+/**
  * UN PAQUET DE RÉGLAGES : un titre doré, et ce qu'il range sur une plage.
  *
  * **Ce que la planche des Réglages soignés a tranché avec lui** (25 et
@@ -32,7 +38,7 @@ export default function Paquet({
         // libellé, pas un titre.
         <h2
           className="mb-2.5 text-[13px] font-semibold uppercase"
-          style={{ color: colors.or, letterSpacing: "0.12em", fontFamily: font.body, fontWeight: 600 }}
+          style={styleTitreDePaquet}
         >
           {titre}
         </h2>

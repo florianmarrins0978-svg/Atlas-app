@@ -1029,8 +1029,10 @@ claude/app-sur-ordinateur »), pas le téléphone. `TODO.md` le porte.
 quelle sur un fait nullable (`clients.arrosage_automatique`), elle écrivait
 « non » à chaque enregistrement de « Modifier ses coordonnées », même pour
 corriger un téléphone, et la question de la fiche disparaissait pour toujours.
-L'écran garde donc trois états (`SesCoordonnees.tsx`) et rend NULL tant qu'on
-n'a pas touché la case. **Et la goutte se lit à la MARQUE du chantier**
+L'écran garde donc trois états (`SesCoordonnees.tsx`), et depuis le
+26 décembre 2026 il n'envoie une case que si on l'a touchée : la case de
+l'arrosage se coche d'elle-même pour un devis accepté qui le nomme
+(`sonArrosage`), et la renvoyer l'écrivait comme sa réponse. **Et la goutte se lit à la MARQUE du chantier**
 (`chantiers.nature`), jamais à son libellé, que le patron réécrit.
 
 ## UNE NOTE SANS RÉSEAU (6 novembre 2026), sur `lot/note-sans-reseau`, pas sur `main`
@@ -1732,7 +1734,7 @@ avant `main`, **uniquement sur son accord**. Détail : `ARCHITECTURE.md` §421.
 |---|---|
 | **les écrans** | `src/app/termines/tva/collectee/`, `deductible/`, le tableau commun `TableauCalculette.tsx` |
 | **la porte** | `LigneMontant` avec `lien` : le mot ouvre, le chiffre copie ; sans `lien`, la rangée entière copie |
-| **la règle** | `src/lib/tva-par-taux.ts` : `regrouperParPiece` range les lignes du relevé par pièce (une facture, un avoir, un acompte sur devis) ; chaque ligne porte sa répartition, ses parts exactes sous « d'abord le taux le plus haut » ou ses poids à proportion, que `partsDesLignes` arrondit une fois, sans jamais changer un total (planche A du 26 décembre 2026, méthode des taux du 27, `ARCHITECTURE.md` §776) |
+| **la règle** | `src/lib/tva-par-taux.ts` : `regrouperParPiece` range les lignes du relevé par pièce (une facture, un avoir, un acompte sur devis) ; chaque ligne porte sa répartition, ses parts exactes sous « d'abord le taux le plus haut » ou ses poids à proportion, que `partsDesLignes` arrondit une fois, sans jamais changer un total (planche A du 26 décembre 2026, méthode des taux du 27, `ARCHITECTURE.md` §780) |
 | **le dépôt** | `piecesDuReleve` (`factures.ts`), qui prend le relevé que `tvaDeLaPeriode` a lu : « TVA collectée » et la liste de Ma TVA en font les mêmes pièces, sans seconde lecture |
 | **le surligné** | toucher une pièce ouvre sa facture surlignée (`lienDeLaPiece`, `src/app/termines/tva/piece-du-releve.ts`) ; la place se lit dans le PDF servi (`bandesDeLaPage`, `src/lib/surligner-le-papier.ts`), par les libellés que le papier imprime (`src/lib/lignes-du-papier.ts`) |
 | **les suites** | `test-tva-par-taux`, `test-tva-par-taux-db`, `test-surligner-le-papier` (toutes les typographies), `test-tva-calculette-e2e`, `test-tva-collectee-par-facture-e2e` |

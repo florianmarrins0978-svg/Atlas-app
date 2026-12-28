@@ -1,7 +1,7 @@
 import Link from "next/link";
 import EnTeteEcran from "@/components/atlas/EnTeteEcran";
 import EtatEcrit from "@/components/atlas/reglages/EtatEcrit";
-import Paquet from "@/components/atlas/reglages/Paquet";
+import Paquet, { styleTitreDePaquet } from "@/components/atlas/reglages/Paquet";
 import PastilleIcone from "@/components/atlas/reglages/PastilleIcone";
 import Picto from "@/components/atlas/reglages/Picto";
 import PlageTon, { teintesDuTon, type Ton } from "@/components/atlas/reglages/PlageTon";
@@ -281,7 +281,7 @@ function FacturesEnvoyees({ transmissions }: { transmissions: TransmissionLue[] 
   return (
     <section className="mx-[22px] mt-7">
       <div className="mb-2.5 flex items-baseline justify-between gap-3">
-        <h2 className="text-[13px] font-semibold uppercase" style={{ color: colors.or, letterSpacing: "0.12em", fontFamily: font.body, fontWeight: 600 }}>
+        <h2 className="text-[13px] font-semibold uppercase" style={styleTitreDePaquet}>
           Factures envoyées
         </h2>
         <span className="text-[13px]" style={{ color: colors.inkSoft }}>

@@ -43,7 +43,7 @@
 | Point | État |
 |---|---|
 | La purge des fichiers n'est appelée par aucun planificateur | ouvert, dépend de l'hébergeur |
-| La table `entreprises` n'a pas de RLS (filtre explicite à chaque requête) | ouvert, vérifié en base ce jour |
+| La table `entreprises` n'a pas de RLS (filtre explicite à chaque requête) | en cours, en deux temps : le 27 décembre 2026, la migration 0271 et le code qui marche dans les deux états ; les politiques et la RLS au second temps (`docs/verrou-des-entreprises-second-temps.md`) |
 | La CSP autorise `unsafe-inline` | ouvert |
 | Trois constats d'IA (contenu appris dans la consigne système, description affichée et donnée écrite non confrontées, prix sans borne) | ouverts (`TODO.md`) |
 
