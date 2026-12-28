@@ -1,0 +1,41 @@
+button:has-text("Envoyer la facture")=>auj
+[data-atlas="ajouter-travaux-supplementaires"]=>auj-remplir
+[data-atlas="poser-reglement"]=>auj-feuille
+button[aria-label="Refermer"]=>auj-remplir
+[data-atlas="poser-reglement"]=>auj-feuille
+[data-atlas="tuile-moyen"]=>auj-note
+[data-atlas="poser-reglement"]=>auj-feuille
+.atlas-feuille button:has-text("Annuler")=>auj-remplir
+[data-atlas="revenir-a-la-facture"]=>auj
+a[aria-label="Retour"]=>auj
+[data-va="a"]=>a
+[data-atlas="faire-une-facture-d-acompte"]=>a-feuille
+button[aria-label="Refermer"]=>a
+[data-atlas="faire-une-facture-d-acompte"]=>a-feuille
+input[aria-label="Montant reçu"]=>a-feuille
+[data-atlas="tuile-moyen"]=>a-faite
+[data-atlas="facture-d-acompte-du-reglement"]=>a-page
+[data-atlas="facture-d-acompte-voir-pdf"]=>a-papier
+[data-retour-papier]=>a-page
+button:has-text("Envoyer la facture d’acompte au client")=>a-page
+a[aria-label="Retour"]=>a-faite
+[data-atlas="faire-une-facture-d-acompte"]=>a-faite
+a[aria-label="Retour"]=>a
+[data-va="b"]=>b
+[data-atlas="ajouter-travaux-supplementaires"]=>b-remplir
+[data-atlas="poser-reglement"]=>b-feuille
+button[role="switch"][aria-checked="true"]=>b-feuille
+button[aria-label="Refermer"]=>b-remplir
+[data-atlas="poser-reglement"]=>b-feuille
+[data-atlas="tuile-moyen"]=>b-faite
+[data-atlas="facture-d-acompte-du-reglement"]=>b-page
+[data-atlas="facture-d-acompte-voir-pdf"]=>b-papier
+[data-retour-papier]=>b-page
+a[aria-label="Retour"]=>b-faite
+[data-atlas="poser-reglement"]=>b-feuille
+button[aria-label="Refermer"]=>b-remplir
+[data-atlas="revenir-a-la-facture"]=>b
+[data-va="papier-sans"]=>papier-sans
+[data-va="papier-avec"]=>papier-avec
+[data-va="fin"]=>fin
+[data-va="auj"]=>auj

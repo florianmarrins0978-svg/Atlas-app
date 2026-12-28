@@ -284,6 +284,7 @@ async function main() {
     ["comment ajouter un tarif", "reglages-tarifs"],
     ["comment mettre face id", "reglages-face-id"],
     ["comment changer le siret de mon entreprise", "reglages-identite"],
+    ["comment je change mon métier", "reglages-metier"],
     ["je veux mettre le mode sombre", "reglages-apparence"],
     ["comment donner la feuille de chantier à mes gars sans les prix", "planning-feuille"],
     ["comment télécharger mes données", "reglages-donnees"],
@@ -323,6 +324,10 @@ async function main() {
     // l'assistant puisse répondre à toutes les questions sur l'application »*.
     ["Combien de temps tu conserve les données dans lappli ?", "donnees-conservation"],
     ["Comment sont conserver les données ?", "donnees-conservation"],
+    // Sa phrase du 26 décembre 2026 : « la manière d'ajouter un hivernage à un
+    // client est un peu compliquée ». La fiche qui le dit, et non la liste de
+    // ceux à hiverner.
+    ["comment ajouter un hivernage à un client", "clients-hivernage"],
   ];
 
   await test("Les questions telles qu'il les pose retrouvent la bonne fiche", () => {

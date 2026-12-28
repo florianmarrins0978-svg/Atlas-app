@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { colors, font, voile } from "@/lib/design-tokens";
+import { styleTitreDePaquet } from "@/components/atlas/reglages/Paquet";
 import { enEuros } from "@/lib/euros";
 import { avecCivilite, type CiviliteChoisie } from "@/lib/civilite";
 import BottomSheet from "@/components/atlas/BottomSheet";
@@ -174,7 +175,7 @@ export function SuiviDeLUrssaf({
     <section className="w-full rounded-[6px] px-[18px] py-4 text-left" style={{ backgroundColor: colors.card }} data-atlas="suivi-urssaf">
       <h3
         className="mb-3 text-[13px] font-semibold uppercase"
-        style={{ color: colors.or, letterSpacing: "0.12em", fontFamily: font.body, fontWeight: 600 }}
+        style={styleTitreDePaquet}
       >
         Avance immédiate
       </h3>

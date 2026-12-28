@@ -86,21 +86,22 @@ export async function autoriseLectureDuFichier(ctx: Ctx, storageKey: string): Pr
     // trouve rien ici, exactement comme une photo ». **C'était faux**, et c'est
     // cette phrase qui a empêché de voir le trou pendant des mois.
     //
-    // `entreprises` **n'a aucune politique RLS** — ni `ENABLE`, ni `FORCE`, ni
-    // la moindre politique ; aucune des 78 migrations n'en pose. Contrairement à
-    // `photos` et `notes_vocales`, rien ne bornait donc cette lecture, et c'est
-    // la seule des quatorze requêtes du dépôt sur cette table qui n'écrivait pas
-    // son propre `where id = …`.
+    // `entreprises` **n'avait aucune politique RLS** — ni `ENABLE`, ni `FORCE`,
+    // ni la moindre politique ; aucune des 78 migrations d'alors n'en posait.
+    // Contrairement à `photos` et `notes_vocales`, rien ne bornait donc cette
+    // lecture, et c'était la seule des quatorze requêtes du dépôt sur cette
+    // table qui n'écrivait pas son propre `where id = …`.
     //
     // Mesure, sous `atlas_app`, contexte posé sur l'entreprise A :
     //     SELECT nom FROM entreprises WHERE logo_storage_key = '<clé de B>'
     //     → « Entreprise B »
     // La route rendait alors `true` et servait les octets.
     //
-    // **Le filtre explicite est donc la protection, pas un doublon de la RLS.**
-    // Cloisonner `entreprises` reste souhaitable en défense en profondeur, mais
-    // c'est une migration à part : les chemins publics par jeton lisent cette
-    // table, et l'un d'eux (`lireRapportParJeton`) ne pose pas de contexte.
+    // **Le filtre explicite reste, en second rempart.** Le verrou de
+    // `entreprises` (`ARCHITECTURE.md` §779, en deux temps depuis la migration
+    // 0271) la met sous FORCE RLS comme `photos` et `notes_vocales` : la ligne
+    // de B ne se lira plus sous le contexte de A. Le filtre garde la règle des
+    // deux autres natures, que la route ne dépende pas de la seule RLS.
     // ═══════════════════════════════════════════════════════════════════════
     const [e] = await tx
       .select({ id: entreprises.id })

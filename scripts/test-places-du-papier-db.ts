@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { eq } from "drizzle-orm";
-import { db, pool } from "../src/server/db/client";
+import { pool } from "../src/server/db/client";
 import { withEntreprise } from "../src/server/db/with-entreprise";
 import { factures } from "../src/server/db/schema";
 import * as entreprisesRepo from "../src/server/repositories/entreprises";
@@ -51,6 +51,10 @@ async function monter(nom: string): Promise<Ctx> {
 
 const PLACEE: PlacesDuPapier = { tete: { ...placeDuJour(400, 100), x: 300, t: 60, w: 180, a: 12, intensite: 0.5 } };
 
+/** La place que le papier recevra, lue comme l'appli la lit : sous son contexte (§779). */
+const placesImprimees = (ctx: Ctx) =>
+  withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => (await entreprisesRepo.allureDesDocuments(tx, ctx.entrepriseId, "devis")).places);
+
 async function placesEnBase(ctx: Ctx) {
   return (await entreprisesRepo.getEntreprise(ctx))?.docPlaces ?? null;
 }
@@ -62,7 +66,7 @@ async function main() {
     await nettoyerBase();
     const ctx = await monter("Neuve");
     assert.equal(await placesEnBase(ctx), null);
-    assert.equal((await entreprisesRepo.allureDesDocuments(db, ctx.entrepriseId, "devis")).places, null);
+    assert.equal((await placesImprimees(ctx)), null);
   });
 
   await essai("une place réglée se relit telle quelle, et le PDF la reçoit", async () => {
@@ -70,7 +74,7 @@ async function main() {
     const ctx = await monter("Placée");
     await habiller(ctx, { places: PLACEE });
     assert.deepEqual(await placesEnBase(ctx), PLACEE);
-    assert.deepEqual((await entreprisesRepo.allureDesDocuments(db, ctx.entrepriseId, "devis")).places, PLACEE);
+    assert.deepEqual((await placesImprimees(ctx)), PLACEE);
   });
 
   await essai("« Remettre le logo comme aujourd'hui » écrit null, jamais la place en clair", async () => {

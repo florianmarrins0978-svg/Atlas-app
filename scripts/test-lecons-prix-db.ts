@@ -5,6 +5,7 @@ import { leconsComparables, retenirLecon } from "../src/server/repositories/leco
 import { ajouterLignePrix, modifierLignePrix, supprimerLignePrix } from "../src/server/repositories/lignes-prix";
 import { rappelDePrix } from "../src/lib/lecons-prix";
 import { nettoyerBase } from "./_test-db";
+import { insererEntrepriseBrute } from "./_sous-son-contexte";
 
 // La mémoire des corrections, éprouvée contre la base.
 //
@@ -32,8 +33,7 @@ async function test(nom: string, fn: () => Promise<void>) {
 }
 
 async function creerEntrepriseComplete(nom: string) {
-  const { rows: e } = await pool.query(`INSERT INTO entreprises (nom) VALUES ($1) RETURNING id`, [nom]);
-  const entrepriseId = e[0].id as string;
+  const entrepriseId = await insererEntrepriseBrute(pool, { nom: nom });
   const { rows: u } = await pool.query(`INSERT INTO users (email, nom) VALUES ($1,$2) RETURNING id`, [
     `${nom.toLowerCase().replace(/\s/g, "-")}@test.local`,
     nom,

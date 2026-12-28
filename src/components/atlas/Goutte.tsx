@@ -1,6 +1,14 @@
 import { colors } from "@/lib/design-tokens";
 
 /**
+ * Son dessin, au trait sur une grille de 24. La ligne de son hivernage, sur sa
+ * fiche (« la B », 26 décembre 2026), le reprend au trait doré, comme le lieu
+ * et le téléphone, sans la pastille bleue : la pastille dit « à hiverner », et
+ * la ligne ne le dit pas.
+ */
+export const DESSIN_GOUTTE = "M12 3.5s6 6.6 6 11a6 6 0 0 1-12 0c0-4.4 6-11 6-11z";
+
+/**
  * LA GOUTTE : un arrosage à hiverner — sa planche du 5 novembre 2026
  * (`appli/soignee/hiverner-l-arrosage.html`, « la B »).
  *
@@ -36,7 +44,7 @@ export default function Goutte({ taille = 22, libelle }: { taille?: number; libe
         strokeLinejoin="round"
         aria-hidden="true"
       >
-        <path d="M12 3.5s6 6.6 6 11a6 6 0 0 1-12 0c0-4.4 6-11 6-11z" />
+        <path d={DESSIN_GOUTTE} />
       </svg>
     </span>
   );

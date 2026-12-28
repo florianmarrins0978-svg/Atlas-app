@@ -61,7 +61,7 @@ async function main() {
   assert.ok(rows.length === 1, "aucun chantier sans devis dans le jeu de démonstration");
   const { id: chantierId, nom: chantierNom } = rows[0];
   await daterLeChantier(pool, chantierId, jourDuPatron(), { moment: "matin", demiJournees: 2 });
-  await pool.query(`UPDATE chantiers SET travaux_a_la_main = '{}' WHERE id = $1`, [chantierId]);
+  await pool.query(`UPDATE chantiers SET travaux_a_la_main = '{}', travaux_en_plus = '{}' WHERE id = $1`, [chantierId]);
   await pool.query(`DELETE FROM retours_intervention WHERE chantier_id = $1`, [chantierId]);
 
   const navigateur = await lancerNavigateur();
@@ -138,7 +138,7 @@ async function main() {
   });
 
   await daterLeChantier(pool, chantierId, null);
-  await pool.query(`UPDATE chantiers SET travaux_a_la_main = '{}' WHERE id = $1`, [chantierId]);
+  await pool.query(`UPDATE chantiers SET travaux_a_la_main = '{}', travaux_en_plus = '{}' WHERE id = $1`, [chantierId]);
   await navigateur.close();
   await pool.end();
   console.log(`\n${echecs === 0 ? "✅" : "❌"} Travaux écrits à la main, sur la fiche — ${echecs} échec(s).`);

@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { and, eq, gt, sql } from "drizzle-orm";
 import type { AttestationLue } from "@/lib/attestation-lue";
 import { db, type DbOrTx } from "../db/client";
@@ -25,6 +26,7 @@ import type { CleCouleur } from "@/lib/couleurs-planning";
 import { MAX_EQUIPES, MAX_SALARIES } from "@/lib/equipes";
 import { capitalEnBase } from "@/lib/mentions-legales";
 import { moisFinValide } from "@/lib/exercice";
+import { metierEnBase, REFUS_METIER } from "@/lib/metiers";
 import { lireObjet } from "../storage";
 import type { AttestationDocument, LogoDocument } from "../pdf/document-commun";
 import type { PlacesDuPapier } from "@/lib/places-du-papier";
@@ -50,15 +52,13 @@ const COLONNE_DU_MESSAGE: Record<GenreDocument, string> = {
 
 // Cas particulier : à la création, l'entreprise n'existe pas encore, donc
 // withEntreprise() (qui exige une adhésion préexistante) ne peut pas s'appliquer.
-// Cette fonction gère elle-même sa transaction et fixe le contexte RLS dès que
-// l'entreprise existe, avant toute écriture sur une table à entreprise_id.
+// Cette fonction gère elle-même sa transaction ; l'entreprise naît sous son
+// propre contexte (`poserLEntrepriseNeuve`).
 export async function creerEntreprise(
   data: { nom: string; siret?: string; adresse?: string; telephone?: string; email?: string; iban?: string },
   utilisateur: { id?: string; email?: string; nom?: string }
 ) {
   return db.transaction(async (tx) => {
-    const [entreprise] = await tx.insert(entreprises).values(data).returning();
-
     let utilisateurId = utilisateur.id;
     if (!utilisateurId) {
       if (!utilisateur.email) throw new Error("email requis pour créer un nouvel utilisateur");
@@ -74,31 +74,40 @@ export async function creerEntreprise(
       utilisateurId = u.id;
     }
 
-    await poserLEntrepriseNeuve(tx, entreprise.id, utilisateurId);
+    const entreprise = await poserLEntrepriseNeuve(tx, data, utilisateurId);
 
     return { entreprise, utilisateurId };
   });
 }
 
 /**
- * CE QU'UNE ENTREPRISE NEUVE DOIT AVOIR POUR TRAVAILLER, quel que soit le
- * chemin qui la crée : son propriétaire, son compteur de numéros, son modèle
- * de fiche d'entretien.
+ * UNE ENTREPRISE NEUVE, ET CE QU'ELLE DOIT AVOIR POUR TRAVAILLER, quel que soit
+ * le chemin qui la crée : sa ligne, son propriétaire, son compteur de numéros,
+ * son modèle de fiche d'entretien.
  *
- * **Une seule fonction, et c'est la correction du 19 novembre 2026.** Les deux
- * chemins qui créent une entreprise (`creerEntreprise` ci-dessus, pour le jeu
- * de démonstration et les suites ; `creerSonCompte`, la porte d'inscription)
- * recopiaient chacun cette mise en place, et la porte avait oublié le
+ * **Une seule fonction, et c'est la correction du 19 novembre 2026.** Les
+ * chemins qui créent une entreprise (`creerEntreprise` ci-dessus, pour les
+ * suites ; `creerSonCompte`, la porte d'inscription ; le jeu de démonstration,
+ * `seed.ts`) recopiaient chacun cette mise en place, et la porte avait oublié le
  * compteur : tout artisan inscrit tombait sur son premier devis, et sur sa
  * première facture, qui prennent leur numéro dans ce compteur. Ce que l'un
  * oubliait, personne ne le voyait, puisque les suites passaient par l'autre.
  *
- * Le contexte RLS est posé ici, avant toute écriture : `membres_entreprise` et
- * `entreprise_compteurs` sont sous FORCE ROW LEVEL SECURITY, et une écriture
- * sans contexte n'y passerait pas, sans un mot.
+ * **L'entreprise naît sous son propre contexte** (le verrou de
+ * `entreprises`, migration 0271, `ARCHITECTURE.md` §779) : son identifiant est
+ * tiré ici, le contexte posé, PUIS la ligne écrite. La RLS de `entreprises`
+ * allumée, sa politique refuse une ligne dont l'identifiant n'est pas celui du
+ * contexte ; `membres_entreprise` et `entreprise_compteurs` sont déjà sous
+ * FORCE RLS. Le contexte reste posé pour le reste de la transaction.
  */
-export async function poserLEntrepriseNeuve(tx: DbOrTx, entrepriseId: string, utilisateurId: string): Promise<void> {
+export async function poserLEntrepriseNeuve(
+  tx: DbOrTx,
+  valeurs: Omit<typeof entreprises.$inferInsert, "id">,
+  utilisateurId: string
+): Promise<typeof entreprises.$inferSelect> {
+  const entrepriseId = randomUUID();
   await tx.execute(sql`SELECT set_config('app.entreprise_id', ${entrepriseId}, true)`);
+  const [entreprise] = await tx.insert(entreprises).values({ ...valeurs, id: entrepriseId }).returning();
   await tx.insert(membresEntreprise).values({ entrepriseId, utilisateurId, role: "proprietaire" });
   // ON CONFLICT DO NOTHING : rappelée sur la même entreprise, elle ne double rien.
   await tx.insert(entrepriseCompteurs).values({ entrepriseId }).onConflictDoNothing();
@@ -107,6 +116,7 @@ export async function poserLEntrepriseNeuve(tx: DbOrTx, entrepriseId: string, ut
   // modifieront s'ils le souhaitent »*. La même écriture que le bouton
   // « Remettre le modèle Atlas », sur une fiche vide.
   await remettreLeModeleDans(tx, entrepriseId);
+  return entreprise;
 }
 
 /** L'entreprise active, telle que ses écrans de réglages la lisent. */
@@ -119,6 +129,18 @@ export class SiretMalFormeError extends Error {
   constructor() {
     super("Ce SIRET n'existe pas. Vérifiez les 14 chiffres.");
     this.name = "SiretMalFormeError";
+  }
+}
+
+/**
+ * Un métier que la liste ne connaît pas (`metierEnBase`) ne s'écrit pas : seul
+ * un écran resté ouvert sur une version d'avant, ou une demande forgée, peut
+ * l'envoyer. Levée ici, rendue en valeur par l'action de Mon entreprise.
+ */
+export class MetierInconnuError extends Error {
+  constructor() {
+    super(REFUS_METIER);
+    this.name = "MetierInconnuError";
   }
 }
 
@@ -163,6 +185,8 @@ export async function mettreAJourEntreprise(
     email?: string | null;
     iban?: string | null;
     formeJuridique?: string | null;
+    /** Son métier (migration 0270) : un nom de la liste ; vide, rien de choisi. */
+    metier?: string | null;
     regimeTva?: "assujettie" | "franchise";
     numeroTva?: string | null;
     titulaireCompte?: string | null;
@@ -279,6 +303,13 @@ export async function mettreAJourEntreprise(
       // Une chaîne vide vaut « effacé », pas « inchangé » : le patron doit
       // pouvoir retirer un SIRET saisi de travers.
       if (data[champ] !== undefined) valeurs[champ] = data[champ]?.trim() || null;
+    }
+    // **Le métier se vérifie avant de s'écrire, comme à la porte** : la même
+    // fonction (`metierEnBase`), au plus près de la colonne.
+    if (data.metier !== undefined) {
+      const metier = metierEnBase(data.metier);
+      if (metier === undefined) throw new MetierInconnuError();
+      valeurs.metier = metier;
     }
     // **Le capital n'est pas un texte : un « 1 500 € » saisi de travers ne
     // s'écrit pas en base**, sans quoi il romprait le calcul des mentions

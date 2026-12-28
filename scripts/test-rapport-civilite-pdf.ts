@@ -25,21 +25,18 @@ const BASE: RapportPublic = {
   clientNom: "Lefèvre",
   clientCivilite: "mme",
   entrepriseNom: "Perret Paysage",
+  entrepriseAdresse: null,
+  entrepriseSiret: null,
+  entrepriseTelephone: null,
+  entrepriseEmail: null,
+  clientAdresse: null,
+  clientTelephone: null,
   faites: [{ famille: "Pelouse", libelle: "Tonte et ébarbage" }],
   signature: null,
 };
 
 async function blocClient(rapport: RapportPublic): Promise<string> {
-  const { trace } = await composerRapportEntretienPdf({
-    rapport,
-    entrepriseAdresse: null,
-    entrepriseSiret: null,
-    entrepriseTelephone: null,
-    entrepriseEmail: null,
-    entrepriseIban: null,
-    clientAdresse: null,
-    clientTelephone: null,
-  });
+  const { trace } = await composerRapportEntretienPdf({ rapport });
   return trace.textes.map((t) => t.contenu).join(" ").replace(/\s+/g, " ");
 }
 

@@ -2,7 +2,7 @@
 
 ## LE TABLEAU EN CASES (27 décembre 2026), CODÉ, PAS SUR `main`
 
-`ARCHITECTURE.md` §774, migration 0260 (étendre seul), document de retour `docs/lot-tableau-en-cases.md`. Avant d'y toucher :
+`ARCHITECTURE.md` §781, migration 0260 (étendre seul), document de retour `docs/lot-tableau-en-cases.md`. Avant d'y toucher :
 
 - **une colonne ne s'imprime que par `tableauImprime(forme, situation)`** : le PDF, la miniature de « L'allure » et la bande de « Votre tableau » ; une règle ajoutée ailleurs ferait régler autre chose que ce que son client reçoit ;
 - **un régime de TVA se passe, il ne se suppose pas** : `situationOrdinaire(regimeTva)` pour les écrans de réglage et la photo, la situation du devis pour son papier ; `formeDeLAppli` n'a pas de défaut ;
@@ -18,7 +18,7 @@
 
 ## SES PHRASES, CHACUNE À SA PLACE (27 décembre 2026), CODÉ, PAS SUR `main`
 
-`ARCHITECTURE.md` §773, aucune migration, document de retour `docs/lot-forme-cause-toutes-les-phrases.md`. Avant d'y toucher :
+`ARCHITECTURE.md` §780, aucune migration, document de retour `docs/lot-forme-cause-toutes-les-phrases.md`. Avant d'y toucher :
 
 - **la photo pose ses phrases sur la page (`PlacesDuPapier.textes`), jamais dans son bas de page** : `conditions.textePied` ne s'écrit plus depuis une photo ;
 - **une phrase lue se compare à ses textes et à son bas de page par `normaliserEnMots`** (`avecLesTextesDeLaPhoto`) : une comparaison à soi laissait revenir une phrase qu'il avait retirée, dès que la lecture rendait un point de plus ;
@@ -920,7 +920,7 @@ Sur la branche `claude/happy-cannon-2rci5s`, sur ses planches choisies (`appli/s
 
 ## DEUX DÉFAUTS CORRIGÉS, SUR `main` (19 novembre 2026)
 
-Le PDF du retour d'intervention appelait « Mr. » chaque cliente : la civilité se fige désormais avec le nom à l'envoi (migration 0185, `ARCHITECTURE.md` §589). Un compte créé par l'inscription ne pouvait faire ni devis, ni facture, ni avoir, faute de compteur de numéros : toute entreprise neuve passe par `poserLEntrepriseNeuve`, et la migration 0186 pose le compteur aux comptes déjà inscrits (§590). Une seule batterie pour les deux, sur sa demande, verte.
+Le PDF du retour d'intervention appelait « Mr. » chaque cliente : la civilité se fige désormais avec le nom à l'envoi (migration 0185, `ARCHITECTURE.md` §589). Depuis le 27 décembre 2026, tout son en-tête se fige aussi à l'envoi (migration 0267, `enTeteDuRetour`, `ARCHITECTURE.md` §775) : sa page et son PDF ne relisent plus ni l'entreprise ni la fiche du client. Un compte créé par l'inscription ne pouvait faire ni devis, ni facture, ni avoir, faute de compteur de numéros : toute entreprise neuve passe par `poserLEntrepriseNeuve`, et la migration 0186 pose le compteur aux comptes déjà inscrits (§590). Une seule batterie pour les deux, sur sa demande, verte.
 
 ## LA DÉSIGNATION NE PORTE NI SES RÉPONSES À LA GRILLE NI PARENTHÈSES (19 novembre 2026), SUR `main`
 
@@ -1060,8 +1060,10 @@ claude/app-sur-ordinateur »), pas le téléphone. `TODO.md` le porte.
 quelle sur un fait nullable (`clients.arrosage_automatique`), elle écrivait
 « non » à chaque enregistrement de « Modifier ses coordonnées », même pour
 corriger un téléphone, et la question de la fiche disparaissait pour toujours.
-L'écran garde donc trois états (`SesCoordonnees.tsx`) et rend NULL tant qu'on
-n'a pas touché la case. **Et la goutte se lit à la MARQUE du chantier**
+L'écran garde donc trois états (`SesCoordonnees.tsx`), et depuis le
+26 décembre 2026 il n'envoie une case que si on l'a touchée : la case de
+l'arrosage se coche d'elle-même pour un devis accepté qui le nomme
+(`sonArrosage`), et la renvoyer l'écrivait comme sa réponse. **Et la goutte se lit à la MARQUE du chantier**
 (`chantiers.nature`), jamais à son libellé, que le patron réécrit.
 
 ## UNE NOTE SANS RÉSEAU (6 novembre 2026), sur `lot/note-sans-reseau`, pas sur `main`
@@ -1550,17 +1552,19 @@ planning :
   devis** (adresse locale) : les suites du devis rougissent alors sans défaut.
   `run-e2e-tests.ts` la pose ; à la main, la poser aussi.
 
-## LES TRAVAUX D'UN CLIENT POSÉ SANS DEVIS : 7 octobre 2026, SUR LA BRANCHE
+## LES TRAVAUX D'UN CLIENT : 7 octobre 2026, puis 26 décembre 2026
 
-Branche `claude/travaux-sans-devis`, migration 0126. Avant de toucher
-« Travaux à faire » :
+Migrations 0126 (`travaux_a_la_main`) et 0261 (`travaux_en_plus`). Avant de
+toucher « Travaux à faire » :
 
-- **`travauxAffiches`** décide seule d'où vient la liste (devis envoyé, sinon
-  travaux à la main, sinon brouillon). Ne pas relire le devis ailleurs.
+- **`travauxAffiches`** décide seule de la liste : la base (devis envoyé, sinon
+  travaux à la main, sinon brouillon), puis les travaux en plus. Ne pas relire
+  le devis ailleurs.
+- **`listeOuAjouter`** dit où va un ajout, **`travailAuRang`** ce qui
+  s'enlève : jamais une ligne du devis (sa règle du 26 décembre 2026 : un
+  travail ajouté va sur la fiche, jamais sur le devis ; ARCHITECTURE §773).
 - **`casesDuJour`** construit les cases depuis la liste DU JOUR, cochées comme
   le dernier retour. Ne pas revenir aux cases du dernier retour.
-- **Pas encore sur `main`** : la batterie n'a pas été jouée (sa demande). Elle
-  est exigée (niveau 3).
 
 ---
 
@@ -1703,7 +1707,7 @@ compte par `bilanDeLaPeriode`, jamais par le modèle. §434.
 | | |
 |---|---|
 | **les règles** | `src/lib/contrats-entretien.ts` : période, passages, totaux, mensualités, arrivée, relecture |
-| **la base** | `drizzle/0107_contrats_entretien.sql`, `contratsEntretien` et deux colonnes de `chantiers` |
+| **la base** | `drizzle/0107_contrats_entretien.sql`, `contratsEntretien` et deux colonnes de `chantiers` ; `en_tete_fige` (0264, 27 décembre 2026) : l'entreprise et le client figés à l'envoi, lus par `enTeteDuContrat` pour la page et le PDF ; un brouillon montre le jour |
 | **le dépôt** | `src/server/repositories/contrats-entretien.ts` ; le PDF `src/server/pdf/contrat-pdf.ts` |
 | **les écrans** | `src/app/clients/[id]/contrat/`, la page du client `src/app/contrat/[jeton]/`, le PDF `src/app/api/contrats/[id]/pdf` |
 | **l'arrivée** | `contextePlanning` appelle `poserLesPassagesArrives` avant de lire |
@@ -1879,12 +1883,13 @@ milieu. »* 240 tirets et points médians réécrits dans tout ce qui s'affiche.
 | | |
 |---|---|
 | la règle pure | `src/lib/fiche-securite.ts` : les mots de la MSA (`LIBELLES`), les points de vigilance, ce qui manque, ce qui est gardé d'une fiche à l'autre |
-| la base | `fiches_securite` (une par chantier, jsonb), `fiches_securite_photos`, `fiches_securite_memoire` — migration 0099, FORCE RLS |
+| le croquis | `src/lib/croquis-securite.ts` : les outils, la forme de chaque marque pour l'écran ET le PDF (`FORME_DES_MARQUES`), la feuille de 400 sur 300 où tout point est ramené (`pointDansLaFeuille`, `croquisDansLaFeuille`) |
+| la base | `fiches_securite` (une par chantier, jsonb), `fiches_securite_photos`, `fiches_securite_memoire` — migration 0099, FORCE RLS ; `chantier_signe` (0266) : **une fiche signée est arrêtée** (sa règle du 26 décembre 2026), ce qu'elle dit du chantier s'écrit à la signature, part avec « Modifier », et une seule règle le relit (`ceQueDitLaFiche`, `src/lib/fiche-securite.ts`) ; `carte_signee` (0266, sa réponse du 27 décembre 2026) : la carte IGN gardée juste après la réponse de la signature (`after`), à part de `FicheEnregistree` et des lectures de la fiche (`COLONNES_DE_LA_FICHE`), lue par `arretDeLaSignature`, gardée par le seul `laCarteDeLaFicheSignee`, et seulement entière (l'IGN muet ou une tuile manquante : l'impression suivante réessaie) |
 | le dépôt | `src/server/repositories/fiches-securite.ts` |
 | les gestes | `src/app/planning/fiche-securite-actions.ts` (sous /planning : les salariés doivent pouvoir la lire) |
 | les écrans | `src/app/planning/FicheDeSecurite.tsx` (bandeau), `src/app/planning/fiche-de-securite/[chantierId]/` (formulaire, signature, PDF), `src/app/paysage/fiches-securite/` (liste) |
-| le PDF | `src/server/pdf/fiche-securite-pdf.ts`, son propre moteur (cases, signature, note de la feuille) |
-| les suites | `test-fiche-securite.ts` (règles + PDF), `test-fiche-securite-db.ts` (RLS, mémoire, purge), `test-fiche-securite-e2e.ts` (le chemin entier) |
+| le PDF | `src/server/pdf/fiche-securite-pdf.ts`, son propre moteur (cases, signature, note de la feuille) ; `src/server/pdf/pdf-de-la-fiche-de-securite.ts` le compose depuis la base, pour la route et pour les suites : signée, avec le chantier et la carte qu'elle a signés ; en cours, avec celui du jour, même supprimé, et la carte que l'IGN rend ce jour-là (`carteDuPointImprimee`, une image assemblée) |
+| les suites | `test-fiche-securite.ts` (règles + PDF), `test-fiche-securite-db.ts` (RLS, mémoire, purge), `test-fiche-securite-croquis-db.ts` (croquis tirés au hasard sur dix chantiers, bornes, PDF, rognage au pixel ; `GRAINE=` rejoue un tirage), `test-fiche-securite-e2e.ts` (le chemin entier) |
 
 **UNE PHOTO APPARTIENT À L'ENDROIT OÙ ELLE A ÉTÉ POSÉE — 22 septembre 2026,
 `ARCHITECTURE.md` §406.** Celle de la fiche ne se voit QUE sur la fiche : la

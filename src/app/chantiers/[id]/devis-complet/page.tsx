@@ -22,7 +22,14 @@ import { leconsComparables } from "@/server/repositories/lecons-prix";
 import { rappelDePrix } from "@/lib/lecons-prix";
 import DevisCompletClient from "./DevisCompletClient";
 import { aideNoteDevisAMontrer } from "@/server/repositories/aide-note-devis";
-import { PARAM_PROVENANCE, PARAM_RELANCE, jourDeRelecture, lienRetourDeRelecture } from "@/lib/retour-au-planning";
+import {
+  PARAM_PROVENANCE,
+  PARAM_RELANCE,
+  PARAM_TRAVAIL_RELANCE,
+  jourDeRelecture,
+  lienRetourDeRelecture,
+  travauxDeRelecture,
+} from "@/lib/retour-au-planning";
 import { retourDuDevis } from "@/lib/retour-du-devis";
 import { avecCivilite, estUneEntreprise } from "@/lib/civilite";
 import { ligneDeTvaFranchise, sousFranchise } from "@/lib/franchise-tva";
@@ -255,7 +262,9 @@ export default async function DevisCompletPage({
         }}
         clientId={chantier.clientId ?? null}
         retour={retour}
-        continuerVers={jourDeRelance ? lienRetourDeRelecture(id, jourDeRelance) : null}
+        continuerVers={
+          jourDeRelance ? lienRetourDeRelecture(id, jourDeRelance, travauxDeRelecture(lus[PARAM_TRAVAIL_RELANCE])) : null
+        }
         client={{
           nom: client?.nom ?? "",
           civilite: client?.civilite ?? null,

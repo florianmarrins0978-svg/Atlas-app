@@ -265,6 +265,28 @@ export const FICHES_REGLAGES: FicheModeEmploi[] = [
     ailleurs: [{ source: "src/app/reglages/identite/IdentiteClient.tsx", preuves: ["Capital social", "Ville du RCS"] }],
   },
   {
+    id: "reglages-metier",
+    ecran: "Mon entreprise",
+    ou: `${R}, puis Mon entreprise`,
+    intitule: "Dire mon métier",
+    motsCles: ["metier", "paysagiste", "elagueur", "jardinier", "activite", "artisan", "profession"],
+    // Ses réponses du 27 décembre 2026 : « mets un bandeau déroulant avec
+    // paysagiste, élagueur, jardinier et tu mets tous les autres métiers ».
+    geste:
+      "Touchez « Votre métier », sous le nom de l'entreprise, et choisissez dans la liste : paysagiste, élagueur et jardinier en tête, " +
+      "puis tous les métiers de l'artisanat, « Autre métier » en dernier. « Chercher un métier », en tête de la liste, la réduit à ce que vous tapez. " +
+      "Il est enregistré dès le choix.",
+    reserve:
+      "La ligne « Ajouter son hivernage » des fiches clients paraît seulement pour un paysagiste, un élagueur ou un jardinier, " +
+      "ou sans métier choisi.",
+    source: "src/app/reglages/identite/IdentiteClient.tsx",
+    preuves: ['libelle="Votre métier"', "enregistrer({ metier: m })"],
+    ailleurs: [
+      { source: "src/components/atlas/reglages/BandeauDesMetiers.tsx", preuves: ["Paysagiste, élagueur, jardinier…", 'placeholder: "Chercher un métier"'] },
+      { source: "src/lib/metiers.ts", preuves: ['"Autre métier"'] },
+    ],
+  },
+  {
     id: "reglages-mentions-legales",
     ecran: "Mon entreprise",
     ou: `${R}, puis Mon entreprise, paquet Sur vos papiers`,
@@ -1037,9 +1059,9 @@ export const FICHES_REGLAGES: FicheModeEmploi[] = [
     geste: "Ouvrez « L’allure de mes devis », appuyez sur « Photographier mon devis » ou « Photographier ma facture », choisissez l'appareil photo ou la photothèque, puis « Valider ».",
     // **Le logo se reprend depuis sa planche du 16 décembre 2026** : la fiche
     // disait « ni le logo », et l'assistant l'aurait répété (`ARCHITECTURE.md` §746).
-    // **Ses phrases depuis le 27 décembre 2026** (`ARCHITECTURE.md` §773) :
+    // **Ses phrases depuis le 27 décembre 2026** (`ARCHITECTURE.md` §780) :
     // l'assistant aurait dit que la photo ne les reprend pas. **Son tableau
-    // aussi, du devis seulement** (`ARCHITECTURE.md` §774).
+    // aussi, du devis seulement** (`ARCHITECTURE.md` §781).
     reserve:
       "Le logo, les couleurs, la police et vos phrases sont repris ; le tableau et les mentions, du devis seulement ; ni les lignes, ni les prix. " +
       "Chaque phrase se pose à sa place sur « Placer mon logo », où vous la gardez, la retirez ou la supprimez. " +

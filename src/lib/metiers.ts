@@ -1,38 +1,65 @@
-// Les métiers du bandeau déroulant « Votre métier ? ». Sa réponse du
-// 27 décembre 2026 : « mets un bandeau déroulant avec paysagiste, élagueur,
-// jardinier et tu mets tous les autres métiers artisans. Tu les nommes tous. »
-//
-// LA SOURCE : la nomenclature d'activités française du secteur des métiers de
-// l'artisanat, révision 2 (NAFA), telle que data.gouv.fr la publie
-// (`nafa.csv`, « Nomenclature d'Activités Française de l'Artisanat, Révision
-// 2 », mis en ligne le 24 octobre 2022) : 490 activités. Chaque métier porte
-// les codes NAFA qu'il recouvre ; un code peut servir à deux métiers (43.33Z :
-// carreleur, solier, parqueteur, mosaïste). Les activités qu'aucun nom de
-// métier artisan ne désigne (sidérurgie, chimie de base, matières nucléaires…)
-// tombent sous « Autre métier » ; la liste en est dans
-// `docs/lot-planche-metier-de-l-entreprise.md`.
-//
-// Paysagiste, élagueur et jardinier ne sont pas dans la NAFA : la création et
-// l'entretien des jardins en sont sortis en 1998 (activités agricoles). Ils
-// vont en tête, à part, parce que la ligne de l'hivernage leur est réservée.
-//
-// Les familles sont celles des chambres de métiers (alimentation, bâtiment,
-// fabrication, services) ; chaque métier y est rangé là où un artisan le
-// chercherait. Les noms sont au masculin, comme il a écrit les siens.
+/**
+ * LES MÉTIERS DE L'ENTREPRISE, EN BANDEAU DÉROULANT — sa réponse du
+ * 27 décembre 2026, devant la planche `appli/soignee/metier-de-l-entreprise.html` :
+ * *« Mets-le à la création du compte et mets un bandeau déroulant avec
+ * paysagiste, élagueur, jardinier et tu mets tous les autres métiers artisans.
+ * Tu les nommes tous. »* Puis, devant `appli/soignee/metier-en-bandeau.html` :
+ * *« Très bien code ça »*.
+ *
+ * **Pourquoi il le demande** : la ligne « Ajouter son hivernage » des fiches
+ * clients (`porteDeLHivernage`, `src/lib/hivernage.ts`) ne parle qu'à un
+ * paysagiste, un élagueur ou un jardinier (*« Faut la resserve au paysagiste et
+ * Elageur »*, puis *« Oui pour le jardinier »*). Un compte qui n'a pas répondu
+ * la garde, comme les comptes d'avant (*« 2 oui »*).
+ *
+ * **LA SOURCE : la NAFA**, nomenclature d'activités française du secteur des
+ * métiers de l'artisanat, révision 2, telle que data.gouv.fr la publie
+ * (`scripts/fixtures/nafa-rev2.csv`, mis en ligne le 24 octobre 2022) :
+ * 490 activités. Chaque métier porte les codes qu'il recouvre, et
+ * `scripts/test-metiers.ts` vérifie chacun contre le fichier ; un code peut
+ * servir à deux métiers (43.33Z : carreleur, solier, parqueteur, mosaïste). Les
+ * activités qu'aucun nom de métier artisan ne désigne (sidérurgie, chimie de
+ * base, matières nucléaires…) tombent sous « Autre métier ».
+ *
+ * **La NAFA 2025 la remplace le 1er janvier 2027** (décret n° 2026-87, arrêté du
+ * 24 août 2026) : ses codes changent, rattachés à la NAF 2025. Les noms montrés
+ * n'en dépendent pas ; les codes et leur contrôle se reprennent quand le texte
+ * de l'arrêté est lisible en fichier (`TODO.md`).
+ *
+ * Paysagiste, élagueur et jardinier ne sont pas dans la NAFA : la création et
+ * l'entretien des jardins en sont sortis en 1998 (activités agricoles). Ils
+ * vont en tête, à part. Les familles sont celles des chambres de métiers ;
+ * chaque métier y est rangé là où un artisan le chercherait, dans l'ordre de
+ * l'alphabet. Les noms sont au masculin, comme il a écrit les siens.
+ *
+ * **Le nom part en base tel qu'il s'écrit ici** (`entreprises.metier`,
+ * migration 0270), comme le sigle de la forme juridique : un nom changé ici
+ * laisserait les comptes qui l'ont choisi sur l'ancien, qui ne serait plus
+ * celui d'un métier du jardin. On n'en renomme donc aucun sans migrer.
+ */
 
-export const METIERS_DU_JARDIN = ["Paysagiste", "Élagueur", "Jardinier"];
+/** Les trois métiers à qui la ligne de l'hivernage est réservée. */
+export const METIERS_DU_JARDIN: readonly string[] = ["Paysagiste", "Élagueur", "Jardinier"];
+
+/** Le dernier choix : un métier que la liste ne nomme pas. C'est une réponse. */
 export const AUTRE_METIER = "Autre métier";
 
-export const FAMILLES = [
+export type FamilleDeMetiers = {
+  famille: "Alimentation" | "Bâtiment" | "Fabrication" | "Services";
+  /** Le nom, puis les codes NAFA qu'il recouvre. */
+  metiers: readonly (readonly [string, ...string[]])[];
+};
+
+export const FAMILLES: readonly FamilleDeMetiers[] = [
   {
     famille: "Alimentation",
     metiers: [
+      ["Biscuitier", "10.72Z-Z"],
       ["Boucher", "10.11Z-Z", "47.22Z-A", "47.81Z-Q"],
       ["Boucher charcutier", "47.22Z-B", "47.81Z-R"],
       ["Boucher chevalin", "47.22Z-C", "47.81Z-S"],
       ["Boulanger", "10.71A-A", "10.71C-A"],
       ["Boulanger pâtissier", "10.71C-B"],
-      ["Biscuitier", "10.72Z-Z"],
       ["Brasseur", "11.05Z-Z", "11.06Z-Z"],
       ["Camion restaurant", "56.10C-R"],
       ["Charcutier", "10.13A-Z", "10.13B-Z"],
@@ -71,10 +98,10 @@ export const FAMILLES = [
       ["Chauffagiste", "43.22B-B", "43.22B-C", "25.21Z-Z"],
       ["Climaticien", "43.22B-A", "28.25Z-C"],
       ["Clôturiste", "43.29B-B"],
-      ["Constructeur de chaussées", "42.11Z-B", "42.12Z-Z"],
-      ["Constructeur de maisons individuelles", "41.20A-Z"],
       ["Constructeur d'installations sportives", "42.99Z-P"],
       ["Constructeur d'ouvrages d'art", "42.13A-Z", "42.13B-Z", "42.91Z-Z"],
+      ["Constructeur de chaussées", "42.11Z-B", "42.12Z-Z"],
+      ["Constructeur de maisons individuelles", "41.20A-Z"],
       ["Couvreur", "43.91B-Z"],
       ["Démolisseur", "43.11Z-Z"],
       ["Désamianteur", "39.00Z-P"],
@@ -191,8 +218,8 @@ export const FAMILLES = [
       ["Prothésiste dentaire", "32.50A-A"],
       ["Rechapeur", "22.11Z-Z"],
       ["Relieur", "18.14Z-Z"],
-      ["Ressortier", "25.93Z-B"],
       ["Rempailleur", "16.29Z-B"],
+      ["Ressortier", "25.93Z-B"],
       ["Sabotier", "15.20Z-A"],
       ["Savonnier", "20.41Z-Z"],
       ["Scieur", "16.10A-Q", "16.10B-Z", "16.21Z-Z"],
@@ -258,16 +285,16 @@ export const FAMILLES = [
       ["Ramoneur", "81.22Z-Z"],
       ["Récupérateur", "38.31Z-A", "38.31Z-B", "38.32Z-A", "38.32Z-B"],
       ["Rémouleur", "95.29Z-A"],
+      ["Réparateur d'articles de sport", "95.29Z-D"],
+      ["Réparateur d'électroménager", "95.22Z-B"],
+      ["Réparateur d'électronique", "95.12Z-Z", "95.21Z-Z", "33.13Z-Z"],
       ["Réparateur de machines agricoles", "33.12Z-A"],
       ["Réparateur de motoculture", "95.22Z-A"],
       ["Réparateur de vélos", "95.29Z-B"],
-      ["Réparateur d'électroménager", "95.22Z-B"],
-      ["Réparateur d'électronique", "95.12Z-Z", "95.21Z-Z", "33.13Z-Z"],
-      ["Réparateur d'articles de sport", "95.29Z-D"],
       ["Réparateur informatique", "95.11Z-Z"],
       ["Réparateur naval", "33.15Z-Z"],
-      ["Restaurateur de meubles", "95.24Z-Z"],
       ["Restaurateur d'œuvres d'art", "90.03A-P"],
+      ["Restaurateur de meubles", "95.24Z-Z"],
       ["Retoucheur", "95.29Z-C"],
       ["Teinturier pressing", "96.01B-R"],
       ["Thanatopracteur", "96.03Z-P"],
@@ -277,5 +304,26 @@ export const FAMILLES = [
   },
 ];
 
-// Dans chaque famille, l'ordre où on les cherche : l'alphabet, accents compris.
-for (const f of FAMILLES) f.metiers.sort((a, b) => a[0].localeCompare(b[0], "fr"));
+/** Tous les choix du bandeau, dans l'ordre où il les montre. */
+export const METIERS: readonly string[] = [
+  ...METIERS_DU_JARDIN,
+  ...FAMILLES.flatMap((f) => f.metiers.map(([nom]) => nom)),
+  AUTRE_METIER,
+];
+
+/** Ce qu'on lui dit d'un nom refusé, aux deux portes qui écrivent la colonne. */
+export const REFUS_METIER = "Choisissez votre métier dans la liste.";
+
+/**
+ * CE QUI S'ÉCRIT EN BASE : un nom de la liste, `null` quand rien n'est choisi
+ * (« Passer » à la création du compte ; Mon entreprise n'a pas de geste pour
+ * revenir à « pas répondu »), `undefined` quand le nom n'est pas dans la liste
+ * et se refuse. Les deux portes qui écrivent la colonne, la création du compte
+ * et Mon entreprise, passent par ici : un écran resté ouvert sur une version
+ * d'avant ne peut pas y faire entrer un métier que la liste ne connaît plus.
+ */
+export function metierEnBase(saisi: string | null | undefined): string | null | undefined {
+  const propre = typeof saisi === "string" ? saisi.trim() : "";
+  if (propre === "") return null;
+  return METIERS.includes(propre) ? propre : undefined;
+}

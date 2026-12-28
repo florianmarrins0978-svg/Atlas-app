@@ -30,6 +30,7 @@ import { RETOUCHES_VIERGES, supprimer } from "../src/lib/arrosage/retouches";
 import type { ParametresPlan } from "../src/lib/arrosage/consignes";
 import type { Ctx } from "../src/server/repositories/context";
 import { nettoyerBase } from "./_test-db";
+import { insererEntrepriseBrute } from "./_sous-son-contexte";
 
 let passed = 0;
 let failed = 0;
@@ -46,8 +47,7 @@ async function test(nom: string, fn: () => Promise<void>) {
 }
 
 async function creerEntreprise(nom: string): Promise<Ctx> {
-  const { rows: e } = await pool.query(`INSERT INTO entreprises (nom) VALUES ($1) RETURNING id`, [nom]);
-  const entrepriseId = e[0].id as string;
+  const entrepriseId = await insererEntrepriseBrute(pool, { nom: nom });
   const { rows: u } = await pool.query(`INSERT INTO users (email, nom) VALUES ($1,$2) RETURNING id`, [
     `${nom.toLowerCase().replace(/\s/g, "-")}@test.local`,
     nom,

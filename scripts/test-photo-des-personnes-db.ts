@@ -14,6 +14,7 @@ import { Pool } from "pg";
 import { equipeParRang, poserPhotoSalarie } from "../src/server/repositories/equipes";
 import { listerAcces } from "../src/server/repositories/membres-entreprise";
 import { lireMaPhoto, poserMaPhoto, relierAuSalarie } from "../src/server/repositories/photo-des-personnes";
+import { insererEntrepriseBrute } from "./_sous-son-contexte";
 
 let echecs = 0;
 async function essai(nom: string, fn: () => Promise<void>) {
@@ -58,8 +59,7 @@ async function adherer(entrepriseId: string, utilisateurId: string, role: string
 /** Une entreprise, son patron, et un salarié qui a un compte. */
 async function monter(nom: string): Promise<{ patron: Personne; gars: Personne; commercial: Personne }> {
   const marque = `${nom}-${randomUUID().slice(0, 8)}`;
-  const { rows: e } = await pg.query(`INSERT INTO entreprises (nom) VALUES ($1) RETURNING id`, [marque]);
-  const entrepriseId = e[0].id as string;
+  const entrepriseId = await insererEntrepriseBrute(pg, { nom: marque });
   const client = await pg.connect();
   try {
     await client.query("BEGIN");

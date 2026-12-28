@@ -16,19 +16,18 @@
 // Rien n'est écrit dans la base ni dans `src/`. Les écritures du FEC, tirées de
 // la vraie `ecrituresDuDossier`, s'affichent pour comparer. Usage :
 //   npx tsx appli/scripts/annulations-sur-le-pdf/exemple.ts <dossier de sortie>
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname, resolve } from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { mkdirSync, writeFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { composerDossierComptable, type DonneesDossier, type LignePourLeDossier } from "../../../src/server/pdf/dossier-comptable-pdf";
 import type { RangDuRegistre } from "../../../src/lib/dossier-du-comptable";
 import { annulationsAuRegistre } from "../../../src/lib/annulations-au-registre";
 import { ecrituresDuDossier } from "../../../src/lib/fec-import";
 import type { Correction } from "../../../src/lib/ecritures-correctives";
 import { l, ticket } from "../_lignes-du-dossier-fictif";
+import { copieRetouchee } from "../_copie-du-pdf";
 
 const S = resolve(process.argv[2]!);
 mkdirSync(S, { recursive: true });
-const RACINE = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
 
 const paiement = { numero: "F2026-000047", client: "M. Petit", tvaDue: 20000, paiement: { moyen: "virement" as const, montant: 120000, cle: "banque" as const } };
 const lignes: LignePourLeDossier[] = [
@@ -106,20 +105,8 @@ const AJOUTS_DE_B: [string, string][] = [
   ],
 ];
 
-async function copieAvecLeSommaire(): Promise<typeof composerDossierComptable> {
-  let source = readFileSync(`${RACINE}/src/server/pdf/dossier-comptable-pdf.ts`, "utf8")
-    .replace(/from "@\//g, `from "${RACINE}/src/`)
-    .replace(`from "../logger"`, `from "${RACINE}/src/server/logger"`)
-    .replace(`from "./image-du-pdf"`, `from "${RACINE}/src/server/pdf/image-du-pdf"`)
-    .replace(`from "pdf-lib"`, `from "${RACINE}/node_modules/pdf-lib/cjs/index.js"`);
-  for (const [repere, ajout] of AJOUTS_DE_B) {
-    if (source.split(repere).length !== 2) throw new Error(`Le repère « ${repere.trim()} » n'est plus une fois et une seule dans le code du PDF.`);
-    source = source.replace(repere, () => `${ajout}${repere}`);
-  }
-  const chemin = `${S}/copie-b.ts`;
-  writeFileSync(chemin, source);
-  return (await import(pathToFileURL(chemin).href)).composerDossierComptable;
-}
+const copieAvecLeSommaire = async () =>
+  (await copieRetouchee<{ composerDossierComptable: typeof composerDossierComptable }>("dossier-comptable-pdf.ts", `${S}/copie-b.ts`, AJOUTS_DE_B.map(([repere, ajout]) => [repere, `${ajout}${repere}`] as const))).composerDossierComptable;
 
 /** C, son choix du 22 décembre 2026, telle que le code la compose depuis. */
 const auRegistre = annulationsAuRegistre({

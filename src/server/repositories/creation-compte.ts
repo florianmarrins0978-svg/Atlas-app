@@ -1,12 +1,13 @@
 import { hash } from "bcryptjs";
 import { eq } from "drizzle-orm";
 import { db } from "@/server/db/client";
-import { abonnements, entreprises, users } from "@/server/db/schema";
+import { abonnements, users } from "@/server/db/schema";
 import { FORMULE_DE_LESSAI, finDeLEssai } from "@/lib/abonnements";
 import { CHOIX_PAR_DEFAUT } from "@/lib/essai-avec-carte";
 import { MAX_EQUIPES } from "@/lib/equipes";
 import { adresseNormalisee } from "@/lib/donner-un-acces";
 import { formeADuCapital } from "@/lib/formes-juridiques";
+import { metierEnBase, REFUS_METIER } from "@/lib/metiers";
 import { capitalEnBase } from "@/lib/mentions-legales";
 import { estUnMoyenAccepte } from "@/lib/modalites-paiement";
 import { messageRefus, verifierNouveauMotDePasse } from "@/lib/mot-de-passe";
@@ -64,6 +65,8 @@ export type SaisieCompte = {
   iban?: string;
   titulaire?: string;
   moyens?: string;
+  /** Son métier (migration 0270) : un nom de `METIERS` ; absent ou vide, rien de choisi. */
+  metier?: string;
   /**
    * Les réglages nés après septembre, demandés à la porte depuis le
    * 26 octobre 2026 (`src/lib/creation-compte.ts`). Tous facultatifs ici :
@@ -168,6 +171,10 @@ async function ecrireLeCompte(
     return { ok: false, refus: "Choisissez un moyen de paiement dans la liste." };
   }
   if (vide(saisie.entreprise)) return { ok: false, refus: "Le nom de l’entreprise est nécessaire." };
+  // La même règle que Mon entreprise (`metierEnBase`) : le bandeau n'offre que
+  // la liste, et ce qui n'en vient pas ne crée pas de compte.
+  const metier = metierEnBase(saisie.metier);
+  if (metier === undefined) return { ok: false, refus: REFUS_METIER };
   // La même règle que l'écran (`refusDe`, la clé de Luhn) : un SIRET qui ne
   // peut pas exister ne passe pas plus ici qu'à la porte.
   if (!vide(saisie.siret) && !siretBienForme(saisie.siret)) {
@@ -208,9 +215,24 @@ async function ecrireLeCompte(
   const capital = aDuCapital ? capitalEnBase(saisie.capital) ?? null : null;
 
   return db.transaction(async (tx) => {
-    const [entreprise] = await tx
-      .insert(entreprises)
+    const [compte] = await tx
+      .insert(users)
       .values({
+        email,
+        passwordHash,
+        civilite: saisie.civilite,
+        prenom: saisie.prenom.trim(),
+        nom: saisie.nom.trim(),
+      })
+      .returning({ id: users.id });
+
+    // Sa ligne, son propriétaire, son compteur de numéros, son modèle de fiche :
+    // la même naissance que toute entreprise neuve (`poserLEntrepriseNeuve`),
+    // sous son propre contexte. Elle était recopiée ici, sans le compteur, et
+    // son premier devis tombait.
+    const entreprise = await poserLEntrepriseNeuve(
+      tx,
+      {
         nom: saisie.entreprise.trim(),
         siret: propre(saisie.siret),
         siretAConfirmer: propre(saisie.siret) !== undefined && !registre.siretConfirme,
@@ -219,6 +241,7 @@ async function ecrireLeCompte(
         email: propre(saisie.emailPro),
         iban: propre(saisie.iban),
         formeJuridique: propre(saisie.forme),
+        metier,
         capitalSocial: capital,
         villeRcs: aDuCapital ? propre(saisie.rcs) : null,
         regimeTva: saisie.tva,
@@ -233,24 +256,9 @@ async function ecrireLeCompte(
         mediateurNom: propre(saisie.mediateur),
         mediateurCoordonnees: propre(saisie.mediateurCoordonnees),
         nombreEquipes,
-      })
-      .returning({ id: entreprises.id });
-
-    const [compte] = await tx
-      .insert(users)
-      .values({
-        email,
-        passwordHash,
-        civilite: saisie.civilite,
-        prenom: saisie.prenom.trim(),
-        nom: saisie.nom.trim(),
-      })
-      .returning({ id: users.id });
-
-    // Son propriétaire, son compteur de numéros, son modèle de fiche : la même
-    // mise en place que toute entreprise neuve (`poserLEntrepriseNeuve`). Elle
-    // était recopiée ici, sans le compteur, et son premier devis tombait.
-    await poserLEntrepriseNeuve(tx, entreprise.id, compte.id);
+      },
+      compte.id
+    );
 
     // **L'essai commence ICI, et seulement ici** — sa décision du 10 septembre
     // 2026 : « essai gratuit 15 jours ». Un compte créé par la porte est le

@@ -7,6 +7,7 @@ import { composerFacturePdf } from "../src/server/pdf/facture-pdf";
 import type { Ctx } from "../src/server/repositories/context";
 import { eq } from "drizzle-orm";
 import type { factures } from "../src/server/db/schema";
+import { insererEntrepriseBrute, sousSonContexte } from "./_sous-son-contexte";
 
 /**
  * Le montage commun aux suites qui suivent un devis jusqu'à sa facture : une
@@ -15,20 +16,13 @@ import type { factures } from "../src/server/db/schema";
  */
 
 export async function creerEntreprise(nom: string, acomptePourcent: string | null) {
-  const { rows: e } = await pool.query(
-    `INSERT INTO entreprises (nom, acompte_pourcent) VALUES ($1, $2) RETURNING id`,
-    [nom, acomptePourcent]
-  );
-  const entrepriseId = e[0].id as string;
+  const entrepriseId = await insererEntrepriseBrute(pool, { nom, acompte_pourcent: acomptePourcent });
   const { rows: u } = await pool.query(`INSERT INTO users (email, nom) VALUES ($1,$2) RETURNING id`, [
     `${nom.toLowerCase().replace(/\s/g, "-")}@test.local`,
     nom,
   ]);
   const utilisateurId = u[0].id as string;
-  const client = await pool.connect();
-  try {
-    await client.query("BEGIN");
-    await client.query(`SELECT set_config('app.entreprise_id', $1, true)`, [entrepriseId]);
+  const chantierId = await sousSonContexte(pool, entrepriseId, async (client) => {
     await client.query(
       `INSERT INTO membres_entreprise (entreprise_id, utilisateur_id, role) VALUES ($1,$2,'proprietaire')`,
       [entrepriseId, utilisateurId]
@@ -49,14 +43,9 @@ export async function creerEntreprise(nom: string, acomptePourcent: string | nul
        VALUES ($1,$2,'Terrasse bois','1','2370.00','2370.00',0)`,
       [entrepriseId, chantierId]
     );
-    await client.query("COMMIT");
-    return { ctx: { entrepriseId, utilisateurId } as Ctx, chantierId };
-  } catch (e) {
-    await client.query("ROLLBACK");
-    throw e;
-  } finally {
-    client.release();
-  }
+    return chantierId;
+  });
+  return { ctx: { entrepriseId, utilisateurId } as Ctx, chantierId };
 }
 
 /**
@@ -69,40 +58,17 @@ export async function creerEntreprise(nom: string, acomptePourcent: string | nul
  * nouvelle version », ce qui accusait le produit à tort.
  */
 export async function marquerEnvoye(entrepriseId: string, devisId: string) {
-  const client = await pool.connect();
-  try {
-    await client.query("BEGIN");
-    await client.query(`SELECT set_config('app.entreprise_id', $1, true)`, [entrepriseId]);
-    const r = await client.query(`UPDATE devis SET statut = 'envoye' WHERE id = $1`, [devisId]);
-    assert.equal(r.rowCount, 1, "le devis n'a pas été marqué envoyé : la suite ne mesurerait rien");
-    await client.query("COMMIT");
-  } catch (e) {
-    await client.query("ROLLBACK");
-    throw e;
-  } finally {
-    client.release();
-  }
+  const r = await sousSonContexte(pool, entrepriseId, (c) => c.query(`UPDATE devis SET statut = 'envoye' WHERE id = $1`, [devisId]));
+  assert.equal(r.rowCount, 1, "le devis n'a pas été marqué envoyé : la suite ne mesurerait rien");
 }
 
 /** Pose sur un brouillon ce qu'il aurait réglé à l'écran, contexte posé (FORCE RLS). */
 export async function regler(entrepriseId: string, devisId: string, colonnes: Record<string, string>) {
-  const client = await pool.connect();
-  try {
-    await client.query("BEGIN");
-    await client.query(`SELECT set_config('app.entreprise_id', $1, true)`, [entrepriseId]);
-    const noms = Object.keys(colonnes);
-    const r = await client.query(
-      `UPDATE devis SET ${noms.map((n, i) => `${n} = $${i + 2}`).join(", ")} WHERE id = $1`,
-      [devisId, ...noms.map((n) => colonnes[n])]
-    );
-    assert.equal(r.rowCount, 1, "le réglage n'a touché aucun devis : la suite ne mesurerait rien");
-    await client.query("COMMIT");
-  } catch (e) {
-    await client.query("ROLLBACK");
-    throw e;
-  } finally {
-    client.release();
-  }
+  const noms = Object.keys(colonnes);
+  const r = await sousSonContexte(pool, entrepriseId, (c) =>
+    c.query(`UPDATE devis SET ${noms.map((n, i) => `${n} = $${i + 2}`).join(", ")} WHERE id = $1`, [devisId, ...noms.map((n) => colonnes[n])])
+  );
+  assert.equal(r.rowCount, 1, "le réglage n'a touché aucun devis : la suite ne mesurerait rien");
 }
 
 /** Le texte du papier de la facture, tel que le client le recevrait. */

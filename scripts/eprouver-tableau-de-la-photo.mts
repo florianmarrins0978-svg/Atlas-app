@@ -7,7 +7,7 @@ import { lireAllureDevis } from "../src/server/ai/services/lire-allure-devis";
 import { formeLue, situationOrdinaire, type ColonneLue, type Partie } from "../src/lib/tableau-en-cases";
 
 /**
- * LA CONSIGNE `tableau`, RELUE PAR UN VRAI MODÈLE (`ARCHITECTURE.md` §774).
+ * LA CONSIGNE `tableau`, RELUE PAR UN VRAI MODÈLE (`ARCHITECTURE.md` §781).
  *
  * Une consigne de lecture ne se retouche pas sans la rejouer (§757) : celle de
  * la photo a gagné `tableau` le 27 décembre 2026, et la session qui l'a écrite

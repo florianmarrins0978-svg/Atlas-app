@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { colors, font } from "@/lib/design-tokens";
+import { styleTitreDePaquet } from "@/components/atlas/reglages/Paquet";
 import { FAMILLES, NOM_FAMILLE, type ChoixDeCategorie, type CleCompta } from "@/lib/categories-comptables";
 import Icone from "@/components/atlas/IconeTrait";
 
@@ -43,7 +44,7 @@ export default function FeuilleDesCategories({
         if (cles.length === 0) return null;
         return (
           <div key={famille} className="mt-5">
-            <p className="mb-1.5 text-[13px] font-semibold uppercase" style={{ color: colors.or, letterSpacing: "0.12em" }}>
+            <p className="mb-1.5 text-[13px] font-semibold uppercase" style={styleTitreDePaquet}>
               {NOM_FAMILLE[famille]}
             </p>
             <ul>

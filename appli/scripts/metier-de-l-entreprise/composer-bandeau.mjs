@@ -11,7 +11,8 @@
 // changent. Un seul choix : un bandeau n'en prend qu'un, et pour la ligne de
 // l'hivernage il suffit de savoir si le métier principal est l'un des trois.
 //
-// LES MÉTIERS : `metiers.mjs`, tirés de la nomenclature officielle des
+// LES MÉTIERS : ceux de l'appli (`src/lib/metiers.ts`, la seule liste depuis
+// qu'il a fait coder cette planche), tirés de la nomenclature officielle des
 // activités de l'artisanat (NAFA). En tête, sans titre : paysagiste, élagueur,
 // jardinier ; puis les quatre familles des chambres de métiers ; « Autre
 // métier » en dernier.
@@ -27,7 +28,7 @@
 //   node appli/scripts/metier-de-l-entreprise/composer-bandeau.mjs <dossier de figer.mjs> appli/soignee/metier-en-bandeau.html
 import { readFileSync } from "node:fs";
 import { composer } from "../../../scripts/planche-figee/composer.mjs";
-import { FAMILLES, METIERS_DU_JARDIN, AUTRE_METIER } from "./metiers.mjs";
+import { FAMILLES, METIERS_DU_JARDIN, AUTRE_METIER } from "../../../src/lib/metiers.ts";
 
 const [D, sortie] = process.argv.slice(2);
 if (!D || !sortie) throw new Error("Usage : node composer-bandeau.mjs <dossier figé> <planche.html>");

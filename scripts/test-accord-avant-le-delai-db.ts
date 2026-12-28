@@ -136,6 +136,31 @@ async function main() {
     assert.equal((await envoi(ctx, chantierId)).accordDemandeLe, null);
   });
 
+  // **Sa règle du 26 décembre 2026** rend ce chemin atteignable : un chantier
+  // au devis signé reçoit des travaux en posant (« dans tous les cas »). Les
+  // travaux s'écrivent avant les créneaux, dans la même transaction : la
+  // question du délai les efface avec eux, et sa décision les laisse partir.
+  await test("poser dans le délai avec des travaux, sans décision : ni jour ni travail ; avec sa décision, les deux", async () => {
+    const { ctx, chantierId } = await signeSansDate("travaux");
+    await assert.rejects(
+      () => chantiersRepo.poserDesMoities(ctx, chantierId, DANS_LE_DELAI, ["matin", "apres_midi"], ["Ramassage"]),
+      (e: unknown) => e instanceof AccordADeciderError && e.accord.jour === DANS_LE_DELAI
+    );
+    assert.equal((await chantiersRepo.creneauxDunChantier(ctx, chantierId)).length, 0, "Un jour a été posé avant sa décision.");
+    assert.deepEqual((await devisRepo.tachesDuChantier(ctx, chantierId)).taches, [], "Le travail est resté sans le jour.");
+    const r = await chantiersRepo.poserDesMoities(
+      ctx,
+      chantierId,
+      DANS_LE_DELAI,
+      ["matin", "apres_midi"],
+      ["Ramassage"],
+      "sans_accord"
+    );
+    assert.ok(!("refus" in r), "refus" in r ? r.refus : "");
+    assert.deepEqual((await devisRepo.tachesDuChantier(ctx, chantierId)).taches, ["Ramassage"]);
+    assert.equal((await chantiersRepo.creneauxDunChantier(ctx, chantierId)).length, 2);
+  });
+
   await test("hors du délai, rien ne change : il se pose sans question", async () => {
     const { ctx, chantierId } = await signeSansDate("hors");
     await chantiersRepo.planifierChantier(ctx, chantierId, HORS_DELAI);

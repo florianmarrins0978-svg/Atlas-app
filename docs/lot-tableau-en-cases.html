@@ -158,7 +158,7 @@
 <li><strong>L'étape « Lu » tient en une ligne</strong>, pas en un devis encadré : encadrer chaque partie demande que la photo rende sa place, une consigne de plus, qu'on ne retouche pas sans la rejouer sur un vrai modèle (§757), et <code>phrases</code> comme <code>tableau</code> attendent encore la leur. À faire après cette relecture, sur son espace. Encadrée au lot suivant (<code>docs/lot-ce-qui-manquait.md</code>).</li>
 <li><strong>Le devis signé suit la forme du jour</strong>, comme son logo et ses couleurs l'ont toujours fait (<code>composerLeDevisSigne</code>) : figer la forme seule ferait deux règles.</li>
 <li><strong>La référence ne se tape pas à la main</strong> : le document de la planche l'annonçait (<code>docs/lot-planche-reprendre-son-devis.md</code>), mais la planche validée ne l'a pas dessinée, et l'écran des lignes ne change pas sans planche (<code>CLAUDE.md</code> §3 bis).</li>
-<li><strong>« Garder la forme Cause » sur un tableau jamais validé laisse « Valider le devis »</strong> : le brouillon garde de quoi revenir, et « Valider » reste le seul geste qui l'oublie, comme un texte supprimé (§773).</li>
+<li><strong>« Garder la forme Cause » sur un tableau jamais validé laisse « Valider le devis »</strong> : le brouillon garde de quoi revenir, et « Valider » reste le seul geste qui l'oublie, comme un texte supprimé (§780).</li>
 <li><strong>Le rang de « Prix total HT »</strong> : un total de ligne, pas un prix unitaire ; et ce qui parle d'un autre que le devis (« N° client », « N° TVA », « Réf. commande ») ne se range dans aucune case.</li>
 </ul>
 <h2 id="la-demande">La demande</h2>
@@ -326,7 +326,7 @@
 <tr>
 <td>le devis signé, <code>composerLeDevisSigne</code> (<code>src/server/repositories/devis.ts</code>)</td>
 <td>il suit la forme posée après l'envoi</td>
-<td>gardé, comme le logo et les couleurs : commentaire de <code>composerLeDevisSigne</code> ; §774 « Écarté »</td>
+<td>gardé, comme le logo et les couleurs : commentaire de <code>composerLeDevisSigne</code> ; §781 « Écarté »</td>
 </tr>
 <tr>
 <td>le toucher, <code>TableauClient.tsx</code></td>
@@ -356,7 +356,7 @@
 <tr>
 <td>la mémoire, <code>git diff -- CHANGELOG.md TODO.md</code></td>
 <td>rien d'écrit pour le lot</td>
-<td><code>CHANGELOG.md</code>, <code>TODO.md</code>, <code>PROJECT_STATE.md</code>, <code>ARCHITECTURE.md</code> §774</td>
+<td><code>CHANGELOG.md</code>, <code>TODO.md</code>, <code>PROJECT_STATE.md</code>, <code>ARCHITECTURE.md</code> §781</td>
 </tr>
 <tr>
 <td>la migration, <code>drizzle/0260_le_tableau_en_cases.sql</code></td>
@@ -403,7 +403,7 @@
 <tr>
 <td>pdf.js ailleurs, <code>git grep -n 'getDocument(' -- src</code></td>
 <td>la visionneuse évaluait ; « quatre copies » sans commande</td>
-<td><code>isEvalSupported: false</code>, <code>src/app/documents/pdf/VisionneusePdf.tsx</code> ; §774 corrigé : <code>git grep -n "getDocument(" 903e260 -- src</code> (3)</td>
+<td><code>isEvalSupported: false</code>, <code>src/app/documents/pdf/VisionneusePdf.tsx</code> ; §781 corrigé : <code>git grep -n "getDocument(" 903e260 -- src</code> (3)</td>
 </tr>
 <tr>
 <td>les mots de la planche, <code>appli/scripts/reprendre-son-devis/planche.js:388</code> et <code>composer.mjs:182</code></td>
@@ -417,7 +417,7 @@
 </tr>
 <tr>
 <td>la mémoire, <code>sed -n 45167,45171p ARCHITECTURE.md</code></td>
-<td>§774 et <code>TODO.md</code> se contredisaient sur le devis signé</td>
+<td>§781 et <code>TODO.md</code> se contredisaient sur le devis signé</td>
 <td>une seule réponse : il suit la forme du jour, <code>composerLeDevisSigne</code> ; la ligne de <code>TODO.md</code> retirée</td>
 </tr>
 <tr>
@@ -438,7 +438,7 @@
 <tr>
 <td>« Valider » sans changement, <code>sed -n 458,471p scripts/test-reglages-du-papier.ts</code></td>
 <td>un brouillon qui ne garde que le tableau quitté</td>
-<td>gardé, comme un texte supprimé (§773) ; épinglé : <code>documentsAValider(quitte)</code> dans <code>scripts/test-reglages-du-papier.ts</code></td>
+<td>gardé, comme un texte supprimé (§780) ; épinglé : <code>documentsAValider(quitte)</code> dans <code>scripts/test-reglages-du-papier.ts</code></td>
 </tr>
 <tr>
 <td>le code mort, <code>git grep -n 'SITUATION_ORDINAIRE' -- src</code></td>

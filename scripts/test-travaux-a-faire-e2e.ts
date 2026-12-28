@@ -32,7 +32,7 @@ import { Pool } from "pg";
 import { lancerNavigateur } from "./e2e-browser";
 import { ADRESSE } from "./_adresse";
 import { jpegDeTaille } from "./_images-temoins";
-import { tachesDuDevis } from "../src/lib/taches-du-devis";
+import { tachesDuDevis, travauxAffiches } from "../src/lib/taches-du-devis";
 import { nombreAccorde } from "../src/lib/accord";
 
 const BASE = ADRESSE;
@@ -69,10 +69,12 @@ async function main() {
   // `repositories/devis.ts`). **Les cases attendues se comptent par la même
   // règle**, jamais par un compte de lignes : la main d'œuvre, le camion ou le
   // déplacement ne donnent pas de case (sa demande du 6 novembre 2026), et le
-  // jeu de démonstration en porte (« Forfait déplacement »).
+  // jeu de démonstration en porte (« Forfait déplacement »). **Et les travaux
+  // en plus du devis suivent** (sa règle du 26 décembre 2026) : la fiche en
+  // ajoute derrière ses lignes, l'écran les montre, la règle les compte.
   type LigneLue = { libelle: string; quantite: string; unite: string | null; mainDoeuvre: boolean };
-  const { rows: candidats } = await pool.query<{ id: string; nom: string; lignes: LigneLue[] }>(
-    `SELECT c.id, c.nom,
+  const { rows: candidats } = await pool.query<{ id: string; nom: string; lignes: LigneLue[]; en_plus: string[] }>(
+    `SELECT c.id, c.nom, c.travaux_en_plus AS en_plus,
             json_agg(json_build_object('libelle', l.libelle, 'quantite', l.quantite::text, 'unite', l.unite,
                                        'mainDoeuvre', l.main_doeuvre) ORDER BY l.ordre) AS lignes
        FROM chantiers c
@@ -80,14 +82,16 @@ async function main() {
                       ORDER BY d.numero_version DESC LIMIT 1) d ON true
        JOIN lignes_devis l ON l.devis_id = d.id
       WHERE c.deleted_at IS NULL AND c.termine_at IS NULL
-      GROUP BY c.id, c.nom, c.created_at
+      GROUP BY c.id, c.nom, c.created_at, c.travaux_en_plus
       ORDER BY c.created_at DESC`
   );
-  const choisi = candidats.find((c) => tachesDuDevis(c.lignes).length > 0);
+  const affiches = (c: (typeof candidats)[number]) =>
+    travauxAffiches({ envoye: tachesDuDevis(c.lignes), brouillon: null, aLaMain: [], enPlus: c.en_plus });
+  const choisi = candidats.find((c) => affiches(c).duDevis > 0);
   assert.ok(choisi, "aucun chantier dont le devis envoyé porte un travail à cocher");
   const chantierId = choisi.id;
   const chantierNom = choisi.nom;
-  const nombreDeLignes = tachesDuDevis(choisi.lignes).length;
+  const nombreDeLignes = affiches(choisi).taches.length;
   // **LE JOUR DU PATRON, PAS CELUI DE POSTGRESQL** (`_jour-e2e.ts`) : entre
   // minuit et deux heures chez lui, `CURRENT_DATE` est encore la veille.
   await daterLeChantier(pool, chantierId, jourDuPatron(), { moment: "matin", demiJournees: 2 });

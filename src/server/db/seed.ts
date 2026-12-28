@@ -164,13 +164,11 @@ async function ecrireObjetDeSeed(storageKey: string, octets: Buffer): Promise<vo
 }
 
 import { creerPrestationCatalogue } from "../repositories/catalogue-prestations";
-import { remettreLeModeleDans } from "../repositories/prestations-entretien";
+import { poserLEntrepriseNeuve } from "../repositories/entreprises";
 import { creerMaterielCatalogue } from "../repositories/catalogue-materiels";
 import {
   entreprises,
-  entrepriseCompteurs,
   users,
-  membresEntreprise,
   clients,
   chantiers,
   prestations,
@@ -338,9 +336,30 @@ async function main() {
     // 2026) : un assureur nommé l'exige, et sans elle aucun devis d'essai ne
     // partirait. Une page, à une clé FIXE, réécrite à chaque amorçage.
     await ecrireObjetDeSeed(CLE_ATTESTATION_DEMO, await attestationDeDemonstration());
-    const [entreprise] = await tx
-      .insert(entreprises)
+    const [utilisateur] = await tx
+      .insert(users)
       .values({
+        email: "demo@atlas.local",
+        nom: "Compte de démonstration",
+        // Mot de passe de développement uniquement — jamais utilisé en
+        // production (STORAGE_PROVIDER/AUTH_SECRET imposent une configuration
+        // distincte en production ; ce seed n'est de toute façon jamais
+        // exécuté contre une base de production).
+        passwordHash: hashSync(MOT_DE_PASSE_DEMO, 10),
+        // La carte de la visite guidée (migration 0194) est déjà passée : le
+        // compte de démonstration sert aux suites et aux planches figées, qui
+        // regardent son accueil de tous les jours. Un compte neuf, lui, la voit.
+        visiteGuideeVueLe: new Date(),
+      })
+      .returning();
+
+    // Sa ligne, son propriétaire, son compteur, son modèle de fiche : la même
+    // naissance que toute entreprise neuve (`poserLEntrepriseNeuve`), sous son
+    // propre contexte, qui reste posé pour le reste de la transaction. Elle
+    // était recopiée ici.
+    const entreprise = await poserLEntrepriseNeuve(
+      tx,
+      {
         nom: "Atelier Démo",
         siret: "123 456 789 00012",
         adresse: "10 rue des Artisans, Nantes",
@@ -361,16 +380,15 @@ async function main() {
         attestationDecennaleMime: "application/pdf",
         contratDecennale: "0000000",
         couvertureDecennale: "France métropolitaine",
-      })
-      .returning();
+      },
+      utilisateur.id
+    );
 
     // Les identifiants Google retrouvent leur place, sur la nouvelle entreprise.
     // Ni `compte` ni jetons : l'accord de l'artisan valait pour l'entreprise qui
     // vient de disparaître. Il lui restera un seul appui sur « Relier mon agenda
     // Google », sans repasser par la console.
     if (identifiantsGardes.length > 0) {
-      // Même exigence à l'écriture : la politique porte un `WITH CHECK`.
-      await tx.execute(sql`SELECT set_config('app.entreprise_id', ${entreprise.id}, true)`);
       await tx.insert(agendasExternes).values(
         identifiantsGardes.map((garde) => ({
           entrepriseId: entreprise.id,
@@ -384,42 +402,6 @@ async function main() {
         `Identifiants d'agenda conservés (${identifiantsGardes.length}). Le raccordement se refait en un appui.`
       );
     }
-
-    const [utilisateur] = await tx
-      .insert(users)
-      .values({
-        email: "demo@atlas.local",
-        nom: "Compte de démonstration",
-        // Mot de passe de développement uniquement — jamais utilisé en
-        // production (STORAGE_PROVIDER/AUTH_SECRET imposent une configuration
-        // distincte en production ; ce seed n'est de toute façon jamais
-        // exécuté contre une base de production).
-        passwordHash: hashSync(MOT_DE_PASSE_DEMO, 10),
-        // La carte de la visite guidée (migration 0194) est déjà passée : le
-        // compte de démonstration sert aux suites et aux planches figées, qui
-        // regardent son accueil de tous les jours. Un compte neuf, lui, la voit.
-        visiteGuideeVueLe: new Date(),
-      })
-      .returning();
-
-    // Contexte RLS fixé pour le reste de la transaction — obligatoire dès cet
-    // instant, y compris pour le rôle propriétaire (FORCE ROW LEVEL SECURITY).
-    await tx.execute(sql`SELECT set_config('app.entreprise_id', ${entreprise.id}, true)`);
-
-    await tx.insert(membresEntreprise).values({
-      entrepriseId: entreprise.id,
-      utilisateurId: utilisateur.id,
-      role: "proprietaire",
-    });
-
-    await tx
-      .insert(entrepriseCompteurs)
-      .values({ entrepriseId: entreprise.id, prochainNumeroDevis: 1 })
-      .onConflictDoNothing();
-
-    // Comme tout compte neuf depuis le 29 septembre 2026 : le modèle de fiche
-    // d'entretien est là d'office (`creerEntreprise`, `creation-compte.ts`).
-    await remettreLeModeleDans(tx, entreprise.id);
 
     // Le compte de démonstration accepte d'emblée les documents légaux en
     // vigueur, sans quoi la garde du layout redirigerait chaque écran vers
