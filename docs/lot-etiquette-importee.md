@@ -103,7 +103,7 @@ Le skill `revue-des-oublis`, une fois, sur l'arbre non commité au-dessus de `53
 | `test-gestes-des-prix-db`, sous `atlas_app` | 3 rouges : l'étiquette importée, l'étiquette illisible, l'étiquette depuis la liste | 30 sur 30 |
 | `test-grand-ticket-db`, `test-sans-banque-la-suite-db`, `test-appel-fournisseurs-ia`, `test-ecritures-declarees` | — | 0 échec, 49 sur 49, 0 échec, vert |
 | `test-mode-emploi`, `test-couches`, `test-pas-de-code-mort`, `test-pas-de-doublon`, `test-pas-de-pansement`, `test-toujours-un-retour`, `garde-tirets`, `garde-doublons` | — | tous verts |
-| suites navigateur de la fiche (6, `--seulement`) | — | 6 sur 6 avant la seconde correction ; le second passage est dit dans la conversation |
+| suites navigateur de la fiche (6, `--seulement`) | — | 6 sur 6, deux fois : avant et après la seconde correction (celle de la liste) |
 | `scripts/eprouver-etiquette-importee.mts` (serveur de développement, faux modèle) | — | 12 contrôles, 0 échec. Ce que la page a dit en rouge : l'avertissement de React sur `eval()` en mode développement, trois fois, étranger au lot |
 | `npx tsc --noEmit` | — | 0 erreur |
 
