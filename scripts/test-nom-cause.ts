@@ -33,6 +33,10 @@ import { sansCommentaires } from "./_sans-commentaires";
 import { nomFichierSauvegarde } from "../src/lib/nom-sauvegarde";
 
 const RACINE = path.join(__dirname, "..", "src");
+// Les pages que l'appli sert telles quelles, hors de `src/` : la porte y
+// renvoie, et il les lit. « ATLAS » est resté dans l'en-tête des conditions
+// générales jusqu'au 28 décembre 2026, parce que ce contrôle ne les lisait pas.
+const PUBLIC = path.join(__dirname, "..", "public");
 // Avec une majuscule ou tout en capitales, jamais en minuscules : `atlas-`,
 // `data-atlas` et les noms internes gardent atlas (`ARCHITECTURE.md` §581).
 const VIEUX_NOM = /\b(?:Atlas|ATLAS)\b/;
@@ -80,6 +84,7 @@ assert.deepEqual(lignesAuVieuxNom(`<p>\n  Atlas prépare le devis…\n</p>`), [2
 // Le nom tout en capitales : la porte (`/bienvenue`) le portait en grand, et
 // le contrôle ne le voyait pas (23 novembre 2026).
 assert.deepEqual(lignesAuVieuxNom(`<span>\n  ATLAS\n</span>`), [2], "le vieux nom en capitales n'est pas vu");
+assert.deepEqual(lignesAuVieuxNom(`<span class="nom">ATLAS</span>\n<!-- Atlas, hier -->`), [1], "le vieux nom d'une page servie n'est pas vu, ou son commentaire l'est");
 assert.deepEqual(lignesAuVieuxNom(`// Atlas range ici\nconst x = 2;`), [], "un commentaire est pris pour un libellé");
 assert.deepEqual(lignesAuVieuxNom(`const r = "atlas-" + id; estEvenementAtlas(r);`), [], "un nom interne est pris pour un libellé");
 assert.deepEqual(lignesAuVieuxNom("return `atlas-${nom}-${jour}.zip`;"), [1], "le nom de sa sauvegarde n'est pas vu");
@@ -90,7 +95,10 @@ console.log("✅ Le contrôle sait échouer : un libellé ou un fichier téléch
 const coupables: string[] = [];
 let lignesLues = 0;
 
-for (const chemin of fichiers(RACINE)) {
+const pagesServies = readdirSync(PUBLIC).filter((nom) => nom.endsWith(".html")).map((nom) => path.join(PUBLIC, nom));
+assert.ok(pagesServies.length >= 2, `seulement ${pagesServies.length} page(s) lue(s) dans public/ : les pages légales manquent`);
+
+for (const chemin of [...fichiers(RACINE), ...pagesServies]) {
   const relatif = path.relative(path.join(__dirname, ".."), chemin).replace(/\\/g, "/");
   const source = readFileSync(chemin, "utf8");
   const lignes = source.split("\n");
