@@ -37074,7 +37074,7 @@ Contrôle : `test-retention-effacement` (sous `atlas_app` : le brouillon d'un cl
 
 **Figé sur la ligne.** Le prénom de l'auteur, son rôle et le nom de son entreprise sont écrits au moment de l'envoi : l'éditeur ne lit jamais `users` ni `entreprises`. Une idée dit qui et quel jour, rien d'autre : ni l'heure, ni « à la voix », ni l'écran d'origine (ses deux règles du même soir).
 
-**L'artisan écrit une fois.** INSERT seul, à l'état « envoyée », sans réponse ni date de tri (vérifié par `WITH CHECK`) ; ni UPDATE ni DELETE ne lui sont ouverts. « Envoyée, Annuler » se joue AVANT l'envoi, par `useRetraits` : l'idée se pose à l'écran, et ne part qu'à la fermeture du tiroir (le minuteur, `pagehide` ou le démontage). Le tri de l'éditeur passe par le même crochet : « Marquée prévue, Annuler ».
+**L'artisan écrit une fois.** INSERT seul, à l'état « envoyée », sans réponse ni date de tri (vérifié par `WITH CHECK`) ; ni UPDATE ni DELETE ne lui sont ouverts. « Envoyée, Annuler » se joue AVANT l'envoi, par `useRetraits` : l'idée se pose à l'écran, et ne part qu'au minuteur ou au démontage du tiroir ; la page quittée entre-temps, elle part à la réouverture du même écran (inscrite dans le téléphone au geste, `useRetraits.ts`). Le tri de l'éditeur passe par le même crochet : « Marquée prévue, Annuler ».
 
 **La voix n'est pas gardée.** La planche montrait « Écouter » chez l'éditeur ; le code transcrit et oublie, comme la question dictée à l'assistant. Garder la voix de chaque utilisateur sur un serveur ne valait pas le confort d'écouter. Un écart à la planche, dit ici et à lui.
 

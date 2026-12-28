@@ -118,4 +118,4 @@ sont restés sur la branche d'une autre session, jamais arrivés sur `main` : de
 là venait une visite qui montrait encore « Travaux en plus », l'ancien devis et
 des rubriques des Réglages d'avant.
 
-**Vérifié ici, le 28 décembre 2026 :** la visite rejouée entière par `histoire.mjs` (131 écrans, 92 étapes), puis touchée doigt par doigt par `parcourir.mjs` à 320, 390, 1024 et 1280 px : 41 portes des Réglages ouvertes, 334 boutons d'essai touchés, aucun défaut.
+**Vérifié ici, le 28 décembre 2026 :** la visite rejouée entière par `histoire.mjs` (131 écrans, 92 étapes), puis touchée doigt par doigt par `parcourir.mjs` à 320, 390, 1024 et 1280 px : 41 portes des Réglages ouvertes, 374 boutons d'essai touchés, aucun défaut.
