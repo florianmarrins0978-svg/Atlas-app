@@ -4,7 +4,7 @@ import path from "node:path";
 import { Pool } from "pg";
 
 /**
- * **LA MIGRATION 0273 SUR UNE BASE QUI A DÉJÀ DES FACTURES ÉMISES.**
+ * **LA MIGRATION 0277 SUR UNE BASE QUI A DÉJÀ DES FACTURES ÉMISES.**
  *
  * Elle n'écrit aucune ligne : deux colonnes NULL et leurs contraintes, posées
  * sur des factures et des lignes qui existent (`.claude/rules/migrations.md`).
@@ -108,7 +108,7 @@ async function main() {
     await sansContexte();
     assert.deepEqual(await lire(`SELECT * FROM "lignes_facture"`), [], "le propriétaire voit les lignes sans contexte : la mesure ne prouverait rien");
 
-    console.log("=== 0273 sur une base qui a déjà vécu ===");
+    console.log("=== 0277 sur une base qui a déjà vécu ===");
     await cas("elle s'applique sans contexte d'entreprise, sur une facture émise et ses lignes, et se rejoue", async () => {
       await migrer();
       await migrer();
@@ -152,7 +152,7 @@ async function main() {
     client.release();
     await pool.end();
   }
-  console.log(echecs === 0 ? "\n✅ 0273 tient sur une base habitée." : `\n❌ ${echecs} échec(s).`);
+  console.log(echecs === 0 ? "\n✅ 0277 tient sur une base habitée." : `\n❌ ${echecs} échec(s).`);
   if (echecs > 0) process.exit(1);
 }
 

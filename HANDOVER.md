@@ -2,7 +2,7 @@
 
 ## LA CASE RÉF. ET LA FACTURE EN CASES (28 décembre 2026), CODÉ, PAS SUR `main`
 
-`ARCHITECTURE.md` §782, migration 0273 (étendre seul), document de retour `docs/lot-la-facture-en-cases.md`. Avant d'y toucher :
+`ARCHITECTURE.md` §787, migration 0277 (étendre seul), document de retour `docs/lot-la-facture-en-cases.md`. Avant d'y toucher :
 
 - **ce qu'une facture imprime se décide par `formeImprimee`** (« Comme le devis » : le tableau du devis, suivi) ; une facture émise par sa forme figée (`factures.doc_forme`) ;
 - **la case Réf. se montre par `montreLaReference` sur la forme qui s'imprime** (`formeQuiSImprime`), jamais sur le réglage en cours ;
@@ -11,7 +11,7 @@
 
 ## LE TABLEAU EN CASES (27 décembre 2026), CODÉ, PAS SUR `main`
 
-`ARCHITECTURE.md` §781, migration 0260 (étendre seul), document de retour `docs/lot-tableau-en-cases.md`. Avant d'y toucher :
+`ARCHITECTURE.md` §786, migration 0260 (étendre seul), document de retour `docs/lot-tableau-en-cases.md`. Avant d'y toucher :
 
 - **une colonne ne s'imprime que par `tableauImprime(forme, situation)`** : le PDF, la miniature de « L'allure » et la bande de « Votre tableau » ; une règle ajoutée ailleurs ferait régler autre chose que ce que son client reçoit ;
 - **un régime de TVA se passe, il ne se suppose pas** : `situationOrdinaire(regimeTva, document)` pour les écrans de réglage et la photo, la situation du devis pour son papier ; `formeDeLAppli` n'a pas de défaut ;
@@ -27,7 +27,7 @@
 
 ## SES PHRASES, CHACUNE À SA PLACE (27 décembre 2026), CODÉ, PAS SUR `main`
 
-`ARCHITECTURE.md` §780, aucune migration, document de retour `docs/lot-forme-cause-toutes-les-phrases.md`. Avant d'y toucher :
+`ARCHITECTURE.md` §785, aucune migration, document de retour `docs/lot-forme-cause-toutes-les-phrases.md`. Avant d'y toucher :
 
 - **la photo pose ses phrases sur la page (`PlacesDuPapier.textes`), jamais dans son bas de page** : `conditions.textePied` ne s'écrit plus depuis une photo ;
 - **une phrase lue se compare à ses textes et à son bas de page par `normaliserEnMots`** (`avecLesTextesDeLaPhoto`) : une comparaison à soi laissait revenir une phrase qu'il avait retirée, dès que la lecture rendait un point de plus ;

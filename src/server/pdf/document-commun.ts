@@ -761,7 +761,7 @@ export type LigneDocument = {
    * (`formeDuLibelle`) : sinon la description s'écrit en texte simple.
    */
   miseEnForme?: unknown;
-  /** La référence de l'article (migrations 0260 et 0273) : seule la pièce en cases l'imprime, dans sa colonne. */
+  /** La référence de l'article (migrations 0260 et 0277) : seule la pièce en cases l'imprime, dans sa colonne. */
   reference?: string | null;
 };
 

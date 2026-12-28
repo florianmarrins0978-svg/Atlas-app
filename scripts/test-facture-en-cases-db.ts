@@ -260,11 +260,11 @@ async function main() {
     await reglerLaForme(ctx, "facture", null);
     await validerLesAllures(ctx);
     assert.equal(await formeQuiSImprime(ctx, "facture"), null, "la forme Cause de la facture suit encore le devis");
-    // Sa ligne rangée avant la 0273, sans le mot : il n'a rien choisi, elle suit le devis.
+    // Sa ligne rangée avant la 0277, sans le mot : il n'a rien choisi, elle suit le devis.
     await withEntreprise(ctx.utilisateurId, ctx.entrepriseId, (tx) =>
       tx.update(alluresDocuments).set({ reglages: sql`${alluresDocuments.reglages} - 'formeDuDevis'` }).where(eq(alluresDocuments.document, "facture"))
     );
-    assert.deepEqual(await formeQuiSImprime(ctx, "facture"), formeDeLaFacture(TABLEAU_DU_DEVIS()), "une facture rangée avant la 0273 ne suit pas le devis");
+    assert.deepEqual(await formeQuiSImprime(ctx, "facture"), formeDeLaFacture(TABLEAU_DU_DEVIS()), "une facture rangée avant la 0277 ne suit pas le devis");
     await reglerLaForme(ctx, "facture", null);
     await validerLesAllures(ctx);
     assert.deepEqual(await formeQuiSImprime(ctx, "devis"), TABLEAU_DU_DEVIS(), "le devis a perdu son tableau");

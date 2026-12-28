@@ -82,7 +82,7 @@
 | le document de retour (`node scripts/verifier-memoire.mjs`) | absent | écrit : ce fichier, relu par `manquesDuDocument` |
 | la planche dans `appli/essais.html:78` | « Rien n'est codé » | « Choisie et codée le 27 décembre » (`appli/essais.html:78`) |
 | le mode d'emploi (`src/lib/fiches-mode-emploi/entreprise.ts:391`) | ni « Supprimer le texte » ni « Remettre » | fiche, mots clés et preuves à jour, question ajoutée ; `test-mode-emploi` 39 sur 39 |
-| `HANDOVER.md`, `PROJECT_STATE.md`, `docs/lot-planche-supprimer-un-texte.md` | non tenus | à jour ; l'invariant « un supprimé ne quitte jamais le brouillon » dans `HANDOVER.md` et `ARCHITECTURE.md` §780 |
+| `HANDOVER.md`, `PROJECT_STATE.md`, `docs/lot-planche-supprimer-un-texte.md` | non tenus | à jour ; l'invariant « un supprimé ne quitte jamais le brouillon » dans `HANDOVER.md` et `ARCHITECTURE.md` §785 |
 | ce qu'elle n'a pas pu vérifier | les suites, les gardes ; « la page ne remonte pas » quand les outils se replient | les suites et les gardes jouées ci-dessous ; le défilement, **pas vérifié** : l'écran n'appelle aucun défilement au toucher (`grep -n 'scrollIntoView\|scrollTo' src/app/reglages/documents/allure/placer/PlacerClient.tsx` : celui d'« Arquer » seul) |
 
 **Trouvé par la session avant la revue** : retirer un logo perdait les supprimés (`apresLeRetrait`) ; une seconde photo reposait une phrase supprimée ; la ligne « Ajouter un texte » perdait son filet quand seules des lignes barrées la précédaient ; le message d'un cas pur disait l'inverse de ce qu'il vérifiait. Les quatre corrigés, les deux premiers rouges sur l'ancien code.

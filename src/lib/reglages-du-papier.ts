@@ -120,7 +120,7 @@ export function lireReglages(brut: unknown, document: DocumentHabille): Reglages
     fond: lireImage(r.fond),
     forme: lireForme(r.forme, document),
     // **Absent, elle suit le devis** : une facture rangée avant la migration
-    // 0273 n'avait pas de tableau à choisir, il n'a rien choisi ; elle se lit
+    // 0277 n'avait pas de tableau à choisir, il n'a rien choisi ; elle se lit
     // comme une facture sans réglage à elle (`factureDuDevis`). Seul « Forme
     // Cause » ou son tableau à elle écrivent `false`.
     formeDuDevis: document === "facture" && r.formeDuDevis !== false,

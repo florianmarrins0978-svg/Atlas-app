@@ -500,7 +500,7 @@ function lignesDuDevis(lignes: (typeof lignesDevis.$inferSelect)[]): LigneDeLaFa
     tauxTva: l.tauxTva,
     // « 3 ml », pas « 3 » : l'unité suivait le devis et s'arrêtait ici (0092).
     unite: l.unite,
-    // Sa référence aussi : la facture en cases l'imprime dans sa colonne « Réf. » (0273).
+    // Sa référence aussi : la facture en cases l'imprime dans sa colonne « Réf. » (0277).
     reference: l.reference,
     ordre: l.ordre,
   }));
@@ -1386,7 +1386,7 @@ export async function majLigneDeFacture(
     prixUnitaire?: string;
     /** « ml », « m³ »… — vide : aucune. Même colonne que le devis (0092). */
     unite?: string | null;
-    /** La référence de l'article (migration 0273), relue comme sur le devis : vide, aucune. */
+    /** La référence de l'article (migration 0277), relue comme sur le devis : vide, aucune. */
     reference?: string | null;
     tauxTva?: string | null;
     /** La forme de la description, posée au bandeau comme sur le devis (migration 0220). */
@@ -2405,7 +2405,7 @@ export function donneesFacture(
         // ventilerait tout sur le taux du document (migration 0073).
         tauxTva: l.tauxTva,
         unite: l.unite,
-        // Sa référence, que la facture en cases imprime dans sa colonne (migration 0273).
+        // Sa référence, que la facture en cases imprime dans sa colonne (migration 0277).
         reference: l.reference,
         // **Et son bloc avec lui (migration 0082).** Sans cette ligne, le titre
         // « TRAVAUX SUPPLÉMENTAIRES » du PDF ne s'affichait JAMAIS : les lignes
@@ -2524,7 +2524,7 @@ export async function papierDuTableauDeLaFacture(
  * gardé ; elle prend l'allure du jour, faute de mieux. Le logo, lui, n'a
  * jamais été figé ; **sa place, si** (migration 0222) : celle du jour de
  * l'émission, `null` voulant dire la place d'avant, que toute facture plus
- * ancienne portait. **Sa forme de même** (migration 0273) : en cases ou
+ * ancienne portait. **Sa forme de même** (migration 0277) : en cases ou
  * Cause, celle de l'émission.
  */
 export async function pdfExemplaireAcquitte(
@@ -2852,7 +2852,7 @@ async function emettreDansLaBase(
         // 0222). `null` : comme aujourd'hui, et c'est aussi ce que toute
         // facture émise avant ce lot portait. Rien à écrire en clair ici.
         docPlaces: habillage2.places,
-        // **Sa forme aussi** (migration 0273) : `null`, la forme Cause, que
+        // **Sa forme aussi** (migration 0277) : `null`, la forme Cause, que
         // toute facture émise avant portait.
         docForme: habillage2.forme,
         totalHt: totalHt.toFixed(2),

@@ -842,7 +842,7 @@ function donneesPdfDuDevis(
       prixUnitaire: l.prixUnitaire,
       montant: l.montant,
       unite: l.unite,
-      // La référence de l'article, que le devis et la facture en cases impriment (migrations 0260 et 0273).
+      // La référence de l'article, que le devis et la facture en cases impriment (migrations 0260 et 0277).
       reference: l.reference,
       aChiffrer: l.aChiffrer,
       // Le taux de sa catégorie voyage jusqu'au papier : sans lui, le PDF

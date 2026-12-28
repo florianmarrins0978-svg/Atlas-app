@@ -116,11 +116,11 @@ cas("un réglage abîmé en base ne casse pas le document : il n'est pas posé",
   assert.deepEqual(lireReglages(null, "devis"), RIEN);
   assert.deepEqual(lireReglages({ allure: "vert", logos: [{ id: "x", cle: "a", mime: "b" }, 3], places: [], fond: { cle: 1 } }, "devis"), RIEN);
   // « Comme le devis » n'a de sens que sur la facture. Seul un « non » écrit
-  // l'en détache : absente (une facture rangée avant la 0273) ou illisible,
+  // l'en détache : absente (une facture rangée avant la 0277) ou illisible,
   // rien n'a été choisi, et elle suit le devis comme une facture sans réglage.
   assert.equal(lireReglages({ formeDuDevis: true }, "devis").formeDuDevis, false, "un devis « comme le devis »");
   assert.equal(lireReglages({ formeDuDevis: "oui" }, "facture").formeDuDevis, true);
-  assert.equal(lireReglages({}, "facture").formeDuDevis, true, "une facture d'avant la 0273 ne suit pas le devis");
+  assert.equal(lireReglages({}, "facture").formeDuDevis, true, "une facture d'avant la 0277 ne suit pas le devis");
   assert.equal(lireReglages({ formeDuDevis: false }, "facture").formeDuDevis, false, "« Forme Cause » choisie suit encore le devis");
   assert.equal(lireReglages({ formeDuDevis: true }, "facture").formeDuDevis, true);
 });

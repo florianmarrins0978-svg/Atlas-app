@@ -290,7 +290,7 @@ cas("facture : les lignes gardées se relisent telles quelles", () => {
   assert.deepEqual(lues[0], deFacture);
   assert.equal(lues[1].libelle, "Gouttière");
   assert.ok(seDelieSurLaFacture([deFacture, deFacture]));
-  // Un forfait lié avant la référence (migration 0273) se délie, sans elle.
+  // Un forfait lié avant la référence (migration 0277) se délie, sans elle.
   const { reference: _sans, ...dAvant } = deFacture;
   const anciennes = lireLesLignesDeFactureDuForfait([dAvant, dAvant]);
   assert.ok(anciennes, "un forfait d'avant la référence ne se délie plus");

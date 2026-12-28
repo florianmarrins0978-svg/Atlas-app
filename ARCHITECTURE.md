@@ -39884,7 +39884,7 @@ Un ticket est rangé une fois, puis montré à cinq endroits : le relevé, la pa
 
 **9 décembre 2026, lots 2 et 3 de sa planche du 8** (`appli/logo-a-sa-place.html`), sur son rappel du même jour : *« je t'avais demandé de me coder entièrement la page »*. Le §674 portait le seul logo d'en-tête ; tout le reste de la planche est ici.
 
-**Une colonne de plus seulement, pour une image (migration 0227, étendre seul).** `entreprises.fond_storage_key` et `fond_mime` rangent l'image que « Changer » donne au fond ; NULL, le fond porte son logo. Le texte n'a besoin d'aucune colonne : ses mots et son style vivent dans `doc_places.textes` (une liste depuis le §780 ; la clé `texte` d'avant se relit en premier texte), et la place du fond dans `doc_places.fond`, la même colonne que le §674.
+**Une colonne de plus seulement, pour une image (migration 0227, étendre seul).** `entreprises.fond_storage_key` et `fond_mime` rangent l'image que « Changer » donne au fond ; NULL, le fond porte son logo. Le texte n'a besoin d'aucune colonne : ses mots et son style vivent dans `doc_places.textes` (une liste depuis le §785 ; la clé `texte` d'avant se relit en premier texte), et la place du fond dans `doc_places.fond`, la même colonne que le §674.
 
 **`lirePlaces` relit les deux clés, contre une liste fermée.** Le fond se relit comme une image (trois pages au plus par son plus grand côté, l'angle ramené, la visibilité bornée de 3 % à 60 %) ; au doigt, 60 points en restent toujours sur la page, ou sa moitié s'il est plus petit (§679). Le texte, lui, **ne se corrige pas en silence** : une famille inconnue, une couleur illisible, plus de 120 signes, et c'est le texte entier qui n'est pas posé ; seules la taille (6 à 60 points) et l'arc (−100 à 100) se bornent. `fond.autre` ne se croit pas sur parole : `placerLesLogos` l'impose d'après la base (une clé d'image rangée, ou non), sans quoi un écran resté ouvert pourrait annoncer une image qui n'existe plus.
 
@@ -43121,7 +43121,7 @@ de `mettreAJourEntreprise`, n'écrit pas le reste. L'assistant le DIT
 « appliqué » un réglage qui n'a pas bougé.
 
 **Le bas de page reste un texte libre**, c'est le sien ; la photo ne le remplit
-plus depuis le 27 décembre 2026 (§780), ses phrases se posent sur la page et
+plus depuis le 27 décembre 2026 (§785), ses phrases se posent sur la page et
 passent par les mêmes règles. La photo en retire ce qui appartient à une
 entreprise (`lire-allure-devis.ts`) : un numéro
 de compte, un SIREN, un téléphone, un e-mail, une voie, un code postal, une
@@ -45216,7 +45216,7 @@ Contrôles : `test-metiers.ts` (la liste contre la NAFA, ses comptes, `metierEnB
 
 Contrôles du premier temps : `test-verrou-des-entreprises-db.ts` (sous `atlas_app` : la création du compte et `creerEntreprise`, la liste des identifiants, chaque entreprise lue sous son contexte, le propriétaire qui lit la liste et écrit sous contexte) ; la tournée des impayés (`test-impaye-db.ts`) et celle du préavis d'effacement (`test-fermeture-compte-db.ts`), chacune vue rouge contre son code d'avant sous la RLS allumée ; `test-civilite.ts` (vu rouge contre une migration sans contexte) ; et toutes les suites base jouées contre une base verrouillée, puis contre la base du premier temps (`docs/lot-verrou-des-entreprises.md`).
 
-## §780 : Ses textes posés, une liste, en haut ou sous les lignes
+## §785 : Ses textes posés, une liste, en haut ou sous les lignes
 
 **Sa demande du 26 décembre 2026**, devant le devis d'un fournisseur repris par
 la photo : *« il y a également une phrase en vert sous les lignes du devis. Et
@@ -45257,10 +45257,10 @@ toucher :
 - **un texte supprimé ne quitte jamais le brouillon** : tout chemin qui écrit le papier validé passe par `valides` (`sansLesSupprimes`), et la page du jour se décide sans lui (`placesAEcrire`) ;
 - **la consigne `phrases` ne se retouche pas sans la rejouer sur un vrai modèle** : `npx tsx scripts/eprouver-phrases-de-la-photo.mts` (trois devis inventés, la lecture de production, les clés de son espace). Pas jouée le 27 décembre 2026 : le crédit OpenAI de la session était épuisé.
 
-## §781 : Le devis en cases, sa forme réglée au doigt
+## §786 : Le devis en cases, sa forme réglée au doigt
 
 **Sa planche du 27 décembre 2026** (`appli/soignee/reprendre-son-devis.html`),
-second lot après le §780 : *« soit il reprend seulement les logos, la phrase, et
+second lot après le §785 : *« soit il reprend seulement les logos, la phrase, et
 on garde la forme que l'application propose comme devis. Soit, si c'est en mode
 tableau, on lui propose un tableau avec les lignes et les colonnes qu'il peut
 déplacer à la main »*, puis *« un tableau, c'est un tableau »*, *« Garde aussi
@@ -45273,17 +45273,17 @@ Codé sur *« tu peux coder tout ce qu'on a vu »*.
 | ce qui s'imprime se calcule par `tableauImprime(forme, situation)` : en franchise, ni TVA ni TTC sur les lignes ; sans TVA due, ni case TVA ni total de TVA ; une remise ou une main d'œuvre ajoute sa colonne ; ce qu'un devis doit porter revient s'il l'a retiré | la forme est la sienne, la loi et le devis du jour décident du reste ; la miniature de « L'allure » passe par la même fonction |
 | ses écrans de réglage montrent un devis ordinaire sous son régime de TVA, `situationOrdinaire(franchise)` ; `formeDeLAppli(situation)` exige la sienne | un tableau réglé en franchise ne lui propose pas une colonne que ses devis n'imprimeront jamais ; sans défaut, un écran ne peut pas oublier son régime |
 | un intitulé lu se range sous une donnée par la première règle qui le reconnaît (`rangerLIntitule`) ; ce qui parle d'un autre que le devis (« N° client », « N° TVA », « Réf. commande ») ne se range pas dans les cases ; « Prix total HT » est un total | une case devinée imprimerait le numéro du client à la place de celui du devis |
-| la forme est un réglage du devis seul : brouillon dans `allures_documents.reglages.forme`, « Valider » l'écrit dans `entreprises.doc_forme` (migration 0260, étendre seul) | comme le logo et les couleurs ; la facture en cases n'était pas dessinée, « La même chose pour la facture » lui laissait la sienne (`repriseParLaFacture`). **Changé le 28 décembre 2026** : la facture suit le tableau du devis ou a le sien (§782) |
+| la forme est un réglage du devis seul : brouillon dans `allures_documents.reglages.forme`, « Valider » l'écrit dans `entreprises.doc_forme` (migration 0260, étendre seul) | comme le logo et les couleurs ; la facture en cases n'était pas dessinée, « La même chose pour la facture » lui laissait la sienne (`repriseParLaFacture`). **Changé le 28 décembre 2026** : la facture suit le tableau du devis ou a le sien (§787) |
 | « pareils » se juge sur ce que le bouton donnerait (`factureCommeLeDevis`) | sinon un devis en cases n'était jamais « pareil » à sa facture, et le bouton restait là après usage |
-| « Garder la forme Cause » range le tableau quitté en brouillon (`formeQuittee`) ; « Un tableau en cases » ou « Remettre le tableau » le rend ; « Valider » l'oublie (`aImprimer`) | sa règle du 24 décembre, toujours un retour, survit au rechargement de la page, comme les textes supprimés du §780 |
+| « Garder la forme Cause » range le tableau quitté en brouillon (`formeQuittee`) ; « Un tableau en cases » ou « Remettre le tableau » le rend ; « Valider » l'oublie (`aImprimer`) | sa règle du 24 décembre, toujours un retour, survit au rechargement de la page, comme les textes supprimés du §785 |
 | « Votre tableau » montre SA page (`papierDuTableau`, l'habillage du brouillon sur son dernier devis) et la partie réglée entourée ; un intitulé touché sur la page ouvre sa colonne (`partieSousLeDoigt`, `colonneSousLeDoigt` par la donnée montrée) | ce qu'il règle est ce que son client recevra ; une colonne que la page ajoute seule n'ouvre rien |
 | sous chaque intitulé de la bande, la première rangée telle que le papier l'imprime : le moteur PDF la range dans sa trace (`exemple`), l'écran la lit par la donnée (`exempleDeLaColonne`) | sa planche montre une rangée sous les intitulés ; recomposer les montants à l'écran aurait fait deux écritures d'un même chiffre |
 | les cases du haut et les totaux ont des « cases », les lignes et la TVA des « colonnes » (`MOT_DE_LA_PARTIE`) ; après « Valider », « Tous vos prochains devis auront cette forme. » | les mots de sa planche |
 | la première page d'un PDF se peint par une seule fonction, `peindreLaPremierePage` (`src/components/atlas/premiere-page.ts`), pour Placer, « Votre tableau », la photo du devis et le logo en PDF ; seul un fichier que pdf.js refuse lève `PdfQuiNeSOuvrePas` | trois copies du même pdf.js (`git grep -n "getDocument(" 903e260 -- src` : Placer, la photo, le logo) ; le contexte se donne (la page noire du 9 décembre) ; une peinture ratée n'est pas dite « Ce PDF ne s'ouvre pas » ; `isEvalSupported` est éteint partout où pdf.js ouvre un fichier, la visionneuse comprise (`git grep -n "getDocument(" -- src`) |
 | la photo lit `tableau` (les intitulés et largeurs en millièmes de page, `tableauDeLaLecture`), rangé sous son régime (`situationOrdinaire`), et l'écran montre SA page, chaque partie lue encadrée et nommée sur SON devis, « 2 cases », « 4 colonnes », « TVA par taux », « 2 totaux », avec son logo et ses phrases (`cadresDuTableau` lus, `cadresLus`, `nomDeLaPartieLue`, `SaPageLue`), sans ce que l'appli y ajoute ; chaque nom se pose du premier côté libre (haut, bas, gauche, droite), sur la photo, sans toucher un autre cadre ni un nom posé, à la vraie proportion de la page et dans la colonne du téléphone le plus étroit (`cadresLus`, `pageRecue`) ; la page montrée (`montree`, `preparerLeDocument`) est l'envoi d'une photo, ou la page peinte d'un PDF, encodée une fois ; chaque partie se nomme une fois, sur son cadre, ou dans « Repris » (« votre tableau (2 totaux) ») quand la lecture n'a pas rendu son cadre ou que son téléphone n'a pas peint sa page (`partiesDites`) | sa demande : *« que l'outil comprenne simplement que la photo […] c'est un devis sous format tableau »*, et l'étape « Lu » de sa planche, qui compte les parties de son devis ; une photo sans tableau ne touche pas au sien |
 | ses coordonnées, au bas de CHAQUE page du devis en cases, centrées, son nom en tête, au plus grand corps (8 points, 5 au moins) qui tient sous la place des textes posés (`HAUT_DU_PIED_DE_PAGE`) : deux lignes, à 5 points pour l'en-tête chargé d'une société, trois au delà de 360 caractères environ ; au delà de 545, une identité démesurée (une adresse de 370 lettres) passe sur une quatrième ligne qui monte de quelques points dans la place des textes posés, ouvert dans `TODO.md` (`poserLeBasDePage`, `document-commun.ts`) ; le contenu s'arrête au-dessus (le plancher monte avec elles, sur les pages qui les portent seulement, `porteSesCoordonnees`) ; le numéro de page passe à droite ; ni ses conditions ni le formulaire de rétractation ne les portent, et gardent le plancher de toujours | le devis de son fournisseur et sa planche les mettent au bas de chaque page ; le pied ne se pose plus sous « le texte le plus bas de la page » mais sous ce qui est écrit au-dessus du plancher, sans quoi ses propres coordonnées le poussaient d'une page |
-| « Garder la forme Cause », une forme posée au doigt ou par la photo : une seule règle, `avecLaForme` (`reglages-du-papier.ts`). **Complété le 28 décembre 2026** : « Comme le devis » de la facture passe par elle (`avecLaFormeDuDevis`, §782) | l'action et la lecture de la photo l'écrivaient chacune |
-| la référence d'un article suit le prix fournisseur choisi jusqu'à la ligne (`lignes_prix.reference`, `lignes_devis.reference`, 80 caractères au plus) et tombait quand le prix était retapé. **Changé le 28 décembre 2026** : un prix retapé la garde, et elle se tape dans sa case (§782) | *« si la réf il y a un numéro comment on fait ? »* : rien ne la devine, sans prix fournisseur la case reste vide |
+| « Garder la forme Cause », une forme posée au doigt ou par la photo : une seule règle, `avecLaForme` (`reglages-du-papier.ts`). **Complété le 28 décembre 2026** : « Comme le devis » de la facture passe par elle (`avecLaFormeDuDevis`, §787) | l'action et la lecture de la photo l'écrivaient chacune |
+| la référence d'un article suit le prix fournisseur choisi jusqu'à la ligne (`lignes_prix.reference`, `lignes_devis.reference`, 80 caractères au plus) et tombait quand le prix était retapé. **Changé le 28 décembre 2026** : un prix retapé la garde, et elle se tape dans sa case (§787) | *« si la réf il y a un numéro comment on fait ? »* : rien ne la devine, sans prix fournisseur la case reste vide |
 
 **Écarté.** Une page entière modifiable « comme Word » : il l'a écartée lui-même
 (*« un tableau, c'est un tableau »*). Recopier les lignes et les prix de la
@@ -45294,7 +45294,7 @@ deux règles. Une référence tapée à la main sur la ligne : le document de la
 planche l'annonçait (`docs/lot-planche-reprendre-son-devis.md`), la planche
 ne l'a pas dessinée, et l'écran des lignes ne change pas sans planche. Un
 brouillon qui ne garde que le tableau quitté reste un brouillon : « Valider »
-reste le seul geste qui l'oublie, comme un texte supprimé (§780).
+reste le seul geste qui l'oublie, comme un texte supprimé (§785).
 
 Document de retour `docs/lot-tableau-en-cases.md`. Avant d'y toucher :
 
@@ -45303,7 +45303,7 @@ Document de retour `docs/lot-tableau-en-cases.md`. Avant d'y toucher :
 - **la consigne `tableau` ne se retouche pas sans la rejouer sur un vrai modèle** : `npx tsx scripts/eprouver-tableau-de-la-photo.mts` (trois devis inventés) ; depuis le 27 décembre 2026, elle vérifie aussi que le cadre de chaque partie couvre la partie dessinée ;
 - **le pied du devis se place sous ce qui est écrit au-dessus du plancher** (`ecritSurLaPage`) : ses coordonnées vivent sous le plancher, sur chaque page.
 
-## §782 : La case Réf. sur la ligne, et la facture en cases
+## §787 : La case Réf. sur la ligne, et la facture en cases
 
 **Ses réponses du 28 décembre 2026** devant `appli/soignee/sa-reference-sur-la-ligne.html`
 et `appli/soignee/la-facture-en-cases.html` : *« la A mais ça c'est seulement si
@@ -45315,12 +45315,12 @@ faut mettre à la fois la A et la B »*.
 |---|---|
 | la case « Réf. » d'une ligne ne paraît que quand la pièce part en cases avec une colonne qui montre la référence : `montreLaReference(formeQuiSImprime(…))`, sur le devis et sur la facture | sa condition, mot pour mot : sur la forme Cause, ou sans colonne Réf., la ligne reste celle d'avant |
 | la case est `ChampNu` (`dansLaLigne`, `ChampsDuDevis.tsx`), la même sur les deux écrans ; `referenceAdmise` la borne à 80 caractères, comme la base | une case à part (`ChampReference`) refaisait `ChampNu` : retirée par la revue |
-| la référence nomme l'article : un prix retapé ôte la mention du fournisseur (`achatRetenu`) et garde la référence (`lignes-prix.ts`) | une référence retouchée à la main tombait au premier prix retapé ; la règle du §781 change |
+| la référence nomme l'article : un prix retapé ôte la mention du fournisseur (`achatRetenu`) et garde la référence (`lignes-prix.ts`) | une référence retouchée à la main tombait au premier prix retapé ; la règle du §786 change |
 | un article fournisseur choisi pose sa référence, ou aucune : la case Réf. tapée se vide sous un article sans référence (`ceQueLAchatLaisse`) | garder l'ancienne imprimerait celle d'un autre article ; sa réponse du 28 décembre 2026 : *« non elle ce vide c bien »* |
-| elle descend du devis à la facture comme l'unité (`lignes_facture.reference`, migration 0273), survit au forfait lié et délié, se retape sur la facture (`majLigneDeFacture`) | ce que le devis imprime, la facture le reprend |
+| elle descend du devis à la facture comme l'unité (`lignes_facture.reference`, migration 0277), survit au forfait lié et délié, se retape sur la facture (`majLigneDeFacture`) | ce que le devis imprime, la facture le reprend |
 | la facture a trois choix : « Forme Cause », « Comme le devis » (`formeDuDevis` : le tableau du devis, suivi, par `formeDeLaFacture`), « Un tableau en cases » à elle (`forme`) ; une seule règle dit ce qui s'imprime, `formeImprimee` | sa A et sa B à la fois ; suivre plutôt que copier : un seul tableau à tenir quand il les veut pareils |
-| `formeDuDevis` absent ou illisible veut dire « suit le devis » (`lireReglages`) ; sans ligne pour la facture, `factureDuDevis` | les lignes rangées avant 0273 n'ont pas la clé : les lire « Forme Cause » aurait changé ses factures sans un geste |
-| la forme d'une facture se fige à l'émission (`factures.doc_forme`, migration 0273) ; l'exemplaire acquitté la relit | une facture envoyée ne change pas quand il règle son tableau, comme l'allure (0074) et les places (0222) |
+| `formeDuDevis` absent ou illisible veut dire « suit le devis » (`lireReglages`) ; sans ligne pour la facture, `factureDuDevis` | les lignes rangées avant 0277 n'ont pas la clé : les lire « Forme Cause » aurait changé ses factures sans un geste |
+| la forme d'une facture se fige à l'émission (`factures.doc_forme`, migration 0277) ; l'exemplaire acquitté la relit | une facture envoyée ne change pas quand il règle son tableau, comme l'allure (0074) et les places (0222) |
 | la facture en cases a ses cases (« Échéance », « Date des travaux », « Devis ») et ses totaux (« Acompte », « Net à payer ») ; le tampon ACQUITTÉE se pose aussi sur la page en cases (`poserLeTampon`) | ses mots de facture, pas ceux du devis |
 | « Votre tableau », « Placer » et leur retour lisent le document de l'adresse (`documentDemande`, `adresseDe`) ; la photo d'une facture range son tableau sur la facture | un réglage de facture ouvert par erreur sur le devis aurait réglé le devis |
 | « La même chose pour la facture » la fait suivre le tableau du devis (`repriseParLaFacture`) | le bouton donne ce que son nom dit |

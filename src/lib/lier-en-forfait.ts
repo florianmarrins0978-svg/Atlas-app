@@ -249,7 +249,7 @@ export type LigneDeFactureDuForfait = {
   prixUnitaire: string;
   unite: string | null;
   tauxTva: string | null;
-  /** La référence de l'article (migration 0273) : déliée, la ligne la rend. */
+  /** La référence de l'article (migration 0277) : déliée, la ligne la rend. */
   reference: string | null;
   lignesDuForfait: LigneDeFactureDuForfait[] | null;
 };
@@ -289,7 +289,7 @@ function lireUneLigneDeFacture(x: unknown): LigneDeFactureDuForfait | null {
     prixUnitaire: o.prixUnitaire,
     unite: o.unite as string | null,
     tauxTva: o.tauxTva as string | null,
-    // Un forfait lié avant la référence (migration 0273) n'en a pas : sa ligne
+    // Un forfait lié avant la référence (migration 0277) n'en a pas : sa ligne
     // se rend sans, elle ne se refuse pas.
     reference: typeof o.reference === "string" ? o.reference : null,
     lignesDuForfait: dedans,

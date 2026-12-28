@@ -119,7 +119,7 @@ type LigneEcran = {
   quantite: string;
   /** Après Qté, comme sur le devis et sur le papier (0092) — « ml », « m³ »… */
   unite: string | null;
-  /** La référence de l'article (migration 0273), descendue du devis ou tapée dans sa case. */
+  /** La référence de l'article (migration 0277), descendue du devis ou tapée dans sa case. */
   reference?: string | null;
   prixUnitaire: string;
   montant: string;

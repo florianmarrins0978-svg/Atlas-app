@@ -3020,7 +3020,7 @@ export const factures = pgTable(
      */
     docPlaces: jsonb("doc_places"),
     /**
-     * Sa forme le jour de l'émission (migration 0273) : `null`, la forme Cause,
+     * Sa forme le jour de l'émission (migration 0277) : `null`, la forme Cause,
      * que toute facture émise avant ce lot portait ; sinon son tableau en
      * cases, relu par `lireForme(…, "facture")`.
      */
@@ -3484,7 +3484,7 @@ export const lignesFacture = pgTable(
      */
     lignesDuForfait: jsonb("lignes_du_forfait"),
     unite: text("unite"),
-    /** La référence de l'article (migration 0273), descendue du devis ou tapée dans sa case. */
+    /** La référence de l'article (migration 0277), descendue du devis ou tapée dans sa case. */
     reference: text("reference"),
     ordre: integer("ordre").notNull().default(0),
     /**

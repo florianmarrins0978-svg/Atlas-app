@@ -2,7 +2,7 @@
 
 ## REPRENDRE SON DEVIS, LOT 4 : LA CASE RÉF. ET LA FACTURE EN CASES (28 décembre 2026) : CODÉ, PAS SUR `main`
 
-Sur la branche `claude/pensive-noether-enq6ik`, avec les lots 1 à 3. La case Réf. sur la ligne, seulement en cases avec une colonne Réf. ; la facture en « Forme Cause », « Comme le devis » ou son tableau à elle (migration 0273). Détail : `docs/lot-la-facture-en-cases.md`. Niveau 3 : batterie sur son « oui », puis `main`.
+Sur la branche `claude/pensive-noether-enq6ik`, avec les lots 1 à 3. La case Réf. sur la ligne, seulement en cases avec une colonne Réf. ; la facture en « Forme Cause », « Comme le devis » ou son tableau à elle (migration 0277). Détail : `docs/lot-la-facture-en-cases.md`. Niveau 3 : batterie sur son « oui », puis `main`.
 
 ## REPRENDRE SON DEVIS, LOT 3 : CE QUE LE LOT 2 LAISSAIT OUVERT (27 décembre 2026) : CODÉ, PAS SUR `main`
 
@@ -14,7 +14,7 @@ Sur la branche `claude/pensive-noether-enq6ik`, avec le lot 1. « Un tableau en 
 
 ## REPRENDRE SON DEVIS, LOT 1 : TOUTES SES PHRASES, CHACUNE À SA PLACE (27 décembre 2026) : CODÉ, PAS SUR `main`
 
-Sur la branche `claude/pensive-noether-enq6ik`. La photo d'un devis rend chaque phrase que le sien écrit en plus, posée à sa place ; « Placer mon logo » tient six textes, chacun gardé, retiré ou supprimé (« Remettre » jusqu'à « Valider ») ; ceux du bas s'impriment sous le total, sur sa page ; une photo sans fond éteint le sien, à sa place. Niveau 3 : batterie non jouée (sa réponse : « Pas de batterie »). Le tableau en cases suit (lot 2). `ARCHITECTURE.md` §780, `docs/lot-forme-cause-toutes-les-phrases.md`, `docs/lot-supprimer-un-texte.md`.
+Sur la branche `claude/pensive-noether-enq6ik`. La photo d'un devis rend chaque phrase que le sien écrit en plus, posée à sa place ; « Placer mon logo » tient six textes, chacun gardé, retiré ou supprimé (« Remettre » jusqu'à « Valider ») ; ceux du bas s'impriment sous le total, sur sa page ; une photo sans fond éteint le sien, à sa place. Niveau 3 : batterie non jouée (sa réponse : « Pas de batterie »). Le tableau en cases suit (lot 2). `ARCHITECTURE.md` §785, `docs/lot-forme-cause-toutes-les-phrases.md`, `docs/lot-supprimer-un-texte.md`.
 
 ## TOUTE SA MAIN D'ŒUVRE S'ADDITIONNE, SUR UNE SEULE LIGNE (25 décembre 2026) : CODÉ, PAS SUR `main`
 
