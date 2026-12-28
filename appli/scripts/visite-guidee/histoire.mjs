@@ -341,7 +341,8 @@ async function essayer(adresse, { ouvre, feuille, applique, remplir, pose, atten
  */
 const lesTotaux = () => page.evaluate(() => {
   const t = document.body.innerText;
-  const lignes = [...document.querySelectorAll("textarea")].map((c) => c.value.replace(/\s+/g, " "));
+  // Une description est une case mise en forme (`DescriptionMiseEnForme`), une note une zone de texte.
+  const lignes = [...document.querySelectorAll('textarea, [role="textbox"]')].map((c) => (c.value ?? c.textContent).replace(/\s+/g, " "));
   return JSON.stringify({ lignes, totaux: t.slice(t.indexOf("Total HT"), t.indexOf("NOTES")).replace(/\s+/g, " ") });
 });
 /** Ce que l'écran montre une fois posé : deux lectures pareilles, à une demi-seconde d'écart. */
@@ -588,7 +589,8 @@ async function histoire() {
   await essayer(modifier, {
     ouvre: '[data-atlas="ajouter-ligne-supplement"]', pose: "27-travail-ajoute", attendre: '[data-atlas="retirer-supplement"]', retirer: '[data-atlas="retirer-supplement"]', lire: leTexte,
     remplir: async () => {
-      await page.fill('textarea[aria-label="Description du travail supplémentaire 1"]', "Dessouchage d'une souche de thuya");
+      // La case du devis, mise en forme comprise, depuis le 9 décembre 2026 : plus une zone de texte.
+      await page.getByLabel("Description du travail supplémentaire 1", { exact: true }).fill("Dessouchage d'une souche de thuya");
       await enregistrer(async () => { await page.fill('input[aria-label="Prix unitaire du travail supplémentaire 1"]', "85"); await page.keyboard.press("Tab"); });
       totalAvecLeDessouchage = euros(await page.locator('[data-atlas="total-ttc"]').innerText());
     },
