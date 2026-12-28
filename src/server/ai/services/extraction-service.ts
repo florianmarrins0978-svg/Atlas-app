@@ -84,8 +84,13 @@ Règles absolues :
     « haie de photinia, 40 mètres, 15 € du mètre »  -> "quantite": "40", "unite": "ml", "prixUnitaire": "15", "prix": null
   Un prix approximatif ou hésitant (« environ », « entre 400 et 500 », « à voir ») n'est pas un prix :
   "prix" et "prixUnitaire" restent null. Sans montant prononcé pour ce travail, les deux valent null.
-- **Les DIMENSIONS d'un arbre, d'une souche ou d'une haie ne se perdent jamais.** Diamètre, diamètre au
-  pied, hauteur, hauteur de fût, longueur : recopie-les dans "description", avec leur nombre et le mot
+- **Ce qui se vend au mètre ou au mètre carré a sa mesure pour quantité**, où qu'elle soit dite dans la
+  phrase : la LONGUEUR d'une haie, d'une clôture, d'une bordure va dans "quantite" en "ml", la SURFACE
+  d'une pelouse, d'un talus, d'un pavage en "m²".
+    « faut tailler les lauriers, il y en a sur 20 mètres »  -> "quantite": "20", "unite": "ml"
+    « la haie fait dans les 35 mètres de long »            -> "quantite": "35", "unite": "ml"
+- **Les autres DIMENSIONS d'un arbre, d'une souche ou d'une haie ne se perdent jamais.** Diamètre,
+  diamètre au pied, hauteur, hauteur de fût : recopie-les dans "description", avec leur nombre et le mot
   de l'artisan (« 10 m de fût » reste « 10 m de fût », jamais une hauteur d'arbre).
   Elles ne vont ni dans "quantite" (qui compte les objets), ni dans "ambiguites" (qui sert au doute).
     « démontage d'un érable de 40 cm au pied et 12 m de haut »
