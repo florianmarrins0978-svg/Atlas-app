@@ -193,13 +193,13 @@
 <td><code>test-pages-legales-uniques</code> compare à la version</td>
 <td><code>git grep -ln "pages-legales-uniques" -- scripts</code> : le contrôle, et <code>generer-version-cgu.ts</code> qui le cite</td>
 <td><code>ls scripts/test-*.ts</code>, lu par la batterie</td>
-<td><strong>sait échouer</strong> : sur l'ancienne page, rouge deux fois (« annonce 0.1, 0.1 », « renvoie à essais.html ») ; un mot changé dans l'article 19, rouge avec sa ligne ; la page neuve, vert</td>
+<td><code>npx tsx scripts/test-pages-legales-uniques.ts</code> <strong>sait échouer</strong> : sur l’ancienne page, rouge deux fois (« annonce 0.1, 0.1 », « renvoie à essais.html ») ; un mot changé dans l'article 19, rouge avec sa ligne ; la page neuve, vert</td>
 </tr>
 <tr>
 <td><code>test-nom-cause</code> lit <code>public/</code></td>
 <td><code>ls public/*.html</code> : 2</td>
 <td><code>ls scripts/test-*.ts</code>, lu par la batterie</td>
-<td><strong>sait échouer</strong> : sur l'ancienne page, rouge sur <code>public/conditions-utilisation.html:125</code> ; la page neuve, vert (330 893 lignes lues)</td>
+<td><code>npx tsx scripts/test-nom-cause.ts</code> <strong>sait échouer</strong> : sur l’ancienne page, rouge sur <code>public/conditions-utilisation.html:125</code> ; la page neuve, vert (330 893 lignes lues)</td>
 </tr>
 </tbody></table></div>
 <h2 id="la-revue-indépendante">La revue indépendante</h2>
@@ -210,24 +210,24 @@
 <th>Ce que la session en a fait, et ce qu'elle a lu pour le dire</th>
 </tr></thead><tbody>
 <tr>
-<td>ta demande phrase par phrase</td>
+<td>ta demande phrase par phrase, et <code>git diff f3abf58 -- src/server/documents-legaux/versions.ts</code></td>
 <td>1. « pose la version neuve par le script » n'est pas tenu : <code>versions.ts</code> n'a pas bougé</td>
 <td>écarté, c'est le choix exposé plus haut : <code>texteDeLaPage(page) === cgu 7</code> (<code>test-pages-legales-uniques.ts</code>, « dit mot pour mot la version 7 ») ; une version 8 ne changerait que son numéro. Il te revient de la vouloir malgré tout</td>
 </tr>
 <tr>
-<td>la mémoire du dépôt (<code>git diff f3abf58 --stat</code>)</td>
+<td>la mémoire du dépôt, <code>git diff f3abf58 --stat</code></td>
 <td>2. <code>TODO.md:1310</code> gardait ouverte la tâche que ce lot règle</td>
 <td>vrai, <code>sed -n 1310p TODO.md</code> : barrée ; la ligne 22 aussi, et <code>docs/lot-confidentialite-destinataires.md</code> (lignes 49 et 145), qui portait la fausse prémisse</td>
 </tr>
 <tr>
-<td>la mémoire du dépôt</td>
+<td>la mémoire du dépôt, <code>git diff f3abf58 --stat -- CHANGELOG.md</code></td>
 <td>3. aucune entrée dans <code>CHANGELOG.md</code></td>
-<td>vrai : ajoutée sous <code>## 2026-12-28</code></td>
+<td>vrai, la commande ne rendait rien : ajoutée sous <code>## 2026-12-28</code> (<code>sed -n 11p CHANGELOG.md</code>)</td>
 </tr>
 <tr>
-<td>la mémoire du dépôt</td>
+<td>la mémoire du dépôt, <code>git status --porcelain</code> et <code>ls docs/lot-conditions-version-7.*</code></td>
 <td>4. le document n'était ni commité ni mis en page</td>
-<td>vrai, la revue passe avant le commit : commité avec sa page</td>
+<td>vrai, la revue passe avant le commit : commité avec sa page (<code>ls docs/lot-conditions-version-7.*</code> : <code>.md</code> et <code>.html</code>)</td>
 </tr>
 <tr>
 <td>les écrans atteints (<code>npm run niveau</code>)</td>
@@ -235,14 +235,14 @@
 <td>vrai : <code>npm run test:e2e -- --seulement "mot-de-passe-au-relancement,pages-publiques-sans-navigation,porte-plein-ecran,se-deconnecter,sur-ordinateur,voir-un-ecran"</code> : 6 sur 6</td>
 </tr>
 <tr>
-<td>les règles de <code>CLAUDE.md</code> (commentaires qui disent pourquoi)</td>
+<td>les règles de <code>CLAUDE.md</code> (commentaires qui disent pourquoi), <code>sed -n 52,60p scripts/test-pages-legales-uniques.ts</code></td>
 <td>6. le commentaire de l'assertion « mesure de zéro » séparé d'elle par le bloc neuf</td>
 <td>vrai, <code>sed -n 52,60p scripts/test-pages-legales-uniques.ts</code> : remis au-dessus de son assertion</td>
 </tr>
 <tr>
-<td>les règles de <code>CLAUDE.md</code></td>
+<td>les règles de <code>CLAUDE.md</code>, <code>sed -n 20,27p;140,148p scripts/test-pages-legales-uniques.ts</code></td>
 <td>7. l'en-tête du contrôle et son message final ne disaient que la copie entre <code>appli/</code> et <code>public/</code></td>
-<td>vrai : l'en-tête nomme les trois contrôles neufs, le message donne le remède de chacun</td>
+<td>vrai, lu à <code>scripts/test-pages-legales-uniques.ts:28</code> et <code>:151</code> : l’en-tête nomme les trois contrôles neufs, le message donne le remède de chacun</td>
 </tr>
 <tr>
 <td>ce qu'elle n'a pas pu vérifier</td>
