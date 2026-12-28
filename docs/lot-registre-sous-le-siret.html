@@ -77,8 +77,8 @@
 </tr>
 <tr>
 <td>le n° TVA n'est montré et posé que si le registre européen (VIES) le confirme</td>
-<td>fait, <strong>format de VIES non vérifié ici</strong></td>
-<td><code>ficheDuRegistrePourUnClient</code>, <code>src/server/registre-entreprises.ts</code> ; le réseau de cette session refuse <code>ec.europa.eu</code></td>
+<td>fait, vérifié contre le vrai VIES</td>
+<td><code>ficheDuRegistrePourUnClient</code>, <code>src/server/registre-entreprises.ts</code> ; sur le vrai service : un grand compte connu « valide », un numéro inventé « invalide »</td>
 </tr>
 <tr>
 <td>une mairie tapée sous Entreprise : la fiche dit « Client public », et « Reprendre » passe la pastille sur Public (ton oui)</td>
@@ -232,7 +232,7 @@
 <td>VIES (neuf)</td>
 <td><code>git grep -n "ec.europa.eu" -- src</code> : une seule base</td>
 <td><code>git grep -l "\bdemanderAVies\b" -- src</code> : 2</td>
-<td><code>test-reprise-du-registre.ts</code> (faux VIES : confirme, refuse, tombe, se tait) ; <strong>le vrai VIES : pas vérifié</strong></td>
+<td><code>test-reprise-du-registre.ts</code> (faux VIES : confirme, refuse, tombe, se tait) ; le vrai VIES, par <code>demanderAVies</code> et <code>ficheDuRegistrePourUnClient</code>, <code>ec.europa.eu</code> ouvert au réseau de la session</td>
 </tr>
 <tr>
 <td>« Ses coordonnées » n'écrit que les cases ouvertes</td>
@@ -314,7 +314,7 @@
 <tr>
 <td>ce qu'elle n'a pas pu vérifier</td>
 <td>le vrai VIES et sa forme ; le champ du registre pour une vraie commune ; la case SIRET sur iPhone ; les suites</td>
-<td>VIES : pas vérifiable ICI (réseau refusé). La commune : relevée sur le vrai registre le 28 décembre (commune de Nantes, <code>est_administration: true</code>). L'iPhone : pas vérifiable ICI, mesurée dans Chromium. Les suites : jouées par cette session (« La mesure »)</td>
+<td>VIES : <strong>vérifié</strong>, une fois <code>ec.europa.eu</code> ouvert au réseau de la session (sa réponse a la forme lue par <code>lireLaReponseDeVies</code> ; « valide » et « invalide » rendus par le code). La commune : relevée sur le vrai registre le 28 décembre (commune de Nantes, <code>est_administration: true</code>). L'iPhone : pas vérifiable ICI, mesurée dans Chromium. Les suites : jouées par cette session (« La mesure »)</td>
 </tr>
 </tbody></table></div>
 <h2 id="la-mesure">La mesure</h2>
@@ -341,6 +341,10 @@
 <tr>
 <td>suites navigateur des écrans touchés, par le lanceur</td>
 <td><code>npm run test:e2e -- --seulement "&lt;10 suites&gt;"</code> : 10 sur 10 (<code>test-registre-sous-le-siret-e2e</code>, <code>test-client-reconnu-e2e</code>, <code>test-entreprises-et-sous-traitance-e2e</code>, <code>test-facture-sans-devis-e2e</code>, <code>test-modifier-client-e2e</code>, <code>test-fiche-client-un-seul-visage-e2e</code>, <code>test-nouveau-chantier-e2e</code>, <code>test-forme-juridique-e2e</code>, <code>test-barre-enregistrer-e2e</code>, <code>test-adresse-suggestions-e2e</code>)</td>
+</tr>
+<tr>
+<td>le vrai registre et le vrai VIES</td>
+<td>par le code (<code>NODE_USE_ENV_PROXY=1</code>) : une commune rend <code>administration: true</code> et aucun n° TVA ; un grand compte, son nom, son adresse et son n° TVA confirmé par VIES ; un numéro inventé, « invalide »</td>
 </tr>
 <tr>
 <td>suites base (base montée)</td>
@@ -373,8 +377,8 @@
 <th>Qui le tranche</th>
 </tr></thead><tbody>
 <tr>
-<td>VIES répond-il depuis ton serveur, dans la forme écrite (<code>lireLaReponseDeVies</code>) ? Sans réponse, la fiche ne montre aucun n° TVA, le reste marche</td>
-<td>à vérifier sur ton espace, après <code>main</code> ; ou ici si le réseau de la session s'ouvre à <code>ec.europa.eu</code></td>
+<td>VIES depuis ton serveur : pas vérifié ici. Il passe par le même <code>fetch</code> que le registre ; sans réponse, la fiche ne montre aucun n° TVA, le reste marche</td>
+<td>rien à faire de ton côté</td>
 </tr>
 <tr>
 <td>la page de confidentialité ne nomme ni le registre des entreprises ni VIES</td>

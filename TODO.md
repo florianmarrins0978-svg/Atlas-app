@@ -12,7 +12,7 @@ Trié le 26 décembre 2026 (`docs/lot-tri-du-todo.md`) : 410 entrées en sont so
 
 - Sa question : *« Quand je tape le siret de l'entreprise ça serait bien qu'il remplisse automatiquement les infos qu'il connaît c'est possible ? Et pour public aussi non ? »* ; son choix : *« La A. Et oui »*. Le détail : `docs/lot-registre-sous-le-siret.md`, `ARCHITECTURE.md` §783.
 - Niveau 3, avec le lot de la SARL ci-dessus : `npm run verifier:avant-livraison` sur son oui, puis `main`.
-- À vérifier sur son espace : que VIES répond depuis son serveur, et dans la forme écrite (`lireLaReponseDeVies`) ; ici, le réseau refuse `ec.europa.eu`. Sans réponse, la fiche ne montre aucun n° TVA, le reste marche.
+- VIES : sa forme vérifiée le 28 décembre 2026 contre le vrai service, par le code (`ARCHITECTURE.md` §783). Depuis son serveur : pas vérifié ici, et rien à lui demander (sa consigne du 29 novembre, plus bas) ; sans réponse, la fiche ne montre aucun n° TVA, le reste marche.
 - À lui : la page de confidentialité (`appli/` et `public/confidentialite.html`, acceptée à l'entrée) ne nomme ni le registre des entreprises ni VIES ; le registre interne (`docs/RGPD.md` §3) les nomme. La changer est une nouvelle version.
 - Réglages n'a pas de suite navigateur pour sa fiche du registre (le serveur de la batterie interrogerait le vrai registre) : un faux registre servi par la batterie (`REGISTRE_ENTREPRISES_BASE`) le permettrait, déjà noté plus bas, sous « LE SIRET QUI REPREND L'ENTREPRISE DU REGISTRE ».
 
