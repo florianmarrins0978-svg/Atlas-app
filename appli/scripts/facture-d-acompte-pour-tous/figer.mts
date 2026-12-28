@@ -35,7 +35,7 @@ import {
   getFacturePourChantier,
   majLigneDeFacture,
 } from "../../../src/server/repositories/factures";
-import { poserReglementRecu } from "../../../src/server/repositories/paiements-facture";
+import { methodeDesTauxDe, poserReglementRecu } from "../../../src/server/repositories/paiements-facture";
 import { attribuerNumero } from "../../../src/server/repositories/factures";
 import { enregistrerObjet } from "../../../src/server/storage";
 import { withEntreprise } from "../../../src/server/db/with-entreprise";
@@ -127,8 +127,10 @@ const parTaux = categoriesDeLaFacture(
 // jour quand l'écran les écrit, pas quand un script pose une ligne.
 const { totalHt, totalTva, totalTtc } = totauxAvecReduction(finale.lignes, f.tauxTva, f.reductionPourcent ?? null);
 console.log(`Relue de ses lignes : ${totalHt} HT, ${totalTva} TVA, ${totalTtc} TTC`);
-const parts = partsDeLAcompte(MONTANT, { totalTtc, parTaux });
-if (!parts) throw new Error("Les parts de l'acompte ne se calculent pas sur la facture.");
+// Comme l'appli (`tvaAuJourRecu`, `paiements-facture.ts`) : la méthode de son entreprise, et aucun autre acompte figé avant celui-ci.
+const fige = partsDeLAcompte(MONTANT, { totalTtc, parTaux }, await methodeDesTauxDe(ctx), []);
+if (!fige) throw new Error("Les parts de l'acompte ne se calculent pas sur la facture.");
+const { parts } = fige;
 const totaux = totauxDeLaFactureDAcompte(parts);
 
 const commun = {
@@ -164,7 +166,7 @@ async function enImage(pdf: Uint8Array, nom: string) {
 // La facture d'acompte : le vrai moteur et ses vraies lignes. Sans devis, la
 // seule chose qui change est ce que la ligne nomme : les travaux.
 const lignesAcompte = (devis: string | null) =>
-  lignesDeLaFactureDAcompte({ devis: devis ?? SANS_DEVIS, travaux: null }, parts).map((l) =>
+  lignesDeLaFactureDAcompte({ devis: devis ?? SANS_DEVIS, travaux: null }, fige).map((l) =>
     devis ? l : { ...l, libelle: l.libelle.replace(`Acompte sur le devis n° ${SANS_DEVIS}`, `Acompte sur les travaux : ${chantier.nom}`) }
   );
 const acompte = (numero: string, devis: string | null): FacturePdfData & { noteDeLAcompte: string } => ({

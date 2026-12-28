@@ -163,11 +163,12 @@ export default function IdeesRecues({ idees }: { idees: IdeeRecueAffichee[] }) {
       </div>
 
       <TiroirDesRetires
-        className="mt-4"
+        className="mx-[26px] mt-4"
         dernier={rangements.dernier}
         nombre={rangements.nombre}
         onAnnuler={annuler}
         situation={rangements.dernier?.libelle}
+        annule={rangements.nombre > 1 ? "le dernier tri" : "le tri"}
         compteARebours={rangements.compteARebours}
       />
 

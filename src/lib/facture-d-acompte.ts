@@ -13,7 +13,7 @@
 
 import Decimal from "decimal.js";
 import { estUnClientPublic, estUneEntreprise, type CiviliteChoisie } from "./civilite";
-import type { PartFigee } from "./exigibilite-tva";
+import type { PartFigee, TvaDeLAcompte } from "./exigibilite-tva";
 import { LIBELLES_MOYEN, type MoyenDePaiement } from "./acomptes-facture";
 import { jourNumerique } from "./jour";
 import { tauxLisible } from "./reduction-devis";
@@ -80,6 +80,7 @@ export function totauxDeLaFactureDAcompte(parts: readonly PartFigee[]): { ht: st
 }
 
 /**
+/**
  * Ce que l'acompte paie : son devis, ou, sans devis, les travaux du chantier,
  * son nom à l'émission (migration 0274). La base veut l'un des deux
  * (`factures_d_acompte_devis_ou_travaux_ck`).
@@ -100,11 +101,24 @@ export function objetDeLaFactureDAcompte(o: ObjetDeLAcompte): string {
  * Ses lignes : une par taux, chacune nommant le devis, ou les travaux sans
  * devis. Un seul taux, une seule ligne (le papier de la planche) ; plusieurs,
  * le taux dit laquelle est laquelle, et le papier en tire sa TVA par taux.
+ *
+ * **Payé d'abord au taux le plus haut, l'acompte paie une part désignée de sa
+ * pièce** (`methode-des-taux.ts`, sa décision du 27 décembre 2026) : son
+ * papier la nomme, « Acompte sur la part à 20 % du devis n° … », ou sans
+ * devis « … des travaux : … ». C'est ce qui rend la méthode opposable : un
+ * acompte paie les travaux qu'il désigne (rescrit BOI-RES-TVA-000213).
  */
-export function lignesDeLaFactureDAcompte(objet: ObjetDeLAcompte, parts: readonly PartFigee[]) {
+export function lignesDeLaFactureDAcompte(objet: ObjetDeLAcompte, tva: Pick<TvaDeLAcompte, "parts" | "methode">) {
+  const { parts } = tva;
+  const deSaPiece = objet.devis !== null ? `du devis n° ${objet.devis}` : `des travaux : ${travauxSansDevis(objet)}`;
   const nom = objet.devis !== null ? `Acompte sur le devis n° ${objet.devis}` : `Acompte sur les travaux : ${travauxSansDevis(objet)}`;
   return parts.map((p) => ({
-    libelle: parts.length > 1 ? `${nom}, TVA ${tauxLisible(p.taux)} %` : nom,
+    libelle:
+      tva.methode === "taux_haut"
+        ? `Acompte sur la part à ${tauxLisible(p.taux)} % ${deSaPiece}`
+        : parts.length > 1
+          ? `${nom}, TVA ${tauxLisible(p.taux)} %`
+          : nom,
     quantite: "1",
     prixUnitaire: p.ht,
     montant: p.ht,

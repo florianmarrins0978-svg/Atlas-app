@@ -7,18 +7,19 @@
 // 513 € de Mme Garnier, tout à 20 % (sa facture d'acompte F2026-000001, ses
 // chiffres écrits ici tels que la méthode les donne), puis la facture de la
 // salle de bains F2026-000002, à 20 % et à 10 %.
-//   sans : le vrai code du PDF : rien ne dit pourquoi l'acompte est tout à 20 % ;
-//   a    : une phrase de plus en tête du registre des ventes, à côté de celle
-//          qui dit quand la TVA est due ;
-//   b    : une ligne de plus sur la couverture, sous l'entreprise.
-// a et b sont composés par une copie du code du PDF où leur retouche est posée
-// (`../_copie-du-pdf.ts`). Rien n'est écrit dans la base ni dans `src/`.
+//   sans : le PDF sans la phrase : rien ne dit pourquoi l'acompte est tout à 20 % ;
+//   a    : sa réponse « A » du 27 décembre 2026, telle que le code la compose
+//          depuis : la phrase de `phraseDeLaMethode` en tête du registre des
+//          ventes, à côté de celle qui dit quand la TVA est due ;
+//   b    : une ligne de plus sur la couverture, sous l'entreprise, composée par
+//          une copie du code du PDF où sa retouche est posée (`../_copie-du-pdf.ts`).
+// Rien n'est écrit dans la base ni dans `src/`.
 // Usage :
 //   npx tsx appli/scripts/dossier-dit-la-methode/exemple.ts <dossier de sortie>
 import { mkdirSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { composerDossierComptable, type DonneesDossier } from "../../../src/server/pdf/dossier-comptable-pdf";
-import { piecesDesAcomptes, type FactureDAcompteDuDossier, type RangDuRegistre } from "../../../src/lib/dossier-du-comptable";
+import { phraseDeLaMethode, piecesDesAcomptes, type FactureDAcompteDuDossier, type RangDuRegistre } from "../../../src/lib/dossier-du-comptable";
 import { copieRetouchee } from "../_copie-du-pdf";
 
 const S = resolve(process.argv[2]!);
@@ -37,6 +38,7 @@ const acompte: FactureDAcompteDuDossier = {
   ht: 42750,
   tva: 8550,
   ttc: 51300,
+  dAbordLePlusHaut: true,
 };
 const facture: RangDuRegistre = {
   numero: "F2026-000002",
@@ -74,30 +76,30 @@ const decembre: DonneesDossier = {
   annulations: [],
   comptes,
   exigibilite: "encaissements",
+  phraseDesTaux: null,
   franchise: false,
   enAttente: 0,
   encaisse: 171000,
 };
 
-const PHRASE_A = "Un acompte ou un règlement paie d'abord la part au taux le plus haut, puis la suivante.";
-const RETOUCHES: Record<"a" | "b", [string, string][]> = {
-  a: [["due au ${d.comptes.tvaCollectee} quand le client paie.`", "due au ${d.comptes.tvaCollectee} quand le client paie. " + PHRASE_A + "`"]],
-  b: [
-    [
-      "...(d.entreprise.siret ? enLignes([{ t: `SIRET ${d.entreprise.siret}`, police: p.sans, teinte: ENCRE }], 9.5, l1) : []),",
-      "...(d.entreprise.siret ? enLignes([{ t: `SIRET ${d.entreprise.siret}`, police: p.sans, teinte: ENCRE }], 9.5, l1) : []),\n        ...enLignes([{ t: \"TVA : d'abord le taux le plus haut\", police: p.sans, teinte: ENCRE }], 9.5, l1),",
-    ],
-  ],
-};
+// La facture d'acompte de Mme Garnier, au registre : son acompte s'est figé d'abord au taux le plus haut.
+const phraseDeA = phraseDeLaMethode({ exigibilite: decembre.exigibilite, franchise: decembre.franchise, reglements: [], facturesDAcompte: decembre.facturesDAcompte });
 
-const copie = async (variante: "a" | "b") =>
-  (await copieRetouchee<{ composerDossierComptable: typeof composerDossierComptable }>("dossier-comptable-pdf.ts", `${S}/copie-${variante}.ts`, RETOUCHES[variante])).composerDossierComptable;
+const RETOUCHES_DE_B: [string, string][] = [
+  [
+    "...(d.entreprise.siret ? enLignes([{ t: `SIRET ${d.entreprise.siret}`, police: p.sans, teinte: ENCRE }], 9.5, l1) : []),",
+    "...(d.entreprise.siret ? enLignes([{ t: `SIRET ${d.entreprise.siret}`, police: p.sans, teinte: ENCRE }], 9.5, l1) : []),\n        ...enLignes([{ t: \"TVA : d'abord le taux le plus haut\", police: p.sans, teinte: ENCRE }], 9.5, l1),",
+  ],
+];
+
+const copieDeB = async () =>
+  (await copieRetouchee<{ composerDossierComptable: typeof composerDossierComptable }>("dossier-comptable-pdf.ts", `${S}/copie-b.ts`, RETOUCHES_DE_B)).composerDossierComptable;
 
 void (async () => {
   const sorties = {
     sans: await composerDossierComptable(decembre),
-    a: await (await copie("a"))(decembre),
-    b: await (await copie("b"))(decembre),
+    a: await composerDossierComptable({ ...decembre, phraseDesTaux: phraseDeA }),
+    b: await (await copieDeB())(decembre),
   };
   for (const [nom, { pdf }] of Object.entries(sorties)) writeFileSync(`${S}/${nom}.pdf`, pdf);
   console.log(`Trois PDF dans ${S}`);

@@ -5,7 +5,8 @@ import { CLES_COMPTA, estPaiementDeClient, FAMILLES, familleDe, tvaDe, type CleC
 import { nombreAccorde } from "./accord";
 import { enEuros } from "./euros";
 import type { Correction } from "./ecritures-correctives";
-import { ecartDesAcomptes, partsDesReglements, type PartFigee } from "./exigibilite-tva";
+import { ecartDesAcomptes, estFige, partsDesReglements, type PartFigee, type TvaDeLAcompte } from "./exigibilite-tva";
+import { methodeDeLAcompte, type MethodeDesTaux } from "./methode-des-taux";
 import { jourNumerique } from "./jour";
 import { connuALaFin, dansLeDossier, type FenetreDuDossier, type LigneDuDossier } from "./pour-mon-comptable";
 
@@ -164,6 +165,8 @@ export type FactureDuDossier = {
   client: string;
   chantier: string | null;
   parTaux: PartDeTaux[];
+  /** Comment ses règlements se partagent entre ses taux, figé à son émission (migration 0268). */
+  methode: MethodeDesTaux;
   ht: number;
   tva: number;
   ttc: number;
@@ -179,8 +182,11 @@ export type FactureDuDossier = {
    * Tous ses règlements, banque ou non : un chèque déposé, des espèces.
    * `figees` : un acompte reçu avant elle, dont la TVA est entrée au relevé le
    * jour reçu (migration 0255) ; `null` : un règlement de la facture.
+   * `methodeFigee` : comment cet acompte s'est figé entre les taux
+   * (`methodeDeLAcompte`), ce que ses parts seules ne disent pas ; `null` avec
+   * `figees`.
    */
-  paiements: { id: string; date: string; saisiLe: Date | null; montant: number; moyen: MoyenDePaiement | null; numero: string | null; figees: readonly PartFigee[] | null }[];
+  paiements: { id: string; date: string; saisiLe: Date | null; montant: number; moyen: MoyenDePaiement | null; numero: string | null; figees: readonly PartFigee[] | null; methodeFigee: MethodeDesTaux | null }[];
 };
 
 /**
@@ -203,8 +209,20 @@ export function acompteFige(figees: readonly PartFigee[] | null): AcompteFige | 
  *
  * `paiement` : le règlement noté lui-même, son moyen et son montant. `null` :
  * il a été retiré de la facture, et la ligne de la banque paie seule.
+ *
+ * `dAbordLePlusHaut` : il a payé d'abord la part au taux le plus haut, puis la
+ * suivante, ce que le registre dit (`phraseDeLaMethode`). Un acompte figé
+ * ainsi le jour reçu ; un règlement que la règle de l'écran TVA partage ainsi
+ * (`partsDesReglements`), sauf s'il paie seul toute la facture : il en paie
+ * alors chaque part, comme à proportion.
  */
-export type ReglementDeFacture = { numero: string; client: string; tvaDue: number; paiement: { moyen: MoyenDePaiement | null; montant: number; cle: CleDuMoyen } | null };
+export type ReglementDeFacture = {
+  numero: string;
+  client: string;
+  tvaDue: number;
+  dAbordLePlusHaut: boolean;
+  paiement: { moyen: MoyenDePaiement | null; montant: number; cle: CleDuMoyen } | null;
+};
 
 export const centimesEnTexte = (centimes: number) => (centimes / 100).toFixed(2);
 
@@ -214,26 +232,37 @@ export function clientDuDossier(nom: string | null): string {
 }
 
 /**
- * La TVA que chaque règlement de la facture rend due, par règlement. Tous ses
- * règlements y entrent, ceux d'autres dossiers aussi : c'est de leur ordre que
- * dépend le reliquat du dernier, comme à l'écran TVA.
+ * La TVA que chaque règlement de la facture rend due, et comment il s'est
+ * partagé entre ses taux, par règlement. Tous ses règlements y entrent, ceux
+ * d'autres dossiers aussi : c'est de leur ordre que dépend le reliquat du
+ * dernier, comme à l'écran TVA.
  */
-function tvaDueParReglement(f: FactureDuDossier): Map<string, number> {
-  const { facture, reglements } = commeALEcranTva(f);
-  return new Map(partsDesReglements(facture, reglements).map((r) => [r.reglement.id, enCentimes(r.tva)]));
+function partageParReglement(f: FactureDuDossier): Map<string, Pick<ReglementDeFacture, "tvaDue" | "dAbordLePlusHaut">> {
+  const { facture, reglements, taux } = commeALEcranTva(f);
+  const parts = partsDesReglements(facture, reglements, taux);
+  const methodeFigee = new Map(f.paiements.map((p) => [p.id, p.methodeFigee]));
+  return new Map(
+    parts.map((r) => {
+      // Un acompte garde la méthode du jour reçu ; `partsDesReglements` rend ses parts figées, quelle qu'elle soit.
+      const dAbordLePlusHaut = estFige(r.reglement) ? methodeFigee.get(r.reglement.id) === "taux_haut" : r.parts !== null && !(parts.length === 1 && r.solde);
+      return [r.reglement.id, { tvaDue: enCentimes(r.tva), dAbordLePlusHaut }];
+    })
+  );
 }
 
 /** La facture et ses règlements dans les mots de l'écran TVA, en euros : ses règles s'y appliquent telles quelles. */
 function commeALEcranTva(f: FactureDuDossier) {
+  const enEurosParTaux = (parts: readonly PartDeTaux[]) => parts.map((t) => ({ taux: t.taux, ht: centimesEnTexte(t.ht), tva: centimesEnTexte(t.tva) }));
   return {
     facture: {
       dateEmission: f.date,
       totalHt: centimesEnTexte(f.ht),
       totalTva: centimesEnTexte(f.tva),
       totalTtc: centimesEnTexte(f.ttc),
-      avoirs: f.avoirs.map((a) => ({ numero: a.numero, date: a.date, ht: centimesEnTexte(a.ht), tva: centimesEnTexte(a.tva), ttc: centimesEnTexte(a.ttc) })),
+      avoirs: f.avoirs.map((a) => ({ numero: a.numero, date: a.date, ht: centimesEnTexte(a.ht), tva: centimesEnTexte(a.tva), ttc: centimesEnTexte(a.ttc), parTaux: enEurosParTaux(a.parTaux) })),
     },
     reglements: f.paiements.map((p) => ({ id: p.id, date: p.date, montant: centimesEnTexte(p.montant), figees: p.figees })),
+    taux: { methode: f.methode, categories: enEurosParTaux(f.parTaux) },
   };
 }
 
@@ -262,8 +291,9 @@ function tvaDueALEmission(f: FactureDuDossier): number {
 export function reglementDe(f: FactureDuDossier, paiementId: string | null, retire: { montant: number; moyen: MoyenDePaiement | null } | null = null): ReglementDeFacture {
   const note = paiementId === null ? undefined : f.paiements.find((x) => x.id === paiementId);
   const p = note ?? retire;
-  const tvaDue = note ? (tvaDueParReglement(f).get(note.id) ?? 0) : 0;
-  return { numero: f.numero, client: f.client, tvaDue, paiement: p ? { moyen: p.moyen, montant: p.montant, cle: cleDuMoyen(p.moyen) } : null };
+  // Retiré, ou sur une facture qu'un avoir a ramenée à zéro, la règle ne lui partage rien.
+  const partage = (note ? partageParReglement(f).get(note.id) : undefined) ?? { tvaDue: 0, dAbordLePlusHaut: false };
+  return { numero: f.numero, client: f.client, ...partage, paiement: p ? { moyen: p.moyen, montant: p.montant, cle: cleDuMoyen(p.moyen) } : null };
 }
 
 // ─── Les paiements notés ─────────────────────────────────────────────────────
@@ -351,7 +381,19 @@ export function reglementsDuDossier(factures: readonly FactureDuDossier[], fenet
  */
 export function reglementsEtAcomptesDuDossier(
   factures: readonly FactureDuDossier[],
-  acomptes: readonly { id: string; date: string; saisiLe: Date; montant: number; moyen: MoyenDePaiement | null; numero: string | null; piece: string; client: string | null; figees: readonly PartFigee[] }[],
+  acomptes: readonly {
+    id: string;
+    date: string;
+    saisiLe: Date;
+    montant: number;
+    moyen: MoyenDePaiement | null;
+    numero: string | null;
+    /** Le numéro sous lequel il se déclare : son devis, ou sans devis sa facture d'acompte (`pieceDeLAcompte`). */
+    piece: string;
+    client: string | null;
+    figees: readonly PartFigee[];
+    tvaDeLAcompte: Pick<TvaDeLAcompte, "methode">;
+  }[],
   fenetre: FenetreDuDossier
 ): ReglementDuDossier[] {
   const avantLaFacture = acomptes
@@ -365,7 +407,7 @@ export function reglementsEtAcomptesDuDossier(
         moyen: a.moyen,
         numero: a.numero,
         cle: cleDuMoyen(a.moyen),
-        facture: reglementDeLAcompte(a, fige === null ? 0 : fige.tva),
+        facture: reglementDeLAcompte(a, { tvaDue: fige === null ? 0 : fige.tva, dAbordLePlusHaut: methodeDeLAcompte(a.tvaDeLAcompte) === "taux_haut" }),
         acompte: fige,
       };
     });
@@ -375,13 +417,51 @@ export function reglementsEtAcomptesDuDossier(
 }
 
 /**
+ * Ce qu'un acompte ou un règlement de la méthode « d'abord le taux le plus
+ * haut » paie en premier, dit une fois : la phrase du registre (le PDF) et la
+ * ligne de la facture d'acompte (l'Excel, `feuillesDuDossier`) le disent avec
+ * les mêmes mots.
+ */
+export const D_ABORD_LE_PLUS_HAUT = "d'abord la part au taux le plus haut";
+
+/**
+ * Ce que le registre des ventes dit de la méthode des taux, sous la phrase qui
+ * dit quand la TVA est due ; `null` : il n'en dit rien. **Sa réponse « A » du
+ * 27 décembre 2026**, sur la planche `appli/soignee/dossier-dit-la-methode.html` :
+ * sans elle, sa comptable verrait un acompte tout à 20 % sans savoir pourquoi.
+ *
+ * Seulement quand une pièce DU registre a payé d'abord le taux le plus haut
+ * (`dAbordLePlusHaut`) : un acompte, reçu dans le dossier ou nommé par sa
+ * facture d'acompte, faite dans le dossier ; aux encaissements, un règlement.
+ * Aux débits, la TVA d'une facture est due à son émission : son règlement ne
+ * partage rien, et la phrase ne parle que des acomptes. À proportion, à un
+ * seul taux, le dossier se tait.
+ */
+export function phraseDeLaMethode(o: {
+  exigibilite: "encaissements" | "debits";
+  franchise: boolean;
+  reglements: readonly Pick<ReglementDuDossier, "acompte" | "facture">[];
+  facturesDAcompte: readonly Pick<FactureDAcompteDuDossier, "dAbordLePlusHaut">[];
+}): string | null {
+  if (o.franchise) return null;
+  const unAcompte = o.reglements.some((r) => r.acompte !== null && r.facture.dAbordLePlusHaut) || o.facturesDAcompte.some((f) => f.dAbordLePlusHaut);
+  const unReglement = o.reglements.some((r) => r.acompte === null && r.facture.dAbordLePlusHaut);
+  if (o.exigibilite === "encaissements" && (unAcompte || unReglement)) return `Un acompte ou un règlement paie ${D_ABORD_LE_PLUS_HAUT}, puis la suivante.`;
+  if (o.exigibilite === "debits" && unAcompte) return `Un acompte paie ${D_ABORD_LE_PLUS_HAUT}, puis la suivante.`;
+  return null;
+}
+
+/**
  * Ce que paie un acompte reçu avant sa facture : son devis, ou sans devis sa
  * facture d'acompte (`pieceDeLAcompte`), tant que la facture ne l'a pas
  * repris. Le même pour le règlement noté et pour la ligne de la banque qui
  * l'apporte : la ligne n'en fait que la remise (`montantRemis`).
  */
-export function reglementDeLAcompte(a: { piece: string; client: string | null; montant: number; moyen: MoyenDePaiement | null }, tvaDue: number): ReglementDeFacture {
-  return { numero: a.piece, client: clientDuDossier(a.client), tvaDue, paiement: { moyen: a.moyen, montant: a.montant, cle: cleDuMoyen(a.moyen) } };
+export function reglementDeLAcompte(
+  a: { piece: string; client: string | null; montant: number; moyen: MoyenDePaiement | null },
+  partage: Pick<ReglementDeFacture, "tvaDue" | "dAbordLePlusHaut">
+): ReglementDeFacture {
+  return { numero: a.piece, client: clientDuDossier(a.client), ...partage, paiement: { moyen: a.moyen, montant: a.montant, cle: cleDuMoyen(a.moyen) } };
 }
 
 /** Un règlement compté parmi les entrées d'un relevé, comme une ligne : il est sa propre pièce. */
@@ -481,7 +561,22 @@ export function refusDeLaCaisse(m: { jour: string; manque: number } | null): str
  * montant attend au 4191 que la facture des travaux le reprenne. Montants en
  * centimes. `creeeLe` : ce qui la range dans un dossier (`dansLeDossier`).
  */
-export type FactureDAcompteDuDossier = { numero: string; date: string; creeeLe: Date; client: string; devis: string | null; travaux: string | null; paiementId: string; payeLe: string; parTaux: PartDeTaux[]; ht: number; tva: number; ttc: number };
+/** `dAbordLePlusHaut` : l'acompte qu'elle acquitte s'est figé d'abord au taux le plus haut (`methodeDeLAcompte`). */
+export type FactureDAcompteDuDossier = {
+  numero: string;
+  date: string;
+  creeeLe: Date;
+  client: string;
+  devis: string | null;
+  travaux: string | null;
+  paiementId: string;
+  payeLe: string;
+  parTaux: PartDeTaux[];
+  ht: number;
+  tva: number;
+  ttc: number;
+  dAbordLePlusHaut: boolean;
+};
 
 /**
  * La pièce de chaque acompte qui a sa facture d'acompte, par son règlement :

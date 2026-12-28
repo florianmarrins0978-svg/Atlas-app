@@ -1,3 +1,5 @@
+import { champDuModele } from "./json-du-modele";
+
 /**
  * Le ticket recopié LIGNE PAR LIGNE, comme imprimé. Lot 5 de « Pour mon
  * comptable » : *« il faut toutes les infos, non ? »* (24 octobre 2026), et
@@ -27,9 +29,9 @@ const LONGUEUR_MAX = 80;
 function propre(v: unknown): string | null {
   if (typeof v !== "string") return null;
   // Les caractères de contrôle n'ont rien à faire sur un ticket, et un retour
-  // à la ligne caché ferait deux lignes d'une seule dans le PDF.
-  const t = v.replace(/[\u0000-\u001f\u007f]+/g, " ").replace(/\s+/g, " ").trim().slice(0, LONGUEUR_MAX);
-  return t === "" || t.toLowerCase() === "null" ? null : t;
+  // à la ligne caché ferait deux lignes d'une seule dans le PDF. Le reste est
+  // la règle de tout champ rendu par le modèle (`champDuModele`).
+  return champDuModele(v.replace(/[\u0000-\u001f\u007f]+/g, " "), LONGUEUR_MAX);
 }
 
 /**

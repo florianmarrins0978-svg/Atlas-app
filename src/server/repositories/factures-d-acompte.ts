@@ -14,6 +14,7 @@ import type { CanalClient } from "@/lib/canal-client";
 import type { CiviliteClient } from "@/lib/civilite";
 import { jourIso } from "@/lib/jour";
 import { enCentimes, type FactureDAcompteDuDossier } from "@/lib/dossier-du-comptable";
+import { methodeDeLAcompte } from "@/lib/methode-des-taux";
 import { estUnIdentifiant } from "@/lib/identifiant";
 import { nomAvecForme } from "@/lib/formes-juridiques";
 import {
@@ -122,13 +123,13 @@ export async function noterLAcompteEtFaireSaFacture(
   if (refusDuMoyen) return { ok: false, raison: refusDuMoyen };
   const date = jourIso(maintenant);
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
-    const a = await acompteDeSaFactureDAcompte(tx, factureId, { date, montant: saisie.montant });
+    const a = await acompteDeSaFactureDAcompte(tx, ctx.entrepriseId, factureId, { date, montant: saisie.montant });
     if (!a.ok) return a;
     const client = await clientDuPaiement(tx, { chantierId: a.facture.chantierId, factureId: null });
     const refus = refusDeLaFactureDAcompte({ client: { adresse: client?.adresse ?? null }, tva: a.tva, deja: null, travauxPartis: null });
     if (refus || !client) return { ok: false as const, raison: refus ?? "Cette facture est introuvable." };
     const numero = await attribuerNumero(tx, ctx.entrepriseId, "facture", maintenant);
-    const tva: TvaDeLAcompte = a.tva.devis !== null ? a.tva : { devis: null, factureDAcompte: numero, client: a.tva.client, parts: a.tva.parts };
+    const tva: TvaDeLAcompte = a.tva.devis !== null ? a.tva : { ...a.tva, devis: null, factureDAcompte: numero };
     const p = await insererSurLeBrouillon(
       tx,
       ctx,
@@ -181,7 +182,7 @@ async function faireSaFactureDans(
       totalHt: totaux.ht,
       totalTva: totaux.tva,
       totalTtc: totaux.ttc,
-      lignes: lignesDeLaFactureDAcompte(ceQuIlPaie, tva.parts),
+      lignes: lignesDeLaFactureDAcompte(ceQuIlPaie, tva),
       reglements: [{ date: p.datePaiement, montant: p.montant, moyen: p.moyen, numero: p.numero, solde: false, libelle: null, acompteRang: null, factureDAcompte: null }],
       noteDeLAcompte: noteDeLaFactureDAcompte({ moyen: p.moyen, date: p.datePaiement }),
     },
@@ -380,10 +381,10 @@ export async function facturesDAcompteDesChantiers(tx: DbOrTx, chantierIds: read
  */
 export async function lireLesFacturesDAcompte(tx: DbOrTx): Promise<FactureDAcompteDuDossier[]> {
   const lues = await tx
-    .select({ f: facturesDAcompte, payeLe: paiementsFacture.datePaiement })
+    .select({ f: facturesDAcompte, payeLe: paiementsFacture.datePaiement, tva: paiementsFacture.tvaDeLAcompte })
     .from(facturesDAcompte)
     .innerJoin(paiementsFacture, and(eq(paiementsFacture.id, facturesDAcompte.paiementId), eq(paiementsFacture.entrepriseId, facturesDAcompte.entrepriseId)));
-  return lues.map(({ f, payeLe }) => ({
+  return lues.map(({ f, payeLe, tva }) => ({
     numero: f.numero,
     date: f.dateEmission,
     creeeLe: f.createdAt,
@@ -396,5 +397,6 @@ export async function lireLesFacturesDAcompte(tx: DbOrTx): Promise<FactureDAcomp
     ht: enCentimes(f.totalHt),
     tva: enCentimes(f.totalTva),
     ttc: enCentimes(f.totalTtc),
+    dAbordLePlusHaut: tva !== null && methodeDeLAcompte(tva) === "taux_haut",
   }));
 }

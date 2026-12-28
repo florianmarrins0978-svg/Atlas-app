@@ -1,0 +1,492 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas — TVA : d'abord le taux le plus haut, en réglage (27 décembre 2026)</title>
+<style>
+  :root{
+    --ground:#f5f3ee; --surface:#faf9f5; --raised:#ece9e1;
+    --ink:#1c1c1a; --ink-soft:#4a4a44; --muted:#8a8578;
+    --accent:#2f3b2f; --alert:#b5562a; --line:rgba(28,28,26,0.13);
+    --serif:Georgia,'Times New Roman',serif;
+    --sans:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --ground:#161815; --surface:#1d201c; --raised:#252924;
+      --ink:#eae7df; --ink-soft:#c2bdb1; --muted:#948f83;
+      --accent:#9fbd82; --alert:#e0885a; --line:rgba(234,231,223,0.17);
+    }
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);
+    line-height:1.65;}
+  main{max-width:44rem;margin:0 auto;padding:2.5rem 1.2rem 5rem;}
+  h1,h2,h3,h4{font-family:var(--serif);font-weight:600;line-height:1.2;
+    text-wrap:balance;margin:2rem 0 0.6rem;scroll-margin-top:1rem;}
+  h1{font-size:2rem;margin-top:0;}
+  h2{font-size:1.5rem;padding-top:1.2rem;border-top:1px solid var(--line);}
+  h3{font-size:1.12rem;}
+  h4{font-size:1rem;}
+  p{margin:0 0 0.9rem;}
+  a{color:var(--accent);text-underline-offset:3px;}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px;}
+  ul,ol{margin:0 0 1rem;padding-left:1.3rem;}
+  li{margin-bottom:0.4rem;}
+  li::marker{color:var(--muted);}
+  /* Le sommaire : des cibles larges, confortables au doigt sur téléphone. */
+  ol li a{display:inline-block;padding:0.15rem 0;}
+  blockquote{margin:1rem 0;padding:0.85rem 1.05rem;background:var(--raised);
+    border-left:3px solid var(--accent);border-radius:0 10px 10px 0;color:var(--ink-soft);}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:0.87em;
+    background:var(--raised);padding:0.1rem 0.35rem;border-radius:5px;}
+  hr{border:0;border-top:1px solid var(--line);margin:2rem 0;}
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;
+    background:var(--surface);margin:0 0 1.2rem;}
+  table{border-collapse:collapse;width:100%;font-size:0.92rem;min-width:22rem;}
+  th,td{text-align:left;padding:0.55rem 0.8rem;border-bottom:1px solid var(--line);
+    vertical-align:top;}
+  th{font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;
+    color:var(--muted);white-space:nowrap;}
+  tr:last-child td{border-bottom:none;}
+  .retour{display:inline-block;font-size:0.76rem;color:var(--muted);
+    text-decoration:none;margin:-0.3rem 0 1rem;}
+  .retour:hover{color:var(--accent);text-decoration:underline;}
+</style>
+</head>
+<body>
+<main>
+<h1 id="tva--dabord-le-taux-le-plus-haut-en-réglage-27-décembre-2026">TVA : d'abord le taux le plus haut, en réglage (27 décembre 2026)</h1>
+<p>La méthode D de la planche <code>appli/soignee/tva-acomptes-a-part.html</code>, codée, avec son réglage dans « Mon entreprise ». Le document de la planche : <code>docs/lot-planche-tva-acomptes-a-part.md</code>.</p>
+<h2 id="le-verdict">Le verdict</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Point</th>
+<th>Verdict</th>
+<th>Ce qui le fonde</th>
+</tr></thead><tbody>
+<tr>
+<td>le réglage dans Mon entreprise</td>
+<td><strong>fait</strong></td>
+<td>« Un acompte ou un règlement paie » : « Chaque taux, à proportion » (le défaut, celui d'avant) ou « D'abord le taux le plus haut » (<code>src/app/reglages/MethodeDesTaux.tsx</code>, <code>entreprises.methode_des_taux</code>, migration 0268) ; regardé à l'écran ; <code>test-methode-des-taux-e2e.ts</code> le coche, le recharge, revient à la proportion</td>
+</tr>
+<tr>
+<td>une facture à deux taux, d'abord la part à 20 %</td>
+<td><strong>fait, au centime</strong></td>
+<td><code>partsDAbordLePlusHaut</code> (<code>src/lib/methode-des-taux.ts</code>) : dans l'ordre où l'argent entre, le taux le plus haut d'abord, le dernier règlement ramène chaque taux à ce que la facture imprime ; 300 tirages au hasard (<code>test-methode-des-taux.ts</code>), 1 500 dossiers (<code>test-fec-au-hasard.ts</code>), 0 écart</td>
+</tr>
+<tr>
+<td>les acomptes aussi</td>
+<td><strong>fait</strong></td>
+<td><code>partsDeLAcompte</code> suit le réglage du jour reçu et le fige (<code>tva_de_l_acompte.methode</code>) ; la facture qui suit finit dans le même ordre, même s'il est revenu à la proportion entre-temps (<code>methodeDeLaFacture</code>) ; cas en base</td>
+</tr>
+<tr>
+<td>la facture d'acompte nomme sa part</td>
+<td><strong>fait</strong></td>
+<td>« Acompte sur la part à 20 % du devis n° … » (<code>lignesDeLaFactureDAcompte</code>, <code>src/lib/facture-d-acompte.ts</code>), lu dans le PDF composé (<code>test-methode-des-taux-db.ts</code>, dernière section)</td>
+</tr>
+<tr>
+<td>expliquer pourquoi un règlement a deux taux</td>
+<td><strong>fait</strong></td>
+<td>la phrase au toucher (<code>pourquoiCesTaux</code>) : « Il finit la part à 20 % de la facture (720,00 €), payée en premier, puis commence la suivante. », vue à l'écran ; le règlement qui solde : « Il solde la facture, taux par taux. »</td>
+</tr>
+<tr>
+<td>les acomptes à part, chaque règlement sous sa facture</td>
+<td><strong>fait</strong></td>
+<td>la page TVA collectée (<code>src/app/termines/tva/collectee/page.tsx</code>) : « Factures » puis « Acomptes reçus », chaque règlement sous sa facture avec ses taux ; vue à l'écran (Garnier, trois règlements ; Lambert, son acompte à 20 %)</td>
+</tr>
+<tr>
+<td>tous les montants en gras</td>
+<td><strong>fait</strong></td>
+<td><code>TableauCalculette.tsx</code> (les deux pages qui le montent) ; vu sur la collectée, et sur la déductible avec un achat posé pour la regarder (240,00 € et 40,00 €, le total 480,00 € et 80,00 €)</td>
+</tr>
+<tr>
+<td>changer d'avis ne réécrit rien de déclaré</td>
+<td><strong>vrai</strong></td>
+<td>la facture fige sa méthode à l'émission, l'acompte le jour reçu ; corrigé, un acompte garde la sienne ; cas en base « Revenu à la proportion » et « Corrigé après un changement de réglage »</td>
+</tr>
+<tr>
+<td>le relevé, le FEC et le dossier disent les mêmes parts</td>
+<td><strong>vrai</strong></td>
+<td>une seule lecture de la méthode (<code>tauxDesFactures</code>) et des parts portées par chaque ligne du relevé (<code>repartition</code>) ; <code>test-dossier-trois-fichiers.ts</code>, <code>test-fec-acomptes.ts</code>, les 12 suites en base qui composent un dossier</td>
+</tr>
+<tr>
+<td>la facture de solde reprend l'acompte à son taux</td>
+<td><strong>pas fait, sa décision</strong></td>
+<td>le papier le reprend en TTC (<code>src/server/pdf/facture-pdf.ts</code>) ; sa réponse : « ce que les impôts vont voir, c'est que l'acompte de 30% de la somme totale du devis a été payé à 513 €, et que à la fin, dans la TVA, s'il fait le calcul, il va voir que les 513 € plus la facture acquittée sur l'ensemble, toute la TVA a été payée ». Le taux de l'acompte est sur sa facture d'acompte</td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-que-la-correction-a-supprimé">Ce que la correction a supprimé</h2>
+<ul>
+<li>La relecture des lignes des factures et des avoirs pour le dossier (<code>ventes-du-dossier.ts</code>) : il lit <code>tauxDesFactures</code> et <code>avoirsDesFactures</code>, les lectures du relevé ; et <code>categoriesDeLaFacture</code> lu à part par <code>piecesDuReleve</code>, qui devient pur et synchrone (les parts viennent avec les lignes du relevé).</li>
+<li>Dans le dossier du comptable, quatre valeurs devinées pour une entreprise absente (<code>entreprise?.tvaExigibilite ?? "encaissements"</code>, le nom vide, le SIRET nul, <code>MOIS_FIN_PAR_DEFAUT</code>) : <code>lEntrepriseDuDossier</code> lève.</li>
+<li>Dans le réglage de l'exigibilité, la liste des choix écrite à la main et le <code>catch</code> qui revenait en silence à la valeur reçue à l'ouverture : le réglage passe par <code>ChoixEnPhrases</code>, et l'erreur remonte.</li>
+<li>Les copies locales du test « non nul » (<code>utile</code>, trois fois) et de « a, b et c » (<code>enListe</code> dans <code>attestation-fiscale.ts</code>), et la copie locale <code>repartir</code> de <code>tva-par-taux.ts</code>, qui sort de la dette des doublons (<code>scripts/_doublons.mjs</code>).</li>
+</ul>
+<h2 id="ce-qui-a-été-fait-autrement-et-pourquoi">Ce qui a été fait autrement, et pourquoi</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Ce qui était attendu</th>
+<th>Ce qui a été fait</th>
+<th>Pourquoi</th>
+</tr></thead><tbody>
+<tr>
+<td>la D pour lui</td>
+<td>un réglage, à proportion par défaut ; il coche la D lui-même</td>
+<td><code>CLAUDE.md</code> § 3 : une règle qui dépend de la situation devient un réglage. La planche le disait : sa comptable valide avant qu'il coche (question 15)</td>
+</tr>
+<tr>
+<td>repasser les factures en base quand il change d'avis</td>
+<td>la méthode d'une facture se lit : la sienne, ou celle de ses acomptes si l'un a payé d'abord le taux le plus haut (<code>methodeDeLaFacture</code>)</td>
+<td>une migration de données sur des factures émises contredirait le déclencheur 0209 ; la lecture garde chaque taux sur son papier</td>
+</tr>
+<tr>
+<td>retirer un acompte ne change rien</td>
+<td>la méthode suit les acomptes présents (trouvaille 3, écartée)</td>
+<td>retirer un acompte repartageait déjà les règlements avant le lot ; un cas en base prouve que les taux retombent sur la facture</td>
+</tr>
+</tbody></table></div>
+<h2 id="la-demande">La demande</h2>
+<p>Sur la planche, ses choix :</p>
+<blockquote>Une facture à deux taux je choisis la D Et pour les accompte je veux que tu fasse aussi la D Met tout les montant en gras</blockquote>
+<p>Puis :</p>
+<blockquote>Oui code la D avec le réglage</blockquote>
+<p>Et la veille, ce qui a mené à la planche :</p>
+<blockquote>Ok mais maintenant il faut expliquer pq il y a deux tva sur un paiement Et va vérifier que ça soit vraiment cette méthode là qu'il faut faire je te donne accès à tout les sites que tu veux regarde peux être aussi comment font les autres appli Pask si on fait un accompte a 20 et a la fin l'ensemble de la facture on régule ça peux être plus simple et plus compréhensible pour les utilisateurs</blockquote>
+<h2 id="les-inventaires">Les inventaires</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Liste</th>
+<th>Commande qui l'a tirée du code</th>
+<th>Nombre</th>
+</tr></thead><tbody>
+<tr>
+<td>fichiers du lot</td>
+<td><code>git diff --name-only origin/main</code> (après la fusion de <code>main</code> et les corrections de la revue, avant la page de ce document)</td>
+<td>48</td>
+</tr>
+<tr>
+<td>fichiers de code du lot</td>
+<td><code>git diff --name-only origin/main | grep -cE '^(src|scripts|drizzle)/'</code> ; s'y ajoutent <code>appli/scripts/annulations-sur-le-pdf/exemple.ts</code> (un exemple qui compose un dossier), la question 15, ce document et la mémoire du dépôt</td>
+<td>40</td>
+</tr>
+<tr>
+<td>écrans atteints</td>
+<td><code>npm run niveau</code></td>
+<td>88</td>
+</tr>
+<tr>
+<td>fichiers qui nomment <code>entreesDuReleve</code></td>
+<td><code>grep -rlw entreesDuReleve src scripts appli --include=*.ts --include=*.tsx --include=*.mts</code></td>
+<td>10</td>
+</tr>
+<tr>
+<td>… <code>partsDesReglements</code> (le partage d'un règlement)</td>
+<td><code>grep -rlw partsDesReglements src scripts appli --include=*.ts --include=*.tsx --include=*.mts</code></td>
+<td>5</td>
+</tr>
+<tr>
+<td>… <code>partsDeLAcompte</code> (le partage d'un acompte reçu)</td>
+<td><code>grep -rlw partsDeLAcompte src scripts appli --include=*.ts --include=*.tsx --include=*.mts</code></td>
+<td>7</td>
+</tr>
+<tr>
+<td>… <code>regrouperParPiece</code> et <code>piecesDuReleve</code> (les pièces de la page)</td>
+<td><code>grep -rlw regrouperParPiece src scripts appli --include=*.ts --include=*.tsx --include=*.mts</code>, puis <code>grep -rlw piecesDuReleve src scripts appli --include=*.ts --include=*.tsx --include=*.mts</code></td>
+<td>5 et 6</td>
+</tr>
+<tr>
+<td>… <code>tauxDesFactures</code> (la seule lecture de la méthode et des taux d'une facture)</td>
+<td><code>grep -rlw tauxDesFactures src scripts appli --include=*.ts --include=*.tsx --include=*.mts</code> : <code>paiements-facture.ts</code> (le relevé, l'annulation d'un règlement) et <code>ventes-du-dossier.ts</code> (le FEC, le dossier)</td>
+<td>2</td>
+</tr>
+<tr>
+<td>… <code>methodeDesTauxDans</code> et <code>methodeDesTauxDe</code> (le réglage lu)</td>
+<td><code>grep -rlw methodeDesTauxDans src scripts appli --include=*.ts --include=*.tsx --include=*.mts</code>, puis <code>grep -rlw methodeDesTauxDe src scripts appli --include=*.ts --include=*.tsx --include=*.mts</code></td>
+<td>2 et 3</td>
+</tr>
+<tr>
+<td>… <code>lignesDeLaFactureDAcompte</code></td>
+<td><code>grep -rlw lignesDeLaFactureDAcompte src scripts appli --include=*.ts --include=*.tsx --include=*.mts</code> : <code>factures-d-acompte.ts</code>, <code>facture-d-acompte.ts</code>, <code>test-methode-des-taux.ts</code>, et un commentaire de <code>exigibilite-tva.ts</code></td>
+<td>4</td>
+</tr>
+<tr>
+<td>… <code>ChoixEnPhrases</code> et <code>useChoixEnregistre</code> (la liste et le geste des deux réglages de la TVA)</td>
+<td><code>grep -rlw ChoixEnPhrases src scripts appli --include=*.ts --include=*.tsx --include=*.mts</code>, puis <code>grep -rlw useChoixEnregistre src scripts appli --include=*.ts --include=*.tsx --include=*.mts</code></td>
+<td>3 et 3</td>
+</tr>
+<tr>
+<td>… <code>porteUnMontant</code> (le test « non nul », écrit une fois)</td>
+<td><code>grep -rlw porteUnMontant src scripts appli --include=*.ts --include=*.tsx --include=*.mts</code></td>
+<td>3</td>
+</tr>
+<tr>
+<td>… <code>enListe</code> (« a, b et c »)</td>
+<td><code>grep -rlw enListe src scripts appli --include=*.ts --include=*.tsx --include=*.mts</code> ; <code>jour.ts</code> y figure pour sa copie locale du même nom, inventoriée</td>
+<td>4</td>
+</tr>
+<tr>
+<td>… <code>methodeDeLAcompte</code></td>
+<td><code>grep -rlw methodeDeLAcompte src scripts appli --include=*.ts --include=*.tsx --include=*.mts</code></td>
+<td>3</td>
+</tr>
+<tr>
+<td>écrans qui composent ou rendent le dossier du comptable (<code>lEntrepriseDuDossier</code>)</td>
+<td><code>grep -rlw "composerLeDossier|emporterLeDossier" src --include=*.ts --include=*.tsx</code></td>
+<td>8</td>
+</tr>
+<tr>
+<td>suites en base qui composent un dossier</td>
+<td><code>ls scripts/*-db.ts | xargs grep -l "composerLeDossier|arreterLeDossier|dossier-comptable\""</code>, toutes dans les 62</td>
+<td>12</td>
+</tr>
+<tr>
+<td>… <code>avoirsDesFactures</code> et <code>apresAvoirs</code> (l'avoir porte désormais ses taux)</td>
+<td><code>grep -rlw avoirsDesFactures src scripts appli --include=*.ts --include=*.tsx --include=*.mts</code>, puis <code>grep -rlw apresAvoirs src scripts appli --include=*.ts --include=*.tsx --include=*.mts</code></td>
+<td>6 et 6</td>
+</tr>
+<tr>
+<td>lecteurs de la TVA figée d'un acompte</td>
+<td><code>grep -rln "tvaDeLAcompte|tva_de_l_acompte" src --include=*.ts --include=*.tsx</code></td>
+<td>7</td>
+</tr>
+<tr>
+<td>tables sous FORCE RLS que 0268 touche</td>
+<td><code>grep -rn "FORCE ROW LEVEL SECURITY" drizzle/ | grep -E "entreprises|factures"</code> : <code>factures</code> l'est ; 0268 n'y écrit aucune ligne (<code>ADD COLUMN … DEFAULT</code>)</td>
+<td>1</td>
+</tr>
+<tr>
+<td>suites en base qui passent par une porte touchée</td>
+<td><code>ls scripts/*-db.ts | xargs grep -lE 'tvaDeLaPeriode|noterPaiement|noterAcompteDuChantier|emettreFacture|cocherAcompte|genererFec|dossierDuComptable|ventesDuDossier|creerAvoir|retirerPaiement|facturesEnAttente|piecesDuReleve|factureDAcompte'</code>, plus les 6 suites du lot qui ne finissent pas en <code>-db</code> ou que l'expression manque (<code>test-apres-l-arret</code>, <code>test-dossier-simule-db</code>, <code>test-facture-pdf</code>, <code>test-libelle-sans-limite-pdf</code>, <code>test-papier-devis-facture</code>, <code>test-migration-0268-base-habitee</code>)</td>
+<td>62</td>
+</tr>
+<tr>
+<td>suites navigateur des écrans touchés</td>
+<td><code>ls scripts/*-e2e.ts | xargs grep -lE 'reglages/identite'</code> (8), <code>… 'tva/collectee|ligne-calculette|reglement-calculette'</code> (5), <code>… '"/termines/tva["?]|/termines/tva\</code>|termines/tva\$'<code> (22), puis, après la revue, </code>… 'factures/acompte|facture-d-acompte|termines/comptable|/comptable/'<code> et </code>ls scripts/*-e2e.ts | grep acompte` (les écrans qui notent un acompte, font sa facture ou montrent le dossier), sans doublon</td>
+<td>44</td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-que-chaque-modification-peut-casser-ailleurs">Ce que chaque modification peut casser ailleurs</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Modification</th>
+<th>Le même défaut ailleurs</th>
+<th>Qui emploie ce qui a été touché</th>
+<th>Ce qui y a été joué (la suite, ou « pas vérifié »)</th>
+</tr></thead><tbody>
+<tr>
+<td>le partage d'un règlement : <code>partsDesReglements</code> suit la méthode de la facture ; sous <code>taux_haut</code>, <code>partsDAbordLePlusHaut</code> (<code>src/lib/methode-des-taux.ts</code>)</td>
+<td>le même partage pour l'acompte reçu avant sa facture : <code>partsDeLAcompte</code> le suit aussi (<code>grep -n "partsDAbordLePlusHaut" src/lib/exigibilite-tva.ts</code> : 2 appels) ; l'émission aux débits (<code>ceQueLEmissionDeclare</code>) prend les restes exacts</td>
+<td><code>grep -rlw partsDesReglements src scripts</code> : le relevé (<code>entreesDuReleve</code>), <code>enAttenteDeReglement</code>, l'annulation d'un règlement (<code>tvaDueDuReglement</code>), le FEC et le dossier (<code>dossier-du-comptable.ts</code>)</td>
+<td><code>npx tsx scripts/test-methode-des-taux.ts</code> (22 cas, dont 300 tirages), <code>test-exigibilite-tva.ts</code>, <code>test-fec-au-hasard.ts</code> (1 500 dossiers, D tirée au hasard, 0 écart), <code>test-fec-acomptes.ts</code>, <code>test-dossier-trois-fichiers.ts</code>, <code>test-ecritures-correctives.ts</code> ; en base <code>test-methode-des-taux-db.ts</code> (16 cas), <code>test-paiements-facture-db.ts</code>, <code>test-dossier-simule-db.ts</code></td>
+</tr>
+<tr>
+<td>la méthode d'une facture : figée à son émission (<code>factures.methode_des_taux</code>), sauf quand un de ses acomptes a déjà payé d'abord le taux le plus haut (<code>methodeDeLaFacture</code>)</td>
+<td>la méthode lue une seule fois : <code>grep -n "methodeDesTaux\b" src/server/repositories/*.ts</code> rend le réglage lu et écrit, l'émission (<code>factures.ts:2812</code>) et la lecture de <code>tauxDesFactures</code>, rien d'autre</td>
+<td><code>tauxDesFactures</code> : le relevé, l'annulation, le FEC et le dossier (<code>grep -rlw tauxDesFactures src</code>) ; l'émission : <code>emettreFacture</code>, <code>ls scripts/*-db.ts | xargs grep -l emettreFacture | wc -l</code> : 51 suites, toutes dans les 62</td>
+<td><code>test-methode-des-taux-db.ts</code>, cas « la facture émise après le retour finit dans l'ordre de son acompte », vu rouge sans <code>methodeDeLaFacture</code>, et « retiré après l'émission, la facture repart à proportion et tombe juste une fois soldée » ; les 62 suites en base</td>
+</tr>
+<tr>
+<td>le relevé : chaque ligne porte sa répartition (<code>repartition: { parts } | { poids }</code>) et sa phrase (<code>pourquoi</code>) ; <code>piecesDuReleve</code> devient pur</td>
+<td>aucune autre lecture ne répartit une ligne : <code>grep -rnw categoriesDe src</code> : 0 (l'ancienne relecture des taux dans <code>piecesDuReleve</code>) ; la liste « Vos factures » de Ma TVA prend les mêmes pièces (<code>src/app/termines/tva/page.tsx</code>, une ligne)</td>
+<td><code>grep -rlw piecesDuReleve src scripts</code> : les deux pages, <code>test-tva-par-taux-db.ts</code>, <code>test-tva-d-un-acompte-db.ts</code>, <code>test-methode-des-taux-db.ts</code></td>
+<td><code>test-tva-par-taux.ts</code> (19 cas), <code>test-surligner-le-papier.ts</code>, en base <code>test-tva-par-taux-db.ts</code> et <code>test-tva-d-un-acompte-db.ts</code> sous <code>atlas_app</code> ; les 28 suites navigateur</td>
+</tr>
+<tr>
+<td>l'avoir porte ses taux (<code>parTaux</code>, <code>categoriesDeLAvoir</code>) : un règlement se partage sur ce qui reste</td>
+<td><code>ventes-du-dossier.ts</code> relisait les lignes de l'avoir pour le dossier : supprimé, il lit <code>avoirsDesFactures</code> (<code>grep -rn "lignesAvoir" src/server/repositories/ventes-du-dossier.ts</code> : 0)</td>
+<td><code>grep -rlw avoirsDesFactures src scripts</code> : 6 fichiers</td>
+<td><code>test-avoirs-db.ts</code> (9), <code>test-rectifications-db.ts</code> (20), <code>test-dossiers-comptables-db.ts</code> (40), <code>test-attestation-fiscale.ts</code></td>
+</tr>
+<tr>
+<td>la facture d'acompte nomme sa part (« Acompte sur la part à 20 % du devis n° … »)</td>
+<td>le libellé d'un acompte s'écrit à un seul endroit : <code>grep -rn '</code>Acompte sur' src --include=<em>.ts --include=</em>.tsx<code> : 3 lignes, toutes dans </code>src/lib/facture-d-acompte.ts`</td>
+<td><code>grep -rlw lignesDeLaFactureDAcompte src scripts</code> : <code>factures-d-acompte.ts</code>, <code>facture-d-acompte.ts</code>, deux suites</td>
+<td><code>test-methode-des-taux-db.ts</code> (le PDF lu : libellé, 427,50 / 85,50 / 513,00), <code>test-facture-d-acompte-db.ts</code>, <code>test-acompte-coche-db.ts</code></td>
+</tr>
+<tr>
+<td>la migration 0268 : deux colonnes <code>NOT NULL DEFAULT 'proportion'</code> et leurs <code>CHECK</code></td>
+<td>aucun <code>UPDATE</code> : rien n'est réécrit, ni sous FORCE RLS ni ailleurs (<code>grep -v "^--" drizzle/0268_methode_des_taux.sql | grep -ci update</code> : 0 ; les deux mentions sont des commentaires)</td>
+<td><code>grep -rn "methodeDesTaux" src/server/db/schema.ts</code> : <code>entreprises</code> et <code>factures</code></td>
+<td><code>npx tsx scripts/test-migration-0268-base-habitee.ts</code> (5 sur 5, base habitée sous FORCE RLS avec le déclencheur de 0209 ; vu rouge sur une migration dégradée) ; appliquée à la base montée</td>
+</tr>
+<tr>
+<td>le réglage dans Mon entreprise (<code>MethodeDesTaux.tsx</code>, <code>reglerMethodeDesTauxAction</code>)</td>
+<td>les autres réglages de la TVA du même écran (<code>grep -n "Exigibilite|Periodicite" src/app/reglages/identite/page.tsx</code>) gardent leur place ; le nouveau vient après eux</td>
+<td>l'écran <code>/reglages/identite</code> ; <code>grep -rlw reglerMethodeDesTauxAction src</code> : son composant</td>
+<td><code>test-methode-des-taux-e2e.ts</code> (5 sur 5, vu rouge sur l'état dégradé) ; les 8 suites navigateur de l'écran ; regardé (<code>npm run voir -- /reglages/identite --large</code>)</td>
+</tr>
+<tr>
+<td>la page TVA collectée : les acomptes à part, chaque règlement sous sa facture, sa phrase au toucher, les montants en gras (<code>TableauCalculette</code>, <code>collectee/page.tsx</code>)</td>
+<td><code>grep -rlw TableauCalculette src/app</code> : la déductible le monte aussi, ses pièces sans règlements ni détail ; ses montants passent en gras, comme le plan de la planche le voulait (« pour les deux pages qui le montent »)</td>
+<td>la collectée, la déductible, <code>piece-de-la-correction.ts</code></td>
+<td><code>test-methode-des-taux-e2e.ts</code>, <code>test-tva-collectee-par-facture-e2e.ts</code>, <code>test-tva-calculette-e2e.ts</code>, <code>test-corriger-chez-la-comptable-e2e.ts</code> ; regardée (<code>npm run voir -- /termines/tva/collectee --large</code>, et le règlement à deux taux touché)</td>
+</tr>
+<tr>
+<td><code>exigibiliteDe</code> et <code>methodeDesTauxDans</code> : plus de défaut deviné quand l'entreprise ne se lit pas</td>
+<td>le même défaut deviné ailleurs dans le fichier : <code>grep -n '?? "' src/server/repositories/paiements-facture.ts</code> : 4 lignes, toutes <code>saisie.montant ?? ""</code> avant <code>montantRecuAEcrire</code>, qui refuse le vide : pas un défaut deviné</td>
+<td><code>grep -rlw exigibiliteDe src scripts</code> : 4 fichiers</td>
+<td><code>test-paiements-facture-db.ts</code>, <code>test-tva-par-taux-db.ts</code> ; une entreprise introuvable : pas vérifié (il faudrait un contexte qui ne lit pas sa propre entreprise)</td>
+</tr>
+<tr>
+<td>la phrase du règlement qui solde (<code>pourquoiCesTaux</code> reçoit <code>solde</code>, que <code>partsDesReglements</code> rend)</td>
+<td>la même phrase pour un acompte : il ne solde jamais son devis (<code>pourquoiDeLAcompte</code>, <code>solde: false</code>)</td>
+<td><code>grep -rlw pourquoiCesTaux src scripts</code> : 5 fichiers</td>
+<td><code>npx tsx scripts/test-methode-des-taux.ts</code>, cas « le règlement qui solde finit toutes les parts », par <code>entreesDuReleve</code>, vu rouge sans la correction</td>
+</tr>
+<tr>
+<td>corrigé, un acompte garde sa méthode (<code>tvaAuJourRecu</code> reçoit l'acompte corrigé, <code>methodeDeLAcompte</code>)</td>
+<td>les quatre appels de <code>tvaAuJourRecu</code> (<code>grep -n "tvaAuJourRecu(" src/server/repositories/paiements-facture.ts</code>) : deux corrections, qui passent l'acompte ; deux acomptes neufs, <code>null</code></td>
+<td>la correction d'un règlement posé sur un brouillon (<code>majReglementRecu</code>) et celle d'un acompte noté (<code>corrigerAcompteDuChantier</code>)</td>
+<td><code>test-methode-des-taux-db.ts</code>, deux cas, vus rouges sans la correction ; <code>test-acomptes-notes-db.ts</code>, <code>test-acompte-par-la-banque-db.ts</code>, <code>test-acompte-coche-db.ts</code></td>
+</tr>
+<tr>
+<td>une seule liste et un seul geste pour les deux réglages de la TVA (<code>ChoixEnPhrases</code>, <code>useChoixEnregistre</code>)</td>
+<td>le même geste « choisir puis revenir » dans <code>PeriodiciteTva.tsx</code> : il revient à la valeur d'avant et affiche ce que la base rend, sur <code>ChoixEnMots</code> ; pas le même défaut, laissé (<code>grep -rn "setChoisie(actuelle)" src</code> : 0)</td>
+<td><code>ExigibiliteTva.tsx</code>, <code>MethodeDesTaux.tsx</code> (<code>grep -rlw ChoixEnPhrases src</code>) ; l'écran Mon entreprise</td>
+<td>les 8 suites navigateur de <code>/reglages/identite</code> ; regardé (<code>node voir/reglage.mjs</code>, les deux réglages)</td>
+</tr>
+<tr>
+<td>le dossier du comptable exige son entreprise (<code>lEntrepriseDuDossier</code>)</td>
+<td><code>git grep -n 'tvaExigibilite ??' -- src</code> : 0 ; reste le motif <code>e?.moisFinExercice ?? MOIS_FIN_PAR_DEFAUT</code> sur deux écrans, sur une colonne <code>NOT NULL</code> (<code>git grep -n "moisFinExercice ??" -- src</code>) : hors du lot, dans « Ce qui reste ouvert »</td>
+<td><code>grep -rlw "composerLeDossier|emporterLeDossier" src</code> : 8 fichiers</td>
+<td>les 12 suites en base qui composent un dossier, dans les 62 ; <code>test-dossiers-comptables-e2e</code>, <code>test-pour-mon-comptable-e2e</code>, <code>test-verification-comptable-e2e</code></td>
+</tr>
+<tr>
+<td>le test « non nul » (<code>porteUnMontant</code>) et « a, b et c » (<code>enListe</code>) écrits une fois</td>
+<td><code>git grep -n "isZero() || !" -- src/lib</code> : 0 ; <code>git grep -n 'slice(0, -1).join(", ")' -- src</code> : 11 copies d'avant le lot, inventoriées dans <code>docs/doublons-et-rustines.md</code></td>
+<td><code>exigibilite-tva.ts</code>, <code>tva-par-taux.ts</code>, <code>methode-des-taux.ts</code>, <code>attestation-fiscale.ts</code></td>
+<td><code>test-attestation-fiscale.ts</code>, <code>test-tva-par-taux.ts</code>, <code>test-exigibilite-tva.ts</code>, <code>test-methode-des-taux.ts</code></td>
+</tr>
+<tr>
+<td>l'intertitre sur la première pièce de son bloc (<code>collectee/page.tsx</code>)</td>
+<td>la déductible n'a pas d'intertitre (<code>grep -n intertitre src/app/termines/tva/deductible/page.tsx</code> : 0)</td>
+<td><code>grep -rln intertitre src/app/termines/tva</code> : la page collectée, et <code>TableauCalculette.tsx</code> qui le pose</td>
+<td><code>test-methode-des-taux-e2e.ts</code> (intertitres « Factures » puis « Acomptes reçus ») ; une autoliquidation avec un acompte : pas vérifié à l'écran (la démonstration n'en a pas)</td>
+</tr>
+</tbody></table></div>
+<h2 id="la-revue-indépendante">La revue indépendante</h2>
+<p>Le skill <code>revue-des-oublis</code>, sur le lot commité (<code>2868b2550</code>, fusionné avec <code>main</code> en <code>4bed378e2</code>), une fois la demande, les inventaires et « ce que chaque modification peut casser ailleurs » écrits. 14 trouvailles, chacune relue dans le code ; onze corrigées, deux laissées à lui parce qu'elles changent un papier (<code>CLAUDE.md</code> § 3 bis), une écartée avec sa raison. La commande est celle de son rapport.</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Ce qu'elle a cherché</th>
+<th>Ce qu'elle a trouvé</th>
+<th>Ce que la session en a fait, et ce qu'elle a lu pour le dire</th>
+</tr></thead><tbody>
+<tr>
+<td>sa demande, phrase par phrase (<code>grep -n "commence la suivante|solde" scripts/test-methode-des-taux.ts</code>, <code>sed -n 76,84p src/lib/methode-des-taux.ts</code>)</td>
+<td>1. le règlement qui solde une facture à deux taux disait « il finit la part à 20 %, puis commence la suivante » : il ne commence rien, il solde</td>
+<td>vrai, lu dans <code>methode-des-taux.ts:168</code> : <code>pourquoiCesTaux</code> reçoit <code>solde</code>, que <code>partsDesReglements</code> rend ; « Il solde la facture, taux par taux. » ; cas pur vu rouge puis vert</td>
+</tr>
+<tr>
+<td>les appelants (<code>sed -n 1053,1069p;1236,1246p;1553,1561p src/server/repositories/paiements-facture.ts</code>)</td>
+<td>2. corrigé, un acompte se refigeait sous le réglage du jour, alors que l'écran promet que les règlements reçus gardent leur TVA</td>
+<td>vrai, lu dans <code>paiements-facture.ts:1244</code> et <code>:1559</code> : <code>tvaAuJourRecu</code> reçoit l'acompte corrigé et garde sa méthode (<code>methodeDeLAcompte</code>) ; deux cas en base vus rouges puis verts</td>
+</tr>
+<tr>
+<td>les appelants (<code>sed -n 196,232p;625,640p;786,800p src/server/repositories/paiements-facture.ts</code>)</td>
+<td>3. retirer ou remettre un acompte change la méthode que la lecture donne à sa facture</td>
+<td><strong>écarté</strong> : retirer un acompte repartageait déjà les règlements avant le lot (la branche à proportion part de « net moins acomptes », <code>exigibilite-tva.ts</code>) ; la règle de lecture garde chaque taux sur son papier ; un cas en base le prouve (« L'acompte retiré », décembre : 120,00 € et 90,00 €, ceux de la facture)</td>
+</tr>
+<tr>
+<td>sa demande (<code>git diff origin/main...HEAD --stat | grep facture-pdf</code>, <code>sed -n 143,147p docs/lot-planche-tva-acomptes-a-part.md</code>)</td>
+<td>4. la planche promettait que la facture de solde reprendrait l'acompte à son taux ; elle le reprend en TTC</td>
+<td>vrai, lu dans <code>src/server/pdf/facture-pdf.ts</code> (l'acompte déduit en TTC) ; posé à lui : <strong>pas besoin</strong>, le taux de l'acompte est sur sa facture d'acompte et la TVA de la facture, taux par taux, est payée en entier (sa réponse, le 27 décembre 2026) ; la réserve retirée de la question 15</td>
+</tr>
+<tr>
+<td>sa demande (<code>grep -n -o "Les règlements déjà reçus gardent[^&lt;]*" appli/soignee/tva-acomptes-a-part.html</code>)</td>
+<td>5. le réglage ne disait pas les mots de la planche</td>
+<td>vrai : « Les règlements déjà reçus gardent leur TVA. Votre comptable valide ce choix. » (<code>MethodeDesTaux.tsx</code>) ; regardé à l'écran</td>
+</tr>
+<tr>
+<td>la mémoire du dépôt (<code>grep -n "taux le plus haut|0268|methode-des-taux" CHANGELOG.md TODO.md ARCHITECTURE.md HANDOVER.md</code>, vide)</td>
+<td>6. ni <code>CHANGELOG.md</code>, ni <code>TODO.md</code> (lignes 68 et 69 périmées), ni <code>ARCHITECTURE.md:44665</code>, ni <code>HANDOVER.md:1733</code></td>
+<td>vrai : l'entrée du 27 décembre, <code>TODO.md</code> (les deux lignes barrées, une tâche pour la batterie et les deux papiers), <code>ARCHITECTURE.md</code> (le renvoi de §760 et §776), <code>HANDOVER.md</code> (la règle des parts) ; <code>node scripts/verifier-memoire.mjs</code> vert</td>
+</tr>
+<tr>
+<td>la mémoire du dépôt (<code>sed -e 's/&lt;[^&gt;]*&gt;/ /g' appli/soignee/questions-au-comptable.html | grep -n "Cause répartit|Tout au taux"</code>)</td>
+<td>7. la question 15 décrivait l'état d'avant</td>
+<td>vrai : elle décrit les deux réglages, son choix, la facture d'acompte qui nomme sa part, et demande de valider la D (<code>appli/soignee/questions-au-comptable.html#q15</code>) ; la commande ne rend plus rien</td>
+</tr>
+<tr>
+<td>le même défaut ailleurs (<code>git grep -n 'tvaExigibilite ??' -- src</code>)</td>
+<td>8. le dossier du comptable devinait le régime d'une entreprise absente (<code>dossier-comptable.ts:281</code>)</td>
+<td>vrai : <code>lEntrepriseDuDossier</code> lève, plus de régime ni de mois deviné ; la commande ne rend rien ; le même motif sur deux écrans, d'avant le lot, dans « Ce qui reste ouvert »</td>
+</tr>
+<tr>
+<td>un écran touché non regardé (<code>npm run niveau</code>, <code>grep -n "npm run voir" docs/lot-tva-methode-d.md</code>)</td>
+<td>9. le document disait la déductible « inchangée » ; elle passe en gras, sans avoir été regardée</td>
+<td>vrai, lu dans <code>TableauCalculette.tsx:119</code> : le document le dit ; la déductible regardée (<code>npm run voir -- /termines/tva/deductible --large</code>) avec un achat posé pour cela : les montants y sont en gras</td>
+</tr>
+<tr>
+<td>les suites des écrans touchés (<code>ls scripts/*-e2e.ts | xargs grep -lE 'factures/acompte|facture-d-acompte|termines/comptable|/comptable/'</code>)</td>
+<td>10. les écrans qui notent un acompte, font sa facture ou montrent le dossier n'étaient pas joués</td>
+<td>vrai, la commande et <code>ls scripts/*-e2e.ts | grep acompte</code> rendaient 16 suites hors de la liste : 44 en tout, jouées (« Les contrôles »)</td>
+</tr>
+<tr>
+<td>les inventaires rejoués (<code>ls scripts/*-db.ts | xargs grep -l emettreFacture | wc -l</code>, <code>grep -rlw lignesDeLaFactureDAcompte src scripts</code>)</td>
+<td>11. « 34 » sans commande ; <code>lignesDeLaFactureDAcompte</code> nommée par une suite, pas deux</td>
+<td>vrai, la commande rendait 51 : le document le dit avec elle ; <code>grep -rlw lignesDeLaFactureDAcompte src scripts</code> rend <code>factures-d-acompte.ts</code>, <code>facture-d-acompte.ts</code>, <code>test-methode-des-taux.ts</code> et un commentaire de <code>exigibilite-tva.ts</code></td>
+</tr>
+<tr>
+<td>un doublon, nom et calcul (<code>git grep -n "isZero() || !" -- src/lib</code>, <code>git grep -n 'slice(0, -1).join(", ")' -- src/lib</code>, <code>diff</code> des deux réglages)</td>
+<td>12. la liste des choix et son geste recopiés du réglage voisin ; le test « non nul » écrit trois fois ; « a, b et c » écrit une fois de plus</td>
+<td>vrai : <code>ChoixEnPhrases</code> et <code>useChoixEnregistre</code> ; <code>porteUnMontant</code> ; <code>enListe</code> (<code>src/lib/en-liste.ts</code>), les onze copies d'avant le lot dans <code>docs/doublons-et-rustines.md</code></td>
+</tr>
+<tr>
+<td>un écran touché (<code>sed -n 112,155p src/app/termines/tva/collectee/page.tsx</code>)</td>
+<td>13. une autoliquidation sans facture du patron laissait le bloc des factures sans intertitre</td>
+<td>vrai : l'intertitre se pose sur la première pièce de son bloc (<code>sous</code>)</td>
+</tr>
+<tr>
+<td>sa demande (<code>grep -n "exigibilite|methode" src/server/pdf/dossier-comptable-pdf.ts</code>)</td>
+<td>14. le dossier dit le régime de TVA, pas la méthode des taux</td>
+<td>vrai, lu dans <code>src/server/pdf/dossier-comptable-pdf.ts:1006-1010</code> : le registre des ventes dit l'exigibilité, pas la méthode ; une ligne de plus sur un papier se dessine d'abord ; <strong>à lui</strong> (« Ce qui reste ouvert »)</td>
+</tr>
+<tr>
+<td>ce qu'elle n'a pas pu vérifier</td>
+<td>les écrans à l'œil ; la gravité de la trouvaille 3 ; le <code>throw</code> du réglage ; <code>tsc</code> et les suites ; les pourcentages à trois taux</td>
+<td>joué : le réglage, la page collectée et la déductible regardés ; la trouvaille 3 par un cas en base ; le geste partagé relance l'erreur après être revenu au choix d'avant (<code>useChoixEnregistre</code>) ; <code>tsc</code> et les suites (« Les contrôles ») ; les pourcentages : <strong>un défaut</strong>, trois tiers disaient « 33 %, 33 %, 33 % », corrigé par la répartition qui tombe juste (<code>repartirAuProrata</code>), cas pur vu rouge puis vert</td>
+</tr>
+</tbody></table></div>
+<h2 id="les-contrôles-avec-leurs-chiffres">Les contrôles, avec leurs chiffres</h2>
+<ul>
+<li><code>npx tsc --noEmit -p .</code> : 0 erreur, après la dernière correction.</li>
+<li>Suites pures et gardes, après la dernière correction : 23 sur 23, toutes celles qui lisent les règles de la TVA (<code>ls scripts/test-*.ts \| grep -v -- "-db.ts\|-e2e.ts" \| xargs grep -lE "tva-par-taux\|methode-des-taux\|exigibilite-tva\|avoir\""</code>) et les gardes <code>test-pas-de-doublon</code> (après la dette baissée d'un nom), <code>test-pas-de-code-mort</code>, <code>test-couches</code>, <code>test-pas-de-pansement</code>, <code>test-aucun-tiret</code> ; avant elle, aussi <code>test-chartes-lisibles</code> (17), <code>test-chiffre-dans-la-case</code>, <code>test-aucune-fleche</code>, <code>test-nom-cause</code>, <code>test-toujours-un-retour</code> (557 écrans), <code>test-une-seule-recherche</code>, <code>test-todo-sans-titre-menteur</code>, <code>test-fec-au-hasard</code> (1 500 dossiers, 0 écart), <code>test-dossier-trois-fichiers</code> (32).</li>
+<li>En base, sous <code>atlas_app</code> : les 62 suites qui passent par une porte touchée, 62 sur 62, après les corrections de la revue ; après l'arrondi des pourcentages, <code>test-methode-des-taux-db</code> (16 cas), <code>test-tva-par-taux-db</code> (7) et <code>test-tva-d-un-acompte-db</code>, 0 échec.</li>
+<li>Navigateur : les 44 suites des écrans touchés, 44 sur 44, sur le lot entier (<code>eb88666db</code>), dont <code>test-methode-des-taux-e2e</code> (5 cas).</li>
+<li>Vus rouges sur l'état dégradé : le retour à la proportion après un acompte payé d'abord au taux le plus haut (sans <code>methodeDeLaFacture</code>) ; la phrase du règlement qui solde ; les deux acomptes corrigés ; les pourcentages à trois taux (« 33 %, 33 %, 33 % »).</li>
+<li>Écrans regardés : Mon entreprise (les deux réglages, les mots de la planche), TVA collectée (Garnier, ses trois règlements et leurs taux, la phrase au toucher ; Lambert sous « Acomptes reçus »), TVA déductible (le gras).</li>
+<li>Après la fusion de <code>main</code> (<code>89f012e81</code>, dont la 0265 qui fige le nom de l'émetteur sur la facture d'acompte, à côté de la ligne qui nomme sa part) : <code>tsc</code> 0 erreur ; <code>test-methode-des-taux</code>, <code>test-facture-d-acompte-db</code>, <code>test-methode-des-taux-db</code>, <code>test-migration-0268-base-habitee</code>, <code>test-migration-0267-base-habitee</code>, <code>test-tva-d-un-acompte-db</code>, <code>test-pas-de-doublon</code>, <code>test-pas-de-code-mort</code>, <code>test-couches</code> : 9 sur 9 ; navigateur <code>test-facture-d-acompte-e2e</code>, <code>test-factures-d-acompte-chez-la-comptable-e2e</code>, <code>test-methode-des-taux-e2e</code> : 3 sur 3.</li>
+<li><code>npm run niveau</code> : niveau 3 (la TVA), qui exige <code>npm run verifier:avant-livraison</code>, sur son « oui ».</li>
+</ul>
+<h2 id="la-mesure">La mesure</h2>
+<ul>
+<li>trouvé par la revue : 15 (ses 14 trouvailles, et l'arrondi des pourcentages, trouvé en jouant ce qu'elle n'avait pas pu vérifier) ; avant elle, le retour à proportion après un acompte payé d'abord au taux le plus haut, trouvé en écrivant les cas en base</li>
+<li>trouvé par le patron après livraison : 0</li>
+</ul>
+<h2 id="ce-qui-reste-ouvert">Ce qui reste ouvert</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Point</th>
+<th>Qui le tranche</th>
+</tr></thead><tbody>
+<tr>
+<td>~~le dossier du comptable ne dit pas la méthode des taux (<code>src/server/pdf/dossier-comptable-pdf.ts</code>) ; sa demande : <em>« Pour la 2, tu peux me faire la planche »</em> (<code>appli/soignee/dossier-dit-la-methode.html</code>)~~</td>
+<td>tranché : sa réponse « A », codée sur cette branche (<code>docs/lot-dossier-dit-la-methode.md</code>)</td>
+</tr>
+<tr>
+<td>la D validée par sa comptable (question 15, <code>appli/soignee/questions-au-comptable.html#q15</code>), puis cochée par lui dans Mon entreprise</td>
+<td>sa comptable, puis lui</td>
+</tr>
+<tr>
+<td><code>e?.moisFinExercice ?? MOIS_FIN_PAR_DEFAUT</code> sur Mon entreprise (<code>src/app/reglages/identite/page.tsx:87</code>, tout le formulaire lit <code>e?.…</code>) et Pour mon comptable (<code>src/app/termines/comptable/page.tsx:206</code>) : une entreprise absente y donnerait un formulaire vide ou décembre, d'avant le lot et hors de ses écrans de TVA</td>
+<td>une session, s'il veut un lot</td>
+</tr>
+<tr>
+<td>les onze copies de « a, b et c » d'avant le lot (<code>docs/doublons-et-rustines.md</code>)</td>
+<td>une vague des doublons</td>
+</tr>
+<tr>
+<td>la batterie du niveau 3 (<code>npm run verifier:avant-livraison</code>), puis <code>main</code></td>
+<td>lui : son « go » (sa règle du 21 décembre 2026)</td>
+</tr>
+</tbody></table></div>
+</main>
+</body>
+</html>

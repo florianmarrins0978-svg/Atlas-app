@@ -145,6 +145,17 @@ export function totauxATaper(facture: { genre: "devis" | "facture"; nature: "pho
 }
 
 /**
+ * UN DEVIS REÇU SE RETIRE, UNE FACTURE REÇUE NON : ses totaux ont pu entrer
+ * dans Ma TVA et au dossier du comptable (`poserTotauxDuDevisRecu`), qu'un
+ * retrait laisserait sans pièce. La même règle montre « Retirer » et borne
+ * l'écriture en base (`retirerDevisRecu`).
+ */
+export const GENRE_QUI_SE_RETIRE = "devis" as const;
+export function seRetire(piece: { genre: "devis" | "facture" }): boolean {
+  return piece.genre === GENRE_QUI_SE_RETIRE;
+}
+
+/**
  * La TVA contenue dans un total qui la comprend déjà.
  *
  * **Le piège, et il coûte cher :** la TVA d'un ticket de 120 € à 20 % n'est pas

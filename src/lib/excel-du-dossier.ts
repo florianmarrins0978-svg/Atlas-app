@@ -1,6 +1,8 @@
 import { estPaiementDeClient, nomCategorie, type CleCompta } from "./categories-comptables";
+import { enCapitale } from "./capitale";
 import {
   colonneDuPaiement,
+  D_ABORD_LE_PLUS_HAUT,
   ecritSurSonCompte,
   estUneDepense,
   estUneFactureDAcompte,
@@ -93,7 +95,9 @@ export function feuillesDuDossier(e: EntreeDeLExcel): Feuille[] {
               T(r.numero),
               D(r.date),
               T(r.client),
-              T(`Facture d'acompte, ${objetDeLaFactureDAcompte(r)}`),
+              // Payée d'abord au taux le plus haut, sa TVA ne suit pas la proportion de sa pièce : la ligne le dit,
+              // là où sa comptable le voit ; la phrase du registre n'a pas sa place au-dessus des titres (sa réponse « Ok » du 28 décembre 2026).
+              T([`Facture d'acompte, ${objetDeLaFactureDAcompte(r)}`, r.dAbordLePlusHaut ? enCapitale(D_ABORD_LE_PLUS_HAUT) : null].filter(Boolean).join(". ")),
               T(e.comptes.acomptesRecus),
               N(r.ht),
               ...taux.map((t) => N(tvaAuTaux(r, t))),

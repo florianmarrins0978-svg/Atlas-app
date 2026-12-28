@@ -342,7 +342,7 @@ test("un acompte annulé sous son devis ne dit chez le cabinet ni reste dû ni f
 
 // Son choix A du 23 décembre 2026 (`appli/soignee/factures-d-acompte-au-dossier.html`).
 test("une facture d'acompte se range à son numéro parmi les factures, se compte à part, et s'ouvre comme elles", () => {
-  const acompte = { numero: "F2026-000001", date: "2026-11-20", creeeLe: new Date("2026-11-20T10:00:00Z"), client: "SARL Bâtir Ouest", devis: "D-2026-004", travaux: null, paiementId: "p1", payeLe: "2026-11-20", parTaux: [{ taux: "20.00", ht: 90000, tva: 18000 }], ht: 90000, tva: 18000, ttc: 108000 };
+  const acompte = { numero: "F2026-000001", date: "2026-11-20", creeeLe: new Date("2026-11-20T10:00:00Z"), client: "SARL Bâtir Ouest", devis: "D-2026-004", travaux: null, paiementId: "p1", payeLe: "2026-11-20", parTaux: [{ taux: "20.00", ht: 90000, tva: 18000 }], ht: 90000, tva: 18000, ttc: 108000, dAbordLePlusHaut: false };
   const r = rangsDuDossierEnCours({ lignes: [], ventes: [vente({ numero: "F2026-000002", date: "2026-11-25" }), vente({ numero: "F2026-000000", date: "2026-11-02" })], facturesDAcompte: [acompte], ventesDAvant: [], annulations: [] });
   assert.deepEqual(r.ventes.map((x) => x.cle), ["facture-F2026-000000", "acompte-F2026-000001", "facture-F2026-000002"], "la facture d'acompte n'est pas à son rang dans la suite des numéros");
   const rang = r.ventes[1]!;

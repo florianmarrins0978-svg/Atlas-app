@@ -147,7 +147,7 @@ export default async function ReleveTvaPage({
   const { achats, corrections, deductible, autoliquide } = tva;
   const montres = achats.map((a) => a.id);
   const [pieces, payeParADire, aPayer, enDouble, enAttente, aPrevenir, virements, sansDevis] = await Promise.all([
-    piecesDuReleve(ctx, releve),
+    piecesDuReleve(releve),
     achatsAuPayeParADemander(ctx, montres),
     facturesAPayer(ctx).then((f) => new Set(f.map((a) => a.id))),
     questionsDeDouble(ctx, montres),

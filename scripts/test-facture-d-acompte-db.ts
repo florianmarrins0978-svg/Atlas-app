@@ -15,6 +15,7 @@ import {
   corrigerAcompteDuChantier,
   facturesAvecPaiements,
   majReglementRecu,
+  reglerMethodeDesTaux,
   noterAcompteDuChantier,
   reglementsRecus,
   retirerAcompteDuChantier,
@@ -613,6 +614,40 @@ async function main() {
     assert.equal(r.ok, false);
     const releve = await releveTvaCollectee(ctx, AUJOURDHUI, AUJOURDHUI);
     assert.equal(releve.lignes.filter((x) => x.numeroCommercial === numeroSansDevis).length, 1);
+  });
+
+  console.log("\n=== Sans devis, sous « d'abord le taux le plus haut » (la fusion de la méthode des taux) ===\n");
+
+  // 2 000 HT à 10 % et 500 HT à 20 % : 600 TTC à 20 %. 300 versés vont tout à
+  // la part à 20 %, comme l'acompte d'un devis sous ce réglage.
+  await essai("sans devis, sous ce réglage : la part à 20 % d'abord, sa pièce la nomme, et Ma TVA dit pourquoi", async () => {
+    await reglerMethodeDesTaux(ctx, "taux_haut");
+    try {
+      const rouxel = await clientsRepo.creerClient(ctx, { nom: "Rouxel", civilite: "mr", adresse: "9 rue du Port, 56000 Vannes", telephone: "0698765434" });
+      const chezLui = await chantiersRepo.creerChantier(ctx, { nom: "Terrasse Rouxel", adresseChantier: "9 rue du Port, 56000 Vannes", clientId: rouxel.id });
+      const f = await creerFactureSansDevis(ctx, chezLui.id);
+      await ligneDe(f.id, "10.00", "Pose de la terrasse", "2000.00");
+      await ligneDe(f.id, "20.00", "Fourniture des lames", "500.00");
+      const r = await noterLAcompteEtFaireSaFacture(ctx, f.id, { montant: "300.00", moyen: "virement" });
+      if (!r.ok) throw new Error(`refusée : ${r.raison}`);
+      const [l] = await lire<{ ht: string; tva: string; methode: string | null; devis: string | null; piece: string | null }>(
+        ctx,
+        `SELECT fa.total_ht::text AS ht, fa.total_tva::text AS tva, p.tva_de_l_acompte->>'methode' AS methode,
+                p.tva_de_l_acompte->>'devis' AS devis, p.tva_de_l_acompte->>'factureDAcompte' AS piece
+           FROM factures_d_acompte fa JOIN paiements_facture p ON p.id = fa.paiement_id WHERE fa.id = $1`,
+        [r.factureDAcompte.id]
+      );
+      assert.deepEqual([l?.ht, l?.tva, l?.methode, l?.devis, l?.piece], ["250.00", "50.00", "taux_haut", null, r.factureDAcompte.numero]);
+      const piece = await pdfDeLaFactureDAcompte(ctx, r.factureDAcompte.id);
+      assert.ok(piece, "le papier ne se lit pas");
+      const texte = serre(await texteDuPdf(new Uint8Array(piece.pdf)));
+      assert.ok(texte.includes(serre("Acompte sur la part à 20 % des travaux : Terrasse Rouxel")), `la ligne ne nomme pas la part : ${texte.slice(0, 400)}`);
+      const releve = await releveTvaCollectee(ctx, AUJOURDHUI, AUJOURDHUI);
+      const sienne = releve.lignes.find((x) => x.numeroCommercial === r.factureDAcompte.numero);
+      assert.equal(serre(sienne?.pourquoi ?? ""), serre("Il va à la part à 20 % de la facture (600,00 €), payée en premier."));
+    } finally {
+      await reglerMethodeDesTaux(ctx, "proportion");
+    }
   });
 
   await pool.end();

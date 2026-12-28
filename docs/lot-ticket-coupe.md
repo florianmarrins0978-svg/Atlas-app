@@ -15,7 +15,7 @@ verte, sur `main` le 22 décembre 2026.
 | Une facture fournisseur de plus d'une soixantaine de lignes | même défaut, corrigé : 90 lignes lues sur 90, total juste | `src/server/ai/services/lire-devis-fournisseur.ts` (`PLACE_DU_DEVIS`) |
 | Un document montré à l'assistant, une longue dictée par OpenAI | même défaut, corrigé | `src/server/ai/services/regarder-photo.ts` ; `src/server/ai/providers/appel-fournisseur.ts` (`MAX_TOKENS_TEXTE`) |
 | Croquis, végétal, allure du devis, calendrier d'école, pièce importée | une lecture coupée se dit coupée, au lieu d'accuser la photo | `src/server/ai/providers/appel-fournisseur.ts` (`lectureDImage`) ; les onze lecteurs suivis par la même suite |
-| « Reprenez la photo, bien à plat » sur le devis du plan d'arrosage | ne se dit plus que si la photo est en cause | `src/server/ai/services/lire-devis-fournisseur.ts` (`LectureDuDevis`) |
+| « Reprenez la photo, bien à plat » sur le devis du plan d'arrosage | ne se dit plus que si la photo est en cause | `src/server/ai/services/lire-devis-fournisseur.ts` (`LectureDuDevis`, dans `src/lib/devis-fournisseur-lu.ts` depuis le 26 décembre 2026) |
 | Sur `app.cause.fr` | **pas vérifié** : pas encore en ligne | ton prochain scan |
 
 ## La demande

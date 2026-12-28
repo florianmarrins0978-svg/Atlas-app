@@ -109,6 +109,8 @@ export type DonneesDossier = {
   /** Les numéros que le registre et les phrases citent, tels que Réglages les donne. */
   comptes: Record<"ventes" | "clients" | "acomptesRecus" | "tvaCollectee" | "tvaEnAttente" | "tvaDeductible" | "tvaImmobilisations" | "tvaAutoliquidee" | "apport", string>;
   exigibilite: "encaissements" | "debits";
+  /** Ce que le registre dit de la méthode des taux, sous la phrase de l'exigibilité (`phraseDeLaMethode`) ; `null` : rien. */
+  phraseDesTaux: string | null;
   franchise: boolean;
   /**
    * Les lignes du relevé qui attendent encore leur pièce, et qui ne sont donc
@@ -1009,7 +1011,7 @@ function registre(c: Composition, d: DonneesDossier): { premiere: PDFPage; annul
     : d.exigibilite === "encaissements"
       ? `Une ligne par facture de la période. Clients au ${d.comptes.clients}, TVA en attente du paiement au ${d.comptes.tvaEnAttente}, due au ${d.comptes.tvaCollectee} quand le client paie.`
       : `Une ligne par facture de la période. Clients au ${d.comptes.clients}, TVA due au ${d.comptes.tvaCollectee} dès la facture.`;
-  const lignesDuMot = enLignes([{ t: mot, police: p.sans, teinte: ENCRE }], 9, UTILE);
+  const lignesDuMot = enLignes([{ t: d.phraseDesTaux ? `${mot} ${d.phraseDesTaux}` : mot, police: p.sans, teinte: ENCRE }], 9, UTILE);
   poserLignes(page, lignesDuMot, MARGE, y - 14, 9, 12);
   y -= 8 + 12 * lignesDuMot.length;
   const flux: Flux = { page, y };

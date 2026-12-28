@@ -71,7 +71,7 @@ import PastilleAjout from "@/components/atlas/PastilleAjout";
 import { useEcrituresALaSuite } from "@/components/atlas/useEcrituresALaSuite";
 import DicterDansLeDevis from "./DicterDansLeDevis";
 import RepriseDuDevis from "./RepriseDuDevis";
-import { memeValeur } from "@/lib/hausse-du-devis";
+import { memeValeur } from "@/lib/euros";
 import LigneAcompte from "./LigneAcompte";
 import ChampChiffre from "@/components/atlas/ChampChiffre";
 import CroixRetirer from "@/components/atlas/CroixRetirer";
@@ -2183,7 +2183,7 @@ export default function DevisCompletClient(props: Props) {
           dernier={retraits.dernier}
           nombre={retraits.nombre}
           onAnnuler={retraits.annuler}
-          className="mt-4 !mx-0"
+          className="mt-4"
         />
       </section>
 
@@ -2273,7 +2273,7 @@ export default function DevisCompletClient(props: Props) {
                   onChange={setReduction}
                   onFini={(duChamp) => void enregistrerRemise(duChamp)}
                   onRetirer={() =>
-                    retraits.retirer(CLE_REDUCTION, `le ${LIBELLE_REDUCTION.toLowerCase()}`)
+                    retraits.retirer(CLE_REDUCTION, `la ${LIBELLE_REDUCTION.toLowerCase()}`)
                   }
                 />
               </div>
@@ -2478,7 +2478,7 @@ export default function DevisCompletClient(props: Props) {
             if (Number(taux) <= avant) {
               return { refus: `Au-dessus de ${tauxLisible(String(avant))} %, ce que les acomptes d'avant règlent déjà.` };
             }
-            return { taux };
+            return { valeur: taux };
           }}
           apercu={(taux) => {
             const ttc = (totalHt + totalTva).toFixed(2);

@@ -4,6 +4,7 @@ import { withEntreprise } from "../db/with-entreprise";
 import { avoirs, factures, lignesFacture } from "../db/schema";
 import type { Ctx } from "./context";
 import { apresAvoirs, type AvoirPourTva } from "@/lib/exigibilite-tva";
+import { categoriesDeLAvoir } from "@/lib/tva-par-taux";
 import { calculerAvoir, type DemandeAvoir } from "@/lib/avoir";
 import { allureDepuisColonnes } from "@/lib/allure-documents";
 import { lirePlaces } from "@/lib/places-du-papier";
@@ -42,12 +43,16 @@ export async function avoirsDesFactures(
       tva: avoirs.totalTva,
       ttc: avoirs.totalTtc,
       saisiLe: avoirs.createdAt,
+      lignes: avoirs.lignes,
     })
     .from(avoirs)
     .where(inArray(avoirs.factureId, [...factureIds]));
-  for (const { factureId, ...a } of lignes) {
+  for (const { factureId, lignes: siennes, ...a } of lignes) {
     const liste = parFacture.get(factureId) ?? [];
-    liste.push(a);
+    // Ce qu'il retire à chaque taux, lu sur ses lignes : un règlement se
+    // partage sur ce qui reste (`retirerLesAvoirs`), et le dossier du
+    // comptable le range à ses taux.
+    liste.push({ ...a, parTaux: categoriesDeLAvoir({ totalTva: a.tva, lignes: siennes }) });
     parFacture.set(factureId, liste);
   }
   return parFacture;
@@ -120,13 +125,12 @@ export async function faireUnAvoir(
 
     // Ce que la facture vaut après TOUS ses avoirs, celui-ci compris.
     const apres = apresAvoirs({
-      dateEmission: facture.dateEmission,
       totalHt: facture.totalHt,
       totalTva: facture.totalTva,
       totalTtc: facture.totalTtc,
       avoirs: [
-        ...precedents.map((p) => ({ numero: p.numero, date: p.dateEmission, ht: p.totalHt, tva: p.totalTva, ttc: p.totalTtc })),
-        { numero, date, ht: a.totalHt, tva: a.totalTva, ttc: a.totalTtc },
+        ...precedents.map((p) => ({ ht: p.totalHt, tva: p.totalTva, ttc: p.totalTtc })),
+        { ht: a.totalHt, tva: a.totalTva, ttc: a.totalTtc },
       ],
     });
 

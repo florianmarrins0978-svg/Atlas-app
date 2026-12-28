@@ -98,8 +98,10 @@ guide de la facture électronique.
 est défendable si la facture d'acompte le dit, et à trois conditions :
 - l'acompte ne dépasse pas la part à ce taux ; au delà, le reste va au taux
   suivant (c'est le règlement à deux taux de la variante D) ;
-- la facture de solde reprend l'acompte à son taux, et prend le reste de
-  chaque taux ;
+- la facture de solde prend le reste de chaque taux : la TVA de l'acompte et
+  celle des règlements font, taux par taux, celle de la facture. Le papier de
+  la facture de solde n'a pas à redire le taux de l'acompte, que la facture
+  d'acompte porte : sa réponse du 27 décembre 2026, « ce que les impôts vont voir, c'est que l'acompte de 30% de la somme totale du devis a été payé à 513 €, et que à la fin, dans la TVA, s'il fait le calcul, il va voir que les 513 € plus la facture acquittée sur l'ensemble, toute la TVA a été payée » ;
 - elle ne met jamais la TVA en retard : à chaque date, la TVA déclarée est
   au moins celle du prorata (le taux le plus haut passe en premier).
 

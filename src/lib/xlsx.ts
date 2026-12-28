@@ -90,10 +90,24 @@ function cellule(c: Cellule, ref: string, titre: boolean): string {
   }
 }
 
+/**
+ * Une colonne s'élargit jusqu'au plus long de ses textes, d'un caractère de
+ * marge : Excel coupe à l'écran un texte qui déborde sur une case pleine, et
+ * sa comptable ne le lirait qu'en ouvrant la case (trouvé par la revue du
+ * 28 décembre 2026, sur la ligne de la facture d'acompte payée d'abord au taux
+ * le plus haut, et déjà vrai d'un client au long nom). La largeur donnée reste
+ * le plancher ; 100 caractères, le plafond, pour qu'une ligne de banque très
+ * longue n'écarte pas tout le reste.
+ */
+export function largeurDeLaColonne(f: Pick<Feuille, "lignes">, k: number, plancher: number): number {
+  const textes = f.lignes.map((l) => l[k]).map((c) => (c?.t === "texte" ? c.v.length + 1 : 0));
+  return Math.min(100, Math.max(plancher, ...textes));
+}
+
 function feuilleXml(f: Feuille): string {
   const largeur = Math.max(1, ...f.lignes.map((l) => l.length));
   const fin = `${colonne(largeur - 1)}${Math.max(1, f.lignes.length)}`;
-  const cols = f.largeurs.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join("");
+  const cols = f.largeurs.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${largeurDeLaColonne(f, i, w)}" customWidth="1"/>`).join("");
   const rangs = f.lignes
     .map((l, i) => `<row r="${i + 1}">${l.map((c, k) => cellule(c, `${colonne(k)}${i + 1}`, i === 0)).join("")}</row>`)
     .join("");

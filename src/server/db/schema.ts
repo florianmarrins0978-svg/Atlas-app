@@ -443,6 +443,15 @@ export const entreprises = pgTable("entreprises", {
     .notNull()
     .default("encaissements"),
   /**
+   * Comment un règlement se partage entre les taux de sa pièce (migration
+   * 0268, `src/lib/methode-des-taux.ts`) : à proportion, ou d'abord au taux le
+   * plus haut, sa décision du 27 décembre 2026. Une facture la fige à son
+   * émission (`factures.methodeDesTaux`).
+   */
+  methodeDesTaux: text("methode_des_taux", { enum: ["proportion", "taux_haut"] })
+    .notNull()
+    .default("proportion"),
+  /**
    * FERMER SON COMPTE (migration 0174, question 33 de `docs/QUESTIONS.md`).
    * Demandée le jour où il appuie ; effective à la fin de ce qui est payé ;
    * le reste effacé trente jours après, par la purge. Les règles vivent dans
@@ -2955,6 +2964,14 @@ export const factures = pgTable(
     totalHt: numeric("total_ht", { precision: 10, scale: 2 }).notNull(),
     totalTva: numeric("total_tva", { precision: 10, scale: 2 }).notNull(),
     totalTtc: numeric("total_ttc", { precision: 10, scale: 2 }).notNull(),
+    /**
+     * La méthode du réglage de l'entreprise le jour de l'émission (migration
+     * 0268) : ses règlements se partagent sous elle, même si le réglage change
+     * ensuite. Celle d'un brouillon n'a pas de sens : l'émission l'écrit.
+     */
+    methodeDesTaux: text("methode_des_taux", { enum: ["proportion", "taux_haut"] })
+      .notNull()
+      .default("proportion"),
 
     /**
      * Recopié du devis à la création de la facture (migration 0048).
@@ -5098,6 +5115,8 @@ export const prixAchat = pgTable("prix_achat", {
   devisRecuId: uuid("devis_recu_id"),
   /** Migration 0139 : le prix qu'une facture a remplacé, montré barré. */
   prixAvant: numeric("prix_avant", { precision: 12, scale: 2 }),
+  /** Migration 0273 : la ligne que ce prix a remplacée, rendue si son devis se retire. */
+  remplaceId: uuid("remplace_id"),
   createdBy: uuid("created_by").references(() => users.id),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   deletedAt: timestamp("deleted_at", { withTimezone: true }),

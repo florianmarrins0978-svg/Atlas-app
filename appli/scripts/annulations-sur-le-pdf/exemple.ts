@@ -29,7 +29,7 @@ import { copieRetouchee } from "../_copie-du-pdf";
 const S = resolve(process.argv[2]!);
 mkdirSync(S, { recursive: true });
 
-const paiement = { numero: "F2026-000047", client: "M. Petit", tvaDue: 20000, paiement: { moyen: "virement" as const, montant: 120000, cle: "banque" as const } };
+const paiement = { numero: "F2026-000047", client: "M. Petit", tvaDue: 20000, dAbordLePlusHaut: false, paiement: { moyen: "virement" as const, montant: 120000, cle: "banque" as const } };
 const lignes: LignePourLeDossier[] = [
   l({ ref: "F2026-000047", jour: "2026-12-11", libelle: "VIR SEPA M PETIT", sens: "entree", ttc: 120000, ht: 120000, cle: "clients", compte: "411", achat: false, tiers: "M. Petit", facture: paiement, justificatif: "facture-emise", pieceEnMots: "Facture F2026-000047", piece: { genre: "facture-emise", numero: "F2026-000047" } }),
   l({ ref: "A 001", jour: "2026-12-04", libelle: "CB BRICOMARCHE", ttc: 5400, ht: 4500, tva: 900, cle: "materiaux", compte: "601", compteTva: "44566", tiers: "Bricomarché", pieceDate: "2026-12-04", piece: ticket("Bricomarché", "2026-12-04", "54.00", "9.00") }),
@@ -92,6 +92,7 @@ const donnees: DonneesDossier = {
   corrections: [],
   comptes,
   exigibilite: "encaissements",
+  phraseDesTaux: null,
   franchise: false,
   enAttente: 0,
   encaisse: 120000,
@@ -111,7 +112,7 @@ const copieAvecLeSommaire = async () =>
 /** C, son choix du 22 décembre 2026, telle que le code la compose depuis. */
 const auRegistre = annulationsAuRegistre({
   annulations: [{ ...annulation, apport: 0 }],
-  factures: [{ numero: "F2026-000041", date: "2026-11-16", client: "Mme Durand", chantier: null, parTaux: [], ht: 150000, tva: 30000, ttc: 180000, emiseLe: null, avoirs: [], paiements: [] }],
+  factures: [{ numero: "F2026-000041", date: "2026-11-16", client: "Mme Durand", chantier: null, parTaux: [], ht: 150000, tva: 30000, ttc: 180000, methode: "proportion", emiseLe: null, avoirs: [], paiements: [] }],
   fenetre: { du: donnees.du, au: donnees.au, debut: "2026-11-01", apres: new Date("2026-11-30T20:00:00Z"), jusqua: new Date("2026-12-31T20:00:00Z") },
   arrets: [{ du: "2026-11-01", au: "2026-11-30", arreteLe: new Date("2026-11-30T20:00:00Z") }],
   noms: new Map([[annulation.reglementId, "Acompte"]]),

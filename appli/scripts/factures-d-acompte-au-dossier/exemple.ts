@@ -34,6 +34,7 @@ const acompte: FactureDAcompteDuDossier = {
   ht: 90000,
   tva: 18000,
   ttc: 108000,
+  dAbordLePlusHaut: false,
 };
 const decembre: RangDuRegistre[] = [
   { numero: "F2026-000003", genre: "facture", facture: "F2026-000003", date: "2026-12-10", client: "M. Petit", chantier: "Chez M. Petit", parTaux: [{ taux: "10.00", ht: 70000, tva: 7000 }], ht: 70000, tva: 7000, ttc: 77000, acomptes: [], tvaDueALEmission: 0, payeeLe: "2026-12-12", enPartie: false, reste: 0 },
@@ -71,6 +72,7 @@ const dossier = (du: string, au: string, periode: RangDuRegistre[], acomptes: Fa
   annulations: [],
   comptes,
   exigibilite: "encaissements",
+  phraseDesTaux: null,
   franchise: false,
   enAttente: 0,
   encaisse,

@@ -177,7 +177,7 @@ async function main() {
   await retirerAuPlanning(page, troisieme.nom);
 
   await cas("« Annuler » rend la ligne, et rien n'est effacé", async () => {
-    const annuler = page.getByRole("button", { name: /^Annuler le retrait de / });
+    const annuler = page.getByRole("button", { name: /^Annuler le retrait / });
     assert.equal(await annuler.count(), 1, "Le tiroir ne propose pas « Annuler » : le geste n'est plus réversible.");
     await annuler.click();
     await page.waitForTimeout(700);
