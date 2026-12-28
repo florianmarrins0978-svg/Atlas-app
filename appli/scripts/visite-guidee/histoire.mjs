@@ -653,6 +653,9 @@ async function histoire() {
     if (nature === "Carburant") await toucher('[data-atlas="vehicule-achat"] button:has-text("Utilitaire")');
     await page.getByPlaceholder("0,00 €").fill(total);
     await page.getByPlaceholder("0,00 €").blur();
+    // Payés par carte, comme le relevé de sa banque le dit (`donnees.ts banque`) : rien
+    // n'est choisi d'avance, et sans le moyen rien ne s'ajoute (sa règle du 22 décembre 2026).
+    await toucher('[data-atlas="moyen-achat"] [data-moyen="carte"]');
     await page.waitForLoadState("networkidle");
   };
   await toucher('button:has-text("Écrire à la main")');
