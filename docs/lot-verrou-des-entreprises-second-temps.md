@@ -132,5 +132,6 @@ Le skill `revue-des-oublis`, une fois, sur `git diff 34c26ea5a..4eb795d2a` : 12 
 - trouvé par le patron après livraison : 0
 - contrôles avant la batterie : `npx tsc --noEmit` : 0 erreur ; les suites du verrou et les gardes (`test-verrou-des-entreprises-db`, `test-toute-table-est-cloisonnee`, `test-migrations-sous-rls`, `test-isolation-contexte-vide-db`, `test-allure-documents-db`, `test-plancher-du-retour`, `test-deployer-scaleway`, `test-amorcer-base-scaleway`, `test-pas-de-doublon`, `test-couches`, `test-pas-de-code-mort`, `test-pas-de-pansement`) : vertes.
 - contrôles vus rouges sur l'état dégradé : la RLS éteinte, `test-verrou-des-entreprises-db` (9 lignes d'échec) et `test-toute-table-est-cloisonnee` (nomme `entreprises`) ; une fausse `0273_essai_ecrit_sans_contexte.sql`, `test-migrations-sous-rls` la nomme ; 0272 sans sa ligne de plancher, `test-plancher-du-retour` rougit ; le journal sans sa ligne, `test-deployer-scaleway` rougit.
-- la batterie : à venir.
+- la batterie, sur son « oui » du 27 décembre 2026 (`npm run verifier:avant-livraison`, sur `1a05a82fc`, la base locale sous le verrou) : suites base 791 sur 791, suites navigateur 277 sur 277, toutes les étapes vertes (types, lint, construction, mémoire du dépôt, connexion derrière un proxy).
+- relu sur Scaleway après la livraison : à venir.
 - ce qui reste ouvert, et qui le tranche : le bouton de Réglages sans veilleur (`TODO.md`, par une session, avant la prochaine contraction).
