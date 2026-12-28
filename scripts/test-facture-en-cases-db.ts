@@ -179,14 +179,16 @@ async function main() {
     try {
       const r = await appliquerRetouchesAction(chantier.id, [{ type: "libelle", ligneId: ligne.id, libelle: "Taille de haie champêtre" }]);
       const rendue = r.lignes.find((l) => l.id === ligne.id);
+      const enBase = (await listerLignesPrix(ctx, chantier.id)).find((l) => l.id === ligne.id)!;
       assert.equal(rendue?.libelle, "Taille de haie champêtre", "la retouche dictée ne s'est pas faite");
-      assert.equal(rendue?.reference, "HAI40", "la retouche dictée rend la ligne sans sa référence");
-      assert.equal(rendue?.unite, "m", "la retouche dictée rend la ligne sans son unité");
-      assert.equal(rendue?.tauxTva, "10.00", "la retouche dictée rend la ligne sans sa catégorie");
+      assert.equal(enBase.reference, "HAI40", "la retouche dictée a effacé la référence en base");
+      assert.equal(rendue?.reference, enBase.reference, "la retouche dictée rend la ligne sans sa référence");
+      assert.ok(enBase.unite && enBase.tauxTva, "la ligne de l'essai n'a ni unité ni catégorie : l'essai ne mesure rien");
+      assert.equal(rendue?.unite, enBase.unite, "la retouche dictée rend la ligne sans son unité");
+      assert.equal(rendue?.tauxTva, enBase.tauxTva, "la retouche dictée rend la ligne sans sa catégorie");
     } finally {
       delete process.env.AUTH_TEST_UTILISATEUR_ID;
     }
-    assert.equal((await listerLignesPrix(ctx, chantier.id)).find((l) => l.id === ligne.id)?.reference, "HAI40");
   });
 
   await essai("reprise sur un autre chantier : chaque ligne garde la référence de son article, tapée ou venue du fournisseur", async () => {
