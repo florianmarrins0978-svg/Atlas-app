@@ -114,12 +114,19 @@ const PARTIES: readonly Partie[] = ["prix", "devis", "factures", "demandes"];
  * (`PlanningClient.tsx`, `montrerLesPortes`) : l'adresse se retouche sans
  * changer d'écran, et le journal la retient pour la flèche.
  */
-/** Une hausse telle que son geste l'a confiée au tiroir (`useRetraits`, `charge`), ou `null` si elle ne se relit pas. */
-function hausseGardee(charge: unknown): { taux: string; ids: string[] } | null {
+/**
+ * Une hausse telle que son geste l'a confiée au tiroir (`useRetraits`, `charge`),
+ * ou `null` si elle ne se relit pas. **Sa société voyage avec elle** : la trace
+ * se range sous l'adresse des fournisseurs, sans la fiche (`?fiche=`), et la
+ * page suivante peut ouvrir une autre société d'abord. Écrite sous la société
+ * de l'écran, la hausse ne touchait aucun prix, sans un mot (la revue des
+ * oublis du 28 décembre 2026).
+ */
+function hausseGardee(charge: unknown): { taux: string; ids: string[]; societeId: string } | null {
   if (typeof charge !== "object" || charge === null) return null;
-  const { taux, ids } = charge as { taux?: unknown; ids?: unknown };
-  if (typeof taux !== "string" || !Array.isArray(ids) || !ids.every((id) => typeof id === "string")) return null;
-  return { taux, ids };
+  const { taux, ids, societeId } = charge as { taux?: unknown; ids?: unknown; societeId?: unknown };
+  if (typeof taux !== "string" || typeof societeId !== "string" || !Array.isArray(ids) || !ids.every((id) => typeof id === "string")) return null;
+  return { taux, ids, societeId };
 }
 
 function ficheDeLAdresse(question: string): { id: string | null; partie: Partie } {
@@ -839,14 +846,14 @@ function Fiche({
   // les prix se montrent déjà augmentés (`apresLaHausse`), par la règle que le
   // serveur écrira.
   const [haussesPosees, setHaussesPosees] = useState<Record<string, { taux: string; ids: readonly string[] }>>({});
-  // Le taux et les prix partent avec le geste (`charge`) : la page suivante
-  // peut avoir à écrire la hausse, sans l'état de celle qui l'a posée.
+  // Le taux, les prix et leur société partent avec le geste (`charge`) : la page
+  // suivante peut avoir à écrire la hausse, sans l'état de celle qui l'a posée.
   const augmentations = useRetraits({
     nom: "hausses",
     valider: async (_, hausse) => {
       const h = hausseGardee(hausse);
       if (!h) return { succes: false, erreur: "Cette hausse ne s’est pas gardée. Refaites-la." };
-      const r = await augmenterLesPrixAction(societe.id, h.ids, h.taux);
+      const r = await augmenterLesPrixAction(h.societeId, h.ids, h.taux);
       return r.ok ? { succes: true } : { succes: false, erreur: r.raison };
     },
   });
@@ -1712,7 +1719,7 @@ function Fiche({
           await viderLesTiroirs();
           const cle = `hausse ${Date.now()}`;
           setHaussesPosees((cur) => ({ ...cur, [cle]: { taux, ids } }));
-          augmentations.retirer(cle, `la hausse de ${tauxLisible(taux)} %`, { taux, ids });
+          augmentations.retirer(cle, `la hausse de ${tauxLisible(taux)} %`, { taux, ids, societeId: societe.id });
         });
       }}
       onFermer={() => setHausseOuverte(false)}

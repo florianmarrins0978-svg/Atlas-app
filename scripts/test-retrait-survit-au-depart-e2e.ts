@@ -31,6 +31,7 @@ const pool = new Pool({ connectionString: process.env.DATABASE_URL });
 const BASE = ADRESSE;
 const M = `E2E${Date.now() % 100_000_000}`;
 const SOCIETE = `Pépinière du départ ${M}`;
+const AUTRE = `Jardinerie d'à côté ${M}`;
 
 let echecs = 0;
 async function cas(nom: string, fn: () => Promise<void>) {
@@ -128,33 +129,66 @@ async function main() {
     const { rows: soc } = await pool.query(`SELECT id, entreprise_id FROM societes_achat WHERE nom = $1 AND deleted_at IS NULL`, [SOCIETE]);
     assert.equal(soc.length, 1, `la société « ${SOCIETE} » n'est pas en base`);
     societes.push(soc[0].id);
-    await pool.query(
-      `INSERT INTO prix_achat (entreprise_id, societe_id, nom, unite, prix_ht, source)
-       VALUES ($1, $2, $3, 'u', 250, 'Tapé à la main'), ($1, $2, $4, 'u', 9.90, 'Tapé à la main')`,
-      [soc[0].entreprise_id, soc[0].id, `Albizia ${M}`, `Buis ${M}`]
-    );
     const lesPrix = async () =>
       (
         await pool.query(`SELECT nom, prix_ht::text AS prix FROM prix_achat WHERE societe_id = $1 AND deleted_at IS NULL ORDER BY nom`, [soc[0].id])
       ).rows.map((r) => `${r.nom}|${r.prix}`);
-    const ouvrirLaFiche = async () => {
+    const ouvrirLaFiche = async (nom = SOCIETE) => {
       await page.goto(`${BASE}/reglages/fournisseurs`, { waitUntil: "networkidle" });
-      await page.locator('[data-atlas="societe"]', { hasText: SOCIETE }).first().click();
+      await page.locator('[data-atlas="societe"]', { hasText: nom }).first().click();
       await page.locator('[data-atlas="fiche-societe"]').waitFor();
       await page.locator('[data-atlas="partie-prix"]').click();
     };
-
-    await cas("une hausse de 10 %, puis la page rechargée aussitôt : les prix montent", async () => {
-      await ouvrirLaFiche();
+    /** Chaque cas part des deux prix d'origine : la hausse les remplace par des lignes neuves. */
+    const prixDOrigine = async () => {
+      await pool.query(`DELETE FROM prix_achat WHERE societe_id = $1`, [soc[0].id]);
+      await pool.query(
+        `INSERT INTO prix_achat (entreprise_id, societe_id, nom, unite, prix_ht, source)
+         VALUES ($1, $2, $3, 'u', 250, 'Tapé à la main'), ($1, $2, $4, 'u', 9.90, 'Tapé à la main')`,
+        [soc[0].entreprise_id, soc[0].id, `Albizia ${M}`, `Buis ${M}`]
+      );
+    };
+    const augmenterDe10 = async () => {
       await page.locator('[data-atlas="augmenter-les-prix"]').click();
       const feuille = page.locator('[data-atlas="feuille-hausse"]');
       await feuille.waitFor();
       await feuille.getByRole("button", { name: "10 %", exact: true }).click();
       await feuille.getByRole("button", { name: "Augmenter les 2 prix de 10 %" }).click();
       await page.locator('.atlas-tiroir[data-ouvert="oui"]').waitFor();
+    };
+
+    await cas("une hausse de 10 %, puis la page rechargée aussitôt : les prix montent", async () => {
+      await prixDOrigine();
+      await ouvrirLaFiche();
+      await augmenterDe10();
       await page.reload({ waitUntil: "networkidle" });
       const attendu = [`Albizia ${M}|275.00`, `Buis ${M}|10.89`];
       assert.deepEqual(await enBaseApres(lesPrix, attendu), attendu, "la hausse s'est perdue avec la page");
+    });
+
+    // La trace se range sous l'adresse des fournisseurs, sans la fiche : la page
+    // suivante peut ouvrir une autre société d'abord (la revue du 28 décembre 2026).
+    await cas("une hausse, l'appli quittée, puis la fiche d'une AUTRE société ouverte d'abord : les prix de la première montent, ceux de l'autre non", async () => {
+      await prixDOrigine();
+      await page.goto(`${BASE}/reglages/fournisseurs`, { waitUntil: "networkidle" });
+      await page.locator('[data-atlas="nom-nouvelle-societe"]').fill(AUTRE);
+      await page.locator('[data-atlas="ajouter-societe"]').click();
+      await page.locator('[data-atlas="societe"]', { hasText: AUTRE }).first().waitFor();
+      const { rows: autre } = await pool.query(`SELECT id FROM societes_achat WHERE nom = $1 AND deleted_at IS NULL`, [AUTRE]);
+      assert.equal(autre.length, 1, `la société « ${AUTRE} » n'est pas en base`);
+      societes.push(autre[0].id);
+      await pool.query(
+        `INSERT INTO prix_achat (entreprise_id, societe_id, nom, unite, prix_ht, source) VALUES ($1, $2, $3, 'u', 12, 'Tapé à la main')`,
+        [soc[0].entreprise_id, autre[0].id, `Charme ${M}`]
+      );
+      await ouvrirLaFiche();
+      await augmenterDe10();
+      await page.goto(`${BASE}/`, { waitUntil: "networkidle" });
+      await ouvrirLaFiche(AUTRE);
+      const attendu = [`Albizia ${M}|275.00`, `Buis ${M}|10.89`];
+      assert.deepEqual(await enBaseApres(lesPrix, attendu), attendu, "la hausse s'est écrite sous l'autre société : aucun prix n'a monté");
+      const { rows: charme } = await pool.query(`SELECT prix_ht::text AS prix FROM prix_achat WHERE societe_id = $1 AND deleted_at IS NULL`, [autre[0].id]);
+      assert.deepEqual(charme.map((r) => r.prix), ["12.00"], "les prix de l'autre société ont bougé");
     });
   } finally {
     if (societes.length > 0) {
